@@ -1,0 +1,139 @@
+# Plan · Vista aplicaciones (Ecognia en el celular como una app)
+
+Pedido de Carlos (12-dic-2026, con capturas de un CRM de referencia en el celular). En el celular, Ecognia debe sentirse
+como una app:
+- el encabezado dice de quién es el CRM;
+- el botón **+** solo crea cosas;
+- una pestaña **Apps** muestra todos los módulos como íconos.
+
+Va con el kit, `reglas-espaciado.md`, `marca-ecognia.md` y `sistema-ecognia.md`. Se toma el patrón, no el diseño de la
+referencia. **Estado: propuesta, espera la aprobación de Carlos (§6).**
+
+Este plan es la parte del **celular**. La vista de aplicaciones de escritorio y tablet ya tiene su plan del 7-dic,
+`plan-vista-aplicaciones.md` (apps-1…5). Este pedido responde su decisión 1: la vista de aplicaciones **también llega al
+celular**, como la pestaña «Apps». Las dos usan las mismas piezas (`marco/apps/`) y el mismo menú.
+
+## 1. Lo que falla hoy en el celular (captura de 390 px, 12-dic)
+
+| # | Hoy | Problema |
+|---|---|---|
+| F1 | El encabezado solo dice el nombre de la página («Inicio»), con la campana, Personalizar y el avatar | No se ve Ecognia ni la clínica: al abrir no se sabe de quién es el CRM |
+| F2 | «Más» abre el menú lateral completo de escritorio (lista larga con secciones y submenús) | Es el menú de escritorio metido en el celular: largo, lento de recorrer, nada de app |
+| F3 | No hay un botón para crear; el botón central es «Inicio» | Para hacer una factura, evaluación o informe hay que entrar al módulo y buscar el botón |
+| F4 | «Inicio» se repite: en el encabezado y en el título «Buenos días…» | Doble título, pierde alto útil |
+| F5 | Personalizar (paleta) ocupa un lugar fijo en el encabezado | Es una opción de cuenta, no de uso diario |
+| F6 | Pestañas como «Ver como» se cortan y necesitan flechas | Revisar con `auditor-responsive` en app-0 |
+
+## 2. Cómo queda
+
+```
+┌──────────────────────────────────────┐
+│ [E·] Clínica Ejemplo ▾   🔍  🔔  (PA) │  ← app-1: encabezado de 56 px
+├──────────────────────────────────────┤
+│  contenido de la página              │
+│                                      │
+├──────────────────────────────────────┤
+│ Inicio  Agenda  ( + )  Pacientes Apps│  ← app-2: barra inferior
+└──────────────────────────────────────┘
+```
+
+### app-1 · Encabezado compacto (56 px, fijo arriba)
+- **Izquierda, en Inicio:** el ícono de Ecognia (la «E» con el punto de luz, 28 px) y el **nombre de la clínica**, cortado
+  con «…». Tocarlo abre el selector de empresa o sucursal, si el usuario tiene más de una.
+- **Izquierda, en las demás páginas:** flecha **Atrás** y el **título de la página**. El título grande de la página se
+  oculta en el celular (resuelve F4).
+- **Derecha:** Buscar (Ctrl+K hecho hoja), Notificaciones y avatar. Personalizar, el tema y «Cerrar sesión» pasan al
+  menú del avatar (resuelve F5).
+- Vidrio del kit, zona segura del iPhone (`pt-zona-segura`), claro y oscuro.
+
+### app-2 · Barra inferior de 5
+**Inicio · Agenda · [ + ] · Pacientes · Apps**
+- Se queda la isla flotante con joroba que Carlos aprobó el 6-dic. En el centro, **+** en lugar de Inicio.
+- Las 4 pestañas se eligen por perfil (el mismo «Ver como» del Dashboard). Propuesta:
+
+| Perfil | Pestañas |
+|---|---|
+| General, recepción | Inicio · Agenda · + · Pacientes · Apps |
+| Médico | Inicio · Agenda · + · Historia · Apps |
+| Caja, contabilidad | Inicio · Facturación · + · Gastos · Apps |
+| Enfermería | Inicio · Agenda · + · Pacientes · Apps |
+
+- Una pestaña sin permiso no sale: se corre la siguiente del perfil.
+
+### app-3 · Botón «+» = hoja «Crear» (solo acciones de crear)
+Hoja desde abajo (pieza `Panel` del kit), con título «Crear» y la X:
+- **Arriba, 4 tarjetas grandes:** las 4 más usadas por ese usuario (al empezar, las del perfil).
+- **Debajo, por grupo y en lista con flecha**, solo lo que su permiso deja:
+  - **Clínica:** Nueva cita, Nuevo paciente, Nueva evaluación médica, Nueva nota de evolución, Nueva receta o
+    indicación, Nuevo certificado, Nuevo documento médico-legal, Nuevo informe (PACS).
+  - **Finanzas:** Nueva factura, Nueva cotización, Nuevo gasto (Gasto Express), Nueva compra, Nuevo ítem.
+  - **Otros:** Nueva tarea, Nuevo contacto, Nueva empresa.
+- Cada acción abre el formulario que ya existe:
+  - rutas: `/pacientes/nuevo`, `/evaluacion_medica/nueva`, `/notas-evolucion/nueva`, `/pacs/nuevo`, `/ventas/nueva`,
+    `/item/nuevo`;
+  - modal de cita: `nuevaCita.ts`;
+  - las que no tengan ruta propia reciben una (`?nuevo=1`) en esa ronda.
+- Una lista única, `marco/crear.ts` (clave, texto, ícono, permiso, ruta o acción), alimenta la hoja, el buscador
+  (Ctrl+K «Nueva…») y, en escritorio, un botón **+ Crear** en el encabezado. Así es una sola fuente.
+
+### app-4 · Pestaña «Apps» (la vista aplicaciones)
+Página `/apps` (en el celular reemplaza «Más»):
+1. **Buscador** arriba, que filtra las apps al escribir.
+2. **Recientes:** fichas con los últimos 3 a 5 módulos (ya se guardan para el Ctrl+K).
+3. **Favoritos:** los fijados (`useFavoritos`), si hay.
+4. **Módulos por área**, en rejilla de 4 columnas: ícono de 56 px con esquinas de 16 px y nombre debajo, en 2 líneas como
+   máximo. Las áreas son las del menú: Operaciones, Clínica, Salud ocupacional, Finanzas, Gestión y Configuración. Cada
+   ícono lleva el **número pendiente** (citas de hoy, tareas), como hoy en el menú.
+5. **Cuenta:** Mi perfil, Personalizar, Modo oscuro, Ayuda y Cerrar sesión.
+
+Color de los íconos: ver la pregunta **A2** (§6). En el celular, Apps sigue el tema claro u oscuro del usuario, porque
+reemplaza a «Más» en la navegación de todos los días. El «solo claro» del 7-dic queda para el modo «Aplicaciones» de
+escritorio.
+
+### app-5 · Vista aplicaciones en tablet y escritorio
+Es `plan-vista-aplicaciones.md` (apps-2…5), con lo ya construido en app-4: la opción **«Navegación: Menú lateral ·
+Aplicaciones»** en Personalizar, `/apps` como lanzador de 6 a 8 columnas y la barra de la aplicación con sus secciones.
+
+### app-6 · Instalar como app (PWA)
+Ya existe `manifest.webmanifest`. Falta revisar:
+- íconos de 192 y 512, y versión enmascarable;
+- `display: standalone` y pantalla de arranque con la red neuronal;
+- `theme-color` que siga claro y oscuro;
+- cartel «Agregar a pantalla de inicio» la primera vez en el celular;
+- `start_url` al Inicio.
+
+## 3. Rondas
+
+| Ronda | Qué | Hecho cuando |
+|---|---|---|
+| **app-0** | `auditor-responsive` y `auditor-marco` en todas las rutas a 360, 390 y 430 px, claro y oscuro, para listar las fallas del celular (F6 y lo que Carlos vio) | Tabla de fallas aprobada por Carlos |
+| **app-1** | Encabezado compacto (§2) | Se ve de quién es el CRM; sin doble título; 240–430 px sin cortes |
+| **app-2** | Barra inferior por perfil con **+** en el centro | Pestañas según perfil y permisos |
+| **app-3** | `marco/crear.ts` y la hoja «Crear»; rutas `?nuevo=1` que falten; «+ Crear» en escritorio y Ctrl+K | Cada acción abre su formulario; e2e de 3 acciones |
+| **app-4** | Página `/apps` | Reemplaza «Más»; buscador, recientes, favoritos, áreas y cuenta |
+| **app-5** | apps-2…5 de `plan-vista-aplicaciones.md` | Escritorio y tablet sin menú lateral |
+| **app-6** | PWA completa | Se instala en iPhone y Android y abre en pantalla completa |
+| **app-7** | Arreglos de app-0 por módulo | `auditor-responsive` sin fallas; `guardian-espaciado` y `perfeccionador-ecognia` en modo revisar |
+
+Cada ronda de interfaz cierra con `guardian-espaciado` y `perfeccionador-ecognia`. Se prueba en celular, tablet y
+escritorio, en claro y oscuro (`tools/qa-responsive.cjs`).
+
+## 4. Fuera de este plan
+- El logo de la clínica en documentos: `propuesta-logo-clinica.md`.
+- No cambia nada de escritorio salvo «+ Crear» (app-3) y la opción de app-5.
+
+## 5. Orden sugerido
+app-0 → logo-1 → app-1 → app-2 + app-3 → app-4 → logo-2/3 → app-6 → app-5 → app-7. Corre antes de lim-2 (30-dic) sin
+chocar: lim-2 no toca la interfaz.
+
+## 6. Preguntas a Carlos
+- **A1.** ¿Pestañas de la barra inferior por perfil (§app-2), o fijas para todos (Inicio · Agenda · + · Pacientes · Apps)?
+- **A2.** Íconos de Apps:
+  - **(a) una pastilla suave con el acento al 10 % y el ícono en el acento**, como quedó el 7-dic: delicado y cumple «solo
+    cambia el acento»;
+  - **(b) un bloque de color fuerte por área**, como la referencia: se reconoce más rápido, pero es una excepción a la
+    regla del acento y suma colores.
+
+  Recomiendo (a).
+- **A3.** ¿Se hace también app-5 (escritorio y tablet) en esta tanda, o primero solo el celular?
+- **A4.** ¿Qué otras fallas viste en el celular? Se suman a app-0.
