@@ -12,7 +12,8 @@ function InputGroup({ className, ...props }: React.ComponentProps<'div'>) {
       data-slot="input-group"
       role="group"
       className={cn(
-        'group/input-group relative flex w-full items-center rounded-md border border-input shadow-xs transition outline-none dark:bg-input/30',
+        // Fondo opaco como los campos (Carlos, 12-dic-2026): ningún buscador se ve transparente
+        'group/input-group relative flex w-full items-center rounded-md border border-input bg-card shadow-xs transition outline-none',
         'h-9 min-w-0 has-[>textarea]:h-auto',
 
         // Variants based on alignment.
