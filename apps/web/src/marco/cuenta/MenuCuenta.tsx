@@ -19,7 +19,7 @@ import { abrirPersonalizar } from '../encabezado/Personalizar';
  */
 /** Opción del menú de la cuenta (estilos con Tailwind, fase B3). `eco-cuenta-menu__item` queda para las flechas. */
 const ITEM_CUENTA =
-  'eco-cuenta-menu__item flex w-full cursor-pointer items-center gap-2.5 rounded-lg border-0 bg-transparent px-2.5 py-2.25 text-left text-sm leading-tight font-medium text-inherit no-underline outline-none transition-colors duration-150 hover:bg-primary/9 focus-visible:bg-primary/9 [&_svg]:size-4.25 [&_svg]:text-muted-foreground [&_svg]:transition-colors hover:[&_svg]:text-foreground focus-visible:[&_svg]:text-foreground ';
+  'eco-cuenta-menu__item flex w-full cursor-pointer items-center gap-2 rounded-md border-0 bg-transparent px-2 py-2 text-left text-sm leading-tight font-medium text-inherit no-underline outline-none transition-colors duration-150 hover:bg-primary/9 focus-visible:bg-primary/9 [&_svg]:size-4.25 [&_svg]:text-muted-foreground [&_svg]:transition-colors hover:[&_svg]:text-foreground focus-visible:[&_svg]:text-foreground ';
 
 export type Lado = 'abajo' | 'derecha' | 'arriba';
 
