@@ -39,7 +39,11 @@ const ICONOS = {
 export function Avisos() {
   return (
     <Toaster
-      position="bottom-right"
+      // Arriba al centro, bajo el encabezado (Carlos, 12-dic-2026): abajo tapaban la barra del celular y la esquina de
+      // abajo a la derecha queda para el asistente de IA. Así los ponen Salesforce y HubSpot.
+      position="top-center"
+      offset={{ top: 80 }}
+      mobileOffset={{ top: 72 }}
       gap={16}
       closeButton
       icons={ICONOS}

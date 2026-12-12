@@ -1,20 +1,14 @@
-import { htmlIcono } from '@/kit';
+import { createElement } from 'react';
+import { toast as sonner } from 'sonner';
+import { Icono } from '@/kit';
 
 /**
- * Aviso corto del header = crmHdrToast de header-crm.php (.theme-toast.hdr-toast): ícono + texto, se va a los 2,6 s.
- * El texto se escapa; solo el nombre en <strong> va resaltado. Estilos con Tailwind (plan CSS propio, fase B2).
+ * Aviso corto del header (modo claro u oscuro, «está en desarrollo»): ícono + texto, se va a los 2,6 s. Va por los
+ * mismos avisos del kit (Sonner), arriba al centro, para no tapar la barra del celular ni el lugar del asistente de IA
+ * (Carlos, 12-dic-2026). Solo el nombre va resaltado.
  */
-const AVISO =
-  'eco-aviso-cab fixed right-5 bottom-5 z-10000 inline-flex items-center gap-2 rounded-lg border border-border bg-popover px-4 py-2.5 text-sm font-semibold text-popover-foreground shadow-lg transition-opacity duration-300 [&_svg]:size-4';
-const esc = (s: string) => s.replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]!);
-
 export function avisoHeader(icono: string, texto: string, opciones: { resaltado?: string; tono?: 'warn' } = {}) {
-  const t = document.createElement('div');
-  t.className = `${AVISO} ${opciones.tono === 'warn' ? '[&_svg]:text-aviso' : '[&_svg]:text-info '}`;
-  t.innerHTML = `${htmlIcono(icono)} ${opciones.resaltado ? `<strong>${esc(opciones.resaltado)}</strong> ` : ''}${esc(texto)}`;
-  document.body.appendChild(t);
-  window.setTimeout(() => {
-    t.style.opacity = '0';
-    window.setTimeout(() => t.remove(), 300);
-  }, 2600);
+  const color = opciones.tono === 'warn' ? 'text-aviso-texto' : 'text-info-texto';
+  const msg = opciones.resaltado ? createElement('span', null, createElement('strong', null, opciones.resaltado), ` ${texto}`) : texto;
+  sonner(msg, { id: 'aviso-cab', duration: 2600, icon: createElement(Icono, { n: icono, className: `size-4 ${color}` }) });
 }
