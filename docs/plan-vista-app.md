@@ -7,7 +7,7 @@ como una app:
 - una pestaña **Apps** muestra todos los módulos como íconos.
 
 Va con el kit, `reglas-espaciado.md`, `marca-ecognia.md` y `sistema-ecognia.md`. Se toma el patrón, no el diseño de la
-referencia. **Estado: propuesta, espera la aprobación de Carlos (§6).**
+referencia. **Estado: aprobado por Carlos (12-dic, «aprobado todo procede»).**
 
 Este plan es la parte del **celular**. La vista de aplicaciones de escritorio y tablet ya tiene su plan del 7-dic,
 `plan-vista-aplicaciones.md` (apps-1…5). Este pedido responde su decisión 1: la vista de aplicaciones **también llega al
@@ -28,7 +28,7 @@ celular**, como la pestaña «Apps». Las dos usan las mismas piezas (`marco/app
 
 ```
 ┌──────────────────────────────────────┐
-│ [E·] Clínica Ejemplo ▾   🔍  🔔  (PA) │  ← app-1: encabezado de 56 px
+│ E  Inicio                  🔍  🔔  (PA) │  ← app-1: encabezado de 56 px
 ├──────────────────────────────────────┤
 │  contenido de la página              │
 │                                      │
@@ -37,12 +37,14 @@ celular**, como la pestaña «Apps». Las dos usan las mismas piezas (`marco/app
 └──────────────────────────────────────┘
 ```
 
-### app-1 · Encabezado compacto (56 px, fijo arriba)
-- **Izquierda, en Inicio:** la **«E» de Ecognia sola, en su color y sin contenedor**, la misma del login y del menú
-  lateral (`MARCA.letra` / `letra-ecognia.svg`, 32 px; Carlos, 12-dic), y el **nombre de la clínica**, cortado
-  con «…». Tocarlo abre el selector de empresa o sucursal, si el usuario tiene más de una.
-- **Izquierda, en las demás páginas:** flecha **Atrás** y el **título de la página**. El título grande de la página se
-  oculta en el celular (resuelve F4).
+### app-1 · Encabezado compacto (56 px, fijo arriba) — aprobado 12-dic
+- **En las 4 pestañas de la barra (Inicio, Agenda, Pacientes, Apps):** la «E» de Ecognia sola, en su color y sin
+  contenedor (`MARCA.letra` / `letraOscuro`, 32 px, la misma del login y del menú lateral) y el **título de la sección**.
+- **En lo que se abre desde ellas (un módulo, un paciente, una factura):** flecha **Atrás**, el **ícono del módulo** con
+  su degradado y su color (el mismo de Apps, 32 px) y el **título**. El título grande de la página se oculta en el
+  celular (resuelve F4).
+- **El nombre de la clínica no va en el encabezado.** Sale una vez en el saludo del Inicio («Centro Médico Ejemplo ·
+  viernes 12…») y en el menú del avatar, donde se cambia de empresa o sucursal. L3 deja de aplicar en el celular.
 - **Derecha:** Buscar (Ctrl+K hecho hoja), Notificaciones y avatar. Personalizar, el tema y «Cerrar sesión» pasan al
   menú del avatar (resuelve F5).
 - Vidrio del kit, zona segura del iPhone (`pt-zona-segura`), claro y oscuro.
@@ -130,5 +132,11 @@ Maquetas de celular, tablet y escritorio con las dos propuestas (12-dic): https:
   variante por perfil de app-2 se descarta.
 - **A2. Decidida (12-dic):** degradado con el color propio de cada app, sombra ligera y se levanta al pasar (§app-4).
 - **Ícono de Ecognia en el encabezado (12-dic):** la «E» sola, sin contenedor (§app-1).
+- **Encabezado y módulo abierto desde Apps (12-dic, aprobados):** E + título en las pestañas; Atrás + ícono del
+  módulo + título dentro; la clínica solo en el saludo y en el menú del avatar. Al abrir un módulo desde Apps, sus
+  secciones salen como íconos del mismo estilo en el color del módulo, luego su acción principal y su contenido; la
+  barra queda en Apps.
+- **Escritorio (Carlos, 12-dic):** en el menú lateral, en la misma sección de abajo que Configuración, va una entrada
+  **«Vista aplicaciones»** que abre `/apps` (app-4). Desde ahí se vuelve con «Volver al menú lateral».
 - **A3.** ¿Se hace también app-5 (escritorio y tablet) en esta tanda, o primero solo el celular?
 - **A4.** ¿Qué otras fallas viste en el celular? Se suman a app-0.

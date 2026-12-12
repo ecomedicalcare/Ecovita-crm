@@ -54,7 +54,7 @@ Una sola tarjeta, con vista previa en vivo:
 
 | Ronda | Qué | Hecho cuando |
 |---|---|---|
-| **logo-1** | El marco ignora `marca_logo_*` (siempre Ecognia); se quita la tarjeta «Logos del menú»; el selector de empresa y el menú muestran inicial + nombre + RNC | Ninguna pantalla del CRM muestra un logo de clínica en el marco |
+| **logo-1** ✅ (12-dic) | El marco ignora `marca_logo_*` (siempre Ecognia); se quita la tarjeta «Logos del menú»; el selector de empresa y el menú muestran inicial + nombre + RNC | Ninguna pantalla del CRM muestra un logo de clínica en el marco |
 | **logo-2** | Tarjeta «Identidad en documentos» (§2.2, puntos 1–4) y vista previa; el logo de TV pasa a «fondos oscuros» | Subir, cambiar y quitar los 3 logos, en claro y oscuro |
 | **logo-3** | Interruptores por grupo (§2.2, punto 5) aplicados en cada PDF, ticket, correo, reserva y TV; blanco y negro del ticket | `auditor-impresos` sin fallas en carta, media carta, A5, 80 y 58 mm |
 | **logo-4** | Migración que limpia las columnas viejas; textos de ayuda | `npm run verificar` y e2e en verde |
