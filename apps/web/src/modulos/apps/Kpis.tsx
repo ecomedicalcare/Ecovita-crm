@@ -46,8 +46,8 @@ export function KpisApps({ className }: { className?: string }) {
   if (!datos)
     return (
       <div className={cn(REJILLA, className)} aria-busy="true" aria-label="Cargando cifras" role="status">
-        {Array.from({ length: 4 }, (_, i) => (
-          <Skeleton key={i} className={cn(BARRA, 'h-28 rounded-2xl')} />
+        {Array.from({ length: KPIS_APPS.length }, (_, i) => (
+          <Skeleton key={i} className={cn(BARRA, 'h-30 rounded-2xl')} />
         ))}
       </div>
     );
