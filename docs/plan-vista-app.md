@@ -38,7 +38,8 @@ celular**, como la pestaña «Apps». Las dos usan las mismas piezas (`marco/app
 ```
 
 ### app-1 · Encabezado compacto (56 px, fijo arriba)
-- **Izquierda, en Inicio:** el ícono de Ecognia (la «E» con el punto de luz, 28 px) y el **nombre de la clínica**, cortado
+- **Izquierda, en Inicio:** la **«E» de Ecognia sola, en su color y sin contenedor**, la misma del login y del menú
+  lateral (`MARCA.letra` / `letra-ecognia.svg`, 32 px; Carlos, 12-dic), y el **nombre de la clínica**, cortado
   con «…». Tocarlo abre el selector de empresa o sucursal, si el usuario tiene más de una.
 - **Izquierda, en las demás páginas:** flecha **Atrás** y el **título de la página**. El título grande de la página se
   oculta en el celular (resuelve F4).
@@ -49,16 +50,8 @@ celular**, como la pestaña «Apps». Las dos usan las mismas piezas (`marco/app
 ### app-2 · Barra inferior de 5
 **Inicio · Agenda · [ + ] · Pacientes · Apps**
 - Se queda la isla flotante con joroba que Carlos aprobó el 6-dic. En el centro, **+** en lugar de Inicio.
-- Las 4 pestañas se eligen por perfil (el mismo «Ver como» del Dashboard). Propuesta:
-
-| Perfil | Pestañas |
-|---|---|
-| General, recepción | Inicio · Agenda · + · Pacientes · Apps |
-| Médico | Inicio · Agenda · + · Historia · Apps |
-| Caja, contabilidad | Inicio · Facturación · + · Gastos · Apps |
-| Enfermería | Inicio · Agenda · + · Pacientes · Apps |
-
-- Una pestaña sin permiso no sale: se corre la siguiente del perfil.
+- **Igual para todos (A1, Carlos 12-dic).**
+- Una pestaña sin permiso no sale (Agenda o Pacientes); su lugar lo toma Apps y la barra queda de 4.
 
 ### app-3 · Botón «+» = hoja «Crear» (solo acciones de crear)
 Hoja desde abajo (pieza `Panel` del kit), con título «Crear» y la X:
@@ -86,7 +79,11 @@ Página `/apps` (en el celular reemplaza «Más»):
    ícono lleva el **número pendiente** (citas de hoy, tareas), como hoy en el menú.
 5. **Cuenta:** Mi perfil, Personalizar, Modo oscuro, Ayuda y Cerrar sesión.
 
-Color de los íconos: ver la pregunta **A2** (§6). En el celular, Apps sigue el tema claro u oscuro del usuario, porque
+Color de los íconos (A2, Carlos 12-dic): **cada app con su propio color** que la represente, en una pastilla con
+**degradado** (el color aclarado arriba a la izquierda → el color) y el ícono en blanco, con **sombra ligera** de su
+color, como el ícono del saludo del Inicio. Al pasar el mouse o con foco **se levanta** 3 px y la sombra crece (sin
+movimiento si el usuario pidió menos movimiento). La lista de colores por app va en `marco/apps.ts` como tokens
+semánticos (excepción a «solo cambia el acento», aprobada). En el celular, Apps sigue el tema claro u oscuro del usuario, porque
 reemplaza a «Más» en la navegación de todos los días. El «solo claro» del 7-dic queda para el modo «Aplicaciones» de
 escritorio.
 
@@ -108,7 +105,7 @@ Ya existe `manifest.webmanifest`. Falta revisar:
 |---|---|---|
 | **app-0** | `auditor-responsive` y `auditor-marco` en todas las rutas a 360, 390 y 430 px, claro y oscuro, para listar las fallas del celular (F6 y lo que Carlos vio) | Tabla de fallas aprobada por Carlos |
 | **app-1** | Encabezado compacto (§2) | Se ve de quién es el CRM; sin doble título; 240–430 px sin cortes |
-| **app-2** | Barra inferior por perfil con **+** en el centro | Pestañas según perfil y permisos |
+| **app-2** | Barra inferior igual para todos con **+** en el centro | Pestañas según permisos |
 | **app-3** | `marco/crear.ts` y la hoja «Crear»; rutas `?nuevo=1` que falten; «+ Crear» en escritorio y Ctrl+K | Cada acción abre su formulario; e2e de 3 acciones |
 | **app-4** | Página `/apps` | Reemplaza «Más»; buscador, recientes, favoritos, áreas y cuenta |
 | **app-5** | apps-2…5 de `plan-vista-aplicaciones.md` | Escritorio y tablet sin menú lateral |
@@ -129,13 +126,9 @@ chocar: lim-2 no toca la interfaz.
 ## 6. Preguntas a Carlos
 
 Maquetas de celular, tablet y escritorio con las dos propuestas (12-dic): https://claude.ai/artifact/HqqWaL1ZwKEQGidjmg6AvK
-- **A1.** ¿Pestañas de la barra inferior por perfil (§app-2), o fijas para todos (Inicio · Agenda · + · Pacientes · Apps)?
-- **A2.** Íconos de Apps:
-  - **(a) una pastilla suave con el acento al 10 % y el ícono en el acento**, como quedó el 7-dic: delicado y cumple «solo
-    cambia el acento»;
-  - **(b) un bloque de color fuerte por área**, como la referencia: se reconoce más rápido, pero es una excepción a la
-    regla del acento y suma colores.
-
-  Recomiendo (a).
+- **A1. Decidida (12-dic):** la barra inferior es **igual para todos**: Inicio · Agenda · + · Pacientes · Apps. La
+  variante por perfil de app-2 se descarta.
+- **A2. Decidida (12-dic):** degradado con el color propio de cada app, sombra ligera y se levanta al pasar (§app-4).
+- **Ícono de Ecognia en el encabezado (12-dic):** la «E» sola, sin contenedor (§app-1).
 - **A3.** ¿Se hace también app-5 (escritorio y tablet) en esta tanda, o primero solo el celular?
 - **A4.** ¿Qué otras fallas viste en el celular? Se suman a app-0.
