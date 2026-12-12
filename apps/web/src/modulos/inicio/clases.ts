@@ -11,7 +11,7 @@ export const CAB = 'relative grid gap-2.5 pt-3 pb-3';
 export const CAB_FILA = 'flex min-w-0 flex-wrap items-center gap-3';
 
 /** Línea de datos bajo el saludo: perfil, lema, fecha y «Actualizado hace…». */
-export const META = 'flex flex-wrap items-center gap-x-3 gap-y-1.5';
+export const META = 'flex flex-wrap items-center gap-x-4 gap-y-2';
 
 /** Chip del perfil: relleno del acento suave y letra de lectura (R7). */
 export const PERFIL =
