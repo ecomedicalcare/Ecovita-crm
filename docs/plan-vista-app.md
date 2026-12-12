@@ -127,6 +127,8 @@ app-0 → logo-1 → app-1 → app-2 + app-3 → app-4 → logo-2/3 → app-6 �
 chocar: lim-2 no toca la interfaz.
 
 ## 6. Preguntas a Carlos
+
+Maquetas de celular, tablet y escritorio con las dos propuestas (12-dic): https://claude.ai/artifact/HqqWaL1ZwKEQGidjmg6AvK
 - **A1.** ¿Pestañas de la barra inferior por perfil (§app-2), o fijas para todos (Inicio · Agenda · + · Pacientes · Apps)?
 - **A2.** Íconos de Apps:
   - **(a) una pastilla suave con el acento al 10 % y el ícono en el acento**, como quedó el 7-dic: delicado y cumple «solo

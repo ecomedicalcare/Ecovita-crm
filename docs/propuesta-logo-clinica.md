@@ -60,7 +60,7 @@ Una sola tarjeta, con vista previa en vivo:
 | **logo-4** | Migración que limpia las columnas viejas; textos de ayuda | `npm run verificar` y e2e en verde |
 
 ## 4. Preguntas a Carlos
-- **L1.** ¿La reserva en línea y los correos llevan al pie «con tecnología de Ecognia»? (recomendado: sí)
+- **L1.** ~~¿La reserva en línea y los correos llevan al pie «con tecnología de Ecognia»?~~ **Decidido (Carlos, 12-dic): sí.**
 - **L2.** ¿El ícono cuadrado opcional (§2.2, punto 3) entra, o basta con el logo principal?
-- **L3.** En el menú, ¿la clínica se muestra con su **inicial**, como hoy, o con su **ícono cuadrado** pequeño
+- **L3.** (Carlos pidió ver las dos en maqueta, 12-dic: https://claude.ai/artifact/HqqWaL1ZwKEQGidjmg6AvK) En el menú, ¿la clínica se muestra con su **inicial**, como hoy, o con su **ícono cuadrado** pequeño
   (24 px, sin cambiar el logo de Ecognia)?
