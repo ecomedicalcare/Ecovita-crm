@@ -106,6 +106,7 @@ es la de una clínica: en el SaaS, cada empresa podrá tener la suya.
   - Mac y iPhone: la letra de Apple.
   - Android: Roboto.
 - **Las cifras** llevan números tabulares.
+- **Título de página:** 24 px con su ícono de 36 px (`text-pagina`, `size-ico-pagina`; ui-6b, Carlos 12-dic-2026).
 - **No se descarga ninguna letra ni se pide nada a terceros.** El login dejó de cargar Plus Jakarta Sans de Google, y la
   CSP (`apps/api/next.config.ts`) ya no permite `fonts.googleapis.com` ni `fonts.gstatic.com`. No se agregan letras
   externas.

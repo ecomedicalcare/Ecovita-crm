@@ -19,6 +19,10 @@
   --crm-sh-btn: color-mix(in oklab, var(--ck-card) 86%, white 14%);
   @apply relative rounded-lg border border-border bg-card/93 p-1.5 shadow-card;
 }
+/* Liquid rail del menú (ui-6b): el filtro SVG #crmRail une las dos gotas (marco/barra/Navegacion.tsx) */
+.filtro-rail {
+  filter: url(#crmRail);
+}
 .ck-goo--sticky {
   @apply sticky top-2 z-30;
 }

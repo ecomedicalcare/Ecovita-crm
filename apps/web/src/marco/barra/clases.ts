@@ -45,12 +45,17 @@ export const CONTADOR: Record<string, string> = {
 export const SEPARADOR =
   'crm-nav-separator group/sep flex items-center gap-2 rounded-md px-5 pt-3 pb-1.25 text-2xs font-bold tracking-wider text-barra/40 uppercase outline-none transition-colors duration-200 hover:text-barra/70 focus-visible:text-barra/80 focus-visible:ring-2 focus-visible:ring-barra-acento/45 focus-visible:ring-inset pointer-fine:pt-2 pointer-fine:pb-0.75 pointer-fine:text-micro [&>.text]:flex-1 md:in-[.collapsed]:pointer-events-none md:in-[.collapsed]:justify-center md:in-[.collapsed]:px-0 md:in-[.collapsed]:pt-2.25 md:in-[.collapsed]:pb-1.25 in-[.collapsed]:min-h-6 md:in-[.collapsed]:before:h-0.5 md:in-[.collapsed]:before:w-4 md:in-[.collapsed]:before:rounded-xs md:in-[.collapsed]:before:bg-barra/14 md:in-[.collapsed]:before:content-[\'\'] md:in-[.collapsed]:[&>.text]:hidden';
 
-/** Liquid rail del menú (ui-6b, Carlos 12-dic-2026): capa con el filtro líquido; el tono suave del acento sale de la opacidad
- * de la capa (con «Color de la paleta», opaca y con el degradado). Sin movimiento, las gotas saltan sin estirarse. */
+/** Liquid rail del menú (ui-6b, Carlos 12-dic-2026): capa con el filtro líquido (`filtro-rail`) que cubre solo el tramo
+ * entre el ítem de origen y el de destino; el tono suave del acento sale de la opacidad de la capa (con «Color de la
+ * paleta», opaca y con el degradado). Sin movimiento, las gotas saltan sin estirarse. */
 export const RAIL =
-  'crm-nav-indicator pointer-events-none invisible absolute inset-x-0 top-0 z-0 opacity-18 dark:opacity-16 in-data-[side=marino]:opacity-16 in-data-[sb=paleta]:opacity-100 print:hidden';
+  'crm-nav-indicator filtro-rail pointer-events-none invisible absolute inset-x-0 top-0 z-0 contain-paint opacity-18 dark:opacity-16 in-data-[side=marino]:opacity-16 in-data-[sb=paleta]:opacity-100 print:hidden';
 export const GOTA =
-  'absolute rounded-full in-data-[sb=paleta]:rounded-md bg-barra-acento dark:bg-primary-claro in-data-[side=marino]:bg-primary-claro in-data-[sb=paleta]:bg-linear-to-r in-data-[sb=paleta]:from-primary in-data-[sb=paleta]:to-primary/75 transition-[top,left,width,height] ease-suave motion-reduce:transition-none';
+  'absolute top-0 rounded-full in-data-[sb=paleta]:rounded-md bg-barra-acento dark:bg-primary-claro in-data-[side=marino]:bg-primary-claro in-data-[sb=paleta]:bg-linear-to-r in-data-[sb=paleta]:from-primary in-data-[sb=paleta]:to-primary/75 transition-[translate,left,width,height] ease-suave motion-reduce:transition-none';
 
-/** Con el rail encendido, el ítem activo no pinta su fondo ni su anillo: lo pinta el rail. */
-export const SIN_FONDO = 'in-data-[rail=on]:bg-transparent! in-data-[rail=on]:bg-none! in-data-[rail=on]:ring-0! in-data-[rail=on]:shadow-none!';
+/** Activo dentro del menú con rail: el rail pinta el fondo; el ítem lleva la letra, el ícono en el acento (contraste
+ * del ítem activo también con el menú colapsado) y, en alto contraste, un contorno. El anillo de foco no se toca. */
+const RAIL_TEXTO =
+  'active font-semibold text-barra hover:text-barra forced-colors:outline-2 forced-colors:-outline-offset-2 in-data-[sb=paleta]:text-primary-foreground! in-data-[sb=paleta]:[&_.icon]:text-primary-foreground! in-data-[sb=paleta]:[&_svg]:text-primary-foreground!';
+export const ITEM_ACTIVO_RAIL = `${RAIL_TEXTO} [&_.icon]:text-barra-acento dark:[&_.icon]:text-primary-claro in-data-[side=marino]:[&_.icon]:text-primary-claro`;
+export const SUBITEM_ACTIVO_RAIL = `${RAIL_TEXTO} before:absolute before:top-1/2 before:-left-2.5 before:size-1.75 before:-translate-y-1/2 before:rounded-full before:bg-luz before:shadow-luz`;

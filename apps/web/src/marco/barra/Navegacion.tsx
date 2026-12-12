@@ -151,7 +151,7 @@ export function Navegacion({ acceso, contadores }: { acceso: Acceso; contadores:
       />
       {/* Liquid rail del ítem activo (ui-6b): JS mueve las dos gotas; el filtro las une como líquido. Opacas dentro de la
           capa (el filtro necesita alfa alta) y la capa da el tono suave del acento. */}
-      <span ref={indicador} className={RAIL} style={{ filter: 'url(#crmRail)' }} aria-hidden="true">
+      <span ref={indicador} className={RAIL} aria-hidden="true">
         <svg className="absolute size-0" aria-hidden="true" focusable="false">
           <filter id="crmRail">
             <feGaussianBlur in="SourceGraphic" stdDeviation="6" result="b" />
