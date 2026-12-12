@@ -107,9 +107,9 @@ Ya existe `manifest.webmanifest`. Falta revisar:
 |---|---|---|
 | **app-0** | `auditor-responsive` y `auditor-marco` en todas las rutas a 360, 390 y 430 px, claro y oscuro, para listar las fallas del celular (F6 y lo que Carlos vio) | Tabla de fallas aprobada por Carlos |
 | **app-1** ✅ (12-dic) | Encabezado compacto (§2); F4 (título grande repetido dentro de cada módulo) pasa a app-7 | Se ve de quién es el CRM; sin doble título; 240–430 px sin cortes |
-| **app-2** | Barra inferior igual para todos con **+** en el centro | Pestañas según permisos |
-| **app-3** | `marco/crear.ts` y la hoja «Crear»; rutas `?nuevo=1` que falten; «+ Crear» en escritorio y Ctrl+K | Cada acción abre su formulario; e2e de 3 acciones |
-| **app-4** | Página `/apps` | Reemplaza «Más»; buscador, recientes, favoritos, áreas y cuenta |
+| **app-2** ✅ (12-dic) | Barra inferior igual para todos con **+** en el centro | Pestañas según permisos |
+| **app-3** ✅ (12-dic) | `marco/crear.ts` y la hoja «Crear»; rutas `?nuevo=1` que falten (Tareas, Empresas, Compras); «+ Crear» en escritorio y Ctrl+K | Cada acción abre su formulario; prueba `test/crear.test.ts` (el e2e de 3 acciones queda para app-7) |
+| **app-4** ✅ (12-dic) | Página `/apps` (`modulos/apps`) y «Vista aplicaciones» al final de Configuración en el menú lateral | Reemplaza «Más»; buscador, recientes, favoritos, áreas y cuenta. Falta **app-4b**: las secciones de cada módulo como íconos al abrirlo desde Apps (módulo por módulo, con app-7) |
 | **app-5** | apps-2…5 de `plan-vista-aplicaciones.md` | Escritorio y tablet sin menú lateral |
 | **app-6** | PWA completa | Se instala en iPhone y Android y abre en pantalla completa |
 | **app-7** | Arreglos de app-0 por módulo | `auditor-responsive` sin fallas; `guardian-espaciado` y `perfeccionador-ecognia` en modo revisar |

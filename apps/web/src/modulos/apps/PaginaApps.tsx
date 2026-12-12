@@ -1,0 +1,86 @@
+import { useMemo, useState } from 'react';
+import { Link } from 'react-router-dom';
+import { useAuth } from '@/auth/AuthContext';
+import { InputGroup, InputGroupAddon, InputGroupInput } from '@/components/ui/input-group';
+import { Icono, alternarTemaGota, useTema } from '@/kit';
+import { useFavoritos } from '@/marco/barra/useFavoritos';
+import { moduloPorClave, puedeVer, rutaDeClave } from '@/marco/catalogo';
+import { abrirPersonalizar } from '@/marco/encabezado/Personalizar';
+import { useMarco } from '@/marco/useDatosMarco';
+import { cn } from '@/lib/utils';
+import { areasApps, filtrar, porClaves, recientes } from './areas';
+import { Fichas, Rejilla } from './Rejilla';
+
+/**
+ * Vista aplicaciones (app-4, plan-vista-app.md; Carlos 12-dic-2026). En el celular es la pestaña «Apps» de la barra
+ * (reemplaza «Más»); en escritorio se abre desde «Vista aplicaciones» del menú lateral. Buscador, recientes,
+ * favoritos, módulos por área con su color y su número pendiente, y la cuenta.
+ */
+const TITULO_SEC = 'm-0 text-sm font-semibold text-muted-foreground';
+const FILA =
+  'flex min-h-12 w-full cursor-pointer items-center gap-4 border-0 bg-transparent px-4 py-2 text-left text-sm font-medium text-foreground no-underline outline-none transition-colors duration-150 hover:bg-muted focus-visible:bg-muted [&_svg]:size-5 [&_svg]:text-muted-foreground';
+
+export function PaginaApps() {
+  const { usuario, salir } = useAuth();
+  const { favs } = useFavoritos();
+  const sb = useMarco()?.contadores ?? null;
+  const oscuro = useTema().tema === 'dark';
+  const [q, setQ] = useState('');
+  const acceso = useMemo(() => ({ permisos: usuario?.permisos ?? [], rol: usuario?.rol }), [usuario]);
+  const areas = useMemo(() => areasApps(acceso), [acceso]);
+  const vistas = useMemo(() => filtrar(areas, q), [areas, q]);
+  const rec = useMemo(() => recientes(acceso), [acceso]);
+  const fav = useMemo(() => porClaves(favs, acceso), [favs, acceso]);
+  const ayuda = moduloPorClave.get('ayuda');
+  const buscando = q.trim() !== '';
+
+  return (
+    <div className="flex flex-col gap-6 pb-24 md:pb-6">
+      <h1 className="m-0 text-2xl font-bold text-foreground max-md:sr-only">Aplicaciones</h1>
+      <InputGroup>
+        <InputGroupAddon><Icono n="search" /></InputGroupAddon>
+        <InputGroupInput type="search" aria-label="Buscar aplicación" placeholder="Buscar aplicación…" value={q} maxLength={40} onChange={(e) => setQ(e.target.value)} />
+      </InputGroup>
+
+      {!buscando && rec.length > 0 && (
+        <section className="flex flex-col gap-2" aria-labelledby="apps-rec">
+          <h2 id="apps-rec" className={TITULO_SEC}>Recientes</h2>
+          <Fichas mods={rec} etiqueta="Recientes" />
+        </section>
+      )}
+      {!buscando && fav.length > 0 && (
+        <section className="flex flex-col gap-4" aria-labelledby="apps-fav">
+          <h2 id="apps-fav" className={TITULO_SEC}>Favoritos</h2>
+          <Rejilla mods={fav} sb={sb} etiqueta="Favoritos" />
+        </section>
+      )}
+
+      {vistas.map((ar) => (
+        <section key={ar.t} className="flex flex-col gap-4" aria-label={ar.t}>
+          <h2 className={TITULO_SEC}>{ar.t}</h2>
+          <Rejilla mods={ar.mods} sb={sb} etiqueta={ar.t} />
+        </section>
+      ))}
+      {buscando && !vistas.length && <p className="m-0 text-sm text-muted-foreground">No hay aplicaciones con «{q.trim()}».</p>}
+
+      {!buscando && (
+        <section className="flex flex-col gap-2 md:hidden" aria-labelledby="apps-cuenta">
+          <h2 id="apps-cuenta" className={TITULO_SEC}>Cuenta</h2>
+          <div className="ck-card flex flex-col overflow-hidden p-0">
+            <Link to="/perfil" className={FILA}><Icono n="user-round" />Mi perfil</Link>
+            <button type="button" className={FILA} onClick={abrirPersonalizar}><Icono n="palette" />Personalizar</button>
+            <button type="button" className={FILA} role="switch" aria-checked={oscuro} onClick={(e) => alternarTemaGota(e.currentTarget)}>
+              <Icono n={oscuro ? 'moon' : 'sun'} />
+              <span className="flex-1">Modo oscuro</span>
+              <span className="text-xs text-muted-foreground">{oscuro ? 'Activado' : 'Desactivado'}</span>
+            </button>
+            {ayuda && puedeVer(ayuda, acceso) && <Link to={rutaDeClave('ayuda')} className={FILA}><Icono n="circle-help" />Ayuda</Link>}
+            <button type="button" className={cn(FILA, 'text-destructive-texto [&_svg]:text-destructive-texto')} onClick={() => void salir()}>
+              <Icono n="log-out" />Cerrar sesión
+            </button>
+          </div>
+        </section>
+      )}
+    </div>
+  );
+}

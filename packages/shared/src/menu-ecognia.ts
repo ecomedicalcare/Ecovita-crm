@@ -40,6 +40,11 @@ export const TIPO_INDICACION_A_RUTA: Readonly<Record<string, string>> = {
 
 const NUEVOS: ModuloMenu[] = [
   {
+    // Vista aplicaciones (app-4, Carlos 12-dic-2026): /apps, la rejilla de íconos; en el menú, al final de Configuración
+    k: 'apps', l: 'Vista aplicaciones', i: 'layout-grid', u: 'apps', g: 'Configuración', p: null,
+    kw: 'apps aplicaciones vista iconos lanzador modulos inicio celular',
+  },
+  {
     k: 'recetas', l: 'Recetas', i: 'pill', u: 'recetas', g: GRUPO_DOCUMENTOS, p: PERM_IND,
     kw: 'receta recetas medicamentos prescripcion indicaciones reposo dieta cuidados',
   },
@@ -124,7 +129,7 @@ const FINANZAS: (string | SubmenuMenu)[] = ['facturacion', 'certificacion_ecf', 
 const MAESTROS = SUBS_FIN[1]!.items;
 
 export const SECCIONES_MENU_ECOGNIA: readonly SeccionMenu[] = (SECCIONES_MENU as unknown as readonly SeccionMenu[]).flatMap((s) => {
-  if (s.t === 'Configuración') return [{ ...s, items: ['configuracion', ...AREAS_MENU.map((a) => a.k), ...s.items.filter((it) => clave(it) !== 'configuracion')] }];
+  if (s.t === 'Configuración') return [{ ...s, items: ['configuracion', ...AREAS_MENU.map((a) => a.k), ...s.items.filter((it) => clave(it) !== 'configuracion'), 'apps'] }];
   if (s.t === 'Finanzas') {
     // fin-8 (Carlos, 25-nov-2026): en el orden en que se mueve el dinero; lo que el CRM agregue después sale al final
     const dentro = new Set([...FINANZAS.map(clave), ...SUBS_FIN.flatMap((x) => x.items), 'contabilidad-menu', 'cxc', 'cxp']);

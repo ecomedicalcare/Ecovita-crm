@@ -41,6 +41,14 @@ export function PaginaEmpresas() {
   const [form, setForm] = useState<{ id: number } | null>(null);
   const [modal, setModal] = useState<'' | 'plantillas' | 'papelera'>('');
   const perm = d?.perm;
+  // ?nuevo=1 (hoja «Crear», app-3): abre «Nueva empresa» cuando llegan los permisos y se quita de la URL
+  useEffect(() => {
+    if (!perm || !sp.get('nuevo')) return;
+    if (perm.crear) setForm({ id: 0 });
+    const n = new URLSearchParams(sp);
+    n.delete('nuevo');
+    setSp(n, { replace: true });
+  }, [perm, sp, setSp]);
   const hayFiltros = !!(f.q || f.sector || f.correo);
   const paginas = d ? Math.max(1, Math.ceil(d.total / d.porPagina)) : 1;
   const ids = d?.filas.map((x) => x.id) ?? [];

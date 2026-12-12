@@ -27,6 +27,7 @@ export interface Modulo {
 const conApi = <M,>(importar: () => Promise<M>, usar: (m: M) => void) => () => void importar().then(usar).catch(() => undefined);
 export const MODULOS: Modulo[] = [
   { clave: 'dashboard', ruta: '/', Pagina: cargar(() => import('./inicio/PaginaInicio'), 'PaginaInicio') },
+  { clave: 'apps', ruta: '/apps', Pagina: cargar(() => import('./apps/PaginaApps'), 'PaginaApps') }, // vista aplicaciones (app-4)
   ...[{ k: 'configuracion', ruta: '/configuracion', P: cargar(() => import('./configuracion/PaginaCentro'), 'default') }, ...[...AREAS_CFG, AREA_HUB].map((a) => ({ k: a.k, ruta: `/configuracion/${a.clave}`, P: cargar(() => import('./configuracion/PaginaArea'), 'default') }))].map(({ k, ruta, P }) => ({ clave: k, ruta, permiso: 'puede_ver_configuracion' as const, Pagina: P })),
   { clave: 'item', ruta: '/item', permiso: 'puede_ver_items', Pagina: cargar(() => import('./items/PaginaItems'), 'default') },
   { clave: 'item', ruta: '/item/masivos', permiso: 'puede_ver_items', Pagina: cargar(() => import('./items/masivos/PaginaMasivos'), 'default') },

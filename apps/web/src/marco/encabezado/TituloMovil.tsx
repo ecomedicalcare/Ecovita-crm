@@ -29,8 +29,8 @@ export function TituloMovil({ actual }: { actual: ModuloCrm | null }) {
       </div>
     );
   }
-  // Atrás vuelve a la pantalla anterior; si se entró directo (enlace, recarga), al Inicio
-  const atras = () => ((window.history.state as { idx?: number } | null)?.idx ? navegar(-1) : navegar('/'));
+  // Atrás vuelve a la pantalla anterior; si se entró directo (enlace, recarga), a Apps (app-4)
+  const atras = () => ((window.history.state as { idx?: number } | null)?.idx ? navegar(-1) : navegar('/apps'));
   return (
     <div className="flex min-w-0 items-center gap-2 md:hidden">
       <button type="button" onClick={atras} aria-label="Atrás" title="Atrás" className={cn(BOTON_CAB, '-ml-2 text-foreground')}>
