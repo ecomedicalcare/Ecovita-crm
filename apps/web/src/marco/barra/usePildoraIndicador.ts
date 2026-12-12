@@ -39,7 +39,7 @@ export function usePildoraIndicador(nav: RefObject<HTMLElement | null>, deps: un
       if (nueva) gota.style.transition = 'none';
       Object.assign(gota.style, {
         top: `${caja.top}px`, height: `${caja.height}px`,
-        left: `${caja.left + (cola ? 6 : 0)}px`, width: `${Math.max(0, caja.width - (cola ? 12 : 0))}px`,
+        left: `${caja.left + (cola ? 8 : 0)}px`, width: `${Math.max(0, caja.width - (cola ? 16 : 0))}px`,
       });
       if (nueva) { void gota.offsetWidth; gota.style.transition = ''; }
     }

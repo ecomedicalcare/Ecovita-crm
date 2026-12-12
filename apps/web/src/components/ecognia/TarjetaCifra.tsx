@@ -81,7 +81,7 @@ export function TarjetaCifra({
           </span>
         )}
       </span>
-      <span className="flex min-w-0 items-end justify-between gap-2">
+      <span className="flex min-w-0 flex-wrap items-end justify-between gap-2">
         <span className="flex min-w-0 flex-col">
           <b
             className={cn(
