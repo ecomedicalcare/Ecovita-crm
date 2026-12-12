@@ -68,7 +68,9 @@ export function PaginaTareas() {
   useEffect(() => {
     if (sp.get('nueva') !== '1') return;
     nueva();
-    setSp({}, { replace: true });
+    const n = new URLSearchParams(sp);
+    n.delete('nueva');
+    setSp(n, { replace: true });
   }, [sp, setSp, nueva]);
 
   // N nueva · T hoy (fuera de los campos de texto)

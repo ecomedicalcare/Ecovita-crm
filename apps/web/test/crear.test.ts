@@ -8,7 +8,14 @@ describe('accionesCrear', () => {
   });
   it('con un permiso ofrece solo sus acciones', () => {
     const k = accionesCrear({ permisos: ['puede_crear_facturas'], rol: 'usuario' }).map((x) => x.k);
-    expect(k).toEqual(['factura', 'cotizacion', 'contacto']);
+    expect(k).toEqual(['factura', 'cotizacion']);
+  });
+  it('sin el permiso de ver la ruta, la acción no sale', () => {
+    expect(accionesCrear({ permisos: ['puede_crear_indicaciones'], rol: 'usuario' })).toEqual([]);
+    const k = accionesCrear({ permisos: ['puede_crear_indicaciones', 'puede_ver_indicaciones'], rol: 'usuario' }).map(
+      (x) => x.k,
+    );
+    expect(k).toEqual(['receta', 'orden']);
   });
   it('Nueva empresa solo para el superadmin', () => {
     expect(accionesCrear({ permisos: ['puede_ver_empresas'], rol: 'admin' }).some((x) => x.k === 'empresa')).toBe(
@@ -32,7 +39,7 @@ describe('masUsadas', () => {
     expect(masUsadas(ACCIONES_CREAR).map((x) => x.k)).toEqual(['cita', 'paciente', 'evaluacion', 'nota']);
   });
   it('lo más usado sube', () => {
-    localStorage.setItem('eco_crear_uso', JSON.stringify({ factura: 3, receta: 1 }));
+    localStorage.setItem('eco_crear_uso:0', JSON.stringify({ factura: 3, receta: 1 }));
     expect(masUsadas(ACCIONES_CREAR).map((x) => x.k)).toEqual(['factura', 'receta', 'cita', 'paciente']);
   });
 });

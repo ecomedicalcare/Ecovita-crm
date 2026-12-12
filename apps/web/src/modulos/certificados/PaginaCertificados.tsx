@@ -49,7 +49,7 @@ export default function PaginaCertificados() {
     else if (ed) abrirCert({ modo: 'editar', id: ed });
     else if (re) abrirCert({ modo: 'renovar', id: re, numero: '' });
     ['nuevo', 'pid', 'editar', 'renovar'].forEach((k) => sp.delete(k)); setSp(sp, { replace: true });
-  }, [a]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [a, sp.get('nuevo')]); // eslint-disable-line react-hooks/exhaustive-deps
 
   if (!a && oe.error) return <div className="ck-page"><EstadoCarga q={oe} titulo="No se pudo abrir Certificados" /></div>;
   if (!a) return <div className="ck-page"><div className="eco-esqueleto" aria-busy="true"><i /><i /><i /></div></div>;

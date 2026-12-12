@@ -25,7 +25,7 @@ export default function PaginaDoc() {
       </header>
       {error && !d ? <div className="ck-card ck-empty ck-empty--err"><div className="ck-empty__ico"><Icono n="circle-x" /></div><div className="ck-empty__t">No se pudo abrir</div><div className="ck-empty__s">{String(error)}</div></div>
         : id && !d ? <div className="eco-esqueleto" aria-busy="true"><i /><i /><i /></div>
-          : editar ? <Editor key={d ? `${d.id}-${d.estado}` : 'nuevo'} doc={d ?? undefined} tipo={tipoNuevo} paciente={Number(sp.get('paciente')) || 0} />
+          : editar ? <Editor key={d ? `${d.id}-${d.estado}` : `nuevo-${tipoNuevo}`} doc={d ?? undefined} tipo={tipoNuevo} paciente={Number(sp.get('paciente')) || 0} />
             : d && <Vista d={d} recargar={recargar} />}
     </div>
   );

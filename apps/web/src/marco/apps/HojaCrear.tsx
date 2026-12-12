@@ -2,7 +2,7 @@ import { useEffect, useMemo, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useAuth } from '@/auth/AuthContext';
 import { IconoLucide, Modal } from '@/kit';
-import { AREAS_CREAR, accionesCrear, ejecutarCrear, masUsadas, type AccionCrear } from '../crear';
+import { AREAS_CREAR, accionesCrear, ejecutarCrear, fijarUsuarioCrear, masUsadas, type AccionCrear } from '../crear';
 import { IconoApp } from './IconoApp';
 
 /**
@@ -19,6 +19,7 @@ export function HojaCrear() {
   const [abierto, setAbierto] = useState(false);
   const { usuario } = useAuth();
   const navegar = useNavigate();
+  useEffect(() => fijarUsuarioCrear(usuario?.id ?? 0), [usuario?.id]);
   const lista = useMemo(() => accionesCrear({ permisos: usuario?.permisos ?? [], rol: usuario?.rol }), [usuario]);
   // Se recalcula al abrir: el uso cambia con cada acción
   const arriba = useMemo(() => (abierto && lista.length > 4 ? masUsadas(lista) : []), [abierto, lista]);
@@ -31,7 +32,10 @@ export function HojaCrear() {
 
   const ir = (x: AccionCrear) => {
     setAbierto(false);
-    ejecutarCrear(x, navegar);
+    // La cita abre otro modal: se espera a que la hoja termine de cerrarse (260 ms del kit) para que la hoja no le
+    // quite el foco al devolverlo al botón +
+    if (x.ruta) ejecutarCrear(x, navegar);
+    else window.setTimeout(() => ejecutarCrear(x, navegar), 300);
   };
 
   return (

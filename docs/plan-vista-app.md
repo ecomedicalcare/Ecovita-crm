@@ -56,7 +56,7 @@ celular**, como la pestaña «Apps». Las dos usan las mismas piezas (`marco/app
 - Una pestaña sin permiso no sale (Agenda o Pacientes); su lugar lo toma Apps y la barra queda de 4.
 
 ### app-3 · Botón «+» = hoja «Crear» (solo acciones de crear)
-Hoja desde abajo (pieza `Panel` del kit), con título «Crear» y la X:
+Hoja desde abajo (pieza `Modal` del kit: hoja en el celular, ventana en escritorio), con título «Crear» y la X:
 - **Arriba, 4 tarjetas grandes:** las 4 más usadas por ese usuario (al empezar, las del perfil).
 - **Debajo, por grupo y en lista con flecha**, solo lo que su permiso deja:
   - **Clínica:** Nueva cita, Nuevo paciente, Nueva evaluación médica, Nueva nota de evolución, Nueva receta o

@@ -43,7 +43,7 @@ export function Encabezado() {
 
   // El módulo abierto pasa a «Recientes» del buscador
   useEffect(() => {
-    if (actual && !actual.soon && modulos.some((m) => m.k === actual.k)) registrarReciente(actual.k);
+    if (actual && !actual.soon && actual.k !== 'apps' && modulos.some((m) => m.k === actual.k)) registrarReciente(actual.k);
   }, [actual, modulos]);
 
   // Título de la pestaña: «Pacientes · Ecognia»

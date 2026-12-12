@@ -35,7 +35,7 @@ export function PaginaApps() {
   const buscando = q.trim() !== '';
 
   return (
-    <div className="flex flex-col gap-6 pb-24 md:pb-6">
+    <div className="flex flex-col gap-6">
       <h1 className="m-0 text-2xl font-bold text-foreground max-md:sr-only">Aplicaciones</h1>
       <InputGroup>
         <InputGroupAddon><Icono n="search" /></InputGroupAddon>
@@ -72,7 +72,7 @@ export function PaginaApps() {
             <button type="button" className={FILA} role="switch" aria-checked={oscuro} onClick={(e) => alternarTemaGota(e.currentTarget)}>
               <Icono n={oscuro ? 'moon' : 'sun'} />
               <span className="flex-1">Modo oscuro</span>
-              <span className="text-xs text-muted-foreground">{oscuro ? 'Activado' : 'Desactivado'}</span>
+              <span aria-hidden="true" className="text-xs text-muted-foreground">{oscuro ? 'Activado' : 'Desactivado'}</span>
             </button>
             {ayuda && puedeVer(ayuda, acceso) && <Link to={rutaDeClave('ayuda')} className={FILA}><Icono n="circle-help" />Ayuda</Link>}
             <button type="button" className={cn(FILA, 'text-destructive-texto [&_svg]:text-destructive-texto')} onClick={() => void salir()}>

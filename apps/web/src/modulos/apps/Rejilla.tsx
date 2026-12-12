@@ -26,7 +26,7 @@ export function Rejilla({ mods, sb, etiqueta }: { mods: ModuloCrm[]; sb: Contado
               <IconoApp clave={m.k} icono={m.i} />
               <span className="line-clamp-2 w-full hyphens-auto break-words">{nombreCorto(m.k, m.l)}</span>
               {n && (
-                <span className={cn(NUMERO, n[1] === 'danger' ? 'bg-destructive text-primary-foreground' : 'bg-foreground text-background')}>
+                <span className={cn(NUMERO, n[1] === 'danger' ? 'bg-destructive text-destructive-foreground' : 'bg-foreground text-background')}>
                   {n[0] > 99 ? '99+' : n[0]}
                   <span className="sr-only"> ({n[2]})</span>
                 </span>

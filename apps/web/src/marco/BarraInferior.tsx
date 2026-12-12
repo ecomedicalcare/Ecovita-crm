@@ -9,13 +9,14 @@ import { abrirCrear, accionesCrear } from './crear';
  * Barra inferior del celular (app-2, plan-vista-app.md; igual para todos, Carlos 12-dic-2026):
  * Inicio · Agenda · [ + ] · Pacientes · Apps. Se queda la isla flotante con joroba del 6-dic; el + del centro abre la
  * hoja «Crear». Una pestaña sin permiso no sale. Dentro de un módulo abierto desde Apps, la marcada es Apps.
+ * aria-current solo en la página real; el resaltado de Apps dentro de un módulo es visual (data-activo).
  * El activo lleva una sombra suave detrás, con el texto y el ícono en su color normal.
  */
 const BOTON =
-  'group/bi relative flex min-h-16 min-w-0 flex-1 flex-col items-center apaisado:min-h-11 apaisado:flex-row xxs:[&>span:last-child]:sr-only justify-center gap-1 border-0 bg-transparent px-1 text-2xs font-medium text-muted-foreground no-underline outline-none transition-colors duration-150 focus-visible:text-foreground [&_svg]:size-5.5 aria-[current=page]:text-foreground';
+  'group/bi relative flex min-h-16 min-w-0 flex-1 flex-col items-center apaisado:min-h-11 apaisado:flex-row xxs:[&>span:last-child]:sr-only justify-center gap-1 border-0 bg-transparent px-1 text-2xs font-medium text-muted-foreground no-underline outline-none transition-colors duration-150 focus-visible:text-foreground [&_svg]:size-5.5 data-activo:text-foreground';
 /** Activo: una sombra suave detrás (sin pintar letras ni íconos de color, Carlos 6-dic-2026). */
 const SOMBRA =
-  'absolute inset-x-1 inset-y-1.5 -z-1 rounded-2xl bg-muted opacity-0 shadow-sm transition-opacity duration-150 group-aria-[current=page]/bi:opacity-100';
+  'absolute inset-x-1 inset-y-1.5 -z-1 rounded-2xl bg-muted opacity-0 shadow-sm transition-opacity duration-150 group-data-activo/bi:opacity-100';
 
 const sinBarra = (p: string) => p.replace(/(.)\/+$/, '$1');
 
@@ -34,7 +35,7 @@ export function BarraInferior() {
 
   const en = (r: string) => pathname === r || pathname.startsWith(`${r}/`);
   const pestana = (ruta: string, icono: string, texto: string, activo: boolean) => (
-    <Link to={ruta} className={BOTON} aria-current={activo ? 'page' : undefined}>
+    <Link to={ruta} className={BOTON} data-activo={activo || undefined} aria-current={activo && (ruta === pathname || (ruta !== '/apps' && en(ruta))) ? 'page' : undefined}>
       <span className={SOMBRA} aria-hidden="true" />
       <IconoLucide n={icono} />
       <span className="truncate">{texto}</span>

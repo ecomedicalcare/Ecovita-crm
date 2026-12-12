@@ -38,5 +38,5 @@ export function useEnlacesDocs(ambito: string, op: OpcionesDocs | null | undefin
     if (!extra.length) return setPedido(base);
     void prellenar(q).then((r) => setPedido({ ...base, pac: r.paciente ?? undefined, dx: r.dx ?? undefined, meds: base.modo === 'receta' ? r.meds.map(desdeVademecum) : [] }))
       .catch((e: Error) => { toast('warn', e.message); setPedido(base); });
-  }, [op]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [op, sp.get('nueva'), sp.get('modo')]); // eslint-disable-line react-hooks/exhaustive-deps
 }
