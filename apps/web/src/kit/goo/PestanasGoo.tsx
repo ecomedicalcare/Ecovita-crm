@@ -1,10 +1,11 @@
-import { useEffect, useId, useLayoutEffect, useRef, type CSSProperties, type KeyboardEvent, type ReactNode } from 'react';
+import { useEffect, useId, useLayoutEffect, useRef, useState, type CSSProperties, type KeyboardEvent, type ReactNode } from 'react';
 import { trasPintar } from '@/lib/trasPintar';
 import { REDUCIDO } from '../formato';
 import { Bandera } from '../Bandera';
 import { Icono } from '../Icono';
 import { useScrollHint } from '../useScrollHint';
 import { crearMovimiento } from './movimiento';
+import { BARRA_SECCIONES, ICONO_SECCIONES, NAV_SECCIONES, TAB_SECCIONES, esSecciones } from './secciones';
 
 /**
  * Pestañas líquidas = CK.Goo(bar, {panes, onChange, url}) del CRM (Pacientes › ver, Agenda, Certificados…).
@@ -58,6 +59,10 @@ export function PestanasGoo({ pestanas, activa, onCambiar, paneles, url, pegajos
   const mov = useRef<ReturnType<typeof crearMovimiento> | null>(null);
   const previa = useRef<string | null>(null);
   const pista = useScrollHint(nav, bar);
+  // Módulo abierto desde Apps en el celular: secciones como íconos del color del módulo (app-4b)
+  const [secciones, setSecciones] = useState(false);
+  const conIconos = pestanas.every((p) => p.icono);
+  useLayoutEffect(() => setSecciones(esSecciones(bar.current!, conIconos)), [conIconos]);
 
   const tabDe = (v: string | null) => nav.current?.querySelector<HTMLElement>(`.ck-goo__tab[data-v="${CSS.escape(v ?? '')}"]`);
 
@@ -151,11 +156,11 @@ export function PestanasGoo({ pestanas, activa, onCambiar, paneles, url, pegajos
 
   return (
     <>
-      <div ref={bar} className={`ck-goo ${pegajosa ? 'ck-goo--sticky' : ''}${pestanas.length <= 3 ? ' is-pocas' : ''} ${className}`}>
+      <div ref={bar} className={`ck-goo ${pegajosa ? 'ck-goo--sticky' : ''}${pestanas.length <= 3 ? ' is-pocas' : ''} ${secciones ? BARRA_SECCIONES : ''} ${className}`}>
         <Filtro id={filtroId} />
         <nav
           ref={nav}
-          className="ck-goo__tabs"
+          className={`ck-goo__tabs ${secciones ? NAV_SECCIONES : ''}`}
           role="tablist"
           aria-label={etiqueta}
           onKeyDown={teclado}
@@ -178,14 +183,14 @@ export function PestanasGoo({ pestanas, activa, onCambiar, paneles, url, pegajos
                 key={p.valor}
                 type="button"
                 role="tab"
-                className={`ck-goo__tab ${on ? 'is-active' : ''}`}
+                className={`ck-goo__tab ${on ? 'is-active' : ''} ${secciones ? TAB_SECCIONES : ''}`}
                 data-v={p.valor}
                 aria-selected={on}
                 tabIndex={on ? 0 : -1}
                 style={p.color ? ({ '--tc': p.color } as CSSProperties) : undefined}
                 onClick={() => elegir(p.valor)}
               >
-                {p.icono && <Icono n={p.icono} />}
+                {p.icono && (secciones ? <span className={ICONO_SECCIONES}><Icono n={p.icono} /></span> : <Icono n={p.icono} />)}
                 {p.bandera && <Bandera pais={p.bandera} />}
                 <span>{p.etiqueta}</span>
                 <span className={`ck-goo__n ${Number(n) > 0 ? 'has' : ''}`}>{n != null && n !== 0 ? n : ''}</span>
