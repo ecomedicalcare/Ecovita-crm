@@ -25,6 +25,8 @@ export default function PaginaContactos() {
   const urlSet = (c: Record<string, string | number | null>) => { const n = new URLSearchParams(sp); for (const [a, v] of Object.entries(c)) { if (!v || (a === 'vista' && v === 'todos')) n.delete(a); else n.set(a, String(v)); } setSp(n, { replace: true }); };
   useEffect(() => { const t = window.setTimeout(() => { if (q !== (sp.get('q') ?? '')) urlSet({ q, p: null }); }, 300); return () => window.clearTimeout(t); }, [q]); // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => { const id = Number(sp.get('id')); if (id && d) { const c = d.items.find((x) => x.id === id); if (c) setForm(c); } }, [d]); // eslint-disable-line react-hooks/exhaustive-deps
+  // ?nuevo=1 también estando ya en Contactos (hoja «Crear», app-3)
+  useEffect(() => { if (sp.has('nuevo')) setForm((f) => f ?? {}); }, [sp.get('nuevo')]); // eslint-disable-line react-hooks/exhaustive-deps
   const cerrar = () => { setForm(null); urlSet({ id: null, nuevo: null }); };
   const accion = async (c: Contacto, a: 'activar' | 'desactivar' | 'eliminar') => {
     if (a === 'eliminar' && !(await confirmar({ title: `¿Eliminar «${c.nombre}»?`, text: 'Se puede pedir a soporte que lo recupere.', icon: 'warning', confirmButtonText: 'Eliminar' })).isConfirmed) return;
