@@ -22,7 +22,10 @@ export function HojaCrear() {
   useEffect(() => fijarUsuarioCrear(usuario?.id ?? 0), [usuario?.id]);
   const lista = useMemo(() => accionesCrear({ permisos: usuario?.permisos ?? [], rol: usuario?.rol }), [usuario]);
   // Se recalcula al abrir: el uso cambia con cada acción
-  const arriba = useMemo(() => (abierto && lista.length > 4 ? masUsadas(lista) : []), [abierto, lista]);
+  const arriba = useMemo(
+    () => (abierto && lista.length > 4 ? masUsadas(lista, 4, usuario?.rol) : []),
+    [abierto, lista, usuario?.rol],
+  );
 
   useEffect(() => {
     const al = () => setAbierto(true);
