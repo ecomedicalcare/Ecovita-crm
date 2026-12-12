@@ -2,7 +2,8 @@ import { useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useAuth } from '@/auth/AuthContext';
 import { InputGroup, InputGroupAddon, InputGroupInput } from '@/components/ui/input-group';
-import { Icono, alternarTemaGota, useTema } from '@/kit';
+import { Boton, Icono, alternarTemaGota, useTema } from '@/kit';
+import { abrirCrear, accionesCrear } from '@/marco/crear';
 import { useFavoritos } from '@/marco/barra/useFavoritos';
 import { moduloPorClave, puedeVer, rutaDeClave } from '@/marco/catalogo';
 import { abrirPersonalizar } from '@/marco/encabezado/Personalizar';
@@ -33,24 +34,53 @@ export function PaginaApps() {
   const fav = useMemo(() => porClaves(favs, acceso), [favs, acceso]);
   const ayuda = moduloPorClave.get('ayuda');
   const buscando = q.trim() !== '';
+  const crea = useMemo(() => accionesCrear(acceso).length > 0, [acceso]);
 
   return (
-    <div className="flex flex-col gap-6">
-      <h1 className="m-0 text-2xl font-bold text-foreground max-md:sr-only">Aplicaciones</h1>
-      <InputGroup>
-        <InputGroupAddon><Icono n="search" /></InputGroupAddon>
-        <InputGroupInput type="search" aria-label="Buscar aplicación" placeholder="Buscar aplicación…" value={q} maxLength={40} onChange={(e) => setQ(e.target.value)} />
-      </InputGroup>
+    // Centrada en tablet y escritorio, como el lanzador de Kontab (Carlos, 12-dic-2026)
+    <div className="mx-auto flex w-full max-w-5xl flex-col gap-6">
+      <h1 className="m-0 text-center text-2xl font-bold text-foreground max-md:sr-only">Aplicaciones</h1>
+      {/* «Crear» a la derecha del buscador, en la misma línea (Carlos, 12-dic-2026); en el celular está el + */}
+      <div className="flex items-center gap-2">
+        <InputGroup className="min-w-0 flex-1">
+          <InputGroupAddon>
+            <Icono n="search" />
+          </InputGroupAddon>
+          <InputGroupInput
+            type="search"
+            aria-label="Buscar aplicación"
+            placeholder="Buscar aplicación…"
+            value={q}
+            maxLength={40}
+            onChange={(e) => setQ(e.target.value)}
+          />
+        </InputGroup>
+        {crea && (
+          <Boton
+            variante="primary"
+            icono="plus"
+            className="shrink-0 max-md:hidden"
+            onClick={abrirCrear}
+            aria-haspopup="dialog"
+          >
+            Crear
+          </Boton>
+        )}
+      </div>
 
       {!buscando && rec.length > 0 && (
         <section className="flex flex-col gap-2" aria-labelledby="apps-rec">
-          <h2 id="apps-rec" className={TITULO_SEC}>Recientes</h2>
+          <h2 id="apps-rec" className={TITULO_SEC}>
+            Recientes
+          </h2>
           <Fichas mods={rec} etiqueta="Recientes" />
         </section>
       )}
       {!buscando && fav.length > 0 && (
         <section className="flex flex-col gap-2" aria-labelledby="apps-fav">
-          <h2 id="apps-fav" className={TITULO_SEC}>Favoritos</h2>
+          <h2 id="apps-fav" className={TITULO_SEC}>
+            Favoritos
+          </h2>
           <Rejilla mods={fav} sb={sb} etiqueta="Favoritos" />
         </section>
       )}
@@ -61,22 +91,50 @@ export function PaginaApps() {
           <Rejilla mods={ar.mods} sb={sb} etiqueta={ar.t} />
         </section>
       ))}
-      {buscando && !vistas.length && <p className="m-0 text-sm text-muted-foreground">No hay aplicaciones con «{q.trim()}».</p>}
+      {buscando && !vistas.length && (
+        <p className="m-0 text-sm text-muted-foreground">No hay aplicaciones con «{q.trim()}».</p>
+      )}
 
       {!buscando && (
         <section className="flex flex-col gap-2 md:hidden" aria-labelledby="apps-cuenta">
-          <h2 id="apps-cuenta" className={TITULO_SEC}>Cuenta</h2>
+          <h2 id="apps-cuenta" className={TITULO_SEC}>
+            Cuenta
+          </h2>
           <div className="ck-card flex flex-col overflow-hidden p-0">
-            <Link to="/perfil" className={FILA}><Icono n="user-round" />Mi perfil</Link>
-            <button type="button" className={FILA} onClick={abrirPersonalizar}><Icono n="palette" />Personalizar</button>
-            <button type="button" className={FILA} role="switch" aria-checked={oscuro} onClick={(e) => alternarTemaGota(e.currentTarget)}>
+            <Link to="/perfil" className={FILA}>
+              <Icono n="user-round" />
+              Mi perfil
+            </Link>
+            <button type="button" className={FILA} onClick={abrirPersonalizar}>
+              <Icono n="palette" />
+              Personalizar
+            </button>
+            <button
+              type="button"
+              className={FILA}
+              role="switch"
+              aria-checked={oscuro}
+              onClick={(e) => alternarTemaGota(e.currentTarget)}
+            >
               <Icono n={oscuro ? 'moon' : 'sun'} />
               <span className="flex-1">Modo oscuro</span>
-              <span aria-hidden="true" className="text-xs text-muted-foreground">{oscuro ? 'Activado' : 'Desactivado'}</span>
+              <span aria-hidden="true" className="text-xs text-muted-foreground">
+                {oscuro ? 'Activado' : 'Desactivado'}
+              </span>
             </button>
-            {ayuda && puedeVer(ayuda, acceso) && <Link to={rutaDeClave('ayuda')} className={FILA}><Icono n="circle-help" />Ayuda</Link>}
-            <button type="button" className={cn(FILA, 'text-destructive-texto [&_svg]:text-destructive-texto')} onClick={() => void salir()}>
-              <Icono n="log-out" />Cerrar sesión
+            {ayuda && puedeVer(ayuda, acceso) && (
+              <Link to={rutaDeClave('ayuda')} className={FILA}>
+                <Icono n="circle-help" />
+                Ayuda
+              </Link>
+            )}
+            <button
+              type="button"
+              className={cn(FILA, 'text-destructive-texto [&_svg]:text-destructive-texto')}
+              onClick={() => void salir()}
+            >
+              <Icono n="log-out" />
+              Cerrar sesión
             </button>
           </div>
         </section>

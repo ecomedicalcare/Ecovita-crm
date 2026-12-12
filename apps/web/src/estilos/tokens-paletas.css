@@ -18,8 +18,10 @@ html[data-shell='v2'][data-pal='ecognia'] {
   --eco-cur-3: rgba(79, 70, 229, 0.12);
   --eco-cur-s: rgba(13, 148, 136, 0.08);
   --eco-act-tx: #0f766e;
-  --eco-grad: linear-gradient(90deg, #0d9488, #4f46e5);
-  --eco-grad-h: linear-gradient(90deg, #14b8a6, #6366f1);
+  --eco-grad: linear-gradient(90deg, #0d9488, #2e6db6, #4f46e5);
+  --eco-grad-h: linear-gradient(90deg, #14b8a6, #3b82c4, #6366f1);
+  /* El botón principal con los colores de la «E» del logo: aguamarina → azul → índigo (Carlos, 12-dic-2026) */
+  --eco-grad-boton: linear-gradient(135deg, #0d9488, #2e6db6 50%, #4f46e5);
   --primary: #0f766e;
 }
 html[data-shell='v2'][data-theme='dark'][data-pal='ecognia'] {
@@ -32,8 +34,9 @@ html[data-shell='v2'][data-theme='dark'][data-pal='ecognia'] {
   --eco-cur-3: rgba(99, 102, 241, 0.1);
   --eco-cur-s: rgba(94, 234, 212, 0.07);
   --eco-act-tx: #ffffff;
-  --eco-grad: linear-gradient(90deg, #0d8f86, #4338ca);
-  --eco-grad-h: linear-gradient(90deg, #0d9488, #4f46e5);
+  --eco-grad: linear-gradient(90deg, #0d8f86, #2a62a8, #4338ca);
+  --eco-grad-h: linear-gradient(90deg, #0d9488, #2e6db6, #4f46e5);
+  /* --eco-grad-boton: el mismo de claro, con íconos y letra blancos (Carlos, 12-dic-2026: nada en negro) */
   --primary: #2dd4bf;
 }
 

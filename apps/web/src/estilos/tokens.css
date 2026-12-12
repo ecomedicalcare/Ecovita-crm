@@ -282,10 +282,9 @@ html[data-motion='off'] [data-sonner-toaster] [data-sonner-toast] {
   }
 }
 
-/* Degradado del botón principal (Carlos, 1-dic-2026): la mezcla de los dos colores de la paleta, siempre con letra
-   clara encima. */
+/* Botón principal: los 2 colores de la paleta; en Ecognia, el degradado de la «E» del logo (Carlos, 1 y 12-dic) */
 @utility bg-degradado {
-  background-image: linear-gradient(135deg, --theme(--color-grad-1), --theme(--color-grad-2));
+  background-image: var(--eco-grad-boton, linear-gradient(135deg, --theme(--color-grad-1), --theme(--color-grad-2)));
 }
 
 /* Movimiento solo si nadie lo apagó: ni el sistema (prefers-reduced-motion) ni Personalizar (<html data-motion="off">).
