@@ -66,7 +66,7 @@ export default function PaginaMedicoLegales() {
       else setNuevo({ paciente: null });
     }
     const n = new URLSearchParams(sp); n.delete('nuevo'); n.delete('patient_id'); setSp(n, { replace: true });
-  }, [op]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [op, sp.get('nuevo')]); // eslint-disable-line react-hooks/exhaustive-deps
 
   if (!op) return <div className="ck-page"><div className="eco-esqueleto" aria-busy="true"><i /><i /><i /></div></div>;
   const p = op.perm, d = lista.datos, hayFiltro = !!(f.q || f.tipo || f.proc || f.medico || f.desde || f.hasta || f.firmante || f.modo);

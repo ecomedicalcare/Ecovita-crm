@@ -1,11 +1,11 @@
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { trasPintar } from '@/lib/trasPintar';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { useAuth } from '@/auth/AuthContext';
-import { alternarTemaGota, Icono, IconoLucide, useTema } from '@/kit';
-import { moduloDeRuta, tituloDeRuta, moduloPorClave, MODULOS_MENU, puedeVer, rutaDe } from '../catalogo';
+import { alternarTemaGota, Boton, Icono, IconoLucide, useTema } from '@/kit';
+import { moduloDeRuta, tituloDeRuta, MODULOS_MENU, puedeVer } from '../catalogo';
 import { useBarra } from '../estado';
-import { abrirModalNuevaCita, hayModalNuevaCita } from '../nuevaCita';
+import { abrirCrear, accionesCrear, ejecutarCrear } from '../crear';
 import { useMarco } from '../useDatosMarco';
 import { avisoHeader } from './avisoHeader';
 import { Buscador, registrarReciente, type Accion } from './Buscador';
@@ -39,10 +39,11 @@ export function Encabezado() {
   const modulos = useMemo(() => MODULOS_MENU.filter((m) => puedeVer(m, acceso)), [acceso]);
   const actual = moduloDeRuta(pathname);
   const fijo = fijado && !movil;
+  const crea = useMemo(() => accionesCrear(acceso).length > 0, [acceso]);
 
   // El módulo abierto pasa a «Recientes» del buscador
   useEffect(() => {
-    if (actual && !actual.soon && modulos.some((m) => m.k === actual.k)) registrarReciente(actual.k);
+    if (actual && !actual.soon && actual.k !== 'apps' && modulos.some((m) => m.k === actual.k)) registrarReciente(actual.k);
   }, [actual, modulos]);
 
   // Título de la pestaña: «Pacientes · Ecognia»
@@ -84,35 +85,16 @@ export function Encabezado() {
     return () => { window.removeEventListener('scroll', alScroll); cancelar(); };
   }, []);
 
-  // «Nueva cita» salió del menú lateral (más espacio para los módulos): ahora es un botón del header
-  const nuevaCita = useCallback(
-    // Auditoría etapa 1 #5: sin modal registrado, abre la Agenda con «Nueva cita» (?nueva=1), no solo la Agenda
-    () => (hayModalNuevaCita() ? abrirModalNuevaCita() : navegar(`${rutaDe(moduloPorClave.get('agenda') ?? { k: 'agenda', u: 'agenda' })}?nueva=1`)),
-    [navegar],
-  );
-
+  // Acciones de crear: la misma lista de la hoja «Crear» (app-3, marco/crear.ts)
   const acciones = useMemo<Accion[]>(
     () => [
-      ...(puede('puede_crear_citas')
-        ? [{ key: 'a-cita', label: 'Nueva cita', icon: 'calendar-plus', kw: 'agendar crear cita', run: nuevaCita }]
-        : []),
-      // Documentos médicos (ya migrados): se crean aquí mismo, en su módulo
-      ...(puede('puede_crear_indicaciones')
-        ? [
-            { key: 'a-receta', label: 'Nueva receta', icon: 'pill', kw: 'receta prescribir medicamento crear', run: () => navegar('/recetas?nueva=receta') },
-            { key: 'a-orden', label: 'Nueva orden de estudio o laboratorio', icon: 'clipboard-list', kw: 'orden estudio imagen laboratorio analisis crear', run: () => navegar('/ordenes?nueva=1') },
-            { key: 'a-ref', label: 'Nuevo referimiento', icon: 'send', kw: 'referimiento interconsulta referir referencia crear', run: () => navegar('/ordenes?nueva=1') },
-          ]
-        : []),
-      ...(puede('puede_crear_certificados')
-        ? [{ key: 'a-cert', label: 'Nuevo certificado', icon: 'scroll-text', kw: 'certificado medico crear emitir', run: () => navegar('/certificados?nuevo=1') }]
-        : []),
+      ...accionesCrear(acceso).map((x) => ({ key: `a-${x.k}`, label: x.l, icon: x.i, kw: `crear nuevo nueva ${x.kw}`, run: () => ejecutarCrear(x, navegar) })),
       { key: 'a-tema', label: 'Cambiar a modo claro u oscuro', icon: 'sun-moon', kw: 'oscuro claro dark modo', run: () => alternarTemaGota() },
       { key: 'a-menu', label: 'Fijar o soltar menú lateral', icon: 'panel-left', kw: 'sidebar menu fijar', run: alternarFijado },
       { key: 'a-atajo', label: 'Atajos de teclado', icon: 'keyboard', kw: 'teclas atajos shortcuts', run: abrirAtajos },
       { key: 'a-out', label: 'Cerrar sesión', icon: 'log-out', kw: 'salir logout', danger: true, run: () => void salir() },
     ],
-    [puede, nuevaCita, alternarFijado, salir, navegar],
+    [acceso, alternarFijado, salir, navegar],
   );
 
   return (
@@ -149,6 +131,12 @@ export function Encabezado() {
       <Buscador modulos={modulos} acciones={acciones} actual={actual?.k ?? ''} abiertoMovil={buscadorMovil} setAbiertoMovil={setBuscadorMovil} />
 
       <div className="crm-header-actions flex flex-1 basis-0 max-md:flex-none flex-nowrap items-center justify-end gap-3 max-sm:gap-1 xxs:gap-1 [&>.eco-cuenta-btn]:mr-2">
+        {/* Escritorio: «Crear» abre la misma hoja que el + de la barra del celular (app-3) */}
+        {crea && (
+          <Boton variante="soft" tamano="sm" icono="plus" className="max-md:hidden pointer-coarse:h-11" onClick={abrirCrear} aria-haspopup="dialog">
+            Crear
+          </Boton>
+        )}
         <button
           className={cn(BOTON_CAB, 'crm-header-notif-btn hdr-search-btn hidden @max-3xl:grid')}
           id="hdrSearchBtn"

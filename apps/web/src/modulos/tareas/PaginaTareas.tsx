@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate, useSearchParams } from 'react-router-dom';
 import { CATEGORIAS_TAREA, NOMBRES_CATEGORIA, type EstadoBandeja, type Tarea, type VistaTareas } from '@ecovita/shared';
 import { Alternar, Boton, Icono, confirmar, toast } from '@/kit';
 import { estadoVista, guardarVista, useConsulta } from '@/lib/consulta';
@@ -63,6 +63,15 @@ export function PaginaTareas() {
   const cambiarVista = (v: VistaTareas) => { setVista(v); guardarVista('tareas:vista', v); };
   const cambiarTab = (t: EstadoBandeja) => { setTab(t); guardarVista('tareas:bandeja', t); };
   const nueva = useCallback(() => setPedido({ fecha: hoyRd() }), []);
+  // ?nueva=1 (hoja «Crear», app-3): abre «Nueva tarea» y se quita de la URL
+  const [sp, setSp] = useSearchParams();
+  useEffect(() => {
+    if (sp.get('nueva') !== '1') return;
+    nueva();
+    const n = new URLSearchParams(sp);
+    n.delete('nueva');
+    setSp(n, { replace: true });
+  }, [sp, setSp, nueva]);
 
   // N nueva · T hoy (fuera de los campos de texto)
   useEffect(() => {

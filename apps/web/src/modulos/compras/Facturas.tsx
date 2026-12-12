@@ -19,6 +19,8 @@ export function Facturas() {
   const k = api.claveLista(vista, sp.get('qc') ?? '', page), { datos: d, error, recargar } = useConsulta(k, () => api.lista(k), { mantener: true });
   const url = (c: Record<string, string | number | null>) => { const n = new URLSearchParams(sp); for (const [a, v] of Object.entries(c)) { if (!v) n.delete(a); else n.set(a, String(v)); } setSp(n, { replace: true }); };
   useEffect(() => { const t = window.setTimeout(() => { if (q !== (sp.get('qc') ?? '')) url({ qc: q, pc: null }); }, 300); return () => window.clearTimeout(t); }, [q]); // eslint-disable-line react-hooks/exhaustive-deps
+  // ?nuevo=1 (hoja «Crear», app-3): abre «Registrar factura» y se quita de la URL
+  useEffect(() => { if (!sp.get('nuevo')) return; if (crear) setForm({}); url({ nuevo: null }); }, [sp]); // eslint-disable-line react-hooks/exhaustive-deps
   const verId = sp.get('ver') ?? '', // fin-14c: id público (UUID)
     pu = d?.pulso;
   return (
