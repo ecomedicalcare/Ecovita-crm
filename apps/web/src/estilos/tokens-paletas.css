@@ -36,10 +36,7 @@ html[data-shell='v2'][data-theme='dark'][data-pal='ecognia'] {
   --eco-act-tx: #ffffff;
   --eco-grad: linear-gradient(90deg, #0d8f86, #2a62a8, #4338ca);
   --eco-grad-h: linear-gradient(90deg, #0d9488, #2e6db6, #4f46e5);
-  /* En oscuro, los tonos claros de la «E» oscura del logo, con la letra en azul noche para que se lea */
-  --eco-grad-boton: linear-gradient(135deg, #2dd4bf, #5b9fe0 50%, #818cf8);
-  --eco-prim: #2dd4bf;
-  --eco-prim-tx: #0b1222;
+  /* --eco-grad-boton: el mismo de claro, con íconos y letra blancos (Carlos, 12-dic-2026: nada en negro) */
   --primary: #2dd4bf;
 }
 

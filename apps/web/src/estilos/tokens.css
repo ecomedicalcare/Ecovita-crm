@@ -37,9 +37,8 @@
   /* Relleno del acento (botón, pastilla, página activa, casilla marcada): siempre un tono profundo del acento, con
      letra clara encima, en claro y en oscuro (como el componente Fernly y la mayoría de los CRM; Carlos, 1-dic-2026).
      Se limita la luminosidad OKLCH a 0.5: con letra blanca el contraste queda en 6:1 o más con cualquier paleta. */
-  --color-primary: var(--eco-prim, oklch(from var(--ck-acc) min(l, 0.5) c h));
-  /* Ecognia en oscuro: luminosa como la «E» del logo, letra azul noche (--eco-prim/-tx, Carlos 12-dic-2026) */
-  --color-primary-foreground: var(--eco-prim-tx, oklch(0.985 0.005 160));
+  --color-primary: oklch(from var(--ck-acc) min(l, 0.5) c h);
+  --color-primary-foreground: oklch(0.985 0.005 160);
   /* Fondo del degradado del botón: del relleno a un tono aún más profundo (Fernly: --fy-700 → --fy-950) */
   --color-primary-hondo: oklch(from var(--ck-acc) min(l, 0.36) c h);
   /* Degradado combinado de la paleta (Carlos, 1-dic-2026): los dos colores de cada paleta base (--eco-acc → --eco-acc2,
