@@ -14,10 +14,10 @@ import { abrirCrear, accionesCrear } from './crear';
  * horizontal no sube. Isla a 8 px de los bordes e íconos de 24 px (ESP-5…8).
  */
 const BOTON =
-  'group/bi relative flex min-h-16 min-w-0 flex-1 flex-col items-center apaisado:min-h-11 apaisado:flex-row xxs:[&>span:last-child]:sr-only justify-center gap-1 border-0 bg-transparent px-1 text-2xs font-medium text-muted-foreground no-underline outline-none transition-colors duration-150 focus-visible:text-foreground [&_svg]:size-6 data-activo:text-foreground';
+  'group/bi relative flex min-h-16 min-w-0 flex-1 flex-col items-center apaisado:min-h-12 apaisado:flex-row xxs:[&>span:last-child]:sr-only justify-center gap-1 border-0 bg-transparent px-0 text-2xs font-medium text-muted-foreground no-underline outline-none transition-colors duration-150 focus-visible:text-foreground [&_svg]:size-6 data-activo:text-foreground';
 /** El ícono en su pastilla: invisible en reposo; en la pestaña activa sube 20 px con el degradado y su sombra. */
 const ICONO =
-  'grid place-items-center rounded-2xl p-2 -my-2 animable:transition-transform animable:duration-200 group-data-activo/bi:-translate-y-5 group-data-activo/bi:bg-degradado group-data-activo/bi:text-primary-foreground group-data-activo/bi:shadow-boton apaisado:group-data-activo/bi:translate-y-0 apaisado:p-1 apaisado:-my-1';
+  'grid place-items-center rounded-2xl p-2 -my-2 animable:transition-transform animable:duration-200 group-data-activo/bi:-translate-y-6 group-data-activo/bi:bg-degradado group-data-activo/bi:text-primary-foreground group-data-activo/bi:shadow-boton apaisado:group-data-activo/bi:translate-y-0 apaisado:p-1 apaisado:-my-1';
 
 const sinBarra = (p: string) => p.replace(/(.)\/+$/, '$1');
 
@@ -52,7 +52,7 @@ export function BarraInferior() {
   return (
     <nav
       aria-label="Navegación inferior"
-      className="eco-barra-inferior fixed inset-x-2 bottom-2 z-997 mb-[env(safe-area-inset-bottom)] md:hidden print:hidden apaisado:bottom-1.5"
+      className="eco-barra-inferior fixed inset-x-2 bottom-2 z-997 mb-[env(safe-area-inset-bottom)] md:hidden print:hidden"
     >
       {/* Joroba: un círculo del mismo fondo detrás del botón central */}
       {crea && (
@@ -61,7 +61,7 @@ export function BarraInferior() {
           aria-hidden="true"
         />
       )}
-      <div className="relative isolate flex items-stretch rounded-3xl bg-card px-1 shadow-lg">
+      <div className="relative isolate flex items-stretch rounded-3xl bg-card px-2 shadow-lg">
         {pestana('/', 'layout-dashboard', 'Inicio', enInicio)}
         {conAgenda && pestana(rAgenda, 'calendar-days', 'Agenda', en(rAgenda))}
         {crea && (
@@ -71,7 +71,7 @@ export function BarraInferior() {
             onClick={abrirCrear}
             aria-haspopup="dialog"
           >
-            <span className="absolute -top-3 grid size-14 place-items-center rounded-full bg-primary bg-degradado text-primary-foreground shadow-boton transition-transform duration-150 group-active/bi:scale-95 apaisado:static apaisado:size-9 [&_svg]:size-6 apaisado:[&_svg]:size-4.5">
+            <span className="absolute -top-3 grid size-14 place-items-center rounded-full bg-primary bg-degradado text-primary-foreground shadow-boton transition-transform duration-150 group-active/bi:scale-95 apaisado:static apaisado:size-10 [&_svg]:size-6 apaisado:[&_svg]:size-5">
               <IconoLucide n="plus" />
             </span>
             <span>Crear</span>

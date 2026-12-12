@@ -11,9 +11,9 @@ import { cn } from '@/lib/utils';
  * líneas como máximo y el número pendiente arriba a la derecha, como en el menú. 4 columnas en el celular.
  */
 const CELDA =
-  'group/app relative flex min-w-0 flex-col items-center gap-2 rounded-lg p-1 text-center text-xs leading-tight font-medium text-foreground no-underline outline-none focus-visible:ring-2 focus-visible:ring-ring';
+  'group/app relative flex min-w-0 flex-col items-center gap-2 rounded-lg p-2 text-center text-xs leading-tight font-medium text-foreground no-underline outline-none focus-visible:ring-2 focus-visible:ring-ring';
 const NUMERO =
-  'absolute top-0 right-1/2 grid h-5 min-w-5 translate-x-8 place-items-center rounded-full px-1 text-2xs font-bold tabular-nums ring-2 ring-background';
+  'absolute top-0 right-1/2 grid h-6 min-w-6 translate-x-8 place-items-center rounded-full px-1 text-2xs font-bold tabular-nums ring-2 ring-background';
 
 export function Rejilla({ mods, sb, etiqueta }: { mods: ModuloCrm[]; sb: ContadoresMenu | null; etiqueta: string }) {
   return (

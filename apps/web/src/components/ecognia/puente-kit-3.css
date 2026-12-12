@@ -6,7 +6,7 @@
  */
 .ck-goo {
   /* La pastilla usa el mismo degradado profundo que el botón principal, con letra clara (R7) */
-  --goo-g: linear-gradient(135deg, --theme(--color-grad-1), --theme(--color-grad-2));
+  --goo-g: var(--eco-grad-boton, linear-gradient(135deg, --theme(--color-grad-1), --theme(--color-grad-2)));
   --goo-drop: var(--ck-acc);
   --crm-sh-bg: var(--ck-card);
   --crm-sh-t: 6px;
