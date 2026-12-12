@@ -43,7 +43,8 @@ export function PaginaApps() {
       <h1 className="m-0 text-2xl font-bold text-foreground max-md:sr-only">Aplicaciones</h1>
       {/* «Crear» a la derecha del buscador, en la misma línea (Carlos, 12-dic-2026); en el celular está el + */}
       <div className="flex items-center gap-2">
-        <InputGroup className="min-w-0 flex-1">
+        {/* Opaco como las tarjetas (Carlos, 12-dic-2026): aquí va sobre el fondo de la red, no dentro de una tarjeta */}
+        <InputGroup className="min-w-0 flex-1 bg-card dark:bg-card">
           <InputGroupAddon>
             <Icono n="search" />
           </InputGroupAddon>
