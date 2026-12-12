@@ -4,7 +4,7 @@ import { Icono, IconoLucide } from '@/kit';
 import { rutaDe, type ModuloCrm } from '../catalogo';
 import type { Insignia } from '../insignias';
 import { cn } from '@/lib/utils';
-import { CONTADOR, ITEM, ITEM_ACTIVO, SUBITEM, SUBITEM_ACTIVO } from './clases';
+import { CONTADOR, ITEM, ITEM_ACTIVO, ITEM_ACTIVO_RAIL, SUBITEM, SUBITEM_ACTIVO, SUBITEM_ACTIVO_RAIL } from './clases';
 
 /** Fases de los módulos que vienen en camino ($sbFase). */
 const FASES: Record<string, string> = { f1: 'Fase 1', f2: 'Fase 2', f3: 'Fase 3', f4: 'Fase 4' };
@@ -72,6 +72,8 @@ interface PropsEnlace {
   m: ModuloCrm;
   sub?: boolean;
   activo: boolean;
+  /** Dentro de la lista del menú: el liquid rail pinta el fondo del activo (no en Favoritos ni en el flyout). */
+  rail?: boolean;
   insignia: Insignia | null;
   /** Favoritos: estrella al final del enlace (no en el flyout ni en la lista de favoritos). */
   estrella?: { esFav: boolean; alternar: (clave: string) => void };
@@ -81,13 +83,13 @@ interface PropsEnlace {
 }
 
 /** Enlace a un módulo ($sbItem): <a class="crm-nav-item|crm-submenu-item" data-key data-tour="menu.<clave>">. */
-export function ItemEnlace({ m, sub, activo, insignia, estrella, claseCopia, alNavegar }: PropsEnlace) {
+export function ItemEnlace({ m, sub, activo, rail, insignia, estrella, claseCopia, alNavegar }: PropsEnlace) {
   const copiaActiva = !!claseCopia?.includes('active');
   const esSub = sub && !claseCopia;
   const clase = cn(
     claseCopia ?? (sub ? 'crm-submenu-item' : 'crm-nav-item'),
     esSub ? SUBITEM : ITEM,
-    activo && (esSub ? SUBITEM_ACTIVO : ITEM_ACTIVO),
+    activo && (rail && !claseCopia ? (esSub ? SUBITEM_ACTIVO_RAIL : ITEM_ACTIVO_RAIL) : esSub ? SUBITEM_ACTIVO : ITEM_ACTIVO),
     copiaActiva && ITEM_ACTIVO,
     // Copia en «Favoritos»: ícono ámbar (blanco si es la página abierta)
     claseCopia && (copiaActiva ? '[&_.icon]:text-barra' : '[&_.icon]:text-barra-acento'),

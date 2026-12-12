@@ -26,7 +26,7 @@ seguridad del paciente delante por ser un CRM médico.
 
 ## 2. Letra y jerarquía — fuente: `marca-ecognia.md` §5, `tokens-linea.css`
 - **L1** Una sola familia: la del sistema (`--font-sans`); ninguna letra externa.
-- **L2** Escala fija: `display` (h1, uno por pantalla) · `titulo` · `seccion` · `cuerpo` · `etiqueta` · `apoyo` ·
+- **L2** Escala fija: `display` (h1, uno por pantalla) · `pagina` (título de página, 24 px con ícono de 36; ui-6b) · `titulo` · `seccion` · `cuerpo` · `etiqueta` · `apoyo` ·
   `antetitulo` · `cifra`. Nada de tamaños sueltos.
 - **L3** Cifras, horas, montos y códigos con `tabular-nums`, alineados a la derecha en tablas.
 - **L4** Máximo 3 pesos por pantalla; largo de línea de lectura 45–80 caracteres.

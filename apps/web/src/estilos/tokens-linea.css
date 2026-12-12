@@ -44,6 +44,12 @@
   --text-display--line-height: 2.571429rem;
   --text-display--letter-spacing: -0.02em;
   --text-display--font-weight: 700;
+  --text-pagina: 1.5rem; /* título de página: 24 px (ui-6b); «-14», lo mismo con la letra base de 14 */
+  --text-pagina--line-height: 1.2;
+  --text-pagina-14: 1.714286rem;
+  --text-pagina-14--line-height: 1.2;
+  --spacing-ico-pagina: 2.25rem; /* ícono del título de página: 36 px, ajuste óptico fuera de la rejilla (ui-6b) */
+  --spacing-ico-pagina-14: 2.571429rem;
   --text-titulo: 1.428571rem; /* título de modal, panel o ficha */
   --text-titulo--line-height: 2rem;
   --text-titulo--letter-spacing: -0.01em;
