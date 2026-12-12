@@ -2,8 +2,8 @@ import { useCallback, useEffect, useRef, type RefObject } from 'react';
 
 /**
  * Dos marcas que se deslizan dentro del menú:
- *   · Indicador del ítem activo (.crm-nav-indicator) = sidebar.js › updateNavIndicator: sigue al ítem activo
- *     (el del submenú abierto o el de primer nivel; nunca las copias de Favoritos).
+ *   · Liquid rail del ítem activo (.crm-nav-indicator): sigue al ítem activo (el del submenú abierto o el de primer
+ *     nivel; nunca las copias de Favoritos) con dos gotas bajo un filtro líquido.
  *   · Píldora que sigue al mouse (.crm-nav-hover) = crm-nav.js › pildora: al pasar el mouse o con el foco del teclado.
  * Además, al cargar lleva el ítem activo a la vista si quedó abajo (setupActiveIndicator).
  */
@@ -12,6 +12,7 @@ const SEL_ITEM = '.crm-nav-item, .crm-submenu-item';
 export function usePildoraIndicador(nav: RefObject<HTMLElement | null>, deps: unknown[]) {
   const indicador = useRef<HTMLSpanElement>(null);
   const pildora = useRef<HTMLSpanElement>(null);
+  const ultimo = useRef<HTMLElement | null>(null);
 
   const actualizar = useCallback(() => {
     const n = nav.current;
@@ -21,15 +22,42 @@ export function usePildoraIndicador(nav: RefObject<HTMLElement | null>, deps: un
       n.querySelector<HTMLElement>('.crm-nav-group:not(.crm-favs__list) .crm-submenu.open .crm-submenu-item.active') ??
       n.querySelector<HTMLElement>('.crm-nav-group:not(.crm-favs__list) > .crm-nav-item.active');
     if (!act || !act.offsetParent) {
-      // Oculta y arriba: una marca absoluta en una posición vieja estira el área de scroll del menú
-      Object.assign(ind.style, { opacity: '0', top: '0px', height: '0px' });
+      // Oculta y sin alto: una capa absoluta más alta que la lista estira el área de scroll del menú
+      Object.assign(ind.style, { visibility: 'hidden', top: '0px', height: '0px' });
+      delete n.dataset.rail;
       return;
     }
+    // Liquid rail (ui-6b, Carlos 12-dic-2026): la punta llega primero y la cola la alcanza, así la píldora se estira hacia
+    // el módulo nuevo. La capa del filtro cubre solo el tramo entre donde están las gotas y el destino (no toda la lista,
+    // que no estira el scroll), y las gotas bajan con translate.
     const nr = n.getBoundingClientRect();
     const r = act.getBoundingClientRect();
-    ind.style.top = `${r.top - nr.top + n.scrollTop}px`;
-    ind.style.height = `${r.height}px`;
-    ind.style.opacity = '1';
+    const y = (e: Element) => e.getBoundingClientRect().top - nr.top + n.scrollTop;
+    const caja = { top: y(act), left: r.left - nr.left, width: r.width, height: r.height };
+    const gotas = [...ind.querySelectorAll<HTMLElement>('i')];
+    // Solo se estira al cambiar de módulo; si el mismo ítem se movió (submenú, favoritos), el rail salta con él
+    const nueva = !n.dataset.rail || ultimo.current === act;
+    ultimo.current = act;
+    const desde = gotas.map((g) => (nueva ? caja.top : y(g)));
+    const borde = 16;
+    const arriba = Math.max(0, Math.min(caja.top, ...desde) - borde);
+    const abajo = Math.max(caja.top, ...desde) + caja.height + borde;
+    Object.assign(ind.style, { top: `${arriba}px`, height: `${abajo - arriba}px` });
+    gotas.forEach((g, i) => {
+      // Primero en su sitio de antes (sin transición), luego hacia el destino
+      g.style.transition = 'none';
+      g.style.translate = `0 ${(desde[i] ?? caja.top) - arriba}px`;
+      void g.offsetWidth;
+      if (!nueva) g.style.transition = '';
+      const cola = g.dataset.gota === 'cola';
+      Object.assign(g.style, {
+        translate: `0 ${caja.top - arriba}px`, height: `${caja.height}px`,
+        left: `${caja.left + (cola ? 8 : 0)}px`, width: `${Math.max(0, caja.width - (cola ? 16 : 0))}px`,
+      });
+      if (nueva) { void g.offsetWidth; g.style.transition = ''; }
+    });
+    ind.style.visibility = 'visible';
+    n.dataset.rail = 'on';
   }, [nav]);
 
   // Después de cada cambio (página, grupos, submenús, favoritos, ancho del menú) y al terminar las transiciones
@@ -37,9 +65,13 @@ export function usePildoraIndicador(nav: RefObject<HTMLElement | null>, deps: un
     actualizar();
     const t1 = window.setTimeout(actualizar, 380);
     const t2 = window.setTimeout(actualizar, 420);
+    // Mientras un submenú se abre o se cierra, el ítem activo se corre cuadro a cuadro: el rail lo acompaña
+    const ro = new ResizeObserver(() => actualizar());
+    nav.current?.querySelectorAll('.crm-nav-group, .crm-submenu').forEach((e) => ro.observe(e));
     return () => {
       window.clearTimeout(t1);
       window.clearTimeout(t2);
+      ro.disconnect();
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, deps);

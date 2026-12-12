@@ -101,6 +101,11 @@ La línea base de hoy está en `docs/rendimiento/linea-base.json` (fase 0). Cada
 - **Título** a escala fija: 24 px con su ícono de 36 px (hoy llega a 29,6 px desde los 885 px de ancho).
 - **Un solo margen de página** (hoy se suman el del contenedor y el de la página).
 - **Tarjetas de cifras** más bajas, con su caja de ícono.
+- ✅ **Hecho en ui-6b (12-dic, aprobado por Carlos en la página de comparación):** vidrio sin recálculo (las tarjetas,
+  pestañas y filas de botones ya no desenfocan el fondo; con el procesador 4× más lento el Inicio pasó de 20–22 a 30–35
+  cuadros por segundo al desplazar), título de 24 px con ícono de 36 px en todas las medidas (`--text-pagina`), pestañas
+  de 40 px en escritorio (48 por pestaña con el dedo; la medida la dejó Carlos a los agentes de diseño), tarjetas de
+  cifras de 178 a 122 px con la línea al lado de la cifra. El margen único ya estaba desde ui-4d.
 
 ### Cierre
 - `auditor-rendimiento`, `auditor-precarga` y `auditor-ui`; responsive en celular, tablet y escritorio, en claro y oscuro.

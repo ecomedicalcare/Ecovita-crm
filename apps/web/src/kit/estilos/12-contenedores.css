@@ -25,7 +25,7 @@ html[data-shell="v2"] :is(.ck-goo, .ck-card[role="search"], .ck-filters) {
   box-shadow: var(--ck-hondo-sh);
 }
 html[data-shell="v2"][data-glass="on"] :is(.ck-goo, .ck-card[role="search"]) {
-  background: color-mix(in srgb, var(--ck-hondo-bg) 86%, transparent);
+  background: color-mix(in srgb, var(--ck-hondo-bg) 93%, transparent);
 }
 /* lo que va dentro de un contenedor hondo queda encima */
 :is(.ck-card[role="search"], .ck-filters) :is(.ck-input, .ck-select, .ck-textarea),

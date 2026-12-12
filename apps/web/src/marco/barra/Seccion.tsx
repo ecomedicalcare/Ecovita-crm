@@ -74,7 +74,7 @@ export function Seccion(p: PropsSeccion) {
           if ('sub' in it) return <Submenu key={it.sub} s={it} {...p} />;
           if (sec.ocultar && !it.soon && !puedeVer(it, acceso)) return null; // Gestión / Configuración: sin permiso no se muestra
           return (
-            <ItemModulo
+            <ItemModulo rail
               key={it.k}
               m={it}
               puede={puedeVer(it, acceso)}
@@ -129,7 +129,7 @@ function Submenu({ s, acceso, pathname, contadores, favs, alternarFav, subAbiert
         role="menu"
       >
         {visibles.map((m) => (
-          <ItemModulo
+          <ItemModulo rail
             key={m.k}
             m={m}
             sub

@@ -7,7 +7,6 @@
    4. Textos largos se parten o se cortan con «…», nunca empujan el contenedor.
    5. Imágenes, lienzos y videos nunca más anchos que su caja.
    6. Lo que depende del ancho de un contenedor (listas, barras) usa container queries, no el ancho de la ventana. */
-.ck-title { font-size: clamp(1.32rem, 1.02rem + 1.5vw, 1.85rem); }
 .ck-title > :not(.ck-title__ico) { min-width: 0; overflow-wrap: anywhere; }
 .ck-page :is(img, video, canvas) { max-width: 100%; }
 .ck-page :is(.ck-lbl, .ck-label, .ck-hint) { overflow-wrap: anywhere; }

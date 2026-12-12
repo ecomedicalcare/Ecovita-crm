@@ -18,7 +18,7 @@ reglas R1–R14 de `docs/plan-css-propio.md`. Las revisa el agente `guardian-esp
 | # | Regla | Cómo se cumple |
 |---|---|---|
 | T1 | **Todo en la rejilla de 8 pt.** | Alturas, anchos, rellenos y separaciones múltiplos de 8 (4 solo para ajustes ópticos de íconos). |
-| T2 | **24 px de relleno en cada lado** (16 en celular). | `p-6 max-sm:p-4`. |
+| T2 | **24 px de relleno en cada lado** (16 en celular). Excepción: las tarjetas de cifras llevan 16 en todas las medidas (Carlos, ui-6b, 12-dic-2026). | `p-6 max-sm:p-4`; cifras `p-4`. |
 | T3 | **Una jerarquía clara:** imagen o ícono → título → detalles. | Un solo título (`font-semibold`), detalles en `text-muted-foreground` y más chicos; nada compite con el título. |
 | T4 | **Radio exterior mayor que el interior, en la escala 8/16/24** (Carlos, 11-dic-2026, `sistema-ecognia.md` §99-1). | Botón y campo `rounded-md` (8), tarjeta `rounded-lg` (16), modal `rounded-xl` (24): el de afuera es un escalón más que el de adentro. Se usan los radios del kit (`tokens-linea.css`); nada de radios sueltos. |
 | T5 | **Una sola acción principal,** no tres. | Un botón lleno; lo demás es `outline`, `ghost` o enlace. Las acciones secundarias de una fila van al menú «⋯». |

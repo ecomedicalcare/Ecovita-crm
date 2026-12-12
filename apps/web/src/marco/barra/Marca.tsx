@@ -20,8 +20,9 @@ export function Marca({ clinica, abierto = true }: { clinica: DatosClinica | nul
   const c = clinica ?? POR_DEFECTO;
   const inicial = c.nombreCom ? c.nombreCom.charAt(0).toUpperCase() : '';
   const propio = c.logoSidebar !== '';
-  // La marca Ecognia es apaisada: cabe mejor más baja que el logo de una clínica
-  const caja = propio ? { width: c.logoSidebarAncho, height: c.logoSidebarAlto } : { width: 132, height: 48 };
+  // La marca Ecognia es apaisada: cabe mejor más baja que el logo de una clínica. Se queda en el menú (Ecognia se venderá
+  // como CRM), un 15 % más pequeña para ganar espacio (ui-6b, Carlos 12-dic-2026)
+  const caja = propio ? { width: c.logoSidebarAncho, height: c.logoSidebarAlto } : { width: 112, height: 40 };
   const cajaCol = propio ? { width: c.logoColapsadoAncho, height: c.logoColapsadoAlto } : { width: 36, height: 36 };
   const claro = 'crm-sidebar-logo crm-sidebar-logo--light block size-full object-contain object-left dark:hidden in-data-[side=marino]:hidden';
   const oscuro = 'crm-sidebar-logo crm-sidebar-logo--dark hidden size-full object-contain object-left dark:block in-data-[side=marino]:block';
