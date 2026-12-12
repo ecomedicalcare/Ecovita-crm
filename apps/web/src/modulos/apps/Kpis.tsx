@@ -14,7 +14,8 @@ import { cn } from '@/lib/utils';
  */
 const CLAVE = '/api/apps/kpis';
 const pedir = () => api<RespuestaKpisApps>(CLAVE);
-const REJILLA = 'grid grid-cols-2 gap-2 lg:grid-cols-4';
+// Tablet en 3 columnas (Carlos, 12-dic-2026); escritorio en 4
+const REJILLA = 'grid grid-cols-2 gap-2 md:grid-cols-3 lg:grid-cols-4';
 const BARRA = 'animate-none animable:animate-pulse bg-foreground/8 dark:bg-foreground/12';
 
 /** Variación contra el mes anterior en %, redondeada; sin mes anterior no hay comparación. */
