@@ -170,3 +170,11 @@ El paciente ve su primer nombre, el servicio, el día, la hora y el estado, y pu
 No se puede si la cita está cancelada, atendida, pagada o facturada, ni dentro de las horas antes que fija Configuración
 → Horarios → «Cambios del paciente (horas antes)» (2 por defecto). Todo queda en el historial de la cita y en la
 bitácora, y avisa al paciente (correo) y a la administración (correo y WhatsApp de «nueva cita»).
+
+**Hecho en lim-4 (12-dic-2026, prueba de corte):** `e2e/flujos/11-corte.spec.ts`, que corre en el CI con cada PR.
+- Alta de punta a punta con datos ficticios: paciente, médico, estudio (con su categoría y unidad) y una cita con ese
+  paciente, médico y estudio; todo se lee de vuelta de la API.
+- Las 40 rutas fijas del menú con toda salida fuera del equipo local cortada: cero peticiones al dominio anterior o a
+  páginas `.php`, cero enlaces o formularios que lleven allí y cero respuestas 5xx.
+- La API no lee el MySQL viejo fuera de `/migracion` (búsqueda en `apps/api/src`), así que nada creado en el sistema
+  anterior puede aparecer en Ecognia; el candado `tools/auditoria/sin-sistema-anterior.mjs` lo mantiene.
