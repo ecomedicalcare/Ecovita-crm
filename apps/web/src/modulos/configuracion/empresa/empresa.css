@@ -58,17 +58,6 @@
 .cfg-wa small { display: block; color: var(--ck-muted); overflow-wrap: anywhere; }
 
 /* Menú lateral claro / oscuro */
-.cfg-menus { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .9rem; }
-.cfg-menu { display: grid; grid-template-columns: 1fr 3.2rem; gap: .5rem; padding: .7rem; border-radius: 1rem; background: #f8fafc; border: 1px solid #e2e8f0; }
-.cfg-menu.is-oscuro { background: #0f172a; border-color: #334155; }
-.cfg-menu small { grid-column: 1 / -1; font-size: .72rem; color: #64748b; }
-.cfg-menu > div { display: flex; flex-direction: column; gap: .35rem; padding: .5rem; border-radius: .7rem; background: #fff; box-shadow: 0 4px 12px -8px rgba(15,23,42,.35); }
-.cfg-menu.is-oscuro > div { background: #1e293b; }
-.cfg-menu i { display: block; height: .4rem; border-radius: .3rem; background: #e2e8f0; } .cfg-menu.is-oscuro i { background: #334155; }
-.cfg-menu i.is-corto { width: 60%; }
-.cfg-menu__logo { display: grid; place-items: center; width: 100%; max-width: 100%; height: 2.4rem; margin-bottom: .2rem; }
-.cfg-menu__logo img, .cfg-menu__ico img { width: 100%; height: 100%; object-fit: contain; }
-.cfg-menu__ico { display: grid; place-items: center; align-self: center; width: 2rem; height: 2rem; margin-bottom: .2rem; }
 
 /* Imagen */
 .cfg-img { display: flex; flex-direction: column; gap: .4rem; min-width: 0; }
@@ -119,7 +108,6 @@
 
 @media (max-width: 980px) { .cfg-split { grid-template-columns: 1fr; } .cfg-prev { position: static; } .cfg-hero { grid-template-columns: 1fr; } }
 @media (max-width: 560px) {
-  .cfg-menus { grid-template-columns: 1fr; }
   .cfg-card__head, .cfg-card__body { padding-inline: 1rem; }
   .cfg-img__fila, .cfg-legal__prev, .cfg-fila { flex-direction: column; align-items: flex-start; }
   .cfg-guardar > span { display: none; }

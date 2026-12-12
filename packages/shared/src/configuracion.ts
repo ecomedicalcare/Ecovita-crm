@@ -143,8 +143,8 @@ export function chequeoClinica(a: AjustesClinica, img: Record<ImagenClinica, str
     ['WhatsApp', t('clinic_whatsapp')], ['Correo', t('clinic_email')], ['Sitio web', t('clinic_website')], ['Slogan', t('clinic_slogan')],
     ['Habilitación MSP', t('clinic_habilitacion')], ['Ubicación en el mapa', t('clinic_maps_url')], ['Director médico', t('clinic_director')],
     ['Exequátur', t('clinic_exequatur')], ['Firma del director', !!img.clinic_director_firma_path], ['Logo del PDF', !!img.clinic_logo_path],
-    ['Logo blanco', !!img.clinic_logo_white_path], ['Sello', !!img.clinic_sello_path], ['Logo del menú', !!img.marca_logo_path],
-    ['Logo del menú oscuro', !!img.marca_logo_white_path], ['Facebook o Instagram', t('clinic_facebook') || t('clinic_instagram')],
+    ['Logo blanco', !!img.clinic_logo_white_path], ['Sello', !!img.clinic_sello_path],
+    ['Facebook o Instagram', t('clinic_facebook') || t('clinic_instagram')],
   ];
 }
 
