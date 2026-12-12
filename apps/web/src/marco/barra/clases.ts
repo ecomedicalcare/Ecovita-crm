@@ -49,7 +49,7 @@ export const SEPARADOR =
  * entre el ítem de origen y el de destino; el tono suave del acento sale de la opacidad de la capa (con «Color de la
  * paleta», opaca y con el degradado). Sin movimiento, las gotas saltan sin estirarse. */
 export const RAIL =
-  'crm-nav-indicator filtro-rail pointer-events-none invisible absolute inset-x-0 top-0 z-0 contain-paint opacity-18 dark:opacity-16 in-data-[side=marino]:opacity-16 in-data-[sb=paleta]:opacity-100 print:hidden';
+  'crm-nav-indicator filtro-rail pointer-events-none invisible absolute inset-x-0 top-0 z-0 contain-paint opacity-18 dark:opacity-16 in-data-[side=marino]:opacity-16 in-data-[sb=paleta]:opacity-100! print:hidden';
 export const GOTA =
   'absolute top-0 rounded-full in-data-[sb=paleta]:rounded-md bg-barra-acento dark:bg-primary-claro in-data-[side=marino]:bg-primary-claro in-data-[sb=paleta]:bg-linear-to-r in-data-[sb=paleta]:from-primary in-data-[sb=paleta]:to-primary/75 transition-[translate,left,width,height] ease-suave motion-reduce:transition-none';
 

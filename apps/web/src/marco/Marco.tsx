@@ -11,7 +11,6 @@ import { Encabezado } from './encabezado/Encabezado';
 import { RedPantalla } from './Fallo';
 import { ProveedorBarra } from './estado';
 import { SinConexion } from './SinConexion';
-import { VolverArriba } from './VolverArriba';
 import { escucharPrecarga } from './precarga';
 import { escucharNavegacion, terminarProgreso } from './progreso';
 import { avisarRuta, escucharTransiciones, ponerScroll, soltarAlturaSostenida, sostenerAltura } from './transicion';
@@ -64,7 +63,6 @@ export function Marco() {
         </div>
         <BarraInferior />
         <HojaCrear />
-        <VolverArriba />
         <SinConexion />
         <AvisoPrivacidad />
       </ProveedorBarra>
