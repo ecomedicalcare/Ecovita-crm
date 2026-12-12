@@ -90,6 +90,9 @@ La línea base de hoy está en `docs/rendimiento/linea-base.json` (fase 0). Cada
   hoy: pestaña oculta, movimiento apagado en Personalizar y «reducir movimiento» del sistema.
 - **Equipos lentos:** si el equipo no da la fluidez, la red se ajusta sola (menos nodos o menos cuadros por segundo), con
   el mismo aspecto.
+- ✅ **Hecho en ui-6a (12-dic):** `marco/red/dibujo.ts` (dibujo sin DOM, se aligera solo si un cuadro pasa de 8 ms),
+  `marco/red/red.worker.ts` (OffscreenCanvas) y `marco/corriente-neuronal.ts` (colores, pulso y pausas; sin worker dibuja
+  en la página como antes). Probado: 0 cuadros con una ventana abierta y vuelve al cerrarla, con y sin worker.
 - **Vidrio:** el desenfoque real se queda en las islas del menú y del encabezado. Las tarjetas llevan un vidrio que se ve
   igual pero no se recalcula en cada cuadro. Carlos lo aprueba viendo la comparación lado a lado.
 
