@@ -1,6 +1,6 @@
 import { esSuperAdmin, tieneAlgunPermiso, type PermisoPedido } from '@ecovita/shared';
 import { abrirModalNuevaCita, hayModalNuevaCita } from './nuevaCita';
-import { rutaDeClave, type Acceso } from './catalogo';
+import type { Acceso } from './catalogo';
 
 /**
  * Acciones de crear (app-3, plan-vista-app.md; Carlos 12-dic-2026): una sola lista para la hoja «Crear» del botón +,
@@ -55,7 +55,7 @@ export function ejecutarCrear(x: AccionCrear, navegar: (ruta: string) => void) {
   usar(x.k);
   if (x.ruta) return navegar(x.ruta);
   if (hayModalNuevaCita()) return abrirModalNuevaCita();
-  navegar(`${rutaDeClave('agenda')}?nueva=1`);
+  navegar('/agenda?nueva=1');
 }
 
 /** Las 4 de arriba: las más usadas en este navegador; al empezar, el orden de la lista. */

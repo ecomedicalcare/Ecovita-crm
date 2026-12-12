@@ -13,7 +13,7 @@ import { IconoApp } from './IconoApp';
 const FILA =
   'group/app flex min-h-12 w-full cursor-pointer items-center gap-4 rounded-md border-0 bg-transparent px-2 py-2 text-left text-sm font-medium text-foreground outline-none transition-colors duration-150 hover:bg-muted focus-visible:bg-muted';
 const TARJETA =
-  'group/app flex min-h-24 cursor-pointer flex-col items-start gap-2 rounded-2xl border border-border bg-card p-4 text-left text-sm leading-tight font-semibold text-foreground outline-none transition-colors duration-150 hover:bg-muted focus-visible:ring-2 focus-visible:ring-ring';
+  'group/app flex min-h-24 cursor-pointer flex-col items-start gap-2 rounded-lg border border-border bg-card p-4 text-left text-sm leading-tight font-semibold text-foreground outline-none transition-colors duration-150 hover:bg-muted focus-visible:ring-2 focus-visible:ring-ring';
 
 export function HojaCrear() {
   const [abierto, setAbierto] = useState(false);

@@ -17,7 +17,7 @@ const NUMERO =
 
 export function Rejilla({ mods, sb, etiqueta }: { mods: ModuloCrm[]; sb: ContadoresMenu | null; etiqueta: string }) {
   return (
-    <ul aria-label={etiqueta} className="m-0 grid list-none grid-cols-4 gap-x-2 gap-y-4 p-0 sm:grid-cols-6 lg:grid-cols-8 xl:grid-cols-10 2xl:grid-cols-12">
+    <ul aria-label={etiqueta} className="m-0 grid list-none grid-cols-4 gap-x-2 gap-y-4 p-0 xxs:grid-cols-3 sm:grid-cols-6 lg:grid-cols-8 xl:grid-cols-10 2xl:grid-cols-12">
       {mods.map((m) => {
         const n = insigniaDe(m.k, sb);
         return (
@@ -42,7 +42,7 @@ export function Rejilla({ mods, sb, etiqueta }: { mods: ModuloCrm[]; sb: Contado
 /** Fila deslizable de recientes: ícono chico y nombre. */
 export function Fichas({ mods, etiqueta }: { mods: ModuloCrm[]; etiqueta: string }) {
   return (
-    <ul aria-label={etiqueta} className="scroll-oculto m-0 flex list-none gap-2 overflow-x-auto p-0 pb-1">
+    <ul aria-label={etiqueta} className="scroll-oculto m-0 flex list-none gap-2 overflow-x-auto p-0 pb-2">
       {mods.map((m) => (
         <li key={m.k} className="shrink-0">
           <Link

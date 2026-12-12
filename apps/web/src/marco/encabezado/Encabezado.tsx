@@ -133,7 +133,7 @@ export function Encabezado() {
       <div className="crm-header-actions flex flex-1 basis-0 max-md:flex-none flex-nowrap items-center justify-end gap-3 max-sm:gap-1 xxs:gap-1 [&>.eco-cuenta-btn]:mr-2">
         {/* Escritorio: «Crear» abre la misma hoja que el + de la barra del celular (app-3) */}
         {crea && (
-          <Boton variante="primary" tamano="sm" icono="plus" className="max-md:hidden" onClick={abrirCrear} aria-haspopup="dialog">
+          <Boton variante="soft" tamano="sm" icono="plus" className="max-md:hidden pointer-coarse:h-11" onClick={abrirCrear} aria-haspopup="dialog">
             Crear
           </Boton>
         )}

@@ -49,14 +49,14 @@ export function PaginaApps() {
         </section>
       )}
       {!buscando && fav.length > 0 && (
-        <section className="flex flex-col gap-4" aria-labelledby="apps-fav">
+        <section className="flex flex-col gap-2" aria-labelledby="apps-fav">
           <h2 id="apps-fav" className={TITULO_SEC}>Favoritos</h2>
           <Rejilla mods={fav} sb={sb} etiqueta="Favoritos" />
         </section>
       )}
 
       {vistas.map((ar) => (
-        <section key={ar.t} className="flex flex-col gap-4" aria-label={ar.t}>
+        <section key={ar.t} className="flex flex-col gap-2" aria-label={ar.t}>
           <h2 className={TITULO_SEC}>{ar.t}</h2>
           <Rejilla mods={ar.mods} sb={sb} etiqueta={ar.t} />
         </section>
