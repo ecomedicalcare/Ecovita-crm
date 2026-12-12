@@ -169,16 +169,17 @@ export function Encabezado() {
         </div>
       </div>
 
-      {/* Escritorio: «Crear» en la misma línea del buscador (Carlos, 12-dic-2026); abre la hoja del + del celular */}
-      <div className="flex min-w-0 shrink grow basis-85 items-center gap-2 @max-7xl:basis-50 @max-3xl:contents">
-        <Buscador
-          modulos={modulos}
-          acciones={acciones}
-          actual={actual?.k ?? ''}
-          abiertoMovil={buscadorMovil}
-          setAbiertoMovil={setBuscadorMovil}
-        />
-        {crea && (
+      <Buscador
+        modulos={modulos}
+        acciones={acciones}
+        actual={actual?.k ?? ''}
+        abiertoMovil={buscadorMovil}
+        setAbiertoMovil={setBuscadorMovil}
+      />
+
+      <div className="crm-header-actions flex flex-1 basis-0 flex-nowrap items-center justify-end gap-3 max-md:flex-none max-sm:gap-1 xxs:gap-1 [&>.eco-cuenta-btn]:mr-2">
+        {/* Escritorio: «Crear» abre la misma hoja que el + del celular (app-3); en /apps va junto a su buscador */}
+        {crea && actual?.k !== 'apps' && (
           <Boton
             variante="soft"
             tamano="sm"
@@ -190,9 +191,6 @@ export function Encabezado() {
             Crear
           </Boton>
         )}
-      </div>
-
-      <div className="crm-header-actions flex flex-1 basis-0 flex-nowrap items-center justify-end gap-3 max-md:flex-none max-sm:gap-1 xxs:gap-1 [&>.eco-cuenta-btn]:mr-2">
         <button
           className={cn(BOTON_CAB, 'crm-header-notif-btn hdr-search-btn hidden @max-3xl:grid')}
           id="hdrSearchBtn"

@@ -38,11 +38,15 @@ El orden de arriba abajo, con `ck-apilado` y 24 px entre grupos (`docs/reglas-es
 
 1. **Encabezado** (el mismo de hoy) con «Volver a la barra lateral» a la derecha.
 2. **Saludo** («Buenos días, Carlos») y la empresa activa.
-3. **4 KPI de ventas**, con `Metrica` del kit y los datos que ya calcula Finanzas:
+3. **8 KPI** (Carlos, 12-dic: «en vez de cambiar utilidad bruta agrega más KPI, como citas de hoy y 3 más»), con
+   `TarjetaCifra` del kit. Los 4 de ventas, con los datos que ya calcula Finanzas:
    - **Ventas del mes** (y la variación contra el mes anterior);
    - **Utilidad bruta del mes**;
    - **Por cobrar vencido**;
    - **Por pagar vencido**.
+   - Y 4 de la clínica: **citas de hoy** (y cuántas faltan), **pacientes nuevos del mes**, **estudios por informar**
+     (PACS) y **tareas vencidas**. Cada uno con su permiso (`puede_ver_citas`, `puede_ver_pacientes`, `puede_ver_pacs`,
+     tareas propias).
    - Solo los ve quien tiene `puede_ver_ventas` o `puede_ver_contabilidad`. Sin permiso, la fila no sale. Si falta un
      solo permiso, salen solo los KPI que le tocan.
    - Cada KPI abre su reporte (Ventas, Cuentas por cobrar, Cuentas por pagar).
@@ -78,9 +82,9 @@ Cada ronda va en `modulo/modo-apps-N` con su PR. Cada una cierra con `guardian-e
 
 | Ronda | Qué | Listo cuando |
 |---|---|---|
-| **map-0** | Maqueta de `/apps` en escritorio con los 4 KPI y de la barra de Ventas, antes y después, para Carlos | Carlos la aprueba |
+| **map-0** | Maqueta de `/apps` en escritorio con los 8 KPI y de la barra de Ventas, antes y después, para Carlos | Carlos la aprueba |
 | **map-1** | Preferencia `navegacion`, `data-nav`, el marco sin barra lateral, «Volver a la barra lateral» y la opción en Personalizar | Se cambia y se vuelve al instante, sin parpadeo; la ruta se conserva |
-| **map-2** | `/apps` de escritorio: saludo, 4 KPI (`/api/apps/kpis` con permisos y prueba), primeros pasos | KPI correctos contra los reportes de Finanzas; sin KPI sin permiso |
+| **map-2** | `/apps` de escritorio: saludo, 8 KPI (`/api/apps/kpis` con permisos y prueba), primeros pasos | KPI correctos contra los reportes de Finanzas; sin KPI sin permiso |
 | **map-3** | Pieza `BarraModulo` y el contrato `secciones.ts`, probada con **Ventas** (el ejemplo de Kontab) | Ventas igual en los dos modos; prueba de la pieza |
 | **map-4…** | Un módulo por ronda, en este orden: Agenda · Pacientes · Historia clínica · Documentos médicos (Recetas, Órdenes, Certificados, Médico-legales, Evaluación, Notas) · PACS · Caja · Compras · Tesorería · Contabilidad · Inventario · Reportes · Tareas · Contactos · Nómina · Configuración | Cada módulo: su `secciones.ts`, sus pestañas desde esa lista y su barra en modo aplicaciones; nada cortado de 768 a 1440 px |
 | **map-final** | `auditor-homogeneidad`, `auditor-navegacion-ia` y `auditor-responsive` en los dos modos | Sin fallas en ninguno de los dos modos |
@@ -94,8 +98,7 @@ modos.
 - La paleta y los tokens: los colores salen de Personalizar. Si Carlos aprueba la paleta del logo, se aplica antes de
   map-0 en su propia ronda.
 
-## 6. Preguntas a Carlos (antes de map-0)
-- **M1.** ¿Los 4 KPI son los de Kontab (ventas del mes, utilidad bruta, por cobrar vencido, por pagar vencido), o
-  prefieres uno clínico (por ejemplo, citas de hoy) en lugar de la utilidad bruta?
-- **M2.** ¿El modo aplicaciones lo elige cada usuario o lo fija el administrador para toda la empresa?
-- **M3.** ¿Empezamos la barra de módulo por Ventas (como el ejemplo) o por Agenda, que es el más usado?
+## 6. Decisiones de Carlos (12-dic-2026: «apruebo todo lo que me dices»; el plan espera)
+- **M1.** 8 KPI: los 4 de ventas de Kontab más 4 de la clínica (§2).
+- **M2.** Lo elige cada usuario en Personalizar (§1).
+- **M3.** La barra de módulo empieza por Ventas, el ejemplo de Kontab (map-3).
