@@ -17,7 +17,7 @@ seguridad del paciente delante por ser un CRM médico.
 | P4 | **Belleza** | Respeto por el tiempo y la atención: espacio ordenado, movimiento sobrio, sin ruido visual. |
 
 ## 1. Identidad y color — fuente: `marca-ecognia.md` §2–4, `plan-css-propio.md` R1–R10
-- **C1** Acento solo con `var(--ck-acc)` / `usePaleta()`; degradado Ecognia `#0D9488 → #4F46E5` por defecto.
+- **C1** Acento solo con `var(--ck-acc)` / `usePaleta()`; degradado Ecognia `#0D9488 → #4F46E5` por defecto. **Excepción aprobada (Carlos, 12-dic-2026):** el ícono de cada módulo en Apps y en el encabezado del celular lleva su color propio (`estilos/tokens-apps.css`, `ico-app app-<clave>`).
 - **C2** Semánticos fijos (éxito verde, aviso ámbar, error rojo, info azul); el acento nunca dice «bien» o «mal».
 - **C3** Tokens solo en `estilos/tokens.css`; cero colores sueltos, cero valores arbitrarios `[…]`.
 - **C4** Contraste WCAG AA (4,5:1 texto, 3:1 bordes de control) en claro y oscuro, con cada paleta y con vidrio.

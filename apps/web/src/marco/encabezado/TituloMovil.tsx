@@ -1,0 +1,43 @@
+import { useLocation, useNavigate } from 'react-router-dom';
+import { IconoLucide } from '@/kit';
+import { MARCA } from '../marca';
+import { rutaDeClave, tituloDeRuta, type ModuloCrm } from '../catalogo';
+import { IconoApp } from '../apps/IconoApp';
+import { nombreCorto } from '../apps/nombres';
+import { BOTON_CAB } from './clases';
+import { cn } from '@/lib/utils';
+
+/** Pestañas de la barra inferior: llevan la E de Ecognia y su título; lo demás lleva Atrás (plan-vista-app §app-1). */
+const PRINCIPALES = new Set(['/', '/inicio', '/apps', rutaDeClave('agenda'), rutaDeClave('pacientes')]);
+
+/**
+ * Lado izquierdo del encabezado en el celular (app-1, Carlos 12-dic-2026). En las pestañas de la barra: la E sola, sin
+ * contenedor, y el título de la sección. Dentro de un módulo: Atrás, el ícono del módulo con su color y el título. El
+ * nombre de la clínica no va aquí: sale en el saludo del Inicio y en el menú de la cuenta.
+ */
+export function TituloMovil({ actual }: { actual: ModuloCrm | null }) {
+  const pathname = useLocation().pathname.replace(/(.)\/+$/, '$1');
+  const navegar = useNavigate();
+  const titulo = pathname === '/' || pathname === '/inicio' ? 'Inicio' : pathname === '/apps' ? 'Apps' : actual ? nombreCorto(actual.k, actual.l) : tituloDeRuta(pathname, actual);
+  const clase = 'm-0 min-w-0 truncate text-lg leading-tight font-bold text-foreground';
+  if (PRINCIPALES.has(pathname)) {
+    return (
+      <div className="flex min-w-0 items-center gap-2 md:hidden">
+        <img src={MARCA.letra} alt={MARCA.nombre} className="size-8 shrink-0 dark:hidden" />
+        <img src={MARCA.letraOscuro} alt={MARCA.nombre} className="hidden size-8 shrink-0 dark:block" />
+        <p className={clase}>{titulo}</p>
+      </div>
+    );
+  }
+  // Atrás vuelve a la pantalla anterior; si se entró directo (enlace, recarga), al Inicio
+  const atras = () => ((window.history.state as { idx?: number } | null)?.idx ? navegar(-1) : navegar('/'));
+  return (
+    <div className="flex min-w-0 items-center gap-2 md:hidden">
+      <button type="button" onClick={atras} aria-label="Atrás" title="Atrás" className={cn(BOTON_CAB, '-ml-2 text-foreground')}>
+        <IconoLucide n="chevron-left" />
+      </button>
+      {actual && <IconoApp clave={actual.k} icono={actual.i} chico />}
+      <p className={clase}>{titulo}</p>
+    </div>
+  );
+}

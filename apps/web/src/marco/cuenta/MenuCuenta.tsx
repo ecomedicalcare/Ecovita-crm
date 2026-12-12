@@ -3,12 +3,13 @@ import { useEffect, useLayoutEffect, useRef, useState, type KeyboardEvent, type 
 import { createPortal } from 'react-dom';
 import { Link } from 'react-router-dom';
 import { useAuth } from '@/auth/AuthContext';
-import { Icono } from '@/kit';
+import { alternarTemaGota, Icono, useTema } from '@/kit';
 import { etiquetaRol, rutaDeClave } from '../catalogo';
 import { useMarco } from '../useDatosMarco';
 import { Burbuja } from './Burbuja';
 import { abrirAtajos } from '../barra/Atajos';
 import { abrirAvisoPrivacidad } from '../legal/AvisoPrivacidad';
+import { abrirPersonalizar } from '../encabezado/Personalizar';
 
 /**
  * Menú de la cuenta (nuevo, pedido de Carlos): quién eres (foto o iniciales, nombre, rol y clínica) y los accesos
@@ -34,6 +35,7 @@ export function MenuCuenta({ ancla, lado, cerrar }: Props) {
   const caja = useRef<HTMLDivElement>(null);
   const [pos, setPos] = useState<{ top: number; left: number; origen: string } | null>(null);
   const nombre = usuario?.nombreCompleto || 'Usuario';
+  const oscuro = useTema().tema === 'dark';
 
   // Posición junto a quien lo abrió, sin salirse de la pantalla
   useLayoutEffect(() => {
@@ -103,7 +105,17 @@ export function MenuCuenta({ ancla, lado, cerrar }: Props) {
       {item('/perfil', 'user-round', 'Mi perfil')}
       {puede('puede_configurar_sistema') && item(rutaDeClave('configuracion'), 'settings', 'Configuración')}
       {puede('puede_ver_logs') && puede('puede_ver_configuracion') && item('/configuracion/seguridad?s=bitacora', 'clipboard-list', 'Mis actividades')}
-      <button type="button" className={ITEM_CUENTA} role="menuitem" onClick={() => { cerrar(false); abrirAtajos(); }}>
+      {/* En el celular Personalizar y el tema salen del encabezado y viven aquí (vista app, app-1) */}
+      <button type="button" className={cn(ITEM_CUENTA, 'min-h-12 md:hidden')} role="menuitem" onClick={() => { cerrar(false); abrirPersonalizar(); }}>
+        <Icono n="palette" />
+        <span>Personalizar</span>
+      </button>
+      <button type="button" className={cn(ITEM_CUENTA, 'min-h-12 md:hidden')} role="menuitemcheckbox" aria-checked={oscuro} onClick={(e) => { cerrar(false); alternarTemaGota(e.currentTarget); }}>
+        <Icono n={oscuro ? 'moon' : 'sun'} />
+        <span>Modo oscuro</span>
+        <span className="ml-auto text-xs text-muted-foreground">{oscuro ? 'Activado' : 'Desactivado'}</span>
+      </button>
+      <button type="button" className={cn(ITEM_CUENTA, 'max-md:hidden')} role="menuitem" onClick={() => { cerrar(false); abrirAtajos(); }}>
         <Icono n="keyboard" />
         <span>Atajos de teclado</span>
         <kbd className="ml-auto rounded-md border border-current/25 px-1.5 py-0.75 font-mono text-2xs font-semibold opacity-70">?</kbd>

@@ -19,6 +19,8 @@
 @import './tokens-dashboard.css';
 @import './tokens-paletas.css';
 @import './tokens-acceso.css';
+/* Color propio de cada módulo en Apps y en el encabezado del celular (vista app, A2). */
+@import './tokens-apps.css';
 
 /* Modo oscuro igual que el CRM PHP: <html data-theme="dark"> (lo maneja kit/tema.ts). */
 @custom-variant dark (&:where([data-theme='dark'], [data-theme='dark'] *));
