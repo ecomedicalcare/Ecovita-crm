@@ -84,7 +84,7 @@ Cada ronda va en `modulo/modo-apps-N` con su PR. Cada una cierra con `guardian-e
 |---|---|---|
 | **map-0** | Maqueta de `/apps` en escritorio con los 8 KPI y de la barra de Ventas, antes y después, para Carlos | Carlos la aprueba |
 | **map-1** | Preferencia `navegacion`, `data-nav`, el marco sin barra lateral, «Volver a la barra lateral» y la opción en Personalizar | Se cambia y se vuelve al instante, sin parpadeo; la ruta se conserva |
-| **map-2** | `/apps` de escritorio: saludo, 8 KPI (`/api/apps/kpis` con permisos y prueba), primeros pasos | KPI correctos contra los reportes de Finanzas; sin KPI sin permiso |
+| **map-2** | `/apps` de escritorio: saludo, 8 KPI (**hechos el 12-dic**: `GET /api/apps/kpis`, `modulos/apps/Kpis.tsx`, prueba `kpis-apps.test.ts`) (`/api/apps/kpis` con permisos y prueba), primeros pasos | KPI correctos contra los reportes de Finanzas; sin KPI sin permiso |
 | **map-3** | Pieza `BarraModulo` y el contrato `secciones.ts`, probada con **Ventas** (el ejemplo de Kontab) | Ventas igual en los dos modos; prueba de la pieza |
 | **map-4…** | Un módulo por ronda, en este orden: Agenda · Pacientes · Historia clínica · Documentos médicos (Recetas, Órdenes, Certificados, Médico-legales, Evaluación, Notas) · PACS · Caja · Compras · Tesorería · Contabilidad · Inventario · Reportes · Tareas · Contactos · Nómina · Configuración | Cada módulo: su `secciones.ts`, sus pestañas desde esa lista y su barra en modo aplicaciones; nada cortado de 768 a 1440 px |
 | **map-final** | `auditor-homogeneidad`, `auditor-navegacion-ia` y `auditor-responsive` en los dos modos | Sin fallas en ninguno de los dos modos |

@@ -100,3 +100,4 @@ export * from './ayuda.js';
 export * from './nomina.js';
 export * from './nomina-empleados.js';
 export * from './reserva-web.js';
+export * from './apps.js';

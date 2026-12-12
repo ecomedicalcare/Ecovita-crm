@@ -10,6 +10,7 @@ import { abrirPersonalizar } from '@/marco/encabezado/Personalizar';
 import { useMarco } from '@/marco/useDatosMarco';
 import { cn } from '@/lib/utils';
 import { areasApps, filtrar, porClaves, recientes } from './areas';
+import { KpisApps } from './Kpis';
 import { Fichas, Rejilla } from './Rejilla';
 
 /**
@@ -39,7 +40,7 @@ export function PaginaApps() {
   return (
     // Centrada en tablet y escritorio, como el lanzador de Kontab (Carlos, 12-dic-2026)
     <div className="mx-auto flex w-full max-w-5xl flex-col gap-6">
-      <h1 className="m-0 text-center text-2xl font-bold text-foreground max-md:sr-only">Aplicaciones</h1>
+      <h1 className="m-0 text-2xl font-bold text-foreground max-md:sr-only">Aplicaciones</h1>
       {/* «Crear» a la derecha del buscador, en la misma línea (Carlos, 12-dic-2026); en el celular está el + */}
       <div className="flex items-center gap-2">
         <InputGroup className="min-w-0 flex-1">
@@ -67,6 +68,8 @@ export function PaginaApps() {
           </Boton>
         )}
       </div>
+
+      {!buscando && <KpisApps className="max-md:hidden" />}
 
       {!buscando && rec.length > 0 && (
         <section className="flex flex-col gap-2" aria-labelledby="apps-rec">
