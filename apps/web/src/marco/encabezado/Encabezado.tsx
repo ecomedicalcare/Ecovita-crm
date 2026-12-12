@@ -43,7 +43,8 @@ export function Encabezado() {
 
   // El módulo abierto pasa a «Recientes» del buscador
   useEffect(() => {
-    if (actual && !actual.soon && actual.k !== 'apps' && modulos.some((m) => m.k === actual.k)) registrarReciente(actual.k);
+    if (actual && !actual.soon && actual.k !== 'apps' && modulos.some((m) => m.k === actual.k))
+      registrarReciente(actual.k);
   }, [actual, modulos]);
 
   // Título de la pestaña: «Pacientes · Ecognia»
@@ -82,24 +83,52 @@ export function Encabezado() {
     };
     window.addEventListener('scroll', alScroll, { passive: true });
     const cancelar = trasPintar(revisar); // después de pintar: leer scrollY al montar forzaba un recálculo de estilos
-    return () => { window.removeEventListener('scroll', alScroll); cancelar(); };
+    return () => {
+      window.removeEventListener('scroll', alScroll);
+      cancelar();
+    };
   }, []);
 
   // Acciones de crear: la misma lista de la hoja «Crear» (app-3, marco/crear.ts)
   const acciones = useMemo<Accion[]>(
     () => [
-      ...accionesCrear(acceso).map((x) => ({ key: `a-${x.k}`, label: x.l, icon: x.i, kw: `crear nuevo nueva ${x.kw}`, run: () => ejecutarCrear(x, navegar) })),
-      { key: 'a-tema', label: 'Cambiar a modo claro u oscuro', icon: 'sun-moon', kw: 'oscuro claro dark modo', run: () => alternarTemaGota() },
-      { key: 'a-menu', label: 'Fijar o soltar menú lateral', icon: 'panel-left', kw: 'sidebar menu fijar', run: alternarFijado },
+      ...accionesCrear(acceso).map((x) => ({
+        key: `a-${x.k}`,
+        label: x.l,
+        icon: x.i,
+        kw: `crear nuevo nueva ${x.kw}`,
+        run: () => ejecutarCrear(x, navegar),
+      })),
+      {
+        key: 'a-tema',
+        label: 'Cambiar a modo claro u oscuro',
+        icon: 'sun-moon',
+        kw: 'oscuro claro dark modo',
+        run: () => alternarTemaGota(),
+      },
+      {
+        key: 'a-menu',
+        label: 'Fijar o soltar menú lateral',
+        icon: 'panel-left',
+        kw: 'sidebar menu fijar',
+        run: alternarFijado,
+      },
       { key: 'a-atajo', label: 'Atajos de teclado', icon: 'keyboard', kw: 'teclas atajos shortcuts', run: abrirAtajos },
-      { key: 'a-out', label: 'Cerrar sesión', icon: 'log-out', kw: 'salir logout', danger: true, run: () => void salir() },
+      {
+        key: 'a-out',
+        label: 'Cerrar sesión',
+        icon: 'log-out',
+        kw: 'salir logout',
+        danger: true,
+        run: () => void salir(),
+      },
     ],
     [acceso, alternarFijado, salir, navegar],
   );
 
   return (
     <header
-      className="crm-content-header @container sticky top-2 apaisado:static z-100 mt-2 mb-6 lg:mb-2 flex rounded-2xl border border-border/70 bg-card/60 transition-[background-color,box-shadow,border-color] duration-300 in-[.crm-hdr-stuck]:shadow-sm max-sm:top-1 max-sm:mt-1 max-sm:rounded-lg in-[.crm-hdr-stuck]:bg-fondo-pagina/80 in-[.crm-hdr-stuck]:backdrop-blur-lg in-[.crm-hdr-stuck]:backdrop-saturate-150 in-[[data-glass=off].crm-hdr-stuck]:bg-fondo-pagina in-[[data-glass=off].crm-hdr-stuck]:backdrop-blur-none print:shadow-none flex-nowrap items-center justify-between gap-4 max-md:gap-2 px-5 max-md:px-3 py-2.5 lg:px-4 lg:py-1.5 max-sm:py-2 in-data-[density=amplia]:mb-8 in-data-[density=compacta]:mb-3.5 in-data-[density=compacta]:py-2 lg:in-data-[density=amplia]:mb-4 lg:in-data-[density=compacta]:mb-1 lg:in-data-[density=compacta]:py-1 print:mb-4"
+      className="crm-content-header @container sticky top-2 z-100 mt-2 mb-6 flex flex-nowrap items-center justify-between gap-4 rounded-2xl border border-border/70 bg-card/60 px-5 py-2.5 transition-[background-color,box-shadow,border-color] duration-300 in-data-[density=amplia]:mb-8 in-data-[density=compacta]:mb-3.5 in-data-[density=compacta]:py-2 in-[.crm-hdr-stuck]:bg-fondo-pagina/80 in-[.crm-hdr-stuck]:shadow-sm in-[.crm-hdr-stuck]:backdrop-blur-lg in-[.crm-hdr-stuck]:backdrop-saturate-150 in-[[data-glass=off].crm-hdr-stuck]:bg-fondo-pagina in-[[data-glass=off].crm-hdr-stuck]:backdrop-blur-none max-md:gap-2 max-md:px-3 max-sm:top-1 max-sm:mt-1 max-sm:rounded-lg max-sm:py-2 lg:mb-2 lg:px-4 lg:py-1.5 lg:in-data-[density=amplia]:mb-4 lg:in-data-[density=compacta]:mb-1 lg:in-data-[density=compacta]:py-1 print:mb-4 print:shadow-none apaisado:static"
       id="crmHeader"
     >
       <div className="header-title-section flex min-w-0 flex-1 basis-0 items-center gap-4 @max-lg:gap-3">
@@ -107,7 +136,7 @@ export function Encabezado() {
           <button
             className={cn(
               BOTON_CAB,
-              'header-menu-toggle max-md:hidden! aria-pressed:border-primary/45 aria-pressed:bg-accent aria-pressed:text-foreground dark:aria-pressed:border-primary-claro/40  animable:transition-transform animable:hover:scale-110 animable:active:scale-95 [&_svg]:transition-transform [&_svg]:duration-300 aria-pressed:[&_svg]:-scale-x-100',
+              'header-menu-toggle aria-pressed:border-primary/45 aria-pressed:bg-accent aria-pressed:text-foreground max-md:hidden! dark:aria-pressed:border-primary-claro/40 animable:transition-transform animable:hover:scale-110 animable:active:scale-95 [&_svg]:transition-transform [&_svg]:duration-300 aria-pressed:[&_svg]:-scale-x-100',
             )}
             id="sidebarPin"
             title={fijo ? 'Soltar menú lateral' : 'Fijar menú lateral'}
@@ -122,21 +151,48 @@ export function Encabezado() {
           <TituloMovil actual={actual} />
           <div className="header-page-texts flex min-w-0 flex-col max-md:hidden">
             <p className="header-page-title m-0 truncate text-sm leading-tight font-semibold text-muted-foreground @max-lg:line-clamp-2 @max-lg:whitespace-normal">
-              {!actual ? 'Ecognia' : actual.g === 'Inicio' ? 'Inicio' : <><span className="@max-lg:hidden">{actual.g}<span className="mx-1.5 text-muted-foreground/60">›</span></span><span className="text-foreground">{actual.l}</span></>}
+              {!actual ? (
+                'Ecognia'
+              ) : actual.g === 'Inicio' ? (
+                'Inicio'
+              ) : (
+                <>
+                  <span className="@max-lg:hidden">
+                    {actual.g}
+                    <span className="mx-1.5 text-muted-foreground/60">›</span>
+                  </span>
+                  <span className="text-foreground">{actual.l}</span>
+                </>
+              )}
             </p>
           </div>
         </div>
       </div>
 
-      <Buscador modulos={modulos} acciones={acciones} actual={actual?.k ?? ''} abiertoMovil={buscadorMovil} setAbiertoMovil={setBuscadorMovil} />
-
-      <div className="crm-header-actions flex flex-1 basis-0 max-md:flex-none flex-nowrap items-center justify-end gap-3 max-sm:gap-1 xxs:gap-1 [&>.eco-cuenta-btn]:mr-2">
-        {/* Escritorio: «Crear» abre la misma hoja que el + de la barra del celular (app-3) */}
+      {/* Escritorio: «Crear» en la misma línea del buscador (Carlos, 12-dic-2026); abre la hoja del + del celular */}
+      <div className="flex min-w-0 shrink grow basis-85 items-center gap-2 @max-7xl:basis-50 @max-3xl:contents">
+        <Buscador
+          modulos={modulos}
+          acciones={acciones}
+          actual={actual?.k ?? ''}
+          abiertoMovil={buscadorMovil}
+          setAbiertoMovil={setBuscadorMovil}
+        />
         {crea && (
-          <Boton variante="soft" tamano="sm" icono="plus" className="max-md:hidden pointer-coarse:h-11" onClick={abrirCrear} aria-haspopup="dialog">
+          <Boton
+            variante="soft"
+            tamano="sm"
+            icono="plus"
+            className="max-md:hidden pointer-coarse:h-11"
+            onClick={abrirCrear}
+            aria-haspopup="dialog"
+          >
             Crear
           </Boton>
         )}
+      </div>
+
+      <div className="crm-header-actions flex flex-1 basis-0 flex-nowrap items-center justify-end gap-3 max-md:flex-none max-sm:gap-1 xxs:gap-1 [&>.eco-cuenta-btn]:mr-2">
         <button
           className={cn(BOTON_CAB, 'crm-header-notif-btn hdr-search-btn hidden @max-3xl:grid')}
           id="hdrSearchBtn"
@@ -150,7 +206,13 @@ export function Encabezado() {
         >
           <Icono n="search" />
         </button>
-        <Notificaciones contadores={datos?.contadores ?? null} verLogs={puede('puede_ver_logs')} cuota={datos?.avisosCuota} ncf={datos?.avisosNcf} avisosPos={datos?.avisosPos} />
+        <Notificaciones
+          contadores={datos?.contadores ?? null}
+          verLogs={puede('puede_ver_logs')}
+          cuota={datos?.avisosCuota}
+          ncf={datos?.avisosNcf}
+          avisosPos={datos?.avisosPos}
+        />
         <Personalizar />
         <InterruptorTema oscuro={tema === 'dark'} />
         <BotonCuenta />

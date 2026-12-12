@@ -1,4 +1,4 @@
-import { esSuperAdmin, tieneAlgunPermiso, type PermisoPedido } from '@ecovita/shared';
+import { esSuperAdmin, perfilDeRol, tieneAlgunPermiso, type PermisoPedido, type PerfilDash } from '@ecovita/shared';
 import { abrirModalNuevaCita, hayModalNuevaCita } from './nuevaCita';
 import type { Acceso } from './catalogo';
 
@@ -227,7 +227,7 @@ export function ejecutarCrear(x: AccionCrear, navegar: (ruta: string) => void) {
 }
 
 /**
- * Las 4 de arriba: las más usadas por este usuario en este navegador; al empezar, el orden de la lista. La clave lleva
+ * Las 4 de arriba: las más usadas por este usuario en este navegador; al empezar, las de su perfil. La clave lleva
  * el usuario para que en una computadora compartida cada quien vea su propio orden (no guarda datos de pacientes).
  */
 let uid = 0;
@@ -252,10 +252,24 @@ function usar(k: string) {
     /* sin almacenamiento: queda el orden de la lista */
   }
 }
-export function masUsadas(lista: readonly AccionCrear[], n = 4): AccionCrear[] {
+/**
+ * Las 4 de arriba al empezar, según el perfil del rol (el mismo `perfilDeRol` del Dashboard; Carlos, 12-dic-2026).
+ * Lo que el permiso no deja se salta; «general» (admin, superadmin y roles nuevos) usa las de siempre.
+ */
+export const INICIALES_PERFIL: Readonly<Partial<Record<PerfilDash, readonly string[]>>> = {
+  recepcion: ['cita', 'paciente', 'factura', 'tarea'],
+  medico: ['evaluacion', 'nota', 'receta', 'orden'],
+  enfermeria: ['nota', 'cita', 'paciente', 'tarea'],
+  contabilidad: ['compra', 'gasto', 'factura', 'item'],
+};
+const INICIALES = ['cita', 'paciente', 'evaluacion', 'nota'];
+
+export function masUsadas(lista: readonly AccionCrear[], n = 4, rol?: string | null): AccionCrear[] {
   const u = leerUso();
+  const base = INICIALES_PERFIL[perfilDeRol(rol)] ?? INICIALES;
+  const orden = (k: string) => (base.includes(k) ? base.indexOf(k) : base.length);
   return lista
-    .map((x, i) => ({ x, i, c: u[x.k] ?? 0 }))
+    .map((x, i) => ({ x, i: orden(x.k) * 100 + i, c: u[x.k] ?? 0 }))
     .sort((a, b) => b.c - a.c || a.i - b.i)
     .slice(0, n)
     .map((o) => o.x);

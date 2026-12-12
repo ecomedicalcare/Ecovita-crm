@@ -38,6 +38,11 @@ describe('masUsadas', () => {
   it('sin uso guardado, las primeras de la lista', () => {
     expect(masUsadas(ACCIONES_CREAR).map((x) => x.k)).toEqual(['cita', 'paciente', 'evaluacion', 'nota']);
   });
+  it('al empezar, las del perfil', () => {
+    expect(masUsadas(ACCIONES_CREAR, 4, 'medico').map((x) => x.k)).toEqual(['evaluacion', 'nota', 'receta', 'orden']);
+    expect(masUsadas(ACCIONES_CREAR, 4, 'asistente').map((x) => x.k)).toEqual(['cita', 'paciente', 'factura', 'tarea']);
+    expect(masUsadas(ACCIONES_CREAR, 4, 'admin').map((x) => x.k)).toEqual(['cita', 'paciente', 'evaluacion', 'nota']);
+  });
   it('lo más usado sube', () => {
     localStorage.setItem('eco_crear_uso:0', JSON.stringify({ factura: 3, receta: 1 }));
     expect(masUsadas(ACCIONES_CREAR).map((x) => x.k)).toEqual(['factura', 'receta', 'cita', 'paciente']);
