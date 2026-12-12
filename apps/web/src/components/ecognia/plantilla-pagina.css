@@ -52,7 +52,8 @@
   @apply lg:gap-3;
 }
 
-/* 1 · Título y acción principal en una fila baja: título de 1,25rem con su ícono de 2rem, sin margen propio */
+/* 1 · Título y acción principal en una fila baja, sin margen propio. Título de 24 px con su ícono de 36 px en todas las
+   medidas (ui-6b, Carlos 12-dic-2026): 1,5rem y 2,25rem con la letra de 16 px; text-pagina y size-10.25 con la de 14. */
 .ck-header {
   @apply lg:mb-3 lg:items-center;
 }
@@ -60,21 +61,22 @@
   @apply lg:mb-0;
 }
 .ck-title {
-  @apply lg:gap-2.5 lg:text-xl lg:leading-tight;
+  @apply text-2xl leading-tight lg:gap-2.5 lg:text-pagina;
 }
 .ck-title__ico {
-  @apply lg:size-8 lg:text-base;
+  @apply size-9 lg:size-10.25 lg:text-base;
 }
 .ck-sub {
   @apply lg:mt-0.5;
 }
 
-/* 3 · Pestañas a la medida del texto y alineadas a la izquierda (en el celular siguen a lo ancho, deslizables) */
+/* 3 · Pestañas a la medida del texto y alineadas a la izquierda (en el celular siguen a lo ancho, deslizables). En
+   escritorio la barra mide 40 px, en la rejilla de 8 (ui-6b); con el dedo, cada pestaña sigue en 48 px. */
 .ck-goo {
   @apply md:w-fit md:max-w-full lg:p-1;
 }
 .ck-goo__tab {
-  @apply md:flex-none md:basis-auto lg:px-3.5 lg:py-2.5;
+  @apply md:flex-none md:basis-auto lg:px-3.5 lg:py-2;
 }
 
 /* 5 · Filas de tabla: la altura la da min-height (40 px, ui-3 D1, en 12-contenedores.css), sin relleno arriba ni abajo */

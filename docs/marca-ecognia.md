@@ -49,6 +49,10 @@ se revisa con la lista del §10. Vale para las dos cuentas de Claude Code y para
 | `logo-ecognia.svg` | Logo a color sobre fondos claros |
 | `logo-ecognia-blanco.svg` | Sobre fondos oscuros (letras blancas, punto menta) |
 | `logo-ecognia-sinpunto.svg`, `logo-ecognia-blanco-sinpunto.svg` | Menú y selector: el punto es una luz aparte que viaja (`PuntoLuz.tsx`) |
+
+**Logo en el menú (Carlos, 12-dic-2026):** el logo de Ecognia **no se quita del menú lateral**, porque Ecognia se venderá
+como CRM. Mide 112 × 40 (un 15 % menos que antes) para ganar espacio, y debajo sigue la fila de la empresa (inicial,
+nombre y RNC).
 | `letra-ecognia.svg`, `letra-ecognia-oscuro.svg` | La «E» sola: telón, menú colapsado, login |
 | `icono-ecognia.svg`, `icono-192/512.png`, `favicon*` | Ícono de la app, pestaña y app instalable |
 

@@ -2,8 +2,8 @@ import { useCallback, useEffect, useRef, type RefObject } from 'react';
 
 /**
  * Dos marcas que se deslizan dentro del menú:
- *   · Indicador del ítem activo (.crm-nav-indicator) = sidebar.js › updateNavIndicator: sigue al ítem activo
- *     (el del submenú abierto o el de primer nivel; nunca las copias de Favoritos).
+ *   · Liquid rail del ítem activo (.crm-nav-indicator): sigue al ítem activo (el del submenú abierto o el de primer
+ *     nivel; nunca las copias de Favoritos) con dos gotas bajo un filtro líquido.
  *   · Píldora que sigue al mouse (.crm-nav-hover) = crm-nav.js › pildora: al pasar el mouse o con el foco del teclado.
  * Además, al cargar lleva el ítem activo a la vista si quedó abajo (setupActiveIndicator).
  */
@@ -21,15 +21,30 @@ export function usePildoraIndicador(nav: RefObject<HTMLElement | null>, deps: un
       n.querySelector<HTMLElement>('.crm-nav-group:not(.crm-favs__list) .crm-submenu.open .crm-submenu-item.active') ??
       n.querySelector<HTMLElement>('.crm-nav-group:not(.crm-favs__list) > .crm-nav-item.active');
     if (!act || !act.offsetParent) {
-      // Oculta y arriba: una marca absoluta en una posición vieja estira el área de scroll del menú
-      Object.assign(ind.style, { opacity: '0', top: '0px', height: '0px' });
+      // Oculta y sin alto: una capa absoluta más alta que la lista estira el área de scroll del menú
+      Object.assign(ind.style, { visibility: 'hidden', height: '0px' });
+      delete n.dataset.rail;
       return;
     }
+    // Liquid rail (ui-6b, Carlos 12-dic-2026): la capa cubre la lista y lleva el filtro líquido; la punta llega primero
+    // y la cola la alcanza, así la píldora se estira hacia el módulo nuevo. El ítem activo deja de pintar su fondo.
+    ind.style.height = '0px';
+    ind.style.height = `${n.scrollHeight}px`;
     const nr = n.getBoundingClientRect();
     const r = act.getBoundingClientRect();
-    ind.style.top = `${r.top - nr.top + n.scrollTop}px`;
-    ind.style.height = `${r.height}px`;
-    ind.style.opacity = '1';
+    const caja = { top: r.top - nr.top + n.scrollTop, left: r.left - nr.left, width: r.width, height: r.height };
+    for (const gota of ind.querySelectorAll<HTMLElement>('i')) {
+      const cola = gota.dataset.gota === 'cola';
+      const nueva = !n.dataset.rail;
+      if (nueva) gota.style.transition = 'none';
+      Object.assign(gota.style, {
+        top: `${caja.top}px`, height: `${caja.height}px`,
+        left: `${caja.left + (cola ? 6 : 0)}px`, width: `${Math.max(0, caja.width - (cola ? 12 : 0))}px`,
+      });
+      if (nueva) { void gota.offsetWidth; gota.style.transition = ''; }
+    }
+    ind.style.visibility = 'visible';
+    n.dataset.rail = 'on';
   }, [nav]);
 
   // Después de cada cambio (página, grupos, submenús, favoritos, ancho del menú) y al terminar las transiciones

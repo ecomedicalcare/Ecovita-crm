@@ -9,7 +9,8 @@ import { cn } from '@/lib/utils';
  * `Cifras` de las páginas. Lleva ícono, etiqueta, el cambio frente al periodo anterior, la cifra grande, una nota y la
  * mini gráfica que va con el dato (barras para conteos por día, línea para tendencias, medidor para una parte de un
  * total). Reúne a las antiguas `TarjetasCifra`, `KpiChispa` (Inicio) y `Kpi` (Reportes).
- * - `grande`: para los paneles (Inicio, Reportes): la gráfica va a lo ancho, debajo de la cifra.
+ * - `grande`: para los paneles (Inicio, Reportes): la gráfica más grande, al lado de la cifra y también en el celular
+ *   (ui-6b, Carlos 12-dic-2026: tarjetas más bajas, mismo relleno de 16 px que las demás).
  * - Si la cifra filtra la lista o abre su módulo (`onClick`), la tarjeta entera es el botón.
  */
 const TONO = {
@@ -25,7 +26,7 @@ const BOTON =
   'cursor-pointer hover:border-border animable:hover:-translate-y-px outline-none focus-visible:ring-3 focus-visible:ring-ring/50';
 const NEUTRO = 'neutro' as const;
 const LINEA = 'h-6 w-20 flex-none overflow-visible text-marca';
-const ANCHA = 'h-10 w-full overflow-visible text-marca';
+const ANCHA = 'h-8 w-24 flex-none overflow-visible text-marca';
 
 /** El cambio frente al periodo anterior, con su tono. `inv`: «menos es mejor» (cancelación, gastos). */
 export function cambioCifra(
@@ -44,7 +45,8 @@ function Grafico({ c, grande }: { c: Cifra; grande?: boolean }) {
   const g = c.grafico,
     clase = grande ? ANCHA : LINEA;
   if (!g) return c.serie ? <MiniSerie v={c.serie} className={clase} punto={!grande} /> : null;
-  if (g.tipo === 'barras') return <MiniBarras v={g.v} className={grande ? 'h-10 w-full text-marca' : undefined} />;
+  if (g.tipo === 'barras')
+    return <MiniBarras v={g.v} className={grande ? 'h-8 w-24 flex-none text-marca' : undefined} />;
   if (g.tipo === 'linea') return <MiniSerie v={g.v} className={clase} punto={!grande} />;
   return null;
 }
@@ -91,28 +93,24 @@ export function TarjetaCifra({
           </b>
           {c.nota && <small className="mt-2 text-apoyo text-pretty text-muted-foreground">{c.nota}</small>}
         </span>
-        {!grande && (
+        {grande ? (
+          <Grafico c={c} grande />
+        ) : (
           <span className="max-md:hidden">
             <Grafico c={c} />
           </span>
         )}
       </span>
-      {grande && <Grafico c={c} grande />}
       {g?.tipo === 'medidor' && <MiniMedidor valor={g.valor} total={g.total} />}
       {children}
     </>
   );
   return c.onClick ? (
-    <button
-      type="button"
-      className={cn(TARJETA, BOTON, grande && 'p-6 max-sm:p-4', className)}
-      title={c.titulo}
-      onClick={c.onClick}
-    >
+    <button type="button" className={cn(TARJETA, BOTON, className)} title={c.titulo} onClick={c.onClick}>
       {dentro}
     </button>
   ) : (
-    <article className={cn(TARJETA, grande && 'p-6 max-sm:p-4', className)} title={c.titulo}>
+    <article className={cn(TARJETA, className)} title={c.titulo}>
       {dentro}
     </article>
   );

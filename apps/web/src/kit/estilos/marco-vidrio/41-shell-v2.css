@@ -74,14 +74,11 @@ html[data-shell="v2"] .crm-bg-flow b + b { animation-duration: 38s; animation-de
 @keyframes ecoStream { from { transform: translate(-30%, -20%); } to { transform: translate(30%, 20%); } }
 
 
-/* ── 4 · Vidrio esmerilado ligero en los contenedores ─────────────────────── */
+/* ── 4 · Vidrio de los contenedores (ui-6b, Carlos 12-dic-2026): el mismo tono translúcido, sin desenfocar el fondo en
+   cada cuadro (rendimiento fase 3). El desenfoque real se queda en las islas del menú y del encabezado. */
 html[data-shell="v2"][data-glass="on"] { --glass-bg-strong: rgba(255, 255, 255, .78); }
 html[data-shell="v2"][data-glass="on"][data-theme="dark"] { --glass-bg-strong: rgba(30, 41, 59, .78); }
-html[data-shell="v2"][data-glass="on"] :is(.ck-card, .ck-tabs, .ck-goo) {
-    background: color-mix(in srgb, var(--ck-card, #ffffff) 80%, transparent);
-    -webkit-backdrop-filter: blur(12px) saturate(140%);
-    backdrop-filter: blur(12px) saturate(140%);
-}
+html[data-shell="v2"][data-glass="on"] :is(.ck-card, .ck-tabs, .ck-goo) { background: color-mix(in srgb, var(--ck-card, #ffffff) 93%, transparent); }
 /* la tarjeta de color del kit y las de número no se tocan: su degradado ya es opaco */
 
 /* ── 5 · Sidebar «Azul marino» (el del CRM en oscuro) y oscuro marino ─────── */
@@ -130,7 +127,6 @@ html[data-shell="v2"][data-motion="off"] *,
 html[data-shell="v2"][data-motion="off"] *::before,
 html[data-shell="v2"][data-motion="off"] *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; scroll-behavior: auto !important; }
 
-html[data-shell="v2"][data-glass="off"] :is(.ck-card, .ck-tabs, .ck-goo) { -webkit-backdrop-filter: none; backdrop-filter: none; }
 html[data-shell="v2"][data-glass="off"] :is(.ck-card, .ck-tabs, .ck-goo) { background: var(--ck-card, #fff); }
 
 
@@ -139,12 +135,8 @@ html[data-shell="v2"][data-glass="off"] :is(.ck-card, .ck-tabs, .ck-goo) { backg
     html[data-shell="v2"] .crm-bg-flow i, html[data-shell="v2"] .crm-bg-flow b { animation: none; }
 }
 @media (prefers-reduced-transparency: reduce) {
-    html[data-shell="v2"] :is(.ck-card, .ck-tabs, .ck-goo) { -webkit-backdrop-filter: none; backdrop-filter: none; background: var(--ck-card, #fff); }
-}
-@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
     html[data-shell="v2"] :is(.ck-card, .ck-tabs, .ck-goo) { background: var(--ck-card, #fff); }
 }
 @media print {
     .crm-bg-flow { display: none !important; }
-    html[data-shell="v2"] :is(.ck-card, .ck-tabs, .ck-goo) { -webkit-backdrop-filter: none; backdrop-filter: none; }
 }

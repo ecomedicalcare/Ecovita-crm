@@ -50,9 +50,9 @@
 .ck-page .crm-ico, .ck-drawer .crm-ico, .ck-modal .crm-ico, .ck-ac .crm-ico, .ck-menu .crm-ico { width: 1.05em; height: 1.05em; vertical-align: -.15em; flex-shrink: 0; }
 
 .ck-header { display: flex; align-items: flex-start; justify-content: space-between; gap: 1rem; flex-wrap: wrap; margin-bottom: 1.4rem; }
-.ck-title { display: flex; align-items: center; gap: .75rem; margin: 0; font-size: 1.85rem; font-weight: 800; letter-spacing: -.015em; color: var(--ck-text); }
+.ck-title { display: flex; align-items: center; gap: .75rem; margin: 0; font-weight: 800; letter-spacing: -.015em; color: var(--ck-text); }
 .ck-title__ico {
-    display: inline-grid; place-items: center; width: 2.8rem; height: 2.8rem; font-size: 1.3rem; color: #fff; flex-shrink: 0;
+    display: inline-grid; place-items: center; font-size: 1.3rem; color: #fff; flex-shrink: 0;
     border-radius: 58% 42% 55% 45% / 48% 56% 44% 52%;
     background: linear-gradient(135deg, var(--ck-acc2, color-mix(in srgb, var(--ck-acc) 55%, #fff)), var(--ck-acc));
     box-shadow: 0 10px 20px -8px color-mix(in srgb, var(--ck-acc) 70%, transparent), inset 0 1px 0 rgba(255,255,255,.35);

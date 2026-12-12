@@ -44,6 +44,8 @@
   --text-display--line-height: 2.571429rem;
   --text-display--letter-spacing: -0.02em;
   --text-display--font-weight: 700;
+  --text-pagina: 1.714286rem; /* título de página: 24 px con la letra base de 14 (ui-6b) */
+  --text-pagina--line-height: 1.2;
   --text-titulo: 1.428571rem; /* título de modal, panel o ficha */
   --text-titulo--line-height: 2rem;
   --text-titulo--letter-spacing: -0.01em;

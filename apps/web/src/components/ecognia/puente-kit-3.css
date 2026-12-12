@@ -17,7 +17,7 @@
   --crm-sh-fg: var(--ck-muted);
   --crm-sh-line: var(--ck-line);
   --crm-sh-btn: color-mix(in oklab, var(--ck-card) 86%, white 14%);
-  @apply relative rounded-lg border border-border bg-card/80 p-1.5 shadow-card backdrop-blur-lg backdrop-saturate-140;
+  @apply relative rounded-lg border border-border bg-card/93 p-1.5 shadow-card;
 }
 .ck-goo--sticky {
   @apply sticky top-2 z-30;

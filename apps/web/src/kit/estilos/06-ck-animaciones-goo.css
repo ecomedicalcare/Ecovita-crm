@@ -32,7 +32,6 @@ html[data-motion="off"] :is(.px-hero__tile, .cx-hero__tile, .vd-hero__ico) { ani
 }
 @media (max-width: 700px) {
     .ck-page { padding: 1rem .75rem 1.5rem; }
-    .ck-title { font-size: 1.5rem; } .ck-title__ico { width: 2.4rem; height: 2.4rem; }
     .ck-pulse { grid-template-columns: 1fr; }
     .ck-pulse__cell + .ck-pulse__cell { border-left: 0; border-top: 1px dashed var(--ck-line); }
     .ck-actions { width: 100%; } .ck-actions > .ck-btn { flex: 1 1 auto; }

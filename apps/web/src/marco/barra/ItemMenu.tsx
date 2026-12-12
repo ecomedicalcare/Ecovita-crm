@@ -4,7 +4,7 @@ import { Icono, IconoLucide } from '@/kit';
 import { rutaDe, type ModuloCrm } from '../catalogo';
 import type { Insignia } from '../insignias';
 import { cn } from '@/lib/utils';
-import { CONTADOR, ITEM, ITEM_ACTIVO, SUBITEM, SUBITEM_ACTIVO } from './clases';
+import { CONTADOR, ITEM, ITEM_ACTIVO, SIN_FONDO, SUBITEM, SUBITEM_ACTIVO } from './clases';
 
 /** Fases de los módulos que vienen en camino ($sbFase). */
 const FASES: Record<string, string> = { f1: 'Fase 1', f2: 'Fase 2', f3: 'Fase 3', f4: 'Fase 4' };
@@ -88,6 +88,7 @@ export function ItemEnlace({ m, sub, activo, insignia, estrella, claseCopia, alN
     claseCopia ?? (sub ? 'crm-submenu-item' : 'crm-nav-item'),
     esSub ? SUBITEM : ITEM,
     activo && (esSub ? SUBITEM_ACTIVO : ITEM_ACTIVO),
+    activo && !claseCopia && SIN_FONDO,
     copiaActiva && ITEM_ACTIVO,
     // Copia en «Favoritos»: ícono ámbar (blanco si es la página abierta)
     claseCopia && (copiaActiva ? '[&_.icon]:text-barra' : '[&_.icon]:text-barra-acento'),
