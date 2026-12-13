@@ -11,6 +11,33 @@ export function esSecciones(bar: HTMLElement, conIconos: boolean): boolean {
   return main.querySelector('.ck-goo') === bar;
 }
 
+/**
+ * Las secciones van justo debajo del encabezado de la página, antes de cifras y gráficas (app-7, plan-vista-app.md).
+ * Marca el bloque que las contiene, su contenedor y el encabezado; el marco (Marco.tsx) los reordena solo en el celular,
+ * así el orden de tablet y escritorio no cambia. Devuelve cómo quitar las marcas.
+ */
+export function marcarOrden(bar: HTMLElement): () => void {
+  const cab = bar.closest('main')?.querySelector<HTMLElement>('.ck-header');
+  if (!cab) return () => {};
+  let raiz: HTMLElement = bar;
+  while (raiz.parentElement && !raiz.parentElement.contains(cab)) raiz = raiz.parentElement;
+  const padre = raiz.parentElement;
+  const hijoCab = padre && [...padre.children].find((h) => h.contains(cab));
+  if (!padre || !(hijoCab instanceof HTMLElement)) return () => {};
+  padre.dataset.secPadre = '';
+  raiz.dataset.secRaiz = '';
+  hijoCab.dataset.secCab = '';
+  // El ícono grande del título también lo muestra ya la barra de arriba; marcado aquí porque su clase lleva «__».
+  const icos = [...hijoCab.querySelectorAll<HTMLElement>('.cfg-header__ico, .ck-title__ico')];
+  icos.forEach((i) => (i.dataset.secIco = ''));
+  return () => {
+    icos.forEach((i) => delete i.dataset.secIco);
+    delete padre.dataset.secPadre;
+    delete raiz.dataset.secRaiz;
+    delete hijoCab.dataset.secCab;
+  };
+}
+
 /** Barra: sin caja, sin pegarse arriba (taparía media pantalla), sin pastilla líquida ni flechas en el celular. */
 export const BARRA_SECCIONES =
   'max-md:static max-md:w-full max-md:border-0! max-md:bg-transparent! max-md:p-0 max-md:shadow-none max-md:[&_.crm-sh]:hidden';
@@ -19,7 +46,15 @@ export const NAV_SECCIONES = 'max-md:grid max-md:items-start max-md:grid-cols-4 
 /** Cada sección: ícono arriba y nombre debajo (baja de línea, nunca se corta) y el número pegado al ícono, con las medidas de la celda
  * de Apps (modulos/apps/Rejilla.tsx). */
 export const TAB_SECCIONES =
-  'max-md:flex-col max-md:justify-start max-md:gap-2 max-md:rounded-lg max-md:p-2 max-md:break-words max-md:text-xs max-md:leading-tight max-md:font-medium max-md:whitespace-normal max-md:text-center max-md:text-muted-foreground! max-md:[&.is-active]:text-foreground! max-md:[&.is-active]:font-bold max-md:[&>span:last-of-type]:absolute max-md:[&>span:last-of-type]:top-0 max-md:[&>span:last-of-type]:right-1/2 max-md:[&>span:last-of-type]:translate-x-8 max-md:[&>span:last-of-type]:h-6 max-md:[&>span:last-of-type]:min-w-6 max-md:[&>span:last-of-type]:px-1 max-md:[&>span:last-of-type]:ring-2 max-md:[&>span:last-of-type]:ring-background max-md:[&>span:last-of-type]:bg-destructive! max-md:[&>span:last-of-type]:text-destructive-foreground!';
+  'max-md:min-h-28 max-md:flex-col max-md:justify-start max-md:gap-2 max-md:rounded-lg max-md:p-2 max-md:break-words max-md:text-xs max-md:leading-tight max-md:font-medium max-md:whitespace-normal max-md:text-center max-md:text-muted-foreground! max-md:[&.is-active]:text-foreground! max-md:[&.is-active]:font-bold max-md:[&>span:last-of-type]:absolute max-md:[&>span:last-of-type]:top-0 max-md:[&>span:last-of-type]:right-1/2 max-md:[&>span:last-of-type]:translate-x-8 max-md:[&>span:last-of-type]:h-6 max-md:[&>span:last-of-type]:min-w-6 max-md:[&>span:last-of-type]:px-1 max-md:[&>span:last-of-type]:ring-2 max-md:[&>span:last-of-type]:ring-background max-md:[&>span:last-of-type]:bg-destructive! max-md:[&>span:last-of-type]:text-destructive-foreground!';
 /** Pastilla del ícono con el color del módulo, del tamaño de Apps (56 px); la activa lleva un anillo y letra en negrita. */
 export const ICONO_SECCIONES =
   'max-md:ico-app max-md:size-14 max-md:rounded-2xl max-md:[&_svg]:size-6 max-md:in-[.is-active]:ring-2 max-md:in-[.is-active]:ring-foreground/25 max-md:in-[.is-active]:ring-offset-2 max-md:in-[.is-active]:ring-offset-background';
+
+/**
+ * Clases que pone el marco en <main> (app-7): solo en el celular, las secciones suben bajo el encabezado de la página y
+ * su título grande queda solo para lectores de pantalla, porque la barra de arriba ya muestra el ícono y el nombre del
+ * módulo (F4). Si el contenedor no era `ck-apilado`, pasa a columna con 16 px entre bloques y sin márgenes sueltos (con `!`, porque el CSS viejo de cada página no tiene capa).
+ */
+export const ORDEN_CELULAR =
+  'max-md:[&_[data-sec-padre]]:flex max-md:[&_[data-sec-padre]]:flex-col max-md:[&_[data-sec-padre]:not(.ck-apilado)]:gap-4 max-md:[&_[data-sec-padre]:not(.ck-apilado)>*]:my-0! max-md:[&_[data-sec-cab]]:mb-0! max-md:[&_[data-sec-cab]_.ck-header]:mb-0! max-md:[&_[data-sec-cab]]:-order-2 max-md:[&_[data-sec-raiz]]:-order-1 max-md:[&_[data-sec-cab]_h1]:sr-only max-md:[&_[data-sec-ico]]:hidden!';
