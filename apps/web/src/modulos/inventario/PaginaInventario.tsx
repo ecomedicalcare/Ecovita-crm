@@ -114,6 +114,7 @@ export default function PaginaInventario() {
           {p.editar && <Boton variante="primary" icono="plus" onClick={() => setArt({})}>Nuevo artículo</Boton>}
         </AccionesCabecera>
       </header>
+      <PestanasGoo className="iv-vistas" etiqueta="Vista del inventario" activa={f.vista} onCambiar={(v) => poner({ vista: v as VistaInv })} pestanas={vistas} />
       <FranjaResumen titulo="Pulso del inventario" cifras={cifrasInv(r, (v) => { poner({ vista: v }); irLista(); })}
         meta={<span className="ck-live" title="Se actualiza solo cada 30 segundos"><span className="ck-live__dot" /><span>En vivo</span></span>}>
         {(cerrar) => <PulsoInv r={r} vista={(v) => { cerrar(); poner({ vista: v }); irLista(); }} ver={(id) => { cerrar(); ver(id); }}
@@ -122,7 +123,6 @@ export default function PaginaInventario() {
             orden: p.editar ? (as) => { cerrar(); setOc({ articulos: as }); } : undefined }} />}
       </FranjaResumen>
       <section className="ck-apilado" id="ivLista">
-        <PestanasGoo className="iv-vistas" etiqueta="Vista del inventario" activa={f.vista} onCambiar={(v) => poner({ vista: v as VistaInv })} pestanas={vistas} />
         {esOC ? <ListaOrdenes puede={p} ver={(id) => urlSet({ oc: id })} nueva={() => setOc({})} proveedores={() => setProvs(true)} /> : <>
         <FiltrosInvBar f={f} op={op} r={r} q={q} setQ={setQ} poner={poner} quitar={quitar} />
         <div className="ck-card ck-lista iv-lista">

@@ -12,9 +12,9 @@ export function esSecciones(bar: HTMLElement, conIconos: boolean): boolean {
 }
 
 /**
- * Las secciones van justo debajo del encabezado de la página, antes de cifras y gráficas (app-7, plan-vista-app.md).
- * Marca el bloque que las contiene, su contenedor y el encabezado; el marco (Marco.tsx) los reordena solo en el celular,
- * así el orden de tablet y escritorio no cambia. Devuelve cómo quitar las marcas.
+ * Las secciones van justo debajo del encabezado de la página, antes de cifras y gráficas (app-7, plan-vista-app.md): cada
+ * página ya las pone ahí en su JSX (P1). Marca el bloque que las contiene, su contenedor y el encabezado, para que el marco
+ * (Marco.tsx) esconda en el celular el título y el ícono que ya muestra su barra. Devuelve cómo quitar las marcas.
  */
 export function marcarOrden(bar: HTMLElement): () => void {
   const cab = bar.closest('main')?.querySelector<HTMLElement>('.ck-header');
@@ -52,13 +52,14 @@ export const ICONO_SECCIONES =
   'max-md:ico-app max-md:size-14 max-md:rounded-2xl max-md:[&_svg]:size-6 max-md:in-[.is-active]:ring-2 max-md:in-[.is-active]:ring-foreground/25 max-md:in-[.is-active]:ring-offset-2 max-md:in-[.is-active]:ring-offset-background';
 
 /**
- * Clases que pone el marco en <main> (app-7): solo en el celular, las secciones suben bajo el encabezado de la página y
- * su título grande queda solo para lectores de pantalla, porque la barra de arriba ya muestra el ícono y el nombre del
+ * Clases que pone el marco en <main> (app-7): solo en el celular, el título grande de una página con secciones queda solo
+ * para lectores de pantalla (las secciones ya van bajo el encabezado en el JSX de cada página, P1 del 13-dic-2026: aquí ya
+ * no se reordena nada), porque la barra de arriba ya muestra el ícono y el nombre del
  * módulo (F4). En la página raíz de cada módulo, tenga o no secciones, su h1 también queda solo para lectores (P3,
  * Carlos 13-dic-2026: un solo título en todo el celular). Si el contenedor no era `ck-apilado`, pasa a columna con 16 px entre bloques y sin márgenes sueltos (con `!`, porque el CSS viejo de cada página no tiene capa).
  */
 export const ORDEN_CELULAR =
-  'max-md:[&_[data-sec-padre]]:flex max-md:[&_[data-sec-padre]]:flex-col max-md:[&_[data-sec-padre]:not(.ck-apilado)]:gap-4 max-md:[&_[data-sec-padre]:not(.ck-apilado)>*]:my-0! max-md:[&_[data-sec-cab]]:mb-0! max-md:[&_[data-sec-cab]_.ck-header]:mb-0! max-md:[&_[data-sec-cab]]:-order-2 max-md:[&_[data-sec-raiz]]:-order-1 max-md:[&_[data-sec-cab]_h1]:sr-only max-md:[&_[data-sec-ico]]:hidden! max-md:[&[data-raiz]_.ck-header_h1.ck-title]:sr-only';
+  'max-md:[&_[data-sec-padre]]:flex max-md:[&_[data-sec-padre]]:flex-col max-md:[&_[data-sec-padre]:not(.ck-apilado)]:gap-4 max-md:[&_[data-sec-padre]:not(.ck-apilado)>*]:my-0! max-md:[&_[data-sec-cab]]:mb-0! max-md:[&_[data-sec-cab]_.ck-header]:mb-0! max-md:[&_[data-sec-cab]_h1]:sr-only max-md:[&_[data-sec-ico]]:hidden! max-md:[&[data-raiz]_.ck-header_h1.ck-title]:sr-only';
 
 /**
  * Rejilla con más de 8 secciones (app-7 P5, Carlos 13-dic-2026): se ven 7 y la octava celda es «Más», que abre el resto en
