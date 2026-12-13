@@ -55,7 +55,7 @@ export default function PaginaArea() {
   const puede = !c || permitidas.includes(s.tab);
   // Datos y logos / Firma y sello comparten borrador: cambiar entre ellas no pierde nada
   const elegir = (v: string) => (mismaForma(v) ? setSp((q) => { q.set('s', v); return q; }, { replace: true }) : void cambiar(v));
-  const mismaForma = (v: string) => a.clave === 'empresa' && ['datos', 'firma'].includes(v) && ['datos', 'firma'].includes(s.clave);
+  const mismaForma = (v: string) => a.clave === 'empresa' && ['datos', 'identidad', 'firma'].includes(v) && ['datos', 'identidad', 'firma'].includes(s.clave);
   return (
     <div className="ck-page ck-apilado cfg-page" style={{ ['--cfg-tc' as string]: s.color }}>
       <header className="ck-header cfg-header">

@@ -1,11 +1,10 @@
 import { BOOLS_TV, NUMEROS_TV, OPCIONES_TV, TEXTOS_TV, type AjustesTurnos, type DatosTurnos } from '@ecovita/shared';
-import { guardarArchivo } from '@/lib/archivos';
 import { cfgBool, cfgNum, cfgTexto } from '../acceso/config';
 import type { Peticion } from '../acceso/registro';
 import { papel } from '../agenda/impresos';
 import { cerradoAhora } from '../agenda/tv/horario';
 import { crearEnlaceTv, llamadoPrueba } from '../agenda/tv/enlace';
-import { PREFIJO_PROPIA, imgPara } from '../docmed/archivo';
+import { imgPara } from '../docmed/archivo';
 import { err, exigirCfg, s, type Quien } from './comun';
 import { ponerCfg, type FilaCfg } from './escribir';
 
@@ -27,7 +26,7 @@ export async function leerTurnos(q: Quien): Promise<DatosTurnos> {
   a.tv_voz_velocidad = Math.max(0.7, Math.min(1.3, Number(await cfgTexto('tv_voz_velocidad', '0.9')) || 0.9));
   const p = await papel(), c = await cerradoAhora().catch(() => null);
   return {
-    ajustes: a as AjustesTurnos, logo: (await imgPara(await cfgTexto('tv_logo_path', ''))) || null, token: (await cfgTexto('tv_token', '')).trim() || null,
+    ajustes: a as AjustesTurnos, logo: (await logoOscuro()) || null, token: (await cfgTexto('tv_token', '')).trim() || null,
     papel: { clinica: p.clinica, rnc: p.rnc, direccion: p.direccion, telefono: p.telefono, logo: p.logo }, abre: c?.abre ?? null,
   };
 }
@@ -57,14 +56,14 @@ export async function guardarTurnos(q: Quien, i: Record<string, unknown>, p: Pet
   return { mensaje: n ? 'Pantalla de turnos guardada.' : 'No había cambios que guardar.' };
 }
 
-export async function logoTurnos(q: Quien, i: Record<string, unknown>, p: Peticion) {
-  exigirCfg(q, 'horarios');
-  if (i.quitar) { await ponerCfg(q, 'horarios', [{ clave: 'tv_logo_path', valor: '', tipo: 'string' }], 'Horarios: logo de la pantalla quitado', p); return { imagen: null, mensaje: 'Logo de la pantalla quitado.' }; }
-  const b64 = s(i.b64);
-  if (!/^[A-Za-z0-9+/=]+$/.test(b64) || b64.length > 3_000_000) throw err('Imagen no válida (PNG, JPG o WEBP de menos de 2 MB).');
-  const g = await guardarArchivo('configuracion/logos', Buffer.from(b64, 'base64'), { maxBytes: 2_097_152, aceptar: ['png', 'jpg', 'webp'] });
-  await ponerCfg(q, 'horarios', [{ clave: 'tv_logo_path', valor: PREFIJO_PROPIA + g.ruta, tipo: 'string' }], 'Horarios: logo de la pantalla actualizado', p);
-  return { imagen: await imgPara(PREFIJO_PROPIA + g.ruta), mensaje: 'Logo de la pantalla listo.' };
+/**
+ * El logo de la TV ya no se sube aquí (logo-2, Carlos 13-dic-2026): es el «logo para fondos oscuros» de Mi empresa ›
+ * Identidad en documentos. Se muestra el que usará la pantalla, en el mismo orden que agenda/tv/estado.ts: oscuro → el de
+ * la TV de antes → el principal.
+ */
+async function logoOscuro() {
+  for (const k of ['clinic_logo_white_path', 'tv_logo_path', 'clinic_logo_path']) { const r = await imgPara((await cfgTexto(k, '')).trim()); if (r) return r; }
+  return null;
 }
 
 export async function enlaceTurnos(q: Quien, p: Peticion) { exigirCfg(q, 'horarios'); return crearEnlaceTv(q, p); }

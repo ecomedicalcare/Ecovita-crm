@@ -1,5 +1,5 @@
 import { anotar } from '@/lib/http';
-import { BOOLS_CLINICA, IMAGENES_CLINICA, NUMEROS_CLINICA, TEXTOS_CLINICA, type AjustesClinica, type DatosClinicaCfg, type ImagenClinica } from '@ecovita/shared';
+import { BOOLS_CLINICA, IMAGENES_CLINICA, NUMEROS_CLINICA, OPCIONES_CLINICA, TEXTOS_CLINICA, type AjustesClinica, type DatosClinicaCfg, type ImagenClinica } from '@ecovita/shared';
 import { guardarArchivo } from '@/lib/archivos';
 import { uno } from '@/lib/pg';
 import { cfgBool, cfgNum, cfgTexto } from '../acceso/config';
@@ -21,6 +21,7 @@ const ETIQUETA: Record<string, string> = {
   clinic_name: 'nombre legal', clinic_nombre_com: 'nombre comercial', clinic_rnc: 'RNC', clinic_address: 'dirección', clinic_phone: 'teléfono',
   clinic_whatsapp: 'WhatsApp', clinic_email: 'correo', clinic_maps_url: 'ubicación en el mapa', clinic_habilitacion: 'habilitación MSP', clinic_slogan: 'slogan', clinic_director: 'director', clinic_sello_size_mm: 'tamaño del sello',
   clinic_logo_mostrar: 'logo en PDF', clinic_sello_mostrar: 'sello en documentos', clinic_sello_legal_mostrar: 'sello en documentos legales',
+  clinic_logo_alinear: 'posición del logo', clinic_logo_width_mm: 'ancho del logo', clinic_logo_height_mm: 'alto del logo',
 };
 const nombreDe = (k: string) => ETIQUETA[k] ?? (k in IMAGENES_CLINICA ? IMAGENES_CLINICA[k as ImagenClinica][0].toLowerCase() : k.replace(/^clinic_/, '').replace(/_/g, ' '));
 const describir = (claves: string[]) => `Clínica: ${claves.slice(0, 4).map(nombreDe).join(', ')}${claves.length > 4 ? ` y ${claves.length - 4} más` : ''}`;
@@ -30,6 +31,7 @@ export async function leerClinica(q: Quien): Promise<DatosClinicaCfg> {
   for (const k of TEXTOS_CLINICA) a[k] = await cfgTexto(k, DEF[k] ?? '');
   for (const [k, [min, max, d]] of Object.entries(NUMEROS_CLINICA)) a[k] = Math.round(await cfgNum(k, d, min, max));
   for (const k of BOOLS_CLINICA) a[k] = await cfgBool(k, true);
+  for (const [k, ops] of Object.entries(OPCIONES_CLINICA)) { const v = await cfgTexto(k, ops[0]); a[k] = (ops as readonly string[]).includes(v) ? v : ops[0]; }
   const imagenes = {} as Record<ImagenClinica, string | null>;
   for (const k of Object.keys(IMAGENES_CLINICA) as ImagenClinica[]) imagenes[k] = (await imgPara(await cfgTexto(k, ''))) || null;
   const u = await uno<{ fecha: string; por: string }>(`SELECT to_char(a.creado_en AT TIME ZONE 'America/Santo_Domingo', 'DD/MM/YYYY HH24:MI') AS fecha,
@@ -51,6 +53,7 @@ function valor(k: string, v: unknown): FilaCfg | null {
     const n = Math.round(Number(v));
     return { clave: k, valor: String(Number.isFinite(n) ? Math.max(min, Math.min(max, n)) : d), tipo: 'int' };
   }
+  if (k in OPCIONES_CLINICA) { const ops = OPCIONES_CLINICA[k as keyof typeof OPCIONES_CLINICA] as readonly string[]; return { clave: k, valor: ops.includes(s(v)) ? s(v) : ops[0]!, tipo: 'string' }; }
   if ((BOOLS_CLINICA as readonly string[]).includes(k)) return { clave: k, valor: v === true || v === 1 || v === '1' ? '1' : '0', tipo: 'bool' };
   return null;
 }
