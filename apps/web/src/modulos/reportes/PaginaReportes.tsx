@@ -64,6 +64,7 @@ export default function PaginaReportes() {
           {P?.pdf && <Boton variante="primary" icono="file-down" onClick={pdf}>Exportar PDF</Boton>}
         </AccionesCabecera>
       </header>
+      <PestanasGoo etiqueta="Secciones del reporte" pestanas={tabs.map(([v, e, i]) => ({ valor: v, etiqueta: e, icono: i }))} activa={tab} onCambiar={(v) => poner({ tab: v })} />
 
       <section ref={pulsoRef} className="ck-card ck-pulse rp-pulso" aria-label="Pulso del período" aria-live="polite">
         {pulso.map(([k, ic, l, t, v, din]) => (
@@ -88,7 +89,6 @@ export default function PaginaReportes() {
       </div>
 
       {error && <div className="ck-card rp-error" role="alert"><Icono n="triangle-alert" /><span>{error}</span><Boton variante="ghost" tamano="sm" icono="rotate-ccw" onClick={recargar}>Reintentar</Boton></div>}
-      <PestanasGoo etiqueta="Secciones del reporte" pestanas={tabs.map(([v, e, i]) => ({ valor: v, etiqueta: e, icono: i }))} activa={tab} onCambiar={(v) => poner({ tab: v })} />
       {!d ? <div className="eco-esqueleto" aria-busy="true"><i /><i /><i /></div>
         : imprimir ? tabs.map(([k, e]) => <section key={k} className="rp-panel rp-panel--imp"><h2 className="rp-imp-t">{e}</h2>{k === 'comercial' ? <PanelComercial f={f} /> : k === 'inventario' ? <PanelInventario /> : k === 'produccion' ? <PanelProduccion f={f} /> : k === 'contables' ? <PanelContables f={f} /> : (() => { const Pn = PANEL[k]; return <Pn d={d} />; })()}</section>)
           : <section className="rp-panel" role="tabpanel" aria-label={tabs.find(([k]) => k === tab)?.[1]}>{tab === 'comercial' ? <PanelComercial f={f} /> : tab === 'inventario' ? <PanelInventario /> : tab === 'produccion' ? <PanelProduccion f={f} /> : tab === 'contables' ? <PanelContables f={f} /> : (() => { const Pn = PANEL[tab]; return <Pn d={d} />; })()}</section>}
