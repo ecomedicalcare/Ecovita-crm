@@ -1,5 +1,5 @@
 import { Link } from 'react-router-dom';
-import { Boton, Icono, Interruptor, nf, toast } from '@/kit';
+import { Boton, Icono, Interruptor, nf, toast, Deslizable } from '@/kit';
 import { api } from '@/lib/api';
 import { AjustesIa } from '../../pacs/retencion/AjustesIa';
 import { Fila, Tarjeta } from '../empresa/piezas';
@@ -106,10 +106,10 @@ export function Pacs() {
           <div className={on ? 'cfg-px-ret-on' : ''}><small>Retención automática</small><b><Icono n={on ? 'shield-check' : 'shield'} /> {on ? `Activa · ${anios(s.b<number>('pacs_purga_meses'))}` : 'Apagada'}</b>
             <span>{e.ultimo?.fecha ? `Última: ${new Date(e.ultimo.fecha).toLocaleString('es-DO')} · ${e.ultimo.movidos} a la papelera` : 'Todavía no se ha ejecutado'}</span></div>
         </section>
-        <nav className="cfg-hor-nav" aria-label="Secciones de PACS">
+        <Deslizable como="nav" className="cfg-hor-nav" aria-label="Secciones de PACS">
           <a href="#cfgPxFlujo"><Icono n="list-checks" /> Flujo de trabajo</a><a href="#cfgPxVig"><Icono n="calendar-clock" /> Vigencia</a><a href="#cfgPxCorreo"><Icono n="mail" /> Correo al paciente</a>
           <a href="#cfgPxPdf"><Icono n="stamp" /> Firma y sello</a><a href="#cfgPxRet"><Icono n="archive" /> Retención</a><a href="#cfgPxPlant"><Icono n="layout-template" /> Plantillas</a><a href="#cfgPxIa"><Icono n="sparkles" /> IA</a>
-        </nav>
+        </Deslizable>
         <Flujo s={s} />
         <Vigencia s={s} />
         <PacsCorreo s={s} />

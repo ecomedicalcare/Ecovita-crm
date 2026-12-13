@@ -1,7 +1,7 @@
 import { memo, useEffect, useRef, useCallback } from 'react';
 import type { ChartConfiguration } from 'chart.js';
 import type { CitaHoyHc, ResumenHc } from '@ecovita/shared';
-import { Boton, BotonEnlace, Contador, Icono, REDUCIDO, chartTxt, corta, nf, parseDT, usePaleta } from '@/kit';
+import { Boton, BotonEnlace, Contador, Icono, REDUCIDO, chartTxt, corta, nf, parseDT, usePaleta, Deslizable } from '@/kit';
 import { GraficaBarras } from '@/kit/graficas';
 import { enCrm } from './api';
 import { hora } from './util';
@@ -89,7 +89,7 @@ export function Hoy({ citas, solo, consultar, a }: { citas: CitaHoyHc[]; solo: b
   if (!ls.length) return <div className="hc-hoy__empty"><Icono n="calendar-check" /> No tienes citas asignadas para hoy. Desactiva «Solo mis citas» para ver las del centro.</div>;
   const ahora = Date.now();
   return (
-    <div className="hc-hoy">
+    <Deslizable className="hc-hoy">
       {ls.map((c, i) => {
         const t = parseDT(c.fecha);
         const tarde = !!t && t.getTime() < ahora - 30 * 60_000 && !c.consulta_id;
@@ -109,6 +109,6 @@ export function Hoy({ citas, solo, consultar, a }: { citas: CitaHoyHc[]; solo: b
           </article>
         );
       })}
-    </div>
+    </Deslizable>
   );
 }

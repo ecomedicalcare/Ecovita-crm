@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState, type ReactElement } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { RANGOS_REP, TABS_REP, type DatosRep, type RangoRep, type TabRep } from '@ecovita/shared';
-import { AccionesCabecera, type ItemMenu, Boton, BotonIcono, Contador, Icono, PestanasGoo, toast } from '@/kit';
+import { AccionesCabecera, type ItemMenu, Boton, BotonIcono, Contador, Icono, PestanasGoo, toast, Deslizable } from '@/kit';
 import { useAuth } from '@/auth/AuthContext';
 import { useConsulta } from '@/lib/consulta';
 import * as api from './api';
@@ -76,10 +76,10 @@ export default function PaginaReportes() {
       </section>
 
       <div className="rp-barra" role="toolbar" aria-label="Período del reporte">
-        <div className="ck-chips rp-rangos">{RANGOS_REP.map(([k, l]) => (
+        <Deslizable className="ck-chips rp-rangos">{RANGOS_REP.map(([k, l]) => (
           <button key={k} type="button" className={`ck-chip${(k === 'custom' ? custom : f.rango === k && !custom) ? ' is-active' : ''}`} aria-pressed={k === 'custom' ? custom : f.rango === k}
             onClick={() => { if (k === 'custom') { setCustom(true); return; } setCustom(false); poner({ rango: k, desde: '', hasta: '' }); }}>
-            {k === 'custom' && <Icono n="calendar-range" />} {l}</button>))}</div>
+            {k === 'custom' && <Icono n="calendar-range" />} {l}</button>))}</Deslizable>
         {custom && <div className="rp-custom">
           <input type="date" className="ck-input" aria-label="Desde" value={cd} onChange={(e) => setCd(e.target.value)} /><span aria-hidden="true">—</span>
           <input type="date" className="ck-input" aria-label="Hasta" value={ch} onChange={(e) => setCh(e.target.value)} />

@@ -1,4 +1,4 @@
-import { Icono, Interruptor, nf } from '@/kit';
+import { Icono, Interruptor, nf, Deslizable } from '@/kit';
 import { Fila, Tarjeta, srcImg } from '../empresa/piezas';
 import { Numeracion, Vigencia, numeroCert } from './CertNumero';
 import { MarcoSeccion, useSeccion, type Seccion } from './useSeccion';
@@ -61,10 +61,10 @@ export function Certificados() {
           <div className="cfg-hero__perfil"><span className="cfg-anillo" style={{ ['--p' as string]: escudo * 25 }}><i>{escudo}/4</i></span>
             <div><small>Escudo de autenticidad</small><b>{escudo} de 4</b><span>{escudo === 4 ? 'protección completa' : escudo === 0 ? 'sin sellos, firmas ni QR' : 'sello, firmas y QR en el PDF'}</span></div></div>
         </section>
-        <nav className="cfg-hor-nav" aria-label="Secciones de Certificados">
+        <Deslizable como="nav" className="cfg-hor-nav" aria-label="Secciones de Certificados">
           <a href="#cfgCtNum"><Icono n="hash" /> Numeración</a><a href="#cfgCtVig"><Icono n="timer" /> Vigencia</a>
           <a href="#cfgCtAuth"><Icono n="shield-check" /> Autenticidad</a><a href="#cfgCtTxt"><Icono n="file-text" /> Textos</a>
-        </nav>
+        </Deslizable>
         <div className="cfg-ct-lay">
           <div className="ck-apilado">
             <Numeracion s={s} />

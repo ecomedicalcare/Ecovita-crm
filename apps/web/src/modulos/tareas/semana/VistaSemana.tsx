@@ -1,5 +1,6 @@
 import { useEffect, useRef } from 'react';
 import { CATEGORIAS_TAREA, type Tarea } from '@ecovita/shared';
+import { useDesvanecer } from '@/kit';
 import { crearSemana, type Semana } from './motor';
 import type { Manos } from './tipos';
 import './semana.css';
@@ -19,6 +20,7 @@ interface Props {
 export function VistaSemana({ ndias, inicio, tareas, cats, manos, alPeriodo, alMotor }: Props) {
   const raiz = useRef<HTMLDivElement>(null), horas = useRef<HTMLDivElement>(null), vp = useRef<HTMLDivElement>(null), vivo = useRef<HTMLParagraphElement>(null);
   const motor = useRef<Semana | null>(null);
+  useDesvanecer(vp);
   // las manos y el aviso de período cambian en cada render: el motor siempre llama a los actuales
   const actual = useRef({ manos, alPeriodo });
   actual.current = { manos, alPeriodo };

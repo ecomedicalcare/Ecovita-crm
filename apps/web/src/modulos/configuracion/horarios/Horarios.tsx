@@ -1,6 +1,6 @@
 import { useEffect } from 'react';
 import { Link } from 'react-router-dom';
-import { Boton, Icono, Vacio, nf, toast } from '@/kit';
+import { Boton, Icono, Vacio, nf, toast, Deslizable } from '@/kit';
 import { useConsulta } from '@/lib/consulta';
 import * as api from '../api';
 import { Tarjeta } from '../empresa/piezas';
@@ -58,11 +58,11 @@ export function Horarios() {
         <div><small>Próximo feriado</small>{prox ? <><b>{Number(prox.fecha.slice(8))} {MESES[Number(prox.fecha.slice(5, 7)) - 1]}</b>
           <span>{prox.nombre} · {enDias === 0 ? 'hoy' : enDias === 1 ? 'mañana' : `en ${enDias} días`}</span></> : <><b>—</b><span>No hay feriados próximos registrados</span></>}</div>
       </section>
-      <nav className="cfg-hor-nav" aria-label="Secciones de Horarios">
+      <Deslizable como="nav" className="cfg-hor-nav" aria-label="Secciones de Horarios">
         <a href="#cfgHorDias"><Icono n="calendar" /> Horario semanal</a><a href="#cfgHorParam"><Icono n="timer" /> Agendamiento</a><a href="#cfgHorWeb"><Icono n="globe" /> Reserva en línea</a>
         <a href="#cfgHorTv"><Icono n="monitor" /> Pantalla de turnos</a><a href="#cfgHorFeriados"><Icono n="calendar-range" /> Feriados</a>
         <a href="#cfgHorRecursos"><Icono n="monitor" /> Salas y equipos</a>
-      </nav>
+      </Deslizable>
       <Tarjeta id="cfgHorDias" icono="calendar" titulo="Horarios de atención por día" desc="Activa los días laborables y define hora de apertura, cierre y máximo de citas diarias"
         extra={<Link className="ck-btn ck-btn--ghost ck-btn--sm" to="/agenda"><Icono n="calendar" /> Ver Agenda</Link>}>
         <Semana b={b} />
