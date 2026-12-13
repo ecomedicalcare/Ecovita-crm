@@ -59,7 +59,7 @@
     animation: ckMorph 11s ease-in-out infinite alternate;
 }
 .ck-sub { margin: .4rem 0 0; max-width: 66ch; font-size: .9rem; color: var(--ck-muted); }
-.ck-actions { display: flex; gap: .6rem; flex-wrap: wrap; align-items: center; }
+.ck-actions { display: flex; gap: .5rem; flex-wrap: wrap; align-items: center; }
 
 /* .ck-btn y sus variantes: components/ecognia/puente-kit-4.css (ui-2, mismo aspecto que <Boton>) */
 .ck-iconbtn:focus-visible, .ck-chip:focus-visible, .ck-pg:focus-visible, .ck-tab:focus-visible, .ck-seg__btn:focus-visible { outline: 2px solid var(--ck-acc); outline-offset: 2px; }

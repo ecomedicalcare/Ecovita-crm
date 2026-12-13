@@ -51,7 +51,7 @@ export default function PaginaPlantillas() {
   if (!pest.length) return <div className="ck-page"><Vacio icono="lock" titulo="Sin acceso a plantillas" detalle="Pide al superadministrador el permiso de Indicación médica, Certificados o Médico-legales." /></div>;
   const enIm = ['tipos', 'reglas', 'envio', 'recibo'].includes(activa);
   return (
-    <div className="ck-page pl-page">
+    <div className="ck-page ck-apilado pl-page">
       <header className="ck-header">
         <div><h1 className="ck-title"><span className="ck-title__ico"><Icono n="layout-template" /></span> Plantillas</h1>
           <p className="ck-sub">Los tipos de receta y orden con su color y sus fichas, las reglas al emitir, el papel del PDF, los mensajes al paciente y el recibo QR. También las plantillas de certificados y médico-legales.</p></div>

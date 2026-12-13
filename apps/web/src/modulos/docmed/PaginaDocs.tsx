@@ -65,7 +65,7 @@ function Pagina({ ambito }: { ambito: api.Ambito }) {
   const d = lista.datos;
   const n = [f.medico, f.vig, f.desde, f.hasta].filter(Boolean).length;
   return (
-    <div className="ck-page dm-page" style={{ ['--ck-acc' as string]: ord ? '#4f46e5' : '#e11d48' }}>
+    <div className="ck-page ck-apilado dm-page" style={{ ['--ck-acc' as string]: ord ? '#4f46e5' : '#e11d48' }}>
       <header className="ck-header">
         <div><h1 className="ck-title"><span className="ck-title__ico"><Icono n={ord ? 'flask-conical' : 'pill'} /></span> {ord ? 'Órdenes y referimientos' : 'Recetas'}</h1>
           <p className="ck-sub">{ord ? 'Estudios de imagen, laboratorio y referimientos. Cada uno sale en su propio PDF con QR de validación.' : 'Recetas, reposo, dieta e indicaciones generales. Cada una sale en su propio PDF con QR de validación.'}</p></div>

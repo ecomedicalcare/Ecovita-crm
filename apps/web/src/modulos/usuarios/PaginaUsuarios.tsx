@@ -85,7 +85,7 @@ export function PaginaUsuarios() {
   ];
 
   return (
-    <div className="ck-page eco-pf eco-gu" style={{ padding: 0, minHeight: 0 }}>
+    <div className="ck-page ck-apilado eco-pf eco-gu" style={{ padding: 0, minHeight: 0 }}>
       <header className="ck-header">
         <div>
           <h1 className="ck-title"><span className="ck-title__ico"><Icono n="users-round" /></span> Gestión de usuarios</h1>
