@@ -1,7 +1,10 @@
 # Vista previa del enlace en WhatsApp (og-1 … og-3)
 
-**Estado:** aprobada por Carlos el 13-dic-2026 («aprobado pero investiga cómo se hace, cómo se diseña y cómo funciona»).
-Antes de construir, Carlos aprueba el diseño (§3) y las decisiones del §5. Maqueta con datos ficticios enviada en el chat del 13-dic.
+**Estado:** aprobada y **hecha** (13-dic-2026). Carlos aprobó el diseño (§3) y las recomendaciones del §5 («aprobado»):
+D1 las tres páginas, D2 «Con Ecognia» pequeño, D3 usa el interruptor «Reserva en línea» (apagado = inicial de la clínica).
+Hecho en og-1 (`modulos/marco/vistaPrevia.ts`, `app/api/publico/pagina/[...partes]`, rewrites de `next.config`) y og-2
+(`app/api/publico/og/route.tsx`, 23–33 KB, Noto Sans normal de `next/og`). Prueba `apps/api/test/vista-previa.test.ts`.
+**Falta solo la prueba real en WhatsApp con el dominio de producción** (requiere `APP_URL` en el servidor).
 
 ## 1. Cómo funciona
 

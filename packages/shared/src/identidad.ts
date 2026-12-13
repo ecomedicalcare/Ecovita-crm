@@ -14,7 +14,7 @@ export const GRUPOS_LOGO: Record<GrupoLogo, readonly [BoolClinica, string, strin
   facturas: ['logo_facturas_mostrar', 'Facturas y recibos', 'Facturas, cotizaciones y recibos en hoja'],
   tickets: ['logo_tickets_mostrar', 'Tickets térmicos', 'Tickets de venta y de turno, recibos QR y cierres de caja (80 y 58 mm)'],
   correos: ['logo_correos_mostrar', 'Correos a pacientes', 'Cabecera de los correos de citas, informes, indicaciones, certificados, evaluaciones y facturas'],
-  reserva: ['logo_reserva_mostrar', 'Reserva en línea', 'Tarjeta de la clínica en la página para reservar'],
+  reserva: ['logo_reserva_mostrar', 'Reserva en línea', 'Tarjeta de la clínica en la página para reservar y en la vista previa del enlace en WhatsApp'],
 };
 
 export interface IdentidadDocs {
