@@ -1,3 +1,4 @@
+import { Fragment } from 'react';
 import { GRUPOS_LOGO, PAPELES_LOGO, type AjustesClinica, type ImagenClinica } from '@ecovita/shared';
 import { Alternar, Interruptor } from '@/kit';
 import { VistaLogo, type AlinearLogo } from '@/components/ecognia/VistaLogo';
@@ -47,11 +48,17 @@ export function SeccionIdentidad({ b, img, setImg }: P) {
 
       <Tarjeta id="cfgLogoDonde" icono="layers" tinte="violet" titulo="Dónde sale el logo" desc="Apágalo en un grupo y ese grupo sale solo con el nombre de la clínica. La pantalla de turnos y su ticket se ajustan en Turnos › Encabezado.">
         {Object.values(GRUPOS_LOGO).map(([k, titulo, desc]) => (
-          <Fila key={k} titulo={titulo} desc={desc}>
-            <Interruptor checked={a[k]} onChange={(e) => b.poner(k, e.target.checked)} aria-label={`Logo en ${titulo.toLowerCase()}`} /></Fila>
+          <Fragment key={k}>
+            <Fila titulo={titulo} desc={desc}>
+              <Interruptor checked={a[k]} onChange={(e) => b.poner(k, e.target.checked)} aria-label={`Logo en ${titulo.toLowerCase()}`} /></Fila>
+            {/* Depende de «Tickets térmicos»: va justo debajo (proximidad) y se atenúa si está apagado (opción A, Carlos) */}
+            {k === 'logo_tickets_mostrar' && (
+              <Fila titulo="Tickets en blanco y negro" apagada={!a.logo_tickets_mostrar}
+                desc={a.logo_tickets_mostrar ? 'Las impresoras térmicas solo imprimen negro: el logo en grises sale más nítido.' : 'Se usa solo cuando «Tickets térmicos» está encendido.'}>
+                <Interruptor checked={a.logo_ticket_bn} disabled={!a.logo_tickets_mostrar} onChange={(e) => b.poner('logo_ticket_bn', e.target.checked)} aria-label="Tickets en blanco y negro" /></Fila>
+            )}
+          </Fragment>
         ))}
-        <Fila titulo="Tickets en blanco y negro" desc="Las impresoras térmicas solo imprimen negro: el logo en grises sale más nítido.">
-          <Interruptor checked={a.logo_ticket_bn} onChange={(e) => b.poner('logo_ticket_bn', e.target.checked)} aria-label="Tickets en blanco y negro" /></Fila>
       </Tarjeta>
 
       <Tarjeta id="cfgLogoVista" icono="eye" titulo="Así se ve" desc="Cambia mientras subes los logos o mueves el tamaño y la posición. En modo oscuro, la reserva usa el logo para fondos oscuros.">
