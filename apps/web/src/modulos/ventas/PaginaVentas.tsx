@@ -35,9 +35,9 @@ export default function PaginaVentas() {
           <Link className="ck-btn ck-btn--ghost" to="/ventas/nueva?tipo=cotizacion"><Icono n="file-pen-line" /> Cotización</Link>
           <Link className="ck-btn ck-btn--primary" to="/ventas/nueva"><Icono n="plus" /> Nueva factura</Link></AccionesCabecera>}
       </header>
+      <PestanasGoo etiqueta="Vistas de ventas" activa={vista} onCambiar={(x) => urlSet({ vista: x, p: null })} pestanas={VISTAS_VENTAS.map(([v, t, ic]) => ({ valor: v, etiqueta: t, icono: ic, contador: d?.vistas[v] }))} />
       <PulsoDinero celdas={d?.celdas} etiqueta="Ventas de este mes" error={error} />
       <section className="ck-sec"><div className="ck-search"><Icono n="search" /><input className="ck-input" value={q} placeholder="Buscar por cliente, número, NCF o RNC" aria-label="Buscar documentos" onChange={(e) => setQ(e.target.value)} /></div></section>
-      <PestanasGoo etiqueta="Vistas de ventas" activa={vista} onCambiar={(x) => urlSet({ vista: x, p: null })} pestanas={VISTAS_VENTAS.map(([v, t, ic]) => ({ valor: v, etiqueta: t, icono: ic, contador: d?.vistas[v] }))} />
       <section className="ck-card ck-lista" aria-busy={!d}>
         {error && !d ? <div className="ck-empty ck-empty--err"><div className="ck-empty__ico"><Icono n="circle-x" /></div><div className="ck-empty__t">No se pudo cargar</div><div className="ck-empty__s">{String(error)}</div></div>
           : !d ? <div className="eco-esqueleto" aria-busy="true"><i /><i /><i /></div>
