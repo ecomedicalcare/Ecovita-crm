@@ -5,7 +5,9 @@ import { Bandera } from '../Bandera';
 import { Icono } from '../Icono';
 import { useScrollHint } from '../useScrollHint';
 import { crearMovimiento } from './movimiento';
-import { BARRA_SECCIONES, ICONO_SECCIONES, NAV_SECCIONES, TAB_SECCIONES, esSecciones, marcarOrden } from './secciones';
+import { BARRA_SECCIONES, ICONO_SECCIONES, NAV_SECCIONES, TAB_SECCIONES, esSecciones, marcarOrden, repartir } from './secciones';
+import { abrirMenu } from '../Menu';
+import { useMedia } from '../useMedia';
 
 /**
  * Pestañas líquidas = CK.Goo(bar, {panes, onChange, url}) del CRM (Pacientes › ver, Agenda, Certificados…).
@@ -67,6 +69,9 @@ export function PestanasGoo({ pestanas, activa, onCambiar, paneles, url, pegajos
     setSecciones(si);
     return si ? marcarOrden(bar.current!) : undefined;
   }, [conIconos]);
+  // La rejilla (y con ella «Más») solo existe en el celular: en tablet y escritorio siguen todas las pestañas
+  const celular = useMedia('(width < 48rem)');
+  const { visibles, resto } = repartir(pestanas, activa, secciones && celular);
 
   const tabDe = (v: string | null) => nav.current?.querySelector<HTMLElement>(`.ck-goo__tab[data-v="${CSS.escape(v ?? '')}"]`);
 
@@ -138,7 +143,7 @@ export function PestanasGoo({ pestanas, activa, onCambiar, paneles, url, pegajos
   };
 
   const teclado = (e: KeyboardEvent<HTMLElement>) => {
-    const ts = [...(nav.current?.querySelectorAll<HTMLElement>('.ck-goo__tab') ?? [])];
+    const ts = [...(nav.current?.querySelectorAll<HTMLElement>('[role=tab]') ?? [])];
     const i = ts.indexOf(document.activeElement as HTMLElement);
     if (i < 0) return;
     let j: number | null = null;
@@ -149,7 +154,8 @@ export function PestanasGoo({ pestanas, activa, onCambiar, paneles, url, pegajos
     if (j == null) return;
     e.preventDefault();
     ts[j]!.focus();
-    elegir(pestanas[j]!.valor);
+    const v = visibles[j]?.valor; // «Más» (la última) solo recibe el foco: se abre con Intro o Espacio
+    if (v != null) elegir(v);
   };
 
   const sobre = (el: EventTarget) => {
@@ -179,7 +185,7 @@ export function PestanasGoo({ pestanas, activa, onCambiar, paneles, url, pegajos
             <i className="ck-goo__drop" />
             <i className="ck-goo__drop" />
           </span>
-          {pestanas.map((p) => {
+          {visibles.map((p) => {
             const on = p.valor === activa;
             const n = p.contador;
             return (
@@ -202,6 +208,15 @@ export function PestanasGoo({ pestanas, activa, onCambiar, paneles, url, pegajos
               </button>
             );
           })}
+          {resto.length > 0 && (
+            <button type="button" role="tab" aria-selected={false} aria-haspopup="menu" tabIndex={-1} aria-label={`Más secciones (${resto.length})`}
+              className={`ck-goo__tab ${TAB_SECCIONES}`}
+              onClick={(e) => abrirMenu(e.currentTarget, resto.map((p) => ({ txt: p.etiqueta, ico: p.icono, fn: () => elegir(p.valor) })))}>
+              <span className={ICONO_SECCIONES}><Icono n="ellipsis" /></span>
+              <span>Más</span>
+              <span className="ck-goo__n" />
+            </button>
+          )}
         </nav>
       </div>
       {paneles &&

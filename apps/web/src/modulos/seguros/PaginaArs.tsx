@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react';
 import type { Ars } from '@ecovita/shared';
-import { Boton, Icono, PestanasGoo, confirmar, nf, toast } from '@/kit';
+import { AccionesCabecera, Boton, confirmar, Icono, nf, PestanasGoo, toast } from '@/kit';
 import { useAuth } from '@/auth/AuthContext';
 import { useConsulta } from '@/lib/consulta';
 import * as api from './api';
@@ -36,8 +36,8 @@ export default function PaginaArs() {
       <header className="ck-header">
         <div><h1 className="ck-title"><span className="ck-title__ico"><Icono n="shield-plus" /></span> Seguros (ARS)</h1>
           <p className="ck-sub">Las ARS con las que trabaja la clínica y lo que cada una debe por las citas que cubrió.</p></div>
-        <div className="ck-actions"><Boton icono="calendar-clock" onClick={() => setAntAb(true)}>Antigüedad</Boton><Boton icono="files" onClick={() => setLotesAb(true)}>Reclamaciones</Boton>
-          {editable && <Boton variante="primary" icono="plus" onClick={() => setForm({})}>Nueva ARS</Boton>}</div>
+        <AccionesCabecera celular={[{ ico: 'calendar-clock', txt: 'Antigüedad', fn: () => setAntAb(true) }, { ico: 'files', txt: 'Reclamaciones', fn: () => setLotesAb(true) }]}><Boton icono="calendar-clock" onClick={() => setAntAb(true)}>Antigüedad</Boton><Boton icono="files" onClick={() => setLotesAb(true)}>Reclamaciones</Boton>
+          {editable && <Boton variante="primary" icono="plus" onClick={() => setForm({})}>Nueva ARS</Boton>}</AccionesCabecera>
       </header>
       <section className="ck-sec sg-pulso" aria-label="De un vistazo">
         {([['shield-plus', 'ARS activas', d ? nf(cuenta('activas')) : '—'], ['hand-coins', 'Por cobrar a las ARS', d ? `RD$ ${nf(total, 2)}` : '—'], ['triangle-alert', 'Activas sin RNC', d ? nf(sinRnc) : '—']] as const).map(([ic, t, n]) => (

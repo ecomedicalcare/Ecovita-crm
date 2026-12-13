@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import type { OpcionesMedicos, VistaMedicos } from '@ecovita/shared';
-import { Boton, FranjaResumen, Icono, PestanasGoo, Vacio } from '@/kit';
+import { AccionesCabecera, Boton, FranjaResumen, Icono, PestanasGoo, Vacio } from '@/kit';
 import { useConsulta, useVista } from '@/lib/consulta';
 import { CLAVE_RESUMEN, FILTROS_DIR, claveLista, listar, resumen } from './api';
 import { Especialidades } from './Especialidades';
@@ -50,12 +50,15 @@ export function Directorio({ op, abrirForm }: { op: OpcionesMedicos; abrirForm: 
           <h1 className="ck-title"><span className="ck-title__ico"><Icono n="stethoscope" /></span> Médicos</h1>
           <p className="ck-sub">El cuerpo médico del centro: quién atiende hoy, a cuántos pacientes, y qué firmas o documentos faltan.</p>
         </div>
-        <div className="ck-actions">
+        <AccionesCabecera celular={[
+          op.mio ? { ico: 'sun', txt: 'Mi consultorio', fn: () => ir(`/medicos/${op.mio!.id}`) }
+            : op.autoperfil && { ico: 'user-round-plus', txt: 'Crear mi perfil de médico', fn: () => abrirForm({ id: null, propio: true }) },
+          op.perm.especialidades && { ico: 'layers', txt: 'Especialidades', fn: () => setEsp(true) }]}>
           {op.mio ? <Boton icono="sun" onClick={() => ir(`/medicos/${op.mio!.id}`)}>Mi consultorio</Boton>
             : op.autoperfil && <Boton icono="user-round-plus" onClick={() => abrirForm({ id: null, propio: true })}>Crear mi perfil de médico</Boton>}
           {op.perm.especialidades && <Boton icono="layers" onClick={() => setEsp(true)}>Especialidades</Boton>}
           {op.perm.crearOtros && <Boton variante="primary" icono="plus" onClick={() => abrirForm({ id: null })}>Nuevo médico</Boton>}
-        </div>
+        </AccionesCabecera>
       </header>
       <FranjaResumen tarjetas titulo="Pulso del cuerpo médico" cifras={cifrasMedicos(pulso, sinFirma)} cabecera={<HoyEnConsulta d={pulso} />}
         pestanas={<PestanasGoo etiqueta="Vistas del directorio" activa={f.vista} onCambiar={(v) => setF((x) => ({ ...x, vista: v as VistaMedicos }))}

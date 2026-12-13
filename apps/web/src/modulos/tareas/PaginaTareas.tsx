@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import { CATEGORIAS_TAREA, NOMBRES_CATEGORIA, type EstadoBandeja, type Tarea, type VistaTareas } from '@ecovita/shared';
-import { Alternar, Boton, Icono, confirmar, toast } from '@/kit';
+import { AccionesCabecera, Alternar, Boton, confirmar, Icono, toast } from '@/kit';
 import { estadoVista, guardarVista, useConsulta } from '@/lib/consulta';
 import { bandeja, claveBandeja, claveLista, enviar, listar } from './api';
 import { Bandeja, TABS } from './Bandeja';
@@ -94,10 +94,10 @@ export function PaginaTareas() {
           <h1 className="ck-title"><span className="ck-title__ico"><Icono n="list-checks" /></span> Tareas</h1>
           <p className="ck-sub">Pendientes del equipo, conectadas con las citas de la Agenda. Arrastra, estira o dibuja sobre el calendario.</p>
         </div>
-        <div className="ck-actions">
+        <AccionesCabecera celular={[{ ico: 'calendar-days', txt: 'Ir a la Agenda', href: '/agenda' }]}>
           <Boton variante="ghost" icono="calendar-days" onClick={() => navegar('/agenda')}>Ir a la Agenda</Boton>
           <Boton variante="primary" icono="plus" onClick={nueva}>Nueva tarea</Boton>
-        </div>
+        </AccionesCabecera>
       </header>
       <section className="tr-kpis" aria-label="Resumen">
         {KPIS.map(([k, l, ico, color, n]) => (

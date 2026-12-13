@@ -37,7 +37,7 @@ export default function PaginaCentro() {
   return (
     <div className="ck-page ck-apilado cfg-page cfg-centro" style={{ ['--cfg-tc' as string]: '#2563eb' }}>
       <header className="ck-header cfg-header">
-        <span className="cfg-header__ico" aria-hidden="true"><Icono n="settings" /></span>
+        <span className="cfg-header__ico max-md:hidden!" aria-hidden="true"><Icono n="settings" /></span>
         <div><h1 className="ck-title">Configuraciones</h1><p className="ck-sub">Ajustes de la clínica, por área</p></div>
         <div className="cfg-buscar">
           <label className="ck-search"><Icono n="search" /><input className="ck-input" type="search" value={q} onChange={(e) => setQ(e.target.value)} placeholder="Busca un ajuste: «sello», «logo», «horario»…" aria-label="Buscar un ajuste" /></label>

@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { abrirMenu, Boton, BotonIcono, confirmar, Icono, Modal, Panel, toast } from '@/kit';
+import { abrirMenu, AccionesCabecera, Boton, BotonIcono, confirmar, Icono, Modal, Panel, toast } from '@/kit';
 import { Campo, CampoArea, Seleccion } from '@/components/ecognia/Campos';
 import { Formulario, SeccionFormulario, useSalirSinGuardar } from '@/components/ecognia/Formulario';
 
@@ -14,6 +14,18 @@ export function MuestraCapas() {
 
   return (
     <div style={{ display: 'grid', gridTemplateColumns: 'minmax(0, 1fr)', gap: '1rem', marginTop: '1rem' }}>
+      {/* AccionesCabecera (app-7 P4): en el celular solo la principal y «⋯»; en tablet y escritorio, todas */}
+      <section className="ck-card" style={{ padding: '1.1rem' }}>
+        <header className="ck-header">
+          <div><h2 className="ck-title">Acciones del encabezado</h2><p className="ck-sub">Achica la ventana: en el celular solo queda la acción principal y el resto pasa a «⋯».</p></div>
+          <AccionesCabecera celular={[{ ico: 'file-chart-column', txt: 'Reportes', fn: () => toast('info', 'Reportes') }, { ico: 'download', txt: 'Exportar', fn: () => toast('info', 'Exportar') }]}
+            mas={[{ ico: 'settings', txt: 'Ajustes', fn: () => toast('info', 'Ajustes') }]}>
+            <Boton variante="ghost" icono="file-chart-column" onClick={() => toast('info', 'Reportes')}>Reportes</Boton>
+            <Boton variante="ghost" icono="download" onClick={() => toast('info', 'Exportar')}>Exportar</Boton>
+            <Boton variante="primary" icono="plus" onClick={() => toast('ok', 'Nuevo')}>Nuevo</Boton>
+          </AccionesCabecera>
+        </header>
+      </section>
       <section className="ck-card" style={{ padding: '1.1rem' }}>
         <div className="ck-sec__head">
           <span className="ck-sec__ico">

@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import type { DocFila, PacienteDocsFila, PaginaDocs as Pag } from '@ecovita/shared';
-import { Alternar, Boton, BotonIcono, Icono, Paginacion, PestanasGoo, abrirMenu, confirmar, toast } from '@/kit';
+import { AccionesCabecera, Alternar, Boton, BotonIcono, Icono, Paginacion, PestanasGoo, abrirMenu, confirmar, toast } from '@/kit';
 import { useConsulta } from '@/lib/consulta';
 import * as api from './api';
 import { aPapelera } from './acciones';
@@ -69,10 +69,10 @@ function Pagina({ ambito }: { ambito: api.Ambito }) {
       <header className="ck-header">
         <div><h1 className="ck-title"><span className="ck-title__ico"><Icono n={ord ? 'flask-conical' : 'pill'} /></span> {ord ? 'Órdenes y referimientos' : 'Recetas'}</h1>
           <p className="ck-sub">{ord ? 'Estudios de imagen, laboratorio y referimientos. Cada uno sale en su propio PDF con QR de validación.' : 'Recetas, reposo, dieta e indicaciones generales. Cada una sale en su propio PDF con QR de validación.'}</p></div>
-        {op.perm.crear && <div className="ck-actions">
+        {op.perm.crear && <AccionesCabecera celular={[!ord && { ico: 'pill', txt: 'Nueva receta', fn: () => setPedido({ modo: 'receta' }) }]}>
           {!ord && <Boton variante="soft" tamano="lg" icono="pill" onClick={() => setPedido({ modo: 'receta' })}>Nueva receta <span className="dm-btn-sym">Tx</span></Boton>}
           <Boton variante="primary" tamano="lg" icono="clipboard-plus" onClick={() => setPedido({ modo: 'indicacion', tipo: f.tipo || undefined })}>{ord ? 'Nueva orden' : 'Nueva indicación'}</Boton>
-        </div>}
+        </AccionesCabecera>}
       </header>
       <Pulso r={r} tipos={tipos} />
       <PestanasGoo className="dm-tipos" etiqueta="Filtrar por tipo" activa={f.tipo || 'todos'} onCambiar={(v) => cambiarTipo(v === 'todos' ? '' : v)}

@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import type { MedFila, MedFicha } from '@ecovita/shared';
-import { Boton, BotonIcono, Icono, Paginacion, PestanasGoo, abrirMenu, confirmar, toast } from '@/kit';
+import { abrirMenu, AccionesCabecera, Boton, BotonIcono, confirmar, Icono, Paginacion, PestanasGoo, toast } from '@/kit';
 import { Categorias } from './Categorias';
 import { useConsulta } from '@/lib/consulta';
 import { useMarco } from '@/marco/useDatosMarco';
@@ -70,13 +70,15 @@ export function PaginaVademecum() {
       <header className="ck-header">
         <div><h1 className="ck-title"><span className="ck-title__ico"><Icono n="book-marked" /></span> Vademécum</h1>
           <p className="ck-sub">El catálogo de medicamentos que alimenta las recetas. Una ficha completa (con su posología sugerida) hace que recetar sea un clic.</p></div>
-        <div className="ck-actions">
+        <AccionesCabecera celular={[perm?.gestionar && { ico: 'file-up', txt: 'Importar', fn: () => setImp(true) },
+          { ico: 'file-spreadsheet', txt: 'Excel: medicamentos activos', fn: () => void descargar(false) }, { ico: 'layers', txt: 'Excel: todo (con desactivados)', fn: () => void descargar(true) },
+          perm?.gestionar && { ico: 'download', txt: 'Plantilla de importación', fn: () => void descargar(null) }]}>
           {perm?.gestionar && <Boton variante="ghost" icono="file-up" onClick={() => setImp(true)}>Importar</Boton>}
           <Boton variante="ghost" icono="file-spreadsheet" onClick={(e) => abrirMenu(e.currentTarget, [
             { ico: 'file-spreadsheet', txt: 'Medicamentos activos', fn: () => void descargar(false) }, { ico: 'layers', txt: 'Todo (con desactivados)', fn: () => void descargar(true) },
             perm?.gestionar && '-', perm?.gestionar && { ico: 'download', txt: 'Plantilla de importación', fn: () => void descargar(null) }])}>Descargar Excel</Boton>
           {perm?.gestionar && <Boton variante="primary" icono="plus" onClick={() => setMed({ id: 0 })}>Nuevo medicamento</Boton>}
-        </div>
+        </AccionesCabecera>
       </header>
       <Pulso r={r} />
       <PestanasGoo className="vd-vistas" etiqueta="Vista del catálogo" activa={f.vista} onCambiar={(v) => poner({ vista: v })}

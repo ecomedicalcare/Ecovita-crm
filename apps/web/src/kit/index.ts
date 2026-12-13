@@ -20,6 +20,7 @@ export { Tabla, Celda, Marca, type Cabecera, type SeleccionFilas } from './Tabla
 export { Autocompletar } from './Autocompletar';
 export { Bandera, CODIGOS_BANDERA, nombrePais, urlBandera } from './Bandera';
 export { MenuContextual, abrirMenu, type ItemMenu } from './Menu';
+export { AccionesCabecera } from './AccionesCabecera';
 export {
   Contador,
   Interruptor,

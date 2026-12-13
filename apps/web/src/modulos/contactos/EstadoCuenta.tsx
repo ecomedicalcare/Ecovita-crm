@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import { TIPO_MOV_CUENTA, type LadoEstado, type MovCuenta } from '@ecovita/shared';
-import { Alternar, Boton, Icono, toast } from '@/kit';
+import { AccionesCabecera, Alternar, Boton, Icono, toast } from '@/kit';
 import { useConsulta } from '@/lib/consulta';
 import * as api from './api';
 import './contactos.css';
@@ -54,9 +54,9 @@ export default function EstadoCuenta() {
     <div className="ck-page ck-apilado ec-page">
       <header className="ck-header"><div><h1 className="ck-title"><span className="ck-title__ico"><Icono n="file-text" /></span> Estado de cuenta</h1>
         <p className="ck-sub">{e ? <><b>{e.contacto.nombre}</b>{e.contacto.rnc && ` · RNC ${e.contacto.rnc}`} · del {fd(desde)} al {fd(hasta)}</> : 'Cargando…'}</p></div>
-        <div className="ck-actions ec-noimp"><Link className="ck-btn ck-btn--ghost" to="/contactos"><Icono n="arrow-left" /> Contactos</Link>
-          <Boton variante="ghost" icono="printer" disabled={!e} onClick={() => window.print()}>Imprimir</Boton>
-          <Boton variante="ghost" icono="download" ocupado={oc} disabled={!e} onClick={() => void csv()}>CSV</Boton></div>
+        <AccionesCabecera className="ec-noimp" celular={[{ ico: 'arrow-left', txt: 'Contactos', href: '/contactos' }, e && { ico: 'download', txt: 'CSV', fn: () => void csv() }]}><Link className="ck-btn ck-btn--ghost" to="/contactos"><Icono n="arrow-left" /> Contactos</Link>
+          <Boton variante="ghost" icono="printer" data-principal="" disabled={!e} onClick={() => window.print()}>Imprimir</Boton>
+          <Boton variante="ghost" icono="download" ocupado={oc} disabled={!e} onClick={() => void csv()}>CSV</Boton></AccionesCabecera>
       </header>
       <section className="ck-sec ec-filtros ec-noimp" aria-label="Fechas">
         <Alternar etiqueta="Rango" valor={rango} onCambiar={(v) => { const r = RANGOS.find(([x]) => x === v); if (r) poner(r[2](), hoy()); }} opciones={RANGOS.map(([v, t]) => ({ valor: v, etiqueta: t }))} />

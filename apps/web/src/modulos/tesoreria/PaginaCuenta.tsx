@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { Link, useParams, useSearchParams } from 'react-router-dom';
 import { MOV_BANCO, MOV_CAJA, type TipoCuentaTes } from '@ecovita/shared';
-import { Boton, Icono, Paginacion } from '@/kit';
+import { AccionesCabecera, Boton, Icono, Paginacion } from '@/kit';
 import { useAuth } from '@/auth/AuthContext';
 import { useConsulta } from '@/lib/consulta';
 import * as api from './api';
@@ -28,9 +28,10 @@ export default function PaginaCuenta() {
       <header className="ck-header">
         <div><h1 className="ck-title"><span className="ck-title__ico"><Icono n={tipo === 'banco' ? 'landmark' : 'coins'} /></span> {c?.nombre ?? 'Cuenta'}</h1>
           <p className="ck-sub">{c ? `${tipo === 'banco' ? `${c.detalle} · ${c.tipo_cuenta} · ${c.numero}` : `Caja chica · fondo ${api.dinero(c.fondo)}`}${c.cuenta_contable ? ` · ${c.cuenta_contable}` : ' · sin cuenta contable'}` : ''}</p></div>
-        <div className="ck-actions"><Link className="ck-btn ck-btn--ghost" to="/tesoreria"><Icono n="arrow-left" /> Tesorería</Link>
+        <AccionesCabecera celular={[{ ico: 'arrow-left', txt: 'Tesorería', href: '/tesoreria' },
+          editar && c?.estatus === 'activo' && { ico: 'arrow-left-right', txt: 'Transferir', fn: () => setModal('trf') }]}><Link className="ck-btn ck-btn--ghost" to="/tesoreria"><Icono n="arrow-left" /> Tesorería</Link>
           {editar && c?.estatus === 'activo' && <><Boton variante="ghost" icono="arrow-left-right" onClick={() => setModal('trf')}>Transferir</Boton>
-            <Boton variante="primary" icono="plus" onClick={() => setModal('mov')}>Movimiento</Boton></>}</div>
+            <Boton variante="primary" icono="plus" onClick={() => setModal('mov')}>Movimiento</Boton></>}</AccionesCabecera>
       </header>
       {c && <section className="ck-sec ts-pulso ts-pulso--2"><div className={`ck-card ts-kpi${c.saldo < 0 ? ' is-neg' : ''}`}><span><Icono n="wallet" /></span><small>Saldo actual</small><b>{api.dinero(c.saldo)}</b></div>
         <div className="ck-card ts-kpi"><span><Icono n="list" /></span><small>Movimientos</small><b>{c.movimientos}</b></div></section>}
