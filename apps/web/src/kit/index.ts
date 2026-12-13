@@ -32,6 +32,7 @@ export {
   type OpcionSeg,
 } from './piezas';
 export { useScrollHint } from './useScrollHint';
+export { Deslizable, useDesvanecer } from './Deslizable';
 export { useCapa } from './capas';
 // Ronda kit-2: crm-modern, validaciones y utilidades de admin.js
 export { IconoEmoji, IconoLucide, emojiANombre, existeIcono, htmlIcono } from './Icono';

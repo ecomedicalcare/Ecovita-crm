@@ -164,5 +164,5 @@ de la página, no con CSS. Carlos aprobó:
 - **P5 (opción A). Se mantiene la rejilla de íconos de secciones.** Con más de 8 secciones se muestran 7 más «Más»,
   que abre el resto.
 
-Sin aprobar todavía, solo para reportar: elementos que pasan el borde dentro de los deslizables (Tareas, PACS,
-Reportes, Historia, Configuración › Servicios y Hub) y las flechas de F6 en `/configuracion/hub` y `/privacidad`.
+Hecho el 13-dic (aprobado por Carlos): los deslizables de Tareas, Reportes, Historia y Configuración usan la pieza
+`Deslizable` (borde desvanecido) y F6 se resolvió quitando las flechas en táctil (`/configuracion/hub`, `/privacidad`).

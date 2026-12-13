@@ -1,6 +1,6 @@
 import { useRef, useState } from 'react';
 import { TEXTOS_EVAL } from '@ecovita/shared';
-import { Alternar, Icono, Interruptor, nf } from '@/kit';
+import { Alternar, Icono, Interruptor, nf, Deslizable } from '@/kit';
 import { Tarjeta } from '../empresa/piezas';
 import { MarcoSeccion, useSeccion, type Seccion } from './useSeccion';
 import './certificados.css';
@@ -72,9 +72,9 @@ export function Evaluaciones() {
           <div><small>Vigencia por defecto</small><b>{v ? `${v} días` : 'Sin vigencia'}</b><span>se cambia en cada evaluación</span></div>
           <div><small>Aptitud laboral</small><b>{s.b<boolean>('eval_aptitud_siempre') ? 'Siempre' : 'Solo laboral'}</b><span>cuándo aparece en el formulario</span></div>
         </section>
-        <nav className="cfg-hor-nav" aria-label="Secciones de Evaluación médica">
+        <Deslizable como="nav" className="cfg-hor-nav" aria-label="Secciones de Evaluación médica">
           <a href="#cfgEvForm1"><Icono n="clipboard-list" /> Formulario</a><a href="#cfgEvPdf"><Icono n="pen-line" /> Firma y PDF</a><a href="#cfgEvTextos"><Icono n="signature" /> Declaración</a>
-        </nav>
+        </Deslizable>
         <div className="cfg-ct-lay">
           <div className="ck-apilado">
             <Tarjeta id="cfgEvForm1" icono="clipboard-list" tinte="teal" titulo="Formulario de evaluación" desc="Con qué empieza una evaluación nueva">
