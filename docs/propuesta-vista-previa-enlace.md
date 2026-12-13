@@ -80,4 +80,4 @@ para toda ruta que no sea `/api`. El plan aprovecha eso, sin SSR y sin tocar la 
 
 - **D1:** ¿También `/mi-cita` y las validaciones, o solo `/reservar`? Recomendado: las tres, con la regla de privacidad.
 - **D2:** ¿Lleva «Con Ecognia» en la imagen? Recomendado: sí, pequeño, como el pie de la reserva.
-- **D3:** ¿Hay un interruptor «Vista previa en WhatsApp» en «Dónde sale el logo» (grupo propio) o depende de «Reserva en línea»? Recomendado: que dependa de «Reserva en línea» y de «Correos» no; un grupo propio solo si Carlos lo quiere apagar aparte.
+- **D3:** ¿Un interruptor propio «Vista previa en WhatsApp» en «Dónde sale el logo», o usa el de «Reserva en línea»? Recomendado: usar el de «Reserva en línea»; si está apagado, la tarjeta sale solo con el nombre de la clínica, sin logo.
