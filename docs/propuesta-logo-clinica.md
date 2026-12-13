@@ -61,6 +61,7 @@ Una sola tarjeta, con vista previa en vivo:
 
 ## 4. Preguntas a Carlos
 - **L1.** ~~¿La reserva en línea y los correos llevan al pie «con tecnología de Ecognia»?~~ **Decidido (Carlos, 12-dic): sí.**
-- **L2.** ¿El ícono cuadrado opcional (§2.2, punto 3) entra, o basta con el logo principal?
+- **L2.** ¿El ícono cuadrado opcional (§2.2, punto 3) entra, o basta con el logo principal? Maqueta de L2 y L3 lado a lado
+  (13-dic): https://claude.ai/artifact/U66R8YTBCKozDctpDxr3hD (recomendado: L2 = A, L3 = A).
 - **L3.** (Carlos pidió ver las dos en maqueta, 12-dic: https://claude.ai/artifact/HqqWaL1ZwKEQGidjmg6AvK) En el menú, ¿la clínica se muestra con su **inicial**, como hoy, o con su **ícono cuadrado** pequeño
   (24 px, sin cambiar el logo de Ecognia)?
