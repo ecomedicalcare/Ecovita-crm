@@ -1,5 +1,6 @@
 import type { PdfVenta } from '@ecovita/shared';
 import { C, PAPEL, dmy, e, medidas } from '../../docmed/pdf/cuerpo';
+import { imgLogo, partesMembrete } from '@/lib/logoDoc';
 import { conSelloPagado, selloPagado } from './firmas';
 
 /**
@@ -40,10 +41,11 @@ ${filas.filter(([, v]) => v).map(([l, v], i) => `<div style="font-size:${pt(i ? 
     ...t.porTasa.filter((x) => x.tasa > 0).map((x) => fila(`ITBIS ${x.tasa}% <span style="font-size:${pt(7)};">sobre ${m(x.base)}</span>`, m(x.impuesto))),
     t.porTasa.some((x) => x.tasa === 0 && x.base > 0) ? fila('Exento de ITBIS', m(t.porTasa.find((x) => x.tasa === 0)!.base)) : ''].join('');
   const pagado = !cot && !nc && d.pagado > 0 && d.estado !== 'anulada';
-  return `
+  const lg = partesMembrete(imgLogo(logo, 'facturas', p.cfg.formato), `padding:${mm(4)}`);
+  return `${lg.arriba}
 <table width="100%" cellspacing="0" cellpadding="0" style="background:#eef4fc;background-image:linear-gradient(135deg,#e6effb 0%,#f6f9fe 60%,#ffffff 100%);border-radius:${mm(4)};"><tr>
-${logo ? `<td style="width:${mm(22)};padding:${mm(4)} ${mm(2)} ${mm(4)} ${mm(4)};vertical-align:middle;"><img src="${e(logo)}" style="width:${mm(18)};" alt="Logo"></td>` : ''}
-<td style="padding:${mm(4)} ${mm(2)} ${mm(4)} ${logo ? mm(1) : mm(5)};vertical-align:middle;">
+${lg.izq}
+<td style="padding:${mm(4)} ${mm(2)} ${mm(4)} ${lg.izq ? mm(1) : mm(5)};vertical-align:middle;">
 <div style="font-size:${pt(16)};font-weight:bold;color:${C.azul};line-height:1.15;">${e(c.nombre)}</div>
 ${c.especialidad ? `<div style="font-size:${pt(9)};color:#1d4ed8;margin-top:2px;">${e(c.especialidad)}</div>` : ''}
 ${d.sucursal ? `<div style="font-size:${pt(8.5)};color:${C.txt};margin-top:2px;">${e(d.sucursal)}${d.sucursal_direccion ? ` · ${e(d.sucursal_direccion)}` : ''}${d.sucursal_telefono ? ` · Tel. ${e(d.sucursal_telefono)}` : ''}</div>` : ''}
@@ -53,7 +55,7 @@ ${d.sucursal ? `<div style="font-size:${pt(8.5)};color:${C.txt};margin-top:2px;"
 <div style="clear:both;height:0;"></div>
 ${d.ncf ? `<div style="margin-top:${mm(1.8)};font-size:${pt(7)};color:${C.mut};letter-spacing:.6px;">${ecf ? 'e-NCF' : 'NCF'}</div><div style="font-family:'DejaVu Sans Mono',monospace;font-size:${pt(12)};font-weight:bold;color:${C.txt};letter-spacing:.5px;">${e(d.ncf)}</div>` : ''}
 ${p.ncf_vence && !cot && !['E32', 'E33', 'E34'].includes(d.ncf.slice(0, 3)) ? `<div style="font-size:${pt(8.5)};color:${C.mut};margin-top:${mm(0.8)};">Fecha Vencimiento: <b style="color:${C.txt};">${dmy(p.ncf_vence).replaceAll('/', '-')}</b></div>` : ''}
-<div style="font-size:${pt(8.5)};color:${C.mut};margin-top:${mm(1)};">No. <b style="color:${C.txt};">${e(d.numero)}</b></div></td></tr></table>
+<div style="font-size:${pt(8.5)};color:${C.mut};margin-top:${mm(1)};">No. <b style="color:${C.txt};">${e(d.numero)}</b></div></td>${lg.der}</tr></table>
 <div style="height:${mm(1.2)};margin:${mm(1.5)} 0 ${mm(3.5)};background:${color};background-image:linear-gradient(90deg,${color} 0%,#60a5fa 100%);border-radius:2px;"></div>
 ${d.estado === 'anulada' ? `<div style="margin:0 0 ${mm(3)};padding:${mm(2)} ${mm(3)};border:1.2px solid #fca5a5;background:#fef2f2;color:#b91c1c;font-size:${pt(10)};font-weight:bold;border-radius:${mm(2)};">&#9888; COMPROBANTE ANULADO${d.motivo_anulacion ? ` — ${e(d.motivo_anulacion)}` : ''}</div>` : ''}
 <table width="100%" cellspacing="0" cellpadding="0" style="border-collapse:separate;margin:0 0 ${mm(4)};"><tr>

@@ -23,7 +23,7 @@ export default function PaginaMiCita() {
   const m = useMiCita(q.get('c') ?? '');
   const c = m.cita.datos;
   const k = c?.clinica;
-  const centro: CentroPublico | null = k ? { nombre: k.nombre || 'Tu cita', logo: k.logo, telefono: k.telefono, whatsapp: k.whatsapp, direccion: k.direccion } : null;
+  const centro: CentroPublico | null = k ? { nombre: k.nombre || 'Tu cita', logo: k.logo, logoOscuro: k.logoOscuro, telefono: k.telefono, whatsapp: k.whatsapp, direccion: k.direccion } : null;
   const tel = k?.telefono ? ` Teléfono: ${k.telefono}.` : '';
   return (
     <PaginaValidacion titulo={`Mi cita · ${k?.nombre || 'Ecognia'}`} centro={centro} sub="Tu cita" provista="Citas de">

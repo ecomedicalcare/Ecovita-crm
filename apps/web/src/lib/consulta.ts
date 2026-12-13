@@ -88,6 +88,9 @@ if (typeof document !== 'undefined')
     }
   });
 
+/** Lee lo guardado sin pedirlo (p. ej. la identidad de los impresos, que llega con el marco). */
+export const leerConsulta = <T,>(clave: string): T | undefined => cache.get(clave)?.datos as T | undefined;
+
 /** Escribe un dato directamente (p. ej. la respuesta de guardar ya trae el registro actualizado). */
 export function ponerConsulta<T>(clave: string, datos: T) {
   const e = entrada(clave);

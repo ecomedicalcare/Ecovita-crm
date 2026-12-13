@@ -1,5 +1,6 @@
 import type { Content, TableCell } from 'pdfmake/interfaces';
-import type { CentroDoc } from '@ecovita/shared';
+import { logoEnPapel, PAPELES_LOGO, type CentroDoc } from '@ecovita/shared';
+import { identidad } from '@/lib/logoDoc';
 import '@/kit/estilos/modulos/historia.css';
 
 /** Piezas del PDF de la HC (iv_pdf_membrete / iv_pdf_css / hc-exportar-pdf.php del CRM), con pdfmake. */
@@ -19,12 +20,19 @@ export function fechaHora(f: string | null): string {
 /** Membrete: logo + centro a la izquierda · título del documento a la derecha, y la línea de color. */
 export function membrete(c: CentroDoc, titulo: string, sub: Content[], derecha: string): Content[] {
   const datos = [c.rnc ? `RNC ${c.rnc}` : '', c.direccion, c.telefono ? `Tel. ${c.telefono}` : ''].filter(Boolean).join(' · ');
+  // Logo con la regla de Identidad en documentos (logo-3): interruptor de clínicos, ancho y alto en carta y posición.
+  const i = identidad(), m = logoEnPapel('carta', i.ancho, i.alto), PT = 72 / 25.4;
+  const fit: [number, number] = [m.ancho * PT, (m.alto || PAPELES_LOGO.carta[3]) * PT];
+  const logo = c.logoData && i.grupos.clinicos ? { image: c.logoData, fit, width: fit[0] + 6 } : null;
+  const arriba: Content[] = logo && i.alinear === 'centro' ? [{ image: logo.image, fit, alignment: 'center', margin: [0, 0, 0, 6] }] : [];
   return [
+    ...arriba,
     {
       columns: [
-        ...(c.logoData ? [{ image: c.logoData, fit: [48, 48] as [number, number], width: 54 }] : []),
+        ...(logo && i.alinear === 'izquierda' ? [logo] : []),
         { width: '*', stack: [{ text: c.nombre, fontSize: 13, bold: true, color: '#0f172a' }, { text: c.especialidad, fontSize: 8, color: '#475569' }, { text: datos, fontSize: 7, color: MUTED, margin: [0, 3, 0, 0] }] },
         { width: '44%', alignment: 'right', stack: [{ text: titulo, fontSize: 12.5, bold: true, color: COLOR, characterSpacing: 0.5 }, { text: sub, fontSize: 8, color: '#475569', margin: [0, 2, 0, 0] }, { text: derecha, fontSize: 8, color: '#475569' }] },
+        ...(logo && i.alinear === 'derecha' ? [{ ...logo, margin: [6, 0, 0, 0] as [number, number, number, number] }] : []),
       ],
       columnGap: 6,
     },

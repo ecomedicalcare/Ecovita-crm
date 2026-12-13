@@ -3,6 +3,7 @@ import type { PdfCtxPacs } from '@ecovita/shared';
 import { envolver } from '../../evaluaciones/pdf/hoja';
 import { h, nl } from '../../evaluaciones/pdf/piezas';
 import { htmlPdf, tieneTexto } from './htmlPdf';
+import { membreteLogo } from '@/lib/logoDoc';
 
 /**
  * El informe radiológico en PDF (pacs_pdf_html del CRM): membrete (logo · clínica · N.° y estado) → «INFORME» → aviso de
@@ -33,11 +34,12 @@ const CSS = `body { font-size:9.5pt; line-height:1.5; }
 
 function membrete(d: DocPacs, est: [string, string] | null) {
   const c = d.ctx.centro, e = d.ctx.estudio, linea = [c.rnc && `RNC: ${h(c.rnc)}`, c.telefono && `Tel: ${h(c.telefono)}`, c.whatsapp && `WhatsApp: ${h(c.whatsapp)}`, c.email && h(c.email), c.web && h(c.web)].filter(Boolean).join(' &middot; ');
-  return `<table class="px-memb"><tr><td style="width:72px;vertical-align:middle;padding-bottom:6px">${c.logo ? `<img src="${c.logo}" alt="" style="max-height:50px;max-width:70px">` : ''}</td>
+  const lg = membreteLogo(c.logo, 'clinicos');
+  return `${lg.arriba}<table class="px-memb"><tr>${lg.izq}
 <td style="vertical-align:middle;padding:0 0 6px 10px"><strong style="font-size:11.5pt;color:#0f172a">${h(c.nombre)}${c.comercial ? ` &middot; ${h(c.comercial)}` : ''}</strong><br>
 ${c.slogan ? `<span style="font-size:7pt;color:#1e293b">${h(c.slogan)}</span><br>` : ''}<span style="font-size:7pt;color:#1e293b">${linea}</span><br><span style="font-size:7.5pt;color:#1e293b">${h(c.direccion)}</span></td>
 <td style="width:50mm;vertical-align:middle;text-align:right;padding:0 0 6px 6px"><span style="font-size:6.5pt;color:#334155">ESTUDIO No.</span><br><strong style="font-size:10pt;color:#0f172a">${h(e.numero)}</strong><br>
-<span style="font-size:7pt;color:#334155">Fecha: ${dmy(fecha(e.fecha))}</span>${est ? `<br><strong style="font-size:7.5pt;color:${est[1]}">${h(est[0])}</strong>` : ''}</td></tr></table>`;
+<span style="font-size:7pt;color:#334155">Fecha: ${dmy(fecha(e.fecha))}</span>${est ? `<br><strong style="font-size:7.5pt;color:${est[1]}">${h(est[0])}</strong>` : ''}</td>${lg.der}</tr></table>`;
 }
 const lin = (pares: [string, string, number, boolean?][]) => `<table class="ev-lin"><tr>${pares.map(([l, v, w, crudo], i) =>
   `${i ? '<td style="width:3mm"></td>' : ''}<td class="ev-lin__l">${l}</td><td class="ev-lin__v" style="width:${w}%">${crudo ? v : v ? h(v) : '&mdash;'}</td>`).join('')}</tr></table>`;

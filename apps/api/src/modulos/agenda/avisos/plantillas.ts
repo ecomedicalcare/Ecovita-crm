@@ -1,4 +1,5 @@
 import { cfgTexto } from '../../acceso/config';
+import { cabeceraCorreo } from '../../marco/identidad';
 import { enlaceCita } from '../web/enlace';
 
 /**
@@ -53,7 +54,8 @@ export async function plantillaCorreo(tipo: TipoCorreo, c: CitaAviso, etiqueta =
     : p(`📅 <strong>Fecha:</strong> ${h(v['{fecha}']!)}`) + p(`🕐 <strong>Hora:</strong> ${h(v['{hora}']!)}`) + p(`🔬 <strong>Estudio:</strong> ${h(c.estudio)}`);
   // lim-3b: en la confirmación y el recordatorio, el enlace privado para cambiar o cancelar la cita
   const enlace = c.id > 0 && (tipo === 'confirmacion' || tipo === 'recordatorio') ? enlaceCita(c.id) : '';
-  const html = `<div style="font-family:Arial,sans-serif;max-width:600px;margin:0 auto;">
+  // logo-3: cabecera con el ícono de la clínica (Mi empresa › Identidad en documentos › Correos a pacientes)
+  const html = `<div style="font-family:Arial,sans-serif;max-width:600px;margin:0 auto;">${await cabeceraCorreo(clinica)}
 <div style="background:linear-gradient(135deg,#0073e6 0%,#005cc5 100%);padding:30px;text-align:center;border-radius:10px 10px 0 0;"><h1 style="color:#fff;margin:0;font-size:26px;">${h(`${t.icono} ${t.texto}`.trim())}</h1></div>
 <div style="background:#f8f9fa;padding:30px;border-radius:0 0 10px 10px;"><p style="font-size:16px;color:#333;">${tipo === 'no_show' ? 'Estimado/a' : 'Hola,'} <strong>${h(c.nombre)}</strong></p>
 <div style="background:#fff;padding:20px;border-radius:8px;margin:20px 0;border-left:4px solid #0073e6;">${mensaje}</div>

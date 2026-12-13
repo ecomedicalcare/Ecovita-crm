@@ -15,6 +15,8 @@ export interface DatosClinica {
   logoSidebarAlto: number;
   logoColapsadoAncho: number;
   logoColapsadoAlto: number;
+  /** logo-3: grupos, medida y posición del logo en los documentos. */
+  identidad: import('./identidad.js').IdentidadDocs;
 }
 
 /** Contadores del menú lateral, con las mismas claves que $sb en el CRM. */

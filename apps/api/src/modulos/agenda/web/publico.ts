@@ -1,3 +1,4 @@
+import { logoDeGrupo } from '../../marco/identidad';
 import type { ConfigReserva, DiaSemanaReserva, HorasReserva, SemanaReserva } from '@ecovita/shared';
 import { env } from '@/lib/env';
 import { permitir } from '@/lib/limites';
@@ -49,8 +50,6 @@ export async function verificarHumano(i: Record<string, unknown>, req: Request, 
   if (motivo) throw new HttpError(400, mensajeCaptcha(motivo), 'captcha');
 }
 
-/** res-1: una ruta que no es de Ecognia (del sistema anterior) ya no se sirve (lim-1b): mejor sin logo que una imagen rota. */
-const logoPropio = (r: string) => (r.startsWith('ecognia:') ? r : '');
 
 export async function configReserva(): Promise<ConfigReserva> {
   const t = (k: string, d = '') => cfgTexto(k, d).then((v) => v.trim());
@@ -59,7 +58,10 @@ export async function configReserva(): Promise<ConfigReserva> {
     captcha: { tipo: tipoCaptcha(), sitekey: claveSitio() },
     dias: { min: await cfgNum('min_booking_days', 0, 0, 365), max: await cfgNum('max_booking_days', 60, 1, 730) },
     clinica: {
-      nombre: (await t('clinic_nombre_com')) || (await t('clinic_name')), logo: logoPropio(await t('clinic_logo_path')),
+      nombre: (await t('clinic_nombre_com')) || (await t('clinic_name')),
+      // logo-3 (L2 = A): el ícono cuadrado o el principal; solo rutas de Ecognia (lim-1b) y solo con el grupo encendido
+      logo: (await logoDeGrupo('reserva', 'clinic_icono_path')) || (await logoDeGrupo('reserva')),
+      logoOscuro: (await logoDeGrupo('reserva', 'clinic_icono_path')) ? '' : await logoDeGrupo('reserva', 'clinic_logo_white_path'),
       telefono: await t('clinic_phone'), whatsapp: await t('clinic_whatsapp'), direccion: await t('clinic_address'),
     },
   };

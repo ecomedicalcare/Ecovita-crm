@@ -1,6 +1,7 @@
 import qrcode from 'qrcode-generator';
 import type { PdfCert } from '@ecovita/shared';
 import { urlArchivo } from '@/lib/archivos';
+import { logoEnGrupo, partesMembrete } from '@/lib/logoDoc';
 import { CSS_MPDF } from './estilo';
 import { registrarTextos } from './otros';
 import { cedulaRD, diasRestantes, dmy, dmyHm, especialidad, etq, h, sinEmoji, textoCertificado } from './textos';
@@ -24,7 +25,9 @@ const F = 'font-family:Arial,Helvetica,sans-serif; font-size:11px; color:#1e3a8a
 
 function cuerpoHtml(c: PdfCert) {
   const i = c.idioma, p = c.paciente, { html, tablaPac, docValor } = textoCertificado(c);
-  const logo = c.centro.logo_mostrar ? urlArchivo(c.centro.logo || 'images/logoadmin.png') : null;
+  const logo = c.centro.logo_mostrar && logoEnGrupo('clinicos') ? urlArchivo(c.centro.logo || 'images/logoadmin.png') : null;
+  // El certificado conserva su propio ancho del logo (por centro); de Identidad toma el interruptor y la posición.
+  const lg = partesMembrete(logo ? `<img src="${h(logo)}" style="width:${c.centro.logo_mm}mm; max-height:62px; object-fit:contain;" alt="Logo">` : '', 'padding:0 8px');
   const emp = c.empresa?.logo ? urlArchivo(c.empresa.logo) : null;
   const dr = diasRestantes(c.fecha_vencimiento), nombre = `${p.nombre} ${p.apellido}`.trim();
   const fila = (lbl: string, val: string, alt: boolean, strong = false) => `<tr${alt ? ' class="alt"' : ''}><td class="lbl">${h(lbl)}</td><td>${strong ? `<strong>${val}</strong>` : val}</td></tr>`;
@@ -38,8 +41,7 @@ function cuerpoHtml(c: PdfCert) {
   const peso = c.sv.peso_unidad === 'lbs' && kg > 0 ? r1(kg * 2.20462) : kg;
   const sp = (l: string, val: string, color = '#1e293b', mr = 16) => `<span style="margin-right:${mr}px;white-space:nowrap;"><span style="color:#64748b;font-weight:normal;">${h(l)}</span><span style="color:${color};font-weight:700;margin-left:3px;">${val}</span></span>`;
   return `${c.retenido ? `<div class="alert-anulado">&#9888; ${h(c.retenido)}</div>` : ''}${c.estado === 'anulado' ? `<div class="alert-anulado">&#9888; ${h(etq('cert_anulado', i))}${c.fecha_anulacion ? ` &mdash; ${dmyHm(c.fecha_anulacion)}` : ''}${c.motivo_anulacion ? ` | ${h(etq('motivo', i))} ${h(c.motivo_anulacion)}` : ''}</div>` : ''}
-<table class="membrete-table" cellspacing="0" cellpadding="0"><tr>
-<td style="width:80px; vertical-align:middle; padding-right:8px;">${logo ? `<img src="${h(logo)}" style="width:${c.centro.logo_mm}mm; max-height:62px; object-fit:contain;" alt="Logo">` : ''}</td>
+${lg.arriba}<table class="membrete-table" cellspacing="0" cellpadding="0"><tr>${lg.izq}
 <td style="vertical-align:middle; text-align:left;"><div class="centro-nombre">${h(c.centro.nombre)}</div><div class="centro-sub">${h(etq('unidad_medica_diag', i))}</div>
 <div class="centro-sub">RNC: ${h(c.centro.rnc)}</div><div class="centro-sub">Tel: ${h(c.centro.telefono)} &nbsp;|&nbsp; WhatsApp: ${h(c.centro.whatsapp)} &nbsp;|&nbsp; ${h(c.centro.direccion)}</div></td>
 <td style="width:140px; vertical-align:top; text-align:right; font-size:8.5px; color:#64748b; padding-left:6px;">
@@ -48,7 +50,7 @@ ${h(etq('fecha_emision', i))}<br><strong style="color:#1e293b;">${dmyHm(c.fecha_
 <strong style="color:${c.estado === 'activo' ? '#047857' : c.estado === 'borrador' ? '#b45309' : '#b91c1c'};">${h(etq(c.estado === 'activo' || c.estado === 'borrador' ? c.estado : 'anulado', i))}</strong>
 ${dr !== null ? `<br><br>${h(etq('vigencia', i))}<br><strong style="color:${dr > 0 ? '#047857' : '#b91c1c'};">${dr > 0 ? `${dr} ${h(etq('dias', i))}` : h(etq('vencido', i))}</strong><br><span style="font-size:7.5px; color:#64748b;">${h(etq('vence', i))} ${dmy(c.fecha_vencimiento)}</span>`
     : `<br><br>${h(etq('documento_oficial', i))}<br><span style="font-size:7.5px; color:#64748b;">${h(etq('uso_medico_exclusivo', i))}</span>`}
-<br><br><span class="cert-num-badge">${h(c.numero || etq('borrador', i))}</span></td></tr></table>
+<br><br><span class="cert-num-badge">${h(c.numero || etq('borrador', i))}</span></td>${lg.der}</tr></table>
 <div class="cert-title"><h1>${h(etq('certificado_medico', i))}</h1></div>
 <div class="cert-text-block">${html}</div>
 ${c.cfg.legal && i === 'es' ? `<div style="margin:6px 0 2px;padding:5px 9px;border-left:2px solid #94a3b8;font-size:9px;line-height:1.45;color:#475569;font-style:italic;">${h(c.cfg.legal).replace(/\n/g, '<br />')}</div>` : ''}

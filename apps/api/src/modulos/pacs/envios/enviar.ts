@@ -6,6 +6,7 @@ import { cfgTexto } from '../../acceso/config';
 import type { Peticion } from '../../acceso/registro';
 import { correo, e164, whatsapp, type Adjunto } from '../../agenda/avisos/canales';
 import { baseUrl } from '../../docmed/envio';
+import { cabeceraCorreo } from '../../marco/identidad';
 import { adjunto } from '../../evaluaciones/envios';
 import { err, exigir, log, puede, s, texto, type Entrada, type Quien } from '../comun';
 import { MAX_MB, firmados } from './datos';
@@ -65,7 +66,7 @@ export async function enviarPaciente(q: Quien, i: Entrada, p: Peticion, origen: 
     const asunto = texto(i.asunto, 200) || `Informe radiológico — ${nums}`, cuerpo = texto(i.cuerpo, 6000) || `Estimado/a ${nombre}, le enviamos su informe radiológico.`;
     const enlaces = est.map((e) => `${e.numero} (${e.tipo}): ${url(e.id)}`);
     const pie = `\n\nVerifique su informe y descargue sus imágenes aquí:\n${enlaces.join('\n')}`;
-    const html = `<div style="font:14px/1.6 Arial,sans-serif;color:#1e293b">${esc(cuerpo).replace(/\n/g, '<br>')}<p style="margin-top:16px">Verifique su informe y descargue sus imágenes aquí:</p><ul>${
+    const html = `<div style="font:14px/1.6 Arial,sans-serif;color:#1e293b">${await cabeceraCorreo(await cfgTexto('clinic_nombre_com', '') || await cfgTexto('clinic_name', ''))}${esc(cuerpo).replace(/\n/g, '<br>')}<p style="margin-top:16px">Verifique su informe y descargue sus imágenes aquí:</p><ul>${
       est.map((e) => `<li><a href="${esc(url(e.id))}">${esc(e.numero)} · ${esc(e.tipo)}</a></li>`).join('')}</ul></div>`;
     const r = await correo(para, nombre, asunto, html, cuerpo + pie, [...pdfs, ...cols]);
     await log(q, 'pacs_envio_email', `Informe(s) ${nums} → ${para} (${pdfs.length} PDF, ${cols.length} collage): ${r.ok ? 'OK' : `FALLÓ — ${r.error}`}`, p, ids[0]);

@@ -1,6 +1,7 @@
 import type { PdfDl } from '@ecovita/shared';
 import qrcode from 'qrcode-generator';
 import { urlArchivo } from '@/lib/archivos';
+import { membreteLogo } from '@/lib/logoDoc';
 import { MARGEN, PAPEL, estilo } from './estilo';
 
 /**
@@ -56,15 +57,15 @@ export function hojaDl(d: PdfDl) {
       [d.firmante.cedula ? `C&eacute;dula ${h(d.firmante.cedula)}` : '', `En representaci&oacute;n de <b>${h(d.paciente.nombre)}</b>`, `${dmy(f)} &middot; ${hf}`])
     : firma(C, 'El paciente', firmaPac, d.firmado_como || d.paciente.nombre, [d.paciente.cedula ? `C&eacute;dula ${h(d.paciente.cedula)}` : '', `${dmy(f)} &middot; ${hf}`]);
   const ma = marcaDeAgua(d);
+  const lg = membreteLogo(cl.logo ? urlArchivo(cl.logo) : null, 'legales');
   return `<div class="hoja">${ma ? `<div class="marca"><span>${ma}</span></div>` : ''}
-<table style="width:100%;border-bottom:2px solid ${C};margin-bottom:6px"><tr>
-<td style="width:72px;vertical-align:middle;padding-bottom:6px">${img(cl.logo || 'images/logoadmin.png', 'max-height:50px;max-width:70px')}</td>
+${lg.arriba}<table style="width:100%;border-bottom:2px solid ${C};margin-bottom:6px"><tr>${lg.izq}
 <td style="vertical-align:middle;padding:0 0 6px 10px"><strong style="font-size:11.5pt;color:#0f172a">${h(cl.nombre)}${cl.comercial ? ` &middot; ${h(cl.comercial)}` : ''}</strong><br>
 ${cl.eslogan ? `<span style="font-size:7.5pt;color:#475569;font-style:italic">${h(cl.eslogan)}</span><br>` : ''}<span style="font-size:7pt;color:#475569">${contacto}</span><br>
 <span style="font-size:7.5pt;color:#475569">${h(cl.direccion)}</span></td>
 <td style="width:48mm;vertical-align:middle;text-align:right;padding:0 0 6px 6px"><span style="font-size:6.5pt;color:#64748b">DOCUMENTO No.</span><br>
 <strong style="font-size:10.5pt;color:#0f172a;letter-spacing:.03em">${h(d.codigo)}</strong><br><span style="font-size:7pt;color:#64748b">Firmado: ${dmy(f)} &middot; ${hf}</span><br>
-<strong style="font-size:7.5pt;color:${est[1]};letter-spacing:.06em">${est[0]}</strong></td></tr></table>
+<strong style="font-size:7.5pt;color:${est[1]};letter-spacing:.06em">${est[0]}</strong></td>${lg.der}</tr></table>
 <div style="text-align:center;font-size:12.5pt;font-weight:bold;letter-spacing:.05em;color:#0f172a;margin:4px 0 1px">${h(d.tipo_doc.toLocaleUpperCase('es'))}</div>
 ${d.descripcion.trim() ? `<div style="text-align:center;font-size:9pt;font-weight:bold;color:${C};margin:0 0 1px">${h(d.descripcion)}</div>` : ''}
 <div style="text-align:center;font-size:8pt;color:#64748b;font-style:italic;margin-bottom:7px">${h(cl.nombre)} &mdash; Documento oficial${d.procedimiento ? ` &middot; ${h(d.procedimiento)}` : ''}</div>
