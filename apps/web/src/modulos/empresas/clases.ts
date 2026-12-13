@@ -23,7 +23,7 @@ export const PIE = 'mt-auto flex flex-wrap items-center justify-between gap-2 bo
 
 /** Tarjeta de la ficha (sección con título en versalitas). */
 export const SECCION = 'flex min-w-0 flex-col gap-3 rounded-2xl border border-solid border-border/60 bg-card p-4 shadow-suave';
-export const SECCION_TITULO = 'm-0 flex items-center gap-2 text-xs font-extrabold tracking-wider text-muted-foreground uppercase [&>svg]:size-4';
+export { TITULO_SECCION as SECCION_TITULO } from '@/kit';
 /** Texto para cuando una sección no tiene nada. */
 export const VACIO = 'm-0 px-1.5 py-5 text-center text-sm text-muted-foreground';
 /** Fila de una lista corta (empleados, plantillas, papelera). */

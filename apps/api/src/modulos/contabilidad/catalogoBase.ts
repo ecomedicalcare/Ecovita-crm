@@ -10,6 +10,7 @@ export const CATALOGO_RD: [string, string][] = [
   ['1101', 'Efectivo y equivalentes'], ['110101', 'Caja general'], ['110102', 'Caja chica'], ['110103', 'Bancos — cuentas corrientes'], ['110104', 'Bancos — cuentas de ahorro'],
   ['1102', 'Cuentas por cobrar'], ['110201', 'Clientes y pacientes'], ['110202', 'ARS y aseguradoras por cobrar'], ['110203', 'Empresas por cobrar (salud ocupacional)'],
   ['110204', 'Tarjetas por liquidar'], ['110205', 'Otras cuentas por cobrar'], ['110206', 'Estimación de cuentas incobrables'],
+  ['110207', 'Cuentas por cobrar a empleados'],
   ['1103', 'Inventarios'], ['110301', 'Insumos médicos'], ['110302', 'Medicamentos'], ['110303', 'Reactivos y material de laboratorio'], ['110304', 'Material de imágenes (placas, contraste)'],
   ['1104', 'Impuestos y pagos anticipados'], ['110401', 'ITBIS pagado en compras (adelantable)'], ['110402', 'Anticipo del ISR'], ['110403', 'ISR retenido por terceros'], ['110404', 'Seguros pagados por anticipado'],
   ['12', 'Activos no corrientes'],
@@ -64,4 +65,5 @@ export const AJUSTES_BASE: [string, string][] = [
   ['cuenta_resultado_ejercicio_id', 'c:320202'], ['cmp_cuenta_cxp_id', 'c:210101'], ['cmp_cuenta_ret_itbis_id', 'c:210201'], ['cmp_cuenta_ret_isr_id', 'c:210202'],
   ['vta_cuenta_cxc_id', 'c:110201'], ['vta_cuenta_ingresos_id', 'c:410101'], ['vta_cuenta_itbis_id', 'c:210301'], ['vta_cuenta_descuentos_id', 'c:410901'], ['vta_cuenta_itbis_nc_id', 'c:620199'],
   ['vta_cuenta_cobro_efectivo_id', 'c:110101'], ['vta_cuenta_cobro_tarjeta_id', 'c:110204'], ['vta_cuenta_cobro_banco_id', 'c:110103'], ['vta_cuenta_cobro_seguro_id', 'c:110202'],
+  ['nom_cuenta_cxc_empleados_id', 'c:110207'],
 ];

@@ -6,16 +6,19 @@ import { dia } from '../textos';
 import { Documentos } from './Documentos';
 import { Familia } from './Familia';
 import { FORM_DATOS, FormDatos } from './FormDatos';
+import { PrestamosNovedades } from './PrestamosNovedades';
 import { Salarios } from './Salarios';
 
 /**
- * Ficha del empleado (nom-1) en pestañas, como la ficha de Empresas: Datos, Salario, Familia y formación, Documentos.
+ * Ficha del empleado (nom-1) en pestañas, como la ficha de Empresas: Datos, Salario, Familia y formación, Documentos y,
+ * desde nom-2, Préstamos y novedades.
  * `id = 0` abre «Nuevo empleado» (solo Datos); al crearlo, la ficha sigue abierta con el resto de las pestañas.
  */
-type Seccion = 'datos' | 'salario' | 'familia' | 'documentos';
+type Seccion = 'datos' | 'salario' | 'familia' | 'documentos' | 'prestamos';
 const SECCIONES: { valor: Seccion; etiqueta: string; icono: string }[] = [
   { valor: 'datos', etiqueta: 'Datos', icono: 'user-round' }, { valor: 'salario', etiqueta: 'Salario', icono: 'banknote' },
   { valor: 'familia', etiqueta: 'Familia y formación', icono: 'graduation-cap' }, { valor: 'documentos', etiqueta: 'Documentos', icono: 'folder-lock' },
+  { valor: 'prestamos', etiqueta: 'Préstamos y novedades', icono: 'hand-coins' },
 ];
 
 export function ModalFicha({ id, editar, onCerrar }: { id: number | null; editar: boolean; onCerrar: () => void }) {
@@ -60,6 +63,7 @@ function Contenido({ id, sec, setSec, editar, setOcupado }: { id: number; sec: S
       {sec === 'salario' && <Salarios f={f} editar={editar} />}
       {sec === 'familia' && <Familia f={f} editar={editar} />}
       {sec === 'documentos' && <Documentos f={f} editar={editar} />}
+      {sec === 'prestamos' && <PrestamosNovedades empleado={id} />}
     </div>
   );
 }

@@ -1,8 +1,8 @@
-import { cloneElement, isValidElement, useId, useMemo, useState, type ReactNode } from 'react';
+import { useMemo, useState } from 'react';
 import {
   FORMAS_PAGO, TIPOS_EMPLEADO, empleadoSchema, fueraDeEscala, type EmpleadoEntrada, type FichaEmpleado,
 } from '@ecovita/shared';
-import { Icono, money, toast } from '@/kit';
+import { CampoControl, Icono, money, toast } from '@/kit';
 import { Casilla } from '@/components/ecognia/Chips';
 import { useConsulta } from '@/lib/consulta';
 import { CLAVE_ENLACES, CLAVE_ESTRUCTURA, enlaces, estructura, guardarEmpleado } from '../api';
@@ -16,12 +16,8 @@ import { CAMPOS, TITULO } from '../clases';
 export const FORM_DATOS = 'form-datos-empleado';
 const VACIO: EmpleadoEntrada = { nombres: '', apellidos: '', documento: '', ingreso: new Date().toLocaleDateString('en-CA'), tipo: 'fijo', forma_pago: 'transferencia' };
 
-/** Etiqueta unida al control por htmlFor: si el control va dentro del <label>, su nombre accesible arrastra las opciones. */
-export function Campo({ etiqueta, children, ancho }: { etiqueta: ReactNode; children: ReactNode; ancho?: boolean }) {
-  const id = useId();
-  const control = isValidElement<{ id?: string }>(children) ? cloneElement(children, { id }) : children;
-  return <div className={`ck-field${ancho ? ' sm:col-span-2' : ''}`}><label className="ck-label" htmlFor={id}>{etiqueta}</label>{control}</div>;
-}
+/** K1 del kit (D7 de nom-2): la etiqueta unida al control por htmlFor; en Nómina se llama `Campo`. */
+export const Campo = CampoControl;
 
 function desdeFicha(f: FichaEmpleado): EmpleadoEntrada {
   const { estado: _e, salida: _s, motivo_salida: _m, ...d } = f.datos;

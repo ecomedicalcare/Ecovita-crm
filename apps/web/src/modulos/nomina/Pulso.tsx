@@ -1,5 +1,5 @@
 import { memo, useCallback } from 'react';
-import { NOMBRE_CATEGORIA, TIPOS_EMPLEADO, nombreDe, type FiltrosEmpleadosNom, type ResumenNomina } from '@ecovita/shared';
+import { NOMBRE_CATEGORIA, TIPOS_EMPLEADO, nombreDe, nombreQuincena, type FiltrosEmpleadosNom, type ResumenNomina, type ResumenNovedades } from '@ecovita/shared';
 import { ListaBarras, money, moneyCorto, nf, usePaleta, type Cifra } from '@/kit';
 import { GraficaBarras } from '@/kit/graficas';
 import { dia } from './textos';
@@ -24,6 +24,17 @@ export function cifrasNomina(r: ResumenNomina | undefined, filtrar: Filtrar, irP
       grafico: r ? { tipo: 'medidor', valor: r.activos - r.sinSalario, total: Math.max(1, r.activos) } : undefined },
     { icono: 'building-2', etiqueta: 'Tamaño de la empresa', valor: r?.categoria.vigente ? NOMBRE_CATEGORIA[r.categoria.vigente] : 'Sin confirmar',
       onClick: irParametros, cambio: r?.categoria.cambia ? { texto: 'Por confirmar', tono: 'aviso' } : undefined },
+  ];
+}
+
+/** Cifras de Novedades y Préstamos (nom-2, §3.4): por aprobar, préstamos activos, saldo prestado y cuotas de la quincena. */
+export function cifrasNovedades(r: ResumenNovedades | undefined, ir: (p: 'novedades' | 'prestamos') => void): Cifra[] {
+  return [
+    { icono: 'clipboard-check', etiqueta: 'Por aprobar', valor: r ? nf(r.por_aprobar) : '…', onClick: () => ir('novedades'),
+      cambio: r?.por_aprobar ? { texto: 'Novedades y préstamos', tono: 'aviso' } : undefined },
+    { icono: 'hand-coins', etiqueta: 'Préstamos activos', valor: r ? nf(r.prestamos_activos) : '…', onClick: () => ir('prestamos') },
+    { icono: 'wallet', etiqueta: 'Saldo prestado', valor: r ? moneyCorto(r.saldo_prestado) : '…', nota: 'Cuentas por cobrar a empleados' },
+    { icono: 'calendar-clock', etiqueta: 'Cuotas de esta quincena', valor: r ? moneyCorto(r.cuotas_quincena) : '…', nota: r ? nombreQuincena(r.quincena) : undefined },
   ];
 }
 

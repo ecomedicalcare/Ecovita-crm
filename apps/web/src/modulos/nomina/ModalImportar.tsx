@@ -1,10 +1,8 @@
 import { useState } from 'react';
 import type { FilaEmpleado, ResultadoImportacion } from '@ecovita/shared';
-import { Boton, Icono, Modal, toast } from '@/kit';
-import { cn } from '@/lib/utils';
+import { Boton, Modal, ZonaArchivo, toast } from '@/kit';
 import { importar } from './api';
 import { APOYO } from './clases';
-import { CAJA } from '../empresas/clases';
 
 /**
  * Importar empleados desde Excel o CSV (nom-1): plantilla, elegir el archivo (se reconocen las columnas por su nombre),
@@ -36,9 +34,8 @@ export function ModalImportar({ abierto, onCerrar }: { abierto: boolean; onCerra
         {arch && <Boton variante="primary" icono="upload" ocupado={ocupado} onClick={() => void subir()}>Importar {arch.filas.length}</Boton>}</>}>
       <div className="ck-apilado">
         {!res && <div className="flex flex-wrap items-center gap-2">
-          <label className={cn(CAJA, 'min-w-0 flex-1 basis-60 cursor-pointer border-dashed hover:border-marca focus-within:ring-3 focus-within:ring-ring/50')}>
-            <Icono n="file-spreadsheet" /><span className="min-w-0 flex-1 text-sm">{arch ? <b>{arch.nombre} · {arch.filas.length} filas</b> : 'Elige el .xlsx o .csv con los empleados'}</span>
-            <input type="file" accept=".xlsx,.csv" className="sr-only" onChange={(e) => void elegir(e.target.files?.[0])} /></label>
+          <ZonaArchivo clase="flex-1 basis-60" icono="file-spreadsheet" accept=".xlsx,.csv" texto="Elige el .xlsx o .csv con los empleados"
+            elegido={arch ? `${arch.nombre} · ${arch.filas.length} filas` : undefined} onArchivo={(x) => void elegir(x)} />
           <Boton icono="download" onClick={() => void excel().then((m) => m.descargarPlantilla()).catch((e: Error) => toast('error', e.message))}>Plantilla</Boton>
         </div>}
         {arch && <p className={APOYO}>Columnas reconocidas: {arch.reconocidas.join(', ')}.{arch.faltan.length > 0 && ` No vienen: ${arch.faltan.join(', ')}.`}</p>}
