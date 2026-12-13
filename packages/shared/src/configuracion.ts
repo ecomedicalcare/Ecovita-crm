@@ -35,8 +35,9 @@ const S = (clave: string, tab: string, titulo: string, icono: string, color: str
 
 export const AREAS_CFG: readonly AreaCfg[] = [
   { clave: 'empresa', k: 'cfg_empresa', titulo: 'Mi empresa', icono: 'building-2', color: '#0891b2', desc: 'Datos, logos, firma y sello, horarios y feriados', secciones: [
-    S('datos', 'clinica', 'Datos y logos', 'id-card', '#0891b2', 'Identidad, logos del menú, contacto y redes', { migrada: true }),
-    S('firma', 'clinica', 'Firma y sello', 'stamp', '#0891b2', 'Director médico, logo del PDF, sello y así se ve en el PDF', { migrada: true }),
+    S('datos', 'clinica', 'Datos y contacto', 'id-card', '#0891b2', 'Identidad, contacto y redes', { migrada: true }),
+    S('identidad', 'clinica', 'Identidad en documentos', 'image', '#0891b2', 'Logo principal, logo para fondos oscuros, ícono cuadrado, tamaño y posición en el papel', { migrada: true }),
+    S('firma', 'clinica', 'Firma y sello', 'stamp', '#0891b2', 'Director médico, sello y así se ve en el PDF', { migrada: true }),
     S('horarios', 'horarios', 'Horarios y feriados', 'calendar-clock', '#2563eb', 'Horario de atención, agendamiento, pantalla de turnos y feriados', { migrada: true }),
     S('metas', 'metas', 'Metas del panel', 'target', '#7c3aed', 'Citas por día, inasistencia, ingreso del mes, ocupación y tiempo de informe', { migrada: true }),
   ] },
@@ -116,15 +117,35 @@ export const BOOLS_CLINICA = ['clinic_logo_mostrar', 'clinic_sello_mostrar', 'cl
 export const IMAGENES_CLINICA = {
   marca_logo_path: ['Logo del menú · modo claro', false], marca_logo_white_path: ['Logo del menú · modo oscuro', false],
   marca_icono_path: ['Ícono del menú cerrado · claro', false], marca_icono_white_path: ['Ícono del menú cerrado · oscuro', false],
-  clinic_logo_path: ['Logo del PDF / membrete', false], clinic_logo_white_path: ['Logo blanco (fondos oscuros)', false],
+  clinic_logo_path: ['Logo principal', false], clinic_logo_white_path: ['Logo para fondos oscuros', false], clinic_icono_path: ['Ícono cuadrado', false],
   clinic_director_firma_path: ['Firma del director', true], clinic_sello_path: ['Sello de la clínica', true],
 } as const satisfies Record<string, readonly [string, boolean]>;
 
+/** Opciones de lista (logo-2): la primera es la de siempre. */
+export const OPCIONES_CLINICA = { clinic_logo_alinear: ['izquierda', 'centro', 'derecha'] } as const;
+
+/**
+ * Tope del logo por papel (logo-2, propuesta-logo-clinica §2.2.4): ancho y alto máximos en mm. Lo configurado se respeta
+ * hasta el tope de cada papel, así el mismo ajuste sirve para la carta y para el ticket de 58 mm.
+ */
+export const PAPELES_LOGO = {
+  carta: ['Carta', 216, 60, 30], media: ['Media carta', 140, 50, 24], a5: ['A5', 148, 50, 24], t80: ['Ticket 80 mm', 72, 48, 18], t58: ['Ticket 58 mm', 48, 36, 14],
+} as const satisfies Record<string, readonly [string, number, number, number]>;
+export type PapelLogo = keyof typeof PAPELES_LOGO;
+
+/** Medida del logo en un papel: el ancho configurado hasta el tope; el alto (0 = automático) también. */
+export function logoEnPapel(papel: PapelLogo, anchoMm: number, altoMm: number): { ancho: number; alto: number } {
+  const [, , maxAncho, maxAlto] = PAPELES_LOGO[papel];
+  return { ancho: Math.min(Math.max(0, anchoMm), maxAncho), alto: altoMm > 0 ? Math.min(altoMm, maxAlto) : 0 };
+}
+
 export type TextoClinica = (typeof TEXTOS_CLINICA)[number];
+export type OpcionClinica = keyof typeof OPCIONES_CLINICA;
 export type NumeroClinica = keyof typeof NUMEROS_CLINICA;
 export type BoolClinica = (typeof BOOLS_CLINICA)[number];
 export type ImagenClinica = keyof typeof IMAGENES_CLINICA;
-export type AjustesClinica = Record<TextoClinica, string> & Record<NumeroClinica, number> & Record<BoolClinica, boolean>;
+export type AjustesClinica = Record<TextoClinica, string> & Record<NumeroClinica, number> & Record<BoolClinica, boolean>
+  & { [K in OpcionClinica]: (typeof OPCIONES_CLINICA)[K][number] };
 export type ClaveClinica = keyof AjustesClinica;
 
 export interface DatosClinicaCfg {
@@ -142,8 +163,8 @@ export function chequeoClinica(a: AjustesClinica, img: Record<ImagenClinica, str
     ['Nombre legal', t('clinic_name')], ['RNC', t('clinic_rnc')], ['Dirección', t('clinic_address')], ['Teléfono', t('clinic_phone')],
     ['WhatsApp', t('clinic_whatsapp')], ['Correo', t('clinic_email')], ['Sitio web', t('clinic_website')], ['Slogan', t('clinic_slogan')],
     ['Habilitación MSP', t('clinic_habilitacion')], ['Ubicación en el mapa', t('clinic_maps_url')], ['Director médico', t('clinic_director')],
-    ['Exequátur', t('clinic_exequatur')], ['Firma del director', !!img.clinic_director_firma_path], ['Logo del PDF', !!img.clinic_logo_path],
-    ['Logo blanco', !!img.clinic_logo_white_path], ['Sello', !!img.clinic_sello_path],
+    ['Exequátur', t('clinic_exequatur')], ['Firma del director', !!img.clinic_director_firma_path], ['Logo principal', !!img.clinic_logo_path],
+    ['Logo para fondos oscuros', !!img.clinic_logo_white_path], ['Sello', !!img.clinic_sello_path],
     ['Facebook o Instagram', t('clinic_facebook') || t('clinic_instagram')],
   ];
 }

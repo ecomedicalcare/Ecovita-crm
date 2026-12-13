@@ -50,7 +50,6 @@ export const guardarHorarios = (p: PedidoHorarios) => post<{ mensaje: string }>(
 export const CLAVE_TURNOS = '/api/configuracion/turnos';
 export const turnos = () => api<DatosTurnos>(CLAVE_TURNOS, { cache: 'no-store' });
 export const guardarTurnos = (ajustes: Partial<AjustesTurnos>) => post<{ mensaje: string }>('guardar_turnos', { ajustes });
-export const logoTurnos = async (f: File | null) => post<{ imagen: string | null; mensaje: string }>('logo_turnos', f ? { b64: await aBase64(f, 1200) } : { quitar: true });
 export const enlaceTurnos = () => post<{ token: string; msg: string }>('enlace_turnos', {});
 export const pruebaTurnos = () => post<{ msg: string }>('prueba_turnos', {});
 

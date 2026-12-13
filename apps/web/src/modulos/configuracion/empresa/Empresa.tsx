@@ -6,6 +6,7 @@ import * as api from '../api';
 import { Horarios } from '../horarios/Horarios';
 import { LogoClinica, SeccionDatos, nombreDe, type Imgs } from './Datos';
 import { SeccionFirma } from './Firma';
+import { SeccionIdentidad } from './Identidad';
 import { useBorradorCl } from './useBorradorCl';
 import './empresa.css';
 
@@ -47,10 +48,10 @@ function Clinica({ s }: { s: SeccionCfg }) {
             <span>{faltan.length ? <>Falta: <b>{faltan.slice(0, 3).join(' · ')}</b>{faltan.length > 3 && ` y ${faltan.length - 3} más`}</> : <><b>Todo completo.</b> Membrete, correos y pantalla de turnos con todos los datos.</>}</span></div>
         </div>
         <div><small>Así se presenta la clínica</small>
-          <div className="cfg-chips"><span><Icono n="file-text" /> PDF</span><span><Icono n="mail" /> Correos</span><span><Icono n="monitor" /> Pantalla de turnos</span><span><Icono n="panel-left" /> Menú</span></div>
+          <div className="cfg-chips"><span><Icono n="file-text" /> PDF</span><span><Icono n="mail" /> Correos</span><span><Icono n="monitor" /> Pantalla de turnos</span></div>
           <span>{d.ultimo ? `Último cambio: ${d.ultimo.fecha}${d.ultimo.por ? ` · ${d.ultimo.por}` : ''}` : 'Sin cambios registrados'}</span></div>
       </section>
-      {s.clave === 'datos' ? <SeccionDatos b={b} img={img} setImg={setImg} /> : <SeccionFirma b={b} img={img} setImg={setImg} />}
+      {s.clave === 'datos' ? <SeccionDatos b={b} img={img} setImg={setImg} /> : s.clave === 'identidad' ? <SeccionIdentidad b={b} img={img} setImg={setImg} /> : <SeccionFirma b={b} img={img} setImg={setImg} />}
       {b.cambios.length > 0 && (
         <div className="ck-barra-fija cfg-guardar" role="region" aria-label="Cambios sin guardar">
           <span><i className="cfg-guardar__punto" /> {b.cambios.length === 1 ? '1 cambio sin guardar' : `${b.cambios.length} cambios sin guardar`}</span>

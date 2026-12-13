@@ -18,7 +18,7 @@ import { accionSecuencia, alternarTipo, anularNcf, guardarSecuencia } from '@/mo
 import { resumenDiarioPrueba } from '@/modulos/agenda/avisos/resumenDiario';
 import { detalleBitacora, exportarBitacora, leerBitacora } from '@/modulos/configuracion/bitacora';
 import { guardarRecurso, leerRecursos } from '@/modulos/configuracion/recursos';
-import { enlaceTurnos, guardarTurnos, leerTurnos, logoTurnos, pruebaTurnos } from '@/modulos/configuracion/turnos';
+import { enlaceTurnos, guardarTurnos, leerTurnos, pruebaTurnos } from '@/modulos/configuracion/turnos';
 
 export const runtime = 'nodejs';
 const SIN_CACHE = { headers: { 'Cache-Control': 'no-store, private' } };
@@ -41,7 +41,7 @@ export const POST = conAuth<P>('puede_ver_configuracion', async (req, ctx, { acc
   const w: Record<string, () => Promise<unknown>> = {
     guardar_clinica: () => guardarClinica(q, i, p), subir_imagen: () => subirImagenClinica(q, i, p), quitar_imagen: () => quitarImagenClinica(q, i, p),
     sello_legal: () => selloLegal(q, i, p), guardar_horarios: () => guardarHorarios(q, i, p),
-    guardar_turnos: () => guardarTurnos(q, i, p), logo_turnos: () => logoTurnos(q, i, p), enlace_turnos: () => enlaceTurnos(q, p), prueba_turnos: () => pruebaTurnos(q, p), guardar_seccion: () => guardarSeccion(q, i, p), deshacer: () => deshacerCambio(q, i.id, p),
+    guardar_turnos: () => guardarTurnos(q, i, p), enlace_turnos: () => enlaceTurnos(q, p), prueba_turnos: () => pruebaTurnos(q, p), guardar_seccion: () => guardarSeccion(q, i, p), deshacer: () => deshacerCambio(q, i.id, p),
     accion_seguridad: () => accionSeg(q, i, p), probar_canal: () => probarCanal(q, i, p), guardar_prefijos: () => guardarPrefijos(q, i, p),
     verificar_whatsapp: () => verificarWhatsapp(q, p), probar_resumen: () => resumenDiarioPrueba(q, p),
     probar_proveedor: () => probarProveedor(q, i, p), reactivar_proveedor: () => reactivarProveedor(q, i, p),

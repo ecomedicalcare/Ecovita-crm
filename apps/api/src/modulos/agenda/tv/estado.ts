@@ -26,9 +26,12 @@ export async function opcionesTv(): Promise<OpcionesTv> {
   };
 }
 
-/** Logo de la pantalla: el cargado para la TV → logo blanco del menú → logo blanco → logo (ruta del CRM). */
+/**
+ * Logo de la pantalla (logo-2, Carlos 13-dic-2026): el «logo para fondos oscuros» de Mi empresa › Identidad en
+ * documentos; si falta, el que se cargaba aparte para la TV y, al final, el principal.
+ */
 async function logoTv(): Promise<string | null> {
-  for (const k of ['tv_logo_path', 'marca_logo_white_path', 'clinic_logo_sidebar_white_path', 'clinic_logo_white_path', 'clinic_logo_path']) {
+  for (const k of ['clinic_logo_white_path', 'tv_logo_path', 'clinic_logo_path']) {
     const p = (await imgPara((await cfgTexto(k, '')).trim())).trim();
     if (p) return p;
   }

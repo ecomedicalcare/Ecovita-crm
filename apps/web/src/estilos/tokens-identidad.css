@@ -1,0 +1,39 @@
+/*
+ * Vista previa de «Identidad en documentos» (logo-2, propuesta-logo-clinica §2.2): VistaLogo.tsx.
+ * --lw y --lh: ancho y alto máximo del logo en % del ancho del papel (salen de los mm configurados y el tope de cada
+ * papel). Se miden en cqw: el papel es un contenedor (@container), así la miniatura guarda la proporción real.
+ */
+/* Colores del papel impreso: fijos a propósito (el papel es blanco y la tinta oscura aun con el CRM en oscuro). */
+:root {
+  --papel-fondo: #fff;
+  --papel-tinta: #1e293b;
+  --papel-sombra: rgb(15 23 42 / 0.25);
+}
+/* Papel: blanco aun en modo oscuro (así sale impreso), con la sombra de una hoja sobre la mesa. */
+@utility papel-hoja {
+  background: var(--papel-fondo);
+  color: var(--papel-tinta);
+  box-shadow:
+    0 1px 2px rgb(15 23 42 / 0.12),
+    0 8px 20px -6px var(--papel-sombra);
+}
+/* Logo a la medida del papel: el ancho manda y el alto, si se fijó, lo limita. */
+@utility logo-papel {
+  width: calc(var(--lw, 10) * 1cqw);
+  max-height: calc(var(--lh, 100) * 1cqw);
+  object-fit: contain;
+}
+/* Proporción de cada papel en la miniatura. */
+@utility aspecto-carta {
+  aspect-ratio: 216 / 279;
+}
+@utility aspecto-ticket {
+  aspect-ratio: 72 / 110;
+}
+@utility aspecto-celular {
+  aspect-ratio: 9 / 16;
+}
+/* Placa del logo principal cuando falta el de fondos oscuros (propuesta §2.2.2). */
+@utility placa-clara {
+  background: color-mix(in srgb, var(--papel-fondo) 92%, transparent);
+}
