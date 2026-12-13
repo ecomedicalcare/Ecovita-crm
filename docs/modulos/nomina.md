@@ -119,8 +119,13 @@ Esta ficha es la lista de lo que Carlos aprobó; nada de ella puede faltar al ce
   quien cambia una novedad pendiente pasa a ser quien la registró (no aprueba lo suyo) y no la mueve a una quincena
   pasada; `tope` (salario y neto) solo con `puede_calcular_nomina`; un solo botón principal por vista; filtros a todo el
   ancho en el celular.
-- **Pregunta abierta a Carlos:** ¿quien registró o aprobó un préstamo puede también desembolsarlo? Hoy basta con
-  `puede_pagar_nomina`.
+- **Separación de funciones (nom-2b, 13-dic-2026; Carlos pidió investigarlo y decidir):** como en las normas de control
+  interno (COSO; SUSESO y NTCI separan autorizar, ejecutar, registrar y custodiar; las guías de préstamos de cooperativas
+  separan aprobar, registrar y desembolsar, y nadie trata sus propios préstamos): **quien aprobó un préstamo no lo
+  desembolsa** (autorizar ≠ entregar el dinero) y **nadie registra, aprueba, desembolsa, abona ni anula un préstamo a su
+  nombre, ni registra o revisa sus propias novedades** (el empleado enlazado con su usuario). Quien lo registró sí puede
+  desembolsarlo: entre los dos pasos ya hubo otra persona que lo aprobó. Superadmin no se salta la regla. Con dos
+  personas basta (una registra y desembolsa, la otra aprueba).
 
 ## Pendiente de datos de Carlos
 - Tabla actual de acuerdos de honorarios (antes de hon-1).

@@ -1,6 +1,6 @@
 # Propuesta nom-3 · Cálculo de la quincena
 
-Estado: **propuesta para Carlos (13-dic-2026)**. Nada de esto se construye hasta que Carlos lo apruebe. Plan:
+Estado: **aprobada (13-dic-2026, «Aprobado las 8»: D1–D8 con lo propuesto)**. Plan:
 [`plan-nomina.md`](plan-nomina.md) §2, §2a y §7; ficha: [`modulos/nomina.md`](modulos/nomina.md). Antes: nom-2 y nom-2b.
 
 ## 1. Qué entra en nom-3

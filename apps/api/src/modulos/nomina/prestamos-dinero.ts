@@ -15,11 +15,20 @@ import { exigir, hoyRD, validar, type Quien } from './comun';
  * cuenta o el diario, el dinero se mueve igual, sin asiento, y se avisa (no se inventan cuentas, como en Compras).
  * Permiso: puede_pagar_nomina.
  */
-type Prest = { id: number; empleado_id: number; empleado: string; tipo: string; monto: number; saldo: number; estado: string };
+type Prest = { id: number; empleado_id: number; empleado: string; tipo: string; monto: number; saldo: number; estado: string; deudor: number | null; aprobo: number | null };
+
+/**
+ * Control interno (13-dic-2026): quien autoriza no custodia el dinero y nadie mueve lo suyo. Quien aprobó un préstamo
+ * no lo desembolsa, y el empleado dueño del préstamo no lo aprueba, ni desembolsa, ni abona, ni anula.
+ */
+export function noEsSuyo(pr: Prest, uid: number) {
+  if (pr.deudor === uid) throw new HttpError(403, 'Ese préstamo es a tu nombre: lo maneja otra persona.', 'propia');
+}
 const M = 'nomina';
 
 export async function leerPrestamo(c: Cliente, id: number): Promise<Prest> {
-  const p = await uno<Prest>(`SELECT p.id::int, p.empleado_id::int, e.nombres || ' ' || e.apellidos AS empleado, p.tipo, p.monto::float, p.saldo::float, p.estado
+  const p = await uno<Prest>(`SELECT p.id::int, p.empleado_id::int, e.nombres || ' ' || e.apellidos AS empleado, p.tipo, p.monto::float, p.saldo::float, p.estado,
+    e.usuario_id::int AS deudor, p.aprobado_por::int AS aprobo
     FROM nomina.prestamos p JOIN nomina.empleados e ON e.id = p.empleado_id WHERE p.id = :id AND p.deleted_at IS NULL FOR UPDATE OF p`, { id }, c);
   if (!p) throw new HttpError(404, 'Préstamo no encontrado.', 'no_encontrado');
   return p;
@@ -57,6 +66,8 @@ export async function desembolsar(q: Quien, i: unknown, p: Peticion) {
   const r = await tx(async (c) => {
     const pr = await leerPrestamo(c, d.id);
     if (pr.estado !== 'aprobado') throw new HttpError(409, 'Solo se desembolsa un préstamo aprobado.', 'estado');
+    noEsSuyo(pr, q.uid);
+    if (pr.aprobo === q.uid) throw new HttpError(403, 'Lo aprobaste tú: lo desembolsa otra persona (quien autoriza no entrega el dinero).', 'propia');
     const o = await origenDe(c, d.origen, pr.monto);
     const desc = `${pr.tipo === 'avance' ? 'Avance' : 'Préstamo'} #${pr.id} a ${pr.empleado}`;
     const as = await asentarPrestamo(c, { ref: `prestamo:${pr.id}`, fecha: d.fecha, monto: pr.monto, ctaOrigen: o.cta, desc, entra: false, uid: q.uid });
@@ -90,6 +101,7 @@ export async function abonar(q: Quien, i: unknown, p: Peticion) {
   const r = await tx(async (c) => {
     const pr = await leerPrestamo(c, d.id);
     if (pr.estado !== 'activo') throw new HttpError(409, 'Solo se abona a un préstamo activo.', 'estado');
+    noEsSuyo(pr, q.uid);
     if (d.monto > pr.saldo + 0.004) throw new HttpError(400, `El abono (${dinero(d.monto)}) es mayor que el saldo (${dinero(pr.saldo)}).`, 'monto');
     const o = await origenDe(c, d.origen, 0);
     const desc = `Abono al ${pr.tipo === 'avance' ? 'avance' : 'préstamo'} #${pr.id} de ${pr.empleado}`;

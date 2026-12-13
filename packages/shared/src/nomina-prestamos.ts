@@ -37,6 +37,8 @@ export interface NovedadFila {
   cantidad: number | null; tarifa: number | null; monto: number; motivo: string; estado: EstadoNovedad;
   nota_estado: string | null; registrado_por: string | null; registrado_en: string; revisado_por: string | null;
   propia: boolean; documento_id: number | null;
+  /** La novedad es del propio usuario (su ficha de empleado): no la revisa él. */
+  suya: boolean;
 }
 export interface CuotaPrestamo { numero: number; quincena: string; monto: number; cobrado: number; estado: 'pendiente' | 'cobrada' | 'pausada' }
 export interface MovimientoPrestamo {
@@ -46,7 +48,9 @@ export interface MovimientoPrestamo {
 export interface PrestamoFila {
   id: number; empleado_id: number; empleado: string; codigo: string; tipo: TipoPrestamo; monto: number; cuotas: number;
   primera: string; saldo: number; cuota: number; motivo: string; estado: EstadoPrestamo; nota_estado: string | null;
-  registrado_por: string | null; registrado_en: string; propia: boolean; cobradas: number; proxima: string | null;
+  registrado_por: string | null; registrado_en: string; propia: boolean;
+  /** El préstamo es del propio usuario; `aprobo`: lo aprobó él (entonces no lo desembolsa). */
+  suyo: boolean; aprobo: boolean; cobradas: number; proxima: string | null;
 }
 export interface PrestamoDetalle extends PrestamoFila { tabla: CuotaPrestamo[]; movimientos: MovimientoPrestamo[] }
 export interface ListaNovedades { filas: NovedadFila[]; total: number; porPagina: number }

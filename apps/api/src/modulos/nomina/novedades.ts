@@ -34,7 +34,7 @@ export async function listarNovedades(q: Quien, s: URLSearchParams): Promise<Lis
         to_char(n.desde, 'YYYY-MM-DD') AS desde, to_char(n.hasta, 'YYYY-MM-DD') AS hasta, n.cantidad::text, n.tarifa::text,
         n.monto::text, n.motivo, n.estado, n.nota_estado, ${QUIEN('n.registrado_por')} AS registrado_por,
         to_char(n.registrado_en AT TIME ZONE 'America/Santo_Domingo', 'YYYY-MM-DD') AS registrado_en,
-        ${QUIEN('n.revisado_por')} AS revisado_por, n.registrado_por = :uid AS propia, n.documento_id::int
+        ${QUIEN('n.revisado_por')} AS revisado_por, n.registrado_por = :uid AS propia, coalesce(e.usuario_id = :uid, false) AS suya, n.documento_id::int
       FROM nomina.novedades n JOIN nomina.empleados e ON e.id = n.empleado_id JOIN nomina.conceptos c ON c.id = n.concepto_id
       WHERE ${w.join(' AND ')} ORDER BY n.estado = 'pendiente' DESC, n.desde DESC, n.id DESC LIMIT :lim OFFSET :off`, r),
     uno<{ n: number }>(`SELECT count(*)::int AS n FROM nomina.novedades n WHERE ${w.join(' AND ')}`, r),
@@ -48,9 +48,10 @@ export async function listarNovedades(q: Quien, s: URLSearchParams): Promise<Lis
 export async function guardarNovedad(q: Quien, i: unknown, p: Peticion) {
   exigirEditar(q);
   const d = validar(novedadSchema, i);
-  const e = await uno<{ nombre: string; estado: string; salario: string | null }>(`SELECT e.nombres || ' ' || e.apellidos AS nombre, e.estado,
+  const e = await uno<{ nombre: string; estado: string; usuario: number | null; salario: string | null }>(`SELECT e.nombres || ' ' || e.apellidos AS nombre, e.estado, e.usuario_id::int AS usuario,
       ${SALARIO_HOY}::text AS salario FROM nomina.empleados e WHERE e.id = :id AND e.deleted_at IS NULL`, { id: d.empleado_id, hoy: hoyRD() });
   if (!e) throw new HttpError(404, 'Empleado no encontrado.', 'empleado_id');
+  if (e.usuario === q.uid) throw new HttpError(403, 'No registras novedades a tu nombre: las registra otra persona (control interno).', 'propia');
   if (e.estado !== 'activo') throw new HttpError(400, 'Ese empleado está de baja: no lleva novedades nuevas.', 'empleado_id');
   const c = await uno<{ nombre: string; tipo: string; forma: string; base_legal: BaseLegal | null; manual: boolean; activo: boolean }>(
     `SELECT nombre, tipo, forma, base_legal, manual, activo FROM nomina.conceptos WHERE id = :id AND deleted_at IS NULL`, { id: d.concepto_id });
@@ -87,6 +88,9 @@ export async function guardarNovedad(q: Quien, i: unknown, p: Peticion) {
   return { mensaje: d.id ? 'Novedad guardada.' : 'Novedad registrada. Queda por aprobar.' };
 }
 
+// Propia = la registró quien revisa o es a su nombre (control interno: nadie revisa lo suyo)
+const PROPIA = `coalesce(registrado_por = :u, false) OR empleado_id IN (SELECT id FROM nomina.empleados WHERE usuario_id = :u)`;
+
 /** Aprueba o rechaza varias a la vez. Las propias se saltan y se avisa cuántas. */
 export async function revisarNovedades(q: Quien, i: Record<string, unknown>, p: Peticion) {
   exigir(q, 'puede_aprobar_nomina', 'Solo quien aprueba la nómina puede aprobar o rechazar novedades.');
@@ -96,14 +100,14 @@ export async function revisarNovedades(q: Quien, i: Record<string, unknown>, p: 
   if (!ids.length) throw new HttpError(400, 'Elige al menos una novedad.', 'ids');
   if (!aprobar && !nota) throw new HttpError(400, 'Escribe por qué se rechaza.', 'nota');
   const r = await tx(async (c) => {
-    const propias = await uno<{ n: number }>(`SELECT count(*)::int AS n FROM nomina.novedades WHERE id = ANY(:ids::bigint[]) AND registrado_por = :u
+    const propias = await uno<{ n: number }>(`SELECT count(*)::int AS n FROM nomina.novedades WHERE id = ANY(:ids::bigint[]) AND (${PROPIA})
       AND estado = 'pendiente' AND deleted_at IS NULL`, { ids, u: q.uid }, c);
     const n = await ej(`UPDATE nomina.novedades SET estado = :est, nota_estado = :nota, revisado_por = :u, revisado_en = now()
-      WHERE id = ANY(:ids::bigint[]) AND estado = 'pendiente' AND deleted_at IS NULL AND registrado_por IS DISTINCT FROM :u`,
+      WHERE id = ANY(:ids::bigint[]) AND estado = 'pendiente' AND deleted_at IS NULL AND NOT (${PROPIA})`,
     { ids, u: q.uid, est: aprobar ? 'aprobada' : 'rechazada', nota }, c);
     return { n, propias: propias?.n ?? 0 };
   });
-  if (!r.n && r.propias) throw new HttpError(403, 'No puedes aprobar ni rechazar las novedades que registraste tú: tiene que hacerlo otra persona.', 'propia');
+  if (!r.n && r.propias) throw new HttpError(403, 'No puedes aprobar ni rechazar las novedades que registraste tú o que son a tu nombre: tiene que hacerlo otra persona.', 'propia');
   await registrarLog(q.uid, aprobar ? 'aprobar_novedades' : 'rechazar_novedades', M, `${r.n} novedad(es) ${aprobar ? 'aprobada(s)' : `rechazada(s): ${nota}`}`, p);
   const salto = r.propias ? ` ${r.propias} tuya(s) se saltó: la revisa otra persona.` : '';
   return { mensaje: `${r.n} novedad(es) ${aprobar ? 'aprobada(s)' : 'rechazada(s)'}.${salto}` };

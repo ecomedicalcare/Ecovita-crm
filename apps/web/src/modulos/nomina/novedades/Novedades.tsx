@@ -21,7 +21,7 @@ export function Novedades({ editar, aprobar }: { editar: boolean; aprobar: boole
   const { datos: cons } = useConsulta(CLAVE_CONCEPTOS, conceptos);
   const [sel, setSel] = useState<number[]>([]);
   const [form, setForm] = useState<NovedadFila | 'nueva' | null>(null);
-  const elegibles = (l?.filas ?? []).filter((n) => aprobar && n.estado === 'pendiente' && !n.propia).map((n) => n.id);
+  const elegibles = (l?.filas ?? []).filter((n) => aprobar && n.estado === 'pendiente' && !n.propia && !n.suya).map((n) => n.id);
   const todos = elegibles.length > 0 && elegibles.every((id) => sel.includes(id));
   const revisar = async (ids: number[], decision: 'aprobar' | 'rechazar') => {
     if (decision === 'rechazar') await conMotivo(`¿Rechazar ${ids.length > 1 ? `${ids.length} novedades` : 'la novedad'}?`, 'Rechazar', (n) => revisarNovedades(ids, 'rechazar', n));

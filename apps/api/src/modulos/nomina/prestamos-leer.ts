@@ -19,7 +19,7 @@ const QUIEN = (col: string) => `(SELECT coalesce(nullif(u.nombre, ''), u.usuario
 const BASE = `SELECT p.id::int, p.empleado_id::int, e.nombres || ' ' || e.apellidos AS empleado, e.codigo, p.tipo, p.monto::float,
     p.cuotas, to_char(p.primera, 'YYYY-MM-DD') AS primera, p.saldo::float, p.motivo, p.estado, p.nota_estado,
     ${QUIEN('p.registrado_por')} AS registrado_por, to_char(p.registrado_en AT TIME ZONE 'America/Santo_Domingo', 'YYYY-MM-DD') AS registrado_en,
-    p.registrado_por = :uid AS propia,
+    p.registrado_por = :uid AS propia, coalesce(e.usuario_id = :uid, false) AS suyo, coalesce(p.aprobado_por = :uid, false) AS aprobo,
     (SELECT count(*)::int FROM nomina.prestamo_cuotas k WHERE k.prestamo_id = p.id AND k.estado = 'cobrada') AS cobradas,
     (SELECT to_char(min(k.quincena), 'YYYY-MM-DD') FROM nomina.prestamo_cuotas k WHERE k.prestamo_id = p.id AND k.estado = 'pendiente') AS proxima,
     coalesce((SELECT k.monto::float FROM nomina.prestamo_cuotas k WHERE k.prestamo_id = p.id AND k.estado = 'pendiente' ORDER BY k.quincena LIMIT 1), 0) AS cuota
