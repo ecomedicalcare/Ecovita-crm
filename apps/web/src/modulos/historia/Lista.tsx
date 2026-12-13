@@ -20,7 +20,7 @@ export function SeccionesHc({ f, poner, d }: Pick<Props, 'f' | 'poner' | 'd'>) {
   return (
     <PestanasGoo
       pestanas={FILTROS.map(([v, l, ico]) => ({ valor: v, etiqueta: l, icono: ico, contador: n[v] ?? 0 }))}
-      activa={f.filtro} onCambiar={(v) => poner({ filtro: v })} etiqueta="Expedientes"
+      activa={f.filtro} onCambiar={(v) => poner({ filtro: v })} etiqueta="Expedientes" controla="hcLista"
     />
   );
 }
@@ -61,7 +61,7 @@ export function Lista({ f, poner, d, cargando, error, recargar, medicos, perm, a
   ]);
   return (
     <>
-      <section className="ck-apilado">
+      <section className="ck-apilado" id="hcLista">
         <div className="ck-card ck-filters">
           <div className="ck-search">
             <Icono n="search" />

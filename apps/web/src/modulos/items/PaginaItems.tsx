@@ -94,7 +94,7 @@ export default function PaginaItems() {
           {p?.crear && <Boton variante="primary" icono="plus" onClick={() => nav('/item/nuevo')}>Nuevo ítem</Boton>}
         </AccionesCabecera>
       </header>
-      <PestanasGoo className="it-vistas" etiqueta="Vista del catálogo" activa={f.vista} onCambiar={(x) => poner({ vista: x as VistaItem })} pestanas={vistas} />
+      <PestanasGoo className="it-vistas" controla="itLista" etiqueta="Vista del catálogo" activa={f.vista} onCambiar={(x) => poner({ vista: x as VistaItem })} pestanas={vistas} />
       <section className="ck-sec">
         <div className="ck-sec__head"><span className="ck-sec__ico"><Icono n="activity" /></span><h2>Pulso del catálogo</h2></div>
         <PulsoItemsCard d={pul} vista={(x) => poner({ vista: x })} estado={(e) => poner({ estado: e })} categoria={(c) => poner({ categoria: c, subcategoria: 0 })} />

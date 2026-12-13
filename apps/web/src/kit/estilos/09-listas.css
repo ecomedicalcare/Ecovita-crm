@@ -7,7 +7,6 @@
       pasa a tarjetas. La paginación va dentro de la tarjeta, igual en todos los módulos. */
 .ck-apilado { display: flex; flex-direction: column; gap: 1rem; }
 .ck-apilado > * { margin-block: 0; }
-.ck-apilado > .ck-header { margin-bottom: .4rem; }
 
 .ck-lista { padding: .8rem; display: flex; flex-direction: column; gap: .7rem; }
 .ck-lista__tools { display: flex; flex-wrap: wrap; align-items: center; gap: .6rem; min-height: 2.2rem; padding-inline: .2rem; }

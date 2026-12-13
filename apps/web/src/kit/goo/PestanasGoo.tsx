@@ -34,6 +34,9 @@ interface Props {
   /** Lo que va entre la barra y los paneles, igual en todas las secciones (sus cifras): encabezado → secciones → cifras →
    *  contenido (app-7 P1, Carlos 13-dic-2026). */
   entre?: ReactNode;
+  /** Sin `paneles`: id de lo que las pestañas filtran (su lista), para lectores de pantalla y para bajar hasta ahí en el
+   *  celular al cambiar de sección (Carlos, 13-dic-2026). */
+  controla?: string;
   /** Guarda la pestaña en ?<url>=valor (sin recargar), como la opción `url` del CRM. */
   url?: string;
   pegajosa?: boolean;
@@ -54,7 +57,7 @@ const Filtro = ({ id }: { id: string }) => (
   </svg>
 );
 
-export function PestanasGoo({ pestanas, activa, onCambiar, paneles, entre, url, pegajosa, etiqueta, className = '' }: Props) {
+export function PestanasGoo({ pestanas, activa, onCambiar, paneles, entre, controla, url, pegajosa, etiqueta, className = '' }: Props) {
   const filtroId = `goo${useId().replace(/[^a-zA-Z0-9]/g, '')}`;
   const bar = useRef<HTMLDivElement>(null);
   const nav = useRef<HTMLElement>(null);
@@ -75,6 +78,12 @@ export function PestanasGoo({ pestanas, activa, onCambiar, paneles, entre, url, 
   // La rejilla (y con ella «Más») solo existe en el celular: en tablet y escritorio siguen todas las pestañas
   const celular = useMedia('(width < 48rem)');
   const { visibles, resto } = repartir(pestanas, activa, secciones && celular);
+
+  // Cada pestaña nombra su panel (o la lista que filtra) y cada panel su pestaña, para lectores de pantalla
+  const idT = (v: string) => `${filtroId}-t${pestanas.findIndex((p) => p.valor === v)}`;
+  const idP = (v: string) => `${filtroId}-p${pestanas.findIndex((p) => p.valor === v)}`;
+  const seguir = useRef(false);
+  seguir.current = secciones && celular;
 
   const tabDe = (v: string | null) => nav.current?.querySelector<HTMLElement>(`.ck-goo__tab[data-v="${CSS.escape(v ?? '')}"]`);
 
@@ -129,6 +138,11 @@ export function PestanasGoo({ pestanas, activa, onCambiar, paneles, entre, url, 
     m.soltar(hacia);
     m.estirar(cD, cH, () => m.posicionar(tabDe(activa)));
     if (paneles) m.revelar(pv, panes.current[activa] ?? null, cH);
+    // En el celular, si lo que cambió quedó bajo el pliegue (tras cifras o pulso), se baja hasta ahí
+    const dest = paneles ? panes.current[activa] : controla ? document.getElementById(controla) : null;
+    if (seguir.current && dest && dest.getBoundingClientRect().top > window.innerHeight * 0.6) {
+      requestAnimationFrame(() => dest.scrollIntoView({ block: 'start', behavior: REDUCIDO ? 'auto' : 'smooth' }));
+    }
     if (url) {
       try {
         const u = new URL(location.href);
@@ -138,7 +152,7 @@ export function PestanasGoo({ pestanas, activa, onCambiar, paneles, entre, url, 
         // sin historial
       }
     }
-  }, [activa, paneles, url]);
+  }, [activa, paneles, url, controla]);
 
   const elegir = (v: string) => {
     if (v === activa || mov.current?.animando()) return;
@@ -196,6 +210,8 @@ export function PestanasGoo({ pestanas, activa, onCambiar, paneles, entre, url, 
                 key={p.valor}
                 type="button"
                 role="tab"
+                id={idT(p.valor)}
+                aria-controls={paneles ? idP(p.valor) : controla}
                 className={`ck-goo__tab ${on ? 'is-active' : ''} ${secciones ? TAB_SECCIONES : ''}`}
                 data-v={p.valor}
                 aria-selected={on}
@@ -225,7 +241,7 @@ export function PestanasGoo({ pestanas, activa, onCambiar, paneles, entre, url, 
       {entre}
       {paneles &&
         Object.entries(paneles).map(([v, contenido]) => (
-          <div key={v} ref={(el) => void (panes.current[v] = el)} role="tabpanel" data-pane={v}>
+          <div key={v} ref={(el) => void (panes.current[v] = el)} role="tabpanel" data-pane={v} id={idP(v)} aria-labelledby={idT(v)} tabIndex={0}>
             {contenido}
           </div>
         ))}
