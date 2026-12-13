@@ -78,8 +78,9 @@ export function Calendario({ tareas, cats, alAnio, alMotor, ...manos }: Props) {
 
   return (
     <section className="sm-raiz sm-wrap" aria-label="Calendario de tareas">
-      <div className="sm-cab">
-        <div className="sm-nav" role="group" aria-label="Período">
+      {/* Un grupo con 8 px dentro y 24 antes del calendario (reglas-espaciado E1/E2/E5, guardian-espaciado 13-dic-2026) */}
+      <div className="mb-6 flex flex-wrap items-center gap-2">
+        <div className="sm-nav inline-flex items-center gap-2" role="group" aria-label="Período">
           <BotonIcono icono="chevron-left" etiqueta="Anterior (Re Pág)" title="Anterior (Re Pág)" onClick={() => paso(-1)} />
           <Boton variante="ghost" tamano="sm" onClick={irHoy} aria-current={enHoy ? 'true' : 'false'} title="Ir a hoy (T)">Hoy</Boton>
           <BotonIcono icono="chevron-right" etiqueta="Siguiente (Av Pág)" title="Siguiente (Av Pág)" onClick={() => paso(1)} />

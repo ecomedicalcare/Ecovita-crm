@@ -56,8 +56,6 @@
 @keyframes sm-late { 0% { transform: scale(.55); opacity: .7; } 70%, 100% { transform: scale(1.5); opacity: 0; } }
 
 /* ── la barra de navegación (tr-barra del CRM): ‹ Hoy ›, el mes con la semana y, a la derecha, las vistas ── */
-.sm-cab { display: flex; flex-wrap: wrap; align-items: center; gap: .65rem; margin-bottom: .75rem; }
-.sm-nav { display: inline-flex; align-items: center; gap: .3rem; }
 .sm-nav .ck-btn[aria-current="true"] { color: var(--ck-acc); }
 .sm-rango-t { min-width: 0; font-weight: 700; font-size: .95rem; color: var(--ck-text); }
 .sm-rango-t b { display: block; font-weight: 700; animation: sm-rango .4s var(--sm-curva); }
