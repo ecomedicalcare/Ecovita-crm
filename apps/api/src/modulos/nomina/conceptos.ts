@@ -34,15 +34,17 @@ export async function guardarConcepto(q: Quien, i: unknown, p: Peticion) {
     id: d.id ?? 0, n: d.nombre, t: d.tipo, f: d.forma, tss: d.tipo === 'ingreso' && d.cotiza_tss, isr: d.tipo === 'ingreso' && d.grava_isr,
     reg: d.tipo === 'ingreso' && d.regalia, base: d.tipo === 'descuento' ? d.base_legal : null, a: d.activo, cta: d.cuenta_id,
   };
+  let ref = 0;
   try {
     const ok = d.id
-      ? await ej(`UPDATE nomina.conceptos SET nombre = :n, tipo = :t, forma = :f, cotiza_tss = :tss, grava_isr = :isr, regalia = :reg,
-          base_legal = :base, activo = :a, cuenta_id = :cta WHERE id = :id AND NOT sistema AND deleted_at IS NULL`, v)
-      : await ej(`INSERT INTO nomina.conceptos (nombre, tipo, forma, cotiza_tss, grava_isr, regalia, base_legal, activo, cuenta_id)
-          VALUES (:n, :t, :f, :tss, :isr, :reg, :base, :a, :cta)`, v);
+      ? (await ej(`UPDATE nomina.conceptos SET nombre = :n, tipo = :t, forma = :f, cotiza_tss = :tss, grava_isr = :isr, regalia = :reg,
+          base_legal = :base, activo = :a, cuenta_id = :cta WHERE id = :id AND NOT sistema AND deleted_at IS NULL`, v)) && d.id
+      : (await uno<{ id: number }>(`INSERT INTO nomina.conceptos (nombre, tipo, forma, cotiza_tss, grava_isr, regalia, base_legal, activo, cuenta_id)
+          VALUES (:n, :t, :f, :tss, :isr, :reg, :base, :a, :cta) RETURNING id::int`, v))?.id;
     if (!ok) throw new HttpError(404, 'Concepto no encontrado.', 'no_encontrado');
+    ref = ok;
   } catch (e) { duplicado(e, 'Ya hay un concepto con ese nombre.', 'nombre'); }
-  await registrarLog(q.uid, 'concepto', 'nomina', `Concepto «${d.nombre}» guardado`, p);
+  await registrarLog(q.uid, 'concepto', 'nomina', `Concepto «${d.nombre}» guardado`, p, { referencia: ref });
   return { mensaje: 'Concepto guardado.' };
 }
 

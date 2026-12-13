@@ -36,11 +36,11 @@ export function Novedades({ editar, aprobar }: { editar: boolean; aprobar: boole
   return (
     <section className="ck-card ck-lista">
       <div className="ck-lista__tools items-end" role="search">
-        <Filtro etiqueta="Quincena"><select className="ck-select min-w-0 max-xs:w-full" value={f.quincena} onChange={(x) => poner({ quincena: x.target.value })}>
+        <Filtro etiqueta="Quincena"><select className="ck-select min-w-0 max-sm:w-full" value={f.quincena} onChange={(x) => poner({ quincena: x.target.value })}>
           <option value="">Todas</option>{opcionesQuincena().map((o) => <option key={o.valor} value={o.valor}>{o.etiqueta}</option>)}</select></Filtro>
-        <Filtro etiqueta="Estado"><select className="ck-select min-w-0 max-xs:w-full" value={f.estado} onChange={(x) => poner({ estado: x.target.value })}>
+        <Filtro etiqueta="Estado"><select className="ck-select min-w-0 max-sm:w-full" value={f.estado} onChange={(x) => poner({ estado: x.target.value })}>
           <option value="pendiente">Por aprobar</option><option value="aprobada">Aprobadas</option><option value="rechazada">Rechazadas</option><option value="">Todas</option></select></Filtro>
-        <Filtro etiqueta="Concepto"><select className="ck-select min-w-0 max-xs:w-full" value={f.concepto} onChange={(x) => poner({ concepto: x.target.value })}>
+        <Filtro etiqueta="Concepto"><select className="ck-select min-w-0 max-sm:w-full" value={f.concepto} onChange={(x) => poner({ concepto: x.target.value })}>
           <option value="">Todos</option>{cons?.filter((c) => c.manual).map((c) => <option key={c.id} value={c.id}>{c.nombre}</option>)}</select></Filtro>
         <span className="flex-1" />
         {sel.length > 0 && <>
@@ -54,7 +54,7 @@ export function Novedades({ editar, aprobar }: { editar: boolean; aprobar: boole
         : !l ? <div className="eco-esqueleto" aria-busy="true"><i /><i /><i /></div>
         : !l.filas.length ? <Vacio icono={hay ? 'search-x' : 'clipboard-list'} titulo={f.estado === 'pendiente' && !f.quincena && !f.concepto ? 'Nada por aprobar' : 'Ninguna novedad con ese filtro'}
             detalle="Las comisiones, horas extra, bonos y descuentos de cada quincena se registran aquí y otra persona los aprueba."
-            extra={editar ? <Boton variante="primary" tamano="sm" icono="plus" onClick={() => setForm('nueva')}>Nueva novedad</Boton> : undefined} />
+            extra={editar ? <Boton tamano="sm" icono="plus" onClick={() => setForm('nueva')}>Nueva novedad</Boton> : undefined} />
         : <Tabla etiqueta="Novedades" cols={COLS} cabeceras={['Empleado', 'Concepto', 'Quincena', { texto: 'Monto', num: true }, 'Estado']}
             seleccion={elegibles.length ? { todos, parcial: !todos && sel.length > 0, alternar: () => setSel(todos ? [] : elegibles) } : undefined}
             paginacion={l.total > l.porPagina ? <Paginacion pagina={f.p} paginas={Math.ceil(l.total / l.porPagina)} total={l.total} desde={(f.p - 1) * l.porPagina + 1}

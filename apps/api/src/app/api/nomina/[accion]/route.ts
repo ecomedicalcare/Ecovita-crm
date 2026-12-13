@@ -10,6 +10,7 @@ import { eliminarEstructura, guardarCargo, guardarCentro, guardarDepartamento } 
 import { importarEmpleados } from '@/modulos/nomina/importar';
 import { parametros } from '@/modulos/nomina/leer';
 import { confirmarCategoria, resumen, sugerencia } from '@/modulos/nomina/resumen';
+import { exigirEditar } from '@/modulos/nomina/comun';
 import { catalogoNomina, guardarConcepto, listarConceptos } from '@/modulos/nomina/conceptos';
 import { guardarNovedad, listarNovedades, quitarNovedad, revisarNovedades } from '@/modulos/nomina/novedades';
 import { abonar, desembolsar } from '@/modulos/nomina/prestamos-dinero';
@@ -29,7 +30,7 @@ export const GET = conAuth<P>('puede_ver_nomina', async (req, ctx, { accion }) =
     empleados: () => listarEmpleados(s), empleado: () => fichaEmpleado(Number(s.get('id')) || 0),
     estructura: () => estructura(), enlaces: () => enlaces(),
     conceptos: () => listarConceptos(), novedades: () => listarNovedades(q, s), prestamos: () => listarPrestamos(q, s),
-    prestamo: () => verPrestamo(q, Number(s.get('id')) || 0), tope: () => topeEmpleado(Number(s.get('empleado')) || 0),
+    prestamo: () => verPrestamo(q, Number(s.get('id')) || 0), tope: () => { exigirEditar(q); return topeEmpleado(Number(s.get('empleado')) || 0); },
     'resumen-novedades': () => resumenNovedades(), catalogo: () => catalogoNomina(q),
     documento: () => verDocumento(q, Number(s.get('id')) || 0, s.get('descargar') === '1', peticionDe(req)),
   };

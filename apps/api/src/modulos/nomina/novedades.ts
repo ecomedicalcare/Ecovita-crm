@@ -64,7 +64,8 @@ export async function guardarNovedad(q: Quien, i: unknown, p: Peticion) {
       autorizacion: d.autorizacion, ordenMenores: d.orden_menores });
     if (aviso) throw new HttpError(400, aviso, 'monto');
   }
-  if (d.desde < quincenaDe(hoyRD()) && !d.id) throw new HttpError(400, 'Esa quincena ya pasó: elige la actual o una siguiente.', 'desde');
+  const antes = d.id ? (await uno<{ de: string }>(`SELECT to_char(desde, 'YYYY-MM-DD') AS de FROM nomina.novedades WHERE id = :id`, { id: d.id }))?.de : null;
+  if (d.desde < quincenaDe(hoyRD()) && d.desde !== antes) throw new HttpError(400, 'Esa quincena ya pasó: elige la actual o una siguiente.', 'desde');
   if (d.documento_id && !(await uno(`SELECT 1 FROM nomina.documentos WHERE id = :doc AND empleado_id = :e AND deleted_at IS NULL`, { doc: d.documento_id, e: d.empleado_id })))
     throw new HttpError(400, 'Ese documento no es de este empleado.', 'documento_id');
   const v = {
@@ -74,7 +75,8 @@ export async function guardarNovedad(q: Quien, i: unknown, p: Peticion) {
   };
   if (d.id) {
     const ok = await ej(`UPDATE nomina.novedades SET empleado_id = :e, concepto_id = :c, repeticion = :r, desde = :de, hasta = :ha, cantidad = :ca,
-        tarifa = :ta, monto = :m, motivo = :mo, autorizacion = :au, orden_menores = :om, documento_id = :doc
+        tarifa = :ta, monto = :m, motivo = :mo, autorizacion = :au, orden_menores = :om, documento_id = :doc,
+        registrado_por = :u, registrado_en = now()
       WHERE id = :id AND estado = 'pendiente' AND deleted_at IS NULL`, v);
     if (!ok) throw new HttpError(409, 'Esa novedad ya fue revisada: no se puede cambiar.', 'estado');
   } else {

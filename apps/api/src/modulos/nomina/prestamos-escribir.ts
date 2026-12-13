@@ -26,22 +26,25 @@ export async function crearPrestamo(q: Quien, i: unknown, p: Peticion) {
   if (e.estado !== 'activo') throw new HttpError(400, 'Ese empleado está de baja: no se le prestan fondos.', 'empleado_id');
   if (d.primera < quincenaDe(hoyRD())) throw new HttpError(400, 'La primera cuota no puede caer en una quincena que ya pasó.', 'primera');
   const tabla = tablaCuotas(d.monto, d.cuotas, d.primera);
-  if (e.tipo !== 'honorarios') {
-    const t = await topeEmpleado(d.empleado_id);
-    if (!t.salario) throw new HttpError(400, 'El empleado no tiene salario registrado: agrégalo en su ficha antes de prestarle.', 'empleado_id');
-    // Lo que ya se le descuenta en cada quincena por otros préstamos vigentes
-    const carga = await sel<{ q: string; m: number }>(`SELECT to_char(k.quincena, 'YYYY-MM-DD') AS q, sum(k.monto - k.cobrado)::float AS m
-      FROM nomina.prestamo_cuotas k JOIN nomina.prestamos p ON p.id = k.prestamo_id
-      WHERE p.empleado_id = :e AND p.estado IN ('registrado', 'aprobado', 'activo') AND p.deleted_at IS NULL AND k.estado = 'pendiente' GROUP BY k.quincena`, { e: d.empleado_id });
-    const otra = Math.max(0, ...tabla.map((c) => carga.find((x) => x.q === c.quincena)?.m ?? 0));
-    const libre = r2(t.cuota_max - otra), cuota = tabla[0]!.monto;
-    if (cuota > libre + 0.004) {
-      const n = cuotasNecesarias(d.monto, libre);
-      const salida = n && n <= 120 ? ` Con ${n} cuotas de ${dinero(r2(d.monto / n))} sí cabe${d.tipo === 'avance' ? ' (regístralo como préstamo)' : ''}.` : ' No le queda espacio para otra cuota.';
-      throw new HttpError(400, `La cuota (${dinero(cuota)}) pasa del 30 % del neto de la quincena: le quedan ${dinero(Math.max(0, libre))}.${salida}`, 'cuotas');
-    }
-  }
+  const t = e.tipo !== 'honorarios' ? await topeEmpleado(d.empleado_id) : null;
+  if (t && !t.salario) throw new HttpError(400, 'El empleado no tiene salario registrado: agrégalo en su ficha antes de prestarle.', 'empleado_id');
   const id = await tx(async (c) => {
+    // El empleado queda bloqueado: dos préstamos registrados a la vez no pasan juntos el 30 %
+    await uno(`SELECT id FROM nomina.empleados WHERE id = :e FOR UPDATE`, { e: d.empleado_id }, c);
+    if (t) {
+      // Lo que ya se le descuenta en cada quincena por otros préstamos vigentes
+      const carga = await sel<{ q: string; m: number }>(`SELECT to_char(k.quincena, 'YYYY-MM-DD') AS q, sum(k.monto - k.cobrado)::float AS m
+        FROM nomina.prestamo_cuotas k JOIN nomina.prestamos p ON p.id = k.prestamo_id
+        WHERE p.empleado_id = :e AND p.estado IN ('registrado', 'aprobado', 'activo') AND p.deleted_at IS NULL AND k.estado = 'pendiente' GROUP BY k.quincena`, { e: d.empleado_id }, c);
+      const otra = Math.max(0, ...tabla.map((k) => carga.find((x) => x.q === k.quincena)?.m ?? 0));
+      // La última cuota puede llevar el centavo de ajuste: se compara la mayor
+      const libre = r2(t.cuota_max - otra), cuota = Math.max(...tabla.map((k) => k.monto));
+      if (cuota > libre + 0.004) {
+        const n = cuotasNecesarias(d.monto, libre);
+        const salida = n && n <= 120 ? ` Con ${n} cuotas de ${dinero(r2(d.monto / n))} sí cabe${d.tipo === 'avance' ? ' (regístralo como préstamo)' : ''}.` : ' No le queda espacio para otra cuota.';
+        throw new HttpError(400, `La cuota (${dinero(cuota)}) pasa del 30 % del neto de la quincena: le quedan ${dinero(Math.max(0, libre))}.${salida}`, 'cuotas');
+      }
+    }
     const nid = (await uno<{ id: number }>(`INSERT INTO nomina.prestamos (empleado_id, tipo, monto, cuotas, primera, saldo, motivo, registrado_por)
       VALUES (:e, :t, :m, :n, :p, :m, :mo, :u) RETURNING id::int`, { e: d.empleado_id, t: d.tipo, m: d.monto, n: d.cuotas, p: d.primera, mo: d.motivo, u: q.uid }, c))!.id;
     for (const k of tabla) await ej(`INSERT INTO nomina.prestamo_cuotas (prestamo_id, numero, quincena, monto) VALUES (:id, :n, :q, :m)`, { id: nid, n: k.numero, q: k.quincena, m: k.monto }, c);
@@ -108,9 +111,10 @@ export async function anularPrestamo(q: Quien, i: Record<string, unknown>, p: Pe
           asiento_id::int AS a, monto::float FROM nomina.prestamo_movimientos WHERE prestamo_id = :id AND tipo = 'desembolso'`, { id }, c);
       if (m) {
         if (m.a) await revertirAsiento(c, m.a, `préstamo anulado: ${nota}`, q.uid);
-        await mover(c, m.ot, m.oi, m.monto, hoyRD(), `Reversión del préstamo #${id} de ${pr.empleado} — ${nota}`, null, q.uid, null);
-        await ej(`INSERT INTO nomina.prestamo_movimientos (prestamo_id, tipo, fecha, monto, origen_tipo, origen_id, nota, creado_por)
-          VALUES (:id, 'anulacion', :f, :m, :ot, :oi, :n, :u)`, { id, f: hoyRD(), m: m.monto, ot: m.ot, oi: m.oi, n: nota, u: q.uid }, c);
+        // La devolución lleva el asiento del desembolso que revierte, para conciliar la caja o el banco
+        await mover(c, m.ot, m.oi, m.monto, hoyRD(), `Reversión del préstamo #${id} de ${pr.empleado} — ${nota}`, null, q.uid, m.a);
+        await ej(`INSERT INTO nomina.prestamo_movimientos (prestamo_id, tipo, fecha, monto, origen_tipo, origen_id, asiento_id, nota, creado_por)
+          VALUES (:id, 'anulacion', :f, :m, :ot, :oi, :a, :n, :u)`, { id, f: hoyRD(), m: m.monto, ot: m.ot, oi: m.oi, a: m.a, n: nota, u: q.uid }, c);
       }
     }
     await ej(`UPDATE nomina.prestamos SET estado = 'anulado', nota_estado = :n, saldo = 0 WHERE id = :id`, { id, n: nota }, c);

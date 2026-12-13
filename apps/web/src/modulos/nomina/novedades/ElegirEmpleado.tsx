@@ -7,7 +7,7 @@ export function ElegirEmpleado({ id, nombre, elegir, fijo, invalido }: {
   id?: string; nombre: string; elegir: (e: { id: number; nombre: string } | null) => void; fijo?: boolean; invalido?: boolean;
 }) {
   if (nombre) return (
-    <div className="flex min-h-12 min-w-0 items-center gap-2 rounded-lg border border-border px-3">
+    <div className="flex min-h-12 min-w-0 items-center gap-2 rounded-md border border-border px-4">
       <b className="min-w-0 flex-1 break-words">{nombre}</b>
       {!fijo && <BotonIcono icono="x" etiqueta="Cambiar el empleado" onClick={() => elegir(null)} />}
     </div>

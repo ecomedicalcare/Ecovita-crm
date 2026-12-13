@@ -35,19 +35,19 @@ async function origenDe(c: Cliente, origen: string, sale: number) {
   return { tipo, id: oi, ...o };
 }
 
-/** Asiento del préstamo; null y el aviso si falta la cuenta, el diario o el período está cerrado. */
+/** Asiento del préstamo. Sin cuenta, diario o período abierto no se mueve el dinero: nada a medias (como los gastos). */
 export async function asentarPrestamo(c: Cliente, a: { ref: string; fecha: string; monto: number; ctaOrigen: number | null; desc: string; entra: boolean; uid: number }) {
   const cxc = await cfgNum('nom_cuenta_cxc_empleados_id', 0, 0, 1e12), did = await cfgNum('diario_movimientos_id', 0, 0, 1e12);
   const diario = did ? await uno<{ id: number; codigo: string }>(`SELECT id::int AS id, codigo FROM contabilidad.diarios WHERE id = :did AND deleted_at IS NULL`, { did }, c) : null;
-  if (!cxc || !diario) return { id: null, aviso: 'Sin asiento: falta la cuenta «Cuentas por cobrar a empleados» o el diario de caja y bancos (Contabilidad › Catálogo base).' };
-  if (!a.ctaOrigen) return { id: null, aviso: 'Sin asiento: la caja o el banco no tiene cuenta contable (edítalo en Tesorería).' };
+  if (!cxc || !diario) throw new HttpError(400, 'Falta la cuenta «Cuentas por cobrar a empleados» o el diario de caja y bancos: cárgalos en Contabilidad › Catálogo base.', 'contabilidad');
+  if (!a.ctaOrigen) throw new HttpError(400, 'La caja o el banco no tiene cuenta contable: asígnala en Tesorería.', 'origen');
   const per = await periodoDe(a.fecha, c);
-  if (per.cerrado) return { id: null, aviso: `Sin asiento: el período ${per.nombre} está cerrado.` };
+  if (per.cerrado) throw new HttpError(400, `El período ${per.nombre} está cerrado: usa una fecha de un período abierto.`, 'fecha');
   const numero = await siguienteNumero(diario.codigo, c), desc = a.desc.slice(0, 250);
   const [debe, haber] = a.entra ? [a.ctaOrigen, cxc] : [cxc, a.ctaOrigen];
   const id = await nuevoAsiento(c, { numero, diario: diario.id, fecha: a.fecha, periodo: per.id, ref: a.ref, desc, monto: a.monto, uid: a.uid },
     [{ cuenta: debe, debe: a.monto, haber: 0, desc }, { cuenta: haber, debe: 0, haber: a.monto, desc }]);
-  return { id, aviso: null };
+  return id;
 }
 
 export async function desembolsar(q: Quien, i: unknown, p: Peticion) {
@@ -60,17 +60,17 @@ export async function desembolsar(q: Quien, i: unknown, p: Peticion) {
     const o = await origenDe(c, d.origen, pr.monto);
     const desc = `${pr.tipo === 'avance' ? 'Avance' : 'Préstamo'} #${pr.id} a ${pr.empleado}`;
     const as = await asentarPrestamo(c, { ref: `prestamo:${pr.id}`, fecha: d.fecha, monto: pr.monto, ctaOrigen: o.cta, desc, entra: false, uid: q.uid });
-    await mover(c, o.tipo, o.id, -pr.monto, d.fecha, desc, null, q.uid, as.id);
+    await mover(c, o.tipo, o.id, -pr.monto, d.fecha, desc, null, q.uid, as);
     await ej(`INSERT INTO nomina.prestamo_movimientos (prestamo_id, tipo, fecha, monto, origen_tipo, origen_id, asiento_id, creado_por)
-      VALUES (:id, 'desembolso', :f, :m, :ot, :oi, :a, :u)`, { id: pr.id, f: d.fecha, m: pr.monto, ot: o.tipo, oi: o.id, a: as.id, u: q.uid }, c);
+      VALUES (:id, 'desembolso', :f, :m, :ot, :oi, :a, :u)`, { id: pr.id, f: d.fecha, m: pr.monto, ot: o.tipo, oi: o.id, a: as, u: q.uid }, c);
     // Si se desembolsa tarde, la tabla empieza en la quincena siguiente al desembolso: nunca se cobra hacia atrás
     const desde = quincenaDe(d.fecha), primera = await uno<{ q: string }>(`SELECT to_char(min(quincena), 'YYYY-MM-DD') AS q FROM nomina.prestamo_cuotas WHERE prestamo_id = :id`, { id: pr.id }, c);
     if (primera?.q && primera.q <= desde) await correrTabla(c, pr.id, primera.q, desde);
     await ej(`UPDATE nomina.prestamos SET estado = 'activo' WHERE id = :id`, { id: pr.id }, c);
-    return { pr, o, aviso: as.aviso };
+    return { pr, o };
   });
   await registrarLog(q.uid, 'desembolsar_prestamo', M, `Desembolsó ${dinero(r.pr.monto)} a ${r.pr.empleado} desde ${r.o.nombre}`, p, { referencia: r.pr.id });
-  return { mensaje: `Desembolso registrado: salió de «${r.o.nombre}».${r.aviso ? ` ${r.aviso}` : ' Se creó su asiento.'}` };
+  return { mensaje: `Desembolso registrado: salió de «${r.o.nombre}» y se creó su asiento.` };
 }
 
 /** Mueve toda la tabla para que la primera cuota caiga en la quincena siguiente a `desde`. */
@@ -94,15 +94,15 @@ export async function abonar(q: Quien, i: unknown, p: Peticion) {
     const o = await origenDe(c, d.origen, 0);
     const desc = `Abono al ${pr.tipo === 'avance' ? 'avance' : 'préstamo'} #${pr.id} de ${pr.empleado}`;
     const as = await asentarPrestamo(c, { ref: `prestamo:${pr.id}`, fecha: d.fecha, monto: d.monto, ctaOrigen: o.cta, desc, entra: true, uid: q.uid });
-    await mover(c, o.tipo, o.id, d.monto, d.fecha, desc, null, q.uid, as.id);
+    await mover(c, o.tipo, o.id, d.monto, d.fecha, desc, null, q.uid, as);
     await ej(`INSERT INTO nomina.prestamo_movimientos (prestamo_id, tipo, fecha, monto, origen_tipo, origen_id, asiento_id, nota, creado_por)
-      VALUES (:id, 'abono', :f, :m, :ot, :oi, :a, :n, :u)`, { id: pr.id, f: d.fecha, m: d.monto, ot: o.tipo, oi: o.id, a: as.id, n: d.nota, u: q.uid }, c);
+      VALUES (:id, 'abono', :f, :m, :ot, :oi, :a, :n, :u)`, { id: pr.id, f: d.fecha, m: d.monto, ot: o.tipo, oi: o.id, a: as, n: d.nota, u: q.uid }, c);
     let resta = d.monto;
     const pend = await sel<{ numero: number; falta: number }>(`SELECT numero, (monto - cobrado)::float AS falta FROM nomina.prestamo_cuotas
       WHERE prestamo_id = :id AND estado <> 'cobrada' ORDER BY quincena DESC`, { id: pr.id }, c);
     for (const k of pend) {
       if (resta <= 0.004) break;
-      const baja = r2(Math.min(resta, k.falta));
+      const baja = resta + 0.004 >= k.falta ? k.falta : r2(resta);
       resta = r2(resta - baja);
       // Cuota cubierta del todo: se quita (o, si ya tenía algo cobrado, queda cobrada con eso); si no, baja su monto
       const k2 = { id: pr.id, n: k.numero, b: baja };
@@ -113,9 +113,9 @@ export async function abonar(q: Quien, i: unknown, p: Peticion) {
     }
     const saldo = r2(pr.saldo - d.monto);
     await ej(`UPDATE nomina.prestamos SET saldo = :s::numeric, estado = CASE WHEN :s::numeric <= 0 THEN 'saldado' ELSE estado END WHERE id = :id`, { s: saldo, id: pr.id }, c);
-    return { pr, o, saldo, aviso: as.aviso };
+    return { pr, o, saldo };
   });
   await registrarLog(q.uid, 'abonar_prestamo', M, `Abono de ${dinero(d.monto)} al préstamo #${r.pr.id} de ${r.pr.empleado} en ${r.o.nombre}`, p, { referencia: r.pr.id });
   const fin = r.saldo <= 0 ? ' El préstamo quedó saldado.' : ` Queda ${dinero(r.saldo)}.`;
-  return { mensaje: `Abono registrado en «${r.o.nombre}».${fin}${r.aviso ? ` ${r.aviso}` : ''}` };
+  return { mensaje: `Abono registrado en «${r.o.nombre}».${fin}` };
 }

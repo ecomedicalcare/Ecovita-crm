@@ -58,7 +58,7 @@ function Detalle({ p }: { p: PrestamoDetalle }) {
       <dl className="m-0 grid grid-cols-2 gap-4 sm:grid-cols-4">
         {[['Monto', money(p.monto)], ['Saldo', money(p.saldo)], ['Cuotas', p.tipo === 'avance' ? 'Una' : `${nf(p.cobradas)} de ${nf(p.cuotas)}`],
           ['Próxima', p.proxima ? `${money(p.cuota)}` : 'Ninguna']].map(([k, v]) => (
-          <div key={k} className="flex min-w-0 flex-col gap-1"><dt className={TITULO}>{k}</dt><dd className="m-0 text-lg font-bold tabular-nums">{v}</dd></div>))}
+          <div key={k} className="flex min-w-0 flex-col gap-2"><dt className={TITULO}>{k}</dt><dd className="m-0 text-lg font-bold tabular-nums">{v}</dd></div>))}
       </dl>
       <p className={APOYO}>Registró {p.propia ? 'usted' : (p.registrado_por ?? 'Sistema')} el {dia(p.registrado_en)}.{p.motivo && ` Motivo: ${p.motivo}.`}
         {p.nota_estado && ` Nota: ${p.nota_estado}.`} Sin intereses; la regalía nunca descuenta cuotas.</p>
@@ -78,7 +78,7 @@ function Detalle({ p }: { p: PrestamoDetalle }) {
       {p.movimientos.length ? (
         <ul className="m-0 flex list-none flex-col gap-2 p-0 text-sm">
           {p.movimientos.map((m) => (
-            <li key={m.id} className="flex min-w-0 flex-wrap items-baseline justify-between gap-x-3 gap-y-1">
+            <li key={m.id} className="flex min-w-0 flex-wrap items-baseline justify-between gap-x-4 gap-y-2">
               <span className="min-w-0"><b>{MOV[m.tipo]}</b> · {dia(m.fecha)}{m.origen && ` · ${m.origen}`}{m.asiento && ` · asiento ${m.asiento}`}{m.nota && ` · ${m.nota}`}</span>
               <b className="tabular-nums">{money(m.monto)}</b>
             </li>))}

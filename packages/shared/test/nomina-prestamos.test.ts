@@ -37,6 +37,10 @@ describe('préstamos sin intereses', () => {
     expect(t.map((c) => c.quincena)).toEqual(['2027-01-16', '2027-02-01', '2027-02-16']);
     expect(t.reduce((s, c) => s + c.monto, 0)).toBeCloseTo(1000, 2);
   });
+  it('trabaja en centavos: sin error de coma flotante', () => {
+    expect(tablaCuotas(8.7, 2, '2027-01-01').map((c) => c.monto)).toEqual([4.35, 4.35]);
+    expect(tablaCuotas(0.1 + 0.2, 3, '2027-01-01').map((c) => c.monto)).toEqual([0.1, 0.1, 0.1]);
+  });
   it('el avance es una sola cuota (D4)', () => {
     const p = prestamoSchema.parse({ empleado_id: 1, tipo: 'avance', monto: 5000, cuotas: 4, primera: '2027-01-01' });
     expect(p.cuotas).toBe(1);

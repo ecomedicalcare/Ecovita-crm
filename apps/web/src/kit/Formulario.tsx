@@ -32,7 +32,7 @@ export function Filtro({ etiqueta, children, clase }: { etiqueta: string; childr
   const id = useId();
   const control = isValidElement<{ id?: string }>(children) ? cloneElement(children, { id }) : children;
   return (
-    <div className={cn('flex min-w-0 flex-col gap-1 max-xs:w-full', clase)}>
+    <div className={cn('flex min-w-0 flex-col gap-2 max-sm:w-full', clase)}>
       <label className="text-xs font-semibold text-muted-foreground" htmlFor={id}>{etiqueta}</label>
       {control}
     </div>
@@ -47,7 +47,7 @@ export function ZonaArchivo({ texto, elegido, icono = 'paperclip', accept, onArc
   texto: string; elegido?: ReactNode; icono?: string; accept?: string; onArchivo: (f: File) => void; deshabilitada?: boolean; clase?: string;
 }) {
   return (
-    <label className={cn('flex min-h-12 min-w-0 cursor-pointer items-center gap-3 rounded-lg border border-dashed border-border px-4 py-2',
+    <label className={cn('flex min-h-12 min-w-0 cursor-pointer items-center gap-2 rounded-lg border border-dashed border-border px-4 py-2',
       'hover:border-marca focus-within:ring-3 focus-within:ring-ring/50', deshabilitada && 'pointer-events-none opacity-60', clase)}>
       <Icono n={icono} />
       <span className="min-w-0 flex-1 text-sm break-words">{elegido ? <b>{elegido}</b> : texto}</span>

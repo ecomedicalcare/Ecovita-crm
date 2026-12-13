@@ -83,9 +83,9 @@ export function novedadAplica(n: { repeticion: 'unica' | 'fija'; desde: string; 
 // ── Préstamos ──
 /** Tabla de cuotas iguales; el ajuste de centavos va en la última. Un avance es una sola cuota (D4). */
 export function tablaCuotas(monto: number, cuotas: number, primera: string): { numero: number; quincena: string; monto: number }[] {
-  const n = Math.max(1, Math.floor(cuotas)), base = Math.floor((monto / n) * 100) / 100;
+  const n = Math.max(1, Math.floor(cuotas)), cts = Math.round(monto * 100), base = Math.floor(cts / n) / 100;
   return Array.from({ length: n }, (_, i) => ({
-    numero: i + 1, quincena: sumarQuincenas(primera, i), monto: i === n - 1 ? red2(monto - base * (n - 1)) : base,
+    numero: i + 1, quincena: sumarQuincenas(primera, i), monto: i === n - 1 ? (cts - Math.floor(cts / n) * (n - 1)) / 100 : base,
   }));
 }
 

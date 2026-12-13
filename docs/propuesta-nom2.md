@@ -1,6 +1,6 @@
 # Propuesta nom-2 · Conceptos, novedades, préstamos y avances
 
-Estado: **propuesta para Carlos (13-dic-2026)**. Nada de esto se construye hasta que Carlos lo apruebe. Plan:
+Estado: **aprobada (13-dic-2026, «Si apruebo todo»: D1–D7 con lo propuesto) y construida en nom-2**. Plan:
 [`plan-nomina.md`](plan-nomina.md) §6–§8; ficha: [`modulos/nomina.md`](modulos/nomina.md).
 
 ## 1. Qué entra en nom-2
