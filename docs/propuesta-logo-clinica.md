@@ -2,7 +2,7 @@
 
 Pedido de Carlos (12-dic-2026): quitar la opción de subir logo para el CRM. El logo de la clínica solo va en lo que la
 clínica entrega o publica: recetas, documentos legales, página de reserva, etc. El marco del CRM (menú, encabezado,
-login) es siempre Ecognia, porque Ecognia se va a vender como CRM. **Estado: propuesta, espera la aprobación de Carlos.**
+login) es siempre Ecognia, porque Ecognia se va a vender como CRM. **Estado: aprobada; L1–L3 decididos (13-dic). Sigue logo-2.**
 
 ## 1. Hoy
 
@@ -61,7 +61,8 @@ Una sola tarjeta, con vista previa en vivo:
 
 ## 4. Preguntas a Carlos
 - **L1.** ~~¿La reserva en línea y los correos llevan al pie «con tecnología de Ecognia»?~~ **Decidido (Carlos, 12-dic): sí.**
-- **L2.** ¿El ícono cuadrado opcional (§2.2, punto 3) entra, o basta con el logo principal? Maqueta de L2 y L3 lado a lado
-  (13-dic): https://claude.ai/artifact/U66R8YTBCKozDctpDxr3hD (recomendado: L2 = A, L3 = A).
-- **L3.** (Carlos pidió ver las dos en maqueta, 12-dic: https://claude.ai/artifact/HqqWaL1ZwKEQGidjmg6AvK) En el menú, ¿la clínica se muestra con su **inicial**, como hoy, o con su **ícono cuadrado** pequeño
-  (24 px, sin cambiar el logo de Ecognia)?
+- **L2.** ~~¿El ícono cuadrado opcional (§2.2, punto 3) entra, o basta con el logo principal?~~ **Decidido (Carlos, 13-dic): A,
+  entra el ícono cuadrado opcional** (WhatsApp, cabecera del correo y tarjeta de la reserva; si falta, se encaja el logo
+  principal). Maqueta: https://claude.ai/artifact/U66R8YTBCKozDctpDxr3hD
+- **L3.** ~~¿En el menú, la clínica con su inicial o con su ícono cuadrado?~~ **Decidido (Carlos, 13-dic): A, la inicial,
+  como hoy.** El ícono cuadrado no se usa en el marco.
