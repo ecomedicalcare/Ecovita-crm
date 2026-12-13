@@ -33,18 +33,22 @@ export function PanelPrestamo({ id, permisos, onCerrar }: { id: number | null; p
 }
 
 function Acciones({ p, permisos, dinero }: { p: PrestamoDetalle; permisos: Permisos; dinero: (m: 'desembolso' | 'abono' | 'saldar') => void }) {
-  const revisar = permisos.aprobar && p.estado === 'registrado' && !p.propia;
-  const anular = permisos.editar && (['registrado', 'aprobado'].includes(p.estado) || (permisos.pagar && p.estado === 'activo' && !p.cobradas));
+  const revisar = permisos.aprobar && p.estado === 'registrado' && !p.propia && !p.suyo;
+  // Control interno: quien aprobó no desembolsa y nadie mueve el dinero de su propio préstamo
+  const pagar = permisos.pagar && !p.suyo;
+  const anular = !p.suyo && permisos.editar && (['registrado', 'aprobado'].includes(p.estado) || (pagar && p.estado === 'activo' && !p.cobradas));
   const principal = revisar ? { icono: 'check', texto: 'Aprobar', onClick: () => void hacer(() => revisarPrestamo(p.id, 'aprobar')) }
-    : permisos.pagar && p.estado === 'aprobado' ? { icono: 'arrow-up-from-line', texto: 'Desembolsar', onClick: () => dinero('desembolso') }
-    : permisos.pagar && p.estado === 'activo' ? { icono: 'arrow-down-to-line', texto: 'Abonar', onClick: () => dinero('abono') } : null;
+    : pagar && !p.aprobo && p.estado === 'aprobado' ? { icono: 'arrow-up-from-line', texto: 'Desembolsar', onClick: () => dinero('desembolso') }
+    : pagar && p.estado === 'activo' ? { icono: 'arrow-down-to-line', texto: 'Abonar', onClick: () => dinero('abono') } : null;
   const mas = [
     ...(revisar ? [{ ico: 'x', txt: 'Rechazar', fn: () => void conMotivo('¿Rechazar el préstamo?', 'Rechazar', (n) => revisarPrestamo(p.id, 'rechazar', n)) }] : []),
-    ...(permisos.pagar && p.estado === 'activo' ? [{ ico: 'circle-check-big', txt: `Saldar (${money(p.saldo)})`, fn: () => dinero('saldar') }] : []),
+    ...(pagar && p.estado === 'activo' ? [{ ico: 'circle-check-big', txt: `Saldar (${money(p.saldo)})`, fn: () => dinero('saldar') }] : []),
     ...(permisos.editar && p.estado === 'activo' ? [{ ico: 'calendar-clock', txt: 'Pausar la próxima cuota', fn: () => void hacer(() => pausarCuota(p.id)) }] : []),
     ...(anular ? [{ ico: 'ban', txt: 'Anular', danger: true, fn: () => void conMotivo('¿Anular el préstamo?', 'Anular', (n) => anularPrestamo(p.id, n)) }] : []),
   ];
-  if (!principal && !mas.length) return p.estado === 'registrado' && p.propia ? <p className={APOYO}>Lo registraste tú: lo aprueba otra persona.</p> : null;
+  const motivo = p.suyo ? 'Es a tu nombre: lo maneja otra persona.' : p.estado === 'registrado' && p.propia ? 'Lo registraste tú: lo aprueba otra persona.'
+    : p.estado === 'aprobado' && p.aprobo && permisos.pagar ? 'Lo aprobaste tú: lo desembolsa otra persona.' : null;
+  if (!principal && !mas.length) return motivo ? <p className={APOYO}>{motivo}</p> : null;
   return (
     <AccionesCabecera celular={[]} mas={mas}>
       {principal && <Boton variante="primary" icono={principal.icono} onClick={principal.onClick}>{principal.texto}</Boton>}
