@@ -80,9 +80,9 @@ export function PaginaVademecum() {
           {perm?.gestionar && <Boton variante="primary" icono="plus" onClick={() => setMed({ id: 0 })}>Nuevo medicamento</Boton>}
         </AccionesCabecera>
       </header>
-      <Pulso r={r} />
       <PestanasGoo className="vd-vistas" etiqueta="Vista del catálogo" activa={f.vista} onCambiar={(v) => poner({ vista: v })}
         pestanas={VISTAS.map((v) => ({ ...v, contador: cuenta[v.valor] || undefined, aviso: v.valor === 'incompletos' && cuenta.incompletos ? 'warn' as const : undefined }))} />
+      <Pulso r={r} />
       <section className="ck-card vd-fil" role="search">
         <div className="vd-barra">
           <div className="ck-search"><Icono n="search" /><input id="vdBuscar" type="search" className="ck-input" value={q} onChange={(e) => setQ(e.target.value)} placeholder="Nombre comercial, principio activo, categoría o laboratorio…" aria-label="Buscar" autoComplete="off" /><span className="ck-kbd">/</span></div>

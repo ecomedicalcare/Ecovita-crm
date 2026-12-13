@@ -56,6 +56,7 @@ export default function PaginaPlantillas() {
         <div><h1 className="ck-title"><span className="ck-title__ico"><Icono n="layout-template" /></span> Plantillas</h1>
           <p className="ck-sub">Los tipos de receta y orden con su color y sus fichas, las reglas al emitir, el papel del PDF, los mensajes al paciente y el recibo QR. También las plantillas de certificados y médico-legales.</p></div>
       </header>
+      <PestanasGoo className="pl-tabs" etiqueta="Secciones de Plantillas" pestanas={pest} activa={activa} onCambiar={(v) => void cambiar(v)} />
       {im && d && b.aj && (
         <section className="pl-hero" aria-label="Este mes">
           <div className="pl-hero__rx"><span aria-hidden="true">℞</span><div><small>Este mes</small><b>{nf(d.pulso.mes)}</b><em>{nf(d.pulso.recetas)} receta{d.pulso.recetas === 1 ? '' : 's'} · {nf(d.pulso.vigentes)} vigentes</em></div></div>
@@ -63,7 +64,6 @@ export default function PaginaPlantillas() {
           <div><small>Papel</small><b>{NOMBRE_PAPEL[b.aj.indicacion_pdf_formato]}</b><em>para imprimir y descargar</em></div>
           <div><small>Tipos</small><b>{b.pls.filter((p) => !p.borrar).length}</b><em>{b.pls.filter((p) => !p.borrar && !p.activo).length} apagado(s)</em></div>
         </section>)}
-      <PestanasGoo className="pl-tabs" etiqueta="Secciones de Plantillas" pestanas={pest} activa={activa} onCambiar={(v) => void cambiar(v)} />
       <div role="tabpanel" className="pl-panel">
         {enIm && error && !d && <Vacio icono="triangle-alert" error titulo="No se pudo cargar" detalle={String(error)} />}
         {enIm && !error && (!d || !b.aj) && <div className="eco-esqueleto" aria-busy="true"><i /><i /><i /></div>}

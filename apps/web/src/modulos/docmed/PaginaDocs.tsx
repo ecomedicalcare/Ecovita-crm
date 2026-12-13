@@ -74,10 +74,10 @@ function Pagina({ ambito }: { ambito: api.Ambito }) {
           <Boton variante="primary" tamano="lg" icono="clipboard-plus" onClick={() => setPedido({ modo: 'indicacion', tipo: f.tipo || undefined })}>{ord ? 'Nueva orden' : 'Nueva indicación'}</Boton>
         </AccionesCabecera>}
       </header>
-      <Pulso r={r} tipos={tipos} />
       <PestanasGoo className="dm-tipos" etiqueta="Filtrar por tipo" activa={f.tipo || 'todos'} onCambiar={(v) => cambiarTipo(v === 'todos' ? '' : v)}
         pestanas={[{ valor: 'todos', etiqueta: 'Todos', icono: 'layers', contador: r?.total || undefined },
           ...tipos.map((t) => ({ valor: t.clave, etiqueta: t.label, icono: t.ico, color: t.color, contador: r?.mes_por_tipo[t.clave] || undefined }))]} />
+      <Pulso r={r} tipos={tipos} />
       <section className="dm-barra">
         <div className="ck-search"><Icono n="search" /><input id="dmBuscar" type="search" className="ck-input" value={q} onChange={(e) => setQ(e.target.value)} placeholder="Paciente, cédula o número de documento…" aria-label="Buscar" /><span className="ck-kbd">/</span></div>
         <select className="ck-select" value={f.medico || ''} onChange={(e) => poner({ medico: Number(e.target.value) || 0 })} aria-label="Médico"><option value="">Todos los médicos</option>{op.medicos.map((m) => <option key={m.id} value={m.id}>{m.nombre}</option>)}</select>

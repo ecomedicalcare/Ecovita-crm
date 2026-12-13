@@ -14,6 +14,17 @@ const FILTROS: [string, string, string][] = [
   ['todos', 'Todos', 'folder-heart'], ['mios', 'Mis pacientes', 'user-round-check'], ['borradores', 'Borradores', 'file-pen-line'],
   ['control', 'Control pendiente', 'calendar-clock'], ['alergias', 'Con alergias', 'shield-alert'], ['sin_consulta', 'Sin consultas', 'circle-dashed'],
 ];
+/** Secciones de la lista (app-7 P1): la página las pone justo bajo su encabezado, antes del pulso y de «Atención de hoy». */
+export function SeccionesHc({ f, poner, d }: Pick<Props, 'f' | 'poner' | 'd'>) {
+  const n = d?.conteos ?? {};
+  return (
+    <PestanasGoo
+      pestanas={FILTROS.map(([v, l, ico]) => ({ valor: v, etiqueta: l, icono: ico, contador: n[v] ?? 0 }))}
+      activa={f.filtro} onCambiar={(v) => poner({ filtro: v })} etiqueta="Expedientes"
+    />
+  );
+}
+
 interface Props {
   f: FiltrosHc;
   poner: (c: Partial<FiltrosHc>) => void;
@@ -42,7 +53,6 @@ export function Lista({ f, poner, d, cargando, error, recargar, medicos, perm, a
     document.addEventListener('keydown', k);
     return () => document.removeEventListener('keydown', k);
   }, []);
-  const n = d?.conteos ?? {};
   const mas = (btn: HTMLElement, r: FilaHc) => abrirMenu(btn, [
     { ico: 'folder-open', txt: 'Abrir expediente', fn: () => abrir(r) },
     { ico: 'file-text', txt: 'PDF del expediente', fn: () => void pdf(r.pid).catch((e) => toast('error', errorDe(e))) },
@@ -51,10 +61,6 @@ export function Lista({ f, poner, d, cargando, error, recargar, medicos, perm, a
   ]);
   return (
     <>
-      <PestanasGoo
-        pestanas={FILTROS.map(([v, l, ico]) => ({ valor: v, etiqueta: l, icono: ico, contador: n[v] ?? 0 }))}
-        activa={f.filtro} onCambiar={(v) => poner({ filtro: v })} etiqueta="Expedientes"
-      />
       <section className="ck-apilado">
         <div className="ck-card ck-filters">
           <div className="ck-search">

@@ -90,9 +90,9 @@ export default function PaginaMedicoLegales() {
           {p.crear && <Boton variante="primary" tamano="lg" icono="plus" className="dlg-nuevo" onClick={() => setNuevo({ paciente: null })}>Nuevo documento</Boton>}
         </div>
       </header>
-      <Pulso s={st} irPendientes={() => poner({ estado: 'pendiente' })} />
       <PestanasGoo etiqueta="Estado del documento" activa={f.estado || 'todos'} onCambiar={(v) => poner({ estado: v === 'todos' ? '' : v })}
         pestanas={PESTANAS.map((t) => ({ ...t, contador: d?.conteo[t.valor as 'todos'] ?? undefined }))} />
+      <Pulso s={st} irPendientes={() => poner({ estado: 'pendiente' })} />
       <Filtros f={f} poner={poner} op={op} />
       <Lista pie={d && d.total > 0 && <Paginacion pagina={d.page} paginas={d.pages} total={d.total} desde={d.desde_n} hasta={d.hasta_n} onIr={(n) => poner({ page: String(n) }, true)} />} d={d} error={lista.error} sel={sel} setSel={setSel} p={p} pendDias={op.pendDias} estado={f.estado} hayFiltro={hayFiltro}
         limpiar={() => poner(LIMPIO)} reintentar={() => api.refrescar()} />

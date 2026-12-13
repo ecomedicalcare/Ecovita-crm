@@ -73,12 +73,12 @@ export default function PaginaCertificados() {
           {p.crear && <Boton variante="primary" icono="plus" onClick={() => abrirCert({ modo: 'nuevo' })}>Nuevo certificado</Boton>}
         </AccionesCabecera>
       </header>
+      <PestanasGoo className="cx-tabs" etiqueta="Estado" activa={f.estado || 'todos'} onCambiar={(v) => poner({ estado: v === 'todos' ? '' : v })}
+        pestanas={PESTANAS.map((t) => ({ ...t, contador: d?.tabs[t.valor] || undefined }))} />
       <section className="ck-sec">
         <div className="ck-sec__head"><span className="ck-sec__ico"><Icono n="activity" /></span><h2>Pulso de certificados</h2></div>
         <Pulso d={pul} filtrar={(c) => poner(c)} />
       </section>
-      <PestanasGoo className="cx-tabs" etiqueta="Estado" activa={f.estado || 'todos'} onCambiar={(v) => poner({ estado: v === 'todos' ? '' : v })}
-        pestanas={PESTANAS.map((t) => ({ ...t, contador: d?.tabs[t.valor] || undefined }))} />
       <section className="ck-apilado">
         <div className="ck-card ck-filters cx-filters" role="search">
           <div className="ck-search"><Icono n="search" /><input id="cxBuscar" type="search" className="ck-input" value={q} onChange={(e) => setQ(e.target.value)}
