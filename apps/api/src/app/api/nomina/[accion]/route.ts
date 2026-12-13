@@ -10,6 +10,12 @@ import { eliminarEstructura, guardarCargo, guardarCentro, guardarDepartamento } 
 import { importarEmpleados } from '@/modulos/nomina/importar';
 import { parametros } from '@/modulos/nomina/leer';
 import { confirmarCategoria, resumen, sugerencia } from '@/modulos/nomina/resumen';
+import { exigirEditar } from '@/modulos/nomina/comun';
+import { catalogoNomina, guardarConcepto, listarConceptos } from '@/modulos/nomina/conceptos';
+import { guardarNovedad, listarNovedades, quitarNovedad, revisarNovedades } from '@/modulos/nomina/novedades';
+import { abonar, desembolsar } from '@/modulos/nomina/prestamos-dinero';
+import { anularPrestamo, crearPrestamo, pausarCuota, revisarPrestamo } from '@/modulos/nomina/prestamos-escribir';
+import { listarPrestamos, resumenNovedades, topeEmpleado, verPrestamo } from '@/modulos/nomina/prestamos-leer';
 
 export const runtime = 'nodejs';
 const SIN_CACHE = { headers: { 'Cache-Control': 'no-store, private' } };
@@ -23,6 +29,9 @@ export const GET = conAuth<P>('puede_ver_nomina', async (req, ctx, { accion }) =
     parametros: () => parametros(), resumen: () => resumen(q), categoria: () => sugerencia(q),
     empleados: () => listarEmpleados(s), empleado: () => fichaEmpleado(Number(s.get('id')) || 0),
     estructura: () => estructura(), enlaces: () => enlaces(),
+    conceptos: () => listarConceptos(), novedades: () => listarNovedades(q, s), prestamos: () => listarPrestamos(q, s),
+    prestamo: () => verPrestamo(q, Number(s.get('id')) || 0), tope: () => { exigirEditar(q); return topeEmpleado(Number(s.get('empleado')) || 0); },
+    'resumen-novedades': () => resumenNovedades(), catalogo: () => catalogoNomina(q),
     documento: () => verDocumento(q, Number(s.get('id')) || 0, s.get('descargar') === '1', peticionDe(req)),
   };
   const hacer = Object.hasOwn(r, accion) ? r[accion] : undefined;
@@ -44,6 +53,10 @@ export const POST = conAuth<P>('puede_ver_nomina', async (req, ctx, { accion }) 
     departamento: () => guardarDepartamento(q, i, p), cargo: () => guardarCargo(q, i, p), centro: () => guardarCentro(q, i, p),
     'eliminar-estructura': () => eliminarEstructura(q, i, p), importar: () => importarEmpleados(q, i, p),
     'confirmar-categoria': () => confirmarCategoria(q, p),
+    concepto: () => guardarConcepto(q, i, p), novedad: () => guardarNovedad(q, i, p), 'revisar-novedades': () => revisarNovedades(q, i, p),
+    'quitar-novedad': () => quitarNovedad(q, i, p), prestamo: () => crearPrestamo(q, i, p), 'revisar-prestamo': () => revisarPrestamo(q, i, p),
+    desembolsar: () => desembolsar(q, i, p), abonar: () => abonar(q, i, p), 'pausar-cuota': () => pausarCuota(q, i, p),
+    'anular-prestamo': () => anularPrestamo(q, i, p),
   };
   const hacer = Object.hasOwn(w, accion) ? w[accion] : undefined;
   if (!hacer) throw new HttpError(404, 'Acción no reconocida.', 'accion');

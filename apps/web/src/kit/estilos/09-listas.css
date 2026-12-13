@@ -63,6 +63,8 @@
   .ck-fila:not(.is-cab) > .ck-fila__chk { grid-row: 1; }
   .ck-fila__lbl { display: inline; margin-right: .35rem; font-size: .66rem; font-weight: 800; letter-spacing: .05em; text-transform: uppercase; color: var(--ck-muted); }
   .ck-fila .is-ocultable:empty { display: none; }
+  /* En tarjeta nada se corta con «…»: el nombre y los textos envuelven (D7 de nom-2, Carlos 13-dic-2026) */
+  .ck-fila__t b, .ck-fila__t small { white-space: normal; overflow-wrap: anywhere; }
   /* Listas sin casilla de selección: la tarjeta usa todo el ancho */
   .ck-filas.is-sinchk .ck-fila:not(.is-cab) { grid-template-columns: minmax(0, 1fr) auto; }
   .ck-filas.is-sinchk .ck-fila:not(.is-cab) > *, .ck-filas.is-sinchk .ck-fila:not(.is-cab) > .ck-fila__acts { grid-column: 1 / -1; }

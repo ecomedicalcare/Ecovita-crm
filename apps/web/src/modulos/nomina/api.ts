@@ -1,6 +1,7 @@
 import type {
   EmpleadoEntrada, EnlacesNomina, EstructuraNomina, FichaEmpleado, FiltrosEmpleadosNom, FilaEmpleado, ListaEmpleadosNomina,
-  ParametrosNomina, ResultadoImportacion, ResumenNomina,
+  ParametrosNomina, ResultadoImportacion, ResumenNomina, CatalogoNomina, ConceptoNomina, ListaNovedades, ListaPrestamos,
+  PrestamoDetalle, ResumenNovedades, TopeEmpleado,
 } from '@ecovita/shared';
 import { api } from '@/lib/api';
 import { invalidar } from '@/lib/consulta';
@@ -45,3 +46,33 @@ export const eliminarEstructura = (tipo: 'departamento' | 'cargo' | 'centro', id
 export const importar = (archivo: string, filas: FilaEmpleado[]) =>
   escribir<ResultadoImportacion & { mensaje: string }>('importar', { archivo, filas });
 export const confirmarCategoria = () => escribir('confirmar-categoria', {});
+
+// ── nom-2: conceptos, novedades y préstamos ──
+export const CLAVE_CONCEPTOS = '/api/nomina/conceptos';
+export const CLAVE_CATALOGO = '/api/nomina/catalogo';
+export const CLAVE_RESUMEN_NOV = '/api/nomina/resumen-novedades';
+export const conceptos = () => api<ConceptoNomina[]>(CLAVE_CONCEPTOS);
+export const catalogo = () => api<CatalogoNomina>(CLAVE_CATALOGO);
+export const resumenNovedades = () => api<ResumenNovedades>(CLAVE_RESUMEN_NOV);
+export type FiltrosNovedades = { quincena: string; estado: string; concepto: string; empleado: string; p: number };
+export type FiltrosPrestamos = { estado: string; tipo: string; empleado: string; p: number };
+const qs = (o: Record<string, string | number>) => new URLSearchParams(Object.entries(o).filter(([, v]) => v !== '').map(([k, v]) => [k, String(v)]));
+export const claveNovedades = (f: FiltrosNovedades) => `/api/nomina/novedades?${qs(f)}`;
+export const novedades = (f: FiltrosNovedades) => api<ListaNovedades>(claveNovedades(f));
+export const clavePrestamos = (f: FiltrosPrestamos) => `/api/nomina/prestamos?${qs(f)}`;
+export const prestamos = (f: FiltrosPrestamos) => api<ListaPrestamos>(clavePrestamos(f));
+export const clavePrestamo = (id: number) => `/api/nomina/prestamo?id=${id}`;
+export const prestamo = (id: number) => api<PrestamoDetalle>(clavePrestamo(id));
+export const claveTope = (empleado: number) => `/api/nomina/tope?empleado=${empleado}`;
+export const tope = (empleado: number) => api<TopeEmpleado>(claveTope(empleado));
+
+export const guardarConcepto = (d: Record<string, unknown>) => escribir('concepto', d);
+export const guardarNovedad = (d: Record<string, unknown>) => escribir('novedad', d);
+export const revisarNovedades = (ids: number[], decision: 'aprobar' | 'rechazar', nota = '') => escribir('revisar-novedades', { ids, decision, nota });
+export const quitarNovedad = (id: number) => escribir('quitar-novedad', { id });
+export const crearPrestamo = (d: Record<string, unknown>) => escribir('prestamo', d);
+export const revisarPrestamo = (id: number, decision: 'aprobar' | 'rechazar', nota = '') => escribir('revisar-prestamo', { id, decision, nota });
+export const desembolsar = (d: { id: number; origen: string; fecha: string }) => escribir('desembolsar', d);
+export const abonar = (d: { id: number; origen: string; fecha: string; monto: number; nota: string }) => escribir('abonar', d);
+export const pausarCuota = (id: number) => escribir('pausar-cuota', { id });
+export const anularPrestamo = (id: number, nota: string) => escribir('anular-prestamo', { id, nota });

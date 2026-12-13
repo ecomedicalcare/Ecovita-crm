@@ -74,9 +74,53 @@ Esta ficha es la lista de lo que Carlos aprobó; nada de ella puede faltar al ce
   solo lectura sin permiso, botones que dicen qué falta en vez de quedar apagados y confirmaciones con aviso.
 - Queda para una ronda de estilo: listas de Documentos y Familia con `Filas`, `Fecha` en lugar del selector de
   fecha del navegador y el error junto a su campo en la ficha.
-- **Propuestas al kit (a Carlos, sin aplicar):** K1 `Campo` con `htmlFor` como pieza común; K2 una sola pieza para
+- **Propuestas al kit (aplicadas en nom-2):** K1 `Campo` con `htmlFor` como pieza común; K2 una sola pieza para
   elegir archivo (`ZonaArchivo`, con teclado y táctil); K3 el título de sección pequeño como clase del kit; K4 ¿filtros
   con etiqueta visible?
+
+## nom-2 (13-dic-2026, aprobado: «Si apruebo todo», D1–D7 de `../propuesta-nom2.md`)
+- Migración **101** (`sql/pg/101-nomina2-conceptos-prestamos.sql`): `conceptos`, `novedades`, `prestamos`,
+  `prestamo_cuotas` y `prestamo_movimientos`. Cuenta **110207 Cuentas por cobrar a empleados** en el catálogo base, con el
+  ajuste `nom_cuenta_cxc_empleados_id` (D6).
+- **Conceptos** (pestaña Parámetros, D1): 18 de sistema (salario, comisión, vacaciones, horas extra 35 % y 100 %, bono,
+  beneficio, reembolso, AFP, SFS, SFS dependientes, ISR, avance, cuota de préstamo, crédito bancario, cuota sindical,
+  pensión privada y embargo alimentario) con banderas TSS, ISR y regalía (la comisión no cuenta para la regalía, D2).
+  Los de sistema solo cambian su cuenta contable; los propios se crean y editan con `puede_calcular_nomina`.
+- **Novedades** (pestaña nueva): una vez o fija con desde/hasta por quincena (`AAAA-MM-01` o `-16`); por cantidad ×
+  tarifa (horas extra) o monto. Solo los descuentos del art. 201 (D5): sindical con autorización escrita, crédito
+  bancario hasta 1/6 del salario al mes, embargo hasta 1/3 salvo orden de menores (`revisarDescuento` en shared). No se
+  registra en una quincena pasada. **Quien registra no aprueba**: aprobar o rechazar (con nota) en lote con
+  `puede_aprobar_nomina`; solo se quita lo que sigue por aprobar.
+- **Préstamos y avances** (pestaña nueva): sin intereses (D3); el avance se descuenta completo en una quincena (D4).
+  Tope del 30 % del neto estimado de la quincena (salario − AFP − SFS − ISR, entre 2) menos las cuotas de sus otros
+  préstamos; si no cabe, propone cuántas cuotas hacen falta («Usar N cuotas»). Médicos por honorarios: solo se
+  registran (se descuentan en hon-3). Tabla de cuotas iguales con el ajuste de centavos en la última.
+- Flujo: registrado → aprobado (otra persona) → **desembolsado** desde una caja o un banco con `puede_pagar_nomina`
+  (asiento Debe 110207 / Haber caja-banco; si la tabla empieza en una quincena ya pasada se corre a la siguiente) →
+  activo → saldado. **Abono** (lo inverso; reduce las cuotas desde la última), **pausar cuota** (la siguiente pasa al
+  final) y **anular** con nota (si está activo: sin cuotas cobradas ni abonos, revierte el asiento y devuelve el dinero).
+  Sin cuenta o sin diario configurados, el dinero se mueve y se avisa que falta el asiento.
+- Ficha del empleado: pestaña «Préstamos y novedades». Cifras de la página en estas pestañas: por aprobar, préstamos
+  activos, saldo prestado y cuotas de esta quincena.
+- API: `GET /api/nomina/{conceptos, novedades, prestamos, prestamo, tope, resumen-novedades, catalogo}` y `POST` para
+  `concepto, novedad, revisar-novedades, quitar-novedad, prestamo, revisar-prestamo, desembolsar, abonar, pausar-cuota,
+  anular-prestamo`; todo a la bitácora.
+- Shared con prueba (`packages/shared/test/nomina-prestamos.test.ts`): quincenas, `tablaCuotas`,
+  `netoEstimadoQuincena`, `cuotaMaxima`, `cuotasNecesarias`, `revisarDescuento` y los esquemas.
+- **Kit (D7):** `kit/Formulario.tsx` con K1 `CampoControl` (etiqueta con `htmlFor`), K2 `ZonaArchivo`, K3
+  `TITULO_SECCION` y K4 `Filtro` (etiqueta visible); el nombre de la fila envuelve en el celular en vez de cortarse
+  (`09-listas.css`). Las cifras a la derecha ya venían de ui-3 (`Celda num`).
+- Prueba de punta a punta con dos usuarios ficticios: aprobar lo propio da 403, topes legales, desembolso, pausa,
+  abono, anular con abono (409), saldar y anular un avance con su reverso; asientos revisados en
+  `contabilidad.asientos_detalle`.
+- **Cierre (auditores de seguridad, finanzas y espaciado):** sin dinero a medias (sin cuenta, diario o período abierto
+  no se desembolsa ni se abona, como los gastos); el tope del 30 % se revisa dentro de la transacción con el empleado
+  bloqueado y contra la cuota mayor; cuotas en centavos enteros; la devolución al anular lleva el asiento que revierte;
+  quien cambia una novedad pendiente pasa a ser quien la registró (no aprueba lo suyo) y no la mueve a una quincena
+  pasada; `tope` (salario y neto) solo con `puede_calcular_nomina`; un solo botón principal por vista; filtros a todo el
+  ancho en el celular.
+- **Pregunta abierta a Carlos:** ¿quien registró o aprobó un préstamo puede también desembolsarlo? Hoy basta con
+  `puede_pagar_nomina`.
 
 ## Pendiente de datos de Carlos
 - Tabla actual de acuerdos de honorarios (antes de hon-1).
@@ -90,9 +134,8 @@ Esta ficha es la lista de lo que Carlos aprobó; nada de ella puede faltar al ce
   la plantilla del rol `admin` con su prueba, `Object.hasOwn` en la ruta, llaves foráneas y límites de ventas 2025).
 - Regla de tamaño confirmada: Ley 187-17 art. 2 párr. I, predomina la variable superior.
 
-## Propuestas al kit (esperan a Carlos; tocan todos los módulos)
-1. `Filas` corta con «…» el nombre de la fila en el celular (`kit/estilos/09-listas.css`): una variante que envuelva el
-   texto, porque la regla es que nada se corte.
-2. Una variante de `Celda` y de la cabecera para cifras a la derecha (plan §0.4).
+## Propuestas al kit
+1. ~~`Filas` corta con «…» el nombre de la fila en el celular~~: hecho en nom-2 (envuelve).
+2. ~~Cifras a la derecha en `Celda` y la cabecera~~: hecho en ui-3 (`num`).
 3. Fila de `Filas` en el celular más compacta (Valor y Desde en dos columnas).
 4. ~~Nómina con la plantilla completa~~: hecho en nom-1.
