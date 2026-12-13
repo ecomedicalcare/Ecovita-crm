@@ -31,6 +31,9 @@ interface Props {
   activa: string;
   onCambiar: (valor: string) => void;
   paneles?: Record<string, ReactNode>;
+  /** Lo que va entre la barra y los paneles, igual en todas las secciones (sus cifras): encabezado → secciones → cifras →
+   *  contenido (app-7 P1, Carlos 13-dic-2026). */
+  entre?: ReactNode;
   /** Guarda la pestaña en ?<url>=valor (sin recargar), como la opción `url` del CRM. */
   url?: string;
   pegajosa?: boolean;
@@ -51,7 +54,7 @@ const Filtro = ({ id }: { id: string }) => (
   </svg>
 );
 
-export function PestanasGoo({ pestanas, activa, onCambiar, paneles, url, pegajosa, etiqueta, className = '' }: Props) {
+export function PestanasGoo({ pestanas, activa, onCambiar, paneles, entre, url, pegajosa, etiqueta, className = '' }: Props) {
   const filtroId = `goo${useId().replace(/[^a-zA-Z0-9]/g, '')}`;
   const bar = useRef<HTMLDivElement>(null);
   const nav = useRef<HTMLElement>(null);
@@ -219,6 +222,7 @@ export function PestanasGoo({ pestanas, activa, onCambiar, paneles, url, pegajos
           )}
         </nav>
       </div>
+      {entre}
       {paneles &&
         Object.entries(paneles).map(([v, contenido]) => (
           <div key={v} ref={(el) => void (panes.current[v] = el)} role="tabpanel" data-pane={v}>

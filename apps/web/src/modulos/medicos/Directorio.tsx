@@ -44,7 +44,7 @@ export function Directorio({ op, abrirForm }: { op: OpcionesMedicos; abrirForm: 
         : <Vacio icono="stethoscope" titulo={f.q ? 'Sin resultados' : 'No hay médicos en esta vista'} detalle={f.q ? 'Prueba con otro nombre o especialidad.' : undefined} />;
 
   return (
-    <div className="ck-page md-page">
+    <div className="ck-page ck-apilado md-page">
       <header className="ck-header">
         <div>
           <h1 className="ck-title"><span className="ck-title__ico"><Icono n="stethoscope" /></span> Médicos</h1>

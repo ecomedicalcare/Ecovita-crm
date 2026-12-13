@@ -96,15 +96,13 @@ export function PaginaUsuarios() {
           <Boton variante="primary" icono="user-plus" onClick={() => setModal({ abierto: true, editando: null })}>Nuevo usuario</Boton>
         </AccionesCabecera>
       </header>
-
-      {s ? <Kpis s={s} registroPublico={d.registroPublico} irSolicitudes={() => setTab('solicitudes')} /> : <div className="eco-esqueleto" aria-busy="true"><i /><i /></div>}
-
       <PestanasGoo
         pestanas={pestanas}
         activa={tab}
         onCambiar={setTab}
         url="tab"
         etiqueta="Secciones de Gestión de usuarios"
+        entre={s ? <Kpis s={s} registroPublico={d.registroPublico} irSolicitudes={() => setTab('solicitudes')} /> : <div className="eco-esqueleto" aria-busy="true"><i /><i /></div>}
         paneles={{
           usuarios: (
             <ListaUsuarios d={d} error={error} f={f} setF={setF} recargar={recargar} hacer={(u, a) => void hacer(u, a)}
