@@ -6,7 +6,7 @@ import { enviar } from './api';
 import { diaCorto, h12 } from './util';
 
 /**
- * El zafacón de la Agenda (#agTrashDropzone del CRM): mientras arrastras una cita aparece grande abajo a la derecha y la
+ * El zafacón de la Agenda (#agTrashDropzone del CRM): mientras arrastras una cita aparece grande abajo al centro (la esquina derecha es de Eco Jarvis) y la
  * tapa se abre al pasar encima; al soltarla ahí, la cita cae dentro y va a la papelera. Además (mejora): siempre está a
  * mano en pequeño y, al tocarlo, muestra las citas borradas hoy para sacarlas de ahí sin ir al módulo Papelera.
  * Celular y tablet (Carlos, 3-dic, opción 1): el botón solo aparece mientras arrastras una cita, para no tapar la franja
@@ -54,7 +54,7 @@ export function Zafacon({ lista, onLista }: { lista: boolean; onLista: (v: boole
     <Modal abierto={lista} onCerrar={() => onLista(false)} titulo="Borradas hoy" subtitulo="Sácalas del zafacón con un toque" icono="trash-2">{contenido}</Modal>
     <div className="zafa-caja print:hidden" ref={caja}>
       {ab && (
-        <div className="ck-card absolute right-0 bottom-full mb-2.5 overflow-auto rounded-2xl p-3 tam-zafa-pop scroll-oculto shadow-xl animable:animate-zafa-pop [&_header]:mb-1.5 [&_header]:flex [&_header]:flex-col [&_header_small]:text-xs [&_header_small]:text-muted-foreground" role="dialog" aria-label="Citas borradas hoy">
+        <div className="ck-card absolute left-1/2 -translate-x-1/2 bottom-full mb-2.5 overflow-auto rounded-2xl p-3 tam-zafa-pop scroll-oculto shadow-xl animable:animate-zafa-pop [&_header]:mb-1.5 [&_header]:flex [&_header]:flex-col [&_header_small]:text-xs [&_header_small]:text-muted-foreground" role="dialog" aria-label="Citas borradas hoy">
           <header><b>Borradas hoy</b><small>Sácalas del zafacón con un toque</small></header>
           {contenido}
         </div>

@@ -13,28 +13,48 @@ export function usePildoraIndicador(nav: RefObject<HTMLElement | null>, deps: un
   const indicador = useRef<HTMLSpanElement>(null);
   const pildora = useRef<HTMLSpanElement>(null);
   const ultimo = useRef<HTMLElement | null>(null);
+  const destino = useRef<number[]>([]);
+  const espera = useRef(0);
 
   const actualizar = useCallback(() => {
     const n = nav.current;
     const ind = indicador.current;
     if (!n || !ind) return;
-    const act =
-      n.querySelector<HTMLElement>('.crm-nav-group:not(.crm-favs__list) .crm-submenu.open .crm-submenu-item.active') ??
-      n.querySelector<HTMLElement>('.crm-nav-group:not(.crm-favs__list) > .crm-nav-item.active');
-    if (!act || !act.offsetParent) {
-      // Oculta y sin alto: una capa absoluta más alta que la lista estira el área de scroll del menú
+    // Con el menú colapsado los submenús no se ven (van en el flotante): la marca va en el módulo, nunca en un submódulo
+    // escondido, que dejaba una mancha junto al menú (Carlos, 13-dic-2026)
+    const sub = n.querySelector<HTMLElement>('.crm-nav-group:not(.crm-favs__list) .crm-submenu.open .crm-submenu-item.active');
+    const act = (sub?.offsetParent ? sub : null) ?? n.querySelector<HTMLElement>('.crm-nav-group:not(.crm-favs__list) > .crm-nav-item.active');
+    // Oculta y sin alto: una capa absoluta más alta que la lista estira el área de scroll del menú
+    const ocultar = () => {
       Object.assign(ind.style, { visibility: 'hidden', top: '0px', height: '0px' });
       delete n.dataset.rail;
+    };
+    if (!act || !act.offsetParent) {
+      // Al cambiar de módulo el nuevo activo puede tardar un instante (su grupo o submenú se abre): el rail espera en su
+      // sitio y vuelve a mirar, en vez de esconderse y entrar desde arriba
+      if (n.dataset.rail && !espera.current) {
+        espera.current = window.setTimeout(() => { espera.current = 0; ocultar(); }, 450);
+        return;
+      }
+      if (!espera.current) ocultar();
       return;
     }
     // Liquid rail (ui-6b, Carlos 12-dic-2026): la punta llega primero y la cola la alcanza, así la píldora se estira hacia
     // el módulo nuevo. La capa del filtro cubre solo el tramo entre donde están las gotas y el destino (no toda la lista,
     // que no estira el scroll), y las gotas bajan con translate.
+    window.clearTimeout(espera.current);
+    espera.current = 0;
     const nr = n.getBoundingClientRect();
     const r = act.getBoundingClientRect();
     const y = (e: Element) => e.getBoundingClientRect().top - nr.top + n.scrollTop;
     const caja = { top: y(act), left: r.left - nr.left, width: r.width, height: r.height };
     const gotas = [...ind.querySelectorAll<HTMLElement>('i')];
+    // Mismo ítem en el mismo sitio (el ResizeObserver avisa al empezar a observar y los repasos de 380/420 ms): no se toca,
+    // o se cortaba el estirado a medio camino y el rail saltaba sin efecto líquido (Carlos, 13-dic-2026)
+    // (con 2 px de margen: el ítem activo se corre décimas de píxel mientras la página nueva se acomoda)
+    const meta = [caja.top, caja.left, caja.width, caja.height];
+    if (n.dataset.rail && ultimo.current === act && meta.every((v, i) => Math.abs(v - (destino.current[i] ?? -1e9)) < 2)) return;
+    destino.current = meta;
     // Solo se estira al cambiar de módulo; si el mismo ítem se movió (submenú, favoritos), el rail salta con él
     const nueva = !n.dataset.rail || ultimo.current === act;
     ultimo.current = act;
