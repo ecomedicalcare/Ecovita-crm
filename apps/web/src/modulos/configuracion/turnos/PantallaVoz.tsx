@@ -39,8 +39,8 @@ export function Pantalla({ t, d, logo }: P) {
         {/* logo-2 (Carlos 13-dic-2026): la TV usa el «logo para fondos oscuros» de Mi empresa; aquí solo se ve. */}
         <div className="cfg-img"><span className="ck-lbl">Logo de la pantalla</span>
           <div className="cfg-img__fila"><div className="cfg-img__prev is-oscuro">{logo ? <img src={srcImg(logo)!} alt="Logo de la pantalla" /> : <span className="cfg-hint">—</span>}</div>
-            <div className="cfg-img__acc"><div className="cfg-img__btns"><BotonEnlace variante="ghost" tamano="sm" icono="image" href="/configuracion/empresa?s=identidad">Cambiar en Mi empresa</BotonEnlace></div>
-              <small className="cfg-hint">Es el «logo para fondos oscuros» de Mi empresa › Identidad en documentos. Sin él, la pantalla usa el logo principal.</small></div></div></div>
+            <div className="cfg-img__acc">{d.puedeLogo && <div className="cfg-img__btns"><BotonEnlace variante="ghost" tamano="sm" icono="image" href="/configuracion/empresa?s=identidad">Cambiar en Mi empresa</BotonEnlace></div>}
+              <small className="cfg-hint">Es el «logo para fondos oscuros» de Mi empresa › Identidad en documentos; sin él, el principal. Para no mostrarlo, elige «Solo el nombre» en Encabezado.{!d.puedeLogo && ' Lo cambia quien administra Mi empresa.'}</small></div></div></div>
       </div>
       <Fila titulo="Mostrar el estudio" desc="Debajo del nombre, el estudio que se va a realizar"><Interruptor checked={a.tv_mostrar_estudio} onChange={(e) => t.poner('tv_mostrar_estudio', e.target.checked)} aria-label="Mostrar el estudio" /></Fila>
       <Fila titulo="Mostrar el médico" desc="Con quién pasa el paciente (Dr./Dra.). También lo dice la voz"><Interruptor checked={a.tv_mostrar_medico} onChange={(e) => t.poner('tv_mostrar_medico', e.target.checked)} aria-label="Mostrar el médico" /></Fila>
