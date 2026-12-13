@@ -7,7 +7,7 @@ import { registrarLog } from '../perfil/registro';
 import { dinero, r2 } from '../tesoreria/comun';
 import { mover } from '../tesoreria/gastoContab';
 import { exigir, exigirEditar, hoyRD, idDe, puede, validar, type Quien } from './comun';
-import { leerPrestamo } from './prestamos-dinero';
+import { leerPrestamo, noEsSuyo } from './prestamos-dinero';
 import { topeEmpleado } from './prestamos-leer';
 
 /**
@@ -20,9 +20,10 @@ const M = 'nomina';
 export async function crearPrestamo(q: Quien, i: unknown, p: Peticion) {
   exigirEditar(q);
   const d = validar(prestamoSchema, i);
-  const e = await uno<{ nombre: string; estado: string; tipo: string }>(`SELECT nombres || ' ' || apellidos AS nombre, estado, tipo
+  const e = await uno<{ nombre: string; estado: string; tipo: string; usuario: number | null }>(`SELECT nombres || ' ' || apellidos AS nombre, estado, tipo, usuario_id::int AS usuario
     FROM nomina.empleados WHERE id = :id AND deleted_at IS NULL`, { id: d.empleado_id });
   if (!e) throw new HttpError(404, 'Empleado no encontrado.', 'empleado_id');
+  if (e.usuario === q.uid) throw new HttpError(403, 'No registras préstamos a tu nombre: los registra otra persona (control interno).', 'propia');
   if (e.estado !== 'activo') throw new HttpError(400, 'Ese empleado está de baja: no se le prestan fondos.', 'empleado_id');
   if (d.primera < quincenaDe(hoyRD())) throw new HttpError(400, 'La primera cuota no puede caer en una quincena que ya pasó.', 'primera');
   const tabla = tablaCuotas(d.monto, d.cuotas, d.primera);
@@ -62,6 +63,7 @@ export async function revisarPrestamo(q: Quien, i: Record<string, unknown>, p: P
   const r = await tx(async (c) => {
     const pr = await leerPrestamo(c, id);
     if (pr.estado !== 'registrado') throw new HttpError(409, 'Ese préstamo ya fue revisado.', 'estado');
+    noEsSuyo(pr, q.uid);
     const reg = await uno<{ u: number | null }>(`SELECT registrado_por::int AS u FROM nomina.prestamos WHERE id = :id`, { id }, c);
     if (reg?.u === q.uid) throw new HttpError(403, 'No puedes aprobar ni rechazar un préstamo que registraste tú: tiene que hacerlo otra persona.', 'propia');
     await ej(`UPDATE nomina.prestamos SET estado = :e, nota_estado = :n, aprobado_por = :u, aprobado_en = now() WHERE id = :id`,
@@ -102,6 +104,7 @@ export async function anularPrestamo(q: Quien, i: Record<string, unknown>, p: Pe
   const r = await tx(async (c) => {
     const pr = await leerPrestamo(c, id);
     if (!['registrado', 'aprobado', 'activo'].includes(pr.estado)) throw new HttpError(409, 'Ese préstamo ya está cerrado.', 'estado');
+    noEsSuyo(pr, q.uid);
     if (pr.estado === 'activo') {
       if (!puede(q, 'puede_pagar_nomina')) throw new HttpError(403, 'Un préstamo ya desembolsado solo lo anula quien paga la nómina.', 'sin_permiso');
       const uso = await uno<{ n: number }>(`SELECT (SELECT count(*) FROM nomina.prestamo_cuotas WHERE prestamo_id = :id AND cobrado > 0)
