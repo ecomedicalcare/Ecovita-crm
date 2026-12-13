@@ -48,6 +48,8 @@ export function PaginaAyuda() {
           <p className="ck-sub">Hola, {nombre}. Busca un módulo, una respuesta o un atajo; si no aparece, escríbenos desde Contacto.</p>
         </div>
       </header>
+      {/* Secciones siempre visibles bajo el encabezado y antes del buscador; al escribir solo cambia el contenido (app-7 P1) */}
+      <PestanasGoo className="sp-tabs" etiqueta="Secciones de la ayuda" activa={tab} onCambiar={cambiar} pestanas={PESTANAS} />
       <div className="ck-card p-2.5">
         <div className="ck-search"><Icono n="search" />
           <input id="spBuscar" type="search" className="ck-input" value={q} onChange={(e) => setQ(e.target.value)} placeholder="Ej.: contraseña, papelera, QR, atajos…" aria-label="Buscar en la ayuda" autoComplete="off" />
@@ -55,7 +57,6 @@ export function PaginaAyuda() {
       </div>
 
       {q.trim() ? <Resultados q={q.trim()} mods={mods} atajos={atajos} /> : <>
-        <PestanasGoo className="sp-tabs" etiqueta="Secciones de la ayuda" activa={tab} onCambiar={cambiar} pestanas={PESTANAS} />
         {tab === 'inicio' && <section aria-label="Tus módulos"><h2 className="sp-h2">Tus módulos</h2><Modulos mods={mods} q="" /></section>}
         {tab === 'faq' && <Preguntas q="" />}
         {tab === 'atajos' && <Atajos atajos={atajos} q="" />}

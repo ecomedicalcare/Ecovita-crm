@@ -62,6 +62,8 @@ export default function PaginaInventario() {
   const listo = useCallback(() => { api.refrescar(); setSel([]); }, []);
   const ver = (id: number | null) => urlSet({ id });
   const irLista = () => document.getElementById('ivLista')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  // Al elegir una vista desde las cifras o el pulso se baja hasta su barra, para ver cuál quedó activa (app-7 P1)
+  const irVista = () => document.querySelector('main .iv-vistas')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
 
   useEffect(() => { const t = window.setTimeout(() => { if (q.trim() !== f.q) poner({ q: q.trim() }); }, 300); return () => window.clearTimeout(t); }, [q]); // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => { if (sp.has('nuevo') || sp.has('mov')) urlSet({ nuevo: null, mov: null }); }, []); // eslint-disable-line react-hooks/exhaustive-deps
@@ -115,9 +117,9 @@ export default function PaginaInventario() {
         </AccionesCabecera>
       </header>
       <PestanasGoo className="iv-vistas" etiqueta="Vista del inventario" activa={f.vista} onCambiar={(v) => poner({ vista: v as VistaInv })} pestanas={vistas} />
-      <FranjaResumen titulo="Pulso del inventario" cifras={cifrasInv(r, (v) => { poner({ vista: v }); irLista(); })}
+      <FranjaResumen titulo="Pulso del inventario" cifras={cifrasInv(r, (v) => { poner({ vista: v }); irVista(); })}
         meta={<span className="ck-live" title="Se actualiza solo cada 30 segundos"><span className="ck-live__dot" /><span>En vivo</span></span>}>
-        {(cerrar) => <PulsoInv r={r} vista={(v) => { cerrar(); poner({ vista: v }); irLista(); }} ver={(id) => { cerrar(); ver(id); }}
+        {(cerrar) => <PulsoInv r={r} vista={(v) => { cerrar(); poner({ vista: v }); irVista(); }} ver={(id) => { cerrar(); ver(id); }}
           acc={{ mover: p.mover, reponer: (a) => { cerrar(); moverA('entrada', [a], 'compra'); }, salida: (a) => { cerrar(); moverA('salida', [a], 'vencido'); },
             compras: () => void import('./pdf/acciones').then((m) => m.verReporte('reposicion', {})).catch((e: Error) => toast('error', e.message)),
             orden: p.editar ? (as) => { cerrar(); setOc({ articulos: as }); } : undefined }} />}
