@@ -19,6 +19,7 @@ import { AvisoPrivacidad } from './legal/AvisoPrivacidad';
 import { moduloDeRuta } from './catalogo';
 import { claseApp } from './apps/colores';
 import { cn } from '@/lib/utils';
+import { ORDEN_CELULAR } from '@/kit/goo/secciones';
 
 /**
  * Marco de todas las páginas = la estructura de cada página del CRM:
@@ -61,7 +62,7 @@ export function Marco() {
           <BarraLateral />
           <div className="crm-main-content flex min-h-screen min-w-0 flex-1 flex-col transition-[margin] duration-400 ease-suave motion-reduce:transition-none md:ml-21 md:peer-[.pinned]/barra:ml-58 lg:peer-[.pinned]/barra:ml-61.5 xl:peer-[.pinned]/barra:ml-65 2xl:peer-[.pinned]/barra:ml-71.25 print:ml-0">
             <Encabezado />
-            <main data-marco data-app={app} className={cn('min-w-0 p-4 max-md:pb-24 md:px-6 md:pb-6 lg:pt-1', app && claseApp(app))}>
+            <main data-marco data-app={app} className={cn('min-w-0 p-4 max-md:pb-24 md:px-6 md:pb-6 lg:pt-1', ORDEN_CELULAR, app && claseApp(app))}>
               <Aparicion>
                 <RedPantalla><Outlet /></RedPantalla>
               </Aparicion>

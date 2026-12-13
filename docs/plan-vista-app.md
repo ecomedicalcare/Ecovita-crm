@@ -112,7 +112,7 @@ Ya existe `manifest.webmanifest`. Falta revisar:
 | **app-4** ✅ (12-dic) | Página `/apps` (`modulos/apps`) y «Vista aplicaciones» al final de Configuración en el menú lateral | Reemplaza «Más»; buscador, recientes, favoritos, áreas y cuenta. **app-4b** ✅ (12-dic): secciones como íconos del color del módulo en el celular (`kit/goo/secciones.ts`); subirlas arriba en cada módulo va con app-7 |
 | **app-5** | Plan maestro `plan-modo-aplicaciones.md` (map-0…, reemplaza apps-2…5) | Escritorio y tablet sin menú lateral |
 | **app-6** | PWA completa | Se instala en iPhone y Android y abre en pantalla completa |
-| **app-7** | Arreglos de app-0 por módulo | `auditor-responsive` sin fallas; `guardian-espaciado` y `perfeccionador-ecognia` en modo revisar |
+| **app-7** (parte 1 ✅ 13-dic) | Arreglos de app-0 por módulo. Hecho: escaneo de 41 rutas a 390 px sin página más ancha; secciones bajo el encabezado y sin título repetido en las páginas con secciones (`ORDEN_CELULAR`). Falta: orden del DOM en cada página (SIS-2), F4 en páginas sin secciones, desbordes dentro de deslizables y flechas de F6 en Hub y Privacidad | `auditor-responsive` sin fallas; `guardian-espaciado` y `perfeccionador-ecognia` en modo revisar |
 
 Cada ronda de interfaz cierra con `guardian-espaciado` y `perfeccionador-ecognia`. Se prueba en celular, tablet y
 escritorio, en claro y oscuro (`tools/qa-responsive.cjs`).

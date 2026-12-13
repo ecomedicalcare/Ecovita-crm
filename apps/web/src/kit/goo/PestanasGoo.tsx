@@ -5,7 +5,7 @@ import { Bandera } from '../Bandera';
 import { Icono } from '../Icono';
 import { useScrollHint } from '../useScrollHint';
 import { crearMovimiento } from './movimiento';
-import { BARRA_SECCIONES, ICONO_SECCIONES, NAV_SECCIONES, TAB_SECCIONES, esSecciones } from './secciones';
+import { BARRA_SECCIONES, ICONO_SECCIONES, NAV_SECCIONES, TAB_SECCIONES, esSecciones, marcarOrden } from './secciones';
 
 /**
  * Pestañas líquidas = CK.Goo(bar, {panes, onChange, url}) del CRM (Pacientes › ver, Agenda, Certificados…).
@@ -62,7 +62,11 @@ export function PestanasGoo({ pestanas, activa, onCambiar, paneles, url, pegajos
   // Módulo abierto desde Apps en el celular: secciones como íconos del color del módulo (app-4b)
   const [secciones, setSecciones] = useState(false);
   const conIconos = pestanas.every((p) => p.icono);
-  useLayoutEffect(() => setSecciones(esSecciones(bar.current!, conIconos)), [conIconos]);
+  useLayoutEffect(() => {
+    const si = esSecciones(bar.current!, conIconos);
+    setSecciones(si);
+    return si ? marcarOrden(bar.current!) : undefined;
+  }, [conIconos]);
 
   const tabDe = (v: string | null) => nav.current?.querySelector<HTMLElement>(`.ck-goo__tab[data-v="${CSS.escape(v ?? '')}"]`);
 
