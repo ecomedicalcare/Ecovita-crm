@@ -13,7 +13,7 @@ export const GRUPOS_LOGO: Record<GrupoLogo, readonly [BoolClinica, string, strin
   legales: ['logo_legales_mostrar', 'Médico-legales', 'Consentimientos y demás documentos médico-legales'],
   facturas: ['logo_facturas_mostrar', 'Facturas y recibos', 'Facturas, cotizaciones y recibos en hoja'],
   tickets: ['logo_tickets_mostrar', 'Tickets térmicos', 'Tickets de venta y de turno, recibos QR y cierres de caja (80 y 58 mm)'],
-  correos: ['logo_correos_mostrar', 'Correos a pacientes', 'Cabecera de los correos de citas e informes'],
+  correos: ['logo_correos_mostrar', 'Correos a pacientes', 'Cabecera de los correos de citas, informes, indicaciones, certificados, evaluaciones y facturas'],
   reserva: ['logo_reserva_mostrar', 'Reserva en línea', 'Tarjeta de la clínica en la página para reservar'],
 };
 
@@ -31,8 +31,11 @@ export const IDENTIDAD_DEF: IdentidadDocs = {
   grupos: { clinicos: true, legales: true, facturas: true, tickets: true, correos: true, reserva: true },
 };
 
-/** Estilo en línea del logo en un impreso: el ancho y el alto configurados, hasta el tope de ese papel. */
+/**
+ * Estilo en línea del logo en un impreso: el ancho y el alto configurados, hasta el tope de ese papel. `max-width:100%`
+ * solo en los tickets (fila propia): dentro de la celda del membrete encogería el logo a 0 (el tope del papel ya lo limita).
+ */
 export function estiloLogo(i: IdentidadDocs, papel: PapelLogo): string {
-  const m = logoEnPapel(papel, i.ancho, i.alto);
-  return `width:${m.ancho}mm;max-width:100%;max-height:${m.alto || PAPELES_LOGO[papel][3]}mm;object-fit:contain`;
+  const m = logoEnPapel(papel, i.ancho, i.alto), ticket = papel === 't80' || papel === 't58';
+  return `width:${m.ancho}mm;${ticket ? 'max-width:100%;' : ''}max-height:${m.alto || PAPELES_LOGO[papel][3]}mm;object-fit:contain`;
 }

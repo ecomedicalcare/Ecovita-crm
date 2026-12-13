@@ -1,5 +1,5 @@
 import qrcode from 'qrcode-generator';
-import { METODOS_COBRO, urlTimbreEcf, type PdfVenta } from '@ecovita/shared';
+import { METODOS_COBRO, urlTimbreEcf, type PapelLogo, type PdfVenta } from '@ecovita/shared';
 import { urlArchivo } from '@/lib/archivos';
 import { urlValidarFactura } from './hoja';
 import { filaLogo, imgLogo } from '@/lib/logoDoc';
@@ -28,7 +28,6 @@ export const cssTicket = (ancho: number, pantalla = false) => `@page{size:${anch
 body{font:${ancho === 58 ? '10.5px' : '12px'}/1.32 Arial,"Helvetica Neue",Helvetica,sans-serif;-webkit-print-color-adjust:exact;print-color-adjust:exact}
 .tk{width:${ancho}mm;padding:3mm ${ancho === 58 ? 2 : 3.5}mm 6mm;margin:0 auto}${pantalla ? '@media screen{.tk{width:auto;max-width:100%}html{scrollbar-width:thin}}' : ''}
 .c{text-align:center}.b{font-weight:700}.s{font-size:.86em}.xs{font-size:.76em}.m{font-family:"DejaVu Sans Mono",Consolas,monospace;letter-spacing:.02em}
-
 .emp{font-size:1.18em;font-weight:800;letter-spacing:.01em}.hr{border:0;border-top:1px dashed #000;margin:2mm 0}.hr2{border:0;border-top:2px solid #000;margin:2mm 0}
 .tit{font-weight:800;font-size:1.05em;line-height:1.2;margin:.5mm 0}.ncf{font-weight:800;font-size:1.25em;letter-spacing:.04em}
 .kv{display:grid;grid-template-columns:auto 1fr;gap:.4mm 2.5mm}.kv b{white-space:nowrap}
@@ -43,10 +42,12 @@ export const documentoTicket = (titulo: string, cuerpo: string, ancho: number, p
 
 const qrImg = (url: string) => { const q = qrcode(0, 'M'); q.addData(url); q.make(); return `<img class="qr" src="${q.createDataURL(4, 0)}" alt="QR">`; };
 
-/** Encabezado del emisor (lo comparten factura, recibo y cierre de caja). */
-export function cabeceraTicket(c: PdfVenta['centro'], conLogo: boolean, ancho = 80) {
+/**
+ * Encabezado del emisor (lo comparten factura, recibo y cierre de caja). `carta`: el cierre de caja en hoja lleva el logo con la medida y el grupo de una hoja (facturas), sin gris. */
+export function cabeceraTicket(c: PdfVenta['centro'], conLogo: boolean, ancho = 80, carta = false) {
   const logo = conLogo && c.logo ? urlArchivo(c.logo) : null;
-  return `${filaLogo(imgLogo(logo, 'tickets', ancho === 58 ? 't58' : 't80'))}<div class="c"><div class="emp">${e(c.nombre)}</div>
+  const papel: PapelLogo = carta ? 'carta' : ancho === 58 ? 't58' : 't80';
+  return `${filaLogo(imgLogo(logo, carta ? 'facturas' : 'tickets', papel))}<div class="c"><div class="emp">${e(c.nombre)}</div>
 ${c.rnc ? `<div>RNC: ${e(c.rnc)}</div>` : ''}${c.direccion ? `<div class="s">${e(c.direccion)}</div>` : ''}${c.telefono || c.whatsapp ? `<div class="s">Tel.: ${e([c.telefono, c.whatsapp].filter(Boolean).join(' · '))}</div>` : ''}</div>`;
 }
 

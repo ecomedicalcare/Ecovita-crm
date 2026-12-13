@@ -8,6 +8,7 @@ import { baseUrl } from '../docmed/envio';
 import { registrarLog } from '../perfil/registro';
 import { err, exigir, s, type Quien } from './comun';
 import { leerVenta } from './leer';
+import { cabeceraCorreo } from '../marco/identidad';
 
 /**
  * Enviar la factura o la cotización al cliente (fin-4b) por los proveedores del Communication Hub: correo con el PDF
@@ -44,7 +45,7 @@ export async function enviarVenta(q: Quien, i: Record<string, unknown>, p: Petic
   if (canal === 'email') {
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(destino)) throw err('Correo inválido.');
     const txt = render(await plantilla('fact_envio_cuerpo'));
-    const html = `<div style="font-family:Arial,sans-serif;font-size:15px;line-height:1.55;color:#0f172a;max-width:560px"><div style="height:5px;background:#1e3a8a;border-radius:3px;margin-bottom:14px"></div>${esc(txt).replace(/\n/g, '<br>').replaceAll(esc(enlace), `<a href="${esc(enlace)}">${esc(enlace)}</a>`)}</div>`;
+    const html = `<div style="font-family:Arial,sans-serif;font-size:15px;line-height:1.55;color:#0f172a;max-width:560px"><div style="height:5px;background:#1e3a8a;border-radius:3px;margin-bottom:14px"></div>${await cabeceraCorreo()}${esc(txt).replace(/\n/g, '<br>').replaceAll(esc(enlace), `<a href="${esc(enlace)}">${esc(enlace)}</a>`)}</div>`;
     const pdf = s(i.pdf), b = /^[A-Za-z0-9+/=]+$/.test(pdf) ? Buffer.from(pdf, 'base64') : null;
     const adj = b && b.length > 100 && b.length < 8_000_000 && b.subarray(0, 5).toString() === '%PDF-' ? [{ filename: `${d.numero}.pdf`, content: b, contentType: 'application/pdf' }] : [];
     const x = await correo(destino, d.cliente_nombre, render(await plantilla('fact_envio_asunto')), html, txt, adj);

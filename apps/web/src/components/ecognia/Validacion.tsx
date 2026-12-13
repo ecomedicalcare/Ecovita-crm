@@ -66,7 +66,12 @@ function Cabecera({ centro, sub, className }: { centro: CentroPublico | null; su
                 onError={() => setFallo(true)}
               />
               {oscuro && (
-                <img src={oscuro} alt={centro?.nombre} className="hidden h-12 max-w-56 object-contain dark:block" />
+                <img
+                  src={oscuro}
+                  alt={centro?.nombre}
+                  className="hidden h-12 max-w-56 object-contain dark:block"
+                  onError={() => setFallo(true)}
+                />
               )}
             </>
           ) : (

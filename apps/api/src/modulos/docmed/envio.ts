@@ -7,6 +7,7 @@ import { correo, e164, sms, whatsapp } from '../agenda/avisos/canales';
 import { EDAD, JOIN_MED, err, exigir, log, puede, vigDefecto, type Quien } from './comun';
 import { tipoDoc } from './tipos';
 import { fmtCedula, vigencia } from './util';
+import { cabeceraCorreo } from '../marco/identidad';
 
 /**
  * Enviar al paciente: correo con el PDF adjunto y el enlace, WhatsApp (API si está
@@ -134,7 +135,7 @@ async function despachar(d: Doc, canal: CanalEnvio, destino: string, pdf: string
     const txt = render(await imCfg('im_envio_email_cuerpo'), v);
     let html = esc(txt).replace(/\n/g, '<br>');
     for (const u of [d.enlace, d.validar]) if (u) html = html.replaceAll(esc(u), `<a href="${esc(u)}">${esc(u)}</a>`);
-    html = `<div style="font-family:Arial,sans-serif;font-size:15px;line-height:1.55;color:#0f172a;max-width:560px"><div style="height:5px;background:${esc(d.T.color)};border-radius:3px;margin-bottom:14px"></div>${html}</div>`;
+    html = `<div style="font-family:Arial,sans-serif;font-size:15px;line-height:1.55;color:#0f172a;max-width:560px"><div style="height:5px;background:${esc(d.T.color)};border-radius:3px;margin-bottom:14px"></div>${await cabeceraCorreo()}${html}</div>`;
     const b = /^[A-Za-z0-9+/=]+$/.test(pdf) && (await on('im_envio_email_pdf')) ? Buffer.from(pdf, 'base64') : null;
     const adj = b && b.length > 100 && b.length < 8_000_000 && b.subarray(0, 5).toString() === '%PDF-' ? [{ filename: `${d.numero || `indicacion-${d.id}`}.pdf`, content: b, contentType: 'application/pdf' }] : [];
     const r = await correo(destino, d.paciente.nombre, render(await imCfg('im_envio_email_asunto'), v), html, txt, adj);

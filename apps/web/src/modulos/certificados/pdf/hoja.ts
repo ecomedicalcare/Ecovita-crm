@@ -25,9 +25,9 @@ const F = 'font-family:Arial,Helvetica,sans-serif; font-size:11px; color:#1e3a8a
 
 function cuerpoHtml(c: PdfCert) {
   const i = c.idioma, p = c.paciente, { html, tablaPac, docValor } = textoCertificado(c);
-  const logo = c.centro.logo_mostrar && logoEnGrupo('clinicos') ? urlArchivo(c.centro.logo || 'images/logoadmin.png') : null;
+  const logo = c.centro.logo_mostrar && logoEnGrupo('clinicos') ? c.centro.logo && urlArchivo(c.centro.logo) : null;
   // El certificado conserva su propio ancho del logo (por centro); de Identidad toma el interruptor y la posición.
-  const lg = partesMembrete(logo ? `<img src="${h(logo)}" style="width:${c.centro.logo_mm}mm; max-height:62px; object-fit:contain;" alt="Logo">` : '', 'padding:0 8px');
+  const lg = partesMembrete(logo ? `<img src="${h(logo)}" style="width:${c.centro.logo_mm}mm; max-height:62px; object-fit:contain;" alt="Logo">` : '', 'padding:7px 8px');
   const emp = c.empresa?.logo ? urlArchivo(c.empresa.logo) : null;
   const dr = diasRestantes(c.fecha_vencimiento), nombre = `${p.nombre} ${p.apellido}`.trim();
   const fila = (lbl: string, val: string, alt: boolean, strong = false) => `<tr${alt ? ' class="alt"' : ''}><td class="lbl">${h(lbl)}</td><td>${strong ? `<strong>${val}</strong>` : val}</td></tr>`;

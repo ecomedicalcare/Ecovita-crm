@@ -9,8 +9,8 @@ import { cfgBool, cfgNum, cfgTexto } from '../acceso/config';
  */
 export async function identidadDocs(): Promise<IdentidadDocs> {
   const al = await cfgTexto('clinic_logo_alinear', 'izquierda');
-  const grupos = {} as Record<GrupoLogo, boolean>;
-  for (const [g, [clave]] of Object.entries(GRUPOS_LOGO) as [GrupoLogo, (typeof GRUPOS_LOGO)[GrupoLogo]][]) grupos[g] = await cfgBool(clave, true);
+  const lista = Object.entries(GRUPOS_LOGO) as [GrupoLogo, (typeof GRUPOS_LOGO)[GrupoLogo]][];
+  const grupos = Object.fromEntries(await Promise.all(lista.map(async ([g, [clave]]) => [g, await cfgBool(clave, true)]))) as Record<GrupoLogo, boolean>;
   return {
     ancho: Math.round(await cfgNum('clinic_logo_width_mm', IDENTIDAD_DEF.ancho, 8, 60)),
     alto: Math.round(await cfgNum('clinic_logo_height_mm', IDENTIDAD_DEF.alto, 0, 40)),
@@ -34,10 +34,11 @@ const h = (s: string) => s.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;
  * pública de /api/publico/logo, porque Gmail y Outlook no muestran imágenes incrustadas como data URI. Sin dirección
  * pública (APP_URL) o con el grupo apagado, el correo sale sin logo.
  */
-export async function cabeceraCorreo(clinica: string): Promise<string> {
+export async function cabeceraCorreo(clinica = ''): Promise<string> {
   const base = env().APP_URL.replace(/\/$/, '');
   const ruta = (await logoDeGrupo('correos', 'clinic_icono_path')) || (await logoDeGrupo('correos'));
   if (!base || !ruta) return '';
+  const nombre = clinica || (await cfgTexto('clinic_nombre_com', '')) || (await cfgTexto('clinic_name', '')) || 'Ecognia';
   const src = `${base}/api/publico/logo?r=${encodeURIComponent(ruta)}`;
-  return `<table role="presentation" style="margin:0 auto 12px;border-collapse:collapse"><tr><td style="padding:0 10px 0 0;vertical-align:middle"><img src="${h(src)}" alt="" width="40" height="40" style="display:block;width:40px;height:40px;object-fit:contain;border-radius:8px"></td><td style="vertical-align:middle;font:bold 15px Arial,sans-serif;color:#1e293b">${h(clinica)}</td></tr></table>`;
+  return `<table role="presentation" style="margin:0 auto 12px;border-collapse:collapse"><tr><td style="padding:0 10px 0 0;vertical-align:middle"><img src="${h(src)}" alt="" width="40" height="40" style="display:block;width:40px;height:40px;object-fit:contain;border-radius:8px"></td><td style="vertical-align:middle;font:bold 15px Arial,sans-serif;color:#1e293b">${h(nombre)}</td></tr></table>`;
 }
