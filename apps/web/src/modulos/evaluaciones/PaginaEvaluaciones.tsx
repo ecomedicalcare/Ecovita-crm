@@ -85,14 +85,14 @@ export default function PaginaEvaluaciones() {
           <BotonIcono icono="ellipsis-vertical" etiqueta="Más opciones" onClick={(e) => abrirMenu(e.currentTarget, masivas)} />
         </div>
       </header>
+      <PestanasGoo className="em-tabs" etiqueta="Estado de la evaluación" activa={f.tab || 'todas'} onCambiar={(v) => poner({ tab: v })}
+        pestanas={PESTANAS.map((t) => ({ ...t, contador: pul?.tabs[t.valor] ? nf(pul.tabs[t.valor]) : undefined, aviso: t.valor === 'vencida' && pul?.tabs.vencida ? 'danger' as const : undefined }))} />
       <section className="ck-sec">
         <div className="ck-sec__head"><span className="ck-sec__ico"><Icono n="activity" /></span><h2>Pulso de evaluaciones</h2>
           <span className="ck-live" title="Se actualiza sola cada minuto"><span className="ck-live__dot" /><span>En vivo</span></span></div>
         {pulErr && !pul && <FalloLinea mensaje="No se pudo cargar el resumen" onReintentar={pulRe} />}
         <Pulso d={pul} hayEmpresas={op.empresas.length > 0} irTab={(t) => { poner({ tab: t }); irLista(); }} irEmpresa={(id) => { poner({ empresa: id }); irLista(); }} />
       </section>
-      <PestanasGoo className="em-tabs" etiqueta="Estado de la evaluación" activa={f.tab || 'todas'} onCambiar={(v) => poner({ tab: v })}
-        pestanas={PESTANAS.map((t) => ({ ...t, contador: pul?.tabs[t.valor] ? nf(pul.tabs[t.valor]) : undefined, aviso: t.valor === 'vencida' && pul?.tabs.vencida ? 'danger' as const : undefined }))} />
       <section className="ck-apilado" id="emLista">
         <FiltrosEval f={f} op={op} q={q} setQ={setQ} poner={poner} quitar={quitar} />
         <div className="ck-card ck-lista em-lista">

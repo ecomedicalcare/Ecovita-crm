@@ -5,7 +5,7 @@ import { AccionesCabecera, Boton, BotonEnlace, Icono, Interruptor, toast } from 
 import { useConsulta, useVista } from '@/lib/consulta';
 import { EnVivo } from '../pacientes/Seccion';
 import * as api from './api';
-import { Lista } from './Lista';
+import { Lista, SeccionesHc } from './Lista';
 import { Datalists } from './listas';
 import { ModalCrear, type PedidoCrear } from './ModalCrear';
 import { Hoy, Pulso } from './Pulso';
@@ -73,6 +73,7 @@ export function PaginaHistoria() {
           {perm?.consultar && <Boton variante="primary" icono="stethoscope" onClick={() => setCrear({ atender: true })}>Atender paciente</Boton>}
         </AccionesCabecera>
       </header>
+      <SeccionesHc f={f} poner={poner} d={lista.datos} />
 
       <section className="ck-sec">
         <div className="ck-sec__head">

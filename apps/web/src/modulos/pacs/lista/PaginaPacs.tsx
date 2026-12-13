@@ -100,14 +100,14 @@ export default function PaginaPacs() {
           <BotonIcono icono="ellipsis-vertical" etiqueta="Más opciones" onClick={(e) => abrirMenu(e.currentTarget, masivas)} />
         </div>
       </header>
+      <PestanasGoo className="px-tabs" etiqueta="Estado del estudio" activa={f.tab || 'todos'} onCambiar={(v) => poner({ tab: v })}
+        pestanas={PESTANAS.map((t) => ({ ...t, contador: pul?.tabs[t.valor as PestanaPacs] ? nf(pul.tabs[t.valor as PestanaPacs]) : undefined,
+          aviso: t.valor === 'completado' && pul?.kpi.por_informar ? 'warn' as const : undefined }))} />
       <section className="ck-sec">
         <div className="ck-sec__head"><span className="ck-sec__ico"><Icono n="activity" /></span><h2>Pulso del servicio</h2>
           <span className="ck-live" title="Se actualiza solo cada minuto"><span className="ck-live__dot" /><span>En vivo</span></span></div>
         <PulsoPacs d={pul} irTab={(t) => filtrar({ tab: t })} urgentes={() => filtrar({ urgente: true })} vigencia={(v) => filtrar({ vigencia: v })} medico={(id) => filtrar({ medico: id })} />
       </section>
-      <PestanasGoo className="px-tabs" etiqueta="Estado del estudio" activa={f.tab || 'todos'} onCambiar={(v) => poner({ tab: v })}
-        pestanas={PESTANAS.map((t) => ({ ...t, contador: pul?.tabs[t.valor as PestanaPacs] ? nf(pul.tabs[t.valor as PestanaPacs]) : undefined,
-          aviso: t.valor === 'completado' && pul?.kpi.por_informar ? 'warn' as const : undefined }))} />
       <section className="ck-apilado" id="pxLista">
         <FiltrosPacsUI f={f} op={op} q={q} setQ={setQ} poner={poner} quitar={quitar} />
         <div className="ck-card ck-lista px-lista">
