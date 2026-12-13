@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
-import { Boton, EstadoCarga, Icono, PestanasGoo, confirmar, toast } from '@/kit';
+import { AccionesCabecera, Boton, confirmar, EstadoCarga, Icono, PestanasGoo, toast } from '@/kit';
 import { api } from '@/lib/api';
 import { invalidar, useConsulta } from '@/lib/consulta';
 import { dinero } from '../api';
@@ -33,8 +33,8 @@ export default function PaginaEquipos() {
       <header className="ck-header">
         <div><h1 className="ck-title"><span className="ck-title__ico"><Icono n="cloud-off" /></span> Equipos sin conexión</h1>
           <p className="ck-sub">Los equipos del punto de venta que cobran sin internet y lo que van subiendo. Se actualiza solo.</p></div>
-        <div className="ck-actions"><Link className="ck-btn ck-btn--ghost" to="/ventas"><Icono n="arrow-left" /> Ventas</Link>
-          <Link className="ck-btn ck-btn--primary" to="/pos"><Icono n="shopping-cart" /> Abrir el POS</Link></div>
+        <AccionesCabecera celular={[{ ico: 'arrow-left', txt: 'Ventas', href: '/ventas' }]}><Link className="ck-btn ck-btn--ghost" to="/ventas"><Icono n="arrow-left" /> Ventas</Link>
+          <Link className="ck-btn ck-btn--primary" to="/pos"><Icono n="shopping-cart" /> Abrir el POS</Link></AccionesCabecera>
       </header>
       <EstadoCarga q={c}>{d && <>
         <PestanasGoo activa={tab} onCambiar={setTab} etiqueta="Secciones" pestanas={[

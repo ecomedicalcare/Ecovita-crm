@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
-import { Boton, Icono, Modal, confirmar, toast } from '@/kit';
+import { AccionesCabecera, Boton, confirmar, Icono, Modal, toast } from '@/kit';
 import { useConsulta } from '@/lib/consulta';
 import { enviar } from '../api';
 import { Formulario, type Previa } from './Formulario';
@@ -64,8 +64,8 @@ export default function PaginaPlantillasDl() {
     <div className="ck-page dlpl">
       <header className="ck-header"><div><h1 className="ck-title"><span className="ck-title__ico"><Icono n="file-signature" /></span> Plantillas de documentos legales</h1>
         <p className="ck-sub">Define el contenido de cada documento. Usa los tags <code>{'{{nombre}}'}</code>, <code>{'{{cedula}}'}</code>, etc. para variables dinámicas.</p></div>
-        <div className="ck-actions"><Link to="/medico-legales" className="ck-btn ck-btn--ghost"><Icono n="arrow-left" /> Volver</Link>
-          <Boton variante="primary" icono="plus" onClick={() => { setForm({ p: null }); window.scrollTo({ top: 0, behavior: 'smooth' }); }}>Nueva plantilla</Boton></div></header>
+        <AccionesCabecera celular={[{ ico: 'arrow-left', txt: 'Volver', href: '/medico-legales' }]}><Link to="/medico-legales" className="ck-btn ck-btn--ghost"><Icono n="arrow-left" /> Volver</Link>
+          <Boton variante="primary" icono="plus" onClick={() => { setForm({ p: null }); window.scrollTo({ top: 0, behavior: 'smooth' }); }}>Nueva plantilla</Boton></AccionesCabecera></header>
       {form && datos && <Formulario key={form.p?.id ?? 'nueva'} p={form.p} cfg={datos.cfg} cerrar={cerrarForm} guardado={() => { cerrarForm(); recargar(); }} previsualizar={setPrev} />}
       <section className="ck-card dlpl-lista"><div className="ck-tools"><span className="ck-count"><b>{lista.length}</b> plantilla(s) registrada(s)</span></div>
         {error && !datos ? <div className="ck-empty ck-empty--err"><div className="ck-empty__t">{String(error)}</div></div> : !datos ? <div className="eco-esqueleto" aria-busy="true"><i /><i /><i /></div>

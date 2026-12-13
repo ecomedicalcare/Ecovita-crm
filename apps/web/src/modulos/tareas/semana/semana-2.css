@@ -63,14 +63,12 @@
 .sm-rango-t b { display: block; font-weight: 700; animation: sm-rango .4s var(--sm-curva); }
 .sm-rango-t small { display: block; color: var(--ck-muted); font-weight: 500; font-size: .78rem; font-variant-numeric: tabular-nums; }
 @keyframes sm-rango { from { opacity: 0; transform: translateX(8px); } }
-.sm-vistas { margin-left: auto; flex: 0 1 26rem; min-width: 0; max-width: 100%; }
 .sm-wrap { min-width: 0; max-width: 100%; }
 
 /* pantallas estrechas: las columnas de la semana se desplazan de lado */
 @media (max-width: 640px) {
   .sm-raiz { --sm-horas-w: 46px; --sm-hora: 46px; }
   .sm-hora-txt { right: 5px; font-size: .62rem; }
-  .sm-vistas { flex: 1 1 100%; margin-left: 0; }
   .sm-viewport { overflow-x: auto; overflow-y: hidden; scroll-snap-type: x proximity; scrollbar-width: none; overscroll-behavior-x: contain; }
   .sm-viewport::-webkit-scrollbar { display: none; }
   .sm-viewport.is-trans { overflow: hidden; }

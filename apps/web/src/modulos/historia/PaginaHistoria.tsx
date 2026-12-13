@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useState } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import type { CitaHoyHc, FilaHc } from '@ecovita/shared';
-import { Boton, BotonEnlace, Icono, Interruptor, toast } from '@/kit';
+import { AccionesCabecera, Boton, BotonEnlace, Icono, Interruptor, toast } from '@/kit';
 import { useConsulta, useVista } from '@/lib/consulta';
 import { EnVivo } from '../pacientes/Seccion';
 import * as api from './api';
@@ -68,10 +68,10 @@ export function PaginaHistoria() {
             {op?.medico && <> Atiendes como <b>{op.medico.nombre}</b>.</>}
           </p>
         </div>
-        <div className="ck-actions">
+        <AccionesCabecera celular={[perm?.crear && { ico: 'folder-plus', txt: 'Nueva historia', fn: () => setCrear({}) }]}>
           {perm?.crear && <Boton icono="folder-plus" onClick={() => setCrear({})}>Nueva historia</Boton>}
           {perm?.consultar && <Boton variante="primary" icono="stethoscope" onClick={() => setCrear({ atender: true })}>Atender paciente</Boton>}
-        </div>
+        </AccionesCabecera>
       </header>
 
       <section className="ck-sec">

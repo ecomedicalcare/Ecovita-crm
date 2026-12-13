@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
-import { Boton, BotonIcono, Icono, confirmar, toast } from '@/kit';
+import { AccionesCabecera, Boton, BotonIcono, confirmar, Icono, toast } from '@/kit';
 import { imprimirCierreCaja } from './ticketCierre';
 import { useAuth } from '@/auth/AuthContext';
 import { useConsulta } from '@/lib/consulta';
@@ -33,8 +33,8 @@ export default function PaginaCaja() {
       <header className="ck-header">
         <div><h1 className="ck-title"><span className="ck-title__ico"><Icono n="banknote" /></span> Caja</h1>
           <p className="ck-sub">{c ? `Turno ${c.numero}${c.caja ? ` · ${c.caja}` : ''} abierto desde ${fh(c.abierta_en)}` : 'Abre tu turno para cobrar y ciérralo con el arqueo del efectivo.'}</p></div>
-        <div className="ck-actions"><Link className="ck-btn ck-btn--ghost" to="/ventas"><Icono n="arrow-left" /> Ventas</Link>
-          {c && opera && <Boton variante="primary" icono="lock" onClick={() => setCerrar(true)}>Cerrar turno</Boton>}</div>
+        <AccionesCabecera celular={[{ ico: 'arrow-left', txt: 'Ventas', href: '/ventas' }]}><Link className="ck-btn ck-btn--ghost" to="/ventas"><Icono n="arrow-left" /> Ventas</Link>
+          {c && opera && <Boton variante="primary" icono="lock" onClick={() => setCerrar(true)}>Cerrar turno</Boton>}</AccionesCabecera>
       </header>
       {!d ? <div className="eco-esqueleto" aria-busy="true"><i /><i /></div> : <>
         {!c ? <section className="ck-card ck-sec vt-sec cj-abrir" aria-label="Abrir turno">

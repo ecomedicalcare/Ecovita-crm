@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import type { Tarea } from '@ecovita/shared';
-import { Boton, BotonIcono, PestanasGoo } from '@/kit';
+import { Alternar, Boton, BotonIcono } from '@/kit';
 import { estadoVista, guardarVista } from '@/lib/consulta';
 import { DIAL, MES3, MESES, aDias, ahoraRd, deDias, diaSemana, isoDe, semanaIso } from './base';
 import type { Semana } from './motor';
@@ -85,8 +85,9 @@ export function Calendario({ tareas, cats, alAnio, alMotor, ...manos }: Props) {
           <BotonIcono icono="chevron-right" etiqueta="Siguiente (Av Pág)" title="Siguiente (Av Pág)" onClick={() => paso(1)} />
         </div>
         <div className="sm-rango-t" aria-live="polite"><b key={`${vista}-${f.y}-${f.m}`}>{vista === 'year' ? f.y : `${MESES[f.m - 1]} ${f.y}`}</b><small key={rango}>{rango}</small></div>
-        <PestanasGoo className="sm-vistas" etiqueta="Vista del calendario" activa={vista} onCambiar={(v) => cambiarVista(v as VistaCal)}
-          pestanas={VISTAS.map(([v, l, ico]) => ({ valor: v, etiqueta: l, icono: ico }))} />
+        {/* Vistas del mismo contenido: Alternar, no pestañas, así no salen como rejilla de secciones (app-7 P2, Carlos 13-dic-2026) */}
+        <Alternar className="ml-auto max-w-full max-sm:ml-0" etiqueta="Vista del calendario" valor={vista} onCambiar={(v) => cambiarVista(v as VistaCal)}
+          opciones={VISTAS.map(([v, l, ico]) => ({ valor: v, etiqueta: l, icono: ico }))} />
       </div>
       {(vista === 'day' || vista === 'week') && (
         <VistaSemana key={vista} ndias={vista === 'day' ? 1 : 7} inicio={inicio} tareas={tareas} cats={cats} manos={manos}

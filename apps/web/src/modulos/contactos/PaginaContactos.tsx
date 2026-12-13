@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { VISTAS_CONTACTOS, type Contacto, type VistaContactos } from '@ecovita/shared';
-import { Boton, Cifras, Icono, Paginacion, PestanasGoo, confirmar, nf, toast } from '@/kit';
+import { AccionesCabecera, Boton, Cifras, confirmar, Icono, nf, Paginacion, PestanasGoo, toast } from '@/kit';
 import { useAuth } from '@/auth/AuthContext';
 import { useConsulta } from '@/lib/consulta';
 import * as api from './api';
@@ -42,10 +42,10 @@ export default function PaginaContactos() {
       <header className="ck-header">
         <div><h1 className="ck-title"><span className="ck-title__ico"><Icono n="contact" /></span> Contactos</h1>
           <p className="ck-sub">Clientes y proveedores en un solo lugar: los usan Ventas, Compras, Inventario y Tesorería.</p></div>
-        <div className="ck-actions">
+        <AccionesCabecera celular={[editable && !!d?.empresasSinVincular && { ico: 'building-2', txt: `Traer ${nf(d.empresasSinVincular)} empresa${d.empresasSinVincular === 1 ? '' : 's'}`, fn: () => void importar() }]}>
           {editable && !!d?.empresasSinVincular && <Boton icono="building-2" onClick={() => void importar()}>Traer {nf(d.empresasSinVincular)} empresa{d.empresasSinVincular === 1 ? '' : 's'}</Boton>}
           {editable && <Boton variante="primary" icono="plus" onClick={() => { setForm({}); urlSet({ nuevo: 1 }); }}>Nuevo contacto</Boton>}
-        </div>
+        </AccionesCabecera>
       </header>
       <Cifras cifras={([['contact', 'Activos', v?.todos], ['user-check', 'Clientes', v?.clientes], ['truck', 'Proveedores', v?.proveedores], ['archive', 'Inactivos', v?.inactivos]] as const)
         .map(([icono, etiqueta, n]) => ({ icono, etiqueta, valor: n === undefined ? '—' : nf(n) }))} />

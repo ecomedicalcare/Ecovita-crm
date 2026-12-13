@@ -54,7 +54,21 @@ export const ICONO_SECCIONES =
 /**
  * Clases que pone el marco en <main> (app-7): solo en el celular, las secciones suben bajo el encabezado de la página y
  * su título grande queda solo para lectores de pantalla, porque la barra de arriba ya muestra el ícono y el nombre del
- * módulo (F4). Si el contenedor no era `ck-apilado`, pasa a columna con 16 px entre bloques y sin márgenes sueltos (con `!`, porque el CSS viejo de cada página no tiene capa).
+ * módulo (F4). En la página raíz de cada módulo, tenga o no secciones, su h1 también queda solo para lectores (P3,
+ * Carlos 13-dic-2026: un solo título en todo el celular). Si el contenedor no era `ck-apilado`, pasa a columna con 16 px entre bloques y sin márgenes sueltos (con `!`, porque el CSS viejo de cada página no tiene capa).
  */
 export const ORDEN_CELULAR =
-  'max-md:[&_[data-sec-padre]]:flex max-md:[&_[data-sec-padre]]:flex-col max-md:[&_[data-sec-padre]:not(.ck-apilado)]:gap-4 max-md:[&_[data-sec-padre]:not(.ck-apilado)>*]:my-0! max-md:[&_[data-sec-cab]]:mb-0! max-md:[&_[data-sec-cab]_.ck-header]:mb-0! max-md:[&_[data-sec-cab]]:-order-2 max-md:[&_[data-sec-raiz]]:-order-1 max-md:[&_[data-sec-cab]_h1]:sr-only max-md:[&_[data-sec-ico]]:hidden!';
+  'max-md:[&_[data-sec-padre]]:flex max-md:[&_[data-sec-padre]]:flex-col max-md:[&_[data-sec-padre]:not(.ck-apilado)]:gap-4 max-md:[&_[data-sec-padre]:not(.ck-apilado)>*]:my-0! max-md:[&_[data-sec-cab]]:mb-0! max-md:[&_[data-sec-cab]_.ck-header]:mb-0! max-md:[&_[data-sec-cab]]:-order-2 max-md:[&_[data-sec-raiz]]:-order-1 max-md:[&_[data-sec-cab]_h1]:sr-only max-md:[&_[data-sec-ico]]:hidden! max-md:[&[data-raiz]_.ck-header_h1.ck-title]:sr-only';
+
+/**
+ * Rejilla con más de 8 secciones (app-7 P5, Carlos 13-dic-2026): se ven 7 y la octava celda es «Más», que abre el resto en
+ * el menú del kit. La activa siempre queda a la vista: si está entre las escondidas, toma el lugar de la séptima.
+ */
+export const MAX_SECCIONES = 8;
+export function repartir<T extends { valor: string }>(pestanas: T[], activa: string, secciones: boolean): { visibles: T[]; resto: T[] } {
+  if (!secciones || pestanas.length <= MAX_SECCIONES) return { visibles: pestanas, resto: [] };
+  const visibles = pestanas.slice(0, MAX_SECCIONES - 1);
+  const act = pestanas.find((p) => p.valor === activa);
+  if (act && !visibles.includes(act)) visibles[visibles.length - 1] = act;
+  return { visibles, resto: pestanas.filter((p) => !visibles.includes(p)) };
+}

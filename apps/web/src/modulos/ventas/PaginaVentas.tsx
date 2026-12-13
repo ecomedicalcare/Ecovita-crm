@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { estadoVenta, VISTAS_VENTAS, type VistaVentas } from '@ecovita/shared';
-import { Icono, Paginacion, PestanasGoo, PulsoDinero } from '@/kit';
+import { AccionesCabecera, Icono, Paginacion, PestanasGoo, PulsoDinero } from '@/kit';
 import { useAuth } from '@/auth/AuthContext';
 import { useConsulta } from '@/lib/consulta';
 import * as api from './api';
@@ -26,12 +26,14 @@ export default function PaginaVentas() {
       <header className="ck-header">
         <div><h1 className="ck-title"><span className="ck-title__ico"><Icono n="receipt-text" /></span> Ventas y facturación</h1>
           <p className="ck-sub">Facturas con su comprobante fiscal, cotizaciones y cobros, en un solo lugar.</p></div>
-        {puede('puede_crear_facturas') && <div className="ck-actions">
+        {puede('puede_crear_facturas') && <AccionesCabecera celular={[
+          { ico: 'shopping-cart', txt: 'POS', href: '/pos' }, { ico: 'cloud-off', txt: 'Equipos', href: '/ventas/equipos' },
+          { ico: 'banknote', txt: 'Caja', href: '/ventas/caja' }, { ico: 'file-pen-line', txt: 'Cotización', href: '/ventas/nueva?tipo=cotizacion' }]}>
           <Link className="ck-btn ck-btn--ghost" to="/pos"><Icono n="shopping-cart" /> POS</Link>
           <Link className="ck-btn ck-btn--ghost" to="/ventas/equipos"><Icono n="cloud-off" /> Equipos</Link>
           <Link className="ck-btn ck-btn--ghost" to="/ventas/caja"><Icono n="banknote" /> Caja</Link>
           <Link className="ck-btn ck-btn--ghost" to="/ventas/nueva?tipo=cotizacion"><Icono n="file-pen-line" /> Cotización</Link>
-          <Link className="ck-btn ck-btn--primary" to="/ventas/nueva"><Icono n="plus" /> Nueva factura</Link></div>}
+          <Link className="ck-btn ck-btn--primary" to="/ventas/nueva"><Icono n="plus" /> Nueva factura</Link></AccionesCabecera>}
       </header>
       <PulsoDinero celdas={d?.celdas} etiqueta="Ventas de este mes" error={error} />
       <section className="ck-sec"><div className="ck-search"><Icono n="search" /><input className="ck-input" value={q} placeholder="Buscar por cliente, número, NCF o RNC" aria-label="Buscar documentos" onChange={(e) => setQ(e.target.value)} /></div></section>

@@ -2,7 +2,7 @@ import { filasPreferidas } from '@/lib/filasPreferidas';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import { FILTROS_ITEM0, ORDENES_ITEM, VISTAS_ITEM, type FiltrosItem, type ItemCat, type VistaItem } from '@ecovita/shared';
-import { Boton, BotonIcono, Icono, Paginacion, PestanasGoo, abrirMenu, confirmar, nf, toast } from '@/kit';
+import { abrirMenu, AccionesCabecera, Boton, BotonIcono, confirmar, Icono, nf, Paginacion, PestanasGoo, toast } from '@/kit';
 import { useConsulta } from '@/lib/consulta';
 import * as api from './api';
 import { FiltrosItems, type PonerItem } from './Filtros';
@@ -88,12 +88,11 @@ export default function PaginaItems() {
       <header className="ck-header">
         <div><h1 className="ck-title"><span className="ck-title__ico"><Icono n="layers" /></span> Ítems</h1>
           <p className="ck-sub">Catálogo maestro de servicios médicos e inventario facturable: precios, ITBIS, duración en la agenda y stock.</p></div>
-        <div className="ck-actions">
+        <AccionesCabecera mas={mas} etiquetaMas="Más opciones" celular={[{ ico: 'repeat', txt: 'Cambios masivos', fn: () => nav('/item/masivos') }]}>
           {p?.editar && <Boton variante="ghost" icono="trash-2" onClick={() => setPap(true)}>Papelera{pul?.n.papelera ? <span className="it-badge">{nf(pul.n.papelera)}</span> : null}</Boton>}
           <Boton variante="ghost" icono="repeat" onClick={() => nav('/item/masivos')}>Cambios masivos</Boton>
           {p?.crear && <Boton variante="primary" icono="plus" onClick={() => nav('/item/nuevo')}>Nuevo ítem</Boton>}
-          <BotonIcono icono="ellipsis-vertical" etiqueta="Más opciones" onClick={(e) => abrirMenu(e.currentTarget, mas)} />
-        </div>
+        </AccionesCabecera>
       </header>
       <section className="ck-sec">
         <div className="ck-sec__head"><span className="ck-sec__ico"><Icono n="activity" /></span><h2>Pulso del catálogo</h2></div>

@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState, type ReactElement } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { RANGOS_REP, TABS_REP, type DatosRep, type RangoRep, type TabRep } from '@ecovita/shared';
-import { BotonIcono, Boton, Contador, Icono, PestanasGoo, abrirMenu, toast } from '@/kit';
+import { AccionesCabecera, type ItemMenu, Boton, BotonIcono, Contador, Icono, PestanasGoo, toast } from '@/kit';
 import { useAuth } from '@/auth/AuthContext';
 import { useConsulta } from '@/lib/consulta';
 import * as api from './api';
@@ -45,9 +45,9 @@ export default function PaginaReportes() {
   }, [imprimir]);
   const pdf = () => { if (!d) return; void api.pdfLog(d.rango.etiqueta).catch(() => undefined); setImprimir(true); };
   const excel = async () => { try { await excelReportes(await api.excel(f)); toast('ok', 'Excel generado.'); } catch (e) { toast('error', (e as Error).message); } };
-  const menu = (el: HTMLElement) => abrirMenu(el, [P?.excel && { txt: 'Exportar Excel', ico: 'file-spreadsheet', fn: () => void excel() }, P?.pdf && { txt: 'Exportar PDF', ico: 'file-down', fn: pdf },
+  const menu: ItemMenu[] = [P?.excel && { txt: 'Exportar Excel', ico: 'file-spreadsheet', fn: () => void excel() }, P?.pdf && { txt: 'Exportar PDF', ico: 'file-down', fn: pdf },
     { txt: 'Actualizar datos', ico: 'refresh-cw', fn: recargar }, { txt: 'Imprimir esta pestaña', ico: 'printer', fn: () => window.print() },
-    puede('puede_ver_contabilidad') && '-', puede('puede_ver_contabilidad') && { txt: 'Contabilidad', ico: 'calculator', href: '/contabilidad' }]);
+    puede('puede_ver_contabilidad') && '-', puede('puede_ver_contabilidad') && { txt: 'Contabilidad', ico: 'calculator', href: '/contabilidad' }];
   const K = d?.kpis, pulso: [string, string, string, TabRep, number | undefined, boolean][] = [
     ['citas', 'calendar-days', 'Citas agendadas', 'citas', K?.citas?.v, false], ['completadas', 'circle-check-big', 'Pacientes atendidos', 'citas', K?.completadas?.v, false],
     P?.finanzas ? ['ingresos', 'hand-coins', 'Ingresos cobrados', 'finanzas', K?.ingresos?.v, true] : ['asistencia', 'activity', 'Asistencia', 'citas', K?.asistencia?.v, false],
@@ -58,12 +58,11 @@ export default function PaginaReportes() {
       <header className="ck-header">
         <div><h1 className="ck-title"><span className="ck-title__ico"><Icono n="chart-no-axes-combined" /></span> Reportes</h1>
           <p className="ck-sub">{d ? <>{d.rango.etiqueta} · comparado con {dmy(d.rango.prev_desde)} – {dmy(d.rango.prev_hasta)}</> : 'Cargando período…'}</p></div>
-        <div className="ck-actions">
+        <AccionesCabecera celular={[]} mas={menu}>
           <BotonIcono icono="refresh-cw" etiqueta="Actualizar datos" onClick={recargar} />
           {P?.excel && <Boton variante={P.pdf ? 'ghost' : 'primary'} icono="file-spreadsheet" className="rp-ocultar-sm" onClick={() => void excel()}>Excel</Boton>}
           {P?.pdf && <Boton variante="primary" icono="file-down" onClick={pdf}>Exportar PDF</Boton>}
-          <BotonIcono icono="ellipsis" etiqueta="Más acciones" onClick={(e) => menu(e.currentTarget)} />
-        </div>
+        </AccionesCabecera>
       </header>
 
       <section ref={pulsoRef} className="ck-card ck-pulse rp-pulso" aria-label="Pulso del período" aria-live="polite">

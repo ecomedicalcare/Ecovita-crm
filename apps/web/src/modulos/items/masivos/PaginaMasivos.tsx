@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import { FILTROS_ITEM0, type FiltrosItem, type ItemCat } from '@ecovita/shared';
-import { Boton, Icono, Paginacion, confirmar, nf, toast } from '@/kit';
+import { AccionesCabecera, Boton, confirmar, Icono, nf, Paginacion, toast } from '@/kit';
 import { useConsulta } from '@/lib/consulta';
 import { CLAVE_OPC, claveLista, enviar, lista, opciones } from '../api';
 import { FiltrosItems } from '../Filtros';
@@ -60,9 +60,10 @@ export default function PaginaMasivos() {
       <header className="ck-header">
         <div><h1 className="ck-title"><span className="ck-title__ico"><Icono n="repeat" /></span> Cambios masivos</h1>
           <p className="ck-sub">Edita varios ítems a la vez en la tabla o por Excel: nombre, clasificación, unidad, precio y estatus.</p></div>
-        <div className="ck-actions"><Link to="/item" className="ck-btn ck-btn--ghost"><Icono n="arrow-left" /> Volver al catálogo</Link>
+        <AccionesCabecera celular={[{ ico: 'arrow-left', txt: 'Volver al catálogo', href: '/item' },
+          { ico: 'file-spreadsheet', txt: 'Exportar a Excel', fn: () => void exportarExcel(f).then((x) => toast('ok', `Excel con ${x} ítem(s).`)).catch((x) => toast('error', err(x))) }]}><Link to="/item" className="ck-btn ck-btn--ghost"><Icono n="arrow-left" /> Volver al catálogo</Link>
           <Boton variante="ghost" icono="file-spreadsheet" onClick={() => void exportarExcel(f).then((x) => toast('ok', `Excel con ${x} ítem(s).`)).catch((x) => toast('error', err(x)))}>Exportar a Excel</Boton>
-          {puede && <Boton variante="soft" icono="file-up" onClick={() => setImp(true)}>Importar cambios</Boton>}</div>
+          {puede && <Boton variante="soft" icono="file-up" data-principal="" onClick={() => setImp(true)}>Importar cambios</Boton>}</AccionesCabecera>
       </header>
       <FiltrosItems f={f} op={op} q={q} setQ={setQ} poner={poner} quitar={() => { setQ(''); setSp(new URLSearchParams(), { replace: true }); }} />
       {op && puede && d && d.items.length > 0 && <AplicarPagina op={op} n={d.items.length} aplicar={aplicar} />}

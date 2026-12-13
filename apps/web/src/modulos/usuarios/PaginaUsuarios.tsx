@@ -1,7 +1,7 @@
 import { useCallback, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import type { AccionUsuario, FilaUsuario, ListaUsuarios as Datos } from '@ecovita/shared';
-import { Boton, BotonEnlace, Icono, PestanasGoo, confirmar, toast, type PestanaGoo } from '@/kit';
+import { AccionesCabecera, Boton, BotonEnlace, confirmar, Icono, PestanasGoo, toast, type PestanaGoo } from '@/kit';
 import { invalidar, useConsulta, useVista } from '@/lib/consulta';
 import * as api from './api';
 import { ACENTO } from './formato';
@@ -91,10 +91,10 @@ export function PaginaUsuarios() {
           <h1 className="ck-title"><span className="ck-title__ico"><Icono n="users-round" /></span> Gestión de usuarios</h1>
           <p className="ck-sub">Quién tiene acceso, con qué rol y qué tan protegida está cada cuenta. Solo el superadministrador ve esta pantalla.</p>
         </div>
-        <div className="ck-actions">
+        <AccionesCabecera celular={[{ ico: 'shield-half', txt: 'Reglas de seguridad', href: '/configuracion/seguridad?s=seguridad' }]}>
           <BotonEnlace icono="shield-half" href="/configuracion/seguridad?s=seguridad">Reglas de seguridad</BotonEnlace>
           <Boton variante="primary" icono="user-plus" onClick={() => setModal({ abierto: true, editando: null })}>Nuevo usuario</Boton>
-        </div>
+        </AccionesCabecera>
       </header>
 
       {s ? <Kpis s={s} registroPublico={d.registroPublico} irSolicitudes={() => setTab('solicitudes')} /> : <div className="eco-esqueleto" aria-busy="true"><i /><i /></div>}

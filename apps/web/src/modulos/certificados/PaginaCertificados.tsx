@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
-import { Boton, BotonEnlace, BotonIcono, Icono, Paginacion, PestanasGoo, abrirMenu, nf, toast, EstadoCarga } from '@/kit';
+import { abrirMenu, AccionesCabecera, Boton, BotonEnlace, BotonIcono, EstadoCarga, Icono, nf, Paginacion, PestanasGoo, toast } from '@/kit';
 import { descargarArchivo } from '@/lib/api';
 import { useConsulta } from '@/lib/consulta';
 import * as api from './api';
@@ -62,17 +62,16 @@ export default function PaginaCertificados() {
       <header className="ck-header">
         <div><h1 className="ck-title"><span className="ck-title__ico"><Icono n="scroll-text" /></span> Certificados médicos</h1>
           <p className="ck-sub">Emisión, envío y validación por QR de certificados escolares, laborales, de viaje, aptitud física y buena salud.</p></div>
-        <div className="ck-actions">
+        <AccionesCabecera etiquetaMas="Más opciones" celular={[]} mas={[
+          { ico: 'chart-column', txt: 'Dashboard', fn: abrirDashboard },
+          { ico: 'sheet', txt: 'Exportar CSV del filtro', fn: csv },
+          { ico: 'package', txt: 'Descarga masiva ZIP…', fn: () => abrirZip(null) },
+          p.editar && { ico: 'layout-template', txt: 'Plantillas de texto', href: '/certificados/plantillas' },
+          p.eliminar && '-',
+          p.eliminar && { ico: 'trash-2', txt: 'Eliminar los de esta página…', danger: true, fn: borrarPagina }]}>
           {p.editar && <BotonEnlace href="/certificados/plantillas" variante="ghost" icono="layout-template">Plantillas</BotonEnlace>}
           {p.crear && <Boton variante="primary" icono="plus" onClick={() => abrirCert({ modo: 'nuevo' })}>Nuevo certificado</Boton>}
-          <BotonIcono icono="ellipsis-vertical" etiqueta="Más opciones" onClick={(e) => abrirMenu(e.currentTarget, [
-            { ico: 'chart-column', txt: 'Dashboard', fn: abrirDashboard },
-            { ico: 'sheet', txt: 'Exportar CSV del filtro', fn: csv },
-            { ico: 'package', txt: 'Descarga masiva ZIP…', fn: () => abrirZip(null) },
-            p.editar && { ico: 'layout-template', txt: 'Plantillas de texto', href: '/certificados/plantillas' },
-            p.eliminar && '-',
-            p.eliminar && { ico: 'trash-2', txt: 'Eliminar los de esta página…', danger: true, fn: borrarPagina }])} />
-        </div>
+        </AccionesCabecera>
       </header>
       <section className="ck-sec">
         <div className="ck-sec__head"><span className="ck-sec__ico"><Icono n="activity" /></span><h2>Pulso de certificados</h2></div>

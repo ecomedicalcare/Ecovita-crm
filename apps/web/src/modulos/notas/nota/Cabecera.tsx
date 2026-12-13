@@ -1,6 +1,6 @@
 import { Link } from 'react-router-dom';
 import type { OrigenNotaInfo } from '@ecovita/shared';
-import { Icono } from '@/kit';
+import { AccionesCabecera, Icono } from '@/kit';
 import { rutaHc } from '../../historia/rutas';
 import * as api from './api';
 
@@ -20,12 +20,14 @@ export function Cabecera({ o, titulo, ico, nota, extra }: { o: OrigenNotaInfo; t
             <span className="nt-ctx__c"><Icono n={o.origen === 'evaluacion' ? 'stethoscope' : 'dna'} /> {o.origen === 'evaluacion' ? 'Evaluación' : 'Consulta HC'} <b>{o.codigo}</b></span>
             {nota}
           </div></div>
-        <div className="ck-actions">
+        <AccionesCabecera celular={[{ ico: 'arrow-left', txt: 'Notas de evolución', href: api.rutas.lista },
+          o.origen === 'evaluacion' ? { ico: 'stethoscope', txt: 'Evaluación médica', href: api.rutas.evaluacion(o.id) }
+            : { ico: 'dna', txt: 'Historia clínica', href: rutaHc(o.historia_id, o.paciente.id, { consulta: o.id }) }]}>
           <Link className="ck-btn ck-btn--ghost" to={api.rutas.lista}><Icono n="arrow-left" /> Notas de evolución</Link>
           {o.origen === 'evaluacion' ? <Link className="ck-btn ck-btn--ghost" to={api.rutas.evaluacion(o.id)}><Icono n="stethoscope" /> Evaluación médica</Link>
             : <Link className="ck-btn ck-btn--ghost" to={rutaHc(o.historia_id, o.paciente.id, { consulta: o.id })}><Icono n="dna" /> Historia clínica</Link>}
           {extra}
-        </div>
+        </AccionesCabecera>
       </header>
     </>
   );

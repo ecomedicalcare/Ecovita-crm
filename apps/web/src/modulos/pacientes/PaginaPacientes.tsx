@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import type { FilaPaciente, FiltrosPacientes } from '@ecovita/shared';
 import { Link, useNavigate } from 'react-router-dom';
-import { Boton, FranjaResumen, Icono, confirmar, money, nf, toast } from '@/kit';
+import { AccionesCabecera, Boton, confirmar, FranjaResumen, Icono, money, nf, toast } from '@/kit';
 import { useAuth } from '@/auth/AuthContext';
 import { invalidar, useConsulta, useVista } from '@/lib/consulta';
 import * as api from './api';
@@ -97,10 +97,10 @@ export function PaginaPacientes() {
           <h1 className="ck-title"><span className="ck-title__ico"><Icono n="users-round" /></span> Pacientes</h1>
           <p className="ck-sub">El corazón de la clínica: cada expediente, su historia y lo que necesita atención hoy.</p>
         </div>
-        <div className="ck-actions">
+        <AccionesCabecera celular={[puede.crear && { ico: 'file-plus-2', txt: 'Registrar con formulario completo', href: '/pacientes/nuevo' }]}>
           {puede.crear && <Link to="/pacientes/nuevo" className="ck-btn ck-btn--ghost"><Icono n="file-plus-2" /> Registrar con formulario completo</Link>}
           {puede.crear && <Boton variante="primary" icono="zap" onClick={() => setNuevo(true)}>Nuevo paciente</Boton>}
-        </div>
+        </AccionesCabecera>
       </header>
 
       <FranjaResumen titulo="Pulso de los pacientes" meta={<EnVivo desde={sync} />} cifras={[

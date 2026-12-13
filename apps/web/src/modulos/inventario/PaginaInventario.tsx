@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { FILTROS_INV0, ORDENES_INV, VISTAS_INV, type ArticuloInv, type FiltrosInv, type OrdenCompraDet, type VistaInv } from '@ecovita/shared';
-import { Boton, BotonIcono, FranjaResumen, Icono, Paginacion, PestanasGoo, abrirMenu, nf, toast, type ItemMenu } from '@/kit';
+import { abrirMenu, AccionesCabecera, Boton, BotonIcono, FranjaResumen, Icono, nf, Paginacion, PestanasGoo, toast, type ItemMenu } from '@/kit';
 import { useConsulta } from '@/lib/consulta';
 import * as api from './api';
 import { eliminar, estatus, revertir } from './acciones';
@@ -102,14 +102,17 @@ export default function PaginaInventario() {
       <header className="ck-header">
         <div><h1 className="ck-title"><span className="ck-title__ico"><Icono n="warehouse" /></span> Inventario médico</h1>
           <p className="ck-sub">Insumos, contrastes y materiales del centro: existencias, kardex, entradas y salidas con comprobante, conteo físico y reportes.</p></div>
-        <div className="ck-actions">
+        <AccionesCabecera mas={mas} etiquetaMas="Más opciones" celular={[
+          { ico: 'file-chart-column', txt: 'Reportes', fn: () => setRep({}) },
+          p.mover && { ico: 'clipboard-check', txt: 'Conteo físico', fn: () => setConteo(true) },
+          p.mover && { ico: 'package-minus', txt: 'Salida', fn: () => setMov({ tipo: 'salida' }) },
+          p.mover && { ico: 'package-plus', txt: 'Entrada', fn: () => setMov({ tipo: 'entrada' }) }]}>
           <Boton variante="ghost" icono="file-chart-column" onClick={() => setRep({})}>Reportes</Boton>
           {p.mover && <Boton variante="ghost" icono="clipboard-check" onClick={() => setConteo(true)}>Conteo físico</Boton>}
           {p.mover && <Boton variante="soft" icono="package-minus" className="iv-btn-salida" onClick={() => setMov({ tipo: 'salida' })}>Salida</Boton>}
           {p.mover && <Boton variante="soft" icono="package-plus" className="iv-btn-entrada" onClick={() => setMov({ tipo: 'entrada' })}>Entrada</Boton>}
           {p.editar && <Boton variante="primary" icono="plus" onClick={() => setArt({})}>Nuevo artículo</Boton>}
-          <BotonIcono icono="ellipsis-vertical" etiqueta="Más opciones" onClick={(e) => abrirMenu(e.currentTarget, mas)} />
-        </div>
+        </AccionesCabecera>
       </header>
       <FranjaResumen titulo="Pulso del inventario" cifras={cifrasInv(r, (v) => { poner({ vista: v }); irLista(); })}
         meta={<span className="ck-live" title="Se actualiza solo cada 30 segundos"><span className="ck-live__dot" /><span>En vivo</span></span>}>
