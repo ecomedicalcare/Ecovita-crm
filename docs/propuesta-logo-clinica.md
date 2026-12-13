@@ -2,7 +2,10 @@
 
 Pedido de Carlos (12-dic-2026): quitar la opción de subir logo para el CRM. El logo de la clínica solo va en lo que la
 clínica entrega o publica: recetas, documentos legales, página de reserva, etc. El marco del CRM (menú, encabezado,
-login) es siempre Ecognia, porque Ecognia se va a vender como CRM. **Estado: aprobada; L1–L3 decididos (13-dic). logo-1 y logo-2 hechas; sigue logo-3.**
+login) es siempre Ecognia, porque Ecognia se va a vender como CRM. **Estado: aprobada; L1–L3 decididos (13-dic). logo-1 y logo-2 hechas; sigue logo-3.** Decidido el 13-dic (Carlos: «como en
+los CRM modernos»): los logos tienen una sola fuente, Mi empresa › Identidad en documentos, con el permiso de la
+clínica; la migración 100 pasó el logo propio de la TV al de fondos oscuros, y en Turnos solo se ve (el enlace sale a
+quien puede cambiarlo; ocultarlo de la TV = «Solo el nombre» en Encabezado).
 
 ## 1. Hoy
 

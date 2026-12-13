@@ -5,7 +5,7 @@ import { papel } from '../agenda/impresos';
 import { cerradoAhora } from '../agenda/tv/horario';
 import { crearEnlaceTv, llamadoPrueba } from '../agenda/tv/enlace';
 import { imgPara } from '../docmed/archivo';
-import { err, exigirCfg, s, type Quien } from './comun';
+import { cfgPuede, err, exigirCfg, s, type Quien } from './comun';
 import { ponerCfg, type FilaCfg } from './escribir';
 
 /**
@@ -26,7 +26,7 @@ export async function leerTurnos(q: Quien): Promise<DatosTurnos> {
   a.tv_voz_velocidad = Math.max(0.7, Math.min(1.3, Number(await cfgTexto('tv_voz_velocidad', '0.9')) || 0.9));
   const p = await papel(), c = await cerradoAhora().catch(() => null);
   return {
-    ajustes: a as AjustesTurnos, logo: (await logoOscuro()) || null, token: (await cfgTexto('tv_token', '')).trim() || null,
+    ajustes: a as AjustesTurnos, logo: (await logoOscuro()) || null, token: (await cfgTexto('tv_token', '')).trim() || null, puedeLogo: cfgPuede(q, 'clinica'),
     papel: { clinica: p.clinica, rnc: p.rnc, direccion: p.direccion, telefono: p.telefono, logo: p.logo }, abre: c?.abre ?? null,
   };
 }
@@ -58,11 +58,11 @@ export async function guardarTurnos(q: Quien, i: Record<string, unknown>, p: Pet
 
 /**
  * El logo de la TV ya no se sube aquí (logo-2, Carlos 13-dic-2026): es el «logo para fondos oscuros» de Mi empresa ›
- * Identidad en documentos. Se muestra el que usará la pantalla, en el mismo orden que agenda/tv/estado.ts: oscuro → el de
- * la TV de antes → el principal.
+ * Identidad en documentos. Se muestra el que usará la pantalla, en el mismo orden que agenda/tv/estado.ts: oscuro → principal.
+ * Lo cambia quien configura Mi empresa (puedeLogo), como el Brand Kit de los CRM: una sola fuente para todo.
  */
 async function logoOscuro() {
-  for (const k of ['clinic_logo_white_path', 'tv_logo_path', 'clinic_logo_path']) { const r = await imgPara((await cfgTexto(k, '')).trim()); if (r) return r; }
+  for (const k of ['clinic_logo_white_path', 'clinic_logo_path']) { const r = await imgPara((await cfgTexto(k, '')).trim()); if (r) return r; }
   return null;
 }
 
