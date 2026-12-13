@@ -7,6 +7,7 @@ import { correoCertHtml, rellenar } from '@ecovita/shared';
 import { plantillaCorreo, variables } from './apostilla';
 import { err, exigir, log, puede, type Quien } from './comun';
 import { exigirEntregaCert } from './emision';
+import { cabeceraCorreo } from '../marco/identidad';
 
 /**
  * Envío del certificado (enviarCorreoConCertificado / enviarWhatsAppConCertificado): correo con el PDF adjunto (lo arma el
@@ -37,7 +38,7 @@ export async function enviar(q: Quien, i: I, p: Peticion, origen: string) {
     if (!b || b.length < 500 || b.length > 8_000_000 || b.subarray(0, 5).toString() !== '%PDF-') throw err('No se pudo preparar el PDF del certificado.');
     // Plantilla de Plantillas › Certificados (antes el texto estaba fijo en el código)
     const pl = await plantillaCorreo(), v = await variables(c, origen);
-    const x = await correo(destino, v.paciente, rellenar(pl.asunto, v), correoCertHtml(pl.cuerpo, v, false), `${rellenar(pl.cuerpo, v)}\n\n${v.enlace}`,
+    const x = await correo(destino, v.paciente, rellenar(pl.asunto, v), `${await cabeceraCorreo()}${correoCertHtml(pl.cuerpo, v, false)}`, `${rellenar(pl.cuerpo, v)}\n\n${v.enlace}`,
       [{ filename: `Certificado_${c.n}.pdf`, content: b, contentType: 'application/pdf' }]);
     r = x.ok ? { ok: true, msg: `Certificado enviado a ${destino}`, detalle: 'Enviado correctamente' } : { ok: false, msg: `Error al enviar: ${x.error ?? 'error'}`, detalle: x.error ?? 'error' };
   } else {

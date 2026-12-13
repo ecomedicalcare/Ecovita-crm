@@ -3,6 +3,7 @@ export * from './auth.js';
 export * from './pacientes.js';
 export * from './http.js';
 export * from './validaciones.js';
+export * from './identidad.js';
 export * from './menu.generado.js';
 export * from './menu-ecognia.js';
 export * from './marco.js';

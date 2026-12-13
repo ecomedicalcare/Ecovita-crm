@@ -1,5 +1,6 @@
 import { htmlIcono } from '@/kit';
 import { urlArchivo } from '@/lib/archivos';
+import { logoEnGrupo } from '@/lib/logoDoc';
 import { estampar, firma, preparar, REDUCIDO } from '../firma/sello';
 import { marcarTitulos, type CfgPl } from './tipos';
 
@@ -38,7 +39,7 @@ function firmaH(c: CfgPl, k: string, rol: string, nombre: string, sub: string) {
 export function hojaHtml(c: CfgPl, o: { contenido: string; nombre: string; desc: string; puntos: string[]; grande?: boolean }) {
   const cl = c.clinica, conTes = c.testigo && c.testigo !== 'oculto', pts = o.puntos.slice(0, 8);
   const linea = [cl.rnc && `RNC ${esc(cl.rnc)}`, cl.telefono && `Tel. ${esc(cl.telefono)}`, cl.direccion && esc(cl.direccion)].filter(Boolean).join(' · ');
-  return `<header class="tplg-papel__memb">${cl.logo ? `<img class="tplg-papel__logo" src="${esc(urlArchivo(cl.logo))}" alt="">` : ''}
+  return `<header class="tplg-papel__memb">${cl.logo && logoEnGrupo('legales') ? `<img class="tplg-papel__logo" src="${esc(urlArchivo(cl.logo))}" alt="">` : ''}
     <div class="tplg-papel__cli"><b>${esc(cl.nombre || 'Clínica')}</b>${o.grande && linea ? `<small>${linea}</small>` : ''}</div><span class="tplg-papel__folio">DL-2026-000123</span></header>
     <h4 class="tplg-papel__t">${esc((o.nombre || 'Nombre del documento').toUpperCase())}</h4>${o.desc ? `<p class="tplg-papel__d">${esc(o.desc)}</p>` : ''}
     <div class="tplg-papel__ficha"><span><small>Paciente</small><b>Pérez García, Juan Carlos</b></span><span><small>Procedimiento</small><b>Sonografía Abdominal</b></span></div>

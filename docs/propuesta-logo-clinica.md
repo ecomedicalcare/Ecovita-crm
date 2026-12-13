@@ -2,7 +2,7 @@
 
 Pedido de Carlos (12-dic-2026): quitar la opción de subir logo para el CRM. El logo de la clínica solo va en lo que la
 clínica entrega o publica: recetas, documentos legales, página de reserva, etc. El marco del CRM (menú, encabezado,
-login) es siempre Ecognia, porque Ecognia se va a vender como CRM. **Estado: aprobada; L1–L3 decididos (13-dic). logo-1 y logo-2 hechas; sigue logo-3.** Decidido el 13-dic (Carlos: «como en
+login) es siempre Ecognia, porque Ecognia se va a vender como CRM. **Estado: aprobada; L1–L3 decididos (13-dic). logo-1, logo-2 y logo-3 hechas (13-dic).** Decidido el 13-dic (Carlos: «como en
 los CRM modernos»): los logos tienen una sola fuente, Mi empresa › Identidad en documentos, con el permiso de la
 clínica; la migración 100 pasó el logo propio de la TV al de fondos oscuros, y en Turnos solo se ve (el enlace sale a
 quien puede cambiarlo; ocultarlo de la TV = «Solo el nombre» en Encabezado).
@@ -59,7 +59,7 @@ Una sola tarjeta, con vista previa en vivo:
 |---|---|---|
 | **logo-1** ✅ (12-dic) | El marco ignora `marca_logo_*` (siempre Ecognia); se quita la tarjeta «Logos del menú»; el selector de empresa y el menú muestran inicial + nombre + RNC | Ninguna pantalla del CRM muestra un logo de clínica en el marco |
 | **logo-2** ✅ (13-dic) | Tarjeta «Identidad en documentos» (§2.2, puntos 1–4) y vista previa; el logo de TV pasa a «fondos oscuros» | Subir, cambiar y quitar los 3 logos, en claro y oscuro. La vista previa muestra las 4 a la vez (sin selector) |
-| **logo-3** | Interruptores por grupo (§2.2, punto 5) aplicados en cada PDF, ticket, correo, reserva y TV; blanco y negro del ticket | `auditor-impresos` sin fallas en carta, media carta, A5, 80 y 58 mm |
+| **logo-3** ✅ | Interruptores por grupo (§2.2, punto 5) aplicados en cada PDF, ticket, correo, reserva y TV; blanco y negro del ticket | `auditor-impresos` sin fallas en carta, media carta, A5, 80 y 58 mm |
 | **logo-4** | Migración que limpia las columnas viejas; textos de ayuda | `npm run verificar` y e2e en verde |
 
 ## 4. Preguntas a Carlos

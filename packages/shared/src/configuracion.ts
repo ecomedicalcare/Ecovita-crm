@@ -112,7 +112,11 @@ export const NUMEROS_CLINICA = {
   logo_sidebar_width_px: [80, 240, 170], logo_sidebar_height_px: [30, 100, 64], logoadmin_width_px: [30, 58, 54], logoadmin_height_px: [30, 58, 54],
   clinic_logo_width_mm: [8, 60, 22], clinic_logo_height_mm: [0, 40, 0], clinic_sello_size_mm: [10, 60, 25], clinic_sello_legal_mm: [20, 55, 44],
 } as const satisfies Record<string, readonly [number, number, number]>;
-export const BOOLS_CLINICA = ['clinic_logo_mostrar', 'clinic_sello_mostrar', 'clinic_sello_legal_mostrar'] as const;
+export const BOOLS_CLINICA = [
+  'clinic_logo_mostrar', 'clinic_sello_mostrar', 'clinic_sello_legal_mostrar',
+  // logo-3: dónde sale el logo, un interruptor por grupo (clinic_logo_mostrar = documentos clínicos) y el ticket en B/N
+  'logo_legales_mostrar', 'logo_facturas_mostrar', 'logo_tickets_mostrar', 'logo_correos_mostrar', 'logo_reserva_mostrar', 'logo_ticket_bn',
+] as const;
 /** Imágenes: clave de la ruta guardada, título y si es privada (firma y sello nunca públicos). */
 export const IMAGENES_CLINICA = {
   marca_logo_path: ['Logo del menú · modo claro', false], marca_logo_white_path: ['Logo del menú · modo oscuro', false],

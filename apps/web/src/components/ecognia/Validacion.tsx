@@ -23,6 +23,8 @@ export * from './ValidacionPartes';
 export interface CentroPublico {
   nombre: string;
   logo?: string | null;
+  /** logo-3: el logo para fondos oscuros (en modo oscuro reemplaza al de arriba). */
+  logoOscuro?: string | null;
   slogan?: string | null;
   rnc?: string | null;
   telefono?: string | null;
@@ -37,6 +39,7 @@ function Cabecera({ centro, sub, className }: { centro: CentroPublico | null; su
   // res-1: si el logo no carga (ruta vieja o archivo borrado), queda el nombre de la clínica en vez de una imagen rota
   const [fallo, setFallo] = useState(false);
   const logo = centro?.logo && !fallo ? urlLogoPublico(centro.logo) : null;
+  const oscuro = logo && centro?.logoOscuro ? urlLogoPublico(centro.logoOscuro) : null;
   const meta = [
     centro?.rnc && { i: 'id-card', t: `RNC ${centro.rnc}` },
     centro?.telefono && { i: 'phone', t: centro.telefono },
@@ -55,12 +58,22 @@ function Cabecera({ centro, sub, className }: { centro: CentroPublico | null; su
       {(logo || !centro?.nombre) && (
         <span data-logo-acceso className="inline-flex items-center">
           {logo ? (
-            <img
-              src={logo}
-              alt={centro?.nombre}
-              className="h-12 max-w-56 object-contain"
-              onError={() => setFallo(true)}
-            />
+            <>
+              <img
+                src={logo}
+                alt={centro?.nombre}
+                className={cn('h-12 max-w-56 object-contain', oscuro && 'dark:hidden')}
+                onError={() => setFallo(true)}
+              />
+              {oscuro && (
+                <img
+                  src={oscuro}
+                  alt={centro?.nombre}
+                  className="hidden h-12 max-w-56 object-contain dark:block"
+                  onError={() => setFallo(true)}
+                />
+              )}
+            </>
           ) : (
             <>
               <img src={MARCA.logo} alt={MARCA.nombre} className="h-7 w-auto dark:hidden" />

@@ -1,4 +1,4 @@
-import type { DatosClinica } from '@ecovita/shared';
+import { IDENTIDAD_DEF, type DatosClinica } from '@ecovita/shared';
 import { MARCA } from '../marca';
 import { PuntoLuz } from './PuntoLuz';
 
@@ -11,7 +11,7 @@ import { PuntoLuz } from './PuntoLuz';
 const POR_DEFECTO: DatosClinica = {
   nombreCom: 'Ecognia', rnc: '', logoSidebar: '', logoSidebarBlanco: '',
   logoColapsado: '', logoColapsadoBlanco: '',
-  logoSidebarAncho: 170, logoSidebarAlto: 64, logoColapsadoAncho: 54, logoColapsadoAlto: 54,
+  logoSidebarAncho: 170, logoSidebarAlto: 64, logoColapsadoAncho: 54, logoColapsadoAlto: 54, identidad: IDENTIDAD_DEF,
 };
 
 export function Marca({ clinica, abierto = true }: { clinica: DatosClinica | null; abierto?: boolean }) {

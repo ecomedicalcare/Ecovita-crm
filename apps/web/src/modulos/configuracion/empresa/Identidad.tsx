@@ -1,4 +1,4 @@
-import { PAPELES_LOGO, type AjustesClinica, type ImagenClinica } from '@ecovita/shared';
+import { GRUPOS_LOGO, PAPELES_LOGO, type AjustesClinica, type ImagenClinica } from '@ecovita/shared';
 import { Alternar, Interruptor } from '@/kit';
 import { VistaLogo, type AlinearLogo } from '@/components/ecognia/VistaLogo';
 import { nombreDe, type Imgs } from './Datos';
@@ -43,8 +43,15 @@ export function SeccionIdentidad({ b, img, setImg }: P) {
           <span className="ck-lbl">Posición del logo</span>
           <Alternar etiqueta="Posición del logo" opciones={ALINEAR} valor={a.clinic_logo_alinear} onCambiar={(v) => b.poner('clinic_logo_alinear', v as AjustesClinica['clinic_logo_alinear'])} />
         </div>
-        <Fila titulo="Mostrar el logo en los documentos" desc="Recetas, indicaciones, certificados, facturas, tickets y demás impresos con el membrete de la clínica">
-          <Interruptor checked={a.clinic_logo_mostrar} onChange={(e) => b.poner('clinic_logo_mostrar', e.target.checked)} aria-label="Mostrar el logo en los documentos" /></Fila>
+      </Tarjeta>
+
+      <Tarjeta id="cfgLogoDonde" icono="layers" tinte="violet" titulo="Dónde sale el logo" desc="Apágalo en un grupo y ese grupo sale solo con el nombre de la clínica. La pantalla de turnos y su ticket se ajustan en Turnos › Encabezado.">
+        {Object.values(GRUPOS_LOGO).map(([k, titulo, desc]) => (
+          <Fila key={k} titulo={titulo} desc={desc}>
+            <Interruptor checked={a[k]} onChange={(e) => b.poner(k, e.target.checked)} aria-label={`Logo en ${titulo.toLowerCase()}`} /></Fila>
+        ))}
+        <Fila titulo="Tickets en blanco y negro" desc="Las impresoras térmicas solo imprimen negro: el logo en grises sale más nítido.">
+          <Interruptor checked={a.logo_ticket_bn} onChange={(e) => b.poner('logo_ticket_bn', e.target.checked)} aria-label="Tickets en blanco y negro" /></Fila>
       </Tarjeta>
 
       <Tarjeta id="cfgLogoVista" icono="eye" titulo="Así se ve" desc="Cambia mientras subes los logos o mueves el tamaño y la posición. En modo oscuro, la reserva usa el logo para fondos oscuros.">

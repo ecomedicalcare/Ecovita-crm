@@ -1,5 +1,6 @@
 import { urlArchivo } from '@/lib/archivos';
 import type { Cierre } from '../api';
+import { filaLogo, imgLogo } from '@/lib/logoDoc';
 
 /**
  * Recibo de cierre = agenda-cierre.php línea por línea: membrete, título, período, filtros, «C-AAAAMMDD · fecha · quien»,
@@ -30,7 +31,7 @@ export function cssCierre(o: OpcCierre, ancho: number) {
 * { box-sizing: border-box; } html, body { margin: 0; padding: 0; background: #fff; color: #000; }
 body { font: ${f === 'carta' ? '13px/1.45' : f === 'media' ? '12.5px/1.4' : '12px/1.35'} "Courier New", ui-monospace, monospace; }
 .rc { width: ${f === 'carta' ? 'min(100%, 180mm)' : f === 'media' ? 'min(100%, 119mm)' : `${ancho}mm`}; padding: ${hoja ? '3mm 4mm 5mm' : `3mm ${ancho === 58 ? 2 : 4}mm 5mm`}; margin: 0 auto; }
-.rc-c { text-align: center; } .rc-logo { max-width: 60%; max-height: 18mm; display: block; margin: 0 auto 2mm; filter: grayscale(1); }
+.rc-c { text-align: center; }
 .rc-clinica { font-weight: 700; font-size: 14px; } .rc-small { font-size: 10.5px; }
 .rc-hr { border: 0; border-top: 1px dashed #000; margin: 2mm 0; } .rc-hr--2 { border-top-style: double; border-top-width: 3px; }
 .rc-tit { font-weight: 700; font-size: 13px; letter-spacing: .04em; }
@@ -82,7 +83,7 @@ export function cuerpoCierre(c: Cierre, o: OpcCierre, sello: false | 'quieto' | 
     : `<div class="rc-row ${cls}"><span>${e(m.nombre)}</span><span>${e(pacTxt(m.pac))}</span></div>`)
     + m.bancos.map((b) => (montos ? `<div class="rc-row rc-bk"><span>&gt; ${e(b.nombre)} (${e(pacTxt(b.pac))})</span><span>${rd(b.total)}</span></div>`
       : `<div class="rc-row rc-bk"><span>&gt; ${e(b.nombre)}</span><span>${e(pacTxt(b.pac))}</span></div>`)).join('');
-  let h = `<div class="rc"><div class="rc-c">${logo ? `<img class="rc-logo" src="${e(logo)}" alt="">` : ''}<div class="rc-clinica">${e(p.clinica)}</div>
+  let h = `<div class="rc">${filaLogo(imgLogo(logo, o.formato === 'ticket' ? 'tickets' : 'facturas', o.formato === 'carta' ? 'carta' : o.formato === 'media' ? 'media' : p.ancho === 58 ? 't58' : 't80'), '0 0 2mm')}<div class="rc-c"><div class="rc-clinica">${e(p.clinica)}</div>
 ${p.rnc ? `<div class="rc-small">RNC ${e(p.rnc)}</div>` : ''}${p.direccion ? `<div class="rc-small">${e(p.direccion)}</div>` : ''}${p.telefono ? `<div class="rc-small">Tel. ${e(p.telefono)}</div>` : ''}</div>
 <hr class="rc-hr"><div class="rc-c rc-tit">${e(c.titulo)}</div><div class="rc-c">${e(c.etiqueta)}</div>
 ${c.filtros.length ? `<div class="rc-c rc-small">Solo: ${e(c.filtros.join(' · '))}</div>` : ''}${!c.nombres ? '<div class="rc-c rc-small">Sin nombres de pacientes</div>' : ''}

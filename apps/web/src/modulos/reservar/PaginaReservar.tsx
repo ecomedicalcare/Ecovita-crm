@@ -46,6 +46,7 @@ export default function PaginaReservar() {
     ? {
         nombre: k.nombre || 'Reserva de citas',
         logo: k.logo,
+        logoOscuro: k.logoOscuro,
         telefono: k.telefono,
         whatsapp: k.whatsapp,
         direccion: k.direccion,

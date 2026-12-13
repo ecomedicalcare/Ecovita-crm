@@ -1,5 +1,6 @@
 import type { DatosClinica } from '@ecovita/shared';
 import { sel } from '@/lib/pg';
+import { identidadDocs } from './identidad';
 import { marcaPropia } from './marcaPropia';
 
 /**
@@ -78,7 +79,8 @@ export async function datosClinica(): Promise<DatosClinica> {
   d.logoColapsado = m?.icono ?? '';
   d.logoColapsadoBlanco = m?.iconoBlanco ?? '';
 
-  const { logo: _logo, logoBlanco: _blanco, ...datos } = d;
+  const { logo: _logo, logoBlanco: _blanco, ...resto } = d;
+  const datos: DatosClinica = { ...resto, identidad: await identidadDocs() };
   cache = { datos, hasta: Date.now() + TTL_MS };
   return datos;
 }

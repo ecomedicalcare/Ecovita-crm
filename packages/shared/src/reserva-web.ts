@@ -43,7 +43,8 @@ export interface ConfigReserva {
   servicios: ServicioWeb[];
   captcha: { tipo: 'turnstile' | 'recaptcha' | ''; sitekey: string };
   dias: { min: number; max: number };
-  clinica: { nombre: string; logo: string; telefono: string; whatsapp: string; direccion: string };
+  /** logo-3: logo = ícono cuadrado o, sin él, el principal; logoOscuro = el de fondos oscuros. Vacíos si el grupo «Reserva en línea» está apagado. */
+  clinica: { nombre: string; logo: string; logoOscuro: string; telefono: string; whatsapp: string; direccion: string };
 }
 
 /** res-2: una semana de la reserva (GET /api/publico/cita/semana): cuántas horas libres hay cada día y la primera. */

@@ -4,6 +4,7 @@ import { api } from '@/lib/api';
 import { urlArchivo } from '@/lib/archivos';
 import { toast } from '@/kit';
 import { escribirDoc } from '@/lib/ventanaDoc';
+import { filaLogo, imgLogo } from '@/lib/logoDoc';
 
 /**
  * Recibo QR de la indicación, igual al del CRM: comprobante para impresora térmica de 80 o
@@ -24,7 +25,6 @@ body { font-family: Arial, 'Helvetica Neue', Helvetica, sans-serif; color: #000;
 .tk { position: relative; width: ${ancho - (g ? 8 : 6)}mm; margin: 6mm auto; padding: 3mm 2mm 4mm; background: #fff; text-align: center; box-shadow: 0 2px 10px rgba(0,0,0,.15); overflow: hidden; }
 .tk::before, .tk::after { content: ''; position: absolute; left: 0; right: 0; height: 3mm; background: radial-gradient(circle at 50% 0, #e5e7eb 1.2mm, transparent 1.3mm) 0 0 / 3mm 3mm repeat-x; }
 .tk::before { top: -1.5mm; transform: rotate(180deg); } .tk::after { bottom: -1.5mm; }
-.lg { display: block; max-width: 62%; max-height: 15mm; margin: 1mm auto 1.5mm; filter: grayscale(1) contrast(1.4); }
 .cen { font-size: ${g ? '15px' : '12.5px'}; font-weight: 800; letter-spacing: .02em; text-transform: uppercase; }
 .sub { font-size: ${g ? '10.5px' : '9px'}; line-height: 1.35; }
 hr { border: 0; border-top: 1.5px dashed #000; margin: 2.3mm 0; }
@@ -53,7 +53,7 @@ hr { border: 0; border-top: 1.5px dashed #000; margin: 2.3mm 0; }
 @media print { html, body { background: #fff; } .tk { margin: 0 auto; box-shadow: none; padding-top: 1mm; } .tk::before, .tk::after, .acc, .demo { display: none !important; } }`;
   const fila = (a: string, b: string) => `<tr><td>${h(a)}</td><td>${b}</td></tr>`;
   const cuerpo = `<div class="tk">
-${logo ? `<img class="lg" src="${h(logo)}" alt="">` : ''}<div class="cen">${h(c.nombre || 'Ecognia')}</div>
+${filaLogo(imgLogo(logo, 'tickets', g ? 't80' : 't58'), '1mm 0 1.5mm')}<div class="cen">${h(c.nombre || 'Ecognia')}</div>
 ${c.especialidad ? `<div class="sub">${h(c.especialidad)}</div>` : ''}${c.rnc ? `<div class="sub">RNC ${h(c.rnc)}</div>` : ''}${c.direccion ? `<div class="sub">${h(c.direccion)}</div>` : ''}${c.telefono ? `<div class="sub">Tel. ${h(c.telefono)}</div>` : ''}
 <hr><div class="tit">${h(d.cfg.titulo)}</div><div class="nopago">No es comprobante de pago</div>
 ${d.cfg.sello ? `<div class="timbre" aria-hidden="true">${sello ? `<img src="${h(sello)}" alt="">` : `<span>${h((c.nombre || 'Ecognia').slice(0, 22))}<br>★ ${dmy(new Date().toISOString().slice(0, 10))} ★<br>Documento verificable</span>`}</div>` : ''}

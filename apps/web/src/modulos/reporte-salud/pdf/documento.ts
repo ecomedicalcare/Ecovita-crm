@@ -3,6 +3,7 @@ import { bloqueFirmaRs } from './firma';
 import { envolver } from '../../evaluaciones/pdf/hoja';
 import { h } from '../../evaluaciones/pdf/piezas';
 import type { DatosPdfRs } from '../api';
+import { membreteLogo } from '@/lib/logoDoc';
 
 /**
  * El PDF del reporte (carta): membrete, resumen con KPI e índice, gráficas (imágenes hechas en el
@@ -34,10 +35,11 @@ export function documentoRs(r: DatosPdfRs, graficas: { titulo: string; img: stri
   const pct = (n: number) => (oc(n) ? '—' : d.total ? Math.round((n * 1000) / d.total) / 10 : 0);
   const recs = r.recomendaciones ?? d.recomendaciones, em = r.emision;
   const kpi = (n: string, l: string, col: string) => `<td><span class="rs-kn" style="color:${col}">${n}</span><span class="rs-kl">${l}</span></td>`;
-  const memb = `<table class="ev-memb"><tr><td style="width:72px;vertical-align:middle;padding-bottom:6px">${c.logo ? `<img src="${c.logo}" style="max-height:50px;max-width:70px" alt="">` : ''}</td>
+  const lg = membreteLogo(c.logo, 'clinicos');
+  const memb = `${lg.arriba}<table class="ev-memb"><tr>${lg.izq}
 <td style="vertical-align:middle;padding:0 0 6px 10px"><strong style="font-size:11.5pt;color:#0f172a">${h(c.nombre)}</strong><br>
 <span style="font-size:7pt;color:#475569">${[c.rnc && `RNC: ${h(c.rnc)}`, c.telefono && `Tel: ${h(c.telefono)}`, c.email && h(c.email)].filter(Boolean).join(' &middot; ')}</span><br>
-<span style="font-size:7.5pt;color:#475569">${h(c.direccion)}</span></td></tr></table>`;
+<span style="font-size:7.5pt;color:#475569">${h(c.direccion)}</span></td>${lg.der}</tr></table>`;
   const ind = d.indice;
   const filasG = []; for (let i = 0; i < graficas.length; i += 2) filasG.push(graficas.slice(i, i + 2));
   const graf = filasG.map((par) => `<table class="rs-graf"><tr>${par.map((g) => `<td><div class="rs-graf__t">${h(g.titulo)}</div>${g.img ? `<img src="${g.img}" alt="${h(g.titulo)}">` : '<div class="rs-vacio">Sin datos suficientes para esta gráfica.</div>'}</td>`).join('')}${par.length < 2 ? '<td style="border:0"></td>' : ''}</tr></table>`).join('');

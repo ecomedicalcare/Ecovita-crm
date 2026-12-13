@@ -6,6 +6,7 @@ import type { Peticion } from '../acceso/registro';
 import { correo, e164, whatsapp } from '../agenda/avisos/canales';
 import { baseUrl } from '../docmed/envio';
 import { conTab, err, exigir, filtros, log, puede, s, type Quien } from './comun';
+import { cabeceraCorreo } from '../marco/identidad';
 
 /**
  * evaluacion-3 parte 2 · envíos (enviar_email, generar_zip y empresa-correo-actions.php del CRM). El PDF y el ZIP los
@@ -45,7 +46,7 @@ export async function correoPaciente(q: Quien, i: I, p: Peticion) {
   const clinica = await cfgTexto('clinic_name', 'Ecognia'), tel = await cfgTexto('clinic_phone', ''), pac = `${s(e.pn)} ${s(e.pa)}`.trim();
   const asunto = (s(i.asunto).trim() || `Su evaluación médica ${s(e.codigo)} — ${clinica}`).slice(0, 200);
   const cuerpo = (s(i.cuerpo).trim() || `Estimado/a ${pac}:\n\nLe enviamos adjunta su evaluación médica ${s(e.codigo)}.\n\nEste documento contiene información médica confidencial.\n\nAtentamente,\n${clinica}\n${tel}`).slice(0, 8000);
-  const html = `<div style="font:14px/1.6 Arial,sans-serif;color:#1e293b">${cuerpo.replace(/[<>&]/g, (c) => ({ '<': '&lt;', '>': '&gt;', '&': '&amp;' })[c]!).replace(/\n/g, '<br>')}</div>`;
+  const html = `<div style="font:14px/1.6 Arial,sans-serif;color:#1e293b">${await cabeceraCorreo()}${cuerpo.replace(/[<>&]/g, (c) => ({ '<': '&lt;', '>': '&gt;', '&': '&amp;' })[c]!).replace(/\n/g, '<br>')}</div>`;
   const r = await correo(para, pac, asunto, html, cuerpo, adj);
   await log(q, 'enviar_correo_evaluacion', `Evaluación ${s(e.codigo)} enviada por correo a ${para} (${adj.map((a) => a.filename).join(', ')}): ${r.ok ? 'OK' : `FALLÓ — ${r.error}`}`, p, Number(e.id));
   if (!r.ok) throw err(`No se pudo enviar: ${r.error ?? 'error'}`, 422, 'envio');
@@ -141,7 +142,7 @@ export async function enviarEmpresa(q: Quien, i: I, p: Peticion) {
   const pl = Number(i.plantilla_id) ? await uno<I>(`SELECT asunto, cuerpo FROM ocupacional.plantillas_correo WHERE id = :id AND deleted_at IS NULL`, { id: Number(i.plantilla_id) }) : null;
   const vars = await variables(emp, ok.length, periodoTxt((i.f ?? {}) as I));
   const asunto = rellenarVars(s(pl?.asunto) || PLANTILLA_EMPRESA_DEFECTO.asunto, vars).slice(0, 200), cuerpo = rellenarVars(s(pl?.cuerpo) || PLANTILLA_EMPRESA_DEFECTO.cuerpo, vars).slice(0, 8000);
-  const html = `<div style="font:14px/1.6 Arial,sans-serif;color:#1e293b">${cuerpo.replace(/[<>&]/g, (c) => ({ '<': '&lt;', '>': '&gt;', '&': '&amp;' })[c]!).replace(/\n/g, '<br>')}</div>`;
+  const html = `<div style="font:14px/1.6 Arial,sans-serif;color:#1e293b">${await cabeceraCorreo()}${cuerpo.replace(/[<>&]/g, (c) => ({ '<': '&lt;', '>': '&gt;', '&': '&amp;' })[c]!).replace(/\n/g, '<br>')}</div>`;
   const admin = i.copia_admin ? await cfgTexto('clinic_email', '') : '';
   let fallo = '';
   for (const d of [...para, ...(correoOk(admin) ? [admin] : [])]) { const r = await correo(d, vars.empresa, asunto, html, cuerpo, [adj]); if (!r.ok) { fallo = r.error ?? 'error'; break; } }

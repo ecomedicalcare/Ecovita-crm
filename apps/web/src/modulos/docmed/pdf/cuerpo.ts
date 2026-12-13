@@ -1,4 +1,5 @@
 import type { PdfDoc } from '@ecovita/shared';
+import { imgLogo, partesMembrete } from '@/lib/logoDoc';
 
 /**
  * Cuerpo del documento = indicaciones-pdf.php (RONDA 10) línea por línea: membrete del médico, datos del paciente en
@@ -83,10 +84,12 @@ export function cuerpoHtml(d: PdfDoc, logo: string | null) {
   if (s.fc) sv.push(['F.C.:', s.fc]); if (s.fr) sv.push(['F.R.:', s.fr]); if (s.temp) sv.push(['Temp.:', `${s.temp} °C`]); if (s.spo2) sv.push(['SpO₂:', `${s.spo2}%`]);
   const w = Math.floor(88 / Math.max(1, sv.length));
   const vig = d.vig;
-  return `
+  // logo-3: medida, tope del papel y posición de Mi empresa › Identidad en documentos (lib/logoDoc)
+  const lg = partesMembrete(imgLogo(logo, 'clinicos', d.cfg.formato), `padding:${mm(4)}`);
+  return `${lg.arriba}
 <table width="100%" cellspacing="0" cellpadding="0" style="background:#eef4fc;background-image:linear-gradient(135deg,#e6effb 0%,#f6f9fe 60%,#ffffff 100%);border-radius:${mm(4)};"><tr>
-${logo ? `<td style="width:${mm(22)};padding:${mm(4)} ${mm(2)} ${mm(4)} ${mm(4)};vertical-align:middle;"><img src="${e(logo)}" style="width:${mm(18)};" alt="Logo"></td>` : ''}
-<td style="padding:${mm(4)} ${mm(2)} ${mm(4)} ${logo ? mm(1) : mm(5)};vertical-align:middle;">
+${lg.izq}
+<td style="padding:${mm(4)} ${mm(2)} ${mm(4)} ${lg.izq ? mm(1) : mm(5)};vertical-align:middle;">
 <div style="font-size:${pt(17)};font-weight:bold;color:${C.azul};line-height:1.15;">${e(medNombre)}</div>
 ${medLineas.length ? `<div style="font-size:${pt(9.5)};color:#1d4ed8;margin-top:2px;">${e(medLineas.join(' · '))}</div>` : ''}
 ${medReg.length ? `<div style="font-size:${pt(8.5)};color:${C.mut};margin-top:2px;">${e(medReg.join('   |   '))}</div>` : ''}
@@ -95,7 +98,7 @@ ${medReg.length ? `<div style="font-size:${pt(8.5)};color:${C.mut};margin-top:2p
 <table cellspacing="0" cellpadding="0" align="right" style="border-collapse:collapse;"><tr><td style="background:${color};color:#fff;padding:${mm(1.5)} ${mm(2.6)};font-size:${pt(8)};font-weight:bold;letter-spacing:.5px;text-transform:uppercase;text-align:center;">${e(d.T.titulo)}</td></tr></table>
 <div style="clear:both;height:0;"></div>
 <div style="margin-top:${mm(1.6)};font-family:'DejaVu Sans Mono',monospace;font-size:${pt(9.5)};font-weight:bold;color:${C.txt};">${e(d.numero)}</div>
-<div style="font-size:${pt(8.5)};color:${C.mut};margin-top:1px;">Fecha: <b style="color:${C.txt};">${e(dmy(d.fecha_emision))}</b></div></td></tr></table>
+<div style="font-size:${pt(8.5)};color:${C.mut};margin-top:1px;">Fecha: <b style="color:${C.txt};">${e(dmy(d.fecha_emision))}</b></div></td>${lg.der}</tr></table>
 <div style="height:${mm(1.2)};margin:${mm(1.5)} 0 ${mm(3.5)};background:${color};background-image:linear-gradient(90deg,${color} 0%,#60a5fa 100%);border-radius:2px;"></div>
 ${anulada ? `<div style="margin:0 0 ${mm(3)};padding:${mm(2)} ${mm(3)};border:1.2px solid #fca5a5;background:#fef2f2;color:#b91c1c;font-size:${pt(10)};font-weight:bold;border-radius:${mm(2)};">&#9888; DOCUMENTO ANULADO — no tiene validez médica.</div>` : ''}
 ${fila([['Paciente:', p.nombre, 56], ['Edad:', p.edad != null ? `${p.edad} años` : '', 14], ['Sexo:', ({ M: 'Masculino', F: 'Femenino' } as Record<string, string>)[p.sexo ?? ''] ?? '', 18]])}
