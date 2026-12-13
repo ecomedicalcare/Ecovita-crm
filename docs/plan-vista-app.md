@@ -112,7 +112,7 @@ Ya existe `manifest.webmanifest`. Falta revisar:
 | **app-4** ✅ (12-dic) | Página `/apps` (`modulos/apps`) y «Vista aplicaciones» al final de Configuración en el menú lateral | Reemplaza «Más»; buscador, recientes, favoritos, áreas y cuenta. **app-4b** ✅ (12-dic): secciones como íconos del color del módulo en el celular (`kit/goo/secciones.ts`); subirlas arriba en cada módulo va con app-7 |
 | **app-5** | Plan maestro `plan-modo-aplicaciones.md` (map-0…, reemplaza apps-2…5) | Escritorio y tablet sin menú lateral |
 | **app-6** | PWA completa | Se instala en iPhone y Android y abre en pantalla completa |
-| **app-7** (parte 1 ✅ 13-dic) | Arreglos de app-0 por módulo. Hecho: escaneo de 41 rutas a 390 px sin página más ancha; secciones bajo el encabezado y sin título repetido en las páginas con secciones (`ORDEN_CELULAR`). Falta: orden del DOM en cada página (SIS-2), F4 en páginas sin secciones, desbordes dentro de deslizables y flechas de F6 en Hub y Privacidad | `auditor-responsive` sin fallas; `guardian-espaciado` y `perfeccionador-ecognia` en modo revisar |
+| **app-7** (parte 1 ✅ 13-dic) | Arreglos de app-0 por módulo. Hecho: escaneo de 41 rutas a 390 px sin página más ancha; secciones bajo el encabezado y sin título repetido en las páginas con secciones (`ORDEN_CELULAR`). Parte 2 (decidida el 13-dic, §«Decisiones app-7»): P1 a P5. Sin aprobar aún: desbordes dentro de deslizables y flechas de F6 en Hub y Privacidad | `auditor-responsive` sin fallas; `guardian-espaciado` y `perfeccionador-ecognia` en modo revisar |
 
 Cada ronda de interfaz cierra con `guardian-espaciado` y `perfeccionador-ecognia`. Se prueba en celular, tablet y
 escritorio, en claro y oscuro (`tools/qa-responsive.cjs`).
@@ -140,3 +140,29 @@ Maquetas de celular, tablet y escritorio con las dos propuestas (12-dic): https:
   **«Vista aplicaciones»** que abre `/apps` (app-4). Desde ahí se vuelve con «Volver al menú lateral».
 - **A3.** ¿Se hace también app-5 (escritorio y tablet) en esta tanda, o primero solo el celular?
 - **A4.** ¿Qué otras fallas viste en el celular? Se suman a app-0.
+
+## Decisiones app-7 (Carlos, 13-dic)
+
+Antes de decidir se investigó cómo lo hacen Salesforce, HubSpot, Zoho, Dynamics 365 y Odoo en el celular, junto con las
+guías de Apple, Material y la técnica C27 de WCAG. Ninguno repite el título, y todos dejan una acción principal a la
+vista y el resto en «⋯». Las vistas del mismo contenido usan un control segmentado. El orden se arregla en el código
+de la página, no con CSS. Carlos aprobó:
+
+- **P1. Orden en el DOM.** En cada página con secciones, el JSX va en este orden: encabezado → `PestanasGoo` → filtros
+  → contenido. Las cifras y las gráficas van después de las secciones. Así el teclado y el lector siguen el orden que
+  se ve (WCAG 2.4.3 y 1.3.2). Al terminar, `ORDEN_CELULAR` deja de reordenar (quedan el h1 y el ícono solo para
+  lectores). Si en escritorio cambia cómo se ve, se le pregunta antes a Carlos. En Tareas, las secciones van antes de
+  la barra «Hoy · mes».
+- **P2. Vistas con `Alternar`.** Día/Semana/Mes/Año de Tareas, «Ver como» y similares no se convierten en rejilla de
+  íconos. La rejilla es solo para secciones que cambian lo que se lista.
+- **P3. Un solo título en todo el celular.** El h1 grande queda solo para lectores también en las páginas sin
+  secciones (Notas, Reporte de salud, Gasto express, Configuración, Pacientes, Agenda…), porque la barra de arriba ya
+  lo muestra.
+- **P4. Una acción principal más «⋯» en el celular.** En el encabezado de cada página queda visible solo la acción
+  principal y el resto va al menú «⋯» del kit. Ejemplo, Ventas: «Nueva factura» visible; POS, Equipos, Caja y
+  Cotización en «⋯». Tablet y escritorio no cambian.
+- **P5 (opción A). Se mantiene la rejilla de íconos de secciones.** Con más de 8 secciones se muestran 7 más «Más»,
+  que abre el resto.
+
+Sin aprobar todavía, solo para reportar: elementos que pasan el borde dentro de los deslizables (Tareas, PACS,
+Reportes, Historia, Configuración › Servicios y Hub) y las flechas de F6 en `/configuracion/hub` y `/privacidad`.
