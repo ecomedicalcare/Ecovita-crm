@@ -7,6 +7,7 @@ import { VIDRIO } from '@/components/ecognia/Validacion';
 import { cn } from '@/lib/utils';
 import { deIso, masMinutos } from './fechas';
 import { descargarIcs } from './ics';
+import { paciente } from './datos';
 import type { Reserva } from './useReserva';
 
 const fmt = (o: Intl.DateTimeFormatOptions, f: string) => new Intl.DateTimeFormat('es-DO', o).format(deIso(f));
@@ -72,7 +73,7 @@ export function Listo({ r, clinica }: { r: Reserva; clinica: ConfigReserva['clin
         <dl className="m-0 grid gap-2 border-t border-dashed border-border p-6 text-sm max-sm:p-4">
           {[
             ['Estudio', estudio],
-            ['Paciente', r.datos.nombre],
+            ['Paciente', paciente(r.datos)],
             ['Reserva', `#${hecho.id}`],
           ].map(([k, v]) => (
             <div key={k} className="flex min-w-0 justify-between gap-4">

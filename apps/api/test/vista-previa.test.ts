@@ -14,7 +14,7 @@ const meta = (html: string, p: string) => new RegExp(`property="${p}" content="(
 describe('og-1: vista previa del enlace', () => {
   it('reserva: título, descripción, imagen absoluta y URL sin la consulta', async () => {
     const h = await paginaConVistaPrevia('reservar', '', '/reservar');
-    expect(h).toContain('<title>Reserva tu cita · Clínica &quot;Sol&quot; &lt;Norte&gt;</title>');
+    expect(h).toContain('<title>Reserve su cita · Clínica &quot;Sol&quot; &lt;Norte&gt;</title>');
     expect(meta(h, 'og:url')).toBe('https://clinica.example/reservar');
     expect(meta(h, 'og:image')).toMatch(/^https:\/\/clinica\.example\/api\/publico\/og\?t=reservar&amp;v=[0-9a-f]{10}$/);
     expect(h).not.toContain('<Norte>');

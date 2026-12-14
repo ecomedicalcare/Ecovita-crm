@@ -10,6 +10,7 @@ import { diaLargo, masMinutos } from './fechas';
 import { iconoServicio } from './servicios';
 import { AccionPrincipal } from './Accion';
 import { enlacesClinica, horarioDeHoy } from './clinica';
+import { paciente } from './datos';
 import type { Reserva } from './useReserva';
 import type { ConfigReserva } from '@ecovita/shared';
 
@@ -23,7 +24,8 @@ const Fila = ({ icono, etiqueta, children }: { icono: string; etiqueta: string; 
   </div>
 );
 
-const ENLACE = 'inline-flex min-h-6 pointer-coarse:min-h-12 items-center gap-1 text-sm font-semibold text-primary no-underline hover:underline';
+const ENLACE =
+  'inline-flex min-h-6 pointer-coarse:min-h-12 items-center gap-1 text-sm font-semibold text-primary no-underline hover:underline';
 
 /**
  * res-5 (V3, Carlos 14-dic-2026): en el paso 1, antes de elegir, la columna muestra la clínica (horario de hoy,
@@ -44,13 +46,28 @@ function LaClinica({ cfg }: { cfg: ConfigReserva }) {
       {k.direccion && (
         <Fila icono="map-pin" etiqueta="Dirección">
           <b className="break-words">{k.direccion}</b>
-          {e.mapa && <a className={ENLACE} href={e.mapa} target="_blank" rel="noopener noreferrer">Cómo llegar <Icono n="chevron-right" className="size-4" /></a>}
+          {e.mapa && (
+            <a className={ENLACE} href={e.mapa} target="_blank" rel="noopener noreferrer">
+              Cómo llegar <Icono n="chevron-right" className="size-4" />
+            </a>
+          )}
         </Fila>
       )}
       {(k.telefono || k.whatsapp) && (
         <Fila icono="phone" etiqueta="¿Prefiere llamar?">
-          {k.telefono && <a className="inline-flex min-h-6 items-center font-bold text-foreground no-underline tabular-nums pointer-coarse:min-h-12" href={e.llamar}>{k.telefono}</a>}
-          {e.whatsapp && <a className={ENLACE} href={e.whatsapp} target="_blank" rel="noopener noreferrer">Escribir por WhatsApp <Icono n="chevron-right" className="size-4" /></a>}
+          {k.telefono && (
+            <a
+              className="inline-flex min-h-6 items-center font-bold text-foreground tabular-nums no-underline pointer-coarse:min-h-12"
+              href={e.llamar}
+            >
+              {k.telefono}
+            </a>
+          )}
+          {e.whatsapp && (
+            <a className={ENLACE} href={e.whatsapp} target="_blank" rel="noopener noreferrer">
+              Escribir por WhatsApp <Icono n="chevron-right" className="size-4" />
+            </a>
+          )}
         </Fila>
       )}
     </div>
@@ -85,9 +102,9 @@ export function DetalleCita({ r }: { r: Reserva }) {
             </span>
           ) : null}
         </Fila>
-        {r.datos.nombre.trim() && r.paso >= 2 && (
+        {paciente(r.datos) && r.paso >= 2 && (
           <Fila icono="user" etiqueta="Paciente">
-            <b className="break-words">{r.datos.nombre}</b>
+            <b className="break-words">{paciente(r.datos)}</b>
           </Fila>
         )}
       </div>
@@ -110,7 +127,10 @@ export function ResumenReserva({ cfg, r, className }: { cfg: ConfigReserva; r: R
     <aside
       aria-label={clinica ? 'La clínica' : 'Su cita'}
       // res-5 (C1): en el celular no se repite debajo; la barra fija de abajo lo lleva y abre la hoja
-      className={cn('grid content-start gap-6 border-border max-md:hidden max-lg:border-t max-lg:pt-6 lg:border-l lg:pl-6', className)}
+      className={cn(
+        'grid content-start gap-6 border-border max-lg:border-t max-lg:pt-6 max-md:hidden lg:border-l lg:pl-6',
+        className,
+      )}
     >
       {clinica ? (
         <LaClinica cfg={cfg} />

@@ -6,10 +6,11 @@ import { hoyRd } from '../comun';
 import { avisarCreacion } from '../avisos/disparos';
 import { correo, whatsapp } from '../avisos/canales';
 import { candadoDia, conflicto, revisarHorario } from '../disponibilidad';
-import { ReservaWebSchema, type ReservaWeb } from '@ecovita/shared';
+import type { ReservaWeb } from '@ecovita/shared';
 import type { Cliente } from '@/lib/pg';
 import type { ServicioWeb } from '@ecovita/shared';
 import { tokenCita } from './enlace';
+import { guardarV2, leerReserva } from './reservaV2';
 
 /** res-1: lo que se ofrece en línea es un servicio activo, no borrado y marcado «Se ofrece en la reserva en línea». */
 const enLinea = (a = '') => `${a}activo AND ${a}deleted_at IS NULL AND ${a}tipo_item = 'servicio' AND ${a}web_visible`;
@@ -30,93 +31,169 @@ export function normalizarFecha(s: string): string | null {
   const m = s.match(/^(\d{4})[-/](\d{2})[-/](\d{2})$/) ?? null;
   const n = s.match(/^(\d{2})[-/](\d{2})[-/](\d{4})$/) ?? null;
   const f = m ? `${m[1]}-${m[2]}-${m[3]}` : n ? `${n[3]}-${n[2]}-${n[1]}` : null;
-  return f && !Number.isNaN(Date.parse(`${f}T00:00:00Z`)) && new Date(`${f}T00:00:00Z`).toISOString().startsWith(f) ? f : null;
+  return f && !Number.isNaN(Date.parse(`${f}T00:00:00Z`)) && new Date(`${f}T00:00:00Z`).toISOString().startsWith(f)
+    ? f
+    : null;
 }
 
 /** ¿Se puede reservar ese día? Rango de días de Configuraciones, día laborable y sin feriado completo. Devuelve los motivos. */
 export async function revisarDia(fecha: string): Promise<string[]> {
   const errores: string[] = [];
-  const hoy = hoyRd(), dias = Math.round((Date.parse(fecha) - Date.parse(hoy)) / 864e5);
-  const min = await cfgNum('min_booking_days', 0, 0, 365), max = await cfgNum('max_booking_days', 60, 1, 730);
+  const hoy = hoyRd(),
+    dias = Math.round((Date.parse(fecha) - Date.parse(hoy)) / 864e5);
+  const min = await cfgNum('min_booking_days', 0, 0, 365),
+    max = await cfgNum('max_booking_days', 60, 1, 730);
   if (fecha < hoy) return ['La fecha no puede ser anterior a hoy.'];
   if (dias < min) errores.push(`Debes agendar con al menos ${min} día(s) de anticipación.`);
   if (dias > max) errores.push(`No puedes agendar con más de ${max} días de anticipación.`);
   const dia = ((new Date(`${fecha}T00:00:00Z`).getUTCDay() + 6) % 7) + 1;
-  const h = await uno<{ activo: boolean }>('SELECT activo FROM sistema.horarios_atencion WHERE dia_semana = :d AND deleted_at IS NULL ORDER BY id LIMIT 1', { d: dia });
-  const fer = await uno('SELECT 1 FROM sistema.dias_festivos WHERE fecha = :f AND activo AND deleted_at IS NULL AND hora_cierre IS NULL LIMIT 1', { f: fecha });
+  const h = await uno<{ activo: boolean }>(
+    'SELECT activo FROM sistema.horarios_atencion WHERE dia_semana = :d AND deleted_at IS NULL ORDER BY id LIMIT 1',
+    { d: dia },
+  );
+  const fer = await uno(
+    'SELECT 1 FROM sistema.dias_festivos WHERE fecha = :f AND activo AND deleted_at IS NULL AND hora_cierre IS NULL LIMIT 1',
+    { f: fecha },
+  );
   if ((h && !h.activo) || fer) errores.push('La fecha seleccionada no es un día laborable.');
   return errores;
 }
 
 /** Servicio activo que la web puede ofrecer (nombre, precio y duración), o null. */
-const servicio = (id: number, c?: Cliente) => uno<{ nombre: string; precio: number; dur: number }>(`SELECT nombre, coalesce(precio, 0)::float8 AS precio,
-    coalesce(duracion_minutos, 0)::int AS dur FROM finanzas.items WHERE id = :i AND ${enLinea()}`, { i: id }, c);
+const servicio = (id: number, c?: Cliente) =>
+  uno<{ nombre: string; precio: number; dur: number }>(
+    `SELECT nombre, coalesce(precio, 0)::float8 AS precio,
+    coalesce(duracion_minutos, 0)::int AS dur FROM finanzas.items WHERE id = :i AND ${enLinea()}`,
+    { i: id },
+    c,
+  );
 
 /** Tope de citas del día (el del día de la semana o el global). Va dentro de la transacción, después de `candadoDia`. */
 export async function revisarTope(c: Cliente, fecha: string) {
   const dia = ((new Date(`${fecha}T00:00:00Z`).getUTCDay() + 6) % 7) + 1;
-  const tope = Number((await uno<{ m: number | null }>('SELECT max_citas_dia AS m FROM sistema.horarios_atencion WHERE dia_semana = :d AND deleted_at IS NULL ORDER BY id LIMIT 1', { d: dia }, c))?.m ?? 0)
-    || (await cfgNum('max_daily_appointments', 50, 1, 500));
-  const n = Number((await uno<{ n: number }>(`SELECT count(*)::int AS n FROM agenda.citas WHERE deleted_at IS NULL AND estado NOT IN ('cancelada', 'no_show') AND fecha >= :f::date AND fecha < :f::date + 1`, { f: fecha }, c))?.n ?? 0);
-  if (n >= tope) throw err('Lo sentimos, no hay disponibilidad para la fecha seleccionada. Por favor elige otra fecha.');
+  const tope =
+    Number(
+      (
+        await uno<{ m: number | null }>(
+          'SELECT max_citas_dia AS m FROM sistema.horarios_atencion WHERE dia_semana = :d AND deleted_at IS NULL ORDER BY id LIMIT 1',
+          { d: dia },
+          c,
+        )
+      )?.m ?? 0,
+    ) || (await cfgNum('max_daily_appointments', 50, 1, 500));
+  const n = Number(
+    (
+      await uno<{ n: number }>(
+        `SELECT count(*)::int AS n FROM agenda.citas WHERE deleted_at IS NULL AND estado NOT IN ('cancelada', 'no_show') AND fecha >= :f::date AND fecha < :f::date + 1`,
+        { f: fecha },
+        c,
+      )
+    )?.n ?? 0,
+  );
+  if (n >= tope)
+    throw err('Lo sentimos, no hay disponibilidad para la fecha seleccionada. Por favor elija otra fecha.');
 }
 
 export async function reservarDesdeWeb(i: Record<string, unknown>, ip: string, ua: string) {
-  const p = ReservaWebSchema.safeParse(i);
-  if (!p.success) throw err(`Errores en el formulario:\n- ${[...new Set(p.error.issues.map((x) => x.message))].join('\n- ')}`);
-  const r = p.data;
+  const { r, v2 } = leerReserva(i);
   const it = r.item_id ? await servicio(r.item_id) : null;
-  if (r.item_id && !it) throw err('El servicio elegido ya no está disponible. Elige otro.');
+  if (r.item_id && !it) throw err('El servicio elegido ya no está disponible. Elija otro.');
   if (it) r.estudio = it.nombre.slice(0, 150);
   const fecha = normalizarFecha(r.fecha);
-  if (!fecha) throw err('Formato de fecha inválido. Por favor usa el selector de fecha.');
+  if (!fecha) throw err('Formato de fecha inválido. Por favor use el selector de fecha.');
   const errores = await revisarDia(fecha);
   if (errores.length) throw err(`Errores en el formulario:\n- ${errores.join('\n- ')}`);
   const hora = r.hora || '00:00';
   const dur = it?.dur || (await cfgNum('slot_interval_minutos', 30, 5, 240));
   // Con hora elegida (página /reservar): debe caber en el horario de la clínica.
-  if (r.hora) { const fuera = await revisarHorario(`${fecha} ${hora}`, dur, null); if (fuera) throw err(`${fuera}. Elige otra hora.`); }
+  if (r.hora) {
+    const fuera = await revisarHorario(`${fecha} ${hora}`, dur, null);
+    if (fuera) throw err(`${fuera}. Elija otra hora.`);
+  }
 
   const id = await tx(async (c) => {
     await candadoDia(c, fecha!); // ag-1a / A1: el mismo candado del día que la Agenda (el tope no se pasa entre las dos)
     await revisarTope(c, fecha!);
-    if (r.hora && (await conflicto(`${fecha} ${hora}`, dur, null, null, c))) throw err('Esa hora se acaba de ocupar. Elige otra hora libre.');
-    const nuevo = Number((await uno<{ id: number }>(`INSERT INTO agenda.citas (nombre, cedula_pasaporte, estudio, email, telefono, fecha, estado, origen, fecha_registro, ip_address, mensaje_contacto)
+    if (r.hora && (await conflicto(`${fecha} ${hora}`, dur, null, null, c)))
+      throw err('Esa hora se acaba de ocupar. Elija otra hora libre.');
+    const nuevo = Number(
+      (await uno<{ id: number }>(
+        `INSERT INTO agenda.citas (nombre, cedula_pasaporte, estudio, email, telefono, fecha, estado, origen, fecha_registro, ip_address, mensaje_contacto)
         VALUES (:nombre, :doc, :estudio, :email, :telefono, (:f || ' ' || :h)::timestamp, 'pendiente', 'web', now(), :ip, :msg) RETURNING id`,
-    { nombre: r.nombre, doc: r.documento || null, estudio: r.estudio, email: r.email, telefono: r.telefono, f: fecha, h: `${hora}:00`, ip, msg: r.mensaje || null }, c))!.id);
+        {
+          nombre: r.nombre,
+          doc: r.documento || null,
+          estudio: r.estudio,
+          email: r.email || null,
+          telefono: r.telefono,
+          f: fecha,
+          h: `${hora}:00`,
+          ip,
+          msg: r.mensaje || null,
+        },
+        c,
+      ))!.id,
+    );
+    if (v2) await guardarV2(c, nuevo, v2, ip, ua);
     if (it) {
-      await ej(`INSERT INTO agenda.cita_estudios (cita_id, item_id, estudio, costo, medico_id, duracion_minutos, orden, creado_en)
-          VALUES (:c, :i, :e, :p, NULL, :d, 0, now())`, { c: nuevo, i: r.item_id, e: it.nombre, p: it.precio, d: it.dur }, c);
+      await ej(
+        `INSERT INTO agenda.cita_estudios (cita_id, item_id, estudio, costo, medico_id, duracion_minutos, orden, creado_en)
+          VALUES (:c, :i, :e, :p, NULL, :d, 0, now())`,
+        { c: nuevo, i: r.item_id, e: it.nombre, p: it.precio, d: it.dur },
+        c,
+      );
     }
     return nuevo;
   });
-  await registrarLog(0, 'cita_web', 'agenda', `Cita #${id} agendada desde la página web (${r.estudio}, ${fecha})`, { ip, ua }, { referencia: id });
+  await registrarLog(
+    0,
+    'cita_web',
+    'agenda',
+    `Cita #${id} agendada desde la página web (${r.estudio}, ${fecha})`,
+    { ip, ua },
+    { referencia: id },
+  );
   void avisos(id, r, fecha!, hora);
   // res-4: el código firmado de «Mi cita» va en la respuesta para el botón «Cambiar o cancelar» (es el mismo del correo;
   // no lleva datos del paciente).
-  return { ok: true as const, id, codigo: tokenCita(id), msg: '¡Tu cita fue registrada! Te contactaremos para confirmar la hora.' };
+  return {
+    ok: true as const,
+    id,
+    codigo: tokenCita(id),
+    msg: '¡Su cita fue registrada! Le contactaremos para confirmar la hora.',
+  };
 }
 
 /** Avisos después de responder (la web no espera al correo): paciente según Configuraciones y administrador. */
 async function avisos(id: number, r: Reserva, fecha: string, hora: string) {
   try {
     await avisarCreacion(id, { email: await cfgBool('send_patient_email', true), whatsapp: false });
-    const txt = `📋 NUEVA CITA AGENDADA (web)\n\nID: #${id}\nNombre: ${r.nombre}\nEstudio: ${r.estudio}\nFecha: ${fecha.split('-').reverse().join('/')}${hora !== '00:00' ? ` ${hora}` : ''}\nTeléfono: ${r.telefono}\nEmail: ${r.email}${r.mensaje ? `\nMensaje: ${r.mensaje}` : ''}`;
+    const txt = `📋 NUEVA CITA AGENDADA (web)\n\nID: #${id}\nNombre: ${r.nombre}\nEstudio: ${r.estudio}\nFecha: ${fecha.split('-').reverse().join('/')}${hora !== '00:00' ? ` ${hora}` : ''}\nTeléfono: ${r.telefono}\nEmail: ${r.email || '—'}${r.mensaje ? `\nMensaje: ${r.mensaje}` : ''}`;
     await avisarAdmin(id, `📋 Nueva cita desde la web — ${r.nombre}`, txt);
-  } catch (e) { console.error('[reserva web] avisos', (e as Error).message); }
+  } catch (e) {
+    console.error('[reserva web] avisos', (e as Error).message);
+  }
 }
 
 /** Aviso a la administración (correo y WhatsApp de «nueva cita», según Configuraciones › Notificaciones). */
 export async function avisarAdmin(id: number, asunto: string, txt: string) {
   const admin = (await cfgTexto('smtp_admin_email', '')).trim();
   if (admin && (await cfgBool('notify_admin_new_booking_email', true)))
-    await correo(admin, 'Administración', asunto, `<pre style="font-family:Arial,sans-serif;white-space:pre-wrap">${txt.replace(/[&<>]/g, (x) => `&#${x.charCodeAt(0)};`)}</pre>`, txt);
+    await correo(
+      admin,
+      'Administración',
+      asunto,
+      `<pre style="font-family:Arial,sans-serif;white-space:pre-wrap">${txt.replace(/[&<>]/g, (x) => `&#${x.charCodeAt(0)};`)}</pre>`,
+      txt,
+    );
   const num = (await cfgTexto('clinic_whatsapp', '')).trim();
-  if (num && (await cfgBool('notify_admin_new_booking_whatsapp', false))) await whatsapp(id, num, {}, 'nueva_cita_admin', txt);
+  if (num && (await cfgBool('notify_admin_new_booking_whatsapp', false)))
+    await whatsapp(id, num, {}, 'nueva_cita_admin', txt);
 }
 
 /** Servicios del selector de la web: nombre, precio, duración, grupo, preparación y si va destacado (los destacados primero). */
-export const serviciosWeb = () => sel<ServicioWeb>(`SELECT i.id::int, i.nombre, coalesce(i.precio, 0)::float8 AS precio, coalesce(i.duracion_minutos, 0)::int AS duracion,
+export const serviciosWeb = () =>
+  sel<ServicioWeb>(`SELECT i.id::int, i.nombre, coalesce(i.precio, 0)::float8 AS precio, coalesce(i.duracion_minutos, 0)::int AS duracion,
     coalesce(nullif(trim(i.web_categoria), ''), c.nombre, '') AS categoria, coalesce(i.web_preparacion, '') AS preparacion, i.web_destacado AS destacado
   FROM finanzas.items i LEFT JOIN finanzas.item_categorias c ON c.id = i.categoria_id
   WHERE ${enLinea('i.')} ORDER BY i.web_destacado DESC, i.nombre LIMIT 300`);
