@@ -38,7 +38,7 @@ export async function verDocumento(q: Quien, id: number, descargar: boolean, p: 
     WHERE d.id = :id AND d.deleted_at IS NULL`, { id });
   if (!d) throw new HttpError(404, 'Documento no encontrado.', 'no_encontrado');
   const b = await leerArchivo(d.ruta);
-  await registrarLog(q.uid, descargar ? 'exportar' : 'ver', M, `Documento «${d.nombre}» ${descargar ? 'descargado' : 'abierto'}`, p, { referencia: d.empleado_id });
+  await registrarLog(q.uid, descargar ? 'exportar' : 'ver', M, `Documento «${d.nombre}» ${descargar ? 'descargado' : 'abierto'}`, p, { referencia: d.empleado_id, estricto: true });
   return responderArchivo(b, d.ext, `${d.nombre}.${d.ext}`, descargar);
 }
 

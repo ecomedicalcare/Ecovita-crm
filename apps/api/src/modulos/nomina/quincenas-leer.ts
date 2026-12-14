@@ -9,6 +9,7 @@ import type { Peticion } from '../acceso/registro';
 import { registrarLog } from '../perfil/registro';
 import { hoyRD, puede, type Quien } from './comun';
 import { motivoNoAprobar } from './quincenas-escribir';
+import { motivoNoPagar } from './quincenas-pago';
 
 /** Lecturas de las quincenas (nom-3): lista, detalle con sus recibos, un recibo línea por línea y el CSV con bitácora. */
 const QUIEN = (col: string) => `coalesce((SELECT coalesce(nullif(u.nombre, ''), u.usuario) FROM seguridad.usuarios u WHERE u.id = ${col}), '')`;
@@ -18,12 +19,12 @@ const BLOQUEOS = `((SELECT count(*) FROM jsonb_array_elements(p.avisos) a WHERE 
 const BASE = `SELECT p.id::int, to_char(p.quincena, 'YYYY-MM-DD') AS quincena, p.estado, p.empleados, p.bruto::float, p.descuentos::float,
     p.neto::float, p.costo::float, ${QUIEN('p.calculado_por')} AS "calculadoPor", ${HORA('p.calculado_en')} AS "calculadoEn",
     ${QUIEN('p.aprobado_por')} AS "aprobadoPor", ${HORA('p.aprobado_en')} AS "aprobadoEn", ${BLOQUEOS} AS bloqueos,
-    p.calculado_por::int AS calculado_id, p.avisos, p.nota, p.nota_reabrir AS "notaReabrir",
+    p.calculado_por::int AS calculado_id, p.aprobado_por::int AS aprobado_id, p.avisos, p.nota, p.nota_reabrir AS "notaReabrir",
     ${QUIEN('p.reabierto_por')} AS "reabiertoPor", ${HORA('p.reabierto_en')} AS "reabiertoEn"
   FROM nomina.periodos p`;
-type Fila = Omit<PeriodoFila, 'nombre'> & { calculado_id: number | null; avisos: AvisoRecibo[]; nota: string | null;
+type Fila = Omit<PeriodoFila, 'nombre'> & { calculado_id: number | null; aprobado_id: number | null; avisos: AvisoRecibo[]; nota: string | null;
   notaReabrir: string | null; reabiertoPor: string; reabiertoEn: string | null };
-const fila = ({ calculado_id: _c, avisos: _a, nota: _n, notaReabrir: _r, reabiertoPor: _p, reabiertoEn: _e, ...f }: Fila): PeriodoFila =>
+const fila = ({ calculado_id: _c, aprobado_id: _ap, avisos: _a, nota: _n, notaReabrir: _r, reabiertoPor: _p, reabiertoEn: _e, ...f }: Fila): PeriodoFila =>
   ({ ...f, nombre: nombreQuincena(f.quincena) });
 
 export async function listarQuincenas(): Promise<ListaPeriodos> {
@@ -34,10 +35,14 @@ export async function listarQuincenas(): Promise<ListaPeriodos> {
   return { filas: filas.map(fila), siguiente };
 }
 
+const ORIGEN = `CASE r.pago_origen_tipo WHEN 'caja' THEN (SELECT nombre FROM contabilidad.caja_chica WHERE id = r.pago_origen_id)
+  ELSE (SELECT nombre_banco FROM contabilidad.bancos WHERE id = r.pago_origen_id) END`;
+const PAGO = `CASE WHEN r.pagado_en IS NULL THEN NULL ELSE json_build_object('forma', r.forma_pago, 'fecha', r.pagado_en::text,
+  'referencia', coalesce(r.referencia, ''), 'origen', coalesce(${ORIGEN}, ''), 'pagadoPor', ${QUIEN('r.pagado_por')}) END`;
 const RECIBOS = `SELECT r.id::int, r.empleado_id::int AS "empleadoId", coalesce(e.codigo, '') AS codigo,
     e.nombres || ' ' || e.apellidos AS nombre, r.dias::float, r.bruto::float, (r.afp + r.sfs + r.dependientes)::float AS tss,
     r.isr::float, (r.descuentos - r.afp - r.sfs - r.dependientes - r.isr)::float AS otros, r.neto::float, r.costo::float,
-    r.avisos, coalesce(e.usuario_id = :uid, false) AS suyo
+    r.avisos, coalesce(e.usuario_id = :uid, false) AS suyo, ${PAGO} AS pago
   FROM nomina.recibos r JOIN nomina.empleados e ON e.id = r.empleado_id`;
 
 export async function verQuincena(q: Quien, id: number): Promise<DetallePeriodo> {
@@ -46,7 +51,8 @@ export async function verQuincena(q: Quien, id: number): Promise<DetallePeriodo>
   const recibos = await sel<ReciboFila>(`${RECIBOS} WHERE r.periodo_id = :id ORDER BY e.apellidos, e.nombres`, { id, uid: q.uid });
   const vistos = new Set<string>(), avisos: AvisoRecibo[] = [];
   for (const a of [...p.avisos, ...recibos.flatMap((r) => r.avisos)]) if (!vistos.has(a.clave)) { vistos.add(a.clave); avisos.push(a); }
-  const aprobar = puede(q, 'puede_aprobar_nomina');
+  const aprobar = puede(q, 'puede_aprobar_nomina'), pagar = puede(q, 'puede_pagar_nomina');
+  const motivoPagar = pagar && p.estado === 'aprobada' ? motivoNoPagar({ aprobo: p.aprobado_id }, q.uid) : null;
   const duro = avisos.find((a) => (AVISOS_DUROS as readonly string[]).includes(a.clave));
   let motivo: string | null = null;
   if (aprobar && p.estado === 'calculada')
@@ -59,8 +65,10 @@ export async function verQuincena(q: Quien, id: number): Promise<DetallePeriodo>
       aprobar: aprobar && p.estado === 'calculada' && motivo === null,
       reabrir: aprobar && p.estado === 'aprobada',
       exportar: true,
+      pagar: pagar && p.estado === 'aprobada' && !motivoPagar,
+      banco: pagar && p.estado === 'aprobada',
     },
-    motivo, pideNota: avisos.some((a) => (AVISOS_CON_NOTA as readonly string[]).includes(a.clave)),
+    motivo, motivoPagar, pideNota: avisos.some((a) => (AVISOS_CON_NOTA as readonly string[]).includes(a.clave)),
   };
 }
 
@@ -78,7 +86,7 @@ export async function verRecibo(q: Quien, id: number): Promise<ReciboDetalle> {
 }
 
 /** Celda de texto; lo que empieza como fórmula (=, +, −, @) lleva un apóstrofo para que Excel no lo ejecute. */
-const c = (v: unknown) => { const t = String(v ?? ''); return `"${(/^[=+\-@\t\r]/.test(t) ? `'${t}` : t).replace(/"/g, '""')}"`; }, n2 = (v: number) => v.toFixed(2);
+export const c = (v: unknown) => { const t = String(v ?? ''); return `"${(/^[=+\-@\t\r]/.test(t) ? `'${t}` : t).replace(/"/g, '""')}"`; }, n2 = (v: number) => v.toFixed(2);
 
 /** CSV de la quincena para Excel («;» con BOM). Lleva salarios: cada descarga queda en la bitácora. */
 export async function exportarQuincena(q: Quien, id: number, p: Peticion): Promise<Response> {
@@ -93,7 +101,7 @@ export async function exportarQuincena(q: Quien, id: number, p: Peticion): Promi
   const num = ['bruto', 'afp', 'sfs', 'dependientes', 'isr', 'otros', 'neto', 'afpp', 'sfsp', 'srl', 'infotep', 'costo'];
   const lineas = ['Código;Empleado;Días;Bruto;AFP;SFS;SFS dependientes;ISR;Otros descuentos;Neto;AFP empleador;SFS empleador;SRL;INFOTEP;Costo empleador',
     ...filas.map((f) => [c(f.codigo), c(f.nombre), f.dias, ...num.map((k) => n2(Number(f[k])))].join(';'))];
-  await registrarLog(q.uid, 'exportar_quincena', 'nomina', `Exportó la ${nombreQuincena(per.quincena)} (${filas.length} recibos) en CSV`, p, { referencia: id });
+  await registrarLog(q.uid, 'exportar_quincena', 'nomina', `Exportó la ${nombreQuincena(per.quincena)} (${filas.length} recibos) en CSV`, p, { referencia: id, estricto: true });
   return new Response(`﻿${lineas.join('\r\n')}\r\n`, { headers: { 'Content-Type': 'text/csv; charset=utf-8', 'Cache-Control': 'no-store, private',
     'Content-Disposition': `attachment; filename="nomina-${per.quincena}.csv"` } });
 }

@@ -1,3 +1,4 @@
+import { HttpError } from '@/lib/http';
 import { ej } from '@/lib/pg';
 import type { Peticion } from '../acceso/registro';
 
@@ -20,7 +21,7 @@ export async function registrarLog(
   modulo: string,
   descripcion: string,
   p: Peticion,
-  extra: { antes?: unknown; nuevos?: unknown; referencia?: number } = {},
+  extra: { antes?: unknown; nuevos?: unknown; referencia?: number; estricto?: boolean } = {},
 ) {
   try {
     await ej(
@@ -33,6 +34,8 @@ export async function registrarLog(
     );
   } catch {
     console.error(`[registro] ${accion}: ${descripcion}`);
+    // SEG-7 (Carlos, 14-dic-2026): una exportación privada (nómina, pacientes) no sale si la bitácora no la pudo anotar
+    if (extra.estricto) throw new HttpError(503, 'No se pudo anotar la descarga en la bitácora: inténtalo de nuevo en un momento.', 'bitacora');
   }
 }
 
