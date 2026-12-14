@@ -70,6 +70,18 @@ saber qué módulos no cumplen el estándar:
 Se corren con `/auditar` (Fase 7 y, al final, STD) o uno a uno con `/auditar-area`. No se corren en cada ronda: van en la
 auditoría final, módulo por módulo (`docs/plan-auditoria-final.md` §E), porque la migración sigue en curso.
 
+**Fase 8 · Funcionalidad (pedido de Carlos, 14-dic-2026).** Que cada botón y cada función de JS funcionen, y que lo
+arreglado no se vuelva a romper:
+| Agente (prefijo) | Qué hace | Estándar |
+|---|---|---|
+| `probador-botones` (BTN) | Clic en cada control de cada pantalla con Playwright: botones muertos, consola, 4xx/5xx, modales, doble envío, descargas, persistencia | `botones.md` |
+| `auditor-contratos` (CON) | Cruza `api.ts` de la web, la ruta de la API y el esquema de shared: rutas, campos, tipos, permisos, invalidación | `contratos.md` |
+| `reparador-funciones` | Repara un hallazgo a la vez: lo reproduce, prueba que falla, arreglo de la causa raíz, `npm run verificar` (edita; rama `correccion/…`) | — |
+| `escritor-pruebas-modulo` | Escribe las pruebas que faltan por módulo (shared, API y punta a punta) para que no se vuelva a romper (edita) | — |
+
+Ciclo: BTN y CON encuentran → `/corregir <ID>` con `reparador-funciones` → `escritor-pruebas-modulo` cierra el módulo
+con su prueba. Al cerrar cada módulo se corren `probador-botones` y `escritor-pruebas-modulo` sobre él.
+
 **Comandos** (`.claude/commands/`):
 - `/auditar`: el orquestador completo.
 - `/auditar-area <agente> [ruta]`.

@@ -744,9 +744,6 @@ tokens releídos) gasta mucho más que el trabajo nuevo. Reglas:
 ### 6.2 Esperando a Carlos
 - **PACS con los equipos (14-dic):** `docs/plan-pacs-equipos.md` espera D1–D8 y la lista de equipos (tipo, marca,
   modelo, si tienen DICOM/Worklist). No se construye antes.
-- **Agentes nuevos (14-dic, propuesta en el chat):** `probador-botones` (clic en todo, prefijo BTN), `auditor-contratos`
-  (web ↔ API ↔ Zod, CON), `reparador-funciones` (prueba que falla → arreglo → verificar) y `escritor-pruebas-modulo`;
-  piloto en Nómina. Espera el sí de Carlos.
 - **Pasaporte para calibrar la lectura:** las cédulas ya están; falta una foto y un escaneo de la hoja de datos de un
   pasaporte. Usarlos **solo en local** (scratchpad), nunca en el repo; revisar `ZONA_MRZ` en
   `apps/web/src/modulos/pacientes/lector/leer.ts` y probar con Playwright («Leer documento» → subir → «Continuar»).
@@ -816,6 +813,11 @@ Para retomar, decirle a la IA: «lee `docs/traspaso.md`, revisa `git log` de `ma
 abiertos, y continúa donde quedó». Con eso basta: la rama y el PR guardan el código; este archivo, el contexto.
 
 ### En curso
+- **Agentes de funcionalidad instalados (14-dic, Carlos):** `probador-botones` (BTN, clic en todo), `auditor-contratos`
+  (CON, web ↔ API ↔ shared), `reparador-funciones` (prueba que falla → arreglo → verificar, rama `correccion/…`) y
+  `escritor-pruebas-modulo`. Están en `.claude/agents/`, en `/auditar` (Fase 8) y en `/corregir`; plan
+  `plan-auditores-crm-moderno.md` (Fase 8). **Al cerrar cada módulo:** `probador-botones` + `escritor-pruebas-modulo`.
+  Primer uso sugerido: Nómina.
 - **14-dic: nada a medias.** nom-3 cerrada y fusionada; la otra cuenta sigue con la lista «Para el chat nuevo (14-dic)» de §6 (pendientes FIN y nom-4).
 - **Interfaz por módulo (9-dic), plan `docs/plan-ui-por-modulo.md` (manda en el orden):** une línea gráfica, Tailwind,
   rendimiento, homogeneidad, textos, marca e Impecable. **ui-1 fusionada (PR #359):** tokens en `estilos/tokens-linea.css`

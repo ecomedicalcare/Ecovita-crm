@@ -19,6 +19,7 @@ hay argumentos, usa `contactos`. Responde en español. **No corrijas nada**: sol
    - **Fase 6:** `auditor-accesibilidad`, `auditor-privacidad-ui`, `auditor-microinteracciones-motion`
    - **Fase 7 (CRM moderno y homogéneo, 3-dic):** `auditor-marco`, `auditor-homogeneidad`, `auditor-carga-visual`,
      `auditor-precarga`, `auditor-referentes`
+   - **Fase 8 (funcionalidad, 14-dic):** `probador-botones` (clic en todo) y `auditor-contratos` (web ↔ API ↔ shared)
    - **Extra:** `auditor-seguridad-paciente` (solo si el alcance es clínico), `auditor-consistencia-twenty`
    - **Al final:** `auditor-estandar-modulo`, con las salidas de todos los anteriores como evidencia: da la nota por
      módulo y la lista de módulos fuera del estándar.
