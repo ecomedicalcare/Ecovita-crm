@@ -64,9 +64,8 @@ export function mascaraCedula(v: string): string {
 
 /** Teléfono de RD como (809) 555-0100 a partir de lo que se escriba (hasta 10 dígitos). */
 export function formatoTelefono(v: string): string {
-  const d = digitos(v)
-    .replace(/^1(?=\d{10}$)/, '')
-    .slice(0, 10);
+  // Los números de RD nunca empiezan por 1: un 1 delante es el código del país (también al teclear dígito a dígito)
+  const d = digitos(v).replace(/^1/, '').slice(0, 10);
   if (d.length <= 3) return d.length ? `(${d}` : '';
   if (d.length <= 6) return `(${d.slice(0, 3)}) ${d.slice(3)}`;
   return `(${d.slice(0, 3)}) ${d.slice(3, 6)}-${d.slice(6)}`;

@@ -51,6 +51,9 @@ describe('reserva v2: máscaras y fechas', () => {
   it('da formato al teléfono de RD y quita el 1 delante', () => {
     expect(formatoTelefono('8095550100')).toBe('(809) 555-0100');
     expect(formatoTelefono('18095550100')).toBe('(809) 555-0100');
+    // BTN-1: tecleado dígito a dígito con el 1 delante
+    expect(['1', '18', '180', '1809', '18095550100'].map(formatoTelefono).at(-1)).toBe('(809) 555-0100');
+    expect(formatoTelefono('1809')).toBe('(809');
     expect(formatoTelefono('80955')).toBe('(809) 55');
     expect(formatoTelefono('')).toBe('');
   });

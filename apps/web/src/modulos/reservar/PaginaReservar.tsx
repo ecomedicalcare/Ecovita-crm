@@ -72,7 +72,7 @@ export default function PaginaReservar() {
     <PaginaValidacion
       titulo={`Reservar cita · ${k?.nombre || 'Ecognia'}`}
       centro={centro}
-      sub="Reserva tu cita en línea"
+      sub="Reserve su cita en línea"
       provista="Reservas de"
       amplia
       movilApp={!!cfg && !c.error && !r.hecho}

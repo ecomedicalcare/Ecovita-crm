@@ -59,13 +59,15 @@ export function useReserva(cfg: ConfigReserva | undefined) {
     setErrores(e);
     const primero = ORDEN.find((k) => e[k]);
     if (primero)
-      requestAnimationFrame(() =>
-        document
-          .querySelector<HTMLElement>(
-            `:is(input,textarea)[data-campo="${primero}"], [data-campo="${primero}"] :is(input,button,textarea,[role=combobox])`,
-          )
-          ?.focus(),
-      );
+      requestAnimationFrame(() => {
+        // Primero el campo donde se escribe; si no hay, el botón o la lista (Alternar, Seleccion, Casilla)
+        const q = (sel: string) => document.querySelector<HTMLElement>(sel);
+        const c = `[data-campo="${primero}"]`;
+        (
+          q(`:is(input,textarea)${c}, ${c} :is(input:not([aria-hidden=true]):not([type=hidden]),textarea)`) ??
+          q(`${c} :is(button,[role=combobox])`)
+        )?.focus();
+      });
     return !primero;
   };
   const puede = [elegido, !!fecha && !!hora, true, true][paso] ?? false;
