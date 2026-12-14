@@ -18,7 +18,7 @@ cerrar cada ronda (sección «Dónde quedamos»). Las reglas de trabajo están e
 | Lenguaje | **TypeScript** en todo (Node ≥ 20.9) | monorepo npm workspaces |
 | Web (frontend) | **React 19 + Vite 6 + React Router 7**, SPA. **Tailwind v4 + shadcn/ui** por dentro con el aspecto del **kit** (`docs/plan-css-propio.md`; el CSS viejo que queda se migra por módulo) | `apps/web/` · kit en `apps/web/src/kit/` · módulos en `apps/web/src/modulos/<clave>/` |
 | API (backend) | **Next.js 15** solo como API (route handlers `app/api/<modulo>/[accion]/route.ts`), JWT con `jose` (access en memoria + refresh en cookie httpOnly), `zod`, `nodemailer`, `bcryptjs` (hash compatible con PHP) | `apps/api/` · lógica en `apps/api/src/modulos/<clave>/` |
-| Base de datos | **PostgreSQL 16** (esquemas por área: `seguridad`, `sistema`, `clinico`, `agenda`, `finanzas`, `documentos`, `ocupacional`, `pacs`…). Consultas con `sel`/`uno`/`ej`/`tx` de `apps/api/src/lib/pg.ts` (SQL con parámetros `:nombre`). El MySQL del CRM solo se **lee** para copiar datos en `/migracion` | `sql/pg/NNN-*.sql` (migraciones numeradas; van por la **094**) · plan en `docs/postgres/plan.md` |
+| Base de datos | **PostgreSQL 16** (esquemas por área: `seguridad`, `sistema`, `clinico`, `agenda`, `finanzas`, `documentos`, `ocupacional`, `pacs`…). Consultas con `sel`/`uno`/`ej`/`tx` de `apps/api/src/lib/pg.ts` (SQL con parámetros `:nombre`). El MySQL del CRM solo se **lee** para copiar datos en `/migracion` | `sql/pg/NNN-*.sql` (migraciones numeradas; van por la **103**) · plan en `docs/postgres/plan.md` |
 | Compartido | Tipos, catálogos y reglas que usan la web y la API | `packages/shared/src/` (compilar con `npm run build -w packages/shared`) |
 | PDF / impresos | HTML en el navegador → hojas paginadas (iguales a los mPDF del CRM, tamaño de papel configurable) | en cada módulo (`pdf/`) |
 | Publicación | Un solo sitio **iisnode** en SmarterASP (IIS) sirve API y web; al fusionar a `main` se despliega solo | `docs/despliegue-smarterasp.md` · `tools/empaquetar-smarterasp.sh` |
@@ -739,10 +739,9 @@ tokens releídos) gasta mucho más que el trabajo nuevo. Reglas:
   Certificados, Vademécum), plantillas rápidas con colores y vista previa en documento · #113 Layout libre del collage.
   Ficha completa: `docs/modulos/pacs.md`. PACS **no usó migraciones** (rango 040–049 libre).
 - **Otra cuenta:** Notas de evolución completo (#101–#103), inventario-1 (#107, migración **034**).
-- Migraciones: van por la **094** (ver «Dónde quedamos»). `npm run verificar` en verde en `main`.
+- Migraciones: van por la **103** (ver «Dónde quedamos»). `npm run verificar` en verde en `main`.
 
 ### 6.2 Esperando a Carlos
-- **Reserva en línea v2 (14-dic):** `docs/propuesta-reserva-v2.md` espera R1–R10; después, maqueta antes/después y rondas res-5…7.
 - **PACS con los equipos (14-dic):** `docs/plan-pacs-equipos.md` espera D1–D8 y la lista de equipos (tipo, marca,
   modelo, si tienen DICOM/Worklist). No se construye antes.
 - **Pasaporte para calibrar la lectura:** las cédulas ya están; falta una foto y un escaneo de la hoja de datos de un
@@ -816,14 +815,22 @@ abiertos, y continúa donde quedó». Con eso basta: la rama y el PR guardan el 
 ### En curso
 - **Reserva en línea v2 (14-dic, esta cuenta):** Carlos aprobó R1–R11 y la maqueta `docs/maquetas/reservar-v2.html`, y pidió
   **pestañas por categoría** en el paso 1 (solo se ven los estudios de la pestaña; el buscador busca en todo).
-  - **res-5 (visual y celular) en PR `modulo/res-5`:** una superficie con la clínica dentro, fondo sereno (`useHojaAcceso(t, sereno)`),
+  - **res-5 (visual y celular) fusionado en `main`:** una superficie con la clínica dentro, fondo sereno (`useHojaAcceso(t, sereno)`),
     «La clínica» en el paso 1 (horario de hoy: `ConfigReserva.horario`), botón apagado con lo que falta, precio a la derecha
     (`Opcion fin`), pestañas por categoría, hoja «Su cita» desde la barra de abajo, logo chico arriba, contactos en el celular,
     semana con desvanecido y trato de usted. Pruebas: `reservar-clinica`, `reserva-horario` (API) y e2e `12-reservar`.
   - **Para Carlos (piezas del kit, no tocadas):** la X de `ui/sheet` mide 16 px; `PestanasGoo` arranca 5–7 px corrida del margen
     y descarta un toque durante su animación; `Opcion` usa el mismo radio que la tarjeta; la semana se queda en esqueleto
     tras un 429 (límite 30/IP); `/api/auth/refresh` da 401 en cada página pública.
-  - **Sigue res-6** (formulario, migración 103, consentimiento) y **res-7** (3 pasos, confirmada al instante).
+  - **res-6 (formulario) en `modulo/res-6`:** migración **103** (`agenda.citas`: `documento_tipo`, `telefono_whatsapp`,
+    `reserva_para`, `reserva_por_nombre`, `reserva_parentesco`; tabla `agenda.cita_consentimientos` con versión, IP y navegador).
+    La página manda `v: 2` (`ReservaV2Schema`, `erroresCruzados` en shared; la API elige el esquema con `leerReserva` y guarda
+    con `guardarV2`); el formulario libre de la web de la clínica sigue con `ReservaWebSchema`. Campos: para quién (y quién
+    reserva y parentesco), nombres, apellidos, nacimiento, sexo, cédula o pasaporte con máscara, teléfono con WhatsApp (sin
+    WhatsApp el correo es obligatorio), seguro con la lista de ARS (`ConfigReserva.ars`), nota de 500, aviso de privacidad
+    (Ley 172-13, obligatorio) y recordatorios por WhatsApp. Errores al salir del campo y todos a la vez al seguir, con el foco
+    al primero. Nombres nuevos en shared: `PARENTESCOS_RESERVA` y `mascaraCedula` (ya existían `PARENTESCOS` y `formatoCedula`).
+  - **Sigue res-7** (3 pasos, confirmada al instante, sin repetir «La cita queda pendiente…»).
 - **Agentes de funcionalidad instalados (14-dic, Carlos):** `probador-botones` (BTN, clic en todo), `auditor-contratos`
   (CON, web ↔ API ↔ shared), `reparador-funciones` (prueba que falla → arreglo → verificar, rama `correccion/…`) y
   `escritor-pruebas-modulo`. Están en `.claude/agents/`, en `/auditar` (Fase 8) y en `/corregir`; plan
