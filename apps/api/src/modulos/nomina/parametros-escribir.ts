@@ -39,10 +39,10 @@ export async function guardarEscala(q: Quien, i: Record<string, unknown>, p: Pet
   const antes = await tx(async (c) => {
     const previos = await sel<{ desde: string; tasa: string; fijo: string; verificacion: string }>(`SELECT desde::text, tasa::text, fijo::text, verificacion
       FROM nomina.isr_escala WHERE vigente_desde = :desde::date AND deleted_at IS NULL ORDER BY desde`, d, c);
-    await ej(`UPDATE nomina.isr_escala SET deleted_at = now() WHERE vigente_desde = :desde::date AND deleted_at IS NULL`, d, c);
+    await ej(`UPDATE nomina.isr_escala SET deleted_at = now(), deleted_by = :u WHERE vigente_desde = :desde::date AND deleted_at IS NULL`, { ...d, u: q.uid }, c);
     for (const t of d.tramos)
-      await ej(`INSERT INTO nomina.isr_escala (vigente_desde, desde, tasa, fijo, fuente, verificacion)
-        VALUES (:desde::date, :t_desde, :tasa, :fijo, :fuente, 'oficial')`, { desde: d.desde, t_desde: t.desde, tasa: t.tasa, fijo: t.fijo, fuente: d.fuente }, c);
+      await ej(`INSERT INTO nomina.isr_escala (vigente_desde, desde, tasa, fijo, fuente, verificacion, creado_por)
+        VALUES (:desde::date, :t_desde, :tasa, :fijo, :fuente, 'oficial', :u)`, { desde: d.desde, t_desde: t.desde, tasa: t.tasa, fijo: t.fijo, fuente: d.fuente, u: q.uid }, c);
     return previos;
   });
   await registrarLog(q.uid, 'escala_isr', 'nomina', `Escala del ISR desde ${d.desde}: ${d.tramos.map((t) => `${t.desde}→${t.tasa} %`).join(', ')} (${d.fuente})`, p, { antes, nuevos: d.tramos });
