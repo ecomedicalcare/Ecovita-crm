@@ -30,15 +30,17 @@ export function aplicarTemaAcceso(t: 'dark' | 'light') {
   else document.documentElement.removeAttribute('data-theme');
 }
 
-export function useHojaAcceso(titulo: string) {
+export function useHojaAcceso(titulo: string, sereno = false) {
   useEffect(() => {
     const html = document.documentElement;
     const antes = { pal: html.getAttribute('data-pal'), cur: html.getAttribute('data-current') };
     html.setAttribute('data-pal', 'ecognia');
     // Todo conectado (Carlos, 8-dic-2026): la red neuronal Ecognia de fondo, aunque el usuario haya elegido otra
-    html.setAttribute('data-current', 'on');
+    // res-5 (V2, Carlos 14-dic-2026): la reserva es para pacientes con prisa: fondo sereno y fijo, sin la red animada
+    // (tampoco gasta batería en el celular); la red queda como sello en el pie.
+    html.setAttribute('data-current', sereno ? 'off' : 'on');
     aplicarColoresCorriente(undefined);
-    montarCorriente('neuronal');
+    if (!sereno) montarCorriente('neuronal');
     aplicarTemaAcceso(temaAcceso());
     const tituloAntes = document.title;
     document.title = titulo;
@@ -55,5 +57,5 @@ export function useHojaAcceso(titulo: string) {
       document.title = tituloAntes;
       restaurarTema();
     };
-  }, [titulo]);
+  }, [titulo, sereno]);
 }

@@ -135,8 +135,6 @@ export function useReserva(cfg: ConfigReserva | undefined) {
     seguir,
     volver,
     enviar,
-    /** Paso 1 con lista: elegir ya avanza, así que no hace falta «Continuar» mientras no haya nada elegido. */
-    sinBoton: !!cfg?.servicios.length && !item,
   };
 }
 export type Reserva = ReturnType<typeof useReserva>;

@@ -1,8 +1,9 @@
 import { logoDeGrupo } from '../../marco/identidad';
-import type { ConfigReserva, DiaSemanaReserva, HorasReserva, SemanaReserva } from '@ecovita/shared';
+import type { ConfigReserva, DiaSemanaReserva, HorarioReserva, HorasReserva, SemanaReserva } from '@ecovita/shared';
 import { env } from '@/lib/env';
 import { permitir } from '@/lib/limites';
 import { HttpError } from '@/lib/http';
+import { sel } from '@/lib/pg';
 import { cfgNum, cfgTexto } from '../../acceso/config';
 import { claveSitio, mensajeCaptcha, revisarCaptcha, tipoCaptcha } from '../../acceso/captcha';
 import { hostDe } from '../../acceso/peticion';
@@ -64,6 +65,9 @@ export async function configReserva(): Promise<ConfigReserva> {
       logoOscuro: (await logoDeGrupo('reserva', 'clinic_icono_path')) ? '' : await logoDeGrupo('reserva', 'clinic_logo_white_path'),
       telefono: await t('clinic_phone'), whatsapp: await t('clinic_whatsapp'), direccion: await t('clinic_address'),
     },
+    // res-5 (V3): solo los días activos y sus horas; nada de citas ni de médicos
+    horario: await sel<HorarioReserva>(`SELECT dia_semana AS dia, to_char(hora_inicio, 'HH24:MI') AS abre, to_char(hora_fin, 'HH24:MI') AS cierra
+      FROM sistema.horarios_atencion WHERE activo AND deleted_at IS NULL AND hora_inicio IS NOT NULL AND hora_fin IS NOT NULL ORDER BY dia_semana, id`),
   };
 }
 

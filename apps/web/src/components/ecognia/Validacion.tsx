@@ -128,6 +128,8 @@ export function PaginaValidacion({
   provista = 'Verificación provista por',
   amplia,
   movilApp,
+  sereno,
+  sinCabecera,
   abajo,
   children,
 }: {
@@ -144,15 +146,19 @@ export function PaginaValidacion({
   amplia?: boolean;
   /** res-3: en celular la página trae su propia barra de arriba (estilo app): la cabecera grande se oculta. */
   movilApp?: boolean;
+  /** res-5 (V2): fondo sereno, sin la red animada. */
+  sereno?: boolean;
+  /** res-5 (V1): la página pone la clínica dentro de su propia tarjeta (una sola superficie). */
+  sinCabecera?: boolean;
   /** res-3: lo que va después del pie (el espacio y la barra fija de abajo), para que nada tape el pie. */
   abajo?: ReactNode;
   children: ReactNode;
 }) {
-  useHojaAcceso(titulo);
+  useHojaAcceso(titulo, sereno);
   return (
     <div className="grid min-h-dvh justify-items-center p-4 text-foreground sm:p-6">
       <main className={cn('relative z-10 flex w-full min-w-0 flex-col gap-4', amplia ? 'max-w-280' : 'max-w-170')}>
-        <Cabecera centro={centro} sub={sub} className={cn(movilApp && 'max-md:hidden')} />
+        {!sinCabecera && <Cabecera centro={centro} sub={sub} className={cn(movilApp && 'max-md:hidden')} />}
         {children}
         <Pie centro={centro} provista={provista}>
           {pie}
