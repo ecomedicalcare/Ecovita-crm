@@ -15,7 +15,7 @@ import { PasoDatos } from './PasoDatos';
 import { PasoHorario } from './PasoHorario';
 import { PasoServicio } from './PasoServicio';
 import { BarraMovilReserva, BotonFijoReserva } from './Movil';
-import { CabeceraReserva } from './CabeceraReserva';
+import { CabeceraReserva, ContactoMovil } from './CabeceraReserva';
 import { Listo } from './Listo';
 import { ResumenReserva } from './ResumenReserva';
 import { PASOS, useReserva } from './useReserva';
@@ -122,6 +122,7 @@ export default function PaginaReservar() {
                 </h1>
                 <p className="m-0 text-sm text-muted-foreground">{SUBS[r.paso]}</p>
               </hgroup>
+              {r.paso === 0 && <ContactoMovil clinica={cfg.clinica} />}
               {r.paso === 0 && <PasoServicio cfg={cfg} r={r} />}
               {r.paso === 1 && <PasoHorario cfg={cfg} r={r} />}
               {r.paso === 2 && <PasoDatos r={r} />}

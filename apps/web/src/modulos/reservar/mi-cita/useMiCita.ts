@@ -41,7 +41,7 @@ export function useMiCita(token: string) {
       cita.recargar();
     } catch (e) {
       const ocupada = e instanceof ErrorApi && e.codigo === 'ocupada';
-      setAviso(e instanceof ErrorApi ? e.message : 'No se pudo guardar. Revisa tu conexión e inténtalo de nuevo.');
+      setAviso(e instanceof ErrorApi ? e.message : 'No se pudo guardar. Revise su conexión e inténtelo de nuevo.');
       if (ocupada) { setHora(''); horas.recargar(); }
     } finally {
       setEnviando(false);

@@ -23,13 +23,13 @@ export default function PaginaMiCita() {
   const m = useMiCita(q.get('c') ?? '');
   const c = m.cita.datos;
   const k = c?.clinica;
-  const centro: CentroPublico | null = k ? { nombre: k.nombre || 'Tu cita', logo: k.logo, logoOscuro: k.logoOscuro, telefono: k.telefono, whatsapp: k.whatsapp, direccion: k.direccion } : null;
+  const centro: CentroPublico | null = k ? { nombre: k.nombre || 'Su cita', logo: k.logo, logoOscuro: k.logoOscuro, telefono: k.telefono, whatsapp: k.whatsapp, direccion: k.direccion } : null;
   const tel = k?.telefono ? ` Teléfono: ${k.telefono}.` : '';
   return (
-    <PaginaValidacion titulo={`Mi cita · ${k?.nombre || 'Ecognia'}`} centro={centro} sub="Tu cita" provista="Citas de">
-      {!q.get('c') ? <ErrorValidacion titulo="Falta el enlace de tu cita" mensaje="Abre el botón «Cambiar o cancelar mi cita» del correo que te enviamos." ayuda="Si no lo encuentras, llama a la clínica." />
-        : m.cita.error ? <ErrorValidacion titulo="No se pudo abrir tu cita" mensaje={m.cita.error} ayuda="Revisa que el enlace esté completo o llama a la clínica." />
-        : !c ? <CargandoValidacion texto="Cargando tu cita…" />
+    <PaginaValidacion titulo={`Mi cita · ${k?.nombre || 'Ecognia'}`} centro={centro} sub="Su cita" provista="Citas de">
+      {!q.get('c') ? <ErrorValidacion titulo="Falta el enlace de su cita" mensaje="Abra el botón «Cambiar o cancelar mi cita» del correo que le enviamos." ayuda="Si no lo encuentra, llame a la clínica." />
+        : m.cita.error ? <ErrorValidacion titulo="No se pudo abrir su cita" mensaje={m.cita.error} ayuda="Revise que el enlace esté completo o llame a la clínica." />
+        : !c ? <CargandoValidacion texto="Cargando su cita…" />
         : (
           <section className={cn(VIDRIO, 'grid gap-6 p-6 max-sm:p-4')}>
             {m.hecho && (
@@ -38,7 +38,7 @@ export default function PaginaMiCita() {
               </Aviso>
             )}
             <div className="grid gap-2">
-              <h1 className="m-0 text-lg font-bold tracking-tight">{c.nombre ? `Hola, ${c.nombre}` : 'Tu cita'}</h1>
+              <h1 className="m-0 text-lg font-bold tracking-tight">{c.nombre ? `Hola, ${c.nombre}` : 'Su cita'}</h1>
               <p className="m-0 text-sm text-muted-foreground">Cita número <b className="text-foreground tabular-nums">#{c.id}</b>{k?.nombre ? ` en ${k.nombre}` : ''}.</p>
             </div>
             <Pares items={[
@@ -58,7 +58,7 @@ export default function PaginaMiCita() {
 
             {c.editable && m.modo === 'cambiar' && (
               <>
-                <h2 className="m-0 text-base font-semibold">¿Qué día y a qué hora te queda mejor?</h2>
+                <h2 className="m-0 text-base font-semibold">¿Qué día y a qué hora le queda mejor?</h2>
                 <NuevoHorario cita={c} m={m} />
                 {m.aviso && <Aviso tono="aviso" titulo={m.aviso === HORA_OCUPADA ? 'Hora ocupada' : 'No se pudo cambiar'}><span className="whitespace-pre-line">{m.aviso}</span></Aviso>}
                 <div className={PIE}>
@@ -72,8 +72,8 @@ export default function PaginaMiCita() {
 
             {c.editable && m.modo === 'cancelar' && (
               <>
-                <Aviso tono="peligro" titulo="¿Cancelar tu cita?">
-                  Se libera tu horario para otro paciente. Si después quieres otra cita, puedes reservarla de nuevo.
+                <Aviso tono="peligro" titulo="¿Cancelar su cita?">
+                  Se libera su horario para otro paciente. Si después quiere otra cita, puede reservarla de nuevo.
                 </Aviso>
                 {m.aviso && <Aviso tono="peligro">{m.aviso}</Aviso>}
                 <div className={PIE}>

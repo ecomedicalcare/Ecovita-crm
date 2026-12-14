@@ -52,12 +52,12 @@ export function Listo({ r, clinica }: { r: Reserva; clinica: ConfigReserva['clin
           <Icono n="circle-check" className="size-8" />
         </span>
         <hgroup className="grid gap-2">
-          <h1 className="m-0 text-xl font-bold tracking-tight">Tu cita quedó registrada</h1>
-          <p className="m-0 text-sm text-muted-foreground">La clínica te escribirá o te llamará para confirmarla.</p>
+          <h1 className="m-0 text-xl font-bold tracking-tight">Su cita quedó registrada</h1>
+          <p className="m-0 text-sm text-muted-foreground">La clínica le escribirá o le llamará para confirmarla.</p>
         </hgroup>
       </div>
 
-      <article aria-label="Tu boleto" className="mx-auto grid w-full max-w-110 rounded-md border border-border bg-card">
+      <article aria-label="Su boleto" className="mx-auto grid w-full max-w-110 rounded-md border border-border bg-card">
         <div className="grid gap-2 p-6 text-center max-sm:p-4">
           <p className={cn(ANTETITULO, 'm-0')}>{fmt({ weekday: 'long' }, r.fecha)}</p>
           <p className="m-0 text-4xl leading-none font-bold tracking-tight tabular-nums">{deIso(r.fecha).getDate()}</p>
@@ -111,7 +111,7 @@ export function Listo({ r, clinica }: { r: Reserva; clinica: ConfigReserva['clin
         </div>
       </div>
       {clinica?.telefono && (
-        <p className="m-0 text-center text-sm text-muted-foreground">¿Dudas? Llama al {clinica.telefono}.</p>
+        <p className="m-0 text-center text-sm text-muted-foreground">¿Dudas? Llame al {clinica.telefono}.</p>
       )}
     </section>
   );

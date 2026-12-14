@@ -94,7 +94,8 @@ export function BotonFijo({
               type="button"
               onClick={verResumen}
               aria-haspopup="dialog"
-              className="-mx-2 flex min-h-10 min-w-0 pointer-coarse:min-h-12 cursor-pointer items-center gap-2 rounded-md px-2 text-left text-sm text-muted-foreground outline-none focus-visible:ring-3 focus-visible:ring-ring/50"
+              data-ver-resumen
+              className="-mx-2 flex min-h-10 min-w-0 cursor-pointer items-center gap-2 rounded-md px-2 text-left text-sm text-muted-foreground outline-none focus-visible:ring-3 focus-visible:ring-ring/50 pointer-coarse:min-h-12"
             >
               <span className="truncate font-semibold text-foreground first-letter:uppercase">{izq}</span>
               {der && <span className="flex-none tabular-nums">· {der}</span>}

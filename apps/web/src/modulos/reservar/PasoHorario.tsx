@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import type { ConfigReserva } from '@ecovita/shared';
 import { Button } from '@/components/ui/button';
 import { Aviso, ANTETITULO } from '@/components/ecognia/Bloques';
@@ -27,22 +27,33 @@ export function PasoHorario({ cfg, r }: { cfg: ConfigReserva; r: Reserva }) {
   const grupos = [['Mañana', libres.filter((x) => x.hora < '12:00')], ['Tarde', libres.filter((x) => x.hora >= '12:00')]] as const;
   const atras = sumarDias(desde, -7) >= primero ? sumarDias(desde, -7) : desde > primero ? primero : null;
   const adelante = sumarDias(desde, 7) <= ultimo ? sumarDias(desde, 7) : null;
+  // BTN-4: al tocar «Elegirlo» el aviso desaparece; cuando llegan las horas, el foco pasa a la hora elegida
+  const enfocar = useRef(false);
+  const horas = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    if (!enfocar.current || !h.datos) return;
+    enfocar.current = false;
+    horas.current?.querySelector<HTMLElement>('[aria-checked="true"]')?.focus();
+  }, [h.datos]);
   return (
     <div className="grid gap-6">
       <Semana desde={desde} datos={s.datos} cargando={s.cargando} fecha={r.fecha} elegir={(f) => r.elegirFecha(f)}
         antes={atras ? () => setDesde(atras) : null} despues={adelante ? () => setDesde(adelante) : null} />
       {s.error && <Aviso tono="peligro">{s.error}</Aviso>}
       {hueco?.primera && !(r.fecha === hueco.fecha && r.hora === hueco.primera) && (
-        <Aviso tono="info" icono="zap" accion={<Button variant="soft" className="pointer-coarse:h-12" onClick={() => r.elegirFecha(hueco.fecha, hueco.primera!)}>Elegirlo</Button>}>
+        <Aviso tono="info" icono="zap" accion={<Button variant="soft" className="pointer-coarse:h-12" onClick={() => {
+          enfocar.current = true;
+          r.elegirFecha(hueco.fecha, hueco.primera!);
+        }}>Elegirlo</Button>}>
           El primer hueco libre es el {diaLargo(hueco.fecha)} a las {hora12(hueco.primera)}
         </Aviso>
       )}
-      {s.datos && !hueco && <Aviso tono="aviso">No quedan horas libres esta semana. Mira la siguiente.</Aviso>}
+      {s.datos && !hueco && <Aviso tono="aviso">No quedan horas libres esta semana. Mire la siguiente.</Aviso>}
       {r.fecha && (
-        <div className="grid gap-6">
+        <div ref={horas} className="grid gap-6">
           {h.cargando && <div className="grid grid-cols-3 gap-2 sm:grid-cols-4">{Array.from({ length: 8 }, (_, i) => <Skeleton key={i} className="h-10 rounded-lg pointer-coarse:h-12" />)}</div>}
           {h.error && <Aviso tono="peligro">{h.error}</Aviso>}
-          {h.datos && !libres.length && <Aviso tono="aviso">{h.datos.mensaje || 'No quedan horas libres ese día. Elige otro día.'}</Aviso>}
+          {h.datos && !libres.length && <Aviso tono="aviso">{h.datos.mensaje || 'No quedan horas libres ese día. Elija otro día.'}</Aviso>}
           {grupos.map(([t, hs]) => hs.length > 0 && (
             <section key={t} className="grid gap-2">
               <h2 className={`${ANTETITULO} m-0`}>{t}</h2>

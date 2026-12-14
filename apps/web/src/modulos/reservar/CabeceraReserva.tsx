@@ -50,3 +50,19 @@ export function CabeceraReserva({ clinica }: { clinica: ClinicaReserva }) {
     </header>
   );
 }
+
+/**
+ * res-5 (BTN-2): en el celular la cabecera grande no se ve; en el paso 1 van los contactos en una fila (llamar, WhatsApp
+ * y cómo llegar) para que el paciente pueda llamar en vez de reservar.
+ */
+export function ContactoMovil({ clinica }: { clinica: ClinicaReserva }) {
+  const e = enlacesClinica(clinica);
+  if (!e.llamar && !e.whatsapp && !e.mapa) return null;
+  return (
+    <nav aria-label="Contacto de la clínica" className="flex flex-wrap gap-2 md:hidden">
+      {e.llamar && <a className={CHIP} href={e.llamar}><Icono n="phone" />Llamar</a>}
+      {e.whatsapp && <a className={CHIP} href={e.whatsapp} target="_blank" rel="noopener noreferrer"><Icono n="message-circle" />WhatsApp</a>}
+      {e.mapa && <a className={CHIP} href={e.mapa} target="_blank" rel="noopener noreferrer"><Icono n="map-pin" />Cómo llegar</a>}
+    </nav>
+  );
+}
