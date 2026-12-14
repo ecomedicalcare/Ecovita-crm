@@ -1,6 +1,7 @@
 import { cuotasNecesarias, nombreQuincena, prestamoSchema, quincenaDe, sumarQuincenas, tablaCuotas } from '@ecovita/shared';
 import { HttpError } from '@/lib/http';
 import { ej, sel, tx, uno } from '@/lib/pg';
+import type { PoolClient } from 'pg';
 import type { Peticion } from '../acceso/registro';
 import { revertirAsiento } from '../agenda/contab';
 import { registrarLog } from '../perfil/registro';
@@ -74,6 +75,16 @@ export async function revisarPrestamo(q: Quien, i: Record<string, unknown>, p: P
   return { mensaje: aprobar ? 'Préstamo aprobado. Falta desembolsarlo desde Tesorería.' : 'Préstamo rechazado.' };
 }
 
+/** Pasa una cuota al final de la tabla del préstamo y renumera por fecha (pausar, o la cuota que no cupo en la quincena: D4). */
+export async function alFinal(c: PoolClient, id: number, numero: number) {
+  const ult = (await uno<{ q: string }>(`SELECT to_char(max(quincena), 'YYYY-MM-DD') AS q FROM nomina.prestamo_cuotas WHERE prestamo_id = :id`, { id }, c))!.q;
+  await ej(`UPDATE nomina.prestamo_cuotas SET quincena = :q WHERE prestamo_id = :id AND numero = :n`, { q: sumarQuincenas(ult, 1), id, n: numero }, c);
+  // Renumera por fecha (en dos pasos para no chocar con la llave única)
+  await ej(`UPDATE nomina.prestamo_cuotas SET numero = -numero WHERE prestamo_id = :id`, { id }, c);
+  await ej(`UPDATE nomina.prestamo_cuotas k SET numero = x.n FROM (SELECT id, row_number() OVER (ORDER BY quincena) AS n
+    FROM nomina.prestamo_cuotas WHERE prestamo_id = :id) x WHERE k.id = x.id`, { id }, c);
+}
+
 /** Pausa la próxima cuota pendiente: pasa al final de la tabla. */
 export async function pausarCuota(q: Quien, i: Record<string, unknown>, p: Peticion) {
   exigirEditar(q);
@@ -84,12 +95,7 @@ export async function pausarCuota(q: Quien, i: Record<string, unknown>, p: Petic
     const k = await uno<{ numero: number; q: string }>(`SELECT numero, to_char(quincena, 'YYYY-MM-DD') AS q FROM nomina.prestamo_cuotas
       WHERE prestamo_id = :id AND estado = 'pendiente' AND cobrado = 0 ORDER BY quincena LIMIT 1`, { id }, c);
     if (!k) throw new HttpError(409, 'No hay una cuota pendiente para pausar.', 'cuota');
-    const ult = (await uno<{ q: string }>(`SELECT to_char(max(quincena), 'YYYY-MM-DD') AS q FROM nomina.prestamo_cuotas WHERE prestamo_id = :id`, { id }, c))!.q;
-    await ej(`UPDATE nomina.prestamo_cuotas SET quincena = :q WHERE prestamo_id = :id AND numero = :n`, { q: sumarQuincenas(ult, 1), id, n: k.numero }, c);
-    // Renumera por fecha (en dos pasos para no chocar con la llave única)
-    await ej(`UPDATE nomina.prestamo_cuotas SET numero = -numero WHERE prestamo_id = :id`, { id }, c);
-    await ej(`UPDATE nomina.prestamo_cuotas k SET numero = x.n FROM (SELECT id, row_number() OVER (ORDER BY quincena) AS n
-      FROM nomina.prestamo_cuotas WHERE prestamo_id = :id) x WHERE k.id = x.id`, { id }, c);
+    await alFinal(c, id, k.numero);
     return { pr, q: k.q };
   });
   await registrarLog(q.uid, 'pausar_cuota', M, `Cuota de la ${nombreQuincena(r.q)} del préstamo #${id} pasada al final`, p, { referencia: id });

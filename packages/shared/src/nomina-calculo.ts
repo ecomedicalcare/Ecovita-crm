@@ -125,8 +125,9 @@ export function calcularRecibo(e: EntradaRecibo): Recibo {
   const tss = r2(afp + sfs);
   const isrMes = (g: number, t: number) => isrAnual(Math.max(0, r2((g - t) * 12)), p.escala) / 12;
   const isr = dos ? r2(isrMes(gravable + prev.gravable, tss + prev.afp + prev.sfs) - prev.isr) : r2(isrMes(gravable * 2, tss * 2) / 2);
-  add({ clave: 'isr', nombre: 'ISR', tipo: 'descuento', monto: isr, explica: dos
-    ? `Escala anual sobre (gravable del mes − TSS) × 12, ÷ 12, menos ${pesos(prev.isr)} retenido en la 1.ª quincena.`
+  // Si la 1.ª retuvo de más (un ingreso extra que no se repitió), la 2.ª devuelve la diferencia: el mes cuadra con el IR-3.
+  add({ clave: 'isr', nombre: isr < 0 ? 'ISR (devolución del ajuste del mes)' : 'ISR', tipo: 'descuento', monto: isr, explica: dos
+    ? `Escala anual sobre (gravable del mes − TSS) × 12, ÷ 12, menos ${pesos(prev.isr)} retenido en la 1.ª quincena.${isr < 0 ? ' Se retuvo de más: se devuelve.' : ''}`
     : `Escala anual sobre (gravable ${pesos(gravable)} − TSS ${pesos(tss)}) × 24, ÷ 24.` });
 
   // 5 · Descuentos en orden (D4): el neto nunca queda negativo

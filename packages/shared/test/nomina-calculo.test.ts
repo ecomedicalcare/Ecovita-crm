@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { calcularRecibo, diasLaborables, finQuincena, type EntradaRecibo, type ParametrosCalculo, type TramoIsr } from '../src';
+import { calcularRecibo, diasLaborables, isrAnual, finQuincena, type EntradaRecibo, type ParametrosCalculo, type TramoIsr } from '../src';
 
 const E26: TramoIsr[] = [
   { vigenteDesde: '2026-01-01', desde: 0, tasa: 0, fijo: 0, verificacion: 'oficial' },
@@ -67,5 +67,17 @@ describe('quincena', () => {
   it('costo del empleador', () => {
     const r = calcularRecibo(base({}));
     expect(r.costo).toEqual({ afp: 1065, sfs: 1063.5, srl: 165, infotep: 150, total: 2443.5 });
+  });
+});
+
+describe('D2: devolución de ISR en la 2.ª quincena', () => {
+  it('si la 1.ª retuvo de más, la línea de ISR sale negativa con su nombre y el mes cuadra', () => {
+    const q1 = calcularRecibo(base({ novedades: [{ id: 1, concepto_id: 2, nombre: 'Comisión', tipo: 'ingreso', cotiza_tss: true, grava_isr: true, base_legal: null, monto: 29000 }] }));
+    const q2 = calcularRecibo(base({ quincena: '2026-12-16', primera: primeraDe(q1) }));
+    const l = q2.lineas.find((x) => x.clave === 'isr')!;
+    expect(l.monto).toBeLessThan(0);
+    expect(l.nombre).toContain('devolución');
+    const mes = isrAnual((59000 - (q1.retenido.afp + q1.retenido.sfs + q2.retenido.afp + q2.retenido.sfs)) * 12, E26) / 12;
+    expect(q1.retenido.isr + q2.retenido.isr).toBeCloseTo(mes, 1);
   });
 });

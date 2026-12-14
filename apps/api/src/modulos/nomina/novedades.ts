@@ -102,6 +102,10 @@ export async function revisarNovedades(q: Quien, i: Record<string, unknown>, p: 
   const r = await tx(async (c) => {
     const propias = await uno<{ n: number }>(`SELECT count(*)::int AS n FROM nomina.novedades WHERE id = ANY(:ids::bigint[]) AND (${PROPIA})
       AND estado = 'pendiente' AND deleted_at IS NULL`, { ids, u: q.uid }, c);
+    // nom-3: una única cuya quincena ya se aprobó nunca se aplicaría; se registra en la siguiente
+    if (aprobar && await uno(`SELECT 1 FROM nomina.novedades n JOIN nomina.periodos x ON x.quincena = n.desde AND x.estado <> 'calculada'
+      WHERE n.id = ANY(:ids::bigint[]) AND n.repeticion = 'unica' AND n.estado = 'pendiente' AND n.deleted_at IS NULL`, { ids }, c))
+      throw new HttpError(409, 'Una de las novedades es de una quincena ya aprobada: recházala y regístrala en la siguiente.', 'quincena');
     const n = await ej(`UPDATE nomina.novedades SET estado = :est, nota_estado = :nota, revisado_por = :u, revisado_en = now()
       WHERE id = ANY(:ids::bigint[]) AND estado = 'pendiente' AND deleted_at IS NULL AND NOT (${PROPIA})`,
     { ids, u: q.uid, est: aprobar ? 'aprobada' : 'rechazada', nota }, c);

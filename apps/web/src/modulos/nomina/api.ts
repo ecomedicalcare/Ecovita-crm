@@ -1,9 +1,9 @@
 import type {
   EmpleadoEntrada, EnlacesNomina, EstructuraNomina, FichaEmpleado, FiltrosEmpleadosNom, FilaEmpleado, ListaEmpleadosNomina,
   ParametrosNomina, ResultadoImportacion, ResumenNomina, CatalogoNomina, ConceptoNomina, ListaNovedades, ListaPrestamos,
-  PrestamoDetalle, ResumenNovedades, TopeEmpleado,
+  PrestamoDetalle, ResumenNovedades, TopeEmpleado, ListaPeriodos, DetallePeriodo, ReciboDetalle,
 } from '@ecovita/shared';
-import { api } from '@/lib/api';
+import { api, descargarArchivo } from '@/lib/api';
 import { invalidar } from '@/lib/consulta';
 
 /** Claves de consulta (la URL de la API) y llamadas de Nómina. Cada escritura invalida todo /api/nomina/. */
@@ -76,3 +76,17 @@ export const desembolsar = (d: { id: number; origen: string; fecha: string }) =>
 export const abonar = (d: { id: number; origen: string; fecha: string; monto: number; nota: string }) => escribir('abonar', d);
 export const pausarCuota = (id: number) => escribir('pausar-cuota', { id });
 export const anularPrestamo = (id: number, nota: string) => escribir('anular-prestamo', { id, nota });
+
+// ── nom-3: quincenas ──
+export const CLAVE_QUINCENAS = '/api/nomina/quincenas';
+export const quincenas = () => api<ListaPeriodos>(CLAVE_QUINCENAS);
+export const claveQuincena = (id: number) => `/api/nomina/quincena?id=${id}`;
+export const quincena = (id: number) => api<DetallePeriodo>(claveQuincena(id));
+export const claveRecibo = (id: number) => `/api/nomina/recibo?id=${id}`;
+export const recibo = (id: number) => api<ReciboDetalle>(claveRecibo(id));
+export const calcularQuincena = (q: string) => escribir('calcular-quincena', { quincena: q });
+export const aprobarQuincena = (id: number, nota = '') => escribir('aprobar-quincena', { id, nota });
+export const reabrirQuincena = (id: number, nota: string) => escribir('reabrir-quincena', { id, nota });
+export const exportarQuincena = (id: number, q: string) => descargarArchivo(`/api/nomina/exportar-quincena?id=${id}`, `nomina-${q}.csv`);
+export const guardarParametro = (d: Record<string, unknown>) => escribir('parametro', d);
+export const guardarEscala = (d: Record<string, unknown>) => escribir('escala', d);

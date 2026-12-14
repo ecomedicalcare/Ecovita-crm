@@ -16,6 +16,9 @@ import { guardarNovedad, listarNovedades, quitarNovedad, revisarNovedades } from
 import { abonar, desembolsar } from '@/modulos/nomina/prestamos-dinero';
 import { anularPrestamo, crearPrestamo, pausarCuota, revisarPrestamo } from '@/modulos/nomina/prestamos-escribir';
 import { listarPrestamos, resumenNovedades, topeEmpleado, verPrestamo } from '@/modulos/nomina/prestamos-leer';
+import { guardarEscala, guardarParametro } from '@/modulos/nomina/parametros-escribir';
+import { aprobarQuincena, calcularQuincena, reabrirQuincena } from '@/modulos/nomina/quincenas-escribir';
+import { exportarQuincena, listarQuincenas, verQuincena, verRecibo } from '@/modulos/nomina/quincenas-leer';
 
 export const runtime = 'nodejs';
 const SIN_CACHE = { headers: { 'Cache-Control': 'no-store, private' } };
@@ -32,6 +35,8 @@ export const GET = conAuth<P>('puede_ver_nomina', async (req, ctx, { accion }) =
     conceptos: () => listarConceptos(), novedades: () => listarNovedades(q, s), prestamos: () => listarPrestamos(q, s),
     prestamo: () => verPrestamo(q, Number(s.get('id')) || 0), tope: () => { exigirEditar(q); return topeEmpleado(Number(s.get('empleado')) || 0); },
     'resumen-novedades': () => resumenNovedades(), catalogo: () => catalogoNomina(q),
+    quincenas: () => listarQuincenas(), quincena: () => verQuincena(q, Number(s.get('id')) || 0),
+    recibo: () => verRecibo(q, Number(s.get('id')) || 0), 'exportar-quincena': () => exportarQuincena(q, Number(s.get('id')) || 0, peticionDe(req)),
     documento: () => verDocumento(q, Number(s.get('id')) || 0, s.get('descargar') === '1', peticionDe(req)),
   };
   const hacer = Object.hasOwn(r, accion) ? r[accion] : undefined;
@@ -57,6 +62,8 @@ export const POST = conAuth<P>('puede_ver_nomina', async (req, ctx, { accion }) 
     'quitar-novedad': () => quitarNovedad(q, i, p), prestamo: () => crearPrestamo(q, i, p), 'revisar-prestamo': () => revisarPrestamo(q, i, p),
     desembolsar: () => desembolsar(q, i, p), abonar: () => abonar(q, i, p), 'pausar-cuota': () => pausarCuota(q, i, p),
     'anular-prestamo': () => anularPrestamo(q, i, p),
+    'calcular-quincena': () => calcularQuincena(q, i, p), 'aprobar-quincena': () => aprobarQuincena(q, i, p),
+    'reabrir-quincena': () => reabrirQuincena(q, i, p), parametro: () => guardarParametro(q, i, p), escala: () => guardarEscala(q, i, p),
   };
   const hacer = Object.hasOwn(w, accion) ? w[accion] : undefined;
   if (!hacer) throw new HttpError(404, 'Acción no reconocida.', 'accion');

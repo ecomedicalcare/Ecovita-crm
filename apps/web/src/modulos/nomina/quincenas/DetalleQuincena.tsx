@@ -1,0 +1,100 @@
+import { useState } from 'react';
+import type { DetallePeriodo } from '@ecovita/shared';
+import { AccionesCabecera, Boton, BotonIcono, Celda, Icono, Tabla, Vacio, confirmar, money, nf, toast } from '@/kit';
+import { useConsulta } from '@/lib/consulta';
+import { aprobarQuincena, calcularQuincena, claveQuincena, exportarQuincena, quincena, reabrirQuincena } from '../api';
+import { APOYO, TITULO } from '../clases';
+import { hacer } from '../novedades/comun';
+import { PanelRecibo } from './PanelRecibo';
+import { EstadoPeriodoTag } from './Quincenas';
+
+/**
+ * Detalle de una quincena (nom-3 §3.4): cifras, avisos arriba, la tabla por empleado y las acciones que tocan a quien
+ * mira (Recalcular, Aprobar, Reabrir, Exportar). Cada recibo se abre en el panel lateral, línea por línea.
+ */
+const COLS = 'minmax(13rem, 1.6fr) minmax(8rem, .9fr) minmax(7rem, .8fr) minmax(7rem, .8fr) minmax(7rem, .8fr) minmax(8rem, .9fr) 5.5rem';
+
+export function DetalleQuincena({ id, editar, aprobar, volver }: { id: number; editar: boolean; aprobar: boolean; volver: () => void }) {
+  const { datos: d, error } = useConsulta(claveQuincena(id), () => quincena(id));
+  const [recibo, setRecibo] = useState<number | null>(null);
+  if (error && !d) return <Vacio error icono="circle-x" titulo="No se pudo abrir la quincena" detalle={String(error)} extra={<Boton tamano="sm" icono="arrow-left" onClick={volver}>Volver</Boton>} />;
+  if (!d || d.periodo.id !== id) return <div className="eco-esqueleto" aria-busy="true"><i /><i /><i /></div>;
+  const p = d.periodo;
+  return (
+    <section className="ck-card ck-lista">
+      <div className="ck-lista__tools items-center">
+        <BotonIcono icono="arrow-left" etiqueta="Volver a las quincenas" onClick={volver} />
+        <h2 className="m-0 min-w-0 flex-1 text-base font-bold">{p.nombre}</h2>
+        <EstadoPeriodoTag e={p.estado} />
+        <Acciones d={d} editar={editar} aprobar={aprobar} />
+      </div>
+      <div className="ck-apilado p-4">
+        <dl className="m-0 grid grid-cols-2 gap-4 sm:grid-cols-4">
+          {[['Bruto', p.bruto], ['Descuentos', p.descuentos], ['Neto a pagar', p.neto], ['Costo de la clínica', p.costo]].map(([k, v]) => (
+            <div key={k} className="flex min-w-0 flex-col gap-2"><dt className={TITULO}>{k}</dt><dd className="m-0 text-lg font-bold tabular-nums">{money(Number(v))}</dd></div>))}
+        </dl>
+        {d.avisos.length > 0 && (
+          <ul className="m-0 flex list-none flex-col gap-2 p-0" aria-label="Avisos de la quincena">
+            {d.avisos.map((a) => (
+              <li key={a.clave} className={`ck-tag ${a.bloquea ? 'ck-tag--danger' : 'ck-tag--warn'} m-0 self-start whitespace-normal`}>
+                <Icono n={a.bloquea ? 'circle-alert' : 'triangle-alert'} /> {a.texto}</li>))}
+          </ul>)}
+        <p className={APOYO}>
+          {p.calculadoPor && `Calculó ${p.calculadoPor} (${p.calculadoEn}). `}{p.aprobadoPor && `Aprobó ${p.aprobadoPor} (${p.aprobadoEn}). `}
+          {p.nota && `Nota: ${p.nota}. `}{p.reabiertoPor && `Reabrió ${p.reabiertoPor} (${p.reabiertoEn}): ${p.notaReabrir}. `}
+          {d.motivo && p.estado === 'calculada' && aprobar && <b>{d.motivo}</b>}
+        </p>
+      </div>
+      <Tabla etiqueta="Recibos de la quincena" cols={COLS} cabeceras={['Empleado', { texto: 'Bruto', num: true }, { texto: 'TSS', num: true },
+        { texto: 'ISR', num: true }, { texto: 'Otros', num: true }, { texto: 'Neto', num: true }]}>
+        {d.recibos.map((r) => (
+          <div key={r.id} role="row" className="ck-fila">
+            <div className="ck-fila__main ck-fila__t" role="cell"><button type="button" className="ck-link text-left font-semibold" onClick={() => setRecibo(r.id)}>{r.nombre}</button>
+              <small><span className="ck-code">{r.codigo}</span>{r.dias !== null && ` · ${nf(r.dias)} días`}{r.avisos.length ? ` · ${r.avisos.length} aviso(s)` : ''}</small></div>
+            <Celda etiqueta="Bruto" num><span>{money(r.bruto)}</span></Celda>
+            <Celda etiqueta="TSS" num><span>{money(r.tss)}</span></Celda>
+            <Celda etiqueta="ISR" num><span>{money(r.isr)}</span></Celda>
+            <Celda etiqueta="Otros" num><span>{money(r.otros)}</span></Celda>
+            <Celda etiqueta="Neto" num><b>{money(r.neto)}</b></Celda>
+            <div className="ck-fila__acts" role="cell"><BotonIcono icono="receipt-text" etiqueta={`Ver el recibo de ${r.nombre}`} onClick={() => setRecibo(r.id)} /></div>
+          </div>))}
+      </Tabla>
+      <PanelRecibo id={recibo} onCerrar={() => setRecibo(null)} />
+    </section>
+  );
+}
+
+/** Aprobar pide nota solo si hay un salario bajo el mínimo (D6); reabrir siempre la pide (D5). */
+async function pedirNota(titulo: string, boton: string, obligatoria: boolean, detalle: string) {
+  const r = await confirmar({ title: titulo, text: detalle, icon: 'question', confirmButtonText: boton, ...(obligatoria ? {
+    input: 'textarea' as const, inputLabel: 'Nota', inputPlaceholder: 'Por qué…',
+    inputValidator: (v: string) => (v.trim().length < 10 ? 'Escribe la nota (al menos 10 letras).' : null) } : {}) });
+  return r.isConfirmed ? String(r.value ?? '').trim() : null;
+}
+
+function Acciones({ d, editar, aprobar }: { d: DetallePeriodo; editar: boolean; aprobar: boolean }) {
+  const p = d.periodo;
+  const exportar = () => void exportarQuincena(p.id, p.quincena).catch((x: Error) => toast('error', x.message));
+  const recalcular = () => void hacer(() => calcularQuincena(p.quincena));
+  const aprobarla = async () => {
+    const nota = await pedirNota(`¿Aprobar la ${p.nombre}?`, 'Aprobar', d.pideNota,
+      d.pideNota ? 'Hay un salario por debajo del mínimo: explica por qué (por ejemplo, media jornada).' : 'Se aplican las novedades y se cobran las cuotas. Queda congelada.');
+    if (nota !== null) await hacer(() => aprobarQuincena(p.id, nota));
+  };
+  const reabrir = async () => {
+    const nota = await pedirNota(`¿Reabrir la ${p.nombre}?`, 'Reabrir', true, 'Las novedades y las cuotas vuelven a pendientes. Solo antes del pago.');
+    if (nota !== null) await hacer(() => reabrirQuincena(p.id, nota));
+  };
+  const principal = d.permisos.aprobar ? { icono: 'check', texto: 'Aprobar', fn: aprobarla }
+    : editar && d.permisos.calcular ? { icono: 'calculator', texto: 'Recalcular', fn: recalcular } : null;
+  const mas = [
+    ...(d.permisos.aprobar && editar && d.permisos.calcular ? [{ ico: 'calculator', txt: 'Recalcular', fn: recalcular }] : []),
+    ...(aprobar && d.permisos.reabrir ? [{ ico: 'rotate-ccw', txt: 'Reabrir', danger: true, fn: () => void reabrir() }] : []),
+    { ico: 'file-spreadsheet', txt: 'Exportar a Excel', fn: exportar },
+  ];
+  return (
+    <AccionesCabecera celular={[]} mas={mas}>
+      {principal && <Boton variante="primary" icono={principal.icono} onClick={() => void principal.fn()}>{principal.texto}</Boton>}
+    </AccionesCabecera>
+  );
+}
