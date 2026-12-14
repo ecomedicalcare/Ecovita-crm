@@ -853,9 +853,15 @@ abiertos, y continúa donde quedó». Con eso basta: la rama y el PR guardan el 
     «X % completado». Cierre: guardian (ESP-1/3/4/5 arreglados), probador-botones (BTN-1 foco al cerrar la hoja, BTN-2
     foco tras «Elegirlo», BTN-4 semana sin esqueleto eterno + «Reintentar», BTN-6 «Sin turnos libres» arreglados) y
     escritor-pruebas-modulo (API estado, pasos, e2e `13-reservar-pasos`).
-  - **Para Carlos (kit/marco, no tocado en res-7):** BTN-3 `PestanasGoo` ignora un toque dentro de ~600 ms del anterior
-    (todos los módulos); BTN-5 la página pública pide `/api/auth/refresh` y da 401 en consola; el 429 de la API pública
-    dice «Espera… vuelve» (tú); el `VIDRIO` de `Validacion.tsx` pediría `rounded-3xl` alrededor del boleto (T4).
+  - **res-8 (Carlos 14-dic, «arregla los 4 puntos»):** BTN-3 `PestanasGoo` ya no ignora un toque durante la animación
+    (la pastilla sale desde donde va); BTN-5 `refrescoInicial` no pide el refresh en /reservar ni /mi-cita (sin 401); el
+    429 público dice «Espere… vuelva» (usted, también en aceptar cotización); el vidrio del boleto lleva `rounded-3xl`
+    solo en `Listo.tsx` (el `VIDRIO` del kit no cambia).
+  - **Estado del encargo «reserva v2» (Carlos 14-dic):** arranque §4.2 ✓ · propuesta y plan leídos ✓ · R1–R11 aprobadas
+    ✓ · maqueta antes/después aprobada (con pestañas de categorías) ✓ · res-5 ✓ (PR #430) · res-6 ✓ (PR #431, migración
+    103, Ley 172-13) · res-7 ✓ (PR #433, 3 pasos, cita confirmada, barra por tramos) · cierre de cada ronda con
+    verificar, guardian, probador y escritor ✓ · traspaso al día ✓ · res-8 (los 4 puntos) en PR. **Nada pendiente de la
+    reserva v2**; siguen esperando a Carlos: PACS D1–D8, ESP-6 de Empresas y FIN/SEG de nom-3 y nom-4.
 - **Agentes de funcionalidad instalados (14-dic, Carlos):** `probador-botones` (BTN, clic en todo), `auditor-contratos`
   (CON, web ↔ API ↔ shared), `reparador-funciones` (prueba que falla → arreglo → verificar, rama `correccion/…`) y
   `escritor-pruebas-modulo`. Están en `.claude/agents/`, en `/auditar` (Fase 8) y en `/corregir`; plan

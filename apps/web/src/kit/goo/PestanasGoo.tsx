@@ -130,7 +130,8 @@ export function PestanasGoo({ pestanas, activa, onCambiar, paneles, entre, contr
     }
     if (previa.current === activa) return;
     const desde = tabDe(previa.current);
-    const cD = m.caja(desde ?? hacia);
+    // BTN-3 (res-8): si la pastilla aún se mueve, sale desde donde está ahora (un segundo toque ya no se pierde)
+    const cD = m.animando() ? m.caja(pill.current!) : m.caja(desde ?? hacia);
     const cH = m.caja(hacia);
     const pv = panes.current[previa.current] ?? null;
     previa.current = activa;
@@ -155,7 +156,7 @@ export function PestanasGoo({ pestanas, activa, onCambiar, paneles, entre, contr
   }, [activa, paneles, url, controla]);
 
   const elegir = (v: string) => {
-    if (v === activa || mov.current?.animando()) return;
+    if (v === activa) return;
     onCambiar(v);
   };
 
