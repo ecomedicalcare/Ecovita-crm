@@ -6,6 +6,9 @@ import {
   ReservaV2Schema,
   documentoGuardado,
   esReservaV2,
+  erroresCruzados,
+  PARENTESCOS_RESERVA,
+  MENSAJES_RESERVA_V2,
 } from '../src/reserva-web-v2';
 
 /** res-6: datos ficticios. */
@@ -93,4 +96,76 @@ describe('reserva v2: reglas del formulario', () => {
     expect(documentoGuardado({ documento_tipo: 'cedula', documento: '00112345678' })).toBe('001-1234567-8');
     expect(documentoGuardado({ documento_tipo: 'pasaporte', documento: 'rd123' })).toBe('RD123');
   });
+});
+
+describe('reserva v2: reglas cruzadas (erroresCruzados)', () => {
+  const cruz = {
+    para: 'mi',
+    documento_tipo: 'cedula',
+    documento: '001-1234567-8',
+    whatsapp: true,
+    email: '',
+    seguro: false,
+    ars_id: 0,
+    por_nombre: '',
+    parentesco: '',
+    acepta_privacidad: true,
+    item_id: 1,
+    estudio: '',
+  };
+  const campos = (d: Record<string, unknown>) => erroresCruzados({ ...cruz, ...d } as typeof cruz).map(([k]) => k);
+  it('un caso completo no tiene errores', () => expect(campos({})).toEqual([]));
+  it('para otra persona sin documento es válido', () =>
+    expect(campos({ para: 'otro', documento: '', por_nombre: 'Rosa Ficticia', parentesco: 'Madre' })).toEqual([]));
+  it('para sí, sin documento (o solo guiones) lo pide', () => {
+    expect(erroresCruzados({ ...cruz, documento: '' })).toEqual([['documento', MENSAJES_RESERVA_V2.documento]]);
+    expect(campos({ documento: '---' })).toEqual(['documento']);
+  });
+  it('cédula con más o menos de 11 dígitos', () => {
+    expect(erroresCruzados({ ...cruz, documento: '0011234567' })).toEqual([['documento', MENSAJES_RESERVA_V2.cedula]]);
+    expect(campos({ documento: '001123456789' })).toEqual(['documento']);
+  });
+  it('pasaporte: de 5 a 20 letras o números, sin símbolos', () => {
+    expect(campos({ documento_tipo: 'pasaporte', documento: 'AB123' })).toEqual([]);
+    expect(campos({ documento_tipo: 'pasaporte', documento: 'A'.repeat(20) })).toEqual([]);
+    expect(erroresCruzados({ ...cruz, documento_tipo: 'pasaporte', documento: 'AB12' })).toEqual([
+      ['documento', MENSAJES_RESERVA_V2.pasaporte],
+    ]);
+    expect(campos({ documento_tipo: 'pasaporte', documento: 'A'.repeat(21) })).toEqual(['documento']);
+    expect(campos({ documento_tipo: 'pasaporte', documento: 'RD-12345' })).toEqual(['documento']);
+  });
+  it('sin WhatsApp pide correo (con su mensaje); espacios no cuentan', () => {
+    expect(erroresCruzados({ ...cruz, whatsapp: false })).toEqual([['email', MENSAJES_RESERVA_V2.emailSinWhatsapp]]);
+    expect(campos({ whatsapp: false, email: '   ' })).toEqual(['email']);
+    expect(campos({ whatsapp: false, email: 'ana@ejemplo.test' })).toEqual([]);
+  });
+  it('con seguro sin ARS (0, vacío o texto) la pide; con ARS no', () => {
+    for (const ars_id of [0, '', '0', 'x']) expect(campos({ seguro: true, ars_id })).toEqual(['ars_id']);
+    expect(campos({ seguro: true, ars_id: '3' })).toEqual([]);
+    expect(campos({ seguro: false, ars_id: 0 })).toEqual([]);
+  });
+  it('parentesco fuera de la lista no vale; todos los de la lista sí', () => {
+    const otro = { para: 'otro', por_nombre: 'Rosa Ficticia' };
+    expect(erroresCruzados({ ...cruz, ...otro, parentesco: 'Vecina' })).toEqual([
+      ['parentesco', MENSAJES_RESERVA_V2.parentesco],
+    ]);
+    expect(campos({ ...otro, parentesco: 'madre' })).toEqual(['parentesco']);
+    for (const parentesco of PARENTESCOS_RESERVA) expect(campos({ ...otro, parentesco })).toEqual([]);
+  });
+  it('quien reserva por otro necesita al menos 3 letras', () => {
+    expect(campos({ para: 'otro', parentesco: 'Padre', por_nombre: ' Al ' })).toEqual(['por_nombre']);
+    expect(campos({ para: 'otro', parentesco: 'Padre', por_nombre: 'Ana' })).toEqual([]);
+  });
+  it('sin servicio pide el estudio escrito (3 a 100 letras)', () => {
+    expect(campos({ item_id: 0, estudio: 'ab' })).toEqual(['estudio']);
+    expect(campos({ item_id: 0, estudio: 'x'.repeat(101) })).toEqual(['estudio']);
+    expect(campos({ item_id: 0, estudio: 'Sonografía ficticia' })).toEqual([]);
+  });
+  it('junta varios errores a la vez', () =>
+    expect(campos({ documento: '', whatsapp: false, seguro: true, acepta_privacidad: false })).toEqual([
+      'documento',
+      'email',
+      'ars_id',
+      'acepta_privacidad',
+    ]));
 });
