@@ -83,7 +83,7 @@ export function Semana({
                   onClick={() => elegir(d.fecha)}
                   aria-label={`${diaLargo(d.fecha)}: ${libre ? `${d.libres} ${d.libres === 1 ? 'turno libre' : 'turnos libres'}` : d.mensaje || 'sin turnos libres'}`}
                   className={cn(
-                    'grid min-h-20 min-w-16 flex-1 snap-start content-center justify-items-center gap-2 rounded-lg border p-2 text-center transition-colors',
+                    'grid min-h-20 min-w-16 flex-1 snap-start content-center justify-items-center gap-2 rounded-lg border p-2 text-center transition-colors max-sm:min-h-24',
                     elegido ? cn(ELEGIDO, 'inset-ring-1 inset-ring-primary') : 'border-border bg-card hover:bg-muted',
                     'disabled:cursor-default disabled:bg-transparent disabled:opacity-50 disabled:hover:bg-transparent',
                     FOCO,
@@ -99,7 +99,7 @@ export function Semana({
                   >
                     {libre ? (
                       <>
-                        <span className="grid leading-tight sm:hidden">
+                        <span className="grid leading-none sm:hidden">
                           <span>{d.libres}</span>
                           <span className="font-normal">{d.libres === 1 ? 'turno' : 'turnos'}</span>
                         </span>

@@ -27,7 +27,7 @@ export function BarraTramos({ pasos, actual, avance = 0, abrir, etiqueta = 'Paso
   const lleno = (i: number) => (i < actual ? 1 : i === actual ? dentro : 0);
 
   return (
-    <nav aria-label={etiqueta} className={cn('grid gap-2', className)}>
+    <nav aria-label={etiqueta} className={cn('grid gap-2 pointer-coarse:gap-0', className)}>
       <p
         aria-live="polite"
         className="m-0 flex flex-wrap items-baseline justify-between gap-2 text-sm text-muted-foreground"
@@ -56,7 +56,7 @@ export function BarraTramos({ pasos, actual, avance = 0, abrir, etiqueta = 'Paso
                 onClick={() => abrir?.(i)}
                 aria-label={`${t}${hecho ? ' (hecho, volver a este paso)' : i === actual ? ' (paso actual)' : ''}`}
                 className={cn(
-                  'grid min-w-0 cursor-pointer content-center rounded-full py-2 disabled:cursor-default pointer-coarse:-my-2 pointer-coarse:min-h-12',
+                  'grid min-w-0 cursor-pointer content-center rounded-full py-2 disabled:cursor-default pointer-coarse:-my-1 pointer-coarse:min-h-12',
                   puede && 'group',
                   FOCO,
                 )}

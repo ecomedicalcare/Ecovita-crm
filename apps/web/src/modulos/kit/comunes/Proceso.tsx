@@ -75,7 +75,7 @@ export function Proceso() {
         titulo="Barra por tramos"
         nota="La de Reservar: «Paso N de M» con el número que rueda, el nombre del paso en el acento, un tramo por paso que se llena en vivo con lo hecho dentro del paso y «X % completado». Los tramos hechos vuelven a su paso."
         nueva={
-          <div className="grid max-w-md gap-4">
+          <div className="grid max-w-md gap-6">
             <BarraTramos
               pasos={['Servicio', 'Día y hora', 'Sus datos']}
               actual={tramo}
