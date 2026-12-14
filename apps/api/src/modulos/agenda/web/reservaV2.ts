@@ -4,6 +4,7 @@ import {
   ReservaV2Schema,
   ReservaWebSchema,
   documentoGuardado,
+  erroresCruzadosCrudos,
   esReservaV2,
   type ReservaV2,
   type ReservaWeb,
@@ -32,7 +33,9 @@ export function leerReserva(i: Record<string, unknown>): LeidaReserva {
     return { r: p.data, v2: null };
   }
   const p = ReservaV2Schema.safeParse(i);
-  if (!p.success) throw err(lista(p.error.issues));
+  // Zod salta las reglas cruzadas mientras otro campo falle: se suman para avisar de todo a la vez (como el navegador)
+  if (!p.success)
+    throw err(lista([...p.error.issues, ...erroresCruzadosCrudos(i).map(([, message]) => ({ message }))]));
   const v = p.data;
   const r: ReservaWeb = {
     nombre: `${v.nombres} ${v.apellidos}`.slice(0, 120),

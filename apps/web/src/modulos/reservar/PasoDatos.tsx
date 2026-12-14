@@ -1,7 +1,6 @@
 import { mascaraCedula, PARENTESCOS_RESERVA, type ConfigReserva } from '@ecovita/shared';
 import { Alternar } from '@/kit';
-import { cn } from '@/lib/utils';
-import { Campo, Seleccion } from '@/components/ecognia/Campos';
+import { Campo, Envoltura, Seleccion } from '@/components/ecognia/Campos';
 import { Fecha } from '@/components/ecognia/CamposTiempo';
 import { ANTETITULO } from '@/components/ecognia/Bloques';
 import { DatosContacto } from './DatosContacto';
@@ -18,7 +17,7 @@ export function PasoDatos({ cfg, r }: { cfg: ConfigReserva; r: Reserva }) {
   const cedula = d.documento_tipo === 'cedula';
   return (
     <div className="grid min-w-0 grid-cols-1 gap-6">
-      <section className="grid gap-4" aria-labelledby="res-para">
+      <section className="grid gap-2" aria-labelledby="res-para">
         <h3 id="res-para" className={ANTETITULO}>
           ¿Para quién es la cita?
         </h3>
@@ -61,7 +60,7 @@ export function PasoDatos({ cfg, r }: { cfg: ConfigReserva; r: Reserva }) {
         )}
       </section>
 
-      <section className="grid gap-4" aria-labelledby="res-paciente">
+      <section className="grid gap-2" aria-labelledby="res-paciente">
         <h3 id="res-paciente" className={ANTETITULO}>
           {otro ? 'Datos del paciente' : 'Sus datos'}
         </h3>
@@ -99,66 +98,57 @@ export function PasoDatos({ cfg, r }: { cfg: ConfigReserva; r: Reserva }) {
               error={e.nacimiento}
             />
           </div>
-          <div data-campo="sexo" className="grid content-start gap-2">
-            <span className={cn('text-sm font-medium', e.sexo && 'text-destructive')}>
-              Sexo{' '}
-              <span className="text-destructive" aria-hidden>
-                *
-              </span>
-            </span>
-            <Alternar
-              className="justify-self-start"
-              etiqueta="Sexo"
-              valor={d.sexo}
-              onCambiar={(v) => r.cambiar('sexo', v as 'F' | 'M')}
-              opciones={[
-                { valor: 'F', etiqueta: 'Femenino' },
-                { valor: 'M', etiqueta: 'Masculino' },
-              ]}
-            />
-            {e.sexo && (
-              <p role="alert" className="m-0 text-sm text-destructive">
-                {e.sexo}
-              </p>
-            )}
+          <div data-campo="sexo">
+            <Envoltura id="res-sexo" etiqueta="Sexo" obligatorio error={e.sexo}>
+              <div className="grid">
+                <Alternar
+                  className="justify-self-start"
+                  etiqueta="Sexo"
+                  valor={d.sexo}
+                  onCambiar={(v) => r.cambiar('sexo', v as 'F' | 'M')}
+                  opciones={[
+                    { valor: 'F', etiqueta: 'Femenino' },
+                    { valor: 'M', etiqueta: 'Masculino' },
+                  ]}
+                />
+              </div>
+            </Envoltura>
           </div>
-          <div className="grid content-start gap-2 sm:col-span-2" data-campo="documento">
-            <span className={cn('text-sm font-medium', e.documento && 'text-destructive')}>
-              Documento
-              {!otro && (
-                <span className="text-destructive" aria-hidden>
-                  {' '}
-                  *
-                </span>
-              )}
-            </span>
-            <Alternar
-              className="justify-self-start"
-              etiqueta="Tipo de documento"
-              valor={d.documento_tipo}
-              onCambiar={(v) => {
-                r.cambiar('documento_tipo', v as 'cedula' | 'pasaporte');
-                r.cambiar('documento', '');
-              }}
-              opciones={[
-                { valor: 'cedula', etiqueta: 'Cédula' },
-                { valor: 'pasaporte', etiqueta: 'Pasaporte' },
-              ]}
-            />
-            <Campo
-              aria-label={cedula ? 'Número de cédula' : 'Número de pasaporte'}
-              autoComplete="off"
-              value={d.documento}
-              inputMode={cedula ? 'numeric' : 'text'}
-              maxLength={cedula ? 13 : 20}
-              placeholder={cedula ? '001-1234567-8' : 'AB1234567'}
-              onChange={(x) =>
-                r.cambiar('documento', cedula ? mascaraCedula(x.target.value) : x.target.value.toUpperCase())
-              }
-              onBlur={() => r.tocar('documento')}
-              error={e.documento}
-              ayuda={otro ? 'Opcional si el paciente es menor o no lo tiene a mano.' : 'Agiliza su registro al llegar.'}
-            />
+          <div className="sm:col-span-2" data-campo="documento">
+            <Envoltura id="res-documento" etiqueta="Documento" obligatorio={!otro}>
+              <div className="grid">
+                <Alternar
+                  className="justify-self-start"
+                  etiqueta="Tipo de documento"
+                  valor={d.documento_tipo}
+                  onCambiar={(v) => {
+                    r.cambiar('documento_tipo', v as 'cedula' | 'pasaporte');
+                    r.cambiar('documento', '');
+                  }}
+                  opciones={[
+                    { valor: 'cedula', etiqueta: 'Cédula' },
+                    { valor: 'pasaporte', etiqueta: 'Pasaporte' },
+                  ]}
+                />
+              </div>
+              <Campo
+                id="res-documento"
+                aria-label={cedula ? 'Número de cédula' : 'Número de pasaporte'}
+                autoComplete="off"
+                value={d.documento}
+                inputMode={cedula ? 'numeric' : 'text'}
+                maxLength={cedula ? 13 : 20}
+                placeholder={cedula ? '001-1234567-8' : 'AB1234567'}
+                onChange={(x) =>
+                  r.cambiar('documento', cedula ? mascaraCedula(x.target.value) : x.target.value.toUpperCase())
+                }
+                onBlur={() => r.tocar('documento')}
+                error={e.documento}
+                ayuda={
+                  otro ? 'Opcional si el paciente es menor o no lo tiene a mano.' : 'Agiliza su registro al llegar.'
+                }
+              />
+            </Envoltura>
           </div>
         </div>
       </section>

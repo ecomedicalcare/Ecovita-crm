@@ -14,7 +14,7 @@ export function DatosContacto({ cfg, r }: { cfg: ConfigReserva; r: Reserva }) {
   const { datos: d, errores: e } = r;
   return (
     <>
-      <section className="grid gap-4" aria-labelledby="res-contacto">
+      <section className="grid gap-2" aria-labelledby="res-contacto">
         <h3 id="res-contacto" className={ANTETITULO}>
           Contacto
         </h3>
@@ -61,7 +61,7 @@ export function DatosContacto({ cfg, r }: { cfg: ConfigReserva; r: Reserva }) {
         </div>
       </section>
 
-      <section className="grid gap-4" aria-labelledby="res-seguro">
+      <section className="grid gap-2" aria-labelledby="res-seguro">
         <h3 id="res-seguro" className={ANTETITULO}>
           Seguro médico
         </h3>

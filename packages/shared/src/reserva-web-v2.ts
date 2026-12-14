@@ -74,7 +74,7 @@ export function formatoTelefono(v: string): string {
 
 export const ReservaV2Schema = z
   .object({
-    v: z.literal(2),
+    v: z.preprocess((v) => Number(v), z.literal(2)),
     para: z.enum(['mi', 'otro']),
     nombres: texto(60).pipe(z.string().min(2, MENSAJES_RESERVA_V2.nombres)),
     apellidos: texto(60).pipe(z.string().min(2, MENSAJES_RESERVA_V2.apellidos)),
@@ -149,6 +149,26 @@ export type ReservaV2 = z.infer<typeof ReservaV2Schema>;
 /** El documento como se guarda: la cédula con guiones; el pasaporte en mayúsculas. */
 export const documentoGuardado = (r: Pick<ReservaV2, 'documento' | 'documento_tipo'>) =>
   r.documento_tipo === 'cedula' ? mascaraCedula(r.documento) : r.documento.toUpperCase();
+
+/** Las reglas cruzadas sobre lo enviado tal cual (antes de validar): la API las suma a los errores de campo. */
+export const erroresCruzadosCrudos = (i: Record<string, unknown>) => {
+  const t = (k: string) => String(i[k] ?? '');
+  const b = (k: string) => i[k] === true || i[k] === 'true' || i[k] === '1' || i[k] === 1;
+  return erroresCruzados({
+    para: t('para'),
+    documento_tipo: t('documento_tipo'),
+    documento: t('documento'),
+    whatsapp: b('whatsapp'),
+    email: t('email'),
+    seguro: b('seguro'),
+    ars_id: t('ars_id'),
+    por_nombre: t('por_nombre'),
+    parentesco: t('parentesco'),
+    acepta_privacidad: b('acepta_privacidad'),
+    item_id: Number(i.item_id) || 0,
+    estudio: t('estudio'),
+  });
+};
 
 /** ¿Es una reserva v2 (de la página /reservar)? La API elige el esquema con esto. */
 export const esReservaV2 = (i: Record<string, unknown>) => Number(i.v) === 2;
