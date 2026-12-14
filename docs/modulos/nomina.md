@@ -127,6 +127,34 @@ Esta ficha es la lista de lo que Carlos aprobó; nada de ella puede faltar al ce
   desembolsarlo: entre los dos pasos ya hubo otra persona que lo aprobó. Superadmin no se salta la regla. Con dos
   personas basta (una registra y desembolsa, la otra aprueba).
 
+## nom-3 (13/14-dic-2026, aprobado: «Aprobado las 8», D1–D8 de `../propuesta-nom3.md`)
+- **Motor en shared** (`packages/shared/src/nomina-calculo.ts`, prueba `test/nomina-calculo.test.ts`): salario de la
+  quincena (D1: mensual ÷ 23.83 × días laborables, sábado ½, tope la mitad); novedades aprobadas; AFP y SFS con topes
+  del mes; dependientes adicionales del SFS (D7, parámetro `sfs_dependiente_adicional`; sin él la línea sale en 0 con
+  aviso); ISR = escala anual sobre (gravable − TSS) × 12 ÷ 12; **D2:** la 1.ª retiene la mitad y la 2.ª ajusta al mes
+  (si la 1.ª retuvo de más, la línea «ISR (devolución del ajuste del mes)» sale negativa); **D4:** ley → embargo → cuotas
+  (la que no cabe pasa al final de su tabla) → otros del art. 201 (en parte; el resto va a la quincena siguiente como
+  novedad aprobada); costo del empleador (AFP 7.10, SFS 7.09, SRL 1.10, INFOTEP 1 %). Cada línea lleva el texto que la
+  explica y su origen (novedad o cuota).
+- **Datos:** migración **102** (`nomina.periodos`, `recibos`, `recibo_lineas`; `novedades.aplicada_periodo_id` y
+  `origen_periodo_id`; `prestamo_movimientos.periodo_id` y `cuota_id`).
+- **Flujo y permisos:** calcular o recalcular = `puede_calcular_nomina` (hasta la quincena siguiente a la actual);
+  aprobar = `puede_aprobar_nomina`, **otra persona** que no la calculó y que no cobra en ella, con la anterior ya
+  aprobada y el cálculo sin cambios (firma; si algo cambió, pide recalcular). Bloquean: escala «Por confirmar» (D3),
+  neto negativo y 1.ª quincena sin aprobar (D2); el salario bajo el mínimo pide nota (D6). Aprobar cobra las cuotas
+  (movimiento «cuota», saldo y «saldado»), marca las novedades únicas aplicadas y deja el resto parcial en la
+  siguiente. **Reabrir** (D5) = `puede_aprobar_nomina` + nota, solo aprobada y sin otra posterior aprobada; devuelve las
+  cuotas y las novedades (la cuota que se corrió se queda al final). Si la 1.ª del mes no está en Ecognia, la 2.ª la
+  simula con aviso. Una novedad única de una quincena ya aprobada no se puede aprobar (se registra en la siguiente).
+- **API:** `GET quincenas | quincena | recibo | exportar-quincena` (CSV con bitácora) y `POST calcular-quincena |
+  aprobar-quincena | reabrir-quincena | parametro | escala`; todo a la bitácora.
+- **Pantalla:** pestaña **Quincenas** entre Empleados y Novedades: lista con la que sigue y «Calcular/Recalcular»;
+  detalle con bruto, descuentos, neto y costo de la clínica, avisos, tabla por empleado (TSS, ISR, otros, neto) y
+  acciones (Aprobar o Recalcular; ⋯ Reabrir y Exportar a Excel); recibo de cada empleado en el panel lateral, línea por
+  línea. **Parámetros:** quien aprueba la nómina agrega «Nuevo valor» con su vigencia y fuente (incluye el costo del
+  dependiente adicional) y «Cargar la oficial» de la escala del ISR (D3: reemplaza la «Por confirmar»).
+- Sigue nom-4: volante, pago por banco y su asiento (estado «pagada»).
+
 ## Pendiente de datos de Carlos
 - Tabla actual de acuerdos de honorarios (antes de hon-1).
 - Médicos que facturan directo a la ARS (antes de hon-2).

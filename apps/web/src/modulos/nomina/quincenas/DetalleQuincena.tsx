@@ -41,7 +41,7 @@ export function DetalleQuincena({ id, editar, aprobar, volver }: { id: number; e
           </ul>)}
         <p className={APOYO}>
           {p.calculadoPor && `Calculó ${p.calculadoPor} (${p.calculadoEn}). `}{p.aprobadoPor && `Aprobó ${p.aprobadoPor} (${p.aprobadoEn}). `}
-          {p.nota && `Nota: ${p.nota}. `}{p.reabiertoPor && `Reabrió ${p.reabiertoPor} (${p.reabiertoEn}): ${p.notaReabrir}. `}
+          {p.nota && `Nota: ${p.nota.replace(/\.$/, '')}. `}{p.reabiertoPor && `Reabrió ${p.reabiertoPor} (${p.reabiertoEn}): ${p.notaReabrir?.replace(/\.$/, '')}. `}
           {d.motivo && p.estado === 'calculada' && aprobar && <b>{d.motivo}</b>}
         </p>
       </div>

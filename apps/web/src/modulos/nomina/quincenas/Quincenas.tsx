@@ -20,13 +20,14 @@ export function Quincenas({ editar, aprobar }: { editar: boolean; aprobar: boole
   if (v.abierta) return <DetalleQuincena id={v.abierta} editar={editar} aprobar={aprobar} volver={() => abrir(0)} />;
   const abiertaYa = l?.filas.find((f) => f.quincena === l.siguiente);
   const accion = editar && l ? (
-    <Boton variante="primary" icono="calculator" onClick={() => void hacer(async () => { const r = await calcularQuincena(l.siguiente); if (r.id) abrir(r.id); return r; })}>
-      {abiertaYa ? 'Recalcular' : 'Calcular'} la {nombreQuincena(l.siguiente)}
+    <Boton variante="primary" icono="calculator" className="max-sm:w-full" onClick={() => void hacer(async () => { const r = await calcularQuincena(l.siguiente); if (r.id) abrir(r.id); return r; })}>
+      {abiertaYa ? 'Recalcular' : 'Calcular'}
     </Boton>) : null;
   return (
     <section className="ck-card ck-lista">
       <div className="ck-lista__tools items-end">
-        <p className="m-0 min-w-0 flex-1 text-sm text-muted-foreground">Cada quincena se calcula, la aprueba otra persona y queda congelada. Para corregirla antes del pago, se reabre con una nota.</p>
+        <p className="m-0 min-w-0 flex-1 text-sm text-muted-foreground">{l && <><b className="text-foreground">Sigue: {nombreQuincena(l.siguiente)}.</b> </>}
+          Cada quincena se calcula, la aprueba otra persona y queda congelada. Para corregirla antes del pago, se reabre con una nota.</p>
         {accion}
       </div>
       {error && !l ? <Vacio error icono="wifi-off" titulo="No se pudieron cargar las quincenas" detalle={String(error)} />
