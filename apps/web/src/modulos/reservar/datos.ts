@@ -1,4 +1,4 @@
-import { ReservaV2Schema } from '@ecovita/shared';
+import { erroresCruzados, ReservaV2Schema } from '@ecovita/shared';
 
 /**
  * res-6 (Carlos 14-dic-2026, R2–R6): los datos del paso «Sus datos» de /reservar y sus reglas, que son las de
@@ -81,13 +81,13 @@ export const cuerpoV2 = (d: Datos, e: Eleccion) => ({
 
 /** Errores de los campos pedidos (el primero de cada uno), con las reglas compartidas. */
 export function erroresDe(d: Datos, e: Eleccion, campos: readonly (CampoDatos | 'estudio')[]): Errores {
-  const r = ReservaV2Schema.safeParse(cuerpoV2(d, e));
+  const c = cuerpoV2(d, e);
+  const r = ReservaV2Schema.safeParse(c);
+  const todos: [string, string][] = r.success ? [] : r.error.issues.map((i) => [String(i.path[0]), i.message]);
   const out: Errores = {};
-  if (!r.success)
-    for (const i of r.error.issues) {
-      const k = String(i.path[0]) as CampoDatos;
-      if (campos.includes(k) && !out[k]) out[k] = i.message;
-    }
+  // Las reglas cruzadas se suman siempre: Zod las salta mientras otro campo tenga error
+  for (const [k, m] of [...todos, ...erroresCruzados(c)])
+    if ((campos as readonly string[]).includes(k) && !out[k as CampoDatos]) out[k as CampoDatos] = m;
   return out;
 }
 

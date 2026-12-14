@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import {
-  formatoCedula,
+  mascaraCedula,
   formatoTelefono,
   nacimientoValido,
   ReservaV2Schema,
@@ -41,9 +41,9 @@ const errores = (d: Record<string, unknown>) => {
 
 describe('reserva v2: máscaras y fechas', () => {
   it('pone los guiones de la cédula', () => {
-    expect(formatoCedula('00112345678')).toBe('001-1234567-8');
-    expect(formatoCedula('001')).toBe('001');
-    expect(formatoCedula('0011234')).toBe('001-1234');
+    expect(mascaraCedula('00112345678')).toBe('001-1234567-8');
+    expect(mascaraCedula('001')).toBe('001');
+    expect(mascaraCedula('0011234')).toBe('001-1234');
   });
   it('da formato al teléfono de RD y quita el 1 delante', () => {
     expect(formatoTelefono('8095550100')).toBe('(809) 555-0100');

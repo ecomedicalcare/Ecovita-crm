@@ -1,5 +1,6 @@
-import { formatoCedula, PARENTESCOS, type ConfigReserva } from '@ecovita/shared';
+import { mascaraCedula, PARENTESCOS_RESERVA, type ConfigReserva } from '@ecovita/shared';
 import { Alternar } from '@/kit';
+import { cn } from '@/lib/utils';
 import { Campo, Seleccion } from '@/components/ecognia/Campos';
 import { Fecha } from '@/components/ecognia/CamposTiempo';
 import { ANTETITULO } from '@/components/ecognia/Bloques';
@@ -22,6 +23,7 @@ export function PasoDatos({ cfg, r }: { cfg: ConfigReserva; r: Reserva }) {
           ¿Para quién es la cita?
         </h3>
         <Alternar
+          className="justify-self-start"
           etiqueta="Para quién es la cita"
           valor={d.para}
           onCambiar={(v) => r.cambiar('para', v as 'mi' | 'otro')}
@@ -50,7 +52,7 @@ export function PasoDatos({ cfg, r }: { cfg: ConfigReserva; r: Reserva }) {
                 obligatorio
                 valor={d.parentesco}
                 placeholder="Elija el parentesco"
-                opciones={PARENTESCOS.map((p) => ({ valor: p, etiqueta: p }))}
+                opciones={PARENTESCOS_RESERVA.map((p) => ({ valor: p, etiqueta: p }))}
                 error={e.parentesco}
                 onCambiar={(v) => r.cambiar('parentesco', v)}
               />
@@ -98,13 +100,14 @@ export function PasoDatos({ cfg, r }: { cfg: ConfigReserva; r: Reserva }) {
             />
           </div>
           <div data-campo="sexo" className="grid content-start gap-2">
-            <span className="text-sm font-medium">
+            <span className={cn('text-sm font-medium', e.sexo && 'text-destructive')}>
               Sexo{' '}
               <span className="text-destructive" aria-hidden>
                 *
               </span>
             </span>
             <Alternar
+              className="justify-self-start"
               etiqueta="Sexo"
               valor={d.sexo}
               onCambiar={(v) => r.cambiar('sexo', v as 'F' | 'M')}
@@ -120,7 +123,7 @@ export function PasoDatos({ cfg, r }: { cfg: ConfigReserva; r: Reserva }) {
             )}
           </div>
           <div className="grid content-start gap-2 sm:col-span-2" data-campo="documento">
-            <span className="text-sm font-medium">
+            <span className={cn('text-sm font-medium', e.documento && 'text-destructive')}>
               Documento
               {!otro && (
                 <span className="text-destructive" aria-hidden>
@@ -130,6 +133,7 @@ export function PasoDatos({ cfg, r }: { cfg: ConfigReserva; r: Reserva }) {
               )}
             </span>
             <Alternar
+              className="justify-self-start"
               etiqueta="Tipo de documento"
               valor={d.documento_tipo}
               onCambiar={(v) => {
@@ -149,7 +153,7 @@ export function PasoDatos({ cfg, r }: { cfg: ConfigReserva; r: Reserva }) {
               maxLength={cedula ? 13 : 20}
               placeholder={cedula ? '001-1234567-8' : 'AB1234567'}
               onChange={(x) =>
-                r.cambiar('documento', cedula ? formatoCedula(x.target.value) : x.target.value.toUpperCase())
+                r.cambiar('documento', cedula ? mascaraCedula(x.target.value) : x.target.value.toUpperCase())
               }
               onBlur={() => r.tocar('documento')}
               error={e.documento}

@@ -66,6 +66,7 @@ export function DatosContacto({ cfg, r }: { cfg: ConfigReserva; r: Reserva }) {
           Seguro médico
         </h3>
         <Alternar
+          className="justify-self-start"
           etiqueta="Seguro médico"
           valor={d.seguro ? 'si' : 'no'}
           onCambiar={(v) => {
@@ -119,7 +120,7 @@ export function DatosContacto({ cfg, r }: { cfg: ConfigReserva; r: Reserva }) {
             aria-invalid={e.acepta_privacidad ? true : undefined}
             className="pointer-coarse:min-h-12"
             etiqueta={
-              <>
+              <span className="block">
                 Acepto el{' '}
                 <a
                   href="/privacidad"
@@ -130,7 +131,7 @@ export function DatosContacto({ cfg, r }: { cfg: ConfigReserva; r: Reserva }) {
                   aviso de privacidad
                 </a>{' '}
                 y que la clínica use estos datos para gestionar la cita.
-              </>
+              </span>
             }
           />
           {e.acepta_privacidad && (

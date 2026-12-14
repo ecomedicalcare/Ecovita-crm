@@ -24,7 +24,15 @@ export const MENSAJES_RESERVA_V2 = {
   privacidad: 'Para reservar debe aceptar el aviso de privacidad.',
 } as const;
 
-export const PARENTESCOS = ['Madre', 'Padre', 'Hijo o hija', 'Pareja', 'Tutor legal', 'Otro familiar', 'Otro'] as const;
+export const PARENTESCOS_RESERVA = [
+  'Madre',
+  'Padre',
+  'Hijo o hija',
+  'Pareja',
+  'Tutor legal',
+  'Otro familiar',
+  'Otro',
+] as const;
 
 const digitos = (v: unknown) => String(v ?? '').replace(/\D/g, '');
 const texto = (max: number) =>
@@ -49,7 +57,7 @@ export function nacimientoValido(v: string, hoy = new Date()): boolean {
 }
 
 /** Cédula dominicana con guiones (000-0000000-0) a partir de lo que se escriba. */
-export function formatoCedula(v: string): string {
+export function mascaraCedula(v: string): string {
   const d = digitos(v).slice(0, 11);
   return [d.slice(0, 3), d.slice(3, 10), d.slice(10)].filter(Boolean).join('-');
 }
@@ -96,28 +104,51 @@ export const ReservaV2Schema = z
     estudio: texto(150),
   })
   .superRefine((r, c) => {
-    const e = (path: string, message: string) => c.addIssue({ code: 'custom', path: [path], message });
-    const doc = r.documento_tipo === 'cedula' ? digitos(r.documento) : r.documento;
-    // Un menor o familiar puede no tener documento: solo es obligatorio cuando el paciente reserva para sí.
-    if (!doc && r.para === 'mi') e('documento', MENSAJES_RESERVA_V2.documento);
-    if (doc && r.documento_tipo === 'cedula' && doc.length !== 11) e('documento', MENSAJES_RESERVA_V2.cedula);
-    if (doc && r.documento_tipo === 'pasaporte' && !/^[A-Za-z0-9]{5,20}$/.test(doc))
-      e('documento', MENSAJES_RESERVA_V2.pasaporte);
-    if (!r.whatsapp && !r.email) e('email', MENSAJES_RESERVA_V2.emailSinWhatsapp);
-    if (r.seguro && !r.ars_id) e('ars_id', MENSAJES_RESERVA_V2.ars);
-    if (r.para === 'otro' && r.por_nombre.length < 3) e('por_nombre', MENSAJES_RESERVA_V2.porNombre);
-    if (r.para === 'otro' && !(PARENTESCOS as readonly string[]).includes(r.parentesco))
-      e('parentesco', MENSAJES_RESERVA_V2.parentesco);
-    if (!r.acepta_privacidad) e('acepta_privacidad', MENSAJES_RESERVA_V2.privacidad);
-    if (r.item_id <= 0 && (r.estudio.length < 3 || r.estudio.length > 100))
-      e('estudio', 'Elija el servicio o escriba el estudio.');
+    for (const [path, message] of erroresCruzados(r)) c.addIssue({ code: 'custom', path: [path], message });
   });
+
+/**
+ * Las reglas que dependen de otro campo. Aparte del esquema porque Zod no corre `superRefine` mientras otro campo
+ * tenga error: el navegador las suma para mostrar todos los errores de una vez (no en dos rondas).
+ */
+export function erroresCruzados(i: {
+  para: string;
+  documento_tipo: string;
+  documento: string;
+  whatsapp: boolean;
+  email: string;
+  seguro: boolean;
+  ars_id: number | string;
+  por_nombre: string;
+  parentesco: string;
+  acepta_privacidad: boolean;
+  item_id: number;
+  estudio: string;
+}): [string, string][] {
+  const out: [string, string][] = [];
+  const e = (path: string, message: string) => out.push([path, message]);
+  const doc = i.documento_tipo === 'cedula' ? digitos(i.documento) : i.documento.trim();
+  // Un menor o familiar puede no tener documento: solo es obligatorio cuando el paciente reserva para sí.
+  if (!doc && i.para === 'mi') e('documento', MENSAJES_RESERVA_V2.documento);
+  if (doc && i.documento_tipo === 'cedula' && doc.length !== 11) e('documento', MENSAJES_RESERVA_V2.cedula);
+  if (doc && i.documento_tipo === 'pasaporte' && !/^[A-Za-z0-9]{5,20}$/.test(doc))
+    e('documento', MENSAJES_RESERVA_V2.pasaporte);
+  if (!i.whatsapp && !i.email.trim()) e('email', MENSAJES_RESERVA_V2.emailSinWhatsapp);
+  if (i.seguro && !Number(i.ars_id)) e('ars_id', MENSAJES_RESERVA_V2.ars);
+  if (i.para === 'otro' && i.por_nombre.trim().length < 3) e('por_nombre', MENSAJES_RESERVA_V2.porNombre);
+  if (i.para === 'otro' && !(PARENTESCOS_RESERVA as readonly string[]).includes(i.parentesco))
+    e('parentesco', MENSAJES_RESERVA_V2.parentesco);
+  if (!i.acepta_privacidad) e('acepta_privacidad', MENSAJES_RESERVA_V2.privacidad);
+  const t = i.estudio.trim().length;
+  if (i.item_id <= 0 && (t < 3 || t > 100)) e('estudio', 'Elija el servicio o escriba el estudio.');
+  return out;
+}
 
 export type ReservaV2 = z.infer<typeof ReservaV2Schema>;
 
 /** El documento como se guarda: la cédula con guiones; el pasaporte en mayúsculas. */
 export const documentoGuardado = (r: Pick<ReservaV2, 'documento' | 'documento_tipo'>) =>
-  r.documento_tipo === 'cedula' ? formatoCedula(r.documento) : r.documento.toUpperCase();
+  r.documento_tipo === 'cedula' ? mascaraCedula(r.documento) : r.documento.toUpperCase();
 
 /** ¿Es una reserva v2 (de la página /reservar)? La API elige el esquema con esto. */
 export const esReservaV2 = (i: Record<string, unknown>) => Number(i.v) === 2;
