@@ -1,5 +1,5 @@
 import type { ConfigReserva, HorarioReserva } from '@ecovita/shared';
-import { hora12 } from '@/components/ecognia/CamposTiempo';
+import { hora12 } from '../../lib/horas';
 
 /** res-5: datos de contacto de la clínica para la reserva (puro: se prueba aparte). */
 export type ClinicaReserva = ConfigReserva['clinica'];

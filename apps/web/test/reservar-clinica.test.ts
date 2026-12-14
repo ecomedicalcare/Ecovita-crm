@@ -1,14 +1,6 @@
 /** res-5 · «La clínica» del paso 1 de /reservar: enlaces de contacto y el horario de hoy (puro, sin React). */
-import { describe, expect, it, vi } from 'vitest';
+import { describe, expect, it } from 'vitest';
 
-// La raíz (npm run probar) no resuelve «@/» de la web y CamposTiempo.tsx arrastra React: se usa la misma regla de 12 h.
-// Si hora12 pasa a un módulo puro con ruta relativa, se quita este doble y se prueba la real.
-vi.mock('@/components/ecognia/CamposTiempo', () => ({
-  hora12: (v: string) => {
-    const [h = 0, m = 0] = v.split(':').map(Number);
-    return `${h % 12 || 12}:${String(m).padStart(2, '0')} ${h < 12 ? 'a. m.' : 'p. m.'}`;
-  },
-}));
 import type { HorarioReserva } from '@ecovita/shared';
 import { enlacesClinica, horarioDeHoy, type ClinicaReserva } from '../src/modulos/reservar/clinica';
 
