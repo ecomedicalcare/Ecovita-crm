@@ -116,7 +116,7 @@ export async function aprobarQuincena(q: Quien, i: Record<string, unknown>, p: P
     const bloquea = avisos.find((x) => duro.has(x.clave));
     if (bloquea) throw new HttpError(409, bloquea.texto, bloquea.clave);
     if (avisos.some((x) => conNota.has(x.clave)) && d.nota.length < 10)
-      throw new HttpError(400, 'Hay un salario por debajo del mínimo: escribe la nota que lo justifica (por ejemplo, media jornada).', 'nota');
+      throw new HttpError(400, 'Esta quincena necesita una nota: un salario bajo el mínimo o una 1.ª quincena simulada. Escribe por qué se aprueba así.', 'nota');
     const fin = finQuincena(per.quincena), sig = sumarQuincenas(per.quincena, 1);
     for (const x of a.recibos) {
       for (const k of x.r.cuotasCobradas) {
@@ -126,8 +126,11 @@ export async function aprobarQuincena(q: Quien, i: Record<string, unknown>, p: P
         if (!cuota) throw new HttpError(409, 'Una cuota cambió desde el cálculo: recalcula antes de aprobar.', 'recalcular');
         await ej(`INSERT INTO nomina.prestamo_movimientos (prestamo_id, tipo, fecha, monto, nota, creado_por, periodo_id, cuota_id)
           VALUES (:pr, 'cuota', :fin::date, :m, :nota, :u, :per, :cuota)`, { pr: k.prestamo_id, fin, m: k.monto, nota: nombreQuincena(per.quincena), u: q.uid, per: per.id, cuota: cuota.id }, c);
-        await ej(`UPDATE nomina.prestamos SET saldo = greatest(saldo - :m, 0),
-            estado = CASE WHEN saldo - :m <= 0.004 THEN 'saldado' ELSE estado END WHERE id = :pr`, { m: k.monto, pr: k.prestamo_id }, c);
+        // FIN-7: el saldo nunca se recorta en silencio; si no alcanza, el préstamo cambió y hay que recalcular
+        const pr = await uno<{ id: number }>(`UPDATE nomina.prestamos SET saldo = greatest(saldo - :m, 0),
+            estado = CASE WHEN saldo - :m <= 0.004 THEN 'saldado' ELSE estado END
+          WHERE id = :pr AND saldo >= :m - 0.004 RETURNING id::int`, { m: k.monto, pr: k.prestamo_id }, c);
+        if (!pr) throw new HttpError(409, 'El saldo de un préstamo cambió desde el cálculo: recalcula antes de aprobar.', 'recalcular');
       }
       // De mayor a menor: correr la cuota n solo renumera las que van después de ella
       for (const k of [...x.r.cuotasCorridas].sort((a1, b1) => b1.numero - a1.numero)) await alFinal(c, k.prestamo_id, k.numero);

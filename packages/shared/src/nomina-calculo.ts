@@ -90,6 +90,8 @@ function aporte(base: number, previa: number, retenido: number, tasa: number, to
 
 export function calcularRecibo(e: EntradaRecibo): Recibo {
   const { p } = e, dos = segunda(e.quincena), pr = e.primera;
+  // Cierra el mes: la 2.ª quincena, o la 1.ª si la persona sale en ella (no habrá 2.ª que ajuste; FIN-1)
+  const cierra = dos || (e.salida !== null && e.salida <= finQuincena(e.quincena));
   const lineas: LineaRecibo[] = [], avisos: AvisoRecibo[] = [];
   const add = (l: LineaRecibo) => { if (l.monto !== 0) lineas.push(l); };
 
@@ -107,26 +109,28 @@ export function calcularRecibo(e: EntradaRecibo): Recibo {
 
   // 3 · TSS del empleado (con el ajuste de la 2.ª quincena)
   const prev = pr ?? { cotizable: 0, gravable: 0, afp: 0, sfs: 0, dependientes: 0, isr: 0, afpEmpleador: 0, sfsEmpleador: 0, srl: 0 };
-  const afp = aporte(cotizable, prev.cotizable, prev.afp, p.afpEmpleado, p.topeAfp, dos);
-  const sfs = aporte(cotizable, prev.cotizable, prev.sfs, p.sfsEmpleado, p.topeSfs, dos);
-  const ajuste = dos ? ' Ajustado al mes con lo retenido en la 1.ª quincena.' : ' La 2.ª quincena ajusta al mes.';
+  const afp = aporte(cotizable, prev.cotizable, prev.afp, p.afpEmpleado, p.topeAfp, cierra);
+  const sfs = aporte(cotizable, prev.cotizable, prev.sfs, p.sfsEmpleado, p.topeSfs, cierra);
+  const ajuste = dos ? ' Ajustado al mes con lo retenido en la 1.ª quincena.' : cierra ? ' Sale en esta quincena: cierra el mes.' : ' La 2.ª quincena ajusta al mes.';
   add({ clave: 'afp', nombre: 'AFP', tipo: 'descuento', monto: afp, explica: `${p.afpEmpleado} % de lo cotizable ${pesos(cotizable)} (tope ${pesos(p.topeAfp)} al mes).${ajuste}` });
   add({ clave: 'sfs', nombre: 'SFS', tipo: 'descuento', monto: sfs, explica: `${p.sfsEmpleado} % de lo cotizable ${pesos(cotizable)} (tope ${pesos(p.topeSfs)} al mes).${ajuste}` });
   let dep = 0;
   if (e.dependientes > 0) {
     if (p.costoDependiente === null) avisos.push({ clave: 'dependiente', texto: 'Falta el costo del dependiente adicional del SFS en Parámetros: la línea sale en 0.', bloquea: false });
     else {
-      dep = r2((p.costoDependiente * e.dependientes) / 2);
-      add({ clave: 'sfs_dependientes', nombre: 'SFS dependientes adicionales', tipo: 'descuento', monto: dep, explica: `${e.dependientes} × ${pesos(p.costoDependiente)} al mes ÷ 2.` });
+      // La TSS factura el mes entero: la quincena que cierra el mes cobra lo que falte (FIN-5)
+      dep = cierra ? r2(p.costoDependiente * e.dependientes - prev.dependientes) : r2((p.costoDependiente * e.dependientes) / 2);
+      add({ clave: 'sfs_dependientes', nombre: 'SFS dependientes adicionales', tipo: 'descuento', monto: dep,
+        explica: `${e.dependientes} × ${pesos(p.costoDependiente)} al mes${cierra ? (prev.dependientes ? ` menos ${pesos(prev.dependientes)} ya retenido` : '') : ' ÷ 2'}.` });
     }
   }
 
   // 4 · ISR: (gravable − TSS) del mes × 12 por la escala, ÷ 12
   const tss = r2(afp + sfs);
   const isrMes = (g: number, t: number) => isrAnual(Math.max(0, r2((g - t) * 12)), p.escala) / 12;
-  const isr = dos ? r2(isrMes(gravable + prev.gravable, tss + prev.afp + prev.sfs) - prev.isr) : r2(isrMes(gravable * 2, tss * 2) / 2);
+  const isr = cierra ? r2(isrMes(gravable + prev.gravable, tss + prev.afp + prev.sfs) - prev.isr) : r2(isrMes(gravable * 2, tss * 2) / 2);
   // Si la 1.ª retuvo de más (un ingreso extra que no se repitió), la 2.ª devuelve la diferencia: el mes cuadra con el IR-3.
-  add({ clave: 'isr', nombre: isr < 0 ? 'ISR (devolución del ajuste del mes)' : 'ISR', tipo: 'descuento', monto: isr, explica: dos
+  add({ clave: 'isr', nombre: isr < 0 ? 'ISR (devolución del ajuste del mes)' : 'ISR', tipo: 'descuento', monto: isr, explica: cierra
     ? `Escala anual sobre (gravable del mes − TSS) × 12, ÷ 12, menos ${pesos(prev.isr)} retenido en la 1.ª quincena.${isr < 0 ? ' Se retuvo de más: se devuelve.' : ''}`
     : `Escala anual sobre (gravable ${pesos(gravable)} − TSS ${pesos(tss)}) × 24, ÷ 24.` });
 
@@ -157,14 +161,16 @@ export function calcularRecibo(e: EntradaRecibo): Recibo {
   desc.filter((n) => n.base_legal !== 'embargo_alimentario').forEach(descontar);
 
   // 6 · Costo del empleador (mismo ajuste mensual)
-  const afpP = aporte(cotizable, prev.cotizable, prev.afpEmpleador, p.afpEmpleador, p.topeAfp, dos);
-  const sfsP = aporte(cotizable, prev.cotizable, prev.sfsEmpleador, p.sfsEmpleador, p.topeSfs, dos);
-  const srl = aporte(cotizable, prev.cotizable, prev.srl, p.srl, p.topeSrl, dos);
-  const infotep = r2((bruto * p.infotep) / 100);
+  const afpP = aporte(cotizable, prev.cotizable, prev.afpEmpleador, p.afpEmpleador, p.topeAfp, cierra);
+  const sfsP = aporte(cotizable, prev.cotizable, prev.sfsEmpleador, p.sfsEmpleador, p.topeSfs, cierra);
+  const srl = aporte(cotizable, prev.cotizable, prev.srl, p.srl, p.topeSrl, cierra);
+  const infotep = r2((cotizable * p.infotep) / 100); // sobre la misma base que la TSS (propuesta §3.2.6)
 
   // 7 · Avisos
   if (p.minimo !== null && e.salarioMensual < p.minimo)
     avisos.push({ clave: 'minimo', texto: `El salario (${pesos(e.salarioMensual)}) está por debajo del mínimo de la categoría (${pesos(p.minimo)}).`, bloquea: true });
+  if (!p.escala.length)
+    avisos.push({ clave: 'parametro_falta', texto: 'No hay escala del ISR para esta fecha: cárgala en Parámetros.', bloquea: true });
   if (p.escala.some((t) => t.verificacion !== 'oficial'))
     avisos.push({ clave: 'escala', texto: 'La escala del ISR de esta fecha está «Por confirmar»: cárgala de la DGII antes de aprobar.', bloquea: true });
 

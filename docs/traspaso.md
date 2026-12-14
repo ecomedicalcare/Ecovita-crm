@@ -198,7 +198,29 @@ tokens releídos) gasta mucho más que el trabajo nuevo. Reglas:
    `apps/api/.env.local` a `deploy/sitio/.env.production` y `PORT=4100 node deploy/sitio/server.js`.
 6. Pruebas visuales con Playwright (`tools/qa-responsive.cjs`, capturas a 240/280/320/375/768/1024/1440 px).
 
-## 6. Dónde quedamos (13-dic-2026)
+## 6. Dónde quedamos (14-dic-2026)
+
+> **Para el chat nuevo (14-dic, otra cuenta): sigue Nómina.** nom-3 (quincenas) está fusionada en `main` (PR de la rama
+> `modulo/nom-3`). Migración siguiente: la **103**. Lo que falta, en orden:
+> 1. **Pendientes de la auditoría de finanzas de nom-3** (ya hechos: FIN-1 salida en la 1.ª cierra el mes, FIN-2 INFOTEP
+>    sobre lo cotizable, FIN-4 la 1.ª simulada pide nota, FIN-5 dependientes ajustan al mes, FIN-7 el saldo del préstamo
+>    no se recorta en silencio, escala vacía bloquea). **Quedan:**
+>    - **FIN-3 resto:** `parametrosA` (`apps/api/src/modulos/nomina/quincenas-datos.ts`) debe avisar `parametro_falta`
+>      (bloquea) si falta una tasa o tope obligatorio (hoy cae a `?? 0`) y `parametro_por_confirmar` (sin bloquear) si un
+>      valor viene de prensa; y leer la categoría del empleado a la fecha de la quincena (`leer.ts:18` usa `current_date`).
+>    - **FIN-2b:** bonificación del INFOTEP del 0,5 % al empleado (`infotep_empleado_bonificacion` existe y no se usa).
+>    - **FIN-6:** guardar el id de la cuota en el origen de la línea (`origen_tipo='cuota'`, hoy guarda préstamo y número).
+>    - **FIN-8:** más pruebas (entrada en la 2.ª quincena, parámetros que faltan) y una prueba de integración de la API
+>      para aprobar y reabrir (cuotas cobradas y devueltas, novedades parciales).
+> 2. **Seguridad:** SEG-7 (`registrarLog` se traga su error: el CSV sale aunque la bitácora falle; es patrón de todo el
+>    CRM, decidir con Carlos si las exportaciones deben fallar sin bitácora) y `nomina.isr_escala` sin `creado_por`.
+> 3. **Pregunta a Carlos (ESP-6):** `CAMPOS` de `apps/web/src/modulos/empresas/clases.ts:45` usa `gap-x-3.5 gap-y-3`;
+>    la regla 8/16/24 pide `gap-4`. Es pieza compartida con Empresas (ya migrado): solo con su aprobación.
+> 4. **nom-4:** volante de pago (PDF al tamaño configurado y correo), pago (marcar `pagada`, archivo del banco) y asiento
+>    contable de la quincena. Primero la propuesta a Carlos (como `docs/propuesta-nom3.md`), luego construir.
+> 5. Después: empresas-7, fin-14d, app-6 (PWA), modo aplicaciones, validaciones y, al final, el dominio.
+> Prueba local de quincenas: `pg_ctlcluster 16 main start`, `source e2e/entorno.sh`, `SIN_BASE=1 bash tools/auditoria/levantar.sh`;
+> usuarios `e2e` (calcula) y `e2e2` (aprueba); quien calcula no aprueba y quien cobra en la quincena tampoco.
 
 > **Para el chat nuevo (9-dic):** hay cuatro frentes abiertos y ningún PR pendiente.
 > 0. **Interfaz por módulo:** `docs/plan-ui-por-modulo.md` (mensaje para pegar al final del plan). ui-1 hecha (#359);
@@ -789,6 +811,7 @@ Para retomar, decirle a la IA: «lee `docs/traspaso.md`, revisa `git log` de `ma
 abiertos, y continúa donde quedó». Con eso basta: la rama y el PR guardan el código; este archivo, el contexto.
 
 ### En curso
+- **14-dic: nada a medias.** nom-3 cerrada y fusionada; la otra cuenta sigue con la lista «Para el chat nuevo (14-dic)» de §6 (pendientes FIN y nom-4).
 - **Interfaz por módulo (9-dic), plan `docs/plan-ui-por-modulo.md` (manda en el orden):** une línea gráfica, Tailwind,
   rendimiento, homogeneidad, textos, marca e Impecable. **ui-1 fusionada (PR #359):** tokens en `estilos/tokens-linea.css`
   y pestaña «Base» en `/kit`. **Sigue lim-0** (Ecognia limpio, `docs/plan-ecognia-limpio.md`), lim-1, lim-2 y luego

@@ -81,3 +81,25 @@ describe('D2: devolución de ISR en la 2.ª quincena', () => {
     expect(q1.retenido.isr + q2.retenido.isr).toBeCloseTo(mes, 1);
   });
 });
+
+describe('auditoría de finanzas (FIN-1, FIN-2, FIN-3, FIN-5)', () => {
+  it('FIN-1: sale en la 1.ª quincena → cierra el mes (tope mensual de la TSS)', () => {
+    // 300,000 de la quincena bajo el tope mensual: AFP completa (antes la cortaba a medio tope: 6,665)
+    const r = calcularRecibo(base({ salarioMensual: 600000, salida: '2026-12-15' }));
+    expect(linea(r, 'afp')).toBe(8610);
+  });
+  it('FIN-2: el INFOTEP va sobre lo cotizable, no sobre ingresos que no cotizan', () => {
+    const r = calcularRecibo(base({ novedades: [{ id: 1, concepto_id: 3, nombre: 'Viático', tipo: 'ingreso', cotiza_tss: false, grava_isr: false, base_legal: null, monto: 5000 }] }));
+    expect(r.costo.infotep).toBe(150);
+  });
+  it('FIN-3: sin escala del ISR el recibo trae un aviso que bloquea', () => {
+    const r = calcularRecibo(base({ p: { ...P, escala: [] } }));
+    expect(r.avisos.find((a) => a.clave === 'parametro_falta')?.bloquea).toBe(true);
+  });
+  it('FIN-5: dependientes adicionales: la 2.ª cobra lo que falte del mes', () => {
+    const p = { ...P, costoDependiente: 1500 };
+    const q1 = calcularRecibo(base({ dependientes: 1, p }));
+    const q2 = calcularRecibo(base({ dependientes: 1, p, quincena: '2026-12-16', primera: primeraDe(q1) }));
+    expect(linea(q1, 'sfs_dependientes') + linea(q2, 'sfs_dependientes')).toBe(1500);
+  });
+});

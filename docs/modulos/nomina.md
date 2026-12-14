@@ -155,6 +155,13 @@ Esta ficha es la lista de lo que Carlos aprobó; nada de ella puede faltar al ce
   dependiente adicional) y «Cargar la oficial» de la escala del ISR (D3: reemplaza la «Por confirmar»).
 - Sigue nom-4: volante, pago por banco y su asiento (estado «pagada»).
 
+- **Auditorías de cierre (14-dic):** guardian-espaciado (ESP-1…5 aplicados; ESP-6 `CAMPOS` de Empresas espera a
+  Carlos), seguridad (SEG-1…6, 8 y 9 aplicados; SEG-7 es patrón del CRM) y finanzas (FIN-1 salida en la 1.ª cierra el
+  mes, FIN-2 INFOTEP sobre lo cotizable, FIN-4 la 1.ª simulada pide nota, FIN-5 dependientes ajustan al mes, FIN-7 el
+  saldo del préstamo no se recorta, escala vacía bloquea). **Quedan para la próxima ronda:** FIN-2b (bonificación del
+  INFOTEP al empleado), FIN-3 (aviso por parámetro que falta o de prensa; categoría a la fecha de la quincena), FIN-6
+  (id de la cuota en la línea) y FIN-8 (más pruebas e integración de aprobar y reabrir). Lista en el traspaso §6.
+
 ## Pendiente de datos de Carlos
 - Tabla actual de acuerdos de honorarios (antes de hon-1).
 - Médicos que facturan directo a la ARS (antes de hon-2).

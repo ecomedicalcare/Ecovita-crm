@@ -9,9 +9,9 @@ export type EstadoPeriodo = 'calculada' | 'aprobada' | 'pagada';
 export const NOMBRE_ESTADO_PERIODO: Record<EstadoPeriodo, string> = { calculada: 'Calculada', aprobada: 'Aprobada', pagada: 'Pagada' };
 
 /** Avisos que impiden aprobar aunque haya nota: escala «Por confirmar» (D3), neto negativo, 1.ª quincena sin aprobar (D2). */
-export const AVISOS_DUROS = ['escala', 'negativo', 'primera'] as const;
-/** El salario por debajo del mínimo se aprueba solo con una nota que lo justifique (D6). */
-export const AVISOS_CON_NOTA = ['minimo'] as const;
+export const AVISOS_DUROS = ['escala', 'negativo', 'primera', 'parametro_falta'] as const;
+/** Se aprueban solo con una nota: salario bajo el mínimo (D6) y 1.ª quincena que no está en Ecognia (D2: se simuló). */
+export const AVISOS_CON_NOTA = ['minimo', 'simulada'] as const;
 
 export interface PeriodoFila {
   id: number; quincena: string; nombre: string; estado: EstadoPeriodo; empleados: number;

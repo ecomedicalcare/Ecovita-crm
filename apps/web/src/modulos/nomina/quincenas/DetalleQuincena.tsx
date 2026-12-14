@@ -64,7 +64,7 @@ export function DetalleQuincena({ id, editar, aprobar, volver }: { id: number; e
   );
 }
 
-/** Aprobar pide nota solo si hay un salario bajo el mínimo (D6); reabrir siempre la pide (D5). */
+/** Aprobar pide nota si hay un salario bajo el mínimo (D6) o la 1.ª quincena se simuló (D2); reabrir siempre la pide (D5). */
 async function pedirNota(titulo: string, boton: string, obligatoria: boolean, detalle: string) {
   const r = await confirmar({ title: titulo, text: detalle, icon: 'question', confirmButtonText: boton, ...(obligatoria ? {
     input: 'textarea' as const, inputLabel: 'Nota', inputPlaceholder: 'Por qué…',
@@ -78,7 +78,7 @@ function Acciones({ d, editar, aprobar }: { d: DetallePeriodo; editar: boolean; 
   const recalcular = () => void hacer(() => calcularQuincena(p.quincena));
   const aprobarla = async () => {
     const nota = await pedirNota(`¿Aprobar la ${p.nombre}?`, 'Aprobar', d.pideNota,
-      d.pideNota ? 'Hay un salario por debajo del mínimo: explica por qué (por ejemplo, media jornada).' : 'Se aplican las novedades y se cobran las cuotas. Queda congelada.');
+      d.pideNota ? 'Hay un aviso que pide nota (salario bajo el mínimo o 1.ª quincena simulada): explica por qué se aprueba así.' : 'Se aplican las novedades y se cobran las cuotas. Queda congelada.');
     if (nota !== null) await hacer(() => aprobarQuincena(p.id, nota));
   };
   const reabrir = async () => {
