@@ -41,9 +41,9 @@ export function ModalEscala({ abierto, isr, onCerrar }: { abierto: boolean; isr:
             {[...anios, String(Number(anios.at(-1) ?? new Date().getFullYear()) + 1)].filter((a, i, l) => l.indexOf(a) === i).map((a) => <option key={a} value={a}>{a}</option>)}</select></CampoControl>
           <CampoControl etiqueta="Fuente *" ancho><input className="ck-input" maxLength={300} placeholder="Resolución o publicación de la DGII" value={fuente} onChange={(x) => { setFuente(x.target.value); setErr(null); }} /></CampoControl>
         </div>
-        <ol className="m-0 flex list-none flex-col gap-2 p-0" aria-label="Tramos">
+        <ol className="m-0 flex list-none flex-col gap-4 p-0 max-sm:gap-6" aria-label="Tramos">
           {tramos.map((t, i) => (
-            <li key={i} className="flex min-w-0 flex-wrap items-end gap-2">
+            <li key={i} className="flex min-w-0 flex-wrap items-end gap-2 max-sm:border-t max-sm:border-border max-sm:pt-4 max-sm:first:border-t-0 max-sm:first:pt-0">
               <CampoControl etiqueta="Renta anual desde"><input className="ck-input tabular-nums" type="number" inputMode="decimal" min={0} value={t.desde} onChange={(x) => pon(i, { desde: x.target.value })} /></CampoControl>
               <CampoControl etiqueta="Tasa (%)"><input className="ck-input tabular-nums" type="number" inputMode="decimal" min={0} max={100} value={t.tasa} onChange={(x) => pon(i, { tasa: x.target.value })} /></CampoControl>
               <CampoControl etiqueta="Monto fijo"><input className="ck-input tabular-nums" type="number" inputMode="decimal" min={0} value={t.fijo} onChange={(x) => pon(i, { fijo: x.target.value })} /></CampoControl>

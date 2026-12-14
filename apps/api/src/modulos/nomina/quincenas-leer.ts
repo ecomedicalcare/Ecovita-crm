@@ -77,7 +77,8 @@ export async function verRecibo(q: Quien, id: number): Promise<ReciboDetalle> {
     explica: l.explica, origen: l.ot && l.oi ? { tipo: l.ot, id: l.oi, numero: l.onum } : null })) };
 }
 
-const c = (v: unknown) => `"${String(v ?? '').replace(/"/g, '""')}"`, n2 = (v: number) => v.toFixed(2);
+/** Celda de texto; lo que empieza como fórmula (=, +, −, @) lleva un apóstrofo para que Excel no lo ejecute. */
+const c = (v: unknown) => { const t = String(v ?? ''); return `"${(/^[=+\-@\t\r]/.test(t) ? `'${t}` : t).replace(/"/g, '""')}"`; }, n2 = (v: number) => v.toFixed(2);
 
 /** CSV de la quincena para Excel («;» con BOM). Lleva salarios: cada descarga queda en la bitácora. */
 export async function exportarQuincena(q: Quien, id: number, p: Peticion): Promise<Response> {

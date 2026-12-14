@@ -23,6 +23,11 @@ const M = 'nomina';
 const duro = new Set<string>(AVISOS_DUROS), conNota = new Set<string>(AVISOS_CON_NOTA);
 type Per = { id: number; quincena: string; estado: string; calculado_por: number | null };
 
+/** Un solo paso a la vez sobre las quincenas (calcular, aprobar, reabrir y aprobar novedades): el orden no se rompe. */
+export const candadoQuincenas = (c: PoolClient) => ej(`SELECT pg_advisory_xact_lock(hashtext('nomina.periodos'))`, {}, c);
+const posteriorAprobada = (c: PoolClient, q: string) =>
+  uno(`SELECT 1 FROM nomina.periodos WHERE quincena > :q::date AND estado <> 'calculada'`, { q }, c);
+
 const leerPeriodo = async (c: PoolClient, id: number) => {
   const p = await uno<Per>(`SELECT id::int, to_char(quincena, 'YYYY-MM-DD') AS quincena, estado, calculado_por::int
     FROM nomina.periodos WHERE id = :id FOR UPDATE`, { id }, c);
@@ -66,6 +71,8 @@ export async function calcularQuincena(q: Quien, i: Record<string, unknown>, p: 
   const { quincena } = validar(calcularQuincenaSchema, i);
   if (quincena > sumarQuincenas(quincenaDe(hoyRD()), 1)) throw new HttpError(400, 'Esa quincena todavía no llega: calcula la actual o la siguiente.', 'quincena');
   const r = await tx(async (c) => {
+    await candadoQuincenas(c);
+    if (await posteriorAprobada(c, quincena)) throw new HttpError(409, 'Hay una quincena posterior aprobada: no se calcula una anterior.', 'quincena');
     await ej(`INSERT INTO nomina.periodos (quincena) VALUES (:quincena::date) ON CONFLICT (quincena) DO NOTHING`, { quincena }, c);
     const per = await uno<Per>(`SELECT id::int, to_char(quincena, 'YYYY-MM-DD') AS quincena, estado, calculado_por::int
       FROM nomina.periodos WHERE quincena = :quincena::date FOR UPDATE`, { quincena }, c);
@@ -97,7 +104,9 @@ export async function aprobarQuincena(q: Quien, i: Record<string, unknown>, p: P
   exigir(q, 'puede_aprobar_nomina', 'Solo quien aprueba la nómina puede aprobar una quincena.');
   const d = validar(aprobarQuincenaSchema, i);
   const r = await tx(async (c) => {
+    await candadoQuincenas(c);
     const per = await leerPeriodo(c, d.id);
+    if (await posteriorAprobada(c, per.quincena)) throw new HttpError(409, 'Hay una quincena posterior aprobada: no se aprueba una anterior.', 'orden');
     const motivo = await motivoNoAprobar(q, per, c);
     if (motivo) throw new HttpError(per.estado !== 'calculada' ? 409 : 403, motivo, 'aprobar');
     const a = await armarQuincena(per.quincena, c);
@@ -113,7 +122,7 @@ export async function aprobarQuincena(q: Quien, i: Record<string, unknown>, p: P
       for (const k of x.r.cuotasCobradas) {
         const cuota = await uno<{ id: number }>(`UPDATE nomina.prestamo_cuotas SET cobrado = cobrado + :m,
             estado = CASE WHEN cobrado + :m >= monto THEN 'cobrada' ELSE estado END
-          WHERE prestamo_id = :pr AND numero = :n AND estado = 'pendiente' RETURNING id::int`, { m: k.monto, pr: k.prestamo_id, n: k.numero }, c);
+          WHERE prestamo_id = :pr AND numero = :n AND estado = 'pendiente' AND cobrado + :m <= monto + 0.004 RETURNING id::int`, { m: k.monto, pr: k.prestamo_id, n: k.numero }, c);
         if (!cuota) throw new HttpError(409, 'Una cuota cambió desde el cálculo: recalcula antes de aprobar.', 'recalcular');
         await ej(`INSERT INTO nomina.prestamo_movimientos (prestamo_id, tipo, fecha, monto, nota, creado_por, periodo_id, cuota_id)
           VALUES (:pr, 'cuota', :fin::date, :m, :nota, :u, :per, :cuota)`, { pr: k.prestamo_id, fin, m: k.monto, nota: nombreQuincena(per.quincena), u: q.uid, per: per.id, cuota: cuota.id }, c);
@@ -145,15 +154,19 @@ export async function reabrirQuincena(q: Quien, i: Record<string, unknown>, p: P
   exigir(q, 'puede_aprobar_nomina', 'Solo quien aprueba la nómina puede reabrir una quincena.');
   const d = validar(reabrirQuincenaSchema, i);
   const r = await tx(async (c) => {
+    await candadoQuincenas(c);
     const per = await leerPeriodo(c, d.id);
+    if (await uno(`SELECT 1 FROM nomina.recibos r JOIN nomina.empleados e ON e.id = r.empleado_id WHERE r.periodo_id = :id AND e.usuario_id = :u`, { id: per.id, u: q.uid }, c))
+      throw new HttpError(403, 'Cobras en esta quincena: la reabre otra persona.', 'reabrir');
     if (per.estado === 'pagada') throw new HttpError(409, 'Ya se pagó: la corrección va como novedad en la quincena siguiente.', 'estado');
     if (per.estado !== 'aprobada') throw new HttpError(409, 'La quincena no está aprobada.', 'estado');
-    if (await uno(`SELECT 1 FROM nomina.periodos WHERE quincena > :q::date AND estado <> 'calculada'`, { q: per.quincena }, c))
+    if (await posteriorAprobada(c, per.quincena))
       throw new HttpError(409, 'Hay una quincena posterior aprobada: reábrela primero.', 'estado');
     const movs = await sel<{ id: number; prestamo_id: number; cuota_id: number; monto: string }>(`SELECT id::int, prestamo_id::int,
       cuota_id::int, monto::text FROM nomina.prestamo_movimientos WHERE periodo_id = :id AND tipo = 'cuota'`, { id: per.id }, c);
     for (const m of movs) {
-      await ej(`UPDATE nomina.prestamo_cuotas SET cobrado = greatest(cobrado - :m, 0), estado = 'pendiente' WHERE id = :k`, { m: m.monto, k: m.cuota_id }, c);
+      await ej(`UPDATE nomina.prestamo_cuotas SET cobrado = greatest(cobrado - :m, 0),
+        estado = CASE WHEN cobrado - :m < monto - 0.004 THEN 'pendiente' ELSE estado END WHERE id = :k`, { m: m.monto, k: m.cuota_id }, c);
       await ej(`UPDATE nomina.prestamos SET saldo = saldo + :m, estado = CASE WHEN estado = 'saldado' THEN 'activo' ELSE estado END
         WHERE id = :pr`, { m: m.monto, pr: m.prestamo_id }, c);
     }

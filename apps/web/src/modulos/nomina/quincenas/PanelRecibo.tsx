@@ -27,8 +27,8 @@ function Lineas({ d, tipo }: { d: ReciboDetalle; tipo: 'ingreso' | 'descuento' }
   return (
     <ul className="m-0 flex list-none flex-col gap-4 p-0 text-sm">
       {ls.map((l, i) => (
-        <li key={i} className="flex min-w-0 flex-col gap-1">
-          <span className="flex min-w-0 flex-wrap items-baseline justify-between gap-x-4 gap-y-1"><b className="min-w-0">{l.nombre}</b>
+        <li key={i} className="flex min-w-0 flex-col gap-2">
+          <span className="flex min-w-0 flex-wrap items-baseline justify-between gap-x-4 gap-y-2"><b className="min-w-0">{l.nombre}</b>
             <b className="tabular-nums">{tipo === 'descuento' ? '−' : ''}{money(l.monto)}</b></span>
           <small className="text-muted-foreground">{l.explica}{l.origen && (l.origen.tipo === 'cuota' ? ` Préstamo #${l.origen.id}.` : ` Novedad #${l.origen.id}.`)}</small>
         </li>))}
@@ -39,19 +39,17 @@ function Lineas({ d, tipo }: { d: ReciboDetalle; tipo: 'ingreso' | 'descuento' }
 function Detalle({ d }: { d: ReciboDetalle }) {
   const r = d.recibo;
   return (
-    <div className="ck-apilado">
+    <div className="flex flex-col gap-6">
       <dl className="m-0 grid grid-cols-2 gap-4 sm:grid-cols-4">
         {[['Salario mensual', r.salarioMensual], ['Bruto', r.bruto], ['Descuentos', r.bruto - r.neto], ['Neto', r.neto]].map(([k, v]) => (
-          <div key={k} className="flex min-w-0 flex-col gap-2"><dt className={TITULO}>{k}</dt><dd className="m-0 text-lg font-bold tabular-nums">{money(Number(v))}</dd></div>))}
+          <div key={k} className="flex min-w-0 flex-col gap-2"><dt className={TITULO}>{k}</dt><dd className="m-0 whitespace-nowrap text-base font-bold tabular-nums sm:text-lg">{money(Number(v))}</dd></div>))}
       </dl>
       {r.avisos.map((a) => <p key={a.clave} className={`ck-tag ${a.bloquea ? 'ck-tag--danger' : 'ck-tag--warn'} m-0 self-start whitespace-normal`}>{a.texto}</p>)}
-      <h3 className={TITULO}><Icono n="plus" /> Ingresos</h3>
-      <Lineas d={d} tipo="ingreso" />
-      <h3 className={TITULO}><Icono n="minus" /> Descuentos</h3>
-      <Lineas d={d} tipo="descuento" />
-      <h3 className={TITULO}><Icono n="building-2" /> Costo de la clínica</h3>
-      <p className={APOYO}>AFP {money(r.afpEmpleador)} · SFS {money(r.sfsEmpleador)} · SRL {money(r.srl)} · INFOTEP {money(r.infotep)} · total <b>{money(r.costo)}</b>.
-        Cotizable {money(r.cotizable)}; gravable {money(r.gravable)}.</p>
+      <section className="flex flex-col gap-2"><h3 className={TITULO}><Icono n="plus" /> Ingresos</h3><Lineas d={d} tipo="ingreso" /></section>
+      <section className="flex flex-col gap-2"><h3 className={TITULO}><Icono n="minus" /> Descuentos</h3><Lineas d={d} tipo="descuento" /></section>
+      <section className="flex flex-col gap-2"><h3 className={TITULO}><Icono n="building-2" /> Costo de la clínica</h3>
+        <p className={APOYO}>AFP {money(r.afpEmpleador)} · SFS {money(r.sfsEmpleador)} · SRL {money(r.srl)} · INFOTEP {money(r.infotep)} · total <b>{money(r.costo)}</b>.
+          Cotizable {money(r.cotizable)}; gravable {money(r.gravable)}.</p></section>
     </div>
   );
 }

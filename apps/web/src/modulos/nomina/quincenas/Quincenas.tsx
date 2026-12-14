@@ -25,7 +25,7 @@ export function Quincenas({ editar, aprobar }: { editar: boolean; aprobar: boole
     </Boton>) : null;
   return (
     <section className="ck-card ck-lista">
-      <div className="ck-lista__tools items-end">
+      <div className="ck-lista__tools items-center">
         <p className="m-0 min-w-0 flex-1 text-sm text-muted-foreground">{l && <><b className="text-foreground">Sigue: {nombreQuincena(l.siguiente)}.</b> </>}
           Cada quincena se calcula, la aprueba otra persona y queda congelada. Para corregirla antes del pago, se reabre con una nota.</p>
         {accion}

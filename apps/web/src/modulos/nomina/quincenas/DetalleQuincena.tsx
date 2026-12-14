@@ -24,14 +24,14 @@ export function DetalleQuincena({ id, editar, aprobar, volver }: { id: number; e
     <section className="ck-card ck-lista">
       <div className="ck-lista__tools items-center">
         <BotonIcono icono="arrow-left" etiqueta="Volver a las quincenas" onClick={volver} />
-        <h2 className="m-0 min-w-0 flex-1 text-base font-bold">{p.nombre}</h2>
-        <EstadoPeriodoTag e={p.estado} />
+        <h2 className="m-0 min-w-0 flex-1 text-base font-bold max-sm:order-last max-sm:basis-full">{p.nombre}</h2>
+        <span className="max-sm:ml-auto"><EstadoPeriodoTag e={p.estado} /></span>
         <Acciones d={d} editar={editar} aprobar={aprobar} />
       </div>
       <div className="ck-apilado p-4">
         <dl className="m-0 grid grid-cols-2 gap-4 sm:grid-cols-4">
           {[['Bruto', p.bruto], ['Descuentos', p.descuentos], ['Neto a pagar', p.neto], ['Costo de la clínica', p.costo]].map(([k, v]) => (
-            <div key={k} className="flex min-w-0 flex-col gap-2"><dt className={TITULO}>{k}</dt><dd className="m-0 text-lg font-bold tabular-nums">{money(Number(v))}</dd></div>))}
+            <div key={k} className="flex min-w-0 flex-col gap-2"><dt className={TITULO}>{k}</dt><dd className="m-0 whitespace-nowrap text-base font-bold tabular-nums sm:text-lg">{money(Number(v))}</dd></div>))}
         </dl>
         {d.avisos.length > 0 && (
           <ul className="m-0 flex list-none flex-col gap-2 p-0" aria-label="Avisos de la quincena">

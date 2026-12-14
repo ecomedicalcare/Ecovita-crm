@@ -69,10 +69,11 @@ export const parametroNuevoSchema = z.object({
   clave: z.string().trim().regex(/^[a-z0-9_]{3,60}$/, 'Clave no válida.'),
   valor: z.coerce.number().min(0, 'El valor no puede ser negativo.').max(1e12),
   unidad: z.enum(['pct', 'rd', 'cantidad', 'dias', 'factor']),
-  desde: z.string().regex(/^\d{4}-\d{2}-\d{2}$/, 'Fecha no válida.'),
+  desde: z.string().regex(/^\d{4}-\d{2}-\d{2}$/, 'Fecha no válida.')
+    .refine((d) => !Number.isNaN(Date.parse(`${d}T12:00:00Z`)) && new Date(`${d}T12:00:00Z`).toISOString().startsWith(d), 'Fecha no válida.'),
   fuente: z.string().trim().min(3, 'Indica de dónde sale el valor (resolución, factura, enlace).').max(300),
   nota: z.string().trim().max(300).optional().default(''),
-});
+}).refine((p) => p.unidad !== 'pct' || p.valor <= 100, { message: 'Un porcentaje no pasa de 100.', path: ['valor'] });
 export const escalaNuevaSchema = z.object({
   desde: z.string().regex(/^\d{4}-01-01$/, 'La escala del ISR rige desde el 1 de enero.'),
   fuente: z.string().trim().min(3, 'Indica de dónde sale la escala (resolución o publicación de la DGII).').max(300),
