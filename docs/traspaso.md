@@ -814,6 +814,9 @@ Para retomar, decirle a la IA: «lee `docs/traspaso.md`, revisa `git log` de `ma
 abiertos, y continúa donde quedó». Con eso basta: la rama y el PR guardan el código; este archivo, el contexto.
 
 ### En curso
+- **Reserva en línea v2 (14-dic, esta cuenta), rama `modulo/res-5`:** maqueta antes/después `docs/maquetas/reservar-v2.html`
+  (3 pantallas, celular y escritorio, claro y oscuro; «antes» son capturas reales con datos ficticios). Armada con R1–R10
+  recomendadas + **R11 nueva** (trato de usted, marca §8). **Esperando que Carlos la apruebe**; no se construye res-5…7 antes.
 - **Agentes de funcionalidad instalados (14-dic, Carlos):** `probador-botones` (BTN, clic en todo), `auditor-contratos`
   (CON, web ↔ API ↔ shared), `reparador-funciones` (prueba que falla → arreglo → verificar, rama `correccion/…`) y
   `escritor-pruebas-modulo`. Están en `.claude/agents/`, en `/auditar` (Fase 8) y en `/corregir`; plan
