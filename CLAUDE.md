@@ -116,6 +116,9 @@
   lados, botones táctiles de 48 px con 8 entre ellos, rejilla de 8 pt, radio exterior = interior + relleno y una sola
   acción principal. **Antes de cerrar cada ronda de interfaz corre el agente `guardian-espaciado`** y ponlo en el encargo
   de cada subagente que toque pantallas.
+- **Funcionalidad (Carlos, 14-dic-2026):** antes de cerrar cada módulo corre `probador-botones` (clic en todo) y
+  `escritor-pruebas-modulo` (sus pruebas); las fallas se arreglan con `reparador-funciones` (prueba que falla primero) vía
+  `/corregir`, y `auditor-contratos` revisa web ↔ API ↔ shared. Plan: `docs/plan-auditores-crm-moderno.md` (Fase 8).
 - **Sistema Ecognia (Carlos, 11-dic-2026):** `docs/sistema-ecognia.md` junta todas las reglas (diseño, componentes,
   CRM, API, arquitectura, datos, seguridad y rendimiento) con un código por regla y los principios en orden (P0
   seguridad del paciente → P1 claridad → P2 eficiencia → P3 consistencia → P4 belleza). El agente

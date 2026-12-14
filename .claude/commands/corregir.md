@@ -9,7 +9,8 @@ Corrige el hallazgo **$ARGUMENTS** de la auditoría «CRM moderno». Responde en
    `docs/revision-impecable.md`). Si en esta conversación no lo aprobó, muéstrale qué se ve hoy, qué cambiaría y por qué,
    y **espera**.
 3. **Rama nueva** desde `main` actualizado: `correccion/<id-en-minusculas>`. Nunca en `main`.
-4. Aplica **solo** ese hallazgo, con piezas y tokens del kit, en archivos de 300 líneas o menos. Sin cambios de más.
+4. Si es de funcionalidad (BTN, CON, código, flujos, finanzas), encárgaselo a `reparador-funciones` (prueba que
+   falla → arreglo → verificar) y revisa su entrega. Si no, aplica **solo** ese hallazgo, con piezas y tokens del kit, en archivos de 300 líneas o menos. Sin cambios de más.
 5. Corre `npm run verificar` y, si toca la pantalla, las capturas de la ruta en los anchos y temas del hallazgo.
 6. Vuelve a correr el auditor del área (`/auditar-area <agente> <ruta>`) y confirma que el ID ya no sale.
 7. Haz commit «Corrige <ID>: …» y abre un PR hacia `main` con el antes y el después, con fusión automática (traspaso §4.3).
