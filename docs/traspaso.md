@@ -742,6 +742,7 @@ tokens releídos) gasta mucho más que el trabajo nuevo. Reglas:
 - Migraciones: van por la **094** (ver «Dónde quedamos»). `npm run verificar` en verde en `main`.
 
 ### 6.2 Esperando a Carlos
+- **Reserva en línea v2 (14-dic):** `docs/propuesta-reserva-v2.md` espera R1–R10; después, maqueta antes/después y rondas res-5…7.
 - **PACS con los equipos (14-dic):** `docs/plan-pacs-equipos.md` espera D1–D8 y la lista de equipos (tipo, marca,
   modelo, si tienen DICOM/Worklist). No se construye antes.
 - **Pasaporte para calibrar la lectura:** las cédulas ya están; falta una foto y un escaneo de la hoja de datos de un
