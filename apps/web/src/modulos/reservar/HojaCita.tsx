@@ -12,18 +12,24 @@ import type { Reserva } from './useReserva';
 export function HojaCita({ r, abierta, cambiar }: { r: Reserva; abierta: boolean; cambiar: (v: boolean) => void }) {
   return (
     <Sheet open={abierta} onOpenChange={cambiar}>
-      <SheetContent side="bottom" showCloseButton={false} className="grid gap-6 rounded-t-xl p-4 pb-zona-segura lg:hidden"
+      <SheetContent
+        side="bottom"
+        showCloseButton={false}
+        className="grid gap-6 rounded-t-xl p-4 pb-zona-segura lg:hidden"
         // Al cerrar, el foco vuelve a la línea «Ver» de la barra de abajo (la hoja se abre sin disparador de Radix)
         onCloseAutoFocus={(e) => {
           e.preventDefault();
           document.querySelector<HTMLElement>('[data-ver-resumen]')?.focus();
-        }}>
+        }}
+      >
         <div className="flex items-center justify-between gap-2">
           <SheetTitle>Su cita</SheetTitle>
           <SheetDescription className="sr-only">Lo que eligió hasta ahora.</SheetDescription>
           {/* Cierre propio de 48 px (la X de la hoja compartida mide 16): objetivo táctil de una página pública */}
           <SheetClose asChild>
-            <Button variant="ghost" size="icon" className="size-12" aria-label="Cerrar"><Icono n="x" /></Button>
+            <Button variant="ghost" size="icon" className="size-12" aria-label="Cerrar">
+              <Icono n="x" />
+            </Button>
           </SheetClose>
         </div>
         <DetalleCita r={r} />

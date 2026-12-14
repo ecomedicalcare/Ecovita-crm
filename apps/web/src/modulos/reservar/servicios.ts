@@ -1,7 +1,12 @@
 import type { ServicioWeb } from '@ecovita/shared';
 
 /** res-2: buscar y agrupar los servicios del paso 1 (puro, sin React: se prueba aparte). */
-export interface GrupoServicios { titulo: string; icono: string; servicios: ServicioWeb[]; destacados?: boolean }
+export interface GrupoServicios {
+  titulo: string;
+  icono: string;
+  servicios: ServicioWeb[];
+  destacados?: boolean;
+}
 
 /** Minúsculas y sin tildes, para que «sonografia» encuentre «Sonografía». */
 export const normalizar = (t: string) => t.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase().trim();
@@ -27,7 +32,8 @@ export function agruparServicios(lista: readonly ServicioWeb[], q: string): Grup
   const cumple = (s: ServicioWeb) => !b || normalizar(`${s.nombre} ${s.categoria} ${s.preparacion}`).includes(b);
   const grupos: GrupoServicios[] = [];
   const destacados = b ? [] : lista.filter((s) => s.destacado);
-  if (destacados.length) grupos.push({ titulo: 'Más pedidos', icono: 'sparkles', servicios: destacados, destacados: true });
+  if (destacados.length)
+    grupos.push({ titulo: 'Más pedidos', icono: 'sparkles', servicios: destacados, destacados: true });
   const porCat = new Map<string, ServicioWeb[]>();
   for (const s of lista) {
     if (!cumple(s) || (!b && s.destacado)) continue;
@@ -40,7 +46,12 @@ export function agruparServicios(lista: readonly ServicioWeb[], q: string): Grup
 }
 
 /** res-5 (Carlos, 14-dic-2026): una pestaña por categoría para no ver todo el catálogo en una sola hoja. */
-export interface PestanaServicios { valor: string; etiqueta: string; icono: string; contador: number }
+export interface PestanaServicios {
+  valor: string;
+  etiqueta: string;
+  icono: string;
+  contador: number;
+}
 
 /** Valor de la pestaña «Más pedidos» (los destacados). */
 export const MAS_PEDIDOS = 'mas';

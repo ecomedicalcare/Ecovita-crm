@@ -23,7 +23,12 @@ export function AccionPrincipal({ r, className, enBoton }: { r: Reserva; classNa
   if (falta)
     return (
       <>
-        <Button size="lg" variant="secondary" disabled className={cn('disabled:opacity-100 disabled:text-muted-foreground', className)}>
+        <Button
+          size="lg"
+          variant="secondary"
+          disabled
+          className={cn('disabled:text-muted-foreground disabled:opacity-100', className)}
+        >
           {enBoton ? falta.replace(' para seguir.', '') : 'Continuar'}
         </Button>
         {!enBoton && <p className="m-0 text-center text-sm text-muted-foreground">{falta}</p>}

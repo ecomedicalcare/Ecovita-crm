@@ -17,7 +17,7 @@ const enLinea = (a = '') => `${a}activo AND ${a}deleted_at IS NULL AND ${a}tipo_
 
 /**
  * Reserva desde la PÁGINA WEB de la clínica (script de la web y /reservar, lim-3): la cita entra con origen «web» y estado
- * pendiente. Las reglas del formulario son las de `ReservaWebSchema` (packages/shared, las mismas en el navegador); aquí se
+ * confirmada si eligió una hora libre (res-7) o pendiente. Las reglas del formulario son las de `ReservaWebSchema` (packages/shared, las mismas en el navegador); aquí se
  * suman el rango min_booking_days–max_booking_days, el día laborable, el tope de citas del día y, si trae hora, que quepa
  * en el horario y no choque con otra cita.
  * Si la web manda `item_id` (servicio activo) se enlaza su estudio con precio y duración. Avisa al paciente (correo /
@@ -111,6 +111,9 @@ export async function reservarDesdeWeb(i: Record<string, unknown>, ip: string, u
     if (fuera) throw err(`${fuera}. Elija otra hora.`);
   }
 
+  // res-7 (R9, Carlos 14-dic-2026): con la hora elegida en /reservar y el turno libre (revisado abajo con el candado del
+  // día) la cita queda confirmada al instante; la clínica la puede mover. El formulario libre de la web sigue pendiente.
+  const estado: 'confirmada' | 'pendiente' = v2 && r.hora ? 'confirmada' : 'pendiente';
   const id = await tx(async (c) => {
     await candadoDia(c, fecha!); // ag-1a / A1: el mismo candado del día que la Agenda (el tope no se pasa entre las dos)
     await revisarTope(c, fecha!);
@@ -119,8 +122,9 @@ export async function reservarDesdeWeb(i: Record<string, unknown>, ip: string, u
     const nuevo = Number(
       (await uno<{ id: number }>(
         `INSERT INTO agenda.citas (nombre, cedula_pasaporte, estudio, email, telefono, fecha, estado, origen, fecha_registro, ip_address, mensaje_contacto)
-        VALUES (:nombre, :doc, :estudio, :email, :telefono, (:f || ' ' || :h)::timestamp, 'pendiente', 'web', now(), :ip, :msg) RETURNING id`,
+        VALUES (:nombre, :doc, :estudio, :email, :telefono, (:f || ' ' || :h)::timestamp, :estado, 'web', now(), :ip, :msg) RETURNING id`,
         {
+          estado,
           nombre: r.nombre,
           doc: r.documento || null,
           estudio: r.estudio,
@@ -135,6 +139,12 @@ export async function reservarDesdeWeb(i: Record<string, unknown>, ip: string, u
       ))!.id,
     );
     if (v2) await guardarV2(c, nuevo, v2, ip, ua);
+    await ej(
+      `INSERT INTO agenda.historial_citas (cita_id, usuario_id, accion, estado_nuevo, comentario, fecha_cambio)
+        VALUES (:c, NULL, 'crear', :e, :t, now())`,
+      { c: nuevo, e: estado, t: `Reserva en línea · ${fecha} ${hora}`.slice(0, 255) },
+      c,
+    );
     if (it) {
       await ej(
         `INSERT INTO agenda.cita_estudios (cita_id, item_id, estudio, costo, medico_id, duracion_minutos, orden, creado_en)
@@ -153,22 +163,26 @@ export async function reservarDesdeWeb(i: Record<string, unknown>, ip: string, u
     { ip, ua },
     { referencia: id },
   );
-  void avisos(id, r, fecha!, hora);
+  void avisos(id, r, fecha!, hora, estado);
   // res-4: el código firmado de «Mi cita» va en la respuesta para el botón «Cambiar o cancelar» (es el mismo del correo;
   // no lleva datos del paciente).
   return {
     ok: true as const,
     id,
     codigo: tokenCita(id),
-    msg: '¡Su cita fue registrada! Le contactaremos para confirmar la hora.',
+    estado,
+    msg:
+      estado === 'confirmada'
+        ? '¡Su cita está confirmada! Le enviamos los detalles.'
+        : '¡Su cita fue registrada! Le contactaremos para confirmar la hora.',
   };
 }
 
 /** Avisos después de responder (la web no espera al correo): paciente según Configuraciones y administrador. */
-async function avisos(id: number, r: Reserva, fecha: string, hora: string) {
+async function avisos(id: number, r: Reserva, fecha: string, hora: string, estado: string) {
   try {
     await avisarCreacion(id, { email: await cfgBool('send_patient_email', true), whatsapp: false });
-    const txt = `📋 NUEVA CITA AGENDADA (web)\n\nID: #${id}\nNombre: ${r.nombre}\nEstudio: ${r.estudio}\nFecha: ${fecha.split('-').reverse().join('/')}${hora !== '00:00' ? ` ${hora}` : ''}\nTeléfono: ${r.telefono}\nEmail: ${r.email || '—'}${r.mensaje ? `\nMensaje: ${r.mensaje}` : ''}`;
+    const txt = `📋 NUEVA CITA AGENDADA (web, ${estado})\n\nID: #${id}\nNombre: ${r.nombre}\nEstudio: ${r.estudio}\nFecha: ${fecha.split('-').reverse().join('/')}${hora !== '00:00' ? ` ${hora}` : ''}\nTeléfono: ${r.telefono}\nEmail: ${r.email || '—'}${r.mensaje ? `\nMensaje: ${r.mensaje}` : ''}`;
     await avisarAdmin(id, `📋 Nueva cita desde la web — ${r.nombre}`, txt);
   } catch (e) {
     console.error('[reserva web] avisos', (e as Error).message);

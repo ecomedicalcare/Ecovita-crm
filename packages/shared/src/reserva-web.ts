@@ -101,6 +101,8 @@ export interface RespuestaReserva {
   /** res-4: código firmado del enlace «Mi cita» (`/mi-cita?c=…`), para cambiar o cancelar desde la confirmación. */
   codigo: string;
   msg: string;
+  /** res-7 (R9): `confirmada` si el paciente eligió una hora libre en /reservar; `pendiente` en el formulario libre. */
+  estado: 'confirmada' | 'pendiente';
 }
 
 /**

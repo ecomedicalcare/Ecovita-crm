@@ -20,6 +20,7 @@ const BOTON = 'pointer-coarse:min-h-12';
  */
 export function Listo({ r, clinica }: { r: Reserva; clinica: ConfigReserva['clinica'] | undefined }) {
   const hecho = r.hecho!,
+    confirmada = hecho.estado === 'confirmada',
     s = r.servicio,
     minutos = s?.duracion ?? 30,
     estudio = s?.nombre ?? r.estudio.trim();
@@ -53,8 +54,14 @@ export function Listo({ r, clinica }: { r: Reserva; clinica: ConfigReserva['clin
           <Icono n="circle-check" className="size-8" />
         </span>
         <hgroup className="grid gap-2">
-          <h1 className="m-0 text-xl font-bold tracking-tight">Su cita quedó registrada</h1>
-          <p className="m-0 text-sm text-muted-foreground">La clínica le escribirá o le llamará para confirmarla.</p>
+          <h1 className="m-0 text-xl font-bold tracking-tight">
+            {confirmada ? 'Su cita está confirmada' : 'Su cita quedó registrada'}
+          </h1>
+          <p className="m-0 text-sm text-muted-foreground">
+            {confirmada
+              ? 'Le esperamos ese día. Si necesita cambiarla o cancelarla, use el botón de abajo.'
+              : 'La clínica le escribirá o le llamará para confirmarla.'}
+          </p>
         </hgroup>
       </div>
 

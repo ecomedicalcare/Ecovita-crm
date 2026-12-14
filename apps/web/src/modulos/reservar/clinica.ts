@@ -13,14 +13,19 @@ export function enlacesClinica(k: ClinicaReserva) {
   return {
     llamar: digitos(k.telefono) ? `tel:+${internacional(k.telefono)}` : '',
     whatsapp: digitos(k.whatsapp) ? `https://wa.me/${internacional(k.whatsapp)}` : '',
-    mapa: k.direccion ? `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(`${k.nombre}, ${k.direccion}`)}` : '',
+    mapa: k.direccion
+      ? `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(`${k.nombre}, ${k.direccion}`)}`
+      : '',
   };
 }
 
 const DIAS = ['domingo', 'lunes', 'martes', 'miércoles', 'jueves', 'viernes', 'sábado'];
 
 /** «Hoy, lunes» + «8:00 a. m. a 5:00 p. m.», o cerrado; null si la clínica no publicó horario. */
-export function horarioDeHoy(horario: readonly HorarioReserva[], hoy = new Date()): { dia: string; texto: string; abierto: boolean } | null {
+export function horarioDeHoy(
+  horario: readonly HorarioReserva[],
+  hoy = new Date(),
+): { dia: string; texto: string; abierto: boolean } | null {
   if (!horario.length) return null;
   const d = hoy.getDay();
   const h = horario.find((x) => x.dia === d);

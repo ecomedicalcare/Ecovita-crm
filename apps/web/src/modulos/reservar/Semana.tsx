@@ -9,7 +9,7 @@ import { cn } from '@/lib/utils';
 import { deIso, diaCorto, diaLargo, mesDe } from './fechas';
 
 /**
- * res-2: la semana de la reserva, con cuántas horas libres tiene cada día. Los días sin horas quedan apagados y lo dicen
+ * res-2: la semana de la reserva, con cuántos turnos libres tiene cada día (res-7: «turnos», no «horas»). Los días sin turnos quedan apagados y lo dicen
  * con texto (no solo con el color). Las flechas cambian de semana dentro de los días que permite la clínica.
  */
 export function Semana({
@@ -81,7 +81,7 @@ export function Semana({
                   aria-pressed={elegido}
                   disabled={!libre}
                   onClick={() => elegir(d.fecha)}
-                  aria-label={`${diaLargo(d.fecha)}: ${libre ? `${d.libres} horas libres` : d.mensaje || 'sin horas libres'}`}
+                  aria-label={`${diaLargo(d.fecha)}: ${libre ? `${d.libres} ${d.libres === 1 ? 'turno libre' : 'turnos libres'}` : d.mensaje || 'sin turnos libres'}`}
                   className={cn(
                     'grid min-h-20 min-w-16 flex-1 snap-start content-center justify-items-center gap-2 rounded-lg border p-2 text-center transition-colors',
                     elegido ? cn(ELEGIDO, 'inset-ring-1 inset-ring-primary') : 'border-border bg-card hover:bg-muted',
@@ -99,13 +99,16 @@ export function Semana({
                   >
                     {libre ? (
                       <>
-                        <span className="sm:hidden">{d.libres} h</span>
+                        <span className="grid leading-tight sm:hidden">
+                          <span>{d.libres}</span>
+                          <span className="font-normal">{d.libres === 1 ? 'turno' : 'turnos'}</span>
+                        </span>
                         <span className="max-sm:hidden">
-                          {d.libres} {d.libres === 1 ? 'hora' : 'horas'}
+                          {d.libres} {d.libres === 1 ? 'turno' : 'turnos'}
                         </span>
                       </>
                     ) : (
-                      'Sin horas'
+                      'Sin turnos'
                     )}
                   </span>
                 </button>
