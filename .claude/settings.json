@@ -5,6 +5,18 @@
         "source": "github",
         "repo": "ecomedicalcare/ecovita-skills"
       }
+    },
+    "n8n-mcp-skills": {
+      "source": {
+        "source": "github",
+        "repo": "czlonkowski/n8n-skills"
+      }
+    },
+    "webhook-skills": {
+      "source": {
+        "source": "github",
+        "repo": "hookdeck/webhook-skills"
+      }
     }
   },
   "enabledPlugins": {
@@ -13,7 +25,25 @@
     "ecovita-frontend@ecovita-skills": true,
     "ecovita-uiux@ecovita-skills": true,
     "ecovita-seguridad@ecovita-skills": true,
-    "ecovita-antislop@ecovita-skills": true
+    "ecovita-antislop@ecovita-skills": true,
+    "n8n-mcp-skills@n8n-mcp-skills": true,
+    "webhook-handler-patterns@webhook-skills": true,
+    "hookdeck-event-gateway@webhook-skills": true,
+    "outpost@webhook-skills": true,
+    "webhook-dx-audit@webhook-skills": true,
+    "whatsapp-webhooks@webhook-skills": true,
+    "360dialog-webhooks@webhook-skills": true,
+    "twilio-webhooks@webhook-skills": true,
+    "resend-webhooks@webhook-skills": true,
+    "sendgrid-webhooks@webhook-skills": true,
+    "postmark-webhooks@webhook-skills": true,
+    "brevo-webhooks@webhook-skills": true,
+    "mailgun-webhooks@webhook-skills": true,
+    "stripe-webhooks@webhook-skills": true,
+    "paypal-webhooks@webhook-skills": true,
+    "github-webhooks@webhook-skills": true,
+    "google-workspace-webhooks@webhook-skills": true,
+    "calendly-webhooks@webhook-skills": true
   },
   "hooks": {
     "SessionStart": [
