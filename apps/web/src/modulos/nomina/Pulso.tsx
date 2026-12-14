@@ -18,7 +18,7 @@ export function cifrasNomina(r: ResumenNomina | undefined, filtrar: Filtrar, irP
       cambio: r && (r.altasMes || r.bajasMes) ? { texto: `${neto >= 0 ? '+' : ''}${nf(neto)} este mes`, tono: neto > 0 ? 'sube' : neto < 0 ? 'baja' : 'neutro' } : undefined,
       grafico: r ? { tipo: 'barras', v: r.porDepartamento.map((d) => d.empleados) } : undefined },
     { icono: 'banknote', etiqueta: 'Salarios del mes', valor: r ? moneyCorto(r.costoMensual) : '…',
-      nota: 'Salario bruto vigente; los aportes y el ISR llegan con el cálculo (nom-3)' },
+      nota: 'Salario bruto vigente; el neto, los aportes y el ISR salen en Quincenas' },
     { icono: 'circle-alert', etiqueta: 'Sin salario registrado', valor: r ? nf(r.sinSalario) : '…',
       cambio: r?.sinSalario ? { texto: 'Por completar', tono: 'aviso' } : undefined,
       grafico: r ? { tipo: 'medidor', valor: r.activos - r.sinSalario, total: Math.max(1, r.activos) } : undefined },

@@ -16,17 +16,19 @@ import { Pulso, cifrasNomina, cifrasNovedades } from './Pulso';
 import { ModalFicha } from './ficha/ModalFicha';
 import { Novedades } from './novedades/Novedades';
 import { Prestamos } from './prestamos/Prestamos';
+import { Quincenas } from './quincenas/Quincenas';
 
 /**
  * /nomina (nom-1): plantilla de página (plan-nomina §0.4): título → tarjetas de cifra → pestañas con «Resumen» → filtros →
- * contenido. Pestañas: Empleados (lista y ficha), Novedades y Préstamos (nom-2), Estructura (departamentos, cargos con
+ * contenido. Pestañas: Empleados (lista y ficha), Quincenas (cálculo, nom-3), Novedades y Préstamos (nom-2), Estructura (departamentos, cargos con
  * escala y centros de costo) y Parámetros (conceptos, reglas de ley y tamaño de la empresa). En Novedades y Préstamos las
  * cifras de arriba son las suyas. Nóminas, honorarios y ponche llegan en las fases siguientes.
  */
-type Pestana = 'empleados' | 'novedades' | 'prestamos' | 'estructura' | 'parametros';
+type Pestana = 'empleados' | 'quincenas' | 'novedades' | 'prestamos' | 'estructura' | 'parametros';
 const INICIAL: FiltrosEmpleadosNom & { pestana: Pestana } = { pestana: 'empleados', q: '', estado: 'activo', tipo: '', dep: '', p: 1 };
 const PESTANAS: { valor: Pestana; etiqueta: string; icono: string }[] = [
-  { valor: 'empleados', etiqueta: 'Empleados', icono: 'users-round' }, { valor: 'novedades', etiqueta: 'Novedades', icono: 'clipboard-list' },
+  { valor: 'empleados', etiqueta: 'Empleados', icono: 'users-round' }, { valor: 'quincenas', etiqueta: 'Quincenas', icono: 'calculator' },
+  { valor: 'novedades', etiqueta: 'Novedades', icono: 'clipboard-list' },
   { valor: 'prestamos', etiqueta: 'Préstamos', icono: 'hand-coins' }, { valor: 'estructura', etiqueta: 'Estructura', icono: 'folder-tree' },
   { valor: 'parametros', etiqueta: 'Parámetros', icono: 'scale' },
 ];
@@ -63,11 +65,12 @@ export function PaginaNomina() {
       </FranjaResumen>
       {error && !r && <Vacio error icono="wifi-off" titulo="No se pudo cargar la nómina" detalle={String(error)} />}
       {f.pestana === 'empleados' && <Empleados f={f} poner={poner} editar={editar} abrir={setFicha} nuevo={() => setFicha(0)} importar={() => setImportar(true)} darBaja={setBaja} />}
+      {f.pestana === 'quincenas' && <Quincenas editar={editar} aprobar={permisos.aprobar} />}
       {f.pestana === 'novedades' && <Novedades editar={editar} aprobar={permisos.aprobar} />}
       {f.pestana === 'prestamos' && <Prestamos permisos={permisos} />}
       {f.pestana === 'estructura' && <Estructura editar={editar} />}
       {f.pestana === 'parametros' && <Conceptos editar={editar} />}
-      {f.pestana === 'parametros' && (par ? <Parametros d={par} categoria={<Categoria c={r?.categoria} />} />
+      {f.pestana === 'parametros' && (par ? <Parametros d={par} aprobar={permisos.aprobar} categoria={<Categoria c={r?.categoria} />} />
         : errPar ? <Vacio error icono="wifi-off" titulo="No se pudieron cargar los parámetros" detalle={String(errPar)} />
         : <div className="eco-esqueleto" aria-busy="true"><i /><i /><i /></div>)}
       <ModalFicha id={ficha} editar={editar} onCerrar={() => setFicha(null)} />

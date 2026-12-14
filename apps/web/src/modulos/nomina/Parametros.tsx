@@ -1,8 +1,10 @@
 import { useState, type ReactNode } from 'react';
 import { escalaVigente, parametroVigente, type ParametroNomina, type ParametrosNomina } from '@ecovita/shared';
-import { Alternar, Celda, Tabla, Icono, money, nf } from '@/kit';
+import { Alternar, Boton, Celda, Tabla, Icono, money, nf } from '@/kit';
 import { TITULO } from './clases';
 import { GRUPOS, NOMBRES, dia, valorLegible } from './textos';
+import { ModalEscala } from './parametros/ModalEscala';
+import { ModalParametro } from './parametros/ModalParametro';
 
 const hoy = () => new Date().toLocaleDateString('en-CA');
 const COLS = 'minmax(14rem, 1.6fr) minmax(8rem, .8fr) minmax(7rem, .7fr) minmax(12rem, 1.4fr)';
@@ -13,18 +15,23 @@ const Verif = ({ v }: { v: ParametroNomina['verificacion'] }) => (v === 'oficial
   ? <span className="ck-tag ck-tag--ok"><Icono n="badge-check" /> Oficial</span>
   : <span className="ck-tag ck-tag--warn"><Icono n="circle-alert" /> Por confirmar</span>);
 
-/** Pestaña «Parámetros» (nom-0): las reglas de ley vigentes hoy por grupo, con su fuente, y la escala del ISR. */
-export function Parametros({ d, categoria }: { d: ParametrosNomina; categoria?: ReactNode }) {
+/**
+ * Pestaña «Parámetros» (nom-0): las reglas de ley vigentes hoy por grupo, con su fuente, y la escala del ISR. Desde nom-3,
+ * quien aprueba la nómina agrega un valor nuevo con su vigencia y carga la escala oficial (D3, D7).
+ */
+export function Parametros({ d, categoria, aprobar = false }: { d: ParametrosNomina; categoria?: ReactNode; aprobar?: boolean }) {
   const f = hoy();
+  const [modal, setModal] = useState<'parametro' | 'escala' | null>(null);
   const vigentes = [...new Set(d.parametros.map((p) => p.clave))].map((c) => parametroVigente(d.parametros, c, f)).filter((p): p is ParametroNomina => !!p);
   return (
     <section className="ck-apilado">
       {categoria}
-      {[...GRUPOS, otros(vigentes)].map(([k, titulo, claves]) => {
+      {[...GRUPOS, otros(vigentes)].map(([k, titulo, claves], gi) => {
         const filas = claves.map((c) => vigentes.find((p) => p.clave === c)).filter((p): p is ParametroNomina => !!p);
         return filas.length ? (
           <section key={k} className="ck-card ck-lista" aria-label={titulo}>
-            <div className="ck-lista__tools"><h2 className={TITULO}>{titulo}</h2></div>
+            <div className="ck-lista__tools"><h2 className={`${TITULO} flex-1`}>{titulo}</h2>
+              {aprobar && gi === 0 && <Boton tamano="sm" icono="plus" onClick={() => setModal('parametro')}>Nuevo valor</Boton>}</div>
             <Tabla etiqueta={titulo} cols={COLS} cabeceras={['Parámetro', { texto: 'Valor', num: true }, 'Desde', 'Fuente']} acciones={false}>
               {filas.map((p) => (
                 <div key={p.clave} role="row" className="ck-fila">
@@ -38,7 +45,9 @@ export function Parametros({ d, categoria }: { d: ParametrosNomina; categoria?: 
           </section>
         ) : null;
       })}
-      <EscalaIsr d={d} />
+      <EscalaIsr d={d} cargar={aprobar ? () => setModal('escala') : undefined} />
+      {aprobar && <ModalParametro abierto={modal === 'parametro'} vigentes={vigentes} onCerrar={() => setModal(null)} />}
+      {aprobar && <ModalEscala abierto={modal === 'escala'} isr={d.isr} onCerrar={() => setModal(null)} />}
     </section>
   );
 }
@@ -49,7 +58,7 @@ function otros(vigentes: ParametroNomina[]): [string, string, string[]] {
   return ['otros', 'Otros', vigentes.map((p) => p.clave).filter((c) => !en.has(c))];
 }
 
-function EscalaIsr({ d }: { d: ParametrosNomina }) {
+function EscalaIsr({ d, cargar }: { d: ParametrosNomina; cargar?: () => void }) {
   const anios = [...new Set(d.isr.map((t) => t.vigenteDesde.slice(0, 4)))];
   const [anio, setAnio] = useState(anios.find((a) => a === hoy().slice(0, 4)) ?? anios[0] ?? '');
   const escala = escalaVigente(d.isr, `${anio}-12-31`);
@@ -57,8 +66,9 @@ function EscalaIsr({ d }: { d: ParametrosNomina }) {
   return (
     <section className="ck-card ck-lista" aria-label="Escala anual del ISR">
       <div className="ck-lista__tools">
-        <h2 className={TITULO}>Escala anual del ISR de asalariados</h2>
+        <h2 className={`${TITULO} flex-1`}>Escala anual del ISR de asalariados</h2>
         {anios.length > 1 && <Alternar etiqueta="Año de la escala" valor={anio} onCambiar={setAnio} opciones={anios.map((a) => ({ valor: a, etiqueta: a }))} />}
+        {cargar && <Boton tamano="sm" icono="badge-check" onClick={cargar}>Cargar la oficial</Boton>}
       </div>
       <Tabla etiqueta="Tramos del ISR" cols={COLS_ISR} cabeceras={['Renta anual desde', 'Hasta', { texto: 'Tasa', num: true }, { texto: 'Monto fijo', num: true }, 'Verificación']} acciones={false}>
         {escala.map((t, i) => (
