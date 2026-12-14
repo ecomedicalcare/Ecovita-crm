@@ -742,6 +742,11 @@ tokens releídos) gasta mucho más que el trabajo nuevo. Reglas:
 - Migraciones: van por la **094** (ver «Dónde quedamos»). `npm run verificar` en verde en `main`.
 
 ### 6.2 Esperando a Carlos
+- **PACS con los equipos (14-dic):** `docs/plan-pacs-equipos.md` espera D1–D8 y la lista de equipos (tipo, marca,
+  modelo, si tienen DICOM/Worklist). No se construye antes.
+- **Agentes nuevos (14-dic, propuesta en el chat):** `probador-botones` (clic en todo, prefijo BTN), `auditor-contratos`
+  (web ↔ API ↔ Zod, CON), `reparador-funciones` (prueba que falla → arreglo → verificar) y `escritor-pruebas-modulo`;
+  piloto en Nómina. Espera el sí de Carlos.
 - **Pasaporte para calibrar la lectura:** las cédulas ya están; falta una foto y un escaneo de la hoja de datos de un
   pasaporte. Usarlos **solo en local** (scratchpad), nunca en el repo; revisar `ZONA_MRZ` en
   `apps/web/src/modulos/pacientes/lector/leer.ts` y probar con Playwright («Leer documento» → subir → «Continuar»).
