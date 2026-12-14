@@ -18,12 +18,29 @@ export function LogoClinica({ clinica, chico }: { clinica: ClinicaReserva; chico
   if (clinica.logo && !fallo)
     return (
       <span data-logo-acceso className={cn('grid flex-none place-items-center overflow-hidden', tam)}>
-        <img src={urlLogoPublico(clinica.logo) ?? undefined} alt="" className={cn('size-full object-contain', clinica.logoOscuro && 'dark:hidden')} onError={() => setFallo(true)} />
-        {clinica.logoOscuro && <img src={urlLogoPublico(clinica.logoOscuro) ?? undefined} alt="" className="hidden size-full object-contain dark:block" />}
+        <img
+          src={urlLogoPublico(clinica.logo) ?? undefined}
+          alt=""
+          className={cn('size-full object-contain', clinica.logoOscuro && 'dark:hidden')}
+          onError={() => setFallo(true)}
+        />
+        {clinica.logoOscuro && (
+          <img
+            src={urlLogoPublico(clinica.logoOscuro) ?? undefined}
+            alt=""
+            className="hidden size-full object-contain dark:block"
+          />
+        )}
       </span>
     );
   return (
-    <span aria-hidden className={cn('grid flex-none place-items-center bg-primary bg-degradado font-extrabold text-primary-foreground', tam)}>
+    <span
+      aria-hidden
+      className={cn(
+        'grid flex-none place-items-center bg-primary bg-degradado font-extrabold text-primary-foreground',
+        tam,
+      )}
+    >
       {(clinica.nombre.trim()[0] || 'E').toUpperCase()}
     </span>
   );
@@ -43,9 +60,24 @@ export function CabeceraReserva({ clinica }: { clinica: ClinicaReserva }) {
         <p className="m-0 text-sm text-muted-foreground">Reserve su cita en línea</p>
       </div>
       <nav aria-label="Contacto de la clínica" className="flex flex-wrap gap-2">
-        {e.llamar && <a className={CHIP} href={e.llamar}><Icono n="phone" />{clinica.telefono}</a>}
-        {e.whatsapp && <a className={CHIP} href={e.whatsapp} target="_blank" rel="noopener noreferrer"><Icono n="message-circle" />WhatsApp</a>}
-        {e.mapa && <a className={CHIP} href={e.mapa} target="_blank" rel="noopener noreferrer"><Icono n="map-pin" />Cómo llegar</a>}
+        {e.llamar && (
+          <a className={CHIP} href={e.llamar}>
+            <Icono n="phone" />
+            {clinica.telefono}
+          </a>
+        )}
+        {e.whatsapp && (
+          <a className={CHIP} href={e.whatsapp} target="_blank" rel="noopener noreferrer">
+            <Icono n="message-circle" />
+            WhatsApp
+          </a>
+        )}
+        {e.mapa && (
+          <a className={CHIP} href={e.mapa} target="_blank" rel="noopener noreferrer">
+            <Icono n="map-pin" />
+            Cómo llegar
+          </a>
+        )}
       </nav>
     </header>
   );
@@ -60,9 +92,24 @@ export function ContactoMovil({ clinica }: { clinica: ClinicaReserva }) {
   if (!e.llamar && !e.whatsapp && !e.mapa) return null;
   return (
     <nav aria-label="Contacto de la clínica" className="flex flex-wrap gap-2 md:hidden">
-      {e.llamar && <a className={CHIP} href={e.llamar}><Icono n="phone" />Llamar</a>}
-      {e.whatsapp && <a className={CHIP} href={e.whatsapp} target="_blank" rel="noopener noreferrer"><Icono n="message-circle" />WhatsApp</a>}
-      {e.mapa && <a className={CHIP} href={e.mapa} target="_blank" rel="noopener noreferrer"><Icono n="map-pin" />Cómo llegar</a>}
+      {e.llamar && (
+        <a className={CHIP} href={e.llamar}>
+          <Icono n="phone" />
+          Llamar
+        </a>
+      )}
+      {e.whatsapp && (
+        <a className={CHIP} href={e.whatsapp} target="_blank" rel="noopener noreferrer">
+          <Icono n="message-circle" />
+          WhatsApp
+        </a>
+      )}
+      {e.mapa && (
+        <a className={CHIP} href={e.mapa} target="_blank" rel="noopener noreferrer">
+          <Icono n="map-pin" />
+          Cómo llegar
+        </a>
+      )}
     </nav>
   );
 }

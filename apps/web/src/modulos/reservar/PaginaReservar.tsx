@@ -6,11 +6,11 @@ import {
   VIDRIO,
   type CentroPublico,
 } from '@/components/ecognia/Validacion';
-import { Pasos } from '@/components/ecognia/Pasos';
+import { BarraTramos } from '@/components/ecognia/BarraTramos';
 import { useConsulta } from '@/lib/consulta';
 import { cn } from '@/lib/utils';
 import { B, pedirConfig } from './api';
-import { Confirmar } from './Confirmar';
+import { EnvioReserva } from './EnvioReserva';
 import { PasoDatos } from './PasoDatos';
 import { PasoHorario } from './PasoHorario';
 import { PasoServicio } from './PasoServicio';
@@ -21,18 +21,17 @@ import { ResumenReserva } from './ResumenReserva';
 import { PASOS, useReserva } from './useReserva';
 
 // res-5 (R11, Carlos 14-dic-2026): al paciente se le trata de usted (docs/marca-ecognia.md §8).
-const TITULOS = ['¿Qué servicio necesita?', '¿Qué día le queda mejor?', '¿Quién viene a la cita?', 'Revise y confirme'];
+const TITULOS = ['¿Qué servicio necesita?', '¿Qué día le queda mejor?', '¿Quién viene a la cita?'];
 const SUBS = [
   'Búsquelo o elíjalo en la lista. Al tocarlo pasa al día y la hora.',
-  'Solo ve las horas donde cabe su estudio.',
-  'Solo lo necesario para confirmar su cita.',
-  'La cita queda pendiente hasta que la clínica se la confirme.',
+  'Solo ve los turnos donde cabe su estudio.',
+  'Revise «Su cita» y reserve: si el turno sigue libre, queda confirmada al instante.',
 ];
 
 /**
  * /reservar (lim-3; res-2, maqueta A, Carlos 10-dic-2026): la reserva de citas pública de la clínica, para enlazarla desde
- * las redes y la página web. Sin sesión: servicio → día y hora libres → datos → confirmar, con el paso en la URL y «Tu cita»
- * fijo al lado (debajo en tablet vertical y celular). La cita entra a la Agenda con origen «web» y estado pendiente.
+ * las redes y la página web. Sin sesión: servicio → día y hora libres → datos y reservar (res-7), con el paso en la URL y «Tu cita»
+ * fijo al lado (debajo en tablet vertical y celular). La cita entra a la Agenda con origen «web», confirmada si el turno sigue libre.
  */
 export default function PaginaReservar() {
   const c = useConsulta(B, pedirConfig, { frescoMs: 300_000 });
@@ -100,7 +99,13 @@ export default function PaginaReservar() {
         >
           <CabeceraReserva clinica={cfg.clinica} />
           <BarraMovilReserva r={r} clinica={cfg.clinica} />
-          <Pasos pasos={PASOS} actual={r.paso} abrir={r.setPaso} etiqueta="Pasos de la reserva" />
+          <BarraTramos
+            pasos={PASOS}
+            actual={r.paso}
+            avance={r.avance}
+            abrir={r.setPaso}
+            etiqueta="Pasos de la reserva"
+          />
           <div className="grid min-w-0 grid-cols-1 gap-6 lg:grid-cols-3 lg:items-start">
             {/* res-3: cada paso entra deslizándose de lado (al revés si se vuelve); sin movimiento si se pidió reducirlo. */}
             <div
@@ -121,7 +126,7 @@ export default function PaginaReservar() {
               {r.paso === 0 && <PasoServicio cfg={cfg} r={r} />}
               {r.paso === 1 && <PasoHorario cfg={cfg} r={r} />}
               {r.paso === 2 && <PasoDatos cfg={cfg} r={r} />}
-              {r.paso === 3 && <Confirmar cfg={cfg} r={r} />}
+              {r.paso === 2 && <EnvioReserva cfg={cfg} r={r} />}
             </div>
             <ResumenReserva cfg={cfg} r={r} className="lg:sticky lg:top-6" />
           </div>

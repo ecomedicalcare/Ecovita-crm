@@ -72,6 +72,15 @@
   --text-cifra--line-height: 2.285714rem;
   --text-cifra--letter-spacing: -0.02em;
   --text-cifra--font-weight: 700;
+
+  /* ── Movimiento: número que «rueda» al cambiar (paso N de la barra por tramos, res-7); entra desde abajo ── */
+  --animate-rodar: rodar 0.35s var(--ck-ease) both;
+  @keyframes rodar {
+    from {
+      transform: translateY(100%);
+      opacity: 0;
+    }
+  }
 }
 
 :root {

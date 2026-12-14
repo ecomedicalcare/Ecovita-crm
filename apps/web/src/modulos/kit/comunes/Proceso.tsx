@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { Boton } from '@/kit';
+import { BarraTramos } from '@/components/ecognia/BarraTramos';
 import { Pasos } from '@/components/ecognia/Pasos';
 import { Bloque } from '../primitivas/Bloque';
 
@@ -9,6 +10,9 @@ const RESERVA = ['Servicio', 'Día y hora', 'Tus datos', 'Confirmar'];
 export function Proceso() {
   const [paso, setPaso] = useState(2);
   const [abierto, setAbierto] = useState(1);
+  const [tramo, setTramo] = useState(0);
+  const [dentro, setDentro] = useState(0.5);
+  const avanzar = () => (dentro < 1 ? setDentro(1) : tramo < 2 && (setTramo(tramo + 1), setDentro(0)));
   return (
     <>
       <Bloque
@@ -61,6 +65,31 @@ export function Proceso() {
                   { t: 'Puesta en marcha' },
                 ]}
               />
+            </div>
+          </div>
+        }
+      />
+      <Bloque
+        origen="components/ecognia/BarraTramos"
+        ancho
+        titulo="Barra por tramos"
+        nota="La de Reservar: «Paso N de M» con el número que rueda, el nombre del paso en el acento, un tramo por paso que se llena en vivo con lo hecho dentro del paso y «X % completado». Los tramos hechos vuelven a su paso."
+        nueva={
+          <div className="grid max-w-md gap-6">
+            <BarraTramos
+              pasos={['Servicio', 'Día y hora', 'Sus datos']}
+              actual={tramo}
+              avance={dentro}
+              abrir={(n) => (setTramo(n), setDentro(1))}
+              etiqueta="Barra de ejemplo"
+            />
+            <div className="flex flex-wrap gap-2">
+              <Boton tamano="sm" variante="ghost" onClick={() => (setTramo(0), setDentro(0))}>
+                Reiniciar
+              </Boton>
+              <Boton tamano="sm" icono="arrow-right" onClick={avanzar} disabled={tramo === 2 && dentro === 1}>
+                Avanzar
+              </Boton>
             </div>
           </div>
         }

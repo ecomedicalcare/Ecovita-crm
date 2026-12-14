@@ -26,8 +26,16 @@ export function PasoServicio({ cfg, r }: { cfg: ConfigReserva; r: Reserva }) {
   const [tab, setTab] = useState(() => r.servicio?.categoria.trim() || pestanas[0]?.valor || '');
   if (!cfg.servicios.length)
     return (
-      <Campo etiqueta="¿Qué estudio o consulta necesita?" obligatorio value={r.estudio} maxLength={100}
-        onChange={(e) => r.setEstudio(e.target.value)} error={r.errores.estudio} ayuda={MENSAJES_RESERVA.estudio} placeholder="Ej.: Sonografía abdominal" />
+      <Campo
+        etiqueta="¿Qué estudio o consulta necesita?"
+        obligatorio
+        value={r.estudio}
+        maxLength={100}
+        onChange={(e) => r.setEstudio(e.target.value)}
+        error={r.errores.estudio}
+        ayuda={MENSAJES_RESERVA.estudio}
+        placeholder="Ej.: Sonografía abdominal"
+      />
     );
   const buscando = !!q.trim();
   // Con una sola categoría no hay pestañas; con 2, Alternar; con 3 o más, PestanasGoo (CLAUDE.md, pestañas y listas).
@@ -37,37 +45,65 @@ export function PasoServicio({ cfg, r }: { cfg: ConfigReserva; r: Reserva }) {
     <div className="grid min-w-0 grid-cols-1 gap-6">
       {cfg.servicios.length > CON_BUSCADOR && (
         <InputGroup className="h-12">
-          <InputGroupAddon><Icono n="search" /></InputGroupAddon>
-          <InputGroupInput type="search" aria-label="Buscar servicio" placeholder="Buscar un estudio o consulta" value={q}
-            maxLength={60} onChange={(e) => setQ(e.target.value)} />
+          <InputGroupAddon>
+            <Icono n="search" />
+          </InputGroupAddon>
+          <InputGroupInput
+            type="search"
+            aria-label="Buscar servicio"
+            placeholder="Buscar un estudio o consulta"
+            value={q}
+            maxLength={60}
+            onChange={(e) => setQ(e.target.value)}
+          />
         </InputGroup>
       )}
       {!buscando && pestanas.length >= 3 && (
-        <PestanasGoo etiqueta="Categorías de servicios" activa={activa} onCambiar={setTab} controla="servicios-reserva"
-          pestanas={pestanas.map((p) => ({ valor: p.valor, etiqueta: p.etiqueta, contador: p.contador }))} />
+        <PestanasGoo
+          etiqueta="Categorías de servicios"
+          activa={activa}
+          onCambiar={setTab}
+          controla="servicios-reserva"
+          pestanas={pestanas.map((p) => ({ valor: p.valor, etiqueta: p.etiqueta, contador: p.contador }))}
+        />
       )}
       {!buscando && pestanas.length === 2 && (
-        <Alternar etiqueta="Categorías de servicios" valor={activa} onCambiar={setTab}
-          opciones={pestanas.map((p) => ({ valor: p.valor, etiqueta: p.etiqueta }))} />
+        <Alternar
+          etiqueta="Categorías de servicios"
+          valor={activa}
+          onCambiar={setTab}
+          opciones={pestanas.map((p) => ({ valor: p.valor, etiqueta: p.etiqueta }))}
+        />
       )}
-      {buscando && !lista.length && <Aviso tono="info" icono="search-x">No hay servicios con «{q.trim()}». Pruebe con otra palabra.</Aviso>}
+      {buscando && !lista.length && (
+        <Aviso tono="info" icono="search-x">
+          No hay servicios con «{q.trim()}». Pruebe con otra palabra.
+        </Aviso>
+      )}
       <div id="servicios-reserva" className="grid gap-6">
         {lista.map((g) => (
           <section key={g.titulo} className="grid gap-2">
             {buscando && (
-              <h2 className={`${ANTETITULO} m-0 inline-flex items-center gap-2`}><Icono n={g.icono} className="size-4" /> {g.titulo}</h2>
+              <h2 className={`${ANTETITULO} m-0 inline-flex items-center gap-2`}>
+                <Icono n={g.icono} className="size-4" /> {g.titulo}
+              </h2>
             )}
             <GrupoOpciones etiqueta={g.titulo} columnas={2} className="max-sm:grid-cols-1">
               {g.servicios.map((s) => (
-                <Opcion key={s.id} seleccionado={r.item === s.id} icono={g.destacados ? iconoServicio(s.categoria) : g.icono}
-                  onClick={() => r.elegirServicio(s.id)} className="pointer-coarse:min-h-14"
+                <Opcion
+                  key={s.id}
+                  seleccionado={r.item === s.id}
+                  icono={g.destacados ? iconoServicio(s.categoria) : g.icono}
+                  onClick={() => r.elegirServicio(s.id)}
+                  className="pointer-coarse:min-h-14"
                   fin={s.precio ? moneyCorto(s.precio) : undefined}
                   detalle={
                     <>
                       {s.duracion ? `${s.duracion} min` : ''}
                       {s.preparacion && <span className="block break-words">{s.preparacion}</span>}
                     </>
-                  }>
+                  }
+                >
                   {s.nombre}
                 </Opcion>
               ))}

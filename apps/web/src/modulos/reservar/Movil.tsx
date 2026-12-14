@@ -40,8 +40,11 @@ export function BotonFijoReserva({ r }: { r: Reserva }) {
   const elegido = !!(r.servicio || r.estudio.trim());
   return (
     <>
-      <BotonFijo resumen={elegido ? mini(r) : undefined} verResumen={elegido ? () => setHoja(true) : undefined}
-        atras={r.paso > 0 ? { onClick: r.volver, disabled: r.enviando } : undefined}>
+      <BotonFijo
+        resumen={elegido ? mini(r) : undefined}
+        verResumen={elegido ? () => setHoja(true) : undefined}
+        atras={r.paso > 0 ? { onClick: r.volver, disabled: r.enviando } : undefined}
+      >
         <AccionPrincipal r={r} className="h-14 flex-1" enBoton />
       </BotonFijo>
       <HojaCita r={r} abierta={hoja} cambiar={setHoja} />

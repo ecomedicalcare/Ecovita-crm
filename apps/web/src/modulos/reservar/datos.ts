@@ -93,3 +93,21 @@ export function erroresDe(d: Datos, e: Eleccion, campos: readonly (CampoDatos | 
 
 /** Nombre completo del paciente. */
 export const paciente = (d: Datos) => `${d.nombres} ${d.apellidos}`.trim();
+
+/**
+ * Avance del paso «Sus datos» (0 a 1) para la barra por tramos: la parte de los campos obligatorios que ya están llenos
+ * y bien. Los de quien reserva por otro, el seguro y el correo (sin WhatsApp) cuentan solo cuando se piden.
+ */
+export function avanceDatos(d: Datos, e: Eleccion): number {
+  const pedidos: CampoDatos[] = ['nombres', 'apellidos', 'nacimiento', 'sexo', 'documento', 'telefono'];
+  if (d.para === 'otro') pedidos.unshift('por_nombre', 'parentesco');
+  if (!d.whatsapp) pedidos.push('email');
+  if (d.seguro) pedidos.push('ars_id');
+  pedidos.push('acepta_privacidad');
+  const mal = erroresDe(d, e, pedidos);
+  const listos = pedidos.filter((k) => {
+    const v = d[k];
+    return !mal[k] && (typeof v === 'boolean' ? v : String(v).trim() !== '');
+  }).length;
+  return listos / pedidos.length;
+}

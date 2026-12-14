@@ -1,21 +1,21 @@
 import { useEffect, useRef, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
-import { MENSAJES_RESERVA, type ConfigReserva } from '@ecovita/shared';
-import { cuerpoV2, erroresDe, ORDEN, VACIO, type CampoDatos, type Datos, type Errores } from './datos';
+import { MENSAJES_RESERVA, type ConfigReserva, type RespuestaReserva } from '@ecovita/shared';
+import { avanceDatos, cuerpoV2, erroresDe, ORDEN, VACIO, type CampoDatos, type Datos, type Errores } from './datos';
 import type { CaptchaApi } from '@/components/ecognia/Captcha';
 import { ErrorApi } from '@/lib/api';
 import { enviarReserva } from './api';
 
 /** Los cuatro pasos de la reserva y la pantalla final. */
-export const PASOS = ['Servicio', 'Día y hora', 'Sus datos', 'Confirmar'] as const;
+/** res-7 (R7, Carlos 14-dic-2026): tres pasos; los datos y el envío van juntos (la revisión está en «Su cita»). */
+export const PASOS = ['Servicio', 'Día y hora', 'Sus datos'] as const;
 export type { Datos, Errores } from './datos';
 
 /** res-2: el paso que se puede abrir es el primero que falta; uno más adelante pedido por la URL no se abre. */
-export const pasoPermitido = (servicio: boolean, hora: boolean, datos: boolean) =>
-  !servicio ? 0 : !hora ? 1 : !datos ? 2 : 3;
+export const pasoPermitido = (servicio: boolean, hora: boolean) => (!servicio ? 0 : !hora ? 1 : 2);
 
 /**
- * Estado de /reservar: el paso abierto (en la URL, `?paso=1…4`, para que «Atrás» del navegador funcione), lo elegido y el
+ * Estado de /reservar: el paso abierto (en la URL, `?paso=1…3`, para que «Atrás» del navegador funcione), lo elegido y el
  * envío. En la URL va solo el número del paso, nunca datos del paciente. Las reglas de los campos son las de
  * `ReservaWebSchema` (las mismas que revisa la API); el día y la hora los vuelve a revisar el servidor al guardar.
  */
@@ -26,16 +26,15 @@ export function useReserva(cfg: ConfigReserva | undefined) {
   const [fecha, setFecha] = useState('');
   const [hora, setHora] = useState('');
   const [datos, setDatos] = useState<Datos>(VACIO);
-  const [datosOk, setDatosOk] = useState(false);
   const [errores, setErrores] = useState<Errores>({});
   const [enviando, setEnviando] = useState(false);
-  const [hecho, setHecho] = useState<{ id: number; codigo: string; msg: string } | null>(null);
+  const [hecho, setHecho] = useState<RespuestaReserva | null>(null);
   const captcha = useRef<CaptchaApi>(null);
 
   const servicio = cfg?.servicios.find((s) => s.id === item) ?? null;
   const elegido = item > 0 || estudio.trim().length >= 3;
   const pedido = Math.min(Math.max((Number(sp.get('paso')) || 1) - 1, 0), PASOS.length - 1);
-  const tope = pasoPermitido(elegido, !!fecha && !!hora, datosOk);
+  const tope = pasoPermitido(elegido, !!fecha && !!hora);
   const paso = Math.min(pedido, tope);
   const irA = (n: number, reemplazar = false) => setSp(n ? { paso: String(n + 1) } : {}, { replace: reemplazar });
   // Entrar directo a un paso que todavía no se puede abrir (o recargar a mitad) devuelve al que falta.
@@ -70,13 +69,11 @@ export function useReserva(cfg: ConfigReserva | undefined) {
       });
     return !primero;
   };
-  const puede = [elegido, !!fecha && !!hora, true, true][paso] ?? false;
+  /** Avance del paso abierto (0 a 1), para la barra por tramos: se llena en vivo mientras se elige o se escribe. */
+  const avance = [elegido ? 1 : 0, (fecha ? 0.5 : 0) + (hora ? 0.5 : 0), avanceDatos(datos, eleccion())][paso] ?? 0;
+  const puede = [elegido, !!fecha && !!hora, true][paso] ?? false;
   const seguir = () => {
     if (paso === 0 && !revisarEstudio()) return;
-    if (paso === 2) {
-      if (!revisarDatos()) return;
-      setDatosOk(true);
-    }
     setErrores({});
     irA(Math.min(paso + 1, PASOS.length - 1));
   };
@@ -102,16 +99,17 @@ export function useReserva(cfg: ConfigReserva | undefined) {
     setDatos((d) => ({ ...d, [k]: v }));
     // Se limpia al corregir (el error vuelve, si sigue, al salir del campo)
     setErrores((e) => (e[k] ? { ...e, [k]: undefined } : e));
-    setDatosOk(false);
   };
+  /** Último paso: se revisan los datos (foco al primer error) y, si están bien, se envía. */
   const enviar = async () => {
+    if (!revisarDatos()) return;
     const token = cfg?.captcha.tipo ? (captcha.current?.token() ?? '') : '';
     if (cfg?.captcha.tipo && !token) return;
     setEnviando(true);
     setErrores({});
     try {
       const r = await enviarReserva({ ...cuerpoV2(datos, eleccion()), captcha: token });
-      setHecho({ id: r.id, codigo: r.codigo, msg: r.msg });
+      setHecho(r);
     } catch (e) {
       setErrores({
         envio:
@@ -124,6 +122,7 @@ export function useReserva(cfg: ConfigReserva | undefined) {
   };
   return {
     paso,
+    avance,
     setPaso: (n: number) => irA(n),
     item,
     elegirServicio,

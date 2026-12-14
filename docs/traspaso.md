@@ -832,7 +832,7 @@ abiertos, y continúa donde quedó». Con eso basta: la rama y el PR guardan el 
   - **Para Carlos (piezas del kit, no tocadas):** la X de `ui/sheet` mide 16 px; `PestanasGoo` arranca 5–7 px corrida del margen
     y descarta un toque durante su animación; `Opcion` usa el mismo radio que la tarjeta; la semana se queda en esqueleto
     tras un 429 (límite 30/IP); `/api/auth/refresh` da 401 en cada página pública.
-  - **res-6 (formulario) en PR `modulo/res-6`:** migración **103** (`agenda.citas`: `documento_tipo`, `telefono_whatsapp`,
+  - **res-6 (formulario) fusionado en `main`:** migración **103** (`agenda.citas`: `documento_tipo`, `telefono_whatsapp`,
     `reserva_para`, `reserva_por_nombre`, `reserva_parentesco`; tabla `agenda.cita_consentimientos` con versión, IP y navegador).
     La página manda `v: 2` (`ReservaV2Schema`, `erroresCruzados` en shared; la API elige el esquema con `leerReserva` y guarda
     con `guardarV2`); el formulario libre de la web de la clínica sigue con `ReservaWebSchema`. Campos: para quién (y quién
@@ -844,7 +844,18 @@ abiertos, y continúa donde quedó». Con eso basta: la rama y el PR guardan el 
     arreglados) y escritor-pruebas-modulo (la API ahora avisa de todo a la vez y acepta `v:"2"`).
   - **Para Carlos (kit, no tocado):** campos de 36 px y `Alternar` de 28–32 px en escritorio (piden 48 en páginas públicas,
     ESP-5/6); `Envoltura` con `gap-1.5` y `Casilla` con `gap-2.5 mt-0.5` (ESP-4); filas de `Pares` de 33 px (ESP-7).
-  - **Sigue res-7** (3 pasos, confirmada al instante, sin repetir «La cita queda pendiente…»).
+  - **res-7 (flujo) en `modulo/res-7`:** 3 pasos (Servicio → Día y hora → Sus datos, con el captcha y «Reservar cita» al
+    final; `Confirmar.tsx` pasó a `EnvioReserva.tsx`), el paso 2 abre con el primer día con turnos, «turnos» en vez de
+    «horas», y la cita de /reservar entra **confirmada** (con fila `crear` en `agenda.historial_citas`); el formulario
+    libre de la web sigue pendiente. `RespuestaReserva.estado` y la pantalla final lo dicen. **Barra por tramos**
+    (pieza nueva `components/ecognia/BarraTramos`, en `/kit`; Carlos pidió la «segment bar» del video): «Paso N de 3» con
+    el número que rueda, un tramo por paso que se llena en vivo (`avance` de `useReserva`, `avanceDatos` en `datos.ts`) y
+    «X % completado». Cierre: guardian (ESP-1/3/4/5 arreglados), probador-botones (BTN-1 foco al cerrar la hoja, BTN-2
+    foco tras «Elegirlo», BTN-4 semana sin esqueleto eterno + «Reintentar», BTN-6 «Sin turnos libres» arreglados) y
+    escritor-pruebas-modulo (API estado, pasos, e2e `13-reservar-pasos`).
+  - **Para Carlos (kit/marco, no tocado en res-7):** BTN-3 `PestanasGoo` ignora un toque dentro de ~600 ms del anterior
+    (todos los módulos); BTN-5 la página pública pide `/api/auth/refresh` y da 401 en consola; el 429 de la API pública
+    dice «Espera… vuelve» (tú); el `VIDRIO` de `Validacion.tsx` pediría `rounded-3xl` alrededor del boleto (T4).
 - **Agentes de funcionalidad instalados (14-dic, Carlos):** `probador-botones` (BTN, clic en todo), `auditor-contratos`
   (CON, web ↔ API ↔ shared), `reparador-funciones` (prueba que falla → arreglo → verificar, rama `correccion/…`) y
   `escritor-pruebas-modulo`. Están en `.claude/agents/`, en `/auditar` (Fase 8) y en `/corregir`; plan
