@@ -48,7 +48,7 @@ export function Listo({ r, clinica }: { r: Reserva; clinica: ConfigReserva['clin
     ? `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(`${clinica.nombre}, ${clinica.direccion}`)}`
     : '';
   return (
-    <section role="status" className={cn(VIDRIO, 'grid gap-6 p-6 max-sm:p-4')}>
+    <section role="status" className={cn(VIDRIO, 'grid gap-6 rounded-3xl p-6 max-sm:p-4')}>
       <div className="grid justify-items-center gap-4 text-center">
         <span className="grid size-16 place-items-center rounded-full bg-ok/10 text-ok-texto animable:animate-in animable:duration-280 animable:fade-in-0 animable:zoom-in-50">
           <Icono n="circle-check" className="size-8" />

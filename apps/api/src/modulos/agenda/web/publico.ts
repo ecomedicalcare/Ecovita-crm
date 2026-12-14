@@ -44,7 +44,7 @@ export function revisarOrigen(req: Request) {
 /** `max` peticiones por IP en `seg` segundos, compartido por todos los procesos (seguridad.limites, H-10). */
 export async function frenar(clave: string, ip: string, max: number, seg: number) {
   if (!(await permitir(`${clave}:${ip}`, max, seg)))
-    throw new HttpError(429, 'Demasiados intentos. Espera unos minutos y vuelve a intentarlo.', 'limite');
+    throw new HttpError(429, 'Demasiados intentos. Espere unos minutos y vuelva a intentarlo.', 'limite');
 }
 
 /**

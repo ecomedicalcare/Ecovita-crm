@@ -11,7 +11,7 @@ import { registrarLog } from '../perfil/registro';
  * vez. Queda quién, con qué documento, cuándo y desde qué IP; el estado de Ventas no cambia (sigue lista para facturar).
  */
 export async function aceptarCotizacion(cuerpo: unknown, p: Peticion) {
-  if (!(await permitir(`aceptar-cot:${p.ip}`, 10, 600))) throw new HttpError(429, 'Demasiados intentos. Espera unos minutos y vuelve a intentarlo.', 'limite');
+  if (!(await permitir(`aceptar-cot:${p.ip}`, 10, 600))) throw new HttpError(429, 'Demasiados intentos. Espere unos minutos y vuelva a intentarlo.', 'limite');
   const r = aceptarCotizacionSchema.safeParse(cuerpo);
   if (!r.success) throw new HttpError(422, r.error.issues[0]?.message ?? 'Datos inválidos.', 'validacion');
   const d = r.data;
