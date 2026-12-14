@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { MENSAJES_RESERVA, type ConfigReserva, type RespuestaReserva } from '@ecovita/shared';
-import { cuerpoV2, erroresDe, ORDEN, VACIO, type CampoDatos, type Datos, type Errores } from './datos';
+import { avanceDatos, cuerpoV2, erroresDe, ORDEN, VACIO, type CampoDatos, type Datos, type Errores } from './datos';
 import type { CaptchaApi } from '@/components/ecognia/Captcha';
 import { ErrorApi } from '@/lib/api';
 import { enviarReserva } from './api';
@@ -69,6 +69,8 @@ export function useReserva(cfg: ConfigReserva | undefined) {
       });
     return !primero;
   };
+  /** Avance del paso abierto (0 a 1), para la barra por tramos: se llena en vivo mientras se elige o se escribe. */
+  const avance = [elegido ? 1 : 0, (fecha ? 0.5 : 0) + (hora ? 0.5 : 0), avanceDatos(datos, eleccion())][paso] ?? 0;
   const puede = [elegido, !!fecha && !!hora, true][paso] ?? false;
   const seguir = () => {
     if (paso === 0 && !revisarEstudio()) return;
@@ -120,6 +122,7 @@ export function useReserva(cfg: ConfigReserva | undefined) {
   };
   return {
     paso,
+    avance,
     setPaso: (n: number) => irA(n),
     item,
     elegirServicio,

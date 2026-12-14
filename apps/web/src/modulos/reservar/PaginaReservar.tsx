@@ -6,7 +6,7 @@ import {
   VIDRIO,
   type CentroPublico,
 } from '@/components/ecognia/Validacion';
-import { Pasos } from '@/components/ecognia/Pasos';
+import { BarraTramos } from '@/components/ecognia/BarraTramos';
 import { useConsulta } from '@/lib/consulta';
 import { cn } from '@/lib/utils';
 import { B, pedirConfig } from './api';
@@ -99,7 +99,13 @@ export default function PaginaReservar() {
         >
           <CabeceraReserva clinica={cfg.clinica} />
           <BarraMovilReserva r={r} clinica={cfg.clinica} />
-          <Pasos pasos={PASOS} actual={r.paso} abrir={r.setPaso} etiqueta="Pasos de la reserva" />
+          <BarraTramos
+            pasos={PASOS}
+            actual={r.paso}
+            avance={r.avance}
+            abrir={r.setPaso}
+            etiqueta="Pasos de la reserva"
+          />
           <div className="grid min-w-0 grid-cols-1 gap-6 lg:grid-cols-3 lg:items-start">
             {/* res-3: cada paso entra deslizándose de lado (al revés si se vuelve); sin movimiento si se pidió reducirlo. */}
             <div

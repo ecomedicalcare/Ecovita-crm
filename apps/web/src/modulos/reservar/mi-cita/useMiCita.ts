@@ -23,10 +23,21 @@ export function useMiCita(token: string) {
   const claveH = claveHorasMiCita(token, fecha);
   const horas = useConsulta(claveH, pedirHoras(claveH), { activa: !!fecha && modo === 'cambiar', frescoMs: 0 });
 
-  const abrir = (m: Modo) => { setModo(m); setAviso(''); };
-  const elegirFecha = (f: string) => { setFecha(f); setHora(''); setAviso(''); };
+  const abrir = (m: Modo) => {
+    setModo(m);
+    setAviso('');
+  };
+  const elegirFecha = (f: string) => {
+    setFecha(f);
+    setHora('');
+    setAviso('');
+  };
   const elegirHora = (h: string, libre: boolean) => {
-    if (!libre) { setHora(''); setAviso(HORA_OCUPADA); return; }
+    if (!libre) {
+      setHora('');
+      setAviso(HORA_OCUPADA);
+      return;
+    }
     setHora(h);
     setAviso('');
   };
@@ -42,7 +53,10 @@ export function useMiCita(token: string) {
     } catch (e) {
       const ocupada = e instanceof ErrorApi && e.codigo === 'ocupada';
       setAviso(e instanceof ErrorApi ? e.message : 'No se pudo guardar. Revise su conexión e inténtelo de nuevo.');
-      if (ocupada) { setHora(''); horas.recargar(); }
+      if (ocupada) {
+        setHora('');
+        horas.recargar();
+      }
     } finally {
       setEnviando(false);
     }
