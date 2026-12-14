@@ -97,6 +97,16 @@ tokens releídos) gasta mucho más que el trabajo nuevo. Reglas:
    - **Modern Web Guidance** (Google Chrome, Carlos 7-dic-2026): `.claude/skills/modern-web-guidance`, carga sola en cada
      chat y cuenta desde `main`. Se consulta antes de HTML, CSS o JS del navegador (diálogos, formularios, accesibilidad,
      rendimiento). Mandan CLAUDE.md y el kit. Actualizar: `bash tools/actualizar-modern-web-guidance.sh`.
+   - **Skills de diseño de CRM** (Carlos 14-dic-2026): `.claude/skills/crm-design-tokens`, `crm-data-density`,
+     `crm-forms-ux`, `crm-data-viz` y `crm-a11y-states` cargan solas desde `main`. Resumen las reglas de siempre
+     (`sistema-ecognia.md`, `reglas-espaciado.md`, `auditoria/estandares/`) por tema; se usan al construir o revisar
+     pantallas. Agentes nuevos: `auditor-ui-skills-crm` (UIX, revisa contra las 5) y `refactor-componentes` (REF-C, divide
+     componentes sin cambiar cómo se ven).
+   - **Skills externas** (Carlos 14-dic-2026, `.claude/skills/FUENTES-EXTERNAS.md`): las 16 de `AutumnsGrove/ClaudeSkills`
+     están copiadas en `.claude/skills/` y cargan solas. `czlonkowski/n8n-skills` (plugin `n8n-mcp-skills`) y
+     `hookdeck/webhook-skills` (núcleo + proveedores de WhatsApp, correo, pagos, GitHub y Calendly; el marketplace trae
+     858) están en `.claude/settings.json`. Si los plugins no cargan (nube), se leen del repo clonado en el scratchpad
+     igual que `ecovita-skills`. Para activar otro proveedor: `"<proveedor>-webhooks@webhook-skills": true`.
    - **graphify** (Carlos 7-dic-2026, para ahorrar tokens): mapa del código que se consulta en vez de leer archivos
      (`graphify callers X`, `explain`, `query`…). El gancho de arranque de `.claude/settings.json` corre
      `tools/graphify-arranque.sh`: instala `graphifyy` 0.9.127 si falta y rehace `graphify-out/` en segundo plano (~30 s,

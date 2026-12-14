@@ -123,6 +123,10 @@
   CRM, API, arquitectura, datos, seguridad y rendimiento) con un código por regla y los principios en orden (P0
   seguridad del paciente → P1 claridad → P2 eficiencia → P3 consistencia → P4 belleza). El agente
   `perfeccionador-ecognia` se corre en modo «construir» al empezar cada ronda y en modo «revisar» antes de cerrarla.
+- **Skills de diseño de CRM (Carlos, 14-dic-2026):** al construir o revisar pantallas usa las skills `crm-design-tokens`,
+  `crm-data-density`, `crm-forms-ux`, `crm-data-viz` y `crm-a11y-states` (`.claude/skills/`); resumen estas reglas por
+  tema y, si chocan, mandan estas reglas. Agentes: `auditor-ui-skills-crm` (revisión) y `refactor-componentes` (dividir
+  componentes sin cambiar cómo se ven). Skills externas en `.claude/skills/FUENTES-EXTERNAS.md`.
 - **Gráficas 2D con su vista 3D (Carlos, 28-nov-2026):** toda gráfica de barras o mapa de calor del CRM lleva `Alternar`
   **2D · 3D** y la **burbuja de estado** como mini ventana emergente (el pico marcado; se abre al tocar, pasar o con
   teclado; una sola a la vez). Líneas y donas siguen en 2D. Piezas del kit `kit/graficas/` y `docs/flujo-migracion.md` §1i.
