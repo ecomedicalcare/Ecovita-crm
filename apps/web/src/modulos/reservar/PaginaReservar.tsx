@@ -21,12 +21,7 @@ import { ResumenReserva } from './ResumenReserva';
 import { PASOS, useReserva } from './useReserva';
 
 // res-5 (R11, Carlos 14-dic-2026): al paciente se le trata de usted (docs/marca-ecognia.md §8).
-const TITULOS = [
-  '¿Qué servicio necesita?',
-  '¿Qué día le queda mejor?',
-  '¿Quién viene a la cita?',
-  'Revise y confirme',
-];
+const TITULOS = ['¿Qué servicio necesita?', '¿Qué día le queda mejor?', '¿Quién viene a la cita?', 'Revise y confirme'];
 const SUBS = [
   'Búsquelo o elíjalo en la lista. Al tocarlo pasa al día y la hora.',
   'Solo ve las horas donde cabe su estudio.',
@@ -125,7 +120,7 @@ export default function PaginaReservar() {
               {r.paso === 0 && <ContactoMovil clinica={cfg.clinica} />}
               {r.paso === 0 && <PasoServicio cfg={cfg} r={r} />}
               {r.paso === 1 && <PasoHorario cfg={cfg} r={r} />}
-              {r.paso === 2 && <PasoDatos r={r} />}
+              {r.paso === 2 && <PasoDatos cfg={cfg} r={r} />}
               {r.paso === 3 && <Confirmar cfg={cfg} r={r} />}
             </div>
             <ResumenReserva cfg={cfg} r={r} className="lg:sticky lg:top-6" />

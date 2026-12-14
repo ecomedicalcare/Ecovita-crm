@@ -26,8 +26,11 @@ async function bloquear(id: number, c: Cliente): Promise<FilaCita> {
 }
 
 const historial = (c: Cliente, id: number, accion: string, e1: string | null, e2: string | null, t: string) =>
-  ej(`INSERT INTO agenda.historial_citas (cita_id, usuario_id, accion, estado_anterior, estado_nuevo, comentario, fecha_cambio) VALUES (:c, NULL, :a, :e1, :e2, :t, now())`,
-    { c: id, a: accion, e1, e2, t }, c);
+  ej(
+    `INSERT INTO agenda.historial_citas (cita_id, usuario_id, accion, estado_anterior, estado_nuevo, comentario, fecha_cambio) VALUES (:c, NULL, :a, :e1, :e2, :t, now())`,
+    { c: id, a: accion, e1, e2, t },
+    c,
+  );
 
 export async function accionMiCita(i: unknown, ip: string, ua: string) {
   const p = MiCitaAccionSchema.safeParse(i);
@@ -40,15 +43,35 @@ async function cancelar(id: number, ip: string, ua: string) {
   const f = await tx(async (c) => {
     const f = await bloquear(id, c);
     await ej(`UPDATE agenda.citas SET estado = 'cancelada', fecha_actualizacion = now() WHERE id = :id`, { id }, c);
-    await historial(c, id, 'cambiar_estado', f.estado, 'cancelada', 'Cancelada por el paciente desde el enlace de su correo');
+    await historial(
+      c,
+      id,
+      'cambiar_estado',
+      f.estado,
+      'cancelada',
+      'Cancelada por el paciente desde el enlace de su correo',
+    );
     return f;
   });
-  await registrarLog(0, 'cita_web_cancelar', 'agenda', `Cita #${id} cancelada por el paciente desde su enlace`, { ip, ua }, { referencia: id });
+  await registrarLog(
+    0,
+    'cita_web_cancelar',
+    'agenda',
+    `Cita #${id} cancelada por el paciente desde su enlace`,
+    { ip, ua },
+    { referencia: id },
+  );
   void (async () => {
     try {
       await avisarEstado(id, 'cancelada', f.estado);
-      await avisarAdmin(id, `❌ Cita cancelada por el paciente — ${f.nombre}`, `❌ CITA CANCELADA POR EL PACIENTE\n\nID: #${id}\nNombre: ${f.nombre}\nServicio: ${f.servicio}\nEra: ${fechaCorta(f.inicio)} ${horaCorta(f.inicio)}`);
-    } catch (e) { console.error('[mi cita] avisos', (e as Error).message); }
+      await avisarAdmin(
+        id,
+        `❌ Cita cancelada por el paciente — ${f.nombre}`,
+        `❌ CITA CANCELADA POR EL PACIENTE\n\nID: #${id}\nNombre: ${f.nombre}\nServicio: ${f.servicio}\nEra: ${fechaCorta(f.inicio)} ${horaCorta(f.inicio)}`,
+      );
+    } catch (e) {
+      console.error('[mi cita] avisos', (e as Error).message);
+    }
   })();
   return { ok: true as const, estado: 'cancelada', msg: 'Tu cita quedó cancelada.' };
 }
@@ -67,19 +90,39 @@ async function cambiar(id: number, fecha: string, hora: string, ip: string, ua: 
     const f = await bloquear(id, c);
     if (f.inicio.slice(0, 10) !== fecha) await revisarTope(c, fecha);
     if (await conflicto(inicio, f.dur, f.meds, id, c, f.recs)) throw err(HORA_OCUPADA, 409, 'ocupada');
-    await ej(`UPDATE agenda.citas SET fecha = (:f || ':00')::timestamp, fecha_actualizacion = now() WHERE id = :id`, { f: inicio, id }, c);
+    await ej(
+      `UPDATE agenda.citas SET fecha = (:f || ':00')::timestamp, fecha_actualizacion = now() WHERE id = :id`,
+      { f: inicio, id },
+      c,
+    );
     // Los recordatorios ya enviados eran para la hora vieja: se vuelven a enviar para la nueva
-    await ej('UPDATE agenda.cita_recordatorios SET deleted_at = now() WHERE cita_id = :id AND deleted_at IS NULL', { id }, c);
+    await ej(
+      'UPDATE agenda.cita_recordatorios SET deleted_at = now() WHERE cita_id = :id AND deleted_at IS NULL',
+      { id },
+      c,
+    );
     await historial(c, id, 'mover', null, null, `${f.inicio} → ${inicio} (el paciente, desde el enlace de su correo)`);
     return f;
   });
-  await registrarLog(0, 'cita_web_mover', 'agenda', `Cita #${id} cambiada por el paciente de ${f.inicio} a ${inicio}`, { ip, ua }, { referencia: id });
+  await registrarLog(
+    0,
+    'cita_web_mover',
+    'agenda',
+    `Cita #${id} cambiada por el paciente de ${f.inicio} a ${inicio}`,
+    { ip, ua },
+    { referencia: id },
+  );
   void (async () => {
     try {
       await avisarCreacion(id, { email: true, whatsapp: false });
-      await avisarAdmin(id, `🔁 Cita cambiada por el paciente — ${f.nombre}`,
-        `🔁 CITA CAMBIADA POR EL PACIENTE\n\nID: #${id}\nNombre: ${f.nombre}\nServicio: ${f.servicio}\nAntes: ${fechaCorta(f.inicio)} ${horaCorta(f.inicio)}\nAhora: ${fechaCorta(inicio)} ${horaCorta(inicio)}`);
-    } catch (e) { console.error('[mi cita] avisos', (e as Error).message); }
+      await avisarAdmin(
+        id,
+        `🔁 Cita cambiada por el paciente — ${f.nombre}`,
+        `🔁 CITA CAMBIADA POR EL PACIENTE\n\nID: #${id}\nNombre: ${f.nombre}\nServicio: ${f.servicio}\nAntes: ${fechaCorta(f.inicio)} ${horaCorta(f.inicio)}\nAhora: ${fechaCorta(inicio)} ${horaCorta(inicio)}`,
+      );
+    } catch (e) {
+      console.error('[mi cita] avisos', (e as Error).message);
+    }
   })();
   return { ok: true as const, estado: f.estado, fecha, hora, msg: 'Listo: tu cita quedó en el nuevo día y hora.' };
 }

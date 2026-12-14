@@ -2,6 +2,7 @@ import type { ConfigReserva } from '@ecovita/shared';
 import { Aviso, Pares } from '@/components/ecognia/Bloques';
 import { Captcha } from '@/components/ecognia/Captcha';
 import { temaAcceso } from '@/marco/hojaPublica';
+import { paciente } from './datos';
 import type { Reserva } from './useReserva';
 
 /** Paso 4: revisar los datos (el estudio, el día y la hora están en «Tu cita»), verificar que es una persona y enviar. */
@@ -10,14 +11,21 @@ export function Confirmar({ cfg, r }: { cfg: ConfigReserva; r: Reserva }) {
     <div className="grid gap-6">
       <Pares
         items={[
-          { clave: 'Paciente', valor: r.datos.nombre, fuerte: true },
-          { clave: 'Teléfono', valor: r.datos.telefono },
-          { clave: 'Correo', valor: r.datos.email },
+          { clave: 'Paciente', valor: paciente(r.datos), fuerte: true },
+          ...(r.datos.para === 'otro'
+            ? [{ clave: 'Reserva', valor: `${r.datos.por_nombre} (${r.datos.parentesco})` }]
+            : []),
+          { clave: 'Documento', valor: r.datos.documento || '—' },
+          { clave: 'Teléfono', valor: `${r.datos.telefono}${r.datos.whatsapp ? ' · WhatsApp' : ''}` },
+          { clave: 'Correo', valor: r.datos.email || '—' },
+          {
+            clave: 'Seguro',
+            valor: r.datos.seguro
+              ? (cfg.ars.find((a) => String(a.id) === r.datos.ars_id)?.nombre ?? 'ARS')
+              : 'Sin seguro',
+          },
         ]}
       />
-      <p className="m-0 text-sm text-muted-foreground">
-        La cita queda pendiente hasta que la clínica le escriba o le llame para confirmarla.
-      </p>
       {cfg.captcha.tipo && (
         <Captcha
           ref={r.captcha}

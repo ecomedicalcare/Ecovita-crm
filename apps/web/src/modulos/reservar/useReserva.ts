@@ -1,21 +1,14 @@
 import { useEffect, useRef, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
-import { ReservaWebSchema, type ConfigReserva } from '@ecovita/shared';
+import { MENSAJES_RESERVA, type ConfigReserva } from '@ecovita/shared';
+import { cuerpoV2, erroresDe, ORDEN, VACIO, type CampoDatos, type Datos, type Errores } from './datos';
 import type { CaptchaApi } from '@/components/ecognia/Captcha';
 import { ErrorApi } from '@/lib/api';
 import { enviarReserva } from './api';
 
 /** Los cuatro pasos de la reserva y la pantalla final. */
 export const PASOS = ['Servicio', 'Día y hora', 'Sus datos', 'Confirmar'] as const;
-export interface Datos {
-  nombre: string;
-  documento: string;
-  telefono: string;
-  email: string;
-  mensaje: string;
-}
-const VACIO: Datos = { nombre: '', documento: '', telefono: '', email: '', mensaje: '' };
-export type Errores = Partial<Record<keyof Datos | 'estudio' | 'envio', string>>;
+export type { Datos, Errores } from './datos';
 
 /** res-2: el paso que se puede abrir es el primero que falta; uno más adelante pedido por la URL no se abre. */
 export const pasoPermitido = (servicio: boolean, hora: boolean, datos: boolean) =>
@@ -50,24 +43,36 @@ export function useReserva(cfg: ConfigReserva | undefined) {
     if (cfg && pedido > tope) irA(tope, true);
   }, [cfg, pedido, tope]); // eslint-disable-line react-hooks/exhaustive-deps
 
-  const cuerpo = () => ({ ...datos, item_id: item, estudio: servicio?.nombre ?? estudio, fecha, hora });
-  /** Revisa los campos del paso con el esquema compartido; devuelve true si se puede seguir. */
-  const revisar = (campos: (keyof Errores)[]) => {
-    const r = ReservaWebSchema.safeParse(cuerpo());
-    const e: Errores = {};
-    if (!r.success)
-      for (const i of r.error.issues) {
-        const k = i.path[0] as keyof Errores;
-        if (campos.includes(k) && !e[k]) e[k] = i.message;
-      }
+  const eleccion = () => ({ item, estudio: servicio?.nombre ?? estudio, fecha, hora });
+  /** Paso 1 sin catálogo: el estudio escrito, de 3 a 100 caracteres (la misma regla que la API). */
+  const revisarEstudio = () => {
+    const t = estudio.trim().length;
+    const ok = item > 0 || (t >= 3 && t <= 100);
+    setErrores(ok ? {} : { estudio: MENSAJES_RESERVA.estudio });
+    return ok;
+  };
+  /** res-6 (F6): al salir de un campo se revisa solo ese campo; un error a la vez, sin pintar todo de rojo. */
+  const tocar = (k: CampoDatos) => setErrores((e) => ({ ...e, [k]: erroresDe(datos, eleccion(), [k])[k] }));
+  /** Al pedir seguir: todos los campos; el foco va al primero con error. */
+  const revisarDatos = () => {
+    const e = erroresDe(datos, eleccion(), ORDEN);
     setErrores(e);
-    return !Object.keys(e).length;
+    const primero = ORDEN.find((k) => e[k]);
+    if (primero)
+      requestAnimationFrame(() =>
+        document
+          .querySelector<HTMLElement>(
+            `:is(input,textarea)[data-campo="${primero}"], [data-campo="${primero}"] :is(input,button,textarea,[role=combobox])`,
+          )
+          ?.focus(),
+      );
+    return !primero;
   };
   const puede = [elegido, !!fecha && !!hora, true, true][paso] ?? false;
   const seguir = () => {
-    if (paso === 0 && !revisar(['estudio'])) return;
+    if (paso === 0 && !revisarEstudio()) return;
     if (paso === 2) {
-      if (!revisar(['nombre', 'documento', 'telefono', 'email', 'mensaje'])) return;
+      if (!revisarDatos()) return;
       setDatosOk(true);
     }
     setErrores({});
@@ -91,8 +96,10 @@ export function useReserva(cfg: ConfigReserva | undefined) {
     setFecha(f);
     setHora(h);
   };
-  const cambiar = (k: keyof Datos, v: string) => {
+  const cambiar = <K extends CampoDatos>(k: K, v: Datos[K]) => {
     setDatos((d) => ({ ...d, [k]: v }));
+    // Se limpia al corregir (el error vuelve, si sigue, al salir del campo)
+    setErrores((e) => (e[k] ? { ...e, [k]: undefined } : e));
     setDatosOk(false);
   };
   const enviar = async () => {
@@ -101,7 +108,7 @@ export function useReserva(cfg: ConfigReserva | undefined) {
     setEnviando(true);
     setErrores({});
     try {
-      const r = await enviarReserva({ ...cuerpo(), captcha: token });
+      const r = await enviarReserva({ ...cuerpoV2(datos, eleccion()), captcha: token });
       setHecho({ id: r.id, codigo: r.codigo, msg: r.msg });
     } catch (e) {
       setErrores({
@@ -126,6 +133,7 @@ export function useReserva(cfg: ConfigReserva | undefined) {
     setHora,
     datos,
     cambiar,
+    tocar,
     errores,
     enviando,
     hecho,

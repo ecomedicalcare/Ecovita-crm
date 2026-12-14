@@ -19,7 +19,7 @@ export const DOCUMENTOS: Record<string, string> = {
 
 /** Textos de la tarjeta: [título corto de la imagen, frase de la imagen, descripción del enlace]. */
 export function textosPagina(t: TipoPagina, doc = ''): { titulo: string; frase: string; desc: string; nombreDoc: string } {
-  if (t === 'reservar') return { titulo: 'Reserva tu cita', frase: 'Reserva tu cita en línea', desc: 'Elige el servicio, el día y la hora. Confirmación al instante.', nombreDoc: '' };
+  if (t === 'reservar') return { titulo: 'Reserve su cita', frase: 'Reserve su cita en línea', desc: 'Elija el servicio, el día y la hora. Confirmación al instante.', nombreDoc: '' };
   if (t === 'mi-cita') return { titulo: 'Tu cita', frase: 'Tu cita', desc: 'Mira, cambia o cancela tu cita.', nombreDoc: '' };
   const nombreDoc = DOCUMENTOS[doc] ?? 'Documento';
   return { titulo: nombreDoc, frase: 'Verifica tu documento', desc: 'Comprueba su autenticidad y descarga el documento.', nombreDoc };
