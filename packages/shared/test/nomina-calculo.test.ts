@@ -53,7 +53,7 @@ describe('quincena', () => {
         { id: 1, concepto_id: 9, nombre: 'Embargo', tipo: 'descuento', cotiza_tss: false, grava_isr: false, base_legal: 'embargo_alimentario', monto: 4000 },
         { id: 2, concepto_id: 8, nombre: 'Sindical', tipo: 'descuento', cotiza_tss: false, grava_isr: false, base_legal: 'sindical', monto: 9000 },
       ],
-      cuotas: [{ prestamo_id: 5, numero: 1, monto: 12000, tipo: 'prestamo' }],
+      cuotas: [{ id: 51, prestamo_id: 5, numero: 1, monto: 12000, tipo: 'prestamo' }],
     }));
     expect(r.cuotasCorridas).toEqual([{ prestamo_id: 5, numero: 1 }]);
     expect(r.aplicadas).toEqual([{ id: 1, monto: 4000 }, { id: 2, monto: 9000 }]);

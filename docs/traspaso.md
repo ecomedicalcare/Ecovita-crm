@@ -868,6 +868,14 @@ abiertos, y continúa donde quedó». Con eso basta: la rama y el PR guardan el 
   `plan-auditores-crm-moderno.md` (Fase 8). **Al cerrar cada módulo:** `probador-botones` + `escritor-pruebas-modulo`.
   Primer uso sugerido: Nómina.
 - **14-dic: nada a medias.** nom-3 cerrada y fusionada; la otra cuenta sigue con la lista «Para el chat nuevo (14-dic)» de §6 (pendientes FIN y nom-4).
+- **nom-5 (14-dic, «seguimos con los pendientes de nom-3 y nom-4», rama `modulo/nom-5`):** FIN-3 hecho (`parametrosA`
+  avisa `parametro_falta`, que bloquea, y `parametro_por_confirmar`, que no; la categoría se lee al cierre de la quincena,
+  `parametros(aFecha)`), FIN-2b (concepto de sistema `bonificacion` y retención del 0,5 % del INFOTEP), FIN-6 (la línea de
+  la cuota guarda el id de la cuota), FIN-8 (pruebas del motor y de la API) y `nomina.isr_escala` con `creado_por` y
+  `deleted_by`. **Migración 104; la siguiente es la 105.** Quedan para Carlos: **SEG-7** (`registrarLog` se traga su
+  error, en todo el CRM: ¿las exportaciones fallan si la bitácora no guarda?) y la **propuesta de nom-4**
+  (`docs/propuesta-nom4.md`, D1–D8, con la pregunta del banco de la clínica). La prueba de integración con base real de
+  aprobar y reabrir sigue pendiente (va con nom-4, que toca el mismo flujo).
 - **Interfaz por módulo (9-dic), plan `docs/plan-ui-por-modulo.md` (manda en el orden):** une línea gráfica, Tailwind,
   rendimiento, homogeneidad, textos, marca e Impecable. **ui-1 fusionada (PR #359):** tokens en `estilos/tokens-linea.css`
   y pestaña «Base» en `/kit`. **Sigue lim-0** (Ecognia limpio, `docs/plan-ecognia-limpio.md`), lim-1, lim-2 y luego

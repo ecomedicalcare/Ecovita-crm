@@ -17,13 +17,15 @@ export interface ParametrosCalculo {
   divisorDiario: number; // 23.83
   escala: TramoIsr[];
   minimo: number | null; // salario mínimo de la categoría vigente
+  infotepBonificacion?: number; // % que retiene el INFOTEP de la bonificación del empleado (FIN-2b, Ley 116-80)
 }
 
 export interface NovedadCalculo {
-  id: number; concepto_id: number; nombre: string; tipo: 'ingreso' | 'descuento';
+  id: number; concepto_id: number; clave?: string | null; nombre: string; tipo: 'ingreso' | 'descuento';
   cotiza_tss: boolean; grava_isr: boolean; base_legal: string | null; monto: number;
 }
-export interface CuotaCalculo { prestamo_id: number; numero: number; monto: number; tipo: 'avance' | 'prestamo' }
+/** `id` es el de la cuota (FIN-6): la línea del recibo apunta a ella, no solo al préstamo. */
+export interface CuotaCalculo { id: number; prestamo_id: number; numero: number; monto: number; tipo: 'avance' | 'prestamo' }
 
 /** Lo que ya se retuvo en la 1.ª quincena del mismo mes (D2). */
 export interface PrimeraQuincena {
@@ -134,8 +136,14 @@ export function calcularRecibo(e: EntradaRecibo): Recibo {
     ? `Escala anual sobre (gravable del mes − TSS) × 12, ÷ 12, menos ${pesos(prev.isr)} retenido en la 1.ª quincena.${isr < 0 ? ' Se retuvo de más: se devuelve.' : ''}`
     : `Escala anual sobre (gravable ${pesos(gravable)} − TSS ${pesos(tss)}) × 24, ÷ 24.` });
 
+  // 4b · INFOTEP del empleado: el 0,5 % de la bonificación (participación en los beneficios) es de ley (FIN-2b)
+  const bonif = r2(e.novedades.filter((x) => x.tipo === 'ingreso' && x.clave === 'bonificacion').reduce((s, x) => s + x.monto, 0));
+  const infotepEmp = r2((bonif * (p.infotepBonificacion ?? 0)) / 100);
+  add({ clave: 'infotep_bonificacion', nombre: 'INFOTEP (bonificación)', tipo: 'descuento', monto: infotepEmp,
+    explica: `${p.infotepBonificacion ?? 0} % de la bonificación ${pesos(bonif)} (Ley 116-80).` });
+
   // 5 · Descuentos en orden (D4): el neto nunca queda negativo
-  let disponible = r2(bruto - afp - sfs - dep - isr);
+  let disponible = r2(bruto - afp - sfs - dep - isr - infotepEmp);
   if (disponible < 0) avisos.push({ clave: 'negativo', texto: 'Los descuentos de ley pasan de lo devengado: revisa el salario y las novedades.', bloquea: true });
   const aplicadas: Recibo['aplicadas'] = [], cuotasCobradas: Recibo['cuotasCobradas'] = [], cuotasCorridas: Recibo['cuotasCorridas'] = [];
   const descontar = (n: NovedadCalculo) => {
@@ -154,7 +162,7 @@ export function calcularRecibo(e: EntradaRecibo): Recibo {
       continue;
     }
     add({ clave: 'cuota_prestamo', nombre: k.tipo === 'avance' ? 'Avance' : `Cuota ${k.numero} del préstamo`, tipo: 'descuento', monto: k.monto,
-      explica: 'Anticipo del empleador (art. 201-3).', origen: { tipo: 'cuota', id: k.prestamo_id, numero: k.numero } });
+      explica: 'Anticipo del empleador (art. 201-3).', origen: { tipo: 'cuota', id: k.id, numero: k.numero } });
     cuotasCobradas.push({ prestamo_id: k.prestamo_id, numero: k.numero, monto: k.monto });
     disponible = r2(disponible - k.monto);
   }

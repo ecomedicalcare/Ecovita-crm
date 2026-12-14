@@ -15,18 +15,31 @@ export interface QuincenaArmada { recibos: ReciboArmado[]; avisos: AvisoRecibo[]
 
 const n = (v: string | null | undefined) => Number(v ?? 0);
 
-async function parametrosA(q: string): Promise<ParametrosCalculo> {
-  const { parametros: lista, isr, categoria } = await parametros();
-  const v = (clave: string) => parametroVigente(lista, clave, q)?.valor ?? null;
+/** Los que el cálculo no puede suponer: si falta uno, la quincena no se aprueba (FIN-3). */
+const OBLIGATORIOS = ['afp_empleado', 'sfs_empleado', 'afp_empleador', 'sfs_empleador', 'srl_empleador', 'infotep_empleador',
+  'tss_salario_referencia', 'tss_tope_afp_salarios', 'tss_tope_sfs_salarios', 'tss_tope_srl_salarios'];
+const USADOS = [...OBLIGATORIOS, 'infotep_empleado_bonificacion', 'sfs_dependiente_adicional', 'salario_diario_divisor'];
+
+async function parametrosA(q: string): Promise<{ p: ParametrosCalculo; avisos: AvisoRecibo[] }> {
+  const { parametros: lista, isr, categoria } = await parametros(finQuincena(q));
+  const fila = (clave: string) => parametroVigente(lista, clave, q);
+  const v = (clave: string) => fila(clave)?.valor ?? null;
   const pct = (clave: string) => v(clave) ?? 0;
   const ref = pct('tss_salario_referencia');
-  return {
+  const avisos: AvisoRecibo[] = [];
+  const faltan = OBLIGATORIOS.filter((k) => v(k) === null);
+  if (faltan.length) avisos.push({ clave: 'parametro_falta', texto: `Faltan parámetros de ley para esta fecha: ${faltan.join(', ')}. Cárgalos en Parámetros.`, bloquea: true });
+  const min = categoria ? `salario_minimo_${categoria.categoria}` : null;
+  const prensa = [...USADOS, ...(min ? [min] : [])].filter((k) => fila(k)?.verificacion === 'prensa');
+  if (prensa.length) avisos.push({ clave: 'parametro_por_confirmar', texto: `Valores tomados de la prensa, por confirmar con el documento oficial: ${prensa.join(', ')}.`, bloquea: false });
+  const p: ParametrosCalculo = {
     afpEmpleado: pct('afp_empleado'), sfsEmpleado: pct('sfs_empleado'), afpEmpleador: pct('afp_empleador'),
     sfsEmpleador: pct('sfs_empleador'), srl: pct('srl_empleador'), infotep: pct('infotep_empleador'),
     topeAfp: ref * pct('tss_tope_afp_salarios'), topeSfs: ref * pct('tss_tope_sfs_salarios'), topeSrl: ref * pct('tss_tope_srl_salarios'),
     costoDependiente: v('sfs_dependiente_adicional'), divisorDiario: v('salario_diario_divisor') ?? 23.83,
-    escala: escalaVigente(isr, q), minimo: categoria ? v(`salario_minimo_${categoria.categoria}`) : null,
+    escala: escalaVigente(isr, q), minimo: min ? v(min) : null, infotepBonificacion: pct('infotep_empleado_bonificacion'),
   };
+  return { p, avisos };
 }
 
 interface Emp { id: number; nombre: string; ingreso: string; salida: string | null; usuario_id: number | null; salario: string | null; dep: number }
@@ -43,14 +56,14 @@ const empleados = (q: string, c?: Cliente) => sel<Emp>(`SELECT e.id::int, e.nomb
 
 type Nov = NovedadCalculo & { empleado_id: number; repeticion: 'unica' | 'fija'; desde: string; hasta: string | null };
 const novedades = (q: string, c?: Cliente) => sel<Nov & { monto: string }>(`SELECT n.id::int, n.empleado_id::int, n.concepto_id::int,
-    k.nombre, k.tipo, k.cotiza_tss, k.grava_isr, k.base_legal, n.monto::text, n.repeticion,
+    k.clave, k.nombre, k.tipo, k.cotiza_tss, k.grava_isr, k.base_legal, n.monto::text, n.repeticion,
     to_char(n.desde, 'YYYY-MM-DD') AS desde, to_char(n.hasta, 'YYYY-MM-DD') AS hasta
   FROM nomina.novedades n JOIN nomina.conceptos k ON k.id = n.concepto_id
   WHERE n.deleted_at IS NULL AND n.estado = 'aprobada' AND n.desde <= :q::date AND (n.hasta IS NULL OR n.hasta >= :q::date)
   ORDER BY n.id`, { q }, c);
 
 /** Cuotas pendientes de préstamos activos hasta esta quincena (también las atrasadas), por lo que falta de cada una. */
-const cuotas = (q: string, c?: Cliente) => sel<CuotaCalculo & { empleado_id: number; monto: string }>(`SELECT k.prestamo_id::int, k.numero,
+const cuotas = (q: string, c?: Cliente) => sel<CuotaCalculo & { empleado_id: number; monto: string }>(`SELECT k.id::int, k.prestamo_id::int, k.numero,
     (k.monto - k.cobrado)::text AS monto, p.tipo, p.empleado_id::int
   FROM nomina.prestamo_cuotas k JOIN nomina.prestamos p ON p.id = k.prestamo_id
   WHERE p.deleted_at IS NULL AND p.estado = 'activo' AND k.estado = 'pendiente' AND k.monto > k.cobrado AND k.quincena <= :q::date
@@ -64,8 +77,7 @@ const primeras = (q1: string, c?: Cliente) => sel<{ empleado_id: number } & Reco
 
 /** Calcula la quincena completa. En la 2.ª, si la 1.ª no está en Ecognia, la simula (se supone retenida la mitad). */
 export async function armarQuincena(q: string, c?: Cliente): Promise<QuincenaArmada> {
-  const [p, emps, novs, cts] = await Promise.all([parametrosA(q), empleados(q, c), novedades(q, c), cuotas(q, c)]);
-  const avisos: AvisoRecibo[] = [];
+  const [{ p, avisos }, emps, novs, cts] = await Promise.all([parametrosA(q), empleados(q, c), novedades(q, c), cuotas(q, c)]);
   let previas: Map<number, PrimeraQuincena> | null = null;
   if (q.endsWith('-16')) {
     const q1 = sumarQuincenas(q, -1);
@@ -92,7 +104,7 @@ export async function armarQuincena(q: string, c?: Cliente): Promise<QuincenaArm
     const r = calcularRecibo({
       quincena: q, salarioMensual: salario, ingreso: e.ingreso, salida: e.salida, dependientes: e.dep,
       novedades: novs.filter((x) => x.empleado_id === e.id && novedadAplica(x, q)).map((x) => ({ ...x, monto: n(x.monto) })),
-      cuotas: cts.filter((k) => k.empleado_id === e.id).map((k) => ({ prestamo_id: k.prestamo_id, numero: k.numero, tipo: k.tipo, monto: n(k.monto) })),
+      cuotas: cts.filter((k) => k.empleado_id === e.id).map((k) => ({ id: k.id, prestamo_id: k.prestamo_id, numero: k.numero, tipo: k.tipo, monto: n(k.monto) })),
       primera: previas?.get(e.id) ?? null, p,
     });
     return { empleadoId: e.id, nombre: e.nombre, salario, usuarioId: e.usuario_id, r };
