@@ -42,7 +42,7 @@ export function PasoHorario({ cfg, r }: { cfg: ConfigReserva; r: Reserva }) {
     if (!enfocar.current || !h.datos) return;
     enfocar.current = false;
     horas.current?.querySelector<HTMLElement>('[aria-checked="true"]')?.focus();
-  }, [h.datos]);
+  }, [h.datos, r.hora]); // BTN-2 (res-7): si el día ya estaba elegido, las horas no cambian; la hora sí
   return (
     <div className="grid gap-6">
       <Semana
@@ -54,7 +54,18 @@ export function PasoHorario({ cfg, r }: { cfg: ConfigReserva; r: Reserva }) {
         antes={atras ? () => setDesde(atras) : null}
         despues={adelante ? () => setDesde(adelante) : null}
       />
-      {s.error && <Aviso tono="peligro">{s.error}</Aviso>}
+      {s.error && (
+        <Aviso
+          tono="peligro"
+          accion={
+            <Button variant="soft" className="pointer-coarse:h-12" onClick={() => void s.recargar()}>
+              Reintentar
+            </Button>
+          }
+        >
+          {s.error}
+        </Aviso>
+      )}
       {hueco?.primera && !(r.fecha === hueco.fecha && r.hora === hueco.primera) && (
         <Aviso
           tono="info"

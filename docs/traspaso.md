@@ -847,7 +847,15 @@ abiertos, y continúa donde quedó». Con eso basta: la rama y el PR guardan el 
   - **res-7 (flujo) en `modulo/res-7`:** 3 pasos (Servicio → Día y hora → Sus datos, con el captcha y «Reservar cita» al
     final; `Confirmar.tsx` pasó a `EnvioReserva.tsx`), el paso 2 abre con el primer día con turnos, «turnos» en vez de
     «horas», y la cita de /reservar entra **confirmada** (con fila `crear` en `agenda.historial_citas`); el formulario
-    libre de la web sigue pendiente. `RespuestaReserva.estado` y la pantalla final lo dicen.
+    libre de la web sigue pendiente. `RespuestaReserva.estado` y la pantalla final lo dicen. **Barra por tramos**
+    (pieza nueva `components/ecognia/BarraTramos`, en `/kit`; Carlos pidió la «segment bar» del video): «Paso N de 3» con
+    el número que rueda, un tramo por paso que se llena en vivo (`avance` de `useReserva`, `avanceDatos` en `datos.ts`) y
+    «X % completado». Cierre: guardian (ESP-1/3/4/5 arreglados), probador-botones (BTN-1 foco al cerrar la hoja, BTN-2
+    foco tras «Elegirlo», BTN-4 semana sin esqueleto eterno + «Reintentar», BTN-6 «Sin turnos libres» arreglados) y
+    escritor-pruebas-modulo (API estado, pasos, e2e `13-reservar-pasos`).
+  - **Para Carlos (kit/marco, no tocado en res-7):** BTN-3 `PestanasGoo` ignora un toque dentro de ~600 ms del anterior
+    (todos los módulos); BTN-5 la página pública pide `/api/auth/refresh` y da 401 en consola; el 429 de la API pública
+    dice «Espera… vuelve» (tú); el `VIDRIO` de `Validacion.tsx` pediría `rounded-3xl` alrededor del boleto (T4).
 - **Agentes de funcionalidad instalados (14-dic, Carlos):** `probador-botones` (BTN, clic en todo), `auditor-contratos`
   (CON, web ↔ API ↔ shared), `reparador-funciones` (prueba que falla → arreglo → verificar, rama `correccion/…`) y
   `escritor-pruebas-modulo`. Están en `.claude/agents/`, en `/auditar` (Fase 8) y en `/corregir`; plan

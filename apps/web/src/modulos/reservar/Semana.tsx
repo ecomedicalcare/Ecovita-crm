@@ -69,8 +69,10 @@ export function Semana({
         </div>
       </div>
       <div ref={fila} role="group" aria-label="Día" className="flex snap-x gap-2 overflow-x-auto pb-2">
-        {cargando || !datos
-          ? Array.from({ length: 7 }, (_, i) => <Skeleton key={i} className="h-20 min-w-16 flex-1 rounded-lg" />)
+        {/* BTN-4 (res-7): con error no queda el esqueleto fijo; el aviso de abajo trae «Reintentar» */}
+        {!datos
+          ? cargando &&
+            Array.from({ length: 7 }, (_, i) => <Skeleton key={i} className="h-20 min-w-16 flex-1 rounded-lg" />)
           : datos.dias.map((d) => {
               const elegido = d.fecha === fecha,
                 libre = d.libres > 0;

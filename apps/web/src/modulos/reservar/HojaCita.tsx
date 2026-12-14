@@ -1,3 +1,4 @@
+import { useRef } from 'react';
 import { Icono } from '@/kit';
 import { Button } from '@/components/ui/button';
 import { Sheet, SheetClose, SheetContent, SheetDescription, SheetTitle } from '@/components/ui/sheet';
@@ -10,6 +11,8 @@ import type { Reserva } from './useReserva';
  * lleva la línea del resumen y, al tocarla, abre esta hoja con el detalle y la misma acción principal.
  */
 export function HojaCita({ r, abierta, cambiar }: { r: Reserva; abierta: boolean; cambiar: (v: boolean) => void }) {
+  // BTN-1 (res-7): si se cierra por la acción principal, el foco lo decide ella (primer error o el título del paso)
+  const porAccion = useRef(false);
   return (
     <Sheet open={abierta} onOpenChange={cambiar}>
       <SheetContent
@@ -19,7 +22,15 @@ export function HojaCita({ r, abierta, cambiar }: { r: Reserva; abierta: boolean
         // Al cerrar, el foco vuelve a la línea «Ver» de la barra de abajo (la hoja se abre sin disparador de Radix)
         onCloseAutoFocus={(e) => {
           e.preventDefault();
-          document.querySelector<HTMLElement>('[data-ver-resumen]')?.focus();
+          const q = (sel: string) => document.querySelector<HTMLElement>(sel);
+          if (!porAccion.current) return q('[data-ver-resumen]')?.focus();
+          // La hoja atrapa el foco mientras se cierra: al terminar, va al primer campo con error o al título del paso
+          porAccion.current = false;
+          (
+            q(':is(input,textarea)[aria-invalid="true"]') ??
+            q('[aria-invalid="true"] :is(button,[role=combobox])') ??
+            q('h1[tabindex]')
+          )?.focus();
         }}
       >
         <div className="flex items-center justify-between gap-2">
@@ -33,7 +44,7 @@ export function HojaCita({ r, abierta, cambiar }: { r: Reserva; abierta: boolean
           </SheetClose>
         </div>
         <DetalleCita r={r} />
-        <div className="grid gap-2 pb-4" onClickCapture={() => cambiar(false)}>
+        <div className="grid gap-2 pb-4" onClickCapture={() => ((porAccion.current = true), cambiar(false))}>
           <AccionPrincipal r={r} className="h-14" enBoton />
         </div>
       </SheetContent>

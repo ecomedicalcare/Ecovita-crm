@@ -141,7 +141,7 @@ export async function semanaReserva(desde: string, item: number): Promise<Semana
         fecha,
         libres: libres.length,
         primera: libres[0]?.hora ?? null,
-        mensaje: libres.length ? '' : 'Sin horas libres.',
+        mensaje: libres.length ? '' : 'Sin turnos libres.',
       };
     }),
   );
