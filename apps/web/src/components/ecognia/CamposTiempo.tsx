@@ -24,11 +24,8 @@ export const fechaLegible = (v: string) =>
         aFecha(v),
       )
     : '';
-export const hora12 = (v: string) => {
-  if (!v) return '';
-  const [h = 0, m = 0] = v.split(':').map(Number);
-  return `${h % 12 || 12}:${String(m).padStart(2, '0')} ${h < 12 ? 'a. m.' : 'p. m.'}`;
-};
+import { hora12 } from '@/lib/horas';
+export { hora12 };
 
 export function Fecha({
   etiqueta,

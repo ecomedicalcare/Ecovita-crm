@@ -115,6 +115,7 @@ export function Opcion({
   multiple,
   icono,
   detalle,
+  fin,
   className,
   children,
   ...resto
@@ -123,6 +124,8 @@ export function Opcion({
   multiple?: boolean;
   icono?: string;
   detalle?: ReactNode;
+  /** res-5 (V5): una cifra a la derecha (el precio), en negrita y tabular, para comparar de un vistazo. */
+  fin?: ReactNode;
   children: ReactNode;
 } & ButtonHTMLAttributes<HTMLButtonElement>) {
   return (
@@ -146,6 +149,7 @@ export function Opcion({
         <span className="break-words">{children}</span>
         {detalle && <span className="text-xs font-normal text-muted-foreground tabular-nums">{detalle}</span>}
       </span>
+      {fin && <span className="flex-none self-center font-bold whitespace-nowrap tabular-nums">{fin}</span>}
       {seleccionado && (
         <span
           aria-hidden

@@ -814,6 +814,16 @@ Para retomar, decirle a la IA: «lee `docs/traspaso.md`, revisa `git log` de `ma
 abiertos, y continúa donde quedó». Con eso basta: la rama y el PR guardan el código; este archivo, el contexto.
 
 ### En curso
+- **Reserva en línea v2 (14-dic, esta cuenta):** Carlos aprobó R1–R11 y la maqueta `docs/maquetas/reservar-v2.html`, y pidió
+  **pestañas por categoría** en el paso 1 (solo se ven los estudios de la pestaña; el buscador busca en todo).
+  - **res-5 (visual y celular) en PR `modulo/res-5`:** una superficie con la clínica dentro, fondo sereno (`useHojaAcceso(t, sereno)`),
+    «La clínica» en el paso 1 (horario de hoy: `ConfigReserva.horario`), botón apagado con lo que falta, precio a la derecha
+    (`Opcion fin`), pestañas por categoría, hoja «Su cita» desde la barra de abajo, logo chico arriba, contactos en el celular,
+    semana con desvanecido y trato de usted. Pruebas: `reservar-clinica`, `reserva-horario` (API) y e2e `12-reservar`.
+  - **Para Carlos (piezas del kit, no tocadas):** la X de `ui/sheet` mide 16 px; `PestanasGoo` arranca 5–7 px corrida del margen
+    y descarta un toque durante su animación; `Opcion` usa el mismo radio que la tarjeta; la semana se queda en esqueleto
+    tras un 429 (límite 30/IP); `/api/auth/refresh` da 401 en cada página pública.
+  - **Sigue res-6** (formulario, migración 103, consentimiento) y **res-7** (3 pasos, confirmada al instante).
 - **Agentes de funcionalidad instalados (14-dic, Carlos):** `probador-botones` (BTN, clic en todo), `auditor-contratos`
   (CON, web ↔ API ↔ shared), `reparador-funciones` (prueba que falla → arreglo → verificar, rama `correccion/…`) y
   `escritor-pruebas-modulo`. Están en `.claude/agents/`, en `/auditar` (Fase 8) y en `/corregir`; plan

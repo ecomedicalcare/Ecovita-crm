@@ -28,12 +28,12 @@ export function NuevoHorario({ cita, m }: { cita: MiCita; m: EstadoMiCita }) {
         className="justify-self-center"
       />
       <div className="grid min-w-0 gap-2">
-        <p className="m-0 text-sm font-semibold">{m.fecha ? 'Horas del día' : 'Elige el nuevo día en el calendario'}</p>
+        <p className="m-0 text-sm font-semibold">{m.fecha ? 'Horas del día' : 'Elija el nuevo día en el calendario'}</p>
         {m.fecha && m.horas.cargando && (
           <div className="grid grid-cols-3 gap-2">{Array.from({ length: 6 }, (_, i) => <Skeleton key={i} className="h-10 rounded-lg pointer-coarse:h-12" />)}</div>
         )}
         {m.fecha && m.horas.error && <Aviso tono="peligro">{m.horas.error}</Aviso>}
-        {m.fecha && m.horas.datos && !hayLibres && <Aviso tono="aviso">{m.horas.datos.mensaje || 'No quedan horas libres ese día. Elige otro día.'}</Aviso>}
+        {m.fecha && m.horas.datos && !hayLibres && <Aviso tono="aviso">{m.horas.datos.mensaje || 'No quedan horas libres ese día. Elija otro día.'}</Aviso>}
         {hayLibres && (
           <GrupoOpciones etiqueta="Nueva hora" columnas={4}>
             {lista.map((x) => (

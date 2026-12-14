@@ -1,6 +1,6 @@
 import { useEffect, useRef } from 'react';
 import type { SemanaReserva } from '@ecovita/shared';
-import { Icono } from '@/kit';
+import { Icono, useDesvanecer } from '@/kit';
 import { Button } from '@/components/ui/button';
 import { Skeleton } from '@/components/ui/skeleton';
 import { ELEGIDO } from '@/components/ecognia/Chips';
@@ -30,6 +30,8 @@ export function Semana({
   despues: (() => void) | null;
 }) {
   const fila = useRef<HTMLDivElement>(null);
+  // res-5 (C3): el borde se desvanece mientras quedan días escondidos de ese lado (se ve que la semana sigue)
+  useDesvanecer(fila);
   // res-3: en celular la fila se desliza; el día elegido se trae a la vista solo de lado (sin mover la página).
   useEffect(() => {
     const caja = fila.current,

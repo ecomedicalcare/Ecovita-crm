@@ -6,7 +6,7 @@ import { ErrorApi } from '@/lib/api';
 import { enviarReserva } from './api';
 
 /** Los cuatro pasos de la reserva y la pantalla final. */
-export const PASOS = ['Servicio', 'Día y hora', 'Tus datos', 'Confirmar'] as const;
+export const PASOS = ['Servicio', 'Día y hora', 'Sus datos', 'Confirmar'] as const;
 export interface Datos {
   nombre: string;
   documento: string;
@@ -106,7 +106,7 @@ export function useReserva(cfg: ConfigReserva | undefined) {
     } catch (e) {
       setErrores({
         envio:
-          e instanceof ErrorApi ? e.message : 'No se pudo enviar la reserva. Revisa tu conexión e inténtalo de nuevo.',
+          e instanceof ErrorApi ? e.message : 'No se pudo enviar la reserva. Revise su conexión e inténtelo de nuevo.',
       });
       captcha.current?.reiniciar();
     } finally {
@@ -135,8 +135,6 @@ export function useReserva(cfg: ConfigReserva | undefined) {
     seguir,
     volver,
     enviar,
-    /** Paso 1 con lista: elegir ya avanza, así que no hace falta «Continuar» mientras no haya nada elegido. */
-    sinBoton: !!cfg?.servicios.length && !item,
   };
 }
 export type Reserva = ReturnType<typeof useReserva>;

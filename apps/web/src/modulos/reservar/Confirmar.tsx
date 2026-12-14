@@ -16,7 +16,7 @@ export function Confirmar({ cfg, r }: { cfg: ConfigReserva; r: Reserva }) {
         ]}
       />
       <p className="m-0 text-sm text-muted-foreground">
-        La cita queda pendiente hasta que la clínica te escriba o te llame para confirmarla.
+        La cita queda pendiente hasta que la clínica le escriba o le llame para confirmarla.
       </p>
       {cfg.captcha.tipo && (
         <Captcha

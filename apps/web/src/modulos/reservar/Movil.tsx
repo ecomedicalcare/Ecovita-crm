@@ -1,35 +1,23 @@
-import { Icono } from '@/kit';
-import { Button } from '@/components/ui/button';
-import { Spinner } from '@/components/ui/spinner';
+import { useState } from 'react';
 import { hora12 } from '@/components/ecognia/CamposTiempo';
 import { BarraMovil, BotonFijo } from '@/components/ecognia/BarraMovil';
 import { moneyCorto } from '@/kit/formato';
 import { diaCorto, deIso } from './fechas';
 import { PASOS, type Reserva } from './useReserva';
-
-/** La acción principal de la reserva (Continuar o Reservar cita): la misma en «Tu cita» y en el botón fijo del celular. */
-export function AccionPrincipal({ r, className }: { r: Reserva; className?: string }) {
-  if (r.paso === PASOS.length - 1)
-    return (
-      <Button size="lg" className={className} onClick={() => void r.enviar()} disabled={r.enviando}>
-        {r.enviando ? <Spinner /> : <Icono n="calendar-check" />} Reservar cita
-      </Button>
-    );
-  if (r.paso === 0 && r.sinBoton) return null;
-  return (
-    <Button size="lg" className={className} onClick={r.seguir} disabled={!r.puede}>
-      {r.paso === 0 ? 'Elegir día y hora' : 'Continuar'} <Icono n="arrow-right" />
-    </Button>
-  );
-}
+import { AccionPrincipal } from './Accion';
+import { HojaCita } from './HojaCita';
+import { LogoClinica } from './CabeceraReserva';
+import type { ClinicaReserva } from './clinica';
 
 /** res-3: barra de arriba del celular con «Atrás» al paso anterior, el paso y la clínica (BarraMovil del kit). */
-export function BarraMovilReserva({ r, clinica }: { r: Reserva; clinica: string }) {
+export function BarraMovilReserva({ r, clinica }: { r: Reserva; clinica: ClinicaReserva }) {
   return (
     <BarraMovil
       className="-mx-4 -mt-4 sm:-mx-6 sm:-mt-6 sm:px-6"
       titulo={PASOS[r.paso]}
-      subtitulo={clinica}
+      subtitulo={clinica.nombre || 'Reserva de citas'}
+      // res-5 (C2): el logo chico de la clínica, para que el paciente vea dónde reserva
+      logo={<LogoClinica clinica={clinica} chico />}
       atras={{ onClick: r.volver, oculto: r.paso === 0, disabled: r.enviando }}
     />
   );
@@ -46,12 +34,17 @@ function mini(r: Reserva): [string, string] {
   return [s?.nombre ?? r.estudio.trim(), s?.precio ? moneyCorto(s.precio) : ''];
 }
 
-/** res-3: botón fijo abajo en el celular con el mini resumen (BotonFijo del kit); no aparece si el paso no tiene acción. */
+/** res-3: botón fijo abajo en el celular con el mini resumen (BotonFijo del kit); res-5: al tocar el resumen se abre la hoja. */
 export function BotonFijoReserva({ r }: { r: Reserva }) {
-  if (r.paso === 0 && r.sinBoton) return null;
+  const [hoja, setHoja] = useState(false);
+  const elegido = !!(r.servicio || r.estudio.trim());
   return (
-    <BotonFijo resumen={mini(r)} atras={r.paso > 0 ? { onClick: r.volver, disabled: r.enviando } : undefined}>
-      <AccionPrincipal r={r} className="h-12 flex-1" />
-    </BotonFijo>
+    <>
+      <BotonFijo resumen={elegido ? mini(r) : undefined} verResumen={elegido ? () => setHoja(true) : undefined}
+        atras={r.paso > 0 ? { onClick: r.volver, disabled: r.enviando } : undefined}>
+        <AccionPrincipal r={r} className="h-14 flex-1" enBoton />
+      </BotonFijo>
+      <HojaCita r={r} abierta={hoja} cambiar={setHoja} />
+    </>
   );
 }

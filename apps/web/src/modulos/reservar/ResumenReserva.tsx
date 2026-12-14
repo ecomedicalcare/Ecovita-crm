@@ -8,8 +8,10 @@ import { moneyCorto } from '@/kit/formato';
 import { cn } from '@/lib/utils';
 import { diaLargo, masMinutos } from './fechas';
 import { iconoServicio } from './servicios';
-import { AccionPrincipal } from './Movil';
+import { AccionPrincipal } from './Accion';
+import { enlacesClinica, horarioDeHoy } from './clinica';
 import type { Reserva } from './useReserva';
+import type { ConfigReserva } from '@ecovita/shared';
 
 const Fila = ({ icono, etiqueta, children }: { icono: string; etiqueta: string; children: ReactNode }) => (
   <div className="flex min-w-0 items-start gap-2">
@@ -21,23 +23,47 @@ const Fila = ({ icono, etiqueta, children }: { icono: string; etiqueta: string; 
   </div>
 );
 
+const ENLACE = 'inline-flex min-h-6 pointer-coarse:min-h-12 items-center gap-1 text-sm font-semibold text-primary no-underline hover:underline';
+
 /**
- * res-2: «Tu cita» al lado del paso, separada por una línea y sin caja propia (debajo en tablet vertical y celular): estudio, día y hora, preparación y paciente, con
- * la única acción principal de la página (Continuar o Reservar cita) y «Atrás».
+ * res-5 (V3, Carlos 14-dic-2026): en el paso 1, antes de elegir, la columna muestra la clínica (horario de hoy,
+ * dirección con «Cómo llegar» y teléfono) en vez de «Sin elegir»: es cuando el paciente más necesita confianza.
  */
-export function ResumenReserva({ r, className }: { r: Reserva; className?: string }) {
+function LaClinica({ cfg }: { cfg: ConfigReserva }) {
+  const k = cfg.clinica,
+    e = enlacesClinica(k),
+    hoy = horarioDeHoy(cfg.horario);
+  return (
+    <div className="grid gap-6">
+      <h2 className={cn(ANTETITULO, 'm-0')}>La clínica</h2>
+      {hoy && (
+        <Fila icono="clock" etiqueta={hoy.dia}>
+          <b>{hoy.abierto ? `Abierto · ${hoy.texto}` : hoy.texto}</b>
+        </Fila>
+      )}
+      {k.direccion && (
+        <Fila icono="map-pin" etiqueta="Dirección">
+          <b className="break-words">{k.direccion}</b>
+          {e.mapa && <a className={ENLACE} href={e.mapa} target="_blank" rel="noopener noreferrer">Cómo llegar <Icono n="chevron-right" className="size-4" /></a>}
+        </Fila>
+      )}
+      {(k.telefono || k.whatsapp) && (
+        <Fila icono="phone" etiqueta="¿Prefiere llamar?">
+          {k.telefono && <a className="inline-flex min-h-6 items-center font-bold text-foreground no-underline tabular-nums pointer-coarse:min-h-12" href={e.llamar}>{k.telefono}</a>}
+          {e.whatsapp && <a className={ENLACE} href={e.whatsapp} target="_blank" rel="noopener noreferrer">Escribir por WhatsApp <Icono n="chevron-right" className="size-4" /></a>}
+        </Fila>
+      )}
+    </div>
+  );
+}
+
+/** El detalle de la cita: estudio, día y hora, paciente y preparación (en la columna y en la hoja del celular). */
+export function DetalleCita({ r }: { r: Reserva }) {
   const s = r.servicio,
     nombre = s?.nombre ?? r.estudio.trim();
   return (
-    <aside
-      aria-label="Tu cita"
-      className={cn(
-        'grid content-start gap-6 border-border max-lg:border-t max-lg:pt-6 lg:border-l lg:pl-6',
-        className,
-      )}
-    >
-      <div className="grid gap-4">
-        <h2 className={cn(ANTETITULO, 'm-0')}>Tu cita</h2>
+    <>
+      <div className="grid gap-6">
         <Fila icono={iconoServicio(s?.categoria || nombre)} etiqueta="Estudio">
           <b className="break-words">{nombre || 'Sin elegir'}</b>
           {s && (
@@ -70,10 +96,34 @@ export function ResumenReserva({ r, className }: { r: Reserva; className?: strin
           {s.preparacion}
         </Aviso>
       )}
+    </>
+  );
+}
+
+/**
+ * res-2: «Su cita» al lado del paso, separada por una línea y sin caja propia (debajo en tablet vertical y celular): estudio, día y hora, preparación y paciente, con
+ * la única acción principal de la página (Continuar o Reservar cita) y «Atrás».
+ */
+export function ResumenReserva({ cfg, r, className }: { cfg: ConfigReserva; r: Reserva; className?: string }) {
+  const clinica = r.paso === 0 && !r.servicio && !r.estudio.trim();
+  return (
+    <aside
+      aria-label={clinica ? 'La clínica' : 'Su cita'}
+      // res-5 (C1): en el celular no se repite debajo; la barra fija de abajo lo lleva y abre la hoja
+      className={cn('grid content-start gap-6 border-border max-md:hidden max-lg:border-t max-lg:pt-6 lg:border-l lg:pl-6', className)}
+    >
+      {clinica ? (
+        <LaClinica cfg={cfg} />
+      ) : (
+        <>
+          <h2 className={cn(ANTETITULO, 'm-0')}>Su cita</h2>
+          <DetalleCita r={r} />
+        </>
+      )}
       <div className="grid gap-2 max-lg:hidden">
-        <AccionPrincipal r={r} className="pointer-coarse:h-12" />
+        <AccionPrincipal r={r} className="h-12" />
         {r.paso > 0 && (
-          <Button variant="ghost" size="lg" className="pointer-coarse:h-12" onClick={r.volver} disabled={r.enviando}>
+          <Button variant="ghost" size="lg" className="h-12" onClick={r.volver} disabled={r.enviando}>
             <Icono n="arrow-left" /> Atrás
           </Button>
         )}

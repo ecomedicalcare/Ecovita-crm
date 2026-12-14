@@ -15,21 +15,23 @@ import { PasoDatos } from './PasoDatos';
 import { PasoHorario } from './PasoHorario';
 import { PasoServicio } from './PasoServicio';
 import { BarraMovilReserva, BotonFijoReserva } from './Movil';
+import { CabeceraReserva, ContactoMovil } from './CabeceraReserva';
 import { Listo } from './Listo';
 import { ResumenReserva } from './ResumenReserva';
 import { PASOS, useReserva } from './useReserva';
 
+// res-5 (R11, Carlos 14-dic-2026): al paciente se le trata de usted (docs/marca-ecognia.md §8).
 const TITULOS = [
-  '¿Qué servicio necesitas?',
-  '¿Qué día te queda mejor?',
+  '¿Qué servicio necesita?',
+  '¿Qué día le queda mejor?',
   '¿Quién viene a la cita?',
-  'Revisa y confirma',
+  'Revise y confirme',
 ];
 const SUBS = [
-  'Busca o elige en la lista: al tocarlo pasas al día y la hora.',
-  'Solo ves las horas donde cabe tu estudio.',
-  'Solo lo necesario para confirmar tu cita.',
-  'La cita queda pendiente hasta que la clínica te la confirme.',
+  'Búsquelo o elíjalo en la lista. Al tocarlo pasa al día y la hora.',
+  'Solo ve las horas donde cabe su estudio.',
+  'Solo lo necesario para confirmar su cita.',
+  'La cita queda pendiente hasta que la clínica se la confirme.',
 ];
 
 /**
@@ -79,13 +81,15 @@ export default function PaginaReservar() {
       provista="Reservas de"
       amplia
       movilApp={!!cfg && !c.error && !r.hecho}
+      sereno
+      sinCabecera={!!cfg && !c.error && !r.hecho}
       abajo={cfg && !c.error && !r.hecho ? <BotonFijoReserva r={r} /> : null}
     >
       {c.error ? (
         <ErrorValidacion
           titulo="No se pudo abrir la reserva"
           mensaje={c.error}
-          ayuda="Vuelve a intentarlo en unos minutos o llama a la clínica."
+          ayuda="Vuelva a intentarlo en unos minutos o llame a la clínica."
         />
       ) : !cfg ? (
         <CargandoValidacion texto="Cargando…" />
@@ -99,14 +103,15 @@ export default function PaginaReservar() {
             'max-md:rounded-none max-md:border-0 max-md:bg-transparent max-md:p-0 max-md:shadow-none max-md:backdrop-blur-none',
           )}
         >
-          <BarraMovilReserva r={r} clinica={k?.nombre || 'Reserva de citas'} />
+          <CabeceraReserva clinica={cfg.clinica} />
+          <BarraMovilReserva r={r} clinica={cfg.clinica} />
           <Pasos pasos={PASOS} actual={r.paso} abrir={r.setPaso} etiqueta="Pasos de la reserva" />
-          <div className="grid gap-6 lg:grid-cols-3 lg:items-start">
+          <div className="grid min-w-0 grid-cols-1 gap-6 lg:grid-cols-3 lg:items-start">
             {/* res-3: cada paso entra deslizándose de lado (al revés si se vuelve); sin movimiento si se pidió reducirlo. */}
             <div
               key={r.paso}
               className={cn(
-                'grid min-w-0 content-start gap-6 lg:col-span-2',
+                'grid min-w-0 grid-cols-1 content-start gap-6 lg:col-span-2',
                 'animable:animate-in animable:duration-280 animable:fade-in-0',
                 atras ? 'animable:slide-in-from-left-8' : 'animable:slide-in-from-right-8',
               )}
@@ -117,12 +122,13 @@ export default function PaginaReservar() {
                 </h1>
                 <p className="m-0 text-sm text-muted-foreground">{SUBS[r.paso]}</p>
               </hgroup>
+              {r.paso === 0 && <ContactoMovil clinica={cfg.clinica} />}
               {r.paso === 0 && <PasoServicio cfg={cfg} r={r} />}
               {r.paso === 1 && <PasoHorario cfg={cfg} r={r} />}
               {r.paso === 2 && <PasoDatos r={r} />}
               {r.paso === 3 && <Confirmar cfg={cfg} r={r} />}
             </div>
-            <ResumenReserva r={r} className="lg:sticky lg:top-6" />
+            <ResumenReserva cfg={cfg} r={r} className="lg:sticky lg:top-6" />
           </div>
         </section>
       )}

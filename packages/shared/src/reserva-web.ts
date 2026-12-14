@@ -45,7 +45,12 @@ export interface ConfigReserva {
   dias: { min: number; max: number };
   /** logo-3: logo = ícono cuadrado o, sin él, el principal; logoOscuro = el de fondos oscuros. Vacíos si el grupo «Reserva en línea» está apagado. */
   clinica: { nombre: string; logo: string; logoOscuro: string; telefono: string; whatsapp: string; direccion: string };
+  /** res-5 (V3): días que atiende la clínica (0 = domingo) con su horario, para «La clínica» del paso 1. */
+  horario: HorarioReserva[];
 }
+
+/** Un día de atención de la clínica: abre y cierra en HH:MM. */
+export type HorarioReserva = { dia: number; abre: string; cierra: string };
 
 /** res-2: una semana de la reserva (GET /api/publico/cita/semana): cuántas horas libres hay cada día y la primera. */
 export interface DiaSemanaReserva { fecha: string; libres: number; primera: string | null; mensaje: string }
