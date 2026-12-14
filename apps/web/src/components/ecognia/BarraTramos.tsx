@@ -32,15 +32,15 @@ export function BarraTramos({ pasos, actual, avance = 0, abrir, etiqueta = 'Paso
         aria-live="polite"
         className="m-0 flex flex-wrap items-baseline justify-between gap-2 text-sm text-muted-foreground"
       >
-        <span className="inline-flex items-baseline gap-1">
-          Paso
+        <span className="inline-flex items-baseline whitespace-pre">
+          {'Paso '}
           {/* El número entra rodando desde abajo cada vez que cambia (la clave lo vuelve a montar) */}
           <span className="inline-grid overflow-hidden">
             <span key={actual} className="text-foreground tabular-nums animable:animate-rodar">
               {actual + 1}
             </span>
           </span>
-          de {n}
+          {` de ${n}`}
         </span>
         <span className="min-w-0 font-semibold break-words text-primary">{pasos[actual]}</span>
       </p>
