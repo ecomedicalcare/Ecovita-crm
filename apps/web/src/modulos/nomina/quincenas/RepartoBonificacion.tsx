@@ -13,7 +13,7 @@ export function RepartoBonificacion({ anio, b }: { anio: number; b: DetalleBonif
     <>
       <div className="ck-apilado px-4 pb-4 pt-6">
         <h3 className={TITULO}>Reparto de la bonificación {anio}</h3>
-        <dl className="m-0 grid grid-cols-2 gap-4 sm:grid-cols-4">
+        <dl className="m-0 grid grid-cols-1 gap-4 xs:grid-cols-2 sm:grid-cols-4">
           {[['Utilidad neta', b.utilidad], [`${nf(b.pct)} % a repartir`, b.fondo], ['Repartido', b.repartido], ['Sin repartir (topes)', b.sobrante]].map(([k, v]) => (
             <div key={k} className="flex min-w-0 flex-col gap-2"><dt className={TITULO}>{k}</dt><dd className="m-0 whitespace-nowrap text-base font-bold tabular-nums">{money(Number(v))}</dd></div>))}
         </dl>

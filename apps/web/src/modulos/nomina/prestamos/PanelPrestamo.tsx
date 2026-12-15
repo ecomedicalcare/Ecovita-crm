@@ -59,7 +59,7 @@ function Acciones({ p, permisos, dinero }: { p: PrestamoDetalle; permisos: Permi
 function Detalle({ p }: { p: PrestamoDetalle }) {
   return (
     <div className="ck-apilado">
-      <dl className="m-0 grid grid-cols-2 gap-4 sm:grid-cols-4">
+      <dl className="m-0 grid grid-cols-1 gap-4 xs:grid-cols-2 sm:grid-cols-4">
         {[['Monto', money(p.monto)], ['Saldo', money(p.saldo)], ['Cuotas', p.tipo === 'avance' ? 'Una' : `${nf(p.cobradas)} de ${nf(p.cuotas)}`],
           ['Próxima', p.proxima ? `${money(p.cuota)}` : 'Ninguna']].map(([k, v]) => (
           <div key={k} className="flex min-w-0 flex-col gap-2"><dt className={TITULO}>{k}</dt><dd className="m-0 text-lg font-bold tabular-nums">{v}</dd></div>))}

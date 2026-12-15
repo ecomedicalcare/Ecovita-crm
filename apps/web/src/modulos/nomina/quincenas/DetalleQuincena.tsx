@@ -1,7 +1,8 @@
 import { useState } from 'react';
 import { titulo, type DetallePeriodo, type ReciboFila } from '@ecovita/shared';
-import { AccionesCabecera, Boton, BotonIcono, Celda, Icono, Marca, Tabla, Vacio, confirmar, money, nf, toast } from '@/kit';
+import { AccionesCabecera, Boton, BotonIcono, Celda, Marca, Tabla, Vacio, confirmar, money, nf, toast } from '@/kit';
 import { useConsulta } from '@/lib/consulta';
+import { Aviso } from '@/components/ecognia/Bloques';
 import { aprobarQuincena, calcularEspecial, calcularQuincena, claveQuincena, enviarVolantes, exportarBanco, exportarQuincena, quincena, reabrirQuincena, recalcularLiquidacion } from '../api';
 import { ModalSalida, type SalidaDe } from '../ModalSalida';
 import { DesgloseLiquidacion } from './DesgloseLiquidacion';
@@ -55,16 +56,15 @@ export function DetalleQuincena({ id, editar, aprobar, volver }: { id: number; e
           liquidacion={itemsLiquidacion(d, editar, setSalida, volver)} />
       </div>
       <div className="ck-apilado p-4">
-        <dl className="m-0 grid grid-cols-2 gap-4 sm:grid-cols-4">
+        <dl className="m-0 grid grid-cols-1 gap-4 xs:grid-cols-2 sm:grid-cols-4">
           {[['Bruto', p.bruto], ['Descuentos', p.descuentos], ['Neto a pagar', p.neto], ['Costo de la clínica', p.costo]].map(([k, v]) => (
             <div key={k} className="flex min-w-0 flex-col gap-2"><dt className={TITULO}>{k}</dt><dd className="m-0 whitespace-nowrap text-base font-bold tabular-nums sm:text-lg">{money(Number(v))}</dd></div>))}
         </dl>
         {d.avisos.length > 0 && (
-          <ul className="m-0 flex list-none flex-col gap-2 p-0" aria-label="Avisos de la quincena">
-            {d.avisos.map((a) => (
-              <li key={a.clave} className={`ck-tag ${a.bloquea ? 'ck-tag--danger' : 'ck-tag--warn'} m-0 self-start whitespace-normal`}>
-                <Icono n={a.bloquea ? 'circle-alert' : 'triangle-alert'} /> {a.texto}</li>))}
-          </ul>)}
+          // Aviso del kit y no pastilla: el texto largo de varias líneas no queda fuera del fondo (RES-004)
+          <div className="flex flex-col gap-2" aria-label="Avisos de la quincena">
+            {d.avisos.map((a) => <Aviso key={a.clave} tono={a.bloquea ? 'peligro' : 'aviso'}>{a.texto}</Aviso>)}
+          </div>)}
         <p className={APOYO}>
           {p.calculadoPor && `Calculó ${p.calculadoPor} (${p.calculadoEn}). `}{p.aprobadoPor && `Aprobó ${p.aprobadoPor} (${p.aprobadoEn}). `}
           {p.nota && `Nota: ${p.nota.replace(/\.$/, '')}. `}{p.reabiertoPor && `Reabrió ${p.reabiertoPor} (${p.reabiertoEn}): ${p.notaReabrir?.replace(/\.$/, '')}. `}
