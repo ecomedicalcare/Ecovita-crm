@@ -210,6 +210,20 @@ tokens releídos) gasta mucho más que el trabajo nuevo. Reglas:
 
 ## 6. Dónde quedamos (14-dic-2026)
 
+> **nom-6 (15-dic, Carlos: «debe elegirse el banco … banreservas, popular, BHD León y una opción de confeccionar»,
+> rama `modulo/nom-6`, sin migración; la siguiente sigue siendo la 106).**
+> - Cada centro elige su banco en Nómina › Parámetros › Banco de la nómina. Se guarda en `nom_banco_config` (JSON).
+> - Hay tres formatos de fábrica y uno personalizado:
+>   - Banreservas: separado por comas, con cabecera H.
+>   - Popular: ancho fijo, con montos en centavos.
+>   - BHD León: «;» con títulos, en .csv.
+>   - «Personalizado»: se arma columna por columna, con cabecera, empleado y totales; separado o de ancho fijo; decimales,
+>     fecha, códigos de cuenta, sin tildes y extensión.
+> - **Ningún banco publica su plantilla:** los de fábrica son un punto de partida por confirmar. «Copiar y ajustar» los
+>   vuelve propios. Hay que pedirle a cada banco su archivo modelo y dejar el de fábrica igual.
+> - El archivo no sale si no se ha elegido el banco o si a un empleado le falta la cuenta.
+> - Motor en `packages/shared/src/nomina-banco.ts` y `nomina-banco-fabrica.ts`.
+
 > **nom-4 hecha (15-dic, «Apruebo lo recomendado», rama `modulo/nom-4`). Migración 105; la siguiente es la 106.**
 > - **D1:** el asiento de la quincena (sueldos, aportes e INFOTEP contra TSS, IR-3, INFOTEP, CxC de empleados, otros
 >   descuentos y sueldos por pagar) nace al aprobar, fechado al cierre; reabrir lo cancela o lo revierte. Cuentas

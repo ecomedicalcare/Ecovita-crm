@@ -18,6 +18,7 @@ import { anularPrestamo, crearPrestamo, pausarCuota, revisarPrestamo } from '@/m
 import { listarPrestamos, resumenNovedades, topeEmpleado, verPrestamo } from '@/modulos/nomina/prestamos-leer';
 import { guardarEscala, guardarParametro } from '@/modulos/nomina/parametros-escribir';
 import { aprobarQuincena, calcularQuincena, reabrirQuincena } from '@/modulos/nomina/quincenas-escribir';
+import { guardarConfigBanco, verConfigBanco } from '@/modulos/nomina/banco-formato';
 import { exportarBanco } from '@/modulos/nomina/quincenas-banco';
 import { pagarRecibos } from '@/modulos/nomina/quincenas-pago';
 import { enviarVolantes, verVolante } from '@/modulos/nomina/quincenas-volante';
@@ -40,6 +41,7 @@ export const GET = conAuth<P>('puede_ver_nomina', async (req, ctx, { accion }) =
     'resumen-novedades': () => resumenNovedades(), catalogo: () => catalogoNomina(q),
     quincenas: () => listarQuincenas(), quincena: () => verQuincena(q, Number(s.get('id')) || 0),
     recibo: () => verRecibo(q, Number(s.get('id')) || 0), 'exportar-quincena': () => exportarQuincena(q, Number(s.get('id')) || 0, peticionDe(req)),
+    'banco-config': () => verConfigBanco(q),
     volante: () => verVolante(q, Number(s.get('id')) || 0, peticionDe(req)),
     'exportar-banco': () => exportarBanco(q, Number(s.get('id')) || 0, peticionDe(req)),
     documento: () => verDocumento(q, Number(s.get('id')) || 0, s.get('descargar') === '1', peticionDe(req)),
@@ -69,7 +71,7 @@ export const POST = conAuth<P>('puede_ver_nomina', async (req, ctx, { accion }) 
     'anular-prestamo': () => anularPrestamo(q, i, p),
     'calcular-quincena': () => calcularQuincena(q, i, p), 'aprobar-quincena': () => aprobarQuincena(q, i, p),
     'reabrir-quincena': () => reabrirQuincena(q, i, p), 'pagar-recibos': () => pagarRecibos(q, i, p),
-    'enviar-volantes': () => enviarVolantes(q, i, p), parametro: () => guardarParametro(q, i, p), escala: () => guardarEscala(q, i, p),
+    'enviar-volantes': () => enviarVolantes(q, i, p), 'banco-config': () => guardarConfigBanco(q, i, p), parametro: () => guardarParametro(q, i, p), escala: () => guardarEscala(q, i, p),
   };
   const hacer = Object.hasOwn(w, accion) ? w[accion] : undefined;
   if (!hacer) throw new HttpError(404, 'Acción no reconocida.', 'accion');
