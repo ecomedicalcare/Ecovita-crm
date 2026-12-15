@@ -257,6 +257,12 @@ oficial contradice esta tabla, manda la fuente y se anota aquí.
   **HTTPS**; algunos firmwares solo hablan HTTP y entonces se usa un puente seguro. ◐ Fuentes: guías e integraciones de
   ERPNext y Odoo; se confirma con el manual del modelo que se compre.
 
+### 3b · Investigación y decisiones del 15-dic-2026
+Carlos aprobó D1–D14 («apruebo todo lo recomendado»): almuerzo marcado (D9), horas extra por semana según el Código con
+aviso de 80 por trimestre (D10), nocturno con 15 % (D11), pedido de corrección desde el teléfono (D12), avisos al
+supervisor (D13) y cierre de la asistencia antes de la quincena (D14). Orden: pon-1 → pon-2 → pon-4 → pon-3. Detalle y
+fuentes en [`propuesta-ponche.md`](propuesta-ponche.md).
+
 ## 4 · Bloque Honorarios médicos por producción
 **Así se hace en los centros de salud:**
 - cada médico tiene un **acuerdo**, con un porcentaje o un monto por estudio, según la especialidad o el servicio;
