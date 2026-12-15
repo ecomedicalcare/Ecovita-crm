@@ -210,6 +210,8 @@ tokens releídos) gasta mucho más que el trabajo nuevo. Reglas:
 
 ## 6. Dónde quedamos (14-dic-2026)
 
+> **nom-8v · Vacaciones, licencias y permisos (15-dic): propuesta en `docs/propuesta-nom-vacaciones.md` (D1–D8), esperando a Carlos.** Rama `modulo/nom-vac`; no se construye hasta su respuesta. Migración prevista: 107.
+
 > **nom-7d · Declaraciones (15-dic, Carlos: «Apruebo lo recomendado», D1–D8), rama `modulo/nom-decl`, migración 106
 > (la siguiente es la 107).** Pestaña Declaraciones (TSS, novedades, IR-3, IR-13, DGT-3 y DGT-4), pago con asiento,
 > formatos «por confirmar» y vencimientos en Parámetros, permiso `puede_declarar_nomina`. Detalle en la ficha
