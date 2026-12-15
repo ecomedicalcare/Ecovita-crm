@@ -67,14 +67,15 @@ export default function PaginaReportes() {
       </header>
       <PestanasGoo etiqueta="Secciones del reporte" pestanas={tabs.map(([v, e, i]) => ({ valor: v, etiqueta: e, icono: i }))} activa={tab} onCambiar={(v) => poner({ tab: v })} />
 
-      <section ref={pulsoRef} className="ck-card ck-pulse rp-pulso" aria-label="Pulso del período" aria-live="polite">
+      {/* RR. HH. tiene su propio rango de meses: el pulso del período no aplica (nom-9) */}
+      {tab !== 'rrhh' && <section ref={pulsoRef} className="ck-card ck-pulse rp-pulso" aria-label="Pulso del período" aria-live="polite">
         {pulso.map(([k, ic, l, t, v, din]) => (
           <button key={k} type="button" className="ck-pulse__cell rp-pulso__c" onClick={() => poner({ tab: tabs.some(([x]) => x === t) ? t : 'resumen' })}>
             <span className="ck-lbl"><Icono n={ic} /> {l}</span>
             <span className={`ck-big${din ? ' is-dinero' : ''}`}>{v === undefined ? '—' : din ? rd(v) : k === 'asistencia' ? `${v} %` : <Contador valor={v} />}</span>
             {K?.[k as keyof typeof K]?.delta != null && <span className="ck-facts"><span className="ck-fact">{(K[k as keyof typeof K]!.delta ?? 0) > 0 ? '+' : ''}{K[k as keyof typeof K]!.delta}% vs. período anterior</span></span>}
           </button>))}
-      </section>
+      </section>}
 
       {tab !== 'rrhh' && <div className="rp-barra" role="toolbar" aria-label="Período del reporte">
         <Deslizable className="ck-chips rp-rangos">{RANGOS_REP.map(([k, l]) => (

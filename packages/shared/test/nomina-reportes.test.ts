@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { agruparCosto, mesesEntre, provisionEmpleado, reporteNomSchema, totalProvisiones, type ReciboCosto } from '../src/index.js';
+import { GRUPO_OTROS, agruparCosto, mesesEntre, provisionEmpleado, reporteNomSchema, totalProvisiones, type ReciboCosto } from '../src/index.js';
 
 // nom-9: reportes de Nómina (docs/propuesta-nom-reportes.md, aprobada por Carlos el 15-dic-2026). Datos ficticios.
 const rec = (x: Partial<ReciboCosto>): ReciboCosto => ({
@@ -45,5 +45,15 @@ describe('provisiones (D4, solo reporte)', () => {
   it('suma los totales', () => {
     const t = totalProvisiones('2026-11-30', [provisionEmpleado(base), provisionEmpleado({ ...base, empleadoId: 2 })]);
     expect(t.total).toMatchObject({ regalia: 43688.34, vacaciones: 20000, vacDias: 20 });
+  });
+});
+
+describe('SEG-4: grupos chicos juntos para quien solo ve', () => {
+  it('los departamentos de menos de 3 personas van a «Otros»; el total no cambia', () => {
+    const recs = [1, 2, 3].map((id) => rec({ empleadoId: id })).concat(rec({ empleadoId: 9, departamento: 'Dirección', bruto: 90000, salario: 90000 }));
+    const sin = agruparCosto(recs, 'departamento', '2026-11', '2026-11'), con = agruparCosto(recs, 'departamento', '2026-11', '2026-11', 3);
+    expect(sin.filas.map((f) => f.nombre)).toContain('Dirección');
+    expect(con.filas.map((f) => [f.nombre, f.personas])).toEqual([[GRUPO_OTROS, 1], ['Imágenes', 3]]);
+    expect(con.total.costo).toBe(sin.total.costo);
   });
 });

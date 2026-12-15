@@ -5,7 +5,7 @@ import {
 import { HttpError } from '@/lib/http';
 import { sel } from '@/lib/pg';
 import { paramsVac } from './ausencias-datos';
-import { hoyRD, puede, validar, type Quien } from './comun';
+import { hoyRD, validar, veDetalle, type Quien } from './comun';
 import { params, salarios } from './especiales-datos';
 
 /**
@@ -13,7 +13,6 @@ import { params, salarios } from './especiales-datos';
  * - D2: el costo sale solo de los recibos de corridas aprobadas o pagadas, por el mes de cada corrida.
  * - D5: quien solo ve Nómina recibe los totales por grupo; lo de cada persona, solo quien calcula o aprueba.
  */
-export const veDetalle = (q: Quien) => puede(q, 'puede_calcular_nomina') || puede(q, 'puede_aprobar_nomina');
 const siguienteMes = (m: string) => { const [y, k] = [Number(m.slice(0, 4)), Number(m.slice(5))]; return k === 12 ? `${y + 1}-01` : `${y}-${String(k + 1).padStart(2, '0')}`; };
 export const finMes = (m: string) => sumarDiasF(`${siguienteMes(m)}-01`, -1);
 const n = (v: string | number | null | undefined) => Number(v) || 0;
@@ -24,7 +23,7 @@ export function filtroDe(s: URLSearchParams): FiltroReporteNom {
     por: s.get('por') || undefined });
 }
 
-async function costo(f: FiltroReporteNom) {
+async function costo(f: FiltroReporteNom, minPersonas: number) {
   const filas = await sel<Record<string, string | null>>(`SELECT r.empleado_id::int AS id, e.nombres || ' ' || e.apellidos AS nombre, d.nombre AS dep,
       cc.nombre AS cc, (e.medico_id IS NOT NULL)::text AS medico, to_char(p.quincena, 'YYYY-MM') AS mes, r.bruto::text,
       r.afp_empleador::text AS afp, r.sfs_empleador::text AS sfs, r.srl::text, r.infotep::text,
@@ -41,7 +40,7 @@ async function costo(f: FiltroReporteNom) {
     bruto: n(x.bruto), salario: n(x.salario), especiales: n(x.especiales), prestaciones: n(x.prestaciones),
     afp: n(x.afp), sfs: n(x.sfs), srl: n(x.srl), infotep: n(x.infotep),
   }));
-  return agruparCosto(recibos, f.por, f.desde, f.hasta);
+  return agruparCosto(recibos, f.por, f.desde, f.hasta, minPersonas);
 }
 
 /** Empleados activos al corte (fuera honorarios), con su saldo de vacaciones aprobado. */
@@ -106,7 +105,7 @@ export async function verReporte(q: Quien, s: URLSearchParams): Promise<ReporteN
   const base = { desde: f.desde, hasta: f.hasta, detalle };
   if (f.tipo === 'costo') {
     if (!detalle && AGRUPAR_PERSONAL.includes(f.por)) throw new HttpError(403, 'Lo de cada persona solo lo ve quien calcula o aprueba la nómina.', 'por');
-    return { tipo: 'costo', ...base, costo: await costo(f) };
+    return { tipo: 'costo', ...base, costo: await costo(f, detalle ? 0 : 3) };
   }
   // Provisiones, vacaciones y vencimientos son por persona: quien solo ve Nómina recibe los totales (D5)
   if (f.tipo === 'provisiones') {

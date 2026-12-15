@@ -75,7 +75,7 @@ export function PaginaNomina() {
         <Pulso r={r} filtrar={poner} />
       </FranjaResumen>
       {error && !r && <Vacio error icono="wifi-off" titulo="No se pudo cargar la nómina" detalle={String(error)} />}
-      {f.pestana === 'empleados' && <Empleados f={f} poner={poner} editar={editar} abrir={setFicha} nuevo={() => setFicha(0)} importar={() => setImportar(true)} darBaja={darBaja} />}
+      {f.pestana === 'empleados' && <Empleados f={f} poner={poner} editar={editar} detalle={editar || permisos.aprobar} abrir={setFicha} nuevo={() => setFicha(0)} importar={() => setImportar(true)} darBaja={darBaja} />}
       {f.pestana === 'quincenas' && <Quincenas editar={editar} aprobar={permisos.aprobar} />}
       {f.pestana === 'declaraciones' && <Declaraciones />}
       {f.pestana === 'novedades' && <Novedades editar={editar} aprobar={permisos.aprobar} />}
@@ -89,7 +89,7 @@ export function PaginaNomina() {
       {f.pestana === 'parametros' && (par ? <Parametros d={par} aprobar={permisos.aprobar} categoria={<Categoria c={r?.categoria} />} />
         : errPar ? <Vacio error icono="wifi-off" titulo="No se pudieron cargar los parámetros" detalle={String(errPar)} />
         : <div className="eco-esqueleto" aria-busy="true"><i /><i /><i /></div>)}
-      <ModalFicha id={ficha} editar={editar} onCerrar={() => setFicha(null)} />
+      <ModalFicha id={ficha} editar={editar} detalle={editar || permisos.aprobar} onCerrar={() => setFicha(null)} />
       <ModalBaja e={baja} onCerrar={() => setBaja(null)} />
       <ModalSalida de={salida} onCerrar={() => setSalida(null)} onListo={verLiquidacion} />
       {editar && <ModalImportar abierto={importar} onCerrar={() => setImportar(false)} />}

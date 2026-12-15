@@ -8,7 +8,7 @@ import { HttpError } from '@/lib/http';
 import { sel, uno } from '@/lib/pg';
 import type { Peticion } from '../acceso/registro';
 import { registrarLog } from '../perfil/registro';
-import { hoyRD, puede, type Quien } from './comun';
+import { exigirDetalle, hoyRD, puede, veRecibos, type Quien } from './comun';
 import { armarEspecial } from './especiales-datos';
 import { avisosLiquidaciones, detalleGuardado } from './liquidacion-escribir';
 import { motivoNoAprobar } from './quincenas-escribir';
@@ -64,10 +64,13 @@ const RECIBOS = `SELECT r.id::int, r.empleado_id::int AS "empleadoId", coalesce(
 export async function verQuincena(q: Quien, id: number, reporte?: Peticion): Promise<DetallePeriodo> {
   const p = await uno<Fila>(`${BASE} WHERE p.id = :id`, { id });
   if (!p) throw new HttpError(404, 'Quincena no encontrada.', 'no_encontrado');
+  // D5 (nom-9): quien solo ve Nómina recibe los totales de la corrida, sin recibos ni detalle por persona
+  const detalle = veRecibos(q);
+  if (reporte && !detalle) exigirDetalle(q, true);
   // nom-7: el reporte impreso lleva salarios: cada impresión queda en la bitácora
   if (reporte) await registrarLog(q.uid, 'imprimir_corrida', 'nomina', `Imprimió el reporte de la ${nombrePeriodo(p.tipo, p.quincena, p.anio, p.etiqueta)}`, reporte, { referencia: id, estricto: true });
-  const liquidacion = p.tipo === 'liquidacion' ? await detalleGuardado(p.id) : null;
-  const especial = p.tipo === 'regalia' || p.tipo === 'bonificacion' ? (await armarEspecial({ tipo: p.tipo, anio: p.anio!, quincena: p.quincena, utilidad: p.utilidad, fuente: p.fuente, nota: p.notaUtilidad })).detalle : null;
+  const liquidacion = detalle && p.tipo === 'liquidacion' ? await detalleGuardado(p.id) : null;
+  const especial = detalle && (p.tipo === 'regalia' || p.tipo === 'bonificacion') ? (await armarEspecial({ tipo: p.tipo, anio: p.anio!, quincena: p.quincena, utilidad: p.utilidad, fuente: p.fuente, nota: p.notaUtilidad })).detalle : null;
   const recibos = await sel<ReciboFila>(`${RECIBOS} WHERE r.periodo_id = :id ORDER BY e.apellidos, e.nombres`, { id, uid: q.uid });
   const vistos = new Set<string>(), avisos: AvisoRecibo[] = [];
   for (const a of [...p.avisos, ...recibos.flatMap((r) => r.avisos)]) if (!vistos.has(a.clave)) { vistos.add(a.clave); avisos.push(a); }
@@ -79,13 +82,13 @@ export async function verQuincena(q: Quien, id: number, reporte?: Peticion): Pro
     motivo = await motivoNoAprobar(q, { id: p.id, quincena: p.quincena, estado: p.estado, calculado_por: p.calculado_id, tipo: p.tipo, anio: p.anio, etiqueta: p.etiqueta }) ?? duro?.texto ?? null;
   return {
     periodo: { ...fila(p), nota: p.nota, notaReabrir: p.notaReabrir, reabiertoPor: p.reabiertoPor, reabiertoEn: p.reabiertoEn },
-    avisos, recibos,
+    avisos, recibos: detalle ? recibos : [],
     permisos: {
       calcular: puede(q, 'puede_calcular_nomina') && p.estado === 'calculada',
       aprobar: aprobar && p.estado === 'calculada' && motivo === null,
       // quien cobra en la corrida no la reabre (quincenas-escribir lo rechaza con 403)
       reabrir: aprobar && p.estado === 'aprobada' && !recibos.some((r) => r.suyo),
-      exportar: true,
+      exportar: detalle,
       pagar: pagar && p.estado === 'aprobada' && !motivoPagar,
       banco: pagar && p.estado === 'aprobada',
       volantes: pagar && p.estado !== 'calculada',
@@ -96,6 +99,7 @@ export async function verQuincena(q: Quien, id: number, reporte?: Peticion): Pro
 }
 
 export async function verRecibo(q: Quien, id: number): Promise<ReciboDetalle> {
+  exigirDetalle(q, true);
   const r = await uno<ReciboDetalle['recibo']>(`SELECT x.*, to_char(p.quincena, 'YYYY-MM-DD') AS quincena, d.salario_mensual::float AS "salarioMensual",
       d.cotizable::float, d.gravable::float, d.afp::float, d.sfs::float, d.dependientes::float, d.afp_empleador::float AS "afpEmpleador",
       d.sfs_empleador::float AS "sfsEmpleador", d.srl::float, d.infotep::float
@@ -112,6 +116,7 @@ export async function verRecibo(q: Quien, id: number): Promise<ReciboDetalle> {
 
 /** CSV de la quincena para Excel («;» con BOM). Lleva salarios: cada descarga queda en la bitácora. */
 export async function exportarQuincena(q: Quien, id: number, p: Peticion): Promise<Response> {
+  exigirDetalle(q, true);
   const per = await uno<{ quincena: string; estado: EstadoPeriodo; tipo: PeriodoFila['tipo']; anio: number | null; etiqueta: string | null }>(`SELECT
     to_char(quincena, 'YYYY-MM-DD') AS quincena, estado, tipo, anio, etiqueta FROM nomina.periodos WHERE id = :id`, { id });
   if (!per) throw new HttpError(404, 'Quincena no encontrada.', 'no_encontrado');

@@ -22,7 +22,7 @@ const SECCIONES: { valor: Seccion; etiqueta: string; icono: string }[] = [
   { valor: 'prestamos', etiqueta: 'Préstamos y novedades', icono: 'hand-coins' }, { valor: 'vacaciones', etiqueta: 'Vacaciones', icono: 'plane' },
 ];
 
-export function ModalFicha({ id, editar, onCerrar }: { id: number | null; editar: boolean; onCerrar: () => void }) {
+export function ModalFicha({ id, editar, detalle, onCerrar }: { id: number | null; editar: boolean; detalle: boolean; onCerrar: () => void }) {
   const [actual, setActual] = useState(id);
   const [sec, setSec] = useState<Seccion>('datos');
   const [ocupado, setOcupado] = useState(false);
@@ -38,12 +38,12 @@ export function ModalFicha({ id, editar, onCerrar }: { id: number | null; editar
       </>}>
       {abierto && (nuevo
         ? <FormDatos ficha={null} setOcupado={setOcupado} alGuardar={(n) => setActual(n)} />
-        : <Contenido id={actual!} sec={sec} setSec={setSec} editar={editar} setOcupado={setOcupado} />)}
+        : <Contenido id={actual!} sec={sec} setSec={setSec} editar={editar} detalle={detalle} setOcupado={setOcupado} />)}
     </Modal>
   );
 }
 
-function Contenido({ id, sec, setSec, editar, setOcupado }: { id: number; sec: Seccion; setSec: (s: Seccion) => void; editar: boolean; setOcupado: (v: boolean) => void }) {
+function Contenido({ id, sec, setSec, editar, detalle, setOcupado }: { id: number; sec: Seccion; setSec: (s: Seccion) => void; editar: boolean; detalle: boolean; setOcupado: (v: boolean) => void }) {
   const { datos: f, error } = useConsulta(claveFicha(id), () => ficha(id));
   if (error && !f) return <Vacio error icono="circle-x" titulo="No se pudo abrir la ficha" detalle={String(error)} />;
   if (!f) return <div className="eco-esqueleto" aria-busy="true"><i /><i /><i /></div>;
@@ -59,10 +59,10 @@ function Contenido({ id, sec, setSec, editar, setOcupado }: { id: number; sec: S
         {f.medico && <span className="ck-tag">Médico: {f.medico}</span>}
       </div>
       <PestanasGoo etiqueta="Secciones de la ficha" activa={sec} onCambiar={(v) => setSec(v as Seccion)}
-        pestanas={SECCIONES.map((s) => ({ ...s, contador: s.valor === 'documentos' ? f.documentos.length || undefined
+        pestanas={SECCIONES.filter((s) => detalle || s.valor !== 'salario').map((s) => ({ ...s, contador: s.valor === 'documentos' ? f.documentos.length || undefined
           : s.valor === 'familia' ? (f.dependientes.length + f.formacion.length) || undefined : undefined }))} />
       {sec === 'datos' && <FormDatos key={`${id}-${f.datos.codigo}`} ficha={f} editar={editar} setOcupado={setOcupado} alGuardar={() => undefined} />}
-      {sec === 'salario' && <Salarios f={f} editar={editar} />}
+      {sec === 'salario' && detalle && <Salarios f={f} editar={editar} />}
       {sec === 'familia' && <Familia f={f} editar={editar} />}
       {sec === 'documentos' && <Documentos f={f} editar={editar} />}
       {sec === 'prestamos' && <PrestamosNovedades empleado={id} />}

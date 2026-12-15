@@ -10,6 +10,7 @@ vi.mock('@/lib/http', () => ({
 }));
 vi.mock('../src/modulos/nomina/comun', () => ({
   hoyRD: () => '2026-12-15', puede: (_q: unknown, x: string) => db.permisos.includes(x),
+  veDetalle: () => db.permisos.includes('puede_calcular_nomina') || db.permisos.includes('puede_aprobar_nomina'),
   validar: (s: { parse: (i: unknown) => unknown }, i: unknown) => s.parse(i),
 }));
 vi.mock('../src/modulos/nomina/ausencias-datos', () => ({ paramsVac: vi.fn(async () => ({ dias1: 14, dias5: 18, pago5: 18, escala: [6, 7, 8, 9, 10, 11, 12], subsidio: {} })) }));

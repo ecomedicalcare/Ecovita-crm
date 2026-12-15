@@ -158,6 +158,8 @@ export interface ResumenNomina {
   porDepartamento: { nombre: string; empleados: number; costo: number }[];
   porTipo: { tipo: TipoEmpleado; empleados: number }[];
   vencimientos: { empleado: string; descripcion: string; vence: string }[];
+  /** D5: cuántos vencen cuando quien consulta no ve los nombres (solo ve Nómina) */
+  vencenOcultos: number;
   categoria: SugerenciaCategoria;
 }
 

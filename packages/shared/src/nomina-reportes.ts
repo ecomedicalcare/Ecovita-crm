@@ -61,10 +61,19 @@ export function mesesEntre(desde: string, hasta: string): string[] {
 }
 
 /** Suma los recibos por grupo; costo = bruto + aportes de la clínica. Ordena de mayor a menor costo. */
-export function agruparCosto(recibos: readonly ReciboCosto[], por: AgruparCosto, desde: string, hasta: string): ReporteCosto {
+/** Nombre del grupo que junta los departamentos o centros chicos (SEG-4). */
+export const GRUPO_OTROS = 'Otros (grupos de menos de 3 personas)';
+/**
+ * Junta el costo por grupo. Con `minPersonas` (SEG-4, Carlos 15-dic-2026), los grupos con menos personas van juntos a
+ * «Otros», para que quien solo ve Nómina no deduzca el salario de una persona sola en su departamento.
+ */
+export function agruparCosto(recibos: readonly ReciboCosto[], por: AgruparCosto, desde: string, hasta: string, minPersonas = 0): ReporteCosto {
   const meses = mesesEntre(desde, hasta), mapa = new Map<string, ReturnType<typeof vacia>>(), tot = vacia('total', 'Total');
+  const gente = new Map<string, Set<number>>();
+  for (const r of recibos) { const k = grupo(r, por)[0]; gente.set(k, (gente.get(k) ?? new Set()).add(r.empleadoId)); }
   for (const r of recibos) {
-    const [k, n] = grupo(r, por);
+    const chico = (gente.get(grupo(r, por)[0])?.size ?? 0) < minPersonas;
+    const [k, n] = chico ? ['otros', GRUPO_OTROS] : grupo(r, por);
     const g = mapa.get(k) ?? vacia(k, n);
     mapa.set(k, g);
     for (const f of [g, tot]) {

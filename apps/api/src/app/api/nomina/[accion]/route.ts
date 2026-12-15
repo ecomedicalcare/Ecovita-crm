@@ -10,7 +10,7 @@ import { eliminarEstructura, guardarCargo, guardarCentro, guardarDepartamento } 
 import { importarEmpleados } from '@/modulos/nomina/importar';
 import { parametros } from '@/modulos/nomina/leer';
 import { confirmarCategoria, resumen, sugerencia } from '@/modulos/nomina/resumen';
-import { exigirEditar } from '@/modulos/nomina/comun';
+import { exigirDetalle, exigirEditar } from '@/modulos/nomina/comun';
 import { catalogoNomina, guardarConcepto, listarConceptos } from '@/modulos/nomina/conceptos';
 import { guardarNovedad, listarNovedades, quitarNovedad, revisarNovedades } from '@/modulos/nomina/novedades';
 import { abonar, desembolsar } from '@/modulos/nomina/prestamos-dinero';
@@ -44,13 +44,13 @@ export const GET = conAuth<P>('puede_ver_nomina', async (req, ctx, { accion }) =
   const q = { uid: ctx.usuarioId, claims: ctx.claims };
   const r: Record<string, () => Promise<unknown>> = {
     parametros: () => parametros(), resumen: () => resumen(q), categoria: () => sugerencia(q),
-    empleados: () => listarEmpleados(s), empleado: () => fichaEmpleado(Number(s.get('id')) || 0),
+    empleados: () => listarEmpleados(q, s), empleado: () => fichaEmpleado(q, Number(s.get('id')) || 0),
     estructura: () => estructura(), enlaces: () => enlaces(),
     conceptos: () => listarConceptos(), novedades: () => listarNovedades(q, s), prestamos: () => listarPrestamos(q, s),
     prestamo: () => verPrestamo(q, Number(s.get('id')) || 0), tope: () => { exigirEditar(q); return topeEmpleado(Number(s.get('empleado')) || 0); },
     'resumen-novedades': () => resumenNovedades(), catalogo: () => catalogoNomina(q),
     quincenas: () => listarQuincenas(), quincena: () => verQuincena(q, Number(s.get('id')) || 0, s.get('reporte') === '1' ? peticionDe(req) : undefined),
-    'regalia-estimada': () => regaliaEstimada(Number(s.get('empleado')) || 0),
+    'regalia-estimada': () => { exigirDetalle(q); return regaliaEstimada(Number(s.get('empleado')) || 0); },
     utilidad: () => { exigirEditar(q); return utilidadContable(Number(s.get('anio')) || 0).then((utilidad) => ({ utilidad })); },
     recibo: () => verRecibo(q, Number(s.get('id')) || 0), 'exportar-quincena': () => exportarQuincena(q, Number(s.get('id')) || 0, peticionDe(req)),
     'banco-config': () => verConfigBanco(q),

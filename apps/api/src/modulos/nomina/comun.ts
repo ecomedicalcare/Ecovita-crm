@@ -12,6 +12,16 @@ import { HttpError } from '@/lib/http';
 export interface Quien { uid: number; claims: AccessClaims }
 export const puede = (q: Quien, x: PermisoPedido) => tienePermiso(q.claims.permisos, q.claims.rol, x);
 
+/**
+ * D5 (nom-9, Carlos 15-dic-2026): lo de cada persona (salarios, recibos, vencimientos) solo lo ve quien calcula o aprueba.
+ * Los recibos los ve además quien paga, porque paga uno por uno. Quien solo ve Nómina recibe los totales.
+ */
+export const veDetalle = (q: Quien) => puede(q, 'puede_calcular_nomina') || puede(q, 'puede_aprobar_nomina');
+export const veRecibos = (q: Quien) => veDetalle(q) || puede(q, 'puede_pagar_nomina');
+export function exigirDetalle(q: Quien, recibos = false) {
+  if (!(recibos ? veRecibos(q) : veDetalle(q))) throw new HttpError(403, 'Lo de cada persona solo lo ve quien calcula, aprueba o paga la nómina.', 'sin_permiso');
+}
+
 export function exigir(q: Quien, x: PermisoPedido, msg: string) {
   if (!puede(q, x)) throw new HttpError(403, msg, 'sin_permiso');
 }

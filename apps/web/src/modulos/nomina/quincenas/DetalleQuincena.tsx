@@ -71,7 +71,8 @@ export function DetalleQuincena({ id, editar, aprobar, volver }: { id: number; e
           {d.motivo && p.estado === 'calculada' && aprobar && <b>{d.motivo}</b>}{d.motivoPagar && <b>{d.motivoPagar}</b>}
         </p>
       </div>
-      <Tabla etiqueta={`Recibos de la ${p.nombre}`} cols={colAcciones(1 + (conPago ? 1 : 0) + (pagables.length ? 1 : 0))} cabeceras={['Empleado', { texto: 'Bruto', num: true }, { texto: 'TSS', num: true },
+      {/* D5 (nom-9): quien solo ve Nómina recibe los totales, sin los recibos de cada persona */}
+      {!d.permisos.exportar ? <p className={APOYO}>Los recibos de cada persona solo los ve quien calcula, aprueba o paga la nómina.</p> : <Tabla etiqueta={`Recibos de la ${p.nombre}`} cols={colAcciones(1 + (conPago ? 1 : 0) + (pagables.length ? 1 : 0))} cabeceras={['Empleado', { texto: 'Bruto', num: true }, { texto: 'TSS', num: true },
         { texto: 'ISR', num: true }, { texto: 'Otros', num: true }, { texto: 'Neto', num: true }]}
         seleccion={pagables.length ? { todos, parcial: !todos && sel.length > 0, alternar: () => setSel(todos ? [] : pagables.map((r) => r.id)) } : undefined}>
         {d.recibos.map((r) => (
@@ -91,7 +92,7 @@ export function DetalleQuincena({ id, editar, aprobar, volver }: { id: number; e
                 onClick={() => void imprimirVolante(r.id).catch((x: Error) => toast('error', x.message))} />}
               {pagables.includes(r) && <BotonIcono icono="hand-coins" etiqueta={`Pagar a ${r.nombre}`} onClick={() => setPagar([r])} />}</div>
           </div>))}
-      </Tabla>
+      </Tabla>}
       {d.especial?.regalia && <BaseRegalia anio={d.especial.anio} filas={d.especial.regalia} editar={editar && p.estado === 'calculada'} />}
       {d.especial?.bonificacion && <RepartoBonificacion anio={d.especial.anio} b={d.especial.bonificacion} />}
       {d.liquidacion && <DesgloseLiquidacion l={d.liquidacion} pagada={p.estado === 'pagada'} />}
@@ -144,8 +145,8 @@ function Acciones({ d, editar, aprobar, pagar, bonificacion, liquidacion }: { d:
     ...(d.permisos.banco ? [{ ico: 'landmark', txt: 'Archivo para el banco', fn: banco }] : []),
     ...(d.permisos.volantes ? [{ ico: 'mail', txt: 'Enviar los volantes por correo', fn: () => void volantes() }] : []),
     ...liquidacion,
-    ...(especial && !liq ? [{ ico: 'printer', txt: 'Imprimir el reporte', fn: () => void imprimirReporte(p.id).catch((x: Error) => toast('error', x.message)) }] : []),
-    { ico: 'file-spreadsheet', txt: 'Exportar a Excel', fn: exportar },
+    ...(especial && !liq && d.permisos.exportar ? [{ ico: 'printer', txt: 'Imprimir el reporte', fn: () => void imprimirReporte(p.id).catch((x: Error) => toast('error', x.message)) }] : []),
+    ...(d.permisos.exportar ? [{ ico: 'file-spreadsheet', txt: 'Exportar a Excel', fn: exportar }] : []),
   ];
   return (
     <AccionesCabecera celular={[]} mas={mas}>

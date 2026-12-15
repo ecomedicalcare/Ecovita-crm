@@ -7,7 +7,7 @@ import { cfgTexto } from '../acceso/config';
 import { enviarCorreo, urlApp } from '../acceso/correo';
 import type { Peticion } from '../acceso/registro';
 import { registrarLog } from '../perfil/registro';
-import { exigir, validar, type Quien } from './comun';
+import { exigir, exigirDetalle, validar, type Quien } from './comun';
 
 /**
  * Volante de pago (nom-4, D2–D3): media carta para imprimir desde Nómina y, por correo, un enlace firmado de un solo
@@ -79,6 +79,7 @@ export async function datosVolante(id: number, c?: Cliente): Promise<VolanteDato
 
 /** Volante para imprimir desde Nómina: lleva el salario, así que queda en la bitácora (o no sale, SEG-7). */
 export async function verVolante(q: Quien, id: number, p: Peticion): Promise<VolanteDatos> {
+  exigirDetalle(q, true);
   const d = await datosVolante(id);
   await registrarLog(
     q.uid,
