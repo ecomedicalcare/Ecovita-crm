@@ -35,22 +35,28 @@ export async function quincenasMes(mes: string) {
   );
   return r ?? { n: 0, sin: 0 };
 }
-/** Por qué todavía no se puede declarar el mes, o null. */
+/** Por qué todavía no se puede declarar el mes, o null. FIN-1 (nom-9): el mes se declara con sus dos quincenas aprobadas. */
 export function motivoMes(q: { n: number; sin: number }) {
   if (!q.n) return 'No hay quincenas calculadas en este mes.';
+  if (q.n < 2) return 'Falta la 2.ª quincena del mes: calcúlala y apruébala antes de declarar.';
   if (q.sin) return 'Aprueba las quincenas del mes antes de declarar.';
   return null;
 }
 
 const PERSONA = `e.codigo, e.documento, e.nss, e.nombres, e.apellidos, e.sexo, to_char(e.nacimiento, 'YYYY-MM-DD') AS nacimiento`;
 
-/** Lo de cada empleado en el mes (las dos quincenas aprobadas o pagadas sumadas). */
+/**
+ * Lo de cada empleado en el mes (las dos quincenas aprobadas o pagadas sumadas). FIN-2 (nom-9): el INFOTEP incluye el
+ * 0,5 % que se le descuenta al empleado sobre la bonificación (línea `infotep_bonificacion`), para que se declare y se
+ * pague con la TSS y la cuenta «INFOTEP por pagar» quede en cero.
+ */
 export async function resumenMes(mes: string) {
   return sel<EmpleadoDecl & { tss: number; infotep: number }>(
     `SELECT ${PERSONA}, sum(r.cotizable)::float AS cotizable, sum(r.gravable)::float AS gravable, sum(r.bruto)::float AS bruto,
       sum(r.isr)::float AS isr, max(r.salario_mensual)::float AS salario,
-      sum(r.afp + r.sfs + r.dependientes + r.afp_empleador + r.sfs_empleador + r.srl)::float AS tss, sum(r.infotep)::float AS infotep
+      sum(r.afp + r.sfs + r.dependientes + r.afp_empleador + r.sfs_empleador + r.srl)::float AS tss, sum(r.infotep + coalesce(ib.m, 0))::float AS infotep
     FROM nomina.recibos r JOIN nomina.periodos p ON p.id = r.periodo_id JOIN nomina.empleados e ON e.id = r.empleado_id
+    LEFT JOIN (SELECT recibo_id, sum(monto) AS m FROM nomina.recibo_lineas WHERE clave = 'infotep_bonificacion' GROUP BY recibo_id) ib ON ib.recibo_id = r.id
     WHERE p.quincena BETWEEN :mes::date AND ${finDeMes} AND p.estado IN ('aprobada', 'pagada')
     GROUP BY e.id ORDER BY e.apellidos, e.nombres`,
     { mes },

@@ -286,7 +286,8 @@ SELECT l.id, l.empleado_id, 'anulada', e.estado FROM nomina.liquidaciones l JOIN
  WHERE l.deleted_at IS NOT NULL AND e.estado <> 'activo' AND NOT EXISTS (SELECT 1 FROM nomina.liquidaciones x WHERE x.empleado_id = l.empleado_id AND x.deleted_at IS NULL);
 \echo C103 nom IR-3 o TSS presentado (TSS + INFOTEP) que ya no coincide con lo retenido en el mes
 SELECT d.tipo, d.periodo, d.monto, x.monto hoy FROM nomina.declaraciones d, LATERAL (SELECT coalesce(sum(CASE WHEN d.tipo = 'ir3' THEN r.isr
-    ELSE r.afp + r.sfs + r.dependientes + r.afp_empleador + r.sfs_empleador + r.srl + r.infotep END), 0) monto
+    ELSE r.afp + r.sfs + r.dependientes + r.afp_empleador + r.sfs_empleador + r.srl + r.infotep
+      + coalesce((SELECT sum(l.monto) FROM nomina.recibo_lineas l WHERE l.recibo_id = r.id AND l.clave = 'infotep_bonificacion'), 0) END), 0) monto
   FROM nomina.recibos r JOIN nomina.periodos p ON p.id = r.periodo_id
   WHERE p.estado IN ('aprobada', 'pagada') AND p.quincena BETWEEN d.periodo AND (d.periodo + interval '1 month - 1 day')::date) x
  WHERE d.tipo IN ('ir3', 'tss_am') AND d.estado <> 'exportada' AND abs(d.monto - x.monto) > 0.005;
