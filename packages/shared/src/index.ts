@@ -108,6 +108,7 @@ export * from './nomina-regalia.js';
 export * from './nomina-bonificacion.js';
 export * from './nomina-liquidacion.js';
 export * from './nomina-liquidacion-recibo.js';
+export * from './nomina-reportes.js';
 export * from './nomina-volante.js';
 export * from './nomina-banco.js';
 export * from './nomina-banco-fabrica.js';

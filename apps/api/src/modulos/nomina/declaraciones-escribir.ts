@@ -105,6 +105,15 @@ export async function presentarDecl(q: Quien, i: unknown, p: Peticion) {
     const emp = await resumenMes(d.periodo);
     await anotar('ir3', d.periodo, totalesMes(emp).isr, emp.length, null, q.uid);
   }
+  if (d.tipo === 'tss_am') {
+    // FIN-1 (nom-9): si algo del mes cambió después de bajar el archivo, lo presentado no cuadraría con lo retenido
+    const no = motivoMes(await quincenasMes(d.periodo));
+    if (no) throw new HttpError(409, no, 'quincenas');
+    const t = totalesMes(await resumenMes(d.periodo));
+    const g = await uno<{ monto: number }>(`SELECT monto::float FROM nomina.declaraciones WHERE tipo = 'tss_am' AND periodo = :p AND deleted_at IS NULL`, { p: d.periodo });
+    if (g && Math.abs(g.monto - Math.round((t.tss + t.infotep) * 100) / 100) > 0.005)
+      throw new HttpError(409, 'Lo retenido del mes cambió desde que bajaste el archivo: bájalo de nuevo y súbelo al SUIR+.', 'cambio');
+  }
   const r = await uno<{ id: number }>(
     `UPDATE nomina.declaraciones SET estado = 'presentada', confirmacion = :c, presentada_en = :f, presentada_por = :u
     WHERE tipo = :t AND periodo = :p AND deleted_at IS NULL AND estado = 'exportada' AND exportada_en IS NOT NULL RETURNING id::int`,

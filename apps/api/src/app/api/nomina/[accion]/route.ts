@@ -10,7 +10,7 @@ import { eliminarEstructura, guardarCargo, guardarCentro, guardarDepartamento } 
 import { importarEmpleados } from '@/modulos/nomina/importar';
 import { parametros } from '@/modulos/nomina/leer';
 import { confirmarCategoria, resumen, sugerencia } from '@/modulos/nomina/resumen';
-import { exigirEditar } from '@/modulos/nomina/comun';
+import { exigirDetalle, exigirEditar } from '@/modulos/nomina/comun';
 import { catalogoNomina, guardarConcepto, listarConceptos } from '@/modulos/nomina/conceptos';
 import { guardarNovedad, listarNovedades, quitarNovedad, revisarNovedades } from '@/modulos/nomina/novedades';
 import { abonar, desembolsar } from '@/modulos/nomina/prestamos-dinero';
@@ -28,6 +28,8 @@ import { anularAusencia, cobrarSubsidio, guardarAusencia, quitarAusencia, revisa
 import { citasAusencia, contarDias, listarAusencias, mesAusencias, saldoAusencias } from '@/modulos/nomina/ausencias-leer';
 import { enviarVolantes, verVolante } from '@/modulos/nomina/quincenas-volante';
 import { exportarQuincena, listarQuincenas, verQuincena, verRecibo } from '@/modulos/nomina/quincenas-leer';
+import { verReporte } from '@/modulos/nomina/reportes';
+import { exportarReporte, reporteParaImprimir } from '@/modulos/nomina/reportes-exportar';
 import { ajustarBaseRegalia, calcularEspecial, quitarAjusteRegalia, regaliaEstimada } from '@/modulos/nomina/especiales-escribir';
 import { utilidadContable } from '@/modulos/nomina/especiales-datos';
 import { anularLiquidacion, comunicadaDgt, guardarSalida, recalcularLiquidacion } from '@/modulos/nomina/liquidacion-escribir';
@@ -42,22 +44,23 @@ export const GET = conAuth<P>('puede_ver_nomina', async (req, ctx, { accion }) =
   const q = { uid: ctx.usuarioId, claims: ctx.claims };
   const r: Record<string, () => Promise<unknown>> = {
     parametros: () => parametros(), resumen: () => resumen(q), categoria: () => sugerencia(q),
-    empleados: () => listarEmpleados(s), empleado: () => fichaEmpleado(Number(s.get('id')) || 0),
+    empleados: () => listarEmpleados(q, s), empleado: () => fichaEmpleado(q, Number(s.get('id')) || 0),
     estructura: () => estructura(), enlaces: () => enlaces(),
     conceptos: () => listarConceptos(), novedades: () => listarNovedades(q, s), prestamos: () => listarPrestamos(q, s),
     prestamo: () => verPrestamo(q, Number(s.get('id')) || 0), tope: () => { exigirEditar(q); return topeEmpleado(Number(s.get('empleado')) || 0); },
     'resumen-novedades': () => resumenNovedades(), catalogo: () => catalogoNomina(q),
     quincenas: () => listarQuincenas(), quincena: () => verQuincena(q, Number(s.get('id')) || 0, s.get('reporte') === '1' ? peticionDe(req) : undefined),
-    'regalia-estimada': () => regaliaEstimada(Number(s.get('empleado')) || 0),
+    'regalia-estimada': () => { exigirDetalle(q); return regaliaEstimada(Number(s.get('empleado')) || 0); },
     utilidad: () => { exigirEditar(q); return utilidadContable(Number(s.get('anio')) || 0).then((utilidad) => ({ utilidad })); },
     recibo: () => verRecibo(q, Number(s.get('id')) || 0), 'exportar-quincena': () => exportarQuincena(q, Number(s.get('id')) || 0, peticionDe(req)),
     'banco-config': () => verConfigBanco(q),
     declaraciones: () => verDeclaraciones(q, s), 'decl-config': () => verConfigDecl(q), 'decl-archivo': () => exportarDecl(q, s, peticionDe(req)),
     ausencias: () => listarAusencias(q, s), 'ausencias-mes': () => mesAusencias(q, s), 'ausencia-saldo': () => saldoAusencias(Number(s.get('empleado')) || 0),
-    'ausencia-dias': () => contarDias(s), 'ausencia-citas': () => citasAusencia(Number(s.get('id')) || 0),
+    'ausencia-dias': () => contarDias(s), 'ausencia-citas': () => citasAusencia(q, Number(s.get('id')) || 0),
     volante: () => verVolante(q, Number(s.get('id')) || 0, peticionDe(req)),
     'exportar-banco': () => exportarBanco(q, Number(s.get('id')) || 0, peticionDe(req)),
     documento: () => verDocumento(q, Number(s.get('id')) || 0, s.get('descargar') === '1', peticionDe(req)),
+    reporte: () => (s.get('imprimir') === '1' ? reporteParaImprimir(q, s, peticionDe(req)) : verReporte(q, s)), 'exportar-reporte': () => exportarReporte(q, s, peticionDe(req)),
   };
   const hacer = Object.hasOwn(r, accion) ? r[accion] : undefined;
   if (!hacer) throw new HttpError(404, 'Acción no reconocida.', 'accion');

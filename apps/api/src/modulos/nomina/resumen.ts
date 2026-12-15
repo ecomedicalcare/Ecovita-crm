@@ -1,9 +1,9 @@
-import { clasificarEmpresa, umbralesVigentes, type CategoriaEmpresa, type ResumenNomina, type SugerenciaCategoria, type TipoEmpleado } from '@ecovita/shared';
+import { GRUPO_OTROS, clasificarEmpresa, umbralesVigentes, type CategoriaEmpresa, type ResumenNomina, type SugerenciaCategoria, type TipoEmpleado } from '@ecovita/shared';
 import { HttpError } from '@/lib/http';
 import { ej, sel, uno } from '@/lib/pg';
 import type { Peticion } from '../acceso/registro';
 import { registrarLog } from '../perfil/registro';
-import { exigir, hoyRD, puede, type Quien } from './comun';
+import { exigir, hoyRD, puede, veDetalle, type Quien } from './comun';
 import { SALARIO_HOY } from './empleados-leer';
 import { parametros } from './leer';
 
@@ -49,6 +49,13 @@ export async function confirmarCategoria(q: Quien, p: Peticion) {
   return { mensaje: 'Tamaño de la empresa confirmado.' };
 }
 
+function juntarChicos(dep: ResumenNomina['porDepartamento']): ResumenNomina['porDepartamento'] {
+  const chicos = dep.filter((d) => d.empleados < 3);
+  if (!chicos.length) return dep;
+  const otros = { nombre: GRUPO_OTROS, empleados: chicos.reduce((a, d) => a + d.empleados, 0), costo: Math.round(chicos.reduce((a, d) => a + d.costo, 0) * 100) / 100 };
+  return [...dep.filter((d) => d.empleados >= 3), otros].sort((a, b) => b.costo - a.costo);
+}
+
 export async function resumen(q: Quien): Promise<ResumenNomina> {
   const hoy = hoyRD(), mes = `${hoy.slice(0, 7)}-01`;
   const [c, dep, tipos, venc, categoria] = await Promise.all([
@@ -72,8 +79,11 @@ export async function resumen(q: Quien): Promise<ResumenNomina> {
       ORDER BY f.vence LIMIT 20`, { hoy }),
     sugerencia(q),
   ]);
+  // D5 y SEG-4 (nom-9): quien solo ve Nómina no recibe nombres y los departamentos de menos de 3 personas van juntos
+  const detalle = veDetalle(q);
   return {
     activos: c?.activos ?? 0, altasMes: c?.altas ?? 0, bajasMes: c?.bajas ?? 0, costoMensual: Math.round((c?.costo ?? 0) * 100) / 100,
-    sinSalario: c?.sin ?? 0, porDepartamento: dep, porTipo: tipos, vencimientos: venc, categoria,
+    sinSalario: c?.sin ?? 0, porDepartamento: detalle ? dep : juntarChicos(dep), porTipo: tipos,
+    vencimientos: detalle ? venc : [], vencenOcultos: detalle ? 0 : venc.length, categoria,
   };
 }

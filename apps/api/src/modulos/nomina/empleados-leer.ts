@@ -3,7 +3,7 @@ import type {
 } from '@ecovita/shared';
 import { HttpError } from '@/lib/http';
 import { sel, uno } from '@/lib/pg';
-import { hoyRD } from './comun';
+import { hoyRD, veDetalle, type Quien } from './comun';
 
 /**
  * Lecturas de empleados (nom-1): lista paginada con filtros, ficha completa, estructura y opciones para enlazar con
@@ -16,7 +16,8 @@ export const SALARIO_HOY = `(SELECT s.monto FROM nomina.salarios s WHERE s.emple
   AND s.vigente_desde <= :hoy::date ORDER BY s.vigente_desde DESC LIMIT 1)`;
 const TIPOS = new Set(['fijo', 'temporal', 'por_obra', 'medico_asalariado', 'honorarios']);
 
-export async function listarEmpleados(s: URLSearchParams): Promise<ListaEmpleadosNomina> {
+export async function listarEmpleados(q0: Quien, s: URLSearchParams): Promise<ListaEmpleadosNomina> {
+  const detalle = veDetalle(q0); // D5: el salario de cada persona, solo quien calcula o aprueba
   const q = (s.get('q') ?? '').trim().slice(0, 80), estado = s.get('estado') ?? 'activo', tipo = s.get('tipo') ?? '';
   const dep = Number(s.get('dep')) || 0, pag = Math.max(1, Number(s.get('p')) || 1);
   const w = ['e.deleted_at IS NULL'];
@@ -37,10 +38,10 @@ export async function listarEmpleados(s: URLSearchParams): Promise<ListaEmpleado
       WHERE ${w.join(' AND ')} ORDER BY e.apellidos, e.nombres LIMIT :lim OFFSET :off`, r),
     uno<{ n: number }>(`SELECT count(*)::int AS n FROM nomina.empleados e WHERE ${w.join(' AND ')}`, r),
   ]);
-  return { filas: filas.map((f) => ({ ...f, salario: f.salario === null ? null : Number(f.salario) })), total: t?.n ?? 0, porPagina: POR_PAGINA };
+  return { filas: filas.map((f) => ({ ...f, salario: f.salario === null || !detalle ? null : Number(f.salario) })), total: t?.n ?? 0, porPagina: POR_PAGINA };
 }
 
-export async function fichaEmpleado(id: number): Promise<FichaEmpleado> {
+export async function fichaEmpleado(q: Quien, id: number): Promise<FichaEmpleado> {
   const e = await uno<Record<string, unknown> & { tipo: TipoEmpleado; ultimos4: string | null; usuario: string; medico: string; liquidacion: unknown }>(
     `SELECT e.id::int, e.codigo, e.nombres, e.apellidos, e.documento, e.sexo, ${F('e.nacimiento')} AS nacimiento,
         coalesce(e.telefono, '') AS telefono, coalesce(e.correo, '') AS correo, coalesce(e.direccion, '') AS direccion,
@@ -76,7 +77,8 @@ export async function fichaEmpleado(id: number): Promise<FichaEmpleado> {
   return {
     datos: datos as FichaEmpleado['datos'], cuenta: ultimos4 ? `•••• ${ultimos4}` : null, usuario, medico,
     liquidacion: (liquidacion as FichaEmpleado['liquidacion']) ?? null,
-    salarios: salarios.map((s) => ({ ...s, monto: Number(s.monto) })), dependientes, formacion, documentos,
+    // D5: el historial de salarios, solo quien calcula o aprueba
+    salarios: veDetalle(q) ? salarios.map((s) => ({ ...s, monto: Number(s.monto) })) : [], dependientes, formacion, documentos,
   };
 }
 

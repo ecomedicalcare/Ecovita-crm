@@ -9,6 +9,7 @@ import type {
   EmpleadoEntrada, EnlacesNomina, EstructuraNomina, FichaEmpleado, FiltrosEmpleadosNom, FilaEmpleado, ListaEmpleadosNomina,
   ParametrosNomina, ResultadoImportacion, ResumenNomina, CatalogoNomina, ConceptoNomina, ListaNovedades, ListaPrestamos,
   PrestamoDetalle, ResumenNovedades, TopeEmpleado, ListaPeriodos, DetallePeriodo, ReciboDetalle, FilaRegalia, TipoEspecial,
+  AgruparCosto, ReporteNomina, TipoReporteNom,
 } from '@ecovita/shared';
 import { api, descargarArchivo } from '@/lib/api';
 import { invalidar } from '@/lib/consulta';
@@ -165,3 +166,11 @@ export const revisarAusencias = (ids: number[], decision: 'aprobar' | 'rechazar'
 export const anularAusencia = (id: number, nota: string) => escribir('anular-ausencia', { id, nota });
 export const quitarAusencia = (id: number) => escribir('quitar-ausencia', { id });
 export const cobroSubsidio = (d: { id: number; monto: number; fecha: string }) => escribir('cobro-subsidio', d);
+
+// nom-9 · Reportes (D1, D5, D7): la misma consulta sirve a la pestaña de Nómina y al módulo Reportes
+export type FiltroRepNom = { tipo: TipoReporteNom; desde: string; hasta: string; por: AgruparCosto };
+const qRep = (f: FiltroRepNom) => new URLSearchParams({ tipo: f.tipo, desde: f.desde, hasta: f.hasta, por: f.por }).toString();
+export const claveReporteNom = (f: FiltroRepNom) => `/api/nomina/reporte?${qRep(f)}`;
+export const reporteNom = (f: FiltroRepNom) => api<ReporteNomina>(claveReporteNom(f));
+export const imprimirReporteNomDatos = (f: FiltroRepNom) => api<ReporteNomina>(`/api/nomina/reporte?${qRep(f)}&imprimir=1`, { cache: 'no-store' });
+export const exportarReporteNom = (f: FiltroRepNom) => descargarArchivo(`/api/nomina/exportar-reporte?${qRep(f)}`, `nomina-${f.tipo}-${f.hasta}.csv`);

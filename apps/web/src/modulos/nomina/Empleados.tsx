@@ -10,10 +10,12 @@ import { dia } from './textos';
  * Pestaña Empleados (nom-1): la tabla del kit con cargo, tipo, ingreso y salario vigente; búsqueda, filtro por tipo y
  * departamento, y las acciones de cada fila (ficha, baja, reingreso, eliminar). Las cifras de arriba filtran por estado.
  */
+// D5 (nom-9): la columna del salario solo para quien calcula o aprueba
 const COLS = 'minmax(14rem, 2fr) minmax(10rem, 1.2fr) minmax(8rem, .9fr) minmax(7rem, .7fr) minmax(8rem, .8fr) 5.5rem';
+const COLS_SIN = 'minmax(14rem, 2fr) minmax(10rem, 1.2fr) minmax(8rem, .9fr) minmax(7rem, .7fr) 5.5rem';
 
-export function Empleados({ f, poner, editar, abrir, nuevo, importar, darBaja }: {
-  f: FiltrosEmpleadosNom; poner: (x: Partial<FiltrosEmpleadosNom>) => void; editar: boolean;
+export function Empleados({ f, poner, editar, detalle, abrir, nuevo, importar, darBaja }: {
+  f: FiltrosEmpleadosNom; poner: (x: Partial<FiltrosEmpleadosNom>) => void; editar: boolean; detalle: boolean;
   abrir: (id: number) => void; nuevo: () => void; importar: () => void; darBaja: (e: EmpleadoNomFila) => void;
 }) {
   const [q, setQ] = useState(f.q);
@@ -53,7 +55,7 @@ export function Empleados({ f, poner, editar, abrir, nuevo, importar, darBaja }:
             detalle={hay ? 'Cambia la búsqueda o quita los filtros.' : 'Agrega a cada persona que trabaja en el centro, también a los socios que cobran salario.'}
             extra={!hay && editar && f.estado !== 'baja' ? <Boton variante="primary" tamano="sm" icono="user-round-plus" onClick={nuevo}>Nuevo empleado</Boton> : undefined} />
         : <>
-          <Tabla etiqueta="Empleados" cols={COLS} cabeceras={['Empleado', 'Cargo y departamento', 'Tipo', 'Ingreso', { texto: 'Salario', num: true }]}>
+          <Tabla etiqueta="Empleados" cols={detalle ? COLS : COLS_SIN} cabeceras={['Empleado', 'Cargo y departamento', 'Tipo', 'Ingreso', ...(detalle ? [{ texto: 'Salario', num: true }] : [])]}>
             {l.filas.map((e) => (
               <div key={e.id} role="row" className="ck-fila">
                 <div className="ck-fila__main ck-rec" role="cell"><span className={INICIALES}>{iniciales(e.nombre)}</span>
@@ -65,7 +67,7 @@ export function Empleados({ f, poner, editar, abrir, nuevo, importar, darBaja }:
                 <Celda etiqueta="Cargo y departamento"><b className="font-semibold">{e.cargo || 'Sin cargo'}</b>{e.departamento && <small>{e.departamento}</small>}</Celda>
                 <Celda etiqueta="Tipo">{nombreDe(TIPOS_EMPLEADO, e.tipo)}</Celda>
                 <Celda etiqueta="Ingreso"><span className="tabular-nums">{dia(e.ingreso)}</span></Celda>
-                <Celda etiqueta="Salario" num>{e.salario === null ? <span className="ck-tag ck-tag--warn">Sin salario</span> : <b className="tabular-nums">{money(e.salario)}</b>}</Celda>
+                {detalle && <Celda etiqueta="Salario" num>{e.salario === null ? <span className="ck-tag ck-tag--warn">Sin salario</span> : <b className="tabular-nums">{money(e.salario)}</b>}</Celda>}
                 <div className="ck-fila__acts" role="cell">
                   <BotonIcono icono="id-card" etiqueta={`Ficha de ${e.nombre}`} onClick={() => abrir(e.id)} />
                   {editar && <BotonIcono icono="ellipsis-vertical" etiqueta="Más acciones" onClick={(x) => abrirMenu(x.currentTarget, [

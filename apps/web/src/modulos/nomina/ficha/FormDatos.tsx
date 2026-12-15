@@ -71,7 +71,7 @@ export function FormDatos({ ficha, alGuardar, setOcupado, editar = true }: { fic
         <Campo etiqueta="Dirección" ancho>{txt('direccion', 300)}</Campo>
         <Campo etiqueta="NSS (seguridad social)">{txt('nss', 30)}</Campo>
       </div>
-      <h3 className={TITULO}><Icono n="briefcase-business" /> Puesto</h3>
+      <h3 className={TITULO}><Icono n="briefcase" /> Puesto</h3>
       <div className={CAMPOS}>
         <Campo etiqueta="Tipo de empleado"><select className="ck-select w-full" value={f.tipo} onChange={(e) => pon({ tipo: e.target.value as EmpleadoEntrada['tipo'] })}>
           {TIPOS_EMPLEADO.map(([k, n]) => <option key={k} value={k}>{n}</option>)}</select></Campo>
@@ -104,7 +104,7 @@ export function FormDatos({ ficha, alGuardar, setOcupado, editar = true }: { fic
           <input className="ck-input tabular-nums" inputMode="numeric" autoComplete="off" maxLength={30} value={f.cuenta ?? ''}
             placeholder={ficha?.cuenta ? 'Escribe solo para cambiarla' : undefined} onChange={(e) => pon({ cuenta: e.target.value })} /></Campo>
       </div>
-      <h3 className={TITULO}><Icono n="phone-call" /> Contacto de emergencia</h3>
+      <h3 className={TITULO}><Icono n="phone" /> Contacto de emergencia</h3>
       <div className={CAMPOS}>
         <Campo etiqueta="Nombre">{txt('emergencia_nombre')}</Campo>
         <Campo etiqueta="Teléfono">{txt('emergencia_telefono', 40, 'tel')}</Campo>

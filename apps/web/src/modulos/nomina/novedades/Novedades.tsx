@@ -74,7 +74,7 @@ export function Novedades({ editar, aprobar }: { editar: boolean; aprobar: boole
                 <Celda etiqueta="Estado"><EstadoNov e={n.estado} />{n.nota_estado && <small>{n.nota_estado}</small>}</Celda>
                 <div className="ck-fila__acts" role="cell">
                   {puedo && <BotonIcono icono="check" etiqueta={`Aprobar la novedad de ${n.empleado}`} onClick={() => void revisar([n.id], 'aprobar')} />}
-                  {editar && n.estado === 'pendiente' && <BotonIcono icono="ellipsis-vertical" etiqueta="Más acciones" onClick={(x) => abrirMenu(x.currentTarget, [
+                  {editar && n.estado === 'pendiente' && !n.suya && <BotonIcono icono="ellipsis-vertical" etiqueta="Más acciones" onClick={(x) => abrirMenu(x.currentTarget, [
                     { ico: 'pencil', txt: 'Editar', fn: () => setForm(n) },
                     ...(puedo ? [{ ico: 'x', txt: 'Rechazar', fn: () => void revisar([n.id], 'rechazar') }] : []),
                     { ico: 'trash-2', txt: 'Quitar', danger: true, fn: () => void quitar(n) },

@@ -1,7 +1,8 @@
 import { useState } from 'react';
 import { titulo, type DetallePeriodo, type ReciboFila } from '@ecovita/shared';
-import { AccionesCabecera, Boton, BotonIcono, Celda, Icono, Marca, Tabla, Vacio, confirmar, money, nf, toast } from '@/kit';
+import { AccionesCabecera, Boton, BotonIcono, Celda, Marca, Tabla, Vacio, confirmar, money, nf, toast } from '@/kit';
 import { useConsulta } from '@/lib/consulta';
+import { Aviso } from '@/components/ecognia/Bloques';
 import { aprobarQuincena, calcularEspecial, calcularQuincena, claveQuincena, enviarVolantes, exportarBanco, exportarQuincena, quincena, reabrirQuincena, recalcularLiquidacion } from '../api';
 import { ModalSalida, type SalidaDe } from '../ModalSalida';
 import { DesgloseLiquidacion } from './DesgloseLiquidacion';
@@ -55,23 +56,23 @@ export function DetalleQuincena({ id, editar, aprobar, volver }: { id: number; e
           liquidacion={itemsLiquidacion(d, editar, setSalida, volver)} />
       </div>
       <div className="ck-apilado p-4">
-        <dl className="m-0 grid grid-cols-2 gap-4 sm:grid-cols-4">
+        <dl className="m-0 grid grid-cols-1 gap-4 xs:grid-cols-2 sm:grid-cols-4">
           {[['Bruto', p.bruto], ['Descuentos', p.descuentos], ['Neto a pagar', p.neto], ['Costo de la clínica', p.costo]].map(([k, v]) => (
             <div key={k} className="flex min-w-0 flex-col gap-2"><dt className={TITULO}>{k}</dt><dd className="m-0 whitespace-nowrap text-base font-bold tabular-nums sm:text-lg">{money(Number(v))}</dd></div>))}
         </dl>
         {d.avisos.length > 0 && (
-          <ul className="m-0 flex list-none flex-col gap-2 p-0" aria-label="Avisos de la quincena">
-            {d.avisos.map((a) => (
-              <li key={a.clave} className={`ck-tag ${a.bloquea ? 'ck-tag--danger' : 'ck-tag--warn'} m-0 self-start whitespace-normal`}>
-                <Icono n={a.bloquea ? 'circle-alert' : 'triangle-alert'} /> {a.texto}</li>))}
-          </ul>)}
+          // Aviso del kit y no pastilla: el texto largo de varias líneas no queda fuera del fondo (RES-004)
+          <div className="flex flex-col gap-2" aria-label="Avisos de la quincena">
+            {d.avisos.map((a) => <Aviso key={a.clave} tono={a.bloquea ? 'peligro' : 'aviso'}>{a.texto}</Aviso>)}
+          </div>)}
         <p className={APOYO}>
           {p.calculadoPor && `Calculó ${p.calculadoPor} (${p.calculadoEn}). `}{p.aprobadoPor && `Aprobó ${p.aprobadoPor} (${p.aprobadoEn}). `}
           {p.nota && `Nota: ${p.nota.replace(/\.$/, '')}. `}{p.reabiertoPor && `Reabrió ${p.reabiertoPor} (${p.reabiertoEn}): ${p.notaReabrir?.replace(/\.$/, '')}. `}
           {d.motivo && p.estado === 'calculada' && aprobar && <b>{d.motivo}</b>}{d.motivoPagar && <b>{d.motivoPagar}</b>}
         </p>
       </div>
-      <Tabla etiqueta={`Recibos de la ${p.nombre}`} cols={colAcciones(1 + (conPago ? 1 : 0) + (pagables.length ? 1 : 0))} cabeceras={['Empleado', { texto: 'Bruto', num: true }, { texto: 'TSS', num: true },
+      {/* D5 (nom-9): quien solo ve Nómina recibe los totales, sin los recibos de cada persona */}
+      {!d.permisos.exportar ? <p className={APOYO}>Los recibos de cada persona solo los ve quien calcula, aprueba o paga la nómina.</p> : <Tabla etiqueta={`Recibos de la ${p.nombre}`} cols={colAcciones(1 + (conPago ? 1 : 0) + (pagables.length ? 1 : 0))} cabeceras={['Empleado', { texto: 'Bruto', num: true }, { texto: 'TSS', num: true },
         { texto: 'ISR', num: true }, { texto: 'Otros', num: true }, { texto: 'Neto', num: true }]}
         seleccion={pagables.length ? { todos, parcial: !todos && sel.length > 0, alternar: () => setSel(todos ? [] : pagables.map((r) => r.id)) } : undefined}>
         {d.recibos.map((r) => (
@@ -91,7 +92,7 @@ export function DetalleQuincena({ id, editar, aprobar, volver }: { id: number; e
                 onClick={() => void imprimirVolante(r.id).catch((x: Error) => toast('error', x.message))} />}
               {pagables.includes(r) && <BotonIcono icono="hand-coins" etiqueta={`Pagar a ${r.nombre}`} onClick={() => setPagar([r])} />}</div>
           </div>))}
-      </Tabla>
+      </Tabla>}
       {d.especial?.regalia && <BaseRegalia anio={d.especial.anio} filas={d.especial.regalia} editar={editar && p.estado === 'calculada'} />}
       {d.especial?.bonificacion && <RepartoBonificacion anio={d.especial.anio} b={d.especial.bonificacion} />}
       {d.liquidacion && <DesgloseLiquidacion l={d.liquidacion} pagada={p.estado === 'pagada'} />}
@@ -144,8 +145,8 @@ function Acciones({ d, editar, aprobar, pagar, bonificacion, liquidacion }: { d:
     ...(d.permisos.banco ? [{ ico: 'landmark', txt: 'Archivo para el banco', fn: banco }] : []),
     ...(d.permisos.volantes ? [{ ico: 'mail', txt: 'Enviar los volantes por correo', fn: () => void volantes() }] : []),
     ...liquidacion,
-    ...(especial && !liq ? [{ ico: 'printer', txt: 'Imprimir el reporte', fn: () => void imprimirReporte(p.id).catch((x: Error) => toast('error', x.message)) }] : []),
-    { ico: 'file-spreadsheet', txt: 'Exportar a Excel', fn: exportar },
+    ...(especial && !liq && d.permisos.exportar ? [{ ico: 'printer', txt: 'Imprimir el reporte', fn: () => void imprimirReporte(p.id).catch((x: Error) => toast('error', x.message)) }] : []),
+    ...(d.permisos.exportar ? [{ ico: 'file-spreadsheet', txt: 'Exportar a Excel', fn: exportar }] : []),
   ];
   return (
     <AccionesCabecera celular={[]} mas={mas}>

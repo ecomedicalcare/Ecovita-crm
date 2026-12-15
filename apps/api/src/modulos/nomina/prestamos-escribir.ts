@@ -92,6 +92,8 @@ export async function pausarCuota(q: Quien, i: Record<string, unknown>, p: Petic
   const r = await tx(async (c) => {
     const pr = await leerPrestamo(c, id);
     if (pr.estado !== 'activo') throw new HttpError(409, 'Solo se pausa una cuota de un préstamo activo.', 'estado');
+    // nom-9 (Carlos 15-dic-2026): nadie pausa la cuota de su propio préstamo
+    if (pr.deudor === q.uid) throw new HttpError(403, 'Es tu préstamo: la cuota la pausa otra persona.', 'propia');
     const k = await uno<{ numero: number; q: string }>(`SELECT numero, to_char(quincena, 'YYYY-MM-DD') AS q FROM nomina.prestamo_cuotas
       WHERE prestamo_id = :id AND estado = 'pendiente' AND cobrado = 0 ORDER BY quincena LIMIT 1`, { id }, c);
     if (!k) throw new HttpError(409, 'No hay una cuota pendiente para pausar.', 'cuota');

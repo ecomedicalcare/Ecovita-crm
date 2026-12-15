@@ -40,13 +40,15 @@ export async function exportarBanco(q: Quien, id: number, p: Peticion): Promise<
       'Primero elija el banco de la clínica en Nómina › Parámetros › Banco de la nómina.',
       'banco',
     );
-  const per = await uno<{ quincena: string; estado: string; tipo: TipoPeriodo; anio: number | null; etiqueta: string | null }>(
-    `SELECT to_char(quincena, 'YYYY-MM-DD') AS quincena, estado, tipo, anio, etiqueta FROM nomina.periodos WHERE id = :id`,
+  const per = await uno<{ quincena: string; estado: string; tipo: TipoPeriodo; anio: number | null; etiqueta: string | null; aprobo: number | null }>(
+    `SELECT to_char(quincena, 'YYYY-MM-DD') AS quincena, estado, tipo, anio, etiqueta, aprobado_por::int AS aprobo FROM nomina.periodos WHERE id = :id`,
     { id },
   );
   if (!per) throw new HttpError(404, 'Quincena no encontrada.', 'no_encontrado');
   if (per.estado !== 'aprobada')
     throw new HttpError(409, 'El archivo del banco sale de una quincena aprobada con recibos por pagar.', 'estado');
+  // nom-9 (Carlos 15-dic-2026): el archivo es para pagar, así que quien aprobó la corrida tampoco lo baja
+  if (per.aprobo === q.uid) throw new HttpError(403, 'Aprobaste esta quincena: el archivo del banco lo baja quien la paga.', 'propia');
   const filas = await sel<Fila>(
     `SELECT e.documento, e.nombres || ' ' || e.apellidos AS nombre, e.tipo_cuenta AS tipo, e.cuenta_cifrada AS cifrada,
       r.neto::float, e.correo, coalesce(e.codigo, '') AS codigo FROM nomina.recibos r JOIN nomina.empleados e ON e.id = r.empleado_id

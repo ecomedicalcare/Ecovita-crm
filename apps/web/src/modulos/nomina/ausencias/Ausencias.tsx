@@ -39,7 +39,7 @@ export function Ausencias({ editar, aprobar }: { editar: boolean; aprobar: boole
       inputValidator: (x: string) => (Number(x) > 0 ? null : 'Escribe el monto.') });
     if (r.isConfirmed) await hacer(() => cobroSubsidio({ id: a.id, monto: Number(r.value), fecha: hoyRD() }));
   };
-  const abrirId = (id: number) => { const a = l?.filas.find((x) => x.id === id); if (a && editar && a.estado === 'pendiente') setForm(a); else poner({ estado: '', tipo: '', mes: v.cal }); };
+  const abrirId = (id: number) => { const a = l?.filas.find((x) => x.id === id); if (a && editar && a.estado === 'pendiente' && !a.suya) setForm(a); else poner({ estado: '', tipo: '', mes: v.cal }); };
   const hay = !!(f.tipo || f.mes || f.estado);
   return (
     <div className="ck-apilado">
@@ -72,7 +72,7 @@ export function Ausencias({ editar, aprobar }: { editar: boolean; aprobar: boole
             {l.filas.map((a) => {
               const puedo = elegibles.includes(a.id), sub = CON_SUBSIDIO.includes(a.tipo);
               const menu = [
-                ...(editar && a.estado === 'pendiente' ? [{ ico: 'pencil', txt: 'Editar', fn: () => setForm(a) }] : []),
+                ...(editar && a.estado === 'pendiente' && !a.suya ? [{ ico: 'pencil', txt: 'Editar', fn: () => setForm(a) }] : []),
                 ...(puedo ? [{ ico: 'x', txt: 'Rechazar', fn: () => void rechazar([a.id]) }] : []),
                 ...(aprobar && a.estado === 'aprobada' && !a.propia ? [{ ico: 'undo-2', txt: 'Anular', danger: true, fn: () => void conNota(`¿Anular la ausencia de ${a.empleado}?`, 'Anular',
                   a.medico ? 'Se quita también de la Agenda del médico.' : 'Deja de contar en el saldo y en la quincena.', (n) => anularAusencia(a.id, n)) }] : []),

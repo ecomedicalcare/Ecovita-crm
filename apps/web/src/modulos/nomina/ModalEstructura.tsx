@@ -12,7 +12,7 @@ import { Campo } from './ficha/FormDatos';
 export type TipoEstructura = 'departamento' | 'cargo' | 'centro';
 export type Pedido = { tipo: TipoEstructura; id?: number } | null;
 type Nivel = { id?: number; nivel: string; minimo: string; maximo: string };
-const TITULOS: Record<TipoEstructura, [string, string]> = { departamento: ['departamento', 'folder-tree'], cargo: ['cargo', 'briefcase-business'], centro: ['centro de costo', 'target'] };
+const TITULOS: Record<TipoEstructura, [string, string]> = { departamento: ['departamento', 'folder-tree'], cargo: ['cargo', 'briefcase'], centro: ['centro de costo', 'target'] };
 
 export function ModalEstructura({ p, est, onCerrar }: { p: Pedido; est: EstructuraNomina | undefined; onCerrar: () => void }) {
   const [f, setF] = useState({ nombre: '', codigo: '', departamento_id: '' });

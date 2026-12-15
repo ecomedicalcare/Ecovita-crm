@@ -9,6 +9,7 @@ import type { Peticion } from '../acceso/registro';
 import { registrarLog } from '../perfil/registro';
 import { exigir, exigirEditar, hoyRD, validar, type Quien } from './comun';
 import { alFinal } from './prestamos-escribir';
+import { frenoCierre } from './quincenas-cierre';
 import { armarQuincena, type QuincenaArmada } from './quincenas-datos';
 import { asentarQuincena, desasentarQuincena } from './quincenas-asiento';
 import { armarEspecial, type PeriodoEspecial } from './especiales-datos';
@@ -120,6 +121,8 @@ export async function aprobarQuincena(q: Quien, i: Record<string, unknown>, p: P
     if (per.tipo === 'quincena' && await posteriorAprobada(c, per.quincena)) throw new HttpError(409, 'Hay una quincena posterior aprobada: no se aprueba una anterior.', 'orden');
     const motivo = await motivoNoAprobar(q, per, c);
     if (motivo) throw new HttpError(per.estado !== 'calculada' ? 409 : 403, motivo, 'aprobar');
+    const freno = await frenoCierre(c, per, false);
+    if (freno) throw new HttpError(409, freno, 'declarado');
     const a = await armar(per, c);
     const actual = await uno<{ firma: string }>(`SELECT firma FROM nomina.periodos WHERE id = :id`, { id: per.id }, c);
     if (actual!.firma !== a.firma) throw new HttpError(409, 'Algo cambió desde el cálculo (novedades, salarios o préstamos): recalcula antes de aprobar.', 'recalcular');
@@ -182,6 +185,8 @@ export async function reabrirQuincena(q: Quien, i: Record<string, unknown>, p: P
       throw new HttpError(409, 'Ya se pagó al menos un recibo: la corrección va como novedad en la quincena siguiente.', 'estado');
     if (per.tipo === 'quincena' && await posteriorAprobada(c, per.quincena))
       throw new HttpError(409, 'Hay una quincena posterior aprobada: reábrela primero.', 'estado');
+    const freno = await frenoCierre(c, per, true);
+    if (freno) throw new HttpError(409, freno, 'cierre');
     const movs = await sel<{ id: number; prestamo_id: number; cuota_id: number; monto: string }>(`SELECT id::int, prestamo_id::int,
       cuota_id::int, monto::text FROM nomina.prestamo_movimientos WHERE periodo_id = :id AND tipo = 'cuota'`, { id: per.id }, c);
     for (const m of movs) {

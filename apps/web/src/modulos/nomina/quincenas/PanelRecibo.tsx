@@ -40,7 +40,7 @@ function Detalle({ d }: { d: ReciboDetalle }) {
   const r = d.recibo;
   return (
     <div className="flex flex-col gap-6">
-      <dl className="m-0 grid grid-cols-2 gap-4 sm:grid-cols-4">
+      <dl className="m-0 grid grid-cols-1 gap-4 xs:grid-cols-2 sm:grid-cols-4">
         {[['Salario mensual', r.salarioMensual], ['Bruto', r.bruto], ['Descuentos', r.bruto - r.neto], ['Neto', r.neto]].map(([k, v]) => (
           <div key={k} className="flex min-w-0 flex-col gap-2"><dt className={TITULO}>{k}</dt><dd className="m-0 whitespace-nowrap text-base font-bold tabular-nums sm:text-lg">{money(Number(v))}</dd></div>))}
       </dl>

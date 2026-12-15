@@ -34,6 +34,9 @@ export function ModalNovedad({ n, conceptos, onCerrar }: { n: NovedadFila | 'nue
   const { datos: fi } = useConsulta(claveFicha(eid), () => ficha(eid), { activa: eid > 0 });
   const quincenas = opcionesQuincena(0, 24);
   const guardar = async () => {
+    // Por cantidad no hay campo Monto: el error apunta a la tarifa (BTN-003)
+    if (porCantidad && !(Number(f.cantidad) > 0)) { setErr('Escribe la cantidad.'); return; }
+    if (porCantidad && !(Number(f.tarifa) > 0)) { setErr('Escribe la tarifa por hora.'); return; }
     const r = novedadSchema.safeParse({
       id: n && n !== 'nueva' ? n.id : undefined, empleado_id: eid, concepto_id: Number(f.concepto_id) || 0, repeticion: f.repeticion, desde: f.desde,
       hasta: f.repeticion === 'fija' ? f.hasta : null, cantidad: porCantidad ? Number(f.cantidad) || null : null, tarifa: porCantidad ? Number(f.tarifa) || null : null,

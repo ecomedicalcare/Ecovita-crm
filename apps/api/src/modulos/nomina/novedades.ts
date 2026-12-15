@@ -125,6 +125,10 @@ export async function revisarNovedades(q: Quien, i: Record<string, unknown>, p: 
 export async function quitarNovedad(q: Quien, i: Record<string, unknown>, p: Peticion) {
   exigirEditar(q);
   const id = idDe(i.id);
+  // nom-9 (Carlos 15-dic-2026): nadie quita una novedad a su nombre (por ejemplo, su propio descuento)
+  const suya = await uno<{ ok: boolean }>(`SELECT true AS ok FROM nomina.novedades n JOIN nomina.empleados e ON e.id = n.empleado_id
+    WHERE n.id = :id AND e.usuario_id = :u`, { id, u: q.uid });
+  if (suya) throw new HttpError(403, 'Esta novedad es a tu nombre: la quita otra persona.', 'propia');
   const ok = await ej(`UPDATE nomina.novedades SET deleted_at = now(), deleted_by = :u WHERE id = :id AND estado = 'pendiente' AND deleted_at IS NULL`, { id, u: q.uid });
   if (!ok) throw new HttpError(409, 'Solo se quita una novedad que está por aprobar.', 'estado');
   await registrarLog(q.uid, 'quitar_novedad', M, `Novedad #${id} quitada`, p, { referencia: id });

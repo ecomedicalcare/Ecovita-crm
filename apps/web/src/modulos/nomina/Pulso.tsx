@@ -71,7 +71,8 @@ export function Pulso({ r, filtrar }: { r: ResumenNomina | undefined; filtrar: F
                 <span className={`ck-tag ${v.vence < hoy ? 'ck-tag--danger' : 'ck-tag--warn'} tabular-nums`}>{dia(v.vence)}</span>
               </li>))}
           </ul>
-        ) : <p className="m-0 text-sm text-muted-foreground">Nada vence en los próximos 60 días: exequátur, colegiaturas y certificaciones al día.</p>}
+        ) : r.vencenOcultos ? <p className="m-0 text-sm text-muted-foreground">{nf(r.vencenOcultos)} habilitación(es) vencen o ya vencieron. Los nombres los ve quien calcula o aprueba la nómina.</p>
+        : <p className="m-0 text-sm text-muted-foreground">Nada vence en los próximos 60 días: exequátur, colegiaturas y certificaciones al día.</p>}
       </div>
     </div>
   );

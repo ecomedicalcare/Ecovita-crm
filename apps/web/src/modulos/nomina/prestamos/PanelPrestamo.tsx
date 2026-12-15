@@ -43,7 +43,7 @@ function Acciones({ p, permisos, dinero }: { p: PrestamoDetalle; permisos: Permi
   const mas = [
     ...(revisar ? [{ ico: 'x', txt: 'Rechazar', fn: () => void conMotivo('¿Rechazar el préstamo?', 'Rechazar', (n) => revisarPrestamo(p.id, 'rechazar', n)) }] : []),
     ...(pagar && p.estado === 'activo' ? [{ ico: 'circle-check-big', txt: `Saldar (${money(p.saldo)})`, fn: () => dinero('saldar') }] : []),
-    ...(permisos.editar && p.estado === 'activo' ? [{ ico: 'calendar-clock', txt: 'Pausar la próxima cuota', fn: () => void hacer(() => pausarCuota(p.id)) }] : []),
+    ...(permisos.editar && p.estado === 'activo' && !p.suyo ? [{ ico: 'calendar-clock', txt: 'Pausar la próxima cuota', fn: () => void hacer(() => pausarCuota(p.id)) }] : []),
     ...(anular ? [{ ico: 'ban', txt: 'Anular', danger: true, fn: () => void conMotivo('¿Anular el préstamo?', 'Anular', (n) => anularPrestamo(p.id, n)) }] : []),
   ];
   const motivo = p.suyo ? 'Es a tu nombre: lo maneja otra persona.' : p.estado === 'registrado' && p.propia ? 'Lo registraste tú: lo aprueba otra persona.'
@@ -59,7 +59,7 @@ function Acciones({ p, permisos, dinero }: { p: PrestamoDetalle; permisos: Permi
 function Detalle({ p }: { p: PrestamoDetalle }) {
   return (
     <div className="ck-apilado">
-      <dl className="m-0 grid grid-cols-2 gap-4 sm:grid-cols-4">
+      <dl className="m-0 grid grid-cols-1 gap-4 xs:grid-cols-2 sm:grid-cols-4">
         {[['Monto', money(p.monto)], ['Saldo', money(p.saldo)], ['Cuotas', p.tipo === 'avance' ? 'Una' : `${nf(p.cobradas)} de ${nf(p.cuotas)}`],
           ['Próxima', p.proxima ? `${money(p.cuota)}` : 'Ninguna']].map(([k, v]) => (
           <div key={k} className="flex min-w-0 flex-col gap-2"><dt className={TITULO}>{k}</dt><dd className="m-0 text-lg font-bold tabular-nums">{v}</dd></div>))}

@@ -45,7 +45,7 @@ export function Estructura({ editar }: { editar: boolean }) {
             <Celda etiqueta="Empleados" num><span className="tabular-nums">{nf(x.empleados)}</span></Celda>{acciones('departamento', x.id, x.nombre)}</div>)}
         </Tabla> : vacio('departamentos')}
       </Bloque>
-      <Bloque titulo="Cargos y escala salarial" icono="briefcase-business" tipo="cargo" editar={editar} nuevo={nuevo}>
+      <Bloque titulo="Cargos y escala salarial" icono="briefcase" tipo="cargo" editar={editar} nuevo={nuevo}>
         {d.cargos.length ? <Tabla etiqueta="Cargos" cols={`minmax(12rem, 1.6fr) minmax(10rem, 1.2fr) minmax(12rem, 1.6fr) minmax(7rem, .7fr)${A}`}
           cabeceras={['Cargo', 'Departamento', 'Escala', 'Empleados']} acciones={editar}>
           {d.cargos.map((x) => <div key={x.id} role="row" className="ck-fila">

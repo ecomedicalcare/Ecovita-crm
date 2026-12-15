@@ -217,6 +217,31 @@ Esta ficha es la lista de lo que Carlos aprobó; nada de ella puede faltar al ce
 - **Documentos (D7):** «Comunicación a Trabajo» (desahucio y despido) y «Recibo de descargo», media carta, con bitácora; «Anotar la comunicación a Trabajo» con su fecha. Avisos en la lista: plazo de pago de 10 días (art. 86 en desahucio y dimisión) y de Trabajo (3 días desahucio, 48 h despido). Ficha: etiqueta «Liquidación calculada/aprobada».
 - **Pruebas:** `packages/shared/test/nomina-liquidacion.test.ts` (16) y `apps/api/test/nomina-liquidacion.test.ts` (9).
 
+## nom-9 · Reportes y cierre (15-dic-2026, `docs/propuesta-nom-reportes.md`, D1–D8 aprobados)
+- **Dónde (D1):** pestaña «Reportes» en Nómina (en celular, dentro de «Más secciones») y la misma pieza en Reportes › «RR. HH. y nómina» (carga aparte; sin la barra de períodos, que no aplica).
+- **Costo de la nómina (D2, D3):** de los recibos de corridas aprobadas o pagadas, por el mes de cada corrida; rango de hasta 24 meses; agrupar por departamento, centro de costo, médico o empleado. Costo total = bruto + aportes de la clínica (AFP, SFS, SRL e INFOTEP), su parte del total y el desglose por mes; gráfica de barras 2D · 3D con burbuja. Honorarios por médico: cuando exista el módulo de honorarios.
+- **Provisiones (D4):** al cierre del mes elegido: regalía acumulada (devengado del año ÷ 12, lo anterior a Ecognia estimado con el salario de entonces, tope de la regalía; 0 si ya se pagó), vacaciones ganadas y no tomadas, y preaviso y cesantía de referencia con el salario vigente. Solo reporte, sin asiento.
+- **Vacaciones y vencimientos:** por empleado activo; vencimientos de la formación a 60 días (D6) con «Abrir la ficha».
+- **Permisos (D5):** `puede_ver_nomina` ve totales por departamento y centro, y las provisiones sin nombres; por médico, por empleado, vacaciones y vencimientos solo con calcular o aprobar (la API responde 403).
+- **Salida (D7):** «Exportar a Excel» (CSV) e «Imprimir» (carta), los dos a la bitácora antes de entregarse.
+- **Cuadre «N»:** C98–C104 en `tools/cuadre.sql` (líneas = recibo, corrida con asiento, pago con asiento, totales de la corrida, liquidación y estado del empleado, IR-3/TSS presentado = retenido, mínimo con nota).
+- **D5 en toda Nómina (Carlos, 15-dic-2026):** con solo `puede_ver_nomina` no se ven salarios ni recibos de nadie: la lista
+  de empleados sin columna «Salario», la ficha sin la sección «Salario», la corrida con sus totales pero sin recibos ni
+  Excel, y recibo, volante y regalía estimada con 403. Los recibos los ven calcular, aprobar y pagar. El Resumen da cuántas
+  habilitaciones vencen, sin nombres; los departamentos o centros de menos de 3 personas se juntan en «Otros».
+- **Separación de funciones:** nadie pausa la cuota de su propio préstamo ni quita una novedad a su nombre; el archivo del
+  banco no lo baja quien aprobó la corrida; «Reabrir», «Editar» y «Pagar» declaración no se muestran a quien después
+  recibiría 403.
+- **Frenos de cierre:** el mes se declara con sus dos quincenas aprobadas; al presentar la TSS se recalcula; con el IR-3
+  o la TSS presentados no se aprueba ni se reabre nada de ese mes; la regalía o la quincena que una liquidación aprobada
+  usó no se reabre. El 0,5 % de INFOTEP de la bonificación se declara y se paga con la TSS.
+- **Seguridad:** el CSV de los reportes escapa fórmulas (`nomina/csv.ts`); las citas que chocan con una ausencia (con
+  nombres de pacientes) solo las ve quien aprueba.
+- **Pruebas:** reportes (shared 7, API 5 + CSV 1), frenos de cierre (6), y las de calcular, aprobar, reabrir, novedades y
+  préstamos (87, API); e2e `e2e/flujos/14-nomina.spec.ts`.
+- **Pendiente:** FIN-6 (reabrir no regresa la cuota que pasó al final) y FIN-7 (referencia del pago compartida); ESP-3
+  (relleno del encabezado de las listas, cambio del kit).
+
 ## Pendiente de datos de Carlos
 - Tabla actual de acuerdos de honorarios (antes de hon-1).
 - Médicos que facturan directo a la ARS (antes de hon-2).
