@@ -23,7 +23,7 @@ export function CalendarioAusencias({ mes, setMes, abrir }: { mes: string; setMe
   const total = new Date(Date.UTC(y, m, 0)).getUTCDate(), blanco = (new Date(Date.UTC(y, m - 1, 1)).getUTCDay() + 6) % 7;
   const hoy = hoyRD(), fer = new Set(d?.feriados ?? []);
   return (
-    <section className="ck-card flex min-w-0 flex-col gap-4 p-4" aria-label="Calendario de ausencias">
+    <section className="ck-card flex min-w-0 flex-col gap-4 p-6 max-sm:p-4" aria-label="Calendario de ausencias">
       <div className="flex min-w-0 flex-wrap items-center gap-2">
         <h3 className={cn(TITULO, 'm-0 flex-1')}><Icono n="calendar-clock" /> Quién está fuera · {MESES[m - 1]} de {y}</h3>
         <BotonIcono icono="chevron-left" etiqueta="Mes anterior" onClick={() => setMes(mover(mes, -1))} />
@@ -33,7 +33,7 @@ export function CalendarioAusencias({ mes, setMes, abrir }: { mes: string; setMe
       {error && !d ? <Vacio error icono="wifi-off" titulo="No se pudo cargar el calendario" detalle={String(error)} />
         : !d ? <div className="eco-esqueleto" aria-busy="true"><i /><i /><i /></div>
         : (
-          <div role="grid" aria-label={`Ausencias de ${MESES[m - 1]}`} className="grid min-w-0 grid-cols-7 gap-1">
+          <div role="grid" aria-label={`Ausencias de ${MESES[m - 1]}`} className="grid min-w-0 grid-cols-7 gap-1 sm:gap-2">
             {DIAS.map((x) => <span key={x} role="columnheader" className="text-center text-xs font-semibold text-muted-foreground">{x}</span>)}
             {Array.from({ length: blanco }, (_, i) => <span key={`b${i}`} aria-hidden="true" />)}
             {Array.from({ length: total }, (_, i) => {
@@ -42,10 +42,10 @@ export function CalendarioAusencias({ mes, setMes, abrir }: { mes: string; setMe
               const fuera = d.ausencias.filter((a) => a.desde <= f && a.hasta >= f);
               return (
                 <div key={f} role="gridcell" aria-label={`${i + 1}: ${fuera.length ? fuera.map((a) => a.empleado).join(', ') : 'nadie fuera'}`}
-                  className={cn('flex min-h-16 min-w-0 flex-col gap-1 rounded-md border border-border p-1', libre && 'bg-muted', f === hoy && 'border-primary')}>
+                  className={cn('flex min-h-16 min-w-0 flex-col gap-1 rounded-md border border-border p-1 sm:p-2', libre && 'bg-muted', f === hoy && 'border-primary')}>
                   <span className={cn('text-xs tabular-nums', libre ? 'text-muted-foreground' : 'font-semibold')}>{i + 1}{fer.has(f) && <span className="sr-only"> (feriado)</span>}</span>
-                  {fuera.length > 0 && <span className="ck-tag ck-tag--info self-start sm:hidden">{fuera.length}</span>}
-                  <div className="flex min-w-0 flex-col gap-1 max-sm:hidden">
+                  {fuera.length > 0 && <span className="ck-tag ck-tag--info self-start sm:hidden pointer-coarse:inline-flex">{fuera.length}</span>}
+                  <div className="flex min-w-0 flex-col gap-1 max-sm:hidden pointer-coarse:hidden">
                     {fuera.slice(0, 2).map((a) => (
                       <button key={a.id} type="button" onClick={() => abrir(a.id)} title={`${a.empleado} · ${nombreAus(a)}`}
                         className={cn('ck-tag min-w-0 justify-start text-left break-words', a.estado === 'aprobada' ? 'ck-tag--ok' : 'ck-tag--warn')}>

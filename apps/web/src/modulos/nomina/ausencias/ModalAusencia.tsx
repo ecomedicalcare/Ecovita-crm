@@ -4,7 +4,7 @@ import { Alternar, Boton, CampoControl, Modal } from '@/kit';
 import { Casilla } from '@/components/ecognia/Chips';
 import { useConsulta } from '@/lib/consulta';
 import { claveSaldoAus, contarDiasAus, guardarAusencia, saldoAus } from '../api';
-import { APOYO, CAMPOS } from '../clases';
+import { APOYO, BLOQUE, CAMPOS } from '../clases';
 import { dia } from '../textos';
 import { hacer, hoyRD } from '../novedades/comun';
 import { ElegirEmpleado } from '../novedades/ElegirEmpleado';
@@ -77,16 +77,16 @@ export function ModalAusencia({ a, onCerrar }: { a: AusenciaFila | 'nueva' | nul
             onCambiar={(v) => pon({ con_goce: v === 'con' })} opciones={[{ valor: 'con', etiqueta: 'Con goce' }, { valor: 'sin', etiqueta: 'Sin goce' }]} /></CampoControl>}
           <CampoControl etiqueta="Motivo" ancho><input className="ck-input" maxLength={300} placeholder="Viaje familiar, cita médica, certificado del médico…" value={f.motivo} onChange={(x) => pon({ motivo: x.target.value })} /></CampoControl>
         </div>
-        {CON_SUBSIDIO.includes(f.tipo) && <>
+        {CON_SUBSIDIO.includes(f.tipo) && <div className="flex flex-col gap-2">
           <Casilla checked={f.con_goce} onCheckedChange={(v) => pon({ con_goce: v === true })} etiqueta="El centro completa el salario"
             ayuda={f.tipo === 'enfermedad' ? 'Si no, el centro paga los 3 primeros días y desde el 4.º lo cubre el subsidio del SFS.' : 'Si no, el subsidio del SFS cubre la licencia.'} />
           {f.tipo === 'enfermedad' && <Casilla checked={f.hospitalizado} onCheckedChange={(v) => pon({ hospitalizado: v === true })} etiqueta="Hospitalizado"
             ayuda="El subsidio del SFS es del 40 % hospitalizado y del 60 % ambulatorio." />}
-        </>}
+        </div>}
         {f.tipo === 'permiso' && !f.con_goce && <p className={APOYO}>Se descuenta en la quincena con el salario diario (mensual ÷ 23.83){horas ? '; la hora es el diario ÷ 8' : ''}.</p>}
         {f.tipo === 'vacaciones' && <p className={APOYO}>Se pagan en la quincena anterior a la salida (CT art. 181) y se restan del salario de los días que descansa.</p>}
         {f.tipo === 'vacaciones' && s && (
-          <div className="ck-card flex min-w-0 flex-col gap-2 p-4" aria-live="polite">
+          <div className={BLOQUE} aria-live="polite">
             <b>Saldo de vacaciones: {libre} día(s) libres{s.pendientes ? ` (${s.pendientes} ya pedidos por aprobar)` : ''}</b>
             {s.periodos.map((p) => (
               <span key={p.numero} className={APOYO}>Período {p.numero} ({dia(p.trabajadoDesde)} al {dia(p.trabajadoHasta)}): {p.derecho} de derecho, {p.tomados} tomados, quedan {p.saldo}

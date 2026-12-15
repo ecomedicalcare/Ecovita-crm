@@ -19,8 +19,10 @@ export function Vacaciones({ empleado }: { empleado: number }) {
   if (!s) return <div className="eco-esqueleto" aria-busy="true"><i /><i /></div>;
   return (
     <div className="ck-apilado">
-      <h3 className={TITULO}><Icono n="plane" /> Vacaciones · {s.disponible} día(s) disponibles{s.pendientes ? ` · ${s.pendientes} por aprobar` : ''}</h3>
-      {s.avisos.map((t) => <span key={t} className="ck-tag ck-tag--warn self-start">{t}</span>)}
+      <div className="flex flex-col gap-2">
+        <h3 className={TITULO}><Icono n="plane" /> Vacaciones · {s.disponible} día(s) disponibles{s.pendientes ? ` · ${s.pendientes} por aprobar` : ''}</h3>
+        {s.avisos.map((t) => <span key={t} className="ck-tag ck-tag--warn self-start">{t}</span>)}
+      </div>
       {s.periodos.length ? (
         <Tabla etiqueta="Períodos de vacaciones" cols={COLS_P} cabeceras={['Período', { texto: 'Derecho', num: true }, { texto: 'Tomados', num: true }, { texto: 'Quedan', num: true }, 'Estado']} acciones={false}>
           {s.periodos.map((p) => (
