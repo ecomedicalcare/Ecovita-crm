@@ -54,7 +54,7 @@ export function ModalTurno({ t, limite, onCerrar }: { t: TurnoFila | 'nuevo' | n
       <form className="ck-apilado" noValidate onSubmit={(e) => { e.preventDefault(); void guardar(); }}>
         <div className={CAMPOS}>
           <Campo etiqueta="Nombre *"><input className="ck-input" maxLength={60} value={nombre} onChange={(e) => setNombre(e.target.value)} placeholder="Recepción mañana" /></Campo>
-          <Campo etiqueta="Tipo"><Alternar etiqueta="Tipo de turno" opciones={TIPOS} valor={tipo} onCambiar={cambiarTipo} /></Campo>
+          <Campo etiqueta="Tipo"><Alternar className="self-start" etiqueta="Tipo de turno" opciones={TIPOS} valor={tipo} onCambiar={cambiarTipo} /></Campo>
         </div>
         {tipo === 'guardia' ? (
           <div className={CAMPOS}>

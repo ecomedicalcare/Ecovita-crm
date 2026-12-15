@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { configPoncheSchema, type ConfigPonche } from '@ecovita/shared';
 import { Boton, Icono, toast } from '@/kit';
 import { useConsulta } from '@/lib/consulta';
+import { cn } from '@/lib/utils';
 import { Campo } from '../ficha/FormDatos';
 import { APOYO, BLOQUE, CAMPOS, TITULO } from '../clases';
 import { CLAVE_HORARIOS, guardarReglas, horarios } from './api';
@@ -38,9 +39,9 @@ export function ReglasPonche() {
     try { toast('ok', (await guardarReglas(r.data)).mensaje); } catch (e) { toast('error', (e as Error).message); } finally { setOcupado(false); }
   };
   return (
-    <section className={BLOQUE} aria-label="Reglas del ponche">
-      <h2 className={TITULO}><Icono n="timer" /> Reglas del ponche</h2>
-      <p className={APOYO}>Según el Código de Trabajo; los artículos están por confirmar en el texto oficial, por eso cada valor se puede ajustar.</p>
+    <section className={cn(BLOQUE, 'gap-6')} aria-label="Reglas del ponche">
+      <div className="flex flex-col gap-2"><h2 className={TITULO}><Icono n="timer" /> Reglas del ponche</h2>
+      <p className={APOYO}>Según el Código de Trabajo; los artículos están por confirmar en el texto oficial, por eso cada valor se puede ajustar.</p></div>
       <form className="ck-apilado" noValidate onSubmit={(e) => { e.preventDefault(); void guardar(); }}>
         <fieldset disabled={!d.editar} className="m-0 min-w-0 border-0 p-0"><div className={CAMPOS}>
           {CAMPOS_REGLAS.map(({ k, etiqueta, tipo, ayuda }) => <Campo key={k} etiqueta={etiqueta} ayuda={ayuda}>
