@@ -170,8 +170,29 @@ Esta ficha es la lista de lo que Carlos aprobó; nada de ella puede faltar al ce
 - **Parámetros › Declaraciones:** formato de cada archivo (de fábrica «por confirmar» o ajustado con el mismo editor de
   columnas del banco, con códigos de documento y novedad) y los vencimientos (TSS 3.er día hábil, IR-3 día 10, DGT-4
   día 15, IR-13 15-mar, DGT-3 15-ene, aviso 5 días antes), en `nom_decl_config`.
-- **Pendiente:** confirmar los formatos con el instructivo vigente de la TSS y del SIRLA; las licencias entran a las
-  novedades con la ronda de vacaciones y licencias.
+- **Pendiente:** confirmar los formatos con el instructivo vigente de la TSS y del SIRLA.
+
+## nom-8v · Vacaciones, licencias y permisos (15-dic-2026, `docs/propuesta-nom-vacaciones.md`, D1–D8 aprobados)
+- **Migración 107:** `nomina.ausencias` (tipo, desde, hasta, horas, días laborables, días de pago, con o sin goce,
+  hospitalizado, subsidio esperado y cobrado, estado pendiente → aprobada / rechazada / anulada, quincena del pago,
+  ausencia del médico) y los parámetros con vigencia de vacaciones (14 tras 1 año, 18/18 tras 5, escala del primer año de
+  6 a 12) y del subsidio del SFS (60 %, 40 % hospitalizado, 100 % maternidad, «prensa»). Las líneas del recibo pueden
+  venir de una ausencia.
+- **Pestaña Ausencias:** calendario del mes (quién está fuera; domingos, feriados y sábados sin servicio en gris) y la
+  lista con filtros por estado, tipo y mes. «Nueva ausencia» muestra el saldo por período y cuenta solos los días
+  laborables (sin domingos ni feriados de la Agenda y los oficiales; el sábado si el centro abre). Las licencias de ley
+  sugieren el último día (matrimonio 5, fallecimiento 3, paternidad 2, maternidad 14 semanas; ◐ por confirmar).
+- **Ficha del empleado › Vacaciones:** saldo por período (derecho, tomados, quedan, vence) y su historial; avisa los
+  períodos vencidos con días sin tomar.
+- **Reglas:** registra `puede_calcular_nomina`; aprueba, rechaza o anula `puede_aprobar_nomina` y nunca lo suyo (D7);
+  anular pide nota y quita la ausencia de la Agenda. El saldo no se pasa. Lo que mueve dinero no entra en una quincena
+  ya aprobada. Si el empleado es médico, aprobar crea su ausencia en la Agenda y antes muestra sus citas de esos días (D8).
+- **Quincena:** «Vacaciones» (diario × días de pago) en la quincena anterior a la salida, o en la que empieza si esa ya
+  está aprobada (D4); «Vacaciones ya pagadas», «Permiso sin goce» (diario o diario ÷ 8 por hora, D6) y «Licencia
+  cubierta por el SFS» (desde el 4.º día, si el centro no completa el salario, D5) restan del salario, nunca más que él.
+  Aviso si una ausencia pendiente toca la quincena. El cobro del subsidio de la SISALRIL se anota en la ausencia.
+- **Declaraciones:** las licencias aprobadas (enfermedad y maternidad) pasan solas a las Novedades de la TSS del mes
+  (código «LM» ◐ por confirmar, editable en el formato).
 
 - **Auditorías de cierre (14-dic):** guardian-espaciado (ESP-1…5 aplicados; ESP-6 `CAMPOS` de Empresas espera a
   Carlos), seguridad (SEG-1…6, 8 y 9 aplicados; SEG-7 es patrón del CRM) y finanzas (FIN-1 salida en la 1.ª cierra el

@@ -1,4 +1,5 @@
 import type {
+  AusenciaFila, CitaChoque, ListaAusencias, SaldoVacaciones,
   Catalogo, ConfigDecl, DatosDeclaraciones, FormatoDecl, Plantilla, TipoDecl,
   BancoNomina,
   ConfigBancoNomina,
@@ -140,3 +141,21 @@ export const ir13 = async (periodo: string) => {
 export const presentarDecl = (d: { tipo: TipoDecl; periodo: string; confirmacion: string; fecha: string }) => escribir('decl-presentar', d);
 export const pagarDecl = (d: { tipo: TipoDecl; periodo: string; origen: string; fecha: string; referencia: string }) => escribir('decl-pagar', d);
 export const excluirNovedadTss = (d: { periodo: string; clave: string; motivo: string }) => escribir('decl-excluir', d);
+
+// ── nom-8v: vacaciones, licencias y permisos ──
+export type FiltrosAusencias = { estado: string; tipo: string; mes: string; empleado: string; p: number };
+export const claveAusencias = (f: FiltrosAusencias) => `/api/nomina/ausencias?${qs(f)}`;
+export const ausencias = (f: FiltrosAusencias) => api<ListaAusencias>(claveAusencias(f));
+export interface MesAusencias { mes: string; desde: string; hasta: string; ausencias: AusenciaFila[]; feriados: string[]; sabado: boolean }
+export const claveMesAusencias = (mes: string) => `/api/nomina/ausencias-mes?mes=${mes}`;
+export const mesAusencias = (mes: string) => api<MesAusencias>(claveMesAusencias(mes));
+export type SaldoAusencias = SaldoVacaciones & { pendientes: number; ingreso: string; hoy: string; historial: AusenciaFila[] };
+export const claveSaldoAus = (empleado: number) => `/api/nomina/ausencia-saldo?empleado=${empleado}`;
+export const saldoAus = (empleado: number) => api<SaldoAusencias>(claveSaldoAus(empleado));
+export const contarDiasAus = (desde: string, hasta: string) => api<{ dias: number }>(`/api/nomina/ausencia-dias?desde=${desde}&hasta=${hasta}`);
+export const citasAusencia = (id: number) => api<CitaChoque[]>(`/api/nomina/ausencia-citas?id=${id}`, { cache: 'no-store' });
+export const guardarAusencia = (d: Record<string, unknown>) => escribir('ausencia', d);
+export const revisarAusencias = (ids: number[], decision: 'aprobar' | 'rechazar', nota: string | null = null) => escribir('revisar-ausencias', { ids, decision, nota });
+export const anularAusencia = (id: number, nota: string) => escribir('anular-ausencia', { id, nota });
+export const quitarAusencia = (id: number) => escribir('quitar-ausencia', { id });
+export const cobroSubsidio = (d: { id: number; monto: number; fecha: string }) => escribir('cobro-subsidio', d);

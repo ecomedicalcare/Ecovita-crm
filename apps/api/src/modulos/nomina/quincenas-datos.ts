@@ -5,6 +5,7 @@ import {
 } from '@ecovita/shared';
 import { sel, uno, type Cliente } from '@/lib/pg';
 import { parametros } from './leer';
+import { ausenciasPendientes, ausenciasQuincena } from './ausencias-datos';
 
 /**
  * Junta los datos de una quincena y corre el motor de shared para cada empleado (nom-3). No escribe nada: calcular y
@@ -77,7 +78,7 @@ const primeras = (q1: string, c?: Cliente) => sel<{ empleado_id: number } & Reco
 
 /** Calcula la quincena completa. En la 2.ª, si la 1.ª no está en Ecognia, la simula (se supone retenida la mitad). */
 export async function armarQuincena(q: string, c?: Cliente): Promise<QuincenaArmada> {
-  const [{ p, avisos }, emps, novs, cts] = await Promise.all([parametrosA(q), empleados(q, c), novedades(q, c), cuotas(q, c)]);
+  const [{ p, avisos }, emps, novs, cts, aus] = await Promise.all([parametrosA(q), empleados(q, c), novedades(q, c), cuotas(q, c), ausenciasQuincena(q, c)]);
   let previas: Map<number, PrimeraQuincena> | null = null;
   if (q.endsWith('-16')) {
     const q1 = sumarQuincenas(q, -1);
@@ -97,6 +98,8 @@ export async function armarQuincena(q: string, c?: Cliente): Promise<QuincenaArm
   if (sinSalario.length) avisos.push({ clave: 'sin_salario', texto: `Sin salario registrado (no entran): ${sinSalario.map((e) => e.nombre).join(', ')}.`, bloquea: false });
   const pendientes = await uno<{ n: number }>(`SELECT count(*)::int AS n FROM nomina.novedades WHERE deleted_at IS NULL AND estado = 'pendiente'
     AND desde <= :q::date AND (hasta IS NULL OR hasta >= :q::date)`, { q }, c);
+  const ausP = await ausenciasPendientes(q, c);
+  if (ausP) avisos.push({ clave: 'ausencias', texto: `${ausP} ausencia(s) que tocan esta quincena siguen pendientes de aprobar: no entran hasta que se aprueben.`, bloquea: false });
   if (pendientes?.n) avisos.push({ clave: 'pendientes', texto: `${pendientes.n} novedad(es) de esta quincena siguen pendientes de aprobar: no entran hasta que se aprueben.`, bloquea: false });
 
   const recibos: ReciboArmado[] = emps.filter((e) => e.salario !== null).map((e) => {
@@ -105,7 +108,7 @@ export async function armarQuincena(q: string, c?: Cliente): Promise<QuincenaArm
       quincena: q, salarioMensual: salario, ingreso: e.ingreso, salida: e.salida, dependientes: e.dep,
       novedades: novs.filter((x) => x.empleado_id === e.id && novedadAplica(x, q)).map((x) => ({ ...x, monto: n(x.monto) })),
       cuotas: cts.filter((k) => k.empleado_id === e.id).map((k) => ({ id: k.id, prestamo_id: k.prestamo_id, numero: k.numero, tipo: k.tipo, monto: n(k.monto) })),
-      primera: previas?.get(e.id) ?? null, p,
+      primera: previas?.get(e.id) ?? null, p, ausencias: aus.get(e.id) ?? [],
     });
     return { empleadoId: e.id, nombre: e.nombre, salario, usuarioId: e.usuario_id, r };
   });

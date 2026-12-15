@@ -210,7 +210,13 @@ tokens releídos) gasta mucho más que el trabajo nuevo. Reglas:
 
 ## 6. Dónde quedamos (14-dic-2026)
 
-> **nom-7 · Regalía pascual y bonificación (15-dic, Carlos: «Apruebo lo recomendado», D1–D8): construida** en `modulo/nom-reg`, migración 108 (`nomina.periodos` con tipo y año, `nomina.ajustes_regalia`, parámetros de los topes). Corridas aparte en Quincenas («Regalía 2026», «Bonificación 2025») con volante, banco, pago y asiento de la quincena; base mes por mes con «Corregir base»; utilidad de Contabilidad o a mano con nota; reporte impreso con bitácora; regalía estimada en la ficha › Salario. Pendiente: si #439 (nom-8v) se fusiona antes, unir `main` y filtrar `tipo = 'quincena'` en `ausencias-escribir` (`ultimaAprobada`). Siguen: nom-8 (salidas y liquidación) y nom-9 (reportes); antes de cerrar Nómina, `probador-botones` y `escritor-pruebas-modulo`.
+> **nom-7 · Regalía pascual y bonificación (15-dic, Carlos: «Apruebo lo recomendado», D1–D8): construida** en `modulo/nom-reg`, migración 108 (`nomina.periodos` con tipo y año, `nomina.ajustes_regalia`, parámetros de los topes). Corridas aparte en Quincenas («Regalía 2026», «Bonificación 2025») con volante, banco, pago y asiento de la quincena; base mes por mes con «Corregir base»; utilidad de Contabilidad o a mano con nota; reporte impreso con bitácora; regalía estimada en la ficha › Salario. Ya unida con nom-8v (las ausencias filtran `tipo = 'quincena'`). Siguen: nom-8 (salidas y liquidación) y nom-9 (reportes); antes de cerrar Nómina, `probador-botones` y `escritor-pruebas-modulo`.
+
+> **nom-8v · Vacaciones, licencias y permisos (15-dic, Carlos: «Apruebo lo recomendado», D1–D8), rama `modulo/nom-vac`,
+> migración 107 (la siguiente es la 108).** Pestaña Ausencias (calendario + lista + formulario con saldo), ficha ›
+> Vacaciones, líneas de vacaciones / permiso sin goce / licencia SFS en la quincena, ausencia del médico en la Agenda y
+> licencias en las novedades de la TSS. Detalle en la ficha `docs/modulos/nomina.md`. Sigue en el plan: regalía (nom-7),
+> salidas y liquidación (nom-8) y reportes (nom-9).
 
 > **nom-7d · Declaraciones (15-dic, Carlos: «Apruebo lo recomendado», D1–D8), rama `modulo/nom-decl`, migración 106
 > (la siguiente es la 107).** Pestaña Declaraciones (TSS, novedades, IR-3, IR-13, DGT-3 y DGT-4), pago con asiento,

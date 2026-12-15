@@ -20,19 +20,20 @@ import { Quincenas } from './quincenas/Quincenas';
 import { BancoNomina } from './banco/BancoNomina';
 import { Declaraciones } from './declaraciones/Declaraciones';
 import { FormatosDecl } from './declaraciones/FormatosDecl';
+import { Ausencias } from './ausencias/Ausencias';
 
 /**
  * /nomina (nom-1): plantilla de página (plan-nomina §0.4): título → tarjetas de cifra → pestañas con «Resumen» → filtros →
- * contenido. Pestañas: Empleados (lista y ficha), Quincenas (cálculo, nom-3), Declaraciones (TSS, IR-3, IR-13, DGT-3 y DGT-4, nom-7d), Novedades y Préstamos (nom-2), Estructura (departamentos, cargos con
+ * contenido. Pestañas: Empleados (lista y ficha), Quincenas (cálculo, nom-3), Declaraciones (TSS, IR-3, IR-13, DGT-3 y DGT-4, nom-7d), Novedades y Préstamos (nom-2), Ausencias (vacaciones, licencias y permisos, nom-8v), Estructura (departamentos, cargos con
  * escala y centros de costo) y Parámetros (conceptos, reglas de ley y tamaño de la empresa). En Novedades y Préstamos las
  * cifras de arriba son las suyas. Nóminas, honorarios y ponche llegan en las fases siguientes.
  */
-type Pestana = 'empleados' | 'quincenas' | 'declaraciones' | 'novedades' | 'prestamos' | 'estructura' | 'parametros';
+type Pestana = 'empleados' | 'quincenas' | 'declaraciones' | 'novedades' | 'ausencias' | 'prestamos' | 'estructura' | 'parametros';
 const INICIAL: FiltrosEmpleadosNom & { pestana: Pestana } = { pestana: 'empleados', q: '', estado: 'activo', tipo: '', dep: '', p: 1 };
 const PESTANAS: { valor: Pestana; etiqueta: string; corta?: string; icono: string }[] = [
   { valor: 'empleados', etiqueta: 'Empleados', icono: 'users-round' }, { valor: 'quincenas', etiqueta: 'Quincenas', icono: 'calculator' },
   { valor: 'declaraciones', etiqueta: 'Declaraciones', corta: 'Fiscal', icono: 'landmark' },
-  { valor: 'novedades', etiqueta: 'Novedades', icono: 'clipboard-list' },
+  { valor: 'novedades', etiqueta: 'Novedades', icono: 'clipboard-list' }, { valor: 'ausencias', etiqueta: 'Ausencias', icono: 'plane' },
   { valor: 'prestamos', etiqueta: 'Préstamos', icono: 'hand-coins' }, { valor: 'estructura', etiqueta: 'Estructura', icono: 'folder-tree' },
   { valor: 'parametros', etiqueta: 'Parámetros', icono: 'scale' },
 ];
@@ -72,6 +73,7 @@ export function PaginaNomina() {
       {f.pestana === 'quincenas' && <Quincenas editar={editar} aprobar={permisos.aprobar} />}
       {f.pestana === 'declaraciones' && <Declaraciones />}
       {f.pestana === 'novedades' && <Novedades editar={editar} aprobar={permisos.aprobar} />}
+      {f.pestana === 'ausencias' && <Ausencias editar={editar} aprobar={permisos.aprobar} />}
       {f.pestana === 'prestamos' && <Prestamos permisos={permisos} />}
       {f.pestana === 'estructura' && <Estructura editar={editar} />}
       {f.pestana === 'parametros' && <Conceptos editar={editar} />}
