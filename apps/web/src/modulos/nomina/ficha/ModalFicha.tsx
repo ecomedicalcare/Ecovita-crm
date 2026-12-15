@@ -54,6 +54,7 @@ function Contenido({ id, sec, setSec, editar, setOcupado }: { id: number; sec: S
         <b className="text-lg">{d.nombres} {d.apellidos}</b>
         <span className="ck-code">{d.codigo}</span>
         {d.estado === 'baja' && <span className="ck-tag ck-tag--danger">Salió el {dia(d.salida!)}{d.motivo_salida && `: ${d.motivo_salida}`}</span>}
+        {f.liquidacion && f.liquidacion.estado !== 'pagada' && <span className="ck-tag ck-tag--warn">Liquidación {f.liquidacion.estado === 'aprobada' ? 'aprobada, por pagar' : 'calculada, por aprobar'}</span>}
         {f.usuario && <span className="ck-tag">Usuario: {f.usuario}</span>}
         {f.medico && <span className="ck-tag">Médico: {f.medico}</span>}
       </div>

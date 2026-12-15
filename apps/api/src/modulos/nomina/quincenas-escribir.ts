@@ -12,6 +12,7 @@ import { alFinal } from './prestamos-escribir';
 import { armarQuincena, type QuincenaArmada } from './quincenas-datos';
 import { asentarQuincena, desasentarQuincena } from './quincenas-asiento';
 import { armarEspecial, type PeriodoEspecial } from './especiales-datos';
+import { armarLiquidacion, bajaPorLiquidacion } from './liquidacion-datos';
 
 /**
  * Calcular, aprobar y reabrir una quincena (nom-3, D1–D8 aprobadas por Carlos el 13-dic-2026).
@@ -24,14 +25,15 @@ import { armarEspecial, type PeriodoEspecial } from './especiales-datos';
 const M = 'nomina';
 const duro = new Set<string>(AVISOS_DUROS), conNota = new Set<string>(AVISOS_CON_NOTA);
 export type Per = { id: number; quincena: string; estado: string; calculado_por: number | null; tipo: TipoPeriodo; anio: number | null;
-  utilidad?: number | null; fuente?: PeriodoEspecial['fuente']; nota_utilidad?: string | null };
+  utilidad?: number | null; fuente?: PeriodoEspecial['fuente']; nota_utilidad?: string | null; etiqueta?: string | null };
 /** nom-7: la quincena o la corrida especial, para los mensajes. */
-export const nom = (p: Pick<Per, 'tipo' | 'quincena' | 'anio'>) => nombrePeriodo(p.tipo, p.quincena, p.anio);
+export const nom = (p: Pick<Per, 'tipo' | 'quincena' | 'anio' | 'etiqueta'>) => nombrePeriodo(p.tipo, p.quincena, p.anio, p.etiqueta);
 const COLS = `id::int, to_char(quincena, 'YYYY-MM-DD') AS quincena, estado, calculado_por::int, tipo, anio, utilidad::float,
-  utilidad_fuente AS fuente, nota_utilidad`;
-/** Arma la quincena o la corrida especial (nom-7) con los datos de hoy. */
+  utilidad_fuente AS fuente, nota_utilidad, etiqueta`;
+/** Arma la quincena, la corrida especial (nom-7) o la liquidación (nom-8) con los datos de hoy. */
 export const armar = (per: Per, c: PoolClient) => (per.tipo === 'quincena' ? armarQuincena(per.quincena, c)
-  : armarEspecial({ tipo: per.tipo, anio: per.anio!, quincena: per.quincena, utilidad: per.utilidad ?? null, fuente: per.fuente ?? null, nota: per.nota_utilidad ?? null }, c));
+  : per.tipo === 'liquidacion' ? armarLiquidacion(per.id, c)
+  : armarEspecial({ tipo: per.tipo as 'regalia' | 'bonificacion', anio: per.anio!, quincena: per.quincena, utilidad: per.utilidad ?? null, fuente: per.fuente ?? null, nota: per.nota_utilidad ?? null }, c));
 
 /** Un solo paso a la vez sobre las quincenas (calcular, aprobar, reabrir y aprobar novedades): el orden no se rompe. */
 export const candadoQuincenas = (c: PoolClient) => ej(`SELECT pg_advisory_xact_lock(hashtext('nomina.periodos'))`, {}, c);
@@ -158,6 +160,7 @@ export async function aprobarQuincena(q: Quien, i: Record<string, unknown>, p: P
     const asiento = await asentarQuincena(c, per, a.recibos.map((x) => x.r), q.uid);
     await ej(`UPDATE nomina.periodos SET estado = 'aprobada', aprobado_por = :u, aprobado_en = now(), nota = nullif(:nota, ''), asiento_id = :as
       WHERE id = :id`, { u: q.uid, nota: d.nota, id: per.id, as: asiento }, c);
+    if (per.tipo === 'liquidacion') await bajaPorLiquidacion(c, per.id, true); // nom-8 D1: de baja al aprobar
     return per;
   });
   await registrarLog(q.uid, 'aprobar_quincena', M, `Aprobó la ${nom(r)}${d.nota ? `. Nota: ${d.nota}` : ''}`, p, { referencia: r.id });
@@ -194,6 +197,7 @@ export async function reabrirQuincena(q: Quien, i: Record<string, unknown>, p: P
     await desasentarQuincena(c, as?.a ?? null, d.nota, q.uid);
     await ej(`UPDATE nomina.periodos SET estado = 'calculada', aprobado_por = NULL, aprobado_en = NULL, reabierto_por = :u,
       reabierto_en = now(), nota_reabrir = :nota, asiento_id = NULL WHERE id = :id`, { u: q.uid, nota: d.nota, id: per.id }, c);
+    if (per.tipo === 'liquidacion') await bajaPorLiquidacion(c, per.id, false);
     return per;
   });
   await registrarLog(q.uid, 'reabrir_quincena', M, `Reabrió la ${nom(r)}. Nota: ${d.nota}`, p, { referencia: r.id });

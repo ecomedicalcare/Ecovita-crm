@@ -72,4 +72,5 @@ export const AJUSTES_BASE: [string, string][] = [
   ['nom_cuenta_tss_id', 'c:210204'], ['nom_cuenta_isr_id', 'c:210203'], ['nom_cuenta_infotep_id', 'c:210205'], ['nom_cuenta_otros_id', 'c:210206'],
   ['nom_cuenta_por_pagar_id', 'c:210401'], ['nom_cuenta_gastos_bancarios_id', 'c:630101'],
   ['nom_cuenta_regalia_id', 'c:610102'], ['nom_cuenta_bonificacion_id', 'c:610103'], // nom-7: corridas especiales
+  ['nom_cuenta_prestaciones_id', 'c:610106'], // nom-8: preaviso, cesantía y lo pactado
 ];

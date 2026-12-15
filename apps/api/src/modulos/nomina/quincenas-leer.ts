@@ -9,6 +9,7 @@ import type { Peticion } from '../acceso/registro';
 import { registrarLog } from '../perfil/registro';
 import { hoyRD, puede, type Quien } from './comun';
 import { armarEspecial } from './especiales-datos';
+import { avisosLiquidaciones, detalleGuardado } from './liquidacion-escribir';
 import { motivoNoAprobar } from './quincenas-escribir';
 import { motivoNoPagar } from './quincenas-pago';
 
@@ -17,17 +18,17 @@ const QUIEN = (col: string) => `coalesce((SELECT coalesce(nullif(u.nombre, ''), 
 const HORA = (col: string) => `to_char(${col} AT TIME ZONE 'America/Santo_Domingo', 'YYYY-MM-DD HH24:MI')`;
 const BLOQUEOS = `((SELECT count(*) FROM jsonb_array_elements(p.avisos) a WHERE (a->>'bloquea')::boolean)
   + (SELECT count(*) FROM nomina.recibos r, jsonb_array_elements(r.avisos) a WHERE r.periodo_id = p.id AND (a->>'bloquea')::boolean))::int`;
-const BASE = `SELECT p.id::int, to_char(p.quincena, 'YYYY-MM-DD') AS quincena, p.estado, p.tipo, p.anio, p.utilidad::float,
+const BASE = `SELECT p.id::int, to_char(p.quincena, 'YYYY-MM-DD') AS quincena, p.estado, p.tipo, p.anio, p.etiqueta, p.utilidad::float,
     p.utilidad_fuente AS fuente, p.nota_utilidad AS "notaUtilidad", p.empleados, p.bruto::float, p.descuentos::float,
     p.neto::float, p.costo::float, ${QUIEN('p.calculado_por')} AS "calculadoPor", ${HORA('p.calculado_en')} AS "calculadoEn",
     ${QUIEN('p.aprobado_por')} AS "aprobadoPor", ${HORA('p.aprobado_en')} AS "aprobadoEn", ${BLOQUEOS} AS bloqueos,
     p.calculado_por::int AS calculado_id, p.aprobado_por::int AS aprobado_id, p.avisos, p.nota, p.nota_reabrir AS "notaReabrir",
     ${QUIEN('p.reabierto_por')} AS "reabiertoPor", ${HORA('p.reabierto_en')} AS "reabiertoEn"
   FROM nomina.periodos p`;
-type Fila = Omit<PeriodoFila, 'nombre'> & { utilidad: number | null; fuente: 'contabilidad' | 'manual' | null; notaUtilidad: string | null; calculado_id: number | null; aprobado_id: number | null; avisos: AvisoRecibo[]; nota: string | null;
+type Fila = Omit<PeriodoFila, 'nombre'> & { etiqueta: string | null; utilidad: number | null; fuente: 'contabilidad' | 'manual' | null; notaUtilidad: string | null; calculado_id: number | null; aprobado_id: number | null; avisos: AvisoRecibo[]; nota: string | null;
   notaReabrir: string | null; reabiertoPor: string; reabiertoEn: string | null };
 const fila = ({ calculado_id: _c, aprobado_id: _ap, avisos: _a, nota: _n, notaReabrir: _r, reabiertoPor: _p, reabiertoEn: _e, utilidad: _u, fuente: _f,
-  notaUtilidad: _nu, ...f }: Fila): PeriodoFila => ({ ...f, nombre: nombrePeriodo(f.tipo, f.quincena, f.anio) });
+  notaUtilidad: _nu, etiqueta, ...f }: Fila): PeriodoFila => ({ ...f, nombre: nombrePeriodo(f.tipo, f.quincena, f.anio, etiqueta) });
 
 export async function listarQuincenas(): Promise<ListaPeriodos> {
   const filas = await sel<Fila>(`${BASE} ORDER BY p.quincena DESC LIMIT 48`);
@@ -36,7 +37,7 @@ export async function listarQuincenas(): Promise<ListaPeriodos> {
   const ultima = qs.find((f) => f.estado !== 'calculada');
   const hoy = hoyRD(), anio = Number(hoy.slice(0, 4));
   const siguiente = abierta?.quincena ?? (ultima ? sumarQuincenas(ultima.quincena, 1) : quincenaDe(hoy));
-  return { filas: filas.map(fila), siguiente, especiales: { regalia: anio, bonificacion: anio - 1, aviso: avisoPlazo(filas, hoy) } };
+  return { filas: filas.map(fila), siguiente, especiales: { regalia: anio, bonificacion: anio - 1, aviso: avisoPlazo(filas, hoy) }, liquidaciones: await avisosLiquidaciones(hoy) };
 }
 
 /** D2: la regalía se paga a más tardar el 20 de diciembre (CT art. 220); la bonificación, entre 90 y 120 días del cierre (art. 224). */
@@ -63,8 +64,9 @@ export async function verQuincena(q: Quien, id: number, reporte?: Peticion): Pro
   const p = await uno<Fila>(`${BASE} WHERE p.id = :id`, { id });
   if (!p) throw new HttpError(404, 'Quincena no encontrada.', 'no_encontrado');
   // nom-7: el reporte impreso lleva salarios: cada impresión queda en la bitácora
-  if (reporte) await registrarLog(q.uid, 'imprimir_corrida', 'nomina', `Imprimió el reporte de la ${nombrePeriodo(p.tipo, p.quincena, p.anio)}`, reporte, { referencia: id, estricto: true });
-  const especial = p.tipo === 'quincena' ? null : (await armarEspecial({ tipo: p.tipo, anio: p.anio!, quincena: p.quincena, utilidad: p.utilidad, fuente: p.fuente, nota: p.notaUtilidad })).detalle;
+  if (reporte) await registrarLog(q.uid, 'imprimir_corrida', 'nomina', `Imprimió el reporte de la ${nombrePeriodo(p.tipo, p.quincena, p.anio, p.etiqueta)}`, reporte, { referencia: id, estricto: true });
+  const liquidacion = p.tipo === 'liquidacion' ? await detalleGuardado(p.id) : null;
+  const especial = p.tipo === 'regalia' || p.tipo === 'bonificacion' ? (await armarEspecial({ tipo: p.tipo, anio: p.anio!, quincena: p.quincena, utilidad: p.utilidad, fuente: p.fuente, nota: p.notaUtilidad })).detalle : null;
   const recibos = await sel<ReciboFila>(`${RECIBOS} WHERE r.periodo_id = :id ORDER BY e.apellidos, e.nombres`, { id, uid: q.uid });
   const vistos = new Set<string>(), avisos: AvisoRecibo[] = [];
   for (const a of [...p.avisos, ...recibos.flatMap((r) => r.avisos)]) if (!vistos.has(a.clave)) { vistos.add(a.clave); avisos.push(a); }
@@ -73,7 +75,7 @@ export async function verQuincena(q: Quien, id: number, reporte?: Peticion): Pro
   const duro = avisos.find((a) => (AVISOS_DUROS as readonly string[]).includes(a.clave));
   let motivo: string | null = null;
   if (aprobar && p.estado === 'calculada')
-    motivo = await motivoNoAprobar(q, { id: p.id, quincena: p.quincena, estado: p.estado, calculado_por: p.calculado_id, tipo: p.tipo, anio: p.anio }) ?? duro?.texto ?? null;
+    motivo = await motivoNoAprobar(q, { id: p.id, quincena: p.quincena, estado: p.estado, calculado_por: p.calculado_id, tipo: p.tipo, anio: p.anio, etiqueta: p.etiqueta }) ?? duro?.texto ?? null;
   return {
     periodo: { ...fila(p), nota: p.nota, notaReabrir: p.notaReabrir, reabiertoPor: p.reabiertoPor, reabiertoEn: p.reabiertoEn },
     avisos, recibos,
@@ -86,7 +88,8 @@ export async function verQuincena(q: Quien, id: number, reporte?: Peticion): Pro
       banco: pagar && p.estado === 'aprobada',
       volantes: pagar && p.estado !== 'calculada',
     },
-    especial, motivo, motivoPagar, pideNota: avisos.some((a) => (AVISOS_CON_NOTA as readonly string[]).includes(a.clave)),
+    especial, liquidacion, motivo, motivoPagar,
+    permisosLiquidacion: liquidacion ? { editar: puede(q, 'puede_calcular_nomina') && p.estado === 'calculada', anular: puede(q, 'puede_calcular_nomina') && p.estado === 'calculada' } : null, pideNota: avisos.some((a) => (AVISOS_CON_NOTA as readonly string[]).includes(a.clave)),
   };
 }
 
@@ -108,8 +111,8 @@ export const c = (v: unknown) => { const t = String(v ?? ''); return `"${(/^[=+\
 
 /** CSV de la quincena para Excel («;» con BOM). Lleva salarios: cada descarga queda en la bitácora. */
 export async function exportarQuincena(q: Quien, id: number, p: Peticion): Promise<Response> {
-  const per = await uno<{ quincena: string; estado: EstadoPeriodo; tipo: PeriodoFila['tipo']; anio: number | null }>(`SELECT
-    to_char(quincena, 'YYYY-MM-DD') AS quincena, estado, tipo, anio FROM nomina.periodos WHERE id = :id`, { id });
+  const per = await uno<{ quincena: string; estado: EstadoPeriodo; tipo: PeriodoFila['tipo']; anio: number | null; etiqueta: string | null }>(`SELECT
+    to_char(quincena, 'YYYY-MM-DD') AS quincena, estado, tipo, anio, etiqueta FROM nomina.periodos WHERE id = :id`, { id });
   if (!per) throw new HttpError(404, 'Quincena no encontrada.', 'no_encontrado');
   const filas = await sel<Record<string, string>>(`SELECT coalesce(e.codigo, '') AS codigo, e.nombres || ' ' || e.apellidos AS nombre,
       coalesce(r.dias::text, '') AS dias, r.bruto::text, r.afp::text, r.sfs::text, r.dependientes::text, r.isr::text,
@@ -119,7 +122,7 @@ export async function exportarQuincena(q: Quien, id: number, p: Peticion): Promi
   const num = ['bruto', 'afp', 'sfs', 'dependientes', 'isr', 'otros', 'neto', 'afpp', 'sfsp', 'srl', 'infotep', 'costo'];
   const lineas = ['Código;Empleado;Días;Bruto;AFP;SFS;SFS dependientes;ISR;Otros descuentos;Neto;AFP empleador;SFS empleador;SRL;INFOTEP;Costo empleador',
     ...filas.map((f) => [c(f.codigo), c(f.nombre), f.dias, ...num.map((k) => n2(Number(f[k])))].join(';'))];
-  await registrarLog(q.uid, 'exportar_quincena', 'nomina', `Exportó la ${nombrePeriodo(per.tipo, per.quincena, per.anio)} (${filas.length} recibos) en CSV`, p, { referencia: id, estricto: true });
+  await registrarLog(q.uid, 'exportar_quincena', 'nomina', `Exportó la ${nombrePeriodo(per.tipo, per.quincena, per.anio, per.etiqueta)} (${filas.length} recibos) en CSV`, p, { referencia: id, estricto: true });
   return new Response(`﻿${lineas.join('\r\n')}\r\n`, { headers: { 'Content-Type': 'text/csv; charset=utf-8', 'Cache-Control': 'no-store, private',
-    'Content-Disposition': `attachment; filename="nomina-${per.tipo === 'quincena' ? per.quincena : `${per.tipo}-${per.anio}`}.csv"` } });
+    'Content-Disposition': `attachment; filename="nomina-${per.tipo === 'quincena' ? per.quincena : `${per.tipo}-${per.tipo === 'liquidacion' ? id : per.anio}`}.csv"` } });
 }

@@ -21,7 +21,7 @@ const OBLIGATORIOS = ['afp_empleado', 'sfs_empleado', 'afp_empleador', 'sfs_empl
   'tss_salario_referencia', 'tss_tope_afp_salarios', 'tss_tope_sfs_salarios', 'tss_tope_srl_salarios'];
 const USADOS = [...OBLIGATORIOS, 'infotep_empleado_bonificacion', 'sfs_dependiente_adicional', 'salario_diario_divisor'];
 
-async function parametrosA(q: string): Promise<{ p: ParametrosCalculo; avisos: AvisoRecibo[] }> {
+export async function parametrosA(q: string): Promise<{ p: ParametrosCalculo; avisos: AvisoRecibo[] }> {
   const { parametros: lista, isr, categoria } = await parametros(finQuincena(q));
   const fila = (clave: string) => parametroVigente(lista, clave, q);
   const v = (clave: string) => fila(clave)?.valor ?? null;
@@ -53,6 +53,8 @@ const empleados = (q: string, c?: Cliente) => sel<Emp>(`SELECT e.id::int, e.nomb
     (SELECT count(*)::int FROM nomina.dependientes d WHERE d.empleado_id = e.id AND d.adicional_sfs AND d.deleted_at IS NULL) AS dep
   FROM nomina.empleados e
   WHERE e.deleted_at IS NULL AND e.tipo <> 'honorarios' AND e.ingreso <= :fin::date AND (e.salida IS NULL OR e.salida >= :q::date)
+    -- nom-8: desde la quincena que paga su liquidación, no entra en la nómina
+    AND NOT EXISTS (SELECT 1 FROM nomina.liquidaciones l WHERE l.empleado_id = e.id AND l.deleted_at IS NULL AND l.desde_quincena <= :q::date)
   ORDER BY e.apellidos, e.nombres`, { q, fin: finQuincena(q) }, c);
 
 type Nov = NovedadCalculo & { empleado_id: number; repeticion: 'unica' | 'fija'; desde: string; hasta: string | null };

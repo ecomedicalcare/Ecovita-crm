@@ -1,4 +1,4 @@
-import { NOMBRE_BANCO, archivoBanco, formatoDe, nombrePeriodo, type FilaBanco } from '@ecovita/shared';
+import { NOMBRE_BANCO, archivoBanco, formatoDe, nombrePeriodo, type FilaBanco, type TipoPeriodo } from '@ecovita/shared';
 import { descifrar } from '@/lib/cifrado';
 import { HttpError } from '@/lib/http';
 import { sel, uno } from '@/lib/pg';
@@ -40,8 +40,8 @@ export async function exportarBanco(q: Quien, id: number, p: Peticion): Promise<
       'Primero elija el banco de la clínica en Nómina › Parámetros › Banco de la nómina.',
       'banco',
     );
-  const per = await uno<{ quincena: string; estado: string; tipo: 'quincena' | 'regalia' | 'bonificacion'; anio: number | null }>(
-    `SELECT to_char(quincena, 'YYYY-MM-DD') AS quincena, estado, tipo, anio FROM nomina.periodos WHERE id = :id`,
+  const per = await uno<{ quincena: string; estado: string; tipo: TipoPeriodo; anio: number | null; etiqueta: string | null }>(
+    `SELECT to_char(quincena, 'YYYY-MM-DD') AS quincena, estado, tipo, anio, etiqueta FROM nomina.periodos WHERE id = :id`,
     { id },
   );
   if (!per) throw new HttpError(404, 'Quincena no encontrada.', 'no_encontrado');
@@ -73,18 +73,18 @@ export async function exportarBanco(q: Quien, id: number, p: Peticion): Promise<
     );
   const f = formatoDe(cfg);
   const [rnc = '', empresa = ''] = await Promise.all([cfgTexto('clinic_rnc', ''), cfgTexto('clinic_name', '')]);
-  const texto = archivoBanco(f, datos, { fecha: hoyRD(), referencia: per.tipo === 'quincena' ? `Nomina ${per.quincena}` : `${per.tipo === 'regalia' ? 'Regalia' : 'Bonificacion'} ${per.anio}`, rnc, empresa });
+  const texto = archivoBanco(f, datos, { fecha: hoyRD(), referencia: per.tipo === 'quincena' ? `Nomina ${per.quincena}` : per.tipo === 'liquidacion' ? `Liquidacion ${per.quincena}` : `${per.tipo === 'regalia' ? 'Regalia' : 'Bonificacion'} ${per.anio}`, rnc, empresa });
   const total = datos.reduce((s, d) => s + d.monto, 0);
   const banco = cfg.banco === 'propio' ? f.nombre : NOMBRE_BANCO[cfg.banco];
   await registrarLog(
     q.uid,
     'exportar_banco_nomina',
     'nomina',
-    `Bajó el archivo de ${banco} de la ${nombrePeriodo(per.tipo, per.quincena, per.anio)} (${datos.length} transferencias, RD$ ${total.toFixed(2)})`,
+    `Bajó el archivo de ${banco} de la ${nombrePeriodo(per.tipo, per.quincena, per.anio, per.etiqueta)} (${datos.length} transferencias, RD$ ${total.toFixed(2)})`,
     p,
     { referencia: id, estricto: true },
   );
-  const nombre = `nomina-${banco.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, '-')}-${per.tipo === 'quincena' ? per.quincena : `${per.tipo}-${per.anio}`}.${f.extension}`;
+  const nombre = `nomina-${banco.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, '-')}-${per.tipo === 'quincena' ? per.quincena : `${per.tipo}-${per.tipo === 'liquidacion' ? id : per.anio}`}.${f.extension}`;
   return new Response(texto, {
     headers: {
       'Content-Type': `${f.extension === 'csv' ? 'text/csv' : 'text/plain'}; charset=utf-8`,

@@ -105,6 +105,12 @@ export const claveUtilidad = (anio: number) => `/api/nomina/utilidad?anio=${anio
 export const utilidad = (anio: number) => api<{ utilidad: number | null }>(claveUtilidad(anio));
 /** El reporte impreso de la corrida: la API lo deja en la bitácora (lleva salarios). */
 export const reporteCorrida = (id: number) => api<DetallePeriodo>(`/api/nomina/quincena?id=${id}&reporte=1`, { cache: 'no-store' });
+// ── nom-8: salidas y liquidación ──
+/** Registra la salida (o corrige los datos de la liquidación, con `id` = su corrida) y devuelve la corrida calculada. */
+export const guardarSalida = (d: Record<string, unknown>) => escribir('salida', d);
+export const recalcularLiquidacion = (id: number) => escribir('recalcular-liquidacion', { id });
+export const anularLiquidacion = (id: number, nota: string) => escribir('anular-liquidacion', { id, nota });
+export const dgtLiquidacion = (id: number, fecha: string) => escribir('dgt-liquidacion', { id, fecha });
 // ── nom-6: banco de la nómina de cada centro ──
 export interface DatosBanco { config: ConfigBancoNomina | null; fabrica: Record<Exclude<BancoNomina, 'propio'>, FormatoBanco>; editar: boolean }
 export const CLAVE_BANCO = '/api/nomina/banco-config';

@@ -46,7 +46,10 @@ export function Quincenas({ editar, aprobar }: { editar: boolean; aprobar: boole
           Cada quincena se calcula, la aprueba otra persona y queda congelada. Para corregirla antes del pago, se reabre con una nota.</p>
         {accion}
       </div>
-      {l?.especiales.aviso && <p className="ck-tag ck-tag--warn m-4 self-start whitespace-normal"><Icono n="triangle-alert" /> {l.especiales.aviso}</p>}
+      {l && (l.liquidaciones.length > 0 || l.especiales.aviso) && <ul className="m-0 flex list-none flex-col gap-2 p-4" aria-label="Avisos de las quincenas">
+        {l.liquidaciones.map((t) => <li key={t} className="ck-tag ck-tag--warn m-0 self-start whitespace-normal"><Icono n="door-open" /> {t}</li>)}
+        {l.especiales.aviso && <li className="ck-tag ck-tag--warn m-0 self-start whitespace-normal"><Icono n="triangle-alert" /> {l.especiales.aviso}</li>}
+      </ul>}
       {error && !l ? <Vacio error icono="wifi-off" titulo="No se pudieron cargar las quincenas" detalle={String(error)} />
         : !l ? <div className="eco-esqueleto" aria-busy="true"><i /><i /><i /></div>
         : !l.filas.length ? <Vacio icono="calculator" titulo="Aún no hay quincenas calculadas"

@@ -26,7 +26,7 @@ const empleadosAnio = (anio: number, c?: Cliente) => sel<Emp>(`SELECT e.id::int,
   FROM nomina.empleados e WHERE e.deleted_at IS NULL AND e.tipo <> 'honorarios' AND e.ingreso <= make_date(:anio, 12, 31)
     AND (e.salida IS NULL OR e.salida >= make_date(:anio, 1, 1)) ORDER BY e.apellidos, e.nombres`, { anio }, c);
 
-const salarios = (c?: Cliente) => sel<{ empleado_id: number; desde: string; monto: string }>(`SELECT empleado_id::int,
+export const salarios = (c?: Cliente) => sel<{ empleado_id: number; desde: string; monto: string }>(`SELECT empleado_id::int,
   to_char(vigente_desde, 'YYYY-MM-DD') AS desde, monto::text FROM nomina.salarios WHERE deleted_at IS NULL`, {}, c);
 
 /** D4: quien salió en el año (o antes de pagar) cobra en la liquidación (nom-8). */
@@ -35,7 +35,7 @@ const separar = (emps: Emp[], anio: number) => ({
   fuera: emps.filter((e) => e.salida && e.salida <= `${anio}-12-31`).map((e) => ({ nombre: e.nombre, salida: e.salida! })),
 });
 
-async function params(fecha: string) {
+export async function params(fecha: string) {
   const { parametros: lista, isr, categoria } = await parametros(fecha);
   const v = (k: string) => parametroVigente(lista, k, fecha)?.valor ?? null;
   return { v, isr, minimo: categoria ? v(`salario_minimo_${categoria.categoria}`) : null };
@@ -88,7 +88,8 @@ export async function utilidadContable(anio: number): Promise<number | null> {
 export async function armarBonificacion(per: PeriodoEspecial, c?: Cliente): Promise<EspecialArmada> {
   const anio = per.anio;
   const [emps, sal, p, contable] = await Promise.all([empleadosAnio(anio, c), salarios(c), params(per.quincena), utilidadContable(anio)]);
-  const { dentro, fuera } = separar(emps, anio);
+  // nom-8 D6: quien salió en el año también recibe su parte, en proporción a los días trabajados
+  const dentro = emps;
   const v = (k: string, d: number) => p.v(k) ?? d;
   const conSalario = dentro.map((e) => {
     const s = sal.filter((x) => x.empleado_id === e.id && x.desde <= `${anio}-12-31`).sort((a, b) => (a.desde < b.desde ? 1 : -1))[0];
@@ -99,7 +100,6 @@ export async function armarBonificacion(per: PeriodoEspecial, c?: Cliente): Prom
   const escala = escalaVigente(p.isr, per.quincena), tssPct = v('afp_empleado', 0) + v('sfs_empleado', 0), infPct = v('infotep_empleado_bonificacion', 0.5);
   const avisos: AvisoRecibo[] = [];
   if (utilidad <= 0) avisos.push({ clave: 'sin_utilidad', texto: 'No hay utilidad en el año: no se reparte bonificación.', bloquea: true });
-  if (fuera.length) avisos.push({ clave: 'liquidacion', texto: `Salieron en el año (se paga aparte, en la liquidación): ${fuera.map((f) => f.nombre).join(', ')}.`, bloquea: false });
   if (rep.sobrante > 0.004) avisos.push({ clave: 'sobrante', texto: `Por los topes de ley quedan sin repartir ${pesosRD(rep.sobrante)} del ${pct} % (no se redistribuye).`, bloquea: false });
   const recibos: ReciboArmado[] = [], filas: FilaBonificacion[] = [];
   for (const f of rep.filas) {
@@ -109,7 +109,7 @@ export async function armarBonificacion(per: PeriodoEspecial, c?: Cliente): Prom
   }
   return {
     recibos, avisos, firma: firma(recibos, avisos),
-    detalle: { tipo: 'bonificacion', anio, regalia: null, fuera, bonificacion: {
+    detalle: { tipo: 'bonificacion', anio, regalia: null, fuera: [], bonificacion: {
       utilidad, fuente: per.fuente ?? 'contabilidad', nota: per.nota, utilidadContable: contable, pct, fondo: rep.fondo,
       repartido: rep.repartido, sobrante: rep.sobrante, filas } },
   };

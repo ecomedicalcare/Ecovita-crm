@@ -58,7 +58,7 @@ export function ModalConcepto({ c, onCerrar }: { c: ConceptoNomina | 'nuevo' | n
         {!sistema && f.tipo === 'ingreso' && <div className="flex flex-col gap-2">
           <Casilla checked={f.cotiza_tss} onCheckedChange={(v) => pon({ cotiza_tss: v === true })} etiqueta="Cotiza a la TSS" ayuda="Salario, comisiones y vacaciones cotizan (Res. CNSS 72-03)." />
           <Casilla checked={f.grava_isr} onCheckedChange={(v) => pon({ grava_isr: v === true })} etiqueta="Paga ISR" />
-          <Casilla checked={f.regalia} onCheckedChange={(v) => pon({ regalia: v === true })} etiqueta="Entra en la regalía" ayuda="Art. 219: la regalía se calcula sobre el salario ordinario." />
+          <Casilla checked={f.regalia} onCheckedChange={(v) => pon({ regalia: v === true })} etiqueta="Entra en la regalía" ayuda="Art. 219: la regalía se calcula sobre el salario ordinario. También cuenta en el promedio de las prestaciones (preaviso y cesantía)." />
         </div>}
         {!sistema && <Casilla checked={f.activo} onCheckedChange={(v) => pon({ activo: v === true })} etiqueta="Activo" ayuda="Uno desactivado ya no se ofrece en las novedades nuevas." />}
         {!sistema && f.tipo === 'descuento' && <p className={APOYO}>La ley no permite descontar por daños, uniformes ni faltas: solo los cinco casos del art. 201.</p>}

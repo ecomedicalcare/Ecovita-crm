@@ -1,4 +1,4 @@
-import { nombrePeriodo, pagarRecibosSchema, type PagarRecibos } from '@ecovita/shared';
+import { nombrePeriodo, pagarRecibosSchema, type PagarRecibos, type TipoPeriodo } from '@ecovita/shared';
 import { HttpError } from '@/lib/http';
 import { ej, sel, tx, uno, type Cliente } from '@/lib/pg';
 import type { Peticion } from '../acceso/registro';
@@ -16,7 +16,7 @@ import { origenDe } from './prestamos-dinero';
  * o el banco, más el impuesto a las transferencias y cheques (parámetro `impuesto_transferencias`) como gasto bancario.
  * Quien aprobó la quincena no la paga y nadie paga su propio recibo (D8). La quincena queda «pagada» con el último.
  */
-type Per = { id: number; quincena: string; estado: string; aprobo: number | null; aprobada: string; tipo: 'quincena' | 'regalia' | 'bonificacion'; anio: number | null };
+type Per = { id: number; quincena: string; estado: string; aprobo: number | null; aprobada: string; tipo: TipoPeriodo; anio: number | null; etiqueta: string | null };
 type Rec = { id: number; neto: number; pagado: string | null; dueno: number | null; nombre: string };
 
 /** Tasa vigente en la fecha del pago (en %); 0 si no hay. */
@@ -106,7 +106,7 @@ export async function pagarRecibos(q: Quien, i: unknown, p: Peticion) {
   if (d.fecha > hoyRD()) throw new HttpError(400, 'La fecha del pago no puede ser futura.', 'fecha');
   const r = await tx(async (c) => {
     const per = await uno<Per>(
-      `SELECT id::int, to_char(quincena, 'YYYY-MM-DD') AS quincena, estado, aprobado_por::int AS aprobo, tipo, anio,
+      `SELECT id::int, to_char(quincena, 'YYYY-MM-DD') AS quincena, estado, aprobado_por::int AS aprobo, tipo, anio, etiqueta,
         to_char(aprobado_en AT TIME ZONE 'America/Santo_Domingo', 'YYYY-MM-DD') AS aprobada FROM nomina.periodos WHERE id = :id FOR UPDATE`,
       { id: d.periodo },
       c,
@@ -136,7 +136,7 @@ export async function pagarRecibos(q: Quien, i: unknown, p: Peticion) {
       await tasaTransferencias(d.fecha, c),
     );
     const o = await origenDe(c, d.origen, r2(total + impuesto));
-    const desc = `Pago de nómina, ${nombrePeriodo(per.tipo, per.quincena, per.anio)} (${recs.length === 1 ? recs[0]?.nombre : `${recs.length} empleados`})`;
+    const desc = `Pago de nómina, ${nombrePeriodo(per.tipo, per.quincena, per.anio, per.etiqueta)} (${recs.length === 1 ? recs[0]?.nombre : `${recs.length} empleados`})`;
     let asiento: number | null = null;
     if (total > 0) {
       asiento = await asentarPago(c, {
@@ -180,7 +180,7 @@ export async function pagarRecibos(q: Quien, i: unknown, p: Peticion) {
     q.uid,
     'pagar_nomina',
     'nomina',
-    `Pagó ${dinero(r.total)} de la ${nombrePeriodo(r.per.tipo, r.per.quincena, r.per.anio)} a ${r.n} empleado(s) desde ${r.o.nombre}` +
+    `Pagó ${dinero(r.total)} de la ${nombrePeriodo(r.per.tipo, r.per.quincena, r.per.anio, r.per.etiqueta)} a ${r.n} empleado(s) desde ${r.o.nombre}` +
       (r.impuesto ? ` (impuesto ${dinero(r.impuesto)})` : ''),
     p,
     { referencia: r.per.id },

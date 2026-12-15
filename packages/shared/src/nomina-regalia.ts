@@ -13,14 +13,15 @@ const r2 = (n: number) => Math.round((n + Number.EPSILON) * 100) / 100;
 export const pesosRD = (n: number) => `RD$ ${n.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
 
 // ── Tipos de período ──
-export const TIPOS_PERIODO = ['quincena', 'regalia', 'bonificacion'] as const;
+export const TIPOS_PERIODO = ['quincena', 'regalia', 'bonificacion', 'liquidacion'] as const;
 export type TipoPeriodo = (typeof TIPOS_PERIODO)[number];
-export type TipoEspecial = Exclude<TipoPeriodo, 'quincena'>;
-export const NOMBRE_TIPO_PERIODO: Record<TipoPeriodo, string> = { quincena: 'Quincena', regalia: 'Regalía pascual', bonificacion: 'Bonificación' };
+export type TipoEspecial = 'regalia' | 'bonificacion';
+export const NOMBRE_TIPO_PERIODO: Record<TipoPeriodo, string> = { quincena: 'Quincena', regalia: 'Regalía pascual', bonificacion: 'Bonificación', liquidacion: 'Liquidación' };
 
-/** Nombre para frases («la …»): la quincena, o la corrida especial con su año. */
-export function nombrePeriodo(tipo: TipoPeriodo, quincena: string, anio: number | null): string {
+/** Nombre para frases («la …»): la quincena, la corrida especial con su año o la liquidación con el empleado (nom-8). */
+export function nombrePeriodo(tipo: TipoPeriodo, quincena: string, anio: number | null, etiqueta?: string | null): string {
   if (tipo === 'quincena') return nombreQuincena(quincena);
+  if (tipo === 'liquidacion') return `liquidación de ${etiqueta || 'un empleado'}`;
   return `${tipo === 'regalia' ? 'regalía pascual' : 'bonificación'} ${anio ?? quincena.slice(0, 4)}`;
 }
 /** La primera letra en mayúscula, para títulos. */
@@ -36,7 +37,8 @@ export interface EntradaRegalia {
   divisor: number; // 23.83
 }
 
-const salarioEn = (salarios: EntradaRegalia['salarios'], fecha: string) =>
+/** El salario mensual vigente a una fecha, del historial. */
+export const salarioEn = (salarios: EntradaRegalia['salarios'], fecha: string) =>
   [...salarios].filter((s) => s.desde <= fecha).sort((a, b) => (a.desde < b.desde ? 1 : -1))[0]?.monto ?? null;
 
 /** Lo devengado en cada mes del año: de las quincenas aprobadas, o estimado con el salario de entonces. */

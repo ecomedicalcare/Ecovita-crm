@@ -1,5 +1,5 @@
 import { createHash, randomBytes } from 'node:crypto';
-import { nombrePeriodo, type FormaPago, type VolanteDatos } from '@ecovita/shared';
+import { nombrePeriodo, type FormaPago, type TipoPeriodo, type VolanteDatos } from '@ecovita/shared';
 import { z } from 'zod';
 import { HttpError } from '@/lib/http';
 import { ej, sel, tx, uno, type Cliente } from '@/lib/pg';
@@ -20,8 +20,9 @@ const CORREO = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 type Linea = VolanteDatos['lineas'][number];
 type Cab = {
   quincena: string;
-  tipo: 'quincena' | 'regalia' | 'bonificacion';
+  tipo: TipoPeriodo;
   anio: number | null;
+  etiqueta: string | null;
   estado: string;
   dias: number | null;
   salario: number;
@@ -40,7 +41,7 @@ type Cab = {
 /** Los datos del volante de un recibo de una quincena aprobada o pagada. */
 export async function datosVolante(id: number, c?: Cliente): Promise<VolanteDatos> {
   const r = await uno<Cab>(
-    `SELECT to_char(p.quincena, 'YYYY-MM-DD') AS quincena, p.tipo, p.anio, p.estado, r.dias::float, r.salario_mensual::float AS salario,
+    `SELECT to_char(p.quincena, 'YYYY-MM-DD') AS quincena, p.tipo, p.anio, p.etiqueta, p.estado, r.dias::float, r.salario_mensual::float AS salario,
       r.bruto::float, r.descuentos::float, r.neto::float, e.nombres || ' ' || e.apellidos AS nombre, coalesce(e.codigo, '') AS codigo,
       e.documento, coalesce((SELECT k.nombre FROM nomina.cargos k WHERE k.id = e.cargo_id), '') AS cargo,
       r.forma_pago AS forma, r.pagado_en::text AS fecha, r.referencia
@@ -62,7 +63,7 @@ export async function datosVolante(id: number, c?: Cliente): Promise<VolanteDato
     clinica: { nombre: nombre || 'Clínica', rnc, direccion, telefono, logo: logo || null },
     empleado: { nombre: r.nombre, codigo: r.codigo, documento: r.documento, cargo: r.cargo },
     quincena: r.quincena,
-    periodo: nombrePeriodo(r.tipo, r.quincena, r.anio),
+    periodo: nombrePeriodo(r.tipo, r.quincena, r.anio, r.etiqueta),
     dias: r.dias,
     salarioMensual: r.salario,
     bruto: r.bruto,
@@ -99,8 +100,8 @@ const enviarSchema = z.object({
 export async function enviarVolantes(q: Quien, i: unknown, p: Peticion) {
   exigir(q, 'puede_pagar_nomina', 'Solo quien paga la nómina puede enviar los volantes.');
   const d = validar(enviarSchema, i);
-  const per = await uno<{ quincena: string; estado: string; tipo: 'quincena' | 'regalia' | 'bonificacion'; anio: number | null }>(
-    `SELECT to_char(quincena, 'YYYY-MM-DD') AS quincena, estado, tipo, anio FROM nomina.periodos WHERE id = :id`,
+  const per = await uno<{ quincena: string; estado: string; tipo: TipoPeriodo; anio: number | null; etiqueta: string | null }>(
+    `SELECT to_char(quincena, 'YYYY-MM-DD') AS quincena, estado, tipo, anio, etiqueta FROM nomina.periodos WHERE id = :id`,
     { id: d.periodo },
   );
   if (!per) throw new HttpError(404, 'Quincena no encontrada.', 'no_encontrado');
@@ -111,7 +112,7 @@ export async function enviarVolantes(q: Quien, i: unknown, p: Peticion) {
     JOIN nomina.empleados e ON e.id = r.empleado_id WHERE r.periodo_id = :per AND (cardinality(:ids::bigint[]) = 0 OR r.id = ANY(:ids::bigint[]))`,
     { per: d.periodo, ids: d.ids },
   );
-  const quincena = nombrePeriodo(per.tipo, per.quincena, per.anio);
+  const quincena = nombrePeriodo(per.tipo, per.quincena, per.anio, per.etiqueta);
   let enviados = 0,
     sinCorreo = 0,
     fallidos = 0;

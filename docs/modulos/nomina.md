@@ -210,6 +210,13 @@ Esta ficha es la lista de lo que Carlos aprobó; nada de ella puede faltar al ce
 - **Reporte:** «Imprimir el reporte» (carta, con bitácora) y «Exportar a Excel». Ficha › Salario: regalía estimada del año.
 - **Pruebas:** `packages/shared/test/nomina-regalia.test.ts` (14) y `apps/api/test/nomina-especiales.test.ts` (8).
 
+## nom-8 · Salidas y liquidación (15-dic-2026, `docs/propuesta-nom-salidas.md`, D1–D9 aprobados)
+- **Registrar salida (D1):** Empleados › ⋯ › «Registrar salida» (honorarios siguen con «Dar de baja»). Causa (desahucio, renuncia, despido, dimisión, mutuo acuerdo), fecha del aviso, último día, preaviso dado, monto pactado con nota (mutuo) y motivo. Crea la corrida «Liquidación de X» en Quincenas, calculada; el empleado pasa a baja al aprobarla. Las quincenas lo dejan fuera desde la quincena de la salida.
+- **Cálculo (D2–D6):** salario diario = promedio del último año ÷ 23.83 (quincenas aprobadas; lo demás estimado con el salario de entonces). Preaviso 7/14/28 días (art. 76) y cesantía 6/13 días, 21 por año o 23 si pasa de 5 años, la fracción por su tramo (art. 80) solo en desahucio y dimisión; renuncia sin preaviso se anota y no se descuenta; mutuo acuerdo = adquiridos + pactado, con lo legal como referencia. Salario pendiente y vacaciones no disfrutadas cotizan y pagan ISR; regalía, preaviso, cesantía y pactado van exentos. Préstamos solo de los derechos adquiridos (D4); lo que no alcance queda como aviso. La bonificación se paga en su corrida, proporcional a los días (D6).
+- **Corrida (D8–D9):** volante, banco, pago y asiento como la quincena; prestaciones a 610106. Uno calcula, otro aprueba; antes de aprobar se corrige («Corregir los datos de la salida») o se anula con nota (vuelve a activo). El desglose queda guardado al calcular.
+- **Documentos (D7):** «Comunicación a Trabajo» (desahucio y despido) y «Recibo de descargo», media carta, con bitácora; «Anotar la comunicación a Trabajo» con su fecha. Avisos en la lista: plazo de pago de 10 días (art. 86 en desahucio y dimisión) y de Trabajo (3 días desahucio, 48 h despido). Ficha: etiqueta «Liquidación calculada/aprobada».
+- **Pruebas:** `packages/shared/test/nomina-liquidacion.test.ts` (16) y `apps/api/test/nomina-liquidacion.test.ts` (9).
+
 ## Pendiente de datos de Carlos
 - Tabla actual de acuerdos de honorarios (antes de hon-1).
 - Médicos que facturan directo a la ARS (antes de hon-2).
