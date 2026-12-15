@@ -18,7 +18,7 @@ import { Vacaciones } from './Vacaciones';
 type Seccion = 'datos' | 'salario' | 'familia' | 'documentos' | 'prestamos' | 'vacaciones';
 const SECCIONES: { valor: Seccion; etiqueta: string; icono: string }[] = [
   { valor: 'datos', etiqueta: 'Datos', icono: 'user-round' }, { valor: 'salario', etiqueta: 'Salario', icono: 'banknote' },
-  { valor: 'familia', etiqueta: 'Familia y formación', icono: 'graduation-cap' }, { valor: 'documentos', etiqueta: 'Documentos', icono: 'folder-lock' },
+  { valor: 'familia', etiqueta: 'Familia y formación', icono: 'graduation-cap' }, { valor: 'documentos', etiqueta: 'Documentos', icono: 'lock' },
   { valor: 'prestamos', etiqueta: 'Préstamos y novedades', icono: 'hand-coins' }, { valor: 'vacaciones', etiqueta: 'Vacaciones', icono: 'plane' },
 ];
 

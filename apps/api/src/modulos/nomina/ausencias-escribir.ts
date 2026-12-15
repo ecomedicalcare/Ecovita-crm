@@ -68,7 +68,8 @@ export async function guardarAusencia(q: Quien, i: unknown, p: Peticion) {
   }
   const cuanto = d.horas ? `${d.horas} h` : `${dias} día(s) laborable(s)`;
   await registrarLog(q.uid, 'ausencia', M, `${NOMBRE_AUSENCIA[d.tipo]} de ${e.nombre}, ${rangoTxt(d.desde, d.hasta)} (${cuanto}) ${d.id ? 'cambiada' : 'registrada'}`, p, { referencia: d.empleado_id });
-  return { mensaje: `${NOMBRE_AUSENCIA[d.tipo]} ${d.id ? 'guardada' : 'registrada'}: ${cuanto}. Queda por aprobar.` };
+  // Frase neutra: el tipo puede ser masculino («Permiso») o femenino («Licencia»)
+  return { mensaje: `Ausencia ${d.id ? 'guardada' : 'registrada'} (${NOMBRE_AUSENCIA[d.tipo]}): ${cuanto}. Queda por aprobar.` };
 }
 
 const propia = (a: Fila, uid: number) => a.registrado_por === uid || a.usuario === uid;
