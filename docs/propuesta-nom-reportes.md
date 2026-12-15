@@ -82,7 +82,7 @@ Cada consulta debe devolver cero filas:
 - SEG-2: `ausencia-citas` (nombres de pacientes) exige `puede_aprobar_nomina`; la pantalla solo la usa al aprobar.
 - FIN-5: C103 suma el INFOTEP en la TSS, como la exportación (ya no da falsas alarmas).
 
-**Para que Carlos decida** (Importantes, no Críticos):
+**Aprobado por Carlos el 15-dic-2026 («Apruebo lo recomendado») y construido en esta misma ronda** (FIN-6 y FIN-7 quedan para después):
 - ROL/SEG-3: con solo `puede_ver_nomina` se ven salarios por persona en Empleados, la quincena, el recibo, el CSV de la
   quincena, el volante y los vencimientos del Resumen. Choca con D5 (nom-1 aprobó la ficha con ver). Propuesta: mismo
   corte que los reportes (detalle solo con calcular o aprobar).
@@ -98,3 +98,18 @@ Cada consulta debe devolver cero filas:
   los topes del mes. Propuesta: rechazar ese reabrir con 409.
 - FIN-6 (Mejora): reabrir no regresa la cuota que pasó al final del préstamo. FIN-7 (Mejora): los pagos de regalía,
   bonificación y quincena del mismo día comparten referencia.
+
+**Cómo quedó lo aprobado:**
+- D5 en toda Nómina (`veDetalle`/`veRecibos` en `nomina/comun.ts`): con solo ver, la lista no trae el salario, la ficha no
+  muestra «Salario», la corrida trae los totales sin recibos ni Excel, y el recibo, el volante y la regalía estimada dan
+  403. Los recibos los ve también quien paga, porque paga uno por uno. El Resumen dice cuántas habilitaciones vencen, sin
+  nombres. Departamentos o centros de menos de 3 personas van a «Otros» para quien solo ve.
+- Préstamo y novedad propios: no se pausa la cuota ni se quita la novedad a tu nombre. El archivo del banco no lo baja
+  quien aprobó la corrida.
+- FIN-1: el mes se declara con sus dos quincenas aprobadas; al presentar la TSS se recalcula y, si cambió, pide bajar el
+  archivo de nuevo; con el IR-3 o la TSS del mes presentados no se aprueba ni se reabre ninguna corrida de ese mes
+  (`quincenas-cierre.ts`).
+- FIN-2: el 0,5 % de INFOTEP de la bonificación entra en la TSS del mes (y en C103), así «INFOTEP por pagar» se salda.
+- FIN-3/FIN-4: no se reabre la regalía ni la quincena que una liquidación aprobada ya usó.
+- Reportes › RR. HH. y nómina ya no muestra la tarjeta «Este mes» (tiene su propio rango).
+- ESP-3 (relleno del encabezado de las listas del kit) se propone aparte, para todas las listas.

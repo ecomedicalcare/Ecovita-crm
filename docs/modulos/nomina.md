@@ -225,7 +225,22 @@ Esta ficha es la lista de lo que Carlos aprobó; nada de ella puede faltar al ce
 - **Permisos (D5):** `puede_ver_nomina` ve totales por departamento y centro, y las provisiones sin nombres; por médico, por empleado, vacaciones y vencimientos solo con calcular o aprobar (la API responde 403).
 - **Salida (D7):** «Exportar a Excel» (CSV) e «Imprimir» (carta), los dos a la bitácora antes de entregarse.
 - **Cuadre «N»:** C98–C104 en `tools/cuadre.sql` (líneas = recibo, corrida con asiento, pago con asiento, totales de la corrida, liquidación y estado del empleado, IR-3/TSS presentado = retenido, mínimo con nota).
-- **Pruebas:** `packages/shared/test/nomina-reportes.test.ts` (6) y `apps/api/test/nomina-reportes.test.ts` (5).
+- **D5 en toda Nómina (Carlos, 15-dic-2026):** con solo `puede_ver_nomina` no se ven salarios ni recibos de nadie: la lista
+  de empleados sin columna «Salario», la ficha sin la sección «Salario», la corrida con sus totales pero sin recibos ni
+  Excel, y recibo, volante y regalía estimada con 403. Los recibos los ven calcular, aprobar y pagar. El Resumen da cuántas
+  habilitaciones vencen, sin nombres; los departamentos o centros de menos de 3 personas se juntan en «Otros».
+- **Separación de funciones:** nadie pausa la cuota de su propio préstamo ni quita una novedad a su nombre; el archivo del
+  banco no lo baja quien aprobó la corrida; «Reabrir», «Editar» y «Pagar» declaración no se muestran a quien después
+  recibiría 403.
+- **Frenos de cierre:** el mes se declara con sus dos quincenas aprobadas; al presentar la TSS se recalcula; con el IR-3
+  o la TSS presentados no se aprueba ni se reabre nada de ese mes; la regalía o la quincena que una liquidación aprobada
+  usó no se reabre. El 0,5 % de INFOTEP de la bonificación se declara y se paga con la TSS.
+- **Seguridad:** el CSV de los reportes escapa fórmulas (`nomina/csv.ts`); las citas que chocan con una ausencia (con
+  nombres de pacientes) solo las ve quien aprueba.
+- **Pruebas:** reportes (shared 7, API 5 + CSV 1), frenos de cierre (6), y las de calcular, aprobar, reabrir, novedades y
+  préstamos (87, API); e2e `e2e/flujos/14-nomina.spec.ts`.
+- **Pendiente:** FIN-6 (reabrir no regresa la cuota que pasó al final) y FIN-7 (referencia del pago compartida); ESP-3
+  (relleno del encabezado de las listas, cambio del kit).
 
 ## Pendiente de datos de Carlos
 - Tabla actual de acuerdos de honorarios (antes de hon-1).
