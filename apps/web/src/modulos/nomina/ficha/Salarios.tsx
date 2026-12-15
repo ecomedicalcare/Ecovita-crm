@@ -1,7 +1,8 @@
 import { useState } from 'react';
 import { antiguedad, salarioVigente, textoAntiguedad, type FichaEmpleado } from '@ecovita/shared';
 import { Boton, Celda, Tabla, Icono, money, toast } from '@/kit';
-import { cambiarSalario } from '../api';
+import { useConsulta } from '@/lib/consulta';
+import { cambiarSalario, claveRegaliaEstimada, regaliaEstimada } from '../api';
 import { APOYO, CAMPOS, TITULO } from '../clases';
 import { dia } from '../textos';
 import { Campo } from './FormDatos';
@@ -9,6 +10,7 @@ import { Campo } from './FormDatos';
 /**
  * Salario con historial (nom-1, «Cambio de salario»): el vigente hoy, la antigüedad y cada cambio con su fecha, motivo y
  * quién lo registró. Nada se pisa: un cambio es una fila nueva que rige desde su fecha (los períodos pasados no cambian).
+ * nom-7 (D1): la regalía estimada del año en curso, con lo devengado y lo que falta estimado con el salario.
  */
 export function Salarios({ f, editar }: { f: FichaEmpleado; editar: boolean }) {
   const hoy = new Date().toLocaleDateString('en-CA');
@@ -17,6 +19,7 @@ export function Salarios({ f, editar }: { f: FichaEmpleado; editar: boolean }) {
   const [err, setErr] = useState<'monto' | 'motivo' | null>(null);
   const vigente = salarioVigente(f.salarios, hoy);
   const ant = textoAntiguedad(antiguedad(f.datos.ingreso, f.datos.salida ?? hoy));
+  const { datos: reg } = useConsulta(claveRegaliaEstimada(f.datos.id), () => regaliaEstimada(f.datos.id));
   const guardar = async () => {
     const mal = !(Number(n.monto) > 0) ? 'monto' : n.motivo.trim().length < 3 ? 'motivo' : null;
     setErr(mal);
@@ -29,11 +32,14 @@ export function Salarios({ f, editar }: { f: FichaEmpleado; editar: boolean }) {
   };
   return (
     <div className="ck-apilado">
-      <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+      <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
         <div className="flex flex-col gap-1"><span className={TITULO}>Salario mensual vigente</span>
           <b className="text-2xl tabular-nums">{vigente === null ? 'Sin salario' : money(vigente)}</b></div>
         <div className="flex flex-col gap-1"><span className={TITULO}>Antigüedad</span>
           <b className="text-2xl">{ant}</b><small className={APOYO}>Desde el {dia(f.datos.ingreso)}</small></div>
+        <div className="flex flex-col gap-2"><span className={TITULO}>Regalía estimada {hoy.slice(0, 4)}</span>
+          <b className="text-2xl tabular-nums">{reg ? money(reg.monto) : f.datos.salida ? 'En la liquidación' : 'Sin calcular'}</b>
+          {reg && <small className={APOYO}>Base {money(reg.base)} ÷ 12{reg.topado ? ' (con tope)' : ''}</small>}</div>
       </div>
       {editar && f.datos.estado === 'activo' && (
         <form className="ck-apilado" noValidate onSubmit={(e) => { e.preventDefault(); void guardar(); }}>

@@ -7,7 +7,7 @@ import type {
   VolanteDatos,
   EmpleadoEntrada, EnlacesNomina, EstructuraNomina, FichaEmpleado, FiltrosEmpleadosNom, FilaEmpleado, ListaEmpleadosNomina,
   ParametrosNomina, ResultadoImportacion, ResumenNomina, CatalogoNomina, ConceptoNomina, ListaNovedades, ListaPrestamos,
-  PrestamoDetalle, ResumenNovedades, TopeEmpleado, ListaPeriodos, DetallePeriodo, ReciboDetalle,
+  PrestamoDetalle, ResumenNovedades, TopeEmpleado, ListaPeriodos, DetallePeriodo, ReciboDetalle, FilaRegalia, TipoEspecial,
 } from '@ecovita/shared';
 import { api, descargarArchivo } from '@/lib/api';
 import { invalidar } from '@/lib/consulta';
@@ -94,6 +94,16 @@ export const calcularQuincena = (q: string) => escribir('calcular-quincena', { q
 export const aprobarQuincena = (id: number, nota = '') => escribir('aprobar-quincena', { id, nota });
 export const reabrirQuincena = (id: number, nota: string) => escribir('reabrir-quincena', { id, nota });
 export const exportarQuincena = (id: number, q: string) => descargarArchivo(`/api/nomina/exportar-quincena?id=${id}`, `nomina-${q}.csv`);
+// ── nom-7: regalía pascual y bonificación ──
+export const calcularEspecial = (d: { tipo: TipoEspecial; anio: number; utilidad?: number | null; nota?: string }) => escribir('calcular-especial', d);
+export const ajusteRegalia = (d: { anio: number; empleado: number; base: number; nota: string }) => escribir('ajuste-regalia', d);
+export const quitarAjusteRegalia = (anio: number, empleado: number) => escribir('quitar-ajuste-regalia', { anio, empleado });
+export const claveRegaliaEstimada = (id: number) => `/api/nomina/regalia-estimada?empleado=${id}`;
+export const regaliaEstimada = (id: number) => api<FilaRegalia | null>(claveRegaliaEstimada(id));
+export const claveUtilidad = (anio: number) => `/api/nomina/utilidad?anio=${anio}`;
+export const utilidad = (anio: number) => api<{ utilidad: number | null }>(claveUtilidad(anio));
+/** El reporte impreso de la corrida: la API lo deja en la bitácora (lleva salarios). */
+export const reporteCorrida = (id: number) => api<DetallePeriodo>(`/api/nomina/quincena?id=${id}&reporte=1`, { cache: 'no-store' });
 // ── nom-6: banco de la nómina de cada centro ──
 export interface DatosBanco { config: ConfigBancoNomina | null; fabrica: Record<Exclude<BancoNomina, 'propio'>, FormatoBanco>; editar: boolean }
 export const CLAVE_BANCO = '/api/nomina/banco-config';

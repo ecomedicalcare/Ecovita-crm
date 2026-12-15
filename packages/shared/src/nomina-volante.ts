@@ -11,6 +11,7 @@ export interface VolanteDatos {
   clinica: { nombre: string; rnc: string; direccion: string; telefono: string; logo: string | null };
   empleado: { nombre: string; codigo: string; documento: string; cargo: string };
   quincena: string;
+  periodo?: string; // nom-7: «Regalía pascual 2026» o «Bonificación 2025»; sin él, la quincena
   dias: number | null;
   salarioMensual: number;
   bruto: number;
@@ -60,7 +61,7 @@ export function cuerpoVolante(d: VolanteDatos, logo = ''): string {
     p = d.pago;
   return `<div class="vl">
 <header class="vl-cab">${logo}<div class="vl-cli"><b>${e(c.nombre)}</b>${c.rnc ? `<small>RNC ${e(c.rnc)}</small>` : ''}${c.direccion ? `<small>${e(c.direccion)}</small>` : ''}${c.telefono ? `<small>Tel. ${e(c.telefono)}</small>` : ''}</div></header>
-<h1 class="vl-tit">Volante de pago · ${e(nombreQuincena(d.quincena))}</h1>
+<h1 class="vl-tit">Volante de pago · ${e(d.periodo ?? nombreQuincena(d.quincena))}</h1>
 <div class="vl-dat"><div><span>Empleado</span>${e(emp.nombre)}</div><div><span>Cédula o pasaporte</span>${e(emp.documento)}</div>
 <div><span>Código</span>${e(emp.codigo || '—')}</div><div><span>Cargo</span>${e(emp.cargo || '—')}</div>
 <div><span>Salario mensual</span>${rd(d.salarioMensual)}</div><div><span>Días</span>${d.dias === null ? 'Quincena completa' : e(d.dias)}</div></div>

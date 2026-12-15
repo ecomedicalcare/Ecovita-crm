@@ -210,7 +210,7 @@ tokens releídos) gasta mucho más que el trabajo nuevo. Reglas:
 
 ## 6. Dónde quedamos (14-dic-2026)
 
-> **nom-7 · Regalía pascual y bonificación (15-dic): propuesta en `docs/propuesta-nom-regalia.md` (D1–D8), esperando a Carlos.** Rama `modulo/nom-reg`; no se construye hasta su respuesta. Migración prevista: 108 (la 107 es de nom-8v, PR #439).
+> **nom-7 · Regalía pascual y bonificación (15-dic, Carlos: «Apruebo lo recomendado», D1–D8): construida** en `modulo/nom-reg`, migración 108 (`nomina.periodos` con tipo y año, `nomina.ajustes_regalia`, parámetros de los topes). Corridas aparte en Quincenas («Regalía 2026», «Bonificación 2025») con volante, banco, pago y asiento de la quincena; base mes por mes con «Corregir base»; utilidad de Contabilidad o a mano con nota; reporte impreso con bitácora; regalía estimada en la ficha › Salario. Pendiente: si #439 (nom-8v) se fusiona antes, unir `main` y filtrar `tipo = 'quincena'` en `ausencias-escribir` (`ultimaAprobada`). Siguen: nom-8 (salidas y liquidación) y nom-9 (reportes); antes de cerrar Nómina, `probador-botones` y `escritor-pruebas-modulo`.
 
 > **nom-7d · Declaraciones (15-dic, Carlos: «Apruebo lo recomendado», D1–D8), rama `modulo/nom-decl`, migración 106
 > (la siguiente es la 107).** Pestaña Declaraciones (TSS, novedades, IR-3, IR-13, DGT-3 y DGT-4), pago con asiento,

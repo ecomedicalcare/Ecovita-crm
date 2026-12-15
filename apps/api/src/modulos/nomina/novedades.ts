@@ -107,7 +107,7 @@ export async function revisarNovedades(q: Quien, i: Record<string, unknown>, p: 
     if (aprobar) {
       await candadoQuincenas(c);
       if (await uno(`SELECT 1 FROM nomina.novedades n WHERE n.id = ANY(:ids::bigint[]) AND n.repeticion = 'unica' AND n.estado = 'pendiente'
-        AND n.deleted_at IS NULL AND n.desde <= (SELECT max(quincena) FROM nomina.periodos WHERE estado <> 'calculada')`, { ids }, c))
+        AND n.deleted_at IS NULL AND n.desde <= (SELECT max(quincena) FROM nomina.periodos WHERE tipo = 'quincena' AND estado <> 'calculada')`, { ids }, c))
         throw new HttpError(409, 'Una de las novedades es de una quincena ya aprobada: recházala y regístrala en la siguiente.', 'quincena');
     }
     const n = await ej(`UPDATE nomina.novedades SET estado = :est, nota_estado = :nota, revisado_por = :u, revisado_en = now()

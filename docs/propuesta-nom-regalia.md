@@ -1,6 +1,6 @@
 # Propuesta nom-7 · Regalía pascual y bonificación
 
-Estado: **propuesta, esperando a Carlos.** No se construye nada hasta que la apruebe. Plan:
+Estado: **aprobada por Carlos el 15-dic-2026 («Apruebo lo recomendado», D1–D8) y construida** en `modulo/nom-reg` (migración 108). Plan:
 [`plan-nomina.md`](plan-nomina.md), fila «nom-7 Regalía pascual y bonificación». Antes: nom-8v (vacaciones y licencias).
 
 ## 1. Qué entra

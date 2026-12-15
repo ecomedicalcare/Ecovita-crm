@@ -29,7 +29,7 @@ const finDeMes = `(date_trunc('month', :mes::date) + interval '1 month - 1 day')
 /** Estado de las quincenas del mes: cuántas hay y cuántas faltan por aprobar. */
 export async function quincenasMes(mes: string) {
   const r = await uno<{ n: number; sin: number }>(
-    `SELECT count(*)::int AS n, count(*) FILTER (WHERE estado = 'calculada')::int AS sin FROM nomina.periodos
+    `SELECT count(*) FILTER (WHERE tipo = 'quincena')::int AS n, count(*) FILTER (WHERE estado = 'calculada')::int AS sin FROM nomina.periodos
     WHERE quincena BETWEEN :mes::date AND ${finDeMes}`,
     { mes },
   );
