@@ -67,12 +67,12 @@ export const CAMPOS_DECL: Record<FormatoDecl, Catalogo> = {
 /** Los códigos que cambian según el instructivo; se editan en el formato. */
 export const CODIGOS_DECL: Record<FormatoDecl, Record<string, string>> = {
   tss_am: { cedula: 'C', pasaporte: 'P' },
-  tss_nv: { cedula: 'C', pasaporte: 'P', ingreso: 'IN', salida: 'SA', salario: 'AS' },
+  tss_nv: { cedula: 'C', pasaporte: 'P', ingreso: 'IN', salida: 'SA', salario: 'AS', licencia: 'LM' }, // LM ◐ por confirmar con la TSS
   dgt3: { cedula: 'C', pasaporte: 'P' },
-  dgt4: { cedula: 'C', pasaporte: 'P', ingreso: 'Ingreso', salida: 'Salida', salario: 'Salario' },
+  dgt4: { cedula: 'C', pasaporte: 'P', ingreso: 'Ingreso', salida: 'Salida', salario: 'Salario', licencia: 'Licencia' },
 };
 export const NOMBRE_CODIGO: Record<string, string> = {
-  cedula: 'Cédula', pasaporte: 'Pasaporte', ingreso: 'Ingreso', salida: 'Salida', salario: 'Cambio de salario',
+  cedula: 'Cédula', pasaporte: 'Pasaporte', ingreso: 'Ingreso', salida: 'Salida', salario: 'Cambio de salario', licencia: 'Licencia (enfermedad o maternidad)',
 };
 
 const base = { titulos: false, decimal: 'punto', fecha: 'DDMMAAAA', periodo: 'MMAAAA', sinTildes: true } as const;
@@ -132,7 +132,7 @@ export interface EmpleadoDecl {
   gravable?: number;
   bruto?: number;
   isr?: number;
-  novedad?: { tipo: 'ingreso' | 'salida' | 'salario'; fecha: string };
+  novedad?: { tipo: 'ingreso' | 'salida' | 'salario' | 'licencia'; fecha: string };
 }
 
 const TIPO_EMP: Record<string, string> = {

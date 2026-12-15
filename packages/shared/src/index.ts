@@ -110,6 +110,7 @@ export * from './nomina-banco-fabrica.js';
 export * from './nomina-plantilla.js';
 export * from './nomina-declaraciones.js';
 export * from './nomina-declaraciones-fabrica.js';
+export * from './nomina-ausencias.js';
 export * from './reserva-web.js';
 export * from './apps.js';
 export * from './reserva-web-v2.js';

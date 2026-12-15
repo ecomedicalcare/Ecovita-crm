@@ -1,6 +1,6 @@
 # Propuesta nom-8v · Vacaciones, licencias y permisos
 
-Estado: **propuesta, esperando a Carlos.** No se construye nada hasta que la apruebe. Plan:
+Estado: **aprobada por Carlos el 15-dic-2026 («Apruebo lo recomendado», D1–D8) y construida en `modulo/nom-vac`.** Plan:
 [`plan-nomina.md`](plan-nomina.md), fila «nom-6 Vacaciones y licencias» (en las ramas se llamará **nom-8v**, porque
 las etiquetas nom-6 y nom-7d ya se usaron). Antes: nom-7d (declaraciones).
 

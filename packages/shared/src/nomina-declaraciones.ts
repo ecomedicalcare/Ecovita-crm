@@ -41,8 +41,8 @@ export interface FilaDeclaracion {
   motivo: string | null;
 }
 export interface NovedadTss {
-  clave: string; // ingreso:12, salida:12, salario:345
-  tipo: 'ingreso' | 'salida' | 'salario';
+  clave: string; // ingreso:12, salida:12, salario:345, licencia:7
+  tipo: 'ingreso' | 'salida' | 'salario' | 'licencia';
   fecha: string;
   empleado: string;
   documento: string;

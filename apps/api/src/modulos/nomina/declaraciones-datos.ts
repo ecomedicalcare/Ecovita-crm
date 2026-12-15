@@ -85,6 +85,11 @@ export async function novedadesMes(mes: string): Promise<FilaNov[]> {
       FROM nomina.salarios s JOIN nomina.empleados e ON e.id = s.empleado_id LEFT JOIN nomina.cargos c ON c.id = e.cargo_id
       WHERE s.deleted_at IS NULL AND e.deleted_at IS NULL AND s.vigente_desde BETWEEN :mes::date AND ${finDeMes}
         AND s.vigente_desde > e.ingreso
+      UNION ALL
+      SELECT 'licencia:' || a.id, 'licencia', to_char(a.desde, 'YYYY-MM-DD'), ${PERSONA}, c.nombre, ${salario.replace(':f', 'a.desde')}
+      FROM nomina.ausencias a JOIN nomina.empleados e ON e.id = a.empleado_id LEFT JOIN nomina.cargos c ON c.id = e.cargo_id
+      WHERE a.deleted_at IS NULL AND e.deleted_at IS NULL AND a.estado = 'aprobada' AND a.tipo IN ('enfermedad', 'maternidad')
+        AND a.desde BETWEEN :mes::date AND ${finDeMes}
     ) x ORDER BY fecha, apellidos`,
     { mes },
   );
