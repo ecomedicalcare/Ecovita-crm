@@ -15,6 +15,9 @@ const quincenaEn = (meses: number) => {
 
 test.describe('nómina · día a día', () => {
   test('abre Nómina, recorre Empleados y Quincenas y abre una corrida', async ({ page }) => {
+    // Base recién creada: la aceptación de los términos puede aparecer encima en cualquier momento
+    const terminos = page.getByRole('button', { name: 'Acepto los términos' });
+    await page.addLocatorHandler(terminos, () => terminos.click());
     await entrar(page);
     await page.goto('/nomina');
     await expect(page.getByRole('heading', { level: 1, name: 'Nómina' })).toBeVisible({ timeout: 20_000 });
