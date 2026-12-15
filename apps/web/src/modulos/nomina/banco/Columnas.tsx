@@ -1,4 +1,4 @@
-import { CAMPOS_DETALLE, CAMPOS_LOTE, type ColumnaDetalle, type ColumnaLote } from '@ecovita/shared';
+import { CAMPOS_DETALLE, CAMPOS_LOTE } from '@ecovita/shared';
 import { Boton, BotonIcono, CampoControl } from '@/kit';
 import { APOYO, TITULO } from '../clases';
 
@@ -6,13 +6,14 @@ import { APOYO, TITULO } from '../clases';
  * Lista editable de columnas de una línea del archivo (cabecera, empleado o totales): campo, título, ancho fijo con su
  * relleno y alineación, y el texto si es «Texto fijo». Se ordenan con subir y bajar (nada depende de arrastrar).
  */
-type Col = ColumnaDetalle | ColumnaLote;
+// Sirve al banco (nom-6) y a las declaraciones (nom-7d): con `campos` se pasa el catálogo de la declaración
+type Col = { campo: string; titulo: string; ancho: number; relleno: string; alinear: string; valor: string };
 const NUEVA = { titulo: '', ancho: 0, relleno: 'espacios', alinear: 'izquierda', valor: '' } as const;
 
-export function Columnas<C extends Col>({ titulo, ayuda, lote, fijo, cols, onCambiar }: {
-  titulo: string; ayuda: string; lote: boolean; fijo: boolean; cols: C[]; onCambiar: (c: C[]) => void;
+export function Columnas<C extends Col>({ titulo, ayuda, lote, fijo, cols, onCambiar, campos: propios }: {
+  titulo: string; ayuda: string; lote: boolean; fijo: boolean; cols: C[]; onCambiar: (c: C[]) => void; campos?: [string, string][];
 }) {
-  const campos = Object.entries(lote ? CAMPOS_LOTE : CAMPOS_DETALLE);
+  const campos: [string, string][] = propios ?? Object.entries(lote ? CAMPOS_LOTE : CAMPOS_DETALLE);
   const poner = (i: number, x: Partial<C>) => onCambiar(cols.map((k, j) => (j === i ? { ...k, ...x } : k)));
   const mover = (i: number, d: number) => {
     const n = [...cols], [k] = n.splice(i, 1);
@@ -47,7 +48,7 @@ export function Columnas<C extends Col>({ titulo, ayuda, lote, fijo, cols, onCam
           </div>
         </div>))}
       <Boton tamano="sm" icono="plus" className="self-start"
-        onClick={() => onCambiar([...cols, { ...NUEVA, campo: lote ? 'total' : 'cuenta' } as C])}>Agregar columna</Boton>
+        onClick={() => onCambiar([...cols, { ...NUEVA, campo: propios ? (propios[0]?.[0] ?? 'texto') : lote ? 'total' : 'cuenta' } as unknown as C])}>Agregar columna</Boton>
     </fieldset>
   );
 }
