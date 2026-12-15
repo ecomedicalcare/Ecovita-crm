@@ -21,6 +21,9 @@ import { aprobarQuincena, calcularQuincena, reabrirQuincena } from '@/modulos/no
 import { guardarConfigBanco, verConfigBanco } from '@/modulos/nomina/banco-formato';
 import { exportarBanco } from '@/modulos/nomina/quincenas-banco';
 import { pagarRecibos } from '@/modulos/nomina/quincenas-pago';
+import { exportarDecl, excluirNovedad, presentarDecl } from '@/modulos/nomina/declaraciones-escribir';
+import { guardarConfigDecl, verConfigDecl, verDeclaraciones } from '@/modulos/nomina/declaraciones-leer';
+import { pagarDecl } from '@/modulos/nomina/declaraciones-pago';
 import { enviarVolantes, verVolante } from '@/modulos/nomina/quincenas-volante';
 import { exportarQuincena, listarQuincenas, verQuincena, verRecibo } from '@/modulos/nomina/quincenas-leer';
 
@@ -42,6 +45,7 @@ export const GET = conAuth<P>('puede_ver_nomina', async (req, ctx, { accion }) =
     quincenas: () => listarQuincenas(), quincena: () => verQuincena(q, Number(s.get('id')) || 0),
     recibo: () => verRecibo(q, Number(s.get('id')) || 0), 'exportar-quincena': () => exportarQuincena(q, Number(s.get('id')) || 0, peticionDe(req)),
     'banco-config': () => verConfigBanco(q),
+    declaraciones: () => verDeclaraciones(q, s), 'decl-config': () => verConfigDecl(q), 'decl-archivo': () => exportarDecl(q, s, peticionDe(req)),
     volante: () => verVolante(q, Number(s.get('id')) || 0, peticionDe(req)),
     'exportar-banco': () => exportarBanco(q, Number(s.get('id')) || 0, peticionDe(req)),
     documento: () => verDocumento(q, Number(s.get('id')) || 0, s.get('descargar') === '1', peticionDe(req)),
@@ -71,7 +75,9 @@ export const POST = conAuth<P>('puede_ver_nomina', async (req, ctx, { accion }) 
     'anular-prestamo': () => anularPrestamo(q, i, p),
     'calcular-quincena': () => calcularQuincena(q, i, p), 'aprobar-quincena': () => aprobarQuincena(q, i, p),
     'reabrir-quincena': () => reabrirQuincena(q, i, p), 'pagar-recibos': () => pagarRecibos(q, i, p),
-    'enviar-volantes': () => enviarVolantes(q, i, p), 'banco-config': () => guardarConfigBanco(q, i, p), parametro: () => guardarParametro(q, i, p), escala: () => guardarEscala(q, i, p),
+    'enviar-volantes': () => enviarVolantes(q, i, p), 'banco-config': () => guardarConfigBanco(q, i, p),
+    'decl-config': () => guardarConfigDecl(q, i, p), 'decl-presentar': () => presentarDecl(q, i, p), 'decl-pagar': () => pagarDecl(q, i, p),
+    'decl-excluir': () => excluirNovedad(q, i, p), parametro: () => guardarParametro(q, i, p), escala: () => guardarEscala(q, i, p),
   };
   const hacer = Object.hasOwn(w, accion) ? w[accion] : undefined;
   if (!hacer) throw new HttpError(404, 'Acción no reconocida.', 'accion');

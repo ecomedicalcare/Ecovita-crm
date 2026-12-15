@@ -210,6 +210,12 @@ tokens releídos) gasta mucho más que el trabajo nuevo. Reglas:
 
 ## 6. Dónde quedamos (14-dic-2026)
 
+> **nom-7d · Declaraciones (15-dic, Carlos: «Apruebo lo recomendado», D1–D8), rama `modulo/nom-decl`, migración 106
+> (la siguiente es la 107).** Pestaña Declaraciones (TSS, novedades, IR-3, IR-13, DGT-3 y DGT-4), pago con asiento,
+> formatos «por confirmar» y vencimientos en Parámetros, permiso `puede_declarar_nomina`. Detalle en la ficha
+> `docs/modulos/nomina.md`. Kit: `PestanasGoo` acepta `corta` (nombre corto solo en la rejilla del celular).
+> Sigue en el plan: vacaciones y licencias (fila nom-6 del plan), regalía (nom-7), salidas (nom-8) y reportes (nom-9).
+
 > **nom-6 (15-dic, Carlos: «debe elegirse el banco … banreservas, popular, BHD León y una opción de confeccionar»,
 > rama `modulo/nom-6`, sin migración; la siguiente sigue siendo la 106).**
 > - Cada centro elige su banco en Nómina › Parámetros › Banco de la nómina. Se guarda en `nom_banco_config` (JSON).

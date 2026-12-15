@@ -1,4 +1,5 @@
 import type {
+  Catalogo, ConfigDecl, DatosDeclaraciones, FormatoDecl, Plantilla, TipoDecl,
   BancoNomina,
   ConfigBancoNomina,
   FormatoBanco,
@@ -107,3 +108,25 @@ export const abrirVolantePublico = (t: string) =>
 export const exportarBanco = (id: number, q: string) => descargarArchivo(`/api/nomina/exportar-banco?id=${id}`, `banco-nomina-${q}.csv`);
 export const guardarParametro = (d: Record<string, unknown>) => escribir('parametro', d);
 export const guardarEscala = (d: Record<string, unknown>) => escribir('escala', d);
+// ── nom-7d: declaraciones ──
+export const claveDeclaraciones = (mes: string) => `/api/nomina/declaraciones${mes ? `?mes=${mes}` : ''}`;
+export const declaraciones = (mes: string) => api<DatosDeclaraciones>(claveDeclaraciones(mes));
+export interface DatosConfigDecl {
+  config: ConfigDecl; fabrica: Record<FormatoDecl, Plantilla>; campos: Record<FormatoDecl, Catalogo>;
+  codigos: Record<FormatoDecl, Record<string, string>>; editar: boolean;
+}
+export const CLAVE_DECL = '/api/nomina/decl-config';
+export const verConfigDecl = () => api<DatosConfigDecl>(CLAVE_DECL);
+export const guardarConfigDecl = (d: ConfigDecl) => escribir('decl-config', d);
+const qDecl = (tipo: TipoDecl, periodo: string) => `tipo=${tipo}&periodo=${periodo}`;
+export const bajarDecl = (tipo: TipoDecl, periodo: string) =>
+  descargarArchivo(`/api/nomina/decl-archivo?${qDecl(tipo, periodo)}`, `${tipo}-${periodo.slice(0, 7)}.txt`).then(() => invalidar('/api/nomina/'));
+export interface DatosIr13 { anio: number; rnc: string; empresa: string; isr: number; filas: { documento: string; nombre: string; mes: number; gravable: number; exento: number; isr: number }[] }
+export const ir13 = async (periodo: string) => {
+  const r = await api<DatosIr13>(`/api/nomina/decl-archivo?${qDecl('ir13', periodo)}`, { cache: 'no-store' });
+  invalidar('/api/nomina/');
+  return r;
+};
+export const presentarDecl = (d: { tipo: TipoDecl; periodo: string; confirmacion: string; fecha: string }) => escribir('decl-presentar', d);
+export const pagarDecl = (d: { tipo: TipoDecl; periodo: string; origen: string; fecha: string; referencia: string }) => escribir('decl-pagar', d);
+export const excluirNovedadTss = (d: { periodo: string; clave: string; motivo: string }) => escribir('decl-excluir', d);

@@ -17,6 +17,8 @@ import { useMedia } from '../useMedia';
 export interface PestanaGoo {
   valor: string;
   etiqueta: string;
+  /** Nombre corto para la rejilla de íconos del celular, cuando el nombre no cabe en su celda (nom-7d). */
+  corta?: string;
   icono?: string;
   /** Código ISO del país: la pestaña lleva su bandera (p. ej. los idiomas de Plantillas de certificados). */
   bandera?: string;
@@ -222,7 +224,7 @@ export function PestanasGoo({ pestanas, activa, onCambiar, paneles, entre, contr
               >
                 {p.icono && (secciones ? <span className={ICONO_SECCIONES}><Icono n={p.icono} /></span> : <Icono n={p.icono} />)}
                 {p.bandera && <Bandera pais={p.bandera} />}
-                <span>{p.etiqueta}</span>
+                {secciones && celular && p.corta ? <span aria-label={p.etiqueta}>{p.corta}</span> : <span>{p.etiqueta}</span>}
                 <span className={`ck-goo__n ${Number(n) > 0 ? 'has' : ''}`}>{n != null && n !== 0 ? n : ''}</span>
                 {p.aviso && <i className="ck-goo__dot" data-k={p.aviso} />}
               </button>
