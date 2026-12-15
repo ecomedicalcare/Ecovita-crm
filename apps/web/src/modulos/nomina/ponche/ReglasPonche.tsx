@@ -1,0 +1,53 @@
+import { useEffect, useState } from 'react';
+import { configPoncheSchema, type ConfigPonche } from '@ecovita/shared';
+import { Boton, Icono, toast } from '@/kit';
+import { useConsulta } from '@/lib/consulta';
+import { Campo } from '../ficha/FormDatos';
+import { APOYO, BLOQUE, CAMPOS, TITULO } from '../clases';
+import { CLAVE_HORARIOS, guardarReglas, horarios } from './api';
+
+/**
+ * Reglas del ponche en Parámetros (pon-1, D2, D10 y D11): tolerancia, horario nocturno y recargos. Todo es configurable
+ * porque la ley está por confirmar en el texto oficial (docs/propuesta-ponche.md §4). Las usa el cálculo de pon-4.
+ */
+type Clave = keyof ConfigPonche;
+const CAMPOS_REGLAS: { k: Clave; etiqueta: string; tipo: 'time' | 'number'; ayuda?: string }[] = [
+  { k: 'tolerancia_min', etiqueta: 'Tolerancia de entrada (minutos)', tipo: 'number' },
+  { k: 'nocturno_desde', etiqueta: 'Horario nocturno desde', tipo: 'time', ayuda: 'CT art. 149 (por confirmar)' },
+  { k: 'nocturno_hasta', etiqueta: 'Horario nocturno hasta', tipo: 'time' },
+  { k: 'recargo_nocturno', etiqueta: 'Recargo nocturno (%)', tipo: 'number', ayuda: 'CT art. 204' },
+  { k: 'horas_semana', etiqueta: 'Jornada semanal (horas)', tipo: 'number', ayuda: 'CT art. 147' },
+  { k: 'recargo_extra1', etiqueta: 'Horas extra, primer tramo (%)', tipo: 'number', ayuda: 'CT art. 203' },
+  { k: 'horas_tramo1', etiqueta: 'El segundo tramo empieza pasada la hora', tipo: 'number' },
+  { k: 'recargo_extra2', etiqueta: 'Horas extra, segundo tramo (%)', tipo: 'number' },
+  { k: 'tope_trimestre', etiqueta: 'Aviso al llegar a (horas extra por trimestre)', tipo: 'number' },
+  { k: 'recargo_feriado', etiqueta: 'Recargo por feriado trabajado (%)', tipo: 'number', ayuda: 'CT art. 205' },
+];
+
+export function ReglasPonche() {
+  const { datos: d } = useConsulta(CLAVE_HORARIOS, horarios);
+  const [f, setF] = useState<Record<Clave, string> | null>(null);
+  const [ocupado, setOcupado] = useState(false);
+  useEffect(() => { if (d) setF(Object.fromEntries(Object.entries(d.config).map(([k, v]) => [k, String(v)])) as Record<Clave, string>); }, [d]);
+  if (!d || !f) return null;
+  const guardar = async () => {
+    const datos = Object.fromEntries(CAMPOS_REGLAS.map(({ k, tipo }) => [k, tipo === 'time' ? f[k] : Number(f[k])]));
+    const r = configPoncheSchema.safeParse(datos);
+    if (!r.success) { toast('error', r.error.issues[0]!.message); return; }
+    setOcupado(true);
+    try { toast('ok', (await guardarReglas(r.data)).mensaje); } catch (e) { toast('error', (e as Error).message); } finally { setOcupado(false); }
+  };
+  return (
+    <section className={BLOQUE} aria-label="Reglas del ponche">
+      <h2 className={TITULO}><Icono n="timer" /> Reglas del ponche</h2>
+      <p className={APOYO}>Según el Código de Trabajo; los artículos están por confirmar en el texto oficial, por eso cada valor se puede ajustar.</p>
+      <form className="ck-apilado" noValidate onSubmit={(e) => { e.preventDefault(); void guardar(); }}>
+        <fieldset disabled={!d.editar} className="m-0 min-w-0 border-0 p-0"><div className={CAMPOS}>
+          {CAMPOS_REGLAS.map(({ k, etiqueta, tipo, ayuda }) => <Campo key={k} etiqueta={etiqueta} ayuda={ayuda}>
+            <input className="ck-input tabular-nums" type={tipo} inputMode={tipo === 'number' ? 'decimal' : undefined} min={0} value={f[k]} onChange={(e) => setF({ ...f, [k]: e.target.value })} /></Campo>)}
+        </div></fieldset>
+        {d.editar && <Boton variante="primary" icono="save" ocupado={ocupado} className="self-start" onClick={() => void guardar()}>Guardar reglas</Boton>}
+      </form>
+    </section>
+  );
+}
