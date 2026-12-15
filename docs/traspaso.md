@@ -210,6 +210,8 @@ tokens releídos) gasta mucho más que el trabajo nuevo. Reglas:
 
 ## 6. Dónde quedamos (14-dic-2026)
 
+> **nom-7d · Declaraciones (15-dic): propuesta en `docs/propuesta-nom-declaraciones.md` (D1–D8), esperando a Carlos.** Rama `modulo/nom-decl`; no se construye hasta su respuesta. Migración prevista: 106.
+
 > **nom-6 (15-dic, Carlos: «debe elegirse el banco … banreservas, popular, BHD León y una opción de confeccionar»,
 > rama `modulo/nom-6`, sin migración; la siguiente sigue siendo la 106).**
 > - Cada centro elige su banco en Nómina › Parámetros › Banco de la nómina. Se guarda en `nom_banco_config` (JSON).
