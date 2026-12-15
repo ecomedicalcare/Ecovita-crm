@@ -27,7 +27,7 @@ export function ReportesNomina({ detalle, abrirFicha }: { detalle: boolean; abri
   return (
     <section className="ck-card ck-lista">
       <div className="ck-lista__tools items-end">
-        <h2 className="m-0 min-w-0 flex-1 text-base font-bold max-sm:basis-full">Reportes de la nómina</h2>
+        <h2 className="m-0 min-w-0 flex-1 text-base font-bold max-lg:basis-full">Reportes de la nómina</h2>
         <CampoControl etiqueta="Reporte">
           <select className="ck-select" value={v.tipo} onChange={(x) => poner({ tipo: x.target.value as TipoReporteNom })}>
             {tipos.map((t) => <option key={t.valor} value={t.valor}>{t.texto}</option>)}</select>
