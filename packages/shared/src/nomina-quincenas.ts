@@ -35,7 +35,7 @@ export interface ReciboFila {
 /** Pago de un recibo (nom-4, D4): la transferencia y el cheque salen de un banco; el efectivo, de una caja. */
 export interface PagoRecibo { forma: FormaPago; fecha: string; referencia: string; origen: string; pagadoPor: string }
 
-export interface PermisosPeriodo { calcular: boolean; aprobar: boolean; reabrir: boolean; exportar: boolean; pagar: boolean; banco: boolean }
+export interface PermisosPeriodo { calcular: boolean; aprobar: boolean; reabrir: boolean; exportar: boolean; pagar: boolean; banco: boolean; volantes: boolean }
 
 export interface DetallePeriodo {
   periodo: PeriodoFila & { nota: string | null; notaReabrir: string | null; reabiertoPor: string; reabiertoEn: string | null };

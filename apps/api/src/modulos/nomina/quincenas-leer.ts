@@ -67,6 +67,7 @@ export async function verQuincena(q: Quien, id: number): Promise<DetallePeriodo>
       exportar: true,
       pagar: pagar && p.estado === 'aprobada' && !motivoPagar,
       banco: pagar && p.estado === 'aprobada',
+      volantes: pagar && p.estado !== 'calculada',
     },
     motivo, motivoPagar, pideNota: avisos.some((a) => (AVISOS_CON_NOTA as readonly string[]).includes(a.clave)),
   };

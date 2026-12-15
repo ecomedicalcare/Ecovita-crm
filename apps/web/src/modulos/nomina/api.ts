@@ -1,5 +1,6 @@
 import type {
   PagarRecibos,
+  VolanteDatos,
   EmpleadoEntrada, EnlacesNomina, EstructuraNomina, FichaEmpleado, FiltrosEmpleadosNom, FilaEmpleado, ListaEmpleadosNomina,
   ParametrosNomina, ResultadoImportacion, ResumenNomina, CatalogoNomina, ConceptoNomina, ListaNovedades, ListaPrestamos,
   PrestamoDetalle, ResumenNovedades, TopeEmpleado, ListaPeriodos, DetallePeriodo, ReciboDetalle,
@@ -91,6 +92,10 @@ export const reabrirQuincena = (id: number, nota: string) => escribir('reabrir-q
 export const exportarQuincena = (id: number, q: string) => descargarArchivo(`/api/nomina/exportar-quincena?id=${id}`, `nomina-${q}.csv`);
 // ── nom-4: pago ──
 export const pagarRecibos = (d: PagarRecibos) => escribir('pagar-recibos', d);
+export const volante = (id: number) => api<VolanteDatos>(`/api/nomina/volante?id=${id}`, { cache: 'no-store' });
+export const enviarVolantes = (periodo: number, ids: number[] = []) => escribir('enviar-volantes', { periodo, ids });
+export const abrirVolantePublico = (t: string) =>
+  api<VolanteDatos>('/api/publico/volante', { method: 'POST', body: JSON.stringify({ t }), headers: { Accept: 'application/json' } });
 export const exportarBanco = (id: number, q: string) => descargarArchivo(`/api/nomina/exportar-banco?id=${id}`, `banco-nomina-${q}.csv`);
 export const guardarParametro = (d: Record<string, unknown>) => escribir('parametro', d);
 export const guardarEscala = (d: Record<string, unknown>) => escribir('escala', d);

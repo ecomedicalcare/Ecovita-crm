@@ -104,6 +104,7 @@ export * from './nomina-prestamos.js';
 export * from './nomina-calculo.js';
 export * from './nomina-quincenas.js';
 export * from './nomina-asiento.js';
+export * from './nomina-volante.js';
 export * from './reserva-web.js';
 export * from './apps.js';
 export * from './reserva-web-v2.js';

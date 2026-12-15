@@ -2,9 +2,10 @@ import { useState } from 'react';
 import type { DetallePeriodo, ReciboFila } from '@ecovita/shared';
 import { AccionesCabecera, Boton, BotonIcono, Celda, Icono, Marca, Tabla, Vacio, confirmar, money, nf, toast } from '@/kit';
 import { useConsulta } from '@/lib/consulta';
-import { aprobarQuincena, calcularQuincena, claveQuincena, exportarBanco, exportarQuincena, quincena, reabrirQuincena } from '../api';
+import { aprobarQuincena, calcularQuincena, claveQuincena, enviarVolantes, exportarBanco, exportarQuincena, quincena, reabrirQuincena } from '../api';
 import { APOYO, TITULO } from '../clases';
 import { hacer } from '../novedades/comun';
+import { imprimirVolante } from './imprimirVolante';
 import { ModalPago } from './ModalPago';
 import { PanelRecibo } from './PanelRecibo';
 import { EstadoPeriodoTag } from './Quincenas';
@@ -15,8 +16,11 @@ import { EstadoPeriodoTag } from './Quincenas';
  * Pago (nom-4, D6): por empleado; se eligen los recibos por pagar (o todos) y la quincena queda pagada con el último.
  */
 const FORMA = { transferencia: 'transferencia', cheque: 'cheque', efectivo: 'efectivo' } as const;
-const estadoPago = (r: ReciboFila) => (r.pago ? `Pagado el ${r.pago.fecha} por ${FORMA[r.pago.forma]}${r.pago.referencia ? ` (${r.pago.referencia})` : ''}` : 'Por pagar');
-const COLS = 'minmax(13rem, 1.6fr) minmax(8rem, .9fr) minmax(7rem, .8fr) minmax(7rem, .8fr) minmax(7rem, .8fr) minmax(8rem, .9fr) 5.5rem';
+const estadoPago = (r: ReciboFila) => (r.pago ? `Pagado el ${dma(r.pago.fecha)} por ${FORMA[r.pago.forma]}${r.pago.referencia ? ` (${r.pago.referencia})` : ''}` : 'Por pagar');
+const COLS = 'minmax(13rem, 1.6fr) minmax(8rem, .9fr) minmax(7rem, .8fr) minmax(7rem, .8fr) minmax(7rem, .8fr) minmax(8rem, .9fr)';
+// Acciones: ver el recibo; con la quincena aprobada, también imprimir el volante y pagar (3 botones de 40 px y 8 entre ellos)
+const colAcciones = (n: number) => `${COLS} ${n >= 3 ? '8.5rem' : '5.5rem'}`;
+const dma = (f: string) => `${f.slice(8, 10)}/${f.slice(5, 7)}/${f.slice(0, 4)}`;
 
 export function DetalleQuincena({ id, editar, aprobar, volver }: { id: number; editar: boolean; aprobar: boolean; volver: () => void }) {
   const { datos: d, error } = useConsulta(claveQuincena(id), () => quincena(id));
@@ -55,7 +59,7 @@ export function DetalleQuincena({ id, editar, aprobar, volver }: { id: number; e
           {d.motivo && p.estado === 'calculada' && aprobar && <b>{d.motivo}</b>}{d.motivoPagar && <b>{d.motivoPagar}</b>}
         </p>
       </div>
-      <Tabla etiqueta="Recibos de la quincena" cols={COLS} cabeceras={['Empleado', { texto: 'Bruto', num: true }, { texto: 'TSS', num: true },
+      <Tabla etiqueta="Recibos de la quincena" cols={colAcciones(1 + (conPago ? 1 : 0) + (pagables.length ? 1 : 0))} cabeceras={['Empleado', { texto: 'Bruto', num: true }, { texto: 'TSS', num: true },
         { texto: 'ISR', num: true }, { texto: 'Otros', num: true }, { texto: 'Neto', num: true }]}
         seleccion={pagables.length ? { todos, parcial: !todos && sel.length > 0, alternar: () => setSel(todos ? [] : pagables.map((r) => r.id)) } : undefined}>
         {d.recibos.map((r) => (
@@ -71,6 +75,8 @@ export function DetalleQuincena({ id, editar, aprobar, volver }: { id: number; e
             <Celda etiqueta="Otros" num><span>{money(r.otros)}</span></Celda>
             <Celda etiqueta="Neto" num><b>{money(r.neto)}</b></Celda>
             <div className="ck-fila__acts" role="cell"><BotonIcono icono="receipt-text" etiqueta={`Ver el recibo de ${r.nombre}`} onClick={() => setRecibo(r.id)} />
+              {conPago && <BotonIcono icono="printer" etiqueta={`Imprimir el volante de ${r.nombre}`}
+                onClick={() => void imprimirVolante(r.id).catch((x: Error) => toast('error', x.message))} />}
               {pagables.includes(r) && <BotonIcono icono="hand-coins" etiqueta={`Pagar a ${r.nombre}`} onClick={() => setPagar([r])} />}</div>
           </div>))}
       </Tabla>
@@ -101,6 +107,11 @@ function Acciones({ d, editar, aprobar, pagar }: { d: DetallePeriodo; editar: bo
     const nota = await pedirNota(`¿Reabrir la ${p.nombre}?`, 'Reabrir', true, 'Las novedades y las cuotas vuelven a pendientes. Solo antes del pago.');
     if (nota !== null) await hacer(() => reabrirQuincena(p.id, nota));
   };
+  const volantes = async () => {
+    const r = await confirmar({ title: 'Enviar los volantes por correo', icon: 'question', confirmButtonText: 'Enviar',
+      text: 'Cada empleado con correo recibe un enlace personal de un solo uso que vence en 7 días.' });
+    if (r.isConfirmed) await hacer(() => enviarVolantes(p.id));
+  };
   const banco = () => void exportarBanco(p.id, p.quincena).catch((x: Error) => toast('error', x.message));
   const principal = pagar ? { icono: 'hand-coins', texto: pagar.n ? `Pagar ${pagar.n}` : 'Pagar todo', fn: pagar.fn }
     : d.permisos.aprobar ? { icono: 'check', texto: 'Aprobar', fn: aprobarla }
@@ -109,6 +120,7 @@ function Acciones({ d, editar, aprobar, pagar }: { d: DetallePeriodo; editar: bo
     ...(d.permisos.aprobar && editar && d.permisos.calcular ? [{ ico: 'calculator', txt: 'Recalcular', fn: recalcular }] : []),
     ...(aprobar && d.permisos.reabrir ? [{ ico: 'rotate-ccw', txt: 'Reabrir', danger: true, fn: () => void reabrir() }] : []),
     ...(d.permisos.banco ? [{ ico: 'landmark', txt: 'Archivo para el banco', fn: banco }] : []),
+    ...(d.permisos.volantes ? [{ ico: 'mail', txt: 'Enviar los volantes por correo', fn: () => void volantes() }] : []),
     { ico: 'file-spreadsheet', txt: 'Exportar a Excel', fn: exportar },
   ];
   return (
