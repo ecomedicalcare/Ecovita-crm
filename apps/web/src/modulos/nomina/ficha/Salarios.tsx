@@ -33,9 +33,9 @@ export function Salarios({ f, editar }: { f: FichaEmpleado; editar: boolean }) {
   return (
     <div className="ck-apilado">
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
-        <div className="flex flex-col gap-1"><span className={TITULO}>Salario mensual vigente</span>
+        <div className="flex flex-col gap-2"><span className={TITULO}>Salario mensual vigente</span>
           <b className="text-2xl tabular-nums">{vigente === null ? 'Sin salario' : money(vigente)}</b></div>
-        <div className="flex flex-col gap-1"><span className={TITULO}>Antigüedad</span>
+        <div className="flex flex-col gap-2"><span className={TITULO}>Antigüedad</span>
           <b className="text-2xl">{ant}</b><small className={APOYO}>Desde el {dia(f.datos.ingreso)}</small></div>
         <div className="flex flex-col gap-2"><span className={TITULO}>Regalía estimada {hoy.slice(0, 4)}</span>
           <b className="text-2xl tabular-nums">{reg ? money(reg.monto) : f.datos.salida ? 'En la liquidación' : 'Sin calcular'}</b>
