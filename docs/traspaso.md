@@ -210,7 +210,7 @@ tokens releídos) gasta mucho más que el trabajo nuevo. Reglas:
 
 ## 6. Dónde quedamos (14-dic-2026)
 
-> **nom-9 · Reportes y cierre de Nómina (15-dic, Carlos: «Apruebo lo recomendado» dos veces): construida** en `modulo/nom-9`. Pestaña «Reportes» en Nómina y «RR. HH. y nómina» en Reportes (costo por grupo con 2D·3D, provisiones, vacaciones y vencimientos; Excel e impresión con bitácora); cuadre «N» C98–C104. De la auditoría: D5 en toda Nómina (salarios y recibos solo con calcular, aprobar o pagar; grupos de menos de 3 en «Otros»), frenos de cierre (`quincenas-cierre.ts`), mes completo para declarar, INFOTEP de la bonificación en la TSS, separación de funciones y CSV sin fórmulas. Sin migración. Ficha en `docs/modulos/nomina.md` y §7 de `docs/propuesta-nom-reportes.md`. Siguen honorarios (hon-1) y ponche.
+> **nom-9 · Reportes y cierre de Nómina (15-dic, Carlos: «Apruebo lo recomendado» dos veces): construida** en `modulo/nom-9`. Pestaña «Reportes» en Nómina y «RR. HH. y nómina» en Reportes (costo por grupo con 2D·3D, provisiones, vacaciones y vencimientos; Excel e impresión con bitácora); cuadre «N» C98–C104. De la auditoría: D5 en toda Nómina (salarios y recibos solo con calcular, aprobar o pagar; grupos de menos de 3 en «Otros»), frenos de cierre (`quincenas-cierre.ts`), mes completo para declarar, INFOTEP de la bonificación en la TSS, separación de funciones y CSV sin fórmulas. Sin migración. Ficha en `docs/modulos/nomina.md` y §7 de `docs/propuesta-nom-reportes.md`. nom-9b cerró los seis pendientes de la auditoría (kit táctil y de cifras, «Recalcular» con confirmación, FIN-6 con la migración 110 y FIN-7). Siguen honorarios (hon-1) y ponche.
 
 > **nom-8 · Salidas y liquidación (15-dic, Carlos: «Apruebo lo recomendado», D1–D9): construida** en `modulo/nom-8`, migración 109 (`nomina.liquidaciones`, tipo `liquidacion` y `etiqueta` en `nomina.periodos`, parámetros de preaviso, cesantía y plazo). «Registrar salida» desde Empleados crea la corrida «Liquidación de X» en Quincenas (promedio del último año ÷ 23.83, preaviso y cesantía por causa, vacaciones, regalía, pactado; préstamos solo de lo adquirido); se corrige o anula antes de aprobar; al aprobar queda de baja. PDF de comunicación a Trabajo y recibo de descargo; avisos de plazo. Ficha en `docs/modulos/nomina.md`. Sigue nom-9.
 
@@ -883,8 +883,12 @@ abiertos, y continúa donde quedó». Con eso basta: la rama y el PR guardan el 
 ### En curso
 - **nom-9 Reportes y cierre de Nómina (15-dic, esta cuenta):** construida en `modulo/nom-9` con la auditoría de cierre y lo
   que Carlos aprobó de ella (D5 en toda Nómina, frenos de cierre, INFOTEP de la bonificación, separación de funciones);
-  PR con fusión automática. Esperan a Carlos: ESP-3 y tamaños táctiles del kit (RES-001/003/005), «Recalcular» con
-  confirmación, bitácora que nombre el documento de la liquidación, tú/usted en Nómina, FIN-6 y FIN-7.
+  PR #444 con fusión automática.
+- **nom-9b Pendientes de la auditoría (15-dic, esta cuenta):** Carlos aprobó los seis; construida en `modulo/nom-9b`
+  (sale de nom-9), migración 110 (`corrida_de`/`corrida_periodo_id` en `nomina.prestamo_cuotas`). Kit: pestañas en 3
+  columnas bajo 360 px, `TarjetaCifra` con consulta de contenedor, zona táctil de 48 px en los nombres de fila y relleno
+  igual en el encabezado de las listas; «Recalcular» con confirmación; bitácora con el documento impreso; «tú» en
+  Nómina; FIN-6 y FIN-7. El PR se abre cuando #444 esté en `main`.
 - **Reserva en línea v2 (14-dic, esta cuenta):** Carlos aprobó R1–R11 y la maqueta `docs/maquetas/reservar-v2.html`, y pidió
   **pestañas por categoría** en el paso 1 (solo se ven los estudios de la pestaña; el buscador busca en todo).
   - **res-5 (visual y celular) fusionado en `main`:** una superficie con la clínica dentro, fondo sereno (`useHojaAcceso(t, sereno)`),

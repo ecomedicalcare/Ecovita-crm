@@ -82,7 +82,7 @@ Cada consulta debe devolver cero filas:
 - SEG-2: `ausencia-citas` (nombres de pacientes) exige `puede_aprobar_nomina`; la pantalla solo la usa al aprobar.
 - FIN-5: C103 suma el INFOTEP en la TSS, como la exportación (ya no da falsas alarmas).
 
-**Aprobado por Carlos el 15-dic-2026 («Apruebo lo recomendado») y construido en esta misma ronda** (FIN-6 y FIN-7 quedan para después):
+**Aprobado por Carlos el 15-dic-2026 («Apruebo lo recomendado») y construido en esta misma ronda** (FIN-6 y FIN-7 se hicieron en nom-9b):
 - ROL/SEG-3: con solo `puede_ver_nomina` se ven salarios por persona en Empleados, la quincena, el recibo, el CSV de la
   quincena, el volante y los vencimientos del Resumen. Choca con D5 (nom-1 aprobó la ficha con ver). Propuesta: mismo
   corte que los reportes (detalle solo con calcular o aprobar).
@@ -112,4 +112,4 @@ Cada consulta debe devolver cero filas:
 - FIN-2: el 0,5 % de INFOTEP de la bonificación entra en la TSS del mes (y en C103), así «INFOTEP por pagar» se salda.
 - FIN-3/FIN-4: no se reabre la regalía ni la quincena que una liquidación aprobada ya usó.
 - Reportes › RR. HH. y nómina ya no muestra la tarjeta «Este mes» (tiene su propio rango).
-- ESP-3 (relleno del encabezado de las listas del kit) se propone aparte, para todas las listas.
+- ESP-3, RES-001/003/005, BTN-004/005, FIN-6 y FIN-7: aprobados aparte y construidos en nom-9b (ver la ficha).

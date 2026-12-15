@@ -239,8 +239,17 @@ Esta ficha es la lista de lo que Carlos aprobó; nada de ella puede faltar al ce
   nombres de pacientes) solo las ve quien aprueba.
 - **Pruebas:** reportes (shared 7, API 5 + CSV 1), frenos de cierre (6), y las de calcular, aprobar, reabrir, novedades y
   préstamos (87, API); e2e `e2e/flujos/14-nomina.spec.ts`.
-- **Pendiente:** FIN-6 (reabrir no regresa la cuota que pasó al final) y FIN-7 (referencia del pago compartida); ESP-3
-  (relleno del encabezado de las listas, cambio del kit).
+
+## nom-9b · Pendientes de la auditoría (15-dic-2026, Carlos: «Apruebo lo recomendado»)
+- **Kit (todo el CRM):** pestañas de sección en 3 columnas bajo 360 px; la cifra de `TarjetaCifra` baja un paso cuando la
+  tarjeta mide menos de 13rem (`--container-cifra`) y la minigráfica baja de línea; el nombre de cada fila tiene una zona
+  táctil invisible de 48 px en pantallas táctiles (lo demás ya medía 48 px); relleno igual en el encabezado de las listas.
+- **Recalcular:** si la corrida ya está calculada pide confirmación (en Quincenas y en la corrida; la bonificación no).
+- **Bitácora:** al imprimir la liquidación nombra el documento («el recibo de descargo», «la comunicación a Trabajo»).
+- **Textos:** lo interno de Nómina en «tú»; el volante y su correo, que lee el empleado, siguen en «usted».
+- **FIN-6 (migración 110):** la cuota que una quincena aprobada pasó al final del préstamo guarda de qué quincena salió;
+  al reabrir esa quincena vuelve a su lugar y las cuotas se renumeran.
+- **FIN-7:** cada pago usa la referencia de su propia corrida (`refCorrida` en shared), igual que su asiento.
 
 ## Pendiente de datos de Carlos
 - Tabla actual de acuerdos de honorarios (antes de hon-1).
