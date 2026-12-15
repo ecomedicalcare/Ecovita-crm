@@ -28,6 +28,8 @@ import { anularAusencia, cobrarSubsidio, guardarAusencia, quitarAusencia, revisa
 import { citasAusencia, contarDias, listarAusencias, mesAusencias, saldoAusencias } from '@/modulos/nomina/ausencias-leer';
 import { enviarVolantes, verVolante } from '@/modulos/nomina/quincenas-volante';
 import { exportarQuincena, listarQuincenas, verQuincena, verRecibo } from '@/modulos/nomina/quincenas-leer';
+import { verReporte } from '@/modulos/nomina/reportes';
+import { exportarReporte, reporteParaImprimir } from '@/modulos/nomina/reportes-exportar';
 import { ajustarBaseRegalia, calcularEspecial, quitarAjusteRegalia, regaliaEstimada } from '@/modulos/nomina/especiales-escribir';
 import { utilidadContable } from '@/modulos/nomina/especiales-datos';
 import { anularLiquidacion, comunicadaDgt, guardarSalida, recalcularLiquidacion } from '@/modulos/nomina/liquidacion-escribir';
@@ -58,6 +60,7 @@ export const GET = conAuth<P>('puede_ver_nomina', async (req, ctx, { accion }) =
     volante: () => verVolante(q, Number(s.get('id')) || 0, peticionDe(req)),
     'exportar-banco': () => exportarBanco(q, Number(s.get('id')) || 0, peticionDe(req)),
     documento: () => verDocumento(q, Number(s.get('id')) || 0, s.get('descargar') === '1', peticionDe(req)),
+    reporte: () => (s.get('imprimir') === '1' ? reporteParaImprimir(q, s, peticionDe(req)) : verReporte(q, s)), 'exportar-reporte': () => exportarReporte(q, s, peticionDe(req)),
   };
   const hacer = Object.hasOwn(r, accion) ? r[accion] : undefined;
   if (!hacer) throw new HttpError(404, 'Acción no reconocida.', 'accion');

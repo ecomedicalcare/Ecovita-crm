@@ -263,3 +263,33 @@ SELECT x.t, x.id FROM (SELECT 'pacs' t, id, creado_en, orden_id, deleted_at FROM
 SELECT a.numero, a.total_debe, sum(d.debe) debe, sum(d.haber) haber FROM contabilidad.asientos a JOIN contabilidad.asientos_detalle d ON d.asiento_id = a.id AND d.deleted_at IS NULL
  WHERE a.estado = 'confirmado' AND a.deleted_at IS NULL AND a.legacy_id IS NULL GROUP BY a.id
 HAVING abs(sum(d.debe) - sum(d.haber)) > 0.005 OR abs(sum(d.debe) - coalesce(a.total_debe, 0)) > 0.005;
+-- N · Nómina (nom-9, docs/propuesta-nom-reportes.md §4): cada consulta debe dar 0 filas
+\echo C98 nom recibo cuyas lineas no suman el bruto, los descuentos o el neto
+SELECT r.id, r.bruto, r.descuentos, r.neto FROM nomina.recibos r LEFT JOIN nomina.recibo_lineas l ON l.recibo_id = r.id GROUP BY r.id
+HAVING abs(coalesce(sum(l.monto) FILTER (WHERE l.tipo = 'ingreso'), 0) - r.bruto) > 0.005
+    OR abs(coalesce(sum(l.monto) FILTER (WHERE l.tipo = 'descuento'), 0) - r.descuentos) > 0.005 OR abs(r.bruto - r.descuentos - r.neto) > 0.005;
+\echo C99 nom corrida aprobada o pagada sin su asiento confirmado (las de bruto 0 no llevan asiento)
+SELECT p.id, p.tipo, p.quincena, p.estado, a.estado asiento FROM nomina.periodos p LEFT JOIN contabilidad.asientos a ON a.id = p.asiento_id
+ WHERE p.estado <> 'calculada' AND p.bruto > 0 AND (a.id IS NULL OR a.estado <> 'confirmado' OR a.deleted_at IS NOT NULL);
+\echo C100 nom recibo marcado pagado sin el asiento de su pago, o pagado de una corrida sin aprobar
+SELECT r.id, r.periodo_id, p.estado, r.pagado_en FROM nomina.recibos r JOIN nomina.periodos p ON p.id = r.periodo_id
+ LEFT JOIN contabilidad.asientos a ON a.id = r.pago_asiento_id
+ WHERE r.pagado_en IS NOT NULL AND r.neto > 0 AND (p.estado = 'calculada' OR a.id IS NULL OR a.estado <> 'confirmado');
+\echo C101 nom totales de la corrida distintos de la suma de sus recibos
+SELECT p.id, p.bruto, p.neto, sum(r.bruto) bruto_r, sum(r.neto) neto_r FROM nomina.periodos p JOIN nomina.recibos r ON r.periodo_id = p.id GROUP BY p.id
+HAVING abs(p.bruto - sum(r.bruto)) > 0.005 OR abs(p.neto - sum(r.neto)) > 0.005 OR abs(p.descuentos - sum(r.descuentos)) > 0.005;
+\echo C102 nom liquidacion aprobada con el empleado activo, o empleado de baja con su liquidacion anulada y sin otra
+SELECT l.id, l.empleado_id, p.estado, e.estado FROM nomina.liquidaciones l JOIN nomina.periodos p ON p.id = l.periodo_id JOIN nomina.empleados e ON e.id = l.empleado_id
+ WHERE l.deleted_at IS NULL AND p.estado <> 'calculada' AND e.estado = 'activo'
+UNION ALL
+SELECT l.id, l.empleado_id, 'anulada', e.estado FROM nomina.liquidaciones l JOIN nomina.empleados e ON e.id = l.empleado_id
+ WHERE l.deleted_at IS NOT NULL AND e.estado <> 'activo' AND NOT EXISTS (SELECT 1 FROM nomina.liquidaciones x WHERE x.empleado_id = l.empleado_id AND x.deleted_at IS NULL);
+\echo C103 nom IR-3 o TSS presentado que ya no coincide con lo retenido en el mes (se reabrio una quincena despues de declarar)
+SELECT d.tipo, d.periodo, d.monto, x.monto hoy FROM nomina.declaraciones d, LATERAL (SELECT coalesce(sum(CASE WHEN d.tipo = 'ir3' THEN r.isr
+    ELSE r.afp + r.sfs + r.dependientes + r.afp_empleador + r.sfs_empleador + r.srl END), 0) monto
+  FROM nomina.recibos r JOIN nomina.periodos p ON p.id = r.periodo_id
+  WHERE p.estado IN ('aprobada', 'pagada') AND p.quincena BETWEEN d.periodo AND (d.periodo + interval '1 month - 1 day')::date) x
+ WHERE d.tipo IN ('ir3', 'tss_am') AND d.estado <> 'exportada' AND abs(d.monto - x.monto) > 0.005;
+\echo C104 nom quincena aprobada con un salario bajo el minimo sin nota que lo justifique
+SELECT p.id, p.quincena, r.empleado_id FROM nomina.periodos p JOIN nomina.recibos r ON r.periodo_id = p.id
+ WHERE p.estado <> 'calculada' AND r.avisos @> '[{"clave": "minimo"}]'::jsonb AND coalesce(btrim(p.nota), '') = '';
