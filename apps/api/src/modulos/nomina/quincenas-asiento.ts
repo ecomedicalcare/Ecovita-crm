@@ -13,6 +13,7 @@ const NOMBRE: Record<CuentaNomina, string> = {
   sueldos: 'Sueldos y salarios', aportes: 'TSS — aporte patronal', infotep_gasto: 'INFOTEP (gasto)', tss: 'TSS por pagar',
   isr: 'Retenciones de empleados (IR-3)', infotep: 'INFOTEP por pagar', cxc_empleados: 'Cuentas por cobrar a empleados',
   otros: 'Descuentos de empleados por pagar', por_pagar: 'Sueldos por pagar', regalia: 'Regalía pascual', bonificacion: 'Bonificaciones',
+  prestaciones: 'Prestaciones laborales',
 };
 
 /** El diario y la cuenta de cada rol. Lanza un error claro con lo que falta. */
@@ -29,15 +30,17 @@ export async function cuentasNomina(c: Cliente, roles: readonly CuentaNomina[]) 
 }
 
 /** Crea el asiento de lo que se debe por la quincena (o la corrida especial, nom-7 D7). Devuelve su id. */
-export async function asentarQuincena(c: Cliente, run: { tipo: TipoPeriodo; quincena: string; anio: number | null }, recibos: readonly Recibo[], uid: number): Promise<number> {
+export async function asentarQuincena(c: Cliente, run: { id: number; tipo: TipoPeriodo; quincena: string; anio: number | null; etiqueta?: string | null }, recibos: readonly Recibo[], uid: number): Promise<number> {
   const quincena = run.quincena;
   const lineas = asientoQuincena(recibos, run.tipo === 'quincena' ? 'sueldos' : run.tipo);
   const { diario, cuenta } = await cuentasNomina(c, [...new Set(lineas.map((l) => l.cuenta))]);
   const fecha = finQuincena(quincena), per = await periodoDe(fecha, c);
   if (per.cerrado) throw new HttpError(400, `El período ${per.nombre} está cerrado: ábrelo para registrar la nómina.`, 'fecha');
   const total = Math.round(lineas.reduce((s, l) => s + l.debe, 0) * 100) / 100;
-  const desc = run.tipo === 'quincena' ? `Nómina de la ${nombrePeriodo(run.tipo, quincena, run.anio)}` : `Nómina: ${nombrePeriodo(run.tipo, quincena, run.anio)}`;
-  return nuevoAsiento(c, { numero: await siguienteNumero(diario.codigo, c), diario: diario.id, fecha, periodo: per.id, ref: run.tipo === 'quincena' ? `nomina:${quincena}` : `nomina:${run.tipo}:${run.anio}`, desc, monto: total, uid },
+  const nombre = nombrePeriodo(run.tipo, quincena, run.anio, run.etiqueta);
+  const desc = run.tipo === 'quincena' ? `Nómina de la ${nombre}` : `Nómina: ${nombre}`;
+  const ref = run.tipo === 'quincena' ? `nomina:${quincena}` : run.tipo === 'liquidacion' ? `nomina:liquidacion:${run.id}` : `nomina:${run.tipo}:${run.anio}`;
+  return nuevoAsiento(c, { numero: await siguienteNumero(diario.codigo, c), diario: diario.id, fecha, periodo: per.id, ref, desc, monto: total, uid },
     lineas.map((l) => ({ cuenta: cuenta(l.cuenta), debe: l.debe, haber: l.haber, desc: l.desc })));
 }
 

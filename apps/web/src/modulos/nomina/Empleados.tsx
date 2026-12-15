@@ -69,7 +69,7 @@ export function Empleados({ f, poner, editar, abrir, nuevo, importar, darBaja }:
                 <div className="ck-fila__acts" role="cell">
                   <BotonIcono icono="id-card" etiqueta={`Ficha de ${e.nombre}`} onClick={() => abrir(e.id)} />
                   {editar && <BotonIcono icono="ellipsis-vertical" etiqueta="Más acciones" onClick={(x) => abrirMenu(x.currentTarget, [
-                    e.estado === 'activo' ? { ico: 'user-x', txt: 'Dar de baja', fn: () => darBaja(e) } : { ico: 'user-check', txt: 'Reingresar', fn: () => void volver(e) },
+                    e.estado === 'activo' ? { ico: 'user-x', txt: e.tipo === 'honorarios' ? 'Dar de baja' : 'Registrar salida', fn: () => darBaja(e) } : { ico: 'user-check', txt: 'Reingresar', fn: () => void volver(e) },
                     { ico: 'trash-2', txt: 'Eliminar (registro por error)', danger: true, fn: () => void quitar(e) },
                   ])} />}
                 </div>

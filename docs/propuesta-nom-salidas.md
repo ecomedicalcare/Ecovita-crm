@@ -1,6 +1,9 @@
 # Propuesta nom-8 · Salidas y liquidación
 
-Estado: **propuesta, esperando la aprobación de Carlos** (D1–D9). Plan: [`plan-nomina.md`](plan-nomina.md), fila «nom-8
+Estado: **aprobada por Carlos el 15-dic-2026 («Apruebo lo recomendado», D1–D9) y construida** (migración 109). Al construir:
+la marca «entra en prestaciones» es la misma «Entra en la regalía» del concepto (el mismo salario ordinario); la cuenta de
+prestaciones es la 610106 «Prestaciones laborales» del catálogo; la dimisión la comunica el trabajador (art. 100), así que
+solo desahucio y despido llevan la carta a Trabajo. Plan: [`plan-nomina.md`](plan-nomina.md), fila «nom-8
 Salidas». Antes: nom-7 (regalía y bonificación, #440).
 
 ## 1. Qué entra

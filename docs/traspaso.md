@@ -18,7 +18,7 @@ cerrar cada ronda (sección «Dónde quedamos»). Las reglas de trabajo están e
 | Lenguaje | **TypeScript** en todo (Node ≥ 20.9) | monorepo npm workspaces |
 | Web (frontend) | **React 19 + Vite 6 + React Router 7**, SPA. **Tailwind v4 + shadcn/ui** por dentro con el aspecto del **kit** (`docs/plan-css-propio.md`; el CSS viejo que queda se migra por módulo) | `apps/web/` · kit en `apps/web/src/kit/` · módulos en `apps/web/src/modulos/<clave>/` |
 | API (backend) | **Next.js 15** solo como API (route handlers `app/api/<modulo>/[accion]/route.ts`), JWT con `jose` (access en memoria + refresh en cookie httpOnly), `zod`, `nodemailer`, `bcryptjs` (hash compatible con PHP) | `apps/api/` · lógica en `apps/api/src/modulos/<clave>/` |
-| Base de datos | **PostgreSQL 16** (esquemas por área: `seguridad`, `sistema`, `clinico`, `agenda`, `finanzas`, `documentos`, `ocupacional`, `pacs`…). Consultas con `sel`/`uno`/`ej`/`tx` de `apps/api/src/lib/pg.ts` (SQL con parámetros `:nombre`). El MySQL del CRM solo se **lee** para copiar datos en `/migracion` | `sql/pg/NNN-*.sql` (migraciones numeradas; van por la **103**) · plan en `docs/postgres/plan.md` |
+| Base de datos | **PostgreSQL 16** (esquemas por área: `seguridad`, `sistema`, `clinico`, `agenda`, `finanzas`, `documentos`, `ocupacional`, `pacs`…). Consultas con `sel`/`uno`/`ej`/`tx` de `apps/api/src/lib/pg.ts` (SQL con parámetros `:nombre`). El MySQL del CRM solo se **lee** para copiar datos en `/migracion` | `sql/pg/NNN-*.sql` (migraciones numeradas; van por la **109**) · plan en `docs/postgres/plan.md` |
 | Compartido | Tipos, catálogos y reglas que usan la web y la API | `packages/shared/src/` (compilar con `npm run build -w packages/shared`) |
 | PDF / impresos | HTML en el navegador → hojas paginadas (iguales a los mPDF del CRM, tamaño de papel configurable) | en cada módulo (`pdf/`) |
 | Publicación | Un solo sitio **iisnode** en SmarterASP (IIS) sirve API y web; al fusionar a `main` se despliega solo | `docs/despliegue-smarterasp.md` · `tools/empaquetar-smarterasp.sh` |
@@ -209,6 +209,8 @@ tokens releídos) gasta mucho más que el trabajo nuevo. Reglas:
 6. Pruebas visuales con Playwright (`tools/qa-responsive.cjs`, capturas a 240/280/320/375/768/1024/1440 px).
 
 ## 6. Dónde quedamos (14-dic-2026)
+
+> **nom-8 · Salidas y liquidación (15-dic, Carlos: «Apruebo lo recomendado», D1–D9): construida** en `modulo/nom-8`, migración 109 (`nomina.liquidaciones`, tipo `liquidacion` y `etiqueta` en `nomina.periodos`, parámetros de preaviso, cesantía y plazo). «Registrar salida» desde Empleados crea la corrida «Liquidación de X» en Quincenas (promedio del último año ÷ 23.83, preaviso y cesantía por causa, vacaciones, regalía, pactado; préstamos solo de lo adquirido); se corrige o anula antes de aprobar; al aprobar queda de baja. PDF de comunicación a Trabajo y recibo de descargo; avisos de plazo. Ficha en `docs/modulos/nomina.md`. Sigue nom-9.
 
 > **nom-7 · Regalía pascual y bonificación (15-dic, Carlos: «Apruebo lo recomendado», D1–D8): construida** en `modulo/nom-reg`, migración 108 (`nomina.periodos` con tipo y año, `nomina.ajustes_regalia`, parámetros de los topes). Corridas aparte en Quincenas («Regalía 2026», «Bonificación 2025») con volante, banco, pago y asiento de la quincena; base mes por mes con «Corregir base»; utilidad de Contabilidad o a mano con nota; reporte impreso con bitácora; regalía estimada en la ficha › Salario. Ya unida con nom-8v (las ausencias filtran `tipo = 'quincena'`). Siguen: nom-8 (salidas y liquidación) y nom-9 (reportes); antes de cerrar Nómina, `probador-botones` y `escritor-pruebas-modulo`.
 
@@ -803,7 +805,7 @@ tokens releídos) gasta mucho más que el trabajo nuevo. Reglas:
   Certificados, Vademécum), plantillas rápidas con colores y vista previa en documento · #113 Layout libre del collage.
   Ficha completa: `docs/modulos/pacs.md`. PACS **no usó migraciones** (rango 040–049 libre).
 - **Otra cuenta:** Notas de evolución completo (#101–#103), inventario-1 (#107, migración **034**).
-- Migraciones: van por la **105** (ver «Dónde quedamos»). `npm run verificar` en verde en `main`.
+- Migraciones: van por la **109** (ver «Dónde quedamos»). `npm run verificar` en verde en `main`.
 
 ### 6.2 Esperando a Carlos
 - **PACS con los equipos (14-dic):** `docs/plan-pacs-equipos.md` espera D1–D8 y la lista de equipos (tipo, marca,
@@ -877,8 +879,8 @@ Para retomar, decirle a la IA: «lee `docs/traspaso.md`, revisa `git log` de `ma
 abiertos, y continúa donde quedó». Con eso basta: la rama y el PR guardan el código; este archivo, el contexto.
 
 ### En curso
-- **nom-8 Salidas y liquidación (15-dic, esta cuenta):** propuesta `docs/propuesta-nom-salidas.md` (D1–D9) esperando a
-  Carlos en la rama `modulo/nom-8`. No se construye hasta que la apruebe.
+- **nom-8 Salidas y liquidación (15-dic, esta cuenta):** aprobada (D1–D9) y construida en `modulo/nom-8`; PR hacia `main`
+  con fusión automática. Sigue nom-9 (reportes); antes de cerrar Nómina, `probador-botones` y `escritor-pruebas-modulo`.
 - **Reserva en línea v2 (14-dic, esta cuenta):** Carlos aprobó R1–R11 y la maqueta `docs/maquetas/reservar-v2.html`, y pidió
   **pestañas por categoría** en el paso 1 (solo se ven los estudios de la pestaña; el buscador busca en todo).
   - **res-5 (visual y celular) fusionado en `main`:** una superficie con la clínica dentro, fondo sereno (`useHojaAcceso(t, sereno)`),

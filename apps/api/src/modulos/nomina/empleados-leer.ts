@@ -41,7 +41,7 @@ export async function listarEmpleados(s: URLSearchParams): Promise<ListaEmpleado
 }
 
 export async function fichaEmpleado(id: number): Promise<FichaEmpleado> {
-  const e = await uno<Record<string, unknown> & { tipo: TipoEmpleado; ultimos4: string | null; usuario: string; medico: string }>(
+  const e = await uno<Record<string, unknown> & { tipo: TipoEmpleado; ultimos4: string | null; usuario: string; medico: string; liquidacion: unknown }>(
     `SELECT e.id::int, e.codigo, e.nombres, e.apellidos, e.documento, e.sexo, ${F('e.nacimiento')} AS nacimiento,
         coalesce(e.telefono, '') AS telefono, coalesce(e.correo, '') AS correo, coalesce(e.direccion, '') AS direccion,
         coalesce(e.nss, '') AS nss, e.tipo, e.socio, e.departamento_id::int, e.cargo_id::int, e.nivel_id::int,
@@ -51,7 +51,9 @@ export async function fichaEmpleado(id: number): Promise<FichaEmpleado> {
         coalesce(e.emergencia_telefono, '') AS emergencia_telefono, coalesce(e.emergencia_parentesco, '') AS emergencia_parentesco,
         coalesce(e.notas, '') AS notas,
         coalesce((SELECT coalesce(nullif(u.nombre, ''), u.usuario) FROM seguridad.usuarios u WHERE u.id = e.usuario_id), '') AS usuario,
-        coalesce((SELECT trim(m.nombre || ' ' || m.apellido) FROM clinico.medicos m WHERE m.id = e.medico_id), '') AS medico
+        coalesce((SELECT trim(m.nombre || ' ' || m.apellido) FROM clinico.medicos m WHERE m.id = e.medico_id), '') AS medico,
+        (SELECT json_build_object('id', p.id, 'estado', p.estado) FROM nomina.liquidaciones l JOIN nomina.periodos p ON p.id = l.periodo_id
+          WHERE l.empleado_id = e.id AND l.deleted_at IS NULL ORDER BY l.id DESC LIMIT 1) AS liquidacion
       FROM nomina.empleados e WHERE e.id = :id AND e.deleted_at IS NULL`, { id });
   if (!e) throw new HttpError(404, 'Empleado no encontrado.', 'no_encontrado');
   const [salarios, dependientes, formacion, documentos] = await Promise.all([
@@ -70,9 +72,10 @@ export async function fichaEmpleado(id: number): Promise<FichaEmpleado> {
         coalesce((SELECT coalesce(nullif(u.nombre, ''), u.usuario) FROM seguridad.usuarios u WHERE u.id = d.subido_por), '') AS por
       FROM nomina.documentos d WHERE d.empleado_id = :id AND d.deleted_at IS NULL ORDER BY d.creado_en DESC`, { id }),
   ]);
-  const { ultimos4, usuario, medico, ...datos } = e;
+  const { ultimos4, usuario, medico, liquidacion, ...datos } = e;
   return {
     datos: datos as FichaEmpleado['datos'], cuenta: ultimos4 ? `•••• ${ultimos4}` : null, usuario, medico,
+    liquidacion: (liquidacion as FichaEmpleado['liquidacion']) ?? null,
     salarios: salarios.map((s) => ({ ...s, monto: Number(s.monto) })), dependientes, formacion, documentos,
   };
 }

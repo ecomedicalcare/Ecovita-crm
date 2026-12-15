@@ -2,7 +2,10 @@ import { useState } from 'react';
 import { titulo, type DetallePeriodo, type ReciboFila } from '@ecovita/shared';
 import { AccionesCabecera, Boton, BotonIcono, Celda, Icono, Marca, Tabla, Vacio, confirmar, money, nf, toast } from '@/kit';
 import { useConsulta } from '@/lib/consulta';
-import { aprobarQuincena, calcularEspecial, calcularQuincena, claveQuincena, enviarVolantes, exportarBanco, exportarQuincena, quincena, reabrirQuincena } from '../api';
+import { aprobarQuincena, calcularEspecial, calcularQuincena, claveQuincena, enviarVolantes, exportarBanco, exportarQuincena, quincena, reabrirQuincena, recalcularLiquidacion } from '../api';
+import { ModalSalida, type SalidaDe } from '../ModalSalida';
+import { DesgloseLiquidacion } from './DesgloseLiquidacion';
+import { itemsLiquidacion } from './accionesLiquidacion';
 import { APOYO, TITULO } from '../clases';
 import { hacer } from '../novedades/comun';
 import { imprimirVolante } from './imprimirVolante';
@@ -19,6 +22,7 @@ import { RepartoBonificacion } from './RepartoBonificacion';
  * mira (Recalcular, Aprobar, Reabrir, Exportar, Pagar). Cada recibo se abre en el panel lateral, línea por línea.
  * Pago (nom-4, D6): por empleado; se eligen los recibos por pagar (o todos) y la quincena queda pagada con el último.
  * nom-7: la regalía y la bonificación usan este mismo detalle, con su base o su reparto debajo de los recibos.
+ * nom-8: la liquidación también, con su desglose, sus documentos y sus plazos.
  */
 const FORMA = { transferencia: 'transferencia', cheque: 'cheque', efectivo: 'efectivo' } as const;
 const estadoPago = (r: ReciboFila) => (r.pago ? `Pagado el ${dma(r.pago.fecha)} por ${FORMA[r.pago.forma]}${r.pago.referencia ? ` (${r.pago.referencia})` : ''}` : 'Por pagar');
@@ -33,6 +37,7 @@ export function DetalleQuincena({ id, editar, aprobar, volver }: { id: number; e
   const [sel, setSel] = useState<number[]>([]);
   const [pagar, setPagar] = useState<ReciboFila[] | null>(null);
   const [bonif, setBonif] = useState(false);
+  const [salida, setSalida] = useState<SalidaDe | null>(null);
   if (error && !d) return <Vacio error icono="circle-x" titulo="No se pudo abrir la quincena" detalle={String(error)} extra={<Boton tamano="sm" icono="arrow-left" onClick={volver}>Volver</Boton>} />;
   if (!d || d.periodo.id !== id) return <div className="eco-esqueleto" aria-busy="true"><i /><i /><i /></div>;
   const p = d.periodo, conPago = p.estado !== 'calculada';
@@ -46,7 +51,8 @@ export function DetalleQuincena({ id, editar, aprobar, volver }: { id: number; e
         <BotonIcono icono="arrow-left" etiqueta="Volver a las quincenas" onClick={volver} />
         <h2 className="m-0 min-w-0 flex-1 text-base font-bold max-sm:order-last max-sm:basis-full">{titulo(p.nombre)}</h2>
         <span className="max-sm:ml-auto"><EstadoPeriodoTag e={p.estado} /></span>
-        <Acciones d={d} editar={editar} aprobar={aprobar} bonificacion={() => setBonif(true)} pagar={pagables.length ? { n: sel.length, fn: abrirPago } : null} />
+        <Acciones d={d} editar={editar} aprobar={aprobar} bonificacion={() => setBonif(true)} pagar={pagables.length ? { n: sel.length, fn: abrirPago } : null}
+          liquidacion={itemsLiquidacion(d, editar, setSalida, volver)} />
       </div>
       <div className="ck-apilado p-4">
         <dl className="m-0 grid grid-cols-2 gap-4 sm:grid-cols-4">
@@ -88,6 +94,8 @@ export function DetalleQuincena({ id, editar, aprobar, volver }: { id: number; e
       </Tabla>
       {d.especial?.regalia && <BaseRegalia anio={d.especial.anio} filas={d.especial.regalia} editar={editar && p.estado === 'calculada'} />}
       {d.especial?.bonificacion && <RepartoBonificacion anio={d.especial.anio} b={d.especial.bonificacion} />}
+      {d.liquidacion && <DesgloseLiquidacion l={d.liquidacion} pagada={p.estado === 'pagada'} />}
+      <ModalSalida de={salida} onCerrar={() => setSalida(null)} onListo={() => setSalida(null)} />
       <PanelRecibo id={recibo} onCerrar={() => setRecibo(null)} />
       {d.especial?.bonificacion && <ModalBonificacion anio={d.especial.anio} abierto={bonif} onCerrar={() => setBonif(false)} onListo={() => setBonif(false)}
         actual={d.especial.bonificacion.fuente === 'manual' ? { utilidad: d.especial.bonificacion.utilidad, nota: d.especial.bonificacion.nota } : null} />}
@@ -104,17 +112,21 @@ async function pedirNota(titulo: string, boton: string, obligatoria: boolean, de
   return r.isConfirmed ? String(r.value ?? '').trim() : null;
 }
 
-function Acciones({ d, editar, aprobar, pagar, bonificacion }: { d: DetallePeriodo; editar: boolean; aprobar: boolean; pagar: { n: number; fn: () => void } | null; bonificacion: () => void }) {
-  const p = d.periodo, especial = p.tipo !== 'quincena';
-  const exportar = () => void exportarQuincena(p.id, especial ? `${p.tipo}-${p.anio}` : p.quincena).catch((x: Error) => toast('error', x.message));
-  const recalcular = () => (p.tipo === 'bonificacion' ? bonificacion() : void hacer(() => (p.tipo === 'regalia' ? calcularEspecial({ tipo: 'regalia', anio: p.anio! }) : calcularQuincena(p.quincena))));
+type Item = { ico: string; txt: string; fn: () => void; danger?: boolean };
+function Acciones({ d, editar, aprobar, pagar, bonificacion, liquidacion }: { d: DetallePeriodo; editar: boolean; aprobar: boolean; pagar: { n: number; fn: () => void } | null;
+  bonificacion: () => void; liquidacion: Item[] }) {
+  const p = d.periodo, especial = p.tipo !== 'quincena', liq = p.tipo === 'liquidacion';
+  const exportar = () => void exportarQuincena(p.id, liq ? `liquidacion-${p.id}` : especial ? `${p.tipo}-${p.anio}` : p.quincena).catch((x: Error) => toast('error', x.message));
+  const recalcular = () => (p.tipo === 'bonificacion' ? bonificacion() : void hacer(() => (liq ? recalcularLiquidacion(p.id)
+    : p.tipo === 'regalia' ? calcularEspecial({ tipo: 'regalia', anio: p.anio! }) : calcularQuincena(p.quincena))));
   const aprobarla = async () => {
     const nota = await pedirNota(`¿Aprobar la ${p.nombre}?`, 'Aprobar', d.pideNota,
-      d.pideNota ? 'Hay un aviso que pide nota (salario bajo el mínimo o 1.ª quincena simulada): explica por qué se aprueba así.' : especial ? 'Se registra el asiento de lo que se debe y queda congelada; después se paga como una quincena.' : 'Se aplican las novedades y se cobran las cuotas. Queda congelada.');
+      d.pideNota ? 'Hay un aviso que pide nota (salario bajo el mínimo o 1.ª quincena simulada): explica por qué se aprueba así.' : liq ? 'Se cobran los préstamos, se registra el asiento y el empleado queda de baja. Después se paga como una quincena.'
+        : especial ? 'Se registra el asiento de lo que se debe y queda congelada; después se paga como una quincena.' : 'Se aplican las novedades y se cobran las cuotas. Queda congelada.');
     if (nota !== null) await hacer(() => aprobarQuincena(p.id, nota));
   };
   const reabrir = async () => {
-    const nota = await pedirNota(`¿Reabrir la ${p.nombre}?`, 'Reabrir', true, especial ? 'Se cancela su asiento. Solo antes del pago.' : 'Las novedades y las cuotas vuelven a pendientes. Solo antes del pago.');
+    const nota = await pedirNota(`¿Reabrir la ${p.nombre}?`, 'Reabrir', true, liq ? 'Se cancela su asiento, los préstamos vuelven a pendientes y el empleado vuelve a activo. Solo antes del pago.' : especial ? 'Se cancela su asiento. Solo antes del pago.' : 'Las novedades y las cuotas vuelven a pendientes. Solo antes del pago.');
     if (nota !== null) await hacer(() => reabrirQuincena(p.id, nota));
   };
   const volantes = async () => {
@@ -122,7 +134,7 @@ function Acciones({ d, editar, aprobar, pagar, bonificacion }: { d: DetallePerio
       text: 'Cada empleado con correo recibe un enlace personal de un solo uso que vence en 7 días.' });
     if (r.isConfirmed) await hacer(() => enviarVolantes(p.id));
   };
-  const banco = () => void exportarBanco(p.id, p.quincena).catch((x: Error) => toast('error', x.message));
+  const banco = () => void exportarBanco(p.id, liq ? `liquidacion-${p.id}` : p.quincena).catch((x: Error) => toast('error', x.message));
   const principal = pagar ? { icono: 'hand-coins', texto: pagar.n ? `Pagar ${pagar.n}` : 'Pagar todo', fn: pagar.fn }
     : d.permisos.aprobar ? { icono: 'check', texto: 'Aprobar', fn: aprobarla }
     : editar && d.permisos.calcular ? { icono: 'calculator', texto: 'Recalcular', fn: recalcular } : null;
@@ -131,7 +143,8 @@ function Acciones({ d, editar, aprobar, pagar, bonificacion }: { d: DetallePerio
     ...(aprobar && d.permisos.reabrir ? [{ ico: 'rotate-ccw', txt: 'Reabrir', danger: true, fn: () => void reabrir() }] : []),
     ...(d.permisos.banco ? [{ ico: 'landmark', txt: 'Archivo para el banco', fn: banco }] : []),
     ...(d.permisos.volantes ? [{ ico: 'mail', txt: 'Enviar los volantes por correo', fn: () => void volantes() }] : []),
-    ...(especial ? [{ ico: 'printer', txt: 'Imprimir el reporte', fn: () => void imprimirReporte(p.id).catch((x: Error) => toast('error', x.message)) }] : []),
+    ...liquidacion,
+    ...(especial && !liq ? [{ ico: 'printer', txt: 'Imprimir el reporte', fn: () => void imprimirReporte(p.id).catch((x: Error) => toast('error', x.message)) }] : []),
     { ico: 'file-spreadsheet', txt: 'Exportar a Excel', fn: exportar },
   ];
   return (

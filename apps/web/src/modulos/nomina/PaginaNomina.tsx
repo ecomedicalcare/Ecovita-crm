@@ -3,7 +3,7 @@ import { tienePermiso, type EmpleadoNomFila, type FiltrosEmpleadosNom } from '@e
 import { FranjaResumen, Icono, PestanasGoo, Vacio } from '@/kit';
 import { EsqueletoModulo } from '@/kit/EsqueletoModulo';
 import { useAuth } from '@/auth/AuthContext';
-import { useConsulta, useVista } from '@/lib/consulta';
+import { guardarVista, useConsulta, useVista } from '@/lib/consulta';
 import { CLAVE_PARAMETROS, CLAVE_RESUMEN, CLAVE_RESUMEN_NOV, parametros, resumen, resumenNovedades } from './api';
 import { Categoria } from './Categoria';
 import { Conceptos } from './conceptos/Conceptos';
@@ -11,6 +11,7 @@ import { Empleados } from './Empleados';
 import { Estructura } from './Estructura';
 import { ModalBaja } from './ModalBaja';
 import { ModalImportar } from './ModalImportar';
+import { ModalSalida, type SalidaDe } from './ModalSalida';
 import { Parametros } from './Parametros';
 import { Pulso, cifrasNomina, cifrasNovedades } from './Pulso';
 import { ModalFicha } from './ficha/ModalFicha';
@@ -51,6 +52,10 @@ export function PaginaNomina() {
   const [ficha, setFicha] = useState<number | null>(null);
   const [baja, setBaja] = useState<EmpleadoNomFila | null>(null);
   const [importar, setImportar] = useState(false);
+  const [salida, setSalida] = useState<SalidaDe | null>(null);
+  // nom-8 (D1): a quien no es de honorarios se le registra la salida con su liquidación; ModalBaja queda para honorarios.
+  const darBaja = (e: EmpleadoNomFila) => (e.tipo === 'honorarios' ? setBaja(e) : setSalida({ empleado: e.id, nombre: e.nombre }));
+  const verLiquidacion = (id: number) => { setSalida(null); guardarVista('nomina-quincenas', { abierta: id }); setF((a) => ({ ...a, pestana: 'quincenas' })); };
   if (!r && !error) return <EsqueletoModulo cifras={4} pestanas />;
   const ir = (pestana: Pestana) => setF((a) => ({ ...a, pestana }));
   const nom2 = f.pestana === 'novedades' || f.pestana === 'prestamos';
@@ -69,7 +74,7 @@ export function PaginaNomina() {
         <Pulso r={r} filtrar={poner} />
       </FranjaResumen>
       {error && !r && <Vacio error icono="wifi-off" titulo="No se pudo cargar la nómina" detalle={String(error)} />}
-      {f.pestana === 'empleados' && <Empleados f={f} poner={poner} editar={editar} abrir={setFicha} nuevo={() => setFicha(0)} importar={() => setImportar(true)} darBaja={setBaja} />}
+      {f.pestana === 'empleados' && <Empleados f={f} poner={poner} editar={editar} abrir={setFicha} nuevo={() => setFicha(0)} importar={() => setImportar(true)} darBaja={darBaja} />}
       {f.pestana === 'quincenas' && <Quincenas editar={editar} aprobar={permisos.aprobar} />}
       {f.pestana === 'declaraciones' && <Declaraciones />}
       {f.pestana === 'novedades' && <Novedades editar={editar} aprobar={permisos.aprobar} />}
@@ -84,6 +89,7 @@ export function PaginaNomina() {
         : <div className="eco-esqueleto" aria-busy="true"><i /><i /><i /></div>)}
       <ModalFicha id={ficha} editar={editar} onCerrar={() => setFicha(null)} />
       <ModalBaja e={baja} onCerrar={() => setBaja(null)} />
+      <ModalSalida de={salida} onCerrar={() => setSalida(null)} onListo={verLiquidacion} />
       {editar && <ModalImportar abierto={importar} onCerrar={() => setImportar(false)} />}
     </div>
   );

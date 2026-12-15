@@ -30,6 +30,7 @@ import { enviarVolantes, verVolante } from '@/modulos/nomina/quincenas-volante';
 import { exportarQuincena, listarQuincenas, verQuincena, verRecibo } from '@/modulos/nomina/quincenas-leer';
 import { ajustarBaseRegalia, calcularEspecial, quitarAjusteRegalia, regaliaEstimada } from '@/modulos/nomina/especiales-escribir';
 import { utilidadContable } from '@/modulos/nomina/especiales-datos';
+import { anularLiquidacion, comunicadaDgt, guardarSalida, recalcularLiquidacion } from '@/modulos/nomina/liquidacion-escribir';
 
 export const runtime = 'nodejs';
 const SIN_CACHE = { headers: { 'Cache-Control': 'no-store, private' } };
@@ -83,6 +84,8 @@ export const POST = conAuth<P>('puede_ver_nomina', async (req, ctx, { accion }) 
     'anular-prestamo': () => anularPrestamo(q, i, p),
     'calcular-quincena': () => calcularQuincena(q, i, p), 'aprobar-quincena': () => aprobarQuincena(q, i, p),
     'reabrir-quincena': () => reabrirQuincena(q, i, p), 'calcular-especial': () => calcularEspecial(q, i, p),
+    salida: () => guardarSalida(q, i, p), 'recalcular-liquidacion': () => recalcularLiquidacion(q, i, p),
+    'anular-liquidacion': () => anularLiquidacion(q, i, p), 'dgt-liquidacion': () => comunicadaDgt(q, i, p),
     'ajuste-regalia': () => ajustarBaseRegalia(q, i, p), 'quitar-ajuste-regalia': () => quitarAjusteRegalia(q, i, p), 'pagar-recibos': () => pagarRecibos(q, i, p),
     'enviar-volantes': () => enviarVolantes(q, i, p), 'banco-config': () => guardarConfigBanco(q, i, p),
     'decl-config': () => guardarConfigDecl(q, i, p), 'decl-presentar': () => presentarDecl(q, i, p), 'decl-pagar': () => pagarDecl(q, i, p),

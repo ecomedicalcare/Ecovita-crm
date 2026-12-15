@@ -136,6 +136,7 @@ export interface DocumentoEmpleado { id: number; tipo: TipoDocEmpleado; nombre: 
 export interface FichaEmpleado {
   datos: Omit<EmpleadoDatos, 'cuenta' | 'salario'> & { id: number; estado: 'activo' | 'baja'; salida: string | null; motivo_salida: string };
   cuenta: string | null; usuario: string; medico: string;
+  liquidacion: { id: number; estado: 'calculada' | 'aprobada' | 'pagada' } | null; // nom-8: la última liquidación (la corrida)
   salarios: SalarioHist[]; dependientes: DependienteFila[]; formacion: FormacionFila[]; documentos: DocumentoEmpleado[];
 }
 
