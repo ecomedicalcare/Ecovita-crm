@@ -19,7 +19,7 @@ import { exigir, hoyRD, puede, validar, type Quien } from './comun';
  */
 type Guardada = {
   id: number; tipo: TipoDecl; periodo: string; estado: Exclude<EstadoDecl, 'pendiente'>; monto: number; empleados: number;
-  confirmacion: string | null; presentada: string | null; pagado: string | null; bajada: boolean;
+  confirmacion: string | null; presentada: string | null; pagado: string | null; bajada: boolean; propia: boolean;
 };
 
 export const mesDe = (s: string | null) => {
@@ -42,9 +42,9 @@ export async function verDeclaraciones(q: Quien, s: URLSearchParams): Promise<Da
     sel<Guardada>(
       `SELECT id::int, tipo, to_char(periodo, 'YYYY-MM-DD') AS periodo, estado, monto::float, empleados, confirmacion,
         presentada_en::text AS presentada, pagado_en::text AS pagado,
-        exportada_en IS NOT NULL AS bajada FROM nomina.declaraciones
+        exportada_en IS NOT NULL AS bajada, coalesce(presentada_por = :uid, false) AS propia FROM nomina.declaraciones
       WHERE deleted_at IS NULL AND (periodo = :mes OR (periodo = :anio AND tipo IN ('ir13', 'dgt3')))`,
-      { mes, anio },
+      { mes, anio, uid: q.uid },
     ),
     resumenAnio(Number(anio.slice(0, 4))), planillaAnio(Number(anio.slice(0, 4))),
   ]);
@@ -73,7 +73,7 @@ export async function verDeclaraciones(q: Quien, s: URLSearchParams): Promise<Da
     return {
       id: g0?.id ?? null, tipo, periodo, vence: vencimiento(tipo, periodo, cfg.vencimientos), estado: g?.estado ?? 'pendiente',
       monto: g && g.estado !== 'exportada' ? g.monto : v.monto, empleados: g?.empleados || v.empleados,
-      confirmacion: g?.confirmacion ?? null, presentadaEn: g?.presentada ?? null, pagadoEn: g?.pagado ?? null,
+      confirmacion: g?.confirmacion ?? null, presentadaEn: g?.presentada ?? null, pagadoEn: g?.pagado ?? null, propia: g?.propia ?? false,
       motivo: g ? null : v.motivo,
     };
   });

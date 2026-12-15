@@ -60,7 +60,7 @@ export function Declaraciones() {
             const [txt, tono] = ESTADO[f.estado];
             const puedeBajar = d.permisos.declarar && CON_ARCHIVO.concat('ir13').includes(f.tipo) && !f.motivo;
             const puedePresentar = d.permisos.declarar && !f.motivo && (f.estado === 'exportada' || (f.tipo === 'ir3' && f.estado === 'pendiente'));
-            const puedePagar = d.permisos.pagar && CON_PAGO.includes(f.tipo) && f.estado === 'presentada' && f.monto > 0;
+            const puedePagar = d.permisos.pagar && CON_PAGO.includes(f.tipo) && f.estado === 'presentada' && f.monto > 0 && !f.propia;
             return (
               <div key={`${f.tipo}-${f.periodo}`} role="row" className="ck-fila">
                 <div className="ck-fila__main ck-fila__t" role="cell"><b>{NOMBRE_DECL[f.tipo]}</b>

@@ -72,3 +72,29 @@ Cada consulta debe devolver cero filas:
 - shared: agrupar el costo, las provisiones y el reparto del aporte de la clínica (vitest, datos ficticios).
 - API: permisos de D5, rango de meses y que solo cuenten las corridas aprobadas.
 - El cuadre «N» corrido sobre la base de pruebas sin filas.
+
+## 7. Auditoría de cierre (D8, 15-dic-2026)
+**Arreglado en esta ronda** (fallas sin cambio de permisos):
+- Roles: «Reabrir» se oculta a quien cobra en la corrida; «Editar» se oculta en la novedad o ausencia propia (nuevo
+  campo `suya` en ausencias); «Pagar» una declaración se oculta a quien la presentó (campo `propia`). Antes la API
+  respondía 403 después del clic.
+- SEG-1: el CSV de los reportes escapa `= + - @` como el de las quincenas (`nomina/csv.ts`, con prueba).
+- SEG-2: `ausencia-citas` (nombres de pacientes) exige `puede_aprobar_nomina`; la pantalla solo la usa al aprobar.
+- FIN-5: C103 suma el INFOTEP en la TSS, como la exportación (ya no da falsas alarmas).
+
+**Para que Carlos decida** (Importantes, no Críticos):
+- ROL/SEG-3: con solo `puede_ver_nomina` se ven salarios por persona en Empleados, la quincena, el recibo, el CSV de la
+  quincena, el volante y los vencimientos del Resumen. Choca con D5 (nom-1 aprobó la ficha con ver). Propuesta: mismo
+  corte que los reportes (detalle solo con calcular o aprobar).
+- SEG-4: un departamento o centro de una sola persona deja ver su costo; propuesta: juntar en «Otros» los grupos de
+  menos de 3 personas para quien solo ve.
+- ROL: un empleado puede pausar la cuota de su propio préstamo y quitar su propio descuento; y el archivo del banco se
+  ofrece a quien aprobó la corrida. Propuesta: bloquear lo propio y que el banco lo baje solo quien paga.
+- FIN-1: se puede declarar el mes con solo la 1.ª quincena aprobada, y aprobar o reabrir después descuadra lo declarado.
+  Propuesta: exigir el mes completo, recalcular al presentar y bloquear aprobar o reabrir un mes ya declarado.
+- FIN-2: el INFOTEP del 0,5 % de la bonificación queda en «INFOTEP por pagar» y ninguna declaración lo salda. Propuesta:
+  guardarlo en el recibo y sumarlo a la TSS.
+- FIN-3 y FIN-4: reabrir la regalía o la 1.ª quincena después de una liquidación aprobada deja sin regalía o descuadra
+  los topes del mes. Propuesta: rechazar ese reabrir con 409.
+- FIN-6 (Mejora): reabrir no regresa la cuota que pasó al final del préstamo. FIN-7 (Mejora): los pagos de regalía,
+  bonificación y quincena del mismo día comparten referencia.

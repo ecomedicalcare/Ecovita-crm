@@ -1,3 +1,4 @@
+import { c, n2 } from './csv';
 import {
   AVISOS_CON_NOTA, AVISOS_DUROS, nombrePeriodo, quincenaDe, sumarQuincenas,
   type AvisoRecibo, type DetallePeriodo, type EstadoPeriodo, type LineaGuardada, type ListaPeriodos, type PeriodoFila,
@@ -82,7 +83,8 @@ export async function verQuincena(q: Quien, id: number, reporte?: Peticion): Pro
     permisos: {
       calcular: puede(q, 'puede_calcular_nomina') && p.estado === 'calculada',
       aprobar: aprobar && p.estado === 'calculada' && motivo === null,
-      reabrir: aprobar && p.estado === 'aprobada',
+      // quien cobra en la corrida no la reabre (quincenas-escribir lo rechaza con 403)
+      reabrir: aprobar && p.estado === 'aprobada' && !recibos.some((r) => r.suyo),
       exportar: true,
       pagar: pagar && p.estado === 'aprobada' && !motivoPagar,
       banco: pagar && p.estado === 'aprobada',
@@ -106,8 +108,7 @@ export async function verRecibo(q: Quien, id: number): Promise<ReciboDetalle> {
     explica: l.explica, origen: l.ot && l.oi ? { tipo: l.ot, id: l.oi, numero: l.onum } : null })) };
 }
 
-/** Celda de texto; lo que empieza como fórmula (=, +, −, @) lleva un apóstrofo para que Excel no lo ejecute. */
-export const c = (v: unknown) => { const t = String(v ?? ''); return `"${(/^[=+\-@\t\r]/.test(t) ? `'${t}` : t).replace(/"/g, '""')}"`; }, n2 = (v: number) => v.toFixed(2);
+
 
 /** CSV de la quincena para Excel («;» con BOM). Lleva salarios: cada descarga queda en la bitácora. */
 export async function exportarQuincena(q: Quien, id: number, p: Peticion): Promise<Response> {

@@ -37,6 +37,8 @@ export interface FilaDeclaracion {
   confirmacion: string | null;
   presentadaEn: string | null;
   pagadoEn: string | null;
+  /** la presentó quien consulta: el pago lo hace otra persona */
+  propia: boolean;
   /** por qué todavía no se puede bajar (quincenas sin aprobar, sin empleados…) */
   motivo: string | null;
 }

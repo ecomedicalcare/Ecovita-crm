@@ -1,7 +1,7 @@
 import { TIPOS_AUSENCIA, diasAusencia, type AusenciaFila, type CitaChoque, type ListaAusencias } from '@ecovita/shared';
 import { HttpError } from '@/lib/http';
 import { sel, uno } from '@/lib/pg';
-import { hoyRD, type Quien } from './comun';
+import { exigir, hoyRD, type Quien } from './comun';
 import { calendario, saldoEmpleado } from './ausencias-datos';
 
 /**
@@ -18,7 +18,8 @@ const SELECT = `SELECT a.id::int, a.empleado_id::int, e.nombres || ' ' || e.apel
     a.desde::text AS desde, a.hasta::text AS hasta, a.horas::text, a.dias::text, a.dias_pago::text, a.con_goce, a.hospitalizado, a.estado,
     a.motivo, a.nota_estado, a.subsidio_esperado::text, a.subsidio_cobrado::text, a.quincena_pago::text AS quincena_pago,
     ${QUIEN('a.registrado_por')} AS registrado_por, ${QUIEN('coalesce(a.anulado_por, a.revisado_por)')} AS revisado_por,
-    e.medico_id IS NOT NULL AS medico, (coalesce(a.registrado_por = :uid, false) OR coalesce(e.usuario_id = :uid, false)) AS propia
+    e.medico_id IS NOT NULL AS medico, (coalesce(a.registrado_por = :uid, false) OR coalesce(e.usuario_id = :uid, false)) AS propia,
+    coalesce(e.usuario_id = :uid, false) AS suya
   FROM nomina.ausencias a JOIN nomina.empleados e ON e.id = a.empleado_id`;
 const fila = (f: Cruda): AusenciaFila => ({ ...f, horas: n(f.horas), dias: Number(f.dias), dias_pago: Number(f.dias_pago),
   subsidio_esperado: n(f.subsidio_esperado), subsidio_cobrado: n(f.subsidio_cobrado) });
@@ -72,8 +73,12 @@ export async function contarDias(s: URLSearchParams) {
   return { dias: diasAusencia(d, h, await calendario(d, h)) };
 }
 
-/** D8: citas vivas del médico en los días de la ausencia, para avisar con la lista antes de aprobar. */
-export async function citasAusencia(id: number): Promise<CitaChoque[]> {
+/**
+ * D8: citas vivas del médico en los días de la ausencia, para avisar con la lista antes de aprobar. Lleva nombres de
+ * pacientes: solo quien aprueba (nom-9, SEG-2).
+ */
+export async function citasAusencia(q: Quien, id: number): Promise<CitaChoque[]> {
+  exigir(q, 'puede_aprobar_nomina', 'Solo quien aprueba ausencias ve las citas que chocan.');
   const a = await uno<{ medico: number | null; desde: string; hasta: string; horas: string | null }>(`SELECT e.medico_id::int AS medico,
       a.desde::text AS desde, a.hasta::text AS hasta, a.horas::text FROM nomina.ausencias a JOIN nomina.empleados e ON e.id = a.empleado_id
     WHERE a.id = :id AND a.deleted_at IS NULL`, { id });

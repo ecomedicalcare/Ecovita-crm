@@ -2,6 +2,8 @@ import { NOMBRE_AGRUPAR, type ReporteNomina } from '@ecovita/shared';
 import type { Peticion } from '../acceso/registro';
 import { registrarLog } from '../perfil/registro';
 import type { Quien } from './comun';
+// c() escapa = + - @ al inicio para que Excel no lo tome como fórmula (SEG-1)
+import { c, n2 } from './csv';
 import { verReporte } from './reportes';
 
 /**
@@ -9,8 +11,6 @@ import { verReporte } from './reportes';
  * cada salida queda en la bitácora antes de entregarse.
  */
 const NOMBRE = { costo: 'costo de la nómina', provisiones: 'provisiones', vacaciones: 'vacaciones', vencimientos: 'vencimientos' } as const;
-const c = (s: unknown) => `"${String(s ?? '').replace(/"/g, '""')}"`;
-const n2 = (v: number) => v.toFixed(2);
 
 export function csvReporte(r: ReporteNomina): string[] {
   if (r.tipo === 'costo') {

@@ -186,6 +186,8 @@ export interface AusenciaFila {
   horas: number | null; dias: number; dias_pago: number; con_goce: boolean; hospitalizado: boolean; estado: EstadoAusencia;
   motivo: string | null; nota_estado: string | null; subsidio_esperado: number | null; subsidio_cobrado: number | null;
   quincena_pago: string | null; registrado_por: string | null; revisado_por: string | null; medico: boolean; propia: boolean;
+  /** la ausencia es de quien consulta: no la edita (la API responde 403) */
+  suya: boolean;
 }
 export interface ListaAusencias { filas: AusenciaFila[]; total: number; porPagina: number; pendientes: number }
 export interface CitaChoque { id: number; fecha: string; hora: string; paciente: string }
