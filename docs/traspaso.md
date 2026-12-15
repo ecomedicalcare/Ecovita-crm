@@ -210,6 +210,8 @@ tokens releídos) gasta mucho más que el trabajo nuevo. Reglas:
 
 ## 6. Dónde quedamos (14-dic-2026)
 
+> **nom-7 · Regalía pascual y bonificación (15-dic): propuesta en `docs/propuesta-nom-regalia.md` (D1–D8), esperando a Carlos.** Rama `modulo/nom-reg`; no se construye hasta su respuesta. Migración prevista: 108 (la 107 es de nom-8v, PR #439).
+
 > **nom-7d · Declaraciones (15-dic, Carlos: «Apruebo lo recomendado», D1–D8), rama `modulo/nom-decl`, migración 106
 > (la siguiente es la 107).** Pestaña Declaraciones (TSS, novedades, IR-3, IR-13, DGT-3 y DGT-4), pago con asiento,
 > formatos «por confirmar» y vencimientos en Parámetros, permiso `puede_declarar_nomina`. Detalle en la ficha
