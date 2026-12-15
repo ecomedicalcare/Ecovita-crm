@@ -50,7 +50,7 @@ function Contenido({ id, sec, setSec, editar, setOcupado }: { id: number; sec: S
   const d = f.datos;
   return (
     <div className="ck-apilado">
-      <div className="flex min-w-0 flex-wrap items-baseline gap-x-3 gap-y-1">
+      <div className="flex min-w-0 flex-wrap items-baseline gap-2">
         <b className="text-lg">{d.nombres} {d.apellidos}</b>
         <span className="ck-code">{d.codigo}</span>
         {d.estado === 'baja' && <span className="ck-tag ck-tag--danger">Salió el {dia(d.salida!)}{d.motivo_salida && `: ${d.motivo_salida}`}</span>}
