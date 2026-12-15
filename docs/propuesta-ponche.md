@@ -39,8 +39,9 @@ Estado: **aprobada por Carlos el 15-dic-2026** («apruebo todo lo recomendado»,
 ## 3. Orden
 1. **pon-1 · Horarios:** turnos y su asignación, descanso, almuerzo, tolerancia, horario nocturno, sedes con geocerca;
    pestaña «Ponche» › Horarios. Sin marcas todavía.
-2. **pon-2 · Marcar:** teléfono vinculado (PWA) con geocerca y foto opcional, kiosco con PIN, sin conexión, marcas
-   inmutables, pedido de corrección; Ponche › Hoy y › Marcas; botón «Ponchar».
+2. **pon-2 · Marcar:** se divide en **pon-2a** (hecha: teléfono vinculado con geocerca y foto opcional, sin conexión,
+   marcas inmutables, pedido de corrección; Ponche › Hoy y › Marcas; botón «Ponchar») y **pon-2b** (kiosco con PIN, que
+   espera la decisión de Carlos sobre cómo se autoriza la tableta).
 3. **pon-4 · Reglas y tablero:** tardanzas, ausencias, horas extra y nocturnas → novedades con aprobación; avisos; cierre
    de la asistencia antes de la quincena; «Quién está» y la llegada del médico en la Agenda.
 4. **pon-3 · Reloj ZKTeco (PUSH/ADMS):** cuando Carlos diga el modelo del reloj.

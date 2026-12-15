@@ -69,6 +69,7 @@ export function Cabecera({ d, f, setF, privado, onPrivado, auto, onAuto, actuali
         <div className="flex flex-wrap items-center gap-2 print:hidden">
           <BotonIcono icono={privado ? 'eye' : 'eye-off'} etiqueta={privado ? 'Mostrar montos y nombres' : 'Modo privado: ocultar montos y nombres'}
             onClick={onPrivado} aria-pressed={privado} />
+          <Boton variante="ghost" icono="fingerprint" onClick={() => ir('/ponchar')}>Ponchar</Boton>
           {puede('puede_crear_citas') && <Boton variante="primary" icono="calendar-plus" onClick={() => ir('/agenda?nueva=1')}>Nueva cita</Boton>}
           <BotonIcono icono="ellipsis" etiqueta="Más acciones" onClick={menu} />
         </div>

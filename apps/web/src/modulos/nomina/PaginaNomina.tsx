@@ -23,7 +23,7 @@ import { Declaraciones } from './declaraciones/Declaraciones';
 import { FormatosDecl } from './declaraciones/FormatosDecl';
 import { Ausencias } from './ausencias/Ausencias';
 import { ReportesNomina } from './reportes/ReportesNomina';
-import { Horarios } from './ponche/Horarios';
+import { Ponche } from './ponche/Ponche';
 import { ReglasPonche } from './ponche/ReglasPonche';
 
 /**
@@ -83,7 +83,7 @@ export function PaginaNomina() {
       {f.pestana === 'novedades' && <Novedades editar={editar} aprobar={permisos.aprobar} />}
       {f.pestana === 'ausencias' && <Ausencias editar={editar} aprobar={permisos.aprobar} />}
       {f.pestana === 'prestamos' && <Prestamos permisos={permisos} />}
-      {f.pestana === 'ponche' && <Horarios />}
+      {f.pestana === 'ponche' && <Ponche />}
       {f.pestana === 'estructura' && <Estructura editar={editar} />}
       {f.pestana === 'reportes' && <ReportesNomina detalle={editar || permisos.aprobar} abrirFicha={setFicha} />}
       {f.pestana === 'parametros' && <Conceptos editar={editar} />}
