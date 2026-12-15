@@ -2,16 +2,20 @@ import { conAuth } from '@/lib/auth/guard';
 import { HttpError, json } from '@/lib/http';
 import { peticionDe } from '@/modulos/acceso/peticion';
 import { verHorarios } from '@/modulos/ponche/horarios-leer';
+import { listarMarcas, verFoto, verHoy } from '@/modulos/ponche/hoy';
+import { revisarAjuste, revisarDispositivo, revisarMarca } from '@/modulos/ponche/ajustes';
 import { asignarTurno, borrarTurno, guardarConfig, guardarSede, guardarTurno } from '@/modulos/ponche/horarios-escribir';
 
 export const runtime = 'nodejs';
 const SIN_CACHE = { headers: { 'Cache-Control': 'no-store, private' } };
 type P = { accion: string };
 
-/** GET /api/ponche/:accion — Ponche (pon-1): lo ve quien ve Nómina; cada escritura exige puede_gestionar_ponche. */
-export const GET = conAuth<P>('puede_ver_nomina', async (_req, ctx, { accion }) => {
+/** GET /api/ponche/:accion — Ponche (pon-1, pon-2a): lo ve quien ve Nómina; cada escritura exige puede_gestionar_ponche. */
+export const GET = conAuth<P>('puede_ver_nomina', async (req, ctx, { accion }) => {
   const q = { uid: ctx.usuarioId, claims: ctx.claims };
-  const r: Record<string, () => Promise<unknown>> = { horarios: () => verHorarios(q) };
+  const s = new URL(req.url).searchParams;
+  if (accion === 'foto') return verFoto(q, s, peticionDe(req));
+  const r: Record<string, () => Promise<unknown>> = { horarios: () => verHorarios(q), hoy: () => verHoy(q), marcas: () => listarMarcas(q, s) };
   const hacer = Object.hasOwn(r, accion) ? r[accion] : undefined;
   if (!hacer) throw new HttpError(404, 'Acción no reconocida.', 'accion');
   return json(await hacer(), SIN_CACHE);
@@ -24,6 +28,7 @@ export const POST = conAuth<P>('puede_ver_nomina', async (req, ctx, { accion }) 
   const w: Record<string, () => Promise<unknown>> = {
     turno: () => guardarTurno(q, i, p), 'borrar-turno': () => borrarTurno(q, i, p), asignar: () => asignarTurno(q, i, p),
     sede: () => guardarSede(q, i, p), reglas: () => guardarConfig(q, i, p),
+    'revisar-ajuste': () => revisarAjuste(q, i, p), 'revisar-dispositivo': () => revisarDispositivo(q, i, p), 'revisar-marca': () => revisarMarca(q, i, p),
   };
   const hacer = Object.hasOwn(w, accion) ? w[accion] : undefined;
   if (!hacer) throw new HttpError(404, 'Acción no reconocida.', 'accion');
