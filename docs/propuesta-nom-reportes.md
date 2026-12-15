@@ -1,0 +1,71 @@
+# Propuesta nom-9 · Reportes y cierre de Nómina
+
+Estado: **propuesta, esperando la aprobación de Carlos** (D1–D8). Plan: [`plan-nomina.md`](plan-nomina.md), fila «nom-9»,
+y el grupo «RR. HH. y Nómina» de [`plan-reportes.md`](plan-reportes.md). Antes: nom-8 (salidas y liquidación, #442).
+
+## 1. Qué entra
+- **Costo de la nómina** por departamento, centro de costo, médico y empleado, mes por mes, con lo que paga el empleado
+  y lo que pone la clínica (AFP, SFS, SRL e INFOTEP).
+- **Provisiones:** lo que la clínica ya debe aunque todavía no lo pague (regalía acumulada, vacaciones ganadas y, como
+  referencia, las prestaciones si todos salieran hoy).
+- **Vacaciones:** días ganados, tomados y por tomar de cada empleado.
+- **Vencimientos:** exequátur, colegiatura, certificaciones y documentos de la ficha que vencen o ya vencieron.
+- **Cuadre del bloque «N»** en `tools/cuadre.sql` y la **auditoría de cierre** del módulo.
+- **No entra:**
+  - la asistencia y las horas extra, que dependen del ponche (pon-1 a pon-4, todavía sin construir);
+  - el envío programado por correo, que es de rep-7.
+
+## 2. Decisiones para Carlos (lo recomendado va primero)
+| # | Decisión | Recomendado | Otra opción |
+|---|---|---|---|
+| D1 | Dónde se ven | Una pestaña **«Reportes»** en Nómina, y la misma vista en el módulo Reportes, grupo «RR. HH.» (rep-6) | Solo en el módulo Reportes |
+| D2 | De dónde sale el costo | De los **recibos aprobados** de todas las corridas (quincenas, regalía, bonificación y liquidaciones), por el mes de cada corrida | Incluir también las corridas calculadas sin aprobar, marcadas «por aprobar» |
+| D3 | Por médico | Los médicos asalariados con su costo de nómina y, en otra columna, sus **honorarios pagados** en el mes, para ver el costo total por médico | Solo la nómina, sin honorarios |
+| D4 | Provisiones | **Solo reporte**: el gasto se sigue registrando al aprobar cada corrida, así no se cuenta dos veces | Asiento mensual de provisión (gasto contra pasivo) y que la regalía y las vacaciones descarguen ese pasivo al pagarse; cambia los asientos de nom-4 y nom-7 |
+| D5 | Quién ve qué | `puede_ver_nomina` ve los totales por grupo; el detalle **por empleado** (salario de cada persona) solo quien calcula o aprueba la nómina | Todos los que ven Nómina ven el detalle |
+| D6 | Vencimientos | Avisar **60 días** antes, en el reporte y como aviso en el Resumen de Nómina | 30 días |
+| D7 | Salida | Tabla del kit con su gráfica de barras **2D · 3D** y burbuja; «Exportar a Excel» e «Imprimir» (carta), los dos a la bitácora | Solo Excel |
+| D8 | Cierre del módulo | Correr `auditor-finanzas`, `auditor-seguridad`, `auditor-roles`, `auditor-responsive`, `probador-botones` y `escritor-pruebas-modulo`; lo **Crítico** se arregla en esta ronda y lo demás se le lista a Carlos para decidir | Arreglar todo lo que encuentren en esta ronda |
+
+## 3. Cada reporte
+**Costo de la nómina (D2, D3).**
+- Filtros: rango de meses (por defecto el año en curso) y «agrupar por»: departamento, centro de costo, médico o empleado.
+- Columnas: personas, salario bruto, otros ingresos, regalía y bonificación, prestaciones, aportes de la clínica (AFP,
+  SFS, SRL e INFOTEP), costo total y su parte del total.
+- La gráfica muestra el costo total por grupo.
+- Cada grupo abre su detalle mes por mes. Cada empleado abre sus recibos, con «Ver recibo».
+
+**Provisiones (D4)**, al cierre del mes elegido:
+- **Regalía acumulada:** lo devengado en el año ÷ 12, con el tope de 5 salarios mínimos; usa el mismo cálculo que la
+  regalía.
+- **Vacaciones ganadas y no tomadas:** días por el salario diario; usa el saldo de nom-8v.
+- **Prestaciones de referencia:** preaviso y cesantía si se desahuciara hoy a cada empleado; usa el motor de nom-8. Es
+  solo para saber el riesgo, no se registra.
+
+**Vacaciones:** por empleado, el año de servicio, los días que le tocan, los tomados, el saldo y los vencidos (más de un
+año sin disfrutar, art. 177).
+
+**Vencimientos (D6):** formación y documentos de la ficha con su fecha de vencimiento, vencidos primero, con «Abrir la
+ficha».
+
+## 4. Cuadre del bloque «N» (`tools/cuadre.sql`)
+Cada consulta debe devolver cero filas:
+1. Recibos cuyas líneas no suman el neto.
+2. Corridas aprobadas o pagadas sin su asiento confirmado, o con un asiento que no cuadra.
+3. Recibos pagados cuyo pago no coincide con el neto.
+4. Liquidaciones aprobadas con el empleado todavía activo, o anuladas con el empleado de baja.
+5. Lo retenido de ISR y TSS en el mes que no coincide con lo declarado (IR-3 y la TSS de nom-7d).
+6. Recibos de salario bajo el mínimo sin su aviso aprobado.
+7. Un honorario liquidado dos veces.
+
+## 5. Datos y pantallas
+- **Sin migración:** todo sale de lo que ya está guardado (recibos, líneas, asientos, ausencias, formación y documentos).
+- API: acciones de lectura `reporte-costo`, `reporte-provisiones`, `reporte-vacaciones` y `reporte-vencimientos` en
+  `/api/nomina`, con `puede_ver_nomina` y el detalle por persona según D5. Las exportaciones van a la bitácora.
+- Web: carpeta `nomina/reportes/` con `Alternar` o un selector para los cuatro reportes, filtros, la tabla de Órdenes y la
+  gráfica del kit. La misma pieza se usa en el módulo Reportes.
+
+## 6. Pruebas
+- shared: agrupar el costo, las provisiones y el reparto del aporte de la clínica (vitest, datos ficticios).
+- API: permisos de D5, rango de meses y que solo cuenten las corridas aprobadas.
+- El cuadre «N» corrido sobre la base de pruebas sin filas.
