@@ -1,6 +1,9 @@
 # Propuesta nom-9 · Reportes y cierre de Nómina
 
-Estado: **propuesta, esperando la aprobación de Carlos** (D1–D8). Plan: [`plan-nomina.md`](plan-nomina.md), fila «nom-9»,
+Estado: **aprobada por Carlos el 15-dic-2026 («Apruebo lo recomendado», D1–D8) y construida.** Al construir: el módulo de
+honorarios (hon-1 a hon-4) todavía no existe, así que la columna de honorarios por médico (D3) y la consulta 7 del cuadre
+quedan para cuando exista; los documentos de la ficha no tienen fecha de vencimiento, así que los vencimientos salen de la
+formación (exequátur, colegiatura y certificaciones); el aviso de 60 días ya estaba en el Resumen (nom-1). Plan: [`plan-nomina.md`](plan-nomina.md), fila «nom-9»,
 y el grupo «RR. HH. y Nómina» de [`plan-reportes.md`](plan-reportes.md). Antes: nom-8 (salidas y liquidación, #442).
 
 ## 1. Qué entra

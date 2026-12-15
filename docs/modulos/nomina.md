@@ -217,6 +217,16 @@ Esta ficha es la lista de lo que Carlos aprobó; nada de ella puede faltar al ce
 - **Documentos (D7):** «Comunicación a Trabajo» (desahucio y despido) y «Recibo de descargo», media carta, con bitácora; «Anotar la comunicación a Trabajo» con su fecha. Avisos en la lista: plazo de pago de 10 días (art. 86 en desahucio y dimisión) y de Trabajo (3 días desahucio, 48 h despido). Ficha: etiqueta «Liquidación calculada/aprobada».
 - **Pruebas:** `packages/shared/test/nomina-liquidacion.test.ts` (16) y `apps/api/test/nomina-liquidacion.test.ts` (9).
 
+## nom-9 · Reportes y cierre (15-dic-2026, `docs/propuesta-nom-reportes.md`, D1–D8 aprobados)
+- **Dónde (D1):** pestaña «Reportes» en Nómina (en celular, dentro de «Más secciones») y la misma pieza en Reportes › «RR. HH. y nómina» (carga aparte; sin la barra de períodos, que no aplica).
+- **Costo de la nómina (D2, D3):** de los recibos de corridas aprobadas o pagadas, por el mes de cada corrida; rango de hasta 24 meses; agrupar por departamento, centro de costo, médico o empleado. Costo total = bruto + aportes de la clínica (AFP, SFS, SRL e INFOTEP), su parte del total y el desglose por mes; gráfica de barras 2D · 3D con burbuja. Honorarios por médico: cuando exista el módulo de honorarios.
+- **Provisiones (D4):** al cierre del mes elegido: regalía acumulada (devengado del año ÷ 12, lo anterior a Ecognia estimado con el salario de entonces, tope de la regalía; 0 si ya se pagó), vacaciones ganadas y no tomadas, y preaviso y cesantía de referencia con el salario vigente. Solo reporte, sin asiento.
+- **Vacaciones y vencimientos:** por empleado activo; vencimientos de la formación a 60 días (D6) con «Abrir la ficha».
+- **Permisos (D5):** `puede_ver_nomina` ve totales por departamento y centro, y las provisiones sin nombres; por médico, por empleado, vacaciones y vencimientos solo con calcular o aprobar (la API responde 403).
+- **Salida (D7):** «Exportar a Excel» (CSV) e «Imprimir» (carta), los dos a la bitácora antes de entregarse.
+- **Cuadre «N»:** C98–C104 en `tools/cuadre.sql` (líneas = recibo, corrida con asiento, pago con asiento, totales de la corrida, liquidación y estado del empleado, IR-3/TSS presentado = retenido, mínimo con nota).
+- **Pruebas:** `packages/shared/test/nomina-reportes.test.ts` (6) y `apps/api/test/nomina-reportes.test.ts` (5).
+
 ## Pendiente de datos de Carlos
 - Tabla actual de acuerdos de honorarios (antes de hon-1).
 - Médicos que facturan directo a la ARS (antes de hon-2).
