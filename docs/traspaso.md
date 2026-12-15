@@ -883,12 +883,13 @@ abiertos, y continúa donde quedó». Con eso basta: la rama y el PR guardan el 
 ### En curso
 - **nom-9 Reportes y cierre de Nómina (15-dic, esta cuenta):** construida en `modulo/nom-9` con la auditoría de cierre y lo
   que Carlos aprobó de ella (D5 en toda Nómina, frenos de cierre, INFOTEP de la bonificación, separación de funciones);
-  PR #444 con fusión automática.
+  Fusionada en `main` (#444).
 - **nom-9b Pendientes de la auditoría (15-dic, esta cuenta):** Carlos aprobó los seis; construida en `modulo/nom-9b`
   (sale de nom-9), migración 110 (`corrida_de`/`corrida_periodo_id` en `nomina.prestamo_cuotas`). Kit: pestañas en 3
   columnas bajo 360 px, `TarjetaCifra` con consulta de contenedor, zona táctil de 48 px en los nombres de fila y relleno
   igual en el encabezado de las listas; «Recalcular» con confirmación; bitácora con el documento impreso; «tú» en
-  Nómina; FIN-6 y FIN-7. El PR se abre cuando #444 esté en `main`.
+  Nómina; FIN-6 y FIN-7. PR #445 con fusión automática. Espera a Carlos: alinear la barra de pestañas del kit con el
+  margen del título (5–7 px; ESP-3 del guardián, ya existía).
 - **Reserva en línea v2 (14-dic, esta cuenta):** Carlos aprobó R1–R11 y la maqueta `docs/maquetas/reservar-v2.html`, y pidió
   **pestañas por categoría** en el paso 1 (solo se ven los estudios de la pestaña; el buscador busca en todo).
   - **res-5 (visual y celular) fusionado en `main`:** una superficie con la clínica dentro, fondo sereno (`useHojaAcceso(t, sereno)`),
