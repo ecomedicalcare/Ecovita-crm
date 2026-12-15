@@ -67,24 +67,24 @@ export default function PaginaVolante() {
             </Aviso>
           )}
           <div className={PIE}>
-            <Button size="lg" onClick={() => void abrir()} disabled={abriendo}>
+            <Button size="lg" className="h-12" onClick={() => void abrir()} disabled={abriendo}>
               {abriendo ? <Spinner /> : <Icono n="receipt-text" />} Ver mi volante
             </Button>
           </div>
         </section>
       ) : (
-        <section className={cn(VIDRIO, 'grid gap-4 p-4')}>
+        <section className={cn(VIDRIO, 'grid gap-6 p-6 max-sm:p-4')}>
           <iframe
             title="Volante de pago"
             sandbox=""
             srcDoc={htmlVolante(d, true)}
-            className="aspect-3/4 w-full rounded-xl border border-border bg-white"
+            className="aspect-3/4 w-full rounded-md border border-border bg-white"
           />
           <p className="m-0 text-sm text-muted-foreground">
             Este enlace ya se usó: guarde su volante ahora si lo necesita después.
           </p>
           <div className={PIE}>
-            <Button size="lg" onClick={() => imprimirDoc(htmlVolante(d, true))}>
+            <Button size="lg" className="h-12" onClick={() => imprimirDoc(htmlVolante(d, true))}>
               <Icono n="printer" /> Imprimir o guardar en PDF
             </Button>
           </div>

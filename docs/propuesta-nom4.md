@@ -1,6 +1,6 @@
 # Propuesta nom-4 · Volante, pago y asiento de la quincena
 
-Estado: **propuesta (14-dic-2026), espera a Carlos.** Plan: [`plan-nomina.md`](plan-nomina.md) §0.6, §7 y la fila nom-4;
+Estado: **aprobada por Carlos (14-dic-2026, «Apruebo lo recomendado») y construida en nom-4 (15-dic).** Pendiente: el formato propio del banco de la clínica (D5). Plan: [`plan-nomina.md`](plan-nomina.md) §0.6, §7 y la fila nom-4;
 ficha: [`modulos/nomina.md`](modulos/nomina.md). Antes: nom-3 (cálculo) y los pendientes FIN de su auditoría (rama
 `modulo/nom-5`, migración 104).
 
