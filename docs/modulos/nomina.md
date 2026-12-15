@@ -251,6 +251,22 @@ Esta ficha es la lista de lo que Carlos aprobó; nada de ella puede faltar al ce
   al reabrir esa quincena vuelve a su lugar y las cuotas se renumeran.
 - **FIN-7:** cada pago usa la referencia de su propia corrida (`refCorrida` en shared), igual que su asiento.
 
+## pon-1 · Ponche: horarios (15-dic-2026, `docs/propuesta-ponche.md`, D1–D14 aprobados)
+- **Dónde (D7):** pestaña «Ponche» en Nómina (por ahora solo Horarios; Hoy y Marcas llegan en pon-2) y «Reglas del ponche»
+  al final de Parámetros. Lo ve quien ve Nómina; lo cambia `puede_gestionar_ponche` (API `/api/ponche/*`, con bitácora).
+- **Turnos (D1, D9):** fijo (lunes a domingo), rotativo (ciclo de 2 a 28 días) o guardia de 12 o 24 h con sus días de
+  descanso; cada día con entrada, horas y almuerzo; puede cruzar la medianoche. El ciclo exige un día de descanso (36 h,
+  CT art. 163) y avisa si pasa de la jornada semanal. No se borra un turno que alguien tiene.
+- **Quién trabaja cuándo:** cada persona activa con su turno, horario y sede; asignar otro turno cierra el anterior el
+  día antes (en rotativos y guardias se elige el día 1 del ciclo). Un médico sin turno muestra su horario de la Agenda.
+- **Sedes (D3):** ubicación y radio (150 m por defecto) de cada sucursal, con «Usar mi ubicación»; sin ubicación no se
+  marcará desde el teléfono.
+- **Reglas (D2, D10, D11):** tolerancia 10 min, nocturno 21:00–07:00 con 15 %, jornada 44 h, extra 35 % y 100 % pasada la
+  68, aviso a las 80 por trimestre, feriado 100 %. Todo configurable: la ley está por confirmar en el texto oficial.
+- **Feriados:** los de la Agenda (`sistema.feriados`), sin cargarlos dos veces.
+- **Migración 111:** `nomina.turnos`, `nomina.empleado_turnos`, `nomina.ponche_config` y la geocerca en `finanzas.sucursales`.
+- **Pruebas:** shared 6 y API 7 (`ponche-horarios.test.ts`).
+
 ## Pendiente de datos de Carlos
 - Tabla actual de acuerdos de honorarios (antes de hon-1).
 - Médicos que facturan directo a la ARS (antes de hon-2).

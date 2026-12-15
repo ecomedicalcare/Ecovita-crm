@@ -884,6 +884,10 @@ abiertos, y continúa donde quedó». Con eso basta: la rama y el PR guardan el 
 - **nom-9 Reportes y cierre de Nómina (15-dic, esta cuenta):** construida en `modulo/nom-9` con la auditoría de cierre y lo
   que Carlos aprobó de ella (D5 en toda Nómina, frenos de cierre, INFOTEP de la bonificación, separación de funciones);
   Fusionada en `main` (#444).
+- **pon-1 Ponche: horarios (15-dic, esta cuenta):** Carlos aprobó D1–D14 tras la investigación (`docs/propuesta-ponche.md`;
+  orden pon-1 → pon-2 → pon-4 → pon-3). Construida en `modulo/pon-1`, migración 111: pestaña «Ponche» › Horarios (turnos,
+  quién trabaja cuándo, sedes con geocerca) y «Reglas del ponche» en Parámetros. Sigue pon-2 (marcar desde el teléfono y
+  el kiosco). La ley (nocturno, recargos) está por confirmar en el texto oficial: el proxy bloquea mt.gob.do e ilo.org.
 - **nom-9b Pendientes de la auditoría (15-dic, esta cuenta):** Carlos aprobó los seis; construida en `modulo/nom-9b`
   (sale de nom-9), migración 110 (`corrida_de`/`corrida_periodo_id` en `nomina.prestamo_cuotas`). Kit: pestañas en 3
   columnas bajo 360 px, `TarjetaCifra` con consulta de contenedor, zona táctil de 48 px en los nombres de fila y relleno

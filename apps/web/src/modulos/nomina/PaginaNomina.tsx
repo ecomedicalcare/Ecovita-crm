@@ -23,20 +23,22 @@ import { Declaraciones } from './declaraciones/Declaraciones';
 import { FormatosDecl } from './declaraciones/FormatosDecl';
 import { Ausencias } from './ausencias/Ausencias';
 import { ReportesNomina } from './reportes/ReportesNomina';
+import { Horarios } from './ponche/Horarios';
+import { ReglasPonche } from './ponche/ReglasPonche';
 
 /**
  * /nomina (nom-1): plantilla de página (plan-nomina §0.4): título → tarjetas de cifra → pestañas con «Resumen» → filtros →
  * contenido. Pestañas: Empleados (lista y ficha), Quincenas (cálculo, nom-3), Declaraciones (TSS, IR-3, IR-13, DGT-3 y DGT-4, nom-7d), Novedades y Préstamos (nom-2), Ausencias (vacaciones, licencias y permisos, nom-8v), Estructura (departamentos, cargos con
  * escala y centros de costo) y Parámetros (conceptos, reglas de ley y tamaño de la empresa). En Novedades y Préstamos las
- * cifras de arriba son las suyas. Nóminas, honorarios y ponche llegan en las fases siguientes.
+ * cifras de arriba son las suyas. Ponche (pon-1): horarios, sedes y reglas; las marcas llegan en pon-2.
  */
-type Pestana = 'empleados' | 'quincenas' | 'declaraciones' | 'novedades' | 'ausencias' | 'prestamos' | 'estructura' | 'parametros' | 'reportes';
+type Pestana = 'empleados' | 'quincenas' | 'declaraciones' | 'novedades' | 'ausencias' | 'prestamos' | 'estructura' | 'parametros' | 'reportes' | 'ponche';
 const INICIAL: FiltrosEmpleadosNom & { pestana: Pestana } = { pestana: 'empleados', q: '', estado: 'activo', tipo: '', dep: '', p: 1 };
 const PESTANAS: { valor: Pestana; etiqueta: string; corta?: string; icono: string }[] = [
   { valor: 'empleados', etiqueta: 'Empleados', icono: 'users-round' }, { valor: 'quincenas', etiqueta: 'Quincenas', icono: 'calculator' },
   { valor: 'declaraciones', etiqueta: 'Declaraciones', corta: 'Fiscal', icono: 'landmark' },
   { valor: 'novedades', etiqueta: 'Novedades', icono: 'clipboard-list' }, { valor: 'ausencias', etiqueta: 'Ausencias', icono: 'plane' },
-  { valor: 'prestamos', etiqueta: 'Préstamos', icono: 'hand-coins' }, { valor: 'estructura', etiqueta: 'Estructura', icono: 'folder-tree' },
+  { valor: 'prestamos', etiqueta: 'Préstamos', icono: 'hand-coins' }, { valor: 'ponche', etiqueta: 'Ponche', icono: 'clock' }, { valor: 'estructura', etiqueta: 'Estructura', icono: 'folder-tree' },
   { valor: 'parametros', etiqueta: 'Parámetros', icono: 'scale' }, { valor: 'reportes', etiqueta: 'Reportes', icono: 'chart-column' },
 ];
 
@@ -81,11 +83,13 @@ export function PaginaNomina() {
       {f.pestana === 'novedades' && <Novedades editar={editar} aprobar={permisos.aprobar} />}
       {f.pestana === 'ausencias' && <Ausencias editar={editar} aprobar={permisos.aprobar} />}
       {f.pestana === 'prestamos' && <Prestamos permisos={permisos} />}
+      {f.pestana === 'ponche' && <Horarios />}
       {f.pestana === 'estructura' && <Estructura editar={editar} />}
       {f.pestana === 'reportes' && <ReportesNomina detalle={editar || permisos.aprobar} abrirFicha={setFicha} />}
       {f.pestana === 'parametros' && <Conceptos editar={editar} />}
       {f.pestana === 'parametros' && <BancoNomina />}
       {f.pestana === 'parametros' && <FormatosDecl />}
+      {f.pestana === 'parametros' && <ReglasPonche />}
       {f.pestana === 'parametros' && (par ? <Parametros d={par} aprobar={permisos.aprobar} categoria={<Categoria c={r?.categoria} />} />
         : errPar ? <Vacio error icono="wifi-off" titulo="No se pudieron cargar los parámetros" detalle={String(errPar)} />
         : <div className="eco-esqueleto" aria-busy="true"><i /><i /><i /></div>)}
