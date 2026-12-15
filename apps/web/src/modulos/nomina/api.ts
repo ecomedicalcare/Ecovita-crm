@@ -1,4 +1,7 @@
 import type {
+  BancoNomina,
+  ConfigBancoNomina,
+  FormatoBanco,
   PagarRecibos,
   VolanteDatos,
   EmpleadoEntrada, EnlacesNomina, EstructuraNomina, FichaEmpleado, FiltrosEmpleadosNom, FilaEmpleado, ListaEmpleadosNomina,
@@ -90,6 +93,11 @@ export const calcularQuincena = (q: string) => escribir('calcular-quincena', { q
 export const aprobarQuincena = (id: number, nota = '') => escribir('aprobar-quincena', { id, nota });
 export const reabrirQuincena = (id: number, nota: string) => escribir('reabrir-quincena', { id, nota });
 export const exportarQuincena = (id: number, q: string) => descargarArchivo(`/api/nomina/exportar-quincena?id=${id}`, `nomina-${q}.csv`);
+// ── nom-6: banco de la nómina de cada centro ──
+export interface DatosBanco { config: ConfigBancoNomina | null; fabrica: Record<Exclude<BancoNomina, 'propio'>, FormatoBanco>; editar: boolean }
+export const CLAVE_BANCO = '/api/nomina/banco-config';
+export const verBanco = () => api<DatosBanco>(CLAVE_BANCO);
+export const guardarBanco = (d: ConfigBancoNomina) => escribir('banco-config', d);
 // ── nom-4: pago ──
 export const pagarRecibos = (d: PagarRecibos) => escribir('pagar-recibos', d);
 export const volante = (id: number) => api<VolanteDatos>(`/api/nomina/volante?id=${id}`, { cache: 'no-store' });

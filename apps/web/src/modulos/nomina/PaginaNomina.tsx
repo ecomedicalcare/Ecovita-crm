@@ -17,6 +17,7 @@ import { ModalFicha } from './ficha/ModalFicha';
 import { Novedades } from './novedades/Novedades';
 import { Prestamos } from './prestamos/Prestamos';
 import { Quincenas } from './quincenas/Quincenas';
+import { BancoNomina } from './banco/BancoNomina';
 
 /**
  * /nomina (nom-1): plantilla de página (plan-nomina §0.4): título → tarjetas de cifra → pestañas con «Resumen» → filtros →
@@ -70,6 +71,7 @@ export function PaginaNomina() {
       {f.pestana === 'prestamos' && <Prestamos permisos={permisos} />}
       {f.pestana === 'estructura' && <Estructura editar={editar} />}
       {f.pestana === 'parametros' && <Conceptos editar={editar} />}
+      {f.pestana === 'parametros' && <BancoNomina />}
       {f.pestana === 'parametros' && (par ? <Parametros d={par} aprobar={permisos.aprobar} categoria={<Categoria c={r?.categoria} />} />
         : errPar ? <Vacio error icono="wifi-off" titulo="No se pudieron cargar los parámetros" detalle={String(errPar)} />
         : <div className="eco-esqueleto" aria-busy="true"><i /><i /><i /></div>)}
