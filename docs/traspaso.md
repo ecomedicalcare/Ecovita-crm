@@ -877,6 +877,8 @@ Para retomar, decirle a la IA: «lee `docs/traspaso.md`, revisa `git log` de `ma
 abiertos, y continúa donde quedó». Con eso basta: la rama y el PR guardan el código; este archivo, el contexto.
 
 ### En curso
+- **nom-8 Salidas y liquidación (15-dic, esta cuenta):** propuesta `docs/propuesta-nom-salidas.md` (D1–D9) esperando a
+  Carlos en la rama `modulo/nom-8`. No se construye hasta que la apruebe.
 - **Reserva en línea v2 (14-dic, esta cuenta):** Carlos aprobó R1–R11 y la maqueta `docs/maquetas/reservar-v2.html`, y pidió
   **pestañas por categoría** en el paso 1 (solo se ven los estudios de la pestaña; el buscador busca en todo).
   - **res-5 (visual y celular) fusionado en `main`:** una superficie con la clínica dentro, fondo sereno (`useHojaAcceso(t, sereno)`),
