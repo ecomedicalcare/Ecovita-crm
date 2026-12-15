@@ -1,6 +1,6 @@
 # Propuesta nom-7d · Declaraciones de la nómina (TSS, IR-3, IR-13, DGT-3 y DGT-4)
 
-Estado: **propuesta, esperando a Carlos.** No se construye nada hasta que la apruebe. Plan:
+Estado: **aprobada por Carlos (15-dic-2026, «Apruebo lo recomendado») y construida en nom-7d.** Cambio al construir: las novedades no llevan tabla propia; salen de la ficha y del historial de salarios y solo se guardan las quitadas (en la fila de la declaración). Plan:
 [`plan-nomina.md`](plan-nomina.md), fila «nom-5 Declaraciones» (la etiqueta nom-5 ya se usó para los pendientes FIN, y
 nom-6 para los formatos de banco; esta ronda se llamará **nom-7d** en las ramas). Antes: nom-4 (pago y volante) y nom-6
 (formatos de banco).

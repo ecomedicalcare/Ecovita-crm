@@ -8,7 +8,7 @@ import { recargarConfig } from '../acceso/config';
 import type { Peticion } from '../acceso/registro';
 import { registrarLog } from '../perfil/registro';
 import {
-  CLAVE_DECL, configDecl, excluidasMes, motivoMes, novedadesMes, quincenasMes, resumenMes, resumenAnio, totalesMes,
+  CLAVE_DECL, configDecl, excluidasMes, motivoMes, novedadesMes, planillaAnio, quincenasMes, resumenMes, resumenAnio, totalesMes,
 } from './declaraciones-datos';
 import { exigir, hoyRD, puede, validar, type Quien } from './comun';
 
@@ -37,7 +37,7 @@ export async function verDeclaraciones(q: Quien, s: URLSearchParams): Promise<Da
   const mes = s.get('mes') ? mesDe(s.get('mes')) : mesAnterior(mesDe(null));
   const anio = `${Number(mes.slice(0, 4)) - (mes.slice(5, 7) === '12' ? 0 : 1)}-01-01`;
   const cfg = await configDecl();
-  const [qs, res, nov, exc, guardadas, anual] = await Promise.all([
+  const [qs, res, nov, exc, guardadas, anual, planilla] = await Promise.all([
     quincenasMes(mes), resumenMes(mes), novedadesMes(mes), excluidasMes(mes),
     sel<Guardada>(
       `SELECT id::int, tipo, to_char(periodo, 'YYYY-MM-DD') AS periodo, estado, monto::float, empleados, confirmacion,
@@ -46,7 +46,7 @@ export async function verDeclaraciones(q: Quien, s: URLSearchParams): Promise<Da
       WHERE deleted_at IS NULL AND (periodo = :mes OR (periodo = :anio AND tipo IN ('ir13', 'dgt3')))`,
       { mes, anio },
     ),
-    resumenAnio(Number(anio.slice(0, 4))),
+    resumenAnio(Number(anio.slice(0, 4))), planillaAnio(Number(anio.slice(0, 4))),
   ]);
   const motivo = motivoMes(qs);
   const t = totalesMes(res);
@@ -62,7 +62,7 @@ export async function verDeclaraciones(q: Quien, s: URLSearchParams): Promise<Da
     ir3: { monto: t.isr, empleados: res.length, motivo },
     dgt4: { monto: 0, empleados: vivas, motivo: vivas ? null : 'No hay cambios en la planilla este mes.' },
     ir13: { monto: 0, empleados: new Set(anual.map((a) => a.documento)).size, motivo: anual.length ? null : 'No hay quincenas aprobadas ese año.' },
-    dgt3: { monto: 0, empleados: 0, motivo: null },
+    dgt3: { monto: 0, empleados: planilla.length, motivo: planilla.length ? null : 'No había personal activo al cierre del año.' },
   };
   const filas: FilaDeclaracion[] = (['tss_am', 'tss_nv', 'ir3', 'dgt4', 'ir13', 'dgt3'] as TipoDecl[]).map((tipo) => {
     const periodo = ANUALES.includes(tipo) ? anio : mes;

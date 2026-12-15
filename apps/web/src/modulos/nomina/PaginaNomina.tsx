@@ -29,9 +29,9 @@ import { FormatosDecl } from './declaraciones/FormatosDecl';
  */
 type Pestana = 'empleados' | 'quincenas' | 'declaraciones' | 'novedades' | 'prestamos' | 'estructura' | 'parametros';
 const INICIAL: FiltrosEmpleadosNom & { pestana: Pestana } = { pestana: 'empleados', q: '', estado: 'activo', tipo: '', dep: '', p: 1 };
-const PESTANAS: { valor: Pestana; etiqueta: string; icono: string }[] = [
+const PESTANAS: { valor: Pestana; etiqueta: string; corta?: string; icono: string }[] = [
   { valor: 'empleados', etiqueta: 'Empleados', icono: 'users-round' }, { valor: 'quincenas', etiqueta: 'Quincenas', icono: 'calculator' },
-  { valor: 'declaraciones', etiqueta: 'Declaraciones', icono: 'landmark' },
+  { valor: 'declaraciones', etiqueta: 'Declaraciones', corta: 'Fiscal', icono: 'landmark' },
   { valor: 'novedades', etiqueta: 'Novedades', icono: 'clipboard-list' },
   { valor: 'prestamos', etiqueta: 'Préstamos', icono: 'hand-coins' }, { valor: 'estructura', etiqueta: 'Estructura', icono: 'folder-tree' },
   { valor: 'parametros', etiqueta: 'Parámetros', icono: 'scale' },

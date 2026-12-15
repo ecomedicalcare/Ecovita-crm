@@ -153,7 +153,25 @@ Esta ficha es la lista de lo que Carlos aprobó; nada de ella puede faltar al ce
   acciones (Aprobar o Recalcular; ⋯ Reabrir y Exportar a Excel); recibo de cada empleado en el panel lateral, línea por
   línea. **Parámetros:** quien aprueba la nómina agrega «Nuevo valor» con su vigencia y fuente (incluye el costo del
   dependiente adicional) y «Cargar la oficial» de la escala del ISR (D3: reemplaza la «Por confirmar»).
-- Sigue nom-4: volante, pago por banco y su asiento (estado «pagada»).
+- nom-4 (volante, pago y asiento) y nom-6 (banco de cada centro): ver el traspaso §6.
+
+## nom-7d · Declaraciones (15-dic-2026, `docs/propuesta-nom-declaraciones.md`, D1–D8 aprobados)
+- **Migración 106:** `nomina.declaraciones` (tipo, período, estado exportada → presentada → pagada, monto, huella del
+  archivo, novedades quitadas, confirmación, pago con su asiento). Permiso nuevo `puede_declarar_nomina`.
+- **Pestaña Declaraciones** (en el celular, «Fiscal»): el mes que se declara (por defecto el anterior) con TSS ·
+  Autodeterminación, TSS · Novedades, IR-3 y DGT-4, más IR-13 y DGT-3 del año; vencimiento, empleados, monto y estado;
+  «Próximo vencimiento» arriba. Acciones: bajar el archivo (IR-13 en Excel y PDF), marcar presentada con su número,
+  pagar (TSS e IR-3). Debajo, las **Novedades de la TSS** del mes, que salen solas de la ficha y del historial de
+  salarios; se quitan con motivo y se vuelven a incluir.
+- **Reglas:** no se declara un mes con quincenas sin aprobar; el IR-3 no lleva archivo (D3); el archivo pasa por la
+  bitácora estricta (SEG-7); pagar pide `puede_pagar_nomina`, una declaración presentada y que la pague otra persona
+  (D8). El asiento salda TSS por pagar e INFOTEP por pagar (o ISR retenido por pagar) contra el banco o la caja, más el
+  0,20 % de las transferencias.
+- **Parámetros › Declaraciones:** formato de cada archivo (de fábrica «por confirmar» o ajustado con el mismo editor de
+  columnas del banco, con códigos de documento y novedad) y los vencimientos (TSS 3.er día hábil, IR-3 día 10, DGT-4
+  día 15, IR-13 15-mar, DGT-3 15-ene, aviso 5 días antes), en `nom_decl_config`.
+- **Pendiente:** confirmar los formatos con el instructivo vigente de la TSS y del SIRLA; las licencias entran a las
+  novedades con la ronda de vacaciones y licencias.
 
 - **Auditorías de cierre (14-dic):** guardian-espaciado (ESP-1…5 aplicados; ESP-6 `CAMPOS` de Empresas espera a
   Carlos), seguridad (SEG-1…6, 8 y 9 aplicados; SEG-7 es patrón del CRM) y finanzas (FIN-1 salida en la 1.ª cierra el
