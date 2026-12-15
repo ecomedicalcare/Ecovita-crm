@@ -43,7 +43,7 @@ function Acciones({ p, permisos, dinero }: { p: PrestamoDetalle; permisos: Permi
   const mas = [
     ...(revisar ? [{ ico: 'x', txt: 'Rechazar', fn: () => void conMotivo('¿Rechazar el préstamo?', 'Rechazar', (n) => revisarPrestamo(p.id, 'rechazar', n)) }] : []),
     ...(pagar && p.estado === 'activo' ? [{ ico: 'circle-check-big', txt: `Saldar (${money(p.saldo)})`, fn: () => dinero('saldar') }] : []),
-    ...(permisos.editar && p.estado === 'activo' ? [{ ico: 'calendar-clock', txt: 'Pausar la próxima cuota', fn: () => void hacer(() => pausarCuota(p.id)) }] : []),
+    ...(permisos.editar && p.estado === 'activo' && !p.suyo ? [{ ico: 'calendar-clock', txt: 'Pausar la próxima cuota', fn: () => void hacer(() => pausarCuota(p.id)) }] : []),
     ...(anular ? [{ ico: 'ban', txt: 'Anular', danger: true, fn: () => void conMotivo('¿Anular el préstamo?', 'Anular', (n) => anularPrestamo(p.id, n)) }] : []),
   ];
   const motivo = p.suyo ? 'Es a tu nombre: lo maneja otra persona.' : p.estado === 'registrado' && p.propia ? 'Lo registraste tú: lo aprueba otra persona.'

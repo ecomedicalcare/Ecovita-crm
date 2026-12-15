@@ -90,7 +90,7 @@ export async function verQuincena(q: Quien, id: number, reporte?: Peticion): Pro
       reabrir: aprobar && p.estado === 'aprobada' && !recibos.some((r) => r.suyo),
       exportar: detalle,
       pagar: pagar && p.estado === 'aprobada' && !motivoPagar,
-      banco: pagar && p.estado === 'aprobada',
+      banco: pagar && p.estado === 'aprobada' && !motivoPagar,
       volantes: pagar && p.estado !== 'calculada',
     },
     especial, liquidacion, motivo, motivoPagar,

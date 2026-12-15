@@ -1,9 +1,9 @@
 /** nom-6 · archivo del banco: sin banco elegido no sale, una cuenta vacía se avisa y el nombre lleva el banco. */
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
-const db = vi.hoisted(() => ({ cfg: '' as string, filas: [] as Record<string, unknown>[] }));
+const db = vi.hoisted(() => ({ cfg: '' as string, filas: [] as Record<string, unknown>[], aprobo: null as number | null }));
 vi.mock('@/lib/pg', () => ({
-  uno: vi.fn(async () => ({ quincena: '2026-12-01', estado: 'aprobada', tipo: 'quincena', anio: null })),
+  uno: vi.fn(async () => ({ quincena: '2026-12-01', estado: 'aprobada', tipo: 'quincena', anio: null, aprobo: db.aprobo })),
   sel: vi.fn(async () => db.filas),
   ej: vi.fn(),
 }));
@@ -46,9 +46,14 @@ const fila = (cuenta: string) => ({
 beforeEach(() => {
   db.cfg = JSON.stringify({ banco: 'bhd', propio: null, cuentaEmpresa: '' });
   db.filas = [fila('123')];
+  db.aprobo = null;
 });
 
 describe('exportar el archivo del banco', () => {
+  it('nom-9: quien aprobó la corrida no baja el archivo', async () => {
+    db.aprobo = 5;
+    await expect(exportarBanco(q, 1, P)).rejects.toMatchObject({ status: 403, codigo: 'propia' });
+  });
   it('sin banco elegido pide elegirlo', async () => {
     db.cfg = '';
     await expect(exportarBanco(q, 1, P)).rejects.toMatchObject({ status: 409, codigo: 'banco' });
