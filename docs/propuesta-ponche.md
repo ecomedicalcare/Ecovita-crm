@@ -46,6 +46,15 @@ Estado: **aprobada por Carlos el 15-dic-2026** («apruebo todo lo recomendado»,
 4. **pon-3 · Reloj ZKTeco (PUSH/ADMS):** cuando Carlos diga el modelo del reloj.
 
 ## 4. Pendiente de confirmar
-- Horario exacto de la jornada nocturna y la mixta, recargo por trabajar en el descanso semanal o en feriado, descanso
-  intermedio y registro obligatorio: `asesor-legal` en el texto oficial del Código (antes de pon-4).
+`asesor-legal` (15-dic-2026) no pudo abrir los PDF oficiales (`transparencia.mt.gob.do` y NATLEX están bloqueados en la
+red de la sesión); según fuentes secundarias, **por confirmar con el texto oficial antes de pon-4**:
+- nocturna de 9:00 p. m. a 7:00 a. m.; la mixta con más de 3 h nocturnas cuenta como nocturna (art. 149);
+- horas extra por semana: 35 % de la 45 a la 68 y 100 % pasada la 68 (art. 203); el tope de 80 por trimestre, sin
+  artículo confirmado; el reglamento 258-93 (art. 26) pide avisar las horas extra a Trabajo;
+- nocturno con 15 % (art. 204), sin confirmar si se suma al de horas extra;
+- descanso semanal de 36 h (art. 163); feriado trabajado con 100 % (art. 205); día de descanso trabajado, sin confirmar;
+- almuerzo de al menos 1 h tras 4 h seguidas (o 1 h 30 tras 5), no pagado (art. 157);
+- la reforma del Código no es ley a dic-2026 (proyecto en el Senado desde ago-2026).
+
+Por eso **todos los porcentajes, horarios y topes son parámetros** (`nomina.ponche_config`), no valores fijos en el código.
 - Modelo del reloj (antes de pon-3).
