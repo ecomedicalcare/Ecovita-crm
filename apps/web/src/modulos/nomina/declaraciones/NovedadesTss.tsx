@@ -27,7 +27,7 @@ export function NovedadesTss({ mes, novedades, editar }: { mes: string; novedade
       <div className="ck-lista__tools items-center">
         <h2 className="m-0 min-w-0 flex-1 text-base font-bold">Novedades de la TSS</h2>
       </div>
-      <p className={`${APOYO} px-4`}>Ingresos, salidas y cambios de salario del mes, tomados de la ficha de cada empleado. Lo mismo va en la DGT-4.</p>
+      <div className="p-4"><p className={APOYO}>Ingresos, salidas y cambios de salario del mes, tomados de la ficha de cada empleado. Lo mismo va en la DGT-4.</p></div>
       {novedades.length ? (
         <Tabla etiqueta="Novedades de la TSS del mes" cols={COLS} acciones={editar} cabeceras={['Novedad', 'Fecha', 'Empleado', { texto: 'Salario', num: true }]}>
           {novedades.map((n) => (
