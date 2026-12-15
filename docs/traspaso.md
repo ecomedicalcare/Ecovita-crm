@@ -210,6 +210,12 @@ tokens releídos) gasta mucho más que el trabajo nuevo. Reglas:
 
 ## 6. Dónde quedamos (14-dic-2026)
 
+> **nom-8v · Vacaciones, licencias y permisos (15-dic, Carlos: «Apruebo lo recomendado», D1–D8), rama `modulo/nom-vac`,
+> migración 107 (la siguiente es la 108).** Pestaña Ausencias (calendario + lista + formulario con saldo), ficha ›
+> Vacaciones, líneas de vacaciones / permiso sin goce / licencia SFS en la quincena, ausencia del médico en la Agenda y
+> licencias en las novedades de la TSS. Detalle en la ficha `docs/modulos/nomina.md`. Sigue en el plan: regalía (nom-7),
+> salidas y liquidación (nom-8) y reportes (nom-9).
+
 > **nom-7d · Declaraciones (15-dic, Carlos: «Apruebo lo recomendado», D1–D8), rama `modulo/nom-decl`, migración 106
 > (la siguiente es la 107).** Pestaña Declaraciones (TSS, novedades, IR-3, IR-13, DGT-3 y DGT-4), pago con asiento,
 > formatos «por confirmar» y vencimientos en Parámetros, permiso `puede_declarar_nomina`. Detalle en la ficha

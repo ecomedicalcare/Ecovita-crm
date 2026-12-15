@@ -10,7 +10,7 @@ import { dma } from './Declaraciones';
  * Se revisan aquí antes de bajar el archivo; una se puede quitar con su motivo (queda en la bitácora) y volver a incluir.
  */
 const COLS = 'minmax(8rem, .8fr) minmax(7rem, .7fr) minmax(13rem, 1.6fr) minmax(8rem, .9fr) 4rem';
-const TIPO: Record<NovedadTss['tipo'], string> = { ingreso: 'Ingreso', salida: 'Salida', salario: 'Cambio de salario' };
+const TIPO: Record<NovedadTss['tipo'], string> = { ingreso: 'Ingreso', salida: 'Salida', salario: 'Cambio de salario', licencia: 'Licencia' };
 
 export function NovedadesTss({ mes, novedades, editar }: { mes: string; novedades: NovedadTss[]; editar: boolean }) {
   const quitar = async (n: NovedadTss) => {

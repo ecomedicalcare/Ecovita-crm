@@ -6,6 +6,7 @@
  * - D4: orden de descuentos: ley → embargo → cuotas de préstamos (la que no cabe pasa al final) → los demás del art. 201.
  */
 import { isrAnual, type TramoIsr } from './nomina.js';
+import { lineasAusencias, type AusenciaCalculo } from './nomina-ausencias.js';
 
 const r2 = (n: number) => Math.round((n + Number.EPSILON) * 100) / 100;
 const pesos = (n: number) => `RD$ ${n.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
@@ -36,12 +37,13 @@ export interface PrimeraQuincena {
 export interface EntradaRecibo {
   quincena: string; salarioMensual: number; ingreso: string; salida: string | null; dependientes: number;
   novedades: NovedadCalculo[]; cuotas: CuotaCalculo[]; primera: PrimeraQuincena | null; p: ParametrosCalculo;
+  ausencias?: AusenciaCalculo[]; // nom-8v: vacaciones, permiso sin goce y licencia con subsidio
 }
 
 export type TipoLinea = 'ingreso' | 'descuento';
 export interface LineaRecibo {
   clave: string; nombre: string; tipo: TipoLinea; monto: number; explica: string;
-  origen?: { tipo: 'novedad' | 'cuota'; id: number; numero?: number };
+  origen?: { tipo: 'novedad' | 'cuota' | 'ausencia'; id: number; numero?: number };
 }
 export interface AvisoRecibo { clave: string; texto: string; bloquea: boolean }
 
@@ -101,6 +103,8 @@ export function calcularRecibo(e: EntradaRecibo): Recibo {
   const sal = salarioQuincena(e, p.divisorDiario);
   add({ clave: 'salario', nombre: 'Salario', tipo: 'ingreso', monto: sal.monto, explica: sal.explica });
   let cotizable = sal.monto, gravable = sal.monto;
+  // nom-8v: las vacaciones son salario (cotizan y pagan ISR); lo restado (ya pagado, sin goce, SFS) baja las dos bases
+  for (const l of lineasAusencias(e.ausencias ?? [], r2(e.salarioMensual / p.divisorDiario), sal.monto)) { add(l); cotizable += l.monto; gravable += l.monto; }
   for (const n of e.novedades.filter((x) => x.tipo === 'ingreso')) {
     add({ clave: `novedad`, nombre: n.nombre, tipo: 'ingreso', monto: n.monto, explica: `Novedad aprobada${n.cotiza_tss ? '; cotiza a la TSS' : ''}${n.grava_isr ? '; paga ISR' : '; exenta de ISR'}.`, origen: { tipo: 'novedad', id: n.id } });
     if (n.cotiza_tss) cotizable += n.monto;
