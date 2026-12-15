@@ -105,7 +105,9 @@ export const regaliaEstimada = (id: number) => api<FilaRegalia | null>(claveRega
 export const claveUtilidad = (anio: number) => `/api/nomina/utilidad?anio=${anio}`;
 export const utilidad = (anio: number) => api<{ utilidad: number | null }>(claveUtilidad(anio));
 /** El reporte impreso de la corrida: la API lo deja en la bitácora (lleva salarios). */
-export const reporteCorrida = (id: number) => api<DetallePeriodo>(`/api/nomina/quincena?id=${id}&reporte=1`, { cache: 'no-store' });
+/** `doc` dice en la bitácora qué se imprimió (descargo o comunicación a Trabajo de la liquidación). */
+export const reporteCorrida = (id: number, doc?: 'descargo' | 'dgt') =>
+  api<DetallePeriodo>(`/api/nomina/quincena?id=${id}&reporte=1${doc ? `&doc=${doc}` : ''}`, { cache: 'no-store' });
 // ── nom-8: salidas y liquidación ──
 /** Registra la salida (o corrige los datos de la liquidación, con `id` = su corrida) y devuelve la corrida calculada. */
 export const guardarSalida = (d: Record<string, unknown>) => escribir('salida', d);

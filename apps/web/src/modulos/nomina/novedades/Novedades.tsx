@@ -66,7 +66,7 @@ export function Novedades({ editar, aprobar }: { editar: boolean; aprobar: boole
                 {elegibles.length > 0 && (puedo ? <Marca marcada={sel.includes(n.id)} etiqueta={`Elegir la novedad de ${n.empleado}`}
                   alternar={() => setSel((a) => (a.includes(n.id) ? a.filter((x) => x !== n.id) : [...a, n.id]))} /> : <span role="cell" />)}
                 <div className="ck-fila__main ck-fila__t" role="cell"><b>{n.empleado}</b><small><span className="ck-code">{n.codigo}</span>
-                  {n.registrado_por && ` · registró ${n.propia ? 'usted' : n.registrado_por}`}</small></div>
+                  {n.registrado_por && (n.propia ? ' · la registraste tú' : ` · registró ${n.registrado_por}`)}</small></div>
                 <Celda etiqueta="Concepto"><b>{n.concepto}</b><small>{n.tipo === 'ingreso' ? 'Ingreso' : 'Descuento'}
                   {n.cantidad !== null && n.tarifa !== null && ` · ${nf(n.cantidad, 2)} × ${money(n.tarifa)}`}{n.motivo && ` · ${n.motivo}`}</small></Celda>
                 <Celda etiqueta="Quincena"><b>{nombreQuincena(n.desde)}</b>{n.repeticion === 'fija' && <small>Fija {n.hasta ? `hasta la ${nombreQuincena(n.hasta)}` : 'sin fecha de fin'}</small>}</Celda>

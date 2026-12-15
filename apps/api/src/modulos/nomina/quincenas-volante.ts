@@ -155,7 +155,7 @@ export async function enviarVolantes(q: Quien, i: unknown, p: Peticion) {
   if (!enviados && fallidos)
     throw new HttpError(
       502,
-      'No se pudo enviar ningún correo: revise el correo de salida en Configuraciones.',
+      'No se pudo enviar ningún correo: revisa el correo de salida en Configuraciones.',
       'correo',
     );
   const extra = [sinCorreo && `${sinCorreo} sin correo registrado`, fallidos && `${fallidos} no se pudieron enviar`]

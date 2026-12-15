@@ -8,7 +8,7 @@ import { ej, sel, tx, uno } from '@/lib/pg';
 import type { Peticion } from '../acceso/registro';
 import { registrarLog } from '../perfil/registro';
 import { exigir, exigirEditar, hoyRD, validar, type Quien } from './comun';
-import { alFinal } from './prestamos-escribir';
+import { alFinal, regresarCorridas } from './prestamos-escribir';
 import { frenoCierre } from './quincenas-cierre';
 import { armarQuincena, type QuincenaArmada } from './quincenas-datos';
 import { asentarQuincena, desasentarQuincena } from './quincenas-asiento';
@@ -147,7 +147,7 @@ export async function aprobarQuincena(q: Quien, i: Record<string, unknown>, p: P
         if (!pr) throw new HttpError(409, 'El saldo de un préstamo cambió desde el cálculo: recalcula antes de aprobar.', 'recalcular');
       }
       // De mayor a menor: correr la cuota n solo renumera las que van después de ella
-      for (const k of [...x.r.cuotasCorridas].sort((a1, b1) => b1.numero - a1.numero)) await alFinal(c, k.prestamo_id, k.numero);
+      for (const k of [...x.r.cuotasCorridas].sort((a1, b1) => b1.numero - a1.numero)) await alFinal(c, k.prestamo_id, k.numero, per.id);
       const novs = x.r.lineas.filter((l) => l.origen?.tipo === 'novedad').map((l) => l.origen!.id);
       if (novs.length) await ej(`UPDATE nomina.novedades SET aplicada_periodo_id = :per WHERE id = ANY(:ids::bigint[]) AND repeticion = 'unica'`, { per: per.id, ids: novs }, c);
       for (const ap of x.r.aplicadas) {
@@ -196,6 +196,7 @@ export async function reabrirQuincena(q: Quien, i: Record<string, unknown>, p: P
         WHERE id = :pr`, { m: m.monto, pr: m.prestamo_id }, c);
     }
     await ej(`DELETE FROM nomina.prestamo_movimientos WHERE periodo_id = :id AND tipo = 'cuota'`, { id: per.id }, c);
+    await regresarCorridas(c, per.id);
     await ej(`UPDATE nomina.novedades SET aplicada_periodo_id = NULL WHERE aplicada_periodo_id = :id`, { id: per.id }, c);
     await ej(`UPDATE nomina.novedades SET deleted_at = now(), deleted_by = :u WHERE origen_periodo_id = :id AND deleted_at IS NULL`, { id: per.id, u: q.uid }, c);
     const as = await uno<{ a: number | null }>(`SELECT asiento_id::int AS a FROM nomina.periodos WHERE id = :id`, { id: per.id }, c);

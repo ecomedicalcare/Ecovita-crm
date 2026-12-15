@@ -42,7 +42,7 @@ export function marcarOrden(bar: HTMLElement): () => void {
 export const BARRA_SECCIONES =
   'max-md:static max-md:w-full max-md:border-0! max-md:bg-transparent! max-md:p-0 max-md:shadow-none max-md:[&_.crm-sh]:hidden';
 /** Rejilla (la capa de la pastilla líquida, el único span hijo, se oculta) de 4 columnas (3 en menos de 300 px): 8 px entre columnas y 16 entre filas, como Apps. */
-export const NAV_SECCIONES = 'max-md:grid max-md:items-start max-md:grid-cols-4 max-md:gap-x-2 max-md:gap-y-4 max-md:overflow-visible max-md:p-0 xxs:grid-cols-3 max-md:[&>span]:hidden';
+export const NAV_SECCIONES = 'max-md:grid max-md:items-start max-md:grid-cols-4 max-md:gap-x-2 max-md:gap-y-4 max-md:overflow-visible max-md:p-0 max-xs:grid-cols-3 max-md:[&>span]:hidden';
 /** Cada sección: ícono arriba y nombre debajo (baja de línea, nunca se corta) y el número pegado al ícono, con las medidas de la celda
  * de Apps (modulos/apps/Rejilla.tsx). */
 export const TAB_SECCIONES =

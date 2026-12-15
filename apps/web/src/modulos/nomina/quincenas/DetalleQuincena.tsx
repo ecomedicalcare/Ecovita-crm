@@ -11,6 +11,7 @@ import { APOYO, TITULO } from '../clases';
 import { hacer } from '../novedades/comun';
 import { imprimirVolante } from './imprimirVolante';
 import { ModalPago } from './ModalPago';
+import { confirmarRecalculo } from './confirmarRecalculo';
 import { PanelRecibo } from './PanelRecibo';
 import { EstadoPeriodoTag } from './Quincenas';
 import { BaseRegalia } from './BaseRegalia';
@@ -118,8 +119,11 @@ function Acciones({ d, editar, aprobar, pagar, bonificacion, liquidacion }: { d:
   bonificacion: () => void; liquidacion: Item[] }) {
   const p = d.periodo, especial = p.tipo !== 'quincena', liq = p.tipo === 'liquidacion';
   const exportar = () => void exportarQuincena(p.id, liq ? `liquidacion-${p.id}` : especial ? `${p.tipo}-${p.anio}` : p.quincena).catch((x: Error) => toast('error', x.message));
-  const recalcular = () => (p.tipo === 'bonificacion' ? bonificacion() : void hacer(() => (liq ? recalcularLiquidacion(p.id)
-    : p.tipo === 'regalia' ? calcularEspecial({ tipo: 'regalia', anio: p.anio! }) : calcularQuincena(p.quincena))));
+  const recalcular = async () => {
+    if (p.tipo === 'bonificacion') return bonificacion();
+    if (!(await confirmarRecalculo(p.nombre))) return;
+    void hacer(() => (liq ? recalcularLiquidacion(p.id) : p.tipo === 'regalia' ? calcularEspecial({ tipo: 'regalia', anio: p.anio! }) : calcularQuincena(p.quincena)));
+  };
   const aprobarla = async () => {
     const nota = await pedirNota(`¿Aprobar la ${p.nombre}?`, 'Aprobar', d.pideNota,
       d.pideNota ? 'Hay un aviso que pide nota (salario bajo el mínimo o 1.ª quincena simulada): explica por qué se aprueba así.' : liq ? 'Se cobran los préstamos, se registra el asiento y el empleado queda de baja. Después se paga como una quincena.'

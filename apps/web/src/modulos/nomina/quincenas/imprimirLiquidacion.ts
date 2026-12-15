@@ -54,7 +54,7 @@ por ${e(NOMBRE_CAUSA[l.causa].toLowerCase())}, con último día de trabajo el ${
 }
 
 export async function imprimirLiquidacion(id: number, cual: DocLiquidacion) {
-  const d = await reporteCorrida(id), l = d.liquidacion;
+  const d = await reporteCorrida(id, cual), l = d.liquidacion;
   if (!l) throw new Error('No es una liquidación.');
   const hoy = new Date().toLocaleDateString('en-CA', { timeZone: 'America/Santo_Domingo' });
   imprimirDoc(cual === 'dgt' ? dgt(l, hoy) : descargo(d, l, hoy));

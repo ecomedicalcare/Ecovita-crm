@@ -49,7 +49,7 @@ export const GET = conAuth<P>('puede_ver_nomina', async (req, ctx, { accion }) =
     conceptos: () => listarConceptos(), novedades: () => listarNovedades(q, s), prestamos: () => listarPrestamos(q, s),
     prestamo: () => verPrestamo(q, Number(s.get('id')) || 0), tope: () => { exigirEditar(q); return topeEmpleado(Number(s.get('empleado')) || 0); },
     'resumen-novedades': () => resumenNovedades(), catalogo: () => catalogoNomina(q),
-    quincenas: () => listarQuincenas(), quincena: () => verQuincena(q, Number(s.get('id')) || 0, s.get('reporte') === '1' ? peticionDe(req) : undefined),
+    quincenas: () => listarQuincenas(), quincena: () => verQuincena(q, Number(s.get('id')) || 0, s.get('reporte') === '1' ? peticionDe(req) : undefined, s.get('doc')),
     'regalia-estimada': () => { exigirDetalle(q); return regaliaEstimada(Number(s.get('empleado')) || 0); },
     utilidad: () => { exigirEditar(q); return utilidadContable(Number(s.get('anio')) || 0).then((utilidad) => ({ utilidad })); },
     recibo: () => verRecibo(q, Number(s.get('id')) || 0), 'exportar-quincena': () => exportarQuincena(q, Number(s.get('id')) || 0, peticionDe(req)),

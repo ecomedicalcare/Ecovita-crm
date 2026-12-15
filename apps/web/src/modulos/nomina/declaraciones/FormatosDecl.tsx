@@ -34,7 +34,7 @@ export function FormatosDecl() {
     <section className="ck-card ck-apilado p-4" aria-labelledby="decl-formatos">
       <div className="flex min-w-0 flex-col gap-2">
         <h2 id="decl-formatos" className={TITULO}>Declaraciones: formatos y vencimientos</h2>
-        <p className={APOYO}>Los archivos de la TSS y del SIRLA vienen de fábrica y están por confirmar: ajústelos con el instructivo que le entregue cada institución.</p>
+        <p className={APOYO}>Los archivos de la TSS y del SIRLA vienen de fábrica y están por confirmar: ajústalos con el instructivo que te entregue cada institución.</p>
       </div>
       <ul className="m-0 flex list-none flex-col gap-2 p-0">
         {FORMATOS_DECL.map((t) => {

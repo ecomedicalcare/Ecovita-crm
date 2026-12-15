@@ -64,7 +64,7 @@ function Detalle({ p }: { p: PrestamoDetalle }) {
           ['Próxima', p.proxima ? `${money(p.cuota)}` : 'Ninguna']].map(([k, v]) => (
           <div key={k} className="flex min-w-0 flex-col gap-2"><dt className={TITULO}>{k}</dt><dd className="m-0 text-lg font-bold tabular-nums">{v}</dd></div>))}
       </dl>
-      <p className={APOYO}>Registró {p.propia ? 'usted' : (p.registrado_por ?? 'Sistema')} el {dia(p.registrado_en)}.{p.motivo && ` Motivo: ${p.motivo}.`}
+      <p className={APOYO}>{p.propia ? 'Lo registraste tú' : `Registró ${p.registrado_por ?? 'Sistema'}`} el {dia(p.registrado_en)}.{p.motivo && ` Motivo: ${p.motivo}.`}
         {p.nota_estado && ` Nota: ${p.nota_estado}.`} Sin intereses; la regalía nunca descuenta cuotas.</p>
       <h3 className={TITULO}><Icono n="list-ordered" /> Tabla de cuotas</h3>
       {p.tabla.length ? (

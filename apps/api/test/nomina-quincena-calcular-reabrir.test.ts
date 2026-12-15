@@ -9,7 +9,7 @@ const db = vi.hoisted(() => ({
   ej: [] as [string, Record<string, unknown>][],
 }));
 const arm = vi.hoisted(() => ({ recibos: [] as unknown[], avisos: [] as unknown[], firma: 'F1' }));
-const otros = vi.hoisted(() => ({ desasentar: vi.fn(async () => undefined), log: vi.fn(async () => undefined) }));
+const otros = vi.hoisted(() => ({ desasentar: vi.fn(async () => undefined), log: vi.fn(async () => undefined), regresar: vi.fn(async () => undefined) }));
 vi.mock('@/lib/pg', () => ({
   tx: vi.fn(async (f: (c: unknown) => unknown) => f({})),
   sel: vi.fn(async (s: string) => (s.includes('prestamo_movimientos') ? db.movs : [])),
@@ -28,7 +28,7 @@ vi.mock('@/lib/http', () => ({
   HttpError: class extends Error { constructor(public status: number, m: string, public codigo?: string) { super(m); } },
 }));
 vi.mock('../src/modulos/perfil/registro', () => ({ registrarLog: otros.log }));
-vi.mock('../src/modulos/nomina/prestamos-escribir', () => ({ alFinal: vi.fn() }));
+vi.mock('../src/modulos/nomina/prestamos-escribir', () => ({ alFinal: vi.fn(), regresarCorridas: otros.regresar }));
 vi.mock('../src/modulos/nomina/quincenas-datos', () => ({ armarQuincena: vi.fn(async () => arm) }));
 vi.mock('../src/modulos/nomina/quincenas-asiento', () => ({ asentarQuincena: vi.fn(), desasentarQuincena: otros.desasentar }));
 vi.mock('../src/modulos/nomina/especiales-datos', () => ({ armarEspecial: vi.fn() }));
@@ -156,6 +156,8 @@ describe('reabrir quincena: deshace lo de aprobar', () => {
     expect(sqls().some((s) => s.includes("DELETE FROM nomina.prestamo_movimientos WHERE periodo_id = :id AND tipo = 'cuota'"))).toBe(true);
     expect(sqls().some((s) => s.includes('SET aplicada_periodo_id = NULL'))).toBe(true);
     expect(sqls().some((s) => s.includes('origen_periodo_id = :id') && s.includes('deleted_at = now()'))).toBe(true);
+    // FIN-6: las cuotas que esta corrida pasó al final vuelven a su quincena
+    expect(otros.regresar).toHaveBeenCalledWith({}, 7);
     expect(otros.desasentar).toHaveBeenCalledWith({}, 600, NOTA, 5);
     expect(db.ej.find(([s]) => s.includes("estado = 'calculada'"))?.[1]).toMatchObject({ u: 5, nota: NOTA, id: 7 });
     expect(otros.log).toHaveBeenCalledWith(5, 'reabrir_quincena', 'nomina', expect.stringContaining(NOTA), P, { referencia: 7 });

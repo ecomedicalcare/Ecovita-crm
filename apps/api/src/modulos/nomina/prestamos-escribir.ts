@@ -75,14 +75,30 @@ export async function revisarPrestamo(q: Quien, i: Record<string, unknown>, p: P
   return { mensaje: aprobar ? 'Préstamo aprobado. Falta desembolsarlo desde Tesorería.' : 'Préstamo rechazado.' };
 }
 
-/** Pasa una cuota al final de la tabla del préstamo y renumera por fecha (pausar, o la cuota que no cupo en la quincena: D4). */
-export async function alFinal(c: PoolClient, id: number, numero: number) {
-  const ult = (await uno<{ q: string }>(`SELECT to_char(max(quincena), 'YYYY-MM-DD') AS q FROM nomina.prestamo_cuotas WHERE prestamo_id = :id`, { id }, c))!.q;
-  await ej(`UPDATE nomina.prestamo_cuotas SET quincena = :q WHERE prestamo_id = :id AND numero = :n`, { q: sumarQuincenas(ult, 1), id, n: numero }, c);
-  // Renumera por fecha (en dos pasos para no chocar con la llave única)
+/** Renumera las cuotas de un préstamo por fecha (en dos pasos para no chocar con la llave única). */
+async function renumerar(c: PoolClient, id: number) {
   await ej(`UPDATE nomina.prestamo_cuotas SET numero = -numero WHERE prestamo_id = :id`, { id }, c);
   await ej(`UPDATE nomina.prestamo_cuotas k SET numero = x.n FROM (SELECT id, row_number() OVER (ORDER BY quincena) AS n
     FROM nomina.prestamo_cuotas WHERE prestamo_id = :id) x WHERE k.id = x.id`, { id }, c);
+}
+
+/**
+ * Pasa una cuota al final de la tabla del préstamo y renumera por fecha (pausar, o la cuota que no cupo en la quincena: D4).
+ * Con `periodo` (la corrida que la movió al aprobar) guarda de dónde salió, para regresarla al reabrir (FIN-6).
+ */
+export async function alFinal(c: PoolClient, id: number, numero: number, periodo?: number) {
+  const ult = (await uno<{ q: string }>(`SELECT to_char(max(quincena), 'YYYY-MM-DD') AS q FROM nomina.prestamo_cuotas WHERE prestamo_id = :id`, { id }, c))!.q;
+  await ej(`UPDATE nomina.prestamo_cuotas SET corrida_de = CASE WHEN :per::bigint IS NULL THEN corrida_de ELSE quincena END,
+      corrida_periodo_id = coalesce(:per::bigint, corrida_periodo_id), quincena = :q WHERE prestamo_id = :id AND numero = :n`,
+  { q: sumarQuincenas(ult, 1), id, n: numero, per: periodo ?? null }, c);
+  await renumerar(c, id);
+}
+
+/** FIN-6 (nom-9b): al reabrir una corrida, las cuotas que ella pasó al final vuelven a su quincena. */
+export async function regresarCorridas(c: PoolClient, periodo: number) {
+  const ks = await sel<{ prestamo_id: number }>(`UPDATE nomina.prestamo_cuotas SET quincena = corrida_de, corrida_de = NULL, corrida_periodo_id = NULL
+    WHERE corrida_periodo_id = :per AND estado = 'pendiente' AND cobrado = 0 RETURNING prestamo_id::int`, { per: periodo }, c);
+  for (const id of new Set(ks.map((k) => k.prestamo_id))) await renumerar(c, id);
 }
 
 /** Pausa la próxima cuota pendiente: pasa al final de la tabla. */

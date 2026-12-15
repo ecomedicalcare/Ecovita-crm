@@ -164,6 +164,7 @@ describe('aprobar quincena: lo que deja hecho', () => {
     arm.recibos = [recibo({ cuotasCorridas: [{ prestamo_id: 4, numero: 1 }, { prestamo_id: 4, numero: 3 }] })];
     await aprobarQuincena(APRUEBA, { id: 7 }, P);
     expect(otros.alFinal.mock.calls.map((c) => (c as unknown[])[2])).toEqual([3, 1]);
+    expect(otros.alFinal.mock.calls.map((c) => (c as unknown[])[3])).toEqual([7, 7]); // FIN-6: guarda la corrida que la movió
   });
 
   it('marca las novedades únicas aplicadas y deja el resto de un descuento parcial para la siguiente', async () => {
