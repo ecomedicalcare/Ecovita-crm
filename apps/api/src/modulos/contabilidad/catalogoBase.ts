@@ -20,7 +20,8 @@ export const CATALOGO_RD: [string, string][] = [
   ['1203', 'Otros activos'], ['120301', 'Depósitos en garantía'], ['120302', 'Licencias y software'],
   ['2', 'Pasivos'], ['21', 'Pasivos corrientes'],
   ['2101', 'Cuentas por pagar'], ['210101', 'Proveedores'], ['210102', 'Honorarios médicos por pagar'], ['210103', 'Tarjetas de crédito corporativas'], ['210104', 'Otras cuentas por pagar'],
-  ['2102', 'Retenciones por pagar'], ['210201', 'ITBIS retenido por pagar'], ['210202', 'ISR retenido por pagar (IR-17)'], ['210203', 'Retenciones de empleados (IR-3)'], ['210204', 'TSS por pagar'],
+  ['2102', 'Retenciones por pagar'], ['210201', 'ITBIS retenido por pagar'], ['210202', 'ISR retenido por pagar (IR-17)'], ['210203', 'Retenciones de empleados (IR-3)'], ['210204', 'TSS por pagar'], ['210205', 'INFOTEP por pagar'],
+  ['210206', 'Descuentos de empleados por pagar (embargos, sindicato, pensión, créditos)'],
   ['2103', 'Impuestos por pagar'], ['210301', 'ITBIS por pagar'], ['210302', 'ISR por pagar'], ['210303', 'Otros impuestos por pagar'],
   ['2104', 'Nómina y beneficios por pagar'], ['210401', 'Sueldos por pagar'], ['210402', 'Regalía pascual por pagar'], ['210403', 'Vacaciones y prestaciones por pagar'],
   ['2105', 'Anticipos y depósitos de clientes'], ['210501', 'Anticipos de pacientes'], ['210502', 'Anticipos de empresas'],
@@ -66,4 +67,8 @@ export const AJUSTES_BASE: [string, string][] = [
   ['vta_cuenta_cxc_id', 'c:110201'], ['vta_cuenta_ingresos_id', 'c:410101'], ['vta_cuenta_itbis_id', 'c:210301'], ['vta_cuenta_descuentos_id', 'c:410901'], ['vta_cuenta_itbis_nc_id', 'c:620199'],
   ['vta_cuenta_cobro_efectivo_id', 'c:110101'], ['vta_cuenta_cobro_tarjeta_id', 'c:110204'], ['vta_cuenta_cobro_banco_id', 'c:110103'], ['vta_cuenta_cobro_seguro_id', 'c:110202'],
   ['nom_cuenta_cxc_empleados_id', 'c:110207'],
+  // nom-4 (Carlos 14-dic-2026, D1): asiento de la quincena al aprobar y del pago al pagar
+  ['nom_diario_id', 'd:DG'], ['nom_cuenta_sueldos_id', 'c:610101'], ['nom_cuenta_aportes_id', 'c:610104'], ['nom_cuenta_infotep_gasto_id', 'c:610105'],
+  ['nom_cuenta_tss_id', 'c:210204'], ['nom_cuenta_isr_id', 'c:210203'], ['nom_cuenta_infotep_id', 'c:210205'], ['nom_cuenta_otros_id', 'c:210206'],
+  ['nom_cuenta_por_pagar_id', 'c:210401'], ['nom_cuenta_gastos_bancarios_id', 'c:630101'],
 ];

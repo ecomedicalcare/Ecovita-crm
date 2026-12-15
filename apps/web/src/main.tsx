@@ -32,6 +32,7 @@ const PaginaValidar = lazy(() => import('@/modulos/docmed/validar/PaginaValidar'
 /** Validación pública del QR o código corto de los certificados. */
 const PaginaReservar = lazy(() => import('@/modulos/reservar/PaginaReservar'));
 const PaginaMiCita = lazy(() => import('@/modulos/reservar/mi-cita/PaginaMiCita'));
+const PaginaVolante = lazy(() => import('@/modulos/nomina/volante/PaginaVolante'));
 const PaginaValidarCert = lazy(() => import('@/modulos/certificados/validar/PaginaValidarCert'));
 const PaginaValidarEval = lazy(() => import('@/modulos/evaluaciones/validar/PaginaValidarEval'));
 /** Verificación pública del QR del informe radiológico. */
@@ -75,6 +76,7 @@ const router = createBrowserRouter(
     <Route path="/validar/factura" element={<Suspense fallback={null}><PaginaValidarFactura /></Suspense>} />
     <Route path="/reservar" element={<Suspense fallback={null}><PaginaReservar /></Suspense>} />
     <Route path="/mi-cita" element={<Suspense fallback={null}><PaginaMiCita /></Suspense>} />
+    <Route path="/volante" element={<Suspense fallback={null}><PaginaVolante /></Suspense>} />
     <Route path="/privacidad" element={<Suspense fallback={null}><PaginaLegal /></Suspense>} />
     <Route path="/legal" element={<Suspense fallback={null}><PaginaLegal /></Suspense>} />
     <Route path="/verificar-2fa" element={<Suspense fallback={null}><PaginaVerificar2fa /></Suspense>} />

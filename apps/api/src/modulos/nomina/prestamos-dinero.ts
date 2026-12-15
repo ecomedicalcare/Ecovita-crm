@@ -35,7 +35,7 @@ export async function leerPrestamo(c: Cliente, id: number): Promise<Prest> {
 }
 
 /** La caja o el banco elegido, bloqueado; en caja se exige saldo cuando sale dinero. */
-async function origenDe(c: Cliente, origen: string, sale: number) {
+export async function origenDe(c: Cliente, origen: string, sale: number) {
   const [t, n] = origen.split(':'), tipo = t as 'caja' | 'banco', oi = Number(n);
   const o = await uno<{ nombre: string; saldo: number; cta: number | null }>(`SELECT ${T[tipo].nombre} AS nombre, coalesce(b.saldo_actual, 0)::float AS saldo,
       b.cuenta_contable_id::int AS cta FROM ${T[tipo].tabla} b WHERE b.id = :oi AND b.deleted_at IS NULL AND coalesce(b.estatus, 'activo') = 'activo' FOR UPDATE`, { oi }, c);

@@ -4,6 +4,7 @@
  */
 import { z } from 'zod';
 import type { AvisoRecibo, TipoLinea } from './nomina-calculo.js';
+import type { FormaPago } from './nomina-empleados.js';
 
 export type EstadoPeriodo = 'calculada' | 'aprobada' | 'pagada';
 export const NOMBRE_ESTADO_PERIODO: Record<EstadoPeriodo, string> = { calculada: 'Calculada', aprobada: 'Aprobada', pagada: 'Pagada' };
@@ -28,9 +29,13 @@ export interface ReciboFila {
   id: number; empleadoId: number; codigo: string; nombre: string; dias: number | null;
   bruto: number; tss: number; isr: number; otros: number; neto: number; costo: number;
   avisos: AvisoRecibo[]; suyo: boolean;
+  pago: PagoRecibo | null; // null mientras no se ha pagado (nom-4, D6)
 }
 
-export interface PermisosPeriodo { calcular: boolean; aprobar: boolean; reabrir: boolean; exportar: boolean }
+/** Pago de un recibo (nom-4, D4): la transferencia y el cheque salen de un banco; el efectivo, de una caja. */
+export interface PagoRecibo { forma: FormaPago; fecha: string; referencia: string; origen: string; pagadoPor: string }
+
+export interface PermisosPeriodo { calcular: boolean; aprobar: boolean; reabrir: boolean; exportar: boolean; pagar: boolean; banco: boolean; volantes: boolean }
 
 export interface DetallePeriodo {
   periodo: PeriodoFila & { nota: string | null; notaReabrir: string | null; reabiertoPor: string; reabiertoEn: string | null };
@@ -38,6 +43,7 @@ export interface DetallePeriodo {
   recibos: ReciboFila[];
   permisos: PermisosPeriodo;
   motivo: string | null; // por qué no puede aprobar quien mira, si no puede
+  motivoPagar: string | null; // por qué no puede pagar quien tiene el permiso (D8), si no puede
   pideNota: boolean; // hay un salario bajo el mínimo: aprobar pide nota (D6)
 }
 
@@ -63,6 +69,23 @@ export const reabrirQuincenaSchema = z.object({
   id: z.coerce.number().int().positive(),
   nota: z.string().trim().min(10, 'Explica por qué se reabre (mínimo 10 letras).').max(500),
 });
+
+const FECHA = z.string().regex(/^\d{4}-\d{2}-\d{2}$/, 'Fecha no válida.');
+/** Pago de uno o varios recibos de una quincena aprobada (nom-4, D4–D6, D8). */
+export const pagarRecibosSchema = z.object({
+  periodo: z.coerce.number().int().positive(),
+  ids: z.array(z.coerce.number().int().positive()).min(1, 'Elige al menos un recibo.').max(500),
+  origen: z.string().regex(/^(caja|banco):\d+$/, 'Elige de qué caja o banco sale el dinero.'),
+  forma: z.enum(['transferencia', 'cheque', 'efectivo'], { message: 'Elige la forma de pago.' }),
+  referencia: z.string().trim().max(60).optional().default(''),
+  fecha: FECHA,
+}).superRefine((d, x) => {
+  const caja = d.origen.startsWith('caja:');
+  if (d.forma === 'efectivo' && !caja) x.addIssue({ code: 'custom', path: ['origen'], message: 'El efectivo sale de una caja chica.' });
+  if (d.forma !== 'efectivo' && caja) x.addIssue({ code: 'custom', path: ['origen'], message: 'La transferencia y el cheque salen de un banco.' });
+  if (d.forma === 'cheque' && !d.referencia) x.addIssue({ code: 'custom', path: ['referencia'], message: 'Escribe el número del cheque.' });
+});
+export type PagarRecibos = z.infer<typeof pagarRecibosSchema>;
 
 /** Nueva vigencia de un parámetro legal o de la escala del ISR (D3, D7): no se borra lo anterior, se agrega con fecha. */
 export const parametroNuevoSchema = z.object({

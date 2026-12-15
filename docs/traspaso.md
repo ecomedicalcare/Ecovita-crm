@@ -210,6 +210,32 @@ tokens releídos) gasta mucho más que el trabajo nuevo. Reglas:
 
 ## 6. Dónde quedamos (14-dic-2026)
 
+> **nom-4 hecha (15-dic, «Apruebo lo recomendado», rama `modulo/nom-4`). Migración 105; la siguiente es la 106.**
+> - **D1:** el asiento de la quincena (sueldos, aportes e INFOTEP contra TSS, IR-3, INFOTEP, CxC de empleados, otros
+>   descuentos y sueldos por pagar) nace al aprobar, fechado al cierre; reabrir lo cancela o lo revierte. Cuentas
+>   `nom_cuenta_*_id` en el catálogo base (nuevas 210205 y 210206).
+> - **D4, D6 y D8:** se paga por empleado o en lote, por transferencia o cheque (de un banco) o en efectivo (de una caja).
+>   Cada pago lleva su asiento contra «Sueldos por pagar», más el impuesto a las transferencias y cheques como gasto
+>   bancario. La quincena queda `pagada` con el último recibo. Quien aprueba no paga, y nadie paga su propio recibo.
+> - **D7:** no se reabre después de un pago.
+> - **D5:** hay un CSV genérico para el banco, con la cuenta descifrada solo al bajarlo.
+>   **Falta saber de Carlos qué banco usa la clínica**, para hacer su formato propio.
+> - **D2 y D3:** el volante sale en media carta, al imprimir desde Nómina o en la página pública `/volante`. Llega por
+>   correo con un enlace de un solo uso que vence en 7 días; solo se guarda su huella, y se gasta al tocar «Ver mi
+>   volante» (no al cargar la página).
+> - **SEG-7:** `registrarLog(..., { estricto: true })` hace que no salgan sin bitácora estas exportaciones:
+>   - la quincena;
+>   - el archivo del banco;
+>   - el volante;
+>   - los documentos de empleados;
+>   - el anexo por empleado;
+>   - el reporte de salud;
+>   - el ZIP de historias clínicas.
+> - **Pendiente:** ESP-4 de antes de esta ronda (`CAMPOS` de Empresas con `gap-x-3.5 gap-y-3`, fuera de la escala), que
+>   va junto con ESP-6.
+> - **Pendiente:** la prueba de punta a punta de aprobar y pagar con un catálogo de cuentas real (la base local no
+>   tiene cuentas).
+
 > **Para el chat nuevo (14-dic, otra cuenta): sigue Nómina.** nom-3 (quincenas) está fusionada en `main` (PR de la rama
 > `modulo/nom-3`). Migración siguiente: la **103**. Lo que falta, en orden:
 > 1. **Pendientes de la auditoría de finanzas de nom-3** (ya hechos: FIN-1 salida en la 1.ª cierra el mes, FIN-2 INFOTEP
@@ -749,7 +775,7 @@ tokens releídos) gasta mucho más que el trabajo nuevo. Reglas:
   Certificados, Vademécum), plantillas rápidas con colores y vista previa en documento · #113 Layout libre del collage.
   Ficha completa: `docs/modulos/pacs.md`. PACS **no usó migraciones** (rango 040–049 libre).
 - **Otra cuenta:** Notas de evolución completo (#101–#103), inventario-1 (#107, migración **034**).
-- Migraciones: van por la **103** (ver «Dónde quedamos»). `npm run verificar` en verde en `main`.
+- Migraciones: van por la **105** (ver «Dónde quedamos»). `npm run verificar` en verde en `main`.
 
 ### 6.2 Esperando a Carlos
 - **PACS con los equipos (14-dic):** `docs/plan-pacs-equipos.md` espera D1–D8 y la lista de equipos (tipo, marca,
