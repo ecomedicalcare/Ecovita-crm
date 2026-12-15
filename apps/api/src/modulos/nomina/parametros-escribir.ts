@@ -12,7 +12,7 @@ import { duplicado, exigir, validar, type Quien } from './comun';
 const NUEVAS = new Set(['sfs_dependiente_adicional']); // claves que nom-3 espera y que no vienen sembradas
 /** Lo aprobado no se mueve: un valor nuevo rige después de la última quincena aprobada. */
 async function despuesDeLoAprobado(desde: string) {
-  const u = await uno<{ q: string | null }>(`SELECT to_char(max(quincena), 'YYYY-MM-DD') AS q FROM nomina.periodos WHERE estado <> 'calculada'`);
+  const u = await uno<{ q: string | null }>(`SELECT to_char(max(quincena), 'YYYY-MM-DD') AS q FROM nomina.periodos WHERE tipo = 'quincena' AND estado <> 'calculada'`);
   if (u?.q && desde <= finQuincena(u.q)) throw new HttpError(409, `Ya hay quincenas aprobadas hasta el ${finQuincena(u.q)}: el valor nuevo rige después.`, 'desde');
 }
 const exigirAprobar = (q: Quien) => exigir(q, 'puede_aprobar_nomina', 'Solo quien aprueba la nómina cambia los parámetros legales.');

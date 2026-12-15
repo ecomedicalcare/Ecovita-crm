@@ -74,7 +74,7 @@ const cuotas = (q: string, c?: Cliente) => sel<CuotaCalculo & { empleado_id: num
 const primeras = (q1: string, c?: Cliente) => sel<{ empleado_id: number } & Record<keyof PrimeraQuincena, string>>(`SELECT r.empleado_id::int,
     r.cotizable::text, r.gravable::text, r.afp::text, r.sfs::text, r.dependientes::text, r.isr::text,
     r.afp_empleador::text AS "afpEmpleador", r.sfs_empleador::text AS "sfsEmpleador", r.srl::text
-  FROM nomina.recibos r JOIN nomina.periodos p ON p.id = r.periodo_id WHERE p.quincena = :q1::date`, { q1 }, c);
+  FROM nomina.recibos r JOIN nomina.periodos p ON p.id = r.periodo_id WHERE p.tipo = 'quincena' AND p.quincena = :q1::date`, { q1 }, c);
 
 /** Calcula la quincena completa. En la 2.ª, si la 1.ª no está en Ecognia, la simula (se supone retenida la mitad). */
 export async function armarQuincena(q: string, c?: Cliente): Promise<QuincenaArmada> {
@@ -82,7 +82,7 @@ export async function armarQuincena(q: string, c?: Cliente): Promise<QuincenaArm
   let previas: Map<number, PrimeraQuincena> | null = null;
   if (q.endsWith('-16')) {
     const q1 = sumarQuincenas(q, -1);
-    const per = await uno<{ estado: string }>(`SELECT estado FROM nomina.periodos WHERE quincena = :q1::date`, { q1 }, c);
+    const per = await uno<{ estado: string }>(`SELECT estado FROM nomina.periodos WHERE tipo = 'quincena' AND quincena = :q1::date`, { q1 }, c);
     if (per) {
       previas = new Map((await primeras(q1, c)).map((f) => [f.empleado_id, {
         cotizable: n(f.cotizable), gravable: n(f.gravable), afp: n(f.afp), sfs: n(f.sfs), dependientes: n(f.dependientes),

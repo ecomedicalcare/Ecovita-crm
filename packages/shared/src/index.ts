@@ -104,6 +104,8 @@ export * from './nomina-prestamos.js';
 export * from './nomina-calculo.js';
 export * from './nomina-quincenas.js';
 export * from './nomina-asiento.js';
+export * from './nomina-regalia.js';
+export * from './nomina-bonificacion.js';
 export * from './nomina-volante.js';
 export * from './nomina-banco.js';
 export * from './nomina-banco-fabrica.js';

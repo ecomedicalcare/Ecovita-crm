@@ -24,7 +24,7 @@ type Fila = { id: number; empleado_id: number; tipo: TipoAusencia; desde: string
 const mueveDinero = (a: { tipo: TipoAusencia; con_goce: boolean }) =>
   a.tipo === 'vacaciones' || (a.tipo === 'permiso' && !a.con_goce) || (CON_SUBSIDIO.includes(a.tipo) && !a.con_goce);
 const ultimaAprobada = async (c?: PoolClient) =>
-  (await uno<{ q: string | null }>(`SELECT max(quincena)::text AS q FROM nomina.periodos WHERE estado <> 'calculada'`, {}, c))?.q ?? null;
+  (await uno<{ q: string | null }>(`SELECT max(quincena)::text AS q FROM nomina.periodos WHERE tipo = 'quincena' AND estado <> 'calculada'`, {}, c))?.q ?? null;
 const leer = (id: number, c?: PoolClient) => uno<Fila>(`SELECT a.id::int, a.empleado_id::int, a.tipo, a.desde::text AS desde, a.hasta::text AS hasta,
     a.horas::text, a.dias::text, a.con_goce, a.estado, e.medico_id::int AS medico, e.usuario_id::int AS usuario, a.registrado_por::int,
     e.nombres || ' ' || e.apellidos AS nombre, a.quincena_pago::text AS quincena_pago, a.medico_ausencia_id::int

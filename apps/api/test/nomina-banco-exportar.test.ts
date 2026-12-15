@@ -3,7 +3,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 const db = vi.hoisted(() => ({ cfg: '' as string, filas: [] as Record<string, unknown>[] }));
 vi.mock('@/lib/pg', () => ({
-  uno: vi.fn(async () => ({ quincena: '2026-12-01', estado: 'aprobada' })),
+  uno: vi.fn(async () => ({ quincena: '2026-12-01', estado: 'aprobada', tipo: 'quincena', anio: null })),
   sel: vi.fn(async () => db.filas),
   ej: vi.fn(),
 }));

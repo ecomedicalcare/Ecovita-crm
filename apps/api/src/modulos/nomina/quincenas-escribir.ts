@@ -1,7 +1,7 @@
 import type { PoolClient } from 'pg';
 import {
   AVISOS_CON_NOTA, AVISOS_DUROS, aprobarQuincenaSchema, calcularQuincenaSchema, finQuincena, nombreQuincena, quincenaDe,
-  reabrirQuincenaSchema, sumarQuincenas, type AvisoRecibo,
+  nombrePeriodo, reabrirQuincenaSchema, titulo, sumarQuincenas, type AvisoRecibo, type TipoPeriodo,
 } from '@ecovita/shared';
 import { HttpError } from '@/lib/http';
 import { ej, sel, tx, uno } from '@/lib/pg';
@@ -11,6 +11,7 @@ import { exigir, exigirEditar, hoyRD, validar, type Quien } from './comun';
 import { alFinal } from './prestamos-escribir';
 import { armarQuincena, type QuincenaArmada } from './quincenas-datos';
 import { asentarQuincena, desasentarQuincena } from './quincenas-asiento';
+import { armarEspecial, type PeriodoEspecial } from './especiales-datos';
 
 /**
  * Calcular, aprobar y reabrir una quincena (nom-3, D1–D8 aprobadas por Carlos el 13-dic-2026).
@@ -22,16 +23,23 @@ import { asentarQuincena, desasentarQuincena } from './quincenas-asiento';
  */
 const M = 'nomina';
 const duro = new Set<string>(AVISOS_DUROS), conNota = new Set<string>(AVISOS_CON_NOTA);
-type Per = { id: number; quincena: string; estado: string; calculado_por: number | null };
+export type Per = { id: number; quincena: string; estado: string; calculado_por: number | null; tipo: TipoPeriodo; anio: number | null;
+  utilidad?: number | null; fuente?: PeriodoEspecial['fuente']; nota_utilidad?: string | null };
+/** nom-7: la quincena o la corrida especial, para los mensajes. */
+export const nom = (p: Pick<Per, 'tipo' | 'quincena' | 'anio'>) => nombrePeriodo(p.tipo, p.quincena, p.anio);
+const COLS = `id::int, to_char(quincena, 'YYYY-MM-DD') AS quincena, estado, calculado_por::int, tipo, anio, utilidad::float,
+  utilidad_fuente AS fuente, nota_utilidad`;
+/** Arma la quincena o la corrida especial (nom-7) con los datos de hoy. */
+export const armar = (per: Per, c: PoolClient) => (per.tipo === 'quincena' ? armarQuincena(per.quincena, c)
+  : armarEspecial({ tipo: per.tipo, anio: per.anio!, quincena: per.quincena, utilidad: per.utilidad ?? null, fuente: per.fuente ?? null, nota: per.nota_utilidad ?? null }, c));
 
 /** Un solo paso a la vez sobre las quincenas (calcular, aprobar, reabrir y aprobar novedades): el orden no se rompe. */
 export const candadoQuincenas = (c: PoolClient) => ej(`SELECT pg_advisory_xact_lock(hashtext('nomina.periodos'))`, {}, c);
 const posteriorAprobada = (c: PoolClient, q: string) =>
-  uno(`SELECT 1 FROM nomina.periodos WHERE quincena > :q::date AND estado <> 'calculada'`, { q }, c);
+  uno(`SELECT 1 FROM nomina.periodos WHERE tipo = 'quincena' AND quincena > :q::date AND estado <> 'calculada'`, { q }, c);
 
-const leerPeriodo = async (c: PoolClient, id: number) => {
-  const p = await uno<Per>(`SELECT id::int, to_char(quincena, 'YYYY-MM-DD') AS quincena, estado, calculado_por::int
-    FROM nomina.periodos WHERE id = :id FOR UPDATE`, { id }, c);
+export const leerPeriodo = async (c: PoolClient, id: number) => {
+  const p = await uno<Per>(`SELECT ${COLS} FROM nomina.periodos WHERE id = :id FOR UPDATE`, { id }, c);
   if (!p) throw new HttpError(404, 'Quincena no encontrada.', 'no_encontrado');
   return p;
 };
@@ -43,7 +51,7 @@ export function avisosDe(a: QuincenaArmada): AvisoRecibo[] {
   return out;
 }
 
-async function guardar(c: PoolClient, periodoId: number, a: QuincenaArmada) {
+export async function guardar(c: PoolClient, periodoId: number, a: QuincenaArmada) {
   await ej(`DELETE FROM nomina.recibos WHERE periodo_id = :periodoId`, { periodoId }, c);
   for (const { empleadoId, salario, r } of a.recibos) {
     const rec = await uno<{ id: number }>(`INSERT INTO nomina.recibos (periodo_id, empleado_id, salario_mensual, dias, bruto, cotizable,
@@ -74,9 +82,8 @@ export async function calcularQuincena(q: Quien, i: Record<string, unknown>, p: 
   const r = await tx(async (c) => {
     await candadoQuincenas(c);
     if (await posteriorAprobada(c, quincena)) throw new HttpError(409, 'Hay una quincena posterior aprobada: no se calcula una anterior.', 'quincena');
-    await ej(`INSERT INTO nomina.periodos (quincena) VALUES (:quincena::date) ON CONFLICT (quincena) DO NOTHING`, { quincena }, c);
-    const per = await uno<Per>(`SELECT id::int, to_char(quincena, 'YYYY-MM-DD') AS quincena, estado, calculado_por::int
-      FROM nomina.periodos WHERE quincena = :quincena::date FOR UPDATE`, { quincena }, c);
+    await ej(`INSERT INTO nomina.periodos (quincena) VALUES (:quincena::date) ON CONFLICT (quincena) WHERE tipo = 'quincena' DO NOTHING`, { quincena }, c);
+    const per = await uno<Per>(`SELECT ${COLS} FROM nomina.periodos WHERE quincena = :quincena::date AND tipo = 'quincena' FOR UPDATE`, { quincena }, c);
     if (per!.estado !== 'calculada') throw new HttpError(409, 'Esta quincena ya está aprobada: para cambiarla, reábrela con una nota.', 'estado');
     const a = await armarQuincena(quincena, c);
     if (!a.recibos.length) throw new HttpError(409, 'No hay empleados con salario en esta quincena.', 'empleados');
@@ -90,13 +97,14 @@ export async function calcularQuincena(q: Quien, i: Record<string, unknown>, p: 
 
 /** Por qué esta persona no puede aprobar la quincena (null si puede). Lo usa también la pantalla. */
 export async function motivoNoAprobar(q: Quien, per: Per, c?: PoolClient): Promise<string | null> {
-  if (per.estado !== 'calculada') return 'La quincena ya está aprobada.';
+  if (per.estado !== 'calculada') return 'Ya está aprobada.';
   if (per.calculado_por === q.uid) return 'La calculaste tú: la aprueba otra persona.';
   const suyo = await uno(`SELECT 1 FROM nomina.recibos r JOIN nomina.empleados e ON e.id = r.empleado_id
     JOIN nomina.periodos p ON p.id = r.periodo_id WHERE p.id = :id AND e.usuario_id = :u`, { id: per.id, u: q.uid }, c);
-  if (suyo) return 'Cobras en esta quincena: la aprueba otra persona.';
+  if (suyo) return `Cobras en la ${nom(per)}: la aprueba otra persona.`;
+  if (per.tipo !== 'quincena') return null;
   const ant = await uno<{ estado: string; q: string }>(`SELECT estado, to_char(quincena, 'YYYY-MM-DD') AS q FROM nomina.periodos
-    WHERE quincena < :q::date ORDER BY quincena DESC LIMIT 1`, { q: per.quincena }, c);
+    WHERE tipo = 'quincena' AND quincena < :q::date ORDER BY quincena DESC LIMIT 1`, { q: per.quincena }, c);
   if (ant && ant.estado === 'calculada') return `Aprueba primero la ${nombreQuincena(ant.q)}.`;
   return null;
 }
@@ -107,10 +115,10 @@ export async function aprobarQuincena(q: Quien, i: Record<string, unknown>, p: P
   const r = await tx(async (c) => {
     await candadoQuincenas(c);
     const per = await leerPeriodo(c, d.id);
-    if (await posteriorAprobada(c, per.quincena)) throw new HttpError(409, 'Hay una quincena posterior aprobada: no se aprueba una anterior.', 'orden');
+    if (per.tipo === 'quincena' && await posteriorAprobada(c, per.quincena)) throw new HttpError(409, 'Hay una quincena posterior aprobada: no se aprueba una anterior.', 'orden');
     const motivo = await motivoNoAprobar(q, per, c);
     if (motivo) throw new HttpError(per.estado !== 'calculada' ? 409 : 403, motivo, 'aprobar');
-    const a = await armarQuincena(per.quincena, c);
+    const a = await armar(per, c);
     const actual = await uno<{ firma: string }>(`SELECT firma FROM nomina.periodos WHERE id = :id`, { id: per.id }, c);
     if (actual!.firma !== a.firma) throw new HttpError(409, 'Algo cambió desde el cálculo (novedades, salarios o préstamos): recalcula antes de aprobar.', 'recalcular');
     const avisos = avisosDe(a);
@@ -147,13 +155,13 @@ export async function aprobarQuincena(q: Quien, i: Record<string, unknown>, p: P
       }
     }
     // nom-4 (D1): el asiento de lo que se debe nace al aprobar
-    const asiento = await asentarQuincena(c, per.quincena, a.recibos.map((x) => x.r), q.uid);
+    const asiento = await asentarQuincena(c, per, a.recibos.map((x) => x.r), q.uid);
     await ej(`UPDATE nomina.periodos SET estado = 'aprobada', aprobado_por = :u, aprobado_en = now(), nota = nullif(:nota, ''), asiento_id = :as
       WHERE id = :id`, { u: q.uid, nota: d.nota, id: per.id, as: asiento }, c);
     return per;
   });
-  await registrarLog(q.uid, 'aprobar_quincena', M, `Aprobó la ${nombreQuincena(r.quincena)}${d.nota ? `. Nota: ${d.nota}` : ''}`, p, { referencia: r.id });
-  return { mensaje: `${nombreQuincena(r.quincena)} aprobada.` };
+  await registrarLog(q.uid, 'aprobar_quincena', M, `Aprobó la ${nom(r)}${d.nota ? `. Nota: ${d.nota}` : ''}`, p, { referencia: r.id });
+  return { mensaje: `${titulo(nom(r))} aprobada.` };
 }
 
 export async function reabrirQuincena(q: Quien, i: Record<string, unknown>, p: Peticion) {
@@ -163,13 +171,13 @@ export async function reabrirQuincena(q: Quien, i: Record<string, unknown>, p: P
     await candadoQuincenas(c);
     const per = await leerPeriodo(c, d.id);
     if (await uno(`SELECT 1 FROM nomina.recibos r JOIN nomina.empleados e ON e.id = r.empleado_id WHERE r.periodo_id = :id AND e.usuario_id = :u`, { id: per.id, u: q.uid }, c))
-      throw new HttpError(403, 'Cobras en esta quincena: la reabre otra persona.', 'reabrir');
+      throw new HttpError(403, `Cobras en la ${nom(per)}: la reabre otra persona.`, 'reabrir');
     if (per.estado === 'pagada') throw new HttpError(409, 'Ya se pagó: la corrección va como novedad en la quincena siguiente.', 'estado');
     if (per.estado !== 'aprobada') throw new HttpError(409, 'La quincena no está aprobada.', 'estado');
     // D7: con un recibo pagado ya no se reabre; la corrección va como novedad en la siguiente
     if (await uno(`SELECT 1 FROM nomina.recibos WHERE periodo_id = :id AND pagado_en IS NOT NULL`, { id: per.id }, c))
       throw new HttpError(409, 'Ya se pagó al menos un recibo: la corrección va como novedad en la quincena siguiente.', 'estado');
-    if (await posteriorAprobada(c, per.quincena))
+    if (per.tipo === 'quincena' && await posteriorAprobada(c, per.quincena))
       throw new HttpError(409, 'Hay una quincena posterior aprobada: reábrela primero.', 'estado');
     const movs = await sel<{ id: number; prestamo_id: number; cuota_id: number; monto: string }>(`SELECT id::int, prestamo_id::int,
       cuota_id::int, monto::text FROM nomina.prestamo_movimientos WHERE periodo_id = :id AND tipo = 'cuota'`, { id: per.id }, c);
@@ -188,6 +196,6 @@ export async function reabrirQuincena(q: Quien, i: Record<string, unknown>, p: P
       reabierto_en = now(), nota_reabrir = :nota, asiento_id = NULL WHERE id = :id`, { u: q.uid, nota: d.nota, id: per.id }, c);
     return per;
   });
-  await registrarLog(q.uid, 'reabrir_quincena', M, `Reabrió la ${nombreQuincena(r.quincena)}. Nota: ${d.nota}`, p, { referencia: r.id });
-  return { mensaje: `${nombreQuincena(r.quincena)} reabierta: recalcúlala y vuelve a aprobarla.` };
+  await registrarLog(q.uid, 'reabrir_quincena', M, `Reabrió la ${nom(r)}. Nota: ${d.nota}`, p, { referencia: r.id });
+  return { mensaje: `${titulo(nom(r))} reabierta: recalcúlala y vuelve a aprobarla.` };
 }

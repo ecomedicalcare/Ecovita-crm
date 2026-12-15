@@ -201,6 +201,15 @@ Esta ficha es la lista de lo que Carlos aprobó; nada de ella puede faltar al ce
   INFOTEP al empleado), FIN-3 (aviso por parámetro que falta o de prensa; categoría a la fecha de la quincena), FIN-6
   (id de la cuota en la línea) y FIN-8 (más pruebas e integración de aprobar y reabrir). Lista en el traspaso §6.
 
+## nom-7 · Regalía pascual y bonificación (15-dic-2026, `docs/propuesta-nom-regalia.md`, D1–D8 aprobados)
+- **Regalía (D1–D4):** corrida aparte «Regalía AAAA» en Quincenas. Base = lo devengado en las quincenas aprobadas del año (salario, ausencias pagadas y conceptos «entra en regalía»); lo que no está en Ecognia se estima con el salario de entonces. ÷ 12, tope de 5 salarios mínimos (`regalia_tope_minimos`), sin descuentos, ISR ni TSS. Quien salió en el año: «se paga en la liquidación». Honorarios no.
+- **Corregir base:** por empleado, con nota (≥ 10 letras), solo con la corrida sin aprobar; «Volver a la base calculada». Todo a la bitácora.
+- **Bonificación (D5–D6):** «Bonificación AAAA» (año fiscal anterior). Utilidad del estado de resultados de Contabilidad o escrita con nota. 10 % (`bonificacion_pct`) en proporción a salario × días; tope 45 días (< 3 años) o 60 (≥ 3), proporcional a los días; lo que sobra no se reparte. ISR = diferencia del ISR anual (◐) y 0,5 % de INFOTEP; sin TSS. Va en la quincena en que se paga.
+- **Contabilidad y aprobación (D7–D8):** asiento al aprobar (610102 Regalía pascual / 610103 Bonificaciones contra lo por pagar, ISR e INFOTEP); pago, volante, correo y archivo del banco iguales a la quincena. Uno calcula, otro aprueba, quien aprueba no paga.
+- **Avisos:** plazo del 20 de diciembre (regalía) y del 30 de abril (bonificación) en la lista; meses estimados, sin salario mínimo, topes alcanzados.
+- **Reporte:** «Imprimir el reporte» (carta, con bitácora) y «Exportar a Excel». Ficha › Salario: regalía estimada del año.
+- **Pruebas:** `packages/shared/test/nomina-regalia.test.ts` (14) y `apps/api/test/nomina-especiales.test.ts` (8).
+
 ## Pendiente de datos de Carlos
 - Tabla actual de acuerdos de honorarios (antes de hon-1).
 - Médicos que facturan directo a la ARS (antes de hon-2).

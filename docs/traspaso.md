@@ -210,6 +210,8 @@ tokens releídos) gasta mucho más que el trabajo nuevo. Reglas:
 
 ## 6. Dónde quedamos (14-dic-2026)
 
+> **nom-7 · Regalía pascual y bonificación (15-dic, Carlos: «Apruebo lo recomendado», D1–D8): construida** en `modulo/nom-reg`, migración 108 (`nomina.periodos` con tipo y año, `nomina.ajustes_regalia`, parámetros de los topes). Corridas aparte en Quincenas («Regalía 2026», «Bonificación 2025») con volante, banco, pago y asiento de la quincena; base mes por mes con «Corregir base»; utilidad de Contabilidad o a mano con nota; reporte impreso con bitácora; regalía estimada en la ficha › Salario. Ya unida con nom-8v (las ausencias filtran `tipo = 'quincena'`). Siguen: nom-8 (salidas y liquidación) y nom-9 (reportes); antes de cerrar Nómina, `probador-botones` y `escritor-pruebas-modulo`.
+
 > **nom-8v · Vacaciones, licencias y permisos (15-dic, Carlos: «Apruebo lo recomendado», D1–D8), rama `modulo/nom-vac`,
 > migración 107 (la siguiente es la 108).** Pestaña Ausencias (calendario + lista + formulario con saldo), ficha ›
 > Vacaciones, líneas de vacaciones / permiso sin goce / licencia SFS en la quincena, ausencia del médico en la Agenda y

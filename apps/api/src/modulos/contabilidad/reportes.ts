@@ -35,7 +35,8 @@ export async function balanza(q: Quien, sp: URLSearchParams): Promise<Balanza & 
   return { cuentas, total_debe: td, total_haber: th, cuadra: Math.abs(td - th) < 0.01, desde: d, hasta: h };
 }
 
-async function res(d: string, h: string) {
+/** Totales de resultados de un rango (también para la utilidad de la bonificación, nom-7). */
+export async function res(d: string, h: string) {
   const rows = await sel<{ id: number; codigo: string; nombre: string; tipo: 'ingreso' | 'costo' | 'gasto'; neto: number }>(`SELECT cu.id::int AS id, coalesce(cu.codigo, '') AS codigo, cu.nombre, cu.tipo,
       round(sum(det.haber - det.debe), 2)::float AS neto FROM contabilidad.asientos_detalle det JOIN contabilidad.asientos a ON a.id = det.asiento_id
       JOIN contabilidad.cuentas cu ON cu.id = det.cuenta_id WHERE cu.tipo IN ('ingreso', 'costo', 'gasto') AND ${OK} AND a.fecha BETWEEN :d AND :h ${SIN_CIERRE}

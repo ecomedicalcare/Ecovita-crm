@@ -28,6 +28,8 @@ import { anularAusencia, cobrarSubsidio, guardarAusencia, quitarAusencia, revisa
 import { citasAusencia, contarDias, listarAusencias, mesAusencias, saldoAusencias } from '@/modulos/nomina/ausencias-leer';
 import { enviarVolantes, verVolante } from '@/modulos/nomina/quincenas-volante';
 import { exportarQuincena, listarQuincenas, verQuincena, verRecibo } from '@/modulos/nomina/quincenas-leer';
+import { ajustarBaseRegalia, calcularEspecial, quitarAjusteRegalia, regaliaEstimada } from '@/modulos/nomina/especiales-escribir';
+import { utilidadContable } from '@/modulos/nomina/especiales-datos';
 
 export const runtime = 'nodejs';
 const SIN_CACHE = { headers: { 'Cache-Control': 'no-store, private' } };
@@ -44,7 +46,9 @@ export const GET = conAuth<P>('puede_ver_nomina', async (req, ctx, { accion }) =
     conceptos: () => listarConceptos(), novedades: () => listarNovedades(q, s), prestamos: () => listarPrestamos(q, s),
     prestamo: () => verPrestamo(q, Number(s.get('id')) || 0), tope: () => { exigirEditar(q); return topeEmpleado(Number(s.get('empleado')) || 0); },
     'resumen-novedades': () => resumenNovedades(), catalogo: () => catalogoNomina(q),
-    quincenas: () => listarQuincenas(), quincena: () => verQuincena(q, Number(s.get('id')) || 0),
+    quincenas: () => listarQuincenas(), quincena: () => verQuincena(q, Number(s.get('id')) || 0, s.get('reporte') === '1' ? peticionDe(req) : undefined),
+    'regalia-estimada': () => regaliaEstimada(Number(s.get('empleado')) || 0),
+    utilidad: () => { exigirEditar(q); return utilidadContable(Number(s.get('anio')) || 0).then((utilidad) => ({ utilidad })); },
     recibo: () => verRecibo(q, Number(s.get('id')) || 0), 'exportar-quincena': () => exportarQuincena(q, Number(s.get('id')) || 0, peticionDe(req)),
     'banco-config': () => verConfigBanco(q),
     declaraciones: () => verDeclaraciones(q, s), 'decl-config': () => verConfigDecl(q), 'decl-archivo': () => exportarDecl(q, s, peticionDe(req)),
@@ -78,7 +82,8 @@ export const POST = conAuth<P>('puede_ver_nomina', async (req, ctx, { accion }) 
     desembolsar: () => desembolsar(q, i, p), abonar: () => abonar(q, i, p), 'pausar-cuota': () => pausarCuota(q, i, p),
     'anular-prestamo': () => anularPrestamo(q, i, p),
     'calcular-quincena': () => calcularQuincena(q, i, p), 'aprobar-quincena': () => aprobarQuincena(q, i, p),
-    'reabrir-quincena': () => reabrirQuincena(q, i, p), 'pagar-recibos': () => pagarRecibos(q, i, p),
+    'reabrir-quincena': () => reabrirQuincena(q, i, p), 'calcular-especial': () => calcularEspecial(q, i, p),
+    'ajuste-regalia': () => ajustarBaseRegalia(q, i, p), 'quitar-ajuste-regalia': () => quitarAjusteRegalia(q, i, p), 'pagar-recibos': () => pagarRecibos(q, i, p),
     'enviar-volantes': () => enviarVolantes(q, i, p), 'banco-config': () => guardarConfigBanco(q, i, p),
     'decl-config': () => guardarConfigDecl(q, i, p), 'decl-presentar': () => presentarDecl(q, i, p), 'decl-pagar': () => pagarDecl(q, i, p),
     'decl-excluir': () => excluirNovedad(q, i, p), ausencia: () => guardarAusencia(q, i, p), 'revisar-ausencias': () => revisarAusencias(q, i, p),

@@ -61,12 +61,12 @@ describe('nom-4: asiento al aprobar', () => {
     cfg.cfgNum.mockImplementation(async (k: string) =>
       k === 'nom_cuenta_isr_id' || k === 'nom_cuenta_tss_id' ? 0 : 5,
     );
-    await expect(asentarQuincena({} as never, '2026-12-16', [recibo], 7)).rejects.toThrow(/TSS por pagar/);
+    await expect(asentarQuincena({} as never, { tipo: 'quincena', quincena: '2026-12-16', anio: null }, [recibo], 7)).rejects.toThrow(/TSS por pagar/);
     expect(contab.nuevoAsiento).not.toHaveBeenCalled();
   });
   it('con las cuentas, un asiento cuadrado con fecha del cierre y referencia de la quincena', async () => {
     cfg.cfgNum.mockImplementation(async () => 5);
-    expect(await asentarQuincena({} as never, '2026-12-16', [recibo], 7)).toBe(900);
+    expect(await asentarQuincena({} as never, { tipo: 'quincena', quincena: '2026-12-16', anio: null }, [recibo], 7)).toBe(900);
     const [, a, lineas] = contab.nuevoAsiento.mock.calls[0] as unknown as [
       unknown,
       { fecha: string; ref: string; monto: number },

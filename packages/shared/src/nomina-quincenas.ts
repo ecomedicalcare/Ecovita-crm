@@ -5,6 +5,7 @@
 import { z } from 'zod';
 import type { AvisoRecibo, TipoLinea } from './nomina-calculo.js';
 import type { FormaPago } from './nomina-empleados.js';
+import type { DetalleEspecial, TipoPeriodo } from './nomina-regalia.js';
 
 export type EstadoPeriodo = 'calculada' | 'aprobada' | 'pagada';
 export const NOMBRE_ESTADO_PERIODO: Record<EstadoPeriodo, string> = { calculada: 'Calculada', aprobada: 'Aprobada', pagada: 'Pagada' };
@@ -16,6 +17,7 @@ export const AVISOS_CON_NOTA = ['minimo', 'simulada'] as const;
 
 export interface PeriodoFila {
   id: number; quincena: string; nombre: string; estado: EstadoPeriodo; empleados: number;
+  tipo: TipoPeriodo; anio: number | null; // nom-7: quincena, regalía o bonificación
   bruto: number; descuentos: number; neto: number; costo: number;
   calculadoPor: string; calculadoEn: string | null; aprobadoPor: string; aprobadoEn: string | null;
   bloqueos: number; // avisos que impiden aprobar (con o sin nota)
@@ -23,6 +25,7 @@ export interface PeriodoFila {
 export interface ListaPeriodos {
   filas: PeriodoFila[];
   siguiente: string; // la quincena que toca calcular (o recalcular)
+  especiales: { regalia: number; bonificacion: number; aviso: string | null }; // años que tocan (nom-7) y el aviso del 20-dic
 }
 
 export interface ReciboFila {
@@ -45,6 +48,7 @@ export interface DetallePeriodo {
   motivo: string | null; // por qué no puede aprobar quien mira, si no puede
   motivoPagar: string | null; // por qué no puede pagar quien tiene el permiso (D8), si no puede
   pideNota: boolean; // hay un salario bajo el mínimo: aprobar pide nota (D6)
+  especial: DetalleEspecial | null; // nom-7: la base de la regalía o el reparto de la bonificación
 }
 
 export interface LineaGuardada {
