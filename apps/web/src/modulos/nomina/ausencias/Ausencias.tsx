@@ -84,7 +84,7 @@ export function Ausencias({ editar, aprobar }: { editar: boolean; aprobar: boole
                   {elegibles.length > 0 && (puedo ? <Marca marcada={sel.includes(a.id)} etiqueta={`Elegir la ausencia de ${a.empleado}`}
                     alternar={() => setSel((s) => (s.includes(a.id) ? s.filter((x) => x !== a.id) : [...s, a.id]))} /> : <span role="cell" />)}
                   <div className="ck-fila__main ck-fila__t" role="cell"><b>{a.empleado}</b><small><span className="ck-code">{a.codigo}</span>
-                    {a.medico && ' · médico'}{a.registrado_por && ` · registró ${a.propia ? 'usted' : a.registrado_por}`}</small></div>
+                    {a.medico && ' · médico'}{a.registrado_por && (a.propia && !a.suya ? ' · la registraste tú' : ` · registró ${a.registrado_por}`)}</small></div>
                   <Celda etiqueta="Tipo"><b>{nombreAus(a)}</b><small>{a.tipo === 'vacaciones' && a.quincena_pago ? `Se paga en la ${nombreQuincena(a.quincena_pago)}`
                     : sub ? `${a.con_goce ? 'El centro completa el salario' : 'El SFS cubre desde el 4.º día'}${a.subsidio_cobrado !== null ? ` · cobrado ${money(a.subsidio_cobrado)}` : a.subsidio_esperado ? ` · subsidio estimado ${money(a.subsidio_esperado)}` : ''}`
                     : a.motivo ?? ''}</small></Celda>

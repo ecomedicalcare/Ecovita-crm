@@ -181,6 +181,7 @@
 
   /* ── Cortes (§2.6): xs para celulares de 360 px; xxs (< 300 px) es una variante aparte en index.css ── */
   --breakpoint-xs: 22.5rem;
+  --container-cifra: 13rem; /* RES-003 (15-dic-2026): con menos ancho, la cifra de TarjetaCifra baja un paso */
   --breakpoint-sm: 40rem;
   --breakpoint-md: 48rem;
   --breakpoint-lg: 64rem;

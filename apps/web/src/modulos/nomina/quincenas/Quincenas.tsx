@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { NOMBRE_ESTADO_PERIODO, nombreQuincena, titulo, type EstadoPeriodo } from '@ecovita/shared';
 import { AccionesCabecera, Boton, BotonIcono, Celda, Icono, Tabla, Vacio, money, nf } from '@/kit';
 import { useConsulta, useVista } from '@/lib/consulta';
+import { confirmarRecalculo } from './confirmarRecalculo';
 import { CLAVE_QUINCENAS, calcularEspecial, calcularQuincena, quincenas } from '../api';
 import { hacer } from '../novedades/comun';
 import { DetalleQuincena } from './DetalleQuincena';
@@ -35,7 +36,8 @@ export function Quincenas({ editar, aprobar }: { editar: boolean; aprobar: boole
   const accion = l && (editar || verR || verB) ? (
     <AccionesCabecera celular={[...itemR, ...itemB]} mas={itemB}>
       {verR && <Boton icono="gift" onClick={regalia}>Regalía {l.especiales.regalia}</Boton>}
-      {editar && <Boton variante="primary" icono="calculator" onClick={() => void hacer(async () => { const r = await calcularQuincena(l.siguiente); if (r.id) abrir(r.id); return r; })}>
+      {editar && <Boton variante="primary" icono="calculator" onClick={async () => { if (abiertaYa && !(await confirmarRecalculo(abiertaYa.nombre))) return;
+        void hacer(async () => { const r = await calcularQuincena(l.siguiente); if (r.id) abrir(r.id); return r; }); }}>
         {abiertaYa ? 'Recalcular' : 'Calcular'}
       </Boton>}
     </AccionesCabecera>) : null;

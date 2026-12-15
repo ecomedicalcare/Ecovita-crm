@@ -35,7 +35,7 @@ html[data-shell="v2"][data-glass="on"] :is(.ck-goo, .ck-card[role="search"]) {
 /* ── 2 · Tabla con el aspecto del CRM (ck-tablecard) ─────────────────────────────────────────── */
 .ck-lista { padding: 0; gap: 0; overflow: hidden; border-radius: var(--radius-lg); /* 16 px (Carlos, 11-dic) */ container: cklista / inline-size; }
 .ck-lista > .ck-lista__tools {
-  min-height: 0; padding: .8rem 1rem; border-bottom: 1px solid var(--ck-line);
+  min-height: 0; padding: 1rem; /* igual en los 4 lados (ESP-3, Carlos 15-dic-2026) */ border-bottom: 1px solid var(--ck-line);
   background: linear-gradient(180deg, var(--ck-soft), transparent);
 }
 .ck-lista > .ck-empty, .ck-lista > .eco-esqueleto { margin: 1rem; }

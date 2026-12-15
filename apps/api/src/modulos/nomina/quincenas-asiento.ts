@@ -1,4 +1,4 @@
-import { asientoQuincena, finQuincena, nombrePeriodo, type CuentaNomina, type Recibo, type TipoPeriodo } from '@ecovita/shared';
+import { asientoQuincena, finQuincena, nombrePeriodo, refCorrida, type CuentaNomina, type Recibo, type TipoPeriodo } from '@ecovita/shared';
 import { HttpError } from '@/lib/http';
 import { uno, type Cliente } from '@/lib/pg';
 import { cfgNum } from '../acceso/config';
@@ -39,7 +39,7 @@ export async function asentarQuincena(c: Cliente, run: { id: number; tipo: TipoP
   const total = Math.round(lineas.reduce((s, l) => s + l.debe, 0) * 100) / 100;
   const nombre = nombrePeriodo(run.tipo, quincena, run.anio, run.etiqueta);
   const desc = run.tipo === 'quincena' ? `Nómina de la ${nombre}` : `Nómina: ${nombre}`;
-  const ref = run.tipo === 'quincena' ? `nomina:${quincena}` : run.tipo === 'liquidacion' ? `nomina:liquidacion:${run.id}` : `nomina:${run.tipo}:${run.anio}`;
+  const ref = refCorrida(run);
   return nuevoAsiento(c, { numero: await siguienteNumero(diario.codigo, c), diario: diario.id, fecha, periodo: per.id, ref, desc, monto: total, uid },
     lineas.map((l) => ({ cuenta: cuenta(l.cuenta), debe: l.debe, haber: l.haber, desc: l.desc })));
 }

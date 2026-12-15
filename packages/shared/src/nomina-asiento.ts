@@ -44,3 +44,10 @@ export function asientoQuincena(recibos: readonly Recibo[], gasto: 'sueldos' | '
   // Un monto negativo (p. ej. el ISR devuelto en el ajuste del mes) pasa al otro lado
   return partes.filter(([, m]) => Math.abs(m) >= 0.005).map(([cuenta, m, desc]) => ({ cuenta, debe: m > 0 ? m : 0, haber: m < 0 ? -m : 0, desc }));
 }
+
+/**
+ * Referencia contable de una corrida: la misma en el asiento al aprobar y en cada pago (FIN-7, Carlos 15-dic-2026), así la
+ * regalía, la bonificación y la quincena del mismo día no se confunden.
+ */
+export const refCorrida = (r: { id: number; tipo: string; quincena: string; anio: number | null }) =>
+  r.tipo === 'quincena' ? `nomina:${r.quincena}` : r.tipo === 'liquidacion' ? `nomina:liquidacion:${r.id}` : `nomina:${r.tipo}:${r.anio}`;

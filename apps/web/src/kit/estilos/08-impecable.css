@@ -12,6 +12,8 @@
   .ck-iconbtn, [data-slot=button][data-size^=icon] { min-width: 48px; min-height: 48px; } .ck-fila:not(.is-cab) { min-height: 48px; } .ck-filas { --filas-chk: 3rem; } .ck-fila__chk { min-width: 48px; min-height: 48px; }
   .crm-sh__b { width: 36px; height: 36px; position: relative; }
   .crm-sh__b::after { content: ''; position: absolute; inset: -6px; } /* área de toque de 48 px sin agrandar el dibujo */
+  /* El nombre que se toca en una fila (ck-link) llega a 48 px de toque sin cambiar la fila (RES-005, Carlos 15-dic-2026) */
+  .ck-fila .ck-link { position: relative; } .ck-fila .ck-link::after { content: ''; position: absolute; inset: auto 0; top: 50%; height: max(100%, 48px); translate: 0 -50%; } /* 48 px con cualquier densidad */
 }
 
 /* 6 · Superficies del navegador con el acento del módulo (siguen a Personalizar) */

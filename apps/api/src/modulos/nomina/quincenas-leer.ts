@@ -61,14 +61,17 @@ const RECIBOS = `SELECT r.id::int, r.empleado_id::int AS "empleadoId", coalesce(
     r.avisos, coalesce(e.usuario_id = :uid, false) AS suyo, ${PAGO} AS pago
   FROM nomina.recibos r JOIN nomina.empleados e ON e.id = r.empleado_id`;
 
-export async function verQuincena(q: Quien, id: number, reporte?: Peticion): Promise<DetallePeriodo> {
+/** Lo que se imprimió, para la bitácora (BTN-005, Carlos 15-dic-2026). */
+const DOC_IMPRESO: Record<string, string> = { descargo: 'el recibo de descargo', dgt: 'la comunicación a Trabajo' };
+
+export async function verQuincena(q: Quien, id: number, reporte?: Peticion, doc?: string | null): Promise<DetallePeriodo> {
   const p = await uno<Fila>(`${BASE} WHERE p.id = :id`, { id });
   if (!p) throw new HttpError(404, 'Quincena no encontrada.', 'no_encontrado');
   // D5 (nom-9): quien solo ve Nómina recibe los totales de la corrida, sin recibos ni detalle por persona
   const detalle = veRecibos(q);
   if (reporte && !detalle) exigirDetalle(q, true);
   // nom-7: el reporte impreso lleva salarios: cada impresión queda en la bitácora
-  if (reporte) await registrarLog(q.uid, 'imprimir_corrida', 'nomina', `Imprimió el reporte de la ${nombrePeriodo(p.tipo, p.quincena, p.anio, p.etiqueta)}`, reporte, { referencia: id, estricto: true });
+  if (reporte) await registrarLog(q.uid, 'imprimir_corrida', 'nomina', `Imprimió ${DOC_IMPRESO[doc ?? ''] ?? 'el reporte'} de la ${nombrePeriodo(p.tipo, p.quincena, p.anio, p.etiqueta)}`, reporte, { referencia: id, estricto: true });
   const liquidacion = detalle && p.tipo === 'liquidacion' ? await detalleGuardado(p.id) : null;
   const especial = detalle && (p.tipo === 'regalia' || p.tipo === 'bonificacion') ? (await armarEspecial({ tipo: p.tipo, anio: p.anio!, quincena: p.quincena, utilidad: p.utilidad, fuente: p.fuente, nota: p.notaUtilidad })).detalle : null;
   const recibos = await sel<ReciboFila>(`${RECIBOS} WHERE r.periodo_id = :id ORDER BY e.apellidos, e.nombres`, { id, uid: q.uid });

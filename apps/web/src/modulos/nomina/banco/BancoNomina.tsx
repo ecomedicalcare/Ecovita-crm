@@ -44,7 +44,7 @@ export function BancoNomina() {
             onChange={(x) => setC({ ...c, cuentaEmpresa: x.target.value.replace(/[^0-9-]/g, '') })} /></CampoControl>
       </div>
       {c.banco !== 'propio' && <p className="ck-tag ck-tag--info m-0 self-start whitespace-normal">
-        Formato de fábrica por confirmar: compárelo con la plantilla que le dé {NOMBRE_BANCO[c.banco]}. Si algo no coincide, use «Copiar y ajustar».</p>}
+        Formato de fábrica por confirmar: compáralo con la plantilla que te dé {NOMBRE_BANCO[c.banco]}. Si algo no coincide, usa «Copiar y ajustar».</p>}
       {propioSinHacer
         ? <p className={APOYO}>Confeccione el formato con las columnas que pide su banco.</p>
         : f && <div className="flex min-w-0 flex-col gap-2">

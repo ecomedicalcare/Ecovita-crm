@@ -1,4 +1,4 @@
-import { nombrePeriodo, pagarRecibosSchema, type PagarRecibos, type TipoPeriodo } from '@ecovita/shared';
+import { nombrePeriodo, pagarRecibosSchema, refCorrida, type PagarRecibos, type TipoPeriodo } from '@ecovita/shared';
 import { HttpError } from '@/lib/http';
 import { ej, sel, tx, uno, type Cliente } from '@/lib/pg';
 import type { Peticion } from '../acceso/registro';
@@ -41,7 +41,7 @@ export function montosPago(netos: readonly number[], forma: PagarRecibos['forma'
 async function asentarPago(
   c: Cliente,
   a: {
-    quincena: string;
+    ref: string;
     fecha: string;
     total: number;
     impuesto: number;
@@ -87,7 +87,7 @@ async function asentarPago(
       diario: diario!.id,
       fecha: a.fecha,
       periodo: per.id,
-      ref: `nomina:${a.quincena}`,
+      ref: a.ref,
       desc,
       monto: sale,
       uid: a.uid,
@@ -140,7 +140,7 @@ export async function pagarRecibos(q: Quien, i: unknown, p: Peticion) {
     let asiento: number | null = null;
     if (total > 0) {
       asiento = await asentarPago(c, {
-        quincena: per.quincena,
+        ref: refCorrida(per),
         fecha: d.fecha,
         total,
         impuesto,

@@ -23,7 +23,7 @@ export function ModalPlantilla({ tipo, base, onCerrar, onListo }: {
   const poner = (x: Partial<Plantilla>) => { setF({ ...f, ...x }); setErr(null); };
   const listo = () => {
     const r = plantillaArchivoSchema.safeParse(f);
-    if (!r.success) { setErr(r.error.issues[0]?.message ?? 'Revise el formato.'); return; }
+    if (!r.success) { setErr(r.error.issues[0]?.message ?? 'Revisa el formato.'); return; }
     onListo(r.data);
   };
   const fijo = f.tipo === 'fijo';
