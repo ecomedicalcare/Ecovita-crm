@@ -30,7 +30,7 @@ export function Categoria({ c }: { c: SugerenciaCategoria | undefined }) {
         ventas del {dia(c.desde)} al {dia(c.hasta)}, corresponde: <b>{nombre(c.sugerida)}</b>.
       </p>
       {c.cambia ? (
-        <div className="flex flex-wrap items-center gap-3">
+        <div className="flex flex-wrap items-center gap-2">
           <span className="ck-tag ck-tag--warn"><Icono n="circle-alert" /> La categoría cambió</span>
           {c.puedeConfirmar ? <Boton variante="primary" tamano="sm" icono="badge-check" ocupado={ocupado} onClick={() => void confirmarla()}>Confirmar {nombre(c.sugerida).toLowerCase()}</Boton>
             : <span className={APOYO}>La confirma quien aprueba la nómina.</span>}

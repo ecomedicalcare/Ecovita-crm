@@ -30,7 +30,7 @@ export function Conceptos({ editar }: { editar: boolean }) {
                 <small>{c.sistema ? 'Del sistema' : 'Propio'}{!c.manual && ' · lo calcula la nómina'}{!c.activo && ' · desactivado'}</small></div>
               <Celda etiqueta="Tipo">{c.tipo === 'ingreso' ? 'Ingreso' : 'Descuento'}</Celda>
               <Celda etiqueta="Reglas de ley">{c.tipo === 'ingreso'
-                ? <span className="flex flex-wrap gap-1"><Si v={c.cotiza_tss} t="TSS" /><Si v={c.grava_isr} t="ISR" /><Si v={c.regalia} t="Regalía" />
+                ? <span className="flex flex-wrap gap-2"><Si v={c.cotiza_tss} t="TSS" /><Si v={c.grava_isr} t="ISR" /><Si v={c.regalia} t="Regalía" />
                   {!c.cotiza_tss && !c.grava_isr && !c.regalia && <span className="text-muted-foreground">Exento</span>}</span>
                 : <span>{nombreDe(BASES_LEGALES, c.base_legal ?? '')}</span>}</Celda>
               <Celda etiqueta="Cuenta contable">{c.cuenta ?? <span className="text-muted-foreground">Sin cuenta</span>}</Celda>

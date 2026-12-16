@@ -51,7 +51,7 @@ export function ModalFormato({ base, onCerrar, onListo }: { base: FormatoBanco |
         <Columnas titulo="Línea de totales" ayuda="Opcional: una línea al final con la cantidad y el total." lote fijo={fijo} cols={f.pie} onCambiar={(pie) => poner({ pie })} />
         <div className="flex min-w-0 flex-col gap-2">
           <p className={APOYO}>Vista previa con dos empleados ficticios{fijo ? ' (cada «·» es un espacio)' : ''}:</p>
-          <pre className="ck-card m-0 overflow-x-auto p-4 font-mono text-xs leading-relaxed">{vistaPrevia(f)}</pre>
+          <pre className="m-0 overflow-x-auto rounded-md bg-muted p-4 font-mono text-xs leading-relaxed">{vistaPrevia(f)}</pre>
         </div>
         {err && <p className="ck-tag ck-tag--danger m-0 self-start" role="alert">{err}</p>}
       </form>

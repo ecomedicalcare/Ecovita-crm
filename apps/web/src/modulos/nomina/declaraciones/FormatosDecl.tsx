@@ -40,7 +40,7 @@ export function FormatosDecl() {
         {FORMATOS_DECL.map((t) => {
           const propio = c.formatos[t];
           return (
-            <li key={t} className="ck-card flex min-w-0 flex-wrap items-center gap-2 p-2">
+            <li key={t} className="flex min-w-0 flex-wrap items-center gap-2 rounded-md bg-muted p-4">
               <div className="flex min-w-0 flex-1 flex-col gap-2"><b>{NOMBRE_DECL[t]}</b>
                 <span className={`ck-tag ${propio ? 'ck-tag--ok' : 'ck-tag--info'} m-0 self-start whitespace-normal`}>{propio ? `Ajustado: ${propio.nombre}` : 'De fábrica, por confirmar'}</span></div>
               {d.editar && <div className="flex flex-wrap gap-2">
@@ -63,7 +63,7 @@ export function FormatosDecl() {
           </CampoControl>))}
       </div>
       {d.editar && <div className="flex flex-wrap justify-end gap-2">
-        <Boton variante="primary" icono="check" ocupado={ocupado} onClick={() => void guardar()}>Guardar</Boton>
+        <Boton icono="check" ocupado={ocupado} onClick={() => void guardar()}>Guardar formatos</Boton>
       </div>}
       <ModalPlantilla tipo={editar?.tipo ?? null} base={editar?.base ?? null} onCerrar={() => setEditar(null)}
         onListo={(p) => { if (editar) ponerF(editar.tipo, p); setEditar(null); }} />

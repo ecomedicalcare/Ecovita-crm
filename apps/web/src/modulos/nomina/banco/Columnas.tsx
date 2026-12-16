@@ -25,7 +25,7 @@ export function Columnas<C extends Col>({ titulo, ayuda, lote, fijo, cols, onCam
       <legend className={TITULO}>{titulo}</legend>
       <p className={APOYO}>{ayuda}</p>
       {cols.map((k, i) => (
-        <div key={i} className="ck-card flex min-w-0 flex-wrap items-end gap-2 p-2">
+        <div key={i} className="flex min-w-0 flex-wrap items-end gap-2 rounded-md bg-muted p-4">
           <CampoControl etiqueta={`Columna ${i + 1}`}>
             <select className="ck-select" value={k.campo} onChange={(x) => poner(i, { campo: x.target.value } as Partial<C>)}>
               {campos.map(([v, t]) => <option key={v} value={v}>{t}</option>)}
