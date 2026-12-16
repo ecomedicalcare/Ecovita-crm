@@ -52,7 +52,7 @@ export function Declaraciones() {
               {d.proxima.dias < 0 ? ` (venció hace ${-d.proxima.dias} día${d.proxima.dias === -1 ? '' : 's'})` : d.proxima.dias === 0 ? ' (hoy)' : ` (en ${d.proxima.dias} día${d.proxima.dias === 1 ? '' : 's'})`}
             </p>
           ) : <p className={APOYO}>Todo lo de este período está presentado y pagado.</p>}
-          <p className={APOYO}>Los formatos de la TSS y del SIRLA son de fábrica y están por confirmar: ajústalos en Parámetros con el instructivo vigente. El IR-3 no lleva archivo: la DGII toma el detalle del archivo de la TSS.</p>
+          <p className={APOYO}>Los formatos de la TSS y del SIRLA son de fábrica y están por confirmar: ajústalos en Configuraciones › Nómina y personal › Banco y declaraciones con el instructivo vigente. El IR-3 no lleva archivo: la DGII toma el detalle del archivo de la TSS.</p>
         </div>
         <Tabla etiqueta="Declaraciones del período" cols={COLS} cabeceras={['Declaración', 'Vence', { texto: 'Empleados', num: true },
           { texto: 'Monto', num: true }, 'Estado']}>

@@ -21,6 +21,8 @@ export function cfgPuede(q: Quien, tab: string): boolean {
   if ((CFG_SOLO_SUPER as readonly string[]).includes(tab)) return false;
   // Bitácora = «Ver logs» del CRM: la ve quien tenga «Ver el registro de actividad»
   if (tab === 'bitacora') return tiene(q, 'puede_ver_logs');
+  // cfg-nom (C5): las secciones de Nómina las ve quien ve Nómina; cambiar sigue pidiendo el permiso de cada pantalla
+  if (tab.startsWith('nomina_') || tab.startsWith('ponche_')) return tiene(q, 'puede_ver_nomina');
   if (!tiene(q, 'puede_configurar_sistema')) return false;
   // Metas del panel (Dashboard dash-6): con «Configurar sistema», sin permiso propio
   if (tab === 'metas') return true;

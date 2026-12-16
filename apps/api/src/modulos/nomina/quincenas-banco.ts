@@ -37,7 +37,7 @@ export async function exportarBanco(q: Quien, id: number, p: Peticion): Promise<
   if (!cfg)
     throw new HttpError(
       409,
-      'Primero elige el banco de la clínica en Nómina › Parámetros › Banco de la nómina.',
+      'Primero elige el banco de la clínica en Configuraciones › Nómina y personal › Banco y declaraciones.',
       'banco',
     );
   const per = await uno<{ quincena: string; estado: string; tipo: TipoPeriodo; anio: number | null; etiqueta: string | null; aprobo: number | null }>(

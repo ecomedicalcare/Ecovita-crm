@@ -75,6 +75,16 @@ export const AREAS_CFG: readonly AreaCfg[] = [
     S('ecf', 'facturacion_electronica', 'Facturación electrónica', 'shield-check', '#7c3aed', 'Asistente para configurar el e-CF (directo DGII o proveedor), verificarlo y activarlo', { migrada: true }),
     S('contabilidad', 'contabilidad', 'Contabilidad', 'calculator', '#9333ea', 'Diarios y cuentas de los asientos automáticos, cierre del año y Gasto Express con IA', { migrada: true }),
   ] },
+  // cfg-nom (Carlos 16-dic-2026): todo lo que se configura de Nómina y del ponche vive aquí; cada sección con el permiso de Nómina
+  { clave: 'nomina', k: 'cfg_nomina', titulo: 'Nómina y personal', icono: 'banknote', color: '#0f766e', desc: 'Reglas de ley, conceptos, estructura, banco y ponche', secciones: [
+    S('ley', 'nomina_ley', 'Reglas de ley', 'scale', '#0f766e', 'TSS, ISR con su escala y salario mínimo según el tamaño de la empresa', { migrada: true }),
+    S('conceptos', 'nomina_conceptos', 'Conceptos', 'list-checks', '#0891b2', 'Ingresos y descuentos de la nómina con su cuenta contable', { migrada: true }),
+    S('estructura', 'nomina_estructura', 'Estructura', 'folder-tree', '#4f46e5', 'Departamentos, cargos con su escala salarial y centros de costo', { migrada: true }),
+    S('banco', 'nomina_banco', 'Banco y declaraciones', 'landmark', '#059669', 'Formato del archivo del banco y de las declaraciones a la TSS y la DGII', { migrada: true }),
+    S('turnos', 'ponche_turnos', 'Ponche: turnos y sedes', 'clock', '#2563eb', 'Turnos de trabajo y la ubicación de cada sede para marcar con el teléfono', { migrada: true }),
+    S('ponche', 'ponche_reglas', 'Ponche: reglas', 'timer', '#d97706', 'Tolerancias, tardanzas, horas extra y kiosco', { migrada: true }),
+    S('relojes', 'ponche_relojes', 'Relojes', 'fingerprint', '#7c3aed', 'Relojes de ponche, su conexión y el código de cada persona', { migrada: true }),
+  ] },
   { clave: 'inteligencia', k: 'cfg_inteligencia', titulo: 'Inteligencia', icono: 'sparkles', color: '#7c3aed', desc: 'IA y APIs + Asistente Eco',
     espera: 'Se define cuando se desarrolle Eco IA (docs/plan-asistente-ia.md): ahí se sabrá qué ajustes exactos lleva.', secciones: [
     S('ia', 'ia', 'IA y APIs', 'sparkles', '#7c3aed', 'Proveedor de IA, claves y qué módulos la usan'),

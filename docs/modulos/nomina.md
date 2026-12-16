@@ -401,8 +401,28 @@ Esta ficha es la lista de lo que Carlos aprobó; nada de ella puede faltar al ce
   `ponche-quitar-turno.test.ts`). Se probó simulando un Hikvision (multipart con foto), un Dahua (JSON), un latido y
   una llave mala, más la campana con un ZKTeco callado.
 
+## hon-1a · Honorarios › Acuerdos (16-dic-2026, propuesta `docs/propuesta-hon1.md`, H1–H12 aprobadas)
+- Pestaña **Honorarios** (solo con `puede_ver_honorarios`) con `Alternar` Acuerdos · Simulador (el simulador llega en
+  hon-1b). Tarjetas: con acuerdo propio, con la tabla de la clínica, no cobran y reglas vigentes.
+- **Tabla de la clínica:** reglas por todo, especialidad, familia o servicio; rol (realiza, informa, asiste); modelo
+  porcentaje, fijo por estudio o fijo más porcentaje; «Descontar insumos».
+- **Médicos:** acuerdo por médico (cobra o no, persona física o sociedad con RNC, mínimo garantizado al mes, comprobante
+  propio, escalonado por volumen hasta 5 tramos, ARS a las que factura él mismo) y **excepciones** por familia o servicio.
+- Gana la regla más precisa (7 niveles, `reglaAplicable` en shared). Cada cambio es una versión «desde» una fecha: el
+  mismo día corrige, otra fecha cierra la anterior el día antes; nada hacia atrás. Historial por médico y de la clínica.
+- Permiso nuevo `puede_gestionar_honorarios` (fuera de la plantilla de admin). Bitácora con antes y después.
+- Migración **116** (`nomina.honorario_acuerdos`, `nomina.honorario_reglas`). Pruebas: shared 13, API 8.
+
+## cfg-nom · La configuración pasa a Configuraciones (16-dic-2026, `docs/propuesta-cfg-nomina.md`, C1–C7 aprobadas)
+- Área nueva **Configuraciones › Nómina y personal** con 7 secciones: Reglas de ley, Conceptos, Estructura, Banco y
+  declaraciones, Ponche: turnos y sedes, Ponche: reglas y Relojes. Son las mismas pantallas, con sus permisos.
+- En Nómina se quitaron las pestañas **Parámetros** y **Estructura**; Ponche › Horarios queda con «Quién trabaja
+  cuándo». Botón **«Configurar»** en el encabezado. `?pestana=parametros|estructura` lleva a su sección. Entra a esa área
+  quien ve Configuración o quien ve Nómina. La campana del reloj callado abre Configuraciones › Relojes.
+- Lo que en esta ficha dice «Parámetros › …» o «pestaña Estructura» hoy está en Configuraciones › Nómina y personal.
+
 ## Pendiente de datos de Carlos
-- Tabla actual de acuerdos de honorarios (antes de hon-1).
+- Tabla actual de acuerdos de honorarios (hon-1 se hizo con datos ficticios; se cargan cuando la envíe).
 - Médicos que facturan directo a la ARS (antes de hon-2).
 - Modelo del reloj ZKTeco, con ADMS y de preferencia HTTPS (antes de pon-3).
 

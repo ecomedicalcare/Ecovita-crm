@@ -5,7 +5,7 @@ export const runtime = 'nodejs';
 
 /**
  * /iclock/:ruta (llega aquí por el rewrite de next.config) — relojes ADMS de ZKTeco y compatibles (pon-3a). Pública a
- * propósito: el reloj no tiene sesión; se reconoce por su número de serie registrado en Parámetros › Relojes y su IP.
+ * propósito: el reloj no tiene sesión; se reconoce por su número de serie registrado en Configuraciones › Nómina y personal › Relojes y su IP.
  */
 type C = { params: Promise<{ ruta: string }> };
 const manejar = async (req: Request, ctx: C) => {

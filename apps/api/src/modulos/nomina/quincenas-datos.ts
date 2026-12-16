@@ -29,7 +29,7 @@ export async function parametrosA(q: string): Promise<{ p: ParametrosCalculo; av
   const ref = pct('tss_salario_referencia');
   const avisos: AvisoRecibo[] = [];
   const faltan = OBLIGATORIOS.filter((k) => v(k) === null);
-  if (faltan.length) avisos.push({ clave: 'parametro_falta', texto: `Faltan parámetros de ley para esta fecha: ${faltan.join(', ')}. Cárgalos en Parámetros.`, bloquea: true });
+  if (faltan.length) avisos.push({ clave: 'parametro_falta', texto: `Faltan parámetros de ley para esta fecha: ${faltan.join(', ')}. Cárgalos en Configuraciones › Nómina y personal › Reglas de ley.`, bloquea: true });
   const min = categoria ? `salario_minimo_${categoria.categoria}` : null;
   const prensa = [...USADOS, ...(min ? [min] : [])].filter((k) => fila(k)?.verificacion === 'prensa');
   if (prensa.length) avisos.push({ clave: 'parametro_por_confirmar', texto: `Valores tomados de la prensa, por confirmar con el documento oficial: ${prensa.join(', ')}.`, bloquea: false });
