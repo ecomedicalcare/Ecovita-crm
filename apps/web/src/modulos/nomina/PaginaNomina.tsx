@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { tienePermiso, type EmpleadoNomFila, type FiltrosEmpleadosNom } from '@ecovita/shared';
 import { FranjaResumen, Icono, PestanasGoo, Vacio } from '@/kit';
@@ -50,15 +50,24 @@ export function PaginaNomina() {
   const editar = perm('puede_calcular_nomina');
   const permisos = { editar, aprobar: perm('puede_aprobar_nomina'), pagar: perm('puede_pagar_nomina') };
   const [f, setF] = useVista('nomina', INICIAL);
-  // pon-4b: la campana abre Nómina › Ponche con «?pestana=ponche»; el parámetro se quita al usarlo
+  // pon-4b: la campana abre Nómina › Ponche con «?pestana=ponche». BTN-006: la pestaña queda en la dirección, así que al
+  // recargar se vuelve a la misma. `ultimo` distingue un cambio de la dirección (se adopta) de un cambio de pestaña (se escribe).
   const [sp, setSp] = useSearchParams();
+  const ultimo = useRef<string | null | undefined>(undefined);
   useEffect(() => {
     const p = sp.get('pestana');
-    if (!p) return;
-    if (PESTANAS.some((x) => x.valor === p)) setF((a) => ({ ...a, pestana: p as Pestana }));
-    sp.delete('pestana');
-    setSp(sp, { replace: true });
-  }, [sp, setSp, setF]);
+    if (p !== ultimo.current && p && PESTANAS.some((x) => x.valor === p)) {
+      ultimo.current = p;
+      if (p !== f.pestana) setF((a) => ({ ...a, pestana: p as Pestana }));
+      return;
+    }
+    const quiere = f.pestana === 'empleados' ? null : f.pestana;
+    ultimo.current = quiere;
+    if (p === quiere) return;
+    const n = new URLSearchParams(sp);
+    if (quiere) n.set('pestana', quiere); else n.delete('pestana');
+    setSp(n, { replace: true });
+  }, [f.pestana, sp, setSp, setF]);
   const poner = useCallback((x: Partial<FiltrosEmpleadosNom>) => setF((a) => ({ ...a, p: 1, pestana: 'empleados', ...x })), [setF]);
   const { datos: r, error } = useConsulta(CLAVE_RESUMEN, resumen);
   const { datos: par, error: errPar } = useConsulta(CLAVE_PARAMETROS, parametros);

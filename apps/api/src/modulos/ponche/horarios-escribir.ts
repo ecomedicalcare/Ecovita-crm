@@ -4,6 +4,7 @@ import { ej, tx, uno } from '@/lib/pg';
 import type { Peticion } from '../acceso/registro';
 import { registrarLog } from '../perfil/registro';
 import { duplicado, exigir, idDe, validar, type Quien } from '../nomina/comun';
+import { ahoraRD } from './comun';
 
 /** Escrituras de Ponche › Horarios (pon-1): solo con puede_gestionar_ponche y siempre a la bitácora. */
 const M = 'ponche';
@@ -79,4 +80,30 @@ export async function guardarConfig(q: Quien, i: unknown, p: Peticion) {
     WHERE id = 1`, { ...c, u: q.uid });
   await registrarLog(q.uid, 'reglas', M, 'Reglas del ponche guardadas', p, { nuevos: c });
   return { mensaje: 'Reglas guardadas.' };
+}
+
+/**
+ * BTN-004: «Quitar turno». Si tiene uno que empieza después de hoy, se borra ese y vuelve a regir el de antes sin fecha de
+ * fin. Si no, el vigente termina hoy (o se borra si empieza hoy o después), así las marcas de hoy conservan su turno.
+ */
+export async function quitarTurno(q: Quien, i: unknown, p: Peticion) {
+  exigirPonche(q);
+  const e = idDe((i as { empleado_id?: unknown } | null)?.empleado_id, 'empleado_id');
+  const hoy = ahoraRD().fecha;
+  const r = { e, h: hoy, u: q.uid };
+  const mensaje = await tx(async (c) => {
+    const fut = await uno<{ desde: string }>(`SELECT to_char(min(desde), 'YYYY-MM-DD') AS desde FROM nomina.empleado_turnos
+      WHERE empleado_id = :e AND deleted_at IS NULL AND desde > :h::date`, r, c);
+    if (fut?.desde) {
+      await ej(`UPDATE nomina.empleado_turnos SET deleted_at = now(), deleted_by = :u WHERE empleado_id = :e AND deleted_at IS NULL AND desde > :h::date`, r, c);
+      await ej(`UPDATE nomina.empleado_turnos SET hasta = NULL WHERE empleado_id = :e AND deleted_at IS NULL AND hasta = :f::date - 1`, { ...r, f: fut.desde }, c);
+      return 'Se quitó el turno que iba a empezar; sigue con el de hoy.';
+    }
+    const n = await ej(`UPDATE nomina.empleado_turnos SET deleted_at = now(), deleted_by = :u WHERE empleado_id = :e AND deleted_at IS NULL AND desde >= :h::date`, r, c);
+    const m = await ej(`UPDATE nomina.empleado_turnos SET hasta = :h::date WHERE empleado_id = :e AND deleted_at IS NULL AND (hasta IS NULL OR hasta > :h::date)`, r, c);
+    if (!n && !m) throw new HttpError(404, 'No tiene un turno que quitar.', 'empleado_id');
+    return n ? 'Turno quitado.' : 'El turno termina hoy; desde mañana queda sin turno.';
+  });
+  await registrarLog(q.uid, 'quitar_turno', M, `Turno quitado: empleado ${e}. ${mensaje}`, p, { referencia: e });
+  return { mensaje };
 }

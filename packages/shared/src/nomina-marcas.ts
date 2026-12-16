@@ -106,6 +106,8 @@ export interface AjusteFila {
 export interface DispositivoFila { id: number; empleado_id: number; nombre: string; equipo: string | null; creado_en: string }
 export interface HoyFila {
   empleado_id: number; nombre: string; turno: string | null; entrada: string | null; salida: string | null; estado: EstadoDia; tarde_min: number;
+  /** BTN-009: médico sin turno, que sigue su horario de la Agenda */
+  medico: boolean;
   marcas: { tipo: TipoMarca; hora: string }[];
 }
 export interface DatosHoy {

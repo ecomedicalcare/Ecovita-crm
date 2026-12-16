@@ -17,6 +17,7 @@ async function escribir<T = Respuesta>(accion: string, cuerpo: unknown): Promise
 export const guardarTurno = (t: TurnoEntrada) => escribir('turno', t);
 export const borrarTurno = (id: number) => escribir('borrar-turno', { id });
 export const asignarTurno = (a: AsignarTurno) => escribir('asignar', a);
+export const quitarTurno = (empleado_id: number) => escribir('quitar-turno', { empleado_id });
 export const guardarSede = (s: { id: number; lat: number; lng: number; radio_m: number }) => escribir('sede', s);
 export const guardarReglas = (c: ConfigPonche) => escribir('reglas', c);
 

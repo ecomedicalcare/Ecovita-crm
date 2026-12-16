@@ -111,7 +111,7 @@ export function Relojes() {
       </Bloque>
       <ModalReloj r={editar} onCerrar={() => setEditar(null)} />
       <ModalArchivoReloj r={archivo} onCerrar={() => setArchivo(null)} />
-      {llave && <LlaveReloj abierto titulo={`Llave nueva de ${llave.reloj.nombre}`} llave={llave.llave} onCerrar={() => setLlave(null)} />}
+      {llave && <LlaveReloj abierto titulo={`Llave nueva de ${llave.reloj.nombre}`} llave={llave.llave} conexion={llave.reloj.conexion} onCerrar={() => setLlave(null)} />}
     </section>
   );
 }

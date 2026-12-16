@@ -18,7 +18,12 @@ import { fotoReducida, ubicacion } from './sensores';
  * dentro de la geocerca de su sede. Solo muestra los botones que tocan ahora. Sin internet, la marca espera en el teléfono.
  */
 const ICONO: Record<TipoMarca, string> = { entrada: 'log-in', almuerzo: 'coffee', regreso: 'undo-2', salida: 'log-out' };
-const hora = (h: string) => new Date(`${h}:00`).toLocaleTimeString('es-DO', { hour: 'numeric', minute: '2-digit' });
+// BTN-007: las marcas de ayer llevan el día, para no confundirlas con las de hoy
+const hora = (h: string) => {
+  const d = new Date(`${h}:00`);
+  const t = d.toLocaleTimeString('es-DO', { hour: 'numeric', minute: '2-digit' });
+  return d.toDateString() === new Date().toDateString() ? t : `${d.toLocaleDateString('es-DO', { weekday: 'short', day: 'numeric' })}, ${t}`;
+};
 
 export function PaginaPonchar() {
   const { datos: d, error } = useConsulta(CLAVE_MIO, mio);

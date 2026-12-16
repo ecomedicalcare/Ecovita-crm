@@ -13,6 +13,8 @@ const PUBLICAS = new Set([
   'archivos/img',
   // pon-3a: relojes de ponche; el ADMS se reconoce por su serie e IP y la API por la llave del reloj
   'reloj/iclock/[ruta]', 'reloj/marcas',
+  // pon-3b: eventos HTTP (Hikvision, Dahua…) con la llave del reloj en la cabecera o en la dirección
+  'reloj/eventos', 'reloj/eventos/[llave]',
   'cron/agenda', 'cron/padron', 'health', 'tv', 'dashboard/tv',
 ]);
 const GUARDAS = /\b(conAuth|rutaPerfil|rutaAdmin|soloSuperadmin)\s*[(<]/;

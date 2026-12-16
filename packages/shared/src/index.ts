@@ -113,6 +113,7 @@ export * from './nomina-marcas.js';
 export * from './nomina-kiosco.js';
 export * from './nomina-asistencia.js';
 export * from './nomina-relojes.js';
+export * from './nomina-eventos.js';
 export * from './nomina-reportes.js';
 export * from './nomina-volante.js';
 export * from './nomina-banco.js';
