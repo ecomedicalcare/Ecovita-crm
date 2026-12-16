@@ -296,6 +296,34 @@ Esta ficha es la lista de lo que Carlos aprobó; nada de ella puede faltar al ce
   errados bloquean a esa persona 15 minutos y cada error queda en la bitácora. RR. HH. lo borra en Ponche › Horarios.
 - **Migración 113:** columnas del PIN en `nomina.empleados`. **Pruebas:** API 6 (`ponche-kiosco.test.ts`) y shared 1.
 
+## pon-4a · Ponche: asistencia, horas extra y cierre (16-dic-2026, propuesta §5 A1–A10, «Apruebo lo recomendado»)
+- **Las marcas no se tocan:** el cálculo solo lee marcas y turnos (la marca reemplazada por una corrección aprobada no cuenta).
+  Motor puro en `packages/shared/src/nomina-asistencia.ts`; minutos de Santo Domingo (UTC−4 todo el año).
+- **A1 Jornada:** entrada → salida menos el almuerzo real; la que cruza la medianoche es del día en que empezó.
+- **A2 Tardanza:** minutos pasada la entrada más la tolerancia (igual que Ponche › Hoy). Se registra y se ve en el cierre; solo
+  se descuenta si se enciende «Descontar tardanzas» en Parámetros › Reglas del ponche (apagado por defecto).
+- **A3 Falta:** día de turno sin marcas, sin ausencia aprobada ni feriado. Va como permiso sin goce de 8 h (un día de salario,
+  diario ÷ 8 × 8) **pendiente** en Ausencias, para que baje el salario de la TSS y el ISR como cualquier permiso sin goce.
+- **A4 Incompleta:** entrada sin salida o almuerzo sin regreso: frena el cierre hasta que se corrija.
+- **A5 Horas extra:** por semana de lunes a domingo sobre la jornada semanal (44 h); hasta la hora 68 al 35 % y luego al
+  100 %; la hora vale el diario ÷ 8 (diario = mensual ÷ 23.83) y se paga completa con su recargo. La semana es del cierre que
+  tiene su domingo (la que termina en la quincena siguiente se cuenta allá).
+- **A6 Nocturno:** solo el recargo (15 %) sobre la hora, aparte y sin multiplicarse con el de horas extra. Concepto nuevo «Recargo nocturno».
+- **A7 Feriado o descanso trabajado:** el recargo de feriado (100 %) sobre la hora; esas horas no suman a la semana (no se pagan
+  dos veces). Concepto nuevo «Feriado o descanso trabajado». Ambos por confirmar en el Código (todo es parámetro).
+- **A8 Tope trimestral:** aviso al 80 % y al llegar a las 80 h extra del trimestre, en Ponche › Hoy y en el cierre. No bloquea.
+- **A9 Cierre:** Nómina › Ponche › Cierre, por quincena, una fila por persona (días, tardanzas, faltas, extra 35/100,
+  nocturnas, feriado o descanso). El corte se elige (hasta ayer o el fin de la quincena); el cierre siguiente empieza al día
+  siguiente del corte si es de la quincena inmediatamente anterior. No cierra con jornadas incompletas, correcciones pendientes,
+  marcas sin internet sin revisar, alguien sin salario o la quincena ya aprobada. Al cerrar crea las novedades y ausencias
+  **pendientes**. **Calcular la quincena se frena** mientras quien tiene turno no tenga su asistencia cerrada. Reabrir (solo el
+  cierre más reciente, con motivo) quita solo lo pendiente; lo ya aprobado se resta en el cierre siguiente (no se paga dos veces).
+  Cierra y reabre quien tiene `puede_gestionar_ponche`; lo ve quien ve Nómina (solo horas y días, sin montos).
+- **A10 Quién cuenta:** solo los días con turno asignado; los honorarios y el médico sin turno no generan extra ni faltas.
+- **Migración 114** (`descontar_tardanzas`, 2 conceptos, `nomina.asistencia_cierres`, `cierre_asistencia_id` en novedades y
+  ausencias). **Pruebas:** shared 7 (`nomina-asistencia.test.ts`) y API 6 (`ponche-cierre.test.ts`).
+- **Sigue pon-4b:** avisos en la campana (A11), «En el centro desde…» en la Agenda y el reporte CSV (A12).
+
 ## Pendiente de datos de Carlos
 - Tabla actual de acuerdos de honorarios (antes de hon-1).
 - Médicos que facturan directo a la ARS (antes de hon-2).

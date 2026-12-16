@@ -14,6 +14,7 @@ import { armarQuincena, type QuincenaArmada } from './quincenas-datos';
 import { asentarQuincena, desasentarQuincena } from './quincenas-asiento';
 import { armarEspecial, type PeriodoEspecial } from './especiales-datos';
 import { armarLiquidacion, bajaPorLiquidacion } from './liquidacion-datos';
+import { frenoAsistencia } from '../ponche/cierre-datos';
 
 /**
  * Calcular, aprobar y reabrir una quincena (nom-3, D1–D8 aprobadas por Carlos el 13-dic-2026).
@@ -85,6 +86,9 @@ export async function calcularQuincena(q: Quien, i: Record<string, unknown>, p: 
   const r = await tx(async (c) => {
     await candadoQuincenas(c);
     if (await posteriorAprobada(c, quincena)) throw new HttpError(409, 'Hay una quincena posterior aprobada: no se calcula una anterior.', 'quincena');
+    // pon-4a (A9): sin la asistencia cerrada de quien tiene turno no se calcula
+    const asis = await frenoAsistencia(quincena, c);
+    if (asis) throw new HttpError(409, asis, 'asistencia');
     await ej(`INSERT INTO nomina.periodos (quincena) VALUES (:quincena::date) ON CONFLICT (quincena) WHERE tipo = 'quincena' DO NOTHING`, { quincena }, c);
     const per = await uno<Per>(`SELECT ${COLS} FROM nomina.periodos WHERE quincena = :quincena::date AND tipo = 'quincena' FOR UPDATE`, { quincena }, c);
     if (per!.estado !== 'calculada') throw new HttpError(409, 'Esta quincena ya está aprobada: para cambiarla, reábrela con una nota.', 'estado');

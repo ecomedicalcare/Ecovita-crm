@@ -70,6 +70,8 @@ export const configPoncheSchema = z.object({
   recargo_extra2: pct(300),
   tope_trimestre: z.number().int().min(0).max(500),
   recargo_feriado: pct(300),
+  /** pon-4a (A2): la tardanza se registra y avisa; solo se descuenta si se enciende esto. */
+  descontar_tardanzas: z.boolean().default(false),
 }).refine((c) => c.horas_tramo1 > c.horas_semana, { path: ['horas_tramo1'], message: 'El segundo tramo empieza después de la jornada semanal.' });
 export type ConfigPonche = z.infer<typeof configPoncheSchema>;
 

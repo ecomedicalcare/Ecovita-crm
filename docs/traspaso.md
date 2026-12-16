@@ -881,6 +881,10 @@ Para retomar, decirle a la IA: «lee `docs/traspaso.md`, revisa `git log` de `ma
 abiertos, y continúa donde quedó». Con eso basta: la rama y el PR guardan el código; este archivo, el contexto.
 
 ### En curso
+- **pon-4a Ponche: asistencia y cierre (16-dic, esta cuenta):** Carlos aprobó §5 A1–A12 («Apruebo lo recomendado»).
+  Construida en `modulo/pon-4a` (sale de `modulo/pon-4`, que trae la propuesta), migración 114: Ponche › Cierre por quincena,
+  horas extra por semana, nocturno, feriado o descanso, faltas y tardanzas como propuestas pendientes; calcular la quincena
+  se frena sin el cierre; aviso del tope trimestral en Hoy. Sigue pon-4b (campana, Agenda y reporte CSV).
 - **nom-9 Reportes y cierre de Nómina (15-dic, esta cuenta):** construida en `modulo/nom-9` con la auditoría de cierre y lo
   que Carlos aprobó de ella (D5 en toda Nómina, frenos de cierre, INFOTEP de la bonificación, separación de funciones);
   Fusionada en `main` (#444).

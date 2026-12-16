@@ -59,3 +59,26 @@ red de la sesión); según fuentes secundarias, **por confirmar con el texto ofi
 
 Por eso **todos los porcentajes, horarios y topes son parámetros** (`nomina.ponche_config`), no valores fijos en el código.
 - Modelo del reloj (antes de pon-3).
+
+## 5. Propuesta de pon-4 · Asistencia, horas extra y cierre (16-dic-2026, por aprobar)
+Lo que ya está aprobado (D10, D11, D13, D14) llevado a reglas concretas. Las marcas nunca se tocan: pon-4 solo **lee**
+las marcas y los turnos, calcula y propone novedades que siguen la aprobación normal de Nómina. Se divide en dos partes:
+**pon-4a** (cálculo, cierre y novedades) y **pon-4b** (avisos, la Agenda y el reporte).
+
+| # | Decisión propuesta (recomendada) | Parte |
+|---|---|---|
+| A1 | **Día de trabajo:** cada jornada se arma con sus marcas (entrada → salida, menos el almuerzo real). Una jornada que cruza la medianoche cuenta para el día en que empezó. Se calcula sola cuando termina el turno, más 4 horas. | 4a |
+| A2 | **Tardanza:** los minutos después de la entrada más la tolerancia. Se registra y avisa, pero **no se descuenta sola**. El parámetro «Descontar tardanzas» queda apagado por defecto. | 4a |
+| A3 | **Falta:** un día de turno sin marcas, sin ausencia aprobada (vacaciones, licencia) y sin feriado. Propone la novedad «Día no trabajado» (salario diario = mensual ÷ 23.83), **pendiente** de aprobación, nunca automática. | 4a |
+| A4 | **Jornada incompleta:** entrada sin salida, o almuerzo sin regreso. No se calcula hasta que se corrija (la persona pide la corrección, D12), y frena el cierre. | 4a |
+| A5 | **Horas extra (D10):** se cuentan por semana (lunes a domingo) las horas trabajadas por encima de la jornada semanal (44). Hasta la hora 68 van al 35 % y después al 100 %. Valor de la hora = salario diario ÷ 8. Minutos reales, sin redondeo, en horas con 2 decimales. Salen como novedades «Horas extra 35 %» y «Horas extra 100 %» (cantidad × tarifa), pendientes de aprobación. | 4a |
+| A6 | **Nocturno (D11):** las horas dentro del horario nocturno llevan el recargo (15 %) sobre la hora normal. Si son extra, el recargo se calcula aparte, **sin multiplicarse** con el de horas extra (por confirmar en el art. 204). Novedad «Recargo nocturno». | 4a |
+| A7 | **Feriado y día de descanso trabajados:** las horas llevan el 100 % (feriado, art. 205). El descanso semanal trabajado va con el mismo parámetro, también por confirmar. Novedad «Feriado trabajado». | 4a |
+| A8 | **Tope trimestral:** al llegar al 80 % (64 h) y a las 80 h extra del trimestre sale un aviso en Ponche › Hoy y en el cierre. **No bloquea:** la ley pide avisar a Trabajo, y esa decisión queda en RR. HH. | 4a |
+| A9 | **Cierre de la asistencia (D14):** nueva vista «Cierre» en Ponche, por quincena, con una fila por persona: días trabajados, tardanzas, faltas, extra 35/100, nocturnas, feriado y pendientes. No se cierra con jornadas incompletas, correcciones pendientes o marcas sin internet sin revisar. Al cerrar se crean las novedades pendientes. Calcular la quincena **se frena** mientras la asistencia de quien tiene turno no esté cerrada. Reabrir pide motivo y quita solo las novedades que aún no se aprobaron. La cierra quien tiene `puede_gestionar_ponche`. | 4a |
+| A10 | **Quién cuenta:** solo los empleados con turno asignado. El médico sin turno (horario de la Agenda) y los honorarios no generan extra ni faltas. | 4a |
+| A11 | **Avisos (D13):** en la campana de Ecognia, a quien gestiona el ponche: una tardanza 30 min después de la entrada esperada, la falta al terminar el turno y las jornadas incompletas al día siguiente. Una sola vez por persona y día. **Sin** correo ni WhatsApp por ahora. | 4b |
+| A12 | **La Agenda y el reporte:** en la columna del médico que también es empleado, «En el centro desde las 8:05» cuando ya marcó. Además, el reporte CSV de la asistencia del período, que queda en la bitácora. | 4b |
+
+**Antes de pon-4a hay que confirmar** con el texto oficial del Código los puntos de §4. Todo se deja como parámetro:
+si el artículo dice otra cosa, se cambia en Parámetros › Reglas del ponche sin tocar código.

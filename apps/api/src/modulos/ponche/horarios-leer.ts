@@ -9,7 +9,8 @@ import { puede, type Quien } from '../nomina/comun';
  */
 export const veConfig = `SELECT tolerancia_min, to_char(nocturno_desde, 'HH24:MI') AS nocturno_desde, to_char(nocturno_hasta, 'HH24:MI') AS nocturno_hasta,
   recargo_nocturno::float8 AS recargo_nocturno, horas_semana::float8 AS horas_semana, horas_tramo1::float8 AS horas_tramo1,
-  recargo_extra1::float8 AS recargo_extra1, recargo_extra2::float8 AS recargo_extra2, tope_trimestre, recargo_feriado::float8 AS recargo_feriado
+  recargo_extra1::float8 AS recargo_extra1, recargo_extra2::float8 AS recargo_extra2, tope_trimestre, recargo_feriado::float8 AS recargo_feriado,
+  descontar_tardanzas
   FROM nomina.ponche_config WHERE id = 1`;
 
 /** «Lun–Vie 08:00–12:00» con las filas de clinico.medico_horarios (dia_semana 1 = lunes). */
