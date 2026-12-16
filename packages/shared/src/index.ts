@@ -128,3 +128,4 @@ export * from './reserva-web-v2.js';
 export * from './honorarios.js';
 export * from './honorarios-simular.js';
 export * from './honorarios-ars.js';
+export * from './honorarios-produccion.js';

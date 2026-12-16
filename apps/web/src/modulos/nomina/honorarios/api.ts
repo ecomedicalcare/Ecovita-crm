@@ -1,4 +1,4 @@
-import type { AcuerdoHonorarioEntrada, DatosHonorarios, DatosQuienFactura, MedicoArsEntrada, DatosSimulacion, HistorialHonorarios, PruebaHonorario, ReglaHonorarioEntrada } from '@ecovita/shared';
+import type { AcuerdoHonorarioEntrada, DatosHonorarios, DatosProduccion, DatosQuienFactura, MedicoArsEntrada, DatosSimulacion, HistorialHonorarios, PruebaHonorario, ReglaHonorarioEntrada } from '@ecovita/shared';
 import { api, descargarArchivo } from '@/lib/api';
 import { invalidar } from '@/lib/consulta';
 
@@ -31,3 +31,10 @@ export const CLAVE_QUIEN_FACTURA = '/api/honorarios/quien-factura';
 export const quienFactura = () => api<DatosQuienFactura>(CLAVE_QUIEN_FACTURA);
 export const guardarMedicoArs = (x: MedicoArsEntrada) => escribir('medico-ars', x);
 export const quitarMedicoArs = (medico_id: number, ars_id: number) => escribir('quitar-medico-ars', { medico_id, ars_id });
+
+// hon-2b (A3): la producción de todos los médicos en un período; el cálculo se hace aquí con shared (el mismo de la exportación).
+export const claveProduccion = (desde: string, hasta: string) => `/api/honorarios/produccion?${new URLSearchParams({ desde, hasta })}`;
+export const produccion = (clave: string) => api<DatosProduccion>(clave);
+export const exportarProduccion = (desde: string, hasta: string, medico = 0) =>
+  descargarArchivo(`/api/honorarios/exportar-produccion?${new URLSearchParams({ desde, hasta, ...(medico ? { medico: String(medico) } : {}) })}`,
+    `produccion-honorarios-${desde}-a-${hasta}.csv`);
