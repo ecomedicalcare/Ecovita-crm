@@ -14,6 +14,9 @@ export const opciones = () => api<OpcionesAgenda>(CLAVE_OPCIONES);
 export const claveEventos = (vista: string, fecha: string, f: FiltrosAgenda, desde?: string, hasta?: string) =>
   `${B}eventos?${qs({ vista, fecha, desde, hasta, ...f })}`;
 export const eventos = (clave: string) => api<EventosAgenda>(clave);
+/** pon-4b (A12): médicos que también son empleados y ya marcaron su entrada hoy. */
+export const CLAVE_EN_CENTRO = `${B}en_centro`;
+export const enCentro = () => api<{ rows: { medico_id: number; desde: string }[] }>(CLAVE_EN_CENTRO).then((r) => r.rows);
 export const CLAVE_KPIS = `${B}kpis`;
 export const kpis = () => api<KpisAgenda>(CLAVE_KPIS);
 export const claveResumen = (desde: string, hasta: string, medico = 0) => `${B}resumen?${qs({ desde, hasta, medico })}`;

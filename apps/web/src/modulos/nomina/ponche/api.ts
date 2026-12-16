@@ -1,5 +1,5 @@
 import type { AsignarTurno, CierreAsistencia, ConfigPonche, DatosHoy, HorariosPonche, ListaMarcas, TurnoEntrada } from '@ecovita/shared';
-import { api } from '@/lib/api';
+import { api, descargarArchivo } from '@/lib/api';
 import { invalidar } from '@/lib/consulta';
 
 /** Ponche (pon-1): claves de consulta y llamadas. Cada escritura invalida /api/ponche/. */
@@ -43,3 +43,7 @@ export async function reabrirAsistencia(id: number, motivo: string) {
   invalidar('/api/nomina/');
   return r;
 }
+
+// pon-4b (A12): la asistencia del período en CSV (queda en la bitácora)
+export const exportarAsistencia = (desde: string, hasta: string) =>
+  descargarArchivo(`/api/ponche/exportar?${new URLSearchParams({ desde, hasta })}`, `asistencia-${desde}-a-${hasta}.csv`);

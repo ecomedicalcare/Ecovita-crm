@@ -181,3 +181,10 @@ export const reabrirAsistenciaSchema = z.object({
   id: z.number().int().positive(),
   motivo: z.string().trim().min(5, 'Explica por qué se reabre (al menos 5 letras).').max(300, 'El motivo es de hasta 300 letras.'),
 });
+
+/** pon-4b (A11): un aviso del ponche en la campana (una vez por persona, día y tipo). */
+export interface AvisoPonche {
+  id: string; tipo: 'tarde' | 'falta' | 'incompleta'; empleado_id: number; nombre: string; fecha: string;
+  /** Entrada esperada (HH:MM) y la hora a la que llegó, si llegó. */
+  entrada: string; llego: string | null; minutos: number;
+}

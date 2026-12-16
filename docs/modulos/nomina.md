@@ -322,7 +322,24 @@ Esta ficha es la lista de lo que Carlos aprobó; nada de ella puede faltar al ce
 - **A10 Quién cuenta:** solo los días con turno asignado; los honorarios y el médico sin turno no generan extra ni faltas.
 - **Migración 114** (`descontar_tardanzas`, 2 conceptos, `nomina.asistencia_cierres`, `cierre_asistencia_id` en novedades y
   ausencias). **Pruebas:** shared 7 (`nomina-asistencia.test.ts`) y API 6 (`ponche-cierre.test.ts`).
-- **Sigue pon-4b:** avisos en la campana (A11), «En el centro desde…» en la Agenda y el reporte CSV (A12).
+
+## pon-4b · Ponche: avisos, la Agenda y el reporte (16-dic-2026, propuesta §5 A11–A12)
+- **A11 Campana:** quien tiene `puede_gestionar_ponche` ve en la campana (pestaña Sistema) tres tipos de aviso:
+  - **tardanza:** 30 min pasada la entrada sin haber llegado, o si llegó 30 min tarde o más;
+  - **falta:** el turno de hoy o de ayer terminó sin ninguna marca;
+  - **jornada sin cerrar:** la de ayer sigue abierta 4 h después del fin del turno.
+
+  Cómo se comportan los avisos:
+  - Sale un aviso por persona, día y tipo; una vez leído no vuelve. No hay avisos de feriados ni de ausencias aprobadas.
+  - Se calculan con las marcas cada vez que se carga el marco, así que no hace falta una tarea programada.
+  - Tocar el aviso abre Nómina › Ponche (`/nomina?pestana=ponche`).
+  - Sin correo ni WhatsApp por ahora.
+- **A12 Agenda:** en la vista «Médicos» de hoy, bajo el médico que también es empleado (ficha › Datos › médico), aparece
+  «En el centro desde las 8:05 a. m.» desde su primera entrada hasta que marca la salida. Solo la hora: sin ubicación ni foto.
+- **A12 Reporte:** en Ponche › Cierre, «Exportar a Excel» descarga un CSV con una fila por persona y día con turno: primera
+  entrada, horas, tardanza, nocturnas, falta y jornada sin terminar. Abarca hasta 62 días y queda en la bitácora (si no se puede
+  registrar, no sale).
+- **Pruebas:** API 3 (`ponche-avisos.test.ts`).
 
 ## Pendiente de datos de Carlos
 - Tabla actual de acuerdos de honorarios (antes de hon-1).

@@ -210,6 +210,7 @@ export function Encabezado() {
           cuota={datos?.avisosCuota}
           ncf={datos?.avisosNcf}
           avisosPos={datos?.avisosPos}
+          avisosPonche={datos?.avisosPonche}
         />
         <Personalizar />
         <InterruptorTema oscuro={tema === 'dark'} />

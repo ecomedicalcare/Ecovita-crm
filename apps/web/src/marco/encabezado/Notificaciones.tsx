@@ -35,7 +35,16 @@ const BITACORA = '/configuracion/seguridad?s=bitacora';
 const s = (x: number, uno: string, varios: string) => (x === 1 ? uno : varios);
 
 type AvisoPos = NonNullable<DatosMarco['avisosPos']>[number];
-function generar(C: ContadoresMenu | null, cuota: AvisoCuota[] = [], ncf: AvisoNcf[] = [], pos: AvisoPos[] = []): Notif[] {
+type AvisoPon = NonNullable<DatosMarco['avisosPonche']>[number];
+const tardeTxt = (m: number) => (m < 60 ? `${m} min` : `${Math.floor(m / 60)} h${m % 60 ? ` ${m % 60} min` : ''}`);
+const diaCorto = (f: string) => new Date(`${f}T12:00:00`).toLocaleDateString('es-DO', { weekday: 'long', day: 'numeric' });
+/** pon-4b (A11): tardanza, falta y jornada incompleta; abren Nómina › Ponche. */
+function textoPonche(a: AvisoPon): ReactNode {
+  if (a.tipo === 'falta') return <><strong>{a.nombre}</strong> no marcó el {diaCorto(a.fecha)} (entraba a las {a.entrada})</>;
+  if (a.tipo === 'incompleta') return <><strong>{a.nombre}</strong> no cerró su jornada del {diaCorto(a.fecha)}</>;
+  return a.llego ? <><strong>{a.nombre}</strong> llegó a las {a.llego} ({tardeTxt(a.minutos)} tarde)</> : <><strong>{a.nombre}</strong> no ha llegado (entraba a las {a.entrada})</>;
+}
+function generar(C: ContadoresMenu | null, cuota: AvisoCuota[] = [], ncf: AvisoNcf[] = [], pos: AvisoPos[] = [], ponche: AvisoPon[] = []): Notif[] {
   const n: Notif[] = [];
   const ahora = Date.now();
   // hub-3: proveedores sin cuota, primero (rojo si ya no hay otro que envíe)
@@ -47,6 +56,7 @@ function generar(C: ContadoresMenu | null, cuota: AvisoCuota[] = [], ncf: AvisoN
     if (a.pendientes > 0) n.push({ id: `pos_${a.id}`, tipo: 'sistema', icono: 'cloud-upload', tono: 'info', texto: <><strong>Subiendo {a.pendientes} {s(a.pendientes, 'factura', 'facturas')}</strong> emitidas sin conexión desde «{a.nombre}»</>, sub: 'Ventas · Equipos sin conexión', ruta: '/ventas/equipos', ts: a.desde ? new Date(a.desde).getTime() : ahora - 60000 });
     if (a.revisar > 0) n.push({ id: `posrev_${a.id}`, tipo: 'sistema', icono: 'triangle-alert', tono: 'danger', texto: <><strong>{a.revisar} {s(a.revisar, 'venta sin conexión', 'ventas sin conexión')}</strong> por revisar («{a.nombre}»)</>, sub: 'Ventas · Equipos sin conexión', ruta: '/ventas/equipos', ts: ahora - 90000 });
   }
+  for (const a of ponche) n.push({ id: a.id, tipo: 'sistema', icono: a.tipo === 'falta' ? 'user-x' : a.tipo === 'incompleta' ? 'timer' : 'clock', tono: a.tipo === 'falta' ? 'danger' : 'warn', texto: textoPonche(a), sub: 'Nómina · Ponche', ruta: '/nomina?pestana=ponche', ts: ahora - 30000 });
   const c = C ?? ({} as Partial<ContadoresMenu>);
   const v = (k: keyof ContadoresMenu) => Number(c[k] ?? 0);
   const b = (x: number, uno: string, varios: string) => <strong>{`${x} ${s(x, uno, varios)}`}</strong>;
@@ -109,7 +119,7 @@ const TONO: Record<Notif['tono'], string> = {
   muted: 'text-muted-foreground',
 };
 
-export function Notificaciones({ contadores, verLogs, cuota, ncf, avisosPos }: { contadores: ContadoresMenu | null; verLogs: boolean; cuota?: AvisoCuota[]; ncf?: AvisoNcf[]; avisosPos?: AvisoPos[] }) {
+export function Notificaciones({ contadores, verLogs, cuota, ncf, avisosPos, avisosPonche }: { contadores: ContadoresMenu | null; verLogs: boolean; cuota?: AvisoCuota[]; ncf?: AvisoNcf[]; avisosPos?: AvisoPos[]; avisosPonche?: AvisoPon[] }) {
   const [abierto, setAbierto] = useState(false);
   const [tab, setTab] = useState('todas');
   const [leidas, setLeidas] = useState(leerLeidas);
@@ -118,7 +128,7 @@ export function Notificaciones({ contadores, verLogs, cuota, ncf, avisosPos }: {
   const panel = useRef<HTMLDivElement>(null);
   const navegar = useNavigate();
   useAvisosCuota(cuota, navegar);
-  const todas = generar(contadores, cuota, ncf, avisosPos).map((x) => ({ ...x, leida: !!x.base || leidas.includes(x.id) }));
+  const todas = generar(contadores, cuota, ncf, avisosPos, avisosPonche).map((x) => ({ ...x, leida: !!x.base || leidas.includes(x.id) }));
   const noLeidas = todas.filter((x) => !x.leida).length;
   const mece = useMecer(noLeidas);
   const filtradas = tab === 'todas' ? todas : todas.filter((x) => x.tipo === tab);

@@ -881,6 +881,9 @@ Para retomar, decirle a la IA: «lee `docs/traspaso.md`, revisa `git log` de `ma
 abiertos, y continúa donde quedó». Con eso basta: la rama y el PR guardan el código; este archivo, el contexto.
 
 ### En curso
+- **pon-4b Ponche: avisos, Agenda y reporte (16-dic, esta cuenta):** construida en `modulo/pon-4b` (sale de pon-4a, PR #449):
+  avisos de tardanza, falta y jornada sin cerrar en la campana; «En el centro desde…» en Agenda › Médicos; reporte CSV de
+  asistencia con bitácora. Con esto queda completo pon-4; falta pon-3 (reloj ZKTeco), que espera el modelo de Carlos.
 - **pon-4a Ponche: asistencia y cierre (16-dic, esta cuenta):** Carlos aprobó §5 A1–A12 («Apruebo lo recomendado»).
   Construida en `modulo/pon-4a` (sale de `modulo/pon-4`, que trae la propuesta), migración 114: Ponche › Cierre por quincena,
   horas extra por semana, nocturno, feriado o descanso, faltas y tardanzas como propuestas pendientes; calcular la quincena
