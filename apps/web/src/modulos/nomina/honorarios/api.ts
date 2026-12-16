@@ -1,4 +1,4 @@
-import type { AcuerdoHonorarioEntrada, DatosHonorarios, DatosProduccion, DatosQuienFactura, MedicoArsEntrada, DatosSimulacion, HistorialHonorarios, PruebaHonorario, ReglaHonorarioEntrada } from '@ecovita/shared';
+import type { AjusteLiqEntrada, DatosLiqHonorarios, DetalleLiqHonorario, ImpresionLiqHonorario, ObjecionLiqEntrada, ResolverObjecionEntrada, AcuerdoHonorarioEntrada, DatosHonorarios, DatosProduccion, DatosQuienFactura, MedicoArsEntrada, DatosSimulacion, HistorialHonorarios, PruebaHonorario, ReglaHonorarioEntrada } from '@ecovita/shared';
 import { api, descargarArchivo } from '@/lib/api';
 import { invalidar } from '@/lib/consulta';
 
@@ -38,3 +38,17 @@ export const produccion = (clave: string) => api<DatosProduccion>(clave);
 export const exportarProduccion = (desde: string, hasta: string, medico = 0) =>
   descargarArchivo(`/api/honorarios/exportar-produccion?${new URLSearchParams({ desde, hasta, ...(medico ? { medico: String(medico) } : {}) })}`,
     `produccion-honorarios-${desde}-a-${hasta}.csv`);
+
+// hon-3a (L1–L7, L12): liquidaciones del mes. El PDF lo pide la API para dejarlo en la bitácora.
+export const claveLiquidaciones = (mes: string) => `/api/honorarios/liquidaciones?mes=${mes}`;
+export const liquidaciones = (clave: string) => api<DatosLiqHonorarios>(clave);
+export const claveLiquidacion = (id: number) => `/api/honorarios/liquidacion?id=${id}`;
+export const liquidacion = (clave: string) => api<DetalleLiqHonorario>(clave);
+export const impresionLiquidacion = (id: number) => api<ImpresionLiqHonorario>(`/api/honorarios/imprimir-liquidacion?id=${id}`);
+export const calcularLiquidaciones = (mes: string, medico_id?: number) => escribir('calcular-liquidaciones', { mes, ...(medico_id ? { medico_id } : {}) });
+export const ajusteLiquidacion = (x: AjusteLiqEntrada) => escribir('ajuste-liquidacion', x);
+export const quitarAjusteLiquidacion = (id: number) => escribir('quitar-ajuste-liquidacion', { id });
+export const objecionLiquidacion = (x: ObjecionLiqEntrada) => escribir('objecion-liquidacion', x);
+export const resolverObjecion = (x: ResolverObjecionEntrada) => escribir('resolver-objecion', x);
+export const aprobarLiquidacion = (id: number) => escribir('aprobar-liquidacion', { id });
+export const anularLiquidacion = (id: number, motivo: string) => escribir('anular-liquidacion', { id, motivo });

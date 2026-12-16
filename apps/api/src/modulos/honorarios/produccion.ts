@@ -1,4 +1,4 @@
-import { minDia, produccionHonorarios, quincenaAnterior, type AcuerdoVersion, type DatosProduccion, type ReglaHonorario } from '@ecovita/shared';
+import { minDia, numeroLiq, produccionHonorarios, quincenaAnterior, type AcuerdoVersion, type DatosProduccion, type ReglaHonorario } from '@ecovita/shared';
 import { HttpError } from '@/lib/http';
 import { sel } from '@/lib/pg';
 import type { Peticion } from '../acceso/registro';
@@ -23,18 +23,30 @@ function periodo(s: URLSearchParams, hoy: string) {
   return { desde, hasta };
 }
 
-export async function datosProduccion(_q: Quien, s: URLSearchParams): Promise<DatosProduccion> {
-  const { desde, hasta } = periodo(s, hoyRD());
+/** Reglas y acuerdos que tocan el período (los vigentes en cada fecha se eligen en shared). Lo usa también la liquidación. */
+export type AcuerdoLiq = AcuerdoVersion & { persona: 'fisica' | 'sociedad'; rnc: string | null; emite_comprobante: boolean; minimo_mes: number | null };
+export async function reglasYAcuerdos(desde: string, hasta: string) {
   const cruza = (t: string) => `${t}.deleted_at IS NULL AND ${t}.desde <= :h::date AND (${t}.hasta IS NULL OR ${t}.hasta >= :d::date)`;
   const p = { d: desde, h: hasta };
-  const [partes, reglas, acuerdos, medicos] = await Promise.all([
-    partesCobradas(desde, hasta),
+  const [reglas, acuerdos, medicos] = await Promise.all([
     sel<ReglaHonorario>(`SELECT ${COLUMNAS_REGLA} FROM nomina.honorario_reglas r ${UNIONES_REGLA} WHERE ${cruza('r')}`, p),
-    sel<AcuerdoVersion>(`SELECT a.medico_id::int, a.cobra, a.tramos, to_char(a.desde, 'YYYY-MM-DD') AS desde, to_char(a.hasta, 'YYYY-MM-DD') AS hasta
-      FROM nomina.honorario_acuerdos a WHERE ${cruza('a')}`, p),
+    sel<AcuerdoLiq>(`SELECT a.medico_id::int, a.cobra, a.tramos, to_char(a.desde, 'YYYY-MM-DD') AS desde, to_char(a.hasta, 'YYYY-MM-DD') AS hasta,
+      a.persona, a.rnc, a.emite_comprobante, a.minimo_mes::float8 AS minimo_mes FROM nomina.honorario_acuerdos a WHERE ${cruza('a')}`, p),
     sel<{ id: number; nombre: string; especialidad_id: number | null }>(`SELECT id::int, trim(nombre || ' ' || coalesce(apellido, '')) AS nombre, especialidad_id::int
       FROM clinico.medicos`),
   ]);
+  return { reglas, acuerdos, medicos };
+}
+
+export async function datosProduccion(_q: Quien, s: URLSearchParams): Promise<DatosProduccion> {
+  const { desde, hasta } = periodo(s, hoyRD());
+  const [partes0, { reglas, acuerdos, medicos }] = await Promise.all([partesCobradas(desde, hasta), reglasYAcuerdos(desde, hasta)]);
+  // hon-3a: lo que ya está en una liquidación vigente sale marcado
+  const liq = await sel<{ parte: string; id: number }>(`SELECT x.parte, l.id::int FROM nomina.honorario_liq_partes x
+    JOIN nomina.honorario_liquidaciones l ON l.id = x.liquidacion_id WHERE NOT x.liberada AND l.estado <> 'anulada' AND l.deleted_at IS NULL
+    AND x.parte = ANY(:ids::text[])`, { ids: partes0.map((x) => x.id) });
+  const en = new Map(liq.map((x) => [x.parte, numeroLiq(x.id)]));
+  const partes = partes0.map((x) => (en.has(x.id) ? { ...x, liquidada: en.get(x.id) } : x));
   const ids = [...new Set(partes.map((x) => x.medico_id))];
   return {
     desde, hasta, reglas, acuerdos,
