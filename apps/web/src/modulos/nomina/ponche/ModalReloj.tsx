@@ -33,7 +33,7 @@ function Instrucciones({ conexion }: { conexion: ConexionReloj }) {
     <Aviso titulo="Qué escribir en el reloj">
       <div className="flex flex-col gap-2">
         <span>En el reloj: Menú › Comunicación › Servidor en la nube (también «Cloud Server», «ADMS» o «Push»).</span>
-        <Dato etiqueta="Dirección del servidor" valor={s.host} /><Dato etiqueta="Puerto" valor={s.puerto} />
+        <div className="grid grid-cols-1 gap-2 sm:grid-cols-2"><Dato etiqueta="Dirección del servidor" valor={s.host} /><Dato etiqueta="Puerto" valor={s.puerto} /></div>
         <span>Encienda «Nombre de dominio» si la dirección no es un número y deje el proxy apagado. El reloj aparece aquí como conectado en un minuto.</span>
       </div>
     </Aviso>
@@ -52,7 +52,7 @@ function Instrucciones({ conexion }: { conexion: ConexionReloj }) {
       <div className="flex flex-col gap-2">
         <span>Hikvision: Configuración › Red › Avanzado › «Escucha HTTP» (HTTP Listening). Dahua: Red › «Subir eventos» (HTTP).
           Otros: donde diga «webhook» o «servidor de eventos».</span>
-        <Dato etiqueta="Dirección del servidor" valor={s.host} /><Dato etiqueta="Puerto" valor={s.puerto} />
+        <div className="grid grid-cols-1 gap-2 sm:grid-cols-2"><Dato etiqueta="Dirección del servidor" valor={s.host} /><Dato etiqueta="Puerto" valor={s.puerto} /></div>
         <span>Protocolo HTTP o HTTPS (el que use Ecognia) y formato JSON. La ruta lleva la llave: se ve al crear el reloj o con «Nueva llave» en la lista.
           Si el reloj tiene modo de asistencia, encienda «El reloj indica el tipo con sus teclas».</span>
       </div>
