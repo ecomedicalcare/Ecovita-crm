@@ -83,7 +83,7 @@ las marcas y los turnos, calcula y propone novedades que siguen la aprobación n
 **Antes de pon-4a hay que confirmar** con el texto oficial del Código los puntos de §4. Todo se deja como parámetro:
 si el artículo dice otra cosa, se cambia en Parámetros › Reglas del ponche sin tocar código.
 
-## 6. Propuesta de pon-3 · Relojes de ponche de cualquier marca (16-dic-2026, por aprobar)
+## 6. pon-3 · Relojes de ponche de cualquier marca (16-dic-2026, aprobada por Carlos: «Apruebo lo recomendado pon-3»)
 Carlos (16-dic-2026): «el modelo debe ser algo genérico para cualquier tipo de modelo que el centro consiga». Por eso
 Ecognia no se ata a un modelo. Se ata a **cómo** entrega las marcas el reloj. Casi todos los relojes del mercado usan una
 de estas cuatro formas:

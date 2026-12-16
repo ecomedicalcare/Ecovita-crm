@@ -3,7 +3,7 @@ import { NOMBRE_MARCA, type MarcarEntrada, type TipoMarca } from '@ecovita/share
 import { Aviso } from '@/components/ecognia/Bloques';
 import { cn } from '@/lib/utils';
 import { Boton, Icono, Vacio, toast } from '@/kit';
-import { ErrorApi } from '@/lib/api';
+import { esSinInternet } from './sinInternet';
 import { invalidar, useConsulta } from '@/lib/consulta';
 import { APOYO, BLOQUE, TITULO } from '../nomina/clases';
 import { CLAVE_MIO, enviarMarca, llaveDispositivo, mio, nombreDispositivo } from './api';
@@ -52,7 +52,7 @@ export function PaginaPonchar() {
       const r = await enviarMarca(m);
       toast(r.repetida ? 'info' : 'ok', r.mensaje); setFoto(null);
     } catch (e) {
-      if (m && !(e instanceof ErrorApi)) {
+      if (m && esSinInternet(e)) {
         ponerEnCola(m); setPendientes(enCola().length); invalidar(CLAVE_MIO);
         toast('warn', `Sin internet: ${NOMBRE_MARCA[tipo].toLowerCase()} quedó guardada en este teléfono y se enviará sola.`);
       } else toast('error', (e as Error).message);

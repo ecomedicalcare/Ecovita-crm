@@ -1,5 +1,5 @@
 import type { MarcarEntrada } from '@ecovita/shared';
-import { ErrorApi } from '@/lib/api';
+import { esSinInternet } from './sinInternet';
 import { enviarMarca } from './api';
 
 /**
@@ -21,8 +21,8 @@ export async function enviarCola(): Promise<{ enviadas: number; rechazos: string
   for (const m of enCola()) {
     try { await enviarMarca(m); enviadas++; }
     catch (e) {
-      if (!(e instanceof ErrorApi)) break;
-      rechazos.push(e.message);
+      if (esSinInternet(e)) break;
+      rechazos.push((e as Error).message);
     }
     guardar(enCola().slice(1));
   }

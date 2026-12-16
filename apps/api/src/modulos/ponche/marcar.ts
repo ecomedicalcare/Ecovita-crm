@@ -1,5 +1,5 @@
 import { HORAS_FUERA_LINEA, NOMBRE_MARCA, PRECISION_MAXIMA_M, ajusteSchema, distanciaM, marcarSchema, permitidas,
-  type MiPonche, type TipoMarca } from '@ecovita/shared';
+  type MiPonche } from '@ecovita/shared';
 import { HttpError } from '@/lib/http';
 import { ej, sel, uno } from '@/lib/pg';
 import type { Peticion } from '../acceso/registro';
@@ -7,7 +7,7 @@ import { registrarLog } from '../perfil/registro';
 import { validar, type Quien } from '../nomina/comun';
 import { ahoraRD, asignaciones, empleadoDe, exigirEmpleado, huellaDe, jornadaEn } from './comun';
 import { misAjustes } from './ajustes';
-import { registrarMarca } from './registrar';
+import { registrarMarca, ultimaAbierta } from './registrar';
 
 /**
  * Marcar desde el teléfono (pon-2a, D4, D6, D8, D9): solo la persona misma, con su único teléfono aprobado, dentro de la
@@ -30,9 +30,8 @@ export async function miPonche(q: Quien, llave: string | null): Promise<MiPonche
     misAjustes(e.id, q.uid), uno<{ si: boolean }>(`SELECT pin_hash IS NOT NULL AS si FROM nomina.empleados WHERE id = :e`, { e: e.id })]);
   const sede = a?.sucursal_id ? await uno<NonNullable<MiPonche['sede']>>(`SELECT nombre, lat::float8 AS lat, lng::float8 AS lng, radio_m
     FROM finanzas.sucursales WHERE id = :s`, { s: a.sucursal_id }) ?? null : null;
-  const ultima = (marcas.at(-1)?.tipo ?? null) as TipoMarca | null;
   return {
-    empleado: e, sede, turno: a?.turno ?? null, hoy: jornadaEn(a, fecha), permitidas: permitidas(ultima), marcas, ajustes, pin: !!pin?.si,
+    empleado: e, sede, turno: a?.turno ?? null, hoy: jornadaEn(a, fecha), permitidas: permitidas(await ultimaAbierta(e.id, Date.now())), marcas, ajustes, pin: !!pin?.si,
     dispositivo: d?.estado === 'aprobado' ? 'aprobado' : d?.estado === 'pendiente' ? 'pendiente' : d?.estado === 'rechazado' ? 'rechazado' : 'nuevo',
   };
 }

@@ -1,4 +1,6 @@
-import type { AsignarTurno, CierreAsistencia, ConfigPonche, DatosHoy, HorariosPonche, ListaMarcas, TurnoEntrada } from '@ecovita/shared';
+import type {
+  AsignarTurno, CierreAsistencia, ConfigPonche, DatosHoy, DatosRelojes, FilaReloj, HorariosPonche, ListaMarcas, MapeoArchivo, RelojEntrada, ResultadoIngreso, TurnoEntrada,
+} from '@ecovita/shared';
 import { api, descargarArchivo } from '@/lib/api';
 import { invalidar } from '@/lib/consulta';
 
@@ -7,8 +9,8 @@ export const CLAVE_HORARIOS = '/api/ponche/horarios';
 export const horarios = () => api<HorariosPonche>(CLAVE_HORARIOS);
 
 type Respuesta = { mensaje: string };
-async function escribir(accion: string, cuerpo: unknown): Promise<Respuesta> {
-  const r = await api<Respuesta>(`/api/ponche/${accion}`, { method: 'POST', body: JSON.stringify(cuerpo) });
+async function escribir<T = Respuesta>(accion: string, cuerpo: unknown): Promise<T> {
+  const r = await api<T>(`/api/ponche/${accion}`, { method: 'POST', body: JSON.stringify(cuerpo) });
   invalidar('/api/ponche/');
   return r;
 }
@@ -47,3 +49,18 @@ export async function reabrirAsistencia(id: number, motivo: string) {
 // pon-4b (A12): la asistencia del período en CSV (queda en la bitácora)
 export const exportarAsistencia = (desde: string, hasta: string) =>
   descargarArchivo(`/api/ponche/exportar?${new URLSearchParams({ desde, hasta })}`, `asistencia-${desde}-a-${hasta}.csv`);
+
+// pon-3a: relojes de cualquier marca (Parámetros › Relojes)
+export const CLAVE_RELOJES = '/api/ponche/relojes';
+export const relojes = () => api<DatosRelojes>(CLAVE_RELOJES);
+export const guardarReloj = (r: RelojEntrada) => escribir<Respuesta & { id: number; llave: string | null }>('reloj', r);
+export const nuevaLlaveReloj = (id: number) => escribir<Respuesta & { llave: string }>('reloj-llave', { id });
+export const borrarReloj = (id: number) => escribir('reloj-borrar', { id });
+export const guardarCodigoReloj = (empleado_id: number, reloj_id: number | null, codigo: string) => escribir('reloj-codigo', { empleado_id, reloj_id, codigo });
+export const descartarSinDueno = (reloj_id: number, codigo: string) => escribir('reloj-descartar', { reloj_id, codigo });
+export const importarReloj = (reloj_id: number, filas: FilaReloj[], mapeo: MapeoArchivo) => escribir<ResultadoIngreso>('reloj-importar', { reloj_id, filas, mapeo });
+/** La dirección de Ecognia que se escribe en el reloj: la de la API (en el servidor es el mismo sitio). */
+export function servidorEcognia() {
+  const u = new URL((import.meta.env.VITE_API_URL as string | undefined) || location.origin);
+  return { url: u.origin, host: u.hostname, puerto: u.port || (u.protocol === 'https:' ? '443' : '80'), https: u.protocol === 'https:' };
+}

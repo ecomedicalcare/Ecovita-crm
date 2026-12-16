@@ -75,7 +75,7 @@ export async function guardarConfig(q: Quien, i: unknown, p: Peticion) {
   await ej(`UPDATE nomina.ponche_config SET tolerancia_min = :tolerancia_min, nocturno_desde = :nocturno_desde::time, nocturno_hasta = :nocturno_hasta::time,
     recargo_nocturno = :recargo_nocturno, horas_semana = :horas_semana, horas_tramo1 = :horas_tramo1, recargo_extra1 = :recargo_extra1,
     recargo_extra2 = :recargo_extra2, tope_trimestre = :tope_trimestre, recargo_feriado = :recargo_feriado,
-    descontar_tardanzas = :descontar_tardanzas, actualizado_por = :u, actualizado_en = now()
+    descontar_tardanzas = :descontar_tardanzas, rebote_min = :rebote_min, actualizado_por = :u, actualizado_en = now()
     WHERE id = 1`, { ...c, u: q.uid });
   await registrarLog(q.uid, 'reglas', M, 'Reglas del ponche guardadas', p, { nuevos: c });
   return { mensaje: 'Reglas guardadas.' };

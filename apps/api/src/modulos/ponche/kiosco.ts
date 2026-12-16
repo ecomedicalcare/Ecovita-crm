@@ -7,7 +7,7 @@ import type { Peticion } from '../acceso/registro';
 import { registrarLog } from '../perfil/registro';
 import { exigir, idDe, validar, type Quien } from '../nomina/comun';
 import { exigirEmpleado, exigirPonche } from './comun';
-import { registrarMarca, ultimaMarca } from './registrar';
+import { registrarMarca, ultimaAbierta } from './registrar';
 
 /**
  * Kiosco de ponche (pon-2b, D5): la tableta de recepción marca por cada persona con su PIN y una foto obligatoria. Solo
@@ -48,7 +48,7 @@ export async function estadoKiosco(q: Quien, i: unknown, p: Peticion): Promise<K
   exigirKiosco(q);
   const k = validar(kioscoEstadoSchema, i);
   const nombre = await verificarPin(q, k.empleado_id, k.pin, p);
-  return { nombre, permitidas: permitidas((await ultimaMarca(k.empleado_id, Date.now()))?.tipo ?? null) };
+  return { nombre, permitidas: permitidas(await ultimaAbierta(k.empleado_id, Date.now())) };
 }
 
 export async function marcarKiosco(q: Quien, i: unknown, p: Peticion) {

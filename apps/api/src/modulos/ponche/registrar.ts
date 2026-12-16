@@ -1,7 +1,8 @@
-import { MINUTOS_REPETIDA, NOMBRE_MARCA, permitidas, type TipoMarca } from '@ecovita/shared';
+import { MINUTOS_REPETIDA, NOMBRE_MARCA, permitidas, ultimaVigente, type TipoMarca } from '@ecovita/shared';
 import { guardarArchivo } from '@/lib/archivos';
 import { HttpError } from '@/lib/http';
 import { ej, tx, uno } from '@/lib/pg';
+import { asignaciones, jornadaEn, ZONA } from './comun';
 
 /**
  * Guarda una marca (pon-2a y pon-2b, D8): la misma regla para el teléfono y el kiosco. Bloquea a la persona para que dos
@@ -19,12 +20,20 @@ export const ultimaMarca = (empleado: number, hora: number, c?: unknown) =>
     WHERE empleado_id = :e AND hora <= to_timestamp(:h / 1000.0) AND hora > to_timestamp(:h / 1000.0) - interval '26 hours' ORDER BY hora DESC LIMIT 1`,
   { e: empleado, h: hora }, c as never);
 
+/** BTN-001: la última marca, solo si su jornada sigue abierta (su turno más 4 h); si no, null y toca la entrada. */
+export async function ultimaAbierta(empleado: number, hora: number, c?: unknown): Promise<TipoMarca | null> {
+  const ult = await ultimaMarca(empleado, hora, c);
+  if (!ult || ult.tipo === 'salida') return ult?.tipo ?? null;
+  const fecha = new Date(hora - ult.hace * 1000).toLocaleDateString('en-CA', { timeZone: ZONA });
+  return ultimaVigente({ ultima: ult.tipo, haceMin: ult.hace / 60, jornada: jornadaEn((await asignaciones(fecha, empleado))[0], fecha) });
+}
+
 export function registrarMarca(m: NuevaMarca): Promise<{ mensaje: string; repetida: boolean }> {
   return tx(async (c) => {
     await uno(`SELECT id FROM nomina.empleados WHERE id = :e FOR UPDATE`, { e: m.empleado_id }, c);
     const ult = await ultimaMarca(m.empleado_id, m.hora, c);
     if (ult && ult.tipo === m.tipo && ult.hace < MINUTOS_REPETIDA * 60) return { mensaje: `${NOMBRE_MARCA[m.tipo]} ya estaba marcada.`, repetida: true };
-    const toca = permitidas(ult?.tipo ?? null);
+    const toca = permitidas(await ultimaAbierta(m.empleado_id, m.hora, c));
     if (!toca.includes(m.tipo)) throw new HttpError(409, `Ahora toca marcar: ${toca.map((t) => NOMBRE_MARCA[t]).join(' o ')}.`, 'tipo');
     const foto = m.foto ? (await guardarArchivo('ponche/fotos', Buffer.from(m.foto, 'base64'), { maxBytes: 600_000, aceptar: ['jpg', 'webp', 'png'] })).ruta : null;
     await ej(`INSERT INTO nomina.marcas (empleado_id, tipo, hora, hora_equipo, origen, dispositivo_id, sucursal_id, lat, lng, distancia_m, precision_m, foto, fuera_linea, ip, usuario_id)

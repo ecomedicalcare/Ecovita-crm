@@ -26,6 +26,7 @@ import { Ausencias } from './ausencias/Ausencias';
 import { ReportesNomina } from './reportes/ReportesNomina';
 import { Ponche } from './ponche/Ponche';
 import { ReglasPonche } from './ponche/ReglasPonche';
+import { Relojes } from './ponche/Relojes';
 
 /**
  * /nomina (nom-1): plantilla de página (plan-nomina §0.4): título → tarjetas de cifra → pestañas con «Resumen» → filtros →
@@ -100,6 +101,7 @@ export function PaginaNomina() {
       {f.pestana === 'parametros' && <BancoNomina />}
       {f.pestana === 'parametros' && <FormatosDecl />}
       {f.pestana === 'parametros' && <ReglasPonche />}
+      {f.pestana === 'parametros' && <Relojes />}
       {f.pestana === 'parametros' && (par ? <Parametros d={par} aprobar={permisos.aprobar} categoria={<Categoria c={r?.categoria} />} />
         : errPar ? <Vacio error icono="wifi-off" titulo="No se pudieron cargar los parámetros" detalle={String(errPar)} />
         : <div className="eco-esqueleto" aria-busy="true"><i /><i /><i /></div>)}

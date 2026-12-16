@@ -11,6 +11,8 @@ const PUBLICAS = new Set([
   'auth/refresh', 'auth/logout', 'auth/llave', 'auth/google', 'auth/google/callback', 'auth/microsoft', 'auth/microsoft/callback', 'publico/certificado', 'publico/evaluacion', 'publico/cita', 'publico/cita/horas', 'publico/cita/semana', 'publico/mi-cita', 'publico/mi-cita/horas', 'publico/volante', 'publico/indicacion', 'publico/medico-legal', 'publico/reporte-salud', 'publico/pacs', 'publico/factura', 'publico/logo', 'publico/pagina/[...partes]', 'publico/og', 'publico/clinica',
   // des-2: el pase de imágenes (cookie httpOnly de la sesión) se verifica dentro de la ruta, con el permiso de cada carpeta
   'archivos/img',
+  // pon-3a: relojes de ponche; el ADMS se reconoce por su serie e IP y la API por la llave del reloj
+  'reloj/iclock/[ruta]', 'reloj/marcas',
   'cron/agenda', 'cron/padron', 'health', 'tv', 'dashboard/tv',
 ]);
 const GUARDAS = /\b(conAuth|rutaPerfil|rutaAdmin|soloSuperadmin)\s*[(<]/;
