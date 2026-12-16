@@ -21,7 +21,7 @@ function Dato({ etiqueta, valor }: { etiqueta: string; valor: string }) {
   return (
     <div className="flex min-w-0 flex-wrap items-center gap-2">
       <span className="text-sm text-muted-foreground">{etiqueta}:</span>
-      <code className="min-w-0 break-all rounded-md bg-muted px-2 py-1 text-sm">{valor}</code>
+      <code className="min-w-0 break-all rounded-md bg-muted p-2 text-sm">{valor}</code>
       <Boton tamano="sm" icono="copy" onClick={() => copiar(valor)}>Copiar</Boton>
     </div>
   );

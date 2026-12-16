@@ -65,10 +65,10 @@ export function ModalArchivoReloj({ r, onCerrar }: { r: RelojFila | null; onCerr
           </div>
           <Casilla etiqueta="La primera línea son los títulos" checked={m.encabezado} onCheckedChange={(v) => setM({ ...m, encabezado: v === true })} />
         </>}
-        {muestra.length > 0 && <Tabla etiqueta="Muestra del archivo" acciones={false} cols={`repeat(${ancho}, minmax(5rem, 1fr))`}
+        {muestra.length > 0 && <Tabla etiqueta="Muestra del archivo" acciones={false} cols={`repeat(${ancho}, minmax(max-content, 1fr))`}
           cabeceras={Array.from({ length: ancho }, (_, i) => `Columna ${i + 1}`)}>
           {muestra.map((f, i) => <div key={i} role="row" className="ck-fila">
-            {Array.from({ length: ancho }, (_, j) => <Celda key={j} etiqueta={`Columna ${j + 1}`}><span className="tabular-nums break-words">{f[j] ?? ''}</span></Celda>)}
+            {Array.from({ length: ancho }, (_, j) => <Celda key={j} etiqueta={`Columna ${j + 1}`}><span className="tabular-nums whitespace-nowrap">{f[j] ?? ''}</span></Celda>)}
           </div>)}
         </Tabla>}
         {leido && !hecho && <Aviso tono={leido.filas.length ? 'info' : 'aviso'} titulo={`${nf(leido.filas.length)} marca${leido.filas.length === 1 ? '' : 's'} lista${leido.filas.length === 1 ? '' : 's'} para subir`}>

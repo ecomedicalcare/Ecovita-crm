@@ -61,7 +61,7 @@ export function Relojes() {
     await intentar(() => descartarSinDueno(s.reloj_id, s.codigo));
   };
   return (
-    <section className="ck-apilado" aria-label="Relojes de ponche">
+    <section className="ck-apilado" aria-label="Relojes">
       <Bloque titulo="Relojes de ponche" icono="fingerprint" accion={ed && <Boton tamano="sm" icono="plus" onClick={() => setEditar('nuevo')}>Agregar reloj</Boton>}>
         {d.relojes.length ? <Tabla etiqueta="Relojes" cols={`minmax(12rem, 1.6fr) minmax(12rem, 1.6fr) minmax(8rem, 1fr) minmax(12rem, 1.6fr)${A}`}
           cabeceras={['Reloj', 'Conexión', 'Sede', 'Estado']} acciones={ed}>
@@ -99,7 +99,7 @@ export function Relojes() {
       <Bloque titulo="Código de cada persona en el reloj" icono="scan-line" accion={d.relojes.length > 1 &&
         <select className="ck-select" aria-label="Ver los códigos de" value={verReloj} onChange={(e) => setVerReloj(e.target.value)}>
           <option value="">Código general</option>{d.relojes.map((r) => <option key={r.id} value={r.id}>{r.nombre}</option>)}</select>}>
-        <p className={`${APOYO} px-4`}>Es el número con el que registraron a la persona en el aparato. Las huellas y las caras se quedan en el reloj: Ecognia nunca las recibe.</p>
+        <p className={`${APOYO} px-4 py-2`}>Es el número con el que registraron a la persona en el aparato. Las huellas y las caras se quedan en el reloj: Ecognia nunca las recibe.</p>
         {d.codigos.length ? <Tabla etiqueta="Códigos en el reloj" cols={`minmax(12rem, 2fr) minmax(8rem, 1fr)${ed ? ' 3rem' : ''}`} cabeceras={['Persona', 'Código']} acciones={ed}>
           {d.codigos.map((c) => <div key={c.empleado_id} role="row" className="ck-fila">
             <div className="ck-fila__main ck-fila__t" role="cell"><b>{c.nombre}</b></div>
