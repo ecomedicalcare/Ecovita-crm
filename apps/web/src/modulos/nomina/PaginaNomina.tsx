@@ -1,4 +1,5 @@
-import { useCallback, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
+import { useSearchParams } from 'react-router-dom';
 import { tienePermiso, type EmpleadoNomFila, type FiltrosEmpleadosNom } from '@ecovita/shared';
 import { FranjaResumen, Icono, PestanasGoo, Vacio } from '@/kit';
 import { EsqueletoModulo } from '@/kit/EsqueletoModulo';
@@ -48,6 +49,15 @@ export function PaginaNomina() {
   const editar = perm('puede_calcular_nomina');
   const permisos = { editar, aprobar: perm('puede_aprobar_nomina'), pagar: perm('puede_pagar_nomina') };
   const [f, setF] = useVista('nomina', INICIAL);
+  // pon-4b: la campana abre Nómina › Ponche con «?pestana=ponche»; el parámetro se quita al usarlo
+  const [sp, setSp] = useSearchParams();
+  useEffect(() => {
+    const p = sp.get('pestana');
+    if (!p) return;
+    if (PESTANAS.some((x) => x.valor === p)) setF((a) => ({ ...a, pestana: p as Pestana }));
+    sp.delete('pestana');
+    setSp(sp, { replace: true });
+  }, [sp, setSp, setF]);
   const poner = useCallback((x: Partial<FiltrosEmpleadosNom>) => setF((a) => ({ ...a, p: 1, pestana: 'empleados', ...x })), [setF]);
   const { datos: r, error } = useConsulta(CLAVE_RESUMEN, resumen);
   const { datos: par, error: errPar } = useConsulta(CLAVE_PARAMETROS, parametros);

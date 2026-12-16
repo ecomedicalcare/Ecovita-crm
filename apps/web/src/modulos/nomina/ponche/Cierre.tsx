@@ -7,7 +7,7 @@ import { cn } from '@/lib/utils';
 import { Campo } from '../ficha/FormDatos';
 import { APOYO, TITULO } from '../clases';
 import { hoyRD, opcionesQuincena } from '../novedades/comun';
-import { cerrarAsistencia, cierre, claveCierre, reabrirAsistencia } from './api';
+import { cerrarAsistencia, cierre, claveCierre, exportarAsistencia, reabrirAsistencia } from './api';
 
 /**
  * Ponche › Cierre (pon-4a, A9): la asistencia de la quincena por persona. Al cerrarla se crean las novedades y ausencias
@@ -93,7 +93,9 @@ export function Cierre() {
       {d && <Estado d={d} />}
       <section className="ck-card ck-lista" aria-label="Asistencia de la quincena">
         <div className="ck-lista__tools flex-wrap"><h2 className={TITULO}><Icono n="calendar-check" /> Asistencia {d ? `del ${dm(d.desde)} al ${dm(d.hasta)}` : ''}</h2>
-          <p className={APOYO}>Las horas extra se cuentan por semana (lunes a domingo) y van al cierre que tiene el domingo.</p></div>
+          <p className={APOYO}>Las horas extra se cuentan por semana (lunes a domingo) y van al cierre que tiene el domingo.</p>
+          {d && d.filas.length > 0 && <Boton variante="ghost" icono="file-spreadsheet" className="ml-auto max-sm:ml-0"
+            onClick={() => void exportarAsistencia(d.desde, d.hasta).catch((e: Error) => toast('error', e.message))}>Exportar a Excel</Boton>}</div>
         {!d ? <Vacio icono="clock" titulo="Cargando…" /> : d.filas.length
           ? <Tabla etiqueta="Asistencia de la quincena" cols={COLS} cabeceras={CABECERAS} acciones={false}>{d.filas.map((f) => <Fila key={f.empleado_id} f={f} tope={d.tope_trimestre} />)}</Tabla>
           : <Vacio icono="users-round" titulo="Nadie con turno en estas fechas" />}

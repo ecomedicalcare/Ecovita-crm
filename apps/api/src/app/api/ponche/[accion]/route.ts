@@ -3,6 +3,7 @@ import { HttpError, json } from '@/lib/http';
 import { peticionDe } from '@/modulos/acceso/peticion';
 import { reabrirAsistencia, verCierre } from '@/modulos/ponche/cierre';
 import { cerrarAsistencia } from '@/modulos/ponche/cierre-escribir';
+import { exportarAsistencia } from '@/modulos/ponche/exportar';
 import { verHorarios } from '@/modulos/ponche/horarios-leer';
 import { listarMarcas, verFoto, verHoy } from '@/modulos/ponche/hoy';
 import { borrarPin } from '@/modulos/ponche/kiosco';
@@ -13,11 +14,12 @@ export const runtime = 'nodejs';
 const SIN_CACHE = { headers: { 'Cache-Control': 'no-store, private' } };
 type P = { accion: string };
 
-/** GET /api/ponche/:accion — Ponche (pon-1, pon-2a, pon-4a): lo ve quien ve Nómina; cada escritura exige puede_gestionar_ponche. */
+/** GET /api/ponche/:accion — Ponche (pon-1, pon-2a, pon-4a, pon-4b): lo ve quien ve Nómina; cada escritura exige puede_gestionar_ponche. */
 export const GET = conAuth<P>('puede_ver_nomina', async (req, ctx, { accion }) => {
   const q = { uid: ctx.usuarioId, claims: ctx.claims };
   const s = new URL(req.url).searchParams;
   if (accion === 'foto') return verFoto(q, s, peticionDe(req));
+  if (accion === 'exportar') return exportarAsistencia(q, s, peticionDe(req)); // pon-4b (A12)
   const r: Record<string, () => Promise<unknown>> = { horarios: () => verHorarios(q), hoy: () => verHoy(q), marcas: () => listarMarcas(q, s), cierre: () => verCierre(q, s) };
   const hacer = Object.hasOwn(r, accion) ? r[accion] : undefined;
   if (!hacer) throw new HttpError(404, 'Acción no reconocida.', 'accion');

@@ -46,11 +46,11 @@ export function ReglasPonche() {
       <div className="flex flex-col gap-2"><h2 className={TITULO}><Icono n="timer" /> Reglas del ponche</h2>
       <p className={APOYO}>Según el Código de Trabajo; los artículos están por confirmar en el texto oficial, por eso cada valor se puede ajustar.</p></div>
       <form className="ck-apilado" noValidate onSubmit={(e) => { e.preventDefault(); void guardar(); }}>
-        <fieldset disabled={!d.editar} className="m-0 min-w-0 border-0 p-0"><div className={CAMPOS}>
+        <fieldset disabled={!d.editar} className="m-0 flex min-w-0 flex-col gap-4 border-0 p-0"><div className={CAMPOS}>
           {CAMPOS_REGLAS.map(({ k, etiqueta, tipo, ayuda }) => <Campo key={k} etiqueta={etiqueta} ayuda={ayuda}>
             <input className="ck-input tabular-nums" type={tipo} inputMode={tipo === 'number' ? 'decimal' : undefined} min={0} value={f[k]} onChange={(e) => setF({ ...f, [k]: e.target.value })} /></Campo>)}
         </div>
-        <Casilla className="mt-4" etiqueta="Descontar tardanzas" checked={descontar} onCheckedChange={(v) => setDescontar(v === true)}
+        <Casilla etiqueta="Descontar tardanzas" checked={descontar} onCheckedChange={(v) => setDescontar(v === true)}
           ayuda="Apagado, la tardanza solo se registra y se avisa. Encendido, el cierre propone el descuento (salario diario ÷ 8 por hora), pendiente de aprobación." />
         </fieldset>
         {d.editar && <Boton variante="primary" icono="save" ocupado={ocupado} className="self-start" onClick={() => void guardar()}>Guardar reglas</Boton>}

@@ -86,6 +86,9 @@ export function PaginaAgenda() {
   const resAnio = useConsulta(claveRes, () => api.resumen(claveRes), { activa: vista === 'year', mantener: true, cadaMs: 60_000 });
   const marcas = useMemo(() => marcasMedicos(op?.medicos ?? []), [op]);
   const { datos: k } = useConsulta(api.CLAVE_KPIS, api.kpis, { cadaMs: 30_000, mantener: true });
+  // pon-4b (A12): quién de los médicos ya está en el centro (solo en «Médicos» y hoy)
+  const { datos: enC } = useConsulta(api.CLAVE_EN_CENTRO, api.enCentro, { activa: vista === 'medicos' && fe === hoy, cadaMs: 60_000, mantener: true });
+  const presentes = useMemo(() => new Map((enC ?? []).map((x) => [x.medico_id, x.desde])), [enC]);
   const citas = useMemo(() => ev.datos?.citas ?? [], [ev.datos]);
   const fest = ev.datos?.festivos ?? {};
   const poner = useCallback((c: Partial<api.FiltrosAgenda>) => setF((a) => ({ ...a, ...c })), [setF]);
@@ -150,7 +153,7 @@ export function PaginaAgenda() {
     if (vista === 'list') return <>{ta && <TareasPeriodo ta={ta} />}<Lista citas={citas} hoy={hoy} abrir={setSel} desde={ev.datos?.desde ?? ''} hasta={ev.datos?.hasta ?? ''} rango={(d, h) => setRango([d, h])} alFiltrar={setFiltradas} centro="Agenda" /></>;
     if (vista === 'sala') return <Sala citas={citas} abrir={setSel} accion={(c, p) => accion(c, p)} puede={op.perm.cambiarEstado} imprimir={imprimirVista} />;
     const h = horarioDe(fe, op.horarios);
-    return <Rejilla columnas={columnasDe(vista, fe, hoy, citas, fest, op, f.medico, setDiaVer, imprimirMedico)} inicio={h.inicio} fin={h.fin} slot={op.slot} abrir={verRapida} clase={`is-${vista}`} verDia={setDiaVer}
+    return <Rejilla columnas={columnasDe(vista, fe, hoy, citas, fest, op, f.medico, setDiaVer, imprimirMedico, presentes)} inicio={h.inicio} fin={h.fin} slot={op.slot} abrir={verRapida} clase={`is-${vista}`} verDia={setDiaVer}
       crear={op.perm.crear ? (d, h, m, dur) => setNueva({ fecha: d, hora: h, medico: m, prefill: dur ? { duracion_manual: String(dur) } : undefined }) : undefined}
       mover={op.perm.editar ? arrastrar : undefined} papelera={op.perm.eliminar ? (c) => accion(c, 'papelera') : undefined} marcas={marcas} detalle={vista === 'day' || vista === 'medicos'}
       tareas={ta && (vista === 'day' || vista === 'week') ? { hay: ta.todas.length > 0, dia: (d) => <TareasDia ta={ta} fecha={d} max={vista === 'week' ? 3 : undefined} /> } : undefined} />;

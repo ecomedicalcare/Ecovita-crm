@@ -26,6 +26,7 @@ import { estadoAvisos, recordatorioManual, smsManual } from '@/modulos/agenda/av
 import { esquema, guardarAvisos } from '@/modulos/agenda/avisos/programados';
 import { leerAjustes } from '@/modulos/agenda/avisos/ajustes';
 import { idempotente } from '@/lib/idempotencia';
+import { enCentro } from '@/modulos/ponche/en-centro';
 
 export const runtime = 'nodejs';
 /** ag-1c: salas y equipos de los estudios elegidos («1,4»). */
@@ -65,6 +66,7 @@ export const GET = conAuth<P>('puede_ver_citas', async (req, ctx, { accion }) =>
     cierre: () => cierre(q, s),
     produccion: () => produccion(q, s),
     por_revisar: () => porRevisar(q),
+    en_centro: async () => ({ rows: await enCentro() }), // pon-4b (A12)
     avisos: async () => ({ ...(await estadoAvisos()), esquema: await esquema(), ...(await leerAjustes()) }),
   };
   if (!r[accion]) throw new HttpError(404, 'Acción no reconocida.', 'accion');

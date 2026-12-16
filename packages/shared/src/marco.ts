@@ -41,6 +41,8 @@ export interface DatosMarco {
   avisosNcf?: import('./finanzas-ncf.js').AvisoNcf[];
   /** pos-4: equipos del POS con ventas sin subir o rechazadas. */
   avisosPos?: { id: number; nombre: string; pendientes: number; desde: string | null; revisar: number }[];
+  /** pon-4b: tardanzas, faltas y jornadas incompletas (quien gestiona el ponche). */
+  avisosPonche?: import('./nomina-asistencia.js').AvisoPonche[];
 }
 
 /** Marca de la clínica para el pie y el menú de usuario = crmClinica de includes/crm-shell.php. */
