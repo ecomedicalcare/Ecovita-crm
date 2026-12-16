@@ -27,20 +27,23 @@ import { ReportesNomina } from './reportes/ReportesNomina';
 import { Ponche } from './ponche/Ponche';
 import { ReglasPonche } from './ponche/ReglasPonche';
 import { Relojes } from './ponche/Relojes';
+import { Honorarios, cifrasHonorarios } from './honorarios/Honorarios';
+import { CLAVE_HONORARIOS, honorarios } from './honorarios/api';
 
 /**
  * /nomina (nom-1): plantilla de página (plan-nomina §0.4): título → tarjetas de cifra → pestañas con «Resumen» → filtros →
  * contenido. Pestañas: Empleados (lista y ficha), Quincenas (cálculo, nom-3), Declaraciones (TSS, IR-3, IR-13, DGT-3 y DGT-4, nom-7d), Novedades y Préstamos (nom-2), Ausencias (vacaciones, licencias y permisos, nom-8v), Estructura (departamentos, cargos con
  * escala y centros de costo) y Parámetros (conceptos, reglas de ley y tamaño de la empresa). En Novedades y Préstamos las
- * cifras de arriba son las suyas. Ponche (pon-1): horarios, sedes y reglas; las marcas llegan en pon-2.
+ * cifras de arriba son las suyas. Ponche (pon-1): horarios, sedes y reglas; las marcas llegan en pon-2. Honorarios (hon-1):
+ * acuerdos por médico, solo con puede_ver_honorarios.
  */
-type Pestana = 'empleados' | 'quincenas' | 'declaraciones' | 'novedades' | 'ausencias' | 'prestamos' | 'estructura' | 'parametros' | 'reportes' | 'ponche';
+type Pestana = 'empleados' | 'quincenas' | 'declaraciones' | 'novedades' | 'ausencias' | 'prestamos' | 'estructura' | 'parametros' | 'reportes' | 'ponche' | 'honorarios';
 const INICIAL: FiltrosEmpleadosNom & { pestana: Pestana } = { pestana: 'empleados', q: '', estado: 'activo', tipo: '', dep: '', p: 1 };
 const PESTANAS: { valor: Pestana; etiqueta: string; corta?: string; icono: string }[] = [
   { valor: 'empleados', etiqueta: 'Empleados', icono: 'users-round' }, { valor: 'quincenas', etiqueta: 'Quincenas', icono: 'calculator' },
   { valor: 'declaraciones', etiqueta: 'Declaraciones', corta: 'Fiscal', icono: 'landmark' },
   { valor: 'novedades', etiqueta: 'Novedades', icono: 'clipboard-list' }, { valor: 'ausencias', etiqueta: 'Ausencias', icono: 'plane' },
-  { valor: 'prestamos', etiqueta: 'Préstamos', icono: 'hand-coins' }, { valor: 'ponche', etiqueta: 'Ponche', icono: 'clock' }, { valor: 'estructura', etiqueta: 'Estructura', icono: 'folder-tree' },
+  { valor: 'prestamos', etiqueta: 'Préstamos', icono: 'hand-coins' }, { valor: 'ponche', etiqueta: 'Ponche', icono: 'clock' }, { valor: 'honorarios', etiqueta: 'Honorarios', icono: 'stethoscope' }, { valor: 'estructura', etiqueta: 'Estructura', icono: 'folder-tree' },
   { valor: 'parametros', etiqueta: 'Parámetros', icono: 'scale' }, { valor: 'reportes', etiqueta: 'Reportes', icono: 'chart-column' },
 ];
 
@@ -72,6 +75,10 @@ export function PaginaNomina() {
   const { datos: r, error } = useConsulta(CLAVE_RESUMEN, resumen);
   const { datos: par, error: errPar } = useConsulta(CLAVE_PARAMETROS, parametros);
   const { datos: rn } = useConsulta(CLAVE_RESUMEN_NOV, resumenNovedades);
+  // hon-1 (H11): Honorarios solo para quien ve honorarios; sus cifras no las ve quien solo ve Nómina
+  const verHon = perm('puede_ver_honorarios');
+  const { datos: hon } = useConsulta(CLAVE_HONORARIOS, honorarios, { activa: verHon && f.pestana === 'honorarios' });
+  const pestanas = verHon ? PESTANAS : PESTANAS.filter((p) => p.valor !== 'honorarios');
   const [ficha, setFicha] = useState<number | null>(null);
   const [baja, setBaja] = useState<EmpleadoNomFila | null>(null);
   const [importar, setImportar] = useState(false);
@@ -90,9 +97,9 @@ export function PaginaNomina() {
           <p className="ck-sub">Quién trabaja en el centro, en qué puesto y con qué salario, y las reglas de ley con que se calcula su pago.</p>
         </div>
       </header>
-      <FranjaResumen tarjetas titulo="Resumen de la nómina" cifras={nom2 ? cifrasNovedades(rn, ir) : cifrasNomina(r, poner, () => ir('parametros'))}
+      <FranjaResumen tarjetas titulo="Resumen de la nómina" cifras={f.pestana === 'honorarios' && verHon ? cifrasHonorarios(hon) : nom2 ? cifrasNovedades(rn, ir) : cifrasNomina(r, poner, () => ir('parametros'))}
         pestanas={<PestanasGoo etiqueta="Secciones de Nómina" activa={f.pestana} onCambiar={(v) => setF((a) => ({ ...a, pestana: v as Pestana }))}
-          pestanas={PESTANAS.map((p) => ({ ...p, contador: p.valor === 'empleados' ? r?.activos : p.valor === 'novedades' ? rn?.por_aprobar || undefined : undefined,
+          pestanas={pestanas.map((p) => ({ ...p, contador: p.valor === 'empleados' ? r?.activos : p.valor === 'novedades' ? rn?.por_aprobar || undefined : undefined,
             aviso: p.valor === 'parametros' && r?.categoria.cambia ? 'warn' as const : undefined }))} />}>
         <Pulso r={r} filtrar={poner} />
       </FranjaResumen>
@@ -104,6 +111,7 @@ export function PaginaNomina() {
       {f.pestana === 'ausencias' && <Ausencias editar={editar} aprobar={permisos.aprobar} />}
       {f.pestana === 'prestamos' && <Prestamos permisos={permisos} />}
       {f.pestana === 'ponche' && <Ponche />}
+      {f.pestana === 'honorarios' && verHon && <Honorarios />}
       {f.pestana === 'estructura' && <Estructura editar={editar} />}
       {f.pestana === 'reportes' && <ReportesNomina detalle={editar || permisos.aprobar} abrirFicha={setFicha} />}
       {f.pestana === 'parametros' && <Conceptos editar={editar} />}

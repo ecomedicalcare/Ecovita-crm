@@ -1,0 +1,31 @@
+import { conAuth } from '@/lib/auth/guard';
+import { HttpError, json } from '@/lib/http';
+import { peticionDe } from '@/modulos/acceso/peticion';
+import { guardarAcuerdo, guardarRegla, quitarRegla } from '@/modulos/honorarios/escribir';
+import { historialHonorarios, verHonorarios } from '@/modulos/honorarios/leer';
+
+export const runtime = 'nodejs';
+const SIN_CACHE = { headers: { 'Cache-Control': 'no-store, private' } };
+type P = { accion: string };
+
+/** GET /api/honorarios/:accion — Honorarios médicos (hon-1, H11): solo quien ve honorarios; las escrituras piden gestionarlos. */
+export const GET = conAuth<P>('puede_ver_honorarios', async (req, ctx, { accion }) => {
+  const q = { uid: ctx.usuarioId, claims: ctx.claims };
+  const s = new URL(req.url).searchParams;
+  const r: Record<string, () => Promise<unknown>> = { acuerdos: () => verHonorarios(q), historial: () => historialHonorarios(s) };
+  const hacer = Object.hasOwn(r, accion) ? r[accion] : undefined;
+  if (!hacer) throw new HttpError(404, 'Acción no reconocida.', 'accion');
+  return json(await hacer(), SIN_CACHE);
+});
+
+export const POST = conAuth<P>('puede_ver_honorarios', async (req, ctx, { accion }) => {
+  const i = ((await req.json().catch(() => ({}))) ?? {}) as Record<string, unknown>;
+  const q = { uid: ctx.usuarioId, claims: ctx.claims };
+  const p = peticionDe(req);
+  const w: Record<string, () => Promise<unknown>> = {
+    regla: () => guardarRegla(q, i, p), 'quitar-regla': () => quitarRegla(q, i, p), acuerdo: () => guardarAcuerdo(q, i, p),
+  };
+  const hacer = Object.hasOwn(w, accion) ? w[accion] : undefined;
+  if (!hacer) throw new HttpError(404, 'Acción no reconocida.', 'accion');
+  return json(await hacer(), SIN_CACHE);
+});
