@@ -40,8 +40,8 @@ Estado: **aprobada por Carlos el 15-dic-2026** («apruebo todo lo recomendado»,
 1. **pon-1 · Horarios:** turnos y su asignación, descanso, almuerzo, tolerancia, horario nocturno, sedes con geocerca;
    pestaña «Ponche» › Horarios. Sin marcas todavía.
 2. **pon-2 · Marcar:** se divide en **pon-2a** (hecha: teléfono vinculado con geocerca y foto opcional, sin conexión,
-   marcas inmutables, pedido de corrección; Ponche › Hoy y › Marcas; botón «Ponchar») y **pon-2b** (kiosco con PIN, que
-   espera la decisión de Carlos sobre cómo se autoriza la tableta).
+   marcas inmutables, pedido de corrección; Ponche › Hoy y › Marcas; botón «Ponchar») y **pon-2b** (hecha: kiosco con PIN y
+   foto, con el permiso nuevo «Kiosco de ponche» que eligió Carlos el 16-dic-2026).
 3. **pon-4 · Reglas y tablero:** tardanzas, ausencias, horas extra y nocturnas → novedades con aprobación; avisos; cierre
    de la asistencia antes de la quincena; «Quién está» y la llegada del médico en la Agenda.
 4. **pon-3 · Reloj ZKTeco (PUSH/ADMS):** cuando Carlos diga el modelo del reloj.

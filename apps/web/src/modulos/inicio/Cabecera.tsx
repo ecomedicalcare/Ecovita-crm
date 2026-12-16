@@ -46,6 +46,7 @@ export function Cabecera({ d, f, setF, privado, onPrivado, auto, onAuto, actuali
     { txt: 'Exportar CSV', ico: 'download', fn: onCsv },
     { txt: 'Imprimir', ico: 'printer', fn: () => window.print() },
     '-',
+    puede('puede_usar_kiosco_ponche') && { txt: 'Abrir el kiosco de ponche', ico: 'tablet', fn: () => ir('/kiosco-ponche') },
     { txt: 'Modo reunión (pantalla completa)', ico: 'maximize-2', fn: () => window.open('/panel-tv', '_blank', 'noopener') },
     puede('puede_configurar_sistema') && { txt: 'Enlace para TV…', ico: 'monitor', fn: onTv },
     d?.mi_panel.puede && '-',

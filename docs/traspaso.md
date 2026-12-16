@@ -884,9 +884,12 @@ abiertos, y continúa donde quedó». Con eso basta: la rama y el PR guardan el 
 - **nom-9 Reportes y cierre de Nómina (15-dic, esta cuenta):** construida en `modulo/nom-9` con la auditoría de cierre y lo
   que Carlos aprobó de ella (D5 en toda Nómina, frenos de cierre, INFOTEP de la bonificación, separación de funciones);
   Fusionada en `main` (#444).
+- **pon-2b Ponche: kiosco (16-dic, esta cuenta):** Carlos eligió un permiso nuevo («Kiosco de ponche»). Construida en
+  `modulo/pon-2b` (sale de pon-2), migración 113: `/kiosco-ponche` con nombre, PIN de 6 números y foto; PIN propio en
+  «Ponchar», bloqueo a los 5 errados y «Borrar PIN» en Horarios. Sigue pon-4 (reglas, horas extra y cierre de la asistencia).
 - **pon-2a Ponche: marcar (15-dic, esta cuenta):** construida en `modulo/pon-2` (sale de pon-1, PR #446), migración 112:
   `/ponchar` (botón en el Inicio) con un solo teléfono, geocerca, foto opcional, cola sin internet y correcciones;
-  Nómina › Ponche con Hoy, Marcas y Horarios. Falta pon-2b (kiosco con PIN): Carlos decide cómo se autoriza la tableta.
+  Nómina › Ponche con Hoy, Marcas y Horarios. PR #447.
 - **pon-1 Ponche: horarios (15-dic, esta cuenta):** Carlos aprobó D1–D14 tras la investigación (`docs/propuesta-ponche.md`;
   orden pon-1 → pon-2 → pon-4 → pon-3). Construida en `modulo/pon-1` (PR #446), migración 111: pestaña «Ponche» › Horarios (turnos,
   quién trabaja cuándo, sedes con geocerca) y «Reglas del ponche» en Parámetros. Sigue pon-2 (marcar desde el teléfono y

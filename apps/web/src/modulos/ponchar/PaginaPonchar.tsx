@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { NOMBRE_MARCA, type MarcarEntrada, type TipoMarca } from '@ecovita/shared';
 import { Aviso } from '@/components/ecognia/Bloques';
+import { cn } from '@/lib/utils';
 import { Boton, Icono, Vacio, toast } from '@/kit';
 import { ErrorApi } from '@/lib/api';
 import { invalidar, useConsulta } from '@/lib/consulta';
@@ -9,6 +10,7 @@ import { CLAVE_MIO, enviarMarca, llaveDispositivo, mio, nombreDispositivo } from
 import { enCola, enviarCola, ponerEnCola } from './cola';
 import { MisMarcas } from './MisMarcas';
 import { ModalCorreccion } from './ModalCorreccion';
+import { ModalPin } from './ModalPin';
 import { fotoReducida, ubicacion } from './sensores';
 
 /**
@@ -23,6 +25,7 @@ export function PaginaPonchar() {
   const [ocupado, setOcupado] = useState<TipoMarca | null>(null);
   const [foto, setFoto] = useState<string | null>(null);
   const [corregir, setCorregir] = useState(false);
+  const [pin, setPin] = useState(false);
   const [pendientes, setPendientes] = useState(enCola().length);
   const archivo = useRef<HTMLInputElement>(null);
 
@@ -74,7 +77,7 @@ export function PaginaPonchar() {
         {d.dispositivo === 'pendiente' && <Aviso tono="aviso" titulo="Este teléfono espera aprobación">RR. HH. tiene que aprobarlo porque ya tienes otro registrado. Mientras, puedes pedir una corrección.</Aviso>}
         {d.dispositivo === 'rechazado' && <Aviso tono="peligro" titulo="Este teléfono no fue aprobado">Marca desde tu teléfono registrado o habla con RR. HH.</Aviso>}
         {pendientes > 0 && <Aviso tono="info" titulo="Marcas sin enviar">{pendientes === 1 ? 'Hay 1 marca' : `Hay ${pendientes} marcas`} guardadas en este teléfono; se enviarán al volver la conexión.</Aviso>}
-        <section className={BLOQUE} aria-label="Marcar ahora">
+        <section className={cn(BLOQUE, 'gap-6')} aria-label="Marcar ahora">
           <div className="flex flex-col gap-2">
             <h2 className={TITULO}><Icono n="clock" /> {d.empleado.nombre}</h2>
             <p className={APOYO}>
@@ -95,7 +98,15 @@ export function PaginaPonchar() {
           </div>
         </section>
         <MisMarcas marcas={d.marcas} ajustes={d.ajustes} hora={hora} onCorregir={() => setCorregir(true)} />
+        <section className={cn(BLOQUE, 'gap-6')} aria-label="PIN del kiosco">
+          <div className="flex flex-col gap-2">
+            <h2 className={TITULO}><Icono n="key-round" /> PIN del kiosco</h2>
+            <p className={APOYO}>{d.pin ? 'Ya tienes PIN: también puedes marcar en la tableta de recepción.' : 'Para marcar en la tableta de recepción, pon un PIN de 6 números.'}</p>
+          </div>
+          <Boton icono="key-round" className="self-start" onClick={() => setPin(true)}>{d.pin ? 'Cambiar mi PIN' : 'Poner mi PIN'}</Boton>
+        </section>
         <ModalCorreccion abierto={corregir} onCerrar={() => setCorregir(false)} />
+        <ModalPin abierto={pin} cambiar={d.pin} onCerrar={() => setPin(false)} />
       </>}
     </div>
   );

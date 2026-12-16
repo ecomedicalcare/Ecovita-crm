@@ -285,7 +285,16 @@ Esta ficha es la lista de lo que Carlos aprobó; nada de ella puede faltar al ce
   correcciones por revisar. Marcas: por fechas, «solo sin internet por revisar», evidencia (sede, distancia, precisión,
   foto), 50 por página.
 - **Migración 112:** `nomina.marcas`, `nomina.dispositivos_ponche`, `nomina.ajustes_marca`. **Pruebas:** shared 5, API 11.
-- **pon-2b (pendiente de Carlos):** el kiosco de recepción con PIN (D5) necesita decidir cómo se autoriza la tableta.
+
+## pon-2b · Ponche: kiosco de recepción (16-dic-2026, D5; Carlos eligió «Permiso nuevo kiosco»)
+- **Permiso nuevo «Kiosco de ponche» (`puede_usar_kiosco_ponche`):** se da solo al usuario de la tableta de recepción y no
+  da acceso a la nómina; nunca viene por la plantilla del rol. La tableta abre `/kiosco-ponche` (también en «Más acciones» del Inicio).
+- **Flujo:** la tableta elige su sede una vez; cada persona toca su nombre, pone su PIN de 6 números en el teclado grande,
+  se toma la foto (obligatoria) y marca lo que toca (mismas reglas que el teléfono: orden, repetida en 2 min, inmutable).
+  Sin actividad por un minuto vuelve sola a la lista. «No soy yo» vuelve de inmediato.
+- **PIN:** cada persona lo pone o cambia en «Ponchar» (6 números, no iguales ni seguidos; se guarda con bcrypt). Cinco
+  errados bloquean a esa persona 15 minutos y cada error queda en la bitácora. RR. HH. lo borra en Ponche › Horarios.
+- **Migración 113:** columnas del PIN en `nomina.empleados`. **Pruebas:** API 6 (`ponche-kiosco.test.ts`) y shared 1.
 
 ## Pendiente de datos de Carlos
 - Tabla actual de acuerdos de honorarios (antes de hon-1).

@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { NOMBRE_MARCA, ORIGEN_MARCA, type MarcaFila } from '@ecovita/shared';
 import { Aviso } from '@/components/ecognia/Bloques';
-import { Casilla } from '@/components/ecognia/Chips';
+import { Opcion } from '@/components/ecognia/Chips';
 import { BotonIcono, Celda, Icono, Paginacion, Tabla, Vacio, nf, toast } from '@/kit';
 import { apiBlob } from '@/lib/api';
 import { useConsulta } from '@/lib/consulta';
@@ -28,10 +28,10 @@ export function Marcas() {
   const revisar = async (m: MarcaFila) => { try { toast('ok', (await revisarMarca(m.id)).mensaje); } catch (e) { toast('error', (e as Error).message); } };
   return (
     <div className="ck-apilado">
-    <div className="flex flex-wrap items-end gap-4">
+    <div className="flex flex-wrap items-end gap-2">
         <Campo etiqueta="Desde"><input className="ck-input tabular-nums" type="date" value={f.desde} max={f.hasta} onChange={(e) => poner({ desde: e.target.value })} /></Campo>
         <Campo etiqueta="Hasta"><input className="ck-input tabular-nums" type="date" value={f.hasta} min={f.desde} onChange={(e) => poner({ hasta: e.target.value })} /></Campo>
-        <Casilla etiqueta="Solo sin internet por revisar" checked={f.sinRevisar} onCheckedChange={(v) => poner({ sinRevisar: v === true })} />
+        <Opcion multiple seleccionado={f.sinRevisar} icono="history" onClick={() => poner({ sinRevisar: !f.sinRevisar })}>Solo sin internet por revisar</Opcion>
       </div>
     <section className="ck-card ck-lista" aria-label="Marcas">
       <div className="ck-lista__tools"><h2 className={TITULO}><Icono n="history" /> Marcas</h2></div>
