@@ -20,7 +20,7 @@ export function HonorariosMedico({ id }: { id: number }) {
   if (!ver || !d || !m) return null;
   const a = m.acuerdo;
   const exc = d.excepciones.filter((r) => r.medico_id === id && !r.hasta);
-  const ars = a?.ars_directas.map((x) => d.ars.find((y) => y.id === x)?.nombre).filter(Boolean).join(', ');
+  const ars = d.medico_ars.filter((x) => x.medico_id === id && x.factura === 'medico').map((x) => x.ars).join(', ');
   return (
     <Caja ico="hand-coins" titulo="Honorarios">
       <div className="ck-kvgrid">
@@ -31,7 +31,7 @@ export function HonorariosMedico({ id }: { id: number }) {
         {ars && <Kv l="ARS que factura él mismo" v={ars} ancho />}
         {exc.length > 0 && <Kv l="Excepciones" v={exc.map((r) => `${r.objeto}: ${textoRegla(r)}`).join(' · ')} ancho />}
       </div>
-      <BotonEnlace variante="ghost" tamano="sm" icono="arrow-right" href="/nomina?pestana=honorarios" className="self-start">Ver en Nómina › Honorarios</BotonEnlace>
+      <BotonEnlace variante="ghost" tamano="sm" icono="arrow-right" href="/nomina?pestana=honorarios" className="justify-self-start">Ver en Nómina › Honorarios</BotonEnlace>
     </Caja>
   );
 }

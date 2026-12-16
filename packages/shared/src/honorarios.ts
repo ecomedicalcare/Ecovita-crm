@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import type { MedicoArs } from './honorarios-ars.js';
 
 /**
  * Honorarios médicos hon-1 (docs/propuesta-hon1.md, H1–H12, aprobada por Carlos el 16-dic-2026): las reglas de quién
@@ -65,7 +66,6 @@ export const acuerdoHonorarioSchema = z.object({
   emite_comprobante: z.boolean().default(false),
   tramos: z.array(tramoSchema).max(5, 'Hasta 5 tramos.').default([]),
   minimo_mes: plata.nullable().default(null),
-  ars_directas: z.array(id).max(50).default([]),
   notas: z.string().trim().max(500).nullable().default(null).transform((v) => v || null),
   desde: z.string().regex(FECHA, 'Elige desde cuándo.'),
 }).superRefine((a, c) => {
@@ -133,7 +133,7 @@ export function textoRegla(r: Pick<ReglaHonorario, 'modelo' | 'porcentaje' | 'fi
 export interface ReglaHonorarioFila extends ReglaHonorario { objeto: string }
 export interface AcuerdoHonorario {
   id: number; medico_id: number; cobra: boolean; persona: 'fisica' | 'sociedad'; rnc: string | null; emite_comprobante: boolean;
-  tramos: TramoHonorario[]; minimo_mes: number | null; ars_directas: number[]; notas: string | null; desde: string; hasta: string | null;
+  tramos: TramoHonorario[]; minimo_mes: number | null; notas: string | null; desde: string; hasta: string | null;
 }
 export interface MedicoHonorarios {
   medico_id: number; nombre: string; especialidad_id: number | null; especialidad: string | null;
@@ -144,6 +144,8 @@ export interface DatosHonorarios {
   clinica: ReglaHonorarioFila[]; medicos: MedicoHonorarios[]; excepciones: ReglaHonorarioFila[];
   especialidades: { id: number; nombre: string }[]; familias: { id: number; nombre: string }[];
   servicios: { id: number; nombre: string; categoria_id: number | null }[]; ars: { id: number; nombre: string }[];
+  /** hon-2a (A1): quién le factura a cada ARS, por médico */
+  medico_ars: MedicoArs[];
   editar: boolean; hoy: string;
 }
 export interface HistorialHonorarios { acuerdos: AcuerdoHonorario[]; reglas: ReglaHonorarioFila[] }

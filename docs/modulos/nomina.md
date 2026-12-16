@@ -427,6 +427,22 @@ Esta ficha es la lista de lo que Carlos aprobó; nada de ella puede faltar al ce
 - Aún no entran la parte de la ARS, los insumos ni el mínimo del mes: llegan con hon-2. Sin migración. Pruebas: shared 8
   (`honorarios-simular.test.ts`) y API 4.
 
+## hon-2a · Quién le factura a la ARS (16-dic-2026, A1, A2, A4 y A6 de `docs/investigacion-honorarios-ars.md`)
+- **A1 · ARS y códigos:** por médico y ARS, su código de prestador y quién le factura (la clínica o el médico); sin fila,
+  la clínica. Caja «ARS y códigos» en la ficha del médico (ver con `puede_ver_honorarios`, cambiar con
+  `puede_gestionar_honorarios`). Reemplaza «ARS que factura él mismo» del acuerdo: la migración **117**
+  (`clinico.medico_ars`) copió lo anotado y la columna vieja queda sin uso.
+- **A2 · Honorarios › Quién factura** (tercera opción del `Alternar`, solo quien gestiona): citas completadas con ARS y
+  cobertura de los últimos 6 meses, por médico × ARS. Como Ecognia crea el reclamo de cada cita al completarla, la señal es
+  si la clínica lo **envió** a la ARS (reclamado, pagado o glosado) o lo dejó «por reclamar» más de 45 días. Con 3 citas o
+  más y el 80 % hacia un lado, sugiere; «Confirmar» lo anota. Nada cambia solo.
+- **A4 · Choques**, en la lista y en la campana (abre `?pestana=honorarios&vista=ars`): **posible cobro doble** (factura
+  el médico y la clínica también envió) y **citas sin enviar a la ARS** (factura la clínica y quedaron sin enviar).
+- **A6:** la retención de 15 % desde el 1-jul-2026 ya era un parámetro con fecha (Reglas de ley); se usa en hon-3.
+- Bitácora `medico_ars` y `quitar_medico_ars` con antes y después. Pruebas: shared 5 y API 5.
+- **Sigue hon-2b (A3):** la producción del médico (lo que se le liquida): con la parte de la ARS solo cuando la ARS paga y
+  sin ella si factura el médico.
+
 ## cfg-nom · La configuración pasa a Configuraciones (16-dic-2026, `docs/propuesta-cfg-nomina.md`, C1–C7 aprobadas)
 - Área nueva **Configuraciones › Nómina y personal** con 7 secciones: Reglas de ley, Conceptos, Estructura, Banco y
   declaraciones, Ponche: turnos y sedes, Ponche: reglas y Relojes. Son las mismas pantallas, con sus permisos.

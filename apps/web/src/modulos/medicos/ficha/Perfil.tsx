@@ -2,6 +2,7 @@ import { Link } from 'react-router-dom';
 import type { Medico, OpcionesMedicos } from '@ecovita/shared';
 import { Boton, Icono, fecha } from '@/kit';
 import { Cabeza, Caja } from '../piezas';
+import { ArsMedico } from './ArsMedico';
 import { HonorariosMedico } from './Honorarios';
 import '@/kit/estilos/modulos/medicos.css';
 
@@ -34,6 +35,7 @@ export function Perfil({ m, op, editar }: { m: Medico; op: OpcionesMedicos; edit
           )}
         </Caja>
         <HonorariosMedico id={m.id} />
+        <ArsMedico id={m.id} nombre={`${m.nombre} ${m.apellido}`.trim()} />
         {m.notas && <Caja ico="sticky-note" titulo="Notas internas"><p className="md-notas">{m.notas}</p></Caja>}
       </div>
     </>

@@ -69,26 +69,23 @@ export async function quitarRegla(q: Quien, i: unknown, p: Peticion) {
   return { mensaje: 'Regla quitada.' };
 }
 
-/** H7–H9 y H3 (escalonado y mínimo): el acuerdo de un médico, con su versión. */
+/** H7, H8 y H3 (escalonado y mínimo): el acuerdo de un médico, con su versión. Las ARS que factura él (H9) pasaron a
+ * clinico.medico_ars en hon-2a (A1). */
 export async function guardarAcuerdo(q: Quien, i: unknown, p: Peticion) {
   exigirGestionar(q);
   const a = validar(acuerdoHonorarioSchema, i);
   const res = await tx(async (c) => {
     const quien = await nombreMedico(a.medico_id, c);
-    if (a.ars_directas.length) {
-      const n = await uno<{ n: number }>(`SELECT count(*)::int AS n FROM finanzas.ars WHERE id = ANY(:ids::bigint[]) AND deleted_at IS NULL`, { ids: a.ars_directas }, c);
-      if (n?.n !== new Set(a.ars_directas).size) throw new HttpError(400, 'Una de las ARS ya no existe.', 'ars_directas');
-    }
     const antes = await uno<Fila>(`SELECT ${COLUMNAS_ACUERDO} FROM nomina.honorario_acuerdos a WHERE a.medico_id = :m AND a.deleted_at IS NULL AND a.hasta IS NULL`, { m: a.medico_id }, c);
     exigirFecha(a.desde, antes?.desde ?? null);
-    const v = { ...a, tramos: JSON.stringify([...a.tramos].sort((x, y) => x.desde - y.desde)), ars: [...new Set(a.ars_directas)], u: q.uid };
+    const v = { ...a, tramos: JSON.stringify([...a.tramos].sort((x, y) => x.desde - y.desde)), u: q.uid };
     if (antes && antes.desde === a.desde) {
       await ej(`UPDATE nomina.honorario_acuerdos SET cobra = :cobra, persona = :persona, rnc = :rnc, emite_comprobante = :emite_comprobante,
-        tramos = :tramos::jsonb, minimo_mes = :minimo_mes, ars_directas = :ars::bigint[], notas = :notas WHERE id = :id`, { ...v, id: antes.id }, c);
+        tramos = :tramos::jsonb, minimo_mes = :minimo_mes, notas = :notas WHERE id = :id`, { ...v, id: antes.id }, c);
     } else {
       if (antes) await ej(`UPDATE nomina.honorario_acuerdos SET hasta = :d::date - 1 WHERE id = :id`, { id: antes.id, d: a.desde }, c);
-      await ej(`INSERT INTO nomina.honorario_acuerdos (medico_id, cobra, persona, rnc, emite_comprobante, tramos, minimo_mes, ars_directas, notas, desde, creado_por)
-        VALUES (:medico_id, :cobra, :persona, :rnc, :emite_comprobante, :tramos::jsonb, :minimo_mes, :ars::bigint[], :notas, :desde::date, :u)`, v, c);
+      await ej(`INSERT INTO nomina.honorario_acuerdos (medico_id, cobra, persona, rnc, emite_comprobante, tramos, minimo_mes, notas, desde, creado_por)
+        VALUES (:medico_id, :cobra, :persona, :rnc, :emite_comprobante, :tramos::jsonb, :minimo_mes, :notas, :desde::date, :u)`, v, c);
     }
     return { quien, antes };
   });
