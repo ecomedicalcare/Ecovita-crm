@@ -1,4 +1,4 @@
-import type { AcuerdoHonorarioEntrada, DatosHonorarios, DatosSimulacion, HistorialHonorarios, PruebaHonorario, ReglaHonorarioEntrada } from '@ecovita/shared';
+import type { AcuerdoHonorarioEntrada, DatosHonorarios, DatosQuienFactura, MedicoArsEntrada, DatosSimulacion, HistorialHonorarios, PruebaHonorario, ReglaHonorarioEntrada } from '@ecovita/shared';
 import { api, descargarArchivo } from '@/lib/api';
 import { invalidar } from '@/lib/consulta';
 
@@ -25,3 +25,9 @@ export const simular = (clave: string) => api<DatosSimulacion>(clave);
 export const exportarSimulacion = (medico: number, desde: string, hasta: string, prueba: PruebaHonorario | null) =>
   descargarArchivo(`/api/honorarios/exportar-simulacion?${new URLSearchParams({ medico: String(medico), desde, hasta, ...(prueba ? { prueba: JSON.stringify(prueba) } : {}) })}`,
     `honorarios-${desde}-a-${hasta}.csv`);
+
+// hon-2a (A1, A2): quién le factura a cada ARS lo de cada médico, y lo que dicen las citas para sugerirlo.
+export const CLAVE_QUIEN_FACTURA = '/api/honorarios/quien-factura';
+export const quienFactura = () => api<DatosQuienFactura>(CLAVE_QUIEN_FACTURA);
+export const guardarMedicoArs = (x: MedicoArsEntrada) => escribir('medico-ars', x);
+export const quitarMedicoArs = (medico_id: number, ars_id: number) => escribir('quitar-medico-ars', { medico_id, ars_id });

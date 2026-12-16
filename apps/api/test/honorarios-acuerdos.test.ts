@@ -77,10 +77,8 @@ describe('hon-1a: reglas y acuerdos de honorarios', () => {
     expect(db.ej[1]).toContain('deleted_at = now()');
   });
 
-  it('el acuerdo de una sociedad pide RNC y valida las ARS', async () => {
+  it('el acuerdo de una sociedad pide RNC', async () => {
     await expect(guardarAcuerdo(gestiona, { medico_id: 7, persona: 'sociedad', desde: '2026-12-16' }, p)).rejects.toMatchObject({ status: 400 });
-    db.uno['finanzas.ars'] = { n: 1 };
-    await expect(guardarAcuerdo(gestiona, { medico_id: 7, ars_directas: [3, 4], desde: '2026-12-16' }, p)).rejects.toMatchObject({ status: 400 });
     expect(db.ej).toHaveLength(0);
   });
 

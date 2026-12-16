@@ -1,13 +1,15 @@
 import { useState } from 'react';
+import { useSearchParams } from 'react-router-dom';
 import type { DatosHonorarios } from '@ecovita/shared';
 import { Alternar, Vacio, nf, type Cifra } from '@/kit';
 import { useConsulta } from '@/lib/consulta';
 import { Acuerdos } from './Acuerdos';
 import { CLAVE_HONORARIOS, honorarios } from './api';
+import { QuienFactura } from './QuienFactura';
 import { Simulador } from './Simulador';
 
-/** Nómina › Honorarios (hon-1, H1): la pestaña elige el conjunto y el Alternar la vista. El simulador (hon-1b) es de quien gestiona los honorarios (H11). Producción y liquidaciones llegan en hon-2 y hon-3. */
-const VISTAS = [{ valor: 'acuerdos', etiqueta: 'Acuerdos' }, { valor: 'simulador', etiqueta: 'Simulador' }];
+/** Nómina › Honorarios (hon-1, H1): la pestaña elige el conjunto y el Alternar la vista. El simulador (hon-1b) y Quién factura (hon-2a) son de quien gestiona los honorarios (H11). Producción y liquidaciones llegan en hon-2 y hon-3. */
+const VISTAS = [{ valor: 'acuerdos', etiqueta: 'Acuerdos' }, { valor: 'simulador', etiqueta: 'Simulador' }, { valor: 'ars', etiqueta: 'Quién factura' }];
 
 /** Las tarjetas de arriba cuando la pestaña es Honorarios. */
 export function cifrasHonorarios(d: DatosHonorarios | undefined): Cifra[] {
@@ -22,7 +24,9 @@ export function cifrasHonorarios(d: DatosHonorarios | undefined): Cifra[] {
 
 export function Honorarios() {
   const { datos: d, error } = useConsulta(CLAVE_HONORARIOS, honorarios);
-  const [v, setV] = useState('acuerdos');
+  // hon-2a: la campana abre «?pestana=honorarios&vista=ars»
+  const [sp] = useSearchParams();
+  const [v, setV] = useState(() => VISTAS.find((x) => x.valor === sp.get('vista'))?.valor ?? 'acuerdos');
   if (error && !d) return <Vacio error icono="wifi-off" titulo="No se pudieron cargar los honorarios" detalle={String(error)} />;
   if (!d) return <div className="eco-esqueleto" aria-busy="true"><i /><i /><i /></div>;
   return (
@@ -31,6 +35,8 @@ export function Honorarios() {
       {v === 'acuerdos' && <Acuerdos d={d} />}
       {v === 'simulador' && (d.editar ? <Simulador d={d} />
         : <Vacio icono="lock" titulo="El simulador es de quien gestiona los honorarios" detalle="Pide el permiso «Cambiar acuerdos de honorarios»." />)}
+      {v === 'ars' && (d.editar ? <QuienFactura d={d} />
+        : <Vacio icono="lock" titulo="Quién factura es de quien gestiona los honorarios" detalle="Pide el permiso «Cambiar acuerdos de honorarios»." />)}
     </div>
   );
 }

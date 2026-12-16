@@ -16,7 +16,7 @@ export const COLUMNAS_REGLA = `r.id::int, r.medico_id::int, r.alcance, r.especia
 export const UNIONES_REGLA = `LEFT JOIN clinico.especialidades e ON e.id = r.especialidad_id LEFT JOIN finanzas.item_categorias f ON f.id = r.categoria_id
   LEFT JOIN finanzas.items i ON i.id = r.item_id`;
 export const COLUMNAS_ACUERDO = `a.id::int, a.medico_id::int, a.cobra, a.persona, a.rnc, a.emite_comprobante, a.tramos, a.minimo_mes::float8 AS minimo_mes,
-  a.ars_directas::int[] AS ars_directas, a.notas, to_char(a.desde, 'YYYY-MM-DD') AS desde, to_char(a.hasta, 'YYYY-MM-DD') AS hasta`;
+  a.notas, to_char(a.desde, 'YYYY-MM-DD') AS desde, to_char(a.hasta, 'YYYY-MM-DD') AS hasta`;
 
 /** H6: una versión nueva no puede empezar antes que la vigente (lo de antes queda como se pactó). */
 export function exigirFecha(nueva: string, vigente: string | null) {

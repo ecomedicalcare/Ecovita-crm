@@ -20,7 +20,7 @@ export function ModalHistorial({ de, onCerrar }: { de: { id: number; nombre: str
           {de.id > 0 && <section className="flex min-w-0 flex-col gap-2" aria-label="Versiones del acuerdo">
             <h3 className={TITULO}>Acuerdo</h3>
             {h.acuerdos.length ? h.acuerdos.map((a) => <p key={a.id} className={APOYO}><b className="text-foreground">{periodo(a.desde, a.hasta)}:</b>{' '}
-              {a.cobra ? `${a.persona === 'sociedad' ? `sociedad (RNC ${a.rnc})` : 'persona física'}${a.minimo_mes ? `, mínimo RD$ ${a.minimo_mes.toLocaleString('es-DO')} al mes` : ''}${a.tramos.length ? `, ${a.tramos.length} tramo(s) escalonado(s)` : ''}${a.ars_directas.length ? `, factura directo a ${a.ars_directas.length} ARS` : ''}` : 'no cobra honorarios'}</p>)
+              {a.cobra ? `${a.persona === 'sociedad' ? `sociedad (RNC ${a.rnc})` : 'persona física'}${a.minimo_mes ? `, mínimo RD$ ${a.minimo_mes.toLocaleString('es-DO')} al mes` : ''}${a.tramos.length ? `, ${a.tramos.length} tramo(s) escalonado(s)` : ''}` : 'no cobra honorarios'}</p>)
               : <p className={APOYO}>Sin acuerdo propio: usa la tabla de la clínica.</p>}
           </section>}
           <section className="flex min-w-0 flex-col gap-2" aria-label="Versiones de las reglas">

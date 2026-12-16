@@ -7,12 +7,12 @@ import { APOYO, CAMPOS, TITULO } from '../clases';
 import { guardarAcuerdo } from './api';
 
 /**
- * El acuerdo de un médico (hon-1a): si cobra honorarios (H7), cómo cobra (H8), el escalonado y el mínimo (H3) y las ARS a
- * las que les factura él mismo (H9). Sus excepciones se manejan en la lista de excepciones. Otra fecha = versión nueva (H6).
+ * El acuerdo de un médico (hon-1a): si cobra honorarios (H7), cómo cobra (H8), el escalonado y el mínimo (H3). Las ARS que
+ * factura él mismo (H9) pasaron a «ARS y códigos» en hon-2a (A1). Sus excepciones se manejan en la lista de excepciones. Otra fecha = versión nueva (H6).
  */
 type Tramo = { desde: string; puntos: string };
 const vacio = (hoy: string) => ({ cobra: true, persona: 'fisica' as 'fisica' | 'sociedad', rnc: '', emite_comprobante: false, minimo_mes: '',
-  tramos: [] as Tramo[], ars: [] as number[], notas: '', desde: hoy });
+  tramos: [] as Tramo[], notas: '', desde: hoy });
 
 export function ModalAcuerdo({ m, d, onCerrar }: { m: MedicoHonorarios | null; d: DatosHonorarios; onCerrar: () => void }) {
   const [f, setF] = useState(vacio(d.hoy));
@@ -20,20 +20,19 @@ export function ModalAcuerdo({ m, d, onCerrar }: { m: MedicoHonorarios | null; d
   useEffect(() => {
     const a = m?.acuerdo;
     setF(a ? { cobra: a.cobra, persona: a.persona, rnc: a.rnc ?? '', emite_comprobante: a.emite_comprobante, minimo_mes: a.minimo_mes == null ? '' : String(a.minimo_mes),
-      tramos: a.tramos.map((t) => ({ desde: String(t.desde), puntos: String(t.puntos) })), ars: a.ars_directas, notas: a.notas ?? '',
+      tramos: a.tramos.map((t) => ({ desde: String(t.desde), puntos: String(t.puntos) })), notas: a.notas ?? '',
       desde: a.desde > d.hoy ? a.desde : d.hoy } : vacio(d.hoy));
   }, [m, d.hoy]);
   if (!m) return null;
   const guardar = async () => {
     const x = acuerdoHonorarioSchema.safeParse({ medico_id: m.medico_id, cobra: f.cobra, persona: f.persona, rnc: f.rnc, emite_comprobante: f.emite_comprobante,
-      minimo_mes: f.minimo_mes.trim() ? Number(f.minimo_mes) : null, tramos: f.tramos.map((t) => ({ desde: Number(t.desde), puntos: Number(t.puntos) })),
-      ars_directas: f.ars, notas: f.notas, desde: f.desde });
+      minimo_mes: f.minimo_mes.trim() ? Number(f.minimo_mes) : null, tramos: f.tramos.map((t) => ({ desde: Number(t.desde), puntos: Number(t.puntos) })), notas: f.notas,
+      desde: f.desde });
     if (!x.success) { toast('error', x.error.issues[0]!.message); return; }
     setOcupado(true);
     try { toast('ok', (await guardarAcuerdo(x.data)).mensaje); onCerrar(); } catch (e) { toast('error', (e as Error).message); } finally { setOcupado(false); }
   };
   const tramo = (i: number, k: keyof Tramo, v: string) => setF({ ...f, tramos: f.tramos.map((t, j) => (j === i ? { ...t, [k]: v } : t)) });
-  const ars = (id: number, si: boolean) => setF({ ...f, ars: si ? [...f.ars, id] : f.ars.filter((x) => x !== id) });
   return (
     <Modal abierto onCerrar={onCerrar} icono="stethoscope" tamano="lg" titulo={`Acuerdo de ${m.nombre}`}
       pie={<><Boton onClick={onCerrar}>Cancelar</Boton><Boton variante="primary" icono="save" ocupado={ocupado} onClick={() => void guardar()}>Guardar</Boton></>}>
@@ -62,13 +61,7 @@ export function ModalAcuerdo({ m, d, onCerrar }: { m: MedicoHonorarios | null; d
             </div>)}
             {f.tramos.length < 5 && <Boton tamano="sm" icono="plus" className="self-start" onClick={() => setF({ ...f, tramos: [...f.tramos, { desde: '', puntos: '' }] })}>Agregar tramo</Boton>}
           </section>
-          <section className="flex min-w-0 flex-col gap-2" aria-label="ARS a las que factura directo">
-            <h3 className={TITULO}>ARS a las que les factura él mismo</h3>
-            <p className={APOYO}>Esas partes no se le liquidan: la ARS se las paga a él. Salen en un reporte para que nadie las cobre dos veces.</p>
-            <div className="grid min-w-0 grid-cols-1 gap-2 sm:grid-cols-2">
-              {d.ars.map((a) => <Casilla key={a.id} etiqueta={a.nombre} checked={f.ars.includes(a.id)} onCheckedChange={(v) => ars(a.id, v === true)} />)}
-            </div>
-          </section>
+          <p className={APOYO}>Las ARS a las que les factura él mismo, con su código de prestador, se anotan en Honorarios › Quién factura o en su ficha.</p>
         </>}
         {!f.cobra && <Campo etiqueta="Vigente desde *"><input type="date" className="ck-input" value={f.desde} onChange={(e) => setF({ ...f, desde: e.target.value })} /></Campo>}
         <Campo etiqueta="Notas"><textarea className="ck-input" rows={2} maxLength={500} value={f.notas} onChange={(e) => setF({ ...f, notas: e.target.value })} /></Campo>

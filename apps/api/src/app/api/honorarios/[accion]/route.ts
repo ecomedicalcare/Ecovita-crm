@@ -1,6 +1,7 @@
 import { conAuth } from '@/lib/auth/guard';
 import { HttpError, json } from '@/lib/http';
 import { peticionDe } from '@/modulos/acceso/peticion';
+import { guardarMedicoArs, quienFactura, quitarMedicoArs } from '@/modulos/honorarios/ars';
 import { guardarAcuerdo, guardarRegla, quitarRegla } from '@/modulos/honorarios/escribir';
 import { historialHonorarios, verHonorarios } from '@/modulos/honorarios/leer';
 import { datosSimulacion, exportarSimulacion } from '@/modulos/honorarios/simular';
@@ -14,7 +15,8 @@ export const GET = conAuth<P>('puede_ver_honorarios', async (req, ctx, { accion 
   const q = { uid: ctx.usuarioId, claims: ctx.claims };
   const s = new URL(req.url).searchParams;
   if (accion === 'exportar-simulacion') return exportarSimulacion(q, s, peticionDe(req)); // hon-1b (H10), con bitácora
-  const r: Record<string, () => Promise<unknown>> = { acuerdos: () => verHonorarios(q), historial: () => historialHonorarios(s), simular: () => datosSimulacion(q, s) };
+  const r: Record<string, () => Promise<unknown>> = { acuerdos: () => verHonorarios(q), historial: () => historialHonorarios(s), simular: () => datosSimulacion(q, s),
+    'quien-factura': () => quienFactura(q) };
   const hacer = Object.hasOwn(r, accion) ? r[accion] : undefined;
   if (!hacer) throw new HttpError(404, 'Acción no reconocida.', 'accion');
   return json(await hacer(), SIN_CACHE);
@@ -26,6 +28,7 @@ export const POST = conAuth<P>('puede_ver_honorarios', async (req, ctx, { accion
   const p = peticionDe(req);
   const w: Record<string, () => Promise<unknown>> = {
     regla: () => guardarRegla(q, i, p), 'quitar-regla': () => quitarRegla(q, i, p), acuerdo: () => guardarAcuerdo(q, i, p),
+    'medico-ars': () => guardarMedicoArs(q, i, p), 'quitar-medico-ars': () => quitarMedicoArs(q, i, p),
   };
   const hacer = Object.hasOwn(w, accion) ? w[accion] : undefined;
   if (!hacer) throw new HttpError(404, 'Acción no reconocida.', 'accion');

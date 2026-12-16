@@ -43,6 +43,8 @@ export interface DatosMarco {
   avisosPos?: { id: number; nombre: string; pendientes: number; desde: string | null; revisar: number }[];
   /** pon-4b: tardanzas, faltas y jornadas incompletas (quien gestiona el ponche). */
   avisosPonche?: import('./nomina-asistencia.js').AvisoPonche[];
+  /** hon-2a (A4): cobro doble o citas sin enviar a la ARS, para quien gestiona los honorarios */
+  avisosHonorarios?: import('./honorarios-ars.js').AvisoHonorario[];
 }
 
 /** Marca de la clínica para el pie y el menú de usuario = crmClinica de includes/crm-shell.php. */

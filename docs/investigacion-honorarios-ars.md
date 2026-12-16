@@ -1,5 +1,8 @@
 # Honorarios: cómo se hace en la vida real (investigación para hon-2)
 
+> **Aprobada por Carlos el 16-dic-2026** («Apruebo A1 a A6»). hon-2a construida (A1, A2, A4, A6); hon-2b (A3) sigue.
+> Ajuste al construir A2: el reclamo se crea solo al completar la cita, así que la señal es si la clínica lo **envió**.
+>
 > 16-dic-2026. Carlos pidió investigar «como se haría realmente» los dos datos que faltaban: qué médicos le facturan
 > directo a la ARS y la tabla de acuerdos. Fuentes al final. **No es asesoría legal ni fiscal:** la tasa de retención y
 > su base se confirman con su contador antes de hon-3.
