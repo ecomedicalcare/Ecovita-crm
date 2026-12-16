@@ -1,13 +1,13 @@
-import { HORAS_FUERA_LINEA, MINUTOS_REPETIDA, NOMBRE_MARCA, PRECISION_MAXIMA_M, ajusteSchema, distanciaM, marcarSchema, permitidas,
+import { HORAS_FUERA_LINEA, NOMBRE_MARCA, PRECISION_MAXIMA_M, ajusteSchema, distanciaM, marcarSchema, permitidas,
   type MiPonche, type TipoMarca } from '@ecovita/shared';
-import { guardarArchivo } from '@/lib/archivos';
 import { HttpError } from '@/lib/http';
-import { ej, sel, tx, uno } from '@/lib/pg';
+import { ej, sel, uno } from '@/lib/pg';
 import type { Peticion } from '../acceso/registro';
 import { registrarLog } from '../perfil/registro';
 import { validar, type Quien } from '../nomina/comun';
 import { ahoraRD, asignaciones, empleadoDe, exigirEmpleado, huellaDe, jornadaEn } from './comun';
 import { misAjustes } from './ajustes';
+import { registrarMarca } from './registrar';
 
 /**
  * Marcar desde el teléfono (pon-2a, D4, D6, D8, D9): solo la persona misma, con su único teléfono aprobado, dentro de la
@@ -22,17 +22,17 @@ async function dispositivo(empleado: number, llave: string | null): Promise<Disp
 
 export async function miPonche(q: Quien, llave: string | null): Promise<MiPonche> {
   const e = await empleadoDe(q.uid);
-  if (!e) return { empleado: null, sede: null, turno: null, hoy: null, permitidas: [], marcas: [], dispositivo: 'nuevo', ajustes: [] };
+  if (!e) return { empleado: null, sede: null, turno: null, hoy: null, permitidas: [], marcas: [], dispositivo: 'nuevo', ajustes: [], pin: false };
   const { fecha } = ahoraRD();
-  const [[a], d, marcas, ajustes] = await Promise.all([asignaciones(fecha, e.id), dispositivo(e.id, llave),
+  const [[a], d, marcas, ajustes, pin] = await Promise.all([asignaciones(fecha, e.id), dispositivo(e.id, llave),
     sel<MiPonche['marcas'][number]>(`SELECT id::int, tipo, to_char(hora AT TIME ZONE 'America/Santo_Domingo', 'YYYY-MM-DD"T"HH24:MI') AS hora, origen
       FROM nomina.marcas WHERE empleado_id = :e AND hora > now() - interval '26 hours' ORDER BY hora`, { e: e.id }),
-    misAjustes(e.id, q.uid)]);
+    misAjustes(e.id, q.uid), uno<{ si: boolean }>(`SELECT pin_hash IS NOT NULL AS si FROM nomina.empleados WHERE id = :e`, { e: e.id })]);
   const sede = a?.sucursal_id ? await uno<NonNullable<MiPonche['sede']>>(`SELECT nombre, lat::float8 AS lat, lng::float8 AS lng, radio_m
     FROM finanzas.sucursales WHERE id = :s`, { s: a.sucursal_id }) ?? null : null;
   const ultima = (marcas.at(-1)?.tipo ?? null) as TipoMarca | null;
   return {
-    empleado: e, sede, turno: a?.turno ?? null, hoy: jornadaEn(a, fecha), permitidas: permitidas(ultima), marcas, ajustes,
+    empleado: e, sede, turno: a?.turno ?? null, hoy: jornadaEn(a, fecha), permitidas: permitidas(ultima), marcas, ajustes, pin: !!pin?.si,
     dispositivo: d?.estado === 'aprobado' ? 'aprobado' : d?.estado === 'pendiente' ? 'pendiente' : d?.estado === 'rechazado' ? 'rechazado' : 'nuevo',
   };
 }
@@ -67,21 +67,8 @@ export async function marcar(q: Quien, i: unknown, p: Peticion) {
   if (!sedes.length) throw new HttpError(409, 'Tu sede todavía no tiene ubicación para marcar: avísale a RR. HH.', 'sede');
   const sede = sedes.map((s) => ({ ...s, d: distanciaM(m, s) })).sort((x, y) => x.d - y.d)[0]!;
   if (sede.d > sede.radio_m) throw new HttpError(403, `Estás a ${sede.d.toLocaleString('es-DO')} m de ${sede.nombre}: solo se marca dentro de ${sede.radio_m} m.`, 'geocerca');
-  return tx(async (c) => {
-    // Se bloquea la persona para que dos toques seguidos no dejen dos marcas
-    await uno(`SELECT id FROM nomina.empleados WHERE id = :e FOR UPDATE`, { e: e.id }, c);
-    const ult = await uno<{ tipo: TipoMarca; hace: number }>(`SELECT tipo, extract(epoch FROM (to_timestamp(:h / 1000.0) - hora))::float8 AS hace FROM nomina.marcas
-      WHERE empleado_id = :e AND hora <= to_timestamp(:h / 1000.0) AND hora > to_timestamp(:h / 1000.0) - interval '26 hours' ORDER BY hora DESC LIMIT 1`, { e: e.id, h: hora }, c);
-    if (ult && ult.tipo === m.tipo && ult.hace < MINUTOS_REPETIDA * 60) return { mensaje: `${NOMBRE_MARCA[m.tipo]} ya estaba marcada.`, repetida: true };
-    if (!permitidas(ult?.tipo ?? null).includes(m.tipo))
-      throw new HttpError(409, `Ahora toca marcar: ${permitidas(ult?.tipo ?? null).map((t) => NOMBRE_MARCA[t]).join(' o ')}.`, 'tipo');
-    const foto = m.foto ? (await guardarArchivo('ponche/fotos', Buffer.from(m.foto, 'base64'), { maxBytes: 600_000, aceptar: ['jpg', 'webp', 'png'] })).ruta : null;
-    await ej(`INSERT INTO nomina.marcas (empleado_id, tipo, hora, hora_equipo, origen, dispositivo_id, sucursal_id, lat, lng, distancia_m, precision_m, foto, fuera_linea, ip, usuario_id)
-      VALUES (:e, :t, to_timestamp(:h / 1000.0), :he::timestamptz, 'movil', :d, :s, :la, :lo, :di, :pr, :f, :fl, :ip, :u)`,
-    { e: e.id, t: m.tipo, h: hora, he: m.hora_equipo, d: disp, s: sede.id, la: m.lat, lo: m.lng, di: sede.d, pr: Math.round(m.precision_m), f: foto,
-      fl: m.fuera_linea, ip: p.ip, u: q.uid }, c);
-    return { mensaje: `${NOMBRE_MARCA[m.tipo]} marcada${m.fuera_linea ? ' (sin internet, queda para revisión)' : ''}.`, repetida: false };
-  });
+  return registrarMarca({ empleado_id: e.id, tipo: m.tipo, hora, hora_equipo: m.hora_equipo, origen: 'movil', dispositivo_id: disp, sucursal_id: sede.id,
+    lat: m.lat, lng: m.lng, distancia_m: sede.d, precision_m: Math.round(m.precision_m), foto: m.foto, fuera_linea: m.fuera_linea, ip: p.ip, usuario_id: q.uid });
 }
 
 /** D12: la persona pide corregir una marca olvidada o mala; la aprueba otra persona que gestiona el ponche. */

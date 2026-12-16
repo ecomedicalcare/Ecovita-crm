@@ -1,6 +1,7 @@
 import { conAuth } from '@/lib/auth/guard';
 import { HttpError, json } from '@/lib/http';
 import { peticionDe } from '@/modulos/acceso/peticion';
+import { ponerPin } from '@/modulos/ponche/kiosco';
 import { marcar, miPonche, pedirAjuste } from '@/modulos/ponche/marcar';
 
 export const runtime = 'nodejs';
@@ -20,7 +21,7 @@ export const POST = conAuth<P>(null, async (req, ctx, { accion }) => {
   const i = ((await req.json().catch(() => ({}))) ?? {}) as Record<string, unknown>;
   const q = { uid: ctx.usuarioId, claims: ctx.claims };
   const p = peticionDe(req);
-  const w: Record<string, () => Promise<unknown>> = { marcar: () => marcar(q, i, p), ajuste: () => pedirAjuste(q, i, p) };
+  const w: Record<string, () => Promise<unknown>> = { marcar: () => marcar(q, i, p), ajuste: () => pedirAjuste(q, i, p), pin: () => ponerPin(q, i, p) };
   const hacer = Object.hasOwn(w, accion) ? w[accion] : undefined;
   if (!hacer) throw new HttpError(404, 'Acción no reconocida.', 'accion');
   return json(await hacer(), SIN_CACHE);

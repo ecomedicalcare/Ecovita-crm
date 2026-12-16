@@ -40,3 +40,11 @@ describe('pon-2a: marcas', () => {
     expect(ajusteSchema.safeParse({ tipo: 'salida', hora: '2026-12-14T17:00', motivo: 'Olvidé marcar' }).success).toBe(true);
   });
 });
+
+describe('pon-2b: PIN del kiosco', () => {
+  it('rechaza los PIN fáciles', async () => {
+    const { pinDebil } = await import('../src/index.js');
+    for (const x of ['111111', '123456', '654321', '345678']) expect(pinDebil(x)).toBe(true);
+    for (const x of ['482915', '112233', '135790']) expect(pinDebil(x)).toBe(false);
+  });
+});

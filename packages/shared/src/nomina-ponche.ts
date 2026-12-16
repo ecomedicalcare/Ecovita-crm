@@ -137,6 +137,8 @@ export interface TurnoFila { id: number; nombre: string; tipo: TipoTurno; dias: 
 export interface AsignacionFila {
   empleado_id: number; nombre: string; cargo: string | null; medico: boolean;
   turno_id: number | null; turno: string | null; sucursal_id: number | null; sede: string | null; desde: string | null; inicio_ciclo: string | null;
+  /** pon-2b: si tiene PIN del kiosco */
+  pin: boolean;
   /** Para un médico sin turno: su horario de la Agenda (D1, no se carga dos veces). */
   agenda: string | null;
 }
