@@ -884,7 +884,9 @@ abiertos, y continúa donde quedó». Con eso basta: la rama y el PR guardan el 
 - **cfg-nom y hon-1a (16-dic, esta cuenta):** rama `modulo/cfg-nom` (sale de `modulo/hon-1`). hon-1a: Nómina › Honorarios ›
   Acuerdos (migración 116, permiso `puede_gestionar_honorarios`). cfg-nom (Carlos aprobó C1–C7): la configuración de Nómina
   y del ponche pasó a Configuraciones › Nómina y personal; en Nómina salen Parámetros y Estructura y entra «Configurar».
-  Sigue **hon-1b** (simulador y el acuerdo en la ficha del médico), con H10 ya aprobada.
+  **hon-1b** en `modulo/hon-1b`: simulador (regla de prueba contra las de hoy, exportación con bitácora) y caja
+  «Honorarios» en la ficha del médico. Sin migración. Siguen hon-2 (cálculo de la quincena: ARS, insumos y mínimo)
+  cuando Carlos diga qué médicos facturan directo a la ARS.
 - **pon-3b Ponche: eventos HTTP, reloj callado y mejoras (16-dic, esta cuenta):** Carlos aprobó las mejoras del probador
   («Apruebo las mejoras sigue pon-3»). Construida en `modulo/pon-3b`, sin migración: eventos HTTP (Hikvision, Dahua y
   webhooks) en `/api/reloj/eventos`, aviso de reloj callado en la campana y BTN-004 a BTN-009. Con esto queda completo

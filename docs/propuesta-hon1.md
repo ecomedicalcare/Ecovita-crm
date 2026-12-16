@@ -1,6 +1,6 @@
 # Propuesta hon-1 · Honorarios médicos: acuerdos por médico y simulador (16-dic-2026)
 
-> **Aprobada por Carlos el 16-dic-2026** («Apruebo lo recomendado», H1–H12). hon-1a construida; hon-1b en curso.
+> **Aprobada por Carlos el 16-dic-2026** («Apruebo lo recomendado», H1–H12). hon-1a y hon-1b construidas.
 
 Estado: **propuesta, espera la aprobación de Carlos.** No se construye nada hasta que la apruebe.
 

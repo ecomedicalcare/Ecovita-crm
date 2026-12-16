@@ -413,6 +413,20 @@ Esta ficha es la lista de lo que Carlos aprobó; nada de ella puede faltar al ce
 - Permiso nuevo `puede_gestionar_honorarios` (fuera de la plantilla de admin). Bitácora con antes y después.
 - Migración **116** (`nomina.honorario_acuerdos`, `nomina.honorario_reglas`). Pruebas: shared 13, API 8.
 
+## hon-1b · Simulador y el acuerdo en la ficha del médico (16-dic-2026, H1 y H10 de `docs/propuesta-hon1.md`)
+- **Simulador** (Honorarios › Simulador, solo con `puede_gestionar_honorarios`): médico, período ya pasado (por
+  defecto la quincena anterior; hasta 3 meses) y una **regla de prueba** (todo, familia o servicio; porcentaje, fijo o
+  fijo más porcentaje). Cifras: estudios cobrados, con sus reglas de hoy, con la regla de prueba y la diferencia («la
+  clínica paga más/menos»). Tabla por estudio: base sin ITBIS, regla actual, regla de prueba y diferencia.
+- La prueba gana en su nivel, pero una excepción más precisa del médico le sigue ganando. Escalonado por volumen en el
+  orden de los estudios; si el médico no cobra, lo actual es 0. **No guarda nada.**
+- Base: el mismo dinero del recibo de cierre (`CTE_DINERO`), repartido por línea o estudio y sin ITBIS.
+- «Exportar a Excel» (CSV con total) va a la bitácora (`exportar_simulacion_honorarios`, estricta: si no se anota, no sale).
+- **Ficha del médico › Perfil:** caja «Honorarios» de solo lectura (con `puede_ver_honorarios`): cómo cobra, persona o
+  sociedad con RNC, mínimo, escalonado, ARS que factura él y excepciones, con enlace a Nómina › Honorarios.
+- Aún no entran la parte de la ARS, los insumos ni el mínimo del mes: llegan con hon-2. Sin migración. Pruebas: shared 8
+  (`honorarios-simular.test.ts`) y API 4.
+
 ## cfg-nom · La configuración pasa a Configuraciones (16-dic-2026, `docs/propuesta-cfg-nomina.md`, C1–C7 aprobadas)
 - Área nueva **Configuraciones › Nómina y personal** con 7 secciones: Reglas de ley, Conceptos, Estructura, Banco y
   declaraciones, Ponche: turnos y sedes, Ponche: reglas y Relojes. Son las mismas pantallas, con sus permisos.
