@@ -40,7 +40,7 @@ function LaClinica({ cfg }: { cfg: ConfigReserva }) {
       <h2 className={cn(ANTETITULO, 'm-0')}>La clínica</h2>
       {hoy && (
         <Fila icono="clock" etiqueta={hoy.dia}>
-          <b>{hoy.abierto ? `Abierto · ${hoy.texto}` : hoy.texto}</b>
+          <b>{hoy.texto}</b>
         </Fila>
       )}
       {k.direccion && (

@@ -52,9 +52,12 @@ export async function frenar(clave: string, ip: string, max: number, seg: number
  * de la página web (campo `captcha`, `cf-turnstile-response` o `g-recaptcha-response`). Sin claves, en producción no se
  * aceptan reservas: el formulario público nunca queda abierto a robots.
  */
+/** ui-marco-1 (R2): en producción, sin claves del captcha no se aceptan reservas (la página lo avisa desde el paso 1). */
+export const reservaDisponible = () => !!tipoCaptcha() || process.env.NODE_ENV !== 'production';
+
 export async function verificarHumano(i: Record<string, unknown>, req: Request, ip: string) {
   if (!tipoCaptcha()) {
-    if (process.env.NODE_ENV === 'production')
+    if (!reservaDisponible())
       throw new HttpError(
         503,
         'Las reservas en línea no están configuradas todavía. Llame a la clínica para agendar.',
@@ -75,6 +78,7 @@ export async function configReserva(): Promise<ConfigReserva> {
   return {
     servicios: await serviciosWeb(),
     captcha: { tipo: tipoCaptcha(), sitekey: claveSitio() },
+    disponible: reservaDisponible(),
     dias: { min: await cfgNum('min_booking_days', 0, 0, 365), max: await cfgNum('max_booking_days', 60, 1, 730) },
     clinica: {
       nombre: (await t('clinic_nombre_com')) || (await t('clinic_name')),

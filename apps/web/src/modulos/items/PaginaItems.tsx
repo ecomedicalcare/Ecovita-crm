@@ -14,10 +14,8 @@ import { err } from './util';
 import { DockCategorias } from './arrastre/Dock';
 import { ModalCodigo } from './arrastre/ModalCodigo';
 import { useArrastre } from './arrastre/useArrastre';
-import { ModalClasif } from './clasif/ModalClasif';
 import './items.css';
 import './arrastre/arrastre.css';
-import './clasif/clasif.css';
 
 /**
  * Ítems · catálogo de servicios y productos (item.php del CRM, ficha en docs/modulos/item.md): pulso, pestañas con contador,
@@ -40,7 +38,7 @@ export default function PaginaItems() {
   const [modo, setModo] = useState<'tabla' | 'mosaico'>(() => (leer('itemModoVista') === 'mosaico' ? 'mosaico' : 'tabla'));
   useEffect(() => { if (op && !leer('itemModoVista')) setModo(op.prefs.vista); }, [op]);
   const [q, setQ] = useState(f.q), [sel, setSel] = useState<number[]>([]), [pap, setPap] = useState(false), [, setTick] = useState(0);
-  const [cod, setCod] = useState<ItemCat | null>(null), [clasif, setClasif] = useState(false), contRef = useRef<HTMLDivElement>(null);
+  const [cod, setCod] = useState<ItemCat | null>(null), contRef = useRef<HTMLDivElement>(null);
   const urlSet = useCallback((c: Record<string, string | number | null>) => setSp((s) => {
     const x = new URLSearchParams(s);
     for (const [k, val] of Object.entries(c)) { if (val === null || val === '' || val === 0) x.delete(k); else x.set(k, String(val)); }
@@ -80,7 +78,7 @@ export default function PaginaItems() {
     void import('./pdf/ficha').then((m) => m.zipFichas(ids, ids.length ? null : f, () => undefined)).then((n) => toast('ok', `ZIP con ${n} ficha(s).`)).catch((e: Error) => toast('error', e.message)); };
   const mas = [{ ico: 'file-spreadsheet', txt: 'Exportar a Excel (filtro actual)', fn: () => void import('./masivos/excel').then((m) => m.exportarExcel(f)).then((n) => toast('ok', `Excel con ${n} ítem(s).`)).catch((e: Error) => toast('error', e.message)) },
     { ico: 'package', txt: 'Fichas PDF del filtro actual (ZIP)', fn: () => zip([]) }, '-' as const,
-    { ico: 'folder-tree', txt: 'Clasificación, numeración y preferencias', fn: () => setClasif(true) }, p?.editar && { ico: 'trash-2', txt: 'Abrir la papelera de ítems', fn: () => setPap(true) }, { ico: 'rotate-ccw', txt: 'Actualizar ahora', fn: () => api.refrescar() }];
+    { ico: 'folder-tree', txt: 'Clasificación, numeración y preferencias', fn: () => nav('/configuracion/maestros?s=items') }, p?.editar && { ico: 'trash-2', txt: 'Abrir la papelera de ítems', fn: () => setPap(true) }, { ico: 'rotate-ccw', txt: 'Actualizar ahora', fn: () => api.refrescar() }];
   const vistas = VISTAS_ITEM.map(([val, l, ico, c, kc]) => ({ valor: val, etiqueta: l, icono: ico, color: c, contador: pul?.n[kc] as number | undefined || undefined,
     aviso: val === 'stock_bajo' && pul?.n.stock_bajo ? 'danger' as const : val === 'sin_precio' && pul?.n.sin_precio ? 'warn' as const : undefined }));
   return (
@@ -132,7 +130,6 @@ export default function PaginaItems() {
         eliminar={(it) => void eliminar([it.id], it.nombre).then((ok) => ok && ver(null))} pdf={acc.pdf} />
       <ModalPapelera abierto={pap} editar={!!p?.editar} onCerrar={() => setPap(false)} />
       <ModalCodigo it={cod} max={pul?.n.total ?? 99999} modo0={op?.prefs.modo ?? 'intercambiar'} onCerrar={() => setCod(null)} cambiar={(x) => arr.codigo(x)} />
-      <ModalClasif abierto={clasif} op={op} editar={!!p?.editar} cfg={!!p?.cfg} onCerrar={() => setClasif(false)} />
       <DockCategorias e={arr.dock} op={op} conteo={new Map((pul?.categorias ?? []).map((c) => [c.id, c.n]))} />
     </div>
   );
