@@ -252,7 +252,7 @@ Esta ficha es la lista de lo que Carlos aprobó; nada de ella puede faltar al ce
 - **FIN-7:** cada pago usa la referencia de su propia corrida (`refCorrida` en shared), igual que su asiento.
 
 ## pon-1 · Ponche: horarios (15-dic-2026, `docs/propuesta-ponche.md`, D1–D14 aprobados)
-- **Dónde (D7):** pestaña «Ponche» en Nómina (por ahora solo Horarios; Hoy y Marcas llegan en pon-2) y «Reglas del ponche»
+- **Dónde (D7):** pestaña «Ponche» en Nómina (Horarios; Hoy y Marcas desde pon-2a) y «Reglas del ponche»
   al final de Parámetros. Lo ve quien ve Nómina; lo cambia `puede_gestionar_ponche` (API `/api/ponche/*`, con bitácora).
 - **Turnos (D1, D9):** fijo (lunes a domingo), rotativo (ciclo de 2 a 28 días) o guardia de 12 o 24 h con sus días de
   descanso; cada día con entrada, horas y almuerzo; puede cruzar la medianoche. El ciclo exige un día de descanso (36 h,
@@ -266,6 +266,26 @@ Esta ficha es la lista de lo que Carlos aprobó; nada de ella puede faltar al ce
 - **Feriados:** los de la Agenda (`sistema.feriados`), sin cargarlos dos veces.
 - **Migración 111:** `nomina.turnos`, `nomina.empleado_turnos`, `nomina.ponche_config` y la geocerca en `finanzas.sucursales`.
 - **Pruebas:** shared 6 y API 7 (`ponche-horarios.test.ts`).
+
+## pon-2a · Ponche: marcar desde el teléfono (15-dic-2026, D4, D6–D9, D12)
+- **Ponchar (`/ponchar`, botón «Ponchar» en el Inicio):** la persona unida a un empleado activo marca entrada, salida a
+  almuerzo, vuelta y salida; solo se ven los botones que tocan. Basta la sesión (API `/api/ponchar/*`): la API exige el
+  empleado del usuario y solo toca lo suyo.
+- **Un solo teléfono (D4):** la llave queda en el navegador y la API guarda su huella. El primer teléfono se aprueba
+  solo; otro queda pendiente y RR. HH. lo aprueba en Ponche › Hoy (aprobarlo revoca el anterior).
+- **Geocerca (D3, D6):** la sede del turno o la más cercana con ubicación; fuera del radio o con precisión peor de 100 m
+  no marca. Foto opcional (JPEG de 640 px), privada: se ve con `puede_gestionar_ponche` y queda en la bitácora.
+- **Inmutables (D8):** hora del servidor, orden de la jornada, la repetida en 2 min se descarta; la base impide borrar o
+  cambiar una marca (disparador). **Sin internet (D9):** espera en el teléfono, se envía sola hasta 72 h después y queda
+  «por revisar» en Marcas.
+- **Correcciones (D12):** la persona pide la marca con hora real y motivo; la aprueba otra persona con
+  `puede_gestionar_ponche` y se agrega como marca «Corrección» que reemplaza la original (nadie revisa lo suyo; rechazar
+  pide nota).
+- **Nómina › Ponche:** Alternar Hoy · Marcas · Horarios. Hoy: estado de cada persona (tolerancia de Reglas), teléfonos y
+  correcciones por revisar. Marcas: por fechas, «solo sin internet por revisar», evidencia (sede, distancia, precisión,
+  foto), 50 por página.
+- **Migración 112:** `nomina.marcas`, `nomina.dispositivos_ponche`, `nomina.ajustes_marca`. **Pruebas:** shared 5, API 11.
+- **pon-2b (pendiente de Carlos):** el kiosco de recepción con PIN (D5) necesita decidir cómo se autoriza la tableta.
 
 ## Pendiente de datos de Carlos
 - Tabla actual de acuerdos de honorarios (antes de hon-1).

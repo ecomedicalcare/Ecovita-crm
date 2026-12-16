@@ -1,4 +1,4 @@
-import type { AsignarTurno, ConfigPonche, HorariosPonche, TurnoEntrada } from '@ecovita/shared';
+import type { AsignarTurno, ConfigPonche, DatosHoy, HorariosPonche, ListaMarcas, TurnoEntrada } from '@ecovita/shared';
 import { api } from '@/lib/api';
 import { invalidar } from '@/lib/consulta';
 
@@ -17,3 +17,14 @@ export const borrarTurno = (id: number) => escribir('borrar-turno', { id });
 export const asignarTurno = (a: AsignarTurno) => escribir('asignar', a);
 export const guardarSede = (s: { id: number; lat: number; lng: number; radio_m: number }) => escribir('sede', s);
 export const guardarReglas = (c: ConfigPonche) => escribir('reglas', c);
+
+// pon-2a: hoy, la lista de marcas y las revisiones
+export const CLAVE_HOY = '/api/ponche/hoy';
+export const hoy = () => api<DatosHoy>(CLAVE_HOY);
+export const claveMarcas = (f: { desde: string; hasta: string; sinRevisar: boolean; p: number }) =>
+  `/api/ponche/marcas?${new URLSearchParams({ desde: f.desde, hasta: f.hasta, sin_revisar: f.sinRevisar ? '1' : '', pagina: String(f.p) })}`;
+export const marcas = (clave: string) => api<ListaMarcas>(clave);
+export const rutaFoto = (id: number) => `/api/ponche/foto?id=${id}`;
+export const revisarAjuste = (id: number, aprobar: boolean, nota: string | null = null) => escribir('revisar-ajuste', { id, aprobar, nota });
+export const revisarDispositivo = (id: number, aprobar: boolean) => escribir('revisar-dispositivo', { id, aprobar });
+export const revisarMarca = (id: number) => escribir('revisar-marca', { id });
