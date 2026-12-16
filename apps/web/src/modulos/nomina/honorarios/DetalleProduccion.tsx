@@ -14,7 +14,8 @@ export function DetalleProduccion({ m, onExportar }: { m: ProduccionMedico; onEx
         cabeceras={['Fecha', 'Servicio', 'Pagó', { texto: 'Base', num: true }, { texto: 'Insumos', num: true }, 'Regla', { texto: 'Honorario', num: true }]}>
         {m.filas.map((f) => <div key={f.id} role="row" className="ck-fila">
           <Celda etiqueta="Fecha"><span className="tabular-nums">{fechaCorta(f.fecha)}</span></Celda>
-          <div className="ck-fila__main ck-fila__t" role="cell"><b>{f.servicio}</b>{f.base < 0 && <small className="block text-muted-foreground">Anulación</small>}</div>
+          <div className="ck-fila__main ck-fila__t" role="cell"><b>{f.servicio}</b>{(f.base < 0 || f.liquidada) && <small className="block text-muted-foreground">
+            {[f.base < 0 && 'Anulación', f.liquidada && `En la liquidación ${f.liquidada}`].filter(Boolean).join(' · ')}</small>}</div>
           <Celda etiqueta="Pagó">{f.origen === 'ars' ? f.ars ?? 'ARS' : 'Paciente'}</Celda>
           <Celda etiqueta="Base" num><span className="tabular-nums">{money(f.base)}</span></Celda>
           <Celda etiqueta="Insumos" num><span className="tabular-nums">{f.descontado ? `−${money(f.descontado)}` : '—'}</span></Celda>

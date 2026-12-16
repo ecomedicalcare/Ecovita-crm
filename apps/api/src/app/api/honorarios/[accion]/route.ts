@@ -4,6 +4,9 @@ import { peticionDe } from '@/modulos/acceso/peticion';
 import { guardarMedicoArs, quienFactura, quitarMedicoArs } from '@/modulos/honorarios/ars';
 import { guardarAcuerdo, guardarRegla, quitarRegla } from '@/modulos/honorarios/escribir';
 import { historialHonorarios, verHonorarios } from '@/modulos/honorarios/leer';
+import { calcularMesHonorarios } from '@/modulos/honorarios/liq-calcular';
+import { agregarAjuste, agregarObjecion, anularLiquidacion, aprobarLiquidacion, quitarAjuste, resolverObjecion } from '@/modulos/honorarios/liq-escribir';
+import { imprimirLiquidacion, listarLiquidaciones, verLiquidacion } from '@/modulos/honorarios/liq-leer';
 import { datosProduccion, exportarProduccion } from '@/modulos/honorarios/produccion';
 import { datosSimulacion, exportarSimulacion } from '@/modulos/honorarios/simular';
 
@@ -18,7 +21,10 @@ export const GET = conAuth<P>('puede_ver_honorarios', async (req, ctx, { accion 
   if (accion === 'exportar-simulacion') return exportarSimulacion(q, s, peticionDe(req)); // hon-1b (H10), con bitácora
   if (accion === 'exportar-produccion') return exportarProduccion(q, s, peticionDe(req)); // hon-2b (A3), con bitácora
   const r: Record<string, () => Promise<unknown>> = { acuerdos: () => verHonorarios(q), historial: () => historialHonorarios(s), simular: () => datosSimulacion(q, s),
-    'quien-factura': () => quienFactura(q), produccion: () => datosProduccion(q, s) };
+    'quien-factura': () => quienFactura(q), produccion: () => datosProduccion(q, s),
+    // hon-3a: liquidaciones; el PDF queda en la bitácora estricta
+    liquidaciones: () => listarLiquidaciones(q, s), liquidacion: () => verLiquidacion(q, Number(s.get('id')) || 0),
+    'imprimir-liquidacion': () => imprimirLiquidacion(q, Number(s.get('id')) || 0, peticionDe(req)) };
   const hacer = Object.hasOwn(r, accion) ? r[accion] : undefined;
   if (!hacer) throw new HttpError(404, 'Acción no reconocida.', 'accion');
   return json(await hacer(), SIN_CACHE);
@@ -31,6 +37,10 @@ export const POST = conAuth<P>('puede_ver_honorarios', async (req, ctx, { accion
   const w: Record<string, () => Promise<unknown>> = {
     regla: () => guardarRegla(q, i, p), 'quitar-regla': () => quitarRegla(q, i, p), acuerdo: () => guardarAcuerdo(q, i, p),
     'medico-ars': () => guardarMedicoArs(q, i, p), 'quitar-medico-ars': () => quitarMedicoArs(q, i, p),
+    'calcular-liquidaciones': () => calcularMesHonorarios(q, i, p), 'ajuste-liquidacion': () => agregarAjuste(q, i, p),
+    'quitar-ajuste-liquidacion': () => quitarAjuste(q, i, p), 'objecion-liquidacion': () => agregarObjecion(q, i, p),
+    'resolver-objecion': () => resolverObjecion(q, i, p), 'aprobar-liquidacion': () => aprobarLiquidacion(q, i, p),
+    'anular-liquidacion': () => anularLiquidacion(q, i, p),
   };
   const hacer = Object.hasOwn(w, accion) ? w[accion] : undefined;
   if (!hacer) throw new HttpError(404, 'Acción no reconocida.', 'accion');

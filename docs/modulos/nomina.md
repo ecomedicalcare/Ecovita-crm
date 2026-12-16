@@ -454,6 +454,23 @@ Esta ficha es la lista de lo que Carlos aprobó; nada de ella puede faltar al ce
 - El Simulador usa el mismo cálculo (`calcularPartes` en shared), ahora con la parte de la ARS y los insumos.
 - Pruebas: shared 6 y API 3. **Sigue hon-3:** liquidación con el mínimo del mes, retención de 15 %, comprobante y pago.
 
+## hon-3a · Liquidaciones de honorarios (16-dic-2026, L1–L7 y L12 de `docs/propuesta-hon3.md`)
+- **Honorarios › Liquidaciones** (la ven quienes ven los honorarios): mes (por defecto el anterior), **Calcular el mes**
+  (quien gestiona), lista por médico con estado, bruto, retención y neto, y el detalle debajo. Migración **118**:
+  `honorario_liquidaciones`, `honorario_liq_partes` (la foto de cada parte) y `honorario_liq_lineas` (ajustes y objeciones).
+- **L1–L3:** una por médico y mes; antes de que termine el mes queda en **borrador**. Cada parte se congela y no vuelve a
+  entrar en otra. Lo que llega tarde a un mes ya liquidado (o cambia de monto, como una glosa) entra como **ajuste** en la
+  siguiente; el estudio ya contado no repite el fijo ni el escalonado, y de los insumos solo se descuenta lo que faltó.
+- **L4:** complemento al mínimo del acuerdo sobre lo del mes. **L7:** ajustes manuales con motivo. **L6:** objeciones
+  del médico, que se resuelven («se mantiene» o con un ajuste) antes de aprobar.
+- **L5:** Borrador → Calculada → Aprobada (otra persona con «Aprobar nómina», sin objeciones pendientes y con total
+  positivo) → Pagada (hon-3b) o Anulada (libera sus partes). Recalcular conserva los ajustes y objeciones.
+- **L8 (parte):** retención estimada con la tasa vigente al calcular (15 % a persona física, 0 a sociedad); hon-3b la
+  confirma el día del pago. **L12 (parte):** PDF media carta de la liquidación, con bitácora estricta.
+- Producción marca las partes que ya están en una liquidación. Pruebas: shared 7 y API 5.
+- **Sigue hon-3b:** comprobante (NCF del médico o B11/E41), la compra con su asiento, el pago, «Pagada», el comprobante
+  de pago, el envío al médico y la sección «Honorarios» de Configuraciones.
+
 ## cfg-nom · La configuración pasa a Configuraciones (16-dic-2026, `docs/propuesta-cfg-nomina.md`, C1–C7 aprobadas)
 - Área nueva **Configuraciones › Nómina y personal** con 7 secciones: Reglas de ley, Conceptos, Estructura, Banco y
   declaraciones, Ponche: turnos y sedes, Ponche: reglas y Relojes. Son las mismas pantallas, con sus permisos.

@@ -1,6 +1,6 @@
 # Propuesta hon-3 · Liquidación de honorarios: mínimo, retención, comprobante y pago (16-dic-2026)
 
-Estado: **propuesta, espera la aprobación de Carlos.** No se construye nada hasta que la apruebe.
+> **Aprobada por Carlos el 16-dic-2026** («Apruebo L1 a L12»). hon-3a construida; sigue hon-3b.
 
 hon-3 convierte la **Producción** (hon-2b), que hoy solo se mira, en una **liquidación**. La liquidación se guarda, se
 revisa, la aprueba otra persona, lleva su retención y su comprobante, y se paga por Tesorería con su asiento. Con hon-4

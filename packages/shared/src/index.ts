@@ -129,3 +129,6 @@ export * from './honorarios.js';
 export * from './honorarios-simular.js';
 export * from './honorarios-ars.js';
 export * from './honorarios-produccion.js';
+export * from './honorarios-liquidacion.js';
+export * from './honorarios-liq-armar.js';
+export * from './honorarios-liq-html.js';

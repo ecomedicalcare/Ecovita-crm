@@ -5,12 +5,13 @@ import { Alternar, Vacio, nf, type Cifra } from '@/kit';
 import { useConsulta } from '@/lib/consulta';
 import { Acuerdos } from './Acuerdos';
 import { CLAVE_HONORARIOS, honorarios } from './api';
+import { Liquidaciones } from './Liquidaciones';
 import { Produccion } from './Produccion';
 import { QuienFactura } from './QuienFactura';
 import { Simulador } from './Simulador';
 
-/** Nómina › Honorarios (hon-1, H1): la pestaña elige el conjunto y el Alternar la vista. El simulador (hon-1b) y Quién factura (hon-2a) son de quien gestiona los honorarios (H11). Producción (hon-2b) la ve quien ve los honorarios; las liquidaciones llegan en hon-3. */
-const VISTAS = [{ valor: 'acuerdos', etiqueta: 'Acuerdos' }, { valor: 'produccion', etiqueta: 'Producción' }, { valor: 'simulador', etiqueta: 'Simulador' }, { valor: 'ars', etiqueta: 'Quién factura' }];
+/** Nómina › Honorarios (hon-1, H1): la pestaña elige el conjunto y el Alternar la vista. El simulador (hon-1b) y Quién factura (hon-2a) son de quien gestiona los honorarios (H11). Producción (hon-2b) y Liquidaciones (hon-3a) las ve quien ve los honorarios. */
+const VISTAS = [{ valor: 'acuerdos', etiqueta: 'Acuerdos' }, { valor: 'produccion', etiqueta: 'Producción' }, { valor: 'liquidaciones', etiqueta: 'Liquidaciones' }, { valor: 'simulador', etiqueta: 'Simulador' }, { valor: 'ars', etiqueta: 'Quién factura' }];
 
 /** Las tarjetas de arriba cuando la pestaña es Honorarios. */
 export function cifrasHonorarios(d: DatosHonorarios | undefined): Cifra[] {
@@ -35,6 +36,7 @@ export function Honorarios() {
       <Alternar className="self-start" etiqueta="Vista de honorarios" opciones={VISTAS} valor={v} onCambiar={setV} />
       {v === 'acuerdos' && <Acuerdos d={d} />}
       {v === 'produccion' && <Produccion d={d} />}
+      {v === 'liquidaciones' && <Liquidaciones d={d} />}
       {v === 'simulador' && (d.editar ? <Simulador d={d} />
         : <Vacio icono="lock" titulo="El simulador es de quien gestiona los honorarios" detalle="Pide el permiso «Cambiar acuerdos de honorarios»." />)}
       {v === 'ars' && (d.editar ? <QuienFactura d={d} />

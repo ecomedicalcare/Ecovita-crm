@@ -24,6 +24,12 @@ export interface EstudioCobrado {
   origen?: 'paciente' | 'ars'; ars?: string | null;
   /** hon-2b (A3): no se le liquida (le factura él mismo a esa ARS), con el motivo. */
   excluida?: string | null;
+  /** hon-3a (L3): llegó tarde a un mes ya liquidado (o cambió su monto): entra como ajuste y no cuenta para el mínimo. */
+  ajuste?: boolean;
+  /** hon-3a (L2): su estudio ya se contó en una liquidación anterior (escalonado y fijo); `insumos` trae lo que falta. */
+  contado?: boolean;
+  /** hon-3a: ya está en esta liquidación (número), para no contarla dos veces. */
+  liquidada?: string | null;
 }
 /** Lo que la API entrega para simular: los cobros y lo que hace falta para elegir la regla. */
 export interface DatosSimulacion {
@@ -69,8 +75,9 @@ export function calcularPartes(estudios: EstudioCobrado[], medico: { medico_id: 
   return [...estudios].sort((a, b) => a.fecha.localeCompare(b.fecha) || a.id.localeCompare(b.id)).map((e): FilaSimulada => {
     const k = e.clave ?? e.id;
     if (e.excluida) return { ...e, actual: 0, prueba: prueba ? 0 : null, motivo: e.excluida, motivo_prueba: prueba ? e.excluida : null, descontado: 0 };
-    const nuevo = e.base > 0 && !vistos.has(k);
-    if (nuevo) { vistos.add(k); n += 1; resta.set(k, e.insumos ?? 0); }
+    const primero = e.base > 0 && !vistos.has(k);
+    if (primero) { vistos.add(k); resta.set(k, e.insumos ?? 0); if (!e.contado) n += 1; }
+    const nuevo = primero && !e.contado;
     const cant = e.base > 0 ? (nuevo ? e.cantidad : 0) : -e.cantidad;
     const puntos = puntosTramo(ctx.tramos(e.fecha), n);
     // Insumos de esta parte: lo que queda del estudio (o, si se anula, la proporción de lo descontado)
