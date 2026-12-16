@@ -3,6 +3,7 @@ import { HttpError, json } from '@/lib/http';
 import { peticionDe } from '@/modulos/acceso/peticion';
 import { guardarAcuerdo, guardarRegla, quitarRegla } from '@/modulos/honorarios/escribir';
 import { historialHonorarios, verHonorarios } from '@/modulos/honorarios/leer';
+import { datosSimulacion, exportarSimulacion } from '@/modulos/honorarios/simular';
 
 export const runtime = 'nodejs';
 const SIN_CACHE = { headers: { 'Cache-Control': 'no-store, private' } };
@@ -12,7 +13,8 @@ type P = { accion: string };
 export const GET = conAuth<P>('puede_ver_honorarios', async (req, ctx, { accion }) => {
   const q = { uid: ctx.usuarioId, claims: ctx.claims };
   const s = new URL(req.url).searchParams;
-  const r: Record<string, () => Promise<unknown>> = { acuerdos: () => verHonorarios(q), historial: () => historialHonorarios(s) };
+  if (accion === 'exportar-simulacion') return exportarSimulacion(q, s, peticionDe(req)); // hon-1b (H10), con bitácora
+  const r: Record<string, () => Promise<unknown>> = { acuerdos: () => verHonorarios(q), historial: () => historialHonorarios(s), simular: () => datosSimulacion(q, s) };
   const hacer = Object.hasOwn(r, accion) ? r[accion] : undefined;
   if (!hacer) throw new HttpError(404, 'Acción no reconocida.', 'accion');
   return json(await hacer(), SIN_CACHE);

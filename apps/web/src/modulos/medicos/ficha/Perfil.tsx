@@ -2,10 +2,11 @@ import { Link } from 'react-router-dom';
 import type { Medico, OpcionesMedicos } from '@ecovita/shared';
 import { Boton, Icono, fecha } from '@/kit';
 import { Cabeza, Caja } from '../piezas';
+import { HonorariosMedico } from './Honorarios';
 import '@/kit/estilos/modulos/medicos.css';
 
 /** Datos del perfil (personales, profesionales, contacto, cuenta del CRM y notas). */
-const Kv = ({ l, v, ancho }: { l: string; v: React.ReactNode; ancho?: boolean }) => <div className={`ck-kv${ancho ? ' ck-kv--wide' : ''}`}><span>{l}</span><b>{v || '—'}</b></div>;
+export const Kv = ({ l, v, ancho }: { l: string; v: React.ReactNode; ancho?: boolean }) => <div className={`ck-kv${ancho ? ' ck-kv--wide' : ''}`}><span>{l}</span><b>{v || '—'}</b></div>;
 
 export function Perfil({ m, op, editar }: { m: Medico; op: OpcionesMedicos; editar: () => void }) {
   return (
@@ -32,6 +33,7 @@ export function Perfil({ m, op, editar }: { m: Medico; op: OpcionesMedicos; edit
             <p className="md-box__vacio"><Icono n="user-round-x" /> Sin usuario vinculado: no puede ver su consultorio ni firmar con su cuenta.{op.perm.admin && ' Edita el perfil para vincularlo.'}</p>
           )}
         </Caja>
+        <HonorariosMedico id={m.id} />
         {m.notas && <Caja ico="sticky-note" titulo="Notas internas"><p className="md-notas">{m.notas}</p></Caja>}
       </div>
     </>

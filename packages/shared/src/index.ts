@@ -126,3 +126,4 @@ export * from './reserva-web.js';
 export * from './apps.js';
 export * from './reserva-web-v2.js';
 export * from './honorarios.js';
+export * from './honorarios-simular.js';
