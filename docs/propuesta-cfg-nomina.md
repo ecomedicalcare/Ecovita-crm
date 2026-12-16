@@ -1,5 +1,7 @@
 # Propuesta cfg-nom · La configuración de Nómina pasa a Configuraciones (16-dic-2026)
 
+> **Aprobada por Carlos el 16-dic-2026** («Apruebo lo recomendado»). Construida en `modulo/cfg-nom`.
+
 Carlos (16-dic): «todo lo que se configura del módulo debe estar en Configuraciones, en su pestaña de Nómina, con lo del
 ponche y todo lo demás».
 

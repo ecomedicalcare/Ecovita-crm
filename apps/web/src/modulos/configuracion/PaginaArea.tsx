@@ -1,4 +1,4 @@
-import { useEffect } from 'react';
+import { Suspense, lazy, useEffect } from 'react';
 import { Link, useLocation, useSearchParams } from 'react-router-dom';
 import { AREAS_CFG, AREA_HUB } from '@ecovita/shared';
 import { Alternar, Icono, PestanasGoo, Vacio, confirmar, type PestanaGoo } from '@/kit';
@@ -31,6 +31,9 @@ import { PerfilTributario } from './finanzas/PerfilTributario';
 import { NotaEvolucion } from './secciones/NotaEvolucion';
 import { EnEspera, Pendiente, SinPermiso } from './Paneles';
 import './configuracion.css';
+
+// cfg-nom: los ajustes de Nómina son sus mismas pantallas; llegan solo al abrir el área
+const ConfigNomina = lazy(() => import('../nomina/ConfigNomina'));
 
 /**
  * Un área de Configuraciones (/configuracion/<area>?s=<seccion>): el encabezado del CRM «Configuraciones / sección» con
@@ -70,6 +73,7 @@ export default function PaginaArea() {
           : a.secciones.length === 2 && <Alternar className="self-start" etiqueta={`Secciones de ${a.titulo}`} valor={s.clave} onCambiar={elegir} opciones={pest.map((p) => ({ valor: p.valor, etiqueta: p.etiqueta }))} />}
         <div role="tabpanel" className="cfg-panel">
           {!puede ? <SinPermiso s={s} permitidas={permitidas} />
+            : a.clave === 'nomina' ? <Suspense fallback={<div className="eco-esqueleto" aria-busy="true"><i /><i /><i /></div>}><ConfigNomina tab={s.tab} /></Suspense>
             : a.clave === 'empresa' ? <Empresa s={s} />
               : s.tab === 'hc' ? <HistoriaClinica />
                 : s.tab === 'notaevolucion' ? <NotaEvolucion />

@@ -24,7 +24,8 @@ export function Bloque({ titulo, icono, accion, children }: { titulo: string; ic
 const fecha = (f: string) => new Date(`${f}T12:00:00`).toLocaleDateString('es-DO', { weekday: 'short', day: 'numeric', month: 'short' });
 const dia = (f: string) => new Date(`${f}T12:00:00`).toLocaleDateString('es-DO', { day: 'numeric', month: 'short', year: 'numeric' });
 
-export function Horarios() {
+/** cfg-nom (C2/C3): «personas» (Nómina › Ponche › Horarios) o «turnos» (turnos y sedes, en Configuraciones › Nómina). */
+export function Horarios({ parte = 'personas' }: { parte?: 'personas' | 'turnos' }) {
   const { datos: d, error } = useConsulta(CLAVE_HORARIOS, horarios);
   const [turno, setTurno] = useState<TurnoFila | 'nuevo' | null>(null);
   const [asignar, setAsignar] = useState<AsignacionFila | null>(null);
@@ -49,7 +50,7 @@ export function Horarios() {
   };
   return (
     <section className="ck-apilado">
-      <Bloque titulo="Turnos" icono="clock" accion={ed && <Boton tamano="sm" icono="plus" onClick={() => setTurno('nuevo')}>Nuevo turno</Boton>}>
+      {parte === 'turnos' && <Bloque titulo="Turnos" icono="clock" accion={ed && <Boton tamano="sm" icono="plus" onClick={() => setTurno('nuevo')}>Nuevo turno</Boton>}>
         {d.turnos.length ? <Tabla etiqueta="Turnos" cols={`minmax(10rem, 1.2fr) minmax(6rem, .6fr) minmax(14rem, 2.4fr) minmax(6rem, .6fr) minmax(6rem, .6fr)${A}`}
           cabeceras={['Turno', 'Tipo', 'Horario', { texto: 'Horas/semana', num: true }, { texto: 'Personas', num: true }]} acciones={ed}>
           {d.turnos.map((t) => <div key={t.id} role="row" className="ck-fila">
@@ -63,8 +64,8 @@ export function Horarios() {
               <BotonIcono icono="trash-2" etiqueta={`Eliminar ${t.nombre}`} onClick={() => void quitar(t)} /></div>}
           </div>)}
         </Tabla> : <Vacio icono="clock" titulo="Sin turnos todavía" detalle={ed ? 'Crea el primero con «Nuevo turno».' : undefined} />}
-      </Bloque>
-      <Bloque titulo="Quién trabaja cuándo" icono="calendar-clock">
+      </Bloque>}
+      {parte === 'personas' && <Bloque titulo="Quién trabaja cuándo" icono="calendar-clock">
         {d.personas.length ? <Tabla etiqueta="Turnos del personal" cols={`minmax(12rem, 1.6fr) minmax(10rem, 1.2fr) minmax(12rem, 1.8fr) minmax(8rem, 1fr)${ed ? ' 8.5rem' : ''}`}
           cabeceras={['Persona', 'Turno', 'Horario', 'Sede']} acciones={ed}>
           {d.personas.map((p) => {
@@ -81,8 +82,8 @@ export function Horarios() {
             </div>;
           })}
         </Tabla> : <Vacio icono="users-round" titulo="No hay personal activo" />}
-      </Bloque>
-      <Bloque titulo="Sedes para marcar" icono="map-pin">
+      </Bloque>}
+      {parte === 'turnos' && <Bloque titulo="Sedes para marcar" icono="map-pin">
         <Tabla etiqueta="Sedes" cols={`minmax(12rem, 2fr) minmax(12rem, 1.6fr) minmax(6rem, .6fr)${A}`} cabeceras={['Sede', 'Ubicación', { texto: 'Radio', num: true }]} acciones={ed}>
           {d.sedes.map((s) => <div key={s.id} role="row" className="ck-fila">
             <div className="ck-fila__main ck-fila__t" role="cell"><b>{s.nombre}</b></div>
@@ -92,9 +93,10 @@ export function Horarios() {
             {ed && <div className="ck-fila__acts" role="cell"><BotonIcono icono="map-pin" etiqueta={`Ubicación de ${s.nombre}`} onClick={() => setSede(s)} /></div>}
           </div>)}
         </Tabla>
-      </Bloque>
-      <p className={APOYO}>{d.feriados.length ? <>Próximos feriados (los de la Agenda): {d.feriados.slice(0, 4).map((f) => `${fecha(f.fecha)} ${f.descripcion}`).join(' · ')}.</>
-        : 'No hay feriados cargados para los próximos 90 días (se cargan en Configuraciones › Horarios).'}</p>
+      </Bloque>}
+      {parte === 'personas' && <p className={APOYO}>{d.feriados.length ? <>Próximos feriados (los de la Agenda): {d.feriados.slice(0, 4).map((f) => `${fecha(f.fecha)} ${f.descripcion}`).join(' · ')}.</>
+        : 'No hay feriados cargados para los próximos 90 días (se cargan en Configuraciones › Horarios).'}
+        {' '}Los turnos y las sedes se crean en Configuraciones › Nómina y personal.</p>}
       <ModalTurno t={turno} limite={d.config.horas_semana} onCerrar={() => setTurno(null)} />
       <ModalAsignar a={asignar} d={d} onCerrar={() => setAsignar(null)} />
       <ModalSede s={sede} onCerrar={() => setSede(null)} />
