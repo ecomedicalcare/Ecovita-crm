@@ -81,6 +81,8 @@ const config: NextConfig = {
         { source: '/reservar', destination: '/api/publico/pagina/reservar' },
         { source: '/mi-cita', destination: '/api/publico/pagina/mi-cita' },
         { source: '/validar/:doc', destination: '/api/publico/pagina/validar/:doc' },
+        // pon-3a: los relojes ZKTeco y compatibles (ADMS) siempre llaman a /iclock/… en la raíz del sitio
+        { source: '/iclock/:ruta', destination: '/api/reloj/iclock/:ruta' },
         { source: '/:path((?!api/).*)', destination: '/index.html' },
       ],
     };

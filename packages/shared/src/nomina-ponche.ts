@@ -72,6 +72,8 @@ export const configPoncheSchema = z.object({
   recargo_feriado: pct(300),
   /** pon-4a (A2): la tardanza se registra y avisa; solo se descuenta si se enciende esto. */
   descontar_tardanzas: z.boolean().default(false),
+  /** pon-3a (R3): dos marcas del reloj de la misma persona en menos de estos minutos cuentan como una. */
+  rebote_min: z.number().int().min(0).max(30, 'Hasta 30 minutos.').default(2),
 }).refine((c) => c.horas_tramo1 > c.horas_semana, { path: ['horas_tramo1'], message: 'El segundo tramo empieza después de la jornada semanal.' });
 export type ConfigPonche = z.infer<typeof configPoncheSchema>;
 

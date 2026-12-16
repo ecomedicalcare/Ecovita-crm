@@ -13,7 +13,7 @@ import { ModalTurno } from './ModalTurno';
  * cada sede para marcar con el teléfono. Los médicos sin turno muestran su horario de la Agenda (D1). Lo cambia quien
  * gestiona el ponche; las marcas llegan en pon-2.
  */
-function Bloque({ titulo, icono, accion, children }: { titulo: string; icono: string; accion?: ReactNode; children: ReactNode }) {
+export function Bloque({ titulo, icono, accion, children }: { titulo: string; icono: string; accion?: ReactNode; children: ReactNode }) {
   return (
     <section className="ck-card ck-lista" aria-label={titulo}>
       <div className="ck-lista__tools"><h2 className={TITULO}><Icono n={icono} /> {titulo}</h2>{accion && <span className="ml-auto">{accion}</span>}</div>

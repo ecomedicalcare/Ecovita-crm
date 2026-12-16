@@ -341,6 +341,40 @@ Esta ficha es la lista de lo que Carlos aprobó; nada de ella puede faltar al ce
   registrar, no sale).
 - **Pruebas:** API 3 (`ponche-avisos.test.ts`).
 
+## pon-3a · Ponche: relojes de cualquier marca (16-dic-2026, propuesta §6 R1–R10)
+- **Parámetros › Relojes:** agregar, editar y quitar relojes de cualquier marca. Cada uno lleva nombre, sede, conexión,
+  serie, marca y modelo (solo para reconocerlo), zona horaria, IP permitida, «El reloj indica el tipo con sus teclas» y
+  «Activo». El estado muestra cuándo habló por última vez, las marcas de hoy y si su hora va adelantada o atrasada. La
+  ventana dice qué escribir en el reloj según la conexión, con botón de copiar.
+- **Conexiones:**
+  - **ADMS (ZKTeco y compatibles):** el reloj llama solo a `/iclock/cdata` y `/iclock/getrequest` del sitio. Se reconoce por
+    su número de serie (obligatorio) y, si se anota, por su IP.
+  - **API de Ecognia:** `POST /api/reloj/marcas` con `Authorization: Bearer <llave>`. La llave se ve una sola vez y se puede
+    cambiar.
+  - **Archivo:** el `attlog.dat` de ZKTeco u otro TXT o CSV, con el mapeo de columnas (se recuerda por reloj) y una muestra
+    antes de subir.
+  - **Eventos HTTP (Hikvision, Dahua):** queda para pon-3b.
+- **Código de cada persona (R2):** hay un código general y, si hace falta, uno propio para un reloj. Los ceros a la izquierda
+  no cuentan. Un código desconocido queda en «Marcas con código sin dueño»: se asigna (sus marcas pasan a la persona) o se
+  descarta.
+- **Marcas (R3–R5):**
+  - Entran a `nomina.marcas` con `origen = 'reloj'`, inmutables, y pasan por todo pon-4.
+  - El tipo se deduce con el turno y la marca anterior. La tecla del reloj solo vale si se marcó; en la API vale siempre.
+  - Dos marcas de la misma persona en menos de «Marcas repetidas del reloj» (Reglas, 2 min) cuentan como una.
+  - Reenviar o volver a subir el mismo archivo no duplica.
+  - En vivo, la marca que llega más de 5 min tarde queda para revisar.
+  - Las de una quincena con la asistencia cerrada no entran: se reabre el cierre y se sube otra vez.
+- **Seguridad (R6, R8):** un reloj desconocido, desactivado o de otra IP se rechaza y se anota en la bitácora (una vez por
+  hora). Ecognia no le manda datos al reloj; las huellas y caras se quedan en el aparato. Cambiar relojes y subir archivos
+  pide `puede_gestionar_ponche`.
+- **Arreglos de la prueba completa del ponche (probador-botones, 16-dic):**
+  - **BTN-001:** una salida olvidada ya no bloquea la entrada del día siguiente. La jornada sigue abierta solo durante su
+    turno más 4 h (16 h sin turno), igual en el teléfono, el kiosco y el reloj.
+  - **BTN-002:** sin internet, la marca vuelve a guardarse en el teléfono y la cola no la pierde por un corte.
+  - **BTN-003:** en las Reglas del ponche, un campo vacío ya no se guarda como 0.
+- **Migración 115.** Pruebas: shared 7 (`nomina-relojes.test.ts`), API 5 (`ponche-relojes.test.ts`) y web 2
+  (`ponche-cola.test.ts`).
+
 ## Pendiente de datos de Carlos
 - Tabla actual de acuerdos de honorarios (antes de hon-1).
 - Médicos que facturan directo a la ARS (antes de hon-2).

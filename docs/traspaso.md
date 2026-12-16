@@ -881,6 +881,11 @@ Para retomar, decirle a la IA: «lee `docs/traspaso.md`, revisa `git log` de `ma
 abiertos, y continúa donde quedó». Con eso basta: la rama y el PR guardan el código; este archivo, el contexto.
 
 ### En curso
+- **pon-3a Ponche: relojes de cualquier marca (16-dic, esta cuenta):** Carlos pidió que el reloj sea genérico y aprobó §6
+  R1–R10 («Apruebo lo recomendado pon-3»). Construida en `modulo/pon-3`, migración 115: Parámetros › Relojes (ADMS para
+  ZKTeco y compatibles, API con llave, archivo con mapeo), códigos por persona, marcas sin dueño, probado simulando un
+  ZKTeco. Incluye BTN-001/002/003 de la prueba completa del ponche. Falta pon-3b (Hikvision por eventos HTTP y el aviso de
+  reloj callado); BTN-004 a BTN-009 esperan a Carlos.
 - **pon-4b Ponche: avisos, Agenda y reporte (16-dic, esta cuenta):** construida en `modulo/pon-4b` (sale de pon-4a, PR #449):
   avisos de tardanza, falta y jornada sin cerrar en la campana; «En el centro desde…» en Agenda › Médicos; reporte CSV de
   asistencia con bitácora. Con esto queda completo pon-4; falta pon-3 (reloj ZKTeco), que espera el modelo de Carlos.

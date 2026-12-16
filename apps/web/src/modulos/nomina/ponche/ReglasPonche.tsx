@@ -24,6 +24,7 @@ const CAMPOS_REGLAS: { k: Clave; etiqueta: string; tipo: 'time' | 'number'; ayud
   { k: 'recargo_extra2', etiqueta: 'Horas extra, segundo tramo (%)', tipo: 'number' },
   { k: 'tope_trimestre', etiqueta: 'Aviso al llegar a (horas extra por trimestre)', tipo: 'number' },
   { k: 'recargo_feriado', etiqueta: 'Recargo por feriado trabajado (%)', tipo: 'number', ayuda: 'CT art. 205' },
+  { k: 'rebote_min', etiqueta: 'Marcas repetidas del reloj (minutos)', tipo: 'number', ayuda: 'Dos marcas seguidas en menos de esto cuentan como una' },
 ];
 
 export function ReglasPonche() {
@@ -35,6 +36,9 @@ export function ReglasPonche() {
   useEffect(() => { if (d) setF(Object.fromEntries(Object.entries(d.config).map(([k, v]) => [k, String(v)])) as Record<Clave, string>); }, [d]);
   if (!d || !f) return null;
   const guardar = async () => {
+    // BTN-003: un campo vacío no se guarda como 0
+    const vacio = CAMPOS_REGLAS.find(({ k }) => !f[k]?.trim());
+    if (vacio) { toast('error', `Completa «${vacio.etiqueta}».`); return; }
     const datos = { ...Object.fromEntries(CAMPOS_REGLAS.map(({ k, tipo }) => [k, tipo === 'time' ? f[k] : Number(f[k])])), descontar_tardanzas: descontar };
     const r = configPoncheSchema.safeParse(datos);
     if (!r.success) { toast('error', r.error.issues[0]!.message); return; }

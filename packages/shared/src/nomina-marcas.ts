@@ -53,6 +53,16 @@ export function distanciaM(a: { lat: number; lng: number }, b: { lat: number; ln
   return Math.round(2 * R * Math.asin(Math.sqrt(h)));
 }
 
+/**
+ * BTN-001 (16-dic-2026): la última marca abre la jornada solo mientras dure su turno más 4 horas (16 h si no tiene turno).
+ * Pasado eso, quien olvidó la salida puede marcar la entrada del día; la jornada anterior queda incompleta y se corrige
+ * con «Pedir una corrección». La usan el teléfono, el kiosco y el reloj.
+ */
+export function ultimaVigente(o: { ultima: TipoMarca | null; haceMin: number | null; jornada: Jornada | null }): TipoMarca | null {
+  const total = o.jornada?.trabaja ? o.jornada.minutos + o.jornada.almuerzo_min : 0;
+  return o.ultima && o.haceMin != null && o.haceMin <= (total ? total + 240 : 960) ? o.ultima : null;
+}
+
 /** Qué se puede marcar después de la última marca de la jornada abierta (null: no hay jornada abierta). */
 export function permitidas(ultima: TipoMarca | null): TipoMarca[] {
   if (!ultima || ultima === 'salida') return ['entrada'];
