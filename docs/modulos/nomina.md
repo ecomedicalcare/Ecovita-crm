@@ -353,7 +353,7 @@ Esta ficha es la lista de lo que Carlos aprobó; nada de ella puede faltar al ce
     cambiar.
   - **Archivo:** el `attlog.dat` de ZKTeco u otro TXT o CSV, con el mapeo de columnas (se recuerda por reloj) y una muestra
     antes de subir.
-  - **Eventos HTTP (Hikvision, Dahua):** queda para pon-3b.
+  - **Eventos HTTP (Hikvision, Dahua):** desde pon-3b (abajo).
 - **Código de cada persona (R2):** hay un código general y, si hace falta, uno propio para un reloj. Los ceros a la izquierda
   no cuentan. Un código desconocido queda en «Marcas con código sin dueño»: se asigna (sus marcas pasan a la persona) o se
   descarta.
@@ -374,6 +374,32 @@ Esta ficha es la lista de lo que Carlos aprobó; nada de ella puede faltar al ce
   - **BTN-003:** en las Reglas del ponche, un campo vacío ya no se guarda como 0.
 - **Migración 115.** Pruebas: shared 7 (`nomina-relojes.test.ts`), API 5 (`ponche-relojes.test.ts`) y web 2
   (`ponche-cola.test.ts`).
+
+## pon-3b · Ponche: eventos HTTP, reloj callado y mejoras de la prueba (16-dic-2026, Carlos: «Apruebo las mejoras sigue pon-3»)
+- **Eventos HTTP (R1, R9):** Hikvision («Escucha HTTP»), Dahua («Subir eventos») y cualquier reloj con webhook mandan cada
+  marca a `POST /api/reloj/eventos/<llave>` (para los que solo piden dirección, puerto y ruta) o a `/api/reloj/eventos`
+  con la llave en `Authorization: Bearer` o `X-Reloj-Llave`.
+  - Acepta JSON o multipart. La foto de la cara no se lee ni se guarda (R6).
+  - En el JSON se busca el código (`employeeNoString`, `UserID`, `pin`…), la hora (con zona, texto local o epoch) y la
+    tecla (`attendanceStatus`, `Type`…). No se mira la marca del reloj.
+  - Los latidos, las puertas y los accesos fallidos responden 200 sin guardar, para que el reloj no reintente.
+  - Lo demás es igual que la API: rebote, sin duplicados, sin dueño, cierre, bitácora del rechazo y IP permitida.
+  - La ventana del reloj dice dónde se configura en Hikvision y Dahua. La ruta con la llave se ve al crearlo o con «Nueva
+    llave».
+- **Reloj callado (R7):** si un reloj en vivo (ADMS, eventos o API) no habla en 2 horas mientras alguien de su sede está
+  en su turno, sale en la campana. Es un aviso por reloj y día, y abre Parámetros.
+- **Mejoras de la prueba completa del ponche (probador-botones):**
+  - **BTN-004:** un turno asignado para más adelante ya no se ve como el vigente. Sale debajo, como «Desde el …».
+    «Quitar turno» borra el que viene y reabre el de hoy; si no hay uno que venga, el vigente termina hoy (o se borra si
+    empieza hoy o después). Pide confirmación y va a la bitácora.
+  - **BTN-005:** aprobar o rechazar un teléfono pide confirmación.
+  - **BTN-006:** la pestaña de Nómina queda en la dirección (`?pestana=`) y recargar la conserva.
+  - **BTN-007:** «Mis marcas» muestra el día de las que no son de hoy.
+  - **BTN-008:** «En el centro desde» muestra al médico que llegó fuera de su horario.
+  - **BTN-009:** en Hoy, «El de la Agenda» sale solo para los médicos; los demás dicen «Sin turno».
+- **Sin migración.** Pruebas: shared 6 (`nomina-eventos.test.ts`) y API 10 (`ponche-eventos.test.ts` y
+  `ponche-quitar-turno.test.ts`). Se probó simulando un Hikvision (multipart con foto), un Dahua (JSON), un latido y
+  una llave mala, más la campana con un ZKTeco callado.
 
 ## Pendiente de datos de Carlos
 - Tabla actual de acuerdos de honorarios (antes de hon-1).

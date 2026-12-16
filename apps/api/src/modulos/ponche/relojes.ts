@@ -3,6 +3,7 @@ import { HttpError, json } from '@/lib/http';
 import { permitir } from '@/lib/limites';
 import { ej, sel, uno } from '@/lib/pg';
 import { peticionDe } from '../acceso/peticion';
+import type { Peticion } from '../acceso/registro';
 import { puede, validar, type Quien } from '../nomina/comun';
 import { registrarLog } from '../perfil/registro';
 import { huellaDe } from './comun';
@@ -29,17 +30,24 @@ export async function verRelojes(q: Quien): Promise<DatosRelojes> {
  * POST /api/reloj/marcas · la API genérica (R1): un programa intermedio o un reloj con webhook manda
  * `{ marcas: [{ codigo, hora, estado? }] }` con la cabecera `Authorization: Bearer <llave del reloj>`.
  */
-export async function recibirApi(req: Request): Promise<Response> {
-  const p = peticionDe(req);
-  if (!(await permitir(`reloj-api:${p.ip}`, 120, 60))) throw new HttpError(429, 'Demasiadas llamadas: espera un minuto.', 'limite');
-  const llave = (req.headers.get('authorization') ?? '').replace(/^Bearer\s+/i, '').trim() || (req.headers.get('x-reloj-llave') ?? '').trim();
+/** El reloj de esa llave (R6): solo los de API o eventos HTTP, activos y, si tiene IP fija, desde esa IP. Si no, 401 y bitácora. */
+export async function relojConLlave(llave: string, p: Peticion, via: string): Promise<RelojDb> {
   const reloj = llave.length >= 20 ? await uno<RelojDb & { ip: string | null }>(`SELECT ${COLUMNAS_RELOJ}, ip_permitida AS ip FROM nomina.relojes_ponche
     WHERE llave_huella = :h AND conexion IN ('api', 'http') AND activo AND deleted_at IS NULL`, { h: huellaDe(llave) }) : undefined;
   if (!reloj || (reloj.ip && reloj.ip !== p.ip)) {
-    if (await permitir(`reloj-api-rechazo:${p.ip}`, 1, 3600)) await registrarLog(0, 'reloj_rechazado', 'ponche', `Llamada a la API de relojes rechazada desde ${p.ip}`, p);
+    if (await permitir(`reloj-api-rechazo:${p.ip}`, 1, 3600)) await registrarLog(0, 'reloj_rechazado', 'ponche', `Llamada ${via} de relojes rechazada desde ${p.ip}`, p);
     throw new HttpError(401, 'Llave del reloj no válida.', 'llave');
   }
-  const datos = validar(apiMarcasSchema, await req.json().catch(() => null));
   await ej(`UPDATE nomina.relojes_ponche SET ultima_conexion = now(), ultima_ip = :ip WHERE id = :id`, { ip: p.ip, id: reloj.id });
+  return reloj;
+}
+export const llaveDe = (req: Request) =>
+  (req.headers.get('authorization') ?? '').replace(/^Bearer\s+/i, '').trim() || (req.headers.get('x-reloj-llave') ?? '').trim();
+
+export async function recibirApi(req: Request): Promise<Response> {
+  const p = peticionDe(req);
+  if (!(await permitir(`reloj-api:${p.ip}`, 120, 60))) throw new HttpError(429, 'Demasiadas llamadas: espera un minuto.', 'limite');
+  const reloj = await relojConLlave(llaveDe(req), p, 'a la API');
+  const datos = validar(apiMarcasSchema, await req.json().catch(() => null));
   return json(await ingresarMarcas(reloj, datos.marcas, 'vivo'), { headers: { 'Cache-Control': 'no-store' } });
 }

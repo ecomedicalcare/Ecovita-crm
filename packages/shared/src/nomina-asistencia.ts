@@ -184,7 +184,8 @@ export const reabrirAsistenciaSchema = z.object({
 
 /** pon-4b (A11): un aviso del ponche en la campana (una vez por persona, día y tipo). */
 export interface AvisoPonche {
-  id: string; tipo: 'tarde' | 'falta' | 'incompleta'; empleado_id: number; nombre: string; fecha: string;
+  /** pon-3b: 'reloj' = reloj en vivo callado (nombre = el reloj, llego = su última conexión, minutos = cuánto lleva callado). */
+  id: string; tipo: 'tarde' | 'falta' | 'incompleta' | 'reloj'; empleado_id: number; nombre: string; fecha: string;
   /** Entrada esperada (HH:MM) y la hora a la que llegó, si llegó. */
   entrada: string; llego: string | null; minutos: number;
 }

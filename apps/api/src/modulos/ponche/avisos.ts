@@ -1,6 +1,7 @@
 import { armarJornadas, minDia, minLocal, sumarDias, type AvisoPonche, type TipoMarca } from '@ecovita/shared';
 import { sel } from '@/lib/pg';
 import { calendario } from '../nomina/ausencias-datos';
+import { relojesCallados, relojesVivos } from './avisos-relojes';
 import { ZONA, ahoraRD, asignaciones, jornadaEn } from './comun';
 
 /**
@@ -9,6 +10,7 @@ import { ZONA, ahoraRD, asignaciones, jornadaEn } from './comun';
  * - tardanza: 30 min después de la entrada esperada sin haber llegado, o si llegó 30 min tarde o más;
  * - falta: el turno terminó sin ninguna marca (sin feriado ni ausencia aprobada);
  * - jornada incompleta: la de ayer sigue sin cerrar 4 horas después del fin del turno.
+ * - reloj callado (pon-3b, R7): un reloj en vivo lleva 2 horas sin hablar con gente de su sede en turno.
  * Sin correo ni WhatsApp por ahora.
  */
 const MIN_TARDE = 30;
@@ -19,7 +21,7 @@ export async function avisosPonche(ahora = new Date()): Promise<AvisoPonche[]> {
   const { fecha: hoy } = ahoraRD(ahora);
   const ayer = sumarDias(hoy, -1);
   const yaMin = minLocal(ahora.toISOString());
-  const [gente, asHoy, asAyer, marcas, aus, cal] = await Promise.all([
+  const [gente, asHoy, asAyer, marcas, aus, cal, relojes] = await Promise.all([
     sel<{ id: number; nombre: string }>(`SELECT id::int, nombres || ' ' || apellidos AS nombre FROM nomina.empleados
       WHERE deleted_at IS NULL AND estado = 'activo' AND tipo <> 'honorarios'`),
     asignaciones(hoy), asignaciones(ayer),
@@ -28,10 +30,11 @@ export async function avisosPonche(ahora = new Date()): Promise<AvisoPonche[]> {
       ORDER BY m.hora`, { d: sumarDias(ayer, -1) }),
     sel<{ empleado_id: number; desde: string; hasta: string }>(`SELECT empleado_id::int, desde::text AS desde, hasta::text AS hasta FROM nomina.ausencias
       WHERE deleted_at IS NULL AND estado = 'aprobada' AND horas IS NULL AND desde <= :h::date AND hasta >= :a::date`, { a: ayer, h: hoy }),
-    calendario(ayer, hoy),
+    calendario(ayer, hoy), relojesVivos(),
   ]);
   const fer = new Set(cal.feriados);
   const out: AvisoPonche[] = [];
+  const activas = new Set<number | null>();
   for (const g of gente) {
     const js = armarJornadas(marcas.filter((m) => m.empleado_id === g.id).map((m) => ({ tipo: m.tipo, min: minLocal(m.hora) })));
     for (const [f, lista] of [[ayer, asAyer], [hoy, asHoy]] as const) {
@@ -39,6 +42,7 @@ export async function avisosPonche(ahora = new Date()): Promise<AvisoPonche[]> {
       if (!j?.trabaja || !j.entrada || fer.has(f) || aus.some((x) => x.empleado_id === g.id && x.desde <= f && x.hasta >= f)) continue;
       const ini = minDia(f) + Number(j.entrada.slice(0, 2)) * 60 + Number(j.entrada.slice(3, 5));
       const fin = ini + j.minutos + j.almuerzo_min;
+      if (yaMin >= ini && yaMin < fin) activas.add(lista.find((a) => a.empleado_id === g.id)!.sucursal_id);
       const delDia = js.filter((x) => x.fecha === f);
       const base = { empleado_id: g.id, nombre: g.nombre, fecha: f, entrada: j.entrada };
       if (!delDia.length) {
@@ -52,5 +56,5 @@ export async function avisosPonche(ahora = new Date()): Promise<AvisoPonche[]> {
         out.push({ ...base, id: `ponche_inc_${g.id}_${f}`, tipo: 'incompleta', llego: hhmm(llego), minutos: 0 });
     }
   }
-  return out;
+  return [...relojesCallados(relojes, activas, ahora, hoy), ...out];
 }

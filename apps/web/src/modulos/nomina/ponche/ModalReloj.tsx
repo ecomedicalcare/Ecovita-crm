@@ -10,7 +10,7 @@ import { CLAVE_HORARIOS, guardarReloj, horarios, servidorEcognia } from './api';
 
 /**
  * Agregar o editar un reloj (pon-3a, R1): sirve cualquier marca. Lo que cambia es la conexión; según ella, la ventana dice
- * qué escribir en el reloj. La llave (API) se ve una sola vez, al crearla.
+ * qué escribir en el reloj. La llave (API y eventos HTTP, pon-3b) se ve una sola vez, al crearla.
  */
 const VACIO = { nombre: '', sucursal_id: '', conexion: 'adms' as ConexionReloj, serie: '', marca: '', modelo: '', zona: ZONA_RELOJ, ip_permitida: '', usa_teclas: false, activo: true };
 const copiar = (t: string) => void (navigator.clipboard?.writeText(t) ?? Promise.reject(new Error()))
@@ -47,16 +47,29 @@ function Instrucciones({ conexion }: { conexion: ConexionReloj }) {
     </Aviso>
   );
   if (conexion === 'archivo') return <Aviso titulo="Cómo se usa">Baje el archivo del reloj (memoria USB o su programa) y súbalo con «Subir archivo» en la lista de relojes.</Aviso>;
-  return <Aviso tono="aviso" titulo="Llega en la próxima parte (pon-3b)">Los eventos HTTP de Hikvision, Dahua y otros todavía no se reciben. Mientras, use el archivo.</Aviso>;
+  return (
+    <Aviso titulo="Qué escribir en el reloj">
+      <div className="flex flex-col gap-2">
+        <span>Hikvision: Configuración › Red › Avanzado › «Escucha HTTP» (HTTP Listening). Dahua: Red › «Subir eventos» (HTTP).
+          Otros: donde diga «webhook» o «servidor de eventos».</span>
+        <Dato etiqueta="Dirección del servidor" valor={s.host} /><Dato etiqueta="Puerto" valor={s.puerto} />
+        <span>Protocolo HTTP o HTTPS (el que use Ecognia) y formato JSON. La ruta lleva la llave: se ve al crear el reloj o con «Nueva llave» en la lista.
+          Si el reloj tiene modo de asistencia, encienda «El reloj indica el tipo con sus teclas».</span>
+      </div>
+    </Aviso>
+  );
 }
+/** La dirección a la que el reloj manda las marcas, según su conexión. */
+const direccion = (conexion: ConexionReloj, llave: string) =>
+  conexion === 'http' ? `/api/reloj/eventos/${llave}` : `${servidorEcognia().url}/api/reloj/marcas`;
 
-export function LlaveReloj({ abierto, titulo, llave, onCerrar }: { abierto: boolean; titulo: string; llave: string; onCerrar: () => void }) {
+export function LlaveReloj({ abierto, titulo, llave, conexion, onCerrar }: { abierto: boolean; titulo: string; llave: string; conexion: ConexionReloj; onCerrar: () => void }) {
   return (
     <Modal abierto={abierto} onCerrar={onCerrar} icono="key-round" titulo={titulo} pie={<Boton variante="primary" onClick={onCerrar}>Listo</Boton>}>
       <div className="ck-apilado">
         <Aviso tono="aviso" titulo="Se muestra una sola vez">Cópiela ahora y póngala en el reloj o en el programa. Si se pierde, cree otra.</Aviso>
         <Dato etiqueta="Llave" valor={llave} />
-        <Dato etiqueta="Dirección" valor={`${servidorEcognia().url}/api/reloj/marcas`} />
+        <Dato etiqueta={conexion === 'http' ? 'Ruta en el reloj' : 'Dirección'} valor={direccion(conexion, llave)} />
       </div>
     </Modal>
   );
@@ -74,7 +87,7 @@ export function ModalReloj({ r, onCerrar }: { r: RelojFila | 'nuevo' | null; onC
     else setF({ ...VACIO, sucursal_id: h?.sedes.length === 1 ? String(h.sedes[0]!.id) : '' });
   }, [r, h]);
   if (!r) return null;
-  if (llave) return <LlaveReloj abierto titulo={`Llave de ${f.nombre}`} llave={llave} onCerrar={onCerrar} />;
+  if (llave) return <LlaveReloj abierto titulo={`Llave de ${f.nombre}`} llave={llave} conexion={f.conexion} onCerrar={onCerrar} />;
   const guardar = async () => {
     const x = relojSchema.safeParse({ ...f, id: r === 'nuevo' ? undefined : r.id, sucursal_id: Number(f.sucursal_id) });
     if (!x.success) { toast('error', x.error.issues[0]!.message); return; }
@@ -96,7 +109,7 @@ export function ModalReloj({ r, onCerrar }: { r: RelojFila | 'nuevo' | null; onC
           <Campo etiqueta="Sede *"><select className="ck-select w-full" value={f.sucursal_id} onChange={t('sucursal_id')}>
             <option value="">Elige la sede</option>{h?.sedes.map((s) => <option key={s.id} value={s.id}>{s.nombre}</option>)}</select></Campo>
           <Campo etiqueta="Conexión *"><select className="ck-select w-full" value={f.conexion} onChange={t('conexion')}>
-            {CONEXIONES_RELOJ.map((c) => <option key={c} value={c} disabled={c === 'http' && f.conexion !== 'http'}>{NOMBRE_CONEXION[c]}{c === 'http' ? ' (próximamente)' : ''}</option>)}</select></Campo>
+            {CONEXIONES_RELOJ.map((c) => <option key={c} value={c}>{NOMBRE_CONEXION[c]}</option>)}</select></Campo>
           <Campo etiqueta={f.conexion === 'adms' ? 'Número de serie *' : 'Número de serie'} ayuda="En el reloj: Menú › Sistema › Información del equipo">
             <input className="ck-input" value={f.serie} onChange={t('serie')} autoComplete="off" /></Campo>
           <Campo etiqueta="Marca"><input className="ck-input" value={f.marca} onChange={t('marca')} placeholder="ZKTeco, Hikvision, Anviz…" /></Campo>

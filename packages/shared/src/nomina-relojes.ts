@@ -104,8 +104,8 @@ export function tipoDeEstado(v: string | null): TipoMarca | null {
   const s = v.trim().toLowerCase().normalize('NFD').replace(/[̀-ͯ\s/._-]/g, '');
   const num: Record<string, TipoMarca> = { 0: 'entrada', 1: 'salida', 2: 'almuerzo', 3: 'regreso', 4: 'entrada', 5: 'salida' };
   if (/^\d+$/.test(s)) return num[String(Number(s))] ?? null;
-  if (['entrada', 'in', 'checkin', 'cin', 'i', 'e', 'otin'].includes(s)) return 'entrada';
-  if (['salida', 'out', 'checkout', 'cout', 'o', 's', 'otout'].includes(s)) return 'salida';
+  if (['entrada', 'in', 'checkin', 'cin', 'i', 'e', 'otin', 'overtimein', 'entry', 'enter'].includes(s)) return 'entrada';
+  if (['salida', 'out', 'checkout', 'cout', 'o', 's', 'otout', 'overtimeout', 'exit', 'leave'].includes(s)) return 'salida';
   if (['almuerzo', 'breakout', 'salidaalmuerzo', 'bout'].includes(s)) return 'almuerzo';
   if (['regreso', 'breakin', 'vuelta', 'bin'].includes(s)) return 'regreso';
   return null;
