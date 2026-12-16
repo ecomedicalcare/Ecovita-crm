@@ -51,8 +51,8 @@ export function Simulador({ d }: { d: DatosHonorarios }) {
       <section className="ck-card flex min-w-0 flex-col gap-6 p-6 max-sm:p-4" aria-labelledby="sim-titulo">
         <div className="flex flex-col gap-2">
         <div className="flex flex-col gap-2"><h2 id="sim-titulo" className={TITULO}>Qué simular</h2>
-          <p className={APOYO}>No guarda nada. Usa lo cobrado sin ITBIS en el período, con las reglas y el acuerdo de hoy, y todo como «lo realiza». Lo que paga la
-            ARS, los insumos y el mínimo del mes entran en la liquidación (hon-2).</p></div>
+          <p className={APOYO}>No guarda nada. Usa lo cobrado sin ITBIS en el período (lo del paciente y lo que ya pagó la ARS, menos
+            la glosa y los insumos), con las reglas y el acuerdo de hoy, y todo como «lo realiza». El mínimo del mes entra al liquidar (hon-3).</p></div>
         <div className={CAMPOS}>
           <Campo etiqueta="Médico"><select className="ck-select w-full" value={medico} onChange={(e) => setMedico(Number(e.target.value))}>
             {d.medicos.map((m) => <option key={m.medico_id} value={m.medico_id}>{m.nombre}{m.estado === 'no_cobra' ? ' (no cobra)' : ''}</option>)}</select></Campo>

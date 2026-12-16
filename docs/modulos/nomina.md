@@ -440,8 +440,19 @@ Esta ficha es la lista de lo que Carlos aprobó; nada de ella puede faltar al ce
   el médico y la clínica también envió) y **citas sin enviar a la ARS** (factura la clínica y quedaron sin enviar).
 - **A6:** la retención de 15 % desde el 1-jul-2026 ya era un parámetro con fecha (Reglas de ley); se usa en hon-3.
 - Bitácora `medico_ars` y `quitar_medico_ars` con antes y después. Pruebas: shared 5 y API 5.
-- **Sigue hon-2b (A3):** la producción del médico (lo que se le liquida): con la parte de la ARS solo cuando la ARS paga y
-  sin ella si factura el médico.
+
+## hon-2b · Producción del médico (16-dic-2026, A3 de `docs/investigacion-honorarios-ars.md`)
+- **Honorarios › Producción** (lo ve quien ve los honorarios): período (por defecto la quincena anterior, hasta hoy y 3
+  meses como máximo), tabla por médico (pagó el paciente, pagó la ARS, insumos, honorario) y el detalle de cada uno.
+  **Exportar a Excel** (todos o uno) con bitácora estricta `exportar_produccion_honorarios`. No guarda nada.
+- Lo del paciente cuenta el día que pagó, sin ITBIS. Lo de la ARS cuenta **el día que la ARS pagó el lote**, por lo
+  cobrado **menos la glosa**, repartido entre los estudios de la cita. Si el médico le factura a esa ARS (hon-2a), esa
+  parte sale con su motivo y no se le liquida.
+- **Insumos (H5):** si la regla dice «Descontar insumos», se resta la receta del estudio × costo, **una sola vez** aunque
+  el estudio se pague en dos partes (paciente y ARS). La regla y el acuerdo son **los vigentes el día de cada cobro**; el
+  escalonado y el fijo cuentan cada estudio una vez.
+- El Simulador usa el mismo cálculo (`calcularPartes` en shared), ahora con la parte de la ARS y los insumos.
+- Pruebas: shared 6 y API 3. **Sigue hon-3:** liquidación con el mínimo del mes, retención de 15 %, comprobante y pago.
 
 ## cfg-nom · La configuración pasa a Configuraciones (16-dic-2026, `docs/propuesta-cfg-nomina.md`, C1–C7 aprobadas)
 - Área nueva **Configuraciones › Nómina y personal** con 7 secciones: Reglas de ley, Conceptos, Estructura, Banco y
