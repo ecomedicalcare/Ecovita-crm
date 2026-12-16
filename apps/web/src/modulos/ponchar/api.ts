@@ -1,4 +1,4 @@
-import type { AjusteEntrada, MarcarEntrada, MiPonche } from '@ecovita/shared';
+import type { AjusteEntrada, MarcarEntrada, MiPonche, PonerPin } from '@ecovita/shared';
 import { api } from '@/lib/api';
 import { invalidar } from '@/lib/consulta';
 
@@ -35,3 +35,4 @@ async function escribir(accion: string, cuerpo: unknown): Promise<Respuesta> {
 }
 export const enviarMarca = (m: MarcarEntrada) => escribir('marcar', m);
 export const pedirCorreccion = (a: AjusteEntrada) => escribir('ajuste', a);
+export const ponerPin = (p: PonerPin) => escribir('pin', p);

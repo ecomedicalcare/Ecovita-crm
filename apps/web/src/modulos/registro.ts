@@ -230,6 +230,8 @@ export const MODULOS: Modulo[] = [
     ruta: '/medicos/:id',
     Pagina: cargar(() => import('./medicos/ficha/PaginaMedico'), 'PaginaMedico'),
   },
+  // pon-2b: la tableta de recepción, solo con «Kiosco de ponche» (Carlos, 16-dic-2026)
+  { clave: 'kiosco-ponche', ruta: '/kiosco-ponche', permiso: 'puede_usar_kiosco_ponche', Pagina: cargar(() => import('./ponchar/kiosco/PaginaKiosco'), 'PaginaKiosco') },
   // pon-2a: cada empleado marca su asistencia; basta la sesión (la API exige el empleado unido al usuario)
   { clave: 'ponchar', ruta: '/ponchar', datos: conApi(() => import('./ponchar/api'), (m) => { precargar(m.CLAVE_MIO, m.mio); }), Pagina: cargar(() => import('./ponchar/PaginaPonchar'), 'PaginaPonchar') },
   {

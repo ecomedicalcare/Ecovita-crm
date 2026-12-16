@@ -28,3 +28,4 @@ export const rutaFoto = (id: number) => `/api/ponche/foto?id=${id}`;
 export const revisarAjuste = (id: number, aprobar: boolean, nota: string | null = null) => escribir('revisar-ajuste', { id, aprobar, nota });
 export const revisarDispositivo = (id: number, aprobar: boolean) => escribir('revisar-dispositivo', { id, aprobar });
 export const revisarMarca = (id: number) => escribir('revisar-marca', { id });
+export const borrarPin = (id: number) => escribir('borrar-pin', { id });

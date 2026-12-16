@@ -3,7 +3,7 @@ import { NOMBRE_TIPO_TURNO, horasSemana, resumenTurno, type AsignacionFila, type
 import { Boton, BotonIcono, Celda, Icono, Tabla, Vacio, confirmar, nf, toast } from '@/kit';
 import { useConsulta } from '@/lib/consulta';
 import { APOYO, TITULO } from '../clases';
-import { CLAVE_HORARIOS, borrarTurno, horarios } from './api';
+import { CLAVE_HORARIOS, borrarPin, borrarTurno, horarios } from './api';
 import { ModalAsignar } from './ModalAsignar';
 import { ModalSede } from './ModalSede';
 import { ModalTurno } from './ModalTurno';
@@ -36,6 +36,10 @@ export function Horarios() {
     if (!(await confirmar({ title: `¿Eliminar el turno «${t.nombre}»?`, icon: 'warning', confirmButtonText: 'Eliminar' })).isConfirmed) return;
     try { toast('ok', (await borrarTurno(t.id)).mensaje); } catch (e) { toast('error', (e as Error).message); }
   };
+  const quitarPin = async (p: AsignacionFila) => {
+    if (!(await confirmar({ title: `¿Borrar el PIN del kiosco de ${p.nombre}?`, text: 'Lo usa si lo olvidó o quedó bloqueado; pone uno nuevo desde «Ponchar».', icon: 'warning', confirmButtonText: 'Borrar PIN' })).isConfirmed) return;
+    try { toast('ok', (await borrarPin(p.empleado_id)).mensaje); } catch (e) { toast('error', (e as Error).message); }
+  };
   return (
     <section className="ck-apilado">
       <Bloque titulo="Turnos" icono="clock" accion={ed && <Boton tamano="sm" icono="plus" onClick={() => setTurno('nuevo')}>Nuevo turno</Boton>}>
@@ -63,7 +67,8 @@ export function Horarios() {
               <Celda etiqueta="Turno">{p.turno ? <>{p.turno}<small className="block text-muted-foreground">desde el {dia(p.desde!)}</small></> : p.agenda ? 'El de la Agenda' : <span className="text-muted-foreground">Sin turno</span>}</Celda>
               <Celda etiqueta="Horario"><span className="tabular-nums">{t ? resumenTurno(t) : p.agenda ?? '—'}</span></Celda>
               <Celda etiqueta="Sede">{p.sede ?? '—'}</Celda>
-              {ed && <div className="ck-fila__acts" role="cell"><BotonIcono icono="calendar-clock" etiqueta={`Asignar turno a ${p.nombre}`} onClick={() => setAsignar(p)} /></div>}
+              {ed && <div className="ck-fila__acts" role="cell"><BotonIcono icono="calendar-clock" etiqueta={`Asignar turno a ${p.nombre}`} onClick={() => setAsignar(p)} />
+                {p.pin && <BotonIcono icono="key-round" etiqueta={`Borrar el PIN del kiosco de ${p.nombre}`} onClick={() => void quitarPin(p)} />}</div>}
             </div>;
           })}
         </Tabla> : <Vacio icono="users-round" titulo="No hay personal activo" />}

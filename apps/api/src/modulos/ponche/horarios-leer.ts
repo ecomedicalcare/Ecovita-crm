@@ -26,7 +26,7 @@ export async function verHorarios(q: Quien): Promise<HorariosPonche> {
       FROM nomina.turnos t WHERE t.deleted_at IS NULL ORDER BY t.nombre`),
     sel<Omit<AsignacionFila, 'agenda'> & { medico_id: number | null }>(`SELECT e.id::int AS empleado_id, e.nombres || ' ' || e.apellidos AS nombre, c.nombre AS cargo,
         e.medico_id::int AS medico_id, e.medico_id IS NOT NULL AS medico, a.turno_id::int AS turno_id, t.nombre AS turno, a.sucursal_id::int AS sucursal_id,
-        s.nombre AS sede, to_char(a.desde, 'YYYY-MM-DD') AS desde, to_char(a.inicio_ciclo, 'YYYY-MM-DD') AS inicio_ciclo
+        s.nombre AS sede, to_char(a.desde, 'YYYY-MM-DD') AS desde, to_char(a.inicio_ciclo, 'YYYY-MM-DD') AS inicio_ciclo, e.pin_hash IS NOT NULL AS pin
       FROM nomina.empleados e
       LEFT JOIN nomina.cargos c ON c.id = e.cargo_id
       LEFT JOIN LATERAL (SELECT * FROM nomina.empleado_turnos x WHERE x.empleado_id = e.id AND x.deleted_at IS NULL AND x.hasta IS NULL

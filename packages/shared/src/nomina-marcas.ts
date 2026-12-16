@@ -109,4 +109,6 @@ export interface MiPonche {
   permitidas: TipoMarca[]; marcas: { id: number; tipo: TipoMarca; hora: string; origen: keyof typeof ORIGEN_MARCA }[];
   dispositivo: 'aprobado' | 'pendiente' | 'nuevo' | 'rechazado';
   ajustes: AjusteFila[];
+  /** pon-2b: si ya tiene PIN para el kiosco */
+  pin: boolean;
 }

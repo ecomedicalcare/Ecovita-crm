@@ -9,8 +9,8 @@ const fechaHora = (h: string) => new Date(`${h}:00`).toLocaleString('es-DO', { w
 export function MisMarcas({ marcas, ajustes, hora, onCorregir }: { marcas: MiPonche['marcas']; ajustes: MiPonche['ajustes']; hora: (h: string) => string; onCorregir: () => void }) {
   return <>
     <section className="ck-card ck-lista" aria-label="Mis marcas">
-      <div className="ck-lista__tools"><h2 className={TITULO}><Icono n="history" /> Mis marcas</h2>
-        <span className="ml-auto"><Boton tamano="sm" icono="pencil" onClick={onCorregir}>Pedir una corrección</Boton></span></div>
+      <div className="ck-lista__tools flex-wrap"><h2 className={TITULO}><Icono n="history" /> Mis marcas</h2>
+        <Boton tamano="sm" icono="pencil" className="ml-auto max-sm:ml-0" onClick={onCorregir}>Pedir una corrección</Boton></div>
       {marcas.length ? <Tabla etiqueta="Mis marcas" cols="minmax(10rem, 1.4fr) minmax(6rem, .8fr) minmax(8rem, 1fr)" cabeceras={['Marca', 'Hora', 'Desde']} acciones={false}>
         {marcas.map((m) => <div key={m.id} role="row" className="ck-fila">
           <div className="ck-fila__main ck-fila__t" role="cell"><b>{NOMBRE_MARCA[m.tipo]}</b></div>
