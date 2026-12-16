@@ -49,7 +49,7 @@ export function BancoNomina() {
         ? <p className={APOYO}>Confeccione el formato con las columnas que pide su banco.</p>
         : f && <div className="flex min-w-0 flex-col gap-2">
           <p className={APOYO}>{f.tipo === 'fijo' ? 'Ancho fijo' : `Separado por «${f.separador === 'tab' ? 'tabulador' : f.separador}»`} · archivo .{f.extension} · vista previa con datos ficticios:</p>
-          <pre className="ck-card m-0 overflow-x-auto p-4 font-mono text-xs leading-relaxed">{vistaPrevia(f)}</pre>
+          <pre className="m-0 overflow-x-auto rounded-md bg-muted p-4 font-mono text-xs leading-relaxed">{vistaPrevia(f)}</pre>
         </div>}
       {d.editar && <div className="flex flex-wrap justify-end gap-2">
         <Boton icono={propioSinHacer ? 'plus' : 'pencil'} onClick={copiar}>{propioSinHacer ? 'Confeccionar el formato' : c.banco === 'propio' ? 'Editar el formato' : 'Copiar y ajustar'}</Boton>
