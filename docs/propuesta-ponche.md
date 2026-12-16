@@ -44,7 +44,7 @@ Estado: **aprobada por Carlos el 15-dic-2026** («apruebo todo lo recomendado»,
    foto, con el permiso nuevo «Kiosco de ponche» que eligió Carlos el 16-dic-2026).
 3. **pon-4 · Reglas y tablero:** tardanzas, ausencias, horas extra y nocturnas → novedades con aprobación; avisos; cierre
    de la asistencia antes de la quincena; «Quién está» y la llegada del médico en la Agenda.
-4. **pon-3 · Reloj ZKTeco (PUSH/ADMS):** cuando Carlos diga el modelo del reloj.
+4. **pon-3 · Relojes de ponche (genérico):** cualquier marca y modelo, configurado en Ecognia (propuesta en §6).
 
 ## 4. Pendiente de confirmar
 `asesor-legal` (15-dic-2026) no pudo abrir los PDF oficiales (`transparencia.mt.gob.do` y NATLEX están bloqueados en la
@@ -58,7 +58,7 @@ red de la sesión); según fuentes secundarias, **por confirmar con el texto ofi
 - la reforma del Código no es ley a dic-2026 (proyecto en el Senado desde ago-2026).
 
 Por eso **todos los porcentajes, horarios y topes son parámetros** (`nomina.ponche_config`), no valores fijos en el código.
-- Modelo del reloj (antes de pon-3).
+- Modelo del reloj: ya no hace falta. Carlos (16-dic-2026) pidió que funcione con cualquier marca (§6).
 
 ## 5. Propuesta de pon-4 · Asistencia, horas extra y cierre (16-dic-2026, por aprobar)
 Lo que ya está aprobado (D10, D11, D13, D14) llevado a reglas concretas. Las marcas nunca se tocan: pon-4 solo **lee**
@@ -82,3 +82,34 @@ las marcas y los turnos, calcula y propone novedades que siguen la aprobación n
 
 **Antes de pon-4a hay que confirmar** con el texto oficial del Código los puntos de §4. Todo se deja como parámetro:
 si el artículo dice otra cosa, se cambia en Parámetros › Reglas del ponche sin tocar código.
+
+## 6. Propuesta de pon-3 · Relojes de ponche de cualquier marca (16-dic-2026, por aprobar)
+Carlos (16-dic-2026): «el modelo debe ser algo genérico para cualquier tipo de modelo que el centro consiga». Por eso
+Ecognia no se ata a un modelo. Se ata a **cómo** entrega las marcas el reloj. Casi todos los relojes del mercado usan una
+de estas cuatro formas:
+
+| Forma | Quién la usa | Cómo llega la marca |
+|---|---|---|
+| **Envío en vivo «ADMS / iclock»** | ZKTeco (todas sus líneas con «Cloud Server» o ADMS) y las marcas que usan su firmware: Anviz, Granding, Hysoon, Timmy, Realand y otras | El reloj llama a Ecognia por internet (`/iclock/cdata`) cada vez que alguien marca. No hace falta una computadora en el centro. |
+| **Envío en vivo «eventos HTTP»** | Hikvision, Dahua, Suprema y otros con «HTTP listening» o webhook | El reloj manda cada marca como JSON a una dirección de Ecognia con una llave. |
+| **Archivo** | Cualquier reloj, aunque no tenga red (memoria USB o programa del fabricante) | Se sube el TXT, CSV o Excel en Ponche › Relojes, y se eligen las columnas una sola vez por reloj. |
+| **API genérica** | Lo que venga después, o un programa intermedio | `POST /api/reloj/marcas` con la llave del reloj y una lista de marcas. |
+
+| # | Decisión propuesta (recomendada) |
+|---|---|
+| R1 | **Relojes en Configuración:** en Parámetros › Ponche › «Relojes», cada reloj se agrega con su nombre, sede, forma de conexión (las cuatro de arriba), número de serie (si lo tiene) y zona horaria. Ecognia genera la **llave** y muestra, con «Copiar», la dirección y los datos que se escriben en el reloj. La marca y el modelo se anotan, pero solo como dato: no cambian nada. |
+| R2 | **Quién es quién:** cada empleado tiene su «código en el reloj» (el número con el que lo registraron en el aparato). Por defecto es el mismo para todos los relojes; si un reloj usa otro número, se cambia por reloj. Un código desconocido no se pierde: queda en «Marcas sin dueño» para asignarlo después. |
+| R3 | **Tipo de marca:** si el reloj dice entrada, salida, almuerzo o regreso (la tecla que se toca), se respeta. Si no lo dice (lo normal), Ecognia lo deduce con el turno y la marca anterior, como ya hace el ponche. Dos marcas de la misma persona en menos de **2 minutos** (parámetro) cuentan como una. |
+| R4 | **Marcas iguales que las demás:** entran a `nomina.marcas` con `origen = 'reloj'`, inmutables, y pasan por todo lo de pon-4 (tardanzas, extra, cierre, avisos, Agenda). La hora es la **del reloj** (es la hora real del dedo); si se aleja más de 5 min de la del servidor al llegar en vivo, la marca queda para revisar como las de sin internet. |
+| R5 | **Sin duplicados:** una marca con la misma persona, el mismo reloj y la misma hora no se guarda dos veces. Así se puede reenviar o volver a subir el mismo archivo sin miedo. |
+| R6 | **Seguridad:** cada reloj tiene su llave (se guarda solo su huella SHA-256) y solo puede marcar en su sede. Un reloj desconocido o desactivado se rechaza y se anota en la bitácora. Los relojes no reciben datos de nadie: Ecognia nunca manda nombres, huellas ni fotos al aparato. Las huellas dactilares y las caras **se quedan en el reloj**, nunca en Ecognia. |
+| R7 | **Estado del reloj:** en «Relojes» se ve la última vez que habló, cuántas marcas mandó hoy y si su hora está desfasada. Si un reloj en vivo no habla en 2 horas dentro del horario, sale un aviso en la campana. |
+| R8 | **Permisos:** agregar o cambiar relojes y subir archivos con `puede_gestionar_ponche`. Las direcciones del reloj no usan sesión de usuario: solo la llave del reloj. |
+| R9 | **Prueba sin aparato:** se prueba simulando un ZKTeco por ADMS, un Hikvision por eventos HTTP y un archivo de ejemplo, con datos ficticios. Cuando el centro compre el reloj, solo se agrega en «Relojes». |
+| R10 | **Partes:** **pon-3a** relojes, códigos, API genérica, archivo y ADMS (ZKTeco y compatibles); **pon-3b** eventos HTTP (Hikvision y otros) y el aviso de reloj callado. |
+
+**Lo que queda fuera:** dar de alta personas o huellas en el reloj desde Ecognia (se hace en el propio aparato) y abrir
+puertas. Si un día se quiere, es otra ronda.
+
+**Nota para la compra:** que el reloj diga en su ficha «ADMS», «Cloud Server», «Push» o «HTTP event»; con eso marca
+en vivo. Si no lo dice, igual sirve con el archivo.
