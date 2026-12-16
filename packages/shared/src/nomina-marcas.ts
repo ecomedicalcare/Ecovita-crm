@@ -98,7 +98,11 @@ export interface HoyFila {
   empleado_id: number; nombre: string; turno: string | null; entrada: string | null; salida: string | null; estado: EstadoDia; tarde_min: number;
   marcas: { tipo: TipoMarca; hora: string }[];
 }
-export interface DatosHoy { fecha: string; personas: HoyFila[]; ajustes: AjusteFila[]; dispositivos: DispositivoFila[]; sin_revisar: number; editar: boolean }
+export interface DatosHoy {
+  fecha: string; personas: HoyFila[]; ajustes: AjusteFila[]; dispositivos: DispositivoFila[]; sin_revisar: number; editar: boolean;
+  /** pon-4a (A8): quién llega al 80 % o al tope de horas extra del trimestre */
+  topes: { nombre: string; horas: number; aviso: 'cerca' | 'pasado' }[];
+}
 export interface ListaMarcas { filas: MarcaFila[]; total: number; pagina: number; por_pagina: number }
 
 /** Lo que ve el empleado en «Ponchar». */

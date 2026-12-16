@@ -1,4 +1,4 @@
-import type { AsignarTurno, ConfigPonche, DatosHoy, HorariosPonche, ListaMarcas, TurnoEntrada } from '@ecovita/shared';
+import type { AsignarTurno, CierreAsistencia, ConfigPonche, DatosHoy, HorariosPonche, ListaMarcas, TurnoEntrada } from '@ecovita/shared';
 import { api } from '@/lib/api';
 import { invalidar } from '@/lib/consulta';
 
@@ -29,3 +29,17 @@ export const revisarAjuste = (id: number, aprobar: boolean, nota: string | null 
 export const revisarDispositivo = (id: number, aprobar: boolean) => escribir('revisar-dispositivo', { id, aprobar });
 export const revisarMarca = (id: number) => escribir('revisar-marca', { id });
 export const borrarPin = (id: number) => escribir('borrar-pin', { id });
+
+// pon-4a: cierre de la asistencia
+export const claveCierre = (quincena: string, hasta: string) => `/api/ponche/cierre?${new URLSearchParams({ quincena, hasta })}`;
+export const cierre = (clave: string) => api<CierreAsistencia>(clave);
+export async function cerrarAsistencia(quincena: string, hasta: string) {
+  const r = await escribir('cerrar-asistencia', { quincena, hasta });
+  invalidar('/api/nomina/');
+  return r;
+}
+export async function reabrirAsistencia(id: number, motivo: string) {
+  const r = await escribir('reabrir-asistencia', { id, motivo });
+  invalidar('/api/nomina/');
+  return r;
+}

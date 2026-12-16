@@ -1,4 +1,4 @@
-import { estadoDia, type AjusteFila, type DatosHoy, type DispositivoFila, type HoyFila, type ListaMarcas, type MarcaFila, type TipoMarca } from '@ecovita/shared';
+import { avisoTope, estadoDia, inicioTrimestre, type AjusteFila, type DatosHoy, type DispositivoFila, type HoyFila, type ListaMarcas, type MarcaFila, type TipoMarca } from '@ecovita/shared';
 import { leerArchivo, responderArchivo } from '@/lib/archivos';
 import { HttpError } from '@/lib/http';
 import { sel, uno } from '@/lib/pg';
@@ -36,7 +36,19 @@ export async function verHoy(q: Quien): Promise<DatosHoy> {
       ...e, marcas: suyas.map(({ tipo, hora }) => ({ tipo, hora })) };
   });
   const editar = puede(q, 'puede_gestionar_ponche');
-  return { fecha, personas, ajustes: editar ? ajustes : [], dispositivos: editar ? dispositivos : [], sin_revisar: sinRev?.n ?? 0, editar };
+  return { fecha, personas, ajustes: editar ? ajustes : [], dispositivos: editar ? dispositivos : [], sin_revisar: sinRev?.n ?? 0, editar, topes: await topes(fecha) };
+}
+
+/** A8: horas extra del trimestre (propuestas o aprobadas) frente al tope; no bloquea, solo avisa. */
+async function topes(fecha: string): Promise<DatosHoy['topes']> {
+  const [filas, cfg] = await Promise.all([
+    sel<{ nombre: string; h: string }>(`SELECT e.nombres || ' ' || e.apellidos AS nombre, sum(n.cantidad)::text AS h FROM nomina.novedades n
+      JOIN nomina.conceptos k ON k.id = n.concepto_id JOIN nomina.empleados e ON e.id = n.empleado_id
+      WHERE n.deleted_at IS NULL AND n.estado <> 'rechazada' AND k.clave IN ('horas_extra_35', 'horas_extra_100') AND n.desde >= :t::date
+      GROUP BY e.id, e.nombres, e.apellidos ORDER BY 2 DESC`, { t: inicioTrimestre(fecha) }),
+    uno<{ tope_trimestre: number }>(`SELECT tope_trimestre FROM nomina.ponche_config WHERE id = 1`),
+  ]);
+  return filas.flatMap((f) => { const aviso = avisoTope(Number(f.h), cfg?.tope_trimestre ?? 80); return aviso ? [{ nombre: f.nombre, horas: Number(f.h), aviso }] : []; });
 }
 
 export async function listarMarcas(_q: Quien, s: URLSearchParams): Promise<ListaMarcas> {

@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { configPoncheSchema, type ConfigPonche } from '@ecovita/shared';
 import { Boton, Icono, toast } from '@/kit';
+import { Casilla } from '@/components/ecognia/Chips';
 import { useConsulta } from '@/lib/consulta';
 import { cn } from '@/lib/utils';
 import { Campo } from '../ficha/FormDatos';
@@ -9,9 +10,9 @@ import { CLAVE_HORARIOS, guardarReglas, horarios } from './api';
 
 /**
  * Reglas del ponche en Parámetros (pon-1, D2, D10 y D11): tolerancia, horario nocturno y recargos. Todo es configurable
- * porque la ley está por confirmar en el texto oficial (docs/propuesta-ponche.md §4). Las usa el cálculo de pon-4.
+ * porque la ley está por confirmar en el texto oficial (docs/propuesta-ponche.md §4). Las usa el cierre de la asistencia (pon-4a).
  */
-type Clave = keyof ConfigPonche;
+type Clave = Exclude<keyof ConfigPonche, 'descontar_tardanzas'>;
 const CAMPOS_REGLAS: { k: Clave; etiqueta: string; tipo: 'time' | 'number'; ayuda?: string }[] = [
   { k: 'tolerancia_min', etiqueta: 'Tolerancia de entrada (minutos)', tipo: 'number' },
   { k: 'nocturno_desde', etiqueta: 'Horario nocturno desde', tipo: 'time', ayuda: 'CT art. 149 (por confirmar)' },
@@ -29,10 +30,12 @@ export function ReglasPonche() {
   const { datos: d } = useConsulta(CLAVE_HORARIOS, horarios);
   const [f, setF] = useState<Record<Clave, string> | null>(null);
   const [ocupado, setOcupado] = useState(false);
+  const [descontar, setDescontar] = useState(false);
+  useEffect(() => { if (d) setDescontar(d.config.descontar_tardanzas); }, [d]);
   useEffect(() => { if (d) setF(Object.fromEntries(Object.entries(d.config).map(([k, v]) => [k, String(v)])) as Record<Clave, string>); }, [d]);
   if (!d || !f) return null;
   const guardar = async () => {
-    const datos = Object.fromEntries(CAMPOS_REGLAS.map(({ k, tipo }) => [k, tipo === 'time' ? f[k] : Number(f[k])]));
+    const datos = { ...Object.fromEntries(CAMPOS_REGLAS.map(({ k, tipo }) => [k, tipo === 'time' ? f[k] : Number(f[k])])), descontar_tardanzas: descontar };
     const r = configPoncheSchema.safeParse(datos);
     if (!r.success) { toast('error', r.error.issues[0]!.message); return; }
     setOcupado(true);
@@ -46,7 +49,10 @@ export function ReglasPonche() {
         <fieldset disabled={!d.editar} className="m-0 min-w-0 border-0 p-0"><div className={CAMPOS}>
           {CAMPOS_REGLAS.map(({ k, etiqueta, tipo, ayuda }) => <Campo key={k} etiqueta={etiqueta} ayuda={ayuda}>
             <input className="ck-input tabular-nums" type={tipo} inputMode={tipo === 'number' ? 'decimal' : undefined} min={0} value={f[k]} onChange={(e) => setF({ ...f, [k]: e.target.value })} /></Campo>)}
-        </div></fieldset>
+        </div>
+        <Casilla className="mt-4" etiqueta="Descontar tardanzas" checked={descontar} onCheckedChange={(v) => setDescontar(v === true)}
+          ayuda="Apagado, la tardanza solo se registra y se avisa. Encendido, el cierre propone el descuento (salario diario ÷ 8 por hora), pendiente de aprobación." />
+        </fieldset>
         {d.editar && <Boton variante="primary" icono="save" ocupado={ocupado} className="self-start" onClick={() => void guardar()}>Guardar reglas</Boton>}
       </form>
     </section>

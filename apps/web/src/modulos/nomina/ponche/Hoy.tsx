@@ -28,6 +28,9 @@ export function Hoy() {
         {nf(cuenta(['presente', 'tarde', 'almuerzo']))} trabajando · {nf(cuenta(['tarde']))} llegaron tarde · {nf(cuenta(['ausente']))} no han llegado
         {d.sin_revisar > 0 && ` · ${nf(d.sin_revisar)} marcas sin internet por revisar (en Marcas)`}
       </p>
+      {d.topes.length > 0 && <Aviso tono={d.topes.some((t) => t.aviso === 'pasado') ? 'peligro' : 'aviso'} titulo="Horas extra del trimestre">
+        {d.topes.map((t) => `${t.nombre}: ${nf(t.horas)} h${t.aviso === 'pasado' ? ' (llegó al tope)' : ''}`).join(' · ')}. La ley pide avisar al Ministerio de Trabajo; no se bloquea nada.
+      </Aviso>}
       {d.dispositivos.length > 0 && <section className="ck-card ck-lista" aria-label="Teléfonos por aprobar">
         <div className="ck-lista__tools"><h2 className={TITULO}><Icono n="smartphone" /> Teléfonos por aprobar</h2></div>
         <Tabla etiqueta="Teléfonos por aprobar" cols={`minmax(12rem, 1.6fr) minmax(10rem, 1.2fr) minmax(10rem, 1.2fr)${ACC}`} cabeceras={['Persona', 'Teléfono', 'Pedido']} acciones>
