@@ -145,6 +145,8 @@ export interface AsignacionFila {
   pin: boolean;
   /** Para un médico sin turno: su horario de la Agenda (D1, no se carga dos veces). */
   agenda: string | null;
+  /** BTN-004: el turno ya asignado que empieza después de hoy (el de arriba es el vigente hoy). */
+  proximo_turno: string | null; proximo_desde: string | null;
 }
 export interface SedePonche { id: number; nombre: string; lat: number | null; lng: number | null; radio_m: number }
 export interface HorariosPonche {

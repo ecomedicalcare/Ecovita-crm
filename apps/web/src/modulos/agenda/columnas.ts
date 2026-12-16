@@ -21,7 +21,7 @@ export function columnasDe(vista: string, fe: string, hoy: string, citas: CitaAg
   if (vista === 'medicos') {
     const dia = diaIso(fe);
     const deMed = (c: CitaAgenda, id: number) => c.medico_id === id || c.estudios.some((e) => e.medico_id === id);
-    const meds = op.medicos.filter((m) => (!medico || m.id === medico) && (citas.some((c) => deMed(c, m.id)) || m.horario.some((x) => x.dia === dia)));
+    const meds = op.medicos.filter((m) => (!medico || m.id === medico) && (citas.some((c) => deMed(c, m.id)) || m.horario.some((x) => x.dia === dia) || (fe === hoy && !!enCentro?.has(m.id))));
     const cols: Columna[] = meds.map((m) => {
       const hm = m.horario.filter((x) => x.dia === dia);
       return {

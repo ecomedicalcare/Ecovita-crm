@@ -15,7 +15,7 @@ const aMin = (h: string) => Number(h.slice(11, 13)) * 60 + Number(h.slice(14, 16
 export async function verHoy(q: Quien): Promise<DatosHoy> {
   const { fecha, min } = ahoraRD();
   const [gente, asig, marcas, cfg, ajustes, dispositivos, sinRev] = await Promise.all([
-    sel<{ id: number; nombre: string }>(`SELECT id::int, nombres || ' ' || apellidos AS nombre FROM nomina.empleados
+    sel<{ id: number; nombre: string; medico: boolean }>(`SELECT id::int, nombres || ' ' || apellidos AS nombre, medico_id IS NOT NULL AS medico FROM nomina.empleados
       WHERE deleted_at IS NULL AND estado = 'activo' AND tipo <> 'honorarios' ORDER BY nombres, apellidos`),
     asignaciones(fecha),
     sel<{ empleado_id: number; tipo: TipoMarca; hora: string }>(`SELECT empleado_id::int, tipo, ${HORA('hora')} AS hora FROM nomina.marcas
@@ -32,7 +32,7 @@ export async function verHoy(q: Quien): Promise<DatosHoy> {
     const suyas = marcas.filter((m) => m.empleado_id === g.id);
     const llego = suyas.find((m) => m.tipo === 'entrada');
     const e = estadoDia({ jornada: j, ultima: suyas.at(-1)?.tipo ?? null, llegoMin: llego ? aMin(llego.hora) : null, ahoraMin: min, tolerancia: cfg?.tolerancia_min ?? 10 });
-    return { empleado_id: g.id, nombre: g.nombre, turno: a?.turno ?? null, entrada: j?.trabaja ? j.entrada : null, salida: j?.trabaja ? j.salida : null,
+    return { empleado_id: g.id, nombre: g.nombre, medico: g.medico, turno: a?.turno ?? null, entrada: j?.trabaja ? j.entrada : null, salida: j?.trabaja ? j.salida : null,
       ...e, marcas: suyas.map(({ tipo, hora }) => ({ tipo, hora })) };
   });
   const editar = puede(q, 'puede_gestionar_ponche');

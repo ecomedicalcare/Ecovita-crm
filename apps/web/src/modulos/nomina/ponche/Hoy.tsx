@@ -1,6 +1,6 @@
-import { NOMBRE_ESTADO_DIA, NOMBRE_MARCA, type AjusteFila, type EstadoDia } from '@ecovita/shared';
+import { NOMBRE_ESTADO_DIA, NOMBRE_MARCA, type AjusteFila, type DispositivoFila, type EstadoDia } from '@ecovita/shared';
 import { Aviso } from '@/components/ecognia/Bloques';
-import { BotonIcono, Celda, Icono, Tabla, Vacio, nf, toast } from '@/kit';
+import { BotonIcono, Celda, Icono, Tabla, Vacio, confirmar, nf, toast } from '@/kit';
 import { useConsulta } from '@/lib/consulta';
 import { TITULO } from '../clases';
 import { CLAVE_HOY, hoy, revisarAjuste, revisarDispositivo } from './api';
@@ -21,6 +21,13 @@ export function Hoy() {
   if (!d) return <div className="ck-card ck-lista" aria-busy="true"><Vacio icono="clock" titulo="Cargando…" /></div>;
   const hacer = async (p: Promise<{ mensaje: string }>) => { try { toast('ok', (await p).mensaje); } catch (e) { toast('error', (e as Error).message); } };
   const rechazar = async (a: AjusteFila) => { const n = await pedirNota(a.nombre); if (n) await hacer(revisarAjuste(a.id, false, n)); };
+  // BTN-005: aprobar o rechazar un teléfono pide confirmación (aprobarlo deja fuera el anterior)
+  const telefono = async (x: DispositivoFila, aprobar: boolean) => {
+    const r = await confirmar(aprobar
+      ? { title: `¿Aprobar el teléfono de ${x.nombre}?`, text: 'Podrá marcar desde él. Si tenía otro aprobado, ese deja de marcar.', icon: 'question', confirmButtonText: 'Aprobar' }
+      : { title: `¿Rechazar el teléfono de ${x.nombre}?`, text: 'No podrá marcar desde ese teléfono.', icon: 'warning', confirmButtonText: 'Rechazar' });
+    if (r.isConfirmed) await hacer(revisarDispositivo(x.id, aprobar));
+  };
   const cuenta = (e: EstadoDia[]) => d.personas.filter((p) => e.includes(p.estado)).length;
   return (
     <section className="ck-apilado">
@@ -39,8 +46,8 @@ export function Hoy() {
             <Celda etiqueta="Teléfono">{x.equipo ?? '—'}</Celda>
             <Celda etiqueta="Pedido"><span className="tabular-nums">{fechaHora(x.creado_en)}</span></Celda>
             <div className="ck-fila__acts" role="cell">
-              <BotonIcono icono="check" etiqueta={`Aprobar el teléfono de ${x.nombre}`} onClick={() => void hacer(revisarDispositivo(x.id, true))} />
-              <BotonIcono icono="x" etiqueta={`Rechazar el teléfono de ${x.nombre}`} onClick={() => void hacer(revisarDispositivo(x.id, false))} /></div>
+              <BotonIcono icono="check" etiqueta={`Aprobar el teléfono de ${x.nombre}`} onClick={() => void telefono(x, true)} />
+              <BotonIcono icono="x" etiqueta={`Rechazar el teléfono de ${x.nombre}`} onClick={() => void telefono(x, false)} /></div>
           </div>)}
         </Tabla>
       </section>}
@@ -62,7 +69,7 @@ export function Hoy() {
         {d.personas.length ? <Tabla etiqueta="Asistencia de hoy" cols="minmax(12rem, 1.6fr) minmax(10rem, 1.2fr) minmax(8rem, 1fr) minmax(12rem, 2fr)" cabeceras={['Persona', 'Turno de hoy', 'Estado', 'Marcas']} acciones={false}>
           {d.personas.map((p) => <div key={p.empleado_id} role="row" className="ck-fila">
             <div className="ck-fila__main ck-fila__t" role="cell"><b>{p.nombre}</b></div>
-            <Celda etiqueta="Turno de hoy">{p.entrada ? <span className="tabular-nums">{p.entrada}–{p.salida}</span> : <span className="text-muted-foreground">{p.turno ? 'Descansa' : 'Sin turno'}</span>}</Celda>
+            <Celda etiqueta="Turno de hoy">{p.entrada ? <span className="tabular-nums">{p.entrada}–{p.salida}</span> : <span className="text-muted-foreground">{p.turno ? 'Descansa' : p.medico ? 'El de la Agenda' : 'Sin turno'}</span>}</Celda>
             <Celda etiqueta="Estado"><span className={TONO[p.estado]}>{NOMBRE_ESTADO_DIA[p.estado]}{p.tarde_min > 0 && ` (${nf(p.tarde_min)} min)`}</span></Celda>
             <Celda etiqueta="Marcas"><span className="tabular-nums">{p.marcas.length ? p.marcas.map((m) => `${NOMBRE_MARCA[m.tipo]} ${hora(m.hora)}`).join(' · ') : '—'}</span></Celda>
           </div>)}

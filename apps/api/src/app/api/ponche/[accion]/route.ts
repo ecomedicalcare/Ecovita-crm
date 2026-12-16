@@ -10,7 +10,7 @@ import { borrarPin } from '@/modulos/ponche/kiosco';
 import { revisarAjuste, revisarDispositivo, revisarMarca } from '@/modulos/ponche/ajustes';
 import { verRelojes } from '@/modulos/ponche/relojes';
 import { borrarReloj, cambiarLlave, descartarSinDueno, guardarCodigo, guardarReloj, importarArchivo } from '@/modulos/ponche/relojes-escribir';
-import { asignarTurno, borrarTurno, guardarConfig, guardarSede, guardarTurno } from '@/modulos/ponche/horarios-escribir';
+import { asignarTurno, borrarTurno, guardarConfig, guardarSede, guardarTurno, quitarTurno } from '@/modulos/ponche/horarios-escribir';
 
 export const runtime = 'nodejs';
 const SIN_CACHE = { headers: { 'Cache-Control': 'no-store, private' } };
@@ -33,7 +33,7 @@ export const POST = conAuth<P>('puede_ver_nomina', async (req, ctx, { accion }) 
   const q = { uid: ctx.usuarioId, claims: ctx.claims };
   const p = peticionDe(req);
   const w: Record<string, () => Promise<unknown>> = {
-    turno: () => guardarTurno(q, i, p), 'borrar-turno': () => borrarTurno(q, i, p), asignar: () => asignarTurno(q, i, p),
+    turno: () => guardarTurno(q, i, p), 'borrar-turno': () => borrarTurno(q, i, p), asignar: () => asignarTurno(q, i, p), 'quitar-turno': () => quitarTurno(q, i, p),
     sede: () => guardarSede(q, i, p), reglas: () => guardarConfig(q, i, p),
     'revisar-ajuste': () => revisarAjuste(q, i, p), 'revisar-dispositivo': () => revisarDispositivo(q, i, p), 'revisar-marca': () => revisarMarca(q, i, p), 'borrar-pin': () => borrarPin(q, i, p),
     'cerrar-asistencia': () => cerrarAsistencia(q, i, p), 'reabrir-asistencia': () => reabrirAsistencia(q, i, p),
