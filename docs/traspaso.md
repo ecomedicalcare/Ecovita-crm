@@ -886,7 +886,7 @@ abiertos, y continúa donde quedó». Con eso basta: la rama y el PR guardan el 
   y del ponche pasó a Configuraciones › Nómina y personal; en Nómina salen Parámetros y Estructura y entra «Configurar».
   **hon-1b** fusionada (#455). **hon-2a** en `modulo/hon-2` (Carlos aprobó A1–A6 de
   `docs/investigacion-honorarios-ars.md`): ARS y códigos por médico (migración 117), Honorarios › Quién factura con
-  sugerencia y choques en la campana. **hon-2a** fusionada (#456). **hon-2b** en `modulo/hon-2b`: Honorarios › Producción (parte del paciente, parte de la ARS cuando paga, menos glosa e insumos, reglas vigentes por fecha). Sigue **hon-3** (liquidación).
+  sugerencia y choques en la campana. **hon-2a** fusionada (#456). **hon-2b** en `modulo/hon-2b`: Honorarios › Producción (parte del paciente, parte de la ARS cuando paga, menos glosa e insumos, reglas vigentes por fecha). **hon-2b** fusionada (#457). **hon-3:** propuesta en `docs/propuesta-hon3.md` (L1–L12), espera a Carlos; rama `modulo/hon-3`.
 - **pon-3b Ponche: eventos HTTP, reloj callado y mejoras (16-dic, esta cuenta):** Carlos aprobó las mejoras del probador
   («Apruebo las mejoras sigue pon-3»). Construida en `modulo/pon-3b`, sin migración: eventos HTTP (Hikvision, Dahua y
   webhooks) en `/api/reloj/eventos`, aviso de reloj callado en la campana y BTN-004 a BTN-009. Con esto queda completo
