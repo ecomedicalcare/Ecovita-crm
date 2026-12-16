@@ -1,6 +1,5 @@
-import { Link } from 'react-router-dom';
 import { textoRegla, tienePermiso } from '@ecovita/shared';
-import { Icono, money } from '@/kit';
+import { BotonEnlace, money } from '@/kit';
 import { useAuth } from '@/auth/AuthContext';
 import { useConsulta } from '@/lib/consulta';
 import { CLAVE_HONORARIOS, honorarios } from '../../nomina/honorarios/api';
@@ -32,7 +31,7 @@ export function HonorariosMedico({ id }: { id: number }) {
         {ars && <Kv l="ARS que factura él mismo" v={ars} ancho />}
         {exc.length > 0 && <Kv l="Excepciones" v={exc.map((r) => `${r.objeto}: ${textoRegla(r)}`).join(' · ')} ancho />}
       </div>
-      <Link className="ck-btn ck-btn--ghost ck-btn--sm self-start" to="/nomina?pestana=honorarios"><Icono n="arrow-right" /> Ver en Nómina › Honorarios</Link>
+      <BotonEnlace variante="ghost" tamano="sm" icono="arrow-right" href="/nomina?pestana=honorarios" className="self-start">Ver en Nómina › Honorarios</BotonEnlace>
     </Caja>
   );
 }

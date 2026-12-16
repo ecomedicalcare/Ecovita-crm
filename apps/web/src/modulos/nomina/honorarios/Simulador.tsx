@@ -48,7 +48,8 @@ export function Simulador({ d }: { d: DatosHonorarios }) {
   ] : [];
   return (
     <div className="ck-apilado">
-      <section className="ck-card flex flex-col gap-4 p-4" aria-labelledby="sim-titulo">
+      <section className="ck-card flex min-w-0 flex-col gap-6 p-6 max-sm:p-4" aria-labelledby="sim-titulo">
+        <div className="flex flex-col gap-2">
         <div className="flex flex-col gap-2"><h2 id="sim-titulo" className={TITULO}>Qué simular</h2>
           <p className={APOYO}>No guarda nada. Usa lo cobrado sin ITBIS en el período, con las reglas y el acuerdo de hoy, y todo como «lo realiza». Lo que paga la
             ARS, los insumos y el mínimo del mes entran en la liquidación (hon-2).</p></div>
@@ -59,6 +60,8 @@ export function Simulador({ d }: { d: DatosHonorarios }) {
           <Campo etiqueta="Hasta" ayuda="Un período ya pasado, de hasta 3 meses"><input type="date" className="ck-input" value={per.hasta} max={d.hoy}
             onChange={(e) => setPer({ ...per, hasta: e.target.value })} /></Campo>
         </div>
+        </div>
+        <div className="flex flex-col gap-2">
         <h3 className={TITULO}>Regla de prueba</h3>
         <div className={CAMPOS}>
           <Campo etiqueta="Se aplica a"><select className="ck-select w-full" value={p.alcance} onChange={t('alcance')}>
@@ -73,6 +76,7 @@ export function Simulador({ d }: { d: DatosHonorarios }) {
           {p.modelo !== 'porcentaje' && <Campo etiqueta="Monto fijo por estudio (RD$)"><input className="ck-input tabular-nums" inputMode="decimal" value={p.fijo} onChange={t('fijo')} placeholder="300" /></Campo>}
         </div>
         {errPrueba && <p className="ck-tag ck-tag--warn m-0 self-start whitespace-normal" role="status">{errPrueba}</p>}
+        </div>
       </section>
       {error && !s ? <Vacio error icono="triangle-alert" titulo="No se pudo simular" detalle={String(error)} />
         : !r ? <div className="eco-esqueleto" aria-busy="true"><i /><i /><i /></div>
