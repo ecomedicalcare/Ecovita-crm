@@ -1,5 +1,5 @@
 import {
-  ajusteLiqSchema, anularLiqSchema, motivoNoAprobarLiq, nombreMesLiq, objecionLiqSchema, resolverObjecionSchema, totalesLiqHonorario,
+  ajusteLiqSchema, anularLiqSchema, aprobarLiqSchema, motivoNoAprobarLiq, nombreMesLiq, objecionLiqSchema, resolverObjecionSchema, totalesLiqHonorario,
 } from '@ecovita/shared';
 import { HttpError } from '@/lib/http';
 import { ej, tx, uno, type Cliente } from '@/lib/pg';
@@ -8,6 +8,7 @@ import type { Peticion } from '../acceso/registro';
 import { exigir, idDe, validar, type Quien } from '../nomina/comun';
 import { registrarLog } from '../perfil/registro';
 import { M, exigirGestionar } from './comun';
+import { anularCompraLiq, crearCompraLiq, fijarComprobante } from './liq-compra';
 import { aprueba, leerLiquidacion } from './liq-leer';
 
 /**
@@ -99,20 +100,27 @@ export async function resolverObjecion(q: Quien, i: unknown, p: Peticion) {
   return { mensaje: x.estado === 'ajustada' ? `Objeción resuelta con un ajuste. El bruto queda en ${dinero(r.t.bruto)}.` : 'Objeción resuelta: se mantiene.' };
 }
 
-export async function aprobarLiquidacion(q: Quien, i: Record<string, unknown>, p: Peticion) {
+/** L5 + L9 + L10: otra persona aprueba; se fija el comprobante y se crea la compra del médico con su asiento. */
+export async function aprobarLiquidacion(q: Quien, i: unknown, p: Peticion) {
   exigir(q, 'puede_aprobar_nomina', 'Aprobar pide el permiso «Aprobar nómina».');
-  const id = idDe(i.id);
-  const l = await tx(async (c) => {
-    await ej(`SELECT 1 FROM nomina.honorario_liquidaciones WHERE id = :id FOR UPDATE`, { id }, c);
-    const l = await leerLiquidacion(id, c);
+  const x = validar(aprobarLiqSchema, i);
+  const r = await tx(async (c) => {
+    await ej(`SELECT 1 FROM nomina.honorario_liquidaciones WHERE id = :id FOR UPDATE`, { id: x.id }, c);
+    const l = await leerLiquidacion(x.id, c);
     const no = motivoNoAprobarLiq(l, q.uid, aprueba(q));
     if (no) throw new HttpError(409, no, 'aprobar');
-    await ej(`UPDATE nomina.honorario_liquidaciones SET estado = 'aprobada', aprobada_por = :u, aprobada_en = now() WHERE id = :id`, { id, u: q.uid }, c);
-    return l;
+    const k = await fijarComprobante(c, l, x);
+    const compra = await crearCompraLiq(c, l, k, q.uid);
+    await ej(`UPDATE nomina.honorario_liquidaciones SET estado = 'aprobada', aprobada_por = :u, aprobada_en = now(), ncf = :ncf, ncf_origen = :origen,
+      ncf_tipo_id = :tipo, secuencia_id = :sec, rnc = coalesce(rnc, :rnc), compra_id = :cid WHERE id = :id`, { ...k, id: x.id, u: q.uid, cid: compra.id }, c);
+    return { l, k, compra };
   });
-  await registrarLog(q.uid, 'aprobar_liquidacion_honorarios', M, `Aprobó ${l.numero} de ${l.medico}, ${nombreMesLiq(l.mes)}: neto ${dinero(l.neto)}`, p,
-    { referencia: id, nuevos: { bruto: l.bruto, retencion: l.retencion, neto: l.neto } });
-  return { mensaje: `Liquidación aprobada: ${dinero(l.neto)} neto para ${l.medico}.` };
+  const { l, k, compra } = r;
+  await registrarLog(q.uid, 'aprobar_liquidacion_honorarios', M, `Aprobó ${l.numero} de ${l.medico}, ${nombreMesLiq(l.mes)}: neto ${dinero(l.neto)}, `
+    + `NCF ${k.ncf}${k.origen === 'clinica' ? ' (B11 de la clínica)' : ''}, compra ${compra.numero}`, p,
+    { referencia: x.id, nuevos: { bruto: l.bruto, retencion: l.retencion, neto: l.neto, ncf: k.ncf, compra: compra.numero } });
+  const asiento = compra.asiento ? ` Asiento ${compra.asiento}.` : compra.aviso ? ` ${compra.aviso}` : '';
+  return { mensaje: `Liquidación aprobada: ${dinero(l.neto)} neto para ${l.medico}. Comprobante ${k.ncf}, compra ${compra.numero}.${asiento}` };
 }
 
 export async function anularLiquidacion(q: Quien, i: unknown, p: Peticion) {
@@ -123,8 +131,10 @@ export async function anularLiquidacion(q: Quien, i: unknown, p: Peticion) {
     if (l.estado === 'anulada') throw new HttpError(409, 'Ya estaba anulada.', 'estado');
     if (l.estado === 'pagada') throw new HttpError(409, 'Ya está pagada: no se anula.', 'estado');
     // Una aprobada la anula quien aprueba; un borrador o una calculada, quien gestiona
-    if (l.estado === 'aprobada') exigir(q, 'puede_aprobar_nomina', 'Anular una aprobada pide el permiso «Aprobar nómina».');
-    else exigirGestionar(q);
+    if (l.estado === 'aprobada') {
+      exigir(q, 'puede_aprobar_nomina', 'Anular una aprobada pide el permiso «Aprobar nómina».');
+      await anularCompraLiq(c, l, q.uid, x.motivo);
+    } else exigirGestionar(q);
     await ej(`UPDATE nomina.honorario_liquidaciones SET estado = 'anulada', anulada_por = :u, anulada_en = now(), motivo_anulacion = :m WHERE id = :id`,
       { id: x.id, u: q.uid, m: x.motivo }, c);
     await ej(`UPDATE nomina.honorario_liq_partes SET liberada = true WHERE liquidacion_id = :id`, { id: x.id }, c);
@@ -132,5 +142,5 @@ export async function anularLiquidacion(q: Quien, i: unknown, p: Peticion) {
   });
   await registrarLog(q.uid, 'anular_liquidacion_honorarios', M, `Anuló ${l.numero} de ${l.medico}, ${nombreMesLiq(l.mes)}: ${x.motivo}`, p,
     { referencia: x.id, antes: { estado: l.estado, neto: l.neto } });
-  return { mensaje: 'Liquidación anulada: sus partes vuelven a la producción.' };
+  return { mensaje: `Liquidación anulada: sus partes vuelven a la producción${l.compra_id ? ' y su compra quedó anulada' : ''}.` };
 }

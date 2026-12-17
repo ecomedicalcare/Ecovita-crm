@@ -75,11 +75,15 @@ export interface TotalesLiqHonorario {
 export interface FilaLiqHonorario extends TotalesLiqHonorario {
   id: number; numero: string; medico_id: number; medico: string; mes: string; hasta: string; estado: EstadoLiquidacion;
   persona: 'fisica' | 'sociedad'; rnc: string | null; emite_comprobante: boolean; objeciones: number; calculada_por: number | null;
+  /** hon-3b: el comprobante (del médico o B11 de la clínica) y lo pagado de su compra. */
+  ncf: string | null; ncf_origen: 'medico' | 'clinica' | null; compra_id: number | null; pagado: number;
 }
 export interface DetalleLiqHonorario extends FilaLiqHonorario {
   partes: ParteLiquidada[]; lineas: LineaLiqHonorario[]; calculo: string; aprobacion: string | null; anulacion: string | null;
   /** Por qué quien mira no puede aprobarla (null si puede). */
   no_aprueba: string | null; gestiona: boolean;
+  /** hon-3b: la compra del médico, por qué no se puede pagar y la retención a la fecha de hoy (L8). */
+  compra: import('./honorarios-liq-pago.js').CompraLiq | null; no_paga: string | null; tasa_hoy: number | null;
 }
 export interface DatosLiqHonorarios { mes: string; hoy: string; filas: FilaLiqHonorario[]; gestiona: boolean; aprueba: boolean }
 

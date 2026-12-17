@@ -15,6 +15,41 @@ import { asentarPago } from './contab';
 async function recalcular(c: Cliente, id: number) {
   await ej(`UPDATE compras.facturas f SET pagado = x.p, estado = CASE WHEN x.p <= 0 THEN 'pendiente' WHEN x.p + 0.004 >= f.a_pagar THEN 'pagada' ELSE 'parcial' END
     FROM (SELECT coalesce(sum(monto), 0) AS p FROM compras.pagos WHERE factura_id = :id AND NOT anulado) x WHERE f.id = :id AND f.estado <> 'anulada'`, { id }, c);
+  // hon-3b (L10): la liquidación de honorarios de esta compra pasa a «Pagada» cuando queda saldada (y vuelve si se anula un pago)
+  await ej(`UPDATE nomina.honorario_liquidaciones l SET estado = CASE WHEN f.estado = 'pagada' THEN 'pagada' ELSE 'aprobada' END,
+      pagada_en = CASE WHEN f.estado = 'pagada' THEN coalesce(l.pagada_en, now()) END
+    FROM compras.facturas f WHERE f.id = :id AND l.compra_id = f.id AND l.estado IN ('aprobada', 'pagada') AND l.deleted_at IS NULL`, { id }, c);
+}
+
+export interface PagoNuevo { monto: number; fecha: string; ot: 'caja' | 'banco'; oi: number; forma: string; ref: string | null }
+
+/**
+ * El pago dentro de la transacción de quien llama (Compras o la liquidación de honorarios, hon-3b): valida saldo, fecha,
+ * caja o banco; deja el pago, su asiento, el movimiento y el estado nuevo. Sin permisos: los revisa quien llama.
+ */
+export async function registrarPagoCompra(c: Cliente, uid: number, id: number, x: PagoNuevo) {
+  const { monto, fecha, ot, oi, forma, ref } = x;
+  if (!(monto > 0)) throw err('Escribe el monto del pago.');
+  if (fecha > hoyRd()) throw err('La fecha del pago no puede ser futura.');
+  if ((await periodoDe(fecha, c)).cerrado) throw err('El período de esa fecha está cerrado.');
+  const f = await uno<Record<string, unknown>>(`SELECT *, fecha::text AS f FROM compras.facturas WHERE id = :id AND deleted_at IS NULL FOR UPDATE`, { id }, c);
+  if (!f) throw err('Esa factura ya no existe.', 404, 'no_encontrado');
+  if (!['pendiente', 'parcial'].includes(String(f.estado))) throw err('Esa factura no tiene saldo por pagar.');
+  const saldo = r2(Number(f.a_pagar) - Number(f.pagado));
+  if (monto > saldo + 0.004) throw err(`El pago (${dinero(monto)}) es mayor que el saldo (${dinero(saldo)}).`);
+  if (fecha < String(f.f)) throw err('El pago no puede ser antes de la fecha de la factura.');
+  const o = await uno<{ nombre: string; saldo: number; cta: number | null }>(`SELECT ${T[ot].nombre} AS nombre, coalesce(b.saldo_actual, 0)::float AS saldo, b.cuenta_contable_id::int AS cta
+    FROM ${T[ot].tabla} b WHERE b.id = :oi AND b.deleted_at IS NULL AND coalesce(b.estatus, 'activo') = 'activo' FOR UPDATE`, { oi }, c);
+  if (!o) throw err(`La ${ot === 'caja' ? 'caja chica' : 'cuenta de banco'} elegida ya no existe o está inactiva.`);
+  if (ot === 'caja' && o.saldo + 0.004 < monto) throw err(`La caja «${o.nombre}» tiene ${dinero(o.saldo)}: no alcanza para ${dinero(monto)}.`);
+  if (f.asiento_id && !o.cta) throw err(`«${o.nombre}» no tiene cuenta contable: edítala en Tesorería.`);
+  const pid = (await uno<{ id: number }>(`INSERT INTO compras.pagos (factura_id, fecha, monto, origen_tipo, origen_id, forma, referencia, creado_por)
+    VALUES (:id, :fecha, :monto, :ot, :oi, :forma, :ref, :u) RETURNING id::int AS id`, { id, fecha, monto, ot, oi, forma, ref, u: uid }, c))!.id;
+  const aid = o.cta ? await asentarPago(c, f, { id: pid, fecha, monto, cta: o.cta, origen: o.nombre }, uid) : null;
+  if (aid) await ej(`UPDATE compras.pagos SET asiento_id = :aid WHERE id = :pid`, { aid, pid }, c);
+  await mover(c, ot, oi, -monto, fecha, `Pago de compra ${String(f.numero)} — ${String(f.proveedor)}`, (f.concepto_id as number) ?? null, uid, aid);
+  await recalcular(c, id);
+  return { pid, numero: String(f.numero), prov: String(f.proveedor), origen: o.nombre, asiento: !!aid, saldo: r2(saldo - monto) };
 }
 
 export async function pagarCompra(q: Quien, i: Record<string, unknown>, p: Peticion) {
@@ -22,31 +57,8 @@ export async function pagarCompra(q: Quien, i: Record<string, unknown>, p: Petic
   const id = Number(i.id) || 0, monto = r2(Number(i.monto) || 0), fecha = /^\d{4}-\d{2}-\d{2}$/.test(s(i.fecha)) ? s(i.fecha) : hoyRd();
   const [ot, oi0] = /^(caja|banco):\d+$/.test(s(i.origen)) ? s(i.origen).split(':') : [null, null], oi = Number(oi0) || 0;
   const forma = /^0[1-7]$/.test(s(i.forma)) ? s(i.forma) : ot === 'caja' ? '01' : '02', ref = s(i.referencia).trim().slice(0, 120) || null;
-  if (!(monto > 0)) throw err('Escribe el monto del pago.');
   if (!ot) throw err('Elige de qué caja o banco sale el dinero.');
-  if (fecha > hoyRd()) throw err('La fecha del pago no puede ser futura.');
-  if ((await periodoDe(fecha)).cerrado) throw err('El período de esa fecha está cerrado.');
-  const r = await tx(async (c) => {
-    const f = await uno<Record<string, unknown>>(`SELECT *, fecha::text AS f FROM compras.facturas WHERE id = :id AND deleted_at IS NULL FOR UPDATE`, { id }, c);
-    if (!f) throw err('Esa factura ya no existe.', 404, 'no_encontrado');
-    if (!['pendiente', 'parcial'].includes(String(f.estado))) throw err('Esa factura no tiene saldo por pagar.');
-    const saldo = r2(Number(f.a_pagar) - Number(f.pagado));
-    if (monto > saldo + 0.004) throw err(`El pago (${dinero(monto)}) es mayor que el saldo (${dinero(saldo)}).`);
-    if (fecha < String(f.f)) throw err('El pago no puede ser antes de la fecha de la factura.');
-    const tipo = ot as 'caja' | 'banco';
-    const o = await uno<{ nombre: string; saldo: number; cta: number | null }>(`SELECT ${T[tipo].nombre} AS nombre, coalesce(b.saldo_actual, 0)::float AS saldo, b.cuenta_contable_id::int AS cta
-      FROM ${T[tipo].tabla} b WHERE b.id = :oi AND b.deleted_at IS NULL AND coalesce(b.estatus, 'activo') = 'activo' FOR UPDATE`, { oi }, c);
-    if (!o) throw err(`La ${tipo === 'caja' ? 'caja chica' : 'cuenta de banco'} elegida ya no existe o está inactiva.`);
-    if (tipo === 'caja' && o.saldo + 0.004 < monto) throw err(`La caja «${o.nombre}» tiene ${dinero(o.saldo)}: no alcanza para ${dinero(monto)}.`);
-    if (f.asiento_id && !o.cta) throw err(`«${o.nombre}» no tiene cuenta contable: edítala en Tesorería.`);
-    const pid = (await uno<{ id: number }>(`INSERT INTO compras.pagos (factura_id, fecha, monto, origen_tipo, origen_id, forma, referencia, creado_por)
-      VALUES (:id, :fecha, :monto, :ot, :oi, :forma, :ref, :u) RETURNING id::int AS id`, { id, fecha, monto, ot, oi, forma, ref, u: q.uid }, c))!.id;
-    const aid = o.cta ? await asentarPago(c, f, { id: pid, fecha, monto, cta: o.cta, origen: o.nombre }, q.uid) : null;
-    if (aid) await ej(`UPDATE compras.pagos SET asiento_id = :aid WHERE id = :pid`, { aid, pid }, c);
-    await mover(c, tipo, oi, -monto, fecha, `Pago de compra ${String(f.numero)} — ${String(f.proveedor)}`, (f.concepto_id as number) ?? null, q.uid, aid);
-    await recalcular(c, id);
-    return { numero: String(f.numero), prov: String(f.proveedor), origen: o.nombre, asiento: !!aid, saldo: r2(saldo - monto) };
-  });
+  const r = await tx((c) => registrarPagoCompra(c, q.uid, id, { monto, fecha, ot: ot as 'caja' | 'banco', oi, forma, ref }));
   await registrarLog(q.uid, 'pagar_compra', 'compras', `Pagó ${dinero(monto)} de la compra ${r.numero} (${r.prov}) desde ${r.origen}`, p, { referencia: id });
   return { mensaje: `Pago registrado: salió de «${r.origen}»${r.asiento ? ' y se creó su asiento' : ''}.${r.saldo > 0 ? ` Queda ${dinero(r.saldo)}.` : ' La factura quedó pagada.'}` };
 }

@@ -1,5 +1,5 @@
 import { calcularCompra, ncfGastoValido, type FacturaCompra, type PaginaCompras, type PagoCompra, type VistaCompras } from '@ecovita/shared';
-import { num, sel, tx, uno, ej } from '@/lib/pg';
+import { num, sel, tx, uno, ej, type Cliente } from '@/lib/pg';
 import type { Peticion } from '../acceso/registro';
 import { cfgTexto } from '../acceso/config';
 import { periodoDe } from '../agenda/contab';
@@ -59,6 +59,19 @@ export async function leerCompra(q: Quien, id: number) {
   return { factura: f, pagos };
 }
 
+/** El número siguiente de compra (CP-00001), bajo candado: también lo usa la compra del médico (hon-3b). */
+export async function numeroCompraNuevo(c: Cliente): Promise<string> {
+  const pre = (await cfgTexto('cmp_prefijo', 'CP')).replace(/[^A-Z0-9]/gi, '').toUpperCase() || 'CP';
+  await c.query('SELECT pg_advisory_xact_lock(4210)');
+  return `${pre}-${String((await num(`SELECT coalesce(max(nullif(regexp_replace(split_part(numero, '-', 2), '\\D', '', 'g'), '')::bigint), 0) + 1 FROM compras.facturas WHERE numero LIKE :l`, { l: `${pre}-%` }, c))).padStart(5, '0')}`;
+}
+
+/** hon-3b: la compra de una liquidación de honorarios se corrige o se anula desde la liquidación (su NCF, su retención y su estado van juntos). */
+async function exigirCompraLibre(c: Cliente, id: number) {
+  const l = await uno<{ id: number }>(`SELECT id::int FROM nomina.honorario_liquidaciones WHERE compra_id = :id AND estado <> 'anulada' AND deleted_at IS NULL`, { id }, c);
+  if (l) throw err('Esta compra es de una liquidación de honorarios: corríjala o anúlela desde Nómina › Honorarios › Liquidaciones. Pagarla sí se puede aquí.', 409, 'honorarios');
+}
+
 const n2 = (v: unknown) => r2(Math.max(0, Number(v) || 0));
 export async function guardarCompra(q: Quien, i: Record<string, unknown>, p: Peticion) {
   const id = Number(i.id) || 0;
@@ -95,15 +108,14 @@ export async function guardarCompra(q: Quien, i: Record<string, unknown>, p: Pet
       const a = await uno<Record<string, unknown>>(`SELECT *, fecha::text AS f FROM compras.facturas WHERE id = :id AND deleted_at IS NULL FOR UPDATE`, { id }, c);
       if (!a) throw err('Esa factura ya no existe.', 404, 'no_encontrado');
       if (a.estado === 'anulada') throw err('Esa factura está anulada.');
+      await exigirCompraLibre(c, id);
       if (Number(a.pagado) > 0 && (r2(Number(a.a_pagar)) !== c0.a_pagar || String(a.f) !== fecha)) throw err('Ya tiene pagos: no se le pueden cambiar los montos ni la fecha. Anula los pagos primero.');
       if (per.cerrado && String(a.f) !== fecha) throw err(`El período ${per.nombre} está cerrado.`);
       await desasentarFactura(c, a, q.uid, 'factura de compra editada');
       await ej(`UPDATE compras.facturas SET ${COLS} WHERE id = :id`, v, c);
     } else {
       if (per.cerrado) throw err(`El período ${per.nombre} está cerrado: cambia la fecha o reabre el período.`);
-      const pre = (await cfgTexto('cmp_prefijo', 'CP')).replace(/[^A-Z0-9]/gi, '').toUpperCase() || 'CP';
-      await c.query('SELECT pg_advisory_xact_lock(4210)');
-      const nro = `${pre}-${String((await num(`SELECT coalesce(max(nullif(regexp_replace(split_part(numero, '-', 2), '\\D', '', 'g'), '')::bigint), 0) + 1 FROM compras.facturas WHERE numero LIKE :l`, { l: `${pre}-%` }, c))).padStart(5, '0')}`;
+      const nro = await numeroCompraNuevo(c);
       fid = (await uno<{ id: number }>(`INSERT INTO compras.facturas (numero, proveedor, fecha, creado_por) VALUES (:nro, :prov, :fecha, :u) RETURNING id::int AS id`, { ...v, nro }, c))!.id;
       await ej(`UPDATE compras.facturas SET ${COLS} WHERE id = :id`, { ...v, id: fid }, c);
     }
@@ -123,6 +135,7 @@ export async function anularCompra(q: Quien, i: Record<string, unknown>, p: Peti
     const f = await uno<Record<string, unknown>>(`SELECT * FROM compras.facturas WHERE id = :id AND deleted_at IS NULL FOR UPDATE`, { id }, c);
     if (!f) throw err('Esa factura ya no existe.', 404, 'no_encontrado');
     if (f.estado === 'anulada') throw err('Ya estaba anulada.');
+    await exigirCompraLibre(c, id);
     if (Number(f.pagado) > 0) throw err('Tiene pagos vigentes: anúlalos primero (el dinero vuelve a la caja o al banco).');
     await desasentarFactura(c, f, q.uid, `compra anulada: ${motivo}`);
     await ej(`UPDATE compras.facturas SET estado = 'anulada', motivo_anulacion = :motivo, anulada_en = now() WHERE id = :id`, { id, motivo }, c);

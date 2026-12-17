@@ -6,6 +6,7 @@ import { guardarAcuerdo, guardarRegla, quitarRegla } from '@/modulos/honorarios/
 import { historialHonorarios, verHonorarios } from '@/modulos/honorarios/leer';
 import { calcularMesHonorarios } from '@/modulos/honorarios/liq-calcular';
 import { agregarAjuste, agregarObjecion, anularLiquidacion, aprobarLiquidacion, quitarAjuste, resolverObjecion } from '@/modulos/honorarios/liq-escribir';
+import { pagarLiquidacion } from '@/modulos/honorarios/liq-pagar';
 import { imprimirLiquidacion, listarLiquidaciones, verLiquidacion } from '@/modulos/honorarios/liq-leer';
 import { datosProduccion, exportarProduccion } from '@/modulos/honorarios/produccion';
 import { datosSimulacion, exportarSimulacion } from '@/modulos/honorarios/simular';
@@ -40,7 +41,7 @@ export const POST = conAuth<P>('puede_ver_honorarios', async (req, ctx, { accion
     'calcular-liquidaciones': () => calcularMesHonorarios(q, i, p), 'ajuste-liquidacion': () => agregarAjuste(q, i, p),
     'quitar-ajuste-liquidacion': () => quitarAjuste(q, i, p), 'objecion-liquidacion': () => agregarObjecion(q, i, p),
     'resolver-objecion': () => resolverObjecion(q, i, p), 'aprobar-liquidacion': () => aprobarLiquidacion(q, i, p),
-    'anular-liquidacion': () => anularLiquidacion(q, i, p),
+    'anular-liquidacion': () => anularLiquidacion(q, i, p), 'pagar-liquidacion': () => pagarLiquidacion(q, i, p),
   };
   const hacer = Object.hasOwn(w, accion) ? w[accion] : undefined;
   if (!hacer) throw new HttpError(404, 'Acción no reconocida.', 'accion');

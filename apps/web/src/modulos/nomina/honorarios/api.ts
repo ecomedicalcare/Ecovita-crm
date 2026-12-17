@@ -1,4 +1,4 @@
-import type { AjusteLiqEntrada, DatosLiqHonorarios, DetalleLiqHonorario, ImpresionLiqHonorario, ObjecionLiqEntrada, ResolverObjecionEntrada, AcuerdoHonorarioEntrada, DatosHonorarios, DatosProduccion, DatosQuienFactura, MedicoArsEntrada, DatosSimulacion, HistorialHonorarios, PruebaHonorario, ReglaHonorarioEntrada } from '@ecovita/shared';
+import type { AjusteLiqEntrada, AprobarLiqEntrada, PagarLiqEntrada, DatosLiqHonorarios, DetalleLiqHonorario, ImpresionLiqHonorario, ObjecionLiqEntrada, ResolverObjecionEntrada, AcuerdoHonorarioEntrada, DatosHonorarios, DatosProduccion, DatosQuienFactura, MedicoArsEntrada, DatosSimulacion, HistorialHonorarios, PruebaHonorario, ReglaHonorarioEntrada } from '@ecovita/shared';
 import { api, descargarArchivo } from '@/lib/api';
 import { invalidar } from '@/lib/consulta';
 
@@ -50,5 +50,7 @@ export const ajusteLiquidacion = (x: AjusteLiqEntrada) => escribir('ajuste-liqui
 export const quitarAjusteLiquidacion = (id: number) => escribir('quitar-ajuste-liquidacion', { id });
 export const objecionLiquidacion = (x: ObjecionLiqEntrada) => escribir('objecion-liquidacion', x);
 export const resolverObjecion = (x: ResolverObjecionEntrada) => escribir('resolver-objecion', x);
-export const aprobarLiquidacion = (id: number) => escribir('aprobar-liquidacion', { id });
+export const aprobarLiquidacion = async (x: AprobarLiqEntrada) => { const r = await escribir('aprobar-liquidacion', x); invalidar('/api/compras'); return r; };
+// hon-3b: el pago sale por Compras; se invalidan también Compras y Tesorería
+export const pagarLiquidacion = async (x: PagarLiqEntrada) => { const r = await escribir('pagar-liquidacion', x); invalidar('/api/compras'); invalidar('/api/tesoreria'); invalidar('/api/nomina/catalogo'); return r; };
 export const anularLiquidacion = (id: number, motivo: string) => escribir('anular-liquidacion', { id, motivo });
