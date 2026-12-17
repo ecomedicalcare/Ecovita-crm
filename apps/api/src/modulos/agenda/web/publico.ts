@@ -78,7 +78,8 @@ export async function configReserva(): Promise<ConfigReserva> {
   return {
     servicios: await serviciosWeb(),
     captcha: { tipo: tipoCaptcha(), sitekey: claveSitio() },
-    disponible: reservaDisponible(),
+    // E2E_RESERVA_PASOS (solo pruebas e2e): muestra los pasos aunque falten las claves; enviar sigue bloqueado (503)
+    disponible: reservaDisponible() || process.env.E2E_RESERVA_PASOS === '1',
     dias: { min: await cfgNum('min_booking_days', 0, 0, 365), max: await cfgNum('max_booking_days', 60, 1, 730) },
     clinica: {
       nombre: (await t('clinic_nombre_com')) || (await t('clinic_name')),
