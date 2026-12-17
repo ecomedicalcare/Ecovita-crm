@@ -904,6 +904,8 @@ abiertos, y continúa donde quedó». Con eso basta: la rama y el PR guardan el 
   - **PACS aprobado (17-dic):** `docs/propuesta-agente-pacs.md` (A1–A5 y R1–R4 con lo recomendado; ticket de
     resultados aparte de la factura y portal del paciente). Orden: pacs-ag1 → pacs-m1 → pacs-r1 → pacs-r2 → pacs-m2;
     después hon-4c2 o en paralelo según Carlos.
+  - **Plan nuevo (17-dic):** `docs/plan-documentos-acceso.md` (login, solicitar acceso SaaS, reserva, editor de
+    documentos por bloques, correos por módulo, QR). Espera D1–D5 de Carlos; se trabaja en la otra cuenta.
   - Pruebas locales: base `e2e` ficticia (usuario `e2e`, médico 9001 «Marta Prueba Ficticia» vinculado al usuario 1).
 - **cfg-nom y hon-1a (16-dic, esta cuenta):** rama `modulo/cfg-nom` (sale de `modulo/hon-1`). hon-1a: Nómina › Honorarios ›
   Acuerdos (migración 116, permiso `puede_gestionar_honorarios`). cfg-nom (Carlos aprobó C1–C7): la configuración de Nómina
