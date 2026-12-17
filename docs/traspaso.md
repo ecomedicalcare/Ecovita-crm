@@ -893,6 +893,9 @@ Para retomar, decirle a la IA: «lee `docs/traspaso.md`, revisa `git log` de `ma
 abiertos, y continúa donde quedó». Con eso basta: la rama y el PR guardan el código; este archivo, el contexto.
 
 ### En curso
+- **hon-4c2 cierre de Nómina (17-dic, esta cuenta):** Carlos eligió hon-4c2. Rama `modulo/hon-4c2`. hon-4c2a: `probador-botones`,
+  `auditor-contratos`, `guardian-espaciado` y `escritor-pruebas-modulo` sobre toda Nómina (incluye ponche y honorarios); arreglos de lógica
+  con `reparador-funciones`; lo que cambie a la vista se le muestra a Carlos. hon-4c2b: aplicar lo aprobado y ficha «completo».
 - **Para la otra cuenta (17-dic, esta cuenta la deja libre):** no hay ramas ni PR abiertos de esta cuenta; `main` tiene
   todo hasta hon-4c1 (#466). Toca **hon-4c2** (ver «Dónde quedamos»): rama nueva `modulo/hon-4c2` desde `main`.
   Esperan respuesta de Carlos (no tocar sin su visto bueno):
