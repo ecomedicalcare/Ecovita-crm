@@ -8,6 +8,7 @@ import { calcularMesHonorarios } from '@/modulos/honorarios/liq-calcular';
 import { agregarAjuste, agregarObjecion, anularLiquidacion, aprobarLiquidacion, quitarAjuste, resolverObjecion } from '@/modulos/honorarios/liq-escribir';
 import { pagarLiquidacion } from '@/modulos/honorarios/liq-pagar';
 import { enviarLiquidacion, imprimirPagoLiq } from '@/modulos/honorarios/liq-envio';
+import { enviarConstancia, imprimirConstancia, verConstancias } from '@/modulos/honorarios/constancia';
 import { guardarCfgHonorarios, verCfgHonorarios } from '@/modulos/honorarios/cfg';
 import { imprimirLiquidacion, listarLiquidaciones, verLiquidacion } from '@/modulos/honorarios/liq-leer';
 import { datosProduccion, exportarProduccion } from '@/modulos/honorarios/produccion';
@@ -28,7 +29,8 @@ export const GET = conAuth<P>('puede_ver_honorarios', async (req, ctx, { accion 
     // hon-3a: liquidaciones; el PDF queda en la bitácora estricta
     liquidaciones: () => listarLiquidaciones(q, s), liquidacion: () => verLiquidacion(q, Number(s.get('id')) || 0),
     'imprimir-liquidacion': () => imprimirLiquidacion(q, Number(s.get('id')) || 0, peticionDe(req)),
-    'imprimir-pago-liquidacion': () => imprimirPagoLiq(q, Number(s.get('id')) || 0, peticionDe(req)), config: () => verCfgHonorarios(q) };
+    'imprimir-pago-liquidacion': () => imprimirPagoLiq(q, Number(s.get('id')) || 0, peticionDe(req)), config: () => verCfgHonorarios(q),
+    constancias: () => verConstancias(q, s), 'imprimir-constancia': () => imprimirConstancia(q, s, peticionDe(req)) };
   const hacer = Object.hasOwn(r, accion) ? r[accion] : undefined;
   if (!hacer) throw new HttpError(404, 'Acción no reconocida.', 'accion');
   return json(await hacer(), SIN_CACHE);
@@ -46,6 +48,7 @@ export const POST = conAuth<P>('puede_ver_honorarios', async (req, ctx, { accion
     'resolver-objecion': () => resolverObjecion(q, i, p), 'aprobar-liquidacion': () => aprobarLiquidacion(q, i, p),
     'anular-liquidacion': () => anularLiquidacion(q, i, p), 'pagar-liquidacion': () => pagarLiquidacion(q, i, p),
     'enviar-liquidacion': () => enviarLiquidacion(q, i, p), config: () => guardarCfgHonorarios(q, i, p),
+    'enviar-constancia': () => enviarConstancia(q, i, p),
   };
   const hacer = Object.hasOwn(w, accion) ? w[accion] : undefined;
   if (!hacer) throw new HttpError(404, 'Acción no reconocida.', 'accion');

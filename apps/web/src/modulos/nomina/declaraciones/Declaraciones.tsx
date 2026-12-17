@@ -68,7 +68,7 @@ export function Declaraciones() {
                   <small>{nombrePeriodo(f)}{f.confirmacion && ` · N.º ${f.confirmacion}`}{f.pagadoEn && ` · pagada el ${dma(f.pagadoEn)}`}</small>
                   {f.motivo && <small>{f.motivo}</small>}</div>
                 <Celda etiqueta="Vence"><span className="tabular-nums">{dma(f.vence)}</span></Celda>
-                <Celda etiqueta="Cantidad" num><span>{f.empleados}</span></Celda>
+                <Celda etiqueta="Cantidad" num><span className="tabular-nums">{f.empleados}</span></Celda>
                 <Celda etiqueta="Monto" num><span>{CON_PAGO.includes(f.tipo) ? money(f.monto) : '—'}</span></Celda>
                 <Celda etiqueta="Estado"><span className={`ck-tag ${tono} m-0`}>{txt}</span></Celda>
                 <div className="ck-fila__acts" role="cell">

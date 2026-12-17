@@ -1,3 +1,4 @@
+import { createHash } from 'node:crypto';
 import { HttpError } from '@/lib/http';
 import { exigir, hoyRD, type Quien } from '../nomina/comun';
 
@@ -6,6 +7,9 @@ import { exigir, hoyRD, type Quien } from '../nomina/comun';
  * Las cifras de honorarios no las ve quien solo ve Nómina.
  */
 export const M = 'honorarios';
+/** Enlace privado al médico (hon-3b2): días que vale, forma del correo y huella que se guarda en vez del enlace. */
+export const DIAS_ENLACE = 7, CORREO_VALIDO = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+export const huellaEnlace = (t: string) => createHash('sha256').update(t).digest('hex');
 export const exigirGestionar = (q: Quien) =>
   exigir(q, 'puede_gestionar_honorarios', 'Solo quien gestiona los honorarios puede cambiar acuerdos y reglas.');
 

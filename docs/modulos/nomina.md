@@ -516,6 +516,18 @@ Esta ficha es la lista de lo que Carlos aprobó; nada de ella puede faltar al ce
 - Reportes › Contables: IR-17 e IR-3 abren Nómina › Declaraciones. La columna «Empleados» pasa a «Cantidad».
 - Pruebas: API 4 nuevas, shared 2. **Sigue hon-4a2** (constancia anual de retención).
 
+## hon-4a2 · Constancia anual de retención (17-dic-2026, P6 de `docs/propuesta-hon4.md`)
+- **Honorarios › Liquidaciones › «Constancias de retención»**: ventana con el año (por defecto el anterior) y los médicos
+  con liquidaciones pagadas en él, su ISR retenido, si tienen correo y cuándo se les envió. Cada liquidación cuenta en el
+  año de su **primer pago**, como en el IR-17.
+- **Constancia** media carta: cédula (o RNC de la sociedad), cada liquidación con su mes, fecha de pago y NCF, lo bruto,
+  lo retenido y el neto, el total del año, el texto de constancia y la **firma de quien la emite**. Imprimirla va a la
+  bitácora estricta; la emite quien gestiona los honorarios.
+- **Envío** por el enlace privado de un solo uso de hon-3b2 (migración **122**: el enlace admite `constancia` con médico y
+  año). Si el correo no sale, el enlace se borra. El médico la abre en `/honorario`.
+- **Aviso de enero** en la tarjeta del mes: «Toca emitir las constancias de AAAA».
+- Pruebas: shared 5 y API 5 nuevas. **Sigue hon-4b** (portal «Mis honorarios»).
+
 ## cfg-nom · La configuración pasa a Configuraciones (16-dic-2026, `docs/propuesta-cfg-nomina.md`, C1–C7 aprobadas)
 - Área nueva **Configuraciones › Nómina y personal** con 7 secciones: Reglas de ley, Conceptos, Estructura, Banco y
   declaraciones, Ponche: turnos y sedes, Ponche: reglas y Relojes. Son las mismas pantallas, con sus permisos.
