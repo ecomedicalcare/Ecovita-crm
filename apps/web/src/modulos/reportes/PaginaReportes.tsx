@@ -33,7 +33,7 @@ export default function PaginaReportes() {
   const poner = (c: Record<string, string>) => { const n = new URLSearchParams(sp); for (const [k, v] of Object.entries(c)) { if (v) n.set(k, v); else n.delete(k); } setSp(n, { replace: true }); };
   const P = d?.permisos, verCom = puede('puede_ver_facturas') || puede('puede_ver_contabilidad');
   // rep-2: «Comerciales» con «Ver facturas» o «Ver contabilidad»; el resto, con el permiso de su bloque
-  const tabs = TABS_REP.filter(([k]) => k === 'resumen' || (k === 'comercial' ? verCom : k === 'inventario' ? puede('puede_ver_inventario') : k === 'produccion' ? puede('puede_ver_facturas') || puede('puede_supervisar_caja') : k === 'contables' ? puede('puede_ver_contabilidad') : k === 'rrhh' ? puede('puede_ver_nomina') : !P || P[k as keyof typeof P]));
+  const tabs = TABS_REP.filter(([k]) => k === 'resumen' || (k === 'comercial' ? verCom : k === 'inventario' ? puede('puede_ver_inventario') : k === 'produccion' ? puede('puede_ver_facturas') || puede('puede_supervisar_caja') : k === 'contables' ? puede('puede_ver_contabilidad') : k === 'rrhh' ? puede('puede_ver_nomina') || puede('puede_ver_honorarios') : !P || P[k as keyof typeof P]));
   const tab = (tabs.some(([k]) => k === sp.get('tab')) ? sp.get('tab') : 'resumen') as TabRep;
   const pulsoRef = useRef<HTMLElement>(null);
 

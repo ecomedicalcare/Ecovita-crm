@@ -1,4 +1,4 @@
-import type { ConstanciaEntrada, ConstanciaRetencion, DatosConstancias, ComprobantePagoLiq, ConfigHonorarios, DatosCfgHonorarios, DocumentoHonorario, EnviarLiqEntrada, AjusteLiqEntrada, AprobarLiqEntrada, PagarLiqEntrada, DatosLiqHonorarios, DetalleLiqHonorario, ImpresionLiqHonorario, ObjecionLiqEntrada, ResolverObjecionEntrada, AcuerdoHonorarioEntrada, DatosHonorarios, DatosProduccion, DatosQuienFactura, MedicoArsEntrada, DatosSimulacion, HistorialHonorarios, PruebaHonorario, ReglaHonorarioEntrada } from '@ecovita/shared';
+import type { FiltroRepHon, ReporteHonorarios, ConstanciaEntrada, ConstanciaRetencion, DatosConstancias, ComprobantePagoLiq, ConfigHonorarios, DatosCfgHonorarios, DocumentoHonorario, EnviarLiqEntrada, AjusteLiqEntrada, AprobarLiqEntrada, PagarLiqEntrada, DatosLiqHonorarios, DetalleLiqHonorario, ImpresionLiqHonorario, ObjecionLiqEntrada, ResolverObjecionEntrada, AcuerdoHonorarioEntrada, DatosHonorarios, DatosProduccion, DatosQuienFactura, MedicoArsEntrada, DatosSimulacion, HistorialHonorarios, PruebaHonorario, ReglaHonorarioEntrada } from '@ecovita/shared';
 import { api, descargarArchivo } from '@/lib/api';
 import { invalidar } from '@/lib/consulta';
 
@@ -70,3 +70,9 @@ export const constancias = (clave: string) => api<DatosConstancias>(clave);
 export const impresionConstancia = (x: ConstanciaEntrada) =>
   api<ConstanciaRetencion>(`/api/honorarios/imprimir-constancia?medico=${x.medico_id}&anio=${x.anio}`, { cache: 'no-store' });
 export const enviarConstancia = (x: ConstanciaEntrada) => escribir('enviar-constancia', x);
+
+// hon-4c (P10): reportes de honorarios por médico y por estudio; exportar queda en la bitácora estricta
+const qRepHon = (f: FiltroRepHon) => new URLSearchParams(f).toString();
+export const claveRepHon = (f: FiltroRepHon) => `/api/honorarios/reporte?${qRepHon(f)}`;
+export const reporteHon = (f: FiltroRepHon) => api<ReporteHonorarios>(claveRepHon(f));
+export const exportarRepHon = (f: FiltroRepHon) => descargarArchivo(`/api/honorarios/exportar-reporte?${qRepHon(f)}`, `honorarios-${f.tipo}-${f.desde}-a-${f.hasta}.csv`);

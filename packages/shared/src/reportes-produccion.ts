@@ -6,13 +6,19 @@ export type VistaProd = 'medicos' | 'margen' | 'turnos' | 'metodos';
 export const VISTAS_PROD: [VistaProd, string, string][] = [['medicos', 'Producción por médico', 'stethoscope'], ['margen', 'Margen por estudio', 'percent'],
   ['turnos', 'Cierres de caja', 'banknote'], ['metodos', 'Cobros por método', 'credit-card']];
 
-export interface FilaMedicoProd { id: number | null; nombre: string; n: number; total: number; pct: number; estudios: { nombre: string; n: number; total: number }[] }
+export interface FilaMedicoProd {
+  id: number | null; nombre: string; n: number; total: number; pct: number; estudios: { nombre: string; n: number; total: number }[];
+  /** hon-4c (P10): su honorario del período (el liquidado; lo que falta, estimado con la regla vigente) y lo que le queda a la
+   *  clínica (cobrado − insumos − honorario). null para quien no ve los honorarios médicos. */
+  honorario?: number | null; estimado?: boolean; clinica?: number | null;
+}
 export interface FilaMargen {
   item_id: number | null; nombre: string; n: number; cobrado: number;
   /** Costo de insumos según la receta del estudio en Inventario (cantidad × costo promedio de hoy) × veces cobrado. */
   insumos: number; con_receta: boolean;
-  /** Honorarios médicos: llegan con hon-1 (`docs/plan-nomina.md`); mientras, null. */
-  honorarios: number | null; margen: number; margen_pct: number | null;
+  /** hon-4c (P10): honorarios médicos del período, de las liquidaciones; lo no liquidado, estimado con la regla vigente
+   *  (`honorarios_estimado`). null para quien no ve los honorarios médicos (el margen queda antes de honorarios). */
+  honorarios: number | null; honorarios_estimado?: boolean; margen: number; margen_pct: number | null;
 }
 export interface FilaTurno {
   id: number; numero: string; cajero: string; caja: string; abierta: string; cerrada: string | null; estado: string;

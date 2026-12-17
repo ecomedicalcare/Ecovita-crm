@@ -3,29 +3,36 @@ import { sel } from '@/lib/pg';
 import { CTE_DINERO, movimientos } from '../agenda/dinero';
 import { nombreMedico } from '../agenda/comun';
 import { partesProduccion } from '../agenda/produccion';
+import { llaveItem, type HonorariosPeriodo } from './honorarios';
 
 /**
  * rep-4 · Producción médica (docs/plan-reportes.md). Todo sale de `agenda/dinero.ts`, la misma fuente del recibo de cierre
  * y de la producción de la Agenda: el total del reporte es el mismo total cobrado del período.
  */
-export async function porMedico(d: string, h: string): Promise<ProduccionRep['medicos']> {
+export async function porMedico(d: string, h: string, hon: HonorariosPeriodo | null = null): Promise<ProduccionRep['medicos']> {
   const filas = await partesProduccion(d, h), total = filas.reduce((a, x) => a + x.total, 0);
   const meds = new Map<string, ProduccionRep['medicos'][number]>();
   for (const x of filas) {
     const k = String(x.med ?? 0), m = meds.get(k) ?? { id: x.med, nombre: (x.med && nombreMedico(x)) || 'Sin médico', n: 0, total: 0, pct: 0, estudios: [] };
     m.total += x.total; m.n += x.n; m.estudios.push({ nombre: x.est, n: x.n, total: r2(x.total) }); meds.set(k, m);
   }
+  // hon-4c: honorario y lo que le queda a la clínica (cobrado − insumos − honorario), solo para quien ve los honorarios
+  const conHon = (m: ProduccionRep['medicos'][number]) => {
+    if (!hon) return {};
+    const x = m.id ? hon.porMedico.get(m.id) : undefined;
+    return { honorario: x?.h ?? 0, estimado: !!x?.estimado, clinica: r2(m.total - (x?.insumos ?? 0) - (x?.h ?? 0)) };
+  };
   return [...meds.values()].map((m) => ({ ...m, total: r2(m.total), pct: total ? r2((m.total / total) * 100) : 0,
-    estudios: m.estudios.filter((e) => e.total !== 0).sort((a, b) => b.total - a.total) }))
+    estudios: m.estudios.filter((e) => e.total !== 0).sort((a, b) => b.total - a.total) })).map((m) => ({ ...m, ...conHon(m) }))
     .filter((m) => m.estudios.length).sort((a, b) => (a.id === null ? 1 : b.id === null ? -1 : b.total - a.total));
 }
 
 /**
  * Margen por estudio: lo cobrado de cada estudio (el mismo reparto por línea o estudio de la cita) menos el costo de sus
- * insumos según la receta de Inventario (cantidad × costo promedio de hoy, por cada vez cobrado). Los honorarios médicos se
- * restan cuando exista hon-1; mientras, van vacíos y el margen es antes de honorarios.
+ * insumos según la receta de Inventario (cantidad × costo promedio de hoy, por cada vez cobrado) y, desde hon-4c, menos
+ * los honorarios médicos (liquidados o estimados). Sin `hon` (no ve los honorarios), el margen es antes de honorarios.
  */
-export async function margenPorEstudio(d: string, h: string): Promise<ProduccionRep['margen']> {
+export async function margenPorEstudio(d: string, h: string, hon: HonorariosPeriodo | null = null): Promise<ProduccionRep['margen']> {
   const filas = await sel<{ item: number | null; est: string; n: number; cobrado: number; receta: number | null }>(`WITH ${CTE_DINERO},
     li AS (SELECT l.documento_id AS doc, l.item_id AS item, coalesce(l.total / nullif(sum(l.total) OVER (PARTITION BY l.documento_id), 0), 1.0 / count(*) OVER (PARTITION BY l.documento_id)) AS w,
         coalesce(nullif(l.descripcion, ''), 'Sin descripción') AS est
@@ -43,8 +50,9 @@ export async function margenPorEstudio(d: string, h: string): Promise<Produccion
     FROM p LEFT JOIN finanzas.items i ON i.id = p.item LEFT JOIN receta r ON r.item_id = p.item
     GROUP BY p.item, i.nombre, CASE WHEN p.item IS NULL THEN p.est END`, { d, h });
   return filas.filter((f) => Math.abs(f.cobrado) >= 0.005).map((f) => {
-    const insumos = r2((f.receta ?? 0) * f.n), margen = r2(f.cobrado - insumos);
-    return { item_id: f.item, nombre: f.est, n: f.n, cobrado: r2(f.cobrado), insumos, con_receta: f.receta !== null, honorarios: null, margen,
+    const x = hon?.porItem.get(llaveItem(f.item, f.est)), honorarios = hon ? x?.h ?? 0 : null;
+    const insumos = r2((f.receta ?? 0) * f.n), margen = r2(f.cobrado - insumos - (honorarios ?? 0));
+    return { item_id: f.item, nombre: f.est, n: f.n, cobrado: r2(f.cobrado), insumos, con_receta: f.receta !== null, honorarios, honorarios_estimado: !!x?.estimado, margen,
       margen_pct: f.cobrado > 0 ? r2((margen / f.cobrado) * 100) : null };
   }).sort((a, b) => b.cobrado - a.cobrado);
 }

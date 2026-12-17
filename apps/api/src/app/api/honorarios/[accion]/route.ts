@@ -13,6 +13,7 @@ import { guardarCfgHonorarios, verCfgHonorarios } from '@/modulos/honorarios/cfg
 import { imprimirLiquidacion, listarLiquidaciones, verLiquidacion } from '@/modulos/honorarios/liq-leer';
 import { datosProduccion, exportarProduccion } from '@/modulos/honorarios/produccion';
 import { datosSimulacion, exportarSimulacion } from '@/modulos/honorarios/simular';
+import { exportarRepHon, verReporteHon } from '@/modulos/honorarios/reportes';
 
 export const runtime = 'nodejs';
 const SIN_CACHE = { headers: { 'Cache-Control': 'no-store, private' } };
@@ -24,13 +25,14 @@ export const GET = conAuth<P>('puede_ver_honorarios', async (req, ctx, { accion 
   const s = new URL(req.url).searchParams;
   if (accion === 'exportar-simulacion') return exportarSimulacion(q, s, peticionDe(req)); // hon-1b (H10), con bitácora
   if (accion === 'exportar-produccion') return exportarProduccion(q, s, peticionDe(req)); // hon-2b (A3), con bitácora
+  if (accion === 'exportar-reporte') return exportarRepHon(q, s, peticionDe(req)); // hon-4c (P10), bitácora estricta
   const r: Record<string, () => Promise<unknown>> = { acuerdos: () => verHonorarios(q), historial: () => historialHonorarios(s), simular: () => datosSimulacion(q, s),
     'quien-factura': () => quienFactura(q), produccion: () => datosProduccion(q, s),
     // hon-3a: liquidaciones; el PDF queda en la bitácora estricta
     liquidaciones: () => listarLiquidaciones(q, s), liquidacion: () => verLiquidacion(q, Number(s.get('id')) || 0),
     'imprimir-liquidacion': () => imprimirLiquidacion(q, Number(s.get('id')) || 0, peticionDe(req)),
     'imprimir-pago-liquidacion': () => imprimirPagoLiq(q, Number(s.get('id')) || 0, peticionDe(req)), config: () => verCfgHonorarios(q),
-    constancias: () => verConstancias(q, s), 'imprimir-constancia': () => imprimirConstancia(q, s, peticionDe(req)) };
+    constancias: () => verConstancias(q, s), reporte: () => verReporteHon(q, s), 'imprimir-constancia': () => imprimirConstancia(q, s, peticionDe(req)) };
   const hacer = Object.hasOwn(r, accion) ? r[accion] : undefined;
   if (!hacer) throw new HttpError(404, 'Acción no reconocida.', 'accion');
   return json(await hacer(), SIN_CACHE);

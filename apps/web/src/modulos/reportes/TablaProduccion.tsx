@@ -26,13 +26,17 @@ function Tabla<T>({ titulo, filas, cols, llave, accion }: { titulo: string; fila
 }
 
 export function TablaProduccion({ d }: { d: ProduccionRep }) {
+  // hon-4c: con los honorarios (si los ve) suma su honorario y lo que le queda a la clínica
+  const conHon = d.medicos.some((m) => m.honorario != null);
   if (d.vista === 'medicos') return <Tabla titulo="Producción por médico" filas={d.medicos} llave={(m) => m.id ?? 0} cols={[
     ['Médico', (m) => <>{m.nombre}<small>{m.estudios.slice(0, 3).map((e) => `${e.nombre} (${nf(e.n)})`).join(' · ')}{m.estudios.length > 3 ? ` · +${m.estudios.length - 3}` : ''}</small></>],
-    ['Cobros', (m) => nf(m.n), true], ['Total', (m) => <b>{rd(m.total)}</b>, true], ['Del total', (m) => `${nf(m.pct, 1)} %`, true]]}
+    ['Cobros', (m) => nf(m.n), true], ['Total', (m) => <b>{rd(m.total)}</b>, true], ['Del total', (m) => `${nf(m.pct, 1)} %`, true],
+    ...(conHon ? [['Honorario', (m) => <>{din(m.honorario ?? null)}{m.estimado && <small>Con estimado</small>}</>, true],
+      ['Para la clínica', (m) => <b>{din(m.clinica ?? null)}</b>, true]] as Col<ProduccionRep['medicos'][number]>[] : [])]}
     accion={(m) => (m.id ? <Link className="ck-btn ck-btn--ghost ck-btn--sm" to={`/medicos/${m.id}`}><Icono n="stethoscope" /> Médico</Link> : null)} />;
   if (d.vista === 'margen') return <Tabla titulo="Margen por estudio" filas={d.margen} llave={(x, i) => `${x.item_id ?? x.nombre}-${i}`} cols={[
     ['Estudio', (x) => <>{x.nombre}{!x.con_receta && <small>Sin receta de insumos</small>}</>], ['Veces', (x) => nf(x.n), true], ['Cobrado', (x) => rd(x.cobrado), true],
-    ['Insumos', (x) => (x.con_receta ? rd(x.insumos) : '—'), true], ['Honorarios', (x) => din(x.honorarios), true], ['Margen', (x) => <b>{rd(x.margen)}</b>, true],
+    ['Insumos', (x) => (x.con_receta ? rd(x.insumos) : '—'), true], ['Honorarios', (x) => <>{din(x.honorarios)}{x.honorarios_estimado && <small>Con estimado</small>}</>, true], ['Margen', (x) => <b>{rd(x.margen)}</b>, true],
     ['%', (x) => (x.margen_pct === null ? '—' : `${nf(x.margen_pct, 1)} %`), true]]}
     accion={(x) => (x.item_id ? <Link className="ck-btn ck-btn--ghost ck-btn--sm" to="/inventario?insumos=1"><Icono n="package" /> Insumos</Link> : null)} />;
   if (d.vista === 'turnos') return <Tabla titulo="Cierres de caja" filas={d.turnos} llave={(t) => t.id} cols={[
@@ -47,8 +51,13 @@ export function TablaProduccion({ d }: { d: ProduccionRep }) {
 
 /** Filas del CSV de la vista. */
 export function filasCsv(d: ProduccionRep): unknown[][] {
-  if (d.vista === 'medicos') return [['Médico', 'Cobros', 'Total', '% del total'], ...d.medicos.map((m) => [m.nombre, m.n, m.total, m.pct])];
-  if (d.vista === 'margen') return [['Estudio', 'Veces', 'Cobrado', 'Insumos', 'Honorarios', 'Margen', 'Margen %'], ...d.margen.map((x) => [x.nombre, x.n, x.cobrado, x.con_receta ? x.insumos : '', x.honorarios ?? '', x.margen, x.margen_pct ?? ''])];
+  if (d.vista === 'medicos') {
+    const h = d.medicos.some((m) => m.honorario != null);
+    return [['Médico', 'Cobros', 'Total', '% del total', ...(h ? ['Honorario', 'Honorario estimado', 'Para la clínica'] : [])],
+      ...d.medicos.map((m) => [m.nombre, m.n, m.total, m.pct, ...(h ? [m.honorario ?? '', m.estimado ? 'Sí' : 'No', m.clinica ?? ''] : [])])];
+  }
+  if (d.vista === 'margen') return [['Estudio', 'Veces', 'Cobrado', 'Insumos', 'Honorarios', 'Honorario estimado', 'Margen', 'Margen %'],
+    ...d.margen.map((x) => [x.nombre, x.n, x.cobrado, x.con_receta ? x.insumos : '', x.honorarios ?? '', x.honorarios_estimado ? 'Sí' : 'No', x.margen, x.margen_pct ?? ''])];
   if (d.vista === 'turnos') return [['Turno', 'Cajero', 'Caja', 'Abierto', 'Cerrado', 'Estado', 'Fondo', 'Esperado', 'Contado', 'Diferencia', 'Fuera de tolerancia', 'Reconteos', 'Aprobó'],
     ...d.turnos.map((t) => [t.numero, t.cajero, t.caja, t.abierta, t.cerrada ?? '', t.estado, t.fondo, t.esperado ?? '', t.contado ?? '', t.diferencia ?? '', t.fuera ? 'Sí' : 'No', t.reconteos, t.aprobada_por])];
   return [['Método', 'Cobros', 'Total', '% del total'], ...d.metodos.map((m) => [m.metodo, m.n, m.total, m.pct]), [], ['Moneda', 'Cobros', 'Total', 'En pesos'],
