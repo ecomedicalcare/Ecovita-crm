@@ -20,6 +20,7 @@ import { Ausencias } from './ausencias/Ausencias';
 import { ReportesNomina } from './reportes/ReportesNomina';
 import { Ponche } from './ponche/Ponche';
 import { Honorarios, cifrasHonorarios } from './honorarios/Honorarios';
+import { ReportesHonorarios } from './honorarios/ReportesHonorarios';
 import { CLAVE_HONORARIOS, honorarios } from './honorarios/api';
 
 /**
@@ -110,7 +111,8 @@ export function PaginaNomina() {
       {f.pestana === 'prestamos' && <Prestamos permisos={permisos} />}
       {f.pestana === 'ponche' && <Ponche />}
       {f.pestana === 'honorarios' && verHon && <Honorarios />}
-      {f.pestana === 'reportes' && <ReportesNomina detalle={editar || permisos.aprobar} abrirFicha={setFicha} />}
+      {f.pestana === 'reportes' && <div className="ck-apilado"><ReportesNomina detalle={editar || permisos.aprobar} abrirFicha={setFicha} />
+        {verHon && <ReportesHonorarios />}</div>}
       <ModalFicha id={ficha} editar={editar} detalle={editar || permisos.aprobar} onCerrar={() => setFicha(null)} />
       <ModalBaja e={baja} onCerrar={() => setBaja(null)} />
       <ModalSalida de={salida} onCerrar={() => setSalida(null)} onListo={verLiquidacion} />

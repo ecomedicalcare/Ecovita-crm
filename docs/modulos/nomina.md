@@ -549,6 +549,21 @@ Esta ficha es la lista de lo que Carlos aprobó; nada de ella puede faltar al ce
 - Todo a la bitácora: objetar, conforme e imprimir (estricta).
 - Pruebas: shared 4 y API 7 nuevas. **Sigue hon-4c** (reportes y cierre de Nómina).
 
+## hon-4c1 · Reportes de honorarios y margen con honorarios reales (17-dic-2026, P10 de `docs/propuesta-hon4.md`)
+- **Honorarios médicos** (pieza `nomina/honorarios/ReportesHonorarios.tsx`) en **Nómina › Reportes** y en **Reportes ›
+  RR. HH. y nómina**, solo con «Ver honorarios médicos» (la pestaña RR. HH. de Reportes se abre también con ese permiso).
+  Rango de meses (hasta 24) y dos reportes, de las liquidaciones calculadas, aprobadas o pagadas:
+  - **Por médico**: liquidaciones, bruto, retención, neto, pagado (pagos de su compra) y saldo, con barras **2D · 3D**.
+  - **Por estudio**: veces, cobrado, honorario y % del cobrado.
+  - «Exportar a Excel» (CSV con BOM) queda en la bitácora estricta. API `GET /api/honorarios/reporte|exportar-reporte`.
+- **Producción por médico** (Reportes › Producción y caja) suma **Honorario** y **Para la clínica** (cobrado − insumos −
+  honorario); **Margen por estudio** resta los honorarios: KPI «Honorarios médicos» y «Margen para la clínica».
+  El honorario de lo ya liquidado (calculada, aprobada o pagada) es el de la liquidación; lo demás (o lo de un borrador) es
+  **estimado** con la regla vigente y sale «Con estimado». Solo cuenta lo cobrado en caja (lo que paga la ARS está en
+  Nómina › Honorarios) y los insumos son la misma receta de Inventario en los dos, para que cuadren. Sin el permiso, el
+  margen sale «antes de honorarios» como hasta ahora.
+- Pruebas: shared 3 nuevas. **Sigue hon-4c2** (cierre de Nómina: probador, pruebas, contratos, espaciado y ficha).
+
 ## cfg-nom · La configuración pasa a Configuraciones (16-dic-2026, `docs/propuesta-cfg-nomina.md`, C1–C7 aprobadas)
 - Área nueva **Configuraciones › Nómina y personal** con 7 secciones: Reglas de ley, Conceptos, Estructura, Banco y
   declaraciones, Ponche: turnos y sedes, Ponche: reglas y Relojes. Son las mismas pantallas, con sus permisos.
