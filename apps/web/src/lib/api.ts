@@ -79,7 +79,7 @@ export const refrescoFalloPorRed = () => falloDeRed;
  *  AuthContext usa la misma respuesta (dos refresh seguidos rotarían el token dos veces). */
 let inicial: Promise<LoginResponse | null> | null = null;
 /** BTN-5 (res-8): las páginas públicas (reservar y mi cita) no tienen sesión: no se pide el refresh (daba 401 en consola). */
-const PUBLICAS = ['/reservar', '/mi-cita', '/volante'];
+const PUBLICAS = ['/reservar', '/mi-cita', '/volante', '/honorario'];
 const esPublica = () => typeof location !== 'undefined' && PUBLICAS.some((r) => location.pathname.startsWith(r));
 export const refrescoInicial = () => (inicial ??= esPublica() ? Promise.resolve(null) : refrescar());
 

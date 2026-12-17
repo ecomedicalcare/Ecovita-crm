@@ -12,6 +12,7 @@ import { FormatosDecl } from './declaraciones/FormatosDecl';
 import { Horarios } from './ponche/Horarios';
 import { ReglasPonche } from './ponche/ReglasPonche';
 import { Relojes } from './ponche/Relojes';
+import { CfgHonorarios } from './honorarios/CfgHonorarios';
 
 /**
  * Configuraciones › Nómina y personal (cfg-nom, Carlos 16-dic-2026): los ajustes de Nómina viven aquí y solo aquí (C3).
@@ -39,6 +40,7 @@ export default function ConfigNomina({ tab }: { tab: string }) {
     case 'ponche_turnos': return <Horarios parte="turnos" />;
     case 'ponche_reglas': return <ReglasPonche />;
     case 'ponche_relojes': return <Relojes />;
+    case 'nomina_honorarios': return <CfgHonorarios />;
     default: return <Vacio icono="settings" titulo="Sección no encontrada" />;
   }
 }

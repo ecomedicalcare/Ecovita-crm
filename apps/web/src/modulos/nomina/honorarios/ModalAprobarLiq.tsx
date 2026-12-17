@@ -45,7 +45,7 @@ export function ModalAprobarLiq({ l, onCerrar }: { l: DetalleLiqHonorario | null
           : 'El médico no emite comprobante: la clínica genera un B11 (proveedor informal) con su cédula, de la secuencia de Fiscal › NCF.'}</p>}
         <p className={APOYO}>Al aprobar se registra la compra del médico en Compras, con su asiento (gasto de honorarios contra proveedores e ISR retenido).
           Después ya no se puede corregir: se paga o se anula.</p>
-        {emite && err?.includes('ya está en la compra') && <label className="flex items-center gap-2 text-sm">
+        {emite && err?.includes('ya está en la compra') && <label className="flex items-center gap-2 text-sm pointer-coarse:min-h-12">
           <input type="checkbox" className="ck-check" checked={dup} onChange={(x) => setDup(x.target.checked)} /> Aprobar aunque se repita</label>}
         {err && <p className="ck-tag ck-tag--danger m-0 self-start" role="alert">{err}</p>}
       </form>

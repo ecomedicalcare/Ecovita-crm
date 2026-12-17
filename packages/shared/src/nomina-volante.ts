@@ -48,6 +48,7 @@ td { padding: 1mm 0; border-bottom: 1px dotted #999; vertical-align: top; } td s
 .vl-tot td { border-bottom: 0; font-weight: 700; } .vl-neto { font-size: 15px; font-weight: 800; border-top: 2px solid #111; }
 .vl-pago { margin: 3mm 0 0; padding: 2mm 3mm; border: 1px solid #111; border-radius: 2mm; }
 .vl-pie { margin-top: 6mm; font-size: 9.5px; color: #555; text-align: center; }
+.vl-firma { width: 60%; margin: 14mm auto 0; padding-top: 1.5mm; border-top: 1px solid #111; text-align: center; } .vl-firma span { display: block; } .vl-firma small { font-size: 9.5px; color: #555; }
 @media screen { body { padding: 16px 8px; } }`;
 
 /** Cuerpo del volante (sin <html>): `logo` es el <img> ya medido para media carta, o ''. */

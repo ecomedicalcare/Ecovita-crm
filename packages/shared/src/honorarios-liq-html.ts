@@ -40,7 +40,8 @@ export function cuerpoLiqHonorario(d: ImpresionLiqHonorario, logo = ''): string 
 <h1 class="vl-tit">Liquidación de honorarios · ${e(nombreMesLiq(d.mes))}${borrador ? ' · Borrador' : ''}</h1>
 <div class="vl-dat"><div><span>Médico</span>${e(d.medico)}</div><div><span>Número</span>${e(d.numero)}</div>
 <div><span>Cobra como</span>${d.persona === 'sociedad' ? `Sociedad${d.rnc ? ` · RNC ${e(d.rnc)}` : ''}` : 'Persona física'}</div><div><span>Estado</span>${e(NOMBRE_ESTADO_LIQ[d.estado])}</div>
-<div><span>Período</span>Del ${fecha(`${d.mes}-01`)} al ${fecha(d.hasta)}</div><div><span>Calculada</span>${e(d.calculo)}</div></div>
+<div><span>Período</span>Del ${fecha(`${d.mes}-01`)} al ${fecha(d.hasta)}</div><div><span>Calculada</span>${e(d.calculo)}</div>
+${d.ncf ? `<div><span>Comprobante (NCF)</span>${e(d.ncf)}${d.ncf_origen === 'clinica' ? ' · B11 de la clínica' : ''}</div>` : ''}</div>
 <table><thead><tr><th>Producción del mes</th><th class="n">Honorario</th></tr></thead><tbody>${servicios || '<tr><td>Sin estudios en el mes</td><td class="n">—</td></tr>'}
 <tr class="vl-tot"><td>Total del mes</td><td class="n">${rd(d.produccion)}</td></tr></tbody></table>
 ${excluido ? `<p class="vl-pie">No se le liquidan ${rd(excluido)} de ARS a las que le factura él mismo.</p>` : ''}
@@ -51,6 +52,7 @@ ${d.ajustes_previos ? fila('Ajustes de meses anteriores', '', d.ajustes_previos)
 <tr><td>Retención de ISR${d.retencion_pct ? ` (${d.retencion_pct} %)` : ''}<small>${d.persona === 'sociedad' ? 'A la sociedad no se le retiene' : 'Se confirma con la tasa vigente el día del pago'}</small></td><td class="n">−${rd(d.retencion)}</td></tr>
 <tr class="vl-tot vl-neto"><td>Neto a pagar</td><td class="n">${rd(d.neto)}</td></tr></tbody></table>
 <p class="vl-pago">${d.aprobacion ? `Aprobada por ${e(d.aprobacion)}.` : 'Pendiente de aprobación.'}</p>
+${d.aprobacion ? `<p class="vl-firma"><span>${e(d.aprobacion.split(' · ')[0])}</span><small>Aprobó</small></p>` : ''}
 <p class="vl-pie">Detalle de sus honorarios. Si algo no coincide, avísele a la administración antes del pago.</p>
 </div>`;
 }
