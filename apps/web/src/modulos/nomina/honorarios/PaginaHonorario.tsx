@@ -10,12 +10,12 @@ import { urlLogoPublico } from '@/lib/archivos';
 import { cn } from '@/lib/utils';
 import { imprimirDoc } from '../../agenda/imprimir';
 import { abrirHonorarioPublico } from './api';
-import { htmlLiq, htmlPagoLiq } from './imprimirLiq';
+import { htmlConstancia, htmlLiq, htmlPagoLiq } from './imprimirLiq';
 
 const PIE = 'flex flex-wrap justify-end gap-2 border-t border-border pt-4 *:max-xs:flex-1';
 
 /**
- * /honorario?t=… (hon-3b2): el médico abre su liquidación o su comprobante de pago con el enlace del correo, sin sesión.
+ * /honorario?t=… (hon-3b2): el médico abre su liquidación, su comprobante de pago o su constancia anual (hon-4a2) con el enlace del correo, sin sesión.
  * Igual que el volante de nómina: el enlace sirve una vez y vence en 7 días, y se gasta al tocar el botón (no al cargar
  * la página, para que los revisores de enlaces del correo no lo usen). Después puede imprimirlo o guardarlo en PDF.
  */
@@ -32,8 +32,8 @@ export default function PaginaHonorario() {
   };
   const k = d?.datos.clinica;
   const centro = k ? { nombre: k.nombre, logo: urlLogoPublico(k.logo), rnc: k.rnc, telefono: k.telefono, direccion: k.direccion } : null;
-  const html = d ? (d.doc === 'pago' ? htmlPagoLiq(d.datos, true) : htmlLiq(d.datos, true)) : '';
-  const nombre = d?.doc === 'pago' ? 'Comprobante de pago' : 'Liquidación de honorarios';
+  const html = !d ? '' : d.doc === 'pago' ? htmlPagoLiq(d.datos, true) : d.doc === 'constancia' ? htmlConstancia(d.datos, true) : htmlLiq(d.datos, true);
+  const nombre = d?.doc === 'pago' ? 'Comprobante de pago' : d?.doc === 'constancia' ? 'Constancia de retención' : 'Liquidación de honorarios';
   return (
     <PaginaValidacion titulo={`Honorarios · ${k?.nombre || 'Ecognia'}`} centro={centro} sub="Honorarios médicos" provista="Honorarios de">
       {!t ? (

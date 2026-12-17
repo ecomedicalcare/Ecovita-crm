@@ -1,16 +1,19 @@
 import { useState } from 'react';
-import { NOMBRE_ESTADO_LIQ, mesAnterior, nombreMesLiq, type DatosHonorarios, type EstadoLiquidacion } from '@ecovita/shared';
+import { NOMBRE_ESTADO_LIQ, anioConstancias, esMesConstancias, mesAnterior, nombreMesLiq, type DatosHonorarios, type EstadoLiquidacion } from '@ecovita/shared';
 import { Boton, BotonIcono, Celda, Tabla, Vacio, money, toast } from '@/kit';
 import { useConsulta } from '@/lib/consulta';
 import { Campo } from '../ficha/FormDatos';
 import { APOYO, CAMPOS, TITULO } from '../clases';
 import { Bloque } from '../ponche/Horarios';
+import { Aviso } from '@/components/ecognia/Bloques';
 import { DetalleLiq } from './DetalleLiq';
+import { ModalConstancias } from './ModalConstancias';
 import { calcularLiquidaciones, claveLiquidaciones, liquidaciones } from './api';
 
 /**
  * Honorarios › Liquidaciones (hon-3a, L1–L7): una por médico y mes. «Calcular el mes» crea o rehace las que no están
- * aprobadas; antes de que termine el mes quedan en borrador. El detalle se abre debajo de la lista.
+ * aprobadas; antes de que termine el mes quedan en borrador. El detalle se abre debajo de la lista. hon-4a2: las
+ * constancias anuales de retención, con aviso en enero.
  */
 export const TONO_LIQ: Record<EstadoLiquidacion, string> = {
   borrador: 'ck-tag--info', calculada: 'ck-tag--warn', aprobada: 'ck-tag--ok', pagada: 'ck-tag--viol', anulada: 'ck-tag--danger',
@@ -21,6 +24,7 @@ export function Liquidaciones({ d }: { d: DatosHonorarios }) {
   const [mes, setMes] = useState(() => mesAnterior(d.hoy));
   const [ver, setVer] = useState(0);
   const [ocupado, setOcupado] = useState(false);
+  const [constancias, setConstancias] = useState(false);
   const clave = claveLiquidaciones(mes);
   const { datos: r, error } = useConsulta(clave, () => liquidaciones(clave), { activa: /^\d{4}-\d{2}$/.test(mes) });
   const vivas = r?.filas.filter((f) => f.estado !== 'anulada') ?? [];
@@ -34,11 +38,14 @@ export function Liquidaciones({ d }: { d: DatosHonorarios }) {
       <section className="ck-card flex min-w-0 flex-col gap-6 p-6 max-sm:p-4" aria-labelledby="liq-titulo">
         <div className="flex flex-col gap-2"><h2 id="liq-titulo" className={TITULO}>Mes</h2>
           <p className={APOYO}>Cada médico tiene una liquidación por mes. Lo que llega tarde a un mes ya liquidado entra como ajuste en la siguiente. La aprueba
-            otra persona, y la compra y el pago llegan en la próxima ronda.</p></div>
+            otra persona; al aprobarla se crea la compra del médico y se paga desde aquí.</p></div>
+        {esMesConstancias(d.hoy) && <Aviso tono="aviso" titulo={`Toca emitir las constancias de ${anioConstancias(d.hoy)}`}>Cada médico necesita la de lo que se le retuvo el año pasado para su declaración jurada.</Aviso>}
         <div className={CAMPOS}>
           <Campo etiqueta="Mes"><input type="month" className="ck-input" value={mes} max={d.hoy.slice(0, 7)} onChange={(e) => { setMes(e.target.value); setVer(0); }} /></Campo>
         </div>
+        <div className="flex flex-wrap gap-2"><Boton icono="file-badge" onClick={() => setConstancias(true)}>Constancias de retención</Boton></div>
       </section>
+      <ModalConstancias abierto={constancias} anioInicial={anioConstancias(d.hoy)} onCerrar={() => setConstancias(false)} />
       {error && !r ? <Vacio error icono="triangle-alert" titulo="No se pudieron cargar las liquidaciones" detalle={String(error)} />
         : !r ? <div className="eco-esqueleto" aria-busy="true"><i /><i /><i /></div>
         : <>

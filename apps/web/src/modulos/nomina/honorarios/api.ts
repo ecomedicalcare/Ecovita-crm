@@ -1,4 +1,4 @@
-import type { ComprobantePagoLiq, ConfigHonorarios, DatosCfgHonorarios, DocumentoHonorario, EnviarLiqEntrada, AjusteLiqEntrada, AprobarLiqEntrada, PagarLiqEntrada, DatosLiqHonorarios, DetalleLiqHonorario, ImpresionLiqHonorario, ObjecionLiqEntrada, ResolverObjecionEntrada, AcuerdoHonorarioEntrada, DatosHonorarios, DatosProduccion, DatosQuienFactura, MedicoArsEntrada, DatosSimulacion, HistorialHonorarios, PruebaHonorario, ReglaHonorarioEntrada } from '@ecovita/shared';
+import type { ConstanciaEntrada, ConstanciaRetencion, DatosConstancias, ComprobantePagoLiq, ConfigHonorarios, DatosCfgHonorarios, DocumentoHonorario, EnviarLiqEntrada, AjusteLiqEntrada, AprobarLiqEntrada, PagarLiqEntrada, DatosLiqHonorarios, DetalleLiqHonorario, ImpresionLiqHonorario, ObjecionLiqEntrada, ResolverObjecionEntrada, AcuerdoHonorarioEntrada, DatosHonorarios, DatosProduccion, DatosQuienFactura, MedicoArsEntrada, DatosSimulacion, HistorialHonorarios, PruebaHonorario, ReglaHonorarioEntrada } from '@ecovita/shared';
 import { api, descargarArchivo } from '@/lib/api';
 import { invalidar } from '@/lib/consulta';
 
@@ -63,3 +63,10 @@ export const cfgHonorarios = () => api<DatosCfgHonorarios>(CLAVE_CFG_HONORARIOS)
 export const guardarCfgHonorarios = (x: ConfigHonorarios) => escribir('config', x);
 export const abrirHonorarioPublico = (t: string) =>
   api<DocumentoHonorario>('/api/publico/honorario', { method: 'POST', body: JSON.stringify({ t }), headers: { Accept: 'application/json' } });
+
+// hon-4a2 (P6): constancia anual de retención por médico y año; imprimirla o mandarla queda en la bitácora
+export const claveConstancias = (anio: number) => `/api/honorarios/constancias?anio=${anio}`;
+export const constancias = (clave: string) => api<DatosConstancias>(clave);
+export const impresionConstancia = (x: ConstanciaEntrada) =>
+  api<ConstanciaRetencion>(`/api/honorarios/imprimir-constancia?medico=${x.medico_id}&anio=${x.anio}`, { cache: 'no-store' });
+export const enviarConstancia = (x: ConstanciaEntrada) => escribir('enviar-constancia', x);

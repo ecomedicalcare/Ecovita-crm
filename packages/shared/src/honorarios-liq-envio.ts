@@ -2,6 +2,7 @@ import { z } from 'zod';
 import { CSS_VOLANTE } from './nomina-volante.js';
 import { nombreMesLiq } from './honorarios-liquidacion.js';
 import type { ImpresionLiqHonorario } from './honorarios-liq-html.js';
+import type { ConstanciaRetencion } from './honorarios-constancia.js';
 
 /**
  * hon-3b2 (L11, L12 y el envío de L6, aprobadas por Carlos el 16-dic-2026): Configuraciones › Honorarios, el comprobante
@@ -27,7 +28,8 @@ export interface PagoLiq { fecha: string; monto: number; origen: string; forma: 
 /** El comprobante de pago: la liquidación con sus pagos vigentes y quién los registró. */
 export interface ComprobantePagoLiq extends ImpresionLiqHonorario { pagos: PagoLiq[]; cedula: string | null }
 /** Lo que abre el médico con el enlace del correo. */
-export type DocumentoHonorario = { doc: 'liquidacion'; datos: ImpresionLiqHonorario } | { doc: 'pago'; datos: ComprobantePagoLiq };
+export type DocumentoHonorario = { doc: 'liquidacion'; datos: ImpresionLiqHonorario } | { doc: 'pago'; datos: ComprobantePagoLiq }
+  | { doc: 'constancia'; datos: ConstanciaRetencion };
 
 const FORMAS: Record<string, string> = { '01': 'Efectivo', '02': 'Cheque o transferencia', '03': 'Tarjeta', '04': 'Crédito', '05': 'Permuta', '06': 'Nota de crédito', '07': 'Mixto' };
 const e = (s: unknown) => String(s ?? '').replace(/[<>&"']/g, (c) => ({ '<': '&lt;', '>': '&gt;', '&': '&amp;', '"': '&quot;', "'": '&#39;' })[c]!);

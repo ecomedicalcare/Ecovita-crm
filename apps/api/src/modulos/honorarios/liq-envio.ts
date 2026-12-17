@@ -1,4 +1,4 @@
-import { createHash, randomBytes } from 'node:crypto';
+import { randomBytes } from 'node:crypto';
 import { enviarLiqSchema, nombreMesLiq, type ComprobantePagoLiq, type DocumentoHonorario, type PagoLiq } from '@ecovita/shared';
 import { HttpError } from '@/lib/http';
 import { ej, sel, tx, uno, type Cliente } from '@/lib/pg';
@@ -6,7 +6,8 @@ import { enviarCorreo, urlApp } from '../acceso/correo';
 import type { Peticion } from '../acceso/registro';
 import { exigir, puede, validar, type Quien } from '../nomina/comun';
 import { registrarLog } from '../perfil/registro';
-import { M } from './comun';
+import { CORREO_VALIDO, DIAS_ENLACE, M, huellaEnlace } from './comun';
+import { datosConstancia } from './constancia';
 import { fotoLiquidacion, gestiona } from './liq-leer';
 
 /**
@@ -14,8 +15,7 @@ import { fotoLiquidacion, gestiona } from './liq-leer';
  * El envío manda por correo un enlace personal de un solo uso que vence en 7 días (como el volante de nómina): solo se
  * guarda su huella, abrirlo lo gasta y todo queda en la bitácora. Nada de esto es público.
  */
-const DIAS = 7, CORREO = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-const huella = (t: string) => createHash('sha256').update(t).digest('hex');
+const DIAS = DIAS_ENLACE, CORREO = CORREO_VALIDO, huella = huellaEnlace;
 
 /** L12: la liquidación con sus pagos vigentes (los de su compra). */
 export async function datosPagoLiq(id: number, c?: Cliente): Promise<ComprobantePagoLiq> {
@@ -69,16 +69,21 @@ export async function enviarLiquidacion(q: Quien, i: unknown, p: Peticion) {
 export async function abrirDocHonorario(token: string, p: Peticion): Promise<DocumentoHonorario> {
   if (!/^[A-Za-z0-9_-]{30,60}$/.test(token)) throw new HttpError(404, 'El enlace no es válido.', 'enlace');
   const r = await tx(async (c) => {
-    const e = await uno<{ id: number; liq: number; doc: 'liquidacion' | 'pago'; usado: boolean; vencido: boolean }>(`SELECT id::int, liquidacion_id::int AS liq, doc,
+    const e = await uno<{ id: number; liq: number | null; doc: DocumentoHonorario['doc']; medico: number | null; anio: number | null; por: number | null;
+      usado: boolean; vencido: boolean }>(`SELECT id::int, liquidacion_id::int AS liq, doc, medico_id::int AS medico, anio, creado_por::int AS por,
       usado_en IS NOT NULL AS usado, vence_en < now() AS vencido FROM nomina.honorario_enlaces WHERE huella = :h FOR UPDATE`, { h: huella(token) }, c);
     if (!e) throw new HttpError(404, 'El enlace no es válido.', 'enlace');
     if (e.usado) throw new HttpError(410, 'Este enlace ya se usó. Pida a la administración que le envíe uno nuevo.', 'usado');
     if (e.vencido) throw new HttpError(410, 'Este enlace venció. Pida a la administración que le envíe uno nuevo.', 'vencido');
     await ej(`UPDATE nomina.honorario_enlaces SET usado_en = now() WHERE id = :id`, { id: e.id }, c);
-    const datos = await datosPagoLiq(e.liq, c);
-    return { e, datos };
+    // hon-4a2: la constancia es del médico y del año; la firma quien la mandó
+    const doc: DocumentoHonorario = e.doc === 'constancia'
+      ? { doc: 'constancia', datos: await datosConstancia(e.medico ?? 0, e.anio ?? 0, e.por ?? 0, c) }
+      : { doc: e.doc, datos: await datosPagoLiq(e.liq ?? 0, c) } as DocumentoHonorario;
+    return { e, doc };
   });
-  await registrarLog(0, 'ver_honorarios_enlace', M, `${r.datos.medico} abrió ${r.e.doc === 'pago' ? 'su comprobante de pago' : 'su liquidación'} ${r.datos.numero} con el enlace del correo`,
-    p, { referencia: r.e.liq });
-  return r.e.doc === 'pago' ? { doc: 'pago', datos: r.datos } : { doc: 'liquidacion', datos: r.datos };
+  const d = r.doc;
+  const que = d.doc === 'constancia' ? `su constancia de retención ${d.datos.anio}` : `${d.doc === 'pago' ? 'su comprobante de pago' : 'su liquidación'} ${d.datos.numero}`;
+  await registrarLog(0, 'ver_honorarios_enlace', M, `${d.datos.medico} abrió ${que} con el enlace del correo`, p, { referencia: r.e.liq ?? r.e.medico ?? 0 });
+  return d;
 }
