@@ -1,9 +1,10 @@
 import { useCallback, useEffect, useRef, type RefObject } from 'react';
+import { saltarRail } from './railGoo';
 
 /**
  * Dos marcas que se deslizan dentro del menú:
  *   · Liquid rail del ítem activo (.crm-nav-indicator): sigue al ítem activo (el del submenú abierto o el de primer
- *     nivel; nunca las copias de Favoritos) con dos gotas bajo un filtro líquido.
+ *     nivel; nunca las copias de Favoritos) y salta como PestanasGoo (railGoo.ts) bajo un filtro líquido.
  *   · Píldora que sigue al mouse (.crm-nav-hover) = crm-nav.js › pildora: al pasar el mouse o con el foco del teclado.
  * Además, al cargar lleva el ítem activo a la vista si quedó abajo (setupActiveIndicator).
  */
@@ -39,43 +40,33 @@ export function usePildoraIndicador(nav: RefObject<HTMLElement | null>, deps: un
       if (!espera.current) ocultar();
       return;
     }
-    // Liquid rail (ui-6b, Carlos 12-dic-2026): la punta llega primero y la cola la alcanza, así la píldora se estira hacia
-    // el módulo nuevo. La capa del filtro cubre solo el tramo entre donde están las gotas y el destino (no toda la lista,
-    // que no estira el scroll), y las gotas bajan con translate.
+    // Liquid rail (ui-6b; ui-marco-1 S4): la capa del filtro cubre solo el tramo entre el ítem de antes y el nuevo (no toda
+    // la lista, que estiraría el scroll) y la pastilla salta como PestanasGoo (railGoo.ts).
     window.clearTimeout(espera.current);
     espera.current = 0;
     const nr = n.getBoundingClientRect();
     const r = act.getBoundingClientRect();
-    const y = (e: Element) => e.getBoundingClientRect().top - nr.top + n.scrollTop;
-    const caja = { top: y(act), left: r.left - nr.left, width: r.width, height: r.height };
-    const gotas = [...ind.querySelectorAll<HTMLElement>('i')];
+    const caja = { top: r.top - nr.top + n.scrollTop, left: r.left - nr.left, width: r.width, height: r.height };
+    const cuerpo = ind.querySelector<HTMLElement>('[data-gota="cuerpo"]');
+    const saltos = [...ind.querySelectorAll<HTMLElement>('[data-gota="salto"]')];
+    if (!cuerpo) return;
     // Mismo ítem en el mismo sitio (el ResizeObserver avisa al empezar a observar y los repasos de 380/420 ms): no se toca,
-    // o se cortaba el estirado a medio camino y el rail saltaba sin efecto líquido (Carlos, 13-dic-2026)
-    // (con 2 px de margen: el ítem activo se corre décimas de píxel mientras la página nueva se acomoda)
+    // o se cortaba el salto a medio camino (Carlos, 13-dic-2026); con 2 px de margen, porque el ítem se corre décimas.
     const meta = [caja.top, caja.left, caja.width, caja.height];
     if (n.dataset.rail && ultimo.current === act && meta.every((v, i) => Math.abs(v - (destino.current[i] ?? -1e9)) < 2)) return;
+    const antes = destino.current;
     destino.current = meta;
-    // Solo se estira al cambiar de módulo; si el mismo ítem se movió (submenú, favoritos), el rail salta con él
-    const nueva = !n.dataset.rail || ultimo.current === act;
+    // Solo salta al cambiar de módulo; si el mismo ítem se movió (submenú, favoritos), el rail lo acompaña sin efecto
+    const salta = !!n.dataset.rail && ultimo.current !== act && antes.length === 4;
     ultimo.current = act;
-    const desde = gotas.map((g) => (nueva ? caja.top : y(g)));
+    const desde = salta ? antes[0]! : caja.top;
     const borde = 16;
-    const arriba = Math.max(0, Math.min(caja.top, ...desde) - borde);
-    const abajo = Math.max(caja.top, ...desde) + caja.height + borde;
+    const arriba = Math.max(0, Math.min(caja.top, desde) - borde);
+    const abajo = Math.max(caja.top, desde) + caja.height + borde;
     Object.assign(ind.style, { top: `${arriba}px`, height: `${abajo - arriba}px` });
-    gotas.forEach((g, i) => {
-      // Primero en su sitio de antes (sin transición), luego hacia el destino
-      g.style.transition = 'none';
-      g.style.translate = `0 ${(desde[i] ?? caja.top) - arriba}px`;
-      void g.offsetWidth;
-      if (!nueva) g.style.transition = '';
-      const cola = g.dataset.gota === 'cola';
-      Object.assign(g.style, {
-        translate: `0 ${caja.top - arriba}px`, height: `${caja.height}px`,
-        left: `${caja.left + (cola ? 8 : 0)}px`, width: `${Math.max(0, caja.width - (cola ? 16 : 0))}px`,
-      });
-      if (nueva) { void g.offsetWidth; g.style.transition = ''; }
-    });
+    const b = { top: caja.top - arriba, left: caja.left, width: caja.width, height: caja.height };
+    Object.assign(cuerpo.style, { translate: `${b.left}px ${b.top}px`, width: `${b.width}px`, height: `${b.height}px` });
+    if (salta) saltarRail(cuerpo, saltos, { top: desde - arriba, left: antes[1]!, width: antes[2]!, height: antes[3]! }, b);
     ind.style.visibility = 'visible';
     n.dataset.rail = 'on';
   }, [nav]);

@@ -22,9 +22,9 @@ import { TooltipMenu } from './Tooltip';
  * transparencia del sistema. Su color propio de Personalizar (estilos.ts) sigue ganando con !important.
  */
 const ISLA = cn(
-  'crm-sidebar-wrapper relative z-1 isolate my-3 mr-1.5 ml-3 flex min-h-0 flex-1 flex-col overflow-hidden',
-  'rounded-isla border border-barra-vidrio-borde bg-linear-to-b from-vidrio-1 to-vidrio-2 shadow-vidrio backdrop-blur-xl backdrop-saturate-160 transition-[border-radius,background-color,border-color] duration-400 ease-suave',
-  'md:in-[.collapsed]:rounded-isla-colapsada max-md:m-2 max-md:rounded-3xl',
+  'crm-sidebar-wrapper relative z-1 isolate m-2 flex min-h-0 flex-1 flex-col overflow-hidden',
+  // ui-marco-1 (S1, Carlos 16-dic-2026): 8 px parejos a los 4 lados y radio 16 = 8 del ítem + 8 de separación
+  'rounded-2xl border border-barra-vidrio-borde bg-linear-to-b from-vidrio-1 to-vidrio-2 shadow-vidrio backdrop-blur-xl backdrop-saturate-160 transition-[border-radius,background-color,border-color] duration-400 ease-suave',
   'in-data-[glass=on]:from-vidrio-1/88 in-data-[glass=on]:to-vidrio-2/88',
   'in-data-[side=marino]:from-marino-1 in-data-[side=marino]:to-marino-2',
   'in-[[data-glass=off]:not([data-side=marino])]:bg-white in-[[data-glass=off]:not([data-side=marino])]:bg-none dark:in-[[data-glass=off]:not([data-side=marino])]:bg-card in-data-[glass=off]:backdrop-blur-none',
