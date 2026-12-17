@@ -208,7 +208,19 @@ tokens releídos) gasta mucho más que el trabajo nuevo. Reglas:
    `apps/api/.env.local` a `deploy/sitio/.env.production` y `PORT=4100 node deploy/sitio/server.js`.
 6. Pruebas visuales con Playwright (`tools/qa-responsive.cjs`, capturas a 240/280/320/375/768/1024/1440 px).
 
-## 6. Dónde quedamos (14-dic-2026)
+## 6. Dónde quedamos (17-dic-2026)
+
+> **Honorarios médicos hon-1 … hon-4c1 (17-dic): fusionados en `main`** (último: #466). Migraciones hasta la **123** (la
+> siguiente es la 124). Todo el detalle en `docs/modulos/nomina.md` (secciones hon-*) y en `docs/propuesta-hon4.md`.
+> - hon-4a1 IR-17 y aviso del 606 · hon-4a2 constancia anual · hon-4b portal «Mis honorarios» (`/mis-honorarios`,
+>   permiso `puede_ver_mis_honorarios` al vincular el usuario en la ficha del médico, objetar y «Conforme»).
+> - hon-4c1 (P10): reportes «Honorarios por médico / por estudio» (Nómina › Reportes y Reportes › RR. HH., 2D·3D, Excel
+>   con bitácora); margen por estudio y producción por médico restan los honorarios (liquidados o «Con estimado»; solo
+>   lo cobrado en caja, la ARS queda en Nómina › Honorarios).
+> - **Sigue hon-4c2, el cierre de Nómina:** `probador-botones`, `escritor-pruebas-modulo`, `auditor-contratos` y
+>   `guardian-espaciado` sobre todo Nómina (incluye ponche y honorarios); las fallas con `reparador-funciones`
+>   (`/corregir`); después la ficha `docs/modulos/nomina.md` y `docs/modulos/README.md` como «completo».
+
 
 > **nom-9 · Reportes y cierre de Nómina (15-dic, Carlos: «Apruebo lo recomendado» dos veces): construida** en `modulo/nom-9`. Pestaña «Reportes» en Nómina y «RR. HH. y nómina» en Reportes (costo por grupo con 2D·3D, provisiones, vacaciones y vencimientos; Excel e impresión con bitácora); cuadre «N» C98–C104. De la auditoría: D5 en toda Nómina (salarios y recibos solo con calcular, aprobar o pagar; grupos de menos de 3 en «Otros»), frenos de cierre (`quincenas-cierre.ts`), mes completo para declarar, INFOTEP de la bonificación en la TSS, separación de funciones y CSV sin fórmulas. Sin migración. Ficha en `docs/modulos/nomina.md` y §7 de `docs/propuesta-nom-reportes.md`. nom-9b cerró los seis pendientes de la auditoría (kit táctil y de cifras, «Recalcular» con confirmación, FIN-6 con la migración 110 y FIN-7). Siguen honorarios (hon-1) y ponche.
 
@@ -881,6 +893,15 @@ Para retomar, decirle a la IA: «lee `docs/traspaso.md`, revisa `git log` de `ma
 abiertos, y continúa donde quedó». Con eso basta: la rama y el PR guardan el código; este archivo, el contexto.
 
 ### En curso
+- **Para la otra cuenta (17-dic, esta cuenta la deja libre):** no hay ramas ni PR abiertos de esta cuenta; `main` tiene
+  todo hasta hon-4c1 (#466). Toca **hon-4c2** (ver «Dónde quedamos»): rama nueva `modulo/hon-4c2` desde `main`.
+  Esperan respuesta de Carlos (no tocar sin su visto bueno):
+  - **ESP-1 de hon-4c1:** relleno `p-6 max-sm:p-4` en escritorio para `nomina/honorarios/ReportesHonorarios.tsx` y
+    `nomina/reportes/TablaCosto.tsx` a la vez (hoy `p-4`, la regla T2 pide 24 px).
+  - Plan PACS D1–D8, espaciado del kit K-1…K-4, puntos abiertos de pon-4a y el `gap` global de `.ck-apilado`.
+  - Lo que Carlos debe configurar: claves de Turnstile y HTTPS (reserva en línea), correo de salida y correos de los
+    médicos (envíos), cuenta «ISR retenido» en Compras (pago del IR-17).
+  - Pruebas locales: base `e2e` ficticia (usuario `e2e`, médico 9001 «Marta Prueba Ficticia» vinculado al usuario 1).
 - **cfg-nom y hon-1a (16-dic, esta cuenta):** rama `modulo/cfg-nom` (sale de `modulo/hon-1`). hon-1a: Nómina › Honorarios ›
   Acuerdos (migración 116, permiso `puede_gestionar_honorarios`). cfg-nom (Carlos aprobó C1–C7): la configuración de Nómina
   y del ponche pasó a Configuraciones › Nómina y personal; en Nómina salen Parámetros y Estructura y entra «Configurar».
