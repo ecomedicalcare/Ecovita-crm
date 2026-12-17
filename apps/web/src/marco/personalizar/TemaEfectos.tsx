@@ -35,7 +35,7 @@ export function TemaEfectos({ prefs, cambiar }: Props) {
       <Titulo>Barra lateral</Titulo>
       <Opciones>{op(!marino && prefs.sidebar === 'vidrio', () => cambiar('sidebar', 'vidrio'), sw(['#ffffff', '#eef4fb']), 'Vidrio claro')}{op(marino || prefs.sidebar === 'marino', () => cambiar('sidebar', 'marino'), sw(['#1a2f4d', '#0f1f33']), 'Azul marino')}</Opciones>
       <Titulo>Módulo activo en el menú</Titulo>
-      <Opciones>{op(prefs.sb_activo !== 'paleta', () => cambiar('sb_activo', 'suave'), <Icono n="circle-dot" />, 'Tinte suave')}{op(prefs.sb_activo === 'paleta', () => cambiar('sb_activo', 'paleta'), <Icono n="square" />, 'Color de la paleta')}</Opciones>
+      <Opciones>{op(prefs.sb_activo !== 'paleta' && prefs.sb_activo !== 'boton', () => cambiar('sb_activo', 'suave'), <Icono n="circle-dot" />, 'Tinte suave')}{op(prefs.sb_activo === 'paleta', () => cambiar('sb_activo', 'paleta'), <Icono n="square" />, 'Color de la paleta')}{op(prefs.sb_activo === 'boton', () => cambiar('sb_activo', 'boton'), <Icono n="sparkles" />, 'Degradado del botón')}</Opciones>
       <Titulo>Densidad y contenedor</Titulo>
       <Opciones>{([['compacta', 'Compacta'], ['comoda', 'Cómoda'], ['amplia', 'Amplia']] as const).map(([v, l]) => op(prefs.densidad === v, () => cambiar('densidad', v), <Icono n="rows-3" />, l))}
         {op(prefs.contenedor === 'fluido', () => cambiar('contenedor', 'fluido'), <Icono n="maximize-2" />, 'Fluido')}{op(prefs.contenedor === 'encajado', () => cambiar('contenedor', 'encajado'), <Icono n="minimize-2" />, 'Encajado')}</Opciones>

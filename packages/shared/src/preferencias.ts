@@ -13,7 +13,8 @@ export interface Preferencias {
   paleta_defecto: Exclude<Preferencias['paleta'], 'marino'>;
   sidebar: 'vidrio' | 'marino';
   /** Ítem activo del menú lateral: tinte suave del acento o relleno con el color de la paleta, como Kontab (Carlos, 7-dic-2026). */
-  sb_activo: 'suave' | 'paleta';
+  /** ui-marco-1 (S9): «boton» = el degradado de los botones principales. */
+  sb_activo: 'suave' | 'paleta' | 'boton';
   densidad: 'compacta' | 'comoda' | 'amplia';
   contenedor: 'fluido' | 'encajado';
   /** Tamaño de la letra y de todo lo que mide en rem: «grande» sube un escalón sobre el de la pantalla (R2, 11-dic-2026). */
@@ -44,7 +45,7 @@ const PERMITIDOS = {
   paleta: ['ecognia', 'bruma', 'marea', 'aurora', 'cielo', 'marca', 'clinica', 'salvia', 'sereno', 'crepusculo', 'marino'],
   paleta_defecto: ['ecognia', 'bruma', 'marea', 'aurora', 'cielo', 'marca', 'clinica', 'salvia', 'sereno', 'crepusculo'],
   sidebar: ['vidrio', 'marino'],
-  sb_activo: ['suave', 'paleta'],
+  sb_activo: ['suave', 'paleta', 'boton'],
   densidad: ['compacta', 'comoda', 'amplia'],
   contenedor: ['fluido', 'encajado'],
   tamano: ['normal', 'grande'],

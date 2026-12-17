@@ -50,8 +50,11 @@ ${SB} .crm-sidebar-logo--light { display: none; } ${SB} .crm-sidebar-logo--dark 
   if (c.sbTx) r.push(`${SB} { --sidebar-text: ${c.sbTx}; --sidebar-text-hover: ${c.sbTx}; } ${SB} :is(.crm-nav-item, .crm-nav-item .text, .crm-nav-item > .icon, .crm-sidebar-empresa-nombre) { color: ${c.sbTx}; }`);
   if (c.sbItem) r.push(`${SB} .crm-nav-item:not(.active) { background: ${c.sbItem}; }`);
   if (c.sbHover) r.push(`${SB} { --sg-hov: ${c.sbHover}; } ${SB} .crm-nav-item:not(.active):hover { background: ${c.sbHover} !important; }`);
-  if (c.sbActivo) r.push(`${SB} { --sg-act-1: ${c.sbActivo}; --sg-act-2: ${c.sbActivo}; --sg-act-bd: transparent; --sb-acc: ${c.sbActivo}; } ${SB} .crm-nav-item.active { background: ${c.sbActivo} !important; }
-${SB} .crm-nav-item.active :is(.text, .icon) { color: ${textoLegible(c.sbActivo)}; }`);
+  // ui-marco-1 (S8): el color propio pinta el rail (sus gotas) y el activo del pie, sin tapar el rail con un fondo encima
+  if (c.sbActivo) r.push(`${SB} { --sg-act-1: ${c.sbActivo}; --sg-act-2: ${c.sbActivo}; --sg-act-bd: transparent; --sb-acc: ${c.sbActivo}; }
+${SB} .crm-nav-indicator i { background: ${c.sbActivo} !important; } ${SB} .crm-nav-indicator { opacity: 1 !important; }
+${SB} .crm-nav-item.active:not(.crm-nav *) { background: ${c.sbActivo} !important; }
+${SB} :is(.crm-nav-item, .crm-submenu-item).active :is(.text, .icon, svg) { color: ${textoLegible(c.sbActivo)} !important; }`);
   if (c.sbSubTx) r.push(`${SB} .crm-submenu-item { color: ${c.sbSubTx}; }`);
   if (c.sbSubBg) r.push(`${SB} .crm-submenu { background: ${c.sbSubBg}; border-radius: 12px; }`);
   if (c.sbSubHover) r.push(`${SB} .crm-submenu-item:hover, ${SB} .crm-submenu-item.active { background: ${c.sbSubHover}; }`);
