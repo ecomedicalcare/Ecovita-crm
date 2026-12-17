@@ -29,8 +29,9 @@ async function retotalizar(c: Cliente, id: number) {
   const s = await uno<{ m: number }>(`SELECT coalesce(sum(monto), 0)::float8 AS m FROM nomina.honorario_liq_lineas WHERE liquidacion_id = :id
     AND tipo = 'ajuste' AND deleted_at IS NULL`, { id }, c);
   const t = totalesLiqHonorario({ ...l, manuales: s!.m, tasa: l.retencion_pct });
+  // hon-4b (P8): si cambian las cifras, el «Conforme» del médico ya no vale: lo vuelve a revisar
   await ej(`UPDATE nomina.honorario_liquidaciones SET complemento = :complemento, manuales = :manuales, bruto = :bruto, retencion = :retencion,
-    neto = :neto WHERE id = :id`, { ...t, id }, c);
+    neto = :neto, conforme_en = NULL WHERE id = :id`, { ...t, id }, c);
   return t;
 }
 

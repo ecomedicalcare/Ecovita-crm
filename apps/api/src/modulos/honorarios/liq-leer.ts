@@ -21,7 +21,7 @@ const COLS = `l.id::int, l.medico_id::int, trim(m.nombre || ' ' || coalesce(m.ap
   l.bruto::float8 AS bruto, l.retencion_pct::float8 AS retencion_pct, l.retencion::float8 AS retencion, l.neto::float8 AS neto, l.calculada_por::int,
   (SELECT count(*)::int FROM nomina.honorario_liq_lineas x WHERE x.liquidacion_id = l.id AND x.tipo = 'objecion' AND x.estado = 'pendiente'
     AND x.deleted_at IS NULL) AS objeciones, l.ncf, l.ncf_origen, l.compra_id::int,
-  coalesce((SELECT f.pagado FROM compras.facturas f WHERE f.id = l.compra_id), 0)::float8 AS pagado`;
+  coalesce((SELECT f.pagado FROM compras.facturas f WHERE f.id = l.compra_id), 0)::float8 AS pagado, l.conforme_en IS NOT NULL AS conforme`;
 const DESDE = `FROM nomina.honorario_liquidaciones l JOIN clinico.medicos m ON m.id = l.medico_id`;
 const conNumero = <T extends { id: number }>(f: T) => ({ ...f, numero: numeroLiq(f.id) });
 export const gestiona = (q: Quien) => puede(q, 'puede_gestionar_honorarios');
@@ -50,7 +50,7 @@ export async function partesYLineas(id: number, c?: Cliente) {
   const [partes, lineas] = await Promise.all([
     sel<ParteLiquidada>(`SELECT id::int, parte, to_char(fecha, 'YYYY-MM-DD') AS fecha, servicio, origen, ars, base::float8 AS base, insumos::float8 AS insumos,
       honorario::float8 AS honorario, motivo, ajuste, excluida FROM nomina.honorario_liq_partes WHERE liquidacion_id = :id ORDER BY ajuste, fecha, id`, { id }, c),
-    sel<LineaLiqHonorario>(`SELECT x.id::int, x.tipo, x.monto::float8 AS monto, x.motivo, x.estudio, x.estado, x.resolucion, x.objecion_id::int,
+    sel<LineaLiqHonorario>(`SELECT x.id::int, x.tipo, x.monto::float8 AS monto, x.motivo, x.estudio, x.estado, x.resolucion, x.objecion_id::int, x.por_medico,
       to_char(x.creado_en AT TIME ZONE 'America/Santo_Domingo', 'DD/MM/YYYY') AS creado, coalesce(${QUIEN('x.creado_por')}, '—') AS por
       FROM nomina.honorario_liq_lineas x WHERE x.liquidacion_id = :id AND x.deleted_at IS NULL ORDER BY x.tipo DESC, x.id`, { id }, c),
   ]);

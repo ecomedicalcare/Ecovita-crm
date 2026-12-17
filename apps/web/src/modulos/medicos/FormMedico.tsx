@@ -120,7 +120,7 @@ export function FormMedico({ pedido, op, onCerrar }: { pedido: PedidoForm | null
                 <option value="">Sin usuario</option>
                 {usrs.map((u) => <option key={u.id} value={u.id}>{u.nombre}{u.rol ? ` · ${u.rol}` : ''}</option>)}
               </select>
-              <span className="ck-hint">El médico vinculado ve su consultorio, sus pacientes y firma con su usuario. Se ve en Usuarios y en su perfil.</span></div>
+              <span className="ck-hint">El médico vinculado ve su consultorio, sus pacientes y sus honorarios (Mis honorarios), y firma con su usuario. Se ve en Usuarios y en su perfil.</span></div>
             {!pedido?.id && !op.mio && <Interruptor etiqueta="Este perfil soy yo (vincular a mi usuario)" checked={d.soyYo} onChange={(e) => set('soyYo', e.target.checked)} />}
           </div>
         </fieldset>

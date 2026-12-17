@@ -59,7 +59,9 @@ function generar(C: ContadoresMenu | null, cuota: AvisoCuota[] = [], ncf: AvisoN
   }
   for (const a of ponche) n.push({ id: a.id, tipo: 'sistema', icono: a.tipo === 'falta' ? 'user-x' : a.tipo === 'incompleta' ? 'timer' : a.tipo === 'reloj' ? 'alarm-clock-off' : 'clock', tono: a.tipo === 'falta' ? 'danger' : 'warn', texto: textoPonche(a), sub: a.tipo === 'reloj' ? 'Configuraciones · Relojes' : 'Nómina · Ponche', ruta: a.tipo === 'reloj' ? '/configuracion/nomina?s=relojes' : '/nomina?pestana=ponche', ts: ahora - 30000 });
   // hon-2a (A4): cobro doble o citas con seguro sin enviar a la ARS; abren Honorarios › Quién factura
-  for (const a of hon) n.push({ id: a.id, tipo: 'sistema', icono: 'landmark', tono: a.tipo === 'doble' ? 'danger' : 'warn', texto: textoAvisoHonorario(a), sub: 'Nómina · Honorarios', ruta: '/nomina?pestana=honorarios&vista=ars', ts: ahora - 45000 });
+  // hon-4b: las objeciones del médico desde «Mis honorarios» abren Honorarios › Liquidaciones
+  for (const a of hon) n.push({ id: a.id, tipo: 'sistema', icono: a.tipo === 'objecion' ? 'flag' : 'landmark', tono: a.tipo === 'doble' ? 'danger' : 'warn', texto: textoAvisoHonorario(a),
+    sub: 'Nómina · Honorarios', ruta: `/nomina?pestana=honorarios&vista=${a.tipo === 'objecion' ? 'liquidaciones' : 'ars'}`, ts: ahora - 45000 });
   const c = C ?? ({} as Partial<ContadoresMenu>);
   const v = (k: keyof ContadoresMenu) => Number(c[k] ?? 0);
   const b = (x: number, uno: string, varios: string) => <strong>{`${x} ${s(x, uno, varios)}`}</strong>;

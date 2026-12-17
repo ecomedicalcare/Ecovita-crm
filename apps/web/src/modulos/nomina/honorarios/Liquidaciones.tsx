@@ -56,7 +56,8 @@ export function Liquidaciones({ d }: { d: DatosHonorarios }) {
               {r.filas.map((f) => <div key={f.id} role="row" className="ck-fila">
                 <div className="ck-fila__main ck-fila__t" role="cell"><b>{f.medico}</b><span className="mt-2 flex flex-wrap gap-2">
                   <small className="text-muted-foreground">{f.numero}{f.ncf ? ` · ${f.ncf}` : ''}</small><span className={`ck-tag ${TONO_LIQ[f.estado]}`}>{NOMBRE_ESTADO_LIQ[f.estado]}</span>
-                  {f.objeciones > 0 && <span className="ck-tag ck-tag--warn">{f.objeciones} {f.objeciones === 1 ? 'objeción' : 'objeciones'}</span>}</span></div>
+                  {f.objeciones > 0 && <span className="ck-tag ck-tag--warn">{f.objeciones} {f.objeciones === 1 ? 'objeción' : 'objeciones'}</span>}
+                  {f.conforme && <span className="ck-tag ck-tag--ok">Conforme</span>}</span></div>
                 <Celda etiqueta="Bruto" num><span className="tabular-nums">{money(f.bruto)}</span></Celda>
                 <Celda etiqueta="Retención" num><span className="tabular-nums">{f.retencion ? `−${money(f.retencion)}` : '—'}</span></Celda>
                 <Celda etiqueta="Neto" num><b className="tabular-nums">{money(f.neto)}</b></Celda>
