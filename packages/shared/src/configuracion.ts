@@ -56,7 +56,7 @@ export const AREAS_CFG: readonly AreaCfg[] = [
   // cfg-maestros (Carlos, 28-nov-2026): Maestros es su propia sección en el menú y aquí; Ítems e Inventario vienen de Servicios
   { clave: 'maestros', k: 'cfg_maestros', titulo: 'Maestros', icono: 'library', color: '#0891b2', desc: 'Contactos, Ítems e Inventario', secciones: [
     S('contactos', 'contactos', 'Contactos', 'contact', '#0891b2', 'Clientes y proveedores: NCF, crédito y moneda por defecto, RNC y padrón de la DGII', { migrada: true }),
-    S('items', 'estudios', 'Ítems', 'package', '#0891b2', 'Clasificación, numeración y preferencias del catálogo', { enlace: { ruta: '/item?clasificacion=1', texto: 'Abrir Clasificación y numeración' } }),
+    S('items', 'estudios', 'Ítems', 'package', '#0891b2', 'Clasificación, numeración y preferencias del catálogo', { migrada: true }),
     S('inventario', 'inventario', 'Inventario', 'warehouse', '#0f766e', 'Alertas de stock, vencimientos, áreas y unidades', { migrada: true }),
   ] },
   { clave: 'seguridad', k: 'cfg_seguridad', titulo: 'Seguridad y accesos', icono: 'shield-half', color: '#dc2626', desc: 'Monitor, reglas de acceso, permisos por rol y bitácora', secciones: [

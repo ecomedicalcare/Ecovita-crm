@@ -21,13 +21,33 @@ export function enlacesClinica(k: ClinicaReserva) {
 
 const DIAS = ['domingo', 'lunes', 'martes', 'miércoles', 'jueves', 'viernes', 'sábado'];
 
-/** «Hoy, lunes» + «8:00 a. m. a 5:00 p. m.», o cerrado; null si la clínica no publicó horario. */
+const minutos = (hhmm: string) => Number(hhmm.slice(0, 2)) * 60 + Number(hhmm.slice(3, 5));
+
+/** El próximo día (después de hoy) que atiende la clínica: «mañana» o «el lunes», con su hora de abrir. */
+function proximaApertura(horario: readonly HorarioReserva[], d: number): string {
+  for (let i = 1; i <= 7; i++) {
+    const h = horario.find((x) => x.dia === (d + i) % 7);
+    if (h) return `abre ${i === 1 ? 'mañana' : `el ${DIAS[(d + i) % 7]}`} a las ${hora12(h.abre)}`;
+  }
+  return '';
+}
+
+/**
+ * «Hoy, lunes» y el estado de ahora con la hora del equipo del paciente (en RD, la de Santo Domingo); null si la clínica
+ * no publicó horario. ui-marco-1 (R3, Carlos 16-dic-2026): ya no dice «Abierto» después de la hora de cerrar.
+ */
 export function horarioDeHoy(
   horario: readonly HorarioReserva[],
   hoy = new Date(),
 ): { dia: string; texto: string; abierto: boolean } | null {
   if (!horario.length) return null;
-  const d = hoy.getDay();
-  const h = horario.find((x) => x.dia === d);
-  return { dia: `Hoy, ${DIAS[d]}`, texto: h ? `${hora12(h.abre)} a ${hora12(h.cierra)}` : 'Cerrado hoy', abierto: !!h };
+  const d = hoy.getDay(),
+    ahora = hoy.getHours() * 60 + hoy.getMinutes(),
+    h = horario.find((x) => x.dia === d),
+    dia = `Hoy, ${DIAS[d]}`,
+    luego = proximaApertura(horario, d);
+  if (h && ahora < minutos(h.abre)) return { dia, texto: `Abre hoy a las ${hora12(h.abre)}`, abierto: false };
+  if (h && ahora < minutos(h.cierra)) return { dia, texto: `Abierto · ${hora12(h.abre)} a ${hora12(h.cierra)}`, abierto: true };
+  const cerrado = h ? 'Cerrado ahora' : 'Cerrado hoy';
+  return { dia, texto: luego ? `${cerrado} · ${luego}` : cerrado, abierto: false };
 }

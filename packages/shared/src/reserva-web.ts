@@ -64,6 +64,8 @@ export interface ServicioWeb {
 export interface ConfigReserva {
   servicios: ServicioWeb[];
   captcha: { tipo: 'turnstile' | 'recaptcha' | ''; sitekey: string };
+  /** ui-marco-1 (R2): false si la API no aceptaría la reserva (en producción, sin claves del captcha). */
+  disponible: boolean;
   dias: { min: number; max: number };
   /** logo-3: logo = ícono cuadrado o, sin él, el principal; logoOscuro = el de fondos oscuros. Vacíos si el grupo «Reserva en línea» está apagado. */
   clinica: { nombre: string; logo: string; logoOscuro: string; telefono: string; whatsapp: string; direccion: string };

@@ -16,6 +16,7 @@ import { PasoHorario } from './PasoHorario';
 import { PasoServicio } from './PasoServicio';
 import { BarraMovilReserva, BotonFijoReserva } from './Movil';
 import { CabeceraReserva, ContactoMovil } from './CabeceraReserva';
+import { SinReserva } from './SinReserva';
 import { Listo } from './Listo';
 import { ResumenReserva } from './ResumenReserva';
 import { PASOS, useReserva } from './useReserva';
@@ -98,6 +99,7 @@ export default function PaginaReservar() {
           )}
         >
           <CabeceraReserva clinica={cfg.clinica} />
+          {!cfg.disponible ? <SinReserva clinica={cfg.clinica} /> : <>
           <BarraMovilReserva r={r} clinica={cfg.clinica} />
           <BarraTramos
             pasos={PASOS}
@@ -130,6 +132,7 @@ export default function PaginaReservar() {
             </div>
             <ResumenReserva cfg={cfg} r={r} className="lg:sticky lg:top-6" />
           </div>
+          </>}
         </section>
       )}
     </PaginaValidacion>

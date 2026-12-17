@@ -13,6 +13,7 @@ import { HistoriaClinica } from './secciones/HistoriaClinica';
 import { Inventario } from './secciones/Inventario';
 import { Metas } from './secciones/Metas';
 import { Contactos } from './secciones/Contactos';
+import { ItemsCfg } from './secciones/ItemsCfg';
 import { Medicos } from './secciones/Medicos';
 import { Pacs } from './secciones/Pacs';
 import { Seguridad } from './secciones/Seguridad';
@@ -84,6 +85,7 @@ export default function PaginaArea() {
                           : s.tab === 'inventario' ? <Inventario />
                           : s.tab === 'metas' ? <Metas />
                           : s.tab === 'contactos' ? <Contactos />
+                          : s.clave === 'items' ? <ItemsCfg />
                             : s.tab === 'especialidades' ? <Medicos />
                               : s.tab === 'seguridad' ? <Seguridad />
                                 : s.tab === 'permisos' ? <Permisos />
