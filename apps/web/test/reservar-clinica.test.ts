@@ -41,14 +41,20 @@ describe('horarioDeHoy', () => {
   it('sin horario publicado devuelve null', () => {
     expect(horarioDeHoy([], LUNES)).toBeNull();
   });
-  it('un día que atiende: abierto, con las horas en 12 h', () => {
-    expect(horarioDeHoy(SEMANA, LUNES)).toEqual({ dia: 'Hoy, lunes', texto: '8:00 a. m. a 5:30 p. m.', abierto: true });
+  it('dentro del horario: abierto, con las horas en 12 h', () => {
+    expect(horarioDeHoy(SEMANA, LUNES)).toEqual({ dia: 'Hoy, lunes', texto: 'Abierto · 8:00 a. m. a 5:30 p. m.', abierto: true });
   });
-  it('un día que no atiende: «Cerrado hoy»', () => {
-    expect(horarioDeHoy(SEMANA, DOMINGO)).toEqual({ dia: 'Hoy, domingo', texto: 'Cerrado hoy', abierto: false });
+  it('un día que no atiende: «Cerrado hoy» y cuándo abre', () => {
+    expect(horarioDeHoy(SEMANA, DOMINGO)).toEqual({ dia: 'Hoy, domingo', texto: 'Cerrado hoy · abre mañana a las 8:00 a. m.', abierto: false });
   });
-  it('el sábado y el mediodía se nombran bien', () => {
+  it('antes de abrir: «Abre hoy a las…» (mediodía en 12 h)', () => {
     const sab = new Date(2026, 11, 19, 9, 0);
-    expect(horarioDeHoy([{ dia: 6, abre: '12:00', cierra: '13:05' }], sab)).toEqual({ dia: 'Hoy, sábado', texto: '12:00 p. m. a 1:05 p. m.', abierto: true });
+    expect(horarioDeHoy([{ dia: 6, abre: '12:00', cierra: '13:05' }], sab)).toEqual({ dia: 'Hoy, sábado', texto: 'Abre hoy a las 12:00 p. m.', abierto: false });
+  });
+  it('R3: después de cerrar ya no dice «Abierto»', () => {
+    expect(horarioDeHoy(SEMANA, new Date(2026, 11, 14, 18, 34))).toEqual({ dia: 'Hoy, lunes', texto: 'Cerrado ahora · abre mañana a las 8:00 a. m.', abierto: false });
+  });
+  it('el viernes después de cerrar abre el lunes', () => {
+    expect(horarioDeHoy(SEMANA, new Date(2026, 11, 18, 18, 0))?.texto).toBe('Cerrado ahora · abre el lunes a las 8:00 a. m.');
   });
 });

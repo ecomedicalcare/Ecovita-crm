@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { Link, useLocation } from 'react-router-dom';
+import { useLocation } from 'react-router-dom';
 import { LEGAL_VERSION, LEGAL_VIGENTE, SECCIONES_LEGAL, textoLegal, type BloqueLegal, type DatosLegales } from '@ecovita/shared';
 import { Celda, Tabla, Icono, PestanasGoo } from '@/kit';
 import { api } from '@/lib/api';
@@ -59,7 +59,7 @@ export default function PaginaLegal() {
           <p className="sp-doc__para"><Icono n="users" /> Para: {s.para}</p>
           {s.bloques.map((b, i) => <Bloque key={i} b={b} d={c} />)}
         </article>
-        <p className="sp-legal__pie ck-muted">¿Dudas sobre tus datos? Escribe a {c.correo ? <a href={`mailto:${c.correo}`}>{c.correo}</a> : 'la clínica'}. <Link to="/">Ir a Ecognia</Link></p>
+        <p className="sp-legal__pie ck-muted">¿Dudas sobre tus datos? Escribe a {c.correo ? <a href={`mailto:${c.correo}`}>{c.correo}</a> : 'la clínica'}.</p>
       </main>
     </div>
   );

@@ -10,16 +10,17 @@
       panel de avisos y aviso corto de la cabecera), que vive fuera de .ck-page (plan CSS propio, fase B2). */
 html[data-shell="v2"] :is(.ck-page, .ck-modal, .ck-drawer, .crm-content-header, .crm-notif-panel, .eco-aviso-cab, .crm-sidebar, .eco-cuenta-menu, .crm-module-preview, .crm-sidebar-flyout) { --ck-acc: var(--eco-acc); --ck-acc2: var(--eco-acc2); }
 
-/* 2 · Paleta «Clínica» (el verde azulado con el que se migró Pacientes) */
+/* 2 · Paleta «Clínica»: ciruela y arena (ui-marco-1, Carlos 16-dic-2026). Antes era el mismo verde azulado de Ecognia y
+      Marea y no se distinguía; ahora es la única paleta ciruela, serena y cálida, y no se confunde con el rojo de los errores. */
 html[data-shell="v2"][data-pal="clinica"] {
-    --eco-g1: #0d9488; --eco-g2: #0f766e;
-    --eco-acc: #0d9488; --eco-acc2: #6366f1; --eco-tint: rgba(13, 148, 136, .12); --eco-glow: rgba(13, 148, 136, .45);
-    --eco-cur-1: rgba(20, 184, 166, .24); --eco-cur-2: rgba(99, 102, 241, .12); --eco-cur-3: rgba(94, 234, 212, .2);
-    --eco-cur-s: rgba(13, 148, 136, .08); --eco-act-tx: #0f766e;
+    --eco-g1: #8e3579; --eco-g2: #6b2459;
+    --eco-acc: #7e2a6b; --eco-acc2: #b07432; --eco-tint: rgba(126, 42, 107, .12); --eco-glow: rgba(107, 36, 89, .45);
+    --eco-cur-1: rgba(196, 163, 191, .26); --eco-cur-2: rgba(224, 164, 88, .14); --eco-cur-3: rgba(240, 210, 170, .2);
+    --eco-cur-s: rgba(126, 42, 107, .08); --eco-act-tx: #6b2459;
 }
 html[data-shell="v2"][data-theme="dark"][data-pal="clinica"] {
-    --eco-acc: #2dd4bf; --eco-acc2: #818cf8; --eco-tint: rgba(45, 212, 191, .16); --eco-glow: rgba(20, 184, 166, .5);
-    --eco-cur-1: rgba(20, 184, 166, .14); --eco-cur-2: rgba(99, 102, 241, .1); --eco-cur-3: rgba(45, 212, 191, .08); --eco-act-tx: #ffffff;
+    --eco-acc: #d6a2c9; --eco-acc2: #f0c58a; --eco-tint: rgba(214, 162, 201, .16); --eco-glow: rgba(126, 42, 107, .5);
+    --eco-cur-1: rgba(126, 42, 107, .16); --eco-cur-2: rgba(224, 164, 88, .1); --eco-cur-3: rgba(214, 162, 201, .08); --eco-act-tx: #ffffff;
 }
 
 /* 3 · Vidrio en los contenedores de los módulos (además de ck-card, ck-tabs y ck-goo) */

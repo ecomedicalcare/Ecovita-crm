@@ -13,6 +13,8 @@ const env = {
   // acc-2/acc-3: claves ficticias para que aparezcan los botones y se pruebe la ida (nunca llegan a Google ni a Microsoft)
   GOOGLE_CLIENT_ID: 'e2e-google-ficticio', GOOGLE_CLIENT_SECRET: 'e2e-ficticio', MICROSOFT_CLIENT_ID: 'e2e-microsoft-ficticio',
   MICROSOFT_CLIENT_SECRET: 'e2e-ficticio', MICROSOFT_TENANT: '00000000-0000-0000-0000-0000000000e2',
+  // ui-marco-1 (R2): sin claves del captcha la reserva avisa desde el paso 1; las pruebas de los pasos lo saltan (enviar sigue bloqueado)
+  E2E_RESERVA_PASOS: '1',
 };
 for (const [k, v] of Object.entries(env)) process.env[k] ??= v;
 const deEnv = Object.fromEntries(Object.keys(env).map((k) => [k, process.env[k]!]));
