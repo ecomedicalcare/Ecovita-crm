@@ -14,6 +14,7 @@ import { ModalPlantilla } from './ModalPlantilla';
 const NUMEROS: [keyof Vencimientos, string, string][] = [
   ['tssDiaHabil', 'TSS: día hábil del mes siguiente', 'Hoy, el 3.er día hábil.'],
   ['ir3Dia', 'IR-3: día del mes siguiente', 'Si cae en feriado o fin de semana, pasa al siguiente hábil.'],
+  ['ir17Dia', 'IR-17: día del mes siguiente', 'Si cae en feriado o fin de semana, pasa al siguiente hábil.'],
   ['dgt4Dia', 'DGT-4: día del mes siguiente', ''],
   ['avisoDias', 'Avisar con días de anticipación', ''],
 ];

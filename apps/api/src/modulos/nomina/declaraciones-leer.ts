@@ -1,5 +1,5 @@
 import {
-  ANUALES, CAMPOS_DECL, CODIGOS_DECL, FABRICA_DECL, configDeclSchema, diasHasta, vencimiento, type DatosDeclaraciones,
+  ANUALES, CAMPOS_DECL, resumirIr17, CODIGOS_DECL, FABRICA_DECL, configDeclSchema, diasHasta, vencimiento, type DatosDeclaraciones,
   type EstadoDecl, type FilaDeclaracion, type TipoDecl,
 } from '@ecovita/shared';
 import { HttpError } from '@/lib/http';
@@ -11,9 +11,10 @@ import {
   CLAVE_DECL, configDecl, excluidasMes, motivoMes, novedadesMes, planillaAnio, quincenasMes, resumenMes, resumenAnio, totalesMes,
 } from './declaraciones-datos';
 import { exigir, hoyRD, puede, validar, type Quien } from './comun';
+import { filasIr17 } from './declaraciones-ir17';
 
 /**
- * Pestaña Declaraciones (nom-7d): las del mes elegido (TSS, novedades, IR-3 y DGT-4) y las anuales del año anterior
+ * Pestaña Declaraciones (nom-7d): las del mes elegido (TSS, novedades, IR-3, IR-17 de hon-4a1 y DGT-4) y las anuales del año anterior
  * (IR-13 y DGT-3), cada una con su vencimiento (D6), su estado y lo que se paga (D7). Se ve con puede_ver_nomina;
  * bajar, presentar y pagar piden sus permisos.
  */
@@ -37,7 +38,7 @@ export async function verDeclaraciones(q: Quien, s: URLSearchParams): Promise<Da
   const mes = s.get('mes') ? mesDe(s.get('mes')) : mesAnterior(mesDe(null));
   const anio = `${Number(mes.slice(0, 4)) - (mes.slice(5, 7) === '12' ? 0 : 1)}-01-01`;
   const cfg = await configDecl();
-  const [qs, res, nov, exc, guardadas, anual, planilla] = await Promise.all([
+  const [qs, res, nov, exc, guardadas, anual, planilla, r17] = await Promise.all([
     quincenasMes(mes), resumenMes(mes), novedadesMes(mes), excluidasMes(mes),
     sel<Guardada>(
       `SELECT id::int, tipo, to_char(periodo, 'YYYY-MM-DD') AS periodo, estado, monto::float, empleados, confirmacion,
@@ -46,7 +47,7 @@ export async function verDeclaraciones(q: Quien, s: URLSearchParams): Promise<Da
       WHERE deleted_at IS NULL AND (periodo = :mes OR (periodo = :anio AND tipo IN ('ir13', 'dgt3')))`,
       { mes, anio, uid: q.uid },
     ),
-    resumenAnio(Number(anio.slice(0, 4))), planillaAnio(Number(anio.slice(0, 4))),
+    resumenAnio(Number(anio.slice(0, 4))), planillaAnio(Number(anio.slice(0, 4))), filasIr17(mes),
   ]);
   const motivo = motivoMes(qs);
   const t = totalesMes(res);
@@ -60,11 +61,12 @@ export async function verDeclaraciones(q: Quien, s: URLSearchParams): Promise<Da
     tss_am: { monto: Math.round((t.tss + t.infotep) * 100) / 100, empleados: res.length, motivo },
     tss_nv: { monto: 0, empleados: vivas, motivo: vivas ? null : 'No hay novedades este mes.' },
     ir3: { monto: t.isr, empleados: res.length, motivo },
+    ir17: { monto: resumirIr17(r17).total, empleados: r17.length, motivo: r17.length ? null : 'No hay retenciones de ISR pagadas este mes.' },
     dgt4: { monto: 0, empleados: vivas, motivo: vivas ? null : 'No hay cambios en la planilla este mes.' },
     ir13: { monto: 0, empleados: new Set(anual.map((a) => a.documento)).size, motivo: anual.length ? null : 'No hay quincenas aprobadas ese año.' },
     dgt3: { monto: 0, empleados: planilla.length, motivo: planilla.length ? null : 'No había personal activo al cierre del año.' },
   };
-  const filas: FilaDeclaracion[] = (['tss_am', 'tss_nv', 'ir3', 'dgt4', 'ir13', 'dgt3'] as TipoDecl[]).map((tipo) => {
+  const filas: FilaDeclaracion[] = (['tss_am', 'tss_nv', 'ir3', 'ir17', 'dgt4', 'ir13', 'dgt3'] as TipoDecl[]).map((tipo) => {
     const periodo = ANUALES.includes(tipo) ? anio : mes;
     // Una fila sin archivo bajado (solo novedades quitadas) cuenta como pendiente
     const g0 = guardadas.find((x) => x.tipo === tipo && x.periodo === periodo);

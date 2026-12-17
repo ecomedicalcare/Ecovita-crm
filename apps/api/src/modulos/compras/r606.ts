@@ -22,16 +22,18 @@ export async function reporte606(q: Quien, periodo0: string | null): Promise<Rep
   const compras = await sel<Record<string, unknown>>(`SELECT f.id::int AS id, f.numero, f.proveedor, coalesce(f.rnc, '') AS rnc, upper(coalesce(f.ncf, '')) AS ncf, coalesce(f.ncf_modificado, '') AS ncf_mod,
       f.tipo_bienes, f.fecha::text AS fecha, f.servicios::float AS servicios, f.bienes::float AS bienes, f.itbis::float AS itbis, f.itbis_costo, f.itbis_retenido::float AS itbis_ret,
       coalesce(f.isr_tipo, '') AS isr_tipo, f.isr_retenido::float AS isr_ret, f.isc::float AS isc, f.otros::float AS otros, f.propina::float AS propina, f.estado,
-      (SELECT max(fecha)::text FROM compras.pagos WHERE factura_id = f.id AND NOT anulado) AS pago, (SELECT array_agg(DISTINCT forma) FROM compras.pagos WHERE factura_id = f.id AND NOT anulado) AS formas
+      (SELECT max(fecha)::text FROM compras.pagos WHERE factura_id = f.id AND NOT anulado) AS pago, (SELECT array_agg(DISTINCT forma) FROM compras.pagos WHERE factura_id = f.id AND NOT anulado) AS formas,
+      EXISTS (SELECT 1 FROM nomina.honorario_liquidaciones l WHERE l.compra_id = f.id) AS hon
     FROM compras.facturas f WHERE f.deleted_at IS NULL AND f.estado <> 'anulada' AND f.fecha >= :d::date AND f.fecha < :d::date + interval '1 month' ORDER BY f.fecha, f.id LIMIT 5000`, p);
   const gastos = await sel<Record<string, unknown>>(`SELECT g.id::int AS id, coalesce(nullif(g.numero, ''), 'G-' || lpad(coalesce(g.numero_secuencial, g.id)::text, 5, '0')) AS numero, coalesce(g.proveedor, '') AS proveedor,
       coalesce(g.rnc, '') AS rnc, upper(coalesce(g.ncf, '')) AS ncf, coalesce(g.tipo_bienes, '02') AS tipo_bienes, g.fecha::text AS fecha, coalesce(g.monto, 0)::float AS monto,
       coalesce(g.itbis_monto, 0)::float AS itbis, g.estado, g.pago_origen_tipo
     FROM contabilidad.gastos g WHERE g.deleted_at IS NULL AND coalesce(g.estatus, 'activo') = 'activo' AND coalesce(g.estado, '') <> 'anulado' AND nullif(btrim(g.ncf), '') IS NOT NULL
       AND g.fecha >= :d::date AND g.fecha < :d::date + interval '1 month' ORDER BY g.fecha, g.id LIMIT 5000`, p);
-  const filas: Fila606[] = [];
+  const filas: Fila606[] = [], hon = new Set<number>();
   for (const c of compras) {
     const itbis = Number(c.itbis), costo = c.itbis_costo ? itbis : 0, formas = (c.formas as string[] | null) ?? [];
+    if (c.hon) hon.add(Number(c.id));
     filas.push({ origen: 'compra', id: Number(c.id), numero: String(c.numero), proveedor: String(c.proveedor), rnc: String(c.rnc), tipo_id: '', tipo_bienes: String(c.tipo_bienes),
       ncf: String(c.ncf), ncf_modificado: String(c.ncf_mod), fecha: String(c.fecha), fecha_pago: c.estado === 'pagada' || Number(c.itbis_ret) + Number(c.isr_ret) > 0 ? String(c.pago ?? '') : '',
       servicios: Number(c.servicios), bienes: Number(c.bienes), total: r2(Number(c.servicios) + Number(c.bienes)), itbis, itbis_retenido: Number(c.itbis_ret), itbis_proporcional: 0,
@@ -55,7 +57,9 @@ export async function reporte606(q: Quien, periodo0: string | null): Promise<Rep
     if (!rnc) f.problemas.push('Sin RNC del proveedor'); else if (!f.tipo_id) f.problemas.push('RNC de largo inválido');
     if ((vistos.get(`${f.rnc}|${f.ncf}`) ?? 0) > 1) f.problemas.push('NCF repetido en el mes');
     if (f.isr_retenido > 0 && !f.isr_tipo) f.problemas.push('Falta el tipo de retención ISR');
-    if (f.itbis_retenido + f.isr_retenido > 0 && !f.fecha_pago) f.problemas.push('Tiene retenciones y no tiene fecha de pago');
+    // hon-4a1 (P5): la liquidación de honorarios aprobada sin pagar no tiene retención que declarar todavía
+    if (f.origen === 'compra' && hon.has(f.id) && !f.fecha_pago) f.problemas.push('Liquidación de honorarios aprobada sin pagar: la retención se declara cuando se pague');
+    else if (f.itbis_retenido + f.isr_retenido > 0 && !f.fecha_pago) f.problemas.push('Tiene retenciones y no tiene fecha de pago');
   }
   const ok = filas.filter((f) => !f.problemas.length), sum = (k: keyof Fila606) => r2(ok.reduce((a, f) => a + Number(f[k]), 0));
   return { periodo, filas, listos: ok.length, rnc_emisor: (await cfgTexto('clinic_rnc', '')).replace(/\D/g, ''),

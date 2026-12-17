@@ -1,6 +1,6 @@
 import type {
   AusenciaFila, CitaChoque, ListaAusencias, SaldoVacaciones,
-  Catalogo, ConfigDecl, DatosDeclaraciones, FormatoDecl, Plantilla, TipoDecl,
+  Catalogo, ConfigDecl, DatosDeclaraciones, FormatoDecl, Plantilla, TipoDecl, DatosIr17,
   BancoNomina,
   ConfigBancoNomina,
   FormatoBanco,
@@ -144,6 +144,12 @@ export const bajarDecl = (tipo: TipoDecl, periodo: string) =>
 export interface DatosIr13 { anio: number; rnc: string; empresa: string; isr: number; filas: { documento: string; nombre: string; mes: number; gravable: number; exento: number; isr: number }[] }
 export const ir13 = async (periodo: string) => {
   const r = await api<DatosIr13>(`/api/nomina/decl-archivo?${qDecl('ir13', periodo)}`, { cache: 'no-store' });
+  invalidar('/api/nomina/');
+  return r;
+};
+/** IR-17 (hon-4a1): resumen y detalle del mes; pedirlo queda en la bitácora. */
+export const ir17 = async (periodo: string) => {
+  const r = await api<DatosIr17>(`/api/nomina/decl-archivo?${qDecl('ir17', periodo)}`, { cache: 'no-store' });
   invalidar('/api/nomina/');
   return r;
 };

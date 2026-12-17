@@ -1,10 +1,11 @@
 import { useState } from 'react';
-import { CON_ARCHIVO, CON_PAGO, NOMBRE_DECL, type EstadoDecl, type FilaDeclaracion } from '@ecovita/shared';
+import { CON_ARCHIVO, CON_PAGO, NOMBRE_DECL, SIN_ARCHIVO, type EstadoDecl, type FilaDeclaracion } from '@ecovita/shared';
 import { BotonIcono, Celda, CampoControl, Icono, Tabla, Vacio, money, toast } from '@/kit';
 import { useConsulta } from '@/lib/consulta';
 import { bajarDecl, claveDeclaraciones, declaraciones } from '../api';
 import { APOYO } from '../clases';
 import { bajarIr13 } from './ir13';
+import { bajarIr17 } from './ir17';
 import { ModalPagarDecl } from './ModalPagarDecl';
 import { ModalPresentar } from './ModalPresentar';
 import { NovedadesTss } from './NovedadesTss';
@@ -32,7 +33,7 @@ export function Declaraciones() {
   if (error && !d) return <Vacio error icono="circle-x" titulo="No se pudieron cargar las declaraciones" detalle={String(error)} />;
   if (!d) return <div className="eco-esqueleto" aria-busy="true"><i /><i /><i /></div>;
   const bajar = (f: FilaDeclaracion) => {
-    const pedir = f.tipo === 'ir13' ? bajarIr13(f.periodo) : bajarDecl(f.tipo, f.periodo);
+    const pedir = f.tipo === 'ir13' ? bajarIr13(f.periodo) : f.tipo === 'ir17' ? bajarIr17(f.periodo) : bajarDecl(f.tipo, f.periodo);
     void pedir.catch((x: Error) => toast('error', x.message));
   };
   const hoy = new Date().toISOString().slice(0, 10);
@@ -52,14 +53,14 @@ export function Declaraciones() {
               {d.proxima.dias < 0 ? ` (venció hace ${-d.proxima.dias} día${d.proxima.dias === -1 ? '' : 's'})` : d.proxima.dias === 0 ? ' (hoy)' : ` (en ${d.proxima.dias} día${d.proxima.dias === 1 ? '' : 's'})`}
             </p>
           ) : <p className={APOYO}>Todo lo de este período está presentado y pagado.</p>}
-          <p className={APOYO}>Los formatos de la TSS y del SIRLA son de fábrica y están por confirmar: ajústalos en Configuraciones › Nómina y personal › Banco y declaraciones con el instructivo vigente. El IR-3 no lleva archivo: la DGII toma el detalle del archivo de la TSS.</p>
+          <p className={APOYO}>Los formatos de la TSS y del SIRLA son de fábrica y están por confirmar: ajústalos en Configuraciones › Nómina y personal › Banco y declaraciones con el instructivo vigente. El IR-3 no lleva archivo: la DGII toma el detalle del archivo de la TSS. El IR-17 suma las retenciones de ISR de todas las compras pagadas en el mes, honorarios incluidos.</p>
         </div>
-        <Tabla etiqueta="Declaraciones del período" cols={COLS} cabeceras={['Declaración', 'Vence', { texto: 'Empleados', num: true },
+        <Tabla etiqueta="Declaraciones del período" cols={COLS} cabeceras={['Declaración', 'Vence', { texto: 'Cantidad', num: true },
           { texto: 'Monto', num: true }, 'Estado']}>
           {d.filas.map((f) => {
             const [txt, tono] = ESTADO[f.estado];
-            const puedeBajar = d.permisos.declarar && CON_ARCHIVO.concat('ir13').includes(f.tipo) && !f.motivo;
-            const puedePresentar = d.permisos.declarar && !f.motivo && (f.estado === 'exportada' || (f.tipo === 'ir3' && f.estado === 'pendiente'));
+            const puedeBajar = d.permisos.declarar && CON_ARCHIVO.concat('ir13', 'ir17').includes(f.tipo) && !f.motivo;
+            const puedePresentar = d.permisos.declarar && !f.motivo && (f.estado === 'exportada' || (SIN_ARCHIVO.includes(f.tipo) && f.estado === 'pendiente'));
             const puedePagar = d.permisos.pagar && CON_PAGO.includes(f.tipo) && f.estado === 'presentada' && f.monto > 0 && !f.propia;
             return (
               <div key={`${f.tipo}-${f.periodo}`} role="row" className="ck-fila">
@@ -67,12 +68,12 @@ export function Declaraciones() {
                   <small>{nombrePeriodo(f)}{f.confirmacion && ` · N.º ${f.confirmacion}`}{f.pagadoEn && ` · pagada el ${dma(f.pagadoEn)}`}</small>
                   {f.motivo && <small>{f.motivo}</small>}</div>
                 <Celda etiqueta="Vence"><span className="tabular-nums">{dma(f.vence)}</span></Celda>
-                <Celda etiqueta="Empleados" num><span>{f.empleados}</span></Celda>
+                <Celda etiqueta="Cantidad" num><span>{f.empleados}</span></Celda>
                 <Celda etiqueta="Monto" num><span>{CON_PAGO.includes(f.tipo) ? money(f.monto) : '—'}</span></Celda>
                 <Celda etiqueta="Estado"><span className={`ck-tag ${tono} m-0`}>{txt}</span></Celda>
                 <div className="ck-fila__acts" role="cell">
-                  {puedeBajar && <BotonIcono icono={f.tipo === 'ir13' ? 'file-spreadsheet' : 'file-down'}
-                    etiqueta={f.tipo === 'ir13' ? 'Bajar el IR-13 en Excel y PDF' : `Bajar el archivo de ${NOMBRE_DECL[f.tipo]}`} onClick={() => bajar(f)} />}
+                  {puedeBajar && <BotonIcono icono={f.tipo === 'ir13' || f.tipo === 'ir17' ? 'file-spreadsheet' : 'file-down'}
+                    etiqueta={f.tipo === 'ir13' || f.tipo === 'ir17' ? `Bajar el ${f.tipo === 'ir13' ? 'IR-13' : 'IR-17'} en Excel y PDF` : `Bajar el archivo de ${NOMBRE_DECL[f.tipo]}`} onClick={() => bajar(f)} />}
                   {puedePresentar && <BotonIcono icono="stamp" etiqueta={`Marcar presentada ${NOMBRE_DECL[f.tipo]}`} onClick={() => setPresentar(f)} />}
                   {puedePagar && <BotonIcono icono="hand-coins" etiqueta={`Pagar ${NOMBRE_DECL[f.tipo]}`} onClick={() => setPagar(f)} />}
                 </div>

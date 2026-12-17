@@ -69,3 +69,19 @@ describe('vencimientos', () => {
     expect(vencimiento('ir3', '2026-11-01', { ...VENCIMIENTOS_DEF, ir3Dia: 12 })).toBe('2026-12-14');
   });
 });
+
+describe('hon-4a1: IR-17', () => {
+  it('vence el día 10 del mes siguiente, o el próximo hábil', async () => {
+    const { vencimiento: v } = await import('../src/index.js');
+    expect(v('ir17', '2026-11-01')).toBe('2026-12-10');
+    expect(v('ir17', '2027-01-01')).toBe('2027-02-10');
+  });
+  it('agrupa por tipo de retención y pone el nombre del concepto', async () => {
+    const { resumirIr17 } = await import('../src/index.js');
+    const f = (tipo: string, retenido: number) => ({ compra_id: 1, numero: '', proveedor: '', rnc: '', ncf: '', fecha_pago: '2026-11-02', tipo, base: retenido * 10, retenido, honorarios: false });
+    const r = resumirIr17([f('02', 150.1), f('', 10), f('01', 100), f('02', 0.1)]);
+    expect(r.conceptos.map((c) => c.concepto)).toEqual(['Alquileres', 'Honorarios por servicios independientes', 'Sin tipo de retención']);
+    expect(r.conceptos[1]).toMatchObject({ compras: 2, retenido: 150.2 });
+    expect(r.total).toBe(260.2);
+  });
+});

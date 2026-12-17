@@ -1,6 +1,6 @@
 # Propuesta hon-4 · IR-17, constancias, portal del médico y reportes de honorarios (17-dic-2026)
 
-> **Estado: propuesta, esperando la aprobación de Carlos.** No se construye nada hasta que la apruebe.
+> **Aprobada por Carlos el 17-dic-2026** («Apruebo P1 a P10»). Sigue hon-4a.
 
 hon-4 es la última parte de Honorarios (plan `plan-nomina.md`, bloque C). Cuando termine, el módulo Nómina queda
 cerrado. hon-3 ya deja la liquidación aprobada como una compra a nombre del médico, con su retención de ISR (tipo
