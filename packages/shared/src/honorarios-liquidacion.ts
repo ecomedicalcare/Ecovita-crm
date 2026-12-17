@@ -67,6 +67,8 @@ export interface ParteLiquidada {
 export interface LineaLiqHonorario {
   id: number; tipo: 'ajuste' | 'objecion'; monto: number | null; motivo: string; estudio: string | null; estado: EstadoObjecion | null;
   resolucion: string | null; objecion_id: number | null; creado: string; por: string;
+  /** hon-4b: la objeción la hizo el médico desde «Mis honorarios». */
+  por_medico?: boolean;
 }
 export interface TotalesLiqHonorario {
   produccion: number; ajustes_previos: number; minimo: number | null; complemento: number; manuales: number; bruto: number;
@@ -77,6 +79,8 @@ export interface FilaLiqHonorario extends TotalesLiqHonorario {
   persona: 'fisica' | 'sociedad'; rnc: string | null; emite_comprobante: boolean; objeciones: number; calculada_por: number | null;
   /** hon-3b: el comprobante (del médico o B11 de la clínica) y lo pagado de su compra. */
   ncf: string | null; ncf_origen: 'medico' | 'clinica' | null; compra_id: number | null; pagado: number;
+  /** hon-4b (P8): el médico la marcó conforme en su portal (no hace falta para aprobar). */
+  conforme?: boolean;
 }
 export interface DetalleLiqHonorario extends FilaLiqHonorario {
   partes: ParteLiquidada[]; lineas: LineaLiqHonorario[]; calculo: string; aprobacion: string | null; anulacion: string | null;

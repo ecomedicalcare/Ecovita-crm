@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { NOMBRE_OBJECION, type DetalleLiqHonorario, type LineaLiqHonorario } from '@ecovita/shared';
+import { NOMBRE_OBJECION, type DetalleLiqHonorario, type TotalesLiqHonorario, type LineaLiqHonorario } from '@ecovita/shared';
 import { Boton, BotonIcono, Celda, Tabla, Vacio, confirmar, money, toast } from '@/kit';
 import { useConsulta } from '@/lib/consulta';
 import { APOYO } from '../clases';
@@ -23,7 +23,8 @@ async function hacer(f: () => Promise<{ mensaje: string }>) {
   try { toast('ok', (await f()).mensaje); return true; } catch (e) { toast('error', (e as Error).message); return false; }
 }
 
-function resumen(l: DetalleLiqHonorario): [string, number, string?][] {
+/** Los renglones del resumen; también los usa el portal del médico (hon-4b). */
+export function resumenLiq(l: TotalesLiqHonorario & { persona: 'fisica' | 'sociedad' }): [string, number, string?][] {
   return [
     ['Producción del mes', l.produccion],
     ...(l.complemento ? [['Complemento al mínimo', l.complemento, `Mínimo del acuerdo: ${money(l.minimo ?? 0)}`] as [string, number, string]] : []),
@@ -74,7 +75,7 @@ export function DetalleLiq({ id }: { id: number }) {
           {puedeAnular && (l.gestiona || l.estado === 'aprobada') && <BotonIcono icono="ban" etiqueta={`Anular ${l.numero}`} disabled={ocupado} onClick={() => void anular()} />}
         </span>}>
         <Tabla etiqueta={`Resumen de ${l.numero}`} cols={COLS_RES} acciones={false} cabeceras={['Concepto', { texto: 'Monto', num: true }]}>
-          {resumen(l).map(([t, n, nota]) => <div key={t} role="row" className="ck-fila">
+          {resumenLiq(l).map(([t, n, nota]) => <div key={t} role="row" className="ck-fila">
             <div className="ck-fila__main ck-fila__t" role="cell"><b>{t}</b>{nota && <small className="block text-muted-foreground">{nota}</small>}</div>
             <Celda etiqueta="Monto" num><b className="tabular-nums">{money(n)}</b></Celda>
           </div>)}
@@ -92,7 +93,7 @@ export function DetalleLiq({ id }: { id: number }) {
           <Boton tamano="sm" icono="message-square-plus" onClick={() => setLinea({ modo: 'objecion', liquidacion_id: l.id })}>Objeción</Boton></span>}>
         {l.lineas.length ? <Tabla etiqueta="Ajustes y objeciones" cols={COLS_LIN} cabeceras={['Motivo', 'Estado', { texto: 'Monto', num: true }]}>
           {l.lineas.map((x) => <div key={x.id} role="row" className="ck-fila">
-            <div className="ck-fila__main ck-fila__t" role="cell"><b>{x.tipo === 'ajuste' ? 'Ajuste' : 'Objeción'}{x.estudio ? ` · ${x.estudio}` : ''}</b>
+            <div className="ck-fila__main ck-fila__t" role="cell"><b>{x.tipo === 'ajuste' ? 'Ajuste' : x.por_medico ? 'Objeción del médico' : 'Objeción'}{x.estudio ? ` · ${x.estudio}` : ''}</b>
               <small className="block text-muted-foreground">{x.motivo}{x.resolucion ? ` → ${x.resolucion}` : ''} · {x.por}, {x.creado}</small></div>
             <Celda etiqueta="Estado">{x.estado ? <span className={`ck-tag ${x.estado === 'pendiente' ? 'ck-tag--warn' : 'ck-tag--ok'}`}>{NOMBRE_OBJECION[x.estado]}</span> : '—'}</Celda>
             <Celda etiqueta="Monto" num><span className="tabular-nums">{x.monto == null ? '—' : money(x.monto)}</span></Celda>

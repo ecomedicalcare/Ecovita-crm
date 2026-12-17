@@ -64,8 +64,10 @@ export function filaQuienFactura(f: Omit<FilaQuienFactura, 'sugerida' | 'choque'
 }
 
 /** Aviso en la campana (A4) para quien gestiona los honorarios. Su id cambia si cambian las citas: lo nuevo vuelve a avisar. */
-export interface AvisoHonorario { id: string; tipo: ChoqueArs; medico_id: number; medico: string; ars: string; citas: number }
+/** hon-4b: `objecion` = el médico objetó líneas de su liquidación (`liquidacion`) desde «Mis honorarios»; `citas` = cuántas. */
+export interface AvisoHonorario { id: string; tipo: ChoqueArs | 'objecion'; medico_id: number; medico: string; ars: string; citas: number; liquidacion?: string }
 export function textoAvisoHonorario(a: AvisoHonorario): string {
+  if (a.tipo === 'objecion') return `${a.medico} objetó ${a.citas === 1 ? 'una línea' : `${a.citas} líneas`} de su liquidación ${a.liquidacion ?? ''}: resuélvalas antes de aprobar.`;
   const n = `${a.citas} cita${a.citas === 1 ? '' : 's'}`;
   return a.tipo === 'doble'
     ? `${a.medico} le factura él mismo a ${a.ars}, pero la clínica también le envió ${n}: posible cobro doble.`

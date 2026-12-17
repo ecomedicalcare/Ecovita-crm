@@ -81,6 +81,11 @@ const NUEVOS: ModuloMenu[] = [
     k: 'nomina', l: 'Nómina', i: 'banknote', u: 'nomina', g: 'Finanzas', p: 'puede_ver_nomina',
     kw: 'nomina empleados salarios sueldos quincena tss afp sfs isr retencion honorarios medicos ponche asistencia volantes regalia',
   },
+  {
+    // hon-4b (P7, Carlos 17-dic-2026): el portal del médico vinculado a su usuario; solo ve lo suyo
+    k: 'mis_honorarios', l: 'Mis honorarios', i: 'hand-coins', u: 'mis-honorarios', g: 'Módulos clínicos', p: 'puede_ver_mis_honorarios',
+    kw: 'mis honorarios liquidacion pago comprobante constancia retencion medico produccion objetar conforme',
+  },
 ];
 
 /** Configuración (plan-configuracion.md v3): las áreas salen bajo el título «Configuración», cada una a su página. */
@@ -115,7 +120,9 @@ export const MODULOS_MENU_ECOGNIA: readonly ModuloMenu[] = [
 ];
 
 /** Orden de Módulos clínicos y Documentos médicos (el resto del menú queda como en el CRM). */
-const CLINICOS = ['pacientes', 'medicos', 'historia_clinica', 'evaluacion_medica', 'notas_evolucion', 'pacs', 'laboratorio', 'hospitalizacion', 'salud-ocupacional-menu'];
+const CLINICOS = ['pacientes', 'medicos', 'mis_honorarios', 'historia_clinica', 'evaluacion_medica', 'notas_evolucion', 'pacs', 'laboratorio', 'hospitalizacion', 'salud-ocupacional-menu'];
+/** Módulos nuevos de Ecognia que van en Módulos clínicos (no vienen del CRM). */
+const NUEVOS_CLINICOS = ['mis_honorarios'];
 const DOCUMENTOS = ['recetas', 'ordenes', 'certificados', 'documentos_legales', 'plantillas', 'vademecum'];
 
 const clave = (it: string | SubmenuMenu) => (typeof it === 'string' ? it : it.sub);
@@ -140,7 +147,7 @@ export const SECCIONES_MENU_ECOGNIA: readonly SeccionMenu[] = (SECCIONES_MENU as
   // Lo que el CRM agregue a Módulos clínicos y no esté en la lista sigue apareciendo al final
   const otros = s.items.filter((it) => !CLINICOS.includes(clave(it)) && !['certificados', 'documentos_legales', 'receta-menu', 'indicaciones', 'vademecum'].includes(clave(it)));
   return [
-    { ...s, items: [...CLINICOS.flatMap((k) => (porClave.has(k) ? [porClave.get(k)!] : [])), ...otros] },
+    { ...s, items: [...CLINICOS.flatMap((k) => (porClave.has(k) ? [porClave.get(k)!] : NUEVOS_CLINICOS.includes(k) ? [k] : [])), ...otros] },
     { t: GRUPO_DOCUMENTOS, items: DOCUMENTOS },
   ];
 });

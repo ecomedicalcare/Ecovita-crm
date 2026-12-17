@@ -528,6 +528,27 @@ Esta ficha es la lista de lo que Carlos aprobó; nada de ella puede faltar al ce
 - **Aviso de enero** en la tarjeta del mes: «Toca emitir las constancias de AAAA».
 - Pruebas: shared 5 y API 5 nuevas. **Sigue hon-4b** (portal «Mis honorarios»).
 
+## hon-4b · Portal «Mis honorarios» (17-dic-2026, P7–P9 de `docs/propuesta-hon4.md`)
+- **Permiso nuevo `puede_ver_mis_honorarios`** («Ver mis honorarios»). No lo da la plantilla de ningún rol: se concede
+  **al vincular el usuario en la ficha del médico** (campo «Usuario de acceso», P9). Quitar el vínculo no lo retira
+  solo (sin médico vinculado el portal no muestra nada); se quita a mano en Usuarios.
+- **/mis-honorarios** (menú Módulos clínicos, debajo de Médicos). El médico sale siempre del usuario conectado; una
+  liquidación de otro responde «no existe». De cada paciente solo las **iniciales** (de la ficha, o del nombre escrito en
+  la cita). Pestañas:
+  - **Este mes**: lo cobrado del día 1 a hoy con las reglas y el acuerdo vigentes, con el aviso «Es un estimado» (el
+    mínimo, los ajustes y la retención van al liquidar).
+  - **Liquidaciones**: las suyas (sin borradores), con estado, objeciones suyas y «Conforme». El detalle trae el resumen,
+    cada estudio, ajustes y objeciones, imprimir la liquidación y el comprobante de pago.
+  - **Constancias**: un renglón por año con liquidaciones pagadas; imprime la constancia (la emite «Administración»).
+- **Objetar (P8)**: antes de aprobar, un estudio (bandera en la fila) o toda la liquidación. Queda como objeción
+  pendiente marcada «del médico» (migración **123**: `por_medico`, `parte_id`), bloquea la aprobación como siempre y sale
+  en la **campana** de quien gestiona los honorarios (abre Honorarios › Liquidaciones).
+- **Conforme (P8)**: «Estoy conforme» guarda `conforme_en`. No hace falta para aprobar; no se puede con objeciones suyas
+  pendientes; **se borra solo** si después cambian las cifras (ajuste o resolución) o si objeta. La administración ve la
+  etiqueta «Conforme» en la lista.
+- Todo a la bitácora: objetar, conforme e imprimir (estricta).
+- Pruebas: shared 4 y API 7 nuevas. **Sigue hon-4c** (reportes y cierre de Nómina).
+
 ## cfg-nom · La configuración pasa a Configuraciones (16-dic-2026, `docs/propuesta-cfg-nomina.md`, C1–C7 aprobadas)
 - Área nueva **Configuraciones › Nómina y personal** con 7 secciones: Reglas de ley, Conceptos, Estructura, Banco y
   declaraciones, Ponche: turnos y sedes, Ponche: reglas y Relojes. Son las mismas pantallas, con sus permisos.

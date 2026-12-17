@@ -20,7 +20,9 @@ const NO_ADMIN = ['puede_eliminar_perm_pacientes', 'puede_eliminar_perm_medicos'
   // Nómina (nom-0, plan-nomina §0.1/§0.6): salarios y honorarios solo para quien se los asignen; nunca por la plantilla del rol
   'puede_ver_nomina', 'puede_calcular_nomina', 'puede_aprobar_nomina', 'puede_pagar_nomina', 'puede_ver_honorarios', 'puede_gestionar_honorarios', 'puede_gestionar_ponche',
   // pon-2b: el kiosco se da solo al usuario de la tableta de recepción
-  'puede_usar_kiosco_ponche'];
+  'puede_usar_kiosco_ponche',
+  // hon-4b: el portal «Mis honorarios» se da al vincular el usuario en la ficha del médico (P9)
+  'puede_ver_mis_honorarios'];
 const ECO = ['puede_usar_eco', 'puede_eco_agenda', 'puede_eco_pacs', 'puede_eco_evaluaciones', 'puede_eco_inventario', 'puede_eco_tareas', 'puede_eco_certificados'];
 const VISOR = ['puede_ver_citas', 'puede_ver_tareas', 'puede_ver_pacientes', 'puede_ver_historia_clinica', 'puede_ver_evaluaciones', 'puede_ver_medicos', 'puede_ver_indicaciones',
   'puede_ver_vademecum', 'puede_ver_certificados', 'puede_ver_pacs', 'puede_ver_items', 'puede_ver_inventario', 'puede_ver_dashboard', 'puede_ver_estadisticas', 'puede_ver_graficos', ...ECO];

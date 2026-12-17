@@ -135,4 +135,5 @@ export * from './honorarios-liq-html.js';
 export * from './honorarios-liq-pago.js';
 export * from './honorarios-liq-envio.js';
 export * from './honorarios-constancia.js';
+export * from './honorarios-portal.js';
 export * from './fiscal-ir17.js';
