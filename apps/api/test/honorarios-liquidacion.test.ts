@@ -12,6 +12,12 @@ vi.mock('../src/modulos/tesoreria/comun', () => ({ dinero: (n: number) => `RD$ $
 vi.mock('../src/modulos/honorarios/partes', () => ({ partesCobradas: vi.fn(async () => []) }));
 vi.mock('../src/modulos/honorarios/produccion', () => ({ reglasYAcuerdos: vi.fn(async () => ({ reglas: [], acuerdos: [], medicos: [] })) }));
 vi.mock('../src/modulos/acceso/config', () => ({ cfgTexto: vi.fn(async () => '') }));
+// hon-3b: el comprobante y la compra tienen su propia prueba (honorarios-liq-pago.test.ts)
+vi.mock('../src/modulos/honorarios/liq-compra', () => ({
+  fijarComprobante: vi.fn(async () => ({ ncf: 'B1100000001', origen: 'clinica', tipo: 11, sec: 2, rnc: '00100000001' })),
+  crearCompraLiq: vi.fn(async () => ({ id: 40, numero: 'CP-00040', asiento: 'GA-1', aviso: null })),
+  anularCompraLiq: vi.fn(async () => undefined), compraDeLiq: vi.fn(async () => null),
+}));
 
 const { agregarAjuste, anularLiquidacion, aprobarLiquidacion } = await import('../src/modulos/honorarios/liq-escribir');
 const { calcularMesHonorarios } = await import('../src/modulos/honorarios/liq-calcular');
@@ -43,8 +49,10 @@ describe('hon-3a: liquidaciones de honorarios', () => {
   it('la aprueba otra persona con «Aprobar nómina»', async () => {
     await expect(aprobarLiquidacion(gestiona, { id: 1 }, p)).rejects.toMatchObject({ status: 403 });
     await expect(aprobarLiquidacion(quien(9, ['puede_aprobar_nomina']), { id: 1 }, p)).rejects.toMatchObject({ status: 409 });
-    await aprobarLiquidacion(aprueba, { id: 1 }, p);
-    expect(db.ej.some((s) => s.includes("estado = 'aprobada'"))).toBe(true);
+    const r = await aprobarLiquidacion(aprueba, { id: 1 }, p);
+    expect(db.ej.some((s) => s.includes("estado = 'aprobada'") && s.includes('compra_id = :cid'))).toBe(true);
+    expect(r.mensaje).toContain('B1100000001');
+    expect(r.mensaje).toContain('CP-00040');
   });
   it('anular libera las partes; una pagada no se anula', async () => {
     await anularLiquidacion(gestiona, { id: 1, motivo: 'Se calculó mal' }, p);

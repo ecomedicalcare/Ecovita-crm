@@ -6,12 +6,15 @@ import { APOYO } from '../clases';
 import { Bloque } from '../ponche/Horarios';
 import { ModalLineaLiq, type LineaAbierta } from './ModalLineaLiq';
 import { PartesLiq } from './PartesLiq';
-import { anularLiquidacion, aprobarLiquidacion, calcularLiquidaciones, claveLiquidacion, liquidacion, quitarAjusteLiquidacion } from './api';
+import { AccionLiq } from './AccionLiq';
+import { ModalAprobarLiq } from './ModalAprobarLiq';
+import { ModalPagarLiq } from './ModalPagarLiq';
+import { anularLiquidacion, calcularLiquidaciones, claveLiquidacion, liquidacion, quitarAjusteLiquidacion } from './api';
 import { imprimirLiq } from './imprimirLiq';
 
 /**
  * El detalle de una liquidación (hon-3a): los totales, las partes congeladas, los ajustes y las objeciones. Una sola
- * acción principal según el estado: Aprobar (otra persona, L5). Ajustes y objeciones solo antes de aprobar (L6, L7).
+ * acción principal según el estado: Aprobar (otra persona, L5) o Pagar (hon-3b). Ajustes y objeciones solo antes de aprobar (L6, L7).
  */
 const COLS_RES = 'minmax(12rem, 2fr) minmax(8rem, 1fr)';
 const COLS_LIN = 'minmax(12rem, 2fr) minmax(8rem, 1fr) minmax(8rem, 1fr) 6rem';
@@ -37,16 +40,14 @@ export function DetalleLiq({ id }: { id: number }) {
   const { datos: l, error } = useConsulta(clave, () => liquidacion(clave));
   const [linea, setLinea] = useState<LineaAbierta | null>(null);
   const [ocupado, setOcupado] = useState(false);
+  const [modal, setModal] = useState<'aprobar' | 'pagar' | null>(null);
   if (error && !l) return <Vacio error icono="triangle-alert" titulo="No se pudo abrir la liquidación" detalle={String(error)} />;
   if (!l) return <div className="eco-esqueleto" aria-busy="true"><i /><i /></div>;
   const abierta = ['borrador', 'calculada'].includes(l.estado) && l.gestiona;
   const paso = async (f: () => Promise<{ mensaje: string }>) => { setOcupado(true); await hacer(f); setOcupado(false); };
-  const aprobar = async () => {
-    if ((await confirmar({ title: `¿Aprobar ${l.numero}?`, text: `${l.medico} recibirá ${money(l.neto)} neto. Ya no se podrá corregir.`, icon: 'question',
-      confirmButtonText: 'Aprobar', confirmButtonColor: 'ok' })).isConfirmed) await paso(() => aprobarLiquidacion(l.id));
-  };
   const anular = async () => {
-    const r = await confirmar({ title: `¿Anular ${l.numero}?`, text: 'Sus partes vuelven a la producción y se pueden calcular otra vez.', icon: 'warning',
+    const r = await confirmar({ title: `¿Anular ${l.numero}?`, text: `Sus partes vuelven a la producción y se pueden calcular otra vez.${l.compra_id
+      ? ` También se anula su compra${l.ncf_origen === 'clinica' ? ' y el B11 va al 608' : ''}.` : ''}`, icon: 'warning',
       confirmButtonText: 'Anular', input: 'textarea', inputLabel: 'Motivo', inputValidator: (v) => (v.trim().length < 3 ? 'Escribe el motivo.' : null) });
     if (r.isConfirmed) await paso(() => anularLiquidacion(l.id, String(r.value ?? '').trim()));
   };
@@ -69,9 +70,10 @@ export function DetalleLiq({ id }: { id: number }) {
           </div>)}
         </Tabla>
         <div className="flex flex-wrap items-center gap-2 border-t border-border p-4">
-          <p className={APOYO}>Calculada: {l.calculo}{l.aprobacion ? ` · Aprobada: ${l.aprobacion}` : ''}{l.anulacion ? ` · Anulada: ${l.anulacion}` : ''}</p>
-          {l.estado === 'calculada' || l.estado === 'borrador' ? (l.no_aprueba ? <p className={`${APOYO} ml-auto`}>{l.no_aprueba}</p>
-            : <Boton variante="primary" icono="check" className="ml-auto" ocupado={ocupado} onClick={() => void aprobar()}>Aprobar</Boton>) : null}
+          <p className={APOYO}>Calculada: {l.calculo}{l.aprobacion ? ` · Aprobada: ${l.aprobacion}` : ''}{l.anulacion ? ` · Anulada: ${l.anulacion}` : ''}
+            {l.ncf ? ` · Comprobante ${l.ncf}${l.ncf_origen === 'clinica' ? ' (B11 de la clínica)' : ''}` : ''}
+            {l.compra ? ` · Compra ${l.compra.numero}${l.compra.asiento ? `, asiento ${l.compra.asiento}` : ', sin asiento'} · pagado ${money(l.compra.pagado)}` : ''}</p>
+          <AccionLiq l={l} ocupado={ocupado} onAprobar={() => setModal('aprobar')} onPagar={() => setModal('pagar')} />
         </div>
       </Bloque>
       <Bloque titulo="Ajustes y objeciones" icono="message-square-quote"
@@ -93,6 +95,8 @@ export function DetalleLiq({ id }: { id: number }) {
       </Bloque>
       <PartesLiq l={l} />
       <ModalLineaLiq abierta={linea} partes={l.partes} onCerrar={() => setLinea(null)} />
+      <ModalAprobarLiq l={modal === 'aprobar' ? l : null} onCerrar={() => setModal(null)} />
+      <ModalPagarLiq l={modal === 'pagar' ? l : null} onCerrar={() => setModal(null)} />
     </>
   );
 }

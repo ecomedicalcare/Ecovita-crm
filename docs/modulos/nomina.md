@@ -471,6 +471,22 @@ Esta ficha es la lista de lo que Carlos aprobó; nada de ella puede faltar al ce
 - **Sigue hon-3b:** comprobante (NCF del médico o B11/E41), la compra con su asiento, el pago, «Pagada», el comprobante
   de pago, el envío al médico y la sección «Honorarios» de Configuraciones.
 
+## hon-3b1 · Comprobante, compra y pago de la liquidación (17-dic-2026, L8–L10 de `docs/propuesta-hon3.md`)
+- **Aprobar** abre una ventana: si el médico emite su comprobante se escribe su NCF (B01 o E31, con la validación y el
+  aviso de repetido de Compras); si es persona física sin comprobante, la clínica toma un **B11** de Fiscal › NCF con la
+  cédula del médico. Sin B11 activo no se aprueba. Una sociedad sin comprobante marcado no se aprueba.
+- Al aprobar se crea **la compra del médico** en Compras (servicios = bruto, ISR tipo 02, cuenta y concepto de
+  Configuraciones › Honorarios cuando existan, vencimiento por el día de pago sugerido) con su asiento. Migración **119**
+  (`ncf_origen`, `ncf_tipo_id`, `secuencia_id`, `pagada_en`, llave a la compra).
+- **Pagar** (permiso «Pagar nómina») desde la liquidación o desde Compras, caja o banco, parcial o total, con el mismo
+  pago de Compras (`registrarPagoCompra`). Antes del primer pago se confirma la retención con la tasa del día del pago:
+  si cambió, se avisa y al confirmar se rehacen el neto y la compra. Saldada la compra, la liquidación pasa sola a
+  **Pagada**; anular un pago la devuelve a Aprobada.
+- **Anular** una aprobada anula su compra (si no tiene pagos) y manda el B11 al 608 (motivo 04). Compras no deja editar
+  ni anular la compra de una liquidación (solo pagarla).
+- **E41:** queda para cuando el envío del e-CF 41 exista; hoy se usa B11. Pruebas: API 6 nuevas.
+- **Sigue hon-3b2:** comprobante de pago con la constancia de retención, envío al médico, Configuraciones › Honorarios.
+
 ## cfg-nom · La configuración pasa a Configuraciones (16-dic-2026, `docs/propuesta-cfg-nomina.md`, C1–C7 aprobadas)
 - Área nueva **Configuraciones › Nómina y personal** con 7 secciones: Reglas de ley, Conceptos, Estructura, Banco y
   declaraciones, Ponche: turnos y sedes, Ponche: reglas y Relojes. Son las mismas pantallas, con sus permisos.
