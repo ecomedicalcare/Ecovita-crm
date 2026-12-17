@@ -502,6 +502,20 @@ Esta ficha es la lista de lo que Carlos aprobó; nada de ella puede faltar al ce
 - Pruebas: shared 6 y API 7 nuevas. Espaciado revisado (ESP-1, ESP-2 y ESP-4 aplicados).
 - **Honorarios queda completo hasta hon-3.** Sigue **hon-4** según la propuesta.
 
+## hon-4a1 · IR-17 y aviso del 606 (17-dic-2026, P1–P5 de `docs/propuesta-hon4.md`)
+- **IR-17 en Nómina › Declaraciones**, junto al IR-3 (migración **121**): suma **todas** las retenciones de ISR de
+  Compras cuyo **primer pago** cae en el mes (la retención nace al pagar), honorarios incluidos, agrupadas por tipo de
+  retención (01 alquileres, 02 honorarios…). Vence el día 10 del mes siguiente (o el próximo hábil), configurable en
+  Banco y declaraciones.
+- **Bajar:** Excel (Resumen por concepto + Detalle por compra) y PDF carta para copiar en la Oficina Virtual; las
+  casillas se confirman con el contador. Va a la bitácora estricta.
+- **Presentar** sin archivo con el número de confirmación (el total queda fijo). **Pagar** con Tesorería y asiento: Debe
+  ISR retenido de Compras (`cmp_cuenta_ret_isr_id`) · Haber banco o caja (+ 0,20 % si es banco). No lo paga quien lo
+  presentó ni quien aprobó una liquidación de honorarios cuya retención entra en ese mes (P4).
+- **606:** la liquidación aprobada sin pagar sale con el aviso «la retención se declara cuando se pague» (P5).
+- Reportes › Contables: IR-17 e IR-3 abren Nómina › Declaraciones. La columna «Empleados» pasa a «Cantidad».
+- Pruebas: API 4 nuevas, shared 2. **Sigue hon-4a2** (constancia anual de retención).
+
 ## cfg-nom · La configuración pasa a Configuraciones (16-dic-2026, `docs/propuesta-cfg-nomina.md`, C1–C7 aprobadas)
 - Área nueva **Configuraciones › Nómina y personal** con 7 secciones: Reglas de ley, Conceptos, Estructura, Banco y
   declaraciones, Ponche: turnos y sedes, Ponche: reglas y Relojes. Son las mismas pantallas, con sus permisos.

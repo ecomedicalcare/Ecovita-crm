@@ -14,7 +14,7 @@ import { Kpi, Leyenda, corto, rd } from './piezas';
 /**
  * Pestaña Contables y fiscales (rep-5): resumen comparado con el período anterior hecho con los MISMOS reportes de
  * Contabilidad (resultados, ITBIS, flujo, balance) y, debajo, cada reporte contable y fiscal abierto en su módulo con el
- * mismo período (no se copian). Lo fiscal que todavía no existe (607, IT-1, IR-17…) dice que llega con fin-10.
+ * mismo período (no se copian). Lo fiscal que todavía no existe (607, IT-1…) dice que llega con fin-10; el IR-17 y el IR-3 abren Nómina › Declaraciones.
  */
 const qs = (f: FiltroRep) => new URLSearchParams({ rango: f.rango, ...(f.rango === 'custom' ? { desde: f.desde, hasta: f.hasta } : {}) }).toString();
 const aKpi = (x: ContablesRep['kpis'][number]): KpiRep => ({ v: x.v, prev: x.prev, delta: x.delta, serie: null, fmt: x.fmt, inv: x.inv });
@@ -23,7 +23,7 @@ const FISCALES: [string, string, string, string | null][] = [
   ['ITBIS', 'Facturado, adelantado y a pagar', 'percent', 'itbis'],
   ['608', 'Comprobantes anulados', 'ban', '/configuracion/finanzas?s=comprobantes'],
   ['607', 'Ventas con NCF', 'file-text', null], ['609', 'Pagos al exterior', 'globe', null], ['IT-1', 'Declaración de ITBIS', 'landmark', null],
-  ['IR-17', 'Retenciones', 'scissors', null], ['IR-3', 'Retenciones de asalariados (con Nómina)', 'users', null], ['Calendario fiscal', 'Fechas y alertas de cada obligación', 'calendar-clock', null],
+  ['IR-17', 'Retenciones de ISR (con Nómina)', 'scissors', '/nomina?pestana=declaraciones'], ['IR-3', 'Retenciones de asalariados (con Nómina)', 'users', '/nomina?pestana=declaraciones'], ['Calendario fiscal', 'Fechas y alertas de cada obligación', 'calendar-clock', null],
 ];
 
 export function PanelContables({ f }: { f: FiltroRep }) {

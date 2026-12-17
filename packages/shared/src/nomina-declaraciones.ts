@@ -8,7 +8,7 @@ import { plantillaArchivoSchema, type Plantilla } from './nomina-plantilla.js';
  * Trabajo (SIRLA). D3: el IR-3 no lleva archivo propio (la DGII toma el detalle del archivo de la TSS); se muestra el
  * total retenido y se registra el pago. D6: los vencimientos se cambian en Parámetros.
  */
-export const TIPOS_DECL = ['tss_am', 'tss_nv', 'ir3', 'ir13', 'dgt3', 'dgt4'] as const;
+export const TIPOS_DECL = ['tss_am', 'tss_nv', 'ir3', 'ir13', 'dgt3', 'dgt4', 'ir17'] as const;
 export type TipoDecl = (typeof TIPOS_DECL)[number];
 export const NOMBRE_DECL: Record<TipoDecl, string> = {
   tss_am: 'TSS · Autodeterminación',
@@ -17,13 +17,16 @@ export const NOMBRE_DECL: Record<TipoDecl, string> = {
   ir13: 'IR-13 · Resumen anual',
   dgt3: 'DGT-3 · Planilla de personal',
   dgt4: 'DGT-4 · Cambios en la planilla',
+  ir17: 'IR-17 · Retenciones de ISR',
 };
 /** Las que se presentan una vez al año (período = 1.º de enero). */
 export const ANUALES: readonly TipoDecl[] = ['ir13', 'dgt3'];
 /** Las que tienen archivo para subir (el IR-3 no; el IR-13 sale en Excel y PDF). */
 export const CON_ARCHIVO: readonly TipoDecl[] = ['tss_am', 'tss_nv', 'dgt3', 'dgt4'];
 /** Las que se pagan (D7). */
-export const CON_PAGO: readonly TipoDecl[] = ['tss_am', 'ir3'];
+export const CON_PAGO: readonly TipoDecl[] = ['tss_am', 'ir3', 'ir17'];
+/** Las que se presentan sin archivo (en la Oficina Virtual de la DGII). */
+export const SIN_ARCHIVO: readonly TipoDecl[] = ['ir3', 'ir17'];
 
 export type EstadoDecl = 'pendiente' | 'exportada' | 'presentada' | 'pagada';
 export interface FilaDeclaracion {
@@ -64,6 +67,7 @@ export const vencimientosSchema = z.object({
   tssDiaHabil: z.coerce.number().int().min(1).max(10).default(3),
   ir3Dia: z.coerce.number().int().min(1).max(28).default(10),
   dgt4Dia: z.coerce.number().int().min(1).max(28).default(15),
+  ir17Dia: z.coerce.number().int().min(1).max(28).default(10),
   ir13: z.string().regex(/^(0[1-9]|1[0-2])-(0[1-9]|[12]\d|3[01])$/, 'Escribe la fecha como MM-DD.').default('03-15'),
   dgt3: z.string().regex(/^(0[1-9]|1[0-2])-(0[1-9]|[12]\d|3[01])$/, 'Escribe la fecha como MM-DD.').default('01-15'),
   avisoDias: z.coerce.number().int().min(1).max(30).default(5),
@@ -143,6 +147,8 @@ export function vencimiento(tipo: TipoDecl, periodo: string, v: Vencimientos = V
       return diaHabil(sig, v.tssDiaHabil);
     case 'ir3':
       return habilDesde(`${sig}-${dd(v.ir3Dia)}`);
+    case 'ir17':
+      return habilDesde(`${sig}-${dd(v.ir17Dia)}`);
     case 'dgt4':
       return habilDesde(`${sig}-${dd(v.dgt4Dia)}`);
     case 'ir13':

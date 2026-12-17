@@ -13,6 +13,7 @@ import {
   totalesMes,
 } from './declaraciones-datos';
 import { exigir, hoyRD, validar, type Quien } from './comun';
+import { datosIr17, exportarIr17 } from './declaraciones-ir17';
 
 /**
  * Bajar, presentar y quitar novedades de las declaraciones (nom-7d). El archivo lleva salarios: solo lo baja quien
@@ -24,7 +25,7 @@ const ANUAL = (t: TipoDecl, periodo: string) => {
     throw new HttpError(400, 'Las declaraciones anuales van con el período del 1.º de enero.', 'periodo');
 };
 
-async function anotar(t: TipoDecl, periodo: string, monto: number, empleados: number, huella: string | null, uid: number) {
+export async function anotar(t: TipoDecl, periodo: string, monto: number, empleados: number, huella: string | null, uid: number) {
   await ej(
     `INSERT INTO nomina.declaraciones (tipo, periodo, monto, empleados, huella, exportada_por, exportada_en)
     VALUES (:t, :p, :m, :n, :h, :u, now())
@@ -42,6 +43,7 @@ export async function exportarDecl(q: Quien, s: URLSearchParams, p: Peticion): P
   ANUAL(d.tipo, d.periodo);
   if (d.tipo === 'ir3') throw new HttpError(400, 'El IR-3 no lleva archivo: la DGII toma el detalle del archivo de la TSS.', 'tipo');
   if (d.tipo === 'ir13') return exportarIr13(q, d.periodo, p);
+  if (d.tipo === 'ir17') return exportarIr17(q, d.periodo, p);
   const cfg = await configDecl();
   const f = plantillaDe(cfg, d.tipo as FormatoDecl);
   const cat = CAMPOS_DECL[d.tipo as FormatoDecl];
@@ -104,6 +106,12 @@ export async function presentarDecl(q: Quien, i: unknown, p: Peticion) {
     if (no) throw new HttpError(409, no, 'quincenas');
     const emp = await resumenMes(d.periodo);
     await anotar('ir3', d.periodo, totalesMes(emp).isr, emp.length, null, q.uid);
+  }
+  if (d.tipo === 'ir17') {
+    // Se presenta sin archivo, con lo retenido hasta hoy en el mes (hon-4a1)
+    const r = await datosIr17(d.periodo);
+    if (!r.filas.length) throw new HttpError(409, 'No hay retenciones de ISR pagadas en ese mes.', 'vacio');
+    await anotar('ir17', d.periodo, r.total, r.filas.length, null, q.uid);
   }
   if (d.tipo === 'tss_am') {
     // FIN-1 (nom-9): si algo del mes cambió después de bajar el archivo, lo presentado no cuadraría con lo retenido
