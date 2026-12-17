@@ -2,7 +2,10 @@
 
 > Pedida por Carlos el 17-dic-2026: «qué agente me haría falta para PACS e interfaz, que permita auditar las acciones de
 > collages y el flujo de crear el informe con la conexión del plan de PACS», con investigación de los sistemas clínicos
-> que trabajan con modalidades (RIS/PACS). **No se construye nada hasta que Carlos apruebe (§6).** Nada del CRM PHP.
+> que trabajan con modalidades (RIS/PACS). Nada del CRM PHP.
+>
+> **Aprobada por Carlos el 17-dic-2026** («Apruebo lo recomendado»): A1–A5 y R1–R4 con lo recomendado, y el ticket de
+> resultados **aparte** de la factura («Lo ideal es un segundo ticket aparte para que no se mezcle»).
 
 ## 1. Qué cubren hoy los agentes y dónde está el hueco
 | Agente | Qué revisa en PACS | Qué NO revisa |
@@ -110,16 +113,41 @@ Edit ni Write sobre el código, igual que los demás auditores.
 críticos, lado) para que el agente y quien construya PACS hablen lo mismo; y ampliar `auditor-collage` con una sección
 «acciones del collage» que remita a I5.
 
+## 4b. Ticket de resultados y portal del paciente (R1–R4, aprobados el 17-dic-2026)
+**De dónde sale el número:** lo crea Ecognia al facturar (el número del estudio, p. ej. `US-2026-000123`) y viaja **hacia**
+el ecógrafo por la lista de trabajo (plan de equipos); las imágenes vuelven con ese mismo número. El equipo no inventa el
+ID: así nadie lo teclea y no se mezclan pacientes.
+- **R1 · Segundo ticket, aparte de la factura** (Carlos: «para que no se mezcle»). La factura queda solo fiscal (e-NCF,
+  QR de la DGII). Al cobrar un estudio de imágenes sale un **ticket de resultados** en la misma impresora (80 o 58 mm,
+  y en carta o A5 si se pide) con:
+  - nombre de la clínica, paciente (nombre e iniciales del documento), estudio, fecha y **fecha estimada de entrega**;
+  - **número del estudio con código de barras** (el técnico lo escanea en los equipos sin lista de trabajo);
+  - **QR al portal** y la **clave de acceso** (6 a 8 caracteres, sin letras que se confundan);
+  - cómo entrar: «Escanee el QR o entre a … con su número de estudio, la clave y su fecha de nacimiento».
+  Se reimprime desde la factura o el estudio (con permiso, queda en la bitácora) y se puede mandar por WhatsApp.
+- **R2 · Portal del paciente:** se entra con el QR o con número + clave + **fecha de nacimiento** (segundo dato).
+  Muestra el estado («en proceso», «listo») y, cuando el informe está **firmado, vigente y la factura cobrada**
+  (fin-13), descarga el PDF, el collage y las imágenes; luego la adenda (F5) debajo del informe. Cada entrada y
+  descarga va a la bitácora y el estudio pasa a «Entregado» la primera vez que el paciente descarga.
+- **R3 · Seguridad (Ley 172-13):** la clave es **por estudio**, se guarda cifrada (hash), **vence** (90 días, lo mismo
+  que la vigencia de las imágenes si es menor) y se puede **regenerar** (la anterior deja de servir); límite de intentos
+  por conexión y por estudio; nada clínico en la URL. Una cuenta permanente con todos los estudios queda para después,
+  si Carlos la pide.
+- **R4 · Encender fin-13** (factura primero), que une la factura, la orden y el estudio. Antes: dar «Atender sin
+  factura» y «Aprobar crédito a clientes» y cargar empresas, ARS y convenios con crédito; después poner `fin13_desde`.
+
 ## 5. Rondas propuestas
 | Ronda | Contenido |
 |---|---|
 | **pacs-ag1** | Crear el agente `auditor-pacs-flujo` y la skill `ris-pacs-flujo`; correrlo sobre lo que hay hoy (I1–I7) y traer el informe de hallazgos a Carlos |
 | **pacs-m1** | Arreglos P0 que Carlos apruebe del informe, más F2 (lado) y F3 (collage unido a la versión firmada) |
 | **pacs-m2** | F1 (hallazgo crítico con circuito cerrado) y F5 (adenda) |
+| **pacs-r1** | R1 ticket de resultados aparte (migración: clave por estudio con hash y vencimiento), reimprimir y enviar por WhatsApp |
+| **pacs-r2** | R2 y R3 portal del paciente (QR o número + clave + nacimiento), descargas con bitácora y «Entregado» al descargar; R4 se coordina con Carlos (fecha `fin13_desde`) |
 | **pacs-d0 … d6** | El plan de equipos (cuando Carlos apruebe D1–D8), con el agente revisando I8 en cada ronda |
 | **pacs-m3** | F7 indicadores, F8 segunda lectura y F9 foto del paciente, si Carlos los aprueba |
 
-## 6. Decisiones para Carlos
+## 6. Decisiones (aprobadas por Carlos el 17-dic-2026, con lo recomendado)
 - **A1 · Crear el agente y la skill** (pacs-ag1). Recomendado: sí; solo lee y mide.
 - **A2 · Hallazgo crítico (F1):** quién recibe el aviso (el médico que pidió el estudio, recomendado; o recepción), por
   qué canal (campana + correo + WhatsApp) y en cuánto tiempo hay que confirmarlo.
@@ -127,6 +155,10 @@ críticos, lado) para que el agente y quien construya PACS hablen lo mismo; y am
   tiroides…), recomendado; u obligatorio en todos.
 - **A4 · Adenda (F5):** mantener solo la corrección por versión, o agregar la adenda después de entregado (recomendado).
 - **A5 · Orden:** primero pacs-ag1 y los P0 (recomendado), y luego el plan de equipos cuando estén D1–D8.
+- **R1–R4:** ticket de resultados aparte, portal con número + clave + fecha de nacimiento, clave por estudio que vence y
+  se regenera, y encender fin-13 antes de pacs-r2. Orden: pacs-ag1 → pacs-m1 → pacs-r1 → pacs-r2 → pacs-m2 → equipos.
+- **Siguen pendientes:** A2 en detalle (canal y minutos para confirmar un crítico) se propone en pacs-m2; D1–D8 del plan
+  de equipos.
 
 ## Fuentes
 - IHE Radiology: [perfiles](https://profiles.ihe.net/RAD/), [SWF.b](https://ihe.net/uploadedFiles/Documents/Radiology/IHE_RAD_Suppl_SWF.b.pdf),

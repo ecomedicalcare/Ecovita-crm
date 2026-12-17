@@ -901,6 +901,9 @@ abiertos, y continúa donde quedó». Con eso basta: la rama y el PR guardan el 
   - Plan PACS D1–D8, espaciado del kit K-1…K-4, puntos abiertos de pon-4a y el `gap` global de `.ck-apilado`.
   - Lo que Carlos debe configurar: claves de Turnstile y HTTPS (reserva en línea), correo de salida y correos de los
     médicos (envíos), cuenta «ISR retenido» en Compras (pago del IR-17).
+  - **PACS aprobado (17-dic):** `docs/propuesta-agente-pacs.md` (A1–A5 y R1–R4 con lo recomendado; ticket de
+    resultados aparte de la factura y portal del paciente). Orden: pacs-ag1 → pacs-m1 → pacs-r1 → pacs-r2 → pacs-m2;
+    después hon-4c2 o en paralelo según Carlos.
   - Pruebas locales: base `e2e` ficticia (usuario `e2e`, médico 9001 «Marta Prueba Ficticia» vinculado al usuario 1).
 - **cfg-nom y hon-1a (16-dic, esta cuenta):** rama `modulo/cfg-nom` (sale de `modulo/hon-1`). hon-1a: Nómina › Honorarios ›
   Acuerdos (migración 116, permiso `puede_gestionar_honorarios`). cfg-nom (Carlos aprobó C1–C7): la configuración de Nómina
