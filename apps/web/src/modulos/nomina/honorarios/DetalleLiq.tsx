@@ -9,8 +9,8 @@ import { PartesLiq } from './PartesLiq';
 import { AccionLiq } from './AccionLiq';
 import { ModalAprobarLiq } from './ModalAprobarLiq';
 import { ModalPagarLiq } from './ModalPagarLiq';
-import { anularLiquidacion, calcularLiquidaciones, claveLiquidacion, liquidacion, quitarAjusteLiquidacion } from './api';
-import { imprimirLiq } from './imprimirLiq';
+import { anularLiquidacion, calcularLiquidaciones, enviarLiquidacion, claveLiquidacion, liquidacion, quitarAjusteLiquidacion } from './api';
+import { imprimirLiq, imprimirPagoLiq } from './imprimirLiq';
 
 /**
  * El detalle de una liquidación (hon-3a): los totales, las partes congeladas, los ajustes y las objeciones. Una sola
@@ -51,6 +51,13 @@ export function DetalleLiq({ id }: { id: number }) {
       confirmButtonText: 'Anular', input: 'textarea', inputLabel: 'Motivo', inputValidator: (v) => (v.trim().length < 3 ? 'Escribe el motivo.' : null) });
     if (r.isConfirmed) await paso(() => anularLiquidacion(l.id, String(r.value ?? '').trim()));
   };
+  // hon-3b2: antes del pago se manda la liquidación para que la revise; después, el comprobante de pago
+  const enviar = async () => {
+    const doc = l.pagado > 0 ? 'pago' : 'liquidacion';
+    if ((await confirmar({ title: `¿Enviar ${doc === 'pago' ? 'el comprobante de pago' : 'la liquidación'} a ${l.medico}?`,
+      text: 'Le llega un enlace personal a su correo, de un solo uso, que vence en 7 días.', icon: 'question', confirmButtonText: 'Enviar' })).isConfirmed)
+      await paso(() => enviarLiquidacion({ id: l.id, doc }));
+  };
   const quitar = async (x: LineaLiqHonorario) => {
     if ((await confirmar({ title: '¿Quitar este ajuste?', text: x.motivo, icon: 'warning', confirmButtonText: 'Quitar' })).isConfirmed) await paso(() => quitarAjusteLiquidacion(x.id));
   };
@@ -60,6 +67,9 @@ export function DetalleLiq({ id }: { id: number }) {
       <Bloque titulo={`${l.numero} · ${l.medico}`} icono="file-check"
         accion={<span className="flex flex-wrap gap-2">
           <BotonIcono icono="printer" etiqueta={`Imprimir la liquidación ${l.numero}`} onClick={() => void imprimirLiq(l.id).catch((e: Error) => toast('error', e.message))} />
+          {l.pagado > 0 && <BotonIcono icono="receipt-text" etiqueta={`Imprimir el comprobante de pago de ${l.numero}`} onClick={() => void imprimirPagoLiq(l.id).catch((e: Error) => toast('error', e.message))} />}
+          {l.estado !== 'anulada' && (l.gestiona || l.pagado > 0) && <BotonIcono icono="mail" etiqueta={`Enviar al médico ${l.pagado > 0 ? 'el comprobante de pago' : 'la liquidación'}`}
+            disabled={ocupado} onClick={() => void enviar()} />}
           {abierta && <BotonIcono icono="refresh-cw" etiqueta="Recalcular con la producción de hoy" disabled={ocupado} onClick={() => void paso(() => calcularLiquidaciones(l.mes, l.medico_id))} />}
           {puedeAnular && (l.gestiona || l.estado === 'aprobada') && <BotonIcono icono="ban" etiqueta={`Anular ${l.numero}`} disabled={ocupado} onClick={() => void anular()} />}
         </span>}>

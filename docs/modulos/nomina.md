@@ -487,6 +487,21 @@ Esta ficha es la lista de lo que Carlos aprobó; nada de ella puede faltar al ce
 - **E41:** queda para cuando el envío del e-CF 41 exista; hoy se usa B11. Pruebas: API 6 nuevas.
 - **Sigue hon-3b2:** comprobante de pago con la constancia de retención, envío al médico, Configuraciones › Honorarios.
 
+## hon-3b2 · Comprobante de pago, envío al médico y Configuraciones › Honorarios (17-dic-2026, L6, L11 y L12)
+- **L12 Comprobante de pago** (media carta): bruto, ISR retenido, neto, cada pago (fecha, forma, banco o caja, referencia),
+  total pagado, saldo y la **constancia de retención** (a una sociedad dice «Sin retención de ISR»). Sale después del
+  primer pago, con el botón de recibo del detalle; cada impresión va a la bitácora (estricta).
+- El PDF de la liquidación muestra ahora el NCF y la línea de firma de quien la aprobó.
+- **Envío al médico (L6):** botón de correo del detalle. Antes del pago manda la liquidación (pide gestionar honorarios);
+  con pagos manda el comprobante de pago (gestionar o «Pagar nómina»). Usa el correo de la ficha del médico. El enlace
+  es personal, de **un solo uso** y vence en 7 días; solo se guarda su huella (migración **120**,
+  `nomina.honorario_enlaces`). Si el correo no sale, el enlace se borra. El médico lo abre en `/honorario` (página
+  pública con origen revisado y freno de intentos) y puede imprimirlo o guardarlo en PDF. Todo queda en la bitácora.
+- **L11 Configuraciones › Nómina y personal › Honorarios:** cuenta de gasto y concepto de la compra del médico, y el día de
+  pago sugerido (vencimiento de la compra; 0 = sin vencimiento; si el mes es más corto, el último día).
+- Pruebas: shared 6 y API 7 nuevas. Espaciado revisado (ESP-1, ESP-2 y ESP-4 aplicados).
+- **Honorarios queda completo hasta hon-3.** Sigue **hon-4** según la propuesta.
+
 ## cfg-nom · La configuración pasa a Configuraciones (16-dic-2026, `docs/propuesta-cfg-nomina.md`, C1–C7 aprobadas)
 - Área nueva **Configuraciones › Nómina y personal** con 7 secciones: Reglas de ley, Conceptos, Estructura, Banco y
   declaraciones, Ponche: turnos y sedes, Ponche: reglas y Relojes. Son las mismas pantallas, con sus permisos.

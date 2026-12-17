@@ -1,4 +1,4 @@
-import type { AjusteLiqEntrada, AprobarLiqEntrada, PagarLiqEntrada, DatosLiqHonorarios, DetalleLiqHonorario, ImpresionLiqHonorario, ObjecionLiqEntrada, ResolverObjecionEntrada, AcuerdoHonorarioEntrada, DatosHonorarios, DatosProduccion, DatosQuienFactura, MedicoArsEntrada, DatosSimulacion, HistorialHonorarios, PruebaHonorario, ReglaHonorarioEntrada } from '@ecovita/shared';
+import type { ComprobantePagoLiq, ConfigHonorarios, DatosCfgHonorarios, DocumentoHonorario, EnviarLiqEntrada, AjusteLiqEntrada, AprobarLiqEntrada, PagarLiqEntrada, DatosLiqHonorarios, DetalleLiqHonorario, ImpresionLiqHonorario, ObjecionLiqEntrada, ResolverObjecionEntrada, AcuerdoHonorarioEntrada, DatosHonorarios, DatosProduccion, DatosQuienFactura, MedicoArsEntrada, DatosSimulacion, HistorialHonorarios, PruebaHonorario, ReglaHonorarioEntrada } from '@ecovita/shared';
 import { api, descargarArchivo } from '@/lib/api';
 import { invalidar } from '@/lib/consulta';
 
@@ -54,3 +54,12 @@ export const aprobarLiquidacion = async (x: AprobarLiqEntrada) => { const r = aw
 // hon-3b: el pago sale por Compras; se invalidan también Compras y Tesorería
 export const pagarLiquidacion = async (x: PagarLiqEntrada) => { const r = await escribir('pagar-liquidacion', x); invalidar('/api/compras'); invalidar('/api/tesoreria'); invalidar('/api/nomina/catalogo'); return r; };
 export const anularLiquidacion = (id: number, motivo: string) => escribir('anular-liquidacion', { id, motivo });
+
+// hon-3b2: comprobante de pago, envío al médico por enlace privado y Configuraciones › Honorarios
+export const impresionPagoLiquidacion = (id: number) => api<ComprobantePagoLiq>(`/api/honorarios/imprimir-pago-liquidacion?id=${id}`, { cache: 'no-store' });
+export const enviarLiquidacion = (x: EnviarLiqEntrada) => escribir('enviar-liquidacion', x);
+export const CLAVE_CFG_HONORARIOS = '/api/honorarios/config';
+export const cfgHonorarios = () => api<DatosCfgHonorarios>(CLAVE_CFG_HONORARIOS);
+export const guardarCfgHonorarios = (x: ConfigHonorarios) => escribir('config', x);
+export const abrirHonorarioPublico = (t: string) =>
+  api<DocumentoHonorario>('/api/publico/honorario', { method: 'POST', body: JSON.stringify({ t }), headers: { Accept: 'application/json' } });

@@ -45,15 +45,21 @@ export async function leerLiquidacion(id: number, c?: Cliente): Promise<FilaLiqH
   return conNumero(f);
 }
 
-export async function verLiquidacion(q: Quien, id: number): Promise<DetalleLiqHonorario> {
-  const f = await leerLiquidacion(id);
+/** Las partes congeladas y las líneas (ajustes y objeciones) de una liquidación. */
+export async function partesYLineas(id: number, c?: Cliente) {
   const [partes, lineas] = await Promise.all([
     sel<ParteLiquidada>(`SELECT id::int, parte, to_char(fecha, 'YYYY-MM-DD') AS fecha, servicio, origen, ars, base::float8 AS base, insumos::float8 AS insumos,
-      honorario::float8 AS honorario, motivo, ajuste, excluida FROM nomina.honorario_liq_partes WHERE liquidacion_id = :id ORDER BY ajuste, fecha, id`, { id }),
+      honorario::float8 AS honorario, motivo, ajuste, excluida FROM nomina.honorario_liq_partes WHERE liquidacion_id = :id ORDER BY ajuste, fecha, id`, { id }, c),
     sel<LineaLiqHonorario>(`SELECT x.id::int, x.tipo, x.monto::float8 AS monto, x.motivo, x.estudio, x.estado, x.resolucion, x.objecion_id::int,
       to_char(x.creado_en AT TIME ZONE 'America/Santo_Domingo', 'DD/MM/YYYY') AS creado, coalesce(${QUIEN('x.creado_por')}, '—') AS por
-      FROM nomina.honorario_liq_lineas x WHERE x.liquidacion_id = :id AND x.deleted_at IS NULL ORDER BY x.tipo DESC, x.id`, { id }),
+      FROM nomina.honorario_liq_lineas x WHERE x.liquidacion_id = :id AND x.deleted_at IS NULL ORDER BY x.tipo DESC, x.id`, { id }, c),
   ]);
+  return { partes, lineas };
+}
+
+export async function verLiquidacion(q: Quien, id: number): Promise<DetalleLiqHonorario> {
+  const f = await leerLiquidacion(id);
+  const { partes, lineas } = await partesYLineas(id);
   const compra = await compraDeLiq(undefined, f.compra_id);
   // L8: la tasa de hoy, para avisar antes de pagar si cambió (solo persona física y antes del primer pago)
   const tasa_hoy = f.persona === 'fisica' && ['calculada', 'aprobada'].includes(f.estado) ? await tasaRetencion(hoyRD()).catch(() => null) : null;
@@ -61,12 +67,23 @@ export async function verLiquidacion(q: Quien, id: number): Promise<DetalleLiqHo
     no_paga: motivoNoPagarLiq({ estado: f.estado, compra }, paga(q)), tasa_hoy };
 }
 
-/** L12: lo que lleva el PDF de la liquidación. Tiene cifras sensibles: queda en la bitácora o no sale (SEG-7). */
-export async function imprimirLiquidacion(q: Quien, id: number, p: Peticion): Promise<ImpresionLiqHonorario> {
-  const d = await verLiquidacion(q, id);
+/** Los datos de la clínica para los impresos. */
+export async function clinicaDoc(): Promise<ImpresionLiqHonorario['clinica']> {
   const [nombre = '', rnc = '', direccion = '', telefono = '', logo = ''] = await Promise.all(
     ['clinic_name', 'clinic_rnc', 'clinic_address', 'clinic_phone', 'clinic_logo_path'].map((k) => cfgTexto(k, '')));
+  return { nombre: nombre || 'Clínica', rnc, direccion, telefono, logo: logo || null };
+}
+
+/** La foto de la liquidación para imprimirla o mandarla al médico (sin lo que depende de quien mira). */
+export async function fotoLiquidacion(id: number, c?: Cliente): Promise<ImpresionLiqHonorario> {
+  const f = await leerLiquidacion(id, c);
+  return { ...f, ...(await partesYLineas(id, c)), no_aprueba: null, gestiona: false, compra: null, no_paga: null, tasa_hoy: null, clinica: await clinicaDoc() };
+}
+
+/** L12: lo que lleva el PDF de la liquidación. Tiene cifras sensibles: queda en la bitácora o no sale (SEG-7). */
+export async function imprimirLiquidacion(q: Quien, id: number, p: Peticion): Promise<ImpresionLiqHonorario> {
+  const d = await fotoLiquidacion(id);
   await registrarLog(q.uid, 'exportar_liquidacion_honorarios', M, `Liquidación ${d.numero} de ${d.medico}, ${nombreMesLiq(d.mes)}`, p,
     { referencia: id, estricto: true });
-  return { ...d, clinica: { nombre: nombre || 'Clínica', rnc, direccion, telefono, logo: logo || null } };
+  return d;
 }
