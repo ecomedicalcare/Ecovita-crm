@@ -52,3 +52,20 @@ es fijo:
   media carta, también con un texto largo que pase a dos hojas.
 - Pruebas unitarias de la conversión de marcadores a Datos y de «Restaurar».
 - Capturas en 1440, 768 y 390 px, en claro y oscuro, guardian-espaciado y probador-botones en Certificados y Plantillas.
+
+## Hecho (18-dic-2026)
+- F1–F6 como se aprobaron: piezas del sistema (`PIEZAS_SISTEMA`), varias hojas medidas en el navegador
+  (`kit/documento/paginar.ts`, `documento-paginar.ts`), marcadores ⇄ Datos (`documento-marcadores.ts`), diseño por idioma
+  en `certificados/plantillas/diseno/`, interruptor `cert_diseno_nuevo` y `plantilla_id` (migración 125), permiso
+  `puede_editar_certificados` en `/api/documentos/*` y sin la pestaña «Editor nuevo · prueba».
+- Cambios que pidió Carlos al verlo:
+  - Sin la tabla «Datos del paciente» en el diseño de siempre (sigue en «Insertar bloque»).
+  - Carta en una sola hoja; en media carta firma, sello, QR y pie en cada hoja.
+  - «Fondo» por zona (sin fondo o seis tonos claros), solo el fondo de la zona.
+  - Como en la referencia de funciones (Kontab): la zona decide si algo se repite. Cada zona dice qué hace («Se repite en
+    cada hoja» / «Va una sola vez») y un bloque del sistema o imagen se pasa de zona con «Pasar al…» (la firma al final
+    del cuerpo sale solo en la última hoja). Antes y después aprobado.
+- Revisión: guardian-espaciado (ESP-1…6 arreglados; ESP-7 es el radio del modal, T4 pendiente) y probador-botones
+  (BTN-1 menús largos con scroll en el kit, BTN-2 papel sin cambios falsos).
+- Pruebas: `packages/shared/test/doc-2-motor.test.ts`, `apps/web/test/doc-2-diseno.test.ts` y e2e 16.
+- Al imprimir varios certificados juntos con diseños distintos sale la hoja de siempre.

@@ -210,6 +210,13 @@ tokens releídos) gasta mucho más que el trabajo nuevo. Reglas:
 
 ## 6. Dónde quedamos (18-dic-2026)
 
+> **doc-2 · Certificados con el motor de bloques (18-dic, PR al subir).** Plantillas › Certificados tiene el diseño por
+> idioma (Encabezado · Cuerpo · Pie con piezas del sistema, carta o media carta, fondo por zona, aviso de cada zona y
+> «Pasar al…» para decidir si la firma se repite en cada hoja o va solo en la última), varias hojas solas, logo/firma/
+> sello reales y el interruptor «Usar el diseño nuevo» (apagado). Los 6 textos usan el editor con Datos y «Restaurar».
+> Sin «Datos del paciente» en el diseño de siempre (Carlos). Migración **125** (la siguiente es la **126**). Detalle en
+> `docs/propuesta-doc2.md` §Hecho. **Sigue doc-5** (correos por módulo) → qr-1 → qr-2 → doc-3/doc-4 → acc-2.
+
 > **doc-1 · Motor de documentos por bloques (18-dic).** Formato JSON validado con Zod, dibujante único (vista previa = PDF
 > = correo), migración **124** `documentos.plantillas` (la siguiente es la **125**), editor TipTap en `kit/documento/` y
 > la pestaña «Editor nuevo · prueba» en Plantillas (solo superadmin). Detalle en «En curso». **Sigue doc-2** (Certificados
@@ -910,8 +917,9 @@ abiertos, y continúa donde quedó». Con eso basta: la rama y el PR guardan el 
   `/api/documentos/*` (solo superadmin mientras está en prueba, bitácora), editor TipTap perezoso en `kit/documento/` y
   la pestaña «Editor nuevo · prueba» en Plantillas. Prueba e2e 16 compara vista previa y PDF (carta y media carta).
   El editor pesa 155 KB gzip aparte (el inicio sigue en 296 KB). Pendiente para doc-2: partir solo en hojas cuando el
-  texto no cabe (hoy se usa «Salto de página»), logo y firma reales, y pasar Certificados al motor. doc-1 fusionado (#476). **doc-2 en curso** en `modulo/doc-2`: F1–F6
-  aprobados (`docs/propuesta-doc2.md`); migración **125**.
+  texto no cabe (hoy se usa «Salto de página»), logo y firma reales, y pasar Certificados al motor. doc-1 fusionado (#476). **doc-2 hecho** en `modulo/doc-2` (PR con fusión
+  automática): F1–F6 y los cambios del 18-dic (`docs/propuesta-doc2.md` §Hecho); migración **125**, la siguiente es la
+  **126**. Sigue **doc-5**.
 - **Para la otra cuenta (17-dic, esta cuenta la deja libre):** no hay ramas ni PR abiertos de esta cuenta; `main` tiene
   todo hasta hon-4c1 (#466). Toca **hon-4c2** (ver «Dónde quedamos»): rama nueva `modulo/hon-4c2` desde `main`.
   Esperan respuesta de Carlos (no tocar sin su visto bueno):

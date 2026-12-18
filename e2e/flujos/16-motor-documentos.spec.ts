@@ -60,7 +60,10 @@ test('doc-2: el diseño del certificado se ve en vivo y el PDF es igual a la vis
   // Arranca del diseño de siempre y lo que se escribe aparece en la vista previa (reemplaza la pieza del título)
   await page.getByRole('button', { name: 'Diseño de siempre' }).click();
   await page.getByRole('button', { name: 'Volver al diseño de siempre' }).click();
+  // Al cerrarse la confirmación el foco vuelve a su botón: se espera antes de tocar el editor
+  await expect(page.getByRole('button', { name: 'Diseño de siempre' })).toBeFocused();
   await page.locator('.ProseMirror:visible [data-pieza="titulo"]').click();
+  await expect(page.locator('.ProseMirror:visible').first()).toBeFocused();
   await page.keyboard.type('Prueba e2e del motor.');
   await expect.poll(async () => (await previa.getAttribute('srcdoc')) ?? '').toContain('Prueba e2e del motor.');
   await expect.poll(async () => (await previa.getAttribute('srcdoc')) ?? '').toContain('doc-sis--signos');
@@ -72,6 +75,13 @@ test('doc-2: el diseño del certificado se ve en vivo y el PDF es igual a la vis
   await expect.poll(async () => (await previa.getAttribute('srcdoc')) ?? '').toContain('.doc-pie{background:#eff6ff');
   await fondo.click(); await page.getByRole('menuitem', { name: 'Sin fondo' }).click();
   await expect.poll(async () => (await previa.getAttribute('srcdoc')) ?? '').not.toContain('.doc-pie{background');
+  // La zona decide si se repite: la firma pasa del pie al final del cuerpo (solo la última hoja) con un toque
+  await expect(page.getByRole('tabpanel', { name: 'Pie' }).getByText('Se repite abajo en cada hoja.')).toBeVisible();
+  await page.getByRole('tabpanel', { name: 'Pie' }).locator('[data-pieza="firmas"]').click();
+  await page.getByRole('button', { name: 'Pasar al final del cuerpo (solo la última hoja)' }).click();
+  await expect.poll(async () => /<main class="doc-cuerpo">[^]*doc-sis--firmas[^]*<\/main>/.test((await previa.getAttribute('srcdoc')) ?? '')).toBe(true);
+  await page.getByRole('tab', { name: 'Cuerpo' }).click();
+  await expect(page.getByRole('tabpanel', { name: 'Cuerpo' }).locator('[data-pieza="firmas"]')).toBeVisible();
   // De vuelta al diseño de siempre: al cambiar de papel pasa al de media carta (firmas, sello y pie en cada hoja)
   await page.getByRole('button', { name: 'Diseño de siempre' }).click();
   await page.getByRole('button', { name: 'Volver al diseño de siempre' }).click();
