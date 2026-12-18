@@ -18,6 +18,8 @@ export function Hero({ e, op, historia, cambio }: { e: EstudioPacs; op: Opciones
   const mas = (b: HTMLElement) => abrirMenu(b, [
     { ico: 'history', txt: 'Historia de imágenes del paciente', fn: historia },
     p.crear && { ico: 'file-plus-2', txt: 'Nuevo estudio para este paciente', href: api.rutas.nuevo(e.paciente_id) },
+    // qr-2a (V5): el ticket de acceso al portal, con el número del estudio en código de barras
+    !cancelado && { ico: 'qr-code', txt: 'Ticket de acceso al portal', fn: () => void import('../../docmed/pdf/recibo').then((m) => m.abrirTicket('pacs', e.id)) },
     !!inf && '-',
     !!inf && { ico: 'file-text', txt: 'Ver PDF', fn: () => pdf.verPdf(e.id) },
     !!inf && { ico: 'printer', txt: 'Imprimir', fn: () => pdf.verPdf(e.id, true) },

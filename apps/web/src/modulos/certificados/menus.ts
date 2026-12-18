@@ -29,6 +29,8 @@ export function menuFila(b: HTMLElement, c: RefCert, a: AccCert) {
     c.renovable && p.crear && { ico: 'refresh-cw', txt: 'Renovar', fn: () => a.renovar(c.id, c.numero) },
     !anulado && !borrador && { ico: 'mail', txt: 'Enviar por correo', fn: () => void enviarCorreoCert(c.id, '') },
     !anulado && !borrador && { ico: 'message-circle', txt: 'Enviar por WhatsApp', fn: () => void enviarWhatsAppCert(c.id, '') },
+    // qr-2a (V5): el ticket de acceso al portal con los documentos de la visita
+    !borrador && !anulado && { ico: 'qr-code', txt: 'Ticket de acceso al portal', fn: () => void import('../docmed/pdf/recibo').then((m) => m.abrirTicket('certificado', c.id)) },
     { ico: 'stethoscope', txt: 'Evaluación médica del paciente', fn: () => a.evaluacion(c.paciente_id) },
     ((!anulado && p.anular) || p.eliminar) && '-',
     !anulado && p.anular && { ico: 'ban', txt: 'Anular…', danger: true, fn: () => void anularCert(c.id, c.numero) },

@@ -210,7 +210,18 @@ tokens releídos) gasta mucho más que el trabajo nuevo. Reglas:
 
 ## 6. Dónde quedamos (18-dic-2026)
 
-> **qr-1 · Validación pública única (18-dic, en `modulo/qr-1`; Q1–Q6 de Carlos).** Una sola dirección
+> **qr-2a · Ticket de acceso de la visita (18-dic, en `modulo/qr-2a`; V1–V6 de Carlos).** La visita es el paciente en un
+> día (la cita la ancla) y reúne recetas, órdenes, certificados, evaluaciones y estudios de PACS de ese día
+> (`documentos.visitas`, número `V-AAAA-NNNNNN`). El «Recibo QR» pasa a **Ticket de acceso**: documentos de la visita con
+> su estado, número del estudio en código de barras (`lib/codigoBarras.ts`), QR a `/portal/V-…#k=CLAVE` (la clave va en
+> el fragmento) y la clave de 8 caracteres sin letras confusas. Cada impresión genera una clave nueva, solo se guarda su
+> huella scrypt, vence a los 90 días y queda en la bitácora (`POST /api/visitas/ticket`, `modulos/visitas`). Se imprime
+> desde Agenda, Recetas y Órdenes, PACS, Certificados y Evaluaciones; «Enviar por WhatsApp» con la plantilla nueva
+> «Acceso al portal» (Plantillas › Correos › Agenda). **Migración 128.** Sigue **qr-2b**: la página `/portal` (entrada
+> con número + clave + fecha de nacimiento, descargas con bitácora, «Entregado» en PACS) y quitar la descarga de
+> /validar para los documentos con ticket (V6). Hasta qr-2b el QR del ticket abre una página que todavía no existe.
+>
+> **qr-1 · Validación pública única (18-dic, fusionado #481; Q1–Q6 de Carlos).** Una sola dirección
 > `/validar/:codigo` con el tipo delante del token (IN-, CE-, EV-, PA-, RS-, ML-; `packages/shared/src/validacion.ts`);
 > las direcciones viejas de los QR ya impresos redirigen. Sin contenido clínico: paciente con iniciales y últimos 4 del
 > documento, sin texto, medicamentos, signos vitales ni procedimiento. El PDF y las imágenes de PACS solo con
@@ -951,7 +962,7 @@ abiertos, y continúa donde quedó». Con eso basta: la rama y el PR guardan el 
   El editor pesa 155 KB gzip aparte (el inicio sigue en 296 KB). Pendiente para doc-2: partir solo en hojas cuando el
   texto no cabe (hoy se usa «Salto de página»), logo y firma reales, y pasar Certificados al motor. doc-1 fusionado (#476). **doc-2 hecho** en `modulo/doc-2` (PR con fusión
   automática): F1–F6 y los cambios del 18-dic (`docs/propuesta-doc2.md` §Hecho); migración **125**, la siguiente es la
-  **126**. doc-5a (#478), doc-5b (#479) y doc-5c (#480) fusionados; **qr-1** en PR (`modulo/qr-1`, migración 127). Sigue **qr-2**.
+  **126**. doc-5a (#478), doc-5b (#479) y doc-5c (#480) fusionados; qr-1 fusionado (#481); **qr-2a** en PR (`modulo/qr-2a`, migración 128). Sigue **qr-2b** (portal).
 - **Para la otra cuenta (17-dic, esta cuenta la deja libre):** no hay ramas ni PR abiertos de esta cuenta; `main` tiene
   todo hasta hon-4c1 (#466). Toca **hon-4c2** (ver «Dónde quedamos»): rama nueva `modulo/hon-4c2` desde `main`.
   Esperan respuesta de Carlos (no tocar sin su visto bueno):

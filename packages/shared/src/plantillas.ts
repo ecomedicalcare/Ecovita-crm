@@ -1,4 +1,5 @@
-import type { PdfDoc, ReciboDoc } from './docmed.js';
+import type { PdfDoc } from './docmed.js';
+import type { TicketAcceso } from './visitas.js';
 
 /**
  * Plantillas (Documentos médicos › Plantillas): reemplaza Configuraciones › Indicación médica del CRM
@@ -50,7 +51,7 @@ export interface DatosPlantillasIm {
   ajustes: AjustesIm; porDefecto: Partial<AjustesIm>; plantillas: PlantillaIm[]; uso: Record<string, number>;
   pulso: { mes: number; recetas: number; vigentes: number }; anio: string; clinica: string; telefono: string; listos: CanalListo;
   /** Documento y recibo de ejemplo con los datos del centro: la vista previa los pinta con el MISMO diseño del PDF. */
-  muestra: PdfDoc; recibo: ReciboDoc;
+  muestra: PdfDoc; recibo: TicketAcceso;
 }
 export interface ResumenPlantillas {
   indicaciones: { tipos: number; propias: number; apagadas: number } | null;

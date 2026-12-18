@@ -149,3 +149,4 @@ export * from './correo-dibujar.js';
 export * from './correo-agenda.js';
 export * from './correo-clinico.js';
 export * from './validacion.js';
+export * from './visitas.js';
