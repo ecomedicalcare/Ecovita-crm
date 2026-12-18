@@ -70,6 +70,8 @@ editor, distinto de los otros.
 - **doc-2 · Certificados** pasa a este editor dentro de Plantillas (pestaña Certificados ordenada por tipo e idioma),
   con encabezado, cuerpo y pie editables; los marcadores actuales (`[NOMBRE]`, `[N]`, `[FECHA_INICIO]`…) pasan a bloques
   Dato. Lo ya personalizado se convierte solo y se puede «Restaurar».
+- **doc-2b (hecho, 18-dic):** «Franjas» (color de las franjas del diseño) y los editores de certificados y
+  médico-legales dentro de Plantillas.
 - **doc-3 · Recetas, órdenes, referimientos, indicaciones** usan el mismo motor para encabezado y pie (el cuerpo de
   fichas que ya funciona se conserva como bloque «Tabla de ítems»).
 - **doc-4 · Médico-legales, evaluación médica e informe de PACS**: encabezado y pie del mismo motor; el cuerpo sigue en

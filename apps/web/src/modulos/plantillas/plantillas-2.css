@@ -75,15 +75,6 @@
 .is-sms .pl-bur { background: #e2e8f0; } .pl-bur small { position: absolute; right: .55rem; bottom: .25rem; font-size: .64rem; color: #64748b; }
 .pl-sms-n { display: block; margin-top: .4rem; font-size: .7rem; color: #64748b; }
 .pl-checks { display: grid; grid-template-columns: repeat(auto-fit, minmax(13rem, 1fr)); gap: .45rem .9rem; }
-
-/* Familias (Certificados y Médico-legales) */
-.pl-fam { display: flex; flex-wrap: wrap; align-items: center; gap: 1rem; padding: calc(1.2rem * var(--ck-dens, 1)); }
-.pl-fam__ico { display: grid; place-items: center; width: 3.2rem; height: 3.2rem; border-radius: 16px; color: var(--ck-acc); background: color-mix(in srgb, var(--ck-acc) 12%, transparent); }
-.pl-fam__ico svg { width: 1.5rem; height: 1.5rem; }
-.pl-fam__t { flex: 1 1 16rem; min-width: 0; } .pl-fam__t b { font-size: 1rem; font-variant-numeric: tabular-nums; }
-.pl-fam__t ul { margin: .4rem 0 0; padding: 0; list-style: none; display: grid; gap: .2rem; font-size: .8rem; color: var(--ck-muted); }
-.pl-fam__t li { display: flex; align-items: center; gap: .35rem; } .pl-fam__t li svg { width: .85rem; height: .85rem; color: var(--ck-acc); }
-
 /* Barra «cambios sin guardar» */
 .pl-guardar { position: fixed; z-index: 40; left: 50%; bottom: max(1rem, env(safe-area-inset-bottom)); transform: translateX(-50%); display: flex; align-items: center; gap: .5rem;
   padding: .45rem .5rem .45rem .9rem; border-radius: 999px; background: color-mix(in srgb, var(--ck-card) 88%, transparent); backdrop-filter: blur(14px);

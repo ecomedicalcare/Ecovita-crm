@@ -42,8 +42,10 @@ Código: `apps/api/src/modulos/plantillas/` (`ajustes.ts`, `lista.ts`, `servicio
       Indicación Médica (con receta) actualizada» con el resumen de plantillas guardadas / eliminadas.
 - [x] Recetas y Órdenes toman lo guardado al instante (se olvida la caché de tipos y de configuración).
 ### Certificados y Médico-legales
-- [x] Pestañas con su resumen (plantillas guardadas / activas) y el botón a sus editores ya migrados (`/certificados/plantillas`,
-      `/medico-legales/plantillas`), cada una con su permiso. Antes el menú «Plantillas» abría Configuraciones del CRM.
+- [x] doc-2b (Carlos, 18-dic-2026): las pestañas Certificados y Médico-legales tienen el editor completo (antes un resumen con
+      un botón a su módulo), cada una con su permiso. `/certificados/plantillas` y `/medico-legales/plantillas` redirigen aquí
+      y los botones «Plantillas» de esos módulos abren su pestaña. Las cifras de recetas solo salen en las pestañas de recetas.
+- [x] doc-2b: botón «Franjas» del diseño del certificado (color de membrete, títulos de sección y banda del pie).
 
 ## Diseño normalizado al kit
 - `PestanasGoo` para las 6 secciones (antes una página larga con anclas); `Alternar` para Correo/WhatsApp/SMS, papel del recibo y destino del QR;

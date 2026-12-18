@@ -104,13 +104,28 @@ function partirConPos(cuerpo: Bloque[]): [Bloque, number][][] {
   return hojas;
 }
 
+/** Mezcla un color con blanco (t = cuánto del color queda). */
+function aclarar(hex: string, t: number) {
+  const n = parseInt(hex.slice(1, 7), 16), c = [n >> 16, (n >> 8) & 255, n & 255].map((v) => Math.round(255 - (255 - v) * t));
+  return `#${c.map((v) => v.toString(16).padStart(2, '0')).join('')}`;
+}
+
+/**
+ * doc-2b: variables de las franjas. Las piezas las leen con su valor de siempre como respaldo (var(--fr-linea,#0284c7)),
+ * así un diseño sin franjas se ve igual que antes.
+ */
+export function varsFranjas(f: PaginaDoc['franjas']) {
+  if (!f) return '';
+  if (f === 'ninguna') return '--fr-fondo:transparent;--fr-fuerte:transparent;--fr-suave:transparent;';
+  return `--fr-linea:${f};--fr-fondo:${aclarar(f, 0.07)};--fr-fuerte:${aclarar(f, 0.11)};--fr-suave:${aclarar(f, 0.035)};`;
+}
+
 function estilos(p: PaginaDoc, ancho: number, alto: number) {
   const m = p.margenes;
   const marco = p.marco === 'fino' ? `outline:0.3mm solid ${p.colorTitulos};outline-offset:-6mm;` : p.marco === 'doble' ? `outline:0.9mm double ${p.colorTitulos};outline-offset:-6mm;` : '';
-  const f = p.fondos ?? {}, sombra = (sel: string, c?: string) => (c ? `${sel}{background:${c};padding:3mm;border-radius:2mm}` : '');
   return `*{box-sizing:border-box}html,body{margin:0;background:#e5e7eb}
 body{font-family:${LETRAS_DOC[p.letra]};color:${p.colorTexto};font-size:${p.tamano}pt;line-height:${p.interlineado};-webkit-print-color-adjust:exact;print-color-adjust:exact}
-.hoja{width:${ancho}mm;height:${alto}mm;margin:6mm auto;background:${p.fondo ?? '#ffffff'};padding:${m.sup}mm ${m.der}mm ${m.inf}mm ${m.izq}mm;display:flex;flex-direction:column;overflow:hidden;position:relative;${marco}}
+.hoja{width:${ancho}mm;height:${alto}mm;margin:6mm auto;background:${p.fondo ?? '#ffffff'};padding:${m.sup}mm ${m.der}mm ${m.inf}mm ${m.izq}mm;display:flex;flex-direction:column;overflow:hidden;position:relative;${marco}${varsFranjas(p.franjas)}}
 .doc-enc{min-height:${p.altoEncabezado}mm;flex:none}.doc-pie{min-height:${p.altoPie}mm;flex:none;display:flex;flex-direction:column;justify-content:flex-end}
 .doc-cuerpo{flex:1;min-height:0;overflow:hidden;position:relative}.doc-sis--vacia{border:0.3mm dashed #94a3b8;color:#64748b;font-size:8pt;text-align:center;padding:3mm 0;margin:1mm 0}
 p{margin:0 0 0.5em}h1,h2,h3{color:${p.colorTitulos};margin:0 0 0.5em;line-height:1.25}h1{font-size:1.6em}h2{font-size:1.3em}h3{font-size:1.1em}
@@ -122,7 +137,6 @@ ul,ol{margin:0 0 0.5em;padding-left:1.4em}li>p{margin:0}
 .doc-linea--doble{border-top:0.9mm double currentColor}
 .doc-img{display:block;max-width:100%;height:auto;margin-bottom:2mm}.doc-img--vacia{border:0.3mm dashed #94a3b8;color:#64748b;font-size:8pt;text-align:center;padding:4mm 0}
 .doc-falta{color:#b45309;background:#fef3c7;border-radius:1mm;padding:0 0.6mm}
-${sombra('.doc-enc', f.encabezado)}${sombra('.doc-cuerpo', f.cuerpo)}${sombra('.doc-pie', f.pie)}${f.cuerpo ? '.doc-cuerpo{margin:2mm 0}' : ''}
 @page{size:${ancho}mm ${alto}mm;margin:0}@media print{html,body{background:#fff}.hoja{margin:0;break-after:page}.doc-falta{background:none;color:inherit}}`;
 }
 

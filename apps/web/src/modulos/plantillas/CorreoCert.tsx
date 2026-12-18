@@ -56,7 +56,7 @@ export function CorreoCert() {
           </div>
           <div className="pl-correo__acts">
             <Boton variante="ghost" tamano="sm" icono="rotate-ccw" onClick={() => setP({ ...p, [ka]: CORREO_CERT_DEFECTO[ka], [kc]: CORREO_CERT_DEFECTO[kc] })}>El de siempre</Boton>
-            <Boton variante="primary" tamano="sm" icono="save" ocupado={ocupado} disabled={!cambios} onClick={() => void guardar()}>Guardar correos</Boton>
+            <Boton variante="soft" tamano="sm" icono="save" ocupado={ocupado} disabled={!cambios} onClick={() => void guardar()}>Guardar correos</Boton>
           </div>
         </div>
         <div className="pl-correo__prev">

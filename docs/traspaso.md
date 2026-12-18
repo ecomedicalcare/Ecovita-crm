@@ -210,6 +210,15 @@ tokens releídos) gasta mucho más que el trabajo nuevo. Reglas:
 
 ## 6. Dónde quedamos (18-dic-2026)
 
+> **doc-2b · Franjas y plantillas en un solo lugar (18-dic, en `modulo/doc-2b`; Carlos aprobó A y C).** El botón
+> «Fondo» del editor de documentos pasa a **«Franjas»**: color de las franjas del certificado (membrete, títulos de
+> sección como «Signos vitales», texto con línea a la izquierda y banda del pie) con Original, 6 tonos, «Otro color…» o
+> «Sin franja» (`pagina.franjas` en shared, variables `--fr-*` con el azul de siempre de respaldo; el sombreado de zona
+> de doc-2 ya no se dibuja). Los editores de **certificados y médico-legales viven en Plantillas** (pestañas con el
+> editor; `/certificados/plantillas` y `/medico-legales/plantillas` redirigen). Las cifras de recetas solo salen en sus
+> pestañas. Arreglo del kit: `PestanasGoo` pone la pastilla cuando las pestañas llegan después (idiomas). Sin migración.
+> Sigue **doc-3** (recetas, órdenes, referimientos e indicaciones con encabezado y pie del motor, vigencia como Dato).
+
 > **qr-2b · Portal del paciente (18-dic, en `modulo/qr-2b`, sobre qr-2a; V3, V4 y V6).** `/portal/V-…#k=CLAVE` (o
 > `/portal` a mano): número de visita + clave + fecha de nacimiento, 5 intentos fallidos cada 10 minutos por conexión y
 > por visita, sesión firmada de 30 minutos (reimprimir el ticket la cierra; en sessionStorage, sin datos del paciente).
@@ -972,7 +981,7 @@ abiertos, y continúa donde quedó». Con eso basta: la rama y el PR guardan el 
   El editor pesa 155 KB gzip aparte (el inicio sigue en 296 KB). Pendiente para doc-2: partir solo en hojas cuando el
   texto no cabe (hoy se usa «Salto de página»), logo y firma reales, y pasar Certificados al motor. doc-1 fusionado (#476). **doc-2 hecho** en `modulo/doc-2` (PR con fusión
   automática): F1–F6 y los cambios del 18-dic (`docs/propuesta-doc2.md` §Hecho); migración **125**, la siguiente es la
-  **126**. doc-5a (#478), doc-5b (#479) y doc-5c (#480) fusionados; qr-1 fusionado (#481); **qr-2a** en PR #482 (borrador, sin fusión automática) y **qr-2b** en PR sobre él: se fusionan juntos cuando Carlos apruebe. Luego doc-3/doc-4.
+  **126**. doc-5a (#478), doc-5b (#479) y doc-5c (#480) fusionados; qr-1 fusionado (#481); qr-2a (#482) y qr-2b (#483) fusionados; **doc-2b** en PR con fusión automática. Luego doc-3 y doc-4.
 - **Para la otra cuenta (17-dic, esta cuenta la deja libre):** no hay ramas ni PR abiertos de esta cuenta; `main` tiene
   todo hasta hon-4c1 (#466). Toca **hon-4c2** (ver «Dónde quedamos»): rama nueva `modulo/hon-4c2` desde `main`.
   Esperan respuesta de Carlos (no tocar sin su visto bueno):

@@ -128,6 +128,8 @@ export function PestanasGoo({ pestanas, activa, onCambiar, paneles, entre, contr
         p.classList.toggle('is-active', k === activa);
       });
       previa.current = activa; // la posición la pone el montaje después de pintar (trasPintar)
+      // doc-2b: si las pestañas llegan después del montaje (datos que cargan), la pastilla se pone aquí
+      if (bar.current?.classList.contains('is-ready')) m.posicionar(hacia);
       return;
     }
     if (previa.current === activa) return;
@@ -155,7 +157,8 @@ export function PestanasGoo({ pestanas, activa, onCambiar, paneles, entre, contr
         // sin historial
       }
     }
-  }, [activa, paneles, url, controla]);
+    // doc-2b: también cuando llegan las pestañas (las de idioma se arman al cargar los datos)
+  }, [activa, paneles, url, controla, pestanas.length > 0]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const elegir = (v: string) => {
     if (v === activa) return;

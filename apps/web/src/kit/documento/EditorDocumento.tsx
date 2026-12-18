@@ -71,14 +71,14 @@ export function EditorDocumento({ valor, onCambio, piezas }: { valor: PlantillaD
     cambiar(destino, nuevo);
     setInicial(ultimo.current); setClaves((k) => ({ ...k, [destino]: k[destino] + 1 }));
   };
-  const fondo = (z: ZonaDoc) => ({ valor: valor.pagina.fondos?.[z], poner: (v: string | null) => {
-    const pg = ultimo.current.pagina, fondos = { ...pg.fondos, [z]: v ?? undefined };
-    if (!v) delete fondos[z];
-    onCambio({ ...ultimo.current, pagina: { ...pg, fondos } });
-  } });
+  // doc-2b: las franjas son de toda la hoja (se ofrecen en las tres zonas); quitar el color vuelve al de siempre
+  const franjas = { valor: valor.pagina.franjas, poner: (v: string | null) => {
+    const { franjas: _, fondos: __, ...pg } = ultimo.current.pagina;
+    onCambio({ ...ultimo.current, pagina: v ? { ...pg, franjas: v as PlantillaDoc['pagina']['franjas'] } : pg });
+  } };
   return (
     <PestanasGoo etiqueta="Zonas del documento" activa={zona} onCambiar={(v) => setZona(v as ZonaDoc)} pestanas={ZONAS}
-      paneles={Object.fromEntries(ZONAS.map((z) => [z.valor, <Zona key={`${z.valor}-${claves[z.valor]}`} zona={z.valor} inicial={inicial[z.valor]} onCambio={cambiar} barra={{ piezas, fondo: fondo(z.valor) }} aviso={AVISO[z.valor]} mover={mover} />]))} />
+      paneles={Object.fromEntries(ZONAS.map((z) => [z.valor, <Zona key={`${z.valor}-${claves[z.valor]}`} zona={z.valor} inicial={inicial[z.valor]} onCambio={cambiar} barra={{ piezas, franjas }} aviso={AVISO[z.valor]} mover={mover} />]))} />
   );
 }
 

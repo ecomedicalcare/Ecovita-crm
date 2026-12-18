@@ -1,4 +1,4 @@
-import { Suspense, lazy, useMemo, useState } from 'react';
+import { Suspense, lazy, useEffect, useMemo, useState } from 'react';
 import type { PdfCert, PlantillaDoc, PlantillaDocFila } from '@ecovita/shared';
 import { Alternar, Boton, Interruptor, confirmar, toast } from '@/kit';
 import { fechaHora } from '@/kit/formato';
@@ -8,6 +8,7 @@ import { guardar as descargar, htmlABytes, incrustar } from '../../../docmed/pdf
 import { PIEZAS_CERT, cambiarPapel, disenoBase } from '../../diseno/base';
 import { opcionesCert } from '../../diseno/armar';
 import { CLAVE_DIS, claveEstado, estadoDiseno, guardarDiseno, listarDisenos, ponerActivo, publicarDiseno } from './api';
+import { marcarDisenoSucio } from './sucio';
 
 /**
  * doc-2 (F1–F5): el diseño del certificado de un idioma con el motor de bloques. Encabezado, pie y página los comparten
@@ -24,6 +25,7 @@ function Editor({ idioma, nombre, fila, enUso, activo, ejemplo }: Props) {
   const [pl, setPl] = useState<PlantillaDoc>(() => fila?.contenido ?? disenoBase('carta'));
   const [actual, setActual] = useState(fila);
   const [cambios, setCambios] = useState(false);
+  useEffect(() => { marcarDisenoSucio(cambios); return () => marcarDisenoSucio(false); }, [cambios]);
   const [ocupado, setOcupado] = useState<'' | 'guardar' | 'pdf' | 'publicar' | 'activo'>('');
   const [version, setVersion] = useState(0); // reinicia el editor al volver al diseño de siempre
   const o = useMemo(() => opcionesCert(ejemplo, 'marca'), [ejemplo]);

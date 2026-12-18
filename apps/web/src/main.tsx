@@ -111,6 +111,9 @@ const router = createBrowserRouter(
         <Route path="/documentos-legales" element={<RedirMedicoLegales />} />
         {/* S8 (RES-017): /finanzas no es un módulo; lleva a Reportes › Finanzas en vez de caer en el Inicio sin avisar */}
         <Route path="/finanzas" element={<Navigate to="/reportes?tab=finanzas" replace />} />
+        {/* doc-2b: las plantillas de certificados y médico-legales viven en Plantillas */}
+        <Route path="/certificados/plantillas" element={<Navigate to="/plantillas?pestana=certificados" replace />} />
+        <Route path="/medico-legales/plantillas" element={<Navigate to="/plantillas?pestana=legales" replace />} />
         {/* Módulos del menú que aún no se migraron: aviso con el enlace al CRM actual */}
         <Route path="*" element={<><PaginaPendiente /><FinDeNavegacion /></>} />
       </Route>

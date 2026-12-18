@@ -46,12 +46,16 @@ describe('doc-2 · piezas del sistema', () => {
     expect(d).toContain('grid-template-columns:minmax(0,74fr) minmax(0,26fr)');
     expect(d).toContain('.x{color:red}</style>');
   });
-  it('el fondo de cada zona se pone o se quita, sin tocar las otras', () => {
-    const con = dibujarDocumento({ ...pl, pagina: { ...pl.pagina, fondos: { pie: '#eff6ff' } } }, { datos: {} }).html;
-    expect(con).toContain('.doc-pie{background:#eff6ff;padding:3mm;border-radius:2mm}');
-    expect(con).not.toContain('.doc-enc{background');
-    expect(dibujarDocumento(pl, { datos: {} }).html).not.toContain('.doc-pie{background');
-    expect(plantillaDocSchema.safeParse({ ...pl, pagina: { ...pl.pagina, fondos: { pie: 'url(x)' } } }).success).toBe(false);
+  it('doc-2b: las franjas ponen sus variables en la hoja; sin color, las piezas usan el azul de siempre', () => {
+    const verde = dibujarDocumento({ ...pl, pagina: { ...pl.pagina, franjas: '#16a34a' } }, { datos: {} }).html;
+    expect(verde).toContain('--fr-linea:#16a34a;--fr-fondo:#eff9f2;');
+    const sin = dibujarDocumento({ ...pl, pagina: { ...pl.pagina, franjas: 'ninguna' } }, { datos: {} }).html;
+    expect(sin).toContain('--fr-fondo:transparent;');
+    expect(sin).not.toContain('--fr-linea');
+    expect(dibujarDocumento(pl, { datos: {} }).html).not.toContain('--fr-');
+    // el sombreado de zona de doc-2 ya no se dibuja (lo guardado se sigue aceptando)
+    expect(dibujarDocumento({ ...pl, pagina: { ...pl.pagina, fondos: { pie: '#eff6ff' } } }, { datos: {} }).html).not.toContain('.doc-pie{background');
+    expect(plantillaDocSchema.safeParse({ ...pl, pagina: { ...pl.pagina, franjas: 'url(x)' } }).success).toBe(false);
   });
   it('una pieza en partes se reparte en un bloque por parte', () => {
     const ex = expandirPiezas(pl, { texto: ['a', 'b', 'c'] });

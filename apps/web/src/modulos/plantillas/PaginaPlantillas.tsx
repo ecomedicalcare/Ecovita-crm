@@ -6,14 +6,17 @@ import { useAuth } from '@/auth/AuthContext';
 import { useConsulta } from '@/lib/consulta';
 import * as api from './api';
 import { CorreoCert } from './CorreoCert';
-import { SeccionFamilia } from './Familias';
 import { SeccionEnvio } from './envio/Envio';
 import { SeccionRecibo } from './envio/Recibo';
 import { NOMBRE_PAPEL, SeccionReglas } from './reglas/Reglas';
 import { SeccionTipos } from './tipos/Tipos';
 import { useBorrador } from './useBorrador';
 import { puedeSalir } from './correos/estado';
+import { disenoSucio } from '../certificados/plantillas/diseno/sucio';
 const SeccionCorreos = lazy(() => import('./correos/SeccionCorreos'));
+// doc-2b (Carlos, 18-dic-2026): los editores de certificados y médico-legales viven aquí (antes, en su módulo)
+const PlantillasCert = lazy(() => import('../certificados/plantillas/PaginaPlantillas'));
+const PlantillasLegales = lazy(() => import('../medicolegal/plantillas/PaginaPlantillasDl'));
 import './plantillas.css';
 import './plantillas-2.css';
 
@@ -45,8 +48,10 @@ export default function PaginaPlantillas() {
     if (b.cambios && ['certificados', 'legales', 'correos'].includes(v) && !(await confirmar({ title: 'Tienes cambios sin guardar', html: 'Se guardan con el botón «Guardar». ¿Cambiar de pestaña igual? Los cambios siguen aquí mientras no salgas.',
       confirmButtonText: 'Cambiar' })).isConfirmed) return;
     if (activa === 'correos' && !(await puedeSalir())) return;
+    if (activa === 'certificados' && disenoSucio() && !(await confirmar({ title: 'El diseño del certificado tiene cambios sin guardar',
+      html: 'Si cambias de pestaña se pierden. Guárdalos antes con «Guardar borrador».', confirmButtonText: 'Cambiar y descartar' })).isConfirmed) return;
     // BTN-003: el correo y la sección solo viven en la pestaña Correos
-    setSp((s) => { s.set('pestana', v); if (v !== 'correos') { s.delete('correo'); s.delete('seccion'); } return s; }, { replace: true });
+    setSp((s) => { s.set('pestana', v); if (v !== 'correos') { s.delete('correo'); s.delete('seccion'); } s.delete('editar'); return s; }, { replace: true });
   };
   useEffect(() => { document.title = 'Plantillas · Ecognia'; }, []);
   // Ctrl/⌘ S guarda (como enviar el formulario del CRM)
@@ -65,7 +70,8 @@ export default function PaginaPlantillas() {
           <p className="ck-sub">Los tipos de receta y orden con su color y sus fichas, las reglas al emitir, el papel del PDF, los mensajes al paciente y el ticket de acceso al portal. También las plantillas de certificados y médico-legales, y los correos al paciente.</p></div>
       </header>
       <PestanasGoo className="pl-tabs" etiqueta="Secciones de Plantillas" pestanas={pest} activa={activa} onCambiar={(v) => void cambiar(v)} />
-      {im && d && b.aj && (
+      {/* doc-2b: las cifras de recetas solo en sus pestañas (no en Certificados, Médico-legales ni Correos) */}
+      {enIm && d && b.aj && (
         <section className="pl-hero" aria-label="Este mes">
           <div className="pl-hero__rx"><span aria-hidden="true">℞</span><div><small>Este mes</small><b>{nf(d.pulso.mes)}</b><em>{nf(d.pulso.recetas)} receta{d.pulso.recetas === 1 ? '' : 's'} · {nf(d.pulso.vigentes)} vigentes</em></div></div>
           <div><small>Vigencia</small><b>{b.aj.indicacion_vigencia_dias} días</b><em>desde la fecha de emisión</em></div>
@@ -81,9 +87,11 @@ export default function PaginaPlantillas() {
           {activa === 'envio' && <SeccionEnvio d={d} b={b} />}
           {activa === 'recibo' && <SeccionRecibo d={d} b={b} />}
         </>}
-        {activa === 'certificados' && <><SeccionFamilia fam="certificados" r={r} /><CorreoCert /></>}
-        {activa === 'legales' && <SeccionFamilia fam="legales" r={r} />}
-        {activa === 'correos' && <Suspense fallback={<div className="eco-esqueleto" aria-busy="true"><i /><i /></div>}><SeccionCorreos /></Suspense>}
+        <Suspense fallback={<div className="eco-esqueleto" aria-busy="true"><i /><i /></div>}>
+          {activa === 'certificados' && <div className="flex flex-col gap-6"><PlantillasCert /><CorreoCert /></div>}
+          {activa === 'legales' && <PlantillasLegales />}
+          {activa === 'correos' && <SeccionCorreos />}
+        </Suspense>
       </div>
       {im && b.cambios > 0 && (
         <div className="pl-guardar" role="region" aria-label="Cambios sin guardar">

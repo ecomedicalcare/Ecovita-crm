@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { Link, useSearchParams } from 'react-router-dom';
-import { AccionesCabecera, Boton, confirmar, Icono, Modal, toast } from '@/kit';
+import { useSearchParams } from 'react-router-dom';
+import { Boton, confirmar, Icono, Modal, toast } from '@/kit';
 import { useConsulta } from '@/lib/consulta';
 import { enviar } from '../api';
 import { Formulario, type Previa } from './Formulario';
@@ -57,15 +57,16 @@ export default function PaginaPlantillasDl() {
     if (!r.isConfirmed) return;
     try { toast('ok', (await enviar<{ msg: string }>('eliminar_plantilla', { id: x.id })).msg); recargar(); } catch (e) { toast('error', (e as Error).message); }
   };
-  const editar = (id: number) => void unaPl(id).then((p) => { setForm({ p }); setSp({ editar: String(id) }, { replace: true }); window.scrollTo({ top: 0, behavior: 'smooth' }); }).catch((e: Error) => toast('error', e.message));
-  const cerrarForm = () => { setForm(null); setSp({}, { replace: true }); };
+  const editar = (id: number) => void unaPl(id).then((p) => { setForm({ p }); setSp((u) => { u.set('editar', String(id)); return u; }, { replace: true }); window.scrollTo({ top: 0, behavior: 'smooth' }); }).catch((e: Error) => toast('error', e.message));
+  const cerrarForm = () => { setForm(null); setSp((u) => { u.delete('editar'); return u; }, { replace: true }); };
   const verPl = (id: number) => void unaPl(id).then((p) => setPrev({ contenido: p.html, nombre: p.nombre, desc: p.descripcion, puntos: p.puntos })).catch((e: Error) => toast('error', e.message));
   return (
-    <div className="ck-page dlpl">
-      <header className="ck-header"><div><h1 className="ck-title"><span className="ck-title__ico"><Icono n="file-signature" /></span> Plantillas de documentos legales</h1>
-        <p className="ck-sub">Define el contenido de cada documento. Usa los tags <code>{'{{nombre}}'}</code>, <code>{'{{cedula}}'}</code>, etc. para variables dinámicas.</p></div>
-        <AccionesCabecera celular={[{ ico: 'arrow-left', txt: 'Volver', href: '/medico-legales' }]}><Link to="/medico-legales" className="ck-btn ck-btn--ghost"><Icono n="arrow-left" /> Volver</Link>
-          <Boton variante="primary" icono="plus" onClick={() => { setForm({ p: null }); window.scrollTo({ top: 0, behavior: 'smooth' }); }}>Nueva plantilla</Boton></AccionesCabecera></header>
+    // doc-2b (Carlos, 18-dic-2026): vive en Plantillas › Médico-legales; el encabezado de la página lo pone Plantillas
+    <div className="dlpl flex flex-col gap-6">
+      <header className="flex flex-wrap items-end justify-between gap-4">
+        <div className="pl-sec__cab min-w-0"><h2>Plantillas médico-legales</h2>
+          <p>El contenido de cada documento que el paciente lee y firma. Usa los tags <code>{'{{nombre}}'}</code>, <code>{'{{cedula}}'}</code>, etc. para variables dinámicas.</p></div>
+        <Boton variante="primary" icono="plus" onClick={() => { setForm({ p: null }); window.scrollTo({ top: 0, behavior: 'smooth' }); }}>Nueva plantilla</Boton></header>
       {form && datos && <Formulario key={form.p?.id ?? 'nueva'} p={form.p} cfg={datos.cfg} cerrar={cerrarForm} guardado={() => { cerrarForm(); recargar(); }} previsualizar={setPrev} />}
       <section className="ck-card dlpl-lista"><div className="ck-tools"><span className="ck-count"><b>{lista.length}</b> plantilla(s) registrada(s)</span></div>
         {error && !datos ? <div className="ck-empty ck-empty--err"><div className="ck-empty__t">{String(error)}</div></div> : !datos ? <div className="eco-esqueleto" aria-busy="true"><i /><i /><i /></div>
