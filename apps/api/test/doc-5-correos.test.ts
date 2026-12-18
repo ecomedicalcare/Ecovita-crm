@@ -26,7 +26,7 @@ describe('doc-5a · correos', () => {
 
   it('cada sección sigue el permiso de su módulo', async () => {
     expect(seccionesPermitidas(soloCert)).toEqual(['certificados']);
-    expect(seccionesPermitidas(quien([], 'superadmin'))).toEqual(['certificados', 'recetas', 'facturas']);
+    expect(seccionesPermitidas(quien([], 'superadmin'))).toEqual(['certificados', 'recetas', 'facturas', 'agenda', 'legales']);
     await expect(guardar(soloCert, { clave: 'factura', contenido }, P)).rejects.toMatchObject({ status: 403 });
     await expect(guardar(soloCert, { clave: 'otro', contenido }, P)).rejects.toMatchObject({ status: 422 });
   });

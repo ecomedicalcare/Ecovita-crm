@@ -4,10 +4,12 @@
  */
 import { PAGINA_DOC_BASE, type Bloque, type EnLinea, type Marcas, type PlantillaDoc } from './documento-bloques.js';
 
-export type GrupoDato = 'paciente' | 'medico' | 'documento' | 'clinica' | 'envio';
+export type GrupoDato = 'paciente' | 'medico' | 'documento' | 'clinica' | 'envio' | 'cita';
 export type CampoDato = { campo: string; etiqueta: string; ejemplo: string };
 
-export const GRUPOS_DATO: Record<GrupoDato, string> = { paciente: 'Paciente', medico: 'Médico', documento: 'Documento', clinica: 'Clínica', envio: 'Envío' };
+export const GRUPOS_DATO: Record<GrupoDato, string> = { paciente: 'Paciente', medico: 'Médico', documento: 'Documento', clinica: 'Clínica', envio: 'Envío', cita: 'Cita' };
+/** Grupos que solo ofrecen los correos al paciente (el diseñador de documentos no los muestra). */
+export const SOLO_CORREO: GrupoDato[] = ['envio', 'cita'];
 
 /** Catálogo de Datos con su ejemplo ficticio (nunca datos de un paciente real). */
 export const CAMPOS_DATO: CampoDato[] = [
@@ -43,6 +45,15 @@ export const CAMPOS_DATO: CampoDato[] = [
   { campo: 'envio.cliente', etiqueta: 'Cliente', ejemplo: 'Ana María Ejemplo Prueba' },
   { campo: 'envio.total', etiqueta: 'Total', ejemplo: 'RD$ 1,250.00' },
   { campo: 'envio.destino', etiqueta: 'País de destino', ejemplo: 'España' },
+  // doc-5b: avisos de la Agenda
+  { campo: 'cita.fecha', etiqueta: 'Fecha de la cita', ejemplo: 'lunes, 21 de diciembre de 2026' },
+  { campo: 'cita.fecha_corta', etiqueta: 'Fecha corta', ejemplo: '21/12/2026' },
+  { campo: 'cita.hora', etiqueta: 'Hora', ejemplo: '9:30 AM' },
+  { campo: 'cita.estudio', etiqueta: 'Estudio o servicio', ejemplo: 'Consulta general' },
+  { campo: 'cita.medico', etiqueta: 'Médico de la cita', ejemplo: 'Dr. Juan Ficticio' },
+  { campo: 'cita.etiqueta', etiqueta: 'Nombre del recordatorio', ejemplo: 'Recordatorio de mañana' },
+  { campo: 'cita.fecha_anterior', etiqueta: 'Fecha anterior', ejemplo: 'viernes, 18 de diciembre de 2026' },
+  { campo: 'cita.hora_anterior', etiqueta: 'Hora anterior', ejemplo: '3:00 PM' },
 ];
 
 export const grupoDe = (campo: string) => campo.split('.')[0] as GrupoDato;

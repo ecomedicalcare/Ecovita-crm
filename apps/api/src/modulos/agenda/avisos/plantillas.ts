@@ -11,14 +11,14 @@ export type TipoCorreo = 'confirmacion' | 'cancelacion' | 'recordatorio' | 'agra
 export type TipoSms = 'confirmada' | 'cancelada' | 'completada';
 export interface CitaAviso { id: number; nombre: string; email: string | null; telefono: string | null; estudio: string; fecha: string /* 'AAAA-MM-DD HH:MM:SS' en RD */ }
 
-const BASE: Record<TipoCorreo, { icono: string; texto: string; asunto: string; cuerpo: string }> = {
+export const BASE: Record<TipoCorreo, { icono: string; texto: string; asunto: string; cuerpo: string }> = {
   confirmacion: { icono: '✅', texto: 'Cita Confirmada', asunto: 'confirm_email_subject', cuerpo: 'confirm_email_template' },
   cancelacion: { icono: '❌', texto: 'Cita Cancelada', asunto: 'cancel_email_subject', cuerpo: 'cancel_email_template' },
   recordatorio: { icono: '⏰', texto: 'Recordatorio de Cita', asunto: 'reminder_email_subject', cuerpo: 'reminder_email_template' },
   agradecimiento: { icono: '💌', texto: '¡Gracias por su visita!', asunto: 'thank_you_email_subject', cuerpo: 'thank_you_email_template' },
   no_show: { icono: '', texto: 'Le esperamos cuando usted lo desee', asunto: 'noshow_email_subject', cuerpo: 'noshow_email_template' },
 };
-const SMS: Record<TipoSms, [string, string]> = {
+export const SMS: Record<TipoSms, [string, string]> = {
   confirmada: ['sms_confirm_template', 'Hola {nombre}, su cita en {clinica} para {estudio} el {fecha} a las {hora} ha sido CONFIRMADA.'],
   cancelada: ['sms_cancel_template', 'Hola {nombre}, lamentamos informarle que su cita del {fecha} fue CANCELADA. Para reagendar, contáctenos.'],
   completada: ['sms_complete_template', 'Hola {nombre}, gracias por su visita a {clinica} el {fecha}. ¡Esperamos verle pronto!'],

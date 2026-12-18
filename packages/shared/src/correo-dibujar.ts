@@ -66,15 +66,15 @@ export interface CorreoDibujado { asunto: string; html: string; texto: string; w
 /** Dibuja el correo completo con sus datos: asunto, HTML, texto, WhatsApp y SMS. */
 export function dibujarCorreo(def: DefCorreo, c: CorreoPlantilla, d: DatosCorreo, o: OpcionesCorreo): CorreoDibujado {
   const acento = /^#[0-9a-f]{6}$/i.test(o.acento ?? '') ? o.acento! : '#0f766e';
-  const m = o.marca, url = d[def.boton.enlace] ?? '';
+  const m = o.marca, url = def.boton ? d[def.boton.enlace] ?? '' : '', btn = def.boton?.texto ?? '';
   const cuerpo = c.cuerpo.map((b) => bloqueHtml(b, d, acento)).join('');
-  const boton = c.boton && esUrl(url)
+  const boton = c.boton && btn && esUrl(url)
     ? `<table role="presentation" cellpadding="0" cellspacing="0" style="margin:8px auto 4px"><tr><td style="border-radius:999px;background:${acento}">
-<a href="${esc(url)}" style="display:inline-block;padding:13px 26px;border-radius:999px;background:${acento};color:#ffffff;font:700 15px Arial,Helvetica,sans-serif;text-decoration:none">${esc(def.boton.texto)}</a></td></tr></table>` : '';
+<a href="${esc(url)}" style="display:inline-block;padding:13px 26px;border-radius:999px;background:${acento};color:#ffffff;font:700 15px Arial,Helvetica,sans-serif;text-decoration:none">${esc(btn)}</a></td></tr></table>` : '';
   const logo = m.logo && esUrl(m.logo)
     ? `<td style="padding:0 12px 0 0;vertical-align:middle"><img src="${esc(m.logo)}" alt="" width="44" height="44" style="display:block;width:44px;height:44px;object-fit:contain;border-radius:10px;background:#ffffff;border:1px solid #e2e8f0"></td>` : '';
   const pie = [m.clinica, m.telefono, m.direccion].filter(Boolean).map(esc).join(' · ');
-  const texto = correoTexto(c.cuerpo, d) + (c.boton && esUrl(url) ? `\n\n${def.boton.texto}: ${url}` : '');
+  const texto = correoTexto(c.cuerpo, d) + (c.boton && btn && esUrl(url) ? `\n\n${btn}: ${url}` : '');
   const html = `<!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="color-scheme" content="light only"><meta name="supported-color-schemes" content="light only"><title>${esc(asuntoTexto(c.asunto, d))}</title></head>
 <body style="margin:0;padding:0;background:#f1f5f9;font-family:Arial,Helvetica,sans-serif;color:#1e293b">
@@ -85,5 +85,5 @@ export function dibujarCorreo(def: DefCorreo, c: CorreoPlantilla, d: DatosCorreo
 <div style="height:4px;width:48px;border-radius:2px;background:${acento};margin:0 0 20px"></div>${cuerpo}${boton}</td></tr>
 <tr><td style="padding:16px 8px 0;font-size:12px;line-height:1.5;color:#64748b;text-align:center">${pie}<br>Correo enviado automáticamente. Por favor no responda a esta dirección.</td></tr>
 </table></td></tr></table></body></html>`;
-  return { asunto: asuntoTexto(c.asunto, d), html, texto, whatsapp: correoTexto(c.whatsapp, d), sms: def.sms ? correoTexto(c.sms, d) : '' };
+  return { asunto: asuntoTexto(c.asunto, d), html, texto, whatsapp: def.whatsapp === false ? '' : correoTexto(c.whatsapp, d), sms: def.sms ? correoTexto(c.sms, d) : '' };
 }

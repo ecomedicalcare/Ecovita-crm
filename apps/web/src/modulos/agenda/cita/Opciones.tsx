@@ -5,7 +5,7 @@ import { CampoArea } from '@/components/ecognia/Campos';
 import { Opcional } from './Opcional';
 import { Repetir, reglaTxt, type Regla } from './Repetir';
 import { Seguro } from './Seguro';
-import type { FormCita, Poner } from './estado';
+import { cambioDeHora, type FormCita, type Poner } from './estado';
 
 /**
  * Seguro, repetir y notas y avisos (Carlos, 2-dic-2026): cada uno en su propia tarjeta plegable, con lo elegido a la vista
@@ -30,6 +30,7 @@ export function Opciones({ f, poner, op, editar, dur, recursos, regla, ponerRegl
     !editar && f.confirmar && 'Confirmada',
     !editar && f.enviar_whatsapp && 'WhatsApp',
     !editar && f.enviar_email && f.email.trim() && 'Correo',
+    editar && cambioDeHora(f) && f.avisar_cambio && 'Avisar del cambio',
     !editar && f.lista_espera && 'Lista de espera',
     f.notas.trim() && 'Con nota',
   ].filter(Boolean) as string[];
@@ -69,6 +70,15 @@ export function Opciones({ f, poner, op, editar, dur, recursos, regla, ponerRegl
               marcado={f.enviar_email && !!f.email.trim()}
               deshabilitado={!f.email.trim()}
               onCambiar={(v) => poner('enviar_email', v)}
+            />
+          )}
+          {editar && cambioDeHora(f) && (
+            // doc-5b: el aviso «Cambio de cita» (Plantillas › Correos › Agenda), marcado de entrada
+            <Opcional
+              etiqueta="Avisar al paciente del cambio"
+              detalle="Correo, y SMS o WhatsApp si están activos"
+              marcado={f.avisar_cambio}
+              onCambiar={(v) => poner('avisar_cambio', v)}
             />
           )}
           {!editar && (

@@ -2,7 +2,8 @@ import { HORA_OCUPADA, MiCitaAccionSchema } from '@ecovita/shared';
 import { HttpError } from '@/lib/http';
 import { ej, tx, type Cliente } from '@/lib/pg';
 import { registrarLog } from '../../perfil/registro';
-import { avisarCreacion, avisarEstado } from '../avisos/disparos';
+import { avisarCambio } from '../avisos/cambio';
+import { avisarEstado } from '../avisos/disparos';
 import { fechaCorta, horaCorta } from '../avisos/plantillas';
 import { candadoDia, conflicto, revisarHorario } from '../disponibilidad';
 import { idDeToken } from './enlace';
@@ -114,7 +115,7 @@ async function cambiar(id: number, fecha: string, hora: string, ip: string, ua: 
   );
   void (async () => {
     try {
-      await avisarCreacion(id, { email: true, whatsapp: false });
+      await avisarCambio(id, f.inicio); // doc-5b: la plantilla Cambio de cita (antes: la confirmación)
       await avisarAdmin(
         id,
         `🔁 Cita cambiada por el paciente — ${f.nombre}`,

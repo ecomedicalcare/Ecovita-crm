@@ -1,7 +1,7 @@
 import type { ReactNode } from 'react';
 import { useEditorState, type Editor } from '@tiptap/react';
 import { AlignCenter, AlignJustify, AlignLeft, AlignRight, Bold, Braces, Italic, List, ListOrdered, PaintBucket, Palette, Plus, Redo2, Strikethrough, Type, Underline, Undo2 } from 'lucide-react';
-import { CAMPOS_DATO, GRUPOS_DATO, PIEZAS_SISTEMA, grupoDe, type PiezaSistema } from '@ecovita/shared';
+import { CAMPOS_DATO, GRUPOS_DATO, PIEZAS_SISTEMA, SOLO_CORREO, grupoDe, type PiezaSistema } from '@ecovita/shared';
 import { Boton } from '../Boton';
 import { abrirMenu, type ItemMenu } from '../Menu';
 
@@ -53,7 +53,7 @@ export function BarraDocumento({ editor, modo = 'completo', datos, piezas = [], 
   ]);
   const color = (e: React.MouseEvent<HTMLButtonElement>) => menu(e, COLORES.map(([txt, v]) => ({ txt, ico: 'palette', fn: () => (v ? c().setColor(v).run() : c().unsetColor().run()) })));
   const fondoZona = (e: React.MouseEvent<HTMLButtonElement>) => fondo && menu(e, FONDOS.map(([txt, v]) => ({ txt: (fondo.valor ?? null) === v ? `${txt} · actual` : txt, ico: 'palette', fn: () => fondo.poner(v) })));
-  const dato = (e: React.MouseEvent<HTMLButtonElement>) => menu(e, CAMPOS_DATO.filter((d) => (datos ? datos.includes(d.campo) : grupoDe(d.campo) !== 'envio')).map((d) => ({
+  const dato = (e: React.MouseEvent<HTMLButtonElement>) => menu(e, CAMPOS_DATO.filter((d) => (datos ? datos.includes(d.campo) : !SOLO_CORREO.includes(grupoDe(d.campo)))).map((d) => ({
     txt: `${GRUPOS_DATO[grupoDe(d.campo)]} · ${d.etiqueta}`, fn: () => c().insertContent({ type: 'dato', attrs: { campo: d.campo } }).run(),
   })));
   const bloque = (e: React.MouseEvent<HTMLButtonElement>) => {

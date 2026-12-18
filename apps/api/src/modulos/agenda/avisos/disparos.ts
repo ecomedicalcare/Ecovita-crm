@@ -3,6 +3,7 @@ import type { Peticion } from '../../acceso/registro';
 import { cfg, cfgBool, cfgTexto } from '../../acceso/config';
 import { err, exigir, log, puede, type Quien } from '../comun';
 import { correo, registrar, sms, whatsapp, type Resultado } from './canales';
+import { CLAVE_SMS, publicadoCita } from './conPlantilla';
 import { plantillaCorreo, plantillaSms, varsWhatsapp, type CitaAviso, type TipoCorreo, type TipoSms } from './plantillas';
 
 /**
@@ -23,20 +24,23 @@ export async function datosCita(id: number): Promise<(CitaAviso & { medico: stri
 
 export async function porCorreo(tipo: TipoCorreo, c: CitaAviso, etiqueta = ''): Promise<Resultado> {
   if (!c.email) return { ok: false, error: 'La cita no tiene correo' };
-  const p = await plantillaCorreo(tipo, c, etiqueta);
+  // doc-5b: la plantilla publicada en Plantillas › Correos; sin ella, el texto de Notificaciones
+  const p = (await publicadoCita(tipo, c, { etiqueta })) ?? (await plantillaCorreo(tipo, c, etiqueta));
   const r = await correo(c.email, c.nombre, p.asunto, p.html, p.texto);
   await registrar(c.id, tipo, 'email', { mensaje: p.asunto, ok: r.ok, error: r.error });
   return r;
 }
 export async function porSms(tipo: TipoSms, c: CitaAviso, registroTipo: string = tipo): Promise<Resultado> {
   if (!c.telefono) return { ok: false, error: 'La cita no tiene teléfono' };
-  const m = await plantillaSms(tipo, c);
+  const m = (await publicadoCita(CLAVE_SMS[tipo], c))?.sms || (await plantillaSms(tipo, c));
   const r = await sms(c.telefono, m);
   await registrar(c.id, registroTipo, 'sms', { telefono: c.telefono, mensaje: m, ok: r.ok, error: r.error, proveedor: r.proveedor });
   return r;
 }
-export const porWhatsapp = (c: CitaAviso & { medico?: string }, tipo = 'recordatorio') =>
-  c.telefono ? whatsapp(c.id, c.telefono, varsWhatsapp(c, c.medico), tipo) : Promise.resolve({ ok: false, error: 'La cita no tiene teléfono' } as Resultado);
+export async function porWhatsapp(c: CitaAviso & { medico?: string }, tipo: 'confirmacion' | 'recordatorio' = 'recordatorio'): Promise<Resultado> {
+  if (!c.telefono) return { ok: false, error: 'La cita no tiene teléfono' };
+  return whatsapp(c.id, c.telefono, varsWhatsapp(c, c.medico), tipo, undefined, (await publicadoCita(tipo, c))?.whatsapp || undefined);
+}
 
 /** Al crear la cita: confirmación por correo y/o WhatsApp (si se marcaron) y SMS si está activo en Configuración. */
 export async function avisarCreacion(id: number, o: { email: boolean; whatsapp: boolean }): Promise<{ hechos: string[]; fallos: string[] }> {

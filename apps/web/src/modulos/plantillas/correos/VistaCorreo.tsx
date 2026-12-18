@@ -83,11 +83,11 @@ export function VistaCorreo({
         />
         {contenido.adjunto && (
           <p className="m-0 flex items-center gap-2 text-sm text-muted-foreground">
-            <Icono n="paperclip" /> Lleva el PDF adjunto.
+            <Icono n="paperclip" /> {def.adjunto === 'siempre' ? 'Lleva el PDF adjunto siempre.' : 'Lleva el PDF adjunto.'}
           </p>
         )}
       </div>
-      <Mensaje titulo="WhatsApp" icono="message-circle" texto={c.whatsapp} />
+      {def.whatsapp !== false && <Mensaje titulo="WhatsApp" icono="message-circle" texto={c.whatsapp} />}
       {def.sms && <Mensaje titulo="SMS" icono="smartphone" texto={c.sms} limite={160} />}
     </div>
   );
