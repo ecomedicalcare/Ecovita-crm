@@ -4,12 +4,12 @@
  */
 import { PAGINA_DOC_BASE, type Bloque, type EnLinea, type Marcas, type PlantillaDoc } from './documento-bloques.js';
 
-export type GrupoDato = 'paciente' | 'medico' | 'documento' | 'clinica' | 'envio' | 'cita';
+export type GrupoDato = 'paciente' | 'medico' | 'documento' | 'clinica' | 'envio' | 'cita' | 'estudio';
 export type CampoDato = { campo: string; etiqueta: string; ejemplo: string };
 
-export const GRUPOS_DATO: Record<GrupoDato, string> = { paciente: 'Paciente', medico: 'Médico', documento: 'Documento', clinica: 'Clínica', envio: 'Envío', cita: 'Cita' };
+export const GRUPOS_DATO: Record<GrupoDato, string> = { paciente: 'Paciente', medico: 'Médico', documento: 'Documento', clinica: 'Clínica', envio: 'Envío', cita: 'Cita', estudio: 'Estudio' };
 /** Grupos que solo ofrecen los correos al paciente (el diseñador de documentos no los muestra). */
-export const SOLO_CORREO: GrupoDato[] = ['envio', 'cita'];
+export const SOLO_CORREO: GrupoDato[] = ['envio', 'cita', 'estudio'];
 
 /** Catálogo de Datos con su ejemplo ficticio (nunca datos de un paciente real). */
 export const CAMPOS_DATO: CampoDato[] = [
@@ -18,6 +18,7 @@ export const CAMPOS_DATO: CampoDato[] = [
   { campo: 'paciente.tratamiento', etiqueta: 'Tratamiento (el señor, la niña…)', ejemplo: 'la señora' },
   { campo: 'paciente.letra', etiqueta: 'Letra de género (o / a)', ejemplo: 'a' },
   { campo: 'paciente.primer_nombre', etiqueta: 'Primer nombre', ejemplo: 'Ana' },
+  { campo: 'paciente.apellido', etiqueta: 'Apellido', ejemplo: 'Ejemplo Prueba' },
   { campo: 'paciente.cedula', etiqueta: 'Cédula o pasaporte', ejemplo: '000-0000000-0' },
   { campo: 'paciente.edad', etiqueta: 'Edad', ejemplo: '34 años' },
   { campo: 'paciente.sexo', etiqueta: 'Sexo', ejemplo: 'Femenino' },
@@ -54,6 +55,11 @@ export const CAMPOS_DATO: CampoDato[] = [
   { campo: 'cita.etiqueta', etiqueta: 'Nombre del recordatorio', ejemplo: 'Recordatorio de mañana' },
   { campo: 'cita.fecha_anterior', etiqueta: 'Fecha anterior', ejemplo: 'viernes, 18 de diciembre de 2026' },
   { campo: 'cita.hora_anterior', etiqueta: 'Hora anterior', ejemplo: '3:00 PM' },
+  // doc-5c: informes de PACS (con varios estudios en un envío, cada Dato los junta: «A y B»)
+  { campo: 'estudio.numero', etiqueta: 'Número del estudio', ejemplo: 'PACS-2026-000124' },
+  { campo: 'estudio.tipo', etiqueta: 'Tipo de estudio', ejemplo: 'Sonografía abdominal' },
+  { campo: 'estudio.modalidad', etiqueta: 'Modalidad', ejemplo: 'ECO' },
+  { campo: 'estudio.lista', etiqueta: 'Lista de estudios', ejemplo: '• Sonografía abdominal (PACS-2026-000124)\n• Radiografía de tórax (PACS-2026-000125)' },
 ];
 
 export const grupoDe = (campo: string) => campo.split('.')[0] as GrupoDato;

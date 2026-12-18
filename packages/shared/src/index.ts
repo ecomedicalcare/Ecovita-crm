@@ -147,3 +147,4 @@ export * from './documento-marcadores.js';
 export * from './correo-plantillas.js';
 export * from './correo-dibujar.js';
 export * from './correo-agenda.js';
+export * from './correo-clinico.js';

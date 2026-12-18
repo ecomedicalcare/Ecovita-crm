@@ -2,6 +2,7 @@ import { PACS_ASUNTO0, PACS_CUERPO0, type DatosEnvioPacs } from '@ecovita/shared
 import { sel, uno } from '@/lib/pg';
 import { cfgBool, cfgTexto } from '../../acceso/config';
 import { err, exigir, id as idDe, puede, s, type Quien } from '../comun';
+import { textoModal } from '../../correos-motor/modal';
 
 /**
  * Lo que necesita el modal «Enviar al paciente»: correo y teléfono del paciente (siempre precargados: el CRM los dejaba
@@ -35,7 +36,19 @@ export async function firmados(where: string, p: Record<string, unknown>) {
     collages: cols.filter((c) => Number(c.e) === Number(e.id)).map((c) => ({ id: Number(c.id), nombre: s(c.n), bytes: Number(c.b) })) }));
 }
 
+type Est = { numero: string; tipo: string; modalidad: string };
+/** Las variables del correo de hoy y los Datos de Plantillas › Correos (doc-5c) para un paciente y sus estudios. */
+export function varsPacs(pac: { nombre: string; apellido: string }, estudios: Est[], centro: string): Record<string, string> {
+  return { nombre: pac.nombre, apellido: pac.apellido, numero_estudio: y(estudios.map((x) => x.numero)), tipo_estudio: y([...new Set(estudios.map((x) => x.tipo))]),
+    modalidad: y([...new Set(estudios.map((x) => x.modalidad))]), centro, lista: estudios.map((x) => `• ${x.tipo || x.modalidad} (${x.numero})`).join('\n'),
+    'paciente.nombre': `${pac.nombre} ${pac.apellido}`.trim() };
+}
+/** doc-5c (C3): con un estudio sale «Informe listo»; con varios, «Varios informes». */
+export const clavePacs = (n: number): 'pacs_informes' | 'pacs_informe' => (n > 1 ? 'pacs_informes' : 'pacs_informe');
+
 export async function plantillaCorreo(vars: Record<string, string>, varios = false) {
+  const pub = await textoModal(clavePacs(varios ? 2 : 1), vars); // doc-5c (C2): con plantilla publicada, su texto llena el modal
+  if (pub) return { asunto: pub.asunto, cuerpo: pub.cuerpo };
   const a = (await cfgTexto('pacs_informe_email_subject', ASUNTO0)) || ASUNTO0, c = (await cfgTexto('pacs_informe_email_template', CUERPO0)) || CUERPO0;
   return { asunto: rellenar(varios && a === ASUNTO0 ? ASUNTO_N : a, vars), cuerpo: rellenar(varios && c === CUERPO0 ? CUERPO_N : c, vars) };
 }
@@ -50,8 +63,7 @@ export async function datosEnvio(q: Quien, estudio: unknown): Promise<DatosEnvio
   const estudios = [...mismos.filter((x) => x.id === Number(e.id)), ...mismos.filter((x) => x.id !== Number(e.id))].map(({ pid: _p, ...x }) => x);
   if (!estudios.some((x) => x.id === Number(e.id))) throw err('Solo se envían estudios con el informe firmado.', 409, 'sin_firmar');
   const centro = await cfgTexto('clinic_name', 'Ecognia');
-  const t = await plantillaCorreo({ nombre: s(e.nombre), apellido: s(e.ap), numero_estudio: y(estudios.map((x) => x.numero)), tipo_estudio: y([...new Set(estudios.map((x) => x.tipo))]),
-    modalidad: y([...new Set(estudios.map((x) => x.modalidad))]), centro, lista: estudios.map((x) => `• ${x.tipo || x.modalidad} (${x.numero})`).join('\n') }, estudios.length > 1);
+  const t = await plantillaCorreo(varsPacs({ nombre: s(e.nombre), apellido: s(e.ap) }, estudios, centro), estudios.length > 1);
   return { paciente: { id: Number(e.pid), nombre: s(e.nombre), apellido: s(e.ap), email: s(e.email), telefono: s(e.tel) }, estudios, ...t,
     whatsappApi: !!(await cfgTexto('whatsapp_api_token')).trim() && !!(await cfgTexto('whatsapp_phone_number_id')).trim(),
     adjuntarCollages: await cfgBool('pacs_adjuntar_collage_default', false), maxMb: MAX_MB };

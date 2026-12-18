@@ -11,6 +11,7 @@ import { firmaMedico, leerForm } from '@/modulos/evaluaciones/form';
 import { guardar } from '@/modulos/evaluaciones/guardar';
 import { ponerSubcategoria, subcategoriasEval } from '@/modulos/evaluaciones/agenda';
 import { pdfCtx, pdfLog } from '@/modulos/evaluaciones/pdf';
+import { textoCorreoEval } from '@/modulos/evaluaciones/correo';
 import { correoPaciente, enviarEmpresa, idsZip, previaEmpresas, whatsappPaciente, zipLog } from '@/modulos/evaluaciones/envios';
 import { eliminar as quitarArchivo, listar as archivos, subir, ver as verArchivo } from '@/modulos/evaluaciones/archivos';
 import { estadoIa, extraerIa, extraerLocal, ponerIa } from '@/modulos/evaluaciones/extraer';
@@ -37,6 +38,7 @@ export const GET = conAuth<P>('puede_ver_evaluaciones', async (req, ctx, { accio
     cie10: () => cie10Eval(s.get('q') ?? ''),
     historial: () => historial(Number(s.get('id')) || 0, (s.get('sec') ?? '').replace(/[^a-z]/g, '').slice(0, 20)),
     subcategorias: () => subcategoriasEval(q),
+    texto_correo: () => textoCorreoEval(Number(s.get('id')) || 0, new URL(req.url).origin),
     linea_tiempo: () => lineaTiempo(Number(s.get('paciente_id')) || 0, Number(s.get('eval_id')) || 0),
   };
   // El archivo sale tal cual (no JSON), con sesión, permiso y bitácora; nunca por URL pública
@@ -64,7 +66,7 @@ export const POST = conAuth<P>('puede_ver_evaluaciones', async (req, ctx, { acci
     quitar_archivo: () => quitarArchivo(q, Number(i.id) || 0, p),
     extraer: () => extraerLocal(q, Number(i.id) || 0, p),
     pdf_log: () => pdfLog(q, i, p),
-    enviar_correo: () => correoPaciente(q, i, p),
+    enviar_correo: () => correoPaciente(q, i, p, new URL(req.url).origin),
     enviar_whatsapp: () => whatsappPaciente(q, i, p, new URL(req.url).origin),
     zip_ids: () => idsZip(q, i),
     zip_log: () => zipLog(q, i, p),

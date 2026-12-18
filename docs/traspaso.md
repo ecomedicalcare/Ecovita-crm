@@ -210,6 +210,14 @@ tokens releídos) gasta mucho más que el trabajo nuevo. Reglas:
 
 ## 6. Dónde quedamos (18-dic-2026)
 
+> **doc-5c · Correos de PACS y Evaluaciones (18-dic, en `modulo/doc-5c`).** Plantillas › Correos suma **PACS** (Informe
+> listo y Varios informes; `puede_cfg_pacs`) y **Evaluaciones** (`puede_cfg_evaluaciones`). La ventana «Enviar al
+> paciente» de los dos abre con el texto de la plantilla publicada ya lleno: si no se toca sale su diseño, si se cambia
+> sale lo escrito con el mismo diseño (`correos-motor/modal.ts`). En PACS los enlaces de verificación van fijos debajo del
+> mensaje (`anexoPacs`); la evaluación tiene el botón «Verificar mi evaluación» apagado de inicio; el WhatsApp se edita y
+> el enlace va al final. Configuración › PACS enlaza a Plantillas › Correos. Datos `estudio.*` y `paciente.apellido`. Sin
+> migración (la siguiente sigue siendo la **127**). **doc-5 queda completo. Sigue qr-1.**
+
 > **doc-5b · Correos de la Agenda y médico-legal (18-dic, en `modulo/doc-5b`).** Plantillas › Correos suma **Agenda**
 > (Confirmación, Recordatorio, Cambio de cita, Cancelación, Gracias, No asistió; permiso `puede_cfg_notificaciones`) y
 > **Médico-legales** (`puede_gestionar_plantillas_doc`, PDF siempre adjunto, sin WA ni SMS). Cada correo de la Agenda
@@ -935,7 +943,7 @@ abiertos, y continúa donde quedó». Con eso basta: la rama y el PR guardan el 
   El editor pesa 155 KB gzip aparte (el inicio sigue en 296 KB). Pendiente para doc-2: partir solo en hojas cuando el
   texto no cabe (hoy se usa «Salto de página»), logo y firma reales, y pasar Certificados al motor. doc-1 fusionado (#476). **doc-2 hecho** en `modulo/doc-2` (PR con fusión
   automática): F1–F6 y los cambios del 18-dic (`docs/propuesta-doc2.md` §Hecho); migración **125**, la siguiente es la
-  **126**. doc-5a (#478) fusionado; **doc-5b** en PR (`modulo/doc-5b`). Sigue **doc-5c**.
+  **126**. doc-5a (#478) y doc-5b (#479) fusionados; **doc-5c** en PR (`modulo/doc-5c`). Sigue **qr-1**.
 - **Para la otra cuenta (17-dic, esta cuenta la deja libre):** no hay ramas ni PR abiertos de esta cuenta; `main` tiene
   todo hasta hon-4c1 (#466). Toca **hon-4c2** (ver «Dónde quedamos»): rama nueva `modulo/hon-4c2` desde `main`.
   Esperan respuesta de Carlos (no tocar sin su visto bueno):
