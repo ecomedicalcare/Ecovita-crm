@@ -20,9 +20,14 @@ async function dispositivo(empleado: number, llave: string | null): Promise<Disp
     ORDER BY (estado = 'aprobado') DESC, id DESC LIMIT 1`, { e: empleado, h: huellaDe(llave) })) ?? null;
 }
 
+/** Las sedes donde se puede marcar: la del turno o, sin sede asignada, cualquiera con ubicación. */
+const sedesConUbicacion = (asignada: number | null | undefined) => sel<{ id: number; nombre: string; lat: number; lng: number; radio_m: number }>(
+  `SELECT id::int, nombre, lat::float8 AS lat, lng::float8 AS lng, radio_m
+    FROM finanzas.sucursales WHERE deleted_at IS NULL AND activo AND lat IS NOT NULL AND lng IS NOT NULL ${asignada ? 'AND id = :s' : ''}`, { s: asignada ?? 0 });
+
 export async function miPonche(q: Quien, llave: string | null): Promise<MiPonche> {
   const e = await empleadoDe(q.uid);
-  if (!e) return { empleado: null, sede: null, turno: null, hoy: null, permitidas: [], marcas: [], dispositivo: 'nuevo', ajustes: [], pin: false };
+  if (!e) return { empleado: null, sede: null, turno: null, hoy: null, permitidas: [], marcas: [], dispositivo: 'nuevo', ajustes: [], pin: false, sin_ubicacion: false };
   const { fecha } = ahoraRD();
   const [[a], d, marcas, ajustes, pin] = await Promise.all([asignaciones(fecha, e.id), dispositivo(e.id, llave),
     sel<MiPonche['marcas'][number]>(`SELECT id::int, tipo, to_char(hora AT TIME ZONE 'America/Santo_Domingo', 'YYYY-MM-DD"T"HH24:MI') AS hora, origen
@@ -30,8 +35,10 @@ export async function miPonche(q: Quien, llave: string | null): Promise<MiPonche
     misAjustes(e.id, q.uid), uno<{ si: boolean }>(`SELECT pin_hash IS NOT NULL AS si FROM nomina.empleados WHERE id = :e`, { e: e.id })]);
   const sede = a?.sucursal_id ? await uno<NonNullable<MiPonche['sede']>>(`SELECT nombre, lat::float8 AS lat, lng::float8 AS lng, radio_m
     FROM finanzas.sucursales WHERE id = :s`, { s: a.sucursal_id }) ?? null : null;
+  // hon-4c2b (BTN-007): sin sede con ubicación no se puede marcar; se avisa antes de tocar el botón
+  const sin_ubicacion = !(await sedesConUbicacion(a?.sucursal_id)).length;
   return {
-    empleado: e, sede, turno: a?.turno ?? null, hoy: jornadaEn(a, fecha), permitidas: permitidas(await ultimaAbierta(e.id, Date.now())), marcas, ajustes, pin: !!pin?.si,
+    empleado: e, sede, turno: a?.turno ?? null, hoy: jornadaEn(a, fecha), permitidas: permitidas(await ultimaAbierta(e.id, Date.now())), marcas, ajustes, pin: !!pin?.si, sin_ubicacion,
     dispositivo: d?.estado === 'aprobado' ? 'aprobado' : d?.estado === 'pendiente' ? 'pendiente' : d?.estado === 'rechazado' ? 'rechazado' : 'nuevo',
   };
 }
@@ -61,8 +68,7 @@ export async function marcar(q: Quien, i: unknown, p: Peticion) {
   if (m.precision_m > PRECISION_MAXIMA_M) throw new HttpError(422, `La ubicación es imprecisa (±${Math.round(m.precision_m)} m): sal a un lugar abierto y vuelve a intentarlo.`, 'precision_m');
   // La sede del turno; sin sede asignada, la más cercana que tenga ubicación
   const [a] = await asignaciones(ahoraRD(new Date(hora)).fecha, e.id);
-  const sedes = await sel<{ id: number; nombre: string; lat: number; lng: number; radio_m: number }>(`SELECT id::int, nombre, lat::float8 AS lat, lng::float8 AS lng, radio_m
-    FROM finanzas.sucursales WHERE deleted_at IS NULL AND activo AND lat IS NOT NULL AND lng IS NOT NULL ${a?.sucursal_id ? 'AND id = :s' : ''}`, { s: a?.sucursal_id ?? 0 });
+  const sedes = await sedesConUbicacion(a?.sucursal_id);
   if (!sedes.length) throw new HttpError(409, 'Tu sede todavía no tiene ubicación para marcar: avísale a RR. HH.', 'sede');
   const sede = sedes.map((s) => ({ ...s, d: distanciaM(m, s) })).sort((x, y) => x.d - y.d)[0]!;
   if (sede.d > sede.radio_m) throw new HttpError(403, `Estás a ${sede.d.toLocaleString('es-DO')} m de ${sede.nombre}: solo se marca dentro de ${sede.radio_m} m.`, 'geocerca');

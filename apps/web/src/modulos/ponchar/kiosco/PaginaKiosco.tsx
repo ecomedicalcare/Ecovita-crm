@@ -9,6 +9,9 @@ import { fotoReducida } from '../sensores';
 import { CLAVE_KIOSCO, datosKiosco, estadoKiosco, guardarSede, marcarKiosco, sedeGuardada } from './api';
 import { TecladoPin } from './TecladoPin';
 
+// hon-4c2b (ESP-hon4c2-004): el kiosco es una tableta en la pared; 48 px de alto también con mouse (regla E5).
+const ALTO = 'h-12';
+
 /**
  * Kiosco de ponche (pon-2b, D5): la tableta de recepción con el permiso «Kiosco de ponche». La persona toca su nombre, pone
  * su PIN, se toma la foto y marca. Sin actividad por un minuto vuelve sola a la lista, y el PIN nunca queda a la vista.
@@ -65,13 +68,13 @@ export function PaginaKiosco() {
       {d && !nombreSede && <section className={cn(BLOQUE, 'gap-6')} aria-label="Sede del kiosco">
         <h2 className={TITULO}><Icono n="map-pin" /> ¿En qué sede está esta tableta?</h2>
         <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
-          {d.sedes.map((s) => <Boton key={s.id} tamano="lg" variante="soft" onClick={() => { guardarSede(s.id); setSede(s.id); }}>{s.nombre}</Boton>)}
+          {d.sedes.map((s) => <Boton key={s.id} tamano="lg" variante="soft" className={ALTO} onClick={() => { guardarSede(s.id); setSede(s.id); }}>{s.nombre}</Boton>)}
         </div>
       </section>}
       {d && nombreSede && !quien && <section className={cn(BLOQUE, 'gap-6')} aria-label="¿Quién marca?">
         <input className="ck-input" type="search" placeholder="Busca tu nombre" aria-label="Busca tu nombre" value={q} onChange={(e) => setQ(e.target.value)} />
         {lista.length ? <div className="grid grid-cols-1 gap-2 sm:grid-cols-2 lg:grid-cols-3">
-          {lista.map((p) => <Boton key={p.id} tamano="lg" variante="soft" icono="user-round" className="justify-start" onClick={() => setQuien(p)}>{p.nombre}</Boton>)}
+          {lista.map((p) => <Boton key={p.id} tamano="lg" variante="soft" icono="user-round" className={cn(ALTO, 'justify-start')} onClick={() => setQuien(p)}>{p.nombre}</Boton>)}
         </div> : <Vacio icono="users-round" titulo={d.personas.length ? 'Nadie con ese nombre' : 'Nadie tiene PIN todavía'}
           detalle={d.personas.length ? undefined : 'Cada persona pone su PIN en «Ponchar» desde su teléfono.'} />}
       </section>}
@@ -83,10 +86,10 @@ export function PaginaKiosco() {
         {!estado ? <TecladoPin pin={pin} onCambiar={setPin} onListo={(p) => void verificar(p)} ocupado={ocupado} /> : <>
           <input ref={camara} type="file" accept="image/*" capture="user" className="sr-only" tabIndex={-1} aria-hidden="true"
             onChange={(e) => { void tomarFoto(e.target.files?.[0]); e.target.value = ''; }} />
-          <Boton tamano="lg" variante={foto ? 'ghost' : 'primary'} icono={foto ? 'circle-check' : 'camera'} onClick={() => camara.current?.click()}>
+          <Boton tamano="lg" className={ALTO} variante={foto ? 'ghost' : 'primary'} icono={foto ? 'circle-check' : 'camera'} onClick={() => camara.current?.click()}>
             {foto ? 'Foto lista (tocar para repetir)' : 'Tomarme la foto'}</Boton>
           <div className="grid w-full max-w-md grid-cols-1 gap-2">
-            {estado.permitidas.map((t) => <Boton key={t} tamano="lg" variante={foto ? 'primary' : 'soft'} icono={ICONO[t]} disabled={!foto || ocupado}
+            {estado.permitidas.map((t) => <Boton key={t} tamano="lg" className={ALTO} variante={foto && t === estado.permitidas[0] ? 'primary' : 'soft'} icono={ICONO[t]} disabled={!foto || ocupado}
               ocupado={ocupado} onClick={() => void marcar(t)}>Marcar {NOMBRE_MARCA[t].toLowerCase()}</Boton>)}
           </div>
         </>}

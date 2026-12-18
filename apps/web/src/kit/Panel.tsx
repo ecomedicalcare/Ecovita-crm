@@ -1,4 +1,4 @@
-import { useRef, type CSSProperties, type ReactNode } from 'react';
+import { useEffect, useRef, type CSSProperties, type ReactNode } from 'react';
 import { Dialog as D } from 'radix-ui';
 import { useTransicionCapa } from './capas';
 import { Icono } from './Icono';
@@ -26,6 +26,17 @@ interface Props {
 export function Panel({ abierto, onCerrar, antetitulo, iconoAntetitulo, nombre, meta, ancho, acento, pie, className = '', children }: Props) {
   const [montado, visible] = useTransicionCapa(abierto);
   const ref = useRef<HTMLElement>(null);
+  // hon-4c2b (BTN-hon4c2-003): al montarse el aside todavía es «invisible» y el navegador no enfoca nada dentro; el foco
+  // entra cuando ya está visible (si quien lo abrió no lo puso ya en otro control del panel).
+  useEffect(() => {
+    if (!visible) return;
+    const id = requestAnimationFrame(() => {
+      const el = ref.current;
+      if (!el || el.contains(document.activeElement)) return;
+      (el.querySelector<HTMLElement>('[data-autofocus]') ?? el.querySelector<HTMLElement>('.ck-iconbtn'))?.focus({ preventScroll: true });
+    });
+    return () => cancelAnimationFrame(id);
+  }, [visible]);
 
   if (!montado) return null;
   const estilo = acento ? ({ '--ck-acc': acento } as CSSProperties) : undefined;
@@ -39,11 +50,7 @@ export function Panel({ abierto, onCerrar, antetitulo, iconoAntetitulo, nombre, 
           aria-describedby={undefined}
           onPointerDownOutside={(e) => e.preventDefault()}
           onInteractOutside={(e) => e.preventDefault()}
-          onOpenAutoFocus={(e) => {
-            e.preventDefault();
-            const f = ref.current?.querySelector<HTMLElement>('[data-autofocus]') ?? ref.current?.querySelector<HTMLElement>('.ck-iconbtn');
-            f?.focus({ preventScroll: true });
-          }}
+          onOpenAutoFocus={(e) => e.preventDefault()}
         >
           <aside ref={ref} className={`ck-drawer ${ancho ? 'ck-drawer--wide' : ''} ${visible ? 'is-open' : ''} ${className}`} style={estilo}>
             <div className="ck-drawer__head">

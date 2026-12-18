@@ -3,6 +3,7 @@ import { CON_SUBSIDIO, DIAS_LICENCIA, NOMBRE_AUSENCIA, TIPOS_AUSENCIA, ausenciaS
 import { Alternar, Boton, CampoControl, Modal } from '@/kit';
 import { Casilla } from '@/components/ecognia/Chips';
 import { useConsulta } from '@/lib/consulta';
+import { cn } from '@/lib/utils';
 import { claveSaldoAus, contarDiasAus, guardarAusencia, saldoAus } from '../api';
 import { APOYO, BLOQUE, CAMPOS } from '../clases';
 import { dia } from '../textos';
@@ -64,7 +65,7 @@ export function ModalAusencia({ a, onCerrar }: { a: AusenciaFila | 'nueva' | nul
       pie={<><Boton onClick={onCerrar}>Cancelar</Boton><Boton variante="primary" icono="save" ocupado={ocupado} onClick={() => void guardar()}>Guardar</Boton></>}>
       <form className="ck-apilado" noValidate onSubmit={(x) => { x.preventDefault(); void guardar(); }}>
         <div className={CAMPOS}>
-          <CampoControl etiqueta="Empleado *" ancho><ElegirEmpleado nombre={f.empleado?.nombre ?? ''} fijo={editando} elegir={(e) => pon({ empleado: e })} /></CampoControl>
+          <CampoControl etiqueta="Empleado *" ancho><ElegirEmpleado nombre={f.empleado?.nombre ?? ''} fijo={editando} sinPropio elegir={(e) => pon({ empleado: e })} /></CampoControl>
           <CampoControl etiqueta="Tipo *"><select className="ck-select w-full" value={f.tipo} onChange={(x) => cambiarTipo(x.target.value as TipoAusencia)}>
             {TIPOS_AUSENCIA.map((t) => <option key={t} value={t}>{NOMBRE_AUSENCIA[t]}</option>)}</select></CampoControl>
           {f.tipo === 'permiso' && <CampoControl etiqueta="Se pide"><Alternar etiqueta="Por días o por horas" valor={f.porHoras ? 'horas' : 'dias'}
@@ -86,7 +87,7 @@ export function ModalAusencia({ a, onCerrar }: { a: AusenciaFila | 'nueva' | nul
         {f.tipo === 'permiso' && !f.con_goce && <p className={APOYO}>Se descuenta en la quincena con el salario diario (mensual ÷ 23.83){horas ? '; la hora es el diario ÷ 8' : ''}.</p>}
         {f.tipo === 'vacaciones' && <p className={APOYO}>Se pagan en la quincena anterior a la salida (CT art. 181) y se restan del salario de los días que descansa.</p>}
         {f.tipo === 'vacaciones' && s && (
-          <div className={BLOQUE} aria-live="polite">
+          <div className={cn(BLOQUE, 'p-4')} aria-live="polite">
             <b>Saldo de vacaciones: {libre} día(s) libres{s.pendientes ? ` (${s.pendientes} ya pedidos por aprobar)` : ''}</b>
             {s.periodos.map((p) => (
               <span key={p.numero} className={APOYO}>Período {p.numero} ({dia(p.trabajadoDesde)} al {dia(p.trabajadoHasta)}): {p.derecho} de derecho, {p.tomados} tomados, quedan {p.saldo}

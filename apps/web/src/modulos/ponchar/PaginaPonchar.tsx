@@ -81,6 +81,7 @@ export function PaginaPonchar() {
       {d?.empleado && <>
         {d.dispositivo === 'pendiente' && <Aviso tono="aviso" titulo="Este teléfono espera aprobación">RR. HH. tiene que aprobarlo porque ya tienes otro registrado. Mientras, puedes pedir una corrección.</Aviso>}
         {d.dispositivo === 'rechazado' && <Aviso tono="peligro" titulo="Este teléfono no fue aprobado">Marca desde tu teléfono registrado o habla con RR. HH.</Aviso>}
+        {d.sin_ubicacion && <Aviso tono="aviso" titulo="Tu sede todavía no tiene ubicación">Sin ella no se puede marcar desde el teléfono: avísale a RR. HH. para que la ponga en Ponche › Horarios › Sedes. Mientras, puedes pedir una corrección.</Aviso>}
         {pendientes > 0 && <Aviso tono="info" titulo="Marcas sin enviar">{pendientes === 1 ? 'Hay 1 marca' : `Hay ${pendientes} marcas`} guardadas en este teléfono; se enviarán al volver la conexión.</Aviso>}
         <section className={cn(BLOQUE, 'gap-6')} aria-label="Marcar ahora">
           <div className="flex flex-col gap-2">
@@ -92,7 +93,7 @@ export function PaginaPonchar() {
           </div>
           <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
             {d.permitidas.map((t) => <Boton key={t} tamano="lg" variante={t === d.permitidas[0] ? 'primary' : 'soft'} icono={ICONO[t]}
-              ocupado={ocupado === t} disabled={!!ocupado || d.dispositivo === 'pendiente' || d.dispositivo === 'rechazado'} onClick={() => void marcar(t)}>
+              ocupado={ocupado === t} disabled={!!ocupado || d.sin_ubicacion || d.dispositivo === 'pendiente' || d.dispositivo === 'rechazado'} onClick={() => void marcar(t)}>
               Marcar {NOMBRE_MARCA[t].toLowerCase()}</Boton>)}
           </div>
           <div className="flex flex-wrap items-center gap-2">

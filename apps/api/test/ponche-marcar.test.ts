@@ -16,7 +16,7 @@ vi.mock('@/lib/http', () => ({
 vi.mock('@/lib/archivos', () => ({ guardarArchivo: vi.fn(async () => ({ ruta: 'ponche/fotos/x.jpg' })) }));
 vi.mock('../src/modulos/perfil/registro', () => ({ registrarLog: db.log }));
 
-const { marcar } = await import('../src/modulos/ponche/marcar');
+const { marcar, miPonche } = await import('../src/modulos/ponche/marcar');
 const { revisarAjuste, revisarDispositivo } = await import('../src/modulos/ponche/ajustes');
 const yo = { uid: 5, claims: { rol: 'recepcion', permisos: [] } } as never;
 const rrhh = { uid: 9, claims: { rol: 'rrhh', permisos: ['puede_ver_nomina', 'puede_gestionar_ponche'] } } as never;
@@ -69,6 +69,15 @@ describe('pon-2a: marcar desde el teléfono', () => {
     const futura = new Date(Date.now() + 3_600_000).toISOString();
     await expect(marcar(yo, { ...enSede, fuera_linea: true, hora_equipo: vieja }, p)).rejects.toMatchObject({ status: 400 });
     await expect(marcar(yo, { ...enSede, fuera_linea: true, hora_equipo: futura }, p)).rejects.toMatchObject({ status: 400 });
+  });
+});
+
+describe('hon-4c2b (BTN-007): Ponchar avisa si la sede no tiene ubicación', () => {
+  beforeEach(() => { db.ej = []; db.uno = [EMPLEADO]; db.sel = []; db.log.mockClear(); });
+  it('sin sede con ubicación, sin_ubicacion viene en true; con sede, en false', async () => {
+    expect((await miPonche(yo, LLAVE)).sin_ubicacion).toBe(true);
+    db.sel = [SEDE];
+    expect((await miPonche(yo, LLAVE)).sin_ubicacion).toBe(false);
   });
 });
 

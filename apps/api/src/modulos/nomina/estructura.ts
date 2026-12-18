@@ -1,4 +1,4 @@
-import { cargoSchema, centroCostoSchema, departamentoSchema } from '@ecovita/shared';
+import { cargoSchema, centroCostoSchema, departamentoSchema, eliminarEstructuraSchema } from '@ecovita/shared';
 import { HttpError } from '@/lib/http';
 import { ej, tx, uno } from '@/lib/pg';
 import type { Peticion } from '../acceso/registro';
@@ -78,10 +78,9 @@ const TABLAS = {
   centro: ['nomina.centros_costo', 'centro_costo_id', 'centro de costo'],
 } as const;
 
-export async function eliminarEstructura(q: Quien, i: { id?: unknown; tipo?: unknown }, p: Peticion) {
+export async function eliminarEstructura(q: Quien, i: unknown, p: Peticion) {
   exigirEditar(q);
-  const id = idDe(i.id), t = String(i.tipo) as keyof typeof TABLAS;
-  if (!Object.hasOwn(TABLAS, t)) throw new HttpError(400, 'Tipo no válido.', 'tipo');
+  const { id, tipo: t } = validar(eliminarEstructuraSchema, i);
   const [tabla, col, nombre] = TABLAS[t];
   const usan = await uno<{ n: number }>(`SELECT count(*)::int AS n FROM nomina.empleados WHERE ${col} = :id AND estado = 'activo' AND deleted_at IS NULL`, { id });
   if (usan?.n) throw new HttpError(409, `Este ${nombre} lo tienen ${usan.n} empleado(s) activo(s): cámbialos primero.`, 'en_uso');

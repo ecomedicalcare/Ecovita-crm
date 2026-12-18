@@ -24,7 +24,7 @@ export function TablaCosto({ c }: { c: ReporteCosto }) {
   const pal = usePaleta(), t = c.total;
   return (
     <>
-      <div className="ck-apilado p-4">
+      <div className="ck-apilado p-6 max-sm:p-4">
         <p className={APOYO}>{nf(c.recibos)} recibo(s) de corridas aprobadas. Costo total {money(t.costo)}: bruto {money(t.bruto)} y aportes de la clínica {money(t.aportes)}{' '}
           (AFP {money(t.afp)}, SFS {money(t.sfs)}, SRL {money(t.srl)}, INFOTEP {money(t.infotep)}).</p>
         {c.filas.length > 0 && <div className="ck-chartbox"><Grafica c={c} color={pal.series[0]!} /></div>}

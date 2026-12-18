@@ -28,7 +28,7 @@ export function BancoNomina() {
   const copiar = () => setEditar({ ...(c.banco === 'propio' && c.propio ? c.propio : d.fabrica[c.banco === 'propio' ? 'banreservas' : c.banco]),
     nombre: c.banco === 'propio' && c.propio ? c.propio.nombre : `${NOMBRE_BANCO[c.banco]} (ajustado)` });
   return (
-    <section className="ck-card ck-apilado p-4" aria-labelledby="banco-nomina">
+    <section className="ck-card ck-apilado p-6 max-sm:p-4" aria-labelledby="banco-nomina">
       <div className="flex min-w-0 flex-col gap-2">
         <h2 id="banco-nomina" className={TITULO}>Banco de la nómina</h2>
         <p className={APOYO}>El archivo para pagar por transferencia sale en el formato del banco que elija este centro.</p>

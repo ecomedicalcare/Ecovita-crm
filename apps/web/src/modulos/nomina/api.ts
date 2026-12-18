@@ -1,5 +1,7 @@
 import type {
-  EnviarVolantesEntrada, AusenciaFila, CitaChoque, ListaAusencias, SaldoVacaciones,
+  AusenciaEntrada, ConceptoEntrada, DependienteEntrada, EscalaEntrada, EstructuraEntrada, FormacionEntrada, NovedadEntrada,
+  ParametroEntrada, PrestamoEntrada, SalidaEntrada, EnviarVolantesEntrada, AnularPrestamoEntrada, EliminarEstructuraEntrada,
+  QuitarFilaEntrada, RevisarNovedadesEntrada, RevisarPrestamoEntrada, AusenciaFila, CitaChoque, ListaAusencias, SaldoVacaciones,
   Catalogo, ConfigDecl, DatosDeclaraciones, FormatoDecl, Plantilla, TipoDecl, DatosIr17,
   BancoNomina,
   ConfigBancoNomina,
@@ -44,13 +46,13 @@ export const cambiarSalario = (d: { empleado_id: number; monto: number; vigente_
 export const darBaja = (d: { id: number; salida: string; motivo: string }) => escribir('baja', d);
 export const reactivar = (id: number) => escribir('reactivar', { id });
 export const eliminarEmpleado = (id: number) => escribir('eliminar-empleado', { id });
-export const guardarDependiente = (d: Record<string, unknown>) => escribir('dependiente', d);
-export const guardarFormacion = (d: Record<string, unknown>) => escribir('formacion', d);
-export const quitarFila = (tipo: 'dependiente' | 'formacion', id: number) => escribir('quitar-fila', { tipo, id });
+export const guardarDependiente = (d: DependienteEntrada) => escribir('dependiente', d);
+export const guardarFormacion = (d: FormacionEntrada) => escribir('formacion', d);
+export const quitarFila = (tipo: QuitarFilaEntrada['tipo'], id: number) => escribir('quitar-fila', { tipo, id } satisfies QuitarFilaEntrada);
 export const subirDocumento = (d: { empleado_id: number; tipo: string; nombre: string; b64: string }) => escribir('subir-documento', d);
 export const quitarDocumento = (id: number) => escribir('quitar-documento', { id });
-export const guardarEstructura = (tipo: 'departamento' | 'cargo' | 'centro', d: Record<string, unknown>) => escribir(tipo, d);
-export const eliminarEstructura = (tipo: 'departamento' | 'cargo' | 'centro', id: number) => escribir('eliminar-estructura', { tipo, id });
+export const guardarEstructura = (tipo: 'departamento' | 'cargo' | 'centro', d: EstructuraEntrada) => escribir(tipo, d);
+export const eliminarEstructura = (tipo: EliminarEstructuraEntrada['tipo'], id: number) => escribir('eliminar-estructura', { tipo, id } satisfies EliminarEstructuraEntrada);
 export const importar = (archivo: string, filas: FilaEmpleado[]) =>
   escribir<ResultadoImportacion & { mensaje: string }>('importar', { archivo, filas });
 export const confirmarCategoria = () => escribir('confirmar-categoria', {});
@@ -74,18 +76,19 @@ export const prestamo = (id: number) => api<PrestamoDetalle>(clavePrestamo(id));
 export const claveTope = (empleado: number) => `/api/nomina/tope?empleado=${empleado}`;
 export const tope = (empleado: number) => api<TopeEmpleado>(claveTope(empleado));
 
-export const guardarConcepto = (d: Record<string, unknown>) => escribir('concepto', d);
+export const guardarConcepto = (d: ConceptoEntrada) => escribir('concepto', d);
 // hon-4c2 (CON-005): las novedades mueven los topes y el cierre del ponche
+type Decision = RevisarPrestamoEntrada['decision'];
 const conPonche = async (r: Promise<Respuesta>) => { const x = await r; invalidar('/api/ponche/'); return x; };
-export const guardarNovedad = (d: Record<string, unknown>) => conPonche(escribir('novedad', d));
-export const revisarNovedades = (ids: number[], decision: 'aprobar' | 'rechazar', nota = '') => conPonche(escribir('revisar-novedades', { ids, decision, nota }));
+export const guardarNovedad = (d: NovedadEntrada) => conPonche(escribir('novedad', d));
+export const revisarNovedades = (ids: number[], decision: Decision, nota = '') => conPonche(escribir('revisar-novedades', { ids, decision, nota } satisfies RevisarNovedadesEntrada));
 export const quitarNovedad = (id: number) => conPonche(escribir('quitar-novedad', { id }));
-export const crearPrestamo = (d: Record<string, unknown>) => escribir('prestamo', d);
-export const revisarPrestamo = (id: number, decision: 'aprobar' | 'rechazar', nota = '') => escribir('revisar-prestamo', { id, decision, nota });
+export const crearPrestamo = (d: PrestamoEntrada) => escribir('prestamo', d);
+export const revisarPrestamo = (id: number, decision: Decision, nota = '') => escribir('revisar-prestamo', { id, decision, nota } satisfies RevisarPrestamoEntrada);
 export const desembolsar = (d: { id: number; origen: string; fecha: string }) => escribir('desembolsar', d);
 export const abonar = (d: { id: number; origen: string; fecha: string; monto: number; nota: string }) => escribir('abonar', d);
 export const pausarCuota = (id: number) => escribir('pausar-cuota', { id });
-export const anularPrestamo = (id: number, nota: string) => escribir('anular-prestamo', { id, nota });
+export const anularPrestamo = (id: number, nota: string) => escribir('anular-prestamo', { id, nota } satisfies AnularPrestamoEntrada);
 
 // ── nom-3: quincenas ──
 export const CLAVE_QUINCENAS = '/api/nomina/quincenas';
@@ -112,7 +115,7 @@ export const reporteCorrida = (id: number, doc?: 'descargo' | 'dgt') =>
   api<DetallePeriodo>(`/api/nomina/quincena?id=${id}&reporte=1${doc ? `&doc=${doc}` : ''}`, { cache: 'no-store' });
 // ── nom-8: salidas y liquidación ──
 /** Registra la salida (o corrige los datos de la liquidación, con `id` = su corrida) y devuelve la corrida calculada. */
-export const guardarSalida = (d: Record<string, unknown>) => escribir('salida', d);
+export const guardarSalida = (d: SalidaEntrada) => escribir('salida', d);
 export const recalcularLiquidacion = (id: number) => escribir('recalcular-liquidacion', { id });
 /** hon-4c2 (BTN-004): la corrida anulada deja de existir; se sale del detalle antes de refrescar, para no pedirlo otra vez (404). */
 export const anularLiquidacion = async (id: number, nota: string, alSalir?: () => void) => {
@@ -134,8 +137,8 @@ export const enviarVolantes = (periodo: number, ids: number[] = []) => escribir(
 export const abrirVolantePublico = (t: string) =>
   api<VolanteDatos>('/api/publico/volante', { method: 'POST', body: JSON.stringify({ t }), headers: { Accept: 'application/json' } });
 export const exportarBanco = (id: number, q: string) => descargarArchivo(`/api/nomina/exportar-banco?id=${id}`, `banco-nomina-${q}.csv`);
-export const guardarParametro = (d: Record<string, unknown>) => escribir('parametro', d);
-export const guardarEscala = (d: Record<string, unknown>) => escribir('escala', d);
+export const guardarParametro = (d: ParametroEntrada) => escribir('parametro', d);
+export const guardarEscala = (d: EscalaEntrada) => escribir('escala', d);
 // ── nom-7d: declaraciones ──
 export const claveDeclaraciones = (mes: string) => `/api/nomina/declaraciones${mes ? `?mes=${mes}` : ''}`;
 export const declaraciones = (mes: string) => api<DatosDeclaraciones>(claveDeclaraciones(mes));
@@ -177,7 +180,7 @@ export const claveSaldoAus = (empleado: number) => `/api/nomina/ausencia-saldo?e
 export const saldoAus = (empleado: number) => api<SaldoAusencias>(claveSaldoAus(empleado));
 export const contarDiasAus = (desde: string, hasta: string) => api<{ dias: number }>(`/api/nomina/ausencia-dias?desde=${desde}&hasta=${hasta}`);
 export const citasAusencia = (id: number) => api<CitaChoque[]>(`/api/nomina/ausencia-citas?id=${id}`, { cache: 'no-store' });
-export const guardarAusencia = (d: Record<string, unknown>) => escribir('ausencia', d);
+export const guardarAusencia = (d: AusenciaEntrada) => escribir('ausencia', d);
 export const revisarAusencias = (ids: number[], decision: 'aprobar' | 'rechazar', nota: string | null = null) => escribir('revisar-ausencias', { ids, decision, nota });
 export const anularAusencia = (id: number, nota: string) => escribir('anular-ausencia', { id, nota });
 export const quitarAusencia = (id: number) => escribir('quitar-ausencia', { id });

@@ -1,7 +1,7 @@
 import { c, n2 } from './csv';
 import {
   AVISOS_CON_NOTA, AVISOS_DUROS, nombrePeriodo, quincenaDe, sumarQuincenas,
-  type AvisoRecibo, type DetallePeriodo, type EstadoPeriodo, type LineaGuardada, type ListaPeriodos, type PeriodoFila,
+  type AvisoRecibo, type DetallePeriodo, type PermisosPeriodo, type EstadoPeriodo, type LineaGuardada, type ListaPeriodos, type PeriodoFila,
   type ReciboDetalle, type ReciboFila, type TipoLinea,
 } from '@ecovita/shared';
 import { HttpError } from '@/lib/http';
@@ -13,6 +13,7 @@ import { armarEspecial } from './especiales-datos';
 import { avisosLiquidaciones, detalleGuardado } from './liquidacion-escribir';
 import { motivoNoAprobar } from './quincenas-escribir';
 import { motivoNoPagar } from './quincenas-pago';
+import { faltaCatalogo } from './quincenas-asiento';
 
 /** Lecturas de las quincenas (nom-3): lista, detalle con sus recibos, un recibo línea por línea y el CSV con bitácora. */
 const QUIEN = (col: string) => `coalesce((SELECT coalesce(nullif(u.nombre, ''), u.usuario) FROM seguridad.usuarios u WHERE u.id = ${col}), '')`;
@@ -82,7 +83,8 @@ export async function verQuincena(q: Quien, id: number, reporte?: Peticion, doc?
   const duro = avisos.find((a) => (AVISOS_DUROS as readonly string[]).includes(a.clave));
   let motivo: string | null = null;
   if (aprobar && p.estado === 'calculada')
-    motivo = await motivoNoAprobar(q, { id: p.id, quincena: p.quincena, estado: p.estado, calculado_por: p.calculado_id, tipo: p.tipo, anio: p.anio, etiqueta: p.etiqueta }) ?? duro?.texto ?? null;
+    motivo = await motivoNoAprobar(q, { id: p.id, quincena: p.quincena, estado: p.estado, calculado_por: p.calculado_id, tipo: p.tipo, anio: p.anio, etiqueta: p.etiqueta }) ?? duro?.texto
+      ?? (await faltaCatalogo(p.id, p.tipo).then((f) => f && `${f} Cárgalo antes de aprobar.`)) ?? null;
   return {
     periodo: { ...fila(p), nota: p.nota, notaReabrir: p.notaReabrir, reabiertoPor: p.reabiertoPor, reabiertoEn: p.reabiertoEn },
     avisos, recibos: detalle ? recibos : [],
@@ -95,7 +97,7 @@ export async function verQuincena(q: Quien, id: number, reporte?: Peticion, doc?
       pagar: pagar && p.estado === 'aprobada' && !motivoPagar,
       banco: pagar && p.estado === 'aprobada' && !motivoPagar,
       volantes: pagar && p.estado !== 'calculada',
-    },
+    } satisfies PermisosPeriodo,
     especial, liquidacion, motivo, motivoPagar,
     permisosLiquidacion: liquidacion ? { editar: puede(q, 'puede_calcular_nomina') && p.estado === 'calculada', anular: puede(q, 'puede_calcular_nomina') && p.estado === 'calculada' } : null, pideNota: avisos.some((a) => (AVISOS_CON_NOTA as readonly string[]).includes(a.clave)),
   };

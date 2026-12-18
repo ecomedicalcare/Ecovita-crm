@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import type { DatosHonorarios } from '@ecovita/shared';
-import { Alternar, Vacio, nf, type Cifra } from '@/kit';
+import { PestanasGoo, Vacio, nf, type Cifra } from '@/kit';
 import { useConsulta } from '@/lib/consulta';
 import { Acuerdos } from './Acuerdos';
 import { CLAVE_HONORARIOS, honorarios } from './api';
@@ -10,7 +10,7 @@ import { Produccion } from './Produccion';
 import { QuienFactura } from './QuienFactura';
 import { Simulador } from './Simulador';
 
-/** Nómina › Honorarios (hon-1, H1): la pestaña elige el conjunto y el Alternar la vista. El simulador (hon-1b) y Quién factura (hon-2a) son de quien gestiona los honorarios (H11). Producción (hon-2b) y Liquidaciones (hon-3a) las ve quien ve los honorarios. */
+/** Nómina › Honorarios (hon-1, H1): la pestaña elige el conjunto y las pestañas de abajo la vista. El simulador (hon-1b) y Quién factura (hon-2a) son de quien gestiona los honorarios (H11). Producción (hon-2b) y Liquidaciones (hon-3a) las ve quien ve los honorarios. */
 const VISTAS = [{ valor: 'acuerdos', etiqueta: 'Acuerdos' }, { valor: 'produccion', etiqueta: 'Producción' }, { valor: 'liquidaciones', etiqueta: 'Liquidaciones' }, { valor: 'simulador', etiqueta: 'Simulador' }, { valor: 'ars', etiqueta: 'Quién factura' }];
 
 /** Las tarjetas de arriba cuando la pestaña es Honorarios. */
@@ -33,7 +33,8 @@ export function Honorarios() {
   if (!d) return <div className="eco-esqueleto" aria-busy="true"><i /><i /><i /></div>;
   return (
     <div className="ck-apilado">
-      <Alternar className="self-start" etiqueta="Vista de honorarios" opciones={VISTAS} valor={v} onCambiar={setV} />
+      {/* hon-4c2b (ESP-hon4c2-001): 5 vistas no caben en un Alternar del celular; 3 o más secciones van con PestanasGoo */}
+      <PestanasGoo etiqueta="Vistas de honorarios" pestanas={VISTAS} activa={v} onCambiar={setV} />
       {v === 'acuerdos' && <Acuerdos d={d} />}
       {v === 'produccion' && <Produccion d={d} />}
       {v === 'liquidaciones' && <Liquidaciones d={d} />}

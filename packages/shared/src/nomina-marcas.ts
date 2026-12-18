@@ -131,4 +131,6 @@ export interface MiPonche {
   ajustes: AjusteFila[];
   /** pon-2b: si ya tiene PIN para el kiosco */
   pin: boolean;
+  /** hon-4c2b (BTN-007): su sede (o ninguna, si no tiene asignada) tiene ubicación: sin ella no se marca */
+  sin_ubicacion: boolean;
 }

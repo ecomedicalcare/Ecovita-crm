@@ -16,17 +16,50 @@ const NOMBRE: Record<CuentaNomina, string> = {
   prestaciones: 'Prestaciones laborales',
 };
 
-/** El diario y la cuenta de cada rol. Lanza un error claro con lo que falta. */
-export async function cuentasNomina(c: Cliente, roles: readonly CuentaNomina[]) {
+async function buscarCuentas(roles: readonly CuentaNomina[], c?: Cliente) {
   const did = await cfgNum('nom_diario_id', 0, 0, 1e12);
   const diario = did ? await uno<{ id: number; codigo: string }>(`SELECT id::int AS id, codigo FROM contabilidad.diarios WHERE id = :did AND deleted_at IS NULL`, { did }, c) : null;
   const ids = new Map<CuentaNomina, number>();
   for (const r of roles) ids.set(r, await cfgNum(`nom_cuenta_${r}_id`, 0, 0, 1e12));
   const faltan = roles.filter((r) => !ids.get(r)).map((r) => `«${NOMBRE[r]}»`);
   if (!diario) faltan.unshift('el diario de la nómina');
-  if (faltan.length)
-    throw new HttpError(400, `Falta en Contabilidad › Catálogo base: ${faltan.join(', ')}. Cárgalo y vuelve a aprobar.`, 'contabilidad');
+  return { diario, ids, falta: faltan.length ? `Falta en Contabilidad › Catálogo base: ${faltan.join(', ')}.` : null };
+}
+
+/** El diario y la cuenta de cada rol. Lanza un error claro con lo que falta. */
+export async function cuentasNomina(c: Cliente, roles: readonly CuentaNomina[]) {
+  const { diario, ids, falta } = await buscarCuentas(roles, c);
+  if (falta) throw new HttpError(400, `${falta} Cárgalo y vuelve a aprobar.`, 'contabilidad');
   return { diario: diario!, cuenta: (r: CuentaNomina) => ids.get(r)! };
+}
+
+/**
+ * BTN-008 (hon-4c2): antes de Aprobar, lo que falta en el catálogo para el asiento de la corrida ya calculada, o null.
+ * Lee los recibos guardados (sin recalcular) y pide solo las cuentas que el asiento va a usar.
+ */
+export async function faltaCatalogo(periodoId: number, tipo: TipoPeriodo): Promise<string | null> {
+  const t = await uno<Record<string, number>>(`SELECT count(*)::int AS n, coalesce(sum(r.bruto), 0)::float AS bruto,
+      coalesce(sum(r.afp_empleador + r.sfs_empleador + r.srl), 0)::float AS aportes, coalesce(sum(r.infotep), 0)::float AS infotep,
+      coalesce(sum(r.isr), 0)::float AS isr, coalesce(sum(r.neto), 0)::float AS neto,
+      coalesce(sum(r.afp + r.sfs + r.dependientes + r.afp_empleador + r.sfs_empleador + r.srl), 0)::float AS tss,
+      coalesce(sum(l.cuota), 0)::float AS cuota, coalesce(sum(l.novedad), 0)::float AS novedad, coalesce(sum(l.ib), 0)::float AS ib,
+      coalesce(sum(l.regalia), 0)::float AS regalia, coalesce(sum(l.prest), 0)::float AS prest
+    FROM nomina.recibos r LEFT JOIN (SELECT recibo_id,
+        sum(monto) FILTER (WHERE tipo = 'descuento' AND clave = 'cuota_prestamo') AS cuota,
+        sum(monto) FILTER (WHERE tipo = 'descuento' AND clave = 'novedad') AS novedad,
+        sum(monto) FILTER (WHERE tipo = 'descuento' AND clave = 'infotep_bonificacion') AS ib,
+        sum(monto) FILTER (WHERE tipo = 'ingreso' AND clave = 'regalia') AS regalia,
+        sum(monto) FILTER (WHERE tipo = 'ingreso' AND clave IN ('preaviso', 'cesantia', 'pactado')) AS prest
+      FROM nomina.recibo_lineas GROUP BY recibo_id) l ON l.recibo_id = r.id
+    WHERE r.periodo_id = :id`, { id: periodoId });
+  if (!t?.n) return null;
+  const liq = tipo === 'liquidacion', hay = (m: number | undefined) => Math.abs(m ?? 0) >= 0.005;
+  const usa: [CuentaNomina, number][] = [
+    [tipo === 'quincena' || liq ? 'sueldos' : tipo, liq ? t.bruto! - t.regalia! - t.prest! : t.bruto!],
+    ['regalia', liq ? t.regalia! : 0], ['prestaciones', liq ? t.prest! : 0], ['aportes', t.aportes!], ['infotep_gasto', t.infotep!],
+    ['tss', t.tss!], ['isr', t.isr!], ['infotep', t.infotep! + t.ib!], ['cxc_empleados', t.cuota!], ['otros', t.novedad!], ['por_pagar', t.neto!],
+  ];
+  return (await buscarCuentas([...new Set(usa.filter(([, m]) => hay(m)).map(([r]) => r))])).falta;
 }
 
 /** Crea el asiento de lo que se debe por la quincena (o la corrida especial, nom-7 D7). Devuelve su id. */

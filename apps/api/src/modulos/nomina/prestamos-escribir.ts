@@ -1,4 +1,4 @@
-import { cuotasNecesarias, nombreQuincena, prestamoSchema, quincenaDe, sumarQuincenas, tablaCuotas } from '@ecovita/shared';
+import { anularPrestamoSchema, cuotasNecesarias, nombreQuincena, prestamoSchema, revisarPrestamoSchema, quincenaDe, sumarQuincenas, tablaCuotas } from '@ecovita/shared';
 import { HttpError } from '@/lib/http';
 import { ej, sel, tx, uno } from '@/lib/pg';
 import type { PoolClient } from 'pg';
@@ -57,10 +57,9 @@ export async function crearPrestamo(q: Quien, i: unknown, p: Peticion) {
   return { id, mensaje: `${que} registrado. Queda por aprobar.${e.tipo === 'honorarios' ? ' Al médico se le descuenta en su liquidación de honorarios.' : ''}` };
 }
 
-export async function revisarPrestamo(q: Quien, i: Record<string, unknown>, p: Peticion) {
+export async function revisarPrestamo(q: Quien, i: unknown, p: Peticion) {
   exigir(q, 'puede_aprobar_nomina', 'Solo quien aprueba la nómina puede aprobar o rechazar préstamos.');
-  const id = idDe(i.id), aprobar = i.decision === 'aprobar', nota = String(i.nota ?? '').trim().slice(0, 300) || null;
-  if (!aprobar && !nota) throw new HttpError(400, 'Escribe por qué se rechaza.', 'nota');
+  const { id, decision, nota } = validar(revisarPrestamoSchema, i), aprobar = decision === 'aprobar';
   const r = await tx(async (c) => {
     const pr = await leerPrestamo(c, id);
     if (pr.estado !== 'registrado') throw new HttpError(409, 'Ese préstamo ya fue revisado.', 'estado');
@@ -121,10 +120,9 @@ export async function pausarCuota(q: Quien, i: Record<string, unknown>, p: Petic
 }
 
 /** Anula: sin dinero, quien prepara la nómina; desembolsado, quien paga la nómina y solo sin cuotas cobradas ni abonos. */
-export async function anularPrestamo(q: Quien, i: Record<string, unknown>, p: Peticion) {
+export async function anularPrestamo(q: Quien, i: unknown, p: Peticion) {
   exigirEditar(q);
-  const id = idDe(i.id), nota = String(i.nota ?? '').trim().slice(0, 300);
-  if (!nota) throw new HttpError(400, 'Escribe por qué se anula.', 'nota');
+  const { id, nota } = validar(anularPrestamoSchema, i);
   const r = await tx(async (c) => {
     const pr = await leerPrestamo(c, id);
     if (!['registrado', 'aprobado', 'activo'].includes(pr.estado)) throw new HttpError(409, 'Ese préstamo ya está cerrado.', 'estado');
