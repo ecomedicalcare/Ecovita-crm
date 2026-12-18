@@ -1,4 +1,4 @@
-import { TEXTO_CLINICO } from '@ecovita/shared';
+import { TEXTO_CLINICO, rutaValidar } from '@ecovita/shared';
 import { uno } from '@/lib/pg';
 import { cfgTexto } from '../acceso/config';
 import { baseUrl } from '../docmed/envio';
@@ -16,7 +16,7 @@ const rellenar = (t: string, v: Record<string, string>) => t.replace(/\{(\w+)\}/
 /** Las variables del texto de hoy y el enlace de verificación (va en el botón «Verificar mi evaluación», C4). */
 export async function varsEval(e: I, origen: string): Promise<Record<string, string>> {
   return { nombre: s(e.pn), paciente: `${s(e.pn)} ${s(e.pa)}`.trim(), codigo: s(e.codigo), clinica: await cfgTexto('clinic_name', 'Ecognia'),
-    telefono: await cfgTexto('clinic_phone', ''), enlace: s(e.qr_token) ? `${baseUrl(origen)}/validar/evaluacion?token=${s(e.qr_token)}` : '' };
+    telefono: await cfgTexto('clinic_phone', ''), enlace: s(e.qr_token) ? `${baseUrl(origen)}${rutaValidar('evaluacion', s(e.qr_token))}` : '' };
 }
 
 export async function textoCorreoEval(id: number, origen: string) {

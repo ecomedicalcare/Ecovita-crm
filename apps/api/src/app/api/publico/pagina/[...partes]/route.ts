@@ -1,3 +1,4 @@
+import { leerCodigo } from '@ecovita/shared';
 import { DOCUMENTOS, paginaConVistaPrevia, type TipoPagina } from '@/modulos/marco/vistaPrevia';
 
 export const runtime = 'nodejs';
@@ -11,8 +12,10 @@ export const dynamic = 'force-dynamic';
 const TIPOS: TipoPagina[] = ['reservar', 'mi-cita', 'validar'];
 
 export async function GET(_req: Request, { params }: { params: Promise<{ partes: string[] }> }) {
-  const [p, d = ''] = (await params).partes as [TipoPagina, string?];
+  const [p, d0 = ''] = (await params).partes as [TipoPagina, string?];
   const t: TipoPagina = TIPOS.includes(p) ? p : 'reservar';
+  // qr-1: /validar/IN-<token> → la vista previa del tipo (nunca el token en las etiquetas)
+  const d = t === 'validar' ? (leerCodigo(d0)?.tipo ?? d0) : d0;
   try {
     const html = await paginaConVistaPrevia(t, d, t === 'validar' ? (d in DOCUMENTOS ? `/validar/${d}` : '/validar') : `/${t}`);
     return new Response(html, { headers: { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-cache' } });

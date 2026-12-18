@@ -50,6 +50,6 @@ export function anexoPacs(estudios: { numero: string; tipo: string; url: string 
 }
 /** Ejemplo ficticio de los enlaces para la vista previa de Plantillas › Correos. */
 export const anexoEjemplo = (clave: string) => (clave === 'pacs_informe' || clave === 'pacs_informes'
-  ? anexoPacs([{ numero: 'PACS-2026-000124', tipo: 'Sonografía abdominal', url: 'https://ejemplo.ecognia.app/validar/pacs?token=AB12CD' },
-    ...(clave === 'pacs_informes' ? [{ numero: 'PACS-2026-000125', tipo: 'Radiografía de tórax', url: 'https://ejemplo.ecognia.app/validar/pacs?token=EF34GH' }] : [])])
+  ? anexoPacs([{ numero: 'PACS-2026-000124', tipo: 'Sonografía abdominal', url: 'https://ejemplo.ecognia.app/validar/PA-AB12CD' },
+    ...(clave === 'pacs_informes' ? [{ numero: 'PACS-2026-000125', tipo: 'Radiografía de tórax', url: 'https://ejemplo.ecognia.app/validar/PA-EF34GH' }] : [])])
   : undefined);

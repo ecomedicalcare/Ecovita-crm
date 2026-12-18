@@ -1,3 +1,4 @@
+import { rutaValidar } from '@ecovita/shared';
 import { useEffect, useState } from 'react';
 import { SelloApostilla } from '../../certificados/SelloApostilla';
 import { Link } from 'react-router-dom';
@@ -100,7 +101,7 @@ export function Certificados({ d, id, crear, editar }: P & { crear: boolean; edi
                 <Act ico="file-text" t="Ver PDF" onClick={() => window.open(`/certificados/${c.id}?pdf=1`, '_blank', 'noopener')} />
                 <Act to={`/certificados/${c.id}`} ico="eye" t="Detalle" />
                 {activo && editar && <Act to={`/certificados?editar=${c.id}`} ico="pencil" t="Editar" />}
-                {c.qr && <Act ico="link" t="Copiar enlace QR" onClick={() => void copiar(`${location.origin}/validar/certificado?token=${encodeURIComponent(c.qr!)}`)} />}
+                {c.qr && <Act ico="link" t="Copiar enlace QR" onClick={() => void copiar(`${location.origin}${rutaValidar('certificado', c.qr!)}`)} />}
               </div>
             </article>
           );

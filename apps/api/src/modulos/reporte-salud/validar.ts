@@ -1,18 +1,16 @@
 import { HttpError } from '@/lib/http';
-import { permitir } from '@/lib/limites';
 import { uno } from '@/lib/pg';
 import { centroVal } from '../certificados/validar';
 
 /**
  * Validación pública del QR del Reporte de salud (M6; no existe en el CRM). Sin sesión: confirma que el reporte es
  * auténtico, si está vigente o anulado, la empresa, la fecha, el médico y el resultado agregado (evaluados e índice).
- * Ningún nombre de trabajador ni dato clínico individual. 20 intentos cada 10 minutos por IP.
+ * Ningún nombre de trabajador ni dato clínico individual. El límite y la bitácora los pone la ruta (qr-1).
  */
 const s = (v: unknown) => (v == null ? '' : String(v));
 const dmy = (f: string) => f.slice(0, 10).split('-').reverse().join('/') + f.slice(10);
 
-export async function validarRs(token: string, ip: string) {
-  if (!(await permitir(`rs:${ip}`, 20, 600))) throw new HttpError(429, 'Demasiados intentos de validación desde su conexión. Espere unos minutos.', 'limite');
+export async function validarRs(token: string) {
   if (!/^[a-f0-9]{32}$/.test(token)) throw new HttpError(400, 'El código de verificación no es válido.', 'token');
   const r = await uno<Record<string, unknown>>(`SELECT r.codigo, r.modo, r.resumen, r.anulado_en IS NOT NULL AS anulado,
       to_char(r.emitido_en AT TIME ZONE 'America/Santo_Domingo', 'YYYY-MM-DD HH24:MI') AS fecha,

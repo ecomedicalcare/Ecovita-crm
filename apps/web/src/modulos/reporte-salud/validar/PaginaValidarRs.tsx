@@ -1,5 +1,4 @@
 import { useEffect, useState } from 'react';
-import { useSearchParams } from 'react-router-dom';
 import {
   CargandoValidacion, DatoValidacion, DatosValidacion, ErrorValidacion, EstadoValidacion, EtiquetaValidacion, IdValidacion,
   NotaValidacion, PaginaValidacion, SeccionValidacion, TarjetaValidacion,
@@ -16,8 +15,8 @@ interface ValidarRs {
   medico: { nombre: string; exequatur: string } | null; centro: { nombre: string; logo: string; rnc: string; telefono: string; direccion: string };
 }
 
-export default function PaginaValidarRs() {
-  const [sp] = useSearchParams(), token = sp.get('token') ?? '';
+/** token: viene de /validar/RS-<token> (qr-1). */
+export default function PaginaValidarRs({ token }: { token: string }) {
   const [r, setR] = useState<ValidarRs | null>(null);
   const [err, setErr] = useState('');
   useEffect(() => {

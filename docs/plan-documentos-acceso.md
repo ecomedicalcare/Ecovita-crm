@@ -124,7 +124,7 @@ WhatsApp: el texto corto de cada aviso en la misma ficha. Sustituye `CorreoCert.
 | **doc-1** | Motor de documentos por bloques (shared + kit), dibujante único, prueba con certificados |
 | **doc-2** | Certificados con encabezado, cuerpo y pie editables, página y letra, marco, versiones |
 | **doc-5** | Pestaña Correos por módulo con PestanasGoo, prueba de envío |
-| **qr-1** | Validación pública única sin contenido clínico |
+| **qr-1** | Validación pública única sin contenido clínico. **Hecho (18-dic):** Q1 `/validar/:codigo` con prefijo y redirección de lo viejo; Q2 paciente enmascarado y sin contenido clínico; Q3 descarga con fecha de nacimiento hasta qr-2; Q4 límite 20/10 min, bitácora y código opaco del médico-legal (migración 127); Q5 factura solo con límite; Q6 PACS «Anulado» |
 | **qr-2** | Ticket de acceso (el «Recibo QR» actual) + portal del paciente para todos los documentos (con pacs-r1/r2) |
 | **doc-3 / doc-4** | Recetas, órdenes, indicaciones, médico-legales, evaluación y PACS con el mismo encabezado y pie |
 | **acc-2** | Solicitar acceso SaaS: «Mi clínica» / «Trabajo en una clínica», invitaciones y aprobación |

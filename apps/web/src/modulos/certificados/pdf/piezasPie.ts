@@ -1,10 +1,11 @@
+import { rutaValidar } from '@ecovita/shared';
 import qrcode from 'qrcode-generator';
 import type { PdfCert } from '@ecovita/shared';
 import { urlArchivo } from '@/lib/archivos';
 import { especialidad, etq, h } from './textos';
 
 /** Las piezas del pie del certificado: firmas y sellos, QR de validación y la banda del centro (hoja.ts y doc-2). */
-export const urlValidarCert = (t: string) => `${location.origin}/validar/certificado?token=${t}`;
+export const urlValidarCert = (t: string) => `${location.origin}${rutaValidar('certificado', t)}`;
 const F = 'font-family:Arial,Helvetica,sans-serif; font-size:11px; color:#1e3a8a;';
 type Firmante = { nombre: string; apellido: string; sexo: string; especialidad: string; exequatur: string; cmd: string; firma: string | null };
 

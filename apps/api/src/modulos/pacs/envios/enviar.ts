@@ -1,5 +1,5 @@
 import { exigirCobro, ordenDe } from '../../clinico/barrera';
-import { anexoPacs, type RespEnvioPacs } from '@ecovita/shared';
+import { anexoPacs, type RespEnvioPacs, rutaValidar } from '@ecovita/shared';
 import { ej, sel, tx, uno } from '@/lib/pg';
 import { leerArchivo } from '@/lib/archivos';
 import { cfgTexto } from '../../acceso/config';
@@ -42,7 +42,7 @@ export async function enviarPaciente(q: Quien, i: Entrada, p: Peticion, origen: 
   const pac = await uno<F>("SELECT nombre, coalesce(apellido, '') AS ap, coalesce(email, '') AS email, coalesce(telefono, '') AS tel FROM clinico.pacientes WHERE id = :id", { id: est[0]!.pid });
   const tokens = await sel<F>(`SELECT DISTINCT ON (estudio_id) estudio_id::int AS e, coalesce(nullif(qr_token, ''), token_pub) AS t FROM pacs.informes
     WHERE estudio_id = ANY(:ids::bigint[]) AND deleted_at IS NULL AND estado_informe = 'final' ORDER BY estudio_id, id DESC`, { ids });
-  const url = (id: number) => `${baseUrl(origen)}/validar/pacs?token=${s(tokens.find((t) => Number(t.e) === id)?.t)}`;
+  const url = (id: number) => `${baseUrl(origen)}${rutaValidar('pacs', s(tokens.find((t) => Number(t.e) === id)?.t))}`;
   const nombre = `${s(pac?.nombre)} ${s(pac?.ap)}`.trim(), nums = est.map((e) => e.numero).join(', '), avisos: string[] = [], hechos: string[] = [];
   let abrir: string | null = null;
   const vars = varsPacs({ nombre: s(pac?.nombre), apellido: s(pac?.ap) }, est, await cfgTexto('clinic_name', 'Ecognia')), clave = clavePacs(est.length);

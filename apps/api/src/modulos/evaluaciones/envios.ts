@@ -1,5 +1,5 @@
 import { exigirCobro, ordenDe } from '../clinico/barrera';
-import { PLANTILLA_EMPRESA_DEFECTO, rellenarVars, type DocEnvioEval, type GrupoEmpresaEval, type PreviaEmpresasEval } from '@ecovita/shared';
+import { PLANTILLA_EMPRESA_DEFECTO, rellenarVars, type DocEnvioEval, type GrupoEmpresaEval, type PreviaEmpresasEval, rutaValidar } from '@ecovita/shared';
 import { ej, sel, uno } from '@/lib/pg';
 import { cfgTexto } from '../acceso/config';
 import type { Peticion } from '../acceso/registro';
@@ -63,7 +63,7 @@ export async function whatsappPaciente(q: Quien, i: I, p: Peticion, origen: stri
   const e = await evaluacion(q, Number(i.id) || 0, p), tel = e164(s(i.destino).trim() || s(e.tel));
   if (!tel) throw err('El paciente no tiene un teléfono válido. Escríbelo.');
   if (!s(e.qr_token)) throw err('Esta evaluación no tiene código de verificación: vuelve a firmarla.');
-  const enlace = `${baseUrl(origen)}/validar/evaluacion?token=${s(e.qr_token)}`;
+  const enlace = `${baseUrl(origen)}${rutaValidar('evaluacion', s(e.qr_token))}`;
   const propio = (await textoModal('evaluacion', await varsEval(e, origen)))?.whatsapp.trim(); // doc-5c (C5): el enlace va al final
   const msg = propio ? `${propio} ${enlace}` : `Hola ${s(e.pn)}, su evaluación médica ${s(e.codigo)} ya está completada. Puede verificarla aquí: ${enlace}`;
   const api = !!(await cfgTexto('whatsapp_api_token')).trim() && !!(await cfgTexto('whatsapp_phone_number_id')).trim();

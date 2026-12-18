@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { CORREO_CERT_DEFECTO, VARIABLES_CORREO_CERT, correoCertHtml, rellenar, type PlantillaCorreoCert, type VarsCorreoCert } from '@ecovita/shared';
+import { CORREO_CERT_DEFECTO, VARIABLES_CORREO_CERT, correoCertHtml, rellenar, type PlantillaCorreoCert, type VarsCorreoCert, rutaValidar } from '@ecovita/shared';
 import { Alternar, Boton, Icono, toast } from '@/kit';
 import { useConsulta } from '@/lib/consulta';
 import { CLAVE_CORREO, correoPlantilla, guardarCorreo } from '../certificados/api';
@@ -13,7 +13,7 @@ import { EnlaceCorreos } from './correos/EnlaceCorreos';
  */
 type Cual = 'cert' | 'apostilla';
 const EJEMPLO: VarsCorreoCert = { paciente: 'María Pérez', numero: 'CERT-2026-0142', tipo: 'Viaje', fecha: '19/11/2026', destino: 'España', centro: 'Clínica Demo',
-  enlace: `${location.origin}/validar/certificado?token=ejemplo` };
+  enlace: `${location.origin}${rutaValidar('certificado', 'ejemplo')}` };
 const CAMPOS: Record<Cual, [keyof PlantillaCorreoCert, keyof PlantillaCorreoCert]> = { cert: ['asunto', 'cuerpo'], apostilla: ['ap_asunto', 'ap_cuerpo'] };
 
 export function CorreoCert() {

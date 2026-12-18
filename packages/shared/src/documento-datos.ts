@@ -40,7 +40,7 @@ export const CAMPOS_DATO: CampoDato[] = [
   { campo: 'clinica.telefono', etiqueta: 'Teléfono', ejemplo: '809-000-0000' },
   // doc-5: solo en los correos al paciente (el diseñador de documentos no los ofrece)
   { campo: 'envio.enlace', etiqueta: 'Enlace para ver el documento', ejemplo: 'https://ejemplo.ecognia.app/d/AB12CD' },
-  { campo: 'envio.validar', etiqueta: 'Enlace para validar', ejemplo: 'https://ejemplo.ecognia.app/validar/AB12CD' },
+  { campo: 'envio.validar', etiqueta: 'Enlace para validar', ejemplo: 'https://ejemplo.ecognia.app/validar/IN-AB12CD' },
   { campo: 'envio.vence', etiqueta: 'Válido hasta', ejemplo: '17/01/2027' },
   { campo: 'envio.vence_frase', etiqueta: 'Frase de vencimiento', ejemplo: 'Vence el 17/01/2027.' },
   { campo: 'envio.cliente', etiqueta: 'Cliente', ejemplo: 'Ana María Ejemplo Prueba' },

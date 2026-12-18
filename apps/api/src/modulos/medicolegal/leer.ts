@@ -59,7 +59,7 @@ export async function detalle(id: number, origen: string): Promise<DetalleDl> {
   const cl = await clinicaDl();
   return {
     ...f, eventos: await eventos(d), integro: d.estado === 'pendiente' ? null : integro(d), hash: s(d.hash_integridad), huella,
-    verificar_url: huella ? urlVerificar(origen, f.codigo, huella) : '', firmante_cedula: s(d.firmante_cedula), testigo_nombre: s(d.testigo_nombre),
+    verificar_url: huella ? await urlVerificar(origen, id) : '', firmante_cedula: s(d.firmante_cedula), testigo_nombre: s(d.testigo_nombre),
     testigo_cedula: s(d.testigo_cedula), puntos_ok: Array.isArray(pok) ? pok.map(String) : [], puntos_total: puntosPlantilla(d.puntos_confirmar).length,
     revocado_motivo: s(d.revocado_motivo), anulado_motivo: s(d.anulado_motivo), anulado_at: (d.aa as string) ?? null, evaluacion_id: Number(d.evaluacion_id) || 0,
     extracto: extracto(s(d.contenido_snapshot)), firma_pac: firmaMini(d.firma_paciente), firma_tes: firmaMini(d.firma_testigo), clinica: cl.comercial,

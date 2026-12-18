@@ -1,4 +1,4 @@
-import { CLAVES_CORREO_CERT, CORREO_CERT_DEFECTO, correoCertHtml, limpiarPlantillaCorreo, rellenar, type PlantillaCorreoCert, type VarsCorreoCert } from '@ecovita/shared';
+import { CLAVES_CORREO_CERT, CORREO_CERT_DEFECTO, correoCertHtml, limpiarPlantillaCorreo, rellenar, type PlantillaCorreoCert, type VarsCorreoCert, rutaValidar } from '@ecovita/shared';
 import { ej, uno } from '@/lib/pg';
 import { guardarArchivo, leerArchivo, responderArchivo, TIPOS } from '@/lib/archivos';
 import { cfgTexto, recargarConfig } from '../acceso/config';
@@ -47,7 +47,7 @@ export async function guardarPlantillaCorreo(q: Quien, i: Record<string, unknown
 /** Variables del correo de un certificado. */
 export async function variables(c: Fila, origen: string): Promise<VarsCorreoCert> {
   return { paciente: `${s(c.pn)} ${s(c.pa)}`.trim(), numero: s(c.n), tipo: TIPO[s(c.t)] ?? s(c.t), fecha: fechaRd(s(c.fe)), destino: s(c.dest),
-    centro: (await cfgTexto('clinic_name', 'Ecognia')) || 'Ecognia', enlace: c.tok ? `${baseUrl(origen)}/validar/certificado?token=${s(c.tok)}` : '' };
+    centro: (await cfgTexto('clinic_name', 'Ecognia')) || 'Ecognia', enlace: c.tok ? `${baseUrl(origen)}${rutaValidar('certificado', s(c.tok))}` : '' };
 }
 
 export async function subir(q: Quien, id: number, archivo: File, p: Peticion) {

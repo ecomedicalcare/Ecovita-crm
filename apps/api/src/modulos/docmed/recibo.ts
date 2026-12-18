@@ -1,4 +1,5 @@
 import type { PrellenarDocs, ReciboDoc } from '@ecovita/shared';
+import { rutaValidar } from '@ecovita/shared';
 import { sel, uno } from '@/lib/pg';
 import { cfgTexto } from '../acceso/config';
 import { EDAD, err, type Quien } from './comun';
@@ -16,7 +17,7 @@ export async function recibo(q: Quien, id: number, origen: string, demo = false)
   const usuario = String((await uno<{ nombre: string }>('SELECT nombre FROM seguridad.usuarios WHERE id = :id', { id: q.uid }))?.nombre ?? '');
   if (demo) {
     const y = hoyRd().slice(0, 4), hoy = hoyRd(), vence = new Date(Date.now() + 30 * 864e5).toISOString().slice(0, 10);
-    return { numero: `OLB-${y}-0001`, titulo: 'Orden de Laboratorio', fecha: hoy, vence, estado: 'VIGENTE', medico: 'Dra. Ana Pérez', codigo: '0000-0000', qr: `${origen}/validar/indicacion?token=demo`,
+    return { numero: `OLB-${y}-0001`, titulo: 'Orden de Laboratorio', fecha: hoy, vence, estado: 'VIGENTE', medico: 'Dra. Ana Pérez', codigo: '0000-0000', qr: `${origen}${rutaValidar('indicacion', 'demo')}`,
       grupo: [{ numero: `OLB-${y}-0001`, titulo: 'Orden de Laboratorio' }, { numero: `REC-${y}-0001`, titulo: 'Receta Médica' }],
       paciente: { nombre: 'Juan Ejemplo Rosario', doc: ['Cédula', '001-0000000-1'], edad: 34, menor: false, tutor: null, codigo: `PAC-${y}-00001` }, centro, cfg, usuario };
   }
