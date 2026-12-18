@@ -12,6 +12,7 @@ type Respuesta = { mensaje: string };
 async function escribir<T = Respuesta>(accion: string, cuerpo: unknown): Promise<T> {
   const r = await api<T>(`/api/ponche/${accion}`, { method: 'POST', body: JSON.stringify(cuerpo) });
   invalidar('/api/ponche/');
+  invalidar('/api/ponchar/'); // hon-4c2 (CON-005): un ajuste revisado cambia lo que ve el empleado
   return r;
 }
 export const guardarTurno = (t: TurnoEntrada) => escribir('turno', t);

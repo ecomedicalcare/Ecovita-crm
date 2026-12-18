@@ -51,7 +51,7 @@ async function topes(fecha: string): Promise<DatosHoy['topes']> {
   return filas.flatMap((f) => { const aviso = avisoTope(Number(f.h), cfg?.tope_trimestre ?? 80); return aviso ? [{ nombre: f.nombre, horas: Number(f.h), aviso }] : []; });
 }
 
-export async function listarMarcas(_q: Quien, s: URLSearchParams): Promise<ListaMarcas> {
+export async function listarMarcas(q: Quien, s: URLSearchParams): Promise<ListaMarcas> {
   const por_pagina = 50, pagina = Math.max(1, Number(s.get('pagina')) || 1);
   const f = { desde: s.get('desde') || null, hasta: s.get('hasta') || null, e: Number(s.get('empleado')) || null, sr: s.get('sin_revisar') === '1',
     lim: por_pagina, off: (pagina - 1) * por_pagina };
@@ -67,7 +67,7 @@ export async function listarMarcas(_q: Quien, s: URLSearchParams): Promise<Lista
       LEFT JOIN nomina.ajustes_marca a ON a.id = m.ajuste_id ${donde} ORDER BY m.hora DESC, m.id DESC LIMIT :lim OFFSET :off`, f),
     uno<{ n: number }>(`SELECT count(*)::int AS n FROM nomina.marcas m ${donde}`, f),
   ]);
-  return { filas, total: t?.n ?? 0, pagina, por_pagina };
+  return { filas, total: t?.n ?? 0, pagina, por_pagina, editar: puede(q, 'puede_gestionar_ponche') };
 }
 
 /** La foto de una marca es privada: la ve quien gestiona el ponche y queda en la bitácora. */

@@ -21,6 +21,8 @@ export function cfgPuede(q: Quien, tab: string): boolean {
   if ((CFG_SOLO_SUPER as readonly string[]).includes(tab)) return false;
   // Bitácora = «Ver logs» del CRM: la ve quien tenga «Ver el registro de actividad»
   if (tab === 'bitacora') return tiene(q, 'puede_ver_logs');
+  // hon-4c2 (CON-004): Honorarios lee /api/honorarios/config, que pide ver los honorarios
+  if (tab === 'nomina_honorarios') return tiene(q, 'puede_ver_honorarios');
   // cfg-nom (C5): las secciones de Nómina las ve quien ve Nómina; cambiar sigue pidiendo el permiso de cada pantalla
   if (tab.startsWith('nomina_') || tab.startsWith('ponche_')) return tiene(q, 'puede_ver_nomina');
   if (!tiene(q, 'puede_configurar_sistema')) return false;

@@ -1,5 +1,5 @@
 import type {
-  AusenciaFila, CitaChoque, ListaAusencias, SaldoVacaciones,
+  EnviarVolantesEntrada, AusenciaFila, CitaChoque, ListaAusencias, SaldoVacaciones,
   Catalogo, ConfigDecl, DatosDeclaraciones, FormatoDecl, Plantilla, TipoDecl, DatosIr17,
   BancoNomina,
   ConfigBancoNomina,
@@ -75,9 +75,11 @@ export const claveTope = (empleado: number) => `/api/nomina/tope?empleado=${empl
 export const tope = (empleado: number) => api<TopeEmpleado>(claveTope(empleado));
 
 export const guardarConcepto = (d: Record<string, unknown>) => escribir('concepto', d);
-export const guardarNovedad = (d: Record<string, unknown>) => escribir('novedad', d);
-export const revisarNovedades = (ids: number[], decision: 'aprobar' | 'rechazar', nota = '') => escribir('revisar-novedades', { ids, decision, nota });
-export const quitarNovedad = (id: number) => escribir('quitar-novedad', { id });
+// hon-4c2 (CON-005): las novedades mueven los topes y el cierre del ponche
+const conPonche = async (r: Promise<Respuesta>) => { const x = await r; invalidar('/api/ponche/'); return x; };
+export const guardarNovedad = (d: Record<string, unknown>) => conPonche(escribir('novedad', d));
+export const revisarNovedades = (ids: number[], decision: 'aprobar' | 'rechazar', nota = '') => conPonche(escribir('revisar-novedades', { ids, decision, nota }));
+export const quitarNovedad = (id: number) => conPonche(escribir('quitar-novedad', { id }));
 export const crearPrestamo = (d: Record<string, unknown>) => escribir('prestamo', d);
 export const revisarPrestamo = (id: number, decision: 'aprobar' | 'rechazar', nota = '') => escribir('revisar-prestamo', { id, decision, nota });
 export const desembolsar = (d: { id: number; origen: string; fecha: string }) => escribir('desembolsar', d);
@@ -112,7 +114,13 @@ export const reporteCorrida = (id: number, doc?: 'descargo' | 'dgt') =>
 /** Registra la salida (o corrige los datos de la liquidación, con `id` = su corrida) y devuelve la corrida calculada. */
 export const guardarSalida = (d: Record<string, unknown>) => escribir('salida', d);
 export const recalcularLiquidacion = (id: number) => escribir('recalcular-liquidacion', { id });
-export const anularLiquidacion = (id: number, nota: string) => escribir('anular-liquidacion', { id, nota });
+/** hon-4c2 (BTN-004): la corrida anulada deja de existir; se sale del detalle antes de refrescar, para no pedirlo otra vez (404). */
+export const anularLiquidacion = async (id: number, nota: string, alSalir?: () => void) => {
+  const r = await api<Respuesta>('/api/nomina/anular-liquidacion', { method: 'POST', body: JSON.stringify({ id, nota }) });
+  alSalir?.();
+  invalidar('/api/nomina/');
+  return r;
+};
 export const dgtLiquidacion = (id: number, fecha: string) => escribir('dgt-liquidacion', { id, fecha });
 // ── nom-6: banco de la nómina de cada centro ──
 export interface DatosBanco { config: ConfigBancoNomina | null; fabrica: Record<Exclude<BancoNomina, 'propio'>, FormatoBanco>; editar: boolean }
@@ -122,7 +130,7 @@ export const guardarBanco = (d: ConfigBancoNomina) => escribir('banco-config', d
 // ── nom-4: pago ──
 export const pagarRecibos = (d: PagarRecibos) => escribir('pagar-recibos', d);
 export const volante = (id: number) => api<VolanteDatos>(`/api/nomina/volante?id=${id}`, { cache: 'no-store' });
-export const enviarVolantes = (periodo: number, ids: number[] = []) => escribir('enviar-volantes', { periodo, ids });
+export const enviarVolantes = (periodo: number, ids: number[] = []) => escribir('enviar-volantes', { periodo, ids } satisfies EnviarVolantesEntrada);
 export const abrirVolantePublico = (t: string) =>
   api<VolanteDatos>('/api/publico/volante', { method: 'POST', body: JSON.stringify({ t }), headers: { Accept: 'application/json' } });
 export const exportarBanco = (id: number, q: string) => descargarArchivo(`/api/nomina/exportar-banco?id=${id}`, `banco-nomina-${q}.csv`);

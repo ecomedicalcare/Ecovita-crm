@@ -69,10 +69,10 @@ export function DetalleLiq({ id }: { id: number }) {
         accion={<span className="flex flex-wrap gap-2">
           <BotonIcono icono="printer" etiqueta={`Imprimir la liquidación ${l.numero}`} onClick={() => void imprimirLiq(l.id).catch((e: Error) => toast('error', e.message))} />
           {l.pagado > 0 && <BotonIcono icono="receipt-text" etiqueta={`Imprimir el comprobante de pago de ${l.numero}`} onClick={() => void imprimirPagoLiq(l.id).catch((e: Error) => toast('error', e.message))} />}
-          {l.estado !== 'anulada' && (l.gestiona || l.pagado > 0) && <BotonIcono icono="mail" etiqueta={`Enviar al médico ${l.pagado > 0 ? 'el comprobante de pago' : 'la liquidación'}`}
+          {l.estado !== 'anulada' && (l.pagado > 0 ? l.gestiona || l.paga : l.gestiona) && <BotonIcono icono="mail" etiqueta={`Enviar al médico ${l.pagado > 0 ? 'el comprobante de pago' : 'la liquidación'}`}
             disabled={ocupado} onClick={() => void enviar()} />}
           {abierta && <BotonIcono icono="refresh-cw" etiqueta="Recalcular con la producción de hoy" disabled={ocupado} onClick={() => void paso(() => calcularLiquidaciones(l.mes, l.medico_id))} />}
-          {puedeAnular && (l.gestiona || l.estado === 'aprobada') && <BotonIcono icono="ban" etiqueta={`Anular ${l.numero}`} disabled={ocupado} onClick={() => void anular()} />}
+          {puedeAnular && (l.estado === 'aprobada' ? l.aprueba : l.gestiona) && <BotonIcono icono="ban" etiqueta={`Anular ${l.numero}`} disabled={ocupado} onClick={() => void anular()} />}
         </span>}>
         <Tabla etiqueta={`Resumen de ${l.numero}`} cols={COLS_RES} acciones={false} cabeceras={['Concepto', { texto: 'Monto', num: true }]}>
           {resumenLiq(l).map(([t, n, nota]) => <div key={t} role="row" className="ck-fila">

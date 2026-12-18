@@ -143,6 +143,16 @@ export async function reactivar(q: Quien, i: { id?: unknown }, p: Peticion) {
 export async function eliminarEmpleado(q: Quien, i: { id?: unknown }, p: Peticion) {
   exigirEditar(q);
   const id = idDe(i.id);
+  // hon-4c2 (BTN-002): solo se borra un registro hecho por error; con historia se usa «Registrar salida»
+  const h = await uno<{ motivo: string }>(`SELECT motivo FROM (VALUES
+      ('recibos de nómina', EXISTS (SELECT 1 FROM nomina.recibos WHERE empleado_id = :id)),
+      ('marcas del ponche', EXISTS (SELECT 1 FROM nomina.marcas WHERE empleado_id = :id)),
+      ('novedades', EXISTS (SELECT 1 FROM nomina.novedades WHERE empleado_id = :id AND deleted_at IS NULL)),
+      ('préstamos', EXISTS (SELECT 1 FROM nomina.prestamos WHERE empleado_id = :id AND deleted_at IS NULL)),
+      ('ausencias', EXISTS (SELECT 1 FROM nomina.ausencias WHERE empleado_id = :id AND deleted_at IS NULL)),
+      ('una liquidación', EXISTS (SELECT 1 FROM nomina.liquidaciones WHERE empleado_id = :id AND deleted_at IS NULL))
+    ) AS x(motivo, hay) WHERE hay LIMIT 1`, { id });
+  if (h) throw new HttpError(409, `Este empleado ya tiene ${h.motivo}: no se elimina. Si dejó de trabajar, use «Registrar salida».`, 'historia');
   const r = await uno<{ nombre: string }>(`UPDATE nomina.empleados SET deleted_at = now(), deleted_by = :uid
     WHERE id = :id AND deleted_at IS NULL RETURNING nombres || ' ' || apellidos AS nombre`, { id, uid: q.uid });
   if (!r) throw new HttpError(404, 'Empleado no encontrado.', 'no_encontrado');

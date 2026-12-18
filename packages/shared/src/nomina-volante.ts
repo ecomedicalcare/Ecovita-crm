@@ -1,3 +1,4 @@
+import { z } from 'zod';
 import { nombreQuincena } from './nomina-prestamos.js';
 import type { TipoLinea } from './nomina-calculo.js';
 import type { PagoRecibo } from './nomina-quincenas.js';
@@ -79,3 +80,10 @@ export function cuerpoVolante(d: VolanteDatos, logo = ''): string {
 /** Documento completo para imprimir o mostrar. */
 export const volanteHtml = (d: VolanteDatos, logo = '') =>
   `<!doctype html><html lang="es"><head><meta charset="utf-8"><title>Volante de pago · ${e(d.empleado.nombre)}</title><style>${CSS_VOLANTE}</style></head><body>${cuerpoVolante(d, logo)}</body></html>`;
+
+/** hon-4c2 (CON-006): enviar el volante por correo (los elegidos o toda la quincena); el mismo esquema en web y API. */
+export const enviarVolantesSchema = z.object({
+  periodo: z.coerce.number().int().positive(),
+  ids: z.array(z.coerce.number().int().positive()).max(500).optional().default([]),
+});
+export type EnviarVolantesEntrada = z.input<typeof enviarVolantesSchema>;

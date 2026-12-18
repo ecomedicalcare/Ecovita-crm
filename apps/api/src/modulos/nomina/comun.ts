@@ -1,6 +1,6 @@
 import type { AccessClaims, PermisoPedido } from '@ecovita/shared';
 import { tienePermiso } from '@ecovita/shared';
-import type { ZodTypeAny, output } from 'zod';
+import type { ZodIssue, ZodTypeAny, output } from 'zod';
 import { HttpError } from '@/lib/http';
 
 /**
@@ -33,7 +33,15 @@ export function validar<S extends ZodTypeAny>(esquema: S, datos: unknown): outpu
   const r = esquema.safeParse(datos);
   if (r.success) return r.data;
   const e = r.error.issues[0]!;
-  throw new HttpError(400, e.message, String(e.path[0] ?? 'datos'));
+  throw new HttpError(400, enEspanol(e), String(e.path[0] ?? 'datos'));
+}
+
+/** hon-4c2 (CON-010): los mensajes por defecto de Zod salen en inglés; los propios del esquema se respetan. */
+function enEspanol(e: ZodIssue): string {
+  if (!/^(Invalid|Required|Expected|String must|Number must|Array must)/.test(e.message)) return e.message;
+  if (e.code === 'invalid_type' && e.received === 'undefined') return 'Este campo es obligatorio.';
+  if (e.code === 'invalid_enum_value') return `Elija una opción válida: ${e.options.join(', ')}.`;
+  return 'Revise este dato: no tiene el formato esperado.';
 }
 
 /** Un id positivo de la entrada o un 400. */

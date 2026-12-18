@@ -34,7 +34,7 @@ export async function calcularEspecial(q: Quien, i: Record<string, unknown>, p: 
   const r = await tx(async (c) => {
     await candadoQuincenas(c);
     await ej(`INSERT INTO nomina.periodos (quincena, tipo, anio) VALUES (:quincena::date, :tipo, :anio)
-      ON CONFLICT (tipo, anio) WHERE tipo <> 'quincena' DO NOTHING`, { quincena, tipo: d.tipo, anio: d.anio }, c);
+      ON CONFLICT (tipo, anio) WHERE tipo IN ('regalia', 'bonificacion') DO NOTHING`, { quincena, tipo: d.tipo, anio: d.anio }, c);
     const id = (await uno<{ id: number }>(`SELECT id::int FROM nomina.periodos WHERE tipo = :tipo AND anio = :anio`, { tipo: d.tipo, anio: d.anio }, c))!.id;
     const per = await leerPeriodo(c, id);
     if (per.estado !== 'calculada') throw new HttpError(409, `La ${nom(d.tipo, d.anio)} ya está aprobada: para cambiarla, reábrela con una nota.`, 'estado');

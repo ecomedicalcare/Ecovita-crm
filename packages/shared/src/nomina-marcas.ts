@@ -115,7 +115,11 @@ export interface DatosHoy {
   /** pon-4a (A8): quién llega al 80 % o al tope de horas extra del trimestre */
   topes: { nombre: string; horas: number; aviso: 'cerca' | 'pasado' }[];
 }
-export interface ListaMarcas { filas: MarcaFila[]; total: number; pagina: number; por_pagina: number }
+export interface ListaMarcas {
+  filas: MarcaFila[]; total: number; pagina: number; por_pagina: number;
+  /** hon-4c2 (CON-001): ver la foto y dar por buena una marca es de quien gestiona el ponche */
+  editar: boolean;
+}
 
 /** Lo que ve el empleado en «Ponchar». */
 export interface MiPonche {

@@ -47,7 +47,8 @@ describe('nom-7: calcular una corrida especial', () => {
   });
   it('una sola corrida por tipo y año: el alta no duplica', async () => {
     await calcularEspecial(q, { tipo: 'regalia', anio: 2026 }, P).catch(() => undefined);
-    expect(db.sql.some((s) => s.includes("ON CONFLICT (tipo, anio) WHERE tipo <> 'quincena' DO NOTHING"))).toBe(true);
+    expect(db.sql.some((s) => s.includes("ON CONFLICT (tipo, anio) WHERE tipo IN ('regalia', 'bonificacion') DO NOTHING"))).toBe(true);
+    // hon-4c2 (BTN-001): el predicado tiene que ser el del índice de la migración 109, si no PostgreSQL responde 42P10
   });
 });
 

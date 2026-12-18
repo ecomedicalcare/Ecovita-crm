@@ -63,7 +63,7 @@ export async function verLiquidacion(q: Quien, id: number): Promise<DetalleLiqHo
   const compra = await compraDeLiq(undefined, f.compra_id);
   // L8: la tasa de hoy, para avisar antes de pagar si cambió (solo persona física y antes del primer pago)
   const tasa_hoy = f.persona === 'fisica' && ['calculada', 'aprobada'].includes(f.estado) ? await tasaRetencion(hoyRD()).catch(() => null) : null;
-  return { ...f, partes, lineas, no_aprueba: motivoNoAprobarLiq(f, q.uid, aprueba(q)), gestiona: gestiona(q), compra,
+  return { ...f, partes, lineas, no_aprueba: motivoNoAprobarLiq(f, q.uid, aprueba(q)), gestiona: gestiona(q), aprueba: aprueba(q), paga: paga(q), compra,
     no_paga: motivoNoPagarLiq({ estado: f.estado, compra }, paga(q)), tasa_hoy };
 }
 
@@ -77,7 +77,7 @@ export async function clinicaDoc(): Promise<ImpresionLiqHonorario['clinica']> {
 /** La foto de la liquidación para imprimirla o mandarla al médico (sin lo que depende de quien mira). */
 export async function fotoLiquidacion(id: number, c?: Cliente): Promise<ImpresionLiqHonorario> {
   const f = await leerLiquidacion(id, c);
-  return { ...f, ...(await partesYLineas(id, c)), no_aprueba: null, gestiona: false, compra: null, no_paga: null, tasa_hoy: null, clinica: await clinicaDoc() };
+  return { ...f, ...(await partesYLineas(id, c)), no_aprueba: null, gestiona: false, aprueba: false, paga: false, compra: null, no_paga: null, tasa_hoy: null, clinica: await clinicaDoc() };
 }
 
 /** L12: lo que lleva el PDF de la liquidación. Tiene cifras sensibles: queda en la bitácora o no sale (SEG-7). */

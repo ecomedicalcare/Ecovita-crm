@@ -1,6 +1,5 @@
 import { createHash, randomBytes } from 'node:crypto';
-import { nombrePeriodo, type FormaPago, type TipoPeriodo, type VolanteDatos } from '@ecovita/shared';
-import { z } from 'zod';
+import { enviarVolantesSchema, nombrePeriodo, type FormaPago, type TipoPeriodo, type VolanteDatos } from '@ecovita/shared';
 import { HttpError } from '@/lib/http';
 import { ej, sel, tx, uno, type Cliente } from '@/lib/pg';
 import { cfgTexto } from '../acceso/config';
@@ -92,15 +91,11 @@ export async function verVolante(q: Quien, id: number, p: Peticion): Promise<Vol
   return d;
 }
 
-const enviarSchema = z.object({
-  periodo: z.coerce.number().int().positive(),
-  ids: z.array(z.coerce.number().int().positive()).max(500).optional().default([]),
-});
 
 /** Envía por correo el enlace del volante a cada empleado con correo (los elegidos o toda la quincena). */
 export async function enviarVolantes(q: Quien, i: unknown, p: Peticion) {
   exigir(q, 'puede_pagar_nomina', 'Solo quien paga la nómina puede enviar los volantes.');
-  const d = validar(enviarSchema, i);
+  const d = validar(enviarVolantesSchema, i);
   const per = await uno<{ quincena: string; estado: string; tipo: TipoPeriodo; anio: number | null; etiqueta: string | null }>(
     `SELECT to_char(quincena, 'YYYY-MM-DD') AS quincena, estado, tipo, anio, etiqueta FROM nomina.periodos WHERE id = :id`,
     { id: d.periodo },
