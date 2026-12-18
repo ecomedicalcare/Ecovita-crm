@@ -1,14 +1,14 @@
 import { Icono, Interruptor } from '@/kit';
 import { Fila, Tarjeta } from '../empresa/piezas';
 import type { Seccion } from './useSeccion';
+import { EnlaceCorreos } from '@/modulos/plantillas/correos/EnlaceCorreos';
 
 /**
  * Documentos legales › PDF firmado y Correo al paciente (RONDA 40b): color, papel, recuadro de verificación y nota al pie
- * con la hoja en vivo; asunto y mensaje con variables y el correo de ejemplo.
+ * con la hoja en vivo. El correo (doc-5b) se edita en Plantillas › Correos.
  */
 const COLORES: [string, string][] = [['#0891b2', 'Turquesa'], ['#2563eb', 'Azul'], ['#4f46e5', 'Índigo'], ['#0f766e', 'Verde azulado'], ['#be123c', 'Granate'], ['#334155', 'Grafito']];
 const PAPEL: Record<string, [string, string, number]> = { Letter: ['Carta', '8.5 × 11 in', 1.294], A4: ['A4', '210 × 297 mm', 1.414], Legal: ['Oficio', '8.5 × 14 in', 1.647] };
-const vars = (t: string, clinica: string) => t.replace(/\{documento\}/g, 'Consentimiento informado').replace(/\{paciente\}/g, 'Ana Ejemplo').replace(/\{codigo\}/g, '1EFAF8A5').replace(/\{clinica\}/g, clinica);
 
 export function LegalesPdf({ s }: { s: Seccion }) {
   const c = s.b<string>('dl_pdf_color'), papel = s.b<string>('dl_pdf_papel'), on = (k: string) => s.b<boolean>(k), otro = !COLORES.some(([h]) => h === c);
@@ -49,25 +49,11 @@ export function LegalesPdf({ s }: { s: Seccion }) {
   );
 }
 
-export function LegalesCorreo({ s }: { s: Seccion }) {
-  const clinica = String(s.d!.extra.clinica ?? 'la clínica');
-  const insertar = (v: string) => s.poner('dl_correo_mensaje', `${s.b<string>('dl_correo_mensaje')}${v}`.slice(0, 1500));
+/** doc-5b: el asunto y el mensaje del correo se editan ahora en Plantillas › Correos › Médico-legales. */
+export function LegalesCorreo(_: { s: Seccion }) {
   return (
     <Tarjeta id="cfgDlCorreo" icono="mail" tinte="teal" titulo="Correo al paciente" desc="Lo que recibe con el PDF adjunto al pulsar «Enviar por correo»">
-      <div className="cfg-split">
-        <div className="ck-apilado">
-          <label className="ck-field"><span className="ck-lbl">Asunto</span><input className="ck-input" maxLength={160} value={s.b<string>('dl_correo_asunto')} onChange={(e) => s.poner('dl_correo_asunto', e.target.value)} /></label>
-          <label className="ck-field"><span className="ck-lbl">Mensaje</span><textarea className="ck-textarea" rows={4} maxLength={1500} value={s.b<string>('dl_correo_mensaje')} onChange={(e) => s.poner('dl_correo_mensaje', e.target.value)} /></label>
-          <div className="cfg-tv-vars">{[['{documento}', 'Documento'], ['{paciente}', 'Paciente'], ['{codigo}', 'Código'], ['{clinica}', 'Clínica']].map(([v, l]) => <button key={v} type="button" onClick={() => insertar(v!)}>+ {l}</button>)}</div>
-          <small className="cfg-hint">Toca una variable para ponerla al final del mensaje. Se llenan solas al enviar.</small>
-        </div>
-        <figure className="cfg-dl-mail" aria-label="Vista previa del correo">
-          <div className="cfg-dl-mail__de"><span className="cfg-dl-mail__av">{clinica.charAt(0).toUpperCase()}</span><span><b>{clinica}</b><small>para ana.ejemplo@correo.com</small></span></div>
-          <b>{vars(s.b<string>('dl_correo_asunto'), clinica)}</b>
-          <p>{vars(s.b<string>('dl_correo_mensaje'), clinica)}</p>
-          <span className="cfg-dl-mail__adj"><Icono n="file-text" /> DL-2026-000123 Consentimiento informado.pdf</span>
-        </figure>
-      </div>
+      <EnlaceCorreos correo="medicolegal" texto="El asunto y el mensaje se editan en Plantillas › Correos › Médico-legales. El PDF va siempre adjunto." />
     </Tarjeta>
   );
 }

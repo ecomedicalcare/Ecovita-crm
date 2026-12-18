@@ -1,13 +1,17 @@
 import { useRef } from 'react';
-import { AVISO_DEF, EJEMPLO_AVISO, MOMENTOS } from '@ecovita/shared';
+import { AVISO_DEF, EJEMPLO_AVISO, MOMENTOS, type ClaveCorreo } from '@ecovita/shared';
 import { Boton, Icono, PestanasGoo } from '@/kit';
 import { Tarjeta } from '../empresa/piezas';
 import type { Seccion } from '../secciones/useSeccion';
+import { EnlaceCorreos } from '@/modulos/plantillas/correos/EnlaceCorreos';
 
 /**
  * Estudio de correos (cfg-nt-correos del CRM, RONDA 46) con la «vista previa real» de Carlos: el correo tal como le llega
  * al paciente (bandeja, remitente, asunto y el diseño del correo de la Agenda) con datos de ejemplo. Vacío = el de siempre.
  */
+/** doc-5b: estos avisos (con su WhatsApp y su SMS) se editan ahora en Plantillas › Correos › Agenda. */
+const EN_PLANTILLAS: Record<string, ClaveCorreo> = { send_confirmation: 'confirmacion', send_reminder: 'recordatorio', send_cancellation: 'cancelacion',
+  send_noshow: 'no_show', send_thank_you: 'agradecimiento' };
 const llenar = (t: string, d: Record<string, string>) => t.replace(/\{(\w+)\}/g, (m, k: string) => d[k] ?? m);
 
 export function Correos({ s, activo, setActivo, info }: { s: Seccion; activo: string; setActivo: (k: string) => void; info: { clinica: string; remitente: string; correo: string; telefono: string } }) {
@@ -26,6 +30,9 @@ export function Correos({ s, activo, setActivo, info }: { s: Seccion; activo: st
     <Tarjeta id="cfgNtCorreos" icono="mail-check" tinte="emerald" titulo="Estudio de correos" desc="Asunto y mensaje de cada momento. Vacío = el texto de siempre. A la derecha, cómo le llega al paciente.">
       <PestanasGoo etiqueta="Correo" activa={m.k} onCambiar={setActivo} pestanas={MOMENTOS.map((x) => ({ valor: x.k, etiqueta: x.t, icono: x.ico }))} />
       {apagado && <p className="cfg-hub-res is-mal"><Icono n="bell-off" /><span>Este momento está apagado: el correo no se envía. <button type="button" className="cfg-link" onClick={() => s.poner(m.k, true)}>Prenderlo</button></span></p>}
+      {EN_PLANTILLAS[m.k] ? (
+        <EnlaceCorreos correo={EN_PLANTILLAS[m.k]!} texto="Este aviso, con su WhatsApp y su SMS, se edita en Plantillas › Correos › Agenda." />
+      ) : (
       <div className="cfg-split cfg-nt-estudio">
         <div className="ck-apilado">
           <label className="ck-field"><span className="ck-lbl">Asunto</span><input className="ck-input" maxLength={200} value={asunto} placeholder={AVISO_DEF[m.asunto]}
@@ -52,6 +59,7 @@ export function Correos({ s, activo, setActivo, info }: { s: Seccion; activo: st
           <figcaption>Vista previa con datos de ejemplo</figcaption>
         </figure>
       </div>
+      )}
     </Tarjeta>
   );
 }

@@ -3,6 +3,7 @@ import { cfgTexto } from '../acceso/config';
 import { plantillaCorreo } from '../certificados/apostilla';
 import { imCfg } from '../docmed/envio';
 import { VT_DEF } from '../ventas/envio';
+import { correoHoyAgenda } from './hoy-agenda';
 
 /**
  * doc-5 (G2): el texto que sale HOY de cada correo, convertido a plantilla. Es la primera versión de la ficha y lo que
@@ -13,6 +14,7 @@ const venta = async (k: string) => (await cfgTexto(k, VT_DEF[k]!)) || VT_DEF[k]!
 
 export async function correoHoy(clave: ClaveCorreo): Promise<CorreoPlantilla> {
   const def = defCorreo(clave)!;
+  if (def.seccion === 'agenda' || def.seccion === 'legales') return correoHoyAgenda(clave);
   if (clave === 'certificado' || clave === 'apostilla') {
     const pl = await plantillaCorreo(), ap = clave === 'apostilla';
     return correoDeHoy(def, { asunto: ap ? pl.ap_asunto : pl.asunto, cuerpo: ap ? pl.ap_cuerpo : pl.cuerpo, whatsapp: ap ? '' : WA_CERT, adjunto: true });

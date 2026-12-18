@@ -106,18 +106,35 @@ export async function ejecutar(c: CitaAgenda, a: AccionCita, h: Manos) {
  * Reagendar al arrastrar (y cambiar de médico en la vista Médicos) o cambiar la duración al estirar. Si choca con otra
  * cita, pregunta. Al terminar, el aviso trae «Deshacer» (vuelve a la hora, médico y duración de antes).
  */
-export async function moverCita(c: CitaAgenda, fecha: string, hora: string, medico: number | null, o: { duracion?: number; forzar?: boolean; deshacer?: boolean; sobrecupo?: boolean } = {}): Promise<boolean> {
+export async function moverCita(c: CitaAgenda, fecha: string, hora: string, medico: number | null, o: { duracion?: number; forzar?: boolean; deshacer?: boolean; sobrecupo?: boolean; avisar?: boolean } = {}): Promise<boolean> {
   try {
-    const r = await enviar<{ ok: boolean; msg: string }>('mover', { id: c.id, fecha: `${fecha} ${hora}`, medico_id: medico ?? '', duracion: o.duracion ?? '', forzar: !!o.forzar });
+    // doc-5b: si cambia el día o la hora y la cita tiene cómo avisar, «Avisar al paciente» (marcada de entrada)
+    const avisar = o.avisar ?? (await preguntarAviso(c, fecha, hora));
+    if (avisar === null) return false;
+    const r = await enviar<{ ok: boolean; msg: string }>('mover', { id: c.id, fecha: `${fecha} ${hora}`, medico_id: medico ?? '', duracion: o.duracion ?? '', forzar: !!o.forzar, avisar });
     if (r.ok) {
       if (!o.deshacer) toast('ok', r.msg, { ms: 8000, accion: { txt: 'Deshacer', fn: () => void moverCita(c, c.fecha.slice(0, 10), c.hora ?? '00:00', c.medico_id,
-        { duracion: o.duracion != null ? c.duracion_manual ?? c.duracion : undefined, forzar: !!o.sobrecupo, deshacer: true, sobrecupo: o.sobrecupo }) } });
+        { duracion: o.duracion != null ? c.duracion_manual ?? c.duracion : undefined, forzar: !!o.sobrecupo, deshacer: true, sobrecupo: o.sobrecupo, avisar }) } });
       else toast('ok', 'Listo: la cita volvió a como estaba.');
       return true;
     }
     // ag-1a / A5: mover o cambiar la duración de todos modos (sobrecupo) solo con el permiso «Agendar sobrecupo»
     if (!o.sobrecupo) { toast('warn', `${r.msg} Elige otro horario.`); return false; }
     const x = await confirmar({ title: 'Ese horario no está libre', icon: 'warning', html: esc(r.msg), confirmButtonText: o.duracion ? 'Cambiar de todos modos' : 'Mover de todos modos', cancelButtonText: 'Dejarla como estaba' });
-    return x.isConfirmed ? moverCita(c, fecha, hora, medico, { ...o, forzar: true }) : false;
+    return x.isConfirmed ? moverCita(c, fecha, hora, medico, { ...o, forzar: true, avisar }) : false;
   } catch (e) { fallo(e); return false; }
+}
+
+/**
+ * doc-5b: al arrastrar una cita a otro día u hora, la confirmación con la casilla «Avisar al paciente» marcada de entrada
+ * (el aviso «Cambio de cita»). Sin cambio de hora o sin correo ni teléfono, no pregunta. null = la dejó como estaba.
+ */
+async function preguntarAviso(c: CitaAgenda, fecha: string, hora: string): Promise<boolean | null> {
+  if (`${fecha} ${hora.slice(0, 5)}` === `${c.fecha.slice(0, 10)} ${(c.hora ?? '').slice(0, 5)}` || !(c.email || c.telefono)) return false;
+  const x = await confirmar({
+    title: '¿Mover la cita?', icon: 'question', html: `${esc(c.nombre)} pasa al ${fecha.slice(8, 10)}/${fecha.slice(5, 7)}/${fecha.slice(0, 4)} a las ${hora.slice(0, 5)}.`,
+    input: 'checkbox', inputValue: 1, inputPlaceholder: 'Avisar al paciente (correo, y SMS o WhatsApp si están activos)',
+    confirmButtonText: 'Mover', cancelButtonText: 'Dejarla como estaba', focusCancel: false,
+  });
+  return x.isConfirmed ? Number(x.value) === 1 : null;
 }

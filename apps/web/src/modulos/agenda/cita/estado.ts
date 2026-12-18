@@ -37,6 +37,9 @@ export interface FormCita {
   /** Solo al crear: confirmación al paciente por correo / WhatsApp. */
   enviar_email: boolean;
   enviar_whatsapp: boolean;
+  /** doc-5b · Al editar: el día y la hora con que se abrió, y si se avisa al paciente cuando cambian (marcado de entrada). */
+  inicio_original: string;
+  avisar_cambio: boolean;
   /** fin-9a · Seguro (ARS) */ ars_id: number | null;
   ars_afiliado: string;
   ars_autorizacion: string;
@@ -82,6 +85,8 @@ export const formVacio = (o: Partial<FormCita> = {}): FormCita => ({
   duracion_manual: '',
   enviar_email: true,
   enviar_whatsapp: false,
+  inicio_original: '',
+  avisar_cambio: true,
   ars_id: null,
   ars_afiliado: '',
   ars_autorizacion: '',
@@ -112,6 +117,7 @@ export function formDe(d: DetalleCita): FormCita {
     nacionalidad: c.nacionalidad ?? '',
     fecha: c.fecha.slice(0, 10),
     hora: c.hora ?? '',
+    inicio_original: `${c.fecha.slice(0, 10)} ${(c.hora ?? '').slice(0, 5)}`,
     medico_id: c.medico_id,
     estudios: c.estudios.length
       ? c.estudios.map((e) => ({
@@ -160,4 +166,6 @@ export function duracion(
   const m = Number(f.duracion_manual);
   return m >= 5 && m <= 480 ? m : base;
 }
+/** doc-5b: al editar, ¿se cambió el día o la hora? (entonces se ofrece avisar al paciente). */
+export const cambioDeHora = (f: FormCita) => !!f.inicio_original && `${f.fecha} ${f.hora.slice(0, 5)}` !== f.inicio_original;
 export type Poner = <K extends keyof FormCita>(k: K, v: FormCita[K]) => void;

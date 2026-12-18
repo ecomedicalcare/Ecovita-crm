@@ -188,19 +188,23 @@ export function FichaCorreo({ def, ficha, marca }: { def: DefCorreo; ficha: Corr
               onCambio={(b) => poner({ cuerpo: b })}
             />
           </Campo>
+          {(def.boton || !def.adjunto) && (
           <div className="flex flex-col gap-2">
+            {def.boton && (
             <div className="flex items-center pointer-coarse:min-h-12">
               <Interruptor
                 checked={c.boton}
                 onChange={(e) => poner({ boton: e.target.checked })}
                 etiqueta={
                   <span className="flex flex-col">
-                    <b>Botón «{def.boton.texto}»</b>
+                    <b>Botón «{def.boton?.texto}»</b>
                     <small className="text-muted-foreground">Un botón grande con el enlace, debajo del mensaje</small>
                   </span>
                 }
               />
             </div>
+            )}
+            {!def.adjunto && (
             <div className="flex items-center pointer-coarse:min-h-12">
               <Interruptor
                 checked={c.adjunto}
@@ -213,8 +217,11 @@ export function FichaCorreo({ def, ficha, marca }: { def: DefCorreo; ficha: Corr
                 }
               />
             </div>
+            )}
           </div>
-          <Campo titulo="WhatsApp" ayuda="Mensaje corto; vacío = el de hoy.">
+          )}
+          {def.whatsapp !== false && (
+          <Campo titulo="WhatsApp" ayuda={def.seccion === 'agenda' ? 'Mensaje corto. Si su proveedor usa una plantilla aprobada por Meta, sale esa.' : 'Mensaje corto; vacío = el de hoy.'}>
             <EditorTexto
               key={`w${ver}`}
               inicial={c.whatsapp.length ? c.whatsapp : [{ tipo: 'parrafo', contenido: [] }]}
@@ -224,6 +231,7 @@ export function FichaCorreo({ def, ficha, marca }: { def: DefCorreo; ficha: Corr
               onCambio={(b) => poner({ whatsapp: b })}
             />
           </Campo>
+          )}
           {def.sms && (
             <Campo titulo="SMS" ayuda="Hasta 160 caracteres para que vaya en un solo mensaje.">
               <EditorTexto

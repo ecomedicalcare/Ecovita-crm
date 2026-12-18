@@ -10,7 +10,7 @@ const HEX = /^#[0-9a-f]{6}$/i;
 const color = z.string().regex(HEX, 'Color no válido.');
 
 /** Campos que puede traer un bloque Dato: paciente, médico, documento y clínica; «envío» solo en correos (doc-5). */
-export const CAMPO_DATO = /^(paciente|medico|documento|clinica|envio)\.[a-z_]{2,30}$/;
+export const CAMPO_DATO = /^(paciente|medico|documento|clinica|envio|cita)\.[a-z_]{2,30}$/;
 
 export const marcasSchema = z.object({
   b: z.boolean().optional(), i: z.boolean().optional(), u: z.boolean().optional(), s: z.boolean().optional(),

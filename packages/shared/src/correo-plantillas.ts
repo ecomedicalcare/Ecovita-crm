@@ -8,6 +8,7 @@ import { z } from 'zod';
 import { bloqueSchema, type Bloque, type EnLinea } from './documento-bloques.js';
 import { DATOS_EJEMPLO } from './documento-datos.js';
 import type { PermisoPedido } from './permisos.js';
+import { CORREOS_AGENDA } from './correo-agenda.js';
 
 export const correoPlantillaSchema = z.object({
   asunto: z.array(bloqueSchema).min(1).max(4),
@@ -21,15 +22,18 @@ export const correoPlantillaSchema = z.object({
 }).strict();
 export type CorreoPlantilla = z.infer<typeof correoPlantillaSchema>;
 
-export type SeccionCorreo = 'certificados' | 'recetas' | 'facturas';
+export type SeccionCorreo = 'certificados' | 'recetas' | 'facturas' | 'agenda' | 'legales';
 /** Cada sección sigue el permiso de edición de su módulo (G5). */
 export const SECCIONES_CORREO: Record<SeccionCorreo, { etiqueta: string; icono: string; permisos: PermisoPedido[] }> = {
   certificados: { etiqueta: 'Certificados', icono: 'scroll-text', permisos: ['puede_editar_certificados'] },
   recetas: { etiqueta: 'Recetas y órdenes', icono: 'pill', permisos: ['puede_configurar_sistema', 'puede_cfg_indicaciones'] },
   facturas: { etiqueta: 'Facturas', icono: 'receipt-text', permisos: ['puede_configurar_sistema', 'puede_cfg_contabilidad'] },
+  agenda: { etiqueta: 'Agenda', icono: 'calendar-days', permisos: ['puede_configurar_sistema', 'puede_cfg_notificaciones'] },
+  legales: { etiqueta: 'Médico-legales', icono: 'file-signature', permisos: ['puede_gestionar_plantillas_doc'] },
 };
 
-export const CLAVES_CORREO = ['certificado', 'apostilla', 'indicacion', 'factura', 'cotizacion'] as const;
+export const CLAVES_CORREO = ['certificado', 'apostilla', 'indicacion', 'factura', 'cotizacion',
+  'confirmacion', 'recordatorio', 'cambio_cita', 'cancelacion', 'agradecimiento', 'no_show', 'medicolegal'] as const;
 export type ClaveCorreo = (typeof CLAVES_CORREO)[number];
 
 export interface DefCorreo {
@@ -38,8 +42,12 @@ export interface DefCorreo {
   etiqueta: string;
   /** Cuándo sale, en una línea. */
   cuando: string;
-  /** Texto del botón y el Dato con su enlace. */
-  boton: { texto: string; enlace: 'envio.enlace' | 'envio.validar' };
+  /** Texto del botón y el Dato con su enlace; sin botón, el correo no lo ofrece. */
+  boton?: { texto: string; enlace: 'envio.enlace' | 'envio.validar' };
+  /** El PDF: «siempre» va adjunto, «nunca» no hay PDF; sin valor, se elige en la ficha. */
+  adjunto?: 'siempre' | 'nunca';
+  /** false: el correo no tiene WhatsApp (p. ej. Médico-legales). */
+  whatsapp?: false;
   /** Los Datos que ofrece este correo. */
   datos: string[];
   /** Variables del texto de hoy ({paciente}…) → Dato. Con ellas se copia el texto de hoy a la primera versión (G2). */
@@ -76,6 +84,7 @@ export const CORREOS: DefCorreo[] = [
   { clave: 'cotizacion', seccion: 'facturas', etiqueta: 'Cotización', cuando: 'Al enviar una cotización al cliente.',
     boton: { texto: 'Ver mi cotización', enlace: 'envio.enlace' }, datos: DATOS_VENTA, variables: VAR_VENTA, sms: false,
     ejemplo: { 'documento.tipo': 'cotización', 'documento.numero': 'COT-000045', 'envio.vence_frase': 'Válida hasta el 17/01/2027.' } },
+  ...CORREOS_AGENDA,
 ];
 /** Datos ficticios de un correo (vista previa y «Enviarme una prueba»): nunca los de un paciente real. */
 export const datosEjemploCorreo = (def: DefCorreo): Record<string, string> => ({ ...DATOS_EJEMPLO, ...def.ejemplo });
@@ -113,9 +122,9 @@ export function correoDeHoy(def: DefCorreo, t: TextosHoy): CorreoPlantilla {
   return {
     asunto: textoVarsABloques(t.asunto.replace(/\s*\n\s*/g, ' '), def.variables).slice(0, 1),
     cuerpo: textoVarsABloques(t.cuerpo, def.variables),
-    boton: true,
-    adjunto: t.adjunto,
-    whatsapp: textoVarsABloques(t.whatsapp, def.variables),
+    boton: !!def.boton,
+    adjunto: def.adjunto ? def.adjunto === 'siempre' : t.adjunto,
+    whatsapp: def.whatsapp === false ? [] : textoVarsABloques(t.whatsapp, def.variables),
     sms: def.sms ? textoVarsABloques(t.sms ?? '', def.variables) : [],
   };
 }

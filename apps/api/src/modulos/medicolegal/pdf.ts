@@ -2,6 +2,7 @@ import type { PdfDl } from '@ecovita/shared';
 import { uno } from '@/lib/pg';
 import type { Peticion } from '../acceso/registro';
 import { correo } from '../agenda/avisos/canales';
+import { correoPublicado } from '../correos-motor/enviar';
 import { EDAD_FIRMA, ESTADO, JOINS, codigoDoc, err, exigir, log, n, numDoc, puede, s, type Quien, type R } from './comun';
 import { COLS_HUELLA, huellaCorta } from './huella';
 import { clinicaDl, opcionesDl } from './opciones';
@@ -49,11 +50,13 @@ export async function enviarCorreo(q: Quien, i: Record<string, unknown>, p: Peti
   if (!b || b.length < 500 || b.length > 12_000_000 || b.subarray(0, 5).toString() !== '%PDF-') throw err('No se pudo preparar el PDF del documento.');
   const o = await opcionesDl(), vars: Record<string, string> = { documento: d.tipo_doc, clinica: d.clinica.nombre, paciente: d.paciente.nombre, codigo: d.codigo };
   const rep = (t: string) => t.replace(/\{(documento|clinica|paciente|codigo)\}/g, (_, k: string) => vars[k]!);
-  const asunto = rep(o.dl_correo_asunto).trim().slice(0, 180) || `Su ${d.tipo_doc} — ${d.clinica.nombre}`;
   const parr = rep(o.dl_correo_mensaje).split(/\r?\n/).map((x) => x.trim()).filter(Boolean).slice(0, 8);
-  const html = `<p>Estimado(a) ${esc(d.paciente.nombre)},</p>${parr.map((x) => `<p>${esc(x)}</p>`).join('')}<p style="color:#64748b;font-size:12px">Si usted no esperaba este correo, por favor ignórelo y avísenos.</p>`;
+  // doc-5b: la plantilla publicada en Plantillas › Correos › Médico-legales (el PDF va siempre adjunto); sin ella, la de Legales
+  const pub = await correoPublicado('medicolegal', vars);
+  const asunto = pub?.asunto || rep(o.dl_correo_asunto).trim().slice(0, 180) || `Su ${d.tipo_doc} — ${d.clinica.nombre}`;
+  const html = pub?.html ?? `<p>Estimado(a) ${esc(d.paciente.nombre)},</p>${parr.map((x) => `<p>${esc(x)}</p>`).join('')}<p style="color:#64748b;font-size:12px">Si usted no esperaba este correo, por favor ignórelo y avísenos.</p>`;
   const nombre = `${d.tipo_doc.replace(/[^A-Za-z0-9áéíóúÁÉÍÓÚñÑüÜ ._-]+/g, '').trim() || 'Documento'} ${d.fecha.slice(8, 10)}-${d.fecha.slice(5, 7)}-${d.fecha.slice(0, 4)}.pdf`;
-  const r = await correo(email, d.paciente.nombre, asunto, html, parr.join('\n\n'), [{ filename: nombre, content: b, contentType: 'application/pdf' }]);
+  const r = await correo(email, d.paciente.nombre, asunto, html, pub?.texto ?? parr.join('\n\n'), [{ filename: nombre, content: b, contentType: 'application/pdf' }]);
   if (!r.ok) throw err('No se pudo enviar el correo. Revisa Configuraciones › Correo (SMTP).', 502, 'smtp');
   await evento(id, 'correo', `Enviado por correo (…@${email.split('@')[1]})`, q.uid);
   await log(q, 'enviar_email', `Doc #${id} enviado por correo (PDF adjunto) a ${email}`, p, id);
