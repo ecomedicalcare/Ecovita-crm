@@ -46,28 +46,34 @@ export async function visitaDe(a: Ancla, uid: number): Promise<FilaVisita> {
   return nueva ?? (await uno<FilaVisita>(`SELECT id::int, numero, impresiones FROM documentos.visitas WHERE paciente_id = :p AND dia = :d::date AND deleted_at IS NULL`, { p: a.paciente, d: a.dia }))!;
 }
 
-type F = { numero: string; titulo: string | null; estado: string };
+type F = { numero: string; titulo: string | null; estado: string; token: string | null; orden?: number | null; entregado?: boolean };
+/** Un documento de la visita con lo que el portal necesita para descargarlo (token de /validar; en PACS, orden y entrega). */
+export type DocInterno = DocVisita & { token: string | null; orden: number | null; entregado: boolean };
 /** Los documentos de la visita, sin contenido clínico: tipo, número y si ya está listo (V4). */
-export async function docsVisita(a: Ancla): Promise<DocVisita[]> {
+export async function docsVisita(a: Ancla): Promise<DocInterno[]> {
   const v = { p: a.paciente, d: a.dia, c: a.cita ?? 0 };
   const [ind, cer, eva, pac] = await Promise.all([
-    sel<F & { tipo: string }>(`SELECT numero_indicacion AS numero, coalesce(tipo, 'general') AS tipo, NULL AS titulo, estado FROM documentos.indicaciones
+    sel<F & { tipo: string }>(`SELECT numero_indicacion AS numero, coalesce(tipo, 'general') AS tipo, NULL AS titulo, estado, qr_token AS token FROM documentos.indicaciones
       WHERE paciente_id = :p AND fecha_emision = :d::date AND deleted_at IS NULL ORDER BY id`, v),
-    sel<F>(`SELECT numero_certificado AS numero, 'Certificado médico' AS titulo, CASE WHEN estado = 'anulado' THEN 'anulado' ELSE 'listo' END AS estado
+    sel<F>(`SELECT numero_certificado AS numero, 'Certificado médico' AS titulo, CASE WHEN estado = 'anulado' THEN 'anulado' ELSE 'listo' END AS estado, qr_token AS token
       FROM documentos.certificados WHERE paciente_id = :p AND fecha_emision::date = :d::date AND deleted_at IS NULL ORDER BY id`, v),
-    sel<F>(`SELECT codigo AS numero, 'Evaluación médica' AS titulo, CASE estado WHEN 'anulado' THEN 'anulado' WHEN 'finalizado' THEN 'listo' ELSE 'proceso' END AS estado
+    sel<F>(`SELECT codigo AS numero, 'Evaluación médica' AS titulo, CASE estado WHEN 'anulado' THEN 'anulado' WHEN 'finalizado' THEN 'listo' ELSE 'proceso' END AS estado, qr_token AS token
       FROM clinico.evaluaciones WHERE paciente_id = :p AND deleted_at IS NULL AND (cita_id = :c OR creado_en::date = :d::date) ORDER BY id`, v),
     sel<F>(`SELECT s.numero_estudio AS numero, coalesce(nullif(s.tipo_estudio, ''), s.modalidad, 'Estudio de imágenes') AS titulo,
-        CASE WHEN EXISTS (SELECT 1 FROM pacs.informes i WHERE i.estudio_id = s.id AND i.estado_informe = 'final' AND i.deleted_at IS NULL) THEN 'listo' ELSE 'proceso' END AS estado
-      FROM pacs.estudios s LEFT JOIN agenda.citas c ON c.id = s.cita_id
+        CASE WHEN fi.token IS NOT NULL THEN 'listo' ELSE 'proceso' END AS estado, fi.token, s.orden_id::int AS orden,
+        EXISTS (SELECT 1 FROM pacs.entregas en WHERE en.estudio_id = s.id AND en.deleted_at IS NULL) AS entregado
+      FROM pacs.estudios s
+      LEFT JOIN LATERAL (SELECT coalesce(i.qr_token, i.token_pub) AS token FROM pacs.informes i WHERE i.estudio_id = s.id AND i.estado_informe = 'final' AND i.deleted_at IS NULL
+        ORDER BY i.id DESC LIMIT 1) fi ON true LEFT JOIN agenda.citas c ON c.id = s.cita_id
       WHERE s.paciente_id = :p AND s.deleted_at IS NULL AND (s.cita_id = :c OR coalesce(c.fecha, s.fecha_realizacion, s.fecha_solicitud, s.creado_en)::date = :d::date) ORDER BY s.id`, v),
   ]);
   const titulos = new Map<string, string>();
   for (const t of new Set(ind.map((x) => x.tipo))) titulos.set(t, (await tipoDoc(t)).titulo);
+  const mas = (x: F) => ({ numero: x.numero, token: x.token ?? null, orden: x.orden ?? null, entregado: !!x.entregado });
   return [
-    ...ind.map((x) => ({ tipo: 'indicacion' as const, titulo: titulos.get(x.tipo) ?? 'Indicación médica', numero: x.numero, estado: x.estado === 'anulada' ? 'anulado' as const : 'listo' as const })),
-    ...cer.map((x) => ({ tipo: 'certificado' as const, titulo: x.titulo!, numero: x.numero, estado: x.estado as DocVisita['estado'] })),
-    ...eva.map((x) => ({ tipo: 'evaluacion' as const, titulo: x.titulo!, numero: x.numero, estado: x.estado as DocVisita['estado'] })),
-    ...pac.map((x) => ({ tipo: 'pacs' as const, titulo: x.titulo!, numero: x.numero, estado: x.estado as DocVisita['estado'] })),
+    ...ind.map((x) => ({ ...mas(x), tipo: 'indicacion' as const, titulo: titulos.get(x.tipo) ?? 'Indicación médica', estado: x.estado === 'anulada' ? 'anulado' as const : 'listo' as const })),
+    ...cer.map((x) => ({ ...mas(x), tipo: 'certificado' as const, titulo: x.titulo!, estado: x.estado as DocVisita['estado'] })),
+    ...eva.map((x) => ({ ...mas(x), tipo: 'evaluacion' as const, titulo: x.titulo!, estado: x.estado as DocVisita['estado'] })),
+    ...pac.map((x) => ({ ...mas(x), tipo: 'pacs' as const, titulo: x.titulo!, estado: x.estado as DocVisita['estado'] })),
   ];
 }

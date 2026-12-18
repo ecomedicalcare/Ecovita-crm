@@ -3,7 +3,7 @@ import type { PdfDoc, ValidacionDoc } from '@ecovita/shared';
 import { Icono } from '@/kit';
 import { Button } from '@/components/ui/button';
 import { Aviso } from '@/components/ecognia/Bloques';
-import { falloPdf, PaseDescarga } from '@/components/ecognia/ValidacionPase';
+import { falloPdf, PaseDescarga, usePase } from '@/components/ecognia/ValidacionPase';
 import {
   CargandoValidacion, DatoValidacion, DatosValidacion, ErrorValidacion, EstadoValidacion, EtiquetaValidacion, FirmasValidacion,
   IdValidacion, PaginaValidacion, SeccionValidacion, TarjetaValidacion,
@@ -23,7 +23,7 @@ const dmy = (f: string) => f.split('-').reverse().join('/');
 
 /** token: viene de /validar/IN-<token>. */
 export default function PaginaValidar({ token: t }: { token: string }) {
-  const [d, setD] = useState<ValidacionDoc | null>(null), [pase, setPase] = useState(''), [fallo, setFallo] = useState('');
+  const [d, setD] = useState<ValidacionDoc | null>(null), [pase, setPase] = usePase(), [fallo, setFallo] = useState('');
   const [error, setError] = useState<string | null>(null);
   useEffect(() => {
     api<ValidacionDoc>(`/api/publico/indicacion?token=${encodeURIComponent(t)}`, { cache: 'no-store' }).then(setD)

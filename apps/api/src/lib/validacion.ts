@@ -26,20 +26,20 @@ export function mascaraDoc(d: string) {
 }
 
 /** Anota la consulta en la bitácora. Nunca hace fallar la validación (si la migración 127 no está, se omite). */
-export async function anotarValidacion(tipo: TipoValidacion | 'factura', resultado: string, ip: string, accion = 'consulta') {
+export async function anotarValidacion(tipo: TipoValidacion | 'factura' | 'portal', resultado: string, ip: string, accion = 'consulta') {
   await ej(`INSERT INTO seguridad.validaciones (tipo, accion, resultado, ip_huella) VALUES (:tipo, :accion, :resultado, :ip)`,
     { tipo, accion, resultado: resultado.slice(0, 40), ip: huellaIp(ip) }).catch(() => undefined);
 }
 
 /** 20 consultas cada 10 minutos por conexión, compartido por todos los tipos; si se pasa, 429 con aviso. */
-export async function limiteValidar(tipo: TipoValidacion | 'factura', ip: string) {
+export async function limiteValidar(tipo: TipoValidacion | 'factura' | 'portal', ip: string) {
   if (await permitir(`val:${ip}`, 20, 600)) return;
   await anotarValidacion(tipo, 'limite', ip);
   throw new HttpError(429, 'Demasiadas consultas desde su conexión. Espere unos minutos e inténtelo de nuevo.', 'limite');
 }
 
 /** Límite + bitácora en un paso: corre la validación y anota su resultado (o el error). */
-export async function conBitacora<T>(tipo: TipoValidacion | 'factura', ip: string, fn: () => Promise<T>, resultado: (r: T) => string, accion = 'consulta'): Promise<T> {
+export async function conBitacora<T>(tipo: TipoValidacion | 'factura' | 'portal', ip: string, fn: () => Promise<T>, resultado: (r: T) => string, accion = 'consulta'): Promise<T> {
   await limiteValidar(tipo, ip);
   try {
     const r = await fn();

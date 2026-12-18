@@ -1,4 +1,5 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
+import { Link } from 'react-router-dom';
 import type { PaseValidacion } from '@ecovita/shared';
 import { Icono } from '@/kit/Icono';
 import { Button } from '@/components/ui/button';
@@ -10,8 +11,20 @@ import { api, ErrorApi } from '@/lib/api';
 /**
  * «¿Es usted el paciente?» (qr-1, Q3 de Carlos, 18-dic-2026): la validación pública no entrega el documento a quien
  * escanea el QR; el paciente confirma su fecha de nacimiento y recibe un pase de 30 minutos para ver y descargar. Lo
- * reemplaza la clave del Portal del paciente en qr-2. El pase vive solo en la memoria de la pestaña.
+ * El pase vive solo en la memoria de la pestaña.
+ * qr-2b (V6): si la visita del documento ya tiene ticket de acceso, en lugar del formulario se avisa que se descarga en
+ * el portal; el portal abre esta misma página con el pase en el fragmento (#pase=…), que no llega al servidor.
  */
+/** El pase del enlace del portal (#pase=…), o '' si no vino; el fragmento se borra de la barra para no dejarlo a la vista. */
+export function usePase() {
+  const [pase, setPase] = useState(() => new URLSearchParams(window.location.hash.slice(1)).get('pase') ?? '');
+  useEffect(() => {
+    if (window.location.hash.includes('pase='))
+      window.history.replaceState(window.history.state, '', window.location.pathname + window.location.search);
+  }, []);
+  return [pase, setPase] as const;
+}
+
 /**
  * Mensaje para cuando el PDF no se pudo preparar. Si el pase venció (403 «pase»), lo borra para que vuelva
  * «¿Es usted el paciente?» y el paciente confirme de nuevo sin recargar la página.
@@ -37,7 +50,17 @@ export function PaseDescarga({
   const [f, setF] = useState(''),
     [ocupado, setOcupado] = useState(false),
     [error, setError] = useState(''),
-    [pausa, setPausa] = useState(false);
+    [pausa, setPausa] = useState(false),
+    [portal, setPortal] = useState(false);
+  useEffect(() => {
+    let vivo = true;
+    api<{ portal: boolean }>(`/api/publico/pase?codigo=${encodeURIComponent(codigo)}`)
+      .then((r) => vivo && setPortal(r.portal))
+      .catch(() => undefined);
+    return () => {
+      vivo = false;
+    };
+  }, [codigo]);
   const confirmar = async () => {
     if (!f) {
       setError('Elija su fecha de nacimiento.');
@@ -62,6 +85,21 @@ export function PaseDescarga({
       setOcupado(false);
     }
   };
+  if (portal)
+    return (
+      <SeccionValidacion icono="qr-code" titulo="¿Es usted el paciente?">
+        <div className="grid gap-4">
+          <p className="m-0 text-sm text-muted-foreground">
+            Descargue {que} en el portal del paciente con el número de visita y la clave de su ticket de acceso.
+          </p>
+          <Button asChild variant="outline" className="h-12 justify-self-start max-sm:w-full">
+            <Link to="/portal">
+              <Icono n="log-in" /> Ir al portal del paciente
+            </Link>
+          </Button>
+        </div>
+      </SeccionValidacion>
+    );
   return (
     <SeccionValidacion icono="user-check" titulo="¿Es usted el paciente?">
       <div className="grid gap-4">

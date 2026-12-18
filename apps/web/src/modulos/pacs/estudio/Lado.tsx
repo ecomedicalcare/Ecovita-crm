@@ -32,6 +32,8 @@ const META: Record<string, [string, string, (i: ActividadPacs) => string]> = {
   whatsapp: ['message-circle', '#16a34a', (i) => `Enviado por WhatsApp${i.destino ? ` al ${i.destino}` : ''}`],
   descarga: ['download', '#7c3aed', () => 'PDF descargado'], impresion: ['printer', '#64748b', () => 'Informe impreso'],
 };
+// qr-2b: la primera descarga del paciente (portal o QR) deja su entrega, con el mismo color que «PDF descargado»
+META.portal = ['qr-code', META.descarga![1], () => 'Descargado por el paciente (portal o QR)'];
 export function Actividad({ id }: { id: number }) {
   const k = api.claveActividad(id), { datos: d, error, recargar } = useConsulta(k, () => api.actividad(k));
   return (

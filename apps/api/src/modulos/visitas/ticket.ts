@@ -51,7 +51,7 @@ async function armar(numero: string, a: Ancla, docs: DocVisita[], clave: string,
     // El ticket lo lleva el paciente, pero se puede perder: el documento va enmascarado
     paciente: { nombre, doc: [doc[0]!, mascaraDoc(doc[1]!) || '—'], edad: p.edad, menor: p.menor, tutor: null, codigo: p.codigo ?? '' },
     centro, cfg, usuario,
-    acceso: { visita: numero, clave: visible, url, portal: `${base}/portal`, docs, barras: docs.find((d) => d.tipo === 'pacs')?.numero ?? null,
+    acceso: { visita: numero, clave: visible, url, portal: `${base}/portal`, docs: docs.map(({ tipo, titulo, numero, estado }) => ({ tipo, titulo, numero, estado })), barras: docs.find((d) => d.tipo === 'pacs')?.numero ?? null,
       whatsapp: p.tel ? { telefono: p.tel, texto: wa } : null },
   };
 }
