@@ -83,6 +83,14 @@
 - **Cierre de cada ronda:** capturas en 1440, 768 y 390 px en claro y oscuro, guardian-espaciado y probador-botones.
 
 ## Hecho
+- **doc-5c (18-dic-2026):**
+  - Catálogo `packages/shared/src/correo-clinico.ts`: `pacs_informe`, `pacs_informes` y `evaluacion`, con sus textos de hoy,
+    `anexoPacs` (enlaces fijos) y Datos `estudio.*`.
+  - API: `correos-motor/modal.ts` (texto del modal y envío con lo escrito), PACS y Evaluaciones usan la plantilla
+    publicada en el correo y en el WhatsApp; `GET /api/evaluaciones/texto_correo`.
+  - Web: el modal de Evaluaciones abre con el texto de la plantilla; Configuración › PACS con el enlace.
+  - Pruebas: `packages/shared/test/doc-5c-correos-clinicos.test.ts`, `apps/api/test/doc-5c-modal.test.ts`,
+    `e2e/flujos/20-correos-clinicos.spec.ts`.
 - **doc-5b (18-dic-2026):**
   - Catálogo `packages/shared/src/correo-agenda.ts`: 6 correos de la Agenda y el médico-legal, con sus textos de hoy;
     Datos `cita.*` (fecha, hora, estudio, médico, etiqueta, fecha y hora anteriores), solo en correos.
