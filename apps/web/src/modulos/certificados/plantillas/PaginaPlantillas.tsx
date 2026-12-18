@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { Suspense, lazy, useState } from 'react';
 import { Link } from 'react-router-dom';
 import type { IdiomaCert, IdiomaInfoCert, TipoCert } from '@ecovita/shared';
 import { Bandera, Boton, BotonEnlace, Icono, PestanasGoo, confirmar, nf, toast } from '@/kit';
@@ -12,6 +12,8 @@ import { MARCADORES, esDefault, htmlSeguro, textoActual, type FilaPla } from './
 import { ModalIdioma } from './ModalIdioma';
 import { registrarIdiomas } from '../pdf/otros';
 import '../certificados.css';
+// doc-2: el diseño (motor de bloques, TipTap) se carga aparte, solo en esta página
+const SeccionDiseno = lazy(() => import('./diseno/SeccionDiseno'));
 import './plantillas.css';
 
 /**
@@ -62,6 +64,9 @@ export default function PaginaPlantillas() {
         </div>
       </div>
       {actual && !actual.fijo && <p className="cxp-idinota"><Bandera pais={actual.bandera} /> {actual.nombre_es}: {actual.certificados ? `${nf(actual.certificados)} certificado(s) emitidos en este idioma. ` : ''}Las plantillas se tradujeron al crearlo; edítalas aquí como cualquier otra.</p>}
+      {actual && <div className="mb-6"><Suspense fallback={<div className="eco-esqueleto" aria-busy="true"><i /><i /><i /></div>}><SeccionDiseno idioma={idi} nombre={actual.nombre_es} /></Suspense></div>}
+      {datos && <header className="mb-4 flex flex-col gap-2"><h2 className="m-0 text-base font-semibold">Texto de cada tipo</h2>
+        <p className="m-0 text-sm text-muted-foreground">Lo que va en la pieza «Texto del documento». Cada tipo cambia solo su texto; el diseño de arriba es el mismo para los seis.</p></header>}
       {!datos ? <div className="eco-esqueleto" aria-busy="true"><i /><i /><i /></div> : <div className="cxp-grid" role="tabpanel">
         {LISTA_TIPOS.map((tipo, i) => {
           const t = TIPOS[tipo], txt = textoActual(filas, tipo, idi), def = esDefault(filas, tipo, idi), fila = filas.find((f) => f.tipo === tipo && f.idioma === idi);

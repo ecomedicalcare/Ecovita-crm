@@ -42,8 +42,21 @@ export type Bloque =
   | { tipo: 'linea'; estilo: 'raya' | 'puntos' | 'doble' }
   | { tipo: 'espacio'; alto: number }
   | { tipo: 'salto' }
-  | { tipo: 'columnas'; columnas: Bloque[][] }
-  | { tipo: 'tabla'; encabezado: boolean; filas: Bloque[][][] };
+  | { tipo: 'columnas'; columnas: Bloque[][]; anchos?: number[] }
+  | { tipo: 'tabla'; encabezado: boolean; filas: Bloque[][][] }
+  | { tipo: 'sistema'; pieza: PiezaSistema; parte?: number };
+
+/**
+ * doc-2: piezas que arma el sistema con los datos del documento (se mueven o se quitan, pero su contenido no se
+ * escribe a mano). «parte» solo existe al dibujar: un texto largo se reparte en líneas para pasar a otra hoja.
+ */
+export const PIEZAS_SISTEMA = {
+  membrete: 'Membrete con estado', centro: 'Datos de la clínica', estado: 'Estado y vigencia', titulo: 'Título del documento',
+  texto: 'Texto del documento', legal: 'Aviso legal', paciente: 'Datos del paciente', signos: 'Signos vitales e IMC',
+  firmas: 'Firmas y sellos', qr: 'QR de validación', banda: 'Banda del centro',
+} as const;
+export type PiezaSistema = keyof typeof PIEZAS_SISTEMA;
+const PIEZAS = Object.keys(PIEZAS_SISTEMA) as [PiezaSistema, ...PiezaSistema[]];
 
 const parrafoSchema = z.object({ tipo: z.literal('parrafo'), alin, contenido }).strict();
 const tituloSchema = z.object({ tipo: z.literal('titulo'), nivel: z.union([z.literal(1), z.literal(2), z.literal(3)]), alin, contenido }).strict();
@@ -56,8 +69,9 @@ export const bloqueSchema: z.ZodType<Bloque> = z.lazy(() => z.discriminatedUnion
   z.object({ tipo: z.literal('linea'), estilo: z.enum(['raya', 'puntos', 'doble']) }).strict(),
   z.object({ tipo: z.literal('espacio'), alto: z.number().min(1).max(100) }).strict(),
   z.object({ tipo: z.literal('salto') }).strict(),
-  z.object({ tipo: z.literal('columnas'), columnas: z.array(z.array(bloqueSchema).max(100)).min(2).max(3) }).strict(),
+  z.object({ tipo: z.literal('columnas'), columnas: z.array(z.array(bloqueSchema).max(100)).min(2).max(3), anchos: z.array(z.number().int().min(10).max(90)).min(2).max(3).optional() }).strict(),
   z.object({ tipo: z.literal('tabla'), encabezado: z.boolean(), filas: z.array(z.array(z.array(bloqueSchema).max(20)).min(1).max(8)).min(1).max(60) }).strict(),
+  z.object({ tipo: z.literal('sistema'), pieza: z.enum(PIEZAS), parte: z.number().int().min(0).max(2000).optional() }).strict(),
 ])) as z.ZodType<Bloque>;
 
 export const PAPELES_DOC = { carta: [216, 279], media_carta: [216, 140], a4: [210, 297], a5: [148, 210] } as const;
@@ -112,7 +126,7 @@ export type PlantillaDocFila = {
 export const guardarPlantillaDocSchema = z.object({
   id: z.number().int().positive().optional(),
   tipo: z.enum(TIPOS_DOC),
-  idioma: z.string().regex(/^[a-z]{2}$/, 'Idioma no válido.'),
+  idioma: z.string().regex(/^[a-z]{2}(-[a-z]{2})?$/, 'Idioma no válido.'),
   nombre: z.string().trim().min(2, 'Escriba un nombre de al menos 2 letras.').max(120),
   contenido: plantillaDocSchema,
 }).strict();

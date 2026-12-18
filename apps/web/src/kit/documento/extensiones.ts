@@ -3,7 +3,7 @@ import StarterKit from '@tiptap/starter-kit';
 import TextAlign from '@tiptap/extension-text-align';
 import { TextStyleKit } from '@tiptap/extension-text-style';
 import { TableKit } from '@tiptap/extension-table';
-import { etiquetaDato } from '@ecovita/shared';
+import { PIEZAS_SISTEMA, etiquetaDato } from '@ecovita/shared';
 
 /**
  * doc-1: las extensiones del editor de documentos. Cada bloque propio (Dato, imagen del sistema, línea, espacio, salto
@@ -58,6 +58,15 @@ export const SaltoDoc = Node.create({
   renderHTML: ({ HTMLAttributes }) => ['div', mergeAttributes(HTMLAttributes, { 'data-salto': '', class: BLOQUE }), 'Salto de página'],
 });
 
+/** doc-2: pieza que arma el sistema (datos del paciente, firmas…): se mueve o se quita, su contenido no se edita. */
+export const SistemaDoc = Node.create({
+  name: 'sistemaDoc', group: 'block', atom: true, draggable: true,
+  addAttributes: () => atr('pieza', 'texto'),
+  parseHTML: () => [{ tag: 'div[data-pieza]' }],
+  renderHTML: ({ node, HTMLAttributes }) => ['div', mergeAttributes(HTMLAttributes, { class: `${BLOQUE} border-primary/50 bg-primary/10 text-foreground` }),
+    `${PIEZAS_SISTEMA[node.attrs.pieza as keyof typeof PIEZAS_SISTEMA] ?? 'Pieza del sistema'} · lo llena el sistema`],
+});
+
 export const Columna = Node.create({
   name: 'columna', content: 'block+', isolating: true,
   parseHTML: () => [{ tag: 'div[data-columna]' }],
@@ -65,7 +74,7 @@ export const Columna = Node.create({
 });
 export const Columnas = Node.create({
   name: 'columnas', group: 'block', content: 'columna{2,3}', isolating: true,
-  addAttributes: () => atr('n', 2, true),
+  addAttributes: () => ({ ...atr('n', 2, true), ...atr('anchos', null) }),
   parseHTML: () => [{ tag: 'div[data-n]' }],
   renderHTML: ({ node, HTMLAttributes }) => ['div', mergeAttributes(HTMLAttributes, { class: `my-2 grid gap-2 ${node.attrs.n === 3 ? 'grid-cols-3' : 'grid-cols-2'}` }), 0],
 });
@@ -83,5 +92,5 @@ export const extensionesDocumento = () => [
   TextStyleKit.configure({ backgroundColor: false, fontFamily: false, lineHeight: false }),
   TableKit.configure({ table: { resizable: false, HTMLAttributes: { class: 'my-2 w-full border-collapse text-sm' } },
     tableCell: { HTMLAttributes: { class: 'border border-border p-1 align-top' } }, tableHeader: { HTMLAttributes: { class: 'border border-border bg-muted p-1 text-left font-semibold' } } }),
-  Dato, NumeroPagina, ImagenDoc, LineaDoc, EspacioDoc, SaltoDoc, Columna, Columnas,
+  Dato, NumeroPagina, ImagenDoc, LineaDoc, EspacioDoc, SaltoDoc, SistemaDoc, Columna, Columnas,
 ];

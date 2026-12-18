@@ -8,7 +8,8 @@ import { Aviso } from '@/components/ecognia/Bloques';
 import { CargandoValidacion, ErrorValidacion, PaginaValidacion } from '@/components/ecognia/Validacion';
 import { api, ErrorApi } from '@/lib/api';
 import { escribirDoc } from '@/lib/ventanaDoc';
-import { documentoCert, urlValidarCert } from '../pdf/hoja';
+import { urlValidarCert } from '../pdf/hoja';
+import { docCert } from '../diseno/documento';
 import { dmy } from '../util';
 import { FormCodigo, QrYHash } from './Herramientas';
 import { Tarjeta } from './Tarjeta';
@@ -37,10 +38,10 @@ export default function PaginaValidarCert() {
   const pdf = () => api<PdfCert>(`${B}?token=${encodeURIComponent(c!.token)}&pdf=1`, { cache: 'no-store' });
   const ver = async (imprimir: boolean) => {
     const w = window.open('', '_blank'); if (!w) return;
-    try { const d = await pdf(); escribirDoc(w, documentoCert([d]), { imprimir }); }
+    try { const d = await pdf(); escribirDoc(w, await docCert([d]), { imprimir }); }
     catch { w.close(); }
   };
-  useEffect(() => { if (c?.estado === 'activo' && sp.get('descargar') === '1') void pdf().then((d) => { escribirDoc(window, documentoCert([d])); }).catch((e: Error) => toast('error', `No se pudo abrir el PDF: ${e.message}`)); }, [c]); // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => { if (c?.estado === 'activo' && sp.get('descargar') === '1') void pdf().then(async (d) => { escribirDoc(window, await docCert([d])); }).catch((e: Error) => toast('error', `No se pudo abrir el PDF: ${e.message}`)); }, [c]); // eslint-disable-line react-hooks/exhaustive-deps
   const url = c ? urlValidarCert(c.token) : '';
   const qr = useMemo(() => { if (!url) return ''; const q = qrcode(0, 'H'); q.addData(url); q.make(); return q.createSvgTag({ cellSize: 4, margin: 0, scalable: true }).replace(/fill="#000000"/g, 'fill="#1e293b"'); }, [url]);
   const ce = c?.centro ?? centro, ahora = new Date();

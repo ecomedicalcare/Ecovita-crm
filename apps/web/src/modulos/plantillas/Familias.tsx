@@ -10,8 +10,8 @@ type Fam = 'certificados' | 'legales';
 const INFO: Record<Fam, { ico: string; t: string; d: string; ruta: string; boton: string; puntos: string[] }> = {
   certificados: {
     ico: 'scroll-text', t: 'Plantillas de certificados', ruta: '/certificados/plantillas', boton: 'Abrir plantillas de certificados',
-    d: 'El texto que se carga solo en el cuerpo del certificado al elegir cada tipo. Cada idioma (español e inglés) tiene su propio juego de 6 plantillas.',
-    puntos: ['Marcadores que se llenan con el paciente ([NOMBRE], [CEDULA]…)', 'Vista previa con la hoja del certificado', 'Restaurar el texto del sistema'],
+    d: 'El diseño del certificado (membrete, piezas, firmas y papel) y el texto de cada tipo. Cada idioma tiene su diseño y su juego de 6 textos.',
+    puntos: ['Diseño por bloques con vista previa igual al PDF', 'Datos que se llenan con el paciente (Nombre, El / la…)', 'Versiones en borrador y publicada'],
   },
   legales: {
     ico: 'file-signature', t: 'Plantillas médico-legales', ruta: '/medico-legales/plantillas', boton: 'Abrir plantillas médico-legales',

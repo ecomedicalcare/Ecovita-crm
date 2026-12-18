@@ -13,6 +13,8 @@ export const GRUPOS_DATO: Record<GrupoDato, string> = { paciente: 'Paciente', me
 export const CAMPOS_DATO: CampoDato[] = [
   { campo: 'paciente.nombre', etiqueta: 'Nombre completo', ejemplo: 'Ana María Ejemplo Prueba' },
   { campo: 'paciente.articulo', etiqueta: 'El / la', ejemplo: 'la' },
+  { campo: 'paciente.tratamiento', etiqueta: 'Tratamiento (el señor, la niña…)', ejemplo: 'la señora' },
+  { campo: 'paciente.letra', etiqueta: 'Letra de género (o / a)', ejemplo: 'a' },
   { campo: 'paciente.cedula', etiqueta: 'Cédula o pasaporte', ejemplo: '000-0000000-0' },
   { campo: 'paciente.edad', etiqueta: 'Edad', ejemplo: '34 años' },
   { campo: 'paciente.sexo', etiqueta: 'Sexo', ejemplo: 'Femenino' },

@@ -5,6 +5,7 @@ import { DIAS_POR_VENCER, DIAS_REST, EDAD, EFECTIVO, err, idioma } from './comun
 import { nombreIdioma, textosIdioma } from './idiomas';
 import { imgPara } from '../docmed/archivo';
 import { retencionPdf } from './emision';
+import { disenoDe } from './diseno';
 import { sinPermisoEntrega } from '../clinico/barrera';
 
 /** Detalle de un certificado (modo ver), datos del PDF y validación pública. */
@@ -119,6 +120,7 @@ export async function pdfDatos(r: R, q?: { uid: number; claims: import('@ecovita
       legal: (await cfgBool('cert_pdf_texto_legal', false)) ? (await cfgTexto('cert_texto_legal', '')).trim() : '', pie: (await cfgTexto('cert_texto_pie', '')).trim(),
       firma_w: await n('firma_medico_width_mm', 45), firma_h: await n('firma_medico_height_mm', 12), sello_mm: await n('sello_medico_size_mm', 22),
       sello_w: await n('sello_medico_ancho_mm', 30), sello_h: await n('sello_medico_alto_mm', 18) },
+    diseno: r.plantilla_id ? await disenoDe(Number(r.plantilla_id)) : null,
   };
 }
 export const sqlFila = SQL;

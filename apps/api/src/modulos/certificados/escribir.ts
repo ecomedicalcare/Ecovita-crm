@@ -56,6 +56,8 @@ export async function crear(q: Quien, i: I, p: Peticion) {
   if (renov && !(await uno(`SELECT 1 FROM documentos.certificados WHERE id = :r AND estado <> 'anulado' AND deleted_at IS NULL`, { r: renov }))) renov = null;
   // fin-13d (D6): con fin-13 nace en borrador, ligado a su orden; el número, el código y el QR llegan al «Emitir»
   const borrador = await fin13Activo();
+  // doc-2 (F3): con «Usar el diseño nuevo» encendido, el certificado guarda la versión publicada del diseño de su idioma
+  const nuevo = await cfgBool('cert_diseno_nuevo', false);
   const r = await tx(async (cx) => {
     await cx.query(`SELECT pg_advisory_xact_lock(hashtext('cert_numero'))`);
     const orden = borrador ? await ordenCert(pac, Number(i.orden_id) || 0, cx) : null;
@@ -64,13 +66,14 @@ export async function crear(q: Quien, i: I, p: Peticion) {
     const fila = await uno<{ id: number }>(`INSERT INTO documentos.certificados (numero_certificado, paciente_id, empresa_id, evaluacion_id, renovado_de_id, medico_usuario_id, medico_ref_id,
         medico_cofirmante_id, tipo_certificado, idioma_certificado, diagnostico, reposo_dias, fecha_inicio, fecha_fin, observaciones, apto, qr_token, codigo_corto, texto_personalizado,
         justificacion_no_apto, dias_vigencia, fecha_vencimiento, sv_ta_sistolica, sv_ta_diastolica, sv_fc, sv_resp, sv_peso, sv_peso_unidad, sv_talla, sv_incluir_en_pdf,
-        destino_pais, apostillar, orden_id, fecha_emision, estado, creado_en, actualizado_en)
+        destino_pais, apostillar, orden_id, plantilla_id, fecha_emision, estado, creado_en, actualizado_en)
       VALUES (:numero, :pac, :emp, :ev, :renov, :uid, :med, :cof, :tipo, :idioma, :dx, :reposo, :fi, :ff, :obs, :apto, :tok, :codigo, :texto, :just, :dias,
         CASE WHEN :bor THEN NULL ELSE current_date + :dias::int END, :ta_s, :ta_d, :fc, :resp, :peso, :unidad, :talla, :incluir, :destino, :apostillar, :orden,
+        (SELECT pl.id FROM documentos.plantillas pl WHERE :nuevo AND pl.tipo = 'certificado' AND pl.idioma = :idioma AND pl.estado = 'publicada' AND pl.deleted_at IS NULL LIMIT 1),
         CASE WHEN :bor THEN NULL ELSE now() END, CASE WHEN :bor THEN 'borrador' ELSE 'activo' END, now(), now()) RETURNING id::int`, {
       numero, pac, emp, ev: ev || null, renov, uid: q.uid, med: c.medico_ref_id, cof, tipo, idioma: c.idioma, dx: c.diagnostico, reposo: c.reposo, fi: c.fi, ff: c.ff, obs: c.observaciones,
       apto: c.apto, tok: borrador ? null : randomBytes(16).toString('hex'), codigo, bor: borrador, orden, texto: c.texto, just: just || null, dias: c.dias, ta_s: c.ta_s, ta_d: c.ta_d, fc: c.fc, resp: c.resp, peso: c.peso,
-      unidad: c.unidad, talla: c.talla, incluir: c.incluir, destino: c.destino, apostillar: c.apostillar }, cx);
+      unidad: c.unidad, talla: c.talla, incluir: c.incluir, destino: c.destino, apostillar: c.apostillar, nuevo }, cx);
     return { id: fila!.id, numero };
   });
   await log(q, 'crear_certificado', `Certificado ${r.numero ?? `#${r.id} (borrador)`} creado para paciente ID ${pac}${renov ? ` (renueva certificado #${renov})` : ''}`, p, r.id);

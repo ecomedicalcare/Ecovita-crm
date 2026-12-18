@@ -1,4 +1,4 @@
-import type { Bloque, EnLinea, Marcas, Parrafo } from '@ecovita/shared';
+import { PIEZAS_SISTEMA, type Bloque, type EnLinea, type Marcas, type Parrafo, type PiezaSistema } from '@ecovita/shared';
 
 /**
  * doc-1: traduce entre el documento de TipTap (lo que se edita) y la lista de bloques guardada (documento-bloques.ts).
@@ -63,9 +63,11 @@ export function aBloques(ns: NodoTT[] = []): Bloque[] {
       case 'saltoDoc': r.push({ tipo: 'salto' }); break;
       case 'columnas': {
         const cols = (n.content ?? []).slice(0, 3).map((c) => aBloques(c.content));
-        if (cols.length >= 2) r.push({ tipo: 'columnas', columnas: cols });
+        const anchos = String(n.attrs?.anchos ?? '').split(',').map(Number).filter((x) => Number.isInteger(x) && x >= 10 && x <= 90);
+        if (cols.length >= 2) r.push(anchos.length === cols.length ? { tipo: 'columnas', columnas: cols, anchos } : { tipo: 'columnas', columnas: cols });
         break;
       }
+      case 'sistemaDoc': if (String(n.attrs?.pieza) in PIEZAS_SISTEMA) r.push({ tipo: 'sistema', pieza: n.attrs!.pieza as PiezaSistema }); break;
       case 'table': {
         const filas = (n.content ?? []).map((tr) => (tr.content ?? []).slice(0, 8).map((td) => aBloques(td.content)));
         const enc = n.content?.[0]?.content?.every((c) => c.type === 'tableHeader') ?? false;
@@ -117,7 +119,8 @@ export function aTipTap(bs: Bloque[]): NodoTT[] {
       case 'linea': return nodo('lineaDoc', { attrs: { estilo: b.estilo } });
       case 'espacio': return nodo('espacioDoc', { attrs: { alto: b.alto } });
       case 'salto': return { type: 'saltoDoc' };
-      case 'columnas': return nodo('columnas', { attrs: { n: b.columnas.length }, content: b.columnas.map((c) => nodo('columna', { content: parrafos(c) })) });
+      case 'sistema': return nodo('sistemaDoc', { attrs: { pieza: b.pieza } });
+      case 'columnas': return nodo('columnas', { attrs: { n: b.columnas.length, anchos: b.anchos?.join(',') ?? null }, content: b.columnas.map((c) => nodo('columna', { content: parrafos(c) })) });
       case 'tabla': return nodo('table', { content: b.filas.map((f, i) => nodo('tableRow', { content: f.map((c) => nodo(b.encabezado && i === 0 ? 'tableHeader' : 'tableCell', { content: parrafos(c) })) })) });
     }
   });
