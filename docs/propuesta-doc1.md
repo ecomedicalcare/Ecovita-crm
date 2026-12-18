@@ -26,7 +26,7 @@
    que compara los dos), en carta y en media carta.
 
 ## Decisiones para Carlos
-- **E1 · Peso:** TipTap añade unos 100 KB comprimidos, que se cargan **solo al abrir el editor** (no tocan el inicio,
+- **E1 · Peso:** TipTap añade del orden de 100 KB comprimidos (lo mido al instalarlo), que se cargan **solo al abrir el editor** (no tocan el inicio,
   que sigue bajo 300 KB). Recomendado.
 - **E2 · Dónde se ve:** en doc-1, una página de prueba dentro de Plantillas visible solo para el superadmin
   («Editor nuevo · prueba»), para que usted lo pruebe antes de que reemplace nada. Recomendado; alternativa: solo
