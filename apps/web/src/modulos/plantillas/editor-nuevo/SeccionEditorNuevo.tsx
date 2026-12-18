@@ -62,7 +62,7 @@ function Editor({ fila }: { fila: PlantillaDocFila | null }) {
             {cambios ? ' · Cambios sin guardar' : ''}
           </p>
         </div>
-        <Alternar etiqueta="Papel" opciones={PAPELES} valor={pl.pagina.papel === 'media_carta' ? 'media_carta' : 'carta'} onCambiar={papel} />
+        <Alternar className="self-start lg:self-auto" etiqueta="Papel" opciones={PAPELES} valor={pl.pagina.papel === 'media_carta' ? 'media_carta' : 'carta'} onCambiar={papel} />
         <div className="flex flex-wrap gap-2">
           <Boton variante="ghost" icono="rotate-ccw" onClick={() => void restaurar()}>Volver al ejemplo</Boton>
           <Boton variante="ghost" icono="file-down" ocupado={ocupado === 'pdf'} onClick={() => void pdf()}>Descargar PDF</Boton>
