@@ -18,7 +18,7 @@ import '@/kit/estilos/modulos/historia.css';
  * Acciones: llegada / atención / deshacer / volver a llamar, confirmar, completar, no se presentó y cancelar.
  */
 export type AccionCita = 'llegada' | 'atencion' | 'deshacer' | 'llamar' | 'confirmada' | 'completada' | 'no_show' | 'cancelada' | 'pendiente' | 'editar' | 'papelera'
-  | 'cobrar' | 'recibo' | 'anular_cobro' | 'corregir_cobro' | 'ticket' | 'serie_mover' | 'serie_cancelar';
+  | 'cobrar' | 'recibo' | 'anular_cobro' | 'corregir_cobro' | 'ticket' | 'acceso' | 'serie_mover' | 'serie_cancelar';
 interface Props { base: CitaAgenda | null; op: OpcionesAgenda; hoy: string; onCerrar: () => void; accion: (c: CitaAgenda, a: AccionCita) => void }
 const wa = (t: string, n: string) => `https://wa.me/${(t.replace(/\D/g, '').length === 10 ? '1' : '') + t.replace(/\D/g, '')}?text=${encodeURIComponent(`Hola ${n.split(' ')[0]}, le escribimos de la clínica sobre su cita.`)}`;
 
@@ -67,6 +67,8 @@ export function Detalle({ base, op, hoy, onCerrar, accion }: Props) {
               !!c.serie_id && activa && op.perm.editar && { ico: 'repeat', txt: 'Mover esta y las siguientes', fn: () => accion(c, 'serie_mover') },
               !!c.serie_id && activa && !c.pagado && { ico: 'circle-x', txt: 'Cancelar esta y las siguientes', fn: () => accion(c, 'serie_cancelar'), danger: true },
               esHoy && !!c.hora_llegada && { ico: 'ticket', txt: 'Imprimir ticket de turno', fn: () => accion(c, 'ticket') },
+              // qr-2a (V5): el ticket de acceso al portal con los documentos de la visita
+              !!c.paciente_id && !['cancelada', 'no_show'].includes(c.estado) && { ico: 'qr-code', txt: 'Ticket de acceso al portal', fn: () => accion(c, 'acceso') },
               op.perm.eliminar && !c.pagado && { ico: 'trash-2', txt: 'Mandar a la papelera', fn: () => accion(c, 'papelera'), danger: true },
             ])}>Cambiar estado</Boton>
           </div>

@@ -14,6 +14,7 @@ const venta = async (k: string) => (await cfgTexto(k, VT_DEF[k]!)) || VT_DEF[k]!
 
 export async function correoHoy(clave: ClaveCorreo): Promise<CorreoPlantilla> {
   const def = defCorreo(clave)!;
+  if (clave === 'portal_acceso') return correoDeHoy(def, { ...TEXTO_CLINICO.portal_acceso, adjunto: false });
   if (def.seccion === 'agenda' || def.seccion === 'legales') return correoHoyAgenda(clave);
   if (clave === 'pacs_informe') { // doc-5c: lo que la clínica escribió en Configuración › PACS
     const t = TEXTO_CLINICO.pacs_informe;

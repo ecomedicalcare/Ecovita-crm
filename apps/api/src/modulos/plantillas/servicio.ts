@@ -6,7 +6,7 @@ import type { Peticion } from '../acceso/registro';
 import { exigir, log, puede, type Quien } from '../docmed/comun';
 import { canales } from '../docmed/envio';
 import { centroYCfg } from '../docmed/pdf';
-import { recibo } from '../docmed/recibo';
+import { ticketDemo } from '../visitas/ticket';
 import { tipoDoc } from '../docmed/tipos';
 import { hoyRd, sumar, vigencia } from '../docmed/util';
 import { guardarAjustes, leerAjustes, porDefecto } from './ajustes';
@@ -42,8 +42,8 @@ export async function datos(q: Quien, origen: string): Promise<DatosPlantillasIm
     uno<{ mes: number; recetas: number; vigentes: number }>(`SELECT count(*)::int AS mes, count(*) FILTER (WHERE tipo = 'receta')::int AS recetas,
       count(*) FILTER (WHERE coalesce(fecha_vencimiento, current_date) >= current_date)::int AS vigentes FROM documentos.indicaciones
       WHERE estado <> 'anulada' AND deleted_at IS NULL AND fecha_emision >= date_trunc('month', current_date)`).catch(anotar('plantillas', null)), canales()]);
-  const r = await recibo(q, 0, origen, true);
-  r.vence = sumar(hoyRd(), ajustes.indicacion_vigencia_dias);
+  const yo = await uno<{ nombre: string }>('SELECT nombre FROM seguridad.usuarios WHERE id = :id', { id: q.uid });
+  const r = await ticketDemo(origen, String(yo?.nombre ?? ''));
   return {
     ajustes, porDefecto: porDefecto(), plantillas, uso, pulso: pulso ?? { mes: 0, recetas: 0, vigentes: 0 }, anio: hoyRd().slice(0, 4),
     clinica: await cfgTexto('clinic_name', 'Ecognia'), telefono: await cfgTexto('clinic_phone', ''),

@@ -25,6 +25,7 @@ export async function ejecutar(c: CitaAgenda, a: AccionCita, h: Manos) {
     if (a === 'cobrar' || a === 'corregir_cobro') return h.cobrar({ cita: c, modo: a === 'cobrar' ? 'cobrar' : 'corregir' });
     if (a === 'recibo') return void verRecibo(c.id);
     if (a === 'ticket') return imprimirTicket(await ticket(c.id));
+    if (a === 'acceso') return void (await import('../docmed/pdf/recibo')).abrirTicket('cita', c.id);
     if (a === 'anular_cobro') {
       const x = await confirmar({ title: `¿Anular el cobro de ${c.nombre.split(/\s+/).slice(0, 2).join(' ')}?`, icon: 'warning', input: 'text', inputPlaceholder: 'Motivo (obligatorio)', confirmButtonText: 'Anular cobro',
         confirmButtonColor: 'danger', html: `<b>${esc(c.nombre)}</b> · ${dinero(c.monto_pagado ?? c.costo_final)}<br><small>El asiento se cancela y el dinero sale de la caja o el banco.</small>`,

@@ -1,38 +1,21 @@
 import type { PrellenarDocs, ReciboDoc } from '@ecovita/shared';
-import { rutaValidar } from '@ecovita/shared';
 import { sel, uno } from '@/lib/pg';
 import { cfgTexto } from '../acceso/config';
-import { EDAD, err, type Quien } from './comun';
-import { datosDoc, imCfg } from './envio';
-import { fmtCedula, hoyRd } from './util';
+import { EDAD } from './comun';
+import { imCfg } from './envio';
+import { fmtCedula } from './util';
 import { imgPara } from './archivo';
 
-/** Recibo QR para impresora térmica: datos del centro, paciente, documento, vigencia y el QR. */
-export async function recibo(q: Quien, id: number, origen: string, demo = false): Promise<ReciboDoc> {
-  const b = async (k: string) => (await imCfg(k)) === '1';
-  const centro = { nombre: await cfgTexto('clinic_name', 'Ecognia'), especialidad: await cfgTexto('clinic_specialty', ''), rnc: await cfgTexto('clinic_rnc', ''),
+const b = async (k: string) => (await imCfg(k)) === '1';
+/** Datos del centro que lleva el recibo (y el ticket de acceso de qr-2a). */
+export async function centroRecibo(): Promise<ReciboDoc['centro']> {
+  return { nombre: await cfgTexto('clinic_name', 'Ecognia'), especialidad: await cfgTexto('clinic_specialty', ''), rnc: await cfgTexto('clinic_rnc', ''),
     direccion: await cfgTexto('clinic_address', ''), telefono: await cfgTexto('clinic_phone', ''), logo: (await imgPara(await cfgTexto('clinic_logo_path', ''))).trim(), sello: (await imgPara(await cfgTexto('clinic_sello_path', ''))).trim() };
-  const cfg = { papel: ((await imCfg('im_recibo_papel')) === '58' ? 58 : 80) as 58 | 80, titulo: await imCfg('im_recibo_titulo'), cedula: await b('im_recibo_cedula'), edad: await b('im_recibo_edad'),
+}
+/** Lo que se eligió en Plantillas › Ticket de acceso (papel, título, datos, mensaje y pie). */
+export async function cfgRecibo(): Promise<ReciboDoc['cfg']> {
+  return { papel: ((await imCfg('im_recibo_papel')) === '58' ? 58 : 80) as 58 | 80, titulo: await imCfg('im_recibo_titulo'), cedula: await b('im_recibo_cedula'), edad: await b('im_recibo_edad'),
     medico: await b('im_recibo_medico'), docs: await b('im_recibo_docs'), sello: await b('im_recibo_sello'), mensaje: await imCfg('im_recibo_mensaje'), pie: await imCfg('im_recibo_pie') };
-  const usuario = String((await uno<{ nombre: string }>('SELECT nombre FROM seguridad.usuarios WHERE id = :id', { id: q.uid }))?.nombre ?? '');
-  if (demo) {
-    const y = hoyRd().slice(0, 4), hoy = hoyRd(), vence = new Date(Date.now() + 30 * 864e5).toISOString().slice(0, 10);
-    return { numero: `OLB-${y}-0001`, titulo: 'Orden de Laboratorio', fecha: hoy, vence, estado: 'VIGENTE', medico: 'Dra. Ana Pérez', codigo: '0000-0000', qr: `${origen}${rutaValidar('indicacion', 'demo')}`,
-      grupo: [{ numero: `OLB-${y}-0001`, titulo: 'Orden de Laboratorio' }, { numero: `REC-${y}-0001`, titulo: 'Receta Médica' }],
-      paciente: { nombre: 'Juan Ejemplo Rosario', doc: ['Cédula', '001-0000000-1'], edad: 34, menor: false, tutor: null, codigo: `PAC-${y}-00001` }, centro, cfg, usuario };
-  }
-  const d = await datosDoc(id, origen);
-  if (!d) throw err('No se encontró el documento.', 404, 'no_encontrado');
-  if (!d.tok) throw err('Este documento no tiene código QR.', 422, 'sin_qr');
-  const p = d.paciente;
-  const estado = d.estado === 'anulada' ? 'ANULADA' : ({ vencida: 'VENCIDA' } as Record<string, string>)[d.vig.estado] ?? 'VIGENTE';
-  return {
-    numero: d.numero, titulo: d.T.titulo, fecha: d.fecha, vence: d.vig.vence, estado, medico: d.medico, codigo: `${d.tok.slice(0, 4)}-${d.tok.slice(-4)}`.toUpperCase(),
-    qr: (await imCfg('im_recibo_qr')) === 'descarga' ? d.enlace : d.validar, grupo: d.grupo.map(({ numero, titulo }) => ({ numero, titulo })),
-    paciente: { nombre: p.nombre, doc: p.cedula ? ['Cédula', p.cedula] : p.pasaporte ? ['Pasaporte', p.pasaporte] : ['Documento', '—'], edad: p.edad, menor: p.menor,
-      tutor: p.tutor ? { nombre: p.tutor.nombre, parentesco: p.tutor.parentesco } : null, codigo: p.codigo },
-    centro, cfg, usuario,
-  };
 }
 
 /**

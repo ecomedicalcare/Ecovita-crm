@@ -35,7 +35,7 @@ export default function PaginaPlantillas() {
 
   const pest: PestanaGoo[] = [
     ...(im ? [{ valor: 'tipos', etiqueta: 'Recetas y órdenes', icono: 'layers', contador: b.pls.filter((p) => !p.borrar).length || undefined }, { valor: 'reglas', etiqueta: 'Reglas y papel', icono: 'list-checks' },
-      { valor: 'envio', etiqueta: 'Enviar al paciente', icono: 'send' }, { valor: 'recibo', etiqueta: 'Recibo QR', icono: 'qr-code' }] : []),
+      { valor: 'envio', etiqueta: 'Enviar al paciente', icono: 'send' }, { valor: 'recibo', etiqueta: 'Ticket de acceso', icono: 'qr-code' }] : []),
     ...(cert ? [{ valor: 'certificados', etiqueta: 'Certificados', icono: 'scroll-text' }] : []),
     ...(leg ? [{ valor: 'legales', etiqueta: 'Médico-legales', icono: 'file-signature', contador: r?.legales?.activas }] : []),
     ...(correos ? [{ valor: 'correos', etiqueta: 'Correos', icono: 'mail' }] : []),
@@ -62,7 +62,7 @@ export default function PaginaPlantillas() {
     <div className="ck-page ck-apilado pl-page">
       <header className="ck-header">
         <div><h1 className="ck-title"><span className="ck-title__ico"><Icono n="layout-template" /></span> Plantillas</h1>
-          <p className="ck-sub">Los tipos de receta y orden con su color y sus fichas, las reglas al emitir, el papel del PDF, los mensajes al paciente y el recibo QR. También las plantillas de certificados y médico-legales, y los correos al paciente.</p></div>
+          <p className="ck-sub">Los tipos de receta y orden con su color y sus fichas, las reglas al emitir, el papel del PDF, los mensajes al paciente y el ticket de acceso al portal. También las plantillas de certificados y médico-legales, y los correos al paciente.</p></div>
       </header>
       <PestanasGoo className="pl-tabs" etiqueta="Secciones de Plantillas" pestanas={pest} activa={activa} onCambiar={(v) => void cambiar(v)} />
       {im && d && b.aj && (

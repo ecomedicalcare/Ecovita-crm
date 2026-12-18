@@ -23,7 +23,7 @@ export const correoPlantillaSchema = z.object({
 }).strict();
 export type CorreoPlantilla = z.infer<typeof correoPlantillaSchema>;
 
-export type SeccionCorreo = 'certificados' | 'recetas' | 'facturas' | 'agenda' | 'legales' | 'pacs' | 'evaluaciones';
+export type SeccionCorreo = 'certificados' | 'recetas' | 'facturas' | 'agenda' | 'legales' | 'pacs' | 'evaluaciones' | 'portal';
 /** Cada sección sigue el permiso de edición de su módulo (G5). */
 export const SECCIONES_CORREO: Record<SeccionCorreo, { etiqueta: string; icono: string; permisos: PermisoPedido[] }> = {
   certificados: { etiqueta: 'Certificados', icono: 'scroll-text', permisos: ['puede_editar_certificados'] },
@@ -34,11 +34,13 @@ export const SECCIONES_CORREO: Record<SeccionCorreo, { etiqueta: string; icono: 
   // doc-5c (C1): quien configura PACS o Evaluación médica
   pacs: { etiqueta: 'PACS', icono: 'monitor', permisos: ['puede_configurar_sistema', 'puede_cfg_pacs'] },
   evaluaciones: { etiqueta: 'Evaluaciones', icono: 'heart-pulse', permisos: ['puede_configurar_sistema', 'puede_cfg_evaluaciones'] },
+  // qr-2a (V5): el ticket de acceso al portal; lo configura quien configura Recetas y Órdenes (Plantillas › Ticket de acceso)
+  portal: { etiqueta: 'Portal del paciente', icono: 'qr-code', permisos: ['puede_configurar_sistema', 'puede_cfg_indicaciones'] },
 };
 
 export const CLAVES_CORREO = ['certificado', 'apostilla', 'indicacion', 'factura', 'cotizacion',
   'confirmacion', 'recordatorio', 'cambio_cita', 'cancelacion', 'agradecimiento', 'no_show', 'medicolegal',
-  'pacs_informe', 'pacs_informes', 'evaluacion'] as const;
+  'pacs_informe', 'pacs_informes', 'evaluacion', 'portal_acceso'] as const;
 export type ClaveCorreo = (typeof CLAVES_CORREO)[number];
 
 export interface DefCorreo {

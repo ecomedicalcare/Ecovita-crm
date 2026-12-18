@@ -4,12 +4,12 @@
  */
 import { PAGINA_DOC_BASE, type Bloque, type EnLinea, type Marcas, type PlantillaDoc } from './documento-bloques.js';
 
-export type GrupoDato = 'paciente' | 'medico' | 'documento' | 'clinica' | 'envio' | 'cita' | 'estudio';
+export type GrupoDato = 'paciente' | 'medico' | 'documento' | 'clinica' | 'envio' | 'cita' | 'estudio' | 'visita';
 export type CampoDato = { campo: string; etiqueta: string; ejemplo: string };
 
-export const GRUPOS_DATO: Record<GrupoDato, string> = { paciente: 'Paciente', medico: 'Médico', documento: 'Documento', clinica: 'Clínica', envio: 'Envío', cita: 'Cita', estudio: 'Estudio' };
+export const GRUPOS_DATO: Record<GrupoDato, string> = { paciente: 'Paciente', medico: 'Médico', documento: 'Documento', clinica: 'Clínica', envio: 'Envío', cita: 'Cita', estudio: 'Estudio', visita: 'Visita' };
 /** Grupos que solo ofrecen los correos al paciente (el diseñador de documentos no los muestra). */
-export const SOLO_CORREO: GrupoDato[] = ['envio', 'cita', 'estudio'];
+export const SOLO_CORREO: GrupoDato[] = ['envio', 'cita', 'estudio', 'visita'];
 
 /** Catálogo de Datos con su ejemplo ficticio (nunca datos de un paciente real). */
 export const CAMPOS_DATO: CampoDato[] = [
@@ -60,6 +60,10 @@ export const CAMPOS_DATO: CampoDato[] = [
   { campo: 'estudio.tipo', etiqueta: 'Tipo de estudio', ejemplo: 'Sonografía abdominal' },
   { campo: 'estudio.modalidad', etiqueta: 'Modalidad', ejemplo: 'ECO' },
   { campo: 'estudio.lista', etiqueta: 'Lista de estudios', ejemplo: '• Sonografía abdominal (PACS-2026-000124)\n• Radiografía de tórax (PACS-2026-000125)' },
+  // qr-2a (V5): el ticket de acceso al portal del paciente
+  { campo: 'visita.numero', etiqueta: 'Número de visita', ejemplo: 'V-2026-000123' },
+  { campo: 'visita.clave', etiqueta: 'Clave de acceso', ejemplo: 'K7MP-4XQ9' },
+  { campo: 'visita.vence', etiqueta: 'La clave vence', ejemplo: '18/03/2027' },
 ];
 
 export const grupoDe = (campo: string) => campo.split('.')[0] as GrupoDato;

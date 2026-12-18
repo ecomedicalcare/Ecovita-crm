@@ -48,6 +48,8 @@ export function menuFila(btn: HTMLElement, e: EvalFila, op: OpcionesEval, histor
     fin && '-',
     ...(fin ? itemsPdf(e.id) : []),
     fin && { ico: 'send', txt: 'Enviar (correo o WhatsApp)', fn: () => pedirEnvio({ tipo: 'paciente', id: e.id }) },
+    // qr-2a (V5): el ticket de acceso al portal con los documentos de la visita
+    e.estado !== 'anulado' && { ico: 'qr-code', txt: 'Ticket de acceso al portal', fn: () => void import('../docmed/pdf/recibo').then((m) => m.abrirTicket('evaluacion', e.id)) },
     fin && '-',
     fin && !!cons && { ico: 'clipboard-list', txt: e.doc_id ? 'Ver consentimiento' : 'Consentimiento informado', href: cons },
     fin && { ico: 'notebook-pen', txt: e.tiene_evolucion ? 'Notas de evolución' : 'Nueva nota de evolución', href: crm.notas(e.id) },

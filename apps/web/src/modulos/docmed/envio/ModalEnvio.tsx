@@ -3,7 +3,7 @@ import type { CanalEnvio, DatosEnvio, PdfDoc, RespEnvio } from '@ecovita/shared'
 import { Alternar, Boton, Icono, Modal, confirmar, toast } from '@/kit';
 import { api } from '@/lib/api';
 import { invalidar } from '@/lib/consulta';
-import { abrirRecibo } from '../pdf/recibo';
+import { abrirTicket } from '../pdf/recibo';
 import { CANAL, hace } from './util';
 import './envio.css';
 import { copiarTexto } from '@/lib/portapapeles';
@@ -87,7 +87,7 @@ export function ModalEnvio({ id, onCerrar }: { id: number | null; onCerrar: () =
           <div className="dm-env-links">
             <button type="button" onClick={() => void copiar()}><Icono n="copy" /> Copiar enlace</button>
             <a href={j.validar} target="_blank" rel="noopener noreferrer"><Icono n="shield-check" /> Verificación (QR)</a>
-            <button type="button" onClick={() => void abrirRecibo(d.id)}><Icono n="qr-code" /> Recibo QR</button>
+            <button type="button" onClick={() => void abrirTicket('indicacion', d.id)}><Icono n="qr-code" /> Ticket de acceso</button>
           </div>
           {j.historial.length > 0 && <details className="dm-env-hist"><summary><Icono n="history" /> Envíos anteriores ({j.historial.length})</summary>
             <ul>{j.historial.map((h, i) => <li key={i} className={h.estado === 'ok' ? '' : 'is-err'}><Icono n={CANAL[h.canal]?.ico ?? 'send'} /> <b>{h.destino}</b>

@@ -4,7 +4,7 @@ import { api } from '@/lib/api';
 import type { DatosEnvio } from '@ecovita/shared';
 import { enviar } from './api';
 import { abrirEnvio, verPdf } from './envio/util';
-import { abrirRecibo } from './pdf/recibo';
+import { abrirTicket } from './pdf/recibo';
 import { copiarTexto } from '@/lib/portapapeles';
 
 /** Acciones de un documento (Acc de indicaciones.js): ver PDF, editar, repetir con fecha de hoy, anular y papelera. */
@@ -46,7 +46,7 @@ export function menuDoc(b: HTMLElement, d: DocRef, op: OpcionesDocs, editar: (id
   abrirMenu(b, [
     op.perm.imprimir && { ico: 'file-text', txt: 'Ver / imprimir PDF', fn: () => verPdf([d.id]) },
     op.perm.imprimir && viva && { ico: 'send', txt: 'Enviar al paciente…', fn: () => abrirEnvio(d.id) },
-    op.perm.imprimir && { ico: 'qr-code', txt: 'Recibo QR (imprimir)', fn: () => void abrirRecibo(d.id) },
+    op.perm.imprimir && { ico: 'qr-code', txt: 'Ticket de acceso al portal', fn: () => void abrirTicket('indicacion', d.id) },
     op.perm.imprimir && { ico: 'link', txt: 'Copiar enlace de descarga', fn: () => void copiarEnlace(d.id) },
     op.perm.editar && viva && { ico: 'pencil', txt: 'Editar', fn: () => editar(d.id) },
     op.perm.crear && { ico: 'copy-plus', txt: 'Repetir con la fecha de hoy', fn: () => void repetir(d) },

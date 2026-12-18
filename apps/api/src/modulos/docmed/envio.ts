@@ -22,8 +22,8 @@ export const IM_DEF: Record<string, string> = {
   im_envio_wa_on: '1', im_envio_wa_texto: 'Hola {nombre} 👋\nLe compartimos su *{titulo}* ({numero}) de {centro}.\n\n📄 Descárguela aquí: {enlace}\n✅ Válida hasta el {vence}.',
   im_envio_sms_on: '1', im_envio_sms_texto: '{centro}: {nombre}, su {titulo} {numero} está lista. Descárguela: {enlace}',
   im_envio_receta_doble: '1', im_envio_tutor: '1',
-  im_recibo_papel: '80', im_recibo_titulo: 'Comprobante de indicación médica', im_recibo_cedula: '1', im_recibo_edad: '1', im_recibo_medico: '1', im_recibo_docs: '1',
-  im_recibo_sello: '1', im_recibo_mensaje: 'Escanee el código para descargar o verificar su documento.', im_recibo_pie: 'Gracias por su confianza', im_recibo_qr: 'validar',
+  im_recibo_papel: '80', im_recibo_titulo: 'Ticket de acceso', im_recibo_cedula: '1', im_recibo_edad: '1', im_recibo_medico: '1', im_recibo_docs: '1',
+  im_recibo_sello: '1', im_recibo_mensaje: 'Escanee el código para ver y descargar sus documentos.', im_recibo_pie: 'Gracias por su confianza', im_recibo_qr: 'validar',
 };
 export const imCfg = async (k: string) => (await cfgTexto(k, IM_DEF[k] ?? '')) || (IM_DEF[k] ?? '');
 const on = async (k: string) => (await imCfg(k)) === '1';

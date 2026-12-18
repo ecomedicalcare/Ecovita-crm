@@ -24,10 +24,17 @@ export const CORREOS_CLINICOS: DefCorreo[] = [
     variables: { '{nombre}': 'paciente.primer_nombre', '{paciente}': 'paciente.nombre', '{codigo}': 'documento.numero', '{clinica}': 'clinica.nombre',
       '{telefono}': 'clinica.telefono', '{enlace}': 'envio.validar' },
     ejemplo: { 'documento.numero': 'EVA-2026-000077' } },
+  // qr-2a (V5): el ticket de acceso al portal, por WhatsApp o correo. El enlace lleva la clave; nada clínico.
+  { clave: 'portal_acceso', seccion: 'portal', etiqueta: 'Acceso al portal', cuando: 'Al mandar al paciente su ticket de acceso para ver y descargar los documentos de su visita.',
+    boton: { texto: 'Entrar al portal', enlace: 'envio.enlace' }, adjunto: 'nunca', sms: false,
+    datos: ['paciente.primer_nombre', 'paciente.nombre', 'visita.numero', 'visita.clave', 'visita.vence', 'envio.enlace', ...CLINICA],
+    variables: { '{nombre}': 'paciente.primer_nombre', '{paciente}': 'paciente.nombre', '{visita}': 'visita.numero', '{clave}': 'visita.clave',
+      '{vence}': 'visita.vence', '{enlace}': 'envio.enlace', '{clinica}': 'clinica.nombre' },
+    ejemplo: { 'envio.enlace': 'https://ejemplo.ecognia.app/portal/V-2026-000123#k=K7MP4XQ9' } },
 ];
 
 /** Textos de siempre (los que salen hoy cuando no se escribe nada), con las variables de hoy. */
-export const TEXTO_CLINICO: Record<'pacs_informe' | 'pacs_informes' | 'evaluacion', { asunto: string; cuerpo: string; whatsapp: string }> = {
+export const TEXTO_CLINICO: Record<'pacs_informe' | 'pacs_informes' | 'evaluacion' | 'portal_acceso', { asunto: string; cuerpo: string; whatsapp: string }> = {
   pacs_informe: { asunto: PACS_ASUNTO0, cuerpo: PACS_CUERPO0,
     whatsapp: 'Hola {nombre}, su informe radiológico ya está listo ({centro}). Puede verlo y descargar sus imágenes aquí:' },
   pacs_informes: { asunto: 'Informes radiológicos — {nombre} — {centro}',
@@ -36,6 +43,9 @@ export const TEXTO_CLINICO: Record<'pacs_informe' | 'pacs_informes' | 'evaluacio
   evaluacion: { asunto: 'Su evaluación médica {codigo} — {clinica}',
     cuerpo: 'Estimado/a {paciente}:\n\nLe enviamos adjunta su evaluación médica {codigo}.\n\nEste documento contiene información médica confidencial.\n\nAtentamente,\n{clinica}\n{telefono}',
     whatsapp: 'Hola {nombre}, su evaluación médica {codigo} ya está completada. Puede verificarla aquí:' },
+  portal_acceso: { asunto: 'Sus documentos de la visita {visita} — {clinica}',
+    cuerpo: 'Hola {nombre}:\n\nPuede ver y descargar los documentos de su visita {visita} en el portal del paciente. Le pedirá su fecha de nacimiento.\n\nSu clave es {clave} y vence el {vence}.\n\nAtentamente,\n{clinica}',
+    whatsapp: 'Hola {nombre}, sus documentos de la visita {visita} ({clinica}) están en el portal del paciente. Su clave es {clave} y vence el {vence}. Entre aquí y confirme su fecha de nacimiento: {enlace}' },
 };
 
 const esc = (t: string) => t.replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]!);
