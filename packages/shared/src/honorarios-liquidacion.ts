@@ -86,6 +86,8 @@ export interface DetalleLiqHonorario extends FilaLiqHonorario {
   partes: ParteLiquidada[]; lineas: LineaLiqHonorario[]; calculo: string; aprobacion: string | null; anulacion: string | null;
   /** Por qué quien mira no puede aprobarla (null si puede). */
   no_aprueba: string | null; gestiona: boolean;
+  /** hon-4c2 (CON-002/003): anular una aprobada pide «Aprobar nómina»; enviar el comprobante de pago, gestionar o «Pagar nómina». */
+  aprueba: boolean; paga: boolean;
   /** hon-3b: la compra del médico, por qué no se puede pagar y la retención a la fecha de hoy (L8). */
   compra: import('./honorarios-liq-pago.js').CompraLiq | null; no_paga: string | null; tasa_hoy: number | null;
 }

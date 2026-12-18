@@ -47,8 +47,8 @@ export function Marcas() {
             <Celda etiqueta="Evidencia">{m.origen === 'ajuste' ? <span>{m.motivo}</span>
               : m.distancia_m != null ? <span className="tabular-nums">{m.sede} · a {nf(m.distancia_m)} m (±{nf(m.precision_m ?? 0)} m)</span> : '—'}</Celda>
             <div className="ck-fila__acts" role="cell">
-              {m.foto && <BotonIcono icono="camera" etiqueta={`Ver la foto de ${m.nombre}`} onClick={() => void verFoto(m)} />}
-              {m.fuera_linea && !m.revisada && <BotonIcono icono="check" etiqueta={`Dar por buena la marca de ${m.nombre}`} onClick={() => void revisar(m)} />}
+              {l.editar && m.foto && <BotonIcono icono="camera" etiqueta={`Ver la foto de ${m.nombre}`} onClick={() => void verFoto(m)} />}
+              {l.editar && m.fuera_linea && !m.revisada && <BotonIcono icono="check" etiqueta={`Dar por buena la marca de ${m.nombre}`} onClick={() => void revisar(m)} />}
             </div>
           </div>)}
         </Tabla>

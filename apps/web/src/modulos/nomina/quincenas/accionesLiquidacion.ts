@@ -25,7 +25,7 @@ export function itemsLiquidacion(d: DetallePeriodo, editar: boolean, corregir: (
     const r = await confirmar({ title: `¿Anular la liquidación de ${l.nombre}?`, icon: 'warning', confirmButtonText: 'Anular',
       text: 'Se borra el cálculo y la salida: el empleado sigue activo.', input: 'textarea' as const, inputLabel: 'Nota', inputPlaceholder: 'Por qué…',
       inputValidator: (v: string) => (v.trim().length < 10 ? 'Escribe la nota (al menos 10 letras).' : null) });
-    if (r.isConfirmed && await hacer(() => anularLiquidacion(id, String(r.value ?? '').trim()))) volver();
+    if (r.isConfirmed) await hacer(() => anularLiquidacion(id, String(r.value ?? '').trim(), volver));
   };
   return [
     ...(editar && pl?.editar ? [{ ico: 'pencil', txt: 'Corregir los datos de la salida', fn: () => corregir({ empleado: l.empleadoId, nombre: l.nombre, periodo: id, actual: l }) }] : []),

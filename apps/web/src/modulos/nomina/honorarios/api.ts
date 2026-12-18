@@ -12,6 +12,7 @@ type Respuesta = { mensaje: string };
 async function escribir(accion: string, cuerpo: unknown): Promise<Respuesta> {
   const r = await api<Respuesta>(`/api/honorarios/${accion}`, { method: 'POST', body: JSON.stringify(cuerpo) });
   invalidar('/api/honorarios/');
+  invalidar('/api/mis-honorarios/'); // hon-4c2 (CON-005): el portal del médico ve lo mismo
   return r;
 }
 export const guardarRegla = (r: ReglaHonorarioEntrada) => escribir('regla', r);
@@ -52,7 +53,7 @@ export const objecionLiquidacion = (x: ObjecionLiqEntrada) => escribir('objecion
 export const resolverObjecion = (x: ResolverObjecionEntrada) => escribir('resolver-objecion', x);
 export const aprobarLiquidacion = async (x: AprobarLiqEntrada) => { const r = await escribir('aprobar-liquidacion', x); invalidar('/api/compras'); return r; };
 // hon-3b: el pago sale por Compras; se invalidan también Compras y Tesorería
-export const pagarLiquidacion = async (x: PagarLiqEntrada) => { const r = await escribir('pagar-liquidacion', x); invalidar('/api/compras'); invalidar('/api/tesoreria'); invalidar('/api/nomina/catalogo'); return r; };
+export const pagarLiquidacion = async (x: PagarLiqEntrada) => { const r = await escribir('pagar-liquidacion', x); invalidar('/api/compras'); invalidar('/api/tesoreria'); invalidar('/api/nomina/'); return r; }; // CON-005: también el IR-17 de Declaraciones
 export const anularLiquidacion = (id: number, motivo: string) => escribir('anular-liquidacion', { id, motivo });
 
 // hon-3b2: comprobante de pago, envío al médico por enlace privado y Configuraciones › Honorarios

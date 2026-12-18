@@ -9,7 +9,7 @@ import { enlaces, estructura, fichaEmpleado, listarEmpleados } from '@/modulos/n
 import { eliminarEstructura, guardarCargo, guardarCentro, guardarDepartamento } from '@/modulos/nomina/estructura';
 import { importarEmpleados } from '@/modulos/nomina/importar';
 import { parametros } from '@/modulos/nomina/leer';
-import { confirmarCategoria, resumen, sugerencia } from '@/modulos/nomina/resumen';
+import { confirmarCategoria, resumen } from '@/modulos/nomina/resumen';
 import { exigirDetalle, exigirEditar } from '@/modulos/nomina/comun';
 import { catalogoNomina, guardarConcepto, listarConceptos } from '@/modulos/nomina/conceptos';
 import { guardarNovedad, listarNovedades, quitarNovedad, revisarNovedades } from '@/modulos/nomina/novedades';
@@ -43,7 +43,7 @@ export const GET = conAuth<P>('puede_ver_nomina', async (req, ctx, { accion }) =
   const s = new URL(req.url).searchParams;
   const q = { uid: ctx.usuarioId, claims: ctx.claims };
   const r: Record<string, () => Promise<unknown>> = {
-    parametros: () => parametros(), resumen: () => resumen(q), categoria: () => sugerencia(q),
+    parametros: () => parametros(), resumen: () => resumen(q),
     empleados: () => listarEmpleados(q, s), empleado: () => fichaEmpleado(q, Number(s.get('id')) || 0),
     estructura: () => estructura(), enlaces: () => enlaces(),
     conceptos: () => listarConceptos(), novedades: () => listarNovedades(q, s), prestamos: () => listarPrestamos(q, s),

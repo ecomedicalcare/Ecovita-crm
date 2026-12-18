@@ -21,3 +21,7 @@ INSERT INTO sistema.configuracion (clave, valor, tipo, categoria) VALUES
   ('ecf_req_autorizacion', '1', 'bool', 'facturacion_electronica'), ('ecf_req_certificado', '1', 'bool', 'facturacion_electronica'),
   ('ecf_url_base', 'http://127.0.0.1:4500', 'string', 'facturacion_electronica'), ('ecf_url_fc', 'http://127.0.0.1:4500', 'string', 'facturacion_electronica'),
   ('ecf_url_estatus', 'http://127.0.0.1:4500/api/estatusservicios/obtenerestatus', 'string', 'facturacion_electronica');
+
+-- hon-4c2: médico FICTICIO 9001 vinculado al usuario e2e, para Honorarios y el portal «Mis honorarios» (e2e/flujos/15-honorarios)
+INSERT INTO clinico.medicos (id, nombre, apellido, sexo, usuario_id) OVERRIDING SYSTEM VALUE
+SELECT 9001, 'Marta', 'Prueba Ficticia', 'F', id FROM seguridad.usuarios WHERE usuario = 'e2e' ON CONFLICT (id) DO NOTHING;
