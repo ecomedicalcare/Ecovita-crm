@@ -1,7 +1,7 @@
 # Plan: acceso, reserva, editor de documentos, correos por módulo y QR (doc-*)
 
 > Pedido por Carlos el 17-dic-2026 con capturas (login, solicitar acceso, reserva, Plantillas, Certificados y el editor
-> de plantillas de Kontab Salud como referencia de **funciones**, no de diseño). Se trabaja en la otra cuenta. **Cada
+> de plantillas de Kontab Salud como referencia de **funciones**, no de diseño). Se trabaja en esta cuenta desde el 18-dic (Carlos lo pidió aquí). **Cada
 > ronda se le muestra a Carlos antes de cerrarla** (regla de lo visual) y nada se construye sin su visto bueno a las
 > decisiones de §7. Reglas: Tailwind + kit (sin CSS nuevo en `modulos/`; cada ronda **baja** el CSS viejo que toca),
 > `docs/marca-ecognia.md`, `docs/reglas-espaciado.md`, 300 líneas por archivo, `guardian-espaciado` al cerrar.
@@ -104,6 +104,9 @@ WhatsApp: el texto corto de cada aviso en la misma ficha. Sustituye `CorreoCert.
   el de pacs-r2, ampliado a todos los documentos. Clave por visita, cifrada, que vence y se regenera.
 
 ## 7. Decisiones para Carlos
+> **APROBADO (Carlos, 18-dic-2026: «Apruebo lo recomendado»):** D1 dos puertas con invitación o código de la clínica;
+> D2 prueba gratis de **14 días** con RNC o cédula, nombre, tipo de centro y teléfono (lo demás en el asistente);
+> D3 TipTap; D4 el orden recomendado; D5 QR de validación sin datos clínicos. Pidió ver cada ronda antes de subirla.
 - **D1 · Solicitar acceso:** las dos puertas «Mi clínica» / «Trabajo en una clínica», con unirse por **invitación o
   código de la clínica** (recomendado) frente a dejarlo como hoy hasta lanzar el SaaS.
 - **D2 · Prueba gratis:** días de prueba y qué datos de la clínica se piden al registrarse (recomendado: RNC o cédula,
