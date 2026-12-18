@@ -8,6 +8,10 @@ import { plantillaCorreo, variables } from './apostilla';
 import { err, exigir, log, puede, type Quien } from './comun';
 import { exigirEntregaCert } from './emision';
 import { cabeceraCorreo } from '../marco/identidad';
+import { correoPublicado } from '../correos-motor/enviar';
+
+/** Primer nombre (para {nombre} del correo). */
+const s1 = (v: string | null | undefined) => String(v ?? '').trim().split(/\s+/)[0] ?? '';
 
 /**
  * Envío del certificado (enviarCorreoConCertificado / enviarWhatsAppConCertificado): correo con el PDF adjunto (lo arma el
@@ -37,14 +41,17 @@ export async function enviar(q: Quien, i: I, p: Peticion, origen: string) {
     const pdf = String(i.pdf ?? ''), b = /^[A-Za-z0-9+/=]+$/.test(pdf) ? Buffer.from(pdf, 'base64') : null;
     if (!b || b.length < 500 || b.length > 8_000_000 || b.subarray(0, 5).toString() !== '%PDF-') throw err('No se pudo preparar el PDF del certificado.');
     // Plantilla de Plantillas › Certificados (antes el texto estaba fijo en el código)
-    const pl = await plantillaCorreo(), v = await variables(c, origen);
-    const x = await correo(destino, v.paciente, rellenar(pl.asunto, v), `${await cabeceraCorreo()}${correoCertHtml(pl.cuerpo, v, false)}`, `${rellenar(pl.cuerpo, v)}\n\n${v.enlace}`,
-      [{ filename: `Certificado_${c.n}.pdf`, content: b, contentType: 'application/pdf' }]);
+    // doc-5a: con un correo publicado en Plantillas › Correos sale ese; si no, el de siempre
+    const pl = await plantillaCorreo(), v = await variables(c, origen), pub = await correoPublicado('certificado', { ...v, nombre: s1(c.pn) });
+    const adj = !pub || pub.adjunto ? [{ filename: `Certificado_${c.n}.pdf`, content: b, contentType: 'application/pdf' }] : [];
+    const x = pub ? await correo(destino, v.paciente, pub.asunto, pub.html, pub.texto, adj)
+      : await correo(destino, v.paciente, rellenar(pl.asunto, v), `${await cabeceraCorreo()}${correoCertHtml(pl.cuerpo, v, false)}`, `${rellenar(pl.cuerpo, v)}\n\n${v.enlace}`, adj);
     r = x.ok ? { ok: true, msg: `Certificado enviado a ${destino}`, detalle: 'Enviado correctamente' } : { ok: false, msg: `Error al enviar: ${x.error ?? 'error'}`, detalle: x.error ?? 'error' };
   } else {
     const tel = e164(destino);
     if (!tel) throw err('Teléfono inválido para WhatsApp.');
-    const msg = `Hola ${c.pn}, su certificado médico ${c.n} ya está disponible. Puede verlo y descargarlo aquí: ${link}`;
+    const pub = await correoPublicado('certificado', { ...(await variables(c, origen)), nombre: s1(c.pn) });
+    const msg = pub?.whatsapp || `Hola ${c.pn}, su certificado médico ${c.n} ya está disponible. Puede verlo y descargarlo aquí: ${link}`;
     const api = !!(await cfgTexto('whatsapp_api_token')).trim() && !!(await cfgTexto('whatsapp_phone_number_id')).trim();
     if (i.lote && !api) throw err('El envío en lote por WhatsApp necesita la API de WhatsApp (Configuraciones → Notificaciones).', 422, 'sin_api');
     if (api && (await whatsapp(null, tel, {}, 'certificado', msg)).ok) r = { ok: true, msg: `Enviado por WhatsApp a ${tel}`, detalle: 'API' };

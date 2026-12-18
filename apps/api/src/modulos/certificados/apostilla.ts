@@ -5,6 +5,7 @@ import { cfgTexto, recargarConfig } from '../acceso/config';
 import type { Peticion } from '../acceso/registro';
 import { correo } from '../agenda/avisos/canales';
 import { baseUrl } from '../docmed/envio';
+import { correoPublicado } from '../correos-motor/enviar';
 import { err, exigir, log, puede, type Quien } from './comun';
 import { TIPO } from './detalle';
 import { exigirEntregaCert } from './emision';
@@ -91,8 +92,11 @@ export async function enviar(q: Quien, i: Record<string, unknown>, p: Peticion, 
   if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(destino)) throw err(destino ? `El correo no es válido: ${destino}` : 'El paciente no tiene correo registrado. Indícalo manualmente.');
   const pl = await plantillaCorreo(), v = await variables(c, origen);
   const b = await leerArchivo(s(c.ruta)), ext = s(c.ext);
-  const r = await correo(destino, v.paciente, rellenar(pl.ap_asunto, v), correoCertHtml(pl.ap_cuerpo, v, true), `${rellenar(pl.ap_cuerpo, v)}\n\n${v.enlace}`,
-    [{ filename: `Apostilla_${v.numero}.${ext}`, content: b, contentType: TIPOS[ext] ?? 'application/octet-stream' }]);
+  // doc-5a: el apostillado siempre va adjunto (es lo que se envía); el texto sale del correo publicado si lo hay
+  const adj = [{ filename: `Apostilla_${v.numero}.${ext}`, content: b, contentType: TIPOS[ext] ?? 'application/octet-stream' }];
+  const pub = await correoPublicado('apostilla', { ...v, nombre: s(c.pn).trim().split(/\s+/)[0] ?? '' });
+  const r = pub ? await correo(destino, v.paciente, pub.asunto, pub.html, pub.texto, adj)
+    : await correo(destino, v.paciente, rellenar(pl.ap_asunto, v), correoCertHtml(pl.ap_cuerpo, v, true), `${rellenar(pl.ap_cuerpo, v)}\n\n${v.enlace}`, adj);
   await ej(`INSERT INTO documentos.certificado_envios (certificado_id, canal, destino, ok, detalle, enviado_por, creado_en) VALUES (:id, 'correo', :d, :ok, :x, :u, now())`,
     { id, d: destino.slice(0, 180), ok: r.ok, x: (r.ok ? 'Apostilla enviada' : `Apostilla: ${r.error ?? 'error'}`).slice(0, 255), u: q.uid });
   if (r.ok) await ej(`UPDATE documentos.certificados SET apostilla_enviada_en = now() WHERE id = :id`, { id });

@@ -4,10 +4,10 @@
  */
 import { PAGINA_DOC_BASE, type Bloque, type EnLinea, type Marcas, type PlantillaDoc } from './documento-bloques.js';
 
-export type GrupoDato = 'paciente' | 'medico' | 'documento' | 'clinica';
+export type GrupoDato = 'paciente' | 'medico' | 'documento' | 'clinica' | 'envio';
 export type CampoDato = { campo: string; etiqueta: string; ejemplo: string };
 
-export const GRUPOS_DATO: Record<GrupoDato, string> = { paciente: 'Paciente', medico: 'Médico', documento: 'Documento', clinica: 'Clínica' };
+export const GRUPOS_DATO: Record<GrupoDato, string> = { paciente: 'Paciente', medico: 'Médico', documento: 'Documento', clinica: 'Clínica', envio: 'Envío' };
 
 /** Catálogo de Datos con su ejemplo ficticio (nunca datos de un paciente real). */
 export const CAMPOS_DATO: CampoDato[] = [
@@ -15,6 +15,7 @@ export const CAMPOS_DATO: CampoDato[] = [
   { campo: 'paciente.articulo', etiqueta: 'El / la', ejemplo: 'la' },
   { campo: 'paciente.tratamiento', etiqueta: 'Tratamiento (el señor, la niña…)', ejemplo: 'la señora' },
   { campo: 'paciente.letra', etiqueta: 'Letra de género (o / a)', ejemplo: 'a' },
+  { campo: 'paciente.primer_nombre', etiqueta: 'Primer nombre', ejemplo: 'Ana' },
   { campo: 'paciente.cedula', etiqueta: 'Cédula o pasaporte', ejemplo: '000-0000000-0' },
   { campo: 'paciente.edad', etiqueta: 'Edad', ejemplo: '34 años' },
   { campo: 'paciente.sexo', etiqueta: 'Sexo', ejemplo: 'Femenino' },
@@ -23,6 +24,7 @@ export const CAMPOS_DATO: CampoDato[] = [
   { campo: 'medico.especialidad', etiqueta: 'Especialidad', ejemplo: 'Medicina general' },
   { campo: 'medico.exequatur', etiqueta: 'Exequátur', ejemplo: '000-00' },
   { campo: 'documento.numero', etiqueta: 'Número', ejemplo: 'CERT-000123' },
+  { campo: 'documento.tipo', etiqueta: 'Tipo de documento', ejemplo: 'Certificado de reposo' },
   { campo: 'documento.fecha', etiqueta: 'Fecha de emisión', ejemplo: '18 de diciembre de 2026' },
   { campo: 'documento.fecha_inicio', etiqueta: 'Desde', ejemplo: '18/12/2026' },
   { campo: 'documento.fecha_fin', etiqueta: 'Hasta', ejemplo: '20/12/2026' },
@@ -33,6 +35,14 @@ export const CAMPOS_DATO: CampoDato[] = [
   { campo: 'clinica.rnc', etiqueta: 'RNC', ejemplo: '000000000' },
   { campo: 'clinica.direccion', etiqueta: 'Dirección', ejemplo: 'Calle Ficticia 1, Santo Domingo' },
   { campo: 'clinica.telefono', etiqueta: 'Teléfono', ejemplo: '809-000-0000' },
+  // doc-5: solo en los correos al paciente (el diseñador de documentos no los ofrece)
+  { campo: 'envio.enlace', etiqueta: 'Enlace para ver el documento', ejemplo: 'https://ejemplo.ecognia.app/d/AB12CD' },
+  { campo: 'envio.validar', etiqueta: 'Enlace para validar', ejemplo: 'https://ejemplo.ecognia.app/validar/AB12CD' },
+  { campo: 'envio.vence', etiqueta: 'Válido hasta', ejemplo: '17/01/2027' },
+  { campo: 'envio.vence_frase', etiqueta: 'Frase de vencimiento', ejemplo: 'Vence el 17/01/2027.' },
+  { campo: 'envio.cliente', etiqueta: 'Cliente', ejemplo: 'Ana María Ejemplo Prueba' },
+  { campo: 'envio.total', etiqueta: 'Total', ejemplo: 'RD$ 1,250.00' },
+  { campo: 'envio.destino', etiqueta: 'País de destino', ejemplo: 'España' },
 ];
 
 export const grupoDe = (campo: string) => campo.split('.')[0] as GrupoDato;

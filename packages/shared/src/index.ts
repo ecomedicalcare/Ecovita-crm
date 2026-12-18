@@ -144,3 +144,5 @@ export * from './documento-datos.js';
 export * from './documento-dibujar.js';
 export * from './documento-paginar.js';
 export * from './documento-marcadores.js';
+export * from './correo-plantillas.js';
+export * from './correo-dibujar.js';

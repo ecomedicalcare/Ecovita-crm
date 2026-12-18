@@ -1,0 +1,36 @@
+import { useSearchParams } from 'react-router-dom';
+import { CORREOS, SECCIONES_CORREO, defCorreo, type SeccionCorreo } from '@ecovita/shared';
+import { Alternar, PestanasGoo, Vacio } from '@/kit';
+import { useConsulta } from '@/lib/consulta';
+import { CLAVE_CORREOS, listar } from './api';
+import { FichaCorreo } from './FichaCorreo';
+
+/**
+ * Plantillas › Correos (doc-5a, docs/propuesta-doc5.md): los correos al paciente de Certificados, Recetas y órdenes y
+ * Facturas, cada sección con el permiso de edición de su módulo. La sección y el correo van en la URL (?seccion=&correo=)
+ * para que los enlaces «Editar en Plantillas › Correos» de cada módulo abran el correo justo.
+ */
+export default function SeccionCorreos() {
+  const { datos, error } = useConsulta(CLAVE_CORREOS, listar, { mantener: true });
+  const [sp, setSp] = useSearchParams();
+  if (error && !datos) return <Vacio icono="triangle-alert" error titulo="No se pudieron cargar los correos" detalle={String(error)} />;
+  if (!datos) return <div className="eco-esqueleto" aria-busy="true"><i /><i /><i /></div>;
+  if (!datos.secciones.length) return <Vacio icono="lock" titulo="Sin acceso a los correos" detalle="Cada correo lo edita quien puede editar su módulo." />;
+  const pedido = defCorreo(sp.get('correo') ?? '');
+  const seccion: SeccionCorreo = pedido && datos.secciones.includes(pedido.seccion) ? pedido.seccion
+    : datos.secciones.includes(sp.get('seccion') as SeccionCorreo) ? (sp.get('seccion') as SeccionCorreo) : datos.secciones[0]!;
+  const defs = CORREOS.filter((c) => c.seccion === seccion);
+  const def = pedido?.seccion === seccion ? pedido : defs[0]!;
+  const ficha = datos.correos.find((c) => c.clave === def.clave);
+  const ir = (s: Record<string, string>) => setSp((x) => { for (const [k, v] of Object.entries(s)) x.set(k, v); return x; }, { replace: true });
+  return (
+    <div className="flex min-w-0 flex-col gap-6">
+      {datos.secciones.length > 1 && (
+        <PestanasGoo etiqueta="Correos por módulo" activa={seccion} onCambiar={(v) => ir({ seccion: v, correo: CORREOS.find((c) => c.seccion === v)!.clave })}
+          pestanas={datos.secciones.map((s) => ({ valor: s, etiqueta: SECCIONES_CORREO[s].etiqueta, icono: SECCIONES_CORREO[s].icono }))} />)}
+      {defs.length > 1 && <Alternar className="self-start" etiqueta="Correo" valor={def.clave} onCambiar={(v) => ir({ seccion, correo: v })}
+        opciones={defs.map((d) => ({ valor: d.clave, etiqueta: d.etiqueta }))} />}
+      {ficha && <FichaCorreo key={def.clave} def={def} ficha={ficha} marca={datos.marca} />}
+    </div>
+  );
+}
