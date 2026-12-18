@@ -29,6 +29,14 @@ html:not([data-shell='v2']) body {
   background: var(--ck-bg);
 }
 
+/* acc-1 (Carlos 18-dic-2026): el autollenado del navegador no pinta fondo ni texto propios; se ve como un campo escrito.
+   Chrome y Safari los ponen con !important: una transición que no empieza (retraso, no duración: el movimiento
+   reducido solo acorta duraciones) los anula. Firefox usa un filtro. Una vez para todos los formularios. */
+@layer base {
+  :is(input, textarea, select):-webkit-autofill { -webkit-text-fill-color: var(--ck-text); caret-color: var(--ck-text); transition-property: background-color, color; transition-delay: 600000s; }
+  :is(input, textarea, select):autofill { filter: none; }
+}
+
 /* Scroll sutil: sin barra nativa en cajas internas (guía de diseño del CRM) */
 .scroll-sutil {
   scrollbar-width: none;
