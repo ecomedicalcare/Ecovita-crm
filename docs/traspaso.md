@@ -910,7 +910,8 @@ abiertos, y continúa donde quedó». Con eso basta: la rama y el PR guardan el 
   `/api/documentos/*` (solo superadmin mientras está en prueba, bitácora), editor TipTap perezoso en `kit/documento/` y
   la pestaña «Editor nuevo · prueba» en Plantillas. Prueba e2e 16 compara vista previa y PDF (carta y media carta).
   El editor pesa 155 KB gzip aparte (el inicio sigue en 296 KB). Pendiente para doc-2: partir solo en hojas cuando el
-  texto no cabe (hoy se usa «Salto de página»), logo y firma reales, y pasar Certificados al motor. **Sigue doc-2.**
+  texto no cabe (hoy se usa «Salto de página»), logo y firma reales, y pasar Certificados al motor. doc-1 fusionado (#476). **doc-2 en curso** en `modulo/doc-2`: F1–F6
+  aprobados (`docs/propuesta-doc2.md`); migración **125**.
 - **Para la otra cuenta (17-dic, esta cuenta la deja libre):** no hay ramas ni PR abiertos de esta cuenta; `main` tiene
   todo hasta hon-4c1 (#466). Toca **hon-4c2** (ver «Dónde quedamos»): rama nueva `modulo/hon-4c2` desde `main`.
   Esperan respuesta de Carlos (no tocar sin su visto bueno):

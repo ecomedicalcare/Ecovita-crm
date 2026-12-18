@@ -1,6 +1,6 @@
 # Propuesta doc-2 · Certificados con el motor de bloques (18-dic-2026)
 
-> Plan: `docs/plan-documentos-acceso.md` §4. Sigue a doc-1 (#476). **ESPERA APROBACIÓN de Carlos (F1–F6).**
+> Plan: `docs/plan-documentos-acceso.md` §4. Sigue a doc-1 (#476). **APROBADO** (Carlos, 18-dic-2026: «Apruebo lo recomendado», F1–F6).
 
 ## Hoy
 El certificado se arma en el código (`certificados/pdf/hoja.ts`), y lo único que se cambia es el texto del cuerpo de
