@@ -1,4 +1,4 @@
-import { correoDeHoy, defCorreo, type ClaveCorreo, type CorreoPlantilla } from '@ecovita/shared';
+import { PACS_ASUNTO0, PACS_CUERPO0, TEXTO_CLINICO, correoDeHoy, defCorreo, type ClaveCorreo, type CorreoPlantilla } from '@ecovita/shared';
 import { cfgTexto } from '../acceso/config';
 import { plantillaCorreo } from '../certificados/apostilla';
 import { imCfg } from '../docmed/envio';
@@ -15,6 +15,12 @@ const venta = async (k: string) => (await cfgTexto(k, VT_DEF[k]!)) || VT_DEF[k]!
 export async function correoHoy(clave: ClaveCorreo): Promise<CorreoPlantilla> {
   const def = defCorreo(clave)!;
   if (def.seccion === 'agenda' || def.seccion === 'legales') return correoHoyAgenda(clave);
+  if (clave === 'pacs_informe') { // doc-5c: lo que la clínica escribió en Configuración › PACS
+    const t = TEXTO_CLINICO.pacs_informe;
+    return correoDeHoy(def, { asunto: (await cfgTexto('pacs_informe_email_subject', PACS_ASUNTO0)) || PACS_ASUNTO0,
+      cuerpo: (await cfgTexto('pacs_informe_email_template', PACS_CUERPO0)) || PACS_CUERPO0, whatsapp: t.whatsapp, adjunto: true });
+  }
+  if (clave === 'pacs_informes' || clave === 'evaluacion') return correoDeHoy(def, { ...TEXTO_CLINICO[clave], adjunto: true });
   if (clave === 'certificado' || clave === 'apostilla') {
     const pl = await plantillaCorreo(), ap = clave === 'apostilla';
     return correoDeHoy(def, { asunto: ap ? pl.ap_asunto : pl.asunto, cuerpo: ap ? pl.ap_cuerpo : pl.cuerpo, whatsapp: ap ? '' : WA_CERT, adjunto: true });

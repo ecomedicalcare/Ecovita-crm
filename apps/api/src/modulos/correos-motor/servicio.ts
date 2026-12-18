@@ -1,5 +1,5 @@
 import {
-  CORREOS, SECCIONES_CORREO, datosVistaCorreo, correoPlantillaSchema, defCorreo, dibujarCorreo, esClaveCorreo, tienePermiso,
+  CORREOS, SECCIONES_CORREO, anexoEjemplo, datosVistaCorreo, correoPlantillaSchema, defCorreo, dibujarCorreo, esClaveCorreo, tienePermiso,
   type AccessClaims, type ClaveCorreo, type CorreoFicha, type CorreoPlantilla, type SeccionCorreo,
 } from '@ecovita/shared';
 import { HttpError } from '@/lib/http';
@@ -105,7 +105,7 @@ export async function prueba(q: Quien, i: Record<string, unknown>, p: Peticion) 
   const para = (u?.email ?? '').trim();
   if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(para)) throw new HttpError(422, 'Tu usuario no tiene un correo válido. Agrégalo en Mi perfil.', 'email');
   if (!(await permitir(`prueba_correo:${q.uid}`, 10, 3600))) throw new HttpError(429, 'Enviaste 10 pruebas en la última hora. Espera un poco.', 'limite');
-  const marca = await marcaCorreo(), d = dibujarCorreo(def, c, datosVistaCorreo(def, marca), { marca });
+  const marca = await marcaCorreo(), d = dibujarCorreo(def, c, datosVistaCorreo(def, marca), { marca, anexo: anexoEjemplo(def.clave) });
   const r = await correo(para, u?.nombre ?? '', `[Prueba] ${d.asunto}`, d.html, d.texto);
   await log(q, 'prueba_plantilla_correo', `Prueba del correo «${def.etiqueta}» a ${para}: ${r.ok ? 'OK' : `FALLÓ — ${r.error ?? 'error'}`}`, p, 0);
   if (!r.ok) throw new HttpError(422, `No se pudo enviar la prueba: ${r.error ?? 'error'}`, 'envio');

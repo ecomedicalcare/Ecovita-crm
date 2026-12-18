@@ -9,6 +9,7 @@ import { bloqueSchema, type Bloque, type EnLinea } from './documento-bloques.js'
 import { DATOS_EJEMPLO } from './documento-datos.js';
 import type { PermisoPedido } from './permisos.js';
 import { CORREOS_AGENDA } from './correo-agenda.js';
+import { CORREOS_CLINICOS } from './correo-clinico.js';
 
 export const correoPlantillaSchema = z.object({
   asunto: z.array(bloqueSchema).min(1).max(4),
@@ -22,7 +23,7 @@ export const correoPlantillaSchema = z.object({
 }).strict();
 export type CorreoPlantilla = z.infer<typeof correoPlantillaSchema>;
 
-export type SeccionCorreo = 'certificados' | 'recetas' | 'facturas' | 'agenda' | 'legales';
+export type SeccionCorreo = 'certificados' | 'recetas' | 'facturas' | 'agenda' | 'legales' | 'pacs' | 'evaluaciones';
 /** Cada sección sigue el permiso de edición de su módulo (G5). */
 export const SECCIONES_CORREO: Record<SeccionCorreo, { etiqueta: string; icono: string; permisos: PermisoPedido[] }> = {
   certificados: { etiqueta: 'Certificados', icono: 'scroll-text', permisos: ['puede_editar_certificados'] },
@@ -30,10 +31,14 @@ export const SECCIONES_CORREO: Record<SeccionCorreo, { etiqueta: string; icono: 
   facturas: { etiqueta: 'Facturas', icono: 'receipt-text', permisos: ['puede_configurar_sistema', 'puede_cfg_contabilidad'] },
   agenda: { etiqueta: 'Agenda', icono: 'calendar-days', permisos: ['puede_configurar_sistema', 'puede_cfg_notificaciones'] },
   legales: { etiqueta: 'Médico-legales', icono: 'file-signature', permisos: ['puede_gestionar_plantillas_doc'] },
+  // doc-5c (C1): quien configura PACS o Evaluación médica
+  pacs: { etiqueta: 'PACS', icono: 'monitor', permisos: ['puede_configurar_sistema', 'puede_cfg_pacs'] },
+  evaluaciones: { etiqueta: 'Evaluaciones', icono: 'heart-pulse', permisos: ['puede_configurar_sistema', 'puede_cfg_evaluaciones'] },
 };
 
 export const CLAVES_CORREO = ['certificado', 'apostilla', 'indicacion', 'factura', 'cotizacion',
-  'confirmacion', 'recordatorio', 'cambio_cita', 'cancelacion', 'agradecimiento', 'no_show', 'medicolegal'] as const;
+  'confirmacion', 'recordatorio', 'cambio_cita', 'cancelacion', 'agradecimiento', 'no_show', 'medicolegal',
+  'pacs_informe', 'pacs_informes', 'evaluacion'] as const;
 export type ClaveCorreo = (typeof CLAVES_CORREO)[number];
 
 export interface DefCorreo {
@@ -44,6 +49,8 @@ export interface DefCorreo {
   cuando: string;
   /** Texto del botón y el Dato con su enlace; sin botón, el correo no lo ofrece. */
   boton?: { texto: string; enlace: 'envio.enlace' | 'envio.validar' };
+  /** false: el botón existe pero la primera versión lo trae apagado (como sale hoy). */
+  botonInicial?: false;
   /** El PDF: «siempre» va adjunto, «nunca» no hay PDF; sin valor, se elige en la ficha. */
   adjunto?: 'siempre' | 'nunca';
   /** false: el correo no tiene WhatsApp (p. ej. Médico-legales). */
@@ -85,6 +92,7 @@ export const CORREOS: DefCorreo[] = [
     boton: { texto: 'Ver mi cotización', enlace: 'envio.enlace' }, datos: DATOS_VENTA, variables: VAR_VENTA, sms: false,
     ejemplo: { 'documento.tipo': 'cotización', 'documento.numero': 'COT-000045', 'envio.vence_frase': 'Válida hasta el 17/01/2027.' } },
   ...CORREOS_AGENDA,
+  ...CORREOS_CLINICOS,
 ];
 /** Datos ficticios de un correo (vista previa y «Enviarme una prueba»): nunca los de un paciente real. */
 export const datosEjemploCorreo = (def: DefCorreo): Record<string, string> => ({ ...DATOS_EJEMPLO, ...def.ejemplo });
@@ -122,7 +130,7 @@ export function correoDeHoy(def: DefCorreo, t: TextosHoy): CorreoPlantilla {
   return {
     asunto: textoVarsABloques(t.asunto.replace(/\s*\n\s*/g, ' '), def.variables).slice(0, 1),
     cuerpo: textoVarsABloques(t.cuerpo, def.variables),
-    boton: !!def.boton,
+    boton: !!def.boton && def.botonInicial !== false,
     adjunto: def.adjunto ? def.adjunto === 'siempre' : t.adjunto,
     whatsapp: def.whatsapp === false ? [] : textoVarsABloques(t.whatsapp, def.variables),
     sms: def.sms ? textoVarsABloques(t.sms ?? '', def.variables) : [],

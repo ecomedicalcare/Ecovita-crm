@@ -24,6 +24,9 @@ export async function enviarCorreo(id: number, destino: string, docs: TipoPdf[],
   for (const t of docs) adjuntos.push(adj(nombrePdf(d, t), await pdfLigero(d, t)));
   return post<{ ok: true; msg: string }>('enviar_correo', { id, destino, adjuntos, asunto, cuerpo });
 }
+/** doc-5c (C2): el texto con el que abre el modal (la plantilla publicada en Plantillas › Correos o el de siempre). */
+export const claveTextoCorreo = (id: number) => `${B}texto_correo?id=${id}`;
+export const leerTextoCorreo = (k: string) => api<{ asunto: string; cuerpo: string }>(k);
 export const enviarWhatsapp = (id: number, destino: string) => post<{ ok: true; msg: string; abrir: string | null }>('enviar_whatsapp', { id, destino });
 
 /** Origen de un lote: la selección o todo el filtro de la lista. */

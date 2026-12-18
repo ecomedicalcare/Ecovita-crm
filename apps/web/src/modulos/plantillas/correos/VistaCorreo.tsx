@@ -1,6 +1,7 @@
 import { useMemo, useState } from 'react';
 import {
   datosVistaCorreo,
+  anexoEjemplo,
   dibujarCorreo,
   type CorreoPlantilla,
   type DefCorreo,
@@ -52,7 +53,7 @@ export function VistaCorreo({
 }) {
   const [vista, setVista] = useState('escritorio');
   const c = useMemo(
-    () => dibujarCorreo(def, contenido, datosVistaCorreo(def, marca), { marca }),
+    () => dibujarCorreo(def, contenido, datosVistaCorreo(def, marca), { marca, anexo: anexoEjemplo(def.clave) }),
     [def, contenido, marca],
   );
   return (

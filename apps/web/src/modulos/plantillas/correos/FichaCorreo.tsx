@@ -30,6 +30,13 @@ const unaLinea = (bs: Bloque[]): Bloque[] => [
   },
 ];
 
+/** Ayuda del WhatsApp por sección (doc-5b: Meta; doc-5c, C5: el enlace lo agrega el envío). */
+const AYUDA_WA: Partial<Record<string, string>> = {
+  agenda: 'Mensaje corto. Si su proveedor usa una plantilla aprobada por Meta, sale esa.',
+  pacs: 'Mensaje corto. El enlace de cada estudio se agrega solo al final.',
+  evaluaciones: 'Mensaje corto. El enlace para verificarla se agrega solo al final.',
+};
+
 function Campo({ titulo, ayuda, children }: { titulo: string; ayuda?: string; children: React.ReactNode }) {
   return (
     <div className="flex min-w-0 flex-col gap-2">
@@ -221,7 +228,7 @@ export function FichaCorreo({ def, ficha, marca }: { def: DefCorreo; ficha: Corr
           </div>
           )}
           {def.whatsapp !== false && (
-          <Campo titulo="WhatsApp" ayuda={def.seccion === 'agenda' ? 'Mensaje corto. Si su proveedor usa una plantilla aprobada por Meta, sale esa.' : 'Mensaje corto; vacío = el de hoy.'}>
+          <Campo titulo="WhatsApp" ayuda={AYUDA_WA[def.seccion] ?? 'Mensaje corto; vacío = el de hoy.'}>
             <EditorTexto
               key={`w${ver}`}
               inicial={c.whatsapp.length ? c.whatsapp : [{ tipo: 'parrafo', contenido: [] }]}

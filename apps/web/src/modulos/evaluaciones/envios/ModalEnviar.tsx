@@ -3,7 +3,7 @@ import { Alternar, Boton, Icono, Modal, toast } from '@/kit';
 import { useConsulta } from '@/lib/consulta';
 import { claveForm, leerForm } from '../form/api';
 import type { TipoPdf } from '../pdf/archivo';
-import { enviarCorreo, enviarWhatsapp } from './api';
+import { claveTextoCorreo, enviarCorreo, enviarWhatsapp, leerTextoCorreo } from './api';
 
 /**
  * Enviar una evaluación firmada al paciente (enviar_email del CRM, más WhatsApp): por correo con el expediente y/o el
@@ -13,6 +13,7 @@ import { enviarCorreo, enviarWhatsapp } from './api';
 export function ModalEnviar({ id, cerrar }: { id: number; cerrar: () => void }) {
   const k = claveForm(id, 0, false);
   const { datos: d } = useConsulta(k, () => leerForm(k));
+  const kt = claveTextoCorreo(id), { datos: texto } = useConsulta(kt, () => leerTextoCorreo(kt));
   const [canal, setCanal] = useState<'correo' | 'whatsapp'>('correo');
   const [dest, setDest] = useState('');
   const [docs, setDocs] = useState<TipoPdf[]>(['expediente']);
@@ -23,9 +24,9 @@ export function ModalEnviar({ id, cerrar }: { id: number; cerrar: () => void }) 
   useEffect(() => {
     if (!d || !p) return;
     setDest(canal === 'correo' ? p.email : p.telefono);
-    setAsunto(`Su evaluación médica ${d.codigo} — ${d.cfg.clinica}`);
-    setCuerpo(`Estimado/a ${nombre}:\n\nLe enviamos adjunta su evaluación médica ${d.codigo}.\n\nEste documento contiene información médica confidencial.\n\nAtentamente,\n${d.cfg.clinica}`);
   }, [d, canal]); // eslint-disable-line react-hooks/exhaustive-deps
+  // doc-5c (C2): abre con el texto de Plantillas › Correos ya lleno; se puede cambiar en este envío
+  useEffect(() => { if (texto) { setAsunto(texto.asunto); setCuerpo(texto.cuerpo); } }, [texto]);
   const alternar = (t: TipoPdf) => setDocs((a) => (a.includes(t) ? a.filter((x) => x !== t) : [...a, t]));
   const enviar = async () => {
     setOcupado(true);

@@ -1,40 +1,20 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Alternar, Boton, Icono, Interruptor, confirmar, nf, toast } from '@/kit';
 import { api } from '@/lib/api';
 import { Fila, Tarjeta } from '../empresa/piezas';
 import { anios } from './Pacs';
 import type { Seccion } from './useSeccion';
+import { EnlaceCorreos } from '@/modulos/plantillas/correos/EnlaceCorreos';
 
 /** Correo al paciente y Retención de la pestaña PACS (cfg-px del CRM, RONDA 34). */
-const VARS = ['nombre', 'apellido', 'numero_estudio', 'tipo_estudio', 'modalidad', 'centro'] as const;
-const EJ = (centro: string): Record<string, string> => ({ nombre: 'Ana', apellido: 'Ejemplo', numero_estudio: 'PACS-2026-000124', tipo_estudio: 'Sonografía abdominal', modalidad: 'ECO', centro });
-const llenar = (t: string, d: Record<string, string>) => t.replace(/\{(\w+)\}/g, (m, k: string) => d[k] ?? m);
-
+/** doc-5c (C6): el asunto y el mensaje se editan en Plantillas › Correos; aquí queda la regla del collage. */
 export function PacsCorreo({ s }: { s: Seccion }) {
-  const ult = useRef<{ k: string; el: HTMLInputElement | HTMLTextAreaElement } | null>(null), ej = EJ((s.d!.extra.centro as string) || 'Ecognia');
-  const foco = (k: string) => (e: React.FocusEvent<HTMLInputElement | HTMLTextAreaElement>) => { ult.current = { k, el: e.currentTarget }; };
-  const insertar = (v: string) => {
-    const u = ult.current ?? { k: 'pacs_informe_email_template', el: document.getElementById('cfgPxMsg') as HTMLTextAreaElement };
-    const t = s.b<string>(u.k), a = u.el?.selectionStart ?? t.length, z = u.el?.selectionEnd ?? t.length;
-    s.poner(u.k, t.slice(0, a) + `{${v}}` + t.slice(z));
-    requestAnimationFrame(() => { u.el?.focus(); u.el?.setSelectionRange(a + v.length + 2, a + v.length + 2); });
-  };
   return (
-    <Tarjeta id="cfgPxCorreo" icono="mail" tinte="teal" titulo="Correo al paciente" desc="Lo que recibe el paciente al enviarle su informe (botón «Enviar» o aviso al firmar)">
-      <div className="cfg-split">
-        <div className="ck-apilado">
-          <label className="ck-field"><span className="ck-lbl">Asunto</span><input id="cfgPxAsunto" className="ck-input" maxLength={200} value={s.b<string>('pacs_informe_email_subject')} onFocus={foco('pacs_informe_email_subject')} onChange={(e) => s.poner('pacs_informe_email_subject', e.target.value)} /></label>
-          <label className="ck-field"><span className="ck-lbl">Mensaje</span><textarea id="cfgPxMsg" className="ck-textarea" rows={7} maxLength={4000} value={s.b<string>('pacs_informe_email_template')} onFocus={foco('pacs_informe_email_template')} onChange={(e) => s.poner('pacs_informe_email_template', e.target.value)} /></label>
-          <div className="cfg-px-vars" aria-label="Insertar variable"><span>Insertar:</span>{VARS.map((v) => <button key={v} type="button" className="ck-chip" onMouseDown={(e) => e.preventDefault()} onClick={() => insertar(v)}>{`{${v}}`}</button>)}</div>
-          <Fila titulo={<><Icono n="paperclip" /> Adjuntar el collage de imágenes</>} desc="Si el estudio tiene un collage guardado, va también como PDF junto al informe">
-            <Interruptor checked={s.b<boolean>('pacs_adjuntar_collage_default')} onChange={(e) => s.poner('pacs_adjuntar_collage_default', e.target.checked)} aria-label="Adjuntar el collage" /></Fila>
-        </div>
-        <aside className="cfg-px-mail" aria-label="Vista previa del correo">
-          <div className="cfg-px-mail__bar"><i /><i /><i /><span>Vista previa · datos de ejemplo</span></div>
-          <div className="cfg-px-mail__head"><small>Asunto</small><b>{llenar(s.b<string>('pacs_informe_email_subject'), ej)}</b></div>
-          <p className="cfg-px-mail__body">{llenar(s.b<string>('pacs_informe_email_template'), ej)}</p>
-          <div className="cfg-px-mail__adj"><span><Icono n="file-text" /> Informe.pdf</span>{s.b<boolean>('pacs_adjuntar_collage_default') && <span><Icono n="image" /> Collage.pdf</span>}</div>
-        </aside>
+    <Tarjeta id="cfgPxCorreo" icono="mail" tinte="teal" titulo="Correo al paciente" desc="Lo que recibe el paciente al enviarle su informe">
+      <div className="ck-apilado">
+        <EnlaceCorreos correo="pacs_informe" texto="El asunto, el mensaje y el WhatsApp se editan en Plantillas › Correos › PACS, para uno o varios estudios." />
+        <Fila titulo={<><Icono n="paperclip" /> Adjuntar el collage de imágenes</>} desc="Si el estudio tiene un collage guardado, va también como PDF junto al informe">
+          <Interruptor checked={s.b<boolean>('pacs_adjuntar_collage_default')} onChange={(e) => s.poner('pacs_adjuntar_collage_default', e.target.checked)} aria-label="Adjuntar el collage" /></Fila>
       </div>
     </Tarjeta>
   );

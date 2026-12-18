@@ -1,5 +1,5 @@
 import { exigirCobro, ordenDe } from '../../clinico/barrera';
-import type { RespEnvioPacs } from '@ecovita/shared';
+import { anexoPacs, type RespEnvioPacs } from '@ecovita/shared';
 import { ej, sel, tx, uno } from '@/lib/pg';
 import { leerArchivo } from '@/lib/archivos';
 import { cfgTexto } from '../../acceso/config';
@@ -9,7 +9,8 @@ import { baseUrl } from '../../docmed/envio';
 import { cabeceraCorreo } from '../../marco/identidad';
 import { adjunto } from '../../evaluaciones/envios';
 import { err, exigir, log, puede, s, texto, type Entrada, type Quien } from '../comun';
-import { MAX_MB, firmados } from './datos';
+import { MAX_MB, clavePacs, firmados, varsPacs } from './datos';
+import { correoModal, textoModal } from '../../correos-motor/modal';
 
 /**
  * Envío al paciente (pacsEnviarInformePorCanal del CRM, rehecho). Uno o varios estudios firmados DEL MISMO paciente en un
@@ -44,6 +45,7 @@ export async function enviarPaciente(q: Quien, i: Entrada, p: Peticion, origen: 
   const url = (id: number) => `${baseUrl(origen)}/validar/pacs?token=${s(tokens.find((t) => Number(t.e) === id)?.t)}`;
   const nombre = `${s(pac?.nombre)} ${s(pac?.ap)}`.trim(), nums = est.map((e) => e.numero).join(', '), avisos: string[] = [], hechos: string[] = [];
   let abrir: string | null = null;
+  const vars = varsPacs({ nombre: s(pac?.nombre), apellido: s(pac?.ap) }, est, await cfgTexto('clinic_name', 'Ecognia')), clave = clavePacs(est.length);
 
   if (canal !== 'whatsapp') {
     const para = s(i.email).trim() || s(pac?.email);
@@ -63,12 +65,12 @@ export async function enviarPaciente(q: Quien, i: Entrada, p: Peticion, origen: 
       }
       if (sinCol) avisos.push(`Los collages pasaban de ${MAX_MB} MB: el paciente los descarga desde el enlace del correo.`);
     }
-    const asunto = texto(i.asunto, 200) || `Informe radiológico — ${nums}`, cuerpo = texto(i.cuerpo, 6000) || `Estimado/a ${nombre}, le enviamos su informe radiológico.`;
-    const enlaces = est.map((e) => `${e.numero} (${e.tipo}): ${url(e.id)}`);
-    const pie = `\n\nVerifique su informe y descargue sus imágenes aquí:\n${enlaces.join('\n')}`;
-    const html = `<div style="font:14px/1.6 Arial,sans-serif;color:#1e293b">${await cabeceraCorreo()}${esc(cuerpo).replace(/\n/g, '<br>')}<p style="margin-top:16px">Verifique su informe y descargue sus imágenes aquí:</p><ul>${
-      est.map((e) => `<li><a href="${esc(url(e.id))}">${esc(e.numero)} · ${esc(e.tipo)}</a></li>`).join('')}</ul></div>`;
-    const r = await correo(para, nombre, asunto, html, cuerpo + pie, [...pdfs, ...cols]);
+    // C4: los enlaces van siempre, fijos debajo del mensaje (sin ellos el paciente no descarga sus imágenes)
+    const anexo = anexoPacs(est.map((e) => ({ numero: e.numero, tipo: e.tipo, url: url(e.id) })));
+    const pub = await correoModal(clave, vars, { asunto: texto(i.asunto, 200), cuerpo: texto(i.cuerpo, 6000) }, anexo); // doc-5c (C2)
+    const asunto = pub?.asunto || texto(i.asunto, 200) || `Informe radiológico — ${nums}`, cuerpo = texto(i.cuerpo, 6000) || `Estimado/a ${nombre}, le enviamos su informe radiológico.`;
+    const html = pub?.html ?? `<div style="font:14px/1.6 Arial,sans-serif;color:#1e293b">${await cabeceraCorreo()}${esc(cuerpo).replace(/\n/g, '<br>')}${anexo.html}</div>`;
+    const r = await correo(para, nombre, asunto, html, pub?.texto ?? `${cuerpo}\n\n${anexo.texto}`, [...pdfs, ...cols]);
     await log(q, 'pacs_envio_email', `Informe(s) ${nums} → ${para} (${pdfs.length} PDF, ${cols.length} collage): ${r.ok ? 'OK' : `FALLÓ — ${r.error}`}`, p, ids[0]);
     if (!r.ok) throw err(`No se pudo enviar el correo: ${r.error ?? 'error'}`, 422, 'envio');
     await entregar(q, ids, 'email', para); hechos.push(`Correo enviado a ${para}`);
@@ -77,8 +79,9 @@ export async function enviarPaciente(q: Quien, i: Entrada, p: Peticion, origen: 
     const tel = e164(s(i.telefono).trim() || s(pac?.tel));
     if (!tel) { if (canal === 'whatsapp') throw err('El paciente no tiene un teléfono válido. Escríbelo.'); avisos.push('WhatsApp: el paciente no tiene un teléfono válido.'); }
     else {
-      const centro = await cfgTexto('clinic_name', 'Ecognia');
-      const msg = `Hola ${s(pac?.nombre)}, ${ids.length > 1 ? 'sus informes radiológicos ya están listos' : 'su informe radiológico ya está listo'} (${centro}). Puede verlos y descargar sus imágenes aquí:\n${est.map((e) => `${e.numero}: ${url(e.id)}`).join('\n')}`;
+      const centro = await cfgTexto('clinic_name', 'Ecognia'), links = est.map((e) => `${e.numero}: ${url(e.id)}`).join('\n');
+      const propio = (await textoModal(clave, vars))?.whatsapp.trim(); // doc-5c (C5): texto de la plantilla y el enlace al final
+      const msg = propio ? `${propio}\n${links}` : `Hola ${s(pac?.nombre)}, ${ids.length > 1 ? 'sus informes radiológicos ya están listos' : 'su informe radiológico ya está listo'} (${centro}). Puede verlos y descargar sus imágenes aquí:\n${links}`;
       const api = !!(await cfgTexto('whatsapp_api_token')).trim() && !!(await cfgTexto('whatsapp_phone_number_id')).trim();
       const ok = api && (await whatsapp(null, tel, {}, 'pacs', msg)).ok;
       if (!ok) abrir = `https://wa.me/${tel.slice(1)}?text=${encodeURIComponent(msg)}`;
