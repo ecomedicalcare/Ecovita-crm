@@ -210,7 +210,7 @@ tokens releídos) gasta mucho más que el trabajo nuevo. Reglas:
 
 ## 6. Dónde quedamos (18-dic-2026)
 
-> **Nómina COMPLETA (hon-4c2, 18-dic).** hon-4c2a (#471) y hon-4c2b (rama `modulo/hon-4c2b`): agentes de cierre sobre toda
+> **Nómina COMPLETA (hon-4c2, 18-dic).** hon-4c2a (#471) y hon-4c2b (#472), fusionados en `main`: agentes de cierre sobre toda
 > Nómina y todo lo que Carlos aprobó («Apruebo lo recomendado»): espaciado, BTN-003 (foco del `Panel` del kit, afecta a
 > todos los módulos), BTN-005…008 y CON-007/008/009/012. Sin migración nueva (la siguiente sigue siendo la **124**).
 > Detalle en `docs/modulos/nomina.md` (sección hon-4c2). **Sigue pacs-ag1** → pacs-m1 → pacs-r1 → pacs-r2 → pacs-m2 →
@@ -899,8 +899,6 @@ Para retomar, decirle a la IA: «lee `docs/traspaso.md`, revisa `git log` de `ma
 abiertos, y continúa donde quedó». Con eso basta: la rama y el PR guardan el código; este archivo, el contexto.
 
 ### En curso
-- **hon-4c2b (18-dic, esta cuenta):** rama `modulo/hon-4c2b`, PR con fusión automática; al fusionar, Nómina queda
-  completa y esta entrada se borra. Sigue pacs-ag1.
 - **Para la otra cuenta (17-dic, esta cuenta la deja libre):** no hay ramas ni PR abiertos de esta cuenta; `main` tiene
   todo hasta hon-4c1 (#466). Toca **hon-4c2** (ver «Dónde quedamos»): rama nueva `modulo/hon-4c2` desde `main`.
   Esperan respuesta de Carlos (no tocar sin su visto bueno):
