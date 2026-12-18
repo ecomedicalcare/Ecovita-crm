@@ -210,6 +210,11 @@ tokens releídos) gasta mucho más que el trabajo nuevo. Reglas:
 
 ## 6. Dónde quedamos (18-dic-2026)
 
+> **doc-1 · Motor de documentos por bloques (18-dic).** Formato JSON validado con Zod, dibujante único (vista previa = PDF
+> = correo), migración **124** `documentos.plantillas` (la siguiente es la **125**), editor TipTap en `kit/documento/` y
+> la pestaña «Editor nuevo · prueba» en Plantillas (solo superadmin). Detalle en «En curso». **Sigue doc-2** (Certificados
+> al motor), luego doc-5 → qr-1 → qr-2 → doc-3/doc-4 → acc-2; pacs-ag1… siguen esperando su turno.
+
 > **Nómina COMPLETA (hon-4c2, 18-dic).** hon-4c2a (#471) y hon-4c2b (#472), fusionados en `main`: agentes de cierre sobre toda
 > Nómina y todo lo que Carlos aprobó («Apruebo lo recomendado»): espaciado, BTN-003 (foco del `Panel` del kit, afecta a
 > todos los módulos), BTN-005…008 y CON-007/008/009/012. Sin migración nueva (la siguiente sigue siendo la **124**).
@@ -899,6 +904,13 @@ Para retomar, decirle a la IA: «lee `docs/traspaso.md`, revisa `git log` de `ma
 abiertos, y continúa donde quedó». Con eso basta: la rama y el PR guardan el código; este archivo, el contexto.
 
 ### En curso
+- **Plan de documentos y acceso (18-dic, esta cuenta):** D1–D5 aprobados. acc-1 (#474) y res-1 (#475) fusionados.
+  **doc-1 hecho** en `modulo/doc-1` (PR al mostrárselo a Carlos): formato de bloques y dibujante único en shared
+  (`documento-bloques.ts`, `documento-datos.ts`, `documento-dibujar.ts`), migración **124** `documentos.plantillas`, API
+  `/api/documentos/*` (solo superadmin mientras está en prueba, bitácora), editor TipTap perezoso en `kit/documento/` y
+  la pestaña «Editor nuevo · prueba» en Plantillas. Prueba e2e 16 compara vista previa y PDF (carta y media carta).
+  El editor pesa 155 KB gzip aparte (el inicio sigue en 296 KB). Pendiente para doc-2: partir solo en hojas cuando el
+  texto no cabe (hoy se usa «Salto de página»), logo y firma reales, y pasar Certificados al motor. **Sigue doc-2.**
 - **Para la otra cuenta (17-dic, esta cuenta la deja libre):** no hay ramas ni PR abiertos de esta cuenta; `main` tiene
   todo hasta hon-4c1 (#466). Toca **hon-4c2** (ver «Dónde quedamos»): rama nueva `modulo/hon-4c2` desde `main`.
   Esperan respuesta de Carlos (no tocar sin su visto bueno):

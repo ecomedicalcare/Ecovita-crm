@@ -1,4 +1,4 @@
-import { useEffect } from 'react';
+import { Suspense, lazy, useEffect } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { Boton, Icono, PestanasGoo, Vacio, confirmar, nf, type PestanaGoo } from '@/kit';
 import { useAuth } from '@/auth/AuthContext';
@@ -12,6 +12,8 @@ import { NOMBRE_PAPEL, SeccionReglas } from './reglas/Reglas';
 import { SeccionTipos } from './tipos/Tipos';
 import { useBorrador } from './useBorrador';
 import './plantillas.css';
+// doc-1 (E2): el editor nuevo se carga aparte, solo al abrir su pestaña (TipTap no suma peso al inicio, E1)
+const SeccionEditorNuevo = lazy(() => import('./editor-nuevo/SeccionEditorNuevo'));
 import './plantillas-2.css';
 
 /**
@@ -20,7 +22,8 @@ import './plantillas-2.css';
  * Médico-legales. Pestañas según el permiso de cada quien; los cambios de Indicación médica se guardan juntos.
  */
 export default function PaginaPlantillas() {
-  const { puede } = useAuth();
+  const { puede, usuario } = useAuth();
+  const superadmin = usuario?.rol === 'superadmin';
   const im = puede('puede_configurar_sistema') && puede('puede_cfg_indicaciones');
   const cert = puede('puede_editar_certificados'), leg = puede('puede_gestionar_plantillas_doc');
   const { datos: d, error } = useConsulta(api.CLAVE_IM, api.datos, { mantener: true, activa: im });
@@ -33,10 +36,11 @@ export default function PaginaPlantillas() {
       { valor: 'envio', etiqueta: 'Enviar al paciente', icono: 'send' }, { valor: 'recibo', etiqueta: 'Recibo QR', icono: 'qr-code' }] : []),
     ...(cert ? [{ valor: 'certificados', etiqueta: 'Certificados', icono: 'scroll-text' }] : []),
     ...(leg ? [{ valor: 'legales', etiqueta: 'Médico-legales', icono: 'file-signature', contador: r?.legales?.activas }] : []),
+    ...(superadmin ? [{ valor: 'editor', etiqueta: 'Editor nuevo · prueba', corta: 'Editor nuevo', icono: 'flask-conical' }] : []),
   ];
   const activa = pest.some((p) => p.valor === sp.get('pestana')) ? sp.get('pestana')! : pest[0]?.valor ?? '';
   const cambiar = async (v: string) => {
-    if (b.cambios && ['certificados', 'legales'].includes(v) && !(await confirmar({ title: 'Tienes cambios sin guardar', html: 'Se guardan con el botón «Guardar». ¿Cambiar de pestaña igual? Los cambios siguen aquí mientras no salgas.',
+    if (b.cambios && ['certificados', 'legales', 'editor'].includes(v) && !(await confirmar({ title: 'Tienes cambios sin guardar', html: 'Se guardan con el botón «Guardar». ¿Cambiar de pestaña igual? Los cambios siguen aquí mientras no salgas.',
       confirmButtonText: 'Cambiar' })).isConfirmed) return;
     setSp((s) => { s.set('pestana', v); return s; }, { replace: true });
   };
@@ -57,7 +61,7 @@ export default function PaginaPlantillas() {
           <p className="ck-sub">Los tipos de receta y orden con su color y sus fichas, las reglas al emitir, el papel del PDF, los mensajes al paciente y el recibo QR. También las plantillas de certificados y médico-legales.</p></div>
       </header>
       <PestanasGoo className="pl-tabs" etiqueta="Secciones de Plantillas" pestanas={pest} activa={activa} onCambiar={(v) => void cambiar(v)} />
-      {im && d && b.aj && (
+      {im && d && b.aj && activa !== 'editor' && (
         <section className="pl-hero" aria-label="Este mes">
           <div className="pl-hero__rx"><span aria-hidden="true">℞</span><div><small>Este mes</small><b>{nf(d.pulso.mes)}</b><em>{nf(d.pulso.recetas)} receta{d.pulso.recetas === 1 ? '' : 's'} · {nf(d.pulso.vigentes)} vigentes</em></div></div>
           <div><small>Vigencia</small><b>{b.aj.indicacion_vigencia_dias} días</b><em>desde la fecha de emisión</em></div>
@@ -75,6 +79,7 @@ export default function PaginaPlantillas() {
         </>}
         {activa === 'certificados' && <><SeccionFamilia fam="certificados" r={r} /><CorreoCert /></>}
         {activa === 'legales' && <SeccionFamilia fam="legales" r={r} />}
+        {activa === 'editor' && <Suspense fallback={<div className="eco-esqueleto" aria-busy="true"><i /><i /><i /></div>}><SeccionEditorNuevo /></Suspense>}
       </div>
       {im && b.cambios > 0 && (
         <div className="pl-guardar" role="region" aria-label="Cambios sin guardar">
