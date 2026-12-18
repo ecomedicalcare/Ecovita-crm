@@ -76,9 +76,9 @@ export default function PaginaReservar() {
       provista="Reservas de"
       amplia
       movilApp={!!cfg && !c.error && !r.hecho}
-      sereno
       sinCabecera={!!cfg && !c.error && !r.hecho}
-      abajo={cfg && !c.error && !r.hecho ? <BotonFijoReserva r={r} /> : null}
+      // res-1: con la reserva apagada no hay servicio que elegir, así que no va la barra de abajo
+      abajo={cfg?.disponible && !c.error && !r.hecho ? <BotonFijoReserva r={r} /> : null}
     >
       {c.error ? (
         <ErrorValidacion
