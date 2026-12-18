@@ -899,6 +899,10 @@ Para retomar, decirle a la IA: «lee `docs/traspaso.md`, revisa `git log` de `ma
 abiertos, y continúa donde quedó». Con eso basta: la rama y el PR guardan el código; este archivo, el contexto.
 
 ### En curso
+- **Plan de documentos y acceso (18-dic, esta cuenta):** D1–D5 aprobados. acc-1 (#474) y res-1 (#475) fusionados.
+  **Sigue doc-1** (motor de documentos por bloques con TipTap) en la rama `modulo/doc-1`: la propuesta
+  `docs/propuesta-doc1.md` tiene E1–E5 **aprobados**. Siguiente migración: **124** (`documentos.plantillas`). Carlos pide
+  ver cada ronda antes de subirla.
 - **Para la otra cuenta (17-dic, esta cuenta la deja libre):** no hay ramas ni PR abiertos de esta cuenta; `main` tiene
   todo hasta hon-4c1 (#466). Toca **hon-4c2** (ver «Dónde quedamos»): rama nueva `modulo/hon-4c2` desde `main`.
   Esperan respuesta de Carlos (no tocar sin su visto bueno):
