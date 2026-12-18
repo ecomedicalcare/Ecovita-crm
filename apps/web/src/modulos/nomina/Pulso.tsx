@@ -64,9 +64,9 @@ export function Pulso({ r, filtrar }: { r: ResumenNomina | undefined; filtrar: F
       <div className="ck-pulse__cell">
         <span className="ck-lbl">Habilitación que vence en 60 días</span>
         {r.vencimientos.length ? (
-          <ul className="m-0 flex list-none flex-col gap-1.5 p-0 text-sm">
+          <ul className="m-0 flex list-none flex-col gap-2 p-0 text-sm">
             {r.vencimientos.map((v) => (
-              <li key={`${v.empleado}·${v.descripcion}·${v.vence}`} className="flex min-w-0 flex-wrap items-baseline justify-between gap-x-3">
+              <li key={`${v.empleado}·${v.descripcion}·${v.vence}`} className="flex min-w-0 flex-wrap items-baseline justify-between gap-x-4">
                 <span className="min-w-0"><b>{v.empleado}</b> · {v.descripcion}</span>
                 <span className={`ck-tag ${v.vence < hoy ? 'ck-tag--danger' : 'ck-tag--warn'} tabular-nums`}>{dia(v.vence)}</span>
               </li>))}

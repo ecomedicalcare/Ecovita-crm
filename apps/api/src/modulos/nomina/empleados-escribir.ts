@@ -1,5 +1,5 @@
 import {
-  bajaSchema, cedulaValida, dependienteSchema, empleadoSchema, formacionSchema, salarioSchema, type EmpleadoDatos,
+  bajaSchema, cedulaValida, dependienteSchema, empleadoSchema, formacionSchema, quitarFilaSchema, salarioSchema, type EmpleadoDatos,
 } from '@ecovita/shared';
 import { cifrar } from '@/lib/cifrado';
 import { HttpError } from '@/lib/http';
@@ -191,10 +191,9 @@ export async function guardarFormacion(q: Quien, i: unknown, p: Peticion) {
 }
 
 const TABLAS_FILA = { dependiente: 'nomina.dependientes', formacion: 'nomina.formacion' } as const;
-export async function quitarFila(q: Quien, i: { id?: unknown; tipo?: unknown }, p: Peticion) {
+export async function quitarFila(q: Quien, i: unknown, p: Peticion) {
   exigirEditar(q);
-  const id = idDe(i.id), t = String(i.tipo) as keyof typeof TABLAS_FILA;
-  if (!Object.hasOwn(TABLAS_FILA, t)) throw new HttpError(400, 'Tipo no válido.', 'tipo');
+  const { id, tipo: t } = validar(quitarFilaSchema, i);
   const r = await uno<{ empleado_id: number }>(`UPDATE ${TABLAS_FILA[t]} SET deleted_at = now() WHERE id = :id AND deleted_at IS NULL
     AND empleado_id IN (SELECT id FROM nomina.empleados WHERE deleted_at IS NULL) RETURNING empleado_id::int`, { id });
   if (!r) throw new HttpError(404, 'No se encontró el registro.', 'no_encontrado');

@@ -113,3 +113,7 @@ export const escalaNuevaSchema = z.object({
   })).min(2, 'La escala lleva al menos el tramo exento y uno gravado.').max(8),
 }).refine((e) => e.tramos.every((t, i) => i === 0 || t.desde > e.tramos[i - 1]!.desde), { message: 'Los tramos van de menor a mayor.', path: ['tramos'] })
   .refine((e) => e.tramos[0]!.desde === 0 && e.tramos[0]!.tasa === 0, { message: 'El primer tramo es el exento: desde 0 y tasa 0.', path: ['tramos'] });
+
+/** CON-008 (hon-4c2): lo que manda la web al guardar un parámetro o una escala. */
+export type ParametroEntrada = z.input<typeof parametroNuevoSchema>;
+export type EscalaEntrada = z.input<typeof escalaNuevaSchema>;

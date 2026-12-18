@@ -53,7 +53,7 @@ export function Empleados({ f, poner, editar, detalle, abrir, nuevo, importar, d
         : !l ? <div className="eco-esqueleto" aria-busy="true"><i /><i /><i /></div>
         : !l.filas.length ? <Vacio icono={hay ? 'search-x' : 'users-round'} titulo={hay ? 'Nadie con ese filtro' : f.estado === 'baja' ? 'Nadie ha salido' : 'Aún no hay empleados'}
             detalle={hay ? 'Cambia la búsqueda o quita los filtros.' : 'Agrega a cada persona que trabaja en el centro, también a los socios que cobran salario.'}
-            extra={!hay && editar && f.estado !== 'baja' ? <Boton variante="primary" tamano="sm" icono="user-round-plus" onClick={nuevo}>Nuevo empleado</Boton> : undefined} />
+            extra={!hay && editar && f.estado !== 'baja' ? <Boton variante="soft" tamano="sm" icono="user-round-plus" onClick={nuevo}>Nuevo empleado</Boton> : undefined} />
         : <>
           <Tabla etiqueta="Empleados" cols={detalle ? COLS : COLS_SIN} cabeceras={['Empleado', 'Cargo y departamento', 'Tipo', 'Ingreso', ...(detalle ? [{ texto: 'Salario', num: true }] : [])]}>
             {l.filas.map((e) => (

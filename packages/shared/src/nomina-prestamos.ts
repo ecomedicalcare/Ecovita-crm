@@ -174,3 +174,8 @@ export const abonoSchema = z.object({
   id: z.number().int().positive(), origen, fecha,
   monto: dineroPos('Escribe el monto del abono.'), nota: z.string().trim().max(200).default(''),
 });
+
+/** CON-008 (hon-4c2): lo que manda la web al guardar. */
+export type ConceptoEntrada = z.input<typeof conceptoSchema>;
+export type NovedadEntrada = z.input<typeof novedadSchema>;
+export type PrestamoEntrada = z.input<typeof prestamoSchema>;

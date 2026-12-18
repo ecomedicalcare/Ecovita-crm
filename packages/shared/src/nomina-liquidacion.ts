@@ -135,7 +135,7 @@ export const salidaSchema = z.object({
   if (d.causa === 'mutuo' && d.pactado && d.nota_pactado.length < 10)
     x.addIssue({ code: 'custom', path: ['nota_pactado'], message: 'Explica lo pactado (mínimo 10 letras).' });
 });
-export type SalidaEntrada = z.infer<typeof salidaSchema>;
+export type SalidaEntrada = z.input<typeof salidaSchema>;
 export const anularLiquidacionSchema = z.object({
   id: z.coerce.number().int().positive(),
   nota: z.string().trim().min(10, 'Explica por qué se anula (mínimo 10 letras).').max(500),

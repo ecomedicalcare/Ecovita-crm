@@ -20,7 +20,7 @@ export function CfgHonorarios() {
   const guardar = async () => { setOcupado(true); await hacer(() => guardarCfgHonorarios(c)); setOcupado(false); };
   const num = (v: string) => (v ? Number(v) : null);
   return (
-    <section className="ck-card ck-apilado p-4" aria-labelledby="cfg-honorarios">
+    <section className="ck-card ck-apilado p-6 max-sm:p-4" aria-labelledby="cfg-honorarios">
       <div className="flex min-w-0 flex-col gap-2">
         <h2 id="cfg-honorarios" className={TITULO}>Honorarios médicos</h2>
         <p className={APOYO}>Al aprobar una liquidación se registra la compra del médico en Compras con estos datos. Si no elige una cuenta, se usa la del concepto o la cuenta de gastos general.</p>

@@ -25,12 +25,12 @@ export async function listarEmpleados(q0: Quien, s: URLSearchParams): Promise<Li
   if (TIPOS.has(tipo)) w.push('e.tipo = :tipo');
   if (dep) w.push('e.departamento_id = :dep');
   if (q) w.push(`(e.nombres || ' ' || e.apellidos ILIKE :q OR e.documento ILIKE :q OR e.codigo ILIKE :q)`);
-  const r = { estado, tipo, dep, q: `%${q.replace(/[%_\\]/g, '\\$&')}%`, hoy: hoyRD(), lim: POR_PAGINA, off: (pag - 1) * POR_PAGINA };
+  const r = { uid: q0.uid, estado, tipo, dep, q: `%${q.replace(/[%_\\]/g, '\\$&')}%`, hoy: hoyRD(), lim: POR_PAGINA, off: (pag - 1) * POR_PAGINA };
   const [filas, t] = await Promise.all([
     sel<EmpleadoNomFila & { salario: string | null }>(`SELECT e.id::int, e.codigo, e.nombres || ' ' || e.apellidos AS nombre, e.documento,
         e.tipo, e.socio, coalesce(d.nombre, '') AS departamento, coalesce(c.nombre, '') AS cargo, coalesce(cc.nombre, '') AS centro,
         ${F('e.ingreso')} AS ingreso, e.estado, ${F('e.salida')} AS salida, ${SALARIO_HOY}::text AS salario,
-        e.usuario_id IS NOT NULL AS usuario, e.medico_id IS NOT NULL AS medico
+        e.usuario_id IS NOT NULL AS usuario, e.medico_id IS NOT NULL AS medico, coalesce(e.usuario_id = :uid, false) AS propio
       FROM nomina.empleados e
       LEFT JOIN nomina.departamentos d ON d.id = e.departamento_id
       LEFT JOIN nomina.cargos c ON c.id = e.cargo_id

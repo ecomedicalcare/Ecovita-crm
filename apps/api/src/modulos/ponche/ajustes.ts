@@ -1,4 +1,4 @@
-import { NOMBRE_MARCA, revisarAjusteSchema, type AjusteFila } from '@ecovita/shared';
+import { NOMBRE_MARCA, revisarAjusteSchema, revisarDispositivoSchema, type AjusteFila } from '@ecovita/shared';
 import { HttpError } from '@/lib/http';
 import { ej, sel, tx, uno } from '@/lib/pg';
 import type { Peticion } from '../acceso/registro';
@@ -44,7 +44,7 @@ export async function revisarAjuste(q: Quien, i: unknown, p: Peticion) {
 /** Aprobar un teléfono nuevo revoca el anterior: cada persona marca con uno solo (D4). */
 export async function revisarDispositivo(q: Quien, i: unknown, p: Peticion) {
   exigirPonche(q);
-  const id = idDe((i as { id?: unknown })?.id), aprobar = (i as { aprobar?: unknown })?.aprobar === true;
+  const { id, aprobar } = validar(revisarDispositivoSchema, i);
   return tx(async (c) => {
     const d = await uno<{ empleado_id: number; estado: string; nombre: string; usuario_id: number | null }>(`SELECT d.empleado_id::int, d.estado,
       e.nombres || ' ' || e.apellidos AS nombre, e.usuario_id::int FROM nomina.dispositivos_ponche d JOIN nomina.empleados e ON e.id = d.empleado_id

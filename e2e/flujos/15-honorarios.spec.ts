@@ -90,11 +90,12 @@ test.describe('honorarios · del cobro a la liquidación', () => {
     const secciones = page.getByRole('tablist', { name: 'Secciones de Nómina' });
     await secciones.getByRole('tab', { name: 'Honorarios' }).click();
     await expect(secciones.getByRole('tab', { name: 'Honorarios' })).toHaveAttribute('aria-selected', 'true');
+    // hon-4c2b (ESP-hon4c2-001): las vistas de Honorarios son PestanasGoo (tab), ya no un Alternar
+    const vistas = page.getByRole('tablist', { name: 'Vistas de honorarios' });
     for (const vista of ['Producción', 'Liquidaciones', 'Simulador', 'Quién factura', 'Acuerdos']) {
-      // Las vistas de Honorarios son un Alternar (radio)
-      const v = page.getByRole('radio', { name: vista });
+      const v = vistas.getByRole('tab', { name: vista });
       await v.click();
-      await expect(v).toHaveAttribute('aria-checked', 'true');
+      await expect(v).toHaveAttribute('aria-selected', 'true');
       await expect(page.getByText(/No se pudieron cargar/)).toHaveCount(0);
     }
 

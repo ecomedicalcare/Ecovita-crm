@@ -1,9 +1,10 @@
 import { useState } from 'react';
-import { antiguedad, salarioVigente, textoAntiguedad, type FichaEmpleado } from '@ecovita/shared';
+import { antiguedad, salarioSchema, salarioVigente, textoAntiguedad, type FichaEmpleado } from '@ecovita/shared';
 import { Boton, Celda, Tabla, Icono, money, toast } from '@/kit';
 import { useConsulta } from '@/lib/consulta';
 import { cambiarSalario, claveRegaliaEstimada, regaliaEstimada } from '../api';
 import { APOYO, CAMPOS, TITULO } from '../clases';
+import { hoyRD } from '../novedades/comun';
 import { dia } from '../textos';
 import { Campo } from './FormDatos';
 
@@ -13,7 +14,7 @@ import { Campo } from './FormDatos';
  * nom-7 (D1): la regalía estimada del año en curso, con lo devengado y lo que falta estimado con el salario.
  */
 export function Salarios({ f, editar }: { f: FichaEmpleado; editar: boolean }) {
-  const hoy = new Date().toLocaleDateString('en-CA');
+  const hoy = hoyRD();
   const [n, setN] = useState({ monto: '', vigente_desde: hoy, motivo: '' });
   const [ocupado, setOcupado] = useState(false);
   const [err, setErr] = useState<'monto' | 'motivo' | null>(null);
@@ -21,12 +22,14 @@ export function Salarios({ f, editar }: { f: FichaEmpleado; editar: boolean }) {
   const ant = textoAntiguedad(antiguedad(f.datos.ingreso, f.datos.salida ?? hoy));
   const { datos: reg } = useConsulta(claveRegaliaEstimada(f.datos.id), () => regaliaEstimada(f.datos.id));
   const guardar = async () => {
-    const mal = !(Number(n.monto) > 0) ? 'monto' : n.motivo.trim().length < 3 ? 'motivo' : null;
-    setErr(mal);
-    if (mal) return;
+    // CON-009: la misma regla que la API (salario mayor que cero y motivo)
+    const v = salarioSchema.safeParse({ empleado_id: f.datos.id, monto: n.monto === '' ? undefined : Number(n.monto), vigente_desde: n.vigente_desde, motivo: n.motivo });
+    const campo = v.success ? null : v.error.issues[0]?.path[0];
+    setErr(campo === 'motivo' ? 'motivo' : v.success ? null : 'monto');
+    if (!v.success) return;
     setOcupado(true);
     try {
-      toast('ok', (await cambiarSalario({ empleado_id: f.datos.id, monto: Number(n.monto), vigente_desde: n.vigente_desde, motivo: n.motivo.trim() })).mensaje);
+      toast('ok', (await cambiarSalario(v.data)).mensaje);
       setN({ monto: '', vigente_desde: hoy, motivo: '' });
     } catch (e) { toast('error', (e as Error).message); } finally { setOcupado(false); }
   };

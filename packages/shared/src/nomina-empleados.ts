@@ -66,7 +66,7 @@ export type EmpleadoDatos = z.output<typeof empleadoSchema>;
 
 export const salarioSchema = z.object({
   empleado_id: z.number().int().positive(),
-  monto: z.number({ message: 'Escribe el salario.' }).nonnegative().max(99_999_999),
+  monto: z.number({ message: 'Escribe el salario.' }).positive('El salario debe ser mayor que cero.').max(99_999_999), // CON-009
   vigente_desde: fecha,
   motivo: z.string().trim().min(3, 'Escribe el motivo del cambio.').max(200),
 });
@@ -122,6 +122,8 @@ export interface EmpleadoNomFila {
   id: number; codigo: string; nombre: string; documento: string; tipo: TipoEmpleado; socio: boolean;
   departamento: string; cargo: string; centro: string; ingreso: string; estado: 'activo' | 'baja'; salida: string | null;
   salario: number | null; usuario: boolean; medico: boolean;
+  /** hon-4c2b (BTN-006): es la ficha de quien mira (no registra sus propias ausencias, control interno) */
+  propio: boolean;
 }
 export interface FiltrosEmpleadosNom { q: string; estado: '' | 'activo' | 'baja'; tipo: '' | TipoEmpleado; dep: string; p: number }
 export interface ListaEmpleadosNomina { filas: EmpleadoNomFila[]; total: number; porPagina: number }
@@ -198,3 +200,8 @@ export function textoAntiguedad(a: { anios: number; meses: number }): string {
 
 /** Cuenta enmascarada para la pantalla: solo los 4 últimos dígitos. */
 export const cuentaVisible = (ultimos4: string | null | undefined) => (ultimos4 ? `•••• ${ultimos4}` : null);
+
+/** CON-008 (hon-4c2): lo que manda la web para cada fila y cada pieza de la estructura. */
+export type DependienteEntrada = z.input<typeof dependienteSchema>;
+export type FormacionEntrada = z.input<typeof formacionSchema>;
+export type EstructuraEntrada = z.input<typeof departamentoSchema> | z.input<typeof cargoSchema> | z.input<typeof centroCostoSchema>;

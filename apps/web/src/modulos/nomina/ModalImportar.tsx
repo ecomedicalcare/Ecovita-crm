@@ -40,10 +40,10 @@ export function ModalImportar({ abierto, onCerrar }: { abierto: boolean; onCerra
         </div>}
         {arch && <p className={APOYO}>Columnas reconocidas: {arch.reconocidas.join(', ')}.{arch.faltan.length > 0 && ` No vienen: ${arch.faltan.join(', ')}.`}</p>}
         {res && <>
-          <div className="flex flex-wrap gap-1.5"><span className="ck-tag ck-tag--ok">Nuevos: {res.nuevos}</span>
+          <div className="flex flex-wrap gap-2"><span className="ck-tag ck-tag--ok">Nuevos: {res.nuevos}</span>
             <span className="ck-tag ck-tag--info">Actualizados: {res.actualizados}</span>
             {res.omitidos.length > 0 && <span className="ck-tag ck-tag--danger">Omitidos: {res.omitidos.length}</span>}</div>
-          {res.omitidos.length > 0 && <ul className="m-0 grid max-h-96 list-none gap-1.5 overflow-y-auto p-0 text-sm">
+          {res.omitidos.length > 0 && <ul className="m-0 grid max-h-96 list-none gap-2 overflow-y-auto p-0 text-sm">
             {res.omitidos.map((o) => <li key={o.fila} className="flex gap-2"><b className="tabular-nums">Fila {o.fila}</b><span>{o.motivo}</span></li>)}</ul>}
         </>}
       </div>

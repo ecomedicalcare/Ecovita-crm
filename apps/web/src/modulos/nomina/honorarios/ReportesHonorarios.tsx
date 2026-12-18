@@ -27,7 +27,7 @@ function PorMedico({ r }: { r: ReporteHonorarios }) {
   const pal = usePaleta(), t = r.total;
   return (
     <>
-      <div className="ck-apilado p-4">
+      <div className="ck-apilado p-6 max-sm:p-4">
         <p className={APOYO}>{nf(t.liquidaciones)} liquidación(es). Bruto {money(t.bruto)}, retención {money(t.retencion)}, neto {money(t.neto)}; pagado {money(t.pagado)}
           {' '}y saldo {money(t.saldo)} (incluye lo calculado que falta aprobar).</p>
         {r.medicos.length > 0 && <div className="ck-chartbox"><Barras r={r} color={pal.series[0]!} /></div>}

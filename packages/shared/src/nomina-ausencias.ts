@@ -40,7 +40,7 @@ export const ausenciaSchema = z.object({
   motivo: z.string().trim().max(300).nullable().default(null),
 }).refine((d) => d.hasta >= d.desde, { message: 'El último día no puede ser antes del primero.', path: ['hasta'] })
   .refine((d) => d.horas === null || (d.tipo === 'permiso' && d.desde === d.hasta), { message: 'Por horas solo se pide un permiso de un día.', path: ['horas'] });
-export type AusenciaEntrada = z.infer<typeof ausenciaSchema>;
+export type AusenciaEntrada = z.input<typeof ausenciaSchema>;
 export const revisarAusenciasSchema = z.object({
   ids: z.array(z.number().int().positive()).min(1, 'Elige al menos una ausencia.').max(100),
   decision: z.enum(['aprobar', 'rechazar']),

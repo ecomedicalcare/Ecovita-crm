@@ -1,5 +1,5 @@
 import {
-  novedadSchema, quincenaDe, revisarDescuento, type BaseLegal, type ListaNovedades, type NovedadFila,
+  novedadSchema, quincenaDe, revisarDescuento, revisarNovedadesSchema, type BaseLegal, type ListaNovedades, type NovedadFila,
 } from '@ecovita/shared';
 import { HttpError } from '@/lib/http';
 import { ej, sel, tx, uno } from '@/lib/pg';
@@ -93,13 +93,9 @@ export async function guardarNovedad(q: Quien, i: unknown, p: Peticion) {
 const PROPIA = `coalesce(registrado_por = :u, false) OR empleado_id IN (SELECT id FROM nomina.empleados WHERE usuario_id = :u)`;
 
 /** Aprueba o rechaza varias a la vez. Las propias se saltan y se avisa cuántas. */
-export async function revisarNovedades(q: Quien, i: Record<string, unknown>, p: Peticion) {
+export async function revisarNovedades(q: Quien, i: unknown, p: Peticion) {
   exigir(q, 'puede_aprobar_nomina', 'Solo quien aprueba la nómina puede aprobar o rechazar novedades.');
-  const ids = Array.isArray(i.ids) ? [...new Set(i.ids.map((x) => Number(x)).filter((x) => Number.isInteger(x) && x > 0))].slice(0, 200) : [];
-  const aprobar = i.decision === 'aprobar';
-  const nota = String(i.nota ?? '').trim().slice(0, 300) || null;
-  if (!ids.length) throw new HttpError(400, 'Elige al menos una novedad.', 'ids');
-  if (!aprobar && !nota) throw new HttpError(400, 'Escribe por qué se rechaza.', 'nota');
+  const { ids, decision, nota } = validar(revisarNovedadesSchema, i), aprobar = decision === 'aprobar';
   const r = await tx(async (c) => {
     const propias = await uno<{ n: number }>(`SELECT count(*)::int AS n FROM nomina.novedades WHERE id = ANY(:ids::bigint[]) AND (${PROPIA})
       AND estado = 'pendiente' AND deleted_at IS NULL`, { ids, u: q.uid }, c);

@@ -1,6 +1,6 @@
 import { z } from 'zod';
 import { feriadosOficialesRD } from './configuracion-horarios.js';
-import { plantillaArchivoSchema, type Plantilla } from './nomina-plantilla.js';
+import { plantillaArchivoSchema } from './nomina-plantilla.js';
 
 /**
  * Declaraciones de la nómina (nom-7d, aprobada por Carlos el 15-dic-2026 con lo recomendado, D1–D8): TSS
@@ -87,7 +87,6 @@ export const configDeclSchema = z.object({
   vencimientos: vencimientosSchema.default(VENCIMIENTOS_DEF),
 });
 export type ConfigDecl = z.infer<typeof configDeclSchema>;
-export type FormatosPropios = Record<FormatoDecl, Plantilla | null>;
 
 // ── Acciones ──
 const periodo = z.string().regex(/^\d{4}-\d{2}-01$/, 'Período no válido.');

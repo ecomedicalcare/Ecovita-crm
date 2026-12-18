@@ -577,6 +577,28 @@ Esta ficha es la lista de lo que Carlos aprobó; nada de ella puede faltar al ce
 - Médicos que facturan directo a la ARS (antes de hon-2).
 - Modelo del reloj ZKTeco, con ADMS y de preferencia HTTPS (antes de pon-3).
 
+## hon-4c2 · Cierre de Nómina: COMPLETO (18-dic-2026, Carlos: «Apruebo lo recomendado»)
+- **hon-4c2a (#471):** `probador-botones`, `escritor-pruebas-modulo`, `auditor-contratos` y `guardian-espaciado` sobre toda
+  Nómina (ponche y honorarios incluidos). Informes en `docs/auditoria/hon-4c2-*.md`. Arreglados con prueba BTN-001, 002 y
+  004, CON-001…006, 010 y 011.
+- **hon-4c2b:**
+  - Espaciado ESP-001…007 y ESP-1: Honorarios con `PestanasGoo`; tarjetas con relleno de 24 px (16 en el celular y dentro
+    del modal); kiosco con botones de 48 px y una sola acción principal; vacío de Empleados con botón suave; separaciones
+    de 8/16 px en Pulso e Importar; en Familia, un formulario a la vez.
+  - BTN-003 (kit): el `Panel` lleva el foco adentro al abrir (`[data-autofocus]` o el botón de cerrar). **Toca a todos los
+    módulos que usan `Panel`.**
+  - BTN-005: Familia valida con el esquema de shared antes de enviar y avisa junto al formulario.
+  - BTN-006: «Nueva ausencia» no ofrece a uno mismo (`propio` en la lista de empleados).
+  - BTN-007: Ponchar avisa «Tu sede todavía no tiene ubicación» y desactiva Marcar (`sin_ubicacion`).
+  - BTN-008: el detalle de la corrida dice qué falta en Contabilidad › Catálogo base y desactiva Aprobar (solo las cuentas
+    que el asiento va a usar; `faltaCatalogo`).
+  - CON-007: esquemas en `shared/nomina-revisiones.ts` (revisar novedades y préstamos, anular préstamo, revisar teléfono,
+    quitar fila, eliminar estructura). CON-008: cuerpos de la web tipados con `z.input`. CON-009: salario mayor que cero en
+    pantalla y API, con la fecha de Santo Domingo. CON-012: tipos de shared usados o quitados; los demás que quedan
+    exportados forman parte de firmas públicas.
+  - Pruebas: `hon-4c2b-revisiones`, `hon-4c2b-falta-catalogo` y BTN-007 en `ponche-marcar`.
+- Quedan fuera (esperan a Carlos): el `gap` global de `.ck-apilado` y K-1…K-4 del kit.
+
 ## Cierre de nom-0 (9-dic-2026)
 - `npm run verificar` en verde; `auditar-kit` 100 %; responsive sin fallas de 240 a 1440 px en `/nomina`.
 - auditor-ui y auditor-seguridad: aplicados los arreglos del módulo (grupo «Otros», topes en RD$, tarjeta del kit,
