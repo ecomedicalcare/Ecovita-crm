@@ -1,4 +1,5 @@
-import { useEffect } from 'react';
+import { Suspense, lazy, useEffect } from 'react';
+import { SECCIONES_CORREO } from '@ecovita/shared';
 import { useSearchParams } from 'react-router-dom';
 import { Boton, Icono, PestanasGoo, Vacio, confirmar, nf, type PestanaGoo } from '@/kit';
 import { useAuth } from '@/auth/AuthContext';
@@ -11,6 +12,8 @@ import { SeccionRecibo } from './envio/Recibo';
 import { NOMBRE_PAPEL, SeccionReglas } from './reglas/Reglas';
 import { SeccionTipos } from './tipos/Tipos';
 import { useBorrador } from './useBorrador';
+import { puedeSalir } from './correos/estado';
+const SeccionCorreos = lazy(() => import('./correos/SeccionCorreos'));
 import './plantillas.css';
 import './plantillas-2.css';
 
@@ -23,6 +26,8 @@ export default function PaginaPlantillas() {
   const { puede } = useAuth();
   const im = puede('puede_configurar_sistema') && puede('puede_cfg_indicaciones');
   const cert = puede('puede_editar_certificados'), leg = puede('puede_gestionar_plantillas_doc');
+  // doc-5a: Correos aparece si puede editar al menos un módulo con correo (Certificados, Recetas y órdenes, Facturas)
+  const correos = Object.values(SECCIONES_CORREO).some((x) => x.permisos.every((p) => puede(p)));
   const { datos: d, error } = useConsulta(api.CLAVE_IM, api.datos, { mantener: true, activa: im });
   const { datos: r } = useConsulta(api.CLAVE_RES, api.resumen, { mantener: true });
   const b = useBorrador(d);
@@ -33,12 +38,15 @@ export default function PaginaPlantillas() {
       { valor: 'envio', etiqueta: 'Enviar al paciente', icono: 'send' }, { valor: 'recibo', etiqueta: 'Recibo QR', icono: 'qr-code' }] : []),
     ...(cert ? [{ valor: 'certificados', etiqueta: 'Certificados', icono: 'scroll-text' }] : []),
     ...(leg ? [{ valor: 'legales', etiqueta: 'Médico-legales', icono: 'file-signature', contador: r?.legales?.activas }] : []),
+    ...(correos ? [{ valor: 'correos', etiqueta: 'Correos', icono: 'mail' }] : []),
   ];
   const activa = pest.some((p) => p.valor === sp.get('pestana')) ? sp.get('pestana')! : pest[0]?.valor ?? '';
   const cambiar = async (v: string) => {
-    if (b.cambios && ['certificados', 'legales'].includes(v) && !(await confirmar({ title: 'Tienes cambios sin guardar', html: 'Se guardan con el botón «Guardar». ¿Cambiar de pestaña igual? Los cambios siguen aquí mientras no salgas.',
+    if (b.cambios && ['certificados', 'legales', 'correos'].includes(v) && !(await confirmar({ title: 'Tienes cambios sin guardar', html: 'Se guardan con el botón «Guardar». ¿Cambiar de pestaña igual? Los cambios siguen aquí mientras no salgas.',
       confirmButtonText: 'Cambiar' })).isConfirmed) return;
-    setSp((s) => { s.set('pestana', v); return s; }, { replace: true });
+    if (activa === 'correos' && !(await puedeSalir())) return;
+    // BTN-003: el correo y la sección solo viven en la pestaña Correos
+    setSp((s) => { s.set('pestana', v); if (v !== 'correos') { s.delete('correo'); s.delete('seccion'); } return s; }, { replace: true });
   };
   useEffect(() => { document.title = 'Plantillas · Ecognia'; }, []);
   // Ctrl/⌘ S guarda (como enviar el formulario del CRM)
@@ -54,7 +62,7 @@ export default function PaginaPlantillas() {
     <div className="ck-page ck-apilado pl-page">
       <header className="ck-header">
         <div><h1 className="ck-title"><span className="ck-title__ico"><Icono n="layout-template" /></span> Plantillas</h1>
-          <p className="ck-sub">Los tipos de receta y orden con su color y sus fichas, las reglas al emitir, el papel del PDF, los mensajes al paciente y el recibo QR. También las plantillas de certificados y médico-legales.</p></div>
+          <p className="ck-sub">Los tipos de receta y orden con su color y sus fichas, las reglas al emitir, el papel del PDF, los mensajes al paciente y el recibo QR. También las plantillas de certificados y médico-legales, y los correos al paciente.</p></div>
       </header>
       <PestanasGoo className="pl-tabs" etiqueta="Secciones de Plantillas" pestanas={pest} activa={activa} onCambiar={(v) => void cambiar(v)} />
       {im && d && b.aj && (
@@ -75,6 +83,7 @@ export default function PaginaPlantillas() {
         </>}
         {activa === 'certificados' && <><SeccionFamilia fam="certificados" r={r} /><CorreoCert /></>}
         {activa === 'legales' && <SeccionFamilia fam="legales" r={r} />}
+        {activa === 'correos' && <Suspense fallback={<div className="eco-esqueleto" aria-busy="true"><i /><i /></div>}><SeccionCorreos /></Suspense>}
       </div>
       {im && b.cambios > 0 && (
         <div className="pl-guardar" role="region" aria-label="Cambios sin guardar">

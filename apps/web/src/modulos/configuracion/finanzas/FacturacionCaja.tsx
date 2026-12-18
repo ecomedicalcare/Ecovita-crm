@@ -4,6 +4,7 @@ import { Tarjeta } from '../empresa/piezas';
 import { MarcoSeccion, useSeccion } from '../secciones/useSeccion';
 import { Papeles, PreviaFactura } from './PreviaFactura';
 import './finanzas.css';
+import { EnlaceCorreos } from '../../plantillas/correos/EnlaceCorreos';
 
 /**
  * Configuraciones › Finanzas › Facturación y Caja (fin-4c): el PDF de la factura, la validez de las cotizaciones y los
@@ -43,6 +44,7 @@ export function Facturacion() {
         ticket_ancho: s.b<number>('fact_ticket_ancho') === 58 ? 58 : 80, ticket_logo: s.b<boolean>('fact_ticket_logo'),
         modelo_b: s.b<string>('fact_pdf_modelo_b') === 'moderno' ? 'moderno' : 'clasico', recibo_pagado: s.b<boolean>('fact_pdf_recibo_pagado'), firmas: s.b<boolean>('fact_pdf_firmas') }} /></div>
       <Tarjeta id="cfgFactEnvio" icono="send" tinte="violet" titulo="Mensajes al enviarla" desc={<>Correo (con el PDF adjunto) y WhatsApp. Variables: <code>{VARS}</code></>}>
+        <EnlaceCorreos correo="factura" />
         <div className="cfg-hub-grid">{txt('fact_envio_asunto', 'Asunto del correo')}{txt('fact_envio_cuerpo', 'Cuerpo del correo', 7)}{txt('fact_envio_wa', 'Mensaje de WhatsApp', 4)}</div>
       </Tarjeta>
     </>}</MarcoSeccion>

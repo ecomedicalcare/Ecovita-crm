@@ -4,6 +4,7 @@ import { Alternar, Boton, Icono, Interruptor } from '@/kit';
 import { Interr } from '../reglas/Reglas';
 import type { Borrador } from '../useBorrador';
 import { Telefono, type Canal } from './Telefono';
+import { EnlaceCorreos } from '../correos/EnlaceCorreos';
 
 /**
  * «Enviar al paciente» (RONDA 53 del CRM): canales encendidos (y si están listos), los mensajes de correo, WhatsApp y
@@ -36,7 +37,8 @@ export function SeccionEnvio({ d, b }: { d: DatosPlantillasIm; b: Borrador }) {
   return (
     <section className="pl-sec">
       <header className="pl-sec__cab"><h2>Enviar al paciente</h2>
-        <p>Cada receta u orden se puede enviar por correo, WhatsApp o SMS con el enlace de descarga del PDF. Aquí eliges los canales y escribes los mensajes.</p></header>
+        <p>Cada receta u orden se puede enviar por correo, WhatsApp o SMS con el enlace de descarga del PDF. Aquí eliges los canales y escribes los mensajes.</p>
+        <EnlaceCorreos correo="indicacion" /></header>
       <div className="pl-canales">
         {CANALES.map(([c, ico, t, k, ok, no]) => {
           const on = aj[k] === true, listo = c === 'whatsapp' ? d.listos.whatsapp : d.listos[c];

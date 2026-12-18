@@ -31,13 +31,13 @@ function fila(r: Record<string, unknown>): PlantillaDocFila {
 export async function listar(s: URLSearchParams) {
   const t = s.get('tipo') ?? '';
   const tipo: TipoDocumento | null = (TIPOS_DOC as readonly string[]).includes(t) ? (t as TipoDocumento) : null;
-  const rows = await sel(`SELECT ${COLS} ${DESDE} WHERE p.deleted_at IS NULL AND (:tipo::text IS NULL OR p.tipo = :tipo)
+  const rows = await sel(`SELECT ${COLS} ${DESDE} WHERE p.deleted_at IS NULL AND p.tipo <> 'correo' AND (:tipo::text IS NULL OR p.tipo = :tipo)
     ORDER BY p.tipo, p.idioma, p.version DESC LIMIT 200`, { tipo });
   return { rows: rows.map(fila) };
 }
 
 export async function obtener(id: number) {
-  const r = await uno(`SELECT ${COLS} ${DESDE} WHERE p.id = :id AND p.deleted_at IS NULL`, { id });
+  const r = await uno(`SELECT ${COLS} ${DESDE} WHERE p.id = :id AND p.deleted_at IS NULL AND p.tipo <> 'correo'`, { id });
   if (!r) throw new HttpError(404, 'La plantilla ya no existe.', 'no_encontrado');
   return fila(r);
 }

@@ -5,6 +5,7 @@ import { useConsulta } from '@/lib/consulta';
 import { CLAVE_CORREO, correoPlantilla, guardarCorreo } from '../certificados/api';
 import { HojaSellada } from '../certificados/SelloApostilla';
 import './plantillas-3.css';
+import { EnlaceCorreos } from './correos/EnlaceCorreos';
 
 /**
  * Plantillas › Certificados › Correo al paciente (pedido de Carlos, 19-nov-2026): el correo del certificado y el de la
@@ -40,7 +41,8 @@ export function CorreoCert() {
   return (
     <section className="pl-sec pl-correo">
       <header className="pl-sec__cab"><h2>Correo al paciente</h2>
-        <p>El mensaje que acompaña al certificado y el que se envía cuando vuelve apostillado del MIREX. Toca una variable para ponerla donde está el cursor.</p></header>
+        <p>El mensaje que acompaña al certificado y el que se envía cuando vuelve apostillado del MIREX. Toca una variable para ponerla donde está el cursor.</p>
+        <EnlaceCorreos correo={cual === 'apostilla' ? 'apostilla' : 'certificado'} /></header>
       <div className="pl-correo__grid">
         <div className="ck-card pl-correo__ed">
           <Alternar etiqueta="Correo" valor={cual} onCambiar={(v) => setCual(v as Cual)}

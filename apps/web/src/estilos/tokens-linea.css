@@ -81,6 +81,9 @@
       opacity: 0;
     }
   }
+
+  /* doc-5a (18-dic-2026): vista previa del correo en un celular de 375 px (en px: 1rem = 14 px en el CRM) */
+  --container-movil: 375px;
 }
 
 :root {
