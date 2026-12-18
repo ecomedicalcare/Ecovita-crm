@@ -10,7 +10,7 @@ import { registrarLog } from '../perfil/registro';
  * edita: guardarla crea la versión siguiente en borrador. Cada cambio queda en la bitácora con lo de antes y lo nuevo.
  */
 export type Quien = { uid: number };
-const COLS = `p.id::int, p.tipo, p.idioma, p.nombre, p.version, p.estado, p.contenido, p.actualizado_en::text, coalesce(nullif(u.nombre, ''), u.usuario) AS actualizado_por`;
+const COLS = `p.id::int, p.tipo, p.idioma, p.nombre, p.version, p.estado, p.contenido, p.actualizado_en, coalesce(nullif(u.nombre, ''), u.usuario) AS actualizado_por`;
 const DESDE = `FROM documentos.plantillas p LEFT JOIN seguridad.usuarios u ON u.id = p.actualizado_por`;
 const log = (q: Quien, accion: string, desc: string, p: Peticion, ref: number, antes?: unknown, nuevos?: unknown) =>
   registrarLog(q.uid, accion, 'documentos', desc, p, { referencia: ref, antes, nuevos });
