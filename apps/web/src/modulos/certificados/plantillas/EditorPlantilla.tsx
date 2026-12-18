@@ -59,9 +59,9 @@ export function EditorPlantilla({ p, onCerrar, onGuardado }: { p: PedidoPla | nu
 export function Zonas({ ejemplo }: { ejemplo?: boolean }) {
   return (
     <ol className="cxp-ed__zonas">
-      <li className="cxp-zona cxp-zona--auto"><Icono n="bot" /><div><b>{ejemplo ? 'Encabezado' : 'Encabezado (auto)'}</b><small>{ejemplo ? 'Médico y paciente — automático' : '«Yo Dr/a. [Médico], especialidad… hago constar que el señor/a [Paciente]…»'}</small></div></li>
-      <li className="cxp-zona cxp-zona--edit"><Icono n="pencil-line" /><div><b>{ejemplo ? 'Cuerpo' : 'Cuerpo — lo que editas aquí'}</b><small>{ejemplo ? 'Esta plantilla — lo que editas aquí' : 'Se escribe a continuación del encabezado.'}</small></div></li>
-      <li className="cxp-zona cxp-zona--pie"><Icono n="calendar-days" /><div><b>{ejemplo ? 'Pie' : 'Pie (auto)'}</b><small>{ejemplo ? 'Fecha de expedición — automático' : '«Este certificado médico se expide por la parte interesada, el día [fecha].»'}</small></div></li>
+      <li className="cxp-zona cxp-zona--auto"><Icono n="bot" /><div><b>{ejemplo ? 'Inicio del texto' : 'Inicio del texto (auto)'}</b><small>{ejemplo ? 'Médico y paciente — automático' : '«Yo Dr/a. [Médico], especialidad… hago constar que el señor/a [Paciente]…»'}</small></div></li>
+      <li className="cxp-zona cxp-zona--edit"><Icono n="pencil-line" /><div><b>{ejemplo ? 'Texto de cada tipo' : 'Texto de cada tipo — lo que editas aquí'}</b><small>{ejemplo ? 'Lo que editas en cada tarjeta' : 'Se escribe a continuación del inicio.'}</small></div></li>
+      <li className="cxp-zona cxp-zona--pie"><Icono n="calendar-days" /><div><b>{ejemplo ? 'Cierre del texto' : 'Cierre del texto (auto)'}</b><small>{ejemplo ? 'Fecha de expedición — automático' : '«Este certificado médico se expide por la parte interesada, el día [fecha].»'}</small></div></li>
     </ol>
   );
 }

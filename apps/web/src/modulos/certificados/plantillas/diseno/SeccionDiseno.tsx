@@ -29,7 +29,7 @@ function Editor({ idioma, nombre, fila, enUso, activo, ejemplo }: Props) {
   const o = useMemo(() => opcionesCert(ejemplo, 'marca'), [ejemplo]);
   const extra = useMemo(() => ({ piezas: o.piezas, css: o.css, aviso: o.aviso }), [o]);
   const cambiar = (p: PlantillaDoc) => { setPl(p); setCambios(true); };
-  const papel = (v: string) => { cambiar(cambiarPapel(pl, v as 'carta')); setVersion((x) => x + 1); };
+  const papel = (v: string) => { if (v === pl.pagina.papel) return; cambiar(cambiarPapel(pl, v as 'carta')); setVersion((x) => x + 1); };
   const hacer = async (que: typeof ocupado, fn: () => Promise<void>) => {
     setOcupado(que);
     try { await fn(); } catch (e) { toast('error', (e as Error).message || 'No se pudo completar.'); } finally { setOcupado(''); }

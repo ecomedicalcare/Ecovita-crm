@@ -39,15 +39,15 @@ export default function PaginaPlantillas() {
     catch (e) { toast('error', (e as Error).message || 'No se pudo restaurar'); }
   };
   return (
-    <div className="ck-page cx-page cxp-page">
+    <div className="ck-page ck-apilado cx-page cxp-page">
       <nav className="cx-crumb" aria-label="Ruta"><Link to="/certificados"><Icono n="scroll-text" /> Certificados</Link><Icono n="chevron-right" /><span>Plantillas</span></nav>
       <header className="ck-header">
         <div><h1 className="ck-title"><span className="ck-title__ico"><Icono n="layout-template" /></span> Plantillas de certificados</h1>
-          <p className="ck-sub">El texto que se carga solo en el cuerpo del certificado al elegir cada tipo. Cada idioma tiene su propio juego de 6 plantillas.</p></div>
+          <p className="ck-sub">El diseño de la hoja y el texto de cada tipo de certificado. Cada idioma tiene su propio diseño y su juego de 6 textos.</p></div>
         <div className="ck-actions"><BotonEnlace href="/certificados" variante="ghost" icono="arrow-left">Volver a certificados</BotonEnlace></div>
       </header>
-      <section className="ck-card cxp-guide">
-        <div className="cxp-guide__zonas"><span className="ck-lbl">Cómo se arma el certificado</span><Zonas ejemplo /></div>
+      <section className="ck-card cxp-guide p-6 max-sm:p-4">
+        <div className="cxp-guide__zonas"><span className="ck-lbl">Cómo se arma el texto del certificado</span><Zonas ejemplo /></div>
         <div className="cxp-guide__ph"><span className="ck-lbl">Marcadores</span>
           <div className="cxp-phgrp"><small><Icono n="wand-sparkles" /> Se resuelven solos con el paciente</small>
             <div>{MARCADORES.filter((m) => m[2]).map(([m, d]) => <code key={m} className="cxp-chip" title={d}>{m}</code>)}</div></div>
@@ -58,21 +58,21 @@ export default function PaginaPlantillas() {
       <div className="cxp-idibar">
         <PestanasGoo className="cxp-tabs" etiqueta="Idioma" activa={idi} onCambiar={(v) => setIdi(v as IdiomaCert)}
           pestanas={idiomas.map((x) => ({ valor: x.codigo, etiqueta: x.nombre, bandera: x.bandera, color: '#0284c7', contador: (x.fijo ? pers(x.codigo) : 0) || undefined }))} />
-        <div className="cxp-idibar__acc">
+        <div className="flex flex-wrap gap-2">
           {actual && !actual.fijo && <Boton variante="ghost" tamano="sm" icono="languages" onClick={() => setModIdi({ editar: actual })}>Textos del PDF en {actual.nombre_es.toLowerCase()}</Boton>}
           <Boton variante="soft" tamano="sm" icono="plus" onClick={() => setModIdi({ editar: null })}>Agregar idioma</Boton>
         </div>
       </div>
       {actual && !actual.fijo && <p className="cxp-idinota"><Bandera pais={actual.bandera} /> {actual.nombre_es}: {actual.certificados ? `${nf(actual.certificados)} certificado(s) emitidos en este idioma. ` : ''}Las plantillas se tradujeron al crearlo; edítalas aquí como cualquier otra.</p>}
-      {actual && <div className="mb-6"><Suspense fallback={<div className="eco-esqueleto" aria-busy="true"><i /><i /><i /></div>}><SeccionDiseno idioma={idi} nombre={actual.nombre_es} /></Suspense></div>}
-      {datos && <header className="mb-4 flex flex-col gap-2"><h2 className="m-0 text-base font-semibold">Texto de cada tipo</h2>
+      {actual && <div><Suspense fallback={<div className="eco-esqueleto" aria-busy="true"><i /><i /><i /></div>}><SeccionDiseno idioma={idi} nombre={actual.nombre_es} /></Suspense></div>}
+      <section className="flex flex-col gap-4">{datos && <header className="flex flex-col gap-2"><h2 className="m-0 text-base font-semibold">Texto de cada tipo</h2>
         <p className="m-0 text-sm text-muted-foreground">Lo que va en la pieza «Texto del documento». Cada tipo cambia solo su texto; el diseño de arriba es el mismo para los seis.</p></header>}
-      {!datos ? <div className="eco-esqueleto" aria-busy="true"><i /><i /><i /></div> : <div className="cxp-grid" role="tabpanel">
+      {!datos ? <div className="eco-esqueleto" aria-busy="true"><i /><i /><i /></div> : <div className="cxp-grid grid gap-6" role="tabpanel">
         {LISTA_TIPOS.map((tipo, i) => {
           const t = TIPOS[tipo], txt = textoActual(filas, tipo, idi), def = esDefault(filas, tipo, idi), fila = filas.find((f) => f.tipo === tipo && f.idioma === idi);
           const nph = (txt.match(/\[[A-ZÁÉÍÓÚÑ_]+\]/g) ?? []).length;
           return (
-            <article key={`${idi}-${tipo}`} className="ck-card cxp-card" style={{ ['--k' as string]: t.color, ['--i' as string]: i }}>
+            <article key={`${idi}-${tipo}`} className="ck-card cxp-card p-6 max-sm:p-4" style={{ ['--k' as string]: t.color, ['--i' as string]: i }}>
               <header className="cxp-card__head"><span className="cxp-card__tile"><Icono n={t.ico} /></span>
                 <div className="cxp-card__t"><h2>{t.corto}</h2><small>Certificado {t.corto.toLowerCase()}</small></div>
                 {actual?.fijo === false ? <span className="ck-tag"><Icono n="languages" /> {actual.nombre_es}</span>
@@ -83,14 +83,14 @@ export default function PaginaPlantillas() {
                 <span><Icono n="type" /> {nf(txt.length)} caracteres</span>
                 {nph > 0 && <span><Icono n="braces" /> {nph} marcador{nph === 1 ? '' : 'es'}</span>}
               </div>
-              <footer className="cxp-card__acts">
-                <Boton variante="primary" tamano="sm" icono="pencil" onClick={() => setEd({ tipo, idioma: idi, texto: txt, textoEs: textoActual(filas, tipo, 'es') })}>Editar</Boton>
+              <footer className="cxp-card__acts flex flex-wrap gap-2">
+                <Boton variante="soft" tamano="sm" icono="pencil" onClick={() => setEd({ tipo, idioma: idi, texto: txt, textoEs: textoActual(filas, tipo, 'es') })}>Editar</Boton>
                 <Boton variante="ghost" tamano="sm" icono="eye" onClick={() => setPv({ tipo, idioma: idi, texto: txt })}>Vista previa</Boton>
                 {!def && <Boton variante="ghost" tamano="sm" icono="rotate-ccw" onClick={() => void restaurar(tipo)}>Restaurar</Boton>}
               </footer>
             </article>);
         })}
-      </div>}
+      </div>}</section>
       <EditorPlantilla p={ed} onCerrar={() => setEd(null)} onGuardado={refrescar} />
       <VistaPrevia v={pv} onCerrar={() => setPv(null)} />
       <ModalIdioma abierto={!!modIdi} editar={modIdi?.editar ?? null} existentes={idiomas.map((x) => x.codigo)} onCerrar={() => setModIdi(null)}

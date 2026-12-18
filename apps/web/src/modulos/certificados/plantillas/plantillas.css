@@ -1,5 +1,5 @@
 /* Plantillas de certificados (prefijo .cxp-), copiado del CRM sobre el kit. */
-.cxp-guide { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr); gap: 1.4rem; padding: 1.15rem 1.3rem; margin-bottom: 1.2rem; }
+.cxp-guide { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr); gap: 1.4rem; }
 .cxp-guide__zonas, .cxp-guide__ph { display: flex; flex-direction: column; gap: .6rem; min-width: 0; }
 .cxp-guide__ph { padding-left: 1.4rem; border-left: 1px dashed var(--ck-line); }
 .cxp-zonas, .cxp-ed__zonas { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: .4rem; }
@@ -16,9 +16,9 @@
 .cxp-chip--man { border-color: rgba(217,119,6,.32); background: rgba(217,119,6,.09); color: #b45309; }
 [data-theme="dark"] .cxp-chip { color: #7dd3fc; } [data-theme="dark"] .cxp-chip--man { color: #fcd34d; }
 
-.cxp-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 1rem; }
+.cxp-grid { grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); }
 .cxp-grid[hidden] { display: none; }
-.cxp-card { --k: var(--ck-acc); position: relative; display: flex; flex-direction: column; gap: .75rem; padding: 1.05rem 1.15rem 1rem; overflow: hidden; animation: ckRise .5s var(--ck-ease) both; animation-delay: calc(var(--i, 0) * 45ms); transition: box-shadow .2s, transform .2s var(--ck-ease); }
+.cxp-card { --k: var(--ck-acc); position: relative; display: flex; flex-direction: column; gap: .75rem; overflow: hidden; animation: ckRise .5s var(--ck-ease) both; animation-delay: calc(var(--i, 0) * 45ms); transition: box-shadow .2s, transform .2s var(--ck-ease); }
 .cxp-card::before { content: ''; position: absolute; inset: 0 0 auto 0; height: 4px; background: linear-gradient(90deg, var(--k), color-mix(in srgb, var(--k) 40%, #fff)); }
 @media (hover: hover) { .cxp-card:hover { box-shadow: var(--ck-sh-hover); transform: translateY(-2px); } }
 .cxp-card__head { display: flex; align-items: center; gap: .7rem; }
@@ -32,10 +32,10 @@
 [data-theme="dark"] .cxp-ph { color: #7dd3fc; background: rgba(125,211,252,.14); }
 .cxp-meta { display: flex; flex-wrap: wrap; gap: .3rem .9rem; font-size: .72rem; color: var(--ck-muted); }
 .cxp-meta span { display: inline-flex; align-items: center; gap: .3rem; }
-.cxp-card__acts { display: flex; flex-wrap: wrap; gap: .4rem; padding-top: .7rem; border-top: 1px dashed var(--ck-line); }
+.cxp-card__acts { padding-top: .7rem; border-top: 1px dashed var(--ck-line); }
 
 /* Editor y vista previa (Swal) */
-.cxp-ed { text-align: left; padding: 0 4px; }
+.cxp-ed { text-align: left; }
 .cxp-ed__count { text-align: right; font-size: .72rem; color: var(--ck-muted); }
 .cxp-pv { display: flex; flex-direction: column; gap: .5rem; text-align: left; }
 .cxp-pv__z { --k: #2563eb; padding: .75rem 1rem; border-left: 4px solid var(--k); border-radius: 0 10px 10px 0; background: color-mix(in srgb, var(--k) 6%, #fff); font-family: Georgia, serif; font-size: .88rem; line-height: 1.85; color: var(--ck-text); }
@@ -59,12 +59,11 @@
 .cxp-prev { scrollbar-width: none; } .cxp-prev::-webkit-scrollbar { display: none; }
 
 /* ── Idiomas (Carlos, 22-nov-2026): pestañas más pequeñas, con bandera y separadas de las tarjetas; agregar idiomas ── */
-.cxp-idibar { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: .6rem 1rem; margin: 1.4rem 0 1.25rem; }
+.cxp-idibar { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: .6rem 1rem; }
 .cxp-idibar .cxp-tabs { flex: 0 1 auto; min-width: 0; max-width: 100%; padding: 4px; border-radius: 18px; }
 .cxp-tabs .ck-goo__tab { flex: 0 0 auto; padding: .45rem .95rem; font-size: .8rem; gap: .45rem; }
 .cxp-tabs .ck-goo__tab .ck-bandera { height: .95em; }
-.cxp-idibar__acc { display: flex; flex-wrap: wrap; gap: .4rem; }
-.cxp-idinota { display: flex; align-items: center; gap: .5rem; margin: -.4rem 0 1.1rem; font-size: .78rem; color: var(--ck-muted); }
+.cxp-idinota { display: flex; align-items: center; gap: .5rem; font-size: .78rem; color: var(--ck-muted); }
 
 /* Modal «Agregar idioma» */
 .cxi { display: flex; flex-direction: column; gap: 1.1rem; }

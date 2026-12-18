@@ -6,7 +6,7 @@
 
 /* ── Menú contextual ⋯ (.ck-menu, lo coloca kit/Menu.tsx) ── */
 .ck-menu {
-  @apply relative z-9800 min-w-55 origin-(--radix-dropdown-menu-content-transform-origin) rounded-lg border border-border bg-popover p-2 text-popover-foreground shadow-lg;
+  @apply relative z-9800 max-h-(--radix-dropdown-menu-content-available-height) min-w-55 origin-(--radix-dropdown-menu-content-transform-origin) overflow-y-auto overscroll-contain rounded-lg border border-border bg-popover p-2 text-popover-foreground shadow-lg;
   animation: ckPop 0.18s var(--ck-ease);
 }
 .ck-menu button,
