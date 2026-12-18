@@ -1,5 +1,5 @@
 import qrcode from 'qrcode-generator';
-import { APTITUD_EVAL, MOTIVOS_EVAL, textoRestriccion } from '@ecovita/shared';
+import { APTITUD_EVAL, MOTIVOS_EVAL, textoRestriccion, rutaValidar } from '@ecovita/shared';
 import { dmy, h, txt } from './piezas';
 import { envolver, pieCentro } from './hoja';
 import { membrete } from './seccionesA';
@@ -25,7 +25,7 @@ const T = {
     apt: { apto: 'FIT for the assessed position', apto_restricciones: 'FIT with restrictions or recommendations', pendiente: 'PENDING further assessment', no_apto: 'UNFIT for the assessed position' } as Record<string, string> },
 };
 const COLOR: Record<string, [string, string]> = { ok: ['#047857', '#ecfdf5'], warn: ['#b45309', '#fffbeb'], info: ['#1d4ed8', '#eff6ff'], danger: ['#b91c1c', '#fef2f2'] };
-export const urlValidarEval = (t: string) => `${location.origin}/validar/evaluacion?token=${t}`;
+export const urlValidarEval = (t: string) => `${location.origin}${rutaValidar('evaluacion', t)}`;
 
 function qrSvg(texto: string) {
   const q = qrcode(0, 'M');

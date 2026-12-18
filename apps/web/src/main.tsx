@@ -28,19 +28,15 @@ const PaginaTv = lazy(() => import('@/modulos/agenda/tv/PaginaTv'));
 /** Panel principal en modo reunión o TV (dash-6): fuera del marco; con ?t= sin sesión mientras el enlace no venza. */
 const PaginaPanelTv = lazy(() => import('@/modulos/inicio/tv/PaginaPanelTv'));
 /** Validación pública del QR de recetas y órdenes. */
-const PaginaValidar = lazy(() => import('@/modulos/docmed/validar/PaginaValidar'));
 /** Validación pública del QR o código corto de los certificados. */
 const PaginaReservar = lazy(() => import('@/modulos/reservar/PaginaReservar'));
 const PaginaMiCita = lazy(() => import('@/modulos/reservar/mi-cita/PaginaMiCita'));
 const PaginaVolante = lazy(() => import('@/modulos/nomina/volante/PaginaVolante'));
 const PaginaHonorario = lazy(() => import('@/modulos/nomina/honorarios/PaginaHonorario'));
-const PaginaValidarCert = lazy(() => import('@/modulos/certificados/validar/PaginaValidarCert'));
-const PaginaValidarEval = lazy(() => import('@/modulos/evaluaciones/validar/PaginaValidarEval'));
 /** Verificación pública del QR del informe radiológico. */
-const PaginaValidarPacs = lazy(() => import('@/modulos/pacs/validar/PaginaValidarPacs'));
-const PaginaValidarRs = lazy(() => import('@/modulos/reporte-salud/validar/PaginaValidarRs'));
 /** Verificación pública del QR de los documentos médico-legales. */
-const PaginaValidarDl = lazy(() => import('@/modulos/medicolegal/validar/PaginaValidarDl'));
+const PaginaValidarCodigo = lazy(() => import('@/modulos/validar/PaginaValidarCodigo'));
+const RedirigirValidar = lazy(() => import('@/modulos/validar/PaginaValidarCodigo').then((m) => ({ default: m.RedirigirValidar })));
 const PaginaValidarFactura = lazy(() => import('@/modulos/ventas/validar/PaginaValidarFactura'));
 /** Centro legal público (sl-3): sin sesión. */
 const PaginaLegal = lazy(() => import('@/modulos/legal/PaginaLegal'));
@@ -68,12 +64,10 @@ const router = createBrowserRouter(
     <Route path="/tv" element={<Suspense fallback={null}><PaginaTv /></Suspense>} />
     <Route path="/panel-tv" element={<Suspense fallback={null}><PaginaPanelTv /></Suspense>} />
     <Route path="/pos" element={<Suspense fallback={null}><PaginaPos /></Suspense>} />
-    <Route path="/validar/indicacion" element={<Suspense fallback={null}><PaginaValidar /></Suspense>} />
-    <Route path="/validar/certificado" element={<Suspense fallback={null}><PaginaValidarCert /></Suspense>} />
-    <Route path="/validar/evaluacion" element={<Suspense fallback={null}><PaginaValidarEval /></Suspense>} />
-    <Route path="/validar/pacs" element={<Suspense fallback={null}><PaginaValidarPacs /></Suspense>} />
-    <Route path="/validar/reporte-salud" element={<Suspense fallback={null}><PaginaValidarRs /></Suspense>} />
-    <Route path="/validar/medico-legal" element={<Suspense fallback={null}><PaginaValidarDl /></Suspense>} />
+    {/* qr-1: una sola validación /validar/:codigo; las direcciones viejas (QR ya impresos) llevan a la nueva */}
+    {(['indicacion', 'certificado', 'evaluacion', 'pacs', 'reporte-salud', 'medico-legal'] as const).map((t) =>
+      <Route key={t} path={`/validar/${t}`} element={<Suspense fallback={null}><RedirigirValidar tipo={t} /></Suspense>} />)}
+    <Route path="/validar/:codigo" element={<Suspense fallback={null}><PaginaValidarCodigo /></Suspense>} />
     <Route path="/validar/factura" element={<Suspense fallback={null}><PaginaValidarFactura /></Suspense>} />
     <Route path="/reservar" element={<Suspense fallback={null}><PaginaReservar /></Suspense>} />
     <Route path="/mi-cita" element={<Suspense fallback={null}><PaginaMiCita /></Suspense>} />

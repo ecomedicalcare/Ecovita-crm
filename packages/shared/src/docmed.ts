@@ -61,10 +61,12 @@ export interface PdfDoc {
 /** Validación pública del QR: lo mismo que muestra el CRM. */
 export interface ValidacionDoc {
   valido: boolean; motivo: string | null; numero: string; titulo: string; color: string; simbolo: string; fecha: string; vence: string; estado: string; vig: VigenciaDoc;
-  paciente: { nombre: string; edad: number | null; cedula: string };
+  /** qr-1 (Q2): paciente enmascarado (iniciales y los últimos 4 del documento); sin contenido clínico. */
+  paciente: { nombre: string; doc: string };
   /** firma / sello: solo con «Firma y sello al validar» (indicacion_validar_firma_sello) y si no está anulado. */
   medico: { nombre: string; especialidad: string; exequatur: string; firma?: string | null; sello?: string | null; sello_forma?: string };
-  cuerpo: string; meds: { n: string; pos: string }[]; centro: string; pdf: boolean;
+  /** pdf: se puede descargar con el pase del paciente (vigente y no anulado). */
+  centro: string; pdf: boolean;
 }
 
 /* ── Enviar al paciente ── */

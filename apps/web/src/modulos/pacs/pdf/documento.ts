@@ -1,3 +1,4 @@
+import { rutaValidar } from '@ecovita/shared';
 import qrcode from 'qrcode-generator';
 import type { PdfCtxPacs } from '@ecovita/shared';
 import { envolver } from '../../evaluaciones/pdf/hoja';
@@ -20,7 +21,7 @@ const larga = (d: Date) => `${d.getDate()} de ${MESES[d.getMonth()]} de ${d.getF
 const hora = (d: Date) => { const x = d.getHours() % 12 || 12; return `${String(x).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')} ${d.getHours() < 12 ? 'am' : 'pm'}`; };
 /** Títulos «TAC DE CRÁNEO» → «Tac De Cráneo» (pacs_titulo_estudio). */
 const tituloEst = (t: string) => (t && t === t.toLocaleUpperCase('es') ? t.toLocaleLowerCase('es').replace(/(^|\s)\p{L}/gu, (m) => m.toLocaleUpperCase('es')) : t);
-export const urlVerificar = (t: string) => `${location.origin}/validar/pacs?token=${t}`;
+export const urlVerificar = (t: string) => `${location.origin}${rutaValidar('pacs', t)}`;
 function qrSvg(texto: string) { const q = qrcode(0, 'M'); q.addData(texto); q.make(); return q.createSvgTag({ cellSize: 3, margin: 0, scalable: true }); }
 
 const CSS = `body { font-size:9.5pt; line-height:1.5; }

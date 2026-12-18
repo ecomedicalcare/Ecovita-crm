@@ -18,14 +18,17 @@ export interface PdfCtxPacs {
   medico: { titulo: string; nombre: string; especialidad: string; exequatur: string; cmd: string; firma: string | null; sello: string | null } | null;
   qr: string | null;
 }
-/** Verificación pública del QR: sin datos clínicos fuera del informe firmado y vigente. */
+/**
+ * Verificación pública del QR (qr-1): sin datos clínicos y con el paciente enmascarado. La lista de imágenes solo llega
+ * con el pase del paciente (fecha de nacimiento); sin él, solo cuántas hay. «anulado»: el informe o el estudio se borró.
+ */
 export interface ValidarPacs {
-  estado: 'vigente' | 'vencido' | 'sin_firmar';
+  estado: 'vigente' | 'vencido' | 'sin_firmar' | 'anulado';
   numero: string; modalidad: string; tipo: string; region: string; solicitado: string; informado: string | null;
   firmado: string | null; vence: string | null; dias_restantes: number | null; pct_vigencia: number; version: number;
-  paciente: { nombre: string; doc_label: string; doc: string; edad: number | null };
+  paciente: { nombre: string; doc_label: string; doc: string };
   medico: { nombre: string; especialidad: string; exequatur: string; cmd: string; firma: string | null; sello: string | null };
-  imagenes: { id: number; nombre: string; collage: boolean }[]; imagenes_expiran: string | null; imagenes_vencidas: boolean;
+  imagenes: { id: number; nombre: string; collage: boolean }[]; n_imagenes: number; imagenes_expiran: string | null; imagenes_vencidas: boolean;
   /** logo: ruta del logo blanco del centro (se muestra con urlCrm). */
   centro: { nombre: string; slogan: string; logo: string | null; rnc: string; telefono: string; whatsapp: string; email: string; web: string; direccion: string };
 }

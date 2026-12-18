@@ -1,5 +1,4 @@
 import { useEffect, useState } from 'react';
-import { useSearchParams } from 'react-router-dom';
 import type { ValidarEval } from '@ecovita/shared';
 import { Aviso, type TonoAviso } from '@/components/ecognia/Bloques';
 import {
@@ -21,8 +20,8 @@ const EST: Record<ValidarEval['estado'], [TonoValidacion, string, string, string
 };
 const APTITUD: Record<string, TonoAviso> = { apto: 'ok', apto_restricciones: 'aviso', pendiente: 'info', no_apto: 'peligro' };
 
-export default function PaginaValidarEval() {
-  const [sp] = useSearchParams(), token = sp.get('token') ?? '';
+/** token: viene de /validar/EV-<token> (qr-1). */
+export default function PaginaValidarEval({ token }: { token: string }) {
   const [e, setE] = useState<ValidarEval | null>(null);
   const [err, setErr] = useState<{ msg: string; bloqueado: boolean } | null>(null);
   useEffect(() => {

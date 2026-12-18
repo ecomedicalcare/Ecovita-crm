@@ -1,4 +1,5 @@
 import type { CanalEnvio, CanalesEnvio, DatosEnvio, EnvioHist, EnvioUltimo, RespEnvio } from '@ecovita/shared';
+import { rutaValidar } from '@ecovita/shared';
 import { ej, sel, uno } from '@/lib/pg';
 import { env } from '@/lib/env';
 import { cfgTexto } from '../acceso/config';
@@ -57,7 +58,7 @@ export async function datosDoc(id: number, origen: string) {
     .map(async (g) => ({ id: g.id, numero: g.numero_indicacion, titulo: (await tipoDoc(g.tipo)).titulo }))) : [];
   const edad = d.edad == null ? null : Number(d.edad), menor = edad != null ? edad < 18 : !!d.es_menor;
   const tok = String(d.qr_token ?? ''), base = baseUrl(origen);
-  const enlace = tok ? `${base}/validar/indicacion?token=${tok}&descargar=1` : '', validar = tok ? `${base}/validar/indicacion?token=${tok}` : '';
+  const enlace = tok ? `${base}${rutaValidar('indicacion', tok)}?descargar=1` : '', validar = tok ? `${base}${rutaValidar('indicacion', tok)}` : '';
   const nombre = `${d.pn ?? ''} ${d.pa ?? ''}`.trim(), medico = `${d.ms === 'F' ? 'Dra.' : 'Dr.'} ${d.mn ?? ''}`.trim();
   const vars: Record<string, string> = {
     '{nombre}': String(d.pn ?? '').trim().split(/\s+/)[0] ?? '', '{paciente}': nombre, '{titulo}': T.titulo, '{numero}': String(d.numero_indicacion ?? ''),

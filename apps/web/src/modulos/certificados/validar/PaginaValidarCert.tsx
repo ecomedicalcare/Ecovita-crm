@@ -1,11 +1,12 @@
 import { useEffect, useMemo, useState } from 'react';
-import { useSearchParams } from 'react-router-dom';
+import { useNavigate } from 'react-router-dom';
 import qrcode from 'qrcode-generator';
 import type { PdfCert } from '@ecovita/shared';
-import { Icono, toast } from '@/kit';
+import { Icono } from '@/kit';
 import { Button } from '@/components/ui/button';
 import { Aviso } from '@/components/ecognia/Bloques';
 import { CargandoValidacion, ErrorValidacion, PaginaValidacion } from '@/components/ecognia/Validacion';
+import { falloPdf, PaseDescarga } from '@/components/ecognia/ValidacionPase';
 import { api, ErrorApi } from '@/lib/api';
 import { escribirDoc } from '@/lib/ventanaDoc';
 import { urlValidarCert } from '../pdf/hoja';
@@ -16,16 +17,17 @@ import { Tarjeta } from './Tarjeta';
 import type { CentroVal, ValCert } from './tipos';
 
 /**
- * Validación pública del certificado por QR (?token=) o código corto (?codigo=), sin sesión: estado, datos parciales,
- * ver / descargar / compartir mientras esté vigente, QR, código corto y la comprobación del hash SHA-256 del PDF hecha
- * en el navegador (el archivo no se sube). Piezas comunes en components/ecognia/Validacion (ronda id-6).
+ * Validación pública del certificado, sin sesión (qr-1): /validar/CE-<token del QR o código corto>. Estado, paciente
+ * enmascarado (sin signos vitales), compartir, QR, código corto y la comprobación del hash SHA-256 del PDF hecha en el
+ * navegador (el archivo no se sube). Ver y descargar, solo con el pase del paciente (fecha de nacimiento). Piezas comunes
+ * en components/ecognia/Validacion (ronda id-6).
  */
 const B = '/api/publico/certificado';
 const dos = (n: number) => String(n).padStart(2, '0');
 
-export default function PaginaValidarCert() {
-  const [sp, setSp] = useSearchParams();
-  const token = sp.get('token') ?? '', codigo = sp.get('codigo') ?? '';
+export default function PaginaValidarCert({ token: t0 }: { token: string }) {
+  const ir = useNavigate(), [pase, setPase] = useState(''), [fallo, setFallo] = useState('');
+  const token = /^[a-f0-9]{32}$/i.test(t0) ? t0.toLowerCase() : '', codigo = token ? '' : t0;
   const [c, setC] = useState<ValCert | null>(null);
   const [centro, setCentro] = useState<CentroVal | null>(null);
   const [err, setErr] = useState<{ msg: string; bloqueado: boolean } | null>(null);
@@ -35,13 +37,14 @@ export default function PaginaValidarCert() {
     api<ValCert>(`${B}?${token ? `token=${encodeURIComponent(token)}` : `codigo=${encodeURIComponent(codigo)}`}`, { cache: 'no-store' }).then(setC)
       .catch((e) => setErr({ msg: e instanceof ErrorApi ? e.message : 'No se pudo verificar el certificado.', bloqueado: e instanceof ErrorApi && e.status === 429 }));
   }, [token, codigo]);
-  const pdf = () => api<PdfCert>(`${B}?token=${encodeURIComponent(c!.token)}&pdf=1`, { cache: 'no-store' });
+  const pdf = () => api<PdfCert>(`${B}?token=${encodeURIComponent(c!.token)}&pdf=1&pase=${encodeURIComponent(pase)}`, { cache: 'no-store' });
   const ver = async (imprimir: boolean) => {
-    const w = window.open('', '_blank'); if (!w) return;
+    const w = window.open('', '_blank');
+    if (!w) { setFallo('El navegador bloqueó la ventana. Permita las ventanas emergentes para este sitio.'); return; }
+    setFallo('');
     try { const d = await pdf(); escribirDoc(w, await docCert([d]), { imprimir }); }
-    catch { w.close(); }
+    catch (e) { w.close(); setFallo(falloPdf(e, setPase)); }
   };
-  useEffect(() => { if (c?.estado === 'activo' && sp.get('descargar') === '1') void pdf().then(async (d) => { escribirDoc(window, await docCert([d])); }).catch((e: Error) => toast('error', `No se pudo abrir el PDF: ${e.message}`)); }, [c]); // eslint-disable-line react-hooks/exhaustive-deps
   const url = c ? urlValidarCert(c.token) : '';
   const qr = useMemo(() => { if (!url) return ''; const q = qrcode(0, 'H'); q.addData(url); q.make(); return q.createSvgTag({ cellSize: 4, margin: 0, scalable: true }).replace(/fill="#000000"/g, 'fill="#1e293b"'); }, [url]);
   const ce = c?.centro ?? centro, ahora = new Date();
@@ -52,17 +55,18 @@ export default function PaginaValidarCert() {
         {ce?.telefono && <p className="m-0">Para consultas sobre este certificado, llama al centro médico: {ce.telefono}</p>}
       </>}>
       {err ? <ErrorValidacion titulo="No se pudo verificar el certificado" mensaje={err.msg} bloqueado={err.bloqueado} ayuda="Si cree que es un error, comuníquese con el centro médico que emitió el certificado.">
-        {!err.bloqueado && <FormCodigo inicial={codigo} enviar={(x) => setSp({ codigo: x })} />}
+        {!err.bloqueado && <FormCodigo inicial={codigo} enviar={(x) => void ir(`/validar/CE-${encodeURIComponent(x)}`)} />}
       </ErrorValidacion> : !c ? <CargandoValidacion /> : <>
-        <Tarjeta c={c} />
+        <Tarjeta c={c}>{c.estado === 'activo' && !pase && <PaseDescarga codigo={`CE-${c.token}`} que="el certificado" onPase={setPase} />}</Tarjeta>
         {c.estado === 'activo' ? <div className="grid gap-2">
           <div className="flex flex-wrap justify-center gap-2 *:max-sm:flex-1 *:max-sm:basis-full">
-            <Button size="lg" onClick={() => void ver(false)}><Icono n="eye" /> Ver certificado</Button>
-            <Button size="lg" variant="outline" onClick={() => void ver(true)}><Icono n="download" /> Descargar PDF</Button>
+            {pase && <><Button size="lg" onClick={() => void ver(false)}><Icono n="eye" /> Ver certificado</Button>
+              <Button size="lg" variant="outline" onClick={() => void ver(true)}><Icono n="download" /> Descargar PDF</Button></>}
             <Button size="lg" variant="outline" className="text-foreground" asChild>
               <a href={`https://wa.me/?text=${encodeURIComponent(`Certificado médico ${c.numero}, verifícalo aquí: ${url}`)}`} target="_blank" rel="noopener noreferrer"><Icono n="message-circle" /> Compartir por WhatsApp</a>
             </Button>
           </div>
+          {fallo && <Aviso tono="peligro" icono="circle-x">{fallo}</Aviso>}
           {c.fecha_vencimiento && <p className="m-0 text-center text-xs text-muted-foreground">Disponible hasta el {dmy(c.fecha_vencimiento)}</p>}
         </div> : c.estado === 'vencido' && <Aviso tono="aviso" icono="lock">La descarga pública de este certificado está deshabilitada porque superó su vigencia.</Aviso>}
         {c.estado === 'activo' && <QrYHash qr={qr} url={url} codigo={c.codigo_corto} hash={c.hash} />}

@@ -5,7 +5,7 @@ import { Button } from '@/components/ui/button';
 import { Aviso } from '@/components/ecognia/Bloques';
 import { EtiquetaValidacion, SeccionValidacion } from '@/components/ecognia/Validacion';
 import { cn } from '@/lib/utils';
-import { urlImagen } from '../pdf/publico';
+import { urlImagen, type AccesoPacs } from '../pdf/publico';
 
 /**
  * Imágenes del estudio en la verificación pública: collages y placas con su vencimiento; ampliar con flechas, teclado y
@@ -13,7 +13,7 @@ import { urlImagen } from '../pdf/publico';
  */
 const REDONDO = 'grid size-11 place-items-center rounded-full bg-white/15 text-white hover:bg-white/25 focus-visible:ring-3 focus-visible:ring-white/60 outline-none';
 
-export function Imagenes({ token, v, avisar }: { token: string; v: ValidarPacs; avisar: (m: string) => void }) {
+export function Imagenes({ token, v, avisar }: { token: AccesoPacs; v: ValidarPacs; avisar: (m: string) => void }) {
   const [i, setI] = useState<number | null>(null), [zip, setZip] = useState(false), lista = v.imagenes;
   const mover = (d: number) => setI((x) => (x === null ? x : (x + d + lista.length) % lista.length));
   useEffect(() => {

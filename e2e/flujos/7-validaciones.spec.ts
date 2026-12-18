@@ -46,6 +46,29 @@ test.describe('validaciones públicas', () => {
     await expect(page.getByRole('heading', { level: 1, name: 'No se pudo verificar el certificado' })).toBeVisible();
     await page.getByLabel('¿Tiene el código corto del certificado?').fill('a3f7k9m');
     await page.getByRole('button', { name: 'Verificar' }).click();
-    await expect(page).toHaveURL(/codigo=A3F7K9M/);
+    await expect(page).toHaveURL(/\/validar\/CE-A3F7K9M$/);
+  });
+
+  test('qr-1: los QR ya impresos con la dirección vieja llevan a /validar/:codigo', async ({ page }) => {
+    await simular(page, true);
+    await page.goto('/validar/indicacion?token=0123456789abcdef0123456789abcdef');
+    await expect(page).toHaveURL(/\/validar\/IN-0123456789abcdef0123456789abcdef$/);
+    await expect(page.getByRole('heading', { level: 1, name: 'Documento válido' })).toBeVisible();
+    await page.goto('/validar/medico-legal?c=DL-2026-000099&h=ABC123');
+    await expect(page).toHaveURL(/\/validar\/ML-DL-2026-000099~ABC123$/);
+    await page.goto('/validar/XX-123');
+    await expect(page.getByRole('heading', { level: 1, name: 'Código no válido' })).toBeVisible();
+  });
+
+  test('qr-1: sin contenido clínico; el paciente confirma su fecha de nacimiento para descargar', async ({ page }) => {
+    await simular(page, true);
+    await page.goto(RUTAS.indicacion);
+    await expect(page.getByText('J. P.', { exact: true })).toBeVisible();
+    await expect(page.getByText('Paracetamol')).toHaveCount(0);
+    await expect(page.getByRole('button', { name: 'Ver e imprimir el documento' })).toHaveCount(0);
+    await expect(page.getByRole('heading', { name: '¿Es usted el paciente?' })).toBeVisible();
+    await page.route('**/api/publico/pase', (r) => r.fulfill({ status: 403, json: { error: 'La fecha de nacimiento no coincide con la del documento.' } }));
+    await page.getByRole('button', { name: 'Confirmar' }).click();
+    await expect(page.getByText('Elija su fecha de nacimiento.')).toBeVisible();
   });
 });

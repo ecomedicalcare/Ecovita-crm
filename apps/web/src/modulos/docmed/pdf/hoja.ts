@@ -1,3 +1,4 @@
+import { rutaValidar } from '@ecovita/shared';
 import qrcode from 'qrcode-generator';
 import type { PdfDoc } from '@ecovita/shared';
 import { urlArchivo } from '@/lib/archivos';
@@ -9,7 +10,7 @@ import { C, PAPEL, cuerpoHtml, e, medidas } from './cuerpo';
  * marca de agua con el logo, «ANULADA» cruzado y @page al tamaño exacto. «Guardar como PDF» da el mismo documento.
  * El QR se dibuja aquí (sin servicios externos) y lleva a la validación pública de Ecognia.
  */
-export const urlValidar = (token: string) => `${location.origin}/validar/indicacion?token=${token}`;
+export const urlValidar = (token: string) => `${location.origin}${rutaValidar('indicacion', token)}`;
 
 function pieHtml(d: PdfDoc, k: number) {
   const { pt, mm } = medidas(k);

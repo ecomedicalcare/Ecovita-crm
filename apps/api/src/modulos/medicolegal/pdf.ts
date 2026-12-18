@@ -23,7 +23,7 @@ export async function pdfDatos(id: number, origen: string): Promise<PdfDl> {
   const codigo = codigoDoc(numDoc(d), d.ftxt), huella = huellaCorta(d);
   let pok: unknown = null; try { pok = JSON.parse(s(d.puntos_confirmados) || 'null'); } catch { pok = null; }
   return {
-    id, codigo, huella, hash: s(d.hash_integridad).toLowerCase(), verificar_url: urlVerificar(origen, codigo, huella), estado: s(d.estado_ef) as PdfDl['estado'],
+    id, codigo, huella, hash: s(d.hash_integridad).toLowerCase(), verificar_url: await urlVerificar(origen, id), estado: s(d.estado_ef) as PdfDl['estado'],
     tipo_doc: s(d.tipo_doc), descripcion: s(d.tdesc), fecha: s(d.ftxt), snapshot: sanear(snap) /* saneado al mostrar (R-03); la huella usa lo guardado */, procedimiento: s(d.procedimiento).trim(),
     ip: s(d.ip_firmante), modo_firma: s(d.modo_firma), lectura_seg: Number(d.lectura_seg) || 0,
     paciente: { nombre: `${s(d.pn)} ${s(d.pa)}`.trim(), cedula: s(d.pced).trim(), edad: n(d.edad), sexo: s(d.ps), fnac: (d.pfn as string) ?? null },

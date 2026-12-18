@@ -48,7 +48,7 @@ export interface PdfDl {
 }
 export interface VerificacionDl {
   resultado: 'valido' | 'anulado' | 'revocado' | 'alterado' | 'invalido'; clinica: string;
-  doc: { tipo: string; codigo: string; paciente: string; procedimiento: string; medico: string; representante: boolean; fecha: string | null;
+  doc: { tipo: string; codigo: string; paciente: string; medico: string; representante: boolean; fecha: string | null;
     revocado: string | null; estado: string; sha: string } | null;
 }
 /** Pantalla de ver y firmar. */

@@ -1,5 +1,4 @@
 import { useEffect, useState } from 'react';
-import { useSearchParams } from 'react-router-dom';
 import type { VerificacionDl } from '@ecovita/shared';
 import {
   CargandoValidacion, DatoValidacion, DatosValidacion, ErrorValidacion, EstadoValidacion, EtiquetaValidacion, IdValidacion,
@@ -21,15 +20,19 @@ const VISTA: Record<VerificacionDl['resultado'], [TonoValidacion, string, string
 };
 const fh = (f: string | null) => (f ? `${f.slice(8, 10)}/${f.slice(5, 7)}/${f.slice(0, 4)}${f.length > 11 ? ` ${f.slice(11, 16)}` : ''}` : '—');
 
-export default function PaginaValidarDl() {
-  const [sp] = useSearchParams();
+/**
+ * token: viene de /validar/ML-<token> (qr-1): el código opaco del QR nuevo, o «DL-…~HUELLA» del QR viejo
+ * (/validar/medico-legal?c=&h= lleva aquí).
+ */
+export default function PaginaValidarDl({ token }: { token: string }) {
+  const [c, h = ''] = token.split('~');
   const [r, setR] = useState<VerificacionDl | null>(null), [err, setErr] = useState('');
   useEffect(() => {
     const m = document.createElement('meta'); m.name = 'robots'; m.content = 'noindex,nofollow'; document.head.appendChild(m);
-    api<VerificacionDl>(`/api/publico/medico-legal?c=${encodeURIComponent(sp.get('c') ?? '')}&h=${encodeURIComponent(sp.get('h') ?? '')}`)
+    api<VerificacionDl>(`/api/publico/medico-legal?c=${encodeURIComponent(c ?? '')}&h=${encodeURIComponent(h)}`)
       .then(setR).catch((e: Error) => setErr(e.message));
     return () => m.remove();
-  }, [sp]);
+  }, [c, h]);
   const centro = r ? { nombre: r.clinica } : null, d = r?.doc;
   const [tono, ico, t, txt] = VISTA[r?.resultado ?? 'invalido'] ?? VISTA.invalido;
   return (
@@ -42,7 +45,6 @@ export default function PaginaValidarDl() {
             <SeccionValidacion icono="file-text" titulo="Documento">
               <DatosValidacion>
                 <DatoValidacion et="Paciente">{d.paciente}</DatoValidacion>
-                {d.procedimiento && <DatoValidacion et="Procedimiento">{d.procedimiento}</DatoValidacion>}
                 {d.medico && <DatoValidacion et="Médico">{d.medico}</DatoValidacion>}
                 {d.representante && <DatoValidacion et="Firmó">Representante legal</DatoValidacion>}
                 <DatoValidacion et="Fecha de firma">{fh(d.fecha)}</DatoValidacion>

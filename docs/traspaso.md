@@ -210,7 +210,15 @@ tokens releídos) gasta mucho más que el trabajo nuevo. Reglas:
 
 ## 6. Dónde quedamos (18-dic-2026)
 
-> **doc-5c · Correos de PACS y Evaluaciones (18-dic, en `modulo/doc-5c`).** Plantillas › Correos suma **PACS** (Informe
+> **qr-1 · Validación pública única (18-dic, en `modulo/qr-1`; Q1–Q6 de Carlos).** Una sola dirección
+> `/validar/:codigo` con el tipo delante del token (IN-, CE-, EV-, PA-, RS-, ML-; `packages/shared/src/validacion.ts`);
+> las direcciones viejas de los QR ya impresos redirigen. Sin contenido clínico: paciente con iniciales y últimos 4 del
+> documento, sin texto, medicamentos, signos vitales ni procedimiento. El PDF y las imágenes de PACS solo con
+> «¿Es usted el paciente?» (fecha de nacimiento → pase de 30 min, `POST /api/publico/pase`, 5 intentos); lo reemplaza la
+> clave del portal en qr-2. Mismo límite (20/10 min) y bitácora `seguridad.validaciones` en todas (`lib/validacion.ts`),
+> también en la factura. PACS muestra «Anulado». Médico-legal con código opaco (`token_pub`). **Migración 127.** Sigue qr-2.
+>
+> **doc-5c · Correos de PACS y Evaluaciones (18-dic, fusionado #480).** Plantillas › Correos suma **PACS** (Informe
 > listo y Varios informes; `puede_cfg_pacs`) y **Evaluaciones** (`puede_cfg_evaluaciones`). La ventana «Enviar al
 > paciente» de los dos abre con el texto de la plantilla publicada ya lleno: si no se toca sale su diseño, si se cambia
 > sale lo escrito con el mismo diseño (`correos-motor/modal.ts`). En PACS los enlaces de verificación van fijos debajo del
@@ -943,7 +951,7 @@ abiertos, y continúa donde quedó». Con eso basta: la rama y el PR guardan el 
   El editor pesa 155 KB gzip aparte (el inicio sigue en 296 KB). Pendiente para doc-2: partir solo en hojas cuando el
   texto no cabe (hoy se usa «Salto de página»), logo y firma reales, y pasar Certificados al motor. doc-1 fusionado (#476). **doc-2 hecho** en `modulo/doc-2` (PR con fusión
   automática): F1–F6 y los cambios del 18-dic (`docs/propuesta-doc2.md` §Hecho); migración **125**, la siguiente es la
-  **126**. doc-5a (#478) y doc-5b (#479) fusionados; **doc-5c** en PR (`modulo/doc-5c`). Sigue **qr-1**.
+  **126**. doc-5a (#478), doc-5b (#479) y doc-5c (#480) fusionados; **qr-1** en PR (`modulo/qr-1`, migración 127). Sigue **qr-2**.
 - **Para la otra cuenta (17-dic, esta cuenta la deja libre):** no hay ramas ni PR abiertos de esta cuenta; `main` tiene
   todo hasta hon-4c1 (#466). Toca **hon-4c2** (ver «Dónde quedamos»): rama nueva `modulo/hon-4c2` desde `main`.
   Esperan respuesta de Carlos (no tocar sin su visto bueno):
