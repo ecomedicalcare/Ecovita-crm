@@ -208,7 +208,13 @@ tokens releídos) gasta mucho más que el trabajo nuevo. Reglas:
    `apps/api/.env.local` a `deploy/sitio/.env.production` y `PORT=4100 node deploy/sitio/server.js`.
 6. Pruebas visuales con Playwright (`tools/qa-responsive.cjs`, capturas a 240/280/320/375/768/1024/1440 px).
 
-## 6. Dónde quedamos (17-dic-2026)
+## 6. Dónde quedamos (18-dic-2026)
+
+> **Nómina COMPLETA (hon-4c2, 18-dic).** hon-4c2a (#471) y hon-4c2b (rama `modulo/hon-4c2b`): agentes de cierre sobre toda
+> Nómina y todo lo que Carlos aprobó («Apruebo lo recomendado»): espaciado, BTN-003 (foco del `Panel` del kit, afecta a
+> todos los módulos), BTN-005…008 y CON-007/008/009/012. Sin migración nueva (la siguiente sigue siendo la **124**).
+> Detalle en `docs/modulos/nomina.md` (sección hon-4c2). **Sigue pacs-ag1** → pacs-m1 → pacs-r1 → pacs-r2 → pacs-m2 →
+> plan de equipos (espera D1–D8).
 
 > **Honorarios médicos hon-1 … hon-4c1 (17-dic): fusionados en `main`** (último: #466). Migraciones hasta la **123** (la
 > siguiente es la 124). Todo el detalle en `docs/modulos/nomina.md` (secciones hon-*) y en `docs/propuesta-hon4.md`.
@@ -893,18 +899,11 @@ Para retomar, decirle a la IA: «lee `docs/traspaso.md`, revisa `git log` de `ma
 abiertos, y continúa donde quedó». Con eso basta: la rama y el PR guardan el código; este archivo, el contexto.
 
 ### En curso
-- **hon-4c2 cierre de Nómina (17-dic, esta cuenta):** Carlos eligió hon-4c2. Rama `modulo/hon-4c2`. hon-4c2a: `probador-botones`,
-  `auditor-contratos`, `guardian-espaciado` y `escritor-pruebas-modulo` sobre toda Nómina (incluye ponche y honorarios); arreglos de lógica
-  con `reparador-funciones`; lo que cambie a la vista se le muestra a Carlos. hon-4c2b: aplicar lo aprobado y ficha «completo».
-  **18-dic:** los 4 agentes terminaron (informes `docs/auditoria/hon-4c2-*.md`). Arreglado con prueba: BTN-001 (regalía y
-  bonificación daban 500 por el `ON CONFLICT` distinto del índice de la 109), BTN-002 (eliminar empleado con historia → 409),
-  BTN-004, CON-001…006, 010 y 011. Pruebas nuevas de toda Nómina (vitest y `e2e/flujos/15-honorarios`). Esperan a Carlos: los
-  hallazgos de espaciado (ESP-hon4c2-001…007), BTN-003 (foco del `Panel` del kit), BTN-005…008 y CON-007/008/009/012.
+- **hon-4c2b (18-dic, esta cuenta):** rama `modulo/hon-4c2b`, PR con fusión automática; al fusionar, Nómina queda
+  completa y esta entrada se borra. Sigue pacs-ag1.
 - **Para la otra cuenta (17-dic, esta cuenta la deja libre):** no hay ramas ni PR abiertos de esta cuenta; `main` tiene
   todo hasta hon-4c1 (#466). Toca **hon-4c2** (ver «Dónde quedamos»): rama nueva `modulo/hon-4c2` desde `main`.
   Esperan respuesta de Carlos (no tocar sin su visto bueno):
-  - **ESP-1 de hon-4c1:** relleno `p-6 max-sm:p-4` en escritorio para `nomina/honorarios/ReportesHonorarios.tsx` y
-    `nomina/reportes/TablaCosto.tsx` a la vez (hoy `p-4`, la regla T2 pide 24 px).
   - Plan PACS D1–D8, espaciado del kit K-1…K-4, puntos abiertos de pon-4a y el `gap` global de `.ck-apilado`.
   - Lo que Carlos debe configurar: claves de Turnstile y HTTPS (reserva en línea), correo de salida y correos de los
     médicos (envíos), cuenta «ISR retenido» en Compras (pago del IR-17).
