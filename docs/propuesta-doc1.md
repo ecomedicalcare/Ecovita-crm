@@ -1,6 +1,7 @@
 # Propuesta doc-1 · Motor de documentos por bloques (18-dic-2026)
 
 > Plan: `docs/plan-documentos-acceso.md` §4 (D3 TipTap aprobado). **APROBADO** (Carlos, 18-dic-2026: «Apruebo lo recomendado», E1–E5).
+> **Hecho (18-dic-2026)** en `modulo/doc-1`: ver «En curso» del traspaso.
 > doc-1 no cambia ninguna pantalla que ya se usa: deja el motor listo y lo prueba con un certificado. Certificados pasa
 > a él en doc-2.
 

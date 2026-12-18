@@ -75,7 +75,7 @@ function Editor({ fila }: { fila: PlantillaDocFila | null }) {
           <Suspense fallback={ESPERA}><EditorDocumento key={version} valor={pl} onCambio={cambiar} /></Suspense>
         </section>
         <section className="ck-card flex min-w-0 flex-col gap-4 p-6 max-sm:p-4" aria-label="Vista previa">
-          <div className="flex flex-col gap-1">
+          <div className="flex flex-col gap-2">
             <h3 className="m-0 text-sm font-semibold">Vista previa</h3>
             <p className="m-0 text-sm text-muted-foreground">Con datos ficticios. Es el mismo dibujo que sale en el PDF y en el correo.</p>
           </div>

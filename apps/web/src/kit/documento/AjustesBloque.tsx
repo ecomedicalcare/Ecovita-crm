@@ -22,7 +22,7 @@ export function AjustesBloque({ editor }: { editor: Editor }) {
   const poner = (attrs: Record<string, unknown>) => editor.chain().focus().updateAttributes(n.tipo, attrs).run();
   const paso = (campo: string, d: number, min: number, max: number) => poner({ [campo]: Math.min(max, Math.max(min, Number(n.a[campo]) + d)) });
   return (
-    <div role="group" aria-label="Ajustes del bloque" className="flex flex-wrap items-center gap-2 rounded-md bg-muted/50 p-2 text-sm">
+    <div role="group" aria-label="Ajustes del bloque" className="flex flex-wrap items-center gap-2 rounded-lg bg-muted/50 p-2 text-sm">
       {n.tipo === 'imagenDoc' && <>
         <span className="font-medium">Ancho {String(n.a.ancho)} mm</span>
         <Boton variante="ghost" tamano="sm" aria-label="Más angosta" onClick={() => paso('ancho', -4, 5, 200)}>−</Boton>

@@ -47,8 +47,8 @@ const p = (contenido: EnLinea[], alin?: 'izq' | 'centro' | 'der' | 'just'): Bloq
 export function certificadoEjemplo(papel: 'carta' | 'media_carta' = 'carta'): PlantillaDoc {
   const media = papel === 'media_carta';
   return {
-    pagina: { ...PAGINA_DOC_BASE, papel, orientacion: media ? 'horizontal' : 'vertical', altoEncabezado: media ? 24 : 32, altoPie: media ? 14 : 18,
-      margenes: media ? { sup: 10, inf: 10, izq: 16, der: 16 } : PAGINA_DOC_BASE.margenes, tamano: media ? 10 : 11 },
+    pagina: { ...PAGINA_DOC_BASE, papel, orientacion: media ? 'horizontal' : 'vertical', altoEncabezado: media ? 24 : 32, altoPie: media ? 10 : 18,
+      margenes: media ? { sup: 8, inf: 8, izq: 16, der: 16 } : PAGINA_DOC_BASE.margenes, tamano: media ? 10 : 11 },
     encabezado: [
       { tipo: 'columnas', columnas: [
         [{ tipo: 'imagen', fuente: 'logo', ancho: media ? 28 : 36, alin: 'izq' }],
@@ -63,8 +63,8 @@ export function certificadoEjemplo(papel: 'carta' | 'media_carta' = 'carta'): Pl
         dato('paciente.cedula'), tx(', de '), dato('paciente.edad'), tx(', fue evaluado(a) en esta consulta y presenta '), dato('documento.diagnostico', true),
         tx(', por lo que se le indica reposo de '), dato('documento.reposo_dias', true), tx(' días, desde el '), dato('documento.fecha_inicio'), tx(' hasta el '), dato('documento.fecha_fin'), tx('.')], 'just'),
       p([tx('Se expide a solicitud de la parte interesada, en Santo Domingo, el '), dato('documento.fecha'), tx('.')], 'just'),
-      { tipo: 'espacio', alto: media ? 8 : 18 },
-      { tipo: 'imagen', fuente: 'firma', ancho: media ? 34 : 44, alin: 'centro' },
+      { tipo: 'espacio', alto: media ? 1 : 18 },
+      { tipo: 'imagen', fuente: 'firma', ancho: media ? 26 : 44, alin: 'centro' },
       { tipo: 'linea', estilo: 'puntos' },
       p([dato('medico.nombre', true)], 'centro'),
       p([dato('medico.especialidad'), tx(' · Exequátur '), dato('medico.exequatur')], 'centro'),
