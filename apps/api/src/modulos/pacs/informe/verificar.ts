@@ -1,6 +1,6 @@
 import { exigirEntregaPublica } from '../../clinico/barrera';
 import type { PdfCtxPacs, ValidarPacs } from '@ecovita/shared';
-import { sel, uno } from '@/lib/pg';
+import { ej, sel, tx, uno } from '@/lib/pg';
 import { permitir } from '@/lib/limites';
 import { exigirPase, mascaraDoc, mascaraNombre } from '@/lib/validacion';
 import { leerArchivo, responderArchivo } from '@/lib/archivos';
@@ -68,7 +68,20 @@ export async function docPublico(token: string, ip: string, pase: string | null)
   if (!firmado) throw err('El informe todavía no está firmado.', 403, 'sin_firmar');
   if (!vigente) throw err(`Este informe superó su vigencia de ${await vigenciaMeses()} meses. Solicita un informe actualizado al centro.`, 410, 'vencido');
   await exigirEntregaPublica(Number(r.orden) || null, !!r.entregado); // fin-13d (H16)
+  if (!r.entregado) await marcarEntregado(Number(r.eid));
   return pdfCtxPacs(r.eid, 0);
+}
+
+/**
+ * qr-2b (V4): la primera vez que el paciente baja su informe (portal o validación), el estudio queda «Entregado» con su
+ * registro en las entregas, igual que un envío del personal (sin usuario: lo bajó el paciente).
+ */
+async function marcarEntregado(eid: number) {
+  await tx(async (c) => {
+    const n = await ej(`INSERT INTO pacs.entregas (estudio_id, metodo, destino, creado_en)
+      SELECT :e, 'portal', 'Descarga del paciente', now() WHERE NOT EXISTS (SELECT 1 FROM pacs.entregas WHERE estudio_id = :e AND deleted_at IS NULL)`, { e: eid }, c);
+    if (n) await ej(`UPDATE pacs.estudios SET estado = 'entregado', fecha_entrega = now() WHERE id = :e AND estado NOT IN ('entregado', 'cancelado')`, { e: eid }, c);
+  });
 }
 
 /** Una imagen del estudio por el QR: informe firmado y vigente, imágenes sin vencer y archivo de ese estudio. */

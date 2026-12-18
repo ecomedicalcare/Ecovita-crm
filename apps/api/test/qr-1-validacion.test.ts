@@ -32,15 +32,20 @@ describe('qr-1 · pase de descarga', () => {
     expect(() => exigirPase('indicacion', tok, null)).toThrow();
   });
   it('entrega el pase solo con la fecha de nacimiento correcta', async () => {
-    filas.push({ f: '1990-05-04' });
+    // qr-2b: antes de la fecha se consulta si la visita tiene ticket (V6); aquí no lo tiene
+    filas.push({ si: false }, { f: '1990-05-04' });
     await expect(pedirPase({ codigo: `IN-${tok}`, nacimiento: '1990-05-05' }, '203.0.113.4')).rejects.toMatchObject({ status: 403 });
-    filas.push({ f: '1990-05-04' });
+    filas.push({ si: false }, { f: '1990-05-04' });
     const r = await pedirPase({ codigo: `IN-${tok}`, nacimiento: '1990-05-04' }, '203.0.113.4');
     expect(() => exigirPase('indicacion', tok, r.pase)).not.toThrow();
   });
   it('sin fecha de nacimiento en la ficha no se descarga; tipos sin descarga se rechazan', async () => {
-    filas.push({ f: null });
+    filas.push({ si: false }, { f: null });
     await expect(pedirPase({ codigo: `PA-${tok}`, nacimiento: '1990-05-04' }, 'x')).rejects.toMatchObject({ status: 409 });
     await expect(pedirPase({ codigo: `EV-${tok}`, nacimiento: '1990-05-04' }, 'x')).rejects.toMatchObject({ status: 400 });
+  });
+  it('qr-2b (V6): si la visita del documento tiene ticket, se descarga en el portal y no aquí', async () => {
+    filas.push({ si: true });
+    await expect(pedirPase({ codigo: `IN-${tok}`, nacimiento: '1990-05-04' }, 'x')).rejects.toMatchObject({ status: 409, codigo: 'portal' });
   });
 });

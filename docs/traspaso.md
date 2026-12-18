@@ -210,6 +210,16 @@ tokens releídos) gasta mucho más que el trabajo nuevo. Reglas:
 
 ## 6. Dónde quedamos (18-dic-2026)
 
+> **qr-2b · Portal del paciente (18-dic, en `modulo/qr-2b`, sobre qr-2a; V3, V4 y V6).** `/portal/V-…#k=CLAVE` (o
+> `/portal` a mano): número de visita + clave + fecha de nacimiento, 5 intentos fallidos cada 10 minutos por conexión y
+> por visita, sesión firmada de 30 minutos (reimprimir el ticket la cierra; en sessionStorage, sin datos del paciente).
+> Lista los documentos de la visita con su estado; los listos abren su página de `/validar` con un pase en el fragmento
+> (`#pase=`), así la descarga, la bitácora y la retención por cobro (fin-13) son las mismas de qr-1. La evaluación médica
+> dice «Se entrega en el centro médico». La primera descarga del informe de PACS deja el estudio «Entregado» (entrega
+> `portal`). V6: si la visita del documento ya tiene ticket, /validar muestra «Ir al portal del paciente» en vez de la
+> fecha de nacimiento (`GET /api/publico/pase?codigo=`). API `POST /api/publico/portal` (`modulos/visitas/portal.ts`);
+> web `modulos/portal`. Sin migración nueva. qr-2a (#482) y qr-2b se fusionan juntos. Sigue doc-3/doc-4.
+>
 > **qr-2a · Ticket de acceso de la visita (18-dic, en `modulo/qr-2a`; V1–V6 de Carlos).** La visita es el paciente en un
 > día (la cita la ancla) y reúne recetas, órdenes, certificados, evaluaciones y estudios de PACS de ese día
 > (`documentos.visitas`, número `V-AAAA-NNNNNN`). El «Recibo QR» pasa a **Ticket de acceso**: documentos de la visita con
@@ -962,7 +972,7 @@ abiertos, y continúa donde quedó». Con eso basta: la rama y el PR guardan el 
   El editor pesa 155 KB gzip aparte (el inicio sigue en 296 KB). Pendiente para doc-2: partir solo en hojas cuando el
   texto no cabe (hoy se usa «Salto de página»), logo y firma reales, y pasar Certificados al motor. doc-1 fusionado (#476). **doc-2 hecho** en `modulo/doc-2` (PR con fusión
   automática): F1–F6 y los cambios del 18-dic (`docs/propuesta-doc2.md` §Hecho); migración **125**, la siguiente es la
-  **126**. doc-5a (#478), doc-5b (#479) y doc-5c (#480) fusionados; qr-1 fusionado (#481); **qr-2a** en PR (`modulo/qr-2a`, migración 128). Sigue **qr-2b** (portal).
+  **126**. doc-5a (#478), doc-5b (#479) y doc-5c (#480) fusionados; qr-1 fusionado (#481); **qr-2a** en PR #482 (borrador, sin fusión automática) y **qr-2b** en PR sobre él: se fusionan juntos cuando Carlos apruebe. Luego doc-3/doc-4.
 - **Para la otra cuenta (17-dic, esta cuenta la deja libre):** no hay ramas ni PR abiertos de esta cuenta; `main` tiene
   todo hasta hon-4c1 (#466). Toca **hon-4c2** (ver «Dónde quedamos»): rama nueva `modulo/hon-4c2` desde `main`.
   Esperan respuesta de Carlos (no tocar sin su visto bueno):

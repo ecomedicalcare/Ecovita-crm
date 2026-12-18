@@ -1,7 +1,7 @@
 import { rutaValidar } from '@ecovita/shared';
 import qrcode from 'qrcode-generator';
 import type { PdfDoc } from '@ecovita/shared';
-import { urlArchivo } from '@/lib/archivos';
+import { urlArchivo, urlLogoPublico } from '@/lib/archivos';
 import { C, PAPEL, cuerpoHtml, e, medidas } from './cuerpo';
 
 /**
@@ -47,7 +47,8 @@ export function documentoHtml(docs: PdfDoc[], publico = false) {
   const [[ancho, alto], , margen] = PAPEL[d0.cfg.formato];
   const hojas = docs.map((d) => {
     const [, k] = PAPEL[d.cfg.formato];
-    const logo = d.cfg.logo && d.centro.logo ? urlArchivo(d.centro.logo) : null;
+    // qr-2b (BTN-1): en la vía pública (validación y portal) el logo sale por /api/publico/logo, sin sesión del CRM
+    const logo = d.cfg.logo && d.centro.logo ? (publico ? urlLogoPublico(d.centro.logo) : urlArchivo(d.centro.logo)) : null;
     return `<div class="hoja">${logo && d.cfg.marca_agua ? `<img class="agua" src="${e(logo)}" alt="" style="width:${Math.round(120 * k)}mm;opacity:${d.cfg.marca_alpha}">` : ''}
 ${d.estado === 'anulada' ? '<div class="anulada">ANULADA</div>' : ''}<div class="cuerpo">${cuerpoHtml(d, logo)}</div><div class="pie">${pieHtml(d, k)}</div></div>`;
   }).join('');

@@ -37,6 +37,7 @@ const PaginaHonorario = lazy(() => import('@/modulos/nomina/honorarios/PaginaHon
 /** Verificación pública del QR de los documentos médico-legales. */
 const PaginaValidarCodigo = lazy(() => import('@/modulos/validar/PaginaValidarCodigo'));
 const RedirigirValidar = lazy(() => import('@/modulos/validar/PaginaValidarCodigo').then((m) => ({ default: m.RedirigirValidar })));
+const PaginaPortal = lazy(() => import('@/modulos/portal/PaginaPortal'));
 const PaginaValidarFactura = lazy(() => import('@/modulos/ventas/validar/PaginaValidarFactura'));
 /** Centro legal público (sl-3): sin sesión. */
 const PaginaLegal = lazy(() => import('@/modulos/legal/PaginaLegal'));
@@ -69,6 +70,9 @@ const router = createBrowserRouter(
       <Route key={t} path={`/validar/${t}`} element={<Suspense fallback={null}><RedirigirValidar tipo={t} /></Suspense>} />)}
     <Route path="/validar/:codigo" element={<Suspense fallback={null}><PaginaValidarCodigo /></Suspense>} />
     <Route path="/validar/factura" element={<Suspense fallback={null}><PaginaValidarFactura /></Suspense>} />
+    {/* qr-2b: portal del paciente desde el QR del ticket de acceso (/portal/V-…#k=CLAVE) o a mano (/portal) */}
+    <Route path="/portal" element={<Suspense fallback={null}><PaginaPortal /></Suspense>} />
+    <Route path="/portal/:numero" element={<Suspense fallback={null}><PaginaPortal /></Suspense>} />
     <Route path="/reservar" element={<Suspense fallback={null}><PaginaReservar /></Suspense>} />
     <Route path="/mi-cita" element={<Suspense fallback={null}><PaginaMiCita /></Suspense>} />
     <Route path="/volante" element={<Suspense fallback={null}><PaginaVolante /></Suspense>} />

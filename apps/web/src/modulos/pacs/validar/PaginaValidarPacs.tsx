@@ -3,7 +3,7 @@ import { MODALIDAD_PACS, type ModalidadPacs, type ValidarPacs } from '@ecovita/s
 import { Icono } from '@/kit';
 import { Button } from '@/components/ui/button';
 import { Aviso } from '@/components/ecognia/Bloques';
-import { falloPdf, PaseDescarga } from '@/components/ecognia/ValidacionPase';
+import { falloPdf, PaseDescarga, usePase } from '@/components/ecognia/ValidacionPase';
 import {
   AnilloVigencia, CargandoValidacion, DatoValidacion, DatosValidacion, ErrorValidacion, EstadoValidacion, EtiquetaValidacion,
   FirmasValidacion, IdValidacion, NotaValidacion, PaginaValidacion, SeccionValidacion, TarjetaValidacion, type TonoValidacion,
@@ -26,7 +26,7 @@ const EST: Record<ValidarPacs['estado'], [TonoValidacion, string, string, string
 
 /** token: viene de /validar/PA-<token>. */
 export default function PaginaValidarPacs({ token: t0 }: { token: string }) {
-  const token = t0.trim().toLowerCase(), [pase, setPase] = useState('');
+  const token = t0.trim().toLowerCase(), [pase, setPase] = usePase();
   const [v, setV] = useState<ValidarPacs | null>(null), [err, setErr] = useState<{ msg: string; bloqueado: boolean } | null>(null), [ocupado, setOcupado] = useState(''), [fallo, setFallo] = useState('');
   useEffect(() => {
     if (!pase) setV(null); setErr(null);

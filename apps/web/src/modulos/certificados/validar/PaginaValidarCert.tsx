@@ -6,7 +6,7 @@ import { Icono } from '@/kit';
 import { Button } from '@/components/ui/button';
 import { Aviso } from '@/components/ecognia/Bloques';
 import { CargandoValidacion, ErrorValidacion, PaginaValidacion } from '@/components/ecognia/Validacion';
-import { falloPdf, PaseDescarga } from '@/components/ecognia/ValidacionPase';
+import { falloPdf, PaseDescarga, usePase } from '@/components/ecognia/ValidacionPase';
 import { api, ErrorApi } from '@/lib/api';
 import { escribirDoc } from '@/lib/ventanaDoc';
 import { urlValidarCert } from '../pdf/hoja';
@@ -26,7 +26,7 @@ const B = '/api/publico/certificado';
 const dos = (n: number) => String(n).padStart(2, '0');
 
 export default function PaginaValidarCert({ token: t0 }: { token: string }) {
-  const ir = useNavigate(), [pase, setPase] = useState(''), [fallo, setFallo] = useState('');
+  const ir = useNavigate(), [pase, setPase] = usePase(), [fallo, setFallo] = useState('');
   const token = /^[a-f0-9]{32}$/i.test(t0) ? t0.toLowerCase() : '', codigo = token ? '' : t0;
   const [c, setC] = useState<ValCert | null>(null);
   const [centro, setCentro] = useState<CentroVal | null>(null);

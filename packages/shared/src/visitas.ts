@@ -40,3 +40,28 @@ export interface DocVisita { tipo: 'indicacion' | 'certificado' | 'evaluacion' |
 export interface TicketAcceso extends ReciboDoc {
   acceso: { visita: string; clave: string; url: string; portal: string; docs: DocVisita[]; barras: string | null; whatsapp: { telefono: string; texto: string } | null };
 }
+
+/**
+ * qr-2b · Portal del paciente (V3–V4). El paciente entra con el número de la visita, la clave del ticket y su fecha de
+ * nacimiento; recibe una sesión de 30 minutos. Cada documento listo trae su ruta de /validar y un pase para descargarlo
+ * allí (la descarga y la bitácora son las mismas de la validación).
+ */
+export interface EntradaPortal { numero: string; clave: string; nacimiento: string }
+
+export interface DocPortal extends DocVisita {
+  /** Ruta /validar/… con el pase en el fragmento; null si todavía no se descarga. */
+  enlace: string | null;
+  /** Por qué no se descarga todavía (en proceso, retenido por cobro, se entrega en el centro). */
+  aviso: string | null;
+}
+
+export interface SesionPortal {
+  sesion: string;
+  vence: string;
+  visita: { numero: string; fecha: string; paciente: string; clave_vence: string };
+  clinica: { nombre: string; logo: string | null; telefono: string; whatsapp: string };
+  docs: DocPortal[];
+}
+
+/** El pase de descarga va en el fragmento del enlace: /validar/IN-…#pase=… (nunca llega al servidor). */
+export const enlaceConPase = (ruta: string, pase: string) => `${ruta}#pase=${encodeURIComponent(pase)}`;
