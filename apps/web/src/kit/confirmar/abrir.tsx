@@ -1,5 +1,6 @@
 import { createRoot } from 'react-dom/client';
 import { Confirmacion } from './Confirmacion';
+import { debeDevolverFoco } from './foco';
 import type { OpcionesConfirmar, ResultadoConfirmar } from './tipos';
 
 /**
@@ -20,9 +21,10 @@ export function confirmar(opciones: OpcionesConfirmar): Promise<ResultadoConfirm
       resolver(r);
       // Se desmonta después de la animación de salida del Modal (260 ms)
       window.setTimeout(() => {
+        const libre = debeDevolverFoco(document.activeElement, caja, document.body);
         raiz.unmount();
         caja.remove();
-        if (previo?.isConnected) previo.focus({ preventScroll: true });
+        if (libre && previo?.isConnected) previo.focus({ preventScroll: true });
       }, 320);
     };
     raiz.render(<Confirmacion opciones={o} onFin={terminar} />);
