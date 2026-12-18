@@ -1,0 +1,74 @@
+/**
+ * doc-1: los Datos que puede llevar un documento (reemplazan los marcadores [NOMBRE], [N]…) y un juego de datos
+ * FICTICIOS para la vista previa. También el certificado de ejemplo con el que se prueba el motor (carta y media carta).
+ */
+import { PAGINA_DOC_BASE, type Bloque, type EnLinea, type Marcas, type PlantillaDoc } from './documento-bloques.js';
+
+export type GrupoDato = 'paciente' | 'medico' | 'documento' | 'clinica';
+export type CampoDato = { campo: string; etiqueta: string; ejemplo: string };
+
+export const GRUPOS_DATO: Record<GrupoDato, string> = { paciente: 'Paciente', medico: 'Médico', documento: 'Documento', clinica: 'Clínica' };
+
+/** Catálogo de Datos con su ejemplo ficticio (nunca datos de un paciente real). */
+export const CAMPOS_DATO: CampoDato[] = [
+  { campo: 'paciente.nombre', etiqueta: 'Nombre completo', ejemplo: 'Ana María Ejemplo Prueba' },
+  { campo: 'paciente.articulo', etiqueta: 'El / la', ejemplo: 'la' },
+  { campo: 'paciente.cedula', etiqueta: 'Cédula o pasaporte', ejemplo: '000-0000000-0' },
+  { campo: 'paciente.edad', etiqueta: 'Edad', ejemplo: '34 años' },
+  { campo: 'paciente.sexo', etiqueta: 'Sexo', ejemplo: 'Femenino' },
+  { campo: 'paciente.nacimiento', etiqueta: 'Fecha de nacimiento', ejemplo: '12/03/1992' },
+  { campo: 'medico.nombre', etiqueta: 'Nombre del médico', ejemplo: 'Dr. Juan Ficticio' },
+  { campo: 'medico.especialidad', etiqueta: 'Especialidad', ejemplo: 'Medicina general' },
+  { campo: 'medico.exequatur', etiqueta: 'Exequátur', ejemplo: '000-00' },
+  { campo: 'documento.numero', etiqueta: 'Número', ejemplo: 'CERT-000123' },
+  { campo: 'documento.fecha', etiqueta: 'Fecha de emisión', ejemplo: '18 de diciembre de 2026' },
+  { campo: 'documento.fecha_inicio', etiqueta: 'Desde', ejemplo: '18/12/2026' },
+  { campo: 'documento.fecha_fin', etiqueta: 'Hasta', ejemplo: '20/12/2026' },
+  { campo: 'documento.diagnostico', etiqueta: 'Diagnóstico', ejemplo: 'faringitis aguda' },
+  { campo: 'documento.reposo_dias', etiqueta: 'Días de reposo', ejemplo: '3' },
+  { campo: 'documento.tratamiento', etiqueta: 'Tratamiento', ejemplo: 'reposo e hidratación' },
+  { campo: 'clinica.nombre', etiqueta: 'Nombre de la clínica', ejemplo: 'Clínica de Ejemplo' },
+  { campo: 'clinica.rnc', etiqueta: 'RNC', ejemplo: '000000000' },
+  { campo: 'clinica.direccion', etiqueta: 'Dirección', ejemplo: 'Calle Ficticia 1, Santo Domingo' },
+  { campo: 'clinica.telefono', etiqueta: 'Teléfono', ejemplo: '809-000-0000' },
+];
+
+export const grupoDe = (campo: string) => campo.split('.')[0] as GrupoDato;
+export const etiquetaDato = (campo: string) => CAMPOS_DATO.find((c) => c.campo === campo)?.etiqueta ?? campo;
+
+/** Datos ficticios por campo, para la vista previa y las pruebas. */
+export const DATOS_EJEMPLO: Record<string, string> = Object.fromEntries(CAMPOS_DATO.map((c) => [c.campo, c.ejemplo]));
+
+const tx = (v: string, m?: Marcas): EnLinea => (m ? { t: 'texto', v, m } : { t: 'texto', v });
+const dato = (campo: string, b = false): EnLinea => (b ? { t: 'dato', campo, m: { b: true } } : { t: 'dato', campo });
+const p = (contenido: EnLinea[], alin?: 'izq' | 'centro' | 'der' | 'just'): Bloque => (alin ? { tipo: 'parrafo', alin, contenido } : { tipo: 'parrafo', contenido });
+
+/** Certificado médico de ejemplo armado con bloques (la prueba de doc-1). */
+export function certificadoEjemplo(papel: 'carta' | 'media_carta' = 'carta'): PlantillaDoc {
+  const media = papel === 'media_carta';
+  return {
+    pagina: { ...PAGINA_DOC_BASE, papel, orientacion: media ? 'horizontal' : 'vertical', altoEncabezado: media ? 24 : 32, altoPie: media ? 14 : 18,
+      margenes: media ? { sup: 10, inf: 10, izq: 16, der: 16 } : PAGINA_DOC_BASE.margenes, tamano: media ? 10 : 11 },
+    encabezado: [
+      { tipo: 'columnas', columnas: [
+        [{ tipo: 'imagen', fuente: 'logo', ancho: media ? 28 : 36, alin: 'izq' }],
+        [p([dato('clinica.nombre', true)], 'der'), p([dato('clinica.direccion')], 'der'), p([tx('Tel. '), dato('clinica.telefono'), tx(' · RNC '), dato('clinica.rnc')], 'der')],
+      ] },
+      { tipo: 'linea', estilo: 'raya' },
+    ],
+    cuerpo: [
+      { tipo: 'titulo', nivel: 1, alin: 'centro', contenido: [tx('CERTIFICADO MÉDICO')] },
+      p([tx('N.° '), dato('documento.numero', true)], 'der'),
+      p([tx('Por medio de la presente se certifica que '), dato('paciente.articulo'), tx(' paciente '), dato('paciente.nombre', true), tx(', portador(a) de la cédula '),
+        dato('paciente.cedula'), tx(', de '), dato('paciente.edad'), tx(', fue evaluado(a) en esta consulta y presenta '), dato('documento.diagnostico', true),
+        tx(', por lo que se le indica reposo de '), dato('documento.reposo_dias', true), tx(' días, desde el '), dato('documento.fecha_inicio'), tx(' hasta el '), dato('documento.fecha_fin'), tx('.')], 'just'),
+      p([tx('Se expide a solicitud de la parte interesada, en Santo Domingo, el '), dato('documento.fecha'), tx('.')], 'just'),
+      { tipo: 'espacio', alto: media ? 8 : 18 },
+      { tipo: 'imagen', fuente: 'firma', ancho: media ? 34 : 44, alin: 'centro' },
+      { tipo: 'linea', estilo: 'puntos' },
+      p([dato('medico.nombre', true)], 'centro'),
+      p([dato('medico.especialidad'), tx(' · Exequátur '), dato('medico.exequatur')], 'centro'),
+    ],
+    pie: [p([tx('Página ', { tam: 8 }), { t: 'pagina', m: { tam: 8 } }, tx(' · Documento válido solo con firma y sello.', { tam: 8 })], 'centro')],
+  };
+}

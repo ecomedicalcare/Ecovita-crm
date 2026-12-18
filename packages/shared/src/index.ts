@@ -139,3 +139,6 @@ export * from './honorarios-constancia.js';
 export * from './honorarios-portal.js';
 export * from './honorarios-reportes.js';
 export * from './fiscal-ir17.js';
+export * from './documento-bloques.js';
+export * from './documento-datos.js';
+export * from './documento-dibujar.js';

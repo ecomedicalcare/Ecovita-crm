@@ -1,0 +1,120 @@
+/**
+ * doc-1 (docs/propuesta-doc1.md, E1–E5 aprobados por Carlos el 18-dic-2026): el formato guardado de una plantilla de
+ * documento. Es JSON validado, nunca HTML que se ejecute: `{ pagina, encabezado, cuerpo, pie }`, con encabezado, cuerpo y
+ * pie como listas de bloques. El mismo formato lo dibujan la vista previa, el PDF y el correo (documento-dibujar.ts).
+ * «Repetir por cada…», «Solo si hay…» y la tabla de ítems llegan en doc-3 (E5).
+ */
+import { z } from 'zod';
+
+const HEX = /^#[0-9a-f]{6}$/i;
+const color = z.string().regex(HEX, 'Color no válido.');
+
+/** Campos que puede traer un bloque Dato: paciente, médico, documento y clínica (documento-datos.ts). */
+export const CAMPO_DATO = /^(paciente|medico|documento|clinica)\.[a-z_]{2,30}$/;
+
+export const marcasSchema = z.object({
+  b: z.boolean().optional(), i: z.boolean().optional(), u: z.boolean().optional(), s: z.boolean().optional(),
+  color: color.optional(),
+  /** Tamaño en puntos (pt); vacío = el tamaño base de la página. */
+  tam: z.number().min(6).max(48).optional(),
+}).strict();
+
+/** Lo que va dentro de un párrafo: texto con formato, un Dato, el N.° de página o un salto de línea. */
+export const enLineaSchema = z.discriminatedUnion('t', [
+  z.object({ t: z.literal('texto'), v: z.string().min(1).max(5000), m: marcasSchema.optional() }).strict(),
+  z.object({ t: z.literal('dato'), campo: z.string().regex(CAMPO_DATO, 'Dato no reconocido.'), m: marcasSchema.optional() }).strict(),
+  z.object({ t: z.literal('pagina'), m: marcasSchema.optional() }).strict(),
+  z.object({ t: z.literal('linea') }).strict(),
+]);
+export type EnLinea = z.infer<typeof enLineaSchema>;
+export type Marcas = z.infer<typeof marcasSchema>;
+
+const alin = z.enum(['izq', 'centro', 'der', 'just']).optional();
+const contenido = z.array(enLineaSchema).max(400);
+
+export type Parrafo = { tipo: 'parrafo'; alin?: 'izq' | 'centro' | 'der' | 'just'; contenido: EnLinea[] };
+export type Titulo = { tipo: 'titulo'; nivel: 1 | 2 | 3; alin?: Parrafo['alin']; contenido: EnLinea[] };
+export type Bloque =
+  | Parrafo
+  | Titulo
+  | { tipo: 'lista'; ordenada: boolean; items: Bloque[][] }
+  | { tipo: 'imagen'; fuente: 'logo' | 'firma' | 'sello'; ancho: number; alin?: 'izq' | 'centro' | 'der' }
+  | { tipo: 'linea'; estilo: 'raya' | 'puntos' | 'doble' }
+  | { tipo: 'espacio'; alto: number }
+  | { tipo: 'salto' }
+  | { tipo: 'columnas'; columnas: Bloque[][] }
+  | { tipo: 'tabla'; encabezado: boolean; filas: Bloque[][][] };
+
+const parrafoSchema = z.object({ tipo: z.literal('parrafo'), alin, contenido }).strict();
+const tituloSchema = z.object({ tipo: z.literal('titulo'), nivel: z.union([z.literal(1), z.literal(2), z.literal(3)]), alin, contenido }).strict();
+
+export const bloqueSchema: z.ZodType<Bloque> = z.lazy(() => z.discriminatedUnion('tipo', [
+  parrafoSchema,
+  tituloSchema,
+  z.object({ tipo: z.literal('lista'), ordenada: z.boolean(), items: z.array(z.array(bloqueSchema).max(20)).min(1).max(100) }).strict(),
+  z.object({ tipo: z.literal('imagen'), fuente: z.enum(['logo', 'firma', 'sello']), ancho: z.number().min(5).max(200), alin: z.enum(['izq', 'centro', 'der']).optional() }).strict(),
+  z.object({ tipo: z.literal('linea'), estilo: z.enum(['raya', 'puntos', 'doble']) }).strict(),
+  z.object({ tipo: z.literal('espacio'), alto: z.number().min(1).max(100) }).strict(),
+  z.object({ tipo: z.literal('salto') }).strict(),
+  z.object({ tipo: z.literal('columnas'), columnas: z.array(z.array(bloqueSchema).max(100)).min(2).max(3) }).strict(),
+  z.object({ tipo: z.literal('tabla'), encabezado: z.boolean(), filas: z.array(z.array(z.array(bloqueSchema).max(20)).min(1).max(8)).min(1).max(60) }).strict(),
+])) as z.ZodType<Bloque>;
+
+export const PAPELES_DOC = { carta: [216, 279], media_carta: [216, 140], a4: [210, 297], a5: [148, 210] } as const;
+export type PapelDoc = keyof typeof PAPELES_DOC;
+export const LETRAS_DOC = { sistema: 'system-ui, -apple-system, "Segoe UI", Roboto, sans-serif', serif: 'Georgia, "Times New Roman", serif', mono: 'ui-monospace, Menlo, Consolas, monospace' } as const;
+
+const mm = (max: number) => z.number().min(0).max(max);
+export const paginaSchema = z.object({
+  papel: z.enum(['carta', 'media_carta', 'a4', 'a5']),
+  /** Media carta se usa acostada (216 × 140 mm), como los certificados de hoy. */
+  orientacion: z.enum(['vertical', 'horizontal']),
+  margenes: z.object({ sup: mm(60), inf: mm(60), izq: mm(60), der: mm(60) }).strict(),
+  altoEncabezado: mm(120),
+  altoPie: mm(80),
+  letra: z.enum(['sistema', 'serif', 'mono']),
+  tamano: z.number().min(7).max(18),
+  interlineado: z.number().min(1).max(2.5),
+  colorTexto: color,
+  colorTitulos: color,
+  marco: z.enum(['ninguno', 'fino', 'doble']),
+  fondo: color.optional(),
+}).strict();
+export type PaginaDoc = z.infer<typeof paginaSchema>;
+
+const zona = z.array(bloqueSchema).max(300);
+export const plantillaDocSchema = z.object({ pagina: paginaSchema, encabezado: zona, cuerpo: zona, pie: zona }).strict();
+export type PlantillaDoc = z.infer<typeof plantillaDocSchema>;
+export type ZonaDoc = 'encabezado' | 'cuerpo' | 'pie';
+
+/** Página por defecto: carta, márgenes de 20 mm, letra del sistema a 11 pt. */
+export const PAGINA_DOC_BASE: PaginaDoc = {
+  papel: 'carta', orientacion: 'vertical', margenes: { sup: 18, inf: 16, izq: 20, der: 20 }, altoEncabezado: 32, altoPie: 18,
+  letra: 'sistema', tamano: 11, interlineado: 1.5, colorTexto: '#1f2937', colorTitulos: '#0f172a', marco: 'ninguno',
+};
+
+/** Ancho y alto del papel en mm según la orientación. */
+export function medidaPapel(p: Pick<PaginaDoc, 'papel' | 'orientacion'>): [number, number] {
+  const [a, b] = PAPELES_DOC[p.papel];
+  return p.orientacion === 'horizontal' ? [Math.max(a, b), Math.min(a, b)] : [Math.min(a, b), Math.max(a, b)];
+}
+
+/** Tipos de documento que usarán el motor (doc-2 en adelante). En doc-1 solo se prueba el certificado. */
+export const TIPOS_DOC = ['certificado', 'receta', 'orden', 'medicolegal', 'evaluacion', 'informe_pacs'] as const;
+export type TipoDocumento = (typeof TIPOS_DOC)[number];
+
+/** Una plantilla guardada (documentos.plantillas). */
+export type PlantillaDocFila = {
+  id: number; tipo: TipoDocumento; idioma: string; nombre: string; version: number; estado: 'borrador' | 'publicada';
+  contenido: PlantillaDoc; actualizado_en: string; actualizado_por: string | null;
+};
+
+export const guardarPlantillaDocSchema = z.object({
+  id: z.number().int().positive().optional(),
+  tipo: z.enum(TIPOS_DOC),
+  idioma: z.string().regex(/^[a-z]{2}$/, 'Idioma no válido.'),
+  nombre: z.string().trim().min(2, 'Escriba un nombre de al menos 2 letras.').max(120),
+  contenido: plantillaDocSchema,
+}).strict();
+export type GuardarPlantillaDoc = z.input<typeof guardarPlantillaDocSchema>;
+export const idPlantillaDocSchema = z.object({ id: z.number().int().positive() }).strict();
