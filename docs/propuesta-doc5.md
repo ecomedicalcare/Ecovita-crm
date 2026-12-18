@@ -81,3 +81,17 @@
 - **e2e:** editar, publicar y enviar un certificado ficticio con el texto nuevo, comparando la vista previa con el
   correo que se arma.
 - **Cierre de cada ronda:** capturas en 1440, 768 y 390 px en claro y oscuro, guardian-espaciado y probador-botones.
+
+## Hecho
+- **doc-5a (18-dic-2026):**
+  - Motor en shared: `correo-plantillas.ts` (esquema, catálogo `CORREOS`, texto de hoy → Datos) y `correo-dibujar.ts`
+    (dibujante único: tablas, estilos en línea, todo escapado, en claro siempre).
+  - Datos nuevos: `paciente.primer_nombre`, `documento.tipo` y el grupo «Envío» (enlace, validar, vence, cliente,
+    total, destino), que solo ofrecen los correos.
+  - Migración **126**: `documentos.plantillas` con tipo `correo` y su `clave`; una publicada por clave.
+  - API `/api/correos/listar|guardar|publicar|descartar|prueba`; cada acción revisa el permiso de su sección y va a la
+    bitácora. Los envíos de certificados, apostilla, recetas/órdenes, facturas y cotizaciones usan el publicado.
+  - Web: pestaña «Correos» en Plantillas y el enlace «Editar en Plantillas › Correos» en Certificados, Enviar al
+    paciente y Facturación (sus textos quedan de respaldo).
+  - Pruebas: `packages/shared/test/doc-5-correos.test.ts`, `apps/api/test/doc-5-correos.test.ts`,
+    `e2e/flujos/17-correos.spec.ts`.

@@ -4,7 +4,11 @@ import { invalidar } from '@/lib/consulta';
 
 /** Plantillas › Correos (doc-5a) → /api/correos/:accion. */
 export const CLAVE_CORREOS = '/api/correos/listar';
-export interface ListaCorreos { secciones: SeccionCorreo[]; correos: CorreoFicha[]; marca: MarcaCorreo }
+export interface ListaCorreos {
+  secciones: SeccionCorreo[];
+  correos: CorreoFicha[];
+  marca: MarcaCorreo;
+}
 type Resp = { ok: true; msg: string };
 export const listar = () => api<ListaCorreos>(CLAVE_CORREOS, { cache: 'no-store' });
 

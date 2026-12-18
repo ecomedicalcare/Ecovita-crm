@@ -38,7 +38,7 @@ const version = (f: Fila | null | undefined) => {
   const c = correoPlantillaSchema.safeParse(f.contenido);
   return c.success ? { id: f.id, version: f.version, contenido: c.data, actualizado_en: f.actualizado_en } : null;
 };
-const filas = (claves: string[]) => sel<Fila & { clave: string }>(`SELECT id::int, clave, version, estado, contenido, actualizado_en::text FROM documentos.plantillas
+const filas = (claves: string[]) => sel<Fila & { clave: string }>(`SELECT id::int, clave, version, estado, contenido, actualizado_en FROM documentos.plantillas
   WHERE tipo = 'correo' AND clave = ANY(:claves) AND idioma = 'es' AND coalesce(empresa_id, 0) = 0 AND deleted_at IS NULL ORDER BY version DESC`, { claves });
 
 export async function fichas(q: Quien): Promise<{ secciones: SeccionCorreo[]; correos: CorreoFicha[] }> {

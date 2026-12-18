@@ -12,6 +12,7 @@ import { SeccionRecibo } from './envio/Recibo';
 import { NOMBRE_PAPEL, SeccionReglas } from './reglas/Reglas';
 import { SeccionTipos } from './tipos/Tipos';
 import { useBorrador } from './useBorrador';
+import { puedeSalir } from './correos/estado';
 const SeccionCorreos = lazy(() => import('./correos/SeccionCorreos'));
 import './plantillas.css';
 import './plantillas-2.css';
@@ -43,7 +44,9 @@ export default function PaginaPlantillas() {
   const cambiar = async (v: string) => {
     if (b.cambios && ['certificados', 'legales', 'correos'].includes(v) && !(await confirmar({ title: 'Tienes cambios sin guardar', html: 'Se guardan con el botón «Guardar». ¿Cambiar de pestaña igual? Los cambios siguen aquí mientras no salgas.',
       confirmButtonText: 'Cambiar' })).isConfirmed) return;
-    setSp((s) => { s.set('pestana', v); return s; }, { replace: true });
+    if (activa === 'correos' && !(await puedeSalir())) return;
+    // BTN-003: el correo y la sección solo viven en la pestaña Correos
+    setSp((s) => { s.set('pestana', v); if (v !== 'correos') { s.delete('correo'); s.delete('seccion'); } return s; }, { replace: true });
   };
   useEffect(() => { document.title = 'Plantillas · Ecognia'; }, []);
   // Ctrl/⌘ S guarda (como enviar el formulario del CRM)

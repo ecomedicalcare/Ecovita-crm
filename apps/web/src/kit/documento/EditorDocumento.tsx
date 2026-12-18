@@ -24,11 +24,15 @@ export const RAIZ = 'min-h-48 rounded-md border border-border bg-background p-4 
   + '[&_h1]:my-2 [&_h1]:text-2xl [&_h1]:font-bold [&_h2]:my-2 [&_h2]:text-xl [&_h2]:font-semibold [&_h3]:my-2 [&_h3]:text-lg [&_h3]:font-semibold '
   + '[&_.ProseMirror-selectednode]:ring-2 [&_.ProseMirror-selectednode]:ring-ring';
 
-export function Zona({ zona, inicial, onCambio, barra, etiqueta, aviso, mover }: { zona: ZonaDoc; inicial: Bloque[]; onCambio: (z: ZonaDoc, b: Bloque[]) => void; barra?: OpcionesBarra; etiqueta?: string; aviso?: string; mover?: (destino: ZonaDoc, b: Bloque[]) => void }) {
+/** Alto mínimo del cuadro: «linea» para un asunto, «corto» para un WhatsApp o un SMS (doc-5a). */
+const ALTOS = { normal: 'min-h-48', corto: 'min-h-24', linea: 'min-h-12' } as const;
+export type AltoZona = keyof typeof ALTOS;
+
+export function Zona({ zona, inicial, onCambio, barra, etiqueta, aviso, mover, alto = 'normal' }: { zona: ZonaDoc; inicial: Bloque[]; onCambio: (z: ZonaDoc, b: Bloque[]) => void; barra?: OpcionesBarra; etiqueta?: string; aviso?: string; mover?: (destino: ZonaDoc, b: Bloque[]) => void; alto?: AltoZona }) {
   const editor = useEditor({
     extensions: extensionesDocumento(),
     content: docTipTap(inicial),
-    editorProps: { attributes: { class: RAIZ, 'aria-label': etiqueta ?? `Contenido del ${zona}`, role: 'textbox', 'aria-multiline': 'true' } },
+    editorProps: { attributes: { class: RAIZ.replace('min-h-48', ALTOS[alto]), 'aria-label': etiqueta ?? `Contenido del ${zona}`, role: 'textbox', 'aria-multiline': 'true' } },
     onUpdate: ({ editor: e }) => onCambio(zona, aBloques((e.getJSON() as NodoTT).content)),
   });
   if (!editor) return null;
@@ -79,6 +83,6 @@ export function EditorDocumento({ valor, onCambio, piezas }: { valor: PlantillaD
 }
 
 /** doc-2: un solo cuadro de texto con formato y Datos (los cuerpos de las plantillas de texto, como los 6 certificados). */
-export function EditorTexto({ inicial, onCambio, datos, etiqueta }: { inicial: Bloque[]; onCambio: (b: Bloque[]) => void; datos?: string[]; etiqueta: string }) {
-  return <Zona zona="cuerpo" inicial={inicial} onCambio={(_, b) => onCambio(b)} barra={{ modo: 'texto', datos }} etiqueta={etiqueta} />;
+export function EditorTexto({ inicial, onCambio, datos, etiqueta, alto }: { inicial: Bloque[]; onCambio: (b: Bloque[]) => void; datos?: string[]; etiqueta: string; alto?: AltoZona }) {
+  return <Zona zona="cuerpo" inicial={inicial} onCambio={(_, b) => onCambio(b)} barra={{ modo: 'texto', datos }} etiqueta={etiqueta} alto={alto} />;
 }

@@ -210,6 +210,13 @@ tokens releídos) gasta mucho más que el trabajo nuevo. Reglas:
 
 ## 6. Dónde quedamos (18-dic-2026)
 
+> **doc-5a · Correos al paciente editables (18-dic, en `modulo/doc-5`).** Plantillas › Correos: Certificados (certificado
+> y apostillado), Recetas y órdenes, Facturas (factura y cotización), cada sección con el permiso de edición de su
+> módulo. Asunto, mensaje, WhatsApp y SMS con Datos; botón y PDF adjunto; Restaurar al texto de hoy; vista previa en
+> escritorio y celular (375 px) con el mismo dibujante que el envío (`packages/shared/src/correo-dibujar.ts`); «Enviarme
+> una prueba» a mi correo; Guardar borrador / Publicar / Descartar. Sin publicado sale el texto de hoy. Migración **126**
+> (la siguiente es la **127**). **Sigue doc-5b** (Agenda con WA/SMS y Médico-legales) → doc-5c → qr-1.
+
 > **doc-2 · Certificados con el motor de bloques (18-dic, PR al subir).** Plantillas › Certificados tiene el diseño por
 > idioma (Encabezado · Cuerpo · Pie con piezas del sistema, carta o media carta, fondo por zona, aviso de cada zona y
 > «Pasar al…» para decidir si la firma se repite en cada hoja o va solo en la última), varias hojas solas, logo/firma/
