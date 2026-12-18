@@ -142,3 +142,5 @@ export * from './fiscal-ir17.js';
 export * from './documento-bloques.js';
 export * from './documento-datos.js';
 export * from './documento-dibujar.js';
+export * from './documento-paginar.js';
+export * from './documento-marcadores.js';

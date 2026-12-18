@@ -85,5 +85,7 @@ export interface PdfCert {
   /** Textos del idioma cuando no es es/en. */
   trad: TextosIdiomaCert | null;
   cfg: { firma: boolean; sello_medico: boolean; qr: boolean; legal: string; pie: string; firma_w: number; firma_h: number; sello_mm: number; sello_w: number; sello_h: number };
+  /** doc-2 (F3): el diseño de bloques con el que salió; null = el certificado de siempre. */
+  diseno?: import('./documento-bloques.js').PlantillaDoc | null;
 }
 export interface PdfCertSv { incluir: boolean; ta_s: number | null; ta_d: number | null; fc: number | null; resp: number | null; peso: number | null; peso_unidad: 'kg' | 'lbs'; talla: number | null }

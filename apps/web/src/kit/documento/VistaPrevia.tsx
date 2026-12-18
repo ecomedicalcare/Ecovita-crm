@@ -1,18 +1,38 @@
 import { useDeferredValue, useEffect, useMemo, useRef, useState } from 'react';
-import { dibujarDocumento, type ImagenesDoc, type PlantillaDoc } from '@ecovita/shared';
+import { dibujarDocumento, type Dibujo, type ImagenesDoc, type OpcionesDibujo, type PlantillaDoc } from '@ecovita/shared';
+import { paginarDocumento } from './paginar';
 
 /**
  * doc-1: vista previa en vivo, dibujada con el MISMO dibujante que el PDF y el correo (dibujarDocumento). Va en un
  * marco aislado (sandbox sin scripts) y se encoge para caber en el ancho disponible, sin ensanchar la página.
+ * doc-2: primero se ve al instante y, medida en el navegador, se reparte en las hojas que hagan falta (como el PDF).
  */
 const PX_MM = 96 / 25.4;
 const MARGEN_MM = 6; // el margen alrededor de cada hoja que pone el dibujante
+type Extra = Pick<OpcionesDibujo, 'piezas' | 'css' | 'aviso'>;
 
-export function VistaPrevia({ plantilla, datos, imagenes, titulo = 'Vista previa del documento' }: {
-  plantilla: PlantillaDoc; datos: Record<string, string>; imagenes?: ImagenesDoc; titulo?: string;
+export function VistaPrevia({ plantilla, datos, imagenes, extra, preparar, titulo = 'Vista previa del documento' }: {
+  plantilla: PlantillaDoc; datos: Record<string, string>; imagenes?: ImagenesDoc; extra?: Extra; titulo?: string;
+  /** Cambia el HTML antes de mostrarlo (p. ej. incrustar las imágenes: el marco aislado no manda la sesión). */
+  preparar?: (html: string) => Promise<string>;
 }) {
   const pl = useDeferredValue(plantilla);
-  const d = useMemo(() => dibujarDocumento(pl, { datos, imagenes, vacio: 'marca', titulo }), [pl, datos, imagenes, titulo]);
+  const o = useMemo<OpcionesDibujo>(() => ({ datos, imagenes, vacio: 'marca', titulo, ...extra }), [datos, imagenes, titulo, extra]);
+  const base = useMemo(() => dibujarDocumento(pl, o), [pl, o]);
+  const [paginado, setPaginado] = useState<Dibujo | null>(null);
+  useEffect(() => {
+    let vivo = true;
+    const t = window.setTimeout(() => { void paginarDocumento(pl, o).then((d) => { if (vivo) setPaginado(d); }); }, 250);
+    return () => { vivo = false; window.clearTimeout(t); };
+  }, [pl, o]);
+  const d = paginado ?? base;
+  const [html, setHtml] = useState(preparar ? '' : d.html);
+  useEffect(() => {
+    let vivo = true;
+    if (!preparar) setHtml(d.html);
+    else void preparar(d.html).then((h) => { if (vivo) setHtml(h); });
+    return () => { vivo = false; };
+  }, [d.html, preparar]);
   const caja = useRef<HTMLDivElement>(null);
   const [ancho, setAncho] = useState(0);
   useEffect(() => {
@@ -28,7 +48,7 @@ export function VistaPrevia({ plantilla, datos, imagenes, titulo = 'Vista previa
   return (
     <div ref={caja} className="w-full min-w-0 overflow-hidden rounded-md bg-muted" style={{ height: k ? altoPx * k : 240 }}>
       {k > 0 && (
-        <iframe title={titulo} sandbox="" srcDoc={d.html} data-hojas={d.hojas} className="block origin-top-left border-0"
+        <iframe title={titulo} sandbox="" srcDoc={html} data-hojas={d.hojas} data-listo={paginado ? '1' : '0'} className="block origin-top-left border-0"
           style={{ width: anchoPx, height: altoPx, transform: `scale(${k})` }} />
       )}
     </div>

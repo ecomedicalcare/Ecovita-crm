@@ -3,8 +3,10 @@
  * escapa, los colores y medidas ya vienen validados por Zod, y las imágenes solo pueden ser las del sistema (logo, firma,
  * sello) que da quien llama. Lo usan la vista previa, el PDF (htmlABytes) y el correo, así lo que se ve es lo que sale.
  * Cada «Salto de página» abre una hoja nueva con su encabezado y su pie; el N.° de página se pone por hoja.
+ * doc-2: las piezas del sistema llegan ya armadas (HTML de quien llama, con sus datos escapados) y cada bloque del cuerpo
+ * lleva `data-b` con su posición, para que la paginación mida en el navegador dónde cortar (documento-paginar.ts).
  */
-import { LETRAS_DOC, medidaPapel, type Bloque, type EnLinea, type Marcas, type PaginaDoc, type PlantillaDoc } from './documento-bloques.js';
+import { LETRAS_DOC, PIEZAS_SISTEMA, medidaPapel, type Bloque, type EnLinea, type Marcas, type PaginaDoc, type PiezaSistema, type PlantillaDoc } from './documento-bloques.js';
 import { etiquetaDato } from './documento-datos.js';
 
 export type ImagenesDoc = Partial<Record<'logo' | 'firma' | 'sello', string>>;
@@ -14,6 +16,12 @@ export type OpcionesDibujo = {
   /** «marca»: un Dato sin valor se ve como [Etiqueta] (vista previa); «blanco»: queda vacío (documento final). */
   vacio?: 'marca' | 'blanco';
   titulo?: string;
+  /** HTML de cada pieza del sistema (una lista si la pieza se reparte en partes). Sin la pieza: recuadro con su nombre. */
+  piezas?: Partial<Record<PiezaSistema, string | string[]>>;
+  /** CSS de esas piezas (va después del CSS de la página). */
+  css?: string;
+  /** Aviso fijo arriba del cuerpo de la primera hoja (anulado, retenido): ningún diseño lo puede quitar. */
+  aviso?: string;
 };
 export type Dibujo = { html: string; hojas: number; ancho: number; alto: number };
 
@@ -65,7 +73,8 @@ function bloque(b: Bloque, c: Ctx): string {
     case 'linea': return `<hr class="doc-linea doc-linea--${b.estilo}">`;
     case 'espacio': return `<div aria-hidden="true" style="height:${b.alto}mm"></div>`;
     case 'salto': return '';
-    case 'columnas': return `<div class="doc-cols" style="grid-template-columns:repeat(${b.columnas.length},minmax(0,1fr))">${b.columnas.map((col) => `<div>${zona(col, c)}</div>`).join('')}</div>`;
+    case 'sistema': return pieza(b.pieza, b.parte, c);
+    case 'columnas': return `<div class="doc-cols" style="grid-template-columns:${cols(b)}">${b.columnas.map((col) => `<div>${zona(col, c)}</div>`).join('')}</div>`;
     case 'tabla': return `<table class="doc-tabla"><tbody>${b.filas.map((f, i) => `<tr>${f.map((celda) => {
       const t = b.encabezado && i === 0 ? 'th' : 'td';
       return `<${t}>${zona(celda, c)}</${t}>`;
@@ -74,11 +83,23 @@ function bloque(b: Bloque, c: Ctx): string {
 }
 const NOMBRE_IMG = { logo: 'Logo', firma: 'Firma', sello: 'Sello' } as const;
 const zona = (bs: Bloque[], c: Ctx) => bs.map((b) => bloque(b, c)).join('');
+const cols = (b: Extract<Bloque, { tipo: 'columnas' }>) => (b.anchos?.length === b.columnas.length
+  ? b.anchos.map((a) => `minmax(0,${a}fr)`).join(' ') : `repeat(${b.columnas.length},minmax(0,1fr))`);
+
+function pieza(p: PiezaSistema, parte: number | undefined, c: Ctx) {
+  const v = c.o.piezas?.[p];
+  if (v === undefined) return c.o.vacio === 'blanco' ? '' : `<div class="doc-sis doc-sis--vacia">${escaparDoc(PIEZAS_SISTEMA[p])}</div>`;
+  const html = Array.isArray(v) ? (parte === undefined ? v.join('') : v[parte] ?? '') : parte ? '' : v;
+  return `<div class="doc-sis doc-sis--${p}">${html}</div>`;
+}
 
 /** Parte el cuerpo en hojas en cada «Salto de página» (un salto al final no deja una hoja vacía). */
 export function partirHojas(cuerpo: Bloque[]): Bloque[][] {
-  const hojas: Bloque[][] = [[]];
-  for (const b of cuerpo) if (b.tipo === 'salto') hojas.push([]); else hojas[hojas.length - 1]!.push(b);
+  return partirConPos(cuerpo).map((h) => h.map(([b]) => b));
+}
+function partirConPos(cuerpo: Bloque[]): [Bloque, number][][] {
+  const hojas: [Bloque, number][][] = [[]];
+  cuerpo.forEach((b, i) => { if (b.tipo === 'salto') hojas.push([]); else hojas[hojas.length - 1]!.push([b, i]); });
   if (hojas.length > 1 && !hojas[hojas.length - 1]!.length) hojas.pop();
   return hojas;
 }
@@ -86,11 +107,12 @@ export function partirHojas(cuerpo: Bloque[]): Bloque[][] {
 function estilos(p: PaginaDoc, ancho: number, alto: number) {
   const m = p.margenes;
   const marco = p.marco === 'fino' ? `outline:0.3mm solid ${p.colorTitulos};outline-offset:-6mm;` : p.marco === 'doble' ? `outline:0.9mm double ${p.colorTitulos};outline-offset:-6mm;` : '';
+  const f = p.fondos ?? {}, sombra = (sel: string, c?: string) => (c ? `${sel}{background:${c};padding:3mm;border-radius:2mm}` : '');
   return `*{box-sizing:border-box}html,body{margin:0;background:#e5e7eb}
 body{font-family:${LETRAS_DOC[p.letra]};color:${p.colorTexto};font-size:${p.tamano}pt;line-height:${p.interlineado};-webkit-print-color-adjust:exact;print-color-adjust:exact}
 .hoja{width:${ancho}mm;height:${alto}mm;margin:6mm auto;background:${p.fondo ?? '#ffffff'};padding:${m.sup}mm ${m.der}mm ${m.inf}mm ${m.izq}mm;display:flex;flex-direction:column;overflow:hidden;position:relative;${marco}}
-.doc-enc{height:${p.altoEncabezado}mm;flex:none;overflow:hidden}.doc-pie{height:${p.altoPie}mm;flex:none;overflow:hidden;display:flex;flex-direction:column;justify-content:flex-end}
-.doc-cuerpo{flex:1;min-height:0;overflow:hidden}
+.doc-enc{min-height:${p.altoEncabezado}mm;flex:none}.doc-pie{min-height:${p.altoPie}mm;flex:none;display:flex;flex-direction:column;justify-content:flex-end}
+.doc-cuerpo{flex:1;min-height:0;overflow:hidden;position:relative}.doc-sis--vacia{border:0.3mm dashed #94a3b8;color:#64748b;font-size:8pt;text-align:center;padding:3mm 0;margin:1mm 0}
 p{margin:0 0 0.5em}h1,h2,h3{color:${p.colorTitulos};margin:0 0 0.5em;line-height:1.25}h1{font-size:1.6em}h2{font-size:1.3em}h3{font-size:1.1em}
 ul,ol{margin:0 0 0.5em;padding-left:1.4em}li>p{margin:0}
 .doc-cols{display:grid;gap:4mm;align-items:start}.doc-cols>div>:last-child{margin-bottom:0}
@@ -100,17 +122,19 @@ ul,ol{margin:0 0 0.5em;padding-left:1.4em}li>p{margin:0}
 .doc-linea--doble{border-top:0.9mm double currentColor}
 .doc-img{display:block;max-width:100%;height:auto;margin-bottom:2mm}.doc-img--vacia{border:0.3mm dashed #94a3b8;color:#64748b;font-size:8pt;text-align:center;padding:4mm 0}
 .doc-falta{color:#b45309;background:#fef3c7;border-radius:1mm;padding:0 0.6mm}
+${sombra('.doc-enc', f.encabezado)}${sombra('.doc-cuerpo', f.cuerpo)}${sombra('.doc-pie', f.pie)}${f.cuerpo ? '.doc-cuerpo{margin:2mm 0}' : ''}
 @page{size:${ancho}mm ${alto}mm;margin:0}@media print{html,body{background:#fff}.hoja{margin:0;break-after:page}.doc-falta{background:none;color:inherit}}`;
 }
 
 /** Dibuja la plantilla con sus datos: un documento HTML completo, una `.hoja` por página. */
 export function dibujarDocumento(pl: PlantillaDoc, o: OpcionesDibujo): Dibujo {
   const [ancho, alto] = medidaPapel(pl.pagina);
-  const partes = partirHojas(pl.cuerpo);
+  const partes = partirConPos(pl.cuerpo);
   const hojas = partes.map((cuerpo, i) => {
     const c: Ctx = { o, pag: pl.pagina, n: i + 1, total: partes.length };
-    return `<section class="hoja" data-hoja="${i + 1}"><header class="doc-enc">${zona(pl.encabezado, c)}</header><main class="doc-cuerpo">${zona(cuerpo, c)}</main><footer class="doc-pie">${zona(pl.pie, c)}</footer></section>`;
+    const main = cuerpo.map(([b, k]) => `<div class="doc-b" data-b="${k}">${bloque(b, c)}</div>`).join('');
+    return `<section class="hoja" data-hoja="${i + 1}"><header class="doc-enc">${zona(pl.encabezado, c)}</header><main class="doc-cuerpo">${i === 0 && o.aviso ? o.aviso : ''}${main}</main><footer class="doc-pie">${zona(pl.pie, c)}</footer></section>`;
   }).join('');
-  const html = `<!DOCTYPE html><html lang="es"><head><meta charset="utf-8"><title>${escaparDoc(o.titulo ?? 'Documento')}</title><style>${estilos(pl.pagina, ancho, alto)}</style></head><body>${hojas}</body></html>`;
+  const html = `<!DOCTYPE html><html lang="es"><head><meta charset="utf-8"><title>${escaparDoc(o.titulo ?? 'Documento')}</title><style>${estilos(pl.pagina, ancho, alto)}${o.css ?? ''}</style></head><body>${hojas}</body></html>`;
   return { html, hojas: partes.length, ancho, alto };
 }

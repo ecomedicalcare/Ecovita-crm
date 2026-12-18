@@ -8,7 +8,8 @@ import { copiarEnlace, emitirCert } from '../acciones';
 import { abrirCert } from '../eventos';
 import { HostCert } from '../Host';
 import { menuDetalle, menuEnviar, ver, type RefCert } from '../menus';
-import { documentoCert, urlValidarCert } from '../pdf/hoja';
+import { urlValidarCert } from '../pdf/hoja';
+import { docCert } from '../diseno/documento';
 import { useAccCert, useOpcEstado } from '../useAcc';
 import { DIAS_POR_VENCER, ESTADOS, TIPOS, cedulaRD, dmy, dmyHm, dr, pctVig } from '../util';
 import { Actividad } from './Actividad';
@@ -24,7 +25,7 @@ export default function PaginaDetalle() {
   const a = useAccCert(), oe = useOpcEstado();
   const [sp] = useSearchParams();
   useEffect(() => { // ?pdf=1 (Historia clínica, ficha del paciente): esta pestaña muestra el certificado listo para imprimir
-    if (sp.get('pdf') === '1' && id) void pdfDatos(id).then((d) => { escribirDoc(window, documentoCert([d])); }).catch((e: Error) => toast('error', `No se pudo abrir el PDF: ${e.message}`));
+    if (sp.get('pdf') === '1' && id) void pdfDatos(id).then(async (d) => { escribirDoc(window, await docCert([d])); }).catch((e: Error) => toast('error', `No se pudo abrir el PDF: ${e.message}`));
   }, [id]); // eslint-disable-line react-hooks/exhaustive-deps
   const { datos: c, error } = useConsulta(claveDetalle(id), () => detalle(claveDetalle(id)), { mantener: true });
   if (error) return <div className="ck-page cx-page"><div className="ck-empty ck-empty--err"><div className="ck-empty__ico"><Icono n="search-x" /></div>
