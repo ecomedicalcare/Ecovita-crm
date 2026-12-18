@@ -83,6 +83,16 @@
 - **Cierre de cada ronda:** capturas en 1440, 768 y 390 px en claro y oscuro, guardian-espaciado y probador-botones.
 
 ## Hecho
+- **doc-5b (18-dic-2026):**
+  - Catálogo `packages/shared/src/correo-agenda.ts`: 6 correos de la Agenda y el médico-legal, con sus textos de hoy;
+    Datos `cita.*` (fecha, hora, estudio, médico, etiqueta, fecha y hora anteriores), solo en correos.
+  - API: `correos-motor/hoy-agenda.ts` (texto de hoy desde la configuración), `correoListo`, `agenda/avisos/conPlantilla.ts`
+    y `cambio.ts` (aviso de cambio por correo, SMS y WhatsApp, nunca rompe el guardado). Los avisos, recordatorios,
+    SMS, WhatsApp y el correo médico-legal usan el publicado.
+  - Web: chips en la sección Agenda; casilla «Avisar al paciente» al mover o editar la hora; Notificaciones y Legales
+    con «Editar en Plantillas › Correos» en vez de sus textos.
+  - Pruebas: `packages/shared/test/doc-5b-correos-agenda.test.ts`, `apps/api/test/doc-5b-hoy-agenda.test.ts`,
+    `e2e/flujos/19-correos-agenda.spec.ts`.
 - **doc-5a (18-dic-2026):**
   - Motor en shared: `correo-plantillas.ts` (esquema, catálogo `CORREOS`, texto de hoy → Datos) y `correo-dibujar.ts`
     (dibujante único: tablas, estilos en línea, todo escapado, en claro siempre).

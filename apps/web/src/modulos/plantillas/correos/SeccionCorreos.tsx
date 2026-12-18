@@ -71,7 +71,7 @@ export default function SeccionCorreos() {
         // doc-5b: la Agenda tiene 6 avisos; Alternar es para 2 o 3 opciones, así que van como fichas que se encienden
         <div role="group" aria-label="Correo" className="flex flex-wrap gap-2">
           {defs.map((d) => (
-            <Chip key={d.clave} seleccionado={d.clave === def.clave} onClick={() => void ir({ seccion, correo: d.clave })}>
+            <Chip key={d.clave} className="pointer-coarse:h-12" seleccionado={d.clave === def.clave} onClick={() => void ir({ seccion, correo: d.clave })}>
               {d.etiqueta}
             </Chip>
           ))}
