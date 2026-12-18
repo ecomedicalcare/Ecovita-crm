@@ -105,3 +105,29 @@
     paciente y Facturación (sus textos quedan de respaldo).
   - Pruebas: `packages/shared/test/doc-5-correos.test.ts`, `apps/api/test/doc-5-correos.test.ts`,
     `e2e/flujos/17-correos.spec.ts`.
+
+## doc-5c · PACS y Evaluaciones (propuesta del 18-dic-2026, decisiones C1–C6)
+**Hoy:**
+- PACS: asunto y mensaje en Configuración › PACS (`pacs_informe_email_*`), con plural automático para varios estudios. El
+  modal «Enviar al paciente» los precarga y se pueden cambiar en cada envío. Debajo del texto va siempre la lista de
+  enlaces de verificación. El WhatsApp es fijo.
+- Evaluaciones: el modal trae asunto y mensaje vacíos; si quedan vacíos sale un texto fijo. El WhatsApp es fijo.
+- Los dos arman su HTML a mano, sin el dibujante común.
+
+**Decisiones:**
+- **C1 · Secciones y permisos:** «PACS» (informe listo) con `puede_cfg_pacs`; «Evaluaciones» (al paciente) con
+  `puede_cfg_evaluaciones`. Las dos, también con `puede_configurar_sistema`.
+- **C2 · El modal sigue editable:** abre con el texto de la plantilla publicada ya lleno con los datos del paciente. Si
+  no se toca, sale el correo con su diseño y su formato. Si se cambia, sale lo escrito con el mismo diseño.
+- **C3 · Varios estudios en un envío (PACS):** la plantilla tiene dos versiones del asunto y del mensaje, para uno y para
+  varios. Hoy el plural sale solo cuando el texto no está personalizado.
+- **C4 · Enlaces y botón:** en PACS, la lista de enlaces «Verifique su informe…» va siempre, fija debajo del mensaje y
+  sin edición, porque sin ella el paciente no puede descargar sus imágenes. En Evaluaciones, botón «Verificar mi
+  evaluación», que lleva al QR. Viene apagado, como hoy.
+- **C5 · WhatsApp editable** en los dos. El enlace se agrega solo al final. Sin SMS, como hoy.
+- **C6 · Configuración › PACS:** el asunto, el mensaje y las variables se cambian por «Editar en Plantillas › Correos».
+  El interruptor «Adjuntar el collage» se queda ahí, porque es una regla de envío. Evaluaciones no tiene pantalla de
+  textos que quitar.
+
+Sin migración. Pruebas: vitest del texto de hoy y del plural, la API con el modal precargado, y una e2e de las dos
+secciones.
