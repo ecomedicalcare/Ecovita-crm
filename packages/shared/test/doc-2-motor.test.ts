@@ -46,6 +46,13 @@ describe('doc-2 · piezas del sistema', () => {
     expect(d).toContain('grid-template-columns:minmax(0,74fr) minmax(0,26fr)');
     expect(d).toContain('.x{color:red}</style>');
   });
+  it('el fondo de cada zona se pone o se quita, sin tocar las otras', () => {
+    const con = dibujarDocumento({ ...pl, pagina: { ...pl.pagina, fondos: { pie: '#eff6ff' } } }, { datos: {} }).html;
+    expect(con).toContain('.doc-pie{background:#eff6ff;padding:3mm;border-radius:2mm}');
+    expect(con).not.toContain('.doc-enc{background');
+    expect(dibujarDocumento(pl, { datos: {} }).html).not.toContain('.doc-pie{background');
+    expect(plantillaDocSchema.safeParse({ ...pl, pagina: { ...pl.pagina, fondos: { pie: 'url(x)' } } }).success).toBe(false);
+  });
   it('una pieza en partes se reparte en un bloque por parte', () => {
     const ex = expandirPiezas(pl, { texto: ['a', 'b', 'c'] });
     expect(ex.cuerpo.map((b) => (b.tipo === 'sistema' ? `${b.pieza}${b.parte ?? ''}` : b.tipo))).toEqual(['titulo', 'texto0', 'texto1', 'texto2', 'paciente']);

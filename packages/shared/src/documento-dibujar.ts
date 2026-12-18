@@ -107,6 +107,7 @@ function partirConPos(cuerpo: Bloque[]): [Bloque, number][][] {
 function estilos(p: PaginaDoc, ancho: number, alto: number) {
   const m = p.margenes;
   const marco = p.marco === 'fino' ? `outline:0.3mm solid ${p.colorTitulos};outline-offset:-6mm;` : p.marco === 'doble' ? `outline:0.9mm double ${p.colorTitulos};outline-offset:-6mm;` : '';
+  const f = p.fondos ?? {}, sombra = (sel: string, c?: string) => (c ? `${sel}{background:${c};padding:3mm;border-radius:2mm}` : '');
   return `*{box-sizing:border-box}html,body{margin:0;background:#e5e7eb}
 body{font-family:${LETRAS_DOC[p.letra]};color:${p.colorTexto};font-size:${p.tamano}pt;line-height:${p.interlineado};-webkit-print-color-adjust:exact;print-color-adjust:exact}
 .hoja{width:${ancho}mm;height:${alto}mm;margin:6mm auto;background:${p.fondo ?? '#ffffff'};padding:${m.sup}mm ${m.der}mm ${m.inf}mm ${m.izq}mm;display:flex;flex-direction:column;overflow:hidden;position:relative;${marco}}
@@ -121,6 +122,7 @@ ul,ol{margin:0 0 0.5em;padding-left:1.4em}li>p{margin:0}
 .doc-linea--doble{border-top:0.9mm double currentColor}
 .doc-img{display:block;max-width:100%;height:auto;margin-bottom:2mm}.doc-img--vacia{border:0.3mm dashed #94a3b8;color:#64748b;font-size:8pt;text-align:center;padding:4mm 0}
 .doc-falta{color:#b45309;background:#fef3c7;border-radius:1mm;padding:0 0.6mm}
+${sombra('.doc-enc', f.encabezado)}${sombra('.doc-cuerpo', f.cuerpo)}${sombra('.doc-pie', f.pie)}${f.cuerpo ? '.doc-cuerpo{margin:2mm 0}' : ''}
 @page{size:${ancho}mm ${alto}mm;margin:0}@media print{html,body{background:#fff}.hoja{margin:0;break-after:page}.doc-falta{background:none;color:inherit}}`;
 }
 

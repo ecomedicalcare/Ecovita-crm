@@ -12,11 +12,13 @@ describe('doc-2 · diseño del certificado', () => {
       for (const z of ['encabezado', 'cuerpo', 'pie'] as const) expect(aBloques(aTipTap(d[z]))).toEqual(d[z]);
     }
   });
-  it('media carta lleva el membrete y las firmas dentro del cuerpo', () => {
+  it('media carta: membrete al inicio del cuerpo; firmas, sello, QR y banda en el pie de cada hoja; sin datos del paciente', () => {
     const m = disenoBase('media_carta');
     expect(m.encabezado).toEqual([]);
     expect(m.cuerpo[0]).toEqual({ tipo: 'sistema', pieza: 'membrete' });
-    expect(m.pie).toEqual([{ tipo: 'sistema', pieza: 'banda' }]);
+    expect(JSON.stringify(m.pie)).toContain('"firmas"');
+    expect(JSON.stringify(m.pie)).toContain('"banda"');
+    for (const p of ['carta', 'media_carta'] as const) expect(JSON.stringify(disenoBase(p))).not.toContain('"paciente"');
   });
   it('al cambiar de papel, el diseño de siempre pasa al del otro papel; uno cambiado solo cambia la página', () => {
     expect(cambiarPapel(disenoBase('carta'), 'media_carta')).toEqual(disenoBase('media_carta'));

@@ -41,9 +41,14 @@ export function EditorDocumento({ valor, onCambio, piezas }: { valor: PlantillaD
   const ultimo = useRef(valor);
   useEffect(() => { ultimo.current = valor; }, [valor]);
   const cambiar = (z: ZonaDoc, b: Bloque[]) => onCambio({ ...ultimo.current, [z]: b });
+  const fondo = (z: ZonaDoc) => ({ valor: valor.pagina.fondos?.[z], poner: (v: string | null) => {
+    const pg = ultimo.current.pagina, fondos = { ...pg.fondos, [z]: v ?? undefined };
+    if (!v) delete fondos[z];
+    onCambio({ ...ultimo.current, pagina: { ...pg, fondos } });
+  } });
   return (
     <PestanasGoo etiqueta="Zonas del documento" activa={zona} onCambiar={(v) => setZona(v as ZonaDoc)} pestanas={ZONAS}
-      paneles={Object.fromEntries(ZONAS.map((z) => [z.valor, <Zona key={z.valor} zona={z.valor} inicial={inicial[z.valor]} onCambio={cambiar} barra={{ piezas }} />]))} />
+      paneles={Object.fromEntries(ZONAS.map((z) => [z.valor, <Zona key={z.valor} zona={z.valor} inicial={inicial[z.valor]} onCambio={cambiar} barra={{ piezas, fondo: fondo(z.valor) }} />]))} />
   );
 }
 

@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react';
 import { useEditorState, type Editor } from '@tiptap/react';
-import { AlignCenter, AlignJustify, AlignLeft, AlignRight, Bold, Braces, Italic, List, ListOrdered, Palette, Plus, Redo2, Strikethrough, Type, Underline, Undo2 } from 'lucide-react';
+import { AlignCenter, AlignJustify, AlignLeft, AlignRight, Bold, Braces, Italic, List, ListOrdered, PaintBucket, Palette, Plus, Redo2, Strikethrough, Type, Underline, Undo2 } from 'lucide-react';
 import { CAMPOS_DATO, GRUPOS_DATO, PIEZAS_SISTEMA, grupoDe, type PiezaSistema } from '@ecovita/shared';
 import { Boton } from '../Boton';
 import { abrirMenu, type ItemMenu } from '../Menu';
@@ -11,6 +11,8 @@ import { abrirMenu, type ItemMenu } from '../Menu';
  * ellos (reglas de espaciado), y cada botón con su nombre para lectores de pantalla.
  */
 const COLORES: [string, string | null][] = [['Automático', null], ['Gris oscuro', '#1f2937'], ['Azul', '#1d4ed8'], ['Verde', '#15803d'], ['Rojo', '#b91c1c'], ['Ámbar', '#b45309'], ['Violeta', '#6d28d9']];
+/** Fondos claros con los mismos tonos que el color del texto (doc-2: sombreado de cada zona). */
+const FONDOS: [string, string | null][] = [['Sin fondo', null], ['Gris claro', '#f1f5f9'], ['Azul claro', '#eff6ff'], ['Verde claro', '#f0fdf4'], ['Rojo claro', '#fef2f2'], ['Ámbar claro', '#fffbeb'], ['Violeta claro', '#f5f3ff']];
 const TAMANOS = [8, 9, 10, 11, 12, 14, 16, 18, 24];
 
 function B({ nombre, activo, onClick, disabled, children }: { nombre: string; activo?: boolean; onClick: (e: React.MouseEvent<HTMLButtonElement>) => void; disabled?: boolean; children: ReactNode }) {
@@ -24,9 +26,11 @@ export type OpcionesBarra = {
   datos?: string[];
   /** Piezas del sistema que se pueden insertar (doc-2). */
   piezas?: PiezaSistema[];
+  /** Fondo de la zona: el actual y cómo cambiarlo (doc-2). */
+  fondo?: { valor?: string; poner: (v: string | null) => void };
 };
 
-export function BarraDocumento({ editor, modo = 'completo', datos, piezas = [] }: { editor: Editor } & OpcionesBarra) {
+export function BarraDocumento({ editor, modo = 'completo', datos, piezas = [], fondo }: { editor: Editor } & OpcionesBarra) {
   const s = useEditorState({
     editor,
     selector: ({ editor: e }) => ({
@@ -48,6 +52,7 @@ export function BarraDocumento({ editor, modo = 'completo', datos, piezas = [] }
     ...TAMANOS.map((t) => ({ txt: `${t} pt`, fn: () => c().setFontSize(`${t}pt`).run() })),
   ]);
   const color = (e: React.MouseEvent<HTMLButtonElement>) => menu(e, COLORES.map(([txt, v]) => ({ txt, ico: 'palette', fn: () => (v ? c().setColor(v).run() : c().unsetColor().run()) })));
+  const fondoZona = (e: React.MouseEvent<HTMLButtonElement>) => fondo && menu(e, FONDOS.map(([txt, v]) => ({ txt: (fondo.valor ?? null) === v ? `${txt} · actual` : txt, ico: 'palette', fn: () => fondo.poner(v) })));
   const dato = (e: React.MouseEvent<HTMLButtonElement>) => menu(e, CAMPOS_DATO.filter((d) => !datos || datos.includes(d.campo)).map((d) => ({
     txt: `${GRUPOS_DATO[grupoDe(d.campo)]} · ${d.etiqueta}`, fn: () => c().insertContent({ type: 'dato', attrs: { campo: d.campo } }).run(),
   })));
@@ -92,6 +97,7 @@ export function BarraDocumento({ editor, modo = 'completo', datos, piezas = [] }
       </>}
       <Boton variante="soft" tamano="sm" onClick={dato}><Braces className="crm-ico" />Dato</Boton>
       {modo === 'completo' && <Boton variante="soft" tamano="sm" onClick={bloque}><Plus className="crm-ico" />Insertar bloque</Boton>}
+      {fondo && <Boton variante="soft" tamano="sm" title="Sombreado de esta zona" onClick={fondoZona}><PaintBucket className="crm-ico" />Fondo</Boton>}
     </div>
   );
 }

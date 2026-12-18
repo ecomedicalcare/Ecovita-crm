@@ -63,8 +63,16 @@ test('doc-2: el diseño del certificado se ve en vivo y el PDF es igual a la vis
   await page.locator('.ProseMirror:visible [data-pieza="titulo"]').click();
   await page.keyboard.type('Prueba e2e del motor.');
   await expect.poll(async () => (await previa.getAttribute('srcdoc')) ?? '').toContain('Prueba e2e del motor.');
-  await expect.poll(async () => (await previa.getAttribute('srcdoc')) ?? '').toContain('doc-sis--paciente');
-  // De vuelta al diseño de siempre: al cambiar de papel pasa al de media carta (membrete y firmas dentro del cuerpo)
+  await expect.poll(async () => (await previa.getAttribute('srcdoc')) ?? '').toContain('doc-sis--signos');
+  expect(await previa.getAttribute('srcdoc'), 'el diseño de siempre va sin la tabla de datos del paciente').not.toContain('doc-sis--paciente');
+  // El sombreado de una zona se pone y se quita desde su barra
+  await page.getByRole('tab', { name: 'Pie' }).click();
+  const fondo = page.getByRole('tabpanel', { name: 'Pie' }).getByRole('button', { name: 'Fondo' });
+  await fondo.click(); await page.getByRole('menuitem', { name: 'Azul claro' }).click();
+  await expect.poll(async () => (await previa.getAttribute('srcdoc')) ?? '').toContain('.doc-pie{background:#eff6ff');
+  await fondo.click(); await page.getByRole('menuitem', { name: 'Sin fondo' }).click();
+  await expect.poll(async () => (await previa.getAttribute('srcdoc')) ?? '').not.toContain('.doc-pie{background');
+  // De vuelta al diseño de siempre: al cambiar de papel pasa al de media carta (firmas, sello y pie en cada hoja)
   await page.getByRole('button', { name: 'Diseño de siempre' }).click();
   await page.getByRole('button', { name: 'Volver al diseño de siempre' }).click();
 

@@ -93,6 +93,8 @@ export const paginaSchema = z.object({
   colorTitulos: color,
   marco: z.enum(['ninguno', 'fino', 'doble']),
   fondo: color.optional(),
+  /** doc-2: sombreado de cada zona (sin él, la zona va sin fondo). */
+  fondos: z.object({ encabezado: color.optional(), cuerpo: color.optional(), pie: color.optional() }).strict().optional(),
 }).strict();
 export type PaginaDoc = z.infer<typeof paginaSchema>;
 
