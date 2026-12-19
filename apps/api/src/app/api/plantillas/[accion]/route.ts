@@ -3,6 +3,7 @@ import { conAuth } from '@/lib/auth/guard';
 import { HttpError, json } from '@/lib/http';
 import { peticionDe } from '@/modulos/acceso/peticion';
 import { datos, guardar, resumen } from '@/modulos/plantillas/servicio';
+import { ponerDiseno } from '@/modulos/docmed/diseno';
 
 export const runtime = 'nodejs';
 const SIN_CACHE = { headers: { 'Cache-Control': 'no-store, private' } };
@@ -21,6 +22,8 @@ export const GET = conAuth<P>(null, async (req, ctx, { accion }) => {
 
 /** POST /api/plantillas/guardar — ajustes y plantillas rápidas juntos, como «Guardar configuración» del CRM. */
 export const POST = conAuth<P>('puede_cfg_indicaciones', async (req, ctx, { accion }) => {
+  // doc-3: «Usar el diseño nuevo» de recetas y órdenes
+  if (accion === 'diseno') return json(await ponerDiseno({ uid: ctx.usuarioId, claims: ctx.claims }, ((await req.json().catch(() => ({}))) ?? {}) as Record<string, unknown>, peticionDe(req)), SIN_CACHE);
   if (accion !== 'guardar') throw new HttpError(404, 'Acción no reconocida.', 'accion');
   const i = ((await req.json().catch(() => ({}))) ?? {}) as PedidoGuardarIm;
   return json(await guardar({ uid: ctx.usuarioId, claims: ctx.claims }, i, peticionDe(req)), SIN_CACHE);

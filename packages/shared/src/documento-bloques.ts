@@ -54,6 +54,8 @@ export const PIEZAS_SISTEMA = {
   membrete: 'Membrete con estado', centro: 'Datos de la clínica', estado: 'Estado y vigencia', titulo: 'Título del documento',
   texto: 'Texto del documento', legal: 'Aviso legal', paciente: 'Datos del paciente', signos: 'Signos vitales e IMC',
   firmas: 'Firmas y sellos', qr: 'QR de validación', banda: 'Banda del centro',
+  // doc-3: recetas, órdenes, referimientos e indicaciones
+  medico: 'Membrete del médico', items: 'Lo indicado (medicamentos o estudios)', vigencia: 'Lugar, fecha y vigencia',
 } as const;
 export type PiezaSistema = keyof typeof PIEZAS_SISTEMA;
 const PIEZAS = Object.keys(PIEZAS_SISTEMA) as [PiezaSistema, ...PiezaSistema[]];

@@ -41,8 +41,8 @@ export async function abrirPdf(ids: number[], contar = true) {
   if (!v) return toast('warn', 'El navegador bloqueó la ventana: permite las ventanas emergentes para ver el PDF.');
   v.document.write('<p style="font:14px system-ui;padding:2rem;color:#475569">Preparando el documento…</p>');
   try {
-    const [{ documentoHtml }, ...docs] = await Promise.all([import('./pdf/hoja'), ...ids.map((id) => api<PdfDoc>(`${B}pdf?id=${id}${contar ? '' : '&contar=0'}`, { cache: 'no-store' }))]);
-    escribirDoc(v, documentoHtml(docs as PdfDoc[]));
+    const [{ docReceta }, ...docs] = await Promise.all([import('./diseno/documento'), ...ids.map((id) => api<PdfDoc>(`${B}pdf?id=${id}${contar ? '' : '&contar=0'}`, { cache: 'no-store' }))]);
+    escribirDoc(v, await docReceta(docs as PdfDoc[]));
     invalidar(B);
   } catch (e) { v.close(); toast('error', e instanceof Error ? e.message : 'No se pudo abrir el documento.'); }
 }

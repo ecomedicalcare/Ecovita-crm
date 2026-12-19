@@ -28,7 +28,8 @@ function lineas(cuerpo: string) {
   return out;
 }
 
-export function cuerpoHtml(d: PdfDoc, logo: string | null) {
+/** doc-3: las piezas del cuerpo (membrete del médico, aviso de anulada, paciente, lo indicado y la vigencia). */
+export function partesCuerpo(d: PdfDoc, logo: string | null) {
   const [, k] = PAPEL[d.cfg.formato];
   const { pt, mm } = medidas(k);
   const color = d.T.color, esReceta = d.tipo === 'receta', anulada = d.estado === 'anulada';
@@ -86,8 +87,8 @@ export function cuerpoHtml(d: PdfDoc, logo: string | null) {
   const vig = d.vig;
   // logo-3: medida, tope del papel y posición de Mi empresa › Identidad en documentos (lib/logoDoc)
   const lg = partesMembrete(imgLogo(logo, 'clinicos', d.cfg.formato), `padding:${mm(4)}`);
-  return `${lg.arriba}
-<table width="100%" cellspacing="0" cellpadding="0" style="background:#eef4fc;background-image:linear-gradient(135deg,#e6effb 0%,#f6f9fe 60%,#ffffff 100%);border-radius:${mm(4)};"><tr>
+  const medico = `${lg.arriba}
+<table width="100%" cellspacing="0" cellpadding="0" style="background:var(--fr-fondo,#eef4fc);background-image:linear-gradient(135deg,var(--fr-fuerte,#e6effb) 0%,var(--fr-suave,#f6f9fe) 60%,#ffffff 100%);border-radius:${mm(4)};"><tr>
 ${lg.izq}
 <td style="padding:${mm(4)} ${mm(2)} ${mm(4)} ${lg.izq ? mm(1) : mm(5)};vertical-align:middle;">
 <div style="font-size:${pt(17)};font-weight:bold;color:${C.azul};line-height:1.15;">${e(medNombre)}</div>
@@ -99,19 +100,26 @@ ${medReg.length ? `<div style="font-size:${pt(8.5)};color:${C.mut};margin-top:2p
 <div style="clear:both;height:0;"></div>
 <div style="margin-top:${mm(1.6)};font-family:'DejaVu Sans Mono',monospace;font-size:${pt(9.5)};font-weight:bold;color:${C.txt};">${e(d.numero)}</div>
 <div style="font-size:${pt(8.5)};color:${C.mut};margin-top:1px;">Fecha: <b style="color:${C.txt};">${e(dmy(d.fecha_emision))}</b></div></td>${lg.der}</tr></table>
-<div style="height:${mm(1.2)};margin:${mm(1.5)} 0 ${mm(3.5)};background:${color};background-image:linear-gradient(90deg,${color} 0%,#60a5fa 100%);border-radius:2px;"></div>
-${anulada ? `<div style="margin:0 0 ${mm(3)};padding:${mm(2)} ${mm(3)};border:1.2px solid #fca5a5;background:#fef2f2;color:#b91c1c;font-size:${pt(10)};font-weight:bold;border-radius:${mm(2)};">&#9888; DOCUMENTO ANULADO — no tiene validez médica.</div>` : ''}
-${fila([['Paciente:', p.nombre, 56], ['Edad:', p.edad != null ? `${p.edad} años` : '', 14], ['Sexo:', ({ M: 'Masculino', F: 'Femenino' } as Record<string, string>)[p.sexo ?? ''] ?? '', 18]])}
+<div style="height:${mm(1.2)};margin:${mm(1.5)} 0 ${mm(3.5)};background:${color};background-image:linear-gradient(90deg,${color} 0%,#60a5fa 100%);border-radius:2px;"></div>`;
+  const aviso = anulada ? `<div style="margin:0 0 ${mm(3)};padding:${mm(2)} ${mm(3)};border:1.2px solid #fca5a5;background:#fef2f2;color:#b91c1c;font-size:${pt(10)};font-weight:bold;border-radius:${mm(2)};">&#9888; DOCUMENTO ANULADO — no tiene validez médica.</div>` : '';
+  const paciente = `${fila([['Paciente:', p.nombre, 56], ['Edad:', p.edad != null ? `${p.edad} años` : '', 14], ['Sexo:', ({ M: 'Masculino', F: 'Femenino' } as Record<string, string>)[p.sexo ?? ''] ?? '', 18]])}
 ${fila([[`${docLbl}:`, p.cedula || p.pasaporte, 26], ['ARS:', ars, 36], ['Tel.:', p.telefono, 22]])}
 ${sv.length ? fila(sv.map(([a, b]) => [a, b, w])) : ''}
-${d.diagnostico ? fila([['Diagnóstico:', d.diagnostico, 90]]) : ''}
-<table width="100%" cellspacing="0" cellpadding="0" style="margin-top:${mm(4)};"><tr>
+${d.diagnostico ? fila([['Diagnóstico:', d.diagnostico, 90]]) : ''}`;
+  const items = `<table width="100%" cellspacing="0" cellpadding="0" style="margin-top:${mm(4)};"><tr>
 <td style="width:${mm(24)};vertical-align:top;"><div style="font-family:'DejaVu Serif',Georgia,serif;font-style:italic;font-weight:bold;font-size:${pt(34)};line-height:1;color:${color};">${e(d.T.simbolo)}</div></td>
 <td style="vertical-align:bottom;padding-bottom:${mm(1.5)};"><div style="font-size:${pt(8)};font-weight:bold;letter-spacing:1.5px;color:${C.mut};text-transform:uppercase;">${e(subt[d.tipo] ?? d.T.label)}</div></td></tr></table>
 <div style="padding:${mm(1)} 0 0 ${mm(4)};">${texto}
 ${texto && meds ? `<div style="height:${mm(3)};"></div><div style="font-family:'DejaVu Serif',Georgia,serif;font-style:italic;font-weight:bold;font-size:${pt(18)};color:#e11d48;margin:0 0 ${mm(2)};">Tx</div>` : ''}
-${meds}${!texto && !meds ? `<p style="color:${C.mut};font-style:italic;font-size:${pt(10)};">Sin contenido.</p>` : ''}</div>
-<table width="100%" cellspacing="0" cellpadding="0" style="margin-top:${mm(5)};"><tr>
+${meds}${!texto && !meds ? `<p style="color:${C.mut};font-style:italic;font-size:${pt(10)};">Sin contenido.</p>` : ''}</div>`;
+  const vigencia = `<table width="100%" cellspacing="0" cellpadding="0" style="margin-top:${mm(5)};"><tr>
 <td style="font-size:${pt(8)};color:${C.mut};font-style:italic;">Santo Domingo, ${e(fechaLarga(d.fecha_emision))}.</td>
 <td style="text-align:right;font-size:${pt(8)};color:${vig.restantes >= 0 && !anulada ? '#047857' : '#b91c1c'};">${anulada ? 'Anulada' : `Válida hasta el <b>${e(dmy(vig.vence))}</b> (${vig.dias} días)`}</td></tr></table>`;
+  return { medico, aviso, paciente, items, vigencia };
+}
+
+/** El cuerpo de siempre: las piezas una tras otra (sin diseño de bloques). */
+export function cuerpoHtml(d: PdfDoc, logo: string | null) {
+  const x = partesCuerpo(d, logo);
+  return `${x.medico}\n${x.aviso}\n${x.paciente}\n${x.items}\n${x.vigencia}`;
 }

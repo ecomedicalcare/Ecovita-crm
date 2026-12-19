@@ -34,6 +34,10 @@ export const CAMPOS_DATO: CampoDato[] = [
   { campo: 'documento.diagnostico', etiqueta: 'Diagnóstico', ejemplo: 'faringitis aguda' },
   { campo: 'documento.reposo_dias', etiqueta: 'Días de reposo', ejemplo: '3' },
   { campo: 'documento.tratamiento', etiqueta: 'Tratamiento', ejemplo: 'reposo e hidratación' },
+  // doc-3 (Carlos, 18-dic-2026): la vigencia de recetas y órdenes se coloca donde se quiera
+  { campo: 'documento.vigencia', etiqueta: 'Vigencia', ejemplo: '30 días · hasta el 17/01/2027' },
+  { campo: 'documento.vigencia_dias', etiqueta: 'Días de vigencia', ejemplo: '30' },
+  { campo: 'documento.vence', etiqueta: 'Válido hasta', ejemplo: '17/01/2027' },
   { campo: 'clinica.nombre', etiqueta: 'Nombre de la clínica', ejemplo: 'Clínica de Ejemplo' },
   { campo: 'clinica.rnc', etiqueta: 'RNC', ejemplo: '000000000' },
   { campo: 'clinica.direccion', etiqueta: 'Dirección', ejemplo: 'Calle Ficticia 1, Santo Domingo' },

@@ -8,6 +8,7 @@ import { canales } from '../docmed/envio';
 import { centroYCfg } from '../docmed/pdf';
 import { ticketDemo } from '../visitas/ticket';
 import { tipoDoc } from '../docmed/tipos';
+import { disenoActivo } from '../docmed/diseno';
 import { hoyRd, sumar, vigencia } from '../docmed/util';
 import { guardarAjustes, leerAjustes, porDefecto } from './ajustes';
 import { guardarPlantillas, leerPlantillas, usoDelMes } from './lista';
@@ -25,11 +26,17 @@ const svg = (s: string) => `data:image/svg+xml;utf8,${encodeURIComponent(s)}`;
 const FIRMA = svg('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 30"><path d="M4 22c10-14 16-16 18-8s-4 12 2 6 10-14 14-10-2 12 6 6 8-8 12-4 4 6 12 2 10-6 16-4 12 2 18 0" fill="none" stroke="#1e3a8a" stroke-width="1.6" stroke-linecap="round"/></svg>');
 const SELLO = svg('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><circle cx="50" cy="50" r="46" fill="none" stroke="#1d4ed8" stroke-width="3"/><circle cx="50" cy="50" r="38" fill="none" stroke="#1d4ed8" stroke-width="1.2"/><text x="50" y="47" font-family="Arial" font-size="10" font-weight="700" fill="#1d4ed8" text-anchor="middle">DRA. ANA PÉREZ</text><text x="50" y="61" font-family="Arial" font-size="9" fill="#1d4ed8" text-anchor="middle">EXEQ. 000-00</text></svg>');
 
-async function muestra(): Promise<PdfDoc> {
-  const hoy = hoyRd(), T = await tipoDoc('laboratorio');
+/** Medicamentos de ejemplo de la receta (ficticios). */
+const MEDS: PdfDoc['medicamentos'] = [
+  { nombre_medicamento: 'Amoxicilina', concentracion: '500 mg', forma_farmaceutica: 'Cápsula', dosis: '1 cápsula', frecuencia: 'cada 8 horas', duracion: '7 días' },
+  { nombre_medicamento: 'Paracetamol', concentracion: '500 mg', forma_farmaceutica: 'Tableta', dosis: '1 tableta', frecuencia: 'cada 6 horas si hay fiebre', duracion: '3 días' },
+];
+
+async function muestra(clave = 'laboratorio'): Promise<PdfDoc> {
+  const hoy = hoyRd(), T = await tipoDoc(clave);
   return {
     id: 0, numero: `${T.prefijo}-${hoy.slice(0, 4)}-0001`, tipo: T.clave, T, estado: 'activa', fecha_emision: hoy, cuerpo: T.texto, diagnostico: 'J06.9 · Infección aguda de vías respiratorias',
-    signos: null, qr: '00000000000000000000000000000000', medicamentos: [], vig: vigencia({ fecha_emision: hoy, dias_vigencia: 30 }, 30),
+    signos: clave === 'receta' ? { ta: '120/80', fc: '72', temp: '36.8', peso: '74', peso_u: 'kg' } : null, qr: '00000000000000000000000000000000', medicamentos: clave === 'receta' ? MEDS : [], vig: vigencia({ fecha_emision: hoy, dias_vigencia: 30 }, 30),
     paciente: { nombre: 'Juan Ejemplo Rosario', edad: 34, sexo: 'M', cedula: '001-0000000-1', pasaporte: '', telefono: '809-555-0101', ars: 'ARS Ejemplo', poliza: '000000' },
     medico: { nombre: 'Ana Pérez', sexo: 'F', especialidad: 'Medicina Interna', subespecialidad: '', exequatur: '000-00', cmd: '', firma: FIRMA, sello: SELLO, sello_forma: 'circular' },
     ...(await centroYCfg()),
@@ -48,6 +55,7 @@ export async function datos(q: Quien, origen: string): Promise<DatosPlantillasIm
     ajustes, porDefecto: porDefecto(), plantillas, uso, pulso: pulso ?? { mes: 0, recetas: 0, vigentes: 0 }, anio: hoyRd().slice(0, 4),
     clinica: await cfgTexto('clinic_name', 'Ecognia'), telefono: await cfgTexto('clinic_phone', ''),
     listos: { email: c.email.listo, whatsapp: c.whatsapp.api, sms: c.sms.listo }, muestra: await muestra(), recibo: r,
+    muestraReceta: await muestra('receta'), disenoNuevo: await disenoActivo(),
   };
 }
 
