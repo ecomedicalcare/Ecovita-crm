@@ -1,24 +1,28 @@
 import type { EstudioPacs, OpcionesPacs } from '@ecovita/shared';
-import { BotonEnlace, Icono, fechaHora } from '@/kit';
+import { BotonEnlace, Icono, Vacio, fechaHora } from '@/kit';
+import { cn } from '@/lib/utils';
 import * as api from '../api';
+import { SeccionPacs } from '../comun/Bloques';
+import { CAJA_TEXTO, SUB } from '../comun/clases';
 import { nombreMed } from '../comun/piezas';
 
-/** Resumen del informe radiológico en el visor: impresión diagnóstica, quién firma y cuándo (el informe completo es pacs-3). */
+/**
+ * Resumen del informe radiológico en el estudio: impresión diagnóstica, quién firma y cuándo. Sin informe, «Crear
+ * informe» va como acción secundaria: la principal es la de la cabecera (una sola por pantalla).
+ */
 export function InformeResumen({ e, op }: { e: EstudioPacs; op: OpcionesPacs }) {
   const inf = e.informe, fin = inf?.estado === 'final';
   return (
-    <section className="ck-card px-sec px-infcard">
-      <h2 className="px-sec__t"><Icono n="clipboard-list" /> Informe radiológico</h2>
+    <SeccionPacs titulo="Informe radiológico" icono="clipboard-list">
       {inf && inf.conclusion ? <>
-        <span className="ck-lbl">Impresión diagnóstica</span>
-        <p className="px-conclu">{inf.conclusion}</p>
-        {inf.firmante && <div className={`px-firmante${fin ? ' is-ok' : ''}`}><Icono n={fin ? 'badge-check' : 'user-round'} />
-          <div><b>{nombreMed(inf.firmante, inf.firmante_sexo)}</b>{fin && inf.firmado && <small>Firmado el {fechaHora(inf.firmado)}</small>}</div></div>}
-      </> : inf ? <p className="ck-muted">El informe está en borrador y todavía no tiene impresión diagnóstica.</p>
-        : <div className="ck-empty px-empty-sm"><div className="ck-empty__ico"><Icono n="clipboard-list" /></div><div className="ck-empty__t">Informe pendiente</div>
-          <div className="ck-empty__s">Este estudio todavía no tiene informe radiológico.</div>
-          {op.perm.informar && e.estado !== 'cancelado' && <BotonEnlace variante="primary" tamano="sm" icono="signature" href={api.rutas.informe(e.id)}>Crear informe</BotonEnlace>}</div>}
-    </section>
+        <div className="grid gap-2"><span className={SUB}>Impresión diagnóstica</span><p className={CAJA_TEXTO}>{inf.conclusion}</p></div>
+        {inf.firmante && <div className="flex items-center gap-2">
+          <span className={cn('[&>svg]:size-5', fin ? 'text-ok-texto' : 'text-muted-foreground')}><Icono n={fin ? 'badge-check' : 'user-round'} /></span>
+          <div className="grid"><b className="text-sm font-semibold">{nombreMed(inf.firmante, inf.firmante_sexo)}</b>{fin && inf.firmado && <small className={SUB}>Firmado el {fechaHora(inf.firmado)}</small>}</div>
+        </div>}
+      </> : inf ? <p className="m-0 text-sm text-muted-foreground">El informe está en borrador y todavía no tiene impresión diagnóstica.</p>
+        : <Vacio icono="clipboard-list" titulo="Informe pendiente" detalle="Este estudio todavía no tiene informe radiológico."
+          extra={op.perm.informar && e.estado !== 'cancelado' ? <BotonEnlace variante="soft" tamano="sm" icono="signature" href={api.rutas.informe(e.id)}>Crear informe</BotonEnlace> : undefined} />}
+    </SeccionPacs>
   );
 }
-

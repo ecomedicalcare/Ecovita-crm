@@ -1,0 +1,246 @@
+/*
+ * PACS (twm-pacs-a, Carlos 19-dic-2026). Colores de categoría de cada modalidad (solo como punto o barra: la letra va
+ * neutra), el visor (fondo negro fijo: la imagen médica se lee sobre negro en claro y oscuro) y la animación de la zona
+ * de subida. Los mismos hex de modalidad están en packages/shared (catalogo.ts) para Chart.js.
+ */
+@theme inline {
+  --color-pacs-eco: #0891b2;
+  --color-pacs-rx: #7c3aed;
+  --color-pacs-tac: #c2410c;
+  --color-pacs-rmn: #16a34a;
+  --color-pacs-otr: #64748b;
+
+  --color-visor: #0b1220;
+  --color-visor-escena: #000;
+  --color-visor-miniatura: #111a2e;
+  --color-visor-texto: #e2e8f0;
+  --color-visor-tenue: #94a3b8;
+  --color-visor-linea: rgb(148 163 184 / 0.18);
+  --color-visor-boton: rgb(148 163 184 / 0.08);
+  --color-visor-boton-sobre: rgb(148 163 184 / 0.2);
+  --color-visor-velo: rgb(2 6 23 / 0.75);
+  --color-visor-activo: #67e8f9;
+  --color-visor-marca: #fbbf24;
+  --color-visor-marca-texto: #fde68a;
+  --color-visor-peligro: #fca5a5;
+}
+
+/* Medida del visor sobre la imagen: línea y puntos ámbar, texto con trazo oscuro para leerse sobre cualquier imagen. */
+@utility visor-medida {
+  & line {
+    stroke: var(--color-visor-marca);
+    stroke-width: 2;
+  }
+  & circle {
+    fill: var(--color-visor-marca);
+    stroke: var(--color-visor);
+    stroke-width: 1.5;
+  }
+  & text {
+    fill: var(--color-visor-marca-texto);
+    font-size: 12px;
+    font-weight: 700;
+    paint-order: stroke;
+    stroke: rgb(2 6 23 / 0.85);
+    stroke-width: 3px;
+    stroke-linejoin: round;
+  }
+}
+
+/* Escena del visor: alto según la pantalla; a pantalla completa ocupa casi todo el alto. */
+@utility visor-escena {
+  height: clamp(15rem, 48vh, 26rem);
+  @media (width >= 40rem) {
+    height: clamp(18rem, 58vh, 38rem);
+  }
+  :fullscreen & {
+    height: calc(100vh - 9rem);
+  }
+}
+
+/* Zona de subida (abanico del kit, 23-crm-fx.css): el acento como tinte suave del borde y del fondo. */
+@utility zona-subida {
+  overflow: hidden;
+  --ckfx-acc: var(--ck-acc);
+  background: color-mix(in srgb, var(--ck-acc) 4%, transparent);
+  border-color: color-mix(in srgb, var(--ck-acc) 35%, var(--ck-line));
+  & .ckfx-fc .crm-ico {
+    width: 18px;
+    height: 18px;
+  }
+  & .ckfx-arr {
+    width: 22px;
+    height: 22px;
+  }
+  & .ckfx-arr--l {
+    transform: translateX(10px) rotate(-20deg);
+  }
+  & .ckfx-arr--r {
+    transform: translateX(-10px) scaleX(-1) rotate(-20deg);
+  }
+  &.is-drag .ckfx-arr--l {
+    transform: rotate(-20deg);
+  }
+  &.is-drag .ckfx-arr--r {
+    transform: scaleX(-1) rotate(-20deg);
+  }
+  & .ckfx-fan.is-traga .ckfx-fc--b {
+    animation: pacs-traga 0.75s var(--ck-spring) 0.35s both;
+  }
+  & .ckfx-fan.is-traga .ckfx-fc--a {
+    animation: pacs-lado-a 0.75s var(--ck-spring) 0.35s both;
+  }
+  & .ckfx-fan.is-traga .ckfx-fc--c {
+    animation: pacs-lado-c 0.75s var(--ck-spring) 0.35s both;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    & .ckfx-fan.is-traga .ckfx-fc {
+      animation: none;
+    }
+  }
+}
+
+/*
+ * Un archivo que cae desde donde se soltó hasta el centro del abanico. La posición (--x, --y), el destino (--dx, --dy),
+ * el giro (--r), el color del tipo (--c) y el retraso (--d) los pone ZonaDrop por CSSOM, sin estilo en línea.
+ */
+@utility archivo-cae {
+  position: absolute;
+  left: var(--x);
+  top: var(--y);
+  z-index: 5;
+  width: 34px;
+  height: 42px;
+  margin: -21px 0 0 -17px;
+  display: grid;
+  place-items: end center;
+  padding-bottom: 5px;
+  pointer-events: none;
+  border-radius: 6px 12px 6px 6px;
+  background: var(--ck-card);
+  border: 1.5px solid var(--c);
+  color: var(--c);
+  font:
+    800 0.5rem/1 system-ui,
+    sans-serif;
+  letter-spacing: 0.03em;
+  box-shadow: 0 10px 18px -8px color-mix(in srgb, var(--c) 70%, rgb(15 23 42 / 0.5));
+  animation: pacs-cae 1s cubic-bezier(0.3, 0.1, 0.3, 1) var(--d, 0ms) both;
+  &::before {
+    content: '';
+    position: absolute;
+    inset: 8px 6px auto;
+    height: 12px;
+    border-radius: 3px;
+    background: color-mix(in srgb, var(--c) 22%, transparent);
+  }
+  @media (prefers-reduced-motion: reduce) {
+    display: none;
+  }
+  html[data-motion='off'] & {
+    display: none;
+  }
+}
+
+@keyframes pacs-traga {
+  0% {
+    transform: translateY(-4px);
+  }
+  35% {
+    transform: translateY(6px) scale(0.9);
+  }
+  70% {
+    transform: translateY(-10px) scale(1.12);
+  }
+  100% {
+    transform: translateY(-4px);
+  }
+}
+@keyframes pacs-lado-a {
+  0%,
+  100% {
+    transform: translateX(-26px) rotate(-14deg);
+  }
+  40% {
+    transform: translateX(-38px) rotate(-24deg);
+  }
+}
+@keyframes pacs-lado-c {
+  0%,
+  100% {
+    transform: translateX(26px) rotate(14deg);
+  }
+  40% {
+    transform: translateX(38px) rotate(24deg);
+  }
+}
+@keyframes pacs-cae {
+  0% {
+    opacity: 0;
+    transform: translate(0, -34px) rotate(var(--r)) scale(1.15);
+  }
+  15% {
+    opacity: 1;
+  }
+  55% {
+    opacity: 1;
+    transform: translate(var(--dx), calc(var(--dy) + 8px)) rotate(calc(var(--r) * -0.4)) scale(0.95);
+  }
+  72% {
+    transform: translate(var(--dx), calc(var(--dy) - 6px)) rotate(calc(var(--r) * 0.2)) scale(0.9);
+  }
+  100% {
+    opacity: 0;
+    transform: translate(var(--dx), calc(var(--dy) + 14px)) rotate(0deg) scale(0.4);
+  }
+}
+
+/* Bandeja (lista .ck-filas del kit): las columnas de PACS y, si no caben, más angostas antes de pasar a tarjetas. */
+@utility filas-pacs {
+  & .ck-fila {
+    --cols: 2rem minmax(12rem, 1.6fr) minmax(10rem, 1.3fr) 6rem minmax(8rem, 1fr) minmax(8rem, 0.9fr)
+      minmax(7rem, 0.9fr) 6.5rem;
+  }
+  & .ck-fila.is-cab > span {
+    white-space: normal;
+    line-height: 1.25;
+  }
+  @container ckfilas (max-width: 72rem) {
+    & .ck-fila {
+      --cols: 2rem minmax(10rem, 1.5fr) minmax(8.5rem, 1.2fr) 5.5rem minmax(7rem, 1fr) minmax(7rem, 0.9fr)
+        minmax(6.5rem, 0.9fr) 6.5rem;
+      gap: 0.5rem;
+    }
+  }
+}
+/* Franja roja de la fila urgente (la única fila con franja: el resto va sin color, decisión 3 de Carlos). */
+@utility fila-urgente {
+  --k: var(--ck-danger);
+}
+
+/* Color del tipo de archivo (subida y archivo que cae): lo lee la ficha del kit (.ckfx-ft) y archivo-cae con --c. */
+@utility tipo-archivo-pdf {
+  --c: #dc2626;
+}
+@utility tipo-archivo-jpg {
+  --c: #0d9488;
+}
+@utility tipo-archivo-png {
+  --c: #2563eb;
+}
+@utility tipo-archivo-webp {
+  --c: #7c3aed;
+}
+@utility tipo-archivo-gif {
+  --c: #d97706;
+}
+@utility tipo-gris {
+  --c: #64748b;
+}
+
+/* Estudio: el contenido y la columna de datos y actividad a la derecha desde 80 rem; antes, una sola columna. */
+@utility rejilla-estudio {
+  @media (width >= 80rem) {
+    grid-template-columns: minmax(0, 1fr) minmax(16rem, 21rem);
+  }
+}

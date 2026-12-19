@@ -1,29 +1,28 @@
 import { useEffect, useState } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import { FILTROS_PACS0, MODALIDADES_PACS, PESTANAS_PACS, type FilaPacs, type FiltrosPacs, type ModalidadPacs, type PestanaPacs } from '@ecovita/shared';
-import { Alternar, Boton, BotonIcono, Icono, Paginacion, PestanasGoo, abrirMenu, nf, plural, toast, type ItemMenu } from '@/kit';
+import { Alternar, Boton, BotonIcono, FranjaResumen, Icono, Paginacion, PestanasGoo, abrirMenu, nf, plural, toast, type ItemMenu } from '@/kit';
+import { Skeleton } from '@/components/ui/skeleton';
 import { useConsulta } from '@/lib/consulta';
 import * as api from '../api';
 import { descargar, eliminarEstudios } from '../acciones';
 import { PanelHistoria, type PedidoHistoria } from '../historia/PanelHistoria';
 import { nombrePac } from '../comun/piezas';
 import { FiltrosPacsUI, type PonerPacs } from './Filtros';
-import { PulsoPacs } from './Pulso';
+import { PanelPulso, cifrasPacs, type IrPulso } from './Pulso';
 import { TablaPacs } from './Tabla';
 import { VistaRapida } from './VistaRapida';
 import { Estadisticas } from './Estadisticas';
 import { PESTANAS } from './util';
-import '../pacs.css';
-import '../pacs-tabla.css';
 import * as pdf from '../pdf';
 import { EnvioHost } from '../envio/host';
 import { purgaAuto } from '../retencion/auto';
 import { EnviarLote } from '../envio/EnviarLote';
 
 /**
- * PACS · lista (pacs.php modo lista): pulso en vivo, pestañas por estado con conteo, filtros en la URL, «Por paciente |
- * Por estudio» (URL › lo último que eligió esta persona › Configuraciones), selección que se mantiene al paginar,
- * menú ⋯, vista rápida, historia de imágenes y estadísticas. «/» enfoca la búsqueda.
+ * PACS · bandeja: encabezado → pestañas por estado con conteo → cifras con su «Resumen» (el pulso en vivo) → filtros en
+ * la URL → lista («Por paciente | Por estudio»: URL › lo último que eligió esta persona › Configuraciones), con la
+ * selección que se mantiene al paginar, menú ⋯, vista rápida, historia de imágenes y estadísticas. «/» enfoca la búsqueda.
  */
 const CLAVES = ['q', 'tab', 'modalidad', 'medico', 'urgente', 'desde', 'hasta', 'vigencia', 'vista'] as const;
 const leerVista = () => { try { return localStorage.getItem('pacs_vista') ?? ''; } catch { return ''; } };
@@ -69,7 +68,7 @@ export default function PaginaPacs() {
     document.addEventListener('keydown', k); return () => document.removeEventListener('keydown', k);
   }, []);
 
-  if (!op) return <div className="ck-page"><div className="eco-esqueleto" aria-busy="true"><i /><i /><i /></div></div>;
+  if (!op) return <div className="ck-page ck-apilado" aria-busy="true"><Skeleton className="h-16" /><Skeleton className="h-12" /><Skeleton className="h-96" /></div>;
   const d = lista.datos, p = op.perm, hayFiltro = CLAVES.some((c) => c !== 'tab' && c !== 'vista' && !!f[c]);
   const cambio = () => { void lista.recargar(); api.refrescar(); };
   const verHistoria = (e: FilaPacs) => { setRapida(null); setHist({ pid: e.paciente_id, estudioId: e.id, nombre: nombrePac(e.paciente) }); };
@@ -82,16 +81,16 @@ export default function PaginaPacs() {
     toast('info', `Preparando el ZIP con ${plural(fin.length, 'informe')}${fin.length < ids.length ? ` (${ids.length - fin.length} sin firmar se omiten)` : ''}…`);
     void import('../pdf/archivo').then((m) => m.zipInformes(fin)).then(() => toast('ok', 'ZIP descargado')).catch((x) => toast('error', (x as Error).message));
   };
+  const irPulso: IrPulso = { irTab: (t) => filtrar({ tab: t }), urgentes: () => filtrar({ urgente: true }), vigencia: (v) => filtrar({ vigencia: v }), medico: (id) => filtrar({ medico: id }) };
   const masivas: ItemMenu[] = [
     { ico: 'chart-column', txt: 'Estadísticas', fn: () => setStats(true) },
     p.editar && { ico: 'layout-template', txt: 'Plantillas de informe', href: api.rutas.plantillas },
     p.config && { ico: 'settings', txt: 'Configuración de PACS (retención, correo, IA…)', fn: () => ir('/configuracion/servicios?s=pacs') },
     '-',
-    { ico: 'sheet', txt: 'Exportar CSV del filtro', fn: () => csv() },
     { ico: 'rotate-ccw', txt: 'Actualizar ahora', fn: cambio },
   ];
   return (
-    <div className="ck-page ck-apilado px-page">
+    <div className="ck-page ck-apilado">
       <header className="ck-header">
         <div><h1 className="ck-title"><span className="ck-title__ico"><Icono n="monitor" /></span> PACS · Imágenes médicas</h1>
           <p className="ck-sub">Estudios de imagen: solicitud, imágenes, informe radiológico con su vigencia y entrega al paciente.</p></div>
@@ -100,17 +99,17 @@ export default function PaginaPacs() {
           <BotonIcono icono="ellipsis-vertical" etiqueta="Más opciones" onClick={(e) => abrirMenu(e.currentTarget, masivas)} />
         </div>
       </header>
-      <PestanasGoo className="px-tabs" etiqueta="Estado del estudio" activa={f.tab || 'todos'} onCambiar={(v) => poner({ tab: v })}
-        pestanas={PESTANAS.map((t) => ({ ...t, contador: pul?.tabs[t.valor as PestanaPacs] ? nf(pul.tabs[t.valor as PestanaPacs]) : undefined,
-          aviso: t.valor === 'completado' && pul?.kpi.por_informar ? 'warn' as const : undefined }))} />
-      <section className="ck-sec">
-        <div className="ck-sec__head"><span className="ck-sec__ico"><Icono n="activity" /></span><h2>Pulso del servicio</h2>
-          <span className="ck-live" title="Se actualiza solo cada minuto"><span className="ck-live__dot" /><span>En vivo</span></span></div>
-        <PulsoPacs d={pul} irTab={(t) => filtrar({ tab: t })} urgentes={() => filtrar({ urgente: true })} vigencia={(v) => filtrar({ vigencia: v })} medico={(id) => filtrar({ medico: id })} />
-      </section>
+      <FranjaResumen titulo="Pulso del servicio" cifras={cifrasPacs(pul, irPulso)}
+        meta={<span className="ck-live" title="Se actualiza solo cada minuto"><span className="ck-live__dot" /><span>En vivo</span></span>}
+        pestanas={<PestanasGoo className="print:hidden" controla="pxLista" etiqueta="Estado del estudio" activa={f.tab || 'todos'} onCambiar={(v) => poner({ tab: v })}
+          pestanas={PESTANAS.map((t) => ({ ...t, contador: pul?.tabs[t.valor as PestanaPacs] ? nf(pul.tabs[t.valor as PestanaPacs]) : undefined,
+            aviso: t.valor === 'completado' && pul?.kpi.por_informar ? 'warn' as const : undefined }))} />}>
+        {(cerrar) => <PanelPulso d={pul} ir={{ irTab: (t) => { cerrar(); irPulso.irTab(t); }, urgentes: () => { cerrar(); irPulso.urgentes(); },
+          vigencia: (v) => { cerrar(); irPulso.vigencia(v); }, medico: (id) => { cerrar(); irPulso.medico(id); } }} />}
+      </FranjaResumen>
       <section className="ck-apilado" id="pxLista">
         <FiltrosPacsUI f={f} op={op} q={q} setQ={setQ} poner={poner} quitar={quitar} />
-        <div className="ck-card ck-lista px-lista">
+        <div className="ck-card ck-lista">
           <div className="ck-lista__tools">
             <div>{sel.length > 0 ? <div className="ck-bulk">
               <span className="ck-bulk__count">{sel.length === 1 ? '1 seleccionado' : `${nf(sel.length)} seleccionados`}</span>
@@ -120,7 +119,7 @@ export default function PaginaPacs() {
               <Boton variante="ghost" tamano="sm" icono="sheet" onClick={() => csv(sel)}>Exportar CSV</Boton>
               {p.eliminar && <Boton variante="danger-ghost" tamano="sm" icono="trash-2" onClick={() => void eliminarEstudios(sel).then((ok) => ok && setSel([]))}>Eliminar</Boton>}
               <Boton variante="ghost" tamano="sm" onClick={() => setSel([])}>Quitar selección</Boton>
-            </div> : <span className="ck-count px-hint">Marca estudios para exportarlos o eliminarlos juntos</span>}</div>
+            </div> : <span className="ck-count text-muted-foreground">Marca estudios para exportarlos o eliminarlos juntos</span>}</div>
             <div className="ck-lista__der">
               <Alternar etiqueta="Agrupar la lista" valor={f.vista} onCambiar={ponerVista}
                 opciones={[{ valor: 'paciente', etiqueta: 'Por paciente', icono: 'users' }, { valor: 'estudio', etiqueta: 'Por estudio', icono: 'list' }]} />
@@ -128,7 +127,7 @@ export default function PaginaPacs() {
               <Boton variante="ghost" tamano="sm" icono="sheet" onClick={() => csv()} title="Exportar a CSV el listado con los filtros actuales">Exportar CSV</Boton>
             </div>
           </div>
-          {!d ? <div className="eco-esqueleto" aria-busy="true"><i /><i /><i /></div>
+          {!d ? <div className="grid gap-2" aria-busy="true"><Skeleton className="h-14" /><Skeleton className="h-14" /><Skeleton className="h-14" /></div>
             : <TablaPacs d={d} op={op} sel={sel} setSel={setSel} filtrado={hayFiltro || !!f.tab} limpiar={quitar} a={{ rapida: setRapida, historia: verHistoria, cambio }} />}
           {d && d.total > 0 && <Paginacion pagina={d.page} paginas={d.pages} total={d.total} desde={d.desde_n} hasta={d.hasta_n} onIr={(n) => { poner({ p: n > 1 ? n : '' }); irLista(); }} />}
         </div>

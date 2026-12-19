@@ -19,7 +19,7 @@ export type TonoPacs = 'info' | 'warn' | 'viol' | 'ok' | 'danger';
 export const ESTADO_PACS: Record<EstadoPacs, { l: string; ico: string; tono: TonoPacs; color: string }> = {
   solicitado: { l: 'Solicitado', ico: 'clipboard-list', tono: 'info', color: '#2563eb' },
   en_proceso: { l: 'En proceso', ico: 'loader', tono: 'warn', color: '#d97706' },
-  completado: { l: 'Completado', ico: 'image', tono: 'viol', color: '#7c3aed' },
+  completado: { l: 'Completado', ico: 'image', tono: 'warn', color: '#7c3aed' },
   informado: { l: 'Informado', ico: 'file-check-2', tono: 'ok', color: '#059669' },
   entregado: { l: 'Entregado', ico: 'package-check', tono: 'ok', color: '#0f766e' },
   cancelado: { l: 'Cancelado', ico: 'ban', tono: 'danger', color: '#dc2626' },

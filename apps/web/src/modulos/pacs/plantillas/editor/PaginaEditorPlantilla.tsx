@@ -8,8 +8,6 @@ import { EditorPacs, type EditorPacsRef } from '../../editor/EditorPacs';
 import { VistaPrevia } from '../../informe/VistaPrevia';
 import { Meta, type MetaPl } from './Meta';
 import '../../pacs.css';
-import '../../pacs-pulso.css';
-import '../../estudio/estudio.css';
 import '../../informe/informe.css';
 import '../plantillas.css';
 

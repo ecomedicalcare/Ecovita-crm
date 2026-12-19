@@ -276,3 +276,25 @@ Pestañas `PestanasGoo`, tabla `.ck-lista` + `.ck-filas`, pulso `ck-pulse`, moda
   `middleware.ts` pone el tope real: 15 MB por petición y 60 MB para el collage.
 - Pruebas: `packages/shared/test/pacs-e1-envio.test.ts`, `apps/api/test/pacs-e1-envio.test.ts`,
   `e2e/flujos/25-pacs-envio-imagenes.spec.ts` (3 collages, 12 imágenes, 413, enlace, id ajeno, PDF falso, WhatsApp confirmado).
+
+## Tailwind · parte A (twm-pacs-a, Carlos, 19-dic-2026, «Aprobar lo recomendado»)
+
+- Bandeja, estudio, visor, envío y portal pasan a Tailwind y piezas del kit. Se borran `pacs-pulso.css`,
+  `pacs-tabla.css`, `estudio/estudio.css`, `estudio/visor/visor.css`, `estudio/zona-drop.css` y `envio/envio.css`;
+  `pacs.css` queda solo con las reglas que usa la parte B (informe, plantillas, historia), que se van en twm-pacs-b.
+- Decisiones 1–9 aprobadas: el pulso pasa a `FranjaResumen` (4 cifras + gráfica plegable); la modalidad es texto neutro
+  con un punto de color, «Por informar» va en tono aviso y el avatar es neutro; la fila queda en estado + «Urgente», con
+  las acciones «Vista rápida» y ⋯; el estudio lleva migas, cabecera del kit y una sola acción principal (sin «Volver»);
+  el visor usa los tokens `--color-visor-*`, herramientas de 48 px en táctil y el deslizador de `components/ui`; las
+  piezas compartidas para la parte B quedan en `comun/` (`Bloques.tsx`, `clases.ts`); en el portal, «En proceso» va en
+  tono aviso; el ticket queda fuera de esta ronda. Cero `style={{}}`, salvo la transformación de la imagen del visor.
+- Tokens y utilidades propias en `estilos/tokens-pacs.css` (colores por modalidad, visor, zona de subida, filas).
+- «Exportar CSV del filtro» sale una sola vez: el botón «Exportar CSV» de la barra de la lista (ya no está en el menú ⋯).
+- Arreglado: el indicador «enviando» del pie del envío ahora usa `Spinner` (SIS-9) y «Exportar CSV» ya no sale repetido.
+- `auditar-kit` marca ⚠ «Oscuro» en PACS: son los colores de papel de las hojas de la parte B (informe, plantillas,
+  collage), que siguen como estaban. Se resuelve en twm-pacs-b.
+- Para la parte B: varios ajustes de espaciado tocan piezas del kit y no PACS (los `Chip` y el `Interruptor` a 48 px en
+  táctil, `gap-2` en `.ck-fila__acts`); en PACS se puso `pointer-coarse:min-h-12` en los chips de modalidad.
+- Arreglo del kit en esta ronda: el menú ⋯ (`kit/Menu.tsx`) se cierra al elegir una opción que es enlace (antes quedaba
+  abierto sobre la pantalla nueva, en todo el CRM). Pendiente del kit: `PestanasGoo` a 240 px parte las etiquetas y sus
+  flechas se ven sin responder.

@@ -1,5 +1,9 @@
 import type { ArchivoPacs, EstudioPacs } from '@ecovita/shared';
 import { Icono, fecha } from '@/kit';
+import { Insignia } from '@/components/ecognia/Insignias';
+import { cn } from '@/lib/utils';
+import { SeccionPacs } from '../comun/Bloques';
+import { LISTA, SUB } from '../comun/clases';
 import { nombreMed } from '../comun/piezas';
 
 /**
@@ -9,6 +13,7 @@ import { nombreMed } from '../comun/piezas';
  */
 type K = 'ok' | 'warn' | 'pend';
 const MIN_PX = 600, ICO: Record<K, string> = { ok: 'circle-check', warn: 'circle-alert', pend: 'circle-dashed' };
+const TONO: Record<K, string> = { ok: 'bg-ok/10 text-ok-texto', warn: 'bg-aviso/10 text-aviso-texto', pend: 'bg-muted text-muted-foreground' };
 const pl = (n: number, s: string, p: string) => `${n} ${n === 1 ? s : p}`;
 const fmtBytes = (n: number) => (n >= 1048576 ? `${(n / 1048576).toFixed(1)} MB` : `${Math.max(1, Math.round(n / 1024))} KB`);
 
@@ -32,16 +37,19 @@ export function Control({ e, archivos, sol, ind }: { e: EstudioPacs; archivos: A
   ];
   const hechos = items.filter((x) => x[0] === 'ok').length, faltan = items.length - hechos, peso = archivos.reduce((t, a) => t + a.bytes, 0);
   return (
-    <section className="ck-card px-sec px-ctl" aria-labelledby="pxCtlT">
-      <h2 className="px-sec__t" id="pxCtlT"><Icono n="list-checks" /> Control del estudio
-        <span className={`ck-ring px-ctl__ring${faltan ? '' : ' is-ok'}`} style={{ ['--ck-p' as string]: Math.round((hechos / items.length) * 100) }} role="img" aria-label={`${hechos} de ${items.length} puntos en orden`}><b>{hechos}/{items.length}</b></span></h2>
-      <p className="ck-muted px-ctl__sub">{!faltan ? 'Todo en orden: el estudio está completo.' : faltan === 1 ? 'Falta 1 punto por revisar.' : `Faltan ${faltan} puntos por revisar.`}</p>
-      <ul className="px-ctl__list">{items.map(([k, t, d]) => <li key={t} className={`px-ctl__i is-${k}`}><span className="px-ctl__ico"><Icono n={ICO[k]} /></span><div><b>{t}</b><small>{d}</small></div></li>)}</ul>
-      <div className="px-ctl__foot">
-        <span><Icono n="images" /> {archivos.length ? `${pl(archivos.length, 'archivo', 'archivos')} · ${fmtBytes(peso)}` : 'Sin archivos'}</span>
-        {cols.length > 0 && <span><Icono n="layout-grid" /> {pl(cols.length, 'collage', 'collages')}</span>}
-        {e.expira && <span><Icono n="calendar-clock" /> Imágenes hasta {fecha(e.expira)}</span>}
+    <SeccionPacs titulo="Control del estudio" icono="list-checks"
+      extra={<Insignia tono={faltan ? 'aviso' : 'ok'}><span aria-label={`${hechos} de ${items.length} puntos en orden`}>{hechos}/{items.length}</span></Insignia>}>
+      <p className="m-0 text-sm text-muted-foreground">{!faltan ? 'Todo en orden: el estudio está completo.' : faltan === 1 ? 'Falta 1 punto por revisar.' : `Faltan ${faltan} puntos por revisar.`}</p>
+      <ul className={LISTA}>{items.map(([k, t, d]) => (
+        <li key={t} className="flex min-w-0 items-start gap-2">
+          <span className={cn('grid size-7 flex-none place-items-center rounded-full [&>svg]:size-4', TONO[k])}><Icono n={ICO[k]} /></span>
+          <div className="grid min-w-0"><b className="text-sm font-semibold">{t}</b><small className={cn(SUB, 'break-words')}>{d}</small></div>
+        </li>))}</ul>
+      <div className="flex flex-wrap gap-x-4 gap-y-2 border-t border-border pt-4 text-xs text-muted-foreground [&_svg]:size-3.5">
+        <span className="inline-flex items-center gap-2"><Icono n="images" /> {archivos.length ? `${pl(archivos.length, 'archivo', 'archivos')} · ${fmtBytes(peso)}` : 'Sin archivos'}</span>
+        {cols.length > 0 && <span className="inline-flex items-center gap-2"><Icono n="layout-grid" /> {pl(cols.length, 'collage', 'collages')}</span>}
+        {e.expira && <span className="inline-flex items-center gap-2"><Icono n="calendar-clock" /> Imágenes hasta {fecha(e.expira)}</span>}
       </div>
-    </section>
+    </SeccionPacs>
   );
 }

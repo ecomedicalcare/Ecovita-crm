@@ -14,7 +14,7 @@ const ESTILOS: [Estilo, string, string, string][] = [
 ];
 const FONDOS: [Fondo, string][] = [['blanco', 'Blanco'], ['negro', 'Negro'], ['gris', 'Gris'], ['personalizado', 'Color'], ['transparente', 'Sin fondo']];
 const Rango = ({ l, v, min, max, fn }: { l: string; v: number; min: number; max: number; fn: (n: number) => void }) => (
-  <label className="pcc-rango"><span>{l} <b>{v}</b></span><input type="range" className="px-range" min={min} max={max} value={v} onChange={(e) => fn(Number(e.target.value))} /></label>);
+  <label className="pcc-rango"><span>{l} <b>{v}</b></span><input type="range" className="min-w-0 flex-1 accent-primary" min={min} max={max} value={v} onChange={(e) => fn(Number(e.target.value))} /></label>);
 
 export function Controles({ c }: { c: Collage }) {
   const r = c.r, p = c.poner, cap = capacidad(r.estilo, r);
