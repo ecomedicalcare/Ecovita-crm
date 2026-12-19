@@ -51,6 +51,12 @@
 .ck-apilado {
   @apply lg:gap-3;
 }
+/* Secciones de la página (encabezado → pestañas → filtros → contenido): 24 entre grupos (reglas-espaciado E2; ESP-3,
+   Carlos 19-dic-2026). Solo la raíz y sus grupos directos; dentro de modales y formularios sigue el aire de antes. */
+.ck-page.ck-apilado,
+.ck-page > .ck-apilado {
+  @apply gap-6;
+}
 
 /* 1 · Título y acción principal en una fila baja, sin margen propio. Título de 24 px con su ícono de 36 px en todas las
    medidas (ui-6b, Carlos 12-dic-2026), con los tokens text-pagina e ico-pagina (los «-14» son para la letra de 14; con R2 suben con ella). */
