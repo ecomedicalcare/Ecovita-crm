@@ -244,6 +244,9 @@ Pestañas `PestanasGoo`, tabla `.ck-lista` + `.ck-filas`, pulso `ck-pulse`, moda
 - [x] **«Informado» y «Entregado» exigen el informe firmado.** «Entregado» a mano pide a quién se entregó y deja su entrega
       en la Actividad.
 - [x] Abrir un estudio y pedir los datos del PDF quedan en la bitácora (una vez cada 10 minutos por persona y estudio).
+- [x] Tras el re-auditor: la API también exige confirmar el lado (409 `lado_discrepa` sin `lado_confirmado`; la bitácora
+      dice que el médico lo confirmó), «Entregado» no se repite, cada estudio de un envío deja su línea en la bitácora y el
+      rechazo del PDF también, y cambiar el lado con collages guardados avisa que hay que volver a guardarlos.
 - Pruebas: `packages/shared/test/pacs-m1-lado.test.ts`, `apps/api/test/pacs-m1-pdf.test.ts`, e2e 24.
 - Límite conocido: los informes firmados antes de la migración 132 no guardan sus imágenes por versión (se toman todas) y
   su versión 1 no tiene QR propio (el QR impreso apunta a la última versión).

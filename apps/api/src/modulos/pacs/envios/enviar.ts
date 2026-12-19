@@ -54,7 +54,10 @@ export async function enviarPaciente(q: Quien, i: Entrada, p: Peticion, origen: 
     const pdfs: Adjunto[] = (Array.isArray(i.adjuntos) ? i.adjuntos : []).slice(0, ids.length).map((a) => adjunto(a, 12));
     if (pdfs.length !== ids.length) throw err('Falta el PDF de algún informe. Vuelve a intentarlo.');
     const huellas = pdfDeCadaEstudio(pdfs, ids.map((id) => s(tokens.find((t) => Number(t.e) === id)?.t)));
-    if (!huellas) throw err('El PDF de algún informe no corresponde al informe firmado vigente. Cierra el envío y vuelve a abrirlo.', 409, 'pdf_ajeno');
+    if (!huellas) {
+      for (const e of ids) await log(q, 'pacs_envio_rechazado', `Envío de ${nums} rechazado: algún PDF no era el del informe firmado vigente`, p, e); // PAC-14
+      throw err('El PDF de algún informe no corresponde al informe firmado vigente. Cierra el envío y vuelve a abrirlo.', 409, 'pdf_ajeno');
+    }
     let total = pdfs.reduce((n, a) => n + a.content.length, 0), sinCol = false;
     const cols: Adjunto[] = [], colIds: number[] = [];
     if (i.collages === true) {
@@ -75,6 +78,8 @@ export async function enviarPaciente(q: Quien, i: Entrada, p: Peticion, origen: 
     const html = pub?.html ?? `<div style="font:14px/1.6 Arial,sans-serif;color:#1e293b">${await cabeceraCorreo()}${esc(cuerpo).replace(/\n/g, '<br>')}${anexo.html}</div>`;
     const r = await correo(para, nombre, asunto, html, pub?.texto ?? `${cuerpo}\n\n${anexo.texto}`, [...pdfs, ...cols]);
     await log(q, 'pacs_envio_email', `Informe(s) ${nums} → ${para} (${pdfs.length} PDF ${huellas.join(', ')}; ${cols.length} collage${cols.length ? ` #${colIds.join(', #')}` : ''}): ${r.ok ? 'OK' : `FALLÓ — ${r.error}`}`, p, ids[0]);
+    // PAC-14: cada estudio del envío deja su línea (antes solo el primero)
+    for (const e of ids.slice(1)) await log(q, 'pacs_envio_email', `Informe(s) ${nums} → ${para} (mismo correo; detalle en el estudio #${ids[0]}): ${r.ok ? 'OK' : 'FALLÓ'}`, p, e);
     if (!r.ok) throw err(`No se pudo enviar el correo: ${r.error ?? 'error'}`, 422, 'envio');
     await entregar(q, ids, 'email', para); hechos.push(`Correo enviado a ${para}`);
   }

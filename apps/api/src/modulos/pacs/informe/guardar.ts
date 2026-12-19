@@ -1,11 +1,12 @@
 import { exigirCobro, ordenDe } from '../../clinico/barrera';
 import { randomBytes } from 'node:crypto';
-import type { EstadoInformePacs, RespGuardarInformePacs } from '@ecovita/shared';
+import { ladoDiscrepa, type EstadoInformePacs, type RespGuardarInformePacs } from '@ecovita/shared';
 import { ej, fechaTexto, tx, uno } from '@/lib/pg';
 import type { Peticion } from '../../acceso/registro';
 import { err, exigir, id, log, puede, s, texto, type Entrada, type Quien } from '../comun';
 import { disenoEnUso } from '../../docmed/diseno';
 import { htmlSeguro, tieneTexto } from './html';
+import { ladoDe } from '../estudio/candado';
 
 /**
  * guardar_informe y reabrir_informe del CRM. Borrador (autoguardado y Ctrl+S) o «Firmar y finalizar»: al firmar exige
@@ -25,6 +26,9 @@ export async function guardarInforme(q: Quien, i: Entrada, p: Peticion): Promise
   if (fin && !tieneTexto(t.hallazgos)) throw err('Los hallazgos son obligatorios para finalizar el informe.');
   if (fin && !tieneTexto(t.conclusion)) throw err('La impresión diagnóstica es obligatoria para finalizar el informe.');
   if (fin && !firmante) throw err('Selecciona el médico firmante para finalizar.');
+  // pacs-m1 (PAC-16): el aviso del lado también lo revisa la API; firmar pese a él exige la confirmación del médico
+  const discrepa = fin ? ladoDiscrepa(ladoDe((await uno<{ l: string | null }>('SELECT lado AS l FROM pacs.estudios WHERE id = :id', { id: estudioId }))?.l), Object.values(t).join(' ')) : null;
+  if (discrepa && i.lado_confirmado !== true) throw err(discrepa, 409, 'lado_discrepa');
   if (fin) await exigirCobro(q, await ordenDe('pacs', estudioId), 'firmar', 'El informe de este estudio', p); // fin-13d (D1)
 
   const r = await tx(async (c) => {
@@ -71,7 +75,7 @@ export async function guardarInforme(q: Quien, i: Entrada, p: Peticion): Promise
     const a = await uno<F>(`SELECT to_char(coalesce(actualizado_en, creado_en), 'YYYY-MM-DD HH24:MI:SS.US') AS a FROM pacs.informes WHERE id = :id`, { id: infId }, c);
     return { estado, version, num: s(e.num), base: s(a?.a) };
   });
-  await log(q, 'pacs_informe', `Informe del estudio ${r.num} — ${fin ? `firmado (v${r.version})` : 'borrador'}`, p, estudioId);
+  await log(q, 'pacs_informe', `Informe del estudio ${r.num} — ${fin ? `firmado (v${r.version})` : 'borrador'}${discrepa ? ` · el médico confirmó el lado pese al aviso: ${discrepa}` : ''}`, p, estudioId);
   return { ok: true, msg: fin ? 'Informe firmado y finalizado.' : 'Borrador guardado.', estado: r.estado, version: r.version, finalizado: fin,
     guardado: fechaTexto(new Date()).slice(11, 16), base: r.base };
 }

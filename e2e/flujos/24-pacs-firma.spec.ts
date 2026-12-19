@@ -13,8 +13,8 @@ test('pacs-m1: lado, bloqueo tras la firma, QR por versión y entrega a mano', a
   const s = await sesion(request);
   const e = await s.enviar<{ id: number }>('pacs/crear', { paciente_id: PAC, modalidad: 'ECO', tipo_estudio: 'Ecografía de mama (prueba)', lado: 'izquierdo' });
   expect((await s.leer<{ lado: string }>(`pacs/estudio?id=${e.id}`)).lado).toBe('izquierdo');
-  const firmar = () => s.enviar('pacs/guardar_informe', { estudio_id: e.id, medico_firmante_id: MED, finalizar: true,
-    hallazgos: '<p>Mama izquierda sin lesiones (prueba).</p>', conclusion: '<p>Normal.</p>' });
+  const firmar = (extra: object = {}, estado = 200) => s.enviar('pacs/guardar_informe', { estudio_id: e.id, medico_firmante_id: MED, finalizar: true,
+    hallazgos: '<p>Mama izquierda sin lesiones (prueba).</p>', conclusion: '<p>Normal.</p>', ...extra }, estado);
   const qr = async () => (await s.leer<{ qr: string }>(`pacs/pdf_ctx?id=${e.id}`)).qr;
   const validar = async (t: string) => (await request.get(`/api/publico/pacs?token=${t}`)).json();
 
@@ -32,8 +32,10 @@ test('pacs-m1: lado, bloqueo tras la firma, QR por versión y entrega a mano', a
   expect((await validar(qr1)).estado).toBe('en_correccion');
   await s.enviar('pacs/lado', { estudio_id: e.id, lado: 'bilateral' });
 
+  // Bilateral con un texto que solo nombra el izquierdo: la API exige que el médico lo confirme
+  await firmar({}, 409);
   // Versión 2: QR nuevo; el de la versión 1 queda «reemplazado»
-  await firmar();
+  await firmar({ lado_confirmado: true });
   const qr2 = await qr();
   expect(qr2).not.toBe(qr1);
   const viejo = await validar(qr1);
@@ -43,6 +45,7 @@ test('pacs-m1: lado, bloqueo tras la firma, QR por versión y entrega a mano', a
 
   // Entregado a mano: queda en la Actividad
   await s.enviar('pacs/estado', { estudio_id: e.id, estado: 'entregado', destino: 'A su hija (prueba)' });
+  await s.enviar('pacs/estado', { estudio_id: e.id, estado: 'entregado' }, 409); // no se entrega dos veces
   const act = await s.leer<{ items: { tipo: string; destino?: string }[] }>(`pacs/actividad?id=${e.id}`);
   expect(act.items.some((i) => i.tipo === 'manual' && i.destino === 'A su hija (prueba)')).toBe(true);
 

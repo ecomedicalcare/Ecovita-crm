@@ -13,8 +13,8 @@ export function CampoLado({ e, editable, cambio }: { e: EstudioPacs; editable: b
   const poner = async (v: string) => {
     setOcupado(true);
     try {
-      const r = await api.enviar<{ ok: boolean; msg?: string }>('lado', { estudio_id: e.id, lado: esLadoPacs(v) ? v : null });
-      toast('ok', r.msg ?? 'Lado guardado.'); cambio();
+      const r = await api.enviar<{ ok: boolean; msg?: string; aviso?: string | null }>('lado', { estudio_id: e.id, lado: esLadoPacs(v) ? v : null });
+      toast('ok', r.msg ?? 'Lado guardado.'); if (r.aviso) toast('warn', r.aviso); cambio();
     } catch (x) { toast('error', (x as Error).message); } finally { setOcupado(false); }
   };
   return (

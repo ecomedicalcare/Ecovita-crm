@@ -36,5 +36,9 @@ export async function guardarLado(q: Quien, i: Entrada, p: Peticion) {
   await exigirSinFirma(e.id, 'cambiar el lado');
   await ej('UPDATE pacs.estudios SET lado = :l, actualizado_por = :u WHERE id = :id', { l: lado, u: q.uid, id: e.id });
   await log(q, 'pacs_lado', `Estudio ${e.numero}: lado ${lado ? LADO_PACS[lado].l.toLowerCase() : 'no aplica'}`, p, e.id);
-  return { ok: true, lado, msg: 'Lado guardado.' };
+  // PAC-11: la hoja de contacto de un collage ya guardado lleva el lado escrito; se avisa para rehacerla
+  const cols = Number((await uno<{ n: number }>(`SELECT count(*)::int AS n FROM pacs.archivos WHERE estudio_id = :id AND deleted_at IS NULL
+    AND (coalesce(nombre_archivo, '') LIKE 'collage_%' OR coalesce(anotacion, '') LIKE '%"tipo":"collage"%')`, { id: e.id }))?.n ?? 0);
+  return { ok: true, lado, msg: 'Lado guardado.',
+    aviso: cols ? `Hay ${cols === 1 ? '1 collage guardado' : `${cols} collages guardados`} con el lado anterior: vuelve a guardarlos para que la hoja muestre el lado nuevo.` : null };
 }

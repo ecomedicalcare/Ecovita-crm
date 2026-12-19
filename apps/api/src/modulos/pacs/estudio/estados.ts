@@ -28,6 +28,7 @@ export async function cambiarEstado(q: Quien, i: Entrada, p: Peticion) {
   if (e.estado === 'cancelado') throw err('El estudio está cancelado: reábrelo primero.', 409, 'cancelado');
   // fin-13d (H10): con fin-13, «Entregado» solo lo pone un envío (queda su registro en las entregas)
   if (estado === 'entregado' && (await fin13Activo())) throw err('«Entregado» se marca solo al enviar el informe al paciente (queda registrada la entrega).', 409, 'entrega_manual');
+  if (estado === 'entregado' && e.estado === 'entregado') throw err('El estudio ya está marcado como entregado.', 409, 'ya_entregado'); // PAC-13
   if (ESTADOS_PACS.indexOf(estado) < ESTADOS_PACS.indexOf(e.estado)) throw err('No se puede retroceder el estado de un estudio.', 409, 'retroceso');
   // pacs-m1 (PAC-6, invariante I2): «Informado» y «Entregado» exigen el informe firmado; «Entregado» a mano deja su entrega
   if ((estado === 'informado' || estado === 'entregado') && !(await uno(`SELECT 1 FROM pacs.informes WHERE estudio_id = :e AND deleted_at IS NULL AND estado_informe = 'final'`, { e: e.id })))

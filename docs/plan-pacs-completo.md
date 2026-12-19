@@ -30,6 +30,11 @@ problema de los collages se menciona solo para que no se repita aquí.
 
 ### A1. pacs-e1 · Qué se manda con el informe (pedido de Carlos)
 
+> **Del re-auditor tras pacs-m1 (19-dic), van en pacs-e1:** PAC-12 (comprobar que el adjunto sea un PDF de verdad y no
+> solo que lleve la marca), PAC-15 (los estudios firmados antes de la migración 132 mandan todos los collages actuales;
+> limitar a los anteriores a la firma) y PAC-17 (WhatsApp sin API marca «Entregado» al abrir el enlace aunque no se
+> envíe: preguntar «¿Lo enviaste?» antes de marcarlo).
+
 En el modal «Enviar» de PACS, una sola elección **«Imágenes que acompañan el informe»** (`Alternar` de 3):
 
 1. **Collages:** todos los del estudio marcados por defecto, con casilla para quitar alguno. Van todos, no solo el primero.

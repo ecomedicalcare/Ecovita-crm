@@ -34,7 +34,7 @@ export function PasoEstudio({ f, poner, op }: { f: FormNuevo; poner: Poner; op: 
           <select className="ck-select" value={f.interpreta || ''} onChange={(e) => poner({ interpreta: Number(e.target.value) || 0 })}>
             <option value="">— Sin asignar —</option>
             {op.medicos.map((m) => <option key={m.id} value={m.id}>{nombreMed(`${m.nombre} ${m.apellido}`, m.sexo)}{m.especialidad ? ` · ${m.especialidad}` : ''}</option>)}</select></label>
-        <label className="ck-field"><span className="ck-label">Equipo utilizado</span>
+        <label className="ck-field ck-span-2"><span className="ck-label">Equipo utilizado</span>
           <input className="ck-input" maxLength={120} placeholder="Marca / modelo" value={f.equipo} onChange={(e) => poner({ equipo: e.target.value })} /></label>
         <label className="ck-field ck-span-2"><span className="ck-label">Indicación clínica</span>
           <textarea className="ck-textarea" rows={3} placeholder="Motivo de la solicitud, diagnóstico presuntivo…" value={f.indicacion} onChange={(e) => poner({ indicacion: e.target.value })} /></label>
