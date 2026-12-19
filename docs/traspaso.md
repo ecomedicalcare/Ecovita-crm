@@ -1035,7 +1035,7 @@ Para retomar, decirle a la IA: «lee `docs/traspaso.md`, revisa `git log` de `ma
 abiertos, y continúa donde quedó». Con eso basta: la rama y el PR guardan el código; este archivo, el contexto.
 
 ### En curso
-- **twm-pacs-a (19-dic, esta cuenta):** rama `modulo/twm-pacs-a`. Carlos aprobó lo recomendado (decisiones 1–9). **Construida:** bandeja, estudio, visor, envío y portal en Tailwind + kit; 6 hojas borradas, CSS 14 992 → 14 625 líneas; `npm run verificar` y e2e 22/24/25 en verde. Falta: arreglar lo que digan los agentes de cierre, mostrarle a Carlos el antes y después y abrir el PR. Sigue twm-pacs-b (informe, collage, plantillas y el resto de `pacs.css`).
+- **twm-pacs-a (19-dic, esta cuenta):** rama `modulo/twm-pacs-a`. Carlos aprobó lo recomendado (decisiones 1–9). **Construida:** bandeja, estudio, visor, envío y portal en Tailwind + kit; 6 hojas borradas, CSS 14 992 → 14 625 líneas; `npm run verificar` y e2e 22/24/25 en verde. Agentes de cierre corridos y sus arreglos aplicados (incluye el menú ⋯ del kit, que no se cerraba al navegar). PR #494 abierto **sin fusión automática**: falta el visto bueno de Carlos al antes y después y sus decisiones sobre la animación de subida (1 s o 280 ms) y la pausa de 4 px entre ícono y texto. Sigue twm-pacs-b (informe, collage, plantillas y el resto de `pacs.css`).
 - **Plan de documentos y acceso (18-dic, esta cuenta):** D1–D5 aprobados. acc-1 (#474) y res-1 (#475) fusionados.
   **doc-1 hecho** en `modulo/doc-1` (PR al mostrárselo a Carlos): formato de bloques y dibujante único en shared
   (`documento-bloques.ts`, `documento-datos.ts`, `documento-dibujar.ts`), migración **124** `documentos.plantillas`, API
