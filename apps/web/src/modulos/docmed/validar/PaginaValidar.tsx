@@ -10,7 +10,7 @@ import {
 } from '@/components/ecognia/Validacion';
 import { api, ErrorApi } from '@/lib/api';
 import { urlArchivo } from '@/lib/archivos';
-import { documentoHtml } from '../pdf/hoja';
+import { docReceta } from '../diseno/documento';
 import { escribirDoc } from '@/lib/ventanaDoc';
 
 /**
@@ -33,7 +33,7 @@ export default function PaginaValidar({ token: t }: { token: string }) {
     const v = window.open('', '_blank');
     if (!v) { setFallo('El navegador bloqueó la ventana. Permita las ventanas emergentes para este sitio.'); return; }
     setFallo('');
-    try { const p = await api<PdfDoc>(`/api/publico/indicacion?token=${encodeURIComponent(t)}&pdf=1&pase=${encodeURIComponent(pase)}`); escribirDoc(v, documentoHtml([p], true)); }
+    try { const p = await api<PdfDoc>(`/api/publico/indicacion?token=${encodeURIComponent(t)}&pdf=1&pase=${encodeURIComponent(pase)}`); escribirDoc(v, await docReceta([p], true)); }
     catch (e) { v.close(); setFallo(falloPdf(e, setPase)); }
   };
   const centro = d ? { nombre: d.centro } : null;

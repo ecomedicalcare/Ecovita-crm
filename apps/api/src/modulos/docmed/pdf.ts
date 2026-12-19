@@ -6,6 +6,7 @@ import { EDAD, JOIN_MED, err, vigDefecto } from './comun';
 import { comoDataUri, imgPara } from './archivo';
 import { medsDe } from './leer';
 import { tipoDoc } from './tipos';
+import { disenoDe } from './diseno';
 import { clasificar, fmtCedula, fmtTel, hoyRd, signosLeer, vigencia } from './util';
 
 /**
@@ -49,6 +50,8 @@ async function armar(r: Record<string, unknown>): Promise<PdfDoc> {
     medico: { nombre: String(r.mn ?? ''), sexo: String(r.ms ?? 'M'), especialidad: String(r.mesp ?? ''), subespecialidad: String(r.msub ?? ''), exequatur: String(r.mexe ?? ''),
       cmd: String(r.mcmd ?? ''), firma: (r.mfirma as string) || null, sello: (r.msello as string) || null, sello_forma: String(r.mforma ?? 'circular') },
     ...(await centroYCfg()),
+    // doc-3: el diseño con el que se emitió (vacío = la hoja de siempre)
+    diseno: r.plantilla_id ? await disenoDe(Number(r.plantilla_id)) : null,
   };
 }
 

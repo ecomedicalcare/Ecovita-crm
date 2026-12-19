@@ -52,6 +52,8 @@ export interface DatosPlantillasIm {
   pulso: { mes: number; recetas: number; vigentes: number }; anio: string; clinica: string; telefono: string; listos: CanalListo;
   /** Documento y recibo de ejemplo con los datos del centro: la vista previa los pinta con el MISMO diseño del PDF. */
   muestra: PdfDoc; recibo: TicketAcceso;
+  /** doc-3: la receta de ejemplo para el editor de la hoja y si los documentos nuevos salen con el diseño nuevo. */
+  muestraReceta: PdfDoc; disenoNuevo: boolean;
 }
 export interface ResumenPlantillas {
   indicaciones: { tipos: number; propias: number; apagadas: number } | null;

@@ -1,4 +1,4 @@
-import { useLayoutEffect, useRef, useState } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import type { MedDoc, PdfDoc } from '@ecovita/shared';
 import { PAPEL } from '../docmed/pdf/cuerpo';
 import { documentoHtml } from '../docmed/pdf/hoja';
@@ -43,6 +43,14 @@ export const MEDS_EJEMPLO: MedDoc[] = [
 
 export function HojaPrevia({ doc, etiqueta }: { doc: PdfDoc; etiqueta: string }) {
   const [[ancho, alto]] = PAPEL[doc.cfg.formato];
-  const html = documentoHtml([doc]).replace('</head>', `${SIN_BARRA}</head>`);
+  // doc-3: con el diseño de la hoja publicado, la vista previa sale con él (se dibuja aparte, por eso espera)
+  const [conDiseno, setConDiseno] = useState('');
+  useEffect(() => {
+    let vivo = true;
+    setConDiseno('');
+    if (doc.diseno) void import('../docmed/diseno/documento').then((m) => m.docReceta([doc], false, false)).then((h) => { if (vivo) setConDiseno(h); });
+    return () => { vivo = false; };
+  }, [doc]);
+  const html = (doc.diseno ? conDiseno : documentoHtml([doc])).replace('</head>', `${SIN_BARRA}</head>`);
   return <MarcoEscalado html={html} ancho={ancho} alto={alto} etiqueta={etiqueta} clase="pl-marco--hoja" />;
 }

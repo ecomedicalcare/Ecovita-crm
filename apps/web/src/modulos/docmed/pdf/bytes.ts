@@ -1,6 +1,4 @@
 import type { PdfDoc } from '@ecovita/shared';
-import { PAPEL } from './cuerpo';
-import { documentoHtml } from './hoja';
 
 /**
  * El PDF como archivo (para adjuntarlo al correo y para el ZIP), dibujado con el MISMO HTML de la hoja: cada hoja se
@@ -32,8 +30,9 @@ export const esperarImagenes = (doc: Document) => Promise.all([...doc.images].ma
 
 /** Bytes del PDF de uno o varios documentos (una página por hoja, como el impreso). */
 export async function pdfBytes(docs: PdfDoc[]): Promise<Uint8Array> {
-  const [[ancho, alto]] = PAPEL[docs[0]!.cfg.formato];
-  return htmlABytes(documentoHtml(docs), ancho, alto);
+  // doc-3: con el diseño con el que se emitió (o la hoja de siempre)
+  const { bytesReceta } = await import('../diseno/documento');
+  return bytesReceta(docs);
 }
 
 /** Cualquier documento hecho de `.hoja` (recetas, certificados…) → PDF del tamaño dado en mm. */

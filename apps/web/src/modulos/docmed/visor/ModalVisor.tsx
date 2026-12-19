@@ -6,7 +6,7 @@ import { api } from '@/lib/api';
 import { invalidar } from '@/lib/consulta';
 import { abrirPdf } from '../api';
 import { abrirEnvio } from '../envio/util';
-import { documentoHtml } from '../pdf/hoja';
+import { docReceta } from '../diseno/documento';
 import './visor.css';
 
 /**
@@ -16,7 +16,7 @@ import './visor.css';
  */
 const B = '/api/docmed/';
 /** La hoja sin la barra y, en pantallas angostas, a escala (se ve como el papel, sin apretar el texto). */
-const vista = (d: PdfDoc) => documentoHtml([d]).replace('<div class="bar">', '<div class="bar" style="display:none">').replace('.hoja{', '.hoja{max-width:none!important;');
+const vista = async (d: PdfDoc) => (await docReceta([d], false, false)).replace('.hoja{', '.hoja{max-width:none!important;');
 
 export function ModalVisor({ ids, inicio, onCerrar, puedeEnviar }: { ids: number[] | null; inicio: number; onCerrar: () => void; puedeEnviar: boolean }) {
   const [docs, setDocs] = useState<PdfDoc[]>([]);
@@ -32,6 +32,8 @@ export function ModalVisor({ ids, inicio, onCerrar, puedeEnviar }: { ids: number
   }, [ids]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const d = docs[i];
+  const [html, setHtml] = useState('');
+  useEffect(() => { setHtml(''); if (d) void vista(d).then(setHtml); }, [d]);
   const contar = (id: number) => void api(`${B}pdf?id=${id}`, { cache: 'no-store' }).then(() => invalidar(B)).catch(() => undefined);
   const imprimir = () => { if (!d) return; fr.current?.contentWindow?.print(); contar(d.id); };
   const descargar = async () => {
@@ -57,7 +59,7 @@ export function ModalVisor({ ids, inicio, onCerrar, puedeEnviar }: { ids: number
         <button key={x.id} type="button" role="tab" aria-selected={j === i} className={`dm-vis__chip${j === i ? ' is-on' : ''}`} style={{ ['--k' as string]: x.T.color }} onClick={() => setI(j)}>
           <Icono n={x.T.ico} /> {x.T.label} <b>{x.numero}</b></button>))}</div>}
       <div className="dm-vis__marco">
-        {d ? <iframe ref={fr} key={d.id} title={`Vista de ${d.numero}`} srcDoc={vista(d)} onLoad={(e) => { const doc = e.currentTarget.contentDocument; if (doc) activarDoc(doc, { escalar: true }); }} />
+        {d && html ? <iframe ref={fr} key={d.id} title={`Vista de ${d.numero}`} srcDoc={html} onLoad={(e) => { const doc = e.currentTarget.contentDocument; if (doc) activarDoc(doc, { escalar: true }); }} />
           : <div className="dm-vis__carga"><span className="dm-vis__spin" /></div>}
       </div>
     </Modal>

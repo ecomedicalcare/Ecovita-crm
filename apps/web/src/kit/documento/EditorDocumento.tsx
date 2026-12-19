@@ -29,18 +29,22 @@ const ALTOS = { normal: 'min-h-48', corto: 'min-h-24', linea: 'min-h-12' } as co
 export type AltoZona = keyof typeof ALTOS;
 
 export function Zona({ zona, inicial, onCambio, barra, etiqueta, aviso, mover, alto = 'normal' }: { zona: ZonaDoc; inicial: Bloque[]; onCambio: (z: ZonaDoc, b: Bloque[]) => void; barra?: OpcionesBarra; etiqueta?: string; aviso?: string; mover?: (destino: ZonaDoc, b: Bloque[]) => void; alto?: AltoZona }) {
+  const [tocado, setTocado] = useState(false);
   const editor = useEditor({
     extensions: extensionesDocumento(),
     content: docTipTap(inicial),
     editorProps: { attributes: { class: RAIZ.replace('min-h-48', ALTOS[alto]), 'aria-label': etiqueta ?? `Contenido del ${zona}`, role: 'textbox', 'aria-multiline': 'true' } },
     onUpdate: ({ editor: e }) => onCambio(zona, aBloques((e.getJSON() as NodoTT).content)),
+    // BTN-1 (doc-3): TipTap arranca con el primer bloque elegido; los ajustes y «Pasar al…» salen solo cuando la persona
+    // entra al editor y elige un bloque, para que un toque no mueva algo que nadie escogió
+    onFocus: () => setTocado(true),
   });
   if (!editor) return null;
   return (
     <div className="flex min-w-0 flex-col gap-2">
       <BarraDocumento editor={editor} {...barra} />
       {aviso && <p className="m-0 text-sm text-muted-foreground">{aviso}</p>}
-      {barra?.modo !== 'texto' && <AjustesBloque editor={editor} mover={mover && moverDe(editor, zona, mover)} />}
+      {barra?.modo !== 'texto' && tocado && <AjustesBloque editor={editor} mover={mover && moverDe(editor, zona, mover)} />}
       <EditorContent editor={editor} />
     </div>
   );

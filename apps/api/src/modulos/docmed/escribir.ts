@@ -2,6 +2,7 @@ import { randomBytes } from 'node:crypto';
 import type { MedDoc } from '@ecovita/shared';
 import { ej, sel, tx, uno, type Cliente } from '@/lib/pg';
 import type { Peticion } from '../acceso/registro';
+import { cfgBool } from '../acceso/config';
 import { err, exigir, log, puede, vigDefecto, type Quien } from './comun';
 import { tipoDoc, tiposDoc } from './tipos';
 import { clasificar, signosLimpiar, sumar, txt } from './util';
@@ -64,9 +65,10 @@ async function insertar(c: Cliente, d: Nuevo, uid: number) {
       FROM documentos.indicaciones WHERE numero_indicacion LIKE :p`, { l: pre.length + 1, p: `${pre}%` }, c))?.n ?? 1);
   const numero = `${pre}${String(n).padStart(4, '0')}`;
   const id = Number((await uno<{ id: number }>(`INSERT INTO documentos.indicaciones (numero_indicacion, tipo, grupo, paciente_id, medico_usuario_id, medico_ref_id, fecha_emision, cuerpo, diagnostico, signos,
-      qr_token, estado, veces_impresa, creado_por, creado_en, actualizado_en, fecha_vencimiento, dias_vigencia)
-    VALUES (:numero, :tipo, :grupo, :pac, :usuario, :med, :fecha, :cuerpo, :dx, :signos, :qr, 'activa', 0, :uid, now(), now(), :vence, :dias) RETURNING id`,
-  { ...d, numero, qr: randomBytes(16).toString('hex'), uid, vence: sumar(d.fecha, dias), dias }, c))!.id);
+      qr_token, estado, veces_impresa, creado_por, creado_en, actualizado_en, fecha_vencimiento, dias_vigencia, plantilla_id)
+    VALUES (:numero, :tipo, :grupo, :pac, :usuario, :med, :fecha, :cuerpo, :dx, :signos, :qr, 'activa', 0, :uid, now(), now(), :vence, :dias,
+      (SELECT pl.id FROM documentos.plantillas pl WHERE :nuevo AND pl.tipo = 'receta' AND pl.idioma = 'es' AND pl.estado = 'publicada' AND pl.deleted_at IS NULL LIMIT 1)) RETURNING id`,
+  { ...d, numero, qr: randomBytes(16).toString('hex'), uid, vence: sumar(d.fecha, dias), dias, nuevo: await cfgBool('indicacion_diseno_nuevo', false) }, c))!.id);
   return { id, numero, tipo: d.tipo, label: t.label };
 }
 

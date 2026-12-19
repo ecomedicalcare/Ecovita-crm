@@ -3,6 +3,7 @@
  * QR de validación. Ecognia los reparte en dos pantallas: Recetas (receta, general, reposo, dieta y tipos propios) y
  * Órdenes (estudios de imagen, laboratorio y referimientos).
  */
+import type { PlantillaDoc } from './documento-bloques.js';
 export type AmbitoDoc = 'recetas' | 'ordenes';
 export interface TipoDoc {
   clave: string; label: string; corto: string; ico: string; color: string; prefijo: string; simbolo: string; titulo: string;
@@ -57,6 +58,8 @@ export interface PdfDoc {
   centro: { nombre: string; especialidad: string; direccion: string; telefono: string; whatsapp: string; email: string; rnc: string; logo: string | null; sello: string | null; sello_mm: number };
   cfg: { formato: 'carta' | 'media' | 'a5'; marca_agua: boolean; marca_alpha: number; firma: boolean; sello: boolean; logo: boolean;
     firma_w: number; firma_h: number; sello_mm: number; sello_w: number; sello_h: number };
+  /** doc-3: diseño de bloques con el que salió (null: la hoja de siempre). */
+  diseno?: PlantillaDoc | null;
 }
 /** Validación pública del QR: lo mismo que muestra el CRM. */
 export interface ValidacionDoc {
