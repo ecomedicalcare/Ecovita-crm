@@ -210,7 +210,7 @@ tokens releídos) gasta mucho más que el trabajo nuevo. Reglas:
 
 ## 6. Dónde quedamos (19-dic-2026)
 
-> **doc-4a · Diseño de la hoja del informe de PACS y de la evaluación (19-dic, en `modulo/doc-4a`; Carlos aprobó lo
+> **doc-4a · Diseño de la hoja del informe de PACS y de la evaluación (19-dic, fusionado #486; Carlos aprobó lo
 > recomendado).** Plantillas › Diseño de la hoja tiene un selector «Documento» (Recetas · PACS · Evaluación, según
 > permisos). Cada tipo con su diseño (`informe_pacs` y `evaluacion` en `documentos.plantillas`) e interruptor
 > (`pacs_diseno_nuevo`, `eval_diseno_nuevo`, apagados). El encabezado y el pie se repiten en cada hoja; el cuerpo se
