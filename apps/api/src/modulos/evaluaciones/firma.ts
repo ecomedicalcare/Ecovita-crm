@@ -12,7 +12,7 @@ import { err, exigir, log, puede, s, type Quien } from './comun';
  */
 type Fila = Record<string, unknown>;
 const JSONB = new Set<string>(COLS_EXTRA_EVAL);
-const IGNORAR = new Set(['estado', 'fecha_vencimiento', 'firmado_en', 'firmado_por', 'actualizado_en', 'actualizado_por', 'sv_talla_unidad', 'sv_peso_unidad']);
+const IGNORAR = new Set(['estado', 'fecha_vencimiento', 'firmado_en', 'firmado_por', 'actualizado_en', 'actualizado_por', 'sv_talla_unidad', 'sv_peso_unidad', 'diseno_id']);
 
 /** JSON con las claves ordenadas (jsonb las reordena al guardar). */
 function estable(x: unknown): string {

@@ -9,14 +9,16 @@ const TITULO = 'h5.ev-t, .ev-sub';
 export function paginar(doc: Document) {
   const flujo = doc.querySelector<HTMLElement>('.flujo');
   if (!flujo) return;
-  const pie = flujo.querySelector('template')?.innerHTML ?? '', marca = flujo.dataset.marca ?? '';
+  // doc-4a: con diseño (.dz), el encabezado y el pie del diseño se repiten en cada hoja
+  const dz = flujo.classList.contains('dz'), enc = flujo.querySelector('template[data-enc]')?.innerHTML ?? '';
+  const pie = flujo.querySelector(dz ? 'template[data-pie]' : 'template')?.innerHTML ?? '', marca = flujo.dataset.marca ?? '';
   const bloques = [...flujo.children].filter((b) => b.tagName !== 'TEMPLATE') as HTMLElement[];
   const hojas: HTMLElement[] = [];
   const nueva = () => {
     const s = doc.createElement('section');
-    s.className = 'hoja';
+    s.className = dz ? 'hoja hoja--dz' : 'hoja';
     if (marca) s.dataset.marca = marca;
-    s.innerHTML = `<div class="hoja__c"></div><footer class="hoja__pie">${pie}</footer>`;
+    s.innerHTML = `${dz ? `<header class="hoja__enc">${enc}</header>` : ''}<div class="hoja__c"></div><footer class="hoja__pie">${pie}</footer>`;
     flujo.before(s);
     hojas.push(s);
     return s.querySelector<HTMLElement>('.hoja__c')!;
@@ -67,7 +69,7 @@ export function paginar(doc: Document) {
     c.appendChild(b);
   }
   flujo.remove();
-  hojas.forEach((s, i) => { const p = s.querySelector('.pg'); if (p) p.textContent = `Página ${i + 1} de ${hojas.length}`; });
+  hojas.forEach((s, i) => s.querySelectorAll('.pg').forEach((p) => { p.textContent = `Página ${i + 1} de ${hojas.length}`; }));
 }
 
 export const esperarImagenes = (doc: Document) =>

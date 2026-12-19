@@ -1,74 +1,72 @@
-import { Suspense, lazy, useEffect, useMemo, useState } from 'react';
+import { Suspense, lazy, useEffect, useState } from 'react';
 import type { DatosPlantillasIm, PlantillaDoc, PlantillaDocFila } from '@ecovita/shared';
-import { Boton, Interruptor, confirmar, toast } from '@/kit';
+import { useSearchParams } from 'react-router-dom';
+import { Alternar, Boton, Interruptor, confirmar, toast } from '@/kit';
 import { fechaHora } from '@/kit/formato';
+import { useAuth } from '@/auth/AuthContext';
 import { useConsulta } from '@/lib/consulta';
-import { incrustar } from '../../docmed/pdf/bytes';
-import { PIEZAS_RECETA, alPapel, disenoReceta, marcas, opcionesReceta } from '../../docmed/diseno/receta';
-import { marcarDisenoSucio } from '../../certificados/plantillas/diseno/sucio';
+import { disenoSucio, marcarDisenoSucio } from '../../certificados/plantillas/diseno/sucio';
 import { NOMBRE_PAPEL } from '../reglas/Reglas';
-import { CLAVE_HOJA, guardarHoja, listarHoja, ponerHojaNueva, publicarHoja } from './api';
+import { CLAVE_DISENOS, claveHoja, guardarHoja, leerDisenos, listarHoja, ponerHojaNueva, publicarHoja } from './api';
+import { ESPERA, Previa } from './Previas';
+import { TIPOS_HOJA, tiposHoja, type TipoHoja } from './tipos';
 
 /**
- * doc-3 (Carlos, 18-dic-2026): el diseño de la hoja de recetas, órdenes, referimientos e indicaciones con el motor de
- * bloques. Uno común para todos los tipos: cada tipo conserva su color, su símbolo y su título. Encabezado, cuerpo y pie
- * con sus piezas (membrete del médico, paciente, lo indicado, vigencia, firmas y sellos, QR, banda) que se mueven o se
- * quitan, y los Datos (como la vigencia) donde se quieran. El papel lo manda «Reglas y papel».
+ * doc-3 y doc-4a (Carlos, 18 y 19-dic-2026): el diseño de la hoja de cada documento con el motor de bloques. Recetas y
+ * órdenes (uno común: cada tipo conserva su color, su símbolo y su título), el informe de PACS y la evaluación médica
+ * (encabezado y pie; el cuerpo sigue en su editor). Piezas que se mueven o se quitan, Datos donde se quieran, versiones
+ * (borrador → publicada) y «Usar el diseño nuevo» por documento, que nace apagado.
  */
 const EditorDocumento = lazy(() => import('@/kit/documento/EditorDocumento').then((m) => ({ default: m.EditorDocumento })));
-const VistaPrevia = lazy(() => import('@/kit/documento/VistaPrevia').then((m) => ({ default: m.VistaPrevia })));
-const ESPERA = <div className="eco-esqueleto" aria-busy="true"><i /><i /><i /></div>;
-type Props = { d: DatosPlantillasIm; fila: PlantillaDocFila | null; enUso: PlantillaDocFila | null };
+type Props = { tipo: TipoHoja; d: DatosPlantillasIm | null; fila: PlantillaDocFila | null; enUso: PlantillaDocFila | null; activoIni: boolean };
+const mayus = (x: string) => `${x[0]!.toUpperCase()}${x.slice(1)}`;
 
-function Editor({ d, fila, enUso }: Props) {
-  const ej = d.muestraReceta, formato = ej.cfg.formato;
-  const [pl, setPl] = useState<PlantillaDoc>(() => fila?.contenido ?? disenoReceta());
+function Editor({ tipo, d, fila, enUso, activoIni }: Props) {
+  const T = TIPOS_HOJA[tipo];
+  const [pl, setPl] = useState<PlantillaDoc>(() => fila?.contenido ?? T.base());
   const [actual, setActual] = useState(fila);
   const [cambios, setCambios] = useState(false);
-  const [activo, setActivo] = useState(d.disenoNuevo);
+  const [activo, setActivo] = useState(activoIni);
   useEffect(() => { marcarDisenoSucio(cambios); return () => marcarDisenoSucio(false); }, [cambios]);
   const [ocupado, setOcupado] = useState<'' | 'guardar' | 'publicar' | 'activo'>('');
   const [version, setVersion] = useState(0); // reinicia el editor al volver al diseño de siempre
-  const o = useMemo(() => opcionesReceta(ej, 'marca'), [ej]);
-  const extra = useMemo(() => ({ piezas: o.piezas, css: o.css, aviso: o.aviso }), [o]);
-  const enPapel = useMemo(() => alPapel(pl, formato), [pl, formato]);
-  const preparar = useMemo(() => (h: string) => incrustar(marcas(h, ej)), [ej]);
   const cambiar = (p: PlantillaDoc) => { setPl(p); setCambios(true); };
   const hacer = async (que: typeof ocupado, fn: () => Promise<void>) => {
     setOcupado(que);
     try { await fn(); } catch (e) { toast('error', (e as Error).message || 'No se pudo completar.'); } finally { setOcupado(''); }
   };
   const guardar = () => hacer('guardar', async () => {
-    const r = await guardarHoja({ id: actual?.id, tipo: 'receta', idioma: 'es', nombre: 'Recetas y órdenes', contenido: pl });
+    const r = await guardarHoja({ id: actual?.id, tipo, idioma: 'es', nombre: T.nombre, contenido: pl });
     setActual(r.plantilla); setCambios(false); toast('ok', r.msg);
   });
   const publicar = () => hacer('publicar', async () => {
     if (!actual) return;
-    if (!(await confirmar({ title: `¿Publicar la versión ${actual.version}?`, html: 'Queda como el diseño en uso de recetas, órdenes, referimientos e indicaciones. Los documentos ya emitidos no cambian: cada uno guarda el diseño con el que salió.', confirmButtonText: 'Publicar' })).isConfirmed) return;
+    if (!(await confirmar({ title: `¿Publicar la versión ${actual.version}?`, html: `Queda como el diseño en uso de ${T.titulo}. Los documentos ya emitidos no cambian: cada uno guarda el diseño con el que salió.`, confirmButtonText: 'Publicar' })).isConfirmed) return;
     const r = await publicarHoja(actual.id);
     setActual(r.plantilla); toast('ok', r.msg);
   });
   const restaurar = async () => {
     if (!(await confirmar({ title: '¿Volver al diseño de siempre?', html: 'Se cambia lo que hay en el editor por la hoja de siempre. Lo guardado no se toca hasta que pulse «Guardar borrador».', confirmButtonText: 'Volver al diseño de siempre' })).isConfirmed) return;
-    cambiar(disenoReceta()); setVersion((v) => v + 1);
+    cambiar(T.base()); setVersion((v) => v + 1);
   };
   const interruptor = (v: boolean) => hacer('activo', async () => {
-    if (v && !(await confirmar({ title: '¿Usar el diseño nuevo?', html: 'Las recetas y órdenes que se emitan desde ahora saldrán con el diseño publicado. Las ya emitidas no cambian.', confirmButtonText: 'Usar el diseño nuevo' })).isConfirmed) return;
-    const r = await ponerHojaNueva(v);
+    if (v && !(await confirmar({ title: '¿Usar el diseño nuevo?', html: `${mayus(T.nuevos)} saldrán con el diseño publicado. Los ya emitidos no cambian.`, confirmButtonText: 'Usar el diseño nuevo' })).isConfirmed) return;
+    const r = await ponerHojaNueva(tipo, v);
     setActivo(r.activo); toast('ok', r.msg);
   });
   const estado = actual ? `${actual.estado === 'publicada' ? 'Publicada' : 'Borrador'} · versión ${actual.version} · guardada ${fechaHora(actual.actualizado_en)}${actual.actualizado_por ? ` por ${actual.actualizado_por}` : ''}` : 'Sin guardar: es la hoja de siempre.';
+  const papel = tipo === 'receta' ? `Papel: ${d ? NOMBRE_PAPEL[d.muestraReceta.cfg.formato] : '…'} (se cambia en «Reglas y papel»). Cada tipo conserva su color, su símbolo y su título.` : T.papel;
   return (
     <div className="flex min-w-0 flex-col gap-6">
       <section className="ck-card flex flex-col gap-4 p-6 max-sm:p-4" aria-label="Diseño de la hoja">
         <div className="flex min-w-0 flex-col gap-2">
-          <h2 className="m-0 text-base font-semibold">Diseño de la hoja · recetas, órdenes, referimientos e indicaciones</h2>
+          <h2 className="m-0 text-base font-semibold">Diseño de la hoja · {T.titulo}</h2>
           <p className="m-0 text-sm text-muted-foreground">{estado}{enUso && enUso.id !== actual?.id ? ` · En uso: versión ${enUso.version}` : ''}{cambios ? ' · Cambios sin guardar' : ''}</p>
-          <p className="m-0 text-sm text-muted-foreground">Papel: {NOMBRE_PAPEL[formato]} (se cambia en «Reglas y papel»). Cada tipo conserva su color, su símbolo y su título.</p>
+          <p className="m-0 text-sm text-muted-foreground">{papel}</p>
         </div>
         <div className="flex flex-col gap-4 lg:flex-row lg:items-center">
           <Interruptor checked={activo} disabled={ocupado === 'activo'} onChange={(e) => void interruptor(e.target.checked)}
-            etiqueta={<span className="flex flex-col"><b>Usar el diseño nuevo</b><small className="text-muted-foreground">En las recetas y órdenes que se emitan desde ahora</small></span>} />
+            etiqueta={<span className="flex flex-col"><b>Usar el diseño nuevo</b><small className="text-muted-foreground">En {T.nuevos}</small></span>} />
           <div className="flex flex-wrap gap-2 lg:ml-auto">
             <Boton variante="ghost" icono="rotate-ccw" onClick={() => void restaurar()}>Diseño de siempre</Boton>
             {actual && actual.estado === 'borrador' && !cambios && <Boton variante="soft" icono="check" ocupado={ocupado === 'publicar'} onClick={() => void publicar()}>Publicar</Boton>}
@@ -76,26 +74,44 @@ function Editor({ d, fila, enUso }: Props) {
           </div>
         </div>
       </section>
-      <div className="grid min-w-0 gap-6 xl:grid-cols-2">
+      <div className="grid min-w-0 gap-6 xl:grid-cols-2 xl:items-start">
         <section className="ck-card flex min-w-0 flex-col gap-4 p-6 max-sm:p-4" aria-label="Editor del diseño">
-          <Suspense fallback={ESPERA}><EditorDocumento key={version} valor={pl} onCambio={cambiar} piezas={PIEZAS_RECETA} /></Suspense>
+          <Suspense fallback={ESPERA}><EditorDocumento key={version} valor={pl} onCambio={cambiar} piezas={T.piezas} /></Suspense>
         </section>
         <section className="ck-card flex min-w-0 flex-col gap-4 p-6 max-sm:p-4" aria-label="Vista previa">
           <div className="flex flex-col gap-2">
             <h3 className="m-0 text-sm font-semibold">Vista previa</h3>
-            <p className="m-0 text-sm text-muted-foreground">Receta de ejemplo con paciente y números ficticios, y los datos reales del centro. Si no cabe, sigue en otra hoja.</p>
+            <p className="m-0 text-sm text-muted-foreground">{T.previa} Si no cabe, sigue en otra hoja.</p>
           </div>
-          <Suspense fallback={ESPERA}><VistaPrevia plantilla={enPapel} datos={o.datos as Record<string, string>} imagenes={o.imagenes} extra={extra} preparar={preparar} titulo="Vista previa de la receta" /></Suspense>
+          <Previa tipo={tipo} pl={pl} d={d} />
         </section>
       </div>
     </div>
   );
 }
 
-export function SeccionHoja({ d }: { d: DatosPlantillasIm }) {
-  const lista = useConsulta(CLAVE_HOJA, listarHoja, { mantener: true });
+function Tipo({ tipo, d, activos }: { tipo: TipoHoja; d: DatosPlantillasIm | null; activos: Partial<Record<TipoHoja, boolean>> }) {
+  const lista = useConsulta(claveHoja(tipo), listarHoja(tipo), { mantener: true });
   if (lista.error && !lista.datos) return <p className="text-sm text-destructive" role="alert">No se pudo cargar el diseño: {String(lista.error)}</p>;
   if (!lista.datos) return ESPERA;
   const filas = lista.datos.rows.filter((r) => r.idioma === 'es');
-  return <Editor d={d} fila={filas[0] ?? null} enUso={filas.find((f) => f.estado === 'publicada') ?? null} />;
+  return <Editor tipo={tipo} d={d} fila={filas[0] ?? null} enUso={filas.find((f) => f.estado === 'publicada') ?? null} activoIni={!!activos[tipo]} />;
+}
+
+export function SeccionHoja({ d }: { d: DatosPlantillasIm | null }) {
+  const { puede } = useAuth();
+  const tipos = tiposHoja(puede);
+  const [sp, setSp] = useSearchParams();
+  const tipo = tipos.find((t) => t === sp.get('doc')) ?? tipos[0]!;
+  const act = useConsulta(CLAVE_DISENOS, leerDisenos, { mantener: true });
+  const elegir = async (v: string) => {
+    if (disenoSucio() && !(await confirmar({ title: 'El diseño tiene cambios sin guardar', html: 'Si cambias de documento se pierden. Guárdalos antes con «Guardar borrador».', confirmButtonText: 'Cambiar y descartar' })).isConfirmed) return;
+    setSp((s) => { s.set('doc', v); return s; }, { replace: true });
+  };
+  return (
+    <div className="flex min-w-0 flex-col gap-6">
+      {tipos.length > 1 && <Alternar className="self-start" etiqueta="Documento" valor={tipo} onCambiar={(v) => void elegir(v)} opciones={tipos.map((t) => ({ valor: t, etiqueta: TIPOS_HOJA[t].etiqueta }))} />}
+      {act.datos ? <Tipo key={tipo} tipo={tipo} d={d} activos={act.datos} /> : act.error ? <p className="text-sm text-destructive" role="alert">No se pudo cargar: {String(act.error)}</p> : ESPERA}
+    </div>
+  );
 }

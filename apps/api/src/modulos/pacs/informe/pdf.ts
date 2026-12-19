@@ -6,6 +6,7 @@ import { cfgBool, cfgNum, cfgTexto } from '../../acceso/config';
 import { comoDataUri } from '../../docmed/archivo';
 import type { Peticion } from '../../acceso/registro';
 import { err, exigir, id as idDe, log, puede, s, vigenciaMeses, type Entrada, type Quien } from '../comun';
+import { disenoDoc } from '../../docmed/diseno';
 import { leerInforme } from './leer';
 
 /**
@@ -50,6 +51,7 @@ export async function pdfCtxPacs(estudioId: unknown, medicoId: unknown, q?: Quie
       CASE WHEN p.fecha_nacimiento IS NULL THEN NULL ELSE date_part('year', age(coalesce(pe.fecha_realizacion, pe.fecha_solicitud, now())::date, p.fecha_nacimiento))::int END AS edad,
       coalesce(hc.seguro_medico, '') AS seg, coalesce(hc.numero_poliza, '') AS pol,
       (SELECT coalesce(nullif(pi.qr_token, ''), pi.token_pub) FROM pacs.informes pi WHERE pi.estudio_id = pe.id AND pi.deleted_at IS NULL AND pi.estado_informe = 'final' ORDER BY pi.id DESC LIMIT 1) AS qr,
+      (SELECT pi.diseno_id::int FROM pacs.informes pi WHERE pi.estudio_id = pe.id AND pi.deleted_at IS NULL ORDER BY pi.id DESC LIMIT 1) AS dis,
       (SELECT pi.medico_firmante_id::int FROM pacs.informes pi WHERE pi.estudio_id = pe.id AND pi.deleted_at IS NULL ORDER BY pi.id DESC LIMIT 1) AS fid,
       pe.orden_id::int AS orden, EXISTS (SELECT 1 FROM pacs.entregas en WHERE en.estudio_id = pe.id) AS entregado
     FROM pacs.estudios pe JOIN clinico.pacientes p ON p.id = pe.paciente_id
@@ -75,6 +77,7 @@ export async function pdfCtxPacs(estudioId: unknown, medicoId: unknown, q?: Quie
     medico: med && retenido ? { ...med, firma: null, sello: null } : med,
     qr: inf?.estado === 'final' && e.qr && !retenido ? s(e.qr) : null,
     retenido: retenido ? 'Vista previa: la entrega está retenida hasta que se pague la factura.' : null,
+    diseno: await disenoDoc('informe_pacs', e.dis, inf?.estado === 'final'),
   };
 }
 

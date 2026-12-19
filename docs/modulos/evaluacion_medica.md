@@ -253,3 +253,7 @@ Al cerrar evaluacion-3: Historia clínica › Documentos y Pacientes abren las e
   llega iluminada con «Recién registrado · datos cargados» (`?nuevo=1`). «Formulario completo» sigue disponible.
 - **Filtros «Nota de evolución» y «Consentimiento»:** el selector ocupa su celda como los demás campos, con las opciones
   repartidas por igual y el texto centrado (antes un óvalo largo con las opciones apiñadas a la izquierda).
+
+## Diseño de la hoja (doc-4a, Carlos, 19-dic-2026)
+- [x] El PDF sale con el diseño de Plantillas › Diseño de la hoja si «Usar el diseño nuevo» está encendido al firmar; el
+      documento guarda ese diseño (`diseno_id`, migración 130) y lo firmado antes sale con la hoja de siempre. Prueba e2e 22.

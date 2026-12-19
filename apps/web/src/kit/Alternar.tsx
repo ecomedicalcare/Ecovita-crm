@@ -24,8 +24,11 @@ export function Alternar({ opciones, valor, onCambiar, etiqueta, className = '' 
   }, [valor, opciones.length]);
   const mover = (d: number) => {
     const i = opciones.findIndex((o) => o.valor === valor);
-    const o = opciones[(i + d + opciones.length) % opciones.length];
-    if (o) onCambiar(o.valor);
+    const j = (i + d + opciones.length) % opciones.length, o = opciones[j];
+    if (!o) return;
+    onCambiar(o.valor);
+    // Patrón radiogroup: el foco va con la opción elegida (BTN-1 de doc-4a), para que Tab y el lector la sigan.
+    ref.current?.querySelectorAll<HTMLElement>('[role="radio"]')[j]?.focus();
   };
   return (
     <div ref={ref} className={`ck-alt ${className}`} role="radiogroup" aria-label={etiqueta}

@@ -30,6 +30,8 @@ export default function PaginaPlantillas() {
   const { puede } = useAuth();
   const im = puede('puede_configurar_sistema') && puede('puede_cfg_indicaciones');
   const cert = puede('puede_editar_certificados'), leg = puede('puede_gestionar_plantillas_doc');
+  // doc-4a: el diseño de la hoja del informe de PACS y de la evaluación, con el permiso de configurar su módulo
+  const hoja = im || puede('puede_cfg_pacs') || puede('puede_cfg_evaluaciones');
   // doc-5a: Correos aparece si puede editar al menos un módulo con correo (Certificados, Recetas y órdenes, Facturas)
   const correos = Object.values(SECCIONES_CORREO).some((x) => x.permisos.every((p) => puede(p)));
   const { datos: d, error } = useConsulta(api.CLAVE_IM, api.datos, { mantener: true, activa: im });
@@ -41,6 +43,7 @@ export default function PaginaPlantillas() {
     ...(im ? [{ valor: 'tipos', etiqueta: 'Recetas y órdenes', icono: 'layers', contador: b.pls.filter((p) => !p.borrar).length || undefined }, { valor: 'reglas', etiqueta: 'Reglas y papel', icono: 'list-checks' },
       { valor: 'hoja', etiqueta: 'Diseño de la hoja', icono: 'layout-template' },
       { valor: 'envio', etiqueta: 'Enviar al paciente', icono: 'send' }, { valor: 'recibo', etiqueta: 'Ticket de acceso', icono: 'qr-code' }] : []),
+    ...(hoja && !im ? [{ valor: 'hoja', etiqueta: 'Diseño de la hoja', icono: 'layout-template' }] : []),
     ...(cert ? [{ valor: 'certificados', etiqueta: 'Certificados', icono: 'scroll-text' }] : []),
     ...(leg ? [{ valor: 'legales', etiqueta: 'Médico-legales', icono: 'file-signature', contador: r?.legales?.activas }] : []),
     ...(correos ? [{ valor: 'correos', etiqueta: 'Correos', icono: 'mail' }] : []),
@@ -63,8 +66,8 @@ export default function PaginaPlantillas() {
     return () => window.removeEventListener('keydown', k);
   }, [b]);
 
-  if (!pest.length) return <div className="ck-page"><Vacio icono="lock" titulo="Sin acceso a plantillas" detalle="Pide al superadministrador el permiso de Indicación médica, Certificados o Médico-legales." /></div>;
-  const enIm = ['tipos', 'reglas', 'hoja', 'envio', 'recibo'].includes(activa);
+  if (!pest.length) return <div className="ck-page"><Vacio icono="lock" titulo="Sin acceso a plantillas" detalle="Pide al superadministrador el permiso de Indicación médica, Certificados, Médico-legales o de configurar PACS o Evaluaciones." /></div>;
+  const enIm = ['tipos', 'reglas', 'envio', 'recibo'].includes(activa);
   return (
     <div className="ck-page ck-apilado pl-page">
       <header className="ck-header">
@@ -73,7 +76,7 @@ export default function PaginaPlantillas() {
       </header>
       <PestanasGoo className="pl-tabs" etiqueta="Secciones de Plantillas" pestanas={pest} activa={activa} onCambiar={(v) => void cambiar(v)} />
       {/* doc-2b: las cifras de recetas solo en sus pestañas (no en Certificados, Médico-legales ni Correos) */}
-      {enIm && activa !== 'hoja' && d && b.aj && (
+      {enIm && d && b.aj && (
         <section className="pl-hero" aria-label="Este mes">
           <div className="pl-hero__rx"><span aria-hidden="true">℞</span><div><small>Este mes</small><b>{nf(d.pulso.mes)}</b><em>{nf(d.pulso.recetas)} receta{d.pulso.recetas === 1 ? '' : 's'} · {nf(d.pulso.vigentes)} vigentes</em></div></div>
           <div><small>Vigencia</small><b>{b.aj.indicacion_vigencia_dias} días</b><em>desde la fecha de emisión</em></div>
@@ -90,7 +93,7 @@ export default function PaginaPlantillas() {
           {activa === 'recibo' && <SeccionRecibo d={d} b={b} />}
         </>}
         <Suspense fallback={<div className="eco-esqueleto" aria-busy="true"><i /><i /></div>}>
-          {activa === 'hoja' && d && <SeccionHoja d={d} />}
+          {activa === 'hoja' && (!im || d) && <SeccionHoja d={d ?? null} />}
           {activa === 'certificados' && <div className="flex flex-col gap-6"><PlantillasCert /><CorreoCert /></div>}
           {activa === 'legales' && <PlantillasLegales />}
           {activa === 'correos' && <SeccionCorreos />}

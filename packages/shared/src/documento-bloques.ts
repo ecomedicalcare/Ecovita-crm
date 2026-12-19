@@ -56,6 +56,8 @@ export const PIEZAS_SISTEMA = {
   firmas: 'Firmas y sellos', qr: 'QR de validación', banda: 'Banda del centro',
   // doc-3: recetas, órdenes, referimientos e indicaciones
   medico: 'Membrete del médico', items: 'Lo indicado (medicamentos o estudios)', vigencia: 'Lugar, fecha y vigencia',
+  // doc-4a: informe de PACS y evaluación médica
+  indicacion: 'Indicación clínica', pie: 'Pie de página (clínica, código y página)',
 } as const;
 export type PiezaSistema = keyof typeof PIEZAS_SISTEMA;
 const PIEZAS = Object.keys(PIEZAS_SISTEMA) as [PiezaSistema, ...PiezaSistema[]];

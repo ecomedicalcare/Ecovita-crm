@@ -10,14 +10,16 @@ type P = { accion: string };
 
 /**
  * Cada tipo con el permiso de su módulo: certificados con «Editar certificados» (doc-2, F4) y el diseño común de recetas,
- * órdenes, referimientos e indicaciones (tipo 'receta', doc-3) con el de Plantillas › Indicación médica. Los demás tipos
+ * órdenes, referimientos e indicaciones (tipo 'receta', doc-3) con el de Plantillas › Indicación médica; el informe de PACS
+ * y la evaluación (doc-4a) con el de configurar su módulo. Los demás tipos
  * siguen solo para el superadministrador hasta su ronda.
  */
 const tiene = (ctx: Contexto, k: Parameters<typeof tienePermiso>[2]) => tienePermiso(ctx.claims.permisos, ctx.claims.rol, k);
 const soloCert = (ctx: Contexto, tipo: unknown) => {
   const ok = ctx.claims.rol === 'superadmin'
     || (tipo === 'certificado' && tiene(ctx, 'puede_editar_certificados'))
-    || (tipo === 'receta' && tiene(ctx, 'puede_configurar_sistema') && tiene(ctx, 'puede_cfg_indicaciones'));
+    || (tipo === 'receta' && tiene(ctx, 'puede_configurar_sistema') && tiene(ctx, 'puede_cfg_indicaciones'))
+    || (tipo === 'informe_pacs' && tiene(ctx, 'puede_cfg_pacs')) || (tipo === 'evaluacion' && tiene(ctx, 'puede_cfg_evaluaciones'));
   if (!ok) throw new HttpError(403, 'No tienes permiso para editar las plantillas de este documento.', 'sin_permiso');
 };
 

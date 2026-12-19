@@ -4,6 +4,7 @@ import type { EstadoInformePacs, RespGuardarInformePacs } from '@ecovita/shared'
 import { ej, fechaTexto, tx, uno } from '@/lib/pg';
 import type { Peticion } from '../../acceso/registro';
 import { err, exigir, id, log, puede, s, texto, type Entrada, type Quien } from '../comun';
+import { disenoEnUso } from '../../docmed/diseno';
 import { htmlSeguro, tieneTexto } from './html';
 
 /**
@@ -42,13 +43,14 @@ export async function guardarInforme(q: Quien, i: Entrada, p: Peticion): Promise
     const corrige = ex?.est === 'corregido';
     const estado: EstadoInformePacs = fin ? 'final' : corrige ? 'corregido' : 'borrador';
     const version = ex ? Number(ex.v) + (fin && corrige ? 1 : 0) : 1;
-    const v = { ...t, f: firmante, pl: plantilla, est: estado, fin, ver: version, u: q.uid };
+    // doc-4a: al firmar, la versión del diseño de la hoja con la que sale (null: la hoja de siempre)
+    const v = { ...t, f: firmante, pl: plantilla, est: estado, fin, ver: version, u: q.uid, dis: fin ? (await disenoEnUso('informe_pacs'))?.id ?? null : null };
     let infId = Number(ex?.id) || 0;
     if (ex) await ej(`UPDATE pacs.informes SET medico_firmante_id = :f, plantilla_id = :pl, tecnica = :tecnica, hallazgos = :hallazgos, conclusion = :conclusion,
-        recomendaciones = :recomendaciones, estado_informe = :est, firmado_en = CASE WHEN :fin THEN now() END, version = :ver, actualizado_por = :u WHERE id = :id`, { ...v, id: infId }, c);
+        recomendaciones = :recomendaciones, estado_informe = :est, firmado_en = CASE WHEN :fin THEN now() END, diseno_id = :dis, version = :ver, actualizado_por = :u WHERE id = :id`, { ...v, id: infId }, c);
     else infId = Number((await uno<F>(`INSERT INTO pacs.informes (estudio_id, medico_firmante_id, plantilla_id, tecnica, hallazgos, conclusion, recomendaciones, estado_informe,
-        firmado_en, version, qr_token, token_pub, creado_por, creado_en) VALUES (:e, :f, :pl, :tecnica, :hallazgos, :conclusion, :recomendaciones, :est,
-        CASE WHEN :fin THEN now() END, 1, :qr, :pub, :u, now()) RETURNING id::int`, { ...v, e: estudioId, qr: randomBytes(20).toString('hex'), pub: randomBytes(16).toString('hex') }, c))?.id);
+        firmado_en, diseno_id, version, qr_token, token_pub, creado_por, creado_en) VALUES (:e, :f, :pl, :tecnica, :hallazgos, :conclusion, :recomendaciones, :est,
+        CASE WHEN :fin THEN now() END, :dis, 1, :qr, :pub, :u, now()) RETURNING id::int`, { ...v, e: estudioId, qr: randomBytes(20).toString('hex'), pub: randomBytes(16).toString('hex') }, c))?.id);
     if ('medico_solicitante_texto' in i || 'indicacion_clinica' in i)
       await ej('UPDATE pacs.estudios SET medico_solicitante_texto = :s, indicacion_clinica = :i WHERE id = :id', { s: texto(i.medico_solicitante_texto, 150).replace(/<[^>]*>/g, '') || null,
         i: texto(i.indicacion_clinica, 5000).replace(/<[^>]*>/g, ''), id: estudioId }, c);

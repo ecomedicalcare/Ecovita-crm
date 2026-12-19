@@ -6,6 +6,7 @@ import { mascaraDoc, mascaraNombre } from '@/lib/validacion';
 import { cfgBool, cfgNum, cfgTexto } from '../acceso/config';
 import { comoDataUri } from '../docmed/archivo';
 import { centroVal } from '../certificados/validar';
+import { disenoDoc } from '../docmed/diseno';
 import type { Peticion } from '../acceso/registro';
 import { err, log, s, type Quien } from './comun';
 
@@ -20,7 +21,7 @@ const n = (k: string, d: number) => cfgNum(k, d, 5, 120);
 /** ?id= (guardada) y/o ?medico= (el elegido en pantalla, para la vista previa). */
 export async function pdfCtx(q: Quien, id: number, medicoId: number): Promise<PdfCtxEval> {
   void q;
-  const e = id > 0 ? await uno<Fila>(`SELECT id::int, medico_firma_id::int AS mf, qr_token, estado, orden_id::int AS orden,
+  const e = id > 0 ? await uno<Fila>(`SELECT id::int, medico_firma_id::int AS mf, qr_token, estado, orden_id::int AS orden, diseno_id::int AS dis,
       to_char(coalesce(creado_en, now()) AT TIME ZONE 'America/Santo_Domingo', 'YYYY-MM-DD HH24:MI') AS creado FROM clinico.evaluaciones WHERE id = :id AND deleted_at IS NULL`, { id }) : undefined;
   if (id > 0 && !e) throw err('Evaluación no encontrada.', 404, 'no_encontrado');
   const mid = medicoId || Number(e?.mf) || 0;
@@ -58,6 +59,7 @@ export async function pdfCtx(q: Quien, id: number, medicoId: number): Promise<Pd
     archivos, creado: s(e?.creado) || new Date(Date.now() - 4 * 3600_000).toISOString().slice(0, 16).replace('T', ' '),
     qr: e?.estado === 'finalizado' && s(e.qr_token) && !retenido ? s(e.qr_token) : null,
     retenido: retenido ? 'Vista previa: la entrega está retenida hasta que se pague la factura.' : null,
+    diseno: await disenoDoc('evaluacion', e?.dis, e?.estado === 'finalizado'),
   };
 }
 

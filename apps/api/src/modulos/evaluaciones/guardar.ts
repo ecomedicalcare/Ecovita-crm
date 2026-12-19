@@ -7,6 +7,7 @@ import type { Peticion } from '../acceso/registro';
 import { cfgBool } from '../acceso/config';
 import { err, exigir, log, puede, s, type Quien } from './comun';
 import { valoresGuardar } from './valores';
+import { disenoEnUso } from '../docmed/diseno';
 import { prellenarHistoria } from './hc/prellenar';
 
 /**
@@ -81,6 +82,8 @@ export async function guardar(q: Quien, g: GuardarEval, p: Peticion): Promise<Re
     if (estado === 'finalizado') {
       if (!med) throw err('Elige el médico que firma la evaluación (sección «Médico, empresa y vigencia»).');
       Object.assign(datos, { firmado_en: new Date().toISOString(), firmado_por: q.uid });
+      // doc-4a: la versión del diseño de la hoja con la que sale (null: la hoja de siempre)
+      datos.diseno_id = (await disenoEnUso('evaluacion'))?.id ?? null;
       // el token del QR de verificación (evaluacion-3) se crea una sola vez: si se reabre y se vuelve a firmar, el QR impreso sigue valiendo
       if (!s(previa?.qr_token)) datos.qr_token = randomBytes(16).toString('hex');
     }

@@ -1,3 +1,5 @@
+import type { OpcionesDibujo } from '@ecovita/shared';
+import { piePieza, zonasDiseno, type Zonas } from './diseno';
 import { h } from './piezas';
 import { fichaPaciente, membrete, motivoYAntecedentes } from './seccionesA';
 import { clinica, estudiosYConclusion } from './seccionesB';
@@ -56,13 +58,47 @@ export function envolver(titulo: string, cuerpo: string, pie: [string, string], 
 ${cuerpo}</div></body></html>`;
 }
 
+/** doc-4a: la hoja con el diseño de bloques: el encabezado y el pie se repiten en cada hoja que arme `paginar`. */
+export function envolverDz(titulo: string, z: Zonas, marca: string, css = '') {
+  return `<!DOCTYPE html><html lang="es"><head><meta charset="utf-8"><title>${h(titulo)}</title><style>${CSS_EVAL}${css}${z.css}</style></head><body>
+<div class="bar"><button type="button" data-accion="imprimir">Imprimir o guardar como PDF</button><button type="button" data-accion="cerrar">Cerrar</button></div>
+<div class="flujo dz"${marca ? ` data-marca="${h(marca)}"` : ''}><template data-enc>${z.enc}</template><template data-pie>${z.pie}</template>
+${z.cuerpo}</div></body></html>`;
+}
+
 export const pieCentro = (d: DocEval) => { const c = d.ctx.centro; return `${h(c.nombre)}${c.rnc ? ` &middot; RNC ${h(c.rnc)}` : ''}${c.telefono ? ` &middot; ${h(c.telefono)}` : ''}`; };
 
-/** El expediente completo de la evaluación. */
-export function documentoEval(d: DocEval) {
+/** Las piezas de la evaluación (las de siempre); `texto` va en partes para que `paginar` las reparta. */
+export function piezasEval(d: DocEval) {
   let k = 0;
-  const n = () => ++k, est = estadoDe(d);
-  const marca = d.previa ? 'VISTA PREVIA' : est === 'anulado' ? 'ANULADA' : est === 'borrador' ? 'BORRADOR' : '';
-  const cuerpo = [membrete(d), fichaPaciente(d), motivoYAntecedentes(d, n), clinica(d, n), estudiosYConclusion(d, n), firmas(d, n)].join('\n');
-  return envolver(`Evaluación médica — ${nombrePac(d)}`, cuerpo, [pieCentro(d), `${h(d.f.codigo || 'NUEVA')} &middot; ${h(nombrePac(d))} &middot; Confidencial`], marca);
+  const n = () => ++k;
+  const texto = [motivoYAntecedentes(d, n), clinica(d, n), estudiosYConclusion(d, n)];
+  const pie = [pieCentro(d), `${h(d.f.codigo || 'NUEVA')} &middot; ${h(nombrePac(d))} &middot; Confidencial`] as [string, string];
+  return { membrete: membrete(d), paciente: fichaPaciente(d), texto, firmas: firmas(d, n), pie };
+}
+const marcaEval = (d: DocEval) => { const est = estadoDe(d); return d.previa ? 'VISTA PREVIA' : est === 'anulado' ? 'ANULADA' : est === 'borrador' ? 'BORRADOR' : ''; };
+
+/** Los Datos que puede llevar el diseño de la evaluación. */
+export function datosEval(d: DocEval): Record<string, string> {
+  const p = d.f.paciente, m = d.ctx.medico, c = d.ctx.centro;
+  return {
+    'paciente.nombre': nombrePac(d), 'paciente.cedula': p.cedula || p.pasaporte, 'paciente.edad': p.edad != null ? `${p.edad} años` : '',
+    'paciente.sexo': ({ M: 'Masculino', F: 'Femenino' } as Record<string, string>)[p.sexo] ?? '', 'medico.nombre': m ? `${m.titulo} ${m.nombre}` : '',
+    'medico.especialidad': m?.especialidad ?? '', 'medico.exequatur': m?.exequatur ?? '', 'documento.numero': d.f.codigo || 'NUEVA', 'documento.tipo': 'Evaluación médica',
+    'documento.fecha': d.ctx.creado.slice(0, 10).split('-').reverse().join('/'), 'clinica.nombre': c.nombre, 'clinica.rnc': c.rnc, 'clinica.direccion': c.direccion, 'clinica.telefono': c.telefono,
+  };
+}
+export function opcionesEval(d: DocEval, vacio: OpcionesDibujo['vacio'] = 'blanco'): OpcionesDibujo {
+  const pz = piezasEval(d), c = d.ctx.centro, m = d.ctx.medico;
+  return { datos: datosEval(d), vacio, titulo: `Evaluación médica — ${nombrePac(d)}`,
+    piezas: { membrete: pz.membrete, paciente: pz.paciente, texto: pz.texto, firmas: pz.firmas, pie: piePieza(...pz.pie) },
+    imagenes: { logo: c.logo ?? undefined, firma: m?.firma ?? undefined, sello: m?.sello ?? undefined } };
+}
+
+/** El expediente completo de la evaluación: con el diseño guardado (doc-4a) o la hoja de siempre. */
+export function documentoEval(d: DocEval, diseno = d.ctx.diseno, vacio: OpcionesDibujo['vacio'] = 'blanco') {
+  const titulo = `Evaluación médica — ${nombrePac(d)}`;
+  if (diseno) return envolverDz(titulo, zonasDiseno(diseno, opcionesEval(d, vacio)), marcaEval(d));
+  const pz = piezasEval(d);
+  return envolver(titulo, [pz.membrete, pz.paciente, ...pz.texto, pz.firmas].join('\n'), pz.pie, marcaEval(d));
 }

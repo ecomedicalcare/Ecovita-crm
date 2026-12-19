@@ -208,7 +208,16 @@ tokens releídos) gasta mucho más que el trabajo nuevo. Reglas:
    `apps/api/.env.local` a `deploy/sitio/.env.production` y `PORT=4100 node deploy/sitio/server.js`.
 6. Pruebas visuales con Playwright (`tools/qa-responsive.cjs`, capturas a 240/280/320/375/768/1024/1440 px).
 
-## 6. Dónde quedamos (18-dic-2026)
+## 6. Dónde quedamos (19-dic-2026)
+
+> **doc-4a · Diseño de la hoja del informe de PACS y de la evaluación (19-dic, en `modulo/doc-4a`; Carlos aprobó lo
+> recomendado).** Plantillas › Diseño de la hoja tiene un selector «Documento» (Recetas · PACS · Evaluación, según
+> permisos). Cada tipo con su diseño (`informe_pacs` y `evaluacion` en `documentos.plantillas`) e interruptor
+> (`pacs_diseno_nuevo`, `eval_diseno_nuevo`, apagados). El encabezado y el pie se repiten en cada hoja; el cuerpo se
+> reparte con el `paginar` de siempre (`evaluaciones/pdf/diseno.ts`, `paginar.ts` en modo `.dz`). «Diseño de siempre»
+> sale igual a la hoja de hoy. Al firmar, el informe y la evaluación guardan su diseño (`diseno_id`; `plantilla_id` ya
+> era la plantilla de texto del informe). Vista previa en vivo con `kit/documento/VistaPreviaHtml`. Migración **130**
+> (la siguiente es la **131**). Prueba e2e 22. **Sigue doc-4b** (médico-legales).
 
 > **doc-3 · Diseño de la hoja de recetas y órdenes (18-dic, fusionado #485; Carlos aprobó B).** Nueva pestaña
 > **Plantillas › Diseño de la hoja** (permiso de Indicación médica): recetas, órdenes, referimientos e indicaciones con

@@ -2,10 +2,16 @@ import type { GuardarPlantillaDoc, PlantillaDocFila } from '@ecovita/shared';
 import { api } from '@/lib/api';
 import { invalidar } from '@/lib/consulta';
 import { CLAVE_IM } from '../api';
+import type { TipoHoja } from './tipos';
 
-/** doc-3: el diseño común de recetas, órdenes, referimientos e indicaciones y su interruptor «Usar el diseño nuevo». */
-export const CLAVE_HOJA = '/api/documentos/listar?tipo=receta';
-export const listarHoja = () => api<{ rows: PlantillaDocFila[] }>(CLAVE_HOJA);
+/**
+ * doc-3 y doc-4a: el diseño de la hoja de cada documento (recetas y órdenes, informe de PACS, evaluación médica) y su
+ * interruptor «Usar el diseño nuevo».
+ */
+export const claveHoja = (tipo: TipoHoja) => `/api/documentos/listar?tipo=${tipo}`;
+export const listarHoja = (tipo: TipoHoja) => () => api<{ rows: PlantillaDocFila[] }>(claveHoja(tipo));
+export const CLAVE_DISENOS = '/api/plantillas/disenos';
+export const leerDisenos = () => api<Partial<Record<TipoHoja, boolean>>>(CLAVE_DISENOS);
 
 type Resp = { ok: true; plantilla: PlantillaDocFila; msg: string };
 const enviar = async <T>(accion: string, cuerpo: unknown) => {
@@ -15,8 +21,9 @@ const enviar = async <T>(accion: string, cuerpo: unknown) => {
 };
 export const guardarHoja = (p: GuardarPlantillaDoc) => enviar<Resp>('guardar', p);
 export const publicarHoja = (id: number) => enviar<Resp>('publicar', { id });
-export async function ponerHojaNueva(activo: boolean) {
-  const r = await api<{ ok: true; activo: boolean; msg: string }>('/api/plantillas/diseno', { method: 'POST', body: JSON.stringify({ activo }) });
+export async function ponerHojaNueva(tipo: TipoHoja, activo: boolean) {
+  const r = await api<{ ok: true; activo: boolean; msg: string }>('/api/plantillas/diseno', { method: 'POST', body: JSON.stringify({ tipo, activo }) });
   invalidar(CLAVE_IM);
+  invalidar(CLAVE_DISENOS);
   return r;
 }

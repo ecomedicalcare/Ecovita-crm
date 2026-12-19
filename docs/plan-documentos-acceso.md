@@ -74,8 +74,11 @@ editor, distinto de los otros.
   médico-legales dentro de Plantillas.
 - **doc-3 (hecho, 18-dic):** recetas, órdenes, referimientos e indicaciones con el motor (Plantillas › Diseño de la
   hoja): un diseño común, piezas movibles, vigencia como Dato, versión guardada por documento (migración 129).
-- **doc-4 · Médico-legales, evaluación médica e informe de PACS**: encabezado y pie del mismo motor; el cuerpo sigue en
-  su editor (Quill) con las reglas de `plan-editores-impresos.md`.
+- **doc-4a (hecho, 19-dic):** informe de PACS y evaluación médica con el motor (Plantillas › Diseño de la hoja, selector
+  «Documento»): encabezado y pie que se repiten en cada hoja, cuerpo repartido con el `paginar` de siempre, cada tipo
+  con su diseño, su interruptor y la versión guardada al firmar (`diseno_id`, migración 130).
+- **doc-4b · Médico-legales**: encabezado y pie del mismo motor; el cuerpo sigue en su editor (Quill) con las reglas de
+  `plan-editores-impresos.md`.
 - Cada plantilla por empresa (SaaS), con permiso `puede_editar_plantillas`, bitácora y migración nueva.
 
 ## 5. Plantillas de correo por módulo (doc-5)
