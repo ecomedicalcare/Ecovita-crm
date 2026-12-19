@@ -1,5 +1,4 @@
 /* Recetas y Órdenes (indicaciones.css del CRM con el kit de Ecognia): acento del módulo en --ck-acc, color de cada tipo en --k. */
-.dm-page { display: flex; flex-direction: column; gap: 1rem; }
 .dm-btn-sym { margin-left: .3rem; font: italic 800 .95em Georgia, serif; opacity: .85; }
 .dm-sym { display: grid; place-items: center; flex: 0 0 auto; min-width: 2.6rem; height: 2.6rem; padding: 0 .3rem; border-radius: 12px; font: italic 800 1.25rem/1 Georgia, 'DejaVu Serif', serif;
   color: var(--k, var(--ck-acc)); background: color-mix(in srgb, var(--k, var(--ck-acc)) 12%, transparent); }
