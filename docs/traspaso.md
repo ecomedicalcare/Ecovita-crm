@@ -1035,6 +1035,7 @@ Para retomar, decirle a la IA: «lee `docs/traspaso.md`, revisa `git log` de `ma
 abiertos, y continúa donde quedó». Con eso basta: la rama y el PR guardan el código; este archivo, el contexto.
 
 ### En curso
+- **twm-pacs-a (19-dic, esta cuenta):** rama `modulo/twm-pacs-a`. Medido (perfeccionador ≈ 86, homogeneidad bandeja 44 % · estudio 20 % · envío 60 %, carga visual 2 críticos VIS-01/02); línea base 7 hojas / 364 líneas (`pacs.css`, `pacs-pulso.css`, `pacs-tabla.css`, `estudio.css`, `visor.css`, `zona-drop.css`, `envio.css`). Lámina con el antes y la propuesta (decisiones 1–9) enviada a Carlos; **no se construye hasta su visto bueno.** Bug visto: el indicador «enviando» (`px-pv__spin`) no se ve desde la bandeja (SIS-9).
 - **Plan de documentos y acceso (18-dic, esta cuenta):** D1–D5 aprobados. acc-1 (#474) y res-1 (#475) fusionados.
   **doc-1 hecho** en `modulo/doc-1` (PR al mostrárselo a Carlos): formato de bloques y dibujante único en shared
   (`documento-bloques.ts`, `documento-datos.ts`, `documento-dibujar.ts`), migración **124** `documentos.plantillas`, API
