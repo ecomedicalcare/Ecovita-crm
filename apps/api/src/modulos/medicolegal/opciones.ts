@@ -51,3 +51,7 @@ export async function clinicaDl() {
       mm: mmSello >= 20 && mmSello <= 55 ? mmSello : 44, ruta: (await imgPara(await t('clinic_sello_path'))) || null },
   };
 }
+
+/** Los ajustes del PDF que viajan con cada documento (y con el de ejemplo del diseño de la hoja). */
+export const cfgPdf = (o: Awaited<ReturnType<typeof opcionesDl>>) => ({ color: o.dl_pdf_color, papel: o.dl_pdf_papel as 'Letter' | 'A4' | 'Legal', qr: !!o.dl_pdf_qr,
+  huella: !!o.dl_pdf_huella, ip: !!o.dl_pdf_ip, lectura: !!o.dl_pdf_lectura, testigo: o.dl_testigo, pie: o.dl_pdf_pie });

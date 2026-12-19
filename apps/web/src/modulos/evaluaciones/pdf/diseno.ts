@@ -47,9 +47,9 @@ export function zonasDiseno(pl: PlantillaDoc, o: OpcionesDibujo): Zonas {
 /** El pie de siempre (clínica · código y paciente · Página X de Y) como pieza; `paginar` pone la página en `.pg`. */
 export const piePieza = (izq: string, centro: string) => `<div class="dz-pie"><span>${izq}</span><span>${centro}</span><span class="pg"></span></div>`;
 
-const sis = (pieza: PiezaSistema): Bloque => ({ tipo: 'sistema', pieza });
+export const sis = (pieza: PiezaSistema): Bloque => ({ tipo: 'sistema', pieza });
 /** La página de siempre: carta, márgenes del mPDF del CRM (11 arriba, 13 a los lados, 17 abajo con el pie). */
-const pagina = (tamano: number, interlineado: number): PlantillaDoc['pagina'] => ({ ...PAGINA_DOC_BASE, papel: 'carta', orientacion: 'vertical',
+export const pagina = (tamano: number, interlineado: number): PlantillaDoc['pagina'] => ({ ...PAGINA_DOC_BASE, papel: 'carta', orientacion: 'vertical',
   margenes: { sup: 11, inf: 17, izq: 13, der: 13 }, altoEncabezado: 0, altoPie: 0, tamano, interlineado, colorTexto: '#1e293b', colorTitulos: '#1e3a8a' });
 
 export const PIEZAS_EVAL: PiezaSistema[] = ['membrete', 'paciente', 'texto', 'firmas', 'pie'];

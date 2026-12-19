@@ -1,9 +1,11 @@
 import type { PdfDl } from '@ecovita/shared';
-import { esperarImagenes, guardar, incrustar } from '../../docmed/pdf/bytes';
+import { esperarImagenes, guardar, htmlABytes, incrustar } from '../../docmed/pdf/bytes';
+import { paginar } from '../../evaluaciones/pdf/paginar';
+import { documentoDlDz } from './diseno';
 import { pdfDatos } from '../api';
 import { documentoDl, marcaDeAgua, piePagina } from './hoja';
 import { MARGEN, PAPEL } from './estilo';
-import { escribirDoc } from '@/lib/ventanaDoc';
+import { activarDoc, escribirDoc } from '@/lib/ventanaDoc';
 
 /**
  * El documento como archivo PDF, paginado como mPDF: el contenido se dibuja una vez al ancho útil y se corta en páginas
@@ -24,6 +26,8 @@ function corte(ctx: CanvasRenderingContext2D, ancho: number, desde: number, hast
 }
 
 export async function bytesDl(d: PdfDl): Promise<Uint8Array> {
+  // doc-4b: con el diseño guardado al firmar, hoja por hoja (lo mismo que la vista imprimible)
+  if (d.diseno) return htmlABytes(documentoDlDz(d, d.diseno, true), ...(PAPEL[d.cfg.papel] ?? PAPEL.Letter), ARCHIVOS, paginar);
   const [{ default: html2canvas }, { jsPDF }] = await Promise.all([import('html2canvas-pro'), import('jspdf')]);
   const [ancho, alto] = PAPEL[d.cfg.papel] ?? PAPEL.Letter, util = ancho - 2 * MARGEN.lado, altoUtil = alto - MARGEN.arriba - MARGEN.abajo;
   const html = (await incrustar(documentoDl(d, true), ARCHIVOS)).replace('</style>', `html,body{background:#fff!important}
@@ -79,7 +83,10 @@ export async function verPdf(id: number) {
   try {
     const d = await pdfDatos(id);
     if (!w) throw new Error('El navegador bloqueó la ventana. Permite las ventanas emergentes para este sitio.');
-    escribirDoc(w, documentoDl(d));
+    if (d.diseno) { // doc-4b: repartido en hojas con el encabezado y el pie del diseño
+      w.document.open(); w.document.write(documentoDlDz(d, d.diseno)); w.document.close();
+      await esperarImagenes(w.document); paginar(w.document); activarDoc(w.document);
+    } else escribirDoc(w, documentoDl(d));
   } catch (e) { w?.close(); throw e; }
 }
 export async function descargarPdf(id: number) {

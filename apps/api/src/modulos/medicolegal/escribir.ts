@@ -6,6 +6,7 @@ import { COLS_HUELLA, huellaCompleta, huellaCorta } from './huella';
 import { puntosPlantilla } from './leer';
 import { opcionesDl } from './opciones';
 import { asegurarSnapshot } from './snapshot';
+import { disenoEnUso } from '../docmed/diseno';
 
 /** Escrituras: crear_pendiente, guardar_firma, evento, revocar, anular y papelera. */
 type I = Record<string, unknown>;
@@ -105,21 +106,23 @@ export async function guardarFirma(q: Quien, i: I, p: Peticion) {
   if (!med.id && pend?.medico_id) med = { id: Number(pend.medico_id), firma: (pend.firma_medico as string) || null };
   const ip = s(p.ip).slice(0, 45), ua = s(p.ua).slice(0, 500);
   const v = { med: med.id, fp: firmaPac, fm: med.firma, nf: nombreFirma, proc, ip, ua, modo, lect: lectura, pts: puntosJson, ft: rep ? 'representante' : 'paciente',
-    fn: fNom, fc: fCed, fpar: fPar, tn: tNom, tc: tCed, tf: tFir };
+    fn: fNom, fc: fCed, fpar: fPar, tn: tNom, tc: tCed, tf: tFir,
+    // doc-4b: el diseño de la hoja con el que sale (fuera de la huella: solo cambia cómo se ve, no lo firmado)
+    dis: (await disenoEnUso('medicolegal'))?.id ?? null };
   const id = await tx(async (c) => {
     let docId: number;
     if (pend) {
       const nn = await ej(`UPDATE documentos.medico_legales SET medico_id = :med, firma_paciente = :fp, firma_medico = :fm, nombre_paciente_firmado = :nf, procedimiento = :proc,
           fecha_firma = date_trunc('second', now()), ip_firmante = :ip, user_agent_firmante = :ua, estado = 'firmado', contenido_snapshot = NULL, modo_firma = :modo, lectura_seg = :lect,
           puntos_confirmados = :pts, firmante_tipo = :ft, firmante_nombre = :fn, firmante_cedula = :fc, firmante_parentesco = :fpar, testigo_nombre = :tn, testigo_cedula = :tc,
-          firma_testigo = :tf WHERE id = :id AND estado = 'pendiente' AND deleted_at IS NULL`, { ...v, id: docPend }, c);
+          firma_testigo = :tf, diseno_id = :dis WHERE id = :id AND estado = 'pendiente' AND deleted_at IS NULL`, { ...v, id: docPend }, c);
       if (!nn) throw err('Este documento ya fue firmado en otra pantalla.', 409, 'ya_firmado');
       docId = docPend;
     } else {
       docId = (await uno<{ id: number }>(`INSERT INTO documentos.medico_legales (paciente_id, template_id, evaluacion_id, medico_id, firma_paciente, firma_medico, nombre_paciente_firmado,
           procedimiento, fecha_firma, ip_firmante, user_agent_firmante, estado, creado_por, creado_en, modo_firma, lectura_seg, puntos_confirmados, firmante_tipo, firmante_nombre,
-          firmante_cedula, firmante_parentesco, testigo_nombre, testigo_cedula, firma_testigo)
-        VALUES (:pac, :tpl, :ev, :med, :fp, :fm, :nf, :proc, date_trunc('second', now()), :ip, :ua, 'firmado', :u, now(), :modo, :lect, :pts, :ft, :fn, :fc, :fpar, :tn, :tc, :tf)
+          firmante_cedula, firmante_parentesco, testigo_nombre, testigo_cedula, firma_testigo, diseno_id)
+        VALUES (:pac, :tpl, :ev, :med, :fp, :fm, :nf, :proc, date_trunc('second', now()), :ip, :ua, 'firmado', :u, now(), :modo, :lect, :pts, :ft, :fn, :fc, :fpar, :tn, :tc, :tf, :dis)
         RETURNING id::int`, { ...v, pac, tpl, ev: evalId, u: q.uid }, c))!.id;
       await evento(docId, 'creado', '', q.uid, c);
     }

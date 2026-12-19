@@ -6,7 +6,10 @@ import { useConsulta } from '@/lib/consulta';
 import { claveDetalle, detalle, pdfDatos } from './api';
 import { anular, copiar, menuDoc, regenerar, type PermDl } from './acciones';
 import { emitir, urlDoc } from './eventos';
+import { VistaPreviaHtml } from '@/kit/documento/VistaPreviaHtml';
+import { paginar } from '../evaluaciones/pdf/paginar';
 import { documentoDl } from './pdf/hoja';
+import { documentoDlDz } from './pdf/diseno';
 import { verPdf } from './pdf/archivo';
 import { EST, EVT, dmy, fDur, hora, tit } from './util';
 
@@ -61,7 +64,7 @@ function Hoja({ d }: { d: DetalleDl }) {
 }
 
 function Cuerpo({ d }: { d: DetalleDl }) {
-  const [prev, setPrev] = useState<string | null>(null);
+  const [prev, setPrev] = useState<string | null>(null), [dz, setDz] = useState(false);
   const kv = (k: string, v: React.ReactNode) => <div className="ck-kv"><span>{k}</span><b>{v}</b></div>;
   const muted = (t: string) => <span className="is-muted">{t}</span>;
   const firmo = d.estado === 'pendiente' ? muted('Aún no firma') : d.firmante_tipo === 'representante'
@@ -69,7 +72,7 @@ function Cuerpo({ d }: { d: DetalleDl }) {
   const evs = d.eventos.length ? d.eventos : [{ tipo: 'creado', detalle: '', fecha: d.fecha_firma, usuario: '' }];
   const verPrevia = (ev: React.SyntheticEvent<HTMLDetailsElement>) => {
     if (!(ev.currentTarget as HTMLDetailsElement).open || prev !== null) return;
-    setPrev(''); void pdfDatos(d.id).then((x) => setPrev(documentoDl(x, true))).catch(() => setPrev('<p style="font:14px system-ui;padding:1rem">No se pudo preparar la vista previa.</p>'));
+    setPrev(''); void pdfDatos(d.id).then((x) => { setDz(!!x.diseno); setPrev(x.diseno ? documentoDlDz(x, x.diseno, true) : documentoDl(x, true)); }).catch(() => setPrev('<p style="font:14px system-ui;padding:1rem">No se pudo preparar la vista previa.</p>'));
   };
   return <>
     <Hoja d={d} />
@@ -96,6 +99,6 @@ function Cuerpo({ d }: { d: DetalleDl }) {
         <div><b>{m[1]}</b>{ev.detalle && <span>{ev.detalle}</span>}{ev.usuario && <small>{ev.usuario}</small>}</div>
         <time>{ev.fecha ? `${dmy(ev.fecha)} ${hora(ev.fecha)}` : ''}</time></li>); })}</ol>
     {d.estado !== 'pendiente' && <details className="dlg-prev" onToggle={verPrevia}><summary><Icono n="eye" /> Vista previa del PDF</summary>
-      {prev ? <iframe title="Vista previa del PDF" srcDoc={prev} /> : <div className="dlg-dr-skel"><i /></div>}</details>}
+      {prev && dz ? <VistaPreviaHtml html={prev} repartir={paginar} titulo="Vista previa del PDF" /> : prev ? <iframe title="Vista previa del PDF" srcDoc={prev} /> : <div className="dlg-dr-skel"><i /></div>}</details>}
   </>;
 }

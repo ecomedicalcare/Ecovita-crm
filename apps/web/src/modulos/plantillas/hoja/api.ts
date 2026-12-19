@@ -5,8 +5,8 @@ import { CLAVE_IM } from '../api';
 import type { TipoHoja } from './tipos';
 
 /**
- * doc-3 y doc-4a: el diseño de la hoja de cada documento (recetas y órdenes, informe de PACS, evaluación médica) y su
- * interruptor «Usar el diseño nuevo».
+ * doc-3, doc-4a y doc-4b: el diseño de la hoja de cada documento (recetas y órdenes, informe de PACS, evaluación médica,
+ * médico-legales) y su interruptor «Usar el diseño nuevo».
  */
 export const claveHoja = (tipo: TipoHoja) => `/api/documentos/listar?tipo=${tipo}`;
 export const listarHoja = (tipo: TipoHoja) => () => api<{ rows: PlantillaDocFila[] }>(claveHoja(tipo));
