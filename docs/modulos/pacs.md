@@ -295,3 +295,6 @@ Pestañas `PestanasGoo`, tabla `.ck-lista` + `.ck-filas`, pulso `ck-pulse`, moda
   collage), que siguen como estaban. Se resuelve en twm-pacs-b.
 - Para la parte B: varios ajustes de espaciado tocan piezas del kit y no PACS (los `Chip` y el `Interruptor` a 48 px en
   táctil, `gap-2` en `.ck-fila__acts`); en PACS se puso `pointer-coarse:min-h-12` en los chips de modalidad.
+- Arreglo del kit en esta ronda: el menú ⋯ (`kit/Menu.tsx`) se cierra al elegir una opción que es enlace (antes quedaba
+  abierto sobre la pantalla nueva, en todo el CRM). Pendiente del kit: `PestanasGoo` a 240 px parte las etiquetas y sus
+  flechas se ven sin responder.

@@ -103,7 +103,14 @@ export function MenuContextual() {
                   href={it.href}
                   target={it.target}
                   rel={it.target ? 'noopener' : undefined}
-                  onClick={(e) => (it.fn ? (e.preventDefault(), it.fn()) : interno(e, it.href!, it.target))}
+                  onClick={(e) => {
+                    if (it.fn) {
+                      e.preventDefault();
+                      it.fn();
+                    } else interno(e, it.href!, it.target);
+                    // Con preventDefault, Radix no cierra solo: sin esto el menú quedaba abierto sobre la pantalla nueva
+                    cerrar();
+                  }}
                 >
                   {it.ico && <Icono n={it.ico} />} {it.txt}
                 </a>
