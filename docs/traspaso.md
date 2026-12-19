@@ -210,7 +210,7 @@ tokens releídos) gasta mucho más que el trabajo nuevo. Reglas:
 
 ## 6. Dónde quedamos (19-dic-2026)
 
-> **ESP-3 · 24 px entre las secciones de la página (19-dic, Carlos eligió la opción A).** `.ck-page.ck-apilado` y sus
+> **ESP-3 · 24 px entre las secciones de la página (19-dic, Carlos eligió la opción A; fusionado #490).** `.ck-page.ck-apilado` y sus
 > grupos directos (`.ck-page > .ck-apilado`) van a `gap-6` (`components/ecognia/plantilla-pagina.css`): 24 px en el
 > celular y 21 en escritorio (escala en rem). Fuera los `gap` propios de `.vd-page`, `.dm-page` y `.pl-page`. Las 29
 > páginas del menú quedan iguales. Los `ck-apilado` de modales y formularios no cambian. Pendiente (guardián ESP-1):
