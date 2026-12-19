@@ -250,3 +250,29 @@ Pestañas `PestanasGoo`, tabla `.ck-lista` + `.ck-filas`, pulso `ck-pulse`, moda
 - Pruebas: `packages/shared/test/pacs-m1-lado.test.ts`, `apps/api/test/pacs-m1-pdf.test.ts`, e2e 24.
 - Límite conocido: los informes firmados antes de la migración 132 no guardan sus imágenes por versión (se toman todas) y
   su versión 1 no tiene QR propio (el QR impreso apunta a la última versión).
+
+## Envío completo de imágenes (pacs-e1, Carlos, 19-dic-2026, «Si aprobados»)
+- «Enviar al paciente» › **Imágenes que acompañan el informe** (`Alternar`): **Collages** (todos los de la versión
+  firmada, marcados), **Todas las imágenes** (los JPG/PNG/WebP originales, a calidad nativa) o **Solo el informe**. Cada
+  archivo con su miniatura y su casilla; «Quitar todas / Marcar todas». Lo que se marca al abrir viene de Configuración ›
+  PACS › Correo al paciente (`pacs_envio_imagenes`, por defecto Collages).
+- Peso a la vista antes de enviar. **Tope único: 20 MB por correo** (PDF + imágenes). Si pasa, el botón Enviar espera a
+  que se quiten imágenes o se active «Mandarlas por el enlace seguro» (el paciente las descarga del enlace del correo);
+  la API mide de nuevo y responde 413 si no se eligió. Nada se recorta en silencio (I11).
+- Con más de 10 archivos se ofrece un solo `.zip`. Nombres legibles: `<número del estudio>_img-03.png`,
+  `_collage-01.png`. El DICOM nunca va adjunto. WhatsApp manda solo el enlace.
+- Solo se aceptan archivos de la versión firmada vigente (un id ajeno da 409); en los informes firmados antes de pacs-m1,
+  los subidos hasta la firma (PAC-15). El adjunto del informe tiene que ser un PDF de verdad (`%PDF-` … `%%EOF`, PAC-12).
+- Bitácora (`pacs_envio_email`): modo, ids enviados (y si fue en .zip) y omitidos con su motivo (no elegida, enlace, no
+  está en disco).
+- WhatsApp sin API: se abre wa.me con el mensaje y luego se pregunta «¿Lo enviaste por WhatsApp?». Solo con «Sí, lo envié»
+  se registra la entrega (acción `whatsapp_enviado`, permiso `puede_informar_pacs`, PAC-17).
+- Tras la re-auditoría: el portal del QR muestra lo mismo que el correo en los informes viejos (PAC-18); si las imágenes
+  van por el enlace, el correo se lo dice al paciente (PAC-19); si una imagen elegida no está en el servidor, el envío se
+  detiene con 409 en vez de salir sin ella (PAC-20); «Sí, lo envié» solo vale si se abrió WhatsApp a ese teléfono en las
+  últimas 24 h y no duplica la entrega (PAC-21).
+- Envío por lote: el mismo `Alternar` de 3; si lo de un paciente pasa del tope, va por el enlace y el resumen lo dice.
+- Subidas: Next solo pasaba los primeros 10 MB y la imagen llegaba vacía. Ahora `middlewareClientMaxBodySize` es 60 MB y
+  `middleware.ts` pone el tope real: 15 MB por petición y 60 MB para el collage.
+- Pruebas: `packages/shared/test/pacs-e1-envio.test.ts`, `apps/api/test/pacs-e1-envio.test.ts`,
+  `e2e/flujos/25-pacs-envio-imagenes.spec.ts` (3 collages, 12 imágenes, 413, enlace, id ajeno, PDF falso, WhatsApp confirmado).

@@ -111,3 +111,69 @@ SELECT estudio_id, count(*) FROM pacs.entregas WHERE metodo = 'manual' AND delet
 ```
 
 No comprobado: un 403 en vivo (no hay rol restringido), un correo entregado de verdad y el collage de 2 imágenes.
+
+## Re-auditoría pacs-e1 (19-dic-2026)
+
+Rama `modulo/pacs-e1` (sin commit), base `e2e` ficticia, usuarios solo `superadmin`. Pruebas: `apps/api/test/pacs-e1-envio.test.ts` 7/7 y `packages/shared/test/pacs-e1-envio.test.ts` 8/8. Bitácora revisada: #1367–#1482.
+
+### Flujo del envío
+1. Modal `web/.../envio/EnviarPaciente.tsx:30` → `useImagenesEnvio.ts:27-45` (modo, ids marcados, `por_enlace`, `zip`; bloquea si pasa del tope).
+2. `POST /api/pacs/enviar` → `envios/enviar.ts:34` (permiso, firmados, un paciente, cobro) → `huella.ts:13` (PDF) → `adjuntos.ts:22` (modo, `seleccion.ts:12`, 409 si un id es ajeno, 413 `pesa_mucho`, enlace o .zip) → correo → `enviar.ts:71` bitácora `pacs_envio_email` → `entregar` (`enviar.ts:27`).
+3. Archivos permitidos: `datos.ts:36-47` (versión firmada vigente; las anteriores a pacs-m1 hasta `firmado_en`; solo png/jpg/jpeg/webp).
+4. WhatsApp sin API: `enviar.ts:86-89` deja `confirmarWhatsapp` → `confirmarWhatsapp.ts:9` → `whatsapp_enviado` (`envios/whatsapp.ts:12`).
+5. Lote: `EnviarLote.tsx:31-33` calcula `por_enlace` con el PDF real y el peso guardado; la API vuelve a medir (`adjuntos.ts:45`).
+
+### Invariantes
+| Invariante | Estado | Evidencia |
+|---|---|---|
+| I1 | cumple en el envío | `seleccion.ts:17` → 409 `archivo_ajeno` (e2e, id 999999); Q3 = 0 |
+| I2 | cumple | Q1, Q2 = 0; WhatsApp sin API ya no entrega (Q4 = 0) |
+| I3 | cumple | #1482: modo, ids enviados, .zip y omitidas con motivo |
+| I4 | cumple a medias | PAC-12 sigue abierto |
+| I5 | rompe en el portal (estudios viejos) | Q6: estudio 7, 6 collages posteriores a la firma salen en el portal y no en el correo (PAC-18) |
+| I6 | no comprobado en vivo | `whatsapp.ts:13` usa `puede_informar_pacs`; no hay rol restringido en `e2e` |
+| I7 | cumple | DICOM excluido (`datos.ts:42`, Q5 = 0); portal con pase |
+| I8 / I9 | no aplica / falta F1 | — |
+| I10 | sin cambios en esta ronda | — |
+| I11 | cumple con reservas | 413 o enlace, nunca recorte; reservas PAC-19, PAC-20 y PAC-22 |
+
+### Hallazgos
+| ID | Gravedad | Dónde | Real | Cómo reproducir | Arreglo propuesto | Estado |
+|---|---|---|---|---|---|---|
+| PAC-18 | P1 | `informe/verificar.ts:59,106` + `estudio/candado.ts:23` | En los estudios firmados antes de pacs-m1 (`archivos` NULL), el correo ahora excluye lo creado después de la firma, pero el portal del QR lo sigue mostrando y dejando descargar | Q6 → estudio 7 = 6 | Aplicar en `archivosFirmados` el mismo corte `creado_en <= firmado_en` | pendiente |
+| PAC-19 | P2 | `adjuntos.ts:33,46` + `correo-clinico.ts:54` | Cuando las imágenes van por el enlace, el aviso solo le llega al personal; el correo del paciente pone el texto genérico «descargue sus imágenes aquí» y no dice que no van adjuntas ni por qué | Enviar con `por_enlace: true` (#1472) | Pasar a `anexoPacs` una línea «Sus N imágenes no van adjuntas (pesan X MB): descárguelas en el enlace» | pendiente |
+| PAC-20 | P2 | `adjuntos.ts:41` | Si falta en disco un archivo elegido, el correo sale sin él; se avisa al personal después del envío y al paciente nada | Borrar el archivo de una imagen en disco y enviar | Responder 409 antes de enviar, o mandar todo por el enlace y decirlo en el correo | pendiente |
+| PAC-21 | P2 | `whatsapp.ts:12-23` | `whatsapp_enviado` registra la entrega con cualquier teléfono, sin un envío «abierto» antes; si se repite, duplica las entregas | POST `pacs/whatsapp_enviado` con un teléfono cualquiera | Exigir la línea «abierto…» del mismo estudio y teléfono en los últimos minutos, o un token de un solo uso en `confirmarWhatsapp` | pendiente |
+| PAC-22 | P2 | `packages/shared/src/pacs/envio.ts:11` | Con tres modos excluyentes no se pueden mandar los collages y las originales en el mismo correo | Modal Enviar | Decisión de Carlos: ¿falta un modo «collages + imágenes»? | pendiente |
+| PAC-23 | P2 | `configuracion-secciones.ts:177` | La clave vieja `pacs_adjuntar_collage_default` se ignora sin migrarla: donde estaba en «no», ahora se marcan los collages | Leer config | Migración `false → ninguna`, `true → collages` | pendiente |
+| PAC-24 | P2 | `middleware.ts:21-22` + `next.config.ts:23` | El tope de 15 MB solo mira `content-length`; sin esa cabecera, cualquier ruta acepta hasta 60 MB | Petición con `Transfer-Encoding: chunked` | Validar el tamaño en `leerCuerpo` / multipart | pendiente |
+| PAC-25 | P2 | `e2e/flujos/25-pacs-envio-imagenes.spec.ts` | Solo prueba 3 collages; falta el caso de 2 (I11) | — | Agregar un estudio con 2 collages | pendiente |
+
+### Estado de los hallazgos anteriores
+- **PAC-12: sigue abierto (P2).** `esPdf` (`seleccion.ts:24`) solo agrega `%%EOF`. El propio e2e (`25-…spec.ts:37`) manda un «PDF» de texto con la marca y `%%EOF`, y la API lo acepta. Sigue faltando el HMAC del servidor.
+- **PAC-15: cerrado en el envío, abierto en el portal.** `datos.ts:43` cumple. El portal se registra aparte, como PAC-18.
+- **PAC-17: cerrado.** Abrir wa.me ya no entrega (e2e: el estado no pasa a `entregado` hasta la confirmación). Q4 = 0. La reserva va en PAC-21.
+
+### Consultas de cuadre (todas deben dar 0 filas)
+```sql
+-- Q1 entregado sin entrega: 0
+SELECT e.id FROM pacs.estudios e WHERE e.estado='entregado' AND e.deleted_at IS NULL AND NOT EXISTS (SELECT 1 FROM pacs.entregas x WHERE x.estudio_id=e.id);
+-- Q2 informado/entregado sin informe final: 0
+SELECT e.id FROM pacs.estudios e WHERE e.estado IN ('informado','entregado') AND NOT EXISTS (SELECT 1 FROM pacs.informes i WHERE i.estudio_id=e.id AND i.deleted_at IS NULL AND i.estado_informe='final');
+-- Q3 id enviado (bitácora) fuera del estudio o de su versión firmada: 0
+WITH l AS (SELECT a.id, a.referencia_id e, (regexp_matches(a.descripcion,'#([0-9]+)','g'))[1]::bigint f FROM sistema.auditoria a WHERE a.accion='pacs_envio_email' AND a.descripcion LIKE '%enviadas #%')
+SELECT l.* FROM l LEFT JOIN pacs.archivos ar ON ar.id=l.f WHERE ar.estudio_id IS DISTINCT FROM l.e OR ar.id <> ALL(coalesce((SELECT v.archivos FROM pacs.informes_versiones v JOIN pacs.informes i ON i.id=v.informe_id
+  WHERE v.estudio_id=l.e AND i.estado_informe='final' AND v.version=coalesce(i.version,1) AND v.deleted_at IS NULL ORDER BY v.id DESC LIMIT 1), ARRAY[ar.id]));
+-- Q4 entrega por WhatsApp sin «Confirmado» ni API: 0
+SELECT x.estudio_id FROM pacs.entregas x WHERE x.metodo='whatsapp' AND x.creado_en > '2026-12-19 13:00' AND NOT EXISTS (SELECT 1 FROM sistema.auditoria a
+  WHERE a.accion='pacs_envio_whatsapp' AND a.referencia_id=x.estudio_id AND (a.descripcion LIKE 'Confirmado%' OR a.descripcion LIKE '%: API'));
+-- Q5 adjunto enviado que no es imagen (DICOM): 0
+SELECT ar.id FROM sistema.auditoria a CROSS JOIN LATERAL regexp_matches(a.descripcion,'#([0-9]+)','g') m JOIN pacs.archivos ar ON ar.id=m[1]::bigint
+  WHERE a.accion='pacs_envio_email' AND a.descripcion LIKE '%enviadas #%' AND lower(coalesce(ar.extension,'')) NOT IN ('png','jpg','jpeg','webp');
+-- Q6 archivos visibles en el portal y creados después de la firma (versión sin lista): estudio 7 → 6 (PAC-18)
+SELECT a.estudio_id, count(*) FROM pacs.archivos a JOIN pacs.informes i ON i.estudio_id=a.estudio_id AND i.deleted_at IS NULL AND i.estado_informe='final'
+  WHERE a.deleted_at IS NULL AND a.legacy_id IS NULL AND a.creado_en > i.firmado_en AND NOT EXISTS (SELECT 1 FROM pacs.informes_versiones v
+  WHERE v.informe_id=i.id AND v.version=coalesce(i.version,1) AND v.archivos IS NOT NULL AND v.deleted_at IS NULL) GROUP BY 1;
+```
+
+No comprobado en vivo: un 403 (no hay rol restringido), un correo real por SMTP y la petición «chunked» de PAC-24.

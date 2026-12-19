@@ -18,6 +18,9 @@ function hashesReporteAnual(): string {
 const config: NextConfig = {
   // mysql2 (solo la copia desde el CRM) y pg se cargan con require() en Node; no deben pasar por el bundler.
   serverExternalPackages: ['mysql2', 'pg'],
+  // pacs-e1: Next pasa al servidor solo los primeros 10 MB si no se dice otra cosa, y la imagen llegaba vacía («No se
+  // recibió ningún archivo»). El tope real lo pone middleware.ts (15 MB; 60 MB el collage).
+  experimental: { middlewareClientMaxBodySize: '60mb' },
   poweredByHeader: false,
   reactStrictMode: true,
   // Paquete autocontenido (.next/standalone) con solo los node_modules necesarios: es lo que se sube por FTP.
