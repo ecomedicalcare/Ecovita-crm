@@ -166,7 +166,7 @@ Carlos decide si se permite eso o si debe venir siempre en la orden (D3).
 | **map-5** | Fase 2 (miembros superiores, aorta e ilíacas, renales). |
 | **map-6** | Fase 3 (portal y hepáticas, pélvico) y cierre con los auditores. |
 
-## D. Decisiones para Carlos
+## D. Decisiones de Carlos (19-dic-2026: «Apruebo lo recomendado», D1–D8 como en la columna «Recomendado»)
 
 | | Pregunta | Recomendado |
 |---|---|---|
