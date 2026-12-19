@@ -99,6 +99,6 @@ function Cuerpo({ d }: { d: DetalleDl }) {
         <div><b>{m[1]}</b>{ev.detalle && <span>{ev.detalle}</span>}{ev.usuario && <small>{ev.usuario}</small>}</div>
         <time>{ev.fecha ? `${dmy(ev.fecha)} ${hora(ev.fecha)}` : ''}</time></li>); })}</ol>
     {d.estado !== 'pendiente' && <details className="dlg-prev" onToggle={verPrevia}><summary><Icono n="eye" /> Vista previa del PDF</summary>
-      {prev && dz ? <VistaPreviaHtml html={prev} repartir={paginar} titulo="Vista previa del PDF" /> : prev ? <iframe title="Vista previa del PDF" srcDoc={prev} /> : <div className="dlg-dr-skel"><i /></div>}</details>}
+      {prev && dz ? <div className="p-2"><VistaPreviaHtml html={prev} repartir={paginar} titulo="Vista previa del PDF" /></div> : prev ? <iframe title="Vista previa del PDF" srcDoc={prev} /> : <div className="dlg-dr-skel"><i /></div>}</details>}
   </>;
 }
