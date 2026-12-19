@@ -20,6 +20,10 @@ test('doc-3: el diseño de la hoja se guarda, se publica y las recetas nuevas sa
   await expect(marco.locator('.doc-sis--medico')).toHaveCount(1);
   await expect(marco.locator('.doc-sis--items')).toContainText('Amoxicilina');
   await expect(marco.locator('.doc-sis--qr svg')).toHaveCount(1);
+  // BTN-1: «Pasar al…» sale solo cuando se elige un bloque (antes, el primero quedaba elegido al abrir)
+  await expect(page.getByRole('button', { name: /^Pasar al/ })).toHaveCount(0);
+  await page.locator('.ProseMirror:visible').getByText('Lo indicado', { exact: false }).click();
+  await expect(page.getByRole('button', { name: 'Pasar al pie (cada hoja)' })).toBeVisible();
 
   // Diseño de siempre → Guardar borrador → Publicar → Usar el diseño nuevo
   await page.getByRole('button', { name: 'Diseño de siempre' }).click();
