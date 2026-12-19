@@ -20,16 +20,18 @@ export function Pasos({ e, puede, cambio }: { e: EstudioPacs; puede: boolean; ca
     entregado: e.entregado,
   };
   const marcar = async (k: EstadoPacs) => {
-    const l = ESTADO_PACS[k].l;
+    const l = ESTADO_PACS[k].l, mano = k === 'entregado';
+    // pacs-m1 · PAC-10: «Entregado» a mano deja su entrega en la Actividad, con a quién se entregó
     const r = await confirmar({
       icon: 'question',
       title: `¿Marcar como «${l}»?`,
-      text: 'El flujo del estudio avanza y queda registrada la fecha.',
+      text: mano ? 'Queda registrada la entrega en mano, con la fecha y quién la hizo.' : 'El flujo del estudio avanza y queda registrada la fecha.',
+      ...(mano ? { input: 'text' as const, inputLabel: '¿A quién se entregó? (opcional)', inputPlaceholder: 'Ej.: al paciente, a su hija María', inputAttributes: { maxlength: '200' } } : {}),
       confirmButtonText: `Marcar como ${l}`,
     });
     if (!r.isConfirmed) return;
     try {
-      const d = await api.enviar<{ msg: string }>('estado', { estudio_id: e.id, estado: k });
+      const d = await api.enviar<{ msg: string }>('estado', { estudio_id: e.id, estado: k, ...(mano ? { destino: String(r.value ?? '').trim() } : {}) });
       toast('ok', d.msg);
       cambio();
     } catch (x) {

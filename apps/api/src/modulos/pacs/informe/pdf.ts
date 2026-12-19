@@ -8,6 +8,7 @@ import type { Peticion } from '../../acceso/registro';
 import { err, exigir, id as idDe, log, puede, s, vigenciaMeses, type Entrada, type Quien } from '../comun';
 import { disenoDoc } from '../../docmed/diseno';
 import { leerInforme } from './leer';
+import { ladoDe } from '../estudio/candado';
 
 /**
  * Contexto del PDF del informe (pacs_pdf_datos + pacs_pdf_html del CRM): centro, ajustes de firma y sello
@@ -44,7 +45,7 @@ export async function medicoPacs(mid: number) {
 }
 
 export async function pdfCtxPacs(estudioId: unknown, medicoId: unknown, q?: Quien): Promise<PdfCtxPacs> {
-  const e = await uno<F>(`SELECT pe.id::int, pe.numero_estudio AS num, pe.modalidad AS mo, coalesce(pe.tipo_estudio, '') AS tipo, coalesce(pe.region_anatomica, '') AS reg,
+  const e = await uno<F>(`SELECT pe.id::int, pe.numero_estudio AS num, pe.modalidad AS mo, coalesce(pe.tipo_estudio, '') AS tipo, coalesce(pe.region_anatomica, '') AS reg, pe.lado,
       to_char(coalesce(pe.fecha_realizacion, pe.fecha_solicitud) AT TIME ZONE 'America/Santo_Domingo', 'YYYY-MM-DD HH24:MI') AS f, coalesce(pe.prioridad, 'normal') AS pr,
       coalesce(pe.urgente, false) AS urg, coalesce(pe.medico_solicitante_texto, '') AS sol, coalesce(pe.indicacion_clinica, '') AS ind, pe.medico_interpreta_id::int AS mi,
       p.nombre AS pn, coalesce(p.apellido, '') AS pa, coalesce(p.cedula, '') AS pc, coalesce(p.pasaporte, '') AS pp, coalesce(p.sexo, '') AS sx,
@@ -69,7 +70,7 @@ export async function pdfCtxPacs(estudioId: unknown, medicoId: unknown, q?: Quie
     cfg: { firma: await cfgBool('pacs_pdf_firma', true), sello_tipo: (SELLOS as string[]).includes(st) ? (st as SelloTipoPacs) : 'medico',
       sello_mm: await cfgNum('pacs_pdf_sello_mm', 40, 15, 60), firma_w: await cfgNum('firma_medico_width_mm', 45, 5, 120),
       firma_h: await cfgNum('firma_medico_height_mm', 12, 5, 120), vigencia_meses: await vigenciaMeses() },
-    estudio: { id: Number(e.id), numero: s(e.num), modalidad: s(e.mo), tipo: s(e.tipo), region: s(e.reg), fecha: s(e.f), prioridad: s(e.pr), urgente: !!e.urg,
+    estudio: { id: Number(e.id), numero: s(e.num), modalidad: s(e.mo), tipo: s(e.tipo), region: s(e.reg), lado: ladoDe(e.lado), fecha: s(e.f), prioridad: s(e.pr), urgente: !!e.urg,
       solicitante: s(e.sol), indicacion: s(e.ind) },
     paciente: { nombre: s(e.pn), apellido: s(e.pa), doc_lbl: s(e.pc) ? 'Cédula' : s(e.pp) ? 'Pasaporte' : 'Documento', doc: s(e.pc) || s(e.pp) || '—', sexo: s(e.sx).toUpperCase(),
       edad: e.edad == null ? null : Number(e.edad), seguro },

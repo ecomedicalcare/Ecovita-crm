@@ -1,4 +1,5 @@
 import type { EstadoPacs, ModalidadPacs, PestanaPacs, PrioridadPacs } from './catalogo.js';
+import type { LadoPacs } from './lado.js';
 
 /** PACS · tipos de la lista, el pulso, la historia de imágenes y el estudio. */
 export interface FiltrosPacs {
@@ -23,6 +24,8 @@ export interface FilaPacs {
   /** fin-13g: el cobro de su orden (null sin orden, de antes de fin-13 o con fin-13 apagado). */
   cobro?: import('../cobro-clinico.js').CobroFila | null;
   id: number; paciente_id: number; numero: string; modalidad: ModalidadPacs; tipo: string; region: string; prioridad: PrioridadPacs;
+  /** pacs-m1 (PAC-7): null = no aplica. */
+  lado: LadoPacs | null;
   urgente: boolean; estado: EstadoPacs; solicitado: string; realizado: string | null; entregado: string | null; imagenes: number;
   paciente: { nombre: string; apellido: string; cedula: string; sexo: string; edad: number | null };
   solicitante: string; interpreta: { id: number; nombre: string; sexo: string | null; esp: string } | null;
@@ -52,7 +55,7 @@ export interface EstadisticasPacs {
 }
 
 export interface EstudioLineaPacs {
-  id: number; numero: string; modalidad: ModalidadPacs; tipo: string; region: string; estado: EstadoPacs; urgente: boolean;
+  id: number; numero: string; modalidad: ModalidadPacs; tipo: string; region: string; lado: LadoPacs | null; estado: EstadoPacs; urgente: boolean;
   solicitado: string; realizado: string | null; entregado: string | null; imagenes: number; solicitante: string;
   interpreta: string | null; interpreta_sexo: string | null; interpreta_esp: string | null;
   informe: FilaPacs['informe']; conclusion: string; thumb: number | null;
@@ -64,7 +67,7 @@ export interface LineaPacs {
 
 export interface ArchivoPacs { id: number; nombre: string; mime: string; es_imagen: boolean; es_collage: boolean; bytes: number; ancho: number | null; alto: number | null; clave: boolean; anotacion: string; orden: number }
 export interface EstudioPacs {
-  id: number; numero: string; paciente_id: number; cita_id: number | null; modalidad: ModalidadPacs; tipo: string; region: string;
+  id: number; numero: string; paciente_id: number; cita_id: number | null; modalidad: ModalidadPacs; tipo: string; region: string; lado: LadoPacs | null;
   indicacion: string; urgente: boolean; prioridad: PrioridadPacs; estado: EstadoPacs; equipo: string; observaciones: string; notas_tecnico: string;
   solicitado: string; realizado: string | null; informado: string | null; entregado: string | null; imagenes: number;
   vigencia_dias: number | null; expira: string | null; solicitante: string;
@@ -77,7 +80,7 @@ export interface EstudioPacs {
 export interface ActividadPacs { tipo: string; fecha: string; detalle: string; version?: number; motivo?: string | null; destino?: string | null }
 
 export interface NuevoEstudioPacs {
-  paciente_id: number; modalidad: ModalidadPacs; tipo_estudio: string; region_anatomica: string; medico_solicitante_texto: string;
+  paciente_id: number; modalidad: ModalidadPacs; tipo_estudio: string; region_anatomica: string; lado: LadoPacs | null; medico_solicitante_texto: string;
   medico_interpreta_id: number | null; equipo_utilizado: string; indicacion_clinica: string; prioridad: PrioridadPacs; urgente: boolean;
   notas_tecnico: string; imagenes_vigencia_dias: number | null;
 }

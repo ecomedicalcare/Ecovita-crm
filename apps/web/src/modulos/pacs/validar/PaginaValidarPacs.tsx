@@ -22,6 +22,8 @@ const EST: Record<ValidarPacs['estado'], [TonoValidacion, string, string, string
   vencido: ['aviso', 'timer-off', 'Informe vencido', 'Es auténtico, pero superó su período de vigencia. Solicite un informe actualizado al centro.'],
   sin_firmar: ['aviso', 'pen-line', 'Informe sin firmar', 'El informe está en redacción o corrección y todavía no es un documento final.'],
   anulado: ['peligro', 'ban', 'Informe anulado', 'Fue anulado por el centro médico y no tiene valor.'],
+  reemplazado: ['aviso', 'history', 'Versión reemplazada', 'Es auténtico, pero esta versión del informe fue corregida. Pida al centro la versión vigente.'],
+  en_correccion: ['aviso', 'pen-line', 'Informe en corrección', 'Es auténtico, pero el médico lo está corrigiendo. La versión corregida tendrá un QR nuevo.'],
 };
 
 /** token: viene de /validar/PA-<token>. */

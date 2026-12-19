@@ -3,6 +3,7 @@ import { ej, tx, uno } from '@/lib/pg';
 import type { Peticion } from '../../acceso/registro';
 import { err, exigir, id, log, puede, s, type Quien } from '../comun';
 import { medidas } from './medidas';
+import { exigirSinFirma } from '../estudio/candado';
 
 /**
  * guardar_collage del CRM: la lámina (PNG o JPG) llega como ARCHIVO (no base64) a la resolución real de las imágenes
@@ -30,6 +31,7 @@ export async function guardarCollage(q: Quien, f: FormData, p: Peticion) {
   const e = await uno<{ id: number; estado: string; numero: string }>(`SELECT id::int, estado, numero_estudio AS numero FROM pacs.estudios WHERE id = :id AND deleted_at IS NULL`, { id: id(f.get('estudio_id')) });
   if (!e) throw err('Estudio no encontrado.', 404, 'no_encontrado');
   if (e.estado === 'cancelado') throw err('El estudio está cancelado: reábrelo para guardar collages.', 409, 'cancelado');
+  await exigirSinFirma(e.id, 'cambiar sus collages'); // pacs-m1 (PAC-2)
   const rec = receta(f.get('receta'));
   const editar = id(f.get('archivo_id'));
   if (editar && !(await uno(`SELECT 1 FROM pacs.archivos WHERE id = :a AND estudio_id = :e AND deleted_at IS NULL AND coalesce(anotacion, '') LIKE '%"tipo":"collage"%'`, { a: editar, e: e.id })))
@@ -39,6 +41,7 @@ export async function guardarCollage(q: Quien, f: FormData, p: Peticion) {
   const m = medidas(b), nombre = s(f.get('nombre')).replace(/[\\/<>:"|?*\u0000-\u001f]/g, '_').slice(0, 120) || 'Collage de imágenes';
   const archivoId = await tx(async (c) => {
     await ej('SELECT pg_advisory_xact_lock(hashtext(:k))', { k: `pacs_imgs_${e.id}` }, c);
+    await exigirSinFirma(e.id, 'cambiar sus collages', c); // otra pestaña pudo firmar mientras tanto
     let orden: number | null = null;
     if (editar) {
       orden = Number((await uno<{ o: number }>('SELECT orden::int AS o FROM pacs.archivos WHERE id = :a', { a: editar }, c))?.o ?? 0) || null;
@@ -51,7 +54,7 @@ export async function guardarCollage(q: Quien, f: FormData, p: Peticion) {
     await ej(contar, { e: e.id, u: q.uid }, c);
     return r!.id;
   });
-  await log(q, editar ? 'pacs_collage_editar' : 'pacs_collage_guardar', `Collage ${editar ? 'actualizado' : 'guardado'} en ${e.numero} (${m ? `${m.w} × ${m.h} px` : 'sin medidas'})`, p, e.id);
+  await log(q, editar ? 'pacs_collage_editar' : 'pacs_collage_guardar', `Collage #${archivoId}${editar ? ` (reemplaza al #${editar})` : ''} ${editar ? 'actualizado' : 'guardado'} en ${e.numero} (${m ? `${m.w} × ${m.h} px` : 'sin medidas'})`, p, e.id);
   return { ok: true, archivo_id: archivoId, msg: editar ? 'Collage actualizado correctamente.' : 'Collage guardado correctamente.' };
 }
 

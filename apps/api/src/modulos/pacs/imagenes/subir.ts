@@ -4,6 +4,7 @@ import { ej, tx, uno } from '@/lib/pg';
 import type { Peticion } from '../../acceso/registro';
 import { err, exigir, id, log, puede, s, texto, type Quien } from '../comun';
 import { medidas } from './medidas';
+import { exigirSinFirma } from '../estudio/candado';
 
 /**
  * subir_imagen y eliminar_imagen del CRM. Cada archivo va a la carpeta PRIVADA (nunca a una ruta pública), con el tipo
@@ -18,6 +19,7 @@ async function abierto(estudioId: number) {
   const e = await uno<{ id: number; estado: string; numero: string }>(`SELECT id::int, estado, numero_estudio AS numero FROM pacs.estudios WHERE id = :id AND deleted_at IS NULL`, { id: estudioId });
   if (!e) throw err('Estudio no encontrado.', 404, 'no_encontrado');
   if (e.estado === 'cancelado') throw err('El estudio está cancelado: reábrelo para cambiar sus imágenes.', 409, 'cancelado');
+  await exigirSinFirma(e.id, 'cambiar sus imágenes'); // pacs-m1 (PAC-2)
   return e;
 }
 
@@ -32,6 +34,7 @@ export async function subir(q: Quien, estudioId: unknown, archivo: File, nota: u
   const anot = texto(nota, 2000);
   const r = await tx(async (c) => {
     await ej('SELECT pg_advisory_xact_lock(hashtext(:k))', { k: `pacs_imgs_${e.id}` }, c); // subidas a la vez: el conteo y el orden no se pisan
+    await exigirSinFirma(e.id, 'cambiar sus imágenes', c);
     const a = await uno<{ id: number; orden: number }>(`INSERT INTO pacs.archivos (estudio_id, nombre_archivo, nombre_original, ruta_relativa, tipo_mime, extension, tamano_bytes,
         ancho_px, alto_px, es_clave, anotacion, orden, subido_por, creado_en)
       VALUES (:e, :f, :n, :r, :m, :x, :t, :w, :h, :k, :a, (SELECT coalesce(max(orden), 0) + 1 FROM pacs.archivos WHERE estudio_id = :e), :u, now()) RETURNING id::int, orden::int`,
@@ -40,7 +43,7 @@ export async function subir(q: Quien, estudioId: unknown, archivo: File, nota: u
     if (e.estado === 'solicitado') await ej(`UPDATE pacs.estudios SET estado = 'en_proceso' WHERE id = :e`, { e: e.id }, c);
     return a!;
   });
-  await log(q, 'pacs_subir_imagen', `Imagen «${nombre}» subida a ${e.numero}`, p, e.id);
+  await log(q, 'pacs_subir_imagen', `Imagen «${nombre}» (#${r.id}) subida a ${e.numero}`, p, e.id);
   return {
     archivo: { id: r.id, nombre, mime: g.mime, es_imagen: g.mime.startsWith('image/'), es_collage: false, bytes: b.length, ancho: m?.w ?? null, alto: m?.h ?? null,
       clave, anotacion: anot, orden: r.orden },
@@ -56,9 +59,10 @@ export async function eliminarImagen(q: Quien, archivoId: unknown, p: Peticion) 
   const e = await abierto(a.e);
   await tx(async (c) => {
     await ej('SELECT pg_advisory_xact_lock(hashtext(:k))', { k: `pacs_imgs_${e.id}` }, c);
+    await exigirSinFirma(e.id, 'cambiar sus imágenes', c);
     await ej(`UPDATE pacs.archivos SET deleted_at = now(), deleted_by = :u, motivo_borrado = 'Eliminada desde el visor' WHERE id = :id`, { u: q.uid, id: id(archivoId) }, c);
     await ej(contar, { e: e.id, u: q.uid }, c);
   });
-  await log(q, 'pacs_eliminar_imagen', `Imagen «${s(a.n)}» eliminada de ${e.numero}`, p, e.id);
+  await log(q, 'pacs_eliminar_imagen', `Imagen «${s(a.n)}» (#${id(archivoId)}) eliminada de ${e.numero}`, p, e.id);
   return { ok: true, msg: 'Imagen eliminada.' };
 }

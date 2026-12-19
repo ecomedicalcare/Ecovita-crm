@@ -10,6 +10,7 @@ import { cabeceraCorreo } from '../../marco/identidad';
 import { adjunto } from '../../evaluaciones/envios';
 import { err, exigir, log, puede, s, texto, type Entrada, type Quien } from '../comun';
 import { MAX_MB, clavePacs, firmados, varsPacs } from './datos';
+import { pdfDeCadaEstudio } from './huella';
 import { correoModal, textoModal } from '../../correos-motor/modal';
 
 /**
@@ -52,8 +53,10 @@ export async function enviarPaciente(q: Quien, i: Entrada, p: Peticion, origen: 
     if (!correoOk(para)) throw err(para ? `El correo no es válido: ${para}` : 'El paciente no tiene correo registrado. Escríbelo.');
     const pdfs: Adjunto[] = (Array.isArray(i.adjuntos) ? i.adjuntos : []).slice(0, ids.length).map((a) => adjunto(a, 12));
     if (pdfs.length !== ids.length) throw err('Falta el PDF de algún informe. Vuelve a intentarlo.');
+    const huellas = pdfDeCadaEstudio(pdfs, ids.map((id) => s(tokens.find((t) => Number(t.e) === id)?.t)));
+    if (!huellas) throw err('El PDF de algún informe no corresponde al informe firmado vigente. Cierra el envío y vuelve a abrirlo.', 409, 'pdf_ajeno');
     let total = pdfs.reduce((n, a) => n + a.content.length, 0), sinCol = false;
-    const cols: Adjunto[] = [];
+    const cols: Adjunto[] = [], colIds: number[] = [];
     if (i.collages === true) {
       for (const e of est) for (const c of e.collages) {
         const a = await uno<F>('SELECT ruta_relativa, lower(coalesce(extension, \'\')) AS x FROM pacs.archivos WHERE id = :id', { id: c.id });
@@ -61,7 +64,7 @@ export async function enviarPaciente(q: Quien, i: Entrada, p: Peticion, origen: 
         const rel = s(a.ruta_relativa);
         const b = rel ? await leerArchivo(rel).catch(() => null) : null;
         if (!b) { avisos.push(`No se encontró el collage «${c.nombre}».`); continue; }
-        total += b.length; cols.push({ filename: `${e.numero}_${c.nombre}`.normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^\w.-]+/g, '_'), content: b, contentType: MIME[s(a.x)] ?? 'application/octet-stream' });
+        total += b.length; colIds.push(c.id); cols.push({ filename: `${e.numero}_${c.nombre}`.normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^\w.-]+/g, '_'), content: b, contentType: MIME[s(a.x)] ?? 'application/octet-stream' });
       }
       if (sinCol) avisos.push(`Los collages pasaban de ${MAX_MB} MB: el paciente los descarga desde el enlace del correo.`);
     }
@@ -71,7 +74,7 @@ export async function enviarPaciente(q: Quien, i: Entrada, p: Peticion, origen: 
     const asunto = pub?.asunto || texto(i.asunto, 200) || `Informe radiológico — ${nums}`, cuerpo = texto(i.cuerpo, 6000) || `Estimado/a ${nombre}, le enviamos su informe radiológico.`;
     const html = pub?.html ?? `<div style="font:14px/1.6 Arial,sans-serif;color:#1e293b">${await cabeceraCorreo()}${esc(cuerpo).replace(/\n/g, '<br>')}${anexo.html}</div>`;
     const r = await correo(para, nombre, asunto, html, pub?.texto ?? `${cuerpo}\n\n${anexo.texto}`, [...pdfs, ...cols]);
-    await log(q, 'pacs_envio_email', `Informe(s) ${nums} → ${para} (${pdfs.length} PDF, ${cols.length} collage): ${r.ok ? 'OK' : `FALLÓ — ${r.error}`}`, p, ids[0]);
+    await log(q, 'pacs_envio_email', `Informe(s) ${nums} → ${para} (${pdfs.length} PDF ${huellas.join(', ')}; ${cols.length} collage${cols.length ? ` #${colIds.join(', #')}` : ''}): ${r.ok ? 'OK' : `FALLÓ — ${r.error}`}`, p, ids[0]);
     if (!r.ok) throw err(`No se pudo enviar el correo: ${r.error ?? 'error'}`, 422, 'envio');
     await entregar(q, ids, 'email', para); hechos.push(`Correo enviado a ${para}`);
   }

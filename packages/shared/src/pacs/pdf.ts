@@ -13,7 +13,7 @@ export interface PdfCtxPacs {
   centro: { nombre: string; comercial: string; slogan: string; direccion: string; telefono: string; whatsapp: string; rnc: string; email: string; web: string;
     logo: string | null; sello: string | null };
   cfg: { firma: boolean; sello_tipo: SelloTipoPacs; sello_mm: number; firma_w: number; firma_h: number; vigencia_meses: number };
-  estudio: { id: number; numero: string; modalidad: string; tipo: string; region: string; fecha: string; prioridad: string; urgente: boolean; solicitante: string; indicacion: string };
+  estudio: { id: number; numero: string; modalidad: string; tipo: string; region: string; lado: import('./lado.js').LadoPacs | null; fecha: string; prioridad: string; urgente: boolean; solicitante: string; indicacion: string };
   paciente: { nombre: string; apellido: string; doc_lbl: string; doc: string; sexo: string; edad: number | null; seguro: string };
   informe: (TextosInforme & { estado: EstadoInformePacs; version: number; firmado: string | null }) | null;
   medico: { titulo: string; nombre: string; especialidad: string; exequatur: string; cmd: string; firma: string | null; sello: string | null } | null;
@@ -26,7 +26,12 @@ export interface PdfCtxPacs {
  * con el pase del paciente (fecha de nacimiento); sin él, solo cuántas hay. «anulado»: el informe o el estudio se borró.
  */
 export interface ValidarPacs {
-  estado: 'vigente' | 'vencido' | 'sin_firmar' | 'anulado';
+  /**
+   * pacs-m1 (PAC-3): «reemplazado» = el QR es de una versión anterior (hay una corregida, `version_actual`);
+   * «en_correccion» = la versión del QR se está corrigiendo y todavía no hay otra firmada.
+   */
+  estado: 'vigente' | 'vencido' | 'sin_firmar' | 'anulado' | 'reemplazado' | 'en_correccion';
+  version_actual?: number | null;
   numero: string; modalidad: string; tipo: string; region: string; solicitado: string; informado: string | null;
   firmado: string | null; vence: string | null; dias_restantes: number | null; pct_vigencia: number; version: number;
   paciente: { nombre: string; doc_label: string; doc: string };

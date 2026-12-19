@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { SECCIONES_INFORME, type DatosInformePacs, type EstadoInformePacs, type EstudioPacs, type SeccionInforme, type TextosInforme } from '@ecovita/shared';
+import { LADO_PACS, SECCIONES_INFORME, ladoDiscrepa, type DatosInformePacs, type EstadoInformePacs, type EstudioPacs, type SeccionInforme, type TextosInforme } from '@ecovita/shared';
 import { confirmar, toast } from '@/kit';
 import * as api from '../api';
 import type { EditorPacsRef } from '../editor/EditorPacs';
@@ -66,6 +66,10 @@ export function useInforme(e: EstudioPacs, d: DatosInformePacs, nombreFirmante: 
   async function firmar() {
     const t = textos(), falta = [vacio(t.hallazgos) && 'Hallazgos', vacio(t.conclusion) && 'Impresión diagnóstica', !firmante && 'Médico firmante'].filter(Boolean) as string[];
     if (falta.length) { await confirmar({ icon: 'warning', title: 'Faltan datos para firmar', html: `Completa: <b>${falta.map(esc).join('</b>, <b>')}</b>.`, showCancelButton: false, confirmButtonText: 'Entendido' }); return; }
+    // pacs-m1 · PAC-7: si el texto nombra solo el otro lado, se avisa antes de firmar (informe del lado equivocado)
+    const dis = ladoDiscrepa(e.lado, Object.values(t).join(' '));
+    if (dis && !(await confirmar({ icon: 'warning', title: 'Revise el lado del estudio', html: `${esc(dis)}<br><small>El estudio está marcado como <b>${esc(LADO_PACS[e.lado!].l.toLowerCase())}</b>.</small>`,
+      confirmButtonText: 'Firmar de todos modos', cancelButtonText: 'Revisar el informe', confirmButtonColor: '#d97706' })).isConfirmed) return;
     const corr = estado === 'corregido';
     const r = await confirmar({ icon: 'question', title: corr ? '¿Firmar la corrección?' : '¿Firmar y finalizar el informe?',
       html: `Firmará <b>${esc(nombreFirmante(firmante!))}</b>. El informe quedará como definitivo, con su QR de verificación.<br><small>${corr

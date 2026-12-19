@@ -1,4 +1,4 @@
-import { MODALIDADES_PACS, MODALIDAD_PACS, TIPOS_RESPALDO_PACS, type OpcionesPacs } from '@ecovita/shared';
+import { LADOS_PACS, LADO_PACS, MODALIDADES_PACS, MODALIDAD_PACS, TIPOS_RESPALDO_PACS, esLadoPacs, type OpcionesPacs } from '@ecovita/shared';
 import { Icono } from '@/kit';
 import { nombreMed, sigla } from '../comun/piezas';
 import { OTRO, type FormNuevo, type Poner } from './estado';
@@ -25,6 +25,9 @@ export function PasoEstudio({ f, poner, op }: { f: FormNuevo; poner: Poner; op: 
         </div>
         <label className="ck-field"><span className="ck-label">Región anatómica</span>
           <input className="ck-input" maxLength={140} placeholder="Ej: Abdomen superior" value={f.region} onChange={(e) => poner({ region: e.target.value })} /></label>
+        <label className="ck-field"><span className="ck-label">Lado</span>
+          <select className="ck-select" value={f.lado ?? ''} onChange={(e) => poner({ lado: esLadoPacs(e.target.value) ? e.target.value : null })}>
+            <option value="">No aplica</option>{LADOS_PACS.map((l) => <option key={l} value={l}>{LADO_PACS[l].l}</option>)}</select></label>
         <label className="ck-field"><span className="ck-label">Médico solicitante</span>
           <input className="ck-input" maxLength={150} placeholder="Médico que refiere (externo)" value={f.solicitante} onChange={(e) => poner({ solicitante: e.target.value })} /></label>
         <label className="ck-field"><span className="ck-label">Radiólogo / médico que interpreta</span>

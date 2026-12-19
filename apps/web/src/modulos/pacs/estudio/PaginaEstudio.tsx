@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Link, useParams, useSearchParams } from 'react-router-dom';
 import { Boton, Icono } from '@/kit';
+import { Aviso } from '@/components/ecognia/Bloques';
 import { useConsulta } from '@/lib/consulta';
 import * as api from '../api';
 import { PanelHistoria, type PedidoHistoria } from '../historia/PanelHistoria';
@@ -36,7 +37,8 @@ export default function PaginaEstudio() {
     <div className="ck-empty__t">No se pudo abrir el estudio</div><div className="ck-empty__s">{String(error)}</div><Link className="ck-btn ck-btn--ghost" to={api.rutas.lista}>Volver a PACS</Link></div></div>;
   if (!op || !e) return <div className="ck-page"><div className="eco-esqueleto" aria-busy="true"><i /><i /><i /></div></div>;
   const p = op.perm, cerrado = ['cancelado', 'entregado'].includes(e.estado), sol = ref?.sol ?? e.solicitante, ind = ref?.ind ?? e.indicacion;
-  const editable = p.editar && !cerrado;
+  // pacs-m1 · PAC-2: con el informe firmado, imágenes, collages y lado quedan fijos hasta corregir el informe
+  const firmado = e.informe?.estado === 'final', editable = p.editar && !cerrado && !firmado;
   return (
     <div className="ck-page ck-apilado px-page px-verpage">
       <nav className="px-crumb" aria-label="Ruta"><Link to={api.rutas.lista}><Icono n="monitor" /> PACS</Link><Icono n="chevron-right" /><span>{e.numero}</span></nav>
@@ -44,6 +46,8 @@ export default function PaginaEstudio() {
       <Pasos e={e} puede={p.editar} cambio={cambio} />
       <div className="px-ver">
         <div className="px-ver__main ck-apilado">
+          {firmado && p.editar && !cerrado && <Aviso tono="info" icono="lock" titulo="Informe firmado">
+            Las imágenes, los collages y el lado quedan como se firmaron. Para cambiarlos, corrija el informe: al firmarlo de nuevo se crea una versión con su propio QR.</Aviso>}
           <Visor estudioId={e.id} archivos={e.archivos} puedeEliminar={editable} cmpInicial={Number(sp.get('cmp')) || 0} onEliminada={cambio} />
           {editable ? <div className="px-two">
             <div className="ck-apilado"><Referencia e={e} bloqueada={e.informe?.estado === 'final'} onCambio={(s, i) => setRef({ sol: s, ind: i })} />
@@ -52,7 +56,7 @@ export default function PaginaEstudio() {
           </div> : <div className="px-two"><Control e={e} archivos={e.archivos} sol={sol} ind={ind} />{e.archivos.some((a) => a.es_collage) && <Collages e={e} editable={false} cambio={cambio} />}</div>}
           <InformeResumen e={e} op={op} />
         </div>
-        <aside className="px-ver__side ck-apilado"><Datos e={e} sol={sol} ind={ind} /><Actividad id={e.id} />
+        <aside className="px-ver__side ck-apilado"><Datos e={e} sol={sol} ind={ind} editarLado={editable} cambio={cambio} /><Actividad id={e.id} />
           <Boton variante="ghost" icono="arrow-left" onClick={() => history.back()}>Volver</Boton></aside>
       </div>
       <EnvioHost />

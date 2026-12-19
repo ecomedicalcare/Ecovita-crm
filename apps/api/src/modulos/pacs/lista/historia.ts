@@ -25,7 +25,7 @@ export async function historia(pacienteId: unknown, estudioId: unknown): Promise
   const estudios = filas.map((r): EstudioLineaPacs => {
     const f = aFila(r);
     return {
-      id: f.id, numero: f.numero, modalidad: f.modalidad, tipo: tituloEstudioPacs(f.tipo), region: f.region, estado: f.estado, urgente: f.urgente, solicitado: f.solicitado,
+      id: f.id, numero: f.numero, modalidad: f.modalidad, tipo: tituloEstudioPacs(f.tipo), region: f.region, lado: f.lado, estado: f.estado, urgente: f.urgente, solicitado: f.solicitado,
       realizado: f.realizado, entregado: f.entregado, imagenes: f.imagenes, solicitante: f.solicitante, interpreta: f.interpreta?.nombre ?? null,
       interpreta_sexo: f.interpreta?.sexo ?? null, interpreta_esp: f.interpreta?.esp ?? null, informe: f.informe, conclusion: textoCorto(s(r.concl)),
       thumb: thumbs.find((t) => t.e === f.id)?.a ?? null,

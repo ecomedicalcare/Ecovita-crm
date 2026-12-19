@@ -2,6 +2,7 @@ import type { EstadoInformePacs, FilaPacs } from '@ecovita/shared';
 import { tituloEstudioPacs } from '@ecovita/shared';
 import { sel } from '@/lib/pg';
 import { EDAD, diasVigSql, nOrNull, nombreMed, s } from '../comun';
+import { ladoDe } from '../estudio/candado';
 
 /**
  * Columnas de una fila de la lista (pacsListaFilas del CRM): las del estudio, el paciente, quién lo realizó y su
@@ -12,7 +13,7 @@ type R = Record<string, unknown>;
 export const INFORME = `LEFT JOIN LATERAL (SELECT x.* FROM pacs.informes x WHERE x.estudio_id = pe.id AND x.deleted_at IS NULL ORDER BY x.id DESC LIMIT 1) pi ON true`;
 
 export const sqlFilas = (meses: number, where: string, orden: string, limite = '') => `SELECT pe.id::int, pe.paciente_id::int AS pid, pe.numero_estudio,
-    pe.modalidad, pe.tipo_estudio, coalesce(pe.region_anatomica, '') AS region, coalesce(pe.prioridad, 'normal') AS prioridad, coalesce(pe.urgente, false) AS urgente, pe.estado,
+    pe.modalidad, pe.tipo_estudio, coalesce(pe.region_anatomica, '') AS region, pe.lado, coalesce(pe.prioridad, 'normal') AS prioridad, coalesce(pe.urgente, false) AS urgente, pe.estado,
     to_char(pe.fecha_solicitud, 'YYYY-MM-DD HH24:MI:SS') AS sol, to_char(pe.fecha_realizacion, 'YYYY-MM-DD HH24:MI:SS') AS rea,
     to_char(pe.fecha_entrega, 'YYYY-MM-DD HH24:MI:SS') AS ent, coalesce(pe.total_imagenes, 0)::int AS imgs,
     p.nombre AS pn, coalesce(p.apellido, '') AS pa, coalesce(p.cedula, '') AS pc, coalesce(p.sexo, '') AS ps, ${EDAD} AS edad,
@@ -29,7 +30,7 @@ export const sqlFilas = (meses: number, where: string, orden: string, limite = '
 export function aFila(r: R): FilaPacs {
   return {
     id: Number(r.id), paciente_id: Number(r.pid), numero: s(r.numero_estudio), modalidad: (s(r.modalidad) || 'OTR') as FilaPacs['modalidad'],
-    tipo: tituloEstudioPacs(s(r.tipo_estudio)), region: s(r.region), prioridad: s(r.prioridad) as FilaPacs['prioridad'], urgente: !!r.urgente,
+    tipo: tituloEstudioPacs(s(r.tipo_estudio)), region: s(r.region), lado: ladoDe(r.lado), prioridad: s(r.prioridad) as FilaPacs['prioridad'], urgente: !!r.urgente,
     estado: s(r.estado) as FilaPacs['estado'], solicitado: s(r.sol), realizado: (r.rea as string) ?? null, entregado: (r.ent as string) ?? null, imagenes: Number(r.imgs) || 0,
     paciente: { nombre: s(r.pn), apellido: s(r.pa), cedula: s(r.pc), sexo: s(r.ps), edad: nOrNull(r.edad) },
     solicitante: s(r.sol_txt),

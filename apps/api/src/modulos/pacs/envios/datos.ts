@@ -31,7 +31,12 @@ export async function firmados(where: string, p: Record<string, unknown>) {
   const ids = est.map((e) => Number(e.id));
   const cols = ids.length ? await sel<F>(`SELECT id::int, estudio_id::int AS e, coalesce(nombre_original, nombre_archivo) AS n, coalesce(tamano_bytes, 0)::int AS b
     FROM pacs.archivos WHERE estudio_id = ANY(:ids::bigint[]) AND deleted_at IS NULL AND legacy_id IS NULL
-      AND (coalesce(nombre_archivo, '') LIKE 'collage_%' OR coalesce(anotacion, '') LIKE '%"tipo":"collage"%') ORDER BY id`, { ids }) : [];
+      AND (coalesce(nombre_archivo, '') LIKE 'collage_%' OR coalesce(anotacion, '') LIKE '%"tipo":"collage"%')
+      -- pacs-m1 (PAC-2): solo los de la versión firmada vigente (las firmadas antes de pacs-m1 no lo guardan: todos)
+      AND coalesce(pacs.archivos.id = ANY((SELECT v.archivos FROM pacs.informes_versiones v JOIN pacs.informes i ON i.id = v.informe_id
+        WHERE v.estudio_id = pacs.archivos.estudio_id AND v.deleted_at IS NULL AND i.deleted_at IS NULL AND i.estado_informe = 'final'
+          AND v.version = coalesce(i.version, 1) ORDER BY v.id DESC LIMIT 1)), true)
+    ORDER BY id`, { ids }) : [];
   return est.map((e) => ({ id: Number(e.id), pid: Number(e.pid), numero: s(e.num), modalidad: s(e.mo), tipo: s(e.tipo), fecha: s(e.f), entregado: (e.ent as string) ?? null,
     collages: cols.filter((c) => Number(c.e) === Number(e.id)).map((c) => ({ id: Number(c.id), nombre: s(c.n), bytes: Number(c.b) })) }));
 }
