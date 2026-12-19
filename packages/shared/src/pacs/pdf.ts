@@ -1,5 +1,6 @@
 import type { EstadoInformePacs } from './tipos.js';
 import type { TextosInforme } from './informe.js';
+import type { PlantillaDoc } from '../documento-bloques.js';
 
 /**
  * Lo que necesita el PDF del informe además de lo escrito: centro, ajustes pacs_pdf_*, estudio, paciente,
@@ -17,6 +18,8 @@ export interface PdfCtxPacs {
   informe: (TextosInforme & { estado: EstadoInformePacs; version: number; firmado: string | null }) | null;
   medico: { titulo: string; nombre: string; especialidad: string; exequatur: string; cmd: string; firma: string | null; sello: string | null } | null;
   qr: string | null;
+  /** doc-4a: diseño de bloques del encabezado y el pie (null: la hoja de siempre). */
+  diseno?: PlantillaDoc | null;
 }
 /**
  * Verificación pública del QR (qr-1): sin datos clínicos y con el paciente enmascarado. La lista de imágenes solo llega

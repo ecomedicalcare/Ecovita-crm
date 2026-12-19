@@ -56,6 +56,18 @@ Código: `apps/api/src/modulos/plantillas/` (`ajustes.ts`, `lista.ts`, `servicio
 - [x] Cada documento guarda su versión del diseño (migración 129) y sale con ella al imprimir, en el visor, el PDF, el correo,
       el ZIP y la validación pública. Prueba e2e `21-diseno-receta`.
 
+### Diseño de la hoja de PACS y evaluación (doc-4a, Carlos, 19-dic-2026)
+- [x] Selector «Documento» (Recetas · PACS · Evaluación), según los permisos: Indicación médica, `puede_cfg_pacs` y
+      `puede_cfg_evaluaciones`. Cada tipo con su diseño, su borrador, su publicación y su interruptor (apagado al nacer).
+- [x] Piezas del informe de PACS: membrete con estado, título, estado y vigencia, paciente, indicación clínica, texto,
+      firmas y sellos, QR y pie de página. De la evaluación: membrete, paciente, texto, firmas y pie de página.
+- [x] Lo que va en el encabezado y en el pie se repite en cada hoja; el cuerpo se reparte con el mismo `paginar` (títulos
+      que no quedan solos, tablas partidas por filas) y el pie dice «Página X de Y». «Diseño de siempre» sale igual a la
+      hoja de hoy (comprobado píxel a píxel).
+- [x] Vista previa en vivo con datos ficticios (`kit/documento/VistaPreviaHtml`), que se encoge al ancho sin ensanchar la
+      página. Cada informe o evaluación guarda su diseño al firmarse (`diseno_id`, migración 130); lo firmado antes sale
+      con la hoja de siempre. Prueba e2e `22-diseno-pacs-eval`.
+
 ## Diseño normalizado al kit
 - `PestanasGoo` para las 6 secciones (antes una página larga con anclas); `Alternar` para Correo/WhatsApp/SMS, papel del recibo y destino del QR;
   `Interruptor` del kit en vez de los interruptores propios de Configuraciones; tarjetas `ck-card` de un solo nivel; acento `var(--ck-acc)`.

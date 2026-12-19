@@ -1,7 +1,8 @@
 import { rutaValidar } from '@ecovita/shared';
 import qrcode from 'qrcode-generator';
-import type { PdfCtxPacs } from '@ecovita/shared';
-import { envolver } from '../../evaluaciones/pdf/hoja';
+import type { OpcionesDibujo, PdfCtxPacs } from '@ecovita/shared';
+import { envolver, envolverDz } from '../../evaluaciones/pdf/hoja';
+import { piePieza, zonasDiseno } from '../../evaluaciones/pdf/diseno';
 import { h, nl } from '../../evaluaciones/pdf/piezas';
 import { htmlPdf, tieneTexto } from './htmlPdf';
 import { membreteLogo } from '@/lib/logoDoc';
@@ -57,7 +58,8 @@ ${e.region.trim() ? lin([['Región anatómica:', e.region, 80]]) : ''}
 </div><div class="ev-raya">&nbsp;</div>`;
 }
 
-function firma(d: DocPacs, firmado: Date | null) {
+/** Firma del radiólogo, sellos y QR por separado (doc-4a: el diseño los pone donde quiera). */
+function firmaPartes(d: DocPacs, firmado: Date | null) {
   const { cfg, medico: m, centro } = d.ctx, fin = d.ctx.informe?.estado === 'final', ver = fin || d.previa;
   const mm = cfg.sello_tipo === 'ambos' ? Math.min(cfg.sello_mm, 32) : cfg.sello_mm;
   const sellos = [['medico', 'ambos'].includes(cfg.sello_tipo) && m?.sello, ['clinico', 'ambos'].includes(cfg.sello_tipo) && centro.sello].filter(Boolean) as string[];
@@ -65,40 +67,72 @@ function firma(d: DocPacs, firmado: Date | null) {
   const qr = d.ctx.qr && !d.previa ? `<div style="width:24mm;height:24mm;margin:0 auto">${qrSvg(urlVerificar(d.ctx.qr))}</div><span style="font-size:6.5pt;color:#64748b">Escanee para verificar este informe</span>`
     : d.previa ? `<div style="width:24mm;height:24mm;margin:0 auto;border:0.5pt dashed #94a3b8;display:flex;align-items:center;justify-content:center;font-size:6.5pt;color:#94a3b8;text-align:center">QR de<br>verificación</div><span style="font-size:6.5pt;color:#64748b">Escanee para verificar este informe</span>`
     : '<div style="border:0.5pt dashed #cbd5e1;padding:6mm 2mm;font-size:7pt;color:#94a3b8">El código QR aparece al firmar el informe</div>';
-  return `<table class="px-firma"><tr><td colspan="3" style="height:3mm;padding:0"></td></tr><tr>
-<td style="width:40%;text-align:left">${firmaImg}<div style="width:82%;border-bottom:1.2pt solid #1e293b;height:1px"></div>
+  const firma = `${firmaImg}<div style="width:82%;border-bottom:1.2pt solid #1e293b;height:1px"></div>
 <strong style="font-size:10pt;color:#0f172a">${m ? `${h(m.titulo)} ${h(m.nombre)}` : 'Radiólogo firmante'}</strong>${m?.especialidad ? `<br><span style="font-size:8pt">${h(m.especialidad)}</span>` : ''}
 <br><span style="font-size:8pt">${[m?.exequatur && `Exequátur: ${h(m.exequatur)}`, m?.cmd && `CMD: ${h(m.cmd)}`].filter(Boolean).join(' &nbsp;|&nbsp; ')}</span>
-${d.previa ? '<br><span style="font-size:7.5pt;color:#b45309">Sin firmar &middot; vista previa</span>' : firmado ? `<br><span style="font-size:7.5pt;color:#047857">Firmado el ${dmy(firmado)} ${hora(firmado)}</span>` : ''}</td>
-<td style="width:36%;text-align:center">${ver ? sellos.map((s) => `<img src="${s}" alt="" style="width:${mm}mm">`).join('&nbsp;&nbsp;') : ''}</td>
-<td style="width:24%;text-align:center">${qr}</td></tr></table>`;
+${d.previa ? '<br><span style="font-size:7.5pt;color:#b45309">Sin firmar &middot; vista previa</span>' : firmado ? `<br><span style="font-size:7.5pt;color:#047857">Firmado el ${dmy(firmado)} ${hora(firmado)}</span>` : ''}`;
+  return { firma, sellos: ver ? sellos.map((x) => `<img src="${x}" alt="" style="width:${mm}mm">`).join('&nbsp;&nbsp;') : '', qr };
 }
+const firma = (f: ReturnType<typeof firmaPartes>) => `<table class="px-firma"><tr><td colspan="3" style="height:3mm;padding:0"></td></tr><tr>
+<td style="width:40%;text-align:left">${f.firma}</td>
+<td style="width:36%;text-align:center">${f.sellos}</td>
+<td style="width:24%;text-align:center">${f.qr}</td></tr></table>`;
 
-export function documentoPacs(d: DocPacs) {
-  const x = d.ctx, inf = x.informe, fin = inf?.estado === 'final', imagenes = !!d.imagen;
-  const est: [string, string] | null = imagenes ? null : d.previa ? ['VISTA PREVIA', '#b45309'] : fin ? ['INFORME FINAL', '#047857']
+/** Las piezas del informe (las de siempre); las secciones van en partes para que `paginar` las reparta. */
+export function piezasPacs(d: DocPacs) {
+  const x = d.ctx, inf = x.informe, fin = inf?.estado === 'final';
+  const est: [string, string] | null = d.previa ? ['VISTA PREVIA', '#b45309'] : fin ? ['INFORME FINAL', '#047857']
     : inf?.estado === 'corregido' ? [`EN CORRECCIÓN · v${inf.version}`, '#b45309'] : inf ? ['BORRADOR', '#b45309'] : ['SIN INFORME', '#64748b'];
   const firmado = d.previa ? new Date() : fin && inf?.firmado ? fecha(inf.firmado) : null;
   let vig = '', vencido = false;
-  if (firmado && !imagenes) { const v = new Date(firmado); v.setMonth(v.getMonth() + x.cfg.vigencia_meses); vencido = !d.previa && v.getTime() < Date.now(); vig = `Vigente hasta el ${dmy(v)}${vencido ? ' (vencido)' : ''}`; }
+  if (firmado) { const v = new Date(firmado); v.setMonth(v.getMonth() + x.cfg.vigencia_meses); vencido = !d.previa && v.getTime() < Date.now(); vig = `Vigente hasta el ${dmy(v)}${vencido ? ' (vencido)' : ''}`; }
   let n = 0;
   const sec = (t: string, html: string, clase = '') => `<h5 class="ev-t">${++n}&nbsp;&nbsp;${t}</h5><div class="txt${clase}">${tieneTexto(html) ? htmlPdf(html) : '<span class="vacio">&mdash; Sin datos &mdash;</span>'}</div>`;
-  const partes = [membrete(d, est), `<div class="ev-tit">${imagenes ? 'IMÁGENES DEL ESTUDIO' : 'INFORME'}</div>`];
-  if (!imagenes && inf && !fin && !d.previa) partes.push(`<table style="width:100%;margin-bottom:6px"><tr><td style="background:#fffbeb;border:0.5pt solid #fcd34d;padding:4px 9px;font-size:8.5pt;color:#92400e"><strong>${inf.estado === 'corregido' ? 'Informe en corrección' : 'Borrador'}:</strong> este informe todavía no está firmado y no es válido como documento final.</td></tr></table>`);
-  partes.push(ficha(d, vig, vencido));
-  if (!imagenes && x.estudio.indicacion.trim()) partes.push(`<table style="width:100%;margin-top:5px"><tr><td style="border:0.5pt dashed #94a3b8;padding:4px 8px;font-size:8.5pt;color:#334155"><span class="lbl">Indicación clínica</span><br>${nl(x.estudio.indicacion)}</td></tr></table>`);
-  if (imagenes) partes.push(`<h5 class="ev-t">IMÁGENES</h5><div style="text-align:center;margin-top:4px"><img src="${d.imagen!.url}" alt="" class="px-col"></div>`);
-  else if (!inf) partes.push('<div style="text-align:center;padding:14mm 0;color:#64748b;font-style:italic">Este estudio todavía no tiene informe radiológico.</div>');
-  else {
-    partes.push(sec('TÉCNICA', inf.tecnica), sec('HALLAZGOS', inf.hallazgos), sec('IMPRESIÓN DIAGNÓSTICA', inf.conclusion, ' conclu'));
-    if (tieneTexto(inf.recomendaciones)) partes.push(sec('RECOMENDACIONES', inf.recomendaciones));
-    partes.push(firma(d, firmado));
-  }
+  const texto = !inf ? ['<div style="text-align:center;padding:14mm 0;color:#64748b;font-style:italic">Este estudio todavía no tiene informe radiológico.</div>']
+    : [sec('TÉCNICA', inf.tecnica), sec('HALLAZGOS', inf.hallazgos), sec('IMPRESIÓN DIAGNÓSTICA', inf.conclusion, ' conclu'), ...(tieneTexto(inf.recomendaciones) ? [sec('RECOMENDACIONES', inf.recomendaciones)] : [])];
+  const f = inf ? firmaPartes(d, firmado) : null, c = x.centro, pac = `${x.paciente.nombre} ${x.paciente.apellido}`.trim();
+  return {
+    membrete: membrete(d, est), titulo: '<div class="ev-tit">INFORME</div>',
+    estado: inf && !fin && !d.previa ? `<table style="width:100%;margin-bottom:6px"><tr><td style="background:#fffbeb;border:0.5pt solid #fcd34d;padding:4px 9px;font-size:8.5pt;color:#92400e"><strong>${inf.estado === 'corregido' ? 'Informe en corrección' : 'Borrador'}:</strong> este informe todavía no está firmado y no es válido como documento final.</td></tr></table>` : '',
+    paciente: ficha(d, vig, vencido),
+    indicacion: x.estudio.indicacion.trim() ? `<table style="width:100%;margin-top:5px"><tr><td style="border:0.5pt dashed #94a3b8;padding:4px 8px;font-size:8.5pt;color:#334155"><span class="lbl">Indicación clínica</span><br>${nl(x.estudio.indicacion)}</td></tr></table>` : '',
+    texto, f, firma: f ? firma(f) : '',
+    pie: [`${h(c.nombre)}${c.rnc ? ` &middot; RNC ${h(c.rnc)}` : ''}${c.telefono ? ` &middot; ${h(c.telefono)}` : ''}`, `${h(x.estudio.numero)} &middot; ${h(pac)} &middot; Confidencial`] as [string, string],
+    marca: d.previa ? 'VISTA PREVIA' : inf && !fin ? (inf.estado === 'corregido' ? 'EN CORRECCIÓN' : 'BORRADOR') : '',
+  };
+}
+
+/** doc-4a: la firma en su columna y el QR en la otra, con la línea de siempre arriba de las dos. */
+const CSS_DZ = `.doc-cols:has(.px-firma){border-top:1.5px solid ${C};margin-top:15mm;padding-top:3mm;break-inside:avoid}
+.px-firma--dz td{padding:4px;vertical-align:bottom}.doc-cols .px-firma--dz{border:0;margin:0}.doc-sis--qr{text-align:center;padding:4px}`;
+
+/** Los Datos que puede llevar el diseño del informe. */
+export function datosPacs(d: DocPacs): Record<string, string> {
+  const p = d.ctx.paciente, m = d.ctx.medico, c = d.ctx.centro, e = d.ctx.estudio;
+  return {
+    'paciente.nombre': `${p.nombre} ${p.apellido}`.trim(), 'paciente.cedula': p.doc, 'paciente.edad': p.edad != null ? `${p.edad} años` : '',
+    'paciente.sexo': ({ M: 'Masculino', F: 'Femenino' } as Record<string, string>)[p.sexo] ?? '', 'medico.nombre': m ? `${m.titulo} ${m.nombre}` : '',
+    'medico.especialidad': m?.especialidad ?? '', 'medico.exequatur': m?.exequatur ?? '', 'documento.numero': e.numero, 'documento.tipo': tituloEst(e.tipo) || 'Informe radiológico',
+    'documento.fecha': larga(fecha(e.fecha)), 'clinica.nombre': c.nombre, 'clinica.rnc': c.rnc, 'clinica.direccion': c.direccion, 'clinica.telefono': c.telefono,
+  };
+}
+export function opcionesPacs(d: DocPacs, vacio: OpcionesDibujo['vacio'] = 'blanco'): OpcionesDibujo {
+  const p = piezasPacs(d), f = p.f;
+  return { datos: datosPacs(d), vacio, titulo: `Informe radiológico — ${d.ctx.estudio.numero}`,
+    piezas: { membrete: p.membrete, titulo: p.titulo, estado: p.estado, paciente: p.paciente, indicacion: p.indicacion, texto: p.texto,
+      firmas: f ? `<table class="px-firma px-firma--dz"><tr><td style="width:53%;text-align:left">${f.firma}</td><td style="width:47%;text-align:center">${f.sellos}</td></tr></table>` : '',
+      qr: f ? f.qr : '', pie: piePieza(...p.pie) },
+    imagenes: { logo: d.ctx.centro.logo ?? undefined, firma: d.ctx.medico?.firma ?? undefined, sello: d.ctx.medico?.sello ?? undefined } };
+}
+
+export function documentoPacs(d: DocPacs, diseno = d.ctx.diseno, vacio: OpcionesDibujo['vacio'] = 'blanco') {
+  const x = d.ctx, titulo = `${d.imagen ? 'Imágenes' : 'Informe radiológico'} — ${x.estudio.numero}`;
+  if (diseno && !d.imagen) return envolverDz(titulo, zonasDiseno(diseno, opcionesPacs(d, vacio)), piezasPacs(d).marca, CSS + CSS_DZ);
+  if (!d.imagen) { const p = piezasPacs(d); return envolver(titulo, [p.membrete, p.titulo, p.estado, p.paciente, p.indicacion, ...p.texto, p.firma].filter(Boolean).join('\n'), p.pie, p.marca, CSS); }
   const c = x.centro, pac = `${x.paciente.nombre} ${x.paciente.apellido}`.trim();
-  const marca = imagenes ? '' : d.previa ? 'VISTA PREVIA' : inf && !fin ? (inf.estado === 'corregido' ? 'EN CORRECCIÓN' : 'BORRADOR') : '';
-  return envolver(`${imagenes ? 'Imágenes' : 'Informe radiológico'} — ${x.estudio.numero}`, partes.join('\n'),
-    [`${h(c.nombre)}${c.rnc ? ` &middot; RNC ${h(c.rnc)}` : ''}${c.telefono ? ` &middot; ${h(c.telefono)}` : ''}`, `${h(x.estudio.numero)} &middot; ${h(pac)} &middot; Confidencial`], marca,
-    CSS + (imagenes ? cssImagenes(d.imagen!) : ''));
+  const partes = [membrete(d, null), '<div class="ev-tit">IMÁGENES DEL ESTUDIO</div>', ficha(d, '', false), `<h5 class="ev-t">IMÁGENES</h5><div style="text-align:center;margin-top:4px"><img src="${d.imagen.url}" alt="" class="px-col"></div>`];
+  return envolver(titulo, partes.join('\n'), [`${h(c.nombre)}${c.rnc ? ` &middot; RNC ${h(c.rnc)}` : ''}${c.telefono ? ` &middot; ${h(c.telefono)}` : ''}`, `${h(x.estudio.numero)} &middot; ${h(pac)} &middot; Confidencial`], '',
+    CSS + cssImagenes(d.imagen));
 }
 
 /** Hoja de imágenes: horizontal si el collage es apaisado; la imagen ocupa lo que dejan membrete, ficha y pie. */

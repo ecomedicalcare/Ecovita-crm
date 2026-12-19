@@ -225,3 +225,7 @@ Pestañas `PestanasGoo`, tabla `.ck-lista` + `.ck-filas`, pulso `ck-pulse`, moda
     `plantillas/`, `envios/`, `retencion/`, `ia/` y sus acciones en `acciones.ts`.
   - Web `apps/web/src/modulos/pacs/`: `api.ts`, `acciones.ts`, `comun/piezas.tsx`, `lista/`, `historia/`, `nuevo/`, CSS por sección.
 - Migraciones reservadas para PACS: 040–049 (pacs-1 no necesitó ninguna).
+
+## Diseño de la hoja (doc-4a, Carlos, 19-dic-2026)
+- [x] El PDF sale con el diseño de Plantillas › Diseño de la hoja si «Usar el diseño nuevo» está encendido al firmar; el
+      documento guarda ese diseño (`diseno_id`, migración 130) y lo firmado antes sale con la hoja de siempre. Prueba e2e 22.

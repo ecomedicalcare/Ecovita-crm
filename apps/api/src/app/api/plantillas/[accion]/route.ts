@@ -3,7 +3,8 @@ import { conAuth } from '@/lib/auth/guard';
 import { HttpError, json } from '@/lib/http';
 import { peticionDe } from '@/modulos/acceso/peticion';
 import { datos, guardar, resumen } from '@/modulos/plantillas/servicio';
-import { ponerDiseno } from '@/modulos/docmed/diseno';
+import { estadoDisenos, ponerDiseno } from '@/modulos/docmed/diseno';
+import { tienePermiso } from '@ecovita/shared';
 
 export const runtime = 'nodejs';
 const SIN_CACHE = { headers: { 'Cache-Control': 'no-store, private' } };
@@ -17,14 +18,17 @@ export const GET = conAuth<P>(null, async (req, ctx, { accion }) => {
   const q = { uid: ctx.usuarioId, claims: ctx.claims };
   if (accion === 'resumen') return json(await resumen(q), SIN_CACHE);
   if (accion === 'indicaciones') return json(await datos(q, new URL(req.url).origin), SIN_CACHE);
+  // doc-4a: «Usar el diseño nuevo» de cada tipo que puede editar quien pregunta
+  if (accion === 'disenos') return json(await estadoDisenos(q), SIN_CACHE);
   throw new HttpError(404, 'Acción no reconocida.', 'accion');
 });
 
 /** POST /api/plantillas/guardar — ajustes y plantillas rápidas juntos, como «Guardar configuración» del CRM. */
-export const POST = conAuth<P>('puede_cfg_indicaciones', async (req, ctx, { accion }) => {
-  // doc-3: «Usar el diseño nuevo» de recetas y órdenes
+export const POST = conAuth<P>(null, async (req, ctx, { accion }) => {
+  // doc-3 y doc-4a: «Usar el diseño nuevo» de cada tipo (el permiso de su módulo lo revisa ponerDiseno)
   if (accion === 'diseno') return json(await ponerDiseno({ uid: ctx.usuarioId, claims: ctx.claims }, ((await req.json().catch(() => ({}))) ?? {}) as Record<string, unknown>, peticionDe(req)), SIN_CACHE);
   if (accion !== 'guardar') throw new HttpError(404, 'Acción no reconocida.', 'accion');
+  if (!tienePermiso(ctx.claims.permisos, ctx.claims.rol, 'puede_cfg_indicaciones')) throw new HttpError(403, 'No tienes permiso para esta acción.', 'sin_permiso');
   const i = ((await req.json().catch(() => ({}))) ?? {}) as PedidoGuardarIm;
   return json(await guardar({ uid: ctx.usuarioId, claims: ctx.claims }, i, peticionDe(req)), SIN_CACHE);
 });
