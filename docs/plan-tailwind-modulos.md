@@ -4,7 +4,7 @@
 > «Solo la regla; ya sería un plan que se enfoque en la migración a Tailwind con ajuste de diseño, agentes de diseño,
 > márgenes y todos los demás agentes que tienen que ver con estilo.»
 
-Estado: **propuesta**. Se construye cada ronda solo después de que Carlos la apruebe. El «cómo» técnico sigue en
+Estado: **aprobado** (Carlos, 19-dic: «Aprobar y subir»). Cada ronda muestra su antes y después y se cierra con lo que Carlos apruebe. El «cómo» técnico sigue en
 `docs/plan-css-propio.md` (R1–R14) y el orden general en `docs/plan-ui-por-modulo.md` (fase M1); este plan es el
 **camino concreto** para dejar `modulos/` sin una sola hoja `.css`.
 

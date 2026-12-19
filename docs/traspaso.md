@@ -214,7 +214,7 @@ tokens releídos) gasta mucho más que el trabajo nuevo. Reglas:
 > cada módulo (`css-tope` solo impide crecer; 99 hojas y ≈ 8 050 líneas en `modulos/`). Regla nueva en `CLAUDE.md`:
 > toda ronda que toque las pantallas de un módulo pasa su CSS a Tailwind y `css-tope` baja. Plan
 > `docs/plan-tailwind-modulos.md` (twm-pacs-a … twm-chicos, con ajuste de diseño y los agentes de estilo de su §5),
-> **en propuesta** hasta que Carlos lo apruebe. Sin revisión nueva en el CI.
+> **aprobado** («Aprobar y subir», #493). Sigue **twm-pacs-a** en un chat nuevo. Sin revisión nueva en el CI.
 >
 > **pacs-e1 · envío completo de imágenes (19-dic, Carlos: «Si aprobados» y «Aprobar y subir»; fusionado #492).** En
 > «Enviar al paciente», «Imágenes que acompañan el informe» (`Alternar`): Collages (todos marcados) / Todas las imágenes
