@@ -25,7 +25,7 @@ export const Papel = forwardRef<HTMLElement, { d: PrepFirmaDl; e: EstadoFirma | 
     <article ref={ref} className={`dlf-paper dls-host is-${L[2]}`} id="docPaper" style={{ ['--dlp' as string]: d.opc.color }} aria-label={d.plantilla.nombre}>
       {(est === 'revocado' || est === 'anulado') && <div className="dlp-marca-agua" aria-hidden="true">{est === 'revocado' ? 'REVOCADO' : 'ANULADO'}</div>}
       <header className="dlp-head">
-        <div className="dlp-clinica"><Img r={cl.logo || 'images/logoinstitucional.png'} cls="dlp-logo" /><div>
+        <div className="dlp-clinica"><Img r={cl.logo} cls="dlp-logo" /><div>
           <b>{cl.nombre}{cl.comercial && <span> · {cl.comercial}</span>}</b>{cl.eslogan && <i>{cl.eslogan}</i>}<small>{contacto}</small>{cl.direccion && <small>{cl.direccion}</small>}</div></div>
         <div className="dlp-folio"><small>Documento No.</small><b>{doc?.codigo || 'Se asigna al firmar'}</b>
           <span>{ver ? `Firmado: ${dmy(f)} · ${h12(f)}` : `Fecha: ${dmy(f)}`}</span><em className={`dlp-estado is-${L[2]}`}>{L[0].toUpperCase()}</em></div>

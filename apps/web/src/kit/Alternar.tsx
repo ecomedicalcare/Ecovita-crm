@@ -22,17 +22,19 @@ export function Alternar({ opciones, valor, onCambiar, etiqueta, className = '' 
     if (ref.current) ro.observe(ref.current);
     return () => ro.disconnect();
   }, [valor, opciones.length]);
-  const mover = (d: number) => {
-    const i = opciones.findIndex((o) => o.valor === valor);
-    const j = (i + d + opciones.length) % opciones.length, o = opciones[j];
+  const ir = (j: number) => {
+    const o = opciones[j];
     if (!o) return;
     onCambiar(o.valor);
     // Patrón radiogroup: el foco va con la opción elegida (BTN-1 de doc-4a), para que Tab y el lector la sigan.
     ref.current?.querySelectorAll<HTMLElement>('[role="radio"]')[j]?.focus();
   };
+  const mover = (d: number) => ir((opciones.findIndex((o) => o.valor === valor) + d + opciones.length) % opciones.length);
+  // Teclado del patrón radiogroup (WAI-ARIA): flechas a los lados, Inicio y Fin a la primera y la última (BTN-001)
+  const TECLAS: Record<string, () => void> = { ArrowRight: () => mover(1), ArrowLeft: () => mover(-1), Home: () => ir(0), End: () => ir(opciones.length - 1) };
   return (
     <div ref={ref} className={`ck-alt ${className}`} role="radiogroup" aria-label={etiqueta}
-      onKeyDown={(e) => { if (e.key === 'ArrowRight') (e.preventDefault(), mover(1)); if (e.key === 'ArrowLeft') (e.preventDefault(), mover(-1)); }}>
+      onKeyDown={(e) => { const t = TECLAS[e.key]; if (t) (e.preventDefault(), t()); }}>
       {ind && <i className="ck-alt__ind" style={{ transform: `translateX(${ind.x}px)`, width: ind.w }} aria-hidden="true" />}
       {opciones.map((o) => (
         <button key={o.valor} type="button" role="radio" aria-checked={o.valor === valor} tabIndex={o.valor === valor ? 0 : -1}
