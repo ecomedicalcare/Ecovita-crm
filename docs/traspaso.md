@@ -210,7 +210,7 @@ tokens releídos) gasta mucho más que el trabajo nuevo. Reglas:
 
 ## 6. Dónde quedamos (19-dic-2026)
 
-> **pacs-m1 · lo firmado queda fijo (19-dic, Carlos: «Si aprobados»; rama `modulo/pacs-m1`).** Plan
+> **pacs-m1 · lo firmado queda fijo (19-dic, Carlos: «Si aprobados»; fusionado #491).** Plan
 > `docs/plan-pacs-completo.md` (D1–D8 aprobados), agente `auditor-pacs-flujo` y skill `ris-pacs-flujo` (pacs-ag1). Migración
 > **132**: lado del estudio, imágenes y QR por versión firmada. Con el informe firmado no cambian imágenes, collages ni
 > lado; el QR viejo responde «reemplazado»; el PDF enviado lleva la marca `ecognia-pacs:<QR>` y la bitácora su huella;
