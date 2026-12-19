@@ -72,6 +72,10 @@
   reglas R1–R10 del plan §6: tokens solo en `apps/web/src/estilos/tokens.css`, primitivas en `components/ui` y
   `components/ecognia`, sin valores arbitrarios, cero CSS nuevo en `modulos/` y el contador de CSS viejo solo baja
   (`npm run css-tope` y `npm run lint-css` en el CI). Lo viejo sigue las reglas de abajo hasta migrarse.
+- **Tailwind al pasar por un módulo (Carlos, 19-dic-2026):** toda ronda que toque las pantallas de un módulo pasa a
+  Tailwind el CSS viejo de esas pantallas (borra sus clases de la hoja, quita `style={{}}` y colores fijos) y
+  `npm run css-tope` tiene que bajar; solo se exime con el permiso escrito de Carlos para esa ronda. El resto lo hacen
+  las rondas `twm-*` de `docs/plan-tailwind-modulos.md`, con su ajuste de diseño y los agentes de estilo de su §5.
 - **Anti-slop (Carlos, 5-dic-2026):** toda pieza o pantalla que se migra a Tailwind + shadcn pasa el criterio
   `ecovita-antislop@ecovita-skills` (`antislop-ui` al construir y `unslop-ui --surface` como pase final), con las reglas
   R11–R14 de `docs/plan-css-propio.md` §6b y las excepciones de `.unslop-ui/taste.md`. Es filtro, no dirección: manda el kit.
