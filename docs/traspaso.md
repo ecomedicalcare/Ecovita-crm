@@ -210,14 +210,23 @@ tokens releídos) gasta mucho más que el trabajo nuevo. Reglas:
 
 ## 6. Dónde quedamos (19-dic-2026)
 
-> **doc-4a · Diseño de la hoja del informe de PACS y de la evaluación (19-dic, en `modulo/doc-4a`; Carlos aprobó lo
+> **doc-4b · Diseño de la hoja de los médico-legales (19-dic, en PR; Carlos aprobó A–E).** El selector «Documento» de
+> Plantillas › Diseño de la hoja suma **Legales** (`puede_gestionar_plantillas_doc` + ver legales). Piezas: membrete,
+> título, aviso de anulado/revocado, fichas, texto, declaración, otorga, firmas, verificación, legal y pie
+> (`medicolegal/pdf/hoja.ts` → `piezasDl`; la hoja de siempre sale idéntica, comprobado byte a byte). Con diseño, el
+> texto se reparte en hojas: las listas por punto (siguen numeradas) y las tablas por fila (`medicolegal/pdf/diseno.ts`,
+> `paginar` con `.partir`); el archivo PDF se arma hoja por hoja (`htmlABytes`). Cada documento guarda su diseño al
+> firmar (`diseno_id`, fuera de la huella SHA-256); lo firmado antes sale con la hoja de siempre. Interruptor
+> `dl_diseno_nuevo` apagado. Migración **131** (la siguiente es la **132**). Prueba e2e 23.
+
+> **doc-4a · Diseño de la hoja del informe de PACS y de la evaluación (19-dic, fusionado #486; Carlos aprobó lo
 > recomendado).** Plantillas › Diseño de la hoja tiene un selector «Documento» (Recetas · PACS · Evaluación, según
 > permisos). Cada tipo con su diseño (`informe_pacs` y `evaluacion` en `documentos.plantillas`) e interruptor
 > (`pacs_diseno_nuevo`, `eval_diseno_nuevo`, apagados). El encabezado y el pie se repiten en cada hoja; el cuerpo se
 > reparte con el `paginar` de siempre (`evaluaciones/pdf/diseno.ts`, `paginar.ts` en modo `.dz`). «Diseño de siempre»
 > sale igual a la hoja de hoy. Al firmar, el informe y la evaluación guardan su diseño (`diseno_id`; `plantilla_id` ya
 > era la plantilla de texto del informe). Vista previa en vivo con `kit/documento/VistaPreviaHtml`. Migración **130**
-> (la siguiente es la **131**). Prueba e2e 22. **Sigue doc-4b** (médico-legales).
+> Prueba e2e 22.
 
 > **doc-3 · Diseño de la hoja de recetas y órdenes (18-dic, fusionado #485; Carlos aprobó B).** Nueva pestaña
 > **Plantillas › Diseño de la hoja** (permiso de Indicación médica): recetas, órdenes, referimientos e indicaciones con

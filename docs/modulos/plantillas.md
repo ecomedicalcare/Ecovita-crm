@@ -68,6 +68,17 @@ Código: `apps/api/src/modulos/plantillas/` (`ajustes.ts`, `lista.ts`, `servicio
       página. Cada informe o evaluación guarda su diseño al firmarse (`diseno_id`, migración 130); lo firmado antes sale
       con la hoja de siempre. Prueba e2e `22-diseno-pacs-eval`.
 
+### Diseño de la hoja de los médico-legales (doc-4b, Carlos, 19-dic-2026)
+- [x] Cuarta opción del selector: **Legales** (`puede_gestionar_plantillas_doc` y ver documentos legales). Vista previa con
+      un documento ficticio y los datos reales del centro (acción `medico-legales/ejemplo`).
+- [x] Piezas: membrete con estado, título, aviso de anulado o revocado, datos del paciente y del documento, texto,
+      declaración, firmas de quien otorga y del testigo, firmas y sellos, verificación (QR, código y huella), texto legal
+      y pie de página. Las firmas van al final y se pueden mover al pie (se repiten en cada hoja).
+- [x] El texto se reparte en hojas: listas por punto (siguen numeradas), tablas por fila; un párrafo más largo que una
+      hoja queda como hoy. «Diseño de siempre» sale igual a la hoja de hoy. Marca de agua ANULADO/REVOCADO en cada hoja.
+- [x] Cada documento guarda su diseño al firmar (`diseno_id`, migración 131; fuera de la huella SHA-256); lo firmado antes
+      sale con la hoja de siempre. Interruptor apagado al nacer. Pruebas `doc-4b-diseno` y e2e `23-diseno-legal`.
+
 ## Diseño normalizado al kit
 - `PestanasGoo` para las 6 secciones (antes una página larga con anclas); `Alternar` para Correo/WhatsApp/SMS, papel del recibo y destino del QR;
   `Interruptor` del kit en vez de los interruptores propios de Configuraciones; tarjetas `ck-card` de un solo nivel; acento `var(--ck-acc)`.

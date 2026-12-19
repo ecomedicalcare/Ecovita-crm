@@ -5,8 +5,9 @@ import { alPapel, marcas, opcionesReceta } from '../../docmed/diseno/receta';
 import type { TipoHoja } from './tipos';
 
 /**
- * doc-3 y doc-4a: la vista previa en vivo de cada diseño de hoja, con un documento de ejemplo (paciente ficticio y los
- * datos reales del centro). La receta usa el dibujante del motor; el informe de PACS y la evaluación se reparten en hojas
+ * doc-3, doc-4a y doc-4b: la vista previa en vivo de cada diseño de hoja, con un documento de ejemplo (paciente ficticio y los
+ * datos reales del centro). La receta usa el dibujante del motor; el informe de PACS, la evaluación y los médico-legales
+ * se reparten en hojas
  * con su `paginar` de siempre, igual que su PDF.
  */
 const VistaPrevia = lazy(() => import('@/kit/documento/VistaPrevia').then((m) => ({ default: m.VistaPrevia })));
@@ -27,6 +28,11 @@ type Armar = (pl: PlantillaDoc) => string;
 async function cargar(tipo: Exclude<TipoHoja, 'receta'>): Promise<{ armar: Armar; repartir: (d: Document) => Promise<void> }> {
   const { paginar, esperarImagenes } = await import('../../evaluaciones/pdf/paginar');
   const repartir = async (doc: Document) => { await esperarImagenes(doc); paginar(doc); };
+  if (tipo === 'medicolegal') {
+    const [{ legalEjemplo }, { documentoDlDz }] = await Promise.all([import('../../medicolegal/pdf/ejemplo'), import('../../medicolegal/pdf/diseno')]);
+    const d = await legalEjemplo();
+    return { armar: (pl) => documentoDlDz(d, pl, true, 'marca'), repartir };
+  }
   if (tipo === 'evaluacion') {
     const [{ evalEjemplo }, { documentoEval }] = await Promise.all([import('../../evaluaciones/pdf/ejemplo'), import('../../evaluaciones/pdf/hoja')]);
     const d = await evalEjemplo();
@@ -36,6 +42,8 @@ async function cargar(tipo: Exclude<TipoHoja, 'receta'>): Promise<{ armar: Armar
   const ctx = await ctxEjemplo(INFORME_EJEMPLO, 'CT', 'TAC de cráneo');
   return { armar: (pl) => documentoPacs({ ctx, previa: true }, pl, 'marca'), repartir };
 }
+
+const NOMBRE = { informe_pacs: 'informe de PACS', evaluacion: 'evaluación médica', medicolegal: 'documento médico-legal' } as const;
 
 function PreviaDoc({ tipo, pl }: { tipo: Exclude<TipoHoja, 'receta'>; pl: PlantillaDoc }) {
   const [m, setM] = useState<Awaited<ReturnType<typeof cargar>> | string | null>(null);
@@ -48,7 +56,7 @@ function PreviaDoc({ tipo, pl }: { tipo: Exclude<TipoHoja, 'receta'>; pl: Planti
   const html = useMemo(() => (m && typeof m !== 'string' ? m.armar(pl) : ''), [m, pl]);
   if (typeof m === 'string') return <p className="m-0 text-sm text-destructive" role="alert">{m}</p>;
   if (!m) return ESPERA;
-  return <VistaPreviaHtml html={html} repartir={m.repartir} titulo={`Vista previa: ${tipo === 'evaluacion' ? 'evaluación médica' : 'informe de PACS'}`} />;
+  return <VistaPreviaHtml html={html} repartir={m.repartir} titulo={`Vista previa: ${NOMBRE[tipo]}`} />;
 }
 
 export function Previa({ tipo, pl, d }: { tipo: TipoHoja; pl: PlantillaDoc; d: DatosPlantillasIm | null }) {

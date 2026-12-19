@@ -29,8 +29,17 @@ function firma(C: string, rol: string, im: string, nombre: string, datos: string
 ${datos.filter(Boolean).map((x) => `<div style="font-size:6.9pt;color:#475569;line-height:1.35">${x}</div>`).join('')}`;
 }
 
-/** Cuerpo de UNA hoja (sin <html>), con su marca de agua. */
+/** doc-4b: las piezas de la hoja, en su orden de siempre; cada una con su salto de línea, para que unidas den lo mismo. */
+export const PIEZAS_DL = ['membrete', 'titulo', 'aviso', 'fichas', 'texto', 'declaracion', 'otorga', 'firmas', 'verificacion', 'legal'] as const;
+export type PiezaDl = (typeof PIEZAS_DL)[number];
+
+/** Cuerpo de UNA hoja (sin <html>), con su marca de agua: la hoja de siempre. */
 export function hojaDl(d: PdfDl) {
+  const { marca, partes } = piezasDl(d);
+  return `<div class="hoja">${marca ? `<div class="marca"><span>${marca}</span></div>` : ''}\n${PIEZAS_DL.map((k) => partes[k]).join('')}</div>`;
+}
+
+export function piezasDl(d: PdfDl) {
   const C = d.cfg.color || '#0891b2', cl = d.clinica, f = d.fecha, es_rep = d.firmante.tipo === 'representante';
   const est = ({ firmado: ['FIRMADO', '#047857'], pendiente: ['PENDIENTE', '#b45309'], anulado: ['ANULADO', '#b91c1c'], revocado: ['REVOCADO', '#7c3aed'] } as const)[d.estado] ?? ['', '#475569'];
   const fechaLarga = `${Number(f.slice(8, 10))} de ${MESES[Number(f.slice(5, 7)) - 1]} de ${f.slice(0, 4)}`, hf = hora(f);
@@ -58,19 +67,22 @@ export function hojaDl(d: PdfDl) {
     : firma(C, 'El paciente', firmaPac, d.firmado_como || d.paciente.nombre, [d.paciente.cedula ? `C&eacute;dula ${h(d.paciente.cedula)}` : '', `${dmy(f)} &middot; ${hf}`]);
   const ma = marcaDeAgua(d);
   const lg = membreteLogo(cl.logo ? urlArchivo(cl.logo) : null, 'legales');
-  return `<div class="hoja">${ma ? `<div class="marca"><span>${ma}</span></div>` : ''}
-${lg.arriba}<table style="width:100%;border-bottom:2px solid ${C};margin-bottom:6px"><tr>${lg.izq}
+  const partes: Record<PiezaDl, string> = {
+    membrete: `${lg.arriba}<table style="width:100%;border-bottom:2px solid ${C};margin-bottom:6px"><tr>${lg.izq}
 <td style="vertical-align:middle;padding:0 0 6px 10px"><strong style="font-size:11.5pt;color:#0f172a">${h(cl.nombre)}${cl.comercial ? ` &middot; ${h(cl.comercial)}` : ''}</strong><br>
 ${cl.eslogan ? `<span style="font-size:7.5pt;color:#475569;font-style:italic">${h(cl.eslogan)}</span><br>` : ''}<span style="font-size:7pt;color:#475569">${contacto}</span><br>
 <span style="font-size:7.5pt;color:#475569">${h(cl.direccion)}</span></td>
 <td style="width:48mm;vertical-align:middle;text-align:right;padding:0 0 6px 6px"><span style="font-size:6.5pt;color:#64748b">DOCUMENTO No.</span><br>
 <strong style="font-size:10.5pt;color:#0f172a;letter-spacing:.03em">${h(d.codigo)}</strong><br><span style="font-size:7pt;color:#64748b">Firmado: ${dmy(f)} &middot; ${hf}</span><br>
 <strong style="font-size:7.5pt;color:${est[1]};letter-spacing:.06em">${est[0]}</strong></td>${lg.der}</tr></table>
-<div style="text-align:center;font-size:12.5pt;font-weight:bold;letter-spacing:.05em;color:#0f172a;margin:4px 0 1px">${h(d.tipo_doc.toLocaleUpperCase('es'))}</div>
+`,
+    titulo: `<div style="text-align:center;font-size:12.5pt;font-weight:bold;letter-spacing:.05em;color:#0f172a;margin:4px 0 1px">${h(d.tipo_doc.toLocaleUpperCase('es'))}</div>
 ${d.descripcion.trim() ? `<div style="text-align:center;font-size:9pt;font-weight:bold;color:${C};margin:0 0 1px">${h(d.descripcion)}</div>` : ''}
 <div style="text-align:center;font-size:8pt;color:#64748b;font-style:italic;margin-bottom:7px">${h(cl.nombre)} &mdash; Documento oficial${d.procedimiento ? ` &middot; ${h(d.procedimiento)}` : ''}</div>
-${banda}
-<table style="width:100%;margin-bottom:4px"><tr>
+`,
+    aviso: `${banda}
+`,
+    fichas: `<table style="width:100%;margin-bottom:4px"><tr>
 ${trae ? '' : `<td style="width:52%;vertical-align:top;padding-right:3mm"><table class="ficha" style="width:100%;border:.5pt solid #cbd5e1">
 <tr><td colspan="2" style="background:${C};color:#fff;font-size:7.5pt;font-weight:bold;letter-spacing:.06em;padding:3px 8px">DATOS DEL PACIENTE</td></tr>
 <tr><td colspan="2">${lbl('Nombre completo')}<strong style="font-size:10.5pt;color:#0f172a">${h(d.paciente.nombre || '—')}</strong></td></tr>
@@ -84,20 +96,25 @@ ${trae ? '' : `<td style="width:52%;vertical-align:top;padding-right:3mm"><table
 <tr><td style="width:50%">${lbl('Fecha y hora de firma')}<strong>${dmy(f)} &middot; ${hf}</strong></td>
 <td>${lbl('Firm&oacute;')}<strong>${es_rep ? 'Representante legal' : 'El paciente'}</strong>${tes ? '<span style="font-size:7.5pt;color:#475569"> + testigo</span>' : ''}</td></tr>
 <tr><td colspan="2">${lbl('Modalidad')}<span style="font-size:8.2pt;color:#0f172a">${modalidad}</span></td></tr></table></td></tr></table>
-<div class="doc-pdf-body">${d.snapshot}</div>
-${d.puntos_ok.length ? `<div class="sec">DECLARACI&Oacute;N EXPRESA</div><div style="font-size:8.3pt;color:#334155;margin-bottom:3px">${es_rep ? 'El representante legal' : 'El paciente'} confirm&oacute; uno por uno, antes de firmar, que:</div>
+`,
+    texto: `<div class="doc-pdf-body">${d.snapshot}</div>
+`,
+    declaracion: `${d.puntos_ok.length ? `<div class="sec">DECLARACI&Oacute;N EXPRESA</div><div style="font-size:8.3pt;color:#334155;margin-bottom:3px">${es_rep ? 'El representante legal' : 'El paciente'} confirm&oacute; uno por uno, antes de firmar, que:</div>
 <table style="width:100%;border:.5pt solid #a7f3d0;background:#f0fdf4">${d.puntos_ok.map((p, i) => `<tr><td style="width:7mm;padding:3px 0 3px 7px;vertical-align:top;color:#047857;font-weight:bold;font-size:9pt">&#10003;</td>
 <td style="padding:3px 8px 3px 2px;font-size:8.4pt;color:#064e3b;${i ? 'border-top:.5pt solid #d1fae5' : ''}">${h(p)}</td></tr>`).join('')}</table>` : ''}
-<div class="sec">OTORGAMIENTO Y FIRMAS</div>
+`,
+    otorga: `<div class="sec">OTORGAMIENTO Y FIRMAS</div>
 <div style="font-size:8.4pt;color:#334155;text-align:justify;margin-bottom:5px">En fe de lo anterior, y habiendo le&iacute;do y comprendido el contenido de este documento, firman en la fecha <b>${fechaLarga}</b>, a las <b>${hf}</b>.</div>
 <table class="junto" style="width:100%"><tr><td colspan="${tes ? 2 : 1}" style="font-size:6.8pt;font-weight:bold;color:#64748b;letter-spacing:.08em;padding:0 0 3px">QUIEN OTORGA EL CONSENTIMIENTO</td></tr>
 <tr><td style="${CELDA};width:${tes ? 50 : 100}%">${tes ? otorga : `<div style="width:56%;margin:auto">${otorga}</div>`}</td>
 ${tes ? `<td style="${CELDA};width:50%;border-left:0">${firma(C, 'Testigo', tes.firma ? `<img src="${tes.firma}" style="max-height:15mm;max-width:58mm" alt="">` : '', tes.nombre, [tes.cedula ? `C&eacute;dula ${h(tes.cedula)}` : '', 'Presenci&oacute; la lectura y la firma'], '#475569')}</td>` : ''}</tr></table>
-<table class="junto" style="width:100%;margin-top:6px"><tr><td colspan="${sello.mostrar ? 3 : 2}" style="font-size:6.8pt;font-weight:bold;color:#64748b;letter-spacing:.08em;padding:0 0 3px">POR LA INSTITUCI&Oacute;N</td></tr>
+`,
+    firmas: `<table class="junto" style="width:100%;margin-top:6px"><tr><td colspan="${sello.mostrar ? 3 : 2}" style="font-size:6.8pt;font-weight:bold;color:#64748b;letter-spacing:.08em;padding:0 0 3px">POR LA INSTITUCI&Oacute;N</td></tr>
 <tr><td style="${CELDA};width:${lado}%">${firma(C, 'M&eacute;dico que realiza el procedimiento', img(med?.firma, 'max-height:15mm;max-width:56mm'), med?.nombre ? `${medTit} ${med.nombre}` : '', med?.nombre ? medLineas : ['<span style="color:#94a3b8">No asignado</span>'])}</td>
 <td style="${CELDA};width:${lado}%;border-left:0">${firma(C, h(cl.director.cargo || 'Director médico'), img(cl.director.firma, 'max-height:15mm;max-width:56mm'), cl.director.nombre, [cl.director.cmd ? `CMD ${h(cl.director.cmd)}` : '', h(cl.nombre)])}</td>
 ${sello.mostrar ? `<td style="width:${colSello}%;text-align:center;vertical-align:middle;padding:4px 2px;border:.5pt solid #e2e8f0;border-left:0"><div style="font-size:6.3pt;font-weight:bold;letter-spacing:.08em;color:#64748b;margin-bottom:2px">SELLO</div>${selloImg}</td>` : ''}</tr></table>
-<table class="junto" style="width:100%;margin-top:9px;border:.5pt solid #cbd5e1;background:#f8fafc"><tr>
+`,
+    verificacion: `<table class="junto" style="width:100%;margin-top:9px;border:.5pt solid #cbd5e1;background:#f8fafc"><tr>
 ${qr ? `<td style="width:25mm;text-align:center;vertical-align:middle;padding:5px 4px">${qr}</td>` : ''}
 <td style="vertical-align:middle;padding:6px 9px;font-size:7.2pt;color:#475569"><strong style="color:#0f172a;font-size:8pt">Firma electr&oacute;nica registrada</strong><br>
 ${dmy(f)} &middot; ${hf}${d.cfg.ip && d.ip ? ` &middot; IP ${h(d.ip)}` : ''} &middot; ${modalidad}<br>
@@ -105,8 +122,11 @@ ${qr ? 'Escanee el c&oacute;digo QR para comprobar que este documento es aut&eac
 ${d.cfg.huella && d.hash ? `<br><span style="font-size:5.8pt;color:#94a3b8;font-family:'Courier New',monospace;word-break:break-all">SHA-256 ${h(d.hash)}</span>` : ''}</td>
 <td style="width:44mm;text-align:center;vertical-align:middle;padding:6px 8px;border-left:.5pt solid #e2e8f0"><span style="font-size:6.2pt;color:#64748b;letter-spacing:.06em">C&Oacute;DIGO DE VERIFICACI&Oacute;N</span><br>
 <strong style="font-size:11pt;color:${C};letter-spacing:.12em">${h(d.huella)}</strong><br><span style="font-size:7pt;color:#0f172a">${h(d.codigo)}</span></td></tr></table>
-${d.cfg.pie.trim() ? `<div style="margin-top:7px;border-top:.5pt solid #cbd5e1;padding-top:4px;font-size:6.8pt;color:#64748b;text-align:justify"><strong>${h(cl.nombre)}</strong> &mdash; ${h(d.cfg.pie.trim()).replace(/\n/g, '<br>')}</div>` : ''}
-</div>`;
+`,
+    legal: `${d.cfg.pie.trim() ? `<div style="margin-top:7px;border-top:.5pt solid #cbd5e1;padding-top:4px;font-size:6.8pt;color:#64748b;text-align:justify"><strong>${h(cl.nombre)}</strong> &mdash; ${h(d.cfg.pie.trim()).replace(/\n/g, '<br>')}</div>` : ''}
+`,
+  };
+  return { marca: ma, partes };
 }
 
 const css = (s: string) => `"${s.replace(/["\\]/g, '\\$&')}"`;

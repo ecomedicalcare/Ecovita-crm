@@ -5,10 +5,11 @@ import { correo } from '../agenda/avisos/canales';
 import { correoPublicado } from '../correos-motor/enviar';
 import { EDAD_FIRMA, ESTADO, JOINS, codigoDoc, err, exigir, log, n, numDoc, puede, s, type Quien, type R } from './comun';
 import { COLS_HUELLA, huellaCorta } from './huella';
-import { clinicaDl, opcionesDl } from './opciones';
+import { cfgPdf, clinicaDl, opcionesDl } from './opciones';
 import { sanear } from './plantillas';
 import { asegurarSnapshot, medicoInfo } from './snapshot';
 import { urlVerificar } from './verificar';
+import { disenoDoc } from '../docmed/diseno';
 import { evento } from './escribir';
 
 /** Datos del PDF (dlGenerarPdfDocumento): el navegador lo arma con el mismo diseño de mPDF. */
@@ -34,8 +35,8 @@ export async function pdfDatos(id: number, origen: string): Promise<PdfDl> {
     puntos_ok: Array.isArray(pok) ? pok.map(String).filter(Boolean) : [],
     medico: med ? { nombre: med.nombre, cmd: med.cmd, especialidad: med.especialidad, sexo: med.sexo, firma: (s(d.firma_medico) || med.firma) || null } : null,
     revocado: d.rv ? { fecha: s(d.rv), motivo: s(d.revocado_motivo) } : null, anulado_motivo: s(d.anulado_motivo),
-    clinica: cl, cfg: { color: o.dl_pdf_color, papel: o.dl_pdf_papel as PdfDl['cfg']['papel'], qr: !!o.dl_pdf_qr, huella: !!o.dl_pdf_huella, ip: !!o.dl_pdf_ip,
-      lectura: !!o.dl_pdf_lectura, testigo: o.dl_testigo, pie: o.dl_pdf_pie },
+    clinica: cl, cfg: cfgPdf(o),
+    diseno: await disenoDoc('medicolegal', d.diseno_id, true), // doc-4b: el guardado al firmar; sin él, la hoja de siempre
   };
 }
 

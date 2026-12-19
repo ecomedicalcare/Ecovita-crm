@@ -1,3 +1,4 @@
+import type { PlantillaDoc } from './documento-bloques.js';
 /** Documentos médico-legales: bandeja, detalle, PDF y verificación. */
 export type EstadoDl = 'pendiente' | 'firmado' | 'revocado' | 'anulado';
 export interface FilaDl {
@@ -45,6 +46,8 @@ export interface PdfDl {
   clinica: { nombre: string; comercial: string; eslogan: string; direccion: string; telefono: string; whatsapp: string; rnc: string; email: string; web: string; logo: string;
     director: { nombre: string; cargo: string; cmd: string; firma: string | null }; sello: { mostrar: boolean; mm: number; ruta: string | null } };
   cfg: { color: string; papel: 'Letter' | 'A4' | 'Legal'; qr: boolean; huella: boolean; ip: boolean; lectura: boolean; testigo: string; pie: string };
+  /** doc-4b: el diseño de la hoja con el que se firmó (null = la hoja de siempre). */
+  diseno?: PlantillaDoc | null;
 }
 export interface VerificacionDl {
   resultado: 'valido' | 'anulado' | 'revocado' | 'alterado' | 'invalido'; clinica: string;

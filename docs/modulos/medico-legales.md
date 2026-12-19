@@ -70,6 +70,9 @@ representante, testigo, sello estampado) · **3** plantillas (editor, puntos, le
 - [x] Ronda 1 · API, bandeja, detalle, acciones, PDF, verificación pública
 - [x] Ronda 2 · ver y firmar (pad, modo paciente, representante, testigo, sello)
 - [x] Ronda 3 · plantillas
+- [x] doc-4b (19-dic-2026) · diseño de la hoja en Plantillas › Diseño de la hoja (Legales): el documento firmado con el
+      interruptor `dl_diseno_nuevo` encendido guarda su diseño (`diseno_id`, fuera de la huella) y sale hoja por hoja en la
+      vista, el PDF, el correo y el ZIP; lo firmado antes sale con la hoja de siempre.
 - Probado en local con datos ficticios: asistente → por firmar → firma con el pad (menor de edad pide representante) → tarjeta
   «Firmado y sellado» → detalle «Íntegro» → verificación pública «Documento auténtico»; modo paciente completo (leer, confirmar,
   representante, firmar, «¡Listo!» con sello y huella); PDF de 2 páginas con pie y QR; plantillas (editar, guardar, previsualizar y

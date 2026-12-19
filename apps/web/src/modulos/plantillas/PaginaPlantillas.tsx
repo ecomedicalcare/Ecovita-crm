@@ -30,8 +30,8 @@ export default function PaginaPlantillas() {
   const { puede } = useAuth();
   const im = puede('puede_configurar_sistema') && puede('puede_cfg_indicaciones');
   const cert = puede('puede_editar_certificados'), leg = puede('puede_gestionar_plantillas_doc');
-  // doc-4a: el diseño de la hoja del informe de PACS y de la evaluación, con el permiso de configurar su módulo
-  const hoja = im || puede('puede_cfg_pacs') || puede('puede_cfg_evaluaciones');
+  // doc-4a/4b: el diseño de la hoja del informe de PACS, la evaluación y los médico-legales, con el permiso de su módulo
+  const hoja = im || puede('puede_cfg_pacs') || puede('puede_cfg_evaluaciones') || (leg && puede('puede_ver_documentos_legales'));
   // doc-5a: Correos aparece si puede editar al menos un módulo con correo (Certificados, Recetas y órdenes, Facturas)
   const correos = Object.values(SECCIONES_CORREO).some((x) => x.permisos.every((p) => puede(p)));
   const { datos: d, error } = useConsulta(api.CLAVE_IM, api.datos, { mantener: true, activa: im });
