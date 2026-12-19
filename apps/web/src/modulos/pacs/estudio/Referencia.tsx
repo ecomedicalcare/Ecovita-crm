@@ -1,6 +1,9 @@
 import { useEffect, useRef, useState } from 'react';
 import type { EstudioPacs } from '@ecovita/shared';
-import { Icono, toast } from '@/kit';
+import { Campo, CampoArea, Icono, toast } from '@/kit';
+import { Spinner } from '@/components/ui/spinner';
+import { cn } from '@/lib/utils';
+import { SeccionPacs } from '../comun/Bloques';
 import * as api from '../api';
 
 /**
@@ -9,7 +12,8 @@ import * as api from '../api';
  * «Datos del estudio» y en «Control del estudio». Bloqueada con el informe firmado, cancelado o entregado.
  */
 type Est = '' | 'wait' | 'busy' | 'ok' | 'error';
-const TXT: Record<Est, [string, string]> = { '': ['', ''], wait: ['Sin guardar', 'pencil'], busy: ['Guardando…', 'loader'], ok: ['Guardado', 'cloud-check'], error: ['No se guardó', 'triangle-alert'] };
+const TXT: Record<Est, [string, string, string]> = { '': ['', '', ''], wait: ['Sin guardar', 'pencil', 'text-muted-foreground'], busy: ['Guardando…', '', 'text-muted-foreground'],
+  ok: ['Guardado', 'cloud-check', 'text-ok-texto'], error: ['No se guardó', 'triangle-alert', 'text-destructive-texto'] };
 
 export function Referencia({ e, bloqueada, onCambio }: { e: EstudioPacs; bloqueada: boolean; onCambio: (sol: string, ind: string) => void }) {
   const [sol, setSol] = useState(e.solicitante), [ind, setInd] = useState(e.indicacion), [est, setEst] = useState<Est>('');
@@ -37,16 +41,16 @@ export function Referencia({ e, bloqueada, onCambio }: { e: EstudioPacs; bloquea
     const salir = (ev: BeforeUnloadEvent) => { if (valor() !== ultimo.current) { ev.preventDefault(); ev.returnValue = ''; } };
     window.addEventListener('beforeunload', salir); return () => window.removeEventListener('beforeunload', salir);
   });
-  const [tx, ic] = TXT[est];
+  const [tx, ic, tono] = TXT[est];
   return (
-    <section className="ck-card px-sec">
-      <h2 className="px-sec__t"><Icono n="notebook-text" /> Referencia <span className="ck-muted px-opt">opcional</span>
-        <span className="px-refst" data-tipo={est} role="status" aria-live="polite">{tx && <><Icono n={ic} /><span>{tx}</span></>}</span></h2>
-      <label className="ck-field"><span className="ck-label">Médico solicitante</span>
-        <input className="ck-input" maxLength={150} placeholder="Médico que refiere al paciente" value={sol} disabled={bloqueada} onChange={(x) => setSol(x.target.value)} onBlur={() => void guardar()} /></label>
-      <label className="ck-field"><span className="ck-label">Indicación clínica</span>
-        <textarea className="ck-textarea" rows={2} placeholder="Motivo de la solicitud, diagnóstico presuntivo…" value={ind} disabled={bloqueada} onChange={(x) => setInd(x.target.value)} onBlur={() => void guardar()} /></label>
-      {bloqueada && <p className="ck-hint"><Icono n="lock" /> {e.informe?.estado === 'final' ? 'El informe está firmado: reábrelo para cambiar la referencia.' : 'El estudio está cerrado.'}</p>}
-    </section>
+    <SeccionPacs titulo={<>Referencia <span className="text-xs font-medium text-muted-foreground">opcional</span></>} icono="notebook-text"
+      extra={<span className={cn('inline-flex items-center gap-1.5 text-xs font-semibold [&>svg]:size-3.5', tono)} role="status" aria-live="polite">
+        {tx && <>{est === 'busy' ? <Spinner /> : <Icono n={ic} />}<span>{tx}</span></>}</span>}>
+      <div className="grid gap-4">
+        <Campo etiqueta="Médico solicitante" maxLength={150} placeholder="Médico que refiere al paciente" value={sol} disabled={bloqueada} onChange={(x) => setSol(x.target.value)} onBlur={() => void guardar()} />
+        <CampoArea etiqueta="Indicación clínica" rows={2} placeholder="Motivo de la solicitud, diagnóstico presuntivo…" value={ind} disabled={bloqueada} onChange={(x) => setInd(x.target.value)} onBlur={() => void guardar()} />
+      </div>
+      {bloqueada && <p className="m-0 flex items-center gap-2 text-sm text-muted-foreground [&>svg]:size-4"><Icono n="lock" /> {e.informe?.estado === 'final' ? 'El informe está firmado: corrígelo para cambiar la referencia.' : 'El estudio está cerrado.'}</p>}
+    </SeccionPacs>
   );
 }

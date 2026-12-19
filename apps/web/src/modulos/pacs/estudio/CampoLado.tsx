@@ -1,15 +1,17 @@
 import { useState } from 'react';
 import { LADOS_PACS, LADO_PACS, esLadoPacs, type EstudioPacs } from '@ecovita/shared';
-import { toast } from '@/kit';
+import { Seleccion, toast } from '@/kit';
 import * as api from '../api';
 
 /**
  * pacs-m1 · PAC-7 (Carlos, 19-dic-2026): el lado del estudio en «Datos del estudio». Se cambia mientras el informe no está
  * firmado; firmado, solo se lee (la API también lo bloquea). Vacío = no aplica.
  */
+const NO = 'no_aplica';
+
 export function CampoLado({ e, editable, cambio }: { e: EstudioPacs; editable: boolean; cambio: () => void }) {
   const [ocupado, setOcupado] = useState(false);
-  if (!editable) return e.lado ? <b>{LADO_PACS[e.lado].l}</b> : <b className="ck-muted">No aplica</b>;
+  if (!editable) return e.lado ? <>{LADO_PACS[e.lado].l}</> : <span className="text-muted-foreground">No aplica</span>;
   const poner = async (v: string) => {
     setOcupado(true);
     try {
@@ -18,8 +20,7 @@ export function CampoLado({ e, editable, cambio }: { e: EstudioPacs; editable: b
     } catch (x) { toast('error', (x as Error).message); } finally { setOcupado(false); }
   };
   return (
-    <select className="ck-select" aria-label="Lado del estudio" disabled={ocupado} value={e.lado ?? ''} onChange={(x) => void poner(x.target.value)}>
-      <option value="">No aplica</option>{LADOS_PACS.map((l) => <option key={l} value={l}>{LADO_PACS[l].l}</option>)}
-    </select>
+    <Seleccion aria-label="Lado del estudio" deshabilitada={ocupado} valor={e.lado ?? NO} onCambiar={(v) => void poner(v === NO ? '' : v)}
+      opciones={[{ valor: NO, etiqueta: 'No aplica' }, ...LADOS_PACS.map((l) => ({ valor: l, etiqueta: LADO_PACS[l].l }))]} />
   );
 }

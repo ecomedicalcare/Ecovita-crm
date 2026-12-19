@@ -1,15 +1,18 @@
 import { useEffect, useRef, useState } from 'react';
 import { archivosDelModo, planAdjuntosPacs, type CanalEnvioPacs, type LoteEnvioPacs, type ModoImagenesPacs, type RespEnvioPacs } from '@ecovita/shared';
-import { Alternar, Boton, Icono, Modal, toast } from '@/kit';
+import { Alternar, Boton, Icono, Modal, Vacio, toast } from '@/kit';
+import { Skeleton } from '@/components/ui/skeleton';
+import { cn } from '@/lib/utils';
 import { api } from '@/lib/api';
 import * as papi from '../api';
-import './envio.css';
 
 /**
  * Envío por lote (enviar_informe_lote del CRM, mejorado): los estudios elegidos se agrupan por paciente y cada uno recibe
  * UN correo con todos sus informes (y las imágenes del modo elegido; pacs-e1). Se ve antes quién no tiene correo o teléfono; se envía de a uno, con
  * avance, y al final el resumen. WhatsApp por lote solo con la API configurada (no se abren decenas de ventanas).
  */
+const LISTA_ENV = 'scroll-fino m-0 grid max-h-88 list-none gap-2 overflow-auto p-0';
+const NOTA = 'm-0 flex items-start gap-2 text-sm text-muted-foreground [&>svg]:mt-0.5 [&>svg]:size-4 [&>svg]:flex-none';
 interface P { ids: number[]; onCerrar: () => void; cambio: () => void }
 type Res = { nombre: string; ok: boolean; msg: string };
 
@@ -48,21 +51,23 @@ export function EnviarLote({ ids, onCerrar, cambio }: P) {
     <Modal abierto onCerrar={() => !enviando && onCerrar()} titulo="Enviar informes" subtitulo="Cada paciente recibe un solo envío con todos sus informes elegidos." icono="send" tamano="lg"
       pie={hecho ? <Boton onClick={onCerrar}>Listo</Boton> : <><Boton variante="ghost" disabled={enviando} onClick={onCerrar}>Cancelar</Boton>
         <Boton variante="primary" icono="send" ocupado={enviando} disabled={!listos.length} onClick={() => void enviar()}>{enviando ? `Enviando ${n + 1} de ${listos.length}…` : `Enviar a ${listos.length} ${listos.length === 1 ? 'paciente' : 'pacientes'}`}</Boton></>}>
-      {error ? <div className="ck-empty ck-empty--err"><div className="ck-empty__s">{error}</div></div> : !d ? <div className="eco-esqueleto" aria-busy="true"><i /><i /></div>
-        : hecho ? <ul className="pxe__res">{hecho.map((r) => <li key={r.nombre} className={r.ok ? 'is-ok' : 'is-err'}><Icono n={r.ok ? 'circle-check' : 'circle-x'} /><b>{r.nombre}</b><small>{r.msg}</small></li>)}</ul>
-        : <div className="ck-apilado pxe">
+      {error ? <Vacio error icono="circle-x" titulo="No se puede enviar" detalle={error} />
+        : !d ? <div className="grid gap-2" aria-busy="true"><Skeleton className="h-10" /><Skeleton className="h-24" /></div>
+        : hecho ? <ul className={LISTA_ENV}>{hecho.map((r) => <li key={r.nombre} className="flex min-w-0 items-start gap-2 rounded-lg bg-muted p-2 text-sm">
+          <Icono n={r.ok ? 'circle-check' : 'circle-x'} className={cn('mt-0.5 size-4 flex-none', r.ok ? 'text-ok-texto' : 'text-destructive-texto')} /><span className="grid min-w-0"><b>{r.nombre}</b><small className="text-muted-foreground">{r.msg}</small></span></li>)}</ul>
+        : <div className="grid gap-6">
           {d.whatsappApi ? <Alternar etiqueta="Canal" valor={canal} onCambiar={(v) => setCanal(v as CanalEnvioPacs)} opciones={[{ valor: 'email', etiqueta: 'Correo', icono: 'mail' },
             { valor: 'whatsapp', etiqueta: 'WhatsApp', icono: 'message-circle' }, { valor: 'ambos', etiqueta: 'Ambos', icono: 'send' }]} />
-            : <p className="ck-hint"><Icono n="mail" /> Se envía por correo. WhatsApp por lote necesita la API configurada; desde cada estudio se puede enviar uno por uno.</p>}
-          <p className="pxe__resumen"><b>{total}</b> {total === 1 ? 'informe' : 'informes'} para <b>{listos.length}</b> {listos.length === 1 ? 'paciente' : 'pacientes'}
-            {d.omitidos > 0 && <span className="ck-muted"> · {d.omitidos} sin informe firmado se omiten</span>}{faltan > 0 && <span className="ck-muted"> · {faltan} sin {canal === 'whatsapp' ? 'teléfono' : 'correo'}</span>}</p>
-          <ul className="pxe__pacs">{d.pacientes.map((p) => <li key={p.id} className={puede(p) ? '' : 'is-off'}>
-            <span><b>{p.nombre}</b><small>{p.estudios.map((e) => e.numero).join(', ')}</small></span>
-            <small>{canal === 'whatsapp' ? p.telefono || 'Sin teléfono' : p.email || 'Sin correo'}</small></li>)}</ul>
+            : <p className={NOTA}><Icono n="mail" /> Se envía por correo. WhatsApp por lote necesita la API configurada; desde cada estudio se puede enviar uno por uno.</p>}
+          <p className="m-0 text-sm"><b>{total}</b> {total === 1 ? 'informe' : 'informes'} para <b>{listos.length}</b> {listos.length === 1 ? 'paciente' : 'pacientes'}
+            {d.omitidos > 0 && <span className="text-muted-foreground"> · {d.omitidos} sin informe firmado se omiten</span>}{faltan > 0 && <span className="text-muted-foreground"> · {faltan} sin {canal === 'whatsapp' ? 'teléfono' : 'correo'}</span>}</p>
+          <ul className={LISTA_ENV}>{d.pacientes.map((p) => <li key={p.id} className={cn('flex min-w-0 justify-between gap-2 rounded-lg bg-muted p-2 text-sm', !puede(p) && 'opacity-55')}>
+            <span className="grid min-w-0"><b>{p.nombre}</b><small className="break-words text-muted-foreground">{p.estudios.map((e) => e.numero).join(', ')}</small></span>
+            <small className="break-words text-muted-foreground">{canal === 'whatsapp' ? p.telefono || 'Sin teléfono' : p.email || 'Sin correo'}</small></li>)}</ul>
           {canal !== 'whatsapp' && <div className="grid min-w-0 grid-cols-1 gap-2">
             <Alternar etiqueta="Imágenes que acompañan el informe" valor={modo} onCambiar={(v) => setModo(v as ModoImagenesPacs)} opciones={[{ valor: 'collages', etiqueta: 'Collages', icono: 'layout-grid' },
               { valor: 'imagenes', etiqueta: 'Todas las imágenes', icono: 'images' }, { valor: 'ninguna', etiqueta: 'Solo el informe', icono: 'file-text' }]} />
-            <small className="ck-hint">A calidad original. Si las de un paciente pasan de {d.maxMb} MB, van por el enlace seguro del correo y el resumen lo indica.</small></div>}
+            <small className="text-xs text-muted-foreground">A calidad original. Si las de un paciente pasan de {d.maxMb} MB, van por el enlace seguro del correo y el resumen lo indica.</small></div>}
         </div>}
     </Modal>
   );

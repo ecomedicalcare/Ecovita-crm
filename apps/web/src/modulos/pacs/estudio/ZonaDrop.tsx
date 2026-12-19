@@ -1,15 +1,27 @@
-import { useRef, useState, type DragEvent } from 'react';
+import { useLayoutEffect, useRef, useState, type DragEvent } from 'react';
 import { Icono } from '@/kit';
-import './zona-drop.css';
+import { cn } from '@/lib/utils';
+import { TIPO_ARCHIVO } from '../comun/Bloques';
 
 /**
  * Zona para soltar imágenes (CKFX.Upload del CRM, RONDA 20): tres tarjetas en abanico que se abren al pasar el mouse y
  * más al arrastrar archivos encima, con flechas que apuntan al centro. Nuevo (pedido de Carlos): al soltar, cada archivo
- * cae en la zona desde donde se soltó (con su tipo y color) y el abanico se lo «traga» con un rebote.
+ * cae en la zona desde donde se soltó (con su tipo y color) y el abanico se lo «traga» con un rebote. La posición de
+ * cada archivo va por CSSOM (sin estilo en línea, por la CSP); la animación está en tokens-pacs.css (archivo-cae).
  */
-const COLOR: Record<string, string> = { pdf: '#dc2626', jpg: '#0d9488', jpeg: '#0d9488', png: '#2563eb', webp: '#7c3aed', gif: '#d97706' };
 interface Cae { k: number; x: number; y: number; dx: number; dy: number; ext: string; r: number; d: number }
 let n = 0;
+
+/** Un archivo que cae: pone su posición, destino, giro y retraso como variables CSS al montarse. */
+function Cae({ c }: { c: Cae }) {
+  const ref = useRef<HTMLElement>(null);
+  useLayoutEffect(() => {
+    const st = ref.current?.style; if (!st) return;
+    st.setProperty('--x', `${c.x}px`); st.setProperty('--y', `${c.y}px`); st.setProperty('--r', `${c.r}deg`);
+    st.setProperty('--dx', `${c.dx}px`); st.setProperty('--dy', `${c.dy}px`); st.setProperty('--d', `${c.d}ms`);
+  }, [c]);
+  return <i ref={ref} className={cn('archivo-cae not-italic', TIPO_ARCHIVO[c.ext] ?? 'tipo-gris')} aria-hidden="true">{c.ext.toUpperCase() || 'ARCH'}</i>;
+}
 
 export function ZonaDrop({ alSoltar, titulo, sub }: { alSoltar: (f: FileList | File[]) => void; titulo: string; sub: string }) {
   const [sobre, setSobre] = useState(false), [cae, setCae] = useState<Cae[]>([]), [traga, setTraga] = useState(0);
@@ -28,7 +40,7 @@ export function ZonaDrop({ alSoltar, titulo, sub }: { alSoltar: (f: FileList | F
     alSoltar(fs);
   };
   return (
-    <div ref={zona} className={`ckfx-dz pxz${sobre ? ' is-drag' : ''}`} role="button" tabIndex={0} aria-label={`${titulo}. ${sub}`}
+    <div ref={zona} className={cn('ckfx-dz zona-subida', sobre && 'is-drag')} role="button" tabIndex={0} aria-label={`${titulo}. ${sub}`}
       onClick={() => input.current?.click()} onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); input.current?.click(); } }}
       onDragEnter={(e) => { if (!conArchivos(e)) return; e.preventDefault(); prof.current++; setSobre(true); }}
       onDragOver={(e) => { if (conArchivos(e)) e.preventDefault(); }}
@@ -41,9 +53,8 @@ export function ZonaDrop({ alSoltar, titulo, sub }: { alSoltar: (f: FileList | F
         <Icono n="corner-down-right" className="ckfx-i ckfx-arr ckfx-arr--r" />
       </span>
       <b className="ckfx-dz__t">{titulo}</b>
-      <small className="ckfx-dz__s">o <u>busca en tu computadora</u> · {sub}</small>
-      {cae.map((c) => <i key={c.k} className="pxz-cae" aria-hidden="true"
-        style={{ left: c.x, top: c.y, ['--r' as string]: `${c.r}deg`, ['--dx' as string]: `${c.dx}px`, ['--dy' as string]: `${c.dy}px`, ['--c' as string]: COLOR[c.ext] ?? '#64748b', animationDelay: `${c.d}ms` }}>{c.ext.toUpperCase() || 'ARCH'}</i>)}
+      <small className="ckfx-dz__s">o <u className="cursor-pointer">busca en tu computadora</u> · {sub}</small>
+      {cae.map((c) => <Cae key={c.k} c={c} />)}
       <input ref={input} type="file" multiple accept="image/jpeg,image/png,image/gif,image/webp,application/pdf" hidden onChange={(e) => { if (e.target.files) alSoltar(e.target.files); e.target.value = ''; }} />
     </div>
   );

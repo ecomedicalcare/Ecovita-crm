@@ -2,6 +2,7 @@ import { Link } from 'react-router-dom';
 import type { DocPortal, SesionPortal } from '@ecovita/shared';
 import { Icono } from '@/kit/Icono';
 import { Button } from '@/components/ui/button';
+import { Insignia } from '@/components/ecognia/Insignias';
 import { EtiquetaValidacion, IdValidacion, SeccionValidacion, TarjetaValidacion } from '@/components/ecognia/ValidacionPartes';
 
 /**
@@ -22,7 +23,7 @@ function Fila({ d }: { d: DocPortal }) {
         <span className="font-semibold break-words">{d.titulo}</span>
         <span className="flex flex-wrap items-center gap-2 text-sm text-muted-foreground">
           <span className="font-mono">{d.numero}</span>
-          {d.estado === 'proceso' && <EtiquetaValidacion icono="clock" suave>En proceso</EtiquetaValidacion>}
+          {d.estado === 'proceso' && <Insignia tono="aviso" icono="clock">En proceso</Insignia>}
           {d.estado === 'anulado' && <EtiquetaValidacion icono="ban" suave>Anulado</EtiquetaValidacion>}
         </span>
         {d.aviso && <span className="text-sm text-muted-foreground">{d.aviso}</span>}

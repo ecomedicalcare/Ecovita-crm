@@ -15,7 +15,6 @@ import { VistaPrevia } from './VistaPrevia';
 import { EnvioHost, abrirEnvio } from '../envio/host';
 import { AsistenteIa } from '../ia/AsistenteIa';
 import '../pacs.css';
-import '../estudio/estudio.css';
 import './informe.css';
 import * as pdf from '../pdf';
 

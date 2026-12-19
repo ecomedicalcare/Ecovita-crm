@@ -1,12 +1,15 @@
 import { useEffect, useRef, useState } from 'react';
 import type { CanalEnvioPacs, DatosEnvioPacs, RespEnvioPacs } from '@ecovita/shared';
-import { Alternar, CampoArea, Boton, Campo, Icono, Modal, confirmar, toast } from '@/kit';
+import { Alternar, CampoArea, Boton, Campo, Icono, Modal, Vacio, confirmar, toast } from '@/kit';
+import { Insignia } from '@/components/ecognia/Insignias';
+import { Skeleton } from '@/components/ui/skeleton';
+import { Spinner } from '@/components/ui/spinner';
+import { cn } from '@/lib/utils';
 import { ErrorApi, api } from '@/lib/api';
 import * as papi from '../api';
 import { confirmarWhatsapp } from './confirmarWhatsapp';
 import { ImagenesEnvio } from './ImagenesEnvio';
 import { useImagenesEnvio } from './useImagenesEnvio';
-import './envio.css';
 
 /**
  * «Enviar al paciente» (PacsEnvio del CRM, rehecho): correo y teléfono del paciente ya cargados; TODOS sus estudios
@@ -61,32 +64,34 @@ export function EnviarPaciente({ id, onCerrar, cambio }: P) {
   const nombre = d ? `${d.paciente.nombre} ${d.paciente.apellido}`.trim() : '';
   return (
     <Modal abierto onCerrar={onCerrar} titulo="Enviar al paciente" subtitulo={nombre || 'Cargando…'} icono="send" tamano="lg"
-      pie={<>{paso && <span className="ck-muted pxe-paso"><span className="px-pv__spin" aria-hidden="true" /> {paso}</span>}
+      pie={<>{paso && <span className="mr-auto inline-flex items-center gap-2 text-sm text-muted-foreground" role="status"><Spinner aria-hidden="true" /> {paso}</span>}
         <Boton variante="ghost" onClick={onCerrar} disabled={!!paso}>Cancelar</Boton>
         <Boton variante="primary" icono="send" ocupado={!!paso} disabled={!d || !elegidos.length || (conCorreo && img.bloquea)} onClick={() => void enviar()}>{elegidos.length > 1 ? `Enviar ${elegidos.length} informes` : 'Enviar informe'}</Boton></>}>
-      {error ? <div className="ck-empty ck-empty--err"><div className="ck-empty__t">No se puede enviar</div><div className="ck-empty__s">{error}</div></div>
-        : !d ? <div className="eco-esqueleto" aria-busy="true"><i /><i /></div> : <div className="ck-apilado pxe">
+      {error ? <Vacio error icono="circle-x" titulo="No se puede enviar" detalle={error} />
+        : !d ? <div className="grid gap-2" aria-busy="true"><Skeleton className="h-10" /><Skeleton className="h-24" /></div> : <div className="grid gap-6">
           <Alternar etiqueta="Canal" valor={canal} onCambiar={(v) => setCanal(v as CanalEnvioPacs)}
             opciones={[{ valor: 'email', etiqueta: 'Correo', icono: 'mail' }, { valor: 'whatsapp', etiqueta: 'WhatsApp', icono: 'message-circle' }, { valor: 'ambos', etiqueta: 'Ambos', icono: 'send' }]} />
-          <div className="pxe__dest">
-            {canal !== 'whatsapp' && <label className="ck-field"><span className="ck-label">Correo del paciente</span>
-              <Campo type="email" value={email} onChange={(e) => setEmail(e.target.value)} placeholder="correo@ejemplo.com" />
-              {!d.paciente.email && <small className="ck-hint">El paciente no tiene correo registrado: escríbelo.</small>}</label>}
-            {canal !== 'email' && <label className="ck-field"><span className="ck-label">WhatsApp del paciente</span>
-              <Campo type="tel" value={tel} onChange={(e) => setTel(e.target.value)} placeholder="809 000 0000" />
-              <small className="ck-hint">{d.whatsappApi ? 'Se envía por la API de WhatsApp.' : 'Se abre WhatsApp con el mensaje listo.'} Lleva el enlace de verificación, sin datos clínicos.</small></label>}
+          <div className="grid gap-4 sm:grid-cols-2">
+            {canal !== 'whatsapp' && <Campo etiqueta="Correo del paciente" type="email" value={email} onChange={(e) => setEmail(e.target.value)} placeholder="correo@ejemplo.com"
+              ayuda={!d.paciente.email ? 'El paciente no tiene correo registrado: escríbelo.' : undefined} />}
+            {canal !== 'email' && <Campo etiqueta="WhatsApp del paciente" type="tel" value={tel} onChange={(e) => setTel(e.target.value)} placeholder="809 000 0000"
+              ayuda={`${d.whatsappApi ? 'Se envía por la API de WhatsApp.' : 'Se abre WhatsApp con el mensaje listo.'} Lleva el enlace de verificación, sin datos clínicos.`} />}
           </div>
-          <fieldset className="pxe__est"><legend className="ck-label">{d.estudios.length > 1 ? `Estudios firmados del mismo día (${d.estudios.length})` : 'Estudio'}</legend>
-            {d.estudios.map((e) => <label key={e.id} className={`pxe__fila${sel.includes(e.id) ? ' is-on' : ''}`}>
-              <input type="checkbox" checked={sel.includes(e.id)} onChange={(ev) => setSel((s) => ev.target.checked ? [...s, e.id] : s.filter((x) => x !== e.id))} />
-              <span className="pxe__t"><b>{e.tipo || e.modalidad}</b><small><span className="ck-code">{e.numero}</span> · {e.collages.length} collage{e.collages.length === 1 ? '' : 's'} · {e.imagenes.length} {e.imagenes.length === 1 ? 'imagen' : 'imágenes'}</small></span>
-              {e.entregado && <span className="ck-tag ck-tag--ok"><Icono n="check" /> Enviado</span>}</label>)}
+          <fieldset className="m-0 grid gap-2 border-0 p-0"><legend className="mb-2 text-sm font-semibold">{d.estudios.length > 1 ? `Estudios firmados del mismo día (${d.estudios.length})` : 'Estudio'}</legend>
+            {d.estudios.map((e) => { const on = sel.includes(e.id); return (
+              <label key={e.id} className={cn('flex min-w-0 cursor-pointer items-center gap-2 rounded-lg border p-2 pointer-coarse:min-h-12', on ? 'border-primary/45 bg-primary/5' : 'border-border')}>
+                <input type="checkbox" className="size-4 flex-none accent-primary" checked={on} onChange={(ev) => setSel((s) => ev.target.checked ? [...s, e.id] : s.filter((x) => x !== e.id))} />
+                <span className="grid min-w-0 flex-1"><b className="text-sm font-semibold">{e.tipo || e.modalidad}</b>
+                  <small className="text-xs text-muted-foreground"><span className="ck-code">{e.numero}</span> · {e.collages.length} collage{e.collages.length === 1 ? '' : 's'} · {e.imagenes.length} {e.imagenes.length === 1 ? 'imagen' : 'imágenes'}</small></span>
+                {e.entregado && <Insignia tono="ok" icono="check">Enviado</Insignia>}</label>); })}
           </fieldset>
-          {conCorreo ? <ImagenesEnvio s={img} maxMb={d.maxMb} /> : <p className="ck-hint"><Icono n="link" /> Por WhatsApp va solo el enlace seguro: el paciente ve el informe y descarga sus imágenes ahí.</p>}
-          {canal !== 'whatsapp' && <details className="pxe__msj"><summary><Icono n="mail" /> Asunto y mensaje</summary>
-            <label className="ck-field"><span className="ck-label">Asunto</span><Campo value={asunto} maxLength={200} onChange={(e) => setAsunto(e.target.value)} /></label>
-            <label className="ck-field"><span className="ck-label">Mensaje</span><CampoArea rows={6} value={cuerpo} onChange={(e) => setCuerpo(e.target.value)} /></label>
-            <small className="ck-hint">Al final se agrega el enlace para verificar el informe y descargar las imágenes.</small></details>}
+          {conCorreo ? <ImagenesEnvio s={img} maxMb={d.maxMb} /> : <p className="m-0 flex items-start gap-2 text-sm text-muted-foreground [&>svg]:mt-0.5 [&>svg]:size-4 [&>svg]:flex-none"><Icono n="link" /> Por WhatsApp va solo el enlace seguro: el paciente ve el informe y descarga sus imágenes ahí.</p>}
+          {canal !== 'whatsapp' && <details className="group grid gap-4">
+            <summary className="inline-flex cursor-pointer items-center gap-2 text-sm font-semibold text-foreground pointer-coarse:min-h-12 [&>svg]:size-4 [&>svg]:text-muted-foreground"><Icono n="mail" /> Asunto y mensaje</summary>
+            <div className="mt-4 grid gap-4">
+              <Campo etiqueta="Asunto" value={asunto} maxLength={200} onChange={(e) => setAsunto(e.target.value)} />
+              <CampoArea etiqueta="Mensaje" rows={6} value={cuerpo} onChange={(e) => setCuerpo(e.target.value)} ayuda="Al final se agrega el enlace para verificar el informe y descargar las imágenes." />
+            </div></details>}
         </div>}
     </Modal>
   );
