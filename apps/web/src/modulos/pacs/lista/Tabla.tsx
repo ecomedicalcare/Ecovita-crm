@@ -47,7 +47,7 @@ function Cinta({ e, ver }: { e: FilaPacs; ver: () => void }) {
   return (
     <button type="button" onClick={ver} title="Ver la historia de imágenes del paciente"
       className="mt-2 inline-flex max-w-full min-w-0 cursor-pointer items-center gap-2 rounded-full border border-border bg-muted px-4 py-2 text-left text-xs text-muted-foreground transition-colors outline-none hover:text-foreground focus-visible:ring-3 focus-visible:ring-ring/50 pointer-coarse:min-h-12">
-      <span className="inline-flex flex-none items-center gap-1" aria-hidden="true">
+      <span className="inline-flex flex-none items-center gap-2" aria-hidden="true">
         {h.total > 6 && <em className="mr-0.5 text-2xs font-bold not-italic">+{nf(h.total - 6)}</em>}
         {h.puntos.map((x) => <i key={x.id} title={`${x.m} · ${fecha(x.f)}`}
           className={cn('rounded-full', PUNTO_MOD[x.m] ?? PUNTO_MOD.OTR, x.id === e.id ? 'size-2.5 ring-2 ring-foreground/40 ring-offset-1 ring-offset-muted' : 'size-2 opacity-75')} />)}
@@ -76,7 +76,7 @@ function Fila({ e, op, marcada, alternar, a }: { e: FilaPacs; op: OpcionesPacs; 
           {e.hist && e.hist.total > 1 && <Cinta e={e} ver={() => a.historia(e)} />}
         </div>
       </div>
-      <div className="grid min-w-0 gap-1">
+      <div className="grid min-w-0 gap-2">
         <span className="ck-fila__lbl">Estudio</span>
         <TagModal m={e.modalidad} />
         <b className="text-sm font-semibold break-words">{e.tipo}</b>

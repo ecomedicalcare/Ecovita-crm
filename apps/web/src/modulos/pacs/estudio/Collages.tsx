@@ -30,7 +30,7 @@ function Fila({ eid, a, editable, editar, cambio }: { eid: number; a: ArchivoPac
         {u && u !== 'error' ? <img src={u} alt="" /> : <Icono n={u === 'error' ? 'image-off' : 'loader'} />}</span>
       <div className="grid min-w-0 flex-1"><b className="truncate text-sm font-semibold">{a.nombre.replace(/\.(png|jpe?g)$/i, '')}</b>
         <small className={SUB}>{a.ancho ? `${a.ancho} × ${a.alto} px · ` : ''}{(a.bytes / 1048576).toFixed(1)} MB</small></div>
-      <div className="flex flex-none flex-wrap justify-end gap-1">
+      <div className="flex flex-none flex-wrap justify-end gap-2">
         {editable && <BotonIcono icono="pencil" etiqueta="Editar collage" onClick={editar} />}
         <BotonIcono icono="printer" etiqueta="Imprimir collage (solo la imagen)" onClick={() => void imprimir()} />
         <BotonIcono icono="file-text" etiqueta="PDF con membrete" onClick={() => pdf.hojaImagenes(eid, a)} />

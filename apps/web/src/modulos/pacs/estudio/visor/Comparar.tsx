@@ -39,7 +39,7 @@ export function PanelComparar({ c, cerrar }: { c: Comparado; cerrar: () => void 
   const u = useImagen(c.archivo);
   return (
     <div className="visor-escena relative flex flex-col overflow-hidden bg-visor-escena">
-      <div className="z-10 flex items-center justify-between gap-2 bg-visor-velo px-2 py-1 text-xs font-bold">
+      <div className="z-10 flex items-center justify-between gap-2 bg-visor-velo px-4 py-2 text-xs font-bold">
         <span className="min-w-0 truncate">{c.titulo}</span>
         <button type="button" className={HERRAMIENTA} aria-label="Cerrar comparación" title="Cerrar comparación" onClick={cerrar}><Icono n="x" /></button>
       </div>

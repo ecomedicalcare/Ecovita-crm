@@ -71,7 +71,7 @@ export function Visor({ estudioId, archivos, puedeEliminar, cmpInicial, onElimin
   const pantalla = () => { if (document.fullscreenElement) void document.exitFullscreen(); else void caja.current?.requestFullscreen?.(); };
   const sinImg = !a?.es_imagen;
   return (
-    <section ref={caja} className="flex min-w-0 flex-col overflow-hidden rounded-2xl border border-visor-linea bg-visor text-visor-texto shadow-lg scheme-dark fullscreen:rounded-none" aria-label="Visor de imágenes">
+    <section ref={caja} className="flex min-w-0 flex-col overflow-hidden rounded-2xl border border-visor-linea bg-visor text-visor-texto scheme-dark fullscreen:rounded-none" aria-label="Visor de imágenes">
       <div className="flex flex-wrap items-center gap-2 border-b border-visor-linea p-2">
         <span className="inline-flex flex-none items-center gap-2 px-1 text-sm font-semibold [&>svg]:size-4"><Icono n="image" /> Imágenes <b className="rounded-full bg-visor-linea px-2 text-xs tabular-nums">{archivos.length}</b></span>
         <Deslizable className="scroll-oculto flex min-w-0 flex-1 items-center justify-end gap-2 overflow-x-auto max-sm:justify-start" role="toolbar" aria-label="Herramientas del visor">

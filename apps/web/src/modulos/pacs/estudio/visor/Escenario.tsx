@@ -82,7 +82,7 @@ export function Escenario({ a, medir, v, stage, nat, setNat, onAbrirDoc }: Props
         <g key={i}><line x1={A.x} y1={A.y} x2={B.x} y2={B.y} /><circle cx={A.x} cy={A.y} r={4.5} /><circle cx={B.x} cy={B.y} r={4.5} />
           <text x={(A.x + B.x) / 2 + 8} y={(A.y + B.y) / 2 - 8}>{Math.round(Math.hypot(y.x - x.x, y.y - x.y))} px</text></g>); }),
         p0 && (() => { const A = v.aVisor(p0); return <circle key="p0" cx={A.x} cy={A.y} r={4.5} />; })()]}</svg>
-      {aviso && <span className="pointer-events-none absolute right-2 bottom-2 rounded-full bg-visor-velo px-2 py-1 text-xs font-bold" aria-live="polite">{aviso}</span>}
+      {aviso && <span className="pointer-events-none absolute right-2 bottom-2 rounded-full bg-visor-velo px-4 py-2 text-xs font-bold" aria-live="polite">{aviso}</span>}
       {medir && <span className="pointer-events-none absolute top-2 left-1/2 -translate-x-1/2 rounded-full bg-visor-velo px-4 py-2 text-xs font-bold text-visor-activo">Clic en dos puntos para medir</span>}
     </div>
   );

@@ -1,3 +1,4 @@
+import { Checkbox } from '@/components/ui/checkbox';
 import { pesoPacs } from '@ecovita/shared';
 import { Alternar, Boton, Icono, Interruptor } from '@/kit';
 import { Aviso } from '@/components/ecognia/Bloques';
@@ -54,7 +55,7 @@ function Miniatura({ a, on, cambiar }: { a: { id: number; nombre: string; bytes:
         <span className="relative block aspect-square overflow-hidden rounded-md bg-muted">
           {u && u !== 'error' ? <img src={u} alt="" className="size-full object-cover" loading="lazy" />
             : <span className="grid size-full place-items-center text-muted-foreground"><Icono n={u === 'error' ? 'image-off' : 'image'} /></span>}
-          <input type="checkbox" className="absolute left-2 top-2 size-4 accent-primary" checked={on} onChange={(e) => cambiar(e.target.checked)} aria-label={`Adjuntar ${a.nombre}`} />
+          <Checkbox className="absolute top-2 left-2" checked={on} onCheckedChange={(v) => cambiar(v === true)} aria-label={`Adjuntar ${a.nombre}`} />
         </span>
         <span className="grid min-w-0 text-xs">
           <b className="break-all font-medium">{a.nombre}</b>

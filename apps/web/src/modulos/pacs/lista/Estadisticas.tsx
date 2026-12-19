@@ -23,7 +23,7 @@ function Tendencia({ t }: { t: EstadisticasPacs['tendencia'] }) {
 
 function Cifra({ etiqueta, valor, alerta }: { etiqueta: string; valor: string; alerta?: boolean }) {
   return (
-    <div className="flex min-w-0 flex-col gap-1">
+    <div className="flex min-w-0 flex-col gap-2">
       <dt className="text-xs text-muted-foreground">{etiqueta}</dt>
       <dd className={cn('m-0 text-2xl leading-none font-bold tabular-nums', alerta && 'text-destructive-texto')}>{valor}</dd>
     </div>

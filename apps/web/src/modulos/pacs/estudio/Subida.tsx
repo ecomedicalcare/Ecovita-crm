@@ -60,7 +60,7 @@ export function Subida({ e, alTerminar }: { e: EstudioPacs; alTerminar: () => vo
         <li key={it.k} className={cn('ckfx-fr', it.estado === 'ok' && 'is-ok', it.estado === 'error' && 'is-err')}>
           <span className={cn('ckfx-ft', TIPO_ARCHIVO[ext])}>{ext.toUpperCase().slice(0, 4) || '—'}</span>
           <div className="ckfx-fn"><b className="text-foreground">{it.nombre}</b><span className="ckfx-fn__i">{it.error ?? (it.estado === 'ok' ? 'Subida' : it.estado === 'cola' ? 'En espera…' : `${Math.round(it.p * 100)} % · ${peso(it.bytes)}`)}</span>
-            {va && <Progress value={Math.round(it.p * 100)} className="mt-1 h-1.5" aria-label={`Subiendo ${it.nombre}`} />}</div>
+            {va && <Progress value={Math.round(it.p * 100)} className="mt-2 h-1.5" aria-label={`Subiendo ${it.nombre}`} />}</div>
           {va ? <button type="button" className="ckfx-x" aria-label={`Cancelar ${it.nombre}`} title="Cancelar"
             onClick={() => { it.ctl.abort(); cola.current = cola.current.filter((x) => x.it.k !== it.k); poner(it.k, { estado: 'error', error: 'Cancelada' }); }}><Icono n="x" /></button>
             : <Icono n={it.estado === 'ok' ? 'circle-check' : 'circle-x'} className={cn('mr-1 size-5', it.estado === 'ok' ? 'text-ok-texto' : 'text-destructive-texto')} />}

@@ -49,7 +49,7 @@ export function VistaRapida({ fila, op, onCerrar, historia }: { fila: FilaPacs |
               { clave: 'Solicitante', valor: e.solicitante || '—' },
               { clave: 'Realizado por', valor: e.interpreta ? nombreMed(e.interpreta.nombre, e.interpreta.sexo) : 'Sin asignar' },
             ]} />
-            {e.indicacion && <div className="grid gap-1"><span className={SUB}>Indicación clínica</span><p className="m-0 text-sm font-semibold whitespace-pre-wrap break-words">{e.indicacion}</p></div>}
+            {e.indicacion && <div className="grid gap-2"><span className={SUB}>Indicación clínica</span><p className="m-0 text-sm font-semibold whitespace-pre-wrap break-words">{e.indicacion}</p></div>}
           </SeccionPanel>
           <SeccionPanel titulo={`Informe${inf ? ` · ${fin ? 'firmado' : inf.estado === 'corregido' ? 'en corrección' : 'borrador'}` : ''}`} icono="clipboard-list">
             {!inf ? <p className="m-0 text-sm text-muted-foreground">Pendiente.</p> : <>
