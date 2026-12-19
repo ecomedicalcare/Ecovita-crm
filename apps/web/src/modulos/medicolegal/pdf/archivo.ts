@@ -43,7 +43,11 @@ export async function bytesDl(d: PdfDl): Promise<Uint8Array> {
     await esperarImagenes(doc); await doc.fonts?.ready;
     const hoja = doc.querySelector<HTMLElement>('.hoja')!;
     const c = await html2canvas(hoja, { scale: 2, backgroundColor: '#ffffff', logging: false, windowWidth: hoja.scrollWidth });
-    const ctx = c.getContext('2d', { willReadFrequently: true })!, pxMm = c.width / util, paso = Math.floor(altoUtil * pxMm);
+    // Los cortes leen muchos renglones: una copia con «lectura frecuente» desde el inicio (el lienzo de html2canvas ya
+    // tiene su contexto y el navegador ignora la opción; BTN-002). Mismos píxeles, mismos cortes.
+    const lec = document.createElement('canvas'); lec.width = c.width; lec.height = c.height;
+    const ctx = lec.getContext('2d', { willReadFrequently: true })!; ctx.drawImage(c, 0, 0);
+    const pxMm = c.width / util, paso = Math.floor(altoUtil * pxMm);
     const cortes: number[] = [0];
     for (let y = 0; y + paso < c.height;) { const fin = corte(ctx, c.width, y, y + paso, y + paso - Math.floor(40 * pxMm)); cortes.push(fin); y = fin; }
     cortes.push(c.height);

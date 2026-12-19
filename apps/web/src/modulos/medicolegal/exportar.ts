@@ -70,6 +70,7 @@ class Hoja {
 }
 
 async function logoPng(ruta: string): Promise<{ bytes: Uint8Array; ext: string; w: number; h: number } | null> {
+  if (!ruta) return null;
   try {
     const b = await apiBlob(`/api/medico-legales/archivo?r=${encodeURIComponent(ruta)}`), ext = b.type.includes('png') ? 'png' : b.type.includes('jpeg') || b.type.includes('jpg') ? 'jpeg' : '';
     if (!ext) return null;

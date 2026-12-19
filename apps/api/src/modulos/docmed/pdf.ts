@@ -29,7 +29,7 @@ export async function centroYCfg(): Promise<Pick<PdfDoc, 'centro' | 'cfg'>> {
   return {
     centro: { nombre: await cfgTexto('clinic_name', 'Ecognia'), especialidad: await cfgTexto('clinic_specialty', 'Unidad Médica Diagnóstica'),
       direccion: await cfgTexto('clinic_address', 'Santo Domingo, RD'), telefono: await cfgTexto('clinic_phone', ''), whatsapp: await cfgTexto('clinic_whatsapp', ''),
-      email: await cfgTexto('clinic_email', ''), rnc: await cfgTexto('clinic_rnc', ''), logo: (await imgPara(await cfgTexto('clinic_logo_path', ''))) || 'images/logoadmin.png',
+      email: await cfgTexto('clinic_email', ''), rnc: await cfgTexto('clinic_rnc', ''), logo: await imgPara(await cfgTexto('clinic_logo_path', '')), // sin logo, sin imagen (BTN-2)
       sello: (await cfgBool('clinic_sello_mostrar', true)) ? (await imgPara(await cfgTexto('clinic_sello_path', ''))) || null : null, sello_mm: await n('clinic_sello_size_mm', 25, 10) },
     cfg: { formato: (['carta', 'media', 'a5'].includes(formato) ? formato : 'carta') as PdfDoc['cfg']['formato'], marca_agua: await cfgBool('indicacion_pdf_marca_agua', true),
       marca_alpha: Number(await cfg('indicacion_pdf_marca_agua_alpha', 0.07)) || 0.07, firma: await cfgBool('indicacion_pdf_firma', true), sello: await cfgBool('indicacion_pdf_sello_medico', true),
