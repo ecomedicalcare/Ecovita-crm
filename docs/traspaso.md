@@ -210,7 +210,7 @@ tokens releídos) gasta mucho más que el trabajo nuevo. Reglas:
 
 ## 6. Dónde quedamos (18-dic-2026)
 
-> **doc-3 · Diseño de la hoja de recetas y órdenes (18-dic, en `modulo/doc-3`; Carlos aprobó B).** Nueva pestaña
+> **doc-3 · Diseño de la hoja de recetas y órdenes (18-dic, fusionado #485; Carlos aprobó B).** Nueva pestaña
 > **Plantillas › Diseño de la hoja** (permiso de Indicación médica): recetas, órdenes, referimientos e indicaciones con
 > el motor de bloques, UN diseño común (tipo `receta` en `documentos.plantillas`) y cada tipo con su color, símbolo y
 > título. Piezas movibles: membrete del médico (logo, centro, número y fecha), paciente, «Lo indicado», lugar/fecha/
@@ -219,7 +219,9 @@ tokens releídos) gasta mucho más que el trabajo nuevo. Reglas:
 > documento guarda la versión con la que salió (`plantilla_id`) y el interruptor «Usar el diseño nuevo»
 > (`indicacion_diseno_nuevo`, apagado) decide los nuevos. Imprimir, visor, PDF, correo, ZIP y validación pública usan el
 > diseño guardado (`docmed/diseno/`). La ruta `/api/documentos` acepta `receta` con el permiso de Indicación médica.
-> Migración **129** (la siguiente es la **130**). Prueba e2e 21. Sigue **doc-4** (médico-legales, evaluación y PACS).
+> Migración **129** (la siguiente es la **130**). Prueba e2e 21. Arreglos del kit: el `Modal` no devuelve el foco si el
+> usuario ya pasó a otro campo, y el editor solo muestra «Pasar al…» al elegir un bloque (BTN-1). Sigue **doc-4**
+> (médico-legales, evaluación y PACS).
 
 > **doc-2b · Franjas y plantillas en un solo lugar (18-dic, en `modulo/doc-2b`; Carlos aprobó A y C).** El botón
 > «Fondo» del editor de documentos pasa a **«Franjas»**: color de las franjas del certificado (membrete, títulos de
@@ -992,7 +994,7 @@ abiertos, y continúa donde quedó». Con eso basta: la rama y el PR guardan el 
   El editor pesa 155 KB gzip aparte (el inicio sigue en 296 KB). Pendiente para doc-2: partir solo en hojas cuando el
   texto no cabe (hoy se usa «Salto de página»), logo y firma reales, y pasar Certificados al motor. doc-1 fusionado (#476). **doc-2 hecho** en `modulo/doc-2` (PR con fusión
   automática): F1–F6 y los cambios del 18-dic (`docs/propuesta-doc2.md` §Hecho); migración **125**, la siguiente es la
-  **126**. doc-5a (#478), doc-5b (#479) y doc-5c (#480) fusionados; qr-1 fusionado (#481); qr-2a (#482) y qr-2b (#483) fusionados; doc-2b fusionado (#484); **doc-3** en `modulo/doc-3` (PR). Luego doc-4.
+  **126**. doc-5a (#478), doc-5b (#479) y doc-5c (#480) fusionados; qr-1 fusionado (#481); qr-2a (#482) y qr-2b (#483) fusionados; doc-2b fusionado (#484); doc-3 fusionado (#485). **Sigue doc-4**.
 - **Para la otra cuenta (17-dic, esta cuenta la deja libre):** no hay ramas ni PR abiertos de esta cuenta; `main` tiene
   todo hasta hon-4c1 (#466). Toca **hon-4c2** (ver «Dónde quedamos»): rama nueva `modulo/hon-4c2` desde `main`.
   Esperan respuesta de Carlos (no tocar sin su visto bueno):
