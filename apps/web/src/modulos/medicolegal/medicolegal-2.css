@@ -46,7 +46,7 @@
 .dlg-tl--firmado .dlg-tl__dot, .dlg-tl--pdf .dlg-tl__dot { color: var(--dlg-ok); border-color: color-mix(in srgb, var(--dlg-ok) 45%, var(--ck-line)); }
 .dlg-tl--revocado .dlg-tl__dot { color: var(--dlg-rev); border-color: color-mix(in srgb, var(--dlg-rev) 45%, var(--ck-line)); }
 .dlg-tl--anulado .dlg-tl__dot, .dlg-tl--papelera .dlg-tl__dot { color: var(--dlg-anu); border-color: color-mix(in srgb, var(--dlg-anu) 45%, var(--ck-line)); }
-.dlg-prev { border: 1px solid var(--ck-line); border-radius: 14px; overflow: hidden; }
+.dlg-prev { border: 1px solid var(--ck-line); border-radius: 16px; overflow: hidden; }
 .dlg-prev summary { display: flex; align-items: center; gap: .45rem; padding: .65rem .85rem; cursor: pointer; font-size: .85rem; font-weight: 600; color: var(--ck-muted); list-style: none; }
 .dlg-prev summary::-webkit-details-marker { display: none; }
 .dlg-prev > iframe { display: block; width: 100%; height: 62vh; border: 0; border-top: 1px solid var(--ck-line); background: #fff; }
