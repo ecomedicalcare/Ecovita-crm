@@ -37,8 +37,8 @@ export function FiltrosPacsUI({ f, op, q, setQ, poner, quitar }: { f: FiltrosPac
           {MODALIDADES_PACS.map((m) => {
             const on = f.modalidad === m;
             return (
-              <Chip key={m} seleccionado={on} title={MODALIDAD_PACS[m].l} onClick={() => poner({ modalidad: on ? '' : m })}>
-                <span className="inline-flex items-center gap-1.5"><span className={cn('size-2 rounded-full', PUNTO_MOD[m])} aria-hidden="true" />{sigla(m)}</span>
+              <Chip key={m} className="pointer-coarse:min-h-12" seleccionado={on} title={MODALIDAD_PACS[m].l} onClick={() => poner({ modalidad: on ? '' : m })}>
+                <span className="inline-flex items-center gap-2"><span className={cn('size-2 rounded-full', PUNTO_MOD[m])} aria-hidden="true" />{sigla(m)}</span>
               </Chip>
             );
           })}
@@ -46,7 +46,7 @@ export function FiltrosPacsUI({ f, op, q, setQ, poner, quitar }: { f: FiltrosPac
         <span title="Solo estudios urgentes"><Interruptor checked={f.urgente} onChange={(e) => poner({ urgente: e.target.checked })} etiqueta="Urgentes" /></span>
         <Boton variante={masN ? 'soft' : 'ghost'} icono="sliders-horizontal" aria-expanded={abierto} aria-controls="pxFilMas" onClick={() => setAbierto(!abierto)}
           title={abierto ? 'Ocultar filtros' : 'Más filtros: radiólogo, vigencia y fechas'}>
-          Filtros{masN > 0 && <span className="ml-1.5 inline-grid h-4.5 min-w-4.5 place-items-center rounded-full bg-primary bg-degradado px-1 text-2xs font-bold text-primary-foreground">{masN}</span>}
+          Filtros{masN > 0 && <span className="ml-2 inline-grid h-4 min-w-4 place-items-center rounded-full bg-primary bg-degradado px-1 text-2xs font-bold text-primary-foreground">{masN}</span>}
         </Boton>
       </div>
       {abierto && (

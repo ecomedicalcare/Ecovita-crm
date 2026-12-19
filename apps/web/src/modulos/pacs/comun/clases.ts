@@ -22,12 +22,12 @@ export const SECCION_T = 'm-0 flex min-w-0 flex-wrap items-center gap-2 text-bas
 /** Texto secundario de una línea. */
 export const SUB = 'block text-xs text-muted-foreground';
 /** Caja de texto clínico (impresión diagnóstica): fondo suave, se parte en palabras largas. */
-export const CAJA_TEXTO = 'm-0 rounded-md bg-muted px-4 py-2 leading-relaxed break-words';
+export const CAJA_TEXTO = 'm-0 rounded-md bg-muted p-4 leading-relaxed break-words';
 /** Botón de texto que parece enlace (nombre del paciente, historial): 48 px de alto en táctil. */
-export const ENLACE = 'inline-flex min-w-0 cursor-pointer items-center gap-1.5 rounded-sm border-0 bg-transparent p-0 text-left text-inherit outline-none focus-visible:ring-3 focus-visible:ring-ring/50 pointer-coarse:min-h-12 hover:underline hover:underline-offset-3';
+export const ENLACE = 'inline-flex min-w-0 cursor-pointer items-center gap-2 rounded-sm border-0 bg-transparent p-0 text-left text-inherit outline-none focus-visible:ring-3 focus-visible:ring-ring/50 pointer-coarse:min-h-12 hover:underline hover:underline-offset-3';
 /** Lista sin viñetas en columna. */
 export const LISTA = 'm-0 grid list-none gap-2 p-0';
 
-/** Botón de herramienta del visor (fondo negro fijo): 36 px con mouse, 48 px en táctil; el activo en cian del visor. */
-export const HERRAMIENTA = 'inline-grid h-9 min-w-9 flex-none cursor-pointer place-items-center rounded-lg border border-visor-linea bg-visor-boton px-2 text-xs font-bold text-visor-texto transition-colors outline-none hover:bg-visor-boton-sobre focus-visible:ring-2 focus-visible:ring-visor-activo disabled:cursor-default disabled:opacity-35 pointer-coarse:min-h-12 pointer-coarse:min-w-12 [&>svg]:size-4';
+/** Botón de herramienta del visor (fondo negro fijo): 32 px con mouse, 48 px en táctil; el activo en cian del visor. */
+export const HERRAMIENTA = 'inline-grid h-8 min-w-8 flex-none cursor-pointer place-items-center rounded-md border border-visor-linea bg-visor-boton px-2 text-xs font-bold text-visor-texto transition-colors outline-none hover:bg-visor-boton-sobre focus-visible:ring-2 focus-visible:ring-visor-activo disabled:cursor-default disabled:opacity-35 pointer-coarse:min-h-12 pointer-coarse:min-w-12 [&>svg]:size-4';
 export const HERRAMIENTA_ON = 'border-visor-activo bg-visor-activo text-visor hover:bg-visor-activo';

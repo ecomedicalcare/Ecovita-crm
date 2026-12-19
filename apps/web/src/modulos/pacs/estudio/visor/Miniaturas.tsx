@@ -11,7 +11,7 @@ function Mini({ a, on, i, elegir }: { a: ArchivoPacs; on: boolean; i: number; el
   const u = useImagen(a.es_imagen ? a.id : null), ref = useRef<HTMLButtonElement>(null);
   useEffect(() => { if (on) ref.current?.scrollIntoView({ block: 'nearest', inline: 'nearest', behavior: 'smooth' }); }, [on]);
   return (
-    <button ref={ref} type="button" role="option" aria-selected={on} className={cn('relative grid size-18 flex-none cursor-pointer place-items-center overflow-hidden rounded-xl border-2 bg-visor-miniatura p-0 text-visor-tenue outline-none focus-visible:ring-2 focus-visible:ring-visor-activo [&>img]:size-full [&>img]:object-cover [&>svg]:size-5',
+    <button ref={ref} type="button" role="option" aria-selected={on} className={cn('relative grid size-18 flex-none cursor-pointer place-items-center overflow-hidden rounded-lg border-2 bg-visor-miniatura p-0 text-visor-tenue outline-none focus-visible:ring-2 focus-visible:ring-visor-activo [&>img]:size-full [&>img]:object-cover [&>svg]:size-5',
         on ? 'border-visor-activo ring-3 ring-visor-activo/25' : 'border-transparent hover:border-visor-activo/50', !a.es_imagen && 'gap-0.5 text-2xs')}
       title={a.es_collage ? 'Collage de imágenes' : a.nombre || `Imagen ${i + 1}`} onClick={elegir}>
       {a.es_imagen ? (u && u !== 'error' ? <img src={u} alt="" loading="lazy" /> : <Icono n={u === 'error' ? 'image-off' : 'loader'} />) : <><Icono n="file-text" /><b>PDF</b></>}

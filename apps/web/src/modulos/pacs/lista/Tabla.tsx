@@ -46,7 +46,7 @@ function Cinta({ e, ver }: { e: FilaPacs; ver: () => void }) {
   const h = e.hist!;
   return (
     <button type="button" onClick={ver} title="Ver la historia de imágenes del paciente"
-      className="mt-1 inline-flex max-w-full min-w-0 cursor-pointer items-center gap-2 rounded-full border border-border bg-muted px-3 py-1 text-left text-xs text-muted-foreground transition-colors outline-none hover:text-foreground focus-visible:ring-3 focus-visible:ring-ring/50 pointer-coarse:min-h-12">
+      className="mt-2 inline-flex max-w-full min-w-0 cursor-pointer items-center gap-2 rounded-full border border-border bg-muted px-4 py-2 text-left text-xs text-muted-foreground transition-colors outline-none hover:text-foreground focus-visible:ring-3 focus-visible:ring-ring/50 pointer-coarse:min-h-12">
       <span className="inline-flex flex-none items-center gap-1" aria-hidden="true">
         {h.total > 6 && <em className="mr-0.5 text-2xs font-bold not-italic">+{nf(h.total - 6)}</em>}
         {h.puntos.map((x) => <i key={x.id} title={`${x.m} · ${fecha(x.f)}`}
@@ -63,6 +63,7 @@ function Fila({ e, op, marcada, alternar, a }: { e: FilaPacs; op: OpcionesPacs; 
   const pac = nombrePac(e.paciente), urg = e.urgente && !['entregado', 'cancelado'].includes(e.estado);
   const clic = () => (e.hist && e.hist.total > 1 ? a.historia(e) : a.rapida(e));
   const sub = [e.region, e.lado && `Lado ${LADO_PACS[e.lado].l.toLowerCase()}`].filter(Boolean).join(' · ');
+  const firmo = e.informe?.firmante && e.informe.firmante_id !== (e.interpreta?.id ?? null) && ['final', 'corregido'].includes(e.informe.estado);
   return (
     <div role="row" className={cn('ck-fila is-click', urg && 'fila-urgente', marcada && 'is-sel')}
       onClick={(ev) => { if (!(ev.target as HTMLElement).closest('a, button, input, label')) clic(); }}>
@@ -87,13 +88,14 @@ function Fila({ e, op, marcada, alternar, a }: { e: FilaPacs; op: OpcionesPacs; 
         {e.interpreta
           ? <><b className="text-sm font-semibold break-words">{nombreMed(e.interpreta.nombre, e.interpreta.sexo)}</b>{e.interpreta.esp && <small className={SUB}>{e.interpreta.esp}</small>}</>
           : <span className="text-sm text-muted-foreground">Sin asignar</span>}
+        {firmo && <small className={cn(SUB, 'inline-flex items-center gap-2 [&>svg]:size-3.5')}><Icono n="signature" /> Firmó: {nombreMed(e.informe!.firmante, e.informe!.firmante_sexo)}</small>}
       </div>
       <div className="min-w-0"><span className="ck-fila__lbl">Informe</span><InformeVig e={e} meses={op.vigenciaMeses} /></div>
       <div className="flex min-w-0 flex-wrap items-start gap-2">
         <TagEstado e={e.estado} />
         {urg && <Insignia tono="peligro" icono="siren">Urgente</Insignia>}
         <ChipCobro c={e.cobro} />
-        {e.imagenes > 0 && <small className="w-full text-xs text-muted-foreground tabular-nums">{plural(e.imagenes, 'imagen', 'imágenes')}{e.entregado ? ` · entregado ${fecha(e.entregado)}` : ''}</small>}
+        {(e.imagenes > 0 || e.entregado) && <small className="w-full text-xs text-muted-foreground tabular-nums">{[e.imagenes > 0 && plural(e.imagenes, 'imagen', 'imágenes'), e.entregado && `entregado ${fecha(e.entregado)}`].filter(Boolean).join(' · ')}</small>}
       </div>
       <div className="ck-fila__acts">
         <BotonIcono icono="scan-eye" etiqueta="Vista rápida" onClick={() => a.rapida(e)} />

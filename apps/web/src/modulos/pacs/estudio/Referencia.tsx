@@ -44,7 +44,7 @@ export function Referencia({ e, bloqueada, onCambio }: { e: EstudioPacs; bloquea
   const [tx, ic, tono] = TXT[est];
   return (
     <SeccionPacs titulo={<>Referencia <span className="text-xs font-medium text-muted-foreground">opcional</span></>} icono="notebook-text"
-      extra={<span className={cn('inline-flex items-center gap-1.5 text-xs font-semibold [&>svg]:size-3.5', tono)} role="status" aria-live="polite">
+      extra={<span className={cn('inline-flex items-center gap-2 text-xs font-semibold [&>svg]:size-3.5', tono)} role="status" aria-live="polite">
         {tx && <>{est === 'busy' ? <Spinner /> : <Icono n={ic} />}<span>{tx}</span></>}</span>}>
       <div className="grid gap-4">
         <Campo etiqueta="Médico solicitante" maxLength={150} placeholder="Médico que refiere al paciente" value={sol} disabled={bloqueada} onChange={(x) => setSol(x.target.value)} onBlur={() => void guardar()} />

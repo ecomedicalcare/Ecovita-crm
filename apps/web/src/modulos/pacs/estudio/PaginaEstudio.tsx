@@ -1,3 +1,4 @@
+import { cn } from '@/lib/utils';
 import { useEffect, useState } from 'react';
 import { useParams, useSearchParams } from 'react-router-dom';
 import { BotonEnlace, Vacio } from '@/kit';
@@ -53,7 +54,7 @@ export default function PaginaEstudio() {
             <div className="grid min-w-0 gap-6"><Referencia e={e} bloqueada={e.informe?.estado === 'final'} onCambio={(s, i) => setRef({ sol: s, ind: i })} />
               <Control e={e} archivos={e.archivos} sol={sol} ind={ind} /></div>
             <div className="grid min-w-0 gap-6"><Subida e={e} alTerminar={() => void recargar()} /><Collages e={e} editable cambio={cambio} /></div>
-          </div> : <div className="grid items-start gap-6 lg:grid-cols-2"><Control e={e} archivos={e.archivos} sol={sol} ind={ind} />{e.archivos.some((a) => a.es_collage) && <Collages e={e} editable={false} cambio={cambio} />}</div>}
+          </div> : <div className={cn('grid items-start gap-6', e.archivos.some((a) => a.es_collage) && 'lg:grid-cols-2')}><Control e={e} archivos={e.archivos} sol={sol} ind={ind} />{e.archivos.some((a) => a.es_collage) && <Collages e={e} editable={false} cambio={cambio} />}</div>}
           <InformeResumen e={e} op={op} />
         </div>
         <aside className="grid min-w-0 gap-6"><Datos e={e} sol={sol} ind={ind} editarLado={editable} cambio={cambio} /><Actividad id={e.id} /></aside>

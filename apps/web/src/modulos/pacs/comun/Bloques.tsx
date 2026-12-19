@@ -21,7 +21,7 @@ export function Migas({ tramos }: { tramos: { t: string; a?: string; icono?: str
             {i > 0 && <BreadcrumbSeparator />}
             <BreadcrumbItem>
               {x.a && i < tramos.length - 1
-                ? <BreadcrumbLink asChild><Link to={x.a} className="inline-flex items-center gap-1.5 pointer-coarse:min-h-12 [&>svg]:size-3.5">{x.icono && <Icono n={x.icono} />}{x.t}</Link></BreadcrumbLink>
+                ? <BreadcrumbLink asChild><Link to={x.a} className="inline-flex items-center gap-2 pointer-coarse:min-h-12 [&>svg]:size-3.5">{x.icono && <Icono n={x.icono} />}{x.t}</Link></BreadcrumbLink>
                 : <BreadcrumbPage>{x.t}</BreadcrumbPage>}
             </BreadcrumbItem>
           </span>
@@ -50,7 +50,7 @@ export function CabeceraEstudio({ icono, sigla, numero, titulo, datos, etiquetas
 }) {
   return (
     <header className="ck-card flex flex-wrap items-start gap-4 p-4 sm:p-6">
-      <span className="grid size-14 flex-none place-content-center justify-items-center gap-0.5 rounded-xl bg-muted text-muted-foreground max-sm:size-12 [&>svg]:size-5" aria-hidden="true">
+      <span className="grid size-14 flex-none place-content-center justify-items-center gap-1 rounded-md bg-muted text-muted-foreground max-sm:size-12 [&>svg]:size-5" aria-hidden="true">
         <Icono n={icono} /><b className="text-2xs font-bold tracking-wide text-foreground">{sigla}</b>
       </span>
       <div className="grid min-w-0 flex-1 basis-64 gap-2">

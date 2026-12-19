@@ -30,7 +30,7 @@ export const sigla = (m: string) => (m === 'OTR' ? 'Otros' : m);
 export function TagModal({ m, className }: { m: ModalidadPacs; className?: string }) {
   const x = MODALIDAD_PACS[m] ?? MODALIDAD_PACS.OTR;
   return (
-    <span className={cn('inline-flex items-center gap-1.5 text-xs font-semibold whitespace-nowrap text-foreground', className)} title={x.l}>
+    <span className={cn('inline-flex items-center gap-2 text-xs font-semibold whitespace-nowrap text-foreground', className)} title={x.l}>
       <span className={cn('size-2 flex-none rounded-full', PUNTO_MOD[m] ?? PUNTO_MOD.OTR)} aria-hidden="true" />
       {sigla(m)}
     </span>

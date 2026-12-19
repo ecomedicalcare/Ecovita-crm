@@ -46,9 +46,9 @@ export function Control({ e, archivos, sol, ind }: { e: EstudioPacs; archivos: A
           <div className="grid min-w-0"><b className="text-sm font-semibold">{t}</b><small className={cn(SUB, 'break-words')}>{d}</small></div>
         </li>))}</ul>
       <div className="flex flex-wrap gap-x-4 gap-y-2 border-t border-border pt-4 text-xs text-muted-foreground [&_svg]:size-3.5">
-        <span className="inline-flex items-center gap-1.5"><Icono n="images" /> {archivos.length ? `${pl(archivos.length, 'archivo', 'archivos')} · ${fmtBytes(peso)}` : 'Sin archivos'}</span>
-        {cols.length > 0 && <span className="inline-flex items-center gap-1.5"><Icono n="layout-grid" /> {pl(cols.length, 'collage', 'collages')}</span>}
-        {e.expira && <span className="inline-flex items-center gap-1.5"><Icono n="calendar-clock" /> Imágenes hasta {fecha(e.expira)}</span>}
+        <span className="inline-flex items-center gap-2"><Icono n="images" /> {archivos.length ? `${pl(archivos.length, 'archivo', 'archivos')} · ${fmtBytes(peso)}` : 'Sin archivos'}</span>
+        {cols.length > 0 && <span className="inline-flex items-center gap-2"><Icono n="layout-grid" /> {pl(cols.length, 'collage', 'collages')}</span>}
+        {e.expira && <span className="inline-flex items-center gap-2"><Icono n="calendar-clock" /> Imágenes hasta {fecha(e.expira)}</span>}
       </div>
     </SeccionPacs>
   );
