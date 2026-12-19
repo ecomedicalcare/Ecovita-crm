@@ -229,3 +229,24 @@ Pestañas `PestanasGoo`, tabla `.ck-lista` + `.ck-filas`, pulso `ck-pulse`, moda
 ## Diseño de la hoja (doc-4a, Carlos, 19-dic-2026)
 - [x] El PDF sale con el diseño de Plantillas › Diseño de la hoja si «Usar el diseño nuevo» está encendido al firmar; el
       documento guarda ese diseño (`diseno_id`, migración 130) y lo firmado antes sale con la hoja de siempre. Prueba e2e 22.
+
+## Lo firmado queda fijo (pacs-m1, Carlos, 19-dic-2026, «Si aprobados»)
+- [x] **Lado** del estudio (derecho, izquierdo, bilateral o no aplica; migración 132): se elige al crear y en «Datos del
+      estudio»; sale en la lista, la vista rápida, la hoja de contacto del collage y la ficha del PDF. Al firmar, si el texto
+      del informe solo nombra el otro lado, se avisa antes («Firmar de todos modos» / «Revisar el informe»).
+- [x] **Bloqueo tras la firma:** con el informe firmado no se suben ni borran imágenes, no se guardan collages y no cambia
+      el lado (la API responde 409 y la pantalla lo explica). Para cambiarlos se re-edita el informe.
+- [x] **Cada versión firmada guarda sus imágenes y su QR** (`informes_versiones.archivos` y `qr_token`). El QR de una
+      versión vieja responde «Versión reemplazada» y el del informe en corrección, «Informe en corrección». El correo solo
+      adjunta los collages de la versión vigente y la verificación solo muestra esas imágenes.
+- [x] **El PDF enviado lleva la marca del informe firmado** (`ecognia-pacs:<QR>` en sus propiedades); el servidor la revisa
+      y guarda en la bitácora la huella SHA-256 de cada PDF y los collages adjuntos.
+- [x] **«Informado» y «Entregado» exigen el informe firmado.** «Entregado» a mano pide a quién se entregó y deja su entrega
+      en la Actividad.
+- [x] Abrir un estudio y pedir los datos del PDF quedan en la bitácora (una vez cada 10 minutos por persona y estudio).
+- [x] Tras el re-auditor: la API también exige confirmar el lado (409 `lado_discrepa` sin `lado_confirmado`; la bitácora
+      dice que el médico lo confirmó), «Entregado» no se repite, cada estudio de un envío deja su línea en la bitácora y el
+      rechazo del PDF también, y cambiar el lado con collages guardados avisa que hay que volver a guardarlos.
+- Pruebas: `packages/shared/test/pacs-m1-lado.test.ts`, `apps/api/test/pacs-m1-pdf.test.ts`, e2e 24.
+- Límite conocido: los informes firmados antes de la migración 132 no guardan sus imágenes por versión (se toman todas) y
+  su versión 1 no tiene QR propio (el QR impreso apunta a la última versión).

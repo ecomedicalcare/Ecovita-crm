@@ -1,6 +1,6 @@
 import { Link } from 'react-router-dom';
 import type { FilaPacs, OpcionesPacs, PaginaPacs } from '@ecovita/shared';
-import { MODALIDAD_PACS } from '@ecovita/shared';
+import { LADO_PACS, MODALIDAD_PACS } from '@ecovita/shared';
 import { Boton, BotonIcono, Icono, fecha, hace, iniciales, nf, Vacio } from '@/kit';
 import { rutas } from '../api';
 import { menuFila } from '../acciones';
@@ -59,7 +59,7 @@ function Fila({ e, i, op, marcada, alternar, a }: { e: FilaPacs; i: number; op: 
           </button>}
         </div>
       </div>
-      <div className="px-est"><span className="ck-fila__lbl">Estudio</span><TagModal m={e.modalidad} /><span><b>{e.tipo}</b>{e.region && <small>{e.region}</small>}
+      <div className="px-est"><span className="ck-fila__lbl">Estudio</span><TagModal m={e.modalidad} /><span><b>{e.tipo}</b>{(e.region || e.lado) && <small>{[e.region, e.lado && `Lado ${LADO_PACS[e.lado].l.toLowerCase()}`].filter(Boolean).join(' · ')}</small>}
         {e.anterior && <small className="px-ant" title="Estudio anterior de la misma modalidad"><Icono n="history" /><span>Anterior: {e.anterior.tipo} · {hace(e.anterior.fecha)}</span></small>}</span></div>
       <div className="ck-fila__t"><span className="ck-fila__lbl">Solicitado</span><b>{fecha(e.solicitado)}</b><small>{hace(e.solicitado)}</small></div>
       <div className="ck-fila__t"><span className="ck-fila__lbl">Realizado por</span>

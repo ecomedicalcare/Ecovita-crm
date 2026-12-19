@@ -1,11 +1,12 @@
 import { exigirCobro, ordenDe } from '../../clinico/barrera';
 import { randomBytes } from 'node:crypto';
-import type { EstadoInformePacs, RespGuardarInformePacs } from '@ecovita/shared';
+import { ladoDiscrepa, type EstadoInformePacs, type RespGuardarInformePacs } from '@ecovita/shared';
 import { ej, fechaTexto, tx, uno } from '@/lib/pg';
 import type { Peticion } from '../../acceso/registro';
 import { err, exigir, id, log, puede, s, texto, type Entrada, type Quien } from '../comun';
 import { disenoEnUso } from '../../docmed/diseno';
 import { htmlSeguro, tieneTexto } from './html';
+import { ladoDe } from '../estudio/candado';
 
 /**
  * guardar_informe y reabrir_informe del CRM. Borrador (autoguardado y Ctrl+S) o «Firmar y finalizar»: al firmar exige
@@ -25,17 +26,21 @@ export async function guardarInforme(q: Quien, i: Entrada, p: Peticion): Promise
   if (fin && !tieneTexto(t.hallazgos)) throw err('Los hallazgos son obligatorios para finalizar el informe.');
   if (fin && !tieneTexto(t.conclusion)) throw err('La impresión diagnóstica es obligatoria para finalizar el informe.');
   if (fin && !firmante) throw err('Selecciona el médico firmante para finalizar.');
+  // pacs-m1 (PAC-16): el aviso del lado también lo revisa la API; firmar pese a él exige la confirmación del médico
+  const discrepa = fin ? ladoDiscrepa(ladoDe((await uno<{ l: string | null }>('SELECT lado AS l FROM pacs.estudios WHERE id = :id', { id: estudioId }))?.l), Object.values(t).join(' ')) : null;
+  if (discrepa && i.lado_confirmado !== true) throw err(discrepa, 409, 'lado_discrepa');
   if (fin) await exigirCobro(q, await ordenDe('pacs', estudioId), 'firmar', 'El informe de este estudio', p); // fin-13d (D1)
 
   const r = await tx(async (c) => {
     await ej('SELECT pg_advisory_xact_lock(hashtext(:k))', { k: `pacs_inf_${estudioId}` }, c);
+    if (fin) await ej('SELECT pg_advisory_xact_lock(hashtext(:k))', { k: `pacs_imgs_${estudioId}` }, c); // pacs-m1: nadie cambia imágenes mientras se firma
     const e = await uno<F>('SELECT id::int, estado, numero_estudio AS num FROM pacs.estudios WHERE id = :id AND deleted_at IS NULL', { id: estudioId }, c);
     if (!e) throw err('Estudio no encontrado.', 404, 'no_encontrado');
     if (e.estado === 'cancelado') throw err('El estudio está cancelado. Reábrelo antes de editar su informe.', 409, 'cancelado');
     if (firmante && !(await uno('SELECT 1 FROM clinico.medicos WHERE id = :id AND coalesce(activo, true) AND deleted_at IS NULL', { id: firmante }, c)))
       throw err('El médico firmante no es válido.');
     if (plantilla && !(await uno('SELECT 1 FROM pacs.plantillas_informe WHERE id = :id', { id: plantilla }, c))) throw err('La plantilla no existe.');
-    const ex = await uno<F>(`SELECT id::int, coalesce(version, 1)::int AS v, estado_informe AS est, to_char(coalesce(actualizado_en, creado_en), 'YYYY-MM-DD HH24:MI:SS.US') AS a
+    const ex = await uno<F>(`SELECT id::int, coalesce(version, 1)::int AS v, estado_informe AS est, qr_token AS qr, to_char(coalesce(actualizado_en, creado_en), 'YYYY-MM-DD HH24:MI:SS.US') AS a
       FROM pacs.informes WHERE estudio_id = :e AND deleted_at IS NULL ORDER BY id DESC LIMIT 1`, { e: estudioId }, c);
     if (ex?.est === 'final') throw err('Este informe ya está firmado. Para cambiarlo usa «Re-editar informe firmado».', 409, 'firmado');
     if (ex && s(i.base) && s(i.base) !== s(ex.a))
@@ -45,27 +50,32 @@ export async function guardarInforme(q: Quien, i: Entrada, p: Peticion): Promise
     const version = ex ? Number(ex.v) + (fin && corrige ? 1 : 0) : 1;
     // doc-4a: al firmar, la versión del diseño de la hoja con la que sale (null: la hoja de siempre)
     const v = { ...t, f: firmante, pl: plantilla, est: estado, fin, ver: version, u: q.uid, dis: fin ? (await disenoEnUso('informe_pacs'))?.id ?? null : null };
+    // pacs-m1 (PAC-3): cada versión firmada con su QR; la v1 conserva el que ya tenía el informe
+    const qr0 = randomBytes(20).toString('hex');
+    const qrVer = !fin ? null : version === 1 && s(ex?.qr) ? s(ex?.qr) : qr0;
     let infId = Number(ex?.id) || 0;
     if (ex) await ej(`UPDATE pacs.informes SET medico_firmante_id = :f, plantilla_id = :pl, tecnica = :tecnica, hallazgos = :hallazgos, conclusion = :conclusion,
-        recomendaciones = :recomendaciones, estado_informe = :est, firmado_en = CASE WHEN :fin THEN now() END, diseno_id = :dis, version = :ver, actualizado_por = :u WHERE id = :id`, { ...v, id: infId }, c);
+        recomendaciones = :recomendaciones, estado_informe = :est, firmado_en = CASE WHEN :fin THEN now() END, diseno_id = :dis, version = :ver, qr_token = coalesce(:qrv, qr_token), actualizado_por = :u WHERE id = :id`, { ...v, qrv: qrVer, id: infId }, c);
     else infId = Number((await uno<F>(`INSERT INTO pacs.informes (estudio_id, medico_firmante_id, plantilla_id, tecnica, hallazgos, conclusion, recomendaciones, estado_informe,
         firmado_en, diseno_id, version, qr_token, token_pub, creado_por, creado_en) VALUES (:e, :f, :pl, :tecnica, :hallazgos, :conclusion, :recomendaciones, :est,
-        CASE WHEN :fin THEN now() END, :dis, 1, :qr, :pub, :u, now()) RETURNING id::int`, { ...v, e: estudioId, qr: randomBytes(20).toString('hex'), pub: randomBytes(16).toString('hex') }, c))?.id);
+        CASE WHEN :fin THEN now() END, :dis, 1, :qr, :pub, :u, now()) RETURNING id::int`, { ...v, e: estudioId, qr: qr0, pub: randomBytes(16).toString('hex') }, c))?.id);
     if ('medico_solicitante_texto' in i || 'indicacion_clinica' in i)
       await ej('UPDATE pacs.estudios SET medico_solicitante_texto = :s, indicacion_clinica = :i WHERE id = :id', { s: texto(i.medico_solicitante_texto, 150).replace(/<[^>]*>/g, '') || null,
         i: texto(i.indicacion_clinica, 5000).replace(/<[^>]*>/g, ''), id: estudioId }, c);
     if (fin) {
       const motivo = version > 1 ? (texto(i.motivo_cambio, 255).replace(/<[^>]*>/g, '') || 'Corrección del informe firmado') : null;
+      // pacs-m1 (PAC-2): la versión guarda qué imágenes y collages llevaba al firmarse
       await ej(`INSERT INTO pacs.informes_versiones (informe_id, estudio_id, version, tecnica, hallazgos, conclusion, recomendaciones, medico_firmante_id, estado_informe,
-          firmado_en, guardado_por, motivo_cambio, creado_en) VALUES (:inf, :e, :ver, :tecnica, :hallazgos, :conclusion, :recomendaciones, :f, 'final', now(), :u, :mot, now())`,
-        { ...v, inf: infId, e: estudioId, mot: motivo }, c);
+          firmado_en, guardado_por, motivo_cambio, qr_token, archivos, creado_en) VALUES (:inf, :e, :ver, :tecnica, :hallazgos, :conclusion, :recomendaciones, :f, 'final', now(), :u, :mot, :qrv,
+          (SELECT coalesce(array_agg(a.id ORDER BY a.orden, a.id), '{}') FROM pacs.archivos a WHERE a.estudio_id = :e AND a.deleted_at IS NULL), now())`,
+        { ...v, inf: infId, e: estudioId, mot: motivo, qrv: qrVer }, c);
       await ej(`UPDATE pacs.estudios SET estado = 'informado', fecha_informe = now(), fecha_realizacion = coalesce(fecha_realizacion, now()), medico_interpreta_id = :f,
           actualizado_por = :u WHERE id = :id`, { f: firmante, u: q.uid, id: estudioId }, c);
     }
     const a = await uno<F>(`SELECT to_char(coalesce(actualizado_en, creado_en), 'YYYY-MM-DD HH24:MI:SS.US') AS a FROM pacs.informes WHERE id = :id`, { id: infId }, c);
     return { estado, version, num: s(e.num), base: s(a?.a) };
   });
-  await log(q, 'pacs_informe', `Informe del estudio ${r.num} — ${fin ? `firmado (v${r.version})` : 'borrador'}`, p, estudioId);
+  await log(q, 'pacs_informe', `Informe del estudio ${r.num} — ${fin ? `firmado (v${r.version})` : 'borrador'}${discrepa ? ` · el médico confirmó el lado pese al aviso: ${discrepa}` : ''}`, p, estudioId);
   return { ok: true, msg: fin ? 'Informe firmado y finalizado.' : 'Borrador guardado.', estado: r.estado, version: r.version, finalizado: fin,
     guardado: fechaTexto(new Date()).slice(11, 16), base: r.base };
 }

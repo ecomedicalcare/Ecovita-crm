@@ -1,6 +1,6 @@
 import { Link } from 'react-router-dom';
 import type { FilaPacs, OpcionesPacs } from '@ecovita/shared';
-import { MODALIDAD_PACS } from '@ecovita/shared';
+import { LADO_PACS, MODALIDAD_PACS } from '@ecovita/shared';
 import { Boton, BotonEnlace, Icono, Panel, fecha, fechaHora, nf } from '@/kit';
 import { useConsulta } from '@/lib/consulta';
 import * as api from '../api';
@@ -37,7 +37,7 @@ export function VistaRapida({ fila, op, onCerrar, historia }: { fila: FilaPacs |
             {imgs.length ? <div className="px-rap__thumbs">{imgs.slice(0, 8).map((a) => <span key={a.id} className="px-rap__th" title={a.nombre}><ImagenPrivada id={a.id} /></span>)}
               {imgs.length > 8 && <span className="px-rap__mas">+{nf(imgs.length - 8)}</span>}</div> : <p className="ck-muted">{e.imagenes ? `${nf(e.imagenes)} imagen(es): se ven en el visor.` : 'Todavía no hay imágenes.'}</p>}</section>
           <section><h4><Icono n="file-text" /> Datos</h4><div className="ck-kvgrid">
-            <div className="ck-kv ck-kv--wide"><span>Tipo de estudio</span><b>{e.tipo}{e.region ? ` · ${e.region}` : ''}</b></div>
+            <div className="ck-kv ck-kv--wide"><span>Tipo de estudio</span><b>{e.tipo}{e.region ? ` · ${e.region}` : ''}{e.lado ? ` · lado ${LADO_PACS[e.lado].l.toLowerCase()}` : ''}</b></div>
             <div className="ck-kv"><span>Cédula</span><b>{cedula(e.paciente.cedula) || '—'}</b></div>
             <div className="ck-kv"><span>Edad · sexo</span><b>{e.paciente.edad != null ? `${e.paciente.edad} años` : '—'} · {e.paciente.sexo === 'F' || e.paciente.sexo === 'M' ? e.paciente.sexo : '—'}</b></div>
             <div className="ck-kv"><span>Solicitante</span><b>{e.solicitante || '—'}</b></div>

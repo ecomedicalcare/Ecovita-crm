@@ -38,7 +38,8 @@ export async function verPdf(w: Window, id: number, imprimir = false) {
 /** Bytes del PDF de un informe (adjunto del correo, ZIP y descarga): el mismo documento, repartido en carta. */
 export async function bytesPdf(id: number) {
   const c = await ctxPdf(id);
-  return { bytes: await htmlABytes(documentoPacs({ ctx: c, previa: false }), ...CARTA, undefined, paginar), nombre: nombrePdf(c) };
+  return { bytes: await htmlABytes(documentoPacs({ ctx: c, previa: false }), ...CARTA, undefined, paginar, undefined,
+    c.qr ? `ecognia-pacs:${c.qr}` : undefined), nombre: nombrePdf(c) };
 }
 export async function descargarPdf(id: number) {
   const { bytes, nombre } = await bytesPdf(id);

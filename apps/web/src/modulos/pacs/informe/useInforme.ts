@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { SECCIONES_INFORME, type DatosInformePacs, type EstadoInformePacs, type EstudioPacs, type SeccionInforme, type TextosInforme } from '@ecovita/shared';
+import { SECCIONES_INFORME, ladoDiscrepa, type DatosInformePacs, type EstadoInformePacs, type EstudioPacs, type SeccionInforme, type TextosInforme } from '@ecovita/shared';
 import { confirmar, toast } from '@/kit';
 import * as api from '../api';
 import type { EditorPacsRef } from '../editor/EditorPacs';
@@ -21,7 +21,7 @@ export function useInforme(e: EstudioPacs, d: DatosInformePacs, nombreFirmante: 
   const [plantilla, setPlantilla] = useState<number | null>(inf?.plantilla_id ?? null);
   const [aviso, setAviso] = useState<Aviso>({ txt: soloLectura ? (estado === 'final' ? 'Informe firmado' : 'Solo lectura') : inf ? 'Sin cambios' : 'Informe nuevo', tono: 'idle' });
   const editores = useRef<Partial<Record<SeccionInforme, EditorPacsRef | null>>>({});
-  const sucio = useRef(false), base = useRef(inf?.base ?? ''), cola = useRef<Promise<unknown>>(Promise.resolve()), timer = useRef<number>(0), bloqueado = useRef(false);
+  const sucio = useRef(false), base = useRef(inf?.base ?? ''), cola = useRef<Promise<unknown>>(Promise.resolve()), timer = useRef<number>(0), bloqueado = useRef(false), ladoOk = useRef(false);
   const est = useRef({ firmante, plantilla, soloLectura }); est.current = { firmante, plantilla, soloLectura };
 
   const textos = (): TextosInforme => Object.fromEntries(SECCIONES_INFORME.map((s) => [s.k, editores.current[s.k]?.html() ?? ''])) as TextosInforme;
@@ -31,7 +31,7 @@ export function useInforme(e: EstudioPacs, d: DatosInformePacs, nombreFirmante: 
       if (est.current.soloLectura || bloqueado.current) return null;
       setAviso({ txt: fin ? 'Firmando…' : auto ? 'Guardando…' : 'Guardando borrador…', tono: 'busy' });
       try {
-        const r = await api.guardarInforme({ estudio_id: e.id, medico_firmante_id: est.current.firmante, plantilla_id: est.current.plantilla, finalizar: fin, motivo_cambio: motivo, base: base.current, ...textos() });
+        const r = await api.guardarInforme({ estudio_id: e.id, medico_firmante_id: est.current.firmante, plantilla_id: est.current.plantilla, finalizar: fin, motivo_cambio: motivo, lado_confirmado: fin && ladoOk.current, base: base.current, ...textos() });
         sucio.current = false; base.current = r.base; setEstado(r.estado);
         setAviso({ txt: `${auto ? 'Guardado automáticamente' : 'Guardado'} · ${r.guardado}`, tono: 'ok' });
         if (!auto) toast('ok', r.msg);
@@ -66,6 +66,11 @@ export function useInforme(e: EstudioPacs, d: DatosInformePacs, nombreFirmante: 
   async function firmar() {
     const t = textos(), falta = [vacio(t.hallazgos) && 'Hallazgos', vacio(t.conclusion) && 'Impresión diagnóstica', !firmante && 'Médico firmante'].filter(Boolean) as string[];
     if (falta.length) { await confirmar({ icon: 'warning', title: 'Faltan datos para firmar', html: `Completa: <b>${falta.map(esc).join('</b>, <b>')}</b>.`, showCancelButton: false, confirmButtonText: 'Entendido' }); return; }
+    // pacs-m1 · PAC-7: si el texto nombra solo el otro lado, se avisa antes de firmar (informe del lado equivocado)
+    const dis = ladoDiscrepa(e.lado, Object.values(t).join(' '));
+    if (dis && !(await confirmar({ icon: 'warning', title: 'Revise el lado del estudio', html: `${esc(dis)}<br><small>Revise el texto antes de firmar; el lado se cambia en «Datos del estudio».</small>`,
+      confirmButtonText: 'Firmar de todos modos', cancelButtonText: 'Revisar el informe', confirmButtonColor: '#d97706' })).isConfirmed) return;
+    ladoOk.current = !!dis; // la API lo exige y deja en la bitácora que el médico lo confirmó
     const corr = estado === 'corregido';
     const r = await confirmar({ icon: 'question', title: corr ? '¿Firmar la corrección?' : '¿Firmar y finalizar el informe?',
       html: `Firmará <b>${esc(nombreFirmante(firmante!))}</b>. El informe quedará como definitivo, con su QR de verificación.<br><small>${corr

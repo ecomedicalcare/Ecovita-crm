@@ -1,4 +1,4 @@
-import { rutaValidar } from '@ecovita/shared';
+import { LADO_PACS, rutaValidar } from '@ecovita/shared';
 import qrcode from 'qrcode-generator';
 import type { OpcionesDibujo, PdfCtxPacs } from '@ecovita/shared';
 import { envolver, envolverDz } from '../../evaluaciones/pdf/hoja';
@@ -46,6 +46,10 @@ ${c.slogan ? `<span style="font-size:7pt;color:#1e293b">${h(c.slogan)}</span><br
 const lin = (pares: [string, string, number, boolean?][]) => `<table class="ev-lin"><tr>${pares.map(([l, v, w, crudo], i) =>
   `${i ? '<td style="width:3mm"></td>' : ''}<td class="ev-lin__l">${l}</td><td class="ev-lin__v" style="width:${w}%">${crudo ? v : v ? h(v) : '&mdash;'}</td>`).join('')}</tr></table>`;
 
+/** Región y lado (pacs-m1) en una línea; sin ninguno de los dos, no hay línea. */
+const regionLado = (r: string, l: PdfCtxPacs['estudio']['lado']) => (!r && !l ? '' : lin([
+  ...(r ? [['Región anatómica:', r, l ? 58 : 80] as [string, string, number]] : []), ...(l ? [['Lado:', LADO_PACS[l].l, 20] as [string, string, number]] : [])]));
+
 function ficha(d: DocPacs, vig: string, vencido: boolean) {
   const p = d.ctx.paciente, e = d.ctx.estudio, sx = p.sexo === 'M' ? 'Masculino' : p.sexo === 'F' ? 'Femenino' : '—';
   const prio = e.urgente ? '<span style="color:#b91c1c">URGENTE</span>' : h((e.prioridad || 'normal').replace(/^./, (x) => x.toUpperCase()));
@@ -54,7 +58,7 @@ function ficha(d: DocPacs, vig: string, vencido: boolean) {
 ${lin([['Paciente:', `${p.nombre} ${p.apellido}`.trim(), 58], ['Edad:', p.edad != null ? `${p.edad} años` : '', 14], ['Sexo:', sx, 16]])}
 ${lin([[`${h(p.doc_lbl)}:`, p.doc, 22], ['Seguro:', p.seguro, 34], ['Fecha:', larga(fecha(e.fecha)), 26]])}
 ${lin([['Modalidad:', e.modalidad, 9], ['Estudio solicitado:', tituloEst(e.tipo), 36], ['Prioridad:', prio, 9, true], ['Solicitante:', e.solicitante, 18]])}
-${e.region.trim() ? lin([['Región anatómica:', e.region, 80]]) : ''}
+${regionLado(e.region.trim(), e.lado)}
 </div><div class="ev-raya">&nbsp;</div>`;
 }
 

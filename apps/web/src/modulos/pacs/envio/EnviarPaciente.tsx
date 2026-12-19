@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import type { CanalEnvioPacs, DatosEnvioPacs, RespEnvioPacs } from '@ecovita/shared';
 import { Alternar, CampoArea, Boton, Campo, Icono, Interruptor, Modal, confirmar, toast } from '@/kit';
 import { api } from '@/lib/api';
@@ -17,7 +17,7 @@ export function EnviarPaciente({ id, onCerrar, cambio }: P) {
   const [d, setD] = useState<DatosEnvioPacs | null>(null), [error, setError] = useState('');
   const [canal, setCanal] = useState<CanalEnvioPacs>('email'), [email, setEmail] = useState(''), [tel, setTel] = useState('');
   const [sel, setSel] = useState<number[]>([]), [cols, setCols] = useState(true), [asunto, setAsunto] = useState(''), [cuerpo, setCuerpo] = useState('');
-  const [paso, setPaso] = useState('');
+  const [paso, setPaso] = useState(''), enCurso = useRef(false);
   useEffect(() => {
     api<DatosEnvioPacs>(`/api/pacs/envio?id=${id}`, { cache: 'no-store' }).then((x) => {
       setD(x); setEmail(x.paciente.email); setTel(x.paciente.telefono); setSel(x.estudios.map((e) => e.id)); setCols(x.adjuntarCollages); setAsunto(x.asunto); setCuerpo(x.cuerpo);
@@ -28,7 +28,13 @@ export function EnviarPaciente({ id, onCerrar, cambio }: P) {
   const nCol = elegidos.reduce((n, e) => n + e.collages.length, 0), ya = elegidos.filter((e) => e.entregado);
 
   async function enviar() {
-    if (!d || !elegidos.length) return;
+    // BTN-2: un solo envío a la vez (el doble clic mandaba dos correos)
+    if (!d || !elegidos.length || enCurso.current) return;
+    enCurso.current = true;
+    try { await enviarUna(); } finally { enCurso.current = false; }
+  }
+  async function enviarUna() {
+    if (!d) return;
     if (canal !== 'whatsapp' && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim())) { toast('warn', 'Escribe un correo válido.'); return; }
     if (ya.length && !(await confirmar({ icon: 'question', title: 'Ya se entregó antes', text: `${ya.map((e) => e.numero).join(', ')} ya se envió. ¿Enviar de nuevo?`, confirmButtonText: 'Enviar de nuevo' })).isConfirmed) return;
     try {

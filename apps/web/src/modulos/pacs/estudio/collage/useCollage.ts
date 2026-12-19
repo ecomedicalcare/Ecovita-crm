@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import { toast } from '@/kit';
 import type { ArchivoPacs, EstudioPacs } from '@ecovita/shared';
-import { MODALIDAD_PACS } from '@ecovita/shared';
+import { LADO_PACS, MODALIDAD_PACS } from '@ecovita/shared';
 import { fechaHora } from '@/kit';
 import { urlLocal } from '../visor/imagenes';
 import { CELDA0, RECETA0, leerReceta, limpiarCelda, type Celda, type LibreItem, type Receta } from './motor/tipos';
@@ -37,7 +37,7 @@ export function useCollage(e: EstudioPacs, inicial: { receta: Partial<Receta> | 
   const intercambiar = (a: number, b: number) => setR((x) => { const l = [...x.imagenes], i = l.indexOf(a), j = l.indexOf(b); if (i < 0 || j < 0) return x; [l[i], l[j]] = [l[j]!, l[i]!]; return { ...x, imagenes: l }; });
   const reemplazar = (viejo: number, nuevo: number) => setR((x) => ({ ...x, imagenes: x.imagenes.includes(nuevo) ? x.imagenes : x.imagenes.map((y) => (y === viejo ? nuevo : y)) }));
   const nombre = (a: ArchivoPacs) => (a.anotacion && !a.anotacion.startsWith('{') ? a.anotacion : a.nombre.replace(/\.[a-z0-9]{2,5}$/i, '').replace(/[_-]+/g, ' '));
-  const info: Info = useMemo(() => ({ numero: e.numero, modalidad: `${e.modalidad} · ${MODALIDAD_PACS[e.modalidad]?.l ?? ''}`, tipo: e.tipo,
+  const info: Info = useMemo(() => ({ numero: e.numero, modalidad: `${e.modalidad} · ${MODALIDAD_PACS[e.modalidad]?.l ?? ''}`, tipo: e.lado ? `${e.tipo} · lado ${LADO_PACS[e.lado].l.toLowerCase()}` : e.tipo, // pacs-m1: el lado también en la hoja
     nombres: new Map(fuentes.map((a) => [a.id, nombre(a)])), fechas: new Map(fuentes.map((a) => [a.id, fechaHora(e.realizado ?? e.solicitado)])) }), [e, fuentes]);
   const restablecer = () => setR((x) => ({ ...RECETA0, imagenes: x.imagenes }));
   /* Layout libre (pacs-2c): se entra con la disposición que se ve ahora (nada se mueve) y se vuelve al estilo de antes */

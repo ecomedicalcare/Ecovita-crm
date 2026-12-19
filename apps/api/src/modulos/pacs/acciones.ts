@@ -24,6 +24,8 @@ import { auto, ejecutar, vistaPrevia } from './retencion/purga';
 import { recordatorioPacs } from './retencion/recordatorio';
 import { chat, estadoIa, historial, limpiar, sugerir, verificar } from './ia/asistente';
 import { firmaMedico } from '../evaluaciones/form';
+import { guardarLado } from './estudio/candado';
+import { registrarVista } from './estudio/visto';
 
 /**
  * Registro de acciones de PACS (pacs-actions.php → /api/pacs/:accion). Cada sección agrega aquí las suyas con el
@@ -46,7 +48,7 @@ export const GET: Record<string, AccionGet> = {
   pulso: (sp) => pulso(filtrosDe(sp)),
   estadisticas: () => estadisticas(),
   historia: (sp) => historia(sp.get('paciente_id'), sp.get('estudio_id')),
-  estudio: (sp) => estudio(sp.get('id')),
+  estudio: async (sp, { q, p }) => { const r = await estudio(sp.get('id')); await registrarVista(q, p, r.id, 'ver'); return r; },
   previos: (sp) => previos(sp.get('id')),
   actividad: (sp) => actividad(sp.get('id')),
   pacientes: (sp) => pacientes(s(sp.get('q')), id(sp.get('id'))),
@@ -54,7 +56,7 @@ export const GET: Record<string, AccionGet> = {
   // pacs-3 · informe
   informe: (sp) => datosInforme(sp.get('id')),
   firma: (sp) => firmaMedico(id(sp.get('id'))),
-  pdf_ctx: (sp, { q }) => pdfCtxPacs(sp.get('id'), sp.get('medico'), q),
+  pdf_ctx: async (sp, { q, p }) => { const r = await pdfCtxPacs(sp.get('id'), sp.get('medico'), q); await registrarVista(q, p, r.estudio.id, 'pdf'); return r; },
   // pacs-3c · plantillas
   plantillas: (_, { q }) => listaPlantillas(q),
   centro: async () => ({ centro: await centroPacs() }),
@@ -76,6 +78,7 @@ export const POST: Record<string, AccionPost> = {
   eliminar: (i, { q, p }) => eliminar(q, i, p),
   // pacs-2 · visor
   referencia: (i, { q, p }) => guardarReferencia(q, i, p),
+  lado: (i, { q, p }) => guardarLado(q, i, p),
   eliminar_imagen: (i, { q, p }) => eliminarImagen(q, i.archivo_id, p),
   // pacs-3 · informe y plantillas
   guardar_informe: (i, { q, p }) => guardarInforme(q, i, p),

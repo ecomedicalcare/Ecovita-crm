@@ -8,6 +8,7 @@ import { cfgBool } from '../../acceso/config';
 import { centroVal } from '../../certificados/validar';
 import { err, s, vigenciaMeses } from '../comun';
 import { centroPacs, medicoPacs, pdfCtxPacs } from './pdf';
+import { archivosFirmados } from '../estudio/candado';
 
 /**
  * Verificación pública del QR, sin sesión (qr-1): estado y vigencia del informe, estudio, paciente enmascarado y médico
@@ -23,6 +24,12 @@ async function buscar(token: string, ip: string, imagen = false) {
   if (imagen && !(await permitir(`pacsimg:${ip}`, 400, 600))) throw err('Demasiados intentos de verificación desde su conexión. Espere unos minutos e inténtelo de nuevo.', 429, 'limite');
   if (!TOKEN.test(token)) throw err('El código de verificación no es válido. Escanea de nuevo el QR del informe.', 400, 'token');
   const meses = await vigenciaMeses();
+  // pacs-m1 (PAC-3): el QR de una versión anterior (corregida) sigue respondiendo, pero como «reemplazado»
+  let viejo: number | null = null, filtro = '(pi.qr_token = :t OR pi.token_pub = :t)', inf = 0;
+  if (!(await uno('SELECT 1 FROM pacs.informes WHERE qr_token = :t OR token_pub = :t LIMIT 1', { t: token }))) {
+    const v = await uno<{ inf: number; ver: number }>('SELECT informe_id::int AS inf, version::int AS ver FROM pacs.informes_versiones WHERE qr_token = :t AND deleted_at IS NULL LIMIT 1', { t: token });
+    if (v) { viejo = v.ver; inf = v.inf; filtro = 'pi.id = :inf'; }
+  }
   const r = await uno<F>(`SELECT pi.estudio_id::int AS eid, pi.estado_informe AS est, coalesce(pi.version, 1)::int AS ver, pi.medico_firmante_id::int AS mid,
       to_char(pi.firmado_en AT TIME ZONE 'America/Santo_Domingo', 'YYYY-MM-DD') AS firm, to_char((pi.firmado_en + make_interval(months => :m)) AT TIME ZONE 'America/Santo_Domingo', 'YYYY-MM-DD') AS vence,
       floor(extract(epoch FROM (pi.firmado_en + make_interval(months => :m) - now())) / 86400)::int AS dias,
@@ -34,24 +41,27 @@ async function buscar(token: string, ip: string, imagen = false) {
       (pi.deleted_at IS NOT NULL OR pe.deleted_at IS NOT NULL) AS anulado,
       pe.orden_id::int AS orden, EXISTS (SELECT 1 FROM pacs.entregas en WHERE en.estudio_id = pe.id) AS entregado
     FROM pacs.informes pi JOIN pacs.estudios pe ON pe.id = pi.estudio_id JOIN clinico.pacientes p ON p.id = pe.paciente_id
-    WHERE (pi.qr_token = :t OR pi.token_pub = :t) ORDER BY pi.deleted_at NULLS FIRST, pi.id DESC LIMIT 1`, { t: token, m: meses });
+    WHERE ${filtro} ORDER BY pi.deleted_at NULLS FIRST, pi.id DESC LIMIT 1`, { t: token, m: meses, inf });
   if (!r) throw err('No encontramos ningún informe con este código de verificación.', 404, 'no_encontrado');
-  const anulado = !!r.anulado, firmado = !anulado && r.est === 'final', vigente = firmado && Number(r.dias) >= 0;
-  return { r, anulado, firmado, vigente, imagenes: vigente && !r.vencidas };
+  const reemplazado = viejo != null && viejo < Number(r.ver);
+  const anulado = !!r.anulado, firmado = !anulado && !reemplazado && r.est === 'final', vigente = firmado && Number(r.dias) >= 0;
+  return { r, anulado, firmado, vigente, imagenes: vigente && !r.vencidas, reemplazado, viejo };
 }
 
 export async function validarPacs(token: string, ip: string, pase: string | null): Promise<ValidarPacs> {
-  const { r, anulado, firmado, vigente, imagenes } = await buscar(token, ip);
+  const { r, anulado, firmado, vigente, imagenes, reemplazado, viejo } = await buscar(token, ip);
   const conPase = !!pase && imagenes && (() => { try { exigirPase('pacs', token, pase); return true; } catch { return false; } })();
   const conFirma = vigente && (await cfgBool('pacs_verificar_firma_sello', false));
   const m = await medicoPacs(Number(r.mid) || 0), c = await centroPacs(), cv = await centroVal();
   const archivos = imagenes ? await sel<F>(`SELECT id::int, coalesce(nombre_original, nombre_archivo, 'imagen') AS n,
       (coalesce(nombre_archivo, '') LIKE 'collage_%' OR coalesce(anotacion, '') LIKE '%"tipo":"collage"%') AS col
-    FROM pacs.archivos WHERE estudio_id = :e AND deleted_at IS NULL AND legacy_id IS NULL AND lower(coalesce(extension, '')) IN ('png','jpg','jpeg','gif','webp') ORDER BY orden, id`, { e: r.eid }) : [];
+    FROM pacs.archivos WHERE estudio_id = :e AND deleted_at IS NULL AND legacy_id IS NULL AND lower(coalesce(extension, '')) IN ('png','jpg','jpeg','gif','webp')
+      AND (:fir::bigint[] IS NULL OR id = ANY(:fir)) ORDER BY orden, id`, { e: r.eid, fir: await archivosFirmados(Number(r.eid)) }) : [];
   return {
-    estado: anulado ? 'anulado' : !firmado ? 'sin_firmar' : vigente ? 'vigente' : 'vencido',
+    estado: anulado ? 'anulado' : reemplazado ? 'reemplazado' : !firmado ? (r.est === 'corregido' ? 'en_correccion' : 'sin_firmar') : vigente ? 'vigente' : 'vencido',
+    version_actual: reemplazado && r.est === 'final' ? Number(r.ver) : null,
     numero: s(r.num), modalidad: s(r.mo), tipo: s(r.tipo), region: s(r.reg), solicitado: dmy(r.sol) ?? '', informado: dmy(r.inf),
-    firmado: firmado ? dmy(r.firm) : null, vence: firmado ? dmy(r.vence) : null, dias_restantes: vigente ? Number(r.dias) : null, pct_vigencia: vigente ? Number(r.pct) || 0 : 0, version: Number(r.ver) || 1,
+    firmado: firmado ? dmy(r.firm) : null, vence: firmado ? dmy(r.vence) : null, dias_restantes: vigente ? Number(r.dias) : null, pct_vigencia: vigente ? Number(r.pct) || 0 : 0, version: viejo ?? (Number(r.ver) || 1),
     paciente: { nombre: mascaraNombre(`${s(r.pn)} ${s(r.pa)}`), doc_label: s(r.pc) ? 'Cédula' : s(r.pp) ? 'Pasaporte' : 'Documento', doc: mascaraDoc(s(r.pc) || s(r.pp)) },
     medico: { nombre: m ? `${m.titulo} ${m.nombre}` : '—', especialidad: m?.especialidad || '—', exequatur: m?.exequatur || '—', cmd: m?.cmd || '',
       firma: conFirma ? m?.firma ?? null : null, sello: conFirma ? m?.sello ?? null : null },
@@ -64,7 +74,8 @@ export async function validarPacs(token: string, ip: string, pase: string | null
 /** Lo que el paciente necesita para su PDF: solo informe firmado y vigente. */
 export async function docPublico(token: string, ip: string, pase: string | null): Promise<PdfCtxPacs> {
   exigirPase('pacs', token, pase);
-  const { r, firmado, vigente } = await buscar(token, ip);
+  const { r, firmado, vigente, reemplazado, viejo } = await buscar(token, ip);
+  if (reemplazado) throw err(`Este QR es de la versión ${viejo} del informe, que fue corregida. Pide al centro el informe vigente.`, 410, 'reemplazado');
   if (!firmado) throw err('El informe todavía no está firmado.', 403, 'sin_firmar');
   if (!vigente) throw err(`Este informe superó su vigencia de ${await vigenciaMeses()} meses. Solicita un informe actualizado al centro.`, 410, 'vencido');
   await exigirEntregaPublica(Number(r.orden) || null, !!r.entregado); // fin-13d (H16)
@@ -91,7 +102,8 @@ export async function imagenPublica(token: string, img: number, descargar: boole
   if (!imagenes) throw err('Las imágenes de este estudio ya no están disponibles.', 410, 'no_disponible');
   await exigirEntregaPublica(Number(r.orden) || null, !!r.entregado); // fin-13d (H16)
   const a = await uno<F>(`SELECT ruta_relativa, lower(coalesce(extension, '')) AS ext, coalesce(nombre_original, nombre_archivo, 'imagen') AS n
-    FROM pacs.archivos WHERE id = :id AND estudio_id = :e AND deleted_at IS NULL AND legacy_id IS NULL`, { id: img, e: r.eid });
+    FROM pacs.archivos WHERE id = :id AND estudio_id = :e AND deleted_at IS NULL AND legacy_id IS NULL
+      AND (:fir::bigint[] IS NULL OR id = ANY(:fir))`, { id: img, e: r.eid, fir: await archivosFirmados(Number(r.eid)) });
   if (!a) throw err('Imagen no encontrada.', 404, 'no_encontrado');
   const ext = s(a.ext) === 'jpeg' ? 'jpg' : s(a.ext);
   if (!['png', 'jpg', 'gif', 'webp'].includes(ext)) throw err('Imagen no encontrada.', 404, 'no_encontrado');

@@ -3,6 +3,7 @@ import { tx, uno } from '@/lib/pg';
 import type { Peticion } from '../../acceso/registro';
 import { err, exigir, id, log, puede, s, texto, type Entrada, type Quien } from '../comun';
 import { numeroEstudio } from './numero';
+import { ladoDe } from './candado';
 import { avisarUrgente } from './urgente';
 import { exigirPuertaConOrden } from '../../clinico/barrera';
 
@@ -31,11 +32,11 @@ export async function crearEstudio(q: Quien, i: Entrada, p: Peticion): Promise<{
   const r = await tx(async (c) => {
     const numero = await numeroEstudio(modalidad, c);
     const n = await uno<{ id: number }>(`INSERT INTO pacs.estudios (numero_estudio, paciente_id, medico_solicitante_texto, medico_interpreta_id, modalidad, tipo_estudio,
-        region_anatomica, indicacion_clinica, urgente, estado, prioridad, fecha_solicitud, equipo_utilizado, notas_tecnico, total_imagenes,
+        region_anatomica, lado, indicacion_clinica, urgente, estado, prioridad, fecha_solicitud, equipo_utilizado, notas_tecnico, total_imagenes,
         imagenes_vigencia_dias, imagenes_expires_at, creado_por, creado_en, actualizado_en)
-      VALUES (:num, :pac, :sol, :med, :mod, :tipo, :reg, :ind, :urg, 'solicitado', :pri, now(), :eq, :nt, 0, :vig,
+      VALUES (:num, :pac, :sol, :med, :mod, :tipo, :reg, :lado, :ind, :urg, 'solicitado', :pri, now(), :eq, :nt, 0, :vig,
         CASE WHEN :vig::int IS NULL THEN NULL ELSE now() + make_interval(days => :vig::int) END, :u, now(), now()) RETURNING id::int`,
-    { num: numero, pac, sol: texto(i.medico_solicitante_texto, 150) || null, med, mod: modalidad, tipo, reg: texto(i.region_anatomica, 140),
+    { num: numero, pac, sol: texto(i.medico_solicitante_texto, 150) || null, med, mod: modalidad, tipo, reg: texto(i.region_anatomica, 140), lado: ladoDe(i.lado),
       ind: texto(i.indicacion_clinica, 4000), urg: urgente, pri: prioridad, eq: texto(i.equipo_utilizado, 120), nt: texto(i.notas_tecnico, 4000), vig, u: q.uid }, c);
     return { id: n!.id, numero };
   });

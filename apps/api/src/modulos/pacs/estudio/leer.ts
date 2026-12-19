@@ -4,6 +4,7 @@ import { sel, uno } from '@/lib/pg';
 import { EDAD, err, id, nOrNull, nombreMed, s } from '../comun';
 import { INFORME } from '../lista/filas';
 import { textoCorto } from '../lista/historia';
+import { ladoDe } from './candado';
 
 /**
  * Lecturas de un estudio (get_estudio, get_estudios_previos y get_actividad del CRM). El texto del informe no viaja
@@ -35,7 +36,7 @@ export async function estudio(estudioId: unknown): Promise<EstudioPacs> {
   if (!e) throw err('Estudio no encontrado.', 404, 'no_encontrado');
   return {
     id: Number(e.eid), numero: s(e.numero_estudio), paciente_id: Number(e.pid), cita_id: nOrNull(e.cid), modalidad: (s(e.modalidad) || 'OTR') as EstudioPacs['modalidad'],
-    tipo: tituloEstudioPacs(s(e.tipo_estudio)), region: s(e.region_anatomica), indicacion: s(e.indicacion_clinica), urgente: !!e.urgente,
+    tipo: tituloEstudioPacs(s(e.tipo_estudio)), region: s(e.region_anatomica), lado: ladoDe(e.lado), indicacion: s(e.indicacion_clinica), urgente: !!e.urgente,
     prioridad: (s(e.prioridad) || 'normal') as EstudioPacs['prioridad'], estado: s(e.estado) as EstudioPacs['estado'], equipo: s(e.equipo_utilizado),
     observaciones: s(e.observaciones), notas_tecnico: s(e.notas_tecnico), solicitado: s(e.sol), realizado: (e.rea as string) ?? null, informado: (e.inf as string) ?? null,
     entregado: (e.ent as string) ?? null, imagenes: Number(e.total_imagenes) || 0, vigencia_dias: nOrNull(e.imagenes_vigencia_dias), expira: (e.exp as string) ?? null,

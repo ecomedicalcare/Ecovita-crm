@@ -43,7 +43,7 @@ export async function enviar<T = { ok: boolean; msg?: string }>(accion: string, 
   refrescar();
   return r;
 }
-export const refrescar = () => { for (const k of ['lista', 'pulso', 'historia', 'estudio', 'estadisticas', 'informe', 'plantillas']) invalidar(`${B}${k}`); };
+export const refrescar = () => { for (const k of ['lista', 'pulso', 'historia', 'estudio', 'actividad', 'estadisticas', 'informe', 'plantillas']) invalidar(`${B}${k}`); };
 
 /**
  * Rutas de Ecognia y lo que todavía vive en el CRM mientras se migran las rondas siguientes:

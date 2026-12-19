@@ -13,7 +13,7 @@ export async function ctxEjemplo(t: TextosInforme, modalidad: string, tipo: stri
   const ctx: PdfCtxPacs = {
     centro: await centro,
     cfg: { firma: true, sello_tipo: 'ninguno', sello_mm: 40, firma_w: 45, firma_h: 12, vigencia_meses: 6 },
-    estudio: { id: 0, numero: `${modalidad}-${ahora.slice(0, 4)}-EJEMPLO`, modalidad, tipo, region: '', fecha: ahora, prioridad: 'normal', urgente: false, solicitante: 'Médico solicitante', indicacion: '' },
+    estudio: { id: 0, numero: `${modalidad}-${ahora.slice(0, 4)}-EJEMPLO`, modalidad, tipo, region: '', lado: null, fecha: ahora, prioridad: 'normal', urgente: false, solicitante: 'Médico solicitante', indicacion: '' },
     paciente: { nombre: 'Paciente', apellido: 'de Ejemplo', doc_lbl: 'Cédula', doc: '000-0000000-0', sexo: '', edad: null, seguro: 'Privado / no indicado' },
     informe: { estado: 'borrador', version: 1, firmado: null, ...t }, medico: null, qr: null,
   };
