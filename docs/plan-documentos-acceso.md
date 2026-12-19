@@ -72,8 +72,8 @@ editor, distinto de los otros.
   Dato. Lo ya personalizado se convierte solo y se puede «Restaurar».
 - **doc-2b (hecho, 18-dic):** «Franjas» (color de las franjas del diseño) y los editores de certificados y
   médico-legales dentro de Plantillas.
-- **doc-3 · Recetas, órdenes, referimientos, indicaciones** usan el mismo motor para encabezado y pie (el cuerpo de
-  fichas que ya funciona se conserva como bloque «Tabla de ítems»).
+- **doc-3 (hecho, 18-dic):** recetas, órdenes, referimientos e indicaciones con el motor (Plantillas › Diseño de la
+  hoja): un diseño común, piezas movibles, vigencia como Dato, versión guardada por documento (migración 129).
 - **doc-4 · Médico-legales, evaluación médica e informe de PACS**: encabezado y pie del mismo motor; el cuerpo sigue en
   su editor (Quill) con las reglas de `plan-editores-impresos.md`.
 - Cada plantilla por empresa (SaaS), con permiso `puede_editar_plantillas`, bitácora y migración nueva.

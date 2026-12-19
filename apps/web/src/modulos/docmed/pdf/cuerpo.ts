@@ -1,19 +1,14 @@
 import type { PdfDoc } from '@ecovita/shared';
 import { imgLogo, partesMembrete } from '@/lib/logoDoc';
+import { C, PAPEL, dmy, e, fechaLarga, medidas } from './medidas';
 
 /**
  * Cuerpo del documento = indicaciones-pdf.php (RONDA 10) línea por línea: membrete del médico, datos del paciente en
  * líneas de recetario, el símbolo grande del tipo (Rx / Tx / Lx…), el texto en viñetas o los medicamentos con su
  * signatura y la vigencia. Mismas tablas, estilos en línea, colores y medidas (escaladas por el papel con k).
  */
-export const e = (v: unknown) => String(v ?? '').replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
-export const PAPEL = { carta: [[215.9, 279.4], 1.0, 14], media: [[139.7, 215.9], 0.8, 9], a5: [[148, 210], 0.82, 10] } as const;
-export const C = { txt: '#1e293b', mut: '#64748b', lin: '#cbd5e1', azul: '#1e3a8a' };
-export const medidas = (k: number) => ({ pt: (n: number) => `${Math.round(n * k * 10) / 10}pt`, mm: (n: number) => `${Math.round(n * k * 10) / 10}mm` });
+export { C, PAPEL, dmy, e, fechaLarga, medidas } from './medidas';
 const SIN_ACENTOS = (s: string) => s.normalize('NFD').replace(/[̀-ͯ]/g, '');
-const MESES = ['', 'enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio', 'julio', 'agosto', 'septiembre', 'octubre', 'noviembre', 'diciembre'];
-export const fechaLarga = (f: string) => `${Number(f.slice(8, 10))} de ${MESES[Number(f.slice(5, 7))]} de ${f.slice(0, 4)}`;
-export const dmy = (f: string) => `${f.slice(8, 10)}/${f.slice(5, 7)}/${f.slice(0, 4)}`;
 
 function lineas(cuerpo: string) {
   const out: { t: 'h' | 'li' | 'p'; v: string }[] = [];

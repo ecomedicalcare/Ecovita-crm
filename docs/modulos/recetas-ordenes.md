@@ -59,3 +59,9 @@ Fuentes: `includes/indicaciones_envio.php`, `indicaciones-recibo.php`, `indicaci
 - Columna **Acciones** con su título en la tabla.
 - La tabla se adapta al **ancho de su contenedor** (container queries), no al de la ventana: con el menú lateral abierto o cerrado,
   pasa a **lista de tarjetas** cuando no cabe (con «Seleccionar página» arriba).
+
+## doc-3 · Diseño de la hoja con el motor (Carlos, 18-dic-2026)
+- [x] La hoja (imprimir, visor, PDF, correo, ZIP y validación pública) sale con el diseño con el que se emitió el documento
+      (`plantilla_id`, migración 129); sin diseño guardado, con la hoja de siempre. Se edita en Plantillas › Diseño de la hoja.
+- [x] Las piezas son las mismas de la hoja de siempre (`pdf/cuerpo.ts` › `partesCuerpo`, `pdf/hoja.ts` › `partesPie`); el diseño
+      decide dónde va cada una. Marca de agua y «ANULADA» en cada hoja como siempre (`docmed/diseno/receta.ts`).

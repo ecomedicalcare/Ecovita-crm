@@ -46,6 +46,15 @@ Código: `apps/api/src/modulos/plantillas/` (`ajustes.ts`, `lista.ts`, `servicio
       un botón a su módulo), cada una con su permiso. `/certificados/plantillas` y `/medico-legales/plantillas` redirigen aquí
       y los botones «Plantillas» de esos módulos abren su pestaña. Las cifras de recetas solo salen en las pestañas de recetas.
 - [x] doc-2b: botón «Franjas» del diseño del certificado (color de membrete, títulos de sección y banda del pie).
+### Diseño de la hoja (doc-3, Carlos, 18-dic-2026)
+- [x] Pestaña «Diseño de la hoja» (permiso de Indicación médica): Encabezado · Cuerpo · Pie del motor para recetas, órdenes,
+      referimientos e indicaciones; un diseño común, cada tipo con su color, símbolo y título.
+- [x] Piezas que se mueven o se quitan: membrete del médico, paciente, lo indicado, lugar/fecha/vigencia, firmas y sellos,
+      QR y banda del centro; la vigencia también como Dato (`documento.vigencia`, `vigencia_dias`, `vence`). Franjas.
+- [x] «Diseño de siempre» (igual a la hoja de hoy), Guardar borrador, Publicar e interruptor «Usar el diseño nuevo» (apagado
+      al nacer). El papel sigue en «Reglas y papel». Aviso al cambiar de pestaña con cambios sin guardar.
+- [x] Cada documento guarda su versión del diseño (migración 129) y sale con ella al imprimir, en el visor, el PDF, el correo,
+      el ZIP y la validación pública. Prueba e2e `21-diseno-receta`.
 
 ## Diseño normalizado al kit
 - `PestanasGoo` para las 6 secciones (antes una página larga con anclas); `Alternar` para Correo/WhatsApp/SMS, papel del recibo y destino del QR;

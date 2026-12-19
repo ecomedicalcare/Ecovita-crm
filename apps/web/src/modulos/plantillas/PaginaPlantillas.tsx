@@ -14,6 +14,7 @@ import { useBorrador } from './useBorrador';
 import { puedeSalir } from './correos/estado';
 import { disenoSucio } from '../certificados/plantillas/diseno/sucio';
 const SeccionCorreos = lazy(() => import('./correos/SeccionCorreos'));
+const SeccionHoja = lazy(() => import('./hoja/SeccionHoja').then((m) => ({ default: m.SeccionHoja })));
 // doc-2b (Carlos, 18-dic-2026): los editores de certificados y médico-legales viven aquí (antes, en su módulo)
 const PlantillasCert = lazy(() => import('../certificados/plantillas/PaginaPlantillas'));
 const PlantillasLegales = lazy(() => import('../medicolegal/plantillas/PaginaPlantillasDl'));
@@ -38,6 +39,7 @@ export default function PaginaPlantillas() {
 
   const pest: PestanaGoo[] = [
     ...(im ? [{ valor: 'tipos', etiqueta: 'Recetas y órdenes', icono: 'layers', contador: b.pls.filter((p) => !p.borrar).length || undefined }, { valor: 'reglas', etiqueta: 'Reglas y papel', icono: 'list-checks' },
+      { valor: 'hoja', etiqueta: 'Diseño de la hoja', icono: 'layout-template' },
       { valor: 'envio', etiqueta: 'Enviar al paciente', icono: 'send' }, { valor: 'recibo', etiqueta: 'Ticket de acceso', icono: 'qr-code' }] : []),
     ...(cert ? [{ valor: 'certificados', etiqueta: 'Certificados', icono: 'scroll-text' }] : []),
     ...(leg ? [{ valor: 'legales', etiqueta: 'Médico-legales', icono: 'file-signature', contador: r?.legales?.activas }] : []),
@@ -48,7 +50,7 @@ export default function PaginaPlantillas() {
     if (b.cambios && ['certificados', 'legales', 'correos'].includes(v) && !(await confirmar({ title: 'Tienes cambios sin guardar', html: 'Se guardan con el botón «Guardar». ¿Cambiar de pestaña igual? Los cambios siguen aquí mientras no salgas.',
       confirmButtonText: 'Cambiar' })).isConfirmed) return;
     if (activa === 'correos' && !(await puedeSalir())) return;
-    if (activa === 'certificados' && disenoSucio() && !(await confirmar({ title: 'El diseño del certificado tiene cambios sin guardar',
+    if (['certificados', 'hoja'].includes(activa) && disenoSucio() && !(await confirmar({ title: 'El diseño tiene cambios sin guardar',
       html: 'Si cambias de pestaña se pierden. Guárdalos antes con «Guardar borrador».', confirmButtonText: 'Cambiar y descartar' })).isConfirmed) return;
     // BTN-003: el correo y la sección solo viven en la pestaña Correos
     setSp((s) => { s.set('pestana', v); if (v !== 'correos') { s.delete('correo'); s.delete('seccion'); } s.delete('editar'); return s; }, { replace: true });
@@ -62,7 +64,7 @@ export default function PaginaPlantillas() {
   }, [b]);
 
   if (!pest.length) return <div className="ck-page"><Vacio icono="lock" titulo="Sin acceso a plantillas" detalle="Pide al superadministrador el permiso de Indicación médica, Certificados o Médico-legales." /></div>;
-  const enIm = ['tipos', 'reglas', 'envio', 'recibo'].includes(activa);
+  const enIm = ['tipos', 'reglas', 'hoja', 'envio', 'recibo'].includes(activa);
   return (
     <div className="ck-page ck-apilado pl-page">
       <header className="ck-header">
@@ -71,7 +73,7 @@ export default function PaginaPlantillas() {
       </header>
       <PestanasGoo className="pl-tabs" etiqueta="Secciones de Plantillas" pestanas={pest} activa={activa} onCambiar={(v) => void cambiar(v)} />
       {/* doc-2b: las cifras de recetas solo en sus pestañas (no en Certificados, Médico-legales ni Correos) */}
-      {enIm && d && b.aj && (
+      {enIm && activa !== 'hoja' && d && b.aj && (
         <section className="pl-hero" aria-label="Este mes">
           <div className="pl-hero__rx"><span aria-hidden="true">℞</span><div><small>Este mes</small><b>{nf(d.pulso.mes)}</b><em>{nf(d.pulso.recetas)} receta{d.pulso.recetas === 1 ? '' : 's'} · {nf(d.pulso.vigentes)} vigentes</em></div></div>
           <div><small>Vigencia</small><b>{b.aj.indicacion_vigencia_dias} días</b><em>desde la fecha de emisión</em></div>
@@ -88,6 +90,7 @@ export default function PaginaPlantillas() {
           {activa === 'recibo' && <SeccionRecibo d={d} b={b} />}
         </>}
         <Suspense fallback={<div className="eco-esqueleto" aria-busy="true"><i /><i /></div>}>
+          {activa === 'hoja' && d && <SeccionHoja d={d} />}
           {activa === 'certificados' && <div className="flex flex-col gap-6"><PlantillasCert /><CorreoCert /></div>}
           {activa === 'legales' && <PlantillasLegales />}
           {activa === 'correos' && <SeccionCorreos />}
