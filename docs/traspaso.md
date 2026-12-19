@@ -210,7 +210,7 @@ tokens releídos) gasta mucho más que el trabajo nuevo. Reglas:
 
 ## 6. Dónde quedamos (19-dic-2026)
 
-> **pacs-e1 · envío completo de imágenes (19-dic, Carlos: «Si aprobados»; PR abierto, espera «Aprobar y subir»).** En
+> **pacs-e1 · envío completo de imágenes (19-dic, Carlos: «Si aprobados» y «Aprobar y subir»; fusionado #492).** En
 > «Enviar al paciente», «Imágenes que acompañan el informe» (`Alternar`): Collages (todos marcados) / Todas las imágenes
 > (originales JPG/PNG, miniatura y casilla) / Solo el informe; peso antes de enviar, tope único de **20 MB** por correo
 > (`MAX_MB_ENVIO_PACS`): si pasa, la API responde 413 y la web pide «Mandarlas por el enlace seguro» (nada se corta
