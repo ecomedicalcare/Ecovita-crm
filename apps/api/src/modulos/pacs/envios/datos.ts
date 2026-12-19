@@ -35,7 +35,7 @@ export async function firmados(where: string, p: Record<string, unknown>) {
       -- pacs-m1 (PAC-2): solo los de la versión firmada vigente (las firmadas antes de pacs-m1 no lo guardan: todos)
       AND coalesce(pacs.archivos.id = ANY((SELECT v.archivos FROM pacs.informes_versiones v JOIN pacs.informes i ON i.id = v.informe_id
         WHERE v.estudio_id = pacs.archivos.estudio_id AND v.deleted_at IS NULL AND i.deleted_at IS NULL AND i.estado_informe = 'final'
-          AND v.version = coalesce(i.version, 1) ORDER BY v.id DESC LIMIT 1)), true)
+          AND v.version = coalesce(i.version, 1) ORDER BY v.id DESC LIMIT 1)::bigint[]), true)
     ORDER BY id`, { ids }) : [];
   return est.map((e) => ({ id: Number(e.id), pid: Number(e.pid), numero: s(e.num), modalidad: s(e.mo), tipo: s(e.tipo), fecha: s(e.f), entregado: (e.ent as string) ?? null,
     collages: cols.filter((c) => Number(c.e) === Number(e.id)).map((c) => ({ id: Number(c.id), nombre: s(c.n), bytes: Number(c.b) })) }));

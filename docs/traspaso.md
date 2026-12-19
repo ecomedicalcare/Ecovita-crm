@@ -210,6 +210,14 @@ tokens releídos) gasta mucho más que el trabajo nuevo. Reglas:
 
 ## 6. Dónde quedamos (19-dic-2026)
 
+> **pacs-m1 · lo firmado queda fijo (19-dic, Carlos: «Si aprobados»; rama `modulo/pacs-m1`).** Plan
+> `docs/plan-pacs-completo.md` (D1–D8 aprobados), agente `auditor-pacs-flujo` y skill `ris-pacs-flujo` (pacs-ag1). Migración
+> **132**: lado del estudio, imágenes y QR por versión firmada. Con el informe firmado no cambian imágenes, collages ni
+> lado; el QR viejo responde «reemplazado»; el PDF enviado lleva la marca `ecognia-pacs:<QR>` y la bitácora su huella;
+> «Informado»/«Entregado» exigen informe firmado y «Entregado» a mano deja su entrega. Ficha `docs/modulos/pacs.md`
+> §«Lo firmado queda fijo». Migración siguiente: la **133**. **Sigue pacs-e1** (envío: Collages / Todas las imágenes /
+> Solo el informe, collages marcados por defecto, tope claro con enlace, ZIP de más de 10, bitácora de lo omitido).
+>
 > **ESP-3 · 24 px entre las secciones de la página (19-dic, Carlos eligió la opción A; fusionado #490).** `.ck-page.ck-apilado` y sus
 > grupos directos (`.ck-page > .ck-apilado`) van a `gap-6` (`components/ecognia/plantilla-pagina.css`): 24 px en el
 > celular y 21 en escritorio (escala en rem). Fuera los `gap` propios de `.vd-page`, `.dm-page` y `.pl-page`. Las 29

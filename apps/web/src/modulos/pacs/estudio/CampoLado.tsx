@@ -9,7 +9,7 @@ import * as api from '../api';
  */
 export function CampoLado({ e, editable, cambio }: { e: EstudioPacs; editable: boolean; cambio: () => void }) {
   const [ocupado, setOcupado] = useState(false);
-  if (!editable) return <b>{e.lado ? LADO_PACS[e.lado].l : <span className="ck-muted">No aplica</span>}</b>;
+  if (!editable) return e.lado ? <b>{LADO_PACS[e.lado].l}</b> : <b className="ck-muted">No aplica</b>;
   const poner = async (v: string) => {
     setOcupado(true);
     try {
