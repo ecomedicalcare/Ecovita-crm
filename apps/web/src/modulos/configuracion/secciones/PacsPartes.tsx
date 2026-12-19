@@ -7,14 +7,16 @@ import type { Seccion } from './useSeccion';
 import { EnlaceCorreos } from '@/modulos/plantillas/correos/EnlaceCorreos';
 
 /** Correo al paciente y Retención de la pestaña PACS (cfg-px del CRM, RONDA 34). */
-/** doc-5c (C6): el asunto y el mensaje se editan en Plantillas › Correos; aquí queda la regla del collage. */
+/** doc-5c (C6): el asunto y el mensaje se editan en Plantillas › Correos; aquí queda qué imágenes van (pacs-e1). */
 export function PacsCorreo({ s }: { s: Seccion }) {
   return (
     <Tarjeta id="cfgPxCorreo" icono="mail" tinte="teal" titulo="Correo al paciente" desc="Lo que recibe el paciente al enviarle su informe">
       <div className="ck-apilado">
         <EnlaceCorreos correo="pacs_informe" texto="El asunto, el mensaje y el WhatsApp se editan en Plantillas › Correos › PACS, para uno o varios estudios." />
-        <Fila titulo={<><Icono n="paperclip" /> Adjuntar el collage de imágenes</>} desc="Si el estudio tiene un collage guardado, va también como PDF junto al informe">
-          <Interruptor checked={s.b<boolean>('pacs_adjuntar_collage_default')} onChange={(e) => s.poner('pacs_adjuntar_collage_default', e.target.checked)} aria-label="Adjuntar el collage" /></Fila>
+        {/* pacs-e1: lo que el modal «Enviar» marca de entrada; ahí se puede cambiar en cada envío */}
+        <Fila titulo={<><Icono n="paperclip" /> Imágenes que acompañan el informe</>} desc="Lo que se marca al abrir «Enviar». En cada envío se puede cambiar y quitar archivos uno por uno.">
+          <Alternar etiqueta="Imágenes que acompañan el informe" valor={s.b<string>('pacs_envio_imagenes') || 'collages'} onCambiar={(v) => s.poner('pacs_envio_imagenes', v)}
+            opciones={[{ valor: 'collages', etiqueta: 'Collages', icono: 'layout-grid' }, { valor: 'imagenes', etiqueta: 'Todas las imágenes', icono: 'images' }, { valor: 'ninguna', etiqueta: 'Solo el informe', icono: 'file-text' }]} /></Fila>
       </div>
     </Tarjeta>
   );

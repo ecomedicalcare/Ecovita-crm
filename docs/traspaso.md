@@ -210,7 +210,18 @@ tokens releídos) gasta mucho más que el trabajo nuevo. Reglas:
 
 ## 6. Dónde quedamos (19-dic-2026)
 
-> **pacs-m1 · lo firmado queda fijo (19-dic, Carlos: «Si aprobados»; rama `modulo/pacs-m1`).** Plan
+> **pacs-e1 · envío completo de imágenes (19-dic, Carlos: «Si aprobados»; PR abierto, espera «Aprobar y subir»).** En
+> «Enviar al paciente», «Imágenes que acompañan el informe» (`Alternar`): Collages (todos marcados) / Todas las imágenes
+> (originales JPG/PNG, miniatura y casilla) / Solo el informe; peso antes de enviar, tope único de **20 MB** por correo
+> (`MAX_MB_ENVIO_PACS`): si pasa, la API responde 413 y la web pide «Mandarlas por el enlace seguro» (nada se corta
+> solo, I11); .zip opcional con más de 10; nombres `ECO-0012_img-03.png`; bitácora con ids enviados y omitidos; DICOM
+> nunca adjunto. PAC-12 (PDF de verdad), PAC-15 (firmados sin lista: archivos hasta la firma) y PAC-17 (wa.me sin API ya
+> no entrega: «¿Lo enviaste?» → acción `whatsapp_enviado`). Config › PACS: `pacs_envio_imagenes`. Arreglo de paso: Next
+> cortaba las subidas en 10 MB («No se recibió ningún archivo»); `middlewareClientMaxBodySize` 60 MB y el middleware pone
+> 15 MB (60 el collage). Sin migración: la siguiente sigue siendo la **133**. Las rondas siguientes (pl-pacs1…3, pacs-m2,
+> map-0…6) van en un chat nuevo (Carlos).
+>
+> **pacs-m1 · lo firmado queda fijo (19-dic, Carlos: «Si aprobados»; fusionado #491).** Plan
 > `docs/plan-pacs-completo.md` (D1–D8 aprobados), agente `auditor-pacs-flujo` y skill `ris-pacs-flujo` (pacs-ag1). Migración
 > **132**: lado del estudio, imágenes y QR por versión firmada. Con el informe firmado no cambian imágenes, collages ni
 > lado; el QR viejo responde «reemplazado»; el PDF enviado lleva la marca `ecognia-pacs:<QR>` y la bitácora su huella;

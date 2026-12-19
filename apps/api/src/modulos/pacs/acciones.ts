@@ -20,6 +20,7 @@ import { activarPlantilla, listaPlantillas, papeleraPlantilla, reordenarPlantill
 import { clasificarEstudio, eliminarCategoria, guardarCategoria } from './plantillas/categorias';
 import { datosEnvio, loteEnvio } from './envios/datos';
 import { enviarPaciente } from './envios/enviar';
+import { whatsappEnviado } from './envios/whatsapp';
 import { auto, ejecutar, vistaPrevia } from './retencion/purga';
 import { recordatorioPacs } from './retencion/recordatorio';
 import { chat, estadoIa, historial, limpiar, sugerir, verificar } from './ia/asistente';
@@ -92,6 +93,7 @@ export const POST: Record<string, AccionPost> = {
   eliminar_categoria: (i, { q, p }) => eliminarCategoria(q, i, p),
   clasificar_estudio: (i, { q, p }) => clasificarEstudio(q, i, p),
   enviar: (i, { q, p, origen }) => enviarPaciente(q, i, p, origen),
+  whatsapp_enviado: (i, { q, p }) => whatsappEnviado(q, i, p),
   purga_ejecutar: (_, { q, p }) => ejecutar(q, p),
   purga_auto: (_, { q }) => auto(q),
   probar_recordatorio: async (_, { q }) => { exigir(puede(q, 'puede_cfg_pacs'), 'No tienes permiso.'); return recordatorioPacs(true); },

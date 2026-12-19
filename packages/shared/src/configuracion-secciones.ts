@@ -174,7 +174,7 @@ export const ESQUEMAS_CFG = {
   },
   pacs: {
     pacs_lista_vista: x('paciente', 8, ['paciente', 'estudio']), pacs_recordatorio_dias: n(3, 1, 30), pacs_recordatorio_activo: b(false), pacs_vigencia_meses: n(6, 1, 24),
-    pacs_informe_email_subject: x(PACS_ASUNTO0, 200, undefined, true), pacs_informe_email_template: x(PACS_CUERPO0, 4000, undefined, true), pacs_adjuntar_collage_default: b(false),
+    pacs_informe_email_subject: x(PACS_ASUNTO0, 200, undefined, true), pacs_informe_email_template: x(PACS_CUERPO0, 4000, undefined, true), pacs_envio_imagenes: x('collages', 10, ['collages', 'imagenes', 'ninguna']),
     pacs_pdf_firma: b(true), pacs_pdf_sello_tipo: x('medico', 8, ['medico', 'clinico', 'ambos', 'ninguno']), pacs_pdf_sello_mm: n(40, 15, 60), pacs_verificar_firma_sello: b(false),
     pacs_purga_activa: b(false), pacs_purga_meses: n(60, 12, 240), pacs_purga_base: x('firma', 8, ['firma', 'estudio']), pacs_purga_cancelados: b(true),
     pacs_purga_sin_informe: b(false), pacs_purga_proteger_ultimo: b(true), pacs_purga_lote: n(25, 1, 100, [10, 25, 50, 100]),

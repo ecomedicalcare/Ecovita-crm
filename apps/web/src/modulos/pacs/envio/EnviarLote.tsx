@@ -1,25 +1,31 @@
-import { useEffect, useState } from 'react';
-import type { CanalEnvioPacs, LoteEnvioPacs, RespEnvioPacs } from '@ecovita/shared';
-import { Alternar, Boton, Icono, Interruptor, Modal, toast } from '@/kit';
+import { useEffect, useRef, useState } from 'react';
+import { archivosDelModo, planAdjuntosPacs, type CanalEnvioPacs, type LoteEnvioPacs, type ModoImagenesPacs, type RespEnvioPacs } from '@ecovita/shared';
+import { Alternar, Boton, Icono, Modal, toast } from '@/kit';
 import { api } from '@/lib/api';
 import * as papi from '../api';
 import './envio.css';
 
 /**
  * Envío por lote (enviar_informe_lote del CRM, mejorado): los estudios elegidos se agrupan por paciente y cada uno recibe
- * UN correo con todos sus informes (y collages). Se ve antes quién no tiene correo o teléfono; se envía de a uno, con
+ * UN correo con todos sus informes (y las imágenes del modo elegido; pacs-e1). Se ve antes quién no tiene correo o teléfono; se envía de a uno, con
  * avance, y al final el resumen. WhatsApp por lote solo con la API configurada (no se abren decenas de ventanas).
  */
 interface P { ids: number[]; onCerrar: () => void; cambio: () => void }
 type Res = { nombre: string; ok: boolean; msg: string };
 
 export function EnviarLote({ ids, onCerrar, cambio }: P) {
-  const [d, setD] = useState<LoteEnvioPacs | null>(null), [error, setError] = useState(''), [canal, setCanal] = useState<CanalEnvioPacs>('email'), [cols, setCols] = useState(true);
-  const [hecho, setHecho] = useState<Res[] | null>(null), [n, setN] = useState(-1);
-  useEffect(() => { api<LoteEnvioPacs>(`/api/pacs/lote_envio?ids=${ids.join(',')}`, { cache: 'no-store' }).then((x) => { setD(x); setCols(x.adjuntarCollages); }).catch((e) => setError((e as Error).message)); }, [ids]);
+  const [d, setD] = useState<LoteEnvioPacs | null>(null), [error, setError] = useState(''), [canal, setCanal] = useState<CanalEnvioPacs>('email'), [modo, setModo] = useState<ModoImagenesPacs>('collages');
+  const [hecho, setHecho] = useState<Res[] | null>(null), [n, setN] = useState(-1), enCurso = useRef(false);
+  useEffect(() => { api<LoteEnvioPacs>(`/api/pacs/lote_envio?ids=${ids.join(',')}`, { cache: 'no-store' }).then((x) => { setD(x); setModo(x.modoImagenes); }).catch((e) => setError((e as Error).message)); }, [ids]);
   const puede = (p: LoteEnvioPacs['pacientes'][number]) => (canal === 'whatsapp' ? !!p.telefono : canal === 'email' ? !!p.email : !!(p.email || p.telefono));
   const listos = d?.pacientes.filter(puede) ?? [], faltan = (d?.pacientes.length ?? 0) - listos.length;
   async function enviar() {
+    // BTN-1 (pacs-e1): un solo lote a la vez; el doble clic mandaba dos correos por paciente
+    if (enCurso.current) return;
+    enCurso.current = true; setN(0);
+    try { await enviarLote(); } finally { enCurso.current = false; }
+  }
+  async function enviarLote() {
     const res: Res[] = [];
     const [{ bytesPdf }, { aBase64 }] = await Promise.all([import('../pdf/archivo'), import('../../docmed/pdf/bytes')]);
     for (const [i, p] of listos.entries()) {
@@ -27,7 +33,10 @@ export function EnviarLote({ ids, onCerrar, cambio }: P) {
       try {
         const c: CanalEnvioPacs = canal === 'ambos' ? (p.email && p.telefono ? 'ambos' : p.email ? 'email' : 'whatsapp') : canal;
         const adjuntos = c === 'whatsapp' ? [] : await Promise.all(p.estudios.map(async (e) => { const r = await bytesPdf(e.id); return { b64: aBase64(r.bytes), nombre: r.nombre }; }));
-        const r = await api<RespEnvioPacs>('/api/pacs/enviar', { method: 'POST', body: JSON.stringify({ estudios: p.estudios.map((e) => e.id), canal: c, adjuntos, collages: cols }) });
+        // pacs-e1: si las de un paciente pasan del tope, van por el enlace seguro y el resumen lo dice (nunca en silencio)
+        const pesa = adjuntos.reduce((n, a) => n + a.b64.length * 0.75, 0), lista = p.estudios.flatMap((e) => archivosDelModo(e, modo));
+        const por_enlace = !planAdjuntosPacs(pesa, lista, d!.maxMb).cabe;
+        const r = await api<RespEnvioPacs>('/api/pacs/enviar', { method: 'POST', body: JSON.stringify({ estudios: p.estudios.map((e) => e.id), canal: c, adjuntos, modo, por_enlace }) });
         res.push({ nombre: p.nombre, ok: true, msg: [r.msg, ...r.avisos].join(' · ') });
       } catch (e) { res.push({ nombre: p.nombre, ok: false, msg: (e as Error).message }); }
     }
@@ -50,7 +59,10 @@ export function EnviarLote({ ids, onCerrar, cambio }: P) {
           <ul className="pxe__pacs">{d.pacientes.map((p) => <li key={p.id} className={puede(p) ? '' : 'is-off'}>
             <span><b>{p.nombre}</b><small>{p.estudios.map((e) => e.numero).join(', ')}</small></span>
             <small>{canal === 'whatsapp' ? p.telefono || 'Sin teléfono' : p.email || 'Sin correo'}</small></li>)}</ul>
-          {canal !== 'whatsapp' && <Interruptor checked={cols} onChange={(e) => setCols(e.target.checked)} etiqueta="Adjuntar los collages a calidad original" />}
+          {canal !== 'whatsapp' && <div className="grid min-w-0 grid-cols-1 gap-2">
+            <Alternar etiqueta="Imágenes que acompañan el informe" valor={modo} onCambiar={(v) => setModo(v as ModoImagenesPacs)} opciones={[{ valor: 'collages', etiqueta: 'Collages', icono: 'layout-grid' },
+              { valor: 'imagenes', etiqueta: 'Todas las imágenes', icono: 'images' }, { valor: 'ninguna', etiqueta: 'Solo el informe', icono: 'file-text' }]} />
+            <small className="ck-hint">A calidad original. Si las de un paciente pasan de {d.maxMb} MB, van por el enlace seguro del correo y el resumen lo indica.</small></div>}
         </div>}
     </Modal>
   );

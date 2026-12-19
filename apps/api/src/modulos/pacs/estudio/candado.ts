@@ -1,5 +1,5 @@
 import { esLadoPacs, LADO_PACS, type LadoPacs } from '@ecovita/shared';
-import { ej, uno, type Cliente } from '@/lib/pg';
+import { ej, sel, uno, type Cliente } from '@/lib/pg';
 import type { Peticion } from '../../acceso/registro';
 import { err, exigir, id, log, puede, s, type Entrada, type Quien } from '../comun';
 
@@ -15,12 +15,19 @@ export async function exigirSinFirma(estudioId: number, que: string, c?: Cliente
   if (f) throw err(`El informe de este estudio está firmado: ${que} cambiaría lo que el médico firmó. Usa «Re-editar informe firmado» y vuelve a firmar (queda una versión nueva con su motivo).`, 409, 'firmado');
 }
 
-/** Ids de las imágenes y collages de la versión firmada vigente; null si el informe no está firmado o es de antes de pacs-m1. */
+/**
+ * Ids de las imágenes y collages de la versión firmada vigente; null si el informe no está firmado. En los firmados
+ * antes de pacs-m1 (sin lista guardada), los subidos hasta la firma (pacs-e1, PAC-15/18: lo mismo que manda el correo).
+ */
 export async function archivosFirmados(estudioId: number): Promise<number[] | null> {
-  const v = await uno<{ a: number[] | null }>(`SELECT v.archivos AS a FROM pacs.informes_versiones v JOIN pacs.informes i ON i.id = v.informe_id
-    WHERE v.estudio_id = :e AND v.deleted_at IS NULL AND i.deleted_at IS NULL AND i.estado_informe = 'final' AND v.version = coalesce(i.version, 1)
-    ORDER BY v.id DESC LIMIT 1`, { e: estudioId });
-  return v?.a ? v.a.map(Number) : null;
+  const v = await uno<{ a: number[] | null; f: string | null }>(`SELECT (SELECT v.archivos FROM pacs.informes_versiones v WHERE v.informe_id = i.id
+      AND v.deleted_at IS NULL AND v.version = coalesce(i.version, 1) ORDER BY v.id DESC LIMIT 1) AS a, i.firmado_en::text AS f
+    FROM pacs.informes i WHERE i.estudio_id = :e AND i.deleted_at IS NULL AND i.estado_informe = 'final' ORDER BY i.id DESC LIMIT 1`, { e: estudioId });
+  if (!v) return null;
+  if (v.a) return v.a.map(Number);
+  if (!v.f) return null;
+  const r = await sel<{ id: number }>('SELECT id::int FROM pacs.archivos WHERE estudio_id = :e AND deleted_at IS NULL AND creado_en <= :f::timestamptz', { e: estudioId, f: v.f });
+  return r.map((x) => Number(x.id));
 }
 
 export const ladoDe = (v: unknown): LadoPacs | null => (esLadoPacs(v) ? v : null);
