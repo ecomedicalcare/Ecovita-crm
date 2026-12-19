@@ -109,4 +109,4 @@ Importantes se arreglan en la ronda; las Mejoras se le muestran a Carlos agrupad
 
 | Ronda | Estado | Líneas que bajó | PR |
 |---|---|---|---|
-| twm-pacs-a | Construida; falta el visto bueno de Carlos al antes/después | 367 (14 992 → 14 625); 6 hojas borradas | #494 |
+| twm-pacs-a | ✅ Fusionada | 367 (14 992 → 14 625); 6 hojas borradas | #494 |

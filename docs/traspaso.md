@@ -210,6 +210,13 @@ tokens releídos) gasta mucho más que el trabajo nuevo. Reglas:
 
 ## 6. Dónde quedamos (19-dic-2026)
 
+> **twm-pacs-a · PACS parte A a Tailwind (19-dic, Carlos: «Aprobar lo recomendado» y «Aprobar y subir»; #494).**
+> Bandeja, estudio, visor, envío y portal en Tailwind + kit. Se borraron 6 hojas (CSS 14 992 → 14 625 líneas); nota del
+> perfeccionador ≈86 → 92. Arreglos de paso: «enviando» del envío, CSV repetido y el menú ⋯ del kit, que no se cerraba
+> al navegar (todo el CRM). Quedan para Carlos: la animación de subida (1 s o 280 ms) y la pausa de 4 px entre ícono y
+> texto. Del kit, para otra ronda: casillas, chips e interruptor bajo 48 px en táctil, y `PestanasGoo` a 240 px. Sigue
+> **twm-pacs-b** (informe, collage, plantillas y el resto de `pacs.css`; ahí se quita el ⚠ «Oscuro» de `auditar-kit`).
+
 > **Plan Tailwind por módulo (19-dic, Carlos: «solo la regla»).** Se comprobó que el CSS viejo no bajaba al pasar por
 > cada módulo (`css-tope` solo impide crecer; 99 hojas y ≈ 8 050 líneas en `modulos/`). Regla nueva en `CLAUDE.md`:
 > toda ronda que toque las pantallas de un módulo pasa su CSS a Tailwind y `css-tope` baja. Plan
@@ -1035,7 +1042,7 @@ Para retomar, decirle a la IA: «lee `docs/traspaso.md`, revisa `git log` de `ma
 abiertos, y continúa donde quedó». Con eso basta: la rama y el PR guardan el código; este archivo, el contexto.
 
 ### En curso
-- **twm-pacs-a (19-dic, esta cuenta):** rama `modulo/twm-pacs-a`. Carlos aprobó lo recomendado (decisiones 1–9). **Construida:** bandeja, estudio, visor, envío y portal en Tailwind + kit; 6 hojas borradas, CSS 14 992 → 14 625 líneas; `npm run verificar` y e2e 22/24/25 en verde. Agentes de cierre corridos y sus arreglos aplicados (incluye el menú ⋯ del kit, que no se cerraba al navegar). PR #494 abierto **sin fusión automática**: falta el visto bueno de Carlos al antes y después y sus decisiones sobre la animación de subida (1 s o 280 ms) y la pausa de 4 px entre ícono y texto. Sigue twm-pacs-b (informe, collage, plantillas y el resto de `pacs.css`).
+- **twm-pacs-a:** cerrada y fusionada (#494). Sigue **twm-pacs-b** en un chat nuevo.
 - **Plan de documentos y acceso (18-dic, esta cuenta):** D1–D5 aprobados. acc-1 (#474) y res-1 (#475) fusionados.
   **doc-1 hecho** en `modulo/doc-1` (PR al mostrárselo a Carlos): formato de bloques y dibujante único en shared
   (`documento-bloques.ts`, `documento-datos.ts`, `documento-dibujar.ts`), migración **124** `documentos.plantillas`, API
