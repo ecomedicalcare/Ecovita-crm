@@ -1,4 +1,4 @@
-import type { ReactNode } from 'react';
+import { useRef, type ReactNode } from 'react';
 import { useEditorState, type Editor } from '@tiptap/react';
 import { AlignCenter, AlignJustify, AlignLeft, AlignRight, Bold, Braces, Italic, List, ListOrdered, PaintBucket, Palette, Plus, Redo2, Strikethrough, Type, Underline, Undo2 } from 'lucide-react';
 import { CAMPOS_DATO, GRUPOS_DATO, PIEZAS_SISTEMA, SOLO_CORREO, grupoDe, type PiezaSistema } from '@ecovita/shared';
@@ -11,8 +11,8 @@ import { abrirMenu, type ItemMenu } from '../Menu';
  * ellos (reglas de espaciado), y cada botón con su nombre para lectores de pantalla.
  */
 const COLORES: [string, string | null][] = [['Automático', null], ['Gris oscuro', '#1f2937'], ['Azul', '#1d4ed8'], ['Verde', '#15803d'], ['Rojo', '#b91c1c'], ['Ámbar', '#b45309'], ['Violeta', '#6d28d9']];
-/** Fondos claros con los mismos tonos que el color del texto (doc-2: sombreado de cada zona). */
-const FONDOS: [string, string | null][] = [['Sin fondo', null], ['Gris claro', '#f1f5f9'], ['Azul claro', '#eff6ff'], ['Verde claro', '#f0fdf4'], ['Rojo claro', '#fef2f2'], ['Ámbar claro', '#fffbeb'], ['Violeta claro', '#f5f3ff']];
+/** doc-2b: color de las franjas del diseño (la línea; el fondo claro sale de él). null = el azul de siempre. */
+const FRANJAS: [string, string | null][] = [['Original', null], ['Azul marino', '#1e3a8a'], ['Gris', '#64748b'], ['Verde', '#16a34a'], ['Rojo', '#dc2626'], ['Ámbar', '#d97706'], ['Violeta', '#7c3aed'], ['Sin franja', 'ninguna']];
 const TAMANOS = [8, 9, 10, 11, 12, 14, 16, 18, 24];
 
 function B({ nombre, activo, onClick, disabled, children }: { nombre: string; activo?: boolean; onClick: (e: React.MouseEvent<HTMLButtonElement>) => void; disabled?: boolean; children: ReactNode }) {
@@ -26,11 +26,11 @@ export type OpcionesBarra = {
   datos?: string[];
   /** Piezas del sistema que se pueden insertar (doc-2). */
   piezas?: PiezaSistema[];
-  /** Fondo de la zona: el actual y cómo cambiarlo (doc-2). */
-  fondo?: { valor?: string; poner: (v: string | null) => void };
+  /** Color de las franjas del diseño: el actual y cómo cambiarlo (doc-2b). */
+  franjas?: { valor?: string; poner: (v: string | null) => void };
 };
 
-export function BarraDocumento({ editor, modo = 'completo', datos, piezas = [], fondo }: { editor: Editor } & OpcionesBarra) {
+export function BarraDocumento({ editor, modo = 'completo', datos, piezas = [], franjas }: { editor: Editor } & OpcionesBarra) {
   const s = useEditorState({
     editor,
     selector: ({ editor: e }) => ({
@@ -52,7 +52,12 @@ export function BarraDocumento({ editor, modo = 'completo', datos, piezas = [], 
     ...TAMANOS.map((t) => ({ txt: `${t} pt`, fn: () => c().setFontSize(`${t}pt`).run() })),
   ]);
   const color = (e: React.MouseEvent<HTMLButtonElement>) => menu(e, COLORES.map(([txt, v]) => ({ txt, ico: 'palette', fn: () => (v ? c().setColor(v).run() : c().unsetColor().run()) })));
-  const fondoZona = (e: React.MouseEvent<HTMLButtonElement>) => fondo && menu(e, FONDOS.map(([txt, v]) => ({ txt: (fondo.valor ?? null) === v ? `${txt} · actual` : txt, ico: 'palette', fn: () => fondo.poner(v) })));
+  const otro = useRef<HTMLInputElement>(null);
+  const propio = !!franjas?.valor && !FRANJAS.some(([, v]) => v === franjas.valor);
+  const menuFranjas = (e: React.MouseEvent<HTMLButtonElement>) => franjas && menu(e, [
+    ...FRANJAS.map(([txt, v]) => ({ txt: (franjas.valor ?? null) === v ? `${txt} · actual` : txt, ico: 'palette', fn: () => franjas.poner(v) })),
+    '-', { txt: propio ? 'Otro color… · actual' : 'Otro color…', ico: 'palette', fn: () => otro.current?.click() },
+  ]);
   const dato = (e: React.MouseEvent<HTMLButtonElement>) => menu(e, CAMPOS_DATO.filter((d) => (datos ? datos.includes(d.campo) : !SOLO_CORREO.includes(grupoDe(d.campo)))).map((d) => ({
     txt: `${GRUPOS_DATO[grupoDe(d.campo)]} · ${d.etiqueta}`, fn: () => c().insertContent({ type: 'dato', attrs: { campo: d.campo } }).run(),
   })));
@@ -97,7 +102,10 @@ export function BarraDocumento({ editor, modo = 'completo', datos, piezas = [], 
       </>}
       <Boton variante="soft" tamano="sm" onClick={dato}><Braces className="crm-ico" />Dato</Boton>
       {modo === 'completo' && <Boton variante="soft" tamano="sm" onClick={bloque}><Plus className="crm-ico" />Insertar bloque</Boton>}
-      {fondo && <Boton variante="soft" tamano="sm" title="Sombreado de esta zona" onClick={fondoZona}><PaintBucket className="crm-ico" />Fondo</Boton>}
+      {franjas && <>
+        <Boton variante="soft" tamano="sm" title="Color de las franjas: membrete, títulos de sección y banda del pie" onClick={menuFranjas}><PaintBucket className="crm-ico" />Franjas</Boton>
+        <input ref={otro} type="color" className="sr-only" tabIndex={-1} aria-label="Otro color de las franjas" value={propio ? franjas.valor : '#0284c7'} onChange={(e) => franjas.poner(e.target.value)} />
+      </>}
     </div>
   );
 }

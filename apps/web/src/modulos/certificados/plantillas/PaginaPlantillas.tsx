@@ -1,7 +1,6 @@
 import { Suspense, lazy, useState } from 'react';
-import { Link } from 'react-router-dom';
 import type { IdiomaCert, IdiomaInfoCert, TipoCert } from '@ecovita/shared';
-import { Bandera, Boton, BotonEnlace, Icono, PestanasGoo, confirmar, nf, toast } from '@/kit';
+import { Bandera, Boton, Icono, PestanasGoo, confirmar, nf, toast } from '@/kit';
 import { api } from '@/lib/api';
 import { invalidar, useConsulta } from '@/lib/consulta';
 import { CLAVE_OPC, enviar } from '../api';
@@ -39,13 +38,10 @@ export default function PaginaPlantillas() {
     catch (e) { toast('error', (e as Error).message || 'No se pudo restaurar'); }
   };
   return (
-    <div className="ck-page ck-apilado cx-page cxp-page">
-      <nav className="cx-crumb" aria-label="Ruta"><Link to="/certificados"><Icono n="scroll-text" /> Certificados</Link><Icono n="chevron-right" /><span>Plantillas</span></nav>
-      <header className="ck-header">
-        <div><h1 className="ck-title"><span className="ck-title__ico"><Icono n="layout-template" /></span> Plantillas de certificados</h1>
-          <p className="ck-sub">El diseño de la hoja y el texto de cada tipo de certificado. Cada idioma tiene su propio diseño y su juego de 6 textos.</p></div>
-        <div className="ck-actions"><BotonEnlace href="/certificados" variante="ghost" icono="arrow-left">Volver a certificados</BotonEnlace></div>
-      </header>
+    // doc-2b (Carlos, 18-dic-2026): vive en Plantillas › Certificados; el encabezado de la página lo pone Plantillas
+    <div className="cx-page cxp-page flex flex-col gap-6">
+      <header className="pl-sec__cab"><h2>Plantillas de certificados</h2>
+        <p>El diseño de la hoja y el texto de cada tipo de certificado. Cada idioma tiene su propio diseño y su juego de 6 textos.</p></header>
       <section className="ck-card cxp-guide p-6 max-sm:p-4">
         <div className="cxp-guide__zonas"><span className="ck-lbl">Cómo se arma el texto del certificado</span><Zonas ejemplo /></div>
         <div className="cxp-guide__ph"><span className="ck-lbl">Marcadores</span>

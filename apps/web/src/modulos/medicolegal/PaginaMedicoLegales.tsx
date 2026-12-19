@@ -73,7 +73,7 @@ export default function PaginaMedicoLegales() {
   const filtroExp = { ...f, page: '', per: '' };
   const err = (e: unknown) => toast('error', (e as Error).message);
   const mas = (b: HTMLElement) => abrirMenu(b, [
-    p.plantillas && { ico: 'file-text', txt: 'Plantillas', href: '/medico-legales/plantillas' }, p.plantillas && '-',
+    p.plantillas && { ico: 'file-text', txt: 'Plantillas', href: '/plantillas?pestana=legales' }, p.plantillas && '-',
     { ico: 'file-spreadsheet', txt: 'Exportar Excel (filtro actual)', fn: () => { toast('info', 'Generando el Excel del filtro actual…'); void excelDl(filtroExp, usuario?.nombreCompleto ?? '').catch(err); } },
     { ico: 'download', txt: 'Exportar CSV (filtro actual)', fn: () => void csvDl(filtroExp).catch(err) },
     { ico: 'archive', txt: 'ZIP de PDFs del filtro', fn: () => setZip({ ids: null }) },

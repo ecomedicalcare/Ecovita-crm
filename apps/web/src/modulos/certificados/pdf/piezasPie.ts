@@ -58,7 +58,7 @@ export function banda(c: PdfCert) {
 ${c.cfg.pie && i === 'es' ? h(c.cfg.pie) : `<b style="color:#1e3a8a;">${h(c.centro.nombre)}</b> &mdash; ${h(c.centro.direccion)}`}<br>${h(etq('documento_generado', i))} ${dd}/${mm}/${yy} ${hr} &mdash; ${h(etq('confidencial', i))}</td>
 <td style="text-align:right;">${h(etq('certificado', i))} ${h(c.numero)}<br>${h(etq('paciente', i))} ${h(nombre)}</td></tr></table>`;
 }
-const BANDA = 'border-top:1.5px solid #0284c7; background:#f1f5fb; padding:6px 8px 4px 8px; font-family:Arial,Helvetica,sans-serif; font-size:10px; color:#334155; line-height:1.5;';
+const BANDA = 'border-top:1.5px solid var(--fr-linea,#0284c7); background:var(--fr-fondo,#f1f5fb); padding:6px 8px 4px 8px; font-family:Arial,Helvetica,sans-serif; font-size:10px; color:#334155; line-height:1.5;';
 export const bandaSuelta = (c: PdfCert) => `<div style="${BANDA}">${banda(c)}</div>`;
 
 /** El pie de siempre: firmas, sellos y QR en una fila, el co-firmante y la banda. */

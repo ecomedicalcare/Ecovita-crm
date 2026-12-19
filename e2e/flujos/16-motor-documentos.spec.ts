@@ -53,7 +53,7 @@ async function parecido(page: Page, a: string, b: string, r: readonly [number, n
 test('doc-2: el diseño del certificado se ve en vivo y el PDF es igual a la vista previa (carta y media carta, varias hojas)', async ({ page }, info) => {
   await page.setViewportSize({ width: 1600, height: 1000 });
   await entrar(page);
-  await page.goto('/certificados/plantillas');
+  await page.goto('/plantillas?pestana=certificados');
   const previa = page.locator('iframe[title="Vista previa del certificado"]');
   await expect(previa).toHaveAttribute('data-listo', '1', { timeout: 30_000 });
 
@@ -68,13 +68,13 @@ test('doc-2: el diseño del certificado se ve en vivo y el PDF es igual a la vis
   await expect.poll(async () => (await previa.getAttribute('srcdoc')) ?? '').toContain('Prueba e2e del motor.');
   await expect.poll(async () => (await previa.getAttribute('srcdoc')) ?? '').toContain('doc-sis--signos');
   expect(await previa.getAttribute('srcdoc'), 'el diseño de siempre va sin la tabla de datos del paciente').not.toContain('doc-sis--paciente');
-  // El sombreado de una zona se pone y se quita desde su barra
+  // doc-2b: el color de las franjas (membrete, títulos de sección, banda) se cambia y vuelve al original
   await page.getByRole('tab', { name: 'Pie' }).click();
-  const fondo = page.getByRole('tabpanel', { name: 'Pie' }).getByRole('button', { name: 'Fondo' });
-  await fondo.click(); await page.getByRole('menuitem', { name: 'Azul claro' }).click();
-  await expect.poll(async () => (await previa.getAttribute('srcdoc')) ?? '').toContain('.doc-pie{background:#eff6ff');
-  await fondo.click(); await page.getByRole('menuitem', { name: 'Sin fondo' }).click();
-  await expect.poll(async () => (await previa.getAttribute('srcdoc')) ?? '').not.toContain('.doc-pie{background');
+  const franjas = page.getByRole('tabpanel', { name: 'Pie' }).getByRole('button', { name: 'Franjas' });
+  await franjas.click(); await page.getByRole('menuitem', { name: 'Verde' }).click();
+  await expect.poll(async () => (await previa.getAttribute('srcdoc')) ?? '').toContain('--fr-linea:#16a34a');
+  await franjas.click(); await page.getByRole('menuitem', { name: 'Original' }).click();
+  await expect.poll(async () => (await previa.getAttribute('srcdoc')) ?? '').not.toContain('--fr-linea:#');
   // La zona decide si se repite: la firma pasa del pie al final del cuerpo (solo la última hoja) con un toque
   await expect(page.getByRole('tabpanel', { name: 'Pie' }).getByText('Se repite abajo en cada hoja.')).toBeVisible();
   await page.getByRole('tabpanel', { name: 'Pie' }).locator('[data-pieza="firmas"]').click();

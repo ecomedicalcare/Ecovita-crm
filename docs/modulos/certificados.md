@@ -172,7 +172,7 @@ Permisos: `puede_ver/crear/editar/anular/eliminar_certificados`. Acento del mód
       hasta, día, paciente), selección con casilla indeterminada (ZIP, correo, WhatsApp, eliminar), anillo de vigencia, menús ⋮ de fila y cabecera.
 - [x] Modal Nuevo / Editar / Renovar con las 3 zonas, tipos, idioma (confirma si el cuerpo ya no es la plantilla), campos por tipo, signos,
       antropometría + IMC OMS, vigencia, empresa, co-firma, envío automático y bloqueo NO APTO con justificación.
-- [x] Detalle `/certificados/:id`, Traducir, Dashboard (Chart.js), Descarga masiva ZIP (elige estado), Plantillas `/certificados/plantillas`
+- [x] Detalle `/certificados/:id`, Traducir, Dashboard (Chart.js), Descarga masiva ZIP (elige estado), Plantillas (desde doc-2b en Plantillas › Certificados; `/certificados/plantillas` redirige)
       (guía, marcadores, B/I/U, traducir desde el español, restaurar, vista previa) y validación pública `/validar/certificado`.
 - [x] Enlaces desde Historia clínica (nuevo, PDF, abrir) y la ficha del paciente (nuevo, detalle, editar, PDF, copiar QR, ver todos) ya no abren el CRM.
 - Prueba local (datos ficticios): emitir viaje con signos e IMC → detalle → PDF → editar (actividad) → correo con PDF adjunto → traducir →

@@ -94,7 +94,7 @@ export function Asistente({ inicial, op, cerrar, alPendiente }: { inicial: Pac |
               <span className="dlg-tpl__ico"><Icono n="file-signature" /></span><b>{t.nombre}</b><small>{t.desc}</small>
               <span className="dlg-tpl__tags">{sug.has(t.id) && <em className="dlg-tag dlg-tag--sug"><Icono n="sparkles" /> Sugerido</em>}
                 {t.lectura && <em className="dlg-tag"><Icono n="book-open" /> Lectura guiada</em>}{t.puntos > 0 && <em className="dlg-tag"><Icono n="list-checks" /> {t.puntos} {t.puntos === 1 ? 'punto' : 'puntos'}</em>}</span></button>)
-              : <div className="dlg-nv__vacio"><Icono n="file-text" /><span>No hay plantillas activas.{op.perm.plantillas && <> <a href="/medico-legales/plantillas">Crear una</a></>}</span></div>}
+              : <div className="dlg-nv__vacio"><Icono n="file-text" /><span>No hay plantillas activas.{op.perm.plantillas && <> <a href="/plantillas?pestana=legales">Crear una</a></>}</span></div>}
           </div>
           <label className="ck-field"><span className="ck-label">Médico que realiza el procedimiento</span>
             <select className="ck-select" value={med} onChange={(e) => setMed(e.target.value)}><option value="">— Seleccionar médico —</option>

@@ -93,8 +93,13 @@ export const paginaSchema = z.object({
   colorTitulos: color,
   marco: z.enum(['ninguno', 'fino', 'doble']),
   fondo: color.optional(),
-  /** doc-2: sombreado de cada zona (sin él, la zona va sin fondo). */
+  /** doc-2: sombreado de cada zona. Ya no se ofrece (doc-2b: lo reemplazan las franjas); se acepta por lo guardado. */
   fondos: z.object({ encabezado: color.optional(), cuerpo: color.optional(), pie: color.optional() }).strict().optional(),
+  /**
+   * doc-2b (Carlos, 18-dic-2026): color de las franjas del diseño (membrete, títulos de sección como «Signos vitales»,
+   * banda del pie). Es el color de la línea; el fondo se saca de él. Sin valor: el azul de siempre; «ninguna»: sin fondo.
+   */
+  franjas: z.union([z.literal('ninguna'), color]).optional(),
 }).strict();
 export type PaginaDoc = z.infer<typeof paginaSchema>;
 

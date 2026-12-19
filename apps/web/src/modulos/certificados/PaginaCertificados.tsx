@@ -66,10 +66,10 @@ export default function PaginaCertificados() {
           { ico: 'chart-column', txt: 'Dashboard', fn: abrirDashboard },
           { ico: 'sheet', txt: 'Exportar CSV del filtro', fn: csv },
           { ico: 'package', txt: 'Descarga masiva ZIP…', fn: () => abrirZip(null) },
-          p.editar && { ico: 'layout-template', txt: 'Plantillas de texto', href: '/certificados/plantillas' },
+          p.editar && { ico: 'layout-template', txt: 'Plantillas', href: '/plantillas?pestana=certificados' },
           p.eliminar && '-',
           p.eliminar && { ico: 'trash-2', txt: 'Eliminar los de esta página…', danger: true, fn: borrarPagina }]}>
-          {p.editar && <BotonEnlace href="/certificados/plantillas" variante="ghost" icono="layout-template">Plantillas</BotonEnlace>}
+          {p.editar && <BotonEnlace href="/plantillas?pestana=certificados" variante="ghost" icono="layout-template">Plantillas</BotonEnlace>}
           {p.crear && <Boton variante="primary" icono="plus" onClick={() => abrirCert({ modo: 'nuevo' })}>Nuevo certificado</Boton>}
         </AccionesCabecera>
       </header>

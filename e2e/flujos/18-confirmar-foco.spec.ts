@@ -4,7 +4,7 @@ import { entrar } from './api';
 test('confirmar no le quita el foco a un campo elegido mientras se cierra', async ({ page }) => {
   await page.setViewportSize({ width: 1600, height: 1000 });
   await entrar(page);
-  await page.goto('/certificados/plantillas');
+  await page.goto('/plantillas?pestana=certificados');
   await expect(page.locator('iframe[title="Vista previa del certificado"]')).toHaveAttribute('data-listo', '1', { timeout: 30_000 });
   await page.getByRole('button', { name: 'Diseño de siempre' }).click();
   await page.getByRole('button', { name: 'Volver al diseño de siempre' }).click();

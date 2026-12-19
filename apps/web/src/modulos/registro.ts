@@ -141,13 +141,6 @@ export const MODULOS: Modulo[] = [
     Pagina: cargar(() => import('./evaluaciones/PaginaEvaluaciones'), 'default'),
   },
   {
-    // Plantillas de texto por tipo e idioma
-    clave: 'certificados',
-    ruta: '/certificados/plantillas',
-    permiso: 'puede_editar_certificados',
-    Pagina: cargar(() => import('./certificados/plantillas/PaginaPlantillas'), 'default'),
-  },
-  {
     // Detalle de un certificado (modo ver)
     clave: 'certificados',
     ruta: '/certificados/:id',
@@ -168,13 +161,6 @@ export const MODULOS: Modulo[] = [
     permiso: 'puede_ver_documentos_legales',
     datos: conApi(() => import('./medicolegal/api'), (ml) => { precargar(ml.CLAVE_OPC, ml.opciones); precargar(ml.claveStats('6m'), () => ml.stats(ml.claveStats('6m'))); }),
     Pagina: cargar(() => import('./medicolegal/PaginaMedicoLegales'), 'default'),
-  },
-  {
-    // Plantillas de documentos legales
-    clave: 'documentos_legales',
-    ruta: '/medico-legales/plantillas',
-    permiso: 'puede_gestionar_plantillas_doc',
-    Pagina: cargar(() => import('./medicolegal/plantillas/PaginaPlantillasDl'), 'default'),
   },
   {
     // Ver y firmar: nuevo con ?paciente=&plantilla= o uno existente /medico-legales/:id
