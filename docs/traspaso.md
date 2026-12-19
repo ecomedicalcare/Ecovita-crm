@@ -210,7 +210,7 @@ tokens releídos) gasta mucho más que el trabajo nuevo. Reglas:
 
 ## 6. Dónde quedamos (19-dic-2026)
 
-> **doc-4b · Diseño de la hoja de los médico-legales (19-dic, en PR; Carlos aprobó A–E).** El selector «Documento» de
+> **doc-4b · Diseño de la hoja de los médico-legales (19-dic, fusionado #487; Carlos aprobó A–E).** El selector «Documento» de
 > Plantillas › Diseño de la hoja suma **Legales** (`puede_gestionar_plantillas_doc` + ver legales). Piezas: membrete,
 > título, aviso de anulado/revocado, fichas, texto, declaración, otorga, firmas, verificación, legal y pie
 > (`medicolegal/pdf/hoja.ts` → `piezasDl`; la hoja de siempre sale idéntica, comprobado byte a byte). Con diseño, el
