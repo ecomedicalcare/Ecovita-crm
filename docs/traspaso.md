@@ -210,7 +210,13 @@ tokens releídos) gasta mucho más que el trabajo nuevo. Reglas:
 
 ## 6. Dónde quedamos (19-dic-2026)
 
-> **pacs-e1 · envío completo de imágenes (19-dic, Carlos: «Si aprobados»; PR abierto, espera «Aprobar y subir»).** En
+> **Plan Tailwind por módulo (19-dic, Carlos: «solo la regla»).** Se comprobó que el CSS viejo no bajaba al pasar por
+> cada módulo (`css-tope` solo impide crecer; 99 hojas y ≈ 8 050 líneas en `modulos/`). Regla nueva en `CLAUDE.md`:
+> toda ronda que toque las pantallas de un módulo pasa su CSS a Tailwind y `css-tope` baja. Plan
+> `docs/plan-tailwind-modulos.md` (twm-pacs-a … twm-chicos, con ajuste de diseño y los agentes de estilo de su §5),
+> **aprobado** («Aprobar y subir», #493). Sigue **twm-pacs-a** en un chat nuevo. Sin revisión nueva en el CI.
+>
+> **pacs-e1 · envío completo de imágenes (19-dic, Carlos: «Si aprobados» y «Aprobar y subir»; fusionado #492).** En
 > «Enviar al paciente», «Imágenes que acompañan el informe» (`Alternar`): Collages (todos marcados) / Todas las imágenes
 > (originales JPG/PNG, miniatura y casilla) / Solo el informe; peso antes de enviar, tope único de **20 MB** por correo
 > (`MAX_MB_ENVIO_PACS`): si pasa, la API responde 413 y la web pide «Mandarlas por el enlace seguro» (nada se corta
