@@ -131,6 +131,9 @@ export function Modal({
               e.preventDefault();
               const p = previo.current;
               previo.current = null;
+              // Solo si nadie tomó el foco mientras se cerraba (CI de doc-3): si el usuario ya pasó a un campo, se queda ahí
+              const a = document.activeElement;
+              if (a && a !== document.body && !hoja.current?.contains(a)) return;
               if (p?.isConnected) p.focus({ preventScroll: true });
             }}
           >
