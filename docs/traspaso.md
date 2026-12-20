@@ -210,6 +210,12 @@ tokens releídos) gasta mucho más que el trabajo nuevo. Reglas:
 
 ## 6. Dónde quedamos (19-dic-2026)
 
+> **Documentos de base (20-dic, pedido de Carlos con la guía «Los 8 documentos…»).** `AGENTS.md` en la raíz y
+> `docs/PRD.md`, `DESIGN_SYSTEM`, `ARCHITECTURE`, `DATABASE`, `SECURITY`, `CODE_STYLE`, `TESTING`, `UX_FLOWS`, `API`,
+> `DECISIONS`, `ROADMAP`, `DEPLOYMENT` y `CHANGELOG`, hechos desde lo que ya existía; análisis y lo que falta reforzar en
+> `docs/base-documentos.md`; todo junto en `docs/base/ecognia-documentos-base.pdf`. Al cerrar cada ronda: entrada en
+> `CHANGELOG.md` y decisión nueva en `DECISIONS.md`.
+>
 > **twm-pacs-a · PACS parte A a Tailwind (19-dic, Carlos: «Aprobar lo recomendado» y «Aprobar y subir»; #494).**
 > Bandeja, estudio, visor, envío y portal en Tailwind + kit. Se borraron 6 hojas (CSS 14 992 → 14 625 líneas); nota del
 > perfeccionador ≈86 → 92. Arreglos de paso: «enviando» del envío, CSV repetido y el menú ⋯ del kit, que no se cerraba

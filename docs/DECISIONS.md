@@ -1,0 +1,63 @@
+# Decisiones · Lo que ya se decidió
+
+> Para no discutir lo mismo cada semana, ni con la IA. Todas son de Carlos; la regla completa está en `CLAUDE.md` o en
+> el documento que se cita. Las de cada módulo están en su ficha (`docs/modulos/<clave>.md`).
+
+## 001 · PostgreSQL en lugar de MySQL · nov-2026
+- Elegimos: PostgreSQL 16 con esquemas por área (`docs/postgres/plan.md`).
+- Descartamos: seguir con el MySQL del CRM (sin esquemas ni transacciones fiables).
+- Cuesta: copiar los datos y mantener la lectura del MySQL solo para /migracion.
+
+## 002 · Ecognia no se relaciona con el CRM PHP · 7-dic-2026
+- Elegimos: lo que falte se diseña desde cero aquí; el PHP no es referencia de nada.
+- Descartamos: portar funciones, diseño o impresos del PHP.
+- Cuesta: diseñar y aprobar cada cosa de nuevo.
+
+## 003 · Ecognia limpio · 9-dic-2026
+- Elegimos: del CRM viejo solo la ficha de cada paciente; ninguna conexión con él (`plan-ecognia-limpio.md`).
+- Cuesta: el historial viejo queda fuera; vaciado de producción solo con respaldo y confirmación escrita.
+
+## 004 · Tailwind v4 + shadcn/ui y un solo kit · 1-dic-2026
+- Elegimos: tokens en `estilos/tokens*.css`, piezas del kit, cero CSS nuevo en módulos (`plan-css-propio.md`).
+- Descartamos: CSS propio por módulo.
+
+## 005 · Tailwind al pasar por un módulo · 19-dic-2026
+- Elegimos: cada ronda migra el CSS viejo de lo que toca; rondas twm-* para el resto (`plan-tailwind-modulos.md`).
+- Descartamos: una revisión automática nueva en el CI («solo la regla»).
+
+## 006 · Interfaz por módulo en fases M0–M7 · 9-dic-2026
+- Elegimos: `plan-ui-por-modulo.md` manda en el orden; un PR por módulo.
+
+## 007 · Identidad Ecognia · 8-dic-2026
+- Elegimos: paleta Ecognia por defecto, letra del sistema, red neuronal como símbolo, sin «ECOMEDICC» ni ECG
+  (`marca-ecognia.md`).
+
+## 008 · Gráficas con Chart.js y vista 2D · 3D · 28-nov y 11-dic-2026
+- Elegimos: Chart.js por `kit/graficas`; barras y calor con `Alternar` 2D·3D y burbuja. Descartamos: Recharts.
+
+## 009 · Espaciado 8/16/24 y guardian · 10-dic-2026
+- Elegimos: `reglas-espaciado.md`; `guardian-espaciado` antes de cerrar cada ronda de interfaz.
+
+## 010 · Login propio con JWT · nov-2026
+- Elegimos: access en memoria + refresh rotativo en cookie httpOnly; hashes compatibles con PHP.
+- Descartamos: servicios de login de terceros como base (Google/Microsoft solo como opción, login-3).
+
+## 011 · Sin servicios de terceros para la cédula · 8-dic-2026
+- Elegimos: solo convenio con la JCE (`plan-jce.md`). Descartamos: APIs que venden consultas (Ley 172-13).
+
+## 012 · Un informe clínico no se entrega sin factura cobrada o cubierta · 7-dic-2026
+- `plan-finanzas.md` (fin-13).
+
+## 013 · Lo firmado queda fijo (PACS) · 19-dic-2026
+- Elegimos: versiones inmutables con QR por versión, lado marcado y bitácora (pacs-m1, D1–D8).
+
+## 014 · Envío completo de imágenes con tope de 20 MB · 19-dic-2026
+- Elegimos: collages, todas o solo el informe; si pasa de 20 MB, enlace seguro; DICOM nunca adjunto (pacs-e1).
+
+## 015 · Máximo 300 líneas por archivo · nov-2026
+- Elegimos: dividir por responsabilidad; `limite-lineas` en el CI.
+
+## Qué falta por reforzar
+1. Las decisiones estaban repartidas en `CLAUDE.md`, el traspaso (más de 1 400 líneas) y 94 documentos: este archivo
+   las junta, pero **las de cada módulo** siguen solo en su ficha. Agregar aquí cada decisión nueva al aprobarla.
+2. Algunas fechas son aproximadas («nov-2026»); confirmarlas con el historial de git si se necesitan exactas.

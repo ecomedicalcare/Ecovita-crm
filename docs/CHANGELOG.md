@@ -1,0 +1,33 @@
+# Cambios · Qué hay de nuevo
+
+> La IA lo lee para saber qué cambió desde la última vez. Una entrada por día de fusiones a `main` (el PR completo está
+> en GitHub). Empieza el 13-dic-2026; lo anterior está en `docs/traspaso.md` §6 y en el historial de git.
+
+## 20-dic-2026
+- Nuevo: los 14 documentos de base (`AGENTS.md`, `docs/PRD.md` … `docs/CHANGELOG.md`) y su análisis
+  (`docs/base-documentos.md`).
+
+## 19-dic-2026
+- Nuevo: plan Tailwind por módulo y regla de migrar al pasar (#493).
+- Nuevo: PACS envío completo de imágenes: collages, todas o solo el informe, tope de 20 MB y enlace seguro (#492).
+- Nuevo: PACS lo firmado queda fijo: lado, bloqueo, QR por versión, PDF marcado (#491).
+- Cambiado: 24 px entre las secciones de la página (#490); doc-cierre (#489); diseño de la hoja de médico-legales,
+  informe PACS y evaluación (#486–#488).
+
+## 18-dic-2026
+- Nuevo: motor de documentos por bloques y certificados con él (#476, #477); recetas y órdenes con el motor (#485).
+- Nuevo: correos al paciente editables en Plantillas › Correos (#478–#480).
+- Nuevo: validación pública `/validar/:codigo`, ticket de acceso de la visita y portal del paciente (#481–#483).
+
+## 17-dic-2026
+- Nuevo: red neuronal en la reserva (#475); cierre de Nómina y honorarios (#466–#472).
+- Arreglado: el autollenado del navegador ya no sombrea los campos (#474).
+
+## 13–16-dic-2026
+- Nuevo: Nómina completa (conceptos, préstamos, quincenas, banco, declaraciones, regalía, vacaciones, salidas), Ponche
+  (horarios, geocerca, kiosco con PIN) y reserva en línea v2 con consentimiento Ley 172-13.
+- Nuevo: agentes de funcionalidad (probador-botones, auditor-contratos, reparador-funciones, escritor-pruebas-modulo).
+
+## Qué falta por reforzar
+1. **No hay versiones** (v1.0, v1.1…): se publica por PR. Si se vende como SaaS, conviene numerar versiones.
+2. Agregar la entrada del día en cada PR que se fusiona (puede hacerlo la IA al cerrar la ronda junto con el traspaso).
