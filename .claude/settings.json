@@ -17,6 +17,24 @@
         "source": "github",
         "repo": "hookdeck/webhook-skills"
       }
+    },
+    "ponytail": {
+      "source": {
+        "source": "github",
+        "repo": "DietrichGebert/ponytail"
+      }
+    },
+    "obsidian-skills": {
+      "source": {
+        "source": "github",
+        "repo": "obsidianmd/obsidian-skills"
+      }
+    },
+    "ui-ux-pro-max-skill": {
+      "source": {
+        "source": "github",
+        "repo": "nextlevelbuilder/ui-ux-pro-max-skill"
+      }
     }
   },
   "enabledPlugins": {
@@ -43,7 +61,10 @@
     "paypal-webhooks@webhook-skills": true,
     "github-webhooks@webhook-skills": true,
     "google-workspace-webhooks@webhook-skills": true,
-    "calendly-webhooks@webhook-skills": true
+    "calendly-webhooks@webhook-skills": true,
+    "ponytail@ponytail": true,
+    "obsidian@obsidian-skills": true,
+    "ui-ux-pro-max@ui-ux-pro-max-skill": true
   },
   "hooks": {
     "SessionStart": [
