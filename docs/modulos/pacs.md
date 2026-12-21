@@ -317,3 +317,17 @@ Pestañas `PestanasGoo`, tabla `.ck-lista` + `.ck-filas`, pulso `ck-pulse`, moda
 - Arreglo de paso: las hojas de Quill se cargan en la capa `base` (`estilos/quill.css`); sin capa le ganaban a las
   utilidades y la barra del editor quedaba gris oscuro en el tema oscuro (también en Notas y Médico-legales).
 - `auditar-kit`: PACS al 100 % (sin el ⚠ «Oscuro»). e2e de PACS (22, 24 y 25) en verde.
+
+## inf-1 · Campos y hoja única: la base (Carlos, 21-dic-2026, plan `docs/plan-informe-pacs.md`)
+
+- `packages/shared/src/pacs/unidades.ts`: unidades por magnitud (mm, cm, ml, cc, cm/s, m/s, s, ms, %, °, lpm),
+  conversión dentro de la misma magnitud (mm ↔ cm) y volumen de elipsoide (× 0,523, en ml).
+- `campos.ts`: los 5 tipos de campo (lista con opción por defecto y «escribir otro», número con unidades permitidas y
+  rango, medida 3D con volumen, texto corto y dato del estudio) validados con Zod; texto visible, llenado, fuera de
+  rango y cambio de unidad que convierte lo escrito.
+- `hoja.ts`: campos dentro del HTML (`<span data-campo>`), resumen por sección (pendientes, obligatorios vacíos, fuera
+  de rango), datos del estudio y la hoja única ↔ 4 secciones (`unirHoja` / `separarHoja`) sin perder nada.
+- API: `htmlSeguro` deja pasar solo campos con JSON válido; **al firmar, los campos pasan a texto normal** y la versión
+  firmada queda fija. Sin migración: el informe sigue guardado en sus 4 secciones.
+- Pruebas: `packages/shared/test/pacs-campos.test.ts` (14) y `apps/api/test/inf-1-campos-html.test.ts` (3).
+- Sigue **inf-2**: la hoja única en la pantalla del informe (TipTap, títulos fijos, barra completa, índice y Tab).

@@ -1,6 +1,6 @@
 import { exigirCobro, ordenDe } from '../../clinico/barrera';
 import { randomBytes } from 'node:crypto';
-import { ladoDiscrepa, type EstadoInformePacs, type RespGuardarInformePacs } from '@ecovita/shared';
+import { aplanarCampos, ladoDiscrepa, type EstadoInformePacs, type RespGuardarInformePacs } from '@ecovita/shared';
 import { ej, fechaTexto, tx, uno } from '@/lib/pg';
 import type { Peticion } from '../../acceso/registro';
 import { err, exigir, id, log, puede, s, texto, type Entrada, type Quien } from '../comun';
@@ -21,7 +21,9 @@ const P = 'puede_informar_pacs';
 export async function guardarInforme(q: Quien, i: Entrada, p: Peticion): Promise<RespGuardarInformePacs> {
   exigir(puede(q, P), 'No tienes permiso para informar estudios.');
   const estudioId = id(i.estudio_id), firmante = id(i.medico_firmante_id) || null, plantilla = id(i.plantilla_id) || null, fin = i.finalizar === true || i.finalizar === 1 || i.finalizar === '1';
-  const t = { tecnica: htmlSeguro(i.tecnica), hallazgos: htmlSeguro(i.hallazgos), conclusion: htmlSeguro(i.conclusion), recomendaciones: htmlSeguro(i.recomendaciones) };
+  // inf-1 (plan-informe-pacs §A3): al firmar, los campos pasan a texto normal y la versión firmada queda fija.
+  const limpio = (v: unknown) => (fin ? aplanarCampos(htmlSeguro(v)) : htmlSeguro(v));
+  const t = { tecnica: limpio(i.tecnica), hallazgos: limpio(i.hallazgos), conclusion: limpio(i.conclusion), recomendaciones: limpio(i.recomendaciones) };
   if (!estudioId) throw err('ID de estudio requerido.');
   if (fin && !tieneTexto(t.hallazgos)) throw err('Los hallazgos son obligatorios para finalizar el informe.');
   if (fin && !tieneTexto(t.conclusion)) throw err('La impresión diagnóstica es obligatoria para finalizar el informe.');

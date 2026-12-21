@@ -4,6 +4,8 @@
 > en GitHub). Empieza el 13-dic-2026; lo anterior está en `docs/traspaso.md` §6 y en el historial de git.
 
 ## 21-dic-2026
+- Nuevo: base de los campos del informe de PACS (unidades mm/cm, volumen, hoja única ↔ 4 secciones; al firmar los
+  campos quedan como texto) (inf-1).
 - Cambiado: PACS parte B en Tailwind (informe, plantillas, nuevo estudio, historia, IA, collage); subida a 280 ms;
   Quill en la capa base (#497).
 
