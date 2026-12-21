@@ -9,7 +9,7 @@ import { Numero } from '../informe/Numero';
 export function TituloVista({ node }: ReactNodeViewProps) {
   const i = SECCIONES_INFORME.findIndex((s) => s.k === node.attrs.seccion), s = SECCIONES_INFORME[i];
   return (
-    <NodeViewWrapper as="h2" contentEditable={false} data-titulo={s?.k} className="mt-6 mb-2 flex scroll-mt-24 items-center gap-2 border-b pb-2 text-sm font-bold tracking-wide uppercase select-none first:mt-0">
+    <NodeViewWrapper as="h2" contentEditable={false} data-titulo={s?.k} className="mt-6 mb-2 flex scroll-mt-24 items-center gap-2 border-b pb-2 text-sm font-bold tracking-wide uppercase select-none">
       <Numero n={i + 1} />{s?.t}
       {s?.req ? <span data-req aria-label="obligatoria">*</span> : <span className="ml-auto text-xs font-normal tracking-normal normal-case opacity-60">opcional</span>}
     </NodeViewWrapper>
