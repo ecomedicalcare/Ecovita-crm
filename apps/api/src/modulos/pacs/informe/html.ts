@@ -1,10 +1,16 @@
 import sanitizeHtml from 'sanitize-html';
+import { leerCampo } from '@ecovita/shared';
 
 /**
  * HTML seguro del informe (pacs_html_seguro del CRM, lista blanca). Lo usan el informe, sus versiones, las plantillas
  * y la IA. Las etiquetas no permitidas conservan su texto (los bloques pasan a <p>); el texto sin etiquetas (informes
  * antiguos) se escapa y sus saltos de línea pasan a <br>. Celdas: bordes, alto, ancho y alineación del cuadro.
+ * inf-1: los campos para llenar (`<span data-campo>`) pasan solo si su JSON cumple `campoSchema`; si no, queda el texto.
  */
+const campoValido: sanitizeHtml.Transformer = (tagName, attribs) => {
+  if (attribs['data-campo'] !== undefined && !leerCampo(attribs['data-campo'])) { const { ['data-campo']: _x, ...resto } = attribs; return { tagName, attribs: resto }; }
+  return { tagName, attribs };
+};
 const TAGS = ['p', 'br', 'strong', 'b', 'em', 'i', 'u', 's', 'strike', 'sub', 'sup', 'ul', 'ol', 'li', 'blockquote', 'span', 'table', 'thead', 'tbody',
   'tr', 'td', 'th', 'h1', 'h2', 'h3', 'h4', 'pre', 'code', 'hr', 'colgroup', 'col'];
 const SIMPLE = /^(?!.*(url|expression|javascript|@import))[#a-zA-Z0-9 .,%()-]{1,60}$/i;
@@ -24,10 +30,10 @@ export function htmlSeguro(v: unknown): string {
   if (!h.includes('<')) return escapar(h).replace(/\r?\n/g, '<br />\n');
   return sanitizeHtml(h.replace(/<span[^>]*class="[^"]*\bql-ui\b[^"]*"[^>]*>[\s\S]*?<\/span>/g, ''), {
     allowedTags: TAGS,
-    allowedAttributes: { '*': ['class', 'style'], li: ['class', 'style', 'data-list'], td: ATR_CELDA, th: ATR_CELDA, tr: ATR_CELDA, table: ['class', 'style'], col: ['width'] },
+    allowedAttributes: { '*': ['class', 'style'], span: ['class', 'style', 'data-campo'], li: ['class', 'style', 'data-list'], td: ATR_CELDA, th: ATR_CELDA, tr: ATR_CELDA, table: ['class', 'style'], col: ['width'] },
     allowedClasses: { '*': ['ql-*'] },
     allowedStyles: { '*': BASE, td: CELDA, th: CELDA, tr: CELDA, table: CELDA },
-    transformTags: Object.fromEntries(['div', 'section', 'article', 'header', 'footer', 'address'].map((t) => [t, 'p'])),
+    transformTags: { ...Object.fromEntries(['div', 'section', 'article', 'header', 'footer', 'address'].map((t) => [t, 'p'])), span: campoValido },
     disallowedTagsMode: 'discard',
     nonTextTags: ['script', 'style', 'iframe', 'object', 'embed', 'svg', 'math', 'form', 'input', 'button', 'textarea', 'select', 'noscript', 'template', 'link', 'meta', 'img', 'video', 'audio', 'canvas', 'temporary'],
   }).replace(/\sdata-list="(?!bullet"|ordered"|checked"|unchecked")[^"]*"/g, '')
