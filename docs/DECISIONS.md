@@ -57,6 +57,10 @@
 ## 015 · Máximo 300 líneas por archivo · nov-2026
 - Elegimos: dividir por responsabilidad; `limite-lineas` en el CI.
 
+## 016 · Hojas de librerías en la capa base · 21-dic-2026
+- Elegimos: el CSS de librerías (Quill) entra con `@import … layer(base)` para que las utilidades y el tema del kit
+  le ganen; sin capa, cualquier hoja externa gana a todo Tailwind (twm-pacs-b).
+
 ## Qué falta por reforzar
 1. Las decisiones estaban repartidas en `CLAUDE.md`, el traspaso (más de 1 400 líneas) y 94 documentos: este archivo
    las junta, pero **las de cada módulo** siguen solo en su ficha. Agregar aquí cada decisión nueva al aprobarla.

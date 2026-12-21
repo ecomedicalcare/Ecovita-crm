@@ -29,10 +29,10 @@ export function PanelCuadro({ q, r, onCerrar }: P) {
   };
   return (
     <Modal abierto onCerrar={onCerrar} titulo="Insertar cuadro" icono="table" tamano="sm" pie={<><Boton variante="ghost" onClick={onCerrar}>Cancelar</Boton><Boton icono="plus" onClick={insertar}>Insertar</Boton></>}>
-      <div className="px-qx-form">
+      <div className="grid grid-cols-2 items-end gap-4 max-xs:grid-cols-1 [&>.ck-switch]:col-span-full">
         <label className="ck-field"><span className="ck-lbl">Filas</span><input className="ck-input" type="number" min={1} max={20} value={p.filas} onChange={(e) => cambia({ filas: lim(+e.target.value, 1, 20) })} /></label>
         <label className="ck-field"><span className="ck-lbl">Columnas</span><input className="ck-input" type="number" min={1} max={10} value={p.cols} onChange={(e) => cambia({ cols: lim(+e.target.value, 1, 10) })} /></label>
-        <div className="ck-field px-qx-ancho"><span className="ck-lbl">Ancho</span><Fichas etiqueta="Ancho del cuadro" valor={p.ancho} onCambiar={(v) => cambia({ ancho: v })}
+        <div className="ck-field col-span-full"><span className="ck-lbl">Ancho</span><Fichas etiqueta="Ancho del cuadro" valor={p.ancho} onCambiar={(v) => cambia({ ancho: v })}
           opciones={[['100', '100 %'], ['75', '75 %'], ['50', '50 %'], ['auto', 'Auto']]} /></div>
         <div className="ck-field"><span className="ck-lbl">Posición</span><Alternar etiqueta="Posición del cuadro" valor={p.pos} onCambiar={(v) => cambia({ pos: v })}
           opciones={[{ valor: 'izq', etiqueta: 'Izquierda' }, { valor: 'centro', etiqueta: 'Centro' }, { valor: 'der', etiqueta: 'Derecha' }]} /></div>
@@ -58,7 +58,7 @@ export function PanelEspaciado({ q, r, onCerrar }: P) {
     <div className="ck-field"><span className="ck-lbl">{t}</span><Fichas etiqueta={t} valor={v[f]} onCambiar={(x) => poner(f, x)} opciones={vals.map((x) => [x, et(x)])} /></div>);
   return (
     <Modal abierto onCerrar={onCerrar} titulo="Interlineado y espaciado" icono="text" tamano="sm" pie={<><Boton variante="ghost" icono="eraser" onClick={quitar}>Quitar</Boton><Boton onClick={onCerrar}>Listo</Boton></>}>
-      <div className="px-qx-form px-qx-form--1">
+      <div className="grid items-end gap-4">
         {grupo('Interlineado', 'interlineado', INTERLINEADOS, coma)}
         {grupo('Espacio antes del párrafo', 'espacio-antes', ESPACIOS, pt)}
         {grupo('Espacio después del párrafo', 'espacio-despues', ESPACIOS, pt)}

@@ -1,15 +1,18 @@
 import { useEffect, useRef, useState } from 'react';
-import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom';
-import { MODALIDADES_PACS, SECCIONES_INFORME, type ModalidadPacs, type SeccionInforme, type TextosInforme } from '@ecovita/shared';
-import { Boton, Icono, confirmar, toast } from '@/kit';
+import { useNavigate, useParams, useSearchParams } from 'react-router-dom';
+import { MODALIDADES_PACS, MODALIDAD_PACS, SECCIONES_INFORME, type ModalidadPacs, type SeccionInforme, type TextosInforme } from '@ecovita/shared';
+import { Boton, BotonEnlace, Vacio, confirmar, toast } from '@/kit';
+import { Skeleton } from '@/components/ui/skeleton';
+import { BarraAcciones, Tecla } from '../../comun/BarraAcciones';
+import { CabeceraEstudio, Migas } from '../../comun/Bloques';
+import { SECCION, SECCION_T } from '../../comun/clases';
+import { sigla } from '../../comun/piezas';
+import { Numero } from '../../informe/Numero';
 import { useConsulta } from '@/lib/consulta';
 import * as api from '../../api';
 import { EditorPacs, type EditorPacsRef } from '../../editor/EditorPacs';
 import { VistaPrevia } from '../../informe/VistaPrevia';
 import { Meta, type MetaPl } from './Meta';
-import '../../pacs.css';
-import '../../informe/informe.css';
-import '../plantillas.css';
 
 /**
  * Crear, editar o duplicar una plantilla (el modal del CRM, ahora una página como el informe): datos a la vista y las 4
@@ -23,9 +26,10 @@ export default function PaginaEditorPlantilla() {
   const { datos: op } = useConsulta(api.CLAVE_OPC, api.opciones);
   const { datos: d, error: err } = useConsulta(api.CLAVE_PLANTILLAS, api.plantillas, { mantener: true });
   const id = Number(pid) || 0, dup = Number(sp.get('dup')) || 0, base = d?.plantillas.find((p) => p.id === (id || dup));
-  if (err) return <div className="ck-page"><div className="ck-empty ck-empty--err"><div className="ck-empty__t">No se pudo abrir la plantilla</div><div className="ck-empty__s">{String(err)}</div></div></div>;
-  if (!d || !op) return <div className="ck-page"><div className="eco-esqueleto" aria-busy="true"><i /><i /><i /></div></div>;
-  if (id && !base) return <div className="ck-page"><div className="ck-empty"><div className="ck-empty__t">La plantilla ya no existe</div><Link className="ck-btn ck-btn--ghost" to={api.rutas.plantillas}>Volver a Plantillas</Link></div></div>;
+  if (err) return <div className="ck-page"><Vacio error icono="circle-x" titulo="No se pudo abrir la plantilla" detalle={String(err)} /></div>;
+  if (!d || !op) return <div className="ck-page ck-apilado" aria-busy="true"><Skeleton className="h-8 w-48" /><Skeleton className="h-32" /><Skeleton className="h-96" /></div>;
+  if (id && !base) return <div className="ck-page"><Vacio icono="layout-template" titulo="La plantilla ya no existe"
+    extra={<BotonEnlace variante="ghost" icono="arrow-left" href={api.rutas.plantillas}>Volver a Plantillas</BotonEnlace>} /></div>;
   const m0 = (sp.get('modalidad') ?? '').toUpperCase();
   const meta: MetaPl = base ? { nombre: dup ? `${base.nombre} (copia)`.slice(0, 120) : base.nombre, modalidad: base.modalidad as ModalidadPacs, tipo: base.tipo, manual: false,
     clasificacion: base.clasificacion, activa: dup ? true : base.activa }
@@ -58,29 +62,26 @@ function Editor({ id, dup, meta0, textos0, tipos, salir }: { id: number; dup: bo
     return () => { document.removeEventListener('keydown', k); window.removeEventListener('beforeunload', fuera); };
   }, [sucio]);
   const titulo = !id && !dup ? 'Nueva plantilla' : dup ? 'Duplicar plantilla' : 'Editar plantilla';
+  const mod = MODALIDAD_PACS[m.modalidad];
   return (
-    <div className="ck-page ck-apilado px-page px-infpage pxp-edpage">
-      <nav className="px-crumb" aria-label="Ruta"><Link to={api.rutas.lista}><Icono n="monitor" /> PACS</Link><Icono n="chevron-right" /><Link to={api.rutas.plantillasDe(m.modalidad)}>Plantillas de informe</Link>
-        <Icono n="chevron-right" /><span>{titulo}</span></nav>
-      <header className="ck-header"><div><h1 className="ck-title"><span className="ck-title__ico"><Icono n={!id && !dup ? 'file-plus-2' : dup ? 'copy' : 'pencil'} /></span> {titulo}</h1>
-        <p className="ck-sub">{dup ? 'Se crea una plantilla nueva a partir de la elegida; la original no cambia.' : id ? 'Los cambios se aplican a los informes que se redacten desde ahora; los ya escritos no cambian.' : 'Texto base para redactar informes más rápido.'}</p></div></header>
+    <div className="ck-page ck-apilado">
+      <Migas tramos={[{ t: 'PACS', a: api.rutas.lista, icono: 'monitor' }, { t: 'Plantillas de informe', a: api.rutas.plantillasDe(m.modalidad) }, { t: titulo }]} />
+      <CabeceraEstudio icono={mod.ico} sigla={sigla(m.modalidad)} numero={id && !dup ? `Plantilla ${id}` : 'Plantilla nueva'} titulo={titulo}
+        datos={<span>{dup ? 'Se crea una plantilla nueva a partir de la elegida; la original no cambia.' : id ? 'Los cambios se aplican a los informes que se redacten desde ahora; los ya escritos no cambian.' : 'Texto base para redactar informes más rápido.'}</span>} />
       <Meta m={m} set={set} tipos={tipos[m.modalidad] ?? []} error={error} />
       {SECCIONES_INFORME.map((s, n) => (
-        <section key={s.k} className="ck-card px-sec px-qsec">
-          <h2 className="px-sec__t"><span className="px-num">{n + 1}</span> {s.t} base {s.k === 'recomendaciones' && <span className="ck-muted px-opt">opcional</span>}</h2>
+        <section key={s.k} className={SECCION}>
+          <h2 className={SECCION_T}><Numero n={n + 1} /> {s.t} base {s.k === 'recomendaciones' && <span className="text-xs font-normal text-muted-foreground">opcional</span>}</h2>
           <EditorPacs ref={(r) => { ed.current[s.k] = r; }} inicial={textos0?.[s.k] ?? ''} etiqueta={`${s.t} base`} alCambiar={() => setSucio(true)} placeholder={PH[s.k]}
             alto={s.k === 'hallazgos' ? 'lg' : s.k === 'conclusion' ? 'md' : 'sm'} />
         </section>
       ))}
-      <div className="px-bar ck-barra-fija" role="region" aria-label="Acciones de la plantilla">
-        <div className="px-bar__info" aria-live="polite"><span className={`px-bar__dot is-${sucio ? 'warn' : 'idle'}`} aria-hidden="true" /><span>{sucio ? 'Cambios sin guardar' : 'Sin cambios'}</span>
-          <span className="px-bar__kbd"><kbd>Ctrl</kbd>+<kbd>S</kbd> guarda</span></div>
-        <div className="px-bar__acts">
-          <Boton variante="ghost" icono="file-search" onClick={() => setPrev(true)}>Vista previa</Boton>
-          <Boton variante="ghost" onClick={() => void cancelar()}>Cancelar</Boton>
-          <Boton variante="primary" icono="save" ocupado={ocupado} onClick={() => void guardar()}>Guardar plantilla</Boton>
-        </div>
-      </div>
+      <BarraAcciones etiqueta="Acciones de la plantilla" estado={{ tono: sucio ? 'warn' : 'muted', txt: sucio ? 'Cambios sin guardar' : 'Sin cambios' }} nota={<><Tecla>Ctrl</Tecla>+<Tecla>S</Tecla> guarda</>}
+        celular={[{ ico: 'file-search', txt: 'Vista previa', fn: () => setPrev(true) }, { ico: 'x', txt: 'Cancelar', fn: () => void cancelar() }]}>
+        <Boton variante="ghost" icono="file-search" onClick={() => setPrev(true)}>Vista previa</Boton>
+        <Boton variante="ghost" onClick={() => void cancelar()}>Cancelar</Boton>
+        <Boton variante="primary" icono="save" ocupado={ocupado} onClick={() => void guardar()}>Guardar plantilla</Boton>
+      </BarraAcciones>
       {prev && <VistaPrevia titulo={m.nombre || 'Plantilla sin nombre'} subtitulo={[m.modalidad, m.tipo || 'Sin tipo de estudio', 'sin guardar'].join(' · ')}
         obtener={() => import('../../pdf/ejemplo').then((x) => x.docPlantilla(textos(), m.modalidad, m.tipo))} onCerrar={() => setPrev(false)} />}
     </div>

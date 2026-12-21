@@ -49,7 +49,7 @@ Es una revisión estática del código: señala dónde mirar; la revisión final
 | nomina | ✓ | ✓ | ⚠ | ✓ | ✓ | ✓ | — | ✓ | — | ✓ | ✓ | ✓ | ✓ | 91% |
 | notas | — | ✓ | ⚠ | ✓ | ✓ | ✓ | ⚠ | ✓ | ✓ | ✓ | ✓ | ⚠ | ✓ | 75% |
 | pacientes | ✓ | ✓ | ✓ | ✓ | ✓ | ⚠ | ⚠ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | 85% |
-| pacs | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ⚠ | ✓ | 92% |
+| pacs | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | — | ✓ | — | ✓ | ✓ | ✓ | ✓ | 100% |
 | perfil | ✓ | ✓ | — | — | ✓ | ⚠ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | — | 90% |
 | plantillas | ✓ | ✓ | — | — | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | — | 100% |
 | ponchar | — | ✓ | — | — | ✓ | ✓ | — | ✓ | — | ✓ | ✓ | ✓ | — | 100% |
@@ -475,20 +475,20 @@ Es una revisión estática del código: señala dónde mirar; la revisión final
 - ✓ **Oscuro**: 456 variables del kit · 38 reglas de oscuro
 - ✓ **Gráficas 3D**: 1 con 2D · 3D
 
-### pacs — 92%
+### pacs — 100%
 
 - ✓ **Pestañas**: 2 PestanasGoo
-- ✓ **Botones**: 155 del kit · 61 <button> propios
+- ✓ **Botones**: 128 del kit · 43 <button> propios
 - ✓ **Listas**: 6 listas del kit
 - ✓ **Paginación**: 2 Paginacion
 - ✓ **Modales**: 120 usos
 - ✓ **Apilado**: 6 página(s)
-- ✓ **Scroll**: 4 hoja(s) con scroll cuidado
-- ✓ **Colores**: 76 usos del acento · 56 colores fijos en TSX
-- ✓ **Responsive**: 2 @container · 40 @media
-- ✓ **Estados**: 42
-- ✓ **Íconos**: 184 Icono · 2 <svg> propios
-- ⚠ **Oscuro**: 57 colores fijos y sin reglas de oscuro
+- — **Scroll**
+- ✓ **Colores**: 48 usos del acento · 37 colores fijos en TSX
+- — **Responsive**: usa solo el kit
+- ✓ **Estados**: 13
+- ✓ **Íconos**: 107 Icono · 2 <svg> propios
+- ✓ **Oscuro**: variables del kit
 - ✓ **Gráficas 3D**: 2 con 2D · 3D
 
 ### perfil — 90%

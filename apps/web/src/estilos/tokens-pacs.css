@@ -85,13 +85,13 @@
     transform: scaleX(-1) rotate(-20deg);
   }
   & .ckfx-fan.is-traga .ckfx-fc--b {
-    animation: pacs-traga 0.75s var(--ck-spring) 0.35s both;
+    animation: pacs-traga 0.28s var(--ck-spring) 0.2s both;
   }
   & .ckfx-fan.is-traga .ckfx-fc--a {
-    animation: pacs-lado-a 0.75s var(--ck-spring) 0.35s both;
+    animation: pacs-lado-a 0.28s var(--ck-spring) 0.2s both;
   }
   & .ckfx-fan.is-traga .ckfx-fc--c {
-    animation: pacs-lado-c 0.75s var(--ck-spring) 0.35s both;
+    animation: pacs-lado-c 0.28s var(--ck-spring) 0.2s both;
   }
   @media (prefers-reduced-motion: reduce) {
     & .ckfx-fan.is-traga .ckfx-fc {
@@ -125,7 +125,7 @@
     sans-serif;
   letter-spacing: 0.03em;
   box-shadow: 0 10px 18px -8px color-mix(in srgb, var(--c) 70%, rgb(15 23 42 / 0.5));
-  animation: pacs-cae 1s cubic-bezier(0.3, 0.1, 0.3, 1) var(--d, 0ms) both;
+  animation: pacs-cae 0.28s cubic-bezier(0.3, 0.1, 0.3, 1) var(--d, 0ms) both;
   &::before {
     content: '';
     position: absolute;

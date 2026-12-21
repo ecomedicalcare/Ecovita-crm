@@ -35,7 +35,7 @@ export function ZonaDrop({ alSoltar, titulo, sub }: { alSoltar: (f: FileList | F
       const x = e.clientX - r.left, y = e.clientY - r.top, cx = r.width / 2, cy = 52;
       const nuevos = [...fs].slice(0, 5).map((f, i) => ({ k: ++n, x, y, dx: cx - x + (i - 2) * 6, dy: cy - y, ext: (f.name.split('.').pop() ?? '').toLowerCase().slice(0, 4), r: (i - 2) * 9, d: i * 70 }));
       setCae((l) => [...l, ...nuevos]); setTraga((t) => t + 1);
-      window.setTimeout(() => setCae((l) => l.filter((c) => !nuevos.includes(c))), 1100 + nuevos.length * 70);
+      window.setTimeout(() => setCae((l) => l.filter((c) => !nuevos.includes(c))), 400 + nuevos.length * 70);
     }
     alSoltar(fs);
   };

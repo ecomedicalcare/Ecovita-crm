@@ -1,6 +1,6 @@
 import { forwardRef, useEffect, useImperativeHandle, useRef } from 'react';
 import Quill from 'quill';
-import 'quill/dist/quill.snow.css';
+import '@/estilos/quill.css';
 
 /**
  * Editor de cada sección SOAP (Quill 2 como PACS en el CRM): título, negrita, cursiva, subrayado, color, listas, sangría,

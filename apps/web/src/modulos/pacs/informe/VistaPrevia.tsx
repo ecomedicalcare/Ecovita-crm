@@ -24,11 +24,11 @@ export function VistaPrevia({ obtener, onCerrar, firmar, titulo = 'Vista previa 
   }, []); // eslint-disable-line react-hooks/exhaustive-deps
   return (
     <Modal abierto onCerrar={onCerrar} titulo={titulo} subtitulo={subtitulo} icono="file-search" tamano="xl"
-      pie={<><span className="ck-muted px-pv__nota"><Icono n="info" /> {nota ?? (firmar ? 'El QR de verificación aparece al firmar.' : 'Con un paciente de ejemplo.')}</span>
+      pie={<><span className="mr-auto inline-flex items-center gap-2 text-sm text-muted-foreground max-md:hidden [&>svg]:size-4"><Icono n="info" /> {nota ?? (firmar ? 'El QR de verificación aparece al firmar.' : 'Con un paciente de ejemplo.')}</span>
         <Boton variante="ghost" icono="pencil" onClick={onCerrar}>{firmar ? 'Seguir editando' : 'Cerrar'}</Boton>{acciones}{firmar && <Boton variante="ok" icono="badge-check" onClick={firmar}>Firmar y finalizar</Boton>}</>}>
-      <div className="px-pv">
-        {estado !== 'ok' && <div className="px-pv__msg">{estado === 'carga' ? <><span className="px-pv__spin" aria-hidden="true" /> Preparando la vista previa…</> : <><Icono n="circle-x" /> {estado}</>}</div>}
-        <iframe ref={marco} className="px-pv__frame" title="Vista previa del informe en PDF" hidden={estado !== 'ok'} />
+      <div className="relative h-160 overflow-hidden rounded-md bg-muted max-md:h-120">
+        {estado !== 'ok' && <div className="absolute inset-0 grid place-content-center justify-items-center gap-2 text-sm text-muted-foreground">{estado === 'carga' ? <><span className="size-6 animate-spin rounded-full border-3 border-border border-t-primary motion-reduce:animate-none" aria-hidden="true" /> Preparando la vista previa…</> : <><Icono n="circle-x" /> {estado}</>}</div>}
+        <iframe ref={marco} className="block size-full border-0" title="Vista previa del informe en PDF" hidden={estado !== 'ok'} />
       </div>
     </Modal>
   );

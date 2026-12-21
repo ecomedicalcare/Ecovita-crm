@@ -3,6 +3,10 @@
 > La IA lo lee para saber qué cambió desde la última vez. Una entrada por día de fusiones a `main` (el PR completo está
 > en GitHub). Empieza el 13-dic-2026; lo anterior está en `docs/traspaso.md` §6 y en el historial de git.
 
+## 21-dic-2026
+- Cambiado: PACS parte B en Tailwind (informe, plantillas, nuevo estudio, historia, IA, collage); subida a 280 ms;
+  Quill en la capa base (#497).
+
 ## 20-dic-2026
 - Nuevo: los 14 documentos de base (`AGENTS.md`, `docs/PRD.md` … `docs/CHANGELOG.md`) y su análisis
   (`docs/base-documentos.md`).

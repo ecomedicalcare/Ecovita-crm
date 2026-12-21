@@ -1,0 +1,6 @@
+/*
+ * Hojas de Quill dentro de la capa base: así las utilidades del editor (editor-informe en tokens-pacs-informe.css) y el
+ * tema claro u oscuro del kit les ganan. Sin capa, Quill ganaba siempre y la barra quedaba gris oscuro en el tema oscuro.
+ */
+@import 'quill/dist/quill.snow.css' layer(base);
+@import 'quill-table-better/dist/quill-table-better.css' layer(base);

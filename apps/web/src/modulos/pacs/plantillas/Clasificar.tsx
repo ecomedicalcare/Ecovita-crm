@@ -2,6 +2,8 @@ import { useEffect, useRef, useState, type PointerEvent } from 'react';
 import { MODALIDAD_PACS, type CategoriaPacs, type DatosPlantillasPacs, type ModalidadPacs } from '@ecovita/shared';
 import { Boton, BotonIcono, Icono, Modal, abrirMenu, confirmar, nf, toast, type ItemMenu } from '@/kit';
 import * as api from '../api';
+import { cn } from '@/lib/utils';
+import { conVar } from '../comun/clases';
 import { aterrizar, clonar, inclinar, sinTocarPagina } from './arrastre';
 import { catDe } from './usePlantillas';
 import { COLORES, sinTildes } from './util';
@@ -11,6 +13,8 @@ import { COLORES, sinTildes } from './util';
  * tipos de estudio se pasan ARRASTRÁNDOLOS a su columna, o tocándolos y eligiendo «Mover a…»; se guarda al momento y sus
  * plantillas (las de hoy y las nuevas) quedan en esa categoría. Aquí mismo se crean, renombran y eliminan categorías.
  */
+/** Estudio que se arrastra entre columnas (o se toca para «Mover a…»). */
+const FICHA = 'flex w-full cursor-grab touch-pan-y items-center gap-2 rounded-md border border-border bg-card p-2 text-left text-sm font-semibold text-foreground outline-none select-none hover:border-primary/50 focus-visible:ring-3 focus-visible:ring-ring/50 pointer-coarse:min-h-12';
 interface P { d: DatosPlantillasPacs; modalidad: ModalidadPacs; tipos: string[]; onCerrar: () => void; cambio: () => void }
 const error = (e: unknown) => toast('error', e instanceof Error ? e.message : String(e));
 interface G { tipo: string; el: HTMLElement; x0: number; y0: number; x: number; y: number; vivo: boolean; tactil: boolean; vx: number; lx: number; lt: number; offX: number; offY: number; clon?: HTMLElement; col: number | null; t?: number }
@@ -45,7 +49,7 @@ export function Clasificar({ d, modalidad: m, tipos: catalogo, onCerrar, cambio 
   const color = async (c: CategoriaPacs, col: string) => { try { await api.enviar('guardar_categoria', { id: c.id, nombre: c.nombre, color: col }); cambio(); } catch (e) { error(e); } };
   const eliminar = async (c: CategoriaPacs) => {
     const n = tipos.filter((t) => catTipo(t) === c.id).length;
-    if (!(await confirmar({ title: '¿Eliminar la categoría?', text: `«${c.nombre}»: ${n ? `${n === 1 ? 'su estudio pasa' : `sus ${n} estudios pasan`} a «Sin categoría».` : 'no tiene estudios.'} Las plantillas no se tocan.`, confirmButtonText: 'Eliminar', confirmButtonColor: '#dc2626' })).isConfirmed) return;
+    if (!(await confirmar({ title: '¿Eliminar la categoría?', text: `«${c.nombre}»: ${n ? `${n === 1 ? 'su estudio pasa' : `sus ${n} estudios pasan`} a «Sin categoría».` : 'no tiene estudios.'} Las plantillas no se tocan.`, confirmButtonText: 'Eliminar', confirmButtonColor: 'danger' })).isConfirmed) return;
     try { const x = await api.enviar('eliminar_categoria', { id: c.id }); toast('ok', x.msg ?? 'Categoría eliminada.'); cambio(); } catch (e) { error(e); }
   };
   const menuCat = (b: HTMLElement, c: CategoriaPacs) => abrirMenu(b, [{ ico: 'pencil', txt: 'Renombrar', fn: () => void renombrar(c) },
@@ -63,7 +67,7 @@ export function Clasificar({ d, modalidad: m, tipos: catalogo, onCerrar, cambio 
   const levantar = () => {
     const x = g.current; if (!x || x.vivo) return;
     x.vivo = true; const r = x.el.getBoundingClientRect(); x.offX = x.x - r.left; x.offY = x.y - r.top;
-    x.clon = clonar(x.el, 'pxp-clon--chip'); x.el.classList.add('pxp-hueco'); document.documentElement.classList.add('pxp-agarra'); document.addEventListener('touchmove', sinTocarPagina, { passive: false });
+    x.clon = clonar(x.el, 'rounded-md'); x.el.classList.add('arrastre-hueco'); document.documentElement.classList.add('arrastre-agarra'); document.addEventListener('touchmove', sinTocarPagina, { passive: false });
   };
   function mov(e: globalThis.PointerEvent) {
     const x = g.current; if (!x) return; x.x = e.clientX; x.y = e.clientY;
@@ -78,9 +82,9 @@ export function Clasificar({ d, modalidad: m, tipos: catalogo, onCerrar, cambio 
     const x = g.current; if (!x) return; window.clearTimeout(x.t); quitar(); g.current = null;
     if (!x.vivo) return;
     sinClic.current = true; window.setTimeout(() => { sinClic.current = false; }, 0);
-    document.documentElement.classList.remove('pxp-agarra'); document.removeEventListener('touchmove', sinTocarPagina); setSobre(null);
-    if (x.col != null && x.col !== catTipo(x.tipo)) { x.clon?.remove(); x.el.classList.remove('pxp-hueco'); await mover(x.tipo, x.col); return; }
-    x.el.classList.remove('pxp-hueco'); if (x.clon) await aterrizar(x.clon, x.el);
+    document.documentElement.classList.remove('arrastre-agarra'); document.removeEventListener('touchmove', sinTocarPagina); setSobre(null);
+    if (x.col != null && x.col !== catTipo(x.tipo)) { x.clon?.remove(); x.el.classList.remove('arrastre-hueco'); await mover(x.tipo, x.col); return; }
+    x.el.classList.remove('arrastre-hueco'); if (x.clon) await aterrizar(x.clon, x.el);
   }
   const bajar = (e: PointerEvent<HTMLDivElement>) => {
     if (g.current || (e.pointerType === 'mouse' && e.button !== 0)) return;
@@ -89,31 +93,35 @@ export function Clasificar({ d, modalidad: m, tipos: catalogo, onCerrar, cambio 
     if (x.tactil) x.t = window.setTimeout(() => { if (g.current === x && !x.vivo) levantar(); }, 350);
     window.addEventListener('pointermove', mov); window.addEventListener('pointerup', subir); window.addEventListener('pointercancel', subir);
   };
-  useEffect(() => () => { quitar(); document.documentElement.classList.remove('pxp-agarra'); document.removeEventListener('touchmove', sinTocarPagina); }, []); // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => () => { quitar(); document.documentElement.classList.remove('arrastre-agarra'); document.removeEventListener('touchmove', sinTocarPagina); }, []); // eslint-disable-line react-hooks/exhaustive-deps
 
   const columna = (c: CategoriaPacs | null) => {
     const id = c?.id ?? 0, l = tipos.filter((t) => catTipo(t) === id);
     return (
-      <section key={id} data-cat={id} className={`pxp-kcol${c ? '' : ' is-sin'}${sobre === id ? ' is-sobre' : ''}`} style={{ ['--cc' as string]: c?.color ?? '#64748b' }}>
-        <header className="pxp-kcol__h"><i className="pxp-cat__dot" /><b>{c?.nombre ?? 'Sin categoría'}</b><span className="pxp-kcol__n">{nf(l.length)}</span>
-          {c && <BotonIcono icono="ellipsis-vertical" etiqueta={`Opciones de ${c.nombre}`} className="pxp-kcol__mas" onClick={(e) => menuCat(e.currentTarget, c)} />}</header>
-        <div className="pxp-kcol__l">{l.length ? l.map((t) => (
-          <button key={t} type="button" data-tipo={t} className="pxp-kchip" onClick={(e) => { if (!sinClic.current) menuMover(e.currentTarget, t); }}>
-            <span className="pxp-kchip__asa"><Icono n="grip-vertical" /></span><span className="pxp-kchip__t">{t}</span>{nPl[t] ? <span className="pxp-kchip__n" title={`${nPl[t]} ${nPl[t] === 1 ? 'plantilla' : 'plantillas'}`}>{nf(nPl[t]!)}</span> : null}</button>))
-          : <p className="pxp-kcol__vacia">{c ? 'Suelta aquí los estudios' : 'Todos los estudios tienen categoría'}</p>}</div>
+      <section key={id} data-cat={id} ref={conVar('--cc', c?.color ?? 'var(--ck-muted)')}
+        className={cn('flex max-h-120 min-w-56 flex-1 flex-col rounded-xl border-2 border-border bg-muted transition-colors', !c && 'border-dashed bg-transparent', sobre === id && 'columna-sobre')}>
+        <header className="flex items-center gap-2 border-b border-dashed border-border p-2 pl-4 text-sm">
+          <i className="size-2 flex-none rounded-full punto-categoria" aria-hidden="true" /><b className="min-w-0 flex-1 leading-tight break-words">{c?.nombre ?? 'Sin categoría'}</b>
+          <span className="flex-none rounded-full bg-card px-2 text-2xs font-bold">{nf(l.length)}</span>
+          {c && <BotonIcono icono="ellipsis-vertical" etiqueta={`Opciones de ${c.nombre}`} onClick={(e) => menuCat(e.currentTarget, c)} />}</header>
+        <div className="grid min-h-16 gap-2 overflow-y-auto p-2">{l.length ? l.map((t) => (
+          <button key={t} type="button" data-tipo={t} className={FICHA} onClick={(e) => { if (!sinClic.current) menuMover(e.currentTarget, t); }}>
+            <Icono n="grip-vertical" className="size-4 flex-none text-muted-foreground" /><span className="min-w-0 flex-1 leading-snug break-words">{t}</span>
+            {nPl[t] ? <span className="flex-none rounded-full bg-muted px-2 text-2xs font-bold text-muted-foreground" title={`${nPl[t]} ${nPl[t] === 1 ? 'plantilla' : 'plantillas'}`}>{nf(nPl[t]!)}</span> : null}</button>))
+          : <p className="m-0 rounded-md border-2 border-dashed border-border p-4 text-center text-xs text-muted-foreground">{c ? 'Suelta aquí los estudios' : 'Todos los estudios tienen categoría'}</p>}</div>
       </section>
     );
   };
   return (
     <Modal abierto onCerrar={onCerrar} titulo="Clasificar estudios" subtitulo={`${MODALIDAD_PACS[m].l} · ${nf(tipos.length)} ${tipos.length === 1 ? 'tipo' : 'tipos'} de estudio`} icono="folder-tree" tamano="xl"
-      pie={<><span className="ck-hint"><Icono n="info" /> Las categorías son solo de Plantillas PACS: Ítems no cambia.</span><Boton variante="primary" onClick={onCerrar}>Listo</Boton></>}>
-      <p className="pxp-clasif__ayuda">{cats.length ? <><Icono n="hand" /> Arrastra cada estudio a su categoría, o tócalo y elige <b>Mover a…</b>. Se guarda al momento y sus plantillas, las de hoy y las nuevas, quedan en esa categoría.</>
+      pie={<><span className="mr-auto inline-flex items-center gap-2 text-xs text-muted-foreground [&>svg]:size-3.5"><Icono n="info" /> Las categorías son solo de Plantillas PACS: Ítems no cambia.</span><Boton variante="primary" onClick={onCerrar}>Listo</Boton></>}>
+      <p className="m-0 mb-4 flex gap-2 text-sm leading-relaxed text-muted-foreground [&_b]:text-foreground [&>svg]:mt-1 [&>svg]:size-4 [&>svg]:flex-none">{cats.length ? <><Icono n="hand" /> Arrastra cada estudio a su categoría, o tócalo y elige <b>Mover a…</b>. Se guarda al momento y sus plantillas, las de hoy y las nuevas, quedan en esa categoría.</>
         : <><Icono n="info" /> Esta modalidad todavía no tiene categorías. Crea la primera (por ejemplo «Sonografías de rutina» o «Doppler») y arrastra los estudios a ella.</>}</p>
-      <form className="pxp-clasif__nueva" onSubmit={(e) => { e.preventDefault(); void crear(); }}>
-        <input className="ck-input" value={nuevo} maxLength={100} onChange={(e) => setNuevo(e.target.value)} placeholder="Nueva categoría (ej.: Doppler)" aria-label="Nombre de la nueva categoría" />
+      <form className="mb-4 flex gap-2 max-sm:flex-col" onSubmit={(e) => { e.preventDefault(); void crear(); }}>
+        <input className="ck-input min-w-0 flex-1" value={nuevo} maxLength={100} onChange={(e) => setNuevo(e.target.value)} placeholder="Nueva categoría (ej.: Doppler)" aria-label="Nombre de la nueva categoría" />
         <Boton type="submit" variante="soft" icono="folder-plus" disabled={nuevo.trim().length < 2}>Nueva categoría</Boton>
       </form>
-      <div className="pxp-kanban" ref={kan} onPointerDown={bajar}>{columna(null)}{cats.map(columna)}</div>
+      <div className="flex items-start gap-4 overflow-x-auto pb-2" ref={kan} onPointerDown={bajar}>{columna(null)}{cats.map(columna)}</div>
     </Modal>
   );
 }
