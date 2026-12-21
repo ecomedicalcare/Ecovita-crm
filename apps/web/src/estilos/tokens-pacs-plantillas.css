@@ -1,0 +1,136 @@
+/*
+ * PACS · plantillas de informe (twm-pacs-b). Lo que Tailwind no alcanza desde el JSX: el arrastre (el clon, el hueco y
+ * el destello los crea arrastre.ts fuera de React), la franja y la entrada de cada tarjeta, el color de cada categoría
+ * (lo elige la clínica: llega por la variable --cc, puesta por CSSOM) y las columnas de la vista Tabla.
+ */
+
+/* Tarjeta de plantilla: franja verde (Normal) o ámbar (Patológica) a la izquierda y entrada escalonada (--i). */
+@utility tarjeta-plantilla {
+  --k: var(--ck-ok);
+  position: relative;
+  container-type: inline-size;
+  animation: pacs-entra 0.28s var(--ck-ease) both;
+  animation-delay: calc(var(--i, 0) * 30ms);
+  &::before {
+    content: '';
+    position: absolute;
+    inset: 0 auto 0 0;
+    width: 4px;
+    background: var(--k);
+  }
+  &.is-pat {
+    --k: var(--ck-warn);
+  }
+  &.is-off::before {
+    background: var(--ck-muted);
+  }
+  &.is-listo {
+    scale: 1.03;
+    transition: scale 0.25s var(--ck-spring);
+  }
+  @media (prefers-reduced-motion: reduce) {
+    animation: none;
+  }
+}
+@keyframes pacs-entra {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+}
+
+/* Lo que queda en el sitio de la tarjeta (o del estudio) que se arrastra. */
+@utility arrastre-hueco {
+  opacity: 0.38;
+  pointer-events: none;
+  animation: none;
+  outline: 2px dashed var(--ck-acc);
+  outline-offset: -2px;
+}
+
+/* Clon que sigue al dedo o al ratón; se alza al tomarlo y cae con resorte al soltarlo. */
+@utility arrastre-clon {
+  position: fixed;
+  z-index: 9750;
+  margin: 0;
+  pointer-events: none;
+  box-sizing: border-box;
+  transform-origin: 0 0;
+  animation: none;
+  color: var(--ck-text);
+  background-color: var(--ck-card);
+  box-shadow:
+    0 28px 48px -16px rgb(15 23 42 / 0.5),
+    0 0 0 1px var(--ck-line);
+  transition:
+    scale 0.28s var(--ck-spring),
+    rotate 0.12s linear;
+  &.is-alzada {
+    scale: 1.035;
+  }
+  &.is-aterriza {
+    scale: 1;
+    rotate: 0deg !important;
+    transition:
+      scale 0.28s var(--ck-spring),
+      rotate 0.28s var(--ck-spring);
+  }
+}
+
+/* Destello donde cae lo arrastrado. */
+@utility arrastre-destello {
+  position: fixed;
+  z-index: 9740;
+  pointer-events: none;
+  border-radius: var(--ck-r, 14px);
+  border: 2px solid var(--ck-acc);
+}
+
+/* En <html> mientras se arrastra: la mano cerrada en todo y sin seleccionar texto. */
+@utility arrastre-agarra {
+  &,
+  & * {
+    cursor: grabbing !important;
+  }
+  & body {
+    user-select: none;
+  }
+}
+
+/* Color de la categoría (--cc): el punto, el borde izquierdo del grupo y el conteo de la columna. */
+@utility punto-categoria {
+  background: var(--cc, var(--ck-muted));
+}
+@utility borde-categoria {
+  border-left: 3px solid var(--cc, transparent);
+}
+/* Píldora de categoría elegida (barra de categorías): borde y fondo suave de su color. */
+@utility chip-categoria {
+  &[aria-checked='true'] {
+    border-color: var(--cc, var(--ck-acc));
+    background: color-mix(in srgb, var(--cc, var(--ck-acc)) 12%, var(--ck-card));
+  }
+}
+/* Columna del tablero sobre la que se suelta un estudio. */
+@utility columna-sobre {
+  border-color: var(--cc, var(--ck-acc));
+  background: color-mix(in srgb, var(--cc, var(--ck-acc)) 9%, var(--ck-soft));
+}
+
+/* Fila deslizable de categorías: se desvanece a la derecha cuando hay más. */
+@utility desliza-desvanece {
+  mask-image: linear-gradient(90deg, #000 calc(100% - 28px), transparent);
+}
+
+/* Vista Tabla de plantillas (lista .ck-filas del kit): sus columnas, más angostas si no caben. */
+@utility filas-plantillas {
+  & .ck-fila {
+    --cols: minmax(14rem, 2fr) 8rem 17rem 5.5rem 4.6rem 8.6rem;
+  }
+  @container ckfilas (max-width: 62rem) {
+    & .ck-fila {
+      --cols: minmax(11rem, 2fr) 7.6rem 17rem 5rem 4.6rem 8.4rem;
+      gap: 0.5rem;
+    }
+  }
+}

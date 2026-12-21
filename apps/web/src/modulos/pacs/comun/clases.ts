@@ -33,3 +33,6 @@ export const HERRAMIENTA = 'inline-grid h-8 min-w-8 flex-none cursor-pointer pla
 export const HERRAMIENTA_ON = 'border-visor-activo bg-visor-activo text-visor hover:bg-visor-activo';
 /** Título pequeño en mayúsculas de cada sección del informe mostrada como texto (versiones, plantillas). */
 export const TITULO_HTML = 'm-0 text-xs font-semibold tracking-wide text-muted-foreground uppercase';
+
+/** Pone una variable CSS en el elemento por CSSOM (la CSP no admite estilo en línea): `ref={conVar('--cc', color)}`. */
+export const conVar = (k: string, v: string | number) => (el: HTMLElement | null) => { el?.style.setProperty(k, String(v)); };

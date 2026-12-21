@@ -11,8 +11,6 @@ import { PUNTO_MOD } from './clases';
 /** Piezas que repiten la lista, la historia y el visor: estado, modalidad, informe con vigencia e imagen privada. */
 export const nombrePac = (p: { nombre: string; apellido: string }) => nombreLegible(`${p.nombre} ${p.apellido}`) || 'Paciente';
 export const nombreMed = (n: string | null | undefined, sx: string | null | undefined) => (n ? `${drPacs(sx)} ${n.trim()}` : '');
-/** Color por sexo: solo lo usan todavía las pantallas de la ronda B (historia y nuevo); la bandeja y el estudio van neutros. */
-export const colorSexo = (sx: string) => (sx.toUpperCase() === 'F' ? '#db2777' : sx.toUpperCase() === 'M' ? '#2563eb' : '#64748b');
 export const cedula = (c: string) => { const d = c.replace(/\D/g, ''); return /^[\d-]+$/.test(c.trim()) && d.length === 11 ? `${d.slice(0, 3)}-${d.slice(3, 10)}-${d.slice(10)}` : c.trim(); };
 export const mesAnio = (f: string | null) => { const d = f ? new Date(`${f.slice(0, 10)}T12:00:00`) : null; return d && !Number.isNaN(d.getTime()) ? d.toLocaleDateString('es-DO', { month: 'short', year: 'numeric' }).replace('.', '') : ''; };
 

@@ -9,7 +9,7 @@ import { REDUCIDO } from '@/kit';
  */
 export function clonar(el: HTMLElement, clase: string) {
   const r = el.getBoundingClientRect(), c = el.cloneNode(true) as HTMLElement;
-  c.removeAttribute('data-id'); c.classList.add('pxp-clon', clase); c.setAttribute('aria-hidden', 'true');
+  c.removeAttribute('data-id'); c.classList.add('arrastre-clon', ...clase.split(' ').filter(Boolean)); c.setAttribute('aria-hidden', 'true');
   Object.assign(c.style, { left: `${r.left}px`, top: `${r.top}px`, width: `${r.width}px`, height: `${r.height}px` });
   document.body.appendChild(c);
   requestAnimationFrame(() => c.classList.add('is-alzada'));
@@ -18,7 +18,7 @@ export function clonar(el: HTMLElement, clase: string) {
 export function destello(el: Element) {
   if (REDUCIDO || !el.isConnected) return;
   const r = el.getBoundingClientRect(), d = document.createElement('div');
-  d.className = 'pxp-destello';
+  d.className = 'arrastre-destello';
   Object.assign(d.style, { left: `${r.left}px`, top: `${r.top}px`, width: `${r.width}px`, height: `${r.height}px` });
   document.body.appendChild(d);
   d.animate([{ opacity: 0.9, transform: 'scale(1)' }, { opacity: 0, transform: 'scale(1.06)' }], { duration: 650, easing: 'ease-out' }).finished.then(() => d.remove(), () => d.remove());
@@ -82,8 +82,8 @@ export function useArrastre(ids: number[], guardar: (nuevo: number[], antes: num
   const levantar = () => {
     const x = g.current; if (!x || x.vivo) return;
     x.vivo = true; const r = x.el.getBoundingClientRect(); x.offX = x.x - r.left; x.offY = x.y - r.top;
-    x.antes = [...ord.current]; x.clon = clonar(x.el, 'pxp-clon--card');
-    setAgarre(x.id); document.documentElement.classList.add('pxp-agarra'); document.addEventListener('touchmove', sinTocarPagina, { passive: false });
+    x.antes = [...ord.current]; x.clon = clonar(x.el, 'rounded-xl');
+    setAgarre(x.id); document.documentElement.classList.add('arrastre-agarra'); document.addEventListener('touchmove', sinTocarPagina, { passive: false });
     bucle();
   };
   const quitar = () => { window.removeEventListener('pointermove', mover); window.removeEventListener('pointerup', subir); window.removeEventListener('pointercancel', subir); };
@@ -107,7 +107,7 @@ export function useArrastre(ids: number[], guardar: (nuevo: number[], antes: num
     if (!x.vivo) { x.el.classList.remove('is-listo'); g.current = null; return; }
     if (x.raf) cancelAnimationFrame(x.raf);
     sinClic.current = true; window.setTimeout(() => { sinClic.current = false; }, 0);
-    document.documentElement.classList.remove('pxp-agarra'); document.removeEventListener('touchmove', sinTocarPagina);
+    document.documentElement.classList.remove('arrastre-agarra'); document.removeEventListener('touchmove', sinTocarPagina);
     const real = ref.current?.querySelector(`:scope > [data-id="${x.id}"]`) ?? null;
     if (x.clon) await aterrizar(x.clon, real);
     g.current = null; setAgarre(null);
@@ -116,7 +116,7 @@ export function useArrastre(ids: number[], guardar: (nuevo: number[], antes: num
   const onPointerDown = (e: PointerEvent<HTMLDivElement>) => {
     if (!activo || g.current || (e.pointerType === 'mouse' && e.button !== 0)) return;
     const el = (e.target as HTMLElement).closest<HTMLElement>('[data-id]');
-    if (!el || !ref.current?.contains(el) || (e.target as HTMLElement).closest('a, button:not(.pxp-card__body), input, select, textarea')) return;
+    if (!el || !ref.current?.contains(el) || (e.target as HTMLElement).closest('a, button:not([data-cuerpo]), input, select, textarea')) return;
     const tactil = e.pointerType !== 'mouse';
     const x: G = g.current = { id: Number(el.dataset.id), el, x0: e.clientX, y0: e.clientY, x: e.clientX, y: e.clientY, vivo: false, tactil, vx: 0, lx: e.clientX, lt: performance.now(), offX: 0, offY: 0, antes: [], ultimo: null };
     if (tactil) x.t = window.setTimeout(() => { if (g.current === x && !x.vivo) { el.classList.add('is-listo'); try { navigator.vibrate?.(8); } catch { /* sin vibración */ } levantar(); } }, 350);
@@ -132,7 +132,7 @@ export function useArrastre(ids: number[], guardar: (nuevo: number[], antes: num
     const antes = [...ord.current]; poner(id, j);
     const l = antes.filter((v) => v !== id); l.splice(j, 0, id); guardar(l, antes);
   };
-  useEffect(() => () => { quitar(); document.documentElement.classList.remove('pxp-agarra'); document.removeEventListener('touchmove', sinTocarPagina); }, []); // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => () => { quitar(); document.documentElement.classList.remove('arrastre-agarra'); document.removeEventListener('touchmove', sinTocarPagina); }, []); // eslint-disable-line react-hooks/exhaustive-deps
   const idsRef = useRef(ids); idsRef.current = ids;
   const reponer = () => setOrden(idsRef.current);
   return { orden, ref, agarre, reponer, props: { onPointerDown, onClickCapture, onKeyDown, onDragStart: (e: { preventDefault: () => void }) => e.preventDefault() } };
