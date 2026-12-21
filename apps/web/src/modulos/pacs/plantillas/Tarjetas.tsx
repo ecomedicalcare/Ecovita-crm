@@ -39,7 +39,7 @@ function Tarjeta({ p, i, cat, a, modalidad, hueco, menu }: { p: PlantillaAdminPa
       </button>
       <Secciones p={p} className="px-4" />
       <footer className="mt-2 flex items-center justify-between gap-2 border-t border-dashed border-border px-4 py-2">
-        <small className="inline-flex min-w-0 items-center gap-1 truncate text-2xs text-muted-foreground @max-xs:hidden [&>svg]:size-3.5" title={p.actualizado ? fecha(p.actualizado) : ''}>{p.actualizado ? <><Icono n="history" /> {hace(p.actualizado)}</> : null}</small>
+        <small className="inline-flex min-w-0 items-center gap-2 truncate text-2xs text-muted-foreground @max-xs:hidden [&>svg]:size-3.5" title={p.actualizado ? fecha(p.actualizado) : ''}>{p.actualizado ? <><Icono n="history" /> {hace(p.actualizado)}</> : null}</small>
         <span className="ml-auto inline-flex flex-none gap-1">
           <BotonEnlace variante="ghost" tamano="sm" icono="copy" href={api.rutas.plantilla('nueva', { dup: p.id, modalidad })} title="Duplicar" aria-label="Duplicar" />
           <BotonIcono icono="eye" etiqueta="Vista previa del documento" onClick={() => a.ver(p)} />

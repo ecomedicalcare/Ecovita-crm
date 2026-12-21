@@ -1,6 +1,8 @@
 import { useEffect, useRef, useState } from 'react';
 import { SECCIONES_INFORME, type MensajeIaPacs, type RespChatIaPacs, type SeccionInforme, type TextosInforme, type UsoIaPacs } from '@ecovita/shared';
 import { Boton, BotonIcono, Icono, Panel, abrirMenu, confirmar, toast } from '@/kit';
+import { Skeleton } from '@/components/ui/skeleton';
+import { cn } from '@/lib/utils';
 import { api } from '@/lib/api';
 
 /**
@@ -36,7 +38,7 @@ export function ChatIa({ abierto, onCerrar, estudioId, textos, aplicar, ponerUso
     return html;
   };
   const pasar = (b: HTMLElement, html: string) => {
-    const el = b.closest('.pxia-msg')?.querySelector<HTMLElement>('.pxia-html') ?? null, h = elegido(el, html);
+    const el = b.closest('[data-msg]')?.querySelector<HTMLElement>('[data-html]') ?? null, h = elegido(el, html);
     abrirMenu(b, [
       ...SECCIONES_INFORME.map((x) => ({ ico: 'arrow-down-to-line', txt: `Agregar a ${x.t}`, fn: () => { aplicar(x.k, (textos()[x.k] || '') + h); toast('ok', `Agregado a ${x.t}.`); } })),
       ...SECCIONES_INFORME.map((x) => ({ ico: 'repeat', txt: `Reemplazar ${x.t}`, fn: () => { aplicar(x.k, h); toast('ok', `${x.t} reemplazada.`); } })),
@@ -44,27 +46,27 @@ export function ChatIa({ abierto, onCerrar, estudioId, textos, aplicar, ponerUso
     ]);
   };
   return (
-    <Panel abierto={abierto} onCerrar={onCerrar} antetitulo="Asistente de IA" iconoAntetitulo="sparkles" nombre="Chat sobre este estudio" ancho className="pxia-chat"
-      meta={<span className="ck-muted">{restantes} {restantes === 1 ? 'consulta disponible' : 'consultas disponibles'} hoy · la conversación queda guardada en el estudio</span>}
-      pie={<form className="pxia-chat__form" onSubmit={(e) => { e.preventDefault(); void mandar(); }}>
-        <textarea className="ck-input" rows={2} maxLength={4000} value={txt} placeholder="Escribe tu pregunta o pide una sección…" aria-label="Mensaje para la IA" data-autofocus
+    <Panel abierto={abierto} onCerrar={onCerrar} antetitulo="Asistente de IA" iconoAntetitulo="sparkles" nombre="Chat sobre este estudio" ancho
+      meta={<span className="text-muted-foreground">{restantes} {restantes === 1 ? 'consulta disponible' : 'consultas disponibles'} hoy · la conversación queda guardada en el estudio</span>}
+      pie={<form className="flex w-full items-end gap-2 max-xs:flex-col max-xs:items-stretch" onSubmit={(e) => { e.preventDefault(); void mandar(); }}>
+        <textarea className="ck-input max-h-40 min-h-10 min-w-0 flex-1 resize-y" rows={2} maxLength={4000} value={txt} placeholder="Escribe tu pregunta o pide una sección…" aria-label="Mensaje para la IA" data-autofocus
           onChange={(e) => setTxt(e.target.value)} onKeyDown={(e) => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); void mandar(); } }} />
         <Boton type="submit" variante="primary" icono="send" ocupado={enviando} disabled={!txt.trim() || restantes <= 0}>Enviar</Boton>
       </form>}>
-      <div className="pxia-chat__cuerpo" aria-live="polite">
-        {msgs && msgs.length > 0 && <div className="pxia-chat__top"><Boton variante="ghost" icono="rotate-ccw" onClick={() => void limpiar()}>Nueva conversación</Boton></div>}
-        {!msgs ? <div className="eco-esqueleto" aria-busy="true"><i /><i /></div> : !msgs.length ? (
-          <div className="pxia-chat__vacio"><Icono n="message-circle" /><p>Pregunta lo que necesites sobre este estudio. La IA ve el tipo de estudio, la indicación, edad y sexo, y lo que ya escribiste; no ve las imágenes ni el nombre del paciente.</p>
-            <div className="ck-chips">{IDEAS.map((i) => <button key={i} type="button" className="ck-chip" disabled={restantes <= 0} onClick={() => void mandar(i)}>{i}</button>)}</div></div>
+      <div className="flex flex-col gap-2" aria-live="polite">
+        {msgs && msgs.length > 0 && <div className="flex justify-end"><Boton variante="ghost" icono="rotate-ccw" onClick={() => void limpiar()}>Nueva conversación</Boton></div>}
+        {!msgs ? <div className="grid gap-2" aria-busy="true"><Skeleton className="h-16" /><Skeleton className="h-24" /></div> : !msgs.length ? (
+          <div className="flex flex-col items-center gap-4 px-2 py-6 text-center text-sm text-muted-foreground [&>svg]:size-8"><Icono n="message-circle" /><p className="m-0">Pregunta lo que necesites sobre este estudio. La IA ve el tipo de estudio, la indicación, edad y sexo, y lo que ya escribiste; no ve las imágenes ni el nombre del paciente.</p>
+            <div className="ck-chips justify-center">{IDEAS.map((i) => <button key={i} type="button" className="ck-chip" disabled={restantes <= 0} onClick={() => void mandar(i)}>{i}</button>)}</div></div>
         ) : msgs.map((m, n) => (
-          <div key={n} className={`pxia-msg is-${m.rol}`}>
+          <div key={n} data-msg="" className={cn('relative max-w-11/12 rounded-lg p-2 px-4 text-sm', m.rol === 'user' ? 'self-end rounded-br-sm bg-primary text-primary-foreground [&_p]:m-0 [&_p]:break-words [&_p]:whitespace-pre-wrap' : 'self-start rounded-bl-sm border border-border bg-muted pr-12')}>
             {m.rol === 'assistant' ? <>
-              <div className="pxia-html" dangerouslySetInnerHTML={{ __html: m.contenido }} />
-              <div className="pxia-msg__acts"><BotonIcono icono="arrow-down-to-line" etiqueta="Pasar al informe" onClick={(e) => pasar(e.currentTarget, m.contenido)} /></div>
+              <div className="html-informe" data-html="" dangerouslySetInnerHTML={{ __html: m.contenido }} />
+              <div className="absolute top-1 right-1"><BotonIcono icono="arrow-down-to-line" etiqueta="Pasar al informe" onClick={(e) => pasar(e.currentTarget, m.contenido)} /></div>
             </> : <p>{m.contenido}</p>}
           </div>
         ))}
-        {enviando && <div className="pxia-msg is-assistant is-pensando" aria-label="La IA está respondiendo"><i /><i /><i /></div>}
+        {enviando && <div className="inline-flex gap-1 self-start rounded-lg rounded-bl-sm border border-border bg-muted p-4 [&>i]:size-2 [&>i]:animate-pulse [&>i]:rounded-full [&>i]:bg-muted-foreground motion-reduce:[&>i]:animate-none" aria-label="La IA está respondiendo"><i /><i /><i /></div>}
         <div ref={fin} />
       </div>
     </Panel>

@@ -24,7 +24,7 @@ export function PasoEstudio({ f, poner, op }: { f: FormNuevo; poner: Poner; op: 
           {MODALIDADES_PACS.map((m) => { const x = MODALIDAD_PACS[m], on = f.modalidad === m; return (
             <button key={m} type="button" role="radio" aria-checked={on} className={FICHA}
               onClick={() => poner({ modalidad: m, tipo: tipos.includes(f.tipo) || f.tipo === OTRO ? '' : f.tipo })}>
-              <Icono n={x.ico} /><b className="inline-flex items-center gap-1 text-sm text-foreground"><i className={cn('size-2 rounded-full', PUNTO_MOD[m])} aria-hidden="true" />{sigla(m)}</b>
+              <Icono n={x.ico} /><b className="inline-flex items-center gap-2 text-sm text-foreground"><i className={cn('size-2 rounded-full', PUNTO_MOD[m])} aria-hidden="true" />{sigla(m)}</b>
               <small className="text-center text-2xs">{x.l}</small></button>); })}
         </div>
       </div>

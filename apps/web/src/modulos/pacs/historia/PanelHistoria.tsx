@@ -1,12 +1,14 @@
 import { useEffect, useState } from 'react';
 import { MODALIDAD_PACS, lapsoPacs, type EstudioLineaPacs, type ModalidadPacs, type OpcionesPacs } from '@ecovita/shared';
-import { Boton, Icono, Panel, fecha, nf } from '@/kit';
+import { Boton, Icono, Panel, TarjetasCifra, Vacio, fecha, nf } from '@/kit';
+import { Skeleton } from '@/components/ui/skeleton';
+import { cn } from '@/lib/utils';
+import { PUNTO_MOD } from '../comun/clases';
 import { useConsulta } from '@/lib/consulta';
 import * as api from '../api';
 import { cedula, mesAnio, nombrePac } from '../comun/piezas';
 import { Actual, PieActual } from './Actual';
 import { Linea } from './Linea';
-import './historia.css';
 
 /**
  * Panel «Historia de imágenes» (Historia de pacs.js · RONDA 34): el estudio elegido arriba (al abrir, el más reciente),
@@ -25,24 +27,22 @@ export function PanelHistoria({ pedido, op, onCerrar, sel, setSel }: Props) {
   const actual = L.find((e) => e.id === elegido) ?? L.find((e) => e.estado !== 'cancelado') ?? L[0] ?? null;
   const reciente = L.find((e) => e.estado !== 'cancelado') ?? L[0] ?? null;
   const p = d?.paciente;
-  const elegir = (id: number) => { setElegido(id); document.querySelector('.px-hdrawer .ck-drawer__body')?.scrollTo({ top: 0, behavior: 'smooth' }); };
+  const elegir = (id: number) => { setElegido(id); document.querySelector('[data-historia]')?.closest('.ck-drawer__body')?.scrollTo({ top: 0, behavior: 'smooth' }); };
   const meta = p && <>{p.cedula && <span><Icono n="id-card" /> {cedula(p.cedula)}</span>}
     <span><Icono n="user-round" /> {p.edad != null ? `${p.edad} años` : 'Edad —'} · {p.sexo === 'F' || p.sexo === 'M' ? p.sexo : '—'}</span></>;
   return (
-    <Panel abierto={!!pedido} onCerrar={onCerrar} antetitulo="Historia de imágenes" iconoAntetitulo="history" ancho className="px-hdrawer"
-      nombre={p ? nombrePac(p) : pedido?.nombre ?? 'Paciente'} meta={meta} acento={actual ? MODALIDAD_PACS[actual.modalidad]?.color : '#0891b2'}
+    <Panel abierto={!!pedido} onCerrar={onCerrar} antetitulo="Historia de imágenes" iconoAntetitulo="history" ancho className="[&_.ck-drawer__body]:scroll-smooth"
+      nombre={p ? nombrePac(p) : pedido?.nombre ?? 'Paciente'} meta={meta} acento={actual ? MODALIDAD_PACS[actual.modalidad]?.color : undefined}
       pie={actual && <PieActual e={actual} reciente={reciente} L={L} op={op} />}>
-      {error ? <div className="ck-empty ck-empty--err"><div className="ck-empty__ico"><Icono n="circle-x" /></div><div className="ck-empty__t">No se pudo cargar el historial</div>
-        <div className="ck-empty__s">{String(error)}</div><Boton variante="ghost" tamano="sm" icono="rotate-ccw" onClick={recargar}>Reintentar</Boton></div>
-        : !d ? <div className="eco-esqueleto" aria-busy="true"><i /><i /><i /></div>
-        : !L.length ? <div className="ck-empty"><div className="ck-empty__ico"><Icono n="image-off" /></div><div className="ck-empty__t">Sin estudios activos</div>
-          <div className="ck-empty__s">Los estudios de este paciente están en la papelera.</div></div>
-        : <div className="px-hi">
+      {error ? <Vacio error icono="circle-x" titulo="No se pudo cargar el historial" detalle={String(error)} extra={<Boton variante="ghost" tamano="sm" icono="rotate-ccw" onClick={recargar}>Reintentar</Boton>} />
+        : !d ? <div className="grid gap-4" aria-busy="true"><Skeleton className="h-20" /><Skeleton className="h-40" /><Skeleton className="h-64" /></div>
+        : !L.length ? <Vacio icono="image-off" titulo="Sin estudios activos" detalle="Los estudios de este paciente están en la papelera." />
+        : <div className="grid gap-4" data-historia="">
           <Cifras L={L} />
           {L.length > 1 && <Mapa L={L} sel={actual?.id ?? 0} elegir={(id) => { setFiltro(''); elegir(id); }} />}
           <Fichas L={L} filtro={filtro} setFiltro={setFiltro} />
           {actual && <Actual e={actual} reciente={reciente} volver={() => reciente && elegir(reciente.id)} meses={d.vigenciaMeses} />}
-          {L.length === 1 ? <p className="px-hi__solo"><Icono n="sparkles" /> Este es su primer estudio en este centro.{op.perm.crear && <> <a href={api.rutas.nuevo(p?.id)}>Nuevo estudio</a></>}</p>
+          {L.length === 1 ? <p className="m-0 flex items-center gap-2 rounded-md bg-muted p-4 text-sm text-muted-foreground [&>svg]:size-4"><Icono n="sparkles" /> Este es su primer estudio en este centro.{op.perm.crear && <> <a href={api.rutas.nuevo(p?.id)}>Nuevo estudio</a></>}</p>
             : <Linea L={filtro ? L.filter((e) => e.modalidad === filtro) : L} sel={actual?.id ?? 0} elegir={elegir} meses={d.vigenciaMeses} marcadas={sel}
               marcar={(id, on) => setSel(on ? [...new Set([...sel, id])] : sel.filter((x) => x !== id))} />}
         </div>}
@@ -56,12 +56,12 @@ function Cifras({ L }: { L: EstudioLineaPacs[] }) {
   const vig = act.filter((e) => e.informe?.estado === 'final' && (e.informe.dias ?? -1) >= 0).length;
   const pend = act.filter((e) => e.informe?.estado !== 'final' && e.estado !== 'entregado').length;
   return (
-    <div className="px-hi__pulse">
-      <div><b>{nf(L.length)}</b><small>estudio{L.length === 1 ? '' : 's'}{L.length > 1 ? ` en ${lapsoPacs(L[L.length - 1]!.solicitado, L[0]!.solicitado)}` : ''}</small></div>
-      <div><b className="px-hi__mods">{porMod.map(([m, n]) => `${nf(n)} ${m}`).join(' · ') || '—'}</b><small>por modalidad</small></div>
-      <div><b>{nf(vig)}</b><small>informe{vig === 1 ? '' : 's'} vigente{vig === 1 ? '' : 's'}</small></div>
-      <div className={pend ? 'is-warn' : ''}><b>{nf(pend)}</b><small>por informar</small></div>
-    </div>
+    <TarjetasCifra etiqueta="Resumen del paciente" className="[&>*]:min-w-0 [&>*]:flex-1 [&>*]:basis-36" cifras={[
+      { icono: 'images', valor: nf(L.length), etiqueta: `estudio${L.length === 1 ? '' : 's'}${L.length > 1 ? ` en ${lapsoPacs(L[L.length - 1]!.solicitado, L[0]!.solicitado)}` : ''}` },
+      { icono: 'layers', valor: porMod.map(([m, n]) => `${nf(n)} ${m}`).join(' · ') || '—', etiqueta: 'por modalidad' },
+      { icono: 'file-check-2', valor: nf(vig), etiqueta: `informe${vig === 1 ? '' : 's'} vigente${vig === 1 ? '' : 's'}` },
+      { icono: 'file-clock', valor: nf(pend), etiqueta: 'por informar', cambio: pend ? { texto: 'pendiente', tono: 'aviso' } : undefined },
+    ]} />
   );
 }
 
@@ -70,11 +70,12 @@ function Mapa({ L, sel, elegir }: { L: EstudioLineaPacs[]; sel: number; elegir: 
   const t = (e: EstudioLineaPacs) => new Date(`${e.solicitado.slice(0, 10)}T12:00:00`).getTime();
   const min = t(L[L.length - 1]!), rango = Math.max(1, t(L[0]!) - min);
   return (
-    <div className="px-mapa" aria-label="Estudios en el tiempo"><span className="px-mapa__eje" />
-      {[...L].reverse().map((e) => <button type="button" key={e.id} className={`px-mapa__d${e.id === sel ? ' is-sel' : ''}${e.estado === 'cancelado' ? ' is-can' : ''}`}
-        style={{ left: `${(3 + ((t(e) - min) / rango) * 94).toFixed(2)}%`, ['--k' as string]: MODALIDAD_PACS[e.modalidad]?.color }}
+    <div className="relative mx-1 h-10" aria-label="Estudios en el tiempo"><span className="absolute inset-x-0 top-3 h-0.5 rounded-full bg-border" />
+      {[...L].reverse().map((e) => <button type="button" key={e.id} ref={(el) => { if (el) el.style.left = `${(3 + ((t(e) - min) / rango) * 94).toFixed(2)}%`; }}
+        className={cn('absolute top-1.5 -ml-2 size-4 cursor-pointer rounded-full border-2 border-card p-0 transition-transform outline-none before:absolute before:-inset-3 hover:scale-125 focus-visible:ring-2 focus-visible:ring-ring motion-reduce:transition-none',
+          PUNTO_MOD[e.modalidad] ?? PUNTO_MOD.OTR, e.id === sel && 'scale-135 ring-3 ring-ring/40', e.estado === 'cancelado' && 'opacity-35')}
         title={`${e.modalidad} · ${e.tipo} · ${fecha(e.solicitado)}`} aria-label={`${e.tipo} del ${fecha(e.solicitado)}`} onClick={() => elegir(e.id)} />)}
-      <small className="px-mapa__l">{mesAnio(L[L.length - 1]!.solicitado)}</small><small className="px-mapa__r">{mesAnio(L[0]!.solicitado)}</small>
+      <small className="absolute bottom-0 left-0 text-2xs text-muted-foreground">{mesAnio(L[L.length - 1]!.solicitado)}</small><small className="absolute right-0 bottom-0 text-2xs text-muted-foreground">{mesAnio(L[0]!.solicitado)}</small>
     </div>
   );
 }
@@ -83,10 +84,10 @@ function Fichas({ L, filtro, setFiltro }: { L: EstudioLineaPacs[]; filtro: strin
   const mods = [...new Set(L.map((e) => e.modalidad))];
   if (mods.length < 2) return null;
   return (
-    <div className="px-hi__chips" role="toolbar" aria-label="Filtrar por modalidad">
-      <button type="button" className={`ck-chip${!filtro ? ' is-on' : ''}`} onClick={() => setFiltro('')}>Todos <b>{nf(L.length)}</b></button>
-      {mods.map((m) => <button key={m} type="button" className={`ck-chip${filtro === m ? ' is-on' : ''}`} style={{ ['--k' as string]: MODALIDAD_PACS[m]?.color }}
-        onClick={() => setFiltro(filtro === m ? '' : m)}>{m} <b>{nf(L.filter((e) => e.modalidad === m).length)}</b></button>)}
+    <div className="ck-chips" role="toolbar" aria-label="Filtrar por modalidad">
+      <button type="button" className={cn('ck-chip', !filtro && 'is-active')} aria-pressed={!filtro} onClick={() => setFiltro('')}>Todos <b>{nf(L.length)}</b></button>
+      {mods.map((m) => <button key={m} type="button" className={cn('ck-chip', filtro === m && 'is-active')} aria-pressed={filtro === m}
+        onClick={() => setFiltro(filtro === m ? '' : m)}><i className={cn('size-2 rounded-full', PUNTO_MOD[m])} aria-hidden="true" />{m} <b>{nf(L.filter((e) => e.modalidad === m).length)}</b></button>)}
     </div>
   );
 }

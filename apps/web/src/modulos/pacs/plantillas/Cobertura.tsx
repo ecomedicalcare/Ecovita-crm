@@ -7,7 +7,7 @@ import { SeccionPacs } from '../comun/Bloques';
 import { conVar } from '../comun/clases';
 
 /** Tipo de estudio sin plantilla: un toque crea la suya. */
-const CHIP = 'inline-flex items-center gap-1 rounded-full border border-dashed border-border px-2 py-1 text-xs text-foreground no-underline outline-none hover:border-primary focus-visible:ring-3 focus-visible:ring-ring/50 pointer-coarse:min-h-12 [&>svg]:size-3.5';
+const CHIP = 'inline-flex items-center gap-2 rounded-full border border-dashed border-border px-2 py-1 text-xs text-foreground no-underline outline-none hover:border-primary focus-visible:ring-3 focus-visible:ring-ring/50 pointer-coarse:min-h-12 [&>svg]:size-3.5';
 
 /**
  * Cobertura del catálogo: cuántos tipos de estudio de la modalidad (catálogo de Ítems) tienen al menos una plantilla

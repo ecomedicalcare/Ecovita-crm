@@ -1,17 +1,17 @@
 {
-  "fecha": "2026-12-19",
+  "fecha": "2026-12-21",
   "totales": {
-    "hojas": 183,
-    "lineas": 14625,
-    "hex": 2161,
-    "important": 252,
-    "medias": 597,
+    "hojas": 171,
+    "lineas": 13978,
+    "hex": 2104,
+    "important": 242,
+    "medias": 562,
     "lineasPhp": 2444,
-    "hojasEnModulos": 93,
-    "variablesUnicas": 764,
-    "clasesPisadas": 161,
-    "estiloEnLinea": 526,
-    "hexEnTsxModulos": 377,
+    "hojasEnModulos": 81,
+    "variablesUnicas": 762,
+    "clasesPisadas": 180,
+    "estiloEnLinea": 499,
+    "hexEnTsxModulos": 356,
     "claseArbitraria": 0
   },
   "porCapa": {
@@ -58,11 +58,11 @@
       "medias": 7
     },
     "modulo": {
-      "hojas": 93,
-      "lineas": 7950,
-      "hex": 1304,
-      "important": 133,
-      "medias": 369
+      "hojas": 81,
+      "lineas": 7303,
+      "hex": 1247,
+      "important": 119,
+      "medias": 329
     },
     "otra": {
       "hojas": 2,
@@ -72,11 +72,11 @@
       "medias": 1
     },
     "nuevo": {
-      "hojas": 24,
-      "lineas": 3373,
-      "hex": 197,
-      "important": 9,
-      "medias": 50
+      "hojas": 27,
+      "lineas": 3804,
+      "hex": 206,
+      "important": 13,
+      "medias": 55
     }
   },
   "hojasModulos": [
@@ -143,18 +143,6 @@
     "modulos/notas/nota/nota.css",
     "modulos/notas/notas-2.css",
     "modulos/notas/notas.css",
-    "modulos/pacs/editor/editor.css",
-    "modulos/pacs/estudio/collage/collage.css",
-    "modulos/pacs/estudio/collage/libre/libre.css",
-    "modulos/pacs/historia/historia.css",
-    "modulos/pacs/ia/ia.css",
-    "modulos/pacs/informe/informe.css",
-    "modulos/pacs/nuevo/nuevo.css",
-    "modulos/pacs/pacs.css",
-    "modulos/pacs/plantillas/plantillas-2.css",
-    "modulos/pacs/plantillas/plantillas.css",
-    "modulos/pacs/plantillas/seg.css",
-    "modulos/pacs/retencion/retencion.css",
     "modulos/plantillas/plantillas-2.css",
     "modulos/plantillas/plantillas-3.css",
     "modulos/plantillas/plantillas.css",
@@ -198,12 +186,6 @@
       "lineasCss": 780,
       "hex": 147,
       "important": 2
-    },
-    "pacs": {
-      "hojas": 12,
-      "lineasCss": 647,
-      "hex": 57,
-      "important": 14
     },
     "tareas": {
       "hojas": 9,
@@ -410,6 +392,12 @@
       "important": 0
     },
     "nomina": {
+      "hojas": 0,
+      "lineasCss": 0,
+      "hex": 0,
+      "important": 0
+    },
+    "pacs": {
       "hojas": 0,
       "lineasCss": 0,
       "hex": 0,

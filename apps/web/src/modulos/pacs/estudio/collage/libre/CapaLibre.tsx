@@ -4,6 +4,12 @@ import { altoProp } from '../motor/libre';
 import type { Collage } from '../useCollage';
 import { aCuadro, caja, iman, lim, type Caja, type Guia } from './calc';
 import type { Libre } from './useLibre';
+import { cn } from '@/lib/utils';
+import { conEstilo } from '../../../comun/clases';
+import { CAPA, NUMERO } from '../clases';
+
+/** Posición y cursor de cada asa de tamaño. */
+const ASA: Record<string, string> = { nw: 'top-0 left-0 cursor-nwse-resize', n: 'top-0 left-1/2 cursor-ns-resize', ne: 'top-0 left-full cursor-nesw-resize', e: 'top-1/2 left-full cursor-ew-resize', se: 'top-full left-full cursor-nwse-resize', s: 'top-full left-1/2 cursor-ns-resize', sw: 'top-full left-0 cursor-nesw-resize', w: 'top-1/2 left-0 cursor-ew-resize' };
 
 /**
  * Capa del Layout libre sobre la vista previa: clic elige (Mayús suma), arrastrar mueve con guías inteligentes y
@@ -24,7 +30,7 @@ export function CapaLibre({ c, L }: { c: Collage; L: Libre }) {
   const bajar = (e: PointerEvent<HTMLElement>, id: number, asa?: Asa) => {
     if (e.button !== 0) return; e.stopPropagation(); e.preventDefault();
     const sel = e.shiftKey ? (L.sel.includes(id) ? L.sel.filter((x) => x !== id) : [...L.sel, id]) : L.sel.includes(id) && !asa ? L.sel : [id];
-    L.setSel(sel); ref.current?.focus({ preventScroll: true }); document.documentElement.classList.add('pcl-agarra');
+    L.setSel(sel); ref.current?.focus({ preventScroll: true }); document.documentElement.classList.add('sin-seleccion');
     st.current = { modo: asa ? 'tam' : 'mover', id, asa, x0: e.clientX, y0: e.clientY, ini: L.l.map((x) => ({ ...x, ...caja(x, L.hoja) })), movio: false };
     (e.target as HTMLElement).setPointerCapture?.(e.pointerId);
   };
@@ -60,7 +66,7 @@ export function CapaLibre({ c, L }: { c: Collage; L: Libre }) {
     c.ponerLibre(L.l.map((z) => (z.id === s.id ? { ...z, x, y, w, h } : z)));
     setMedida({ t: `${texto({ x, y, w, h }, true)}${o.libre ? '' : ' · proporción bloqueada'}`, c: { x, y, w, h } });
   };
-  const subir = () => { st.current = null; setGuias([]); setMedida(null); document.documentElement.classList.remove('pcl-agarra'); };
+  const subir = () => { st.current = null; setGuias([]); setMedida(null); document.documentElement.classList.remove('sin-seleccion'); };
   const tecla = (e: KeyboardEvent<HTMLDivElement>) => {
     const mod = e.ctrlKey || e.metaKey, k = e.key.toLowerCase();
     if (mod && k === 'z') { e.preventDefault(); e.stopPropagation(); if (e.shiftKey) L.rehacer(); else L.deshacer(); return; }
@@ -72,13 +78,13 @@ export function CapaLibre({ c, L }: { c: Collage; L: Libre }) {
     if (f && L.sel.length) { e.preventDefault(); const p = e.shiftKey ? 0.05 : 0.01; L.aplicar((l) => l.map((x) => (L.sel.includes(x.id) ? { ...x, x: lim(x.x + f[0]! * p, -0.5, 1.2), y: lim(x.y + f[1]! * p, -0.5, 1.2) } : x))); }
   };
   return (
-    <div ref={ref} className={`pcc-capa pcl${L.cuadricula ? ' is-cuadricula' : ''}`} tabIndex={0} role="application" aria-label="Layout libre: elige una imagen para moverla o cambiar su tamaño"
+    <div ref={ref} className={cn(CAPA, 'outline-none select-none', L.cuadricula && 'cuadricula-libre')} tabIndex={0} role="application" aria-label="Layout libre: elige una imagen para moverla o cambiar su tamaño"
       onPointerMove={mover} onPointerUp={subir} onPointerCancel={subir} onKeyDown={tecla} onPointerDown={(e) => { if (e.target === e.currentTarget) L.setSel([]); }}>
       {orden.map((x) => { const k = caja(x, L.hoja), s = L.sel.includes(x.id);
-        return <div key={x.id} className={`pcl-it${s ? ' is-sel' : ''}`} style={{ left: pct(k.x), top: pct(k.y), width: pct(k.w), height: pct(k.h) }} onPointerDown={(e) => bajar(e, x.id)}
-          aria-label={`Imagen ${num(x.id)}`}>{s && L.sel.length === 1 && ASAS.map((a) => <span key={a} className={`pcl-asa pcl-asa--${a}`} onPointerDown={(e) => bajar(e, x.id, a)} />)}<b className="pcl-n">{num(x.id)}</b></div>; })}
-      {guias.map((g, i) => <i key={i} className={`pcl-guia is-${g.eje}`} style={g.eje === 'x' ? { left: pct(g.v) } : { top: pct(g.v) }} />)}
-      {medida && <span className="pcl-medida" style={{ left: pct(medida.c.x + medida.c.w / 2), top: pct(medida.c.y + medida.c.h) }}>{medida.t}</span>}
+        return <div key={x.id} className={cn('absolute cursor-move touch-none rounded-xs border border-dashed border-primary/45 transition-colors hover:border-primary motion-reduce:transition-none', s && 'border-2 border-solid border-primary ring-3 ring-primary/25')} ref={conEstilo({ left: pct(k.x), top: pct(k.y), width: pct(k.w), height: pct(k.h) })} onPointerDown={(e) => bajar(e, x.id)}
+          aria-label={`Imagen ${num(x.id)}`}>{s && L.sel.length === 1 && ASAS.map((a) => <span key={a} className={cn('absolute z-2 -mt-1.5 -ml-1.5 size-3 touch-none rounded-xs border-2 border-primary bg-white shadow-sm pointer-coarse:-mt-2.5 pointer-coarse:-ml-2.5 pointer-coarse:size-5', ASA[a])} onPointerDown={(e) => bajar(e, x.id, a)} />)}<b className={cn(NUMERO, 'pointer-events-none absolute top-1 left-1 opacity-90')}>{num(x.id)}</b></div>; })}
+      {guias.map((g, i) => <i key={i} className={cn('guia-libre pointer-events-none absolute z-3', g.eje === 'x' ? 'inset-y-0 w-px' : 'inset-x-0 h-px')} ref={conEstilo(g.eje === 'x' ? { left: pct(g.v) } : { top: pct(g.v) })} />)}
+      {medida && <span className="pointer-events-none absolute z-4 -translate-x-1/2 translate-y-2 rounded-md bg-visor-velo px-2 py-1 text-2xs font-bold whitespace-nowrap text-visor-texto tabular-nums" ref={conEstilo({ left: pct(medida.c.x + medida.c.w / 2), top: pct(medida.c.y + medida.c.h) })}>{medida.t}</span>}
     </div>
   );
 }

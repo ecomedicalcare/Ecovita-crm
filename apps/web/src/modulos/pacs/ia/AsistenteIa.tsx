@@ -5,7 +5,6 @@ import { api } from '@/lib/api';
 import type { EditorPacsRef } from '../editor/EditorPacs';
 import { Sugerencia } from './Sugerencia';
 import { ChatIa } from './Chat';
-import './ia.css';
 
 /**
  * Asistente de IA del informe (botones «Sugerir con IA» y «Chat con IA» del CRM): sugiere un borrador de las 4
@@ -31,13 +30,13 @@ export function AsistenteIa({ estudioId, editores, textos, alCambiar }: P) {
   };
   const aplicar = (k: SeccionInforme, html: string) => { editores.current[k]?.cargar(html); alCambiar(); };
   return (
-    <section className="ck-card pxia" aria-label="Asistente de IA">
-      <span className="pxia__ico" aria-hidden="true"><Icono n="sparkles" /></span>
-      <div className="pxia__t">
-        <b>Asistente de IA</b>
-        <small>{motivo || <>Borrador con IA o conversa sobre el caso · <b>{est.restantes}</b> de {est.limite} consultas hoy · {est.proveedor === 'gemini' ? 'Gemini' : 'Claude'}</>}</small>
+    <section className="ck-card flex flex-wrap items-center gap-4 p-4 sm:p-6" aria-label="Asistente de IA">
+      <span className="grid size-10 flex-none place-items-center rounded-md bg-muted text-muted-foreground [&>svg]:size-5" aria-hidden="true"><Icono n="sparkles" /></span>
+      <div className="grid min-w-48 flex-1 basis-56 gap-1">
+        <b className="text-sm">Asistente de IA</b>
+        <small className="text-xs text-muted-foreground">{motivo || <>Borrador con IA o conversa sobre el caso · <b>{est.restantes}</b> de {est.limite} consultas hoy · {est.proveedor === 'gemini' ? 'Gemini' : 'Claude'}</>}</small>
       </div>
-      <div className="pxia__acts">
+      <div className="flex flex-wrap gap-2 max-xs:w-full max-xs:[&>*]:flex-1">
         <Boton variante="soft" icono="wand-sparkles" ocupado={pidiendo} disabled={!listo} onClick={() => void sugerir()} title="Genera un borrador de las 4 secciones con lo que ya escribiste">Sugerir con IA</Boton>
         <Boton variante="ghost" icono="message-circle" disabled={!est.activa || !est.configurada} onClick={() => setChat(true)}>Chat con IA</Boton>
       </div>

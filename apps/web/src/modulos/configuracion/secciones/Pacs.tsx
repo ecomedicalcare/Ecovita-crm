@@ -124,7 +124,7 @@ export function Pacs() {
           </div>
         </Tarjeta>
         <Tarjeta id="cfgPxIa" icono="sparkles" tinte="violet" titulo="Asistente radiológico (IA)" desc="Encendido y límite diario. El proveedor y las claves irán al área Inteligencia cuando se defina.">
-          <div className="pxr"><AjustesIa v={{ pacs_ia_activa: s.b<boolean>('pacs_ia_activa') ? '1' : '0', pacs_ia_limite_diario: String(s.b<number>('pacs_ia_limite_diario')) }}
+          <div className="grid gap-4"><AjustesIa v={{ pacs_ia_activa: s.b<boolean>('pacs_ia_activa') ? '1' : '0', pacs_ia_limite_diario: String(s.b<number>('pacs_ia_limite_diario')) }}
             set={(k, x) => s.poner(k, k === 'pacs_ia_activa' ? x === '1' : Math.max(1, Math.min(1000, Math.round(Number(x)) || 1)))} /></div>
         </Tarjeta>
       </>;
