@@ -161,6 +161,8 @@ Carlos decide si se permite eso o si debe venir siempre en la orden (D3).
 
 ### C6. Rondas
 
+> **Reemplazadas (21-dic-2026):** el mapa arterial y venoso va unificado y por etapas en `plan-informe-pacs.md` §5.
+
 | Ronda | Qué |
 |---|---|
 | **map-0** | Maquetas para Carlos: la pantalla de tiempo real (escritorio y tablet), el dibujo venoso y el arterial, y la hoja impresa. Decide D1–D6. |

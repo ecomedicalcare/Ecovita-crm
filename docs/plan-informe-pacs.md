@@ -2,8 +2,8 @@
 
 > Pedido de Carlos (21-dic-2026): el informe en **un solo contenedor** con los títulos ya puestos y campos para llenar
 > como en las plantillas; botones como los de Word; medidas en mm **y** cm; optimizar las plantillas de PACS; un
-> **asistente de IA experto con memoria**; y el **mapeo arterial y venoso unificado**, por etapas. Estado: **propuesta**,
-> no se construye nada hasta que Carlos apruebe las decisiones del §6.
+> **asistente de IA experto con memoria**; y el **mapeo arterial y venoso unificado**, por etapas. Estado: **aprobado**
+> (Carlos, 21-dic-2026: «Aprobar lo recomendado», E1–E9 como en la columna «Recomendado»).
 
 ## 1. Lo que hacen los sistemas de radiología modernos (investigación)
 
@@ -123,7 +123,7 @@ hasta que el médico lo revisa. La IA **nunca firma** ni guarda sola (nivel «Pr
 | map-4 | Miembros superiores arterial + venoso y mapeo para fístula |
 | map-5 | Abdomen: aorta e ilíacas, renales, portal y hepáticas, pélvico; cierre con auditores |
 
-## 6. Decisiones para Carlos
+## 6. Decisiones de Carlos (21-dic-2026: «Aprobar lo recomendado»)
 
 | | Pregunta | Recomendado |
 |---|---|---|
