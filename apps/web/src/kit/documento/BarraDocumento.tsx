@@ -4,13 +4,13 @@ import { AlignCenter, AlignJustify, AlignLeft, AlignRight, Bold, Braces, Italic,
 import { CAMPOS_DATO, GRUPOS_DATO, PIEZAS_SISTEMA, SOLO_CORREO, grupoDe, type PiezaSistema } from '@ecovita/shared';
 import { Boton } from '../Boton';
 import { abrirMenu, type ItemMenu } from '../Menu';
+import { COLORES_LETRA } from './colores';
 
 /**
  * doc-1: barra del editor de documentos. Deshacer y rehacer, formato del texto, alineación, listas, «Dato» (paciente,
  * médico, documento, clínica) e «Insertar bloque». Todo con Boton y el menú ⋯ del kit; objetivos de 48 px y 8 px entre
  * ellos (reglas de espaciado), y cada botón con su nombre para lectores de pantalla.
  */
-const COLORES: [string, string | null][] = [['Automático', null], ['Gris oscuro', '#1f2937'], ['Azul', '#1d4ed8'], ['Verde', '#15803d'], ['Rojo', '#b91c1c'], ['Ámbar', '#b45309'], ['Violeta', '#6d28d9']];
 /** doc-2b: color de las franjas del diseño (la línea; el fondo claro sale de él). null = el azul de siempre. */
 const FRANJAS: [string, string | null][] = [['Original', null], ['Azul marino', '#1e3a8a'], ['Gris', '#64748b'], ['Verde', '#16a34a'], ['Rojo', '#dc2626'], ['Ámbar', '#d97706'], ['Violeta', '#7c3aed'], ['Sin franja', 'ninguna']];
 const TAMANOS = [8, 9, 10, 11, 12, 14, 16, 18, 24];
@@ -51,7 +51,7 @@ export function BarraDocumento({ editor, modo = 'completo', datos, piezas = [], 
     { txt: 'Tamaño de la página', fn: () => c().unsetFontSize().run() }, '-',
     ...TAMANOS.map((t) => ({ txt: `${t} pt`, fn: () => c().setFontSize(`${t}pt`).run() })),
   ]);
-  const color = (e: React.MouseEvent<HTMLButtonElement>) => menu(e, COLORES.map(([txt, v]) => ({ txt, ico: 'palette', fn: () => (v ? c().setColor(v).run() : c().unsetColor().run()) })));
+  const color = (e: React.MouseEvent<HTMLButtonElement>) => menu(e, COLORES_LETRA.map(([txt, v]) => ({ txt, ico: 'palette', fn: () => (v ? c().setColor(v).run() : c().unsetColor().run()) })));
   const otro = useRef<HTMLInputElement>(null);
   const propio = !!franjas?.valor && !FRANJAS.some(([, v]) => v === franjas.valor);
   const menuFranjas = (e: React.MouseEvent<HTMLButtonElement>) => franjas && menu(e, [

@@ -1,0 +1,120 @@
+/*
+ * inf-2 (docs/plan-informe-pacs.md §A1–A3): la hoja única del informe (TipTap). Papel blanco del ancho de la hoja
+ * impresa, igual en claro y en oscuro (es lo que sale en el PDF), y los campos: ámbar si faltan, subrayados si están
+ * llenos, rojo si se salen del rango y gris si son datos del estudio.
+ */
+@utility hoja-informe {
+  display: block;
+  & .ProseMirror {
+    box-sizing: border-box;
+    width: 100%;
+    max-width: 762px;
+    min-height: 480px;
+    margin-inline: auto;
+    padding: 28px 32px;
+    background: #fff;
+    color: #111827;
+    border-radius: 4px;
+    box-shadow:
+      0 1px 3px rgb(15 23 42 / 0.12),
+      0 0 0 1px rgb(15 23 42 / 0.06);
+    font-family: Arial, sans-serif;
+    font-size: 11pt;
+    line-height: 1.45;
+    outline: none;
+  }
+  & .ProseMirror h2 {
+    color: #111827;
+    border-color: #e5e7eb;
+  }
+  & .ProseMirror > .node-tituloSeccion:first-child h2 {
+    margin-top: 0;
+  }
+  & .ProseMirror [data-req] {
+    color: #b91c1c;
+  }
+  & .ProseMirror p {
+    margin: 0 0 4px;
+  }
+  & .ProseMirror ul {
+    list-style: disc;
+    padding-left: 24px;
+  }
+  & .ProseMirror ol {
+    list-style: decimal;
+    padding-left: 24px;
+  }
+  & .ProseMirror blockquote {
+    border-left: 3px solid #cbd5e1;
+    padding-left: 12px;
+    color: #374151;
+  }
+  & .ProseMirror table {
+    border-collapse: collapse;
+    width: 100%;
+    table-layout: fixed;
+    margin: 8px 0;
+  }
+  & .ProseMirror td,
+  & .ProseMirror th {
+    border: 1px solid #64748b;
+    padding: 3px 6px;
+    vertical-align: top;
+  }
+  & .ProseMirror .selectedCell {
+    background: rgb(37 99 235 / 0.12);
+  }
+  & .ProseMirror .ql-indent-1 {
+    margin-left: 8mm;
+  }
+  & .ProseMirror .ql-indent-2 {
+    margin-left: 16mm;
+  }
+  & .ProseMirror .ql-indent-3 {
+    margin-left: 24mm;
+  }
+  & .ProseMirror .ql-indent-4 {
+    margin-left: 32mm;
+  }
+  & .ProseMirror .ql-indent-5 {
+    margin-left: 40mm;
+  }
+  & .ProseMirror .ql-indent-6 {
+    margin-left: 48mm;
+  }
+  & .ProseMirror .ql-indent-7 {
+    margin-left: 56mm;
+  }
+  & .ProseMirror .ql-indent-8 {
+    margin-left: 64mm;
+  }
+  & .campo-hoja[data-estado='pendiente'] {
+    background: #fef3c7;
+    color: #92400e;
+    box-shadow: inset 0 0 0 1px #f59e0b;
+  }
+  & .campo-hoja[data-estado='lleno'] {
+    text-decoration: underline dotted #2563eb;
+    text-underline-offset: 3px;
+  }
+  & .campo-hoja[data-estado='rango'] {
+    text-decoration: underline wavy #dc2626;
+    text-underline-offset: 3px;
+  }
+  & .campo-hoja[data-estado='dato'] {
+    background: #f1f5f9;
+    color: #334155;
+  }
+  & .ProseMirror-selectednode .campo-hoja {
+    outline: 2px solid #2563eb;
+    outline-offset: 1px;
+  }
+  & .ProseMirror[contenteditable='false'] .campo-hoja {
+    background: none;
+    box-shadow: none;
+    text-decoration: none;
+    color: inherit;
+    cursor: default;
+    padding: 0;
+  }
+}

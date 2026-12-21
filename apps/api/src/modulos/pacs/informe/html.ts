@@ -5,6 +5,7 @@ import { leerCampo } from '@ecovita/shared';
  * HTML seguro del informe (pacs_html_seguro del CRM, lista blanca). Lo usan el informe, sus versiones, las plantillas
  * y la IA. Las etiquetas no permitidas conservan su texto (los bloques pasan a <p>); el texto sin etiquetas (informes
  * antiguos) se escapa y sus saltos de línea pasan a <br>. Celdas: bordes, alto, ancho y alineación del cuadro.
+ * inf-2: la hoja TipTap guarda la fuente como estilo (font-family, sin comillas ni url).
  * inf-1: los campos para llenar (`<span data-campo>`) pasan solo si su JSON cumple `campoSchema`; si no, queda el texto.
  */
 const campoValido: sanitizeHtml.Transformer = (tagName, attribs) => {
@@ -17,7 +18,7 @@ const SIMPLE = /^(?!.*(url|expression|javascript|@import))[#a-zA-Z0-9 .,%()-]{1,
 const MEDIDA = /^\d{1,2}(\.\d{1,2})?(pt|px|mm|em)?$/;
 const MARGEN = /^(0|auto|0 auto|0px auto)$/;
 const reglas = (props: string[]) => Object.fromEntries(props.map((p) => [p, [SIMPLE]]));
-const BASE = { ...reglas(['color', 'background-color', 'font-size', 'text-align', 'font-weight', 'font-style', 'text-decoration']), 'line-height': [MEDIDA], 'margin-top': [MEDIDA], 'margin-bottom': [MEDIDA] };
+const BASE = { ...reglas(['color', 'background-color', 'font-family', 'font-size', 'text-align', 'font-weight', 'font-style', 'text-decoration']), 'line-height': [MEDIDA], 'margin-top': [MEDIDA], 'margin-bottom': [MEDIDA] };
 const CELDA = { ...BASE, ...reglas(['border', 'border-collapse', 'padding', 'width', 'min-width', 'vertical-align', 'height', 'border-color', 'border-style', 'border-width']),
   margin: [MARGEN], 'margin-left': [MARGEN], 'margin-right': [MARGEN] };
 const ATR_CELDA = ['class', 'style', 'data-row', 'colspan', 'rowspan'];

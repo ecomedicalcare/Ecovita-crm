@@ -331,3 +331,28 @@ Pestañas `PestanasGoo`, tabla `.ck-lista` + `.ck-filas`, pulso `ck-pulse`, moda
   firmada queda fija. Sin migración: el informe sigue guardado en sus 4 secciones.
 - Pruebas: `packages/shared/test/pacs-campos.test.ts` (14) y `apps/api/test/inf-1-campos-html.test.ts` (3).
 - Sigue **inf-2**: la hoja única en la pantalla del informe (TipTap, títulos fijos, barra completa, índice y Tab).
+
+## inf-2 · La hoja única en la pantalla del informe (Carlos, 21-dic-2026)
+
+- `apps/web/src/modulos/pacs/hoja/`: una sola hoja (TipTap) con **Técnica empleada**, Hallazgos, Impresión diagnóstica y
+  Recomendaciones. Los títulos son fijos: no se escriben, no se borran ni se mueven (esquema estricto + filtro de
+  cambios); seleccionar todo y borrar vacía el texto y deja los títulos.
+- **«Técnica empleada»**, sin «radiológica»: el módulo abarca todas las imágenes médicas (sonografía, resonancia…)
+  (Carlos, 21-dic-2026). El nombre vive en `SECCIONES_INFORME` (shared) y sale igual en la pantalla y en el PDF.
+- Campos dentro del texto: ámbar si faltan, subrayado si están llenos, ondulado rojo fuera de rango, gris los datos
+  del estudio (se llenan solos: paciente, edad, sexo, lado, fecha, indicación, solicitante, estudio, modalidad). Al
+  elegirlos (clic o **Tab**) se abre su ventanita: lista, número con **mm ↔ cm** (convierte lo escrito), medida 3D con
+  volumen, texto. **Enter** guarda y pasa al siguiente pendiente; **Esc** vuelve al texto; **Shift+Tab** el anterior.
+- Índice a la izquierda (xl) o fila deslizable arriba (celular): cada sección con lo que falta o ✓, avance de campos.
+- Barra como Word: deshacer/rehacer, fuente, tamaño, A+/A−, negrita, cursiva, subrayado, tachado, superíndice,
+  subíndice, mayúsculas/minúsculas (Tipo oración, minúsculas, MAYÚSCULAS, Cada Palabra, aLTERNAR; **Shift+F3**), color de
+  letra, resaltado, alineación, viñetas, numeración, sangría, interlineado 1 / 1,15 / 1,5 / 2 y espacio antes/después,
+  cita, copiar formato (doble clic: varias veces), borrar formato, cuadro (filas, columnas, combinar), símbolos (± ° × µ
+  ≤ ≥ → …), ＋ Campo, ＋ Dato, buscar y reemplazar (**Ctrl+F**), pantalla completa y contador de palabras.
+- Compatibilidad: lo guardado por Quill (listas `data-list`, clases `ql-*`) se abre sin perder formato
+  (`hoja/compat.ts`); se sigue guardando en las 4 secciones, así que guardado, versiones, firma, PDF, IA y plantillas
+  no cambian. La API acepta `font-family` (sin comillas ni url).
+- Firmado o cancelado: la hoja queda de solo lectura y los campos se ven como texto.
+- Prueba: `e2e/flujos/26-pacs-hoja.spec.ts` (informe anterior, títulos fijos, Tab/Enter con mm ↔ cm, guardar).
+- Pendiente: el editor de plantillas aún usa Quill (**inf-3** lo pasa a esta hoja y borra el CSS de Quill); frases «/» y
+  aviso de campos pendientes al firmar en **inf-4**.
