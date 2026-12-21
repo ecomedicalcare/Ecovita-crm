@@ -298,3 +298,22 @@ Pestañas `PestanasGoo`, tabla `.ck-lista` + `.ck-filas`, pulso `ck-pulse`, moda
 - Arreglo del kit en esta ronda: el menú ⋯ (`kit/Menu.tsx`) se cierra al elegir una opción que es enlace (antes quedaba
   abierto sobre la pantalla nueva, en todo el CRM). Pendiente del kit: `PestanasGoo` a 240 px parte las etiquetas y sus
   flechas se ven sin responder.
+
+## Tailwind · parte B (twm-pacs-b, Carlos, 21-dic-2026, «Aprobar lo recomendado»)
+
+- Informe, editor Quill, nuevo estudio, plantillas (tarjetas, tabla, clasificar, editor), historia de imágenes,
+  asistente de IA, retención y collage (con el Layout libre) pasan a Tailwind y piezas del kit. Se borran 12 hojas:
+  `pacs.css`, `editor/editor.css`, `informe/informe.css`, `nuevo/nuevo.css`, `plantillas/plantillas.css`,
+  `plantillas-2.css`, `seg.css`, `historia/historia.css`, `ia/ia.css`, `retencion/retencion.css`,
+  `estudio/collage/collage.css` y `libre/libre.css`. CSS viejo 14 625 → 13 978 líneas.
+- Ajustes 1–9 aprobados: el informe es una sola caja por sección (número + título) sin marco gris alrededor de la hoja;
+  cabecera común (migas + `CabeceraEstudio`) en informe, nuevo estudio y editor de plantilla; los selects pasan a
+  `Seleccion` del kit; barra fija común `comun/BarraAcciones.tsx` (estado a la izquierda, una acción principal y ⋯ en
+  celular); «Urgente» solo aparece con prioridad normal; plantillas con `PestanasGoo`, `Alternar` y `Vacio`, y
+  «Clasificar» en el menú ⋯; la historia usa `TarjetasCifra` y un «Sin imágenes» compacto; collage y Layout libre solo
+  con Tailwind; la animación de subida dura 280 ms y hay 8 px entre ícono y texto.
+- Utilidades propias en `estilos/tokens-pacs-informe.css` (piel de Quill, alturas y zoom de la hoja),
+  `tokens-pacs-plantillas.css` (tarjeta, arrastre, categorías) y `tokens-pacs-collage.css` (rejilla, hoja, guías).
+- Arreglo de paso: las hojas de Quill se cargan en la capa `base` (`estilos/quill.css`); sin capa le ganaban a las
+  utilidades y la barra del editor quedaba gris oscuro en el tema oscuro (también en Notas y Médico-legales).
+- `auditar-kit`: PACS al 100 % (sin el ⚠ «Oscuro»). e2e de PACS (22, 24 y 25) en verde.
