@@ -213,7 +213,7 @@ tokens releídos) gasta mucho más que el trabajo nuevo. Reglas:
 > **Documentos de base (20-dic, pedido de Carlos con la guía «Los 8 documentos…»).** `AGENTS.md` en la raíz y
 > `docs/PRD.md`, `DESIGN_SYSTEM`, `ARCHITECTURE`, `DATABASE`, `SECURITY`, `CODE_STYLE`, `TESTING`, `UX_FLOWS`, `API`,
 > `DECISIONS`, `ROADMAP`, `DEPLOYMENT` y `CHANGELOG`, hechos desde lo que ya existía; análisis y lo que falta reforzar en
-> `docs/base-documentos.md`; todo junto en `docs/base/ecognia-documentos-base.pdf`. Al cerrar cada ronda: entrada en
+> `docs/base-documentos.md` (el PDF que los junta no se sube: el CI no admite binarios). Al cerrar cada ronda: entrada en
 > `CHANGELOG.md` y decisión nueva en `DECISIONS.md`.
 >
 > **twm-pacs-a · PACS parte A a Tailwind (19-dic, Carlos: «Aprobar lo recomendado» y «Aprobar y subir»; #494).**
