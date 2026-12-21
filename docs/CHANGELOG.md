@@ -5,7 +5,7 @@
 
 ## 21-dic-2026
 - Cambiado: PACS parte B en Tailwind (informe, plantillas, nuevo estudio, historia, IA, collage); subida a 280 ms;
-  Quill en la capa base (#PRN).
+  Quill en la capa base (#497).
 
 ## 20-dic-2026
 - Nuevo: los 14 documentos de base (`AGENTS.md`, `docs/PRD.md` … `docs/CHANGELOG.md`) y su análisis

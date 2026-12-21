@@ -110,4 +110,4 @@ Importantes se arreglan en la ronda; las Mejoras se le muestran a Carlos agrupad
 | Ronda | Estado | Líneas que bajó | PR |
 |---|---|---|---|
 | twm-pacs-a | ✅ Fusionada | 367 (14 992 → 14 625); 6 hojas borradas | #494 |
-| twm-pacs-b | 🔄 PR abierto | 647 (14 625 → 13 978); 12 hojas borradas | #PRN |
+| twm-pacs-b | 🔄 PR abierto | 647 (14 625 → 13 978); 12 hojas borradas | #497 |
