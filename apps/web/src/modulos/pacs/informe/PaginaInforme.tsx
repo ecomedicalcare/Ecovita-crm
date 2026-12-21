@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useMemo, useState } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
 import { MODALIDAD_PACS, SECCIONES_INFORME, type DatosInformePacs, type EstudioPacs, type OpcionesPacs } from '@ecovita/shared';
 import { BotonEnlace, BotonIcono, Icono, Vacio, abrirMenu, fechaHora } from '@/kit';
@@ -6,12 +6,12 @@ import { Skeleton } from '@/components/ui/skeleton';
 import { Aviso } from '@/components/ecognia/Bloques';
 import { Insignia } from '@/components/ecognia/Insignias';
 import { CabeceraEstudio, Migas } from '../comun/Bloques';
-import { SECCION, SECCION_T } from '../comun/clases';
-import { Numero } from './Numero';
+import { SECCION } from '../comun/clases';
 import { useConsulta } from '@/lib/consulta';
 import * as api from '../api';
 import { TagEstado, nombrePac, sigla } from '../comun/piezas';
-import { EditorPacs } from '../editor/EditorPacs';
+import { EditorHoja } from '../hoja/EditorHoja';
+import { datosEstudio } from '../hoja/datosEstudio';
 import { useInforme } from './useInforme';
 import { Plantillas } from './Plantillas';
 import { Firmante, nombreMedico } from './Firmante';
@@ -23,8 +23,8 @@ import { AsistenteIa } from '../ia/AsistenteIa';
 import * as pdf from '../pdf';
 
 /**
- * Informe radiológico (pacs.php?modo=informe&id=N → /pacs/:id/informe): plantillas rápidas, las 4 secciones en el
- * editor tipo Word, el médico firmante con su firma y, a la derecha, imágenes, notas y versiones firmadas. Firmado o
+ * Informe radiológico (pacs.php?modo=informe&id=N → /pacs/:id/informe): plantillas rápidas, la hoja única con las 4
+ * secciones (inf-2, títulos fijos y campos), el médico firmante con su firma y, a la derecha, imágenes, notas y versiones firmadas. Firmado o
  * con el estudio cancelado queda de solo lectura. Al firmar vuelve al visor del estudio.
  */
 export default function PaginaInforme() {
@@ -48,6 +48,7 @@ function Cuerpo({ e, d, op, recargar }: { e: EstudioPacs; d: DatosInformePacs; o
   const setAlFirmarEnviar = (v: boolean) => { setAlFirmarEnviarE(v); try { localStorage.setItem('pacsAlFirmarEnviar', v ? '1' : '0'); } catch { /* sin almacenamiento */ } };
   const s = useInforme(e, d, nombreF, () => { ir(api.rutas.ver(e.id)); if (alFirmarEnviar && op.perm.informar) abrirEnvio(e.id); });
   const [prev, setPrev] = useState(false);
+  const datos = useMemo(() => datosEstudio(e), [e]);
   const ro = s.soloLectura || !p.informar, firmado = s.estado === 'final', inf = d.informe;
   const mas = (b: HTMLElement) => abrirMenu(b, [
     { ico: 'scan-eye', txt: 'Ver estudio y visor', href: api.rutas.ver(e.id) },
@@ -74,13 +75,10 @@ function Cuerpo({ e, d, op, recargar }: { e: EstudioPacs; d: DatosInformePacs; o
           {!ro && <Plantillas estudioId={e.id} firmante={s.firmante} lista={d.plantillas} deModalidad={d.deModalidad} modalidad={e.modalidad} tipo={e.tipo} puedeEditar={p.editar} editores={s.editores} textos={s.textos}
             alAplicar={s.aplicarPlantilla} recargar={recargar} />}
           {!ro && <AsistenteIa estudioId={e.id} editores={s.editores} textos={s.textos} alCambiar={s.marcar} />}
-          {SECCIONES_INFORME.map((x, n) => (
-            <section key={x.k} className={SECCION}>
-              <h2 className={SECCION_T}><Numero n={n + 1} /> {x.t} {x.req ? <span className="text-destructive-texto" aria-hidden="true">*</span> : x.k === 'recomendaciones' && <span className="text-xs font-normal text-muted-foreground">opcional</span>}</h2>
-              <EditorPacs ref={(r) => { s.editores.current[x.k] = r; }} inicial={inf?.[x.k] ?? ''} soloLectura={ro} etiqueta={x.t} alCambiar={s.marcar}
-                alto={x.k === 'hallazgos' ? 'lg' : x.k === 'conclusion' ? 'md' : 'sm'} placeholder={PH[x.k]} />
-            </section>
-          ))}
+          <section className={SECCION} aria-label="Informe">
+            <EditorHoja ref={(r) => { SECCIONES_INFORME.forEach((x) => { s.editores.current[x.k] = r ? r.seccion(x.k) : null; }); }}
+              inicial={inf ?? {}} datos={datos} soloLectura={ro} alCambiar={s.marcar} />
+          </section>
           <Firmante medicos={op.medicos} valor={s.firmante} onCambiar={s.setFirmante} bloqueado={ro} />
         </div>
         <aside className="grid min-w-0 gap-6"><Imagenes e={e} /><Notas e={e} /><Versiones lista={d.versiones} /></aside>
@@ -92,5 +90,3 @@ function Cuerpo({ e, d, op, recargar }: { e: EstudioPacs; d: DatosInformePacs; o
     </div>
   );
 }
-const PH: Record<string, string> = { tecnica: 'Describe la técnica empleada (equipo, cortes, contraste…)', hallazgos: 'Describe los hallazgos del estudio…',
-  conclusion: 'Impresión diagnóstica…', recomendaciones: 'Recomendaciones (opcional)…' };

@@ -26,6 +26,7 @@
 /* PACS (twm-pacs-a): modalidades, visor y zona de subida. */
 @import './tokens-pacs.css';
 @import './tokens-pacs-informe.css';
+@import './tokens-pacs-hoja.css';
 @import './tokens-pacs-plantillas.css';
 @import './tokens-pacs-collage.css';
 

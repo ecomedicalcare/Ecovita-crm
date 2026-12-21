@@ -2,7 +2,7 @@ import type { EstadoInformePacs } from './tipos.js';
 
 /** Informe radiológico de un estudio (pacs.php?modo=informe → /pacs/:id/informe). Las 4 secciones son HTML limpio. */
 export const SECCIONES_INFORME = [
-  { k: 'tecnica', t: 'Técnica radiológica empleada', req: false },
+  { k: 'tecnica', t: 'Técnica empleada', req: false },
   { k: 'hallazgos', t: 'Hallazgos', req: true },
   { k: 'conclusion', t: 'Impresión diagnóstica', req: true },
   { k: 'recomendaciones', t: 'Recomendaciones', req: false },
