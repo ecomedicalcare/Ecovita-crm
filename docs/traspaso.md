@@ -214,7 +214,12 @@ tokens releídos) gasta mucho más que el trabajo nuevo. Reglas:
 > nuevo estudio, plantillas, historia, IA, retención y collage en Tailwind + kit; 12 hojas borradas (CSS 14 625 →
 > 13 978). Barra fija común `comun/BarraAcciones.tsx`; subida a 280 ms y 8 px ícono-texto (pendientes de la parte A);
 > Quill pasa a la capa base (arregla la barra del editor en oscuro, también en Notas y Médico-legales). PACS al 100 %
-> en `auditar-kit`. Sigue la ronda twm siguiente del plan en un chat nuevo.
+> en `auditar-kit`.
+>
+> **Plan del informe de PACS (21-dic, Carlos: «Aprobar lo recomendado», E1–E9).** `docs/plan-informe-pacs.md`: hoja
+> única con títulos fijos y campos (mm/cm, volumen), barra como Word, plantillas con el mismo editor (TipTap) y frases
+> «/», asistente de IA experto con memoria (Claude por defecto, ChatGPT y Gemini) y mapa vascular arterial + venoso
+> unificado por etapas. Sigue **inf-1** en un chat nuevo.
 
 > **Documentos de base (20-dic, pedido de Carlos con la guía «Los 8 documentos…»).** `AGENTS.md` en la raíz y
 > `docs/PRD.md`, `DESIGN_SYSTEM`, `ARCHITECTURE`, `DATABASE`, `SECURITY`, `CODE_STYLE`, `TESTING`, `UX_FLOWS`, `API`,
@@ -1057,7 +1062,8 @@ abiertos, y continúa donde quedó». Con eso basta: la rama y el PR guardan el 
 - **Skills externas (20-dic, esta cuenta):** rama `modulo/skills-externas`: ponytail, obsidian-skills y ui-ux-pro-max
   como marketplaces en `.claude/settings.json`; spec-kit con `specify init` (skills `speckit-*` y `.specify/`). Notas y
   commits en `.claude/skills/FUENTES-EXTERNAS.md`. Los 14 documentos de base de la otra cuenta están en el PR #495 (abierto).
-- **twm-pacs-b:** PR #497 con fusión automática (rama `modulo/twm-pacs-b`). Al fusionarse, sigue la próxima ronda twm.
+- **twm-pacs-b:** fusionada (#497).
+- **Plan del informe de PACS:** aprobado (`docs/plan-informe-pacs.md`). Sigue **inf-1** en un chat nuevo.
 - **Plan de documentos y acceso (18-dic, esta cuenta):** D1–D5 aprobados. acc-1 (#474) y res-1 (#475) fusionados.
   **doc-1 hecho** en `modulo/doc-1` (PR al mostrárselo a Carlos): formato de bloques y dibujante único en shared
   (`documento-bloques.ts`, `documento-datos.ts`, `documento-dibujar.ts`), migración **124** `documentos.plantillas`, API
