@@ -1063,7 +1063,8 @@ abiertos, y continúa donde quedó». Con eso basta: la rama y el PR guardan el 
   como marketplaces en `.claude/settings.json`; spec-kit con `specify init` (skills `speckit-*` y `.specify/`). Notas y
   commits en `.claude/skills/FUENTES-EXTERNAS.md`. Los 14 documentos de base de la otra cuenta están en el PR #495 (abierto).
 - **twm-pacs-b:** fusionada (#497).
-- **Plan del informe de PACS:** aprobado (`docs/plan-informe-pacs.md`). Sigue **inf-1** en un chat nuevo.
+- **Plan del informe de PACS:** aprobado (#498). **inf-1** (base de campos, unidades y hoja ↔ 4 secciones) en el PR #499
+  con fusión automática, rama `modulo/inf-1`. Sigue **inf-2** (la hoja única en pantalla).
 - **Plan de documentos y acceso (18-dic, esta cuenta):** D1–D5 aprobados. acc-1 (#474) y res-1 (#475) fusionados.
   **doc-1 hecho** en `modulo/doc-1` (PR al mostrárselo a Carlos): formato de bloques y dibujante único en shared
   (`documento-bloques.ts`, `documento-datos.ts`, `documento-dibujar.ts`), migración **124** `documentos.plantillas`, API
