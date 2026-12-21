@@ -31,3 +31,5 @@ export const LISTA = 'm-0 grid list-none gap-2 p-0';
 /** Botón de herramienta del visor (fondo negro fijo): 32 px con mouse, 48 px en táctil; el activo en cian del visor. */
 export const HERRAMIENTA = 'inline-grid h-8 min-w-8 flex-none cursor-pointer place-items-center rounded-md border border-visor-linea bg-visor-boton px-2 text-xs font-bold text-visor-texto transition-colors outline-none hover:bg-visor-boton-sobre focus-visible:ring-2 focus-visible:ring-visor-activo disabled:cursor-default disabled:opacity-35 pointer-coarse:min-h-12 pointer-coarse:min-w-12 [&>svg]:size-4';
 export const HERRAMIENTA_ON = 'border-visor-activo bg-visor-activo text-visor hover:bg-visor-activo';
+/** Título pequeño en mayúsculas de cada sección del informe mostrada como texto (versiones, plantillas). */
+export const TITULO_HTML = 'm-0 text-xs font-semibold tracking-wide text-muted-foreground uppercase';

@@ -1,7 +1,13 @@
 import { useState } from 'react';
-import { Link, useNavigate, useParams } from 'react-router-dom';
+import { useNavigate, useParams } from 'react-router-dom';
 import { MODALIDAD_PACS, SECCIONES_INFORME, type DatosInformePacs, type EstudioPacs, type OpcionesPacs } from '@ecovita/shared';
-import { BotonEnlace, BotonIcono, Icono, abrirMenu, fechaHora } from '@/kit';
+import { BotonEnlace, BotonIcono, Icono, Vacio, abrirMenu, fechaHora } from '@/kit';
+import { Skeleton } from '@/components/ui/skeleton';
+import { Aviso } from '@/components/ecognia/Bloques';
+import { Insignia } from '@/components/ecognia/Insignias';
+import { CabeceraEstudio, Migas } from '../comun/Bloques';
+import { SECCION, SECCION_T } from '../comun/clases';
+import { Numero } from './Numero';
 import { useConsulta } from '@/lib/consulta';
 import * as api from '../api';
 import { TagEstado, nombrePac, sigla } from '../comun/piezas';
@@ -14,8 +20,6 @@ import { Barra } from './Barra';
 import { VistaPrevia } from './VistaPrevia';
 import { EnvioHost, abrirEnvio } from '../envio/host';
 import { AsistenteIa } from '../ia/AsistenteIa';
-import '../pacs.css';
-import './informe.css';
 import * as pdf from '../pdf';
 
 /**
@@ -31,9 +35,9 @@ export default function PaginaInforme() {
   const [vuelta, setVuelta] = useState(0);
   const recargar = async () => { await Promise.all([rE(), rI()]); setVuelta((v) => v + 1); };
   const fallo = error ?? errI;
-  if (fallo) return <div className="ck-page"><div className="ck-empty ck-empty--err"><div className="ck-empty__ico"><Icono n="circle-x" /></div>
-    <div className="ck-empty__t">No se pudo abrir el informe</div><div className="ck-empty__s">{String(fallo)}</div><Link className="ck-btn ck-btn--ghost" to={api.rutas.lista}>Volver a PACS</Link></div></div>;
-  if (!op || !e || !d) return <div className="ck-page"><div className="eco-esqueleto" aria-busy="true"><i /><i /><i /></div></div>;
+  if (fallo) return <div className="ck-page"><Vacio error icono="circle-x" titulo="No se pudo abrir el informe" detalle={String(fallo)}
+    extra={<BotonEnlace variante="ghost" icono="arrow-left" href={api.rutas.lista}>Volver a PACS</BotonEnlace>} /></div>;
+  if (!op || !e || !d) return <div className="ck-page ck-apilado" aria-busy="true"><Skeleton className="h-8 w-48" /><Skeleton className="h-32" /><Skeleton className="h-96" /></div>;
   return <Cuerpo key={`${e.id}-${vuelta}`} e={e} d={d} op={op} recargar={() => void recargar()} />;
 }
 
@@ -50,46 +54,36 @@ function Cuerpo({ e, d, op, recargar }: { e: EstudioPacs; d: DatosInformePacs; o
     e.archivos.some((a) => a.es_imagen) && { ico: 'app-window', txt: 'Abrir visor en ventana (Alt+V)', fn: () => abrirVisor(e.id) },
     !!inf && { ico: 'file-text', txt: 'Ver PDF', fn: () => pdf.verPdf(e.id) },
   ]);
+  const estadoInf = firmado ? <Insignia tono="ok" icono="badge-check">Firmado{(inf?.version ?? 1) > 1 ? ` · v${inf?.version}` : ''}</Insignia>
+    : s.estado === 'corregido' ? <Insignia tono="aviso" icono="pencil">En corrección · v{inf?.version ?? 1}</Insignia>
+    : s.estado ? <Insignia tono="aviso" icono="file-pen-line">Borrador</Insignia> : <Insignia tono="info" icono="sparkles">Informe nuevo</Insignia>;
   return (
-    <div className="ck-page ck-apilado px-page px-verpage px-infpage">
-      <nav className="px-crumb" aria-label="Ruta"><Link to={api.rutas.lista}><Icono n="monitor" /> PACS</Link><Icono n="chevron-right" /><Link to={api.rutas.ver(e.id)}>{e.numero}</Link><Icono n="chevron-right" /><span>Informe</span></nav>
-      <section className="ck-card px-hero px-hero--sm" style={{ ['--k' as string]: m.color }}>
-        <span className="px-hero__tile"><Icono n={m.ico} /><b>{sigla(e.modalidad)}</b></span>
-        <div className="px-hero__t">
-          <span className="ck-code">{e.numero}</span>
-          <h1 className="px-hero__name">Informe · {e.tipo}</h1>
-          <div className="px-hero__pac"><Icono n="user-round" /><b>{nombrePac(e.paciente)}</b>
-            <span>{e.paciente.edad != null ? `${e.paciente.edad} años` : 'Edad —'} · {e.paciente.sexo === 'F' ? 'Femenino' : e.paciente.sexo === 'M' ? 'Masculino' : '—'}</span><span>{fechaHora(e.realizado ?? e.solicitado)}</span></div>
-          <div className="px-hero__chips">
-            {firmado ? <span className="ck-tag ck-tag--ok"><Icono n="badge-check" /> Firmado{(inf?.version ?? 1) > 1 ? ` · v${inf?.version}` : ''}</span>
-              : s.estado === 'corregido' ? <span className="ck-tag ck-tag--warn"><Icono n="pencil" /> En corrección · v{inf?.version ?? 1}</span>
-              : s.estado ? <span className="ck-tag ck-tag--warn"><Icono n="file-pen-line" /> Borrador</span> : <span className="ck-tag ck-tag--info"><Icono n="sparkles" /> Informe nuevo</span>}
-            <TagEstado e={e.estado} />
-          </div>
-        </div>
-        <div className="px-hero__acts">
-          <BotonEnlace variante="ghost" icono="scan-eye" href={api.rutas.ver(e.id)}>Visor</BotonEnlace>
-          <BotonIcono icono="ellipsis-vertical" etiqueta="Más acciones" onClick={(ev) => mas(ev.currentTarget)} />
-        </div>
-      </section>
-      {s.cancelado ? <div className="px-alert px-alert--error" role="alert"><Icono n="ban" /> El estudio está cancelado: el informe es de solo lectura. Reábrelo desde el visor para editarlo.</div>
-        : firmado ? <div className="px-ro"><Icono n="lock" /><span>Informe <b>firmado</b>{inf?.firmado ? ` el ${fechaHora(inf.firmado)}` : ''} — es de solo lectura. Para corregirlo usa <b>«Re-editar informe firmado»</b>.</span></div>
-        : !p.informar && <div className="px-ro"><Icono n="eye" /><span>Solo lectura: no tienes permiso para informar estudios.</span></div>}
-      <div className="px-ver px-inf">
-        <div className="px-ver__main ck-apilado">
+    <div className="ck-page ck-apilado">
+      <Migas tramos={[{ t: 'PACS', a: api.rutas.lista, icono: 'monitor' }, { t: e.numero, a: api.rutas.ver(e.id) }, { t: 'Informe' }]} />
+      <CabeceraEstudio icono={m.ico} sigla={sigla(e.modalidad)} numero={e.numero} titulo={`Informe · ${e.tipo}`}
+        datos={<><span className="inline-flex items-center gap-2 font-semibold text-foreground [&>svg]:size-4 [&>svg]:text-muted-foreground"><Icono n="user-round" />{nombrePac(e.paciente)}</span>
+          <span>{e.paciente.edad != null ? `${e.paciente.edad} años` : 'Edad —'} · {e.paciente.sexo === 'F' ? 'Femenino' : e.paciente.sexo === 'M' ? 'Masculino' : '—'}</span><span>{fechaHora(e.realizado ?? e.solicitado)}</span></>}
+        etiquetas={<>{estadoInf}<TagEstado e={e.estado} /></>}
+        acciones={<><BotonEnlace variante="ghost" icono="scan-eye" href={api.rutas.ver(e.id)}>Visor</BotonEnlace>
+          <BotonIcono icono="ellipsis-vertical" etiqueta="Más acciones" onClick={(ev) => mas(ev.currentTarget)} /></>} />
+      {s.cancelado ? <Aviso tono="peligro" icono="ban">El estudio está cancelado: el informe es de solo lectura. Reábrelo desde el visor para editarlo.</Aviso>
+        : firmado ? <Aviso tono="info" icono="lock">Informe <b>firmado</b>{inf?.firmado ? ` el ${fechaHora(inf.firmado)}` : ''}: es de solo lectura. Para corregirlo usa <b>«Re-editar informe firmado»</b>.</Aviso>
+        : !p.informar && <Aviso tono="info" icono="eye">Solo lectura: no tienes permiso para informar estudios.</Aviso>}
+      <div className="grid items-start gap-6 rejilla-estudio">
+        <div className="grid min-w-0 gap-6">
           {!ro && <Plantillas estudioId={e.id} firmante={s.firmante} lista={d.plantillas} deModalidad={d.deModalidad} modalidad={e.modalidad} tipo={e.tipo} puedeEditar={p.editar} editores={s.editores} textos={s.textos}
             alAplicar={s.aplicarPlantilla} recargar={recargar} />}
           {!ro && <AsistenteIa estudioId={e.id} editores={s.editores} textos={s.textos} alCambiar={s.marcar} />}
           {SECCIONES_INFORME.map((x, n) => (
-            <section key={x.k} className="ck-card px-sec px-qsec">
-              <h2 className="px-sec__t"><span className="px-num">{n + 1}</span> {x.t} {x.req ? <span className="px-req">*</span> : x.k === 'recomendaciones' && <span className="ck-muted px-opt">opcional</span>}</h2>
+            <section key={x.k} className={SECCION}>
+              <h2 className={SECCION_T}><Numero n={n + 1} /> {x.t} {x.req ? <span className="text-destructive-texto" aria-hidden="true">*</span> : x.k === 'recomendaciones' && <span className="text-xs font-normal text-muted-foreground">opcional</span>}</h2>
               <EditorPacs ref={(r) => { s.editores.current[x.k] = r; }} inicial={inf?.[x.k] ?? ''} soloLectura={ro} etiqueta={x.t} alCambiar={s.marcar}
                 alto={x.k === 'hallazgos' ? 'lg' : x.k === 'conclusion' ? 'md' : 'sm'} placeholder={PH[x.k]} />
             </section>
           ))}
           <Firmante medicos={op.medicos} valor={s.firmante} onCambiar={s.setFirmante} bloqueado={ro} />
         </div>
-        <aside className="px-ver__side ck-apilado"><Imagenes e={e} /><Notas e={e} /><Versiones lista={d.versiones} /></aside>
+        <aside className="grid min-w-0 gap-6"><Imagenes e={e} /><Notas e={e} /><Versiones lista={d.versiones} /></aside>
       </div>
       {(p.informar || firmado) && <Barra id={e.id} aviso={s.aviso} firmado={firmado} cancelado={s.cancelado} puedeReabrir={p.informar}
         guardar={() => void s.guardar(false).catch(() => null)} firmar={() => void s.firmar()} reabrir={() => void s.reabrir().then((ok) => ok && recargar())} previa={() => setPrev(true)} enviar={() => abrirEnvio(e.id, recargar)} puedeEnviar={p.informar} alFirmarEnviar={alFirmarEnviar} setAlFirmarEnviar={setAlFirmarEnviar} />}

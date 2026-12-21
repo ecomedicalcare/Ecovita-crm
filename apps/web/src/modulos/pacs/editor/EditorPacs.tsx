@@ -1,8 +1,8 @@
 import { forwardRef, useEffect, useImperativeHandle, useRef, useState } from 'react';
 import { abrirMenu } from '@/kit';
+import { cn } from '@/lib/utils';
 import { EN_CELDA, EN_CUADRO, FMT_PARRAFO, FMT_TEXTO, FUENTES, Quill, TAMANOS_PT, leerHtml, modTablas, ponerHtml, registrarQuill } from '@/lib/quill';
 import { PanelCuadro, PanelEspaciado, type Rango } from './Paneles';
-import './editor.css';
 
 /**
  * Editor de una sección del informe (pacsCrearQuill del CRM): barra tipo Word (fuente, tamaño en pt, negrita…,
@@ -12,6 +12,9 @@ import './editor.css';
 export interface EditorPacsRef { html: () => string; cargar: (h: string) => void; foco: () => void }
 interface Props { inicial: string; soloLectura?: boolean; placeholder?: string; etiqueta: string; alCambiar?: () => void; alto?: 'sm' | 'md' | 'lg' }
 type Q = Quill & { getModule(n: 'table-better'): { cellSelection?: { selectedTds?: HTMLElement[] }; insertTable: (r: number, c: number) => void } };
+/** Clase de cada alto y de cada zoom de la hoja (utilidades de estilos/tokens-pacs-informe.css). */
+const ALTO = { sm: 'editor-alto-sm', md: 'editor-alto-md', lg: 'editor-alto-lg' } as const;
+const ZOOM: Record<string, string> = { '1.25': 'editor-zoom-125', '1.5': 'editor-zoom-150', ajustar: 'editor-ajustar' };
 const ZOOMS: [string, string][] = [['1', '100 %'], ['1.25', '125 %'], ['1.5', '150 %'], ['ajustar', 'Ajustar al ancho']];
 registrarQuill();
 
@@ -66,7 +69,7 @@ export const EditorPacs = forwardRef<EditorPacsRef, Props>(function EditorPacs({
   useEffect(() => { q.current?.enable(!soloLectura); }, [soloLectura]);
   return (
     <>
-      <div className={`px-qwrap px-qwrap--${alto}${soloLectura ? ' is-ro' : ''}${zoom === 'ajustar' ? ' is-ajustar' : ''}`} style={{ ['--px-zoom' as string]: zoom === 'ajustar' ? 1 : zoom }} ref={caja} />
+      <div className={cn('editor-informe', ALTO[alto], soloLectura ? 'editor-lectura' : ZOOM[zoom])} ref={caja} />
       {panel && q.current && (panel.tipo === 'cuadro'
         ? <PanelCuadro q={q.current} r={panel.r} onCerrar={() => setPanel(null)} />
         : <PanelEspaciado q={q.current} r={panel.r} onCerrar={() => setPanel(null)} />)}

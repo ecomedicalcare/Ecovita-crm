@@ -1,6 +1,8 @@
 import { useState } from 'react';
 import { SECCIONES_INFORME, type PlantillaInformePacs, type SeccionInforme, type TextosInforme } from '@ecovita/shared';
-import { Alternar, Boton, Icono, Modal, confirmar, toast } from '@/kit';
+import { Alternar, Boton, Modal, confirmar, toast } from '@/kit';
+import { Aviso } from '@/components/ecognia/Bloques';
+import { cn } from '@/lib/utils';
 import * as api from '../api';
 
 /**
@@ -32,20 +34,20 @@ export function GuardarPlantilla({ modalidad, tipo: tipo0, clase, textos, existe
   return (
     <Modal abierto onCerrar={onCerrar} titulo="Guardar como plantilla" icono="file-plus-2"
       pie={<><Boton variante="ghost" onClick={onCerrar}>Cancelar</Boton><Boton icono="save" ocupado={ocupado} disabled={sinNada} onClick={() => void guardar()}>Guardar plantilla</Boton></>}>
-      {sinNada ? <p className="ck-muted">El informe está vacío: escribe algo antes de guardarlo como plantilla.</p> : <div className="px-tplnew ck-apilado">
+      {sinNada ? <p className="m-0 text-muted-foreground">El informe está vacío: escribe algo antes de guardarlo como plantilla.</p> : <div className="grid gap-4">
         <label className="ck-field"><span className="ck-lbl">Nombre de la plantilla</span><input className="ck-input" maxLength={120} value={nombre} autoFocus onChange={(e) => { setNombre(e.target.value); setError(''); }} /></label>
-        <div className="px-tplnew__dos">
+        <div className="grid gap-4 sm:grid-cols-2">
           <label className="ck-field"><span className="ck-lbl">Modalidad</span><input className="ck-input" value={modalidad} disabled /></label>
           <label className="ck-field"><span className="ck-lbl">Tipo de estudio</span><input className="ck-input" maxLength={150} value={tipo} onChange={(e) => setTipo(e.target.value)} /></label>
         </div>
         <Alternar etiqueta="Clasificación" valor={cl} onCambiar={(v) => setCl(v as 'normal' | 'patologica')}
           opciones={[{ valor: 'normal', etiqueta: 'Normal', icono: 'circle-check' }, { valor: 'patologica', etiqueta: 'Patológica', icono: 'triangle-alert' }]} />
-        <fieldset className="px-tplnew__secs"><legend className="ck-lbl">Incluir</legend>
-          {SECCIONES_INFORME.map((s) => { const v = vacio(textos[s.k]); return <label key={s.k} className={v ? 'is-off' : ''}>
+        <fieldset className="m-0 flex flex-wrap gap-x-4 gap-y-2 border-0 p-0"><legend className="ck-lbl mb-2 w-full">Incluir</legend>
+          {SECCIONES_INFORME.map((s) => { const v = vacio(textos[s.k]); return <label key={s.k} className={cn('inline-flex items-center gap-2 text-sm pointer-coarse:min-h-12', v && 'text-muted-foreground')}>
             <input type="checkbox" disabled={v} checked={usar.includes(s.k)} onChange={(e) => { setError(''); setUsar((u) => e.target.checked ? [...u, s.k] : u.filter((x) => x !== s.k)); }} /> {s.t}{v && <small> (vacío)</small>}</label>; })}
         </fieldset>
         {error && <p className="ck-field__err" role="alert">{error}</p>}
-        <p className="px-tplnew__aviso"><Icono n="shield-alert" /><span>Revisa que no queden datos de este paciente (nombre, edad, fechas, medidas). Luego puedes ajustarla en <b>Plantillas de informe</b>.</span></p>
+        <Aviso tono="aviso" icono="shield-alert">Revisa que no queden datos de este paciente (nombre, edad, fechas, medidas). Luego puedes ajustarla en <b>Plantillas de informe</b>.</Aviso>
       </div>}
     </Modal>
   );
