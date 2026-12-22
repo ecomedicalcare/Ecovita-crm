@@ -14,3 +14,4 @@ export * from './variantes.js';
 export * from './ia-campos.js';
 export * from './ia-banco.js';
 export * from './ia-banco-casos.js';
+export * from './ia-diff.js';

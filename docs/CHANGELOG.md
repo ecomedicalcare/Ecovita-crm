@@ -4,6 +4,8 @@
 > en GitHub). Empieza el 13-dic-2026; lo anterior está en `docs/traspaso.md` §6 y en el historial de git.
 
 ## 22-dic-2026
+- Nuevo: el asistente del informe de PACS tiene «Redactar», «Con hallazgo» y «Revisar»; lo que propone se ve con
+  «Ver cambios» y solo entra al informe con «Insertar»; las correcciones de «Revisar» se aplican de a una (ia-inf-2).
 - Nuevo: Configuraciones › Inteligencia › IA y APIs (Claude, ChatGPT o Gemini, con su clave y modelo); el asistente del
   informe sigue instrucciones de experto, nunca inventa medidas (llegan como campos) y tiene su banco de 30 casos (ia-inf-1).
 - Nuevo: plantillas de PACS con variante normal/patológica ligada (se pasa en el informe conservando lo llenado),

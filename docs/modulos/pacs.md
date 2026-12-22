@@ -429,3 +429,19 @@ Pestañas `PestanasGoo`, tabla `.ck-lista` + `.ck-filas`, pulso `ck-pulse`, moda
   `calificarIa` (secciones, medidas no dadas, «radiológico», markdown, lado y lo propio de cada caso). La medición
   automática contra el banco llega en ia-inf-4.
 - Pruebas: `pacs-ia.test.ts` (7) y `e2e/flujos/30-ia-apis.spec.ts`.
+- Carlos aprobó cómo se ve (22-dic-2026, «Apruebo como se ve»).
+
+## ia-inf-2 · Panel del asistente con «Ver cambios» (Carlos, 22-dic-2026)
+
+- El panel «Asistente de IA» del informe tiene tres modos (`Alternar`):
+  - **Redactar**: qué estudio y cómo salió (opcional) → borrador de las 4 secciones;
+  - **Con hallazgo**: el hallazgo con sus medidas y su lado (obligatorio) → hallazgos, impresión y recomendaciones;
+  - **Revisar** (`ia_revisar`, `pacs/ia/revisar.ts`): observaciones de lado, medidas, seguimiento, contradicciones y
+    ortografía, cada una con el cambio exacto si se puede (`buscar` → `reemplazar`, validado contra lo escrito).
+- **Ver cambios** (`VerCambios.tsx`, antes «Sugerencia»): nada entra solo. Por sección, «Cambios» (lo quitado tachado en
+  rojo, lo agregado subrayado en verde; `diffTexto`, palabra por palabra) o «Propuesta» (con los campos en ámbar), y
+  «Insertar» por sección o «Insertar en el informe». Las secciones sin cambios no salen; cuenta los campos por llenar.
+- **Revisión** (`Revision.tsx`): «Aplicar» cambia solo ese fragmento en la hoja (`aplicarCambioIa`, nunca dentro de una
+  etiqueta); si el texto ya cambió avisa y lleva a la sección. Las observaciones sin cambio exacto: «Ir a la sección».
+- La ficha que recibe la IA ahora incluye el lado del estudio. «Revisar» cuenta en el tope diario (`pacs_ia_revisar`).
+- Pruebas: `pacs-ia-diff.test.ts` (5) y `e2e/flujos/31-pacs-asistente-ia.spec.ts` (proveedor simulado).
