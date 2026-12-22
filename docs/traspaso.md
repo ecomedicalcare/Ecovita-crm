@@ -1065,9 +1065,9 @@ abiertos, y continúa donde quedó». Con eso basta: la rama y el PR guardan el 
 - **twm-pacs-b:** fusionada (#497).
 - **Plan del informe de PACS:** aprobado (#498). inf-1 (#499) e inf-2 (#500, Carlos aprobó cómo se ve) fusionadas.
   inf-3 (#501), inf-4 (#502) e inf-3b (#503) fusionadas y aprobadas por Carlos: parte B cerrada. **ia-inf-1**
-  (#504, IA y APIs; aprobada por Carlos). **ia-inf-2** (#505, aprobada). **ia-inf-3** (#506, aprobada). **ia-inf-4**
-  (casos parecidos anónimos, medición con el banco; «informe médico» en todo lo visible; migraciones 136 y 137) en
-  `modulo/ia-inf-4` con PR y fusión automática. Con ella se cierra la parte C; sigue **map-0** (mapa vascular).
+  (#504, IA y APIs; aprobada por Carlos). **ia-inf-2** (#505, aprobada). **ia-inf-3** (#506, aprobada). **ia-inf-4** (#507,
+  aprobada; cierra la parte C). **map-0**: maquetas del mapa vascular en `docs/maquetas/mapa-vascular.html`, esperando
+  que Carlos decida M1–M4; luego **map-1** (base unificada).
   Pendiente: que un médico revise los resúmenes de la biblioteca (`pacs/ia-biblioteca.ts`). Pendiente de Carlos: el
   correo del informe todavía dice «informe radiológico» (`PACS_ASUNTO0`/`PACS_CUERPO0` y `envios/datos.ts`).
 - **Plan de documentos y acceso (18-dic, esta cuenta):** D1–D5 aprobados. acc-1 (#474) y res-1 (#475) fusionados.

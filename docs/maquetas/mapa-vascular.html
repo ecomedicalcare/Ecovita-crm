@@ -1,0 +1,314 @@
+<!DOCTYPE html>
+<html lang="es" data-tema="claro"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Maqueta · Mapa vascular unificado (map-0)</title>
+<style>
+/* Maqueta para Carlos (map-0, 22-dic-2026; plan docs/plan-informe-pacs.md §5). No es código de Ecognia: solo muestra la
+   propuesta. Datos ficticios. Los dibujos son esquemas propios, hechos aquí. */
+:root{--f:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+html[data-tema=claro]{--fondo:#eef2f7;--sup:#fff;--sup2:#f3f6fa;--borde:#dbe3ec;--txt:#0f1d3a;--tenue:#5b6b82;--acc:#0f766e;--suave:rgba(13,148,136,.10);--piel:#f4f6f9;--piel-b:#c9d3df;--art:#334155;--ven:#a5b4c8;--rojo:#c81e1e;--azul:#1d4ed8;--azul-f:#dbeafe;--ambar:#b45309;--ok:#047857;--ok-f:#e7f6ef;--neg:#111}
+html[data-tema=oscuro]{--fondo:#0b1530;--sup:#101d3d;--sup2:#16264b;--borde:rgba(255,255,255,.12);--txt:#e8eef8;--tenue:#9aa8c2;--acc:#5eead4;--suave:rgba(94,234,212,.10);--piel:#16264b;--piel-b:#2c3f68;--art:#e2e8f0;--ven:#5f7396;--rojo:#f87171;--azul:#93c5fd;--azul-f:#1e3a8a;--ambar:#fbbf24;--ok:#6ee7b7;--ok-f:rgba(110,231,183,.12);--neg:#f8fafc}
+*{box-sizing:border-box}
+body{margin:0;font:15px/1.5 var(--f);background:#f1f4f8;color:#0f1d3a}
+html[data-tema=oscuro] body{background:#070e22;color:#e8eef8}
+.doc{max-width:1440px;margin:0 auto;padding:24px}
+.doc>header{position:sticky;top:0;z-index:5;display:flex;flex-wrap:wrap;align-items:center;gap:16px;padding:16px 24px;margin:-24px -24px 24px;border-bottom:1px solid rgba(127,140,160,.25);background:inherit}
+html[data-tema=claro] .doc>header{background:#f1f4f8} html[data-tema=oscuro] .doc>header{background:#070e22}
+.doc h1{font-size:20px;margin:0}.doc>header p{margin:0;font-size:13px;opacity:.75}
+.doc nav{display:flex;gap:8px;margin-left:auto;flex-wrap:wrap}
+.doc nav a,.tbtn{font:600 13px var(--f);padding:0 16px;height:40px;display:inline-flex;align-items:center;border-radius:999px;border:1px solid rgba(127,140,160,.35);color:inherit;text-decoration:none;background:transparent;cursor:pointer}
+.tbtn{background:#0f1d3a;color:#fff;border-color:transparent}html[data-tema=oscuro] .tbtn{background:#e8eef8;color:#0f1d3a}
+.supuesto{border-radius:16px;padding:16px 24px;margin-bottom:24px;background:#fff7e6;color:#5c3b00;font-size:14px}
+html[data-tema=oscuro] .supuesto{background:rgba(251,191,36,.10);color:#fcd34d}
+.supuesto b{display:block;margin-bottom:4px}
+section.pant{margin-bottom:56px}section.pant>h2{font-size:24px;margin:0 0 4px}
+.cambios{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0 16px;padding:0;list-style:none}
+.cambios li{font-size:13px;padding:4px 12px;border-radius:999px;background:rgba(127,140,160,.14)}
+.cambios li b{color:#0f766e;margin-right:4px}html[data-tema=oscuro] .cambios li b{color:#5eead4}
+
+/* ===== Pantalla ===== */
+.app{font:14px/1.45 var(--f);color:var(--txt);background:var(--fondo);border-radius:16px;padding:24px;border:1px solid rgba(127,140,160,.3)}
+.card{background:var(--sup);border:1px solid var(--borde);border-radius:16px;padding:16px}
+.fila{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+.rotulo{display:flex;flex-wrap:wrap;align-items:center;gap:16px;margin-bottom:16px}
+.rotulo h3{margin:0;font-size:18px}.rotulo small{color:var(--tenue)}
+.pest{display:inline-flex;gap:4px;padding:4px;border-radius:999px;background:var(--sup2);border:1px solid var(--borde);margin-left:auto}
+.pest span{padding:0 16px;height:40px;display:inline-flex;align-items:center;border-radius:999px;font-weight:600;color:var(--tenue)}
+.pest span.on{background:var(--sup);color:var(--txt);box-shadow:0 1px 3px rgba(15,29,58,.12)}
+.alt{display:inline-flex;gap:2px;padding:3px;border-radius:12px;background:var(--sup2);border:1px solid var(--borde)}
+.alt span{padding:0 12px;height:36px;display:inline-flex;align-items:center;gap:6px;border-radius:9px;font-weight:600;font-size:13px;color:var(--tenue);cursor:pointer}
+.alt span.on{background:var(--sup);color:var(--txt);box-shadow:0 1px 3px rgba(15,29,58,.12)}
+.etapas{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px;margin-bottom:16px}
+.etapa{border:1px solid var(--borde);background:var(--sup);border-radius:12px;padding:8px 12px;display:grid;gap:4px;min-height:64px}
+.etapa b{font-size:13px}.etapa small{font-size:12px;color:var(--tenue)}
+.etapa i{display:block;height:4px;border-radius:4px;background:var(--sup2);overflow:hidden}.etapa i::after{content:"";display:block;height:100%;width:var(--p,0%);background:var(--acc)}
+.etapa.on{border-color:var(--acc);box-shadow:0 0 0 3px var(--suave)}.etapa.hecha b::before{content:"✓ ";color:var(--ok)}
+.etapa.opc{border-style:dashed}
+.rejilla{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:16px;align-items:start}
+.seg{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.seg li{display:flex;align-items:center;gap:8px;min-height:48px;padding:8px 12px;border-radius:12px;border:1px solid var(--borde);background:var(--sup)}
+.seg li .n{flex:1;min-width:0}.seg li .n small{display:block;color:var(--tenue);font-size:12px}
+.seg li.on{border-color:var(--acc);box-shadow:0 0 0 3px var(--suave)}
+.tag{font-size:12px;font-weight:600;padding:2px 10px;border-radius:999px;background:var(--sup2);color:var(--tenue);white-space:nowrap}
+.tag.ok{background:var(--ok-f);color:var(--ok)}.tag.mal{background:rgba(200,30,30,.10);color:var(--rojo)}.tag.az{background:var(--azul-f);color:var(--azul)}.tag.am{background:rgba(180,83,9,.12);color:var(--ambar)}
+.btn{font:600 13px var(--f);height:48px;padding:0 16px;border-radius:12px;border:1px solid var(--borde);background:var(--sup);color:var(--txt);display:inline-flex;align-items:center;gap:8px}
+.btn.pri{background:var(--acc);border-color:transparent;color:#fff}html[data-tema=oscuro] .btn.pri{color:#06201d}
+.btn.sm{height:40px}
+.tarj{margin-top:8px;border-radius:12px;background:var(--sup2);padding:16px;display:grid;gap:16px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{height:40px;padding:0 14px;display:inline-flex;align-items:center;border-radius:999px;border:1px solid var(--borde);background:var(--sup);font-weight:600;font-size:13px}
+.chip.on{border-color:var(--rojo);color:var(--rojo);background:rgba(200,30,30,.08)}
+.campos{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.campo{display:grid;gap:4px}.campo label{font-size:12px;font-weight:600;color:var(--tenue)}
+.campo div{height:44px;border-radius:10px;border:1px solid var(--borde);background:var(--sup);display:flex;align-items:center;padding:0 12px;font-variant-numeric:tabular-nums}
+.calc{display:flex;gap:8px;align-items:flex-start;font-size:13px;padding:12px;border-radius:10px;background:rgba(200,30,30,.07);color:var(--txt)}
+.calc b{color:var(--rojo)}
+.atajos{font-size:12px;color:var(--tenue);display:flex;flex-wrap:wrap;gap:12px}
+kbd{font:600 11px var(--f);border:1px solid var(--borde);border-bottom-width:2px;border-radius:6px;padding:1px 6px;background:var(--sup)}
+.leyenda{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:8px 16px;font-size:12px;color:var(--tenue)}
+.leyenda li{display:flex;align-items:center;gap:6px}
+.dibujo{display:block;width:100%;height:auto}
+.sub{font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--tenue);margin:0 0 8px}
+
+/* ===== Dibujos (las capas se apagan con --va / --vv) ===== */
+.piel{fill:var(--piel);stroke:var(--piel-b);stroke-width:1.5}
+.art{fill:none;stroke:var(--art);stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round;opacity:var(--va,1)}
+.ven{fill:none;stroke:var(--ven);stroke-width:4;stroke-linecap:round;stroke-linejoin:round;opacity:var(--vv,1)}
+.ven.post{stroke-dasharray:2 5}
+.org{fill:var(--sup2);stroke:var(--piel-b);stroke-width:1.2}
+.h-ref{fill:none;stroke:var(--rojo);stroke-width:5;stroke-linecap:round;stroke-dasharray:7 4;opacity:var(--vv,1)}
+.h-tro{fill:none;stroke:url(#trama);stroke-width:7;stroke-linecap:round;opacity:var(--vv,1)}
+.h-ocl{fill:none;stroke:var(--neg);stroke-width:5;stroke-linecap:round;opacity:var(--va,1)}
+.h-est{fill:none;stroke:var(--ambar);stroke-width:5.5;stroke-linecap:round;opacity:var(--va,1)}
+.h-pla{fill:var(--art);opacity:var(--va,1)}
+.h-perf{fill:var(--sup);stroke:var(--rojo);stroke-width:2.5;opacity:var(--vv,1)}
+.et-h{font:700 10px var(--f);fill:var(--ambar);opacity:var(--va,1)}
+.et-l{font:700 13px var(--f);fill:var(--tenue)}
+.et-s{font:600 9px var(--f);fill:var(--tenue)}
+.capa-art{--vv:.13}.capa-ven{--va:.13}
+
+/* ===== Regiones e impreso ===== */
+.regiones{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px}
+.regiones figure{margin:0}.regiones figcaption{font-size:13px;margin-top:8px}.regiones figcaption small{display:block;color:var(--tenue)}
+.tablet{max-width:820px}
+.tablet .rejilla{grid-template-columns:1fr}.tablet .dibujo{max-height:520px}
+.hoja{background:#fff;color:#0f1d3a;width:794px;max-width:100%;padding:40px 48px;border-radius:4px;box-shadow:0 8px 30px rgba(15,29,58,.15);font:12px/1.5 var(--f)}
+.hoja h4{margin:0;font-size:13px;letter-spacing:.08em;text-transform:uppercase}
+.hoja .cab{display:flex;justify-content:space-between;align-items:flex-end;border-bottom:2px solid #0f1d3a;padding-bottom:8px;margin-bottom:16px}
+.hoja table{width:100%;border-collapse:collapse;font-size:11px}.hoja td,.hoja th{border-bottom:1px solid #dbe3ec;padding:4px 6px;text-align:left}
+.hoja .gr{display:grid;grid-template-columns:300px 1fr;gap:24px;align-items:start}
+.bn{filter:grayscale(1)}
+.dec{display:grid;gap:16px}
+.dec article{background:var(--sup,#fff);border:1px solid rgba(127,140,160,.3);border-radius:16px;padding:16px 24px}
+.dec h3{margin:0 0 8px;font-size:16px}.dec ol{margin:0;padding-left:20px}.dec li{margin:4px 0}
+.dec .rec{font-weight:700;color:#0f766e}html[data-tema=oscuro] .dec .rec{color:#5eead4}
+@media (max-width:1100px){.rejilla,.regiones{grid-template-columns:1fr 1fr}.etapas{grid-template-columns:repeat(3,1fr)}}
+</style></head>
+<body>
+<!-- Piezas de dibujo reutilizables -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <pattern id="trama" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+      <rect width="6" height="6" fill="#dbeafe"/><rect width="3" height="6" fill="#1d4ed8"/>
+    </pattern>
+    <!-- Una pierna, vista frontal; lo medial queda a la derecha del dibujo -->
+    <symbol id="pierna" viewBox="0 0 160 570">
+      <path class="piel" d="M28,18 C26,120 38,222 50,272 C40,322 42,382 60,515 L56,542 C56,556 102,556 102,542 L95,515 C113,382 119,322 111,272 C123,222 135,120 133,18 Z"/>
+      <!-- venoso profundo -->
+      <path class="ven" d="M101,4 L100,34 L98,74 M98,74 L106,182 L108,252 M98,74 L78,152 M108,252 L90,302 L89,332 M89,332 L96,505 M89,332 L86,492 M90,302 L73,334 L71,498"/>
+      <!-- venoso superficial: safena mayor (anterior) y menor (posterior, punteada) -->
+      <path class="ven" d="M100,46 C112,58 124,120 123,170 C122,215 119,250 117,280 C114,330 110,390 104,450 C100,490 98,510 96,528"/>
+      <path class="ven post" d="M99,290 C92,330 84,380 80,440 C78,480 74,505 70,526"/>
+      <!-- arterial -->
+      <path class="art" d="M93,2 L92,32 L90,72 M90,72 L70,150 M90,72 L97,180 L100,250 M100,250 L82,300 L80,330 M82,300 L66,332 L64,500 L70,548 M80,330 L88,500 M80,330 L78,490"/>
+    </symbol>
+  </defs>
+</svg>
+
+<div class="doc">
+<header><div><h1>Mapa vascular unificado · maqueta map-0</h1><p>Arterial y venoso en un solo mapa, por etapas · datos ficticios</p></div>
+<nav><a href="#recorrido">Recorrido</a><a href="#tablet">Tablet</a><a href="#regiones">Regiones</a><a href="#hoja">Hoja impresa</a><a href="#decidir">Decidir</a><button class="tbtn" id="tema" type="button">Claro / oscuro</button></nav></header>
+
+<div class="supuesto"><b>Qué es esto</b>Maqueta para decidir antes de programar (plan-informe-pacs §5). Va como pestaña «Mapa vascular» del estudio, junto a «Informe». Ya están decididos D1–D6 (dentro de PACS, cobro aparte, criterios SVS/AVF, VPS y SRU 2003, colores de hallazgos). Al final hay 4 preguntas nuevas.</div>
+
+<section class="pant" id="recorrido">
+<h2>1 · Pantalla del recorrido (escritorio)</h2>
+<ul class="cambios"><li><b>Etapas</b>de proximal a distal, con su avance</li><li><b>Un toque</b>«Resto de la etapa normal»</li><li><b>El sistema propone</b>patológico o no, y tú decides</li><li><b>Capas</b>Arterial · Venoso · Ambos</li></ul>
+<div class="app">
+  <div class="rotulo"><div><h3>Doppler de miembros inferiores · arterial y venoso</h3><small>Paciente de prueba · 58 años · F · Estudio ECO-000123</small></div>
+    <div class="pest"><span>Informe</span><span class="on">Mapa vascular</span><span>Imágenes</span></div></div>
+  <div class="etapas">
+    <div class="etapa hecha" style="--p:100%"><b>1 Venoso profundo</b><small>7 de 7 · normal</small><i></i></div>
+    <div class="etapa on" style="--p:50%"><b>2 Venoso superficial</b><small>3 de 6</small><i></i></div>
+    <div class="etapa"><b>3 Perforantes</b><small>Sin empezar</small><i></i></div>
+    <div class="etapa"><b>4 Arterial</b><small>Sin empezar</small><i></i></div>
+    <div class="etapa opc"><b>5 Índice tobillo-brazo</b><small>Opcional</small><i></i></div>
+    <div class="etapa"><b>6 Conclusión</b><small>Por lado</small><i></i></div>
+  </div>
+  <div class="rejilla">
+    <div class="card">
+      <div class="fila" style="margin-bottom:16px"><span class="alt"><span class="on">Derecho</span><span>Izquierdo</span></span>
+        <button class="btn sm" style="margin-left:auto">Resto de la etapa normal</button></div>
+      <ul class="seg">
+        <li><span class="n">Unión safenofemoral<small>Reflujo 1,8 s · Ø 7,2 mm</small></span><span class="tag mal">Reflujo patológico</span></li>
+        <li><span class="n">Safena mayor · muslo proximal<small>Reflujo 1,2 s · Ø 6,1 mm</small></span><span class="tag mal">Reflujo patológico</span></li>
+        <li><span class="n">Safena anterior accesoria<small>Sin reflujo</small></span><span class="tag ok">Normal</span></li>
+        <li class="on"><span class="n">Safena mayor · muslo medio<small>Marcando ahora</small></span><span class="tag">En curso</span></li>
+      </ul>
+      <div class="tarj">
+        <div class="chips"><span class="chip">Normal</span><span class="chip on">Reflujo</span><span class="chip">Trombosis</span><span class="chip">Oclusión</span><span class="chip">Tratada</span><span class="chip">No evaluable</span></div>
+        <div class="campos"><div class="campo"><label>Tiempo de reflujo (s)</label><div>0,9</div></div><div class="campo"><label>Diámetro (mm)</label><div>5,4</div></div><div class="campo"><label>Maniobra</label><div>Valsalva</div></div></div>
+        <div class="calc">⚠<span><b>Patológico:</b> más de 0,5 s en venas superficiales (criterio SVS/AVF). <u>Cambiar</u> si no estás de acuerdo.</span></div>
+      </div>
+      <ul class="seg" style="margin-top:8px">
+        <li><span class="n">Safena mayor · muslo distal y pierna</span><span class="tag">Sin marcar</span></li>
+        <li><span class="n">Unión safenopoplítea y safena menor</span><span class="tag">Sin marcar</span></li>
+      </ul>
+      <p class="atajos" style="margin:16px 0 0"><span><kbd>N</kbd> normal</span><span><kbd>↓</kbd> siguiente</span><span><kbd>R</kbd> reflujo</span><span><kbd>D</kbd>/<kbd>I</kbd> lado</span><span>Lo que no se marque sale como normal</span></p>
+    </div>
+    <div class="card">
+      <div class="fila" style="margin-bottom:8px"><span class="alt" data-capas><span data-c="art">Arterial</span><span data-c="ven">Venoso</span><span class="on" data-c="">Ambos</span></span>
+        <button class="btn pri" style="margin-left:auto">Pasar al informe</button></div>
+      <div class="lienzo"><svg class="dibujo" viewBox="0 0 360 600" role="img" aria-label="Ambas piernas, vista frontal">
+        <text class="et-l" x="70" y="590" text-anchor="middle">Derecho</text><text class="et-l" x="290" y="590" text-anchor="middle">Izquierdo</text>
+        <use href="#pierna" x="-10" y="0" width="160" height="570"/>
+        <g transform="translate(370,0) scale(-1,1)"><use href="#pierna" x="0" y="0" width="160" height="570"/></g>
+        <!-- derecho: reflujo safenofemoral y safena mayor proximal, perforante -->
+        <path class="h-ref" d="M90,46 C102,58 114,120 113,170"/>
+        <circle class="h-perf" cx="104" cy="382" r="6"/><text class="et-s" x="114" y="386">12 cm</text>
+        <!-- izquierdo (espejo): trombosis crónica de poplítea; arterial: placas, estenosis y oclusión -->
+        <path class="h-tro" d="M262,252 L280,302"/>
+        <circle class="h-pla" cx="279" cy="40" r="2.4"/><circle class="h-pla" cx="281" cy="52" r="2.4"/><circle class="h-pla" cx="281" cy="63" r="2.4"/>
+        <path class="h-est" d="M271,200 L270,240"/><text class="et-h" x="260" y="226" text-anchor="end">50–74 %</text>
+        <path class="h-ocl" d="M304,420 L306,500"/>
+      </svg></div>
+      <ul class="leyenda" style="margin-top:8px">
+        <li><svg width="28" height="8"><path class="h-ref" d="M2,4 H26"/></svg>Reflujo</li>
+        <li><svg width="28" height="10"><path class="h-tro" d="M3,5 H25"/></svg>Trombosis</li>
+        <li><svg width="28" height="8"><path class="h-est" d="M3,4 H25"/></svg>Estenosis</li>
+        <li><svg width="28" height="8"><path class="h-ocl" d="M3,4 H25"/></svg>Oclusión</li>
+        <li><svg width="20" height="8"><circle class="h-pla" cx="5" cy="4" r="2.4"/><circle class="h-pla" cx="13" cy="4" r="2.4"/></svg>Placa</li>
+        <li><svg width="14" height="14"><circle class="h-perf" cx="7" cy="7" r="5"/></svg>Perforante patológica</li>
+        <li><svg width="28" height="8"><path class="ven post" d="M2,4 H26"/></svg>Vista posterior</li>
+      </ul>
+    </div>
+  </div>
+</div>
+</section>
+
+<section class="pant" id="tablet">
+<h2>2 · Tablet (vertical)</h2>
+<ul class="cambios"><li><b>Dibujo arriba</b>vasos abajo</li><li><b>Tocar el vaso</b>en el dibujo abre su tarjeta</li><li><b>Botones de 48 px</b>dedo o lápiz</li></ul>
+<div class="app tablet">
+  <div class="rotulo"><div><h3>Etapa 4 · Arterial · Izquierdo</h3><small>4 de 11 segmentos</small></div><span class="alt" style="margin-left:auto"><span>Arterial</span><span>Venoso</span><span class="on">Ambos</span></span></div>
+  <div class="rejilla">
+    <div class="card capa-art"><svg class="dibujo" viewBox="0 0 360 600" role="img" aria-label="Ambas piernas, foco en la izquierda"><use href="#pierna" x="-10" y="0" width="160" height="570" opacity=".45"/>
+      <g transform="translate(370,0) scale(-1,1)"><use href="#pierna" x="0" y="0" width="160" height="570"/></g>
+      <circle class="h-pla" cx="279" cy="40" r="2.4"/><circle class="h-pla" cx="281" cy="52" r="2.4"/><circle class="h-pla" cx="281" cy="63" r="2.4"/>
+      <path class="h-est" d="M271,200 L270,240"/><text class="et-h" x="258" y="226" text-anchor="end">50–74 %</text>
+      <circle cx="270" cy="220" r="16" fill="none" stroke="var(--acc)" stroke-width="2.5"/>
+    </svg></div>
+    <div class="card">
+      <ul class="seg">
+        <li><span class="n">Femoral común<small>Onda trifásica · placa calcificada</small></span><span class="tag ok">Placa sin estenosis</span></li>
+        <li><span class="n">Femoral profunda</span><span class="tag ok">Normal</span></li>
+        <li><span class="n">Femoral superficial · tercio proximal</span><span class="tag ok">Normal</span></li>
+        <li class="on"><span class="n">Femoral superficial · tercio medio<small>VPS 210 cm/s · previa 70 cm/s · cociente 3,0</small></span><span class="tag am">Estenosis 50–74 %</span></li>
+      </ul>
+      <div class="calc" style="margin-top:8px;background:rgba(180,83,9,.09)">⚠<span><b style="color:var(--ambar)">Estenosis del 50–74 %:</b> cociente de VPS entre 2,0 y 3,9. <u>Cambiar</u></span></div>
+    </div>
+  </div>
+</div>
+</section>
+
+<section class="pant" id="regiones">
+<h2>3 · Un dibujo por región, con las dos capas</h2>
+<ul class="cambios"><li><b>Arterias</b>trazo oscuro fino</li><li><b>Venas</b>trazo claro grueso</li><li><b>La capa apagada</b>queda tenue para orientarse</li></ul>
+<div class="regiones">
+  <figure class="card"><svg class="dibujo" viewBox="0 0 360 600"><use href="#pierna" x="-10" y="0" width="160" height="570"/><g transform="translate(370,0) scale(-1,1)"><use href="#pierna" x="0" y="0" width="160" height="570"/></g></svg>
+    <figcaption><b>Miembros inferiores</b><small>Profundo, safenas, perforantes y arterial hasta la pedia</small></figcaption></figure>
+  <figure class="card"><svg class="dibujo" viewBox="0 0 240 300">
+      <path class="piel" d="M60,20 C60,-10 180,-10 180,20 C190,70 170,100 160,115 L165,175 C200,185 230,200 236,230 L236,300 L4,300 L4,230 C10,200 40,185 75,175 L80,115 C70,100 50,70 60,20 Z"/>
+      <path class="ven" d="M88,110 L84,250 L96,286 M152,110 L156,250 L144,286"/>
+      <path class="ven post" d="M108,120 L104,250 M132,120 L136,250"/>
+      <path class="art" d="M120,296 C120,282 104,276 100,262 L100,175 L96,160 L88,120 M96,160 L106,128 M120,296 C120,282 136,276 140,262 L140,175 L144,160 L152,120 M144,160 L134,128"/>
+      <path class="art" d="M120,296 C100,290 70,280 40,276 M120,296 C140,290 170,280 200,276" />
+      <path class="art" style="stroke-dasharray:4 3" d="M70,279 L112,240 L114,120 M170,279 L128,240 L126,120"/>
+      <text class="et-s" x="50" y="160">ACI/ACE</text><text class="et-s" x="150" y="230">Vertebral</text><text class="et-s" x="14" y="268">Subclavia</text>
+    </svg><figcaption><b>Cuello</b><small>Carótidas, vertebrales, subclavias y yugulares</small></figcaption></figure>
+  <figure class="card"><svg class="dibujo" viewBox="0 0 220 400">
+      <path class="piel" d="M70,20 C110,8 160,14 178,36 C176,120 168,190 162,220 C158,270 152,320 150,350 L158,392 L110,392 L116,350 C112,320 104,270 98,220 C88,170 78,100 70,20 Z"/>
+      <path class="ven" d="M14,54 L78,60 C96,92 100,150 104,220 L118,360 M126,74 C150,110 156,170 152,220 L146,360 M112,76 L122,200 L128,232 M106,226 L152,214"/>
+      <path class="art" d="M14,40 L80,46 L118,70 L128,200 L132,236 M132,236 L122,358 M132,236 L144,358"/>
+      <text class="et-s" x="96" y="300" text-anchor="end">Cefálica</text><text class="et-s" x="160" y="300">Basílica</text>
+      <text class="et-s" x="136" y="150">Braquial</text><text class="et-s" x="20" y="34">Subclavia y axilar</text>
+    </svg><figcaption><b>Miembros superiores</b><small>Incluye el mapeo para fístula (diámetros de cefálica y radial)</small></figcaption></figure>
+  <figure class="card"><svg class="dibujo" viewBox="0 0 240 340">
+      <path class="piel" d="M40,10 L200,10 C214,90 210,200 196,260 C190,300 170,330 150,336 L90,336 C70,330 50,300 44,260 C30,200 26,90 40,10 Z"/>
+      <path class="org" d="M60,40 C100,30 140,40 138,80 C120,104 80,100 56,90 Z"/>
+      <ellipse class="org" cx="76" cy="150" rx="16" ry="26"/><ellipse class="org" cx="164" cy="150" rx="16" ry="26"/>
+      <path class="ven" d="M110,20 L110,250 L80,320 M110,250 L134,320 M110,150 L90,150 M110,60 L84,52 M98,100 C104,90 120,88 132,94"/>
+      <path class="art" d="M124,14 L124,240 L98,320 M124,240 L146,320 M124,150 L148,150 M124,150 L94,150 M124,92 L150,82 M124,110 L140,124"/>
+      <text class="et-s" x="58" y="68">Hígado</text><text class="et-s" x="128" y="34">Aorta</text><text class="et-s" x="70" y="200">Renales</text><text class="et-s" x="150" y="112">Porta</text>
+    </svg><figcaption><b>Abdomen</b><small>Aorta e ilíacas, renales, portal y hepáticas, pélvico</small></figcaption></figure>
+</div>
+</section>
+
+<section class="pant" id="hoja">
+<h2>4 · En la hoja impresa</h2>
+<ul class="cambios"><li><b>Pieza «Mapa vascular»</b>se mueve en Plantillas</li><li><b>En vector</b>nítida a cualquier tamaño</li><li><b>Se lee en blanco y negro</b>cada color con su trama</li></ul>
+<div class="duo" style="display:flex;flex-wrap:wrap;gap:24px">
+<div class="hoja">
+  <div class="cab"><div><h4>Mapa vascular</h4>Doppler de miembros inferiores · arterial y venoso</div><div style="text-align:right">Paciente de prueba · 58 a · F<br>ECO-000123 · 22/12/2026</div></div>
+  <div class="gr">
+    <svg class="dibujo" viewBox="0 0 360 600" style="--piel:#f6f8fb;--piel-b:#c9d3df;--art:#334155;--ven:#a5b4c8;--rojo:#c81e1e;--ambar:#b45309;--neg:#111;--sup:#fff;--tenue:#5b6b82">
+      <text class="et-l" x="70" y="592" text-anchor="middle">Derecho</text><text class="et-l" x="290" y="592" text-anchor="middle">Izquierdo</text>
+      <use href="#pierna" x="-10" y="0" width="160" height="570"/><g transform="translate(370,0) scale(-1,1)"><use href="#pierna" x="0" y="0" width="160" height="570"/></g>
+      <path class="h-ref" d="M90,46 C102,58 114,120 113,170"/><circle class="h-perf" cx="104" cy="382" r="6"/>
+      <path class="h-tro" d="M262,252 L280,302"/><circle class="h-pla" cx="279" cy="40" r="2.4"/><circle class="h-pla" cx="281" cy="52" r="2.4"/><circle class="h-pla" cx="281" cy="63" r="2.4"/>
+      <path class="h-est" d="M271,200 L270,240"/><text class="et-h" x="260" y="226" text-anchor="end">50–74 %</text><path class="h-ocl" d="M304,420 L306,500"/>
+    </svg>
+    <div>
+      <table><tr><th>Lado</th><th>Segmento</th><th>Hallazgo</th></tr>
+        <tr><td>D</td><td>Unión safenofemoral</td><td>Reflujo 1,8 s · Ø 7,2 mm</td></tr>
+        <tr><td>D</td><td>Safena mayor, muslo</td><td>Reflujo 1,2 s · Ø 6,1 mm</td></tr>
+        <tr><td>D</td><td>Perforante a 12 cm</td><td>Reflujo 0,8 s · Ø 4,0 mm</td></tr>
+        <tr><td>I</td><td>Poplítea (vena)</td><td>Trombosis crónica parcial</td></tr>
+        <tr><td>I</td><td>Femoral superficial, medio</td><td>Estenosis 50–74 % (cociente 3,0)</td></tr>
+        <tr><td>I</td><td>Tibial anterior, distal</td><td>Oclusión</td></tr></table>
+      <p style="margin:12px 0 0;color:#5b6b82">Leyenda: solo los símbolos que aparecen. Criterios: SVS/AVF (reflujo), cociente de VPS (estenosis periférica).</p>
+    </div>
+  </div>
+</div>
+<div class="hoja bn" style="width:380px"><h4 style="margin-bottom:8px">La misma pieza en blanco y negro</h4>
+  <svg class="dibujo" viewBox="0 0 360 600" style="--piel:#f6f8fb;--piel-b:#c9d3df;--art:#334155;--ven:#a5b4c8;--rojo:#c81e1e;--ambar:#b45309;--neg:#111;--sup:#fff;--tenue:#5b6b82">
+    <use href="#pierna" x="-10" y="0" width="160" height="570"/><g transform="translate(370,0) scale(-1,1)"><use href="#pierna" x="0" y="0" width="160" height="570"/></g>
+    <path class="h-ref" d="M90,46 C102,58 114,120 113,170"/><circle class="h-perf" cx="104" cy="382" r="6"/>
+    <path class="h-tro" d="M262,252 L280,302"/><path class="h-est" d="M271,200 L270,240"/><text class="et-h" x="260" y="226" text-anchor="end">50–74 %</text><path class="h-ocl" d="M304,420 L306,500"/>
+  </svg></div>
+</div>
+</section>
+
+<section class="pant" id="decidir">
+<h2>5 · Para decidir</h2>
+<div class="dec">
+  <article><h3>M1 · Color de los vasos sin hallazgo</h3><ol>
+    <li><span class="rec">Neutro (recomendado):</span> arterias en trazo oscuro fino y venas en trazo claro grueso, como en esta maqueta. Los colores quedan solo para los hallazgos y se lee bien en blanco y negro.</li>
+    <li>Convención anatómica: arterias rosadas y venas celestes. Es más familiar, pero se confunde con el rojo del reflujo y el azul de la trombosis.</li></ol></article>
+  <article><h3>M2 · Cómo se recorren los lados</h3><ol>
+    <li><span class="rec">Lado completo y luego el otro (recomendado):</span> todas las etapas del derecho y después las del izquierdo, como se mueve el transductor.</li>
+    <li>Etapa por etapa, alternando los lados: venoso profundo derecho e izquierdo, después superficial…</li></ol></article>
+  <article><h3>M3 · Orden de las etapas en miembros inferiores</h3><ol>
+    <li><span class="rec">Venoso primero y arterial después (recomendado, como el plan):</span> 1 profundo · 2 superficial · 3 perforantes · 4 arterial · 5 ITB · 6 conclusión. En un estudio solo arterial o solo venoso se saltan las etapas que no aplican.</li>
+    <li>Arterial primero.</li></ol></article>
+  <article><h3>M4 · La capa apagada</h3><ol>
+    <li><span class="rec">Tenue (recomendado):</span> la otra capa queda al 13 % para no perder la orientación (en tablet, arriba).</li>
+    <li>Oculta del todo.</li></ol></article>
+</div>
+</section>
+</div>
+<script>
+document.getElementById('tema').onclick=()=>{const h=document.documentElement;h.dataset.tema=h.dataset.tema==='claro'?'oscuro':'claro'};
+document.querySelectorAll('[data-capas]').forEach((alt)=>alt.addEventListener('click',(e)=>{const s=e.target.closest('span[data-c]');if(!s)return;
+  alt.querySelectorAll('span').forEach((x)=>x.classList.toggle('on',x===s));const l=alt.closest('.card').querySelector('.lienzo');l.className='lienzo'+(s.dataset.c?' capa-'+s.dataset.c:'')}));
+</script>
+</body></html>
