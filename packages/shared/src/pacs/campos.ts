@@ -93,7 +93,7 @@ export const leerCampo = (json: unknown): CampoPacs | null => {
 };
 
 /** inf-3: tipos de campo que arma el constructor, con su nombre para la persona. */
-export const TIPOS_CAMPO = { lista: 'Lista de opciones', numero: 'Número con unidad', medida3d: 'Medida 3D (largo × ancho × profundidad)', texto: 'Texto corto', dato: 'Dato del estudio' } as const;
+export const TIPOS_CAMPO = { lista: 'Lista de opciones', numero: 'Número con unidad', medida3d: 'Medida 3D (3 lados)', texto: 'Texto corto', dato: 'Dato del estudio' } as const;
 export type TipoCampoPacs = keyof typeof TIPOS_CAMPO;
 
 /** inf-3: un campo nuevo del tipo pedido, vacío y válido (lo que el constructor muestra al elegir el tipo). */
