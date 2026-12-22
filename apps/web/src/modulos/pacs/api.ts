@@ -59,7 +59,7 @@ export const refrescar = () => { for (const k of ['lista', 'pulso', 'historia', 
  */
 export const rutas = {
   lista: '/pacs', nuevo: (pid?: number) => `/pacs/nuevo${pid ? `?paciente_id=${pid}` : ''}`,
-  ver: (id: number, cmp?: number) => `/pacs/${id}${cmp ? `?cmp=${cmp}` : ''}`, informe: (id: number) => `/pacs/${id}/informe`,
+  ver: (id: number, cmp?: number) => `/pacs/${id}${cmp ? `?cmp=${cmp}` : ''}`, informe: (id: number) => `/pacs/${id}/informe`, mapa: (id: number) => `/pacs/${id}/mapa`,
   plantillas: '/pacs/plantillas', frases: '/pacs/plantillas/frases', plantillasDe: (m: string) => `/pacs/plantillas?modalidad=${encodeURIComponent(m)}`,
   plantilla: (id: number | 'nueva', o: { modalidad?: string; tipo?: string; dup?: number } = {}) => `/pacs/plantillas/${id}${id === 'nueva' ? `?${qs(o)}` : ''}`,
 };
