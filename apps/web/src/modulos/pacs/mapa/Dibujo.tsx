@@ -82,7 +82,7 @@ export function Dibujo({ datos, capa, elegido, onElegir }: Props) {
     );
   };
   return (
-    <svg viewBox="0 0 360 600" role="img" aria-label="Ambas piernas, vista frontal, con los hallazgos marcados" className="mx-auto block h-auto max-h-160 w-full max-w-sm">
+    <svg viewBox="0 0 360 600" role="img" aria-label="Ambas piernas, vista frontal, con los hallazgos marcados" className="mx-auto block h-auto max-h-96 w-full lg:max-h-160 max-w-sm">
       {pierna('D')}{pierna('I')}
       <text x={70} y={590} textAnchor="middle" fontSize={13} fontWeight={700} className="fill-muted-foreground">Derecho</text>
       <text x={290} y={590} textAnchor="middle" fontSize={13} fontWeight={700} className="fill-muted-foreground">Izquierdo</text>

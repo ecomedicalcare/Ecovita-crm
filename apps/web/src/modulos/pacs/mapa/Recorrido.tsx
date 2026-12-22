@@ -87,7 +87,7 @@ export function Recorrido({ estudioId, mapa, editable, r, puedeCorregir, recarga
             <span><kbd>N</kbd> normal</span><span><kbd>↑</kbd> <kbd>↓</kbd> vaso</span><span><kbd>D</kbd>/<kbd>I</kbd> lado</span><span>Lo que no se marque sale como normal</span>
           </p>
         </SeccionPacs>
-        <SeccionPacs titulo="Dibujo" icono="route" extra={<span className="text-xs font-normal text-muted-foreground" role="status">{editable ? GUARDADO[mp.guardado] : 'Solo lectura'}</span>}>
+        <SeccionPacs titulo="Dibujo" icono="route" className="max-lg:order-first" extra={<span className="text-xs font-normal text-muted-foreground" role="status">{editable ? GUARDADO[mp.guardado] : 'Solo lectura'}</span>}>
           <div className="flex flex-wrap items-center gap-2">
             {ambos && <Alternar etiqueta="Capas del dibujo" valor={capa} onCambiar={(v) => setCapa(v as CapaMapa)}
               opciones={[{ valor: 'arterial', etiqueta: 'Arterial' }, { valor: 'venoso', etiqueta: 'Venoso' }, { valor: 'ambos', etiqueta: 'Ambos' }]} />}
