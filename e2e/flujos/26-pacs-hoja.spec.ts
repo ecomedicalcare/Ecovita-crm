@@ -51,7 +51,11 @@ test('inf-2: hoja única, informe anterior, títulos fijos y campos con Tab', as
 
   await page.keyboard.press('Control+S');
   await expect(page.getByText('Cambios sin guardar')).toBeHidden({ timeout: 10_000 });
-  const inf = (await s.leer<{ informe: { hallazgos: string; conclusion: string } }>(`pacs/informe?id=${e.id}`)).informe;
+  // El aviso puede no haber salido aún tras Ctrl+Z: se espera a que la API tenga lo escrito (CI, 22-dic-2026)
+  const leerInf = async () =>
+    (await s.leer<{ informe: { hallazgos: string; conclusion: string } }>(`pacs/informe?id=${e.id}`)).informe;
+  await expect.poll(async () => (await leerInf()).hallazgos, { timeout: 15_000 }).toContain('&quot;v&quot;:18');
+  const inf = await leerInf();
   expect(inf.hallazgos).toContain('<ul>');
   expect(inf.hallazgos).toContain('&quot;v&quot;:18');
   expect(inf.hallazgos).toContain('&quot;un&quot;:&quot;cm&quot;');
