@@ -37,3 +37,4 @@ describe('pl-pacs2 · hoja de imágenes y collage', () => {
     expect(rotulo(RECETA0, info)(it7, 3)).toBe('');
   });
 });
+

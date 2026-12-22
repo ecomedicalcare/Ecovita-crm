@@ -661,11 +661,11 @@ el informe»**.
   - Los collages guardados no cambian.
 - Editor del collage: dos interruptores nuevos, «Rótulo con el lado del estudio» y «Rótulo con la fecha». El rótulo va
   en una píldora en la esquina de cada imagen, y su fondo se aclara u oscurece según el color de la letra.
-- El PDF con membrete del collage usa `pdf_ctx.diseno_imagenes`. Si no hay diseño, sale la hoja de siempre.
+- El botón «PDF del collage» (antes «PDF con membrete») usa `pdf_ctx.diseno_imagenes`. Sin diseño encendido sale el
+  de siempre, solo el collage (Carlos, 22-dic-2026: «Solo la imagen»).
 - El rótulo lleva solo la fecha, sin la hora. El interruptor del lado aparece solo si el estudio tiene lado.
 - Los valores del collage solo se aceptan en `imagenes_pacs`. Al publicar o encender el diseño se refresca el estudio.
 - El espacio del collage se calcula con las piezas puestas y el tamaño de cada una, para no pasarse a otra hoja.
-- Pendiente de Carlos: con el diseño apagado, el botón «PDF con membrete» del estudio sigue con membrete y ficha.
 - Pruebas: `apps/web/test/pl-pacs2-collage.test.ts` y `e2e/flujos/41-diseno-hoja-imagenes.spec.ts`.
 
 ## Informe médico (Carlos, 22-dic-2026: «Que diga informe médico»)
