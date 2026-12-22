@@ -66,7 +66,7 @@ export async function enviarPaciente(q: Quien, i: Entrada, p: Peticion, origen: 
     // PAC-19: si las imágenes van por el enlace, el correo se lo dice al paciente
     const anexo = im.nota ? { html: `<p><b>${esc(im.nota)}</b></p>${base.html}`, texto: `${im.nota}\n${base.texto}` } : base;
     const pub = await correoModal(clave, vars, { asunto: texto(i.asunto, 200), cuerpo: texto(i.cuerpo, 6000) }, anexo); // doc-5c (C2)
-    const asunto = pub?.asunto || texto(i.asunto, 200) || `Informe radiológico — ${nums}`, cuerpo = texto(i.cuerpo, 6000) || `Estimado/a ${nombre}, le enviamos su informe radiológico.`;
+    const asunto = pub?.asunto || texto(i.asunto, 200) || `Informe médico — ${nums}`, cuerpo = texto(i.cuerpo, 6000) || `Estimado/a ${nombre}, le enviamos su informe médico.`;
     const html = pub?.html ?? `<div style="font:14px/1.6 Arial,sans-serif;color:#1e293b">${await cabeceraCorreo()}${esc(cuerpo).replace(/\n/g, '<br>')}${anexo.html}</div>`;
     const r = await correo(para, nombre, asunto, html, pub?.texto ?? `${cuerpo}\n\n${anexo.texto}`, [...pdfs, ...im.adjuntos]);
     const det = `${({ collages: 'collages', imagenes: 'todas las imágenes', ninguna: 'solo el informe' } as const)[im.modo]}: enviadas ${im.enviados.length ? `#${im.enviados.join(', #')}` : 'ninguna'}${im.zip ? ' en .zip' : ''}${im.omitidos.length ? `; omitidas ${im.omitidos.join(', ')}` : ''}`;
@@ -82,7 +82,7 @@ export async function enviarPaciente(q: Quien, i: Entrada, p: Peticion, origen: 
     else {
       const centro = await cfgTexto('clinic_name', 'Ecognia'), links = est.map((e) => `${e.numero}: ${url(e.id)}`).join('\n');
       const propio = (await textoModal(clave, vars))?.whatsapp.trim(); // doc-5c (C5): texto de la plantilla y el enlace al final
-      const msg = propio ? `${propio}\n${links}` : `Hola ${s(pac?.nombre)}, ${ids.length > 1 ? 'sus informes radiológicos ya están listos' : 'su informe radiológico ya está listo'} (${centro}). Puede verlos y descargar sus imágenes aquí:\n${links}`;
+      const msg = propio ? `${propio}\n${links}` : `Hola ${s(pac?.nombre)}, ${ids.length > 1 ? 'sus informes médicos ya están listos' : 'su informe médico ya está listo'} (${centro}). Puede verlos y descargar sus imágenes aquí:\n${links}`;
       const api = !!(await cfgTexto('whatsapp_api_token')).trim() && !!(await cfgTexto('whatsapp_phone_number_id')).trim();
       const ok = api && (await whatsapp(null, tel, {}, 'pacs', msg)).ok;
       await log(q, 'pacs_envio_whatsapp', `Informe(s) ${nums} por WhatsApp a ${tel}: ${ok ? 'API' : 'abierto en WhatsApp (falta confirmar que se envió)'}`, p, ids[0]);

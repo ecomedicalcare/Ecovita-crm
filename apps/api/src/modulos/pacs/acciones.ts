@@ -29,6 +29,7 @@ import { chat, estadoIa, historial, limpiar, sugerir, verificar } from './ia/asi
 import { revisar } from './ia/revisar';
 import { aprender, borrarMemoria, guardarMemoria, listaMemoria } from './ia/memoria';
 import { listaBiblioteca } from './ia/biblioteca';
+import { medir, mediciones } from './ia/medir';
 import { firmaMedico } from '../evaluaciones/form';
 import { guardarLado } from './estudio/candado';
 import { registrarVista } from './estudio/visto';
@@ -78,6 +79,7 @@ export const GET: Record<string, AccionGet> = {
   ia_historial: (sp, { q }) => historial(q, sp.get('id')),
   ia_memoria: (_, { q }) => listaMemoria(q),
   ia_biblioteca: (_, { q }) => listaBiblioteca(q),
+  ia_mediciones: (_, { q }) => mediciones(q),
 };
 
 export const POST: Record<string, AccionPost> = {
@@ -113,6 +115,7 @@ export const POST: Record<string, AccionPost> = {
   ia_chat: (i, { q, p }) => chat(q, i, p),
   ia_revisar: (i, { q, p }) => revisar(q, i, p),
   ia_aprender: (i, { q, p }) => aprender(q, i, p),
+  ia_medir: (_, { q, p }) => medir(q, p),
   ia_memoria_guardar: (i, { q, p }) => guardarMemoria(q, i, p),
   ia_memoria_borrar: (i, { q, p }) => borrarMemoria(q, i, p),
   ia_limpiar: (i, { q, p }) => limpiar(q, i, p),

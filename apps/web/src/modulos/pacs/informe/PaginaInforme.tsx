@@ -23,7 +23,7 @@ import { AsistenteIa } from '../ia/AsistenteIa';
 import * as pdf from '../pdf';
 
 /**
- * Informe radiológico (pacs.php?modo=informe&id=N → /pacs/:id/informe): plantillas rápidas, la hoja única con las 4
+ * Informe médico (pacs.php?modo=informe&id=N → /pacs/:id/informe): plantillas rápidas, la hoja única con las 4
  * secciones (inf-2, títulos fijos y campos), el médico firmante con su firma y, a la derecha, imágenes, notas y versiones firmadas. Firmado o
  * con el estudio cancelado queda de solo lectura. Al firmar vuelve al visor del estudio.
  */

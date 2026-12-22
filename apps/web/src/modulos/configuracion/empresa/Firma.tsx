@@ -67,7 +67,7 @@ export function SeccionFirma({ b, img, setImg }: P) {
 
       <Tarjeta id="cfgSello" icono="stamp" tinte="teal" titulo="Sello institucional" desc="Sello oficial de la clínica, usado en el pie de informes, certificados y recetas.">
         <Imagen clave="clinic_sello_path" titulo="Sello de la clínica (documentos / informes)" circulo vacio="stamp" src={img.clinic_sello_path} onCambio={(v) => setImg('clinic_sello_path', v)}
-          hint={<>PNG con fondo transparente · Máx 1 MB · Imagen circular recomendada.<br />Se usa en el pie de informes radiológicos, certificados y recetas. Se guarda en la carpeta privada.</>} />
+          hint={<>PNG con fondo transparente · Máx 1 MB · Imagen circular recomendada.<br />Se usa en el pie de informes médicos, certificados y recetas. Se guarda en la carpeta privada.</>} />
         <div className="cfg-dims"><Medida b={b} k="clinic_sello_size_mm" etiqueta="Tamaño en PDF (mm)" min={10} max={60} />
           <small className="cfg-hint">Recomendado: 25 mm · El sello se dibuja circular en el PDF.</small></div>
         <Fila titulo="Mostrar sello institucional en documentos" desc="Aplica a Nota de Evolución, Informes PACS y demás módulos que usan el sello de la clínica">

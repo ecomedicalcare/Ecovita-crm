@@ -16,8 +16,8 @@ export type CampoCfg =
   | { t: 'json'; d: unknown };
 
 /** Correo del informe PACS (pacs_informe_email_* del CRM). Variables: {nombre} {apellido} {numero_estudio} {tipo_estudio} {modalidad} {centro}. */
-export const PACS_ASUNTO0 = 'Informe radiológico — {numero_estudio} — {nombre}';
-export const PACS_CUERPO0 = 'Estimado/a {nombre},\n\nAdjunto encontrará su informe radiológico del estudio {numero_estudio} ({tipo_estudio} — {modalidad}).\n\nSi tiene alguna pregunta, no dude en contactarnos.\n\nAtentamente,\n{centro}';
+export const PACS_ASUNTO0 = 'Informe médico — {numero_estudio} — {nombre}';
+export const PACS_CUERPO0 = 'Estimado/a {nombre},\n\nAdjunto encontrará su informe médico del estudio {numero_estudio} ({tipo_estudio} — {modalidad}).\n\nSi tiene alguna pregunta, no dude en contactarnos.\n\nAtentamente,\n{centro}';
 export const CERT_FMT = '{PREFIJO}-{YYYY}-{NNNNNN}';
 export const CERT_LEGAL = 'El presente certificado ha sido expedido de acuerdo con las disposiciones legales vigentes en la República Dominicana y es válido únicamente para los fines indicados.';
 const b = (d: boolean): CampoCfg => ({ t: 'bool', d });

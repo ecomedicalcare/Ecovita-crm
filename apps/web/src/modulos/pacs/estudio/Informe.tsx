@@ -7,13 +7,13 @@ import { CAJA_TEXTO, SUB } from '../comun/clases';
 import { nombreMed } from '../comun/piezas';
 
 /**
- * Resumen del informe radiológico en el estudio: impresión diagnóstica, quién firma y cuándo. Sin informe, «Crear
+ * Resumen del informe médico en el estudio: impresión diagnóstica, quién firma y cuándo. Sin informe, «Crear
  * informe» va como acción secundaria: la principal es la de la cabecera (una sola por pantalla).
  */
 export function InformeResumen({ e, op }: { e: EstudioPacs; op: OpcionesPacs }) {
   const inf = e.informe, fin = inf?.estado === 'final';
   return (
-    <SeccionPacs titulo="Informe radiológico" icono="clipboard-list">
+    <SeccionPacs titulo="Informe médico" icono="clipboard-list">
       {inf && inf.conclusion ? <>
         <div className="grid gap-2"><span className={SUB}>Impresión diagnóstica</span><p className={CAJA_TEXTO}>{inf.conclusion}</p></div>
         {inf.firmante && <div className="flex items-center gap-2">
@@ -21,7 +21,7 @@ export function InformeResumen({ e, op }: { e: EstudioPacs; op: OpcionesPacs }) 
           <div className="grid"><b className="text-sm font-semibold">{nombreMed(inf.firmante, inf.firmante_sexo)}</b>{fin && inf.firmado && <small className={SUB}>Firmado el {fechaHora(inf.firmado)}</small>}</div>
         </div>}
       </> : inf ? <p className="m-0 text-sm text-muted-foreground">El informe está en borrador y todavía no tiene impresión diagnóstica.</p>
-        : <Vacio icono="clipboard-list" titulo="Informe pendiente" detalle="Este estudio todavía no tiene informe radiológico."
+        : <Vacio icono="clipboard-list" titulo="Informe pendiente" detalle="Este estudio todavía no tiene informe médico."
           extra={op.perm.informar && e.estado !== 'cancelado' ? <BotonEnlace variante="soft" tamano="sm" icono="signature" href={api.rutas.informe(e.id)}>Crear informe</BotonEnlace> : undefined} />}
     </SeccionPacs>
   );

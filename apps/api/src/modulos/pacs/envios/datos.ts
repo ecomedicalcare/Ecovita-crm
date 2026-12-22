@@ -14,8 +14,8 @@ export const MAX_MB = MAX_MB_ENVIO_PACS;
 export const ASUNTO0 = PACS_ASUNTO0;
 export const CUERPO0 = PACS_CUERPO0;
 /** Con varios estudios en un mismo envío (y la plantilla sin personalizar) se usa el plural. */
-const ASUNTO_N = 'Informes radiológicos — {nombre} — {centro}';
-const CUERPO_N = 'Estimado/a {nombre},\n\nAdjuntos encontrará sus informes radiológicos:\n{lista}\n\nSi tiene alguna pregunta, no dude en contactarnos.\n\nAtentamente,\n{centro}';
+const ASUNTO_N = 'Informes médicos — {nombre} — {centro}';
+const CUERPO_N = 'Estimado/a {nombre},\n\nAdjuntos encontrará sus informes médicos:\n{lista}\n\nSi tiene alguna pregunta, no dude en contactarnos.\n\nAtentamente,\n{centro}';
 const y = (l: string[]) => (l.length > 1 ? `${l.slice(0, -1).join(', ')} y ${l[l.length - 1]}` : l[0] ?? '');
 export const rellenar = (t: string, v: Record<string, string>) => t.replace(/\{(\w+)\}/g, (m, k: string) => v[k] ?? m);
 /** Día del estudio en la zona del centro (realizado o, si no, solicitado). */

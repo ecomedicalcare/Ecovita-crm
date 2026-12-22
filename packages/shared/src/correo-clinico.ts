@@ -36,10 +36,10 @@ export const CORREOS_CLINICOS: DefCorreo[] = [
 /** Textos de siempre (los que salen hoy cuando no se escribe nada), con las variables de hoy. */
 export const TEXTO_CLINICO: Record<'pacs_informe' | 'pacs_informes' | 'evaluacion' | 'portal_acceso', { asunto: string; cuerpo: string; whatsapp: string }> = {
   pacs_informe: { asunto: PACS_ASUNTO0, cuerpo: PACS_CUERPO0,
-    whatsapp: 'Hola {nombre}, su informe radiológico ya está listo ({centro}). Puede verlo y descargar sus imágenes aquí:' },
-  pacs_informes: { asunto: 'Informes radiológicos — {nombre} — {centro}',
-    cuerpo: 'Estimado/a {nombre},\n\nAdjuntos encontrará sus informes radiológicos:\n{lista}\n\nSi tiene alguna pregunta, no dude en contactarnos.\n\nAtentamente,\n{centro}',
-    whatsapp: 'Hola {nombre}, sus informes radiológicos ya están listos ({centro}). Puede verlos y descargar sus imágenes aquí:' },
+    whatsapp: 'Hola {nombre}, su informe médico ya está listo ({centro}). Puede verlo y descargar sus imágenes aquí:' },
+  pacs_informes: { asunto: 'Informes médicos — {nombre} — {centro}',
+    cuerpo: 'Estimado/a {nombre},\n\nAdjuntos encontrará sus informes médicos:\n{lista}\n\nSi tiene alguna pregunta, no dude en contactarnos.\n\nAtentamente,\n{centro}',
+    whatsapp: 'Hola {nombre}, sus informes médicos ya están listos ({centro}). Puede verlos y descargar sus imágenes aquí:' },
   evaluacion: { asunto: 'Su evaluación médica {codigo} — {clinica}',
     cuerpo: 'Estimado/a {paciente}:\n\nLe enviamos adjunta su evaluación médica {codigo}.\n\nEste documento contiene información médica confidencial.\n\nAtentamente,\n{clinica}\n{telefono}',
     whatsapp: 'Hola {nombre}, su evaluación médica {codigo} ya está completada. Puede verificarla aquí:' },

@@ -12,7 +12,7 @@ import './pacs.css';
 /**
  * Servicios y operación › PACS = pestaña «pacs» del CRM (RONDA 34): de un vistazo, Flujo de trabajo, Vigencia, Correo al
  * paciente, Firma y sello, Retención (con la vista previa de lo que entraría hoy) y Plantillas. Son las claves pacs_* que
- * ya lee el PACS de Ecognia. El Asistente radiológico (IA) queda aquí hasta que se defina el área Inteligencia.
+ * ya lee el PACS de Ecognia. El Asistente del informe (IA) queda aquí hasta que se defina el área Inteligencia.
  */
 const MOD: [string, string, string][] = [['ECO', 'Ecografía', '#0891b2'], ['RX', 'Radiografía', '#7c3aed'], ['TAC', 'Tomografía', '#c2410c'], ['RMN', 'Resonancia', '#16a34a'], ['OTR', 'Otro', '#64748b']];
 export const anios = (m: number) => (m % 12 === 0 ? `${m / 12} ${m === 12 ? 'año' : 'años'}` : `${m} meses`);
@@ -123,7 +123,7 @@ export function Pacs() {
             <Link className="ck-btn ck-btn--primary" to="/pacs/plantillas"><Icono n="layout-template" /> Abrir Plantillas de informe</Link>
           </div>
         </Tarjeta>
-        <Tarjeta id="cfgPxIa" icono="sparkles" tinte="violet" titulo="Asistente radiológico (IA)" desc="Encendido y límite diario. El proveedor y las claves irán al área Inteligencia cuando se defina.">
+        <Tarjeta id="cfgPxIa" icono="sparkles" tinte="violet" titulo="Asistente del informe (IA)" desc="Encendido y límite diario. El proveedor y las claves irán al área Inteligencia cuando se defina.">
           <div className="grid gap-4"><AjustesIa v={{ pacs_ia_activa: s.b<boolean>('pacs_ia_activa') ? '1' : '0', pacs_ia_limite_diario: String(s.b<number>('pacs_ia_limite_diario')) }}
             set={(k, x) => s.poner(k, k === 'pacs_ia_activa' ? x === '1' : Math.max(1, Math.min(1000, Math.round(Number(x)) || 1)))} /></div>
         </Tarjeta>

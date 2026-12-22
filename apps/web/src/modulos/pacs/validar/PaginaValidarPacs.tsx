@@ -12,7 +12,7 @@ import { api, ErrorApi } from '@/lib/api';
 import { Imagenes } from './Imagenes';
 
 /**
- * Verificación pública del informe radiológico, sin sesión (qr-1): sello de autenticidad, anillo de vigencia, estudio,
+ * Verificación pública del informe médico, sin sesión (qr-1): sello de autenticidad, anillo de vigencia, estudio,
  * paciente enmascarado y médico firmante (firma y sello si el centro lo permite). El PDF y las imágenes (con su
  * vencimiento y el ZIP) solo para el paciente que confirma su fecha de nacimiento, y solo firmado y vigente. Piezas
  * comunes en components/ecognia/Validacion (ronda id-6).
@@ -47,7 +47,7 @@ export default function PaginaValidarPacs({ token: t0 }: { token: string }) {
   };
   const mod = v ? MODALIDAD_PACS[v.modalidad as ModalidadPacs] : undefined;
   return (
-    <PaginaValidacion titulo={`Verificación de informe radiológico · ${ce?.nombre ?? 'Ecognia'}`} centro={ce} sub="Verificación de informes radiológicos"
+    <PaginaValidacion titulo={`Verificación de informe médico · ${ce?.nombre ?? 'Ecognia'}`} centro={ce} sub="Verificación de informes médicos"
       pie={ce?.telefono && <p className="m-0">Para consultas sobre este informe, llama al centro médico: {ce.telefono}</p>}>
       {err ? <ErrorValidacion titulo="No se pudo verificar el informe" mensaje={err.msg} bloqueado={err.bloqueado} ayuda="Si cree que es un error, comuníquese con el centro médico que lo emitió." />
         : !v ? <CargandoValidacion /> : <TarjetaValidacion>
