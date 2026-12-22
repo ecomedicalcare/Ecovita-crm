@@ -1089,7 +1089,7 @@ abiertos, y continúa donde quedó». Con eso basta: la rama y el PR guardan el 
 - **pl-pacs3** (paletas del centro, #518) aprobado por Carlos (22-dic-2026). `pacs_diseno_nuevo` sigue apagado: Carlos
   lo enciende él mismo.
 - **pacs-m2** (hallazgo crítico con acuse y adenda firmada aparte, migración 142) en `modulo/pacs-m2` con PR y fusión
-  automática; falta que Carlos lo apruebe. Sigue el plan de equipos (`docs/plan-pacs-equipos.md`, D1–D8).
+  automática (#519), aprobado por Carlos (22-dic-2026). El plan de PACS sigue en otro hilo de Carlos.
 - **Plan de documentos y acceso (18-dic, esta cuenta):** D1–D5 aprobados. acc-1 (#474) y res-1 (#475) fusionados.
   **doc-1 hecho** en `modulo/doc-1` (PR al mostrárselo a Carlos): formato de bloques y dibujante único en shared
   (`documento-bloques.ts`, `documento-datos.ts`, `documento-dibujar.ts`), migración **124** `documentos.plantillas`, API
