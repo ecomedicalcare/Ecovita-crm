@@ -24,7 +24,7 @@ import { EnviarLote } from '../envio/EnviarLote';
  * la URL → lista («Por paciente | Por estudio»: URL › lo último que eligió esta persona › Configuraciones), con la
  * selección que se mantiene al paginar, menú ⋯, vista rápida, historia de imágenes y estadísticas. «/» enfoca la búsqueda.
  */
-const CLAVES = ['q', 'tab', 'modalidad', 'medico', 'urgente', 'desde', 'hasta', 'vigencia', 'vista'] as const;
+const CLAVES = ['q', 'tab', 'modalidad', 'medico', 'urgente', 'critico', 'desde', 'hasta', 'vigencia', 'vista'] as const;
 const leerVista = () => { try { return localStorage.getItem('pacs_vista') ?? ''; } catch { return ''; } };
 
 export default function PaginaPacs() {
@@ -33,7 +33,7 @@ export default function PaginaPacs() {
   const tab0 = sp.get('tab') || sp.get('estado') || '', vista0 = sp.get('vista') || leerVista() || op?.vistaDefecto || 'paciente';
   const f: FiltrosPacs = { ...FILTROS_PACS0, q: sp.get('q') ?? '', tab: (PESTANAS_PACS as readonly string[]).includes(tab0) && tab0 !== 'todos' ? (tab0 as PestanaPacs) : '',
     modalidad: (MODALIDADES_PACS as readonly string[]).includes((sp.get('modalidad') ?? '').toUpperCase()) ? (sp.get('modalidad')!.toUpperCase() as ModalidadPacs) : '',
-    medico: Number(sp.get('medico')) || 0, urgente: sp.get('urgente') === '1', desde: sp.get('desde') ?? '', hasta: sp.get('hasta') ?? '',
+    medico: Number(sp.get('medico')) || 0, urgente: sp.get('urgente') === '1', critico: sp.get('critico') === '1', desde: sp.get('desde') ?? '', hasta: sp.get('hasta') ?? '',
     vigencia: sp.get('vigencia') || (sp.get('vencido') === '1' ? 'vencido' : ''), vista: vista0 === 'estudio' ? 'estudio' : 'paciente' };
   const page = Number(sp.get('p')) || 1;
   const [q, setQ] = useState(f.q), [sel, setSel] = useState<number[]>([]);
@@ -49,7 +49,7 @@ export default function PaginaPacs() {
     setSp(n, { replace: true });
     if (!('p' in c)) setSel([]);
   };
-  const quitar = () => { setQ(''); poner({ q: '', modalidad: '', medico: 0, urgente: false, desde: '', hasta: '', vigencia: '', tab: '' }); };
+  const quitar = () => { setQ(''); poner({ q: '', modalidad: '', medico: 0, urgente: false, critico: false, desde: '', hasta: '', vigencia: '', tab: '' }); };
   const irLista = () => document.getElementById('pxLista')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
   const filtrar = (c: Parameters<PonerPacs>[0]) => { poner(c); irLista(); };
   const ponerVista = (v: string) => { try { localStorage.setItem('pacs_vista', v); } catch { /* sin almacenamiento */ } poner({ vista: v }); };

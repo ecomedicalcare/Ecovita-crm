@@ -21,6 +21,8 @@ import { MapaResumen } from './MapaResumen';
 import { Collages } from './Collages';
 import { Actividad, Datos } from './Lado';
 import { EnvioHost } from '../envio/host';
+import { CriticoEstudio } from './critico/Critico';
+import { Adendas } from './Adendas';
 
 /**
  * Ver estudio (/pacs/:id): migas, cabecera, flujo, visor con comparación (?cmp=), y debajo Referencia + Control del
@@ -45,6 +47,7 @@ export default function PaginaEstudio() {
     <div className="ck-page ck-apilado">
       <Migas tramos={[{ t: 'PACS', a: api.rutas.lista, icono: 'monitor' }, { t: e.numero }]} />
       <Hero e={e} op={op} historia={() => setHist({ pid: e.paciente_id, estudioId: e.id, nombre: nombrePac(e.paciente) })} cambio={cambio} />
+      <CriticoEstudio e={e} puede={p.editar || p.informar} cambio={cambio} />
       <Pasos e={e} puede={p.editar} cambio={cambio} />
       <div className="grid items-start gap-6 rejilla-estudio">
         <div className="grid min-w-0 gap-6">
@@ -57,6 +60,7 @@ export default function PaginaEstudio() {
             <div className="grid min-w-0 gap-6"><Subida e={e} alTerminar={() => void recargar()} /><Collages e={e} editable cambio={cambio} /></div>
           </div> : <div className={cn('grid items-start gap-6', e.archivos.some((a) => a.es_collage) && 'lg:grid-cols-2')}><Control e={e} archivos={e.archivos} sol={sol} ind={ind} />{e.archivos.some((a) => a.es_collage) && <Collages e={e} editable={false} cambio={cambio} />}</div>}
           <InformeResumen e={e} op={op} />
+          <Adendas e={e} op={op} cambio={cambio} />
           <MapaResumen e={e} op={op} />
         </div>
         <aside className="grid min-w-0 gap-6"><Datos e={e} sol={sol} ind={ind} editarLado={editable} cambio={cambio} /><Actividad id={e.id} /></aside>

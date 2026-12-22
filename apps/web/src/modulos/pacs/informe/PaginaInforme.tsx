@@ -15,6 +15,7 @@ import { datosEstudio } from '../hoja/datosEstudio';
 import { useInforme } from './useInforme';
 import { Plantillas } from './Plantillas';
 import { Firmante, nombreMedico } from './Firmante';
+import { Critico } from './Critico';
 import { Imagenes, Notas, Versiones, abrirVisor } from './Lateral';
 import { Barra } from './Barra';
 import { VistaPrevia } from './VistaPrevia';
@@ -46,7 +47,8 @@ function Cuerpo({ e, d, op, recargar }: { e: EstudioPacs; d: DatosInformePacs; o
   const nombreF = (fid: number) => { const x = op.medicos.find((y) => y.id === fid); return x ? nombreMedico(x) : 'el médico seleccionado'; };
   const [alFirmarEnviar, setAlFirmarEnviarE] = useState(() => { try { return localStorage.getItem('pacsAlFirmarEnviar') === '1'; } catch { return false; } });
   const setAlFirmarEnviar = (v: boolean) => { setAlFirmarEnviarE(v); try { localStorage.setItem('pacsAlFirmarEnviar', v ? '1' : '0'); } catch { /* sin almacenamiento */ } };
-  const s = useInforme(e, d, nombreF, () => { ir(api.rutas.ver(e.id)); if (alFirmarEnviar && op.perm.informar) abrirEnvio(e.id); });
+  // pacs-m2: con hallazgo crítico se vuelve al estudio con «Avisar» abierto (el envío al paciente espera)
+  const s = useInforme(e, d, nombreF, (crit) => { ir(crit ? `${api.rutas.ver(e.id)}?avisar=1` : api.rutas.ver(e.id)); if (!crit && alFirmarEnviar && op.perm.informar) abrirEnvio(e.id); });
   const [prev, setPrev] = useState(false);
   const datos = useMemo(() => datosEstudio(e), [e]);
   const { datos: frases } = useConsulta(api.CLAVE_FRASES, api.frases);
@@ -80,6 +82,7 @@ function Cuerpo({ e, d, op, recargar }: { e: EstudioPacs; d: DatosInformePacs; o
             <EditorHoja ref={(r) => { SECCIONES_INFORME.forEach((x) => { s.editores.current[x.k] = r ? r.seccion(x.k) : null; }); }}
               inicial={inf ?? {}} datos={datos} soloLectura={ro} alCambiar={s.marcar} frases={frases ?? []} modalidad={e.modalidad} />
           </section>
+          {(!ro || s.critico) && <Critico activo={s.critico} texto={s.criticoTxt} onActivo={s.setCritico} onTexto={s.setCriticoTxt} bloqueado={ro} />}
           <Firmante medicos={op.medicos} valor={s.firmante} onCambiar={s.setFirmante} bloqueado={ro} />
         </div>
         <aside className="grid min-w-0 gap-6"><Imagenes e={e} /><Notas e={e} /><Versiones lista={d.versiones} /></aside>

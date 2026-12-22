@@ -24,6 +24,8 @@ export function filtros(f: FiltrosCrudos, meses: number, conEstado = true) {
   const mod = s(f.modalidad).toUpperCase();
   if ((MODALIDADES_PACS as readonly string[]).includes(mod)) { w.push('pe.modalidad = :mod'); p.mod = mod; }
   if (s(f.urgente) === '1' || s(f.urgente) === 'true') w.push('pe.urgente');
+  // pacs-m2 · F1: solo los estudios con un hallazgo crítico sin aviso registrado (la campana lleva aquí)
+  if (s(f.critico) === '1') w.push('EXISTS (SELECT 1 FROM pacs.criticos pc WHERE pc.estudio_id = pe.id AND pc.avisado_en IS NULL AND pc.deleted_at IS NULL)');
   if (id(f.medico)) { w.push('pe.medico_interpreta_id = :med'); p.med = id(f.medico); }
   if (fecha(f.desde)) { w.push('pe.fecha_solicitud::date >= :desde'); p.desde = f.desde; }
   if (fecha(f.hasta)) { w.push('pe.fecha_solicitud::date <= :hasta'); p.hasta = f.hasta; }

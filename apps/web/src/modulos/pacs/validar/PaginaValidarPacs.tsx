@@ -82,6 +82,11 @@ export default function PaginaValidarPacs({ token: t0 }: { token: string }) {
             </DatosValidacion>
             <FirmasValidacion firma={v.medico.firma} sello={v.medico.sello} />
           </SeccionValidacion>
+          {!!v.adendas?.length && <SeccionValidacion icono="file-pen-line" titulo={v.adendas.length > 1 ? `Adendas (${v.adendas.length})` : 'Adenda'}>
+            <DatosValidacion>
+              {v.adendas.map((a, i) => <DatoValidacion key={i} et={v.adendas!.length > 1 ? `Adenda ${i + 1}` : 'Firmada'}>{a.firmado} · {a.medico}</DatoValidacion>)}
+            </DatosValidacion>
+          </SeccionValidacion>}
           {vale && !pase && <PaseDescarga codigo={`PA-${token}`} que={`el informe${v.n_imagenes ? ' y las imágenes' : ''}`} onPase={setPase} />}
           {vale && pase && <SeccionValidacion icono="file-text" titulo="Informe en PDF">
             <div className="flex flex-wrap gap-2 *:max-sm:flex-1 *:max-sm:basis-full">

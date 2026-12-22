@@ -1,7 +1,7 @@
 import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react';
 import { createPortal } from 'react-dom';
 import { useNavigate } from 'react-router-dom';
-import { textoAvisoHonorario, type AvisoCuota, type AvisoHonorario, type AvisoNcf, type ContadoresMenu, type DatosMarco } from '@ecovita/shared';
+import { MINUTOS_CRITICO, textoAvisoHonorario, type AvisoCuota, type AvisoHonorario, type AvisoNcf, type ContadoresMenu, type DatosMarco } from '@ecovita/shared';
 import { Icono, PestanasGoo, useMecer } from '@/kit';
 import { cn } from '@/lib/utils';
 import { rutaDeClave } from '../catalogo';
@@ -69,6 +69,9 @@ function generar(C: ContadoresMenu | null, cuota: AvisoCuota[] = [], ncf: AvisoN
   // Tareas pendientes del usuario (pedido de Carlos, 19-nov-2026): las vencidas primero, en rojo
   if (v('tareas_vencidas') > 0) n.push({ id: 'tar_venc', tipo: 'sistema', icono: 'list-todo', tono: 'danger', texto: <>{b(v('tareas_vencidas'), 'tarea vencida', 'tareas vencidas')} sin completar</>, sub: 'Tareas · Vencidas', ruta: ruta('tareas'), ts: ahora - 240000 });
   if (v('tareas_hoy') > 0) n.push({ id: 'tar_hoy', tipo: 'sistema', icono: 'list-checks', tono: 'warn', texto: <>{b(v('tareas_hoy'), 'tarea pendiente', 'tareas pendientes')} para hoy</>, sub: 'Hoy · Tareas', ruta: ruta('tareas'), ts: ahora - 270000 });
+  // pacs-m2 · F1: hallazgos críticos sin aviso registrado; lleva a la bandeja filtrada (los de más de 60 min, aparte)
+  if (v('pacs_criticos') > 0) n.push({ id: 'pacs_crit', tipo: 'clinico', icono: 'triangle-alert', tono: 'danger', texto: <>{b(v('pacs_criticos'), 'hallazgo crítico sin avisar', 'hallazgos críticos sin avisar')}</>,
+    sub: v('pacs_criticos_vencidos') > 0 ? `PACS · ${v('pacs_criticos_vencidos')} ${s(v('pacs_criticos_vencidos'), 'pasó', 'pasaron')} de ${MINUTOS_CRITICO} minutos` : 'PACS · avise al médico y registre el aviso', ruta: ruta('pacs') ? `${ruta('pacs')}?critico=1` : null, ts: ahora });
   if (v('pacs_urgentes') > 0) n.push({ id: 'pacs_urg', tipo: 'clinico', icono: 'siren', tono: 'danger', texto: <>{b(v('pacs_urgentes'), 'estudio urgente', 'estudios urgentes')} en PACS</>, sub: 'PACS Imágenes Médicas', ruta: ruta('pacs'), ts: ahora - 600000 });
   if (v('pacs_sin_informe') > 0) n.push({ id: 'pacs_sin', tipo: 'clinico', icono: 'file-clock', tono: 'warn', texto: <>{b(v('pacs_sin_informe'), 'estudio', 'estudios')} sin informe final</>, sub: 'PACS · Por informar', ruta: ruta('pacs'), ts: ahora - 900000 });
   if (v('inv_agotados') > 0) n.push({ id: 'inv_ago', tipo: 'sistema', icono: 'package-x', tono: 'danger', texto: <>{b(v('inv_agotados'), 'artículo agotado', 'artículos agotados')} en inventario</>, sub: 'Inventario', ruta: ruta('inventario'), ts: ahora - 1800000 });

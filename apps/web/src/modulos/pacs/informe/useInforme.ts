@@ -18,15 +18,17 @@ const htmlAviso = (av: ReturnType<typeof avisoFirma>) => `<ul class="grid list-d
   MOTIVO[x.motivo]}${x.valor ? ` (${esc(x.valor)})` : ''}</li>`).join('')}</ul>${av.length > 8 ? `<small>Y ${av.length - 8} más.</small><br>` : ''}<small>Los campos vacíos saldrán como «___» en el informe firmado.</small>`;
 const vacio = (h: string) => h.replace(/<br\s*\/?>/gi, ' ').replace(/<[^>]*>/g, '').replace(/&nbsp;/g, ' ').trim() === '';
 
-export function useInforme(e: EstudioPacs, d: DatosInformePacs, nombreFirmante: (id: number) => string, alFirmar: () => void) {
+export function useInforme(e: EstudioPacs, d: DatosInformePacs, nombreFirmante: (id: number) => string, alFirmar: (critico: boolean) => void) {
   const inf = d.informe, cancelado = e.estado === 'cancelado';
   const [estado, setEstado] = useState<EstadoInformePacs | null>(inf?.estado ?? null), soloLectura = cancelado || estado === 'final';
   const [firmante, setFirmanteE] = useState<number | null>(inf?.firmante_id ?? e.interpreta?.id ?? null);
   const [plantilla, setPlantilla] = useState<number | null>(inf?.plantilla_id ?? null);
+  // pacs-m2 · F1: hallazgo crítico (se guarda con el borrador; al firmar nace el aviso pendiente)
+  const [critico, setCriticoE] = useState(inf?.critico ?? false), [criticoTxt, setCriticoTxtE] = useState(inf?.critico_texto ?? '');
   const [aviso, setAviso] = useState<Aviso>({ txt: soloLectura ? (estado === 'final' ? 'Informe firmado' : 'Solo lectura') : inf ? 'Sin cambios' : 'Informe nuevo', tono: 'idle' });
   const editores = useRef<Partial<Record<SeccionInforme, SeccionRef | null>>>({});
   const sucio = useRef(false), base = useRef(inf?.base ?? ''), cola = useRef<Promise<unknown>>(Promise.resolve()), timer = useRef<number>(0), bloqueado = useRef(false), ladoOk = useRef(false);
-  const est = useRef({ firmante, plantilla, soloLectura }); est.current = { firmante, plantilla, soloLectura };
+  const est = useRef({ firmante, plantilla, soloLectura, critico, criticoTxt }); est.current = { firmante, plantilla, soloLectura, critico, criticoTxt };
 
   const textos = (): TextosInforme => Object.fromEntries(SECCIONES_INFORME.map((s) => [s.k, editores.current[s.k]?.html() ?? ''])) as TextosInforme;
   const guardar = useCallback((fin: boolean, auto = false, motivo = '') => {
@@ -35,7 +37,8 @@ export function useInforme(e: EstudioPacs, d: DatosInformePacs, nombreFirmante: 
       if (est.current.soloLectura || bloqueado.current) return null;
       setAviso({ txt: fin ? 'Firmando…' : auto ? 'Guardando…' : 'Guardando borrador…', tono: 'busy' });
       try {
-        const r = await api.guardarInforme({ estudio_id: e.id, medico_firmante_id: est.current.firmante, plantilla_id: est.current.plantilla, finalizar: fin, motivo_cambio: motivo, lado_confirmado: fin && ladoOk.current, base: base.current, ...textos() });
+        const r = await api.guardarInforme({ estudio_id: e.id, medico_firmante_id: est.current.firmante, plantilla_id: est.current.plantilla, finalizar: fin, motivo_cambio: motivo, lado_confirmado: fin && ladoOk.current, base: base.current,
+          critico: est.current.critico, critico_texto: est.current.criticoTxt, ...textos() });
         sucio.current = false; base.current = r.base; setEstado(r.estado);
         setAviso({ txt: `${auto ? 'Guardado automáticamente' : 'Guardado'} · ${r.guardado}`, tono: 'ok' });
         if (!auto) toast('ok', r.msg);
@@ -57,6 +60,8 @@ export function useInforme(e: EstudioPacs, d: DatosInformePacs, nombreFirmante: 
     window.clearTimeout(timer.current); timer.current = window.setTimeout(() => void guardar(false, true).catch(() => null), 3000);
   }, [guardar]);
   const setFirmante = (v: number | null) => { setFirmanteE(v); est.current.firmante = v; marcar(); };
+  const setCritico = (v: boolean) => { setCriticoE(v); est.current.critico = v; marcar(); };
+  const setCriticoTxt = (t: string) => { setCriticoTxtE(t); est.current.criticoTxt = t; marcar(); };
   const aplicarPlantilla = (id: number) => { setPlantilla(id); est.current.plantilla = id; marcar(); };
 
   useEffect(() => {
@@ -68,7 +73,8 @@ export function useInforme(e: EstudioPacs, d: DatosInformePacs, nombreFirmante: 
   }, [guardar]);
 
   async function firmar() {
-    const t = textos(), falta = [vacio(t.hallazgos) && 'Hallazgos', vacio(t.conclusion) && 'Impresión diagnóstica', !firmante && 'Médico firmante'].filter(Boolean) as string[];
+    const t = textos(), falta = [vacio(t.hallazgos) && 'Hallazgos', vacio(t.conclusion) && 'Impresión diagnóstica', !firmante && 'Médico firmante',
+      critico && criticoTxt.trim().length < 3 && 'Hallazgo crítico (en una línea)'].filter(Boolean) as string[];
     if (falta.length) { await confirmar({ icon: 'warning', title: 'Faltan datos para firmar', html: `Completa: <b>${falta.map(esc).join('</b>, <b>')}</b>.`, showCancelButton: false, confirmButtonText: 'Entendido' }); return; }
     // inf-4 (E4): campos vacíos (primero los obligatorios) o fuera de rango → se avisa; se puede firmar tras confirmar
     const av = avisoFirma(t), a0 = av[0];
@@ -81,12 +87,13 @@ export function useInforme(e: EstudioPacs, d: DatosInformePacs, nombreFirmante: 
     ladoOk.current = !!dis; // la API lo exige y deja en la bitácora que el médico lo confirmó
     const corr = estado === 'corregido';
     const r = await confirmar({ icon: 'question', title: corr ? '¿Firmar la corrección?' : '¿Firmar y finalizar el informe?',
-      html: `Firmará <b>${esc(nombreFirmante(firmante!))}</b>. El informe quedará como definitivo, con su QR de verificación.<br><small>${corr
+      html: `Firmará <b>${esc(nombreFirmante(firmante!))}</b>. El informe quedará como definitivo, con su QR de verificación.${critico
+        ? `<br><b class="text-destructive-texto">Hallazgo crítico: ${esc(criticoTxt.trim())}.</b> Al firmar, avise al médico y registre el aviso.` : ''}<br><small>${corr
         ? 'Se guardará como una versión nueva; la anterior queda en el historial.' : 'Para cambiarlo después habrá que reabrirlo (se crea una nueva versión).'}</small>`,
       ...(corr ? { input: 'text' as const, inputLabel: 'Motivo de la corrección (opcional)', inputPlaceholder: 'Ej.: corrección de medidas en hallazgos', inputAttributes: { maxlength: '255' } } : {}),
       confirmButtonText: corr ? 'Firmar corrección' : 'Firmar y finalizar', confirmButtonColor: 'ok' });
     if (!r.isConfirmed) return;
-    try { await guardar(true, false, corr ? String(r.value ?? '').trim() : ''); api.refrescar(); alFirmar(); } catch { /* aviso ya mostrado */ }
+    try { await guardar(true, false, corr ? String(r.value ?? '').trim() : ''); api.refrescar(); alFirmar(critico); } catch { /* aviso ya mostrado */ }
   }
   async function reabrir() {
     const r = await confirmar({ title: '¿Re-editar el informe firmado?', html: 'Pasará a <b>«En corrección»</b> y se desbloquea para editar. Al volver a firmarlo se crea una nueva versión; las anteriores quedan en el historial.',
@@ -94,5 +101,5 @@ export function useInforme(e: EstudioPacs, d: DatosInformePacs, nombreFirmante: 
     if (!r.isConfirmed) return false;
     try { const x = await api.enviar('reabrir_informe', { estudio_id: e.id }); toast('ok', x.msg ?? 'Informe reabierto'); return true; } catch (er) { toast('error', er instanceof Error ? er.message : String(er)); return false; }
   }
-  return { estado, soloLectura, cancelado, firmante, setFirmante, plantilla, aplicarPlantilla, aviso, editores, marcar, guardar, firmar, reabrir, textos };
+  return { estado, soloLectura, cancelado, firmante, setFirmante, critico, setCritico, criticoTxt, setCriticoTxt, plantilla, aplicarPlantilla, aviso, editores, marcar, guardar, firmar, reabrir, textos };
 }

@@ -6,6 +6,8 @@ import { EDAD, err, id, nOrNull, nombreMed, s } from '../comun';
 import { INFORME } from '../lista/filas';
 import { textoCorto } from '../lista/historia';
 import { ladoDe } from './candado';
+import { leerCritico } from '../informe/critico';
+import { adendasDe } from '../informe/adenda';
 
 /**
  * Lecturas de un estudio (get_estudio, get_estudios_previos y get_actividad del CRM). El texto del informe no viaja
@@ -47,6 +49,8 @@ export async function estudio(estudioId: unknown): Promise<EstudioPacs> {
     informe: e.inf_id ? { id: Number(e.inf_id), estado: s(e.inf_e) as NonNullable<EstudioPacs['informe']>['estado'], version: Number(e.inf_v) || 1, firmado: (e.inf_f as string) ?? null,
       conclusion: textoCorto(s(e.inf_c), 600), firmante: (e.mf_n as string) ?? null, firmante_sexo: (e.mf_sx as string) ?? null } : null,
     archivos: await archivosDe(Number(e.eid)),
+    critico: await leerCritico(Number(e.eid)), // pacs-m2 · F1
+    adendas: e.inf_id && e.inf_e === 'final' ? await adendasDe(Number(e.inf_id), Number(e.inf_v) || 1) : [], // pacs-m2 · F5
     collage_inicio: (await disenoEnUso('imagenes_pacs'))?.contenido.collage ?? null, // pl-pacs2: con qué empieza un collage nuevo
   };
 }

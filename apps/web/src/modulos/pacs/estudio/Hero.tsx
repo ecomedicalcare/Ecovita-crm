@@ -45,7 +45,7 @@ export function Hero({ e, op, historia, cambio }: { e: EstudioPacs; op: Opciones
         <span>{cedula(e.paciente.cedula) || e.paciente.pasaporte || 'Sin documento'}</span>
         <span>{e.paciente.edad != null ? `${e.paciente.edad} años` : 'Edad —'} · {e.paciente.sexo === 'F' ? 'Femenino' : e.paciente.sexo === 'M' ? 'Masculino' : '—'}</span>
       </>}
-      etiquetas={<><TagEstado e={e.estado} />{e.urgente && <Insignia tono="peligro" icono="siren">Urgente</Insignia>}{vig}</>}
+      etiquetas={<><TagEstado e={e.estado} />{e.urgente && <Insignia tono="peligro" icono="siren">Urgente</Insignia>}{e.critico && !e.critico.avisado && <Insignia tono="peligro" icono="triangle-alert">Crítico sin avisar</Insignia>}{vig}</>}
       acciones={<>
         {p.editar && cancelado
           ? <Boton variante="primary" icono="lock-open" onClick={() => void reabrirEstudio(e.id).then((ok) => ok && cambio())}>Reabrir estudio</Boton>

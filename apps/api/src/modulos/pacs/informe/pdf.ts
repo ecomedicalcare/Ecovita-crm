@@ -1,4 +1,5 @@
 import { fin13Activo } from '../../clinico/ordenes';
+import { adendasDe } from './adenda';
 import { puedeEntregar, sinPermisoEntrega } from '../../clinico/barrera';
 import { mapaRetenido } from '../mapa/cobro';
 import { mapaHoja } from '../mapa/hoja';
@@ -83,7 +84,16 @@ export async function pdfCtxPacs(estudioId: unknown, medicoId: unknown, q?: Quie
     diseno: await disenoDoc('informe_pacs', e.dis, inf?.estado === 'final'),
     diseno_imagenes: (await disenoEnUso('imagenes_pacs'))?.contenido ?? null, // pl-pacs2
     mapa: await mapaHoja(Number(e.id)),
+    adendas: inf?.estado === 'final' ? await adendasPdf(inf.id, inf.version, retenido) : [], // pacs-m2 · F5
   };
+}
+
+/** pacs-m2 · F5: cada adenda con la firma de su médico (sin firma mientras la entrega esté retenida). */
+async function adendasPdf(informeId: number, version: number, retenido: boolean): Promise<NonNullable<PdfCtxPacs['adendas']>> {
+  return Promise.all((await adendasDe(informeId, version)).map(async (a) => {
+    const m = await medicoPacs(a.medico_id);
+    return { texto: a.texto, firmado: a.firmado, medico: m ? { titulo: m.titulo, nombre: m.nombre, exequatur: m.exequatur, firma: retenido ? null : m.firma } : null };
+  }));
 }
 
 /** Bitácora: PDF del informe descargado, impreso o visto (exportación de un documento clínico, docs/seguridad.md). */

@@ -1,4 +1,4 @@
-import { CLAVES_CONTADORES, type ContadoresMenu } from '@ecovita/shared';
+import { CLAVES_CONTADORES, MINUTOS_CRITICO, type ContadoresMenu } from '@ecovita/shared';
 import { num, uno } from '@/lib/pg';
 
 /**
@@ -26,6 +26,9 @@ const CONSULTAS: Partial<Record<keyof ContadoresMenu, string>> = {
   pacs_sin_informe:
     "SELECT count(*) FROM pacs.estudios pe WHERE pe.estado = 'completado' AND pe.deleted_at IS NULL AND NOT EXISTS (SELECT 1 FROM pacs.informes pi WHERE pi.estudio_id = pe.id AND pi.estado_informe = 'final')",
   pacs_urgentes: "SELECT count(*) FROM pacs.estudios WHERE urgente AND estado NOT IN ('entregado','cancelado') AND deleted_at IS NULL",
+  // pacs-m2 · F1: hallazgos críticos firmados sin aviso registrado (y los que pasaron de MINUTOS_CRITICO)
+  pacs_criticos: 'SELECT count(*) FROM pacs.criticos WHERE avisado_en IS NULL AND deleted_at IS NULL',
+  pacs_criticos_vencidos: `SELECT count(*) FROM pacs.criticos WHERE avisado_en IS NULL AND deleted_at IS NULL AND marcado_en < now() - make_interval(mins => ${MINUTOS_CRITICO})`,
   inv_agotados: "SELECT count(*) FROM inventario.articulos WHERE deleted_at IS NULL AND estatus = 'activo' AND stock_actual = 0",
   inv_criticos: "SELECT count(*) FROM inventario.articulos WHERE deleted_at IS NULL AND estatus = 'activo' AND stock_actual > 0 AND stock_actual <= stock_minimo",
   inv_total: "SELECT count(*) FROM inventario.articulos WHERE deleted_at IS NULL AND estatus = 'activo'",
@@ -42,6 +45,9 @@ const CONSULTAS: Partial<Record<keyof ContadoresMenu, string>> = {
     + (SELECT count(*) FROM documentos.indicaciones WHERE deleted_at IS NOT NULL) + (SELECT count(*) FROM sistema.auditoria WHERE deleted_at IS NOT NULL)
     + (SELECT count(*) FROM pacs.estudios WHERE deleted_at IS NOT NULL) + (SELECT count(*) FROM clinico.notas_evolucion WHERE deleted_at IS NOT NULL)`,
 };
+
+/** pacs-m2: un aviso crítico nuevo o avisado se ve en la campana al instante, sin esperar los 5 minutos de caché. */
+export function olvidarContadores() { cacheGeneral = null; }
 
 /** Un count(*) o null si falla (en el CRM el error se ignora y queda en 0). */
 async function contar(sql: string, r?: Record<string, unknown>): Promise<number | null> {

@@ -1,4 +1,4 @@
-import type { VersionPlantillaPacs, FrasePacs, GuardarFrasePacs, DatosPlantillasPacs, DatosInformePacs, FirmaMedicoEval, GuardarInformePacs, RespGuardarInformePacs, ActividadPacs, EstadisticasPacs, EstudioPacs, FiltrosPacs, LineaPacs, OpcionesPacs, PacienteBuscaPacs, PaginaPacs, PulsoPacs } from '@ecovita/shared';
+import type { AvisoCritico, ContactoCriticoPacs, GuardarAdenda, VersionPlantillaPacs, FrasePacs, GuardarFrasePacs, DatosPlantillasPacs, DatosInformePacs, FirmaMedicoEval, GuardarInformePacs, RespGuardarInformePacs, ActividadPacs, EstadisticasPacs, EstudioPacs, FiltrosPacs, LineaPacs, OpcionesPacs, PacienteBuscaPacs, PaginaPacs, PulsoPacs } from '@ecovita/shared';
 import { api } from '@/lib/api';
 import { invalidar } from '@/lib/consulta';
 
@@ -51,6 +51,11 @@ export async function enviar<T = { ok: boolean; msg?: string }>(accion: string, 
   refrescar();
   return r;
 }
+// pacs-m2 · hallazgo crítico (F1) y adenda (F5). Avisar también refresca la campana (/api/marco).
+export const contactoCritico = (id: number) => api<ContactoCriticoPacs>(`${B}critico_contacto?id=${id}`, { cache: 'no-store' });
+export const avisarCritico = async (d: AvisoCritico) => { const r = await enviar<{ ok: boolean; msg: string }>('critico_avisar', d); invalidar('/api/marco'); return r; };
+export const correoCritico = (estudio_id: number, medico_id: number) => enviar<{ ok: boolean; msg: string }>('critico_correo', { estudio_id, medico_id });
+export const firmarAdenda = (d: GuardarAdenda) => enviar<{ ok: boolean; msg: string; id: number }>('adenda', d);
 export const refrescar = () => { for (const k of ['lista', 'pulso', 'historia', 'estudio', 'actividad', 'estadisticas', 'informe', 'plantillas', 'frases']) invalidar(`${B}${k}`); };
 
 /**
