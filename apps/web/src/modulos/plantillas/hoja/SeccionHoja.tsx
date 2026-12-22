@@ -1,5 +1,5 @@
-import { Suspense, lazy, useEffect, useState } from 'react';
-import type { DatosPlantillasIm, PlantillaDoc, PlantillaDocFila } from '@ecovita/shared';
+import { Suspense, lazy, useCallback, useEffect, useRef, useState } from 'react';
+import { PIEZAS_SISTEMA, avisosContraste, type DatosPlantillasIm, type EstiloPieza as Estilo, type PiezaSistema, type PlantillaDoc, type PlantillaDocFila } from '@ecovita/shared';
 import { useSearchParams } from 'react-router-dom';
 import { Alternar, Boton, Interruptor, confirmar, toast } from '@/kit';
 import { fechaHora } from '@/kit/formato';
@@ -17,6 +17,7 @@ import { TIPOS_HOJA, tiposHoja, type TipoHoja } from './tipos';
  * (encabezado y pie; el cuerpo sigue en su editor). Piezas que se mueven o se quitan, Datos donde se quieran, versiones
  * (borrador → publicada) y «Usar el diseño nuevo» por documento, que nace apagado.
  */
+const EstiloPieza = lazy(() => import('@/kit/documento/EstiloPieza').then((m) => ({ default: m.EstiloPieza })));
 const EditorDocumento = lazy(() => import('@/kit/documento/EditorDocumento').then((m) => ({ default: m.EditorDocumento })));
 type Props = { tipo: TipoHoja; d: DatosPlantillasIm | null; fila: PlantillaDocFila | null; enUso: PlantillaDocFila | null; activoIni: boolean };
 const mayus = (x: string) => `${x[0]!.toUpperCase()}${x.slice(1)}`;
@@ -31,11 +32,34 @@ function Editor({ tipo, d, fila, enUso, activoIni }: Props) {
   const [ocupado, setOcupado] = useState<'' | 'guardar' | 'publicar' | 'activo'>('');
   const [version, setVersion] = useState(0); // reinicia el editor al volver al diseño de siempre
   const cambiar = (p: PlantillaDoc) => { setPl(p); setCambios(true); };
+  // pl-pacs1: la pieza cuyo estilo se edita (se elige en la lista o tocándola en la vista previa)
+  const [pieza, setPieza] = useState<PiezaSistema>(T.piezas[0]!);
+  /** Tocada en la vista previa: se elige y su panel se trae a la vista (en el celular queda arriba de la vista previa). */
+  // Piezas que en la vista previa no tienen títulos: no se ofrece su color ni se mide su contraste
+  const [sinTitulos, setSinTitulos] = useState<Partial<Record<PiezaSistema, boolean>>>({});
+  const verTitulos = useCallback((hay: boolean) => setSinTitulos((s) => (!s[pieza] === hay ? s : { ...s, [pieza]: !hay })), [pieza]);
+  const elegirEnPrevia = useCallback((p: PiezaSistema) => {
+    setPieza(p);
+    // En columnas (xl) el panel ya está a la vista junto a la vista previa: solo se lleva cuando va apilado
+    if (!matchMedia('(min-width: 80rem)').matches) document.getElementById('panel-estilo')?.scrollIntoView({ block: 'start', behavior: 'smooth' });
+  }, []);
+  const ponerEstilo = (e: Estilo | undefined) => {
+    const { [pieza]: _, ...resto } = pl.estilos ?? {};
+    const estilos = e ? { ...resto, [pieza]: e } : resto;
+    const { estilos: __, ...sin } = pl;
+    cambiar(Object.keys(estilos).length ? { ...sin, estilos } : sin);
+  };
+  // Un doble clic no abre la acción dos veces (la confirmación de contraste se cerraba sola)
+  const enCurso = useRef(false);
   const hacer = async (que: typeof ocupado, fn: () => Promise<void>) => {
-    setOcupado(que);
-    try { await fn(); } catch (e) { toast('error', (e as Error).message || 'No se pudo completar.'); } finally { setOcupado(''); }
+    if (enCurso.current) return;
+    enCurso.current = true; setOcupado(que);
+    try { await fn(); } catch (e) { toast('error', (e as Error).message || 'No se pudo completar.'); } finally { enCurso.current = false; setOcupado(''); }
   };
   const guardar = () => hacer('guardar', async () => {
+    const malos = avisosContraste(pl.estilos, pl.pagina).filter((m) => m.que === 'letra' || !sinTitulos[m.pieza]);
+    if (malos.length && !(await confirmar({ title: 'Hay piezas con poco contraste', icon: 'warning', confirmButtonText: 'Guardar igual',
+      html: `${[...new Set(malos.map((m) => `${PIEZAS_SISTEMA[m.pieza]} (${m.que === 'letra' ? 'la letra' : 'los títulos'})`))].join(', ')}: por debajo de 4,5:1 con su fondo. En blanco y negro puede no leerse.` })).isConfirmed) return;
     const r = await guardarHoja({ id: actual?.id, tipo, idioma: 'es', nombre: T.nombre, contenido: pl });
     setActual(r.plantilla); setCambios(false); toast('ok', r.msg);
   });
@@ -75,15 +99,23 @@ function Editor({ tipo, d, fila, enUso, activoIni }: Props) {
         </div>
       </section>
       <div className="grid min-w-0 gap-6 xl:grid-cols-2 xl:items-start">
-        <section className="ck-card flex min-w-0 flex-col gap-4 p-6 max-sm:p-4" aria-label="Editor del diseño">
-          <Suspense fallback={ESPERA}><EditorDocumento key={version} valor={pl} onCambio={cambiar} piezas={T.piezas} /></Suspense>
-        </section>
+        <div className="flex min-w-0 flex-col gap-6">
+          <section className="ck-card flex min-w-0 flex-col gap-4 p-6 max-sm:p-4" aria-label="Editor del diseño">
+            <Suspense fallback={ESPERA}><EditorDocumento key={version} valor={pl} onCambio={cambiar} piezas={T.piezas} /></Suspense>
+          </section>
+          <section id="panel-estilo" className="ck-card flex min-w-0 scroll-mt-24 flex-col gap-4 p-6 max-sm:p-4" aria-labelledby="estilo-pieza">
+            <h3 id="estilo-pieza" className="m-0 text-sm font-semibold">Estilo de la pieza</h3>
+            <Suspense fallback={ESPERA}>
+              <EstiloPieza piezas={T.piezas} pieza={pieza} onPieza={setPieza} estilo={pl.estilos?.[pieza]} onCambio={ponerEstilo} titulos={!sinTitulos[pieza]} hoja={pl.pagina} />
+            </Suspense>
+          </section>
+        </div>
         <section className="ck-card flex min-w-0 flex-col gap-4 p-6 max-sm:p-4" aria-label="Vista previa">
           <div className="flex flex-col gap-2">
             <h3 className="m-0 text-sm font-semibold">Vista previa</h3>
             <p className="m-0 text-sm text-muted-foreground">{T.previa} Si no cabe, sigue en otra hoja.</p>
           </div>
-          <Previa tipo={tipo} pl={pl} d={d} />
+          <Previa tipo={tipo} pl={pl} d={d} pieza={pieza} onPieza={elegirEnPrevia} onTitulos={verTitulos} />
         </section>
       </div>
     </div>

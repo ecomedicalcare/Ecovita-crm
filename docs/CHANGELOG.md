@@ -4,6 +4,11 @@
 > en GitHub). Empieza el 13-dic-2026; lo anterior está en `docs/traspaso.md` §6 y en el historial de git.
 
 ## 22-dic-2026
+- Nuevo: estilo por pieza en el diseño de la hoja (pl-pacs1). En Plantillas › Diseño de la hoja se toca una pieza en
+  la vista previa (o se elige en la lista) y se le pone fondo, color de letra y de títulos, borde fino o doble,
+  esquinas, relleno, franja propia, tamaño, peso y alineación de la letra. Avisa si la letra queda con poco contraste
+  (menos de 4,5:1) y lo pregunta antes de guardar. Sirve para recetas, PACS, evaluación y médico-legales; lo que no se
+  toca sale igual que antes.
 - Nuevo: mapa vascular del abdomen (map-5). Aorta y ramas, renales, ilíacas, un paso «Diámetros» que propone ectasia o
   aneurisma (SVS 2018), portal y hepáticas, cava y pélvico; propone la estenosis renal (VPS y cociente), la de las
   mesentéricas (Moneta), la hipertensión portal y la congestión pélvica. Pasa al informe y sale en la hoja impresa.

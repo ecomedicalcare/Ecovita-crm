@@ -1078,6 +1078,8 @@ abiertos, y continúa donde quedó». Con eso basta: la rama y el PR guardan el 
   Pendiente para Carlos: el radio de las cajas internas de PACS (T4). El PR #512 (map-3) se cerró sin fusionar.
   Pendiente: que un médico revise los resúmenes de la biblioteca (`pacs/ia-biblioteca.ts`). Pendiente de Carlos: el
   correo del informe todavía dice «informe radiológico» (`PACS_ASUNTO0`/`PACS_CUERPO0` y `envios/datos.ts`).
+- **pl-pacs1** (estilo por pieza en el diseño de la hoja) en `modulo/pl-pacs1` con PR y fusión automática; falta que
+  Carlos lo apruebe. Sigue pl-pacs2 (`docs/plan-pacs-completo.md` §B).
 - **Plan de documentos y acceso (18-dic, esta cuenta):** D1–D5 aprobados. acc-1 (#474) y res-1 (#475) fusionados.
   **doc-1 hecho** en `modulo/doc-1` (PR al mostrárselo a Carlos): formato de bloques y dibujante único en shared
   (`documento-bloques.ts`, `documento-datos.ts`, `documento-dibujar.ts`), migración **124** `documentos.plantillas`, API

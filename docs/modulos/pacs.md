@@ -626,6 +626,23 @@ Pestañas `PestanasGoo`, tabla `.ck-lista` + `.ck-filas`, pulso `ck-pulse`, moda
   `e2e/flujos/36-pacs-mapa-cobro-hoja.spec.ts`. El flujo con fin-13 encendido (retenido → facturar → pagado → se
   entrega) se probó a mano en la base de prueba.
 
+## pl-pacs1 · Estilo por pieza (22-dic-2026)
+
+- Plantillas › Diseño de la hoja, tarjeta **«Estilo de la pieza»**: se elige la pieza en la lista o tocándola en la vista
+  previa (queda marcada con un borde punteado). Campos: fondo, color de la letra y de los títulos (muestras de papel y
+  tinta + «Personalizado»), borde (sin borde, fino o doble, grosor 0,2–2 mm y color), radio 0–6 mm, relleno de los 4
+  lados 0–15 mm, franja propia (arriba, izquierda o abajo; grosor 0,5–4 mm y color), tamaño 70–160 %, peso y
+  alineación. «Quitar el estilo de la pieza» lo deja como siempre.
+- Poco contraste (letra o títulos por debajo de 4,5:1 con el fondo): aviso en el panel y confirmación al guardar.
+- «Color de los títulos» solo sale si la pieza tiene títulos en la vista previa. Con un fondo elegido, la ficha del
+  paciente (`.ev-ficha`, `.ficha`) deja ver ese fondo. Los números se escriben enteros y se acotan al salir del campo.
+- Motor común: `plantillaDocSchema.estilos` (shared `documento-estilos.ts`, Zod estricto: solo colores hex y números en
+  rango). El dibujante pone la clase `doc-est` solo en las piezas con estilo, así que lo no tocado sale byte a byte igual
+  (`packages/shared/test/pl-pacs1-estilos.test.ts`). En PACS, evaluación y médico-legales `zonasDiseno` conserva la caja
+  de la pieza con estilo.
+- Prueba: `e2e/flujos/40-diseno-estilo-pieza.spec.ts`. Lo que sigue (paletas guardadas, «Copiar estilo»,
+  «Restablecer» y encender `pacs_diseno_nuevo`) es pl-pacs3.
+
 ## Informe médico (Carlos, 22-dic-2026: «Que diga informe médico»)
 
 - «Informe radiológico» pasa a **«informe médico»** en todo lo visible: asunto y cuerpo del correo, WhatsApp, PDF,
