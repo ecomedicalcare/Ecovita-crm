@@ -1069,7 +1069,7 @@ abiertos, y continúa donde quedó». Con eso basta: la rama y el PR guardan el 
   aprobada; cierra la parte C). **map-0** (#508; M1–M4 aprobados).
   **map-1** (#509, aprobado). **map-2a** (#510, aprobado; pantalla `/pacs/:id/mapa`). **map-2b** en `modulo/map-2b`
   con PR y fusión automática: el mapa en la hoja impresa y el correo, y el mapeo agregado «Por facturar» (Caja, Agenda,
-  entrega retenida hasta cobrarlo). Falta que Carlos lo apruebe. Después: map-3 según el plan.
+  entrega retenida hasta cobrarlo). Aprobado por Carlos (22-dic-2026). Sigue map-3 (cuello) según el plan.
   Pendiente: que un médico revise los resúmenes de la biblioteca (`pacs/ia-biblioteca.ts`). Pendiente de Carlos: el
   correo del informe todavía dice «informe radiológico» (`PACS_ASUNTO0`/`PACS_CUERPO0` y `envios/datos.ts`).
 - **Plan de documentos y acceso (18-dic, esta cuenta):** D1–D5 aprobados. acc-1 (#474) y res-1 (#475) fusionados.
