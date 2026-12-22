@@ -19,7 +19,7 @@ describe('map-1 · catálogo y recorrido', () => {
   });
   it('abdomen: etapa por etapa, únicos primero y una sola conclusión', () => {
     const r = recorridoMapa('abdomen', ['arterial']);
-    expect(r.map((p) => `${p.lado}:${p.etapa}`)).toEqual(['U:ab-ao', 'D:ab-ren', 'I:ab-ren', 'D:ab-il', 'I:ab-il', 'U:conclusion']);
+    expect(r.map((p) => `${p.lado}:${p.etapa}`)).toEqual(['U:ab-ao', 'D:ab-ren', 'I:ab-ren', 'D:ab-il', 'I:ab-il', 'U:ab-dia', 'U:conclusion']);
   });
 });
 
