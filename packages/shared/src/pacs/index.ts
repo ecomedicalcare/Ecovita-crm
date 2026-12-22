@@ -20,3 +20,4 @@ export * from './ia-casos.js';
 export * from './mapa-catalogo.js';
 export * from './mapa-calculos.js';
 export * from './mapa-datos.js';
+export * from './mapa-informe.js';
