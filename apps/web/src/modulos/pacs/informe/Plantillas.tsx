@@ -4,7 +4,7 @@ import { Alternar, Boton, BotonEnlace, Icono, confirmar, toast } from '@/kit';
 import { cn } from '@/lib/utils';
 import { SeccionPacs } from '../comun/Bloques';
 import * as api from '../api';
-import type { EditorPacsRef } from '../editor/EditorPacs';
+import type { SeccionRef } from '../hoja/tipos';
 import { GuardarPlantilla } from './GuardarPlantilla';
 import { VistaPrevia } from './VistaPrevia';
 
@@ -15,7 +15,7 @@ import { VistaPrevia } from './VistaPrevia';
  * plantilla trae (avisa si pisa lo ya escrito). «Guardar como plantilla» y «Administrar» para quien puede editar.
  */
 interface P { estudioId: number; firmante: number | null; lista: PlantillaInformePacs[]; deModalidad: boolean; modalidad: string; tipo: string; puedeEditar: boolean;
-  editores: MutableRefObject<Partial<Record<SeccionInforme, EditorPacsRef | null>>>; textos: () => TextosInforme; alAplicar: (id: number) => void; recargar: () => void }
+  editores: MutableRefObject<Partial<Record<SeccionInforme, SeccionRef | null>>>; textos: () => TextosInforme; alAplicar: (id: number) => void; recargar: () => void }
 const vacio = (h: string) => !h || h.replace(/<br\s*\/?>/gi, ' ').replace(/<[^>]*>/g, '').trim() === '';
 
 export function Plantillas({ estudioId, firmante, lista, deModalidad, modalidad, tipo, puedeEditar, editores, textos, alAplicar, recargar }: P) {

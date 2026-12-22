@@ -2,7 +2,7 @@ import { forwardRef, useEffect, useImperativeHandle, useRef, useState } from 're
 import { EditorContent, useEditor, type Editor } from '@tiptap/react';
 import { SECCIONES_INFORME, resolverDatos, separarHoja, unirHoja, type DatosCampo, type SeccionInforme, type TextosInforme } from '@ecovita/shared';
 import { cn } from '@/lib/utils';
-import type { EditorPacsRef } from '../editor/EditorPacs';
+import type { ModoHoja, SeccionRef } from './tipos';
 import { deQuill } from './compat';
 import { extensionesHoja } from './extensiones';
 import { BarraHoja } from './BarraHoja';
@@ -12,10 +12,10 @@ import { Indice } from './Indice';
  * inf-2 (plan-informe-pacs §A1): la hoja única del informe con TipTap. Se abre con las 4 secciones guardadas (pasadas
  * desde Quill si hace falta) y los datos del estudio llenos, y entrega otra vez las 4 secciones: el guardado, el PDF,
  * las versiones, la IA y las plantillas siguen igual. `seccion(k)` da a la IA y a las plantillas el mismo trato de
- * antes (leer o reemplazar una sección).
+ * antes (leer o reemplazar una sección). En `modo="plantilla"` (inf-3) los campos se arman en vez de llenarse.
  */
-export interface HojaRef { textos: () => TextosInforme; seccion: (k: SeccionInforme) => EditorPacsRef; editor: () => Editor | null }
-interface P { inicial: Partial<TextosInforme>; datos: DatosCampo; soloLectura?: boolean; alCambiar?: () => void; etiqueta?: string }
+export interface HojaRef { textos: () => TextosInforme; seccion: (k: SeccionInforme) => SeccionRef; editor: () => Editor | null }
+interface P { inicial: Partial<TextosInforme>; datos: DatosCampo; soloLectura?: boolean; alCambiar?: () => void; etiqueta?: string; modo?: ModoHoja }
 
 const preparar = (h: string, d: DatosCampo) => resolverDatos(deQuill(h), d);
 
@@ -30,7 +30,7 @@ function tramo(ed: Editor, k: SeccionInforme) {
   return desde < 0 ? null : { desde, hasta };
 }
 
-export const EditorHoja = forwardRef<HojaRef, P>(function EditorHoja({ inicial, datos, soloLectura = false, alCambiar, etiqueta = 'Informe' }, ref) {
+export const EditorHoja = forwardRef<HojaRef, P>(function EditorHoja({ inicial, datos, soloLectura = false, alCambiar, etiqueta = 'Informe', modo = 'informe' }, ref) {
   const cb = useRef(alCambiar); cb.current = alCambiar;
   const [completa, setCompleta] = useState(false);
   const editor = useEditor({
@@ -38,9 +38,10 @@ export const EditorHoja = forwardRef<HojaRef, P>(function EditorHoja({ inicial, 
     editable: !soloLectura,
     content: preparar(unirHoja(Object.fromEntries(SECCIONES_INFORME.map((s) => [s.k, deQuill(inicial[s.k] ?? '')]))), datos),
     editorProps: { attributes: { class: 'outline-none', 'aria-label': etiqueta, role: 'textbox', 'aria-multiline': 'true', spellcheck: soloLectura ? 'false' : 'true', lang: 'es' } },
+    onCreate: ({ editor: e }) => { e.storage.campo.modo = modo; e.storage.campo.datos = datos; },
     onUpdate: ({ transaction }) => { if (transaction.docChanged && !transaction.getMeta('carga')) cb.current?.(); },
   });
-  useEffect(() => { if (editor) { editor.storage.campo.datos = datos; editor.setEditable(!soloLectura); } }, [editor, datos, soloLectura]);
+  useEffect(() => { if (editor) { editor.storage.campo.datos = datos; editor.storage.campo.modo = modo; editor.setEditable(!soloLectura); } }, [editor, datos, soloLectura, modo]);
   useImperativeHandle(ref, () => ({
     textos: () => (editor ? separarHoja(editor.getHTML()) : (Object.fromEntries(SECCIONES_INFORME.map((s) => [s.k, inicial[s.k] ?? ''])) as TextosInforme)),
     editor: () => editor,

@@ -18,6 +18,8 @@ test('inf-2: hoja única, informe anterior, títulos fijos y campos con Tab', as
     conclusion: '<p class="ql-align-center">Tiroides normal (prueba).</p>' });
 
   await entrar(page);
+  // La ventanita del campo que está abierta (la anterior puede seguir saliendo con su animación)
+  const abierta = page.locator('[data-slot="popover-content"][data-state="open"]');
   await page.goto(`/pacs/${e.id}/informe`);
   const hoja = page.locator('.hoja-informe .ProseMirror');
   await expect(hoja.locator('h2')).toHaveCount(4);
@@ -30,11 +32,10 @@ test('inf-2: hoja única, informe anterior, títulos fijos y campos con Tab', as
   // Tab elige el primer campo pendiente; Enter guarda y pasa al siguiente
   await hoja.locator('p').first().click();
   await page.keyboard.press('Tab');
-  await page.getByRole('dialog').getByRole('textbox').fill('18');
+  await abierta.getByRole('textbox').fill('18');
   await page.keyboard.press('Enter');
-  await expect(page.getByRole('dialog')).toHaveCount(1);
-  await page.getByRole('dialog').getByRole('radio', { name: 'cm' }).click();
-  await page.getByRole('dialog').getByRole('textbox').fill('0,4');
+  await abierta.getByRole('radio', { name: 'cm' }).click();
+  await abierta.getByRole('textbox').fill('0,4');
   await page.keyboard.press('Enter');
   await expect(hoja).toContainText('18 mm');
   await expect(hoja).toContainText('0.4 cm');

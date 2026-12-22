@@ -1,190 +1,8 @@
 /*
- * PACS · informe (twm-pacs-b). Lo que Tailwind no alcanza desde el JSX porque el DOM lo crea otro: la piel del editor
- * Quill (la hoja Carta de 762 px útiles, igual que el PDF) y el HTML de Quill mostrado fuera del editor. Decisión 1 de
- * Carlos: una sola caja por sección, sin el marco gris intermedio; la hoja blanca se mantiene.
+ * PACS · informe (twm-pacs-b). El HTML guardado mostrado fuera de la hoja (versiones, IA), que Tailwind no alcanza
+ * desde el JSX. La hoja del informe y de las plantillas está en tokens-pacs-hoja.css (inf-2/inf-3); el editor Quill de
+ * PACS se quitó en inf-3.
  */
-
-/* Editor del informe: barra pegada arriba al desplazar, la hoja al centro con su sombra; en celular usa todo el ancho. */
-@utility editor-informe {
-  --hoja: 762px;
-  overflow: hidden;
-  border-radius: var(--ck-r, 14px);
-  & .ql-toolbar.ql-snow {
-    position: sticky;
-    top: 0;
-    z-index: 3;
-    display: flex;
-    flex-wrap: wrap;
-    gap: 2px 4px;
-    border: 1px solid var(--ck-line);
-    border-radius: var(--ck-r, 14px);
-    background: var(--ck-card);
-    padding: 4px 8px;
-    font-family: inherit;
-  }
-  & .ql-toolbar .ql-formats {
-    margin-right: 8px;
-    display: inline-flex;
-    align-items: center;
-  }
-  & .ql-snow .ql-stroke {
-    stroke: var(--ck-muted);
-  }
-  & .ql-snow .ql-fill {
-    fill: var(--ck-muted);
-  }
-  & .ql-snow .ql-picker {
-    color: var(--ck-muted);
-  }
-  & .ql-snow.ql-toolbar button:hover .ql-stroke,
-  & .ql-snow.ql-toolbar button.ql-active .ql-stroke {
-    stroke: var(--ck-acc);
-  }
-  & .ql-snow.ql-toolbar button:hover .ql-fill,
-  & .ql-snow.ql-toolbar button.ql-active .ql-fill {
-    fill: var(--ck-acc);
-  }
-  & .ql-snow .ql-picker-options {
-    background: var(--ck-card);
-    border-color: var(--ck-line);
-    border-radius: 10px;
-    box-shadow: var(--ck-sh);
-  }
-  & .ql-snow .ql-picker.ql-size .ql-picker-label::before,
-  & .ql-snow .ql-picker.ql-size .ql-picker-item::before {
-    content: attr(data-value);
-  }
-  & .ql-snow .ql-picker.ql-size .ql-picker-label:not([data-value])::before,
-  & .ql-snow .ql-picker.ql-size .ql-picker-item:not([data-value])::before {
-    content: '11pt';
-  }
-  & .ql-snow .ql-picker.ql-font .ql-picker-label[data-value]::before,
-  & .ql-snow .ql-picker.ql-font .ql-picker-item[data-value]::before {
-    content: attr(data-value);
-    text-transform: capitalize;
-  }
-  & .ql-container.ql-snow {
-    border: 0;
-    font-family: Arial, Helvetica, sans-serif;
-    font-size: 11pt;
-    overflow: auto;
-    scrollbar-width: thin;
-  }
-  & .ql-editor {
-    box-sizing: content-box;
-    width: var(--hoja);
-    max-width: none;
-    margin: 16px auto;
-    padding: 28px 32px;
-    background: #fff;
-    color: #111827;
-    box-shadow:
-      0 1px 3px rgb(15 23 42 / 0.12),
-      0 0 0 1px rgb(15 23 42 / 0.06);
-    border-radius: 4px;
-    line-height: 1.45;
-    position: relative;
-  }
-  & .ql-editor.ql-blank::before {
-    color: #94a3b8;
-    font-style: normal;
-    left: 32px;
-    right: 32px;
-  }
-  & .ql-editor table {
-    border-collapse: collapse;
-    max-width: 100%;
-    table-layout: fixed;
-  }
-  & .ql-editor td,
-  & .ql-editor th {
-    border: 1px solid #333;
-    padding: 4px 6px;
-  }
-  & .ql-editor .ql-font-serif {
-    font-family: Georgia, 'Times New Roman', serif;
-  }
-  & .ql-editor .ql-font-times-new-roman {
-    font-family: 'Times New Roman', Times, serif;
-  }
-  & .ql-editor .ql-font-arial {
-    font-family: Arial, Helvetica, sans-serif;
-  }
-  & .ql-editor .ql-font-calibri {
-    font-family: Calibri, Carlito, 'Segoe UI', sans-serif;
-  }
-  & .ql-editor .ql-font-monospace {
-    font-family: ui-monospace, Consolas, monospace;
-  }
-  @media (width < 54rem) {
-    & .ql-editor {
-      width: auto;
-      margin: 8px 0;
-      padding: 16px;
-      zoom: 1 !important;
-    }
-  }
-  @media (width < 26.25rem) {
-    & .ql-toolbar.ql-snow {
-      padding: 4px;
-    }
-    & .ql-editor {
-      padding: 8px;
-    }
-  }
-}
-
-/* Alto mínimo de la hoja por sección: técnica y recomendaciones cortas, conclusión media, hallazgos alta. */
-@utility editor-alto-sm {
-  & .ql-editor {
-    min-height: 90px;
-  }
-}
-@utility editor-alto-md {
-  & .ql-editor {
-    min-height: 160px;
-  }
-}
-@utility editor-alto-lg {
-  & .ql-editor {
-    min-height: 260px;
-  }
-}
-
-/* Zoom de la hoja (menú «Zoom» de la barra); «Ajustar al ancho» deja que la hoja se encoja con la pantalla. */
-@utility editor-zoom-125 {
-  & .ql-editor {
-    zoom: 1.25;
-  }
-}
-@utility editor-zoom-150 {
-  & .ql-editor {
-    zoom: 1.5;
-  }
-}
-@utility editor-ajustar {
-  & .ql-editor {
-    width: auto;
-    max-width: var(--hoja);
-  }
-}
-
-/* Solo lectura (informe firmado): sin hoja ni barra, el texto en los colores del tema. */
-@utility editor-lectura {
-  & .ql-editor {
-    width: auto;
-    max-width: var(--hoja);
-    margin: 0 auto;
-    box-shadow: none;
-    padding: 8px 4px;
-    background: transparent;
-    color: var(--ck-text);
-  }
-  & .ql-editor td,
-  & .ql-editor th {
-    border-color: var(--ck-line);
-  }
-}
 
 /* HTML de Quill fuera del editor (versiones, plantillas): párrafos, cuadros y las listas <ol data-list>. */
 @utility html-informe {
@@ -210,6 +28,12 @@
   & ul {
     margin: 0 0 0.35rem;
     padding-left: 1.4rem;
+  }
+  & ul {
+    list-style-type: disc;
+  }
+  & ol {
+    list-style-type: decimal;
   }
   & li[data-list='bullet'] {
     list-style-type: disc;
