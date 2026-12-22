@@ -56,8 +56,11 @@ test('ia-inf-3: Lo que recuerdo (agregar, aprender con confirmación, editar, ol
     await page.getByRole('button', { name: 'Olvidar', exact: true }).last().click();
     await expect(modal.getByText(t)).toBeHidden();
   }
-  m = await s.leer<ListaMemoriaIa>('pacs/ia_memoria');
-  expect([...m.mias, ...m.clinica].some((x) => x.texto.includes(marca))).toBe(false);
+  // La lista se vacía antes de que la API confirme el último «Olvidar»: se espera a la API.
+  await expect.poll(async () => {
+    const x = await s.leer<ListaMemoriaIa>('pacs/ia_memoria');
+    return [...x.mias, ...x.clinica].some((r) => r.texto.includes(marca));
+  }, { timeout: 15_000 }).toBe(false);
 
   // Biblioteca
   await modal.getByRole('radio', { name: 'Biblioteca' }).click();
