@@ -74,6 +74,7 @@ export default function PaginaPlantillas() {
         <div><h1 className="ck-title"><span className="ck-title__ico"><Icono n="layout-template" /></span> Plantillas de informe</h1>
           <p className="ck-sub">Textos base por tipo de estudio. Salen en «Plantillas rápidas» al redactar el informe, separadas en Normal y Patológica.</p></div>
         <AccionesCabecera celular={[]} mas={[d && { ico: 'folder-tree', txt: 'Clasificar estudios', fn: () => setCatsAbierto(true) }]}>
+          <BotonEnlace variante="ghost" icono="zap" href={api.rutas.frases}>Frases rápidas</BotonEnlace>
           <Boton variante="primary" icono="plus" onClick={nueva}>Nueva plantilla</Boton>
         </AccionesCabecera>
       </header>

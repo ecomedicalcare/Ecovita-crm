@@ -49,6 +49,7 @@ function Cuerpo({ e, d, op, recargar }: { e: EstudioPacs; d: DatosInformePacs; o
   const s = useInforme(e, d, nombreF, () => { ir(api.rutas.ver(e.id)); if (alFirmarEnviar && op.perm.informar) abrirEnvio(e.id); });
   const [prev, setPrev] = useState(false);
   const datos = useMemo(() => datosEstudio(e), [e]);
+  const { datos: frases } = useConsulta(api.CLAVE_FRASES, api.frases);
   const ro = s.soloLectura || !p.informar, firmado = s.estado === 'final', inf = d.informe;
   const mas = (b: HTMLElement) => abrirMenu(b, [
     { ico: 'scan-eye', txt: 'Ver estudio y visor', href: api.rutas.ver(e.id) },
@@ -77,7 +78,7 @@ function Cuerpo({ e, d, op, recargar }: { e: EstudioPacs; d: DatosInformePacs; o
           {!ro && <AsistenteIa estudioId={e.id} editores={s.editores} textos={s.textos} alCambiar={s.marcar} />}
           <section className={SECCION} aria-label="Informe">
             <EditorHoja ref={(r) => { SECCIONES_INFORME.forEach((x) => { s.editores.current[x.k] = r ? r.seccion(x.k) : null; }); }}
-              inicial={inf ?? {}} datos={datos} soloLectura={ro} alCambiar={s.marcar} />
+              inicial={inf ?? {}} datos={datos} soloLectura={ro} alCambiar={s.marcar} frases={frases ?? []} modalidad={e.modalidad} />
           </section>
           <Firmante medicos={op.medicos} valor={s.firmante} onCambiar={s.setFirmante} bloqueado={ro} />
         </div>

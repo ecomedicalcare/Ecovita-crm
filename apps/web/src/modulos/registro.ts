@@ -126,6 +126,7 @@ export const MODULOS: Modulo[] = [
     Pagina: cargar(() => import('./certificados/PaginaCertificados'), 'default'),
   },
   ...([['/pacs/nuevo', 'puede_crear_pacs', () => import('./pacs/nuevo/PaginaNuevo')], ['/pacs/plantillas', 'puede_editar_pacs', () => import('./pacs/plantillas/PaginaPlantillas')],
+    ['/pacs/plantillas/frases', 'puede_editar_pacs', () => import('./pacs/plantillas/frases/PaginaFrases')],
     ['/pacs/plantillas/:pid', 'puede_editar_pacs', () => import('./pacs/plantillas/editor/PaginaEditorPlantilla')], ['/pacs/:id/informe', 'puede_ver_pacs', () => import('./pacs/informe/PaginaInforme')],
     ['/pacs/:id', 'puede_ver_pacs', () => import('./pacs/estudio/PaginaEstudio')]] as const).map(([ruta, permiso, imp]) => ({ clave: 'pacs', ruta, permiso, Pagina: cargar(imp as () => Promise<{ default: ComponentType }>, 'default') })),
   { clave: 'pacs', ruta: '/pacs', permiso: 'puede_ver_pacs', datos: conApi(() => import('./pacs/api'), (pacs) => { precargar(pacs.CLAVE_OPC, pacs.opciones); }), Pagina: cargar(() => import('./pacs/lista/PaginaPacs'), 'default') },

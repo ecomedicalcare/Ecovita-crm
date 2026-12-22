@@ -39,6 +39,7 @@ export default function PaginaEditorPlantilla() {
 
 function Editor({ id, dup, meta0, textos0, tipos, salir }: { id: number; dup: boolean; meta0: MetaPl; textos0: TextosInforme | null; tipos: Partial<Record<string, string[]>>; salir: (m: string) => void }) {
   const [m, setM] = useState(meta0), [sucio, setSucio] = useState(dup), [ocupado, setOcupado] = useState(false), [error, setError] = useState(''), [prev, setPrev] = useState(false);
+  const { datos: frases } = useConsulta(api.CLAVE_FRASES, api.frases);
   const hoja = useRef<HojaRef | null>(null), guardarRef = useRef<() => void>(() => undefined);
   const textos = (): TextosInforme => hoja.current?.textos() ?? textos0 ?? VACIO;
   const set = (o: Partial<MetaPl>) => { setM((x) => ({ ...x, ...o })); setSucio(true); if (o.nombre !== undefined) setError(''); };
@@ -71,7 +72,8 @@ function Editor({ id, dup, meta0, textos0, tipos, salir }: { id: number; dup: bo
       <Meta m={m} set={set} tipos={tipos[m.modalidad] ?? []} error={error} />
       <section className={SECCION} aria-label="Texto de la plantilla">
         <p className="m-0 text-sm text-muted-foreground">Escribe el texto base y agrega campos con <b>＋ Campo</b>: al elegir uno se arma (tipo, opciones, unidades, rango). Al redactar el informe se llenan con Tab.</p>
-        <EditorHoja ref={hoja} modo="plantilla" etiqueta="Texto de la plantilla" inicial={textos0 ?? VACIO} datos={SIN_DATOS} alCambiar={() => setSucio(true)} />
+        <EditorHoja ref={hoja} modo="plantilla" etiqueta="Texto de la plantilla" inicial={textos0 ?? VACIO} datos={SIN_DATOS} alCambiar={() => setSucio(true)}
+          frases={frases ?? []} modalidad={m.modalidad} />
       </section>
       <BarraAcciones etiqueta="Acciones de la plantilla" estado={{ tono: sucio ? 'warn' : 'muted', txt: sucio ? 'Cambios sin guardar' : 'Sin cambios' }} nota={<><Tecla>Ctrl</Tecla>+<Tecla>S</Tecla> guarda</>}
         celular={[{ ico: 'file-search', txt: 'Vista previa', fn: () => setPrev(true) }, { ico: 'x', txt: 'Cancelar', fn: () => void cancelar() }]}>

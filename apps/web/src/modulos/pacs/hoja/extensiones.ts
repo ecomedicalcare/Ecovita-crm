@@ -10,6 +10,7 @@ import { TituloVista } from './TituloVista';
 import { CampoVista } from './CampoVista';
 import { Subindice, Superindice } from './herramientas';
 import type { ModoHoja } from './tipos';
+import { AtajoFrases } from './atajos';
 
 /**
  * inf-2 (plan-informe-pacs §A1–A4): las piezas de la hoja única. El documento es exactamente «título + bloques» × 4, en
@@ -120,8 +121,17 @@ export const Parrafo = Extension.create({
 });
 
 export const extensionesHoja = () => [
-  Hoja, TituloSeccion, Candado, Campo, NavegarCampos, Parrafo, Subindice, Superindice,
+  Hoja, TituloSeccion, Candado, AtajoFrases, Campo, NavegarCampos, Parrafo, Subindice, Superindice,
   StarterKit.configure({ document: false, code: false, codeBlock: false, horizontalRule: false, link: false, heading: false, undoRedo: { depth: 200 } }),
+  TextAlign.configure({ types: ['paragraph'], alignments: ['left', 'center', 'right', 'justify'] }),
+  TextStyleKit.configure({ lineHeight: false }),
+  TableKit.configure({ table: { resizable: false } }),
+];
+
+/** El editor de una frase: lo mismo que la hoja (formato y campos) pero sin los 4 títulos. */
+export const extensionesFrase = () => [
+  AtajoFrases, Campo, NavegarCampos, Parrafo, Subindice, Superindice,
+  StarterKit.configure({ code: false, codeBlock: false, horizontalRule: false, link: false, heading: false, undoRedo: { depth: 100 } }),
   TextAlign.configure({ types: ['paragraph'], alignments: ['left', 'center', 'right', 'justify'] }),
   TextStyleKit.configure({ lineHeight: false }),
   TableKit.configure({ table: { resizable: false } }),

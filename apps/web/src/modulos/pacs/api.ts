@@ -1,4 +1,4 @@
-import type { DatosPlantillasPacs, DatosInformePacs, FirmaMedicoEval, GuardarInformePacs, RespGuardarInformePacs, ActividadPacs, EstadisticasPacs, EstudioPacs, FiltrosPacs, LineaPacs, OpcionesPacs, PacienteBuscaPacs, PaginaPacs, PulsoPacs } from '@ecovita/shared';
+import type { FrasePacs, GuardarFrasePacs, DatosPlantillasPacs, DatosInformePacs, FirmaMedicoEval, GuardarInformePacs, RespGuardarInformePacs, ActividadPacs, EstadisticasPacs, EstudioPacs, FiltrosPacs, LineaPacs, OpcionesPacs, PacienteBuscaPacs, PaginaPacs, PulsoPacs } from '@ecovita/shared';
 import { api } from '@/lib/api';
 import { invalidar } from '@/lib/consulta';
 
@@ -30,6 +30,11 @@ export const firmaMedico = (id: number) => api<FirmaMedicoEval>(`${B}firma?id=${
 export const guardarInforme = (d: GuardarInformePacs) => api<RespGuardarInformePacs>(`${B}guardar_informe`, { method: 'POST', body: JSON.stringify(d) });
 export const CLAVE_PLANTILLAS = `${B}plantillas`;
 export const plantillas = () => api<DatosPlantillasPacs>(CLAVE_PLANTILLAS, { cache: 'no-store' });
+/** inf-4: frases rápidas «/» del informe. */
+export const CLAVE_FRASES = `${B}frases`;
+export const frases = () => api<FrasePacs[]>(CLAVE_FRASES);
+export const guardarFrase = (d: GuardarFrasePacs) => enviar<{ ok: boolean; msg: string; id: number }>('guardar_frase', d);
+export const borrarFrase = (id: number) => enviar('borrar_frase', { frase_id: id });
 export const CLAVE_STATS = `${B}estadisticas`;
 export const estadisticas = () => api<EstadisticasPacs>(CLAVE_STATS, { cache: 'no-store' });
 export const buscarPacientes = (q: string) => api<{ resultados: PacienteBuscaPacs[] }>(`${B}pacientes?${qs({ q })}`).then((r) => r.resultados);
@@ -43,7 +48,7 @@ export async function enviar<T = { ok: boolean; msg?: string }>(accion: string, 
   refrescar();
   return r;
 }
-export const refrescar = () => { for (const k of ['lista', 'pulso', 'historia', 'estudio', 'actividad', 'estadisticas', 'informe', 'plantillas']) invalidar(`${B}${k}`); };
+export const refrescar = () => { for (const k of ['lista', 'pulso', 'historia', 'estudio', 'actividad', 'estadisticas', 'informe', 'plantillas', 'frases']) invalidar(`${B}${k}`); };
 
 /**
  * Rutas de Ecognia y lo que todavía vive en el CRM mientras se migran las rondas siguientes:
@@ -52,7 +57,7 @@ export const refrescar = () => { for (const k of ['lista', 'pulso', 'historia', 
 export const rutas = {
   lista: '/pacs', nuevo: (pid?: number) => `/pacs/nuevo${pid ? `?paciente_id=${pid}` : ''}`,
   ver: (id: number, cmp?: number) => `/pacs/${id}${cmp ? `?cmp=${cmp}` : ''}`, informe: (id: number) => `/pacs/${id}/informe`,
-  plantillas: '/pacs/plantillas', plantillasDe: (m: string) => `/pacs/plantillas?modalidad=${encodeURIComponent(m)}`,
+  plantillas: '/pacs/plantillas', frases: '/pacs/plantillas/frases', plantillasDe: (m: string) => `/pacs/plantillas?modalidad=${encodeURIComponent(m)}`,
   plantilla: (id: number | 'nueva', o: { modalidad?: string; tipo?: string; dup?: number } = {}) => `/pacs/plantillas/${id}${id === 'nueva' ? `?${qs(o)}` : ''}`,
 };
 export const abrir = (url: string) => void window.open(url, '_blank', 'noopener');
