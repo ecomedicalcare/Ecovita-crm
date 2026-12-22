@@ -1,5 +1,5 @@
 import { useEffect, useState, type MutableRefObject } from 'react';
-import type { EstadoIaPacs, SeccionInforme, SugerenciaIaPacs, TextosInforme, UsoIaPacs } from '@ecovita/shared';
+import { proveedorIa, type EstadoIaPacs, type SeccionInforme, type SugerenciaIaPacs, type TextosInforme, type UsoIaPacs } from '@ecovita/shared';
 import { Boton, Icono, toast } from '@/kit';
 import { api } from '@/lib/api';
 import type { SeccionRef } from '../hoja/tipos';
@@ -34,7 +34,7 @@ export function AsistenteIa({ estudioId, editores, textos, alCambiar }: P) {
       <span className="grid size-10 flex-none place-items-center rounded-md bg-muted text-muted-foreground [&>svg]:size-5" aria-hidden="true"><Icono n="sparkles" /></span>
       <div className="grid min-w-48 flex-1 basis-56 gap-1">
         <b className="text-sm">Asistente de IA</b>
-        <small className="text-xs text-muted-foreground">{motivo || <>Borrador con IA o conversa sobre el caso · <b>{est.restantes}</b> de {est.limite} consultas hoy · {est.proveedor === 'gemini' ? 'Gemini' : 'Claude'}</>}</small>
+        <small className="text-xs text-muted-foreground">{motivo || <>Borrador con IA o conversa sobre el caso · <b>{est.restantes}</b> de {est.limite} consultas hoy · {proveedorIa(est.proveedor).t}</>}</small>
       </div>
       <div className="flex flex-wrap gap-2 max-xs:w-full max-xs:[&>*]:flex-1">
         <Boton variante="soft" icono="wand-sparkles" ocupado={pidiendo} disabled={!listo} onClick={() => void sugerir()} title="Genera un borrador de las 4 secciones con lo que ya escribiste">Sugerir con IA</Boton>

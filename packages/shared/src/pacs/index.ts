@@ -11,3 +11,6 @@ export * from './hoja.js';
 export * from './frases.js';
 export * from './aviso.js';
 export * from './variantes.js';
+export * from './ia-campos.js';
+export * from './ia-banco.js';
+export * from './ia-banco-casos.js';

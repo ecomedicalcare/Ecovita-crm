@@ -6,7 +6,7 @@ import type { Peticion } from '../acceso/registro';
 import { cfgNum, recargarConfig } from '../acceso/config';
 import { exigir, err, log, puede, type Quien } from './comun';
 import { filaArchivo } from './archivos';
-import { configIa, llamarIa } from './ia';
+import { configIaDocumentos, llamarIa } from './ia';
 
 /**
  * «Extraer datos» de un estudio adjunto. Local: el texto del PDF (unpdf, en el servidor) leído con las reglas de
@@ -32,13 +32,13 @@ export async function extraerLocal(q: Quien, id: number, p: Peticion): Promise<E
 }
 
 export async function estadoIa(q: Quien): Promise<EstadoIaEval> {
-  const c = await configIa();
+  const c = await configIaDocumentos();
   return { permitida: c.activa, lista: c.activa && !!c.clave, proveedor: c.proveedor, puedeConfigurar: puede(q, 'puede_configurar_sistema') };
 }
 
 export async function extraerIa(q: Quien, id: number, p: Peticion): Promise<Extraido> {
   exigir(puede(q, 'puede_crear_evaluaciones'), 'No tienes permiso para extraer datos.');
-  const c = await configIa();
+  const c = await configIaDocumentos();
   if (!c.activa) throw err('La lectura con IA externa está apagada en Configuraciones.', 403, 'ia_apagada');
   if (!c.clave) throw err('Falta la clave del proveedor de IA en Configuraciones.', 409, 'ia_sin_clave');
   const tope = await cfgNum('eval_ia_tope_dia', 50, 1, 1000);

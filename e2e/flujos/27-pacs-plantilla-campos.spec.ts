@@ -35,6 +35,7 @@ test('inf-3: constructor de campos en la plantilla y llenado en el informe', asy
   await expect(c.getByLabel('Obligatorio antes de firmar')).toBeChecked();
   await c.getByRole('button', { name: 'Listo' }).click();
   await expect(c).toBeHidden();
+  await expect(hoja).toBeFocused(); // el foco vuelve a la hoja al cerrar el constructor; antes se perdían letras
   await page.keyboard.type(' de longitud.');
   await expect(hoja).toContainText('___ cm');
 

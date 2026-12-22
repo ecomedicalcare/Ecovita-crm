@@ -409,3 +409,23 @@ Pestañas `PestanasGoo`, tabla `.ck-lista` + `.ck-filas`, pulso `ck-pulse`, moda
 - Duplicar, activar/desactivar y la vista previa con datos ficticios ya existían.
 - shared: `conservarCampos` (`pacs/variantes.ts`), `VersionPlantillaPacs`, `pareja`, `usos`, `firmados`, `ultimoUso`.
 - Pruebas: `pacs-variantes.test.ts` (3) y `e2e/flujos/29-pacs-plantillas-variantes.spec.ts`.
+- Carlos aprobó cómo se ve (22-dic-2026, «Apruebo como se ve»).
+
+## ia-inf-1 · Proveedores, instrucciones de experto y banco de casos (Carlos, 22-dic-2026)
+
+- **Configuraciones › Inteligencia › IA y APIs** (nueva, solo superadministrador; el área deja de estar «en espera»):
+  - proveedor del asistente: Claude (de fábrica), ChatGPT o Gemini;
+  - por proveedor, la clave (secreta: nunca vuelve a la pantalla, vacío = se conserva) y el modelo, con sugerencias;
+  - «Probar la conexión» con lo guardado y «Dónde se usa» (PACS, Evaluación médica, Gasto Express, cada uno con su
+    estado y un enlace a su sección). «Asistente IA» (Eco) sigue pendiente.
+- **ChatGPT** (`pacs/ia/openai.ts`, Chat Completions con JSON estricto). Solo el asistente del informe: Evaluación y
+  Gasto Express leen documentos con Claude o Gemini (`configIaDocumentos` usa el que tenga clave).
+- **Instrucciones de experto** fijas y primero (se guardan en caché): especialista en imágenes médicas, 4 secciones,
+  clasificaciones solo si los datos alcanzan, el lado respetado y **nunca números inventados**. Lo que falta llega como
+  marca (`[[medida: Lóbulo derecho | mm]]`, `[[opcion: …]]`, `[[medida3d: …]]`, `[[texto: …]]`) y pasa a **campo de la
+  hoja** en ámbar (`camposDeIa`). Ya no dicen «radiológico».
+- Claude: búsqueda web `web_search_20260318` y, si no logra cumplir el formato, pide intentar de nuevo.
+- **Banco de casos** (`pacs/ia-banco-casos.ts`): 30 casos ficticios, 15 tipos de estudio × normal y con hallazgo, con
+  `calificarIa` (secciones, medidas no dadas, «radiológico», markdown, lado y lo propio de cada caso). La medición
+  automática contra el banco llega en ia-inf-4.
+- Pruebas: `pacs-ia.test.ts` (7) y `e2e/flujos/30-ia-apis.spec.ts`.
