@@ -1,4 +1,4 @@
-import { ESTADOS_ARTERIAL, ESTADOS_VENOSO, ESTADO_MAPA, propuestaHallazgo, segmentoMapa, type HallazgoMapa, type LadoMapa } from '@ecovita/shared';
+import { ESTADOS_ARTERIAL, ESTADOS_VENOSO, ESTADO_MAPA, LIMITES_HALLAZGO, propuestaHallazgo, segmentoMapa, type HallazgoMapa, type LadoMapa } from '@ecovita/shared';
 import { Alternar, Boton, Campo, Seleccion } from '@/kit';
 import { Chip } from '@/components/ecognia/Chips';
 import { Aviso } from '@/components/ecognia/Bloques';
@@ -32,8 +32,8 @@ export function Tarjeta({ mp, seg, lado, hallazgoId }: { mp: Mapa; seg: string; 
   const estados = (s.sistema === 'venoso' ? ESTADOS_VENOSO : ESTADOS_ARTERIAL).filter((e) => !(s.multiple && e !== 'reflujo' && e !== 'normal') && (e !== 'flujo_alterado' || s.flujo));
   const poner = (c: Partial<HallazgoMapa>) => h && mp.ponerHallazgo({ ...h, ...c });
   const num = (k: Num) => (
-    <Campo key={k} etiqueta={ETQ[k]} type="number" inputMode="decimal" min={0} step="any" disabled={!mp.editable}
-      value={h?.[k] ?? ''} onChange={(e) => poner({ [k]: e.target.value === '' ? null : Number(e.target.value) })} />
+    <Campo key={k} etiqueta={ETQ[k]} type="number" inputMode="decimal" min={0} max={LIMITES_HALLAZGO[k]} step="any" disabled={!mp.editable}
+      value={h?.[k] ?? ''} onChange={(e) => poner({ [k]: e.target.value === '' ? null : Math.min(LIMITES_HALLAZGO[k], Math.max(0, Number(e.target.value))) })} />
   );
   const prop = h ? propuestaHallazgo(h) : null;
   return (

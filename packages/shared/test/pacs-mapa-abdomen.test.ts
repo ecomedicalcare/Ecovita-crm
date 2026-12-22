@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { congestionPelvica, datosMapaZ, diametroAb, estenosisRenal, estenosisVisceral, filasMapa, hipertensionPortal, informeDeMapa, mapaVacio, propuestaHallazgo, recorridoMapa, type DatosMapa } from '../src/index';
+import { mensajeMapaInvalido, congestionPelvica, datosMapaZ, diametroAb, estenosisRenal, estenosisVisceral, filasMapa, hipertensionPortal, informeDeMapa, mapaVacio, propuestaHallazgo, recorridoMapa, type DatosMapa } from '../src/index';
 
 const abd = (): DatosMapa => ({ ...mapaVacio('abdomen', ['arterial', 'venoso']),
   diam: { ao2: { ap: 3.4, tr: 3.2 }, ao3: { ap: 2.6 }, aicD: { ap: 1.2 }, aicI: { tr: 2 } },
@@ -52,6 +52,12 @@ describe('map-5 · abdomen (guías vigentes)', () => {
     expect(conclusion).toContain('Ilíaca común izquierda: aneurisma de la ilíaca común (2 cm)');
     expect(conclusion).toContain('Renal: estenosis de la arteria renal del 60 % o más');
     expect(conclusion).toContain('Gonadal: sugiere síndrome de congestión pélvica');
+  });
+  it('el error del mapa se dice en español, con el vaso y el campo', () => {
+    const d = { ...abd(), hallazgos: [{ id: 'r', seg: 'ab-are', lado: 'D', estado: 'estenosis', ir: 70 }] };
+    const v = datosMapaZ.safeParse(d);
+    expect(v.success).toBe(false);
+    expect(mensajeMapaInvalido(v.success ? undefined : v.error.issues[0], d)).toBe('Revisa el IR intrarrenal de Renal: debe estar entre 0 y 1,5.');
   });
   it('la tabla de la hoja trae los diámetros alterados y el esquema valida', () => {
     const f = filasMapa(abd());

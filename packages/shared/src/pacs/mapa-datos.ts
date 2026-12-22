@@ -14,6 +14,11 @@ export type EstadoVenoso = (typeof ESTADOS_VENOSO)[number];
 export type EstadoArterial = (typeof ESTADOS_ARTERIAL)[number];
 
 const medida = (max: number) => z.number().min(0).max(max).nullable().optional();
+/** Máximos de cada medida del hallazgo: los mismos en la tarjeta (`max`) y en la API. */
+export const LIMITES_HALLAZGO = { reflujo_s: 20, diametro_mm: 120, altura_cm: 120, vps: 800, vps_previa: 800, vdf: 500, vps_acc: 800, vps_ao: 800, ir: 1.5 } as const;
+const L = LIMITES_HALLAZGO;
+const NOMBRE_CAMPO: Record<string, string> = { reflujo_s: 'el tiempo de reflujo', diametro_mm: 'el diámetro', altura_cm: 'la altura', vps: 'la VPS', vps_previa: 'la VPS previa',
+  vdf: 'la VDF', vps_acc: 'la VPS de la carótida común', vps_ao: 'la VPS de la aorta', ir: 'el IR intrarrenal' };
 const corto = (max: number) => z.string().trim().max(max).optional();
 
 export const hallazgoMapaZ = z.object({
@@ -21,12 +26,12 @@ export const hallazgoMapaZ = z.object({
   seg: z.string().refine((k) => !!segmentoMapa(k), 'Segmento desconocido'),
   lado: z.enum(['D', 'I', 'U']),
   estado: z.enum([...new Set([...ESTADOS_VENOSO, ...ESTADOS_ARTERIAL])] as [string, ...string[]]),
-  reflujo_s: medida(20), diametro_mm: medida(120), altura_cm: medida(120),
+  reflujo_s: medida(L.reflujo_s), diametro_mm: medida(L.diametro_mm), altura_cm: medida(L.altura_cm),
   extension: z.enum(['parcial', 'total']).optional(),
   tratamiento: z.enum(['ablacion', 'cirugia', 'escleroterapia']).optional(),
-  vps: medida(800), vps_previa: medida(800), vdf: medida(500),
-  /** VPS de la carótida común del mismo lado, para el cociente ACI/ACC (SRU 2003; map-3). */ vps_acc: medida(800),
-  /** map-5 · VPS de la aorta (cociente renal/aorta) e índice de resistencia intrarrenal. */ vps_ao: medida(800), ir: z.number().min(0).max(1.5).nullable().optional(),
+  vps: medida(L.vps), vps_previa: medida(L.vps_previa), vdf: medida(L.vdf),
+  /** VPS de la carótida común del mismo lado, para el cociente ACI/ACC (SRU 2003; map-3). */ vps_acc: medida(L.vps_acc),
+  /** map-5 · VPS de la aorta (cociente renal/aorta) e índice de resistencia intrarrenal. */ vps_ao: medida(L.vps_ao), ir: medida(L.ir),
   onda: z.enum(['trifasica', 'bifasica', 'monofasica']).optional(),
   placa: z.enum(['calcificada', 'fibrosa', 'mixta', 'blanda', 'ulcerada']).optional(),
   flujo: z.enum(['anterogrado', 'retrogrado', 'bidireccional', 'ausente']).optional(),
@@ -61,6 +66,17 @@ export const datosMapaZ = z.object({
   });
 });
 export type DatosMapa = z.infer<typeof datosMapaZ>;
+
+/** map-5 · el primer error del mapa en español, con el vaso y el campo (la API lo devuelve al autoguardar). */
+export function mensajeMapaInvalido(issue: z.ZodIssue | undefined, datos: unknown): string {
+  const [a, i, campo] = issue?.path ?? [];
+  if (a === 'hallazgos' && typeof i === 'number' && typeof campo === 'string' && NOMBRE_CAMPO[campo]) {
+    const h = (datos as { hallazgos?: { seg?: string }[] })?.hallazgos?.[i], vaso = segmentoMapa(h?.seg ?? '')?.t ?? 'un vaso';
+    const max = (LIMITES_HALLAZGO as Record<string, number>)[campo];
+    return `Revisa ${NOMBRE_CAMPO[campo]} de ${vaso}: debe estar entre 0 y ${String(max).replace('.', ',')}.`;
+  }
+  return `El mapa tiene un dato que no es válido${issue?.path?.length ? ` (${issue.path.join(' › ')})` : ''}. Revísalo y vuelve a intentarlo.`;
+}
 
 export const mapaVacio = (region: RegionMapa, sistemas: SistemaVaso[], fistula = false): DatosMapa =>
   ({ region, sistemas, hallazgos: [], normales: [], conclusion: {}, ...(fistula && region === 'ms' ? { fistula: true } : {}) });
