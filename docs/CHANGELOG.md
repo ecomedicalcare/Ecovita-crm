@@ -4,6 +4,9 @@
 > en GitHub). Empieza el 13-dic-2026; lo anterior está en `docs/traspaso.md` §6 y en el historial de git.
 
 ## 22-dic-2026
+- Nuevo: paletas en el diseño de la hoja (pl-pacs3). El estilo de una pieza se guarda con nombre y sirve en todas las
+  hojas del centro («Aplicar a esta pieza»). También se copia el estilo de otra pieza y se quitan todos los estilos de
+  una vez.
 - Nuevo: diseño de la hoja de imágenes de PACS (pl-pacs2). En Plantillas › Diseño de la hoja › Imágenes se arma la hoja
   del collage: de siempre es solo la imagen, y el membrete, el título, la ficha y el pie se agregan si se quieren, con
   estilo por pieza. Sale horizontal o vertical según el collage. También se elige con qué empieza cada collage nuevo: separación, margen, borde, fondo y rótulos con

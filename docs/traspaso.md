@@ -1079,8 +1079,10 @@ abiertos, y continúa donde quedó». Con eso basta: la rama y el PR guardan el 
   Pendiente: que un médico revise los resúmenes de la biblioteca (`pacs/ia-biblioteca.ts`). Pendiente de Carlos: el
   correo del informe todavía dice «informe radiológico» (`PACS_ASUNTO0`/`PACS_CUERPO0` y `envios/datos.ts`).
 - **pl-pacs1** (estilo por pieza, #516, en `main`) aprobado por Carlos (22-dic-2026).
-- **pl-pacs2** (hoja de imágenes con diseño propio y valores de inicio del collage) en `modulo/pl-pacs2` con PR y fusión
-  automática; falta que Carlos lo apruebe. Sigue pl-pacs3 (`docs/plan-pacs-completo.md` §B).
+- **pl-pacs2** (hoja de imágenes, #517) aprobado por Carlos (22-dic-2026): de siempre es solo el collage («Solo la imagen»).
+- **pl-pacs3** (paletas del centro, copiar estilo y quitar todos los estilos) en `modulo/pl-pacs3` con PR y fusión
+  automática; falta que Carlos lo apruebe. `pacs_diseno_nuevo` sigue apagado: Carlos lo enciende él mismo. Sigue
+  pacs-m2 (`docs/plan-pacs-completo.md`).
 - **Plan de documentos y acceso (18-dic, esta cuenta):** D1–D5 aprobados. acc-1 (#474) y res-1 (#475) fusionados.
   **doc-1 hecho** en `modulo/doc-1` (PR al mostrárselo a Carlos): formato de bloques y dibujante único en shared
   (`documento-bloques.ts`, `documento-datos.ts`, `documento-dibujar.ts`), migración **124** `documentos.plantillas`, API

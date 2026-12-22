@@ -60,7 +60,7 @@ export function Paletas({ pieza, piezas, estilos, onEstilo, onTodos }: Props) {
         <Seleccion etiqueta="Paleta guardada" valor={elegida} onCambiar={setElegida} deshabilitada={!paletas.length}
           placeholder={paletas.length ? 'Elija una paleta' : 'Todavía no hay paletas'} opciones={paletas.map((p) => ({ valor: String(p.id), etiqueta: p.nombre }))} />
         <div className="flex min-w-0 flex-wrap gap-2">
-          <Boton variante="soft" icono="paintbrush" disabled={!pal || ocupado} onClick={() => { onEstilo(pal!.estilo); toast('ok', `Paleta «${pal!.nombre}» aplicada a «${PIEZAS_SISTEMA[pieza]}».`); }}>Aplicar a esta pieza</Boton>
+          <Boton variante="soft" icono="palette" disabled={!pal || ocupado} onClick={() => { onEstilo(pal!.estilo); toast('ok', `Paleta «${pal!.nombre}» aplicada a «${PIEZAS_SISTEMA[pieza]}».`); }}>Aplicar a esta pieza</Boton>
           <Boton variante="ghost" icono="save" disabled={!propio || ocupado} onClick={() => void guardar()}>Guardar como paleta</Boton>
           <Boton variante="danger-ghost" icono="trash-2" disabled={!pal || ocupado} onClick={() => void borrar()}>Borrar paleta</Boton>
         </div>
