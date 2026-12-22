@@ -375,3 +375,20 @@ Pestañas `PestanasGoo`, tabla `.ck-lista` + `.ck-filas`, pulso `ck-pulse`, moda
 - Pruebas: `packages/shared/test/pacs-constructor.test.ts` (4) y `e2e/flujos/27-pacs-plantilla-campos.spec.ts`.
 - Queda para **inf-3b** (necesita migración, se le propone a Carlos): variantes normal / patológica ligadas, versiones
   de la plantilla con «Restaurar» y estadísticas de uso. Duplicar y activar/desactivar ya existían.
+- Carlos aprobó cómo se ve el constructor (22-dic-2026, «Apruebo como se ve»).
+
+## inf-4 · Frases rápidas «/» y aviso antes de firmar (Carlos, 22-dic-2026)
+
+- **Frases rápidas** (`pacs.frases`, migración 133): atajo sin espacios, título, modalidad (o todas), sección (o
+  cualquiera), activa y el texto con sus campos. Se administran en **Plantillas › Frases rápidas**
+  (`/pacs/plantillas/frases`, pide `puede_editar_pacs`): crear, editar (la misma barra y el mismo constructor de campos
+  que la hoja), activar/desactivar y borrar (lógico). El atajo no se repite en la misma modalidad y sección.
+- En el informe y en el editor de plantillas, **«/» y el atajo** abren la lista con las frases de la modalidad del estudio
+  y de la sección del cursor (las más específicas primero; sin tildes ni mayúsculas). ↑ ↓ eligen, Enter o Tab ponen, Esc
+  cierra. La frase reemplaza «/atajo», sus campos reciben un id libre, los datos del estudio se llenan solos y el cursor
+  queda en el primer campo por llenar.
+- **Aviso antes de firmar** (E4): lista los campos vacíos (primero los obligatorios) y los que se salen del rango, con su
+  sección. «Ir al campo» vuelve a la sección; «Firmar de todos modos» firma y los vacíos salen como «___». Las secciones
+  obligatorias (Hallazgos, Impresión) siguen sin poder firmarse vacías. Al firmar, los campos pasan a texto (inf-1).
+- shared: `pacs/frases.ts` (`fraseSchema`, `frasesPara`, `consultaBarra`) y `pacs/aviso.ts` (`avisoFirma`).
+- Pruebas: `pacs-frases.test.ts` (3), `pacs-aviso.test.ts` (2) y `e2e/flujos/28-pacs-frases.spec.ts`.

@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { SECCIONES_INFORME, ladoDiscrepa, type DatosInformePacs, type EstadoInformePacs, type EstudioPacs, type SeccionInforme, type TextosInforme } from '@ecovita/shared';
+import { SECCIONES_INFORME, avisoFirma, ladoDiscrepa, type DatosInformePacs, type EstadoInformePacs, type EstudioPacs, type SeccionInforme, type TextosInforme } from '@ecovita/shared';
 import { confirmar, toast } from '@/kit';
 import * as api from '../api';
 import type { SeccionRef } from '../hoja/tipos';
@@ -12,6 +12,10 @@ import type { SeccionRef } from '../hoja/tipos';
  */
 export type Aviso = { txt: string; tono: 'ok' | 'warn' | 'busy' | 'danger' | 'idle' };
 const esc = (t: string) => t.replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
+const MOTIVO = { obligatorio: 'obligatorio, vacío', vacio: 'vacío', rango: 'fuera de rango' } as const;
+/** Lista del aviso antes de firmar: sección, campo y por qué; los vacíos salen como «___» en el informe firmado. */
+const htmlAviso = (av: ReturnType<typeof avisoFirma>) => `<ul class="grid list-disc gap-1 pl-5 text-left">${av.slice(0, 8).map((x) => `<li><b>${esc(x.nombre)}</b> · ${esc(x.titulo)} · ${
+  MOTIVO[x.motivo]}${x.valor ? ` (${esc(x.valor)})` : ''}</li>`).join('')}</ul>${av.length > 8 ? `<small>Y ${av.length - 8} más.</small><br>` : ''}<small>Los campos vacíos saldrán como «___» en el informe firmado.</small>`;
 const vacio = (h: string) => h.replace(/<br\s*\/?>/gi, ' ').replace(/<[^>]*>/g, '').replace(/&nbsp;/g, ' ').trim() === '';
 
 export function useInforme(e: EstudioPacs, d: DatosInformePacs, nombreFirmante: (id: number) => string, alFirmar: () => void) {
@@ -66,6 +70,10 @@ export function useInforme(e: EstudioPacs, d: DatosInformePacs, nombreFirmante: 
   async function firmar() {
     const t = textos(), falta = [vacio(t.hallazgos) && 'Hallazgos', vacio(t.conclusion) && 'Impresión diagnóstica', !firmante && 'Médico firmante'].filter(Boolean) as string[];
     if (falta.length) { await confirmar({ icon: 'warning', title: 'Faltan datos para firmar', html: `Completa: <b>${falta.map(esc).join('</b>, <b>')}</b>.`, showCancelButton: false, confirmButtonText: 'Entendido' }); return; }
+    // inf-4 (E4): campos vacíos (primero los obligatorios) o fuera de rango → se avisa; se puede firmar tras confirmar
+    const av = avisoFirma(t), a0 = av[0];
+    if (a0 && !(await confirmar({ icon: 'warning', title: a0.motivo === 'obligatorio' ? 'Hay campos obligatorios sin llenar' : 'Hay campos por revisar', html: htmlAviso(av),
+      confirmButtonText: 'Firmar de todos modos', cancelButtonText: 'Ir al campo' })).isConfirmed) { editores.current[a0.seccion]?.foco(); return; }
     // pacs-m1 · PAC-7: si el texto nombra solo el otro lado, se avisa antes de firmar (informe del lado equivocado)
     const dis = ladoDiscrepa(e.lado, Object.values(t).join(' '));
     if (dis && !(await confirmar({ icon: 'warning', title: 'Revise el lado del estudio', html: `${esc(dis)}<br><small>Revise el texto antes de firmar; el lado se cambia en «Datos del estudio».</small>`,

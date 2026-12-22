@@ -17,6 +17,7 @@ import { guardarInforme, reabrirInforme } from './informe/guardar';
 import { guardarPlantilla } from './plantillas/guardar';
 import { centroPacs, pdfCtxPacs, pdfLogPacs } from './informe/pdf';
 import { activarPlantilla, listaPlantillas, papeleraPlantilla, reordenarPlantillas } from './plantillas/lista';
+import { borrarFrase, guardarFrase, listaFrases } from './plantillas/frases';
 import { clasificarEstudio, eliminarCategoria, guardarCategoria } from './plantillas/categorias';
 import { datosEnvio, loteEnvio } from './envios/datos';
 import { enviarPaciente } from './envios/enviar';
@@ -60,6 +61,7 @@ export const GET: Record<string, AccionGet> = {
   pdf_ctx: async (sp, { q, p }) => { const r = await pdfCtxPacs(sp.get('id'), sp.get('medico'), q); await registrarVista(q, p, r.estudio.id, 'pdf'); return r; },
   // pacs-3c · plantillas
   plantillas: (_, { q }) => listaPlantillas(q),
+  frases: () => listaFrases(),
   centro: async () => ({ centro: await centroPacs() }),
   // pacs-4 · envíos
   envio: (sp, { q }) => datosEnvio(q, sp.get('id')),
@@ -91,6 +93,8 @@ export const POST: Record<string, AccionPost> = {
   reordenar_plantillas: (i, { q, p }) => reordenarPlantillas(q, i, p),
   guardar_categoria: (i, { q, p }) => guardarCategoria(q, i, p),
   eliminar_categoria: (i, { q, p }) => eliminarCategoria(q, i, p),
+  guardar_frase: (i, { q, p }) => guardarFrase(q, i, p),
+  borrar_frase: (i, { q, p }) => borrarFrase(q, i, p),
   clasificar_estudio: (i, { q, p }) => clasificarEstudio(q, i, p),
   enviar: (i, { q, p, origen }) => enviarPaciente(q, i, p, origen),
   whatsapp_enviado: (i, { q, p }) => whatsappEnviado(q, i, p),

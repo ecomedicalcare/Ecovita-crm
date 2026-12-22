@@ -8,3 +8,5 @@ export * from './lado.js';
 export * from './unidades.js';
 export * from './campos.js';
 export * from './hoja.js';
+export * from './frases.js';
+export * from './aviso.js';

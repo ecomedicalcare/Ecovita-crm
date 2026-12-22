@@ -1,12 +1,13 @@
 import { forwardRef, useEffect, useImperativeHandle, useRef, useState } from 'react';
 import { EditorContent, useEditor, type Editor } from '@tiptap/react';
-import { SECCIONES_INFORME, resolverDatos, separarHoja, unirHoja, type DatosCampo, type SeccionInforme, type TextosInforme } from '@ecovita/shared';
+import { SECCIONES_INFORME, resolverDatos, separarHoja, unirHoja, type DatosCampo, type FrasePacs, type SeccionInforme, type TextosInforme } from '@ecovita/shared';
 import { cn } from '@/lib/utils';
 import type { ModoHoja, SeccionRef } from './tipos';
 import { deQuill } from './compat';
 import { extensionesHoja } from './extensiones';
 import { BarraHoja } from './BarraHoja';
 import { Indice } from './Indice';
+import { MenuFrases } from './MenuFrases';
 
 /**
  * inf-2 (plan-informe-pacs §A1): la hoja única del informe con TipTap. Se abre con las 4 secciones guardadas (pasadas
@@ -15,7 +16,9 @@ import { Indice } from './Indice';
  * antes (leer o reemplazar una sección). En `modo="plantilla"` (inf-3) los campos se arman en vez de llenarse.
  */
 export interface HojaRef { textos: () => TextosInforme; seccion: (k: SeccionInforme) => SeccionRef; editor: () => Editor | null }
-interface P { inicial: Partial<TextosInforme>; datos: DatosCampo; soloLectura?: boolean; alCambiar?: () => void; etiqueta?: string; modo?: ModoHoja }
+interface P { inicial: Partial<TextosInforme>; datos: DatosCampo; soloLectura?: boolean; alCambiar?: () => void; etiqueta?: string; modo?: ModoHoja;
+  /** inf-4: frases que se abren con «/» (las de la modalidad del estudio y de la sección del cursor). */
+  frases?: readonly FrasePacs[]; modalidad?: string | null }
 
 const preparar = (h: string, d: DatosCampo) => resolverDatos(deQuill(h), d);
 
@@ -30,7 +33,7 @@ function tramo(ed: Editor, k: SeccionInforme) {
   return desde < 0 ? null : { desde, hasta };
 }
 
-export const EditorHoja = forwardRef<HojaRef, P>(function EditorHoja({ inicial, datos, soloLectura = false, alCambiar, etiqueta = 'Informe', modo = 'informe' }, ref) {
+export const EditorHoja = forwardRef<HojaRef, P>(function EditorHoja({ inicial, datos, soloLectura = false, alCambiar, etiqueta = 'Informe', modo = 'informe', frases, modalidad }, ref) {
   const cb = useRef(alCambiar); cb.current = alCambiar;
   const [completa, setCompleta] = useState(false);
   const editor = useEditor({
@@ -59,6 +62,7 @@ export const EditorHoja = forwardRef<HojaRef, P>(function EditorHoja({ inicial, 
         <Indice editor={editor} />
         <div className="min-w-0 overflow-x-auto xl:col-span-3">
           <EditorContent editor={editor} className="hoja-informe" />
+          {!soloLectura && frases && <MenuFrases editor={editor} frases={frases} modalidad={modalidad} />}
         </div>
       </div>
     </div>
