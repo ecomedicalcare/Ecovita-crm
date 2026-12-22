@@ -1,6 +1,7 @@
 /**
  * pl-pacs2 · hoja de imágenes de PACS. En Plantillas › Diseño de la hoja › Imágenes la vista previa muestra un collage
- * de ejemplo con membrete y ficha; se quita la ficha, se fijan los valores de inicio del collage y se publica. Con «Usar
+ * de ejemplo solo (sin membrete ni ficha, que se agregan si se quieren); se agrega la ficha, se fijan los valores de
+ * inicio del collage y se publica. Con «Usar
  * el diseño nuevo» encendido, el estudio trae esos valores para sus collages nuevos y el PDF trae el diseño. Datos ficticios.
  */
 import { deflateSync, crc32 } from 'node:zlib';
@@ -34,8 +35,14 @@ test('pl-pacs2: la hoja de imágenes con su diseño y los collages nuevos con su
   await page.getByRole('button', { name: 'Volver al diseño de siempre' }).click();
   const hoja = page.frameLocator(`iframe[title="${PREVIA}"]`);
   await expect(hoja.locator('img.px-col')).toBeVisible();
-  await expect(hoja.locator('.hoja').first()).toContainText('IMÁGENES DEL ESTUDIO');
+  // De siempre: solo el collage, sin membrete ni ficha (Carlos: la imagen ya trae sus datos)
+  await expect(hoja.locator('.hoja').first()).not.toContainText('Datos del paciente');
+  await expect(hoja.locator('.hoja').first()).not.toContainText('Clínica de Prueba E2E');
+  // La ficha se agrega si se quiere
+  await page.getByRole('button', { name: 'Insertar bloque' }).click();
+  await page.getByRole('menuitem', { name: 'Datos del paciente (sistema)' }).click();
   await expect(hoja.locator('.hoja').first()).toContainText('Datos del paciente');
+  await expect(hoja.locator('.hoja')).toHaveCount(1);
 
   // El collage con fondo propio (estilo de la pieza)
   await hoja.locator('.doc-sis--imagenes, [data-pieza="imagenes"]').first().click();

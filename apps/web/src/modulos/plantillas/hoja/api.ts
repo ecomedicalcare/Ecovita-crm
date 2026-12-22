@@ -17,6 +17,7 @@ type Resp = { ok: true; plantilla: PlantillaDocFila; msg: string };
 const enviar = async <T>(accion: string, cuerpo: unknown) => {
   const r = await api<T>(`/api/documentos/${accion}`, { method: 'POST', body: JSON.stringify(cuerpo) });
   invalidar('/api/documentos/');
+  invalidar('/api/pacs/'); // pl-pacs2: el estudio trae los valores de inicio del collage del diseño publicado
   return r;
 };
 export const guardarHoja = (p: GuardarPlantillaDoc) => enviar<Resp>('guardar', p);
@@ -25,5 +26,6 @@ export async function ponerHojaNueva(tipo: TipoHoja, activo: boolean) {
   const r = await api<{ ok: true; activo: boolean; msg: string }>('/api/plantillas/diseno', { method: 'POST', body: JSON.stringify({ tipo, activo }) });
   invalidar(CLAVE_IM);
   invalidar(CLAVE_DISENOS);
+  if (tipo === 'imagenes_pacs') invalidar('/api/pacs/');
   return r;
 }

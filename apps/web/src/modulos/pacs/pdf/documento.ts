@@ -1,6 +1,6 @@
 import { LADO_PACS, rutaValidar } from '@ecovita/shared';
 import qrcode from 'qrcode-generator';
-import type { OpcionesDibujo, PdfCtxPacs, PlantillaDoc } from '@ecovita/shared';
+import type { Bloque, OpcionesDibujo, PdfCtxPacs, PlantillaDoc } from '@ecovita/shared';
 import { envolver, envolverDz } from '../../evaluaciones/pdf/hoja';
 import { piePieza, zonasDiseno } from '../../evaluaciones/pdf/diseno';
 import { h, nl } from '../../evaluaciones/pdf/piezas';
@@ -137,16 +137,21 @@ function opcionesImagenes(d: DocPacs, im: NonNullable<DocPacs['imagen']>, vacio:
   const x = d.ctx, c = x.centro, pac = `${x.paciente.nombre} ${x.paciente.apellido}`.trim();
   return { datos: datosPacs(d), vacio, titulo: `Imágenes — ${x.estudio.numero}`,
     piezas: { membrete: membrete(d, null), titulo: '<div class="ev-tit">IMÁGENES DEL ESTUDIO</div>', paciente: ficha(d, '', false),
-      imagenes: `<h5 class="ev-t">IMÁGENES</h5><div style="text-align:center;margin-top:4px"><img src="${im.url}" alt="" class="px-col"></div>`,
+      imagenes: `<div style="text-align:center"><img src="${im.url}" alt="" class="px-col"></div>`, // solo la imagen; el título es su propia pieza
       pie: piePieza(`${h(c.nombre)}${c.rnc ? ` &middot; RNC ${h(c.rnc)}` : ''}${c.telefono ? ` &middot; ${h(c.telefono)}` : ''}`, `${h(x.estudio.numero)} &middot; ${h(pac)} &middot; Confidencial`) },
     imagenes: { logo: c.logo ?? undefined } };
 }
-/** Lo que ocupan las piezas del diseño sobre el collage (mm): así el collage usa el resto de la hoja. */
+/** Alto aproximado (mm) de cada pieza de la hoja de imágenes al tamaño de siempre; la ficha con lado lleva 4 filas. */
+const ALTO_PIEZA: Record<string, number> = { membrete: 30, titulo: 9, paciente: 44, imagenes: 2, estado: 10 };
+/** Lo que ocupan las piezas y bloques del diseño sobre el collage (mm), con el «Tamaño» de cada pieza: así el collage
+ *  usa el resto de la hoja y no se pasa a otra cuando una pieza crece o se agrega un bloque. */
 function ocupaImagenes(pl: PlantillaDoc) {
-  const m = pl.pagina.margenes, t = JSON.stringify([pl.encabezado, pl.cuerpo]), hay = (p: string) => t.includes(`"pieza":"${p}"`);
-  const r = pl.estilos?.imagenes?.relleno, b = pl.estilos?.imagenes?.borde?.grosor ?? 0;
-  const alto = m.sup + Math.max(m.inf, pl.pagina.altoPie) + 6 + pl.pagina.altoEncabezado + (hay('membrete') ? 30 : 0) + (hay('titulo') ? 9 : 0)
-    + (hay('paciente') ? 38 : 0) + 10 + (r ? r.sup + r.inf : 0) + b * 2;
+  const m = pl.pagina.margenes, est = pl.estilos ?? {}, r = est.imagenes?.relleno, b = est.imagenes?.borde?.grosor ?? 0;
+  const bloque = (x: Bloque): number => x.tipo === 'sistema' ? (ALTO_PIEZA[x.pieza] ?? 8) * ((est[x.pieza]?.tamano ?? 100) / 100)
+    + (est[x.pieza]?.relleno ? est[x.pieza]!.relleno!.sup + est[x.pieza]!.relleno!.inf : 0)
+    : x.tipo === 'espacio' ? x.alto : x.tipo === 'salto' ? 0 : x.tipo === 'linea' ? 3 : 8;
+  const piezas = [...pl.encabezado, ...pl.cuerpo].reduce((s, x) => s + bloque(x), 0);
+  const alto = m.sup + Math.max(m.inf, pl.pagina.altoPie) + 6 + pl.pagina.altoEncabezado + piezas + (r ? r.sup + r.inf : 0) + b * 2;
   return { alto, ancho: m.izq + m.der + (r ? r.izq + r.der : 0) + b * 2 };
 }
 
@@ -166,7 +171,7 @@ export function documentoPacs(d: DocPacs, diseno = d.imagen ? d.ctx.diseno_image
 
 /** Hoja de imágenes: horizontal si el collage es apaisado; la imagen ocupa lo que dejan membrete, ficha y pie. */
 export const horizontal = (im: { ancho: number; alto: number }) => im.ancho > im.alto;
-function cssImagenes(im: { ancho: number; alto: number }, ocupado = 28 + 78, lados = 26) {
+function cssImagenes(im: { ancho: number; alto: number }, ocupado = 28 + 86, lados = 26) {
   const [W, H] = horizontal(im) ? [279.4, 215.9] : [215.9, 279.4], maxW = W - lados, maxH = Math.max(40, H - ocupado), r = im.ancho / Math.max(1, im.alto);
   let w = maxW, alto = w / r; if (alto > maxH) { alto = maxH; w = alto * r; }
   return `.flujo, .hoja { width:${W}mm; } .hoja { height:${H}mm; } .hoja__c { height:${H - 28}mm; } @page { size:${W}mm ${H}mm; margin:0; }

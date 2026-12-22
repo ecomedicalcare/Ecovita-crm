@@ -62,7 +62,11 @@ export function BarraDocumento({ editor, modo = 'completo', datos, piezas = [], 
     txt: `${GRUPOS_DATO[grupoDe(d.campo)]} · ${d.etiqueta}`, fn: () => c().insertContent({ type: 'dato', attrs: { campo: d.campo } }).run(),
   })));
   const bloque = (e: React.MouseEvent<HTMLButtonElement>) => {
-    const ins = (type: string, attrs?: Record<string, unknown>) => () => c().insertContent(attrs ? { type, attrs } : { type }).run();
+    /* Con un bloque entero seleccionado (p. ej. una pieza del sistema), el nuevo va después y no lo reemplaza. */
+    const ins = (type: string, attrs?: Record<string, unknown>) => () => {
+      const sel = editor.state.selection, nodo = attrs ? { type, attrs } : { type };
+      return 'node' in sel ? c().insertContentAt(sel.to, nodo).run() : c().insertContent(nodo).run();
+    };
     const cols = (n: 2 | 3) => () => c().insertContent({ type: 'columnas', attrs: { n }, content: Array.from({ length: n }, () => ({ type: 'columna', content: [{ type: 'paragraph' }] })) }).run();
     menu(e, [
       { txt: 'Logo de la clínica', ico: 'image', fn: ins('imagenDoc', { fuente: 'logo', ancho: 36, alin: 'izq' }) },

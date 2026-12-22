@@ -151,6 +151,6 @@ export const guardarPlantillaDocSchema = z.object({
   idioma: z.string().regex(/^[a-z]{2}(-[a-z]{2})?$/, 'Idioma no válido.'),
   nombre: z.string().trim().min(2, 'Escriba un nombre de al menos 2 letras.').max(120),
   contenido: plantillaDocSchema,
-}).strict();
+}).strict().refine((d) => !d.contenido.collage || d.tipo === 'imagenes_pacs', { message: 'Los valores del collage solo van en la hoja de imágenes.', path: ['contenido', 'collage'] });
 export type GuardarPlantillaDoc = z.input<typeof guardarPlantillaDocSchema>;
 export const idPlantillaDocSchema = z.object({ id: z.number().int().positive() }).strict();

@@ -11,10 +11,10 @@ import { aArchivo, crearFuente, kNativo, tamanoFinal } from './calidad';
  */
 export const BASE = 1000;
 export type Imgs = Map<number, HTMLImageElement | ImageBitmap>;
-export interface Info { numero: string; modalidad: string; tipo: string; nombres: Map<number, string>; fechas: Map<number, string>; lado?: string }
+export interface Info { numero: string; modalidad: string; tipo: string; nombres: Map<number, string>; fechas: Map<number, string>; lado?: string; dias?: Map<number, string> }
 /** pl-pacs2: el rótulo de una imagen (número, lado del estudio y fecha, lo que esté encendido). */
 export const rotulo = (r: Receta, info: Info) => (it: Item, n: number) =>
-  [r.numerar ? String(n) : '', r.rotLado ? info.lado ?? '' : '', r.rotFecha ? info.fechas.get(it.id) ?? '' : ''].filter(Boolean).join(' · ');
+  [r.numerar ? String(n) : '', r.rotLado ? info.lado ?? '' : '', r.rotFecha ? (info.dias ?? info.fechas).get(it.id) ?? '' : ''].filter(Boolean).join(' · ');
 
 export function dims(r: Receta, lado = BASE): { W: number; H: number } {
   const [w, h] = hojaIn(r), a = w / h;

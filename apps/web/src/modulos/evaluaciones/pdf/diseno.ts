@@ -71,7 +71,9 @@ export const disenoPacs = (): PlantillaDoc => ({
 });
 
 /** pl-pacs2: la hoja de imágenes de siempre (membrete, título, ficha, el collage y el pie), con los collages de siempre. */
-export const PIEZAS_IMAGENES: PiezaSistema[] = ['membrete', 'titulo', 'paciente', 'imagenes', 'pie'];
+export const PIEZAS_IMAGENES: PiezaSistema[] = ['imagenes', 'membrete', 'titulo', 'paciente', 'pie'];
+/** Carlos (22-dic-2026): la hoja de imágenes de siempre es solo el collage, porque la imagen ya trae sus datos. El
+ *  membrete, el título, la ficha y el pie se agregan si se quieren (son piezas de «Insertar bloque»). */
 export const disenoImagenes = (): PlantillaDoc => ({
-  pagina: pagina(9.5, 1.5), encabezado: [], cuerpo: [sis('membrete'), sis('titulo'), sis('paciente'), sis('imagenes')], pie: [sis('pie')], collage: { ...COLLAGE_INICIO0 },
+  pagina: { ...pagina(9.5, 1.5), margenes: { sup: 10, inf: 10, izq: 10, der: 10 } }, encabezado: [], cuerpo: [sis('imagenes')], pie: [], collage: { ...COLLAGE_INICIO0 },
 });
