@@ -12,6 +12,12 @@ export const lineaVacia = (imps: Imp[]): LineaVenta => {
   return { item_id: null, descripcion: '', cantidad: 1, precio: 0, descuento_pct: 0, impuesto_id: p?.id ?? null, impuesto_tasa: p?.tasa ?? 0 };
 };
 
+/** La línea de un ítem del catálogo (precio, ITBIS y si se agenda). */
+export const lineaDeItem = (it: api.ItemCat, imps: Imp[], medicos: { id: number }[] = []): Partial<LineaVenta> => {
+  const imp = imps.find((x) => x.tasa === it.itbis);
+  return { item_id: it.id, descripcion: it.nombre, precio: it.precio, impuesto_id: imp?.id ?? null, impuesto_tasa: it.itbis, cita: !!it.cita, medico_id: it.cita ? (medicos.length === 1 ? medicos[0]!.id : null) : null };
+};
+
 /**
  * ag-4 (camino A): una línea de un ítem que «se agenda» pide el médico del estudio. Con un paciente (o el «paciente atendido»
  * de una empresa), al emitir se crea su cita en la Agenda con ese médico; sin paciente, solo cuenta para su producción.
@@ -19,10 +25,7 @@ export const lineaVacia = (imps: Imp[]): LineaVenta => {
 export function Lineas({ lineas, onCambiar, impuestos, moneda, medicos = [], conPaciente = false }: { lineas: LineaVenta[]; onCambiar: (l: LineaVenta[]) => void; impuestos: Imp[];
   moneda: string; medicos?: { id: number; nombre: string }[]; conPaciente?: boolean }) {
   const poner = (i: number, c: Partial<LineaVenta>) => onCambiar(lineas.map((l, k) => (k === i ? { ...l, ...c } : l)));
-  const deItem = (it: api.ItemCat): Partial<LineaVenta> => {
-    const imp = impuestos.find((x) => x.tasa === it.itbis);
-    return { item_id: it.id, descripcion: it.nombre, precio: it.precio, impuesto_id: imp?.id ?? null, impuesto_tasa: it.itbis, cita: !!it.cita, medico_id: it.cita ? (medicos.length === 1 ? medicos[0]!.id : null) : null };
-  };
+  const deItem = (it: api.ItemCat) => lineaDeItem(it, impuestos, medicos);
   const n = (v: string) => (v === '' ? 0 : Number(v));
   return (
     <section className="ck-card ck-sec vt-sec" aria-label="Servicios y productos">

@@ -46,9 +46,9 @@ export async function visitaDe(a: Ancla, uid: number): Promise<FilaVisita> {
   return nueva ?? (await uno<FilaVisita>(`SELECT id::int, numero, impresiones FROM documentos.visitas WHERE paciente_id = :p AND dia = :d::date AND deleted_at IS NULL`, { p: a.paciente, d: a.dia }))!;
 }
 
-type F = { numero: string; titulo: string | null; estado: string; token: string | null; orden?: number | null; entregado?: boolean };
+type F = { numero: string; titulo: string | null; estado: string; token: string | null; orden?: number | null; entregado?: boolean; orden_mapa?: number | null };
 /** Un documento de la visita con lo que el portal necesita para descargarlo (token de /validar; en PACS, orden y entrega). */
-export type DocInterno = DocVisita & { token: string | null; orden: number | null; entregado: boolean };
+export type DocInterno = DocVisita & { token: string | null; orden: number | null; entregado: boolean; orden_mapa?: number | null };
 /** Los documentos de la visita, sin contenido clínico: tipo, número y si ya está listo (V4). */
 export async function docsVisita(a: Ancla): Promise<DocInterno[]> {
   const v = { p: a.paciente, d: a.dia, c: a.cita ?? 0 };
@@ -61,6 +61,7 @@ export async function docsVisita(a: Ancla): Promise<DocInterno[]> {
       FROM clinico.evaluaciones WHERE paciente_id = :p AND deleted_at IS NULL AND (cita_id = :c OR creado_en::date = :d::date) ORDER BY id`, v),
     sel<F>(`SELECT s.numero_estudio AS numero, coalesce(nullif(s.tipo_estudio, ''), s.modalidad, 'Estudio de imágenes') AS titulo,
         CASE WHEN fi.token IS NOT NULL THEN 'listo' ELSE 'proceso' END AS estado, fi.token, s.orden_id::int AS orden,
+        (SELECT m.orden_id::int FROM pacs.mapas m WHERE m.estudio_id = s.id AND m.deleted_at IS NULL ORDER BY m.version DESC LIMIT 1) AS orden_mapa,
         EXISTS (SELECT 1 FROM pacs.entregas en WHERE en.estudio_id = s.id AND en.deleted_at IS NULL) AS entregado
       FROM pacs.estudios s
       LEFT JOIN LATERAL (SELECT coalesce(i.qr_token, i.token_pub) AS token FROM pacs.informes i WHERE i.estudio_id = s.id AND i.estado_informe = 'final' AND i.deleted_at IS NULL
@@ -69,7 +70,7 @@ export async function docsVisita(a: Ancla): Promise<DocInterno[]> {
   ]);
   const titulos = new Map<string, string>();
   for (const t of new Set(ind.map((x) => x.tipo))) titulos.set(t, (await tipoDoc(t)).titulo);
-  const mas = (x: F) => ({ numero: x.numero, token: x.token ?? null, orden: x.orden ?? null, entregado: !!x.entregado });
+  const mas = (x: F) => ({ numero: x.numero, token: x.token ?? null, orden: x.orden ?? null, entregado: !!x.entregado, orden_mapa: x.orden_mapa ?? null });
   return [
     ...ind.map((x) => ({ ...mas(x), tipo: 'indicacion' as const, titulo: titulos.get(x.tipo) ?? 'Indicación médica', estado: x.estado === 'anulada' ? 'anulado' as const : 'listo' as const })),
     ...cer.map((x) => ({ ...mas(x), tipo: 'certificado' as const, titulo: x.titulo!, estado: x.estado as DocVisita['estado'] })),

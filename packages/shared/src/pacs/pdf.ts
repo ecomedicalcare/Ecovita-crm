@@ -18,6 +18,8 @@ export interface PdfCtxPacs {
   informe: (TextosInforme & { estado: EstadoInformePacs; version: number; firmado: string | null }) | null;
   medico: { titulo: string; nombre: string; especialidad: string; exequatur: string; cmd: string; firma: string | null; sello: string | null } | null;
   qr: string | null;
+  /** map-2b: el mapa vascular vigente del estudio (su dibujo y su tabla van en la hoja, después de los hallazgos). */
+  mapa?: { datos: import('./mapa-datos.js').DatosMapa } | null;
   /** doc-4a: diseño de bloques del encabezado y el pie (null: la hoja de siempre). */
   diseno?: PlantillaDoc | null;
 }

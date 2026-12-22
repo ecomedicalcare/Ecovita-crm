@@ -5,6 +5,7 @@ import { useConsulta } from '@/lib/consulta';
 import * as api from '../api';
 import { SeccionPacs } from '../comun/Bloques';
 import * as m from '../mapa/api';
+import { CobroMapa } from '../mapa/CobroMapa';
 
 /**
  * map-2a · el mapa vascular en la ficha del estudio: aparece si el estudio trae el servicio «Mapeo vascular», si ya
@@ -22,11 +23,11 @@ export function MapaResumen({ e, op }: { e: EstudioPacs; op: OpcionesPacs }) {
       {mp ? (
         <div className="flex flex-wrap items-center gap-2 text-sm">
           <span>{regionMapa(mp.region)?.t} · {relevantes ? `${relevantes} hallazgo${relevantes === 1 ? '' : 's'}` : 'sin hallazgos marcados'}</span>
-          {mp.cobro === 'pendiente' && <Insignia tono="aviso" icono="receipt">Pendiente de cobro</Insignia>}
+          {mp.cobro === 'pendiente' && <CobroMapa cobro={mp.cobro} c={r.cobroMapeo} />}
           {mp.congelado && <Insignia tono="ok" icono="lock">Firmado</Insignia>}
           <small className="text-xs text-muted-foreground">Actualizado el {fechaHora(mp.actualizado)}</small>
         </div>
-      ) : <p className="m-0 text-sm text-muted-foreground">{r.habilita ? `El estudio trae «${r.habilita.servicio}».` : 'El estudio no trae el servicio de mapeo: si lo agregas, queda pendiente de cobro.'}</p>}
+      ) : <p className="m-0 text-sm text-muted-foreground">{r.habilita ? `El estudio trae «${r.habilita.servicio}».` : 'El estudio no trae el servicio de mapeo: si lo agregas, queda «Por facturar» en Caja.'}</p>}
     </SeccionPacs>
   );
 }

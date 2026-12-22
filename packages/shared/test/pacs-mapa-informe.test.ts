@@ -48,3 +48,16 @@ describe('map-2a · mapa al informe', () => {
     expect(ponerBloque('', '<h3>Mapa vascular</h3><p>x</p>')).toBe('<h3>Mapa vascular</h3><p>x</p>');
   });
 });
+
+describe('map-2b · filasMapa (tabla de la hoja impresa)', () => {
+  it('solo lo relevante, con su lado y sin repetir la medida del reflujo', async () => {
+    const { filasMapa } = await import('../src/index');
+    const d = mapaVacio('mi', ['venoso', 'arterial']);
+    d.hallazgos.push({ id: 'a', seg: 'mi-usf', lado: 'D', estado: 'reflujo', reflujo_s: 1.8, diametro_mm: 7.2 } as never,
+      { id: 'b', seg: 'mi-vf', lado: 'I', estado: 'normal' } as never);
+    const f = filasMapa(d);
+    expect(f).toHaveLength(1);
+    expect(f[0]).toMatchObject({ lado: 'D', segmento: 'Unión safenofemoral' });
+    expect(f[0]!.hallazgo).toMatch(/^Reflujo 1.8 s · Ø 7.2 mm$/);
+  });
+});

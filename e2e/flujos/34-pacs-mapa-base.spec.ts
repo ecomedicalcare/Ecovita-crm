@@ -5,6 +5,7 @@
  */
 import { expect, test } from '@playwright/test';
 import { entrar, sesion } from './api';
+import { asegurarItemMapeo } from './mapeo';
 
 const MED = 9001, PAC = 1;
 
@@ -28,6 +29,7 @@ test('map-1: el ítem de mapeo se marca en Ítems y no crea su cita', async ({ p
 
 test('map-1: mapa sin orden pendiente de cobro, validado, congelado al firmar y con versión nueva', async ({ request }) => {
   const s = await sesion(request);
+  await asegurarItemMapeo(s); // map-2b: el mapeo agregado deja su orden «Por facturar» con este ítem
   const e = await s.enviar<{ id: number }>('pacs/crear', { paciente_id: PAC, modalidad: 'ECO', tipo_estudio: 'Doppler venoso de miembros inferiores (prueba)' });
   expect((await s.leer<{ habilita: unknown; mapa: unknown }>(`pacs/mapa?id=${e.id}`))).toMatchObject({ habilita: null, mapa: null });
 

@@ -4,6 +4,9 @@
 > en GitHub). Empieza el 13-dic-2026; lo anterior está en `docs/traspaso.md` §6 y en el historial de git.
 
 ## 22-dic-2026
+- Nuevo: el mapa vascular sale en la hoja impresa del informe y en el correo (dibujo, tabla y leyenda). El mapeo
+  agregado sin estar en la orden queda «Por facturar» en Caja y en la Agenda, y el informe no se entrega hasta
+  cobrarlo (map-2b).
 - Nuevo: mapa vascular de miembros inferiores en pantalla (map-2a): recorrido por etapas, dibujo con capas y
   «Pasar al informe».
 - Nuevo: base del mapa vascular (map-1): catálogo arterial y venoso, cálculos con su criterio, tabla con versiones

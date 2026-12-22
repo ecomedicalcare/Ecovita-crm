@@ -2,6 +2,8 @@ import { datosMapaZ, mapaVacio, regionMapa, type DatosMapa, type HabilitaMapa, t
 import { ej, sel, tx, uno } from '@/lib/pg';
 import type { Peticion } from '../../acceso/registro';
 import { err, exigir, id, log, puede, s, texto, type Entrada, type Quien } from '../comun';
+import { cobroFila } from '../../clinico/cobroListas';
+import { ordenDelMapeo, ordenMapa } from './cobro';
 
 /**
  * map-1 · el mapa vascular de un estudio (plan-pacs-completo §C1 y §C5). Se habilita cuando la orden o la factura del
@@ -43,7 +45,8 @@ export async function obtenerMapa(q: Quien, estudio: unknown): Promise<RespMapaP
   if (!e) throw err('ID de estudio requerido.');
   const [habilita, mapa, firmado, n] = await Promise.all([habilitaMapa(e), vigente(e), informeFirmado(e),
     uno<{ n: number }>('SELECT count(*)::int AS n FROM pacs.mapas WHERE estudio_id = :e AND deleted_at IS NULL', { e })]);
-  return { habilita, mapa, informeFirmado: firmado, versiones: n?.n ?? 0 };
+  const om = mapa ? await ordenMapa(e) : null;
+  return { habilita, mapa, informeFirmado: firmado, versiones: n?.n ?? 0, cobroMapeo: om ? await cobroFila(om) : null };
 }
 
 /** «Empezar el mapa»: con el servicio en la orden, o «Agregar mapeo» sin él (queda pendiente de cobro, D3). */
@@ -59,11 +62,13 @@ export async function crearMapa(q: Quien, i: Entrada, p: Peticion) {
   const r = await tx(async (c) => {
     await ej('SELECT pg_advisory_xact_lock(hashtext(:k))', { k: `pacs_mapa_${e}` }, c);
     if (await uno('SELECT 1 FROM pacs.mapas WHERE estudio_id = :e AND deleted_at IS NULL', { e }, c)) throw err('Este estudio ya tiene su mapa.', 409, 'mapa_existe');
-    return uno<{ id: number }>(`INSERT INTO pacs.mapas (estudio_id, region, datos, cobro, creado_por, actualizado_por) VALUES (:e, :r, :d::jsonb, :c, :u, :u) RETURNING id::int`,
-      { e, r: region, d: JSON.stringify(mapaVacio(region, sistemas)), c: hab ? 'orden' : 'pendiente', u: q.uid }, c);
+    // map-2b: sin el servicio en la orden, el mapeo deja su orden «Por facturar» (Caja y Agenda) y retiene la entrega
+    const orden = hab ? null : await ordenDelMapeo(c, e, region, est.num, q.uid);
+    return uno<{ id: number }>(`INSERT INTO pacs.mapas (estudio_id, region, datos, cobro, orden_id, creado_por, actualizado_por)
+      VALUES (:e, :r, :d::jsonb, :c, :o, :u, :u) RETURNING id::int`, { e, r: region, d: JSON.stringify(mapaVacio(region, sistemas)), c: hab ? 'orden' : 'pendiente', o: orden, u: q.uid }, c);
   });
   await log(q, 'pacs_mapa_crear', `Mapa vascular del estudio ${est.num} (${regionMapa(region)!.t}${hab ? '' : ', pendiente de cobro'})`, p, e);
-  return { ok: true, id: r!.id, msg: hab ? 'Mapa vascular listo para llenar.' : 'Mapa agregado. Queda pendiente de cobro.' };
+  return { ok: true, id: r!.id, msg: hab ? 'Mapa vascular listo para llenar.' : 'Mapa agregado. Queda «Por facturar» en Caja: el informe se entrega cuando se cobre.' };
 }
 
 export async function guardarMapa(q: Quien, i: Entrada, p: Peticion) {
@@ -99,8 +104,8 @@ export async function versionMapa(q: Quien, i: Entrada, p: Peticion) {
       WHERE estudio_id = :e AND deleted_at IS NULL ORDER BY version DESC LIMIT 1`, { e }, c);
     if (!m) throw err('Este estudio todavía no tiene mapa.', 404, 'sin_mapa');
     if (!m.congelado) throw err('El mapa todavía no está firmado: se puede cambiar sin crear otra versión.', 409, 'mapa_abierto');
-    return uno<{ v: number }>(`INSERT INTO pacs.mapas (estudio_id, region, version, datos, cobro, motivo_version, creado_por, actualizado_por)
-      SELECT estudio_id, region, version + 1, datos, cobro, :mot, :u, :u FROM pacs.mapas WHERE id = :id RETURNING version::int AS v`, { id: m.id, mot: motivo, u: q.uid }, c);
+    return uno<{ v: number }>(`INSERT INTO pacs.mapas (estudio_id, region, version, datos, cobro, orden_id, motivo_version, creado_por, actualizado_por)
+      SELECT estudio_id, region, version + 1, datos, cobro, orden_id, :mot, :u, :u FROM pacs.mapas WHERE id = :id RETURNING version::int AS v`, { id: m.id, mot: motivo, u: q.uid }, c);
   });
   await log(q, 'pacs_mapa_version', `Mapa vascular del estudio ${est.num}: versión ${r!.v} (${motivo})`, p, e);
   return { ok: true, version: r!.v, msg: `Versión ${r!.v} del mapa lista para corregir.` };

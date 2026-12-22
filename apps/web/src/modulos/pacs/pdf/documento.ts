@@ -5,6 +5,7 @@ import { envolver, envolverDz } from '../../evaluaciones/pdf/hoja';
 import { piePieza, zonasDiseno } from '../../evaluaciones/pdf/diseno';
 import { h, nl } from '../../evaluaciones/pdf/piezas';
 import { htmlPdf, tieneTexto } from './htmlPdf';
+import { CSS_MAPA, piezaMapa } from './mapa';
 import { membreteLogo } from '@/lib/logoDoc';
 
 /**
@@ -32,7 +33,8 @@ const CSS = `body { font-size:9.5pt; line-height:1.5; }
 .txt table { margin:4px 0 6px; } .txt th { background:#f1f5f9; font-weight:bold; text-align:left; } .txt blockquote { margin:3px 0; padding:2px 8px; border-left:1mm solid #cbd5e1; color:#475569; }
 .txt sup, .txt sub { font-size:66%; } .conclu { font-size:10pt; font-weight:bold; color:#0f172a; } .vacio { color:#94a3b8; font-style:italic; }
 .px-firma { width:100%; border-top:1.5px solid ${C}; margin-top:15mm; break-inside:avoid; } .px-firma td { padding:4px; vertical-align:bottom; }
-.ev-ficha { margin-top:2mm; } .ev-raya { background:linear-gradient(90deg,${LAB} 0%,#60a5fa 100%); margin:2.5mm 0; }`;
+.ev-ficha { margin-top:2mm; } .ev-raya { background:linear-gradient(90deg,${LAB} 0%,#60a5fa 100%); margin:2.5mm 0; }
+${CSS_MAPA}`;
 
 function membrete(d: DocPacs, est: [string, string] | null) {
   const c = d.ctx.centro, e = d.ctx.estudio, linea = [c.rnc && `RNC: ${h(c.rnc)}`, c.telefono && `Tel: ${h(c.telefono)}`, c.whatsapp && `WhatsApp: ${h(c.whatsapp)}`, c.email && h(c.email), c.web && h(c.web)].filter(Boolean).join(' &middot; ');
@@ -91,9 +93,10 @@ export function piezasPacs(d: DocPacs) {
   let vig = '', vencido = false;
   if (firmado) { const v = new Date(firmado); v.setMonth(v.getMonth() + x.cfg.vigencia_meses); vencido = !d.previa && v.getTime() < Date.now(); vig = `Vigente hasta el ${dmy(v)}${vencido ? ' (vencido)' : ''}`; }
   let n = 0;
+  const mapa = x.mapa ? piezaMapa(x.mapa.datos) : null; // map-2b: el dibujo y la tabla del mapa, después de los hallazgos
   const sec = (t: string, html: string, clase = '') => `<h5 class="ev-t">${++n}&nbsp;&nbsp;${t}</h5><div class="txt${clase}">${tieneTexto(html) ? htmlPdf(html) : '<span class="vacio">&mdash; Sin datos &mdash;</span>'}</div>`;
   const texto = !inf ? ['<div style="text-align:center;padding:14mm 0;color:#64748b;font-style:italic">Este estudio todavía no tiene informe médico.</div>']
-    : [sec('TÉCNICA', inf.tecnica), sec('HALLAZGOS', inf.hallazgos), sec('IMPRESIÓN DIAGNÓSTICA', inf.conclusion, ' conclu'), ...(tieneTexto(inf.recomendaciones) ? [sec('RECOMENDACIONES', inf.recomendaciones)] : [])];
+    : [sec('TÉCNICA', inf.tecnica), sec('HALLAZGOS', inf.hallazgos), ...(mapa ? [`<h5 class="ev-t">${++n}&nbsp;&nbsp;MAPA VASCULAR</h5>${mapa}`] : []), sec('IMPRESIÓN DIAGNÓSTICA', inf.conclusion, ' conclu'), ...(tieneTexto(inf.recomendaciones) ? [sec('RECOMENDACIONES', inf.recomendaciones)] : [])];
   const f = inf ? firmaPartes(d, firmado) : null, c = x.centro, pac = `${x.paciente.nombre} ${x.paciente.apellido}`.trim();
   return {
     membrete: membrete(d, est), titulo: '<div class="ev-tit">INFORME</div>',

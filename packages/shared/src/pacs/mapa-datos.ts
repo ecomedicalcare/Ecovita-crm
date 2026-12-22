@@ -84,4 +84,5 @@ export function avancePaso(p: PasoMapa, d: DatosMapa): { hechos: number; total: 
 export interface HabilitaMapa { region: RegionMapa; origen: 'factura' | 'orden'; servicio: string }
 export interface MapaPacs { id: number; version: number; region: RegionMapa; cobro: 'orden' | 'pendiente'; congelado: boolean; datos: DatosMapa; actualizado: string }
 /** Respuesta de mapa_obtener. */
-export interface RespMapaPacs { habilita: HabilitaMapa | null; mapa: MapaPacs | null; informeFirmado: boolean; versiones: number }
+/** map-2b: `cobroMapeo`, el cobro de la orden «Por facturar» del mapeo agregado (null sin ella o con fin-13 apagado). */
+export interface RespMapaPacs { habilita: HabilitaMapa | null; mapa: MapaPacs | null; informeFirmado: boolean; versiones: number; cobroMapeo?: import('../cobro-clinico.js').CobroFila | null }

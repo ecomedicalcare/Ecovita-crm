@@ -6,7 +6,7 @@ import { useConsulta } from '@/lib/consulta';
 import * as api from '../api';
 import { Cliente, type Atendido } from './Cliente';
 import { nuevoUuid } from '../../pos/api';
-import { Lineas, lineaVacia } from './Lineas';
+import { Lineas, lineaDeItem, lineaVacia } from './Lineas';
 import { Resumen } from './Resumen';
 import { VistaVivo } from './VistaVivo';
 import { CamposVendedor, nombresVendedor, useOpcionesVenta, type ValVendedor } from './Vendedor';
@@ -19,7 +19,7 @@ import { CamposVendedor, nombresVendedor, useOpcionesVenta, type ValVendedor } f
 const hoy = () => new Date(Date.now() - new Date().getTimezoneOffset() * 60_000).toISOString().slice(0, 10);
 interface F { tipo: 'factura' | 'cotizacion'; cliente: ClienteVenta | null; fecha: string; vence: string; ncf_tipo_id: number; moneda: string; notas: string; lineas: LineaVenta[]; atendido: Atendido; vend: ValVendedor }
 
-export function Editor({ doc, tipo, paciente = 0 }: { doc?: DocVenta; tipo: 'factura' | 'cotizacion'; paciente?: number }) {
+export function Editor({ doc, tipo, paciente = 0, item }: { doc?: DocVenta; tipo: 'factura' | 'cotizacion'; paciente?: number; item?: { id: number; q: string } }) {
   const ir = useNavigate(), cat = useConsulta('/api/ventas/catalogo', () => api.catalogo(''));
   const imps = cat.datos?.impuestos ?? [];
   const [f, setF] = useState<F>(() => doc ? {
@@ -38,6 +38,11 @@ export function Editor({ doc, tipo, paciente = 0 }: { doc?: DocVenta; tipo: 'fac
   const tc = useConsulta(`/api/ventas/tasa?moneda=${f.moneda}&fecha=${f.fecha}`, () => api.tasa(f.moneda, f.fecha), { activa: f.moneda !== 'DOP' });
   useEffect(() => { if (cat.datos && !f.lineas.length) setF((x) => ({ ...x, lineas: [lineaVacia(cat.datos!.impuestos)] })); }, [cat.datos]); // eslint-disable-line react-hooks/exhaustive-deps
   // Desde la ficha del paciente (/ventas/nueva?paciente=ID): el cliente ya elegido
+  // map-2b: desde Caja › Por facturar (…&item=ID&q=nombre): la línea del mapeo ya puesta
+  useEffect(() => {
+    if (!item || doc || !cat.datos) return;
+    void api.catalogo(item.q).then((r) => { const it = r.items.find((x) => x.id === item.id); if (it) setF((x) => ({ ...x, lineas: [{ ...lineaVacia(cat.datos!.impuestos), ...lineaDeItem(it, cat.datos!.impuestos) }] })); });
+  }, [cat.datos]); // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => { if (paciente && !doc) void api.clientePaciente(paciente).then((c) => c && setF((x) => (x.cliente ? x : { ...x, cliente: c }))); }, [paciente]); // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => { if (!sucio) return; const h = (e: BeforeUnloadEvent) => e.preventDefault(); window.addEventListener('beforeunload', h); return () => window.removeEventListener('beforeunload', h); }, [sucio]);
   const poner = <K extends keyof F>(k: K, v: F[K]) => { setF((x) => ({ ...x, [k]: v })); setSucio(true); };
