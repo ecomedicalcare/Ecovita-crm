@@ -87,9 +87,8 @@ export const AREAS_CFG: readonly AreaCfg[] = [
     S('ponche', 'ponche_reglas', 'Ponche: reglas', 'timer', '#d97706', 'Tolerancias, tardanzas, horas extra y kiosco', { migrada: true }),
     S('relojes', 'ponche_relojes', 'Relojes', 'fingerprint', '#7c3aed', 'Relojes de ponche, su conexión y el código de cada persona', { migrada: true }),
   ] },
-  { clave: 'inteligencia', k: 'cfg_inteligencia', titulo: 'Inteligencia', icono: 'sparkles', color: '#7c3aed', desc: 'IA y APIs + Asistente Eco',
-    espera: 'Se define cuando se desarrolle Eco IA (docs/plan-asistente-ia.md): ahí se sabrá qué ajustes exactos lleva.', secciones: [
-    S('ia', 'ia', 'IA y APIs', 'sparkles', '#7c3aed', 'Proveedor de IA, claves y qué módulos la usan'),
+  { clave: 'inteligencia', k: 'cfg_inteligencia', titulo: 'Inteligencia', icono: 'sparkles', color: '#7c3aed', desc: 'IA y APIs + Asistente Eco', secciones: [
+    S('ia', 'ia', 'IA y APIs', 'sparkles', '#7c3aed', 'Proveedor de IA, claves y qué módulos la usan', { migrada: true }),
     S('asistente', 'asistente', 'Asistente IA', 'radio', '#0ea5e9', 'Eco: personalidad, voz, recorridos, lo que no entendió y quién la usa'),
   ] },
 ];
@@ -111,7 +110,7 @@ export function rutaDeTabCrm(tab: string): string {
 }
 
 /** Secciones que solo configura el superadministrador (perm_cfg_puede del CRM). */
-export const CFG_SOLO_SUPER = ['smtp', 'seguridad', 'permisos'] as const;
+export const CFG_SOLO_SUPER = ['smtp', 'seguridad', 'permisos', 'ia'] as const;
 
 // ── Mi empresa › Clínica (guardar_clinica de configuracion-actions.php) ──
 export const TEXTOS_CLINICA = [

@@ -1,20 +1,22 @@
 import Anthropic from '@anthropic-ai/sdk';
+import { proveedorIa } from '@ecovita/shared';
 import type { ConfigIa } from '../../evaluaciones/ia';
 import { err } from '../comun';
+import { conOpenAi } from './openai';
 
 /**
- * Llamada al proveedor de IA del asistente radiológico: Claude con el SDK oficial o Gemini por REST,
- * con la clave y el modelo de Configuraciones › IA y APIs (los mismos de Evaluación médica). La clave nunca sale del
- * servidor. Los errores se traducen a mensajes claros (pacsTraducirErrorIA del CRM).
+ * Llamada al proveedor de IA del asistente del informe: Claude con el SDK oficial, ChatGPT (openai.ts) o Gemini por
+ * REST, con la clave y el modelo de Configuraciones › Inteligencia › IA y APIs. La clave nunca sale del servidor y los
+ * errores se traducen a mensajes claros.
  */
 export interface Turno { rol: 'user' | 'assistant'; texto: string }
 export interface Pedido { system: string; turnos: Turno[]; esquema?: Record<string, unknown>; web?: boolean; maxTokens?: number }
 export interface Respuesta { texto: string; tokens: number }
 
-const nombre = (p: string) => (p === 'gemini' ? 'Gemini' : 'Claude');
-const otro = (p: string) => (p === 'gemini' ? 'Claude' : 'Gemini');
+const nombre = (p: string) => proveedorIa(p).t;
+const otro = (p: string) => (p === 'claude' ? 'otro proveedor' : 'Claude');
 
-/** pacsTraducirErrorIA: el código HTTP manda; el texto queda de respaldo (saldo agotado, cuota, clave, saturado). */
+/** El código HTTP manda; el texto queda de respaldo (saldo agotado, cuota, clave, saturado). */
 export function traducir(prov: string, msg: string, http = 0) {
   const m = msg.toLowerCase(), n = nombre(prov);
   if (/prepayment|credits are depleted|credit balance|insufficient credit/.test(m) || http === 402)
@@ -34,8 +36,10 @@ async function conClaude(c: ConfigIa, x: Pedido): Promise<Respuesta> {
       system: [{ type: 'text', text: x.system, cache_control: { type: 'ephemeral' } }],
       messages: x.turnos.map((t) => ({ role: t.rol, content: t.texto })),
       output_config: { effort: 'medium', ...(x.esquema ? { format: { type: 'json_schema' as const, schema: x.esquema } } : {}) },
-      ...(x.web ? { tools: [{ type: 'web_search_20260209' as const, name: 'web_search' as const, max_uses: 3 }] } : {}),
+      ...(x.web ? { tools: [{ type: 'web_search_20260318' as const, name: 'web_search' as const, max_uses: 3 }] } : {}),
     });
+    // Con esquema, el modelo puede no lograr cumplirlo: se descarta y se pide intentar de nuevo
+    if ((m.stop_reason as string) === 'schema_enforcement_failed') throw err('La IA no devolvió un formato válido. Intenta de nuevo.', 502, 'ia_formato');
     if (m.stop_reason === 'refusal') throw err('La IA no quiso responder esta consulta. Reformúlala o escribe el informe a mano.', 422, 'ia_rechazo');
     const texto = m.content.flatMap((b) => (b.type === 'text' && b.text ? [b.text] : [])).join('\n').trim();
     if (!texto) throw err('La IA no devolvió texto en su respuesta.', 502, 'ia_vacia');
@@ -67,4 +71,4 @@ async function conGemini(c: ConfigIa, x: Pedido): Promise<Respuesta> {
   return { texto, tokens: j.usageMetadata?.totalTokenCount ?? 0 };
 }
 
-export const preguntar = (c: ConfigIa, x: Pedido) => (c.proveedor === 'gemini' ? conGemini(c, x) : conClaude(c, x));
+export const preguntar = (c: ConfigIa, x: Pedido) => (c.proveedor === 'gemini' ? conGemini(c, x) : c.proveedor === 'openai' ? conOpenAi(c, x) : conClaude(c, x));

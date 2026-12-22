@@ -4,6 +4,8 @@
 > en GitHub). Empieza el 13-dic-2026; lo anterior está en `docs/traspaso.md` §6 y en el historial de git.
 
 ## 22-dic-2026
+- Nuevo: Configuraciones › Inteligencia › IA y APIs (Claude, ChatGPT o Gemini, con su clave y modelo); el asistente del
+  informe sigue instrucciones de experto, nunca inventa medidas (llegan como campos) y tiene su banco de 30 casos (ia-inf-1).
 - Nuevo: plantillas de PACS con variante normal/patológica ligada (se pasa en el informe conservando lo llenado),
   versiones con «Restaurar» y uso de cada plantilla (inf-3b).
 - Nuevo: frases rápidas «/» en el informe de PACS (Plantillas › Frases rápidas) y aviso de campos vacíos o fuera de

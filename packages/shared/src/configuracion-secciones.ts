@@ -2,6 +2,7 @@ import { OBS_DEFECTO_EVAL, TEXTOS_EVAL } from './evaluacion-campos.js';
 import { AREAS_INV0, UNIDADES_INV0 } from './inventario.js';
 import { MOMENTOS } from './configuracion-hub.js';
 import { TIPOS_PROV, k2, type CanalProv } from './comunicacion-proveedores.js';
+import { PROVEEDORES_IA } from './ia-proveedores.js';
 
 /**
  * Ajustes «sencillos» de las secciones de Configuraciones (clave/valor de configuracion_clinica), descritos una vez:
@@ -179,6 +180,11 @@ export const ESQUEMAS_CFG = {
     pacs_purga_activa: b(false), pacs_purga_meses: n(60, 12, 240), pacs_purga_base: x('firma', 8, ['firma', 'estudio']), pacs_purga_cancelados: b(true),
     pacs_purga_sin_informe: b(false), pacs_purga_proteger_ultimo: b(true), pacs_purga_lote: n(25, 1, 100, [10, 25, 50, 100]),
     pacs_ia_activa: b(true), pacs_ia_limite_diario: n(20, 1, 1000),
+  },
+  /** ia-inf-1: Inteligencia › IA y APIs (las claves son secretas: CFG_SECRETOS). */
+  ia: {
+    ia_proveedor: x('claude', 8, PROVEEDORES_IA.map((p) => p.k)),
+    ...Object.fromEntries(PROVEEDORES_IA.flatMap((p) => [[p.clave, x('', 300)], [p.modelo, x(p.modeloDef, 80, undefined, true)]])),
   },
 } as const satisfies Record<string, Record<string, CampoCfg>>;
 export type TabEsquema = keyof typeof ESQUEMAS_CFG;
