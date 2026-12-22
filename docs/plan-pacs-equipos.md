@@ -1,8 +1,9 @@
 # Plan: equipos de imágenes conectados al PACS de Ecognia (pacs-dicom)
 
 > Propuesta del 14-dic-2026, pedida por Carlos: que el ecógrafo y los demás equipos manden sus imágenes **directo** al
-> estudio del paciente en Ecognia, sin descargar ni subir archivos a mano, y unidas al ID correcto. **No se construye
-> hasta que Carlos apruebe las decisiones D1–D8 (§8).** Se diseña desde cero en Ecognia.
+> estudio del paciente en Ecognia, sin descargar ni subir archivos a mano, y unidas al ID correcto. Se diseña desde cero
+> en Ecognia. **Aprobado (Carlos, 22-dic-2026, «Procede»): D1–D8 y N1–N4 como se recomendaron (§8).** pacs-d1 hecha
+> (§10); la lista de equipos (§9) hace falta antes de pacs-d2.
 
 ## 1. Cómo está hoy
 - El estudio se crea en Ecognia (`/pacs/nuevo`) con su número (`numero_estudio`, por ejemplo `US-2026-000123`).
@@ -108,7 +109,15 @@ Antes de comprar nada se revisa la **declaración de conformidad DICOM** de cada
   UPS; o una PC que ya tenga la clínica, si está encendida siempre.
 - **D8 · Orden de equipos:** primero el ecógrafo (piloto), luego el resto.
 
-## 9. Lo que necesitamos de Carlos (antes de pacs-d1)
+**Respuesta de Carlos (22-dic-2026, «Procede» sobre la propuesta de pacs-d1):** D1-A, D2 ID de Ecognia, D3 al crear,
+**D4 PNG sin pérdida**, D5 MP4 (lo convierte el puente), D6 `puede_editar_pacs`, **D7 mini PC dedicado** con UPS, D8 el
+ecógrafo primero. Y las nuevas:
+- **N1:** el puente convierte el DICOM a imagen (Orthanc); la API en SmarterASP no lee DICOM.
+- **N2:** la tarjeta para crear y revocar la clave del puente va desde pacs-d1.
+- **N3:** pacs-d1 se construye con un equipo simulado, sin esperar el inventario.
+- **N4:** pacs-d1 se abre como PR después de fusionar pacs-m2.
+
+## 9. Lo que necesitamos de Carlos (antes de pacs-d2)
 Lista de equipos: **tipo, marca, modelo y año**; si en su menú aparece «DICOM», «Worklist» o «Store»; si están en
 red (cable) y quién da soporte técnico (para activar la licencia y dar de alta el AE Title). Y la velocidad de
 internet de la clínica (para clips pesados).
@@ -117,7 +126,7 @@ internet de la clínica (para clips pesados).
 | Ronda | Contenido |
 |---|---|
 | **pacs-d0** | Inventario de equipos y conformidad DICOM; decisiones D1–D8; compra del mini PC |
-| **pacs-d1** | Migración, clave del puente, API `lista-trabajo` / `recibir` / `estado`, unión por número + ID, idempotencia, bandeja; pruebas con simulador |
+| **pacs-d1** ✅ (22-dic) | Migración 143, clave del puente (tarjeta en Configuración › PACS), API `lista-trabajo` / `recibir` / `estado`, unión por número + ID, idempotencia, bandeja (tabla); pruebas y `tools/puente-pacs/simular-envio.mjs`. Ficha `docs/modulos/pacs.md` §«Puente con los equipos» |
 | **pacs-d2** | Puente: Orthanc + Worklists + script + instalador; prueba de punta a punta con equipo simulado |
 | **pacs-d3** | Pantallas: Equipos, estado del puente, bandeja, «Llegó del equipo» en el estudio, clips en el visor |
 | **pacs-d4** | Piloto con el ecógrafo en la clínica (una semana, con la subida manual como respaldo) |

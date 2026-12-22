@@ -689,3 +689,31 @@ el informe»**.
   pantallas, verificación pública y la ficha del paciente («Sin estudios de imagen registrados»). «Asistente
   radiológico (IA)» pasa a «Asistente del informe (IA)». La migración 136 cambia el asunto y el cuerpo guardados solo si
   siguen siendo los de fábrica.
+
+## Puente con los equipos · pacs-d1 (Carlos, 22-dic-2026: «Procede»)
+
+Plan `docs/plan-pacs-equipos.md` (D1–D8 y N1–N4 aprobados como se recomendaron). Es la base: todavía no llega ninguna
+imagen hasta que exista el puente (pacs-d2).
+
+- **Migración 143:** `pacs.puentes` (clave solo como hash, vence, revocable), `pacs.equipos` (AE Title único),
+  `pacs.sin_asignar` (bandeja con su motivo), `pacs.puente_eventos`; en `pacs.estudios` `study_instance_uid`,
+  `equipo_id` y `origen` (manual | equipo); en `pacs.archivos` `sop_instance_uid` único, serie, instancia, `es_cine` y
+  `equipo_id`.
+- **API del puente** `/api/pacs/puente/:accion`, pública a propósito, con `Authorization: Bearer <clave del puente>`:
+  - `GET lista-trabajo`: estudios «Solicitado» o «En proceso» de los últimos 7 días, con paciente y sin informe
+    firmado. PatientID = ID de Ecognia (D2), AccessionNumber = número del estudio, nombre en formato DICOM sin tildes.
+    Queda una consulta por hora y por puente en la bitácora.
+  - `POST recibir` (multipart `imagen` PNG o JPG + `datos` JSON): se une al estudio **solo** si coinciden el número y
+    el ID del paciente, el equipo está dado de alta y el estudio no está cancelado ni firmado (`decidirUnion` en
+    shared). Lo demás va a «Imágenes sin asignar» con su motivo. Un `SOPInstanceUID` repetido responde «repetida».
+    La primera imagen pasa el estudio a «En proceso» y marca `origen = 'equipo'`. Cada imagen queda en la bitácora.
+  - `POST estado`: latido con versión, cola y errores.
+  - Límites por IP; una clave mala, vencida o revocada da 401 y un aviso en la bitácora (uno por hora e IP).
+- **Configuración › PACS › «Puente con los equipos»** (permiso `puede_cfg_pacs`): crear la clave (se ve una sola vez,
+  vence en 12 meses), ver si el puente está en línea (5 minutos sin latido = fuera de línea), su cola y su último error,
+  y **Revocar**. Muestra cuántas imágenes hay sin asignar y cuántos equipos están dados de alta.
+- **Pruebas:** `packages/shared/test/pacs-d1-puente.test.ts` (regla de unión y formatos DICOM) y
+  `apps/api/test/pacs-d1-recibir.test.ts` (unir, bandeja, repetida, firmado a la vez). Equipo simulado:
+  `tools/puente-pacs/simular-envio.mjs`.
+- **Sigue:** pacs-d2 (el puente: Orthanc, Worklists, script e instalador; necesita la lista de equipos) y pacs-d3
+  (alta de equipos, bandeja, «Llegó del equipo» en el estudio, clips).

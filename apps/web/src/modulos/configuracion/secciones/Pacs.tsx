@@ -5,6 +5,7 @@ import { AjustesIa } from '../../pacs/retencion/AjustesIa';
 import { Fila, Tarjeta } from '../empresa/piezas';
 import { Rango } from './Legales';
 import { PacsCorreo, PacsRetencion } from './PacsPartes';
+import { PacsPuente } from './PacsPuente';
 import { MarcoSeccion, useSeccion, type Seccion } from './useSeccion';
 import './legales.css';
 import './pacs.css';
@@ -108,13 +109,14 @@ export function Pacs() {
         </section>
         <Deslizable como="nav" className="cfg-hor-nav" aria-label="Secciones de PACS">
           <a href="#cfgPxFlujo"><Icono n="list-checks" /> Flujo de trabajo</a><a href="#cfgPxVig"><Icono n="calendar-clock" /> Vigencia</a><a href="#cfgPxCorreo"><Icono n="mail" /> Correo al paciente</a>
-          <a href="#cfgPxPdf"><Icono n="stamp" /> Firma y sello</a><a href="#cfgPxRet"><Icono n="archive" /> Retención</a><a href="#cfgPxPlant"><Icono n="layout-template" /> Plantillas</a><a href="#cfgPxIa"><Icono n="sparkles" /> IA</a>
+          <a href="#cfgPxPdf"><Icono n="stamp" /> Firma y sello</a><a href="#cfgPxRet"><Icono n="archive" /> Retención</a><a href="#cfgPxPuente"><Icono n="server-cog" /> Equipos</a><a href="#cfgPxPlant"><Icono n="layout-template" /> Plantillas</a><a href="#cfgPxIa"><Icono n="sparkles" /> IA</a>
         </Deslizable>
         <Flujo s={s} />
         <Vigencia s={s} />
         <PacsCorreo s={s} />
         <FirmaSello s={s} />
         <PacsRetencion s={s} />
+        <PacsPuente />
         <Tarjeta id="cfgPxPlant" icono="layout-template" tinte="indigo" titulo="Plantillas de informe" desc="Se crean, ordenan y clasifican en su propia página, con vista previa del PDF">
           <div className="cfg-px-plant">
             <div className="cfg-px-plant__n"><b>{nf(plTot)}</b><span>plantilla{plTot === 1 ? '' : 's'} activa{plTot === 1 ? '' : 's'}</span></div>

@@ -1,0 +1,127 @@
+import { z } from 'zod';
+import type { ModalidadPacs } from './catalogo.js';
+
+/**
+ * pacs-d1 · el puente PACS de la clínica (docs/plan-pacs-equipos.md, aprobado por Carlos el 22-dic-2026).
+ * El puente (Orthanc) recibe el DICOM del equipo, lo convierte a imagen (N1) y lo manda a Ecognia con estos datos.
+ * Ecognia une la imagen al estudio SOLO si coinciden el número de estudio (AccessionNumber) Y el ID del paciente
+ * (D2: el ID de Ecognia). Lo demás va a la bandeja «Imágenes sin asignar»: nada se pega por adivinanza (P0).
+ */
+
+/** Modalidad DICOM (0008,0060) que el equipo espera en la lista de trabajo, por modalidad de Ecognia. */
+export const MODALIDAD_DICOM: Record<ModalidadPacs, string> = { ECO: 'US', RX: 'DX', TAC: 'CT', RMN: 'MR', OTR: 'OT' };
+
+/** UID DICOM: solo dígitos y puntos, hasta 64 caracteres. */
+const uid = z.string().trim().regex(/^[0-9]+(\.[0-9]+)*$/, 'UID DICOM no válido.').max(64);
+const corto = (n: number) => z.string().trim().max(n).optional().default('');
+const entero = z.coerce.number().int().min(0).max(1_000_000).optional().nullable();
+
+/** Lo que el puente manda junto a cada imagen (campo `datos` del formulario). */
+export const datosDicomSchema = z.object({
+  sop_uid: uid,
+  study_uid: uid.optional().nullable(),
+  series_uid: uid.optional().nullable(),
+  numero_serie: entero,
+  numero_instancia: entero,
+  accession: corto(64),
+  paciente_id: corto(64),
+  paciente_nombre: corto(200),
+  fecha_nacimiento: corto(8),
+  sexo: corto(16),
+  modalidad: corto(16),
+  estacion_ae: corto(16),
+  fecha_estudio: corto(8),
+  es_cine: z.boolean().optional().default(false),
+});
+export type DatosDicom = z.infer<typeof datosDicomSchema>;
+
+/** Latido del puente: versión, cuántos estudios tiene en cola y los errores desde el último aviso. */
+export const estadoPuenteSchema = z.object({
+  version: corto(40),
+  cola: z.coerce.number().int().min(0).max(1_000_000).optional().default(0),
+  errores: z.array(z.string().trim().max(500)).max(20).optional().default([]),
+});
+export type EstadoPuente = z.infer<typeof estadoPuenteSchema>;
+
+export const MOTIVOS_SIN_ASIGNAR = ['sin_numero', 'estudio_no_existe', 'sin_paciente', 'paciente_distinto', 'cancelado', 'firmado', 'equipo_desconocido'] as const;
+export type MotivoSinAsignar = (typeof MOTIVOS_SIN_ASIGNAR)[number];
+/** Por qué la imagen quedó en la bandeja, dicho para quien la concilia. */
+export const MOTIVO_SIN_ASIGNAR: Record<MotivoSinAsignar, string> = {
+  sin_numero: 'El equipo no mandó el número del estudio',
+  estudio_no_existe: 'No hay ningún estudio con ese número',
+  sin_paciente: 'El equipo no mandó el ID del paciente',
+  paciente_distinto: 'El ID del paciente no coincide con el del estudio',
+  cancelado: 'El estudio está cancelado',
+  firmado: 'El informe del estudio ya está firmado',
+  equipo_desconocido: 'El equipo no está dado de alta en Configuración › PACS',
+};
+
+/** El estudio que se encontró por el número (null si no hay). */
+export interface EstudioUnion { id: number; paciente_id: number | null; estado: string; firmado: boolean }
+export type Union = { unir: true } | { unir: false; motivo: MotivoSinAsignar };
+
+/** El ID del paciente que va al equipo (D2): el ID de Ecognia, como texto. */
+export const idPacienteDicom = (pacienteId: number) => String(pacienteId);
+/** El número de estudio como lo compara Ecognia: sin espacios y en mayúsculas (los equipos a veces lo cambian). */
+export const numeroDicom = (v: string) => v.trim().toUpperCase();
+/** Compara el ID que trae el equipo con el del estudio; acepta ceros a la izquierda que agregan algunos equipos. */
+export const mismoPaciente = (delEquipo: string, pacienteId: number) => {
+  const t = delEquipo.trim();
+  return /^\d+$/.test(t) && Number(t) === pacienteId;
+};
+
+/**
+ * La regla de unión (P0). Orden de las comprobaciones: equipo dado de alta, número de estudio, que el estudio exista,
+ * ID del paciente, que no esté cancelado y que su informe no esté firmado (lo firmado no cambia: pacs-m1, PAC-2).
+ */
+export function decidirUnion(d: Pick<DatosDicom, 'accession' | 'paciente_id'>, equipoConocido: boolean, e: EstudioUnion | null): Union {
+  if (!equipoConocido) return { unir: false, motivo: 'equipo_desconocido' };
+  if (!numeroDicom(d.accession)) return { unir: false, motivo: 'sin_numero' };
+  if (!e) return { unir: false, motivo: 'estudio_no_existe' };
+  if (!d.paciente_id.trim()) return { unir: false, motivo: 'sin_paciente' };
+  if (e.paciente_id == null || !mismoPaciente(d.paciente_id, e.paciente_id)) return { unir: false, motivo: 'paciente_distinto' };
+  if (e.estado === 'cancelado') return { unir: false, motivo: 'cancelado' };
+  if (e.firmado) return { unir: false, motivo: 'firmado' };
+  return { unir: true };
+}
+
+/** Nombre del paciente en formato DICOM (PN): «APELLIDO^NOMBRE», en mayúsculas y sin tildes (muchos equipos no las leen). */
+export function nombreDicom(nombre: string, apellido: string) {
+  const limpio = (t: string) => t.normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[\^\\=]/g, ' ').replace(/\s+/g, ' ').trim().toUpperCase();
+  return `${limpio(apellido)}^${limpio(nombre)}`.slice(0, 64);
+}
+/** Fecha DICOM (DA): AAAAMMDD; vacía si no hay. */
+export const fechaDicom = (iso: string | null | undefined) => (iso && /^\d{4}-\d{2}-\d{2}/.test(iso) ? iso.slice(0, 10).replace(/-/g, '') : '');
+/** Sexo DICOM (0010,0040): M, F u O. */
+export const sexoDicom = (s: string | null | undefined) => (s === 'M' || s === 'F' ? s : 'O');
+
+/** Un renglón de la lista de trabajo (MWL) que el puente pasa a Orthanc. */
+export interface ItemListaTrabajo {
+  accession: string;
+  paciente_id: string;
+  paciente_nombre: string;
+  fecha_nacimiento: string;
+  sexo: string;
+  modalidad: string;
+  procedimiento: string;
+  ae_title: string;
+  fecha: string;
+  hora: string;
+  urgente: boolean;
+}
+
+/** Lo que ve Configuración › PACS › Puente. */
+export interface PuenteFila {
+  id: number;
+  nombre: string;
+  estado: 'activo' | 'revocado';
+  vence_el: string | null;
+  ultima_conexion: string | null;
+  version: string | null;
+  cola: number | null;
+  ultimo_error: string | null;
+  creado_en: string;
+}
+export interface DatosPuentes { puentes: PuenteFila[]; sin_asignar: number; equipos: number }
+/** Minutos sin latido para considerar el puente fuera de línea. */
+export const PUENTE_MIN_FUERA = 5;

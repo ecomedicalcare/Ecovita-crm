@@ -210,6 +210,13 @@ tokens releídos) gasta mucho más que el trabajo nuevo. Reglas:
 
 ## 6. Dónde quedamos (21-dic-2026)
 
+> **pacs-d1 · Puente con los equipos, base (22-dic, Carlos: «Procede» = D1–D8 y N1–N4 como se recomendaron).** Migración
+> **143** (puentes, equipos, bandeja `pacs.sin_asignar`, eventos y datos DICOM en estudios e imágenes), API pública
+> `/api/pacs/puente/:accion` con la clave del puente (lista de trabajo, recibir, estado) y la regla de unión por número
+> **e** ID del paciente en `shared`. Tarjeta «Puente con los equipos» en Configuración › PACS. Va después de pacs-m2
+> (migración 142): la rama se actualiza con `main` antes del PR. Detalle en `docs/modulos/pacs.md` §«Puente con los
+> equipos». **Sigue pacs-d2** (Orthanc + Worklists + instalador), que necesita la lista de equipos de Carlos.
+
 > **twm-pacs-b · PACS parte B a Tailwind (21-dic, Carlos: «Aprobar lo recomendado»; #497).** Informe, editor,
 > nuevo estudio, plantillas, historia, IA, retención y collage en Tailwind + kit; 12 hojas borradas (CSS 14 625 →
 > 13 978). Barra fija común `comun/BarraAcciones.tsx`; subida a 280 ms y 8 px ícono-texto (pendientes de la parte A);

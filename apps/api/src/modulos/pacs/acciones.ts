@@ -34,6 +34,7 @@ import { crearMapa, guardarMapa, obtenerMapa, versionMapa } from './mapa/mapa';
 import { firmaMedico } from '../evaluaciones/form';
 import { guardarLado } from './estudio/candado';
 import { registrarVista } from './estudio/visto';
+import { crearPuente, listarPuentes, revocarPuente } from './puente/clave';
 
 /**
  * Registro de acciones de PACS (pacs-actions.php → /api/pacs/:accion). Cada sección agrega aquí las suyas con el
@@ -76,6 +77,7 @@ export const GET: Record<string, AccionGet> = {
   lote_envio: (sp, { q }) => loteEnvio(q, sp.get('ids')),
   // pacs-4b · retención y recordatorios
   purga_previa: (sp, { q }) => vistaPrevia(q, sp),
+  puente_listar: (_s, { q }) => listarPuentes(q), // pacs-d1: Configuración › PACS › Puente
   // pacs-4c · asistente de IA
   ia_estado: (_, { q }) => estadoIa(q),
   ia_historial: (sp, { q }) => historial(q, sp.get('id')),
@@ -115,6 +117,8 @@ export const POST: Record<string, AccionPost> = {
   enviar: (i, { q, p, origen }) => enviarPaciente(q, i, p, origen),
   whatsapp_enviado: (i, { q, p }) => whatsappEnviado(q, i, p),
   purga_ejecutar: (_, { q, p }) => ejecutar(q, p),
+  puente_crear: (i, { q, p }) => crearPuente(q, i, p),
+  puente_revocar: (i, { q, p }) => revocarPuente(q, i, p),
   purga_auto: (_, { q }) => auto(q),
   probar_recordatorio: async (_, { q }) => { exigir(puede(q, 'puede_cfg_pacs'), 'No tienes permiso.'); return recordatorioPacs(true); },
   ia_sugerir: (i, { q, p }) => sugerir(q, i, p),
