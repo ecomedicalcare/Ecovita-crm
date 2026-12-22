@@ -49,12 +49,14 @@ function ModalAdenda({ e, op, onCerrar, alFirmar }: { e: EstudioPacs; op: Opcion
       onSubmit={(x) => { x.preventDefault(); void firmar(); }}
       pie={<><Boton variante="ghost" onClick={onCerrar}>Cancelar</Boton>
         <Boton variante="ok" icono="badge-check" disabled={ocupado} onClick={() => void firmar()}>{ocupado ? 'Firmando…' : 'Firmar adenda'}</Boton></>}>
+      <div className="grid gap-6">
       <Aviso tono="info" icono="lock">El informe firmado no cambia. La adenda sale debajo, con su fecha y la firma del médico. Una adenda firmada no se puede editar.</Aviso>
       <CampoArea etiqueta="Texto de la adenda" obligatorio value={texto} maxLength={4000} rows={6} onChange={(x) => setTexto(x.target.value)}
         placeholder="Ej.: Se revisaron las imágenes con el estudio previo del 10/11: el nódulo descrito no ha cambiado de tamaño." />
       <Seleccion etiqueta="Médico que firma la adenda" valor={mid} onCambiar={setMid} placeholder="Elija el médico"
         opciones={op.medicos.map((m) => ({ valor: String(m.id), etiqueta: nombreMedico(m) }))} />
       {falla && <p role="alert" className="m-0 text-sm font-semibold text-destructive-texto">{falla}</p>}
+      </div>
     </Modal>
   );
 }
