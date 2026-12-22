@@ -38,16 +38,20 @@ export function PasoFav({ mp }: { mp: Mapa }) {
     );
   };
   return (
-    <div className="grid gap-4">
+    <div className="grid gap-6">
       <div className="grid items-end gap-4 sm:grid-cols-2">
         {conRotulo('Brazo dominante', <Alternar etiqueta="Brazo dominante" valor={mp.datos.dominante ?? ''} onCambiar={(v) => mp.cambiar((d) => ({ ...d, dominante: v as 'D' | 'I' }))}
           opciones={[{ valor: 'D', etiqueta: 'Derecho' }, { valor: 'I', etiqueta: 'Izquierdo' }]} />)}
         <p className="m-0 self-center text-sm text-muted-foreground">Se prefiere el brazo no dominante y lo más distal.</p>
       </div>
-      <h3 className="m-0 text-sm font-semibold">Venas · {nombreLado(mp.datos.region, lado).toLowerCase()}</h3>
-      {PUNTOS_FAV.filter((p) => p.vaso === 'vena').map((p) => punto(p.k, p.t, true))}
-      <h3 className="m-0 text-sm font-semibold">Arterias</h3>
-      {PUNTOS_FAV.filter((p) => p.vaso === 'arteria').map((p) => punto(p.k, p.t, false))}
+      <div className="grid gap-2">
+        <h3 className="m-0 text-sm font-semibold">Venas · {nombreLado(mp.datos.region, lado).toLowerCase()}</h3>
+        <div className="grid gap-4">{PUNTOS_FAV.filter((p) => p.vaso === 'vena').map((p) => punto(p.k, p.t, true))}</div>
+      </div>
+      <div className="grid gap-2">
+        <h3 className="m-0 text-sm font-semibold">Arterias</h3>
+        <div className="grid gap-4">{PUNTOS_FAV.filter((p) => p.vaso === 'arteria').map((p) => punto(p.k, p.t, false))}</div>
+      </div>
       <div className="grid gap-4 sm:grid-cols-2">
         {conRotulo('Hiperemia reactiva de la radial', <Alternar etiqueta="Hiperemia reactiva de la radial" valor={l.hiperemia ?? ''} onCambiar={(v) => poner({ hiperemia: v as 'si' | 'no' })}
           opciones={[{ valor: 'si', etiqueta: 'Presente' }, { valor: 'no', etiqueta: 'Ausente' }]} />)}

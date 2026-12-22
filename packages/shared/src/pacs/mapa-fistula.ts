@@ -45,10 +45,11 @@ export function puntoFav(k: PuntoFav, m: MedidaFav | undefined, c: CriteriosFav 
   return m?.prof != null && m.prof > c.profMaxMm ? 'profunda' : 'apto';
 }
 
-export type AccesoFav = 'radiocefalica' | 'braquiocefalica' | 'braquiobasilica' | 'ninguno';
+export type AccesoFav = 'radiocefalica' | 'braquiocefalica' | 'braquiobasilica' | 'ninguno' | 'sin_arteria';
 const ACCESO: Record<AccesoFav, string> = {
   radiocefalica: 'Fístula radiocefálica (muñeca)', braquiocefalica: 'Fístula braquiocefálica (codo)',
   braquiobasilica: 'Fístula braquiobasílica con transposición', ninguno: 'Sin vena adecuada: valorar injerto',
+  sin_arteria: 'Falta medir la arteria para proponer el acceso',
 };
 
 /** El acceso que propone el sistema para un lado: el más distal cuya arteria y vena cumplen. Null si no se midió nada. */
@@ -59,7 +60,10 @@ export function accesoFav(l: LadoFav | undefined, c: CriteriosFav = CRITERIOS_FA
   const grado: AccesoFav = ok('rad_mun') && ok('cef_mun') && e('cef_ant') !== 'pequena' ? 'radiocefalica'
     : ok('braq_codo') && ok('cef_codo') && e('cef_bra') !== 'pequena' ? 'braquiocefalica'
     // La basílica del brazo se transpone: su profundidad no la descarta.
-    : ok('braq_codo') && ['apto', 'profunda'].includes(e('bas_bra')) ? 'braquiobasilica' : 'ninguno';
+    : ok('braq_codo') && ['apto', 'profunda'].includes(e('bas_bra')) ? 'braquiobasilica'
+    // Venas medidas sin ninguna arteria: no es que falte la vena, falta la arteria.
+    : PUNTOS_FAV.some((p) => p.vaso === 'vena' && ['apto', 'profunda'].includes(e(p.k))) && !PUNTOS_FAV.some((p) => p.vaso === 'arteria' && ps[p.k]?.d != null)
+      ? 'sin_arteria' : 'ninguno';
   const notas: string[] = [];
   if (grado === 'radiocefalica' && l?.hiperemia === 'no') notas.push('la hiperemia reactiva no la apoya');
   if (grado === 'radiocefalica' && l?.allen === 'anormal') notas.push('prueba de Allen anormal: revisa la circulación de la mano');

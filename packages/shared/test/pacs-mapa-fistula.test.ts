@@ -51,4 +51,7 @@ describe('map-4 · mapeo para fístula (KDOQI 2019)', () => {
     expect(datosMapaZ.safeParse(brazo()).success).toBe(true);
     expect(datosMapaZ.safeParse({ ...brazo(), fav: { D: { puntos: { otro: { d: 1 } } } } }).success).toBe(false);
   });
+  it('con venas medidas y sin arteria pide medir la arteria (map-5)', () => {
+    expect(accesoFav({ puntos: { cef_mun: { d: 2.8 } } })?.grado).toBe('sin_arteria');
+  });
 });

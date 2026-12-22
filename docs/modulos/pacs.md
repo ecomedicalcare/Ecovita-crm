@@ -551,6 +551,11 @@ Pestañas `PestanasGoo`, tabla `.ck-lista` + `.ck-filas`, pulso `ck-pulse`, moda
 - Navegación del abdomen: un botón por etapa (avance de todos sus lados) y el lado (Únicos, Derecho, Izquierdo) en la
   tarjeta. Dibujo con trazos propios por lado (`trazosPor`) y órganos de fondo; la tabla de la hoja dice el lado.
 - Shared `pacs/mapa-abdomen.ts`; pantalla `mapa/Diametros.tsx` y `dibujo-ab.ts`. Pruebas `pacs-mapa-abdomen.test.ts` y e2e 39.
+- Cierre con auditores. Contratos: no se abre otra versión del mapa con el informe firmado, el autoguardado deja al día
+  la consulta, límites compartidos (`LIMITES_HALLAZGO`) con el error en español, y guardar no cambia los sistemas.
+  Botones y espaciado: «Quitar perforante» pide confirmar, estados del vaso de 48 px en táctil, 8 px entre vasos y los
+  grupos de Fístula con 8 dentro y 24 entre grupos. Fístula: venas aptas sin arteria medida dicen «Falta medir la arteria».
+  Queda para Carlos: el radio de las cajas internas de PACS (T4, igual que la tarjeta).
 
 ## map-4 · Miembros superiores y mapeo para fístula (22-dic-2026)
 - Decisiones de Carlos: paso propio «Fístula» por lado y criterios KDOQI 2019.

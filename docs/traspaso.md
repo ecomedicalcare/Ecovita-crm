@@ -1073,8 +1073,9 @@ abiertos, y continúa donde quedó». Con eso basta: la rama y el PR guardan el 
   **map-3** (mapa del cuello, #512) aprobado por Carlos (22-dic-2026). 
   **map-4** (miembros superiores y mapeo para fístula, KDOQI 2019; #513, en `main`) aprobado por Carlos (22-dic-2026).
   El cuello (map-3) entró con map-4.
-  **map-5** (abdomen y cierre del mapa con auditores) en `modulo/map-5` con PR y fusión automática; falta que Carlos lo
-  apruebe. Con map-5 queda completo el plan del mapa vascular (`docs/plan-informe-pacs.md` §5).
+  **map-5** (abdomen y cierre del mapa con auditores) #514 en `main` (arreglos de cierre en #515), **aprobado por Carlos
+  el 22-dic-2026**. Con map-5 queda completo el plan del mapa vascular (`docs/plan-informe-pacs.md` §5).
+  Pendiente para Carlos: el radio de las cajas internas de PACS (T4). El PR #512 (map-3) se cerró sin fusionar.
   Pendiente: que un médico revise los resúmenes de la biblioteca (`pacs/ia-biblioteca.ts`). Pendiente de Carlos: el
   correo del informe todavía dice «informe radiológico» (`PACS_ASUNTO0`/`PACS_CUERPO0` y `envios/datos.ts`).
 - **pl-pacs1** (estilo por pieza en el diseño de la hoja) en `modulo/pl-pacs1` con PR y fusión automática; falta que

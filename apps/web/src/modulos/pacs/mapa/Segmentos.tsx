@@ -36,7 +36,7 @@ export function Segmentos({ mp }: { mp: Mapa }) {
     return (
       <div className="grid gap-2">
         {!hs.length && <p className="m-0 text-sm text-muted-foreground">{normal ? 'Sin perforantes patológicas en este lado.' : 'Agrega cada perforante que encuentres, con su altura.'}</p>}
-        <ul className="m-0 grid list-none gap-1 p-0">
+        <ul className="m-0 grid list-none gap-2 p-0">
           {hs.map((h, i) => {
             const on = mp.elegido === `perf:${h.id}`;
             return (
@@ -55,7 +55,7 @@ export function Segmentos({ mp }: { mp: Mapa }) {
     );
   }
   return (
-    <ul className="m-0 grid list-none gap-1 p-0">
+    <ul className="m-0 grid list-none gap-2 p-0">
       {paso.segmentos.map((k) => {
         const s = segmentoMapa(k)!, h = mp.hallazgo(k, paso.lado), on = mp.elegido === k;
         const normal = mp.datos.normales.includes(`${k}|${paso.lado}`);
