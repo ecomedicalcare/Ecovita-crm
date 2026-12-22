@@ -1075,7 +1075,7 @@ abiertos, y continúa donde quedó». Con eso basta: la rama y el PR guardan el 
   El cuello (map-3) entró con map-4.
   **map-5** (abdomen y cierre del mapa con auditores) #514 en `main` (arreglos de cierre en #515), **aprobado por Carlos
   el 22-dic-2026**. Con map-5 queda completo el plan del mapa vascular (`docs/plan-informe-pacs.md` §5).
-  Pendiente para Carlos: el radio de las cajas internas de PACS (T4) y cerrar el PR #512 (map-3), que ya sobra.
+  Pendiente para Carlos: el radio de las cajas internas de PACS (T4). El PR #512 (map-3) se cerró sin fusionar.
   Pendiente: que un médico revise los resúmenes de la biblioteca (`pacs/ia-biblioteca.ts`). Pendiente de Carlos: el
   correo del informe todavía dice «informe radiológico» (`PACS_ASUNTO0`/`PACS_CUERPO0` y `envios/datos.ts`).
 - **Plan de documentos y acceso (18-dic, esta cuenta):** D1–D5 aprobados. acc-1 (#474) y res-1 (#475) fusionados.
