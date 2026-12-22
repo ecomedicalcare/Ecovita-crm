@@ -643,6 +643,21 @@ Pestañas `PestanasGoo`, tabla `.ck-lista` + `.ck-filas`, pulso `ck-pulse`, moda
 - Prueba: `e2e/flujos/40-diseno-estilo-pieza.spec.ts`. Lo que sigue (paletas guardadas, «Copiar estilo»,
   «Restablecer» y encender `pacs_diseno_nuevo`) es pl-pacs3.
 
+## pl-pacs3 · Paletas y «Restablecer» (22-dic-2026)
+
+Decisiones de Carlos (22-dic-2026): las paletas son **«para todo el centro»**, y `pacs_diseno_nuevo` **lo enciende él**.
+- En el panel «Estilo de la pieza», al final y junto a «Quitar el estilo de la pieza», el grupo **«Paletas y copiar»**
+  (en todas las hojas):
+  - «Paleta guardada»: «Aplicar a esta pieza», que reemplaza el estilo de la pieza elegida.
+  - «Guardar como paleta» pide un nombre. Con un nombre que ya existe, la paleta se reemplaza.
+  - «Borrar paleta» pide confirmación. Las piezas que ya la usan no cambian.
+  - «Copiar el estilo de otra pieza» solo aparece si otra pieza de la hoja tiene estilo.
+  - «Quitar todos los estilos» pide confirmación y deja el orden y los bloques. Sigue «Quitar el estilo de la pieza».
+- Tabla `documentos.paletas` (migración 141): nombre único entre las vivas, `deleted_at`. Acciones `documentos/paletas`,
+  `paleta_guardar` y `paleta_borrar`, cada una en la bitácora. Las usa quien pueda editar el diseño de alguna hoja con panel de estilo (recetas, PACS, imágenes,
+  evaluación, médico-legales). Guardar con el nombre de una paleta dañada a mano la repara.
+- Pruebas: `packages/shared/test/pl-pacs3-paletas.test.ts` y `e2e/flujos/42-diseno-paletas.spec.ts`.
+
 ## pl-pacs2 · Hoja de imágenes (22-dic-2026)
 
 Decisiones de Carlos (22-dic-2026): los valores del collage son **«valores de inicio»**, y la hoja se diseña **«igual que

@@ -1,4 +1,4 @@
-import type { GuardarPlantillaDoc, PlantillaDocFila } from '@ecovita/shared';
+import type { GuardarPaleta, GuardarPlantillaDoc, PaletaDoc, PlantillaDocFila } from '@ecovita/shared';
 import { api } from '@/lib/api';
 import { invalidar } from '@/lib/consulta';
 import { CLAVE_IM } from '../api';
@@ -29,3 +29,12 @@ export async function ponerHojaNueva(tipo: TipoHoja, activo: boolean) {
   if (tipo === 'imagenes_pacs') invalidar('/api/pacs/');
   return r;
 }
+
+/** pl-pacs3: estilos guardados con nombre, de todo el centro (sirven en cualquier hoja). */
+export const CLAVE_PALETAS = '/api/documentos/paletas';
+export const leerPaletas = () => api<{ rows: PaletaDoc[] }>(CLAVE_PALETAS);
+const paleta = async <T>(accion: string, cuerpo: unknown) => {
+  try { return await api<T>(`/api/documentos/${accion}`, { method: 'POST', body: JSON.stringify(cuerpo) }); } finally { invalidar(CLAVE_PALETAS); } // también si otro la borró
+};
+export const guardarPaleta = (p: GuardarPaleta) => paleta<{ ok: true; paleta: PaletaDoc; msg: string }>('paleta_guardar', p);
+export const borrarPaleta = (id: number) => paleta<{ ok: true; msg: string }>('paleta_borrar', { id });

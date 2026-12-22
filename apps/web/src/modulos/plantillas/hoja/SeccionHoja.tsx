@@ -18,6 +18,7 @@ import { TIPOS_HOJA, tiposHoja, type TipoHoja } from './tipos';
  * (borrador → publicada) y «Usar el diseño nuevo» por documento, que nace apagado.
  */
 const InicioCollage = lazy(() => import('./InicioCollage').then((m) => ({ default: m.InicioCollage })));
+const Paletas = lazy(() => import('./Paletas').then((m) => ({ default: m.Paletas })));
 const EstiloPieza = lazy(() => import('@/kit/documento/EstiloPieza').then((m) => ({ default: m.EstiloPieza })));
 const EditorDocumento = lazy(() => import('@/kit/documento/EditorDocumento').then((m) => ({ default: m.EditorDocumento })));
 type Props = { tipo: TipoHoja; d: DatosPlantillasIm | null; fila: PlantillaDocFila | null; enUso: PlantillaDocFila | null; activoIni: boolean };
@@ -113,7 +114,8 @@ function Editor({ tipo, d, fila, enUso, activoIni }: Props) {
           <section id="panel-estilo" className="ck-card flex min-w-0 scroll-mt-24 flex-col gap-4 p-6 max-sm:p-4" aria-labelledby="estilo-pieza">
             <h3 id="estilo-pieza" className="m-0 text-sm font-semibold">Estilo de la pieza</h3>
             <Suspense fallback={ESPERA}>
-              <EstiloPieza piezas={T.piezas} pieza={pieza} onPieza={setPieza} estilo={pl.estilos?.[pieza]} onCambio={ponerEstilo} titulos={!sinTitulos[pieza]} hoja={pl.pagina} />
+              <EstiloPieza piezas={T.piezas} pieza={pieza} onPieza={setPieza} estilo={pl.estilos?.[pieza]} onCambio={ponerEstilo} titulos={!sinTitulos[pieza]} hoja={pl.pagina}
+                extra={<Paletas pieza={pieza} piezas={T.piezas} estilos={pl.estilos} onEstilo={ponerEstilo} onTodos={() => cambiar({ ...pl, estilos: undefined })} />} />
             </Suspense>
           </section>
         </div>

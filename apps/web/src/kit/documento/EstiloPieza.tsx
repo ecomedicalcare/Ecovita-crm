@@ -15,6 +15,8 @@ type Props = {
   estilo: Estilo | undefined; onCambio: (e: Estilo | undefined) => void;
   /** Si la pieza tiene títulos en la vista previa (si no, no se ofrece su color ni se mide su contraste). */
   titulos?: boolean; hoja: Pick<PaginaDoc, 'colorTexto' | 'colorTitulos' | 'fondo'>;
+  /** pl-pacs3: lo del módulo que va bajo la pieza elegida (paletas guardadas y copiar estilo). */
+  extra?: React.ReactNode;
 };
 
 /** Rótulo visible sobre un Alternar (su etiqueta es solo para lectores de pantalla). */
@@ -23,7 +25,7 @@ const rotulo = (t: string, x: React.ReactNode) => <div className="flex min-w-0 f
 const razon = (r: number) => (Math.round(r * 10) / 10).toString().replace('.', ',');
 const RELLENO = [['sup', 'Arriba'], ['inf', 'Abajo'], ['izq', 'Izquierda'], ['der', 'Derecha']] as const;
 
-export function EstiloPieza({ piezas, pieza, onPieza, estilo, onCambio, titulos = true, hoja }: Props) {
+export function EstiloPieza({ piezas, pieza, onPieza, estilo, onCambio, titulos = true, hoja, extra }: Props) {
   const e = estilo ?? {};
   /** Pone o quita un campo; si no queda ninguno, la pieza vuelve a no tener estilo. */
   const poner = (cambio: Partial<Estilo>) => {
@@ -98,6 +100,7 @@ export function EstiloPieza({ piezas, pieza, onPieza, estilo, onCambio, titulos 
       </fieldset>
 
       {estilo && <div><Boton variante="ghost" icono="rotate-ccw" onClick={() => onCambio(undefined)}>Quitar el estilo de la pieza</Boton></div>}
+      {extra}
     </div>
   );
 }
