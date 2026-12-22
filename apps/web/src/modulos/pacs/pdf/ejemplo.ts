@@ -28,3 +28,9 @@ export const INFORME_EJEMPLO: TextosInforme = {
   hallazgos: '<p>Estructuras de morfología y tamaño conservados. No se observan lesiones focales. Texto de ejemplo.</p>',
   conclusion: '<p>Estudio dentro de límites normales.</p>', recomendaciones: '<p>Correlación clínica.</p>',
 };
+
+/** pl-pacs2: un collage de ejemplo (cuatro imágenes grises numeradas, apaisado) para diseñar la hoja de imágenes. */
+const CUADRO = (x: number, y: number, n: number) => `<rect x="${x}" y="${y}" width="770" height="470" rx="6" fill="#334155"/><circle cx="${x + 385}" cy="${y + 235}" r="120" fill="#64748b"/>`
+  + `<text x="${x + 24}" y="${y + 54}" font-family="Arial" font-size="40" font-weight="700" fill="#fff">${n}</text>`;
+const SVG = `<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="1000" viewBox="0 0 1600 1000"><rect width="1600" height="1000" fill="#fff"/>${CUADRO(20, 20, 1)}${CUADRO(810, 20, 2)}${CUADRO(20, 510, 3)}${CUADRO(810, 510, 4)}</svg>`;
+export const COLLAGE_EJEMPLO = { url: `data:image/svg+xml;charset=utf-8,${encodeURIComponent(SVG)}`, ancho: 1600, alto: 1000 };

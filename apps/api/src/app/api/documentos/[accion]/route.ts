@@ -19,7 +19,7 @@ const soloCert = (ctx: Contexto, tipo: unknown) => {
   const ok = ctx.claims.rol === 'superadmin'
     || (tipo === 'certificado' && tiene(ctx, 'puede_editar_certificados'))
     || (tipo === 'receta' && tiene(ctx, 'puede_configurar_sistema') && tiene(ctx, 'puede_cfg_indicaciones'))
-    || (tipo === 'informe_pacs' && tiene(ctx, 'puede_cfg_pacs')) || (tipo === 'evaluacion' && tiene(ctx, 'puede_cfg_evaluaciones'))
+    || ((tipo === 'informe_pacs' || tipo === 'imagenes_pacs') && tiene(ctx, 'puede_cfg_pacs')) || (tipo === 'evaluacion' && tiene(ctx, 'puede_cfg_evaluaciones'))
     || (tipo === 'medicolegal' && tiene(ctx, 'puede_gestionar_plantillas_doc'));
   if (!ok) throw new HttpError(403, 'No tienes permiso para editar las plantillas de este documento.', 'sin_permiso');
 };

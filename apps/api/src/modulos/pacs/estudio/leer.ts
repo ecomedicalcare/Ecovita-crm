@@ -1,4 +1,5 @@
 import type { ActividadPacs, ArchivoPacs, EstudioPacs } from '@ecovita/shared';
+import { disenoEnUso } from '../../docmed/diseno';
 import { tituloEstudioPacs } from '@ecovita/shared';
 import { sel, uno } from '@/lib/pg';
 import { EDAD, err, id, nOrNull, nombreMed, s } from '../comun';
@@ -46,6 +47,7 @@ export async function estudio(estudioId: unknown): Promise<EstudioPacs> {
     informe: e.inf_id ? { id: Number(e.inf_id), estado: s(e.inf_e) as NonNullable<EstudioPacs['informe']>['estado'], version: Number(e.inf_v) || 1, firmado: (e.inf_f as string) ?? null,
       conclusion: textoCorto(s(e.inf_c), 600), firmante: (e.mf_n as string) ?? null, firmante_sexo: (e.mf_sx as string) ?? null } : null,
     archivos: await archivosDe(Number(e.eid)),
+    collage_inicio: (await disenoEnUso('imagenes_pacs'))?.contenido.collage ?? null, // pl-pacs2: con qué empieza un collage nuevo
   };
 }
 

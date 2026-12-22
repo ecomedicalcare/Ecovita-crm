@@ -5,6 +5,7 @@
  * «Repetir por cada…», «Solo si hay…» y la tabla de ítems llegan en doc-3 (E5).
  */
 import { z } from 'zod';
+import { collageInicioSchema } from './documento-collage.js';
 import { estiloPiezaSchema } from './documento-estilos.js';
 
 const HEX = /^#[0-9a-f]{6}$/i;
@@ -62,6 +63,8 @@ export const PIEZAS_SISTEMA = {
   // doc-4b: médico-legales
   aviso: 'Aviso de anulado o revocado', fichas: 'Datos del paciente y del documento', declaracion: 'Declaración expresa',
   otorga: 'Firmas de quien otorga y del testigo', verificacion: 'Verificación (QR, código y huella)',
+  // pl-pacs2: hoja de imágenes de PACS
+  imagenes: 'Imágenes del estudio (collage)',
 } as const;
 export type PiezaSistema = keyof typeof PIEZAS_SISTEMA;
 const PIEZAS = Object.keys(PIEZAS_SISTEMA) as [PiezaSistema, ...PiezaSistema[]];
@@ -114,7 +117,9 @@ export type PaginaDoc = z.infer<typeof paginaSchema>;
 const zona = z.array(bloqueSchema).max(300);
 /** pl-pacs1: el estilo propio de cada pieza (fondo, borde, franja, letra…); sin él la pieza sale como siempre. */
 const estilosSchema = z.object(Object.fromEntries(PIEZAS.map((p) => [p, estiloPiezaSchema.optional()])) as Record<PiezaSistema, z.ZodOptional<typeof estiloPiezaSchema>>).strict();
-export const plantillaDocSchema = z.object({ pagina: paginaSchema, encabezado: zona, cuerpo: zona, pie: zona, estilos: estilosSchema.optional() }).strict();
+export const plantillaDocSchema = z.object({ pagina: paginaSchema, encabezado: zona, cuerpo: zona, pie: zona, estilos: estilosSchema.optional(),
+  /** pl-pacs2: solo la hoja de imágenes de PACS: con qué empieza cada collage nuevo. */
+  collage: collageInicioSchema.optional() }).strict();
 export type PlantillaDoc = z.infer<typeof plantillaDocSchema>;
 export type ZonaDoc = 'encabezado' | 'cuerpo' | 'pie';
 
@@ -131,7 +136,7 @@ export function medidaPapel(p: Pick<PaginaDoc, 'papel' | 'orientacion'>): [numbe
 }
 
 /** Tipos de documento que usarán el motor (doc-2 en adelante). En doc-1 solo se prueba el certificado. */
-export const TIPOS_DOC = ['certificado', 'receta', 'orden', 'medicolegal', 'evaluacion', 'informe_pacs'] as const;
+export const TIPOS_DOC = ['certificado', 'receta', 'orden', 'medicolegal', 'evaluacion', 'informe_pacs', 'imagenes_pacs'] as const;
 export type TipoDocumento = (typeof TIPOS_DOC)[number];
 
 /** Una plantilla guardada (documentos.plantillas). */

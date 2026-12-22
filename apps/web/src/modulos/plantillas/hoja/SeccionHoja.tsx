@@ -17,6 +17,7 @@ import { TIPOS_HOJA, tiposHoja, type TipoHoja } from './tipos';
  * (encabezado y pie; el cuerpo sigue en su editor). Piezas que se mueven o se quitan, Datos donde se quieran, versiones
  * (borrador → publicada) y «Usar el diseño nuevo» por documento, que nace apagado.
  */
+const InicioCollage = lazy(() => import('./InicioCollage').then((m) => ({ default: m.InicioCollage })));
 const EstiloPieza = lazy(() => import('@/kit/documento/EstiloPieza').then((m) => ({ default: m.EstiloPieza })));
 const EditorDocumento = lazy(() => import('@/kit/documento/EditorDocumento').then((m) => ({ default: m.EditorDocumento })));
 type Props = { tipo: TipoHoja; d: DatosPlantillasIm | null; fila: PlantillaDocFila | null; enUso: PlantillaDocFila | null; activoIni: boolean };
@@ -103,6 +104,12 @@ function Editor({ tipo, d, fila, enUso, activoIni }: Props) {
           <section className="ck-card flex min-w-0 flex-col gap-4 p-6 max-sm:p-4" aria-label="Editor del diseño">
             <Suspense fallback={ESPERA}><EditorDocumento key={version} valor={pl} onCambio={cambiar} piezas={T.piezas} /></Suspense>
           </section>
+          {tipo === 'imagenes_pacs' && (
+            <section className="ck-card flex min-w-0 flex-col gap-4 p-6 max-sm:p-4" aria-labelledby="inicio-collage">
+              <h3 id="inicio-collage" className="m-0 text-sm font-semibold">Collages nuevos</h3>
+              <Suspense fallback={ESPERA}><InicioCollage valor={pl.collage} onCambio={(collage) => cambiar({ ...pl, collage })} /></Suspense>
+            </section>
+          )}
           <section id="panel-estilo" className="ck-card flex min-w-0 scroll-mt-24 flex-col gap-4 p-6 max-sm:p-4" aria-labelledby="estilo-pieza">
             <h3 id="estilo-pieza" className="m-0 text-sm font-semibold">Estilo de la pieza</h3>
             <Suspense fallback={ESPERA}>

@@ -22,6 +22,8 @@ export interface PdfCtxPacs {
   mapa?: { datos: import('./mapa-datos.js').DatosMapa } | null;
   /** doc-4a: diseño de bloques del encabezado y el pie (null: la hoja de siempre). */
   diseno?: PlantillaDoc | null;
+  /** pl-pacs2: diseño de la hoja de imágenes (null: la de siempre). */
+  diseno_imagenes?: PlantillaDoc | null;
 }
 /**
  * Verificación pública del QR (qr-1): sin datos clínicos y con el paciente enmascarado. La lista de imágenes solo llega

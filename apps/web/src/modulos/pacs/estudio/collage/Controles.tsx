@@ -48,6 +48,8 @@ export function Controles({ c }: { c: Collage }) {
           opciones={[{ valor: 'completa', etiqueta: 'Completas' }, { valor: 'rellenar', etiqueta: 'Rellenar' }]} />
         <small className="text-xs text-muted-foreground">{r.ajuste === 'completa' ? 'Cada imagen entera, sin recortar.' : 'Llenan su espacio recortando lo mínimo.'}</small>
         {r.estilo !== 'contacto' && <Interruptor checked={r.numerar} onChange={(e) => p({ numerar: e.target.checked })} etiqueta="Numerar las imágenes" />}
+        {r.estilo !== 'contacto' && r.estilo !== 'pila' && <Interruptor checked={r.rotLado} onChange={(e) => p({ rotLado: e.target.checked })} etiqueta="Rótulo con el lado del estudio" />}
+        {r.estilo !== 'contacto' && r.estilo !== 'pila' && <Interruptor checked={r.rotFecha} onChange={(e) => p({ rotFecha: e.target.checked })} etiqueta="Rótulo con la fecha" />}
         {(r.estilo === 'mosaico' || r.estilo === 'pila') && <button type="button" className="ck-btn ck-btn--ghost ck-btn--sm" onClick={() => p({ semilla: Math.floor(Math.random() * 1e6) + 1 })}><Icono n="shuffle" /> Mezclar</button>}
         {r.estilo === 'mosaico' && <label className="ck-field"><span className="ck-label">La grande va</span><select className="ck-select" value={r.esquina} onChange={(e) => p({ esquina: e.target.value as typeof r.esquina })}>
           <option value="bi">Abajo a la izquierda</option><option value="bd">Abajo a la derecha</option><option value="ai">Arriba a la izquierda</option><option value="ad">Arriba a la derecha</option></select></label>}

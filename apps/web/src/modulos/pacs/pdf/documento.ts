@@ -1,6 +1,6 @@
 import { LADO_PACS, rutaValidar } from '@ecovita/shared';
 import qrcode from 'qrcode-generator';
-import type { OpcionesDibujo, PdfCtxPacs } from '@ecovita/shared';
+import type { OpcionesDibujo, PdfCtxPacs, PlantillaDoc } from '@ecovita/shared';
 import { envolver, envolverDz } from '../../evaluaciones/pdf/hoja';
 import { piePieza, zonasDiseno } from '../../evaluaciones/pdf/diseno';
 import { h, nl } from '../../evaluaciones/pdf/piezas';
@@ -132,9 +132,31 @@ export function opcionesPacs(d: DocPacs, vacio: OpcionesDibujo['vacio'] = 'blanc
     imagenes: { logo: d.ctx.centro.logo ?? undefined, firma: d.ctx.medico?.firma ?? undefined, sello: d.ctx.medico?.sello ?? undefined } };
 }
 
-export function documentoPacs(d: DocPacs, diseno = d.ctx.diseno, vacio: OpcionesDibujo['vacio'] = 'blanco') {
+/** pl-pacs2: la hoja de imágenes con su diseño (membrete, título, ficha y pie son piezas; el collage es la pieza «imagenes»). */
+function opcionesImagenes(d: DocPacs, im: NonNullable<DocPacs['imagen']>, vacio: OpcionesDibujo['vacio']): OpcionesDibujo {
+  const x = d.ctx, c = x.centro, pac = `${x.paciente.nombre} ${x.paciente.apellido}`.trim();
+  return { datos: datosPacs(d), vacio, titulo: `Imágenes — ${x.estudio.numero}`,
+    piezas: { membrete: membrete(d, null), titulo: '<div class="ev-tit">IMÁGENES DEL ESTUDIO</div>', paciente: ficha(d, '', false),
+      imagenes: `<h5 class="ev-t">IMÁGENES</h5><div style="text-align:center;margin-top:4px"><img src="${im.url}" alt="" class="px-col"></div>`,
+      pie: piePieza(`${h(c.nombre)}${c.rnc ? ` &middot; RNC ${h(c.rnc)}` : ''}${c.telefono ? ` &middot; ${h(c.telefono)}` : ''}`, `${h(x.estudio.numero)} &middot; ${h(pac)} &middot; Confidencial`) },
+    imagenes: { logo: c.logo ?? undefined } };
+}
+/** Lo que ocupan las piezas del diseño sobre el collage (mm): así el collage usa el resto de la hoja. */
+function ocupaImagenes(pl: PlantillaDoc) {
+  const m = pl.pagina.margenes, t = JSON.stringify([pl.encabezado, pl.cuerpo]), hay = (p: string) => t.includes(`"pieza":"${p}"`);
+  const r = pl.estilos?.imagenes?.relleno, b = pl.estilos?.imagenes?.borde?.grosor ?? 0;
+  const alto = m.sup + Math.max(m.inf, pl.pagina.altoPie) + 6 + pl.pagina.altoEncabezado + (hay('membrete') ? 30 : 0) + (hay('titulo') ? 9 : 0)
+    + (hay('paciente') ? 38 : 0) + 10 + (r ? r.sup + r.inf : 0) + b * 2;
+  return { alto, ancho: m.izq + m.der + (r ? r.izq + r.der : 0) + b * 2 };
+}
+
+export function documentoPacs(d: DocPacs, diseno = d.imagen ? d.ctx.diseno_imagenes : d.ctx.diseno, vacio: OpcionesDibujo['vacio'] = 'blanco') {
   const x = d.ctx, titulo = `${d.imagen ? 'Imágenes' : 'Informe médico'} — ${x.estudio.numero}`;
   if (diseno && !d.imagen) return envolverDz(titulo, zonasDiseno(diseno, opcionesPacs(d, vacio)), piezasPacs(d).marca, CSS + CSS_DZ);
+  if (diseno && d.imagen) {
+    const o = ocupaImagenes(diseno), pl = { ...diseno, pagina: { ...diseno.pagina, orientacion: horizontal(d.imagen) ? 'horizontal' as const : 'vertical' as const } };
+    return envolverDz(titulo, zonasDiseno(pl, opcionesImagenes(d, d.imagen, vacio)), d.previa ? 'VISTA PREVIA' : '', CSS + cssImagenes(d.imagen, o.alto, o.ancho));
+  }
   if (!d.imagen) { const p = piezasPacs(d); return envolver(titulo, [p.membrete, p.titulo, p.estado, p.paciente, p.indicacion, ...p.texto, p.firma].filter(Boolean).join('\n'), p.pie, p.marca, CSS); }
   const c = x.centro, pac = `${x.paciente.nombre} ${x.paciente.apellido}`.trim();
   const partes = [membrete(d, null), '<div class="ev-tit">IMÁGENES DEL ESTUDIO</div>', ficha(d, '', false), `<h5 class="ev-t">IMÁGENES</h5><div style="text-align:center;margin-top:4px"><img src="${d.imagen.url}" alt="" class="px-col"></div>`];
@@ -144,8 +166,8 @@ export function documentoPacs(d: DocPacs, diseno = d.ctx.diseno, vacio: Opciones
 
 /** Hoja de imágenes: horizontal si el collage es apaisado; la imagen ocupa lo que dejan membrete, ficha y pie. */
 export const horizontal = (im: { ancho: number; alto: number }) => im.ancho > im.alto;
-function cssImagenes(im: { ancho: number; alto: number }) {
-  const [W, H] = horizontal(im) ? [279.4, 215.9] : [215.9, 279.4], maxW = W - 26, maxH = H - 28 - 78, r = im.ancho / Math.max(1, im.alto);
+function cssImagenes(im: { ancho: number; alto: number }, ocupado = 28 + 78, lados = 26) {
+  const [W, H] = horizontal(im) ? [279.4, 215.9] : [215.9, 279.4], maxW = W - lados, maxH = Math.max(40, H - ocupado), r = im.ancho / Math.max(1, im.alto);
   let w = maxW, alto = w / r; if (alto > maxH) { alto = maxH; w = alto * r; }
   return `.flujo, .hoja { width:${W}mm; } .hoja { height:${H}mm; } .hoja__c { height:${H - 28}mm; } @page { size:${W}mm ${H}mm; margin:0; }
 .px-col { width:${w.toFixed(1)}mm; height:${alto.toFixed(1)}mm; object-fit:contain; border:0.5pt solid #cbd5e1; }`;

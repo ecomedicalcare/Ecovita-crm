@@ -18,6 +18,8 @@ export interface Receta {
   borde: number; bordeColor: string; radio: number; sombra: boolean; calidad: Calidad; semilla: number; esquina: Esquina;
   contacto: Contacto; imagenes: number[]; celdas: Record<string, Celda>; pilaOrden: number[];
   libre: LibreItem[] | null; estiloPrevio: Exclude<Estilo, 'libre'> | null;
+  /** pl-pacs2: rótulos además del número (`numerar`): lado del estudio y fecha, con su letra (%) y su color. */
+  rotLado: boolean; rotFecha: boolean; rotTam: number; rotColor: string;
 }
 export interface Rect { x: number; y: number; w: number; h: number }
 /** Una imagen colocada: `f` = su recuadro en el lienzo (la imagen lo cubre, recortando lo mínimo, o va completa dentro). */
@@ -30,6 +32,7 @@ export const RECETA0: Receta = {
   espaciado: 8, margen: 14, ajuste: 'completa', fondo: 'blanco', fondoColor: '#ffffff', numerar: false, borde: 0, bordeColor: '#ffffff',
   radio: 0, sombra: false, calidad: 'nativa', semilla: 0, esquina: 'bi',
   contacto: { num: true, nombre: true, fecha: false, modalidad: true, encabezado: true }, imagenes: [], celdas: {}, pilaOrden: [], libre: null, estiloPrevio: null,
+  rotLado: false, rotFecha: false, rotTam: 100, rotColor: '#ffffff',
 };
 
 const num = (v: unknown, d: number, a: number, b: number) => { const n = Number(v); return Number.isFinite(n) ? Math.min(b, Math.max(a, n)) : d; };
@@ -61,6 +64,14 @@ export function leerReceta(m: Partial<Receta> & Record<string, unknown> | null |
     contacto: { ...D.contacto, ...(r.contacto && typeof r.contacto === 'object' ? r.contacto : {}) },
     imagenes: Array.isArray(r.imagenes) ? r.imagenes.map(Number).filter((x) => x > 0) : [], celdas,
     pilaOrden: Array.isArray(r.pilaOrden) ? r.pilaOrden.map(Number).filter(Number.isFinite) : [],
+    rotLado: !!r.rotLado, rotFecha: !!r.rotFecha, rotTam: Math.round(num(r.rotTam, 100, 70, 160)), rotColor: color(r.rotColor, D.rotColor),
     libre, estiloPrevio: uno(r.estiloPrevio, ESTILOS.filter((x) => x !== 'libre') as Exclude<Estilo, 'libre'>[], 'cuadricula') ,
   };
+}
+
+/** pl-pacs2: un collage nuevo empieza con los valores del diseño de la hoja de imágenes (si hay uno en uso). */
+export function recetaInicio(c: import('@ecovita/shared').CollageInicio | null | undefined): Receta {
+  if (!c) return { ...RECETA0 };
+  return { ...RECETA0, espaciado: c.espaciado, margen: c.margen, borde: c.borde, bordeColor: c.bordeColor, fondo: c.fondo, fondoColor: c.fondoColor,
+    numerar: c.rotulos.numero, rotLado: c.rotulos.lado, rotFecha: c.rotulos.fecha, rotTam: c.rotuloTamano, rotColor: c.rotuloColor };
 }

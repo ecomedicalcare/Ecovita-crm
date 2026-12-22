@@ -41,12 +41,13 @@ async function cargar(tipo: Exclude<TipoHoja, 'receta'>): Promise<{ armar: Armar
     const d = await evalEjemplo();
     return { armar: (pl) => documentoEval(d, pl, 'marca'), repartir };
   }
-  const [{ ctxEjemplo, INFORME_EJEMPLO }, { documentoPacs }] = await Promise.all([import('../../pacs/pdf/ejemplo'), import('../../pacs/pdf/documento')]);
+  const [{ ctxEjemplo, INFORME_EJEMPLO, COLLAGE_EJEMPLO }, { documentoPacs }] = await Promise.all([import('../../pacs/pdf/ejemplo'), import('../../pacs/pdf/documento')]);
   const ctx = await ctxEjemplo(INFORME_EJEMPLO, 'CT', 'TAC de cráneo');
+  if (tipo === 'imagenes_pacs') return { armar: (pl) => documentoPacs({ ctx, previa: true, imagen: COLLAGE_EJEMPLO }, pl, 'marca'), repartir };
   return { armar: (pl) => documentoPacs({ ctx, previa: true }, pl, 'marca'), repartir };
 }
 
-const NOMBRE = { informe_pacs: 'informe de PACS', evaluacion: 'evaluación médica', medicolegal: 'documento médico-legal' } as const;
+const NOMBRE = { informe_pacs: 'informe de PACS', imagenes_pacs: 'hoja de imágenes', evaluacion: 'evaluación médica', medicolegal: 'documento médico-legal' } as const;
 
 function PreviaDoc({ tipo, pl, pieza, onPieza, onTitulos }: { tipo: Exclude<TipoHoja, 'receta'>; pl: PlantillaDoc } & Elegir) {
   const [m, setM] = useState<Awaited<ReturnType<typeof cargar>> | string | null>(null);

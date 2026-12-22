@@ -8,7 +8,7 @@ import { cfgBool, cfgNum, cfgTexto } from '../../acceso/config';
 import { comoDataUri } from '../../docmed/archivo';
 import type { Peticion } from '../../acceso/registro';
 import { err, exigir, id as idDe, log, puede, s, vigenciaMeses, type Entrada, type Quien } from '../comun';
-import { disenoDoc } from '../../docmed/diseno';
+import { disenoDoc, disenoEnUso } from '../../docmed/diseno';
 import { leerInforme } from './leer';
 import { ladoDe } from '../estudio/candado';
 
@@ -81,6 +81,7 @@ export async function pdfCtxPacs(estudioId: unknown, medicoId: unknown, q?: Quie
     qr: inf?.estado === 'final' && e.qr && !retenido ? s(e.qr) : null,
     retenido: retenido ? 'Vista previa: la entrega está retenida hasta que se pague la factura.' : null,
     diseno: await disenoDoc('informe_pacs', e.dis, inf?.estado === 'final'),
+    diseno_imagenes: (await disenoEnUso('imagenes_pacs'))?.contenido ?? null, // pl-pacs2
     mapa: await mapaHoja(Number(e.id)),
   };
 }
