@@ -8,6 +8,7 @@
  */
 import { LETRAS_DOC, PIEZAS_SISTEMA, medidaPapel, type Bloque, type EnLinea, type Marcas, type PaginaDoc, type PiezaSistema, type PlantillaDoc } from './documento-bloques.js';
 import { etiquetaDato } from './documento-datos.js';
+import { cssEstilosPiezas, tieneEstilo } from './documento-estilos.js';
 
 export type ImagenesDoc = Partial<Record<'logo' | 'firma' | 'sello', string>>;
 export type OpcionesDibujo = {
@@ -31,7 +32,7 @@ export const escaparDoc = (s: string) => s.replace(/[&<>"']/g, (c) => ESC[c]!);
 const urlSegura = (u: string | undefined) => (u && (/^data:image\/(png|jpe?g|webp|gif);base64,[a-z0-9+/=]+$/i.test(u) || /^\/api\/[a-z0-9/_-]+(\?[a-z0-9=&%._-]*)?$/i.test(u)) ? u : null);
 const ALIN = { izq: 'left', centro: 'center', der: 'right', just: 'justify' } as const;
 
-type Ctx = { o: OpcionesDibujo; pag: PaginaDoc; n: number; total: number };
+type Ctx = { o: OpcionesDibujo; pag: PaginaDoc; n: number; total: number; estilos?: PlantillaDoc['estilos'] };
 
 function estiloMarcas(m?: Marcas) {
   if (!m) return '';
@@ -90,7 +91,8 @@ function pieza(p: PiezaSistema, parte: number | undefined, c: Ctx) {
   const v = c.o.piezas?.[p];
   if (v === undefined) return c.o.vacio === 'blanco' ? '' : `<div class="doc-sis doc-sis--vacia">${escaparDoc(PIEZAS_SISTEMA[p])}</div>`;
   const html = Array.isArray(v) ? (parte === undefined ? v.join('') : v[parte] ?? '') : parte ? '' : v;
-  return `<div class="doc-sis doc-sis--${p}">${html}</div>`;
+  // pl-pacs1: solo la pieza con estilo lleva la clase que lo aplica (sin estilo, el HTML es el de siempre)
+  return `<div class="doc-sis doc-sis--${p}${tieneEstilo(c.estilos?.[p]) ? ' doc-est' : ''}">${html}</div>`;
 }
 
 /** Parte el cuerpo en hojas en cada «Salto de página» (un salto al final no deja una hoja vacía). */
@@ -145,10 +147,10 @@ export function dibujarDocumento(pl: PlantillaDoc, o: OpcionesDibujo): Dibujo {
   const [ancho, alto] = medidaPapel(pl.pagina);
   const partes = partirConPos(pl.cuerpo);
   const hojas = partes.map((cuerpo, i) => {
-    const c: Ctx = { o, pag: pl.pagina, n: i + 1, total: partes.length };
+    const c: Ctx = { o, pag: pl.pagina, n: i + 1, total: partes.length, estilos: pl.estilos };
     const main = cuerpo.map(([b, k]) => `<div class="doc-b" data-b="${k}">${bloque(b, c)}</div>`).join('');
     return `<section class="hoja" data-hoja="${i + 1}"><header class="doc-enc">${zona(pl.encabezado, c)}</header><main class="doc-cuerpo">${i === 0 && o.aviso ? o.aviso : ''}${main}</main><footer class="doc-pie">${zona(pl.pie, c)}</footer></section>`;
   }).join('');
-  const html = `<!DOCTYPE html><html lang="es"><head><meta charset="utf-8"><title>${escaparDoc(o.titulo ?? 'Documento')}</title><style>${estilos(pl.pagina, ancho, alto)}${o.css ?? ''}</style></head><body>${hojas}</body></html>`;
+  const html = `<!DOCTYPE html><html lang="es"><head><meta charset="utf-8"><title>${escaparDoc(o.titulo ?? 'Documento')}</title><style>${estilos(pl.pagina, ancho, alto)}${o.css ?? ''}${cssEstilosPiezas(pl.estilos)}</style></head><body>${hojas}</body></html>`;
   return { html, hojas: partes.length, ancho, alto };
 }

@@ -1,4 +1,4 @@
-import { PAGINA_DOC_BASE, dibujarDocumento, expandirPiezas, type Bloque, type OpcionesDibujo, type PiezaSistema, type PlantillaDoc } from '@ecovita/shared';
+import { PAGINA_DOC_BASE, cssEstilosPiezas, dibujarDocumento, expandirPiezas, type Bloque, type OpcionesDibujo, type PiezaSistema, type PlantillaDoc } from '@ecovita/shared';
 
 /**
  * doc-4a (Carlos, 19-dic-2026): el informe de PACS y la evaluación médica con el encabezado y el pie del motor de
@@ -30,7 +30,8 @@ function cssDiseno(pl: PlantillaDoc) {
 .doc-linea--doble{border-top:0.9mm double currentColor}
 .doc-img{display:block;max-width:100%;height:auto;margin-bottom:2mm}.doc-img--vacia{border:0.3mm dashed #94a3b8;color:#64748b;font-size:8pt;text-align:center;padding:4mm 0}
 .doc-sis--vacia{border:0.3mm dashed #94a3b8;color:#64748b;font-size:8pt;text-align:center;padding:3mm 0;margin:1mm 0}
-.doc-falta{color:#b45309;background:#fef3c7;border-radius:1mm;padding:0 0.6mm}@media print{.doc-falta{background:none;color:inherit}}`;
+.doc-falta{color:#b45309;background:#fef3c7;border-radius:1mm;padding:0 0.6mm}@media print{.doc-falta{background:none;color:inherit}}
+${cssEstilosPiezas(pl.estilos)}`;
 }
 
 /** Las tres zonas en HTML. Las piezas del cuerpo salen sueltas (sin su envoltura) para que `paginar` las reparta. */
@@ -39,7 +40,9 @@ export function zonasDiseno(pl: PlantillaDoc, o: OpcionesDibujo): Zonas {
   const doc = new DOMParser().parseFromString(dibujarDocumento(plana, o).html, 'text/html');
   const cuerpo = [...doc.querySelectorAll('.doc-cuerpo > .doc-b')].map((b) => {
     const unico = b.children.length === 1 ? b.firstElementChild : null;
-    return unico?.classList.contains('doc-sis') && !unico.classList.contains('doc-sis--vacia') ? unico.innerHTML : b.outerHTML;
+    if (!unico?.classList.contains('doc-sis') || unico.classList.contains('doc-sis--vacia')) return b.outerHTML;
+    // pl-pacs1: la pieza con estilo conserva su caja (cada parte de un texto largo lleva la suya y se reparte igual)
+    return unico.classList.contains('doc-est') ? unico.outerHTML : unico.innerHTML;
   }).join('\n');
   return { enc: doc.querySelector('.doc-enc')?.innerHTML ?? '', cuerpo, pie: doc.querySelector('.doc-pie')?.innerHTML ?? '', css: cssDiseno(pl) };
 }

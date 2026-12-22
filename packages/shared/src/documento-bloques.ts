@@ -5,6 +5,7 @@
  * «Repetir por cada…», «Solo si hay…» y la tabla de ítems llegan en doc-3 (E5).
  */
 import { z } from 'zod';
+import { estiloPiezaSchema } from './documento-estilos.js';
 
 const HEX = /^#[0-9a-f]{6}$/i;
 const color = z.string().regex(HEX, 'Color no válido.');
@@ -111,7 +112,9 @@ export const paginaSchema = z.object({
 export type PaginaDoc = z.infer<typeof paginaSchema>;
 
 const zona = z.array(bloqueSchema).max(300);
-export const plantillaDocSchema = z.object({ pagina: paginaSchema, encabezado: zona, cuerpo: zona, pie: zona }).strict();
+/** pl-pacs1: el estilo propio de cada pieza (fondo, borde, franja, letra…); sin él la pieza sale como siempre. */
+const estilosSchema = z.object(Object.fromEntries(PIEZAS.map((p) => [p, estiloPiezaSchema.optional()])) as Record<PiezaSistema, z.ZodOptional<typeof estiloPiezaSchema>>).strict();
+export const plantillaDocSchema = z.object({ pagina: paginaSchema, encabezado: zona, cuerpo: zona, pie: zona, estilos: estilosSchema.optional() }).strict();
 export type PlantillaDoc = z.infer<typeof plantillaDocSchema>;
 export type ZonaDoc = 'encabezado' | 'cuerpo' | 'pie';
 
