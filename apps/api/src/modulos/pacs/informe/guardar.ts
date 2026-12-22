@@ -73,6 +73,8 @@ export async function guardarInforme(q: Quien, i: Entrada, p: Peticion): Promise
         { ...v, inf: infId, e: estudioId, mot: motivo, qrv: qrVer }, c);
       await ej(`UPDATE pacs.estudios SET estado = 'informado', fecha_informe = now(), fecha_realizacion = coalesce(fecha_realizacion, now()), medico_interpreta_id = :f,
           actualizado_por = :u WHERE id = :id`, { f: firmante, u: q.uid, id: estudioId }, c);
+      // map-1 (I4): el mapa vascular se congela con la firma; corregirlo crea otra versión con motivo
+      await ej('UPDATE pacs.mapas SET congelado = true, actualizado_por = :u WHERE estudio_id = :id AND deleted_at IS NULL AND NOT congelado', { u: q.uid, id: estudioId }, c);
     }
     const a = await uno<F>(`SELECT to_char(coalesce(actualizado_en, creado_en), 'YYYY-MM-DD HH24:MI:SS.US') AS a FROM pacs.informes WHERE id = :id`, { id: infId }, c);
     return { estado, version, num: s(e.num), base: s(a?.a) };

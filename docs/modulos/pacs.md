@@ -483,8 +483,31 @@ Pestañas `PestanasGoo`, tabla `.ck-lista` + `.ck-filas`, pulso `ck-pulse`, moda
 - `docs/maquetas/mapa-vascular.html` (datos ficticios, dibujos propios): pantalla del recorrido por etapas en escritorio
   y tablet, un dibujo por región (miembros inferiores, cuello, miembros superiores, abdomen) con capas Arterial / Venoso
   / Ambos, y la pieza «Mapa vascular» en la hoja impresa (color y blanco y negro).
-- Preguntas para Carlos: M1 color de los vasos sin hallazgo, M2 cómo se recorren los lados, M3 orden de las etapas,
-  M4 la capa apagada (tenue u oculta). Pendiente su decisión; nada se programa hasta entonces.
+- Carlos aprobó lo recomendado (22-dic-2026): M1 vasos en neutro, M2 un lado completo y luego el otro, M3 venoso
+  primero, M4 la capa apagada tenue.
+
+## map-1 · Base del mapa vascular (22-dic-2026)
+
+- **Catálogo único** (`packages/shared/src/pacs/mapa-catalogo.ts`): 4 regiones, 17 etapas y los segmentos de cada una,
+  con sistema (arterial o venoso), par o único y el corte de reflujo de cada vena (1 s femoropoplíteas, 0,5 s el resto).
+- **Recorrido** (`mapa-datos.ts`, `recorridoMapa`): solo las etapas de los sistemas del estudio; por lado (M2) con su
+  conclusión; abdomen etapa por etapa. `avancePaso` cuenta lo marcado y lo dado por normal.
+- **Datos** (`datosMapaZ`): un hallazgo por segmento y lado, con medidas (reflujo, diámetro, altura, VPS, VDF, onda,
+  placa, flujo) y el grado que eligió el médico; la API rechaza un vaso de otra región, de un sistema que el estudio no
+  incluye, sin lado o con un hallazgo que no corresponde.
+- **Cálculos** (`mapa-calculos.ts`), cada uno con su criterio citado: reflujo y perforante (SVS/AVF 2011), estenosis
+  periférica por cociente de VPS, carótida interna por la SRU 2003 (con aviso si cociente o VDF no apoyan) e índice
+  tobillo-brazo. El sistema propone; el médico decide.
+- **Tabla `pacs.mapas`** (migración 138): una fila por versión, `cobro` orden/pendiente, `congelado`. Acciones
+  `mapa` (GET), `mapa_crear`, `mapa_guardar` y `mapa_version` (`pacs/mapa/mapa.ts`), con el permiso de informar.
+  Se habilita si el ítem del estudio, el de su orden o una línea de la factura de la orden es un «Mapeo vascular»; sin
+  él, «Agregar mapeo» pide confirmar y queda **pendiente de cobro** (D3). Al firmar el informe el mapa se congela;
+  corregirlo crea la versión siguiente con su motivo (I4).
+- **Ítems:** sección «Mapa vascular» (`SeccionMapeo.tsx`, columna `finanzas.items.mapeo_region`): «Es un mapeo
+  vascular» con la región; el ítem no crea su propia cita.
+- Queda para map-2: la pestaña «Mapa vascular» del estudio, el dibujo, «Pasar al informe», la pieza en la hoja y el
+  pendiente de cobro en Caja y Agenda (sin entregar hasta cobrarlo).
+- Pruebas: `pacs-mapa.test.ts` (11) y `e2e/flujos/34-pacs-mapa-base.spec.ts`.
 
 ## Informe médico (Carlos, 22-dic-2026: «Que diga informe médico»)
 

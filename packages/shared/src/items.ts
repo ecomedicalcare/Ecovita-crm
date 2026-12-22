@@ -25,6 +25,7 @@ export interface ItemCat {
   stock_actual: number; stock_minimo: number; costo_promedio: number; categoria_id: number | null; subcategoria_id: number | null; unidad_id: number | null;
   duracion_minutos: number; /** ag-4: «Se agenda (crea cita)» al facturarlo. */ requiere_cita?: boolean; /** ag-1c: sala o equipo que usa. */ recurso_id?: number | null;
   /** res-1: reserva en línea. */ web_visible?: boolean; web_categoria?: string; web_preparacion?: string; web_destacado?: boolean;
+  /** map-1: región del mapa vascular que habilita (null = no es un mapeo). */ mapeo_region?: 'mi' | 'cuello' | 'ms' | 'abdomen' | null;
   actualizado_en: string | null; categoria: string; subcategoria: string; unidad: string; unidad_abrev: string; inventariable: boolean;
   borrado_en?: string | null; borrado_por?: string; motivo?: string;
 }

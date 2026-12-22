@@ -17,3 +17,6 @@ export * from './ia-banco-casos.js';
 export * from './ia-diff.js';
 export * from './ia-biblioteca.js';
 export * from './ia-casos.js';
+export * from './mapa-catalogo.js';
+export * from './mapa-calculos.js';
+export * from './mapa-datos.js';

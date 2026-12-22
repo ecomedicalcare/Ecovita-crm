@@ -1,0 +1,87 @@
+import { z } from 'zod';
+import { CONCLUSION_MAPA, ETAPAS_MAPA, REGIONES_MAPA, SEGMENTOS_MAPA, regionMapa, segmentoMapa, type LadoMapa, type RegionMapa, type SistemaVaso } from './mapa-catalogo.js';
+
+/**
+ * map-1 · lo que se guarda del mapa (pacs.mapas.datos, validado con Zod en la API) y el recorrido por etapas.
+ * Un hallazgo por segmento y lado; lo que no tiene hallazgo se informa como normal.
+ */
+export const ESTADOS_VENOSO = ['normal', 'reflujo', 'trombosis_aguda', 'trombosis_cronica', 'recanalizada', 'tratada', 'no_evaluable'] as const;
+export const ESTADOS_ARTERIAL = ['normal', 'placa', 'estenosis', 'oclusion', 'stent', 'injerto', 'aneurisma', 'no_evaluable'] as const;
+export type EstadoVenoso = (typeof ESTADOS_VENOSO)[number];
+export type EstadoArterial = (typeof ESTADOS_ARTERIAL)[number];
+
+const medida = (max: number) => z.number().min(0).max(max).nullable().optional();
+const corto = (max: number) => z.string().trim().max(max).optional();
+
+export const hallazgoMapaZ = z.object({
+  /** Único por mapa (las perforantes se repiten). */ id: z.string().min(1).max(40),
+  seg: z.string().refine((k) => !!segmentoMapa(k), 'Segmento desconocido'),
+  lado: z.enum(['D', 'I', 'U']),
+  estado: z.enum([...new Set([...ESTADOS_VENOSO, ...ESTADOS_ARTERIAL])] as [string, ...string[]]),
+  reflujo_s: medida(20), diametro_mm: medida(120), altura_cm: medida(120),
+  extension: z.enum(['parcial', 'total']).optional(),
+  tratamiento: z.enum(['ablacion', 'cirugia', 'escleroterapia']).optional(),
+  vps: medida(800), vps_previa: medida(800), vdf: medida(500),
+  onda: z.enum(['trifasica', 'bifasica', 'monofasica']).optional(),
+  placa: z.enum(['calcificada', 'fibrosa', 'mixta', 'blanda', 'ulcerada']).optional(),
+  flujo: z.enum(['anterogrado', 'retrogrado', 'bidireccional', 'ausente']).optional(),
+  /** Grado que eligió el médico cuando no coincide con el propuesto. */ grado: corto(40),
+  nota: corto(300),
+});
+export type HallazgoMapa = z.infer<typeof hallazgoMapaZ>;
+
+const presion = z.number().min(0).max(300).nullable().optional();
+export const datosMapaZ = z.object({
+  region: z.enum(REGIONES_MAPA.map((r) => r.k) as [RegionMapa, ...RegionMapa[]]),
+  sistemas: z.array(z.enum(['arterial', 'venoso'])).min(1).max(2),
+  hallazgos: z.array(hallazgoMapaZ).max(300),
+  /** Segmentos que el médico dio por normales («Resto de la etapa normal»), como `seg|lado`. */ normales: z.array(z.string().max(30)).max(300).default([]),
+  itb: z.object({ braquialD: presion, braquialI: presion, tpD: presion, pediaD: presion, tpI: presion, pediaI: presion }).partial().optional(),
+  conclusion: z.object({ D: corto(2000), I: corto(2000), U: corto(2000) }).partial().default({}),
+}).superRefine((d, ctx) => {
+  const ids = new Set<string>();
+  d.hallazgos.forEach((h, i) => {
+    const s = segmentoMapa(h.seg)!;
+    if (ids.has(h.id)) ctx.addIssue({ code: 'custom', path: ['hallazgos', i, 'id'], message: 'Hallazgo repetido' });
+    ids.add(h.id);
+    if (s.region !== d.region) ctx.addIssue({ code: 'custom', path: ['hallazgos', i, 'seg'], message: 'El segmento no es de esta región' });
+    if (!d.sistemas.includes(s.sistema)) ctx.addIssue({ code: 'custom', path: ['hallazgos', i, 'seg'], message: 'El estudio no incluye ese sistema' });
+    if (s.par === (h.lado === 'U')) ctx.addIssue({ code: 'custom', path: ['hallazgos', i, 'lado'], message: s.par ? 'Falta el lado' : 'Este vaso es único' });
+    const validos: readonly string[] = s.sistema === 'venoso' ? ESTADOS_VENOSO : ESTADOS_ARTERIAL;
+    if (!validos.includes(h.estado)) ctx.addIssue({ code: 'custom', path: ['hallazgos', i, 'estado'], message: 'Hallazgo que no corresponde al vaso' });
+  });
+});
+export type DatosMapa = z.infer<typeof datosMapaZ>;
+
+export const mapaVacio = (region: RegionMapa, sistemas: SistemaVaso[]): DatosMapa => ({ region, sistemas, hallazgos: [], normales: [], conclusion: {} });
+
+/** Un paso del recorrido: una etapa en un lado (U = vasos únicos), con sus segmentos en orden. */
+export interface PasoMapa { etapa: string; t: string; lado: LadoMapa; segmentos: string[]; opcional?: boolean }
+
+/**
+ * Recorrido sistemático (plan §5 y M2/M3): solo las etapas de los sistemas del estudio. En las regiones por lado, todas
+ * las etapas del derecho y después las del izquierdo, cada lado con su conclusión. En abdomen, etapa por etapa (únicos
+ * primero, luego derecho e izquierdo) y una conclusión.
+ */
+export function recorridoMapa(region: RegionMapa, sistemas: SistemaVaso[]): PasoMapa[] {
+  const etapas = ETAPAS_MAPA.filter((e) => e.region === region && (!e.sistema || sistemas.includes(e.sistema)));
+  const segs = (etapa: string, par: boolean) => SEGMENTOS_MAPA.filter((s) => s.etapa === etapa && s.par === par).map((s) => s.k);
+  const paso = (e: (typeof etapas)[number], lado: LadoMapa): PasoMapa => ({ etapa: e.k, t: e.t, lado, segmentos: e.k.endsWith('-itb') ? [] : segs(e.k, lado !== 'U'), ...(e.opcional ? { opcional: true } : {}) });
+  if (regionMapa(region)?.porLado) {
+    return (['D', 'I'] as const).flatMap((lado) => [...etapas.map((e) => paso(e, lado)), { etapa: CONCLUSION_MAPA.k, t: CONCLUSION_MAPA.t, lado, segmentos: [] }]);
+  }
+  const pasos = etapas.flatMap((e) => (['U', 'D', 'I'] as const).map((l) => paso(e, l)).filter((p) => p.segmentos.length));
+  return [...pasos, { etapa: CONCLUSION_MAPA.k, t: CONCLUSION_MAPA.t, lado: 'U', segmentos: [] }];
+}
+
+/** Avance de un paso: cuántos segmentos tienen hallazgo o se dieron por normales. */
+export function avancePaso(p: PasoMapa, d: DatosMapa): { hechos: number; total: number } {
+  const hechos = p.segmentos.filter((k) => d.normales.includes(`${k}|${p.lado}`) || d.hallazgos.some((h) => h.seg === k && h.lado === p.lado)).length;
+  return { hechos, total: p.segmentos.length };
+}
+
+/** De dónde sale el derecho a hacer el mapa: el servicio «Mapeo vascular» en la orden o la factura del estudio. */
+export interface HabilitaMapa { region: RegionMapa; origen: 'factura' | 'orden'; servicio: string }
+export interface MapaPacs { id: number; version: number; region: RegionMapa; cobro: 'orden' | 'pendiente'; congelado: boolean; datos: DatosMapa; actualizado: string }
+/** Respuesta de mapa_obtener. */
+export interface RespMapaPacs { habilita: HabilitaMapa | null; mapa: MapaPacs | null; informeFirmado: boolean; versiones: number }

@@ -113,10 +113,16 @@ hasta que el médico lo revisa. La IA **nunca firma** ni guarda sola (nivel «Pr
 - **Un solo dibujo por región** con arterias y venas en capas (Arterial / Venoso / Ambos); leyenda solo con lo que aparece.
 - Hallazgos, cálculos (SVS/AVF, cociente de VPS, SRU 2003, ITB) y cobro aparte siguen como en `plan-pacs-completo.md` §C3–C5.
 - «Pasar al informe» llena los **campos** de la hoja única (Parte A), por etapa y por lado.
+- **Decisiones de Carlos sobre la maqueta (22-dic-2026, «Aprobar lo recomendado»):**
+  - **M1:** vasos sin hallazgo en neutro (arterias en trazo oscuro fino, venas en trazo claro grueso); el color queda
+    solo para los hallazgos.
+  - **M2:** en las regiones por lado, todas las etapas del derecho y después las del izquierdo.
+  - **M3:** en miembros inferiores, venoso primero y arterial después; las etapas que no aplican se saltan.
+  - **M4:** la capa apagada queda tenue para orientarse.
 
 | Ronda | Qué |
 |---|---|
-| map-0 | Maquetas del recorrido y del dibujo por región; Carlos decide |
+| map-0 | Maquetas del recorrido y del dibujo por región; Carlos decide (hecha: `docs/maquetas/mapa-vascular.html`) |
 | map-1 | Base unificada: catálogo arterial + venoso, etapas, cálculos con pruebas, servicio en Ítems |
 | map-2 | Miembros inferiores arterial + venoso |
 | map-3 | Cuello: carotídeo, vertebral y yugular |
