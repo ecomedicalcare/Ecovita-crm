@@ -26,10 +26,11 @@ async function estudioPacs(t: Cliente, o: OrdenNueva): Promise<Registro | null> 
         WHERE cita_id = :c AND item_id = :i AND orden_id IS NULL AND deleted_at IS NULL ORDER BY id LIMIT 1) RETURNING numero_estudio AS n`, { o: o.id, c: o.cita, i: o.item }, t);
     if (ya) return { tipo: 'pacs', codigo: ya.n, adoptado: true };
   }
-  const x = await uno<{ mod: string; nombre: string }>(`SELECT upper(btrim(coalesce(sc.pacs_modalidad, ''))) AS mod,
+  const x = await uno<{ mod: string; nombre: string; mapeo: boolean }>(`SELECT upper(btrim(coalesce(sc.pacs_modalidad, ''))) AS mod, i.mapeo_region IS NOT NULL AS mapeo,
       coalesce((SELECT nullif(btrim(ce.estudio), '') FROM agenda.cita_estudios ce WHERE ce.id = :ce), i.nombre, 'Estudio') AS nombre
     FROM finanzas.items i LEFT JOIN finanzas.item_subcategorias sc ON sc.id = i.subcategoria_id WHERE i.id = :i`, { i: o.item, ce: o.ce }, t);
-  if (!x || !MODALIDADES.includes(x.mod)) return null; // sin modalidad PACS: la orden queda y el estudio se abre a mano (13g)
+  // sin modalidad PACS: la orden queda y el estudio se abre a mano (13g); map-2b: el mapeo va dentro de su estudio Doppler
+  if (!x || x.mapeo || !MODALIDADES.includes(x.mod)) return null;
   const num = await numeroEstudio(x.mod, t);
   await ej(`INSERT INTO pacs.estudios (numero_estudio, paciente_id, cita_id, item_id, orden_id, medico_solicitante_texto, modalidad, tipo_estudio, region_anatomica,
       indicacion_clinica, urgente, estado, prioridad, fecha_solicitud, equipo_utilizado, notas_tecnico, creado_por, creado_en, actualizado_en)

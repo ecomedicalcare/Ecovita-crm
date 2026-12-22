@@ -20,8 +20,10 @@ export async function extrasCita(q: Quien, id: number, pacienteId: number | null
         WHERE e.cita_id = :id AND e.deleted_at IS NULL ORDER BY e.orden, e.id`, { id }).catch(() => []),
     uno<{ u: string | null }>(`SELECT u.nombre AS u FROM agenda.historial_citas h LEFT JOIN seguridad.usuarios u ON u.id = h.usuario_id
         WHERE h.cita_id = :id AND h.accion = 'crear' ORDER BY h.id LIMIT 1`, { id }),
-    ver.pacs ? sel<NonNullable<ExtrasCita['pacs']>[number]>(`SELECT id::int AS id, coalesce(numero_estudio, '') AS numero, coalesce(tipo_estudio, '') AS estudio, coalesce(estado, '') AS estado
-        FROM pacs.estudios WHERE cita_id = :id AND deleted_at IS NULL ORDER BY id`, { id }).catch(() => []) : Promise.resolve(null),
+    ver.pacs ? sel<NonNullable<ExtrasCita['pacs']>[number]>(`SELECT pe.id::int AS id, coalesce(pe.numero_estudio, '') AS numero, coalesce(pe.tipo_estudio, '') AS estudio, coalesce(pe.estado, '') AS estado,
+          EXISTS (SELECT 1 FROM pacs.mapas m JOIN clinico.ordenes o ON o.id = m.orden_id WHERE m.estudio_id = pe.id AND m.deleted_at IS NULL
+            AND o.por_facturar AND o.estado <> 'anulada') AS mapeo_por_facturar
+        FROM pacs.estudios pe WHERE pe.cita_id = :id AND pe.deleted_at IS NULL ORDER BY pe.id`, { id }).catch(() => []) : Promise.resolve(null),
     ver.eval ? uno<{ id: number; codigo: string; estado: string }>(`SELECT id::int AS id, coalesce(codigo, '') AS codigo, coalesce(estado, '') AS estado FROM clinico.evaluaciones
         WHERE cita_id = :id AND deleted_at IS NULL ORDER BY id DESC LIMIT 1`, { id }).catch(() => null) : Promise.resolve(null),
     uno<{ docs: string[]; faltan: unknown }>(`SELECT documentos AS docs, faltantes AS faltan FROM inventario.consumos_cita WHERE cita_id = :id AND devuelto_en IS NULL ORDER BY id DESC LIMIT 1`, { id }).catch(() => null),

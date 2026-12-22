@@ -1,5 +1,7 @@
 import { fin13Activo } from '../../clinico/ordenes';
 import { puedeEntregar, sinPermisoEntrega } from '../../clinico/barrera';
+import { mapaRetenido } from '../mapa/cobro';
+import { mapaHoja } from '../mapa/hoja';
 import type { PdfCtxPacs, SelloTipoPacs } from '@ecovita/shared';
 import { uno } from '@/lib/pg';
 import { cfgBool, cfgNum, cfgTexto } from '../../acceso/config';
@@ -61,7 +63,7 @@ export async function pdfCtxPacs(estudioId: unknown, medicoId: unknown, q?: Quie
   if (!e) throw err('Estudio no encontrado.', 404, 'no_encontrado');
   const inf = await leerInforme(Number(e.id));
   // fin-13d (D1): con la entrega retenida por el cobro, el PDF sale como vista previa (sin firma, sello ni QR)
-  const retenido = (!e.entregado && (await fin13Activo()) && !(await puedeEntregar(Number(e.orden) || null))) || (await sinPermisoEntrega(q));
+  const retenido = (!e.entregado && (await fin13Activo()) && !(await puedeEntregar(Number(e.orden) || null))) || (!e.entregado && (await mapaRetenido(Number(e.id)))) || (await sinPermisoEntrega(q));
   const med = await medicoPacs(idDe(medicoId) || Number(e.fid) || Number(e.mi) || 0);
   const st = await cfgTexto('pacs_pdf_sello_tipo', 'medico');
   const seguro = s(e.seg) ? `${s(e.seg)}${s(e.pol) ? ` · Póliza ${s(e.pol)}` : ''}` : 'Privado / no indicado';
@@ -79,6 +81,7 @@ export async function pdfCtxPacs(estudioId: unknown, medicoId: unknown, q?: Quie
     qr: inf?.estado === 'final' && e.qr && !retenido ? s(e.qr) : null,
     retenido: retenido ? 'Vista previa: la entrega está retenida hasta que se pague la factura.' : null,
     diseno: await disenoDoc('informe_pacs', e.dis, inf?.estado === 'final'),
+    mapa: await mapaHoja(Number(e.id)),
   };
 }
 

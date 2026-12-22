@@ -1,6 +1,7 @@
-import { hallazgoRelevante, propuestaHallazgo, segmentoMapa, type DatosMapa, type HallazgoMapa, type LadoMapa } from '@ecovita/shared';
+import type { DatosMapa, LadoMapa } from '@ecovita/shared';
 import { cn } from '@/lib/utils';
 import { FONDO_VEN_MI, PIEL_MI, TRAZOS_MI, puntoPerforante, ruta } from './dibujo-mi';
+import { ETIQUETA_MARCA as ETIQUETA, TRAZO, tipoMarca, type TipoMarca, type TipoTrazo } from './marcas';
 
 /**
  * map-2a · el dibujo de miembros inferiores (maqueta map-0). M1: los vasos sin hallazgo en neutro (arterias en trazo
@@ -9,32 +10,13 @@ import { FONDO_VEN_MI, PIEL_MI, TRAZOS_MI, puntoPerforante, ruta } from './dibuj
  * accesible, el dibujo lo acompaña.
  */
 export type CapaMapa = 'ambos' | 'arterial' | 'venoso';
-export type TipoMarca = 'reflujo' | 'trombosis' | 'estenosis' | 'oclusion' | 'placa' | 'perforante' | 'tratada' | 'otro';
+export { tipoMarca, type TipoMarca } from './marcas';
 
-export function tipoMarca(h: HallazgoMapa): TipoMarca | null {
-  if (!hallazgoRelevante(h)) return null;
-  const s = segmentoMapa(h.seg);
-  if (s?.multiple) return propuestaHallazgo(h)?.grado === 'normal' && !h.grado ? null : 'perforante';
-  switch (h.estado) {
-    case 'reflujo': return 'reflujo';
-    case 'trombosis_aguda': case 'trombosis_cronica': case 'recanalizada': return 'trombosis';
-    case 'estenosis': case 'aneurisma': return 'estenosis';
-    case 'oclusion': return 'oclusion';
-    case 'placa': return 'placa';
-    case 'tratada': case 'stent': case 'injerto': return 'tratada';
-    default: return 'otro';
-  }
-}
-
-/** Trazo de cada marca: clase de color (token), ancho y guion en unidades del dibujo. */
-const MARCA: Record<Exclude<TipoMarca, 'placa' | 'perforante'>, { c: string; w: number; d?: string }> = {
-  reflujo: { c: 'stroke-destructive', w: 5, d: '7 4' },
-  trombosis: { c: 'stroke-info', w: 7, d: '2 2' },
-  estenosis: { c: 'stroke-aviso-texto', w: 5.5 },
-  oclusion: { c: 'stroke-foreground', w: 5 },
-  tratada: { c: 'stroke-muted-foreground', w: 5, d: '1 4' },
-  otro: { c: 'stroke-muted-foreground', w: 4.5, d: '4 3' },
+/** Color de cada trazo en pantalla (token); el ancho y el guion son los de `TRAZO`. */
+const COLOR: Record<TipoTrazo, string> = {
+  reflujo: 'stroke-destructive', trombosis: 'stroke-info', estenosis: 'stroke-aviso-texto', oclusion: 'stroke-foreground', tratada: 'stroke-muted-foreground', otro: 'stroke-muted-foreground',
 };
+const MARCA = Object.fromEntries((Object.keys(COLOR) as TipoTrazo[]).map((k) => [k, { c: COLOR[k], ...TRAZO[k] }])) as Record<TipoTrazo, { c: string; w: number; d?: string }>;
 
 interface Props { datos: DatosMapa; capa: CapaMapa; elegido: { seg: string; lado: LadoMapa } | null; onElegir: (seg: string, lado: LadoMapa) => void }
 
@@ -89,8 +71,6 @@ export function Dibujo({ datos, capa, elegido, onElegir }: Props) {
     </svg>
   );
 }
-
-const ETIQUETA: Record<TipoMarca, string> = { reflujo: 'Reflujo', trombosis: 'Trombosis', estenosis: 'Estenosis', oclusion: 'Oclusión', placa: 'Placa', perforante: 'Perforante patológica', tratada: 'Tratada', otro: 'Otro hallazgo' };
 
 /** Leyenda solo con lo que aparece (plan §5). */
 export function Leyenda({ datos }: { datos: DatosMapa }) {

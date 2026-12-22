@@ -1,4 +1,4 @@
-import { exigirCobro, ordenDe } from '../../clinico/barrera';
+import { exigirCobroPacs } from '../mapa/cobro';
 import type { Peticion } from '../../acceso/registro';
 import { e164 } from '../../agenda/avisos/canales';
 import { sel } from '@/lib/pg';
@@ -18,7 +18,7 @@ export async function whatsappEnviado(q: Quien, i: Entrada, p: Peticion) {
   const est = await firmados('pe.id = ANY(:ids::bigint[])', { ids });
   if (est.length !== ids.length) throw err('Solo se entregan estudios con el informe firmado.', 409, 'sin_firmar');
   if (new Set(est.map((e) => e.pid)).size > 1) throw err('Los estudios de un envío deben ser del mismo paciente.');
-  for (const x of ids) await exigirCobro(q, await ordenDe('pacs', x), 'entregar', 'El informe', p);
+  for (const x of ids) await exigirCobroPacs(q, x, p);
   // PAC-21: solo se confirma lo que se abrió en WhatsApp (a ese teléfono, en las últimas 24 h) y una sola vez
   const abierto = await sel<{ n: number }>(`SELECT 1 AS n FROM sistema.auditoria WHERE accion = 'pacs_envio_whatsapp' AND referencia_id = :e
       AND creado_en > now() - interval '24 hours' AND descripcion LIKE :d LIMIT 1`, { e: ids[0], d: `%a ${tel}: abierto en WhatsApp%` });

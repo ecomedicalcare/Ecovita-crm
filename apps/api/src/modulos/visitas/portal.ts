@@ -85,7 +85,7 @@ export async function docPortal(d: DocInterno): Promise<DocPortal> {
   if (d.estado === 'proceso') return { ...base, enlace: null, aviso: 'Aparecerá aquí cuando esté listo.' };
   if (d.tipo === 'evaluacion' || !d.token) return { ...base, enlace: null, aviso: 'Se entrega en el centro médico.' };
   if (d.tipo === 'pacs') {
-    try { await exigirEntregaPublica(d.orden, d.entregado); } catch (e) {
+    try { await exigirEntregaPublica(d.orden, d.entregado); await exigirEntregaPublica(d.orden_mapa ?? null, d.entregado); } catch (e) {
       if (e instanceof HttpError) return { ...base, enlace: null, aviso: 'Está listo y firmado. Para recibirlo, pase por el centro o comuníquese con nosotros.' };
       throw e;
     }

@@ -86,6 +86,7 @@ export function decidirCobro(d: DatosCobro): RespuestaCobro {
 export interface PorFacturar {
   id: number; fecha: string; urgente: boolean; motivo: string; autorizo: string; servicio: string; estudio: string;
   paciente: { id: number; nombre: string }; cita_id: number | null; registro: string | null; factura: string | null; dias: number;
+  /** map-2b: el mapeo vascular agregado durante un estudio (se factura aparte, con su ítem). */ mapeo?: { item_id: number } | null;
 }
 export interface RespPorFacturar { items: PorFacturar[]; pendientes: number }
 

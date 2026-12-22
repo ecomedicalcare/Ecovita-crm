@@ -1,4 +1,5 @@
 import { exigirEntregaPublica } from '../../clinico/barrera';
+import { exigirMapaPublico } from '../mapa/cobro';
 import type { PdfCtxPacs, ValidarPacs } from '@ecovita/shared';
 import { ej, sel, tx, uno } from '@/lib/pg';
 import { permitir } from '@/lib/limites';
@@ -79,6 +80,7 @@ export async function docPublico(token: string, ip: string, pase: string | null)
   if (!firmado) throw err('El informe todavía no está firmado.', 403, 'sin_firmar');
   if (!vigente) throw err(`Este informe superó su vigencia de ${await vigenciaMeses()} meses. Solicita un informe actualizado al centro.`, 410, 'vencido');
   await exigirEntregaPublica(Number(r.orden) || null, !!r.entregado); // fin-13d (H16)
+  await exigirMapaPublico(Number(r.eid), !!r.entregado); // map-2b
   if (!r.entregado) await marcarEntregado(Number(r.eid));
   return pdfCtxPacs(r.eid, 0);
 }
@@ -101,6 +103,7 @@ export async function imagenPublica(token: string, img: number, descargar: boole
   const { r, imagenes } = await buscar(token, ip, true);
   if (!imagenes) throw err('Las imágenes de este estudio ya no están disponibles.', 410, 'no_disponible');
   await exigirEntregaPublica(Number(r.orden) || null, !!r.entregado); // fin-13d (H16)
+  await exigirMapaPublico(Number(r.eid), !!r.entregado); // map-2b
   const a = await uno<F>(`SELECT ruta_relativa, lower(coalesce(extension, '')) AS ext, coalesce(nombre_original, nombre_archivo, 'imagen') AS n
     FROM pacs.archivos WHERE id = :id AND estudio_id = :e AND deleted_at IS NULL AND legacy_id IS NULL
       AND (:fir::bigint[] IS NULL OR id = ANY(:fir))`, { id: img, e: r.eid, fir: await archivosFirmados(Number(r.eid)) });

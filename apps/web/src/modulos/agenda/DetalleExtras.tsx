@@ -3,6 +3,7 @@ import { AVANCE, DET, DOCS } from './clasesDetalle';
 import type { CitaAgenda, ExtrasCita } from '@ecovita/shared';
 import { Link } from 'react-router-dom';
 import { Icono } from '@/kit';
+import { Insignia } from '@/components/ecognia/Insignias';
 import { dinero } from './util';
 
 /**
@@ -44,7 +45,8 @@ export function Clinico({ x }: { x: ExtrasCita | undefined }) {
     <section className={DET.seccion}><h5><Icono n="stethoscope" /> Clínico</h5>
       {!!x.alergias?.length && <p className={ALERTA} role="note"><Icono n="triangle-alert" /> Alergias: {x.alergias.join(', ')}</p>}
       <ul className={DOCS}>
-        {x.pacs?.map((p) => <li key={p.id}><Icono n="scan-line" /><span><b>PACS {p.numero}</b><small>{p.estudio || 'Estudio'} · {p.estado || 'solicitado'}</small></span>
+        {x.pacs?.map((p) => <li key={p.id}><Icono n="scan-line" /><span><b>PACS {p.numero}</b><small>{p.estudio || 'Estudio'} · {p.estado || 'solicitado'}</small>
+          {p.mapeo_por_facturar && <Insignia tono="aviso" icono="file-clock">Mapeo vascular por facturar</Insignia>}</span>
           <Link className="ck-btn ck-btn--ghost ck-btn--sm" to={`/pacs/${p.id}`}>Ver</Link></li>)}
         {x.evaluacion && <li><Icono n="clipboard-check" /><span><b>Evaluación {x.evaluacion.codigo}</b><small>{x.evaluacion.estado}</small></span>
           <Link className="ck-btn ck-btn--ghost ck-btn--sm" to={`/evaluacion_medica/${x.evaluacion.id}`}>Ver</Link></li>}

@@ -1,11 +1,13 @@
 import { expect, test } from '@playwright/test';
 import { entrar, sesion } from './api';
+import { asegurarItemMapeo } from './mapeo';
 
 const PAC = 1;
 
 // map-2a: el mapa de miembros inferiores en pantalla, del inicio a «Pasar al informe»
 test('map-2a: se marca el mapa de miembros inferiores y pasa al informe', async ({ page, request }) => {
   const s = await sesion(request);
+  await asegurarItemMapeo(s);
   const e = await s.enviar<{ id: number }>('pacs/crear', { paciente_id: PAC, modalidad: 'ECO', tipo_estudio: 'Doppler venoso y arterial de miembros inferiores (prueba)' });
   await s.enviar('pacs/guardar_informe', { estudio_id: e.id, finalizar: false, hallazgos: '<p>Texto previo del médico.</p>', conclusion: '' });
   await entrar(page);
@@ -16,7 +18,7 @@ test('map-2a: se marca el mapa de miembros inferiores y pasa al informe', async 
   await expect(page).toHaveURL(new RegExp(`/pacs/${e.id}/mapa$`));
   await page.getByRole('button', { name: 'Agregar mapeo' }).click();
   await page.getByRole('button', { name: 'Agregar mapeo' }).last().click();
-  await expect(page.getByText('Pendiente de cobro', { exact: true })).toBeVisible();
+  await expect(page.getByText(/Pendiente de cobro|Mapeo por facturar/).first()).toBeVisible();
 
   // Venoso profundo derecho: todo normal de un toque
   await expect(page.getByRole('heading', { name: 'Venoso profundo' })).toBeVisible();

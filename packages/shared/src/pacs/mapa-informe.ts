@@ -88,6 +88,23 @@ export function itbDeLado(d: DatosMapa, lado: 'D' | 'I') {
   return indiceTobilloBrazo(lado === 'D' ? [i.tpD, i.pediaD] : [i.tpI, i.pediaI], [i.braquialD, i.braquialI]);
 }
 
+/** map-2b · una fila de la tabla del mapa en la hoja impresa: lado (D, I o vacío), segmento y el hallazgo en texto llano. */
+export interface FilaMapa { lado: string; segmento: string; hallazgo: string }
+const num = (v: number) => v.toLocaleString('es-DO', { maximumFractionDigits: 2 });
+export function filasMapa(d: DatosMapa): FilaMapa[] {
+  return d.hallazgos.filter(hallazgoRelevante).map((h) => {
+    const s = segmentoMapa(h.seg), p = [ESTADO_MAPA[h.estado] ?? h.estado], prop = propuestaHallazgo(h);
+    if (h.reflujo_s != null) { if (h.estado === 'reflujo') p[0] = `Reflujo ${num(h.reflujo_s)} s`; else p.push(`reflujo ${num(h.reflujo_s)} s`); }
+    if (s?.multiple && h.altura_cm != null) p.push(`a ${num(h.altura_cm)} cm`);
+    if (h.diametro_mm != null) p.push(`Ø ${num(h.diametro_mm)} mm`);
+    if (h.vps != null) p.push(`VPS ${num(h.vps)} cm/s`);
+    // la propuesta solo suma cuando gradúa (estenosis); en el reflujo y la perforante repetiría la medida
+    const grado = h.grado?.trim() || (prop && prop.grado !== 'normal' && h.estado !== 'reflujo' && !s?.multiple ? prop.texto : '');
+    if (grado && !p[0]!.toLowerCase().startsWith(grado.toLowerCase())) p.push(grado);
+    return { lado: h.lado === 'U' ? '' : h.lado, segmento: s?.t ?? h.seg, hallazgo: p.join(' · ') };
+  });
+}
+
 /** Los dos bloques «Mapa vascular»: hallazgos (por lado y etapa) e impresión (la conclusión de cada lado o un resumen). */
 export function informeDeMapa(d: DatosMapa): { hallazgos: string; conclusion: string } {
   const m = new Medidas('mv'), pasos = recorridoMapa(d.region, d.sistemas), porLado = !!regionMapa(d.region)?.porLado;

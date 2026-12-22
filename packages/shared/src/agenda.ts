@@ -93,7 +93,8 @@ export interface ExtrasCita {
   documentos: { id: number; tipo: 'factura' | 'nota_credito'; numero: string; ncf: string; estado: string; total: number }[] | null;
   recursos: { estudio: string; recurso: string }[];
   agendo: string | null;
-  pacs: { id: number; numero: string; estudio: string; estado: string }[] | null;
+  /** map-2b: `mapeo_por_facturar`, el mapeo vascular agregado durante el estudio que falta facturar. */
+  pacs: { id: number; numero: string; estudio: string; estado: string; mapeo_por_facturar?: boolean }[] | null;
   evaluacion: { id: number; codigo: string; estado: string } | null;
   insumos: { documentos: string[]; faltantes: string[] } | null;
   alergias: string[] | null;

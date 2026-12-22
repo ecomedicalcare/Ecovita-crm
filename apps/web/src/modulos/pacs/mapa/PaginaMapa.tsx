@@ -8,6 +8,7 @@ import * as api from '../api';
 import { Migas } from '../comun/Bloques';
 import { nombrePac } from '../comun/piezas';
 import * as m from './api';
+import { CobroMapa } from './CobroMapa';
 import { Empezar } from './Empezar';
 import { Recorrido } from './Recorrido';
 
@@ -36,7 +37,7 @@ export default function PaginaMapa() {
           {mapa && (
             <div className="flex flex-wrap gap-2 pt-1">
               <Insignia>{mapa.datos.sistemas.length === 2 ? 'Venoso y arterial' : mapa.datos.sistemas[0] === 'venoso' ? 'Solo venoso' : 'Solo arterial'}</Insignia>
-              {mapa.cobro === 'pendiente' ? <Insignia tono="aviso" icono="receipt">Pendiente de cobro</Insignia> : <Insignia tono="ok" icono="receipt">En la orden</Insignia>}
+              <CobroMapa cobro={mapa.cobro} c={r.cobroMapeo} />
               {mapa.version > 1 && <Insignia tono="info">Versión {mapa.version}</Insignia>}
               {mapa.congelado && <Insignia tono="ok" icono="lock">Firmado con el informe</Insignia>}
             </div>

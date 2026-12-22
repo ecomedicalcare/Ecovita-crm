@@ -18,7 +18,7 @@ export function Empezar({ estudioId, r, puede, listo }: { estudioId: number; r: 
   const empezar = async () => {
     if (!hab) {
       const c = await confirmar({ title: '¿Agregar el mapeo vascular?', icon: 'question', confirmButtonText: 'Agregar mapeo',
-        text: 'Este estudio no trae el servicio «Mapeo vascular» en su orden ni en su factura. El mapa queda pendiente de cobro.' });
+        text: 'Este estudio no trae el servicio «Mapeo vascular» en su orden ni en su factura. Queda «Por facturar» en Caja: el informe se puede firmar, pero no se entrega al paciente hasta cobrarlo.' });
       if (!c.isConfirmed) return;
     }
     setOcupado(true);
@@ -31,7 +31,7 @@ export function Empezar({ estudioId, r, puede, listo }: { estudioId: number; r: 
   return (
     <SeccionPacs titulo="Empezar el mapa vascular" icono="route">
       {hab ? <p className="m-0 text-sm">El estudio trae el servicio <b>{hab.servicio}</b> en su {hab.origen}. Región: {regionMapa(region)?.t}.</p>
-        : <Aviso tono="aviso" icono="receipt" titulo="Sin el servicio en la orden">Si lo agregas, el mapa queda pendiente de cobro.</Aviso>}
+        : <Aviso tono="aviso" icono="receipt" titulo="Sin el servicio en la orden">Si lo agregas, queda «Por facturar» en Caja y el informe no se entrega hasta cobrarlo.</Aviso>}
       {disponible ? (
         <>
           <div className="grid gap-2">
