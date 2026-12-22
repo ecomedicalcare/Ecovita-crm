@@ -539,6 +539,32 @@ Pestañas `PestanasGoo`, tabla `.ck-lista` + `.ck-filas`, pulso `ck-pulse`, moda
   versión siguiente con su motivo.
 - Pruebas: `pacs-mapa-informe.test.ts` (4) y `e2e/flujos/35-pacs-mapa-mi.spec.ts`.
 
+## map-2b · El mapa en la hoja impresa y su cobro (22-dic-2026)
+
+- **Hoja impresa y correo** (`pacs/pdf/mapa.ts`): después de «Hallazgos» va la sección numerada **«Mapa vascular»**:
+  - el dibujo en vector (nítido a cualquier tamaño);
+  - la tabla Lado · Segmento · Hallazgo (`filasMapa` en `pacs/mapa-informe.ts`);
+  - la leyenda solo con lo que aparece, y la línea de criterios (SVS/AVF y cociente de VPS).
+
+  Cada marca tiene su trazo (guion y grosor), así se lee en blanco y negro. Colores fijos de impreso. El correo, el
+  portal y el QR llevan el mismo PDF. Esta ronda dibuja miembros inferiores; las demás regiones salen solo en el texto.
+- **Cobro del mapeo agregado** (D3; Carlos eligió «Por facturar», 22-dic-2026), en `api/.../pacs/mapa/cobro.ts`:
+  - «Agregar mapeo» deja su orden clínica `sin_factura` «Por facturar» con el ítem «Mapeo vascular» de la región
+    (migración 139: `pacs.mapas.orden_id`);
+  - sin ese ítem en Ítems no se puede agregar, y lo avisa.
+- **Caja › Por facturar:** la fila trae el número del estudio. **«Facturar el mapeo»** abre la factura nueva con el
+  paciente y la línea ya puestos (`/ventas/nueva?paciente=…&item=…`). Al emitirla, la línea adopta la orden del mapeo
+  (la más vieja del paciente con ese ítem). Una línea de mapeo nunca abre un estudio ni una orden propios.
+- **Agenda:** el panel de la cita marca el estudio con «Mapeo vascular por facturar».
+- **Retención:** el informe se firma igual. Mientras la orden del mapeo no deje entregar, quedan retenidos el envío por
+  correo y WhatsApp, el PDF final (sale como vista previa, sin firma, sello ni QR), el QR público y el portal. Funciona
+  con fin-13 encendido; apagado, todo cuenta como legado.
+- **Pantalla:** la insignia del mapa y de la ficha muestra el estado real del cobro (`CobroMapa.tsx`): por facturar,
+  debe, pagado…
+- Pruebas: `pacs-mapa-informe.test.ts` (5), `apps/api/test/map-2b-cobro.test.ts` (4) y
+  `e2e/flujos/36-pacs-mapa-cobro-hoja.spec.ts`. El flujo con fin-13 encendido (retenido → facturar → pagado → se
+  entrega) se probó a mano en la base de prueba.
+
 ## Informe médico (Carlos, 22-dic-2026: «Que diga informe médico»)
 
 - «Informe radiológico» pasa a **«informe médico»** en todo lo visible: asunto y cuerpo del correo, WhatsApp, PDF,
