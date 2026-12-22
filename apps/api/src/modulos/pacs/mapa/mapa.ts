@@ -65,7 +65,7 @@ export async function crearMapa(q: Quien, i: Entrada, p: Peticion) {
     // map-2b: sin el servicio en la orden, el mapeo deja su orden «Por facturar» (Caja y Agenda) y retiene la entrega
     const orden = hab ? null : await ordenDelMapeo(c, e, region, est.num, q.uid);
     return uno<{ id: number }>(`INSERT INTO pacs.mapas (estudio_id, region, datos, cobro, orden_id, creado_por, actualizado_por)
-      VALUES (:e, :r, :d::jsonb, :c, :o, :u, :u) RETURNING id::int`, { e, r: region, d: JSON.stringify(mapaVacio(region, sistemas)), c: hab ? 'orden' : 'pendiente', o: orden, u: q.uid }, c);
+      VALUES (:e, :r, :d::jsonb, :c, :o, :u, :u) RETURNING id::int`, { e, r: region, d: JSON.stringify(mapaVacio(region, sistemas, i.fistula === true)), c: hab ? 'orden' : 'pendiente', o: orden, u: q.uid }, c);
   });
   await log(q, 'pacs_mapa_crear', `Mapa vascular del estudio ${est.num} (${regionMapa(region)!.t}${hab ? '' : ', pendiente de cobro'})`, p, e);
   return { ok: true, id: r!.id, msg: hab ? 'Mapa vascular listo para llenar.' : 'Mapa agregado. Queda «Por facturar» en Caja: el informe se entrega cuando se cobre.' };

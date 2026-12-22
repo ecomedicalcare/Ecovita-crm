@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { favZ } from './mapa-fistula.js';
 import { CONCLUSION_MAPA, ETAPAS_MAPA, REGIONES_MAPA, SEGMENTOS_MAPA, regionMapa, segmentoMapa, type LadoMapa, type RegionMapa, type SistemaVaso } from './mapa-catalogo.js';
 
 /**
@@ -41,6 +42,8 @@ export const datosMapaZ = z.object({
   itb: z.object({ braquialD: presion, braquialI: presion, tpD: presion, pediaD: presion, tpI: presion, pediaI: presion }).partial().optional(),
   /** Grosor íntima-media de la carótida común en mm, por lado (map-3; opcional). */ gim: z.object({ D: medida(5), I: medida(5) }).partial().optional(),
   conclusion: z.object({ D: corto(2000), I: corto(2000), U: corto(2000) }).partial().default({}),
+  /** map-4 · mapeo para fístula: agrega la etapa «Fístula» por lado, con sus puntos, y el brazo dominante. */
+  fistula: z.boolean().optional(), fav: favZ.optional(), dominante: z.enum(['D', 'I']).optional(),
 }).superRefine((d, ctx) => {
   const ids = new Set<string>();
   d.hallazgos.forEach((h, i) => {
@@ -56,7 +59,8 @@ export const datosMapaZ = z.object({
 });
 export type DatosMapa = z.infer<typeof datosMapaZ>;
 
-export const mapaVacio = (region: RegionMapa, sistemas: SistemaVaso[]): DatosMapa => ({ region, sistemas, hallazgos: [], normales: [], conclusion: {} });
+export const mapaVacio = (region: RegionMapa, sistemas: SistemaVaso[], fistula = false): DatosMapa =>
+  ({ region, sistemas, hallazgos: [], normales: [], conclusion: {}, ...(fistula && region === 'ms' ? { fistula: true } : {}) });
 
 /** Un paso del recorrido: una etapa en un lado (U = vasos únicos), con sus segmentos en orden. */
 export interface PasoMapa { etapa: string; t: string; lado: LadoMapa; segmentos: string[]; opcional?: boolean }
@@ -66,8 +70,8 @@ export interface PasoMapa { etapa: string; t: string; lado: LadoMapa; segmentos:
  * las etapas del derecho y después las del izquierdo, cada lado con su conclusión. En abdomen, etapa por etapa (únicos
  * primero, luego derecho e izquierdo) y una conclusión.
  */
-export function recorridoMapa(region: RegionMapa, sistemas: SistemaVaso[]): PasoMapa[] {
-  const etapas = ETAPAS_MAPA.filter((e) => e.region === region && (!e.sistema || sistemas.includes(e.sistema)));
+export function recorridoMapa(region: RegionMapa, sistemas: SistemaVaso[], fistula = false): PasoMapa[] {
+  const etapas = ETAPAS_MAPA.filter((e) => e.region === region && (!e.sistema || sistemas.includes(e.sistema)) && (!e.fistula || fistula));
   const segs = (etapa: string, par: boolean) => SEGMENTOS_MAPA.filter((s) => s.etapa === etapa && s.par === par).map((s) => s.k);
   const paso = (e: (typeof etapas)[number], lado: LadoMapa): PasoMapa => ({ etapa: e.k, t: e.t, lado, segmentos: e.medidas ? [] : segs(e.k, lado !== 'U'), ...(e.opcional ? { opcional: true } : {}) });
   if (regionMapa(region)?.porLado) {

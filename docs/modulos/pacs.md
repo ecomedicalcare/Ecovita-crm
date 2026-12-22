@@ -539,6 +539,17 @@ Pestañas `PestanasGoo`, tabla `.ck-lista` + `.ck-filas`, pulso `ck-pulse`, moda
   versión siguiente con su motivo.
 - Pruebas: `pacs-mapa-informe.test.ts` (4) y `e2e/flujos/35-pacs-mapa-mi.spec.ts`.
 
+## map-4 · Miembros superiores y mapeo para fístula (22-dic-2026)
+- Decisiones de Carlos: paso propio «Fístula» por lado y criterios KDOQI 2019.
+- «Empezar» ofrece «Mapeo para fístula de hemodiálisis» en miembros superiores (marcado si el servicio lo dice);
+  `datos.fistula` agrega la etapa `ms-fav` antes de la conclusión de cada lado.
+- Puntos: cefálica (muñeca, antebrazo, codo, brazo), basílica (antebrazo, brazo), radial en la muñeca y braquial en el
+  codo; las venas llevan diámetro, con torniquete y profundidad. Brazo dominante, hiperemia reactiva y Allen.
+- Cumple: vena ≥ 2,5 mm (o ≥ 2,0 mm con torniquete) a ≤ 6 mm de la piel; arteria ≥ 2,0 mm. Acceso propuesto, el más
+  distal: radiocefálica → braquiocefálica → braquiobasílica (la basílica se transpone: su profundidad no la descarta) →
+  sin vena adecuada. El médico decide (P0). Shared `pacs/mapa-fistula.ts`; pantalla `mapa/Fistula.tsx` y
+  `dibujo-ms.ts`; tabla en la hoja (`pdf/mapa.ts`). Pruebas `pacs-mapa-fistula.test.ts` y e2e 38.
+
 ## map-3 · Mapa del cuello (22-dic-2026)
 
 - **Región:** con el servicio en la orden se empieza en su región. Sin él, «Empezar» deja elegir **Miembros inferiores**

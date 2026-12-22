@@ -1,6 +1,7 @@
 import type { RegionMapa } from '@ecovita/shared';
 import { PIEL_CU, TRAZOS_CU } from './dibujo-cuello';
 import { FONDO_VEN_MI, PIEL_MI, TRAZOS_MI, puntoPerforante, type Punto } from './dibujo-mi';
+import { PIEL_MS, TRAZOS_MS } from './dibujo-ms';
 
 /**
  * map-3 · la figura de cada región, la misma para la pantalla y para la hoja impresa. Los trazos están en las
@@ -29,5 +30,10 @@ export const FIGURAS: Partial<Record<RegionMapa, FiguraMapa>> = {
     vb: [240, 320], aria: 'Cuello, vista frontal, con los hallazgos marcados', piel: PIEL_CU,
     lado: { D: '', I: 'translate(240,0) scale(-1,1)' }, trazos: TRAZOS_CU, fondoVen: [],
     etiquetas: [{ x: 60, y: 314, t: 'Derecho' }, { x: 180, y: 314, t: 'Izquierdo' }],
+  },
+  ms: {
+    vb: [440, 420], aria: 'Ambos brazos, vista frontal con la palma al frente, con los hallazgos marcados', pielLado: PIEL_MS,
+    lado: { D: 'translate(220,0) scale(-1,1)', I: 'translate(220,0)' }, trazos: TRAZOS_MS, fondoVen: [],
+    etiquetas: [{ x: 75, y: 412, t: 'Derecho' }, { x: 365, y: 412, t: 'Izquierdo' }],
   },
 };

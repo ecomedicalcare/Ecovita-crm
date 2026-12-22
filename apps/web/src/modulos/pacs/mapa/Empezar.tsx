@@ -9,18 +9,21 @@ import { FIGURAS } from './figuras';
 /**
  * map-2a/map-3 · el estudio todavía no tiene mapa. Con el servicio «Mapeo vascular» en la orden o la factura se empieza
  * directo en su región; sin él, se elige la región y «Agregar mapeo» pide confirmar y queda «Por facturar» (D3). Se
- * dibujan las regiones que tienen figura (miembros inferiores y cuello); las demás llegan en map-4 y map-5.
+ * dibujan las regiones que tienen figura (miembros inferiores, cuello y miembros superiores); el abdomen llega en map-5.
  */
 const SISTEMAS: Record<string, SistemaVaso[]> = { ambos: ['venoso', 'arterial'], venoso: ['venoso'], arterial: ['arterial'] };
 const DISPONIBLES = REGIONES_MAPA.filter((r) => FIGURAS[r.k]);
 /** En el cuello casi siempre se explora lo arterial (carótidas y vertebrales); las yugulares se agregan si hace falta. */
 const SIS_INICIAL: Partial<Record<RegionMapa, string>> = { cuello: 'arterial' };
-const ORDEN: Partial<Record<RegionMapa, string>> = { mi: 'Venoso primero, después arterial.', cuello: 'Carótidas, grosor íntima-media, vertebrales y después yugulares.' };
+const ORDEN: Partial<Record<RegionMapa, string>> = { mi: 'Venoso primero, después arterial.', cuello: 'Carótidas, grosor íntima-media, vertebrales y después yugulares.',
+  ms: 'Venoso profundo, superficial y arterial; con el mapeo para fístula, al final la etapa «Fístula».' };
 
 export function Empezar({ estudioId, r, puede, listo }: { estudioId: number; r: RespMapaPacs; puede: boolean; listo: () => void }) {
   const hab = r.habilita;
   const [elegida, setElegida] = useState<RegionMapa>('mi'), region = hab?.region ?? elegida;
   const [sis, setSis] = useState(SIS_INICIAL[region] ?? 'ambos'), [ocupado, setOcupado] = useState(false);
+  /** map-4: el mapeo para fístula empieza marcado si el servicio de la orden lo dice. */
+  const [fav, setFav] = useState(/f[ií]stula/i.test(hab?.servicio ?? '') ? 'si' : 'no');
   const disponible = !!FIGURAS[region];
   const cambiarRegion = (v: string) => { setElegida(v as RegionMapa); setSis(SIS_INICIAL[v as RegionMapa] ?? 'ambos'); };
   const empezar = async () => {
@@ -31,7 +34,7 @@ export function Empezar({ estudioId, r, puede, listo }: { estudioId: number; r: 
     }
     setOcupado(true);
     try {
-      const x = await m.crearMapa(estudioId, { region, sistemas: SISTEMAS[sis] ?? ['venoso', 'arterial'], sinOrden: !hab });
+      const x = await m.crearMapa(estudioId, { region, sistemas: SISTEMAS[sis] ?? ['venoso', 'arterial'], sinOrden: !hab, fistula: region === 'ms' && fav === 'si' });
       toast('ok', x.msg);
       listo();
     } catch (e) { toast('error', (e as Error).message); } finally { setOcupado(false); }
@@ -54,10 +57,18 @@ export function Empezar({ estudioId, r, puede, listo }: { estudioId: number; r: 
               opciones={[{ valor: 'ambos', etiqueta: 'Venoso y arterial' }, { valor: 'venoso', etiqueta: 'Solo venoso' }, { valor: 'arterial', etiqueta: 'Solo arterial' }]} />
             <small className="text-xs text-muted-foreground">Las etapas de lo que no explores se saltan. {ORDEN[region]}</small>
           </div>
+          {region === 'ms' && (
+            <div className="grid gap-2">
+              <span className="text-sm font-semibold">Mapeo para fístula de hemodiálisis</span>
+              <Alternar etiqueta="Mapeo para fístula" valor={fav} onCambiar={(v) => { setFav(v); if (v === 'si') setSis('ambos'); }}
+                opciones={[{ valor: 'no', etiqueta: 'No' }, { valor: 'si', etiqueta: 'Sí' }]} />
+              <small className="text-xs text-muted-foreground">Agrega por lado los diámetros y la profundidad de cefálica, basílica, radial y braquial (KDOQI 2019).</small>
+            </div>
+          )}
           {puede ? <div><Boton variante={hab ? 'primary' : 'soft'} icono={hab ? 'play' : 'plus'} ocupado={ocupado} onClick={() => void empezar()}>{hab ? 'Empezar el mapa' : 'Agregar mapeo'}</Boton></div>
             : <p className="m-0 text-sm text-muted-foreground">Solo quien puede informar estudios empieza el mapa.</p>}
         </>
-      ) : <p className="m-0 text-sm text-muted-foreground">El mapa de {regionMapa(region)?.t.toLowerCase()} llega en una próxima ronda. Ya están miembros inferiores y cuello.</p>}
+      ) : <p className="m-0 text-sm text-muted-foreground">El mapa de {regionMapa(region)?.t.toLowerCase()} llega en una próxima ronda. Ya están miembros inferiores, cuello y miembros superiores.</p>}
     </SeccionPacs>
   );
 }

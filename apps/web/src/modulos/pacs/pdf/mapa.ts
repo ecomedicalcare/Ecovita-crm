@@ -1,4 +1,4 @@
-import { filasMapa, regionMapa, segmentoMapa, type DatosMapa } from '@ecovita/shared';
+import { filasFav, filasMapa, regionMapa, segmentoMapa, type DatosMapa } from '@ecovita/shared';
 import { h } from '../../evaluaciones/pdf/piezas';
 import { ruta } from '../mapa/dibujo-mi';
 import { FIGURAS, type FiguraMapa } from '../mapa/figuras';
@@ -59,19 +59,24 @@ export function piezaMapa(d: DatosMapa): string | null {
   const tabla = filas.length
     ? `<table class="px-mapa-t"><tr><th>Lado</th><th>Segmento</th><th>Hallazgo</th></tr>${filas.map((f) => `<tr><td>${h(lado(f.lado))}</td><td>${h(f.segmento)}</td><td>${h(f.hallazgo)}</td></tr>`).join('')}</table>`
     : '<p class="vacio">Sin hallazgos marcados: todos los segmentos se informan como normales.</p>';
+  const fv = d.fistula ? filasFav(d.fav) : null, acc = fv?.acceso ?? {};
+  const fistula = fv && (fv.filas.length || acc.D || acc.I)
+    ? `<table class="px-mapa-t px-mapa-f"><tr><th>Mapeo para fístula</th><th>Derecho</th><th>Izquierdo</th></tr>${fv.filas.map((f) => `<tr><td>${h(f.punto)}</td><td>${h(f.D)}</td><td>${h(f.I)}</td></tr>`).join('')}`
+      + `<tr><td><b>Acceso propuesto</b></td><td>${h(acc.D ?? '')}</td><td>${h(acc.I ?? '')}</td></tr></table><p class="px-mapa-c">Medidas en mm: diámetro / con torniquete / profundidad.</p>` : '';
   const leyenda = tipos.length ? `<p class="px-mapa-l">${tipos.map((t) => `${muestra(t)}&nbsp;${ETIQUETA_MARCA[t]}`).join('&nbsp;&nbsp;&nbsp;')}</p>` : '';
   const sistemas = d.sistemas.length === 2 ? 'arterial y venoso' : d.sistemas[0] === 'venoso' ? 'venoso' : 'arterial';
-  return `<table class="px-mapa"><tr><td class="px-mapa-d">${svgMapa(d)}</td><td><p class="px-mapa-s">${h(regionMapa(d.region)?.t ?? '')} · ${sistemas}</p>${tabla}${leyenda}`
+  return `<table class="px-mapa"><tr><td class="px-mapa-d">${svgMapa(d)}</td><td><p class="px-mapa-s">${h(regionMapa(d.region)?.t ?? '')} · ${sistemas}</p>${tabla}${fistula}${leyenda}`
     + `<p class="px-mapa-c">${CRITERIOS[d.region] ?? ''}</p></td></tr></table>`;
 }
 
 const CRITERIOS: Partial<Record<DatosMapa['region'], string>> = {
   mi: 'Criterios: reflujo venoso según SVS/AVF; estenosis periférica por cociente de VPS.',
   cuello: 'Criterios: estenosis de la carótida interna según la SRU (2003); grosor íntima-media según ESH/ESC y Mannheim.',
+  ms: 'Criterios: estenosis por cociente de VPS; mapeo para fístula según KDOQI 2019.',
 };
 
 export const CSS_MAPA = `.px-mapa { width:100%; break-inside:avoid; margin-top:2mm; } .px-mapa > tbody > tr > td, .px-mapa > tr > td { vertical-align:top; padding:0; }
 .px-mapa-d { width:56mm; text-align:center; } .px-mapa-s { margin:0 0 2mm; font-size:8.5pt; color:#475569; }
 .px-mapa-t { width:100%; font-size:8.5pt; } .px-mapa-t th { background:#f1f5f9; text-align:left; font-weight:bold; padding:2px 4px; } .px-mapa-t td { border-bottom:0.5pt solid #e2e8f0; padding:2px 4px; }
-.px-mapa-l { margin:3mm 0 0; font-size:8pt; color:#334155; } .px-mapa-c { margin:2mm 0 0; font-size:7.5pt; color:#64748b; }`;
+.px-mapa-f { margin-top:3mm; } .px-mapa-l { margin:3mm 0 0; font-size:8pt; color:#334155; } .px-mapa-c { margin:2mm 0 0; font-size:7.5pt; color:#64748b; }`;
 

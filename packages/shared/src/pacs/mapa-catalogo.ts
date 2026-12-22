@@ -10,7 +10,7 @@ export type LadoMapa = 'D' | 'I' | 'U';
 
 export interface RegionMapaDef { k: RegionMapa; t: string; porLado: boolean }
 /** `medidas`: paso sin vasos, con sus propias medidas (ITB, grosor íntima-media). */
-export interface EtapaMapa { k: string; t: string; region: RegionMapa; sistema: SistemaVaso | null; opcional?: boolean; medidas?: boolean }
+export interface EtapaMapa { k: string; t: string; region: RegionMapa; sistema: SistemaVaso | null; opcional?: boolean; medidas?: boolean; /** Solo con el mapeo para fístula (map-4). */ fistula?: boolean }
 export interface SegmentoMapa {
   k: string; t: string; region: RegionMapa; etapa: string; sistema: SistemaVaso; par: boolean;
   /** Corte de reflujo patológico en segundos (venoso; SVS/AVF 2011). */ reflujo?: number;
@@ -40,6 +40,7 @@ export const ETAPAS_MAPA: readonly EtapaMapa[] = [
   { k: 'ms-vp', t: 'Venoso profundo', region: 'ms', sistema: 'venoso' },
   { k: 'ms-vs', t: 'Venoso superficial', region: 'ms', sistema: 'venoso' },
   { k: 'ms-a', t: 'Arterial', region: 'ms', sistema: 'arterial' },
+  { k: 'ms-fav', t: 'Fístula', region: 'ms', sistema: null, medidas: true, fistula: true },
   { k: 'ab-ao', t: 'Aorta y ramas viscerales', region: 'abdomen', sistema: 'arterial' },
   { k: 'ab-ren', t: 'Arterias renales', region: 'abdomen', sistema: 'arterial' },
   { k: 'ab-il', t: 'Ilíacas', region: 'abdomen', sistema: 'arterial' },

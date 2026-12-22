@@ -4,6 +4,7 @@ import type { TextosInforme } from './informe.js';
 import { estenosisCarotida, estenosisPeriferica, flujoVertebral, gimCarotida, indiceTobilloBrazo, perforantePatologica, reflujoPatologico, type PropuestaMapa } from './mapa-calculos.js';
 import { regionMapa, segmentoMapa, type LadoMapa, type RegionMapa, type SegmentoMapa } from './mapa-catalogo.js';
 import { recorridoMapa, type DatosMapa, type HallazgoMapa } from './mapa-datos.js';
+import { ESTADO_PUNTO_FAV, PUNTOS_FAV, accesoFav, puntoFav } from './mapa-fistula.js';
 import type { UnidadPacs } from './unidades.js';
 
 /**
@@ -113,6 +114,8 @@ export function resumenDeLado(d: DatosMapa, lado: LadoMapa): string[] {
   const r = itbDeLado(d, lado), g = gimCarotida(d.gim?.[lado]);
   if (r && r.grado !== 'normal') xs.push(r.texto);
   if (g && g.grado !== 'normal') xs.push(`${g.texto} (${numDo(g.mm)} mm)`);
+  const a = d.fistula ? accesoFav(d.fav?.[lado]) : null;
+  if (a) xs.push(`Mapeo para fístula: ${a.texto.charAt(0).toLowerCase()}${a.texto.slice(1)}`);
   return xs;
 }
 
@@ -141,9 +144,33 @@ export function filasMapa(d: DatosMapa): FilaMapa[] {
   return filas;
 }
 
+/** map-4 · el mapeo para fístula de un lado: los puntos medidos como campos, hiperemia, Allen y el acceso propuesto. */
+function bloqueFav(d: DatosMapa, lado: 'D' | 'I', titulo: string, m: Medidas): string[] {
+  const l = d.fav?.[lado], nom = nombreLado(d.region, lado).toLowerCase();
+  const medidos = PUNTOS_FAV.filter((pt) => puntoFav(pt.k, l?.puntos?.[pt.k]) !== 'sin_medir');
+  if (!l || !medidos.length) return [];
+  const mmC = (v: number, et: string) => m.campo(v, 'mm', et, ['mm', 'cm']);
+  const li = medidos.map((pt) => {
+    const x = l.puntos[pt.k]!, ps: string[] = [];
+    if (x.d != null) ps.push(`diámetro ${mmC(x.d, `${pt.t} · diámetro`)}`);
+    if (x.dt != null) ps.push(`con torniquete ${mmC(x.dt, `${pt.t} · con torniquete`)}`);
+    if (x.prof != null) ps.push(`a ${mmC(x.prof, `${pt.t} · profundidad`)} de la piel`);
+    return `<li><strong>${escaparHtml(pt.t)}</strong>: ${ps.join(', ')} (${ESTADO_PUNTO_FAV[puntoFav(pt.k, x)].toLowerCase()}).</li>`;
+  });
+  const dom = d.dominante ? (d.dominante === lado ? ' (brazo dominante)' : ' (brazo no dominante)') : '';
+  const out = [`<p><em>${escaparHtml(titulo)}${dom}:</em></p><ul>${li.join('')}</ul>`];
+  const extra: string[] = [];
+  if (l.hiperemia) extra.push(l.hiperemia === 'si' ? 'hiperemia reactiva de la radial presente' : 'sin hiperemia reactiva de la radial');
+  if (l.allen) extra.push(`prueba de Allen ${l.allen}`);
+  if (extra.length) out.push(`<p>${escaparHtml(extra.join('; ').replace(/^./, (c) => c.toUpperCase()))}.</p>`);
+  const a = accesoFav(l);
+  if (a) out.push(`<p><strong>Acceso propuesto en el ${escaparHtml(nom.replace('miembro superior ', 'brazo '))}:</strong> ${escaparHtml(a.texto)}.</p>`);
+  return out;
+}
+
 /** Los dos bloques «Mapa vascular»: hallazgos (por lado y etapa) e impresión (la conclusión de cada lado o un resumen). */
 export function informeDeMapa(d: DatosMapa): { hallazgos: string; conclusion: string } {
-  const m = new Medidas('mv'), pasos = recorridoMapa(d.region, d.sistemas), porLado = !!regionMapa(d.region)?.porLado;
+  const m = new Medidas('mv'), pasos = recorridoMapa(d.region, d.sistemas, !!d.fistula), porLado = !!regionMapa(d.region)?.porLado;
   const lados = [...new Set(pasos.map((p) => p.lado))];
   const h: string[] = [`<h3>${TITULO_MAPA}</h3>`], c: string[] = [`<h3>${TITULO_MAPA}</h3>`];
   for (const lado of lados) {
@@ -154,6 +181,7 @@ export function informeDeMapa(d: DatosMapa): { hallazgos: string; conclusion: st
         if (r) h.push(`<p><em>${escaparHtml(p.t)}:</em> ${escaparHtml(r.texto)}.</p>`);
         continue;
       }
+      if (p.etapa.endsWith('-fav')) { if (lado !== 'U') h.push(...bloqueFav(d, lado, p.t, m)); continue; }
       if (p.etapa.endsWith('-gim')) {
         const g = lado === 'U' ? null : gimCarotida(d.gim?.[lado]);
         if (g) h.push(`<p><em>${escaparHtml(p.t)}</em> de la carótida común: ${m.campo(g.mm, 'mm', `GIM · ${nombreLado(d.region, lado)}`, ['mm', 'cm'])}, ${escaparHtml(g.texto.charAt(0).toLowerCase() + g.texto.slice(1))}.</p>`);
