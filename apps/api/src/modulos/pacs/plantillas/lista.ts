@@ -17,14 +17,20 @@ export const modalidadOk = (m: unknown) => { const x = s(m).trim().toUpperCase()
 export async function listaPlantillas(q: Quien): Promise<DatosPlantillasPacs> {
   exigir(puede(q, P), 'No tienes permiso para administrar plantillas.');
   const [pl, cats, tc] = await Promise.all([
-    sel<F>(`SELECT id::int, nombre, modalidad, coalesce(tipo_estudio, '') AS tipo, coalesce(clasificacion, 'normal') AS cl, coalesce(activa, true) AS act, coalesce(orden, 0)::int AS orden,
-        to_char(coalesce(actualizado_en, creado_en), 'YYYY-MM-DD HH24:MI:SS') AS a, tecnica_base, hallazgos_base, conclusion_base, recomendaciones_base
-      FROM pacs.plantillas_informe WHERE deleted_at IS NULL ORDER BY modalidad, orden NULLS LAST, tipo_estudio, nombre`),
+    sel<F>(`SELECT p.id::int, p.nombre, p.modalidad, coalesce(p.tipo_estudio, '') AS tipo, coalesce(p.clasificacion, 'normal') AS cl, coalesce(p.activa, true) AS act,
+        coalesce(p.orden, 0)::int AS orden, p.pareja_id::int AS par, to_char(coalesce(p.actualizado_en, p.creado_en), 'YYYY-MM-DD HH24:MI:SS') AS a,
+        p.tecnica_base, p.hallazgos_base, p.conclusion_base, p.recomendaciones_base, coalesce(u.n, 0)::int AS usos, coalesce(u.f, 0)::int AS firm, u.ult
+      FROM pacs.plantillas_informe p
+      LEFT JOIN (SELECT plantilla_id, count(*) AS n, count(*) FILTER (WHERE estado_informe = 'final') AS f,
+          to_char(max(coalesce(actualizado_en, creado_en)), 'YYYY-MM-DD HH24:MI:SS') AS ult
+        FROM pacs.informes WHERE deleted_at IS NULL AND plantilla_id IS NOT NULL GROUP BY plantilla_id) u ON u.plantilla_id = p.id
+      WHERE p.deleted_at IS NULL ORDER BY p.modalidad, p.orden NULLS LAST, p.tipo_estudio, p.nombre`),
     sel<F>(`SELECT id::int, modalidad, nombre, coalesce(color, '#0891b2') AS color FROM pacs.plantillas_categorias WHERE deleted_at IS NULL ORDER BY nombre`),
     sel<F>(`SELECT modalidad, tipo_estudio, categoria_id::int AS c FROM pacs.tipo_categoria WHERE deleted_at IS NULL AND categoria_id IS NOT NULL`),
   ]);
   const plantillas: PlantillaAdminPacs[] = pl.map((r) => ({ id: Number(r.id), nombre: s(r.nombre), modalidad: s(r.modalidad), tipo: s(r.tipo),
     clasificacion: r.cl === 'patologica' ? 'patologica' : 'normal', activa: !!r.act, orden: Number(r.orden), actualizado: (r.a as string) ?? null,
+    pareja: r.par ? Number(r.par) : null, usos: Number(r.usos), firmados: Number(r.firm), ultimoUso: (r.ult as string) ?? null,
     tecnica: htmlSeguro(r.tecnica_base), hallazgos: htmlSeguro(r.hallazgos_base), conclusion: htmlSeguro(r.conclusion_base), recomendaciones: htmlSeguro(r.recomendaciones_base) }));
   const tipoCat: DatosPlantillasPacs['tipoCat'] = {};
   for (const r of tc) (tipoCat[s(r.modalidad)] ??= {})[s(r.tipo_estudio)] = Number(r.c);

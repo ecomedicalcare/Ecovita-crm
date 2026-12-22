@@ -73,7 +73,7 @@ function Cuerpo({ e, d, op, recargar }: { e: EstudioPacs; d: DatosInformePacs; o
         : !p.informar && <Aviso tono="info" icono="eye">Solo lectura: no tienes permiso para informar estudios.</Aviso>}
       <div className="grid items-start gap-6 rejilla-estudio">
         <div className="grid min-w-0 gap-6">
-          {!ro && <Plantillas estudioId={e.id} firmante={s.firmante} lista={d.plantillas} deModalidad={d.deModalidad} modalidad={e.modalidad} tipo={e.tipo} puedeEditar={p.editar} editores={s.editores} textos={s.textos}
+          {!ro && <Plantillas estudioId={e.id} firmante={s.firmante} aplicada={s.plantilla} lista={d.plantillas} deModalidad={d.deModalidad} modalidad={e.modalidad} tipo={e.tipo} puedeEditar={p.editar} editores={s.editores} textos={s.textos}
             alAplicar={s.aplicarPlantilla} recargar={recargar} />}
           {!ro && <AsistenteIa estudioId={e.id} editores={s.editores} textos={s.textos} alCambiar={s.marcar} />}
           <section className={SECCION} aria-label="Informe">

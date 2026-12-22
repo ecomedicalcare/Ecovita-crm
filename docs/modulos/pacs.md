@@ -392,3 +392,20 @@ Pestañas `PestanasGoo`, tabla `.ck-lista` + `.ck-filas`, pulso `ck-pulse`, moda
   obligatorias (Hallazgos, Impresión) siguen sin poder firmarse vacías. Al firmar, los campos pasan a texto (inf-1).
 - shared: `pacs/frases.ts` (`fraseSchema`, `frasesPara`, `consultaBarra`) y `pacs/aviso.ts` (`avisoFirma`).
 - Pruebas: `pacs-frases.test.ts` (3), `pacs-aviso.test.ts` (2) y `e2e/flujos/28-pacs-frases.spec.ts`.
+- Carlos aprobó cómo se ve (22-dic-2026, «Apruebo como se ve»).
+
+## inf-3b · Variantes ligadas, versiones y uso de las plantillas (Carlos, 22-dic-2026)
+
+- **Variante ligada** (`pareja_id`, migración 134): en el editor, «Variante patológica ligada» (o normal) elige una
+  plantilla de la misma modalidad y la otra clasificación (primero las del mismo tipo). Se liga en los dos sentidos y
+  cambiar la clasificación la suelta. En el informe, con una plantilla aplicada que tiene pareja, «Pasar a patológica /
+  normal» cambia el texto por el de la variante y **conserva lo llenado** en los campos (mismo id, o mismo nombre y tipo;
+  lo que no cabe —otra unidad, una opción que no existe— queda como en la variante).
+- **Versiones** (`pacs.plantillas_versiones`): antes de cada cambio de texto, nombre o clasificación se guarda cómo
+  estaba, con quién y cuándo. «Versiones» en el editor las lista; «Ver» abre el documento con datos ficticios y
+  «Restaurar» vuelve a esa versión guardando antes la actual (nada se pierde). Bitácora `pacs_plantilla_restaurar`.
+- **Uso**: cuántos informes aplicaron la plantilla, cuántos ya firmados y la última vez (de `pacs.informes.plantilla_id`).
+  Sale en la cabecera del editor, en las tarjetas y en la tabla («12 usos · variante ligada»).
+- Duplicar, activar/desactivar y la vista previa con datos ficticios ya existían.
+- shared: `conservarCampos` (`pacs/variantes.ts`), `VersionPlantillaPacs`, `pareja`, `usos`, `firmados`, `ultimoUso`.
+- Pruebas: `pacs-variantes.test.ts` (3) y `e2e/flujos/29-pacs-plantillas-variantes.spec.ts`.

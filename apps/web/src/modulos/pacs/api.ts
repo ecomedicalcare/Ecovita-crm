@@ -1,4 +1,4 @@
-import type { FrasePacs, GuardarFrasePacs, DatosPlantillasPacs, DatosInformePacs, FirmaMedicoEval, GuardarInformePacs, RespGuardarInformePacs, ActividadPacs, EstadisticasPacs, EstudioPacs, FiltrosPacs, LineaPacs, OpcionesPacs, PacienteBuscaPacs, PaginaPacs, PulsoPacs } from '@ecovita/shared';
+import type { VersionPlantillaPacs, FrasePacs, GuardarFrasePacs, DatosPlantillasPacs, DatosInformePacs, FirmaMedicoEval, GuardarInformePacs, RespGuardarInformePacs, ActividadPacs, EstadisticasPacs, EstudioPacs, FiltrosPacs, LineaPacs, OpcionesPacs, PacienteBuscaPacs, PaginaPacs, PulsoPacs } from '@ecovita/shared';
 import { api } from '@/lib/api';
 import { invalidar } from '@/lib/consulta';
 
@@ -30,6 +30,9 @@ export const firmaMedico = (id: number) => api<FirmaMedicoEval>(`${B}firma?id=${
 export const guardarInforme = (d: GuardarInformePacs) => api<RespGuardarInformePacs>(`${B}guardar_informe`, { method: 'POST', body: JSON.stringify(d) });
 export const CLAVE_PLANTILLAS = `${B}plantillas`;
 export const plantillas = () => api<DatosPlantillasPacs>(CLAVE_PLANTILLAS, { cache: 'no-store' });
+/** inf-3b: versiones de una plantilla y «Restaurar». */
+export const versionesPlantilla = (id: number) => api<{ versiones: VersionPlantillaPacs[] }>(`${B}plantilla_versiones?id=${id}`, { cache: 'no-store' });
+export const restaurarPlantilla = (id: number, version: number) => enviar<{ ok: boolean; msg: string }>('restaurar_plantilla', { plantilla_id: id, version_id: version });
 /** inf-4: frases rápidas «/» del informe. */
 export const CLAVE_FRASES = `${B}frases`;
 export const frases = () => api<FrasePacs[]>(CLAVE_FRASES);
