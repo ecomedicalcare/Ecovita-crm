@@ -18,6 +18,8 @@ type Props = {
 const num = (v: string, min: number, max: number) => (v === '' ? undefined : Math.min(max, Math.max(min, Number(v))));
 /** Rótulo visible sobre un Alternar (su etiqueta es solo para lectores de pantalla). */
 const rotulo = (t: string, x: React.ReactNode) => <div className="flex min-w-0 flex-col gap-2"><span aria-hidden="true" className="text-sm font-medium">{t}</span>{x}</div>;
+/** 1.41 → «1,4» (la coma decimal de los textos de la pantalla). */
+const razon = (r: number) => (Math.round(r * 10) / 10).toString().replace('.', ',');
 const RELLENO = [['sup', 'Arriba'], ['inf', 'Abajo'], ['izq', 'Izquierda'], ['der', 'Derecha']] as const;
 
 export function EstiloPieza({ piezas, pieza, onPieza, estilo, onCambio, hoja }: Props) {
@@ -42,19 +44,19 @@ export function EstiloPieza({ piezas, pieza, onPieza, estilo, onCambio, hoja }: 
         <ColorPapel etiqueta="Color de los títulos" valor={e.colorTitulo} onCambiar={(v) => poner({ colorTitulo: v })} muestras={MUESTRAS_TINTA} />
         {avisos.length > 0 && (
           <Aviso tono="aviso" titulo="Poco contraste">
-            {avisos.map((a) => `La ${a.que === 'letra' ? 'letra' : 'letra de los títulos'} queda a ${a.ratio.toLocaleString('es-DO')}:1 con el fondo`).join('; ')}. Se pide 4,5:1 como mínimo: la hoja también se imprime en blanco y negro.
+            {avisos.map((a) => `${a.que === 'letra' ? 'la letra' : 'los títulos'} a ${razon(a.ratio)}:1`).join(' y ').replace(/^l/, 'L')} con el fondo. Se pide 4,5:1 como mínimo: la hoja también se imprime en blanco y negro.
           </Aviso>
         )}
       </div>
 
       <fieldset className="m-0 flex min-w-0 flex-col gap-4 border-0 p-0">
         <legend className="mb-2 p-0 text-sm font-semibold">Borde y esquinas</legend>
-        {rotulo('Borde', <Alternar etiqueta="Borde" valor={e.borde?.tipo ?? 'ninguno'} onCambiar={(v) => poner({ borde: v === 'ninguno' ? undefined : { grosor: e.borde?.grosor ?? 0.3, color: e.borde?.color ?? '#94a3b8', tipo: v as 'fino' | 'doble' } })}
+        {rotulo('Borde', <Alternar etiqueta="Borde" valor={e.borde?.tipo ?? 'ninguno'} onCambiar={(v) => poner({ borde: v === 'ninguno' ? undefined : { grosor: e.borde?.grosor ?? 0.3, color: e.borde?.color ?? '#334155', tipo: v as 'fino' | 'doble' } })}
           opciones={[{ valor: 'ninguno', etiqueta: 'Sin borde' }, { valor: 'fino', etiqueta: 'Fino' }, { valor: 'doble', etiqueta: 'Doble' }]} />)}
         {e.borde && <>
           <Campo etiqueta="Grosor del borde (mm)" type="number" inputMode="decimal" min={0.2} max={2} step={0.1} value={e.borde.grosor}
             onChange={(x) => poner({ borde: { ...e.borde!, grosor: num(x.target.value, 0.2, 2) ?? 0.3 } })} />
-          <ColorPapel etiqueta="Color del borde" valor={e.borde.color} onCambiar={(v) => poner({ borde: { ...e.borde!, color: v ?? '#94a3b8' } })} muestras={MUESTRAS_TINTA} />
+          <ColorPapel etiqueta="Color del borde" valor={e.borde.color} onCambiar={(v) => poner({ borde: { ...e.borde!, color: v ?? '#334155' } })} muestras={MUESTRAS_TINTA} siempre={false} />
         </>}
         <Campo etiqueta="Radio de las esquinas (mm)" type="number" inputMode="decimal" min={0} max={6} step={0.5} value={e.radio ?? ''}
           onChange={(x) => poner({ radio: num(x.target.value, 0, 6) })} />
@@ -80,7 +82,7 @@ export function EstiloPieza({ piezas, pieza, onPieza, estilo, onCambio, hoja }: 
         {e.franja && <>
           <Campo etiqueta="Grosor de la franja (mm)" type="number" inputMode="decimal" min={0.5} max={4} step={0.5} value={e.franja.grosor}
             onChange={(x) => poner({ franja: { ...e.franja!, grosor: num(x.target.value, 0.5, 4) ?? 1.5 } })} />
-          <ColorPapel etiqueta="Color de la franja" valor={e.franja.color} onCambiar={(v) => poner({ franja: { ...e.franja!, color: v ?? '#0e7490' } })} muestras={MUESTRAS_TINTA} />
+          <ColorPapel etiqueta="Color de la franja" valor={e.franja.color} onCambiar={(v) => poner({ franja: { ...e.franja!, color: v ?? '#0e7490' } })} muestras={MUESTRAS_TINTA} siempre={false} />
         </>}
       </fieldset>
 

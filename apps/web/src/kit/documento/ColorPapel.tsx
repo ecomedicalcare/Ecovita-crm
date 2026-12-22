@@ -10,16 +10,17 @@ export const MUESTRAS_TINTA: [string, string][] = [['Negro', '#0f172a'], ['Gris 
 
 const MUESTRA = 'size-10 shrink-0 rounded-full border border-border outline-none focus-visible:ring-2 focus-visible:ring-ring pointer-coarse:size-12';
 
-export function ColorPapel({ etiqueta, valor, onCambiar, muestras }: { etiqueta: string; valor?: string; onCambiar: (v: string | undefined) => void; muestras: [string, string][] }) {
+/** `siempre`: ofrece «De siempre» (sin color propio). El borde y la franja siempre llevan un color: no lo ofrecen. */
+export function ColorPapel({ etiqueta, valor, onCambiar, muestras, siempre = true }: { etiqueta: string; valor?: string; onCambiar: (v: string | undefined) => void; muestras: [string, string][]; siempre?: boolean }) {
   const id = useId(), propio = !!valor && !muestras.some(([, v]) => v === valor);
   return (
     <fieldset className="m-0 flex min-w-0 flex-col gap-2 border-0 p-0">
       <legend className="mb-2 p-0 text-sm font-medium">{etiqueta}</legend>
       <div className="flex flex-wrap items-center gap-2">
-        <button type="button" aria-pressed={!valor} onClick={() => onCambiar(undefined)}
+        {siempre && <button type="button" aria-pressed={!valor} onClick={() => onCambiar(undefined)}
           className={cn('h-10 rounded-full border border-border px-4 text-sm outline-none focus-visible:ring-2 focus-visible:ring-ring pointer-coarse:h-12', !valor && 'border-primary bg-primary/10 font-medium')}>
           De siempre
-        </button>
+        </button>}
         {muestras.map(([txt, v]) => (
           // Las muestras son el color de impreso que se elige: por eso llevan su color real
           <button key={v} type="button" title={txt} aria-label={`${etiqueta}: ${txt}`} aria-pressed={valor === v} onClick={() => onCambiar(v)}
