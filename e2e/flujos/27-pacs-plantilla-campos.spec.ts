@@ -41,8 +41,10 @@ test('inf-3: constructor de campos en la plantilla y llenado en el informe', asy
 
   await page.getByRole('button', { name: 'Guardar plantilla' }).click();
   await expect(page).toHaveURL(/\/pacs\/plantillas/, { timeout: 15_000 });
-  const pl = (await s.leer<{ plantillas: { id: number; tipo: string; hallazgos: string }[] }>('pacs/plantillas')).plantillas.find((p) => p.tipo === tipo);
-  expect(pl?.hallazgos).toContain('data-campo');
+  // La URL de «nueva» ya coincide con /pacs/plantillas: se espera a que la API tenga la plantilla guardada.
+  const buscar = async () => (await s.leer<{ plantillas: { id: number; tipo: string; hallazgos: string }[] }>('pacs/plantillas')).plantillas.find((p) => p.tipo === tipo);
+  await expect.poll(async () => (await buscar())?.hallazgos ?? '', { timeout: 15_000 }).toContain('data-campo');
+  const pl = await buscar();
   expect(pl?.hallazgos).toContain('&quot;r&quot;:{&quot;min&quot;:9,&quot;max&quot;:12');
 
   // En el informe: aplicar la plantilla y llenar el campo con Tab
