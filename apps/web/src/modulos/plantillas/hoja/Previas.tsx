@@ -1,5 +1,5 @@
 import { Suspense, lazy, useEffect, useMemo, useState } from 'react';
-import type { DatosPlantillasIm, PlantillaDoc } from '@ecovita/shared';
+import type { DatosPlantillasIm, PiezaSistema, PlantillaDoc } from '@ecovita/shared';
 import { incrustar } from '../../docmed/pdf/bytes';
 import { alPapel, marcas, opcionesReceta } from '../../docmed/diseno/receta';
 import type { TipoHoja } from './tipos';
@@ -14,13 +14,16 @@ const VistaPrevia = lazy(() => import('@/kit/documento/VistaPrevia').then((m) =>
 const VistaPreviaHtml = lazy(() => import('@/kit/documento/VistaPreviaHtml').then((m) => ({ default: m.VistaPreviaHtml })));
 export const ESPERA = <div className="eco-esqueleto" aria-busy="true"><i /><i /><i /></div>;
 
-function PreviaReceta({ d, pl }: { d: DatosPlantillasIm; pl: PlantillaDoc }) {
+/** pl-pacs1: la pieza elegida y cómo avisar que se tocó otra en la vista previa. */
+export type Elegir = { pieza?: PiezaSistema; onPieza?: (p: PiezaSistema) => void };
+
+function PreviaReceta({ d, pl, pieza, onPieza }: { d: DatosPlantillasIm; pl: PlantillaDoc } & Elegir) {
   const ej = d.muestraReceta, formato = ej.cfg.formato;
   const o = useMemo(() => opcionesReceta(ej, 'marca'), [ej]);
   const extra = useMemo(() => ({ piezas: o.piezas, css: o.css, aviso: o.aviso }), [o]);
   const enPapel = useMemo(() => alPapel(pl, formato), [pl, formato]);
   const preparar = useMemo(() => (h: string) => incrustar(marcas(h, ej)), [ej]);
-  return <VistaPrevia plantilla={enPapel} datos={o.datos as Record<string, string>} imagenes={o.imagenes} extra={extra} preparar={preparar} titulo="Vista previa de la receta" />;
+  return <VistaPrevia plantilla={enPapel} datos={o.datos as Record<string, string>} imagenes={o.imagenes} extra={extra} preparar={preparar} titulo="Vista previa de la receta" pieza={pieza} onPieza={onPieza} />;
 }
 
 type Armar = (pl: PlantillaDoc) => string;
@@ -45,7 +48,7 @@ async function cargar(tipo: Exclude<TipoHoja, 'receta'>): Promise<{ armar: Armar
 
 const NOMBRE = { informe_pacs: 'informe de PACS', evaluacion: 'evaluación médica', medicolegal: 'documento médico-legal' } as const;
 
-function PreviaDoc({ tipo, pl }: { tipo: Exclude<TipoHoja, 'receta'>; pl: PlantillaDoc }) {
+function PreviaDoc({ tipo, pl, pieza, onPieza }: { tipo: Exclude<TipoHoja, 'receta'>; pl: PlantillaDoc } & Elegir) {
   const [m, setM] = useState<Awaited<ReturnType<typeof cargar>> | string | null>(null);
   useEffect(() => {
     let vivo = true;
@@ -56,13 +59,13 @@ function PreviaDoc({ tipo, pl }: { tipo: Exclude<TipoHoja, 'receta'>; pl: Planti
   const html = useMemo(() => (m && typeof m !== 'string' ? m.armar(pl) : ''), [m, pl]);
   if (typeof m === 'string') return <p className="m-0 text-sm text-destructive" role="alert">{m}</p>;
   if (!m) return ESPERA;
-  return <VistaPreviaHtml html={html} repartir={m.repartir} titulo={`Vista previa: ${NOMBRE[tipo]}`} />;
+  return <VistaPreviaHtml html={html} repartir={m.repartir} titulo={`Vista previa: ${NOMBRE[tipo]}`} pieza={pieza} onPieza={onPieza} />;
 }
 
-export function Previa({ tipo, pl, d }: { tipo: TipoHoja; pl: PlantillaDoc; d: DatosPlantillasIm | null }) {
+export function Previa({ tipo, pl, d, pieza, onPieza }: { tipo: TipoHoja; pl: PlantillaDoc; d: DatosPlantillasIm | null } & Elegir) {
   return (
     <Suspense fallback={ESPERA}>
-      {tipo === 'receta' ? (d ? <PreviaReceta d={d} pl={pl} /> : ESPERA) : <PreviaDoc tipo={tipo} pl={pl} />}
+      {tipo === 'receta' ? (d ? <PreviaReceta d={d} pl={pl} pieza={pieza} onPieza={onPieza} /> : ESPERA) : <PreviaDoc tipo={tipo} pl={pl} pieza={pieza} onPieza={onPieza} />}
     </Suspense>
   );
 }

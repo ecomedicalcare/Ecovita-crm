@@ -1,19 +1,25 @@
 import { useDeferredValue, useEffect, useRef, useState } from 'react';
+import type { PiezaSistema } from '@ecovita/shared';
+import { conectarPiezas } from './piezasPrevia';
 
 /**
  * doc-4a: vista previa en vivo de un documento que se reparte en hojas dentro de su propio marco (informe de PACS,
  * evaluación médica). El marco va aislado (sandbox sin scripts: solo el mismo origen, para repartir las hojas desde
  * aquí) y se encoge para caber en el ancho disponible, sin ensanchar la página. Es lo mismo que sale en el PDF.
  */
-export function VistaPreviaHtml({ html, repartir, titulo = 'Vista previa del documento' }: {
+export function VistaPreviaHtml({ html, repartir, titulo = 'Vista previa del documento', pieza, onPieza }: {
   html: string; titulo?: string;
   /** Reparte el documento en hojas (la misma función que usa el PDF). */
   repartir: (doc: Document) => void | Promise<void>;
+  /** pl-pacs1: tocar una pieza la elige; la elegida se marca. */
+  pieza?: PiezaSistema; onPieza?: (p: PiezaSistema) => void;
 }) {
   const fuente = useDeferredValue(html);
   const marco = useRef<HTMLIFrameElement>(null), caja = useRef<HTMLDivElement>(null);
   const [medida, setMedida] = useState<{ w: number; h: number; hojas: number } | null>(null);
   const [ancho, setAncho] = useState(0);
+  const aviso = useRef(onPieza), elegida = useRef(pieza);
+  useEffect(() => { aviso.current = onPieza; elegida.current = pieza; if (onPieza) conectarPiezas(marco.current?.contentDocument, pieza, onPieza); }, [pieza, onPieza, medida]);
   useEffect(() => {
     const el = caja.current;
     if (!el) return;
@@ -34,6 +40,7 @@ export function VistaPreviaHtml({ html, repartir, titulo = 'Vista previa del doc
       const b = d.documentElement, hojas = [...d.querySelectorAll<HTMLElement>('.hoja')];
       const w = Math.max(b.scrollWidth, ...hojas.map((h) => Math.ceil(h.getBoundingClientRect().right) + 14));
       setMedida({ w, h: b.scrollHeight, hojas: hojas.length });
+      if (aviso.current) conectarPiezas(d, elegida.current, aviso.current);
     };
     const t = window.setTimeout(() => { f.addEventListener('load', () => void listo(), { once: true }); f.srcdoc = fuente.replace('</style>', '.bar{display:none!important}html,body{overflow:hidden}</style>'); }, 250);
     return () => { vivo = false; window.clearTimeout(t); };

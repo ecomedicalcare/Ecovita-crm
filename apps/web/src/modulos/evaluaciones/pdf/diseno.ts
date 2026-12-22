@@ -42,7 +42,10 @@ export function zonasDiseno(pl: PlantillaDoc, o: OpcionesDibujo): Zonas {
     const unico = b.children.length === 1 ? b.firstElementChild : null;
     if (!unico?.classList.contains('doc-sis') || unico.classList.contains('doc-sis--vacia')) return b.outerHTML;
     // pl-pacs1: la pieza con estilo conserva su caja (cada parte de un texto largo lleva la suya y se reparte igual)
-    return unico.classList.contains('doc-est') ? unico.outerHTML : unico.innerHTML;
+    if (unico.classList.contains('doc-est')) return unico.outerHTML;
+    // En la vista previa cada parte suelta dice de qué pieza es, para elegirla tocándola (pl-pacs1)
+    if (o.vacio === 'marca') { const p = unico.className.match(/doc-sis--([a-z]+)/)?.[1]; if (p) [...unico.children].forEach((h) => h.setAttribute('data-pieza', p)); }
+    return unico.innerHTML;
   }).join('\n');
   return { enc: doc.querySelector('.doc-enc')?.innerHTML ?? '', cuerpo, pie: doc.querySelector('.doc-pie')?.innerHTML ?? '', css: cssDiseno(pl) };
 }

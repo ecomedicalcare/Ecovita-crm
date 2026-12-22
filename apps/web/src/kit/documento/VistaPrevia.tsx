@@ -1,5 +1,6 @@
 import { useDeferredValue, useEffect, useMemo, useRef, useState } from 'react';
-import { dibujarDocumento, type Dibujo, type ImagenesDoc, type OpcionesDibujo, type PlantillaDoc } from '@ecovita/shared';
+import { dibujarDocumento, type Dibujo, type ImagenesDoc, type OpcionesDibujo, type PiezaSistema, type PlantillaDoc } from '@ecovita/shared';
+import { conectarPiezas } from './piezasPrevia';
 import { paginarDocumento } from './paginar';
 
 /**
@@ -11,10 +12,12 @@ const PX_MM = 96 / 25.4;
 const MARGEN_MM = 6; // el margen alrededor de cada hoja que pone el dibujante
 type Extra = Pick<OpcionesDibujo, 'piezas' | 'css' | 'aviso'>;
 
-export function VistaPrevia({ plantilla, datos, imagenes, extra, preparar, titulo = 'Vista previa del documento' }: {
+export function VistaPrevia({ plantilla, datos, imagenes, extra, preparar, titulo = 'Vista previa del documento', pieza, onPieza }: {
   plantilla: PlantillaDoc; datos: Record<string, string>; imagenes?: ImagenesDoc; extra?: Extra; titulo?: string;
   /** Cambia el HTML antes de mostrarlo (p. ej. incrustar las imágenes: el marco aislado no manda la sesión). */
   preparar?: (html: string) => Promise<string>;
+  /** pl-pacs1: tocar una pieza la elige (solo entonces el marco comparte origen; sigue sin scripts). */
+  pieza?: PiezaSistema; onPieza?: (p: PiezaSistema) => void;
 }) {
   const pl = useDeferredValue(plantilla);
   const o = useMemo<OpcionesDibujo>(() => ({ datos, imagenes, vacio: 'marca', titulo, ...extra }), [datos, imagenes, titulo, extra]);
@@ -33,7 +36,9 @@ export function VistaPrevia({ plantilla, datos, imagenes, extra, preparar, titul
     else void preparar(d.html).then((h) => { if (vivo) setHtml(h); });
     return () => { vivo = false; };
   }, [d.html, preparar]);
-  const caja = useRef<HTMLDivElement>(null);
+  const caja = useRef<HTMLDivElement>(null), marco = useRef<HTMLIFrameElement>(null);
+  const conectar = () => { if (onPieza) conectarPiezas(marco.current?.contentDocument, pieza, onPieza); };
+  useEffect(conectar, [pieza, onPieza]); // eslint-disable-line react-hooks/exhaustive-deps
   const [ancho, setAncho] = useState(0);
   useEffect(() => {
     const el = caja.current;
@@ -48,7 +53,7 @@ export function VistaPrevia({ plantilla, datos, imagenes, extra, preparar, titul
   return (
     <div ref={caja} className="w-full min-w-0 overflow-hidden rounded-md bg-muted" style={{ height: k ? altoPx * k : 240 }}>
       {k > 0 && (
-        <iframe title={titulo} sandbox="" srcDoc={html} data-hojas={d.hojas} data-listo={paginado ? '1' : '0'} className="block origin-top-left border-0"
+        <iframe ref={marco} onLoad={conectar} title={titulo} sandbox={onPieza ? 'allow-same-origin' : ''} srcDoc={html} data-hojas={d.hojas} data-listo={paginado ? '1' : '0'} className="block origin-top-left border-0"
           style={{ width: anchoPx, height: altoPx, transform: `scale(${k})` }} />
       )}
     </div>
