@@ -49,7 +49,7 @@ export function ModalAviso({ estudioId, paciente, onCerrar, alAvisar }: P) {
         : !c ? <div className="grid gap-4" aria-busy="true"><Skeleton className="h-16" /><Skeleton className="h-24" /></div>
         : !crit ? <Aviso tono="info">Este estudio no tiene hallazgos críticos.</Aviso>
         : ya ? <Aviso tono="ok" icono="circle-check" titulo="Ya se registró el aviso">Avisado a {crit.avisado!.a} por {MEDIOS_CRITICO[crit.avisado!.medio].toLowerCase()}.</Aviso>
-        : <>
+        : <div className="grid gap-6">
           <Aviso tono="peligro" icono="triangle-alert" titulo="Hallazgo crítico">{crit.hallazgo}</Aviso>
           <section className="grid gap-4" aria-label="Contactar al médico">
             <h3 className="m-0 text-sm font-semibold">1. Contactar al médico</h3>
@@ -72,7 +72,7 @@ export function ModalAviso({ estudioId, paciente, onCerrar, alAvisar }: P) {
             <CampoArea etiqueta="Nota (opcional)" value={nota} maxLength={500} rows={2} onChange={(e) => setNota(e.target.value)} placeholder="Ej.: confirmó que verá al paciente hoy" />
             {falla && <p role="alert" className="m-0 text-sm font-semibold text-destructive-texto">{falla}</p>}
           </section>
-        </>}
+        </div>}
     </Modal>
   );
 }
