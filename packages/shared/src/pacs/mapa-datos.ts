@@ -6,7 +6,8 @@ import { CONCLUSION_MAPA, ETAPAS_MAPA, REGIONES_MAPA, SEGMENTOS_MAPA, regionMapa
  * Un hallazgo por segmento y lado; lo que no tiene hallazgo se informa como normal.
  */
 export const ESTADOS_VENOSO = ['normal', 'reflujo', 'trombosis_aguda', 'trombosis_cronica', 'recanalizada', 'tratada', 'no_evaluable'] as const;
-export const ESTADOS_ARTERIAL = ['normal', 'placa', 'estenosis', 'oclusion', 'stent', 'injerto', 'aneurisma', 'no_evaluable'] as const;
+/** `flujo_alterado` solo en los vasos que piden el sentido del flujo (vertebral; map-3). */
+export const ESTADOS_ARTERIAL = ['normal', 'placa', 'estenosis', 'oclusion', 'stent', 'injerto', 'aneurisma', 'flujo_alterado', 'no_evaluable'] as const;
 export type EstadoVenoso = (typeof ESTADOS_VENOSO)[number];
 export type EstadoArterial = (typeof ESTADOS_ARTERIAL)[number];
 
@@ -22,6 +23,7 @@ export const hallazgoMapaZ = z.object({
   extension: z.enum(['parcial', 'total']).optional(),
   tratamiento: z.enum(['ablacion', 'cirugia', 'escleroterapia']).optional(),
   vps: medida(800), vps_previa: medida(800), vdf: medida(500),
+  /** VPS de la carótida común del mismo lado, para el cociente ACI/ACC (SRU 2003; map-3). */ vps_acc: medida(800),
   onda: z.enum(['trifasica', 'bifasica', 'monofasica']).optional(),
   placa: z.enum(['calcificada', 'fibrosa', 'mixta', 'blanda', 'ulcerada']).optional(),
   flujo: z.enum(['anterogrado', 'retrogrado', 'bidireccional', 'ausente']).optional(),
@@ -37,6 +39,7 @@ export const datosMapaZ = z.object({
   hallazgos: z.array(hallazgoMapaZ).max(300),
   /** Segmentos que el médico dio por normales («Resto de la etapa normal»), como `seg|lado`. */ normales: z.array(z.string().max(30)).max(300).default([]),
   itb: z.object({ braquialD: presion, braquialI: presion, tpD: presion, pediaD: presion, tpI: presion, pediaI: presion }).partial().optional(),
+  /** Grosor íntima-media de la carótida común en mm, por lado (map-3; opcional). */ gim: z.object({ D: medida(5), I: medida(5) }).partial().optional(),
   conclusion: z.object({ D: corto(2000), I: corto(2000), U: corto(2000) }).partial().default({}),
 }).superRefine((d, ctx) => {
   const ids = new Set<string>();
@@ -48,7 +51,7 @@ export const datosMapaZ = z.object({
     if (!d.sistemas.includes(s.sistema)) ctx.addIssue({ code: 'custom', path: ['hallazgos', i, 'seg'], message: 'El estudio no incluye ese sistema' });
     if (s.par === (h.lado === 'U')) ctx.addIssue({ code: 'custom', path: ['hallazgos', i, 'lado'], message: s.par ? 'Falta el lado' : 'Este vaso es único' });
     const validos: readonly string[] = s.sistema === 'venoso' ? ESTADOS_VENOSO : ESTADOS_ARTERIAL;
-    if (!validos.includes(h.estado)) ctx.addIssue({ code: 'custom', path: ['hallazgos', i, 'estado'], message: 'Hallazgo que no corresponde al vaso' });
+    if (!validos.includes(h.estado) || (h.estado === 'flujo_alterado' && !s.flujo)) ctx.addIssue({ code: 'custom', path: ['hallazgos', i, 'estado'], message: 'Hallazgo que no corresponde al vaso' });
   });
 });
 export type DatosMapa = z.infer<typeof datosMapaZ>;
@@ -66,7 +69,7 @@ export interface PasoMapa { etapa: string; t: string; lado: LadoMapa; segmentos:
 export function recorridoMapa(region: RegionMapa, sistemas: SistemaVaso[]): PasoMapa[] {
   const etapas = ETAPAS_MAPA.filter((e) => e.region === region && (!e.sistema || sistemas.includes(e.sistema)));
   const segs = (etapa: string, par: boolean) => SEGMENTOS_MAPA.filter((s) => s.etapa === etapa && s.par === par).map((s) => s.k);
-  const paso = (e: (typeof etapas)[number], lado: LadoMapa): PasoMapa => ({ etapa: e.k, t: e.t, lado, segmentos: e.k.endsWith('-itb') ? [] : segs(e.k, lado !== 'U'), ...(e.opcional ? { opcional: true } : {}) });
+  const paso = (e: (typeof etapas)[number], lado: LadoMapa): PasoMapa => ({ etapa: e.k, t: e.t, lado, segmentos: e.medidas ? [] : segs(e.k, lado !== 'U'), ...(e.opcional ? { opcional: true } : {}) });
   if (regionMapa(region)?.porLado) {
     return (['D', 'I'] as const).flatMap((lado) => [...etapas.map((e) => paso(e, lado)), { etapa: CONCLUSION_MAPA.k, t: CONCLUSION_MAPA.t, lado, segmentos: [] }]);
   }

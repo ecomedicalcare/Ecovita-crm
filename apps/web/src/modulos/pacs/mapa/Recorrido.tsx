@@ -8,7 +8,7 @@ import { SeccionPacs } from '../comun/Bloques';
 import * as m from './api';
 import { Dibujo, Leyenda, type CapaMapa } from './Dibujo';
 import { Etapas } from './Etapas';
-import { PasoConclusion, PasoItb } from './Especiales';
+import { PasoConclusion, PasoGim, PasoItb } from './Especiales';
 import { Segmentos } from './Segmentos';
 import { useMapa, type EstadoGuardado } from './useMapa';
 
@@ -75,7 +75,7 @@ export function Recorrido({ estudioId, mapa, editable, r, puedeCorregir, recarga
       <div className="grid items-start gap-6 lg:grid-cols-2">
         <SeccionPacs titulo={paso.t} icono="list-checks"
           extra={paso.lado !== 'U' ? <Alternar etiqueta="Lado" valor={paso.lado} onCambiar={(v) => mp.irLado(v as 'D' | 'I')} opciones={[{ valor: 'D', etiqueta: 'Derecho' }, { valor: 'I', etiqueta: 'Izquierdo' }]} /> : undefined}>
-          {conVasos ? <Segmentos mp={mp} /> : paso.etapa.endsWith('-itb') ? <PasoItb mp={mp} /> : <PasoConclusion mp={mp} />}
+          {conVasos ? <Segmentos mp={mp} /> : paso.etapa.endsWith('-itb') ? <PasoItb mp={mp} /> : paso.etapa.endsWith('-gim') ? <PasoGim mp={mp} /> : <PasoConclusion mp={mp} />}
           <div className="flex flex-wrap items-center gap-2">
             {conVasos && editable && <Boton variante="ghost" tamano="sm" icono="check-check" onClick={mp.restoNormal}>Resto de la etapa normal</Boton>}
             <span className="ml-auto flex gap-2">

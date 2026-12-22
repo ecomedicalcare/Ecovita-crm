@@ -8,10 +8,11 @@ import type { Mapa } from './useMapa';
  * map-2a · tarjeta del vaso elegido (maqueta map-0): el estado con un toque, solo las medidas que ese estado pide, y lo
  * que propone el sistema con su criterio. El médico decide: si no está de acuerdo escribe su grado (P0).
  */
-type Num = 'reflujo_s' | 'diametro_mm' | 'altura_cm' | 'vps' | 'vps_previa' | 'vdf';
-const ETQ: Record<Num, string> = { reflujo_s: 'Tiempo de reflujo (s)', diametro_mm: 'Diámetro (mm)', altura_cm: 'Altura desde la planta (cm)', vps: 'VPS (cm/s)', vps_previa: 'VPS previa (cm/s)', vdf: 'VDF (cm/s)' };
+type Num = 'reflujo_s' | 'diametro_mm' | 'altura_cm' | 'vps' | 'vps_previa' | 'vdf' | 'vps_acc';
+const ETQ: Record<Num, string> = { reflujo_s: 'Tiempo de reflujo (s)', diametro_mm: 'Diámetro (mm)', altura_cm: 'Altura desde la planta (cm)', vps: 'VPS (cm/s)', vps_previa: 'VPS previa (cm/s)', vdf: 'VDF (cm/s)', vps_acc: 'VPS carótida común (cm/s)' };
 
-function medidas(h: HallazgoMapa, multiple: boolean, arterial: boolean): Num[] {
+function medidas(h: HallazgoMapa, multiple: boolean, arterial: boolean, carotida: boolean): Num[] {
+  if (carotida && (h.estado === 'estenosis' || h.estado === 'placa')) return ['vps', 'vdf', 'vps_acc']; // SRU 2003 (map-3)
   if (multiple) return ['altura_cm', 'reflujo_s', 'diametro_mm'];
   if (!arterial) return h.estado === 'reflujo' ? ['reflujo_s', 'diametro_mm'] : h.estado === 'trombosis_aguda' || h.estado === 'trombosis_cronica' ? ['diametro_mm'] : [];
   return h.estado === 'estenosis' ? ['vps', 'vps_previa'] : h.estado === 'aneurisma' ? ['diametro_mm'] : h.estado === 'placa' ? ['vps'] : [];
@@ -22,7 +23,7 @@ export function Tarjeta({ mp, seg, lado, hallazgoId }: { mp: Mapa; seg: string; 
   if (!s) return null;
   const h = hallazgoId ? mp.datos.hallazgos.find((x) => x.id === hallazgoId) : mp.hallazgo(seg, lado);
   const normal = !h && mp.datos.normales.includes(`${seg}|${lado}`);
-  const estados = (s.sistema === 'venoso' ? ESTADOS_VENOSO : ESTADOS_ARTERIAL).filter((e) => !(s.multiple && e !== 'reflujo' && e !== 'normal'));
+  const estados = (s.sistema === 'venoso' ? ESTADOS_VENOSO : ESTADOS_ARTERIAL).filter((e) => !(s.multiple && e !== 'reflujo' && e !== 'normal') && (e !== 'flujo_alterado' || s.flujo));
   const poner = (c: Partial<HallazgoMapa>) => h && mp.ponerHallazgo({ ...h, ...c });
   const num = (k: Num) => (
     <Campo key={k} etiqueta={ETQ[k]} type="number" inputMode="decimal" min={0} step="any" disabled={!mp.editable}
@@ -42,7 +43,7 @@ export function Tarjeta({ mp, seg, lado, hallazgoId }: { mp: Mapa; seg: string; 
       {h && (
         <>
           {(() => {
-            const ks = medidas(h, !!s.multiple, s.sistema === 'arterial');
+            const ks = medidas(h, !!s.multiple, s.sistema === 'arterial', !!s.carotida);
             return ks.length ? <div className="grid gap-4 sm:grid-cols-3">{ks.map(num)}</div> : null;
           })()}
           {h.estado === 'trombosis_aguda' && (
@@ -57,6 +58,10 @@ export function Tarjeta({ mp, seg, lado, hallazgoId }: { mp: Mapa; seg: string; 
             <div className="grid gap-4 sm:grid-cols-2">
               <Seleccion etiqueta="Onda" valor={h.onda ?? ''} onCambiar={(v) => poner({ onda: (v || undefined) as HallazgoMapa['onda'] })}
                 opciones={[{ valor: '', etiqueta: 'Sin indicar' }, { valor: 'trifasica', etiqueta: 'Trifásica' }, { valor: 'bifasica', etiqueta: 'Bifásica' }, { valor: 'monofasica', etiqueta: 'Monofásica' }]} />
+              {s.flujo && (
+                <Seleccion etiqueta="Sentido del flujo" valor={h.flujo ?? ''} onCambiar={(v) => poner({ flujo: (v || undefined) as HallazgoMapa['flujo'] })}
+                  opciones={[{ valor: '', etiqueta: 'Sin indicar' }, { valor: 'anterogrado', etiqueta: 'Anterógrado' }, { valor: 'bidireccional', etiqueta: 'Bidireccional' }, { valor: 'retrogrado', etiqueta: 'Retrógrado' }, { valor: 'ausente', etiqueta: 'Ausente' }]} />
+              )}
               {h.estado === 'placa' && (
                 <Seleccion etiqueta="Placa" valor={h.placa ?? ''} onCambiar={(v) => poner({ placa: (v || undefined) as HallazgoMapa['placa'] })}
                   opciones={[{ valor: '', etiqueta: 'Sin indicar' }, { valor: 'calcificada', etiqueta: 'Calcificada' }, { valor: 'fibrosa', etiqueta: 'Fibrosa' }, { valor: 'mixta', etiqueta: 'Mixta' }, { valor: 'blanda', etiqueta: 'Blanda' }, { valor: 'ulcerada', etiqueta: 'Ulcerada' }]} />
