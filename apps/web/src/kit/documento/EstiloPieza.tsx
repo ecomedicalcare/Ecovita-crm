@@ -40,7 +40,6 @@ export function EstiloPieza({ piezas, pieza, onPieza, estilo, onCambio, titulos 
         <Seleccion etiqueta="Pieza" valor={pieza} onCambiar={(v) => onPieza(v as PiezaSistema)} opciones={piezas.map((p) => ({ valor: p, etiqueta: PIEZAS_SISTEMA[p] }))} />
         <p className="m-0 text-sm text-muted-foreground">También puedes tocar la pieza en la vista previa.</p>
       </div>
-      {extra}
 
       <fieldset className="m-0 flex min-w-0 flex-col gap-4 border-0 p-0">
         <legend className="mb-2 p-0 text-sm font-semibold">Colores</legend>
@@ -101,6 +100,7 @@ export function EstiloPieza({ piezas, pieza, onPieza, estilo, onCambio, titulos 
       </fieldset>
 
       {estilo && <div><Boton variante="ghost" icono="rotate-ccw" onClick={() => onCambio(undefined)}>Quitar el estilo de la pieza</Boton></div>}
+      {extra}
     </div>
   );
 }

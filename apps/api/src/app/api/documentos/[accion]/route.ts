@@ -27,7 +27,7 @@ const soloCert = (ctx: Contexto, tipo: unknown) => {
 
 /** pl-pacs3: las paletas son de todo el centro; las usa quien pueda editar el diseño de alguna hoja. */
 const algunDiseno = (ctx: Contexto) => {
-  const ok = ['certificado', 'receta', 'informe_pacs', 'evaluacion', 'medicolegal'].some((t) => { try { soloCert(ctx, t); return true; } catch { return false; } });
+  const ok = ['receta', 'informe_pacs', 'imagenes_pacs', 'evaluacion', 'medicolegal'] /* las hojas con panel de estilo */.some((t) => { try { soloCert(ctx, t); return true; } catch { return false; } });
   if (!ok) throw new HttpError(403, 'No tienes permiso para editar el diseño de ninguna hoja.', 'sin_permiso');
 };
 

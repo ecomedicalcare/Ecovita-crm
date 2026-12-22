@@ -96,7 +96,6 @@ export function avisosContraste(estilos: EstilosPiezas | undefined, hoja: { colo
 
 /** pl-pacs3 (Carlos, 22-dic-2026: «Para todo el centro»): un estilo de pieza guardado con nombre, para cualquier hoja. */
 export const paletaSchema = z.object({
-  id: z.number().int().positive().optional(),
   nombre: z.string().trim().min(2, 'Escriba un nombre de al menos 2 letras.').max(60, 'El nombre es muy largo (máximo 60).'),
   estilo: estiloPiezaSchema.refine((e) => tieneEstilo(e), 'La pieza no tiene estilo que guardar.'),
 }).strict();

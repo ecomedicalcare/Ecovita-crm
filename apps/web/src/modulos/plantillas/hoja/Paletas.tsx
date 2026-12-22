@@ -25,6 +25,8 @@ export function Paletas({ pieza, piezas, estilos, onEstilo, onTodos }: Props) {
   const propio = estilos?.[pieza], pal = paletas.find((p) => String(p.id) === elegida);
   const otras = piezas.filter((p) => p !== pieza && tieneEstilo(estilos?.[p]));
   const conEstilo = piezas.filter((p) => tieneEstilo(estilos?.[p])).length;
+  /** El origen elegido solo vale si sigue en la lista (otra pieza con estilo); si no, el botón se apaga. */
+  const fuente = otras.includes(desde as PiezaSistema) ? (desde as PiezaSistema) : undefined;
   const hacer = async (fn: () => Promise<void>) => {
     if (ocupado) return;
     setOcupado(true);
@@ -67,9 +69,9 @@ export function Paletas({ pieza, piezas, estilos, onEstilo, onTodos }: Props) {
       </div>
       {otras.length > 0 && (
         <div className="flex min-w-0 flex-col gap-2">
-          <Seleccion etiqueta="Copiar el estilo de otra pieza" valor={desde} onCambiar={setDesde} placeholder="Elija la pieza"
+          <Seleccion etiqueta="Copiar el estilo de otra pieza" valor={fuente ?? VACIO} onCambiar={setDesde} placeholder="Elija la pieza"
             opciones={otras.map((p) => ({ valor: p, etiqueta: PIEZAS_SISTEMA[p] }))} />
-          <div><Boton variante="soft" icono="copy" disabled={!desde} onClick={() => { onEstilo(estilos?.[desde as PiezaSistema]); setDesde(VACIO); toast('ok', `Estilo de «${PIEZAS_SISTEMA[desde as PiezaSistema]}» copiado.`); }}>Copiar estilo</Boton></div>
+          <div><Boton variante="soft" icono="copy" disabled={!fuente} onClick={() => { if (!fuente) return; onEstilo(estilos?.[fuente]); setDesde(VACIO); toast('ok', `Estilo de «${PIEZAS_SISTEMA[fuente]}» copiado.`); }}>Copiar estilo</Boton></div>
         </div>
       )}
       {conEstilo > 0 && <div><Boton variante="ghost" icono="rotate-ccw" disabled={ocupado} onClick={() => void todos()}>Quitar todos los estilos</Boton></div>}

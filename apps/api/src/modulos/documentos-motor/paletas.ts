@@ -34,14 +34,18 @@ async function obtenerPaleta(id: number) {
 
 export async function guardarPaleta(q: Quien, i: unknown, p: Peticion) {
   const r = paletaSchema.safeParse(i);
-  if (!r.success) { const x = r.error.issues[0]; throw new HttpError(422, x?.message ?? 'Datos no válidos.', String(x?.path?.[0] ?? 'estilo')); }
+  if (!r.success) {
+    const x = r.error.issues[0];
+    if (x?.code === 'unrecognized_keys') throw new HttpError(422, 'Datos no válidos.', 'datos');
+    throw new HttpError(422, x?.message ?? 'Datos no válidos.', String(x?.path?.[0] ?? 'estilo'));
+  }
   const d = r.data, estilo = JSON.stringify(d.estilo);
-  const misma = d.id ? await obtenerPaleta(d.id) : await uno<{ id: number }>(`SELECT id::int FROM documentos.paletas WHERE lower(nombre) = lower(:n) AND deleted_at IS NULL`, { n: d.nombre });
+  // La fila cruda, sin validar: así guardar con ese nombre también repara una paleta que alguien dañó a mano.
+  const misma = await uno<{ id: number; estilo: unknown }>(`SELECT id::int, estilo FROM documentos.paletas WHERE lower(nombre) = lower(:n) AND deleted_at IS NULL`, { n: d.nombre });
   if (misma) {
-    const antes = await obtenerPaleta(misma.id);
     await ej(`UPDATE documentos.paletas SET nombre = :n, estilo = :e::jsonb, actualizado_por = :u, actualizado_en = now() WHERE id = :id`, { n: d.nombre, e: estilo, u: q.uid, id: misma.id })
       .catch(duplicada);
-    await log(q, 'editar_paleta_doc', `Paleta #${misma.id} «${d.nombre}»`, p, misma.id, antes.estilo, d.estilo);
+    await log(q, 'editar_paleta_doc', `Paleta #${misma.id} «${d.nombre}»`, p, misma.id, misma.estilo, d.estilo);
     return { ok: true as const, paleta: await obtenerPaleta(misma.id), msg: `Paleta «${d.nombre}» actualizada.` };
   }
   const n = await uno<{ id: number }>(`INSERT INTO documentos.paletas (nombre, estilo, creado_por, actualizado_por) VALUES (:n, :e::jsonb, :u, :u) RETURNING id::int`,

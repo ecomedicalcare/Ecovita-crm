@@ -34,9 +34,7 @@ export async function ponerHojaNueva(tipo: TipoHoja, activo: boolean) {
 export const CLAVE_PALETAS = '/api/documentos/paletas';
 export const leerPaletas = () => api<{ rows: PaletaDoc[] }>(CLAVE_PALETAS);
 const paleta = async <T>(accion: string, cuerpo: unknown) => {
-  const r = await api<T>(`/api/documentos/${accion}`, { method: 'POST', body: JSON.stringify(cuerpo) });
-  invalidar(CLAVE_PALETAS);
-  return r;
+  try { return await api<T>(`/api/documentos/${accion}`, { method: 'POST', body: JSON.stringify(cuerpo) }); } finally { invalidar(CLAVE_PALETAS); } // también si otro la borró
 };
 export const guardarPaleta = (p: GuardarPaleta) => paleta<{ ok: true; paleta: PaletaDoc; msg: string }>('paleta_guardar', p);
 export const borrarPaleta = (id: number) => paleta<{ ok: true; msg: string }>('paleta_borrar', { id });
