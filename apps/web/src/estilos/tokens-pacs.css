@@ -23,6 +23,16 @@
   --color-visor-marca: #fbbf24;
   --color-visor-marca-texto: #fde68a;
   --color-visor-peligro: #fca5a5;
+
+  /* pacs-d1 (Configuración › PACS a Tailwind): la hoja de muestra del pie del informe es papel, blanca en claro y en
+     oscuro como el PDF, con la firma en tinta azul y los sellos médico (azul) y clínico (verde azulado). */
+  --color-papel: #fff;
+  --color-papel-texto: #334155;
+  --color-papel-tenue: #64748b;
+  --color-papel-linea: #e2e8f0;
+  --color-papel-tinta: #1e3a8a;
+  --color-sello-medico: #2563eb;
+  --color-sello-clinico: #0f766e;
 }
 
 /* Medida del visor sobre la imagen: línea y puntos ámbar, texto con trazo oscuro para leerse sobre cualquier imagen. */

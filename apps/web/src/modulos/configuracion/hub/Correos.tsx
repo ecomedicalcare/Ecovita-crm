@@ -43,7 +43,7 @@ export function Correos({ s, activo, setActivo, info }: { s: Seccion; activo: st
             <label className="ck-field"><span className="ck-lbl">Enlace de la encuesta</span><input className="ck-input" type="url" maxLength={300} value={s.b<string>('encuesta_url') ?? ''} placeholder="https://forms.gle/…" onChange={(e) => s.poner('encuesta_url', e.target.value)} /><small className="cfg-hint">Va en {'{enlace}'}.</small></label>
             <label className="ck-field"><span className="ck-lbl">Enviar a las</span><span className="cfg-sufijo"><input className="ck-input" type="number" min={1} max={168} value={s.b<number>('encuesta_horas')} onChange={(e) => s.poner('encuesta_horas', Math.max(1, Math.min(168, Math.round(Number(e.target.value)) || 1)))} /><em>horas de completar la cita</em></span></label>
           </div>}
-          <div className="cfg-px-vars"><span>Insertar:</span>{m.vars.map((v) => <button key={v} type="button" className="ck-chip" onMouseDown={(e) => e.preventDefault()} onClick={() => insertar(v)}>{`{${v}}`}</button>)}</div>
+          <div className="flex flex-wrap items-center gap-2 text-xs text-muted-foreground"><span>Insertar:</span>{m.vars.map((v) => <button key={v} type="button" className="ck-chip font-mono text-xs" onMouseDown={(e) => e.preventDefault()} onClick={() => insertar(v)}>{`{${v}}`}</button>)}</div>
           <div className="cfg-nt-acc">{(asunto || cuerpo) && <Boton variante="ghost" tamano="sm" icono="rotate-ccw" onClick={() => { s.poner(m.asunto, ''); s.poner(m.cuerpo, ''); }}>Volver al de siempre</Boton>}
             {!cuerpo && <Boton variante="ghost" tamano="sm" icono="pencil" onClick={() => s.poner(m.cuerpo, AVISO_DEF[m.cuerpo] ?? '')}>Editar a partir del de siempre</Boton>}</div>
         </div>

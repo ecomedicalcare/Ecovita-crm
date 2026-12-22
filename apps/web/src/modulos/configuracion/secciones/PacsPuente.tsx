@@ -76,10 +76,10 @@ export function PacsPuente() {
     <Tarjeta id="cfgPxPuente" icono="server-cog" tinte="blue" titulo="Puente con los equipos"
       desc="El mini PC de la clínica que recibe las imágenes del ecógrafo y de los demás equipos y las manda solas al estudio del paciente">
       <div className="grid gap-4">
-        {error && <p className="text-destructive">No se pudo leer el puente: {error}</p>}
-        {datos && !datos.puentes.length && <p className="text-muted-foreground">Todavía no hay ningún puente. Crea su clave cuando el mini PC esté instalado.</p>}
+        {error && <p className="m-0 text-sm text-destructive">No se pudo leer el puente: {error}</p>}
+        {datos && !datos.puentes.length && <p className="m-0 text-sm text-muted-foreground">Todavía no hay ningún puente. Crea su clave cuando el mini PC esté instalado.</p>}
         {datos?.puentes.map((p) => <FilaPuente key={p.id} p={p} />)}
-        {datos && <p className="flex flex-wrap items-center gap-2 text-sm text-muted-foreground"><Icono n="inbox" /> {nf(datos.sin_asignar)} imagen{datos.sin_asignar === 1 ? '' : 'es'} sin asignar · {nf(datos.equipos)} equipo{datos.equipos === 1 ? '' : 's'} dado{datos.equipos === 1 ? '' : 's'} de alta</p>}
+        {datos && <p className="flex flex-wrap items-center gap-2 text-sm text-muted-foreground"><Icono n="inbox" /> {nf(datos.sin_asignar)} {datos.sin_asignar === 1 ? 'imagen' : 'imágenes'} sin asignar · {nf(datos.equipos)} equipo{datos.equipos === 1 ? '' : 's'} dado{datos.equipos === 1 ? '' : 's'} de alta</p>}
         <div><Boton variante={activos ? 'soft' : 'primary'} icono="plus" onClick={() => setNuevo(true)}>Crear clave del puente</Boton></div>
       </div>
       <ModalNuevo abierto={nuevo} onCerrar={() => setNuevo(false)} />

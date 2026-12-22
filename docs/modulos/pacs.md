@@ -717,3 +717,7 @@ imagen hasta que exista el puente (pacs-d2).
   `tools/puente-pacs/simular-envio.mjs`.
 - **Sigue:** pacs-d2 (el puente: Orthanc, Worklists, script e instalador; necesita la lista de equipos) y pacs-d3
   (alta de equipos, bandeja, «Llegó del equipo» en el estudio, clips).
+- **Configuración › PACS pasó a Tailwind** (Carlos, 22-dic-2026: «Pasarla a Tailwind ahora»): `Pacs.tsx`, `PacsFirma.tsx`
+  (firma y sello, con la hoja de muestra en tokens `--color-papel-*` y `--color-sello-*` de `tokens-pacs.css`) y
+  `PacsPartes.tsx`, sin `style={{}}` ni colores fijos. Las reglas `cfg-px-*` salieron de `pacs.css` (CSS 13 978 → 13 923
+  líneas). Vigentes, en el resumen, con `MiniMedidor`; los estudios por año de la retención, con `ListaBarras`.
