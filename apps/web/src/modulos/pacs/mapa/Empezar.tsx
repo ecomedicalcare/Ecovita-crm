@@ -9,14 +9,15 @@ import { FIGURAS } from './figuras';
 /**
  * map-2a/map-3 · el estudio todavía no tiene mapa. Con el servicio «Mapeo vascular» en la orden o la factura se empieza
  * directo en su región; sin él, se elige la región y «Agregar mapeo» pide confirmar y queda «Por facturar» (D3). Se
- * dibujan las regiones que tienen figura (miembros inferiores, cuello y miembros superiores); el abdomen llega en map-5.
+ * dibujan las regiones que tienen figura (miembros inferiores, cuello, miembros superiores y abdomen).
  */
 const SISTEMAS: Record<string, SistemaVaso[]> = { ambos: ['venoso', 'arterial'], venoso: ['venoso'], arterial: ['arterial'] };
 const DISPONIBLES = REGIONES_MAPA.filter((r) => FIGURAS[r.k]);
 /** En el cuello casi siempre se explora lo arterial (carótidas y vertebrales); las yugulares se agregan si hace falta. */
 const SIS_INICIAL: Partial<Record<RegionMapa, string>> = { cuello: 'arterial' };
 const ORDEN: Partial<Record<RegionMapa, string>> = { mi: 'Venoso primero, después arterial.', cuello: 'Carótidas, grosor íntima-media, vertebrales y después yugulares.',
-  ms: 'Venoso profundo, superficial y arterial; con el mapeo para fístula, al final la etapa «Fístula».' };
+  ms: 'Venoso profundo, superficial y arterial; con el mapeo para fístula, al final la etapa «Fístula».',
+  abdomen: 'Aorta y ramas, renales, ilíacas y diámetros; después portal y hepáticas, cava y renales, y pélvico.' };
 
 export function Empezar({ estudioId, r, puede, listo }: { estudioId: number; r: RespMapaPacs; puede: boolean; listo: () => void }) {
   const hab = r.habilita;
@@ -68,7 +69,7 @@ export function Empezar({ estudioId, r, puede, listo }: { estudioId: number; r: 
           {puede ? <div><Boton variante={hab ? 'primary' : 'soft'} icono={hab ? 'play' : 'plus'} ocupado={ocupado} onClick={() => void empezar()}>{hab ? 'Empezar el mapa' : 'Agregar mapeo'}</Boton></div>
             : <p className="m-0 text-sm text-muted-foreground">Solo quien puede informar estudios empieza el mapa.</p>}
         </>
-      ) : <p className="m-0 text-sm text-muted-foreground">El mapa de {regionMapa(region)?.t.toLowerCase()} llega en una próxima ronda. Ya están miembros inferiores, cuello y miembros superiores.</p>}
+      ) : <p className="m-0 text-sm text-muted-foreground">El mapa de {regionMapa(region)?.t.toLowerCase()} todavía no tiene dibujo.</p>}
     </SeccionPacs>
   );
 }

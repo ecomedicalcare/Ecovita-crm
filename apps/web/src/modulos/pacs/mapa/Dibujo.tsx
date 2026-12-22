@@ -1,7 +1,7 @@
 import { segmentoMapa, type DatosMapa, type LadoMapa } from '@ecovita/shared';
 import { cn } from '@/lib/utils';
 import { ruta } from './dibujo-mi';
-import { FIGURAS, type FiguraMapa } from './figuras';
+import { FIGURAS, transformDe, trazosDe, type FiguraMapa } from './figuras';
 import { ETIQUETA_MARCA as ETIQUETA, TRAZO, tipoMarca, type TipoMarca, type TipoTrazo } from './marcas';
 
 /**
@@ -23,13 +23,14 @@ const arterial = (k: string) => segmentoMapa(k)?.sistema === 'arterial';
 
 interface Props { datos: DatosMapa; capa: CapaMapa; elegido: { seg: string; lado: LadoMapa } | null; onElegir: (seg: string, lado: LadoMapa) => void }
 
-function Lado({ f, lado, datos, capa, elegido, onElegir }: Props & { f: FiguraMapa; lado: 'D' | 'I' }) {
-  const tenueArt = capa === 'venoso', tenueVen = capa === 'arterial', trazos = Object.entries(f.trazos);
+function Lado({ f, lado, datos, capa, elegido, onElegir }: Props & { f: FiguraMapa; lado: LadoMapa }) {
+  const tenueArt = capa === 'venoso', tenueVen = capa === 'arterial', tr = trazosDe(f, lado), trazos = Object.entries(tr);
+  if (!trazos.length) return null;
   return (
-    <g transform={f.lado[lado] || undefined}>
-      {f.pielLado && <path d={f.pielLado} className="fill-muted stroke-border" strokeWidth={1.5} />}
+    <g transform={transformDe(f, lado) || undefined}>
+      {f.pielLado && lado !== 'U' && <path d={f.pielLado} className="fill-muted stroke-border" strokeWidth={1.5} />}
       <g className={cn(tenueVen && 'opacity-13')}>
-        {f.fondoVen.map((p, i) => <path key={i} d={ruta(p)} className="fill-none stroke-muted-foreground/45" strokeWidth={4} strokeLinecap="round" />)}
+        {lado !== 'U' && f.fondoVen.map((p, i) => <path key={i} d={ruta(p)} className="fill-none stroke-muted-foreground/45" strokeWidth={4} strokeLinecap="round" />)}
         {trazos.filter(([k]) => !arterial(k)).map(([k, t]) => (
           <path key={k} d={ruta(t.p)} className="fill-none stroke-muted-foreground/45" strokeWidth={4} strokeLinecap="round" strokeLinejoin="round" strokeDasharray={t.post ? '2 5' : undefined} />
         ))}
@@ -39,11 +40,11 @@ function Lado({ f, lado, datos, capa, elegido, onElegir }: Props & { f: FiguraMa
           <path key={k} d={ruta(t.p)} className="fill-none stroke-foreground/75" strokeWidth={2.6} strokeLinecap="round" strokeLinejoin="round" strokeDasharray={t.post ? '4 3' : undefined} />
         ))}
       </g>
-      {elegido?.lado === lado && f.trazos[elegido.seg] && (
-        <path d={ruta(f.trazos[elegido.seg]!.p)} className="fill-none stroke-ring opacity-60" strokeWidth={10} strokeLinecap="round" strokeLinejoin="round" />
+      {elegido?.lado === lado && tr[elegido.seg] && (
+        <path d={ruta(tr[elegido.seg]!.p)} className="fill-none stroke-ring opacity-60" strokeWidth={10} strokeLinecap="round" strokeLinejoin="round" />
       )}
       {datos.hallazgos.filter((h) => h.lado === lado).map((h) => {
-        const tipo = tipoMarca(h), t = f.trazos[h.seg], tenue = arterial(h.seg) ? tenueArt : tenueVen;
+        const tipo = tipoMarca(h), t = tr[h.seg], tenue = arterial(h.seg) ? tenueArt : tenueVen;
         if (!tipo) return null;
         if (tipo === 'perforante') {
           if (!f.perforante) return null;
@@ -68,7 +69,8 @@ export function Dibujo(p: Props) {
   return (
     <svg viewBox={`0 0 ${f.vb[0]} ${f.vb[1]}`} role="img" aria-label={f.aria} className="mx-auto block h-auto max-h-96 w-full max-w-sm lg:max-h-160">
       {f.piel && <path d={f.piel} className="fill-muted stroke-border" strokeWidth={1.5} />}
-      <Lado {...p} f={f} lado="D" /><Lado {...p} f={f} lado="I" />
+      {f.organos?.map((d, i) => <path key={i} d={d} className="fill-border/40 stroke-border" strokeWidth={1} />)}
+      <Lado {...p} f={f} lado="U" /><Lado {...p} f={f} lado="D" /><Lado {...p} f={f} lado="I" />
       {f.etiquetas.map((e) => <text key={e.t} x={e.x} y={e.y} textAnchor="middle" fontSize={13} fontWeight={700} className="fill-muted-foreground">{e.t}</text>)}
     </svg>
   );

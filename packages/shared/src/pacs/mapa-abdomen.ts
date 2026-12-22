@@ -71,3 +71,5 @@ export function congestionPelvica(mm: number | null | undefined, reflujo: boolea
   return { grado: sig ? 'congestion' : 'normal', texto: sig ? 'Sugiere síndrome de congestión pélvica' : 'Sin signos de congestión pélvica',
     criterio: 'Vena gonadal de 6 mm o más con reflujo sugiere congestión pélvica' };
 }
+
+export const CRITERIOS_DIAMETRO_TXT = 'Se usa el mayor de los dos diámetros. Aorta: ectasia de 2,5 a 2,9 cm y aneurisma desde 3,0 cm (SVS 2018); ilíaca común: aneurisma desde 1,85 cm';
