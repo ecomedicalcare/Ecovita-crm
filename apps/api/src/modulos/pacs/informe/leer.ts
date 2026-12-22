@@ -31,14 +31,14 @@ export async function versionesInforme(estudioId: number): Promise<VersionInform
 }
 
 export async function plantillasDe(modalidad: string, tipo: string) {
-  const q = (conTipo: boolean) => sel<F>(`SELECT id::int, nombre, modalidad, coalesce(tipo_estudio, '') AS tipo, coalesce(clasificacion, 'normal') AS cl,
+  const q = (conTipo: boolean) => sel<F>(`SELECT id::int, nombre, modalidad, coalesce(tipo_estudio, '') AS tipo, coalesce(clasificacion, 'normal') AS cl, pareja_id::int AS par,
       tecnica_base AS tecnica, hallazgos_base AS hallazgos, conclusion_base AS conclusion, recomendaciones_base AS recomendaciones
     FROM pacs.plantillas_informe WHERE coalesce(activa, true) AND deleted_at IS NULL AND modalidad = :m ${conTipo ? 'AND tipo_estudio = :t' : ''}
     ORDER BY orden NULLS LAST, nombre`, { m: modalidad, t: tipo });
   let r = tipo ? await q(true) : [], deModalidad = false;
   if (!r.length) { r = await q(false); deModalidad = !!tipo && r.length > 0; }
   const plantillas: PlantillaInformePacs[] = r.map((x) => ({ id: Number(x.id), nombre: s(x.nombre), modalidad: s(x.modalidad), tipo: s(x.tipo),
-    clasificacion: (x.cl === 'patologica' ? 'patologica' : 'normal') as ClasePlantillaPacs, ...textos(x) }));
+    clasificacion: (x.cl === 'patologica' ? 'patologica' : 'normal') as ClasePlantillaPacs, pareja: x.par ? Number(x.par) : null, ...textos(x) }));
   return { plantillas, deModalidad };
 }
 

@@ -20,6 +20,7 @@ export interface VersionInformePacs extends TextosInforme {
 export type ClasePlantillaPacs = 'normal' | 'patologica';
 export interface PlantillaInformePacs extends TextosInforme {
   id: number; nombre: string; modalidad: string; tipo: string; clasificacion: ClasePlantillaPacs;
+  /** inf-3b: la variante ligada de la otra clasificación (normal ↔ patológica). */ pareja: number | null;
 }
 /** Lo que necesita la página del informe además del estudio. */
 export interface DatosInformePacs {
@@ -33,7 +34,10 @@ export interface GuardarInformePacs extends TextosInforme {
 export interface RespGuardarInformePacs { ok: boolean; msg: string; estado: EstadoInformePacs; version: number; guardado: string; finalizado: boolean; /** Marca de la última escritura: se manda como `base` en el siguiente guardado. */ base: string }
 
 /** Administrador de plantillas (pacs-plantillas-admin.php → /pacs/plantillas). */
-export interface PlantillaAdminPacs extends PlantillaInformePacs { activa: boolean; orden: number; actualizado: string | null }
+export interface PlantillaAdminPacs extends PlantillaInformePacs { activa: boolean; orden: number; actualizado: string | null;
+  /** inf-3b: informes que la aplicaron, cuántos ya firmados y la última vez. */ usos: number; firmados: number; ultimoUso: string | null }
+/** inf-3b: cómo estaba la plantilla antes de un cambio. */
+export interface VersionPlantillaPacs extends TextosInforme { id: number; version: number; nombre: string; clasificacion: ClasePlantillaPacs; motivo: string | null; autor: string; fecha: string }
 export interface CategoriaPacs { id: number; modalidad: string; nombre: string; color: string }
 export interface DatosPlantillasPacs {
   plantillas: PlantillaAdminPacs[]; categorias: CategoriaPacs[];

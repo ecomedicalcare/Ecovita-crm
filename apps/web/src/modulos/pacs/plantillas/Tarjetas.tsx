@@ -8,6 +8,7 @@ import * as api from '../api';
 import { useArrastre } from './arrastre';
 import type { AccionesPl } from './Grupo';
 import { corto, textoPlano } from './util';
+import { textoUso, usoCorto } from './lista';
 
 /**
  * Vista Tarjetas (pl-grid de pacs-plantillas.js): cuadrícula de 12 por página en el orden de «Plantillas rápidas», que se
@@ -32,6 +33,7 @@ function Tarjeta({ p, i, cat, a, modalidad, hueco, menu }: { p: PlantillaAdminPa
       <button type="button" data-cuerpo="" className={CUERPO} onClick={() => a.ver(p)} title="Vista previa del documento">
         <h3 className={cn('m-0 text-base leading-snug font-bold break-words', !p.activa && 'opacity-60')}>{p.nombre}</h3>
         <p className="m-0 text-xs font-semibold break-words text-muted-foreground">{p.tipo || 'Sin tipo de estudio'}</p>
+        <p className="m-0 text-2xs text-muted-foreground" title={textoUso(p)}>{usoCorto(p)}</p>
         {cat && <p className="m-0 inline-flex max-w-full items-center gap-2 justify-self-start rounded-full bg-muted px-2 py-0.5 text-2xs font-semibold break-words" ref={conVar('--cc', cat.color)}>
           <i className="size-2 flex-none rounded-full punto-categoria" aria-hidden="true" />{cat.nombre}</p>}
         <p className={cn('m-0 line-clamp-4 text-sm leading-relaxed text-muted-foreground', !p.activa && 'opacity-60')}>{hall ? corto(hall, 190) : 'Sin hallazgos.'}</p>

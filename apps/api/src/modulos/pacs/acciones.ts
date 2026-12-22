@@ -17,6 +17,7 @@ import { guardarInforme, reabrirInforme } from './informe/guardar';
 import { guardarPlantilla } from './plantillas/guardar';
 import { centroPacs, pdfCtxPacs, pdfLogPacs } from './informe/pdf';
 import { activarPlantilla, listaPlantillas, papeleraPlantilla, reordenarPlantillas } from './plantillas/lista';
+import { restaurarPlantilla, versionesPlantilla } from './plantillas/versiones';
 import { borrarFrase, guardarFrase, listaFrases } from './plantillas/frases';
 import { clasificarEstudio, eliminarCategoria, guardarCategoria } from './plantillas/categorias';
 import { datosEnvio, loteEnvio } from './envios/datos';
@@ -62,6 +63,7 @@ export const GET: Record<string, AccionGet> = {
   // pacs-3c · plantillas
   plantillas: (_, { q }) => listaPlantillas(q),
   frases: () => listaFrases(),
+  plantilla_versiones: (sp, { q }) => versionesPlantilla(q, sp.get('id')),
   centro: async () => ({ centro: await centroPacs() }),
   // pacs-4 · envíos
   envio: (sp, { q }) => datosEnvio(q, sp.get('id')),
@@ -93,6 +95,7 @@ export const POST: Record<string, AccionPost> = {
   reordenar_plantillas: (i, { q, p }) => reordenarPlantillas(q, i, p),
   guardar_categoria: (i, { q, p }) => guardarCategoria(q, i, p),
   eliminar_categoria: (i, { q, p }) => eliminarCategoria(q, i, p),
+  restaurar_plantilla: (i, { q, p }) => restaurarPlantilla(q, i, p),
   guardar_frase: (i, { q, p }) => guardarFrase(q, i, p),
   borrar_frase: (i, { q, p }) => borrarFrase(q, i, p),
   clasificar_estudio: (i, { q, p }) => clasificarEstudio(q, i, p),

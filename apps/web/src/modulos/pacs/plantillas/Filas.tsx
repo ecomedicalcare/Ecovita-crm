@@ -7,6 +7,7 @@ import { EtiquetaClase, Secciones } from './piezas';
 import * as api from '../api';
 import { menuPl, type AccionesPl } from './Grupo';
 import { corto, textoPlano } from './util';
+import { textoUso, usoCorto } from './lista';
 
 /**
  * Vista «Tabla» de un tipo de estudio: la lista del kit (.ck-lista + .ck-filas, la de Órdenes) con las mismas funciones
@@ -28,7 +29,7 @@ export function FilasPl({ filas, a, modalidad }: { filas: { p: PlantillaAdminPac
               <span className="truncate text-xs text-muted-foreground">{hall ? corto(hall, 120) : 'Sin hallazgos.'}</span></div>
             <span><EtiquetaClase pat={pat} /></span>
             <Secciones p={p} className="flex-nowrap" />
-            <span className="text-xs text-muted-foreground">{p.actualizado ? hace(p.actualizado) : '—'}</span>
+            <span className="grid text-xs text-muted-foreground"><span>{p.actualizado ? hace(p.actualizado) : '—'}</span><span title={textoUso(p)}>{usoCorto(p)}</span></span>
             <span className="inline-flex gap-1">
               <BotonIcono icono="arrow-up" etiqueta={`Subir ${p.nombre}`} disabled={primera} onClick={() => a.mover(p, -1)} />
               <BotonIcono icono="arrow-down" etiqueta={`Bajar ${p.nombre}`} disabled={ultima} onClick={() => a.mover(p, 1)} /></span>

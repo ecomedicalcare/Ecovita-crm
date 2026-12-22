@@ -1064,9 +1064,9 @@ abiertos, y continúa donde quedó». Con eso basta: la rama y el PR guardan el 
   commits en `.claude/skills/FUENTES-EXTERNAS.md`. Los 14 documentos de base de la otra cuenta están en el PR #495 (abierto).
 - **twm-pacs-b:** fusionada (#497).
 - **Plan del informe de PACS:** aprobado (#498). inf-1 (#499) e inf-2 (#500, Carlos aprobó cómo se ve) fusionadas.
-  inf-3 (#501, Carlos aprobó cómo se ve) fusionada. **inf-4** (frases «/», Plantillas › Frases rápidas, aviso de campos
-  antes de firmar; migración 133) en `modulo/inf-4` con PR y fusión automática. Queda **inf-3b** (variantes ligadas,
-  versiones con Restaurar y estadísticas; necesita migración) y después ia-inf-1 o map-0, lo que Carlos elija.
+  inf-3 (#501) e inf-4 (#502) fusionadas y aprobadas por Carlos. **inf-3b** (variantes ligadas, versiones con Restaurar y
+  uso de cada plantilla; migración 134) en `modulo/inf-3b` con PR y fusión automática. Con ella se cierra la parte B del
+  plan; sigue **ia-inf-1** (asistente de IA) o **map-0** (mapeo arterial y venoso), lo que Carlos elija.
 - **Plan de documentos y acceso (18-dic, esta cuenta):** D1–D5 aprobados. acc-1 (#474) y res-1 (#475) fusionados.
   **doc-1 hecho** en `modulo/doc-1` (PR al mostrárselo a Carlos): formato de bloques y dibujante único en shared
   (`documento-bloques.ts`, `documento-datos.ts`, `documento-dibujar.ts`), migración **124** `documentos.plantillas`, API
