@@ -509,6 +509,36 @@ Pestañas `PestanasGoo`, tabla `.ck-lista` + `.ck-filas`, pulso `ck-pulse`, moda
   pendiente de cobro en Caja y Agenda (sin entregar hasta cobrarlo).
 - Pruebas: `pacs-mapa.test.ts` (11) y `e2e/flujos/34-pacs-mapa-base.spec.ts`.
 
+## map-2a · Mapa de miembros inferiores en pantalla (22-dic-2026)
+
+- **Ruta `/pacs/:id/mapa`** (`apps/web/src/modulos/pacs/mapa/`), con el permiso de ver PACS; se edita con el de
+  informar, con el estudio abierto y el mapa sin firmar.
+- **Empezar:** con el servicio en la orden o la factura, «Empezar el mapa»; sin él, «Agregar mapeo» con confirmación
+  (pendiente de cobro). Se elige venoso y arterial, solo venoso o solo arterial.
+- **Recorrido:** las etapas del lado con su avance (M2/M3); los vasos de proximal a distal. Cada vaso abre su tarjeta:
+  - el estado con un toque;
+  - solo las medidas de ese estado;
+  - lo que propone el sistema con su criterio, y «Tu grado» si el médico no está de acuerdo.
+- **Otros pasos:**
+  - las perforantes se agregan una por una, con su altura;
+  - el ITB es opcional;
+  - la conclusión de cada lado tiene «Usar el resumen».
+- **Atajos y guardado:** «Resto de la etapa normal», atajos N, ↑/↓ y D/I, y autoguardado a los 1,2 s que avisa si
+  otra pestaña cambió el mapa.
+- **Dibujo** (`Dibujo.tsx`, `dibujo-mi.ts`), según M1 y M4: vasos en neutro, hallazgos en color, capas Arterial / Venoso /
+  Ambos con la apagada tenue, y leyenda solo con lo que aparece. Tocar un vaso lo elige. En tablet y celular va arriba.
+- **«Pasar al informe»** (`pacs/mapa-informe.ts`) escribe el bloque «Mapa vascular» en los hallazgos (por lado y etapa)
+  y en la impresión diagnóstica:
+  - las medidas van como campos llenos de la hoja;
+  - lo no marcado sale como normal;
+  - volver a pasarlo reemplaza solo ese bloque;
+  - guarda con `guardar_informe` en borrador (mismas reglas y aviso de otra pestaña).
+- **Ficha del estudio:** sección «Mapa vascular» (`estudio/MapaResumen.tsx`) con «Empezar el mapa», «Agregar mapeo» o
+  «Abrir el mapa».
+- **Congelado:** con el informe firmado el mapa es de solo lectura; al corregir el informe, «Corregir el mapa» crea la
+  versión siguiente con su motivo.
+- Pruebas: `pacs-mapa-informe.test.ts` (4) y `e2e/flujos/35-pacs-mapa-mi.spec.ts`.
+
 ## Informe médico (Carlos, 22-dic-2026: «Que diga informe médico»)
 
 - «Informe radiológico» pasa a **«informe médico»** en todo lo visible: asunto y cuerpo del correo, WhatsApp, PDF,

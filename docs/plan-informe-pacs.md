@@ -124,7 +124,7 @@ hasta que el médico lo revisa. La IA **nunca firma** ni guarda sola (nivel «Pr
 |---|---|
 | map-0 | Maquetas del recorrido y del dibujo por región; Carlos decide (hecha: `docs/maquetas/mapa-vascular.html`) |
 | map-1 | Base unificada: catálogo arterial + venoso, etapas, cálculos con pruebas, servicio en Ítems |
-| map-2 | Miembros inferiores arterial + venoso |
+| map-2 | Miembros inferiores arterial + venoso. **map-2a** (22-dic-2026): pestaña, recorrido, dibujo y «Pasar al informe». **map-2b**: pieza del dibujo en la hoja impresa y el correo, y el pendiente de cobro en Caja y Agenda |
 | map-3 | Cuello: carotídeo, vertebral y yugular |
 | map-4 | Miembros superiores arterial + venoso y mapeo para fístula |
 | map-5 | Abdomen: aorta e ilíacas, renales, portal y hepáticas, pélvico; cierre con auditores |
