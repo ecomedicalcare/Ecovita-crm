@@ -27,6 +27,8 @@ import { auto, ejecutar, vistaPrevia } from './retencion/purga';
 import { recordatorioPacs } from './retencion/recordatorio';
 import { chat, estadoIa, historial, limpiar, sugerir, verificar } from './ia/asistente';
 import { revisar } from './ia/revisar';
+import { aprender, borrarMemoria, guardarMemoria, listaMemoria } from './ia/memoria';
+import { listaBiblioteca } from './ia/biblioteca';
 import { firmaMedico } from '../evaluaciones/form';
 import { guardarLado } from './estudio/candado';
 import { registrarVista } from './estudio/visto';
@@ -74,6 +76,8 @@ export const GET: Record<string, AccionGet> = {
   // pacs-4c · asistente de IA
   ia_estado: (_, { q }) => estadoIa(q),
   ia_historial: (sp, { q }) => historial(q, sp.get('id')),
+  ia_memoria: (_, { q }) => listaMemoria(q),
+  ia_biblioteca: (_, { q }) => listaBiblioteca(q),
 };
 
 export const POST: Record<string, AccionPost> = {
@@ -108,6 +112,9 @@ export const POST: Record<string, AccionPost> = {
   ia_sugerir: (i, { q, p }) => sugerir(q, i, p),
   ia_chat: (i, { q, p }) => chat(q, i, p),
   ia_revisar: (i, { q, p }) => revisar(q, i, p),
+  ia_aprender: (i, { q, p }) => aprender(q, i, p),
+  ia_memoria_guardar: (i, { q, p }) => guardarMemoria(q, i, p),
+  ia_memoria_borrar: (i, { q, p }) => borrarMemoria(q, i, p),
   ia_limpiar: (i, { q, p }) => limpiar(q, i, p),
   ia_verificar: (_, { q }) => verificar(q),
   zip_log: async (i, { q, p }) => { await log(q, 'pacs_zip', `ZIP de ${Number(i.n) || 0} informe(s) PACS descargado`, p); return { ok: true }; },

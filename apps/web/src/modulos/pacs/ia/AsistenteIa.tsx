@@ -7,6 +7,7 @@ import type { SeccionRef } from '../hoja/tipos';
 import { VerCambios } from './VerCambios';
 import { Revision } from './Revision';
 import { ChatIa } from './Chat';
+import { MemoriaIa } from './MemoriaIa';
 
 /**
  * Asistente de IA del informe (ia-inf-2, plan-informe-pacs §C1) con tres modos:
@@ -23,7 +24,7 @@ const BOTON: Record<ModoIaPacs, string> = { redactar: 'Redactar borrador', halla
 export function AsistenteIa({ estudioId, editores, textos, alCambiar }: P) {
   const [est, setEst] = useState<EstadoIaPacs | null>(null), [modo, setModo] = useState<ModoIaPacs>('redactar'), [pedido, setPedido] = useState('');
   const [sug, setSug] = useState<SugerenciaIaPacs | null>(null), [rev, setRev] = useState<RevisionIaPacs | null>(null);
-  const [pidiendo, setPidiendo] = useState(false), [chat, setChat] = useState(false);
+  const [pidiendo, setPidiendo] = useState(false), [chat, setChat] = useState(false), [mem, setMem] = useState(false);
   useEffect(() => { void api<EstadoIaPacs>('/api/pacs/ia_estado', { cache: 'no-store' }).then(setEst).catch(() => setEst(null)); }, []);
   if (!est) return null;
   const ponerUso = (u: UsoIaPacs) => setEst((e) => (e ? { ...e, ...u } : e));
@@ -49,7 +50,8 @@ export function AsistenteIa({ estudioId, editores, textos, alCambiar }: P) {
           <b className="text-sm">Asistente de IA</b>
           <small className="text-xs text-muted-foreground">{motivo || <><b>{est.restantes}</b> de {est.limite} consultas hoy · {proveedorIa(est.proveedor).t}</>}</small>
         </div>
-        <Boton variante="ghost" icono="message-circle" disabled={!est.activa || !est.configurada} onClick={() => setChat(true)}>Chat con IA</Boton>
+        <span className="flex flex-wrap gap-2"><Boton variante="ghost" icono="brain" onClick={() => setMem(true)}>Lo que recuerdo</Boton>
+          <Boton variante="ghost" icono="message-circle" disabled={!est.activa || !est.configurada} onClick={() => setChat(true)}>Chat con IA</Boton></span>
       </header>
       <div className="grid gap-2">
         <Alternar className="justify-self-start" etiqueta="Qué hace la IA" valor={modo} onCambiar={(v) => setModo(v as ModoIaPacs)} opciones={MODOS_IA.map((x) => ({ valor: x.k, etiqueta: x.t, icono: x.icono }))} />
@@ -65,6 +67,7 @@ export function AsistenteIa({ estudioId, editores, textos, alCambiar }: P) {
       </div>
       {sug && <VerCambios s={sug} actuales={textos()} onCerrar={() => setSug(null)} aplicar={aplicar} />}
       {rev && <Revision r={rev} editores={editores.current} onCerrar={() => setRev(null)} alCambiar={alCambiar} />}
+      <MemoriaIa abierto={mem} onCerrar={() => setMem(false)} estudioId={estudioId} textos={textos} ponerUso={ponerUso} listo={listo} />
       <ChatIa abierto={chat} onCerrar={() => setChat(false)} estudioId={estudioId} textos={textos} aplicar={aplicar} ponerUso={ponerUso} restantes={est.restantes} />
     </section>
   );

@@ -445,3 +445,20 @@ Pestañas `PestanasGoo`, tabla `.ck-lista` + `.ck-filas`, pulso `ck-pulse`, moda
   etiqueta); si el texto ya cambió avisa y lleva a la sección. Las observaciones sin cambio exacto: «Ir a la sección».
 - La ficha que recibe la IA ahora incluye el lado del estudio. «Revisar» cuenta en el tope diario (`pacs_ia_revisar`).
 - Pruebas: `pacs-ia-diff.test.ts` (5) y `e2e/flujos/31-pacs-asistente-ia.spec.ts` (proveedor simulado).
+- Carlos aprobó cómo se ve (22-dic-2026, «Apruebo como se ve»).
+
+## ia-inf-3 · «Lo que recuerdo» y biblioteca con citas (Carlos, 22-dic-2026)
+
+- **Lo que sabe la IA** (botón «Lo que recuerdo» del panel; `MemoriaIa.tsx`), con `Alternar`:
+  - **Lo que recuerdo** (`pacs.ia_memoria`, migración 135): preferencias tuyas y de la clínica (estilo, unidades, frase
+    habitual, clasificación, otro), máx. 300 caracteres y 60 por dueño. Las de la clínica solo las cambia quien tiene
+    `puede_cfg_pacs`. Agregar, editar y olvidar.
+  - **Aprender de este informe** (`ia_aprender`, gasta una consulta): la IA propone hasta 4 preferencias generales que ve
+    en lo escrito (nunca datos del paciente) y **cada una se guarda solo con «Recordar»** (decisión E7).
+  - **Biblioteca**: resúmenes curados con su fuente (ACR TI-RADS 2017, BI-RADS 5.ª ed., O-RADS US 2022, LI-RADS 2018,
+    SRU 2003, SVS/AVF 2011, KDOQI 2006, Fleischner 2017, Bosniak 2019; `pacs/ia-biblioteca.ts`), con buscador.
+- **Cada pedido** (Redactar, Con hallazgo, Revisar y chat) lleva, después de las instrucciones fijas en caché, la memoria
+  (las del médico mandan sobre las de la clínica) y hasta 3 guías, la plantilla del mismo tipo y 2 frases propias,
+  numeradas [F1]… (`ia/biblioteca.ts`, búsqueda por palabras sin IA). «Ver cambios» muestra «Consultó: …» con las
+  fuentes usadas; en el chat [F1] pasa a «(fuente)». Dentro del informe no se citan.
+- Pruebas: `pacs-ia-biblioteca.test.ts` (2) y `e2e/flujos/32-pacs-memoria-ia.spec.ts`.

@@ -7,13 +7,14 @@ import { EDAD, err, exigir, id, log, puede, s, type Entrada, type Quien } from '
 import { htmlSeguro } from '../informe/html';
 import { preguntar } from './proveedor';
 import { PROMPT_CHAT, aHtml, ficha, pedidoSugerir, type Ficha } from './prompts';
+import { citar, contextoIa } from './biblioteca';
 
 /**
  * Asistente del informe: «Sugerir con IA» (borrador de las 4 secciones) y «Chat con IA» (conversación
  * guardada por estudio en pacs.ia_mensajes). Pide puede_informar_pacs, respeta el interruptor pacs_ia_activa y el tope
  * diario pacs_ia_limite_diario por usuario, contado en la bitácora (cerrar sesión no lo reinicia, como en el CRM).
  */
-const ACC = ['pacs_ia', 'pacs_ia_chat', 'pacs_ia_revisar'];
+const ACC = ['pacs_ia', 'pacs_ia_chat', 'pacs_ia_revisar', 'pacs_ia_aprender'];
 const MANANA = "date_trunc('day', now() AT TIME ZONE 'America/Santo_Domingo') AT TIME ZONE 'America/Santo_Domingo'";
 
 export async function uso(uid: number): Promise<UsoIaPacs> {
@@ -53,7 +54,8 @@ export async function sugerir(q: Quien, i: Entrada, p: Peticion): Promise<Sugere
   const { c, e } = await preparar(q, i.estudio_id);
   const modo = i.modo === 'hallazgo' ? 'hallazgo' : 'redactar', pedido = s(i.pedido).trim().slice(0, 2000);
   if (modo === 'hallazgo' && !pedido) throw err('Describe el hallazgo (qué, dónde, medidas y lado).');
-  const r = await preguntar(c, pedidoSugerir(e, borrador(i), modo, pedido));
+  const ctx = await contextoIa(q, e, borrador(i), pedido);
+  const r = await preguntar(c, pedidoSugerir(e, borrador(i), modo, pedido, ctx.texto));
   let j: Record<string, unknown> | null = null;
   const limpio = r.texto.replace(/^```(json)?\s*/i, '').replace(/\s*```$/, '');
   try { j = JSON.parse(limpio) as Record<string, unknown>; } catch { const m = limpio.match(/\{[\s\S]+\}/); try { j = m ? (JSON.parse(m[0]) as Record<string, unknown>) : null; } catch { j = null; } }
@@ -61,7 +63,8 @@ export async function sugerir(q: Quien, i: Entrada, p: Peticion): Promise<Sugere
   // ia-inf-1: las medidas que la IA no inventó llegan como marcas y aquí pasan a campos de la hoja (id únicos por sección)
   const textos = Object.fromEntries(SECCIONES_INFORME.map((x) => [x.k, camposDeIa(htmlSeguro(aHtml(s(j[x.k]))), `ia-${x.k}-`)])) as TextosInforme;
   await log(q, 'pacs_ia', `AI Assist ${modo} [${c.proveedor} · ${c.modelo}] estudio #${e.id} — ${r.tokens} tokens`, p, e.id);
-  return { textos, uso: await uso(q.uid), proveedor: c.proveedor };
+  const usadas = new Set((Array.isArray(j.fuentes) ? j.fuentes : []).map((x) => s(x).replace(/[^\dF]/gi, '').toUpperCase()));
+  return { textos, uso: await uso(q.uid), proveedor: c.proveedor, fuentes: ctx.fuentes.filter((f) => usadas.has(f.ref)) };
 }
 
 export async function chat(q: Quien, i: Entrada, p: Peticion): Promise<RespChatIaPacs> {
@@ -72,8 +75,9 @@ export async function chat(q: Quien, i: Entrada, p: Peticion): Promise<RespChatI
   const hist = await sel<{ rol: string; contenido: string }>(`SELECT rol, contenido FROM pacs.ia_mensajes WHERE estudio_id = :id AND deleted_at IS NULL ORDER BY id`, { id: e.id });
   const turnos = [...hist.slice(-40).map((h) => ({ rol: h.rol === 'assistant' ? 'assistant' as const : 'user' as const, texto: h.contenido })), { rol: 'user' as const, texto: msg }];
   while (turnos.length && turnos[0]?.rol !== 'user') turnos.shift();
-  const r = await preguntar(c, { system: `${PROMPT_CHAT}\n\nEsta es la ficha del estudio sobre el que están conversando:\n${ficha(e, borrador(i))}`, turnos, web: true });
-  const resp = camposDeIa(htmlSeguro(aHtml(r.texto)), 'ia-chat-');
+  const ctx = await contextoIa(q, e, borrador(i), msg);
+  const r = await preguntar(c, { system: `${PROMPT_CHAT}\n\nEsta es la ficha del estudio sobre el que están conversando:\n${ficha(e, borrador(i))}\n\n${ctx.texto}`, turnos, web: true });
+  const resp = citar(camposDeIa(htmlSeguro(aHtml(r.texto)), 'ia-chat-'), ctx.fuentes);
   await ej(`INSERT INTO pacs.ia_mensajes (estudio_id, rol, contenido, proveedor, tokens, creado_en) VALUES (:id, 'user', :m, :pv, :t, now()), (:id, 'assistant', :r, :pv, :t, now())`,
     { id: e.id, m: msg, r: resp, pv: c.proveedor, t: r.tokens });
   await log(q, 'pacs_ia_chat', `Chat IA [${c.proveedor} · ${c.modelo}] estudio #${e.id} — ${r.tokens} tokens`, p, e.id);

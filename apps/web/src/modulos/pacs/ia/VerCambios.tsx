@@ -32,6 +32,8 @@ export function VerCambios({ s, actuales, onCerrar, aplicar }: P) {
           <Alternar etiqueta="Vista" valor={vista} onCambiar={setVista} opciones={[{ valor: 'cambios', etiqueta: 'Cambios', icono: 'git-compare-arrows' }, { valor: 'propuesta', etiqueta: 'Propuesta', icono: 'file-text' }]} />
           {campos > 0 && <Insignia tono="aviso">{campos} {campos === 1 ? 'campo por llenar' : 'campos por llenar'}</Insignia>}
         </div>
+        {!!s.fuentes?.length && <p className="m-0 flex flex-wrap items-center gap-2 text-xs text-muted-foreground [&>svg]:size-3.5"><Icono n="book-open" />Consultó:
+          {s.fuentes.map((f) => <Insignia key={f.ref} tono="info">{f.fuente}</Insignia>)}</p>}
         <p className="m-0 flex items-start gap-2 text-xs text-muted-foreground [&>svg]:mt-0.5 [&>svg]:size-3.5 [&>svg]:flex-none"><Icono n="info" />
           {vista === 'cambios' ? <span>Tachado en rojo: lo que se quita. Subrayado en verde: lo que se agrega. Insertar reemplaza la sección; se deshace con Ctrl+Z.</span>
             : <span>Las medidas que la IA no inventó quedan como campos en ámbar para llenarlas con Tab.</span>}</p>
