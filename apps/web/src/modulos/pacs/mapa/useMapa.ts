@@ -17,7 +17,7 @@ export function useMapa(estudioId: number, mapa: MapaPacs, editable: boolean) {
   const [datos, setDatos] = useState<DatosMapa>(mapa.datos);
   const [guardado, setGuardado] = useState<EstadoGuardado>('listo');
   const base = useRef(mapa.actualizado), pendiente = useRef<DatosMapa | null>(null), reloj = useRef<number>(0);
-  const pasos = useMemo(() => recorridoMapa(datos.region, datos.sistemas), [datos.region, datos.sistemas]);
+  const pasos = useMemo(() => recorridoMapa(datos.region, datos.sistemas, !!datos.fistula), [datos.region, datos.sistemas, datos.fistula]);
   const [iPaso, setIPaso] = useState(0);
   const paso: PasoMapa = pasos[Math.min(iPaso, pasos.length - 1)] ?? { etapa: 'conclusion', t: 'Conclusión', lado: 'U', segmentos: [] };
   const [elegido, setElegido] = useState<string | null>(null);

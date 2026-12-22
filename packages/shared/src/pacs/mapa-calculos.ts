@@ -72,3 +72,21 @@ export function indiceTobilloBrazo(tobillo: (number | null | undefined)[], braqu
     moderada: 'Enfermedad arterial moderada', grave: 'Enfermedad arterial grave' }[grado];
   return { grado, indice, texto: `ITB ${num(indice)} · ${texto}`, criterio: '> 1,40 no compresible · 1,00–1,40 normal · 0,91–0,99 limítrofe · 0,70–0,90 leve · 0,40–0,69 moderada · < 0,40 grave' };
 }
+
+export type GradoGim = 'normal' | 'engrosado' | 'placa';
+/** Grosor íntima-media de la carótida común (map-3): más de 0,9 mm engrosado (ESH/ESC 2018); 1,5 mm o más es placa (Mannheim 2012). */
+export function gimCarotida(mm: number | null | undefined): (PropuestaMapa<GradoGim> & { mm: number }) | null {
+  if (!(typeof mm === 'number' && mm > 0)) return null;
+  const grado: GradoGim = mm >= 1.5 ? 'placa' : mm > 0.9 ? 'engrosado' : 'normal';
+  const texto = { normal: 'Grosor íntima-media normal', engrosado: 'Grosor íntima-media aumentado', placa: 'Grosor en rango de placa' }[grado];
+  return { grado, mm, texto, criterio: 'Hasta 0,9 mm normal · más de 0,9 mm aumentado (ESH/ESC 2018) · 1,5 mm o más es placa (Mannheim 2012)' };
+}
+
+export type GradoFlujo = 'robo_completo' | 'robo_parcial' | 'ausente' | 'normal';
+/** Sentido del flujo vertebral (map-3): retrógrado es robo de la subclavia completo; bidireccional, parcial. */
+export function flujoVertebral(flujo: 'anterogrado' | 'retrogrado' | 'bidireccional' | 'ausente' | undefined): PropuestaMapa<GradoFlujo> | null {
+  if (!flujo) return null;
+  const grado: GradoFlujo = flujo === 'retrogrado' ? 'robo_completo' : flujo === 'bidireccional' ? 'robo_parcial' : flujo === 'ausente' ? 'ausente' : 'normal';
+  const texto = { robo_completo: 'Robo de la subclavia completo', robo_parcial: 'Robo de la subclavia parcial', ausente: 'Sin flujo en la vertebral', normal: 'Flujo anterógrado' }[grado];
+  return { grado, texto, criterio: 'Flujo retrógrado: robo completo · bidireccional (alternante): robo parcial · ausente: oclusión o hipoplasia' };
+}

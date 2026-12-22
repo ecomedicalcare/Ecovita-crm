@@ -1,73 +1,75 @@
-import type { DatosMapa, LadoMapa } from '@ecovita/shared';
+import { segmentoMapa, type DatosMapa, type LadoMapa } from '@ecovita/shared';
 import { cn } from '@/lib/utils';
-import { FONDO_VEN_MI, PIEL_MI, TRAZOS_MI, puntoPerforante, ruta } from './dibujo-mi';
+import { ruta } from './dibujo-mi';
+import { FIGURAS, type FiguraMapa } from './figuras';
 import { ETIQUETA_MARCA as ETIQUETA, TRAZO, tipoMarca, type TipoMarca, type TipoTrazo } from './marcas';
 
 /**
- * map-2a · el dibujo de miembros inferiores (maqueta map-0). M1: los vasos sin hallazgo en neutro (arterias en trazo
- * oscuro fino, venas en trazo claro grueso) y el color solo para los hallazgos. M4: la capa apagada queda tenue. El
- * derecho del paciente va a la izquierda (vista frontal). Tocar un vaso lo elige en la lista; la lista es el camino
- * accesible, el dibujo lo acompaña.
+ * map-2a/map-3 · el dibujo de la región (maqueta map-0). M1: los vasos sin hallazgo en neutro (arterias en trazo oscuro
+ * fino, venas en trazo claro grueso) y el color solo para los hallazgos. M4: la capa apagada queda tenue. El derecho del
+ * paciente va a la izquierda (vista frontal). Tocar un vaso lo elige en la lista; la lista es el camino accesible, el
+ * dibujo lo acompaña. La figura de cada región sale de `figuras.ts`.
  */
 export type CapaMapa = 'ambos' | 'arterial' | 'venoso';
 export { tipoMarca, type TipoMarca } from './marcas';
 
 /** Color de cada trazo en pantalla (token); el ancho y el guion son los de `TRAZO`. */
 const COLOR: Record<TipoTrazo, string> = {
-  reflujo: 'stroke-destructive', trombosis: 'stroke-info', estenosis: 'stroke-aviso-texto', oclusion: 'stroke-foreground', tratada: 'stroke-muted-foreground', otro: 'stroke-muted-foreground',
+  reflujo: 'stroke-destructive', trombosis: 'stroke-info', estenosis: 'stroke-aviso-texto', oclusion: 'stroke-foreground', tratada: 'stroke-muted-foreground',
+  flujo: 'stroke-ok-texto', otro: 'stroke-muted-foreground',
 };
 const MARCA = Object.fromEntries((Object.keys(COLOR) as TipoTrazo[]).map((k) => [k, { c: COLOR[k], ...TRAZO[k] }])) as Record<TipoTrazo, { c: string; w: number; d?: string }>;
+const arterial = (k: string) => segmentoMapa(k)?.sistema === 'arterial';
 
 interface Props { datos: DatosMapa; capa: CapaMapa; elegido: { seg: string; lado: LadoMapa } | null; onElegir: (seg: string, lado: LadoMapa) => void }
 
-export function Dibujo({ datos, capa, elegido, onElegir }: Props) {
-  const tenueArt = capa === 'venoso', tenueVen = capa === 'arterial';
-  const pierna = (lado: 'D' | 'I') => {
-    const art = (k: string) => k.startsWith('mi-a');
-    const hs = datos.hallazgos.filter((h) => h.lado === lado);
-    return (
-      <g transform={lado === 'D' ? 'translate(-10,0)' : 'translate(370,0) scale(-1,1)'}>
-        <path d={PIEL_MI} className="fill-muted stroke-border" strokeWidth={1.5} />
-        <g className={cn(tenueVen && 'opacity-13')}>
-          {FONDO_VEN_MI.map((p, i) => <path key={i} d={ruta(p)} className="fill-none stroke-muted-foreground/45" strokeWidth={4} strokeLinecap="round" />)}
-          {Object.entries(TRAZOS_MI).filter(([k]) => !art(k)).map(([k, t]) => (
-            <path key={k} d={ruta(t.p)} className="fill-none stroke-muted-foreground/45" strokeWidth={4} strokeLinecap="round" strokeLinejoin="round" strokeDasharray={t.post ? '2 5' : undefined} />
-          ))}
-        </g>
-        <g className={cn(tenueArt && 'opacity-13')}>
-          {Object.entries(TRAZOS_MI).filter(([k]) => art(k)).map(([k, t]) => (
-            <path key={k} d={ruta(t.p)} className="fill-none stroke-foreground/75" strokeWidth={2.6} strokeLinecap="round" strokeLinejoin="round" />
-          ))}
-        </g>
-        {elegido?.lado === lado && TRAZOS_MI[elegido.seg] && (
-          <path d={ruta(TRAZOS_MI[elegido.seg]!.p)} className="fill-none stroke-ring opacity-60" strokeWidth={10} strokeLinecap="round" strokeLinejoin="round" />
-        )}
-        {hs.map((h) => {
-          const tipo = tipoMarca(h), t = TRAZOS_MI[h.seg], tenue = h.seg.startsWith('mi-a') ? tenueArt : tenueVen;
-          if (!tipo) return null;
-          if (tipo === 'perforante') {
-            const [x, y] = puntoPerforante(h.altura_cm);
-            return <g key={h.id} className={cn(tenue && 'opacity-13')}><circle cx={x} cy={y} r={6} className="fill-card stroke-destructive" strokeWidth={2.5} /></g>;
-          }
-          if (!t) return null;
-          if (tipo === 'placa') {
-            return <g key={h.id} className={cn('fill-foreground', tenue && 'opacity-13')}>{t.p.map(([x, y], i) => <circle key={i} cx={x + 3} cy={y} r={2.4} />)}</g>;
-          }
-          const m = MARCA[tipo];
-          return <path key={h.id} d={ruta(t.p)} className={cn('fill-none', m.c, tenue && 'opacity-13')} strokeWidth={m.w} strokeDasharray={m.d} strokeLinecap="round" strokeLinejoin="round" />;
-        })}
-        {Object.entries(TRAZOS_MI).map(([k, t]) => (
-          <path key={`t-${k}`} d={ruta(t.p)} className="cursor-pointer fill-none stroke-transparent" strokeWidth={14} strokeLinecap="round" aria-hidden="true"
-            onClick={() => onElegir(k, lado)} />
+function Lado({ f, lado, datos, capa, elegido, onElegir }: Props & { f: FiguraMapa; lado: 'D' | 'I' }) {
+  const tenueArt = capa === 'venoso', tenueVen = capa === 'arterial', trazos = Object.entries(f.trazos);
+  return (
+    <g transform={f.lado[lado] || undefined}>
+      {f.pielLado && <path d={f.pielLado} className="fill-muted stroke-border" strokeWidth={1.5} />}
+      <g className={cn(tenueVen && 'opacity-13')}>
+        {f.fondoVen.map((p, i) => <path key={i} d={ruta(p)} className="fill-none stroke-muted-foreground/45" strokeWidth={4} strokeLinecap="round" />)}
+        {trazos.filter(([k]) => !arterial(k)).map(([k, t]) => (
+          <path key={k} d={ruta(t.p)} className="fill-none stroke-muted-foreground/45" strokeWidth={4} strokeLinecap="round" strokeLinejoin="round" strokeDasharray={t.post ? '2 5' : undefined} />
         ))}
       </g>
-    );
-  };
+      <g className={cn(tenueArt && 'opacity-13')}>
+        {trazos.filter(([k]) => arterial(k)).map(([k, t]) => (
+          <path key={k} d={ruta(t.p)} className="fill-none stroke-foreground/75" strokeWidth={2.6} strokeLinecap="round" strokeLinejoin="round" strokeDasharray={t.post ? '4 3' : undefined} />
+        ))}
+      </g>
+      {elegido?.lado === lado && f.trazos[elegido.seg] && (
+        <path d={ruta(f.trazos[elegido.seg]!.p)} className="fill-none stroke-ring opacity-60" strokeWidth={10} strokeLinecap="round" strokeLinejoin="round" />
+      )}
+      {datos.hallazgos.filter((h) => h.lado === lado).map((h) => {
+        const tipo = tipoMarca(h), t = f.trazos[h.seg], tenue = arterial(h.seg) ? tenueArt : tenueVen;
+        if (!tipo) return null;
+        if (tipo === 'perforante') {
+          if (!f.perforante) return null;
+          const [x, y] = f.perforante(h.altura_cm);
+          return <g key={h.id} className={cn(tenue && 'opacity-13')}><circle cx={x} cy={y} r={6} className="fill-card stroke-destructive" strokeWidth={2.5} /></g>;
+        }
+        if (!t) return null;
+        if (tipo === 'placa') return <g key={h.id} className={cn('fill-foreground', tenue && 'opacity-13')}>{t.p.map(([x, y], i) => <circle key={i} cx={x + 3} cy={y} r={2.4} />)}</g>;
+        const m = MARCA[tipo];
+        return <path key={h.id} d={ruta(t.p)} className={cn('fill-none', m.c, tenue && 'opacity-13')} strokeWidth={m.w} strokeDasharray={m.d} strokeLinecap="round" strokeLinejoin="round" />;
+      })}
+      {trazos.map(([k, t]) => (
+        <path key={`t-${k}`} d={ruta(t.p)} className="cursor-pointer fill-none stroke-transparent" strokeWidth={14} strokeLinecap="round" aria-hidden="true" onClick={() => onElegir(k, lado)} />
+      ))}
+    </g>
+  );
+}
+
+export function Dibujo(p: Props) {
+  const f = FIGURAS[p.datos.region];
+  if (!f) return <p className="m-0 text-sm text-muted-foreground">El dibujo de esta región llega en una próxima ronda.</p>;
   return (
-    <svg viewBox="0 0 360 600" role="img" aria-label="Ambas piernas, vista frontal, con los hallazgos marcados" className="mx-auto block h-auto max-h-96 w-full lg:max-h-160 max-w-sm">
-      {pierna('D')}{pierna('I')}
-      <text x={70} y={590} textAnchor="middle" fontSize={13} fontWeight={700} className="fill-muted-foreground">Derecho</text>
-      <text x={290} y={590} textAnchor="middle" fontSize={13} fontWeight={700} className="fill-muted-foreground">Izquierdo</text>
+    <svg viewBox={`0 0 ${f.vb[0]} ${f.vb[1]}`} role="img" aria-label={f.aria} className="mx-auto block h-auto max-h-96 w-full max-w-sm lg:max-h-160">
+      {f.piel && <path d={f.piel} className="fill-muted stroke-border" strokeWidth={1.5} />}
+      <Lado {...p} f={f} lado="D" /><Lado {...p} f={f} lado="I" />
+      {f.etiquetas.map((e) => <text key={e.t} x={e.x} y={e.y} textAnchor="middle" fontSize={13} fontWeight={700} className="fill-muted-foreground">{e.t}</text>)}
     </svg>
   );
 }

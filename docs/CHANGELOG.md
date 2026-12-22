@@ -4,6 +4,12 @@
 > en GitHub). Empieza el 13-dic-2026; lo anterior está en `docs/traspaso.md` §6 y en el historial de git.
 
 ## 22-dic-2026
+- Nuevo: mapa vascular de miembros superiores con el mapeo para fístula de hemodiálisis (map-4). Cada lado mide
+  cefálica, basílica, radial y braquial; el sistema dice qué punto cumple (KDOQI 2019) y propone el acceso. Pasa al
+  informe y sale en la hoja impresa con su tabla.
+- Nuevo: mapa vascular del cuello (map-3). Recorre carótidas, grosor íntima-media, vertebrales y yugulares; propone
+  el grado de la carótida interna según la SRU (2003) y el robo de la subclavia. Pasa al informe y sale en la hoja
+  impresa con su dibujo.
 - Nuevo: el mapa vascular sale en la hoja impresa del informe y en el correo (dibujo, tabla y leyenda). El mapeo
   agregado sin estar en la orden queda «Por facturar» en Caja y en la Agenda, y el informe no se entrega hasta
   cobrarlo (map-2b).

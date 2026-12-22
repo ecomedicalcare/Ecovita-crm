@@ -1,4 +1,4 @@
-import { ESTADO_MAPA, hallazgoRelevante, itbDeLado, nombreLado, propuestaHallazgo, segmentoMapa, type DatosMapa } from '@ecovita/shared';
+import { gimCarotida, itbDeLado, nombreLado, resumenDeLado, type DatosMapa } from '@ecovita/shared';
 import { Boton, Campo, CampoArea } from '@/kit';
 import { Aviso } from '@/components/ecognia/Bloques';
 import type { Mapa } from './useMapa';
@@ -25,10 +25,7 @@ export function PasoItb({ mp }: { mp: Mapa }) {
 
 /** Resumen automático de un lado: lo que entra a la impresión si el médico no escribe su conclusión. */
 export function resumenLado(d: DatosMapa, lado: 'D' | 'I' | 'U'): string {
-  const xs = d.hallazgos.filter((h) => h.lado === lado && hallazgoRelevante(h))
-    .map((h) => `${segmentoMapa(h.seg)?.t}: ${(h.grado?.trim() || propuestaHallazgo(h)?.texto || ESTADO_MAPA[h.estado] || h.estado).toLowerCase()}`);
-  const r = lado === 'U' ? null : itbDeLado(d, lado);
-  if (r && r.grado !== 'normal') xs.push(r.texto);
+  const xs = resumenDeLado(d, lado);
   return xs.length ? `${xs.join('; ')}.` : 'Sin alteraciones.';
 }
 
@@ -44,6 +41,22 @@ export function PasoConclusion({ mp }: { mp: Mapa }) {
         <p className="m-0 text-sm break-words">{auto}</p>
         {mp.editable && <div><Boton variante="ghost" tamano="sm" icono="copy" onClick={() => poner(auto)}>Usar el resumen</Boton></div>}
       </div>
+    </div>
+  );
+}
+
+/** map-3 · grosor íntima-media de la carótida común de un lado (opcional), con lo que propone el sistema. */
+export function PasoGim({ mp }: { mp: Mapa }) {
+  const lado = mp.paso.lado === 'I' ? 'I' : 'D', v = mp.datos.gim?.[lado], r = gimCarotida(v);
+  return (
+    <div className="grid gap-4">
+      <p className="m-0 text-sm text-muted-foreground">Pared posterior de la carótida común, lejos de las placas.</p>
+      <div className="grid gap-4 sm:grid-cols-2">
+        <Campo etiqueta={`GIM (mm) · ${nombreLado(mp.datos.region, lado)}`} type="number" inputMode="decimal" min={0} max={5} step="any" disabled={!mp.editable} value={v ?? ''}
+          onChange={(e) => mp.cambiar((d) => ({ ...d, gim: { ...d.gim, [lado]: e.target.value === '' ? null : Number(e.target.value) } }))} />
+      </div>
+      {r ? <Aviso tono={r.grado === 'normal' ? 'ok' : 'aviso'} icono="calculator" titulo={`${r.texto} (${r.mm.toLocaleString('es-DO')} mm)`}>{r.criterio}.</Aviso>
+        : <p className="m-0 text-sm text-muted-foreground">Es opcional: si no lo mides, el informe no lo menciona.</p>}
     </div>
   );
 }

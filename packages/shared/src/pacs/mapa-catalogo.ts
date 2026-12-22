@@ -9,7 +9,8 @@ export type SistemaVaso = 'arterial' | 'venoso';
 export type LadoMapa = 'D' | 'I' | 'U';
 
 export interface RegionMapaDef { k: RegionMapa; t: string; porLado: boolean }
-export interface EtapaMapa { k: string; t: string; region: RegionMapa; sistema: SistemaVaso | null; opcional?: boolean }
+/** `medidas`: paso sin vasos, con sus propias medidas (ITB, grosor íntima-media). */
+export interface EtapaMapa { k: string; t: string; region: RegionMapa; sistema: SistemaVaso | null; opcional?: boolean; medidas?: boolean; /** Solo con el mapeo para fístula (map-4). */ fistula?: boolean }
 export interface SegmentoMapa {
   k: string; t: string; region: RegionMapa; etapa: string; sistema: SistemaVaso; par: boolean;
   /** Corte de reflujo patológico en segundos (venoso; SVS/AVF 2011). */ reflujo?: number;
@@ -31,13 +32,15 @@ export const ETAPAS_MAPA: readonly EtapaMapa[] = [
   { k: 'mi-vs', t: 'Venoso superficial', region: 'mi', sistema: 'venoso' },
   { k: 'mi-pf', t: 'Perforantes', region: 'mi', sistema: 'venoso' },
   { k: 'mi-a', t: 'Arterial', region: 'mi', sistema: 'arterial' },
-  { k: 'mi-itb', t: 'Índice tobillo-brazo', region: 'mi', sistema: 'arterial', opcional: true },
+  { k: 'mi-itb', t: 'Índice tobillo-brazo', region: 'mi', sistema: 'arterial', opcional: true, medidas: true },
   { k: 'cu-car', t: 'Carotídeo', region: 'cuello', sistema: 'arterial' },
+  { k: 'cu-gim', t: 'Grosor íntima-media', region: 'cuello', sistema: 'arterial', opcional: true, medidas: true },
   { k: 'cu-ver', t: 'Vertebral y subclavia', region: 'cuello', sistema: 'arterial' },
   { k: 'cu-v', t: 'Yugular', region: 'cuello', sistema: 'venoso' },
   { k: 'ms-vp', t: 'Venoso profundo', region: 'ms', sistema: 'venoso' },
   { k: 'ms-vs', t: 'Venoso superficial', region: 'ms', sistema: 'venoso' },
   { k: 'ms-a', t: 'Arterial', region: 'ms', sistema: 'arterial' },
+  { k: 'ms-fav', t: 'Fístula', region: 'ms', sistema: null, medidas: true, fistula: true },
   { k: 'ab-ao', t: 'Aorta y ramas viscerales', region: 'abdomen', sistema: 'arterial' },
   { k: 'ab-ren', t: 'Arterias renales', region: 'abdomen', sistema: 'arterial' },
   { k: 'ab-il', t: 'Ilíacas', region: 'abdomen', sistema: 'arterial' },
