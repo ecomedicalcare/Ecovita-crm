@@ -53,8 +53,11 @@ test('map-1: mapa sin orden pendiente de cobro, validado, congelado al firmar y 
     hallazgos: '<p>Reflujo safenofemoral derecho (prueba).</p>', conclusion: '<p>Insuficiencia venosa superficial derecha.</p>' });
   await s.enviar('pacs/mapa_guardar', { estudio_id: e.id, datos: datos([ok]) }, 409);
   await s.enviar('pacs/mapa_version', { estudio_id: e.id, motivo: 'x' }, 400);
+  // Con el informe todavía firmado no se abre otra versión: primero se re-edita el informe (map-5, auditor de contratos)
+  await s.enviar('pacs/mapa_version', { estudio_id: e.id, motivo: 'Corrige el diámetro (prueba)' }, 409);
+  await s.enviar('pacs/reabrir_informe', { estudio_id: e.id });
   await s.enviar('pacs/mapa_version', { estudio_id: e.id, motivo: 'Corrige el diámetro (prueba)' });
   await s.enviar('pacs/mapa_guardar', { estudio_id: e.id, datos: datos([{ ...ok, diametro_mm: 6.8 }]) });
   const v2 = await s.leer<{ mapa: { version: number; congelado: boolean }; versiones: number; informeFirmado: boolean }>(`pacs/mapa?id=${e.id}`);
-  expect(v2).toMatchObject({ mapa: { version: 2, congelado: false }, versiones: 2, informeFirmado: true });
+  expect(v2).toMatchObject({ mapa: { version: 2, congelado: false }, versiones: 2, informeFirmado: false });
 });

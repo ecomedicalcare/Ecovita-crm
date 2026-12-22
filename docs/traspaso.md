@@ -1071,8 +1071,10 @@ abiertos, y continúa donde quedó». Con eso basta: la rama y el PR guardan el 
   con PR y fusión automática: el mapa en la hoja impresa y el correo, y el mapeo agregado «Por facturar» (Caja, Agenda,
   entrega retenida hasta cobrarlo). Aprobado por Carlos (22-dic-2026).
   **map-3** (mapa del cuello, #512) aprobado por Carlos (22-dic-2026). 
-  **map-4** (miembros superiores y mapeo para fístula, KDOQI 2019) en `modulo/map-4` con PR y fusión automática; falta
-  que Carlos lo apruebe. Después: map-5 (abdomen y cierre con auditores).
+  **map-4** (miembros superiores y mapeo para fístula, KDOQI 2019; #513, en `main`) aprobado por Carlos (22-dic-2026).
+  El cuello (map-3) entró con map-4.
+  **map-5** (abdomen y cierre del mapa con auditores) en `modulo/map-5` con PR y fusión automática; falta que Carlos lo
+  apruebe. Con map-5 queda completo el plan del mapa vascular (`docs/plan-informe-pacs.md` §5).
   Pendiente: que un médico revise los resúmenes de la biblioteca (`pacs/ia-biblioteca.ts`). Pendiente de Carlos: el
   correo del informe todavía dice «informe radiológico» (`PACS_ASUNTO0`/`PACS_CUERPO0` y `envios/datos.ts`).
 - **Plan de documentos y acceso (18-dic, esta cuenta):** D1–D5 aprobados. acc-1 (#474) y res-1 (#475) fusionados.

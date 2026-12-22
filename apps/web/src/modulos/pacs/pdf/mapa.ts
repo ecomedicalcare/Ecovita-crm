@@ -1,7 +1,7 @@
-import { filasFav, filasMapa, regionMapa, segmentoMapa, type DatosMapa } from '@ecovita/shared';
+import { filasFav, filasMapa, regionMapa, segmentoMapa, type DatosMapa, type LadoMapa } from '@ecovita/shared';
 import { h } from '../../evaluaciones/pdf/piezas';
 import { ruta } from '../mapa/dibujo-mi';
-import { FIGURAS, type FiguraMapa } from '../mapa/figuras';
+import { FIGURAS, transformDe, trazosDe, type FiguraMapa } from '../mapa/figuras';
 import { ETIQUETA_MARCA, TRAZO, tipoMarca, type TipoMarca, type TipoTrazo } from '../mapa/marcas';
 
 /**
@@ -16,13 +16,15 @@ const linea = (d: string, color: string, w: number, guion?: string) =>
   `<path d="${d}" fill="none" stroke="${color}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round"${guion ? ` stroke-dasharray="${guion}"` : ''}/>`;
 const arterial = (k: string) => segmentoMapa(k)?.sistema === 'arterial';
 
-function lado(f: FiguraMapa, d: DatosMapa, l: 'D' | 'I') {
-  const partes: string[] = f.pielLado ? [`<path d="${f.pielLado}" fill="${PIEL[0]}" stroke="${PIEL[1]}" stroke-width="1.5"/>`] : [];
-  for (const p of f.fondoVen) partes.push(linea(ruta(p), VEN, 4));
-  for (const [k, t] of Object.entries(f.trazos)) if (!arterial(k)) partes.push(linea(ruta(t.p), VEN, 4, t.post ? '2 5' : undefined));
-  for (const [k, t] of Object.entries(f.trazos)) if (arterial(k)) partes.push(linea(ruta(t.p), ART, 2.6, t.post ? '4 3' : undefined));
+function lado(f: FiguraMapa, d: DatosMapa, l: LadoMapa) {
+  const tr = trazosDe(f, l);
+  if (!Object.keys(tr).length) return '';
+  const partes: string[] = f.pielLado && l !== 'U' ? [`<path d="${f.pielLado}" fill="${PIEL[0]}" stroke="${PIEL[1]}" stroke-width="1.5"/>`] : [];
+  if (l !== 'U') for (const p of f.fondoVen) partes.push(linea(ruta(p), VEN, 4));
+  for (const [k, t] of Object.entries(tr)) if (!arterial(k)) partes.push(linea(ruta(t.p), VEN, 4, t.post ? '2 5' : undefined));
+  for (const [k, t] of Object.entries(tr)) if (arterial(k)) partes.push(linea(ruta(t.p), ART, 2.6, t.post ? '4 3' : undefined));
   for (const x of d.hallazgos.filter((y) => y.lado === l)) {
-    const tipo = tipoMarca(x), t = f.trazos[x.seg];
+    const tipo = tipoMarca(x), t = tr[x.seg];
     if (!tipo) continue;
     if (tipo === 'perforante') {
       if (f.perforante) { const [cx, cy] = f.perforante(x.altura_cm); partes.push(`<circle cx="${cx}" cy="${cy}" r="6" fill="#ffffff" stroke="${COLOR.reflujo}" stroke-width="2.5"/>`); }
@@ -32,16 +34,18 @@ function lado(f: FiguraMapa, d: DatosMapa, l: 'D' | 'I') {
     if (tipo === 'placa') { partes.push(...t.p.map(([px, py]) => `<circle cx="${px + 3}" cy="${py}" r="2.4" fill="#111111"/>`)); continue; }
     partes.push(linea(ruta(t.p), COLOR[tipo], TRAZO[tipo].w, TRAZO[tipo].d));
   }
-  return f.lado[l] ? `<g transform="${f.lado[l]}">${partes.join('')}</g>` : partes.join('');
+  const tf = transformDe(f, l);
+  return tf ? `<g transform="${tf}">${partes.join('')}</g>` : partes.join('');
 }
 
 /** El dibujo de la región en SVG (texto), para la hoja y el correo. Vacío si la región aún no se dibuja. */
 export function svgMapa(d: DatosMapa, ancho = '52mm') {
   const f = FIGURAS[d.region];
   if (!f) return '';
-  const piel = f.piel ? `<path d="${f.piel}" fill="${PIEL[0]}" stroke="${PIEL[1]}" stroke-width="1.5"/>` : '';
+  const piel = (f.piel ? `<path d="${f.piel}" fill="${PIEL[0]}" stroke="${PIEL[1]}" stroke-width="1.5"/>` : '')
+    + (f.organos ?? []).map((o) => `<path d="${o}" fill="#e7ecf2" stroke="${PIEL[1]}" stroke-width="1"/>`).join('');
   const et = f.etiquetas.map((e) => `<text x="${e.x}" y="${e.y + 2}" text-anchor="middle" font-size="14" font-weight="700" fill="${TENUE}">${e.t}</text>`).join('');
-  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${f.vb[0]} ${f.vb[1]}" width="${ancho}" role="img" aria-label="Mapa vascular · ${h(regionMapa(d.region)?.t ?? '')}, vista frontal">${piel}${lado(f, d, 'D')}${lado(f, d, 'I')}${et}</svg>`;
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${f.vb[0]} ${f.vb[1]}" width="${ancho}" role="img" aria-label="Mapa vascular · ${h(regionMapa(d.region)?.t ?? '')}, vista frontal">${piel}${lado(f, d, 'U')}${lado(f, d, 'D')}${lado(f, d, 'I')}${et}</svg>`;
 }
 
 function muestra(t: TipoMarca) {
@@ -55,7 +59,7 @@ function muestra(t: TipoMarca) {
 export function piezaMapa(d: DatosMapa): string | null {
   if (!FIGURAS[d.region]) return null; // las regiones que aún no se dibujan salen solo en el texto
   const filas = filasMapa(d), tipos = [...new Set(d.hallazgos.map(tipoMarca).filter((t): t is TipoMarca => !!t))];
-  const lado = (l: string) => (l ? (regionMapa(d.region)?.porLado ? l : '') : '');
+  const lado = (l: string) => l; // map-5: también en el abdomen (renal, ilíacas, gonadal) se dice el lado
   const tabla = filas.length
     ? `<table class="px-mapa-t"><tr><th>Lado</th><th>Segmento</th><th>Hallazgo</th></tr>${filas.map((f) => `<tr><td>${h(lado(f.lado))}</td><td>${h(f.segmento)}</td><td>${h(f.hallazgo)}</td></tr>`).join('')}</table>`
     : '<p class="vacio">Sin hallazgos marcados: todos los segmentos se informan como normales.</p>';
@@ -73,6 +77,7 @@ const CRITERIOS: Partial<Record<DatosMapa['region'], string>> = {
   mi: 'Criterios: reflujo venoso según SVS/AVF; estenosis periférica por cociente de VPS.',
   cuello: 'Criterios: estenosis de la carótida interna según la SRU (2003); grosor íntima-media según ESH/ESC y Mannheim.',
   ms: 'Criterios: estenosis por cociente de VPS; mapeo para fístula según KDOQI 2019.',
+  abdomen: 'Criterios: aorta según SVS 2018; renal por VPS y cociente renal/aorta; mesentéricas según Moneta.',
 };
 
 export const CSS_MAPA = `.px-mapa { width:100%; break-inside:avoid; margin-top:2mm; } .px-mapa > tbody > tr > td, .px-mapa > tr > td { vertical-align:top; padding:0; }

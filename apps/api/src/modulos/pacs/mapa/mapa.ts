@@ -1,4 +1,4 @@
-import { datosMapaZ, mapaVacio, regionMapa, type DatosMapa, type HabilitaMapa, type MapaPacs, type RegionMapa, type RespMapaPacs, type SistemaVaso } from '@ecovita/shared';
+import { datosMapaZ, mapaVacio, mensajeMapaInvalido, regionMapa, type DatosMapa, type HabilitaMapa, type MapaPacs, type RegionMapa, type RespMapaPacs, type SistemaVaso } from '@ecovita/shared';
 import { ej, sel, tx, uno } from '@/lib/pg';
 import type { Peticion } from '../../acceso/registro';
 import { err, exigir, id, log, puede, s, texto, type Entrada, type Quien } from '../comun';
@@ -76,14 +76,16 @@ export async function guardarMapa(q: Quien, i: Entrada, p: Peticion) {
   const e = id(i.estudio_id);
   await estudioVivo(e);
   const v = datosMapaZ.safeParse(i.datos);
-  if (!v.success) throw err(`El mapa tiene datos que no son válidos: ${v.error.issues[0]?.message ?? ''}`.trim());
+  if (!v.success) throw err(mensajeMapaInvalido(v.error.issues[0], i.datos));
   const r = await tx(async (c) => {
     await ej('SELECT pg_advisory_xact_lock(hashtext(:k))', { k: `pacs_mapa_${e}` }, c);
-    const m = await uno<{ id: number; region: string; congelado: boolean; a: string }>(`SELECT id::int, region, congelado, to_char(actualizado_en, 'YYYY-MM-DD HH24:MI:SS.US') AS a
+    const m = await uno<{ id: number; region: string; congelado: boolean; a: string; sis: string[] | null; fav: boolean | null }>(`SELECT id::int, region, congelado,
+      to_char(actualizado_en, 'YYYY-MM-DD HH24:MI:SS.US') AS a, ARRAY(SELECT jsonb_array_elements_text(datos->'sistemas')) AS sis, (datos->>'fistula')::boolean AS fav
       FROM pacs.mapas WHERE estudio_id = :e AND deleted_at IS NULL ORDER BY version DESC LIMIT 1`, { e }, c);
     if (!m) throw err('Este estudio todavía no tiene mapa.', 404, 'sin_mapa');
     if (m.congelado) throw err('El mapa se firmó con el informe. Para cambiarlo, crea una nueva versión con su motivo.', 409, 'mapa_congelado');
     if (m.region !== v.data.region) throw err('No se puede cambiar la región de un mapa empezado.');
+    if ([...(m.sis ?? [])].sort().join() !== [...v.data.sistemas].sort().join() || !!m.fav !== !!v.data.fistula) throw err('No se pueden cambiar los sistemas ni el mapeo para fístula de un mapa empezado.');
     if (s(i.base) && s(i.base) !== m.a) throw err('Otra persona u otra pestaña guardó este mapa después de que lo abriste. Recarga para ver la última versión.', 409, 'conflicto');
     await ej('UPDATE pacs.mapas SET datos = :d::jsonb, actualizado_por = :u WHERE id = :id', { d: JSON.stringify(v.data), u: q.uid, id: m.id }, c);
     return uno<{ a: string }>(`SELECT to_char(actualizado_en, 'YYYY-MM-DD HH24:MI:SS.US') AS a FROM pacs.mapas WHERE id = :id`, { id: m.id }, c);
@@ -98,6 +100,8 @@ export async function versionMapa(q: Quien, i: Entrada, p: Peticion) {
   const e = id(i.estudio_id), motivo = texto(i.motivo, 255);
   const est = await estudioVivo(e);
   if (motivo.length < 5) throw err('Escribe el motivo de la corrección.');
+  // El PDF firmado, el QR y el portal muestran la última versión: no se abre otra con el informe todavía firmado.
+  if (await informeFirmado(e)) throw err('Primero corrige el informe; después crea la versión del mapa.', 409, 'informe_firmado');
   const r = await tx(async (c) => {
     await ej('SELECT pg_advisory_xact_lock(hashtext(:k))', { k: `pacs_mapa_${e}` }, c);
     const m = await uno<{ id: number; version: number; congelado: boolean }>(`SELECT id::int, version::int, congelado FROM pacs.mapas

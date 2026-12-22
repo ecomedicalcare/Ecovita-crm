@@ -1,4 +1,4 @@
-import { ESTADOS_ARTERIAL, ESTADOS_VENOSO, ESTADO_MAPA, propuestaHallazgo, segmentoMapa, type HallazgoMapa, type LadoMapa } from '@ecovita/shared';
+import { ESTADOS_ARTERIAL, ESTADOS_VENOSO, ESTADO_MAPA, LIMITES_HALLAZGO, propuestaHallazgo, segmentoMapa, type HallazgoMapa, type LadoMapa } from '@ecovita/shared';
 import { Alternar, Boton, Campo, Seleccion } from '@/kit';
 import { Chip } from '@/components/ecognia/Chips';
 import { Aviso } from '@/components/ecognia/Bloques';
@@ -8,10 +8,16 @@ import type { Mapa } from './useMapa';
  * map-2a · tarjeta del vaso elegido (maqueta map-0): el estado con un toque, solo las medidas que ese estado pide, y lo
  * que propone el sistema con su criterio. El médico decide: si no está de acuerdo escribe su grado (P0).
  */
-type Num = 'reflujo_s' | 'diametro_mm' | 'altura_cm' | 'vps' | 'vps_previa' | 'vdf' | 'vps_acc';
-const ETQ: Record<Num, string> = { reflujo_s: 'Tiempo de reflujo (s)', diametro_mm: 'Diámetro (mm)', altura_cm: 'Altura desde la planta (cm)', vps: 'VPS (cm/s)', vps_previa: 'VPS previa (cm/s)', vdf: 'VDF (cm/s)', vps_acc: 'VPS carótida común (cm/s)' };
+type Num = 'reflujo_s' | 'diametro_mm' | 'altura_cm' | 'vps' | 'vps_previa' | 'vdf' | 'vps_acc' | 'vps_ao' | 'ir';
+const ETQ: Record<Num, string> = { reflujo_s: 'Tiempo de reflujo (s)', diametro_mm: 'Diámetro (mm)', altura_cm: 'Altura desde la planta (cm)', vps: 'VPS (cm/s)', vps_previa: 'VPS previa (cm/s)', vdf: 'VDF (cm/s)', vps_acc: 'VPS carótida común (cm/s)',
+  vps_ao: 'VPS de la aorta (cm/s)', ir: 'IR intrarrenal' };
 
-function medidas(h: HallazgoMapa, multiple: boolean, arterial: boolean, carotida: boolean): Num[] {
+function medidas(h: HallazgoMapa, multiple: boolean, arterial: boolean, carotida: boolean, abd?: string): Num[] {
+  // map-5 · abdomen: lo que pide cada criterio
+  if (abd === 'renal' && (h.estado === 'estenosis' || h.estado === 'placa')) return ['vps', 'vps_ao', 'ir'];
+  if ((abd === 'tc' || abd === 'ams') && h.estado === 'estenosis') return ['vps'];
+  if (abd === 'porta' && !h.estado.startsWith('trombosis')) return ['diametro_mm', 'vps'];
+  if (abd === 'gonadal' && h.estado === 'reflujo') return ['reflujo_s', 'diametro_mm'];
   if (carotida && (h.estado === 'estenosis' || h.estado === 'placa')) return ['vps', 'vdf', 'vps_acc']; // SRU 2003 (map-3)
   if (multiple) return ['altura_cm', 'reflujo_s', 'diametro_mm'];
   if (!arterial) return h.estado === 'reflujo' ? ['reflujo_s', 'diametro_mm'] : h.estado === 'trombosis_aguda' || h.estado === 'trombosis_cronica' ? ['diametro_mm'] : [];
@@ -26,8 +32,8 @@ export function Tarjeta({ mp, seg, lado, hallazgoId }: { mp: Mapa; seg: string; 
   const estados = (s.sistema === 'venoso' ? ESTADOS_VENOSO : ESTADOS_ARTERIAL).filter((e) => !(s.multiple && e !== 'reflujo' && e !== 'normal') && (e !== 'flujo_alterado' || s.flujo));
   const poner = (c: Partial<HallazgoMapa>) => h && mp.ponerHallazgo({ ...h, ...c });
   const num = (k: Num) => (
-    <Campo key={k} etiqueta={ETQ[k]} type="number" inputMode="decimal" min={0} step="any" disabled={!mp.editable}
-      value={h?.[k] ?? ''} onChange={(e) => poner({ [k]: e.target.value === '' ? null : Number(e.target.value) })} />
+    <Campo key={k} etiqueta={ETQ[k]} type="number" inputMode="decimal" min={0} max={LIMITES_HALLAZGO[k]} step="any" disabled={!mp.editable}
+      value={h?.[k] ?? ''} onChange={(e) => poner({ [k]: e.target.value === '' ? null : Math.min(LIMITES_HALLAZGO[k], Math.max(0, Number(e.target.value))) })} />
   );
   const prop = h ? propuestaHallazgo(h) : null;
   return (
@@ -43,7 +49,7 @@ export function Tarjeta({ mp, seg, lado, hallazgoId }: { mp: Mapa; seg: string; 
       {h && (
         <>
           {(() => {
-            const ks = medidas(h, !!s.multiple, s.sistema === 'arterial', !!s.carotida);
+            const ks = medidas(h, !!s.multiple, s.sistema === 'arterial', !!s.carotida, s.abd);
             return ks.length ? <div className="grid gap-4 sm:grid-cols-3">{ks.map(num)}</div> : null;
           })()}
           {h.estado === 'trombosis_aguda' && (
@@ -53,6 +59,18 @@ export function Tarjeta({ mp, seg, lado, hallazgoId }: { mp: Mapa; seg: string; 
           {h.estado === 'tratada' && (
             <Seleccion etiqueta="Tratamiento" valor={h.tratamiento ?? ''} onCambiar={(v) => poner({ tratamiento: (v || undefined) as HallazgoMapa['tratamiento'] })}
               opciones={[{ valor: '', etiqueta: 'Sin indicar' }, { valor: 'ablacion', etiqueta: 'Ablación' }, { valor: 'cirugia', etiqueta: 'Cirugía' }, { valor: 'escleroterapia', etiqueta: 'Escleroterapia' }]} />
+          )}
+          {s.sistema === 'venoso' && (s.flujo || s.onda) && (
+            <div className="grid gap-4 sm:grid-cols-2">
+              {s.flujo && (
+                <Seleccion etiqueta="Sentido del flujo" valor={h.flujo ?? ''} onCambiar={(v) => poner({ flujo: (v || undefined) as HallazgoMapa['flujo'] })}
+                  opciones={[{ valor: '', etiqueta: 'Sin indicar' }, { valor: 'anterogrado', etiqueta: 'Hepatópeto' }, { valor: 'bidireccional', etiqueta: 'Bidireccional' }, { valor: 'retrogrado', etiqueta: 'Hepatófugo' }, { valor: 'ausente', etiqueta: 'Ausente' }]} />
+              )}
+              {s.onda && (
+                <Seleccion etiqueta="Onda" valor={h.onda ?? ''} onCambiar={(v) => poner({ onda: (v || undefined) as HallazgoMapa['onda'] })}
+                  opciones={[{ valor: '', etiqueta: 'Sin indicar' }, { valor: 'trifasica', etiqueta: 'Trifásica' }, { valor: 'bifasica', etiqueta: 'Bifásica' }, { valor: 'monofasica', etiqueta: 'Monofásica' }]} />
+              )}
+            </div>
           )}
           {s.sistema === 'arterial' && h.estado !== 'oclusion' && (
             <div className="grid gap-4 sm:grid-cols-2">

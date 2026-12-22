@@ -22,3 +22,4 @@ export * from './mapa-calculos.js';
 export * from './mapa-datos.js';
 export * from './mapa-informe.js';
 export * from './mapa-fistula.js';
+export * from './mapa-abdomen.js';

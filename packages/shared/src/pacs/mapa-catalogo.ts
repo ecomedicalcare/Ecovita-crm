@@ -17,6 +17,8 @@ export interface SegmentoMapa {
   /** Se repite con su altura (perforantes). */ multiple?: boolean;
   /** Pide flujo anterógrado/retrógrado (vertebral). */ flujo?: boolean;
   /** Pide VPS y VDF para los criterios de la SRU (carótida interna). */ carotida?: boolean;
+  /** map-5 · abdomen: qué criterio usa el vaso (renal, mesentéricas, porta, gonadal) y si pide la onda (hepáticas). */
+  abd?: 'renal' | 'tc' | 'ams' | 'porta' | 'gonadal'; onda?: boolean;
 }
 
 /** porLado (M2): el recorrido hace todas las etapas de un lado y después las del otro. En abdomen casi todo es único. */
@@ -44,6 +46,7 @@ export const ETAPAS_MAPA: readonly EtapaMapa[] = [
   { k: 'ab-ao', t: 'Aorta y ramas viscerales', region: 'abdomen', sistema: 'arterial' },
   { k: 'ab-ren', t: 'Arterias renales', region: 'abdomen', sistema: 'arterial' },
   { k: 'ab-il', t: 'Ilíacas', region: 'abdomen', sistema: 'arterial' },
+  { k: 'ab-dia', t: 'Diámetros', region: 'abdomen', sistema: 'arterial', medidas: true },
   { k: 'ab-po', t: 'Portal y hepáticas', region: 'abdomen', sistema: 'venoso' },
   { k: 'ab-vc', t: 'Cava y renales', region: 'abdomen', sistema: 'venoso' },
   { k: 'ab-pe', t: 'Venoso pélvico', region: 'abdomen', sistema: 'venoso' },
@@ -75,13 +78,13 @@ export const SEGMENTOS_MAPA: readonly SegmentoMapa[] = [
     ['ms-vba2', 'Basílica · antebrazo'], ['ms-vmc', 'Mediana cubital']]),
   ...grupo('ms', 'ms-a', 'arterial', true, [['ms-asub', 'Subclavia'], ['ms-aax', 'Axilar'], ['ms-abr', 'Braquial'], ['ms-ara', 'Radial'], ['ms-acu', 'Cubital']]),
   ...grupo('abdomen', 'ab-ao', 'arterial', false, [['ab-ao1', 'Aorta · proximal'], ['ab-ao2', 'Aorta · media'], ['ab-ao3', 'Aorta · distal'],
-    ['ab-tc', 'Tronco celíaco'], ['ab-ams', 'Mesentérica superior']]),
-  ...grupo('abdomen', 'ab-ren', 'arterial', true, [['ab-are', 'Renal']]),
+    ['ab-tc', 'Tronco celíaco', { abd: 'tc' }], ['ab-ams', 'Mesentérica superior', { abd: 'ams' }]]),
+  ...grupo('abdomen', 'ab-ren', 'arterial', true, [['ab-are', 'Renal', { abd: 'renal' }]]),
   ...grupo('abdomen', 'ab-il', 'arterial', true, [['ab-aic', 'Ilíaca común'], ['ab-aii', 'Ilíaca interna'], ['ab-aie', 'Ilíaca externa']]),
-  ...grupo('abdomen', 'ab-po', 'venoso', false, [['ab-vp', 'Porta'], ['ab-ves', 'Esplénica'], ['ab-vhd', 'Hepática derecha'], ['ab-vhm', 'Hepática media'], ['ab-vhi', 'Hepática izquierda']]),
+  ...grupo('abdomen', 'ab-po', 'venoso', false, [['ab-vp', 'Porta', { abd: 'porta', flujo: true }], ['ab-ves', 'Esplénica', { flujo: true }], ['ab-vhd', 'Hepática derecha', { onda: true }], ['ab-vhm', 'Hepática media', { onda: true }], ['ab-vhi', 'Hepática izquierda', { onda: true }]]),
   ...grupo('abdomen', 'ab-vc', 'venoso', false, [['ab-vci', 'Cava inferior']]),
   ...grupo('abdomen', 'ab-vc', 'venoso', true, [['ab-vre', 'Renal (vena)']]),
-  ...grupo('abdomen', 'ab-pe', 'venoso', true, [['ab-vgo', 'Gonadal', R1], ['ab-vii', 'Ilíaca interna (vena)', R05]]),
+  ...grupo('abdomen', 'ab-pe', 'venoso', true, [['ab-vgo', 'Gonadal', { reflujo: 1, abd: 'gonadal' }], ['ab-vii', 'Ilíaca interna (vena)', R05]]),
 ];
 
 const POR_K = new Map(SEGMENTOS_MAPA.map((s) => [s.k, s]));

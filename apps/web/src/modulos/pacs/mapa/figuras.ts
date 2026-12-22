@@ -1,4 +1,5 @@
-import type { RegionMapa } from '@ecovita/shared';
+import type { LadoMapa, RegionMapa } from '@ecovita/shared';
+import { ORGANOS_AB, PIEL_AB, TRAZOS_AB_D, TRAZOS_AB_I, TRAZOS_AB_U } from './dibujo-ab';
 import { PIEL_CU, TRAZOS_CU } from './dibujo-cuello';
 import { FONDO_VEN_MI, PIEL_MI, TRAZOS_MI, puntoPerforante, type Punto } from './dibujo-mi';
 import { PIEL_MS, TRAZOS_MS } from './dibujo-ms';
@@ -18,7 +19,14 @@ export interface FiguraMapa {
   fondoVen: Punto[][];
   etiquetas: readonly { x: number; y: number; t: string }[];
   perforante?: (alturaCm: number | null | undefined) => Punto;
+  /** map-5 · trazos propios de cada lado (abdomen, que no es simétrico) y de los vasos únicos (U), y órganos de fondo. */
+  trazosPor?: Partial<Record<LadoMapa, Record<string, { p: Punto[]; post?: boolean }>>>;
+  organos?: string[];
 }
+
+/** Los trazos de un lado: los propios si la figura los tiene; si no, los del derecho en espejo (U: ninguno). */
+export const trazosDe = (f: FiguraMapa, l: LadoMapa) => f.trazosPor?.[l] ?? (l === 'U' ? {} : f.trazos);
+export const transformDe = (f: FiguraMapa, l: LadoMapa) => (l === 'U' || f.trazosPor ? '' : f.lado[l]);
 
 export const FIGURAS: Partial<Record<RegionMapa, FiguraMapa>> = {
   mi: {
@@ -35,5 +43,10 @@ export const FIGURAS: Partial<Record<RegionMapa, FiguraMapa>> = {
     vb: [440, 420], aria: 'Ambos brazos, vista frontal con la palma al frente, con los hallazgos marcados', pielLado: PIEL_MS,
     lado: { D: 'translate(220,0) scale(-1,1)', I: 'translate(220,0)' }, trazos: TRAZOS_MS, fondoVen: [],
     etiquetas: [{ x: 75, y: 412, t: 'Derecho' }, { x: 365, y: 412, t: 'Izquierdo' }],
+  },
+  abdomen: {
+    vb: [240, 340], aria: 'Abdomen, vista frontal, con los hallazgos marcados', piel: PIEL_AB, organos: ORGANOS_AB,
+    lado: { D: '', I: '' }, trazos: {}, fondoVen: [], trazosPor: { U: TRAZOS_AB_U, D: TRAZOS_AB_D, I: TRAZOS_AB_I },
+    etiquetas: [{ x: 34, y: 334, t: 'Der.' }, { x: 206, y: 334, t: 'Izq.' }],
   },
 };

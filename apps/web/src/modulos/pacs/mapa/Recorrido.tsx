@@ -1,4 +1,4 @@
-import { ponerMapaEnInforme, type MapaPacs, type RespMapaPacs } from '@ecovita/shared';
+import { ponerMapaEnInforme, type LadoMapa, type MapaPacs, type RespMapaPacs } from '@ecovita/shared';
 import { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { Alternar, Boton, confirmar, toast } from '@/kit';
@@ -9,6 +9,7 @@ import * as m from './api';
 import { Dibujo, Leyenda, type CapaMapa } from './Dibujo';
 import { Etapas } from './Etapas';
 import { PasoFav } from './Fistula';
+import { PasoDiametros } from './Diametros';
 import { PasoConclusion, PasoGim, PasoItb } from './Especiales';
 import { Segmentos } from './Segmentos';
 import { useMapa, type EstadoGuardado } from './useMapa';
@@ -18,6 +19,7 @@ import { useMapa, type EstadoGuardado } from './useMapa';
  * escribe el bloque «Mapa vascular» en el borrador del informe con guardar_informe (mismas reglas y aviso de otra
  * pestaña). Atajos: N normal, ↑/↓ vaso anterior o siguiente, D/I lado.
  */
+const LADO_ETQ: Record<LadoMapa, string> = { U: 'Únicos', D: 'Derecho', I: 'Izquierdo' };
 const GUARDADO: Record<EstadoGuardado, string> = { listo: 'Guardado', cambios: 'Cambios sin guardar', guardando: 'Guardando…', error: 'No se pudo guardar', conflicto: 'Otra pestaña lo cambió: recarga' };
 
 interface Props { estudioId: number; mapa: MapaPacs; editable: boolean; r: RespMapaPacs; puedeCorregir: boolean; recargar: () => void }
@@ -26,6 +28,8 @@ export function Recorrido({ estudioId, mapa, editable, r, puedeCorregir, recarga
   const mp = useMapa(estudioId, mapa, editable), nav = useNavigate();
   const [capa, setCapa] = useState<CapaMapa>('ambos'), [pasando, setPasando] = useState(false);
   const { paso } = mp, conVasos = paso.segmentos.length > 0, ambos = mp.datos.sistemas.length === 2;
+  /** Los lados de la etapa actual (en el abdomen una etapa puede tener únicos, derecho e izquierdo). */
+  const ladosEtapa = mp.pasos.filter((p) => p.etapa === paso.etapa).map((p) => p.lado);
 
   useEffect(() => {
     const tecla = (e: KeyboardEvent) => {
@@ -75,8 +79,8 @@ export function Recorrido({ estudioId, mapa, editable, r, puedeCorregir, recarga
       <Etapas mp={mp} />
       <div className="grid items-start gap-6 lg:grid-cols-2">
         <SeccionPacs titulo={paso.t} icono="list-checks"
-          extra={paso.lado !== 'U' ? <Alternar etiqueta="Lado" valor={paso.lado} onCambiar={(v) => mp.irLado(v as 'D' | 'I')} opciones={[{ valor: 'D', etiqueta: 'Derecho' }, { valor: 'I', etiqueta: 'Izquierdo' }]} /> : undefined}>
-          {conVasos ? <Segmentos mp={mp} /> : paso.etapa.endsWith('-itb') ? <PasoItb mp={mp} /> : paso.etapa.endsWith('-gim') ? <PasoGim mp={mp} /> : paso.etapa.endsWith('-fav') ? <PasoFav mp={mp} /> : <PasoConclusion mp={mp} />}
+          extra={ladosEtapa.length > 1 ? <Alternar etiqueta="Lado" valor={paso.lado} onCambiar={(v) => mp.irLado(v as LadoMapa)} opciones={ladosEtapa.map((l) => ({ valor: l, etiqueta: LADO_ETQ[l] }))} /> : undefined}>
+          {conVasos ? <Segmentos mp={mp} /> : paso.etapa.endsWith('-itb') ? <PasoItb mp={mp} /> : paso.etapa.endsWith('-gim') ? <PasoGim mp={mp} /> : paso.etapa.endsWith('-fav') ? <PasoFav mp={mp} /> : paso.etapa.endsWith('-dia') ? <PasoDiametros mp={mp} /> : <PasoConclusion mp={mp} />}
           <div className="flex flex-wrap items-center gap-2">
             {conVasos && editable && <Boton variante="ghost" tamano="sm" icono="check-check" onClick={mp.restoNormal}>Resto de la etapa normal</Boton>}
             <span className="ml-auto flex gap-2">

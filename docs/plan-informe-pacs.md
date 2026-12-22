@@ -127,7 +127,7 @@ hasta que el médico lo revisa. La IA **nunca firma** ni guarda sola (nivel «Pr
 | map-2 | Miembros inferiores arterial + venoso. **map-2a** (22-dic-2026): pestaña, recorrido, dibujo y «Pasar al informe». **map-2b** (22-dic-2026): pieza del dibujo en la hoja impresa y el correo, y el mapeo agregado «Por facturar» en Caja y Agenda, sin entregar hasta cobrarlo |
 | map-3 | Cuello: carotídeo, vertebral y yugular. **Hecha** (22-dic-2026): dibujo de la maqueta, SRU 2003 en la carótida interna, grosor íntima-media, robo de la subclavia, informe y hoja impresa |
 | map-4 | Miembros superiores arterial + venoso y mapeo para fístula. **Hecha** (22-dic-2026): dibujo de los brazos, paso «Fístula» por lado con puntos (diámetro, torniquete, profundidad), criterios KDOQI 2019 y acceso propuesto, informe y hoja impresa |
-| map-5 | Abdomen: aorta e ilíacas, renales, portal y hepáticas, pélvico; cierre con auditores |
+| map-5 | Abdomen: aorta e ilíacas, renales, portal y hepáticas, pélvico; cierre con auditores. **Hecha** (22-dic-2026): dibujo del abdomen, paso «Diámetros» (SVS 2018), renal por VPS y cociente, mesentéricas (Moneta), hipertensión portal, congestión pélvica, informe y hoja impresa |
 
 ## 6. Decisiones de Carlos (21-dic-2026: «Aprobar lo recomendado»)
 

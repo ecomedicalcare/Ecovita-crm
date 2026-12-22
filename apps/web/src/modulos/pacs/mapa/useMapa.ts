@@ -1,7 +1,8 @@
-import { avancePaso, recorridoMapa, segmentoMapa, type DatosMapa, type HallazgoMapa, type LadoMapa, type MapaPacs, type PasoMapa } from '@ecovita/shared';
+import { avancePaso, recorridoMapa, segmentoMapa, type DatosMapa, type HallazgoMapa, type LadoMapa, type MapaPacs, type PasoMapa, type RespMapaPacs } from '@ecovita/shared';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { toast } from '@/kit';
 import { ErrorApi } from '@/lib/api';
+import { leerConsulta, ponerConsulta } from '@/lib/consulta';
 import * as m from './api';
 
 export type EstadoGuardado = 'listo' | 'cambios' | 'guardando' | 'error' | 'conflicto';
@@ -30,6 +31,9 @@ export function useMapa(estudioId: number, mapa: MapaPacs, editable: boolean) {
     try {
       const r = await m.guardarMapa(estudioId, d ?? datos, base.current, registrar);
       base.current = r.base;
+      // La consulta del mapa queda al día: al volver a la pantalla no se abre con datos viejos (ni da un falso conflicto).
+      const k = m.claveMapa(estudioId), c = leerConsulta<RespMapaPacs>(k);
+      if (c?.mapa) ponerConsulta<RespMapaPacs>(k, { ...c, mapa: { ...c.mapa, datos: d ?? datos, actualizado: r.base } });
       if (pendiente.current === d) pendiente.current = null;
       setGuardado(pendiente.current ? 'cambios' : 'listo');
       return true;
