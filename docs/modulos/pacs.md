@@ -476,6 +476,15 @@ Pestañas `PestanasGoo`, tabla `.ck-lista` + `.ck-filas`, pulso `ck-pulse`, moda
   comparable), de a 3 en segundo plano, y califica con `calificarIa`. Muestra aprobados, el porcentaje, los casos que
   fallaron con su motivo y las 5 mediciones anteriores. Solo superadministrador; no gasta las consultas del día.
 - Pruebas: `pacs-ia-casos.test.ts` (2) y `e2e/flujos/33-ia-medicion-banco.spec.ts` (proveedor simulado).
+- Carlos aprobó cómo se ve (22-dic-2026, «Apruebo como se ve»).
+
+## map-0 · Maquetas del mapa vascular unificado (22-dic-2026)
+
+- `docs/maquetas/mapa-vascular.html` (datos ficticios, dibujos propios): pantalla del recorrido por etapas en escritorio
+  y tablet, un dibujo por región (miembros inferiores, cuello, miembros superiores, abdomen) con capas Arterial / Venoso
+  / Ambos, y la pieza «Mapa vascular» en la hoja impresa (color y blanco y negro).
+- Preguntas para Carlos: M1 color de los vasos sin hallazgo, M2 cómo se recorren los lados, M3 orden de las etapas,
+  M4 la capa apagada (tenue u oculta). Pendiente su decisión; nada se programa hasta entonces.
 
 ## Informe médico (Carlos, 22-dic-2026: «Que diga informe médico»)
 
