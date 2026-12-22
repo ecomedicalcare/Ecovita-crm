@@ -47,7 +47,7 @@ test('pl-pacs2: la hoja de imágenes con su diseño y los collages nuevos con su
   // El collage con fondo propio (estilo de la pieza)
   await expect(async () => { // la vista previa puede estar redibujándose: se toca de nuevo hasta que el panel cambie
     await hoja.locator('.doc-sis--imagenes, [data-pieza="imagenes"]').first().click({ timeout: 3_000 });
-    await expect(page.getByRole('combobox', { name: 'Pieza' })).toContainText('Imágenes del estudio', { timeout: 1_500 });
+    await expect(page.getByRole('combobox', { name: 'Pieza', exact: true })).toContainText('Imágenes del estudio', { timeout: 1_500 });
   }).toPass({ timeout: 30_000 });
   await page.getByRole('region', { name: 'Estilo de la pieza' }).getByRole('button', { name: 'Fondo: Gris claro' }).click();
   await expect(hoja.locator('.doc-sis--imagenes.doc-est')).toHaveCSS('background-color', 'rgb(241, 245, 249)');

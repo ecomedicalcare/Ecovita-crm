@@ -23,7 +23,7 @@ test('pl-pacs1: la ficha del paciente con fondo y franja propios, con aviso de c
   // La vista previa se redibuja tras «Volver al diseño de siempre»: se toca de nuevo hasta que el panel cambie
   await expect(async () => {
     await hoja.locator('[data-pieza="paciente"]').first().click({ timeout: 3_000 });
-    await expect(page.getByRole('combobox', { name: 'Pieza' })).toContainText('Datos del paciente', { timeout: 1_500 });
+    await expect(page.getByRole('combobox', { name: 'Pieza', exact: true })).toContainText('Datos del paciente', { timeout: 1_500 });
   }).toPass({ timeout: 30_000 });
 
   // Un fondo oscuro avisa el poco contraste; con el azul claro ya no
