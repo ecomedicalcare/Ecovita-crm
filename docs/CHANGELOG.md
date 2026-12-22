@@ -3,6 +3,10 @@
 > La IA lo lee para saber qué cambió desde la última vez. Una entrada por día de fusiones a `main` (el PR completo está
 > en GitHub). Empieza el 13-dic-2026; lo anterior está en `docs/traspaso.md` §6 y en el historial de git.
 
+## 22-dic-2026
+- Nuevo: las plantillas de PACS se escriben en la misma hoja del informe, con constructor de campos (lista, número
+  con mm/cm y rango, medida 3D con volumen, texto, dato); se quitó el editor Quill de PACS (inf-3).
+
 ## 21-dic-2026
 - Nuevo: hoja única del informe de PACS con títulos fijos, campos con Tab (mm ↔ cm, volumen), índice y barra
   como Word; «Técnica empleada» sin «radiológica» (inf-2).

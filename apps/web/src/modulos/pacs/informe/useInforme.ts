@@ -2,7 +2,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { SECCIONES_INFORME, ladoDiscrepa, type DatosInformePacs, type EstadoInformePacs, type EstudioPacs, type SeccionInforme, type TextosInforme } from '@ecovita/shared';
 import { confirmar, toast } from '@/kit';
 import * as api from '../api';
-import type { EditorPacsRef } from '../editor/EditorPacs';
+import type { SeccionRef } from '../hoja/tipos';
 
 /**
  * Estado del informe (PacsInforme del CRM): las 4 secciones viven en sus editores (refs), el firmante y la plantilla
@@ -20,7 +20,7 @@ export function useInforme(e: EstudioPacs, d: DatosInformePacs, nombreFirmante: 
   const [firmante, setFirmanteE] = useState<number | null>(inf?.firmante_id ?? e.interpreta?.id ?? null);
   const [plantilla, setPlantilla] = useState<number | null>(inf?.plantilla_id ?? null);
   const [aviso, setAviso] = useState<Aviso>({ txt: soloLectura ? (estado === 'final' ? 'Informe firmado' : 'Solo lectura') : inf ? 'Sin cambios' : 'Informe nuevo', tono: 'idle' });
-  const editores = useRef<Partial<Record<SeccionInforme, EditorPacsRef | null>>>({});
+  const editores = useRef<Partial<Record<SeccionInforme, SeccionRef | null>>>({});
   const sucio = useRef(false), base = useRef(inf?.base ?? ''), cola = useRef<Promise<unknown>>(Promise.resolve()), timer = useRef<number>(0), bloqueado = useRef(false), ladoOk = useRef(false);
   const est = useRef({ firmante, plantilla, soloLectura }); est.current = { firmante, plantilla, soloLectura };
 

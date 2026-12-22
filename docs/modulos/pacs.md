@@ -356,3 +356,22 @@ Pestañas `PestanasGoo`, tabla `.ck-lista` + `.ck-filas`, pulso `ck-pulse`, moda
 - Prueba: `e2e/flujos/26-pacs-hoja.spec.ts` (informe anterior, títulos fijos, Tab/Enter con mm ↔ cm, guardar).
 - Pendiente: el editor de plantillas aún usa Quill (**inf-3** lo pasa a esta hoja y borra el CSS de Quill); frases «/» y
   aviso de campos pendientes al firmar en **inf-4**.
+- Carlos aprobó cómo se ve (21-dic-2026, «Apruebo como se ve»).
+
+## inf-3 · Plantillas con la misma hoja y constructor de campos (Carlos, 22-dic-2026)
+
+- El editor de plantillas usa la **misma hoja** que el informe (`EditorHoja modo="plantilla"`): títulos fijos, la barra
+  como Word y los campos; lo que se ve en la plantilla es lo que sale en el informe.
+- **＋ Campo** inserta un campo del tipo elegido (lista, número con unidad, medida 3D, texto) con un id libre y abre su
+  **constructor**: tipo, nombre (se ve en el índice y en el aviso antes de firmar), opciones y la de por defecto,
+  «Escribir otro…», unidad inicial y unidades permitidas (mm/cm…), decimales, rango de referencia, volumen, ayuda y
+  obligatorio. Cada cambio se valida con el mismo esquema de la API (`campoSchema`); si no cuadra, se dice qué.
+  «Quitar campo» lo borra. **＋ Dato** pone un dato del estudio que se llena solo al redactar.
+- Al aplicar la plantilla en un informe, los campos se llenan con Tab; fuera del rango se marcan en rojo.
+- Se quitó el editor Quill de PACS (`editor/EditorPacs.tsx`, `Paneles.tsx`, `cuadro.ts`) y su CSS
+  (`tokens-pacs-informe.css` queda solo con el HTML guardado mostrado fuera de la hoja). Notas y Médico-legales siguen
+  con su Quill.
+- shared: `TIPOS_CAMPO`, `campoDeTipo`, `cambiarTipo` (conserva id, nombre, ayuda y obligatorio) e `idCampo`.
+- Pruebas: `packages/shared/test/pacs-constructor.test.ts` (4) y `e2e/flujos/27-pacs-plantilla-campos.spec.ts`.
+- Queda para **inf-3b** (necesita migración, se le propone a Carlos): variantes normal / patológica ligadas, versiones
+  de la plantilla con «Restaurar» y estadísticas de uso. Duplicar y activar/desactivar ya existían.

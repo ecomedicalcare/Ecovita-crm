@@ -2,7 +2,7 @@ import { useEffect, useState, type MutableRefObject } from 'react';
 import type { EstadoIaPacs, SeccionInforme, SugerenciaIaPacs, TextosInforme, UsoIaPacs } from '@ecovita/shared';
 import { Boton, Icono, toast } from '@/kit';
 import { api } from '@/lib/api';
-import type { EditorPacsRef } from '../editor/EditorPacs';
+import type { SeccionRef } from '../hoja/tipos';
 import { Sugerencia } from './Sugerencia';
 import { ChatIa } from './Chat';
 
@@ -11,7 +11,7 @@ import { ChatIa } from './Chat';
  * secciones a partir del estudio y de lo ya escrito, o conversa sobre el caso (la conversación queda guardada en el
  * estudio). Muestra cuántas consultas quedan hoy. Solo aparece mientras el informe se puede editar.
  */
-type Editores = MutableRefObject<Partial<Record<SeccionInforme, EditorPacsRef | null>>>;
+type Editores = MutableRefObject<Partial<Record<SeccionInforme, SeccionRef | null>>>;
 interface P { estudioId: number; editores: Editores; textos: () => TextosInforme; alCambiar: () => void }
 
 export function AsistenteIa({ estudioId, editores, textos, alCambiar }: P) {

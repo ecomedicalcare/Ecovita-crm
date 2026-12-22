@@ -1,25 +1,25 @@
 import { useEffect, useRef, useState } from 'react';
 import { useNavigate, useParams, useSearchParams } from 'react-router-dom';
-import { MODALIDADES_PACS, MODALIDAD_PACS, SECCIONES_INFORME, type ModalidadPacs, type SeccionInforme, type TextosInforme } from '@ecovita/shared';
+import { MODALIDADES_PACS, MODALIDAD_PACS, SECCIONES_INFORME, type ModalidadPacs, type TextosInforme } from '@ecovita/shared';
 import { Boton, BotonEnlace, Vacio, confirmar, toast } from '@/kit';
 import { Skeleton } from '@/components/ui/skeleton';
 import { BarraAcciones, Tecla } from '../../comun/BarraAcciones';
 import { CabeceraEstudio, Migas } from '../../comun/Bloques';
-import { SECCION, SECCION_T } from '../../comun/clases';
+import { SECCION } from '../../comun/clases';
 import { sigla } from '../../comun/piezas';
-import { Numero } from '../../informe/Numero';
 import { useConsulta } from '@/lib/consulta';
 import * as api from '../../api';
-import { EditorPacs, type EditorPacsRef } from '../../editor/EditorPacs';
+import { EditorHoja, type HojaRef } from '../../hoja/EditorHoja';
 import { VistaPrevia } from '../../informe/VistaPrevia';
 import { Meta, type MetaPl } from './Meta';
 
 /**
  * Crear, editar o duplicar una plantilla (el modal del CRM, ahora una página como el informe): datos a la vista y las 4
- * secciones en el mismo editor tipo hoja. Barra fija con Vista previa (documento con paciente de ejemplo), Cancelar y
+ * secciones en la misma hoja que el informe (inf-3: títulos fijos y constructor de campos). Barra fija con Vista previa (documento con paciente de ejemplo), Cancelar y
  * Guardar; Ctrl+S guarda y se avisa antes de salir con cambios. Hallazgos e impresión son los textos principales.
  */
-const PH: Record<SeccionInforme, string> = { tecnica: 'Técnica base…', hallazgos: 'Hallazgos base…', conclusion: 'Impresión diagnóstica base…', recomendaciones: 'Recomendaciones base (opcional)…' };
+const SIN_DATOS = {};
+const VACIO: TextosInforme = { tecnica: '', hallazgos: '', conclusion: '', recomendaciones: '' };
 
 export default function PaginaEditorPlantilla() {
   const { pid = 'nueva' } = useParams(), [sp] = useSearchParams(), ir = useNavigate();
@@ -39,8 +39,8 @@ export default function PaginaEditorPlantilla() {
 
 function Editor({ id, dup, meta0, textos0, tipos, salir }: { id: number; dup: boolean; meta0: MetaPl; textos0: TextosInforme | null; tipos: Partial<Record<string, string[]>>; salir: (m: string) => void }) {
   const [m, setM] = useState(meta0), [sucio, setSucio] = useState(dup), [ocupado, setOcupado] = useState(false), [error, setError] = useState(''), [prev, setPrev] = useState(false);
-  const ed = useRef<Partial<Record<SeccionInforme, EditorPacsRef | null>>>({}), guardarRef = useRef<() => void>(() => undefined);
-  const textos = (): TextosInforme => Object.fromEntries(SECCIONES_INFORME.map((s) => [s.k, ed.current[s.k]?.html() ?? ''])) as TextosInforme;
+  const hoja = useRef<HojaRef | null>(null), guardarRef = useRef<() => void>(() => undefined);
+  const textos = (): TextosInforme => hoja.current?.textos() ?? textos0 ?? VACIO;
   const set = (o: Partial<MetaPl>) => { setM((x) => ({ ...x, ...o })); setSucio(true); if (o.nombre !== undefined) setError(''); };
   async function guardar() {
     if (!m.nombre.trim()) { setError('El nombre de la plantilla es obligatorio.'); window.scrollTo({ top: 0, behavior: 'smooth' }); return; }
@@ -69,13 +69,10 @@ function Editor({ id, dup, meta0, textos0, tipos, salir }: { id: number; dup: bo
       <CabeceraEstudio icono={mod.ico} sigla={sigla(m.modalidad)} numero={id && !dup ? `Plantilla ${id}` : 'Plantilla nueva'} titulo={titulo}
         datos={<span>{dup ? 'Se crea una plantilla nueva a partir de la elegida; la original no cambia.' : id ? 'Los cambios se aplican a los informes que se redacten desde ahora; los ya escritos no cambian.' : 'Texto base para redactar informes más rápido.'}</span>} />
       <Meta m={m} set={set} tipos={tipos[m.modalidad] ?? []} error={error} />
-      {SECCIONES_INFORME.map((s, n) => (
-        <section key={s.k} className={SECCION}>
-          <h2 className={SECCION_T}><Numero n={n + 1} /> {s.t} base {s.k === 'recomendaciones' && <span className="text-xs font-normal text-muted-foreground">opcional</span>}</h2>
-          <EditorPacs ref={(r) => { ed.current[s.k] = r; }} inicial={textos0?.[s.k] ?? ''} etiqueta={`${s.t} base`} alCambiar={() => setSucio(true)} placeholder={PH[s.k]}
-            alto={s.k === 'hallazgos' ? 'lg' : s.k === 'conclusion' ? 'md' : 'sm'} />
-        </section>
-      ))}
+      <section className={SECCION} aria-label="Texto de la plantilla">
+        <p className="m-0 text-sm text-muted-foreground">Escribe el texto base y agrega campos con <b>＋ Campo</b>: al elegir uno se arma (tipo, opciones, unidades, rango). Al redactar el informe se llenan con Tab.</p>
+        <EditorHoja ref={hoja} modo="plantilla" etiqueta="Texto de la plantilla" inicial={textos0 ?? VACIO} datos={SIN_DATOS} alCambiar={() => setSucio(true)} />
+      </section>
       <BarraAcciones etiqueta="Acciones de la plantilla" estado={{ tono: sucio ? 'warn' : 'muted', txt: sucio ? 'Cambios sin guardar' : 'Sin cambios' }} nota={<><Tecla>Ctrl</Tecla>+<Tecla>S</Tecla> guarda</>}
         celular={[{ ico: 'file-search', txt: 'Vista previa', fn: () => setPrev(true) }, { ico: 'x', txt: 'Cancelar', fn: () => void cancelar() }]}>
         <Boton variante="ghost" icono="file-search" onClick={() => setPrev(true)}>Vista previa</Boton>

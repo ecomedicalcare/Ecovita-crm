@@ -91,4 +91,5 @@ export const CAMPOS_RAPIDOS: { txt: string; campo: () => CampoPacs }[] = [
   { txt: 'Medida 3D con volumen', campo: () => ({ id: id(), t: 'medida3d', u: ['cm', 'mm'], un: 'cm', v: [null, null, null], vol: true }) },
   { txt: 'Texto corto', campo: () => ({ id: id(), t: 'texto', max: 80, v: null }) },
 ];
-function id() { return Math.random().toString(36).slice(2, 10); }
+/** El id final lo pone la barra (idCampo, sin repetir en la hoja). */
+function id() { return 'c'; }

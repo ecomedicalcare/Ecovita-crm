@@ -9,6 +9,7 @@ import { SECCIONES_INFORME, leerCampo, llenado, textoDeCampo, type CampoPacs, ty
 import { TituloVista } from './TituloVista';
 import { CampoVista } from './CampoVista';
 import { Subindice, Superindice } from './herramientas';
+import type { ModoHoja } from './tipos';
 
 /**
  * inf-2 (plan-informe-pacs §A1–A4): las piezas de la hoja única. El documento es exactamente «título + bloques» × 4, en
@@ -67,7 +68,7 @@ export const Campo = Node.create({
   parseHTML: () => [{ tag: 'span[data-campo]', getAttrs: (el) => (leerCampo((el as HTMLElement).getAttribute('data-campo')) ? null : false) }],
   renderHTML: ({ node, HTMLAttributes }) => ['span', mergeAttributes(HTMLAttributes), node.attrs.campo ? textoDeCampo(node.attrs.campo as CampoPacs) : ''],
   renderText: ({ node }) => (node.attrs.campo ? textoDeCampo(node.attrs.campo as CampoPacs) : ''),
-  addStorage: () => ({ datos: {} as DatosCampo, soloLectura: false }),
+  addStorage: () => ({ datos: {} as DatosCampo, soloLectura: false, modo: 'informe' as ModoHoja }),
   addNodeView: () => ReactNodeViewRenderer(CampoVista),
 });
 
@@ -127,5 +128,5 @@ export const extensionesHoja = () => [
 ];
 
 declare module '@tiptap/core' {
-  interface Storage { campo: { datos: DatosCampo; soloLectura: boolean } }
+  interface Storage { campo: { datos: DatosCampo; soloLectura: boolean; modo: ModoHoja } }
 }

@@ -4,7 +4,8 @@ import {
   AArrowDown, AArrowUp, AlignCenter, AlignJustify, AlignLeft, AlignRight, Baseline, Bold, Braces, CaseSensitive, Database, Highlighter, IndentDecrease, IndentIncrease,
   Italic, List, ListOrdered, Maximize2, Minimize2, Omega, Paintbrush, Quote, Redo2, RemoveFormatting, Search, Strikethrough, Subscript, Superscript, Table, Underline, Undo2, UnfoldVertical,
 } from 'lucide-react';
-import { CLAVES_DATO, campoNuevo, type ClaveDato, type DatosCampo } from '@ecovita/shared';
+import { CLAVES_DATO, TIPOS_CAMPO, campoDeTipo, campoNuevo, idCampo, type CampoPacs, type ClaveDato, type DatosCampo, type TipoCampoPacs } from '@ecovita/shared';
+import { NodeSelection } from '@tiptap/pm/state';
 import { abrirMenu, type ItemMenu } from '@/kit';
 import { cn } from '@/lib/utils';
 import { COLORES_LETRA, COLORES_RESALTE } from '@/kit/documento/colores';
@@ -57,7 +58,18 @@ export function BarraHoja({ editor: ed, completa, setCompleta }: { editor: Edito
     setBrocha(true); terminarBrocha.current = copiarFormato(ed, fija, () => { setBrocha(false); terminarBrocha.current = null; });
   };
   const datos = ed.storage.campo.datos as DatosCampo;
-  const ponerCampo = (campo: Parameters<typeof campoNuevo>[0]) => c().insertContent({ type: 'campo', attrs: { campo: campoNuevo(campo) } }).run();
+  /** Inserta el campo con un id libre y lo deja elegido: se abre su ventanita (llenar) o su constructor (plantilla). */
+  const ponerCampo = (campo: CampoPacs) => {
+    const usados: string[] = [];
+    ed.state.doc.descendants((n) => { if (n.type.name === 'campo' && n.attrs.campo) usados.push((n.attrs.campo as CampoPacs).id); });
+    if (!c().insertContent({ type: 'campo', attrs: { campo: campoNuevo({ ...campo, id: idCampo(usados) }) } }).run()) return;
+    const pos = ed.state.selection.from - 1;
+    // Después de que el menú se cierre y devuelva el foco a su botón: si no, la ventanita se cerraría al nacer
+    setTimeout(() => { if (ed.state.doc.nodeAt(pos)?.type.name === 'campo') { ed.commands.focus(); ed.view.dispatch(ed.state.tr.setSelection(NodeSelection.create(ed.state.doc, pos))); } }, 50);
+  };
+  // El modo se lee al tocar (no al dibujar): la barra puede dibujarse antes de que la hoja sepa si es plantilla
+  const tiposCampo = () => ed.storage.campo.modo === 'plantilla' ? (Object.keys(TIPOS_CAMPO) as TipoCampoPacs[]).filter((t) => t !== 'dato').map((t) => ({ txt: TIPOS_CAMPO[t], fn: () => ponerCampo(campoDeTipo(t, 'c')) }))
+    : CAMPOS_RAPIDOS.map((x) => ({ txt: x.txt, fn: () => ponerCampo(x.campo()) }));
   return (
     <div className="sticky top-0 z-10 grid gap-2 rounded-xl border border-border bg-card p-2">
       <div role="toolbar" aria-label="Formato del informe" className="flex flex-wrap items-center gap-1 max-md:flex-nowrap max-md:overflow-x-auto">
@@ -104,8 +116,8 @@ export function BarraHoja({ editor: ed, completa, setCompleta }: { editor: Edito
         ] : [2, 3, 4].map((n) => ({ txt: `Cuadro de ${n} columnas`, fn: () => c().insertTable({ rows: 3, cols: n, withHeaderRow: false }).run() })))}><Table /> ▾</B>
         <B nombre="Símbolos" onClick={(e) => menu(e, SIMBOLOS.map((x) => ({ txt: x, fn: () => c().insertContent(x).run() })))}><Omega /> ▾</B>
         <Sep />
-        <B nombre="Insertar campo para llenar" onClick={(e) => menu(e, CAMPOS_RAPIDOS.map((x) => ({ txt: x.txt, fn: () => ponerCampo(x.campo()) })))}><Braces /> Campo</B>
-        <B nombre="Insertar dato del estudio" onClick={(e) => menu(e, (Object.keys(CLAVES_DATO) as ClaveDato[]).map((k) => ({ txt: CLAVES_DATO[k], fn: () => ponerCampo({ id: k, t: 'dato', k, v: datos[k] ?? null }) })))}><Database /> Dato</B>
+        <B nombre="Insertar campo para llenar" onClick={(e) => menu(e, tiposCampo())}><Braces /> Campo</B>
+        <B nombre="Insertar dato del estudio" onClick={(e) => menu(e, (Object.keys(CLAVES_DATO) as ClaveDato[]).map((k) => ({ txt: CLAVES_DATO[k], fn: () => ponerCampo({ id: 'c', t: 'dato', k, v: datos[k] ?? null }) })))}><Database /> Dato</B>
         <Sep />
         <B nombre="Buscar y reemplazar (Ctrl+F)" activo={buscar} onClick={() => setBuscar((v) => !v)}><Search /></B>
         <B nombre={completa ? 'Salir de pantalla completa' : 'Pantalla completa'} activo={completa} onClick={() => setCompleta(!completa)}>{completa ? <Minimize2 /> : <Maximize2 />}</B>

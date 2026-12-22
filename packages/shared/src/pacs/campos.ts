@@ -91,3 +91,31 @@ export function campoNuevo(c: CampoPacs): CampoPacs {
 export const leerCampo = (json: unknown): CampoPacs | null => {
   try { const r = campoSchema.safeParse(typeof json === 'string' ? JSON.parse(json) : json); return r.success ? r.data : null; } catch { return null; }
 };
+
+/** inf-3: tipos de campo que arma el constructor, con su nombre para la persona. */
+export const TIPOS_CAMPO = { lista: 'Lista de opciones', numero: 'Número con unidad', medida3d: 'Medida 3D (3 lados)', texto: 'Texto corto', dato: 'Dato del estudio' } as const;
+export type TipoCampoPacs = keyof typeof TIPOS_CAMPO;
+
+/** inf-3: un campo nuevo del tipo pedido, vacío y válido (lo que el constructor muestra al elegir el tipo). */
+export function campoDeTipo(t: TipoCampoPacs, id: string): CampoPacs {
+  switch (t) {
+    case 'lista': return { id, t, op: ['normal', 'alterado'], d: 0, libre: true, v: 'normal' };
+    case 'numero': return { id, t, u: ['cm', 'mm'], un: 'cm', v: null };
+    case 'medida3d': return { id, t, u: ['cm', 'mm'], un: 'cm', v: [null, null, null], vol: true };
+    case 'texto': return { id, t, max: 80, v: null };
+    case 'dato': return { id, t, k: 'edad', v: null };
+  }
+}
+
+/** inf-3: cambia el tipo de un campo conservando su id, etiqueta, ayuda y si es obligatorio. */
+export function cambiarTipo(c: CampoPacs, t: TipoCampoPacs): CampoPacs {
+  if (c.t === t) return c;
+  const { id, et, ob, ay } = c;
+  return { ...campoDeTipo(t, id), ...(et ? { et } : {}), ...(ob ? { ob } : {}), ...(ay ? { ay } : {}) };
+}
+
+/** inf-3: un id corto para un campo nuevo que no choque con los ya usados en la hoja. */
+export function idCampo(usados: Iterable<string>): string {
+  const ya = new Set(usados);
+  for (let i = 1; ; i++) { const id = `c${i}`; if (!ya.has(id)) return id; }
+}
