@@ -643,6 +643,31 @@ Pestañas `PestanasGoo`, tabla `.ck-lista` + `.ck-filas`, pulso `ck-pulse`, moda
 - Prueba: `e2e/flujos/40-diseno-estilo-pieza.spec.ts`. Lo que sigue (paletas guardadas, «Copiar estilo»,
   «Restablecer» y encender `pacs_diseno_nuevo`) es pl-pacs3.
 
+## pl-pacs2 · Hoja de imágenes (22-dic-2026)
+
+Decisiones de Carlos (22-dic-2026): los valores del collage son **«valores de inicio»**, y la hoja se diseña **«igual que
+el informe»**.
+- Plantillas › Diseño de la hoja › **Imágenes** (tipo `imagenes_pacs`, permiso `puede_cfg_pacs`, migración 140):
+  - **De siempre es solo el collage** (Carlos, 22-dic-2026: «sin membrete ni datos del paciente, ya que la misma imagen
+    posee eso»). El membrete, el título, la ficha y el pie se agregan si se quieren, desde «Insertar bloque». Todas las
+    piezas llevan estilo por pieza (pl-pacs1). La vista previa usa un collage de ejemplo.
+  - «Insertar bloque» con una pieza seleccionada agrega el bloque después de ella, sin reemplazarla.
+  - La hoja sale horizontal o vertical según el collage. El collage ocupa lo que dejan las piezas puestas y sus márgenes.
+  - «Usar el diseño nuevo» (`pacs_imagenes_diseno_nuevo`) nace apagado.
+- Tarjeta **«Collages nuevos»**: separación, margen y borde (con su color), fondo, y rótulos de cada imagen (número, lado
+  del estudio y fecha) con el tamaño y el color de la letra.
+  - Con el diseño encendido, `pacs/estudio` trae `collage_inicio` y el editor del collage arranca con esos valores.
+  - «Restablecer» del editor vuelve a esos mismos valores.
+  - Los collages guardados no cambian.
+- Editor del collage: dos interruptores nuevos, «Rótulo con el lado del estudio» y «Rótulo con la fecha». El rótulo va
+  en una píldora en la esquina de cada imagen, y su fondo se aclara u oscurece según el color de la letra.
+- El botón «PDF del collage» (antes «PDF con membrete») usa `pdf_ctx.diseno_imagenes`. Sin diseño encendido sale el
+  de siempre, solo el collage (Carlos, 22-dic-2026: «Solo la imagen»).
+- El rótulo lleva solo la fecha, sin la hora. El interruptor del lado aparece solo si el estudio tiene lado.
+- Los valores del collage solo se aceptan en `imagenes_pacs`. Al publicar o encender el diseño se refresca el estudio.
+- El espacio del collage se calcula con las piezas puestas y el tamaño de cada una, para no pasarse a otra hoja.
+- Pruebas: `apps/web/test/pl-pacs2-collage.test.ts` y `e2e/flujos/41-diseno-hoja-imagenes.spec.ts`.
+
 ## Informe médico (Carlos, 22-dic-2026: «Que diga informe médico»)
 
 - «Informe radiológico» pasa a **«informe médico»** en todo lo visible: asunto y cuerpo del correo, WhatsApp, PDF,

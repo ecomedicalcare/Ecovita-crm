@@ -1,4 +1,4 @@
-import { PAGINA_DOC_BASE, cssEstilosPiezas, dibujarDocumento, expandirPiezas, type Bloque, type OpcionesDibujo, type PiezaSistema, type PlantillaDoc } from '@ecovita/shared';
+import { COLLAGE_INICIO0, PAGINA_DOC_BASE, cssEstilosPiezas, dibujarDocumento, expandirPiezas, type Bloque, type OpcionesDibujo, type PiezaSistema, type PlantillaDoc } from '@ecovita/shared';
 
 /**
  * doc-4a (Carlos, 19-dic-2026): el informe de PACS y la evaluación médica con el encabezado y el pie del motor de
@@ -68,4 +68,12 @@ export const disenoPacs = (): PlantillaDoc => ({
   pagina: pagina(9.5, 1.5), encabezado: [],
   cuerpo: [sis('membrete'), sis('titulo'), sis('estado'), sis('paciente'), sis('indicacion'), sis('texto'), { tipo: 'columnas', anchos: [76, 24], columnas: [[sis('firmas')], [sis('qr')]] }],
   pie: [sis('pie')],
+});
+
+/** pl-pacs2: la hoja de imágenes de siempre (membrete, título, ficha, el collage y el pie), con los collages de siempre. */
+export const PIEZAS_IMAGENES: PiezaSistema[] = ['imagenes', 'membrete', 'titulo', 'paciente', 'pie'];
+/** Carlos (22-dic-2026): la hoja de imágenes de siempre es solo el collage, porque la imagen ya trae sus datos. El
+ *  membrete, el título, la ficha y el pie se agregan si se quieren (son piezas de «Insertar bloque»). */
+export const disenoImagenes = (): PlantillaDoc => ({
+  pagina: { ...pagina(9.5, 1.5), margenes: { sup: 10, inf: 10, izq: 10, der: 10 } }, encabezado: [], cuerpo: [sis('imagenes')], pie: [], collage: { ...COLLAGE_INICIO0 },
 });

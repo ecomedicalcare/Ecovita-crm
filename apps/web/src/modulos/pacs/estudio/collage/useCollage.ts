@@ -2,9 +2,9 @@ import { useEffect, useMemo, useState } from 'react';
 import { toast } from '@/kit';
 import type { ArchivoPacs, EstudioPacs } from '@ecovita/shared';
 import { LADO_PACS, MODALIDAD_PACS } from '@ecovita/shared';
-import { fechaHora } from '@/kit';
+import { fecha, fechaHora } from '@/kit';
 import { urlLocal } from '../visor/imagenes';
-import { CELDA0, RECETA0, leerReceta, limpiarCelda, type Celda, type LibreItem, type Receta } from './motor/tipos';
+import { CELDA0, leerReceta, limpiarCelda, recetaInicio, type Celda, type LibreItem, type Receta } from './motor/tipos';
 import { dims, disposicion, paginas, type Imgs, type Info } from './motor/lamina';
 import { completar, desdeDisposicion } from './motor/libre';
 
@@ -17,7 +17,7 @@ const cargarImg = (url: string) => new Promise<HTMLImageElement>((ok, mal) => { 
 export function useCollage(e: EstudioPacs, inicial: { receta: Partial<Receta> | null; archivoId: number | null } | null) {
   const fuentes = useMemo(() => e.archivos.filter((a) => a.es_imagen && !a.es_collage), [e.archivos]);
   const [r, setR] = useState<Receta>(() => {
-    const x = leerReceta(inicial?.receta as (Partial<Receta> & Record<string, unknown>) | null);
+    const x = inicial?.receta ? leerReceta(inicial.receta as Partial<Receta> & Record<string, unknown>) : recetaInicio(e.collage_inicio);
     if (!inicial?.receta) x.imagenes = fuentes.slice(0, 4).map((a) => a.id);
     x.imagenes = x.imagenes.filter((id) => fuentes.some((a) => a.id === id));
     return x;
@@ -38,8 +38,9 @@ export function useCollage(e: EstudioPacs, inicial: { receta: Partial<Receta> | 
   const reemplazar = (viejo: number, nuevo: number) => setR((x) => ({ ...x, imagenes: x.imagenes.includes(nuevo) ? x.imagenes : x.imagenes.map((y) => (y === viejo ? nuevo : y)) }));
   const nombre = (a: ArchivoPacs) => (a.anotacion && !a.anotacion.startsWith('{') ? a.anotacion : a.nombre.replace(/\.[a-z0-9]{2,5}$/i, '').replace(/[_-]+/g, ' '));
   const info: Info = useMemo(() => ({ numero: e.numero, modalidad: `${e.modalidad} · ${MODALIDAD_PACS[e.modalidad]?.l ?? ''}`, tipo: e.lado ? `${e.tipo} · lado ${LADO_PACS[e.lado].l.toLowerCase()}` : e.tipo, // pacs-m1: el lado también en la hoja
-    nombres: new Map(fuentes.map((a) => [a.id, nombre(a)])), fechas: new Map(fuentes.map((a) => [a.id, fechaHora(e.realizado ?? e.solicitado)])) }), [e, fuentes]);
-  const restablecer = () => setR((x) => ({ ...RECETA0, imagenes: x.imagenes }));
+    lado: e.lado ? LADO_PACS[e.lado].l : '', nombres: new Map(fuentes.map((a) => [a.id, nombre(a)])), fechas: new Map(fuentes.map((a) => [a.id, fechaHora(e.realizado ?? e.solicitado)])),
+    dias: new Map(fuentes.map((a) => [a.id, fecha(e.realizado ?? e.solicitado)])) }), [e, fuentes]); // pl-pacs2: el rótulo lleva solo la fecha
+  const restablecer = () => setR((x) => ({ ...recetaInicio(e.collage_inicio), imagenes: x.imagenes })); // pl-pacs2: vuelve a los valores de inicio
   /* Layout libre (pacs-2c): se entra con la disposición que se ve ahora (nada se mueve) y se vuelve al estilo de antes */
   const ar = (id: number) => { const i = imgs.get(id), rot = (r.celdas[String(id)] ?? CELDA0).rot, a = i && i.width && i.height ? i.width / i.height : 4 / 3; return rot % 180 ? 1 / a : a; };
   const entrarLibre = () => {

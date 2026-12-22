@@ -59,7 +59,7 @@ Lo que Carlos pidió: «editar todo lo que ya se ve dibujado: franjas, color de 
 | Ronda | Qué |
 |---|---|
 | **pl-pacs1** ✅ Hecha (22-dic-2026) | **Estilo por pieza.** Al tocar una pieza en la vista previa se abre su panel «Estilo». Los campos son fondo, color de la letra y del título, borde (ninguno, fino o doble; grosor y color), radio de las esquinas y relleno arriba, abajo y a los lados. También franja propia (color, grosor y si va arriba, a la izquierda o abajo), tamaño y peso de la letra, y alineación. Va en el motor común (`plantillaDocSchema` gana `estilos` por pieza), así que después sirve igual en recetas, certificados, evaluaciones y médico-legales sin rehacerlo. Lo no tocado sale igual que hoy (comprobado byte a byte, como en doc-4b). |
-| **pl-pacs2** | **Hoja de imágenes (collage).** Su propio diseño en el mismo selector: márgenes, fondo, borde y separación entre imágenes, rótulos (número, lado, fecha) con su letra y color, y si repite el membrete y la ficha del paciente. Collage horizontal o vertical según la lámina. |
+| **pl-pacs2** ✅ Hecha (22-dic-2026) | **Hoja de imágenes (collage).** Su propio diseño en el mismo selector: márgenes, fondo, borde y separación entre imágenes, rótulos (número, lado, fecha) con su letra y color, y si repite el membrete y la ficha del paciente. Collage horizontal o vertical según la lámina. |
 | **pl-pacs3** | **Paletas guardadas y «Restablecer».** Guardar un estilo con nombre, aplicarlo a otra pieza («Copiar estilo»), «Volver al diseño de siempre» por pieza o para todo. Encender `pacs_diseno_nuevo` cuando Carlos dé el visto bueno. |
 
 - Los colores de la paleta del documento se eligen con muestras más «Personalizado». Contraste AA mínimo entre la letra

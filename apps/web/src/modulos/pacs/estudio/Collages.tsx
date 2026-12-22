@@ -33,7 +33,7 @@ function Fila({ eid, a, editable, editar, cambio }: { eid: number; a: ArchivoPac
       <div className="flex flex-none flex-wrap justify-end gap-2">
         {editable && <BotonIcono icono="pencil" etiqueta="Editar collage" onClick={editar} />}
         <BotonIcono icono="printer" etiqueta="Imprimir collage (solo la imagen)" onClick={() => void imprimir()} />
-        <BotonIcono icono="file-text" etiqueta="PDF con membrete" onClick={() => pdf.hojaImagenes(eid, a)} />
+        <BotonIcono icono="file-text" etiqueta="PDF del collage" onClick={() => pdf.hojaImagenes(eid, a)} />
         {editable && <BotonIcono icono="trash-2" etiqueta="Eliminar collage" tono="danger" onClick={() => void borrar()} />}
       </div>
     </li>

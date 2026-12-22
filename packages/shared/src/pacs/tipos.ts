@@ -75,6 +75,8 @@ export interface EstudioPacs {
   paciente: { nombre: string; apellido: string; cedula: string; pasaporte: string; sexo: string; edad: number | null; telefono: string; email: string };
   informe: { id: number; estado: EstadoInformePacs; version: number; firmado: string | null; conclusion: string; firmante: string | null; firmante_sexo: string | null } | null;
   archivos: ArchivoPacs[];
+  /** pl-pacs2: con qué empieza un collage nuevo (el diseño de la hoja de imágenes en uso; null: lo de siempre). */
+  collage_inicio?: import('../documento-collage.js').CollageInicio | null;
 }
 
 export interface ActividadPacs { tipo: string; fecha: string; detalle: string; version?: number; motivo?: string | null; destino?: string | null }

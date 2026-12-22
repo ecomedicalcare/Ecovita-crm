@@ -10,14 +10,15 @@ import { exigir, log, puede, type Quien } from './comun';
  * Cada documento guarda la versión con la que salió (plantilla_id); «Usar el diseño nuevo» de cada tipo decide si los
  * documentos NUEVOS salen con él.
  */
-export type TipoDiseno = 'receta' | 'informe_pacs' | 'evaluacion' | 'medicolegal';
+export type TipoDiseno = 'receta' | 'informe_pacs' | 'imagenes_pacs' | 'evaluacion' | 'medicolegal';
 const TIPOS: Record<TipoDiseno, { cfg: string; cat: string; nombre: string; nuevos: string }> = {
   receta: { cfg: 'indicacion_diseno_nuevo', cat: 'indicaciones', nombre: 'recetas y órdenes', nuevos: 'Las recetas y órdenes nuevas' },
   informe_pacs: { cfg: 'pacs_diseno_nuevo', cat: 'pacs', nombre: 'informes de PACS', nuevos: 'Los informes de PACS que se firmen' },
+  imagenes_pacs: { cfg: 'pacs_imagenes_diseno_nuevo', cat: 'pacs', nombre: 'hojas de imágenes de PACS', nuevos: 'Las hojas de imágenes y los collages nuevos' },
   evaluacion: { cfg: 'eval_diseno_nuevo', cat: 'evaluaciones', nombre: 'evaluaciones médicas', nuevos: 'Las evaluaciones que se firmen' },
   medicolegal: { cfg: 'dl_diseno_nuevo', cat: 'legales', nombre: 'documentos médico-legales', nuevos: 'Los documentos médico-legales que se firmen' },
 };
-export const tipoDiseno = (x: unknown): TipoDiseno => (x === 'informe_pacs' || x === 'evaluacion' || x === 'medicolegal' ? x : 'receta');
+export const tipoDiseno = (x: unknown): TipoDiseno => (x === 'informe_pacs' || x === 'imagenes_pacs' || x === 'evaluacion' || x === 'medicolegal' ? x : 'receta');
 
 export async function disenoDe(id: number, tipo: TipoDiseno = 'receta'): Promise<PlantillaDoc | null> {
   const f = await uno<{ contenido: unknown }>(`SELECT contenido FROM documentos.plantillas WHERE id = :id AND tipo = :tipo`, { id, tipo });
@@ -26,7 +27,7 @@ export async function disenoDe(id: number, tipo: TipoDiseno = 'receta'): Promise
 }
 
 /** Quién edita el diseño de cada tipo: el permiso de configurar su módulo. */
-export const puedeDiseno = (q: Quien, tipo: TipoDiseno) => (tipo === 'informe_pacs' ? puede(q, 'puede_cfg_pacs')
+export const puedeDiseno = (q: Quien, tipo: TipoDiseno) => (tipo === 'informe_pacs' || tipo === 'imagenes_pacs' ? puede(q, 'puede_cfg_pacs')
   : tipo === 'evaluacion' ? puede(q, 'puede_cfg_evaluaciones') : tipo === 'medicolegal' ? puede(q, 'puede_gestionar_plantillas_doc') : puede(q, 'puede_configurar_sistema') && puede(q, 'puede_cfg_indicaciones'));
 /** El mismo permiso de Plantillas › Indicación médica (Configuraciones por sección). */
 export const puedeDisenoIm = (q: Quien) => puedeDiseno(q, 'receta');

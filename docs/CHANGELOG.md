@@ -4,6 +4,10 @@
 > en GitHub). Empieza el 13-dic-2026; lo anterior está en `docs/traspaso.md` §6 y en el historial de git.
 
 ## 22-dic-2026
+- Nuevo: diseño de la hoja de imágenes de PACS (pl-pacs2). En Plantillas › Diseño de la hoja › Imágenes se arma la hoja
+  del collage: de siempre es solo la imagen, y el membrete, el título, la ficha y el pie se agregan si se quieren, con
+  estilo por pieza. Sale horizontal o vertical según el collage. También se elige con qué empieza cada collage nuevo: separación, margen, borde, fondo y rótulos con
+  el número, el lado del estudio y la fecha, con su letra y su color. Nace apagado («Usar el diseño nuevo»).
 - Nuevo: estilo por pieza en el diseño de la hoja (pl-pacs1). En Plantillas › Diseño de la hoja se toca una pieza en
   la vista previa (o se elige en la lista) y se le pone fondo, color de letra y de títulos, borde fino o doble,
   esquinas, relleno, franja propia, tamaño, peso y alineación de la letra. Avisa si la letra queda con poco contraste
