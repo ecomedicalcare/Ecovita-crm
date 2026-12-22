@@ -1,5 +1,5 @@
 import { ESTADOS_ARTERIAL, ESTADOS_VENOSO, ESTADO_MAPA, LIMITES_HALLAZGO, propuestaHallazgo, segmentoMapa, type HallazgoMapa, type LadoMapa } from '@ecovita/shared';
-import { Alternar, Boton, Campo, Seleccion } from '@/kit';
+import { Alternar, Boton, Campo, Seleccion, confirmar } from '@/kit';
 import { Chip } from '@/components/ecognia/Chips';
 import { Aviso } from '@/components/ecognia/Bloques';
 import type { Mapa } from './useMapa';
@@ -41,7 +41,7 @@ export function Tarjeta({ mp, seg, lado, hallazgoId }: { mp: Mapa; seg: string; 
       {!s.multiple && (
         <div className="flex flex-wrap gap-2" role="group" aria-label="Estado del vaso">
           {estados.map((e) => (
-            <Chip key={e} seleccionado={e === 'normal' ? normal : h?.estado === e} disabled={!mp.editable} aria-pressed={e === 'normal' ? normal : h?.estado === e}
+            <Chip key={e} className="pointer-coarse:h-12" seleccionado={e === 'normal' ? normal : h?.estado === e} disabled={!mp.editable} aria-pressed={e === 'normal' ? normal : h?.estado === e}
               onClick={() => mp.marcarEstado(seg, lado, e)}>{ESTADO_MAPA[e]}</Chip>
           ))}
         </div>
@@ -96,7 +96,10 @@ export function Tarjeta({ mp, seg, lado, hallazgoId }: { mp: Mapa; seg: string; 
             <Campo etiqueta="Nota" maxLength={300} disabled={!mp.editable} value={h.nota ?? ''} onChange={(e) => poner({ nota: e.target.value || undefined })} />
           </div>
           {s.multiple && mp.editable && (
-            <div><Boton variante="danger-ghost" tamano="sm" icono="trash-2" onClick={() => { mp.quitarHallazgo(h.id); mp.setElegido(null); }}>Quitar perforante</Boton></div>
+            <div><Boton variante="danger-ghost" tamano="sm" icono="trash-2" onClick={async () => {
+              const c = await confirmar({ title: '¿Quitar la perforante?', text: 'Se borran sus medidas.', icon: 'warning', confirmButtonText: 'Quitar' });
+              if (c.isConfirmed) { mp.quitarHallazgo(h.id); mp.setElegido(null); }
+            }}>Quitar perforante</Boton></div>
           )}
         </>
       )}
