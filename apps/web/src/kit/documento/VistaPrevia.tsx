@@ -12,12 +12,12 @@ const PX_MM = 96 / 25.4;
 const MARGEN_MM = 6; // el margen alrededor de cada hoja que pone el dibujante
 type Extra = Pick<OpcionesDibujo, 'piezas' | 'css' | 'aviso'>;
 
-export function VistaPrevia({ plantilla, datos, imagenes, extra, preparar, titulo = 'Vista previa del documento', pieza, onPieza }: {
+export function VistaPrevia({ plantilla, datos, imagenes, extra, preparar, titulo = 'Vista previa del documento', pieza, onPieza, onTitulos }: {
   plantilla: PlantillaDoc; datos: Record<string, string>; imagenes?: ImagenesDoc; extra?: Extra; titulo?: string;
   /** Cambia el HTML antes de mostrarlo (p. ej. incrustar las imágenes: el marco aislado no manda la sesión). */
   preparar?: (html: string) => Promise<string>;
   /** pl-pacs1: tocar una pieza la elige (solo entonces el marco comparte origen; sigue sin scripts). */
-  pieza?: PiezaSistema; onPieza?: (p: PiezaSistema) => void;
+  pieza?: PiezaSistema; onPieza?: (p: PiezaSistema) => void; onTitulos?: (hay: boolean) => void;
 }) {
   const pl = useDeferredValue(plantilla);
   const o = useMemo<OpcionesDibujo>(() => ({ datos, imagenes, vacio: 'marca', titulo, ...extra }), [datos, imagenes, titulo, extra]);
@@ -37,7 +37,7 @@ export function VistaPrevia({ plantilla, datos, imagenes, extra, preparar, titul
     return () => { vivo = false; };
   }, [d.html, preparar]);
   const caja = useRef<HTMLDivElement>(null), marco = useRef<HTMLIFrameElement>(null);
-  const conectar = () => { if (onPieza) conectarPiezas(marco.current?.contentDocument, pieza, onPieza); };
+  const conectar = () => { if (onPieza) conectarPiezas(marco.current?.contentDocument, pieza, onPieza, onTitulos); };
   useEffect(conectar, [pieza, onPieza]); // eslint-disable-line react-hooks/exhaustive-deps
   const [ancho, setAncho] = useState(0);
   useEffect(() => {

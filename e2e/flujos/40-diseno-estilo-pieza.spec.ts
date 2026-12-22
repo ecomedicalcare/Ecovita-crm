@@ -30,6 +30,11 @@ test('pl-pacs1: la ficha del paciente con fondo y franja propios, con aviso de c
   await panel.getByRole('button', { name: 'Fondo: Azul claro' }).click();
   await expect(panel.getByText('Poco contraste')).toHaveCount(0);
   await panel.getByRole('radiogroup', { name: 'Franja' }).getByRole('radio', { name: 'Izquierda' }).click();
+  // Los números se escriben enteros: «115» no salta al mínimo en el «1»
+  const tam = panel.getByLabel('Tamaño (% del de siempre)');
+  await tam.pressSequentially('115');
+  await tam.blur();
+  await expect(tam).toHaveValue('115');
 
   // La vista previa lo dibuja en la pieza y solo en ella
   await expect(page.locator(`iframe[title="${PREVIA}"]`)).toHaveAttribute('data-listo', '1', { timeout: 30_000 });
@@ -37,11 +42,12 @@ test('pl-pacs1: la ficha del paciente con fondo y franja propios, con aviso de c
   await expect(ficha).toHaveCSS('background-color', 'rgb(239, 246, 255)');
   await expect(ficha).toHaveCSS('border-left-style', 'solid');
   await expect(hoja.locator('.doc-est')).toHaveCount(1);
+  await expect(ficha.locator('.ev-ficha')).toHaveCSS('background-image', 'none'); // la ficha deja ver el fondo elegido
 
   await page.getByRole('button', { name: 'Guardar borrador' }).click();
   await expect(page.getByText(/Borrador · versión/)).toBeVisible();
   const filas = (await s.leer<{ rows: { idioma: string; contenido: { estilos?: Record<string, { fondo?: string; franja?: { lado: string } }> } }[] }>('documentos/listar?tipo=informe_pacs')).rows;
   const est = filas.find((f) => f.idioma === 'es')!.contenido.estilos!;
-  expect(est.paciente).toMatchObject({ fondo: '#eff6ff', franja: { lado: 'izq' } });
+  expect(est.paciente).toMatchObject({ fondo: '#eff6ff', franja: { lado: 'izq' }, tamano: 115 });
   expect(Object.keys(est)).toEqual(['paciente']);
 });

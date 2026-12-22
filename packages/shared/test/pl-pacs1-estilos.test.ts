@@ -25,7 +25,9 @@ describe('pl-pacs1 · estilo por pieza', () => {
     expect(html).toContain('class="doc-sis doc-sis--membrete"');
     const css = cssEstilosPiezas(pl.estilos);
     expect(css).toContain('.doc-sis--paciente.doc-est{background:#eff6ff;border:0.3mm solid #1e3a8a;border-left:1.5mm solid #0284c7;border-radius:2mm;padding:2mm 3mm 2mm 3mm;zoom:1.2;text-align:center}');
-    expect(css).toContain(':is(h1,h2,h3,h4,h5,h6,th,.ev-t,.ev-tit,.ev-tit2,.lbl,.dl-tit){color:#0f172a!important}');
+    expect(css).toContain(':is(h1,h2,h3,h4,h5,h6,th,.ev-t,.ev-tit,.ev-tit2,.lbl,.dl-tit,.sec){color:#0f172a!important}');
+    // La ficha con fondo propio deja ver el elegido
+    expect(css).toContain('.doc-sis--paciente.doc-est :is(.ev-ficha,.ficha){background:none!important}');
     expect(css).toContain('font-weight:700!important');
   });
 

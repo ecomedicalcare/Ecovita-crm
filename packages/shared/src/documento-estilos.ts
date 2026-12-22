@@ -34,7 +34,10 @@ export type EstilosPiezas = Partial<Record<PiezaSistema, EstiloPieza>>;
 export const tieneEstilo = (e: EstiloPieza | undefined): e is EstiloPieza => !!e && Object.values(e).some((v) => v !== undefined);
 
 /** Los títulos dentro de las piezas: los del motor y los de las hojas de siempre (secciones, título del documento, etiquetas). */
-const TITULOS = 'h1,h2,h3,h4,h5,h6,th,.ev-t,.ev-tit,.ev-tit2,.lbl,.dl-tit';
+export const TITULOS_PIEZA = 'h1,h2,h3,h4,h5,h6,th,.ev-t,.ev-tit,.ev-tit2,.lbl,.dl-tit,.sec';
+const TITULOS = TITULOS_PIEZA;
+/** Tarjetas con fondo propio dentro de una pieza (la ficha del paciente): con un fondo elegido se vuelven transparentes. */
+const TARJETAS = '.ev-ficha,.ficha';
 const ALIN = { izq: 'left', centro: 'center', der: 'right' } as const;
 const LADO = { arriba: 'top', izq: 'left', abajo: 'bottom' } as const;
 
@@ -50,6 +53,7 @@ function cssPieza(p: string, e: EstiloPieza): string {
   if (e.alin) caja.push(`text-align:${ALIN[e.alin]}`);
   const r = caja.length ? [`${s}{${caja.join(';')}}`] : [];
   // La letra se impone a lo que traiga la pieza por dentro (es lo que eligió quien diseña)
+  if (e.fondo) r.push(`${s} :is(${TARJETAS}){background:none!important}`);
   if (e.color) r.push(`${s},${s} *{color:${e.color}!important}`);
   if (e.colorTitulo) r.push(`${s} :is(${TITULOS}){color:${e.colorTitulo}!important}`);
   if (e.peso) r.push(`${s},${s} *{font-weight:${e.peso === 'negrita' ? 700 : 400}!important}`);

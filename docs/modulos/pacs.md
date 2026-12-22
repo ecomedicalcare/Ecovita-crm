@@ -629,6 +629,8 @@ Pestañas `PestanasGoo`, tabla `.ck-lista` + `.ck-filas`, pulso `ck-pulse`, moda
   lados 0–15 mm, franja propia (arriba, izquierda o abajo; grosor 0,5–4 mm y color), tamaño 70–160 %, peso y
   alineación. «Quitar el estilo de la pieza» lo deja como siempre.
 - Poco contraste (letra o títulos por debajo de 4,5:1 con el fondo): aviso en el panel y confirmación al guardar.
+- «Color de los títulos» solo sale si la pieza tiene títulos en la vista previa. Con un fondo elegido, la ficha del
+  paciente (`.ev-ficha`, `.ficha`) deja ver ese fondo. Los números se escriben enteros y se acotan al salir del campo.
 - Motor común: `plantillaDocSchema.estilos` (shared `documento-estilos.ts`, Zod estricto: solo colores hex y números en
   rango). El dibujante pone la clase `doc-est` solo en las piezas con estilo, así que lo no tocado sale byte a byte igual
   (`packages/shared/test/pl-pacs1-estilos.test.ts`). En PACS, evaluación y médico-legales `zonasDiseno` conserva la caja

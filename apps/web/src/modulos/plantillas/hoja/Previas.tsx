@@ -15,15 +15,15 @@ const VistaPreviaHtml = lazy(() => import('@/kit/documento/VistaPreviaHtml').the
 export const ESPERA = <div className="eco-esqueleto" aria-busy="true"><i /><i /><i /></div>;
 
 /** pl-pacs1: la pieza elegida y cómo avisar que se tocó otra en la vista previa. */
-export type Elegir = { pieza?: PiezaSistema; onPieza?: (p: PiezaSistema) => void };
+export type Elegir = { pieza?: PiezaSistema; onPieza?: (p: PiezaSistema) => void; onTitulos?: (hay: boolean) => void };
 
-function PreviaReceta({ d, pl, pieza, onPieza }: { d: DatosPlantillasIm; pl: PlantillaDoc } & Elegir) {
+function PreviaReceta({ d, pl, pieza, onPieza, onTitulos }: { d: DatosPlantillasIm; pl: PlantillaDoc } & Elegir) {
   const ej = d.muestraReceta, formato = ej.cfg.formato;
   const o = useMemo(() => opcionesReceta(ej, 'marca'), [ej]);
   const extra = useMemo(() => ({ piezas: o.piezas, css: o.css, aviso: o.aviso }), [o]);
   const enPapel = useMemo(() => alPapel(pl, formato), [pl, formato]);
   const preparar = useMemo(() => (h: string) => incrustar(marcas(h, ej)), [ej]);
-  return <VistaPrevia plantilla={enPapel} datos={o.datos as Record<string, string>} imagenes={o.imagenes} extra={extra} preparar={preparar} titulo="Vista previa de la receta" pieza={pieza} onPieza={onPieza} />;
+  return <VistaPrevia plantilla={enPapel} datos={o.datos as Record<string, string>} imagenes={o.imagenes} extra={extra} preparar={preparar} titulo="Vista previa de la receta" pieza={pieza} onPieza={onPieza} onTitulos={onTitulos} />;
 }
 
 type Armar = (pl: PlantillaDoc) => string;
@@ -48,7 +48,7 @@ async function cargar(tipo: Exclude<TipoHoja, 'receta'>): Promise<{ armar: Armar
 
 const NOMBRE = { informe_pacs: 'informe de PACS', evaluacion: 'evaluación médica', medicolegal: 'documento médico-legal' } as const;
 
-function PreviaDoc({ tipo, pl, pieza, onPieza }: { tipo: Exclude<TipoHoja, 'receta'>; pl: PlantillaDoc } & Elegir) {
+function PreviaDoc({ tipo, pl, pieza, onPieza, onTitulos }: { tipo: Exclude<TipoHoja, 'receta'>; pl: PlantillaDoc } & Elegir) {
   const [m, setM] = useState<Awaited<ReturnType<typeof cargar>> | string | null>(null);
   useEffect(() => {
     let vivo = true;
@@ -59,13 +59,13 @@ function PreviaDoc({ tipo, pl, pieza, onPieza }: { tipo: Exclude<TipoHoja, 'rece
   const html = useMemo(() => (m && typeof m !== 'string' ? m.armar(pl) : ''), [m, pl]);
   if (typeof m === 'string') return <p className="m-0 text-sm text-destructive" role="alert">{m}</p>;
   if (!m) return ESPERA;
-  return <VistaPreviaHtml html={html} repartir={m.repartir} titulo={`Vista previa: ${NOMBRE[tipo]}`} pieza={pieza} onPieza={onPieza} />;
+  return <VistaPreviaHtml html={html} repartir={m.repartir} titulo={`Vista previa: ${NOMBRE[tipo]}`} pieza={pieza} onPieza={onPieza} onTitulos={onTitulos} />;
 }
 
-export function Previa({ tipo, pl, d, pieza, onPieza }: { tipo: TipoHoja; pl: PlantillaDoc; d: DatosPlantillasIm | null } & Elegir) {
+export function Previa({ tipo, pl, d, pieza, onPieza, onTitulos }: { tipo: TipoHoja; pl: PlantillaDoc; d: DatosPlantillasIm | null } & Elegir) {
   return (
     <Suspense fallback={ESPERA}>
-      {tipo === 'receta' ? (d ? <PreviaReceta d={d} pl={pl} pieza={pieza} onPieza={onPieza} /> : ESPERA) : <PreviaDoc tipo={tipo} pl={pl} pieza={pieza} onPieza={onPieza} />}
+      {tipo === 'receta' ? (d ? <PreviaReceta d={d} pl={pl} pieza={pieza} onPieza={onPieza} onTitulos={onTitulos} /> : ESPERA) : <PreviaDoc tipo={tipo} pl={pl} pieza={pieza} onPieza={onPieza} onTitulos={onTitulos} />}
     </Suspense>
   );
 }
