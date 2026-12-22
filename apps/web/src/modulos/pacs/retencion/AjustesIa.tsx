@@ -5,7 +5,7 @@ import { api } from '@/lib/api';
 import { cn } from '@/lib/utils';
 
 /**
- * «Asistente radiológico (IA)» de Configuraciones › PACS (pacs_ia_activa y pacs_ia_limite_diario de Configuraciones › IA y
+ * «Asistente del informe (IA)» de Configuraciones › PACS (pacs_ia_activa y pacs_ia_limite_diario de Configuraciones › IA y
  * APIs del CRM). El proveedor, la clave y el modelo son los de Configuraciones › IA y APIs (compartidos con Evaluación
  * médica); aquí se ven y se puede verificar la conexión.
  */

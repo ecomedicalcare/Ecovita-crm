@@ -1,4 +1,4 @@
-import { BIBLIOTECA_IA, buscarBiblioteca, type FuenteIaPacs, type TextosInforme } from '@ecovita/shared';
+import { BIBLIOTECA_IA, anonimizarIa, buscarBiblioteca, type FuenteIaPacs, type TextosInforme } from '@ecovita/shared';
 import { sel } from '@/lib/pg';
 import { exigir, puede, type Quien } from '../comun';
 import { listaMemoria } from './memoria';
@@ -28,9 +28,28 @@ export async function contextoIa(q: Quien, e: Ficha, b: Partial<TextosInforme>, 
       AND lower(titulo) ~ :re ORDER BY orden, id LIMIT 2`, { m: e.modalidad, re: [...new Set(palabras)].slice(0, 20).join('|') });
     for (const f of fr) docs.push({ titulo: `Frase «${f.titulo}»`, fuente: 'Frase de la clínica', cuerpo: corto(f.html, 400) });
   }
+  // ia-inf-4 (E8): hasta 2 informes firmados del mismo tipo, de otros pacientes y sin datos que los identifiquen
+  if (e.tipo) {
+    const cs = await sel<{ h: string; c: string; nombre: string; apellido: string; cedula: string; pasaporte: string }>(`SELECT pi.hallazgos AS h, pi.conclusion AS c,
+        p.nombre, coalesce(p.apellido, '') AS apellido, coalesce(p.cedula, '') AS cedula, coalesce(p.pasaporte, '') AS pasaporte
+      FROM pacs.informes pi JOIN pacs.estudios pe ON pe.id = pi.estudio_id JOIN clinico.pacientes p ON p.id = pe.paciente_id
+      WHERE pi.deleted_at IS NULL AND pi.estado_informe = 'final' AND pe.deleted_at IS NULL AND pe.id <> :id
+        AND pe.paciente_id <> (SELECT paciente_id FROM pacs.estudios WHERE id = :id) AND pe.modalidad = :m AND lower(pe.tipo_estudio) = lower(:t)
+      ORDER BY pi.firmado_en DESC NULLS LAST LIMIT 2`, { id: e.id, m: e.modalidad, t: e.tipo });
+    for (const x of cs) {
+      const anon = (h: string, n: number) => anonimizarIa(corto(h, n), [x.nombre, x.apellido], [x.cedula, x.pasaporte]);
+      if (corto(x.h)) docs.push({ titulo: 'Caso parecido firmado', fuente: 'Informe firmado de la clínica (anónimo)', cuerpo: `Ejemplo de estilo; no copies sus hallazgos ni sus medidas. Hallazgos: ${anon(x.h, 700)} Impresión: ${anon(x.c, 300)}` });
+    }
+  }
   const fuentes = docs.map((d, i) => ({ ref: `F${i + 1}`, titulo: d.titulo, fuente: d.fuente }));
   if (docs.length) lineas.push('Biblioteca (úsala si aplica; cita la que uses por su referencia):', ...docs.map((d, i) => `[F${i + 1}] ${d.titulo} — ${d.fuente}: ${d.cuerpo}`), '');
   return { texto: lineas.join('\n'), fuentes };
+}
+
+/** Solo las guías curadas (sin datos de la clínica), para la medición contra el banco. */
+export function textoGuias(consulta: string, modalidad: string): string {
+  const g = buscarBiblioteca(consulta, modalidad);
+  return g.length ? ['Biblioteca (úsala si aplica; cita la que uses por su referencia):', ...g.map((x, i) => `[F${i + 1}] ${x.titulo} — ${x.fuente}: ${x.texto}`), ''].join('\n') : '';
 }
 
 /** En el chat, [F1] pasa a «(Fuente)» para que el médico vea de dónde sale sin buscar la referencia. */

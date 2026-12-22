@@ -93,7 +93,7 @@ export default function PaginaPacs() {
     <div className="ck-page ck-apilado">
       <header className="ck-header">
         <div><h1 className="ck-title"><span className="ck-title__ico"><Icono n="monitor" /></span> PACS · Imágenes médicas</h1>
-          <p className="ck-sub">Estudios de imagen: solicitud, imágenes, informe radiológico con su vigencia y entrega al paciente.</p></div>
+          <p className="ck-sub">Estudios de imagen: solicitud, imágenes, informe médico con su vigencia y entrega al paciente.</p></div>
         <div className="ck-actions">
           {p.crear && <Boton variante="primary" icono="plus" onClick={() => ir(api.rutas.nuevo())}>Nuevo estudio</Boton>}
           <BotonIcono icono="ellipsis-vertical" etiqueta="Más opciones" onClick={(e) => abrirMenu(e.currentTarget, masivas)} />

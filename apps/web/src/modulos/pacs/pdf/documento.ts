@@ -8,7 +8,7 @@ import { htmlPdf, tieneTexto } from './htmlPdf';
 import { membreteLogo } from '@/lib/logoDoc';
 
 /**
- * El informe radiológico en PDF (pacs_pdf_html del CRM): membrete (logo · clínica · N.° y estado) → «INFORME» → aviso de
+ * El informe médico en PDF (pacs_pdf_html del CRM): membrete (logo · clínica · N.° y estado) → «INFORME» → aviso de
  * borrador → datos del paciente (3 líneas, colores de la orden de laboratorio) → indicación clínica → secciones numeradas
  * → firma del radiólogo, sello médico y/o institucional y QR de verificación. Carta, márgenes del mPDF, pie con
  * «Página X de Y» y marca de agua BORRADOR / EN CORRECCIÓN / VISTA PREVIA. También la hoja de imágenes (collage).
@@ -92,7 +92,7 @@ export function piezasPacs(d: DocPacs) {
   if (firmado) { const v = new Date(firmado); v.setMonth(v.getMonth() + x.cfg.vigencia_meses); vencido = !d.previa && v.getTime() < Date.now(); vig = `Vigente hasta el ${dmy(v)}${vencido ? ' (vencido)' : ''}`; }
   let n = 0;
   const sec = (t: string, html: string, clase = '') => `<h5 class="ev-t">${++n}&nbsp;&nbsp;${t}</h5><div class="txt${clase}">${tieneTexto(html) ? htmlPdf(html) : '<span class="vacio">&mdash; Sin datos &mdash;</span>'}</div>`;
-  const texto = !inf ? ['<div style="text-align:center;padding:14mm 0;color:#64748b;font-style:italic">Este estudio todavía no tiene informe radiológico.</div>']
+  const texto = !inf ? ['<div style="text-align:center;padding:14mm 0;color:#64748b;font-style:italic">Este estudio todavía no tiene informe médico.</div>']
     : [sec('TÉCNICA', inf.tecnica), sec('HALLAZGOS', inf.hallazgos), sec('IMPRESIÓN DIAGNÓSTICA', inf.conclusion, ' conclu'), ...(tieneTexto(inf.recomendaciones) ? [sec('RECOMENDACIONES', inf.recomendaciones)] : [])];
   const f = inf ? firmaPartes(d, firmado) : null, c = x.centro, pac = `${x.paciente.nombre} ${x.paciente.apellido}`.trim();
   return {
@@ -116,13 +116,13 @@ export function datosPacs(d: DocPacs): Record<string, string> {
   return {
     'paciente.nombre': `${p.nombre} ${p.apellido}`.trim(), 'paciente.cedula': p.doc, 'paciente.edad': p.edad != null ? `${p.edad} años` : '',
     'paciente.sexo': ({ M: 'Masculino', F: 'Femenino' } as Record<string, string>)[p.sexo] ?? '', 'medico.nombre': m ? `${m.titulo} ${m.nombre}` : '',
-    'medico.especialidad': m?.especialidad ?? '', 'medico.exequatur': m?.exequatur ?? '', 'documento.numero': e.numero, 'documento.tipo': tituloEst(e.tipo) || 'Informe radiológico',
+    'medico.especialidad': m?.especialidad ?? '', 'medico.exequatur': m?.exequatur ?? '', 'documento.numero': e.numero, 'documento.tipo': tituloEst(e.tipo) || 'Informe médico',
     'documento.fecha': larga(fecha(e.fecha)), 'clinica.nombre': c.nombre, 'clinica.rnc': c.rnc, 'clinica.direccion': c.direccion, 'clinica.telefono': c.telefono,
   };
 }
 export function opcionesPacs(d: DocPacs, vacio: OpcionesDibujo['vacio'] = 'blanco'): OpcionesDibujo {
   const p = piezasPacs(d), f = p.f;
-  return { datos: datosPacs(d), vacio, titulo: `Informe radiológico — ${d.ctx.estudio.numero}`,
+  return { datos: datosPacs(d), vacio, titulo: `Informe médico — ${d.ctx.estudio.numero}`,
     piezas: { membrete: p.membrete, titulo: p.titulo, estado: p.estado, paciente: p.paciente, indicacion: p.indicacion, texto: p.texto,
       firmas: f ? `<table class="px-firma px-firma--dz"><tr><td style="width:53%;text-align:left">${f.firma}</td><td style="width:47%;text-align:center">${f.sellos}</td></tr></table>` : '',
       qr: f ? f.qr : '', pie: piePieza(...p.pie) },
@@ -130,7 +130,7 @@ export function opcionesPacs(d: DocPacs, vacio: OpcionesDibujo['vacio'] = 'blanc
 }
 
 export function documentoPacs(d: DocPacs, diseno = d.ctx.diseno, vacio: OpcionesDibujo['vacio'] = 'blanco') {
-  const x = d.ctx, titulo = `${d.imagen ? 'Imágenes' : 'Informe radiológico'} — ${x.estudio.numero}`;
+  const x = d.ctx, titulo = `${d.imagen ? 'Imágenes' : 'Informe médico'} — ${x.estudio.numero}`;
   if (diseno && !d.imagen) return envolverDz(titulo, zonasDiseno(diseno, opcionesPacs(d, vacio)), piezasPacs(d).marca, CSS + CSS_DZ);
   if (!d.imagen) { const p = piezasPacs(d); return envolver(titulo, [p.membrete, p.titulo, p.estado, p.paciente, p.indicacion, ...p.texto, p.firma].filter(Boolean).join('\n'), p.pie, p.marca, CSS); }
   const c = x.centro, pac = `${x.paciente.nombre} ${x.paciente.apellido}`.trim();

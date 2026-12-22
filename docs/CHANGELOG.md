@@ -4,6 +4,9 @@
 > en GitHub). Empieza el 13-dic-2026; lo anterior está en `docs/traspaso.md` §6 y en el historial de git.
 
 ## 22-dic-2026
+- Cambio: el informe de PACS dice «informe médico» en el correo, el PDF y las pantallas (Carlos).
+- Nuevo: el asistente usa informes firmados parecidos (anónimos) como ejemplo de estilo, y en IA y APIs se mide contra
+  el banco de 30 casos antes de cambiar de modelo (ia-inf-4).
 - Nuevo: «Lo que recuerdo» del asistente del informe (preferencias tuyas y de la clínica; aprende solo con tu
   confirmación) y su biblioteca de guías (TI-RADS, BI-RADS, SRU…), que la IA consulta y cita (ia-inf-3).
 - Nuevo: el asistente del informe de PACS tiene «Redactar», «Con hallazgo» y «Revisar»; lo que propone se ve con

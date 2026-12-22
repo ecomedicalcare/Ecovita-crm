@@ -33,7 +33,7 @@ const PaginaReservar = lazy(() => import('@/modulos/reservar/PaginaReservar'));
 const PaginaMiCita = lazy(() => import('@/modulos/reservar/mi-cita/PaginaMiCita'));
 const PaginaVolante = lazy(() => import('@/modulos/nomina/volante/PaginaVolante'));
 const PaginaHonorario = lazy(() => import('@/modulos/nomina/honorarios/PaginaHonorario'));
-/** Verificación pública del QR del informe radiológico. */
+/** Verificación pública del QR del informe médico. */
 /** Verificación pública del QR de los documentos médico-legales. */
 const PaginaValidarCodigo = lazy(() => import('@/modulos/validar/PaginaValidarCodigo'));
 const RedirigirValidar = lazy(() => import('@/modulos/validar/PaginaValidarCodigo').then((m) => ({ default: m.RedirigirValidar })));

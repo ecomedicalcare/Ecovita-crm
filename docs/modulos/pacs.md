@@ -462,3 +462,24 @@ Pestañas `PestanasGoo`, tabla `.ck-lista` + `.ck-filas`, pulso `ck-pulse`, moda
   numeradas [F1]… (`ia/biblioteca.ts`, búsqueda por palabras sin IA). «Ver cambios» muestra «Consultó: …» con las
   fuentes usadas; en el chat [F1] pasa a «(fuente)». Dentro del informe no se citan.
 - Pruebas: `pacs-ia-biblioteca.test.ts` (2) y `e2e/flujos/32-pacs-memoria-ia.spec.ts`.
+- Carlos aprobó cómo se ve (22-dic-2026, «Apruebo como se ve»).
+
+## ia-inf-4 · Casos parecidos y medición contra el banco (Carlos, 22-dic-2026)
+
+- **Casos parecidos** (decisión E8): cada pedido suma hasta 2 informes firmados de la clínica del mismo tipo y modalidad,
+  de otros pacientes, como ejemplo de estilo («no copies sus hallazgos ni sus medidas»). Antes de salir del servidor
+  pasan por `anonimizarIa` (nombre, apellidos, cédula, pasaporte, teléfonos y fechas). Salen como fuente «Informe firmado
+  de la clínica (anónimo)».
+- **Medir con el banco de casos** (Configuraciones › Inteligencia › IA y APIs, `MedicionBanco.tsx`; `ia_medir` e
+  `ia_mediciones`, `pacs/ia/medir.ts`, tabla `pacs.ia_mediciones`, migración 137): pasa los 30 casos ficticios por el
+  proveedor y el modelo guardados, con las mismas instrucciones y guías (sin memoria ni casos de la clínica, para que sea
+  comparable), de a 3 en segundo plano, y califica con `calificarIa`. Muestra aprobados, el porcentaje, los casos que
+  fallaron con su motivo y las 5 mediciones anteriores. Solo superadministrador; no gasta las consultas del día.
+- Pruebas: `pacs-ia-casos.test.ts` (2) y `e2e/flujos/33-ia-medicion-banco.spec.ts` (proveedor simulado).
+
+## Informe médico (Carlos, 22-dic-2026: «Que diga informe médico»)
+
+- «Informe radiológico» pasa a **«informe médico»** en todo lo visible: asunto y cuerpo del correo, WhatsApp, PDF,
+  pantallas, verificación pública y la ficha del paciente («Sin estudios de imagen registrados»). «Asistente
+  radiológico (IA)» pasa a «Asistente del informe (IA)». La migración 136 cambia el asunto y el cuerpo guardados solo si
+  siguen siendo los de fábrica.

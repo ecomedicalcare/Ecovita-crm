@@ -6,6 +6,7 @@ import { api } from '@/lib/api';
 import { cn } from '@/lib/utils';
 import { Tarjeta } from '../empresa/piezas';
 import { MarcoSeccion, useSeccion, type Seccion } from './useSeccion';
+import { MedicionBanco } from './MedicionBanco';
 
 /**
  * ia-inf-1 (plan-informe-pacs §C3): Configuraciones › Inteligencia › IA y APIs, solo superadministrador. Proveedor del
@@ -61,6 +62,7 @@ export function IaApis() {
           {prueba && <p role="status" className={cn('m-0 flex items-center gap-2 text-sm [&>svg]:size-4', prueba.ok ? 'text-ok-texto' : 'text-destructive-texto')}>
             <Icono n={prueba.ok ? 'circle-check' : 'circle-x'} /> {prueba.msg}</p>}
         </Tarjeta>
+        <MedicionBanco bloqueado={s.cambios.length > 0 ? 'Guarda primero los cambios: la medición usa la configuración guardada.' : ''} />
         <Tarjeta icono="layout-grid" tinte="blue" titulo="Dónde se usa" desc="Cada módulo se enciende en su propia sección">
           <ul className="m-0 grid list-none gap-2 p-0">
             {USOS.map((u) => (

@@ -72,7 +72,7 @@ export function Estudios({ d, id, crear }: P & { crear: boolean }) {
   return (
     <>
       <Cabecera ico="microscope" titulo="Estudios · PACS Imágenes" cta={cta} />
-      {!d.estudios.length ? <VacioPv ico="microscope" txt="Sin estudios radiológicos registrados." cta={cta} /> : (
+      {!d.estudios.length ? <VacioPv ico="microscope" txt="Sin estudios de imagen registrados." cta={cta} /> : (
         <div className="pv-list">
           {d.estudios.map((e, i) => (
             <Item key={e.id} i={i} ico="microscope" t={<>{e.numero}{e.urgente && <> <span className="pv-chip pv-chip--danger"><Icono n="siren" /> Urgente</span></>}</>}
