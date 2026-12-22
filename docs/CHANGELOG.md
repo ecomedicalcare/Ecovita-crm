@@ -4,6 +4,8 @@
 > en GitHub). Empieza el 13-dic-2026; lo anterior está en `docs/traspaso.md` §6 y en el historial de git.
 
 ## 22-dic-2026
+- Nuevo: «Lo que recuerdo» del asistente del informe (preferencias tuyas y de la clínica; aprende solo con tu
+  confirmación) y su biblioteca de guías (TI-RADS, BI-RADS, SRU…), que la IA consulta y cita (ia-inf-3).
 - Nuevo: el asistente del informe de PACS tiene «Redactar», «Con hallazgo» y «Revisar»; lo que propone se ve con
   «Ver cambios» y solo entra al informe con «Insertar»; las correcciones de «Revisar» se aplican de a una (ia-inf-2).
 - Nuevo: Configuraciones › Inteligencia › IA y APIs (Claude, ChatGPT o Gemini, con su clave y modelo); el asistente del

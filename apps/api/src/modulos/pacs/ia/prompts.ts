@@ -43,25 +43,26 @@ Formato: HTML simple (solo p, strong, em, ul, ol, li y br), nunca markdown ni ta
 export const EXPERTO_IA = EXPERTO;
 export const PROMPT_SUGERIR = `${EXPERTO}
 
-Responde solo con el JSON pedido, con los campos "tecnica", "hallazgos", "conclusion" (la impresión diagnóstica) y "recomendaciones".`;
+Responde solo con el JSON pedido, con los campos "tecnica", "hallazgos", "conclusion" (la impresión diagnóstica), "recomendaciones" y "fuentes" (las referencias de la biblioteca que usaste; dentro del informe no se citan).`;
 
 export const PROMPT_CHAT = `${EXPERTO}
 
 Ahora conversas con el médico sobre este caso: redactar o ajustar una parte del informe, explicar un hallazgo, discutir diagnósticos diferenciales, qué estudio adicional pedir, aclarar terminología o resumir el caso para el paciente o un colega. Si la pregunta es ambigua, responde lo más útil, como un colega con experiencia.
 - Da exactamente lo que se pide: una sección si pide una; el informe completo con sus títulos en <strong> si lo pide; si pide ajustar algo, solo el ajuste.
-- Tienes búsqueda web: úsala solo si de verdad aporta (un valor de referencia exacto o una guía puntual) y di de dónde sale.
+- Si la biblioteca trae la respuesta, úsala y cítala por su referencia ([F1]); la búsqueda web, solo si de verdad aporta algo que la biblioteca no tiene, y di de dónde sale.
 - Sé breve cuando se pueda: cada respuesta larga gasta cuota diaria del médico.`;
 
-const ESQUEMA = { type: 'object', additionalProperties: false, required: SECCIONES_INFORME.map((s) => s.k),
-  properties: Object.fromEntries(SECCIONES_INFORME.map((s) => [s.k, { type: 'string', description: `${s.t}, en HTML simple` }])) };
+const ESQUEMA = { type: 'object', additionalProperties: false, required: [...SECCIONES_INFORME.map((s) => s.k), 'fuentes'],
+  properties: { ...Object.fromEntries(SECCIONES_INFORME.map((s) => [s.k, { type: 'string', description: `${s.t}, en HTML simple` }])),
+    fuentes: { type: 'array', items: { type: 'string' }, description: 'Referencias de la biblioteca usadas ([F1] → "F1"); vacío si ninguna. No se citan dentro del informe.' } } };
 
 /** ia-inf-2: «Redactar» (qué estudio y cómo salió) o «Con hallazgo» (el hallazgo con sus medidas); `pedido` es lo que escribió el médico. */
-export function pedidoSugerir(e: Ficha, b: Partial<TextosInforme>, modo: 'redactar' | 'hallazgo' = 'redactar', pedido = ''): Pedido {
+export function pedidoSugerir(e: Ficha, b: Partial<TextosInforme>, modo: 'redactar' | 'hallazgo' = 'redactar', pedido = '', extra = ''): Pedido {
   const tiene = SECCIONES_INFORME.some((s) => texto(b[s.k]));
   const pide = !pedido ? '' : modo === 'hallazgo'
     ? `\n\nEl médico describe este hallazgo; desarróllalo en hallazgos, impresión y recomendaciones, con sus medidas tal cual y el resto normal para el estudio:\n«${pedido}»`
     : `\n\nEl médico pide:\n«${pedido}»`;
-  return { system: PROMPT_SUGERIR, esquema: ESQUEMA, turnos: [{ rol: 'user', texto: `Redacta el borrador del informe${tiene ? ' (mejora y completa lo que el médico ya escribió)' : ''}.${pide}\n\n${ficha(e, b)}\n\nResponde solo con JSON: {"tecnica":"<p>…</p>","hallazgos":"<p>…</p>","conclusion":"<p>…</p>","recomendaciones":""}` }] };
+  return { system: PROMPT_SUGERIR, esquema: ESQUEMA, turnos: [{ rol: 'user', texto: `${extra ? `${extra}\n` : ''}Redacta el borrador del informe${tiene ? ' (mejora y completa lo que el médico ya escribió)' : ''}.${pide}\n\n${ficha(e, b)}\n\nResponde solo con JSON: {"tecnica":"<p>…</p>","hallazgos":"<p>…</p>","conclusion":"<p>…</p>","recomendaciones":"","fuentes":["F1"]}` }] };
 }
 
 /** Respaldo si el modelo respondió en markdown (pacsMarkdownBasicoAHtml): negritas, listas y párrafos. */
