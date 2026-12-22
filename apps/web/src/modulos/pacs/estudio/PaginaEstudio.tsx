@@ -17,6 +17,7 @@ import { Referencia } from './Referencia';
 import { Control } from './Control';
 import { Subida } from './Subida';
 import { InformeResumen } from './Informe';
+import { MapaResumen } from './MapaResumen';
 import { Collages } from './Collages';
 import { Actividad, Datos } from './Lado';
 import { EnvioHost } from '../envio/host';
@@ -56,6 +57,7 @@ export default function PaginaEstudio() {
             <div className="grid min-w-0 gap-6"><Subida e={e} alTerminar={() => void recargar()} /><Collages e={e} editable cambio={cambio} /></div>
           </div> : <div className={cn('grid items-start gap-6', e.archivos.some((a) => a.es_collage) && 'lg:grid-cols-2')}><Control e={e} archivos={e.archivos} sol={sol} ind={ind} />{e.archivos.some((a) => a.es_collage) && <Collages e={e} editable={false} cambio={cambio} />}</div>}
           <InformeResumen e={e} op={op} />
+          <MapaResumen e={e} op={op} />
         </div>
         <aside className="grid min-w-0 gap-6"><Datos e={e} sol={sol} ind={ind} editarLado={editable} cambio={cambio} /><Actividad id={e.id} /></aside>
       </div>

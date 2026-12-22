@@ -4,6 +4,8 @@
 > en GitHub). Empieza el 13-dic-2026; lo anterior está en `docs/traspaso.md` §6 y en el historial de git.
 
 ## 22-dic-2026
+- Nuevo: mapa vascular de miembros inferiores en pantalla (map-2a): recorrido por etapas, dibujo con capas y
+  «Pasar al informe».
 - Nuevo: base del mapa vascular (map-1): catálogo arterial y venoso, cálculos con su criterio, tabla con versiones
   y el servicio «Mapeo vascular» en Ítems.
 - Cambio: el informe de PACS dice «informe médico» en el correo, el PDF y las pantallas (Carlos).
