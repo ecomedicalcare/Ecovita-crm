@@ -57,6 +57,12 @@ export async function guardarItem(q: Quien, i: Record<string, unknown>, p: Petic
     await ej(`UPDATE finanzas.items SET web_visible = :v AND tipo_item = 'servicio', web_categoria = nullif(:c, ''), web_preparacion = nullif(:p, ''), web_destacado = :d
       WHERE id = :id`, { v: i.web_visible === true, c: texto(i.web_categoria, 60), p: texto(i.web_preparacion, 500), d: i.web_destacado === true, id: nuevoId });
   }
+  // map-1: «Mapeo vascular» (solo servicios); va con el estudio, así que no crea su propia cita
+  if ('mapeo_region' in i) {
+    const reg = ['mi', 'cuello', 'ms', 'abdomen'].includes(s(i.mapeo_region)) ? s(i.mapeo_region) : null;
+    await ej(`UPDATE finanzas.items SET mapeo_region = CASE WHEN tipo_item = 'servicio' THEN :r END, requiere_cita = CASE WHEN :r::text IS NOT NULL AND tipo_item = 'servicio' THEN false ELSE requiere_cita END
+      WHERE id = :id`, { r: reg, id: nuevoId });
+  }
   if (img) await ej('UPDATE finanzas.items SET imagen_path = :img WHERE id = :id', { img, id: nuevoId });
   else if (i.quitar_imagen === true) await ej('UPDATE finanzas.items SET imagen_path = NULL WHERE id = :id', { id: nuevoId });
   await log(q, id ? 'item_editar' : 'item_crear', `Ítem: ${nombre} (id=${nuevoId})`, p, nuevoId);

@@ -30,6 +30,7 @@ import { revisar } from './ia/revisar';
 import { aprender, borrarMemoria, guardarMemoria, listaMemoria } from './ia/memoria';
 import { listaBiblioteca } from './ia/biblioteca';
 import { medir, mediciones } from './ia/medir';
+import { crearMapa, guardarMapa, obtenerMapa, versionMapa } from './mapa/mapa';
 import { firmaMedico } from '../evaluaciones/form';
 import { guardarLado } from './estudio/candado';
 import { registrarVista } from './estudio/visto';
@@ -62,6 +63,7 @@ export const GET: Record<string, AccionGet> = {
   receta: (sp) => recetaCollage(sp.get('id')),
   // pacs-3 · informe
   informe: (sp) => datosInforme(sp.get('id')),
+  mapa: (sp, { q }) => obtenerMapa(q, sp.get('id')),
   firma: (sp) => firmaMedico(id(sp.get('id'))),
   pdf_ctx: async (sp, { q, p }) => { const r = await pdfCtxPacs(sp.get('id'), sp.get('medico'), q); await registrarVista(q, p, r.estudio.id, 'pdf'); return r; },
   // pacs-3c · plantillas
@@ -95,6 +97,10 @@ export const POST: Record<string, AccionPost> = {
   // pacs-3 · informe y plantillas
   guardar_informe: (i, { q, p }) => guardarInforme(q, i, p),
   reabrir_informe: (i, { q, p }) => reabrirInforme(q, i, p),
+  // map-1 · mapa vascular
+  mapa_crear: (i, { q, p }) => crearMapa(q, i, p),
+  mapa_guardar: (i, { q, p }) => guardarMapa(q, i, p),
+  mapa_version: (i, { q, p }) => versionMapa(q, i, p),
   guardar_plantilla: (i, { q, p }) => guardarPlantilla(q, i, p),
   pdf_log: (i, { q, p }) => pdfLogPacs(q, i, p),
   activar_plantilla: (i, { q, p }) => activarPlantilla(q, i, p),

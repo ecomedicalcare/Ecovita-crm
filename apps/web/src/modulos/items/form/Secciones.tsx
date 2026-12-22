@@ -3,6 +3,7 @@ import type { OpcionesItems } from '@ecovita/shared';
 import { Icono, Interruptor, toast } from '@/kit';
 import { margen } from '../util';
 import { SeccionWeb } from './SeccionWeb';
+import { SeccionMapeo } from './SeccionMapeo';
 import { achicarImagen, type FormItem, type PonerForm } from './estado';
 
 /** Secciones del formulario de item.php (mismos campos y reglas): tipo, datos generales, clasificación, precio y agenda, inventario, codificación, contabilidad e imagen. */
@@ -50,9 +51,10 @@ export function SeccionesItem({ f, op, poner, errores }: { f: FormItem; op: Opci
           <option value="">Ninguno</option>{(op.recursos ?? []).map((r) => <option key={r.id} value={r.id}>{r.tipo === 'sala' ? 'Sala' : 'Equipo'}: {r.nombre}</option>)}</select>
           <span className="ck-hint">La Agenda no da dos citas a la vez en el mismo. Se configuran en Configuraciones › Horarios y feriados.</span></Campo>}
         {f.tipo_item === 'servicio' && <div className="ck-field"><span className="ck-label">Se agenda</span>
-          <Interruptor etiqueta="Crea su cita al facturarlo" checked={f.requiere_cita} onChange={(e) => poner({ requiere_cita: e.target.checked })} />
+          <Interruptor etiqueta="Crea su cita al facturarlo" checked={f.requiere_cita} disabled={!!f.mapeo_region} onChange={(e) => poner({ requiere_cita: e.target.checked })} />
           <span className="ck-hint">Encendido: al facturarlo (Ventas o POS) a un paciente se crea su cita en la Agenda, con PACS, evaluación e insumos. Apágalo en cargos que no son estudios.</span></div>}
       </div></Sec>
+      {f.tipo_item === 'servicio' && <Sec ico="route" t="Mapa vascular"><SeccionMapeo f={f} poner={poner} /></Sec>}
       {f.tipo_item === 'servicio' && <Sec ico="globe" t="Reserva en línea"><SeccionWeb f={f} poner={poner} /></Sec>}
       {inv && <Sec ico="boxes" t="Control de inventario"><div className="it-grid it-grid--3">
         <Campo id="itStock" l="Stock actual"><input id="itStock" className="ck-input" type="number" step="0.01" min={0} value={f.stock_actual} onChange={(x) => poner({ stock_actual: x.target.value })} /></Campo>
