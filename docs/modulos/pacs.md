@@ -539,6 +539,38 @@ Pestañas `PestanasGoo`, tabla `.ck-lista` + `.ck-filas`, pulso `ck-pulse`, moda
   versión siguiente con su motivo.
 - Pruebas: `pacs-mapa-informe.test.ts` (4) y `e2e/flujos/35-pacs-mapa-mi.spec.ts`.
 
+## map-3 · Mapa del cuello (22-dic-2026)
+
+- **Región:** con el servicio en la orden se empieza en su región. Sin él, «Empezar» deja elegir **Miembros inferiores**
+  o **Cuello**. En el cuello empieza en «Solo arterial»; la yugular se suma eligiendo «Venoso y arterial».
+- **Recorrido por lado** (M2):
+  1. Carotídeo: común, bulbo, interna y externa.
+  2. Grosor íntima-media (opcional).
+  3. Vertebral y subclavia.
+  4. Yugular: interna y subclavia, solo si se explora lo venoso.
+  5. Conclusión.
+- **Carótida interna, consenso de la SRU (2003):** con estenosis o placa pide VPS, VDF y la VPS de la carótida común.
+  - Propone menos del 50 %, 50–69 %, 70 % o más, u oclusión.
+  - Si el cociente ACI/ACC o la VDF no coinciden con el grado de la VPS, lo avisa para que el médico lo revise.
+  - La casi oclusión no se propone: la marca el médico en «Tu grado».
+- **Vertebral:** estado «Flujo alterado» y «Sentido del flujo».
+  - Retrógrado propone robo de la subclavia completo; bidireccional, robo parcial; ausente, sin flujo en la vertebral.
+  - En el dibujo es un trazo verde de raya y punto.
+- **Grosor íntima-media** de la carótida común, en mm: hasta 0,9 normal, más de 0,9 aumentado (ESH/ESC 2018) y 1,5 o
+  más en rango de placa (Mannheim 2012). Entra al informe como campo y a la conclusión solo si está alterado.
+- **Dibujo:** el de la maqueta aprobada en map-0, con la vertebral punteada porque corre por detrás.
+  - `mapa/figuras.ts` junta la figura de cada región. La pantalla y la hoja impresa usan la misma.
+  - Las regiones sin figura salen solo en el texto.
+- **Informe:**
+  - textos normales propios de cada etapa del cuello;
+  - VDF, VPS de la común y sentido del flujo como campos;
+  - el grado reemplaza al estado («Estenosis del 70 % o más», no «Estenosis, … estenosis del 70 %»), también en las
+    piernas.
+- **Hoja impresa:**
+  - en la tabla, VDF, el flujo y la fila «Carótida común · GIM»;
+  - debajo, la línea de criterios propia de la región.
+- **Pruebas:** `pacs-mapa-cuello.test.ts` (8) y `e2e/flujos/37-pacs-mapa-cuello.spec.ts`.
+
 ## map-2b · El mapa en la hoja impresa y su cobro (22-dic-2026)
 
 - **Hoja impresa y correo** (`pacs/pdf/mapa.ts`): después de «Hallazgos» va la sección numerada **«Mapa vascular»**:

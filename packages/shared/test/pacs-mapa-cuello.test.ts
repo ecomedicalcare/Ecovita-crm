@@ -58,3 +58,11 @@ describe('map-3 · cuello', () => {
     expect(datosMapaZ.safeParse(mal).success).toBe(false);
   });
 });
+
+describe('map-3 · sin repetir el estado', () => {
+  it('el grado reemplaza a «Estenosis» en la tabla y en el texto', () => {
+    const d = cuello();
+    expect(filasMapa(d)[0]?.hallazgo).toBe('Estenosis del 70 % o más · VPS 260 cm/s · VDF 110 cm/s');
+    expect(informeDeMapa(d).hallazgos).toContain('<strong>Carótida interna</strong>: Estenosis del 70 % o más, VPS');
+  });
+});

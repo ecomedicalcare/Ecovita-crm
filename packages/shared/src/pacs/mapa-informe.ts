@@ -85,7 +85,9 @@ function frase(h: HallazgoMapa, s: SegmentoMapa, m: Medidas): string {
   if (h.estado !== 'flujo_alterado' && h.flujo) p.push(`flujo ${FLUJO[h.flujo]}`);
   if (h.onda) p.push(`onda ${ONDA[h.onda]}`);
   const grado = h.grado?.trim() || (prop && prop.grado !== 'normal' ? prop.texto : '');
-  if (grado && grado.toLowerCase() !== p[0]) p.push(escaparHtml(grado.charAt(0).toLowerCase() + grado.slice(1)));
+  const g = grado ? escaparHtml(grado.charAt(0).toLowerCase() + grado.slice(1)) : '';
+  if (g && g.startsWith(p[0] ?? '')) p[0] = g; // «estenosis» + «estenosis del 70 %»: el grado reemplaza al estado
+  else if (g) p.push(g);
   if (h.nota?.trim()) p.push(escaparHtml(h.nota.trim()));
   const txt = p.join(', ');
   return `<strong>${escaparHtml(s.t)}</strong>: ${txt.charAt(0).toUpperCase()}${txt.slice(1)}.`;
@@ -128,7 +130,8 @@ export function filasMapa(d: DatosMapa): FilaMapa[] {
     if (h.flujo && h.flujo !== 'anterogrado') p[0] = `Flujo ${FLUJO[h.flujo]}`;
     // la propuesta solo suma cuando gradúa (estenosis); en el reflujo y la perforante repetiría la medida
     const grado = h.grado?.trim() || (prop && prop.grado !== 'normal' && h.estado !== 'reflujo' && !s?.multiple ? prop.texto : '');
-    if (grado && !p[0]!.toLowerCase().startsWith(grado.toLowerCase())) p.push(grado);
+    if (grado && grado.toLowerCase().startsWith(p[0]!.toLowerCase())) p[0] = grado;
+    else if (grado && !p[0]!.toLowerCase().startsWith(grado.toLowerCase())) p.push(grado);
     return { lado: h.lado === 'U' ? '' : h.lado, segmento: s?.t ?? h.seg, hallazgo: p.join(' · ') };
   });
   for (const lado of ['D', 'I'] as const) {
