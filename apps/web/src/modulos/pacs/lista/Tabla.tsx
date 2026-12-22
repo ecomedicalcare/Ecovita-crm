@@ -73,7 +73,7 @@ function Fila({ e, op, marcada, alternar, a }: { e: FilaPacs; op: OpcionesPacs; 
         <div className="grid min-w-0">
           <button type="button" className={cn(ENLACE, 'text-sm font-semibold', e.estado === 'cancelado' && 'line-through decoration-muted-foreground/50')} onClick={() => a.rapida(e)}>{pac}</button>
           <span className={SUB}>{e.paciente.cedula ? `${cedula(e.paciente.cedula)} · ` : ''}<span className="ck-code">{e.numero}</span></span>
-          {e.critico && <span><Insignia tono="peligro" icono="siren">Crítico sin avisar</Insignia></span>}
+          {e.critico && <span><Insignia tono="peligro" icono="triangle-alert">Crítico sin avisar</Insignia></span>}
           {e.hist && e.hist.total > 1 && <Cinta e={e} ver={() => a.historia(e)} />}
         </div>
       </div>

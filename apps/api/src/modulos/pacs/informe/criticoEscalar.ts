@@ -2,6 +2,7 @@ import { MINUTOS_CRITICO } from '@ecovita/shared';
 import { ej, sel } from '@/lib/pg';
 import { cfgBool, cfgTexto } from '../../acceso/config';
 import { correo } from '../../agenda/avisos/canales';
+import { registrarLog } from '../../perfil/registro';
 import { s } from '../comun';
 import { nombreCentro } from './critico';
 
@@ -31,5 +32,7 @@ export async function escalarCriticos(): Promise<{ ok: boolean; msg: string; can
   const r = await correo(para, 'Administración', `Hallazgo crítico sin avisar — ${centro}`, html, `${lineas.join('\n')}\n\nÁbralos en PACS de Ecognia y registre el aviso.`);
   if (!r.ok) return { ok: false, cantidad: 0, msg: `No se pudo enviar el escalado: ${r.error}` };
   await ej('UPDATE pacs.criticos SET escalado_en = now() WHERE id = ANY(:ids)', { ids: filas.map((f) => Number(f.id)) });
+  // A la bitácora (actor 0 = la tarea programada), sin nombres de pacientes
+  await registrarLog(0, 'pacs_critico_escalado', 'pacs', `Escalado al administrador: ${filas.map((f) => `estudio ${s(f.num)}`).join(', ')}`, { ip: 'cron', ua: 'tarea programada' });
   return { ok: true, cantidad: filas.length, msg: `Escalado al administrador: ${filas.length} hallazgo(s) crítico(s).` };
 }

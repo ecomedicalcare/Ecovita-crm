@@ -128,8 +128,9 @@ export function datosPacs(d: DocPacs): Record<string, string> {
 export function opcionesPacs(d: DocPacs, vacio: OpcionesDibujo['vacio'] = 'blanco'): OpcionesDibujo {
   const p = piezasPacs(d), f = p.f;
   return { datos: datosPacs(d), vacio, titulo: `Informe médico — ${d.ctx.estudio.numero}`,
-    piezas: { membrete: p.membrete, titulo: p.titulo, estado: p.estado, paciente: p.paciente, indicacion: p.indicacion, texto: [...p.texto, ...piezasAdendas(d.ctx)],
-      firmas: f ? `<table class="px-firma px-firma--dz"><tr><td style="width:53%;text-align:left">${f.firma}</td><td style="width:47%;text-align:center">${f.sellos}</td></tr></table>` : '',
+    piezas: { membrete: p.membrete, titulo: p.titulo, estado: p.estado, paciente: p.paciente, indicacion: p.indicacion, texto: p.texto,
+      // pacs-m2: las adendas van en la zona de firmas, debajo de la firma del informe (como en la hoja de siempre)
+      firmas: (f ? `<table class="px-firma px-firma--dz"><tr><td style="width:53%;text-align:left">${f.firma}</td><td style="width:47%;text-align:center">${f.sellos}</td></tr></table>` : '') + piezasAdendas(d.ctx).join(''),
       qr: f ? f.qr : '', pie: piePieza(...p.pie) },
     imagenes: { logo: d.ctx.centro.logo ?? undefined, firma: d.ctx.medico?.firma ?? undefined, sello: d.ctx.medico?.sello ?? undefined } };
 }
