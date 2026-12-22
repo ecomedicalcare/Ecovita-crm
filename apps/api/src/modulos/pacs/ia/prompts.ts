@@ -2,14 +2,15 @@ import { SECCIONES_INFORME, type TextosInforme } from '@ecovita/shared';
 import type { Pedido } from './proveedor';
 
 /** Instrucciones del asistente del informe y la ficha del estudio que recibe la IA. */
-export interface Ficha { id: number; tipo: string; modalidad: string; region: string; indicacion: string; sexo: string; edad: number | null }
+export interface Ficha { id: number; tipo: string; modalidad: string; region: string; indicacion: string; sexo: string; edad: number | null; lado: string }
 const MODALIDAD: Record<string, string> = { ECO: 'Ecografía', RX: 'Radiografía', TAC: 'Tomografía computarizada (TAC)', RMN: 'Resonancia magnética (RMN)', OTR: 'Otro estudio de imagen' };
-const texto = (h: string | undefined) => (h ?? '').replace(/<br\s*\/?>/gi, '\n').replace(/<\/(p|li)>/gi, '\n').replace(/<[^>]*>/g, '').replace(/&nbsp;/g, ' ').replace(/&amp;/g, '&').trim().slice(0, 8000);
+export const texto = (h: string | undefined) => (h ?? '').replace(/<br\s*\/?>/gi, '\n').replace(/<\/(p|li)>/gi, '\n').replace(/<[^>]*>/g, '').replace(/&nbsp;/g, ' ').replace(/&amp;/g, '&').trim().slice(0, 8000);
 
 /** Datos del estudio, sin nombre ni cédula: solo edad y sexo (no se envía nada que identifique al paciente). */
 export function ficha(e: Ficha, b: Partial<TextosInforme>): string {
   const l = [`Tipo de estudio: ${e.tipo || '—'}`, `Modalidad: ${MODALIDAD[e.modalidad] ?? e.modalidad}`];
   if (e.region) l.push(`Región anatómica: ${e.region}`);
+  if (e.lado) l.push(`Lado del estudio: ${e.lado}`);
   if (e.indicacion) l.push(`Indicación clínica: ${e.indicacion}`);
   l.push(`Paciente: ${e.edad != null ? `${e.edad} años` : 'edad no registrada'}, ${e.sexo.toUpperCase() === 'F' ? 'Femenino' : e.sexo.toUpperCase() === 'M' ? 'Masculino' : 'sexo no registrado'}`);
   const ya = SECCIONES_INFORME.filter((s) => texto(b[s.k])).map((s) => `${s.t}: ${texto(b[s.k])}`);
@@ -39,6 +40,7 @@ Reglas de seguridad, sin excepción:
 
 Formato: HTML simple (solo p, strong, em, ul, ol, li y br), nunca markdown ni tablas.`;
 
+export const EXPERTO_IA = EXPERTO;
 export const PROMPT_SUGERIR = `${EXPERTO}
 
 Responde solo con el JSON pedido, con los campos "tecnica", "hallazgos", "conclusion" (la impresión diagnóstica) y "recomendaciones".`;
@@ -53,9 +55,13 @@ Ahora conversas con el médico sobre este caso: redactar o ajustar una parte del
 const ESQUEMA = { type: 'object', additionalProperties: false, required: SECCIONES_INFORME.map((s) => s.k),
   properties: Object.fromEntries(SECCIONES_INFORME.map((s) => [s.k, { type: 'string', description: `${s.t}, en HTML simple` }])) };
 
-export function pedidoSugerir(e: Ficha, b: Partial<TextosInforme>): Pedido {
+/** ia-inf-2: «Redactar» (qué estudio y cómo salió) o «Con hallazgo» (el hallazgo con sus medidas); `pedido` es lo que escribió el médico. */
+export function pedidoSugerir(e: Ficha, b: Partial<TextosInforme>, modo: 'redactar' | 'hallazgo' = 'redactar', pedido = ''): Pedido {
   const tiene = SECCIONES_INFORME.some((s) => texto(b[s.k]));
-  return { system: PROMPT_SUGERIR, esquema: ESQUEMA, turnos: [{ rol: 'user', texto: `Redacta el borrador del informe${tiene ? ' (mejora y completa lo que el médico ya escribió)' : ''}.\n\n${ficha(e, b)}\n\nResponde solo con JSON: {"tecnica":"<p>…</p>","hallazgos":"<p>…</p>","conclusion":"<p>…</p>","recomendaciones":""}` }] };
+  const pide = !pedido ? '' : modo === 'hallazgo'
+    ? `\n\nEl médico describe este hallazgo; desarróllalo en hallazgos, impresión y recomendaciones, con sus medidas tal cual y el resto normal para el estudio:\n«${pedido}»`
+    : `\n\nEl médico pide:\n«${pedido}»`;
+  return { system: PROMPT_SUGERIR, esquema: ESQUEMA, turnos: [{ rol: 'user', texto: `Redacta el borrador del informe${tiene ? ' (mejora y completa lo que el médico ya escribió)' : ''}.${pide}\n\n${ficha(e, b)}\n\nResponde solo con JSON: {"tecnica":"<p>…</p>","hallazgos":"<p>…</p>","conclusion":"<p>…</p>","recomendaciones":""}` }] };
 }
 
 /** Respaldo si el modelo respondió en markdown (pacsMarkdownBasicoAHtml): negritas, listas y párrafos. */

@@ -13,7 +13,7 @@ import { PROMPT_CHAT, aHtml, ficha, pedidoSugerir, type Ficha } from './prompts'
  * guardada por estudio en pacs.ia_mensajes). Pide puede_informar_pacs, respeta el interruptor pacs_ia_activa y el tope
  * diario pacs_ia_limite_diario por usuario, contado en la bitácora (cerrar sesión no lo reinicia, como en el CRM).
  */
-const ACC = ['pacs_ia', 'pacs_ia_chat'];
+const ACC = ['pacs_ia', 'pacs_ia_chat', 'pacs_ia_revisar'];
 const MANANA = "date_trunc('day', now() AT TIME ZONE 'America/Santo_Domingo') AT TIME ZONE 'America/Santo_Domingo'";
 
 export async function uso(uid: number): Promise<UsoIaPacs> {
@@ -31,7 +31,7 @@ export async function estadoIa(q: Quien): Promise<EstadoIaPacs> {
 }
 
 /** Comprobaciones comunes antes de llamar al proveedor: permiso, interruptor, clave, tope y el estudio. */
-async function preparar(q: Quien, estudioId: unknown) {
+export async function preparar(q: Quien, estudioId: unknown) {
   exigir(puede(q, 'puede_informar_pacs'), 'No tienes permiso para usar el asistente de IA.');
   if (!(await cfgBool('pacs_ia_activa', true))) throw err('El asistente de IA de PACS está apagado. Se enciende en «Retención, recordatorios e IA».', 403, 'ia_apagada');
   const c = await configIa();
@@ -39,26 +39,28 @@ async function preparar(q: Quien, estudioId: unknown) {
   const u = await uso(q.uid);
   if (u.restantes <= 0) throw err(`Límite diario de consultas IA alcanzado (${u.limite}/día). Se reinicia mañana a las 00:00.`, 429, 'ia_tope');
   const e = await uno<Ficha>(`SELECT pe.id, coalesce(pe.tipo_estudio, '') AS tipo, pe.modalidad, coalesce(pe.region_anatomica, '') AS region,
-      coalesce(pe.indicacion_clinica, '') AS indicacion, coalesce(p.sexo, '') AS sexo, ${EDAD} AS edad
+      coalesce(pe.indicacion_clinica, '') AS indicacion, coalesce(pe.lado, '') AS lado, coalesce(p.sexo, '') AS sexo, ${EDAD} AS edad
     FROM pacs.estudios pe JOIN clinico.pacientes p ON p.id = pe.paciente_id WHERE pe.id = :id AND pe.deleted_at IS NULL`, { id: id(estudioId) });
   if (!e) throw err('Estudio no encontrado.', 404, 'no_existe');
   return { c, e };
 }
-const borrador = (i: Entrada): Partial<TextosInforme> => {
+export const borrador = (i: Entrada): Partial<TextosInforme> => {
   const b = (i.contexto ?? {}) as Record<string, unknown>;
   return Object.fromEntries(SECCIONES_INFORME.map((x) => [x.k, s(b[x.k]).slice(0, 20000)]));
 };
 
 export async function sugerir(q: Quien, i: Entrada, p: Peticion): Promise<SugerenciaIaPacs> {
   const { c, e } = await preparar(q, i.estudio_id);
-  const r = await preguntar(c, pedidoSugerir(e, borrador(i)));
+  const modo = i.modo === 'hallazgo' ? 'hallazgo' : 'redactar', pedido = s(i.pedido).trim().slice(0, 2000);
+  if (modo === 'hallazgo' && !pedido) throw err('Describe el hallazgo (qué, dónde, medidas y lado).');
+  const r = await preguntar(c, pedidoSugerir(e, borrador(i), modo, pedido));
   let j: Record<string, unknown> | null = null;
   const limpio = r.texto.replace(/^```(json)?\s*/i, '').replace(/\s*```$/, '');
   try { j = JSON.parse(limpio) as Record<string, unknown>; } catch { const m = limpio.match(/\{[\s\S]+\}/); try { j = m ? (JSON.parse(m[0]) as Record<string, unknown>) : null; } catch { j = null; } }
   if (!j) throw err('La IA no devolvió un formato válido. Intenta de nuevo.', 502, 'ia_formato');
   // ia-inf-1: las medidas que la IA no inventó llegan como marcas y aquí pasan a campos de la hoja (id únicos por sección)
   const textos = Object.fromEntries(SECCIONES_INFORME.map((x) => [x.k, camposDeIa(htmlSeguro(aHtml(s(j[x.k]))), `ia-${x.k}-`)])) as TextosInforme;
-  await log(q, 'pacs_ia', `AI Assist [${c.proveedor} · ${c.modelo}] estudio #${e.id} — ${r.tokens} tokens`, p, e.id);
+  await log(q, 'pacs_ia', `AI Assist ${modo} [${c.proveedor} · ${c.modelo}] estudio #${e.id} — ${r.tokens} tokens`, p, e.id);
   return { textos, uso: await uso(q.uid), proveedor: c.proveedor };
 }
 

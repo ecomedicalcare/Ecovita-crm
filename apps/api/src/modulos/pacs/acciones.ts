@@ -26,6 +26,7 @@ import { whatsappEnviado } from './envios/whatsapp';
 import { auto, ejecutar, vistaPrevia } from './retencion/purga';
 import { recordatorioPacs } from './retencion/recordatorio';
 import { chat, estadoIa, historial, limpiar, sugerir, verificar } from './ia/asistente';
+import { revisar } from './ia/revisar';
 import { firmaMedico } from '../evaluaciones/form';
 import { guardarLado } from './estudio/candado';
 import { registrarVista } from './estudio/visto';
@@ -106,6 +107,7 @@ export const POST: Record<string, AccionPost> = {
   probar_recordatorio: async (_, { q }) => { exigir(puede(q, 'puede_cfg_pacs'), 'No tienes permiso.'); return recordatorioPacs(true); },
   ia_sugerir: (i, { q, p }) => sugerir(q, i, p),
   ia_chat: (i, { q, p }) => chat(q, i, p),
+  ia_revisar: (i, { q, p }) => revisar(q, i, p),
   ia_limpiar: (i, { q, p }) => limpiar(q, i, p),
   ia_verificar: (_, { q }) => verificar(q),
   zip_log: async (i, { q, p }) => { await log(q, 'pacs_zip', `ZIP de ${Number(i.n) || 0} informe(s) PACS descargado`, p); return { ok: true }; },
