@@ -6,6 +6,7 @@ import { disenoImagenes, piePieza, zonasDiseno } from '../../evaluaciones/pdf/di
 import { h, nl } from '../../evaluaciones/pdf/piezas';
 import { htmlPdf, tieneTexto } from './htmlPdf';
 import { CSS_MAPA, piezaMapa } from './mapa';
+import { CSS_ADENDA, piezasAdendas } from './adenda';
 import { membreteLogo } from '@/lib/logoDoc';
 
 /**
@@ -34,7 +35,8 @@ const CSS = `body { font-size:9.5pt; line-height:1.5; }
 .txt sup, .txt sub { font-size:66%; } .conclu { font-size:10pt; font-weight:bold; color:#0f172a; } .vacio { color:#94a3b8; font-style:italic; }
 .px-firma { width:100%; border-top:1.5px solid ${C}; margin-top:15mm; break-inside:avoid; } .px-firma td { padding:4px; vertical-align:bottom; }
 .ev-ficha { margin-top:2mm; } .ev-raya { background:linear-gradient(90deg,${LAB} 0%,#60a5fa 100%); margin:2.5mm 0; }
-${CSS_MAPA}`;
+${CSS_MAPA}
+${CSS_ADENDA}`;
 
 function membrete(d: DocPacs, est: [string, string] | null) {
   const c = d.ctx.centro, e = d.ctx.estudio, linea = [c.rnc && `RNC: ${h(c.rnc)}`, c.telefono && `Tel: ${h(c.telefono)}`, c.whatsapp && `WhatsApp: ${h(c.whatsapp)}`, c.email && h(c.email), c.web && h(c.web)].filter(Boolean).join(' &middot; ');
@@ -127,7 +129,8 @@ export function opcionesPacs(d: DocPacs, vacio: OpcionesDibujo['vacio'] = 'blanc
   const p = piezasPacs(d), f = p.f;
   return { datos: datosPacs(d), vacio, titulo: `Informe médico — ${d.ctx.estudio.numero}`,
     piezas: { membrete: p.membrete, titulo: p.titulo, estado: p.estado, paciente: p.paciente, indicacion: p.indicacion, texto: p.texto,
-      firmas: f ? `<table class="px-firma px-firma--dz"><tr><td style="width:53%;text-align:left">${f.firma}</td><td style="width:47%;text-align:center">${f.sellos}</td></tr></table>` : '',
+      // pacs-m2: las adendas van en la zona de firmas, debajo de la firma del informe (como en la hoja de siempre)
+      firmas: (f ? `<table class="px-firma px-firma--dz"><tr><td style="width:53%;text-align:left">${f.firma}</td><td style="width:47%;text-align:center">${f.sellos}</td></tr></table>` : '') + piezasAdendas(d.ctx).join(''),
       qr: f ? f.qr : '', pie: piePieza(...p.pie) },
     imagenes: { logo: d.ctx.centro.logo ?? undefined, firma: d.ctx.medico?.firma ?? undefined, sello: d.ctx.medico?.sello ?? undefined } };
 }
@@ -164,7 +167,7 @@ export function documentoPacs(d: DocPacs, diseno = d.imagen ? d.ctx.diseno_image
     return envolverDz(titulo, zonasDiseno(pl, opcionesImagenes(d, d.imagen, vacio)), d.previa ? 'VISTA PREVIA' : '', CSS + cssImagenes(d.imagen, o.alto, o.ancho));
   }
   const p = piezasPacs(d);
-  return envolver(titulo, [p.membrete, p.titulo, p.estado, p.paciente, p.indicacion, ...p.texto, p.firma].filter(Boolean).join('\n'), p.pie, p.marca, CSS);
+  return envolver(titulo, [p.membrete, p.titulo, p.estado, p.paciente, p.indicacion, ...p.texto, p.firma, ...piezasAdendas(x)].filter(Boolean).join('\n'), p.pie, p.marca, CSS);
 }
 
 /** Hoja de imágenes: horizontal si el collage es apaisado; la imagen ocupa lo que dejan membrete, ficha y pie. */

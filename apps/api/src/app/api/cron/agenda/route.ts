@@ -3,6 +3,7 @@ import { timingSafeEqual } from 'node:crypto';
 import { NextResponse } from 'next/server';
 import { env } from '@/lib/env';
 import { correrRecordatorios } from '@/modulos/agenda/avisos/programados';
+import { escalarCriticos } from '@/modulos/pacs/informe/criticoEscalar';
 import { resumenDiario } from '@/modulos/agenda/avisos/resumenDiario';
 import { recordatorioPacs } from '@/modulos/pacs/retencion/recordatorio';
 
@@ -22,7 +23,8 @@ export async function POST(req: Request) {
     const recordatorios = await correrRecordatorios();
     const resumen = await resumenDiario().catch((e: unknown) => ({ ok: false, msg: `Resumen diario: ${(e as Error).message}` }));
     const pacs = await recordatorioPacs().catch((e: unknown) => ({ ok: false, msg: `PACS: ${(e as Error).message}` }));
-    return NextResponse.json({ ...recordatorios, resumen, pacs }, { headers: { 'Cache-Control': 'no-store' } });
+    const criticos = await escalarCriticos().catch((e: unknown) => ({ ok: false, msg: `PACS críticos: ${(e as Error).message}` }));
+    return NextResponse.json({ ...recordatorios, resumen, pacs, criticos }, { headers: { 'Cache-Control': 'no-store' } });
   } catch (e) {
     console.error('[cron agenda]', resumenError(e));
     return NextResponse.json({ ok: false, error: 'Falló la tarea programada.' }, { status: 500 });

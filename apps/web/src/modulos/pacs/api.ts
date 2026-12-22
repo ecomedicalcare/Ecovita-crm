@@ -1,4 +1,4 @@
-import type { VersionPlantillaPacs, FrasePacs, GuardarFrasePacs, DatosPlantillasPacs, DatosInformePacs, FirmaMedicoEval, GuardarInformePacs, RespGuardarInformePacs, ActividadPacs, EstadisticasPacs, EstudioPacs, FiltrosPacs, LineaPacs, OpcionesPacs, PacienteBuscaPacs, PaginaPacs, PulsoPacs } from '@ecovita/shared';
+import type { AvisoCritico, ContactoCriticoPacs, GuardarAdenda, VersionPlantillaPacs, FrasePacs, GuardarFrasePacs, DatosPlantillasPacs, DatosInformePacs, FirmaMedicoEval, GuardarInformePacs, RespGuardarInformePacs, ActividadPacs, EstadisticasPacs, EstudioPacs, FiltrosPacs, LineaPacs, OpcionesPacs, PacienteBuscaPacs, PaginaPacs, PulsoPacs } from '@ecovita/shared';
 import { api } from '@/lib/api';
 import { invalidar } from '@/lib/consulta';
 
@@ -27,7 +27,12 @@ export const claveInforme = (id: number) => `${B}informe?id=${id}`;
 export const datosInforme = (k: string) => api<DatosInformePacs>(k, { cache: 'no-store' });
 /** Firma y sello del médico incrustados (la ruta nunca viaja al navegador). */
 export const firmaMedico = (id: number) => api<FirmaMedicoEval>(`${B}firma?id=${id}`);
-export const guardarInforme = (d: GuardarInformePacs) => api<RespGuardarInformePacs>(`${B}guardar_informe`, { method: 'POST', body: JSON.stringify(d) });
+/** pacs-m2: firmar un informe crítico abre un aviso pendiente; la campana (/api/marco) se refresca enseguida. */
+export const guardarInforme = async (d: GuardarInformePacs) => {
+  const r = await api<RespGuardarInformePacs>(`${B}guardar_informe`, { method: 'POST', body: JSON.stringify(d) });
+  if (d.finalizar && d.critico) invalidar('/api/marco');
+  return r;
+};
 export const CLAVE_PLANTILLAS = `${B}plantillas`;
 export const plantillas = () => api<DatosPlantillasPacs>(CLAVE_PLANTILLAS, { cache: 'no-store' });
 /** inf-3b: versiones de una plantilla y «Restaurar». */
@@ -51,7 +56,12 @@ export async function enviar<T = { ok: boolean; msg?: string }>(accion: string, 
   refrescar();
   return r;
 }
-export const refrescar = () => { for (const k of ['lista', 'pulso', 'historia', 'estudio', 'actividad', 'estadisticas', 'informe', 'plantillas', 'frases']) invalidar(`${B}${k}`); };
+// pacs-m2 · hallazgo crítico (F1) y adenda (F5). Avisar también refresca la campana (/api/marco).
+export const contactoCritico = (id: number) => api<ContactoCriticoPacs>(`${B}critico_contacto?id=${id}`, { cache: 'no-store' });
+export const avisarCritico = async (d: AvisoCritico) => { const r = await enviar<{ ok: boolean; msg: string }>('critico_avisar', d); invalidar('/api/marco'); return r; };
+export const correoCritico = (estudio_id: number, medico_id: number) => enviar<{ ok: boolean; msg: string }>('critico_correo', { estudio_id, medico_id });
+export const firmarAdenda = (d: GuardarAdenda) => enviar<{ ok: boolean; msg: string; id: number }>('adenda', d);
+export const refrescar = () => { for (const k of ['lista', 'pulso', 'historia', 'estudio', 'actividad', 'estadisticas', 'informe', 'plantillas', 'frases', 'critico_contacto']) invalidar(`${B}${k}`); };
 
 /**
  * Rutas de Ecognia y lo que todavía vive en el CRM mientras se migran las rondas siguientes:

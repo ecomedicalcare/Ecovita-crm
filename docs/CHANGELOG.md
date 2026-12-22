@@ -4,6 +4,12 @@
 > en GitHub). Empieza el 13-dic-2026; lo anterior está en `docs/traspaso.md` §6 y en el historial de git.
 
 ## 22-dic-2026
+- Nuevo: hallazgo crítico con aviso registrado (pacs-m2). En el informe se marca «Hallazgo crítico» con una línea; al
+  firmar, el estudio abre «Avisar hallazgo crítico» (llamar, WhatsApp o correo al médico del directorio) y se registra a
+  quién se avisó, por qué medio y cuándo. Hasta entonces sale en la campana, en la bandeja («Críticos sin avisar») y,
+  a los 60 minutos, se avisa por correo al administrador. Todo queda en la bitácora.
+- Nuevo: adenda firmada aparte (pacs-m2). Con el informe firmado, «Agregar adenda» suma una nota que el médico firma; sale
+  debajo del informe en el PDF con su fecha y su firma, sin cambiar el informe. La página del QR la menciona (sin el texto).
 - Nuevo: paletas en el diseño de la hoja (pl-pacs3). El estilo de una pieza se guarda con nombre y sirve en todas las
   hojas del centro («Aplicar a esta pieza»). También se copia el estilo de otra pieza y se quitan todos los estilos de
   una vez.

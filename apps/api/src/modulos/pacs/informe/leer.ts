@@ -15,11 +15,12 @@ const FH = (c: string) => `to_char(${c}, 'YYYY-MM-DD HH24:MI:SS')`;
 
 export async function leerInforme(estudioId: number): Promise<InformePacs | null> {
   const r = await uno<F>(`SELECT id::int, estado_informe AS e, coalesce(version, 1)::int AS v, medico_firmante_id::int AS fid, plantilla_id::int AS pid,
-      ${FH('firmado_en')} AS f, ${FH('coalesce(actualizado_en, creado_en)')} AS a, to_char(coalesce(actualizado_en, creado_en), 'YYYY-MM-DD HH24:MI:SS.US') AS b, ${TXT()}
+      ${FH('firmado_en')} AS f, ${FH('coalesce(actualizado_en, creado_en)')} AS a, to_char(coalesce(actualizado_en, creado_en), 'YYYY-MM-DD HH24:MI:SS.US') AS b,
+      coalesce(critico, false) AS crit, coalesce(critico_texto, '') AS ctx, ${TXT()}
     FROM pacs.informes WHERE estudio_id = :e AND deleted_at IS NULL ORDER BY id DESC LIMIT 1`, { e: estudioId });
   if (!r) return null;
   return { id: Number(r.id), estado: (s(r.e) || 'borrador') as EstadoInformePacs, version: Number(r.v) || 1, firmante_id: r.fid ? Number(r.fid) : null,
-    plantilla_id: r.pid ? Number(r.pid) : null, firmado: (r.f as string) ?? null, actualizado: (r.a as string) ?? null, base: s(r.b), ...textos(r) };
+    plantilla_id: r.pid ? Number(r.pid) : null, firmado: (r.f as string) ?? null, actualizado: (r.a as string) ?? null, base: s(r.b), critico: !!r.crit, critico_texto: s(r.ctx), ...textos(r) };
 }
 
 export async function versionesInforme(estudioId: number): Promise<VersionInformePacs[]> {

@@ -20,6 +20,8 @@ export interface PdfCtxPacs {
   qr: string | null;
   /** map-2b: el mapa vascular vigente del estudio (su dibujo y su tabla van en la hoja, después de los hallazgos). */
   mapa?: { datos: import('./mapa-datos.js').DatosMapa } | null;
+  /** pacs-m2 · F5: adendas firmadas de la versión vigente (salen debajo del informe, cada una con su fecha y su firma). */
+  adendas?: { texto: string; firmado: string; medico: { titulo: string; nombre: string; exequatur: string; firma: string | null } | null }[];
   /** doc-4a: diseño de bloques del encabezado y el pie (null: la hoja de siempre). */
   diseno?: PlantillaDoc | null;
   /** pl-pacs2: diseño de la hoja de imágenes (null: la de siempre). */
@@ -40,6 +42,8 @@ export interface ValidarPacs {
   firmado: string | null; vence: string | null; dias_restantes: number | null; pct_vigencia: number; version: number;
   paciente: { nombre: string; doc_label: string; doc: string };
   medico: { nombre: string; especialidad: string; exequatur: string; cmd: string; firma: string | null; sello: string | null };
+  /** pacs-m2 · F5: adendas firmadas de esta versión (solo fecha y médico; el texto va en el PDF). */
+  adendas?: { firmado: string; medico: string }[];
   imagenes: { id: number; nombre: string; collage: boolean }[]; n_imagenes: number; imagenes_expiran: string | null; imagenes_vencidas: boolean;
   /** logo: ruta del logo blanco del centro (se muestra con urlCrm). */
   centro: { nombre: string; slogan: string; logo: string | null; rnc: string; telefono: string; whatsapp: string; email: string; web: string; direccion: string };

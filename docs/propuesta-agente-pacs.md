@@ -150,7 +150,8 @@ ID: así nadie lo teclea y no se mezclan pacientes.
 ## 6. Decisiones (aprobadas por Carlos el 17-dic-2026, con lo recomendado)
 - **A1 · Crear el agente y la skill** (pacs-ag1). Recomendado: sí; solo lee y mide.
 - **A2 · Hallazgo crítico (F1):** quién recibe el aviso (el médico que pidió el estudio, recomendado; o recepción), por
-  qué canal (campana + correo + WhatsApp) y en cuánto tiempo hay que confirmarlo.
+  qué canal (campana + correo + WhatsApp) y en cuánto tiempo hay que confirmarlo. **Resuelto en pacs-m2 (22-dic):** acuse
+  registrado y 60 min, luego correo al administrador (`docs/modulos/pacs.md` §«pacs-m2»).
 - **A3 · Lado y región (F2):** obligatorio solo en los estudios que lo necesitan (mamas, extremidades, riñones,
   tiroides…), recomendado; u obligatorio en todos.
 - **A4 · Adenda (F5):** mantener solo la corrección por versión, o agregar la adenda después de entregado (recomendado).

@@ -44,6 +44,7 @@ export function FiltrosPacsUI({ f, op, q, setQ, poner, quitar }: { f: FiltrosPac
           })}
         </div>
         <span title="Solo estudios urgentes"><Interruptor checked={f.urgente} onChange={(e) => poner({ urgente: e.target.checked })} etiqueta="Urgentes" /></span>
+        <span title="Solo hallazgos críticos firmados que todavía no se han avisado al médico"><Interruptor checked={!!f.critico} onChange={(e) => poner({ critico: e.target.checked })} etiqueta="Críticos sin avisar" /></span>
         <Boton variante={masN ? 'soft' : 'ghost'} icono="sliders-horizontal" aria-expanded={abierto} aria-controls="pxFilMas" onClick={() => setAbierto(!abierto)}
           title={abierto ? 'Ocultar filtros' : 'Más filtros: radiólogo, vigencia y fechas'}>
           Filtros{masN > 0 && <span className="ml-2 inline-grid h-4 min-w-4 place-items-center rounded-full bg-primary bg-degradado px-1 text-2xs font-bold text-primary-foreground">{masN}</span>}
