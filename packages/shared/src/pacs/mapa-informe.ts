@@ -154,7 +154,7 @@ export function filasMapa(d: DatosMapa): FilaMapa[] {
     if (h.ir != null) p.push(`IR ${num(h.ir)}`);
     if (h.flujo && h.flujo !== 'anterogrado' && s) p[0] = `Flujo ${flujoDe(s, h.flujo)}`;
     // la propuesta solo suma cuando gradúa (estenosis); en el reflujo y la perforante repetiría la medida
-    const grado = h.grado?.trim() || (prop && prop.grado !== 'normal' && h.estado !== 'reflujo' && !s?.multiple ? prop.texto : '');
+    const grado = h.grado?.trim() || (prop && prop.grado !== 'normal' && (h.estado !== 'reflujo' || s?.abd === 'gonadal') && !s?.multiple ? prop.texto : '');
     if (grado && grado.toLowerCase().startsWith(p[0]!.toLowerCase())) p[0] = grado;
     else if (grado && !p[0]!.toLowerCase().startsWith(grado.toLowerCase())) p.push(grado);
     return { lado: h.lado === 'U' ? '' : h.lado, segmento: s?.t ?? h.seg, hallazgo: p.join(' · ') };

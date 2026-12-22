@@ -539,6 +539,19 @@ Pestañas `PestanasGoo`, tabla `.ck-lista` + `.ck-filas`, pulso `ck-pulse`, moda
   versión siguiente con su motivo.
 - Pruebas: `pacs-mapa-informe.test.ts` (4) y `e2e/flujos/35-pacs-mapa-mi.spec.ts`.
 
+## map-5 · Abdomen y cierre del mapa (22-dic-2026)
+- Decisiones de Carlos: criterios de las guías vigentes y paso propio «Diámetros».
+- Diámetros (`datos.diam`, cm, AP y transverso; se usa el mayor): aorta proximal, media y distal (ectasia 2,5–2,9 cm,
+  aneurisma ≥ 3,0 cm, SVS 2018) e ilíacas comunes (aneurisma ≥ 1,85 cm). Etapa `ab-dia`, paso único después de las ilíacas.
+- Renal (`abd: 'renal'`): ≥ 60 % con VPS > 200 cm/s y cociente renal/aorta > 3,5 (`vps_ao`); IR intrarrenal > 0,80 (`ir`).
+  Mesentéricas (Moneta): tronco celíaco VPS ≥ 200, mesentérica superior VPS ≥ 275 → ≥ 70 %.
+- Porta: sugiere hipertensión portal con calibre > 13 mm, velocidad < 16 cm/s o flujo hepatófugo (`flujo_alterado` ahora
+  también en venoso, solo en vasos con `flujo`); el sentido se dice hepatópeto/hepatófugo. Hepáticas piden la onda.
+  Gonadal: ≥ 6 mm con reflujo sugiere congestión pélvica.
+- Navegación del abdomen: un botón por etapa (avance de todos sus lados) y el lado (Únicos, Derecho, Izquierdo) en la
+  tarjeta. Dibujo con trazos propios por lado (`trazosPor`) y órganos de fondo; la tabla de la hoja dice el lado.
+- Shared `pacs/mapa-abdomen.ts`; pantalla `mapa/Diametros.tsx` y `dibujo-ab.ts`. Pruebas `pacs-mapa-abdomen.test.ts` y e2e 39.
+
 ## map-4 · Miembros superiores y mapeo para fístula (22-dic-2026)
 - Decisiones de Carlos: paso propio «Fístula» por lado y criterios KDOQI 2019.
 - «Empezar» ofrece «Mapeo para fístula de hemodiálisis» en miembros superiores (marcado si el servicio lo dice);

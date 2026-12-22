@@ -4,6 +4,9 @@
 > en GitHub). Empieza el 13-dic-2026; lo anterior está en `docs/traspaso.md` §6 y en el historial de git.
 
 ## 22-dic-2026
+- Nuevo: mapa vascular del abdomen (map-5). Aorta y ramas, renales, ilíacas, un paso «Diámetros» que propone ectasia o
+  aneurisma (SVS 2018), portal y hepáticas, cava y pélvico; propone la estenosis renal (VPS y cociente), la de las
+  mesentéricas (Moneta), la hipertensión portal y la congestión pélvica. Pasa al informe y sale en la hoja impresa.
 - Nuevo: mapa vascular de miembros superiores con el mapeo para fístula de hemodiálisis (map-4). Cada lado mide
   cefálica, basílica, radial y braquial; el sistema dice qué punto cumple (KDOQI 2019) y propone el acceso. Pasa al
   informe y sale en la hoja impresa con su tabla.

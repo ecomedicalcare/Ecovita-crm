@@ -59,7 +59,7 @@ function muestra(t: TipoMarca) {
 export function piezaMapa(d: DatosMapa): string | null {
   if (!FIGURAS[d.region]) return null; // las regiones que aún no se dibujan salen solo en el texto
   const filas = filasMapa(d), tipos = [...new Set(d.hallazgos.map(tipoMarca).filter((t): t is TipoMarca => !!t))];
-  const lado = (l: string) => (l ? (regionMapa(d.region)?.porLado ? l : '') : '');
+  const lado = (l: string) => l; // map-5: también en el abdomen (renal, ilíacas, gonadal) se dice el lado
   const tabla = filas.length
     ? `<table class="px-mapa-t"><tr><th>Lado</th><th>Segmento</th><th>Hallazgo</th></tr>${filas.map((f) => `<tr><td>${h(lado(f.lado))}</td><td>${h(f.segmento)}</td><td>${h(f.hallazgo)}</td></tr>`).join('')}</table>`
     : '<p class="vacio">Sin hallazgos marcados: todos los segmentos se informan como normales.</p>';
