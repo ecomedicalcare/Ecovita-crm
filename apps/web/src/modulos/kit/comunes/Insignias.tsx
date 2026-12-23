@@ -1,7 +1,7 @@
-import { BotonMas, CajaIcono, Contador, Insignia } from '@/components/ecognia/Insignias';
+import { BotonMas, CajaIcono, Conteo, Insignia } from '@/components/ecognia/Insignias';
 import { Bloque, Fila } from '../primitivas/Bloque';
 
-/** Insignia, Contador, CajaIcono y BotonMas con todos sus tonos. */
+/** Insignia, Conteo, CajaIcono y BotonMas con todos sus tonos. */
 export function Insignias() {
   return (
     <>
@@ -33,14 +33,14 @@ export function Insignias() {
       />
       <Bloque
         origen="components/ecognia"
-        titulo="Contador, caja de ícono y «+N»"
-        nota="Contador neutro, de alerta o de lo elegido. Caja de ícono gris o semántica en 3 tamaños. «+N» para lo que no cabe."
+        titulo="Conteo, caja de ícono y «+N»"
+        nota="Conteo neutro, de alerta o de lo elegido. Caja de ícono gris o semántica en 3 tamaños. «+N» para lo que no cabe."
         nueva={
           <>
             <Fila>
-              <Contador>3</Contador>
-              <Contador tono="peligro">12</Contador>
-              <Contador tono="acento">99+</Contador>
+              <Conteo>3</Conteo>
+              <Conteo tono="peligro">12</Conteo>
+              <Conteo tono="acento">99+</Conteo>
             </Fila>
             <Fila>
               <CajaIcono icono="calendar" tamano="sm" />

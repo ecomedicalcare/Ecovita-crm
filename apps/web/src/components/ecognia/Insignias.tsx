@@ -7,7 +7,7 @@ import { APAGADO, FOCO, PUNTO, SUAVE, TEXTO, type Tono } from './tonos';
  * Insignias del kit (criterios de homogeneidad §4): una sola pieza por papel.
  * - `Insignia` (ui-3 D2, Carlos 11-dic-2026): pastilla de estado, origen o etiqueta. Fondo del tono al 10 % y letra del
  *   tono; el punto solo si el estado es en vivo (`punto`).
- * - `Contador`: número pequeño (pestaña, filtro, campana).
+ * - `Conteo`: número pequeño (no confundir con `Contador` del kit, el número animado) (pestaña, filtro, campana).
  * - `CajaIcono`: el ícono dentro de su caja (indicadores, avisos, encabezados de sección).
  * - `BotonMas`: «+N», lo que no cabe; abre el resto.
  */
@@ -50,7 +50,7 @@ export function Insignia({
   );
 }
 
-export function Contador({
+export function Conteo({
   tono = 'neutro',
   className,
   children,
