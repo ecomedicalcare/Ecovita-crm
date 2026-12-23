@@ -30,7 +30,14 @@ Equipo ──DICOM 4242──▶ Orthanc (guarda el original) ──▶ puente.m
    clave y la guarda en su volumen (`puente-estado`).
 4. En Ecognia la tarjeta del puente debe pasar a **En línea** en menos de un minuto.
 
-En Linux: `cp ejemplo.env .env`, llénalo y `docker compose up -d`.
+## Instalar (Mac o Linux)
+Docker Desktop para Mac (Apple Silicon o Intel) encendido, la Mac sin reposo automático y, en Terminal dentro de esta
+carpeta, `bash instalar.sh`: hace las mismas preguntas que el de Windows. Con el firewall de la Mac activado, se permite
+a Docker «aceptar conexiones entrantes».
+
+**Guía paso a paso en Ecognia:** PACS › Guía del puente (`/pacs/guia-puente`), para Windows y Mac, con el estado del
+puente en vivo y el botón «Descargar el instalador» (`/descargas/puente-pacs.zip`, lo arma `tools/empacar-puente.mjs` en
+el build de la web).
 
 ## Configurar cualquier equipo
 En el menú de red o DICOM del equipo se agregan dos servidores, los dos con la **IP del mini PC**, **puerto 4242** y
