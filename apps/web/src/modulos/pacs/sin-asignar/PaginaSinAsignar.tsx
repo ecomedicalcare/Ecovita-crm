@@ -6,6 +6,7 @@ import { useConsulta } from '@/lib/consulta';
 import { Migas } from '../comun/Bloques';
 import * as api from '../api';
 import { ModalAsignar } from './ModalAsignar';
+import { Miniatura } from './Miniatura';
 
 /**
  * pacs-d3 · «Imágenes sin asignar» (Carlos 22-dic-2026, con el ejemplo de otro sistema): lo que llegó de los equipos y no
@@ -39,7 +40,7 @@ function Grupo({ g, asignar }: { g: GrupoSinAsignar; asignar: () => void }) {
         </div>
       </div>
       <div className="flex flex-wrap gap-2">
-        {g.miniaturas.map((id) => <img key={id} src={api.urlSinAsignar(id)} alt="" loading="lazy" className="h-24 w-32 rounded-md border border-border bg-muted object-cover" />)}
+        {g.miniaturas.map((id) => <Miniatura key={id} id={id} />)}
         {g.imagenes > g.miniaturas.length && <span className="grid h-24 w-32 place-items-center rounded-md border border-border text-sm text-muted-foreground">+{nf(g.imagenes - g.miniaturas.length)}</span>}
       </div>
     </article>
