@@ -66,6 +66,10 @@ activarlas. Si el equipo no tiene Worklist, se teclea el número del estudio en 
 - *Local Setting*: Station Name `US_Station`, **AE Title `AE`** (genérico: conviene `SONOE2`), puerto 104. Compresión 2D
   Ninguna, clips JPEG sin pérdida y *Send at end of exam* encendido: así están bien.
 - En *Report* no aparece el envío de medidas en SR: si el equipo no lo manda, las medidas no llegan y se escriben a mano.
+- **Piloto 23-dic:** el puente quedó en la laptop de recepción (10.0.0.5, Wi-Fi); Kontab está en otra PC (10.0.0.7), así
+  que se usa el 4242. El E2 tiene IP fija 10.0.0.50 por cable (sin tarjeta Wi-Fi). Verify falló hasta permitir en el
+  firewall a `com.docker.backend.exe` y `wslrelay.exe` (el instalador ya lo hace) y poner la red como **Privada**. El
+  **Ping** del E2 a la laptop siempre falla (Windows no responde pings): lo que vale es **Verify**.
 - **Mismo mini PC que Kontab:** si el puente de Ecognia va en la misma PC (10.0.0.7), Kontab ya usa el 4242: el
   instalador lo detecta y usa el **4243**. En el E2 los servidores de Ecognia van con ese puerto.
 
