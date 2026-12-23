@@ -78,6 +78,10 @@ jobs:
       - name: Base de prueba (migraciones + semilla ficticia)
         run: npm run e2e:base
 
+      # lim-2 (23-dic-2026): toda tabla nueva tiene que estar en tools/limpiar/tablas.mjs, o el vaciado del corte se niega
+      - name: Vaciado del corte (solo el plan, cada tabla clasificada)
+        run: source e2e/entorno.sh && node tools/limpiar-datos.mjs > /dev/null
+
       - name: Flujos críticos de punta a punta (Playwright)
         env:
           NEXT_TELEMETRY_DISABLED: 1
