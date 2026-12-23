@@ -611,3 +611,21 @@ Esta ficha es la lista de lo que Carlos aprobó; nada de ella puede faltar al ce
 2. ~~Cifras a la derecha en `Celda` y la cabecera~~: hecho en ui-3 (`num`).
 3. Fila de `Filas` en el celular más compacta (Valor y Desde en dos columnas).
 4. ~~Nómina con la plantilla completa~~: hecho en nom-1.
+
+## Parte B · M0 · Línea base (23-dic-2026, `docs/plan-ui-por-modulo.md`)
+
+Medido en local con datos ficticios (8 empleados, 7 con salario), pantalla Empleados:
+
+| Medida | Valor |
+|---|---|
+| Hojas CSS propias · `style={{}}` | 0 · 0 |
+| Clases `ck-*` en los TSX (89 archivos) | 764 (`ck-fila` 183, `ck-input` 128, `ck-tag*` 184, `ck-apilado` 77, `ck-select` 75, `ck-lista` 41, `ck-card` 31) |
+| `auditar-kit` | 91 % (⚠ Listas: 2 `<table>` propias en la vista previa) |
+| Capturas 390 y 1440, claro y oscuro | sin página más ancha, saltos 0,001–0,003, sin errores de consola ni peticiones fallidas |
+| `medir.cjs` (perfil modesto) | esqueleto 2 840 ms · título 2 985 · listo 3 422 · 589 KB (2.ª 106) · cambio 416 ms · 0 saltos · 38 fps |
+
+Lo que se ve y se propone para M1 (se le muestra a Carlos antes de tocarlo):
+1. En el celular, los filtros cortan su texto («Todos los tipo», «Todos los departan»). Cada filtro debe ir a todo el ancho o en dos columnas sin cortes.
+2. «Tamaño de la empresa: Sin confirmar» ocupa una tarjeta de cifra con letra grande sin ser una cifra. Puede pasar a un `Aviso` con su acción o a una insignia en la cabecera.
+3. En la tabla, el código del empleado va en una pastilla bajo el nombre y aprieta la fila (dos líneas en 36 px). Puede ir en gris pequeño junto al nombre, con la fila de 48 px en táctil.
+4. Las 764 clases `ck-*` pasan a las piezas de la Parte A (`Tabla`, `Campo`, `Seleccion`, `Insignia`) y a Tailwind con tokens, sin cambiar la vista (el puente ya las iguala).

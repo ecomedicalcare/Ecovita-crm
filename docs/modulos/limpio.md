@@ -77,9 +77,9 @@ el default de la derecha hasta que Carlos diga otra cosa:
 | V7 | Secuencias NCF, bloques del POS y numeración | **No se reinician**: un NCF nunca se repite ante la DGII |
 | V8 | Bitácora (`sistema.auditoria`) | **Se borra**; el vaciado queda como primer registro |
 | V9 | Fotos de pacientes subidas en Ecognia antes del corte | **Se borran** con la carpeta `pacientes/` (sigue D1c) |
-| V10 | Nómina, Honorarios y Ponche (23-dic) | **Se borran** las nóminas, recibos, liquidaciones, préstamos, declaraciones, marcas de ponche y honorarios calculados; **se quedan** empleados, turnos y su asignación, conceptos, relojes y dispositivos, ajustes del ponche y acuerdos y reglas de honorarios |
-| V11 | Equipos de PACS (23-dic) | **Se quedan** el puente, los equipos, las frases, las versiones de plantillas y «Lo que recuerdo» del asistente (no guarda pacientes); **se borran** la bandeja sin asignar, eventos, códigos de vinculación, medidas, mapas, adendas, críticos y mediciones de IA |
-| V12 | Documentos (23-dic) | **Se quedan** los diseños de hoja y las paletas; **se borran** las visitas del portal, los consentimientos de cita y los registros de validación del QR |
+| V10 | Nómina, Honorarios y Ponche (23-dic, **aprobado por Carlos**) | **Se borran** las nóminas, recibos, liquidaciones, préstamos, declaraciones, marcas de ponche y honorarios calculados; **se quedan** empleados, turnos y su asignación, conceptos, relojes y dispositivos, ajustes del ponche y acuerdos y reglas de honorarios |
+| V11 | Equipos de PACS (23-dic, **aprobado por Carlos**) | **Se quedan** el puente, los equipos, las frases, las versiones de plantillas y «Lo que recuerdo» del asistente (no guarda pacientes); **se borran** la bandeja sin asignar, eventos, códigos de vinculación, medidas, mapas, adendas, críticos y mediciones de IA |
+| V12 | Documentos (23-dic, **aprobado por Carlos**) | **Se quedan** los diseños de hoja y las paletas; **se borran** las visitas del portal, los consentimientos de cita y los registros de validación del QR |
 
 ### 4c. El 30 de diciembre, paso a paso (lim-2)
 
