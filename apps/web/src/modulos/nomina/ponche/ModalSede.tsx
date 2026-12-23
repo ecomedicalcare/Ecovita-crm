@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { sedePoncheSchema, type SedePonche } from '@ecovita/shared';
-import { Boton, Modal, toast } from '@/kit';
-import { Campo } from '../ficha/FormDatos';
+import { Boton, Campo, CampoControl, Modal, toast } from '@/kit';
+
 import { APOYO, CAMPOS } from '../clases';
 import { guardarSede } from './api';
 
@@ -37,9 +37,9 @@ export function ModalSede({ s, onCerrar }: { s: SedePonche | null; onCerrar: () 
         <p className={APOYO}>Desde el teléfono solo se podrá marcar dentro de este radio alrededor de la sede.</p>
         <Boton icono="map-pin" ocupado={buscando} className="self-start" onClick={aqui}>Usar mi ubicación</Boton>
         <div className={CAMPOS}>
-          <Campo etiqueta="Latitud *"><input className="ck-input tabular-nums" inputMode="decimal" value={f.lat} onChange={(e) => setF({ ...f, lat: e.target.value })} placeholder="18.486100" /></Campo>
-          <Campo etiqueta="Longitud *"><input className="ck-input tabular-nums" inputMode="decimal" value={f.lng} onChange={(e) => setF({ ...f, lng: e.target.value })} placeholder="-69.931200" /></Campo>
-          <Campo etiqueta="Radio (metros)"><input className="ck-input tabular-nums" type="number" min={50} max={1000} step={10} value={f.radio} onChange={(e) => setF({ ...f, radio: e.target.value })} /></Campo>
+          <CampoControl etiqueta="Latitud *"><Campo claseEntrada="tabular-nums" inputMode="decimal" value={f.lat} onChange={(e) => setF({ ...f, lat: e.target.value })} placeholder="18.486100" /></CampoControl>
+          <CampoControl etiqueta="Longitud *"><Campo claseEntrada="tabular-nums" inputMode="decimal" value={f.lng} onChange={(e) => setF({ ...f, lng: e.target.value })} placeholder="-69.931200" /></CampoControl>
+          <CampoControl etiqueta="Radio (metros)"><Campo claseEntrada="tabular-nums" type="number" min={50} max={1000} step={10} value={f.radio} onChange={(e) => setF({ ...f, radio: e.target.value })} /></CampoControl>
         </div>
       </form>
     </Modal>

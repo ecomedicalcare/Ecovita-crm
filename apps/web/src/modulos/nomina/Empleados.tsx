@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { TIPOS_EMPLEADO, nombreDe, type EmpleadoNomFila, type FiltrosEmpleadosNom, type TipoEmpleado } from '@ecovita/shared';
-import { Boton, BotonIcono, Celda, Tabla, Icono, Paginacion, Vacio, abrirMenu, confirmar, iniciales, money, toast } from '@/kit';
+import { BarraLista, Boton, BotonIcono, Buscador, Celda, CeldaAcciones, CeldaPrincipal, Fila, Lista, Paginacion, Seleccion, Tabla, Vacio, abrirMenu, confirmar, iniciales, money, toast } from '@/kit';
+import { Insignia } from '@/components/ecognia/Insignias';
 import { useConsulta } from '@/lib/consulta';
 import { CLAVE_ESTRUCTURA, claveEmpleados, eliminarEmpleado, empleados, estructura, reactivar } from './api';
 import { INICIALES } from './clases';
@@ -12,6 +13,9 @@ import { dia } from './textos';
  */
 // D5 (nom-9): la columna del salario solo para quien calcula o aprueba
 const COLS = 'minmax(14rem, 2fr) minmax(10rem, 1.2fr) minmax(8rem, .9fr) minmax(7rem, .7fr) minmax(8rem, .8fr) 5.5rem';
+/** Filtros: «Todos» va como valor propio porque la lista no admite el valor vacío; en el celular, a todo el ancho. */
+const TODOS = '_todos';
+const FILTRO = 'sm:w-auto sm:min-w-40';
 const COLS_SIN = 'minmax(14rem, 2fr) minmax(10rem, 1.2fr) minmax(8rem, .9fr) minmax(7rem, .7fr) 5.5rem';
 
 export function Empleados({ f, poner, editar, detalle, abrir, nuevo, importar, darBaja }: {
@@ -33,22 +37,20 @@ export function Empleados({ f, poner, editar, detalle, abrir, nuevo, importar, d
   };
   const hay = !!(f.q || f.tipo || f.dep);
   return (
-    <section className="ck-card ck-lista">
-      <div className="ck-lista__tools" role="search">
-        <label className="ck-search min-w-0 flex-1 basis-56"><Icono n="search" />
-          <input type="search" className="ck-input" placeholder="Nombre, cédula o código…" value={q} onChange={(x) => setQ(x.target.value)}
-            aria-label="Buscar empleado" autoComplete="off" /></label>
-        <select className="ck-select min-w-0 max-xs:w-full" aria-label="Estado" value={f.estado} onChange={(x) => poner({ estado: x.target.value as FiltrosEmpleadosNom['estado'] })}>
-          <option value="activo">Activos</option><option value="baja">Salieron</option><option value="">Todos</option></select>
-        <select className="ck-select min-w-0 max-xs:w-full" aria-label="Tipo de empleado" value={f.tipo} onChange={(x) => poner({ tipo: x.target.value as TipoEmpleado | '' })}>
-          <option value="">Todos los tipos</option>{TIPOS_EMPLEADO.map(([k, n]) => <option key={k} value={k}>{n}</option>)}</select>
-        <select className="ck-select min-w-0 max-xs:w-full" aria-label="Departamento" value={f.dep} onChange={(x) => poner({ dep: x.target.value })}>
-          <option value="">Todos los departamentos</option>{est?.departamentos.map((d) => <option key={d.id} value={d.id}>{d.nombre}</option>)}</select>
+    <Lista>
+      <BarraLista>
+        <Buscador valor={q} onCambiar={setQ} placeholder="Nombre, cédula o código…" etiqueta="Buscar empleado" />
+        <Seleccion aria-label="Estado" className={FILTRO} valor={f.estado || TODOS} onCambiar={(v) => poner({ estado: (v === TODOS ? '' : v) as FiltrosEmpleadosNom['estado'] })}
+          opciones={[{ valor: 'activo', etiqueta: 'Activos' }, { valor: 'baja', etiqueta: 'Salieron' }, { valor: TODOS, etiqueta: 'Todos' }]} />
+        <Seleccion aria-label="Tipo de empleado" className={FILTRO} valor={f.tipo || TODOS} onCambiar={(v) => poner({ tipo: (v === TODOS ? '' : v) as TipoEmpleado | '' })}
+          opciones={[{ valor: TODOS, etiqueta: 'Todos los tipos' }, ...TIPOS_EMPLEADO.map(([k, n]) => ({ valor: k, etiqueta: n }))]} />
+        <Seleccion aria-label="Departamento" className={FILTRO} valor={f.dep || TODOS} onCambiar={(v) => poner({ dep: v === TODOS ? '' : v })}
+          opciones={[{ valor: TODOS, etiqueta: 'Todos los departamentos' }, ...(est?.departamentos ?? []).map((d) => ({ valor: String(d.id), etiqueta: d.nombre }))]} />
         {editar && <>
           <Boton icono="file-spreadsheet" onClick={importar}>Importar</Boton>
           <Boton variante="primary" icono="user-round-plus" onClick={nuevo}>Nuevo empleado</Boton>
         </>}
-      </div>
+      </BarraLista>
       {error && !l ? <Vacio error icono="wifi-off" titulo="No se pudieron cargar los empleados" detalle={String(error)} />
         : !l ? <div className="eco-esqueleto" aria-busy="true"><i /><i /><i /></div>
         : !l.filas.length ? <Vacio icono={hay ? 'search-x' : 'users-round'} titulo={hay ? 'Nadie con ese filtro' : f.estado === 'baja' ? 'Nadie ha salido' : 'Aún no hay empleados'}
@@ -57,29 +59,30 @@ export function Empleados({ f, poner, editar, detalle, abrir, nuevo, importar, d
         : <>
           <Tabla etiqueta="Empleados" cols={detalle ? COLS : COLS_SIN} cabeceras={['Empleado', 'Cargo y departamento', 'Tipo', 'Ingreso', ...(detalle ? [{ texto: 'Salario', num: true }] : [])]}>
             {l.filas.map((e) => (
-              <div key={e.id} role="row" className="ck-fila">
-                <div className="ck-fila__main ck-rec" role="cell"><span className={INICIALES}>{iniciales(e.nombre)}</span>
-                  <div className="ck-rec__t"><button type="button" className="ck-rec__name ck-link text-left" onClick={() => abrir(e.id)}>{e.nombre}</button>
-                    <span className="ck-rec__sub"><span className="ck-code">{e.codigo}</span>
-                      {e.socio && <span className="ck-tag">Socio</span>}
-                      {e.medico && <span className="ck-tag"><Icono n="stethoscope" /> Médico<span className="sr-only"> (enlazado con su ficha de médico)</span></span>}
-                      {e.estado === 'baja' && <span className="ck-tag ck-tag--danger">Salió el {dia(e.salida!)}</span>}</span></div></div>
+              <Fila key={e.id}>
+                {/* M1 (Carlos, 23-dic-2026): el código va en gris junto al nombre, no en una pastilla debajo */}
+                <CeldaPrincipal inicio={<span className={INICIALES}>{iniciales(e.nombre)}</span>} nombre={e.nombre} onAbrir={() => abrir(e.id)}
+                  junto={<span className="text-xs text-muted-foreground tabular-nums">{e.codigo}</span>}
+                  detalle={e.socio || e.medico || e.estado === 'baja' ? <span className="flex flex-wrap gap-1">
+                    {e.socio && <Insignia>Socio</Insignia>}
+                    {e.medico && <Insignia icono="stethoscope">Médico<span className="sr-only"> (enlazado con su ficha de médico)</span></Insignia>}
+                    {e.estado === 'baja' && <Insignia tono="peligro">Salió el {dia(e.salida!)}</Insignia>}</span> : undefined} />
                 <Celda etiqueta="Cargo y departamento"><b className="font-semibold">{e.cargo || 'Sin cargo'}</b>{e.departamento && <small>{e.departamento}</small>}</Celda>
                 <Celda etiqueta="Tipo">{nombreDe(TIPOS_EMPLEADO, e.tipo)}</Celda>
                 <Celda etiqueta="Ingreso"><span className="tabular-nums">{dia(e.ingreso)}</span></Celda>
-                {detalle && <Celda etiqueta="Salario" num>{e.salario === null ? <span className="ck-tag ck-tag--warn">Sin salario</span> : <b className="tabular-nums">{money(e.salario)}</b>}</Celda>}
-                <div className="ck-fila__acts" role="cell">
+                {detalle && <Celda etiqueta="Salario" num>{e.salario === null ? <Insignia tono="aviso">Sin salario</Insignia> : <b className="tabular-nums">{money(e.salario)}</b>}</Celda>}
+                <CeldaAcciones>
                   <BotonIcono icono="id-card" etiqueta={`Ficha de ${e.nombre}`} onClick={() => abrir(e.id)} />
                   {editar && <BotonIcono icono="ellipsis-vertical" etiqueta="Más acciones" onClick={(x) => abrirMenu(x.currentTarget, [
                     e.estado === 'activo' ? { ico: 'user-x', txt: e.tipo === 'honorarios' ? 'Dar de baja' : 'Registrar salida', fn: () => darBaja(e) } : { ico: 'user-check', txt: 'Reingresar', fn: () => void volver(e) },
                     { ico: 'trash-2', txt: 'Eliminar (registro por error)', danger: true, fn: () => void quitar(e) },
                   ])} />}
-                </div>
-              </div>))}
+                </CeldaAcciones>
+              </Fila>))}
           </Tabla>
           {l.total > l.porPagina && <Paginacion pagina={f.p} paginas={Math.ceil(l.total / l.porPagina)} total={l.total} desde={(f.p - 1) * l.porPagina + 1}
             hasta={Math.min(f.p * l.porPagina, l.total)} onIr={(p) => poner({ p })} />}
         </>}
-    </section>
+    </Lista>
   );
 }

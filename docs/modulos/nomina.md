@@ -629,3 +629,11 @@ Lo que se ve y se propone para M1 (se le muestra a Carlos antes de tocarlo):
 2. «Tamaño de la empresa: Sin confirmar» ocupa una tarjeta de cifra con letra grande sin ser una cifra. Puede pasar a un `Aviso` con su acción o a una insignia en la cabecera.
 3. En la tabla, el código del empleado va en una pastilla bajo el nombre y aprieta la fila (dos líneas en 36 px). Puede ir en gris pequeño junto al nombre, con la fila de 48 px en táctil.
 4. Las 764 clases `ck-*` pasan a las piezas de la Parte A (`Tabla`, `Campo`, `Seleccion`, `Insignia`) y a Tailwind con tokens, sin cambiar la vista (el puente ya las iguala).
+
+## Parte B · M1 · parte 1 (23-dic-2026, Carlos: «Los cuatro como propongo»)
+
+- Filtros de Empleados con `Seleccion` y `BarraLista`: en el celular cada control ocupa el ancho y nada se corta.
+- «Tamaño de la empresa» deja de ser tarjeta de cifra: `AvisoCategoria` (aviso con «Confirmar») solo cuando falta confirmarla o va a cambiar. Quedan 3 cifras.
+- El código del empleado va en gris junto al nombre (`CeldaPrincipal junto`); Socio, Médico y «Salió el…» como `Insignia` debajo.
+- Piezas nuevas del kit para no escribir `ck-*` en los módulos: `Pagina`, `CabeceraPagina`, `Apilado` (`kit/Pagina.tsx`) y `Lista`, `BarraLista`, `Buscador`, `Fila`, `CeldaPrincipal`, `CeldaAcciones` (`kit/Lista.tsx`), con muestra en `/kit` › Piezas comunes. Por dentro usan las mismas clases (mismo aspecto); `tw-fin` las pasa a Tailwind.
+- Pantalla Empleados, cabecera y panel de Nómina pasados. Quedan 731 clases `ck-*` en las demás pestañas (parte 2 en adelante). Falta una pieza para el panel «Resumen» (`ck-pulse`), que usan varios módulos.

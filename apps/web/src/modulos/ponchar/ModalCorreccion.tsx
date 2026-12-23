@@ -1,7 +1,6 @@
 import { useState } from 'react';
 import { NOMBRE_MARCA, TIPOS_MARCA, ajusteSchema, type TipoMarca } from '@ecovita/shared';
-import { Boton, Modal, toast } from '@/kit';
-import { Campo } from '../nomina/ficha/FormDatos';
+import { Boton, CampoControl, Modal, toast } from '@/kit';
 import { APOYO, CAMPOS } from '../nomina/clases';
 import { pedirCorreccion } from './api';
 
@@ -27,14 +26,14 @@ export function ModalCorreccion({ abierto, onCerrar }: { abierto: boolean; onCer
       <form className="ck-apilado" noValidate onSubmit={(e) => { e.preventDefault(); void enviar(); }}>
         <p className={APOYO}>Para una marca que olvidaste o que no pudiste hacer. Tu marca original no se borra: la corrección queda aparte, con quién la aprobó.</p>
         <div className={CAMPOS}>
-          <Campo etiqueta="Marca">
+          <CampoControl etiqueta="Marca">
             <select className="ck-input" value={f.tipo} onChange={(e) => setF({ ...f, tipo: e.target.value as TipoMarca })}>
               {TIPOS_MARCA.map((t) => <option key={t} value={t}>{NOMBRE_MARCA[t]}</option>)}
             </select>
-          </Campo>
-          <Campo etiqueta="Fecha y hora reales *"><input className="ck-input tabular-nums" type="datetime-local" max={ahoraLocal()} value={f.hora} onChange={(e) => setF({ ...f, hora: e.target.value })} /></Campo>
+          </CampoControl>
+          <CampoControl etiqueta="Fecha y hora reales *"><input className="ck-input tabular-nums" type="datetime-local" max={ahoraLocal()} value={f.hora} onChange={(e) => setF({ ...f, hora: e.target.value })} /></CampoControl>
         </div>
-        <Campo etiqueta="Motivo *"><textarea className="ck-input" rows={3} maxLength={300} value={f.motivo} onChange={(e) => setF({ ...f, motivo: e.target.value })} placeholder="Se me olvidó marcar la salida" /></Campo>
+        <CampoControl etiqueta="Motivo *"><textarea className="ck-input" rows={3} maxLength={300} value={f.motivo} onChange={(e) => setF({ ...f, motivo: e.target.value })} placeholder="Se me olvidó marcar la salida" /></CampoControl>
       </form>
     </Modal>
   );

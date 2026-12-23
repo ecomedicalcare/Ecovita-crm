@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { Boton, Modal, PestanasGoo, Vacio } from '@/kit';
+import { Apilado, Boton, Modal, PestanasGoo, Vacio } from '@/kit';
 import { useConsulta } from '@/lib/consulta';
 import { claveFicha, ficha } from '../api';
 import { dia } from '../textos';
@@ -9,6 +9,7 @@ import { FORM_DATOS, FormDatos } from './FormDatos';
 import { PrestamosNovedades } from './PrestamosNovedades';
 import { Salarios } from './Salarios';
 import { Vacaciones } from './Vacaciones';
+import { Insignia } from '@/components/ecognia/Insignias';
 
 /**
  * Ficha del empleado (nom-1) en pestañas, como la ficha de Empresas: Datos, Salario, Familia y formación, Documentos y,
@@ -49,14 +50,14 @@ function Contenido({ id, sec, setSec, editar, detalle, setOcupado }: { id: numbe
   if (!f) return <div className="eco-esqueleto" aria-busy="true"><i /><i /><i /></div>;
   const d = f.datos;
   return (
-    <div className="ck-apilado">
+    <Apilado>
       <div className="flex min-w-0 flex-wrap items-baseline gap-2">
         <b className="text-lg">{d.nombres} {d.apellidos}</b>
         <span className="ck-code">{d.codigo}</span>
-        {d.estado === 'baja' && <span className="ck-tag ck-tag--danger">Salió el {dia(d.salida!)}{d.motivo_salida && `: ${d.motivo_salida}`}</span>}
-        {f.liquidacion && f.liquidacion.estado !== 'pagada' && <span className="ck-tag ck-tag--warn">Liquidación {f.liquidacion.estado === 'aprobada' ? 'aprobada, por pagar' : 'calculada, por aprobar'}</span>}
-        {f.usuario && <span className="ck-tag">Usuario: {f.usuario}</span>}
-        {f.medico && <span className="ck-tag">Médico: {f.medico}</span>}
+        {d.estado === 'baja' && <Insignia tono="peligro">Salió el {dia(d.salida!)}{d.motivo_salida && `: ${d.motivo_salida}`}</Insignia>}
+        {f.liquidacion && f.liquidacion.estado !== 'pagada' && <Insignia tono="aviso">Liquidación {f.liquidacion.estado === 'aprobada' ? 'aprobada, por pagar' : 'calculada, por aprobar'}</Insignia>}
+        {f.usuario && <Insignia>Usuario: {f.usuario}</Insignia>}
+        {f.medico && <Insignia>Médico: {f.medico}</Insignia>}
       </div>
       <PestanasGoo etiqueta="Secciones de la ficha" activa={sec} onCambiar={(v) => setSec(v as Seccion)}
         pestanas={SECCIONES.filter((s) => detalle || s.valor !== 'salario').map((s) => ({ ...s, contador: s.valor === 'documentos' ? f.documentos.length || undefined
@@ -67,6 +68,6 @@ function Contenido({ id, sec, setSec, editar, detalle, setOcupado }: { id: numbe
       {sec === 'documentos' && <Documentos f={f} editar={editar} />}
       {sec === 'prestamos' && <PrestamosNovedades empleado={id} />}
       {sec === 'vacaciones' && <Vacaciones empleado={id} />}
-    </div>
+    </Apilado>
   );
 }

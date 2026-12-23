@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Alternar } from '@/kit';
+import { Alternar, Apilado } from '@/kit';
 import { Cierre } from './Cierre';
 import { Horarios } from './Horarios';
 import { Hoy } from './Hoy';
@@ -12,12 +12,12 @@ const VISTAS = [{ valor: 'hoy', etiqueta: 'Hoy' }, { valor: 'marcas', etiqueta: 
 export function Ponche() {
   const [v, setV] = useState('hoy');
   return (
-    <div className="ck-apilado">
+    <Apilado>
       <Alternar className="self-start" etiqueta="Vista del ponche" opciones={VISTAS} valor={v} onCambiar={setV} />
       {v === 'hoy' && <Hoy />}
       {v === 'marcas' && <Marcas />}
       {v === 'cierre' && <Cierre />}
       {v === 'horarios' && <Horarios />}
-    </div>
+    </Apilado>
   );
 }

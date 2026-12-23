@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { parametroNuevoSchema, type ParametroNomina } from '@ecovita/shared';
-import { Boton, CampoControl, Modal } from '@/kit';
+import { Boton, Campo, CampoControl, Modal } from '@/kit';
 import { guardarParametro } from '../api';
 import { APOYO, CAMPOS } from '../clases';
 import { hacer } from '../novedades/comun';
@@ -37,10 +37,10 @@ export function ModalParametro({ abierto, vigentes, onCerrar }: { abierto: boole
           <CampoControl etiqueta="Parámetro *" ancho><select className="ck-select w-full" value={f.clave} onChange={(x) => pon({ clave: x.target.value })}>
             {opciones.map((o) => <option key={o.clave} value={o.clave}>{NOMBRES[o.clave] ?? o.clave}</option>)}</select></CampoControl>
           <CampoControl etiqueta={`Valor * ${elegido?.unidad === 'pct' ? '(%)' : elegido?.unidad === 'rd' ? '(RD$)' : ''}`.trim()}>
-            <input className="ck-input tabular-nums" type="number" inputMode="decimal" min={0} step="0.01" value={f.valor} onChange={(x) => pon({ valor: x.target.value })} /></CampoControl>
-          <CampoControl etiqueta="Rige desde *"><input className="ck-input" type="date" value={f.desde} onChange={(x) => pon({ desde: x.target.value })} /></CampoControl>
-          <CampoControl etiqueta="Fuente *" ancho><input className="ck-input" maxLength={300} placeholder="Resolución, factura de la TSS o enlace" value={f.fuente} onChange={(x) => pon({ fuente: x.target.value })} /></CampoControl>
-          <CampoControl etiqueta="Nota" ancho><input className="ck-input" maxLength={300} value={f.nota} onChange={(x) => pon({ nota: x.target.value })} /></CampoControl>
+            <Campo claseEntrada="tabular-nums" type="number" inputMode="decimal" min={0} step="0.01" value={f.valor} onChange={(x) => pon({ valor: x.target.value })} /></CampoControl>
+          <CampoControl etiqueta="Rige desde *"><Campo type="date" value={f.desde} onChange={(x) => pon({ desde: x.target.value })} /></CampoControl>
+          <CampoControl etiqueta="Fuente *" ancho><Campo maxLength={300} placeholder="Resolución, factura de la TSS o enlace" value={f.fuente} onChange={(x) => pon({ fuente: x.target.value })} /></CampoControl>
+          <CampoControl etiqueta="Nota" ancho><Campo maxLength={300} value={f.nota} onChange={(x) => pon({ nota: x.target.value })} /></CampoControl>
         </div>
         <p className={APOYO}>Queda como «Oficial». Las quincenas ya aprobadas no cambian; las que estén calculadas hay que recalcularlas.</p>
         {err && <p className="ck-tag ck-tag--danger m-0 self-start" role="alert">{err}</p>}

@@ -3,9 +3,9 @@ import {
   ALCANCES_HONORARIO, MODELOS_HONORARIO, NOMBRE_ALCANCE, NOMBRE_MODELO, NOMBRE_ROL, ROLES_HONORARIO, reglaHonorarioSchema,
   type AlcanceHonorario, type DatosHonorarios, type ModeloHonorario, type ReglaHonorarioFila, type RolHonorario,
 } from '@ecovita/shared';
-import { Boton, Modal, toast } from '@/kit';
+import { Boton, Campo, CampoControl, Modal, toast } from '@/kit';
 import { Casilla } from '@/components/ecognia/Chips';
-import { Campo } from '../ficha/FormDatos';
+
 import { APOYO, CAMPOS } from '../clases';
 import { guardarRegla } from './api';
 
@@ -46,22 +46,22 @@ export function ModalRegla({ abierta, d, onCerrar }: { abierta: ReglaAbierta | n
         <p className={APOYO}>{medico ? 'Gana sobre la tabla de la clínica para este médico.' : 'Se aplica a todos los médicos que no tengan una excepción.'} La base
           es lo cobrado sin ITBIS, con el descuento repartido.</p>
         <div className={CAMPOS}>
-          <Campo etiqueta="Se aplica a *"><select className="ck-select w-full" value={f.alcance} onChange={t('alcance')}>
-            {alcances.map((a) => <option key={a} value={a}>{a === 'todo' ? 'Todos los servicios' : NOMBRE_ALCANCE[a]}</option>)}</select></Campo>
-          {f.alcance === 'familia' && <Campo etiqueta="Familia *"><select className="ck-select w-full" value={f.categoria_id} onChange={t('categoria_id')}>
-            <option value="">Elige la familia</option>{d.familias.map((x) => <option key={x.id} value={x.id}>{x.nombre}</option>)}</select></Campo>}
-          {f.alcance === 'servicio' && <Campo etiqueta="Servicio *"><select className="ck-select w-full" value={f.item_id} onChange={t('item_id')}>
-            <option value="">Elige el servicio</option>{d.servicios.map((x) => <option key={x.id} value={x.id}>{x.nombre}</option>)}</select></Campo>}
-          {f.alcance === 'especialidad' && <Campo etiqueta="Especialidad *"><select className="ck-select w-full" value={f.especialidad_id} onChange={t('especialidad_id')}>
-            <option value="">Elige la especialidad</option>{d.especialidades.map((x) => <option key={x.id} value={x.id}>{x.nombre}</option>)}</select></Campo>}
-          <Campo etiqueta="Rol en el estudio" ayuda="Quien informa es quien firma el informe en PACS"><select className="ck-select w-full" value={f.rol} onChange={t('rol')}>
-            {ROLES_HONORARIO.map((r) => <option key={r} value={r}>{NOMBRE_ROL[r]}</option>)}</select></Campo>
-          <Campo etiqueta="Cómo se calcula"><select className="ck-select w-full" value={f.modelo} onChange={t('modelo')}>
-            {MODELOS_HONORARIO.map((m) => <option key={m} value={m}>{NOMBRE_MODELO[m]}</option>)}</select></Campo>
-          {f.modelo !== 'fijo' && <Campo etiqueta="Porcentaje *"><input className="ck-input tabular-nums" inputMode="decimal" value={f.porcentaje} onChange={t('porcentaje')} placeholder="40" /></Campo>}
-          {f.modelo !== 'porcentaje' && <Campo etiqueta="Monto fijo por estudio (RD$) *"><input className="ck-input tabular-nums" inputMode="decimal" value={f.fijo} onChange={t('fijo')} placeholder="300" /></Campo>}
-          <Campo etiqueta="Vigente desde *" ayuda={regla ? 'Otra fecha crea una versión nueva; la de antes queda en el historial' : undefined}>
-            <input type="date" className="ck-input" value={f.desde} onChange={t('desde')} /></Campo>
+          <CampoControl etiqueta="Se aplica a *"><select className="ck-select w-full" value={f.alcance} onChange={t('alcance')}>
+            {alcances.map((a) => <option key={a} value={a}>{a === 'todo' ? 'Todos los servicios' : NOMBRE_ALCANCE[a]}</option>)}</select></CampoControl>
+          {f.alcance === 'familia' && <CampoControl etiqueta="Familia *"><select className="ck-select w-full" value={f.categoria_id} onChange={t('categoria_id')}>
+            <option value="">Elige la familia</option>{d.familias.map((x) => <option key={x.id} value={x.id}>{x.nombre}</option>)}</select></CampoControl>}
+          {f.alcance === 'servicio' && <CampoControl etiqueta="Servicio *"><select className="ck-select w-full" value={f.item_id} onChange={t('item_id')}>
+            <option value="">Elige el servicio</option>{d.servicios.map((x) => <option key={x.id} value={x.id}>{x.nombre}</option>)}</select></CampoControl>}
+          {f.alcance === 'especialidad' && <CampoControl etiqueta="Especialidad *"><select className="ck-select w-full" value={f.especialidad_id} onChange={t('especialidad_id')}>
+            <option value="">Elige la especialidad</option>{d.especialidades.map((x) => <option key={x.id} value={x.id}>{x.nombre}</option>)}</select></CampoControl>}
+          <CampoControl etiqueta="Rol en el estudio" ayuda="Quien informa es quien firma el informe en PACS"><select className="ck-select w-full" value={f.rol} onChange={t('rol')}>
+            {ROLES_HONORARIO.map((r) => <option key={r} value={r}>{NOMBRE_ROL[r]}</option>)}</select></CampoControl>
+          <CampoControl etiqueta="Cómo se calcula"><select className="ck-select w-full" value={f.modelo} onChange={t('modelo')}>
+            {MODELOS_HONORARIO.map((m) => <option key={m} value={m}>{NOMBRE_MODELO[m]}</option>)}</select></CampoControl>
+          {f.modelo !== 'fijo' && <CampoControl etiqueta="Porcentaje *"><Campo claseEntrada="tabular-nums" inputMode="decimal" value={f.porcentaje} onChange={t('porcentaje')} placeholder="40" /></CampoControl>}
+          {f.modelo !== 'porcentaje' && <CampoControl etiqueta="Monto fijo por estudio (RD$) *"><Campo claseEntrada="tabular-nums" inputMode="decimal" value={f.fijo} onChange={t('fijo')} placeholder="300" /></CampoControl>}
+          <CampoControl etiqueta="Vigente desde *" ayuda={regla ? 'Otra fecha crea una versión nueva; la de antes queda en el historial' : undefined}>
+            <input type="date" className="ck-input" value={f.desde} onChange={t('desde')} /></CampoControl>
         </div>
         <Casilla etiqueta="Descontar insumos" checked={f.descontar_insumos} onCheckedChange={(v) => setF({ ...f, descontar_insumos: v === true })}
           ayuda="Solo en los estudios que lo pidan: a la base se le resta el costo de los insumos usados." />

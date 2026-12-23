@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { CON_SUBSIDIO, DIAS_LICENCIA, NOMBRE_AUSENCIA, TIPOS_AUSENCIA, ausenciaSchema, sumarDiasF, type AusenciaFila, type TipoAusencia } from '@ecovita/shared';
-import { Alternar, Boton, CampoControl, Modal } from '@/kit';
+import { Alternar, Boton, Campo, CampoControl, Modal } from '@/kit';
 import { Casilla } from '@/components/ecognia/Chips';
 import { useConsulta } from '@/lib/consulta';
 import { cn } from '@/lib/utils';
@@ -76,7 +76,7 @@ export function ModalAusencia({ a, onCerrar }: { a: AusenciaFila | 'nueva' | nul
             : <CampoControl etiqueta="Hasta *" ayuda={dias !== null ? `${dias} día(s) laborable(s)` : undefined}><input type="date" className="ck-input" min={f.desde} value={f.hasta} onChange={(x) => pon({ hasta: x.target.value })} /></CampoControl>}
           {f.tipo === 'permiso' && <CampoControl etiqueta="Sueldo"><Alternar etiqueta="Con o sin goce de sueldo" valor={f.con_goce ? 'con' : 'sin'}
             onCambiar={(v) => pon({ con_goce: v === 'con' })} opciones={[{ valor: 'con', etiqueta: 'Con goce' }, { valor: 'sin', etiqueta: 'Sin goce' }]} /></CampoControl>}
-          <CampoControl etiqueta="Motivo" ancho><input className="ck-input" maxLength={300} placeholder="Viaje familiar, cita médica, certificado del médico…" value={f.motivo} onChange={(x) => pon({ motivo: x.target.value })} /></CampoControl>
+          <CampoControl etiqueta="Motivo" ancho><Campo maxLength={300} placeholder="Viaje familiar, cita médica, certificado del médico…" value={f.motivo} onChange={(x) => pon({ motivo: x.target.value })} /></CampoControl>
         </div>
         {CON_SUBSIDIO.includes(f.tipo) && <div className="flex flex-col gap-2">
           <Casilla checked={f.con_goce} onCheckedChange={(v) => pon({ con_goce: v === true })} etiqueta="El centro completa el salario"

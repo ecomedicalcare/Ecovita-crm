@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { Insignia } from '@/components/ecognia/Insignias';
-import { BotonIcono, Celda, Cifras, Paginacion, Tabla, TarjetasCifra, Vacio, money, type Cifra } from '@/kit';
+import { BarraLista, BotonIcono, Buscador, Celda, CeldaAcciones, CeldaPrincipal, Cifras, Fila, Lista, Paginacion, Tabla, TarjetasCifra, Vacio, money, type Cifra } from '@/kit';
 import { Bloque } from '../primitivas/Bloque';
 
 /** ui-3 D1 y D3: la tabla única y las dos piezas de cifras, con datos ficticios. */
@@ -19,21 +19,20 @@ const CIFRAS: Cifra[] = [
 export function Datos() {
   const [pagina, setPagina] = useState(1);
   const [vacia, setVacia] = useState(false);
+  const [q, setQ] = useState('');
   return (
     <>
       <Bloque
-        origen="kit/Tabla"
+        origen="kit/Tabla · kit/Lista"
         ancho
         titulo="Tabla"
-        nota="Línea fina sin cebra, cabecera fija al bajar, fila de 40 px (48 en táctil), cifras a la derecha, «Acciones» al final y la paginación dentro. En el celular cada fila pasa a tarjeta."
+        nota="Línea fina sin cebra, cabecera fija al bajar, fila de 40 px (48 en táctil), cifras a la derecha, «Acciones» al final y la paginación dentro. En el celular cada fila pasa a tarjeta y cada filtro ocupa el ancho. Lista, BarraLista, Buscador, Fila, CeldaPrincipal y CeldaAcciones evitan las clases ck-* en los módulos."
         nueva={
-          <div className="ck-lista ck-card">
-            <div className="ck-lista__tools">
-              <b>Citas</b>
-              <span className="ck-lista__der">
-                <BotonIcono icono={vacia ? 'list' : 'inbox'} etiqueta={vacia ? 'Ver filas' : 'Ver vacía'} onClick={() => setVacia(!vacia)} />
-              </span>
-            </div>
+          <Lista>
+            <BarraLista>
+              <Buscador valor={q} onCambiar={setQ} placeholder="Paciente o estudio…" etiqueta="Buscar cita" />
+              <BotonIcono icono={vacia ? 'list' : 'inbox'} etiqueta={vacia ? 'Ver filas' : 'Ver vacía'} onClick={() => setVacia(!vacia)} />
+            </BarraLista>
             {vacia ? (
               <Vacio icono="calendar-x" titulo="No hay citas" detalle="Prueba con otra fecha." />
             ) : (
@@ -44,17 +43,17 @@ export function Datos() {
                 paginacion={<Paginacion pagina={pagina} paginas={3} total={9} desde={pagina * 3 - 2} hasta={pagina * 3} onIr={setPagina} />}
               >
                 {FILAS.map((f) => (
-                  <div key={f.id} role="row" className="ck-fila">
-                    <Celda etiqueta="Paciente"><b>{f.nombre}</b></Celda>
+                  <Fila key={f.id}>
+                    <CeldaPrincipal nombre={f.nombre} junto={<span className="text-xs text-muted-foreground">#{f.id}</span>} />
                     <Celda etiqueta="Estudio">{f.estudio}</Celda>
                     <Celda etiqueta="Estado"><Insignia tono={f.tono}>{f.estado}</Insignia></Celda>
                     <Celda etiqueta="Total" num><b>{money(f.total)}</b></Celda>
-                    <div className="ck-fila__acts" role="cell"><BotonIcono icono="eye" etiqueta={`Ver la cita de ${f.nombre}`} /></div>
-                  </div>
+                    <CeldaAcciones><BotonIcono icono="eye" etiqueta={`Ver la cita de ${f.nombre}`} /></CeldaAcciones>
+                  </Fila>
                 ))}
               </Tabla>
             )}
-          </div>
+          </Lista>
         }
       />
       <Bloque

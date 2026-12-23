@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { NOMBRE_DECL, type FilaDeclaracion } from '@ecovita/shared';
-import { Boton, CampoControl, Modal, money } from '@/kit';
+import { Boton, Campo, CampoControl, Modal, money } from '@/kit';
 import { useConsulta } from '@/lib/consulta';
 import { CLAVE_CATALOGO, catalogo, pagarDecl } from '../api';
 import { APOYO, CAMPOS } from '../clases';
@@ -40,10 +40,10 @@ export function ModalPagarDecl({ fila, onCerrar }: { fila: FilaDeclaracion | nul
             </select>
           </CampoControl>
           <CampoControl etiqueta="Referencia">
-            <input className="ck-input" maxLength={40} value={f.referencia} onChange={(x) => setF({ ...f, referencia: x.target.value })} />
+            <Campo maxLength={40} value={f.referencia} onChange={(x) => setF({ ...f, referencia: x.target.value })} />
           </CampoControl>
           <CampoControl etiqueta="Fecha *">
-            <input className="ck-input" type="date" max={hoyRD()} value={f.fecha} onChange={(x) => setF({ ...f, fecha: x.target.value })} />
+            <Campo type="date" max={hoyRD()} value={f.fecha} onChange={(x) => setF({ ...f, fecha: x.target.value })} />
           </CampoControl>
         </div>
         <p className={APOYO}>{fila?.tipo === 'ir3' ? 'El asiento salda «ISR retenido por pagar».' : fila?.tipo === 'ir17' ? 'El asiento salda el ISR retenido de Compras. Quien aprobó una liquidación de honorarios del mes tampoco lo paga.' : 'El asiento salda «TSS por pagar» e «INFOTEP por pagar» (la TSS recauda el INFOTEP).'} Quien presentó la declaración no la paga.</p>

@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { titulo, type DetallePeriodo, type ReciboFila } from '@ecovita/shared';
-import { AccionesCabecera, Boton, BotonIcono, Celda, Marca, Tabla, Vacio, confirmar, money, nf, toast } from '@/kit';
+import { AccionesCabecera, Apilado, Boton, BotonIcono, Celda, CeldaAcciones, confirmar, Lista, Marca, money, nf, Tabla, toast, Vacio } from '@/kit';
 import { useConsulta } from '@/lib/consulta';
 import { Aviso } from '@/components/ecognia/Bloques';
 import { aprobarQuincena, calcularEspecial, calcularQuincena, claveQuincena, enviarVolantes, exportarBanco, exportarQuincena, quincena, reabrirQuincena, recalcularLiquidacion } from '../api';
@@ -48,7 +48,7 @@ export function DetalleQuincena({ id, editar, aprobar, volver }: { id: number; e
   const abrirPago = () => setPagar(sel.length ? pagables.filter((r) => sel.includes(r.id)) : pagables);
   const cerrarPago = () => { setPagar(null); setSel([]); };
   return (
-    <section className="ck-card ck-lista">
+    <Lista>
       <div className="ck-lista__tools items-center">
         <BotonIcono icono="arrow-left" etiqueta="Volver a las quincenas" onClick={volver} />
         <h2 className="m-0 min-w-0 flex-1 text-base font-bold max-sm:order-last max-sm:basis-full">{titulo(p.nombre)}</h2>
@@ -56,7 +56,7 @@ export function DetalleQuincena({ id, editar, aprobar, volver }: { id: number; e
         <Acciones d={d} editar={editar} aprobar={aprobar} bonificacion={() => setBonif(true)} pagar={pagables.length ? { n: sel.length, fn: abrirPago } : null}
           liquidacion={itemsLiquidacion(d, editar, setSalida, volver)} />
       </div>
-      <div className="ck-apilado p-4">
+      <Apilado clase="p-4">
         <dl className="m-0 grid grid-cols-1 gap-4 xs:grid-cols-2 sm:grid-cols-4">
           {[['Bruto', p.bruto], ['Descuentos', p.descuentos], ['Neto a pagar', p.neto], ['Costo de la clínica', p.costo]].map(([k, v]) => (
             <div key={k} className="flex min-w-0 flex-col gap-2"><dt className={TITULO}>{k}</dt><dd className="m-0 whitespace-nowrap text-base font-bold tabular-nums sm:text-lg">{money(Number(v))}</dd></div>))}
@@ -71,7 +71,7 @@ export function DetalleQuincena({ id, editar, aprobar, volver }: { id: number; e
           {p.nota && `Nota: ${p.nota.replace(/\.$/, '')}. `}{p.reabiertoPor && `Reabrió ${p.reabiertoPor} (${p.reabiertoEn}): ${p.notaReabrir?.replace(/\.$/, '')}. `}
           {d.motivo && p.estado === 'calculada' && aprobar && <b>{d.motivo}</b>}{d.motivoPagar && <b>{d.motivoPagar}</b>}
         </p>
-      </div>
+      </Apilado>
       {/* D5 (nom-9): quien solo ve Nómina recibe los totales, sin los recibos de cada persona */}
       {!d.permisos.exportar ? <p className={APOYO}>Los recibos de cada persona solo los ve quien calcula, aprueba o paga la nómina.</p> : <Tabla etiqueta={`Recibos de la ${p.nombre}`} cols={colAcciones(1 + (conPago ? 1 : 0) + (pagables.length ? 1 : 0))} cabeceras={['Empleado', { texto: 'Bruto', num: true }, { texto: 'TSS', num: true },
         { texto: 'ISR', num: true }, { texto: 'Otros', num: true }, { texto: 'Neto', num: true }]}
@@ -88,10 +88,10 @@ export function DetalleQuincena({ id, editar, aprobar, volver }: { id: number; e
             <Celda etiqueta="ISR" num><span>{money(r.isr)}</span></Celda>
             <Celda etiqueta="Otros" num><span>{money(r.otros)}</span></Celda>
             <Celda etiqueta="Neto" num><b>{money(r.neto)}</b></Celda>
-            <div className="ck-fila__acts" role="cell"><BotonIcono icono="receipt-text" etiqueta={`Ver el recibo de ${r.nombre}`} onClick={() => setRecibo(r.id)} />
+            <CeldaAcciones><BotonIcono icono="receipt-text" etiqueta={`Ver el recibo de ${r.nombre}`} onClick={() => setRecibo(r.id)} />
               {conPago && <BotonIcono icono="printer" etiqueta={`Imprimir el volante de ${r.nombre}`}
                 onClick={() => void imprimirVolante(r.id).catch((x: Error) => toast('error', x.message))} />}
-              {pagables.includes(r) && <BotonIcono icono="hand-coins" etiqueta={`Pagar a ${r.nombre}`} onClick={() => setPagar([r])} />}</div>
+              {pagables.includes(r) && <BotonIcono icono="hand-coins" etiqueta={`Pagar a ${r.nombre}`} onClick={() => setPagar([r])} />}</CeldaAcciones>
           </div>))}
       </Tabla>}
       {d.especial?.regalia && <BaseRegalia anio={d.especial.anio} filas={d.especial.regalia} editar={editar && p.estado === 'calculada'} />}
@@ -102,7 +102,7 @@ export function DetalleQuincena({ id, editar, aprobar, volver }: { id: number; e
       {d.especial?.bonificacion && <ModalBonificacion anio={d.especial.anio} abierto={bonif} onCerrar={() => setBonif(false)} onListo={() => setBonif(false)}
         actual={d.especial.bonificacion.fuente === 'manual' ? { utilidad: d.especial.bonificacion.utilidad, nota: d.especial.bonificacion.nota } : null} />}
       <ModalPago periodo={p.id} recibos={pagar} onCerrar={cerrarPago} />
-    </section>
+    </Lista>
   );
 }
 

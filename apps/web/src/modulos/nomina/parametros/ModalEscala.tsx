@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { escalaNuevaSchema, escalaVigente, type TramoIsr } from '@ecovita/shared';
-import { Boton, BotonIcono, CampoControl, Modal } from '@/kit';
+import { Boton, BotonIcono, Campo, CampoControl, Modal } from '@/kit';
 import { guardarEscala } from '../api';
 import { APOYO, CAMPOS } from '../clases';
 import { hacer } from '../novedades/comun';
@@ -39,14 +39,14 @@ export function ModalEscala({ abierto, isr, onCerrar }: { abierto: boolean; isr:
         <div className={CAMPOS}>
           <CampoControl etiqueta="Año *"><select className="ck-select w-full" value={anio} onChange={(x) => cargar(x.target.value)}>
             {[...anios, String(Number(anios.at(-1) ?? new Date().getFullYear()) + 1)].filter((a, i, l) => l.indexOf(a) === i).map((a) => <option key={a} value={a}>{a}</option>)}</select></CampoControl>
-          <CampoControl etiqueta="Fuente *" ancho><input className="ck-input" maxLength={300} placeholder="Resolución o publicación de la DGII" value={fuente} onChange={(x) => { setFuente(x.target.value); setErr(null); }} /></CampoControl>
+          <CampoControl etiqueta="Fuente *" ancho><Campo maxLength={300} placeholder="Resolución o publicación de la DGII" value={fuente} onChange={(x) => { setFuente(x.target.value); setErr(null); }} /></CampoControl>
         </div>
         <ol className="m-0 flex list-none flex-col gap-4 p-0 max-sm:gap-6" aria-label="Tramos">
           {tramos.map((t, i) => (
             <li key={i} className="flex min-w-0 flex-wrap items-end gap-2 max-sm:border-t max-sm:border-border max-sm:pt-4 max-sm:first:border-t-0 max-sm:first:pt-0">
-              <CampoControl etiqueta="Renta anual desde"><input className="ck-input tabular-nums" type="number" inputMode="decimal" min={0} value={t.desde} onChange={(x) => pon(i, { desde: x.target.value })} /></CampoControl>
-              <CampoControl etiqueta="Tasa (%)"><input className="ck-input tabular-nums" type="number" inputMode="decimal" min={0} max={100} value={t.tasa} onChange={(x) => pon(i, { tasa: x.target.value })} /></CampoControl>
-              <CampoControl etiqueta="Monto fijo"><input className="ck-input tabular-nums" type="number" inputMode="decimal" min={0} value={t.fijo} onChange={(x) => pon(i, { fijo: x.target.value })} /></CampoControl>
+              <CampoControl etiqueta="Renta anual desde"><Campo claseEntrada="tabular-nums" type="number" inputMode="decimal" min={0} value={t.desde} onChange={(x) => pon(i, { desde: x.target.value })} /></CampoControl>
+              <CampoControl etiqueta="Tasa (%)"><Campo claseEntrada="tabular-nums" type="number" inputMode="decimal" min={0} max={100} value={t.tasa} onChange={(x) => pon(i, { tasa: x.target.value })} /></CampoControl>
+              <CampoControl etiqueta="Monto fijo"><Campo claseEntrada="tabular-nums" type="number" inputMode="decimal" min={0} value={t.fijo} onChange={(x) => pon(i, { fijo: x.target.value })} /></CampoControl>
               {tramos.length > 2 && <BotonIcono icono="trash-2" etiqueta={`Quitar el tramo ${i + 1}`} onClick={() => setTramos((a) => a.filter((_, j) => j !== i))} />}
             </li>))}
         </ol>

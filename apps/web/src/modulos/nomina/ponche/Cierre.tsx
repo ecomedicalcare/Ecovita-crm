@@ -1,10 +1,10 @@
 import { useState } from 'react';
 import { quincenaDe, sumarDias, type CierreAsistencia, type CierreFila } from '@ecovita/shared';
 import { Aviso } from '@/components/ecognia/Bloques';
-import { Boton, Celda, Icono, Tabla, Vacio, confirmar, nf, toast } from '@/kit';
+import { Apilado, Boton, Campo, CampoControl, Celda, confirmar, Icono, nf, Tabla, toast, Vacio } from '@/kit';
 import { useConsulta } from '@/lib/consulta';
 import { cn } from '@/lib/utils';
-import { Campo } from '../ficha/FormDatos';
+
 import { APOYO, TITULO } from '../clases';
 import { hoyRD, opcionesQuincena } from '../novedades/comun';
 import { cerrarAsistencia, cierre, claveCierre, exportarAsistencia, reabrirAsistencia } from './api';
@@ -82,12 +82,12 @@ export function Cierre() {
   const { datos: d, error } = useConsulta(clave, () => cierre(clave));
   const quincenas = opcionesQuincena(6, 0);
   return (
-    <div className="ck-apilado">
+    <Apilado>
       <div className="flex flex-wrap items-end gap-2">
-        <Campo etiqueta="Quincena"><select className="ck-select" value={quincena} onChange={(e) => { setQuincena(e.target.value); setHasta(''); }}>
-          {quincenas.map((q) => <option key={q.valor} value={q.valor}>{q.etiqueta}</option>)}</select></Campo>
-        {d && !d.cierre && d.editar && d.filas.length > 0 && <Campo etiqueta="Cerrar hasta el">
-          <input className="ck-input tabular-nums" type="date" value={hasta || d.hasta} min={d.desde} max={d.hasta} onChange={(e) => setHasta(e.target.value)} /></Campo>}
+        <CampoControl etiqueta="Quincena"><select className="ck-select" value={quincena} onChange={(e) => { setQuincena(e.target.value); setHasta(''); }}>
+          {quincenas.map((q) => <option key={q.valor} value={q.valor}>{q.etiqueta}</option>)}</select></CampoControl>
+        {d && !d.cierre && d.editar && d.filas.length > 0 && <CampoControl etiqueta="Cerrar hasta el">
+          <Campo claseEntrada="tabular-nums" type="date" value={hasta || d.hasta} min={d.desde} max={d.hasta} onChange={(e) => setHasta(e.target.value)} /></CampoControl>}
       </div>
       {error && !d && <Aviso tono="peligro">{error}</Aviso>}
       {d && <Estado d={d} />}
@@ -100,6 +100,6 @@ export function Cierre() {
           ? <Tabla etiqueta="Asistencia de la quincena" cols={COLS} cabeceras={CABECERAS} acciones={false}>{d.filas.map((f) => <Fila key={f.empleado_id} f={f} tope={d.tope_trimestre} />)}</Tabla>
           : <Vacio icono="users-round" titulo="Nadie con turno en estas fechas" />}
       </section>
-    </div>
+    </Apilado>
   );
 }

@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { NOMBRE_ESTADO_PERIODO, nombreQuincena, titulo, type EstadoPeriodo } from '@ecovita/shared';
-import { AccionesCabecera, Boton, BotonIcono, Celda, Icono, Tabla, Vacio, money, nf } from '@/kit';
+import { AccionesCabecera, Boton, BotonIcono, Celda, CeldaAcciones, Icono, Lista, money, nf, Tabla, Vacio } from '@/kit';
 import { useConsulta, useVista } from '@/lib/consulta';
 import { confirmarRecalculo } from './confirmarRecalculo';
 import { CLAVE_QUINCENAS, calcularEspecial, calcularQuincena, quincenas } from '../api';
@@ -42,7 +42,7 @@ export function Quincenas({ editar, aprobar }: { editar: boolean; aprobar: boole
       </Boton>}
     </AccionesCabecera>) : null;
   return (
-    <section className="ck-card ck-lista">
+    <Lista>
       <div className="ck-lista__tools items-center">
         <p className="m-0 min-w-0 flex-1 text-sm text-muted-foreground">{l && <><b className="text-foreground">Sigue: {nombreQuincena(l.siguiente)}.</b> </>}
           Cada quincena se calcula, la aprueba otra persona y queda congelada. Para corregirla antes del pago, se reabre con una nota.</p>
@@ -68,10 +68,10 @@ export function Quincenas({ editar, aprobar }: { editar: boolean; aprobar: boole
               <Celda etiqueta="Descuentos" num><span>{money(p.descuentos)}</span></Celda>
               <Celda etiqueta="Neto" num><b>{money(p.neto)}</b></Celda>
               <Celda etiqueta="Costo clínica" num><span>{money(p.costo)}</span></Celda>
-              <div className="ck-fila__acts" role="cell"><BotonIcono icono="panel-right" etiqueta={`Abrir la ${p.nombre}`} onClick={() => abrir(p.id)} /></div>
+              <CeldaAcciones><BotonIcono icono="panel-right" etiqueta={`Abrir la ${p.nombre}`} onClick={() => abrir(p.id)} /></CeldaAcciones>
             </div>))}
         </Tabla>}
       {l && <ModalBonificacion anio={l.especiales.bonificacion} abierto={bonif} onCerrar={() => setBonif(false)} onListo={(id) => { setBonif(false); abrir(id); }} />}
-    </section>
+    </Lista>
   );
 }

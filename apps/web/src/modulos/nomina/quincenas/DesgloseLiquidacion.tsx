@@ -1,8 +1,9 @@
 import { NOMBRE_CAUSA, type DetalleLiquidacion } from '@ecovita/shared';
-import { Celda, Icono, Tabla, money, nf } from '@/kit';
+import { Apilado, Celda, Icono, money, nf, Tabla } from '@/kit';
 import { APOYO, TITULO } from '../clases';
 import { hoyRD } from '../novedades/comun';
 import { dia } from '../textos';
+import { Insignia } from '@/components/ecognia/Insignias';
 
 /**
  * Desglose de la liquidación (nom-8, docs/propuesta-nom-salidas.md §5): la causa, la antigüedad y el salario promedio,
@@ -18,7 +19,7 @@ export function DesgloseLiquidacion({ l, pagada }: { l: DetalleLiquidacion; paga
   ];
   return (
     <>
-      <div className="ck-apilado p-4">
+      <Apilado clase="p-4">
         <h3 className="m-0 text-base font-bold">Liquidación de {l.nombre}</h3>
         <dl className="m-0 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
           {datos.map(([k, v]) => <div key={k} className="flex min-w-0 flex-col gap-2"><dt className={TITULO}>{k}</dt><dd className="m-0 text-sm font-semibold">{v}</dd></div>)}
@@ -30,12 +31,12 @@ export function DesgloseLiquidacion({ l, pagada }: { l: DetalleLiquidacion; paga
           {l.plazos.dgt && <li className={`ck-tag ${l.plazos.dgtComunicada ? 'ck-tag--ok' : venceD ? 'ck-tag--danger' : 'ck-tag--warn'} m-0 self-start whitespace-normal`}>
             <Icono n="landmark" /> {l.plazos.dgtComunicada ? `Comunicada a Trabajo el ${dia(l.plazos.dgtComunicada)}.` : `Comunícala a Trabajo a más tardar el ${dia(l.plazos.dgt)}.`}</li>}
         </ul>
-      </div>
+      </Apilado>
       <Tabla etiqueta={`Desglose de la liquidación de ${l.nombre}`} acciones={false} cols={COLS}
         cabeceras={['Concepto', { texto: 'Días', num: true }, { texto: 'Base diaria', num: true }, { texto: 'Monto', num: true }]}>
         {l.renglones.map((r, i) => (
           <div key={`${r.clave}-${i}`} role="row" className="ck-fila">
-            <div className="ck-fila__main ck-fila__t" role="cell"><b>{r.nombre}{r.exento && <span className="ck-tag ml-2">Exento</span>}</b>
+            <div className="ck-fila__main ck-fila__t" role="cell"><b>{r.nombre}{r.exento && <Insignia className="ml-2">Exento</Insignia>}</b>
               <small className="whitespace-normal">{r.explica}{r.articulo && ` (${r.articulo})`}</small></div>
             <Celda etiqueta="Días" num><span>{r.dias === null ? '—' : nf(r.dias)}</span></Celda>
             <Celda etiqueta="Base diaria" num><span>{r.base === null ? '—' : money(r.base)}</span></Celda>
@@ -43,10 +44,10 @@ export function DesgloseLiquidacion({ l, pagada }: { l: DetalleLiquidacion; paga
           </div>))}
       </Tabla>
       {(l.referencia || l.pendientes.length > 0) && (
-        <div className="ck-apilado p-4">
+        <Apilado clase="p-4">
           {l.referencia && <p className={APOYO}>Referencia de ley (mutuo acuerdo): preaviso {money(l.referencia.preaviso)} y cesantía {money(l.referencia.cesantia)}.</p>}
           {l.pendientes.map((t) => <p key={t} className={APOYO}>{t}</p>)}
-        </div>)}
+        </Apilado>)}
     </>
   );
 }

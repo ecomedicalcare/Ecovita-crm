@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import type { DatosHonorarios } from '@ecovita/shared';
-import { PestanasGoo, Vacio, nf, type Cifra } from '@/kit';
+import { Apilado, nf, PestanasGoo, type Cifra, Vacio } from '@/kit';
 import { useConsulta } from '@/lib/consulta';
 import { Acuerdos } from './Acuerdos';
 import { CLAVE_HONORARIOS, honorarios } from './api';
@@ -32,7 +32,7 @@ export function Honorarios() {
   if (error && !d) return <Vacio error icono="wifi-off" titulo="No se pudieron cargar los honorarios" detalle={String(error)} />;
   if (!d) return <div className="eco-esqueleto" aria-busy="true"><i /><i /><i /></div>;
   return (
-    <div className="ck-apilado">
+    <Apilado>
       {/* hon-4c2b (ESP-hon4c2-001): 5 vistas no caben en un Alternar del celular; 3 o más secciones van con PestanasGoo */}
       <PestanasGoo etiqueta="Vistas de honorarios" pestanas={VISTAS} activa={v} onCambiar={setV} />
       {v === 'acuerdos' && <Acuerdos d={d} />}
@@ -42,6 +42,6 @@ export function Honorarios() {
         : <Vacio icono="lock" titulo="El simulador es de quien gestiona los honorarios" detalle="Pide el permiso «Cambiar acuerdos de honorarios»." />)}
       {v === 'ars' && (d.editar ? <QuienFactura d={d} />
         : <Vacio icono="lock" titulo="Quién factura es de quien gestiona los honorarios" detalle="Pide el permiso «Cambiar acuerdos de honorarios»." />)}
-    </div>
+    </Apilado>
   );
 }

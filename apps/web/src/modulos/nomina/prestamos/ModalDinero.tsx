@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import type { PrestamoDetalle } from '@ecovita/shared';
-import { Boton, CampoControl, Modal, money } from '@/kit';
+import { Boton, Campo, CampoControl, Modal, money } from '@/kit';
 import { useConsulta } from '@/lib/consulta';
 import { CLAVE_CATALOGO, abonar, catalogo, desembolsar } from '../api';
 import { APOYO, CAMPOS } from '../clases';
@@ -39,10 +39,10 @@ export function ModalDinero({ p, modo, onCerrar }: { p: PrestamoDetalle; modo: M
             onChange={(x) => { setF({ ...f, origen: x.target.value }); setErr(null); }}>
             <option value="">Elige la caja o el banco…</option>
             {cat?.origenes.map((o) => <option key={o.valor} value={o.valor}>{o.nombre} · {money(o.saldo)}</option>)}</select></CampoControl>
-          <CampoControl etiqueta="Fecha *"><input className="ck-input" type="date" max={hoyRD()} value={f.fecha} onChange={(x) => setF({ ...f, fecha: x.target.value })} /></CampoControl>
-          {!sale && <CampoControl etiqueta="Monto *"><input className="ck-input tabular-nums" type="number" inputMode="decimal" min={0} step="0.01" readOnly={modo === 'saldar'}
+          <CampoControl etiqueta="Fecha *"><Campo type="date" max={hoyRD()} value={f.fecha} onChange={(x) => setF({ ...f, fecha: x.target.value })} /></CampoControl>
+          {!sale && <CampoControl etiqueta="Monto *"><Campo claseEntrada="tabular-nums" type="number" inputMode="decimal" min={0} step="0.01" readOnly={modo === 'saldar'}
             value={f.monto} onChange={(x) => { setF({ ...f, monto: x.target.value }); setErr(null); }} /></CampoControl>}
-          {!sale && <CampoControl etiqueta="Nota" ancho><input className="ck-input" maxLength={200} value={f.nota} onChange={(x) => setF({ ...f, nota: x.target.value })} /></CampoControl>}
+          {!sale && <CampoControl etiqueta="Nota" ancho><Campo maxLength={200} value={f.nota} onChange={(x) => setF({ ...f, nota: x.target.value })} /></CampoControl>}
         </div>
         <p className={APOYO}>{sale ? 'Se descuenta de la caja o el banco y se crea el asiento: Debe «Cuentas por cobrar a empleados», Haber la caja o el banco.'
           : 'El abono baja primero las últimas cuotas. Entra a la caja o el banco con su asiento contra «Cuentas por cobrar a empleados».'}</p>

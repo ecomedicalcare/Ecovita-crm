@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import { tienePermiso, type EmpleadoNomFila, type FiltrosEmpleadosNom } from '@ecovita/shared';
-import { Boton, FranjaResumen, Icono, PestanasGoo, Vacio } from '@/kit';
+import { Apilado, Boton, CabeceraPagina, FranjaResumen, Pagina, PestanasGoo, Vacio } from '@/kit';
 import { EsqueletoModulo } from '@/kit/EsqueletoModulo';
 import { useAuth } from '@/auth/AuthContext';
 import { guardarVista, useConsulta, useVista } from '@/lib/consulta';
@@ -10,7 +10,7 @@ import { Empleados } from './Empleados';
 import { ModalBaja } from './ModalBaja';
 import { ModalImportar } from './ModalImportar';
 import { ModalSalida, type SalidaDe } from './ModalSalida';
-import { Pulso, cifrasNomina, cifrasNovedades } from './Pulso';
+import { AvisoCategoria, Pulso, cifrasNomina, cifrasNovedades } from './Pulso';
 import { ModalFicha } from './ficha/ModalFicha';
 import { Novedades } from './novedades/Novedades';
 import { Prestamos } from './prestamos/Prestamos';
@@ -85,23 +85,19 @@ export function PaginaNomina() {
   // nom-8 (D1): a quien no es de honorarios se le registra la salida con su liquidación; ModalBaja queda para honorarios.
   const darBaja = (e: EmpleadoNomFila) => (e.tipo === 'honorarios' ? setBaja(e) : setSalida({ empleado: e.id, nombre: e.nombre }));
   const verLiquidacion = (id: number) => { setSalida(null); guardarVista('nomina-quincenas', { abierta: id }); setF((a) => ({ ...a, pestana: 'quincenas' })); };
-  if (!r && !error) return <EsqueletoModulo cifras={4} pestanas />;
+  if (!r && !error) return <EsqueletoModulo cifras={3} pestanas />;
   const ir = (pestana: Pestana) => setF((a) => ({ ...a, pestana }));
   const nom2 = f.pestana === 'novedades' || f.pestana === 'prestamos';
   return (
-    <div className="ck-page ck-apilado">
-      <header className="ck-header">
-        <div>
-          <h1 className="ck-title"><span className="ck-title__ico"><Icono n="banknote" /></span> Nómina</h1>
-          <p className="ck-sub">Quién trabaja en el centro, en qué puesto y con qué salario, y las reglas de ley con que se calcula su pago.</p>
-        </div>
-        <Boton className="self-start" variante="ghost" icono="settings" onClick={() => nav('/configuracion/nomina')}>Configurar</Boton>
-      </header>
-      <FranjaResumen tarjetas titulo="Resumen de la nómina" cifras={f.pestana === 'honorarios' && verHon ? cifrasHonorarios(hon) : nom2 ? cifrasNovedades(rn, ir) : cifrasNomina(r, poner, () => nav('/configuracion/nomina?s=ley'))}
+    <Pagina>
+      <CabeceraPagina icono="banknote" titulo="Nómina" sub="Quién trabaja en el centro, en qué puesto y con qué salario, y las reglas de ley con que se calcula su pago."
+        acciones={<Boton variante="ghost" icono="settings" onClick={() => nav('/configuracion/nomina')}>Configurar</Boton>} />
+      <FranjaResumen tarjetas titulo="Resumen de la nómina" cifras={f.pestana === 'honorarios' && verHon ? cifrasHonorarios(hon) : nom2 ? cifrasNovedades(rn, ir) : cifrasNomina(r, poner)}
         pestanas={<PestanasGoo etiqueta="Secciones de Nómina" activa={f.pestana} onCambiar={(v) => setF((a) => ({ ...a, pestana: v as Pestana }))}
           pestanas={pestanas.map((p) => ({ ...p, contador: p.valor === 'empleados' ? r?.activos : p.valor === 'novedades' ? rn?.por_aprobar || undefined : undefined }))} />}>
         <Pulso r={r} filtrar={poner} />
       </FranjaResumen>
+      {f.pestana === 'empleados' && <AvisoCategoria r={r} irParametros={() => nav('/configuracion/nomina?s=ley')} />}
       {error && !r && <Vacio error icono="wifi-off" titulo="No se pudo cargar la nómina" detalle={String(error)} />}
       {f.pestana === 'empleados' && <Empleados f={f} poner={poner} editar={editar} detalle={editar || permisos.aprobar} abrir={setFicha} nuevo={() => setFicha(0)} importar={() => setImportar(true)} darBaja={darBaja} />}
       {f.pestana === 'quincenas' && <Quincenas editar={editar} aprobar={permisos.aprobar} />}
@@ -111,12 +107,12 @@ export function PaginaNomina() {
       {f.pestana === 'prestamos' && <Prestamos permisos={permisos} />}
       {f.pestana === 'ponche' && <Ponche />}
       {f.pestana === 'honorarios' && verHon && <Honorarios />}
-      {f.pestana === 'reportes' && <div className="ck-apilado"><ReportesNomina detalle={editar || permisos.aprobar} abrirFicha={setFicha} />
-        {verHon && <ReportesHonorarios />}</div>}
+      {f.pestana === 'reportes' && <Apilado><ReportesNomina detalle={editar || permisos.aprobar} abrirFicha={setFicha} />
+        {verHon && <ReportesHonorarios />}</Apilado>}
       <ModalFicha id={ficha} editar={editar} detalle={editar || permisos.aprobar} onCerrar={() => setFicha(null)} />
       <ModalBaja e={baja} onCerrar={() => setBaja(null)} />
       <ModalSalida de={salida} onCerrar={() => setSalida(null)} onListo={verLiquidacion} />
       {editar && <ModalImportar abierto={importar} onCerrar={() => setImportar(false)} />}
-    </div>
+    </Pagina>
   );
 }

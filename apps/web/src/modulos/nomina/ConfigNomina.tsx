@@ -1,5 +1,5 @@
 import { tienePermiso } from '@ecovita/shared';
-import { Vacio } from '@/kit';
+import { Apilado, Vacio } from '@/kit';
 import { useAuth } from '@/auth/AuthContext';
 import { useConsulta } from '@/lib/consulta';
 import { CLAVE_PARAMETROS, CLAVE_RESUMEN, parametros, resumen } from './api';
@@ -36,7 +36,7 @@ export default function ConfigNomina({ tab }: { tab: string }) {
     case 'nomina_ley': return <Ley />;
     case 'nomina_conceptos': return <Conceptos editar={editar} />;
     case 'nomina_estructura': return <Estructura editar={editar} />;
-    case 'nomina_banco': return <div className="ck-apilado"><BancoNomina /><FormatosDecl /></div>;
+    case 'nomina_banco': return <Apilado><BancoNomina /><FormatosDecl /></Apilado>;
     case 'ponche_turnos': return <Horarios parte="turnos" />;
     case 'ponche_reglas': return <ReglasPonche />;
     case 'ponche_relojes': return <Relojes />;

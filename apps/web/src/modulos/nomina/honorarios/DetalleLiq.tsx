@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { NOMBRE_OBJECION, type DetalleLiqHonorario, type TotalesLiqHonorario, type LineaLiqHonorario } from '@ecovita/shared';
-import { Boton, BotonIcono, Celda, Tabla, Vacio, confirmar, money, toast } from '@/kit';
+import { Boton, BotonIcono, Celda, CeldaAcciones, confirmar, money, Tabla, toast, Vacio } from '@/kit';
 import { useConsulta } from '@/lib/consulta';
 import { APOYO } from '../clases';
 import { Bloque } from '../ponche/Horarios';
@@ -97,10 +97,10 @@ export function DetalleLiq({ id }: { id: number }) {
               <small className="block text-muted-foreground">{x.motivo}{x.resolucion ? ` → ${x.resolucion}` : ''} · {x.por}, {x.creado}</small></div>
             <Celda etiqueta="Estado">{x.estado ? <span className={`ck-tag ${x.estado === 'pendiente' ? 'ck-tag--warn' : 'ck-tag--ok'}`}>{NOMBRE_OBJECION[x.estado]}</span> : '—'}</Celda>
             <Celda etiqueta="Monto" num><span className="tabular-nums">{x.monto == null ? '—' : money(x.monto)}</span></Celda>
-            <div className="ck-fila__acts" role="cell">
+            <CeldaAcciones>
               {abierta && x.tipo === 'ajuste' && <BotonIcono icono="trash-2" etiqueta="Quitar este ajuste" onClick={() => void quitar(x)} />}
               {abierta && x.estado === 'pendiente' && <BotonIcono icono="check-check" etiqueta="Resolver la objeción" onClick={() => setLinea({ modo: 'resolver', liquidacion_id: l.id, objecion: x })} />}
-            </div>
+            </CeldaAcciones>
           </div>)}
         </Tabla> : <Vacio icono="check" titulo="Sin ajustes ni objeciones" detalle={abierta ? 'Si el médico objeta algo, anótelo aquí antes de aprobar.' : undefined} />}
       </Bloque>

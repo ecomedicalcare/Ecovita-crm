@@ -2,10 +2,10 @@ import { useEffect, useMemo, useState } from 'react';
 import {
   FORMATOS_FECHA, MAPEO_ZKTECO, NOMBRE_FORMATO, leerArchivoReloj, mapeoArchivoSchema, partirArchivo, type MapeoArchivo, type RelojFila, type ResultadoIngreso,
 } from '@ecovita/shared';
-import { Alternar, Boton, Celda, Modal, Tabla, ZonaArchivo, nf, toast } from '@/kit';
+import { Alternar, Apilado, Boton, Campo, CampoControl, Celda, Modal, nf, Tabla, toast, ZonaArchivo } from '@/kit';
 import { Aviso } from '@/components/ecognia/Bloques';
 import { Casilla } from '@/components/ecognia/Chips';
-import { Campo } from '../ficha/FormDatos';
+
 import { APOYO, CAMPOS } from '../clases';
 import { importarReloj } from './api';
 
@@ -47,21 +47,21 @@ export function ModalArchivoReloj({ r, onCerrar }: { r: RelojFila | null; onCerr
     <Modal abierto onCerrar={onCerrar} icono="file-up" tamano="lg" titulo={`Subir archivo de ${r.nombre}`}
       pie={hecho ? <Boton variante="primary" onClick={onCerrar}>Listo</Boton>
         : <><Boton onClick={onCerrar}>Cancelar</Boton><Boton variante="primary" icono="upload" ocupado={ocupado} onClick={() => void subir()}>Subir marcas</Boton></>}>
-      <div className="ck-apilado">
+      <Apilado>
         <p className={APOYO}>El archivo que baja el reloj por memoria USB o con su programa (TXT o CSV). Si en Excel, guárdelo como CSV.</p>
         <ZonaArchivo texto="Elegir el archivo del reloj" elegido={archivo?.nombre} accept=".dat,.txt,.csv,.tsv,text/plain,text/csv" icono="file-up" onArchivo={(f) => void elegir(f)} />
         <Alternar etiqueta="Formato del archivo" valor={formato} opciones={[{ valor: 'zk', etiqueta: 'ZKTeco (attlog.dat)' }, { valor: 'otro', etiqueta: 'Otro formato' }]}
           onCambiar={(v) => { setFormato(v); if (v === 'zk') setM(MAPEO_ZKTECO); }} />
         {formato === 'otro' && <>
           <div className={CAMPOS}>
-            <Campo etiqueta="Columna del código *"><input className="ck-input tabular-nums" type="number" min={1} max={30} value={m.codigo} onChange={col('codigo')} /></Campo>
-            <Campo etiqueta="Columna de la fecha *"><input className="ck-input tabular-nums" type="number" min={1} max={30} value={m.fecha} onChange={col('fecha')} /></Campo>
-            <Campo etiqueta="Columna de la hora" ayuda="Vacía si la fecha trae la hora"><input className="ck-input tabular-nums" type="number" min={1} max={30} value={m.hora ?? ''} onChange={col('hora', true)} /></Campo>
-            <Campo etiqueta="Columna del tipo" ayuda="Opcional (entrada, salida…)"><input className="ck-input tabular-nums" type="number" min={1} max={30} value={m.tipo ?? ''} onChange={col('tipo', true)} /></Campo>
-            <Campo etiqueta="Cómo viene la fecha"><select className="ck-select w-full" value={m.formato} onChange={(e) => setM({ ...m, formato: e.target.value as MapeoArchivo['formato'] })}>
-              {FORMATOS_FECHA.map((f) => <option key={f} value={f}>{NOMBRE_FORMATO[f]}</option>)}</select></Campo>
-            <Campo etiqueta="Separador"><select className="ck-select w-full" value={m.separador} onChange={(e) => setM({ ...m, separador: e.target.value as MapeoArchivo['separador'] })}>
-              {Object.entries(SEPARADORES).map(([k, t]) => <option key={k} value={k}>{t}</option>)}</select></Campo>
+            <CampoControl etiqueta="Columna del código *"><Campo claseEntrada="tabular-nums" type="number" min={1} max={30} value={m.codigo} onChange={col('codigo')} /></CampoControl>
+            <CampoControl etiqueta="Columna de la fecha *"><Campo claseEntrada="tabular-nums" type="number" min={1} max={30} value={m.fecha} onChange={col('fecha')} /></CampoControl>
+            <CampoControl etiqueta="Columna de la hora" ayuda="Vacía si la fecha trae la hora"><Campo claseEntrada="tabular-nums" type="number" min={1} max={30} value={m.hora ?? ''} onChange={col('hora', true)} /></CampoControl>
+            <CampoControl etiqueta="Columna del tipo" ayuda="Opcional (entrada, salida…)"><Campo claseEntrada="tabular-nums" type="number" min={1} max={30} value={m.tipo ?? ''} onChange={col('tipo', true)} /></CampoControl>
+            <CampoControl etiqueta="Cómo viene la fecha"><select className="ck-select w-full" value={m.formato} onChange={(e) => setM({ ...m, formato: e.target.value as MapeoArchivo['formato'] })}>
+              {FORMATOS_FECHA.map((f) => <option key={f} value={f}>{NOMBRE_FORMATO[f]}</option>)}</select></CampoControl>
+            <CampoControl etiqueta="Separador"><select className="ck-select w-full" value={m.separador} onChange={(e) => setM({ ...m, separador: e.target.value as MapeoArchivo['separador'] })}>
+              {Object.entries(SEPARADORES).map(([k, t]) => <option key={k} value={k}>{t}</option>)}</select></CampoControl>
           </div>
           <Casilla etiqueta="La primera línea son los títulos" checked={m.encabezado} onCheckedChange={(v) => setM({ ...m, encabezado: v === true })} />
         </>}
@@ -77,7 +77,7 @@ export function ModalArchivoReloj({ r, onCerrar }: { r: RelojFila | null; onCerr
         </Aviso>}
         {hecho && <Aviso tono={hecho.sin_dueno || hecho.cerradas ? 'aviso' : 'ok'} titulo="Archivo subido">{hecho.mensaje}
           {hecho.sin_dueno > 0 && ' Las de código sin dueño esperan en «Marcas con código sin dueño».'}</Aviso>}
-      </div>
+      </Apilado>
     </Modal>
   );
 }

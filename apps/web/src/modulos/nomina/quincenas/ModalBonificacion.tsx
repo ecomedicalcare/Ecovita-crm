@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { Boton, CampoControl, Modal, money } from '@/kit';
+import { Boton, Campo, CampoControl, Modal, money } from '@/kit';
 import { useConsulta } from '@/lib/consulta';
 import { calcularEspecial, claveUtilidad, utilidad } from '../api';
 import { APOYO, CAMPOS } from '../clases';
@@ -41,13 +41,13 @@ export function ModalBonificacion({ anio, abierto, actual, onCerrar, onListo }: 
           : `Utilidad neta de ${anio} según Contabilidad: ${money(contable)}. Déjala vacía para usarla.`}</p>
         <div className={CAMPOS}>
           <CampoControl etiqueta={contable === null ? 'Utilidad neta del año *' : 'Otra utilidad (opcional)'}>
-            <input className="ck-input tabular-nums" type="number" min={0} step="0.01" inputMode="decimal" value={f.monto}
+            <Campo claseEntrada="tabular-nums" type="number" min={0} step="0.01" inputMode="decimal" value={f.monto}
               placeholder={contable === null ? '' : String(contable)} aria-invalid={(!!err && !aMano && contable === null) || undefined}
               onChange={(x) => { setF({ ...f, monto: x.target.value }); setErr(null); }} />
           </CampoControl>
           {aMano && (
             <CampoControl etiqueta="Nota *" ancho>
-              <input className="ck-input" maxLength={500} placeholder="Cifra del estado auditado, ajuste del contador…" value={f.nota}
+              <Campo maxLength={500} placeholder="Cifra del estado auditado, ajuste del contador…" value={f.nota}
                 aria-invalid={(!!err && f.nota.trim().length < 10) || undefined} onChange={(x) => { setF({ ...f, nota: x.target.value }); setErr(null); }} />
             </CampoControl>)}
         </div>

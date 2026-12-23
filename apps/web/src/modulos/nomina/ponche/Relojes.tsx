@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { NOMBRE_CONEXION, type CodigoFila, type RelojFila, type SinDuenoFila } from '@ecovita/shared';
-import { Boton, BotonIcono, Celda, Tabla, Vacio, confirmar, nf, toast } from '@/kit';
+import { Boton, BotonIcono, Celda, CeldaAcciones, confirmar, nf, Tabla, toast, Vacio } from '@/kit';
 import { useConsulta } from '@/lib/consulta';
 import { APOYO } from '../clases';
 import { CLAVE_RELOJES, borrarReloj, descartarSinDueno, guardarCodigoReloj, nuevaLlaveReloj, relojes } from './api';
@@ -73,11 +73,11 @@ export function Relojes() {
             <Celda etiqueta="Estado">{r.activo ? <>{r.conexion === 'archivo' ? 'Se sube el archivo' : hace(r.ultima_conexion)}
               <small className="block text-muted-foreground">{nf(r.marcas_hoy)} marca{r.marcas_hoy === 1 ? '' : 's'} hoy</small>
               {desfase(r.desfase_seg) && <small className="block text-aviso-texto">{desfase(r.desfase_seg)}</small>}</> : <span className="text-muted-foreground">Desactivado</span>}</Celda>
-            {ed && <div className="ck-fila__acts" role="cell">
+            {ed && <CeldaAcciones>
               <BotonIcono icono="pencil" etiqueta={`Editar ${r.nombre}`} onClick={() => setEditar(r)} />
               <BotonIcono icono="file-up" etiqueta={`Subir archivo de ${r.nombre}`} onClick={() => setArchivo(r)} />
               {(r.conexion === 'api' || r.conexion === 'http') && <BotonIcono icono="key-round" etiqueta={`Nueva llave de ${r.nombre}`} onClick={() => void llaveNueva(r)} />}
-              <BotonIcono icono="trash-2" etiqueta={`Quitar ${r.nombre}`} onClick={() => void quitar(r)} /></div>}
+              <BotonIcono icono="trash-2" etiqueta={`Quitar ${r.nombre}`} onClick={() => void quitar(r)} /></CeldaAcciones>}
           </div>)}
         </Tabla> : <Vacio icono="fingerprint" titulo="Sin relojes todavía"
           detalle={ed ? 'Cualquier marca sirve: agréguelo con «Agregar reloj» y elija cómo entrega las marcas.' : undefined} />}
@@ -90,9 +90,9 @@ export function Relojes() {
             <Celda etiqueta="Código"><span className="tabular-nums">{s.codigo}</span></Celda>
             <Celda etiqueta="Marcas" num><span className="tabular-nums">{nf(s.marcas)}</span></Celda>
             <Celda etiqueta="Desde – hasta"><span className="tabular-nums">{dia(s.primera)} – {dia(s.ultima)}</span></Celda>
-            {ed && <div className="ck-fila__acts" role="cell">
+            {ed && <CeldaAcciones>
               <BotonIcono icono="user-plus" etiqueta={`Asignar el código ${s.codigo}`} onClick={() => void asignar(s)} />
-              <BotonIcono icono="x" etiqueta={`Descartar el código ${s.codigo}`} onClick={() => void descartar(s)} /></div>}
+              <BotonIcono icono="x" etiqueta={`Descartar el código ${s.codigo}`} onClick={() => void descartar(s)} /></CeldaAcciones>}
           </div>)}
         </Tabla>
       </Bloque>}
@@ -105,7 +105,7 @@ export function Relojes() {
             <div className="ck-fila__main ck-fila__t" role="cell"><b>{c.nombre}</b></div>
             <Celda etiqueta="Código">{codigoDe(c) ? <span className="tabular-nums">{codigoDe(c)}</span>
               : <span className="text-muted-foreground">{reloj && c.general ? `El general (${c.general})` : 'Sin código'}</span>}</Celda>
-            {ed && <div className="ck-fila__acts" role="cell"><BotonIcono icono="pencil" etiqueta={`Código de ${c.nombre}`} onClick={() => void cambiarCodigo(c)} /></div>}
+            {ed && <CeldaAcciones><BotonIcono icono="pencil" etiqueta={`Código de ${c.nombre}`} onClick={() => void cambiarCodigo(c)} /></CeldaAcciones>}
           </div>)}
         </Tabla> : <Vacio icono="users-round" titulo="No hay personal activo" />}
       </Bloque>

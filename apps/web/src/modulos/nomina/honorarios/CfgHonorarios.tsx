@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import type { ConfigHonorarios } from '@ecovita/shared';
-import { Boton, CampoControl, Vacio } from '@/kit';
+import { Boton, Campo, CampoControl, Vacio } from '@/kit';
 import { useConsulta } from '@/lib/consulta';
 import { APOYO, CAMPOS, TITULO } from '../clases';
 import { hacer } from '../novedades/comun';
@@ -39,7 +39,7 @@ export function CfgHonorarios() {
           </select>
         </CampoControl>
         <CampoControl etiqueta="Día de pago sugerido">
-          <input className="ck-input tabular-nums" type="number" inputMode="numeric" min={0} max={31} value={c.dia_pago} disabled={!d.editar}
+          <Campo claseEntrada="tabular-nums" type="number" inputMode="numeric" min={0} max={31} value={c.dia_pago} disabled={!d.editar}
             onChange={(x) => setC({ ...c, dia_pago: Math.max(0, Math.min(31, Math.trunc(Number(x.target.value) || 0))) })} />
         </CampoControl>
       </div>

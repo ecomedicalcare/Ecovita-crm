@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { CON_SUBSIDIO, NOMBRE_AUSENCIA, TIPOS_AUSENCIA, nombreQuincena, type AusenciaFila } from '@ecovita/shared';
-import { Boton, BotonIcono, Celda, Filtro, Marca, Paginacion, Tabla, Vacio, abrirMenu, confirmar, money, nf } from '@/kit';
+import { abrirMenu, Apilado, Boton, BotonIcono, Celda, CeldaAcciones, confirmar, Filtro, Lista, Marca, money, nf, Paginacion, Tabla, Vacio } from '@/kit';
 import { useConsulta, useVista } from '@/lib/consulta';
 import { anularAusencia, ausencias, claveAusencias, cobroSubsidio, quitarAusencia, revisarAusencias, type FiltrosAusencias } from '../api';
 import { hacer, hoyRD } from '../novedades/comun';
@@ -42,9 +42,9 @@ export function Ausencias({ editar, aprobar }: { editar: boolean; aprobar: boole
   const abrirId = (id: number) => { const a = l?.filas.find((x) => x.id === id); if (a && editar && a.estado === 'pendiente' && !a.suya) setForm(a); else poner({ estado: '', tipo: '', mes: v.cal }); };
   const hay = !!(f.tipo || f.mes || f.estado);
   return (
-    <div className="ck-apilado">
+    <Apilado>
       <CalendarioAusencias mes={v.cal} setMes={(cal) => setV((a) => ({ ...a, cal }))} abrir={abrirId} />
-      <section className="ck-card ck-lista">
+      <Lista>
         <div className="ck-lista__tools items-end" role="search">
           <Filtro etiqueta="Estado"><select className="ck-select min-w-0 max-sm:w-full" value={f.estado} onChange={(x) => poner({ estado: x.target.value })}>
             <option value="pendiente">Por aprobar</option><option value="aprobada">Aprobadas</option><option value="rechazada">Rechazadas</option>
@@ -91,16 +91,16 @@ export function Ausencias({ editar, aprobar }: { editar: boolean; aprobar: boole
                   <Celda etiqueta="Fechas"><span>{rango(a)}</span></Celda>
                   <Celda etiqueta="Días" num><b>{duracion(a)}</b></Celda>
                   <Celda etiqueta="Estado"><EstadoAus e={a.estado} />{a.nota_estado && <small>{a.nota_estado}</small>}</Celda>
-                  <div className="ck-fila__acts" role="cell">
+                  <CeldaAcciones>
                     {puedo && <BotonIcono icono="check" etiqueta={`Aprobar la ausencia de ${a.empleado}`} onClick={() => void aprobarVarias([a.id])} />}
                     {menu.length > 0 && <BotonIcono icono="ellipsis-vertical" etiqueta="Más acciones" onClick={(x) => abrirMenu(x.currentTarget, menu)} />}
-                  </div>
+                  </CeldaAcciones>
                 </div>
               );
             })}
           </Tabla>}
-      </section>
+      </Lista>
       {editar && <ModalAusencia a={form && (form === 'nueva' || form.estado === 'pendiente') ? form : null} onCerrar={() => setForm(null)} />}
-    </div>
+    </Apilado>
   );
 }

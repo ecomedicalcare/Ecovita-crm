@@ -1,12 +1,12 @@
 import { useState } from 'react';
 import { antiguedad, salarioSchema, salarioVigente, textoAntiguedad, type FichaEmpleado } from '@ecovita/shared';
-import { Boton, Celda, Tabla, Icono, money, toast } from '@/kit';
+import { Apilado, Boton, Campo, CampoControl, Celda, Icono, money, Tabla, toast } from '@/kit';
 import { useConsulta } from '@/lib/consulta';
 import { cambiarSalario, claveRegaliaEstimada, regaliaEstimada } from '../api';
 import { APOYO, CAMPOS, TITULO } from '../clases';
 import { hoyRD } from '../novedades/comun';
 import { dia } from '../textos';
-import { Campo } from './FormDatos';
+
 
 /**
  * Salario con historial (nom-1, «Cambio de salario»): el vigente hoy, la antigüedad y cada cambio con su fecha, motivo y
@@ -34,7 +34,7 @@ export function Salarios({ f, editar }: { f: FichaEmpleado; editar: boolean }) {
     } catch (e) { toast('error', (e as Error).message); } finally { setOcupado(false); }
   };
   return (
-    <div className="ck-apilado">
+    <Apilado>
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
         <div className="flex flex-col gap-2"><span className={TITULO}>Salario mensual vigente</span>
           <b className="text-2xl tabular-nums">{vigente === null ? 'Sin salario' : money(vigente)}</b></div>
@@ -48,11 +48,11 @@ export function Salarios({ f, editar }: { f: FichaEmpleado; editar: boolean }) {
         <form className="ck-apilado" noValidate onSubmit={(e) => { e.preventDefault(); void guardar(); }}>
           <h3 className={TITULO}><Icono n="trending-up" /> Registrar un cambio</h3>
           <div className={CAMPOS}>
-            <Campo etiqueta="Nuevo salario mensual *"><input className="ck-input tabular-nums" type="number" min={0} step="0.01" required value={n.monto}
-              aria-invalid={err === 'monto' || undefined} onChange={(e) => setN({ ...n, monto: e.target.value })} /></Campo>
-            <Campo etiqueta="Rige desde *"><input className="ck-input" type="date" required value={n.vigente_desde} onChange={(e) => setN({ ...n, vigente_desde: e.target.value })} /></Campo>
-            <Campo etiqueta="Motivo *" ancho><input className="ck-input" maxLength={200} required placeholder="Aumento anual, ascenso, ajuste al mínimo…" value={n.motivo}
-              aria-invalid={err === 'motivo' || undefined} onChange={(e) => setN({ ...n, motivo: e.target.value })} /></Campo>
+            <CampoControl etiqueta="Nuevo salario mensual *"><Campo claseEntrada="tabular-nums" type="number" min={0} step="0.01" required value={n.monto}
+              aria-invalid={err === 'monto' || undefined} onChange={(e) => setN({ ...n, monto: e.target.value })} /></CampoControl>
+            <CampoControl etiqueta="Rige desde *"><Campo type="date" required value={n.vigente_desde} onChange={(e) => setN({ ...n, vigente_desde: e.target.value })} /></CampoControl>
+            <CampoControl etiqueta="Motivo *" ancho><Campo maxLength={200} required placeholder="Aumento anual, ascenso, ajuste al mínimo…" value={n.motivo}
+              aria-invalid={err === 'motivo' || undefined} onChange={(e) => setN({ ...n, motivo: e.target.value })} /></CampoControl>
           </div>
           {err && <p className="ck-tag ck-tag--danger m-0 self-start" role="alert">{err === 'monto' ? 'Escribe el nuevo salario mensual.' : 'Escribe el motivo del cambio (al menos 3 letras).'}</p>}
           <Boton type="submit" variante="primary" icono="save" className="self-start" ocupado={ocupado}>Registrar salario</Boton>
@@ -69,6 +69,6 @@ export function Salarios({ f, editar }: { f: FichaEmpleado; editar: boolean }) {
             </div>))}
         </Tabla>
       ) : <p className={APOYO}>Aún no tiene salario registrado.</p>}
-    </div>
+    </Apilado>
   );
 }

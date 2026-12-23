@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { CON_ARCHIVO, CON_PAGO, NOMBRE_DECL, SIN_ARCHIVO, type EstadoDecl, type FilaDeclaracion } from '@ecovita/shared';
-import { BotonIcono, Celda, CampoControl, Icono, Tabla, Vacio, money, toast } from '@/kit';
+import { Apilado, BotonIcono, Campo, CampoControl, Celda, CeldaAcciones, Icono, Lista, money, Tabla, toast, Vacio } from '@/kit';
 import { useConsulta } from '@/lib/consulta';
 import { bajarDecl, claveDeclaraciones, declaraciones } from '../api';
 import { APOYO } from '../clases';
@@ -38,15 +38,15 @@ export function Declaraciones() {
   };
   const hoy = new Date().toISOString().slice(0, 10);
   return (
-    <div className="ck-apilado">
-      <section className="ck-card ck-lista">
+    <Apilado>
+      <Lista>
         <div className="ck-lista__tools items-end">
           <h2 className="m-0 min-w-0 flex-1 text-base font-bold max-sm:basis-full">Declaraciones</h2>
           <CampoControl etiqueta="Mes que se declara">
-            <input className="ck-input" type="month" value={d.mes.slice(0, 7)} max={hoy.slice(0, 7)} onChange={(x) => setMes(x.target.value)} />
+            <Campo type="month" value={d.mes.slice(0, 7)} max={hoy.slice(0, 7)} onChange={(x) => setMes(x.target.value)} />
           </CampoControl>
         </div>
-        <div className="ck-apilado p-4">
+        <Apilado clase="p-4">
           {d.proxima ? (
             <p className={`ck-tag ${d.proxima.dias < 0 ? 'ck-tag--danger' : d.proxima.dias <= 5 ? 'ck-tag--warn' : 'ck-tag--info'} m-0 self-start whitespace-normal`}>
               <Icono n="calendar-clock" /> Próximo vencimiento: {NOMBRE_DECL[d.proxima.tipo]}, el {dma(d.proxima.vence)}
@@ -54,7 +54,7 @@ export function Declaraciones() {
             </p>
           ) : <p className={APOYO}>Todo lo de este período está presentado y pagado.</p>}
           <p className={APOYO}>Los formatos de la TSS y del SIRLA son de fábrica y están por confirmar: ajústalos en Configuraciones › Nómina y personal › Banco y declaraciones con el instructivo vigente. El IR-3 no lleva archivo: la DGII toma el detalle del archivo de la TSS. El IR-17 suma las retenciones de ISR de todas las compras pagadas en el mes, honorarios incluidos.</p>
-        </div>
+        </Apilado>
         <Tabla etiqueta="Declaraciones del período" cols={COLS} cabeceras={['Declaración', 'Vence', { texto: 'Cantidad', num: true },
           { texto: 'Monto', num: true }, 'Estado']}>
           {d.filas.map((f) => {
@@ -71,19 +71,19 @@ export function Declaraciones() {
                 <Celda etiqueta="Cantidad" num><span className="tabular-nums">{f.empleados}</span></Celda>
                 <Celda etiqueta="Monto" num><span>{CON_PAGO.includes(f.tipo) ? money(f.monto) : '—'}</span></Celda>
                 <Celda etiqueta="Estado"><span className={`ck-tag ${tono} m-0`}>{txt}</span></Celda>
-                <div className="ck-fila__acts" role="cell">
+                <CeldaAcciones>
                   {puedeBajar && <BotonIcono icono={f.tipo === 'ir13' || f.tipo === 'ir17' ? 'file-spreadsheet' : 'file-down'}
                     etiqueta={f.tipo === 'ir13' || f.tipo === 'ir17' ? `Bajar el ${f.tipo === 'ir13' ? 'IR-13' : 'IR-17'} en Excel y PDF` : `Bajar el archivo de ${NOMBRE_DECL[f.tipo]}`} onClick={() => bajar(f)} />}
                   {puedePresentar && <BotonIcono icono="stamp" etiqueta={`Marcar presentada ${NOMBRE_DECL[f.tipo]}`} onClick={() => setPresentar(f)} />}
                   {puedePagar && <BotonIcono icono="hand-coins" etiqueta={`Pagar ${NOMBRE_DECL[f.tipo]}`} onClick={() => setPagar(f)} />}
-                </div>
+                </CeldaAcciones>
               </div>);
           })}
         </Tabla>
-      </section>
+      </Lista>
       <NovedadesTss mes={d.mes} novedades={d.novedades} editar={d.permisos.declarar && d.filas.find((f) => f.tipo === 'tss_nv')?.estado !== 'presentada'} />
       <ModalPresentar fila={presentar} onCerrar={() => setPresentar(null)} />
       <ModalPagarDecl fila={pagar} onCerrar={() => setPagar(null)} />
-    </div>
+    </Apilado>
   );
 }

@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { nombreQuincena, type NovedadFila } from '@ecovita/shared';
-import { Boton, BotonIcono, Celda, Filtro, Marca, Paginacion, Tabla, Vacio, abrirMenu, confirmar, money, nf } from '@/kit';
+import { abrirMenu, Boton, BotonIcono, Celda, CeldaAcciones, confirmar, Filtro, Lista, Marca, money, nf, Paginacion, Tabla, Vacio } from '@/kit';
 import { useConsulta, useVista } from '@/lib/consulta';
 import { CLAVE_CONCEPTOS, claveNovedades, conceptos, novedades, quitarNovedad, revisarNovedades, type FiltrosNovedades } from '../api';
 import { EstadoNov, conMotivo, hacer, opcionesQuincena } from './comun';
@@ -34,7 +34,7 @@ export function Novedades({ editar, aprobar }: { editar: boolean; aprobar: boole
   };
   const hay = !!(f.quincena || f.concepto || f.estado);
   return (
-    <section className="ck-card ck-lista">
+    <Lista>
       <div className="ck-lista__tools items-end" role="search">
         <Filtro etiqueta="Quincena"><select className="ck-select min-w-0 max-sm:w-full" value={f.quincena} onChange={(x) => poner({ quincena: x.target.value })}>
           <option value="">Todas</option>{opcionesQuincena().map((o) => <option key={o.valor} value={o.valor}>{o.etiqueta}</option>)}</select></Filtro>
@@ -72,19 +72,19 @@ export function Novedades({ editar, aprobar }: { editar: boolean; aprobar: boole
                 <Celda etiqueta="Quincena"><b>{nombreQuincena(n.desde)}</b>{n.repeticion === 'fija' && <small>Fija {n.hasta ? `hasta la ${nombreQuincena(n.hasta)}` : 'sin fecha de fin'}</small>}</Celda>
                 <Celda etiqueta="Monto" num><b className={n.tipo === 'descuento' ? 'text-destructive-texto' : undefined}>{n.tipo === 'descuento' ? '−' : ''}{money(n.monto)}</b></Celda>
                 <Celda etiqueta="Estado"><EstadoNov e={n.estado} />{n.nota_estado && <small>{n.nota_estado}</small>}</Celda>
-                <div className="ck-fila__acts" role="cell">
+                <CeldaAcciones>
                   {puedo && <BotonIcono icono="check" etiqueta={`Aprobar la novedad de ${n.empleado}`} onClick={() => void revisar([n.id], 'aprobar')} />}
                   {editar && n.estado === 'pendiente' && !n.suya && <BotonIcono icono="ellipsis-vertical" etiqueta="Más acciones" onClick={(x) => abrirMenu(x.currentTarget, [
                     { ico: 'pencil', txt: 'Editar', fn: () => setForm(n) },
                     ...(puedo ? [{ ico: 'x', txt: 'Rechazar', fn: () => void revisar([n.id], 'rechazar') }] : []),
                     { ico: 'trash-2', txt: 'Quitar', danger: true, fn: () => void quitar(n) },
                   ])} />}
-                </div>
+                </CeldaAcciones>
               </div>
             );
           })}
         </Tabla>}
       {editar && <ModalNovedad n={form} conceptos={cons ?? []} onCerrar={() => setForm(null)} />}
-    </section>
+    </Lista>
   );
 }

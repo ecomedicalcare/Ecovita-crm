@@ -5,6 +5,7 @@ import { claveMesAusencias, mesAusencias } from '../api';
 import { TITULO } from '../clases';
 import { hoyRD } from '../novedades/comun';
 import { nombreAus } from './comun';
+import { Insignia } from '@/components/ecognia/Insignias';
 
 /**
  * Calendario del mes (nom-8v §5): quién está fuera cada día. Lo aprobado sale lleno y lo pendiente con borde; los
@@ -44,7 +45,7 @@ export function CalendarioAusencias({ mes, setMes, abrir }: { mes: string; setMe
                 <div key={f} role="gridcell" aria-label={`${i + 1}: ${fuera.length ? fuera.map((a) => a.empleado).join(', ') : 'nadie fuera'}`}
                   className={cn('flex min-h-16 min-w-0 flex-col gap-1 rounded-md border border-border p-1 sm:p-2', libre && 'bg-muted', f === hoy && 'border-primary')}>
                   <span className={cn('text-xs tabular-nums', libre ? 'text-muted-foreground' : 'font-semibold')}>{i + 1}{fer.has(f) && <span className="sr-only"> (feriado)</span>}</span>
-                  {fuera.length > 0 && <span className="ck-tag ck-tag--info self-start sm:hidden pointer-coarse:inline-flex">{fuera.length}</span>}
+                  {fuera.length > 0 && <Insignia tono="info" className="self-start sm:hidden pointer-coarse:inline-flex">{fuera.length}</Insignia>}
                   <div className="flex min-w-0 flex-col gap-1 max-sm:hidden pointer-coarse:hidden">
                     {fuera.slice(0, 2).map((a) => (
                       <button key={a.id} type="button" onClick={() => abrir(a.id)} title={`${a.empleado} · ${nombreAus(a)}`}

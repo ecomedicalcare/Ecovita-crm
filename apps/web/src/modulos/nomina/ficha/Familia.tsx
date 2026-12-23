@@ -1,11 +1,12 @@
 import { useState } from 'react';
 import { PARENTESCOS_NOM, TIPOS_FORMACION, dependienteSchema, formacionSchema, nombreDe, type FichaEmpleado } from '@ecovita/shared';
-import { Boton, BotonIcono, Icono, confirmar, toast } from '@/kit';
+import { Apilado, Boton, BotonIcono, Campo, CampoControl, confirmar, Icono, toast } from '@/kit';
 import { Casilla } from '@/components/ecognia/Chips';
 import { guardarDependiente, guardarFormacion, quitarFila } from '../api';
 import { APOYO, CAMPOS, TITULO } from '../clases';
 import { dia } from '../textos';
-import { Campo } from './FormDatos';
+
+import { Insignia } from '@/components/ecognia/Insignias';
 
 /**
  * Familia y formación (nom-1): dependientes con parentesco (los adicionales del SFS se descuentan en nom-3) y el nivel
@@ -50,18 +51,18 @@ export function Familia({ f, editar }: { f: FichaEmpleado; editar: boolean }) {
   };
   const hoy = new Date().toLocaleDateString('en-CA');
   return (
-    <div className="ck-apilado">
+    <Apilado>
       <section className="flex flex-col gap-2" aria-label="Dependientes">
         <div className="flex flex-wrap items-center justify-between gap-2"><h3 className={TITULO}><Icono n="users-round" /> Dependientes</h3>
           {editar && !dep && <Boton tamano="sm" icono="plus" onClick={() => abrirDep(DEP0)}>Agregar dependiente</Boton>}</div>
         {dep && <form className="ck-apilado" noValidate onSubmit={(x) => { x.preventDefault(); enviarDep(); }}>
           <div className={CAMPOS}>
-            <Campo etiqueta="Nombre completo *"><input className="ck-input" maxLength={120} value={dep.nombre} aria-invalid={!!err || undefined}
-              onChange={(x) => { setErr(''); setDep({ ...dep, nombre: x.target.value }); }} /></Campo>
-            <Campo etiqueta="Parentesco"><select className="ck-select w-full" value={dep.parentesco} onChange={(x) => setDep({ ...dep, parentesco: x.target.value })}>
-              {PARENTESCOS_NOM.map(([k, n]) => <option key={k} value={k}>{n}</option>)}</select></Campo>
-            <Campo etiqueta="Fecha de nacimiento"><input className="ck-input" type="date" value={dep.nacimiento} onChange={(x) => setDep({ ...dep, nacimiento: x.target.value })} /></Campo>
-            <Campo etiqueta="Cédula o acta"><input className="ck-input" maxLength={30} value={dep.documento} onChange={(x) => setDep({ ...dep, documento: x.target.value })} /></Campo>
+            <CampoControl etiqueta="Nombre completo *"><Campo maxLength={120} value={dep.nombre} aria-invalid={!!err || undefined}
+              onChange={(x) => { setErr(''); setDep({ ...dep, nombre: x.target.value }); }} /></CampoControl>
+            <CampoControl etiqueta="Parentesco"><select className="ck-select w-full" value={dep.parentesco} onChange={(x) => setDep({ ...dep, parentesco: x.target.value })}>
+              {PARENTESCOS_NOM.map(([k, n]) => <option key={k} value={k}>{n}</option>)}</select></CampoControl>
+            <CampoControl etiqueta="Fecha de nacimiento"><Campo type="date" value={dep.nacimiento} onChange={(x) => setDep({ ...dep, nacimiento: x.target.value })} /></CampoControl>
+            <CampoControl etiqueta="Cédula o acta"><Campo maxLength={30} value={dep.documento} onChange={(x) => setDep({ ...dep, documento: x.target.value })} /></CampoControl>
           </div>
           <Casilla checked={dep.adicional_sfs} onCheckedChange={(v) => setDep({ ...dep, adicional_sfs: v === true })} etiqueta="Dependiente adicional del SFS"
             ayuda="Su costo se descuenta al empleado en la nómina." />
@@ -71,7 +72,7 @@ export function Familia({ f, editar }: { f: FichaEmpleado; editar: boolean }) {
         </form>}
         {f.dependientes.length ? <ul className="m-0 list-none p-0">{f.dependientes.map((d) => (
           <li key={d.id} className={LI}><span className="min-w-0"><b>{d.nombre}</b> · {nombreDe(PARENTESCOS_NOM, d.parentesco)}
-            {d.nacimiento && <> · {dia(d.nacimiento)}</>}{d.adicional_sfs && <span className="ck-tag ml-2">Adicional SFS</span>}</span>
+            {d.nacimiento && <> · {dia(d.nacimiento)}</>}{d.adicional_sfs && <Insignia className="ml-2">Adicional SFS</Insignia>}</span>
             {editar && <span className="flex gap-1"><BotonIcono icono="pencil" etiqueta={`Editar a ${d.nombre}`} onClick={() => editarDep(d)} />
               <BotonIcono icono="trash-2" etiqueta={`Quitar a ${d.nombre}`} onClick={() => void quitar('dependiente', d.id, d.nombre)} /></span>}</li>))}</ul>
           : !dep && <p className={APOYO}>Sin dependientes registrados.</p>}
@@ -81,14 +82,14 @@ export function Familia({ f, editar }: { f: FichaEmpleado; editar: boolean }) {
           {editar && !form && <Boton tamano="sm" icono="plus" onClick={() => abrirFor(FOR0)}>Agregar</Boton>}</div>
         {form && <form className="ck-apilado" noValidate onSubmit={(x) => { x.preventDefault(); enviarFor(); }}>
           <div className={CAMPOS}>
-            <Campo etiqueta="Tipo"><select className="ck-select w-full" value={form.tipo} onChange={(x) => setForm({ ...form, tipo: x.target.value })}>
-              {TIPOS_FORMACION.map(([k, n]) => <option key={k} value={k}>{n}</option>)}</select></Campo>
-            <Campo etiqueta="Descripción *"><input className="ck-input" maxLength={200} placeholder="Licenciatura en Enfermería, BLS…" value={form.descripcion}
-              aria-invalid={!!err || undefined} onChange={(x) => { setErr(''); setForm({ ...form, descripcion: x.target.value }); }} /></Campo>
-            <Campo etiqueta="Institución"><input className="ck-input" maxLength={150} value={form.institucion} onChange={(x) => setForm({ ...form, institucion: x.target.value })} /></Campo>
-            <Campo etiqueta="Número"><input className="ck-input" maxLength={60} value={form.numero} onChange={(x) => setForm({ ...form, numero: x.target.value })} /></Campo>
-            <Campo etiqueta="Fecha"><input className="ck-input" type="date" value={form.fecha} onChange={(x) => setForm({ ...form, fecha: x.target.value })} /></Campo>
-            <Campo etiqueta="Vence"><input className="ck-input" type="date" value={form.vence} onChange={(x) => setForm({ ...form, vence: x.target.value })} /></Campo>
+            <CampoControl etiqueta="Tipo"><select className="ck-select w-full" value={form.tipo} onChange={(x) => setForm({ ...form, tipo: x.target.value })}>
+              {TIPOS_FORMACION.map(([k, n]) => <option key={k} value={k}>{n}</option>)}</select></CampoControl>
+            <CampoControl etiqueta="Descripción *"><Campo maxLength={200} placeholder="Licenciatura en Enfermería, BLS…" value={form.descripcion}
+              aria-invalid={!!err || undefined} onChange={(x) => { setErr(''); setForm({ ...form, descripcion: x.target.value }); }} /></CampoControl>
+            <CampoControl etiqueta="Institución"><Campo maxLength={150} value={form.institucion} onChange={(x) => setForm({ ...form, institucion: x.target.value })} /></CampoControl>
+            <CampoControl etiqueta="Número"><Campo maxLength={60} value={form.numero} onChange={(x) => setForm({ ...form, numero: x.target.value })} /></CampoControl>
+            <CampoControl etiqueta="Fecha"><Campo type="date" value={form.fecha} onChange={(x) => setForm({ ...form, fecha: x.target.value })} /></CampoControl>
+            <CampoControl etiqueta="Vence"><Campo type="date" value={form.vence} onChange={(x) => setForm({ ...form, vence: x.target.value })} /></CampoControl>
           </div>
           {err && <p className={ERROR} role="alert">{err}</p>}
           <div className="flex flex-wrap gap-2"><Boton type="submit" variante="primary" tamano="sm" icono="save">Guardar</Boton>
@@ -102,6 +103,6 @@ export function Familia({ f, editar }: { f: FichaEmpleado; editar: boolean }) {
               <BotonIcono icono="trash-2" etiqueta={`Quitar ${x.descripcion}`} onClick={() => void quitar('formacion', x.id, x.descripcion)} /></span>}</li>))}</ul>
           : !form && <p className={APOYO}>Sin títulos ni certificaciones registrados.</p>}
       </section>
-    </div>
+    </Apilado>
   );
 }

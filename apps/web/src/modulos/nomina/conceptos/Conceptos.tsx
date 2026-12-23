@@ -1,10 +1,11 @@
 import { useState } from 'react';
 import { BASES_LEGALES, nombreDe, type ConceptoNomina } from '@ecovita/shared';
-import { Boton, BotonIcono, Celda, Icono, Tabla, Vacio } from '@/kit';
+import { Boton, BotonIcono, Celda, CeldaAcciones, Icono, Tabla, Vacio } from '@/kit';
 import { useConsulta } from '@/lib/consulta';
 import { CLAVE_CONCEPTOS, conceptos } from '../api';
 import { TITULO } from '../clases';
 import { ModalConcepto } from './ModalConcepto';
+import { Insignia } from '@/components/ecognia/Insignias';
 
 /**
  * Conceptos de nómina (nom-2, §3.1), dentro de Parámetros: ingresos y descuentos con lo que dice la ley de cada uno
@@ -12,7 +13,7 @@ import { ModalConcepto } from './ModalConcepto';
  * cambian su cuenta contable.
  */
 const COLS = 'minmax(13rem, 1.6fr) minmax(7rem, .7fr) minmax(12rem, 1.4fr) minmax(10rem, 1.2fr)';
-const Si = ({ v, t }: { v: boolean; t: string }) => (v ? <span className="ck-tag ck-tag--ok">{t}</span> : null);
+const Si = ({ v, t }: { v: boolean; t: string }) => (v ? <Insignia tono="ok">{t}</Insignia> : null);
 
 export function Conceptos({ editar }: { editar: boolean }) {
   const { datos: l, error } = useConsulta(CLAVE_CONCEPTOS, conceptos);
@@ -34,7 +35,7 @@ export function Conceptos({ editar }: { editar: boolean }) {
                   {!c.cotiza_tss && !c.grava_isr && !c.regalia && <span className="text-muted-foreground">Exento</span>}</span>
                 : <span>{nombreDe(BASES_LEGALES, c.base_legal ?? '')}</span>}</Celda>
               <Celda etiqueta="Cuenta contable">{c.cuenta ?? <span className="text-muted-foreground">Sin cuenta</span>}</Celda>
-              {editar && <div className="ck-fila__acts" role="cell"><BotonIcono icono="pencil" etiqueta={`Editar ${c.nombre}`} onClick={() => setForm(c)} /></div>}
+              {editar && <CeldaAcciones><BotonIcono icono="pencil" etiqueta={`Editar ${c.nombre}`} onClick={() => setForm(c)} /></CeldaAcciones>}
             </div>))}
         </Tabla>}
       {editar && <ModalConcepto c={form} onCerrar={() => setForm(null)} />}

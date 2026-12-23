@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { retencionNueva, type DetalleLiqHonorario } from '@ecovita/shared';
-import { Boton, CampoControl, Modal, money, toast } from '@/kit';
+import { Boton, Campo, CampoControl, Modal, money, toast } from '@/kit';
 import { ErrorApi } from '@/lib/api';
 import { useConsulta } from '@/lib/consulta';
 import { CLAVE_CATALOGO, catalogo } from '../api';
@@ -52,14 +52,14 @@ export function ModalPagarLiq({ l, onCerrar }: { l: DetalleLiqHonorario | null; 
             </select>
           </CampoControl>
           <CampoControl etiqueta="Monto *">
-            <input className="ck-input tabular-nums" type="number" inputMode="decimal" min={0} step="0.01" max={saldo} value={f.monto}
+            <Campo claseEntrada="tabular-nums" type="number" inputMode="decimal" min={0} step="0.01" max={saldo} value={f.monto}
               onChange={(x) => { setF({ ...f, monto: x.target.value }); setErr(null); }} />
           </CampoControl>
           <CampoControl etiqueta="Fecha *">
-            <input className="ck-input" type="date" max={hoyRD()} value={f.fecha} onChange={(x) => { setF({ ...f, fecha: x.target.value }); setTasa(null); }} />
+            <Campo type="date" max={hoyRD()} value={f.fecha} onChange={(x) => { setF({ ...f, fecha: x.target.value }); setTasa(null); }} />
           </CampoControl>
           <CampoControl etiqueta="Referencia">
-            <input className="ck-input" maxLength={120} value={f.referencia} onChange={(x) => setF({ ...f, referencia: x.target.value })} />
+            <Campo maxLength={120} value={f.referencia} onChange={(x) => setF({ ...f, referencia: x.target.value })} />
           </CampoControl>
         </div>
         <p className={APOYO}>Se paga la compra {l?.compra?.numero} del médico: sale el dinero, se salda «Proveedores» y la liquidación queda pagada cuando no tiene saldo.</p>

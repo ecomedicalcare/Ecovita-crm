@@ -1,10 +1,10 @@
 import { useEffect, useState } from 'react';
 import { CONEXIONES_RELOJ, NOMBRE_CONEXION, ZONA_RELOJ, relojSchema, type ConexionReloj, type RelojFila } from '@ecovita/shared';
-import { Boton, Modal, toast } from '@/kit';
+import { Apilado, Boton, Campo, CampoControl, Modal, toast } from '@/kit';
 import { Aviso } from '@/components/ecognia/Bloques';
 import { Casilla } from '@/components/ecognia/Chips';
 import { useConsulta } from '@/lib/consulta';
-import { Campo } from '../ficha/FormDatos';
+
 import { APOYO, CAMPOS } from '../clases';
 import { CLAVE_HORARIOS, guardarReloj, horarios, servidorEcognia } from './api';
 
@@ -66,11 +66,11 @@ const direccion = (conexion: ConexionReloj, llave: string) =>
 export function LlaveReloj({ abierto, titulo, llave, conexion, onCerrar }: { abierto: boolean; titulo: string; llave: string; conexion: ConexionReloj; onCerrar: () => void }) {
   return (
     <Modal abierto={abierto} onCerrar={onCerrar} icono="key-round" titulo={titulo} pie={<Boton variante="primary" onClick={onCerrar}>Listo</Boton>}>
-      <div className="ck-apilado">
+      <Apilado>
         <Aviso tono="aviso" titulo="Se muestra una sola vez">Cópiela ahora y póngala en el reloj o en el programa. Si se pierde, cree otra.</Aviso>
         <Dato etiqueta="Llave" valor={llave} />
         <Dato etiqueta={conexion === 'http' ? 'Ruta en el reloj' : 'Dirección'} valor={direccion(conexion, llave)} />
-      </div>
+      </Apilado>
     </Modal>
   );
 }
@@ -105,18 +105,18 @@ export function ModalReloj({ r, onCerrar }: { r: RelojFila | 'nuevo' | null; onC
       <form className="ck-apilado" noValidate onSubmit={(e) => { e.preventDefault(); void guardar(); }}>
         <p className={APOYO}>Sirve cualquier marca. La marca y el modelo son solo para reconocerlo; lo que importa es cómo entrega las marcas.</p>
         <div className={CAMPOS}>
-          <Campo etiqueta="Nombre *"><input className="ck-input" value={f.nombre} onChange={t('nombre')} placeholder="Reloj de la entrada" /></Campo>
-          <Campo etiqueta="Sede *"><select className="ck-select w-full" value={f.sucursal_id} onChange={t('sucursal_id')}>
-            <option value="">Elige la sede</option>{h?.sedes.map((s) => <option key={s.id} value={s.id}>{s.nombre}</option>)}</select></Campo>
-          <Campo etiqueta="Conexión *"><select className="ck-select w-full" value={f.conexion} onChange={t('conexion')}>
-            {CONEXIONES_RELOJ.map((c) => <option key={c} value={c}>{NOMBRE_CONEXION[c]}</option>)}</select></Campo>
-          <Campo etiqueta={f.conexion === 'adms' ? 'Número de serie *' : 'Número de serie'} ayuda="En el reloj: Menú › Sistema › Información del equipo">
-            <input className="ck-input" value={f.serie} onChange={t('serie')} autoComplete="off" /></Campo>
-          <Campo etiqueta="Marca"><input className="ck-input" value={f.marca} onChange={t('marca')} placeholder="ZKTeco, Hikvision, Anviz…" /></Campo>
-          <Campo etiqueta="Modelo"><input className="ck-input" value={f.modelo} onChange={t('modelo')} /></Campo>
-          <Campo etiqueta="Zona horaria del reloj"><input className="ck-input" value={f.zona} onChange={t('zona')} /></Campo>
-          {f.conexion !== 'archivo' && <Campo etiqueta="IP permitida" ayuda="Opcional: solo acepta marcas desde esta IP pública">
-            <input className="ck-input tabular-nums" inputMode="decimal" value={f.ip_permitida} onChange={t('ip_permitida')} /></Campo>}
+          <CampoControl etiqueta="Nombre *"><Campo value={f.nombre} onChange={t('nombre')} placeholder="Reloj de la entrada" /></CampoControl>
+          <CampoControl etiqueta="Sede *"><select className="ck-select w-full" value={f.sucursal_id} onChange={t('sucursal_id')}>
+            <option value="">Elige la sede</option>{h?.sedes.map((s) => <option key={s.id} value={s.id}>{s.nombre}</option>)}</select></CampoControl>
+          <CampoControl etiqueta="Conexión *"><select className="ck-select w-full" value={f.conexion} onChange={t('conexion')}>
+            {CONEXIONES_RELOJ.map((c) => <option key={c} value={c}>{NOMBRE_CONEXION[c]}</option>)}</select></CampoControl>
+          <CampoControl etiqueta={f.conexion === 'adms' ? 'Número de serie *' : 'Número de serie'} ayuda="En el reloj: Menú › Sistema › Información del equipo">
+            <Campo value={f.serie} onChange={t('serie')} autoComplete="off" /></CampoControl>
+          <CampoControl etiqueta="Marca"><Campo value={f.marca} onChange={t('marca')} placeholder="ZKTeco, Hikvision, Anviz…" /></CampoControl>
+          <CampoControl etiqueta="Modelo"><Campo value={f.modelo} onChange={t('modelo')} /></CampoControl>
+          <CampoControl etiqueta="Zona horaria del reloj"><Campo value={f.zona} onChange={t('zona')} /></CampoControl>
+          {f.conexion !== 'archivo' && <CampoControl etiqueta="IP permitida" ayuda="Opcional: solo acepta marcas desde esta IP pública">
+            <Campo claseEntrada="tabular-nums" inputMode="decimal" value={f.ip_permitida} onChange={t('ip_permitida')} /></CampoControl>}
         </div>
         <fieldset className="m-0 flex min-w-0 flex-col gap-4 border-0 p-0">
           <Casilla etiqueta="El reloj indica el tipo con sus teclas" checked={f.usa_teclas} onCheckedChange={(v) => setF({ ...f, usa_teclas: v === true })}

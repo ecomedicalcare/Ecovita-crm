@@ -1,6 +1,6 @@
 import { memo, useCallback } from 'react';
 import { NOMBRE_REP_HON, TIPOS_REP_HON, reporteHonSchema, type FiltroRepHon, type ReporteHonorarios, type TipoRepHon } from '@ecovita/shared';
-import { Boton, Celda, CampoControl, Tabla, Vacio, money, nf, toast, usePaleta } from '@/kit';
+import { Apilado, Boton, Campo, CampoControl, Celda, Lista, money, nf, Tabla, toast, usePaleta, Vacio } from '@/kit';
 import { GraficaBarras } from '@/kit/graficas';
 import { useConsulta, useVista } from '@/lib/consulta';
 import { APOYO } from '../clases';
@@ -27,11 +27,11 @@ function PorMedico({ r }: { r: ReporteHonorarios }) {
   const pal = usePaleta(), t = r.total;
   return (
     <>
-      <div className="ck-apilado p-6 max-sm:p-4">
+      <Apilado clase="p-6 max-sm:p-4">
         <p className={APOYO}>{nf(t.liquidaciones)} liquidación(es). Bruto {money(t.bruto)}, retención {money(t.retencion)}, neto {money(t.neto)}; pagado {money(t.pagado)}
           {' '}y saldo {money(t.saldo)} (incluye lo calculado que falta aprobar).</p>
         {r.medicos.length > 0 && <div className="ck-chartbox"><Barras r={r} color={pal.series[0]!} /></div>}
-      </div>
+      </Apilado>
       <Tabla etiqueta="Honorarios por médico" acciones={false} cols={COLS_MED} cabeceras={['Médico', { texto: 'Liquidaciones', num: true }, { texto: 'Bruto', num: true },
         { texto: 'Retención', num: true }, { texto: 'Neto', num: true }, { texto: 'Pagado', num: true }, { texto: 'Saldo', num: true }]}>
         {[...r.medicos.map((f) => ({ ...f, clave: String(f.medico_id) })), { ...t, medico: 'Total', medico_id: 0, clave: 'total' }].map((f) => (
@@ -73,7 +73,7 @@ export function ReportesHonorarios() {
   const poner = (x: Partial<FiltroRepHon>) => setF((a) => ({ ...a, ...x }));
   const vacio = r && (r.tipo === 'medicos' ? !r.medicos.length : !r.estudios.length);
   return (
-    <section className="ck-card ck-lista">
+    <Lista>
       <div className="ck-lista__tools items-end">
         <h2 className="m-0 min-w-0 flex-1 text-base font-bold max-lg:basis-full">Honorarios médicos</h2>
         <CampoControl etiqueta="Reporte">
@@ -81,9 +81,9 @@ export function ReportesHonorarios() {
             {TIPOS_REP_HON.map((t) => <option key={t} value={t}>{NOMBRE_REP_HON[t]}</option>)}</select>
         </CampoControl>
         <CampoControl etiqueta="Desde">
-          <input className="ck-input" type="month" value={f.desde} max={f.hasta} onChange={(x) => x.target.value && poner({ desde: x.target.value })} /></CampoControl>
+          <Campo type="month" value={f.desde} max={f.hasta} onChange={(x) => x.target.value && poner({ desde: x.target.value })} /></CampoControl>
         <CampoControl etiqueta="Hasta">
-          <input className="ck-input" type="month" value={f.hasta} max={hoy()} onChange={(x) => x.target.value && poner({ hasta: x.target.value, ...(x.target.value < f.desde ? { desde: x.target.value } : {}) })} /></CampoControl>
+          <Campo type="month" value={f.hasta} max={hoy()} onChange={(x) => x.target.value && poner({ hasta: x.target.value, ...(x.target.value < f.desde ? { desde: x.target.value } : {}) })} /></CampoControl>
         <Boton icono="file-spreadsheet" disabled={!valido.success} onClick={() => void exportarRepHon(f).catch((e: Error) => toast('error', e.message))}>Exportar a Excel</Boton>
       </div>
       {!valido.success ? <Vacio icono="calendar-x" titulo={valido.error.issues[0]!.message} />
@@ -91,6 +91,6 @@ export function ReportesHonorarios() {
         : !r ? <div className="eco-esqueleto" aria-busy="true"><i /><i /><i /></div>
         : vacio ? <Vacio icono="chart-column" titulo="Sin liquidaciones en ese rango" detalle="Salen de las liquidaciones calculadas, aprobadas o pagadas." />
         : r.tipo === 'medicos' ? <PorMedico r={r} /> : <PorEstudio r={r} />}
-    </section>
+    </Lista>
   );
 }

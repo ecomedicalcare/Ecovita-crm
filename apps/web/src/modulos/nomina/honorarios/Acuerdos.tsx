@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react';
 import type { DatosHonorarios, MedicoHonorarios, ReglaHonorarioFila } from '@ecovita/shared';
-import { Boton, BotonIcono, Celda, Tabla, Vacio } from '@/kit';
+import { Apilado, Boton, BotonIcono, Celda, CeldaAcciones, Tabla, Vacio } from '@/kit';
 import { APOYO } from '../clases';
 import { Bloque } from '../ponche/Horarios';
 import { ModalAcuerdo } from './ModalAcuerdo';
@@ -22,7 +22,7 @@ export function Acuerdos({ d }: { d: DatosHonorarios }) {
   const ed = d.editar;
   const editarRegla = (r: ReglaHonorarioFila) => setRegla({ regla: r, medico: r.medico_id ? { id: r.medico_id, nombre: nombres.get(r.medico_id) ?? 'el médico' } : null });
   return (
-    <div className="ck-apilado">
+    <Apilado>
       <Bloque titulo="Tabla de la clínica" icono="percent" accion={<span className="flex flex-wrap gap-2">
         <Boton tamano="sm" icono="history" onClick={() => setHist({ id: 0, nombre: 'la tabla de la clínica' })}>Historial</Boton>
         {ed && <Boton tamano="sm" icono="plus" onClick={() => setRegla({ medico: null, regla: null })}>Nueva regla</Boton>}</span>}>
@@ -37,11 +37,11 @@ export function Acuerdos({ d }: { d: DatosHonorarios }) {
             <Celda etiqueta="Acuerdo">{ESTADO[m.estado]}{m.acuerdo && <small className="block text-muted-foreground">desde el {fechaCorta(m.acuerdo.desde)}</small>}</Celda>
             <Celda etiqueta="Cómo cobra">{!m.acuerdo || m.acuerdo.persona === 'fisica' ? 'Persona física' : `Sociedad · ${m.acuerdo.rnc}`}</Celda>
             <Celda etiqueta="Excepciones"><span className="tabular-nums">{m.excepciones || '—'}</span></Celda>
-            <div className="ck-fila__acts" role="cell">
+            <CeldaAcciones>
               {ed && <BotonIcono icono="pencil" etiqueta={`Acuerdo de ${m.nombre}`} onClick={() => setAcuerdo(m)} />}
               {ed && m.estado !== 'no_cobra' && <BotonIcono icono="plus" etiqueta={`Agregar excepción a ${m.nombre}`} onClick={() => setRegla({ medico: { id: m.medico_id, nombre: m.nombre }, regla: null })} />}
               <BotonIcono icono="history" etiqueta={`Historial de ${m.nombre}`} onClick={() => setHist({ id: m.medico_id, nombre: m.nombre })} />
-            </div>
+            </CeldaAcciones>
           </div>)}
         </Tabla> : <Vacio icono="stethoscope" titulo="No hay médicos activos" detalle="Se registran en el módulo Médicos." />}
       </Bloque>
@@ -52,6 +52,6 @@ export function Acuerdos({ d }: { d: DatosHonorarios }) {
       <ModalRegla abierta={regla} d={d} onCerrar={() => setRegla(null)} />
       <ModalAcuerdo m={acuerdo} d={d} onCerrar={() => setAcuerdo(null)} />
       <ModalHistorial de={hist} onCerrar={() => setHist(null)} />
-    </div>
+    </Apilado>
   );
 }

@@ -1,12 +1,13 @@
 import { useState } from 'react';
 import { DIAS_SIN_ENVIAR, NOMBRE_QUIEN, type DatosHonorarios, type FilaQuienFactura } from '@ecovita/shared';
-import { Boton, BotonIcono, Celda, Tabla, Vacio, nf, toast } from '@/kit';
+import { Apilado, Boton, BotonIcono, Celda, CeldaAcciones, nf, Tabla, toast, Vacio } from '@/kit';
 import { useConsulta } from '@/lib/consulta';
 import { APOYO } from '../clases';
 import { Bloque } from '../ponche/Horarios';
 import { fechaCorta } from './ReglasTabla';
 import { CLAVE_QUIEN_FACTURA, guardarMedicoArs, quienFactura } from './api';
 import { ModalMedicoArs, type ArsAbierta } from './ModalMedicoArs';
+import { Insignia } from '@/components/ecognia/Insignias';
 
 /**
  * Honorarios › Quién factura (hon-2a, A2 y A4): por médico y ARS, las citas con cobertura de los últimos 6 meses y si la
@@ -31,7 +32,7 @@ export function QuienFactura({ d }: { d: DatosHonorarios }) {
     catch (e) { toast('error', (e as Error).message); } finally { setOcupado(''); }
   };
   return (
-    <div className="ck-apilado">
+    <Apilado>
       <p className={APOYO}>Quien tiene el contrato con la ARS es quien le factura. Ecognia lo sugiere con las citas con seguro del {fechaCorta(q.desde)} al {fechaCorta(q.hasta)}:
         si la clínica envió casi todas a la ARS, le factura la clínica; si casi ninguna, el médico. Las de los últimos {DIAS_SIN_ENVIAR} días todavía no cuentan.</p>
       <Bloque titulo={`Médicos y ARS${choques ? ` · ${choques} por revisar` : ''}`} icono="landmark"
@@ -40,7 +41,7 @@ export function QuienFactura({ d }: { d: DatosHonorarios }) {
           cabeceras={['Médico', 'ARS', { texto: 'Citas con seguro', num: true }, 'Anotado', 'Sugerencia']}>
           {q.filas.map((f) => <div key={`${f.medico_id}-${f.ars_id}`} role="row" className="ck-fila">
             <div className="ck-fila__main ck-fila__t" role="cell"><b>{f.medico}</b>
-              {f.choque && <span className="ck-tag ck-tag--warn mt-2 self-start whitespace-normal">{CHOQUE[f.choque]}</span>}</div>
+              {f.choque && <Insignia tono="aviso" className="mt-2 self-start whitespace-normal">{CHOQUE[f.choque]}</Insignia>}</div>
             <Celda etiqueta="ARS">{f.ars}{f.codigo && <small className="block text-muted-foreground">Código {f.codigo}</small>}</Celda>
             <Celda etiqueta="Citas con seguro" num><span className="tabular-nums">{nf(f.citas)}</span>
               <small className="block text-muted-foreground">{nf(f.enviadas)} enviadas · {nf(f.sin_enviar)} sin enviar{f.recientes ? ` · ${nf(f.recientes)} recientes` : ''}</small></Celda>
@@ -48,12 +49,12 @@ export function QuienFactura({ d }: { d: DatosHonorarios }) {
             <Celda etiqueta="Sugerencia">{f.sugerida ? NOMBRE_QUIEN[f.sugerida] : <span className="text-muted-foreground">{f.citas < 3 ? 'Pocas citas' : 'Mezclado: decide usted'}</span>}
               {q.editar && pendiente(f) && <Boton tamano="sm" icono="check" className="mt-2 self-start" ocupado={ocupado === `${f.medico_id}-${f.ars_id}`}
                 onClick={() => void confirmarSugerencia(f)}>Confirmar</Boton>}</Celda>
-            {q.editar && <div className="ck-fila__acts" role="cell"><BotonIcono icono="pencil" etiqueta={`Cambiar ${f.ars} de ${f.medico}`}
-              onClick={() => setAbierta({ medico_id: f.medico_id, ars_id: f.ars_id, codigo: f.codigo, factura: f.anotado ?? 'clinica', existe: !!f.anotado })} /></div>}
+            {q.editar && <CeldaAcciones><BotonIcono icono="pencil" etiqueta={`Cambiar ${f.ars} de ${f.medico}`}
+              onClick={() => setAbierta({ medico_id: f.medico_id, ars_id: f.ars_id, codigo: f.codigo, factura: f.anotado ?? 'clinica', existe: !!f.anotado })} /></CeldaAcciones>}
           </div>)}
         </Tabla> : <Vacio icono="landmark" titulo="Sin citas con seguro en 6 meses" detalle="Cuando haya citas completadas con ARS, aquí sale quién le factura a cada una." />}
       </Bloque>
       <ModalMedicoArs abierta={abierta} medicos={medicos} ars={d.ars} onCerrar={() => setAbierta(null)} />
-    </div>
+    </Apilado>
   );
 }

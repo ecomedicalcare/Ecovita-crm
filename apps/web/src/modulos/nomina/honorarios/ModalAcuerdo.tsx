@@ -1,8 +1,8 @@
 import { useEffect, useState } from 'react';
 import { acuerdoHonorarioSchema, type DatosHonorarios, type MedicoHonorarios } from '@ecovita/shared';
-import { Boton, BotonIcono, Modal, toast } from '@/kit';
+import { Boton, BotonIcono, Campo, CampoControl, Modal, toast } from '@/kit';
 import { Casilla } from '@/components/ecognia/Chips';
-import { Campo } from '../ficha/FormDatos';
+
 import { APOYO, CAMPOS, TITULO } from '../clases';
 import { guardarAcuerdo } from './api';
 
@@ -41,13 +41,13 @@ export function ModalAcuerdo({ m, d, onCerrar }: { m: MedicoHonorarios | null; d
           ayuda="Apagado, no se le liquida nada (por ejemplo, un médico empleado con salario)." />
         {f.cobra && <>
           <div className={CAMPOS}>
-            <Campo etiqueta="Cobra como"><select className="ck-select w-full" value={f.persona} onChange={(e) => setF({ ...f, persona: e.target.value as 'fisica' | 'sociedad' })}>
-              <option value="fisica">Persona física</option><option value="sociedad">Sociedad (con RNC)</option></select></Campo>
-            {f.persona === 'sociedad' && <Campo etiqueta="RNC de la sociedad *"><input className="ck-input tabular-nums" inputMode="numeric" value={f.rnc} onChange={(e) => setF({ ...f, rnc: e.target.value })} /></Campo>}
-            <Campo etiqueta="Mínimo garantizado al mes (RD$)" ayuda="Opcional: si su parte del mes no llega, se completa">
-              <input className="ck-input tabular-nums" inputMode="decimal" value={f.minimo_mes} onChange={(e) => setF({ ...f, minimo_mes: e.target.value })} /></Campo>
-            <Campo etiqueta="Vigente desde *" ayuda="Otra fecha crea una versión nueva; la de antes queda en el historial">
-              <input type="date" className="ck-input" value={f.desde} onChange={(e) => setF({ ...f, desde: e.target.value })} /></Campo>
+            <CampoControl etiqueta="Cobra como"><select className="ck-select w-full" value={f.persona} onChange={(e) => setF({ ...f, persona: e.target.value as 'fisica' | 'sociedad' })}>
+              <option value="fisica">Persona física</option><option value="sociedad">Sociedad (con RNC)</option></select></CampoControl>
+            {f.persona === 'sociedad' && <CampoControl etiqueta="RNC de la sociedad *"><Campo claseEntrada="tabular-nums" inputMode="numeric" value={f.rnc} onChange={(e) => setF({ ...f, rnc: e.target.value })} /></CampoControl>}
+            <CampoControl etiqueta="Mínimo garantizado al mes (RD$)" ayuda="Opcional: si su parte del mes no llega, se completa">
+              <Campo claseEntrada="tabular-nums" inputMode="decimal" value={f.minimo_mes} onChange={(e) => setF({ ...f, minimo_mes: e.target.value })} /></CampoControl>
+            <CampoControl etiqueta="Vigente desde *" ayuda="Otra fecha crea una versión nueva; la de antes queda en el historial">
+              <input type="date" className="ck-input" value={f.desde} onChange={(e) => setF({ ...f, desde: e.target.value })} /></CampoControl>
           </div>
           <Casilla etiqueta="Emite su propio comprobante fiscal" checked={f.emite_comprobante} onCheckedChange={(v) => setF({ ...f, emite_comprobante: v === true })}
             ayuda="Si no, la clínica emite el comprobante al liquidarle (hon-3)." />
@@ -55,16 +55,16 @@ export function ModalAcuerdo({ m, d, onCerrar }: { m: MedicoHonorarios | null; d
             <h3 className={TITULO}>Escalonado por volumen</h3>
             <p className={APOYO}>Desde cierto número de estudios en el período, sus porcentajes suben unos puntos. Ejemplo: desde el estudio 101, 5 puntos más.</p>
             {f.tramos.map((t, i) => <div key={i} className="flex min-w-0 flex-wrap items-end gap-2">
-              <Campo etiqueta="Desde el estudio"><input className="ck-input tabular-nums" inputMode="numeric" value={t.desde} onChange={(e) => tramo(i, 'desde', e.target.value)} /></Campo>
-              <Campo etiqueta="Puntos más"><input className="ck-input tabular-nums" inputMode="decimal" value={t.puntos} onChange={(e) => tramo(i, 'puntos', e.target.value)} /></Campo>
+              <CampoControl etiqueta="Desde el estudio"><Campo claseEntrada="tabular-nums" inputMode="numeric" value={t.desde} onChange={(e) => tramo(i, 'desde', e.target.value)} /></CampoControl>
+              <CampoControl etiqueta="Puntos más"><Campo claseEntrada="tabular-nums" inputMode="decimal" value={t.puntos} onChange={(e) => tramo(i, 'puntos', e.target.value)} /></CampoControl>
               <BotonIcono icono="x" etiqueta={`Quitar el tramo ${i + 1}`} onClick={() => setF({ ...f, tramos: f.tramos.filter((_, j) => j !== i) })} />
             </div>)}
             {f.tramos.length < 5 && <Boton tamano="sm" icono="plus" className="self-start" onClick={() => setF({ ...f, tramos: [...f.tramos, { desde: '', puntos: '' }] })}>Agregar tramo</Boton>}
           </section>
           <p className={APOYO}>Las ARS a las que les factura él mismo, con su código de prestador, se anotan en Honorarios › Quién factura o en su ficha.</p>
         </>}
-        {!f.cobra && <Campo etiqueta="Vigente desde *"><input type="date" className="ck-input" value={f.desde} onChange={(e) => setF({ ...f, desde: e.target.value })} /></Campo>}
-        <Campo etiqueta="Notas"><textarea className="ck-input" rows={2} maxLength={500} value={f.notas} onChange={(e) => setF({ ...f, notas: e.target.value })} /></Campo>
+        {!f.cobra && <CampoControl etiqueta="Vigente desde *"><input type="date" className="ck-input" value={f.desde} onChange={(e) => setF({ ...f, desde: e.target.value })} /></CampoControl>}
+        <CampoControl etiqueta="Notas"><textarea className="ck-input" rows={2} maxLength={500} value={f.notas} onChange={(e) => setF({ ...f, notas: e.target.value })} /></CampoControl>
       </form>
     </Modal>
   );
