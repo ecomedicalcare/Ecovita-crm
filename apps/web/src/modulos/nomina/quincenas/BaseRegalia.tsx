@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import type { FilaRegalia, FuenteMes } from '@ecovita/shared';
-import { Boton, BotonIcono, CampoControl, Celda, Modal, Tabla, confirmar, money } from '@/kit';
+import { Apilado, Boton, BotonIcono, CampoControl, Celda, CeldaAcciones, confirmar, Modal, money, Tabla } from '@/kit';
 import { ajusteRegalia, quitarAjusteRegalia } from '../api';
 import { cn } from '@/lib/utils';
 import { APOYO, CAMPOS, TITULO } from '../clases';
@@ -30,7 +30,7 @@ export function BaseRegalia({ anio, filas, editar }: { anio: number; filas: Fila
             <Celda etiqueta="÷ 12" num><span>{money(f.doceavo)}</span></Celda>
             <Celda etiqueta="Tope" num><span>{f.tope === null ? 'Sin tope' : money(f.tope)}</span></Celda>
             <Celda etiqueta="A pagar" num><b>{money(f.monto)}</b></Celda>
-            <div className="ck-fila__acts" role="cell"><BotonIcono icono="calendar-range" etiqueta={`Ver la base de ${f.nombre} mes por mes`} onClick={() => setVer(f)} /></div>
+            <CeldaAcciones><BotonIcono icono="calendar-range" etiqueta={`Ver la base de ${f.nombre} mes por mes`} onClick={() => setVer(f)} /></CeldaAcciones>
           </div>))}
       </Tabla>
       <ModalBase anio={anio} fila={ver} editar={editar} onCerrar={() => setVer(null)} />
@@ -62,7 +62,7 @@ function ModalBase({ anio, fila, editar, onCerrar }: { anio: number; fila: FilaR
       subtitulo={`Base ${money(fila.base)} ÷ 12 = ${money(fila.doceavo)}${fila.topado ? ` · tope ${money(fila.tope!)}` : ''}`}
       pie={editar ? <><Boton onClick={onCerrar}>Cerrar</Boton><Boton variante="primary" icono="save" ocupado={ocupado} onClick={() => void guardar()}>Corregir base</Boton></>
         : <Boton onClick={onCerrar}>Cerrar</Boton>}>
-      <div className="ck-apilado">
+      <Apilado>
         <ul className="m-0 grid list-none grid-cols-1 gap-x-6 p-0 sm:grid-cols-2" aria-label="Lo devengado mes por mes">
           {fila.meses.map((m) => (
             <li key={m.mes} className="flex min-w-0 items-baseline justify-between gap-2 border-b border-border py-2">
@@ -87,7 +87,7 @@ function ModalBase({ anio, fila, editar, onCerrar }: { anio: number; fila: FilaR
             {fila.ajuste && <Boton variante="ghost" icono="rotate-ccw" className="self-start" onClick={() => void quitar()}>Volver a la base calculada</Boton>}
             {err && <p className="ck-tag ck-tag--danger m-0 self-start" role="alert">{err}</p>}
           </form>)}
-      </div>
+      </Apilado>
     </Modal>
   );
 }

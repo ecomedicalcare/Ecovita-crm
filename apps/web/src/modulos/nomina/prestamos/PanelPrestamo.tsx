@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { TIPOS_PRESTAMO, nombreDe, nombreQuincena, type PrestamoDetalle } from '@ecovita/shared';
-import { AccionesCabecera, Boton, Celda, Icono, Panel, Tabla, Vacio, money, nf } from '@/kit';
+import { AccionesCabecera, Apilado, Boton, Celda, Icono, money, nf, Panel, Tabla, Vacio } from '@/kit';
 import { useConsulta } from '@/lib/consulta';
 import { anularPrestamo, clavePrestamo, pausarCuota, prestamo, revisarPrestamo } from '../api';
 import { APOYO, TITULO } from '../clases';
@@ -58,7 +58,7 @@ function Acciones({ p, permisos, dinero }: { p: PrestamoDetalle; permisos: Permi
 
 function Detalle({ p }: { p: PrestamoDetalle }) {
   return (
-    <div className="ck-apilado">
+    <Apilado>
       <dl className="m-0 grid grid-cols-1 gap-4 xs:grid-cols-2 sm:grid-cols-4">
         {[['Monto', money(p.monto)], ['Saldo', money(p.saldo)], ['Cuotas', p.tipo === 'avance' ? 'Una' : `${nf(p.cobradas)} de ${nf(p.cuotas)}`],
           ['Próxima', p.proxima ? `${money(p.cuota)}` : 'Ninguna']].map(([k, v]) => (
@@ -88,6 +88,6 @@ function Detalle({ p }: { p: PrestamoDetalle }) {
             </li>))}
         </ul>
       ) : <p className={APOYO}>Aún no sale dinero: se desembolsa desde Tesorería cuando esté aprobado.</p>}
-    </div>
+    </Apilado>
   );
 }

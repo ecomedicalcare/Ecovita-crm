@@ -1,9 +1,10 @@
 import type { NovedadTss } from '@ecovita/shared';
-import { BotonIcono, Celda, Tabla, Vacio, confirmar, money } from '@/kit';
+import { BotonIcono, Celda, CeldaAcciones, confirmar, Lista, money, Tabla, Vacio } from '@/kit';
 import { excluirNovedadTss } from '../api';
 import { APOYO } from '../clases';
 import { hacer } from '../novedades/comun';
 import { dma } from './Declaraciones';
+import { Insignia } from '@/components/ecognia/Insignias';
 
 /**
  * Novedades de la TSS del mes (nom-7d, D2): salen solas de la ficha (ingreso y salida) y del historial de salarios.
@@ -23,7 +24,7 @@ export function NovedadesTss({ mes, novedades, editar }: { mes: string; novedade
   };
   const incluir = (n: NovedadTss) => void hacer(() => excluirNovedadTss({ periodo: mes, clave: n.clave, motivo: '' }));
   return (
-    <section className="ck-card ck-lista">
+    <Lista>
       <div className="ck-lista__tools items-center">
         <h2 className="m-0 min-w-0 flex-1 text-base font-bold">Novedades de la TSS</h2>
       </div>
@@ -33,18 +34,18 @@ export function NovedadesTss({ mes, novedades, editar }: { mes: string; novedade
           {novedades.map((n) => (
             <div key={n.clave} role="row" className="ck-fila">
               <div className="ck-fila__main ck-fila__t" role="cell"><b>{TIPO[n.tipo]}</b>
-                {n.excluida && <span className="ck-tag ck-tag--warn m-0 self-start whitespace-normal">Quitada: {n.excluida.motivo}</span>}</div>
+                {n.excluida && <Insignia tono="aviso" className="m-0 self-start whitespace-normal">Quitada: {n.excluida.motivo}</Insignia>}</div>
               <Celda etiqueta="Fecha"><span className="tabular-nums">{dma(n.fecha)}</span></Celda>
               <Celda etiqueta="Empleado"><span>{n.empleado} <small className="ck-code">{n.documento}</small></span></Celda>
               <Celda etiqueta="Salario" num><span>{money(n.salario)}</span></Celda>
-              {editar && <div className="ck-fila__acts" role="cell">
+              {editar && <CeldaAcciones>
                 {n.excluida
                   ? <BotonIcono icono="undo-2" etiqueta={`Volver a incluir la novedad de ${n.empleado}`} onClick={() => incluir(n)} />
                   : <BotonIcono icono="eye-off" etiqueta={`Quitar la novedad de ${n.empleado}`} onClick={() => void quitar(n)} />}
-              </div>}
+              </CeldaAcciones>}
             </div>))}
         </Tabla>
       ) : <Vacio icono="clipboard-list" titulo="Sin novedades este mes" detalle="Nadie entró, salió ni cambió de salario." />}
-    </section>
+    </Lista>
   );
 }

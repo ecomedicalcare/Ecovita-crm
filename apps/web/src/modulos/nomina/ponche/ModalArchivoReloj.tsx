@@ -2,7 +2,7 @@ import { useEffect, useMemo, useState } from 'react';
 import {
   FORMATOS_FECHA, MAPEO_ZKTECO, NOMBRE_FORMATO, leerArchivoReloj, mapeoArchivoSchema, partirArchivo, type MapeoArchivo, type RelojFila, type ResultadoIngreso,
 } from '@ecovita/shared';
-import { Alternar, Boton, Celda, Modal, Tabla, ZonaArchivo, nf, toast } from '@/kit';
+import { Alternar, Apilado, Boton, Celda, Modal, nf, Tabla, toast, ZonaArchivo } from '@/kit';
 import { Aviso } from '@/components/ecognia/Bloques';
 import { Casilla } from '@/components/ecognia/Chips';
 import { Campo } from '../ficha/FormDatos';
@@ -47,7 +47,7 @@ export function ModalArchivoReloj({ r, onCerrar }: { r: RelojFila | null; onCerr
     <Modal abierto onCerrar={onCerrar} icono="file-up" tamano="lg" titulo={`Subir archivo de ${r.nombre}`}
       pie={hecho ? <Boton variante="primary" onClick={onCerrar}>Listo</Boton>
         : <><Boton onClick={onCerrar}>Cancelar</Boton><Boton variante="primary" icono="upload" ocupado={ocupado} onClick={() => void subir()}>Subir marcas</Boton></>}>
-      <div className="ck-apilado">
+      <Apilado>
         <p className={APOYO}>El archivo que baja el reloj por memoria USB o con su programa (TXT o CSV). Si en Excel, guárdelo como CSV.</p>
         <ZonaArchivo texto="Elegir el archivo del reloj" elegido={archivo?.nombre} accept=".dat,.txt,.csv,.tsv,text/plain,text/csv" icono="file-up" onArchivo={(f) => void elegir(f)} />
         <Alternar etiqueta="Formato del archivo" valor={formato} opciones={[{ valor: 'zk', etiqueta: 'ZKTeco (attlog.dat)' }, { valor: 'otro', etiqueta: 'Otro formato' }]}
@@ -77,7 +77,7 @@ export function ModalArchivoReloj({ r, onCerrar }: { r: RelojFila | null; onCerr
         </Aviso>}
         {hecho && <Aviso tono={hecho.sin_dueno || hecho.cerradas ? 'aviso' : 'ok'} titulo="Archivo subido">{hecho.mensaje}
           {hecho.sin_dueno > 0 && ' Las de código sin dueño esperan en «Marcas con código sin dueño».'}</Aviso>}
-      </div>
+      </Apilado>
     </Modal>
   );
 }

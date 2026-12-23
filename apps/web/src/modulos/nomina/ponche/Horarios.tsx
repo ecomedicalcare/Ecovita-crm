@@ -1,6 +1,6 @@
 import { useState, type ReactNode } from 'react';
 import { NOMBRE_TIPO_TURNO, horasSemana, resumenTurno, type AsignacionFila, type SedePonche, type TurnoFila } from '@ecovita/shared';
-import { Boton, BotonIcono, Celda, Icono, Tabla, Vacio, confirmar, nf, toast } from '@/kit';
+import { Apilado, Boton, BotonIcono, Celda, CeldaAcciones, confirmar, Icono, nf, Tabla, toast, Vacio } from '@/kit';
 import { useConsulta } from '@/lib/consulta';
 import { APOYO, TITULO } from '../clases';
 import { CLAVE_HORARIOS, borrarPin, borrarTurno, horarios, quitarTurno } from './api';
@@ -49,7 +49,7 @@ export function Horarios({ parte = 'personas' }: { parte?: 'personas' | 'turnos'
     try { toast('ok', (await quitarTurno(p.empleado_id)).mensaje); } catch (e) { toast('error', (e as Error).message); }
   };
   return (
-    <section className="ck-apilado">
+    <Apilado>
       {parte === 'turnos' && <Bloque titulo="Turnos" icono="clock" accion={ed && <Boton tamano="sm" icono="plus" onClick={() => setTurno('nuevo')}>Nuevo turno</Boton>}>
         {d.turnos.length ? <Tabla etiqueta="Turnos" cols={`minmax(10rem, 1.2fr) minmax(6rem, .6fr) minmax(14rem, 2.4fr) minmax(6rem, .6fr) minmax(6rem, .6fr)${A}`}
           cabeceras={['Turno', 'Tipo', 'Horario', { texto: 'Horas/semana', num: true }, { texto: 'Personas', num: true }]} acciones={ed}>
@@ -59,9 +59,9 @@ export function Horarios({ parte = 'personas' }: { parte?: 'personas' | 'turnos'
             <Celda etiqueta="Horario"><span className="tabular-nums">{resumenTurno(t)}</span></Celda>
             <Celda etiqueta="Horas/semana" num><span className="tabular-nums">{nf(horasSemana(t))}</span></Celda>
             <Celda etiqueta="Personas" num><span className="tabular-nums">{nf(t.personas)}</span></Celda>
-            {ed && <div className="ck-fila__acts" role="cell">
+            {ed && <CeldaAcciones>
               <BotonIcono icono="pencil" etiqueta={`Editar ${t.nombre}`} onClick={() => setTurno(t)} />
-              <BotonIcono icono="trash-2" etiqueta={`Eliminar ${t.nombre}`} onClick={() => void quitar(t)} /></div>}
+              <BotonIcono icono="trash-2" etiqueta={`Eliminar ${t.nombre}`} onClick={() => void quitar(t)} /></CeldaAcciones>}
           </div>)}
         </Tabla> : <Vacio icono="clock" titulo="Sin turnos todavía" detalle={ed ? 'Crea el primero con «Nuevo turno».' : undefined} />}
       </Bloque>}
@@ -76,9 +76,9 @@ export function Horarios({ parte = 'personas' }: { parte?: 'personas' | 'turnos'
                 {p.proximo_turno && <small className="block text-muted-foreground">Desde el {dia(p.proximo_desde!)}: {p.proximo_turno}</small>}</Celda>
               <Celda etiqueta="Horario"><span className="tabular-nums">{t ? resumenTurno(t) : p.agenda ?? '—'}</span></Celda>
               <Celda etiqueta="Sede">{p.sede ?? '—'}</Celda>
-              {ed && <div className="ck-fila__acts" role="cell"><BotonIcono icono="calendar-clock" etiqueta={`Asignar turno a ${p.nombre}`} onClick={() => setAsignar(p)} />
+              {ed && <CeldaAcciones><BotonIcono icono="calendar-clock" etiqueta={`Asignar turno a ${p.nombre}`} onClick={() => setAsignar(p)} />
                 {(p.turno || p.proximo_turno) && <BotonIcono icono="calendar-x" etiqueta={`Quitar el turno de ${p.nombre}`} onClick={() => void sinTurno(p)} />}
-                {p.pin && <BotonIcono icono="key-round" etiqueta={`Borrar el PIN del kiosco de ${p.nombre}`} onClick={() => void quitarPin(p)} />}</div>}
+                {p.pin && <BotonIcono icono="key-round" etiqueta={`Borrar el PIN del kiosco de ${p.nombre}`} onClick={() => void quitarPin(p)} />}</CeldaAcciones>}
             </div>;
           })}
         </Tabla> : <Vacio icono="users-round" titulo="No hay personal activo" />}
@@ -90,7 +90,7 @@ export function Horarios({ parte = 'personas' }: { parte?: 'personas' | 'turnos'
             <Celda etiqueta="Ubicación">{s.lat != null && s.lng != null ? <span className="tabular-nums">{s.lat.toFixed(5)}, {s.lng.toFixed(5)}</span>
               : <span className="text-muted-foreground">Sin ubicación: no se podrá marcar desde el teléfono</span>}</Celda>
             <Celda etiqueta="Radio" num><span className="tabular-nums">{nf(s.radio_m)} m</span></Celda>
-            {ed && <div className="ck-fila__acts" role="cell"><BotonIcono icono="map-pin" etiqueta={`Ubicación de ${s.nombre}`} onClick={() => setSede(s)} /></div>}
+            {ed && <CeldaAcciones><BotonIcono icono="map-pin" etiqueta={`Ubicación de ${s.nombre}`} onClick={() => setSede(s)} /></CeldaAcciones>}
           </div>)}
         </Tabla>
       </Bloque>}
@@ -100,6 +100,6 @@ export function Horarios({ parte = 'personas' }: { parte?: 'personas' | 'turnos'
       <ModalTurno t={turno} limite={d.config.horas_semana} onCerrar={() => setTurno(null)} />
       <ModalAsignar a={asignar} d={d} onCerrar={() => setAsignar(null)} />
       <ModalSede s={sede} onCerrar={() => setSede(null)} />
-    </section>
+    </Apilado>
   );
 }

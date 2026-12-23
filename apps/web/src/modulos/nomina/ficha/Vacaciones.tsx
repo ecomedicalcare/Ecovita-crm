@@ -1,4 +1,4 @@
-import { Celda, Icono, Tabla } from '@/kit';
+import { Apilado, Celda, Icono, Tabla } from '@/kit';
 import { useConsulta } from '@/lib/consulta';
 import { claveSaldoAus, saldoAus } from '../api';
 import { APOYO, TITULO } from '../clases';
@@ -18,7 +18,7 @@ export function Vacaciones({ empleado }: { empleado: number }) {
   if (error && !s) return <p className={APOYO}>No se pudo cargar el saldo de vacaciones.</p>;
   if (!s) return <div className="eco-esqueleto" aria-busy="true"><i /><i /></div>;
   return (
-    <div className="ck-apilado">
+    <Apilado>
       <div className="flex flex-col gap-2">
         <h3 className={TITULO}><Icono n="plane" /> Vacaciones · {s.disponible} día(s) disponibles{s.pendientes ? ` · ${s.pendientes} por aprobar` : ''}</h3>
         {s.avisos.map((t) => <span key={t} className="ck-tag ck-tag--warn self-start">{t}</span>)}
@@ -48,6 +48,6 @@ export function Vacaciones({ empleado }: { empleado: number }) {
             </div>))}
         </Tabla>
       ) : <p className={APOYO}>No tiene vacaciones, licencias ni permisos registrados.</p>}
-    </div>
+    </Apilado>
   );
 }

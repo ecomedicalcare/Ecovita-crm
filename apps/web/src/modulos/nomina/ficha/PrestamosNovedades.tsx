@@ -1,5 +1,5 @@
 import { TIPOS_PRESTAMO, nombreDe, nombreQuincena } from '@ecovita/shared';
-import { Celda, Icono, Tabla, money } from '@/kit';
+import { Apilado, Celda, Icono, money, Tabla } from '@/kit';
 import { useConsulta } from '@/lib/consulta';
 import { claveNovedades, clavePrestamos, novedades, prestamos, type FiltrosNovedades, type FiltrosPrestamos } from '../api';
 import { APOYO, TITULO } from '../clases';
@@ -19,7 +19,7 @@ export function PrestamosNovedades({ empleado }: { empleado: number }) {
   const { datos: ln } = useConsulta(claveNovedades(fn), () => novedades(fn));
   const saldo = lp?.filas.filter((p) => p.estado === 'activo').reduce((s, p) => s + p.saldo, 0) ?? 0;
   return (
-    <div className="ck-apilado">
+    <Apilado>
       <h3 className={TITULO}><Icono n="hand-coins" /> Préstamos y avances{saldo > 0 && ` · debe ${money(saldo)}`}</h3>
       {!lp ? <div className="eco-esqueleto" aria-busy="true"><i /><i /></div> : lp.filas.length ? (
         <Tabla etiqueta="Préstamos del empleado" cols={COLS_P} cabeceras={['Tipo', { texto: 'Monto', num: true }, { texto: 'Saldo', num: true }, 'Estado']} acciones={false}>
@@ -44,6 +44,6 @@ export function PrestamosNovedades({ empleado }: { empleado: number }) {
             </div>))}
         </Tabla>
       ) : <p className={APOYO}>No tiene novedades registradas.</p>}
-    </div>
+    </Apilado>
   );
 }

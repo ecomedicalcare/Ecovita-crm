@@ -1,11 +1,12 @@
 import { useState } from 'react';
 import { PARENTESCOS_NOM, TIPOS_FORMACION, dependienteSchema, formacionSchema, nombreDe, type FichaEmpleado } from '@ecovita/shared';
-import { Boton, BotonIcono, Icono, confirmar, toast } from '@/kit';
+import { Apilado, Boton, BotonIcono, confirmar, Icono, toast } from '@/kit';
 import { Casilla } from '@/components/ecognia/Chips';
 import { guardarDependiente, guardarFormacion, quitarFila } from '../api';
 import { APOYO, CAMPOS, TITULO } from '../clases';
 import { dia } from '../textos';
 import { Campo } from './FormDatos';
+import { Insignia } from '@/components/ecognia/Insignias';
 
 /**
  * Familia y formación (nom-1): dependientes con parentesco (los adicionales del SFS se descuentan en nom-3) y el nivel
@@ -50,7 +51,7 @@ export function Familia({ f, editar }: { f: FichaEmpleado; editar: boolean }) {
   };
   const hoy = new Date().toLocaleDateString('en-CA');
   return (
-    <div className="ck-apilado">
+    <Apilado>
       <section className="flex flex-col gap-2" aria-label="Dependientes">
         <div className="flex flex-wrap items-center justify-between gap-2"><h3 className={TITULO}><Icono n="users-round" /> Dependientes</h3>
           {editar && !dep && <Boton tamano="sm" icono="plus" onClick={() => abrirDep(DEP0)}>Agregar dependiente</Boton>}</div>
@@ -71,7 +72,7 @@ export function Familia({ f, editar }: { f: FichaEmpleado; editar: boolean }) {
         </form>}
         {f.dependientes.length ? <ul className="m-0 list-none p-0">{f.dependientes.map((d) => (
           <li key={d.id} className={LI}><span className="min-w-0"><b>{d.nombre}</b> · {nombreDe(PARENTESCOS_NOM, d.parentesco)}
-            {d.nacimiento && <> · {dia(d.nacimiento)}</>}{d.adicional_sfs && <span className="ck-tag ml-2">Adicional SFS</span>}</span>
+            {d.nacimiento && <> · {dia(d.nacimiento)}</>}{d.adicional_sfs && <Insignia className="ml-2">Adicional SFS</Insignia>}</span>
             {editar && <span className="flex gap-1"><BotonIcono icono="pencil" etiqueta={`Editar a ${d.nombre}`} onClick={() => editarDep(d)} />
               <BotonIcono icono="trash-2" etiqueta={`Quitar a ${d.nombre}`} onClick={() => void quitar('dependiente', d.id, d.nombre)} /></span>}</li>))}</ul>
           : !dep && <p className={APOYO}>Sin dependientes registrados.</p>}
@@ -102,6 +103,6 @@ export function Familia({ f, editar }: { f: FichaEmpleado; editar: boolean }) {
               <BotonIcono icono="trash-2" etiqueta={`Quitar ${x.descripcion}`} onClick={() => void quitar('formacion', x.id, x.descripcion)} /></span>}</li>))}</ul>
           : !form && <p className={APOYO}>Sin títulos ni certificaciones registrados.</p>}
       </section>
-    </div>
+    </Apilado>
   );
 }

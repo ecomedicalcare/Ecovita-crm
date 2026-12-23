@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { antiguedad, salarioSchema, salarioVigente, textoAntiguedad, type FichaEmpleado } from '@ecovita/shared';
-import { Boton, Celda, Tabla, Icono, money, toast } from '@/kit';
+import { Apilado, Boton, Celda, Icono, money, Tabla, toast } from '@/kit';
 import { useConsulta } from '@/lib/consulta';
 import { cambiarSalario, claveRegaliaEstimada, regaliaEstimada } from '../api';
 import { APOYO, CAMPOS, TITULO } from '../clases';
@@ -34,7 +34,7 @@ export function Salarios({ f, editar }: { f: FichaEmpleado; editar: boolean }) {
     } catch (e) { toast('error', (e as Error).message); } finally { setOcupado(false); }
   };
   return (
-    <div className="ck-apilado">
+    <Apilado>
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
         <div className="flex flex-col gap-2"><span className={TITULO}>Salario mensual vigente</span>
           <b className="text-2xl tabular-nums">{vigente === null ? 'Sin salario' : money(vigente)}</b></div>
@@ -69,6 +69,6 @@ export function Salarios({ f, editar }: { f: FichaEmpleado; editar: boolean }) {
             </div>))}
         </Tabla>
       ) : <p className={APOYO}>Aún no tiene salario registrado.</p>}
-    </div>
+    </Apilado>
   );
 }

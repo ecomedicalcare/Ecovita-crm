@@ -4,6 +4,7 @@ import { Boton, Icono, confirmar, money, nf, toast } from '@/kit';
 import { confirmarCategoria } from './api';
 import { APOYO, BLOQUE, TITULO } from './clases';
 import { dia } from './textos';
+import { Insignia } from '@/components/ecognia/Insignias';
 
 /**
  * Tamaño de la empresa que se ajusta solo (plan-nomina §2b; Carlos, 9-dic-2026): la categoría vigente, la que sugieren
@@ -31,7 +32,7 @@ export function Categoria({ c }: { c: SugerenciaCategoria | undefined }) {
       </p>
       {c.cambia ? (
         <div className="flex flex-wrap items-center gap-2">
-          <span className="ck-tag ck-tag--warn"><Icono n="circle-alert" /> La categoría cambió</span>
+          <Insignia tono="aviso"><Icono n="circle-alert" /> La categoría cambió</Insignia>
           {c.puedeConfirmar ? <Boton variante="primary" tamano="sm" icono="badge-check" ocupado={ocupado} onClick={() => void confirmarla()}>Confirmar {nombre(c.sugerida).toLowerCase()}</Boton>
             : <span className={APOYO}>La confirma quien aprueba la nómina.</span>}
         </div>

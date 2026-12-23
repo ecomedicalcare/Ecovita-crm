@@ -1,5 +1,5 @@
 import { NOMBRE_ALCANCE, NOMBRE_ROL, textoRegla, type ReglaHonorarioFila } from '@ecovita/shared';
-import { BotonIcono, Celda, Tabla, confirmar, toast } from '@/kit';
+import { BotonIcono, Celda, CeldaAcciones, confirmar, Tabla, toast } from '@/kit';
 import { quitarRegla } from './api';
 
 /**
@@ -33,9 +33,9 @@ export function ReglasTabla({ reglas, hoy, editar, medicos, onEditar, etiqueta }
           <Celda etiqueta="Rol">{NOMBRE_ROL[r.rol]}</Celda>
           <Celda etiqueta="Cuánto"><span className="tabular-nums">{textoRegla(r)}</span></Celda>
           <Celda etiqueta="Insumos">{r.descontar_insumos ? 'Se descuentan' : 'No'}</Celda>
-          {editar && <div className="ck-fila__acts" role="cell">
+          {editar && <CeldaAcciones>
             {!r.hasta && <BotonIcono icono="pencil" etiqueta={`Editar la regla de ${r.objeto}`} onClick={() => onEditar(r)} />}
-            {!r.hasta && <BotonIcono icono="trash-2" etiqueta={`Quitar la regla de ${r.objeto}`} onClick={() => void quitar(r)} />}</div>}
+            {!r.hasta && <BotonIcono icono="trash-2" etiqueta={`Quitar la regla de ${r.objeto}`} onClick={() => void quitar(r)} />}</CeldaAcciones>}
         </div>;
       })}
     </Tabla>

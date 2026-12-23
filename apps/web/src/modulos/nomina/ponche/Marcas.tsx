@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { NOMBRE_MARCA, ORIGEN_MARCA, type MarcaFila } from '@ecovita/shared';
 import { Aviso } from '@/components/ecognia/Bloques';
 import { Opcion } from '@/components/ecognia/Chips';
-import { BotonIcono, Celda, Icono, Paginacion, Tabla, Vacio, nf, toast } from '@/kit';
+import { Apilado, BotonIcono, Celda, CeldaAcciones, Icono, nf, Paginacion, Tabla, toast, Vacio } from '@/kit';
 import { apiBlob } from '@/lib/api';
 import { useConsulta } from '@/lib/consulta';
 import { Campo } from '../ficha/FormDatos';
@@ -27,7 +27,7 @@ export function Marcas() {
   };
   const revisar = async (m: MarcaFila) => { try { toast('ok', (await revisarMarca(m.id)).mensaje); } catch (e) { toast('error', (e as Error).message); } };
   return (
-    <div className="ck-apilado">
+    <Apilado>
     <div className="flex flex-wrap items-end gap-2">
         <Campo etiqueta="Desde"><input className="ck-input tabular-nums" type="date" value={f.desde} max={f.hasta} onChange={(e) => poner({ desde: e.target.value })} /></Campo>
         <Campo etiqueta="Hasta"><input className="ck-input tabular-nums" type="date" value={f.hasta} min={f.desde} onChange={(e) => poner({ hasta: e.target.value })} /></Campo>
@@ -46,16 +46,16 @@ export function Marcas() {
             <Celda etiqueta="Desde">{ORIGEN_MARCA[m.origen]}{m.fuera_linea && <small className="block text-aviso-texto">Sin internet{m.revisada ? ' · revisada' : ' · por revisar'}</small>}</Celda>
             <Celda etiqueta="Evidencia">{m.origen === 'ajuste' ? <span>{m.motivo}</span>
               : m.distancia_m != null ? <span className="tabular-nums">{m.sede} · a {nf(m.distancia_m)} m (±{nf(m.precision_m ?? 0)} m)</span> : '—'}</Celda>
-            <div className="ck-fila__acts" role="cell">
+            <CeldaAcciones>
               {l.editar && m.foto && <BotonIcono icono="camera" etiqueta={`Ver la foto de ${m.nombre}`} onClick={() => void verFoto(m)} />}
               {l.editar && m.fuera_linea && !m.revisada && <BotonIcono icono="check" etiqueta={`Dar por buena la marca de ${m.nombre}`} onClick={() => void revisar(m)} />}
-            </div>
+            </CeldaAcciones>
           </div>)}
         </Tabla>
         {l.total > l.por_pagina && <Paginacion pagina={f.p} paginas={Math.ceil(l.total / l.por_pagina)} total={l.total} desde={(f.p - 1) * l.por_pagina + 1}
           hasta={Math.min(f.p * l.por_pagina, l.total)} onIr={(p) => setF((a) => ({ ...a, p }))} />}
       </> : <Vacio icono="history" titulo="No hay marcas en estas fechas" />)}
     </section>
-    </div>
+    </Apilado>
   );
 }

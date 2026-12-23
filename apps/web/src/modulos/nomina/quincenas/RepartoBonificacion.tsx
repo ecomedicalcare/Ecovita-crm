@@ -1,5 +1,5 @@
 import type { DetalleBonificacion } from '@ecovita/shared';
-import { Celda, Tabla, money, nf } from '@/kit';
+import { Apilado, Celda, money, nf, Tabla } from '@/kit';
 import { APOYO, TITULO } from '../clases';
 
 /**
@@ -11,7 +11,7 @@ const COLS = 'minmax(13rem, 1.6fr) minmax(8rem, .9fr) minmax(5rem, .5fr) minmax(
 export function RepartoBonificacion({ anio, b }: { anio: number; b: DetalleBonificacion }) {
   return (
     <>
-      <div className="ck-apilado px-4 pb-4 pt-6">
+      <Apilado clase="px-4 pb-4 pt-6">
         <h3 className={TITULO}>Reparto de la bonificación {anio}</h3>
         <dl className="m-0 grid grid-cols-1 gap-4 xs:grid-cols-2 sm:grid-cols-4">
           {[['Utilidad neta', b.utilidad], [`${nf(b.pct)} % a repartir`, b.fondo], ['Repartido', b.repartido], ['Sin repartir (topes)', b.sobrante]].map(([k, v]) => (
@@ -19,7 +19,7 @@ export function RepartoBonificacion({ anio, b }: { anio: number; b: DetalleBonif
         </dl>
         <p className={APOYO}>{b.fuente === 'manual' ? `Utilidad escrita a mano: ${b.nota ?? ''}${b.utilidadContable !== null ? ` (Contabilidad dice ${money(b.utilidadContable)}).` : ''}`
           : 'Utilidad tomada del estado de resultados de Contabilidad.'}</p>
-      </div>
+      </Apilado>
       <Tabla etiqueta={`Reparto de la bonificación ${anio}`} acciones={false} cols={COLS} cabeceras={['Empleado', { texto: 'Salario', num: true }, { texto: 'Días', num: true },
         { texto: 'Su parte', num: true }, { texto: 'Tope', num: true }, { texto: 'Recibe', num: true }]}>
         {b.filas.map((f) => (

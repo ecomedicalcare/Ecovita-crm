@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { CONEXIONES_RELOJ, NOMBRE_CONEXION, ZONA_RELOJ, relojSchema, type ConexionReloj, type RelojFila } from '@ecovita/shared';
-import { Boton, Modal, toast } from '@/kit';
+import { Apilado, Boton, Modal, toast } from '@/kit';
 import { Aviso } from '@/components/ecognia/Bloques';
 import { Casilla } from '@/components/ecognia/Chips';
 import { useConsulta } from '@/lib/consulta';
@@ -66,11 +66,11 @@ const direccion = (conexion: ConexionReloj, llave: string) =>
 export function LlaveReloj({ abierto, titulo, llave, conexion, onCerrar }: { abierto: boolean; titulo: string; llave: string; conexion: ConexionReloj; onCerrar: () => void }) {
   return (
     <Modal abierto={abierto} onCerrar={onCerrar} icono="key-round" titulo={titulo} pie={<Boton variante="primary" onClick={onCerrar}>Listo</Boton>}>
-      <div className="ck-apilado">
+      <Apilado>
         <Aviso tono="aviso" titulo="Se muestra una sola vez">Cópiela ahora y póngala en el reloj o en el programa. Si se pierde, cree otra.</Aviso>
         <Dato etiqueta="Llave" valor={llave} />
         <Dato etiqueta={conexion === 'http' ? 'Ruta en el reloj' : 'Dirección'} valor={direccion(conexion, llave)} />
-      </div>
+      </Apilado>
     </Modal>
   );
 }

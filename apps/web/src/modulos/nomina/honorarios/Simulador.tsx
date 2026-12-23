@@ -3,7 +3,7 @@ import {
   MODELOS_HONORARIO, NOMBRE_MODELO, quincenaAnterior, reglaDePrueba, simularHonorarios,
   type DatosHonorarios, type ModeloHonorario, type PruebaHonorario,
 } from '@ecovita/shared';
-import { Boton, Celda, Tabla, TarjetasCifra, Vacio, money, nf, toast, type Cifra } from '@/kit';
+import { Apilado, Boton, Celda, money, nf, Tabla, TarjetasCifra, toast, type Cifra, Vacio } from '@/kit';
 import { useConsulta } from '@/lib/consulta';
 import { Campo } from '../ficha/FormDatos';
 import { APOYO, CAMPOS, TITULO } from '../clases';
@@ -47,7 +47,7 @@ export function Simulador({ d }: { d: DatosHonorarios }) {
       cambio: dif == null || dif === 0 ? undefined : { texto: dif > 0 ? 'La clínica paga más' : 'La clínica paga menos', tono: dif > 0 ? 'baja' : 'sube' } },
   ] : [];
   return (
-    <div className="ck-apilado">
+    <Apilado>
       <section className="ck-card flex min-w-0 flex-col gap-6 p-6 max-sm:p-4" aria-labelledby="sim-titulo">
         <div className="flex flex-col gap-2">
         <div className="flex flex-col gap-2"><h2 id="sim-titulo" className={TITULO}>Qué simular</h2>
@@ -101,6 +101,6 @@ export function Simulador({ d }: { d: DatosHonorarios }) {
             </Tabla> : <Vacio icono="calendar-search" titulo="Sin cobros en el período" detalle="Prueba con otras fechas o con otro médico." />}
           </Bloque>
         </>}
-    </div>
+    </Apilado>
   );
 }

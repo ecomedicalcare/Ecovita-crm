@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Boton, BotonIcono, Celda, Modal, Tabla, Vacio, confirmar, money, toast } from '@/kit';
+import { Apilado, Boton, BotonIcono, Celda, CeldaAcciones, confirmar, Modal, money, Tabla, toast, Vacio } from '@/kit';
 import { useConsulta } from '@/lib/consulta';
 import { Campo } from '../ficha/FormDatos';
 import { APOYO, CAMPOS } from '../clases';
@@ -28,7 +28,7 @@ export function ModalConstancias({ abierto, anioInicial, onCerrar }: { abierto: 
   };
   return (
     <Modal abierto onCerrar={onCerrar} icono="file-badge" tamano="lg" titulo="Constancias de retención" pie={<Boton onClick={onCerrar}>Cerrar</Boton>}>
-      <div className="ck-apilado">
+      <Apilado>
         <div className="flex flex-col gap-2">
           <div className={CAMPOS}>
             <Campo etiqueta="Año"><input type="number" inputMode="numeric" className="ck-input" min={2020} max={2100} value={anio} onChange={(e) => setAnio(Number(e.target.value))} /></Campo>
@@ -43,14 +43,14 @@ export function ModalConstancias({ abierto, anioInicial, onCerrar }: { abierto: 
               <div className="ck-fila__main ck-fila__t" role="cell"><b>{m.medico}</b>
                 <small>{m.liquidaciones} {m.liquidaciones === 1 ? 'liquidación pagada' : 'liquidaciones pagadas'}{m.enviada ? ` · enviada el ${m.enviada.split('-').reverse().join('/')}` : ''}{m.correo ? '' : ' · sin correo'}</small></div>
               <Celda etiqueta="ISR retenido" num><span className="tabular-nums">{m.retencion ? money(m.retencion) : '—'}</span></Celda>
-              <div className="ck-fila__acts" role="cell">
+              <CeldaAcciones>
                 <BotonIcono icono="printer" etiqueta={`Imprimir la constancia de ${m.medico}`} onClick={() => imprimir(m.medico_id)} />
                 {r.gestiona && m.correo && <BotonIcono icono="mail" etiqueta={`Enviar la constancia a ${m.medico}`} disabled={ocupado === m.medico_id}
                   onClick={() => void enviar(m.medico_id, m.medico)} />}
-              </div>
+              </CeldaAcciones>
             </div>)}
           </Tabla> : <Vacio icono="file-search" titulo={`Sin liquidaciones pagadas en ${anio}`} detalle="Las constancias salen de las liquidaciones de honorarios ya pagadas." />}
-      </div>
+      </Apilado>
     </Modal>
   );
 }

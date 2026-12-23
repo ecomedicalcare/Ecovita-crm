@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { TIPOS_DOC_EMPLEADO, nombreDe, type FichaEmpleado } from '@ecovita/shared';
-import { BotonIcono, Icono, ZonaArchivo, confirmar, nf, toast } from '@/kit';
+import { Apilado, BotonIcono, confirmar, Icono, nf, toast, ZonaArchivo } from '@/kit';
 import { apiBlob, descargarArchivo } from '@/lib/api';
 import { quitarDocumento, rutaDocumento, subirDocumento } from '../api';
 import { APOYO, CAMPOS, TITULO } from '../clases';
@@ -48,7 +48,7 @@ export function Documentos({ f, editar }: { f: FichaEmpleado; editar: boolean })
     try { toast('ok', (await quitarDocumento(id)).mensaje); } catch (e) { toast('error', (e as Error).message); }
   };
   return (
-    <div className="ck-apilado">
+    <Apilado>
       {editar && (
         <section className="ck-apilado" aria-label="Subir documento">
           <h3 className={TITULO}><Icono n="upload" /> Subir documento</h3>
@@ -73,6 +73,6 @@ export function Documentos({ f, editar }: { f: FichaEmpleado; editar: boolean })
             {editar && <BotonIcono icono="trash-2" etiqueta={`Quitar ${d.nombre}`} onClick={() => void quitar(d.id, d.nombre)} />}
           </span>
         </li>))}</ul> : <p className={APOYO}>Sin documentos en el expediente.</p>}
-    </div>
+    </Apilado>
   );
 }

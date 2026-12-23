@@ -1,5 +1,5 @@
 import { NOMBRE_ROL, textoRegla } from '@ecovita/shared';
-import { Boton, Modal, Vacio } from '@/kit';
+import { Apilado, Boton, Modal, Vacio } from '@/kit';
 import { useConsulta } from '@/lib/consulta';
 import { APOYO, TITULO } from '../clases';
 import { claveHistorial, historial } from './api';
@@ -16,7 +16,7 @@ export function ModalHistorial({ de, onCerrar }: { de: { id: number; nombre: str
     <Modal abierto onCerrar={onCerrar} icono="history" tamano="lg" titulo={`Historial de ${de.nombre}`} pie={<Boton onClick={onCerrar}>Cerrar</Boton>}>
       {error && !h ? <Vacio error icono="wifi-off" titulo="No se pudo cargar el historial" detalle={String(error)} />
         : !h ? <div className="eco-esqueleto" aria-busy="true"><i /><i /></div>
-        : <div className="ck-apilado">
+        : <Apilado>
           {de.id > 0 && <section className="flex min-w-0 flex-col gap-2" aria-label="Versiones del acuerdo">
             <h3 className={TITULO}>Acuerdo</h3>
             {h.acuerdos.length ? h.acuerdos.map((a) => <p key={a.id} className={APOYO}><b className="text-foreground">{periodo(a.desde, a.hasta)}:</b>{' '}
@@ -29,7 +29,7 @@ export function ModalHistorial({ de, onCerrar }: { de: { id: number; nombre: str
               {r.objeto} · {NOMBRE_ROL[r.rol]} · {textoRegla(r)}{r.descontar_insumos ? ' · descuenta insumos' : ''}</p>)
               : <p className={APOYO}>Todavía no tiene reglas.</p>}
           </section>
-        </div>}
+        </Apilado>}
     </Modal>
   );
 }

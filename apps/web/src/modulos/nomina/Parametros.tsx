@@ -1,10 +1,11 @@
 import { useState, type ReactNode } from 'react';
 import { escalaVigente, parametroVigente, type ParametroNomina, type ParametrosNomina } from '@ecovita/shared';
-import { Alternar, Boton, Celda, Tabla, Icono, money, nf } from '@/kit';
+import { Alternar, Apilado, Boton, Celda, Icono, money, nf, Tabla } from '@/kit';
 import { TITULO } from './clases';
 import { GRUPOS, NOMBRES, dia, valorLegible } from './textos';
 import { ModalEscala } from './parametros/ModalEscala';
 import { ModalParametro } from './parametros/ModalParametro';
+import { Insignia } from '@/components/ecognia/Insignias';
 
 const hoy = () => new Date().toLocaleDateString('en-CA');
 const COLS = 'minmax(14rem, 1.6fr) minmax(8rem, .8fr) minmax(7rem, .7fr) minmax(12rem, 1.4fr)';
@@ -12,8 +13,8 @@ const COLS_ISR = 'minmax(10rem, 1fr) minmax(10rem, 1fr) minmax(6rem, .6fr) minma
 
 /** Marca de verificación: documento oficial leído, o fuentes de prensa que coinciden (plan-nomina §2a). */
 const Verif = ({ v }: { v: ParametroNomina['verificacion'] }) => (v === 'oficial'
-  ? <span className="ck-tag ck-tag--ok"><Icono n="badge-check" /> Oficial</span>
-  : <span className="ck-tag ck-tag--warn"><Icono n="circle-alert" /> Por confirmar</span>);
+  ? <Insignia tono="ok"><Icono n="badge-check" /> Oficial</Insignia>
+  : <Insignia tono="aviso"><Icono n="circle-alert" /> Por confirmar</Insignia>);
 
 /**
  * Pestaña «Parámetros» (nom-0): las reglas de ley vigentes hoy por grupo, con su fuente, y la escala del ISR. Desde nom-3,
@@ -24,7 +25,7 @@ export function Parametros({ d, categoria, aprobar = false }: { d: ParametrosNom
   const [modal, setModal] = useState<'parametro' | 'escala' | null>(null);
   const vigentes = [...new Set(d.parametros.map((p) => p.clave))].map((c) => parametroVigente(d.parametros, c, f)).filter((p): p is ParametroNomina => !!p);
   return (
-    <section className="ck-apilado">
+    <Apilado>
       {categoria}
       {[...GRUPOS, otros(vigentes)].map(([k, titulo, claves], gi) => {
         const filas = claves.map((c) => vigentes.find((p) => p.clave === c)).filter((p): p is ParametroNomina => !!p);
@@ -48,7 +49,7 @@ export function Parametros({ d, categoria, aprobar = false }: { d: ParametrosNom
       <EscalaIsr d={d} cargar={aprobar ? () => setModal('escala') : undefined} />
       {aprobar && <ModalParametro abierto={modal === 'parametro'} vigentes={vigentes} onCerrar={() => setModal(null)} />}
       {aprobar && <ModalEscala abierto={modal === 'escala'} isr={d.isr} onCerrar={() => setModal(null)} />}
-    </section>
+    </Apilado>
   );
 }
 

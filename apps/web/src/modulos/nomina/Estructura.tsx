@@ -1,5 +1,5 @@
 import { useState, type ReactNode } from 'react';
-import { Boton, BotonIcono, Celda, Tabla, Icono, Vacio, confirmar, money, nf, toast } from '@/kit';
+import { Apilado, Boton, BotonIcono, Celda, CeldaAcciones, confirmar, Icono, money, nf, Tabla, toast, Vacio } from '@/kit';
 import { useConsulta } from '@/lib/consulta';
 import { CLAVE_ESTRUCTURA, eliminarEstructura, estructura } from './api';
 import { TITULO } from './clases';
@@ -30,14 +30,14 @@ export function Estructura({ editar }: { editar: boolean }) {
   };
   const A = editar ? ' 5.5rem' : '';
   const acciones = (tipo: TipoEstructura, id: number, nombre: string) => (editar ? (
-    <div className="ck-fila__acts" role="cell">
+    <CeldaAcciones>
       <BotonIcono icono="pencil" etiqueta={`Editar ${nombre}`} onClick={() => setP({ tipo, id })} />
-      <BotonIcono icono="trash-2" etiqueta={`Eliminar ${nombre}`} onClick={() => void quitar(tipo, id, nombre)} /></div>) : null);
+      <BotonIcono icono="trash-2" etiqueta={`Eliminar ${nombre}`} onClick={() => void quitar(tipo, id, nombre)} /></CeldaAcciones>) : null);
   const nuevo = (tipo: TipoEstructura) => setP({ tipo });
   const vacio = (t: string) => <Vacio icono="folder-plus" titulo={`Sin ${t} todavía`} />;
   const depNombre = (id: number | null) => d.departamentos.find((x) => x.id === id)?.nombre ?? 'Sin departamento';
   return (
-    <section className="ck-apilado">
+    <Apilado>
       <Bloque titulo="Departamentos" icono="folder-tree" tipo="departamento" editar={editar} nuevo={nuevo}>
         {d.departamentos.length ? <Tabla etiqueta="Departamentos" cols={`minmax(12rem, 2fr) minmax(7rem, 1fr)${A}`} cabeceras={['Departamento', { texto: 'Empleados', num: true }]} acciones={editar}>
           {d.departamentos.map((x) => <div key={x.id} role="row" className="ck-fila">
@@ -65,6 +65,6 @@ export function Estructura({ editar }: { editar: boolean }) {
         </Tabla> : vacio('centros de costo')}
       </Bloque>
       <ModalEstructura p={p} est={d} onCerrar={() => setP(null)} />
-    </section>
+    </Apilado>
   );
 }

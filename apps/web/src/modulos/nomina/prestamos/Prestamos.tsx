@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { TIPOS_PRESTAMO, nombreDe, nombreQuincena } from '@ecovita/shared';
-import { Boton, BotonIcono, Celda, Filtro, Paginacion, Tabla, Vacio, money, nf } from '@/kit';
+import { Boton, BotonIcono, Celda, CeldaAcciones, Filtro, Lista, money, nf, Paginacion, Tabla, Vacio } from '@/kit';
 import { useConsulta, useVista } from '@/lib/consulta';
 import { clavePrestamos, prestamos, type FiltrosPrestamos } from '../api';
 import { EstadoPre } from '../novedades/comun';
@@ -22,7 +22,7 @@ export function Prestamos({ permisos }: { permisos: Permisos }) {
   const [nuevo, setNuevo] = useState(false);
   const [abierto, setAbierto] = useState<number | null>(null);
   return (
-    <section className="ck-card ck-lista">
+    <Lista>
       <div className="ck-lista__tools items-end" role="search">
         <Filtro etiqueta="Estado"><select className="ck-select min-w-0 max-sm:w-full" value={f.estado} onChange={(x) => poner({ estado: x.target.value })}>
           <option value="vigentes">Vigentes</option><option value="registrado">Por aprobar</option><option value="aprobado">Por desembolsar</option>
@@ -50,11 +50,11 @@ export function Prestamos({ permisos }: { permisos: Permisos }) {
               <Celda etiqueta="Saldo" num><b>{money(p.saldo)}</b></Celda>
               <Celda etiqueta="Próxima cuota">{p.proxima ? <><b className="tabular-nums">{money(p.cuota)}</b><small>{nombreQuincena(p.proxima)}</small></> : <span className="text-muted-foreground">Ninguna</span>}</Celda>
               <Celda etiqueta="Estado"><EstadoPre e={p.estado} /></Celda>
-              <div className="ck-fila__acts" role="cell"><BotonIcono icono="panel-right" etiqueta={`Abrir el préstamo de ${p.empleado}`} onClick={() => setAbierto(p.id)} /></div>
+              <CeldaAcciones><BotonIcono icono="panel-right" etiqueta={`Abrir el préstamo de ${p.empleado}`} onClick={() => setAbierto(p.id)} /></CeldaAcciones>
             </div>))}
         </Tabla>}
       {permisos.editar && <ModalPrestamo abierto={nuevo} onCerrar={() => setNuevo(false)} />}
       <PanelPrestamo id={abierto} permisos={permisos} onCerrar={() => setAbierto(null)} />
-    </section>
+    </Lista>
   );
 }

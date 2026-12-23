@@ -1,6 +1,6 @@
 import { NOMBRE_ESTADO_DIA, NOMBRE_MARCA, type AjusteFila, type DispositivoFila, type EstadoDia } from '@ecovita/shared';
 import { Aviso } from '@/components/ecognia/Bloques';
-import { BotonIcono, Celda, Icono, Tabla, Vacio, confirmar, nf, toast } from '@/kit';
+import { Apilado, BotonIcono, Celda, CeldaAcciones, confirmar, Icono, nf, Tabla, toast, Vacio } from '@/kit';
 import { useConsulta } from '@/lib/consulta';
 import { TITULO } from '../clases';
 import { CLAVE_HOY, hoy, revisarAjuste, revisarDispositivo } from './api';
@@ -30,7 +30,7 @@ export function Hoy() {
   };
   const cuenta = (e: EstadoDia[]) => d.personas.filter((p) => e.includes(p.estado)).length;
   return (
-    <section className="ck-apilado">
+    <Apilado>
       <p className="text-sm text-muted-foreground">
         {nf(cuenta(['presente', 'tarde', 'almuerzo']))} trabajando · {nf(cuenta(['tarde']))} llegaron tarde · {nf(cuenta(['ausente']))} no han llegado
         {d.sin_revisar > 0 && ` · ${nf(d.sin_revisar)} marcas sin internet por revisar (en Marcas)`}
@@ -45,9 +45,9 @@ export function Hoy() {
             <div className="ck-fila__main ck-fila__t" role="cell"><b>{x.nombre}</b></div>
             <Celda etiqueta="Teléfono">{x.equipo ?? '—'}</Celda>
             <Celda etiqueta="Pedido"><span className="tabular-nums">{fechaHora(x.creado_en)}</span></Celda>
-            <div className="ck-fila__acts" role="cell">
+            <CeldaAcciones>
               <BotonIcono icono="check" etiqueta={`Aprobar el teléfono de ${x.nombre}`} onClick={() => void telefono(x, true)} />
-              <BotonIcono icono="x" etiqueta={`Rechazar el teléfono de ${x.nombre}`} onClick={() => void telefono(x, false)} /></div>
+              <BotonIcono icono="x" etiqueta={`Rechazar el teléfono de ${x.nombre}`} onClick={() => void telefono(x, false)} /></CeldaAcciones>
           </div>)}
         </Tabla>
       </section>}
@@ -58,9 +58,9 @@ export function Hoy() {
             <div className="ck-fila__main ck-fila__t" role="cell"><b>{a.nombre}</b></div>
             <Celda etiqueta="Marca">{NOMBRE_MARCA[a.tipo]}<small className="block tabular-nums text-muted-foreground">{fechaHora(a.hora)}</small></Celda>
             <Celda etiqueta="Motivo">{a.motivo}</Celda>
-            <div className="ck-fila__acts" role="cell">{a.suyo ? <small className="text-muted-foreground">Tuya: la revisa otra persona</small> : <>
+            <CeldaAcciones>{a.suyo ? <small className="text-muted-foreground">Tuya: la revisa otra persona</small> : <>
               <BotonIcono icono="check" etiqueta={`Aprobar la corrección de ${a.nombre}`} onClick={() => void hacer(revisarAjuste(a.id, true))} />
-              <BotonIcono icono="x" etiqueta={`Rechazar la corrección de ${a.nombre}`} onClick={() => void rechazar(a)} /></>}</div>
+              <BotonIcono icono="x" etiqueta={`Rechazar la corrección de ${a.nombre}`} onClick={() => void rechazar(a)} /></>}</CeldaAcciones>
           </div>)}
         </Tabla>
       </section>}
@@ -75,6 +75,6 @@ export function Hoy() {
           </div>)}
         </Tabla> : <Vacio icono="users-round" titulo="No hay personal activo" />}
       </section>
-    </section>
+    </Apilado>
   );
 }

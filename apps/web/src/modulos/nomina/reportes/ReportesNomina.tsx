@@ -1,5 +1,5 @@
 import { AGRUPAR_COSTO, AGRUPAR_PERSONAL, NOMBRE_AGRUPAR, type AgruparCosto, type TipoReporteNom } from '@ecovita/shared';
-import { Boton, CampoControl, Vacio, toast } from '@/kit';
+import { Boton, CampoControl, Lista, toast, Vacio } from '@/kit';
 import { useConsulta, useVista } from '@/lib/consulta';
 import { exportarReporteNom, reporteNom, claveReporteNom, type FiltroRepNom } from '../api';
 import { imprimirReporteNom } from './imprimirReporteNom';
@@ -25,7 +25,7 @@ export function ReportesNomina({ detalle, abrirFicha }: { detalle: boolean; abri
   const fallo = (x: Error) => toast('error', x.message);
   const conRango = v.tipo === 'costo', conCorte = v.tipo === 'provisiones' || v.tipo === 'vacaciones';
   return (
-    <section className="ck-card ck-lista">
+    <Lista>
       <div className="ck-lista__tools items-end">
         <h2 className="m-0 min-w-0 flex-1 text-base font-bold max-lg:basis-full">Reportes de la nómina</h2>
         <CampoControl etiqueta="Reporte">
@@ -50,6 +50,6 @@ export function ReportesNomina({ detalle, abrirFicha }: { detalle: boolean; abri
         : r.tipo === 'provisiones' ? <TablaProvisiones p={r.provisiones} abrir={abrirFicha} />
         : r.tipo === 'vacaciones' ? <TablaVacaciones v={r.vacaciones} abrir={abrirFicha} />
         : <TablaVencimientos v={r.vencimientos} abrir={abrirFicha} />}
-    </section>
+    </Lista>
   );
 }

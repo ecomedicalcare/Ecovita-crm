@@ -1,7 +1,8 @@
 import type { FilaVacaciones, FilaVencimiento, ReporteProvisiones } from '@ecovita/shared';
-import { BotonIcono, Celda, Tabla, Vacio, money, nf } from '@/kit';
+import { BotonIcono, Celda, CeldaAcciones, money, nf, Tabla, Vacio } from '@/kit';
 import { APOYO } from '../clases';
 import { dia } from '../textos';
+import { Insignia } from '@/components/ecognia/Insignias';
 
 /**
  * nom-9 · Reportes por persona (D4, D5, D6): provisiones al corte (solo reporte, sin asiento), vacaciones por tomar y
@@ -12,7 +13,7 @@ const COLS_P = 'minmax(13rem, 1.6fr) minmax(8rem, .9fr) minmax(8rem, .9fr) minma
 const COLS_V = 'minmax(13rem, 1.6fr) minmax(5rem, .5fr) minmax(5rem, .5fr) minmax(6rem, .6fr) minmax(5rem, .5fr) 5.5rem';
 const COLS_X = 'minmax(13rem, 1.6fr) minmax(12rem, 1.4fr) minmax(7rem, .7fr) minmax(8rem, .8fr) 5.5rem';
 const ficha = (abrir: Abrir, id: number, nombre: string) => (
-  <div className="ck-fila__acts" role="cell">{abrir && <BotonIcono icono="id-card" etiqueta={`Abrir la ficha de ${nombre}`} onClick={() => abrir(id)} />}</div>);
+  <CeldaAcciones>{abrir && <BotonIcono icono="id-card" etiqueta={`Abrir la ficha de ${nombre}`} onClick={() => abrir(id)} />}</CeldaAcciones>);
 
 export function TablaProvisiones({ p, abrir }: { p: ReporteProvisiones; abrir: Abrir }) {
   const t = p.total;
@@ -53,7 +54,7 @@ export function TablaVacaciones({ v, abrir }: { v: FilaVacaciones[]; abrir: Abri
           <Celda etiqueta="Ganados" num><span>{nf(f.derecho)}</span></Celda>
           <Celda etiqueta="Tomados" num><span>{nf(f.tomados)}</span></Celda>
           <Celda etiqueta="Por tomar" num><b>{nf(f.disponible)}</b></Celda>
-          <Celda etiqueta="Vencidos" num>{f.vencidos ? <span className="ck-tag ck-tag--warn">{nf(f.vencidos)}</span> : <span>0</span>}</Celda>
+          <Celda etiqueta="Vencidos" num>{f.vencidos ? <Insignia tono="aviso">{nf(f.vencidos)}</Insignia> : <span>0</span>}</Celda>
           {ficha(abrir, f.empleadoId, f.nombre)}
         </div>))}
     </Tabla>
