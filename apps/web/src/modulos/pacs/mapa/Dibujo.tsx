@@ -3,6 +3,7 @@ import { cn } from '@/lib/utils';
 import { ruta } from './dibujo-mi';
 import { FIGURAS, transformDe, trazosDe, type FiguraMapa } from './figuras';
 import { ETIQUETA_MARCA as ETIQUETA, TRAZO, tipoMarca, type TipoMarca, type TipoTrazo } from './marcas';
+import { esTortuosa, rotulosMapa, rutaTortuosa } from './rotulos';
 
 /**
  * map-2a/map-3 · el dibujo de la región (maqueta map-0). M1: los vasos sin hallazgo en neutro (arterias en trazo oscuro
@@ -25,6 +26,7 @@ interface Props { datos: DatosMapa; capa: CapaMapa; elegido: { seg: string; lado
 
 function Lado({ f, lado, datos, capa, elegido, onElegir }: Props & { f: FiguraMapa; lado: LadoMapa }) {
   const tenueArt = capa === 'venoso', tenueVen = capa === 'arterial', tr = trazosDe(f, lado), trazos = Object.entries(tr);
+  const camino = (k: string, p: Parameters<typeof ruta>[0]) => (esTortuosa(datos, k, lado) ? rutaTortuosa(p) : ruta(p));
   if (!trazos.length) return null;
   return (
     <g transform={transformDe(f, lado) || undefined}>
@@ -32,7 +34,7 @@ function Lado({ f, lado, datos, capa, elegido, onElegir }: Props & { f: FiguraMa
       <g className={cn(tenueVen && 'opacity-13')}>
         {lado !== 'U' && f.fondoVen.map((p, i) => <path key={i} d={ruta(p)} className="fill-none stroke-muted-foreground/45" strokeWidth={4} strokeLinecap="round" />)}
         {trazos.filter(([k]) => !arterial(k)).map(([k, t]) => (
-          <path key={k} d={ruta(t.p)} className="fill-none stroke-muted-foreground/45" strokeWidth={4} strokeLinecap="round" strokeLinejoin="round" strokeDasharray={t.post ? '2 5' : undefined} />
+          <path key={k} d={camino(k, t.p)} className="fill-none stroke-muted-foreground/45" strokeWidth={4} strokeLinecap="round" strokeLinejoin="round" strokeDasharray={t.post ? '2 5' : undefined} />
         ))}
       </g>
       <g className={cn(tenueArt && 'opacity-13')}>
@@ -54,7 +56,7 @@ function Lado({ f, lado, datos, capa, elegido, onElegir }: Props & { f: FiguraMa
         if (!t) return null;
         if (tipo === 'placa') return <g key={h.id} className={cn('fill-foreground', tenue && 'opacity-13')}>{t.p.map(([x, y], i) => <circle key={i} cx={x + 3} cy={y} r={2.4} />)}</g>;
         const m = MARCA[tipo];
-        return <path key={h.id} d={ruta(t.p)} className={cn('fill-none', m.c, tenue && 'opacity-13')} strokeWidth={m.w} strokeDasharray={m.d} strokeLinecap="round" strokeLinejoin="round" />;
+        return <path key={h.id} d={camino(h.seg, t.p)} className={cn('fill-none', m.c, tenue && 'opacity-13')} strokeWidth={m.w} strokeDasharray={m.d} strokeLinecap="round" strokeLinejoin="round" />;
       })}
       {trazos.map(([k, t]) => (
         <path key={`t-${k}`} d={ruta(t.p)} className="cursor-pointer fill-none stroke-transparent" strokeWidth={14} strokeLinecap="round" aria-hidden="true" onClick={() => onElegir(k, lado)} />
@@ -71,6 +73,12 @@ export function Dibujo(p: Props) {
       {f.piel && <path d={f.piel} className="fill-muted stroke-border" strokeWidth={1.5} />}
       {f.organos?.map((d, i) => <path key={i} d={d} className="fill-border/40 stroke-border" strokeWidth={1} />)}
       <Lado {...p} f={f} lado="U" /><Lado {...p} f={f} lado="D" /><Lado {...p} f={f} lado="I" />
+      {rotulosMapa(f, p.datos).map((r) => (
+        <g key={`${r.t}-${r.ax}-${r.ay}`} aria-hidden="true">
+          {r.guia && <path d={`M${r.ax},${r.ay} L${r.x + (r.anchor === 'start' ? -2 : 2)},${r.y - 4}`} className="fill-none stroke-muted-foreground/60" strokeWidth={0.8} />}
+          <text x={r.x} y={r.y} textAnchor={r.anchor} fontSize={12} fontWeight={700} strokeWidth={3} paintOrder="stroke" className="fill-foreground stroke-card">{r.t}</text>
+        </g>
+      ))}
       {f.etiquetas.map((e) => <text key={e.t} x={e.x} y={e.y} textAnchor="middle" fontSize={13} fontWeight={700} className="fill-muted-foreground">{e.t}</text>)}
     </svg>
   );

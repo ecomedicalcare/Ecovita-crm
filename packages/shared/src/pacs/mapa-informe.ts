@@ -3,6 +3,7 @@ import { escaparHtml, htmlCampo } from './hoja.js';
 import type { TextosInforme } from './informe.js';
 import { estenosisCarotida, estenosisPeriferica, flujoVertebral, gimCarotida, indiceTobilloBrazo, perforantePatologica, reflujoPatologico, type PropuestaMapa } from './mapa-calculos.js';
 import { regionMapa, segmentoMapa, type LadoMapa, type RegionMapa, type SegmentoMapa } from './mapa-catalogo.js';
+import { siglaMapa } from './mapa-siglas.js';
 import { recorridoMapa, type DatosMapa, type HallazgoMapa } from './mapa-datos.js';
 import { ESTADO_PUNTO_FAV, PUNTOS_FAV, accesoFav, puntoFav } from './mapa-fistula.js';
 import { PUNTOS_DIAMETRO, congestionPelvica, diametroAb, estenosisRenal, estenosisVisceral, hipertensionPortal, mayorDiametro } from './mapa-abdomen.js';
@@ -100,6 +101,7 @@ function frase(h: HallazgoMapa, s: SegmentoMapa, m: Medidas): string {
   const g = grado ? escaparHtml(grado.charAt(0).toLowerCase() + grado.slice(1)) : '';
   if (g && g.startsWith(p[0] ?? '')) p[0] = g; // «estenosis» + «estenosis del 70 %»: el grado reemplaza al estado
   else if (g) p.push(g);
+  if (h.tortuosa) p.push('trayecto tortuoso (várices)');
   if (h.nota?.trim()) p.push(escaparHtml(h.nota.trim()));
   const txt = p.join(', ');
   return `<strong>${escaparHtml(s.t)}</strong>: ${txt.charAt(0).toUpperCase()}${txt.slice(1)}.`;
@@ -141,10 +143,10 @@ export function diametrosAb(d: DatosMapa, todos = true) {
 const diametrosAlterados = (d: DatosMapa) => diametrosAb(d, false);
 
 /** map-2b · una fila de la tabla del mapa en la hoja impresa: lado (D, I o vacío), segmento y el hallazgo en texto llano. */
-export interface FilaMapa { lado: string; segmento: string; hallazgo: string }
+export interface FilaMapa { lado: string; segmento: string; hallazgo: string; /** Sigla del vaso (la del dibujo). */ sigla?: string }
 const num = numDo;
 export function filasMapa(d: DatosMapa): FilaMapa[] {
-  const filas = d.hallazgos.filter(hallazgoRelevante).map((h) => {
+  const filas = d.hallazgos.filter((h) => hallazgoRelevante(h) || h.tortuosa).map((h): FilaMapa => {
     const s = segmentoMapa(h.seg), p = [ESTADO_MAPA[h.estado] ?? h.estado], prop = propuestaHallazgo(h);
     if (h.reflujo_s != null) { if (h.estado === 'reflujo') p[0] = `Reflujo ${num(h.reflujo_s)} s`; else p.push(`reflujo ${num(h.reflujo_s)} s`); }
     if (s?.multiple && h.altura_cm != null) p.push(`a ${num(h.altura_cm)} cm`);
@@ -157,7 +159,8 @@ export function filasMapa(d: DatosMapa): FilaMapa[] {
     const grado = h.grado?.trim() || (prop && prop.grado !== 'normal' && (h.estado !== 'reflujo' || s?.abd === 'gonadal') && !s?.multiple ? prop.texto : '');
     if (grado && grado.toLowerCase().startsWith(p[0]!.toLowerCase())) p[0] = grado;
     else if (grado && !p[0]!.toLowerCase().startsWith(grado.toLowerCase())) p.push(grado);
-    return { lado: h.lado === 'U' ? '' : h.lado, segmento: s?.t ?? h.seg, hallazgo: p.join(' · ') };
+    if (h.tortuosa) p.push('várices');
+    return { lado: h.lado === 'U' ? '' : h.lado, segmento: s?.t ?? h.seg, hallazgo: p.join(' · '), sigla: siglaMapa(h.seg) };
   });
   for (const lado of ['D', 'I'] as const) {
     const g = gimCarotida(d.gim?.[lado]);
@@ -191,6 +194,15 @@ function bloqueFav(d: DatosMapa, lado: 'D' | 'I', titulo: string, m: Medidas): s
   return out;
 }
 
+/** Carlos (23-dic-2026): la conclusión de cada lado en texto llano (la escrita o el resumen), para el mapa de la hoja. */
+export function conclusionesMapa(d: DatosMapa): { lado: LadoMapa; titulo: string; texto: string }[] {
+  const porLado = !!regionMapa(d.region)?.porLado, lados = [...new Set(recorridoMapa(d.region, d.sistemas, !!d.fistula).map((p) => p.lado))];
+  return lados.map((lado) => {
+    const escrito = d.conclusion[lado]?.trim(), auto = resumenDeLado(d, lado);
+    return { lado, titulo: porLado || lado !== 'U' ? nombreLado(d.region, lado) : '', texto: escrito || (auto.length ? `${auto.join('; ')}.` : 'Sin alteraciones.') };
+  });
+}
+
 /** Los dos bloques «Mapa vascular»: hallazgos (por lado y etapa) e impresión (la conclusión de cada lado o un resumen). */
 export function informeDeMapa(d: DatosMapa): { hallazgos: string; conclusion: string } {
   const m = new Medidas('mv'), pasos = recorridoMapa(d.region, d.sistemas, !!d.fistula), porLado = !!regionMapa(d.region)?.porLado;
@@ -222,11 +234,8 @@ export function informeDeMapa(d: DatosMapa): { hallazgos: string; conclusion: st
       const resto = p.segmentos.filter((k) => !hs.some((x) => x.seg === k)).length;
       if (resto && !segmentoMapa(p.segmentos[0] ?? '')?.multiple) h.push(`<p>Resto de los segmentos de la etapa sin alteraciones.</p>`);
     }
-    const escrito = d.conclusion[lado]?.trim();
-    const auto = resumenDeLado(d, lado);
-    const texto = escrito ? escaparHtml(escrito) : auto.length ? escaparHtml(auto.join('; ')) + '.' : 'Sin alteraciones.';
-    c.push(porLado || lado !== 'U' ? `<p><strong>${nombreLado(d.region, lado)}:</strong> ${texto}</p>` : `<p>${texto}</p>`);
   }
+  for (const x of conclusionesMapa(d)) c.push(x.titulo ? `<p><strong>${x.titulo}:</strong> ${escaparHtml(x.texto)}</p>` : `<p>${escaparHtml(x.texto)}</p>`);
   return { hallazgos: h.join(''), conclusion: c.join('') };
 }
 
@@ -240,8 +249,16 @@ export function ponerBloque(html: string, bloque: string): string {
   return actual && actual !== '<p></p>' ? `${actual}${bloque}` : bloque;
 }
 
-/** «Pasar al informe»: los textos del informe con el bloque del mapa en hallazgos e impresión. */
+/** Quita el bloque de una sección (deja lo demás como estaba). */
+export function quitarBloque(html: string): string {
+  return (html ?? '').trim().replace(BLOQUE, '').trim();
+}
+
+/**
+ * «Pasar al informe»: el bloque del mapa va solo a los hallazgos. Carlos (23-dic-2026): la impresión diagnóstica la
+ * decide el médico; la conclusión del mapa sale tenue junto al dibujo de la hoja. Si un pase anterior la había escrito
+ * en la impresión, ese bloque se quita (lo demás que escribió el médico queda igual).
+ */
 export function ponerMapaEnInforme(t: TextosInforme, d: DatosMapa): TextosInforme {
-  const b = informeDeMapa(d);
-  return { ...t, hallazgos: ponerBloque(t.hallazgos, b.hallazgos), conclusion: ponerBloque(t.conclusion, b.conclusion) };
+  return { ...t, hallazgos: ponerBloque(t.hallazgos, informeDeMapa(d).hallazgos), conclusion: quitarBloque(t.conclusion) };
 }

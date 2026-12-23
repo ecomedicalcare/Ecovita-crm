@@ -55,7 +55,7 @@ export function Recorrido({ estudioId, mapa, editable, r, puedeCorregir, recarga
       const t = ponerMapaEnInforme({ tecnica: inf?.tecnica ?? '', hallazgos: inf?.hallazgos ?? '', conclusion: inf?.conclusion ?? '', recomendaciones: inf?.recomendaciones ?? '' }, mp.datos);
       await api.guardarInforme({ estudio_id: estudioId, medico_firmante_id: inf?.firmante_id ?? null, plantilla_id: inf?.plantilla_id ?? null, finalizar: false, base: inf?.base, ...t });
       api.refrescar();
-      const c = await confirmar({ title: 'Mapa pasado al informe', icon: 'success', text: 'El bloque «Mapa vascular» quedó en los hallazgos y en la impresión diagnóstica. Lo demás del informe no cambió.',
+      const c = await confirmar({ title: 'Mapa pasado al informe', icon: 'success', text: 'El bloque «Mapa vascular» quedó en los hallazgos y la conclusión del mapa sale junto al dibujo. La impresión diagnóstica la escribes tú.',
         confirmButtonText: 'Abrir el informe', cancelButtonText: 'Seguir en el mapa' });
       if (c.isConfirmed) nav(api.rutas.informe(estudioId));
     } catch (e) { toast('error', (e as Error).message); } finally { setPasando(false); }

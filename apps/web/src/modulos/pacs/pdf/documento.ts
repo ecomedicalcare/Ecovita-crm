@@ -33,7 +33,8 @@ const CSS = `body { font-size:9.5pt; line-height:1.5; }
 .txt { font-size:9.5pt; color:#1f2937; line-height:1.55; } .txt p { margin:0; } .txt ul, .txt ol { margin:2px 0 5px 0; padding-left:7mm; } .txt li { margin:0 0 2px; }
 .txt table { margin:4px 0 6px; } .txt th { background:#f1f5f9; font-weight:bold; text-align:left; } .txt blockquote { margin:3px 0; padding:2px 8px; border-left:1mm solid #cbd5e1; color:#475569; }
 .txt sup, .txt sub { font-size:66%; } .conclu { font-size:10pt; font-weight:bold; color:#0f172a; } .vacio { color:#94a3b8; font-style:italic; }
-.px-firma { width:100%; border-top:1.5px solid ${C}; margin-top:15mm; break-inside:avoid; } .px-firma td { padding:4px; vertical-align:bottom; }
+.px-firma { width:100%; margin-top:15mm; break-inside:avoid; }
+.px-est { text-align:center; font-size:10.5pt; font-weight:bold; color:${C}; margin:0 0 3mm; line-height:1.3; } .px-firma td { padding:4px; vertical-align:bottom; }
 .ev-ficha { margin-top:2mm; } .ev-raya { background:linear-gradient(90deg,${LAB} 0%,#60a5fa 100%); margin:2.5mm 0; }
 ${CSS_MAPA}
 ${CSS_ADENDA}`;
@@ -50,6 +51,11 @@ ${c.slogan ? `<span style="font-size:7pt;color:#1e293b">${h(c.slogan)}</span><br
 const lin = (pares: [string, string, number, boolean?][]) => `<table class="ev-lin"><tr>${pares.map(([l, v, w, crudo], i) =>
   `${i ? '<td style="width:3mm"></td>' : ''}<td class="ev-lin__l">${l}</td><td class="ev-lin__v" style="width:${w}%">${crudo ? v : v ? h(v) : '&mdash;'}</td>`).join('')}</tr></table>`;
 
+/** Carlos (23-dic-2026): el estudio solicitado va debajo del título, a todo el ancho, para que un nombre largo no
+ *  ensanche ni desplace la rejilla de datos del paciente. */
+const tituloDoc = (d: DocPacs, t: string) => { const est = tituloEst(d.ctx.estudio.tipo).trim();
+  return `<div class="ev-tit">${t}</div>${est ? `<div class="px-est">${h(est)}</div>` : ''}`; };
+
 /** Región y lado (pacs-m1) en una línea; sin ninguno de los dos, no hay línea. */
 const regionLado = (r: string, l: PdfCtxPacs['estudio']['lado']) => (!r && !l ? '' : lin([
   ...(r ? [['Región anatómica:', r, l ? 58 : 80] as [string, string, number]] : []), ...(l ? [['Lado:', LADO_PACS[l].l, 20] as [string, string, number]] : [])]));
@@ -61,7 +67,7 @@ function ficha(d: DocPacs, vig: string, vencido: boolean) {
 <td style="text-align:right;font-size:7.5pt">${vig ? `<strong style="color:${vencido ? '#b91c1c' : '#047857'}">${h(vig)}</strong>` : ''}</td></tr></table>
 ${lin([['Paciente:', `${p.nombre} ${p.apellido}`.trim(), 58], ['Edad:', p.edad != null ? `${p.edad} años` : '', 14], ['Sexo:', sx, 16]])}
 ${lin([[`${h(p.doc_lbl)}:`, p.doc, 22], ['Seguro:', p.seguro, 34], ['Fecha:', larga(fecha(e.fecha)), 26]])}
-${lin([['Modalidad:', e.modalidad, 9], ['Estudio solicitado:', tituloEst(e.tipo), 36], ['Prioridad:', prio, 9, true], ['Solicitante:', e.solicitante, 18]])}
+${lin([['Modalidad:', e.modalidad, 14], ['Prioridad:', prio, 14, true], ['Solicitante:', e.solicitante, 44]])}
 ${regionLado(e.region.trim(), e.lado)}
 </div><div class="ev-raya">&nbsp;</div>`;
 }
@@ -101,7 +107,7 @@ export function piezasPacs(d: DocPacs) {
     : [sec('TÉCNICA', inf.tecnica), sec('HALLAZGOS', inf.hallazgos), ...(mapa ? [`<h5 class="ev-t">${++n}&nbsp;&nbsp;MAPA VASCULAR</h5>${mapa}`] : []), sec('IMPRESIÓN DIAGNÓSTICA', inf.conclusion, ' conclu'), ...(tieneTexto(inf.recomendaciones) ? [sec('RECOMENDACIONES', inf.recomendaciones)] : [])];
   const f = inf ? firmaPartes(d, firmado) : null, c = x.centro, pac = `${x.paciente.nombre} ${x.paciente.apellido}`.trim();
   return {
-    membrete: membrete(d, est), titulo: '<div class="ev-tit">INFORME</div>',
+    membrete: membrete(d, est), titulo: tituloDoc(d, 'INFORME'),
     estado: inf && !fin && !d.previa ? `<table style="width:100%;margin-bottom:6px"><tr><td style="background:#fffbeb;border:0.5pt solid #fcd34d;padding:4px 9px;font-size:8.5pt;color:#92400e"><strong>${inf.estado === 'corregido' ? 'Informe en corrección' : 'Borrador'}:</strong> este informe todavía no está firmado y no es válido como documento final.</td></tr></table>` : '',
     paciente: ficha(d, vig, vencido),
     indicacion: x.estudio.indicacion.trim() ? `<table style="width:100%;margin-top:5px"><tr><td style="border:0.5pt dashed #94a3b8;padding:4px 8px;font-size:8.5pt;color:#334155"><span class="lbl">Indicación clínica</span><br>${nl(x.estudio.indicacion)}</td></tr></table>` : '',
@@ -111,8 +117,8 @@ export function piezasPacs(d: DocPacs) {
   };
 }
 
-/** doc-4a: la firma en su columna y el QR en la otra, con la línea de siempre arriba de las dos. */
-const CSS_DZ = `.doc-cols:has(.px-firma){border-top:1.5px solid ${C};margin-top:15mm;padding-top:3mm;break-inside:avoid}
+/** doc-4a: la firma en su columna y el QR en la otra. Carlos (23-dic-2026): sin línea entre la impresión y la firma. */
+const CSS_DZ = `.doc-cols:has(.px-firma){margin-top:15mm;padding-top:3mm;break-inside:avoid}
 .px-firma--dz td{padding:4px;vertical-align:bottom}.doc-cols .px-firma--dz{border:0;margin:0}.doc-sis--qr{text-align:center;padding:4px}`;
 
 /** Los Datos que puede llevar el diseño del informe. */
@@ -139,13 +145,13 @@ export function opcionesPacs(d: DocPacs, vacio: OpcionesDibujo['vacio'] = 'blanc
 function opcionesImagenes(d: DocPacs, im: NonNullable<DocPacs['imagen']>, vacio: OpcionesDibujo['vacio']): OpcionesDibujo {
   const x = d.ctx, c = x.centro, pac = `${x.paciente.nombre} ${x.paciente.apellido}`.trim();
   return { datos: datosPacs(d), vacio, titulo: `Imágenes — ${x.estudio.numero}`,
-    piezas: { membrete: membrete(d, null), titulo: '<div class="ev-tit">IMÁGENES DEL ESTUDIO</div>', paciente: ficha(d, '', false),
+    piezas: { membrete: membrete(d, null), titulo: tituloDoc(d, 'IMÁGENES DEL ESTUDIO'), paciente: ficha(d, '', false),
       imagenes: `<div style="text-align:center"><img src="${im.url}" alt="" class="px-col"></div>`, // solo la imagen; el título es su propia pieza
       pie: piePieza(`${h(c.nombre)}${c.rnc ? ` &middot; RNC ${h(c.rnc)}` : ''}${c.telefono ? ` &middot; ${h(c.telefono)}` : ''}`, `${h(x.estudio.numero)} &middot; ${h(pac)} &middot; Confidencial`) },
     imagenes: { logo: c.logo ?? undefined } };
 }
 /** Alto aproximado (mm) de cada pieza de la hoja de imágenes al tamaño de siempre; la ficha con lado lleva 4 filas. */
-const ALTO_PIEZA: Record<string, number> = { membrete: 30, titulo: 9, paciente: 44, imagenes: 2, estado: 10 };
+const ALTO_PIEZA: Record<string, number> = { membrete: 30, titulo: 15, paciente: 40, imagenes: 2, estado: 10 };
 /** Lo que ocupan las piezas y bloques del diseño sobre el collage (mm), con el «Tamaño» de cada pieza: así el collage
  *  usa el resto de la hoja y no se pasa a otra cuando una pieza crece o se agrega un bloque. */
 function ocupaImagenes(pl: PlantillaDoc) {

@@ -23,7 +23,7 @@ export function PasoItb({ mp }: { mp: Mapa }) {
   );
 }
 
-/** Resumen automático de un lado: lo que entra a la impresión si el médico no escribe su conclusión. */
+/** Resumen automático de un lado: lo que sale junto al dibujo si el médico no escribe su conclusión. */
 export function resumenLado(d: DatosMapa, lado: 'D' | 'I' | 'U'): string {
   const xs = resumenDeLado(d, lado);
   return xs.length ? `${xs.join('; ')}.` : 'Sin alteraciones.';
@@ -35,7 +35,7 @@ export function PasoConclusion({ mp }: { mp: Mapa }) {
   return (
     <div className="grid gap-4">
       <CampoArea etiqueta={`Conclusión · ${nombreLado(mp.datos.region, lado)}`} maxLength={2000} rows={4} disabled={!mp.editable} value={texto}
-        onChange={(e) => poner(e.target.value)} ayuda="Si la dejas vacía, la impresión diagnóstica usa el resumen de abajo." />
+        onChange={(e) => poner(e.target.value)} ayuda="Sale tenue junto al dibujo del mapa en el informe. Si la dejas vacía, usa el resumen de abajo." />
       <div className="grid gap-2 rounded-lg bg-muted p-4">
         <span className="text-xs font-semibold text-muted-foreground">Resumen de lo marcado</span>
         <p className="m-0 text-sm break-words">{auto}</p>

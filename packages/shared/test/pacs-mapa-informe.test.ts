@@ -38,7 +38,7 @@ describe('map-2a · mapa al informe', () => {
     const t = { tecnica: '<p>Técnica</p>', hallazgos: '<p>Texto del médico.</p>', conclusion: '', recomendaciones: '' };
     const uno = ponerMapaEnInforme(t, base());
     expect(uno.hallazgos.startsWith('<p>Texto del médico.</p><h3>Mapa vascular</h3>')).toBe(true);
-    expect(uno.conclusion.startsWith('<h3>Mapa vascular</h3>')).toBe(true);
+    expect(uno.conclusion).toBe(''); // la impresión la decide el médico (Carlos, 23-dic-2026)
     const d2 = { ...base(), hallazgos: [] };
     const dos = ponerMapaEnInforme({ ...uno, hallazgos: `${uno.hallazgos}<h3>Comentario</h3><p>Fin</p>` }, d2);
     expect(dos.hallazgos).toContain('<p>Texto del médico.</p>');
@@ -46,6 +46,16 @@ describe('map-2a · mapa al informe', () => {
     expect(dos.hallazgos).not.toContain('safenofemoral');
     expect(dos.hallazgos.match(/Mapa vascular/g)?.length).toBe(1);
     expect(ponerBloque('', '<h3>Mapa vascular</h3><p>x</p>')).toBe('<h3>Mapa vascular</h3><p>x</p>');
+  });
+  it('quita de la impresión el bloque de un pase anterior y deja lo del médico', () => {
+    const t = { tecnica: '', hallazgos: '', conclusion: '<ul><li>Lo del médico.</li></ul><h3>Mapa vascular</h3><p>Viejo</p>', recomendaciones: '' };
+    expect(ponerMapaEnInforme(t, base()).conclusion).toBe('<ul><li>Lo del médico.</li></ul>');
+  });
+  it('conclusionesMapa da la conclusión de cada lado en texto llano', async () => {
+    const { conclusionesMapa } = await import('../src/index');
+    const x = conclusionesMapa({ ...base(), conclusion: { I: 'Escrita a mano.' } });
+    expect(x.find((c) => c.lado === 'D')?.texto).toContain('Unión safenofemoral: reflujo patológico (1,8 s)');
+    expect(x.find((c) => c.lado === 'I')).toMatchObject({ titulo: 'Miembro inferior izquierdo', texto: 'Escrita a mano.' });
   });
 });
 
@@ -57,7 +67,7 @@ describe('map-2b · filasMapa (tabla de la hoja impresa)', () => {
       { id: 'b', seg: 'mi-vf', lado: 'I', estado: 'normal' } as never);
     const f = filasMapa(d);
     expect(f).toHaveLength(1);
-    expect(f[0]).toMatchObject({ lado: 'D', segmento: 'Unión safenofemoral' });
+    expect(f[0]).toMatchObject({ lado: 'D', segmento: 'Unión safenofemoral', sigla: 'USF' });
     expect(f[0]!.hallazgo).toMatch(/^Reflujo 1.8 s · Ø 7.2 mm$/);
   });
 });

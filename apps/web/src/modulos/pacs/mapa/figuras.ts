@@ -22,6 +22,8 @@ export interface FiguraMapa {
   /** map-5 · trazos propios de cada lado (abdomen, que no es simétrico) y de los vasos únicos (U), y órganos de fondo. */
   trazosPor?: Partial<Record<LadoMapa, Record<string, { p: Punto[]; post?: boolean }>>>;
   organos?: string[];
+  /** Carlos (23-dic-2026): columna (x) de las siglas de cada lado, cuando la figura deja un hueco para ellas. */
+  rotulos?: Record<'D' | 'I', number>;
 }
 
 /** Los trazos de un lado: los propios si la figura los tiene; si no, los del derecho en espejo (U: ninguno). */
@@ -32,7 +34,7 @@ export const FIGURAS: Partial<Record<RegionMapa, FiguraMapa>> = {
   mi: {
     vb: [360, 600], aria: 'Ambas piernas, vista frontal, con los hallazgos marcados', pielLado: PIEL_MI,
     lado: { D: 'translate(-10,0)', I: 'translate(370,0) scale(-1,1)' }, trazos: TRAZOS_MI, fondoVen: FONDO_VEN_MI,
-    etiquetas: [{ x: 70, y: 590, t: 'Derecho' }, { x: 290, y: 590, t: 'Izquierdo' }], perforante: puntoPerforante,
+    etiquetas: [{ x: 70, y: 590, t: 'Derecho' }, { x: 290, y: 590, t: 'Izquierdo' }], perforante: puntoPerforante, rotulos: { D: 130, I: 230 },
   },
   cuello: {
     vb: [240, 320], aria: 'Cuello, vista frontal, con los hallazgos marcados', piel: PIEL_CU,

@@ -63,7 +63,7 @@ describe('map-5 · abdomen (guías vigentes)', () => {
     const f = filasMapa(abd());
     expect(f).toContainEqual({ lado: '', segmento: 'Aorta · media', hallazgo: 'Ø 3.4 cm · aneurisma de la aorta abdominal' });
     expect(f.some((x) => x.segmento === 'Ilíaca común derecha')).toBe(false);
-    expect(f.find((x) => x.segmento === 'Gonadal')).toEqual({ lado: 'I', segmento: 'Gonadal', hallazgo: 'Reflujo 2 s · Ø 8 mm · Sugiere síndrome de congestión pélvica' });
+    expect(f.find((x) => x.segmento === 'Gonadal')).toEqual({ lado: 'I', segmento: 'Gonadal', hallazgo: 'Reflujo 2 s · Ø 8 mm · Sugiere síndrome de congestión pélvica', sigla: 'VG' });
     expect(f.find((x) => x.segmento === 'Porta')?.hallazgo).toContain('Flujo hepatófugo');
     expect(datosMapaZ.safeParse(abd()).success).toBe(true);
     expect(datosMapaZ.safeParse({ ...abd(), hallazgos: [{ id: 'z', seg: 'ab-vci', lado: 'U', estado: 'flujo_alterado' }] }).success).toBe(false);
