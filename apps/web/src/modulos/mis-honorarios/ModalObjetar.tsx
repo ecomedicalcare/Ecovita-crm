@@ -1,8 +1,7 @@
 import { useEffect, useState } from 'react';
 import { objetarMiaSchema, type ParteMia } from '@ecovita/shared';
-import { Boton, Modal, money, toast } from '@/kit';
+import { Boton, CampoControl, Modal, money, toast } from '@/kit';
 import { APOYO } from '../nomina/clases';
-import { Campo } from '../nomina/ficha/FormDatos';
 import { fechaCorta } from '../nomina/honorarios/ReglasTabla';
 import { objetar } from './api';
 
@@ -27,8 +26,8 @@ export function ModalObjetar({ abierto, onCerrar }: { abierto: Objetando | null;
       <form className="ck-apilado" noValidate onSubmit={(e) => { e.preventDefault(); void enviar(); }}>
         <p className={APOYO}>{p ? `${p.servicio} · ${fechaCorta(p.fecha)}${p.paciente !== '—' ? ` · paciente ${p.paciente}` : ''} · honorario ${money(p.honorario)}.`
           : 'Use esta opción si lo que no cuadra no es un estudio en particular (por ejemplo, falta uno).'} La administración la revisará antes de aprobar.</p>
-        <Campo etiqueta="¿Qué no cuadra? *">
-          <textarea className="ck-input" rows={3} maxLength={500} value={motivo} onChange={(e) => setMotivo(e.target.value)} /></Campo>
+        <CampoControl etiqueta="¿Qué no cuadra? *">
+          <textarea className="ck-input" rows={3} maxLength={500} value={motivo} onChange={(e) => setMotivo(e.target.value)} /></CampoControl>
       </form>
     </Modal>
   );

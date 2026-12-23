@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { BANCOS, NOMBRE_BANCO, formatoDe, type BancoNomina as Banco, type ConfigBancoNomina, type FormatoBanco } from '@ecovita/shared';
-import { Boton, CampoControl } from '@/kit';
+import { Boton, Campo, CampoControl } from '@/kit';
 import { useConsulta } from '@/lib/consulta';
 import { CLAVE_BANCO, guardarBanco, verBanco } from '../api';
 import { APOYO, CAMPOS, TITULO } from '../clases';
@@ -40,7 +40,7 @@ export function BancoNomina() {
             {BANCOS.map((b) => <option key={b} value={b}>{b === 'propio' && c.propio ? `Personalizado: ${c.propio.nombre}` : NOMBRE_BANCO[b]}</option>)}
           </select></CampoControl>
         <CampoControl etiqueta="Cuenta de la empresa" ayuda="La que se debita al pagar. Solo números y guiones.">
-          <input className="ck-input tabular-nums" inputMode="numeric" maxLength={30} value={c.cuentaEmpresa} disabled={!d.editar}
+          <Campo claseEntrada="tabular-nums" inputMode="numeric" maxLength={30} value={c.cuentaEmpresa} disabled={!d.editar}
             onChange={(x) => setC({ ...c, cuentaEmpresa: x.target.value.replace(/[^0-9-]/g, '') })} /></CampoControl>
       </div>
       {c.banco !== 'propio' && <p className="ck-tag ck-tag--info m-0 self-start whitespace-normal">

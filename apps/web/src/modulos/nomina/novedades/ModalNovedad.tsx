@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { nombreQuincena, novedadSchema, type ConceptoNomina, type NovedadFila } from '@ecovita/shared';
-import { Alternar, Boton, CampoControl, Modal, money } from '@/kit';
+import { Alternar, Boton, Campo, CampoControl, Modal, money } from '@/kit';
 import { Casilla } from '@/components/ecognia/Chips';
 import { useConsulta } from '@/lib/consulta';
 import { claveFicha, ficha, guardarNovedad } from '../api';
@@ -68,10 +68,10 @@ export function ModalNovedad({ n, conceptos, onCerrar }: { n: NovedadFila | 'nue
           {f.repeticion === 'fija' && <CampoControl etiqueta="Hasta la quincena"><select className="ck-select w-full" value={f.hasta} onChange={(x) => pon({ hasta: x.target.value })}>
             <option value="">Sin fecha de fin</option>{quincenas.filter((q) => q.valor >= f.desde).map((q) => <option key={q.valor} value={q.valor}>{q.etiqueta}</option>)}</select></CampoControl>}
           {porCantidad ? <>
-            <CampoControl etiqueta="Cantidad (horas) *"><input className="ck-input tabular-nums" type="number" inputMode="decimal" min={0} step="0.5" value={f.cantidad} onChange={(x) => pon({ cantidad: x.target.value })} /></CampoControl>
-            <CampoControl etiqueta="Tarifa por hora *" ayuda={monto > 0 ? `Monto: ${money(monto)}` : undefined}><input className="ck-input tabular-nums" type="number" inputMode="decimal" min={0} step="0.01" value={f.tarifa} onChange={(x) => pon({ tarifa: x.target.value })} /></CampoControl>
-          </> : <CampoControl etiqueta={`Monto${f.repeticion === 'fija' ? ' por quincena' : ''} *`}><input className="ck-input tabular-nums" type="number" inputMode="decimal" min={0} step="0.01" value={f.monto} onChange={(x) => pon({ monto: x.target.value })} /></CampoControl>}
-          <CampoControl etiqueta="Motivo" ancho><input className="ck-input" maxLength={300} placeholder="Ventas de noviembre, guardia del sábado…" value={f.motivo} onChange={(x) => pon({ motivo: x.target.value })} /></CampoControl>
+            <CampoControl etiqueta="Cantidad (horas) *"><Campo claseEntrada="tabular-nums" type="number" inputMode="decimal" min={0} step="0.5" value={f.cantidad} onChange={(x) => pon({ cantidad: x.target.value })} /></CampoControl>
+            <CampoControl etiqueta="Tarifa por hora *" ayuda={monto > 0 ? `Monto: ${money(monto)}` : undefined}><Campo claseEntrada="tabular-nums" type="number" inputMode="decimal" min={0} step="0.01" value={f.tarifa} onChange={(x) => pon({ tarifa: x.target.value })} /></CampoControl>
+          </> : <CampoControl etiqueta={`Monto${f.repeticion === 'fija' ? ' por quincena' : ''} *`}><Campo claseEntrada="tabular-nums" type="number" inputMode="decimal" min={0} step="0.01" value={f.monto} onChange={(x) => pon({ monto: x.target.value })} /></CampoControl>}
+          <CampoControl etiqueta="Motivo" ancho><Campo maxLength={300} placeholder="Ventas de noviembre, guardia del sábado…" value={f.motivo} onChange={(x) => pon({ motivo: x.target.value })} /></CampoControl>
           {!!fi?.documentos.length && <CampoControl etiqueta="Documento de respaldo" ancho><select className="ck-select w-full" value={f.documento_id} onChange={(x) => pon({ documento_id: x.target.value })}>
             <option value="">Ninguno</option>{fi.documentos.map((d) => <option key={d.id} value={d.id}>{d.nombre}</option>)}</select></CampoControl>}
         </div>

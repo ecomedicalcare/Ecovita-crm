@@ -1,10 +1,10 @@
 import { useEffect, useState } from 'react';
 import { configPoncheSchema, type ConfigPonche } from '@ecovita/shared';
-import { Boton, Icono, toast } from '@/kit';
+import { Boton, Campo, CampoControl, Icono, toast } from '@/kit';
 import { Casilla } from '@/components/ecognia/Chips';
 import { useConsulta } from '@/lib/consulta';
 import { cn } from '@/lib/utils';
-import { Campo } from '../ficha/FormDatos';
+
 import { APOYO, BLOQUE, CAMPOS, TITULO } from '../clases';
 import { CLAVE_HORARIOS, guardarReglas, horarios } from './api';
 
@@ -51,8 +51,8 @@ export function ReglasPonche() {
       <p className={APOYO}>Según el Código de Trabajo; los artículos están por confirmar en el texto oficial, por eso cada valor se puede ajustar.</p></div>
       <form className="ck-apilado" noValidate onSubmit={(e) => { e.preventDefault(); void guardar(); }}>
         <fieldset disabled={!d.editar} className="m-0 flex min-w-0 flex-col gap-4 border-0 p-0"><div className={CAMPOS}>
-          {CAMPOS_REGLAS.map(({ k, etiqueta, tipo, ayuda }) => <Campo key={k} etiqueta={etiqueta} ayuda={ayuda}>
-            <input className="ck-input tabular-nums" type={tipo} inputMode={tipo === 'number' ? 'decimal' : undefined} min={0} value={f[k]} onChange={(e) => setF({ ...f, [k]: e.target.value })} /></Campo>)}
+          {CAMPOS_REGLAS.map(({ k, etiqueta, tipo, ayuda }) => <CampoControl key={k} etiqueta={etiqueta} ayuda={ayuda}>
+            <Campo claseEntrada="tabular-nums" type={tipo} inputMode={tipo === 'number' ? 'decimal' : undefined} min={0} value={f[k]} onChange={(e) => setF({ ...f, [k]: e.target.value })} /></CampoControl>)}
         </div>
         <Casilla etiqueta="Descontar tardanzas" checked={descontar} onCheckedChange={(v) => setDescontar(v === true)}
           ayuda="Apagado, la tardanza solo se registra y se avisa. Encendido, el cierre propone el descuento (salario diario ÷ 8 por hora), pendiente de aprobación." />

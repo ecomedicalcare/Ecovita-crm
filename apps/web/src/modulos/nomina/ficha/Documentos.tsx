@@ -1,11 +1,11 @@
 import { useState } from 'react';
 import { TIPOS_DOC_EMPLEADO, nombreDe, type FichaEmpleado } from '@ecovita/shared';
-import { Apilado, BotonIcono, confirmar, Icono, nf, toast, ZonaArchivo } from '@/kit';
+import { Apilado, BotonIcono, Campo, CampoControl, confirmar, Icono, nf, toast, ZonaArchivo } from '@/kit';
 import { apiBlob, descargarArchivo } from '@/lib/api';
 import { quitarDocumento, rutaDocumento, subirDocumento } from '../api';
 import { APOYO, CAMPOS, TITULO } from '../clases';
 import { dia } from '../textos';
-import { Campo } from './FormDatos';
+
 
 /**
  * Expediente privado del empleado (nom-1, plan §0.6): contrato, cédula, títulos, certificados y amonestaciones. Se suben a
@@ -53,9 +53,9 @@ export function Documentos({ f, editar }: { f: FichaEmpleado; editar: boolean })
         <section className="ck-apilado" aria-label="Subir documento">
           <h3 className={TITULO}><Icono n="upload" /> Subir documento</h3>
           <div className={CAMPOS}>
-            <Campo etiqueta="Tipo"><select className="ck-select w-full" value={tipo} onChange={(e) => setTipo(e.target.value)}>
-              {TIPOS_DOC_EMPLEADO.map(([k, n]) => <option key={k} value={k}>{n}</option>)}</select></Campo>
-            <Campo etiqueta="Nombre"><input className="ck-input" maxLength={120} placeholder="Si lo dejas vacío, se usa el del archivo" value={nombre} onChange={(e) => setNombre(e.target.value)} /></Campo>
+            <CampoControl etiqueta="Tipo"><select className="ck-select w-full" value={tipo} onChange={(e) => setTipo(e.target.value)}>
+              {TIPOS_DOC_EMPLEADO.map(([k, n]) => <option key={k} value={k}>{n}</option>)}</select></CampoControl>
+            <CampoControl etiqueta="Nombre"><Campo maxLength={120} placeholder="Si lo dejas vacío, se usa el del archivo" value={nombre} onChange={(e) => setNombre(e.target.value)} /></CampoControl>
           </div>
           <ZonaArchivo texto={ocupado ? 'Subiendo…' : 'Elige el archivo del documento'} accept="application/pdf,image/png,image/jpeg,image/webp"
             deshabilitada={ocupado} onArchivo={(x) => void subir(x)} />

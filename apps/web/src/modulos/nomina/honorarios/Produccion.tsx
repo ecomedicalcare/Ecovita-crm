@@ -1,8 +1,8 @@
 import { useMemo, useState } from 'react';
 import { produccionHonorarios, quincenaAnterior, type DatosHonorarios } from '@ecovita/shared';
-import { Apilado, Boton, BotonIcono, Celda, CeldaAcciones, money, nf, Tabla, toast, Vacio } from '@/kit';
+import { Apilado, Boton, BotonIcono, CampoControl, Celda, CeldaAcciones, money, nf, Tabla, toast, Vacio } from '@/kit';
 import { useConsulta } from '@/lib/consulta';
-import { Campo } from '../ficha/FormDatos';
+
 import { APOYO, CAMPOS, TITULO } from '../clases';
 import { Bloque } from '../ponche/Horarios';
 import { DetalleProduccion } from './DetalleProduccion';
@@ -31,9 +31,9 @@ export function Produccion({ d }: { d: DatosHonorarios }) {
           <p className={APOYO}>Lo que pagó el paciente cuenta el día que entró, sin ITBIS. Lo de la ARS cuenta el día que la ARS pagó, menos la glosa, y no se
           liquida si le factura el médico a esa ARS. Las reglas son las vigentes el día de cada cobro. El mínimo del mes y la retención entran al liquidar.</p></div>
         <div className={CAMPOS}>
-          <Campo etiqueta="Desde"><input type="date" className="ck-input" value={per.desde} max={d.hoy} onChange={(e) => { setPer({ ...per, desde: e.target.value }); setVer(0); }} /></Campo>
-          <Campo etiqueta="Hasta" ayuda="Hasta 3 meses por vez"><input type="date" className="ck-input" value={per.hasta} max={d.hoy}
-            onChange={(e) => { setPer({ ...per, hasta: e.target.value }); setVer(0); }} /></Campo>
+          <CampoControl etiqueta="Desde"><input type="date" className="ck-input" value={per.desde} max={d.hoy} onChange={(e) => { setPer({ ...per, desde: e.target.value }); setVer(0); }} /></CampoControl>
+          <CampoControl etiqueta="Hasta" ayuda="Hasta 3 meses por vez"><input type="date" className="ck-input" value={per.hasta} max={d.hoy}
+            onChange={(e) => { setPer({ ...per, hasta: e.target.value }); setVer(0); }} /></CampoControl>
         </div>
       </section>
       {error && !p ? <Vacio error icono="triangle-alert" titulo="No se pudo calcular la producción" detalle={String(error)} />

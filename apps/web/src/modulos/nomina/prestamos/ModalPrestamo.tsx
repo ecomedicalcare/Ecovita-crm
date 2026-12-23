@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
 import { cuotasNecesarias, nombreQuincena, prestamoSchema, sumarQuincenas, tablaCuotas } from '@ecovita/shared';
-import { Alternar, Boton, CampoControl, Modal, money, nf } from '@/kit';
+import { Alternar, Boton, Campo, CampoControl, Modal, money, nf } from '@/kit';
 import { useConsulta } from '@/lib/consulta';
 import { claveTope, crearPrestamo, tope } from '../api';
 import { APOYO, CAMPOS } from '../clases';
@@ -42,11 +42,11 @@ export function ModalPrestamo({ abierto, onCerrar }: { abierto: boolean; onCerra
           <CampoControl etiqueta="Empleado *" ancho><ElegirEmpleado nombre={f.empleado?.nombre ?? ''} elegir={(e) => pon({ empleado: e })} /></CampoControl>
           <CampoControl etiqueta="Tipo"><Alternar etiqueta="Tipo" valor={f.tipo} onCambiar={(v) => pon({ tipo: v as Form['tipo'] })}
             opciones={[{ valor: 'prestamo', etiqueta: 'Préstamo' }, { valor: 'avance', etiqueta: 'Avance' }]} /></CampoControl>
-          <CampoControl etiqueta="Monto *"><input className="ck-input tabular-nums" type="number" inputMode="decimal" min={0} step="0.01" value={f.monto} onChange={(x) => pon({ monto: x.target.value })} /></CampoControl>
-          {f.tipo === 'prestamo' && <CampoControl etiqueta="Cuotas quincenales *"><input className="ck-input tabular-nums" type="number" inputMode="numeric" min={1} max={120} value={f.cuotas} onChange={(x) => pon({ cuotas: x.target.value })} /></CampoControl>}
+          <CampoControl etiqueta="Monto *"><Campo claseEntrada="tabular-nums" type="number" inputMode="decimal" min={0} step="0.01" value={f.monto} onChange={(x) => pon({ monto: x.target.value })} /></CampoControl>
+          {f.tipo === 'prestamo' && <CampoControl etiqueta="Cuotas quincenales *"><Campo claseEntrada="tabular-nums" type="number" inputMode="numeric" min={1} max={120} value={f.cuotas} onChange={(x) => pon({ cuotas: x.target.value })} /></CampoControl>}
           <CampoControl etiqueta={f.tipo === 'avance' ? 'Se descuenta en *' : 'Primera cuota *'}><select className="ck-select w-full" value={f.primera} onChange={(x) => pon({ primera: x.target.value })}>
             {opcionesQuincena(0, 12).map((q) => <option key={q.valor} value={q.valor}>{q.etiqueta}</option>)}</select></CampoControl>
-          <CampoControl etiqueta="Motivo" ancho><input className="ck-input" maxLength={300} placeholder="Emergencia médica, estudios…" value={f.motivo} onChange={(x) => pon({ motivo: x.target.value })} /></CampoControl>
+          <CampoControl etiqueta="Motivo" ancho><Campo maxLength={300} placeholder="Emergencia médica, estudios…" value={f.motivo} onChange={(x) => pon({ motivo: x.target.value })} /></CampoControl>
         </div>
         {t && (t.salario ? (
           <p className={APOYO}>Salario {money(t.salario)} · neto estimado de la quincena {money(t.neto)} · cuota máxima (30 %) {money(t.cuota_max)}

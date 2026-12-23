@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { errorNcfMedico, type DetalleLiqHonorario } from '@ecovita/shared';
-import { Boton, CampoControl, Modal, money, toast } from '@/kit';
+import { Boton, Campo, CampoControl, Modal, money, toast } from '@/kit';
 import { ErrorApi } from '@/lib/api';
 import { APOYO, CAMPOS } from '../clases';
 import { aprobarLiquidacion } from './api';
@@ -38,7 +38,7 @@ export function ModalAprobarLiq({ l, onCerrar }: { l: DetalleLiqHonorario | null
       <form className="ck-apilado" noValidate onSubmit={(x) => { x.preventDefault(); void aprobar(); }}>
         {emite ? <div className={CAMPOS}>
           <CampoControl etiqueta="NCF del médico *" ancho>
-            <input className="ck-input uppercase" inputMode="text" autoComplete="off" maxLength={13} placeholder="B0100000001" value={ncf}
+            <Campo claseEntrada="uppercase" inputMode="text" autoComplete="off" maxLength={13} placeholder="B0100000001" value={ncf}
               aria-invalid={!!err || undefined} onChange={(x) => { setNcf(x.target.value); setErr(null); }} />
           </CampoControl>
         </div> : <p className={APOYO}>{l?.persona === 'sociedad' ? 'Una sociedad emite su propio comprobante: márquelo en su acuerdo antes de aprobar.'

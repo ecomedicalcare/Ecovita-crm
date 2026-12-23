@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { CAUSAS_SALIDA, NOMBRE_CAUSA, salidaSchema, type CausaSalida, type DetalleLiquidacion } from '@ecovita/shared';
-import { Boton, CampoControl, Modal } from '@/kit';
+import { Boton, Campo, CampoControl, Modal } from '@/kit';
 import { Casilla } from '@/components/ecognia/Chips';
 import { guardarSalida } from './api';
 import { APOYO, CAMPOS } from './clases';
@@ -59,10 +59,10 @@ export function ModalSalida({ de, onCerrar, onListo }: { de: SalidaDe | null; on
           {f.causa === 'mutuo' && <>
             <CampoControl etiqueta="Monto pactado (RD$)"><input type="number" inputMode="decimal" min={0} step="0.01" className="ck-input tabular-nums" value={f.pactado}
               onChange={(x) => pon({ pactado: x.target.value })} /></CampoControl>
-            <CampoControl etiqueta="Qué se pactó" ayuda="Obligatorio si hay monto (mínimo 10 letras)."><input className="ck-input" maxLength={500} value={f.nota_pactado}
+            <CampoControl etiqueta="Qué se pactó" ayuda="Obligatorio si hay monto (mínimo 10 letras)."><Campo maxLength={500} value={f.nota_pactado}
               onChange={(x) => pon({ nota_pactado: x.target.value })} /></CampoControl>
           </>}
-          <CampoControl etiqueta="Motivo *" ancho><input className="ck-input" maxLength={300} placeholder="Reducción de personal, mejor oferta, falta grave…" value={f.motivo}
+          <CampoControl etiqueta="Motivo *" ancho><Campo maxLength={300} placeholder="Reducción de personal, mejor oferta, falta grave…" value={f.motivo}
             onChange={(x) => pon({ motivo: x.target.value })} /></CampoControl>
         </div>
         {preaviso && <Casilla checked={f.preaviso_dado} onCheckedChange={(v) => pon({ preaviso_dado: v === true })}

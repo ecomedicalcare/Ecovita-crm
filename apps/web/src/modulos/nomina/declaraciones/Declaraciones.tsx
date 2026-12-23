@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { CON_ARCHIVO, CON_PAGO, NOMBRE_DECL, SIN_ARCHIVO, type EstadoDecl, type FilaDeclaracion } from '@ecovita/shared';
-import { Apilado, BotonIcono, CampoControl, Celda, CeldaAcciones, Icono, Lista, money, Tabla, toast, Vacio } from '@/kit';
+import { Apilado, BotonIcono, Campo, CampoControl, Celda, CeldaAcciones, Icono, Lista, money, Tabla, toast, Vacio } from '@/kit';
 import { useConsulta } from '@/lib/consulta';
 import { bajarDecl, claveDeclaraciones, declaraciones } from '../api';
 import { APOYO } from '../clases';
@@ -43,10 +43,10 @@ export function Declaraciones() {
         <div className="ck-lista__tools items-end">
           <h2 className="m-0 min-w-0 flex-1 text-base font-bold max-sm:basis-full">Declaraciones</h2>
           <CampoControl etiqueta="Mes que se declara">
-            <input className="ck-input" type="month" value={d.mes.slice(0, 7)} max={hoy.slice(0, 7)} onChange={(x) => setMes(x.target.value)} />
+            <Campo type="month" value={d.mes.slice(0, 7)} max={hoy.slice(0, 7)} onChange={(x) => setMes(x.target.value)} />
           </CampoControl>
         </div>
-        <div className="ck-apilado p-4">
+        <Apilado clase="p-4">
           {d.proxima ? (
             <p className={`ck-tag ${d.proxima.dias < 0 ? 'ck-tag--danger' : d.proxima.dias <= 5 ? 'ck-tag--warn' : 'ck-tag--info'} m-0 self-start whitespace-normal`}>
               <Icono n="calendar-clock" /> Próximo vencimiento: {NOMBRE_DECL[d.proxima.tipo]}, el {dma(d.proxima.vence)}
@@ -54,7 +54,7 @@ export function Declaraciones() {
             </p>
           ) : <p className={APOYO}>Todo lo de este período está presentado y pagado.</p>}
           <p className={APOYO}>Los formatos de la TSS y del SIRLA son de fábrica y están por confirmar: ajústalos en Configuraciones › Nómina y personal › Banco y declaraciones con el instructivo vigente. El IR-3 no lleva archivo: la DGII toma el detalle del archivo de la TSS. El IR-17 suma las retenciones de ISR de todas las compras pagadas en el mes, honorarios incluidos.</p>
-        </div>
+        </Apilado>
         <Tabla etiqueta="Declaraciones del período" cols={COLS} cabeceras={['Declaración', 'Vence', { texto: 'Cantidad', num: true },
           { texto: 'Monto', num: true }, 'Estado']}>
           {d.filas.map((f) => {

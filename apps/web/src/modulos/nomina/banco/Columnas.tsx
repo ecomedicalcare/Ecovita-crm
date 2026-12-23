@@ -1,5 +1,5 @@
 import { CAMPOS_DETALLE, CAMPOS_LOTE } from '@ecovita/shared';
-import { Boton, BotonIcono, CampoControl } from '@/kit';
+import { Boton, BotonIcono, Campo, CampoControl } from '@/kit';
 import { APOYO, TITULO } from '../clases';
 
 /**
@@ -31,10 +31,10 @@ export function Columnas<C extends Col>({ titulo, ayuda, lote, fijo, cols, onCam
               {campos.map(([v, t]) => <option key={v} value={v}>{t}</option>)}
             </select></CampoControl>
           {k.campo === 'texto'
-            ? <CampoControl etiqueta="Texto"><input className="ck-input" maxLength={60} value={k.valor} onChange={(x) => poner(i, { valor: x.target.value } as Partial<C>)} /></CampoControl>
-            : <CampoControl etiqueta="Título"><input className="ck-input" maxLength={40} value={k.titulo} onChange={(x) => poner(i, { titulo: x.target.value } as Partial<C>)} /></CampoControl>}
+            ? <CampoControl etiqueta="Texto"><Campo maxLength={60} value={k.valor} onChange={(x) => poner(i, { valor: x.target.value } as Partial<C>)} /></CampoControl>
+            : <CampoControl etiqueta="Título"><Campo maxLength={40} value={k.titulo} onChange={(x) => poner(i, { titulo: x.target.value } as Partial<C>)} /></CampoControl>}
           {fijo && <>
-            <CampoControl etiqueta="Ancho"><input className="ck-input tabular-nums" type="number" inputMode="numeric" min={0} max={200} value={k.ancho}
+            <CampoControl etiqueta="Ancho"><Campo claseEntrada="tabular-nums" type="number" inputMode="numeric" min={0} max={200} value={k.ancho}
               onChange={(x) => poner(i, { ancho: Math.max(0, Math.min(200, Number(x.target.value) || 0)) } as Partial<C>)} /></CampoControl>
             <CampoControl etiqueta="Relleno"><select className="ck-select" value={k.relleno} onChange={(x) => poner(i, { relleno: x.target.value } as Partial<C>)}>
               <option value="espacios">Espacios</option><option value="ceros">Ceros</option></select></CampoControl>

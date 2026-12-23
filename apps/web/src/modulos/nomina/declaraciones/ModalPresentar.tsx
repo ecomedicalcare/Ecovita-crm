@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { NOMBRE_DECL, type FilaDeclaracion } from '@ecovita/shared';
-import { Boton, CampoControl, Modal } from '@/kit';
+import { Boton, Campo, CampoControl, Modal } from '@/kit';
 import { presentarDecl } from '../api';
 import { APOYO, CAMPOS } from '../clases';
 import { hacer, hoyRD } from '../novedades/comun';
@@ -28,11 +28,11 @@ export function ModalPresentar({ fila, onCerrar }: { fila: FilaDeclaracion | nul
       <form className="ck-apilado" noValidate onSubmit={(x) => { x.preventDefault(); void guardar(); }}>
         <div className={CAMPOS}>
           <CampoControl etiqueta="Número de confirmación *" ancho>
-            <input className="ck-input" maxLength={40} value={f.confirmacion} aria-invalid={!!err || undefined}
+            <Campo maxLength={40} value={f.confirmacion} aria-invalid={!!err || undefined}
               onChange={(x) => { setF({ ...f, confirmacion: x.target.value }); setErr(null); }} />
           </CampoControl>
           <CampoControl etiqueta="Fecha *">
-            <input className="ck-input" type="date" max={hoyRD()} value={f.fecha} onChange={(x) => setF({ ...f, fecha: x.target.value })} />
+            <Campo type="date" max={hoyRD()} value={f.fecha} onChange={(x) => setF({ ...f, fecha: x.target.value })} />
           </CampoControl>
         </div>
         <p className={APOYO}>{fila?.tipo === 'ir3' ? 'El IR-3 se presenta en la Oficina Virtual de la DGII; el total retenido es el de esta fila.'

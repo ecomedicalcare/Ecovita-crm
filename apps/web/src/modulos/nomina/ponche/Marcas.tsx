@@ -2,10 +2,10 @@ import { useState } from 'react';
 import { NOMBRE_MARCA, ORIGEN_MARCA, type MarcaFila } from '@ecovita/shared';
 import { Aviso } from '@/components/ecognia/Bloques';
 import { Opcion } from '@/components/ecognia/Chips';
-import { Apilado, BotonIcono, Celda, CeldaAcciones, Icono, nf, Paginacion, Tabla, toast, Vacio } from '@/kit';
+import { Apilado, BotonIcono, Campo, CampoControl, Celda, CeldaAcciones, Icono, nf, Paginacion, Tabla, toast, Vacio } from '@/kit';
 import { apiBlob } from '@/lib/api';
 import { useConsulta } from '@/lib/consulta';
-import { Campo } from '../ficha/FormDatos';
+
 import { TITULO } from '../clases';
 import { claveMarcas, marcas, revisarMarca, rutaFoto } from './api';
 
@@ -29,8 +29,8 @@ export function Marcas() {
   return (
     <Apilado>
     <div className="flex flex-wrap items-end gap-2">
-        <Campo etiqueta="Desde"><input className="ck-input tabular-nums" type="date" value={f.desde} max={f.hasta} onChange={(e) => poner({ desde: e.target.value })} /></Campo>
-        <Campo etiqueta="Hasta"><input className="ck-input tabular-nums" type="date" value={f.hasta} min={f.desde} onChange={(e) => poner({ hasta: e.target.value })} /></Campo>
+        <CampoControl etiqueta="Desde"><Campo claseEntrada="tabular-nums" type="date" value={f.desde} max={f.hasta} onChange={(e) => poner({ desde: e.target.value })} /></CampoControl>
+        <CampoControl etiqueta="Hasta"><Campo claseEntrada="tabular-nums" type="date" value={f.hasta} min={f.desde} onChange={(e) => poner({ hasta: e.target.value })} /></CampoControl>
         <Opcion multiple seleccionado={f.sinRevisar} icono="history" onClick={() => poner({ sinRevisar: !f.sinRevisar })}>Solo sin internet por revisar</Opcion>
       </div>
     <section className="ck-card ck-lista" aria-label="Marcas">

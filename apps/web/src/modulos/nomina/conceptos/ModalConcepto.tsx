@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { BASES_LEGALES, conceptoSchema, type ConceptoNomina } from '@ecovita/shared';
-import { Alternar, Boton, CampoControl, Modal } from '@/kit';
+import { Alternar, Boton, Campo, CampoControl, Modal } from '@/kit';
 import { Casilla } from '@/components/ecognia/Chips';
 import { useConsulta } from '@/lib/consulta';
 import { CLAVE_CATALOGO, catalogo, guardarConcepto } from '../api';
@@ -44,7 +44,7 @@ export function ModalConcepto({ c, onCerrar }: { c: ConceptoNomina | 'nuevo' | n
       <form className="ck-apilado" noValidate onSubmit={(x) => { x.preventDefault(); void guardar(); }}>
         <div className={CAMPOS}>
           {!sistema && <>
-            <CampoControl etiqueta="Nombre *" ancho><input className="ck-input" maxLength={80} value={f.nombre} onChange={(x) => pon({ nombre: x.target.value })} /></CampoControl>
+            <CampoControl etiqueta="Nombre *" ancho><Campo maxLength={80} value={f.nombre} onChange={(x) => pon({ nombre: x.target.value })} /></CampoControl>
             <CampoControl etiqueta="Tipo"><Alternar etiqueta="Tipo" valor={f.tipo} onCambiar={(v) => pon({ tipo: v as Form['tipo'] })}
               opciones={[{ valor: 'ingreso', etiqueta: 'Ingreso' }, { valor: 'descuento', etiqueta: 'Descuento' }]} /></CampoControl>
             <CampoControl etiqueta="Se registra por"><Alternar etiqueta="Forma" valor={f.forma} onCambiar={(v) => pon({ forma: v as Form['forma'] })}

@@ -1,6 +1,6 @@
 import { memo, useCallback } from 'react';
 import { NOMBRE_REP_HON, TIPOS_REP_HON, reporteHonSchema, type FiltroRepHon, type ReporteHonorarios, type TipoRepHon } from '@ecovita/shared';
-import { Apilado, Boton, CampoControl, Celda, Lista, money, nf, Tabla, toast, usePaleta, Vacio } from '@/kit';
+import { Apilado, Boton, Campo, CampoControl, Celda, Lista, money, nf, Tabla, toast, usePaleta, Vacio } from '@/kit';
 import { GraficaBarras } from '@/kit/graficas';
 import { useConsulta, useVista } from '@/lib/consulta';
 import { APOYO } from '../clases';
@@ -81,9 +81,9 @@ export function ReportesHonorarios() {
             {TIPOS_REP_HON.map((t) => <option key={t} value={t}>{NOMBRE_REP_HON[t]}</option>)}</select>
         </CampoControl>
         <CampoControl etiqueta="Desde">
-          <input className="ck-input" type="month" value={f.desde} max={f.hasta} onChange={(x) => x.target.value && poner({ desde: x.target.value })} /></CampoControl>
+          <Campo type="month" value={f.desde} max={f.hasta} onChange={(x) => x.target.value && poner({ desde: x.target.value })} /></CampoControl>
         <CampoControl etiqueta="Hasta">
-          <input className="ck-input" type="month" value={f.hasta} max={hoy()} onChange={(x) => x.target.value && poner({ hasta: x.target.value, ...(x.target.value < f.desde ? { desde: x.target.value } : {}) })} /></CampoControl>
+          <Campo type="month" value={f.hasta} max={hoy()} onChange={(x) => x.target.value && poner({ hasta: x.target.value, ...(x.target.value < f.desde ? { desde: x.target.value } : {}) })} /></CampoControl>
         <Boton icono="file-spreadsheet" disabled={!valido.success} onClick={() => void exportarRepHon(f).catch((e: Error) => toast('error', e.message))}>Exportar a Excel</Boton>
       </div>
       {!valido.success ? <Vacio icono="calendar-x" titulo={valido.error.issues[0]!.message} />

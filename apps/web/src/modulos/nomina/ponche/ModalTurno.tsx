@@ -1,9 +1,9 @@
 import { useEffect, useState } from 'react';
 import { DIAS_CORTOS, horasSemana, jornadaDe, turnoSchema, type DiaTurno, type TipoTurno, type TurnoFila } from '@ecovita/shared';
-import { Alternar, Boton, Modal, toast } from '@/kit';
+import { Alternar, Boton, Campo, CampoControl, Modal, toast } from '@/kit';
 import { Casilla } from '@/components/ecognia/Chips';
 import { Aviso } from '@/components/ecognia/Bloques';
-import { Campo } from '../ficha/FormDatos';
+
 import { APOYO, CAMPOS } from '../clases';
 import { guardarTurno } from './api';
 
@@ -47,21 +47,21 @@ export function ModalTurno({ t, limite, onCerrar }: { t: TurnoFila | 'nuevo' | n
     try { toast('ok', (await guardarTurno(r.data)).mensaje); onCerrar(); } catch (e) { toast('error', (e as Error).message); } finally { setOcupado(false); }
   };
   const num = (v: string, set: (s: string) => void, min: number, max: number, paso = '1') =>
-    <input className="ck-input tabular-nums" type="number" inputMode="decimal" min={min} max={max} step={paso} value={v} onChange={(e) => set(e.target.value)} />;
+    <Campo claseEntrada="tabular-nums" type="number" inputMode="decimal" min={min} max={max} step={paso} value={v} onChange={(e) => set(e.target.value)} />;
   return (
     <Modal abierto onCerrar={onCerrar} icono="clock" titulo={t === 'nuevo' ? 'Nuevo turno' : 'Editar turno'}
       pie={<><Boton onClick={onCerrar}>Cancelar</Boton><Boton variante="primary" icono="save" ocupado={ocupado} onClick={() => void guardar()}>Guardar</Boton></>}>
       <form className="ck-apilado" noValidate onSubmit={(e) => { e.preventDefault(); void guardar(); }}>
         <div className={CAMPOS}>
-          <Campo etiqueta="Nombre *"><input className="ck-input" maxLength={60} value={nombre} onChange={(e) => setNombre(e.target.value)} placeholder="Recepción mañana" /></Campo>
-          <Campo etiqueta="Tipo"><Alternar className="self-start" etiqueta="Tipo de turno" opciones={TIPOS} valor={tipo} onCambiar={cambiarTipo} /></Campo>
+          <CampoControl etiqueta="Nombre *"><Campo maxLength={60} value={nombre} onChange={(e) => setNombre(e.target.value)} placeholder="Recepción mañana" /></CampoControl>
+          <CampoControl etiqueta="Tipo"><Alternar className="self-start" etiqueta="Tipo de turno" opciones={TIPOS} valor={tipo} onCambiar={cambiarTipo} /></CampoControl>
         </div>
         {tipo === 'guardia' ? (
           <div className={CAMPOS}>
-            <Campo etiqueta="Entrada"><input className="ck-input tabular-nums" type="time" value={guardia.entrada} onChange={(e) => setGuardia({ ...guardia, entrada: e.target.value })} /></Campo>
-            <Campo etiqueta="Duración"><Alternar etiqueta="Duración de la guardia" opciones={[{ valor: '12', etiqueta: '12 horas' }, { valor: '24', etiqueta: '24 horas' }]} valor={guardia.horas} onCambiar={(v) => setGuardia({ ...guardia, horas: v })} /></Campo>
-            <Campo etiqueta="Días de descanso después">{num(guardia.descanso, (v) => setGuardia({ ...guardia, descanso: v }), 1, 6)}</Campo>
-            <Campo etiqueta="Almuerzo (minutos)">{num(guardia.almuerzo, (v) => setGuardia({ ...guardia, almuerzo: v }), 0, 180, '5')}</Campo>
+            <CampoControl etiqueta="Entrada"><Campo claseEntrada="tabular-nums" type="time" value={guardia.entrada} onChange={(e) => setGuardia({ ...guardia, entrada: e.target.value })} /></CampoControl>
+            <CampoControl etiqueta="Duración"><Alternar etiqueta="Duración de la guardia" opciones={[{ valor: '12', etiqueta: '12 horas' }, { valor: '24', etiqueta: '24 horas' }]} valor={guardia.horas} onCambiar={(v) => setGuardia({ ...guardia, horas: v })} /></CampoControl>
+            <CampoControl etiqueta="Días de descanso después">{num(guardia.descanso, (v) => setGuardia({ ...guardia, descanso: v }), 1, 6)}</CampoControl>
+            <CampoControl etiqueta="Almuerzo (minutos)">{num(guardia.almuerzo, (v) => setGuardia({ ...guardia, almuerzo: v }), 0, 180, '5')}</CampoControl>
           </div>
         ) : (
           <section className="ck-apilado" aria-label="Días del turno">
@@ -73,9 +73,9 @@ export function ModalTurno({ t, limite, onCerrar }: { t: TurnoFila | 'nuevo' | n
                   <Casilla etiqueta={tipo === 'fijo' ? DIAS_CORTOS[i] : `Día ${i + 1}`} ayuda={d.trabaja ? (j.cruza ? `Sale ${j.salida} del día siguiente` : `Sale ${j.salida ?? ''}`) : 'Descansa'}
                     checked={d.trabaja} onCheckedChange={(v) => poner(i, { trabaja: v === true })} />
                   {d.trabaja ? <>
-                    <Campo etiqueta="Entrada"><input className="ck-input tabular-nums" type="time" value={d.entrada} onChange={(e) => poner(i, { entrada: e.target.value })} /></Campo>
-                    <Campo etiqueta="Horas">{num(d.horas, (v) => poner(i, { horas: v }), 0.5, 24, '0.5')}</Campo>
-                    <Campo etiqueta="Almuerzo (min)">{num(d.almuerzo, (v) => poner(i, { almuerzo: v }), 0, 180, '5')}</Campo>
+                    <CampoControl etiqueta="Entrada"><Campo claseEntrada="tabular-nums" type="time" value={d.entrada} onChange={(e) => poner(i, { entrada: e.target.value })} /></CampoControl>
+                    <CampoControl etiqueta="Horas">{num(d.horas, (v) => poner(i, { horas: v }), 0.5, 24, '0.5')}</CampoControl>
+                    <CampoControl etiqueta="Almuerzo (min)">{num(d.almuerzo, (v) => poner(i, { almuerzo: v }), 0, 180, '5')}</CampoControl>
                   </> : <span className="col-span-1 sm:col-span-3" />}
                   {tipo === 'rotativo' && dias.length > 2 ? <Boton tamano="sm" icono="trash-2" onClick={() => setDias((a) => a.filter((_, k) => k !== i))}>Quitar</Boton> : <span />}
                 </div>

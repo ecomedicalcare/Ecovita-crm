@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import type { FilaRegalia, FuenteMes } from '@ecovita/shared';
-import { Apilado, Boton, BotonIcono, CampoControl, Celda, CeldaAcciones, confirmar, Modal, money, Tabla } from '@/kit';
+import { Apilado, Boton, BotonIcono, Campo, CampoControl, Celda, CeldaAcciones, confirmar, Modal, money, Tabla } from '@/kit';
 import { ajusteRegalia, quitarAjusteRegalia } from '../api';
 import { cn } from '@/lib/utils';
 import { APOYO, CAMPOS, TITULO } from '../clases';
@@ -76,11 +76,11 @@ function ModalBase({ anio, fila, editar, onCerrar }: { anio: number; fila: FilaR
           <form className="ck-apilado" noValidate onSubmit={(x) => { x.preventDefault(); void guardar(); }}>
             <div className={CAMPOS}>
               <CampoControl etiqueta="Base del año corregida *">
-                <input className="ck-input tabular-nums" type="number" min={0} step="0.01" inputMode="decimal" value={f.base}
+                <Campo claseEntrada="tabular-nums" type="number" min={0} step="0.01" inputMode="decimal" value={f.base}
                   aria-invalid={(!!err && f.base === '') || undefined} onChange={(x) => { setF({ ...f, base: x.target.value }); setErr(null); }} />
               </CampoControl>
               <CampoControl etiqueta="Nota *" ancho>
-                <input className="ck-input" maxLength={500} placeholder="Lo cobrado de enero a mayo según la nómina anterior…" value={f.nota}
+                <Campo maxLength={500} placeholder="Lo cobrado de enero a mayo según la nómina anterior…" value={f.nota}
                   aria-invalid={(!!err && f.nota.trim().length < 10) || undefined} onChange={(x) => { setF({ ...f, nota: x.target.value }); setErr(null); }} />
               </CampoControl>
             </div>

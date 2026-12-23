@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { CAMPOS_DECL, CAMPOS_LOTE_DECL, NOMBRE_CODIGO, plantillaArchivoSchema, type FormatoDecl, type Plantilla } from '@ecovita/shared';
-import { Alternar, Boton, CampoControl, Modal } from '@/kit';
+import { Alternar, Boton, Campo, CampoControl, Modal } from '@/kit';
 import { Casilla } from '@/components/ecognia/Chips';
 import { Columnas } from '../banco/Columnas';
 import { APOYO, CAMPOS, TITULO } from '../clases';
@@ -32,7 +32,7 @@ export function ModalPlantilla({ tipo, base, onCerrar, onListo }: {
       pie={<><Boton onClick={onCerrar}>Cancelar</Boton><Boton variante="primary" icono="check" onClick={listo}>Usar este formato</Boton></>}>
       <form className="ck-apilado" noValidate onSubmit={(x) => { x.preventDefault(); listo(); }}>
         <div className={CAMPOS}>
-          <CampoControl etiqueta="Nombre del formato *"><input className="ck-input" maxLength={60} value={f.nombre} onChange={(x) => poner({ nombre: x.target.value })} /></CampoControl>
+          <CampoControl etiqueta="Nombre del formato *"><Campo maxLength={60} value={f.nombre} onChange={(x) => poner({ nombre: x.target.value })} /></CampoControl>
           <CampoControl etiqueta="Tipo de archivo"><Alternar etiqueta="Tipo de archivo" opciones={TIPOS} valor={f.tipo} onCambiar={(v) => poner({ tipo: v as Plantilla['tipo'] })} /></CampoControl>
           {!fijo && <CampoControl etiqueta="Separador"><select className="ck-select" value={f.separador} onChange={(x) => poner({ separador: x.target.value as Plantilla['separador'] })}>
             <option value=",">Coma ( , )</option><option value=";">Punto y coma ( ; )</option><option value="|">Barra ( | )</option><option value="tab">Tabulador</option></select></CampoControl>}
@@ -54,7 +54,7 @@ export function ModalPlantilla({ tipo, base, onCerrar, onListo }: {
           <div className={CAMPOS}>
             {Object.entries(f.codigos).map(([k, v]) => (
               <CampoControl key={k} etiqueta={NOMBRE_CODIGO[k] ?? k}>
-                <input className="ck-input" maxLength={10} value={v} onChange={(x) => poner({ codigos: { ...f.codigos, [k]: x.target.value } })} />
+                <Campo maxLength={10} value={v} onChange={(x) => poner({ codigos: { ...f.codigos, [k]: x.target.value } })} />
               </CampoControl>))}
           </div>
         </fieldset>

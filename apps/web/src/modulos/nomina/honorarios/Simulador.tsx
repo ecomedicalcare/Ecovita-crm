@@ -3,9 +3,9 @@ import {
   MODELOS_HONORARIO, NOMBRE_MODELO, quincenaAnterior, reglaDePrueba, simularHonorarios,
   type DatosHonorarios, type ModeloHonorario, type PruebaHonorario,
 } from '@ecovita/shared';
-import { Apilado, Boton, Celda, money, nf, Tabla, TarjetasCifra, toast, type Cifra, Vacio } from '@/kit';
+import { Apilado, Boton, Campo, CampoControl, Celda, money, nf, Tabla, TarjetasCifra, toast, type Cifra, Vacio } from '@/kit';
 import { useConsulta } from '@/lib/consulta';
-import { Campo } from '../ficha/FormDatos';
+
 import { APOYO, CAMPOS, TITULO } from '../clases';
 import { Bloque } from '../ponche/Horarios';
 import { fechaCorta } from './ReglasTabla';
@@ -54,26 +54,26 @@ export function Simulador({ d }: { d: DatosHonorarios }) {
           <p className={APOYO}>No guarda nada. Usa lo cobrado sin ITBIS en el período (lo del paciente y lo que ya pagó la ARS, menos
             la glosa y los insumos), con las reglas y el acuerdo de hoy, y todo como «lo realiza». El mínimo del mes entra al liquidar (hon-3).</p></div>
         <div className={CAMPOS}>
-          <Campo etiqueta="Médico"><select className="ck-select w-full" value={medico} onChange={(e) => setMedico(Number(e.target.value))}>
-            {d.medicos.map((m) => <option key={m.medico_id} value={m.medico_id}>{m.nombre}{m.estado === 'no_cobra' ? ' (no cobra)' : ''}</option>)}</select></Campo>
-          <Campo etiqueta="Desde"><input type="date" className="ck-input" value={per.desde} max={d.hoy} onChange={(e) => setPer({ ...per, desde: e.target.value })} /></Campo>
-          <Campo etiqueta="Hasta" ayuda="Un período ya pasado, de hasta 3 meses"><input type="date" className="ck-input" value={per.hasta} max={d.hoy}
-            onChange={(e) => setPer({ ...per, hasta: e.target.value })} /></Campo>
+          <CampoControl etiqueta="Médico"><select className="ck-select w-full" value={medico} onChange={(e) => setMedico(Number(e.target.value))}>
+            {d.medicos.map((m) => <option key={m.medico_id} value={m.medico_id}>{m.nombre}{m.estado === 'no_cobra' ? ' (no cobra)' : ''}</option>)}</select></CampoControl>
+          <CampoControl etiqueta="Desde"><input type="date" className="ck-input" value={per.desde} max={d.hoy} onChange={(e) => setPer({ ...per, desde: e.target.value })} /></CampoControl>
+          <CampoControl etiqueta="Hasta" ayuda="Un período ya pasado, de hasta 3 meses"><input type="date" className="ck-input" value={per.hasta} max={d.hoy}
+            onChange={(e) => setPer({ ...per, hasta: e.target.value })} /></CampoControl>
         </div>
         </div>
         <div className="flex flex-col gap-2">
         <h3 className={TITULO}>Regla de prueba</h3>
         <div className={CAMPOS}>
-          <Campo etiqueta="Se aplica a"><select className="ck-select w-full" value={p.alcance} onChange={t('alcance')}>
-            <option value="todo">Todos los servicios</option><option value="familia">Una familia</option><option value="servicio">Un servicio</option></select></Campo>
-          {p.alcance === 'familia' && <Campo etiqueta="Familia"><select className="ck-select w-full" value={p.categoria_id} onChange={t('categoria_id')}>
-            <option value="">Elige la familia</option>{d.familias.map((x) => <option key={x.id} value={x.id}>{x.nombre}</option>)}</select></Campo>}
-          {p.alcance === 'servicio' && <Campo etiqueta="Servicio"><select className="ck-select w-full" value={p.item_id} onChange={t('item_id')}>
-            <option value="">Elige el servicio</option>{d.servicios.map((x) => <option key={x.id} value={x.id}>{x.nombre}</option>)}</select></Campo>}
-          <Campo etiqueta="Cómo se calcula"><select className="ck-select w-full" value={p.modelo} onChange={t('modelo')}>
-            {MODELOS_HONORARIO.map((m) => <option key={m} value={m}>{NOMBRE_MODELO[m]}</option>)}</select></Campo>
-          {p.modelo !== 'fijo' && <Campo etiqueta="Porcentaje"><input className="ck-input tabular-nums" inputMode="decimal" value={p.porcentaje} onChange={t('porcentaje')} placeholder="45" /></Campo>}
-          {p.modelo !== 'porcentaje' && <Campo etiqueta="Monto fijo por estudio (RD$)"><input className="ck-input tabular-nums" inputMode="decimal" value={p.fijo} onChange={t('fijo')} placeholder="300" /></Campo>}
+          <CampoControl etiqueta="Se aplica a"><select className="ck-select w-full" value={p.alcance} onChange={t('alcance')}>
+            <option value="todo">Todos los servicios</option><option value="familia">Una familia</option><option value="servicio">Un servicio</option></select></CampoControl>
+          {p.alcance === 'familia' && <CampoControl etiqueta="Familia"><select className="ck-select w-full" value={p.categoria_id} onChange={t('categoria_id')}>
+            <option value="">Elige la familia</option>{d.familias.map((x) => <option key={x.id} value={x.id}>{x.nombre}</option>)}</select></CampoControl>}
+          {p.alcance === 'servicio' && <CampoControl etiqueta="Servicio"><select className="ck-select w-full" value={p.item_id} onChange={t('item_id')}>
+            <option value="">Elige el servicio</option>{d.servicios.map((x) => <option key={x.id} value={x.id}>{x.nombre}</option>)}</select></CampoControl>}
+          <CampoControl etiqueta="Cómo se calcula"><select className="ck-select w-full" value={p.modelo} onChange={t('modelo')}>
+            {MODELOS_HONORARIO.map((m) => <option key={m} value={m}>{NOMBRE_MODELO[m]}</option>)}</select></CampoControl>
+          {p.modelo !== 'fijo' && <CampoControl etiqueta="Porcentaje"><Campo claseEntrada="tabular-nums" inputMode="decimal" value={p.porcentaje} onChange={t('porcentaje')} placeholder="45" /></CampoControl>}
+          {p.modelo !== 'porcentaje' && <CampoControl etiqueta="Monto fijo por estudio (RD$)"><Campo claseEntrada="tabular-nums" inputMode="decimal" value={p.fijo} onChange={t('fijo')} placeholder="300" /></CampoControl>}
         </div>
         {errPrueba && <p className="ck-tag ck-tag--warn m-0 self-start whitespace-normal" role="status">{errPrueba}</p>}
         </div>

@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { asignarTurnoSchema, type AsignacionFila, type HorariosPonche } from '@ecovita/shared';
-import { Boton, Modal, toast } from '@/kit';
-import { Campo } from '../ficha/FormDatos';
+import { Boton, Campo, CampoControl, Modal, toast } from '@/kit';
+
 import { APOYO, CAMPOS } from '../clases';
 import { asignarTurno } from './api';
 
@@ -34,13 +34,13 @@ export function ModalAsignar({ a, d, onCerrar }: { a: AsignacionFila | null; d: 
       <form className="ck-apilado" noValidate onSubmit={(e) => { e.preventDefault(); void guardar(); }}>
         {a.turno && <p className={APOYO}>Hoy tiene «{a.turno}» desde el {new Date(`${a.desde}T12:00:00`).toLocaleDateString('es-DO', { day: 'numeric', month: 'long', year: 'numeric' })}. El nuevo turno lo reemplaza desde la fecha que elijas.</p>}
         <div className={CAMPOS}>
-          <Campo etiqueta="Turno *"><select className="ck-select w-full" value={f.turno} onChange={(e) => setF({ ...f, turno: e.target.value })}>
-            <option value="">Elige el turno</option>{d.turnos.map((t) => <option key={t.id} value={t.id}>{t.nombre}</option>)}</select></Campo>
-          <Campo etiqueta="Sede"><select className="ck-select w-full" value={f.sede} onChange={(e) => setF({ ...f, sede: e.target.value })}>
-            <option value="">Sin sede</option>{d.sedes.map((s) => <option key={s.id} value={s.id}>{s.nombre}</option>)}</select></Campo>
-          <Campo etiqueta="Desde *"><input className="ck-input tabular-nums" type="date" value={f.desde} onChange={(e) => setF({ ...f, desde: e.target.value })} /></Campo>
-          {turno && turno.tipo !== 'fijo' && <Campo etiqueta="Día 1 del ciclo" ayuda="La fecha en que le toca el primer día del ciclo.">
-            <input className="ck-input tabular-nums" type="date" value={f.ciclo} onChange={(e) => setF({ ...f, ciclo: e.target.value })} /></Campo>}
+          <CampoControl etiqueta="Turno *"><select className="ck-select w-full" value={f.turno} onChange={(e) => setF({ ...f, turno: e.target.value })}>
+            <option value="">Elige el turno</option>{d.turnos.map((t) => <option key={t.id} value={t.id}>{t.nombre}</option>)}</select></CampoControl>
+          <CampoControl etiqueta="Sede"><select className="ck-select w-full" value={f.sede} onChange={(e) => setF({ ...f, sede: e.target.value })}>
+            <option value="">Sin sede</option>{d.sedes.map((s) => <option key={s.id} value={s.id}>{s.nombre}</option>)}</select></CampoControl>
+          <CampoControl etiqueta="Desde *"><Campo claseEntrada="tabular-nums" type="date" value={f.desde} onChange={(e) => setF({ ...f, desde: e.target.value })} /></CampoControl>
+          {turno && turno.tipo !== 'fijo' && <CampoControl etiqueta="Día 1 del ciclo" ayuda="La fecha en que le toca el primer día del ciclo.">
+            <Campo claseEntrada="tabular-nums" type="date" value={f.ciclo} onChange={(e) => setF({ ...f, ciclo: e.target.value })} /></CampoControl>}
         </div>
       </form>
     </Modal>

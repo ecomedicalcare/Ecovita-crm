@@ -1,7 +1,6 @@
 import { useState } from 'react';
 import { ponerPinSchema } from '@ecovita/shared';
-import { Boton, Modal, toast } from '@/kit';
-import { Campo } from '../nomina/ficha/FormDatos';
+import { Boton, CampoControl, Modal, toast } from '@/kit';
 import { APOYO, CAMPOS } from '../nomina/clases';
 import { ponerPin } from './api';
 
@@ -24,8 +23,8 @@ export function ModalPin({ abierto, cambiar, onCerrar }: { abierto: boolean; cam
       <form className="ck-apilado" noValidate onSubmit={(e) => { e.preventDefault(); void guardar(); }}>
         <p className={APOYO}>Con este PIN marcas en la tableta de recepción. No lo compartas: cada marca queda a tu nombre y con tu foto.</p>
         <div className={CAMPOS}>
-          <Campo etiqueta="PIN de 6 números *">{campo('pin')}</Campo>
-          <Campo etiqueta="Repite el PIN *">{campo('repetir')}</Campo>
+          <CampoControl etiqueta="PIN de 6 números *">{campo('pin')}</CampoControl>
+          <CampoControl etiqueta="Repite el PIN *">{campo('repetir')}</CampoControl>
         </div>
       </form>
     </Modal>

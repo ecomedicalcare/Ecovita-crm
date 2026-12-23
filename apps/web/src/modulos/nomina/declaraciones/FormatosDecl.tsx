@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { FORMATOS_DECL, NOMBRE_DECL, type ConfigDecl, type FormatoDecl, type Plantilla, type Vencimientos } from '@ecovita/shared';
-import { Boton, CampoControl } from '@/kit';
+import { Boton, Campo, CampoControl } from '@/kit';
 import { useConsulta } from '@/lib/consulta';
 import { CLAVE_DECL, guardarConfigDecl, verConfigDecl } from '../api';
 import { APOYO, CAMPOS, TITULO } from '../clases';
@@ -54,12 +54,12 @@ export function FormatosDecl() {
       <div className={CAMPOS}>
         {NUMEROS.map(([k, t, a]) => (
           <CampoControl key={k} etiqueta={t} ayuda={a || undefined}>
-            <input className="ck-input tabular-nums" type="number" inputMode="numeric" min={1} max={k === 'avisoDias' ? 30 : k === 'tssDiaHabil' ? 10 : 28}
+            <Campo claseEntrada="tabular-nums" type="number" inputMode="numeric" min={1} max={k === 'avisoDias' ? 30 : k === 'tssDiaHabil' ? 10 : 28}
               value={v[k]} disabled={!d.editar} onChange={(x) => ponerV({ [k]: Number(x.target.value) || 1 })} />
           </CampoControl>))}
         {FECHAS.map(([k, t]) => (
           <CampoControl key={k} etiqueta={t}>
-            <input className="ck-input tabular-nums" maxLength={5} placeholder="MM-DD" value={v[k]} disabled={!d.editar}
+            <Campo claseEntrada="tabular-nums" maxLength={5} placeholder="MM-DD" value={v[k]} disabled={!d.editar}
               onChange={(x) => ponerV({ [k]: x.target.value.replace(/[^0-9-]/g, '') })} />
           </CampoControl>))}
       </div>
