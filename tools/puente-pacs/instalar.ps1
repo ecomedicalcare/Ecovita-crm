@@ -1,4 +1,4 @@
-# pacs-d2 · instala el puente PACS en el mini PC de Windows (docs/plan-pacs-equipos.md, tools/puente-pacs/LEEME.md).
+﻿# pacs-d2 · instala el puente PACS en el mini PC de Windows (docs/plan-pacs-equipos.md, tools/puente-pacs/LEEME.md).
 # Necesita Docker Desktop instalado y encendido. Ejecutar en PowerShell dentro de esta carpeta:
 #   powershell -ExecutionPolicy Bypass -File .\instalar.ps1
 $ErrorActionPreference = 'Stop'
@@ -11,7 +11,9 @@ docker info *> $null
 if ($LASTEXITCODE -ne 0) { Write-Host 'Docker Desktop no está encendido: ábrelo y espera a que diga «Running».' -ForegroundColor Red; exit 1 }
 
 if (-not (Test-Path .env)) {
-  $url = Read-Host 'Dirección de Ecognia (por ejemplo https://ecognia.tuclinica.do)'
+  # pacs-d4: se vuelve a pedir si se pega otra cosa (un comando, espacios): solo una dirección http(s) sin espacios
+  do { $url = (Read-Host 'Dirección de Ecognia, tal como sale en el navegador (por ejemplo https://ecognia.tuclinica.do)').Trim() }
+  until ($url -match '^https?://[^\s/]+(/\S*)?$')
   $codigo = Read-Host 'Código de vinculación (Ecognia › Configuración › PACS › Vincular con código)'
   $bytes = New-Object byte[] 24; [System.Security.Cryptography.RandomNumberGenerator]::Create().GetBytes($bytes)
   $orthanc = [Convert]::ToBase64String($bytes) -replace '[^A-Za-z0-9]', ''
@@ -33,7 +35,8 @@ Start-Sleep -Seconds 10
 docker compose ps
 docker compose logs --tail 20 puente
 
-$ip = (Get-NetIPAddress -AddressFamily IPv4 | Where-Object { $_.IPAddress -notlike '127.*' -and $_.PrefixOrigin -ne 'WellKnown' } | Select-Object -First 1).IPAddress
+# La IP de la red de la clínica es la de la tarjeta con puerta de enlace (no la virtual de WSL/Docker, 172.x)
+$ip = (Get-NetIPConfiguration | Where-Object { $_.IPv4DefaultGateway -and $_.NetAdapter.Status -eq 'Up' } | Select-Object -First 1).IPv4Address.IPAddress
 Write-Host ''
 Write-Host 'Puente instalado. En el ecógrafo (Configuración › Red › DICOM) agrega dos servidores:' -ForegroundColor Green
 Write-Host "  Almacenamiento (Storage):     IP $ip · puerto $puerto · AE Title ECOGNIA"
