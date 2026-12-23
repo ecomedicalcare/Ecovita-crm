@@ -10,6 +10,7 @@ import { PanelHistoria, type PedidoHistoria } from '../historia/PanelHistoria';
 import { nombrePac } from '../comun/piezas';
 import { FiltrosPacsUI, type PonerPacs } from './Filtros';
 import { PanelPulso, cifrasPacs, type IrPulso } from './Pulso';
+import { AvisoPuente } from './AvisoPuente';
 import { TablaPacs } from './Tabla';
 import { VistaRapida } from './VistaRapida';
 import { Estadisticas } from './Estadisticas';
@@ -100,6 +101,7 @@ export default function PaginaPacs() {
           <BotonIcono icono="ellipsis-vertical" etiqueta="Más opciones" onClick={(e) => abrirMenu(e.currentTarget, masivas)} />
         </div>
       </header>
+      <AvisoPuente activa={p.editar || p.config} />
       <FranjaResumen titulo="Pulso del servicio" cifras={cifrasPacs(pul, irPulso)}
         meta={<span className="ck-live" title="Se actualiza solo cada minuto"><span className="ck-live__dot" /><span>En vivo</span></span>}
         pestanas={<PestanasGoo className="print:hidden" controla="pxLista" etiqueta="Estado del estudio" activa={f.tab || 'todos'} onCambiar={(v) => poner({ tab: v })}

@@ -4,6 +4,7 @@ import { exigir, id, log, puede, s, type Entrada, type Quien } from './comun';
 import { opciones, pacientes } from './catalogos';
 import { lista } from './lista/lista';
 import { pulso } from './lista/pulso';
+import { saludPuente } from './puente/salud';
 import { estadisticas } from './lista/estadisticas';
 import { historia } from './lista/historia';
 import { actividad, estudio, previos } from './estudio/leer';
@@ -88,6 +89,7 @@ export const GET: Record<string, AccionGet> = {
   equipos_listar: (_s, { q }) => listarEquipos(q), // pacs-d2: Configuración › PACS › Equipos
   sin_asignar: (_s, { q }) => listarSinAsignar(q), // pacs-d3: Imágenes sin asignar
   sin_asignar_estudios: (sp, { q }) => estudiosParaAsignar(q, sp),
+  puente_salud: (_s, { q }) => saludPuente(q), // pacs-d3d: aviso del puente en la lista
   // pacs-4c · asistente de IA
   ia_estado: (_, { q }) => estadoIa(q),
   ia_historial: (sp, { q }) => historial(q, sp.get('id')),

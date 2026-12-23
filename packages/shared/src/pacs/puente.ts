@@ -173,3 +173,26 @@ export function numeroDesdeIdEquipo(idEquipo: string, modalidadDicom: string, an
   if (!mod || !/^\d{1,6}$/.test(t) || !Number(t)) return null;
   return `${mod}-${anio}-${t.padStart(6, '0')}`;
 }
+
+/**
+ * pacs-d3d · salud del puente, para el aviso de la lista de PACS: el mini PC late cada minuto. Sin latido en 10 minutos
+ * (encendido el día) se avisa; con estudios en cola y un error, «atascado»; y si hay imágenes en la bandeja, cuántas.
+ */
+export interface PuenteSalud { nombre: string; ultima_conexion: string | null; cola: number | null; ultimo_error: string | null }
+export interface AlertaPuente { tipo: 'sin_senal' | 'atascado' | 'bandeja'; titulo: string; detalle: string }
+const hace = (min: number) => (min < 60 ? `${min} min` : min < 2880 ? `${Math.floor(min / 60)} h` : `${Math.floor(min / 1440)} días`);
+export function alertasPuente(puentes: PuenteSalud[], sinAsignar: number, ahora = Date.now()): AlertaPuente[] {
+  const out: AlertaPuente[] = [];
+  for (const p of puentes) {
+    const t = p.ultima_conexion ? Date.parse(p.ultima_conexion) : NaN;
+    if (!Number.isFinite(t)) continue; // todavía no se ha instalado
+    const min = Math.floor((ahora - t) / 60_000);
+    if (min >= 10) out.push({ tipo: 'sin_senal', titulo: `El puente «${p.nombre}» no responde desde hace ${hace(min)}`,
+      detalle: 'Revisa que el mini PC esté encendido y con internet. Las imágenes esperan en el equipo y llegan solas cuando vuelve.' });
+    else if ((p.cola ?? 0) > 0 && p.ultimo_error) out.push({ tipo: 'atascado', titulo: `El puente «${p.nombre}» tiene ${p.cola} ${p.cola === 1 ? 'imagen' : 'imágenes'} en espera`,
+      detalle: `Último error: ${p.ultimo_error.slice(0, 200)}` });
+  }
+  if (sinAsignar > 0) out.push({ tipo: 'bandeja', titulo: sinAsignar === 1 ? 'Hay 1 imagen del equipo sin asignar' : `Hay ${sinAsignar} imágenes del equipo sin asignar`,
+    detalle: 'No se pudieron unir solas a un estudio: revísalas y asígnalas.' });
+  return out;
+}
