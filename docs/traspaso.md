@@ -223,6 +223,12 @@ tokens releídos) gasta mucho más que el trabajo nuevo. Reglas:
 > pasó a Tailwind (Carlos: «Pasarla a Tailwind ahora»; CSS 13 978 → 13 923). Detalle en `docs/modulos/pacs.md` §«Puente con los
 > equipos». **Sigue pacs-d2** (Orthanc + Worklists + instalador), que necesita la lista de equipos de Carlos.
 
+> **pacs-d2 · El puente para cualquier equipo (22-dic).** Carlos: «debería tener una configuración para que cualquier
+> equipo pueda conectarse» (hoy SonoScape E2; a futuro GE o P40 Elite). `tools/puente-pacs/` (Orthanc + Worklists en
+> Docker, `puente.mjs`, `instalar.ps1`, `LEEME.md`) y tarjeta «Equipos de imágenes» en Configuración › PACS para dar de
+> alta cada equipo por su AE Title. Migración **144**. Falta confirmar en el E2 que tenga Worklist (su ficha solo nombra
+> Storage). **Sigue pacs-d3** (bandeja, «Llegó del equipo», clips) y el piloto pacs-d4.
+
 > **twm-pacs-b · PACS parte B a Tailwind (21-dic, Carlos: «Aprobar lo recomendado»; #497).** Informe, editor,
 > nuevo estudio, plantillas, historia, IA, retención y collage en Tailwind + kit; 12 hojas borradas (CSS 14 625 →
 > 13 978). Barra fija común `comun/BarraAcciones.tsx`; subida a 280 ms y 8 px ícono-texto (pendientes de la parte A);

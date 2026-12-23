@@ -7,6 +7,7 @@ import { Fila, Tarjeta } from '../empresa/piezas';
 import { Rango } from './Legales';
 import { FirmaSello } from './PacsFirma';
 import { PacsCorreo, PacsRetencion } from './PacsPartes';
+import { PacsEquipos } from './PacsEquipos';
 import { PacsPuente } from './PacsPuente';
 import { MarcoSeccion, useSeccion, type Seccion } from './useSeccion';
 import './legales.css';
@@ -122,6 +123,7 @@ export function Pacs() {
         <FirmaSello s={s} />
         <PacsRetencion s={s} />
         <PacsPuente />
+        <PacsEquipos />
         <Plantillas pl={e.plantillas ?? {}} />
         <Tarjeta id="cfgPxIa" icono="sparkles" tinte="violet" titulo="Asistente del informe (IA)" desc="Encendido y límite diario. El proveedor y las claves irán al área Inteligencia cuando se defina.">
           <AjustesIa v={{ pacs_ia_activa: s.b<boolean>('pacs_ia_activa') ? '1' : '0', pacs_ia_limite_diario: String(s.b<number>('pacs_ia_limite_diario')) }}

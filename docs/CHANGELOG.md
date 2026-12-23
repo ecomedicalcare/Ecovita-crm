@@ -4,6 +4,9 @@
 > en GitHub). Empieza el 13-dic-2026; lo anterior está en `docs/traspaso.md` §6 y en el historial de git.
 
 ## 22-dic-2026
+- Nuevo: el puente PACS para cualquier equipo DICOM (pacs-d2). En `tools/puente-pacs/` está el mini PC listo para
+  instalar con Docker: recibe las imágenes de cualquier marca, le da al equipo la lista de pacientes y las manda solas al
+  estudio. En Configuración › PACS › «Equipos de imágenes» se da de alta cada equipo por su AE Title. Migración 144.
 - Nuevo: base del puente con los equipos de imágenes (pacs-d1). Ecognia ya puede dar la lista de trabajo al ecógrafo y
   recibir sus imágenes por medio del puente de la clínica: une cada imagen al estudio solo si coinciden el número y el
   ID del paciente, y lo dudoso queda en «Imágenes sin asignar». En Configuración › PACS se crea y se revoca la clave del

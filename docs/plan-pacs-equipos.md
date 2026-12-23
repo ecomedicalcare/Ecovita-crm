@@ -117,7 +117,8 @@ ecógrafo primero. Y las nuevas:
 - **N3:** pacs-d1 se construye con un equipo simulado, sin esperar el inventario.
 - **N4:** pacs-d1 se abre como PR después de fusionar pacs-m2.
 
-## 9. Lo que necesitamos de Carlos (antes de pacs-d2)
+## 9. Lo que necesitamos de Carlos (antes del piloto pacs-d4)
+22-dic: el puente es genérico; solo hace falta confirmar en el SonoScape E2 que *Configuración › DICOM* muestre Worklist (su ficha solo nombra Storage) y el AE Title del equipo.
 Lista de equipos: **tipo, marca, modelo y año**; si en su menú aparece «DICOM», «Worklist» o «Store»; si están en
 red (cable) y quién da soporte técnico (para activar la licencia y dar de alta el AE Title). Y la velocidad de
 internet de la clínica (para clips pesados).
@@ -127,7 +128,7 @@ internet de la clínica (para clips pesados).
 |---|---|
 | **pacs-d0** | Inventario de equipos y conformidad DICOM; decisiones D1–D8; compra del mini PC |
 | **pacs-d1** ✅ (22-dic) | Migración 143, clave del puente (tarjeta en Configuración › PACS), API `lista-trabajo` / `recibir` / `estado`, unión por número + ID, idempotencia, bandeja (tabla); pruebas y `tools/puente-pacs/simular-envio.mjs`. Ficha `docs/modulos/pacs.md` §«Puente con los equipos» |
-| **pacs-d2** | Puente: Orthanc + Worklists + script + instalador; prueba de punta a punta con equipo simulado |
+| **pacs-d2** ✅ (22-dic) | Puente genérico para cualquier equipo DICOM: `tools/puente-pacs/` (Orthanc + Worklists en Docker, `puente.mjs`, `instalar.ps1`, `LEEME.md`), alta de equipos en Configuración › PACS › «Equipos de imágenes» (con los AE Title sin alta), migración 144. Carlos: «debería tener una configuración para que cualquier equipo pueda conectarse»; hoy SonoScape E2, a futuro GE o SonoScape P40 Elite |
 | **pacs-d3** | Pantallas: Equipos, estado del puente, bandeja, «Llegó del equipo» en el estudio, clips en el visor |
 | **pacs-d4** | Piloto con el ecógrafo en la clínica (una semana, con la subida manual como respaldo) |
 | **pacs-d5** | Resto de equipos; capturadora para los que no tienen DICOM |

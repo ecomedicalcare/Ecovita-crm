@@ -1,0 +1,63 @@
+# Puente PACS (pacs-d2)
+
+El mini PC de la clínica recibe las imágenes de **cualquier equipo que hable DICOM** (ecógrafo, rayos X…) y las manda
+solas al estudio del paciente en Ecognia. Plan: `docs/plan-pacs-equipos.md`. Decisiones de Carlos del 22-dic-2026.
+
+```
+Equipo ──DICOM 4242──▶ Orthanc (guarda el original) ──▶ puente.mjs ──HTTPS──▶ Ecognia /api/pacs/puente/…
+   ▲ lista de trabajo (C-FIND) ◀── Orthanc Worklists ◀── puente.mjs ◀── lista-trabajo
+```
+
+## Qué hace
+- **Lista de trabajo:** cada 15 s copia a Orthanc los estudios «Solicitado» o «En proceso» de Ecognia. En el equipo el
+  técnico elige al paciente y entran solos su ID de Ecognia, nombre, nacimiento, sexo y el número del estudio.
+- **Imágenes:** cuando un estudio lleva 60 s sin imágenes nuevas («estable»), manda cada imagen a Ecognia en PNG sin
+  pérdida con sus datos DICOM. Ecognia la une al estudio solo si coinciden el número del estudio **y** el ID del
+  paciente; si no, queda en «Imágenes sin asignar». De un clip va su primer cuadro (el MP4 llega en pacs-d3).
+- **Latido:** cada 60 s avisa a Ecognia que está en línea, cuántas imágenes tiene en cola y los errores.
+- Lo que falla se reintenta con espera creciente (30 s … 30 min) y no se pierde si se reinicia el mini PC.
+- **Solo conexiones de salida.** No se abre nada a internet. El original DICOM queda en el mini PC (D1).
+
+## Instalar (Windows)
+1. Instala **Docker Desktop** y déjalo encendido al iniciar Windows. Conecta el mini PC por cable, con IP fija y UPS.
+2. En Ecognia › Configuración › PACS › «Puente con los equipos», **Crear clave del puente** y cópiala.
+3. Copia esta carpeta al mini PC y ejecuta en PowerShell como administrador:
+   `powershell -ExecutionPolicy Bypass -File .\instalar.ps1`. Pide la dirección de Ecognia y la clave.
+4. En Ecognia la tarjeta del puente debe pasar a **En línea** en menos de un minuto.
+
+En Linux: `cp ejemplo.env .env`, llénalo y `docker compose up -d`.
+
+## Configurar cualquier equipo
+En el menú de red o DICOM del equipo se agregan dos servidores, los dos con la **IP del mini PC**, **puerto 4242** y
+**AE Title `ECOGNIA`**:
+
+| Servicio en el equipo | Para qué |
+|---|---|
+| Storage / Almacenamiento (C-STORE) | Mandar las imágenes al terminar |
+| Worklist / Lista de trabajo (MWL, C-FIND) | Traer los pacientes del día |
+
+Después se da de alta el **AE Title del propio equipo** en Ecognia (lo que no esté dado de alta va a la bandeja).
+Algunas marcas venden DICOM o Worklist como licencia aparte: si esas opciones no aparecen, el técnico del equipo debe
+activarlas. Si el equipo no tiene Worklist, se teclea el número del estudio en el campo «Accession» o «ID del estudio».
+
+## SonoScape (E2, P40 y demás) · según sus manuales
+- La ficha del **E2** trae «DICOM 3.0» de serie, pero solo nombra **Storage**. Los manuales de otros SonoScape (S22/M22)
+  separan Storage, Print, **Worklist**, MPPS, Storage Commitment y Q/R, y hablan de un «módulo DICOM». En el E2 hay que
+  confirmar en *Configuración › DICOM* si aparece *Worklist*; si no, la activa el distribuidor.
+- **Local AE Title:** el nombre del ecógrafo (por ejemplo `SONOE2`). Ese mismo se da de alta en Ecognia.
+- **Storage:** IP del mini PC, puerto 4242, AE `ECOGNIA`; botón **Echo** para probar. Envío «al terminar el examen»
+  (*Send At End of Exam*) o «tras cada imagen»: los dos sirven, el puente espera 60 s sin imágenes nuevas.
+- **Compresión 2D: Ninguna** (sin pérdida). Los clips pueden ir en JPEG; de ellos llega el primer cuadro por ahora.
+- **Worklist:** misma IP, puerto y AE. *Max. Result* en 50 o más. Si el equipo filtra por «hoy», el puente ya presenta
+  con fecha de hoy lo pendiente de días anteriores.
+- **MPPS: apagado** (Orthanc no lo recibe y no hace falta). **Storage Commitment:** opcional; Orthanc lo acepta.
+
+## Probar sin equipo (simulador)
+Con DCMTK: `echoscu IP 4242 -aec ECOGNIA` (conexión), `findscu -W IP 4242 -aec ECOGNIA -k 0008,0050="*"` (lista de
+trabajo) y `storescu IP 4242 -aec ECOGNIA -aet ECO1 imagen.dcm` (envío). Contra la API, sin Orthanc:
+`node simular-envio.mjs --api … --clave … --numero ECO-2026-000001 --paciente 1`.
+
+## Seguridad
+- Equipos y mini PC en una red aparte de la WiFi de pacientes. La web de Orthanc solo escucha en el propio mini PC.
+- La clave del puente solo sirve para PACS, vence y se revoca desde Ecognia (si roban el mini PC, revócala).
+- El disco del mini PC con BitLocker y respaldo cifrado del volumen `orthanc-datos` (Ley 172-13).
