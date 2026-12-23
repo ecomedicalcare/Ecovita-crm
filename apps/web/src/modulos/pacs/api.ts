@@ -1,4 +1,4 @@
-import type { DatosSinAsignar, AvisoCritico, ContactoCriticoPacs, GuardarAdenda, VersionPlantillaPacs, FrasePacs, GuardarFrasePacs, DatosPlantillasPacs, DatosInformePacs, FirmaMedicoEval, GuardarInformePacs, RespGuardarInformePacs, ActividadPacs, EstadisticasPacs, EstudioPacs, FiltrosPacs, LineaPacs, OpcionesPacs, PacienteBuscaPacs, PaginaPacs, PulsoPacs } from '@ecovita/shared';
+import type { AlertaPuente, DatosSinAsignar, AvisoCritico, ContactoCriticoPacs, GuardarAdenda, VersionPlantillaPacs, FrasePacs, GuardarFrasePacs, DatosPlantillasPacs, DatosInformePacs, FirmaMedicoEval, GuardarInformePacs, RespGuardarInformePacs, ActividadPacs, EstadisticasPacs, EstudioPacs, FiltrosPacs, LineaPacs, OpcionesPacs, PacienteBuscaPacs, PaginaPacs, PulsoPacs } from '@ecovita/shared';
 import { api } from '@/lib/api';
 import { invalidar } from '@/lib/consulta';
 
@@ -64,6 +64,8 @@ export const firmarAdenda = (d: GuardarAdenda) => enviar<{ ok: boolean; msg: str
 // pacs-d3 · Imágenes sin asignar y confirmar el paciente
 export const CLAVE_SIN_ASIGNAR = `${B}sin_asignar`;
 export const sinAsignar = () => api<DatosSinAsignar>(CLAVE_SIN_ASIGNAR, { cache: 'no-store' });
+export const CLAVE_SALUD = `${B}puente_salud`; // pacs-d3d
+export const saludPuente = () => api<{ alertas: AlertaPuente[] }>(CLAVE_SALUD, { cache: 'no-store' });
 export const urlSinAsignar = (id: number) => `${B}sin_asignar_archivo?id=${id}`;
 export const estudiosParaAsignar = (q: string) => api<{ estudios: { id: number; numero: string; paciente: string; tipo: string; fecha: string }[] }>(`${B}sin_asignar_estudios?${qs({ q })}`).then((r) => r.estudios);
 export const asignarImagenes = (clave: string, estudio_id: number) => enviar<{ ok: boolean; msg: string }>('sin_asignar_asignar', { clave, estudio_id });

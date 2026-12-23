@@ -4,6 +4,7 @@
 > en GitHub). Empieza el 13-dic-2026; lo anterior está en `docs/traspaso.md` §6 y en el historial de git.
 
 ## 22-dic-2026
+- Nuevo: la lista de PACS avisa si el puente con los equipos deja de responder, se atasca o deja imágenes sin asignar (pacs-d3d).
 - Nuevo: las medidas del ecógrafo (DICOM SR) llegan al informe y llenan los campos de la plantilla con un toque (pacs-d3c). Migración 147.
 - Nuevo: los clips del ecógrafo llegan en video MP4 y se reproducen en el visor del estudio (pacs-d3b). Migración 146.
 - Nuevo: «Imágenes sin asignar» en PACS (pacs-d3), agrupadas por estudio, con «Asignar a estudio» y «Descartar». Al dar

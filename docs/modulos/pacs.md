@@ -797,6 +797,10 @@ Con el ejemplo de otro sistema que Carlos mostró (bandeja por estudio, código 
   bandeja. En el informe, el lateral «Medidas del equipo» lista las medidas y «Llenar campos» (`llenarConMedidas`)
   llena los campos numéricos vacíos cuyo nombre coincide (DBP, LF, CC, CA, LCC, PFE, DOF, LH, SG o el nombre del SR),
   convertidos a la unidad del campo; no pisa lo escrito. Pruebas `apps/api/test/pacs-d3c-medidas.test.ts`.
+- **Aviso del puente · pacs-d3d (Carlos: «seguimos», la otra opción de la tarjeta):** `GET puente_salud`
+  (`alertasPuente` de shared) da los avisos para quien tiene `puede_editar_pacs` o `puede_cfg_pacs`: un puente activo sin
+  latido en 10 minutos (el que nunca se conectó no avisa), cola con error («atascado») y cuántas imágenes hay sin
+  asignar. La lista de PACS los muestra arriba (`lista/AvisoPuente.tsx`, cada minuto). Pruebas `pacs-d3d-salud.test.ts`.
 - **Clips en video · pacs-d3b (Carlos: «sigue»):** el puente (`tools/puente-pacs/Dockerfile`, Node 22 + ffmpeg) pide a
   Orthanc cada cuadro del clip en PNG y arma un MP4 H.264 (`yuv420p`, `+faststart`, hasta 900 cuadros, a los cuadros por
   segundo del DICOM). Lo manda en `recibir` como `video` junto al primer cuadro; Ecognia acepta MP4 solo ahí (200 MB) y lo
