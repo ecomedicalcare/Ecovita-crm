@@ -28,6 +28,14 @@ $puerto = ((Get-Content .env | Where-Object { $_ -like 'PUERTO_DICOM=*' }) -repl
 try { if (-not (Get-NetFirewallRule -DisplayName "Puente PACS DICOM $puerto" -ErrorAction SilentlyContinue)) {
   New-NetFirewallRule -DisplayName "Puente PACS DICOM $puerto" -Direction Inbound -Protocol TCP -LocalPort $puerto -Profile Private,Domain -Action Allow | Out-Null } }
 catch { Write-Host "No se pudo abrir el puerto $puerto en el firewall: ejecuta PowerShell como administrador." -ForegroundColor Yellow }
+# pacs-d4 (piloto): con Docker Desktop + WSL la regla del puerto no basta; el firewall también pide permiso por programa
+foreach ($r in @(@('Puente PACS Docker', "$env:ProgramFiles\Docker\Docker\resources\com.docker.backend.exe"), @('Puente PACS WSL', "$env:ProgramFiles\WSL\wslrelay.exe"))) {
+  try { if ((Test-Path $r[1]) -and -not (Get-NetFirewallRule -DisplayName $r[0] -ErrorAction SilentlyContinue)) {
+    New-NetFirewallRule -DisplayName $r[0] -Direction Inbound -Program $r[1] -Action Allow -Profile Private,Domain | Out-Null } } catch { } }
+# La red Wi-Fi o cable de la clínica tiene que estar como «Privada» para que el ecógrafo llegue
+Get-NetConnectionProfile | Where-Object NetworkCategory -eq 'Public' | ForEach-Object {
+  Write-Host "La red «$($_.Name)» está como Pública: el ecógrafo no podrá entrar. Ponla como Privada:" -ForegroundColor Yellow
+  Write-Host "  Set-NetConnectionProfile -InterfaceAlias '$($_.InterfaceAlias)' -NetworkCategory Private" }
 
 docker compose pull orthanc
 docker compose up -d --build
