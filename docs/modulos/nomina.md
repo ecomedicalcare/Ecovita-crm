@@ -654,3 +654,11 @@ Lo que se ve y se propone para M1 (se le muestra a Carlos antes de tocarlo):
   quedaban. El componente local `Fila` de Ponche › Cierre pasa a `FilaCierre`.
 - Los 21 campos sueltos (fecha, texto largo) pasan a `Campo` y `CampoArea`.
 - Clases `ck-*` en Nómina: 178 → 51 (tarjetas con relleno propio, panel Resumen, chips del calendario y unos pocos más).
+
+## Parte B · M1 · parte 3e: cierre del punto 4 (23-dic-2026)
+
+- Piezas nuevas en `kit/Marcas.tsx`: `Tarjeta` (sección con su relleno; `apilada`), `Codigo`, `BotonNombre`,
+  `ConteoElegidos`, `CajaGrafica` (con `vacia` y `textoVacio`), `Resumen` y `CeldaResumen` (panel Resumen).
+- La casilla de Honorarios › Aprobar pasa a `Casilla`; las pastillas pulsables del calendario de Ausencias, a un botón
+  con `Insignia`.
+- **Clases `ck-*` escritas en Nómina: 764 → 0.** Lo que queda de `ck-*` vive dentro de las piezas del kit.

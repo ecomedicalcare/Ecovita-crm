@@ -1,4 +1,4 @@
-import { BotonIcono, Icono, Vacio } from '@/kit';
+import { BotonIcono, Icono, Vacio, Tarjeta } from '@/kit';
 import { useConsulta } from '@/lib/consulta';
 import { cn } from '@/lib/utils';
 import { claveMesAusencias, mesAusencias } from '../api';
@@ -24,7 +24,7 @@ export function CalendarioAusencias({ mes, setMes, abrir }: { mes: string; setMe
   const total = new Date(Date.UTC(y, m, 0)).getUTCDate(), blanco = (new Date(Date.UTC(y, m - 1, 1)).getUTCDay() + 6) % 7;
   const hoy = hoyRD(), fer = new Set(d?.feriados ?? []);
   return (
-    <section className="ck-card flex min-w-0 flex-col gap-4 p-6 max-sm:p-4" aria-label="Calendario de ausencias">
+    <Tarjeta clase="gap-4" aria-label="Calendario de ausencias">
       <div className="flex min-w-0 flex-wrap items-center gap-2">
         <h3 className={cn(TITULO, 'm-0 flex-1')}><Icono n="calendar-clock" /> Quién está fuera · {MESES[m - 1]} de {y}</h3>
         <BotonIcono icono="chevron-left" etiqueta="Mes anterior" onClick={() => setMes(mover(mes, -1))} />
@@ -49,8 +49,8 @@ export function CalendarioAusencias({ mes, setMes, abrir }: { mes: string; setMe
                   <div className="flex min-w-0 flex-col gap-1 max-sm:hidden pointer-coarse:hidden">
                     {fuera.slice(0, 2).map((a) => (
                       <button key={a.id} type="button" onClick={() => abrir(a.id)} title={`${a.empleado} · ${nombreAus(a)}`}
-                        className={cn('ck-tag min-w-0 justify-start text-left break-words', a.estado === 'aprobada' ? 'ck-tag--ok' : 'ck-tag--warn')}>
-                        {a.empleado.split(' ')[0]}
+                        className="min-w-0 rounded-full text-left">
+                        <Insignia tono={a.estado === 'aprobada' ? 'ok' : 'aviso'}>{a.empleado.split(' ')[0]}</Insignia>
                       </button>))}
                     {fuera.length > 2 && <span className="text-xs text-muted-foreground">+{fuera.length - 2} más</span>}
                   </div>
@@ -60,6 +60,6 @@ export function CalendarioAusencias({ mes, setMes, abrir }: { mes: string; setMe
           </div>
         )}
       {d && <p className="m-0 text-xs text-muted-foreground">Verde: aprobada · Amarillo: por aprobar · Gris: domingo, feriado{d.sabado ? '' : ' o sábado'} (no cuenta como día laborable).</p>}
-    </section>
+    </Tarjeta>
   );
 }

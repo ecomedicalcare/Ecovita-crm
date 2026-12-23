@@ -52,7 +52,7 @@ export function FormDatos({ ficha, alGuardar, setOcupado, editar = true }: { fic
   return (
     // Sin permiso de editar, la ficha se lee pero no se cambia (y Enter no envía nada).
     <form id={FORM_DATOS} noValidate onSubmit={(e) => { e.preventDefault(); if (editar) void guardar(); }}>
-      <fieldset disabled={!editar} className="ck-apilado m-0 min-w-0 border-0 p-0">
+      <fieldset disabled={!editar} className="m-0 flex min-w-0 flex-col gap-4 border-0 p-0 *:my-0">
       {error && <Aviso tono="peligro" icono="circle-alert">{error.msg}</Aviso>}
       <h3 className={TITULO}><Icono n="user-round" /> Persona</h3>
       <div className={CAMPOS}>

@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { FORMATOS_DECL, NOMBRE_DECL, type ConfigDecl, type FormatoDecl, type Plantilla, type Vencimientos } from '@ecovita/shared';
-import { Boton, Campo, CampoControl } from '@/kit';
+import { Boton, Campo, CampoControl, Tarjeta } from '@/kit';
 import { useConsulta } from '@/lib/consulta';
 import { CLAVE_DECL, guardarConfigDecl, verConfigDecl } from '../api';
 import { APOYO, CAMPOS, TITULO } from '../clases';
@@ -33,7 +33,7 @@ export function FormatosDecl() {
   const ponerF = (t: FormatoDecl, p: Plantilla | null) => setC({ ...c, formatos: { ...c.formatos, [t]: p } });
   const guardar = async () => { setOcupado(true); await hacer(() => guardarConfigDecl(c)); setOcupado(false); };
   return (
-    <section className="ck-card ck-apilado p-6 max-sm:p-4" aria-labelledby="decl-formatos">
+    <Tarjeta apilada aria-labelledby="decl-formatos">
       <div className="flex min-w-0 flex-col gap-2">
         <h2 id="decl-formatos" className={TITULO}>Declaraciones: formatos y vencimientos</h2>
         <p className={APOYO}>Los archivos de la TSS y del SIRLA vienen de fábrica y están por confirmar: ajústalos con el instructivo que te entregue cada institución.</p>
@@ -69,6 +69,6 @@ export function FormatosDecl() {
       </div>}
       <ModalPlantilla tipo={editar?.tipo ?? null} base={editar?.base ?? null} onCerrar={() => setEditar(null)}
         onListo={(p) => { if (editar) ponerF(editar.tipo, p); setEditar(null); }} />
-    </section>
+    </Tarjeta>
   );
 }

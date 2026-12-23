@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { Apilado, Boton, Modal, PestanasGoo, Vacio } from '@/kit';
+import { Apilado, Boton, Modal, PestanasGoo, Vacio, Codigo } from '@/kit';
 import { useConsulta } from '@/lib/consulta';
 import { claveFicha, ficha } from '../api';
 import { dia } from '../textos';
@@ -53,7 +53,7 @@ function Contenido({ id, sec, setSec, editar, detalle, setOcupado }: { id: numbe
     <Apilado>
       <div className="flex min-w-0 flex-wrap items-baseline gap-2">
         <b className="text-lg">{d.nombres} {d.apellidos}</b>
-        <span className="ck-code">{d.codigo}</span>
+        <Codigo>{d.codigo}</Codigo>
         {d.estado === 'baja' && <Insignia tono="peligro">Salió el {dia(d.salida!)}{d.motivo_salida && `: ${d.motivo_salida}`}</Insignia>}
         {f.liquidacion && f.liquidacion.estado !== 'pagada' && <Insignia tono="aviso">Liquidación {f.liquidacion.estado === 'aprobada' ? 'aprobada, por pagar' : 'calculada, por aprobar'}</Insignia>}
         {f.usuario && <Insignia>Usuario: {f.usuario}</Insignia>}

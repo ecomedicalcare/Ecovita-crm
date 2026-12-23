@@ -15,7 +15,7 @@ export function ElegirEmpleado({ id, nombre, elegir, fijo, invalido, sinPropio }
     </div>
   );
   return (
-    <Autocompletar<EmpleadoNomFila> id={id} className="ck-input" placeholder="Nombre, cédula o código…" aria-invalid={invalido || undefined}
+    <Autocompletar<EmpleadoNomFila> id={id} placeholder="Nombre, cédula o código…" aria-invalid={invalido || undefined}
       buscar={async (q) => (await empleados({ q, estado: 'activo', tipo: '', dep: '', p: 1 })).filas.filter((e) => !sinPropio || !e.propio)}
       pintar={(e) => <span className="flex min-w-0 flex-col"><b>{e.nombre}</b><small className="text-muted-foreground">{e.codigo} · {e.cargo || 'Sin cargo'}</small></span>}
       elegir={(e) => elegir({ id: e.id, nombre: e.nombre })} vacio={() => (sinPropio ? 'Nadie activo con ese nombre (sus propias ausencias las registra otra persona).' : 'Nadie activo con ese nombre.')} />

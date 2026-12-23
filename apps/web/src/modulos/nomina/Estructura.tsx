@@ -1,5 +1,5 @@
 import { useState, type ReactNode } from 'react';
-import { Apilado, Boton, BotonIcono, Celda, CeldaAcciones, confirmar, Icono, money, nf, Tabla, toast, Vacio, BarraHerramientas, CeldaTitulo, Lista, Fila } from '@/kit';
+import { Apilado, Boton, BotonIcono, Celda, CeldaAcciones, confirmar, Icono, money, nf, Tabla, toast, Vacio, BarraHerramientas, CeldaTitulo, Lista, Fila, Codigo } from '@/kit';
 import { useConsulta } from '@/lib/consulta';
 import { CLAVE_ESTRUCTURA, eliminarEstructura, estructura } from './api';
 import { TITULO } from './clases';
@@ -59,7 +59,7 @@ export function Estructura({ editar }: { editar: boolean }) {
       <Bloque titulo="Centros de costo" icono="target" tipo="centro" editar={editar} nuevo={nuevo}>
         {d.centros.length ? <Tabla etiqueta="Centros de costo" cols={`minmax(6rem, .7fr) minmax(12rem, 2fr) minmax(7rem, 1fr)${A}`} cabeceras={['Código', 'Centro de costo', 'Empleados']} acciones={editar}>
           {d.centros.map((x) => <Fila key={x.id}>
-            <CeldaTitulo><b className="ck-code">{x.codigo}</b></CeldaTitulo>
+            <CeldaTitulo><b><Codigo>{x.codigo}</Codigo></b></CeldaTitulo>
             <Celda etiqueta="Centro de costo">{x.nombre}</Celda>
             <Celda etiqueta="Empleados" num><span className="tabular-nums">{nf(x.empleados)}</span></Celda>{acciones('centro', x.id, x.nombre)}</Fila>)}
         </Tabla> : vacio('centros de costo')}

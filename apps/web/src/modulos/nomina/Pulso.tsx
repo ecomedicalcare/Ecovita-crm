@@ -1,6 +1,6 @@
 import { memo, useCallback } from 'react';
 import { NOMBRE_CATEGORIA, TIPOS_EMPLEADO, nombreDe, nombreQuincena, type FiltrosEmpleadosNom, type ResumenNomina, type ResumenNovedades } from '@ecovita/shared';
-import { Boton, ListaBarras, money, moneyCorto, nf, usePaleta, type Cifra } from '@/kit';
+import { Boton, ListaBarras, money, moneyCorto, nf, usePaleta, type Cifra, Resumen, CeldaResumen, CajaGrafica } from '@/kit';
 import { Aviso } from '@/components/ecognia/Bloques';
 import { Insignia } from '@/components/ecognia/Insignias';
 import { GraficaBarras } from '@/kit/graficas';
@@ -59,22 +59,19 @@ const CostoDepartamento = memo(function CostoDepartamento({ d, color }: { d: Res
 export function Pulso({ r, filtrar }: { r: ResumenNomina | undefined; filtrar: Filtrar }) {
   const pal = usePaleta();
   const hoy = new Date().toLocaleDateString('en-CA');
-  if (!r) return <div className="ck-card ck-pulse" aria-busy="true"><div className="eco-esqueleto"><i /><i /><i /></div></div>;
+  if (!r) return <Resumen ocupado><div className="eco-esqueleto"><i /><i /><i /></div></Resumen>;
   return (
-    <div className="ck-card ck-pulse">
-      <div className="ck-pulse__cell ck-resumen__ancha">
-        <span className="ck-lbl">Salarios del mes por departamento · {money(r.costoMensual)}</span>
-        <div className={`ck-chartbox${r.porDepartamento.length ? '' : ' is-empty'}`}><CostoDepartamento d={r.porDepartamento} color={pal.series[0]!} />
-          <div className="ck-chartbox__empty">Aún no hay empleados activos con salario</div></div>
-      </div>
-      <div className="ck-pulse__cell">
-        <span className="ck-lbl">Empleados por tipo</span>
+    <Resumen>
+      <CeldaResumen ancha titulo={`Salarios del mes por departamento · ${money(r.costoMensual)}`}>
+        <CajaGrafica vacia={!r.porDepartamento.length} textoVacio="Aún no hay empleados activos con salario">
+          <CostoDepartamento d={r.porDepartamento} color={pal.series[0]!} /></CajaGrafica>
+      </CeldaResumen>
+      <CeldaResumen titulo="Empleados por tipo">
         <ListaBarras etiqueta="Empleados activos por tipo" vacio="Aún no hay empleados activos."
           filas={r.porTipo.map((t) => ({ clave: t.tipo, n: t.empleados, texto: nf(t.empleados), etiqueta: nombreDe(TIPOS_EMPLEADO, t.tipo),
             onClick: () => filtrar({ tipo: t.tipo, estado: 'activo' }) }))} />
-      </div>
-      <div className="ck-pulse__cell">
-        <span className="ck-lbl">Habilitación que vence en 60 días</span>
+      </CeldaResumen>
+      <CeldaResumen titulo="Habilitación que vence en 60 días">
         {r.vencimientos.length ? (
           <ul className="m-0 flex list-none flex-col gap-2 p-0 text-sm">
             {r.vencimientos.map((v) => (
@@ -85,7 +82,7 @@ export function Pulso({ r, filtrar }: { r: ResumenNomina | undefined; filtrar: F
           </ul>
         ) : r.vencenOcultos ? <p className="m-0 text-sm text-muted-foreground">{nf(r.vencenOcultos)} habilitación(es) vencen o ya vencieron. Los nombres los ve quien calcula o aprueba la nómina.</p>
         : <p className="m-0 text-sm text-muted-foreground">Nada vence en los próximos 60 días: exequátur, colegiaturas y certificaciones al día.</p>}
-      </div>
-    </div>
+      </CeldaResumen>
+    </Resumen>
   );
 }

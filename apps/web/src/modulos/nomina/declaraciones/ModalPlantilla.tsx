@@ -59,7 +59,7 @@ export function ModalPlantilla({ tipo, base, onCerrar, onListo }: {
         <Columnas titulo="Sumario" ayuda="Opcional: una línea al final con la cantidad y los totales." lote fijo={fijo} campos={cat(CAMPOS_LOTE_DECL)} cols={f.pie} onCambiar={(pie) => poner({ pie })} />
         <div className="flex min-w-0 flex-col gap-2">
           <p className={APOYO}>Vista previa con dos empleados ficticios{fijo ? ' (cada «·» es un espacio)' : ''}:</p>
-          <pre className="ck-card m-0 overflow-x-auto p-4 font-mono text-xs leading-relaxed">{vistaPreviaDecl(tipo, f)}</pre>
+          <pre className="m-0 rounded-lg border border-border bg-card overflow-x-auto p-4 font-mono text-xs leading-relaxed">{vistaPreviaDecl(tipo, f)}</pre>
         </div>
         {err && <Aviso tono="peligro">{err}</Aviso>}
       </Apilado>

@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import type { ConfigHonorarios } from '@ecovita/shared';
-import { Boton, Campo, CampoControl, Vacio, Seleccion } from '@/kit';
+import { Boton, Campo, CampoControl, Vacio, Seleccion, Tarjeta } from '@/kit';
 import { useConsulta } from '@/lib/consulta';
 import { APOYO, CAMPOS, TITULO } from '../clases';
 import { hacer } from '../novedades/comun';
@@ -20,7 +20,7 @@ export function CfgHonorarios() {
   const guardar = async () => { setOcupado(true); await hacer(() => guardarCfgHonorarios(c)); setOcupado(false); };
   const num = (v: string) => (v ? Number(v) : null);
   return (
-    <section className="ck-card ck-apilado p-6 max-sm:p-4" aria-labelledby="cfg-honorarios">
+    <Tarjeta apilada aria-labelledby="cfg-honorarios">
       <div className="flex min-w-0 flex-col gap-2">
         <h2 id="cfg-honorarios" className={TITULO}>Honorarios médicos</h2>
         <p className={APOYO}>Al aprobar una liquidación se registra la compra del médico en Compras con estos datos. Si no elige una cuenta, se usa la del concepto o la cuenta de gastos general.</p>
@@ -40,6 +40,6 @@ export function CfgHonorarios() {
       <p className={APOYO}>El día de pago es el vencimiento de la compra (0 = sin vencimiento). Si el mes es más corto, vence el último día.</p>
       {d.editar ? <div className="flex flex-wrap justify-end gap-2"><Boton variante="primary" icono="check" ocupado={ocupado} onClick={() => void guardar()}>Guardar</Boton></div>
         : <p className={APOYO}>Solo quien gestiona los honorarios puede cambiar esto.</p>}
-    </section>
+    </Tarjeta>
   );
 }

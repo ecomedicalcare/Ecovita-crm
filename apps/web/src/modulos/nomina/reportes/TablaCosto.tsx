@@ -1,6 +1,6 @@
 import { memo, useCallback } from 'react';
 import { NOMBRE_AGRUPAR, type ReporteCosto } from '@ecovita/shared';
-import { Apilado, Celda, money, nf, Tabla, usePaleta, CeldaTitulo, Fila } from '@/kit';
+import { Apilado, Celda, money, nf, Tabla, usePaleta, CeldaTitulo, Fila, CajaGrafica } from '@/kit';
 import { GraficaBarras } from '@/kit/graficas';
 import { APOYO } from '../clases';
 
@@ -27,7 +27,7 @@ export function TablaCosto({ c }: { c: ReporteCosto }) {
       <Apilado clase="p-6 max-sm:p-4">
         <p className={APOYO}>{nf(c.recibos)} recibo(s) de corridas aprobadas. Costo total {money(t.costo)}: bruto {money(t.bruto)} y aportes de la clínica {money(t.aportes)}{' '}
           (AFP {money(t.afp)}, SFS {money(t.sfs)}, SRL {money(t.srl)}, INFOTEP {money(t.infotep)}).</p>
-        {c.filas.length > 0 && <div className="ck-chartbox"><Grafica c={c} color={pal.series[0]!} /></div>}
+        {c.filas.length > 0 && <CajaGrafica><Grafica c={c} color={pal.series[0]!} /></CajaGrafica>}
       </Apilado>
       <Tabla etiqueta={`Costo de la nómina por ${NOMBRE_AGRUPAR[c.por].toLowerCase()}`} acciones={false} cols={COLS} cabeceras={[NOMBRE_AGRUPAR[c.por],
         { texto: 'Personas', num: true }, { texto: 'Salario', num: true }, { texto: 'Otros pagos', num: true }, { texto: 'Aportes clínica', num: true },

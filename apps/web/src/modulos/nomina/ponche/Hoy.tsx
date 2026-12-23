@@ -18,7 +18,7 @@ const ACC = ' minmax(6rem, auto)';
 export function Hoy() {
   const { datos: d, error } = useConsulta(CLAVE_HOY, hoy);
   if (error && !d) return <Aviso tono="peligro">{error}</Aviso>;
-  if (!d) return <div className="ck-card ck-lista" aria-busy="true"><Vacio icono="clock" titulo="Cargando…" /></div>;
+  if (!d) return <Lista><Vacio icono="clock" titulo="Cargando…" /></Lista>;
   const hacer = async (p: Promise<{ mensaje: string }>) => { try { toast('ok', (await p).mensaje); } catch (e) { toast('error', (e as Error).message); } };
   const rechazar = async (a: AjusteFila) => { const n = await pedirNota(a.nombre); if (n) await hacer(revisarAjuste(a.id, false, n)); };
   // BTN-005: aprobar o rechazar un teléfono pide confirmación (aprobarlo deja fuera el anterior)

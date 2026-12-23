@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import type { FilaRegalia, FuenteMes } from '@ecovita/shared';
-import { Apilado, Boton, BotonIcono, Campo, CampoControl, Celda, CeldaAcciones, confirmar, Modal, money, Tabla, CeldaTitulo, Fila } from '@/kit';
+import { Apilado, Boton, BotonIcono, Campo, CampoControl, Celda, CeldaAcciones, confirmar, Modal, money, Tabla, CeldaTitulo, Fila, BotonNombre } from '@/kit';
 import { Aviso } from '@/components/ecognia/Bloques';
 import { ajusteRegalia, quitarAjusteRegalia } from '../api';
 import { cn } from '@/lib/utils';
@@ -25,7 +25,7 @@ export function BaseRegalia({ anio, filas, editar }: { anio: number; filas: Fila
         { texto: 'Tope', num: true }, { texto: 'A pagar', num: true }]}>
         {filas.map((f) => (
           <Fila key={f.empleadoId}>
-            <CeldaTitulo><button type="button" className="ck-link text-left font-semibold" onClick={() => setVer(f)}>{f.nombre}</button>
+            <CeldaTitulo><BotonNombre onClick={() => setVer(f)}>{f.nombre}</BotonNombre>
               <small>{f.ajustada ? 'Base corregida a mano' : `${f.meses.filter((m) => m.fuente === 'estimado' || m.fuente === 'mixto').length} mes(es) estimado(s)`}</small></CeldaTitulo>
             <Celda etiqueta="Base del año" num><span>{money(f.base)}</span></Celda>
             <Celda etiqueta="÷ 12" num><span>{money(f.doceavo)}</span></Celda>

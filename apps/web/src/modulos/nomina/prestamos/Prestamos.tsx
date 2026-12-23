@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { TIPOS_PRESTAMO, nombreDe, nombreQuincena } from '@ecovita/shared';
-import { Boton, BotonIcono, Celda, CeldaAcciones, Filtro, Lista, money, nf, Paginacion, Tabla, Vacio, Seleccion, BarraLista, CeldaTitulo, Fila } from '@/kit';
+import { Boton, BotonIcono, Celda, CeldaAcciones, Filtro, Lista, money, nf, Paginacion, Tabla, Vacio, Seleccion, BarraLista, CeldaTitulo, Fila, Codigo, BotonNombre } from '@/kit';
 import { useConsulta, useVista } from '@/lib/consulta';
 import { clavePrestamos, prestamos, type FiltrosPrestamos } from '../api';
 import { EstadoPre } from '../novedades/comun';
@@ -39,8 +39,8 @@ export function Prestamos({ permisos }: { permisos: Permisos }) {
               hasta={Math.min(f.p * l.porPagina, l.total)} onIr={(p) => setF((a) => ({ ...a, p }))} /> : undefined}>
           {l.filas.map((p) => (
             <Fila key={p.id}>
-              <CeldaTitulo><button type="button" className="ck-link text-left font-semibold" onClick={() => setAbierto(p.id)}>{p.empleado}</button>
-                <small><span className="ck-code">{p.codigo}</span>{p.motivo && ` · ${p.motivo}`}</small></CeldaTitulo>
+              <CeldaTitulo><BotonNombre onClick={() => setAbierto(p.id)}>{p.empleado}</BotonNombre>
+                <small><Codigo>{p.codigo}</Codigo>{p.motivo && ` · ${p.motivo}`}</small></CeldaTitulo>
               <Celda etiqueta="Tipo"><b>{nombreDe(TIPOS_PRESTAMO, p.tipo)}</b><small>{p.tipo === 'avance' ? 'Una quincena' : `${nf(p.cobradas)} de ${nf(p.cuotas)} cuotas`}</small></Celda>
               <Celda etiqueta="Monto" num><span>{money(p.monto)}</span></Celda>
               <Celda etiqueta="Saldo" num><b>{money(p.saldo)}</b></Celda>

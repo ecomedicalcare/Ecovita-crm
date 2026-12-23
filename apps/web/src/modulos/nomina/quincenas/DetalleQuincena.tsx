@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { titulo, type DetallePeriodo, type ReciboFila } from '@ecovita/shared';
-import { AccionesCabecera, Apilado, Boton, BotonIcono, Celda, CeldaAcciones, confirmar, Lista, Marca, money, nf, Tabla, toast, Vacio, BarraHerramientas, CeldaTitulo, Fila } from '@/kit';
+import { AccionesCabecera, Apilado, Boton, BotonIcono, Celda, CeldaAcciones, confirmar, Lista, Marca, money, nf, Tabla, toast, Vacio, BarraHerramientas, CeldaTitulo, Fila, Codigo, BotonNombre } from '@/kit';
 import { useConsulta } from '@/lib/consulta';
 import { Aviso } from '@/components/ecognia/Bloques';
 import { aprobarQuincena, calcularEspecial, calcularQuincena, claveQuincena, enviarVolantes, exportarBanco, exportarQuincena, quincena, reabrirQuincena, recalcularLiquidacion } from '../api';
@@ -81,8 +81,8 @@ export function DetalleQuincena({ id, editar, aprobar, volver }: { id: number; e
           <Fila key={r.id}>
             {pagables.length > 0 && (pagables.includes(r) ? <Marca marcada={sel.includes(r.id)} etiqueta={`Elegir a ${r.nombre}`}
               alternar={() => setSel(sel.includes(r.id) ? sel.filter((x) => x !== r.id) : [...sel, r.id])} /> : <span role="cell" />)}
-            <CeldaTitulo><button type="button" className="ck-link text-left font-semibold" onClick={() => setRecibo(r.id)}>{r.nombre}</button>
-              <small><span className="ck-code">{r.codigo}</span>{r.dias !== null && ` · ${nf(r.dias)} días`}{r.avisos.length ? ` · ${r.avisos.length} aviso(s)` : ''}</small>
+            <CeldaTitulo><BotonNombre onClick={() => setRecibo(r.id)}>{r.nombre}</BotonNombre>
+              <small><Codigo>{r.codigo}</Codigo>{r.dias !== null && ` · ${nf(r.dias)} días`}{r.avisos.length ? ` · ${r.avisos.length} aviso(s)` : ''}</small>
               {conPago && <Insignia tono={r.pago ? 'ok' : 'aviso'} className="self-start whitespace-normal">{estadoPago(r)}</Insignia>}</CeldaTitulo>
             <Celda etiqueta="Bruto" num><span>{money(r.bruto)}</span></Celda>
             <Celda etiqueta="TSS" num><span>{money(r.tss)}</span></Celda>
