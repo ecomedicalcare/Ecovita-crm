@@ -4,6 +4,10 @@
 > en GitHub). Empieza el 13-dic-2026; lo anterior está en `docs/traspaso.md` §6 y en el historial de git.
 
 ## 22-dic-2026
+- Nuevo: base del puente con los equipos de imágenes (pacs-d1). Ecognia ya puede dar la lista de trabajo al ecógrafo y
+  recibir sus imágenes por medio del puente de la clínica: une cada imagen al estudio solo si coinciden el número y el
+  ID del paciente, y lo dudoso queda en «Imágenes sin asignar». En Configuración › PACS se crea y se revoca la clave del
+  puente. Migración 143. Todavía no llega nada: falta instalar el puente (pacs-d2).
 - Nuevo: hallazgo crítico con aviso registrado (pacs-m2). En el informe se marca «Hallazgo crítico» con una línea; al
   firmar, el estudio abre «Avisar hallazgo crítico» (llamar, WhatsApp o correo al médico del directorio) y se registra a
   quién se avisó, por qué medio y cuándo. Hasta entonces sale en la campana, en la bandeja («Críticos sin avisar») y,

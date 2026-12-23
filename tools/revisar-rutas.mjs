@@ -15,6 +15,8 @@ const PUBLICAS = new Set([
   'reloj/iclock/[ruta]', 'reloj/marcas',
   // pon-3b: eventos HTTP (Hikvision, Dahua…) con la llave del reloj en la cabecera o en la dirección
   'reloj/eventos', 'reloj/eventos/[llave]',
+  // pacs-d1: el puente PACS de la clínica entra con su clave (vence y se revoca en Configuración › PACS)
+  'pacs/puente/[accion]',
   'cron/agenda', 'cron/padron', 'health', 'tv', 'dashboard/tv',
 ]);
 const GUARDAS = /\b(conAuth|rutaPerfil|rutaAdmin|soloSuperadmin)\s*[(<]/;

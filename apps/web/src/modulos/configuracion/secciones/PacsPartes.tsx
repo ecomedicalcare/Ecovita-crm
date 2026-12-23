@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { Alternar, Boton, Icono, Interruptor, confirmar, nf, toast } from '@/kit';
+import { Alternar, Boton, Icono, Interruptor, ListaBarras, confirmar, nf, toast } from '@/kit';
 import { api } from '@/lib/api';
 import { Fila, Tarjeta } from '../empresa/piezas';
 import { anios } from './Pacs';
@@ -40,44 +40,46 @@ export function PacsRetencion({ s }: { s: Seccion }) {
     try { const r = await api<{ movidos: number; quedan: number }>('/api/pacs/purga_ejecutar', { method: 'POST', body: '{}' }); toast('ok', `${r.movidos} estudio(s) a la papelera · quedan ${r.quedan}`); setPrev(null); }
     catch (e) { toast('error', (e as Error).message); } finally { setOcupado(false); }
   };
-  const max = Math.max(1, ...(prev?.anios.map((a) => a.n) ?? [1])), chk = (k: string, t: string, d: string) => (
-    <label className="cfg-px-check"><input type="checkbox" checked={s.b<boolean>(k)} onChange={(e) => s.poner(k, e.target.checked)} /><span><b>{t}</b><small>{d}</small></span></label>);
+  const chk = (k: string, t: string, d: string) => (
+    <label className="flex cursor-pointer items-start gap-2 rounded-md bg-muted p-2"><input type="checkbox" className="mt-1 accent-primary" checked={s.b<boolean>(k)} onChange={(e) => s.poner(k, e.target.checked)} />
+      <span className="flex flex-col"><b className="text-sm">{t}</b><small className="text-xs text-muted-foreground">{d}</small></span></label>);
   return (
-    <Tarjeta id="cfgPxRet" icono="archive" tinte="amber" titulo="Retención de estudios e informes" className={on ? 'cfg-px-ret is-on' : 'cfg-px-ret'}
+    <Tarjeta id="cfgPxRet" icono="archive" tinte="amber" titulo="Retención de estudios e informes"
       desc="Envía a la Papelera PACS, solos, los estudios con informe viejo. Se pueden restaurar"
       extra={<span title={puede ? 'Activar la retención automática' : 'Necesitas el permiso de eliminar estudios PACS'}><Interruptor checked={on} disabled={!puede && !on} onChange={(e) => s.poner('pacs_purga_activa', e.target.checked)} aria-label="Retención automática" /></span>}>
       <div className="cfg-split">
         <div className="ck-apilado">
           <span className="ck-lbl">Enviar a la papelera los estudios con más de</span>
-          <div className="cfg-px-edad">
-            <input type="range" min={12} max={240} step={12} value={meses - (meses % 12) || 12} onChange={(e) => s.poner('pacs_purga_meses', Number(e.target.value))} aria-label="Antigüedad" />
-            <div className="cfg-px-edad__marcas" aria-hidden="true"><span>1 año</span><span>5 años</span><span>10 años</span><span>20</span></div>
-            <div className="cfg-px-edad__v"><b>{anios(meses)}</b><span><input type="number" className="ck-input" min={12} max={240} value={meses} aria-label="Meses"
+          <div className="flex flex-col gap-2">
+            <input type="range" className="accent-primary" min={12} max={240} step={12} value={meses - (meses % 12) || 12} onChange={(e) => s.poner('pacs_purga_meses', Number(e.target.value))} aria-label="Antigüedad" />
+            <div className="flex justify-between text-2xs text-muted-foreground" aria-hidden="true"><span>1 año</span><span>5 años</span><span>10 años</span><span>20</span></div>
+            <div className="flex items-center justify-between gap-2"><b className="text-lg text-primary">{anios(meses)}</b><span className="inline-flex items-center gap-2 text-sm"><input type="number" className="ck-input w-20" min={12} max={240} value={meses} aria-label="Meses"
               onChange={(e) => s.poner('pacs_purga_meses', Math.max(12, Math.min(240, Math.round(Number(e.target.value)) || 12)))} /> meses</span></div>
           </div>
           <span className="ck-lbl">Contar desde</span>
           <Alternar etiqueta="Desde qué fecha se cuenta" valor={s.b<string>('pacs_purga_base')} onCambiar={(v) => s.poner('pacs_purga_base', v)} opciones={[{ valor: 'firma', etiqueta: 'La firma del informe' }, { valor: 'estudio', etiqueta: 'La fecha del estudio' }]} />
-          <div className="cfg-px-ret__opts">
+          <div className="grid gap-2">
             {chk('pacs_purga_cancelados', 'Incluir estudios cancelados', 'con la misma antigüedad')}
             {chk('pacs_purga_sin_informe', 'Incluir estudios que nunca se informaron', 'solicitados o completados y olvidados')}
             {chk('pacs_purga_proteger_ultimo', 'Conservar siempre el estudio más reciente de cada paciente', 'su historia nunca queda vacía')}
           </div>
-          <label className="ck-field"><span className="ck-lbl">Máximo por día</span><select className="ck-select cfg-px-lote" value={s.b<number>('pacs_purga_lote')} onChange={(e) => s.poner('pacs_purga_lote', Number(e.target.value))}>
+          <label className="ck-field"><span className="ck-lbl">Máximo por día</span><select className="ck-select max-w-48" value={s.b<number>('pacs_purga_lote')} onChange={(e) => s.poner('pacs_purga_lote', Number(e.target.value))}>
             {[10, 25, 50, 100].map((n) => <option key={n} value={n}>{n} estudios</option>)}</select></label>
           <small className="cfg-hint">Corre sola una vez al día, cuando alguien abre la lista de PACS. De a poco para no frenar el servidor.</small>
         </div>
-        <aside className="cfg-px-prev" aria-live="polite">
-          <span className="cfg-px-prev__cab"><Icono n="scan-eye" /> Con estas reglas, hoy entrarían</span>
-          <div className="cfg-px-prev__n"><b>{prev ? nf(prev.total) : '…'}</b><span>estudio{prev?.total === 1 ? '' : 's'}{prev ? ` · ${nf(prev.imagenes)} imágenes` : ''}</span></div>
-          {prev && <small className="cfg-px-prev__corte">Anteriores al {dmy(prev.corte)}{prev.total ? ` · del ${dmy(prev.desde)} al ${dmy(prev.hasta)}` : ''}</small>}
-          {prev && prev.anios.length > 0 && <div className="cfg-px-prev__anios" aria-label="Estudios por año">{prev.anios.map((a) => <span key={a.anio} title={`${a.anio}: ${a.n}`}><i style={{ height: `${Math.max(8, (a.n / max) * 100)}%` }} /><small>{a.anio}</small></span>)}</div>}
-          {prev && prev.filas.length > 0 && <ol className="cfg-px-prev__lista">{prev.filas.slice(0, 6).map((f) => <li key={f.id}><span className="ck-code">{f.numero}</span><span>{f.paciente}</span><small>{f.modalidad} · {dmy(f.ref ?? null)}</small></li>)}</ol>}
-          <div className="cfg-px-prev__acc">
+        <aside className="sticky top-20 flex flex-col gap-2 rounded-md border border-dashed border-border bg-muted p-4 max-lg:static" aria-live="polite">
+          <span className="inline-flex items-center gap-2 text-xs font-bold text-muted-foreground"><Icono n="scan-eye" /> Con estas reglas, hoy entrarían</span>
+          <div className="flex items-baseline gap-2"><b className="text-3xl leading-none text-aviso-texto tabular-nums">{prev ? nf(prev.total) : '…'}</b><span className="text-sm text-muted-foreground">estudio{prev?.total === 1 ? '' : 's'}{prev ? ` · ${nf(prev.imagenes)} imágenes` : ''}</span></div>
+          {prev && <small className="text-xs text-muted-foreground">Anteriores al {dmy(prev.corte)}{prev.total ? ` · del ${dmy(prev.desde)} al ${dmy(prev.hasta)}` : ''}</small>}
+          {prev && prev.anios.length > 0 && <ListaBarras etiqueta="Estudios por año" vacio="" filas={prev.anios.map((a) => ({ clave: a.anio, etiqueta: String(a.anio), n: a.n, texto: nf(a.n) }))} />}
+          {prev && prev.filas.length > 0 && <ol className="m-0 grid list-none gap-2 p-0">{prev.filas.slice(0, 6).map((f) => (
+            <li key={f.id} className="grid min-w-0 grid-cols-2 gap-x-2 text-xs"><span className="ck-code">{f.numero}</span><span className="truncate">{f.paciente}</span><small className="col-start-2 text-muted-foreground">{f.modalidad} · {dmy(f.ref ?? null)}</small></li>))}</ol>}
+          <div>
             <Boton variante="soft" tamano="sm" icono="play" ocupado={ocupado} disabled={!puede || sucio || !prev?.total} title={!puede ? 'Necesitas el permiso de eliminar estudios PACS' : sucio ? 'Guarda primero los cambios' : ''} onClick={() => void correr()}>Ejecutar ahora</Boton>
           </div>
         </aside>
       </div>
-      <p className="cfg-px-aviso"><Icono n="triangle-alert" /><span>Antes de activarla, confirma el tiempo que la ley y tu política exigen conservar los estudios e informes. Lo enviado pasa a la <b>Papelera PACS</b> con sus imágenes y se puede restaurar mientras esté allí. Nunca toca estudios urgentes abiertos ni en proceso.</span></p>
+      <p className="m-0 flex items-start gap-2 rounded-md border border-aviso/35 bg-aviso/10 p-4 text-sm text-foreground"><Icono n="triangle-alert" className="mt-0.5 flex-none text-aviso-texto" /><span>Antes de activarla, confirma el tiempo que la ley y tu política exigen conservar los estudios e informes. Lo enviado pasa a la <b>Papelera PACS</b> con sus imágenes y se puede restaurar mientras esté allí. Nunca toca estudios urgentes abiertos ni en proceso.</span></p>
     </Tarjeta>
   );
 }
