@@ -16,6 +16,7 @@ function Mini({ a, on, i, elegir }: { a: ArchivoPacs; on: boolean; i: number; el
       title={a.es_collage ? 'Collage de imágenes' : a.nombre || `Imagen ${i + 1}`} aria-label={a.es_collage ? 'Collage de imágenes' : a.nombre || `Imagen ${i + 1}`} onClick={elegir}>
       {a.es_imagen ? (u && u !== 'error' ? <img src={u} alt="" loading="lazy" /> : <Icono n={u === 'error' ? 'image-off' : 'loader'} />) : <><Icono n="file-text" /><b>PDF</b></>}
       {a.es_collage && <span className={cn(MARCA, 'left-1')}><Icono n="layout-grid" /></span>}
+      {a.video && <span className={cn(MARCA, 'bottom-1 right-1 top-auto')} title="Clip en video"><Icono n="play" /></span>}
       {a.equipo && <span className={cn(MARCA, 'bottom-1 left-1 top-auto')} title={`Llegó sola del equipo ${a.equipo}`}><Icono n="scan-line" /></span>}
       {a.clave && <span className={cn(MARCA, 'right-1 text-visor-marca')} title="Imagen clave"><Icono n="star" /></span>}
     </button>

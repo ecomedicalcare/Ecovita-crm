@@ -49,12 +49,12 @@ async function mover(clave: string, e: Destino, uid: number | null, where = ''):
     if (f.estado === 'cancelado') throw err(`${e.numero} está cancelado.`, 409, 'cancelado');
     const filas = await sel<{ id: number }>(`WITH m AS (
         INSERT INTO pacs.archivos (estudio_id, nombre_archivo, nombre_original, ruta_relativa, tipo_mime, extension, tamano_bytes, ancho_px, alto_px,
-          es_clave, orden, creado_en, sop_instance_uid, series_instance_uid, numero_serie, numero_instancia, es_cine, equipo_id, subido_por)
+          es_clave, orden, creado_en, sop_instance_uid, series_instance_uid, numero_serie, numero_instancia, es_cine, equipo_id, subido_por, video_ruta, video_bytes)
         SELECT :e, regexp_replace(s.ruta_relativa, '^.*/', ''), concat_ws(' · ', coalesce(eq.nombre, s.estacion_ae, 'Equipo'), 'serie ' || coalesce(s.numero_serie, 1),
             coalesce(s.numero_instancia, 1)::text) || '.' || coalesce(s.extension, 'png'),
           s.ruta_relativa, s.tipo_mime, s.extension, s.tamano_bytes, s.ancho_px, s.alto_px, false,
           (SELECT coalesce(max(orden), 0) FROM pacs.archivos WHERE estudio_id = :e) + row_number() OVER (ORDER BY s.numero_serie NULLS LAST, s.numero_instancia NULLS LAST, s.id),
-          now(), s.sop_instance_uid, s.series_instance_uid, s.numero_serie, s.numero_instancia, s.es_cine, s.equipo_id, :u
+          now(), s.sop_instance_uid, s.series_instance_uid, s.numero_serie, s.numero_instancia, s.es_cine, s.equipo_id, :u, s.video_ruta, s.video_bytes
         FROM pacs.sin_asignar s LEFT JOIN pacs.equipos eq ON eq.id = s.equipo_id
         WHERE ${CLAVE} = :k AND ${PEND} ${where}
         ON CONFLICT (sop_instance_uid) WHERE sop_instance_uid IS NOT NULL DO NOTHING RETURNING id, sop_instance_uid)

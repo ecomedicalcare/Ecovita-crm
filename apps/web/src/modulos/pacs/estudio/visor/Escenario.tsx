@@ -3,7 +3,7 @@ import type { ArchivoPacs } from '@ecovita/shared';
 import { Boton, Icono } from '@/kit';
 import { Spinner } from '@/components/ui/spinner';
 import { cn } from '@/lib/utils';
-import { useImagen } from './imagenes';
+import { useImagen, useVideo } from './imagenes';
 import type { Punto, useVisor } from './useVisor';
 
 /**
@@ -17,7 +17,7 @@ interface Props {
 }
 
 export function Escenario({ a, medir, v, stage, nat, setNat, onAbrirDoc }: Props) {
-  const url = useImagen(a?.es_imagen ? a.id : null);
+  const url = useImagen(a?.es_imagen ? a.id : null), video = useVideo(a?.video ? a.id : null);
   const vr = useRef(v); vr.current = v;
   const [medidas, setMedidas] = useState<[Punto, Punto][]>([]), [p0, setP0] = useState<Punto | null>(null);
   const [aviso, setAviso] = useState('');
@@ -37,7 +37,7 @@ export function Escenario({ a, medir, v, stage, nat, setNat, onAbrirDoc }: Props
     const ptr = new Map<number, Punto>(); let arr: { x: number; y: number; id: number } | null = null, pin: { d: number; z: number } | null = null;
     const local = (e: PointerEvent | WheelEvent | MouseEvent) => { const r = st.getBoundingClientRect(); return { x: e.clientX - r.left, y: e.clientY - r.top }; };
     const abajo = (e: PointerEvent) => {
-      if (!nat.w || e.button > 0) return;
+      if (!nat.w || e.button > 0 || (e.target as Element).tagName === 'VIDEO') return; // los controles del clip son del video
       ptr.set(e.pointerId, local(e));
       if (ptr.size === 2) { const [x, y] = [...ptr.values()] as [Punto, Punto]; pin = { d: Math.hypot(x.x - y.x, x.y - y.y) || 1, z: V().e.zoom }; arr = null; }
       else if (!medir) { arr = { x: e.clientX - V().e.tx, y: e.clientY - V().e.ty, id: e.pointerId }; st.classList.add('cursor-grabbing'); }
@@ -50,8 +50,8 @@ export function Escenario({ a, medir, v, stage, nat, setNat, onAbrirDoc }: Props
       if (arr && e.pointerId === arr.id) V().mover(e.clientX - arr.x, e.clientY - arr.y);
     };
     const suelta = (e: PointerEvent) => { ptr.delete(e.pointerId); if (ptr.size < 2) pin = null; if (!ptr.size) { arr = null; st.classList.remove('cursor-grabbing'); } };
-    const rueda = (e: WheelEvent) => { if (!nat.w) return; e.preventDefault(); const paso = e.deltaMode === 1 ? e.deltaY * 16 : e.deltaY; V().zoomA(V().e.zoom * Math.exp(-paso * (e.ctrlKey ? 0.01 : 0.0018)), local(e)); };
-    const doble = (e: MouseEvent) => { if (!nat.w || medir) return; if (V().ajustada) V().zoomA(2.5, local(e)); else V().ajustar(); };
+    const rueda = (e: WheelEvent) => { if (!nat.w || (e.target as Element).tagName === 'VIDEO') return; e.preventDefault(); const paso = e.deltaMode === 1 ? e.deltaY * 16 : e.deltaY; V().zoomA(V().e.zoom * Math.exp(-paso * (e.ctrlKey ? 0.01 : 0.0018)), local(e)); };
+    const doble = (e: MouseEvent) => { if (!nat.w || medir || (e.target as Element).tagName === 'VIDEO') return; if (V().ajustada) V().zoomA(2.5, local(e)); else V().ajustar(); };
     st.addEventListener('pointerdown', abajo); st.addEventListener('pointermove', mueve); st.addEventListener('pointerup', suelta); st.addEventListener('pointercancel', suelta);
     st.addEventListener('wheel', rueda, { passive: false }); st.addEventListener('dblclick', doble);
     return () => { st.removeEventListener('pointerdown', abajo); st.removeEventListener('pointermove', mueve); st.removeEventListener('pointerup', suelta);
@@ -73,6 +73,8 @@ export function Escenario({ a, medir, v, stage, nat, setNat, onAbrirDoc }: Props
         onLoad={(ev) => setNat({ w: ev.currentTarget.naturalWidth, h: ev.currentTarget.naturalHeight })}
         style={nat.w ? { width: nat.w, height: nat.h, transform: `translate(${v.e.tx}px, ${v.e.ty}px) scale(${s})`,
           filter: `brightness(${v.e.bri}%) contrast(${v.e.con}%)${v.e.inv ? ' invert(100%)' : ''}` } : { opacity: 0 }} />}
+      {/* pacs-d3b: el clip del ecógrafo se reproduce encima de su primer cuadro (sin medir ni zoom: es el video tal cual) */}
+      {a?.video && video && video !== 'error' && <video className="absolute inset-0 size-full bg-visor-escena object-contain" src={video} controls loop muted autoPlay playsInline aria-label={`Clip ${a.nombre}`} />}
       {a?.es_imagen && !url && <span className={aviso0} aria-busy="true"><Spinner className="size-8" /></span>}
       {a && (!a.es_imagen || url === 'error') && <div className={aviso0}><Icono n={a.es_imagen ? 'image-off' : 'file-text'} />
         <b className="text-visor-texto">{a.es_imagen ? 'No se pudo cargar la imagen' : a.nombre}</b>

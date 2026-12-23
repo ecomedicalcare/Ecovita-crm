@@ -100,3 +100,16 @@ export const esperaReintento = (intentos) => Math.min(30 * 60_000, 30_000 * 2 **
 
 /** Si la respuesta de Ecognia es definitiva (no se reintenta): unida, sin asignar, repetida o un 4xx de datos. */
 export const definitiva = (status) => status < 500 && status !== 401 && status !== 429 && status !== 408;
+
+/** pacs-d3b: cuadros por segundo del clip (CineRate, RecommendedDisplayFrameRate o FrameTime en ms); 25 si no dice. */
+export function fpsDe(tags) {
+  const n = (v) => Number.parseFloat(texto(v));
+  const f = n(tags.CineRate) || n(tags.RecommendedDisplayFrameRate) || (n(tags.FrameTime) ? 1000 / n(tags.FrameTime) : 0) || 25;
+  return Math.min(60, Math.max(1, Math.round(f)));
+}
+/** Cuántos cuadros se ponen en el MP4: todos hasta 900 (unos 30 s a 30 cps); los clips más largos se recortan. */
+export const MAX_CUADROS = 900;
+export const cuadrosDe = (tags) => Math.min(MAX_CUADROS, entero(tags.NumberOfFrames) ?? 1);
+/** Argumentos de ffmpeg: PNG por la entrada estándar → MP4 H.264 que abre cualquier navegador. */
+export const argsFfmpeg = (fps, salida) => ['-hide_banner', '-loglevel', 'error', '-y', '-f', 'image2pipe', '-framerate', String(fps), '-i', '-',
+  '-vf', 'scale=trunc(iw/2)*2:trunc(ih/2)*2', '-c:v', 'libx264', '-preset', 'veryfast', '-crf', '18', '-pix_fmt', 'yuv420p', '-movflags', '+faststart', salida];

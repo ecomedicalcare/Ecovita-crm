@@ -13,7 +13,8 @@ Equipo ──DICOM 4242──▶ Orthanc (guarda el original) ──▶ puente.m
   técnico elige al paciente y entran solos su ID de Ecognia, nombre, nacimiento, sexo y el número del estudio.
 - **Imágenes:** cuando un estudio lleva 60 s sin imágenes nuevas («estable»), manda cada imagen a Ecognia en PNG sin
   pérdida con sus datos DICOM. Ecognia la une al estudio solo si coinciden el número del estudio **y** el ID del
-  paciente; si no, queda en «Imágenes sin asignar». De un clip va su primer cuadro (el MP4 llega en pacs-d3).
+  paciente; si no, queda en «Imágenes sin asignar». Un clip va como su primer cuadro y además en **MP4** (H.264, hasta
+  900 cuadros), armado con ffmpeg dentro del puente; en el estudio se reproduce en el visor.
 - **Latido:** cada 60 s avisa a Ecognia que está en línea, cuántas imágenes tiene en cola y los errores.
 - Lo que falla se reintenta con espera creciente (30 s … 30 min) y no se pierde si se reinicia el mini PC.
 - **Solo conexiones de salida.** No se abre nada a internet. El original DICOM queda en el mini PC (D1).
@@ -49,7 +50,7 @@ activarlas. Si el equipo no tiene Worklist, se teclea el número del estudio en 
 - **Local AE Title:** el nombre del ecógrafo (por ejemplo `SONOE2`). Ese mismo se da de alta en Ecognia.
 - **Storage:** IP del mini PC, puerto 4242, AE `ECOGNIA`; botón **Echo** para probar. Envío «al terminar el examen»
   (*Send At End of Exam*) o «tras cada imagen»: los dos sirven, el puente espera 60 s sin imágenes nuevas.
-- **Compresión 2D: Ninguna** (sin pérdida). Los clips pueden ir en JPEG; de ellos llega el primer cuadro por ahora.
+- **Compresión 2D: Ninguna** (sin pérdida). Los clips pueden ir en JPEG: el puente los pasa a MP4.
 - **Worklist:** misma IP, puerto y AE. *Max. Result* en 50 o más. Si el equipo filtra por «hoy», el puente ya presenta
   con fecha de hoy lo pendiente de días anteriores.
 - **MPPS: apagado** (Orthanc no lo recibe y no hace falta). **Storage Commitment:** opcional; Orthanc lo acepta.

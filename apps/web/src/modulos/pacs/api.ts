@@ -48,7 +48,7 @@ export const estadisticas = () => api<EstadisticasPacs>(CLAVE_STATS, { cache: 'n
 export const buscarPacientes = (q: string) => api<{ resultados: PacienteBuscaPacs[] }>(`${B}pacientes?${qs({ q })}`).then((r) => r.resultados);
 export const pacientePorId = (id: number) => api<{ resultados: PacienteBuscaPacs[] }>(`${B}pacientes?id=${id}`).then((r) => r.resultados[0] ?? null);
 /** Imagen del estudio (siempre por la API, con sesión). `mini` = miniatura sin bitácora. */
-export const urlArchivo = (id: number, modo: 'mini' | 'ver' | 'descargar' = 'ver') => `${B}archivo?id=${id}&modo=${modo}`;
+export const urlArchivo = (id: number, modo: 'mini' | 'ver' | 'descargar' | 'video' = 'ver') => `${B}archivo?id=${id}&modo=${modo}`;
 export const urlCsv = (f: FiltrosPacs, ids: number[] = []) => `${B}csv?${ids.length ? qs({ ids: ids.join(',') }) : qs({ ...fq(f), vista: '' })}`;
 
 export async function enviar<T = { ok: boolean; msg?: string }>(accion: string, datos: Record<string, unknown>): Promise<T> {

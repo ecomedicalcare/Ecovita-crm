@@ -19,10 +19,10 @@ export const esCollage = (a: R) => s(a.nombre_archivo).startsWith('collage_') ||
 export async function archivosDe(estudioId: number): Promise<ArchivoPacs[]> {
   const f = await sel<R>(`SELECT id::int, coalesce(nombre_original, nombre_archivo, 'archivo') AS nombre, coalesce(tipo_mime, '') AS mime, nombre_archivo, coalesce(anotacion, '') AS anotacion,
       coalesce(tamano_bytes, 0)::int AS bytes, ancho_px::int AS ancho, alto_px::int AS alto, coalesce(es_clave, false) AS clave, coalesce(orden, 0)::int AS orden,
-      (SELECT eq.nombre FROM pacs.equipos eq WHERE eq.id = pacs.archivos.equipo_id) AS equipo
+      (SELECT eq.nombre FROM pacs.equipos eq WHERE eq.id = pacs.archivos.equipo_id) AS equipo, video_ruta IS NOT NULL AS video
     FROM pacs.archivos WHERE estudio_id = :e AND deleted_at IS NULL ORDER BY orden, id`, { e: estudioId });
   return f.map((a) => ({ id: Number(a.id), nombre: s(a.nombre), mime: s(a.mime), es_imagen: s(a.mime).startsWith('image/'), es_collage: esCollage(a),
-    bytes: Number(a.bytes) || 0, ancho: nOrNull(a.ancho), alto: nOrNull(a.alto), clave: !!a.clave, anotacion: esCollage(a) ? '' : s(a.anotacion), orden: Number(a.orden) || 0, equipo: (a.equipo as string) ?? null }));
+    bytes: Number(a.bytes) || 0, ancho: nOrNull(a.ancho), alto: nOrNull(a.alto), clave: !!a.clave, anotacion: esCollage(a) ? '' : s(a.anotacion), orden: Number(a.orden) || 0, equipo: (a.equipo as string) ?? null, video: !!a.video }));
 }
 
 export async function estudio(estudioId: unknown): Promise<EstudioPacs> {

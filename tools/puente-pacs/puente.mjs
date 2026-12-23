@@ -7,11 +7,12 @@
 //   3. Latido: cada 60 s manda versión, cola y errores a /api/pacs/puente/estado.
 // Lo que falla se reintenta con espera creciente; el estado sobrevive a un reinicio (CARPETA_ESTADO/estado.json).
 // Nunca guarda datos de pacientes fuera de Orthanc: el estado solo lleva ids de Orthanc y números de estudio.
-import { mkdir, readFile, rename, writeFile } from 'node:fs/promises';
+import { spawn } from 'node:child_process';
+import { mkdir, readFile, rename, rm, writeFile } from 'node:fs/promises';
 import path from 'node:path';
-import { datosDeInstancia, definitiva, diferenciaLista, esImagen, esperaReintento, hoyDicom, huella, paraHoy, tagsLista } from './logica.mjs';
+import { argsFfmpeg, cuadrosDe, datosDeInstancia, definitiva, diferenciaLista, esCine, esImagen, fpsDe, esperaReintento, hoyDicom, huella, paraHoy, tagsLista } from './logica.mjs';
 
-const VERSION = 'pacs-d3';
+const VERSION = 'pacs-d3b';
 const env = (k, d = '') => (process.env[k] ?? d).trim();
 const CFG = {
   ecognia: env('ECOGNIA_URL').replace(/\/+$/, ''), clave: env('PUENTE_CLAVE'),
@@ -99,6 +100,29 @@ async function png(id) {
   return Buffer.from(await r2.arrayBuffer());
 }
 
+/**
+ * pacs-d3b (D5): el clip en MP4. Pide a Orthanc cada cuadro en PNG y se los pasa a ffmpeg. Si ffmpeg no está o falla,
+ * se manda solo el primer cuadro (como en pacs-d2) y se anota el error.
+ */
+async function mp4(id, tags) {
+  const salida = path.join(CFG.carpeta, `clip-${id}.mp4`);
+  try {
+    const ff = spawn('ffmpeg', argsFfmpeg(fpsDe(tags), salida), { stdio: ['pipe', 'ignore', 'pipe'] });
+    let err = '';
+    ff.stderr.on('data', (d) => { err += d; });
+    const fin = new Promise((ok, mal) => { ff.on('error', mal); ff.on('close', (c) => (c === 0 ? ok() : mal(new Error(`ffmpeg: ${err.slice(0, 200) || c}`)))); });
+    for (let n = 0; n < cuadrosDe(tags); n++) {
+      const r = await orthanc(`/instances/${id}/frames/${n}/rendered`, { headers: { Accept: 'image/png' } });
+      if (!r.ok) break;
+      if (!ff.stdin.write(Buffer.from(await r.arrayBuffer()))) await new Promise((ok) => ff.stdin.once('drain', ok));
+    }
+    ff.stdin.end();
+    await fin;
+    return await readFile(salida);
+  } catch (e) { anotar(`Clip ${id} sin video: ${e.message}`); return null; }
+  finally { await rm(salida, { force: true }); }
+}
+
 /** 2b. Manda a Ecognia lo que está en cola y le toca. */
 async function procesarCola() {
   const ahora = Date.now(), siguen = [];
@@ -111,6 +135,8 @@ async function procesarCola() {
       const fd = new FormData();
       fd.append('imagen', new Blob([await png(x.id)], { type: 'image/png' }), 'imagen.png');
       fd.append('datos', JSON.stringify(datosDeInstancia(tags, ae)));
+      const v = esCine(tags) ? await mp4(x.id, tags) : null;
+      if (v) fd.append('video', new Blob([v], { type: 'video/mp4' }), 'clip.mp4');
       const r = await ecognia('recibir', { method: 'POST', body: fd });
       if (definitiva(r.status)) { if (!r.ok) anotar(`Ecognia rechazó la imagen ${x.id}: HTTP ${r.status} ${(await r.text()).slice(0, 200)}`); continue; }
       throw new Error(`Ecognia respondió HTTP ${r.status}`);

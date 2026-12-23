@@ -13,7 +13,27 @@ export const urlLocal = (id: number) => {
   if (!u) { u = apiBlob(urlArchivo(id, 'mini')).then((b) => URL.createObjectURL(b)); u.catch(() => cache.delete(id)); cache.set(id, u); }
   return u;
 };
+/** pacs-d3b: el clip del ecógrafo en MP4, también como URL local (blob:, así se puede adelantar y retroceder). */
+const videos = new Map<number, Promise<string>>();
+export const urlVideo = (id: number) => {
+  let u = videos.get(id);
+  if (!u) { u = apiBlob(urlArchivo(id, 'video')).then((b) => URL.createObjectURL(b)); u.catch(() => videos.delete(id)); videos.set(id, u); }
+  return u;
+};
+export function useVideo(id: number | null): string | null | 'error' {
+  const [u, setU] = useState<string | null | 'error'>(null);
+  useEffect(() => {
+    if (!id) { setU(null); return; }
+    let vivo = true;
+    setU(null);
+    urlVideo(id).then((x) => vivo && setU(x), () => vivo && setU('error'));
+    return () => { vivo = false; };
+  }, [id]);
+  return u;
+}
 export function soltarImagenes() {
+  for (const u of videos.values()) void u.then((x) => URL.revokeObjectURL(x)).catch(() => undefined);
+  videos.clear();
   for (const u of cache.values()) void u.then((x) => URL.revokeObjectURL(x)).catch(() => undefined);
   cache.clear();
 }

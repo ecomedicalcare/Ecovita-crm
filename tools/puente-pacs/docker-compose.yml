@@ -17,18 +17,14 @@ services:
       - orthanc-datos:/var/lib/orthanc/db
 
   puente:
-    image: node:22-alpine
+    build: .                 # Dockerfile: Node 22 con ffmpeg (clips a MP4)
     restart: unless-stopped
     depends_on: [orthanc]
-    working_dir: /puente
-    command: ["node", "puente.mjs"]
     env_file: .env
     environment:
       ORTHANC_URL: http://orthanc:8042
       CARPETA_ESTADO: /estado
     volumes:
-      - ./puente.mjs:/puente/puente.mjs:ro
-      - ./logica.mjs:/puente/logica.mjs:ro
       - puente-estado:/estado
 
 volumes:
