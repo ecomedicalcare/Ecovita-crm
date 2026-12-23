@@ -59,9 +59,12 @@ describe('imagen de Orthanc → Ecognia', () => {
 const st = vi.hoisted(() => ({ sql: [] as string[], repetido: false, logs: [] as string[] }));
 vi.mock('@/lib/pg', () => ({
   sel: vi.fn(async () => []),
+  ej: vi.fn(async () => 1),
+  tx: vi.fn(async (fn: (c: unknown) => unknown) => fn({})),
   uno: vi.fn(async (sql: string) => { st.sql.push(sql); if (sql.includes('SELECT nombre FROM pacs.equipos')) return st.repetido ? { nombre: 'Rayos X' } : undefined; return { id: 3, nombre: 'Eco' }; }),
 }));
 vi.mock('@/lib/http', () => ({ HttpError: class extends Error { constructor(public status: number, m: string, public codigo?: string) { super(m); } } }));
+vi.mock('@/lib/archivos', () => ({ leerArchivo: vi.fn(), responderArchivo: vi.fn() }));
 vi.mock('../src/modulos/acceso/config', () => ({ cfgTexto: vi.fn(async () => '') }));
 vi.mock('../src/modulos/perfil/registro', () => ({ registrarLog: vi.fn(async (_u: number, a: string) => { st.logs.push(a); }) }));
 const { guardarEquipo } = await import('../src/modulos/pacs/puente/equipos');

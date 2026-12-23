@@ -1,4 +1,4 @@
-import type { AvisoCritico, ContactoCriticoPacs, GuardarAdenda, VersionPlantillaPacs, FrasePacs, GuardarFrasePacs, DatosPlantillasPacs, DatosInformePacs, FirmaMedicoEval, GuardarInformePacs, RespGuardarInformePacs, ActividadPacs, EstadisticasPacs, EstudioPacs, FiltrosPacs, LineaPacs, OpcionesPacs, PacienteBuscaPacs, PaginaPacs, PulsoPacs } from '@ecovita/shared';
+import type { DatosSinAsignar, AvisoCritico, ContactoCriticoPacs, GuardarAdenda, VersionPlantillaPacs, FrasePacs, GuardarFrasePacs, DatosPlantillasPacs, DatosInformePacs, FirmaMedicoEval, GuardarInformePacs, RespGuardarInformePacs, ActividadPacs, EstadisticasPacs, EstudioPacs, FiltrosPacs, LineaPacs, OpcionesPacs, PacienteBuscaPacs, PaginaPacs, PulsoPacs } from '@ecovita/shared';
 import { api } from '@/lib/api';
 import { invalidar } from '@/lib/consulta';
 
@@ -61,7 +61,15 @@ export const contactoCritico = (id: number) => api<ContactoCriticoPacs>(`${B}cri
 export const avisarCritico = async (d: AvisoCritico) => { const r = await enviar<{ ok: boolean; msg: string }>('critico_avisar', d); invalidar('/api/marco'); return r; };
 export const correoCritico = (estudio_id: number, medico_id: number) => enviar<{ ok: boolean; msg: string }>('critico_correo', { estudio_id, medico_id });
 export const firmarAdenda = (d: GuardarAdenda) => enviar<{ ok: boolean; msg: string; id: number }>('adenda', d);
-export const refrescar = () => { for (const k of ['lista', 'pulso', 'historia', 'estudio', 'actividad', 'estadisticas', 'informe', 'plantillas', 'frases', 'critico_contacto']) invalidar(`${B}${k}`); };
+// pacs-d3 · Imágenes sin asignar y confirmar el paciente
+export const CLAVE_SIN_ASIGNAR = `${B}sin_asignar`;
+export const sinAsignar = () => api<DatosSinAsignar>(CLAVE_SIN_ASIGNAR, { cache: 'no-store' });
+export const urlSinAsignar = (id: number) => `${B}sin_asignar_archivo?id=${id}`;
+export const estudiosParaAsignar = (q: string) => api<{ estudios: { id: number; numero: string; paciente: string; tipo: string; fecha: string }[] }>(`${B}sin_asignar_estudios?${qs({ q })}`).then((r) => r.estudios);
+export const asignarImagenes = (clave: string, estudio_id: number) => enviar<{ ok: boolean; msg: string }>('sin_asignar_asignar', { clave, estudio_id });
+export const descartarImagenes = (clave: string, motivo: string) => enviar<{ ok: boolean; msg: string }>('sin_asignar_descartar', { clave, motivo });
+export const confirmarPaciente = (estudio_id: number) => enviar<{ ok: boolean; msg: string }>('confirmar_paciente', { estudio_id });
+export const refrescar = () => { for (const k of ['lista', 'pulso', 'historia', 'estudio', 'actividad', 'estadisticas', 'informe', 'plantillas', 'frases', 'critico_contacto', 'sin_asignar']) invalidar(`${B}${k}`); };
 
 /**
  * Rutas de Ecognia y lo que todavía vive en el CRM mientras se migran las rondas siguientes:
@@ -70,7 +78,7 @@ export const refrescar = () => { for (const k of ['lista', 'pulso', 'historia', 
 export const rutas = {
   lista: '/pacs', nuevo: (pid?: number) => `/pacs/nuevo${pid ? `?paciente_id=${pid}` : ''}`,
   ver: (id: number, cmp?: number) => `/pacs/${id}${cmp ? `?cmp=${cmp}` : ''}`, informe: (id: number) => `/pacs/${id}/informe`, mapa: (id: number) => `/pacs/${id}/mapa`,
-  plantillas: '/pacs/plantillas', frases: '/pacs/plantillas/frases', plantillasDe: (m: string) => `/pacs/plantillas?modalidad=${encodeURIComponent(m)}`,
+  sinAsignar: '/pacs/sin-asignar', plantillas: '/pacs/plantillas', frases: '/pacs/plantillas/frases', plantillasDe: (m: string) => `/pacs/plantillas?modalidad=${encodeURIComponent(m)}`,
   plantilla: (id: number | 'nueva', o: { modalidad?: string; tipo?: string; dup?: number } = {}) => `/pacs/plantillas/${id}${id === 'nueva' ? `?${qs(o)}` : ''}`,
 };
 export const abrir = (url: string) => void window.open(url, '_blank', 'noopener');

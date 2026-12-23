@@ -5,6 +5,7 @@ import { Insignia } from '@/components/ecognia/Insignias';
 import { api } from '@/lib/api';
 import { invalidar, useConsulta } from '@/lib/consulta';
 import { Fila, Tarjeta } from '../empresa/piezas';
+import { ModalCodigo } from './PacsPuenteCodigo';
 
 /**
  * pacs-d1 (N2, Carlos 22-dic-2026): Configuración › PACS › Puente. Crea la clave con la que el puente de la clínica
@@ -71,22 +72,24 @@ function ModalNuevo({ abierto, onCerrar }: { abierto: boolean; onCerrar: () => v
 
 export function PacsPuente() {
   const { datos, error } = useConsulta<DatosPuentes>(URL_PUENTES, () => api<DatosPuentes>(URL_PUENTES), { cadaMs: 60_000 });
-  const [nuevo, setNuevo] = useState(false);
+  const [nuevo, setNuevo] = useState(false), [codigo, setCodigo] = useState(false);
   return (
     <Tarjeta id="cfgPxPuente" icono="server-cog" tinte="blue" titulo="Puente con los equipos"
       desc="El mini PC de la clínica que recibe las imágenes del ecógrafo y de los demás equipos y las manda solas al estudio del paciente">
       <div className="grid gap-6">
         <div className="grid gap-2">
         {error && <p className="m-0 text-sm text-destructive">No se pudo leer el puente: {error}</p>}
-        {datos && !datos.puentes.length && <p className="m-0 text-sm text-muted-foreground">Todavía no hay ningún puente. Crea su clave cuando el mini PC esté instalado.</p>}
+        {datos && !datos.puentes.length && <p className="m-0 text-sm text-muted-foreground">Todavía no hay ningún puente. Al instalar el mini PC, vincúlalo con un código.</p>}
         {datos?.puentes.map((p) => <FilaPuente key={p.id} p={p} />)}
         </div>
         <div className="grid gap-2">
-        {datos && <p className="flex flex-wrap items-center gap-2 text-sm text-muted-foreground"><Icono n="inbox" /> {nf(datos.sin_asignar)} {datos.sin_asignar === 1 ? 'imagen' : 'imágenes'} sin asignar · {nf(datos.equipos)} equipo{datos.equipos === 1 ? '' : 's'} dado{datos.equipos === 1 ? '' : 's'} de alta</p>}
-        <div><Boton variante="soft" icono="plus" onClick={() => setNuevo(true)}>Crear clave del puente</Boton></div>
+        {datos && <p className="flex flex-wrap items-center gap-2 text-sm text-muted-foreground"><Icono n="inbox" /> <a className="text-primary underline-offset-4 hover:underline" href="/pacs/sin-asignar">{nf(datos.sin_asignar)} {datos.sin_asignar === 1 ? 'imagen' : 'imágenes'} sin asignar</a> · {nf(datos.equipos)} equipo{datos.equipos === 1 ? '' : 's'} dado{datos.equipos === 1 ? '' : 's'} de alta</p>}
+        <div className="flex flex-wrap gap-2"><Boton variante="soft" icono="link" onClick={() => setCodigo(true)}>Vincular con código</Boton>
+          <Boton variante="ghost" icono="key-round" onClick={() => setNuevo(true)}>Crear clave a mano</Boton></div>
         </div>
       </div>
       <ModalNuevo abierto={nuevo} onCerrar={() => setNuevo(false)} />
+      <ModalCodigo abierto={codigo} onCerrar={() => setCodigo(false)} />
     </Tarjeta>
   );
 }

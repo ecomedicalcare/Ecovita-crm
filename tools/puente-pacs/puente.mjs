@@ -11,7 +11,7 @@ import { mkdir, readFile, rename, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import { datosDeInstancia, definitiva, diferenciaLista, esImagen, esperaReintento, hoyDicom, huella, paraHoy, tagsLista } from './logica.mjs';
 
-const VERSION = 'pacs-d2';
+const VERSION = 'pacs-d3';
 const env = (k, d = '') => (process.env[k] ?? d).trim();
 const CFG = {
   ecognia: env('ECOGNIA_URL').replace(/\/+$/, ''), clave: env('PUENTE_CLAVE'),
@@ -19,7 +19,7 @@ const CFG = {
   orthancAuth: env('ORTHANC_USUARIO') ? `Basic ${Buffer.from(`${env('ORTHANC_USUARIO')}:${env('ORTHANC_CLAVE')}`).toString('base64')}` : '',
   carpeta: env('CARPETA_ESTADO', './estado-puente'), listaSeg: Number(env('LISTA_SEG', '15')) || 15, cambiosSeg: Number(env('CAMBIOS_SEG', '10')) || 10,
 };
-if (!CFG.ecognia || !CFG.clave) { console.error('Faltan ECOGNIA_URL y PUENTE_CLAVE (ver ejemplo.env).'); process.exit(1); }
+if (!CFG.ecognia) { console.error('Falta ECOGNIA_URL (ver ejemplo.env).'); process.exit(1); }
 
 const ARCHIVO = path.join(CFG.carpeta, 'estado.json');
 let estado = { seq: 0, listas: {}, cola: [] };
@@ -29,6 +29,25 @@ const anotar = (m) => { const t = `${new Date().toISOString()} ${m}`; console.er
 async function cargar() {
   await mkdir(CFG.carpeta, { recursive: true });
   try { estado = { ...estado, ...JSON.parse(await readFile(ARCHIVO, 'utf8')) }; } catch { /* primera vez */ }
+}
+
+/**
+ * pacs-d3: la clave del puente. Si no viene en PUENTE_CLAVE, se lee de CARPETA_ESTADO/clave.txt; si tampoco está, se
+ * canjea el código de 10 minutos (PUENTE_CODIGO, generado en Ecognia › Configuración › PACS) y se guarda ahí.
+ */
+async function obtenerClave() {
+  const archivo = path.join(CFG.carpeta, 'clave.txt');
+  if (CFG.clave) return;
+  try { CFG.clave = (await readFile(archivo, 'utf8')).trim(); if (CFG.clave) return; } catch { /* sin clave guardada */ }
+  const codigo = env('PUENTE_CODIGO');
+  if (!codigo) { console.error('Falta el código de vinculación (PUENTE_CODIGO) o la clave (PUENTE_CLAVE): ver ejemplo.env.'); process.exit(1); }
+  const r = await fetch(`${CFG.ecognia}/api/pacs/puente/vincular`, { method: 'POST', headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ codigo, version: VERSION }), signal: AbortSignal.timeout(30_000) });
+  const j = await r.json().catch(() => ({}));
+  if (!r.ok || !j.clave) { console.error(`No se pudo vincular: ${j.error ?? j.mensaje ?? `HTTP ${r.status}`}. Genera otro código en Ecognia.`); process.exit(1); }
+  await writeFile(archivo, j.clave, { mode: 0o600 });
+  CFG.clave = j.clave;
+  console.log(`Puente vinculado como «${j.nombre}» (la clave vence el ${j.vence_el}).`);
 }
 async function guardar() {
   const tmp = `${ARCHIVO}.${Date.now()}.${Math.random().toString(36).slice(2)}.tmp`;
@@ -122,6 +141,7 @@ const cada = (seg, nombre, fn) => {
 };
 
 await cargar();
+await obtenerClave();
 console.log(`Puente PACS ${VERSION} → ${CFG.ecognia} · Orthanc ${CFG.orthanc}`);
 cada(CFG.listaSeg, 'Lista de trabajo', sincronizarLista);
 cada(CFG.cambiosSeg, 'Imágenes', async () => { await revisarCambios(); await procesarCola(); });

@@ -68,7 +68,9 @@ export interface LineaPacs {
   estudios: EstudioLineaPacs[]; vigenciaMeses: number;
 }
 
-export interface ArchivoPacs { id: number; nombre: string; mime: string; es_imagen: boolean; es_collage: boolean; bytes: number; ancho: number | null; alto: number | null; clave: boolean; anotacion: string; orden: number }
+export interface ArchivoPacs { id: number; nombre: string; mime: string; es_imagen: boolean; es_collage: boolean; bytes: number; ancho: number | null; alto: number | null; clave: boolean; anotacion: string; orden: number;
+  /** pacs-d3: nombre del equipo si la imagen llegó sola por el puente. */
+  equipo?: string | null }
 export interface EstudioPacs {
   id: number; numero: string; paciente_id: number; cita_id: number | null; modalidad: ModalidadPacs; tipo: string; region: string; lado: LadoPacs | null;
   indicacion: string; urgente: boolean; prioridad: PrioridadPacs; estado: EstadoPacs; equipo: string; observaciones: string; notas_tecnico: string;
@@ -84,6 +86,9 @@ export interface EstudioPacs {
   adendas?: import('./critico.js').AdendaPacs[];
   /** pl-pacs2: con qué empieza un collage nuevo (el diseño de la hoja de imágenes en uso; null: lo de siempre). */
   collage_inicio?: import('../documento-collage.js').CollageInicio | null;
+  /** pacs-d3 (Carlos: «Solo si no hay Worklist»): las imágenes se unieron por el número escrito en el ID del paciente;
+   *  hay que confirmar el paciente antes de firmar. Trae lo que el equipo escribió. */
+  confirmar_paciente?: { id_equipo: string; nombre_equipo: string } | null;
 }
 
 export interface ActividadPacs { tipo: string; fecha: string; detalle: string; version?: number; motivo?: string | null; destino?: string | null }

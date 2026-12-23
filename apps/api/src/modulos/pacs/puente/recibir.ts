@@ -1,4 +1,4 @@
-import { decidirUnion, numeroDicom, type DatosDicom, type MotivoSinAsignar } from '@ecovita/shared';
+import { decidirUnion, numeroDesdeIdEquipo, numeroDicom, type DatosDicom, type MotivoSinAsignar } from '@ecovita/shared';
 import { guardarArchivo } from '@/lib/archivos';
 import { ej, tx, uno } from '@/lib/pg';
 import type { Peticion } from '../../acceso/registro';
@@ -18,6 +18,8 @@ const MB25 = 25 * 1024 * 1024;
 export type ResultadoRecibir = { resultado: 'unida'; estudio: string; archivo_id: number } | { resultado: 'sin_asignar'; motivo: MotivoSinAsignar }
   | { resultado: 'repetida' };
 
+const ESTUDIO = `SELECT e.id::int, e.numero_estudio AS numero, e.paciente_id::int AS paciente_id, e.estado,
+  EXISTS (SELECT 1 FROM pacs.informes i WHERE i.estudio_id = e.id AND i.deleted_at IS NULL AND i.estado_informe = 'final') AS firmado FROM pacs.estudios e`;
 interface EstudioDb { id: number; numero: string; paciente_id: number | null; estado: string; firmado: boolean }
 
 export async function recibirImagen(pu: PuenteDb, d: DatosDicom, b: Buffer, p: Peticion): Promise<ResultadoRecibir> {
@@ -26,15 +28,20 @@ export async function recibirImagen(pu: PuenteDb, d: DatosDicom, b: Buffer, p: P
   const eq = d.estacion_ae ? await uno<{ id: number; nombre: string }>(`SELECT id::int, nombre FROM pacs.equipos
     WHERE upper(ae_title) = upper(:ae) AND activo AND deleted_at IS NULL`, { ae: d.estacion_ae.trim() }) : undefined;
   const num = numeroDicom(d.accession);
-  const e = num ? await uno<EstudioDb>(`SELECT e.id::int, e.numero_estudio AS numero, e.paciente_id::int AS paciente_id, e.estado,
-      EXISTS (SELECT 1 FROM pacs.informes i WHERE i.estudio_id = e.id AND i.deleted_at IS NULL AND i.estado_informe = 'final') AS firmado
-    FROM pacs.estudios e WHERE upper(e.numero_estudio) = :n AND e.deleted_at IS NULL ORDER BY e.id DESC LIMIT 1`, { n: num }) : undefined;
+  const e = num ? await uno<EstudioDb>(`${ESTUDIO} WHERE upper(e.numero_estudio) = :n AND e.deleted_at IS NULL ORDER BY e.id DESC LIMIT 1`, { n: num }) : undefined;
   const u = decidirUnion(d, !!eq, e ?? null);
   if (u.unir && e && eq) return unir(pu, eq, e, d, b, p);
+  // pacs-d3 (Carlos: «Solo si no hay Worklist»): sin número, pero con el número escrito en el ID del paciente → se une
+  // a ese estudio si está abierto, y queda «Confirmar paciente» (no se firma hasta confirmarlo)
+  if (eq && !u.unir && u.motivo === 'sin_numero') {
+    const otro = numeroDesdeIdEquipo(d.paciente_id, d.modalidad, new Date(Date.now() - 4 * 3600_000).toISOString().slice(0, 4));
+    const e2 = otro ? await uno<EstudioDb>(`${ESTUDIO} WHERE upper(e.numero_estudio) = :n AND e.deleted_at IS NULL ORDER BY e.id DESC LIMIT 1`, { n: otro }) : undefined;
+    if (e2 && !e2.firmado && (e2.estado === 'solicitado' || e2.estado === 'en_proceso')) return unir(pu, eq, e2, d, b, p, true);
+  }
   return aBandeja(pu, eq?.id ?? null, e?.id ?? null, u.unir ? 'estudio_no_existe' : u.motivo, d, b, p);
 }
 
-async function unir(pu: PuenteDb, eq: { id: number; nombre: string }, e: EstudioDb, d: DatosDicom, b: Buffer, p: Peticion): Promise<ResultadoRecibir> {
+async function unir(pu: PuenteDb, eq: { id: number; nombre: string }, e: EstudioDb, d: DatosDicom, b: Buffer, p: Peticion, confirmar = false): Promise<ResultadoRecibir> {
   const g = await guardarArchivo(`pacs/${e.id}`, b, { maxBytes: MB25, aceptar: ['png', 'jpg'] });
   const m = medidas(b), nombre = `${eq.nombre} · serie ${d.numero_serie ?? 1} · ${d.numero_instancia ?? 1}.${g.ext}`.replace(/[\\/<>:"|?*]/g, '_').slice(0, 160);
   const r = await tx(async (c) => {
@@ -53,13 +60,16 @@ async function unir(pu: PuenteDb, eq: { id: number; nombre: string }, e: Estudio
     await ej(`UPDATE pacs.estudios SET total_imagenes = (SELECT count(*) FROM pacs.archivos x WHERE x.estudio_id = :e AND x.deleted_at IS NULL),
         origen = 'equipo', equipo_id = coalesce(equipo_id, :eq), study_instance_uid = coalesce(study_instance_uid, :st),
         estado = CASE WHEN estado = 'solicitado' THEN 'en_proceso' ELSE estado END,
-        fecha_realizacion = coalesce(fecha_realizacion, now()), equipo_utilizado = coalesce(nullif(equipo_utilizado, ''), :en) WHERE id = :e`,
-    { e: e.id, eq: eq.id, st: d.study_uid ?? null, en: eq.nombre }, c);
+        fecha_realizacion = coalesce(fecha_realizacion, now()), equipo_utilizado = coalesce(nullif(equipo_utilizado, ''), :en),
+        confirmar_paciente = confirmar_paciente OR (:cf AND paciente_confirmado_en IS NULL),
+        confirmar_id_equipo = CASE WHEN :cf THEN :pid ELSE confirmar_id_equipo END, confirmar_nombre_equipo = CASE WHEN :cf THEN :pn ELSE confirmar_nombre_equipo END
+      WHERE id = :e`,
+    { e: e.id, eq: eq.id, st: d.study_uid ?? null, en: eq.nombre, cf: confirmar, pid: d.paciente_id || null, pn: d.paciente_nombre || null }, c);
     return a;
   });
   if (r === null) return aBandeja(pu, eq.id, e.id, 'firmado', d, b, p);
   if (r.id === 0) return { resultado: 'repetida' }; // la misma imagen llegó dos veces a la vez
-  await registrarLog(0, 'pacs_puente_imagen', 'pacs', `Llegó una imagen del equipo «${eq.nombre}» a ${e.numero} (puente «${pu.nombre}»)`, p, { referencia: e.id });
+  await registrarLog(0, 'pacs_puente_imagen', 'pacs', `Llegó una imagen del equipo «${eq.nombre}» a ${e.numero}${confirmar ? ` por el número escrito en el ID del paciente («${d.paciente_id}»), falta confirmar el paciente` : ''} (puente «${pu.nombre}»)`, p, { referencia: e.id });
   return { resultado: 'unida', estudio: e.numero, archivo_id: r.id };
 }
 

@@ -129,7 +129,7 @@ internet de la clínica (para clips pesados).
 | **pacs-d0** | Inventario de equipos y conformidad DICOM; decisiones D1–D8; compra del mini PC |
 | **pacs-d1** ✅ (22-dic) | Migración 143, clave del puente (tarjeta en Configuración › PACS), API `lista-trabajo` / `recibir` / `estado`, unión por número + ID, idempotencia, bandeja (tabla); pruebas y `tools/puente-pacs/simular-envio.mjs`. Ficha `docs/modulos/pacs.md` §«Puente con los equipos» |
 | **pacs-d2** ✅ (22-dic) | Puente genérico para cualquier equipo DICOM: `tools/puente-pacs/` (Orthanc + Worklists en Docker, `puente.mjs`, `instalar.ps1`, `LEEME.md`), alta de equipos en Configuración › PACS › «Equipos de imágenes» (con los AE Title sin alta), migración 144. Carlos: «debería tener una configuración para que cualquier equipo pueda conectarse»; hoy SonoScape E2, a futuro GE o SonoScape P40 Elite |
-| **pacs-d3** | Pantallas: Equipos, estado del puente, bandeja, «Llegó del equipo» en el estudio, clips en el visor |
+| **pacs-d3** ✅ (22-dic) | Bandeja «Imágenes sin asignar» por estudio (asignar a estudio, descartar), reproceso al dar de alta un equipo, «Llegaron del equipo» en el estudio, sin número: unir por el número escrito en el ID del paciente con «Confirmar paciente» antes de firmar (Carlos: «Solo si no hay Worklist»), vincular el mini PC con código de 10 minutos. Migración 145. Clips MP4 pasan a pacs-d3b |
 | **pacs-d4** | Piloto con el ecógrafo en la clínica (una semana, con la subida manual como respaldo) |
 | **pacs-d5** | Resto de equipos; capturadora para los que no tienen DICOM |
 | **pacs-d6** | (Con D1-B) Orthanc en la nube y visor OHIF; medidas del ecógrafo (DICOM SR) al informe |

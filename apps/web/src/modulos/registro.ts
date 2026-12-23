@@ -126,6 +126,7 @@ export const MODULOS: Modulo[] = [
     Pagina: cargar(() => import('./certificados/PaginaCertificados'), 'default'),
   },
   ...([['/pacs/nuevo', 'puede_crear_pacs', () => import('./pacs/nuevo/PaginaNuevo')], ['/pacs/plantillas', 'puede_editar_pacs', () => import('./pacs/plantillas/PaginaPlantillas')],
+    ['/pacs/sin-asignar', 'puede_editar_pacs', () => import('./pacs/sin-asignar/PaginaSinAsignar')],
     ['/pacs/plantillas/frases', 'puede_editar_pacs', () => import('./pacs/plantillas/frases/PaginaFrases')],
     ['/pacs/plantillas/:pid', 'puede_editar_pacs', () => import('./pacs/plantillas/editor/PaginaEditorPlantilla')], ['/pacs/:id/informe', 'puede_ver_pacs', () => import('./pacs/informe/PaginaInforme')],
     ['/pacs/:id/mapa', 'puede_ver_pacs', () => import('./pacs/mapa/PaginaMapa')],

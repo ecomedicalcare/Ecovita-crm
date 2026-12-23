@@ -769,6 +769,28 @@ puerto 4242, AE `ECOGNIA`, para Storage y Worklist) y en Ecognia se da de alta s
 - **Sigue:** pacs-d3 (bandeja «Imágenes sin asignar» con asignar a mano y reprocesar al dar de alta, «Llegó del equipo»,
   clips MP4) y pacs-d4 (piloto con el E2).
 
+## Bandeja, imágenes del equipo y vinculación · pacs-d3 (Carlos, 22-dic-2026)
+
+Con el ejemplo de otro sistema que Carlos mostró (bandeja por estudio, código de vinculación, «Imágenes del sonógrafo»).
+
+- **PACS › ⋯ › «Imágenes sin asignar»** (`/pacs/sin-asignar`, `puede_editar_pacs`): lo que no se unió solo, agrupado por
+  estudio del equipo (StudyInstanceUID) con nombre e ID del equipo, número, fecha, modalidad, equipo, motivo, miniaturas
+  (archivo privado por la API) y el estudio propuesto. **Asignar a estudio** (busca abiertos por número, paciente o
+  cédula; nunca a uno firmado o cancelado; anota si el ID del equipo era otro) y **Descartar** con motivo (el archivo se
+  conserva). API `sin_asignar`, `sin_asignar_archivo`, `sin_asignar_estudios`, `sin_asignar_asignar`, `sin_asignar_descartar`.
+- **Al dar de alta o reactivar un equipo** se vuelven a probar sus imágenes «equipo desconocido» con la misma regla.
+- **Sin número (Carlos: «Solo si no hay Worklist»):** si el equipo no manda AccessionNumber pero el ID del paciente es
+  un número de estudio (completo, o sus dígitos con la modalidad y el año: `00003` → `ECO-2026-000003`) de un estudio
+  abierto, se une y el estudio queda **«Confirmar paciente»**: aviso en el estudio con lo que mandó el equipo, y el
+  informe no se firma hasta confirmar (409 `confirmar_paciente`). Acción `confirmar_paciente` (editar o informar), en la
+  bitácora. Migración **145**.
+- **En el estudio:** «Llegaron del equipo» (cuántas y de qué equipo) y una marca en las miniaturas que llegaron solas.
+- **Vincular con código:** Configuración › PACS › Puente › «Vincular con código» da un código de 8 caracteres que vale
+  10 minutos y una vez; el instalador lo pide y el puente (`PUENTE_CODIGO`) lo canjea en `POST /api/pacs/puente/vincular`
+  por su clave, que guarda en su volumen. «Crear clave a mano» sigue disponible.
+- **Pruebas:** `apps/api/test/pacs-d3-puente.test.ts`.
+- **Sigue:** clips MP4 (pacs-d3b) y el piloto con el E2 (pacs-d4).
+
 - **Configuración › PACS pasó a Tailwind** (Carlos, 22-dic-2026: «Pasarla a Tailwind ahora»): `Pacs.tsx`, `PacsFirma.tsx`
   (firma y sello, con la hoja de muestra en tokens `--color-papel-*` y `--color-sello-*` de `tokens-pacs.css`) y
   `PacsPartes.tsx`, sin `style={{}}` ni colores fijos. Las reglas `cfg-px-*` salieron de `pacs.css` (CSS 13 978 → 13 923
