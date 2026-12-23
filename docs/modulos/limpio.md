@@ -63,7 +63,7 @@ solo con la confirmación escrita de Carlos y después de su respaldo.
 
 ### 4b. Por confirmar con Carlos antes del 30-dic (lim-2)
 
-`tools/limpiar/tablas.mjs` clasifica las 188 tablas. Estos son los puntos que no salen directo de D1 y D2; el script usa
+`tools/limpiar/tablas.mjs` clasifica las 236 tablas (48 agregadas el 23-dic). Estos son los puntos que no salen directo de D1 y D2; el script usa
 el default de la derecha hasta que Carlos diga otra cosa:
 
 | | Tabla | Default propuesto |
@@ -77,6 +77,9 @@ el default de la derecha hasta que Carlos diga otra cosa:
 | V7 | Secuencias NCF, bloques del POS y numeración | **No se reinician**: un NCF nunca se repite ante la DGII |
 | V8 | Bitácora (`sistema.auditoria`) | **Se borra**; el vaciado queda como primer registro |
 | V9 | Fotos de pacientes subidas en Ecognia antes del corte | **Se borran** con la carpeta `pacientes/` (sigue D1c) |
+| V10 | Nómina, Honorarios y Ponche (23-dic) | **Se borran** las nóminas, recibos, liquidaciones, préstamos, declaraciones, marcas de ponche y honorarios calculados; **se quedan** empleados, turnos y su asignación, conceptos, relojes y dispositivos, ajustes del ponche y acuerdos y reglas de honorarios |
+| V11 | Equipos de PACS (23-dic) | **Se quedan** el puente, los equipos, las frases, las versiones de plantillas y «Lo que recuerdo» del asistente (no guarda pacientes); **se borran** la bandeja sin asignar, eventos, códigos de vinculación, medidas, mapas, adendas, críticos y mediciones de IA |
+| V12 | Documentos (23-dic) | **Se quedan** los diseños de hoja y las paletas; **se borran** las visitas del portal, los consentimientos de cita y los registros de validación del QR |
 
 ### 4c. El 30 de diciembre, paso a paso (lim-2)
 
@@ -89,6 +92,12 @@ el default de la derecha hasta que Carlos diga otra cosa:
    transacción: si algo falla, no cambia nada. Después borra las carpetas clínicas de la carpeta privada de archivos.
 5. Se encienden `ecognia_envios_automaticos` y se apaga el envío del sistema anterior.
 6. Siguiente ronda: se borran `/migracion`, las variables `DB_*` y `mysql2`.
+
+**Ensayo con 147 migraciones (23-dic):** con las 48 tablas nuevas sin clasificar, el script se negaba a correr. Ya
+clasificadas, en una base ficticia con dos pacientes, un seguro, una cita, un estudio, una imagen sin asignar, un puente,
+un equipo, un empleado y una nómina: sin respaldo o con otra base se niega; con las tres llaves vacía 141 tablas en una
+transacción, conserva pacientes, seguro, puente, equipo y empleado, borra cita, estudio, bandeja y nómina, y la cita
+siguiente vuelve a ser la 1. Si se agrega una migración con tablas nuevas antes del 30-dic, hay que clasificarlas.
 
 **Probado con datos ficticios (10-dic):** sin las tres llaves se niega. La primera corrida falló dentro de la transacción y
 no cambió nada; ahora vacía 109 tablas, conserva al paciente y su seguro (sin empresa ni foto), reinicia la numeración
