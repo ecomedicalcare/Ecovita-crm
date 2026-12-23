@@ -18,6 +18,7 @@ import { Firmante, nombreMedico } from './Firmante';
 import { Critico } from './Critico';
 import { Imagenes, Notas, Versiones, abrirVisor } from './Lateral';
 import { Barra } from './Barra';
+import { MedidasEquipo } from './MedidasEquipo';
 import { VistaPrevia } from './VistaPrevia';
 import { EnvioHost, abrirEnvio } from '../envio/host';
 import { AsistenteIa } from '../ia/AsistenteIa';
@@ -85,7 +86,7 @@ function Cuerpo({ e, d, op, recargar }: { e: EstudioPacs; d: DatosInformePacs; o
           {(!ro || s.critico) && <Critico activo={s.critico} texto={s.criticoTxt} onActivo={s.setCritico} onTexto={s.setCriticoTxt} bloqueado={ro} />}
           <Firmante medicos={op.medicos} valor={s.firmante} onCambiar={s.setFirmante} bloqueado={ro} />
         </div>
-        <aside className="grid min-w-0 gap-6"><Imagenes e={e} /><Notas e={e} /><Versiones lista={d.versiones} /></aside>
+        <aside className="grid min-w-0 gap-6"><Imagenes e={e} /><MedidasEquipo informes={e.medidas_equipo ?? []} editores={s.editores} alCambiar={s.marcar} soloLectura={ro} /><Notas e={e} /><Versiones lista={d.versiones} /></aside>
       </div>
       {(p.informar || firmado) && <Barra id={e.id} aviso={s.aviso} firmado={firmado} cancelado={s.cancelado} puedeReabrir={p.informar}
         guardar={() => void s.guardar(false).catch(() => null)} firmar={() => void s.firmar()} reabrir={() => void s.reabrir().then((ok) => ok && recargar())} previa={() => setPrev(true)} enviar={() => abrirEnvio(e.id, recargar)} puedeEnviar={p.informar} alFirmarEnviar={alFirmarEnviar} setAlFirmarEnviar={setAlFirmarEnviar} />}

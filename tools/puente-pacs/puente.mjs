@@ -10,9 +10,9 @@
 import { spawn } from 'node:child_process';
 import { mkdir, readFile, rename, rm, writeFile } from 'node:fs/promises';
 import path from 'node:path';
-import { argsFfmpeg, cuadrosDe, datosDeInstancia, definitiva, diferenciaLista, esCine, esImagen, fpsDe, esperaReintento, hoyDicom, huella, paraHoy, tagsLista } from './logica.mjs';
+import { argsFfmpeg, cuadrosDe, datosDeInstancia, definitiva, diferenciaLista, esCine, esImagen, esSR, fpsDe, medidasDeSR, esperaReintento, hoyDicom, huella, paraHoy, tagsLista } from './logica.mjs';
 
-const VERSION = 'pacs-d3b';
+const VERSION = 'pacs-d3c';
 const env = (k, d = '') => (process.env[k] ?? d).trim();
 const CFG = {
   ecognia: env('ECOGNIA_URL').replace(/\/+$/, ''), clave: env('PUENTE_CLAVE'),
@@ -130,8 +130,15 @@ async function procesarCola() {
     if (x.proximo > ahora) { siguen.push(x); continue; }
     try {
       const tags = await jsonDe(await orthanc(`/instances/${x.id}/simplified-tags`), 'Etiquetas de la imagen');
-      if (!esImagen(tags)) continue; // SR, presentaciones…: no son imágenes
       const ae = await orthanc(`/instances/${x.id}/metadata/RemoteAET`).then((r) => (r.ok ? r.text() : ''));
+      if (esSR(tags)) { // pacs-d3c: las medidas del equipo
+        const medidas = medidasDeSR(tags);
+        if (!medidas.length) continue;
+        const r = await ecognia('medidas', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ ...datosDeInstancia(tags, ae), medidas }) });
+        if (definitiva(r.status)) { if (!r.ok) anotar(`Ecognia rechazó las medidas ${x.id}: HTTP ${r.status} ${(await r.text()).slice(0, 200)}`); continue; }
+        throw new Error(`Ecognia respondió HTTP ${r.status}`);
+      }
+      if (!esImagen(tags)) continue; // presentaciones, PDF…: no son imágenes
       const fd = new FormData();
       fd.append('imagen', new Blob([await png(x.id)], { type: 'image/png' }), 'imagen.png');
       fd.append('datos', JSON.stringify(datosDeInstancia(tags, ae)));

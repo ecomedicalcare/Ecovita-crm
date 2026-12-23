@@ -113,3 +113,34 @@ export const cuadrosDe = (tags) => Math.min(MAX_CUADROS, entero(tags.NumberOfFra
 /** Argumentos de ffmpeg: PNG por la entrada estándar → MP4 H.264 que abre cualquier navegador. */
 export const argsFfmpeg = (fps, salida) => ['-hide_banner', '-loglevel', 'error', '-y', '-f', 'image2pipe', '-framerate', String(fps), '-i', '-',
   '-vf', 'scale=trunc(iw/2)*2:trunc(ih/2)*2', '-c:v', 'libx264', '-preset', 'veryfast', '-crf', '18', '-pix_fmt', 'yuv420p', '-movflags', '+faststart', salida];
+
+/** pacs-d3c: un DICOM SR (informe estructurado del equipo, con las medidas). */
+export const esSR = (tags) => texto(tags.Modality).toUpperCase() === 'SR' || texto(tags.SOPClassUID).startsWith('1.2.840.10008.5.1.4.1.1.88.');
+const primero = (v) => (Array.isArray(v) ? v[0] : v) ?? {};
+const DERIVADA = /^(mean|media|promedio|average)$/i;
+/**
+ * Las medidas de un SR (etiquetas simplificadas de Orthanc): cada nodo NUM del árbol ContentSequence con su nombre,
+ * código (LOINC), valor, unidad UCUM y el contenedor donde está (feto, lado…). Si una medida se repite en el mismo
+ * grupo queda la media que calcula el equipo o, si no hay, la última. Máximo 300.
+ */
+export function medidasDeSR(tags) {
+  const vistas = new Map();
+  const recorrer = (items, grupo) => {
+    for (const it of Array.isArray(items) ? items : []) {
+      const nombre = texto(primero(it.ConceptNameCodeSequence).CodeMeaning), tipo = texto(it.ValueType).toUpperCase();
+      if (tipo === 'CONTAINER') { recorrer(it.ContentSequence, nombre || grupo); continue; }
+      if (tipo === 'NUM') {
+        const mv = primero(it.MeasuredValueSequence), valor = Number.parseFloat(texto(mv.NumericValue));
+        if (nombre && Number.isFinite(valor)) {
+          const deriv = (Array.isArray(it.ContentSequence) ? it.ContentSequence : []).some((h) => DERIVADA.test(texto(primero(h.ConceptCodeSequence).CodeMeaning)));
+          const m = { nombre: nombre.slice(0, 120), codigo: texto(primero(it.ConceptNameCodeSequence).CodeValue).slice(0, 40), valor,
+            unidad: texto(primero(mv.MeasurementUnitsCodeSequence).CodeValue).slice(0, 24), grupo: (grupo || '').slice(0, 120) };
+          const k = `${m.grupo}|${m.nombre}`, antes = vistas.get(k);
+          if (!antes || !antes.deriv || deriv) vistas.set(k, { m, deriv });
+        }
+      }
+    }
+  };
+  recorrer(tags.ContentSequence, '');
+  return [...vistas.values()].map((x) => x.m).slice(0, 300);
+}

@@ -91,6 +91,8 @@ export interface EstudioPacs {
   /** pacs-d3 (Carlos: «Solo si no hay Worklist»): las imágenes se unieron por el número escrito en el ID del paciente;
    *  hay que confirmar el paciente antes de firmar. Trae lo que el equipo escribió. */
   confirmar_paciente?: { id_equipo: string; nombre_equipo: string } | null;
+  /** pacs-d3c: las medidas que mandó el ecógrafo (DICOM SR), del más viejo al más nuevo. */
+  medidas_equipo?: import('./medidas-equipo.js').InformeEquipo[];
 }
 
 export interface ActividadPacs { tipo: string; fecha: string; detalle: string; version?: number; motivo?: string | null; destino?: string | null }

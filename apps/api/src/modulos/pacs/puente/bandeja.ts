@@ -64,6 +64,8 @@ async function mover(clave: string, e: Destino, uid: number | null, where = ''):
     await ej(`UPDATE pacs.estudios SET total_imagenes = (SELECT count(*) FROM pacs.archivos x WHERE x.estudio_id = :e AND x.deleted_at IS NULL),
         origen = 'equipo', study_instance_uid = coalesce(study_instance_uid, (SELECT max(study_instance_uid) FROM pacs.sin_asignar WHERE asignada_estudio_id = :e)),
         estado = CASE WHEN estado = 'solicitado' THEN 'en_proceso' ELSE estado END, fecha_realizacion = coalesce(fecha_realizacion, now()) WHERE id = :e`, { e: e.id }, c);
+    // pacs-d3c: las medidas del equipo de ese mismo estudio DICOM se van con sus imágenes
+    await ej('UPDATE pacs.medidas_equipo SET estudio_id = :e WHERE estudio_id IS NULL AND deleted_at IS NULL AND study_instance_uid = :k', { e: e.id, k: clave }, c);
     return filas.length;
   });
 }

@@ -26,3 +26,4 @@ export * from './mapa-fistula.js';
 export * from './mapa-abdomen.js';
 export * from './puente.js';
 export * from './critico.js';
+export * from './medidas-equipo.js';
