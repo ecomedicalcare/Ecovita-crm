@@ -1,6 +1,7 @@
 import { AE_TITLE_RE, MODALIDADES_PACS, type DatosEquipos, type EquipoPacs } from '@ecovita/shared';
 import { uno, sel } from '@/lib/pg';
 import type { Peticion } from '../../acceso/registro';
+import { reprocesarEquipo } from './bandeja';
 import { err, exigir, id, log, puede, texto, type Entrada, type Quien } from '../comun';
 
 /**
@@ -43,7 +44,9 @@ export async function guardarEquipo(q: Quien, i: Entrada, p: Peticion) {
         VALUES (:n, :m, :ae, :ip, :l, :a, :u) RETURNING id::int`, v);
   if (!r) throw err('Ese equipo no existe.', 404, 'no_encontrado');
   await log(q, eid ? 'pacs_equipo_editar' : 'pacs_equipo_crear', `${eid ? 'Cambió' : 'Dio de alta'} el equipo PACS «${nombre}» (AE ${ae})`, p, r.id);
-  return { id: r.id, msg: eid ? `Equipo «${nombre}» guardado.` : `Equipo «${nombre}» dado de alta: sus imágenes ya entran solas al estudio.` };
+  const unidas = v.a ? await reprocesarEquipo(r.id, ae, p, q.uid) : 0;
+  const extra = unidas ? ` Entraron solas ${unidas} ${unidas === 1 ? 'imagen que esperaba' : 'imágenes que esperaban'}.` : '';
+  return { id: r.id, unidas, msg: (eid ? `Equipo «${nombre}» guardado.` : `Equipo «${nombre}» dado de alta: sus imágenes ya entran solas al estudio.`) + extra };
 }
 
 /** Quita un equipo (borrado suave): sus imágenes ya recibidas se quedan; las nuevas irán a la bandeja. */

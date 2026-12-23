@@ -23,6 +23,7 @@ import { Actividad, Datos } from './Lado';
 import { EnvioHost } from '../envio/host';
 import { CriticoEstudio } from './critico/Critico';
 import { Adendas } from './Adendas';
+import { DelEquipo } from './DelEquipo';
 
 /**
  * Ver estudio (/pacs/:id): migas, cabecera, flujo, visor con comparación (?cmp=), y debajo Referencia + Control del
@@ -48,6 +49,7 @@ export default function PaginaEstudio() {
       <Migas tramos={[{ t: 'PACS', a: api.rutas.lista, icono: 'monitor' }, { t: e.numero }]} />
       <Hero e={e} op={op} historia={() => setHist({ pid: e.paciente_id, estudioId: e.id, nombre: nombrePac(e.paciente) })} cambio={cambio} />
       <CriticoEstudio e={e} puede={p.editar || p.informar} cambio={cambio} />
+      <DelEquipo e={e} puede={p.editar || p.informar} cambio={cambio} />
       <Pasos e={e} puede={p.editar} cambio={cambio} />
       <div className="grid items-start gap-6 rejilla-estudio">
         <div className="grid min-w-0 gap-6">

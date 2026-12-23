@@ -229,6 +229,12 @@ tokens releídos) gasta mucho más que el trabajo nuevo. Reglas:
 > alta cada equipo por su AE Title. Migración **144**. Falta confirmar en el E2 que tenga Worklist (su ficha solo nombra
 > Storage). **Sigue pacs-d3** (bandeja, «Llegó del equipo», clips) y el piloto pacs-d4.
 
+> **pacs-d3 · Bandeja, imágenes del equipo y vinculación (22-dic).** «Imágenes sin asignar» por estudio (asignar,
+> descartar), reproceso al dar de alta un equipo, «Llegaron del equipo» en el estudio, unión por el número escrito en el
+> ID del paciente con «Confirmar paciente» antes de firmar (Carlos: «Solo si no hay Worklist»; su E2 sí tiene Worklist),
+> y vincular el mini PC con código de 10 minutos. Migración **145**. **Sigue** clips MP4 (pacs-d3b) y el piloto pacs-d4
+> con las fotos del menú DICOM del E2 que Carlos manda el 23-dic.
+
 > **twm-pacs-b · PACS parte B a Tailwind (21-dic, Carlos: «Aprobar lo recomendado»; #497).** Informe, editor,
 > nuevo estudio, plantillas, historia, IA, retención y collage en Tailwind + kit; 12 hojas borradas (CSS 14 625 →
 > 13 978). Barra fija común `comun/BarraAcciones.tsx`; subida a 280 ms y 8 px ícono-texto (pendientes de la parte A);

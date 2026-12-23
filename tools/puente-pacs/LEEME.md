@@ -20,9 +20,11 @@ Equipo ──DICOM 4242──▶ Orthanc (guarda el original) ──▶ puente.m
 
 ## Instalar (Windows)
 1. Instala **Docker Desktop** y déjalo encendido al iniciar Windows. Conecta el mini PC por cable, con IP fija y UPS.
-2. En Ecognia › Configuración › PACS › «Puente con los equipos», **Crear clave del puente** y cópiala.
+2. En Ecognia › Configuración › PACS › «Puente con los equipos», **Vincular con código**: sale un código de 8 letras que
+   vale 10 minutos y una sola vez.
 3. Copia esta carpeta al mini PC y ejecuta en PowerShell como administrador:
-   `powershell -ExecutionPolicy Bypass -File .\instalar.ps1`. Pide la dirección de Ecognia y la clave.
+   `powershell -ExecutionPolicy Bypass -File .\instalar.ps1`. Pide la dirección de Ecognia y el código; el puente lo canjea por su
+   clave y la guarda en su volumen (`puente-estado`).
 4. En Ecognia la tarjeta del puente debe pasar a **En línea** en menos de un minuto.
 
 En Linux: `cp ejemplo.env .env`, llénalo y `docker compose up -d`.

@@ -4,6 +4,10 @@
 > en GitHub). Empieza el 13-dic-2026; lo anterior está en `docs/traspaso.md` §6 y en el historial de git.
 
 ## 22-dic-2026
+- Nuevo: «Imágenes sin asignar» en PACS (pacs-d3), agrupadas por estudio, con «Asignar a estudio» y «Descartar». Al dar
+  de alta un equipo entran solas sus imágenes que esperaban. Si el equipo no manda el número, se une por el número
+  escrito en el ID del paciente y hay que «Confirmar paciente» antes de firmar. El mini PC se vincula con un código de
+  10 minutos. Migración 145.
 - Nuevo: el puente PACS para cualquier equipo DICOM (pacs-d2). En `tools/puente-pacs/` está el mini PC listo para
   instalar con Docker: recibe las imágenes de cualquier marca, le da al equipo la lista de pacientes y las manda solas al
   estudio. En Configuración › PACS › «Equipos de imágenes» se da de alta cada equipo por su AE Title. Migración 144.

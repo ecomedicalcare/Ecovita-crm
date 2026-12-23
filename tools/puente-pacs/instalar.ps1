@@ -12,10 +12,10 @@ if ($LASTEXITCODE -ne 0) { Write-Host 'Docker Desktop no está encendido: ábrel
 
 if (-not (Test-Path .env)) {
   $url = Read-Host 'Dirección de Ecognia (por ejemplo https://ecognia.tuclinica.do)'
-  $clave = Read-Host 'Clave del puente (Ecognia › Configuración › PACS › Puente con los equipos)'
+  $codigo = Read-Host 'Código de vinculación (Ecognia › Configuración › PACS › Vincular con código)'
   $bytes = New-Object byte[] 24; [System.Security.Cryptography.RandomNumberGenerator]::Create().GetBytes($bytes)
   $orthanc = [Convert]::ToBase64String($bytes) -replace '[^A-Za-z0-9]', ''
-  @("ECOGNIA_URL=$($url.TrimEnd('/'))", "PUENTE_CLAVE=$clave", 'ORTHANC_USUARIO=ecognia', "ORTHANC_CLAVE=$orthanc") | Set-Content -Encoding ascii .env
+  @("ECOGNIA_URL=$($url.TrimEnd('/'))", "PUENTE_CODIGO=$codigo", 'ORTHANC_USUARIO=ecognia', "ORTHANC_CLAVE=$orthanc") | Set-Content -Encoding ascii .env
   Write-Host "Clave de la web de Orthanc (guárdala): $orthanc" -ForegroundColor Yellow
 }
 

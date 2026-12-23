@@ -3,6 +3,7 @@ import { HttpError, json, responderError } from '@/lib/http';
 import { permitir } from '@/lib/limites';
 import { peticionDe } from '@/modulos/acceso/peticion';
 import { claveDe, puenteDe } from '@/modulos/pacs/puente/clave';
+import { canjearCodigo } from '@/modulos/pacs/puente/codigo';
 import { estadoPuente, listaTrabajo } from '@/modulos/pacs/puente/lista';
 import { recibirImagen } from '@/modulos/pacs/puente/recibir';
 
@@ -36,6 +37,10 @@ export async function POST(req: Request, { params }: Ctx) {
       if (!(await permitir(`pacs-puente-estado:${p.ip}`, 30, 60))) throw new HttpError(429, 'Demasiados avisos: espera un minuto.', 'limite');
       const pu = await puenteDe(claveDe(req), p, 'estado');
       return json(await estadoPuente(pu, zod(estadoPuenteSchema.safeParse(await req.json().catch(() => null)))), SIN_CACHE);
+    }
+    if (accion === 'vincular') { // pacs-d3: el instalador canjea el código de 10 minutos por la clave del puente
+      const b = ((await req.json().catch(() => ({}))) ?? {}) as Record<string, unknown>;
+      return json(await canjearCodigo(b.codigo, b.version, p), SIN_CACHE);
     }
     if (accion !== 'recibir') throw new HttpError(404, 'Acción no reconocida.', 'accion');
     if (!(await permitir(`pacs-puente-recibir:${p.ip}`, 600, 60))) throw new HttpError(429, 'Demasiadas imágenes a la vez: espera un minuto.', 'limite');

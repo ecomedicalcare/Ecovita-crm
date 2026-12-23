@@ -42,8 +42,10 @@ export async function guardarInforme(q: Quien, i: Entrada, p: Peticion): Promise
   const r = await tx(async (c) => {
     await ej('SELECT pg_advisory_xact_lock(hashtext(:k))', { k: `pacs_inf_${estudioId}` }, c);
     if (fin) await ej('SELECT pg_advisory_xact_lock(hashtext(:k))', { k: `pacs_imgs_${estudioId}` }, c); // pacs-m1: nadie cambia imágenes mientras se firma
-    const e = await uno<F>('SELECT id::int, estado, numero_estudio AS num FROM pacs.estudios WHERE id = :id AND deleted_at IS NULL', { id: estudioId }, c);
+    const e = await uno<F>('SELECT id::int, estado, numero_estudio AS num, confirmar_paciente AS cp FROM pacs.estudios WHERE id = :id AND deleted_at IS NULL', { id: estudioId }, c);
     if (!e) throw err('Estudio no encontrado.', 404, 'no_encontrado');
+    // pacs-d3 (P0): imágenes unidas por el ID que escribió el técnico: primero se confirma el paciente
+    if (fin && e.cp) throw err('Confirma el paciente antes de firmar: las imágenes llegaron con el número escrito en el ID del equipo.', 409, 'confirmar_paciente');
     if (e.estado === 'cancelado') throw err('El estudio está cancelado. Reábrelo antes de editar su informe.', 409, 'cancelado');
     if (firmante && !(await uno('SELECT 1 FROM clinico.medicos WHERE id = :id AND coalesce(activo, true) AND deleted_at IS NULL', { id: firmante }, c)))
       throw err('El médico firmante no es válido.');

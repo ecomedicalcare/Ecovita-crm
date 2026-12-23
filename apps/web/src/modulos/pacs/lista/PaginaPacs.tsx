@@ -85,6 +85,7 @@ export default function PaginaPacs() {
   const masivas: ItemMenu[] = [
     { ico: 'chart-column', txt: 'Estadísticas', fn: () => setStats(true) },
     p.editar && { ico: 'layout-template', txt: 'Plantillas de informe', href: api.rutas.plantillas },
+    p.editar && { ico: 'inbox', txt: 'Imágenes sin asignar (de los equipos)', href: api.rutas.sinAsignar },
     p.config && { ico: 'settings', txt: 'Configuración de PACS (retención, correo, IA…)', fn: () => ir('/configuracion/servicios?s=pacs') },
     '-',
     { ico: 'rotate-ccw', txt: 'Actualizar ahora', fn: cambio },

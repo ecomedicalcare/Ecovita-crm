@@ -142,3 +142,34 @@ export interface AeSinAlta { ae_title: string; modalidad: string | null; imagene
 export interface DatosEquipos { equipos: EquipoPacs[]; sin_alta: AeSinAlta[] }
 /** AE Title DICOM: 1 a 16 caracteres, letras, números, espacio, guion, punto o guion bajo; sin barra invertida. */
 export const AE_TITLE_RE = /^[A-Za-z0-9 ._-]{1,16}$/;
+
+/** pacs-d3: un estudio del equipo en «Imágenes sin asignar» (sus imágenes agrupadas por StudyInstanceUID). */
+export interface GrupoSinAsignar {
+  clave: string;
+  motivo: MotivoSinAsignar;
+  accession: string | null;
+  paciente_id_equipo: string | null;
+  paciente_nombre: string | null;
+  modalidad: string | null;
+  estacion_ae: string | null;
+  fecha_estudio: string | null;
+  imagenes: number;
+  miniaturas: number[];
+  recibida_en: string;
+  propuesto: { id: number; numero: string; paciente: string } | null;
+}
+export interface DatosSinAsignar { grupos: GrupoSinAsignar[]; total: number }
+
+const MOD_DE_DICOM: Record<string, ModalidadPacs> = { US: 'ECO', DX: 'RX', CR: 'RX', CT: 'TAC', MR: 'RMN' };
+/**
+ * pacs-d3 (Carlos: «Solo si no hay Worklist»): el número de estudio que el técnico escribió en el ID del paciente.
+ * Acepta el número completo (ECO-2026-000123) o solo sus dígitos (123 o 000123), que se completan con la modalidad
+ * de la imagen y el año. Devuelve null si no parece un número de estudio (por ejemplo, una cédula de 11 dígitos).
+ */
+export function numeroDesdeIdEquipo(idEquipo: string, modalidadDicom: string, anio: string): string | null {
+  const t = idEquipo.trim().toUpperCase();
+  if (/^[A-Z]{2,4}-\d{4}-\d{1,6}$/.test(t)) { const [m, a, n] = t.split('-'); return `${m}-${a}-${n!.padStart(6, '0')}`; }
+  const mod = MOD_DE_DICOM[modalidadDicom.trim().toUpperCase()];
+  if (!mod || !/^\d{1,6}$/.test(t) || !Number(t)) return null;
+  return `${mod}-${anio}-${t.padStart(6, '0')}`;
+}

@@ -4,6 +4,7 @@ import { peticionDe } from '@/modulos/acceso/peticion';
 import { GET as LEER, POST as ESCRIBIR, PERMISO_ENTRADA, filtrosDe } from '@/modulos/pacs/acciones';
 import type { Quien } from '@/modulos/pacs/comun';
 import { verArchivo } from '@/modulos/pacs/imagenes/ver';
+import { verSinAsignar } from '@/modulos/pacs/puente/bandeja';
 import { csv } from '@/modulos/pacs/lista/csv';
 import { subir } from '@/modulos/pacs/imagenes/subir';
 import { guardarCollage } from '@/modulos/pacs/imagenes/collage';
@@ -17,6 +18,7 @@ export const GET = conAuth<P>(PERMISO_ENTRADA, async (req, ctx, { accion }) => {
   const sp = new URL(req.url).searchParams, q: Quien = { uid: ctx.usuarioId, claims: ctx.claims }, p = peticionDe(req);
   // Archivos clínicos y CSV salen tal cual (no JSON), con sesión, permiso y bitácora
   if (accion === 'archivo') return verArchivo(q, sp.get('id'), sp.get('modo') ?? '', p);
+  if (accion === 'sin_asignar_archivo') return verSinAsignar(q, sp.get('id'));
   if (accion === 'csv') {
     const r = await csv(q, filtrosDe(sp), p);
     return new Response(r.cuerpo, { headers: { 'Content-Type': 'text/csv; charset=utf-8', 'Cache-Control': 'no-store, private',
