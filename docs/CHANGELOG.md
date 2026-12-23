@@ -3,6 +3,9 @@
 > La IA lo lee para saber qué cambió desde la última vez. Una entrada por día de fusiones a `main` (el PR completo está
 > en GitHub). Empieza el 13-dic-2026; lo anterior está en `docs/traspaso.md` §6 y en el historial de git.
 
+## 23-dic-2026
+- Cierre de la base común del plan de interfaz (Parte A: ui-1 a ui-6). La pastilla con un número pasa a llamarse `Conteo` y la del menú `ConteoMenu`, para no confundirlas con `Contador` del kit (el número animado). Sin cambios a la vista. Sigue la Parte B, módulo por módulo, empezando por Nómina.
+
 ## 22-dic-2026
 - Nuevo: «Capturar desde el equipo» en el estudio, con una capturadora USB, para los equipos sin DICOM: imágenes y clips de hasta 60 s (pacs-d5a).
 - Nuevo: la lista de PACS avisa si el puente con los equipos deja de responder, se atasca o deja imágenes sin asignar (pacs-d3d).

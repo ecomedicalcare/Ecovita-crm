@@ -3,7 +3,7 @@ import { cn } from '@/lib/utils';
 import { Icono } from '@/kit/Icono';
 import { Checkbox } from '@/components/ui/checkbox';
 import { Label } from '@/components/ui/label';
-import { Contador } from './Insignias';
+import { Conteo } from './Insignias';
 import { APAGADO, FOCO } from './tonos';
 
 /**
@@ -78,7 +78,7 @@ export function Chip({
       {punto}
       {icono && <Icono n={icono} />}
       <span className="truncate">{children}</span>
-      {contador != null && <Contador>{contador}</Contador>}
+      {contador != null && <Conteo>{contador}</Conteo>}
     </button>
   );
 }

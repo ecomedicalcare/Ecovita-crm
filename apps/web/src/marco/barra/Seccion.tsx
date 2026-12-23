@@ -5,7 +5,7 @@ import { esActivo, moduloPorClave, puedeAlguno, puedeVer, slugGrupo, type Acceso
 import { insigniaDe } from '../insignias';
 import { cn } from '@/lib/utils';
 import { ITEM, ITEM_PADRE_ACTIVO, SEPARADOR } from './clases';
-import { Contador, ItemDeshabilitado, ItemModulo } from './ItemMenu';
+import { ConteoMenu, ItemDeshabilitado, ItemModulo } from './ItemMenu';
 
 /**
  * Una sección del menú (el foreach de crmSidebarSecciones en sidebar.php): separador con su grupo colapsable
@@ -109,7 +109,7 @@ function Submenu({ s, acceso, pathname, contadores, favs, alternarFav, subAbiert
       >
         <IconoLucide n={s.i} className="icon" />
         <span className="text" title={s.l}>{s.l}</span>
-        <Contador b={insigniaDe(s.sub, contadores)} />
+        <ConteoMenu b={insigniaDe(s.sub, contadores)} />
         <span
           className={cn(
             'crm-nav-toggle inline-flex justify-self-end text-barra/35 transition duration-300 md:in-[.collapsed]:hidden [&_svg]:size-3.75',

@@ -9,8 +9,8 @@ import { CONTADOR, ITEM, ITEM_ACTIVO, ITEM_ACTIVO_RAIL, SUBITEM, SUBITEM_ACTIVO,
 /** Fases de los módulos que vienen en camino ($sbFase). */
 const FASES: Record<string, string> = { f1: 'Fase 1', f2: 'Fase 2', f3: 'Fase 3', f4: 'Fase 4' };
 
-/** Contador del menú = $sbBadgeHtml: <span class="badge-count badge-count--tono" title="…">N</span> (más de 99 → 99+). */
-export function Contador({ b }: { b: Insignia | null }) {
+/** Conteo del menú = $sbBadgeHtml: <span class="badge-count badge-count--tono" title="…">N</span> (más de 99 → 99+). */
+export function ConteoMenu({ b }: { b: Insignia | null }) {
   if (!b) return null;
   return (
     <span
@@ -115,7 +115,7 @@ export function ItemEnlace({ m, sub, activo, rail, insignia, estrella, claseCopi
     >
       <IconoLucide n={m.i} className="icon" />
       <span className="text" title={etiqueta}>{etiqueta}</span>
-      <Contador b={insignia} />
+      <ConteoMenu b={insignia} />
       {estrella && (
         <span
           className={cn(

@@ -208,7 +208,12 @@ tokens releídos) gasta mucho más que el trabajo nuevo. Reglas:
    `apps/api/.env.local` a `deploy/sitio/.env.production` y `PORT=4100 node deploy/sitio/server.js`.
 6. Pruebas visuales con Playwright (`tools/qa-responsive.cjs`, capturas a 240/280/320/375/768/1024/1440 px).
 
-## 6. Dónde quedamos (22-dic-2026)
+## 6. Dónde quedamos (23-dic-2026)
+
+> **Parte A del plan de interfaz cerrada (23-dic, Carlos eligió «Terminar la base común»).** ui-2, ui-3 y ui-4 ya
+> estaban hechos; quedaba el nombre `Contador` repetido (ahora `Conteo` y `ConteoMenu`). `docs/plan-ui-por-modulo.md`
+> §«Cierre de la Parte A». Solo queda lim-2 (30-dic; antes, clasificar 48 tablas nuevas en `tools/limpiar/tablas.mjs`).
+> **Sigue la Parte B** (M0 a M7 por módulo, Nómina primero). PACS sigue en pausa hasta el piloto con el E2.
 
 > **pacs-m2 · Hallazgo crítico y adenda (22-dic, Carlos: «Acuse registrado, 60 min» y «Adenda firmada aparte»).**
 > El informe se marca crítico con una línea. Al firmarlo, el estudio abre «Avisar hallazgo crítico» y se registra a
