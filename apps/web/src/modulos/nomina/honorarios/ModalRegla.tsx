@@ -55,7 +55,7 @@ export function ModalRegla({ abierta, d, onCerrar }: { abierta: ReglaAbierta | n
           {f.modelo !== 'fijo' && <CampoControl etiqueta="Porcentaje *"><Campo claseEntrada="tabular-nums" inputMode="decimal" value={f.porcentaje} onChange={t('porcentaje')} placeholder="40" /></CampoControl>}
           {f.modelo !== 'porcentaje' && <CampoControl etiqueta="Monto fijo por estudio (RD$) *"><Campo claseEntrada="tabular-nums" inputMode="decimal" value={f.fijo} onChange={t('fijo')} placeholder="300" /></CampoControl>}
           <CampoControl etiqueta="Vigente desde *" ayuda={regla ? 'Otra fecha crea una versión nueva; la de antes queda en el historial' : undefined}>
-            <input type="date" className="ck-input" value={f.desde} onChange={t('desde')} /></CampoControl>
+            <Campo type="date"  value={f.desde} onChange={t('desde')} /></CampoControl>
         </div>
         <Casilla etiqueta="Descontar insumos" checked={f.descontar_insumos} onCheckedChange={(v) => setF({ ...f, descontar_insumos: v === true })}
           ayuda="Solo en los estudios que lo pidan: a la base se le resta el costo de los insumos usados." />

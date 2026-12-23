@@ -652,4 +652,5 @@ Lo que se ve y se propone para M1 (se le muestra a Carlos antes de tocarlo):
 - `Apilado` acepta `como="form"` o `"section"` (con `onSubmit`, `noValidate`…) y `Lista` acepta `etiqueta` (aria-label).
   Con ellas y `Fila` pasan las 51 filas, los 39 apilados (formularios de los modales incluidos) y las 11 listas que
   quedaban. El componente local `Fila` de Ponche › Cierre pasa a `FilaCierre`.
-- Clases `ck-*` en Nómina: 178 → 72 (campos sueltos, tarjetas con relleno propio, panel Resumen y chips del calendario).
+- Los 21 campos sueltos (fecha, texto largo) pasan a `Campo` y `CampoArea`.
+- Clases `ck-*` en Nómina: 178 → 51 (tarjetas con relleno propio, panel Resumen, chips del calendario y unos pocos más).

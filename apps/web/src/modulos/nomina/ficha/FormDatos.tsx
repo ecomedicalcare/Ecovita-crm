@@ -2,7 +2,7 @@ import { useMemo, useState } from 'react';
 import {
   FORMAS_PAGO, TIPOS_EMPLEADO, empleadoSchema, fueraDeEscala, type EmpleadoEntrada, type FichaEmpleado,
 } from '@ecovita/shared';
-import { Campo, CampoControl, Icono, money, toast, Seleccion } from '@/kit';
+import { Campo, CampoControl, Icono, money, toast, Seleccion, CampoArea } from '@/kit';
 import { Aviso } from '@/components/ecognia/Bloques';
 import { Casilla } from '@/components/ecognia/Chips';
 import { useConsulta } from '@/lib/consulta';
@@ -103,7 +103,7 @@ export function FormDatos({ ficha, alGuardar, setOcupado, editar = true }: { fic
         <CampoControl etiqueta="Teléfono">{txt('emergencia_telefono', 40, 'tel')}</CampoControl>
         <CampoControl etiqueta="Parentesco">{txt('emergencia_parentesco', 40)}</CampoControl>
       </div>
-      <CampoControl etiqueta="Notas"><textarea className="ck-textarea w-full" maxLength={1000} rows={3} value={f.notas ?? ''} onChange={(e) => pon({ notas: e.target.value })} /></CampoControl>
+      <CampoControl etiqueta="Notas"><CampoArea claseEntrada="w-full" maxLength={1000} rows={3} value={f.notas ?? ''} onChange={(e) => pon({ notas: e.target.value })} /></CampoControl>
       </fieldset>
     </form>
   );

@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { ajusteLiqSchema, objecionLiqSchema, resolverObjecionSchema, type LineaLiqHonorario, type ParteLiquidada } from '@ecovita/shared';
-import { Alternar, Boton, Campo, CampoControl, Modal, toast, Seleccion, Apilado } from '@/kit';
+import { Alternar, Boton, Campo, CampoControl, Modal, toast, Seleccion, Apilado, CampoArea } from '@/kit';
 
 import { APOYO, CAMPOS } from '../clases';
 import { ajusteLiquidacion, objecionLiquidacion, resolverObjecion } from './api';
@@ -48,7 +48,7 @@ export function ModalLineaLiq({ abierta, partes, onCerrar }: { abierta: LineaAbi
             onChange={(e) => setF({ ...f, monto: e.target.value })} /></CampoControl>}
         </div>
         <CampoControl etiqueta={abierta.modo === 'resolver' ? 'Cómo se resolvió *' : 'Motivo *'}>
-          <textarea className="ck-input" rows={3} maxLength={500} value={f.motivo} onChange={(e) => setF({ ...f, motivo: e.target.value })} /></CampoControl>
+          <CampoArea rows={3} maxLength={500} value={f.motivo} onChange={(e) => setF({ ...f, motivo: e.target.value })} /></CampoControl>
       </Apilado>
     </Modal>
   );

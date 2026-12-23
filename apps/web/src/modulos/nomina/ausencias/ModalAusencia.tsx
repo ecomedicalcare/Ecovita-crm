@@ -71,10 +71,10 @@ export function ModalAusencia({ a, onCerrar }: { a: AusenciaFila | 'nueva' | nul
           <CampoControl etiqueta="Tipo *"><Seleccion valor={f.tipo} onCambiar={(v) => cambiarTipo(v as TipoAusencia)} opciones={[...TIPOS_AUSENCIA.map((t) => ({ valor: String(t), etiqueta: NOMBRE_AUSENCIA[t] }))]} /></CampoControl>
           {f.tipo === 'permiso' && <CampoControl etiqueta="Se pide"><Alternar etiqueta="Por días o por horas" valor={f.porHoras ? 'horas' : 'dias'}
             onCambiar={(v) => pon({ porHoras: v === 'horas', hasta: f.desde })} opciones={[{ valor: 'dias', etiqueta: 'Por días' }, { valor: 'horas', etiqueta: 'Por horas' }]} /></CampoControl>}
-          <CampoControl etiqueta={horas ? 'Día *' : 'Desde *'}><input type="date" className="ck-input" value={f.desde}
+          <CampoControl etiqueta={horas ? 'Día *' : 'Desde *'}><Campo type="date"  value={f.desde}
             onChange={(x) => { const d = x.target.value; pon({ desde: d, hasta: sugerirHasta(f.tipo, d) ?? (f.hasta < d || horas ? d : f.hasta) }); }} /></CampoControl>
-          {horas ? <CampoControl etiqueta="Horas *"><input type="number" inputMode="decimal" min={0.5} max={12} step={0.5} className="ck-input tabular-nums" value={f.horas} onChange={(x) => pon({ horas: x.target.value })} /></CampoControl>
-            : <CampoControl etiqueta="Hasta *" ayuda={dias !== null ? `${dias} día(s) laborable(s)` : undefined}><input type="date" className="ck-input" min={f.desde} value={f.hasta} onChange={(x) => pon({ hasta: x.target.value })} /></CampoControl>}
+          {horas ? <CampoControl etiqueta="Horas *"><Campo type="number" inputMode="decimal" min={0.5} max={12} step={0.5} claseEntrada="tabular-nums" value={f.horas} onChange={(x) => pon({ horas: x.target.value })} /></CampoControl>
+            : <CampoControl etiqueta="Hasta *" ayuda={dias !== null ? `${dias} día(s) laborable(s)` : undefined}><Campo type="date"  min={f.desde} value={f.hasta} onChange={(x) => pon({ hasta: x.target.value })} /></CampoControl>}
           {f.tipo === 'permiso' && <CampoControl etiqueta="Sueldo"><Alternar etiqueta="Con o sin goce de sueldo" valor={f.con_goce ? 'con' : 'sin'}
             onCambiar={(v) => pon({ con_goce: v === 'con' })} opciones={[{ valor: 'con', etiqueta: 'Con goce' }, { valor: 'sin', etiqueta: 'Sin goce' }]} /></CampoControl>}
           <CampoControl etiqueta="Motivo" ancho><Campo maxLength={300} placeholder="Viaje familiar, cita médica, certificado del médico…" value={f.motivo} onChange={(x) => pon({ motivo: x.target.value })} /></CampoControl>

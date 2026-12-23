@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { acuerdoHonorarioSchema, type DatosHonorarios, type MedicoHonorarios } from '@ecovita/shared';
-import { Boton, BotonIcono, Campo, CampoControl, Modal, toast, Seleccion, Apilado } from '@/kit';
+import { Boton, BotonIcono, Campo, CampoControl, Modal, toast, Seleccion, Apilado, CampoArea } from '@/kit';
 import { Casilla } from '@/components/ecognia/Chips';
 
 import { APOYO, CAMPOS, TITULO } from '../clases';
@@ -46,7 +46,7 @@ export function ModalAcuerdo({ m, d, onCerrar }: { m: MedicoHonorarios | null; d
             <CampoControl etiqueta="Mínimo garantizado al mes (RD$)" ayuda="Opcional: si su parte del mes no llega, se completa">
               <Campo claseEntrada="tabular-nums" inputMode="decimal" value={f.minimo_mes} onChange={(e) => setF({ ...f, minimo_mes: e.target.value })} /></CampoControl>
             <CampoControl etiqueta="Vigente desde *" ayuda="Otra fecha crea una versión nueva; la de antes queda en el historial">
-              <input type="date" className="ck-input" value={f.desde} onChange={(e) => setF({ ...f, desde: e.target.value })} /></CampoControl>
+              <Campo type="date"  value={f.desde} onChange={(e) => setF({ ...f, desde: e.target.value })} /></CampoControl>
           </div>
           <Casilla etiqueta="Emite su propio comprobante fiscal" checked={f.emite_comprobante} onCheckedChange={(v) => setF({ ...f, emite_comprobante: v === true })}
             ayuda="Si no, la clínica emite el comprobante al liquidarle (hon-3)." />
@@ -62,8 +62,8 @@ export function ModalAcuerdo({ m, d, onCerrar }: { m: MedicoHonorarios | null; d
           </section>
           <p className={APOYO}>Las ARS a las que les factura él mismo, con su código de prestador, se anotan en Honorarios › Quién factura o en su ficha.</p>
         </>}
-        {!f.cobra && <CampoControl etiqueta="Vigente desde *"><input type="date" className="ck-input" value={f.desde} onChange={(e) => setF({ ...f, desde: e.target.value })} /></CampoControl>}
-        <CampoControl etiqueta="Notas"><textarea className="ck-input" rows={2} maxLength={500} value={f.notas} onChange={(e) => setF({ ...f, notas: e.target.value })} /></CampoControl>
+        {!f.cobra && <CampoControl etiqueta="Vigente desde *"><Campo type="date"  value={f.desde} onChange={(e) => setF({ ...f, desde: e.target.value })} /></CampoControl>}
+        <CampoControl etiqueta="Notas"><CampoArea rows={2} maxLength={500} value={f.notas} onChange={(e) => setF({ ...f, notas: e.target.value })} /></CampoControl>
       </Apilado>
     </Modal>
   );

@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react';
 import { produccionHonorarios, quincenaAnterior, type DatosHonorarios } from '@ecovita/shared';
-import { Apilado, Boton, BotonIcono, CampoControl, Celda, CeldaAcciones, money, nf, Tabla, toast, Vacio, CeldaTitulo, Fila } from '@/kit';
+import { Apilado, Boton, BotonIcono, CampoControl, Celda, CeldaAcciones, money, nf, Tabla, toast, Vacio, CeldaTitulo, Fila, Campo } from '@/kit';
 import { useConsulta } from '@/lib/consulta';
 
 import { APOYO, CAMPOS, TITULO } from '../clases';
@@ -31,8 +31,8 @@ export function Produccion({ d }: { d: DatosHonorarios }) {
           <p className={APOYO}>Lo que pagó el paciente cuenta el día que entró, sin ITBIS. Lo de la ARS cuenta el día que la ARS pagó, menos la glosa, y no se
           liquida si le factura el médico a esa ARS. Las reglas son las vigentes el día de cada cobro. El mínimo del mes y la retención entran al liquidar.</p></div>
         <div className={CAMPOS}>
-          <CampoControl etiqueta="Desde"><input type="date" className="ck-input" value={per.desde} max={d.hoy} onChange={(e) => { setPer({ ...per, desde: e.target.value }); setVer(0); }} /></CampoControl>
-          <CampoControl etiqueta="Hasta" ayuda="Hasta 3 meses por vez"><input type="date" className="ck-input" value={per.hasta} max={d.hoy}
+          <CampoControl etiqueta="Desde"><Campo type="date"  value={per.desde} max={d.hoy} onChange={(e) => { setPer({ ...per, desde: e.target.value }); setVer(0); }} /></CampoControl>
+          <CampoControl etiqueta="Hasta" ayuda="Hasta 3 meses por vez"><Campo type="date"  value={per.hasta} max={d.hoy}
             onChange={(e) => { setPer({ ...per, hasta: e.target.value }); setVer(0); }} /></CampoControl>
         </div>
       </section>

@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import type { FormaPago, ReciboFila } from '@ecovita/shared';
-import { Alternar, Boton, CampoControl, Modal, money, Seleccion, Apilado } from '@/kit';
+import { Alternar, Boton, CampoControl, Modal, money, Seleccion, Apilado, Campo } from '@/kit';
 import { Aviso } from '@/components/ecognia/Bloques';
 import { useConsulta } from '@/lib/consulta';
 import { CLAVE_CATALOGO, catalogo, pagarRecibos } from '../api';
@@ -97,8 +97,8 @@ export function ModalPago({
                 </> }))]} />
           </CampoControl>
           <CampoControl etiqueta={f.forma === 'cheque' ? 'Número del cheque *' : 'Referencia'}>
-            <input
-              className="ck-input"
+            <Campo
+              
               maxLength={60}
               value={f.referencia}
               aria-invalid={(!!err && f.forma === 'cheque' && !f.referencia.trim()) || undefined}
@@ -109,8 +109,8 @@ export function ModalPago({
             />
           </CampoControl>
           <CampoControl etiqueta="Fecha *">
-            <input
-              className="ck-input"
+            <Campo
+              
               type="date"
               max={hoyRD()}
               value={f.fecha}

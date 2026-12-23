@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Apilado, Boton, BotonIcono, CampoControl, Celda, CeldaAcciones, confirmar, Modal, money, Tabla, toast, Vacio, CeldaTitulo, Fila } from '@/kit';
+import { Apilado, Boton, BotonIcono, CampoControl, Celda, CeldaAcciones, confirmar, Modal, money, Tabla, toast, Vacio, CeldaTitulo, Fila, Campo } from '@/kit';
 import { useConsulta } from '@/lib/consulta';
 
 import { APOYO, CAMPOS } from '../clases';
@@ -31,7 +31,7 @@ export function ModalConstancias({ abierto, anioInicial, onCerrar }: { abierto: 
       <Apilado>
         <div className="flex flex-col gap-2">
           <div className={CAMPOS}>
-            <CampoControl etiqueta="Año"><input type="number" inputMode="numeric" className="ck-input" min={2020} max={2100} value={anio} onChange={(e) => setAnio(Number(e.target.value))} /></CampoControl>
+            <CampoControl etiqueta="Año"><Campo type="number" inputMode="numeric"  min={2020} max={2100} value={anio} onChange={(e) => setAnio(Number(e.target.value))} /></CampoControl>
           </div>
           <p className={APOYO}>Cuenta cada liquidación en el año de su primer pago, como el IR-17. Al médico sin correo en su ficha se le imprime.</p>
         </div>

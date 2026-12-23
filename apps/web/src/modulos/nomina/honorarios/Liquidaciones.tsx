@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { NOMBRE_ESTADO_LIQ, anioConstancias, esMesConstancias, mesAnterior, nombreMesLiq, type DatosHonorarios, type EstadoLiquidacion } from '@ecovita/shared';
-import { Apilado, Boton, BotonIcono, CampoControl, Celda, CeldaAcciones, money, Tabla, toast, Vacio, CeldaTitulo, Fila } from '@/kit';
+import { Apilado, Boton, BotonIcono, CampoControl, Celda, CeldaAcciones, money, Tabla, toast, Vacio, CeldaTitulo, Fila, Campo } from '@/kit';
 import { useConsulta } from '@/lib/consulta';
 
 import { APOYO, CAMPOS, TITULO } from '../clases';
@@ -43,7 +43,7 @@ export function Liquidaciones({ d }: { d: DatosHonorarios }) {
             otra persona; al aprobarla se crea la compra del médico y se paga desde aquí.</p></div>
         {esMesConstancias(d.hoy) && <Aviso tono="aviso" titulo={`Toca emitir las constancias de ${anioConstancias(d.hoy)}`}>Cada médico necesita la de lo que se le retuvo el año pasado para su declaración jurada.</Aviso>}
         <div className={CAMPOS}>
-          <CampoControl etiqueta="Mes"><input type="month" className="ck-input" value={mes} max={d.hoy.slice(0, 7)} onChange={(e) => { setMes(e.target.value); setVer(0); }} /></CampoControl>
+          <CampoControl etiqueta="Mes"><Campo type="month"  value={mes} max={d.hoy.slice(0, 7)} onChange={(e) => { setMes(e.target.value); setVer(0); }} /></CampoControl>
         </div>
         <div className="flex flex-wrap gap-2"><Boton icono="file-badge" onClick={() => setConstancias(true)}>Constancias de retención</Boton></div>
       </section>

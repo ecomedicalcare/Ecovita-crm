@@ -56,8 +56,8 @@ export function Simulador({ d }: { d: DatosHonorarios }) {
             la glosa y los insumos), con las reglas y el acuerdo de hoy, y todo como «lo realiza». El mínimo del mes entra al liquidar (hon-3).</p></div>
         <div className={CAMPOS}>
           <CampoControl etiqueta="Médico"><Seleccion valor={String(medico)} onCambiar={(v) => setMedico(Number(v))} opciones={[...d.medicos.map((m) => ({ valor: String(m.medico_id), etiqueta: <>{m.nombre}{m.estado === 'no_cobra' ? ' (no cobra)' : ''}</> }))]} /></CampoControl>
-          <CampoControl etiqueta="Desde"><input type="date" className="ck-input" value={per.desde} max={d.hoy} onChange={(e) => setPer({ ...per, desde: e.target.value })} /></CampoControl>
-          <CampoControl etiqueta="Hasta" ayuda="Un período ya pasado, de hasta 3 meses"><input type="date" className="ck-input" value={per.hasta} max={d.hoy}
+          <CampoControl etiqueta="Desde"><Campo type="date"  value={per.desde} max={d.hoy} onChange={(e) => setPer({ ...per, desde: e.target.value })} /></CampoControl>
+          <CampoControl etiqueta="Hasta" ayuda="Un período ya pasado, de hasta 3 meses"><Campo type="date"  value={per.hasta} max={d.hoy}
             onChange={(e) => setPer({ ...per, hasta: e.target.value })} /></CampoControl>
         </div>
         </div>
