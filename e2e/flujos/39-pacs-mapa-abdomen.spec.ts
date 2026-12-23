@@ -50,9 +50,10 @@ test('map-5: mapa del abdomen con renal, porta y diámetros, al informe y a la h
   const inf = (await s.leer<{ informe: { hallazgos: string; conclusion: string } }>(`pacs/informe?id=${e.id}`)).informe;
   expect(inf.hallazgos).toContain('<em>Diámetros (mayor medido):</em>');
   expect(inf.hallazgos).toContain('flujo hepatófugo');
-  expect(inf.conclusion).toContain('Renal: estenosis de la arteria renal del 60 % o más');
-  expect(inf.conclusion).toContain('Aorta · media: aneurisma de la aorta abdominal (3.4 cm)');
-  expect(inf.conclusion).toContain('Porta: sugiere hipertensión portal');
+  // Carlos (23-dic-2026, #523): «Pasar al informe» ya no escribe la conclusión del mapa en la impresión diagnóstica; sale junto al dibujo.
+  expect(inf.conclusion).not.toContain('Renal: estenosis de la arteria renal del 60 % o más');
+  expect(inf.conclusion).not.toContain('Aorta · media: aneurisma de la aorta abdominal (3.4 cm)');
+  expect(inf.conclusion).not.toContain('Porta: sugiere hipertensión portal');
 
   await page.goto(`/pacs/${e.id}`);
   const [w] = await Promise.all([page.waitForEvent('popup'), page.getByRole('button', { name: 'PDF', exact: true }).first().click()]);

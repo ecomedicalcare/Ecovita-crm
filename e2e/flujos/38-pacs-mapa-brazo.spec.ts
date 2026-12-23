@@ -40,7 +40,8 @@ test('map-4: mapeo para fístula del brazo, al informe y a la hoja', async ({ pa
   const inf = (await s.leer<{ informe: { hallazgos: string; conclusion: string } }>(`pacs/informe?id=${e.id}`)).informe;
   expect(inf.hallazgos).toContain('Fístula (brazo no dominante)');
   expect(inf.hallazgos).toContain('Acceso propuesto en el brazo izquierdo:</strong> Fístula radiocefálica (muñeca).');
-  expect(inf.conclusion).toContain('Mapeo para fístula: fístula radiocefálica (muñeca)');
+  // Carlos (23-dic-2026, #523): «Pasar al informe» ya no escribe la conclusión del mapa en la impresión diagnóstica; sale junto al dibujo.
+  expect(inf.conclusion).not.toContain('Mapeo para fístula: fístula radiocefálica (muñeca)');
 
   await page.goto(`/pacs/${e.id}`);
   const [w] = await Promise.all([page.waitForEvent('popup'), page.getByRole('button', { name: 'PDF', exact: true }).first().click()]);
