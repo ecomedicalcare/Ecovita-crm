@@ -133,6 +133,7 @@ internet de la clínica (para clips pesados).
 | **pacs-d3b** ✅ (22-dic) | Clips del ecógrafo en MP4: el puente (Dockerfile con ffmpeg) arma el video con los cuadros del DICOM y lo manda junto al primer cuadro; Ecognia lo guarda (migración 146) y el visor lo reproduce |
 | **pacs-d3c** ✅ (22-dic) | Medidas del ecógrafo (DICOM SR) al informe: el puente lee el SR y manda las medidas (`medidas`); Ecognia las une al estudio con las reglas de las imágenes (migración 147); en el informe, «Medidas del equipo» con «Llenar campos» (por nombre o siglas: DBP, LF, CC, CA, LCC, PFE…, en la unidad del campo). Carlos lo eligió en la tarjeta |
 | **pacs-d3d** ✅ (22-dic) | Aviso del puente arriba de la lista de PACS (para editar o configurar PACS): sin latido en 10 min, imágenes atascadas (cola con error) e imágenes sin asignar con «Revisar». Sin migración |
+| **pacs-d5a** ✅ (22-dic) | «Capturar desde el equipo» en el estudio para equipos sin DICOM: capturadora USB en la salida de video (el navegador la ve como cámara), imagen en PNG (o barra espaciadora) y clip MP4 de hasta 60 s con su primer cuadro, subidos al momento. Sin migración. Carlos: «sigue con otra fase» |
 | **pacs-d4** | Piloto con el ecógrafo en la clínica (una semana, con la subida manual como respaldo) |
 | **pacs-d5** | Resto de equipos; capturadora para los que no tienen DICOM |
 | **pacs-d6** | (Con D1-B) Orthanc en la nube y visor OHIF; medidas del ecógrafo (DICOM SR) al informe |

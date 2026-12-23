@@ -244,6 +244,9 @@ tokens releídos) gasta mucho más que el trabajo nuevo. Reglas:
 > **pacs-d3d · Aviso del puente (22-dic).** La lista de PACS avisa si el mini PC no late en 10 min, se atasca o deja
 > imágenes sin asignar.
 
+> **pacs-d5a · Capturar desde el equipo (22-dic).** Capturadora USB en la salida de video para equipos sin DICOM:
+> imagen PNG y clip MP4 desde el estudio.
+
 > **twm-pacs-b · PACS parte B a Tailwind (21-dic, Carlos: «Aprobar lo recomendado»; #497).** Informe, editor,
 > nuevo estudio, plantillas, historia, IA, retención y collage en Tailwind + kit; 12 hojas borradas (CSS 14 625 →
 > 13 978). Barra fija común `comun/BarraAcciones.tsx`; subida a 280 ms y 8 px ícono-texto (pendientes de la parte A);
