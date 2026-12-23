@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { CON_SUBSIDIO, DIAS_LICENCIA, NOMBRE_AUSENCIA, TIPOS_AUSENCIA, ausenciaSchema, sumarDiasF, type AusenciaFila, type TipoAusencia } from '@ecovita/shared';
-import { Alternar, Boton, Campo, CampoControl, Modal } from '@/kit';
+import { Alternar, Boton, Campo, CampoControl, Modal, Seleccion } from '@/kit';
 import { Casilla } from '@/components/ecognia/Chips';
 import { useConsulta } from '@/lib/consulta';
 import { cn } from '@/lib/utils';
@@ -66,8 +66,7 @@ export function ModalAusencia({ a, onCerrar }: { a: AusenciaFila | 'nueva' | nul
       <form className="ck-apilado" noValidate onSubmit={(x) => { x.preventDefault(); void guardar(); }}>
         <div className={CAMPOS}>
           <CampoControl etiqueta="Empleado *" ancho><ElegirEmpleado nombre={f.empleado?.nombre ?? ''} fijo={editando} sinPropio elegir={(e) => pon({ empleado: e })} /></CampoControl>
-          <CampoControl etiqueta="Tipo *"><select className="ck-select w-full" value={f.tipo} onChange={(x) => cambiarTipo(x.target.value as TipoAusencia)}>
-            {TIPOS_AUSENCIA.map((t) => <option key={t} value={t}>{NOMBRE_AUSENCIA[t]}</option>)}</select></CampoControl>
+          <CampoControl etiqueta="Tipo *"><Seleccion valor={f.tipo} onCambiar={(v) => cambiarTipo(v as TipoAusencia)} opciones={[...TIPOS_AUSENCIA.map((t) => ({ valor: String(t), etiqueta: NOMBRE_AUSENCIA[t] }))]} /></CampoControl>
           {f.tipo === 'permiso' && <CampoControl etiqueta="Se pide"><Alternar etiqueta="Por días o por horas" valor={f.porHoras ? 'horas' : 'dias'}
             onCambiar={(v) => pon({ porHoras: v === 'horas', hasta: f.desde })} opciones={[{ valor: 'dias', etiqueta: 'Por días' }, { valor: 'horas', etiqueta: 'Por horas' }]} /></CampoControl>}
           <CampoControl etiqueta={horas ? 'Día *' : 'Desde *'}><input type="date" className="ck-input" value={f.desde}

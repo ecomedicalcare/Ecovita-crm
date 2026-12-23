@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { ajusteLiqSchema, objecionLiqSchema, resolverObjecionSchema, type LineaLiqHonorario, type ParteLiquidada } from '@ecovita/shared';
-import { Alternar, Boton, Campo, CampoControl, Modal, toast } from '@/kit';
+import { Alternar, Boton, Campo, CampoControl, Modal, toast, Seleccion } from '@/kit';
 
 import { APOYO, CAMPOS } from '../clases';
 import { ajusteLiquidacion, objecionLiquidacion, resolverObjecion } from './api';
@@ -43,8 +43,7 @@ export function ModalLineaLiq({ abierta, partes, onCerrar }: { abierta: LineaAbi
           : `«${abierta.objecion?.motivo}». Si se ajusta, el monto entra como ajuste manual.`}</p>
         {abierta.modo === 'resolver' && <Alternar className="self-start" etiqueta="Cómo se resolvió" opciones={RESOLVER} valor={f.estado} onCambiar={(v) => setF({ ...f, estado: v })} />}
         <div className={CAMPOS}>
-          {abierta.modo === 'objecion' && <CampoControl etiqueta="Estudio que objeta"><select className="ck-select w-full" value={f.estudio} onChange={(e) => setF({ ...f, estudio: e.target.value })}>
-            <option value="">Toda la liquidación</option>{servicios.map((s) => <option key={s} value={s}>{s}</option>)}</select></CampoControl>}
+          {abierta.modo === 'objecion' && <CampoControl etiqueta="Estudio que objeta"><Seleccion valor={f.estudio} onCambiar={(v) => setF({ ...f, estudio: v })} opciones={[{ valor: "", etiqueta: "Toda la liquidación" }, ...servicios.map((s) => ({ valor: String(s), etiqueta: s }))]} /></CampoControl>}
           {conMonto && <CampoControl etiqueta="Monto (RD$) *"><Campo type="number" inputMode="decimal" step="0.01" value={f.monto}
             onChange={(e) => setF({ ...f, monto: e.target.value })} /></CampoControl>}
         </div>

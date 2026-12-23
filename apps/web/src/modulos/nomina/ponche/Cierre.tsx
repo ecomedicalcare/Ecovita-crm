@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { quincenaDe, sumarDias, type CierreAsistencia, type CierreFila } from '@ecovita/shared';
 import { Aviso } from '@/components/ecognia/Bloques';
-import { Apilado, Boton, Campo, CampoControl, Celda, confirmar, Icono, nf, Tabla, toast, Vacio } from '@/kit';
+import { Apilado, Boton, Campo, CampoControl, Celda, confirmar, Icono, nf, Tabla, toast, Vacio, Seleccion } from '@/kit';
 import { useConsulta } from '@/lib/consulta';
 import { cn } from '@/lib/utils';
 
@@ -84,8 +84,7 @@ export function Cierre() {
   return (
     <Apilado>
       <div className="flex flex-wrap items-end gap-2">
-        <CampoControl etiqueta="Quincena"><select className="ck-select" value={quincena} onChange={(e) => { setQuincena(e.target.value); setHasta(''); }}>
-          {quincenas.map((q) => <option key={q.valor} value={q.valor}>{q.etiqueta}</option>)}</select></CampoControl>
+        <CampoControl etiqueta="Quincena"><Seleccion valor={quincena} onCambiar={(v) => { setQuincena(v); setHasta(''); }} opciones={[...quincenas.map((q) => ({ valor: String(q.valor), etiqueta: q.etiqueta }))]} /></CampoControl>
         {d && !d.cierre && d.editar && d.filas.length > 0 && <CampoControl etiqueta="Cerrar hasta el">
           <Campo claseEntrada="tabular-nums" type="date" value={hasta || d.hasta} min={d.desde} max={d.hasta} onChange={(e) => setHasta(e.target.value)} /></CampoControl>}
       </div>

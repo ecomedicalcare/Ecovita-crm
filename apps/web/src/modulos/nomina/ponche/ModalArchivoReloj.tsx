@@ -2,7 +2,7 @@ import { useEffect, useMemo, useState } from 'react';
 import {
   FORMATOS_FECHA, MAPEO_ZKTECO, NOMBRE_FORMATO, leerArchivoReloj, mapeoArchivoSchema, partirArchivo, type MapeoArchivo, type RelojFila, type ResultadoIngreso,
 } from '@ecovita/shared';
-import { Alternar, Apilado, Boton, Campo, CampoControl, Celda, Modal, nf, Tabla, toast, ZonaArchivo } from '@/kit';
+import { Alternar, Apilado, Boton, Campo, CampoControl, Celda, Modal, nf, Tabla, toast, ZonaArchivo, Seleccion } from '@/kit';
 import { Aviso } from '@/components/ecognia/Bloques';
 import { Casilla } from '@/components/ecognia/Chips';
 
@@ -58,10 +58,8 @@ export function ModalArchivoReloj({ r, onCerrar }: { r: RelojFila | null; onCerr
             <CampoControl etiqueta="Columna de la fecha *"><Campo claseEntrada="tabular-nums" type="number" min={1} max={30} value={m.fecha} onChange={col('fecha')} /></CampoControl>
             <CampoControl etiqueta="Columna de la hora" ayuda="Vacía si la fecha trae la hora"><Campo claseEntrada="tabular-nums" type="number" min={1} max={30} value={m.hora ?? ''} onChange={col('hora', true)} /></CampoControl>
             <CampoControl etiqueta="Columna del tipo" ayuda="Opcional (entrada, salida…)"><Campo claseEntrada="tabular-nums" type="number" min={1} max={30} value={m.tipo ?? ''} onChange={col('tipo', true)} /></CampoControl>
-            <CampoControl etiqueta="Cómo viene la fecha"><select className="ck-select w-full" value={m.formato} onChange={(e) => setM({ ...m, formato: e.target.value as MapeoArchivo['formato'] })}>
-              {FORMATOS_FECHA.map((f) => <option key={f} value={f}>{NOMBRE_FORMATO[f]}</option>)}</select></CampoControl>
-            <CampoControl etiqueta="Separador"><select className="ck-select w-full" value={m.separador} onChange={(e) => setM({ ...m, separador: e.target.value as MapeoArchivo['separador'] })}>
-              {Object.entries(SEPARADORES).map(([k, t]) => <option key={k} value={k}>{t}</option>)}</select></CampoControl>
+            <CampoControl etiqueta="Cómo viene la fecha"><Seleccion valor={m.formato} onCambiar={(v) => setM({ ...m, formato: v as MapeoArchivo['formato'] })} opciones={[...FORMATOS_FECHA.map((f) => ({ valor: String(f), etiqueta: NOMBRE_FORMATO[f] }))]} /></CampoControl>
+            <CampoControl etiqueta="Separador"><Seleccion valor={m.separador} onCambiar={(v) => setM({ ...m, separador: v as MapeoArchivo['separador'] })} opciones={[...Object.entries(SEPARADORES).map(([k, t]) => ({ valor: String(k), etiqueta: t }))]} /></CampoControl>
           </div>
           <Casilla etiqueta="La primera línea son los títulos" checked={m.encabezado} onCheckedChange={(v) => setM({ ...m, encabezado: v === true })} />
         </>}

@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { retencionNueva, type DetalleLiqHonorario } from '@ecovita/shared';
-import { Boton, Campo, CampoControl, Modal, money, toast } from '@/kit';
+import { Boton, Campo, CampoControl, Modal, money, toast, Seleccion } from '@/kit';
 import { ErrorApi } from '@/lib/api';
 import { useConsulta } from '@/lib/consulta';
 import { CLAVE_CATALOGO, catalogo } from '../api';
@@ -45,11 +45,7 @@ export function ModalPagarLiq({ l, onCerrar }: { l: DetalleLiqHonorario | null; 
       <form className="ck-apilado" noValidate onSubmit={(x) => { x.preventDefault(); void pagar(); }}>
         <div className={CAMPOS}>
           <CampoControl etiqueta="Sale de *" ancho>
-            <select className="ck-select w-full" value={f.origen} aria-invalid={(!!err && !f.origen) || undefined}
-              onChange={(x) => { setF({ ...f, origen: x.target.value }); setErr(null); }}>
-              <option value="">Elija el banco o la caja…</option>
-              {(cat?.origenes ?? []).map((o) => <option key={o.valor} value={o.valor}>{o.nombre} · {money(o.saldo)}</option>)}
-            </select>
+            <Seleccion valor={f.origen} aria-invalid={(!!err && !f.origen) || undefined} onCambiar={(v) => { setF({ ...f, origen: v }); setErr(null); }} opciones={[{ valor: "", etiqueta: "Elija el banco o la caja…" }, ...(cat?.origenes ?? []).map((o) => ({ valor: String(o.valor), etiqueta: <>{o.nombre} · {money(o.saldo)}</> }))]} />
           </CampoControl>
           <CampoControl etiqueta="Monto *">
             <Campo claseEntrada="tabular-nums" type="number" inputMode="decimal" min={0} step="0.01" max={saldo} value={f.monto}

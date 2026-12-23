@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { CAUSAS_SALIDA, NOMBRE_CAUSA, salidaSchema, type CausaSalida, type DetalleLiquidacion } from '@ecovita/shared';
-import { Boton, Campo, CampoControl, Modal } from '@/kit';
+import { Boton, Campo, CampoControl, Modal, Seleccion } from '@/kit';
 import { Casilla } from '@/components/ecognia/Chips';
 import { guardarSalida } from './api';
 import { APOYO, CAMPOS } from './clases';
@@ -51,8 +51,7 @@ export function ModalSalida({ de, onCerrar, onListo }: { de: SalidaDe | null; on
       <form className="ck-apilado" noValidate onSubmit={(x) => { x.preventDefault(); void guardar(); }}>
         <div className={CAMPOS}>
           <CampoControl etiqueta="Causa *" ancho ayuda={AYUDA[f.causa]}>
-            <select className="ck-select w-full" value={f.causa} onChange={(x) => pon({ causa: x.target.value as CausaSalida })}>
-              {CAUSAS_SALIDA.map((c) => <option key={c} value={c}>{NOMBRE_CAUSA[c]}</option>)}</select></CampoControl>
+            <Seleccion valor={f.causa} onCambiar={(v) => pon({ causa: v as CausaSalida })} opciones={[...CAUSAS_SALIDA.map((c) => ({ valor: String(c), etiqueta: NOMBRE_CAUSA[c] }))]} /></CampoControl>
           <CampoControl etiqueta="Fecha del aviso *" ayuda="Cuando se comunicó la terminación."><input type="date" className="ck-input" value={f.aviso}
             onChange={(x) => pon({ aviso: x.target.value, salida: f.salida < x.target.value ? x.target.value : f.salida })} /></CampoControl>
           <CampoControl etiqueta="Último día trabajado *"><input type="date" className="ck-input" min={f.aviso} value={f.salida} onChange={(x) => pon({ salida: x.target.value })} /></CampoControl>

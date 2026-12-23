@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { PARENTESCOS_NOM, TIPOS_FORMACION, dependienteSchema, formacionSchema, nombreDe, type FichaEmpleado } from '@ecovita/shared';
-import { Apilado, Boton, BotonIcono, Campo, CampoControl, confirmar, Icono, toast } from '@/kit';
+import { Apilado, Boton, BotonIcono, Campo, CampoControl, confirmar, Icono, toast, Seleccion } from '@/kit';
 import { Casilla } from '@/components/ecognia/Chips';
 import { guardarDependiente, guardarFormacion, quitarFila } from '../api';
 import { APOYO, CAMPOS, TITULO } from '../clases';
@@ -59,8 +59,7 @@ export function Familia({ f, editar }: { f: FichaEmpleado; editar: boolean }) {
           <div className={CAMPOS}>
             <CampoControl etiqueta="Nombre completo *"><Campo maxLength={120} value={dep.nombre} aria-invalid={!!err || undefined}
               onChange={(x) => { setErr(''); setDep({ ...dep, nombre: x.target.value }); }} /></CampoControl>
-            <CampoControl etiqueta="Parentesco"><select className="ck-select w-full" value={dep.parentesco} onChange={(x) => setDep({ ...dep, parentesco: x.target.value })}>
-              {PARENTESCOS_NOM.map(([k, n]) => <option key={k} value={k}>{n}</option>)}</select></CampoControl>
+            <CampoControl etiqueta="Parentesco"><Seleccion valor={dep.parentesco} onCambiar={(v) => setDep({ ...dep, parentesco: v })} opciones={[...PARENTESCOS_NOM.map(([k, n]) => ({ valor: String(k), etiqueta: n }))]} /></CampoControl>
             <CampoControl etiqueta="Fecha de nacimiento"><Campo type="date" value={dep.nacimiento} onChange={(x) => setDep({ ...dep, nacimiento: x.target.value })} /></CampoControl>
             <CampoControl etiqueta="Cédula o acta"><Campo maxLength={30} value={dep.documento} onChange={(x) => setDep({ ...dep, documento: x.target.value })} /></CampoControl>
           </div>
@@ -82,8 +81,7 @@ export function Familia({ f, editar }: { f: FichaEmpleado; editar: boolean }) {
           {editar && !form && <Boton tamano="sm" icono="plus" onClick={() => abrirFor(FOR0)}>Agregar</Boton>}</div>
         {form && <form className="ck-apilado" noValidate onSubmit={(x) => { x.preventDefault(); enviarFor(); }}>
           <div className={CAMPOS}>
-            <CampoControl etiqueta="Tipo"><select className="ck-select w-full" value={form.tipo} onChange={(x) => setForm({ ...form, tipo: x.target.value })}>
-              {TIPOS_FORMACION.map(([k, n]) => <option key={k} value={k}>{n}</option>)}</select></CampoControl>
+            <CampoControl etiqueta="Tipo"><Seleccion valor={form.tipo} onCambiar={(v) => setForm({ ...form, tipo: v })} opciones={[...TIPOS_FORMACION.map(([k, n]) => ({ valor: String(k), etiqueta: n }))]} /></CampoControl>
             <CampoControl etiqueta="Descripción *"><Campo maxLength={200} placeholder="Licenciatura en Enfermería, BLS…" value={form.descripcion}
               aria-invalid={!!err || undefined} onChange={(x) => { setErr(''); setForm({ ...form, descripcion: x.target.value }); }} /></CampoControl>
             <CampoControl etiqueta="Institución"><Campo maxLength={150} value={form.institucion} onChange={(x) => setForm({ ...form, institucion: x.target.value })} /></CampoControl>

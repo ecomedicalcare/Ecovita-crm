@@ -1,5 +1,5 @@
 import { AGRUPAR_COSTO, AGRUPAR_PERSONAL, NOMBRE_AGRUPAR, type AgruparCosto, type TipoReporteNom } from '@ecovita/shared';
-import { Boton, Campo, CampoControl, Lista, toast, Vacio } from '@/kit';
+import { Boton, Campo, CampoControl, Lista, toast, Vacio, Seleccion } from '@/kit';
 import { useConsulta, useVista } from '@/lib/consulta';
 import { exportarReporteNom, reporteNom, claveReporteNom, type FiltroRepNom } from '../api';
 import { imprimirReporteNom } from './imprimirReporteNom';
@@ -29,16 +29,14 @@ export function ReportesNomina({ detalle, abrirFicha }: { detalle: boolean; abri
       <div className="ck-lista__tools items-end">
         <h2 className="m-0 min-w-0 flex-1 text-base font-bold max-lg:basis-full">Reportes de la nómina</h2>
         <CampoControl etiqueta="Reporte">
-          <select className="ck-select" value={v.tipo} onChange={(x) => poner({ tipo: x.target.value as TipoReporteNom })}>
-            {tipos.map((t) => <option key={t.valor} value={t.valor}>{t.texto}</option>)}</select>
+          <Seleccion valor={v.tipo} onCambiar={(v) => poner({ tipo: v as TipoReporteNom })} opciones={[...tipos.map((t) => ({ valor: String(t.valor), etiqueta: t.texto }))]} />
         </CampoControl>
         {conRango && <CampoControl etiqueta="Desde">
           <Campo type="month" value={v.desde} max={v.hasta} onChange={(x) => x.target.value && poner({ desde: x.target.value })} /></CampoControl>}
         {(conRango || conCorte) && <CampoControl etiqueta={conRango ? 'Hasta' : 'Al cierre de'}>
           <Campo type="month" value={v.hasta} max={hoy()} onChange={(x) => x.target.value && poner({ hasta: x.target.value, ...(x.target.value < v.desde ? { desde: x.target.value } : {}) })} /></CampoControl>}
         {conRango && <CampoControl etiqueta="Agrupar por">
-          <select className="ck-select" value={v.por} onChange={(x) => poner({ por: x.target.value as AgruparCosto })}>
-            {grupos.map((g) => <option key={g} value={g}>{NOMBRE_AGRUPAR[g]}</option>)}</select>
+          <Seleccion valor={v.por} onCambiar={(v) => poner({ por: v as AgruparCosto })} opciones={[...grupos.map((g) => ({ valor: String(g), etiqueta: NOMBRE_AGRUPAR[g] }))]} />
         </CampoControl>}
         <Boton icono="file-spreadsheet" onClick={() => void exportarReporteNom(v).catch(fallo)}>Exportar a Excel</Boton>
         <Boton icono="printer" onClick={() => void imprimirReporteNom(v).catch(fallo)}>Imprimir</Boton>

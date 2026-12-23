@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { formatoBancoSchema, type FormatoBanco } from '@ecovita/shared';
-import { Alternar, Boton, Campo, CampoControl, Modal } from '@/kit';
+import { Alternar, Boton, Campo, CampoControl, Modal, Seleccion } from '@/kit';
 import { Casilla } from '@/components/ecognia/Chips';
 import { APOYO, CAMPOS } from '../clases';
 import { Columnas } from './Columnas';
@@ -31,16 +31,12 @@ export function ModalFormato({ base, onCerrar, onListo }: { base: FormatoBanco |
         <div className={CAMPOS}>
           <CampoControl etiqueta="Nombre del formato *"><Campo maxLength={60} value={f.nombre} onChange={(x) => poner({ nombre: x.target.value })} /></CampoControl>
           <CampoControl etiqueta="Tipo de archivo"><Alternar etiqueta="Tipo de archivo" opciones={TIPOS} valor={f.tipo} onCambiar={(v) => poner({ tipo: v as FormatoBanco['tipo'] })} /></CampoControl>
-          {!fijo && <CampoControl etiqueta="Separador"><select className="ck-select" value={f.separador} onChange={(x) => poner({ separador: x.target.value as FormatoBanco['separador'] })}>
-            <option value=",">Coma ( , )</option><option value=";">Punto y coma ( ; )</option><option value="|">Barra ( | )</option><option value="tab">Tabulador</option></select></CampoControl>}
-          <CampoControl etiqueta="Decimales"><select className="ck-select" value={f.decimal} onChange={(x) => poner({ decimal: x.target.value as FormatoBanco['decimal'] })}>
-            <option value="punto">Punto (1500.50)</option><option value="coma">Coma (1500,50)</option></select></CampoControl>
-          <CampoControl etiqueta="Fecha"><select className="ck-select" value={f.fecha} onChange={(x) => poner({ fecha: x.target.value as FormatoBanco['fecha'] })}>
-            {['DDMMAAAA', 'AAAAMMDD', 'DD/MM/AAAA', 'AAAA-MM-DD'].map((v) => <option key={v} value={v}>{v}</option>)}</select></CampoControl>
+          {!fijo && <CampoControl etiqueta="Separador"><Seleccion valor={f.separador} onCambiar={(v) => poner({ separador: v as FormatoBanco['separador'] })} opciones={[{ valor: ",", etiqueta: "Coma ( , )" }, { valor: ";", etiqueta: "Punto y coma ( ; )" }, { valor: "|", etiqueta: "Barra ( | )" }, { valor: "tab", etiqueta: "Tabulador" }]} /></CampoControl>}
+          <CampoControl etiqueta="Decimales"><Seleccion valor={f.decimal} onCambiar={(v) => poner({ decimal: v as FormatoBanco['decimal'] })} opciones={[{ valor: "punto", etiqueta: "Punto (1500.50)" }, { valor: "coma", etiqueta: "Coma (1500,50)" }]} /></CampoControl>
+          <CampoControl etiqueta="Fecha"><Seleccion valor={f.fecha} onCambiar={(v) => poner({ fecha: v as FormatoBanco['fecha'] })} opciones={[...['DDMMAAAA', 'AAAAMMDD', 'DD/MM/AAAA', 'AAAA-MM-DD'].map((v) => ({ valor: String(v), etiqueta: v }))]} /></CampoControl>
           <CampoControl etiqueta="Código de cuenta de ahorro"><Campo maxLength={10} value={f.ahorro} onChange={(x) => poner({ ahorro: x.target.value })} /></CampoControl>
           <CampoControl etiqueta="Código de cuenta corriente"><Campo maxLength={10} value={f.corriente} onChange={(x) => poner({ corriente: x.target.value })} /></CampoControl>
-          <CampoControl etiqueta="Extensión"><select className="ck-select" value={f.extension} onChange={(x) => poner({ extension: x.target.value as FormatoBanco['extension'] })}>
-            <option value="txt">.txt</option><option value="csv">.csv</option></select></CampoControl>
+          <CampoControl etiqueta="Extensión"><Seleccion valor={f.extension} onCambiar={(v) => poner({ extension: v as FormatoBanco['extension'] })} opciones={[{ valor: "txt", etiqueta: ".txt" }, { valor: "csv", etiqueta: ".csv" }]} /></CampoControl>
         </div>
         <div className="flex flex-wrap gap-4">
           {!fijo && <Casilla etiqueta="Primera línea con los títulos" checked={f.titulos} onCheckedChange={(v) => poner({ titulos: v === true })} />}

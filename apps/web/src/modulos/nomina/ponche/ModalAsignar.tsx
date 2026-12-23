@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { asignarTurnoSchema, type AsignacionFila, type HorariosPonche } from '@ecovita/shared';
-import { Boton, Campo, CampoControl, Modal, toast } from '@/kit';
+import { Boton, Campo, CampoControl, Modal, toast, Seleccion } from '@/kit';
 
 import { APOYO, CAMPOS } from '../clases';
 import { asignarTurno } from './api';
@@ -34,10 +34,8 @@ export function ModalAsignar({ a, d, onCerrar }: { a: AsignacionFila | null; d: 
       <form className="ck-apilado" noValidate onSubmit={(e) => { e.preventDefault(); void guardar(); }}>
         {a.turno && <p className={APOYO}>Hoy tiene «{a.turno}» desde el {new Date(`${a.desde}T12:00:00`).toLocaleDateString('es-DO', { day: 'numeric', month: 'long', year: 'numeric' })}. El nuevo turno lo reemplaza desde la fecha que elijas.</p>}
         <div className={CAMPOS}>
-          <CampoControl etiqueta="Turno *"><select className="ck-select w-full" value={f.turno} onChange={(e) => setF({ ...f, turno: e.target.value })}>
-            <option value="">Elige el turno</option>{d.turnos.map((t) => <option key={t.id} value={t.id}>{t.nombre}</option>)}</select></CampoControl>
-          <CampoControl etiqueta="Sede"><select className="ck-select w-full" value={f.sede} onChange={(e) => setF({ ...f, sede: e.target.value })}>
-            <option value="">Sin sede</option>{d.sedes.map((s) => <option key={s.id} value={s.id}>{s.nombre}</option>)}</select></CampoControl>
+          <CampoControl etiqueta="Turno *"><Seleccion valor={f.turno} onCambiar={(v) => setF({ ...f, turno: v })} opciones={[{ valor: "", etiqueta: "Elige el turno" }, ...d.turnos.map((t) => ({ valor: String(t.id), etiqueta: t.nombre }))]} /></CampoControl>
+          <CampoControl etiqueta="Sede"><Seleccion valor={f.sede} onCambiar={(v) => setF({ ...f, sede: v })} opciones={[{ valor: "", etiqueta: "Sin sede" }, ...d.sedes.map((s) => ({ valor: String(s.id), etiqueta: s.nombre }))]} /></CampoControl>
           <CampoControl etiqueta="Desde *"><Campo claseEntrada="tabular-nums" type="date" value={f.desde} onChange={(e) => setF({ ...f, desde: e.target.value })} /></CampoControl>
           {turno && turno.tipo !== 'fijo' && <CampoControl etiqueta="Día 1 del ciclo" ayuda="La fecha en que le toca el primer día del ciclo.">
             <Campo claseEntrada="tabular-nums" type="date" value={f.ciclo} onChange={(e) => setF({ ...f, ciclo: e.target.value })} /></CampoControl>}

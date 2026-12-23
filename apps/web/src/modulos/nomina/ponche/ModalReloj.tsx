@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { CONEXIONES_RELOJ, NOMBRE_CONEXION, ZONA_RELOJ, relojSchema, type ConexionReloj, type RelojFila } from '@ecovita/shared';
-import { Apilado, Boton, Campo, CampoControl, Modal, toast } from '@/kit';
+import { Apilado, Boton, Campo, CampoControl, Modal, toast, Seleccion } from '@/kit';
 import { Aviso } from '@/components/ecognia/Bloques';
 import { Casilla } from '@/components/ecognia/Chips';
 import { useConsulta } from '@/lib/consulta';
@@ -106,10 +106,8 @@ export function ModalReloj({ r, onCerrar }: { r: RelojFila | 'nuevo' | null; onC
         <p className={APOYO}>Sirve cualquier marca. La marca y el modelo son solo para reconocerlo; lo que importa es cómo entrega las marcas.</p>
         <div className={CAMPOS}>
           <CampoControl etiqueta="Nombre *"><Campo value={f.nombre} onChange={t('nombre')} placeholder="Reloj de la entrada" /></CampoControl>
-          <CampoControl etiqueta="Sede *"><select className="ck-select w-full" value={f.sucursal_id} onChange={t('sucursal_id')}>
-            <option value="">Elige la sede</option>{h?.sedes.map((s) => <option key={s.id} value={s.id}>{s.nombre}</option>)}</select></CampoControl>
-          <CampoControl etiqueta="Conexión *"><select className="ck-select w-full" value={f.conexion} onChange={t('conexion')}>
-            {CONEXIONES_RELOJ.map((c) => <option key={c} value={c}>{NOMBRE_CONEXION[c]}</option>)}</select></CampoControl>
+          <CampoControl etiqueta="Sede *"><Seleccion valor={f.sucursal_id} onCambiar={(v) => t('sucursal_id')({ target: { value: v } })} opciones={[{ valor: "", etiqueta: "Elige la sede" }, ...(h?.sedes ?? []).map((s) => ({ valor: String(s.id), etiqueta: s.nombre }))]} /></CampoControl>
+          <CampoControl etiqueta="Conexión *"><Seleccion valor={f.conexion} onCambiar={(v) => t('conexion')({ target: { value: v } })} opciones={[...CONEXIONES_RELOJ.map((c) => ({ valor: String(c), etiqueta: NOMBRE_CONEXION[c] }))]} /></CampoControl>
           <CampoControl etiqueta={f.conexion === 'adms' ? 'Número de serie *' : 'Número de serie'} ayuda="En el reloj: Menú › Sistema › Información del equipo">
             <Campo value={f.serie} onChange={t('serie')} autoComplete="off" /></CampoControl>
           <CampoControl etiqueta="Marca"><Campo value={f.marca} onChange={t('marca')} placeholder="ZKTeco, Hikvision, Anviz…" /></CampoControl>

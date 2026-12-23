@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import type { ConfigHonorarios } from '@ecovita/shared';
-import { Boton, Campo, CampoControl, Vacio } from '@/kit';
+import { Boton, Campo, CampoControl, Vacio, Seleccion } from '@/kit';
 import { useConsulta } from '@/lib/consulta';
 import { APOYO, CAMPOS, TITULO } from '../clases';
 import { hacer } from '../novedades/comun';
@@ -27,16 +27,10 @@ export function CfgHonorarios() {
       </div>
       <div className={CAMPOS}>
         <CampoControl etiqueta="Cuenta de gasto">
-          <select className="ck-select w-full" value={c.cuenta_id ?? ''} disabled={!d.editar} onChange={(x) => setC({ ...c, cuenta_id: num(x.target.value) })}>
-            <option value="">La del concepto o la general</option>
-            {d.cuentas.map((k) => <option key={k.id} value={k.id}>{k.codigo ? `${k.codigo} · ` : ''}{k.nombre}</option>)}
-          </select>
+          <Seleccion valor={String(c.cuenta_id ?? '')} deshabilitada={!d.editar} onCambiar={(v) => setC({ ...c, cuenta_id: num(v) })} opciones={[{ valor: "", etiqueta: "La del concepto o la general" }, ...d.cuentas.map((k) => ({ valor: String(k.id), etiqueta: <>{k.codigo ? `${k.codigo} · ` : ''}{k.nombre}</> }))]} />
         </CampoControl>
         <CampoControl etiqueta="Concepto de compras">
-          <select className="ck-select w-full" value={c.concepto_id ?? ''} disabled={!d.editar} onChange={(x) => setC({ ...c, concepto_id: num(x.target.value) })}>
-            <option value="">Sin concepto</option>
-            {d.conceptos.map((k) => <option key={k.id} value={k.id}>{k.nombre}</option>)}
-          </select>
+          <Seleccion valor={String(c.concepto_id ?? '')} deshabilitada={!d.editar} onCambiar={(v) => setC({ ...c, concepto_id: num(v) })} opciones={[{ valor: "", etiqueta: "Sin concepto" }, ...d.conceptos.map((k) => ({ valor: String(k.id), etiqueta: k.nombre }))]} />
         </CampoControl>
         <CampoControl etiqueta="Día de pago sugerido">
           <Campo claseEntrada="tabular-nums" type="number" inputMode="numeric" min={0} max={31} value={c.dia_pago} disabled={!d.editar}

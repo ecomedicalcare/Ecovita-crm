@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { parametroNuevoSchema, type ParametroNomina } from '@ecovita/shared';
-import { Boton, Campo, CampoControl, Modal } from '@/kit';
+import { Boton, Campo, CampoControl, Modal, Seleccion } from '@/kit';
 import { guardarParametro } from '../api';
 import { APOYO, CAMPOS } from '../clases';
 import { hacer } from '../novedades/comun';
@@ -34,8 +34,7 @@ export function ModalParametro({ abierto, vigentes, onCerrar }: { abierto: boole
       pie={<><Boton onClick={onCerrar}>Cancelar</Boton><Boton variante="primary" icono="save" ocupado={ocupado} onClick={() => void guardar()}>Guardar</Boton></>}>
       <form className="ck-apilado" noValidate onSubmit={(x) => { x.preventDefault(); void guardar(); }}>
         <div className={CAMPOS}>
-          <CampoControl etiqueta="Parámetro *" ancho><select className="ck-select w-full" value={f.clave} onChange={(x) => pon({ clave: x.target.value })}>
-            {opciones.map((o) => <option key={o.clave} value={o.clave}>{NOMBRES[o.clave] ?? o.clave}</option>)}</select></CampoControl>
+          <CampoControl etiqueta="Parámetro *" ancho><Seleccion valor={f.clave} onCambiar={(v) => pon({ clave: v })} opciones={[...opciones.map((o) => ({ valor: String(o.clave), etiqueta: NOMBRES[o.clave] ?? o.clave }))]} /></CampoControl>
           <CampoControl etiqueta={`Valor * ${elegido?.unidad === 'pct' ? '(%)' : elegido?.unidad === 'rd' ? '(RD$)' : ''}`.trim()}>
             <Campo claseEntrada="tabular-nums" type="number" inputMode="decimal" min={0} step="0.01" value={f.valor} onChange={(x) => pon({ valor: x.target.value })} /></CampoControl>
           <CampoControl etiqueta="Rige desde *"><Campo type="date" value={f.desde} onChange={(x) => pon({ desde: x.target.value })} /></CampoControl>

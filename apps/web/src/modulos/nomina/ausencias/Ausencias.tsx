@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { CON_SUBSIDIO, NOMBRE_AUSENCIA, TIPOS_AUSENCIA, nombreQuincena, type AusenciaFila } from '@ecovita/shared';
-import { abrirMenu, Apilado, Boton, BotonIcono, Celda, CeldaAcciones, confirmar, Filtro, Lista, Marca, money, nf, Paginacion, Tabla, Vacio } from '@/kit';
+import { abrirMenu, Apilado, Boton, BotonIcono, Celda, CeldaAcciones, confirmar, Filtro, Lista, Marca, money, nf, Paginacion, Tabla, Vacio, Seleccion } from '@/kit';
 import { useConsulta, useVista } from '@/lib/consulta';
 import { anularAusencia, ausencias, claveAusencias, cobroSubsidio, quitarAusencia, revisarAusencias, type FiltrosAusencias } from '../api';
 import { hacer, hoyRD } from '../novedades/comun';
@@ -46,11 +46,8 @@ export function Ausencias({ editar, aprobar }: { editar: boolean; aprobar: boole
       <CalendarioAusencias mes={v.cal} setMes={(cal) => setV((a) => ({ ...a, cal }))} abrir={abrirId} />
       <Lista>
         <div className="ck-lista__tools items-end" role="search">
-          <Filtro etiqueta="Estado"><select className="ck-select min-w-0 max-sm:w-full" value={f.estado} onChange={(x) => poner({ estado: x.target.value })}>
-            <option value="pendiente">Por aprobar</option><option value="aprobada">Aprobadas</option><option value="rechazada">Rechazadas</option>
-            <option value="anulada">Anuladas</option><option value="">Todas</option></select></Filtro>
-          <Filtro etiqueta="Tipo"><select className="ck-select min-w-0 max-sm:w-full" value={f.tipo} onChange={(x) => poner({ tipo: x.target.value })}>
-            <option value="">Todos</option>{TIPOS_AUSENCIA.map((t) => <option key={t} value={t}>{NOMBRE_AUSENCIA[t]}</option>)}</select></Filtro>
+          <Filtro etiqueta="Estado"><Seleccion valor={f.estado} onCambiar={(v) => poner({ estado: v })} className="sm:w-auto sm:min-w-40" opciones={[{ valor: "pendiente", etiqueta: "Por aprobar" }, { valor: "aprobada", etiqueta: "Aprobadas" }, { valor: "rechazada", etiqueta: "Rechazadas" }, { valor: "anulada", etiqueta: "Anuladas" }, { valor: "", etiqueta: "Todas" }]} /></Filtro>
+          <Filtro etiqueta="Tipo"><Seleccion valor={f.tipo} onCambiar={(v) => poner({ tipo: v })} className="sm:w-auto sm:min-w-40" opciones={[{ valor: "", etiqueta: "Todos" }, ...TIPOS_AUSENCIA.map((t) => ({ valor: String(t), etiqueta: NOMBRE_AUSENCIA[t] }))]} /></Filtro>
           <Filtro etiqueta="Mes"><input type="month" className="ck-input min-w-0 max-sm:w-full" value={f.mes} onChange={(x) => poner({ mes: x.target.value })} /></Filtro>
           <span className="flex-1" />
           {sel.length > 0 && <>

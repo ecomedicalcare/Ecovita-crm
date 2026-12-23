@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { nombreQuincena, type NovedadFila } from '@ecovita/shared';
-import { abrirMenu, Boton, BotonIcono, Celda, CeldaAcciones, confirmar, Filtro, Lista, Marca, money, nf, Paginacion, Tabla, Vacio } from '@/kit';
+import { abrirMenu, Boton, BotonIcono, Celda, CeldaAcciones, confirmar, Filtro, Lista, Marca, money, nf, Paginacion, Tabla, Vacio, Seleccion } from '@/kit';
 import { useConsulta, useVista } from '@/lib/consulta';
 import { CLAVE_CONCEPTOS, claveNovedades, conceptos, novedades, quitarNovedad, revisarNovedades, type FiltrosNovedades } from '../api';
 import { EstadoNov, conMotivo, hacer, opcionesQuincena } from './comun';
@@ -36,12 +36,9 @@ export function Novedades({ editar, aprobar }: { editar: boolean; aprobar: boole
   return (
     <Lista>
       <div className="ck-lista__tools items-end" role="search">
-        <Filtro etiqueta="Quincena"><select className="ck-select min-w-0 max-sm:w-full" value={f.quincena} onChange={(x) => poner({ quincena: x.target.value })}>
-          <option value="">Todas</option>{opcionesQuincena().map((o) => <option key={o.valor} value={o.valor}>{o.etiqueta}</option>)}</select></Filtro>
-        <Filtro etiqueta="Estado"><select className="ck-select min-w-0 max-sm:w-full" value={f.estado} onChange={(x) => poner({ estado: x.target.value })}>
-          <option value="pendiente">Por aprobar</option><option value="aprobada">Aprobadas</option><option value="rechazada">Rechazadas</option><option value="">Todas</option></select></Filtro>
-        <Filtro etiqueta="Concepto"><select className="ck-select min-w-0 max-sm:w-full" value={f.concepto} onChange={(x) => poner({ concepto: x.target.value })}>
-          <option value="">Todos</option>{cons?.filter((c) => c.manual).map((c) => <option key={c.id} value={c.id}>{c.nombre}</option>)}</select></Filtro>
+        <Filtro etiqueta="Quincena"><Seleccion valor={f.quincena} onCambiar={(v) => poner({ quincena: v })} className="sm:w-auto sm:min-w-40" opciones={[{ valor: "", etiqueta: "Todas" }, ...opcionesQuincena().map((o) => ({ valor: String(o.valor), etiqueta: o.etiqueta }))]} /></Filtro>
+        <Filtro etiqueta="Estado"><Seleccion valor={f.estado} onCambiar={(v) => poner({ estado: v })} className="sm:w-auto sm:min-w-40" opciones={[{ valor: "pendiente", etiqueta: "Por aprobar" }, { valor: "aprobada", etiqueta: "Aprobadas" }, { valor: "rechazada", etiqueta: "Rechazadas" }, { valor: "", etiqueta: "Todas" }]} /></Filtro>
+        <Filtro etiqueta="Concepto"><Seleccion valor={f.concepto} onCambiar={(v) => poner({ concepto: v })} className="sm:w-auto sm:min-w-40" opciones={[{ valor: "", etiqueta: "Todos" }, ...(cons ?? []).filter((c) => c.manual).map((c) => ({ valor: String(c.id), etiqueta: c.nombre }))]} /></Filtro>
         <span className="flex-1" />
         {sel.length > 0 && <>
           <span className="ck-bulk__count"><b>{nf(sel.length)}</b> elegida(s)</span>

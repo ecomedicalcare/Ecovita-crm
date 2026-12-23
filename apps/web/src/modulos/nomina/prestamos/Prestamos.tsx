@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { TIPOS_PRESTAMO, nombreDe, nombreQuincena } from '@ecovita/shared';
-import { Boton, BotonIcono, Celda, CeldaAcciones, Filtro, Lista, money, nf, Paginacion, Tabla, Vacio } from '@/kit';
+import { Boton, BotonIcono, Celda, CeldaAcciones, Filtro, Lista, money, nf, Paginacion, Tabla, Vacio, Seleccion } from '@/kit';
 import { useConsulta, useVista } from '@/lib/consulta';
 import { clavePrestamos, prestamos, type FiltrosPrestamos } from '../api';
 import { EstadoPre } from '../novedades/comun';
@@ -24,12 +24,8 @@ export function Prestamos({ permisos }: { permisos: Permisos }) {
   return (
     <Lista>
       <div className="ck-lista__tools items-end" role="search">
-        <Filtro etiqueta="Estado"><select className="ck-select min-w-0 max-sm:w-full" value={f.estado} onChange={(x) => poner({ estado: x.target.value })}>
-          <option value="vigentes">Vigentes</option><option value="registrado">Por aprobar</option><option value="aprobado">Por desembolsar</option>
-          <option value="activo">Activos</option><option value="saldado">Saldados</option><option value="anulado">Anulados</option>
-          <option value="rechazado">Rechazados</option><option value="">Todos</option></select></Filtro>
-        <Filtro etiqueta="Tipo"><select className="ck-select min-w-0 max-sm:w-full" value={f.tipo} onChange={(x) => poner({ tipo: x.target.value })}>
-          <option value="">Préstamos y avances</option>{TIPOS_PRESTAMO.map(([k, n]) => <option key={k} value={k}>{n}</option>)}</select></Filtro>
+        <Filtro etiqueta="Estado"><Seleccion valor={f.estado} onCambiar={(v) => poner({ estado: v })} className="sm:w-auto sm:min-w-40" opciones={[{ valor: "vigentes", etiqueta: "Vigentes" }, { valor: "registrado", etiqueta: "Por aprobar" }, { valor: "aprobado", etiqueta: "Por desembolsar" }, { valor: "activo", etiqueta: "Activos" }, { valor: "saldado", etiqueta: "Saldados" }, { valor: "anulado", etiqueta: "Anulados" }, { valor: "rechazado", etiqueta: "Rechazados" }, { valor: "", etiqueta: "Todos" }]} /></Filtro>
+        <Filtro etiqueta="Tipo"><Seleccion valor={f.tipo} onCambiar={(v) => poner({ tipo: v })} className="sm:w-auto sm:min-w-40" opciones={[{ valor: "", etiqueta: "Préstamos y avances" }, ...TIPOS_PRESTAMO.map(([k, n]) => ({ valor: String(k), etiqueta: n }))]} /></Filtro>
         <span className="flex-1" />
         {permisos.editar && <Boton variante="primary" icono="hand-coins" onClick={() => setNuevo(true)}>Nuevo préstamo</Boton>}
       </div>

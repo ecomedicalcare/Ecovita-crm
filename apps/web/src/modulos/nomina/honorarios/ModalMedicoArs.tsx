@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { NOMBRE_QUIEN, medicoArsSchema, type QuienFactura } from '@ecovita/shared';
-import { Alternar, Boton, Campo, CampoControl, confirmar, Modal, toast } from '@/kit';
+import { Alternar, Boton, Campo, CampoControl, confirmar, Modal, toast, Seleccion } from '@/kit';
 
 import { APOYO, CAMPOS } from '../clases';
 import { guardarMedicoArs, quitarMedicoArs } from './api';
@@ -42,10 +42,8 @@ export function ModalMedicoArs({ abierta, medicos, ars, onCerrar }: {
       <form className="ck-apilado" noValidate onSubmit={(e) => { e.preventDefault(); void guardar(); }}>
         <p className={APOYO}>Quien tiene el contrato con la ARS es quien le factura. Si le factura el médico, la parte de la ARS no se le liquida: se la paga la ARS a él.</p>
         {!abierta.existe && <div className={CAMPOS}>
-          {abierta.medico_id == null && <CampoControl etiqueta="Médico *"><select className="ck-select w-full" value={f.medico} onChange={(e) => setF({ ...f, medico: e.target.value })}>
-            <option value="">Elige el médico</option>{medicos.map((m) => <option key={m.id} value={m.id}>{m.nombre}</option>)}</select></CampoControl>}
-          <CampoControl etiqueta="ARS *"><select className="ck-select w-full" value={f.ars} onChange={(e) => setF({ ...f, ars: e.target.value })}>
-            <option value="">Elige la ARS</option>{ars.map((a) => <option key={a.id} value={a.id}>{a.nombre}</option>)}</select></CampoControl>
+          {abierta.medico_id == null && <CampoControl etiqueta="Médico *"><Seleccion valor={f.medico} onCambiar={(v) => setF({ ...f, medico: v })} opciones={[{ valor: "", etiqueta: "Elige el médico" }, ...medicos.map((m) => ({ valor: String(m.id), etiqueta: m.nombre }))]} /></CampoControl>}
+          <CampoControl etiqueta="ARS *"><Seleccion valor={f.ars} onCambiar={(v) => setF({ ...f, ars: v })} opciones={[{ valor: "", etiqueta: "Elige la ARS" }, ...ars.map((a) => ({ valor: String(a.id), etiqueta: a.nombre }))]} /></CampoControl>
         </div>}
         <div className={CAMPOS}>
           <CampoControl etiqueta="Código de prestador" ayuda="El que le dio esa ARS al médico (opcional)">
