@@ -57,6 +57,18 @@ activarlas. Si el equipo no tiene Worklist, se teclea el número del estudio en 
   con fecha de hoy lo pendiente de días anteriores.
 - **MPPS: apagado** (Orthanc no lo recibe y no hace falta). **Storage Commitment:** opcional; Orthanc lo acepta.
 
+## SonoScape E2 de la clínica · lo que se vio en el equipo (fotos de Carlos, 23-dic-2026)
+- *System Settings › DICOM › Dicom Service* lista los servidores (Add, Edit, Ping, **Verify**). Ya tiene uno de
+  **Storage** «KONTAB» (AE `ORTHANC`, 10.0.0.7, puerto 4242) de otro sistema de Carlos: se deja como está. Se pueden
+  tener varios Storage activos y el equipo manda a todos.
+- El equipo **sí tiene Worklist** (botón *WorkList* en *New Patient*), pero hoy dice «Connect to Scp Failed!» porque no
+  hay ningún servidor de tipo **Worklist** en la lista: con *Add* se elige *Service Type › Worklist*.
+- *Local Setting*: Station Name `US_Station`, **AE Title `AE`** (genérico: conviene `SONOE2`), puerto 104. Compresión 2D
+  Ninguna, clips JPEG sin pérdida y *Send at end of exam* encendido: así están bien.
+- En *Report* no aparece el envío de medidas en SR: si el equipo no lo manda, las medidas no llegan y se escriben a mano.
+- **Mismo mini PC que Kontab:** si el puente de Ecognia va en la misma PC (10.0.0.7), Kontab ya usa el 4242: el
+  instalador lo detecta y usa el **4243**. En el E2 los servidores de Ecognia van con ese puerto.
+
 ## Probar sin equipo (simulador)
 Con DCMTK: `echoscu IP 4242 -aec ECOGNIA` (conexión), `findscu -W IP 4242 -aec ECOGNIA -k 0008,0050="*"` (lista de
 trabajo) y `storescu IP 4242 -aec ECOGNIA -aet ECO1 imagen.dcm` (envío). Contra la API, sin Orthanc:

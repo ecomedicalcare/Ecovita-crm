@@ -15,14 +15,17 @@ if (-not (Test-Path .env)) {
   $codigo = Read-Host 'Código de vinculación (Ecognia › Configuración › PACS › Vincular con código)'
   $bytes = New-Object byte[] 24; [System.Security.Cryptography.RandomNumberGenerator]::Create().GetBytes($bytes)
   $orthanc = [Convert]::ToBase64String($bytes) -replace '[^A-Za-z0-9]', ''
-  @("ECOGNIA_URL=$($url.TrimEnd('/'))", "PUENTE_CODIGO=$codigo", 'ORTHANC_USUARIO=ecognia', "ORTHANC_CLAVE=$orthanc") | Set-Content -Encoding ascii .env
+  # pacs-d4: si otro PACS de la clínica ya escucha en 4242 en esta PC (por ejemplo Kontab), el puente usa 4243
+  $p = 4242; while (Get-NetTCPConnection -LocalPort $p -State Listen -ErrorAction SilentlyContinue) { $p++ }
+  @("ECOGNIA_URL=$($url.TrimEnd('/'))", "PUENTE_CODIGO=$codigo", "PUERTO_DICOM=$p", 'ORTHANC_USUARIO=ecognia', "ORTHANC_CLAVE=$orthanc") | Set-Content -Encoding ascii .env
   Write-Host "Clave de la web de Orthanc (guárdala): $orthanc" -ForegroundColor Yellow
 }
 
-# Los equipos de la red local llegan al puerto DICOM 4242 (pide permisos de administrador una sola vez)
-try { if (-not (Get-NetFirewallRule -DisplayName 'Puente PACS DICOM' -ErrorAction SilentlyContinue)) {
-  New-NetFirewallRule -DisplayName 'Puente PACS DICOM' -Direction Inbound -Protocol TCP -LocalPort 4242 -Profile Private,Domain -Action Allow | Out-Null } }
-catch { Write-Host 'No se pudo abrir el puerto 4242 en el firewall: ejecuta PowerShell como administrador.' -ForegroundColor Yellow }
+$puerto = ((Get-Content .env | Where-Object { $_ -like 'PUERTO_DICOM=*' }) -replace 'PUERTO_DICOM=', ''); if (-not $puerto) { $puerto = '4242' }
+# Los equipos de la red local llegan al puerto DICOM (pide permisos de administrador una sola vez)
+try { if (-not (Get-NetFirewallRule -DisplayName "Puente PACS DICOM $puerto" -ErrorAction SilentlyContinue)) {
+  New-NetFirewallRule -DisplayName "Puente PACS DICOM $puerto" -Direction Inbound -Protocol TCP -LocalPort $puerto -Profile Private,Domain -Action Allow | Out-Null } }
+catch { Write-Host "No se pudo abrir el puerto $puerto en el firewall: ejecuta PowerShell como administrador." -ForegroundColor Yellow }
 
 docker compose pull orthanc
 docker compose up -d --build
@@ -33,6 +36,6 @@ docker compose logs --tail 20 puente
 $ip = (Get-NetIPAddress -AddressFamily IPv4 | Where-Object { $_.IPAddress -notlike '127.*' -and $_.PrefixOrigin -ne 'WellKnown' } | Select-Object -First 1).IPAddress
 Write-Host ''
 Write-Host 'Puente instalado. En el ecógrafo (Configuración › Red › DICOM) agrega dos servidores:' -ForegroundColor Green
-Write-Host "  Almacenamiento (Storage):     IP $ip · puerto 4242 · AE Title ECOGNIA"
-Write-Host "  Lista de trabajo (Worklist):  IP $ip · puerto 4242 · AE Title ECOGNIA"
+Write-Host "  Almacenamiento (Storage):     IP $ip · puerto $puerto · AE Title ECOGNIA"
+Write-Host "  Lista de trabajo (Worklist):  IP $ip · puerto $puerto · AE Title ECOGNIA"
 Write-Host 'Y da de alta el AE Title del ecógrafo en Ecognia › Configuración › PACS.'

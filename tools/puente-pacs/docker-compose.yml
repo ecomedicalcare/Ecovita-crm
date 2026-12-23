@@ -7,7 +7,7 @@ services:
     image: orthancteam/orthanc:26.11.1
     restart: unless-stopped
     ports:
-      - "4242:4242"            # DICOM: los equipos de la red local mandan aquí y piden la lista de trabajo
+      - "${PUERTO_DICOM:-4242}:4242"  # DICOM: los equipos mandan aquí y piden la lista de trabajo (4243 si otro PACS ya usa 4242)
       - "127.0.0.1:8042:8042"  # web de Orthanc, solo desde el mismo mini PC
     environment:
       WORKLISTS_PLUGIN_ENABLED: "true"
