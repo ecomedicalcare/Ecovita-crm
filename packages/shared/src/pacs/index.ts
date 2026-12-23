@@ -21,6 +21,7 @@ export * from './mapa-catalogo.js';
 export * from './mapa-calculos.js';
 export * from './mapa-datos.js';
 export * from './mapa-informe.js';
+export * from './mapa-siglas.js';
 export * from './mapa-fistula.js';
 export * from './mapa-abdomen.js';
 export * from './puente.js';

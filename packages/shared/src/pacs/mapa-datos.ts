@@ -37,6 +37,7 @@ export const hallazgoMapaZ = z.object({
   flujo: z.enum(['anterogrado', 'retrogrado', 'bidireccional', 'ausente']).optional(),
   /** Grado que eligió el médico cuando no coincide con el propuesto. */ grado: corto(40),
   nota: corto(300),
+  /** Carlos (23-dic-2026): vena superficial con trayecto tortuoso (várices); el dibujo la traza ondulada. */ tortuosa: z.boolean().optional(),
 });
 export type HallazgoMapa = z.infer<typeof hallazgoMapaZ>;
 

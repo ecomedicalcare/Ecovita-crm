@@ -1,4 +1,4 @@
-import { ESTADOS_ARTERIAL, ESTADOS_VENOSO, ESTADO_MAPA, LIMITES_HALLAZGO, propuestaHallazgo, segmentoMapa, type HallazgoMapa, type LadoMapa } from '@ecovita/shared';
+import { ESTADOS_ARTERIAL, ESTADOS_VENOSO, ESTADO_MAPA, LIMITES_HALLAZGO, esSuperficial, propuestaHallazgo, segmentoMapa, type HallazgoMapa, type LadoMapa } from '@ecovita/shared';
 import { Alternar, Boton, Campo, Seleccion, confirmar } from '@/kit';
 import { Chip } from '@/components/ecognia/Chips';
 import { Aviso } from '@/components/ecognia/Bloques';
@@ -85,6 +85,10 @@ export function Tarjeta({ mp, seg, lado, hallazgoId }: { mp: Mapa; seg: string; 
                   opciones={[{ valor: '', etiqueta: 'Sin indicar' }, { valor: 'calcificada', etiqueta: 'Calcificada' }, { valor: 'fibrosa', etiqueta: 'Fibrosa' }, { valor: 'mixta', etiqueta: 'Mixta' }, { valor: 'blanda', etiqueta: 'Blanda' }, { valor: 'ulcerada', etiqueta: 'Ulcerada' }]} />
               )}
             </div>
+          )}
+          {esSuperficial(s.etapa) && (
+            <Alternar etiqueta="Trayecto" valor={h.tortuosa ? 'si' : 'no'} onCambiar={(v) => poner({ tortuosa: v === 'si' || undefined })}
+              opciones={[{ valor: 'no', etiqueta: 'Recto' }, { valor: 'si', etiqueta: 'Tortuoso (várices)' }]} />
           )}
           {prop && (
             <Aviso tono={prop.grado === 'normal' ? 'info' : 'peligro'} icono={prop.grado === 'normal' ? 'info' : 'triangle-alert'} titulo={`El sistema propone: ${prop.texto}`}>
