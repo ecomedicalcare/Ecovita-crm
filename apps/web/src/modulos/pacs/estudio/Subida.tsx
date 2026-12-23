@@ -1,12 +1,13 @@
 import { useRef, useState } from 'react';
 import type { EstudioPacs } from '@ecovita/shared';
-import { Icono, toast } from '@/kit';
+import { Boton, Icono, toast } from '@/kit';
 import { Progress } from '@/components/ui/progress';
 import { cn } from '@/lib/utils';
 import { DatoPacs, SeccionPacs, TIPO_ARCHIVO } from '../comun/Bloques';
 import { subirConProgreso } from '@/lib/api';
 import { refrescar } from '../api';
 import { ZonaDrop } from './ZonaDrop';
+import { Captura } from './captura/Captura';
 
 /**
  * Cargar imágenes del estudio (CKFX.Upload · RONDA 20): arrastrar o elegir varios archivos (JPG, PNG, GIF, WEBP o PDF,
@@ -20,6 +21,7 @@ let sec = 0;
 
 export function Subida({ e, alTerminar }: { e: EstudioPacs; alTerminar: () => void }) {
   const [items, setItems] = useState<Item[]>([]);
+  const [captura, setCaptura] = useState(false); // pacs-d5a: desde la salida de video del equipo
   const cola = useRef<{ it: Item; f: File }[]>([]), activos = useRef(0), oks = useRef(0);
   const poner = (k: number, c: Partial<Item>) => setItems((l) => l.map((x) => (x.k === k ? { ...x, ...c } : x)));
   const siguiente = () => {
@@ -54,7 +56,8 @@ export function Subida({ e, alTerminar }: { e: EstudioPacs; alTerminar: () => vo
     siguiente();
   };
   return (
-    <SeccionPacs titulo="Cargar imágenes del estudio" icono="image-up">
+    <SeccionPacs titulo="Cargar imágenes del estudio" icono="image-up"
+      extra={<Boton variante="ghost" tamano="sm" icono="monitor" onClick={() => setCaptura(true)} title="Con una capturadora USB conectada a la salida de video del equipo">Capturar desde el equipo</Boton>}>
       <ZonaDrop alSoltar={agregar} titulo="Arrastra aquí las imágenes del estudio" sub="JPG, PNG, GIF, WEBP o PDF hasta 25 MB c/u" />
       {items.length > 0 && <ul className="ckfx-fl">{items.map((it) => { const ext = (it.nombre.split('.').pop() ?? '').toLowerCase(), va = it.estado === 'sube' || it.estado === 'cola'; return (
         <li key={it.k} className={cn('ckfx-fr', it.estado === 'ok' && 'is-ok', it.estado === 'error' && 'is-err')}>
@@ -71,6 +74,7 @@ export function Subida({ e, alTerminar }: { e: EstudioPacs; alTerminar: () => vo
         <DatoPacs t="Notas del técnico" ancho largo>{e.notas_tecnico || 'Sin notas de preparación u observaciones técnicas.'}</DatoPacs>
       </dl>
       <p className="m-0 flex items-start gap-2 text-sm text-muted-foreground [&>svg]:mt-0.5 [&>svg]:size-4 [&>svg]:flex-none"><Icono n="info" /> Sube las imágenes en orden de adquisición. Se recomienda JPG o PNG de buena resolución; el PDF sirve para informes escaneados.</p>
+      <Captura estudioId={e.id} abierto={captura} onCerrar={(c) => { setCaptura(false); if (c) alTerminar(); }} />
     </SeccionPacs>
   );
 }

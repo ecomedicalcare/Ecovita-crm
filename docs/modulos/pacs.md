@@ -801,6 +801,12 @@ Con el ejemplo de otro sistema que Carlos mostró (bandeja por estudio, código 
   (`alertasPuente` de shared) da los avisos para quien tiene `puede_editar_pacs` o `puede_cfg_pacs`: un puente activo sin
   latido en 10 minutos (el que nunca se conectó no avisa), cola con error («atascado») y cuántas imágenes hay sin
   asignar. La lista de PACS los muestra arriba (`lista/AvisoPuente.tsx`, cada minuto). Pruebas `pacs-d3d-salud.test.ts`.
+- **Capturar desde el equipo · pacs-d5a (Carlos: «sigue con otra fase»):** para equipos sin DICOM (o sin puente), una
+  capturadora USB (HDMI/VGA → USB) en la salida de video del equipo; el navegador la ve como cámara. En el estudio,
+  «Cargar imágenes › Capturar desde el equipo» (`estudio/captura/`) la muestra en vivo, recuerda la entrada elegida,
+  guarda el cuadro en PNG («Tomar imagen» o la barra espaciadora) y graba clips MP4 de hasta 60 s (`MediaRecorder`, solo
+  donde el navegador hace MP4: Chrome o Edge al día) con su primer cuadro. La subida (`subir`) acepta `video` (MP4, 200
+  MB) y lo guarda en `video_ruta` como los clips del puente. Pruebas `pacs-d5a-captura.test.ts`.
 - **Clips en video · pacs-d3b (Carlos: «sigue»):** el puente (`tools/puente-pacs/Dockerfile`, Node 22 + ffmpeg) pide a
   Orthanc cada cuadro del clip en PNG y arma un MP4 H.264 (`yuv420p`, `+faststart`, hasta 900 cuadros, a los cuadros por
   segundo del DICOM). Lo manda en `recibir` como `video` junto al primer cuadro; Ecognia acepta MP4 solo ahí (200 MB) y lo

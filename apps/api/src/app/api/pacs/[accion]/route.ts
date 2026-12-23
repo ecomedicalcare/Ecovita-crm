@@ -32,10 +32,11 @@ export const GET = conAuth<P>(PERMISO_ENTRADA, async (req, ctx, { accion }) => {
 /** POST /api/pacs/:accion — acciones que cambian algo (cada una revisa su permiso y queda en la bitácora). */
 export const POST = conAuth<P>(PERMISO_ENTRADA, async (req, ctx, { accion }) => {
   const q: Quien = { uid: ctx.usuarioId, claims: ctx.claims }, p = peticionDe(req);
-  if (accion === 'subir') { // multipart: estudio_id, imagen, anotacion, es_clave
+  if (accion === 'subir') { // multipart: estudio_id, imagen, anotacion, es_clave y video (MP4 de la captura, pacs-d5a)
     const fd = await req.formData().catch(() => null), a = fd?.get('imagen');
     if (!fd || !(a instanceof File)) throw new HttpError(400, 'No se recibió ningún archivo.', 'archivo');
-    return json(await subir(q, fd.get('estudio_id'), a, fd.get('anotacion'), fd.get('es_clave') === '1', p), SIN_CACHE);
+    const v = fd.get('video');
+    return json(await subir(q, fd.get('estudio_id'), a, fd.get('anotacion'), fd.get('es_clave') === '1', p, v instanceof File ? v : undefined), SIN_CACHE);
   }
   if (accion === 'collage') { // multipart: estudio_id, imagen (PNG/JPG), receta (JSON), archivo_id (editar), nombre
     const fd = await req.formData().catch(() => null);
