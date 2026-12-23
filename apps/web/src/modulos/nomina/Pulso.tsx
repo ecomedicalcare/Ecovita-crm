@@ -1,17 +1,20 @@
 import { memo, useCallback } from 'react';
 import { NOMBRE_CATEGORIA, TIPOS_EMPLEADO, nombreDe, nombreQuincena, type FiltrosEmpleadosNom, type ResumenNomina, type ResumenNovedades } from '@ecovita/shared';
-import { ListaBarras, money, moneyCorto, nf, usePaleta, type Cifra } from '@/kit';
+import { Boton, ListaBarras, money, moneyCorto, nf, usePaleta, type Cifra } from '@/kit';
+import { Aviso } from '@/components/ecognia/Bloques';
+import { Insignia } from '@/components/ecognia/Insignias';
 import { GraficaBarras } from '@/kit/graficas';
 import { dia } from './textos';
 
 /**
  * Cifras y panel «Resumen» de Nómina (plantilla de página, plan-nomina §0.4). Arriba, las tarjetas: empleados activos
- * (filtra la lista), costo mensual en salarios, empleados sin salario y el tamaño de la empresa. En el panel, a lo ancho,
+ * (filtra la lista), costo mensual en salarios y empleados sin salario. El tamaño de la empresa no es una cifra: va como
+ * aviso con su acción cuando falta confirmarlo (M1, Carlos 23-dic-2026; `AvisoCategoria`). En el panel, a lo ancho,
  * el costo por departamento (2D·3D); de dos en dos, empleados por tipo y lo que vence en la habilitación del personal.
  */
 type Filtrar = (c: Partial<FiltrosEmpleadosNom>) => void;
 
-export function cifrasNomina(r: ResumenNomina | undefined, filtrar: Filtrar, irParametros: () => void): Cifra[] {
+export function cifrasNomina(r: ResumenNomina | undefined, filtrar: Filtrar): Cifra[] {
   const neto = r ? r.altasMes - r.bajasMes : 0;
   return [
     { icono: 'users-round', etiqueta: 'Empleados activos', valor: r ? nf(r.activos) : '…', onClick: () => filtrar({ estado: 'activo' }),
@@ -22,8 +25,6 @@ export function cifrasNomina(r: ResumenNomina | undefined, filtrar: Filtrar, irP
     { icono: 'circle-alert', etiqueta: 'Sin salario registrado', valor: r ? nf(r.sinSalario) : '…',
       cambio: r?.sinSalario ? { texto: 'Por completar', tono: 'aviso' } : undefined,
       grafico: r ? { tipo: 'medidor', valor: r.activos - r.sinSalario, total: Math.max(1, r.activos) } : undefined },
-    { icono: 'building-2', etiqueta: 'Tamaño de la empresa', valor: r?.categoria.vigente ? NOMBRE_CATEGORIA[r.categoria.vigente] : 'Sin confirmar',
-      onClick: irParametros, cambio: r?.categoria.cambia ? { texto: 'Por confirmar', tono: 'aviso' } : undefined },
   ];
 }
 
@@ -36,6 +37,17 @@ export function cifrasNovedades(r: ResumenNovedades | undefined, ir: (p: 'noveda
     { icono: 'wallet', etiqueta: 'Saldo prestado', valor: r ? moneyCorto(r.saldo_prestado) : '…', nota: 'Cuentas por cobrar a empleados' },
     { icono: 'calendar-clock', etiqueta: 'Cuotas de esta quincena', valor: r ? moneyCorto(r.cuotas_quincena) : '…', nota: r ? nombreQuincena(r.quincena) : undefined },
   ];
+}
+
+/** Aviso del tamaño de la empresa (categoría del Código de Trabajo): solo cuando falta confirmarla o va a cambiar. */
+export function AvisoCategoria({ r, irParametros }: { r: ResumenNomina | undefined; irParametros: () => void }) {
+  if (!r || (r.categoria.vigente && !r.categoria.cambia)) return null;
+  return (
+    <Aviso tono="aviso" icono="building-2" titulo={r.categoria.vigente ? `Tamaño de la empresa: ${NOMBRE_CATEGORIA[r.categoria.vigente]}, por confirmar` : 'Falta confirmar el tamaño de la empresa'}
+      accion={<Boton tamano="sm" variante="soft" onClick={irParametros}>Confirmar</Boton>}>
+      Define las reglas de ley con que se calcula el pago.
+    </Aviso>
+  );
 }
 
 const CostoDepartamento = memo(function CostoDepartamento({ d, color }: { d: ResumenNomina['porDepartamento']; color: string }) {
@@ -68,7 +80,7 @@ export function Pulso({ r, filtrar }: { r: ResumenNomina | undefined; filtrar: F
             {r.vencimientos.map((v) => (
               <li key={`${v.empleado}·${v.descripcion}·${v.vence}`} className="flex min-w-0 flex-wrap items-baseline justify-between gap-x-4">
                 <span className="min-w-0"><b>{v.empleado}</b> · {v.descripcion}</span>
-                <span className={`ck-tag ${v.vence < hoy ? 'ck-tag--danger' : 'ck-tag--warn'} tabular-nums`}>{dia(v.vence)}</span>
+                <Insignia tono={v.vence < hoy ? 'peligro' : 'aviso'} className="tabular-nums">{dia(v.vence)}</Insignia>
               </li>))}
           </ul>
         ) : r.vencenOcultos ? <p className="m-0 text-sm text-muted-foreground">{nf(r.vencenOcultos)} habilitación(es) vencen o ya vencieron. Los nombres los ve quien calcula o aprueba la nómina.</p>
