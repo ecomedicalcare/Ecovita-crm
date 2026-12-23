@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { PUENTE_MIN_FUERA, type DatosPuentes, type PuenteFila } from '@ecovita/shared';
-import { Boton, Campo, Icono, Modal, confirmar, nf, toast } from '@/kit';
+import { Boton, BotonEnlace, Campo, Icono, Modal, confirmar, nf, toast } from '@/kit';
 import { Insignia } from '@/components/ecognia/Insignias';
 import { api } from '@/lib/api';
 import { invalidar, useConsulta } from '@/lib/consulta';
@@ -15,7 +15,7 @@ import { ModalCodigo } from './PacsPuenteCodigo';
 const URL_PUENTES = '/api/pacs/puente_listar';
 const fecha = (f: string | null) => (f ? new Date(f).toLocaleString('es-DO', { dateStyle: 'medium', timeStyle: 'short' }) : 'nunca');
 
-function estadoDe(p: PuenteFila): { tono: 'ok' | 'aviso' | 'peligro' | 'neutro'; texto: string } {
+export function estadoDe(p: PuenteFila): { tono: 'ok' | 'aviso' | 'peligro' | 'neutro'; texto: string } {
   if (p.estado === 'revocado') return { tono: 'neutro', texto: 'Revocada' };
   if (p.vence_el && new Date(`${p.vence_el}T23:59:59`) < new Date()) return { tono: 'peligro', texto: 'Vencida' };
   if (!p.ultima_conexion) return { tono: 'aviso', texto: 'Sin conectar todavía' };
@@ -85,7 +85,8 @@ export function PacsPuente() {
         <div className="grid gap-2">
         {datos && <p className="flex flex-wrap items-center gap-2 text-sm text-muted-foreground"><Icono n="inbox" /> <a className="text-primary underline-offset-4 hover:underline" href="/pacs/sin-asignar">{nf(datos.sin_asignar)} {datos.sin_asignar === 1 ? 'imagen' : 'imágenes'} sin asignar</a> · {nf(datos.equipos)} equipo{datos.equipos === 1 ? '' : 's'} dado{datos.equipos === 1 ? '' : 's'} de alta</p>}
         <div className="flex flex-wrap gap-2"><Boton variante="soft" icono="link" onClick={() => setCodigo(true)}>Vincular con código</Boton>
-          <Boton variante="ghost" icono="key-round" onClick={() => setNuevo(true)}>Crear clave a mano</Boton></div>
+          <Boton variante="ghost" icono="key-round" onClick={() => setNuevo(true)}>Crear clave a mano</Boton>
+          <BotonEnlace variante="ghost" icono="book-open" href="/pacs/guia-puente">Guía paso a paso</BotonEnlace></div>
         </div>
       </div>
       <ModalNuevo abierto={nuevo} onCerrar={() => setNuevo(false)} />

@@ -6,7 +6,7 @@
   "scripts": {
     "predev": "node ../../tools/copiar-ocr.mjs",
     "dev": "vite",
-    "prebuild": "node ../../tools/copiar-ocr.mjs",
+    "prebuild": "node ../../tools/copiar-ocr.mjs && node ../../tools/empacar-puente.mjs",
     "build": "tsc -b && vite build",
     "preview": "vite preview",
     "typecheck": "tsc -b --noEmit"

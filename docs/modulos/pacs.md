@@ -818,3 +818,10 @@ Con el ejemplo de otro sistema que Carlos mostró (bandeja por estudio, código 
   (firma y sello, con la hoja de muestra en tokens `--color-papel-*` y `--color-sello-*` de `tokens-pacs.css`) y
   `PacsPartes.tsx`, sin `style={{}}` ni colores fijos. Las reglas `cfg-px-*` salieron de `pacs.css` (CSS 13 978 → 13 923
   líneas). Vigentes, en el resumen, con `MiniMedidor`; los estudios por año de la retención, con `ListaBarras`.
+- **Guía del puente · pacs-d4 (Carlos 23-dic-2026, tras el piloto con el SonoScape E2):** `/pacs/guia-puente`
+  (`puede_cfg_pacs`, enlace «Guía paso a paso» en Configuración › PACS › Puente). Nueve pasos para Windows o Mac
+  (`Alternar`): requisitos, Docker Desktop (todos los usuarios + WSL 2), red Privada y sin suspensión, código de
+  vinculación (abre el modal desde la guía), instalador (`instalar.ps1` / `instalar.sh`, descarga
+  `/descargas/puente-pacs.zip`), estado del puente en vivo, menú DICOM del equipo (AE Title propio, Storage y Worklist,
+  Verify), alta del equipo y prueba de punta a punta; al final «Si algo falla». Cada paso se marca «Listo» (se recuerda en
+  el navegador) e «Imprimir» la guarda en PDF.
