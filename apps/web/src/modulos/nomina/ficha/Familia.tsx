@@ -7,6 +7,7 @@ import { APOYO, CAMPOS, TITULO } from '../clases';
 import { dia } from '../textos';
 
 import { Insignia } from '@/components/ecognia/Insignias';
+import { Aviso } from '@/components/ecognia/Bloques';
 
 /**
  * Familia y formación (nom-1): dependientes con parentesco (los adicionales del SFS se descuentan en nom-3) y el nivel
@@ -21,7 +22,6 @@ const LI = 'flex min-w-0 flex-wrap items-center justify-between gap-2 border-b b
 async function hacer(p: Promise<{ mensaje: string }>, listo: () => void) {
   try { toast('ok', (await p).mensaje); listo(); } catch (e) { toast('error', (e as Error).message); }
 }
-const ERROR = 'ck-tag ck-tag--danger m-0 self-start';
 
 async function quitar(tipo: 'dependiente' | 'formacion', id: number, nombre: string) {
   if (!(await confirmar({ title: `¿Quitar «${nombre}»?`, icon: 'warning', confirmButtonText: 'Quitar' })).isConfirmed) return;
@@ -65,7 +65,7 @@ export function Familia({ f, editar }: { f: FichaEmpleado; editar: boolean }) {
           </div>
           <Casilla checked={dep.adicional_sfs} onCheckedChange={(v) => setDep({ ...dep, adicional_sfs: v === true })} etiqueta="Dependiente adicional del SFS"
             ayuda="Su costo se descuenta al empleado en la nómina." />
-          {err && <p className={ERROR} role="alert">{err}</p>}
+          {err && <Aviso tono="peligro">{err}</Aviso>}
           <div className="flex flex-wrap gap-2"><Boton type="submit" variante="primary" tamano="sm" icono="save">Guardar</Boton>
             <Boton tamano="sm" onClick={() => setDep(null)}>Cancelar</Boton></div>
         </form>}
@@ -89,14 +89,14 @@ export function Familia({ f, editar }: { f: FichaEmpleado; editar: boolean }) {
             <CampoControl etiqueta="Fecha"><Campo type="date" value={form.fecha} onChange={(x) => setForm({ ...form, fecha: x.target.value })} /></CampoControl>
             <CampoControl etiqueta="Vence"><Campo type="date" value={form.vence} onChange={(x) => setForm({ ...form, vence: x.target.value })} /></CampoControl>
           </div>
-          {err && <p className={ERROR} role="alert">{err}</p>}
+          {err && <Aviso tono="peligro">{err}</Aviso>}
           <div className="flex flex-wrap gap-2"><Boton type="submit" variante="primary" tamano="sm" icono="save">Guardar</Boton>
             <Boton tamano="sm" onClick={() => setForm(null)}>Cancelar</Boton></div>
         </form>}
         {f.formacion.length ? <ul className="m-0 list-none p-0">{f.formacion.map((x) => (
           <li key={x.id} className={LI}><span className="min-w-0"><b>{x.descripcion}</b> · {nombreDe(TIPOS_FORMACION, x.tipo)}
             {x.institucion && <> · {x.institucion}</>}{x.numero && <> · N.º {x.numero}</>}
-            {x.vence && <span className={`ck-tag ml-2 ${x.vence < hoy ? 'ck-tag--danger' : 'ck-tag--ok'}`}>{x.vence < hoy ? 'Venció' : 'Vence'} el {dia(x.vence)}</span>}</span>
+            {x.vence && <Insignia tono={x.vence < hoy ? 'peligro' : 'ok'} className="ml-2">{x.vence < hoy ? 'Venció' : 'Vence'} el {dia(x.vence)}</Insignia>}</span>
             {editar && <span className="flex gap-1"><BotonIcono icono="pencil" etiqueta={`Editar ${x.descripcion}`} onClick={() => editarFor(x)} />
               <BotonIcono icono="trash-2" etiqueta={`Quitar ${x.descripcion}`} onClick={() => void quitar('formacion', x.id, x.descripcion)} /></span>}</li>))}</ul>
           : !form && <p className={APOYO}>Sin títulos ni certificaciones registrados.</p>}

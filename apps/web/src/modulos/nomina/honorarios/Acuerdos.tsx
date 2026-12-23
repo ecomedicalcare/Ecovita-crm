@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react';
 import type { DatosHonorarios, MedicoHonorarios, ReglaHonorarioFila } from '@ecovita/shared';
-import { Apilado, Boton, BotonIcono, Celda, CeldaAcciones, Tabla, Vacio } from '@/kit';
+import { Apilado, Boton, BotonIcono, Celda, CeldaAcciones, Tabla, Vacio, CeldaTitulo } from '@/kit';
 import { APOYO } from '../clases';
 import { Bloque } from '../ponche/Horarios';
 import { ModalAcuerdo } from './ModalAcuerdo';
@@ -33,7 +33,7 @@ export function Acuerdos({ d }: { d: DatosHonorarios }) {
         {d.medicos.length ? <Tabla etiqueta="Acuerdos de los médicos" cols={`minmax(12rem, 1.6fr) minmax(10rem, 1.2fr) minmax(10rem, 1.2fr) minmax(7rem, .8fr)${ed ? ' 8.5rem' : ' 3.5rem'}`}
           cabeceras={['Médico', 'Acuerdo', 'Cómo cobra', 'Excepciones']}>
           {d.medicos.map((m) => <div key={m.medico_id} role="row" className="ck-fila">
-            <div className="ck-fila__main ck-fila__t" role="cell"><b>{m.nombre}</b>{m.especialidad && <small className="block text-muted-foreground">{m.especialidad}</small>}</div>
+            <CeldaTitulo><b>{m.nombre}</b>{m.especialidad && <small className="block text-muted-foreground">{m.especialidad}</small>}</CeldaTitulo>
             <Celda etiqueta="Acuerdo">{ESTADO[m.estado]}{m.acuerdo && <small className="block text-muted-foreground">desde el {fechaCorta(m.acuerdo.desde)}</small>}</Celda>
             <Celda etiqueta="Cómo cobra">{!m.acuerdo || m.acuerdo.persona === 'fisica' ? 'Persona física' : `Sociedad · ${m.acuerdo.rnc}`}</Celda>
             <Celda etiqueta="Excepciones"><span className="tabular-nums">{m.excepciones || '—'}</span></Celda>

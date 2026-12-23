@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { NOMBRE_OBJECION, type DetalleLiqHonorario, type TotalesLiqHonorario, type LineaLiqHonorario } from '@ecovita/shared';
-import { Boton, BotonIcono, Celda, CeldaAcciones, confirmar, money, Tabla, toast, Vacio } from '@/kit';
+import { Boton, BotonIcono, Celda, CeldaAcciones, confirmar, money, Tabla, toast, Vacio, CeldaTitulo } from '@/kit';
 import { useConsulta } from '@/lib/consulta';
 import { APOYO } from '../clases';
 import { Bloque } from '../ponche/Horarios';
@@ -11,6 +11,7 @@ import { ModalAprobarLiq } from './ModalAprobarLiq';
 import { ModalPagarLiq } from './ModalPagarLiq';
 import { anularLiquidacion, calcularLiquidaciones, enviarLiquidacion, claveLiquidacion, liquidacion, quitarAjusteLiquidacion } from './api';
 import { imprimirLiq, imprimirPagoLiq } from './imprimirLiq';
+import { Insignia } from '@/components/ecognia/Insignias';
 
 /**
  * El detalle de una liquidación (hon-3a): los totales, las partes congeladas, los ajustes y las objeciones. Una sola
@@ -76,7 +77,7 @@ export function DetalleLiq({ id }: { id: number }) {
         </span>}>
         <Tabla etiqueta={`Resumen de ${l.numero}`} cols={COLS_RES} acciones={false} cabeceras={['Concepto', { texto: 'Monto', num: true }]}>
           {resumenLiq(l).map(([t, n, nota]) => <div key={t} role="row" className="ck-fila">
-            <div className="ck-fila__main ck-fila__t" role="cell"><b>{t}</b>{nota && <small className="block text-muted-foreground">{nota}</small>}</div>
+            <CeldaTitulo><b>{t}</b>{nota && <small className="block text-muted-foreground">{nota}</small>}</CeldaTitulo>
             <Celda etiqueta="Monto" num><b className="tabular-nums">{money(n)}</b></Celda>
           </div>)}
         </Tabla>
@@ -93,9 +94,9 @@ export function DetalleLiq({ id }: { id: number }) {
           <Boton tamano="sm" icono="message-square-plus" onClick={() => setLinea({ modo: 'objecion', liquidacion_id: l.id })}>Objeción</Boton></span>}>
         {l.lineas.length ? <Tabla etiqueta="Ajustes y objeciones" cols={COLS_LIN} cabeceras={['Motivo', 'Estado', { texto: 'Monto', num: true }]}>
           {l.lineas.map((x) => <div key={x.id} role="row" className="ck-fila">
-            <div className="ck-fila__main ck-fila__t" role="cell"><b>{x.tipo === 'ajuste' ? 'Ajuste' : x.por_medico ? 'Objeción del médico' : 'Objeción'}{x.estudio ? ` · ${x.estudio}` : ''}</b>
-              <small className="block text-muted-foreground">{x.motivo}{x.resolucion ? ` → ${x.resolucion}` : ''} · {x.por}, {x.creado}</small></div>
-            <Celda etiqueta="Estado">{x.estado ? <span className={`ck-tag ${x.estado === 'pendiente' ? 'ck-tag--warn' : 'ck-tag--ok'}`}>{NOMBRE_OBJECION[x.estado]}</span> : '—'}</Celda>
+            <CeldaTitulo><b>{x.tipo === 'ajuste' ? 'Ajuste' : x.por_medico ? 'Objeción del médico' : 'Objeción'}{x.estudio ? ` · ${x.estudio}` : ''}</b>
+              <small className="block text-muted-foreground">{x.motivo}{x.resolucion ? ` → ${x.resolucion}` : ''} · {x.por}, {x.creado}</small></CeldaTitulo>
+            <Celda etiqueta="Estado">{x.estado ? <Insignia tono={x.estado === 'pendiente' ? 'aviso' : 'ok'}>{NOMBRE_OBJECION[x.estado]}</Insignia> : '—'}</Celda>
             <Celda etiqueta="Monto" num><span className="tabular-nums">{x.monto == null ? '—' : money(x.monto)}</span></Celda>
             <CeldaAcciones>
               {abierta && x.tipo === 'ajuste' && <BotonIcono icono="trash-2" etiqueta="Quitar este ajuste" onClick={() => void quitar(x)} />}

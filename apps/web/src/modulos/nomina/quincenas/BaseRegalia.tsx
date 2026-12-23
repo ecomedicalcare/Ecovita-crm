@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import type { FilaRegalia, FuenteMes } from '@ecovita/shared';
-import { Apilado, Boton, BotonIcono, Campo, CampoControl, Celda, CeldaAcciones, confirmar, Modal, money, Tabla } from '@/kit';
+import { Apilado, Boton, BotonIcono, Campo, CampoControl, Celda, CeldaAcciones, confirmar, Modal, money, Tabla, CeldaTitulo } from '@/kit';
+import { Aviso } from '@/components/ecognia/Bloques';
 import { ajusteRegalia, quitarAjusteRegalia } from '../api';
 import { cn } from '@/lib/utils';
 import { APOYO, CAMPOS, TITULO } from '../clases';
@@ -24,8 +25,8 @@ export function BaseRegalia({ anio, filas, editar }: { anio: number; filas: Fila
         { texto: 'Tope', num: true }, { texto: 'A pagar', num: true }]}>
         {filas.map((f) => (
           <div key={f.empleadoId} role="row" className="ck-fila">
-            <div className="ck-fila__main ck-fila__t" role="cell"><button type="button" className="ck-link text-left font-semibold" onClick={() => setVer(f)}>{f.nombre}</button>
-              <small>{f.ajustada ? 'Base corregida a mano' : `${f.meses.filter((m) => m.fuente === 'estimado' || m.fuente === 'mixto').length} mes(es) estimado(s)`}</small></div>
+            <CeldaTitulo><button type="button" className="ck-link text-left font-semibold" onClick={() => setVer(f)}>{f.nombre}</button>
+              <small>{f.ajustada ? 'Base corregida a mano' : `${f.meses.filter((m) => m.fuente === 'estimado' || m.fuente === 'mixto').length} mes(es) estimado(s)`}</small></CeldaTitulo>
             <Celda etiqueta="Base del año" num><span>{money(f.base)}</span></Celda>
             <Celda etiqueta="÷ 12" num><span>{money(f.doceavo)}</span></Celda>
             <Celda etiqueta="Tope" num><span>{f.tope === null ? 'Sin tope' : money(f.tope)}</span></Celda>
@@ -85,7 +86,7 @@ function ModalBase({ anio, fila, editar, onCerrar }: { anio: number; fila: FilaR
               </CampoControl>
             </div>
             {fila.ajuste && <Boton variante="ghost" icono="rotate-ccw" className="self-start" onClick={() => void quitar()}>Volver a la base calculada</Boton>}
-            {err && <p className="ck-tag ck-tag--danger m-0 self-start" role="alert">{err}</p>}
+            {err && <Aviso tono="peligro">{err}</Aviso>}
           </form>)}
       </Apilado>
     </Modal>

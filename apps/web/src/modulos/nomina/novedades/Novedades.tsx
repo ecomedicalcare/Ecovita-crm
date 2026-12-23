@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { nombreQuincena, type NovedadFila } from '@ecovita/shared';
-import { abrirMenu, Boton, BotonIcono, Celda, CeldaAcciones, confirmar, Filtro, Lista, Marca, money, nf, Paginacion, Tabla, Vacio, Seleccion } from '@/kit';
+import { abrirMenu, Boton, BotonIcono, Celda, CeldaAcciones, confirmar, Filtro, Lista, Marca, money, nf, Paginacion, Tabla, Vacio, Seleccion, BarraLista, CeldaTitulo } from '@/kit';
 import { useConsulta, useVista } from '@/lib/consulta';
 import { CLAVE_CONCEPTOS, claveNovedades, conceptos, novedades, quitarNovedad, revisarNovedades, type FiltrosNovedades } from '../api';
 import { EstadoNov, conMotivo, hacer, opcionesQuincena } from './comun';
@@ -35,7 +35,7 @@ export function Novedades({ editar, aprobar }: { editar: boolean; aprobar: boole
   const hay = !!(f.quincena || f.concepto || f.estado);
   return (
     <Lista>
-      <div className="ck-lista__tools items-end" role="search">
+      <BarraLista clase="items-end">
         <Filtro etiqueta="Quincena"><Seleccion valor={f.quincena} onCambiar={(v) => poner({ quincena: v })} className="sm:w-auto sm:min-w-40" opciones={[{ valor: "", etiqueta: "Todas" }, ...opcionesQuincena().map((o) => ({ valor: String(o.valor), etiqueta: o.etiqueta }))]} /></Filtro>
         <Filtro etiqueta="Estado"><Seleccion valor={f.estado} onCambiar={(v) => poner({ estado: v })} className="sm:w-auto sm:min-w-40" opciones={[{ valor: "pendiente", etiqueta: "Por aprobar" }, { valor: "aprobada", etiqueta: "Aprobadas" }, { valor: "rechazada", etiqueta: "Rechazadas" }, { valor: "", etiqueta: "Todas" }]} /></Filtro>
         <Filtro etiqueta="Concepto"><Seleccion valor={f.concepto} onCambiar={(v) => poner({ concepto: v })} className="sm:w-auto sm:min-w-40" opciones={[{ valor: "", etiqueta: "Todos" }, ...(cons ?? []).filter((c) => c.manual).map((c) => ({ valor: String(c.id), etiqueta: c.nombre }))]} /></Filtro>
@@ -46,7 +46,7 @@ export function Novedades({ editar, aprobar }: { editar: boolean; aprobar: boole
           <Boton variante="primary" icono="check-check" onClick={() => void revisar(sel, 'aprobar')}>Aprobar {nf(sel.length)}</Boton>
         </>}
         {editar && !sel.length && <Boton variante="primary" icono="plus" onClick={() => setForm('nueva')}>Nueva novedad</Boton>}
-      </div>
+      </BarraLista>
       {error && !l ? <Vacio error icono="wifi-off" titulo="No se pudieron cargar las novedades" detalle={String(error)} />
         : !l ? <div className="eco-esqueleto" aria-busy="true"><i /><i /><i /></div>
         : !l.filas.length ? <Vacio icono={hay ? 'search-x' : 'clipboard-list'} titulo={f.estado === 'pendiente' && !f.quincena && !f.concepto ? 'Nada por aprobar' : 'Ninguna novedad con ese filtro'}
@@ -62,8 +62,8 @@ export function Novedades({ editar, aprobar }: { editar: boolean; aprobar: boole
               <div key={n.id} role="row" className="ck-fila">
                 {elegibles.length > 0 && (puedo ? <Marca marcada={sel.includes(n.id)} etiqueta={`Elegir la novedad de ${n.empleado}`}
                   alternar={() => setSel((a) => (a.includes(n.id) ? a.filter((x) => x !== n.id) : [...a, n.id]))} /> : <span role="cell" />)}
-                <div className="ck-fila__main ck-fila__t" role="cell"><b>{n.empleado}</b><small><span className="ck-code">{n.codigo}</span>
-                  {n.registrado_por && (n.propia ? ' · la registraste tú' : ` · registró ${n.registrado_por}`)}</small></div>
+                <CeldaTitulo><b>{n.empleado}</b><small><span className="ck-code">{n.codigo}</span>
+                  {n.registrado_por && (n.propia ? ' · la registraste tú' : ` · registró ${n.registrado_por}`)}</small></CeldaTitulo>
                 <Celda etiqueta="Concepto"><b>{n.concepto}</b><small>{n.tipo === 'ingreso' ? 'Ingreso' : 'Descuento'}
                   {n.cantidad !== null && n.tarifa !== null && ` · ${nf(n.cantidad, 2)} × ${money(n.tarifa)}`}{n.motivo && ` · ${n.motivo}`}</small></Celda>
                 <Celda etiqueta="Quincena"><b>{nombreQuincena(n.desde)}</b>{n.repeticion === 'fija' && <small>Fija {n.hasta ? `hasta la ${nombreQuincena(n.hasta)}` : 'sin fecha de fin'}</small>}</Celda>

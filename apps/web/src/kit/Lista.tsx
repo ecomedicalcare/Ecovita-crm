@@ -12,9 +12,9 @@ export function Lista({ clase, children }: { clase?: string; children: ReactNode
 }
 
 /** Barra de búsqueda y filtros de la lista. En el celular cada control ocupa el ancho completo (nada se corta). */
-export function BarraLista({ etiqueta = 'Buscar y filtrar', children }: { etiqueta?: string; children: ReactNode }) {
+export function BarraLista({ etiqueta = 'Buscar y filtrar', clase, children }: { etiqueta?: string; clase?: string; children: ReactNode }) {
   return (
-    <div className="ck-lista__tools max-sm:*:w-full max-sm:*:basis-full" role="search" aria-label={etiqueta}>
+    <div className={cn('ck-lista__tools max-sm:*:w-full max-sm:*:basis-full', clase)} role="search" aria-label={etiqueta}>
       {children}
     </div>
   );
@@ -34,6 +34,16 @@ export function Buscador({ valor, onCambiar, placeholder, etiqueta, clase }: {
 }
 
 /** Fila de la `Tabla` (en el celular pasa a tarjeta). */
+/** Barra de la lista sin búsqueda: título y botones (Nuevo, Exportar…). */
+export function BarraHerramientas({ clase, children }: { clase?: string; children: ReactNode }) {
+  return <div className={cn('ck-lista__tools', clase)}>{children}</div>;
+}
+
+/** Celda principal de solo texto: nombre en negrita y, debajo, el detalle en pequeño. */
+export function CeldaTitulo({ clase, children }: { clase?: string; children: ReactNode }) {
+  return <div className={cn('ck-fila__main ck-fila__t', clase)} role="cell">{children}</div>;
+}
+
 export function Fila({ clase, children }: { clase?: string; children: ReactNode }) {
   return <div role="row" className={cn('ck-fila', clase)}>{children}</div>;
 }

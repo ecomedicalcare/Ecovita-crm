@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { CON_SUBSIDIO, NOMBRE_AUSENCIA, TIPOS_AUSENCIA, nombreQuincena, type AusenciaFila } from '@ecovita/shared';
-import { abrirMenu, Apilado, Boton, BotonIcono, Celda, CeldaAcciones, confirmar, Filtro, Lista, Marca, money, nf, Paginacion, Tabla, Vacio, Seleccion } from '@/kit';
+import { abrirMenu, Apilado, Boton, BotonIcono, Celda, CeldaAcciones, confirmar, Filtro, Lista, Marca, money, nf, Paginacion, Tabla, Vacio, Seleccion, BarraLista, CeldaTitulo } from '@/kit';
 import { useConsulta, useVista } from '@/lib/consulta';
 import { anularAusencia, ausencias, claveAusencias, cobroSubsidio, quitarAusencia, revisarAusencias, type FiltrosAusencias } from '../api';
 import { hacer, hoyRD } from '../novedades/comun';
@@ -45,7 +45,7 @@ export function Ausencias({ editar, aprobar }: { editar: boolean; aprobar: boole
     <Apilado>
       <CalendarioAusencias mes={v.cal} setMes={(cal) => setV((a) => ({ ...a, cal }))} abrir={abrirId} />
       <Lista>
-        <div className="ck-lista__tools items-end" role="search">
+        <BarraLista clase="items-end">
           <Filtro etiqueta="Estado"><Seleccion valor={f.estado} onCambiar={(v) => poner({ estado: v })} className="sm:w-auto sm:min-w-40" opciones={[{ valor: "pendiente", etiqueta: "Por aprobar" }, { valor: "aprobada", etiqueta: "Aprobadas" }, { valor: "rechazada", etiqueta: "Rechazadas" }, { valor: "anulada", etiqueta: "Anuladas" }, { valor: "", etiqueta: "Todas" }]} /></Filtro>
           <Filtro etiqueta="Tipo"><Seleccion valor={f.tipo} onCambiar={(v) => poner({ tipo: v })} className="sm:w-auto sm:min-w-40" opciones={[{ valor: "", etiqueta: "Todos" }, ...TIPOS_AUSENCIA.map((t) => ({ valor: String(t), etiqueta: NOMBRE_AUSENCIA[t] }))]} /></Filtro>
           <Filtro etiqueta="Mes"><input type="month" className="ck-input min-w-0 max-sm:w-full" value={f.mes} onChange={(x) => poner({ mes: x.target.value })} /></Filtro>
@@ -56,7 +56,7 @@ export function Ausencias({ editar, aprobar }: { editar: boolean; aprobar: boole
             <Boton variante="primary" icono="check-check" onClick={() => void aprobarVarias(sel)}>Aprobar {nf(sel.length)}</Boton>
           </>}
           {editar && !sel.length && <Boton variante="primary" icono="plus" onClick={() => setForm('nueva')}>Nueva ausencia</Boton>}
-        </div>
+        </BarraLista>
         {error && !l ? <Vacio error icono="wifi-off" titulo="No se pudieron cargar las ausencias" detalle={String(error)} />
           : !l ? <div className="eco-esqueleto" aria-busy="true"><i /><i /><i /></div>
           : !l.filas.length ? <Vacio icono={hay ? 'search-x' : 'plane'} titulo={f.estado === 'pendiente' && !f.tipo && !f.mes ? 'Nada por aprobar' : 'Ninguna ausencia con ese filtro'}
@@ -80,8 +80,8 @@ export function Ausencias({ editar, aprobar }: { editar: boolean; aprobar: boole
                 <div key={a.id} role="row" className="ck-fila">
                   {elegibles.length > 0 && (puedo ? <Marca marcada={sel.includes(a.id)} etiqueta={`Elegir la ausencia de ${a.empleado}`}
                     alternar={() => setSel((s) => (s.includes(a.id) ? s.filter((x) => x !== a.id) : [...s, a.id]))} /> : <span role="cell" />)}
-                  <div className="ck-fila__main ck-fila__t" role="cell"><b>{a.empleado}</b><small><span className="ck-code">{a.codigo}</span>
-                    {a.medico && ' · médico'}{a.registrado_por && (a.propia && !a.suya ? ' · la registraste tú' : ` · registró ${a.registrado_por}`)}</small></div>
+                  <CeldaTitulo><b>{a.empleado}</b><small><span className="ck-code">{a.codigo}</span>
+                    {a.medico && ' · médico'}{a.registrado_por && (a.propia && !a.suya ? ' · la registraste tú' : ` · registró ${a.registrado_por}`)}</small></CeldaTitulo>
                   <Celda etiqueta="Tipo"><b>{nombreAus(a)}</b><small>{a.tipo === 'vacaciones' && a.quincena_pago ? `Se paga en la ${nombreQuincena(a.quincena_pago)}`
                     : sub ? `${a.con_goce ? 'El centro completa el salario' : 'El SFS cubre desde el 4.º día'}${a.subsidio_cobrado !== null ? ` · cobrado ${money(a.subsidio_cobrado)}` : a.subsidio_esperado ? ` · subsidio estimado ${money(a.subsidio_esperado)}` : ''}`
                     : a.motivo ?? ''}</small></Celda>

@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import { cuotasNecesarias, nombreQuincena, prestamoSchema, sumarQuincenas, tablaCuotas } from '@ecovita/shared';
 import { Alternar, Boton, Campo, CampoControl, Modal, money, nf, Seleccion } from '@/kit';
+import { Aviso } from '@/components/ecognia/Bloques';
 import { useConsulta } from '@/lib/consulta';
 import { claveTope, crearPrestamo, tope } from '../api';
 import { APOYO, CAMPOS } from '../clases';
@@ -50,12 +51,12 @@ export function ModalPrestamo({ abierto, onCerrar }: { abierto: boolean; onCerra
         {t && (t.salario ? (
           <p className={APOYO}>Salario {money(t.salario)} · neto estimado de la quincena {money(t.neto)} · cuota máxima (30 %) {money(t.cuota_max)}
             {t.saldo_activo > 0 && ` · ya debe ${money(t.saldo_activo)}`}.</p>
-        ) : <p className="ck-tag ck-tag--warn m-0 self-start">No tiene salario registrado: agrégalo en su ficha antes de prestarle.</p>)}
+        ) : <Aviso tono="aviso">No tiene salario registrado: agrégalo en su ficha antes de prestarle.</Aviso>)}
         {monto > 0 && <p className={APOYO}>{f.tipo === 'avance' ? `Se descuenta entero en la ${nombreQuincena(f.primera)}.`
           : `${nf(cuotas)} cuotas de ${money(cuota)}, de la ${nombreQuincena(f.primera)} a la ${nombreQuincena(tabla[tabla.length - 1]!.quincena)}.`}</p>}
-        {pasa && <p className="ck-tag ck-tag--warn m-0 self-start" role="status">La cuota pasa del 30 % del neto.{sugeridas && sugeridas <= 120 ? ` Con ${nf(sugeridas)} cuotas sí cabe${f.tipo === 'avance' ? ' (regístralo como préstamo)' : ''}.` : ''}</p>}
+        {pasa && <Aviso tono="aviso">La cuota pasa del 30 % del neto.{sugeridas && sugeridas <= 120 ? ` Con ${nf(sugeridas)} cuotas sí cabe${f.tipo === 'avance' ? ' (regístralo como préstamo)' : ''}.` : ''}</Aviso>}
         {sugeridas && f.tipo === 'prestamo' && sugeridas <= 120 && <Boton tamano="sm" icono="wand-sparkles" className="self-start" onClick={() => pon({ cuotas: String(sugeridas) })}>Usar {nf(sugeridas)} cuotas</Boton>}
-        {err && <p className="ck-tag ck-tag--danger m-0 self-start" role="alert">{err}</p>}
+        {err && <Aviso tono="peligro">{err}</Aviso>}
       </form>
     </Modal>
   );

@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { NOMBRE_DECL, type FilaDeclaracion } from '@ecovita/shared';
 import { Boton, Campo, CampoControl, Modal, money, Seleccion } from '@/kit';
+import { Aviso } from '@/components/ecognia/Bloques';
 import { useConsulta } from '@/lib/consulta';
 import { CLAVE_CATALOGO, catalogo, pagarDecl } from '../api';
 import { APOYO, CAMPOS } from '../clases';
@@ -43,8 +44,8 @@ export function ModalPagarDecl({ fila, onCerrar }: { fila: FilaDeclaracion | nul
           </CampoControl>
         </div>
         <p className={APOYO}>{fila?.tipo === 'ir3' ? 'El asiento salda «ISR retenido por pagar».' : fila?.tipo === 'ir17' ? 'El asiento salda el ISR retenido de Compras. Quien aprobó una liquidación de honorarios del mes tampoco lo paga.' : 'El asiento salda «TSS por pagar» e «INFOTEP por pagar» (la TSS recauda el INFOTEP).'} Quien presentó la declaración no la paga.</p>
-        {cat && !cat.origenes.length && <p className="ck-tag ck-tag--warn m-0 self-start">No hay bancos ni cajas activos: créalos en Tesorería.</p>}
-        {err && <p className="ck-tag ck-tag--danger m-0 self-start" role="alert">{err}</p>}
+        {cat && !cat.origenes.length && <Aviso tono="aviso">No hay bancos ni cajas activos: créalos en Tesorería.</Aviso>}
+        {err && <Aviso tono="peligro">{err}</Aviso>}
       </form>
     </Modal>
   );

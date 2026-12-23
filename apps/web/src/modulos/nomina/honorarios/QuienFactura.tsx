@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { DIAS_SIN_ENVIAR, NOMBRE_QUIEN, type DatosHonorarios, type FilaQuienFactura } from '@ecovita/shared';
-import { Apilado, Boton, BotonIcono, Celda, CeldaAcciones, nf, Tabla, toast, Vacio } from '@/kit';
+import { Apilado, Boton, BotonIcono, Celda, CeldaAcciones, nf, Tabla, toast, Vacio, CeldaTitulo } from '@/kit';
 import { useConsulta } from '@/lib/consulta';
 import { APOYO } from '../clases';
 import { Bloque } from '../ponche/Horarios';
@@ -40,8 +40,8 @@ export function QuienFactura({ d }: { d: DatosHonorarios }) {
         {q.filas.length ? <Tabla etiqueta="Quién le factura a cada ARS" cols={COLS} acciones={q.editar}
           cabeceras={['Médico', 'ARS', { texto: 'Citas con seguro', num: true }, 'Anotado', 'Sugerencia']}>
           {q.filas.map((f) => <div key={`${f.medico_id}-${f.ars_id}`} role="row" className="ck-fila">
-            <div className="ck-fila__main ck-fila__t" role="cell"><b>{f.medico}</b>
-              {f.choque && <Insignia tono="aviso" className="mt-2 self-start whitespace-normal">{CHOQUE[f.choque]}</Insignia>}</div>
+            <CeldaTitulo><b>{f.medico}</b>
+              {f.choque && <Insignia tono="aviso" className="mt-2 self-start whitespace-normal">{CHOQUE[f.choque]}</Insignia>}</CeldaTitulo>
             <Celda etiqueta="ARS">{f.ars}{f.codigo && <small className="block text-muted-foreground">Código {f.codigo}</small>}</Celda>
             <Celda etiqueta="Citas con seguro" num><span className="tabular-nums">{nf(f.citas)}</span>
               <small className="block text-muted-foreground">{nf(f.enviadas)} enviadas · {nf(f.sin_enviar)} sin enviar{f.recientes ? ` · ${nf(f.recientes)} recientes` : ''}</small></Celda>

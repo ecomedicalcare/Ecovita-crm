@@ -1,12 +1,15 @@
 import { useState } from 'react';
 import { NOMBRE_ESTADO_PERIODO, nombreQuincena, titulo, type EstadoPeriodo } from '@ecovita/shared';
-import { AccionesCabecera, Boton, BotonIcono, Celda, CeldaAcciones, Icono, Lista, money, nf, Tabla, Vacio } from '@/kit';
+import { AccionesCabecera, Boton, BotonIcono, Celda, CeldaAcciones, Icono, Lista, money, nf, Tabla, Vacio, BarraHerramientas, CeldaTitulo } from '@/kit';
 import { useConsulta, useVista } from '@/lib/consulta';
 import { confirmarRecalculo } from './confirmarRecalculo';
 import { CLAVE_QUINCENAS, calcularEspecial, calcularQuincena, quincenas } from '../api';
 import { hacer } from '../novedades/comun';
 import { DetalleQuincena } from './DetalleQuincena';
 import { ModalBonificacion } from './ModalBonificacion';
+import { Aviso } from '@/components/ecognia/Bloques';
+import { Insignia } from '@/components/ecognia/Insignias';
+import type { Tono } from '@/components/ecognia/tonos';
 
 /**
  * Pestaña Quincenas (nom-3, aprobada por Carlos el 13-dic-2026): la lista de quincenas con sus totales y la que toca
@@ -14,8 +17,8 @@ import { ModalBonificacion } from './ModalBonificacion';
  * nom-7 (D2): la regalía y la bonificación son corridas aparte en la misma lista, con su botón y el aviso del plazo.
  */
 const COLS = 'minmax(13rem, 1.6fr) minmax(7rem, .7fr) minmax(6rem, .6fr) minmax(8rem, .9fr) minmax(8rem, .9fr) minmax(8rem, .9fr) minmax(8rem, .9fr) 5.5rem';
-const TONO: Record<EstadoPeriodo, string> = { calculada: 'ck-tag--warn', aprobada: 'ck-tag--ok', pagada: 'ck-tag--info' };
-export const EstadoPeriodoTag = ({ e }: { e: EstadoPeriodo }) => <span className={`ck-tag ${TONO[e]}`}>{NOMBRE_ESTADO_PERIODO[e]}</span>;
+const TONO: Record<EstadoPeriodo, Tono> = { calculada: 'aviso', aprobada: 'ok', pagada: 'info' };
+export const EstadoPeriodoTag = ({ e }: { e: EstadoPeriodo }) => <Insignia tono={TONO[e]}>{NOMBRE_ESTADO_PERIODO[e]}</Insignia>;
 
 export function Quincenas({ editar, aprobar }: { editar: boolean; aprobar: boolean }) {
   const [v, setV] = useVista('nomina-quincenas', { abierta: 0 });
@@ -43,14 +46,14 @@ export function Quincenas({ editar, aprobar }: { editar: boolean; aprobar: boole
     </AccionesCabecera>) : null;
   return (
     <Lista>
-      <div className="ck-lista__tools items-center">
+      <BarraHerramientas clase="items-center">
         <p className="m-0 min-w-0 flex-1 text-sm text-muted-foreground">{l && <><b className="text-foreground">Sigue: {nombreQuincena(l.siguiente)}.</b> </>}
           Cada quincena se calcula, la aprueba otra persona y queda congelada. Para corregirla antes del pago, se reabre con una nota.</p>
         {accion}
-      </div>
+      </BarraHerramientas>
       {l && (l.liquidaciones.length > 0 || l.especiales.aviso) && <ul className="m-0 flex list-none flex-col gap-2 p-4" aria-label="Avisos de las quincenas">
-        {l.liquidaciones.map((t) => <li key={t} className="ck-tag ck-tag--warn m-0 self-start whitespace-normal"><Icono n="door-open" /> {t}</li>)}
-        {l.especiales.aviso && <li className="ck-tag ck-tag--warn m-0 self-start whitespace-normal"><Icono n="triangle-alert" /> {l.especiales.aviso}</li>}
+        {l.liquidaciones.map((t) => <li key={t}><Aviso tono="aviso" icono="door-open">{t}</Aviso></li>)}
+        {l.especiales.aviso && <li><Aviso tono="aviso">{l.especiales.aviso}</Aviso></li>}
       </ul>}
       {error && !l ? <Vacio error icono="wifi-off" titulo="No se pudieron cargar las quincenas" detalle={String(error)} />
         : !l ? <div className="eco-esqueleto" aria-busy="true"><i /><i /><i /></div>
@@ -60,8 +63,8 @@ export function Quincenas({ editar, aprobar }: { editar: boolean; aprobar: boole
             { texto: 'Descuentos', num: true }, { texto: 'Neto', num: true }, { texto: 'Costo clínica', num: true }]}>
           {l.filas.map((p) => (
             <div key={p.id} role="row" className="ck-fila">
-              <div className="ck-fila__main ck-fila__t" role="cell"><button type="button" className="ck-link text-left font-semibold" onClick={() => abrir(p.id)}>{titulo(p.nombre)}</button>
-                <small>{p.aprobadoPor ? `Aprobó ${p.aprobadoPor}` : p.calculadoPor ? `Calculó ${p.calculadoPor}` : ''}{p.bloqueos ? ` · ${nf(p.bloqueos)} aviso(s) por resolver` : ''}</small></div>
+              <CeldaTitulo><button type="button" className="ck-link text-left font-semibold" onClick={() => abrir(p.id)}>{titulo(p.nombre)}</button>
+                <small>{p.aprobadoPor ? `Aprobó ${p.aprobadoPor}` : p.calculadoPor ? `Calculó ${p.calculadoPor}` : ''}{p.bloqueos ? ` · ${nf(p.bloqueos)} aviso(s) por resolver` : ''}</small></CeldaTitulo>
               <Celda etiqueta="Estado"><EstadoPeriodoTag e={p.estado} /></Celda>
               <Celda etiqueta="Empleados" num><span>{nf(p.empleados)}</span></Celda>
               <Celda etiqueta="Bruto" num><span>{money(p.bruto)}</span></Celda>

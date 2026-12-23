@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { BASES_LEGALES, conceptoSchema, type ConceptoNomina } from '@ecovita/shared';
 import { Alternar, Boton, Campo, CampoControl, Modal, Seleccion } from '@/kit';
+import { Aviso } from '@/components/ecognia/Bloques';
 import { Casilla } from '@/components/ecognia/Chips';
 import { useConsulta } from '@/lib/consulta';
 import { CLAVE_CATALOGO, catalogo, guardarConcepto } from '../api';
@@ -60,7 +61,7 @@ export function ModalConcepto({ c, onCerrar }: { c: ConceptoNomina | 'nuevo' | n
         </div>}
         {!sistema && <Casilla checked={f.activo} onCheckedChange={(v) => pon({ activo: v === true })} etiqueta="Activo" ayuda="Uno desactivado ya no se ofrece en las novedades nuevas." />}
         {!sistema && f.tipo === 'descuento' && <p className={APOYO}>La ley no permite descontar por daños, uniformes ni faltas: solo los cinco casos del art. 201.</p>}
-        {err && <p className="ck-tag ck-tag--danger m-0 self-start" role="alert">{err}</p>}
+        {err && <Aviso tono="peligro">{err}</Aviso>}
       </form>
     </Modal>
   );

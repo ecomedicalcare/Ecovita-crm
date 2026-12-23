@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { errorNcfMedico, type DetalleLiqHonorario } from '@ecovita/shared';
 import { Boton, Campo, CampoControl, Modal, money, toast } from '@/kit';
+import { Aviso } from '@/components/ecognia/Bloques';
 import { ErrorApi } from '@/lib/api';
 import { APOYO, CAMPOS } from '../clases';
 import { aprobarLiquidacion } from './api';
@@ -47,7 +48,7 @@ export function ModalAprobarLiq({ l, onCerrar }: { l: DetalleLiqHonorario | null
           Después ya no se puede corregir: se paga o se anula.</p>
         {emite && err?.includes('ya está en la compra') && <label className="flex items-center gap-2 text-sm pointer-coarse:min-h-12">
           <input type="checkbox" className="ck-check" checked={dup} onChange={(x) => setDup(x.target.checked)} /> Aprobar aunque se repita</label>}
-        {err && <p className="ck-tag ck-tag--danger m-0 self-start" role="alert">{err}</p>}
+        {err && <Aviso tono="peligro">{err}</Aviso>}
       </form>
     </Modal>
   );

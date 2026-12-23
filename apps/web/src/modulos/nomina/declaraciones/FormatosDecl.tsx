@@ -6,6 +6,7 @@ import { CLAVE_DECL, guardarConfigDecl, verConfigDecl } from '../api';
 import { APOYO, CAMPOS, TITULO } from '../clases';
 import { hacer } from '../novedades/comun';
 import { ModalPlantilla } from './ModalPlantilla';
+import { Insignia } from '@/components/ecognia/Insignias';
 
 /**
  * Parámetros › Declaraciones (nom-7d, D1, D5 y D6): el formato de cada archivo (el de fábrica, por confirmar, o el
@@ -43,7 +44,7 @@ export function FormatosDecl() {
           return (
             <li key={t} className="flex min-w-0 flex-wrap items-center gap-2 rounded-md bg-muted p-4">
               <div className="flex min-w-0 flex-1 flex-col gap-2"><b>{NOMBRE_DECL[t]}</b>
-                <span className={`ck-tag ${propio ? 'ck-tag--ok' : 'ck-tag--info'} m-0 self-start whitespace-normal`}>{propio ? `Ajustado: ${propio.nombre}` : 'De fábrica, por confirmar'}</span></div>
+                <Insignia tono={propio ? 'ok' : 'info'} className="self-start whitespace-normal">{propio ? `Ajustado: ${propio.nombre}` : 'De fábrica, por confirmar'}</Insignia></div>
               {d.editar && <div className="flex flex-wrap gap-2">
                 {propio && <Boton tamano="sm" icono="rotate-ccw" onClick={() => ponerF(t, null)}>Volver al de fábrica</Boton>}
                 <Boton tamano="sm" icono="pencil" onClick={() => setEditar({ tipo: t, base: propio ?? d.fabrica[t] })}>Ajustar</Boton>

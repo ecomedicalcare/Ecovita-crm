@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { BANCOS, NOMBRE_BANCO, formatoDe, type BancoNomina as Banco, type ConfigBancoNomina, type FormatoBanco } from '@ecovita/shared';
 import { Boton, Campo, CampoControl, Seleccion } from '@/kit';
+import { Aviso } from '@/components/ecognia/Bloques';
 import { useConsulta } from '@/lib/consulta';
 import { CLAVE_BANCO, guardarBanco, verBanco } from '../api';
 import { APOYO, CAMPOS, TITULO } from '../clases';
@@ -32,7 +33,7 @@ export function BancoNomina() {
       <div className="flex min-w-0 flex-col gap-2">
         <h2 id="banco-nomina" className={TITULO}>Banco de la nómina</h2>
         <p className={APOYO}>El archivo para pagar por transferencia sale en el formato del banco que elija este centro.</p>
-        {!d.config && <p className="ck-tag ck-tag--warn m-0 self-start whitespace-normal">Todavía no se ha elegido el banco: el archivo no se puede bajar.</p>}
+        {!d.config && <Aviso tono="aviso">Todavía no se ha elegido el banco: el archivo no se puede bajar.</Aviso>}
       </div>
       <div className={CAMPOS}>
         <CampoControl etiqueta="Banco">
@@ -41,8 +42,8 @@ export function BancoNomina() {
           <Campo claseEntrada="tabular-nums" inputMode="numeric" maxLength={30} value={c.cuentaEmpresa} disabled={!d.editar}
             onChange={(x) => setC({ ...c, cuentaEmpresa: x.target.value.replace(/[^0-9-]/g, '') })} /></CampoControl>
       </div>
-      {c.banco !== 'propio' && <p className="ck-tag ck-tag--info m-0 self-start whitespace-normal">
-        Formato de fábrica por confirmar: compáralo con la plantilla que te dé {NOMBRE_BANCO[c.banco]}. Si algo no coincide, usa «Copiar y ajustar».</p>}
+      {c.banco !== 'propio' && <Aviso tono="info">
+        Formato de fábrica por confirmar: compáralo con la plantilla que te dé {NOMBRE_BANCO[c.banco]}. Si algo no coincide, usa «Copiar y ajustar».</Aviso>}
       {propioSinHacer
         ? <p className={APOYO}>Confeccione el formato con las columnas que pide su banco.</p>
         : f && <div className="flex min-w-0 flex-col gap-2">

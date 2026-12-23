@@ -1,5 +1,5 @@
 import type { FilaVacaciones, FilaVencimiento, ReporteProvisiones } from '@ecovita/shared';
-import { BotonIcono, Celda, CeldaAcciones, money, nf, Tabla, Vacio } from '@/kit';
+import { BotonIcono, Celda, CeldaAcciones, money, nf, Tabla, Vacio, CeldaTitulo } from '@/kit';
 import { APOYO } from '../clases';
 import { dia } from '../textos';
 import { Insignia } from '@/components/ecognia/Insignias';
@@ -29,8 +29,8 @@ export function TablaProvisiones({ p, abrir }: { p: ReporteProvisiones; abrir: A
           { texto: 'Preaviso (ref.)', num: true }, { texto: 'Cesantía (ref.)', num: true }]}>
           {p.filas.map((f) => (
             <div key={f.empleadoId} role="row" className="ck-fila">
-              <div className="ck-fila__main ck-fila__t" role="cell"><span className="font-semibold">{f.nombre}</span>
-                <small>{f.antiguedad} · diario {money(f.diario)}</small></div>
+              <CeldaTitulo><span className="font-semibold">{f.nombre}</span>
+                <small>{f.antiguedad} · diario {money(f.diario)}</small></CeldaTitulo>
               <Celda etiqueta="Regalía" num><span>{money(f.regalia)}</span></Celda>
               <Celda etiqueta="Vacaciones" num><span>{money(f.vacaciones)} <small>({nf(f.vacDias)} d)</small></span></Celda>
               <Celda etiqueta="Preaviso (ref.)" num><span>{money(f.preaviso)} <small>({nf(f.preDias)} d)</small></span></Celda>
@@ -49,8 +49,8 @@ export function TablaVacaciones({ v, abrir }: { v: FilaVacaciones[]; abrir: Abri
       { texto: 'Por tomar', num: true }, { texto: 'Vencidos', num: true }]}>
       {v.map((f) => (
         <div key={f.empleadoId} role="row" className="ck-fila">
-          <div className="ck-fila__main ck-fila__t" role="cell"><span className="font-semibold">{f.nombre}</span>
-            <small>Entró el {dia(f.ingreso)} · año {nf(f.anio)}{f.pendientes ? ` · ${nf(f.pendientes)} día(s) por aprobar` : ''}</small></div>
+          <CeldaTitulo><span className="font-semibold">{f.nombre}</span>
+            <small>Entró el {dia(f.ingreso)} · año {nf(f.anio)}{f.pendientes ? ` · ${nf(f.pendientes)} día(s) por aprobar` : ''}</small></CeldaTitulo>
           <Celda etiqueta="Ganados" num><span>{nf(f.derecho)}</span></Celda>
           <Celda etiqueta="Tomados" num><span>{nf(f.tomados)}</span></Celda>
           <Celda etiqueta="Por tomar" num><b>{nf(f.disponible)}</b></Celda>
@@ -68,11 +68,11 @@ export function TablaVencimientos({ v, abrir }: { v: FilaVencimiento[]; abrir: A
     <Tabla etiqueta="Vencimientos" cols={COLS_X} cabeceras={['Empleado', 'Qué vence', 'Vence', 'Estado']}>
       {v.map((f) => (
         <div key={`${f.empleadoId}-${f.tipo}-${f.descripcion}-${f.vence}`} role="row" className="ck-fila">
-          <div className="ck-fila__main ck-fila__t" role="cell"><span className="font-semibold">{f.nombre}</span></div>
+          <CeldaTitulo><span className="font-semibold">{f.nombre}</span></CeldaTitulo>
           <Celda etiqueta="Qué vence"><span className="whitespace-normal">{TIPO[f.tipo] ?? f.tipo}: {f.descripcion}{f.numero ? ` (${f.numero})` : ''}</span></Celda>
           <Celda etiqueta="Vence"><span>{dia(f.vence)}</span></Celda>
-          <Celda etiqueta="Estado"><span className={`ck-tag ${f.estado === 'vencido' ? 'ck-tag--danger' : 'ck-tag--warn'}`}>
-            {f.estado === 'vencido' ? `Venció hace ${nf(-f.dias)} día(s)` : f.dias === 0 ? 'Vence hoy' : `En ${nf(f.dias)} día(s)`}</span></Celda>
+          <Celda etiqueta="Estado"><Insignia tono={f.estado === 'vencido' ? 'peligro' : 'aviso'}>
+            {f.estado === 'vencido' ? `Venció hace ${nf(-f.dias)} día(s)` : f.dias === 0 ? 'Vence hoy' : `En ${nf(f.dias)} día(s)`}</Insignia></Celda>
           {ficha(abrir, f.empleadoId, f.nombre)}
         </div>))}
     </Tabla>

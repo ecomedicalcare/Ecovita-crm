@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react';
 import { produccionHonorarios, quincenaAnterior, type DatosHonorarios } from '@ecovita/shared';
-import { Apilado, Boton, BotonIcono, CampoControl, Celda, CeldaAcciones, money, nf, Tabla, toast, Vacio } from '@/kit';
+import { Apilado, Boton, BotonIcono, CampoControl, Celda, CeldaAcciones, money, nf, Tabla, toast, Vacio, CeldaTitulo } from '@/kit';
 import { useConsulta } from '@/lib/consulta';
 
 import { APOYO, CAMPOS, TITULO } from '../clases';
@@ -44,8 +44,8 @@ export function Produccion({ d }: { d: DatosHonorarios }) {
             {r.medicos.length ? <Tabla etiqueta="Producción por médico" cols={COLS}
               cabeceras={['Médico', { texto: 'Pagó el paciente', num: true }, { texto: 'Pagó la ARS', num: true }, { texto: 'Insumos', num: true }, { texto: 'Honorario', num: true }]}>
               {r.medicos.map((m) => <div key={m.medico_id} role="row" className="ck-fila">
-                <div className="ck-fila__main ck-fila__t" role="cell"><b>{m.nombre}</b><small className="block text-muted-foreground">{nf(m.estudios)} estudios
-                  {m.excluido ? ` · ${money(m.excluido)} de ARS que factura él` : ''}</small></div>
+                <CeldaTitulo><b>{m.nombre}</b><small className="block text-muted-foreground">{nf(m.estudios)} estudios
+                  {m.excluido ? ` · ${money(m.excluido)} de ARS que factura él` : ''}</small></CeldaTitulo>
                 <Celda etiqueta="Pagó el paciente" num><span className="tabular-nums">{money(m.paciente)}</span></Celda>
                 <Celda etiqueta="Pagó la ARS" num><span className="tabular-nums">{money(m.ars)}</span></Celda>
                 <Celda etiqueta="Insumos" num><span className="tabular-nums">{m.insumos ? `−${money(m.insumos)}` : '—'}</span></Celda>

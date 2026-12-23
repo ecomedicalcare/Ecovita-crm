@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { nombreQuincena, novedadSchema, type ConceptoNomina, type NovedadFila } from '@ecovita/shared';
 import { Alternar, Boton, Campo, CampoControl, Modal, money, Seleccion } from '@/kit';
+import { Aviso } from '@/components/ecognia/Bloques';
 import { Casilla } from '@/components/ecognia/Chips';
 import { useConsulta } from '@/lib/consulta';
 import { claveFicha, ficha, guardarNovedad } from '../api';
@@ -76,7 +77,7 @@ export function ModalNovedad({ n, conceptos, onCerrar }: { n: NovedadFila | 'nue
           etiqueta="Hay orden judicial por pensión de menores" ayuda="Sin esa orden, el embargo no puede pasar de la tercera parte del salario (art. 200)." />}
         {c?.base_legal === 'credito_bancario' && <p className={APOYO}>El crédito bancario no puede pasar de la sexta parte del salario mensual (art. 201-4).</p>}
         {!fi?.documentos.length && eid > 0 && <p className={APOYO}>Para adjuntar un respaldo, súbelo antes en la ficha del empleado › Documentos.</p>}
-        {err && <p className="ck-tag ck-tag--danger m-0 self-start" role="alert">{err}</p>}
+        {err && <Aviso tono="peligro">{err}</Aviso>}
       </form>
     </Modal>
   );

@@ -1,12 +1,13 @@
 import { useState } from 'react';
 import { TIPOS_PRESTAMO, nombreDe, nombreQuincena, type PrestamoDetalle } from '@ecovita/shared';
-import { AccionesCabecera, Apilado, Boton, Celda, Icono, money, nf, Panel, Tabla, Vacio } from '@/kit';
+import { AccionesCabecera, Apilado, Boton, Celda, Icono, money, nf, Panel, Tabla, Vacio, CeldaTitulo } from '@/kit';
 import { useConsulta } from '@/lib/consulta';
 import { anularPrestamo, clavePrestamo, pausarCuota, prestamo, revisarPrestamo } from '../api';
 import { APOYO, TITULO } from '../clases';
 import { dia } from '../textos';
 import { EstadoPre, conMotivo, hacer } from '../novedades/comun';
 import { ModalDinero } from './ModalDinero';
+import { Insignia } from '@/components/ecognia/Insignias';
 
 /**
  * Detalle de un préstamo o avance (nom-2) en el panel lateral: cifras, tabla de cuotas, movimientos (desembolso, abonos,
@@ -71,10 +72,10 @@ function Detalle({ p }: { p: PrestamoDetalle }) {
         <Tabla etiqueta="Cuotas" cols={COLS_CUOTAS} cabeceras={['N.º', 'Quincena', { texto: 'Cuota', num: true }, 'Estado']} acciones={false}>
           {p.tabla.map((c) => (
             <div key={c.numero} role="row" className="ck-fila">
-              <div className="ck-fila__main ck-fila__t" role="cell"><b className="tabular-nums">{c.numero}</b></div>
+              <CeldaTitulo><b className="tabular-nums">{c.numero}</b></CeldaTitulo>
               <Celda etiqueta="Quincena">{nombreQuincena(c.quincena)}</Celda>
               <Celda etiqueta="Cuota" num><span>{money(c.monto)}</span></Celda>
-              <Celda etiqueta="Estado"><span className={`ck-tag ${c.estado === 'cobrada' ? 'ck-tag--ok' : ''}`.trim()}>{c.estado === 'cobrada' ? 'Cobrada' : 'Pendiente'}</span></Celda>
+              <Celda etiqueta="Estado"><Insignia tono={c.estado === 'cobrada' ? 'ok' : 'neutro'}>{c.estado === 'cobrada' ? 'Cobrada' : 'Pendiente'}</Insignia></Celda>
             </div>))}
         </Tabla>
       ) : <p className={APOYO}>No quedan cuotas.</p>}

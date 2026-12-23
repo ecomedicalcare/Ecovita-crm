@@ -1,6 +1,6 @@
 import { memo, useCallback } from 'react';
 import { NOMBRE_REP_HON, TIPOS_REP_HON, reporteHonSchema, type FiltroRepHon, type ReporteHonorarios, type TipoRepHon } from '@ecovita/shared';
-import { Apilado, Boton, Campo, CampoControl, Celda, Lista, money, nf, Tabla, toast, usePaleta, Vacio, Seleccion } from '@/kit';
+import { Apilado, Boton, Campo, CampoControl, Celda, Lista, money, nf, Tabla, toast, usePaleta, Vacio, Seleccion, CeldaTitulo, BarraHerramientas } from '@/kit';
 import { GraficaBarras } from '@/kit/graficas';
 import { useConsulta, useVista } from '@/lib/consulta';
 import { APOYO } from '../clases';
@@ -36,7 +36,7 @@ function PorMedico({ r }: { r: ReporteHonorarios }) {
         { texto: 'Retención', num: true }, { texto: 'Neto', num: true }, { texto: 'Pagado', num: true }, { texto: 'Saldo', num: true }]}>
         {[...r.medicos.map((f) => ({ ...f, clave: String(f.medico_id) })), { ...t, medico: 'Total', medico_id: 0, clave: 'total' }].map((f) => (
           <div key={f.clave} role="row" className="ck-fila">
-            <div className="ck-fila__main ck-fila__t" role="cell">{f.clave === 'total' ? <b>Total</b> : <span className="font-semibold">{f.medico}</span>}</div>
+            <CeldaTitulo>{f.clave === 'total' ? <b>Total</b> : <span className="font-semibold">{f.medico}</span>}</CeldaTitulo>
             <Celda etiqueta="Liquidaciones" num><span className="tabular-nums">{nf(f.liquidaciones)}</span></Celda>
             <Celda etiqueta="Bruto" num><span className="tabular-nums">{money(f.bruto)}</span></Celda>
             <Celda etiqueta="Retención" num><span className="tabular-nums">{f.retencion ? `−${money(f.retencion)}` : '—'}</span></Celda>
@@ -56,7 +56,7 @@ function PorEstudio({ r }: { r: ReporteHonorarios }) {
       { texto: 'Honorario', num: true }, { texto: '% del cobrado', num: true }]}>
       {[...r.estudios, { servicio: 'Total', veces: t.veces, cobrado: t.cobrado, honorario: t.honorario, pct: t.pct, total: true }].map((f) => (
         <div key={'total' in f ? '~total' : f.servicio} role="row" className="ck-fila">
-          <div className="ck-fila__main ck-fila__t" role="cell">{'total' in f ? <b>Total</b> : <span className="font-semibold">{f.servicio}</span>}</div>
+          <CeldaTitulo>{'total' in f ? <b>Total</b> : <span className="font-semibold">{f.servicio}</span>}</CeldaTitulo>
           <Celda etiqueta="Veces" num><span className="tabular-nums">{nf(f.veces)}</span></Celda>
           <Celda etiqueta="Cobrado" num><span className="tabular-nums">{money(f.cobrado)}</span></Celda>
           <Celda etiqueta="Honorario" num><b className="tabular-nums">{money(f.honorario)}</b></Celda>
@@ -74,7 +74,7 @@ export function ReportesHonorarios() {
   const vacio = r && (r.tipo === 'medicos' ? !r.medicos.length : !r.estudios.length);
   return (
     <Lista>
-      <div className="ck-lista__tools items-end">
+      <BarraHerramientas clase="items-end">
         <h2 className="m-0 min-w-0 flex-1 text-base font-bold max-lg:basis-full">Honorarios médicos</h2>
         <CampoControl etiqueta="Reporte">
           <Seleccion valor={f.tipo} onCambiar={(v) => poner({ tipo: v as TipoRepHon })} opciones={[...TIPOS_REP_HON.map((t) => ({ valor: String(t), etiqueta: NOMBRE_REP_HON[t] }))]} />
@@ -84,7 +84,7 @@ export function ReportesHonorarios() {
         <CampoControl etiqueta="Hasta">
           <Campo type="month" value={f.hasta} max={hoy()} onChange={(x) => x.target.value && poner({ hasta: x.target.value, ...(x.target.value < f.desde ? { desde: x.target.value } : {}) })} /></CampoControl>
         <Boton icono="file-spreadsheet" disabled={!valido.success} onClick={() => void exportarRepHon(f).catch((e: Error) => toast('error', e.message))}>Exportar a Excel</Boton>
-      </div>
+      </BarraHerramientas>
       {!valido.success ? <Vacio icono="calendar-x" titulo={valido.error.issues[0]!.message} />
         : error && !r ? <Vacio error icono="circle-x" titulo="No se pudo cargar el reporte" detalle={String(error)} />
         : !r ? <div className="eco-esqueleto" aria-busy="true"><i /><i /><i /></div>

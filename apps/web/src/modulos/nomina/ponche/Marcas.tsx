@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { NOMBRE_MARCA, ORIGEN_MARCA, type MarcaFila } from '@ecovita/shared';
 import { Aviso } from '@/components/ecognia/Bloques';
 import { Opcion } from '@/components/ecognia/Chips';
-import { Apilado, BotonIcono, Campo, CampoControl, Celda, CeldaAcciones, Icono, nf, Paginacion, Tabla, toast, Vacio } from '@/kit';
+import { Apilado, BotonIcono, Campo, CampoControl, Celda, CeldaAcciones, Icono, nf, Paginacion, Tabla, toast, Vacio, BarraHerramientas, CeldaTitulo } from '@/kit';
 import { apiBlob } from '@/lib/api';
 import { useConsulta } from '@/lib/consulta';
 
@@ -34,13 +34,13 @@ export function Marcas() {
         <Opcion multiple seleccionado={f.sinRevisar} icono="history" onClick={() => poner({ sinRevisar: !f.sinRevisar })}>Solo sin internet por revisar</Opcion>
       </div>
     <section className="ck-card ck-lista" aria-label="Marcas">
-      <div className="ck-lista__tools"><h2 className={TITULO}><Icono n="history" /> Marcas</h2></div>
+      <BarraHerramientas><h2 className={TITULO}><Icono n="history" /> Marcas</h2></BarraHerramientas>
       {error && !l && <Aviso tono="peligro">{error}</Aviso>}
       {l && (l.filas.length ? <>
         <Tabla etiqueta="Marcas" cols="minmax(12rem, 1.6fr) minmax(8rem, 1fr) minmax(8rem, 1fr) minmax(8rem, 1fr) minmax(10rem, 1.4fr) minmax(6rem, auto)"
           cabeceras={['Persona', 'Marca', 'Hora', 'Desde', 'Evidencia']} acciones>
           {l.filas.map((m) => <div key={m.id} role="row" className="ck-fila">
-            <div className="ck-fila__main ck-fila__t" role="cell"><b>{m.nombre}</b></div>
+            <CeldaTitulo><b>{m.nombre}</b></CeldaTitulo>
             <Celda etiqueta="Marca">{NOMBRE_MARCA[m.tipo]}</Celda>
             <Celda etiqueta="Hora"><span className="tabular-nums">{fechaHora(m.hora)}</span></Celda>
             <Celda etiqueta="Desde">{ORIGEN_MARCA[m.origen]}{m.fuera_linea && <small className="block text-aviso-texto">Sin internet{m.revisada ? ' · revisada' : ' · por revisar'}</small>}</Celda>

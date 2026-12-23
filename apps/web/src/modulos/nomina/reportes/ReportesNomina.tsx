@@ -1,5 +1,5 @@
 import { AGRUPAR_COSTO, AGRUPAR_PERSONAL, NOMBRE_AGRUPAR, type AgruparCosto, type TipoReporteNom } from '@ecovita/shared';
-import { Boton, Campo, CampoControl, Lista, toast, Vacio, Seleccion } from '@/kit';
+import { Boton, Campo, CampoControl, Lista, toast, Vacio, Seleccion, BarraHerramientas } from '@/kit';
 import { useConsulta, useVista } from '@/lib/consulta';
 import { exportarReporteNom, reporteNom, claveReporteNom, type FiltroRepNom } from '../api';
 import { imprimirReporteNom } from './imprimirReporteNom';
@@ -26,7 +26,7 @@ export function ReportesNomina({ detalle, abrirFicha }: { detalle: boolean; abri
   const conRango = v.tipo === 'costo', conCorte = v.tipo === 'provisiones' || v.tipo === 'vacaciones';
   return (
     <Lista>
-      <div className="ck-lista__tools items-end">
+      <BarraHerramientas clase="items-end">
         <h2 className="m-0 min-w-0 flex-1 text-base font-bold max-lg:basis-full">Reportes de la nómina</h2>
         <CampoControl etiqueta="Reporte">
           <Seleccion valor={v.tipo} onCambiar={(v) => poner({ tipo: v as TipoReporteNom })} opciones={[...tipos.map((t) => ({ valor: String(t.valor), etiqueta: t.texto }))]} />
@@ -40,7 +40,7 @@ export function ReportesNomina({ detalle, abrirFicha }: { detalle: boolean; abri
         </CampoControl>}
         <Boton icono="file-spreadsheet" onClick={() => void exportarReporteNom(v).catch(fallo)}>Exportar a Excel</Boton>
         <Boton icono="printer" onClick={() => void imprimirReporteNom(v).catch(fallo)}>Imprimir</Boton>
-      </div>
+      </BarraHerramientas>
       {error && !r ? <Vacio error icono="wifi-off" titulo="No se pudo cargar el reporte" detalle={String(error)} />
         : !r ? <div className="eco-esqueleto" aria-busy="true"><i /><i /><i /></div>
         : r.tipo === 'costo' ? (r.costo.filas.length ? <TablaCosto c={r.costo} />

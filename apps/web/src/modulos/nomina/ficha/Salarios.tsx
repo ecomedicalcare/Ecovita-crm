@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { antiguedad, salarioSchema, salarioVigente, textoAntiguedad, type FichaEmpleado } from '@ecovita/shared';
-import { Apilado, Boton, Campo, CampoControl, Celda, Icono, money, Tabla, toast } from '@/kit';
+import { Apilado, Boton, Campo, CampoControl, Celda, Icono, money, Tabla, toast, CeldaTitulo } from '@/kit';
+import { Aviso } from '@/components/ecognia/Bloques';
 import { useConsulta } from '@/lib/consulta';
 import { cambiarSalario, claveRegaliaEstimada, regaliaEstimada } from '../api';
 import { APOYO, CAMPOS, TITULO } from '../clases';
@@ -54,7 +55,7 @@ export function Salarios({ f, editar }: { f: FichaEmpleado; editar: boolean }) {
             <CampoControl etiqueta="Motivo *" ancho><Campo maxLength={200} required placeholder="Aumento anual, ascenso, ajuste al mínimo…" value={n.motivo}
               aria-invalid={err === 'motivo' || undefined} onChange={(e) => setN({ ...n, motivo: e.target.value })} /></CampoControl>
           </div>
-          {err && <p className="ck-tag ck-tag--danger m-0 self-start" role="alert">{err === 'monto' ? 'Escribe el nuevo salario mensual.' : 'Escribe el motivo del cambio (al menos 3 letras).'}</p>}
+          {err && <Aviso tono="peligro">{err === 'monto' ? 'Escribe el nuevo salario mensual.' : 'Escribe el motivo del cambio (al menos 3 letras).'}</Aviso>}
           <Boton type="submit" variante="primary" icono="save" className="self-start" ocupado={ocupado}>Registrar salario</Boton>
         </form>
       )}
@@ -62,7 +63,7 @@ export function Salarios({ f, editar }: { f: FichaEmpleado; editar: boolean }) {
         <Tabla etiqueta="Historial de salario" cols="minmax(8rem, 1fr) minmax(8rem, 1fr) minmax(12rem, 2fr) minmax(8rem, 1fr)" cabeceras={['Desde', { texto: 'Salario', num: true }, 'Motivo', 'Registró']} acciones={false}>
           {f.salarios.map((s) => (
             <div key={s.id} role="row" className="ck-fila">
-              <div className="ck-fila__main ck-fila__t" role="cell"><b className="tabular-nums">{dia(s.vigenteDesde)}</b></div>
+              <CeldaTitulo><b className="tabular-nums">{dia(s.vigenteDesde)}</b></CeldaTitulo>
               <Celda etiqueta="Salario" num><span className="tabular-nums">{money(s.monto)}</span></Celda>
               <Celda etiqueta="Motivo">{s.motivo || 'Sin motivo'}</Celda>
               <Celda etiqueta="Registró">{s.por || 'Sistema'}</Celda>

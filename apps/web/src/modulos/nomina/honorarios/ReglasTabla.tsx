@@ -1,5 +1,5 @@
 import { NOMBRE_ALCANCE, NOMBRE_ROL, textoRegla, type ReglaHonorarioFila } from '@ecovita/shared';
-import { BotonIcono, Celda, CeldaAcciones, confirmar, Tabla, toast } from '@/kit';
+import { BotonIcono, Celda, CeldaAcciones, confirmar, Tabla, toast, CeldaTitulo } from '@/kit';
 import { quitarRegla } from './api';
 
 /**
@@ -23,12 +23,12 @@ export function ReglasTabla({ reglas, hoy, editar, medicos, onEditar, etiqueta }
       cabeceras={[...(medicos ? ['Médico'] : []), 'Se aplica a', 'Rol', 'Cuánto', 'Insumos']}>
       {reglas.map((r) => {
         return <div key={r.id} role="row" className="ck-fila">
-          {medicos && <div className="ck-fila__main ck-fila__t" role="cell"><b>{medicos.get(r.medico_id ?? 0) ?? '—'}</b></div>}
+          {medicos && <CeldaTitulo><b>{medicos.get(r.medico_id ?? 0) ?? '—'}</b></CeldaTitulo>}
           {(() => {
             const nota = <small className="block text-muted-foreground">{NOMBRE_ALCANCE[r.alcance]}
               {r.hasta ? ` · hasta el ${fechaCorta(r.hasta)}` : r.desde > hoy ? ` · desde el ${fechaCorta(r.desde)}` : ''}</small>;
             return medicos ? <Celda etiqueta="Se aplica a">{r.objeto}{nota}</Celda>
-              : <div className="ck-fila__main ck-fila__t" role="cell"><b>{r.objeto}</b>{nota}</div>;
+              : <CeldaTitulo><b>{r.objeto}</b>{nota}</CeldaTitulo>;
           })()}
           <Celda etiqueta="Rol">{NOMBRE_ROL[r.rol]}</Celda>
           <Celda etiqueta="Cuánto"><span className="tabular-nums">{textoRegla(r)}</span></Celda>

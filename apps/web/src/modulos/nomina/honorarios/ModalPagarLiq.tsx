@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { retencionNueva, type DetalleLiqHonorario } from '@ecovita/shared';
 import { Boton, Campo, CampoControl, Modal, money, toast, Seleccion } from '@/kit';
+import { Aviso } from '@/components/ecognia/Bloques';
 import { ErrorApi } from '@/lib/api';
 import { useConsulta } from '@/lib/consulta';
 import { CLAVE_CATALOGO, catalogo } from '../api';
@@ -59,10 +60,10 @@ export function ModalPagarLiq({ l, onCerrar }: { l: DetalleLiqHonorario | null; 
           </CampoControl>
         </div>
         <p className={APOYO}>Se paga la compra {l?.compra?.numero} del médico: sale el dinero, se salda «Proveedores» y la liquidación queda pagada cuando no tiene saldo.</p>
-        {cambia && !tasa && <p className="ck-tag ck-tag--warn m-0 self-start">La retención de hoy es {l?.tasa_hoy} % (se calculó con {l?.retencion_pct} %): el neto pasaría a {money(cambia.neto)}.</p>}
-        {tasa && <p className="ck-tag ck-tag--warn m-0 self-start" role="alert">{tasa}</p>}
-        {cat && !cat.origenes.length && <p className="ck-tag ck-tag--warn m-0 self-start">No hay bancos ni cajas activos: créalos en Tesorería.</p>}
-        {err && <p className="ck-tag ck-tag--danger m-0 self-start" role="alert">{err}</p>}
+        {cambia && !tasa && <Aviso tono="aviso">La retención de hoy es {l?.tasa_hoy} % (se calculó con {l?.retencion_pct} %): el neto pasaría a {money(cambia.neto)}.</Aviso>}
+        {tasa && <Aviso tono="aviso">{tasa}</Aviso>}
+        {cat && !cat.origenes.length && <Aviso tono="aviso">No hay bancos ni cajas activos: créalos en Tesorería.</Aviso>}
+        {err && <Aviso tono="peligro">{err}</Aviso>}
       </form>
     </Modal>
   );

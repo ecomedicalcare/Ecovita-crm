@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import type { FormaPago, ReciboFila } from '@ecovita/shared';
 import { Alternar, Boton, CampoControl, Modal, money, Seleccion } from '@/kit';
+import { Aviso } from '@/components/ecognia/Bloques';
 import { useConsulta } from '@/lib/consulta';
 import { CLAVE_CATALOGO, catalogo, pagarRecibos } from '../api';
 import { APOYO, CAMPOS } from '../clases';
@@ -127,14 +128,14 @@ export function ModalPago({
             : 'Sale del banco con su asiento contra «Sueldos por pagar». El impuesto a las transferencias y cheques se registra aparte como gasto bancario.'}
         </p>
         {cat && !origenes.length && (
-          <p className="ck-tag ck-tag--warn m-0 self-start">
+          <Aviso tono="aviso">
             {f.forma === 'efectivo' ? 'No hay cajas chicas activas' : 'No hay bancos activos'}: créalos en Tesorería.
-          </p>
+          </Aviso>
         )}
         {err && (
-          <p className="ck-tag ck-tag--danger m-0 self-start" role="alert">
+          <Aviso tono="peligro">
             {err}
-          </p>
+          </Aviso>
         )}
       </form>
     </Modal>
