@@ -53,9 +53,10 @@ test('map-3: mapa del cuello con SRU, GIM y robo de la subclavia, al informe y a
   const inf = (await s.leer<{ informe: { hallazgos: string; conclusion: string } }>(`pacs/informe?id=${e.id}`)).informe;
   expect(inf.hallazgos).toContain('<strong>Lado derecho</strong>');
   expect(inf.hallazgos).toContain('VPS de la carótida común');
-  expect(inf.conclusion).toContain('Carótida interna: estenosis del 70 % o más');
-  expect(inf.conclusion).toContain('Grosor íntima-media aumentado (1.1 mm)');
-  expect(inf.conclusion).toContain('Vertebral: robo de la subclavia completo');
+  // Carlos (23-dic-2026, #523): «Pasar al informe» ya no escribe la conclusión del mapa en la impresión diagnóstica; sale junto al dibujo.
+  expect(inf.conclusion).not.toContain('Carótida interna: estenosis del 70 % o más');
+  expect(inf.conclusion).not.toContain('Grosor íntima-media aumentado (1.1 mm)');
+  expect(inf.conclusion).not.toContain('Vertebral: robo de la subclavia completo');
 
   // La hoja impresa trae el dibujo del cuello y la tabla
   await page.goto(`/pacs/${e.id}`);

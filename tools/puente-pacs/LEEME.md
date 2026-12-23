@@ -15,6 +15,8 @@ Equipo ──DICOM 4242──▶ Orthanc (guarda el original) ──▶ puente.m
   pérdida con sus datos DICOM. Ecognia la une al estudio solo si coinciden el número del estudio **y** el ID del
   paciente; si no, queda en «Imágenes sin asignar». Un clip va como su primer cuadro y además en **MP4** (H.264, hasta
   900 cuadros), armado con ffmpeg dentro del puente; en el estudio se reproduce en el visor.
+- Las **medidas** que se toman en el equipo (DICOM SR: DBP, LF, CC…) se mandan aparte y en el informe llenan los
+  campos de la plantilla con «Llenar campos». En el equipo, activa el envío del **informe estructurado (SR)**.
 - **Latido:** cada 60 s avisa a Ecognia que está en línea, cuántas imágenes tiene en cola y los errores.
 - Lo que falla se reintenta con espera creciente (30 s … 30 min) y no se pierde si se reinicia el mini PC.
 - **Solo conexiones de salida.** No se abre nada a internet. El original DICOM queda en el mini PC (D1).

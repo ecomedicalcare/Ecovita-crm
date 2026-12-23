@@ -49,5 +49,6 @@ test('map-2a: se marca el mapa de miembros inferiores y pasa al informe', async 
   expect(inf.informe.hallazgos.startsWith('<p>Texto previo del médico.</p><h3>Mapa vascular</h3>')).toBe(true);
   expect(inf.informe.hallazgos).toContain('Unión safenofemoral');
   expect(inf.informe.hallazgos).toContain('data-campo');
-  expect(inf.informe.conclusion).toContain('reflujo patológico (1,8 s)');
+  // Carlos (23-dic-2026, #523): «Pasar al informe» ya no escribe la conclusión del mapa en la impresión diagnóstica; sale junto al dibujo.
+  expect(inf.informe.conclusion).not.toContain('reflujo patológico (1,8 s)');
 });

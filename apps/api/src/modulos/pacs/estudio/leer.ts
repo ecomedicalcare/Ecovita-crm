@@ -8,6 +8,7 @@ import { textoCorto } from '../lista/historia';
 import { ladoDe } from './candado';
 import { leerCritico } from '../informe/critico';
 import { adendasDe } from '../informe/adenda';
+import { medidasDe } from '../puente/medidas';
 
 /**
  * Lecturas de un estudio (get_estudio, get_estudios_previos y get_actividad del CRM). El texto del informe no viaja
@@ -54,6 +55,7 @@ export async function estudio(estudioId: unknown): Promise<EstudioPacs> {
     adendas: e.inf_id && e.inf_e === 'final' ? await adendasDe(Number(e.inf_id), Number(e.inf_v) || 1) : [], // pacs-m2 · F5
     collage_inicio: (await disenoEnUso('imagenes_pacs'))?.contenido.collage ?? null, // pl-pacs2: con qué empieza un collage nuevo
     confirmar_paciente: e.confirmar_paciente ? { id_equipo: s(e.confirmar_id_equipo), nombre_equipo: s(e.confirmar_nombre_equipo) } : null, // pacs-d3
+    medidas_equipo: await medidasDe(Number(e.eid)), // pacs-d3c
   };
 }
 

@@ -22,25 +22,33 @@ export type ResultadoRecibir = { resultado: 'unida'; estudio: string; archivo_id
 
 const ESTUDIO = `SELECT e.id::int, e.numero_estudio AS numero, e.paciente_id::int AS paciente_id, e.estado,
   EXISTS (SELECT 1 FROM pacs.informes i WHERE i.estudio_id = e.id AND i.deleted_at IS NULL AND i.estado_informe = 'final') AS firmado FROM pacs.estudios e`;
-interface EstudioDb { id: number; numero: string; paciente_id: number | null; estado: string; firmado: boolean }
+export interface EstudioDb { id: number; numero: string; paciente_id: number | null; estado: string; firmado: boolean }
 
-export async function recibirImagen(pu: PuenteDb, d: DatosDicom, b: Buffer, p: Peticion, v?: Buffer): Promise<ResultadoRecibir> {
-  const ya = await uno(`SELECT 1 FROM pacs.archivos WHERE sop_instance_uid = :s UNION ALL SELECT 1 FROM pacs.sin_asignar WHERE sop_instance_uid = :s LIMIT 1`, { s: d.sop_uid });
-  if (ya) return { resultado: 'repetida' };
+/** Equipo, estudio y si se puede unir (también lo usan las medidas del equipo, pacs-d3c). */
+export interface Destino { eq?: { id: number; nombre: string }; e?: EstudioDb; destino: EstudioDb | null; confirmar: boolean; motivo: MotivoSinAsignar }
+export async function destinoDe(d: DatosDicom): Promise<Destino> {
   const eq = d.estacion_ae ? await uno<{ id: number; nombre: string }>(`SELECT id::int, nombre FROM pacs.equipos
     WHERE upper(ae_title) = upper(:ae) AND activo AND deleted_at IS NULL`, { ae: d.estacion_ae.trim() }) : undefined;
   const num = numeroDicom(d.accession);
   const e = num ? await uno<EstudioDb>(`${ESTUDIO} WHERE upper(e.numero_estudio) = :n AND e.deleted_at IS NULL ORDER BY e.id DESC LIMIT 1`, { n: num }) : undefined;
   const u = decidirUnion(d, !!eq, e ?? null);
-  if (u.unir && e && eq) return unir(pu, eq, e, d, b, p, false, v);
+  if (u.unir && e && eq) return { eq, e, destino: e, confirmar: false, motivo: 'estudio_no_existe' };
   // pacs-d3 (Carlos: «Solo si no hay Worklist»): sin número, pero con el número escrito en el ID del paciente → se une
   // a ese estudio si está abierto, y queda «Confirmar paciente» (no se firma hasta confirmarlo)
   if (eq && !u.unir && u.motivo === 'sin_numero') {
     const otro = numeroDesdeIdEquipo(d.paciente_id, d.modalidad, new Date(Date.now() - 4 * 3600_000).toISOString().slice(0, 4));
     const e2 = otro ? await uno<EstudioDb>(`${ESTUDIO} WHERE upper(e.numero_estudio) = :n AND e.deleted_at IS NULL ORDER BY e.id DESC LIMIT 1`, { n: otro }) : undefined;
-    if (e2 && !e2.firmado && (e2.estado === 'solicitado' || e2.estado === 'en_proceso')) return unir(pu, eq, e2, d, b, p, true, v);
+    if (e2 && !e2.firmado && (e2.estado === 'solicitado' || e2.estado === 'en_proceso')) return { eq, e, destino: e2, confirmar: true, motivo: 'sin_numero' };
   }
-  return aBandeja(pu, eq?.id ?? null, e?.id ?? null, u.unir ? 'estudio_no_existe' : u.motivo, d, b, p, v);
+  return { eq, e, destino: null, confirmar: false, motivo: u.unir ? 'estudio_no_existe' : u.motivo };
+}
+
+export async function recibirImagen(pu: PuenteDb, d: DatosDicom, b: Buffer, p: Peticion, v?: Buffer): Promise<ResultadoRecibir> {
+  const ya = await uno(`SELECT 1 FROM pacs.archivos WHERE sop_instance_uid = :s UNION ALL SELECT 1 FROM pacs.sin_asignar WHERE sop_instance_uid = :s LIMIT 1`, { s: d.sop_uid });
+  if (ya) return { resultado: 'repetida' };
+  const x = await destinoDe(d);
+  if (x.destino && x.eq) return unir(pu, x.eq, x.destino, d, b, p, x.confirmar, v);
+  return aBandeja(pu, x.eq?.id ?? null, x.e?.id ?? null, x.motivo, d, b, p, v);
 }
 
 async function unir(pu: PuenteDb, eq: { id: number; nombre: string }, e: EstudioDb, d: DatosDicom, b: Buffer, p: Peticion, confirmar = false, v?: Buffer): Promise<ResultadoRecibir> {

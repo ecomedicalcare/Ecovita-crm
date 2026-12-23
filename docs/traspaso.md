@@ -238,6 +238,9 @@ tokens releídos) gasta mucho más que el trabajo nuevo. Reglas:
 > **pacs-d3b · Clips en MP4 (22-dic).** El puente arma el video con ffmpeg y Ecognia lo reproduce en el visor. Migración
 > **146**. Sigue el piloto pacs-d4 con el E2.
 
+> **pacs-d3c · Medidas del ecógrafo (22-dic).** El puente lee el DICOM SR y Ecognia llena los campos del informe
+> («Medidas del equipo › Llenar campos»). Migración **147**. Los PR de este hilo van con fusión automática (Carlos).
+
 > **twm-pacs-b · PACS parte B a Tailwind (21-dic, Carlos: «Aprobar lo recomendado»; #497).** Informe, editor,
 > nuevo estudio, plantillas, historia, IA, retención y collage en Tailwind + kit; 12 hojas borradas (CSS 14 625 →
 > 13 978). Barra fija común `comun/BarraAcciones.tsx`; subida a 280 ms y 8 px ícono-texto (pendientes de la parte A);
