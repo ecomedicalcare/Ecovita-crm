@@ -1,5 +1,5 @@
 import { NOMBRE_CAUSA, type DetalleLiquidacion } from '@ecovita/shared';
-import { Apilado, Celda, Icono, money, nf, Tabla, CeldaTitulo } from '@/kit';
+import { Apilado, Celda, Icono, money, nf, Tabla, CeldaTitulo, Fila } from '@/kit';
 import { APOYO, TITULO } from '../clases';
 import { hoyRD } from '../novedades/comun';
 import { dia } from '../textos';
@@ -36,13 +36,13 @@ export function DesgloseLiquidacion({ l, pagada }: { l: DetalleLiquidacion; paga
       <Tabla etiqueta={`Desglose de la liquidación de ${l.nombre}`} acciones={false} cols={COLS}
         cabeceras={['Concepto', { texto: 'Días', num: true }, { texto: 'Base diaria', num: true }, { texto: 'Monto', num: true }]}>
         {l.renglones.map((r, i) => (
-          <div key={`${r.clave}-${i}`} role="row" className="ck-fila">
+          <Fila key={`${r.clave}-${i}`}>
             <CeldaTitulo><b>{r.nombre}{r.exento && <Insignia className="ml-2">Exento</Insignia>}</b>
               <small className="whitespace-normal">{r.explica}{r.articulo && ` (${r.articulo})`}</small></CeldaTitulo>
             <Celda etiqueta="Días" num><span>{r.dias === null ? '—' : nf(r.dias)}</span></Celda>
             <Celda etiqueta="Base diaria" num><span>{r.base === null ? '—' : money(r.base)}</span></Celda>
             <Celda etiqueta="Monto" num><b>{money(r.monto)}</b></Celda>
-          </div>))}
+          </Fila>))}
       </Tabla>
       {(l.referencia || l.pendientes.length > 0) && (
         <Apilado clase="p-4">

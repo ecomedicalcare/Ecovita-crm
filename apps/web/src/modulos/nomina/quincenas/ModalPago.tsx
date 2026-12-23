@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import type { FormaPago, ReciboFila } from '@ecovita/shared';
-import { Alternar, Boton, CampoControl, Modal, money, Seleccion } from '@/kit';
+import { Alternar, Boton, CampoControl, Modal, money, Seleccion, Apilado } from '@/kit';
 import { Aviso } from '@/components/ecognia/Bloques';
 import { useConsulta } from '@/lib/consulta';
 import { CLAVE_CATALOGO, catalogo, pagarRecibos } from '../api';
@@ -74,14 +74,10 @@ export function ModalPago({
         </>
       }
     >
-      <form
-        className="ck-apilado"
-        noValidate
-        onSubmit={(x) => {
+      <Apilado como="form" noValidate onSubmit={(x) => {
           x.preventDefault();
           void guardar();
-        }}
-      >
+        }}>
         <Alternar
           etiqueta="Forma de pago"
           opciones={FORMAS}
@@ -137,7 +133,7 @@ export function ModalPago({
             {err}
           </Aviso>
         )}
-      </form>
+      </Apilado>
     </Modal>
   );
 }

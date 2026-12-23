@@ -646,3 +646,10 @@ Lo que se ve y se propone para M1 (se le muestra a Carlos antes de tocarlo):
   recibo) pasan a `Aviso`, con su ícono en la pieza; los estados con tono calculado pasan a `Insignia` (mapas `TONO_*`
   con el tipo `Tono`). Las pastillas pulsables del calendario de Ausencias siguen con `ck-tag` por ahora.
 - Clases `ck-*` en Nómina: 438 → 178.
+
+## Parte B · M1 · parte 3d (23-dic-2026)
+
+- `Apilado` acepta `como="form"` o `"section"` (con `onSubmit`, `noValidate`…) y `Lista` acepta `etiqueta` (aria-label).
+  Con ellas y `Fila` pasan las 51 filas, los 39 apilados (formularios de los modales incluidos) y las 11 listas que
+  quedaban. El componente local `Fila` de Ponche › Cierre pasa a `FilaCierre`.
+- Clases `ck-*` en Nómina: 178 → 72 (campos sueltos, tarjetas con relleno propio, panel Resumen y chips del calendario).

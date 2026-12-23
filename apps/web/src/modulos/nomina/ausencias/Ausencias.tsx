@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { CON_SUBSIDIO, NOMBRE_AUSENCIA, TIPOS_AUSENCIA, nombreQuincena, type AusenciaFila } from '@ecovita/shared';
-import { abrirMenu, Apilado, Boton, BotonIcono, Celda, CeldaAcciones, confirmar, Filtro, Lista, Marca, money, nf, Paginacion, Tabla, Vacio, Seleccion, BarraLista, CeldaTitulo } from '@/kit';
+import { abrirMenu, Apilado, Boton, BotonIcono, Celda, CeldaAcciones, confirmar, Filtro, Lista, Marca, money, nf, Paginacion, Tabla, Vacio, Seleccion, BarraLista, CeldaTitulo, Fila } from '@/kit';
 import { useConsulta, useVista } from '@/lib/consulta';
 import { anularAusencia, ausencias, claveAusencias, cobroSubsidio, quitarAusencia, revisarAusencias, type FiltrosAusencias } from '../api';
 import { hacer, hoyRD } from '../novedades/comun';
@@ -77,7 +77,7 @@ export function Ausencias({ editar, aprobar }: { editar: boolean; aprobar: boole
                 ...(editar && a.estado === 'pendiente' ? [{ ico: 'trash-2', txt: 'Quitar', danger: true, fn: () => void quitar(a) }] : []),
               ];
               return (
-                <div key={a.id} role="row" className="ck-fila">
+                <Fila key={a.id}>
                   {elegibles.length > 0 && (puedo ? <Marca marcada={sel.includes(a.id)} etiqueta={`Elegir la ausencia de ${a.empleado}`}
                     alternar={() => setSel((s) => (s.includes(a.id) ? s.filter((x) => x !== a.id) : [...s, a.id]))} /> : <span role="cell" />)}
                   <CeldaTitulo><b>{a.empleado}</b><small><span className="ck-code">{a.codigo}</span>
@@ -92,7 +92,7 @@ export function Ausencias({ editar, aprobar }: { editar: boolean; aprobar: boole
                     {puedo && <BotonIcono icono="check" etiqueta={`Aprobar la ausencia de ${a.empleado}`} onClick={() => void aprobarVarias([a.id])} />}
                     {menu.length > 0 && <BotonIcono icono="ellipsis-vertical" etiqueta="Más acciones" onClick={(x) => abrirMenu(x.currentTarget, menu)} />}
                   </CeldaAcciones>
-                </div>
+                </Fila>
               );
             })}
           </Tabla>}

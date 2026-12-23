@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { antiguedad, salarioSchema, salarioVigente, textoAntiguedad, type FichaEmpleado } from '@ecovita/shared';
-import { Apilado, Boton, Campo, CampoControl, Celda, Icono, money, Tabla, toast, CeldaTitulo } from '@/kit';
+import { Apilado, Boton, Campo, CampoControl, Celda, Icono, money, Tabla, toast, CeldaTitulo, Fila } from '@/kit';
 import { Aviso } from '@/components/ecognia/Bloques';
 import { useConsulta } from '@/lib/consulta';
 import { cambiarSalario, claveRegaliaEstimada, regaliaEstimada } from '../api';
@@ -46,7 +46,7 @@ export function Salarios({ f, editar }: { f: FichaEmpleado; editar: boolean }) {
           {reg && <small className={APOYO}>Base {money(reg.base)} ÷ 12{reg.topado ? ' (con tope)' : ''}</small>}</div>
       </div>
       {editar && f.datos.estado === 'activo' && (
-        <form className="ck-apilado" noValidate onSubmit={(e) => { e.preventDefault(); void guardar(); }}>
+        <Apilado como="form" noValidate onSubmit={(e) => { e.preventDefault(); void guardar(); }}>
           <h3 className={TITULO}><Icono n="trending-up" /> Registrar un cambio</h3>
           <div className={CAMPOS}>
             <CampoControl etiqueta="Nuevo salario mensual *"><Campo claseEntrada="tabular-nums" type="number" min={0} step="0.01" required value={n.monto}
@@ -57,17 +57,17 @@ export function Salarios({ f, editar }: { f: FichaEmpleado; editar: boolean }) {
           </div>
           {err && <Aviso tono="peligro">{err === 'monto' ? 'Escribe el nuevo salario mensual.' : 'Escribe el motivo del cambio (al menos 3 letras).'}</Aviso>}
           <Boton type="submit" variante="primary" icono="save" className="self-start" ocupado={ocupado}>Registrar salario</Boton>
-        </form>
+        </Apilado>
       )}
       {f.salarios.length ? (
         <Tabla etiqueta="Historial de salario" cols="minmax(8rem, 1fr) minmax(8rem, 1fr) minmax(12rem, 2fr) minmax(8rem, 1fr)" cabeceras={['Desde', { texto: 'Salario', num: true }, 'Motivo', 'Registró']} acciones={false}>
           {f.salarios.map((s) => (
-            <div key={s.id} role="row" className="ck-fila">
+            <Fila key={s.id}>
               <CeldaTitulo><b className="tabular-nums">{dia(s.vigenteDesde)}</b></CeldaTitulo>
               <Celda etiqueta="Salario" num><span className="tabular-nums">{money(s.monto)}</span></Celda>
               <Celda etiqueta="Motivo">{s.motivo || 'Sin motivo'}</Celda>
               <Celda etiqueta="Registró">{s.por || 'Sistema'}</Celda>
-            </div>))}
+            </Fila>))}
         </Tabla>
       ) : <p className={APOYO}>Aún no tiene salario registrado.</p>}
     </Apilado>

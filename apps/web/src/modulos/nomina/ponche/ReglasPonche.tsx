@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { configPoncheSchema, type ConfigPonche } from '@ecovita/shared';
-import { Boton, Campo, CampoControl, Icono, toast } from '@/kit';
+import { Boton, Campo, CampoControl, Icono, toast, Apilado } from '@/kit';
 import { Casilla } from '@/components/ecognia/Chips';
 import { useConsulta } from '@/lib/consulta';
 import { cn } from '@/lib/utils';
@@ -49,7 +49,7 @@ export function ReglasPonche() {
     <section className={cn(BLOQUE, 'gap-6')} aria-label="Reglas del ponche">
       <div className="flex flex-col gap-2"><h2 className={TITULO}><Icono n="timer" /> Reglas del ponche</h2>
       <p className={APOYO}>Según el Código de Trabajo; los artículos están por confirmar en el texto oficial, por eso cada valor se puede ajustar.</p></div>
-      <form className="ck-apilado" noValidate onSubmit={(e) => { e.preventDefault(); void guardar(); }}>
+      <Apilado como="form" noValidate onSubmit={(e) => { e.preventDefault(); void guardar(); }}>
         <fieldset disabled={!d.editar} className="m-0 flex min-w-0 flex-col gap-4 border-0 p-0"><div className={CAMPOS}>
           {CAMPOS_REGLAS.map(({ k, etiqueta, tipo, ayuda }) => <CampoControl key={k} etiqueta={etiqueta} ayuda={ayuda}>
             <Campo claseEntrada="tabular-nums" type={tipo} inputMode={tipo === 'number' ? 'decimal' : undefined} min={0} value={f[k]} onChange={(e) => setF({ ...f, [k]: e.target.value })} /></CampoControl>)}
@@ -58,7 +58,7 @@ export function ReglasPonche() {
           ayuda="Apagado, la tardanza solo se registra y se avisa. Encendido, el cierre propone el descuento (salario diario ÷ 8 por hora), pendiente de aprobación." />
         </fieldset>
         {d.editar && <Boton variante="primary" icono="save" ocupado={ocupado} className="self-start" onClick={() => void guardar()}>Guardar reglas</Boton>}
-      </form>
+      </Apilado>
     </section>
   );
 }

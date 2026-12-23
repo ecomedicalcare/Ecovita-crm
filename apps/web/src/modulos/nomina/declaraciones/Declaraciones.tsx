@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { CON_ARCHIVO, CON_PAGO, NOMBRE_DECL, SIN_ARCHIVO, type EstadoDecl, type FilaDeclaracion } from '@ecovita/shared';
-import { Apilado, BotonIcono, Campo, CampoControl, Celda, CeldaAcciones, Icono, Lista, money, Tabla, toast, Vacio, BarraHerramientas, CeldaTitulo } from '@/kit';
+import { Apilado, BotonIcono, Campo, CampoControl, Celda, CeldaAcciones, Icono, Lista, money, Tabla, toast, Vacio, BarraHerramientas, CeldaTitulo, Fila } from '@/kit';
 import { useConsulta } from '@/lib/consulta';
 import { bajarDecl, claveDeclaraciones, declaraciones } from '../api';
 import { APOYO } from '../clases';
@@ -66,7 +66,7 @@ export function Declaraciones() {
             const puedePresentar = d.permisos.declarar && !f.motivo && (f.estado === 'exportada' || (SIN_ARCHIVO.includes(f.tipo) && f.estado === 'pendiente'));
             const puedePagar = d.permisos.pagar && CON_PAGO.includes(f.tipo) && f.estado === 'presentada' && f.monto > 0 && !f.propia;
             return (
-              <div key={`${f.tipo}-${f.periodo}`} role="row" className="ck-fila">
+              <Fila key={`${f.tipo}-${f.periodo}`}>
                 <CeldaTitulo><b>{NOMBRE_DECL[f.tipo]}</b>
                   <small>{nombrePeriodo(f)}{f.confirmacion && ` · N.º ${f.confirmacion}`}{f.pagadoEn && ` · pagada el ${dma(f.pagadoEn)}`}</small>
                   {f.motivo && <small>{f.motivo}</small>}</CeldaTitulo>
@@ -80,7 +80,7 @@ export function Declaraciones() {
                   {puedePresentar && <BotonIcono icono="stamp" etiqueta={`Marcar presentada ${NOMBRE_DECL[f.tipo]}`} onClick={() => setPresentar(f)} />}
                   {puedePagar && <BotonIcono icono="hand-coins" etiqueta={`Pagar ${NOMBRE_DECL[f.tipo]}`} onClick={() => setPagar(f)} />}
                 </CeldaAcciones>
-              </div>);
+              </Fila>);
           })}
         </Tabla>
       </Lista>

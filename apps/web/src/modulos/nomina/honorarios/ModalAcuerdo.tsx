@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { acuerdoHonorarioSchema, type DatosHonorarios, type MedicoHonorarios } from '@ecovita/shared';
-import { Boton, BotonIcono, Campo, CampoControl, Modal, toast, Seleccion } from '@/kit';
+import { Boton, BotonIcono, Campo, CampoControl, Modal, toast, Seleccion, Apilado } from '@/kit';
 import { Casilla } from '@/components/ecognia/Chips';
 
 import { APOYO, CAMPOS, TITULO } from '../clases';
@@ -36,7 +36,7 @@ export function ModalAcuerdo({ m, d, onCerrar }: { m: MedicoHonorarios | null; d
   return (
     <Modal abierto onCerrar={onCerrar} icono="stethoscope" tamano="lg" titulo={`Acuerdo de ${m.nombre}`}
       pie={<><Boton onClick={onCerrar}>Cancelar</Boton><Boton variante="primary" icono="save" ocupado={ocupado} onClick={() => void guardar()}>Guardar</Boton></>}>
-      <form className="ck-apilado" noValidate onSubmit={(e) => { e.preventDefault(); void guardar(); }}>
+      <Apilado como="form" noValidate onSubmit={(e) => { e.preventDefault(); void guardar(); }}>
         <Casilla etiqueta="Cobra honorarios" checked={f.cobra} onCheckedChange={(v) => setF({ ...f, cobra: v === true })}
           ayuda="Apagado, no se le liquida nada (por ejemplo, un médico empleado con salario)." />
         {f.cobra && <>
@@ -64,7 +64,7 @@ export function ModalAcuerdo({ m, d, onCerrar }: { m: MedicoHonorarios | null; d
         </>}
         {!f.cobra && <CampoControl etiqueta="Vigente desde *"><input type="date" className="ck-input" value={f.desde} onChange={(e) => setF({ ...f, desde: e.target.value })} /></CampoControl>}
         <CampoControl etiqueta="Notas"><textarea className="ck-input" rows={2} maxLength={500} value={f.notas} onChange={(e) => setF({ ...f, notas: e.target.value })} /></CampoControl>
-      </form>
+      </Apilado>
     </Modal>
   );
 }

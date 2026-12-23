@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { retencionNueva, type DetalleLiqHonorario } from '@ecovita/shared';
-import { Boton, Campo, CampoControl, Modal, money, toast, Seleccion } from '@/kit';
+import { Boton, Campo, CampoControl, Modal, money, toast, Seleccion, Apilado } from '@/kit';
 import { Aviso } from '@/components/ecognia/Bloques';
 import { ErrorApi } from '@/lib/api';
 import { useConsulta } from '@/lib/consulta';
@@ -43,7 +43,7 @@ export function ModalPagarLiq({ l, onCerrar }: { l: DetalleLiqHonorario | null; 
       subtitulo={l ? `${l.medico} · saldo ${money(saldo)}` : ''}
       pie={<><Boton onClick={onCerrar}>Cancelar</Boton>
         <Boton variante="primary" icono="check" ocupado={ocupado} onClick={() => void pagar()}>{tasa ? 'Ajustar y pagar' : 'Registrar el pago'}</Boton></>}>
-      <form className="ck-apilado" noValidate onSubmit={(x) => { x.preventDefault(); void pagar(); }}>
+      <Apilado como="form" noValidate onSubmit={(x) => { x.preventDefault(); void pagar(); }}>
         <div className={CAMPOS}>
           <CampoControl etiqueta="Sale de *" ancho>
             <Seleccion valor={f.origen} aria-invalid={(!!err && !f.origen) || undefined} onCambiar={(v) => { setF({ ...f, origen: v }); setErr(null); }} opciones={[{ valor: "", etiqueta: "Elija el banco o la caja…" }, ...(cat?.origenes ?? []).map((o) => ({ valor: String(o.valor), etiqueta: <>{o.nombre} · {money(o.saldo)}</> }))]} />
@@ -64,7 +64,7 @@ export function ModalPagarLiq({ l, onCerrar }: { l: DetalleLiqHonorario | null; 
         {tasa && <Aviso tono="aviso">{tasa}</Aviso>}
         {cat && !cat.origenes.length && <Aviso tono="aviso">No hay bancos ni cajas activos: créalos en Tesorería.</Aviso>}
         {err && <Aviso tono="peligro">{err}</Aviso>}
-      </form>
+      </Apilado>
     </Modal>
   );
 }

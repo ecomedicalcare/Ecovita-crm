@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { NOMBRE_ESTADO_LIQ, anioConstancias, esMesConstancias, mesAnterior, nombreMesLiq, type DatosHonorarios, type EstadoLiquidacion } from '@ecovita/shared';
-import { Apilado, Boton, BotonIcono, CampoControl, Celda, CeldaAcciones, money, Tabla, toast, Vacio, CeldaTitulo } from '@/kit';
+import { Apilado, Boton, BotonIcono, CampoControl, Celda, CeldaAcciones, money, Tabla, toast, Vacio, CeldaTitulo, Fila } from '@/kit';
 import { useConsulta } from '@/lib/consulta';
 
 import { APOYO, CAMPOS, TITULO } from '../clases';
@@ -55,7 +55,7 @@ export function Liquidaciones({ d }: { d: DatosHonorarios }) {
             accion={r.gestiona && <Boton variante={ver > 0 ? undefined : 'primary'} tamano="sm" icono="calculator" ocupado={ocupado} onClick={() => void calcular()}>Calcular el mes</Boton>}>
             {r.filas.length ? <Tabla etiqueta={`Liquidaciones de ${nombreMesLiq(mes)}`} cols={COLS}
               cabeceras={['Médico', { texto: 'Bruto', num: true }, { texto: 'Retención', num: true }, { texto: 'Neto', num: true }]}>
-              {r.filas.map((f) => <div key={f.id} role="row" className="ck-fila">
+              {r.filas.map((f) => <Fila key={f.id}>
                 <CeldaTitulo><b>{f.medico}</b><span className="mt-2 flex flex-wrap gap-2">
                   <small className="text-muted-foreground">{f.numero}{f.ncf ? ` · ${f.ncf}` : ''}</small><Insignia tono={TONO_LIQ[f.estado]}>{NOMBRE_ESTADO_LIQ[f.estado]}</Insignia>
                   {f.objeciones > 0 && <Insignia tono="aviso">{f.objeciones} {f.objeciones === 1 ? 'objeción' : 'objeciones'}</Insignia>}
@@ -65,7 +65,7 @@ export function Liquidaciones({ d }: { d: DatosHonorarios }) {
                 <Celda etiqueta="Neto" num><b className="tabular-nums">{money(f.neto)}</b></Celda>
                 <CeldaAcciones><BotonIcono icono={ver === f.id ? 'chevron-up' : 'list'} etiqueta={`${ver === f.id ? 'Ocultar' : 'Ver'} la liquidación de ${f.medico}`}
                   onClick={() => setVer(ver === f.id ? 0 : f.id)} /></CeldaAcciones>
-              </div>)}
+              </Fila>)}
             </Tabla> : <Vacio icono="calendar-search" titulo={`Sin liquidaciones en ${nombreMesLiq(mes)}`}
               detalle={r.gestiona ? 'Toque «Calcular el mes» para crearlas con la producción del mes.' : 'Todavía no se ha calculado este mes.'} />}
           </Bloque>

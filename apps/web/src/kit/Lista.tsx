@@ -7,8 +7,8 @@ import { Icono } from './Icono';
  * de la tabla a mano. Por dentro siguen las clases del kit (mismo aspecto); `tw-fin` las pasa a Tailwind en un solo lugar.
  *   <Lista><BarraLista>…filtros…</BarraLista><Tabla …><Fila>…</Fila></Tabla></Lista>
  */
-export function Lista({ clase, children }: { clase?: string; children: ReactNode }) {
-  return <section className={cn('ck-card ck-lista', clase)}>{children}</section>;
+export function Lista({ clase, etiqueta, children }: { clase?: string; etiqueta?: string; children: ReactNode }) {
+  return <section className={cn('ck-card ck-lista', clase)} aria-label={etiqueta}>{children}</section>;
 }
 
 /** Barra de búsqueda y filtros de la lista. En el celular cada control ocupa el ancho completo (nada se corta). */

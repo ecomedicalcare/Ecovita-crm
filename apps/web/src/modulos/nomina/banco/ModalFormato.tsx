@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { formatoBancoSchema, type FormatoBanco } from '@ecovita/shared';
-import { Alternar, Boton, Campo, CampoControl, Modal, Seleccion } from '@/kit';
+import { Alternar, Boton, Campo, CampoControl, Modal, Seleccion, Apilado } from '@/kit';
 import { Aviso } from '@/components/ecognia/Bloques';
 import { Casilla } from '@/components/ecognia/Chips';
 import { APOYO, CAMPOS } from '../clases';
@@ -28,7 +28,7 @@ export function ModalFormato({ base, onCerrar, onListo }: { base: FormatoBanco |
   return (
     <Modal abierto={!!base} onCerrar={onCerrar} icono="landmark" titulo="Formato del banco" subtitulo="Ajústelo a la plantilla que le dio su banco." tamano="xl"
       pie={<><Boton onClick={onCerrar}>Cancelar</Boton><Boton variante="primary" icono="check" onClick={listo}>Usar este formato</Boton></>}>
-      <form className="ck-apilado" noValidate onSubmit={(x) => { x.preventDefault(); listo(); }}>
+      <Apilado como="form" noValidate onSubmit={(x) => { x.preventDefault(); listo(); }}>
         <div className={CAMPOS}>
           <CampoControl etiqueta="Nombre del formato *"><Campo maxLength={60} value={f.nombre} onChange={(x) => poner({ nombre: x.target.value })} /></CampoControl>
           <CampoControl etiqueta="Tipo de archivo"><Alternar etiqueta="Tipo de archivo" opciones={TIPOS} valor={f.tipo} onCambiar={(v) => poner({ tipo: v as FormatoBanco['tipo'] })} /></CampoControl>
@@ -51,7 +51,7 @@ export function ModalFormato({ base, onCerrar, onListo }: { base: FormatoBanco |
           <pre className="m-0 overflow-x-auto rounded-md bg-muted p-4 font-mono text-xs leading-relaxed">{vistaPrevia(f)}</pre>
         </div>
         {err && <Aviso tono="peligro">{err}</Aviso>}
-      </form>
+      </Apilado>
     </Modal>
   );
 }

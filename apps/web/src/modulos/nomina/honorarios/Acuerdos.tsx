@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react';
 import type { DatosHonorarios, MedicoHonorarios, ReglaHonorarioFila } from '@ecovita/shared';
-import { Apilado, Boton, BotonIcono, Celda, CeldaAcciones, Tabla, Vacio, CeldaTitulo } from '@/kit';
+import { Apilado, Boton, BotonIcono, Celda, CeldaAcciones, Tabla, Vacio, CeldaTitulo, Fila } from '@/kit';
 import { APOYO } from '../clases';
 import { Bloque } from '../ponche/Horarios';
 import { ModalAcuerdo } from './ModalAcuerdo';
@@ -32,7 +32,7 @@ export function Acuerdos({ d }: { d: DatosHonorarios }) {
       <Bloque titulo="Médicos" icono="stethoscope">
         {d.medicos.length ? <Tabla etiqueta="Acuerdos de los médicos" cols={`minmax(12rem, 1.6fr) minmax(10rem, 1.2fr) minmax(10rem, 1.2fr) minmax(7rem, .8fr)${ed ? ' 8.5rem' : ' 3.5rem'}`}
           cabeceras={['Médico', 'Acuerdo', 'Cómo cobra', 'Excepciones']}>
-          {d.medicos.map((m) => <div key={m.medico_id} role="row" className="ck-fila">
+          {d.medicos.map((m) => <Fila key={m.medico_id}>
             <CeldaTitulo><b>{m.nombre}</b>{m.especialidad && <small className="block text-muted-foreground">{m.especialidad}</small>}</CeldaTitulo>
             <Celda etiqueta="Acuerdo">{ESTADO[m.estado]}{m.acuerdo && <small className="block text-muted-foreground">desde el {fechaCorta(m.acuerdo.desde)}</small>}</Celda>
             <Celda etiqueta="Cómo cobra">{!m.acuerdo || m.acuerdo.persona === 'fisica' ? 'Persona física' : `Sociedad · ${m.acuerdo.rnc}`}</Celda>
@@ -42,7 +42,7 @@ export function Acuerdos({ d }: { d: DatosHonorarios }) {
               {ed && m.estado !== 'no_cobra' && <BotonIcono icono="plus" etiqueta={`Agregar excepción a ${m.nombre}`} onClick={() => setRegla({ medico: { id: m.medico_id, nombre: m.nombre }, regla: null })} />}
               <BotonIcono icono="history" etiqueta={`Historial de ${m.nombre}`} onClick={() => setHist({ id: m.medico_id, nombre: m.nombre })} />
             </CeldaAcciones>
-          </div>)}
+          </Fila>)}
         </Tabla> : <Vacio icono="stethoscope" titulo="No hay médicos activos" detalle="Se registran en el módulo Médicos." />}
       </Bloque>
       <Bloque titulo="Excepciones por médico" icono="user-cog">

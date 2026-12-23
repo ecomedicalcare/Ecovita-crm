@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { DIAS_SIN_ENVIAR, NOMBRE_QUIEN, type DatosHonorarios, type FilaQuienFactura } from '@ecovita/shared';
-import { Apilado, Boton, BotonIcono, Celda, CeldaAcciones, nf, Tabla, toast, Vacio, CeldaTitulo } from '@/kit';
+import { Apilado, Boton, BotonIcono, Celda, CeldaAcciones, nf, Tabla, toast, Vacio, CeldaTitulo, Fila } from '@/kit';
 import { useConsulta } from '@/lib/consulta';
 import { APOYO } from '../clases';
 import { Bloque } from '../ponche/Horarios';
@@ -39,7 +39,7 @@ export function QuienFactura({ d }: { d: DatosHonorarios }) {
         accion={q.editar && <Boton tamano="sm" icono="plus" onClick={() => setAbierta({ medico_id: null, ars_id: null, codigo: null, factura: 'medico', existe: false })}>Anotar una ARS</Boton>}>
         {q.filas.length ? <Tabla etiqueta="Quién le factura a cada ARS" cols={COLS} acciones={q.editar}
           cabeceras={['Médico', 'ARS', { texto: 'Citas con seguro', num: true }, 'Anotado', 'Sugerencia']}>
-          {q.filas.map((f) => <div key={`${f.medico_id}-${f.ars_id}`} role="row" className="ck-fila">
+          {q.filas.map((f) => <Fila key={`${f.medico_id}-${f.ars_id}`}>
             <CeldaTitulo><b>{f.medico}</b>
               {f.choque && <Insignia tono="aviso" className="mt-2 self-start whitespace-normal">{CHOQUE[f.choque]}</Insignia>}</CeldaTitulo>
             <Celda etiqueta="ARS">{f.ars}{f.codigo && <small className="block text-muted-foreground">Código {f.codigo}</small>}</Celda>
@@ -51,7 +51,7 @@ export function QuienFactura({ d }: { d: DatosHonorarios }) {
                 onClick={() => void confirmarSugerencia(f)}>Confirmar</Boton>}</Celda>
             {q.editar && <CeldaAcciones><BotonIcono icono="pencil" etiqueta={`Cambiar ${f.ars} de ${f.medico}`}
               onClick={() => setAbierta({ medico_id: f.medico_id, ars_id: f.ars_id, codigo: f.codigo, factura: f.anotado ?? 'clinica', existe: !!f.anotado })} /></CeldaAcciones>}
-          </div>)}
+          </Fila>)}
         </Tabla> : <Vacio icono="landmark" titulo="Sin citas con seguro en 6 meses" detalle="Cuando haya citas completadas con ARS, aquí sale quién le factura a cada una." />}
       </Bloque>
       <ModalMedicoArs abierta={abierta} medicos={medicos} ars={d.ars} onCerrar={() => setAbierta(null)} />

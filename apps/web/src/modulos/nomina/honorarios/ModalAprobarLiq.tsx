@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { errorNcfMedico, type DetalleLiqHonorario } from '@ecovita/shared';
-import { Boton, Campo, CampoControl, Modal, money, toast } from '@/kit';
+import { Boton, Campo, CampoControl, Modal, money, toast, Apilado } from '@/kit';
 import { Aviso } from '@/components/ecognia/Bloques';
 import { ErrorApi } from '@/lib/api';
 import { APOYO, CAMPOS } from '../clases';
@@ -36,7 +36,7 @@ export function ModalAprobarLiq({ l, onCerrar }: { l: DetalleLiqHonorario | null
       subtitulo={l ? `${l.medico} · ${money(l.neto)} neto` : ''}
       pie={<><Boton onClick={onCerrar}>Cancelar</Boton>
         <Boton variante="primary" icono="check" ocupado={ocupado} onClick={() => void aprobar()}>Aprobar</Boton></>}>
-      <form className="ck-apilado" noValidate onSubmit={(x) => { x.preventDefault(); void aprobar(); }}>
+      <Apilado como="form" noValidate onSubmit={(x) => { x.preventDefault(); void aprobar(); }}>
         {emite ? <div className={CAMPOS}>
           <CampoControl etiqueta="NCF del médico *" ancho>
             <Campo claseEntrada="uppercase" inputMode="text" autoComplete="off" maxLength={13} placeholder="B0100000001" value={ncf}
@@ -49,7 +49,7 @@ export function ModalAprobarLiq({ l, onCerrar }: { l: DetalleLiqHonorario | null
         {emite && err?.includes('ya está en la compra') && <label className="flex items-center gap-2 text-sm pointer-coarse:min-h-12">
           <input type="checkbox" className="ck-check" checked={dup} onChange={(x) => setDup(x.target.checked)} /> Aprobar aunque se repita</label>}
         {err && <Aviso tono="peligro">{err}</Aviso>}
-      </form>
+      </Apilado>
     </Modal>
   );
 }

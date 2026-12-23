@@ -1,6 +1,6 @@
 import { useState, type ReactNode } from 'react';
 import { NOMBRE_TIPO_TURNO, horasSemana, resumenTurno, type AsignacionFila, type SedePonche, type TurnoFila } from '@ecovita/shared';
-import { Apilado, Boton, BotonIcono, Celda, CeldaAcciones, confirmar, Icono, nf, Tabla, toast, Vacio, BarraHerramientas, CeldaTitulo } from '@/kit';
+import { Apilado, Boton, BotonIcono, Celda, CeldaAcciones, confirmar, Icono, nf, Tabla, toast, Vacio, BarraHerramientas, CeldaTitulo, Lista, Fila } from '@/kit';
 import { useConsulta } from '@/lib/consulta';
 import { APOYO, TITULO } from '../clases';
 import { CLAVE_HORARIOS, borrarPin, borrarTurno, horarios, quitarTurno } from './api';
@@ -15,10 +15,10 @@ import { ModalTurno } from './ModalTurno';
  */
 export function Bloque({ titulo, icono, accion, children }: { titulo: string; icono: string; accion?: ReactNode; children: ReactNode }) {
   return (
-    <section className="ck-card ck-lista" aria-label={titulo}>
+    <Lista etiqueta={titulo}>
       <BarraHerramientas><h2 className={TITULO}><Icono n={icono} /> {titulo}</h2>{accion && <span className="ml-auto">{accion}</span>}</BarraHerramientas>
       {children}
-    </section>
+    </Lista>
   );
 }
 const fecha = (f: string) => new Date(`${f}T12:00:00`).toLocaleDateString('es-DO', { weekday: 'short', day: 'numeric', month: 'short' });
@@ -53,7 +53,7 @@ export function Horarios({ parte = 'personas' }: { parte?: 'personas' | 'turnos'
       {parte === 'turnos' && <Bloque titulo="Turnos" icono="clock" accion={ed && <Boton tamano="sm" icono="plus" onClick={() => setTurno('nuevo')}>Nuevo turno</Boton>}>
         {d.turnos.length ? <Tabla etiqueta="Turnos" cols={`minmax(10rem, 1.2fr) minmax(6rem, .6fr) minmax(14rem, 2.4fr) minmax(6rem, .6fr) minmax(6rem, .6fr)${A}`}
           cabeceras={['Turno', 'Tipo', 'Horario', { texto: 'Horas/semana', num: true }, { texto: 'Personas', num: true }]} acciones={ed}>
-          {d.turnos.map((t) => <div key={t.id} role="row" className="ck-fila">
+          {d.turnos.map((t) => <Fila key={t.id}>
             <CeldaTitulo><b>{t.nombre}</b></CeldaTitulo>
             <Celda etiqueta="Tipo">{NOMBRE_TIPO_TURNO[t.tipo]}</Celda>
             <Celda etiqueta="Horario"><span className="tabular-nums">{resumenTurno(t)}</span></Celda>
@@ -62,7 +62,7 @@ export function Horarios({ parte = 'personas' }: { parte?: 'personas' | 'turnos'
             {ed && <CeldaAcciones>
               <BotonIcono icono="pencil" etiqueta={`Editar ${t.nombre}`} onClick={() => setTurno(t)} />
               <BotonIcono icono="trash-2" etiqueta={`Eliminar ${t.nombre}`} onClick={() => void quitar(t)} /></CeldaAcciones>}
-          </div>)}
+          </Fila>)}
         </Tabla> : <Vacio icono="clock" titulo="Sin turnos todavía" detalle={ed ? 'Crea el primero con «Nuevo turno».' : undefined} />}
       </Bloque>}
       {parte === 'personas' && <Bloque titulo="Quién trabaja cuándo" icono="calendar-clock">
@@ -70,7 +70,7 @@ export function Horarios({ parte = 'personas' }: { parte?: 'personas' | 'turnos'
           cabeceras={['Persona', 'Turno', 'Horario', 'Sede']} acciones={ed}>
           {d.personas.map((p) => {
             const t = d.turnos.find((x) => x.id === p.turno_id);
-            return <div key={p.empleado_id} role="row" className="ck-fila">
+            return <Fila key={p.empleado_id}>
               <CeldaTitulo><b>{p.nombre}</b>{p.cargo && <small className="block text-muted-foreground">{p.cargo}</small>}</CeldaTitulo>
               <Celda etiqueta="Turno">{p.turno ? <>{p.turno}<small className="block text-muted-foreground">desde el {dia(p.desde!)}</small></> : p.agenda ? 'El de la Agenda' : <span className="text-muted-foreground">Sin turno</span>}
                 {p.proximo_turno && <small className="block text-muted-foreground">Desde el {dia(p.proximo_desde!)}: {p.proximo_turno}</small>}</Celda>
@@ -79,19 +79,19 @@ export function Horarios({ parte = 'personas' }: { parte?: 'personas' | 'turnos'
               {ed && <CeldaAcciones><BotonIcono icono="calendar-clock" etiqueta={`Asignar turno a ${p.nombre}`} onClick={() => setAsignar(p)} />
                 {(p.turno || p.proximo_turno) && <BotonIcono icono="calendar-x" etiqueta={`Quitar el turno de ${p.nombre}`} onClick={() => void sinTurno(p)} />}
                 {p.pin && <BotonIcono icono="key-round" etiqueta={`Borrar el PIN del kiosco de ${p.nombre}`} onClick={() => void quitarPin(p)} />}</CeldaAcciones>}
-            </div>;
+            </Fila>;
           })}
         </Tabla> : <Vacio icono="users-round" titulo="No hay personal activo" />}
       </Bloque>}
       {parte === 'turnos' && <Bloque titulo="Sedes para marcar" icono="map-pin">
         <Tabla etiqueta="Sedes" cols={`minmax(12rem, 2fr) minmax(12rem, 1.6fr) minmax(6rem, .6fr)${A}`} cabeceras={['Sede', 'Ubicación', { texto: 'Radio', num: true }]} acciones={ed}>
-          {d.sedes.map((s) => <div key={s.id} role="row" className="ck-fila">
+          {d.sedes.map((s) => <Fila key={s.id}>
             <CeldaTitulo><b>{s.nombre}</b></CeldaTitulo>
             <Celda etiqueta="Ubicación">{s.lat != null && s.lng != null ? <span className="tabular-nums">{s.lat.toFixed(5)}, {s.lng.toFixed(5)}</span>
               : <span className="text-muted-foreground">Sin ubicación: no se podrá marcar desde el teléfono</span>}</Celda>
             <Celda etiqueta="Radio" num><span className="tabular-nums">{nf(s.radio_m)} m</span></Celda>
             {ed && <CeldaAcciones><BotonIcono icono="map-pin" etiqueta={`Ubicación de ${s.nombre}`} onClick={() => setSede(s)} /></CeldaAcciones>}
-          </div>)}
+          </Fila>)}
         </Tabla>
       </Bloque>}
       {parte === 'personas' && <p className={APOYO}>{d.feriados.length ? <>Próximos feriados (los de la Agenda): {d.feriados.slice(0, 4).map((f) => `${fecha(f.fecha)} ${f.descripcion}`).join(' · ')}.</>

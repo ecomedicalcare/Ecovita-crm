@@ -102,7 +102,7 @@ export function ModalReloj({ r, onCerrar }: { r: RelojFila | 'nuevo' | null; onC
   return (
     <Modal abierto onCerrar={onCerrar} icono="fingerprint" tamano="lg" titulo={r === 'nuevo' ? 'Agregar reloj' : `Editar ${r.nombre}`}
       pie={<><Boton onClick={onCerrar}>Cancelar</Boton><Boton variante="primary" icono="save" ocupado={ocupado} onClick={() => void guardar()}>Guardar</Boton></>}>
-      <form className="ck-apilado" noValidate onSubmit={(e) => { e.preventDefault(); void guardar(); }}>
+      <Apilado como="form" noValidate onSubmit={(e) => { e.preventDefault(); void guardar(); }}>
         <p className={APOYO}>Sirve cualquier marca. La marca y el modelo son solo para reconocerlo; lo que importa es cómo entrega las marcas.</p>
         <div className={CAMPOS}>
           <CampoControl etiqueta="Nombre *"><Campo value={f.nombre} onChange={t('nombre')} placeholder="Reloj de la entrada" /></CampoControl>
@@ -122,7 +122,7 @@ export function ModalReloj({ r, onCerrar }: { r: RelojFila | 'nuevo' | null; onC
           <Casilla etiqueta="Activo" checked={f.activo} onCheckedChange={(v) => setF({ ...f, activo: v === true })} ayuda="Apagado, el reloj no puede mandar marcas." />
         </fieldset>
         <Instrucciones conexion={f.conexion} />
-      </form>
+      </Apilado>
     </Modal>
   );
 }

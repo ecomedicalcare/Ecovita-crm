@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { NOMBRE_DECL, type FilaDeclaracion } from '@ecovita/shared';
-import { Boton, Campo, CampoControl, Modal } from '@/kit';
+import { Boton, Campo, CampoControl, Modal, Apilado } from '@/kit';
 import { Aviso } from '@/components/ecognia/Bloques';
 import { presentarDecl } from '../api';
 import { APOYO, CAMPOS } from '../clases';
@@ -26,7 +26,7 @@ export function ModalPresentar({ fila, onCerrar }: { fila: FilaDeclaracion | nul
       subtitulo={fila ? nombrePeriodo(fila) : ''}
       pie={<><Boton onClick={onCerrar}>Cancelar</Boton>
         <Boton variante="primary" icono="check" ocupado={ocupado} onClick={() => void guardar()}>Marcar presentada</Boton></>}>
-      <form className="ck-apilado" noValidate onSubmit={(x) => { x.preventDefault(); void guardar(); }}>
+      <Apilado como="form" noValidate onSubmit={(x) => { x.preventDefault(); void guardar(); }}>
         <div className={CAMPOS}>
           <CampoControl etiqueta="Número de confirmación *" ancho>
             <Campo maxLength={40} value={f.confirmacion} aria-invalid={!!err || undefined}
@@ -39,7 +39,7 @@ export function ModalPresentar({ fila, onCerrar }: { fila: FilaDeclaracion | nul
         <p className={APOYO}>{fila?.tipo === 'ir3' ? 'El IR-3 se presenta en la Oficina Virtual de la DGII; el total retenido es el de esta fila.'
           : fila?.tipo === 'ir17' ? 'El IR-17 se presenta en la Oficina Virtual de la DGII con el resumen por concepto; el total retenido queda fijo al presentarlo.' : 'Usa el número que da el portal al recibir el archivo.'}</p>
         {err && <Aviso tono="peligro">{err}</Aviso>}
-      </form>
+      </Apilado>
     </Modal>
   );
 }

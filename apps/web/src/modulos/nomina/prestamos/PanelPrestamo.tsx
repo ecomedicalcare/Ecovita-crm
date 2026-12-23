@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { TIPOS_PRESTAMO, nombreDe, nombreQuincena, type PrestamoDetalle } from '@ecovita/shared';
-import { AccionesCabecera, Apilado, Boton, Celda, Icono, money, nf, Panel, Tabla, Vacio, CeldaTitulo } from '@/kit';
+import { AccionesCabecera, Apilado, Boton, Celda, Icono, money, nf, Panel, Tabla, Vacio, CeldaTitulo, Fila } from '@/kit';
 import { useConsulta } from '@/lib/consulta';
 import { anularPrestamo, clavePrestamo, pausarCuota, prestamo, revisarPrestamo } from '../api';
 import { APOYO, TITULO } from '../clases';
@@ -71,12 +71,12 @@ function Detalle({ p }: { p: PrestamoDetalle }) {
       {p.tabla.length ? (
         <Tabla etiqueta="Cuotas" cols={COLS_CUOTAS} cabeceras={['N.º', 'Quincena', { texto: 'Cuota', num: true }, 'Estado']} acciones={false}>
           {p.tabla.map((c) => (
-            <div key={c.numero} role="row" className="ck-fila">
+            <Fila key={c.numero}>
               <CeldaTitulo><b className="tabular-nums">{c.numero}</b></CeldaTitulo>
               <Celda etiqueta="Quincena">{nombreQuincena(c.quincena)}</Celda>
               <Celda etiqueta="Cuota" num><span>{money(c.monto)}</span></Celda>
               <Celda etiqueta="Estado"><Insignia tono={c.estado === 'cobrada' ? 'ok' : 'neutro'}>{c.estado === 'cobrada' ? 'Cobrada' : 'Pendiente'}</Insignia></Celda>
-            </div>))}
+            </Fila>))}
         </Tabla>
       ) : <p className={APOYO}>No quedan cuotas.</p>}
       <h3 className={TITULO}><Icono n="arrow-left-right" /> Movimientos</h3>

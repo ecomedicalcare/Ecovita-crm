@@ -55,7 +55,7 @@ export function Familia({ f, editar }: { f: FichaEmpleado; editar: boolean }) {
       <section className="flex flex-col gap-2" aria-label="Dependientes">
         <div className="flex flex-wrap items-center justify-between gap-2"><h3 className={TITULO}><Icono n="users-round" /> Dependientes</h3>
           {editar && !dep && <Boton tamano="sm" icono="plus" onClick={() => abrirDep(DEP0)}>Agregar dependiente</Boton>}</div>
-        {dep && <form className="ck-apilado" noValidate onSubmit={(x) => { x.preventDefault(); enviarDep(); }}>
+        {dep && <Apilado como="form" noValidate onSubmit={(x) => { x.preventDefault(); enviarDep(); }}>
           <div className={CAMPOS}>
             <CampoControl etiqueta="Nombre completo *"><Campo maxLength={120} value={dep.nombre} aria-invalid={!!err || undefined}
               onChange={(x) => { setErr(''); setDep({ ...dep, nombre: x.target.value }); }} /></CampoControl>
@@ -68,7 +68,7 @@ export function Familia({ f, editar }: { f: FichaEmpleado; editar: boolean }) {
           {err && <Aviso tono="peligro">{err}</Aviso>}
           <div className="flex flex-wrap gap-2"><Boton type="submit" variante="primary" tamano="sm" icono="save">Guardar</Boton>
             <Boton tamano="sm" onClick={() => setDep(null)}>Cancelar</Boton></div>
-        </form>}
+        </Apilado>}
         {f.dependientes.length ? <ul className="m-0 list-none p-0">{f.dependientes.map((d) => (
           <li key={d.id} className={LI}><span className="min-w-0"><b>{d.nombre}</b> · {nombreDe(PARENTESCOS_NOM, d.parentesco)}
             {d.nacimiento && <> · {dia(d.nacimiento)}</>}{d.adicional_sfs && <Insignia className="ml-2">Adicional SFS</Insignia>}</span>
@@ -79,7 +79,7 @@ export function Familia({ f, editar }: { f: FichaEmpleado; editar: boolean }) {
       <section className="flex flex-col gap-2" aria-label="Formación y habilitación">
         <div className="flex flex-wrap items-center justify-between gap-2"><h3 className={TITULO}><Icono n="graduation-cap" /> Formación y habilitación</h3>
           {editar && !form && <Boton tamano="sm" icono="plus" onClick={() => abrirFor(FOR0)}>Agregar</Boton>}</div>
-        {form && <form className="ck-apilado" noValidate onSubmit={(x) => { x.preventDefault(); enviarFor(); }}>
+        {form && <Apilado como="form" noValidate onSubmit={(x) => { x.preventDefault(); enviarFor(); }}>
           <div className={CAMPOS}>
             <CampoControl etiqueta="Tipo"><Seleccion valor={form.tipo} onCambiar={(v) => setForm({ ...form, tipo: v })} opciones={[...TIPOS_FORMACION.map(([k, n]) => ({ valor: String(k), etiqueta: n }))]} /></CampoControl>
             <CampoControl etiqueta="Descripción *"><Campo maxLength={200} placeholder="Licenciatura en Enfermería, BLS…" value={form.descripcion}
@@ -92,7 +92,7 @@ export function Familia({ f, editar }: { f: FichaEmpleado; editar: boolean }) {
           {err && <Aviso tono="peligro">{err}</Aviso>}
           <div className="flex flex-wrap gap-2"><Boton type="submit" variante="primary" tamano="sm" icono="save">Guardar</Boton>
             <Boton tamano="sm" onClick={() => setForm(null)}>Cancelar</Boton></div>
-        </form>}
+        </Apilado>}
         {f.formacion.length ? <ul className="m-0 list-none p-0">{f.formacion.map((x) => (
           <li key={x.id} className={LI}><span className="min-w-0"><b>{x.descripcion}</b> · {nombreDe(TIPOS_FORMACION, x.tipo)}
             {x.institucion && <> · {x.institucion}</>}{x.numero && <> · N.º {x.numero}</>}

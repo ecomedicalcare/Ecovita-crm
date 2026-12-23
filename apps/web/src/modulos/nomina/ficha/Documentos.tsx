@@ -50,7 +50,7 @@ export function Documentos({ f, editar }: { f: FichaEmpleado; editar: boolean })
   return (
     <Apilado>
       {editar && (
-        <section className="ck-apilado" aria-label="Subir documento">
+        <Apilado como="section" aria-label="Subir documento">
           <h3 className={TITULO}><Icono n="upload" /> Subir documento</h3>
           <div className={CAMPOS}>
             <CampoControl etiqueta="Tipo"><Seleccion valor={tipo} onCambiar={(v) => setTipo(v)} opciones={[...TIPOS_DOC_EMPLEADO.map(([k, n]) => ({ valor: String(k), etiqueta: n }))]} /></CampoControl>
@@ -59,7 +59,7 @@ export function Documentos({ f, editar }: { f: FichaEmpleado; editar: boolean })
           <ZonaArchivo texto={ocupado ? 'Subiendo…' : 'Elige el archivo del documento'} accept="application/pdf,image/png,image/jpeg,image/webp"
             deshabilitada={ocupado} onArchivo={(x) => void subir(x)} />
           <p className={APOYO}>PDF, PNG, JPG o WEBP de hasta 5 MB. Se guardan en privado: solo los ve quien tiene acceso a la nómina.</p>
-        </section>
+        </Apilado>
       )}
       {f.documentos.length ? <ul className="m-0 list-none p-0">{f.documentos.map((d) => (
         <li key={d.id} className={LI}>

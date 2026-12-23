@@ -1,5 +1,5 @@
 import type { DetalleBonificacion } from '@ecovita/shared';
-import { Apilado, Celda, money, nf, Tabla, CeldaTitulo } from '@/kit';
+import { Apilado, Celda, money, nf, Tabla, CeldaTitulo, Fila } from '@/kit';
 import { APOYO, TITULO } from '../clases';
 
 /**
@@ -23,7 +23,7 @@ export function RepartoBonificacion({ anio, b }: { anio: number; b: DetalleBonif
       <Tabla etiqueta={`Reparto de la bonificación ${anio}`} acciones={false} cols={COLS} cabeceras={['Empleado', { texto: 'Salario', num: true }, { texto: 'Días', num: true },
         { texto: 'Su parte', num: true }, { texto: 'Tope', num: true }, { texto: 'Recibe', num: true }]}>
         {b.filas.map((f) => (
-          <div key={f.empleadoId} role="row" className="ck-fila">
+          <Fila key={f.empleadoId}>
             <CeldaTitulo><b>{f.nombre}</b>
               <small>{nf(f.anios)} año(s) de servicio · tope de {nf(f.topeDias)} días</small></CeldaTitulo>
             <Celda etiqueta="Salario" num><span>{money(f.salario)}</span></Celda>
@@ -31,7 +31,7 @@ export function RepartoBonificacion({ anio, b }: { anio: number; b: DetalleBonif
             <Celda etiqueta="Su parte" num><span>{money(f.parte)}</span></Celda>
             <Celda etiqueta="Tope" num><span>{money(f.tope)}</span></Celda>
             <Celda etiqueta="Recibe" num><b>{money(f.monto)}</b></Celda>
-          </div>))}
+          </Fila>))}
       </Tabla>
     </>
   );

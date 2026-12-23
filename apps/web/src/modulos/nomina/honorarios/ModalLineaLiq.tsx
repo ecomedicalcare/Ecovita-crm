@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { ajusteLiqSchema, objecionLiqSchema, resolverObjecionSchema, type LineaLiqHonorario, type ParteLiquidada } from '@ecovita/shared';
-import { Alternar, Boton, Campo, CampoControl, Modal, toast, Seleccion } from '@/kit';
+import { Alternar, Boton, Campo, CampoControl, Modal, toast, Seleccion, Apilado } from '@/kit';
 
 import { APOYO, CAMPOS } from '../clases';
 import { ajusteLiquidacion, objecionLiquidacion, resolverObjecion } from './api';
@@ -37,7 +37,7 @@ export function ModalLineaLiq({ abierta, partes, onCerrar }: { abierta: LineaAbi
   return (
     <Modal abierto onCerrar={onCerrar} icono={abierta.modo === 'ajuste' ? 'plus' : 'message-square-quote'} titulo={TITULO[abierta.modo]}
       pie={<><Boton onClick={onCerrar}>Cancelar</Boton><Boton variante="primary" icono="save" ocupado={ocupado} onClick={() => void guardar()}>Guardar</Boton></>}>
-      <form className="ck-apilado" noValidate onSubmit={(e) => { e.preventDefault(); void guardar(); }}>
+      <Apilado como="form" noValidate onSubmit={(e) => { e.preventDefault(); void guardar(); }}>
         <p className={APOYO}>{abierta.modo === 'ajuste' ? 'Use un monto negativo para descontar. Sale en el PDF y en la bitácora.'
           : abierta.modo === 'objecion' ? 'Anote lo que el médico no reconoce. La liquidación no se aprueba hasta resolverla.'
           : `«${abierta.objecion?.motivo}». Si se ajusta, el monto entra como ajuste manual.`}</p>
@@ -49,7 +49,7 @@ export function ModalLineaLiq({ abierta, partes, onCerrar }: { abierta: LineaAbi
         </div>
         <CampoControl etiqueta={abierta.modo === 'resolver' ? 'Cómo se resolvió *' : 'Motivo *'}>
           <textarea className="ck-input" rows={3} maxLength={500} value={f.motivo} onChange={(e) => setF({ ...f, motivo: e.target.value })} /></CampoControl>
-      </form>
+      </Apilado>
     </Modal>
   );
 }

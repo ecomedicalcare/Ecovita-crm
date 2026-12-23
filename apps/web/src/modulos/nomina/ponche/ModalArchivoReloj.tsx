@@ -2,7 +2,7 @@ import { useEffect, useMemo, useState } from 'react';
 import {
   FORMATOS_FECHA, MAPEO_ZKTECO, NOMBRE_FORMATO, leerArchivoReloj, mapeoArchivoSchema, partirArchivo, type MapeoArchivo, type RelojFila, type ResultadoIngreso,
 } from '@ecovita/shared';
-import { Alternar, Apilado, Boton, Campo, CampoControl, Celda, Modal, nf, Tabla, toast, ZonaArchivo, Seleccion } from '@/kit';
+import { Alternar, Apilado, Boton, Campo, CampoControl, Celda, Modal, nf, Tabla, toast, ZonaArchivo, Seleccion, Fila } from '@/kit';
 import { Aviso } from '@/components/ecognia/Bloques';
 import { Casilla } from '@/components/ecognia/Chips';
 
@@ -65,9 +65,9 @@ export function ModalArchivoReloj({ r, onCerrar }: { r: RelojFila | null; onCerr
         </>}
         {muestra.length > 0 && <Tabla etiqueta="Muestra del archivo" acciones={false} cols={`repeat(${ancho}, minmax(max-content, 1fr))`}
           cabeceras={Array.from({ length: ancho }, (_, i) => `Columna ${i + 1}`)}>
-          {muestra.map((f, i) => <div key={i} role="row" className="ck-fila">
+          {muestra.map((f, i) => <Fila key={i}>
             {Array.from({ length: ancho }, (_, j) => <Celda key={j} etiqueta={`Columna ${j + 1}`}><span className="tabular-nums whitespace-nowrap">{f[j] ?? ''}</span></Celda>)}
-          </div>)}
+          </Fila>)}
         </Tabla>}
         {leido && !hecho && <Aviso tono={leido.filas.length ? 'info' : 'aviso'} titulo={`${nf(leido.filas.length)} marca${leido.filas.length === 1 ? '' : 's'} lista${leido.filas.length === 1 ? '' : 's'} para subir`}>
           {leido.errores.length ? `${nf(leido.errores.length)} línea${leido.errores.length === 1 ? '' : 's'} no se entiende${leido.errores.length === 1 ? '' : 'n'} (por ejemplo, la ${leido.errores[0]}): revise las columnas.` : 'Todas las líneas se entienden.'}

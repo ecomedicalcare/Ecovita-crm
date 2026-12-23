@@ -3,7 +3,7 @@ import {
   MODELOS_HONORARIO, NOMBRE_MODELO, quincenaAnterior, reglaDePrueba, simularHonorarios,
   type DatosHonorarios, type ModeloHonorario, type PruebaHonorario,
 } from '@ecovita/shared';
-import { Apilado, Boton, Campo, CampoControl, Celda, money, nf, Tabla, TarjetasCifra, toast, type Cifra, Vacio, Seleccion, CeldaTitulo } from '@/kit';
+import { Apilado, Boton, Campo, CampoControl, Celda, money, nf, Tabla, TarjetasCifra, toast, type Cifra, Vacio, Seleccion, CeldaTitulo, Fila } from '@/kit';
 import { Aviso } from '@/components/ecognia/Bloques';
 import { useConsulta } from '@/lib/consulta';
 
@@ -84,7 +84,7 @@ export function Simulador({ d }: { d: DatosHonorarios }) {
               cabeceras={['Fecha', 'Servicio', { texto: 'Base', num: true }, { texto: 'Regla actual', num: true }, { texto: 'Regla de prueba', num: true }, { texto: 'Diferencia', num: true }]}>
               {r.filas.map((f) => {
                 const x = f.prueba == null ? null : Math.round((f.prueba - f.actual) * 100) / 100;
-                return <div key={f.id} role="row" className="ck-fila">
+                return <Fila key={f.id}>
                   <Celda etiqueta="Fecha"><span className="tabular-nums">{fechaCorta(f.fecha)}</span></Celda>
                   <CeldaTitulo><b>{f.servicio}</b>{f.base < 0 && <small className="block text-muted-foreground">Anulación</small>}</CeldaTitulo>
                   <Celda etiqueta="Base" num><span className="tabular-nums">{money(f.base)}</span></Celda>
@@ -92,7 +92,7 @@ export function Simulador({ d }: { d: DatosHonorarios }) {
                   <Celda etiqueta="Regla de prueba" num>{f.prueba == null ? '—' : <><span className="tabular-nums">{money(f.prueba)}</span>
                     <small className="block text-muted-foreground">{f.motivo_prueba}</small></>}</Celda>
                   <Celda etiqueta="Diferencia" num><span className="tabular-nums">{x == null ? '—' : `${x > 0 ? '+' : ''}${money(x)}`}</span></Celda>
-                </div>;
+                </Fila>;
               })}
             </Tabla> : <Vacio icono="calendar-search" titulo="Sin cobros en el período" detalle="Prueba con otras fechas o con otro médico." />}
           </Bloque>

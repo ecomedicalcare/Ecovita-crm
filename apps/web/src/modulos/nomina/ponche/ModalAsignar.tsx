@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { asignarTurnoSchema, type AsignacionFila, type HorariosPonche } from '@ecovita/shared';
-import { Boton, Campo, CampoControl, Modal, toast, Seleccion } from '@/kit';
+import { Boton, Campo, CampoControl, Modal, toast, Seleccion, Apilado } from '@/kit';
 
 import { APOYO, CAMPOS } from '../clases';
 import { asignarTurno } from './api';
@@ -31,7 +31,7 @@ export function ModalAsignar({ a, d, onCerrar }: { a: AsignacionFila | null; d: 
   return (
     <Modal abierto onCerrar={onCerrar} icono="calendar-clock" titulo={`Turno de ${a.nombre}`}
       pie={<><Boton onClick={onCerrar}>Cancelar</Boton><Boton variante="primary" icono="save" ocupado={ocupado} onClick={() => void guardar()}>Asignar</Boton></>}>
-      <form className="ck-apilado" noValidate onSubmit={(e) => { e.preventDefault(); void guardar(); }}>
+      <Apilado como="form" noValidate onSubmit={(e) => { e.preventDefault(); void guardar(); }}>
         {a.turno && <p className={APOYO}>Hoy tiene «{a.turno}» desde el {new Date(`${a.desde}T12:00:00`).toLocaleDateString('es-DO', { day: 'numeric', month: 'long', year: 'numeric' })}. El nuevo turno lo reemplaza desde la fecha que elijas.</p>}
         <div className={CAMPOS}>
           <CampoControl etiqueta="Turno *"><Seleccion valor={f.turno} onCambiar={(v) => setF({ ...f, turno: v })} opciones={[{ valor: "", etiqueta: "Elige el turno" }, ...d.turnos.map((t) => ({ valor: String(t.id), etiqueta: t.nombre }))]} /></CampoControl>
@@ -40,7 +40,7 @@ export function ModalAsignar({ a, d, onCerrar }: { a: AsignacionFila | null; d: 
           {turno && turno.tipo !== 'fijo' && <CampoControl etiqueta="Día 1 del ciclo" ayuda="La fecha en que le toca el primer día del ciclo.">
             <Campo claseEntrada="tabular-nums" type="date" value={f.ciclo} onChange={(e) => setF({ ...f, ciclo: e.target.value })} /></CampoControl>}
         </div>
-      </form>
+      </Apilado>
     </Modal>
   );
 }
