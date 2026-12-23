@@ -22,13 +22,13 @@ const MOD: [string, string, string][] = [['ECO', 'Ecografía', 'bg-pacs-eco/10 t
 export const anios = (m: number) => (m % 12 === 0 ? `${m / 12} ${m === 12 ? 'año' : 'años'}` : `${m} meses`);
 export const fechaLarga = (d: Date) => d.toLocaleDateString('es-DO', { day: 'numeric', month: 'long', year: 'numeric' });
 
-const OPCION = 'flex cursor-pointer items-center gap-4 rounded-xl border border-border bg-card p-4 text-left text-foreground transition-shadow';
-const BARRA = 'block h-1.5 rounded-full';
+const OPCION = 'flex cursor-pointer items-center gap-4 rounded-md border border-border bg-card p-4 text-left text-foreground transition-shadow';
+const BARRA = 'block h-2 rounded-full';
 
 /** Mini vista de cada forma de abrir la lista: por paciente (agrupada) o por estudio (una fila cada uno). */
 function Demo({ v }: { v: 'paciente' | 'estudio' }) {
   const a = <i className={cn(BARRA, 'bg-primary/50')} />, b = <i className={cn(BARRA, 'bg-pacs-rx/50')} />;
-  const sub = (n: number) => <em className="flex flex-col gap-0.5 pl-2">{Array.from({ length: n }, (_, i) => <u key={i} className="block h-0.5 rounded-full bg-border" />)}</em>;
+  const sub = (n: number) => <em className="flex flex-col gap-1 pl-2">{Array.from({ length: n }, (_, i) => <u key={i} className="block h-1 rounded-full bg-border" />)}</em>;
   return <span className="flex w-16 flex-none flex-col gap-1 rounded-lg bg-muted p-2" aria-hidden="true">{v === 'paciente' ? <>{a}{sub(3)}{b}{sub(2)}</> : <>{a}{a}{b}{a}</>}</span>;
 }
 
@@ -44,7 +44,7 @@ function Flujo({ s }: { s: Seccion }) {
           ['estudio', 'list', 'Por estudio', 'Una fila por estudio, como antes. Útil para trabajo masivo.']] as const).map(([v, ic, t, d]) => (
           <button key={v} type="button" role="radio" aria-checked={vista === v} className={cn(OPCION, vista === v && 'border-primary ring-3 ring-primary/20')} onClick={() => s.poner('pacs_lista_vista', v)}>
             <Demo v={v} />
-            <span className="flex min-w-0 flex-col gap-1"><b className="inline-flex items-center gap-2 text-sm"><Icono n={ic} /> {t}</b><small className="text-xs text-muted-foreground">{d}</small></span></button>))}
+            <span className="flex min-w-0 flex-col gap-2"><b className="inline-flex items-center gap-2 text-sm"><Icono n={ic} /> {t}</b><small className="text-xs text-muted-foreground">{d}</small></span></button>))}
       </div>
       <small className="cfg-hint">Es la vista con que abre para todos. Cada persona puede cambiarla en la lista y PACS le recuerda su elección.</small>
       <span className="ck-lbl"><Icono n="bell" /> Un estudio sin informe firmado está atrasado a los</span>
@@ -68,9 +68,9 @@ function Vigencia({ s }: { s: Seccion }) {
         <button type="button" role="radio" aria-checked={otra} className={cn('ck-chip', otra && 'is-active')} onClick={() => !otra && s.poner('pacs_vigencia_meses', 9)}>Otra</button>
         {otra && <input type="number" className="ck-input w-20" min={1} max={24} value={m} aria-label="Meses (1 a 24)" onChange={(e) => s.poner('pacs_vigencia_meses', Math.max(1, Math.min(24, Math.round(Number(e.target.value)) || 1)))} />}
       </div>
-      <div className="flex flex-wrap items-center gap-4 rounded-xl bg-muted p-4" aria-live="polite">
+      <div className="flex flex-wrap items-center gap-4 rounded-md bg-muted p-4" aria-live="polite">
         {punto('signature', 'Se firma', 'hoy')}
-        <span className="flex min-w-32 flex-1 flex-col items-end gap-1">
+        <span className="flex min-w-32 flex-1 flex-col items-end gap-2">
           <span className="flex w-full overflow-hidden rounded-full animable:animate-entra" aria-hidden="true"><i className={cn(BARRA, 'w-11/12 bg-primary')} /><i className={cn(BARRA, 'w-1/12 bg-aviso')} /></span>
           <em className="text-2xs font-bold text-aviso-texto not-italic">avisa el {aviso.toLocaleDateString('es-DO')}</em>
         </span>
@@ -88,9 +88,9 @@ function Plantillas({ pl }: { pl: Record<string, number> }) {
       <div className="flex flex-wrap items-center gap-4">
         <div className="flex flex-col"><b className="text-3xl leading-none tabular-nums">{nf(tot)}</b><span className="text-xs text-muted-foreground">plantilla{tot === 1 ? '' : 's'} activa{tot === 1 ? '' : 's'}</span></div>
         <div className="flex flex-1 flex-wrap gap-2">{MOD.filter(([k]) => k !== 'OTR' || pl[k]).map(([k, l, c]) => (
-          <span key={k} className={cn('grid grid-cols-2 items-baseline gap-x-2 rounded-xl px-3 py-2 font-extrabold', c, !pl[k] && 'opacity-50')}>
+          <span key={k} className={cn('grid grid-cols-2 items-baseline gap-x-2 rounded-md p-2 font-extrabold', c, !pl[k] && 'opacity-50')}>
             <b>{k}</b>{pl[k] ?? 0}<small className="col-span-2 text-2xs font-semibold text-muted-foreground">{l}</small></span>))}</div>
-        <Link className="ck-btn ck-btn--primary" to="/pacs/plantillas"><Icono n="layout-template" /> Abrir Plantillas de informe</Link>
+        <Link className="ck-btn ck-btn--soft" to="/pacs/plantillas"><Icono n="layout-template" /> Abrir Plantillas de informe</Link>
       </div>
     </Tarjeta>
   );
@@ -124,8 +124,8 @@ export function Pacs() {
         <PacsPuente />
         <Plantillas pl={e.plantillas ?? {}} />
         <Tarjeta id="cfgPxIa" icono="sparkles" tinte="violet" titulo="Asistente del informe (IA)" desc="Encendido y límite diario. El proveedor y las claves irán al área Inteligencia cuando se defina.">
-          <div className="grid gap-4"><AjustesIa v={{ pacs_ia_activa: s.b<boolean>('pacs_ia_activa') ? '1' : '0', pacs_ia_limite_diario: String(s.b<number>('pacs_ia_limite_diario')) }}
-            set={(k, x) => s.poner(k, k === 'pacs_ia_activa' ? x === '1' : Math.max(1, Math.min(1000, Math.round(Number(x)) || 1)))} /></div>
+          <AjustesIa v={{ pacs_ia_activa: s.b<boolean>('pacs_ia_activa') ? '1' : '0', pacs_ia_limite_diario: String(s.b<number>('pacs_ia_limite_diario')) }}
+            set={(k, x) => s.poner(k, k === 'pacs_ia_activa' ? x === '1' : Math.max(1, Math.min(1000, Math.round(Number(x)) || 1)))} />
         </Tarjeta>
       </>;
     }}</MarcoSeccion>

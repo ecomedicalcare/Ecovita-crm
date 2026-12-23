@@ -31,11 +31,11 @@ export function FirmaSello({ s }: { s: Seccion }) {
         </div>
         <figure className="sticky top-20 m-0 flex aspecto-carta w-full max-w-88 flex-col gap-4 rounded-md bg-papel p-4 text-papel-texto shadow-lg max-lg:static" aria-label="Vista previa del pie del informe">
           <div className="flex flex-1 flex-col gap-2" aria-hidden="true">
-            <i className="block h-1.5 rounded-full bg-papel-linea" /><i className="block h-1.5 rounded-full bg-papel-linea" /><i className="block h-1.5 rounded-full bg-papel-linea" /><i className="block h-1.5 w-3/5 rounded-full bg-papel-linea" />
+            <i className="block h-2 rounded-full bg-papel-linea" /><i className="block h-2 rounded-full bg-papel-linea" /><i className="block h-2 rounded-full bg-papel-linea" /><i className="block h-1.5 w-3/5 rounded-full bg-papel-linea" />
           </div>
           <div className="flex items-end justify-between gap-2 border-t border-papel-linea pt-2">
             <span className="flex flex-col text-papel-tinta">
-              <svg viewBox="0 0 120 40" aria-hidden="true" className={cn('h-7 w-20 transition-opacity', !firma && 'opacity-10')}><path d="M5 30 C 20 5, 30 35, 45 18 S 70 30, 80 12 S 105 28, 115 15" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" /></svg>
+              <svg viewBox="0 0 120 40" aria-hidden="true" className={cn('h-8 w-24 transition-opacity', !firma && 'opacity-10')}><path d="M5 30 C 20 5, 30 35, 45 18 S 70 30, 80 12 S 105 28, 115 15" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" /></svg>
               <b className="text-2xs text-papel-texto">Dr. Médico Ejemplo</b><small className="text-2xs text-papel-tenue">Radiólogo · Exeq. 000-00</small>
             </span>
             <span className="flex gap-2">

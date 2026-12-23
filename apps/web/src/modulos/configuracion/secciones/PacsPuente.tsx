@@ -54,9 +54,9 @@ function ModalNuevo({ abierto, onCerrar }: { abierto: boolean; onCerrar: () => v
       pie={clave ? <Boton variante="primary" icono="check" onClick={cerrar}>Ya la copié</Boton>
         : <Boton variante="primary" icono="key-round" ocupado={ocupado} disabled={nombre.trim().length < 3} onClick={() => void crear()}>Crear la clave</Boton>}>
       {clave ? (
-        <div className="grid gap-4">
-          <p>Pégala en la configuración del puente. <b>No se vuelve a mostrar</b>: si se pierde, crea otra y revoca esta.</p>
-          <code className="block rounded-md border border-border bg-muted p-4 font-mono text-sm break-all select-all">{clave}</code>
+        <div className="grid gap-6">
+          <div className="grid gap-2"><p className="m-0">Pégala en la configuración del puente. <b>No se vuelve a mostrar</b>: si se pierde, crea otra y revoca esta.</p>
+          <code className="block rounded-md border border-border bg-muted p-4 font-mono text-sm break-all select-all">{clave}</code></div>
           <div><Boton variante="soft" icono="copy" onClick={() => void copiar()}>Copiar</Boton></div>
         </div>
       ) : (
@@ -71,16 +71,20 @@ function ModalNuevo({ abierto, onCerrar }: { abierto: boolean; onCerrar: () => v
 
 export function PacsPuente() {
   const { datos, error } = useConsulta<DatosPuentes>(URL_PUENTES, () => api<DatosPuentes>(URL_PUENTES), { cadaMs: 60_000 });
-  const [nuevo, setNuevo] = useState(false), activos = datos?.puentes.filter((p) => p.estado === 'activo').length ?? 0;
+  const [nuevo, setNuevo] = useState(false);
   return (
     <Tarjeta id="cfgPxPuente" icono="server-cog" tinte="blue" titulo="Puente con los equipos"
       desc="El mini PC de la clínica que recibe las imágenes del ecógrafo y de los demás equipos y las manda solas al estudio del paciente">
-      <div className="grid gap-4">
+      <div className="grid gap-6">
+        <div className="grid gap-2">
         {error && <p className="m-0 text-sm text-destructive">No se pudo leer el puente: {error}</p>}
         {datos && !datos.puentes.length && <p className="m-0 text-sm text-muted-foreground">Todavía no hay ningún puente. Crea su clave cuando el mini PC esté instalado.</p>}
         {datos?.puentes.map((p) => <FilaPuente key={p.id} p={p} />)}
+        </div>
+        <div className="grid gap-2">
         {datos && <p className="flex flex-wrap items-center gap-2 text-sm text-muted-foreground"><Icono n="inbox" /> {nf(datos.sin_asignar)} {datos.sin_asignar === 1 ? 'imagen' : 'imágenes'} sin asignar · {nf(datos.equipos)} equipo{datos.equipos === 1 ? '' : 's'} dado{datos.equipos === 1 ? '' : 's'} de alta</p>}
-        <div><Boton variante={activos ? 'soft' : 'primary'} icono="plus" onClick={() => setNuevo(true)}>Crear clave del puente</Boton></div>
+        <div><Boton variante="soft" icono="plus" onClick={() => setNuevo(true)}>Crear clave del puente</Boton></div>
+        </div>
       </div>
       <ModalNuevo abierto={nuevo} onCerrar={() => setNuevo(false)} />
     </Tarjeta>
