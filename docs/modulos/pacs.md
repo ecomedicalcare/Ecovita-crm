@@ -749,6 +749,26 @@ imagen hasta que exista el puente (pacs-d2).
   `tools/puente-pacs/simular-envio.mjs`.
 - **Sigue:** pacs-d2 (el puente: Orthanc, Worklists, script e instalador; necesita la lista de equipos) y pacs-d3
   (alta de equipos, bandeja, «Llegó del equipo» en el estudio, clips).
+## El puente y el alta de equipos · pacs-d2 (Carlos, 22-dic-2026)
+
+Carlos: «debería tener una configuración para que cualquier equipo pueda conectarse»; hoy usa un SonoScape E2 y a
+futuro un GE o un SonoScape P40 Elite. El puente no depende de la marca: todo equipo se configura igual (IP del mini PC,
+puerto 4242, AE `ECOGNIA`, para Storage y Worklist) y en Ecognia se da de alta su AE Title.
+
+- **`tools/puente-pacs/`:** `docker-compose.yml` (Orthanc 26.11.1 con el plugin Worklists + Node 22), `orthanc.json`
+  (acepta Echo, Store y Find de cualquier equipo de la red; web solo en el propio mini PC), `puente.mjs` (copia la lista
+  de trabajo cada 15 s, manda cada imagen de un estudio estable como PNG con reintentos y estado en disco, latido cada
+  60 s), `logica.mjs` (funciones puras), `instalar.ps1` (Windows + Docker Desktop, abre el 4242 en el firewall) y
+  `LEEME.md` (instalación, configuración de cualquier equipo y notas de SonoScape según sus manuales).
+- Lo pendiente de días anteriores se presenta en la lista con fecha de hoy, porque muchos equipos solo piden «hoy».
+- **Configuración › PACS › «Equipos de imágenes»** (`puede_cfg_pacs`): alta, cambio y baja de equipos (nombre,
+  modalidad, AE Title único, IP, usa Worklist, activo). Los AE Title que mandaron imágenes sin alta salen arriba con
+  «Dar de alta». API `equipos_listar`, `equipo_guardar`, `equipo_borrar`; migración 144 (índices).
+- **Pruebas:** `apps/api/test/pacs-d2-puente.test.ts` (lista → Orthanc, diferencias, «hoy», datos de la imagen, reintentos,
+  alta de equipos y permisos).
+- **Sigue:** pacs-d3 (bandeja «Imágenes sin asignar» con asignar a mano y reprocesar al dar de alta, «Llegó del equipo»,
+  clips MP4) y pacs-d4 (piloto con el E2).
+
 - **Configuración › PACS pasó a Tailwind** (Carlos, 22-dic-2026: «Pasarla a Tailwind ahora»): `Pacs.tsx`, `PacsFirma.tsx`
   (firma y sello, con la hoja de muestra en tokens `--color-papel-*` y `--color-sello-*` de `tokens-pacs.css`) y
   `PacsPartes.tsx`, sin `style={{}}` ni colores fijos. Las reglas `cfg-px-*` salieron de `pacs.css` (CSS 13 978 → 13 923

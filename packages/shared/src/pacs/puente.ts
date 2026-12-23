@@ -125,3 +125,20 @@ export interface PuenteFila {
 export interface DatosPuentes { puentes: PuenteFila[]; sin_asignar: number; equipos: number }
 /** Minutos sin latido para considerar el puente fuera de línea. */
 export const PUENTE_MIN_FUERA = 5;
+
+/** pacs-d2: un equipo de imágenes dado de alta (cualquier marca que hable DICOM). Lo identifica su AE Title. */
+export interface EquipoPacs {
+  id: number;
+  nombre: string;
+  modalidad: string;
+  ae_title: string;
+  ip: string | null;
+  con_lista: boolean;
+  activo: boolean;
+  ultima_imagen: string | null;
+}
+/** Un AE Title que ya mandó imágenes al puente pero no está dado de alta (sus imágenes esperan en la bandeja). */
+export interface AeSinAlta { ae_title: string; modalidad: string | null; imagenes: number; ultima: string }
+export interface DatosEquipos { equipos: EquipoPacs[]; sin_alta: AeSinAlta[] }
+/** AE Title DICOM: 1 a 16 caracteres, letras, números, espacio, guion, punto o guion bajo; sin barra invertida. */
+export const AE_TITLE_RE = /^[A-Za-z0-9 ._-]{1,16}$/;

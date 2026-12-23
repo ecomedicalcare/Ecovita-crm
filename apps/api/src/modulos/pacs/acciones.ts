@@ -35,6 +35,7 @@ import { firmaMedico } from '../evaluaciones/form';
 import { guardarLado } from './estudio/candado';
 import { registrarVista } from './estudio/visto';
 import { crearPuente, listarPuentes, revocarPuente } from './puente/clave';
+import { borrarEquipo, guardarEquipo, listarEquipos } from './puente/equipos';
 import { avisarCritico, contactoCritico, correoCritico } from './informe/critico';
 import { guardarAdenda } from './informe/adenda';
 
@@ -81,6 +82,7 @@ export const GET: Record<string, AccionGet> = {
   // pacs-4b · retención y recordatorios
   purga_previa: (sp, { q }) => vistaPrevia(q, sp),
   puente_listar: (_s, { q }) => listarPuentes(q), // pacs-d1: Configuración › PACS › Puente
+  equipos_listar: (_s, { q }) => listarEquipos(q), // pacs-d2: Configuración › PACS › Equipos
   // pacs-4c · asistente de IA
   ia_estado: (_, { q }) => estadoIa(q),
   ia_historial: (sp, { q }) => historial(q, sp.get('id')),
@@ -126,6 +128,8 @@ export const POST: Record<string, AccionPost> = {
   purga_ejecutar: (_, { q, p }) => ejecutar(q, p),
   puente_crear: (i, { q, p }) => crearPuente(q, i, p),
   puente_revocar: (i, { q, p }) => revocarPuente(q, i, p),
+  equipo_guardar: (i, { q, p }) => guardarEquipo(q, i, p),
+  equipo_borrar: (i, { q, p }) => borrarEquipo(q, i, p),
   purga_auto: (_, { q }) => auto(q),
   probar_recordatorio: async (_, { q }) => { exigir(puede(q, 'puede_cfg_pacs'), 'No tienes permiso.'); return recordatorioPacs(true); },
   ia_sugerir: (i, { q, p }) => sugerir(q, i, p),
