@@ -48,6 +48,7 @@ export async function POST(req: Request, { params }: Ctx) {
     const fd = await req.formData().catch(() => null), a = fd?.get('imagen'), datos = fd?.get('datos');
     if (!fd || !(a instanceof File) || typeof datos !== 'string') throw new HttpError(400, 'Falta la imagen o sus datos DICOM.', 'archivo');
     const d = zod(datosDicomSchema.safeParse((() => { try { return JSON.parse(datos); } catch { return null; } })()));
-    return json(await recibirImagen(pu, d, Buffer.from(await a.arrayBuffer()), p), SIN_CACHE);
+    const vid = fd.get('video'); // pacs-d3b: el clip en MP4, opcional
+    return json(await recibirImagen(pu, d, Buffer.from(await a.arrayBuffer()), p, vid instanceof File ? Buffer.from(await vid.arrayBuffer()) : undefined), SIN_CACHE);
   } catch (e) { return responderError(e, 'pacs/puente'); }
 }

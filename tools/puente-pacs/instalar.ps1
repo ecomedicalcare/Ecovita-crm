@@ -24,8 +24,8 @@ try { if (-not (Get-NetFirewallRule -DisplayName 'Puente PACS DICOM' -ErrorActio
   New-NetFirewallRule -DisplayName 'Puente PACS DICOM' -Direction Inbound -Protocol TCP -LocalPort 4242 -Profile Private,Domain -Action Allow | Out-Null } }
 catch { Write-Host 'No se pudo abrir el puerto 4242 en el firewall: ejecuta PowerShell como administrador.' -ForegroundColor Yellow }
 
-docker compose pull
-docker compose up -d
+docker compose pull orthanc
+docker compose up -d --build
 Start-Sleep -Seconds 10
 docker compose ps
 docker compose logs --tail 20 puente

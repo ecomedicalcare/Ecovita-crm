@@ -70,7 +70,9 @@ export interface LineaPacs {
 
 export interface ArchivoPacs { id: number; nombre: string; mime: string; es_imagen: boolean; es_collage: boolean; bytes: number; ancho: number | null; alto: number | null; clave: boolean; anotacion: string; orden: number;
   /** pacs-d3: nombre del equipo si la imagen llegó sola por el puente. */
-  equipo?: string | null }
+  equipo?: string | null;
+  /** pacs-d3b: el clip del ecógrafo tiene su video MP4 (modo=video); la imagen es su primer cuadro. */
+  video?: boolean }
 export interface EstudioPacs {
   id: number; numero: string; paciente_id: number; cita_id: number | null; modalidad: ModalidadPacs; tipo: string; region: string; lado: LadoPacs | null;
   indicacion: string; urgente: boolean; prioridad: PrioridadPacs; estado: EstadoPacs; equipo: string; observaciones: string; notas_tecnico: string;

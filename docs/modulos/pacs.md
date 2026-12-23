@@ -789,7 +789,13 @@ Con el ejemplo de otro sistema que Carlos mostró (bandeja por estudio, código 
   10 minutos y una vez; el instalador lo pide y el puente (`PUENTE_CODIGO`) lo canjea en `POST /api/pacs/puente/vincular`
   por su clave, que guarda en su volumen. «Crear clave a mano» sigue disponible.
 - **Pruebas:** `apps/api/test/pacs-d3-puente.test.ts`.
-- **Sigue:** clips MP4 (pacs-d3b) y el piloto con el E2 (pacs-d4).
+- **Sigue:** el piloto con el E2 (pacs-d4).
+- **Clips en video · pacs-d3b (Carlos: «sigue»):** el puente (`tools/puente-pacs/Dockerfile`, Node 22 + ffmpeg) pide a
+  Orthanc cada cuadro del clip en PNG y arma un MP4 H.264 (`yuv420p`, `+faststart`, hasta 900 cuadros, a los cuadros por
+  segundo del DICOM). Lo manda en `recibir` como `video` junto al primer cuadro; Ecognia acepta MP4 solo ahí (200 MB) y lo
+  guarda en `pacs.archivos.video_ruta` (también en la bandeja y al asignar). Migración **146**. El visor reproduce el clip
+  (archivo privado por `archivo?modo=video`, como blob) y la miniatura lleva ▶. Si ffmpeg falla, llega solo el primer
+  cuadro. Pruebas `apps/api/test/pacs-d3b-clips.test.ts`.
 
 - **Configuración › PACS pasó a Tailwind** (Carlos, 22-dic-2026: «Pasarla a Tailwind ahora»): `Pacs.tsx`, `PacsFirma.tsx`
   (firma y sello, con la hoja de muestra en tokens `--color-papel-*` y `--color-sello-*` de `tokens-pacs.css`) y
