@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { CAMPOS_DECL, CAMPOS_LOTE_DECL, NOMBRE_CODIGO, plantillaArchivoSchema, type FormatoDecl, type Plantilla } from '@ecovita/shared';
-import { Alternar, Boton, Campo, CampoControl, Modal } from '@/kit';
+import { Alternar, Boton, Campo, CampoControl, Modal, Seleccion } from '@/kit';
 import { Casilla } from '@/components/ecognia/Chips';
 import { Columnas } from '../banco/Columnas';
 import { APOYO, CAMPOS, TITULO } from '../clases';
@@ -34,16 +34,11 @@ export function ModalPlantilla({ tipo, base, onCerrar, onListo }: {
         <div className={CAMPOS}>
           <CampoControl etiqueta="Nombre del formato *"><Campo maxLength={60} value={f.nombre} onChange={(x) => poner({ nombre: x.target.value })} /></CampoControl>
           <CampoControl etiqueta="Tipo de archivo"><Alternar etiqueta="Tipo de archivo" opciones={TIPOS} valor={f.tipo} onCambiar={(v) => poner({ tipo: v as Plantilla['tipo'] })} /></CampoControl>
-          {!fijo && <CampoControl etiqueta="Separador"><select className="ck-select" value={f.separador} onChange={(x) => poner({ separador: x.target.value as Plantilla['separador'] })}>
-            <option value=",">Coma ( , )</option><option value=";">Punto y coma ( ; )</option><option value="|">Barra ( | )</option><option value="tab">Tabulador</option></select></CampoControl>}
-          <CampoControl etiqueta="Decimales"><select className="ck-select" value={f.decimal} onChange={(x) => poner({ decimal: x.target.value as Plantilla['decimal'] })}>
-            <option value="punto">Punto (1500.50)</option><option value="coma">Coma (1500,50)</option></select></CampoControl>
-          <CampoControl etiqueta="Fecha"><select className="ck-select" value={f.fecha} onChange={(x) => poner({ fecha: x.target.value as Plantilla['fecha'] })}>
-            {['DDMMAAAA', 'AAAAMMDD', 'DD/MM/AAAA', 'AAAA-MM-DD'].map((v) => <option key={v} value={v}>{v}</option>)}</select></CampoControl>
-          <CampoControl etiqueta="Período"><select className="ck-select" value={f.periodo} onChange={(x) => poner({ periodo: x.target.value as Plantilla['periodo'] })}>
-            {['MMAAAA', 'AAAAMM', 'MM/AAAA'].map((v) => <option key={v} value={v}>{v}</option>)}</select></CampoControl>
-          <CampoControl etiqueta="Extensión"><select className="ck-select" value={f.extension} onChange={(x) => poner({ extension: x.target.value as Plantilla['extension'] })}>
-            <option value="txt">.txt</option><option value="csv">.csv</option></select></CampoControl>
+          {!fijo && <CampoControl etiqueta="Separador"><Seleccion valor={f.separador} onCambiar={(v) => poner({ separador: v as Plantilla['separador'] })} opciones={[{ valor: ",", etiqueta: "Coma ( , )" }, { valor: ";", etiqueta: "Punto y coma ( ; )" }, { valor: "|", etiqueta: "Barra ( | )" }, { valor: "tab", etiqueta: "Tabulador" }]} /></CampoControl>}
+          <CampoControl etiqueta="Decimales"><Seleccion valor={f.decimal} onCambiar={(v) => poner({ decimal: v as Plantilla['decimal'] })} opciones={[{ valor: "punto", etiqueta: "Punto (1500.50)" }, { valor: "coma", etiqueta: "Coma (1500,50)" }]} /></CampoControl>
+          <CampoControl etiqueta="Fecha"><Seleccion valor={f.fecha} onCambiar={(v) => poner({ fecha: v as Plantilla['fecha'] })} opciones={[...['DDMMAAAA', 'AAAAMMDD', 'DD/MM/AAAA', 'AAAA-MM-DD'].map((v) => ({ valor: String(v), etiqueta: v }))]} /></CampoControl>
+          <CampoControl etiqueta="Período"><Seleccion valor={f.periodo} onCambiar={(v) => poner({ periodo: v as Plantilla['periodo'] })} opciones={[...['MMAAAA', 'AAAAMM', 'MM/AAAA'].map((v) => ({ valor: String(v), etiqueta: v }))]} /></CampoControl>
+          <CampoControl etiqueta="Extensión"><Seleccion valor={f.extension} onCambiar={(v) => poner({ extension: v as Plantilla['extension'] })} opciones={[{ valor: "txt", etiqueta: ".txt" }, { valor: "csv", etiqueta: ".csv" }]} /></CampoControl>
         </div>
         <div className="flex flex-wrap gap-4">
           {!fijo && <Casilla etiqueta="Primera línea con los títulos" checked={f.titulos} onCheckedChange={(v) => poner({ titulos: v === true })} />}

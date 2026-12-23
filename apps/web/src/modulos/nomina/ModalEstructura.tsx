@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { cargoSchema, centroCostoSchema, departamentoSchema, type EstructuraNomina } from '@ecovita/shared';
-import { Boton, BotonIcono, Campo, CampoControl, Icono, Modal, toast } from '@/kit';
+import { Boton, BotonIcono, Campo, CampoControl, Icono, Modal, toast, Seleccion } from '@/kit';
 import { guardarEstructura } from './api';
 import { APOYO, CAMPOS, TITULO } from './clases';
 
@@ -47,8 +47,7 @@ export function ModalEstructura({ p, est, onCerrar }: { p: Pedido; est: Estructu
         <div className={CAMPOS}>
           {p.tipo === 'centro' && <CampoControl etiqueta="Código *"><Campo maxLength={20} value={f.codigo} onChange={(e) => setF({ ...f, codigo: e.target.value })} /></CampoControl>}
           <CampoControl etiqueta="Nombre *"><Campo maxLength={80} value={f.nombre} onChange={(e) => setF({ ...f, nombre: e.target.value })} /></CampoControl>
-          {p.tipo === 'cargo' && <CampoControl etiqueta="Departamento"><select className="ck-select w-full" value={f.departamento_id} onChange={(e) => setF({ ...f, departamento_id: e.target.value })}>
-            <option value="">Sin departamento</option>{est?.departamentos.map((d) => <option key={d.id} value={d.id}>{d.nombre}</option>)}</select></CampoControl>}
+          {p.tipo === 'cargo' && <CampoControl etiqueta="Departamento"><Seleccion valor={f.departamento_id} onCambiar={(v) => setF({ ...f, departamento_id: v })} opciones={[{ valor: "", etiqueta: "Sin departamento" }, ...(est?.departamentos ?? []).map((d) => ({ valor: String(d.id), etiqueta: d.nombre }))]} /></CampoControl>}
         </div>
         {p.tipo === 'cargo' && <section className="ck-apilado" aria-label="Escala salarial">
           <div className="flex flex-wrap items-center justify-between gap-2"><h3 className={TITULO}><Icono n="chart-no-axes-column" /> Escala salarial</h3>

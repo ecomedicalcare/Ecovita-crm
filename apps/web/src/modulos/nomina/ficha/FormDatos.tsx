@@ -2,7 +2,7 @@ import { useMemo, useState } from 'react';
 import {
   FORMAS_PAGO, TIPOS_EMPLEADO, empleadoSchema, fueraDeEscala, type EmpleadoEntrada, type FichaEmpleado,
 } from '@ecovita/shared';
-import { Campo, CampoControl, Icono, money, toast } from '@/kit';
+import { Campo, CampoControl, Icono, money, toast, Seleccion } from '@/kit';
 import { Casilla } from '@/components/ecognia/Chips';
 import { useConsulta } from '@/lib/consulta';
 import { CLAVE_ENLACES, CLAVE_ESTRUCTURA, enlaces, estructura, guardarEmpleado } from '../api';
@@ -46,8 +46,7 @@ export function FormDatos({ ficha, alGuardar, setOcupado, editar = true }: { fic
     <Campo type={tipo} maxLength={max} value={String(f[k] ?? '')} aria-invalid={error?.campo === k || undefined}
       onChange={(e) => pon({ [k]: e.target.value } as Partial<EmpleadoEntrada>)} />);
   const sel = (k: 'departamento_id' | 'cargo_id' | 'nivel_id' | 'centro_costo_id' | 'usuario_id' | 'medico_id', ops: { id: number; nombre: string }[], vacio: string, extra?: Partial<EmpleadoEntrada>) => (
-    <select className="ck-select w-full" value={f[k] ?? ''} onChange={(e) => pon({ [k]: num(e.target.value), ...extra })}>
-      <option value="">{vacio}</option>{ops.map((o) => <option key={o.id} value={o.id}>{o.nombre}</option>)}</select>);
+    <Seleccion valor={String(f[k] ?? '')} onCambiar={(v) => pon({ [k]: num(v), ...extra })} opciones={[{ valor: "", etiqueta: vacio }, ...ops.map((o) => ({ valor: String(o.id), etiqueta: o.nombre }))]} />);
 
   return (
     // Sin permiso de editar, la ficha se lee pero no se cambia (y Enter no envía nada).
@@ -60,8 +59,7 @@ export function FormDatos({ ficha, alGuardar, setOcupado, editar = true }: { fic
         <CampoControl etiqueta="Apellidos *">{txt('apellidos')}</CampoControl>
         <CampoControl etiqueta="Cédula o pasaporte *">{txt('documento', 30)}</CampoControl>
         <CampoControl etiqueta="Código">{txt('codigo', 20)}</CampoControl>
-        <CampoControl etiqueta="Sexo"><select className="ck-select w-full" value={f.sexo ?? ''} onChange={(e) => pon({ sexo: (e.target.value || null) as EmpleadoEntrada['sexo'] })}>
-          <option value="">Sin indicar</option><option value="F">Femenino</option><option value="M">Masculino</option></select></CampoControl>
+        <CampoControl etiqueta="Sexo"><Seleccion valor={String(f.sexo ?? '')} onCambiar={(v) => pon({ sexo: (v || null) as EmpleadoEntrada['sexo'] })} opciones={[{ valor: "", etiqueta: "Sin indicar" }, { valor: "F", etiqueta: "Femenino" }, { valor: "M", etiqueta: "Masculino" }]} /></CampoControl>
         <CampoControl etiqueta="Fecha de nacimiento">{txt('nacimiento', 10, 'date')}</CampoControl>
         <CampoControl etiqueta="Teléfono">{txt('telefono', 40, 'tel')}</CampoControl>
         <CampoControl etiqueta="Correo">{txt('correo', 200, 'email')}</CampoControl>
@@ -70,8 +68,7 @@ export function FormDatos({ ficha, alGuardar, setOcupado, editar = true }: { fic
       </div>
       <h3 className={TITULO}><Icono n="briefcase" /> Puesto</h3>
       <div className={CAMPOS}>
-        <CampoControl etiqueta="Tipo de empleado"><select className="ck-select w-full" value={f.tipo} onChange={(e) => pon({ tipo: e.target.value as EmpleadoEntrada['tipo'] })}>
-          {TIPOS_EMPLEADO.map(([k, n]) => <option key={k} value={k}>{n}</option>)}</select></CampoControl>
+        <CampoControl etiqueta="Tipo de empleado"><Seleccion valor={f.tipo} onCambiar={(v) => pon({ tipo: v as EmpleadoEntrada['tipo'] })} opciones={[...TIPOS_EMPLEADO.map(([k, n]) => ({ valor: String(k), etiqueta: n }))]} /></CampoControl>
         <CampoControl etiqueta="Fecha de ingreso *">{txt('ingreso', 10, 'date')}</CampoControl>
         <CampoControl etiqueta="Departamento">{sel('departamento_id', est?.departamentos ?? [], 'Sin departamento')}</CampoControl>
         <CampoControl etiqueta="Cargo">{sel('cargo_id', est?.cargos ?? [], 'Sin cargo', { nivel_id: null })}</CampoControl>
@@ -92,11 +89,9 @@ export function FormDatos({ ficha, alGuardar, setOcupado, editar = true }: { fic
       </div>
       <h3 className={TITULO}><Icono n="landmark" /> Pago</h3>
       <div className={CAMPOS}>
-        <CampoControl etiqueta="Forma de pago"><select className="ck-select w-full" value={f.forma_pago} onChange={(e) => pon({ forma_pago: e.target.value as EmpleadoEntrada['forma_pago'] })}>
-          {FORMAS_PAGO.map(([k, n]) => <option key={k} value={k}>{n}</option>)}</select></CampoControl>
+        <CampoControl etiqueta="Forma de pago"><Seleccion valor={f.forma_pago} onCambiar={(v) => pon({ forma_pago: v as EmpleadoEntrada['forma_pago'] })} opciones={[...FORMAS_PAGO.map(([k, n]) => ({ valor: String(k), etiqueta: n }))]} /></CampoControl>
         <CampoControl etiqueta="Banco">{txt('banco', 80)}</CampoControl>
-        <CampoControl etiqueta="Tipo de cuenta"><select className="ck-select w-full" value={f.tipo_cuenta ?? ''} onChange={(e) => pon({ tipo_cuenta: (e.target.value || null) as EmpleadoEntrada['tipo_cuenta'] })}>
-          <option value="">Sin indicar</option><option value="ahorro">Ahorro</option><option value="corriente">Corriente</option></select></CampoControl>
+        <CampoControl etiqueta="Tipo de cuenta"><Seleccion valor={String(f.tipo_cuenta ?? '')} onCambiar={(v) => pon({ tipo_cuenta: (v || null) as EmpleadoEntrada['tipo_cuenta'] })} opciones={[{ valor: "", etiqueta: "Sin indicar" }, { valor: "ahorro", etiqueta: "Ahorro" }, { valor: "corriente", etiqueta: "Corriente" }]} /></CampoControl>
         <CampoControl etiqueta={ficha?.cuenta ? `Cuenta (guardada: ${ficha.cuenta})` : 'Número de cuenta'}>
           <Campo claseEntrada="tabular-nums" inputMode="numeric" autoComplete="off" maxLength={30} value={f.cuenta ?? ''}
             placeholder={ficha?.cuenta ? 'Escribe solo para cambiarla' : undefined} onChange={(e) => pon({ cuenta: e.target.value })} /></CampoControl>

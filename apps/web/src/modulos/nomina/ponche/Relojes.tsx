@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { NOMBRE_CONEXION, type CodigoFila, type RelojFila, type SinDuenoFila } from '@ecovita/shared';
-import { Boton, BotonIcono, Celda, CeldaAcciones, confirmar, nf, Tabla, toast, Vacio } from '@/kit';
+import { Boton, BotonIcono, Celda, CeldaAcciones, confirmar, nf, Tabla, toast, Vacio, Seleccion } from '@/kit';
 import { useConsulta } from '@/lib/consulta';
 import { APOYO } from '../clases';
 import { CLAVE_RELOJES, borrarReloj, descartarSinDueno, guardarCodigoReloj, nuevaLlaveReloj, relojes } from './api';
@@ -97,8 +97,7 @@ export function Relojes() {
         </Tabla>
       </Bloque>}
       <Bloque titulo="Código de cada persona en el reloj" icono="scan-line" accion={d.relojes.length > 1 &&
-        <select className="ck-select" aria-label="Ver los códigos de" value={verReloj} onChange={(e) => setVerReloj(e.target.value)}>
-          <option value="">Código general</option>{d.relojes.map((r) => <option key={r.id} value={r.id}>{r.nombre}</option>)}</select>}>
+        <Seleccion aria-label="Ver los códigos de" valor={verReloj} onCambiar={(v) => setVerReloj(v)} opciones={[{ valor: "", etiqueta: "Código general" }, ...d.relojes.map((r) => ({ valor: String(r.id), etiqueta: r.nombre }))]} />}>
         <p className={`${APOYO} px-4 py-2`}>Es el número con el que registraron a la persona en el aparato. Las huellas y las caras se quedan en el reloj: Ecognia nunca las recibe.</p>
         {d.codigos.length ? <Tabla etiqueta="Códigos en el reloj" cols={`minmax(12rem, 2fr) minmax(8rem, 1fr)${ed ? ' 3rem' : ''}`} cabeceras={['Persona', 'Código']} acciones={ed}>
           {d.codigos.map((c) => <div key={c.empleado_id} role="row" className="ck-fila">

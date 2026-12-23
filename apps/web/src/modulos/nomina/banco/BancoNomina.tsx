@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { BANCOS, NOMBRE_BANCO, formatoDe, type BancoNomina as Banco, type ConfigBancoNomina, type FormatoBanco } from '@ecovita/shared';
-import { Boton, Campo, CampoControl } from '@/kit';
+import { Boton, Campo, CampoControl, Seleccion } from '@/kit';
 import { useConsulta } from '@/lib/consulta';
 import { CLAVE_BANCO, guardarBanco, verBanco } from '../api';
 import { APOYO, CAMPOS, TITULO } from '../clases';
@@ -36,9 +36,7 @@ export function BancoNomina() {
       </div>
       <div className={CAMPOS}>
         <CampoControl etiqueta="Banco">
-          <select className="ck-select w-full" value={c.banco} disabled={!d.editar} onChange={(x) => setC({ ...c, banco: x.target.value as Banco })}>
-            {BANCOS.map((b) => <option key={b} value={b}>{b === 'propio' && c.propio ? `Personalizado: ${c.propio.nombre}` : NOMBRE_BANCO[b]}</option>)}
-          </select></CampoControl>
+          <Seleccion valor={c.banco} deshabilitada={!d.editar} onCambiar={(v) => setC({ ...c, banco: v as Banco })} opciones={[...BANCOS.map((b) => ({ valor: String(b), etiqueta: b === 'propio' && c.propio ? `Personalizado: ${c.propio.nombre}` : NOMBRE_BANCO[b] }))]} /></CampoControl>
         <CampoControl etiqueta="Cuenta de la empresa" ayuda="La que se debita al pagar. Solo números y guiones.">
           <Campo claseEntrada="tabular-nums" inputMode="numeric" maxLength={30} value={c.cuentaEmpresa} disabled={!d.editar}
             onChange={(x) => setC({ ...c, cuentaEmpresa: x.target.value.replace(/[^0-9-]/g, '') })} /></CampoControl>

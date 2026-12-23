@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { nombreQuincena, novedadSchema, type ConceptoNomina, type NovedadFila } from '@ecovita/shared';
-import { Alternar, Boton, Campo, CampoControl, Modal, money } from '@/kit';
+import { Alternar, Boton, Campo, CampoControl, Modal, money, Seleccion } from '@/kit';
 import { Casilla } from '@/components/ecognia/Chips';
 import { useConsulta } from '@/lib/consulta';
 import { claveFicha, ficha, guardarNovedad } from '../api';
@@ -55,25 +55,20 @@ export function ModalNovedad({ n, conceptos, onCerrar }: { n: NovedadFila | 'nue
       <form className="ck-apilado" noValidate onSubmit={(x) => { x.preventDefault(); void guardar(); }}>
         <div className={CAMPOS}>
           <CampoControl etiqueta="Empleado *" ancho><ElegirEmpleado nombre={f.empleado?.nombre ?? ''} fijo={editando} elegir={(e) => pon({ empleado: e, documento_id: '' })} /></CampoControl>
-          <CampoControl etiqueta="Concepto *"><select className="ck-select w-full" value={f.concepto_id} onChange={(x) => pon({ concepto_id: x.target.value })}>
-            <option value="">Elige el concepto…</option>
-            <optgroup label="Ingresos">{conceptos.filter((x) => x.manual && x.activo && x.tipo === 'ingreso').map((x) => <option key={x.id} value={x.id}>{x.nombre}</option>)}</optgroup>
-            <optgroup label="Descuentos (art. 201)">{conceptos.filter((x) => x.manual && x.activo && x.tipo === 'descuento').map((x) => <option key={x.id} value={x.id}>{x.nombre}</option>)}</optgroup>
-          </select></CampoControl>
+          <CampoControl etiqueta="Concepto *"><Seleccion valor={f.concepto_id} onCambiar={(v) => pon({ concepto_id: v })} placeholder="Elige el concepto…" opciones={[
+            ...conceptos.filter((x) => x.manual && x.activo && x.tipo === 'ingreso').map((x) => ({ valor: String(x.id), etiqueta: x.nombre, grupo: 'Ingresos' })),
+            ...conceptos.filter((x) => x.manual && x.activo && x.tipo === 'descuento').map((x) => ({ valor: String(x.id), etiqueta: x.nombre, grupo: 'Descuentos (art. 201)' })),
+          ]} /></CampoControl>
           <CampoControl etiqueta="Se aplica"><Alternar etiqueta="Repetición" valor={f.repeticion} onCambiar={(v) => pon({ repeticion: v as Form['repeticion'] })}
             opciones={[{ valor: 'unica', etiqueta: 'Una quincena' }, { valor: 'fija', etiqueta: 'Cada quincena' }]} /></CampoControl>
-          <CampoControl etiqueta={f.repeticion === 'fija' ? 'Desde la quincena *' : 'Quincena *'}><select className="ck-select w-full" value={f.desde} onChange={(x) => pon({ desde: x.target.value })}>
-            {!quincenas.some((q) => q.valor === f.desde) && <option value={f.desde}>{nombreQuincena(f.desde)}</option>}
-            {quincenas.map((q) => <option key={q.valor} value={q.valor}>{q.etiqueta}</option>)}</select></CampoControl>
-          {f.repeticion === 'fija' && <CampoControl etiqueta="Hasta la quincena"><select className="ck-select w-full" value={f.hasta} onChange={(x) => pon({ hasta: x.target.value })}>
-            <option value="">Sin fecha de fin</option>{quincenas.filter((q) => q.valor >= f.desde).map((q) => <option key={q.valor} value={q.valor}>{q.etiqueta}</option>)}</select></CampoControl>}
+          <CampoControl etiqueta={f.repeticion === 'fija' ? 'Desde la quincena *' : 'Quincena *'}><Seleccion valor={f.desde} onCambiar={(v) => pon({ desde: v })} opciones={[...(!quincenas.some((q) => q.valor === f.desde) ? [{ valor: String(f.desde), etiqueta: nombreQuincena(f.desde) }] : []), ...quincenas.map((q) => ({ valor: String(q.valor), etiqueta: q.etiqueta }))]} /></CampoControl>
+          {f.repeticion === 'fija' && <CampoControl etiqueta="Hasta la quincena"><Seleccion valor={f.hasta} onCambiar={(v) => pon({ hasta: v })} opciones={[{ valor: "", etiqueta: "Sin fecha de fin" }, ...quincenas.filter((q) => q.valor >= f.desde).map((q) => ({ valor: String(q.valor), etiqueta: q.etiqueta }))]} /></CampoControl>}
           {porCantidad ? <>
             <CampoControl etiqueta="Cantidad (horas) *"><Campo claseEntrada="tabular-nums" type="number" inputMode="decimal" min={0} step="0.5" value={f.cantidad} onChange={(x) => pon({ cantidad: x.target.value })} /></CampoControl>
             <CampoControl etiqueta="Tarifa por hora *" ayuda={monto > 0 ? `Monto: ${money(monto)}` : undefined}><Campo claseEntrada="tabular-nums" type="number" inputMode="decimal" min={0} step="0.01" value={f.tarifa} onChange={(x) => pon({ tarifa: x.target.value })} /></CampoControl>
           </> : <CampoControl etiqueta={`Monto${f.repeticion === 'fija' ? ' por quincena' : ''} *`}><Campo claseEntrada="tabular-nums" type="number" inputMode="decimal" min={0} step="0.01" value={f.monto} onChange={(x) => pon({ monto: x.target.value })} /></CampoControl>}
           <CampoControl etiqueta="Motivo" ancho><Campo maxLength={300} placeholder="Ventas de noviembre, guardia del sábado…" value={f.motivo} onChange={(x) => pon({ motivo: x.target.value })} /></CampoControl>
-          {!!fi?.documentos.length && <CampoControl etiqueta="Documento de respaldo" ancho><select className="ck-select w-full" value={f.documento_id} onChange={(x) => pon({ documento_id: x.target.value })}>
-            <option value="">Ninguno</option>{fi.documentos.map((d) => <option key={d.id} value={d.id}>{d.nombre}</option>)}</select></CampoControl>}
+          {!!fi?.documentos.length && <CampoControl etiqueta="Documento de respaldo" ancho><Seleccion valor={f.documento_id} onCambiar={(v) => pon({ documento_id: v })} opciones={[{ valor: "", etiqueta: "Ninguno" }, ...fi.documentos.map((d) => ({ valor: String(d.id), etiqueta: d.nombre }))]} /></CampoControl>}
         </div>
         {c?.base_legal === 'sindical' && <Casilla checked={f.autorizacion} onCheckedChange={(v) => pon({ autorizacion: v === true })}
           etiqueta="Tengo la autorización escrita del empleado" ayuda="El art. 201-2 del Código de Trabajo la exige para descontar la cuota sindical." />}

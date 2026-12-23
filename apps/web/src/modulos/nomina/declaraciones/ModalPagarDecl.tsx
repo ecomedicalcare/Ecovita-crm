@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { NOMBRE_DECL, type FilaDeclaracion } from '@ecovita/shared';
-import { Boton, Campo, CampoControl, Modal, money } from '@/kit';
+import { Boton, Campo, CampoControl, Modal, money, Seleccion } from '@/kit';
 import { useConsulta } from '@/lib/consulta';
 import { CLAVE_CATALOGO, catalogo, pagarDecl } from '../api';
 import { APOYO, CAMPOS } from '../clases';
@@ -33,11 +33,7 @@ export function ModalPagarDecl({ fila, onCerrar }: { fila: FilaDeclaracion | nul
       <form className="ck-apilado" noValidate onSubmit={(x) => { x.preventDefault(); void guardar(); }}>
         <div className={CAMPOS}>
           <CampoControl etiqueta="Sale de *" ancho>
-            <select className="ck-select w-full" value={f.origen} aria-invalid={!!err || undefined}
-              onChange={(x) => { setF({ ...f, origen: x.target.value }); setErr(null); }}>
-              <option value="">Elige el banco o la caja…</option>
-              {(cat?.origenes ?? []).map((o) => <option key={o.valor} value={o.valor}>{o.nombre} · {money(o.saldo)}</option>)}
-            </select>
+            <Seleccion valor={f.origen} aria-invalid={!!err || undefined} onCambiar={(v) => { setF({ ...f, origen: v }); setErr(null); }} opciones={[{ valor: "", etiqueta: "Elige el banco o la caja…" }, ...(cat?.origenes ?? []).map((o) => ({ valor: String(o.valor), etiqueta: <>{o.nombre} · {money(o.saldo)}</> }))]} />
           </CampoControl>
           <CampoControl etiqueta="Referencia">
             <Campo maxLength={40} value={f.referencia} onChange={(x) => setF({ ...f, referencia: x.target.value })} />

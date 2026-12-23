@@ -5,7 +5,15 @@ import { Field, FieldDescription, FieldError, FieldLabel } from '@/components/ui
 import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
 import { useIntentoFormulario } from './Formulario';
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
+import {
+  Select,
+  SelectContent,
+  SelectGroup,
+  SelectItem,
+  SelectLabel,
+  SelectTrigger,
+  SelectValue,
+} from '@/components/ui/select';
 
 /**
  * Campos de Ecognia (ui-2, una pieza por papel): `Campo` (texto), `CampoArea` (varias líneas) y `Seleccion` (lista), con
@@ -176,7 +184,22 @@ export interface OpcionSeleccion {
   valor: string;
   etiqueta: ReactNode;
   deshabilitada?: boolean;
+  /** Título del grupo (las opciones seguidas con el mismo grupo van juntas bajo él). */
+  grupo?: string;
 }
+
+/** Junta las opciones seguidas que comparten grupo, en el orden en que llegan. */
+function enGrupos(opciones: OpcionSeleccion[]) {
+  const r: { grupo?: string; items: OpcionSeleccion[] }[] = [];
+  for (const o of opciones) {
+    const u = r[r.length - 1];
+    if (u && u.grupo === o.grupo) u.items.push(o);
+    else r.push({ grupo: o.grupo, items: [o] });
+  }
+  return r;
+}
+
+const VACIO = '__vacio__';
 
 /** Lista desplegable propia (Select de Radix, no la del navegador), con teclado, etiqueta, ayuda y error. */
 export function Seleccion({
@@ -191,10 +214,18 @@ export function Seleccion({
   placeholder = 'Elige una opción',
   deshabilitada,
   name,
+  id,
   'aria-label': nombre,
+  'aria-describedby': describe,
+  'aria-invalid': invalida,
 }: Marco & {
   /** Nombre del campo dentro de un Formulario (va en su FormData). */
   name?: string;
+  /** Id del botón, cuando la etiqueta la pone otra pieza (CampoControl o Filtro lo pasan solos). */
+  id?: string;
+  'aria-describedby'?: string;
+  /** Marca el error sin texto propio (el mensaje lo da el formulario). */
+  'aria-invalid'?: boolean;
   /** Nombre para el lector de pantalla cuando no lleva etiqueta visible. */
   'aria-label'?: string;
   opciones: OpcionSeleccion[];
@@ -203,28 +234,55 @@ export function Seleccion({
   placeholder?: string;
   deshabilitada?: boolean;
 }) {
-  const i = useId();
+  const propio = useId();
+  const i = id ?? propio;
+  // Radix no admite una opción con valor vacío («Todos», «Sin cargo»…): se cambia por una marca solo por dentro
+  // (si ninguna opción vale '', el valor vacío deja ver el texto de ayuda, como siempre)
+  const hayVacia = opciones.some((o) => o.valor === '');
+  const ent = (v?: string) => (v === '' && hayVacia ? VACIO : v);
+  const sal = (v: string) => (v === VACIO ? '' : v);
   // Dentro de un Formulario que ya intentó guardar, la lista obligatoria vacía se marca como los demás campos
   const vacia = useIntentoFormulario() && obligatorio && !valor;
   const m = { etiqueta, ayuda, error: error ?? (vacia ? MENSAJES_VALIDACION.requerido : null), obligatorio };
   return (
     <Envoltura id={i} {...m} className={className}>
-      <Select value={valor} onValueChange={onCambiar} disabled={deshabilitada} name={name} required={obligatorio}>
+      <Select
+        value={ent(valor)}
+        onValueChange={(v) => onCambiar(sal(v))}
+        disabled={deshabilitada}
+        name={name}
+        required={obligatorio}
+      >
         <SelectTrigger
           id={i}
-          aria-invalid={m.error ? true : undefined}
-          aria-describedby={descrita(i, m)}
+          aria-invalid={m.error || invalida ? true : undefined}
+          aria-describedby={[descrita(i, m), describe].filter(Boolean).join(' ') || undefined}
           aria-label={nombre}
           className={cn('w-full min-w-0', BORDE)}
         >
           <SelectValue placeholder={placeholder} />
         </SelectTrigger>
         <SelectContent className="rounded-lg">
-          {opciones.map((o) => (
-            <SelectItem key={o.valor} value={o.valor} disabled={o.deshabilitada} className="rounded-md focus:bg-accent">
-              {o.etiqueta}
-            </SelectItem>
-          ))}
+          {enGrupos(opciones).map((g, n) => {
+            const items = g.items.map((o) => (
+              <SelectItem
+                key={o.valor}
+                value={ent(o.valor) as string}
+                disabled={o.deshabilitada}
+                className="rounded-md focus:bg-accent"
+              >
+                {o.etiqueta}
+              </SelectItem>
+            ));
+            return g.grupo ? (
+              <SelectGroup key={`${g.grupo}-${n}`}>
+                <SelectLabel>{g.grupo}</SelectLabel>
+                {items}
+              </SelectGroup>
+            ) : (
+              items
+            );
+          })}
         </SelectContent>
       </Select>
     </Envoltura>

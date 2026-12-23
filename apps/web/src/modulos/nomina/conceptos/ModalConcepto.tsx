@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { BASES_LEGALES, conceptoSchema, type ConceptoNomina } from '@ecovita/shared';
-import { Alternar, Boton, Campo, CampoControl, Modal } from '@/kit';
+import { Alternar, Boton, Campo, CampoControl, Modal, Seleccion } from '@/kit';
 import { Casilla } from '@/components/ecognia/Chips';
 import { useConsulta } from '@/lib/consulta';
 import { CLAVE_CATALOGO, catalogo, guardarConcepto } from '../api';
@@ -49,11 +49,9 @@ export function ModalConcepto({ c, onCerrar }: { c: ConceptoNomina | 'nuevo' | n
               opciones={[{ valor: 'ingreso', etiqueta: 'Ingreso' }, { valor: 'descuento', etiqueta: 'Descuento' }]} /></CampoControl>
             <CampoControl etiqueta="Se registra por"><Alternar etiqueta="Forma" valor={f.forma} onCambiar={(v) => pon({ forma: v as Form['forma'] })}
               opciones={[{ valor: 'monto', etiqueta: 'Monto' }, { valor: 'cantidad', etiqueta: 'Cantidad × tarifa' }]} /></CampoControl>
-            {f.tipo === 'descuento' && <CampoControl etiqueta="Numeral del art. 201 *" ancho><select className="ck-select w-full" value={f.base_legal} onChange={(x) => pon({ base_legal: x.target.value })}>
-              <option value="">Elige en qué numeral cabe…</option>{PROPIAS.map(([k, n]) => <option key={k} value={k}>{n}</option>)}</select></CampoControl>}
+            {f.tipo === 'descuento' && <CampoControl etiqueta="Numeral del art. 201 *" ancho><Seleccion valor={f.base_legal} onCambiar={(v) => pon({ base_legal: v })} opciones={[{ valor: "", etiqueta: "Elige en qué numeral cabe…" }, ...PROPIAS.map(([k, n]) => ({ valor: String(k), etiqueta: n }))]} /></CampoControl>}
           </>}
-          <CampoControl etiqueta="Cuenta contable" ancho><select className="ck-select w-full" value={f.cuenta_id} onChange={(x) => pon({ cuenta_id: x.target.value })}>
-            <option value="">Sin cuenta</option>{cat?.cuentas.map((k) => <option key={k.id} value={k.id}>{k.codigo} {k.nombre}</option>)}</select></CampoControl>
+          <CampoControl etiqueta="Cuenta contable" ancho><Seleccion valor={f.cuenta_id} onCambiar={(v) => pon({ cuenta_id: v })} opciones={[{ valor: "", etiqueta: "Sin cuenta" }, ...(cat?.cuentas ?? []).map((k) => ({ valor: String(k.id), etiqueta: <>{k.codigo} {k.nombre}</> }))]} /></CampoControl>
         </div>
         {!sistema && f.tipo === 'ingreso' && <div className="flex flex-col gap-2">
           <Casilla checked={f.cotiza_tss} onCheckedChange={(v) => pon({ cotiza_tss: v === true })} etiqueta="Cotiza a la TSS" ayuda="Salario, comisiones y vacaciones cotizan (Res. CNSS 72-03)." />

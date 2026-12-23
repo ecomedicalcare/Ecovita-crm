@@ -3,7 +3,7 @@ import {
   MODELOS_HONORARIO, NOMBRE_MODELO, quincenaAnterior, reglaDePrueba, simularHonorarios,
   type DatosHonorarios, type ModeloHonorario, type PruebaHonorario,
 } from '@ecovita/shared';
-import { Apilado, Boton, Campo, CampoControl, Celda, money, nf, Tabla, TarjetasCifra, toast, type Cifra, Vacio } from '@/kit';
+import { Apilado, Boton, Campo, CampoControl, Celda, money, nf, Tabla, TarjetasCifra, toast, type Cifra, Vacio, Seleccion } from '@/kit';
 import { useConsulta } from '@/lib/consulta';
 
 import { APOYO, CAMPOS, TITULO } from '../clases';
@@ -54,8 +54,7 @@ export function Simulador({ d }: { d: DatosHonorarios }) {
           <p className={APOYO}>No guarda nada. Usa lo cobrado sin ITBIS en el período (lo del paciente y lo que ya pagó la ARS, menos
             la glosa y los insumos), con las reglas y el acuerdo de hoy, y todo como «lo realiza». El mínimo del mes entra al liquidar (hon-3).</p></div>
         <div className={CAMPOS}>
-          <CampoControl etiqueta="Médico"><select className="ck-select w-full" value={medico} onChange={(e) => setMedico(Number(e.target.value))}>
-            {d.medicos.map((m) => <option key={m.medico_id} value={m.medico_id}>{m.nombre}{m.estado === 'no_cobra' ? ' (no cobra)' : ''}</option>)}</select></CampoControl>
+          <CampoControl etiqueta="Médico"><Seleccion valor={String(medico)} onCambiar={(v) => setMedico(Number(v))} opciones={[...d.medicos.map((m) => ({ valor: String(m.medico_id), etiqueta: <>{m.nombre}{m.estado === 'no_cobra' ? ' (no cobra)' : ''}</> }))]} /></CampoControl>
           <CampoControl etiqueta="Desde"><input type="date" className="ck-input" value={per.desde} max={d.hoy} onChange={(e) => setPer({ ...per, desde: e.target.value })} /></CampoControl>
           <CampoControl etiqueta="Hasta" ayuda="Un período ya pasado, de hasta 3 meses"><input type="date" className="ck-input" value={per.hasta} max={d.hoy}
             onChange={(e) => setPer({ ...per, hasta: e.target.value })} /></CampoControl>
@@ -64,14 +63,10 @@ export function Simulador({ d }: { d: DatosHonorarios }) {
         <div className="flex flex-col gap-2">
         <h3 className={TITULO}>Regla de prueba</h3>
         <div className={CAMPOS}>
-          <CampoControl etiqueta="Se aplica a"><select className="ck-select w-full" value={p.alcance} onChange={t('alcance')}>
-            <option value="todo">Todos los servicios</option><option value="familia">Una familia</option><option value="servicio">Un servicio</option></select></CampoControl>
-          {p.alcance === 'familia' && <CampoControl etiqueta="Familia"><select className="ck-select w-full" value={p.categoria_id} onChange={t('categoria_id')}>
-            <option value="">Elige la familia</option>{d.familias.map((x) => <option key={x.id} value={x.id}>{x.nombre}</option>)}</select></CampoControl>}
-          {p.alcance === 'servicio' && <CampoControl etiqueta="Servicio"><select className="ck-select w-full" value={p.item_id} onChange={t('item_id')}>
-            <option value="">Elige el servicio</option>{d.servicios.map((x) => <option key={x.id} value={x.id}>{x.nombre}</option>)}</select></CampoControl>}
-          <CampoControl etiqueta="Cómo se calcula"><select className="ck-select w-full" value={p.modelo} onChange={t('modelo')}>
-            {MODELOS_HONORARIO.map((m) => <option key={m} value={m}>{NOMBRE_MODELO[m]}</option>)}</select></CampoControl>
+          <CampoControl etiqueta="Se aplica a"><Seleccion valor={p.alcance} onCambiar={(v) => t('alcance')({ target: { value: v } })} opciones={[{ valor: "todo", etiqueta: "Todos los servicios" }, { valor: "familia", etiqueta: "Una familia" }, { valor: "servicio", etiqueta: "Un servicio" }]} /></CampoControl>
+          {p.alcance === 'familia' && <CampoControl etiqueta="Familia"><Seleccion valor={p.categoria_id} onCambiar={(v) => t('categoria_id')({ target: { value: v } })} opciones={[{ valor: "", etiqueta: "Elige la familia" }, ...d.familias.map((x) => ({ valor: String(x.id), etiqueta: x.nombre }))]} /></CampoControl>}
+          {p.alcance === 'servicio' && <CampoControl etiqueta="Servicio"><Seleccion valor={p.item_id} onCambiar={(v) => t('item_id')({ target: { value: v } })} opciones={[{ valor: "", etiqueta: "Elige el servicio" }, ...d.servicios.map((x) => ({ valor: String(x.id), etiqueta: x.nombre }))]} /></CampoControl>}
+          <CampoControl etiqueta="Cómo se calcula"><Seleccion valor={p.modelo} onCambiar={(v) => t('modelo')({ target: { value: v } })} opciones={[...MODELOS_HONORARIO.map((m) => ({ valor: String(m), etiqueta: NOMBRE_MODELO[m] }))]} /></CampoControl>
           {p.modelo !== 'fijo' && <CampoControl etiqueta="Porcentaje"><Campo claseEntrada="tabular-nums" inputMode="decimal" value={p.porcentaje} onChange={t('porcentaje')} placeholder="45" /></CampoControl>}
           {p.modelo !== 'porcentaje' && <CampoControl etiqueta="Monto fijo por estudio (RD$)"><Campo claseEntrada="tabular-nums" inputMode="decimal" value={p.fijo} onChange={t('fijo')} placeholder="300" /></CampoControl>}
         </div>

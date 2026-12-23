@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { acuerdoHonorarioSchema, type DatosHonorarios, type MedicoHonorarios } from '@ecovita/shared';
-import { Boton, BotonIcono, Campo, CampoControl, Modal, toast } from '@/kit';
+import { Boton, BotonIcono, Campo, CampoControl, Modal, toast, Seleccion } from '@/kit';
 import { Casilla } from '@/components/ecognia/Chips';
 
 import { APOYO, CAMPOS, TITULO } from '../clases';
@@ -41,8 +41,7 @@ export function ModalAcuerdo({ m, d, onCerrar }: { m: MedicoHonorarios | null; d
           ayuda="Apagado, no se le liquida nada (por ejemplo, un médico empleado con salario)." />
         {f.cobra && <>
           <div className={CAMPOS}>
-            <CampoControl etiqueta="Cobra como"><select className="ck-select w-full" value={f.persona} onChange={(e) => setF({ ...f, persona: e.target.value as 'fisica' | 'sociedad' })}>
-              <option value="fisica">Persona física</option><option value="sociedad">Sociedad (con RNC)</option></select></CampoControl>
+            <CampoControl etiqueta="Cobra como"><Seleccion valor={f.persona} onCambiar={(v) => setF({ ...f, persona: v as 'fisica' | 'sociedad' })} opciones={[{ valor: "fisica", etiqueta: "Persona física" }, { valor: "sociedad", etiqueta: "Sociedad (con RNC)" }]} /></CampoControl>
             {f.persona === 'sociedad' && <CampoControl etiqueta="RNC de la sociedad *"><Campo claseEntrada="tabular-nums" inputMode="numeric" value={f.rnc} onChange={(e) => setF({ ...f, rnc: e.target.value })} /></CampoControl>}
             <CampoControl etiqueta="Mínimo garantizado al mes (RD$)" ayuda="Opcional: si su parte del mes no llega, se completa">
               <Campo claseEntrada="tabular-nums" inputMode="decimal" value={f.minimo_mes} onChange={(e) => setF({ ...f, minimo_mes: e.target.value })} /></CampoControl>

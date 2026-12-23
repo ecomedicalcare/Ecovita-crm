@@ -3,7 +3,7 @@ import {
   ALCANCES_HONORARIO, MODELOS_HONORARIO, NOMBRE_ALCANCE, NOMBRE_MODELO, NOMBRE_ROL, ROLES_HONORARIO, reglaHonorarioSchema,
   type AlcanceHonorario, type DatosHonorarios, type ModeloHonorario, type ReglaHonorarioFila, type RolHonorario,
 } from '@ecovita/shared';
-import { Boton, Campo, CampoControl, Modal, toast } from '@/kit';
+import { Boton, Campo, CampoControl, Modal, toast, Seleccion } from '@/kit';
 import { Casilla } from '@/components/ecognia/Chips';
 
 import { APOYO, CAMPOS } from '../clases';
@@ -46,18 +46,12 @@ export function ModalRegla({ abierta, d, onCerrar }: { abierta: ReglaAbierta | n
         <p className={APOYO}>{medico ? 'Gana sobre la tabla de la clínica para este médico.' : 'Se aplica a todos los médicos que no tengan una excepción.'} La base
           es lo cobrado sin ITBIS, con el descuento repartido.</p>
         <div className={CAMPOS}>
-          <CampoControl etiqueta="Se aplica a *"><select className="ck-select w-full" value={f.alcance} onChange={t('alcance')}>
-            {alcances.map((a) => <option key={a} value={a}>{a === 'todo' ? 'Todos los servicios' : NOMBRE_ALCANCE[a]}</option>)}</select></CampoControl>
-          {f.alcance === 'familia' && <CampoControl etiqueta="Familia *"><select className="ck-select w-full" value={f.categoria_id} onChange={t('categoria_id')}>
-            <option value="">Elige la familia</option>{d.familias.map((x) => <option key={x.id} value={x.id}>{x.nombre}</option>)}</select></CampoControl>}
-          {f.alcance === 'servicio' && <CampoControl etiqueta="Servicio *"><select className="ck-select w-full" value={f.item_id} onChange={t('item_id')}>
-            <option value="">Elige el servicio</option>{d.servicios.map((x) => <option key={x.id} value={x.id}>{x.nombre}</option>)}</select></CampoControl>}
-          {f.alcance === 'especialidad' && <CampoControl etiqueta="Especialidad *"><select className="ck-select w-full" value={f.especialidad_id} onChange={t('especialidad_id')}>
-            <option value="">Elige la especialidad</option>{d.especialidades.map((x) => <option key={x.id} value={x.id}>{x.nombre}</option>)}</select></CampoControl>}
-          <CampoControl etiqueta="Rol en el estudio" ayuda="Quien informa es quien firma el informe en PACS"><select className="ck-select w-full" value={f.rol} onChange={t('rol')}>
-            {ROLES_HONORARIO.map((r) => <option key={r} value={r}>{NOMBRE_ROL[r]}</option>)}</select></CampoControl>
-          <CampoControl etiqueta="Cómo se calcula"><select className="ck-select w-full" value={f.modelo} onChange={t('modelo')}>
-            {MODELOS_HONORARIO.map((m) => <option key={m} value={m}>{NOMBRE_MODELO[m]}</option>)}</select></CampoControl>
+          <CampoControl etiqueta="Se aplica a *"><Seleccion valor={f.alcance} onCambiar={(v) => t('alcance')({ target: { value: v } })} opciones={[...alcances.map((a) => ({ valor: String(a), etiqueta: a === 'todo' ? 'Todos los servicios' : NOMBRE_ALCANCE[a] }))]} /></CampoControl>
+          {f.alcance === 'familia' && <CampoControl etiqueta="Familia *"><Seleccion valor={f.categoria_id} onCambiar={(v) => t('categoria_id')({ target: { value: v } })} opciones={[{ valor: "", etiqueta: "Elige la familia" }, ...d.familias.map((x) => ({ valor: String(x.id), etiqueta: x.nombre }))]} /></CampoControl>}
+          {f.alcance === 'servicio' && <CampoControl etiqueta="Servicio *"><Seleccion valor={f.item_id} onCambiar={(v) => t('item_id')({ target: { value: v } })} opciones={[{ valor: "", etiqueta: "Elige el servicio" }, ...d.servicios.map((x) => ({ valor: String(x.id), etiqueta: x.nombre }))]} /></CampoControl>}
+          {f.alcance === 'especialidad' && <CampoControl etiqueta="Especialidad *"><Seleccion valor={f.especialidad_id} onCambiar={(v) => t('especialidad_id')({ target: { value: v } })} opciones={[{ valor: "", etiqueta: "Elige la especialidad" }, ...d.especialidades.map((x) => ({ valor: String(x.id), etiqueta: x.nombre }))]} /></CampoControl>}
+          <CampoControl etiqueta="Rol en el estudio" ayuda="Quien informa es quien firma el informe en PACS"><Seleccion valor={f.rol} onCambiar={(v) => t('rol')({ target: { value: v } })} opciones={[...ROLES_HONORARIO.map((r) => ({ valor: String(r), etiqueta: NOMBRE_ROL[r] }))]} /></CampoControl>
+          <CampoControl etiqueta="Cómo se calcula"><Seleccion valor={f.modelo} onCambiar={(v) => t('modelo')({ target: { value: v } })} opciones={[...MODELOS_HONORARIO.map((m) => ({ valor: String(m), etiqueta: NOMBRE_MODELO[m] }))]} /></CampoControl>
           {f.modelo !== 'fijo' && <CampoControl etiqueta="Porcentaje *"><Campo claseEntrada="tabular-nums" inputMode="decimal" value={f.porcentaje} onChange={t('porcentaje')} placeholder="40" /></CampoControl>}
           {f.modelo !== 'porcentaje' && <CampoControl etiqueta="Monto fijo por estudio (RD$) *"><Campo claseEntrada="tabular-nums" inputMode="decimal" value={f.fijo} onChange={t('fijo')} placeholder="300" /></CampoControl>}
           <CampoControl etiqueta="Vigente desde *" ayuda={regla ? 'Otra fecha crea una versión nueva; la de antes queda en el historial' : undefined}>

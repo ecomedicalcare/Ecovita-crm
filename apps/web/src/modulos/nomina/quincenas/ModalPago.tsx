@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import type { FormaPago, ReciboFila } from '@ecovita/shared';
-import { Alternar, Boton, CampoControl, Modal, money } from '@/kit';
+import { Alternar, Boton, CampoControl, Modal, money, Seleccion } from '@/kit';
 import { useConsulta } from '@/lib/consulta';
 import { CLAVE_CATALOGO, catalogo, pagarRecibos } from '../api';
 import { APOYO, CAMPOS } from '../clases';
@@ -92,22 +92,12 @@ export function ModalPago({
         />
         <div className={CAMPOS}>
           <CampoControl etiqueta={f.forma === 'efectivo' ? 'Caja *' : 'Banco *'} ancho>
-            <select
-              className="ck-select w-full"
-              value={f.origen}
-              aria-invalid={(!!err && !f.origen) || undefined}
-              onChange={(x) => {
-                setF({ ...f, origen: x.target.value });
+            <Seleccion valor={f.origen} aria-invalid={(!!err && !f.origen) || undefined} onCambiar={(v) => {
+                setF({ ...f, origen: v });
                 setErr(null);
-              }}
-            >
-              <option value="">{f.forma === 'efectivo' ? 'Elige la caja…' : 'Elige el banco…'}</option>
-              {origenes.map((o) => (
-                <option key={o.valor} value={o.valor}>
+              }} opciones={[{ valor: "", etiqueta: f.forma === 'efectivo' ? 'Elige la caja…' : 'Elige el banco…' }, ...origenes.map((o) => ({ valor: String(o.valor), etiqueta: <>
                   {o.nombre} · {money(o.saldo)}
-                </option>
-              ))}
-            </select>
+                </> }))]} />
           </CampoControl>
           <CampoControl etiqueta={f.forma === 'cheque' ? 'Número del cheque *' : 'Referencia'}>
             <input

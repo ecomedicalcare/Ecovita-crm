@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { escalaNuevaSchema, escalaVigente, type TramoIsr } from '@ecovita/shared';
-import { Boton, BotonIcono, Campo, CampoControl, Modal } from '@/kit';
+import { Boton, BotonIcono, Campo, CampoControl, Modal, Seleccion } from '@/kit';
 import { guardarEscala } from '../api';
 import { APOYO, CAMPOS } from '../clases';
 import { hacer } from '../novedades/comun';
@@ -37,8 +37,7 @@ export function ModalEscala({ abierto, isr, onCerrar }: { abierto: boolean; isr:
       pie={<><Boton onClick={onCerrar}>Cancelar</Boton><Boton variante="primary" icono="save" ocupado={ocupado} onClick={() => void guardar()}>Guardar como oficial</Boton></>}>
       <form className="ck-apilado" noValidate onSubmit={(x) => { x.preventDefault(); void guardar(); }}>
         <div className={CAMPOS}>
-          <CampoControl etiqueta="Año *"><select className="ck-select w-full" value={anio} onChange={(x) => cargar(x.target.value)}>
-            {[...anios, String(Number(anios.at(-1) ?? new Date().getFullYear()) + 1)].filter((a, i, l) => l.indexOf(a) === i).map((a) => <option key={a} value={a}>{a}</option>)}</select></CampoControl>
+          <CampoControl etiqueta="Año *"><Seleccion valor={anio} onCambiar={(v) => cargar(v)} opciones={[...[...anios, String(Number(anios.at(-1) ?? new Date().getFullYear()) + 1)].filter((a, i, l) => l.indexOf(a) === i).map((a) => ({ valor: String(a), etiqueta: a }))]} /></CampoControl>
           <CampoControl etiqueta="Fuente *" ancho><Campo maxLength={300} placeholder="Resolución o publicación de la DGII" value={fuente} onChange={(x) => { setFuente(x.target.value); setErr(null); }} /></CampoControl>
         </div>
         <ol className="m-0 flex list-none flex-col gap-4 p-0 max-sm:gap-6" aria-label="Tramos">

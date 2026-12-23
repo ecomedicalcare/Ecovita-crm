@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
 import { cuotasNecesarias, nombreQuincena, prestamoSchema, sumarQuincenas, tablaCuotas } from '@ecovita/shared';
-import { Alternar, Boton, Campo, CampoControl, Modal, money, nf } from '@/kit';
+import { Alternar, Boton, Campo, CampoControl, Modal, money, nf, Seleccion } from '@/kit';
 import { useConsulta } from '@/lib/consulta';
 import { claveTope, crearPrestamo, tope } from '../api';
 import { APOYO, CAMPOS } from '../clases';
@@ -44,8 +44,7 @@ export function ModalPrestamo({ abierto, onCerrar }: { abierto: boolean; onCerra
             opciones={[{ valor: 'prestamo', etiqueta: 'Préstamo' }, { valor: 'avance', etiqueta: 'Avance' }]} /></CampoControl>
           <CampoControl etiqueta="Monto *"><Campo claseEntrada="tabular-nums" type="number" inputMode="decimal" min={0} step="0.01" value={f.monto} onChange={(x) => pon({ monto: x.target.value })} /></CampoControl>
           {f.tipo === 'prestamo' && <CampoControl etiqueta="Cuotas quincenales *"><Campo claseEntrada="tabular-nums" type="number" inputMode="numeric" min={1} max={120} value={f.cuotas} onChange={(x) => pon({ cuotas: x.target.value })} /></CampoControl>}
-          <CampoControl etiqueta={f.tipo === 'avance' ? 'Se descuenta en *' : 'Primera cuota *'}><select className="ck-select w-full" value={f.primera} onChange={(x) => pon({ primera: x.target.value })}>
-            {opcionesQuincena(0, 12).map((q) => <option key={q.valor} value={q.valor}>{q.etiqueta}</option>)}</select></CampoControl>
+          <CampoControl etiqueta={f.tipo === 'avance' ? 'Se descuenta en *' : 'Primera cuota *'}><Seleccion valor={f.primera} onCambiar={(v) => pon({ primera: v })} opciones={[...opcionesQuincena(0, 12).map((q) => ({ valor: String(q.valor), etiqueta: q.etiqueta }))]} /></CampoControl>
           <CampoControl etiqueta="Motivo" ancho><Campo maxLength={300} placeholder="Emergencia médica, estudios…" value={f.motivo} onChange={(x) => pon({ motivo: x.target.value })} /></CampoControl>
         </div>
         {t && (t.salario ? (

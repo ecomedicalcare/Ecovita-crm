@@ -1,6 +1,6 @@
 import { memo, useCallback } from 'react';
 import { NOMBRE_REP_HON, TIPOS_REP_HON, reporteHonSchema, type FiltroRepHon, type ReporteHonorarios, type TipoRepHon } from '@ecovita/shared';
-import { Apilado, Boton, Campo, CampoControl, Celda, Lista, money, nf, Tabla, toast, usePaleta, Vacio } from '@/kit';
+import { Apilado, Boton, Campo, CampoControl, Celda, Lista, money, nf, Tabla, toast, usePaleta, Vacio, Seleccion } from '@/kit';
 import { GraficaBarras } from '@/kit/graficas';
 import { useConsulta, useVista } from '@/lib/consulta';
 import { APOYO } from '../clases';
@@ -77,8 +77,7 @@ export function ReportesHonorarios() {
       <div className="ck-lista__tools items-end">
         <h2 className="m-0 min-w-0 flex-1 text-base font-bold max-lg:basis-full">Honorarios médicos</h2>
         <CampoControl etiqueta="Reporte">
-          <select className="ck-select" value={f.tipo} onChange={(x) => poner({ tipo: x.target.value as TipoRepHon })}>
-            {TIPOS_REP_HON.map((t) => <option key={t} value={t}>{NOMBRE_REP_HON[t]}</option>)}</select>
+          <Seleccion valor={f.tipo} onCambiar={(v) => poner({ tipo: v as TipoRepHon })} opciones={[...TIPOS_REP_HON.map((t) => ({ valor: String(t), etiqueta: NOMBRE_REP_HON[t] }))]} />
         </CampoControl>
         <CampoControl etiqueta="Desde">
           <Campo type="month" value={f.desde} max={f.hasta} onChange={(x) => x.target.value && poner({ desde: x.target.value })} /></CampoControl>
