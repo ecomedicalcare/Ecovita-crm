@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { CAMPOS_DECL, CAMPOS_LOTE_DECL, NOMBRE_CODIGO, plantillaArchivoSchema, type FormatoDecl, type Plantilla } from '@ecovita/shared';
 import { Alternar, Boton, Campo, CampoControl, Modal, Seleccion } from '@/kit';
+import { Aviso } from '@/components/ecognia/Bloques';
 import { Casilla } from '@/components/ecognia/Chips';
 import { Columnas } from '../banco/Columnas';
 import { APOYO, CAMPOS, TITULO } from '../clases';
@@ -60,7 +61,7 @@ export function ModalPlantilla({ tipo, base, onCerrar, onListo }: {
           <p className={APOYO}>Vista previa con dos empleados ficticios{fijo ? ' (cada «·» es un espacio)' : ''}:</p>
           <pre className="ck-card m-0 overflow-x-auto p-4 font-mono text-xs leading-relaxed">{vistaPreviaDecl(tipo, f)}</pre>
         </div>
-        {err && <p className="ck-tag ck-tag--danger m-0 self-start" role="alert">{err}</p>}
+        {err && <Aviso tono="peligro">{err}</Aviso>}
       </form>
     </Modal>
   );

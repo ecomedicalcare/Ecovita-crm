@@ -1,5 +1,5 @@
 import type { DetalleLiqHonorario } from '@ecovita/shared';
-import { Celda, Tabla, Vacio, money } from '@/kit';
+import { Celda, Tabla, Vacio, money, CeldaTitulo } from '@/kit';
 import { Bloque } from '../ponche/Horarios';
 import { fechaCorta } from './ReglasTabla';
 
@@ -13,8 +13,8 @@ export function PartesLiq({ l }: { l: DetalleLiqHonorario }) {
         cabeceras={['Fecha', 'Servicio', 'Pagó', { texto: 'Base', num: true }, { texto: 'Insumos', num: true }, 'Regla', { texto: 'Honorario', num: true }]}>
         {l.partes.map((p) => <div key={p.id} role="row" className="ck-fila">
           <Celda etiqueta="Fecha"><span className="tabular-nums">{fechaCorta(p.fecha)}</span></Celda>
-          <div className="ck-fila__main ck-fila__t" role="cell"><b>{p.servicio}</b>
-            {(p.ajuste || p.base < 0) && <small className="block text-muted-foreground">{p.ajuste ? 'Ajuste de un mes anterior' : 'Anulación'}</small>}</div>
+          <CeldaTitulo><b>{p.servicio}</b>
+            {(p.ajuste || p.base < 0) && <small className="block text-muted-foreground">{p.ajuste ? 'Ajuste de un mes anterior' : 'Anulación'}</small>}</CeldaTitulo>
           <Celda etiqueta="Pagó">{p.origen === 'ars' ? p.ars ?? 'ARS' : 'Paciente'}</Celda>
           <Celda etiqueta="Base" num><span className="tabular-nums">{money(p.base)}</span></Celda>
           <Celda etiqueta="Insumos" num><span className="tabular-nums">{p.insumos ? `−${money(p.insumos)}` : '—'}</span></Celda>

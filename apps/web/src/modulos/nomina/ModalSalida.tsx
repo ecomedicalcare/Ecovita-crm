@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { CAUSAS_SALIDA, NOMBRE_CAUSA, salidaSchema, type CausaSalida, type DetalleLiquidacion } from '@ecovita/shared';
 import { Boton, Campo, CampoControl, Modal, Seleccion } from '@/kit';
+import { Aviso } from '@/components/ecognia/Bloques';
 import { Casilla } from '@/components/ecognia/Chips';
 import { guardarSalida } from './api';
 import { APOYO, CAMPOS } from './clases';
@@ -68,7 +69,7 @@ export function ModalSalida({ de, onCerrar, onListo }: { de: SalidaDe | null; on
           etiqueta={f.causa === 'desahucio' ? 'Trabajó el preaviso' : 'Avisó con tiempo a la clínica'}
           ayuda={f.causa === 'desahucio' ? 'Si trabajó los días del preaviso, no se le pagan.' : 'Si no avisó, se anota en la liquidación y no se le descuenta (D3).'} />}
         <p className={APOYO}>Los préstamos pendientes se cobran solo de lo adquirido; el preaviso y la cesantía se pagan completos (D4).</p>
-        {err && <p className="ck-tag ck-tag--danger m-0 self-start" role="alert">{err}</p>}
+        {err && <Aviso tono="peligro">{err}</Aviso>}
       </form>
     </Modal>
   );

@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import type { EmpleadoNomFila } from '@ecovita/shared';
 import { Boton, Campo, CampoControl, Modal, toast } from '@/kit';
+import { Aviso } from '@/components/ecognia/Bloques';
 import { darBaja } from './api';
 import { APOYO, CAMPOS } from './clases';
 
@@ -29,7 +30,7 @@ export function ModalBaja({ e, onCerrar }: { e: EmpleadoNomFila | null; onCerrar
           <CampoControl etiqueta="Motivo *"><Campo maxLength={300} placeholder="Renuncia, desahucio, fin de contrato…" value={f.motivo}
             aria-invalid={err || undefined} onChange={(x) => { setF({ ...f, motivo: x.target.value }); setErr(false); }} /></CampoControl>
         </div>
-        {err && <p className="ck-tag ck-tag--danger m-0 self-start" role="alert">Escribe el motivo de la salida (al menos 3 letras).</p>}
+        {err && <Aviso tono="peligro">Escribe el motivo de la salida (al menos 3 letras).</Aviso>}
         <p className={APOYO}>El cálculo de prestaciones y la liquidación llegarán con la fase de salidas (nom-8).</p>
       </form>
     </Modal>

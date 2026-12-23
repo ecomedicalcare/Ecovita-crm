@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import type { PrestamoDetalle } from '@ecovita/shared';
 import { Boton, Campo, CampoControl, Modal, money, Seleccion } from '@/kit';
+import { Aviso } from '@/components/ecognia/Bloques';
 import { useConsulta } from '@/lib/consulta';
 import { CLAVE_CATALOGO, abonar, catalogo, desembolsar } from '../api';
 import { APOYO, CAMPOS } from '../clases';
@@ -43,8 +44,8 @@ export function ModalDinero({ p, modo, onCerrar }: { p: PrestamoDetalle; modo: M
         </div>
         <p className={APOYO}>{sale ? 'Se descuenta de la caja o el banco y se crea el asiento: Debe «Cuentas por cobrar a empleados», Haber la caja o el banco.'
           : 'El abono baja primero las últimas cuotas. Entra a la caja o el banco con su asiento contra «Cuentas por cobrar a empleados».'}</p>
-        {cat && !cat.origenes.length && <p className="ck-tag ck-tag--warn m-0 self-start">No hay cajas ni bancos activos: créalos en Tesorería.</p>}
-        {err && <p className="ck-tag ck-tag--danger m-0 self-start" role="alert">{err}</p>}
+        {cat && !cat.origenes.length && <Aviso tono="aviso">No hay cajas ni bancos activos: créalos en Tesorería.</Aviso>}
+        {err && <Aviso tono="peligro">{err}</Aviso>}
       </form>
     </Modal>
   );

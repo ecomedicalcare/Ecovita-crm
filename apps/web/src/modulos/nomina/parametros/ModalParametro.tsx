@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { parametroNuevoSchema, type ParametroNomina } from '@ecovita/shared';
 import { Boton, Campo, CampoControl, Modal, Seleccion } from '@/kit';
+import { Aviso } from '@/components/ecognia/Bloques';
 import { guardarParametro } from '../api';
 import { APOYO, CAMPOS } from '../clases';
 import { hacer } from '../novedades/comun';
@@ -42,7 +43,7 @@ export function ModalParametro({ abierto, vigentes, onCerrar }: { abierto: boole
           <CampoControl etiqueta="Nota" ancho><Campo maxLength={300} value={f.nota} onChange={(x) => pon({ nota: x.target.value })} /></CampoControl>
         </div>
         <p className={APOYO}>Queda como «Oficial». Las quincenas ya aprobadas no cambian; las que estén calculadas hay que recalcularlas.</p>
-        {err && <p className="ck-tag ck-tag--danger m-0 self-start" role="alert">{err}</p>}
+        {err && <Aviso tono="peligro">{err}</Aviso>}
       </form>
     </Modal>
   );

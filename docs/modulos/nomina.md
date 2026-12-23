@@ -637,3 +637,12 @@ Lo que se ve y se propone para M1 (se le muestra a Carlos antes de tocarlo):
 - El código del empleado va en gris junto al nombre (`CeldaPrincipal junto`); Socio, Médico y «Salió el…» como `Insignia` debajo.
 - Piezas nuevas del kit para no escribir `ck-*` en los módulos: `Pagina`, `CabeceraPagina`, `Apilado` (`kit/Pagina.tsx`) y `Lista`, `BarraLista`, `Buscador`, `Fila`, `CeldaPrincipal`, `CeldaAcciones` (`kit/Lista.tsx`), con muestra en `/kit` › Piezas comunes. Por dentro usan las mismas clases (mismo aspecto); `tw-fin` las pasa a Tailwind.
 - Pantalla Empleados, cabecera y panel de Nómina pasados. Quedan 731 clases `ck-*` en las demás pestañas (parte 2 en adelante). Falta una pieza para el panel «Resumen» (`ck-pulse`), que usan varios módulos.
+
+## Parte B · M1 · parte 3c (23-dic-2026)
+
+- Piezas nuevas del kit en `kit/Lista.tsx`: `CeldaTitulo` (celda principal de solo texto) y `BarraHerramientas` (barra de la
+  lista sin búsqueda); `BarraLista` acepta `clase`. Con ellas pasan 51 celdas de texto y 19 barras.
+- Los mensajes que eran pastillas largas (`ck-tag` con frases: errores de los modales, plazos, vencimientos, avisos del
+  recibo) pasan a `Aviso`, con su ícono en la pieza; los estados con tono calculado pasan a `Insignia` (mapas `TONO_*`
+  con el tipo `Tono`). Las pastillas pulsables del calendario de Ausencias siguen con `ck-tag` por ahora.
+- Clases `ck-*` en Nómina: 438 → 178.

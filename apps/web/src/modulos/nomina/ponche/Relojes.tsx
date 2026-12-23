@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { NOMBRE_CONEXION, type CodigoFila, type RelojFila, type SinDuenoFila } from '@ecovita/shared';
-import { Boton, BotonIcono, Celda, CeldaAcciones, confirmar, nf, Tabla, toast, Vacio, Seleccion } from '@/kit';
+import { Boton, BotonIcono, Celda, CeldaAcciones, confirmar, nf, Tabla, toast, Vacio, Seleccion, CeldaTitulo } from '@/kit';
 import { useConsulta } from '@/lib/consulta';
 import { APOYO } from '../clases';
 import { CLAVE_RELOJES, borrarReloj, descartarSinDueno, guardarCodigoReloj, nuevaLlaveReloj, relojes } from './api';
@@ -66,8 +66,8 @@ export function Relojes() {
         {d.relojes.length ? <Tabla etiqueta="Relojes" cols={`minmax(12rem, 1.6fr) minmax(12rem, 1.6fr) minmax(8rem, 1fr) minmax(12rem, 1.6fr)${A}`}
           cabeceras={['Reloj', 'Conexión', 'Sede', 'Estado']} acciones={ed}>
           {d.relojes.map((r) => <div key={r.id} role="row" className="ck-fila">
-            <div className="ck-fila__main ck-fila__t" role="cell"><b>{r.nombre}</b>
-              <small className="block text-muted-foreground">{[r.marca, r.modelo, r.serie && `serie ${r.serie}`].filter(Boolean).join(' · ') || 'Sin marca ni modelo'}</small></div>
+            <CeldaTitulo><b>{r.nombre}</b>
+              <small className="block text-muted-foreground">{[r.marca, r.modelo, r.serie && `serie ${r.serie}`].filter(Boolean).join(' · ') || 'Sin marca ni modelo'}</small></CeldaTitulo>
             <Celda etiqueta="Conexión">{NOMBRE_CONEXION[r.conexion]}</Celda>
             <Celda etiqueta="Sede">{r.sucursal}</Celda>
             <Celda etiqueta="Estado">{r.activo ? <>{r.conexion === 'archivo' ? 'Se sube el archivo' : hace(r.ultima_conexion)}
@@ -86,7 +86,7 @@ export function Relojes() {
         <Tabla etiqueta="Marcas sin dueño" cols={`minmax(10rem, 1.4fr) minmax(6rem, .6fr) minmax(6rem, .6fr) minmax(12rem, 1.6fr)${ed ? ' 5.5rem' : ''}`}
           cabeceras={['Reloj', 'Código', { texto: 'Marcas', num: true }, 'Desde – hasta']} acciones={ed}>
           {d.sin_dueno.map((s) => <div key={`${s.reloj_id}-${s.codigo}`} role="row" className="ck-fila">
-            <div className="ck-fila__main ck-fila__t" role="cell"><b>{s.reloj}</b></div>
+            <CeldaTitulo><b>{s.reloj}</b></CeldaTitulo>
             <Celda etiqueta="Código"><span className="tabular-nums">{s.codigo}</span></Celda>
             <Celda etiqueta="Marcas" num><span className="tabular-nums">{nf(s.marcas)}</span></Celda>
             <Celda etiqueta="Desde – hasta"><span className="tabular-nums">{dia(s.primera)} – {dia(s.ultima)}</span></Celda>
@@ -101,7 +101,7 @@ export function Relojes() {
         <p className={`${APOYO} px-4 py-2`}>Es el número con el que registraron a la persona en el aparato. Las huellas y las caras se quedan en el reloj: Ecognia nunca las recibe.</p>
         {d.codigos.length ? <Tabla etiqueta="Códigos en el reloj" cols={`minmax(12rem, 2fr) minmax(8rem, 1fr)${ed ? ' 3rem' : ''}`} cabeceras={['Persona', 'Código']} acciones={ed}>
           {d.codigos.map((c) => <div key={c.empleado_id} role="row" className="ck-fila">
-            <div className="ck-fila__main ck-fila__t" role="cell"><b>{c.nombre}</b></div>
+            <CeldaTitulo><b>{c.nombre}</b></CeldaTitulo>
             <Celda etiqueta="Código">{codigoDe(c) ? <span className="tabular-nums">{codigoDe(c)}</span>
               : <span className="text-muted-foreground">{reloj && c.general ? `El general (${c.general})` : 'Sin código'}</span>}</Celda>
             {ed && <CeldaAcciones><BotonIcono icono="pencil" etiqueta={`Código de ${c.nombre}`} onClick={() => void cambiarCodigo(c)} /></CeldaAcciones>}

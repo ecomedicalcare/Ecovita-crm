@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { Boton, Campo, CampoControl, Modal, money } from '@/kit';
+import { Aviso } from '@/components/ecognia/Bloques';
 import { useConsulta } from '@/lib/consulta';
 import { calcularEspecial, claveUtilidad, utilidad } from '../api';
 import { APOYO, CAMPOS } from '../clases';
@@ -52,7 +53,7 @@ export function ModalBonificacion({ anio, abierto, actual, onCerrar, onListo }: 
             </CampoControl>)}
         </div>
         <p className={APOYO}>Se reparte en proporción al salario y a los días trabajados. Nadie pasa de 45 días de salario (60 con 3 años o más) y lo que sobra no se reparte. Paga ISR y el 0,5 % del INFOTEP; no cotiza a la TSS.</p>
-        {err && <p className="ck-tag ck-tag--danger m-0 self-start" role="alert">{err}</p>}
+        {err && <Aviso tono="peligro">{err}</Aviso>}
       </form>
     </Modal>
   );

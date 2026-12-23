@@ -1,6 +1,6 @@
 import { NOMBRE_ESTADO_DIA, NOMBRE_MARCA, type AjusteFila, type DispositivoFila, type EstadoDia } from '@ecovita/shared';
 import { Aviso } from '@/components/ecognia/Bloques';
-import { Apilado, BotonIcono, Celda, CeldaAcciones, confirmar, Icono, nf, Tabla, toast, Vacio } from '@/kit';
+import { Apilado, BotonIcono, Celda, CeldaAcciones, confirmar, Icono, nf, Tabla, toast, Vacio, BarraHerramientas, CeldaTitulo } from '@/kit';
 import { useConsulta } from '@/lib/consulta';
 import { TITULO } from '../clases';
 import { CLAVE_HOY, hoy, revisarAjuste, revisarDispositivo } from './api';
@@ -39,10 +39,10 @@ export function Hoy() {
         {d.topes.map((t) => `${t.nombre}: ${nf(t.horas)} h${t.aviso === 'pasado' ? ' (llegó al tope)' : ''}`).join(' · ')}. La ley pide avisar al Ministerio de Trabajo; no se bloquea nada.
       </Aviso>}
       {d.dispositivos.length > 0 && <section className="ck-card ck-lista" aria-label="Teléfonos por aprobar">
-        <div className="ck-lista__tools"><h2 className={TITULO}><Icono n="smartphone" /> Teléfonos por aprobar</h2></div>
+        <BarraHerramientas><h2 className={TITULO}><Icono n="smartphone" /> Teléfonos por aprobar</h2></BarraHerramientas>
         <Tabla etiqueta="Teléfonos por aprobar" cols={`minmax(12rem, 1.6fr) minmax(10rem, 1.2fr) minmax(10rem, 1.2fr)${ACC}`} cabeceras={['Persona', 'Teléfono', 'Pedido']} acciones>
           {d.dispositivos.map((x) => <div key={x.id} role="row" className="ck-fila">
-            <div className="ck-fila__main ck-fila__t" role="cell"><b>{x.nombre}</b></div>
+            <CeldaTitulo><b>{x.nombre}</b></CeldaTitulo>
             <Celda etiqueta="Teléfono">{x.equipo ?? '—'}</Celda>
             <Celda etiqueta="Pedido"><span className="tabular-nums">{fechaHora(x.creado_en)}</span></Celda>
             <CeldaAcciones>
@@ -52,10 +52,10 @@ export function Hoy() {
         </Tabla>
       </section>}
       {d.ajustes.length > 0 && <section className="ck-card ck-lista" aria-label="Correcciones por revisar">
-        <div className="ck-lista__tools"><h2 className={TITULO}><Icono n="pencil" /> Correcciones por revisar</h2></div>
+        <BarraHerramientas><h2 className={TITULO}><Icono n="pencil" /> Correcciones por revisar</h2></BarraHerramientas>
         <Tabla etiqueta="Correcciones por revisar" cols={`minmax(12rem, 1.4fr) minmax(10rem, 1.2fr) minmax(12rem, 2fr)${ACC}`} cabeceras={['Persona', 'Marca', 'Motivo']} acciones>
           {d.ajustes.map((a) => <div key={a.id} role="row" className="ck-fila">
-            <div className="ck-fila__main ck-fila__t" role="cell"><b>{a.nombre}</b></div>
+            <CeldaTitulo><b>{a.nombre}</b></CeldaTitulo>
             <Celda etiqueta="Marca">{NOMBRE_MARCA[a.tipo]}<small className="block tabular-nums text-muted-foreground">{fechaHora(a.hora)}</small></Celda>
             <Celda etiqueta="Motivo">{a.motivo}</Celda>
             <CeldaAcciones>{a.suyo ? <small className="text-muted-foreground">Tuya: la revisa otra persona</small> : <>
@@ -65,10 +65,10 @@ export function Hoy() {
         </Tabla>
       </section>}
       <section className="ck-card ck-lista" aria-label="Asistencia de hoy">
-        <div className="ck-lista__tools"><h2 className={TITULO}><Icono n="users-round" /> Asistencia de hoy</h2></div>
+        <BarraHerramientas><h2 className={TITULO}><Icono n="users-round" /> Asistencia de hoy</h2></BarraHerramientas>
         {d.personas.length ? <Tabla etiqueta="Asistencia de hoy" cols="minmax(12rem, 1.6fr) minmax(10rem, 1.2fr) minmax(8rem, 1fr) minmax(12rem, 2fr)" cabeceras={['Persona', 'Turno de hoy', 'Estado', 'Marcas']} acciones={false}>
           {d.personas.map((p) => <div key={p.empleado_id} role="row" className="ck-fila">
-            <div className="ck-fila__main ck-fila__t" role="cell"><b>{p.nombre}</b></div>
+            <CeldaTitulo><b>{p.nombre}</b></CeldaTitulo>
             <Celda etiqueta="Turno de hoy">{p.entrada ? <span className="tabular-nums">{p.entrada}–{p.salida}</span> : <span className="text-muted-foreground">{p.turno ? 'Descansa' : p.medico ? 'El de la Agenda' : 'Sin turno'}</span>}</Celda>
             <Celda etiqueta="Estado"><span className={TONO[p.estado]}>{NOMBRE_ESTADO_DIA[p.estado]}{p.tarde_min > 0 && ` (${nf(p.tarde_min)} min)`}</span></Celda>
             <Celda etiqueta="Marcas"><span className="tabular-nums">{p.marcas.length ? p.marcas.map((m) => `${NOMBRE_MARCA[m.tipo]} ${hora(m.hora)}`).join(' · ') : '—'}</span></Celda>

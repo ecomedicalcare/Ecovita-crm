@@ -3,11 +3,13 @@ import { confirmar, toast } from '@/kit';
 import { citasAusencia, revisarAusencias } from '../api';
 import { dia } from '../textos';
 import { hacer } from '../novedades/comun';
+import { Insignia } from '@/components/ecognia/Insignias';
+import type { Tono } from '@/components/ecognia/tonos';
 
 /** Lo común de Ausencias (nom-8v): insignia de estado, el rango y cuánto dura, y aprobar avisando las citas del médico (D8). */
-const TONO: Record<EstadoAusencia, string> = { pendiente: 'ck-tag--warn', aprobada: 'ck-tag--ok', rechazada: 'ck-tag--danger', anulada: 'ck-tag--danger' };
+const TONO: Record<EstadoAusencia, Tono> = { pendiente: 'aviso', aprobada: 'ok', rechazada: 'peligro', anulada: 'peligro' };
 const NOMBRE: Record<EstadoAusencia, string> = { pendiente: 'Por aprobar', aprobada: 'Aprobada', rechazada: 'Rechazada', anulada: 'Anulada' };
-export const EstadoAus = ({ e }: { e: EstadoAusencia }) => <span className={`ck-tag ${TONO[e]}`}>{NOMBRE[e]}</span>;
+export const EstadoAus = ({ e }: { e: EstadoAusencia }) => <Insignia tono={TONO[e]}>{NOMBRE[e]}</Insignia>;
 
 export const rango = (a: Pick<AusenciaFila, 'desde' | 'hasta'>) => (a.desde === a.hasta ? dia(a.desde) : `${dia(a.desde)} al ${dia(a.hasta)}`);
 export const duracion = (a: Pick<AusenciaFila, 'horas' | 'dias'>) => (a.horas ? `${a.horas} h` : `${a.dias} día${a.dias === 1 ? '' : 's'}`);

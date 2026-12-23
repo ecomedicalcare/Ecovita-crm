@@ -1,9 +1,10 @@
 import { NOMBRE_CAUSA, type DetalleLiquidacion } from '@ecovita/shared';
-import { Apilado, Celda, Icono, money, nf, Tabla } from '@/kit';
+import { Apilado, Celda, Icono, money, nf, Tabla, CeldaTitulo } from '@/kit';
 import { APOYO, TITULO } from '../clases';
 import { hoyRD } from '../novedades/comun';
 import { dia } from '../textos';
 import { Insignia } from '@/components/ecognia/Insignias';
+import { Aviso } from '@/components/ecognia/Bloques';
 
 /**
  * Desglose de la liquidación (nom-8, docs/propuesta-nom-salidas.md §5): la causa, la antigüedad y el salario promedio,
@@ -26,18 +27,18 @@ export function DesgloseLiquidacion({ l, pagada }: { l: DetalleLiquidacion; paga
         </dl>
         <p className={APOYO}>{l.promedio.explica} Motivo: {l.motivo.replace(/\.$/, '')}.{l.causa === 'renuncia' && !l.preavisoDado ? ' No dio el preaviso a la clínica (se anota, no se descuenta).' : ''}</p>
         <ul className="m-0 flex list-none flex-col gap-2 p-0" aria-label="Plazos de la liquidación">
-          <li className={`ck-tag ${pagada ? 'ck-tag--ok' : venceP ? 'ck-tag--danger' : 'ck-tag--info'} m-0 self-start whitespace-normal`}>
-            <Icono n={pagada ? 'circle-check' : 'calendar-check'} /> {pagada ? 'Pagada.' : `Se paga a más tardar el ${dia(l.plazos.pago)} (CT art. 86).`}</li>
-          {l.plazos.dgt && <li className={`ck-tag ${l.plazos.dgtComunicada ? 'ck-tag--ok' : venceD ? 'ck-tag--danger' : 'ck-tag--warn'} m-0 self-start whitespace-normal`}>
-            <Icono n="landmark" /> {l.plazos.dgtComunicada ? `Comunicada a Trabajo el ${dia(l.plazos.dgtComunicada)}.` : `Comunícala a Trabajo a más tardar el ${dia(l.plazos.dgt)}.`}</li>}
+          <li><Aviso tono={pagada ? 'ok' : venceP ? 'peligro' : 'info'} icono={pagada ? 'circle-check' : 'calendar-check'}>
+            {pagada ? 'Pagada.' : `Se paga a más tardar el ${dia(l.plazos.pago)} (CT art. 86).`}</Aviso></li>
+          {l.plazos.dgt && <li><Aviso tono={l.plazos.dgtComunicada ? 'ok' : venceD ? 'peligro' : 'aviso'} icono="landmark">
+            {l.plazos.dgtComunicada ? `Comunicada a Trabajo el ${dia(l.plazos.dgtComunicada)}.` : `Comunícala a Trabajo a más tardar el ${dia(l.plazos.dgt)}.`}</Aviso></li>}
         </ul>
       </Apilado>
       <Tabla etiqueta={`Desglose de la liquidación de ${l.nombre}`} acciones={false} cols={COLS}
         cabeceras={['Concepto', { texto: 'Días', num: true }, { texto: 'Base diaria', num: true }, { texto: 'Monto', num: true }]}>
         {l.renglones.map((r, i) => (
           <div key={`${r.clave}-${i}`} role="row" className="ck-fila">
-            <div className="ck-fila__main ck-fila__t" role="cell"><b>{r.nombre}{r.exento && <Insignia className="ml-2">Exento</Insignia>}</b>
-              <small className="whitespace-normal">{r.explica}{r.articulo && ` (${r.articulo})`}</small></div>
+            <CeldaTitulo><b>{r.nombre}{r.exento && <Insignia className="ml-2">Exento</Insignia>}</b>
+              <small className="whitespace-normal">{r.explica}{r.articulo && ` (${r.articulo})`}</small></CeldaTitulo>
             <Celda etiqueta="Días" num><span>{r.dias === null ? '—' : nf(r.dias)}</span></Celda>
             <Celda etiqueta="Base diaria" num><span>{r.base === null ? '—' : money(r.base)}</span></Celda>
             <Celda etiqueta="Monto" num><b>{money(r.monto)}</b></Celda>

@@ -1,6 +1,8 @@
 import { useEffect, useState } from 'react';
 import { CON_SUBSIDIO, DIAS_LICENCIA, NOMBRE_AUSENCIA, TIPOS_AUSENCIA, ausenciaSchema, sumarDiasF, type AusenciaFila, type TipoAusencia } from '@ecovita/shared';
 import { Alternar, Boton, Campo, CampoControl, Modal, Seleccion } from '@/kit';
+import { Insignia } from '@/components/ecognia/Insignias';
+import { Aviso } from '@/components/ecognia/Bloques';
 import { Casilla } from '@/components/ecognia/Chips';
 import { useConsulta } from '@/lib/consulta';
 import { cn } from '@/lib/utils';
@@ -92,10 +94,10 @@ export function ModalAusencia({ a, onCerrar }: { a: AusenciaFila | 'nueva' | nul
               <span key={p.numero} className={APOYO}>Período {p.numero} ({dia(p.trabajadoDesde)} al {dia(p.trabajadoHasta)}): {p.derecho} de derecho, {p.tomados} tomados, quedan {p.saldo}
                 {p.estado === 'ganandose' ? ' · proporcional del primer año' : p.estado === 'vencido' ? ` · venció el ${dia(p.vence)}` : ''}</span>))}
             {!s.periodos.length && <span className={APOYO}>Todavía no tiene días: entró el {dia(s.ingreso)}.</span>}
-            {s.avisos.map((t) => <span key={t} className="ck-tag ck-tag--warn self-start">{t}</span>)}
+            {s.avisos.map((t) => <Insignia key={t} tono="aviso" className="self-start">{t}</Insignia>)}
           </div>
         )}
-        {err && <p className="ck-tag ck-tag--danger m-0 self-start" role="alert">{err}</p>}
+        {err && <Aviso tono="peligro">{err}</Aviso>}
       </form>
     </Modal>
   );

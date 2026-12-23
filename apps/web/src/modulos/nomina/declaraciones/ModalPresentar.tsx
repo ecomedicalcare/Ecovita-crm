@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { NOMBRE_DECL, type FilaDeclaracion } from '@ecovita/shared';
 import { Boton, Campo, CampoControl, Modal } from '@/kit';
+import { Aviso } from '@/components/ecognia/Bloques';
 import { presentarDecl } from '../api';
 import { APOYO, CAMPOS } from '../clases';
 import { hacer, hoyRD } from '../novedades/comun';
@@ -37,7 +38,7 @@ export function ModalPresentar({ fila, onCerrar }: { fila: FilaDeclaracion | nul
         </div>
         <p className={APOYO}>{fila?.tipo === 'ir3' ? 'El IR-3 se presenta en la Oficina Virtual de la DGII; el total retenido es el de esta fila.'
           : fila?.tipo === 'ir17' ? 'El IR-17 se presenta en la Oficina Virtual de la DGII con el resumen por concepto; el total retenido queda fijo al presentarlo.' : 'Usa el número que da el portal al recibir el archivo.'}</p>
-        {err && <p className="ck-tag ck-tag--danger m-0 self-start" role="alert">{err}</p>}
+        {err && <Aviso tono="peligro">{err}</Aviso>}
       </form>
     </Modal>
   );

@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Apilado, Boton, BotonIcono, CampoControl, Celda, CeldaAcciones, confirmar, Modal, money, Tabla, toast, Vacio } from '@/kit';
+import { Apilado, Boton, BotonIcono, CampoControl, Celda, CeldaAcciones, confirmar, Modal, money, Tabla, toast, Vacio, CeldaTitulo } from '@/kit';
 import { useConsulta } from '@/lib/consulta';
 
 import { APOYO, CAMPOS } from '../clases';
@@ -40,8 +40,8 @@ export function ModalConstancias({ abierto, anioInicial, onCerrar }: { abierto: 
           : !r ? <div className="eco-esqueleto" aria-busy="true"><i /><i /></div>
           : r.medicos.length ? <Tabla etiqueta={`Constancias de ${anio}`} cols={COLS} cabeceras={['Médico', { texto: 'ISR retenido', num: true }]}>
             {r.medicos.map((m) => <div key={m.medico_id} role="row" className="ck-fila">
-              <div className="ck-fila__main ck-fila__t" role="cell"><b>{m.medico}</b>
-                <small>{m.liquidaciones} {m.liquidaciones === 1 ? 'liquidación pagada' : 'liquidaciones pagadas'}{m.enviada ? ` · enviada el ${m.enviada.split('-').reverse().join('/')}` : ''}{m.correo ? '' : ' · sin correo'}</small></div>
+              <CeldaTitulo><b>{m.medico}</b>
+                <small>{m.liquidaciones} {m.liquidaciones === 1 ? 'liquidación pagada' : 'liquidaciones pagadas'}{m.enviada ? ` · enviada el ${m.enviada.split('-').reverse().join('/')}` : ''}{m.correo ? '' : ' · sin correo'}</small></CeldaTitulo>
               <Celda etiqueta="ISR retenido" num><span className="tabular-nums">{m.retencion ? money(m.retencion) : '—'}</span></Celda>
               <CeldaAcciones>
                 <BotonIcono icono="printer" etiqueta={`Imprimir la constancia de ${m.medico}`} onClick={() => imprimir(m.medico_id)} />

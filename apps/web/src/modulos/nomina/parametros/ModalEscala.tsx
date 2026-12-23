@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { escalaNuevaSchema, escalaVigente, type TramoIsr } from '@ecovita/shared';
 import { Boton, BotonIcono, Campo, CampoControl, Modal, Seleccion } from '@/kit';
+import { Aviso } from '@/components/ecognia/Bloques';
 import { guardarEscala } from '../api';
 import { APOYO, CAMPOS } from '../clases';
 import { hacer } from '../novedades/comun';
@@ -51,7 +52,7 @@ export function ModalEscala({ abierto, isr, onCerrar }: { abierto: boolean; isr:
         </ol>
         {tramos.length < 8 && <Boton tamano="sm" icono="plus" className="self-start" onClick={() => setTramos((a) => [...a, { desde: '', tasa: '', fijo: '0' }])}>Agregar tramo</Boton>}
         <p className={APOYO}>El primer tramo es el exento (desde 0, tasa 0). La escala anterior de ese año se reemplaza y queda en la bitácora.</p>
-        {err && <p className="ck-tag ck-tag--danger m-0 self-start" role="alert">{err}</p>}
+        {err && <Aviso tono="peligro">{err}</Aviso>}
       </form>
     </Modal>
   );

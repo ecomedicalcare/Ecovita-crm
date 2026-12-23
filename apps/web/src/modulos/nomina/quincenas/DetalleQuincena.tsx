@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { titulo, type DetallePeriodo, type ReciboFila } from '@ecovita/shared';
-import { AccionesCabecera, Apilado, Boton, BotonIcono, Celda, CeldaAcciones, confirmar, Lista, Marca, money, nf, Tabla, toast, Vacio } from '@/kit';
+import { AccionesCabecera, Apilado, Boton, BotonIcono, Celda, CeldaAcciones, confirmar, Lista, Marca, money, nf, Tabla, toast, Vacio, BarraHerramientas, CeldaTitulo } from '@/kit';
 import { useConsulta } from '@/lib/consulta';
 import { Aviso } from '@/components/ecognia/Bloques';
 import { aprobarQuincena, calcularEspecial, calcularQuincena, claveQuincena, enviarVolantes, exportarBanco, exportarQuincena, quincena, reabrirQuincena, recalcularLiquidacion } from '../api';
@@ -18,6 +18,7 @@ import { BaseRegalia } from './BaseRegalia';
 import { imprimirReporte } from './imprimirReporte';
 import { ModalBonificacion } from './ModalBonificacion';
 import { RepartoBonificacion } from './RepartoBonificacion';
+import { Insignia } from '@/components/ecognia/Insignias';
 
 /**
  * Detalle de una quincena (nom-3 §3.4): cifras, avisos arriba, la tabla por empleado y las acciones que tocan a quien
@@ -49,13 +50,13 @@ export function DetalleQuincena({ id, editar, aprobar, volver }: { id: number; e
   const cerrarPago = () => { setPagar(null); setSel([]); };
   return (
     <Lista>
-      <div className="ck-lista__tools items-center">
+      <BarraHerramientas clase="items-center">
         <BotonIcono icono="arrow-left" etiqueta="Volver a las quincenas" onClick={volver} />
         <h2 className="m-0 min-w-0 flex-1 text-base font-bold max-sm:order-last max-sm:basis-full">{titulo(p.nombre)}</h2>
         <span className="max-sm:ml-auto"><EstadoPeriodoTag e={p.estado} /></span>
         <Acciones d={d} editar={editar} aprobar={aprobar} bonificacion={() => setBonif(true)} pagar={pagables.length ? { n: sel.length, fn: abrirPago } : null}
           liquidacion={itemsLiquidacion(d, editar, setSalida, volver)} />
-      </div>
+      </BarraHerramientas>
       <Apilado clase="p-4">
         <dl className="m-0 grid grid-cols-1 gap-4 xs:grid-cols-2 sm:grid-cols-4">
           {[['Bruto', p.bruto], ['Descuentos', p.descuentos], ['Neto a pagar', p.neto], ['Costo de la clínica', p.costo]].map(([k, v]) => (
@@ -80,9 +81,9 @@ export function DetalleQuincena({ id, editar, aprobar, volver }: { id: number; e
           <div key={r.id} role="row" className="ck-fila">
             {pagables.length > 0 && (pagables.includes(r) ? <Marca marcada={sel.includes(r.id)} etiqueta={`Elegir a ${r.nombre}`}
               alternar={() => setSel(sel.includes(r.id) ? sel.filter((x) => x !== r.id) : [...sel, r.id])} /> : <span role="cell" />)}
-            <div className="ck-fila__main ck-fila__t" role="cell"><button type="button" className="ck-link text-left font-semibold" onClick={() => setRecibo(r.id)}>{r.nombre}</button>
+            <CeldaTitulo><button type="button" className="ck-link text-left font-semibold" onClick={() => setRecibo(r.id)}>{r.nombre}</button>
               <small><span className="ck-code">{r.codigo}</span>{r.dias !== null && ` · ${nf(r.dias)} días`}{r.avisos.length ? ` · ${r.avisos.length} aviso(s)` : ''}</small>
-              {conPago && <span className={`ck-tag ${r.pago ? 'ck-tag--ok' : 'ck-tag--warn'} m-0 self-start whitespace-normal`}>{estadoPago(r)}</span>}</div>
+              {conPago && <Insignia tono={r.pago ? 'ok' : 'aviso'} className="self-start whitespace-normal">{estadoPago(r)}</Insignia>}</CeldaTitulo>
             <Celda etiqueta="Bruto" num><span>{money(r.bruto)}</span></Celda>
             <Celda etiqueta="TSS" num><span>{money(r.tss)}</span></Celda>
             <Celda etiqueta="ISR" num><span>{money(r.isr)}</span></Celda>

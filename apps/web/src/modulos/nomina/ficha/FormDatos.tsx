@@ -3,6 +3,7 @@ import {
   FORMAS_PAGO, TIPOS_EMPLEADO, empleadoSchema, fueraDeEscala, type EmpleadoEntrada, type FichaEmpleado,
 } from '@ecovita/shared';
 import { Campo, CampoControl, Icono, money, toast, Seleccion } from '@/kit';
+import { Aviso } from '@/components/ecognia/Bloques';
 import { Casilla } from '@/components/ecognia/Chips';
 import { useConsulta } from '@/lib/consulta';
 import { CLAVE_ENLACES, CLAVE_ESTRUCTURA, enlaces, estructura, guardarEmpleado } from '../api';
@@ -52,7 +53,7 @@ export function FormDatos({ ficha, alGuardar, setOcupado, editar = true }: { fic
     // Sin permiso de editar, la ficha se lee pero no se cambia (y Enter no envía nada).
     <form id={FORM_DATOS} noValidate onSubmit={(e) => { e.preventDefault(); if (editar) void guardar(); }}>
       <fieldset disabled={!editar} className="ck-apilado m-0 min-w-0 border-0 p-0">
-      {error && <p className="ck-tag ck-tag--danger m-0 self-start" role="alert"><Icono n="circle-alert" /> {error.msg}</p>}
+      {error && <Aviso tono="peligro" icono="circle-alert">{error.msg}</Aviso>}
       <h3 className={TITULO}><Icono n="user-round" /> Persona</h3>
       <div className={CAMPOS}>
         <CampoControl etiqueta="Nombres *">{txt('nombres')}</CampoControl>
@@ -79,7 +80,7 @@ export function FormDatos({ ficha, alGuardar, setOcupado, editar = true }: { fic
           <Campo claseEntrada="tabular-nums" type="number" min={0} step="0.01" value={f.salario ?? ''}
             onChange={(e) => pon({ salario: e.target.value === '' ? undefined : Number(e.target.value) })} /></CampoControl>}
       </div>
-      {fuera && <p className="ck-tag ck-tag--warn m-0 self-start"><Icono n="triangle-alert" /> El salario queda {fuera === 'bajo' ? 'por debajo' : 'por encima'} de la escala del nivel.</p>}
+      {fuera && <Aviso tono="aviso" icono="triangle-alert">El salario queda {fuera === 'bajo' ? 'por debajo' : 'por encima'} de la escala del nivel.</Aviso>}
       <Casilla checked={!!f.socio} onCheckedChange={(v) => pon({ socio: v === true })} etiqueta="Socio o dueño que trabaja y cobra salario"
         ayuda="Cuenta como trabajador para el tamaño de la empresa y cotiza como cualquier empleado." />
       <h3 className={TITULO}><Icono n="link" /> Enlaces</h3>

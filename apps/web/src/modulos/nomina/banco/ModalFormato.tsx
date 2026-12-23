@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { formatoBancoSchema, type FormatoBanco } from '@ecovita/shared';
 import { Alternar, Boton, Campo, CampoControl, Modal, Seleccion } from '@/kit';
+import { Aviso } from '@/components/ecognia/Bloques';
 import { Casilla } from '@/components/ecognia/Chips';
 import { APOYO, CAMPOS } from '../clases';
 import { Columnas } from './Columnas';
@@ -49,7 +50,7 @@ export function ModalFormato({ base, onCerrar, onListo }: { base: FormatoBanco |
           <p className={APOYO}>Vista previa con dos empleados ficticios{fijo ? ' (cada «·» es un espacio)' : ''}:</p>
           <pre className="m-0 overflow-x-auto rounded-md bg-muted p-4 font-mono text-xs leading-relaxed">{vistaPrevia(f)}</pre>
         </div>
-        {err && <p className="ck-tag ck-tag--danger m-0 self-start" role="alert">{err}</p>}
+        {err && <Aviso tono="peligro">{err}</Aviso>}
       </form>
     </Modal>
   );

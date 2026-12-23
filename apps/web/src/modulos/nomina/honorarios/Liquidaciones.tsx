@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { NOMBRE_ESTADO_LIQ, anioConstancias, esMesConstancias, mesAnterior, nombreMesLiq, type DatosHonorarios, type EstadoLiquidacion } from '@ecovita/shared';
-import { Apilado, Boton, BotonIcono, CampoControl, Celda, CeldaAcciones, money, Tabla, toast, Vacio } from '@/kit';
+import { Apilado, Boton, BotonIcono, CampoControl, Celda, CeldaAcciones, money, Tabla, toast, Vacio, CeldaTitulo } from '@/kit';
 import { useConsulta } from '@/lib/consulta';
 
 import { APOYO, CAMPOS, TITULO } from '../clases';
@@ -10,14 +10,15 @@ import { DetalleLiq } from './DetalleLiq';
 import { ModalConstancias } from './ModalConstancias';
 import { calcularLiquidaciones, claveLiquidaciones, liquidaciones } from './api';
 import { Insignia } from '@/components/ecognia/Insignias';
+import type { Tono } from '@/components/ecognia/tonos';
 
 /**
  * Honorarios › Liquidaciones (hon-3a, L1–L7): una por médico y mes. «Calcular el mes» crea o rehace las que no están
  * aprobadas; antes de que termine el mes quedan en borrador. El detalle se abre debajo de la lista. hon-4a2: las
  * constancias anuales de retención, con aviso en enero.
  */
-export const TONO_LIQ: Record<EstadoLiquidacion, string> = {
-  borrador: 'ck-tag--info', calculada: 'ck-tag--warn', aprobada: 'ck-tag--ok', pagada: 'ck-tag--viol', anulada: 'ck-tag--danger',
+export const TONO_LIQ: Record<EstadoLiquidacion, Tono> = {
+  borrador: 'info', calculada: 'aviso', aprobada: 'ok', pagada: 'neutro', anulada: 'peligro',
 };
 const COLS = 'minmax(12rem, 1.8fr) minmax(8rem, 1fr) minmax(8rem, 1fr) minmax(8rem, 1fr) 6rem';
 
@@ -55,10 +56,10 @@ export function Liquidaciones({ d }: { d: DatosHonorarios }) {
             {r.filas.length ? <Tabla etiqueta={`Liquidaciones de ${nombreMesLiq(mes)}`} cols={COLS}
               cabeceras={['Médico', { texto: 'Bruto', num: true }, { texto: 'Retención', num: true }, { texto: 'Neto', num: true }]}>
               {r.filas.map((f) => <div key={f.id} role="row" className="ck-fila">
-                <div className="ck-fila__main ck-fila__t" role="cell"><b>{f.medico}</b><span className="mt-2 flex flex-wrap gap-2">
-                  <small className="text-muted-foreground">{f.numero}{f.ncf ? ` · ${f.ncf}` : ''}</small><span className={`ck-tag ${TONO_LIQ[f.estado]}`}>{NOMBRE_ESTADO_LIQ[f.estado]}</span>
+                <CeldaTitulo><b>{f.medico}</b><span className="mt-2 flex flex-wrap gap-2">
+                  <small className="text-muted-foreground">{f.numero}{f.ncf ? ` · ${f.ncf}` : ''}</small><Insignia tono={TONO_LIQ[f.estado]}>{NOMBRE_ESTADO_LIQ[f.estado]}</Insignia>
                   {f.objeciones > 0 && <Insignia tono="aviso">{f.objeciones} {f.objeciones === 1 ? 'objeción' : 'objeciones'}</Insignia>}
-                  {f.conforme && <Insignia tono="ok">Conforme</Insignia>}</span></div>
+                  {f.conforme && <Insignia tono="ok">Conforme</Insignia>}</span></CeldaTitulo>
                 <Celda etiqueta="Bruto" num><span className="tabular-nums">{money(f.bruto)}</span></Celda>
                 <Celda etiqueta="Retención" num><span className="tabular-nums">{f.retencion ? `−${money(f.retencion)}` : '—'}</span></Celda>
                 <Celda etiqueta="Neto" num><b className="tabular-nums">{money(f.neto)}</b></Celda>

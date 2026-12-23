@@ -1,5 +1,5 @@
 import { TIPOS_PRESTAMO, nombreDe, nombreQuincena } from '@ecovita/shared';
-import { Apilado, Celda, Icono, money, Tabla } from '@/kit';
+import { Apilado, Celda, Icono, money, Tabla, CeldaTitulo } from '@/kit';
 import { useConsulta } from '@/lib/consulta';
 import { claveNovedades, clavePrestamos, novedades, prestamos, type FiltrosNovedades, type FiltrosPrestamos } from '../api';
 import { APOYO, TITULO } from '../clases';
@@ -25,7 +25,7 @@ export function PrestamosNovedades({ empleado }: { empleado: number }) {
         <Tabla etiqueta="Préstamos del empleado" cols={COLS_P} cabeceras={['Tipo', { texto: 'Monto', num: true }, { texto: 'Saldo', num: true }, 'Estado']} acciones={false}>
           {lp.filas.map((p) => (
             <div key={p.id} role="row" className="ck-fila">
-              <div className="ck-fila__main ck-fila__t" role="cell"><b>{nombreDe(TIPOS_PRESTAMO, p.tipo)}</b><small>{p.proxima ? `Próxima: ${nombreQuincena(p.proxima)}` : p.motivo}</small></div>
+              <CeldaTitulo><b>{nombreDe(TIPOS_PRESTAMO, p.tipo)}</b><small>{p.proxima ? `Próxima: ${nombreQuincena(p.proxima)}` : p.motivo}</small></CeldaTitulo>
               <Celda etiqueta="Monto" num><span>{money(p.monto)}</span></Celda>
               <Celda etiqueta="Saldo" num><b>{money(p.saldo)}</b></Celda>
               <Celda etiqueta="Estado"><EstadoPre e={p.estado} /></Celda>
@@ -37,7 +37,7 @@ export function PrestamosNovedades({ empleado }: { empleado: number }) {
         <Tabla etiqueta="Novedades del empleado" cols={COLS_N} cabeceras={['Concepto', 'Quincena', { texto: 'Monto', num: true }, 'Estado']} acciones={false}>
           {ln.filas.map((n) => (
             <div key={n.id} role="row" className="ck-fila">
-              <div className="ck-fila__main ck-fila__t" role="cell"><b>{n.concepto}</b>{n.motivo && <small>{n.motivo}</small>}</div>
+              <CeldaTitulo><b>{n.concepto}</b>{n.motivo && <small>{n.motivo}</small>}</CeldaTitulo>
               <Celda etiqueta="Quincena">{nombreQuincena(n.desde)}{n.repeticion === 'fija' && <small>Cada quincena</small>}</Celda>
               <Celda etiqueta="Monto" num><span>{n.tipo === 'descuento' ? '−' : ''}{money(n.monto)}</span></Celda>
               <Celda etiqueta="Estado"><EstadoNov e={n.estado} /></Celda>

@@ -3,7 +3,8 @@ import {
   MODELOS_HONORARIO, NOMBRE_MODELO, quincenaAnterior, reglaDePrueba, simularHonorarios,
   type DatosHonorarios, type ModeloHonorario, type PruebaHonorario,
 } from '@ecovita/shared';
-import { Apilado, Boton, Campo, CampoControl, Celda, money, nf, Tabla, TarjetasCifra, toast, type Cifra, Vacio, Seleccion } from '@/kit';
+import { Apilado, Boton, Campo, CampoControl, Celda, money, nf, Tabla, TarjetasCifra, toast, type Cifra, Vacio, Seleccion, CeldaTitulo } from '@/kit';
+import { Aviso } from '@/components/ecognia/Bloques';
 import { useConsulta } from '@/lib/consulta';
 
 import { APOYO, CAMPOS, TITULO } from '../clases';
@@ -70,7 +71,7 @@ export function Simulador({ d }: { d: DatosHonorarios }) {
           {p.modelo !== 'fijo' && <CampoControl etiqueta="Porcentaje"><Campo claseEntrada="tabular-nums" inputMode="decimal" value={p.porcentaje} onChange={t('porcentaje')} placeholder="45" /></CampoControl>}
           {p.modelo !== 'porcentaje' && <CampoControl etiqueta="Monto fijo por estudio (RD$)"><Campo claseEntrada="tabular-nums" inputMode="decimal" value={p.fijo} onChange={t('fijo')} placeholder="300" /></CampoControl>}
         </div>
-        {errPrueba && <p className="ck-tag ck-tag--warn m-0 self-start whitespace-normal" role="status">{errPrueba}</p>}
+        {errPrueba && <Aviso tono="aviso">{errPrueba}</Aviso>}
         </div>
       </section>
       {error && !s ? <Vacio error icono="triangle-alert" titulo="No se pudo simular" detalle={String(error)} />
@@ -85,7 +86,7 @@ export function Simulador({ d }: { d: DatosHonorarios }) {
                 const x = f.prueba == null ? null : Math.round((f.prueba - f.actual) * 100) / 100;
                 return <div key={f.id} role="row" className="ck-fila">
                   <Celda etiqueta="Fecha"><span className="tabular-nums">{fechaCorta(f.fecha)}</span></Celda>
-                  <div className="ck-fila__main ck-fila__t" role="cell"><b>{f.servicio}</b>{f.base < 0 && <small className="block text-muted-foreground">Anulación</small>}</div>
+                  <CeldaTitulo><b>{f.servicio}</b>{f.base < 0 && <small className="block text-muted-foreground">Anulación</small>}</CeldaTitulo>
                   <Celda etiqueta="Base" num><span className="tabular-nums">{money(f.base)}</span></Celda>
                   <Celda etiqueta="Regla actual" num><span className="tabular-nums">{money(f.actual)}</span><small className="block text-muted-foreground">{f.motivo}</small></Celda>
                   <Celda etiqueta="Regla de prueba" num>{f.prueba == null ? '—' : <><span className="tabular-nums">{money(f.prueba)}</span>

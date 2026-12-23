@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { quincenaDe, sumarDias, type CierreAsistencia, type CierreFila } from '@ecovita/shared';
 import { Aviso } from '@/components/ecognia/Bloques';
-import { Apilado, Boton, Campo, CampoControl, Celda, confirmar, Icono, nf, Tabla, toast, Vacio, Seleccion } from '@/kit';
+import { Apilado, Boton, Campo, CampoControl, Celda, confirmar, Icono, nf, Tabla, toast, Vacio, Seleccion, CeldaTitulo, BarraHerramientas } from '@/kit';
 import { useConsulta } from '@/lib/consulta';
 import { cn } from '@/lib/utils';
 
@@ -23,11 +23,11 @@ function Fila({ f, tope }: { f: CierreFila; tope: number }) {
   const pendiente = f.incompletas.length > 0 || f.ajustes > 0 || f.sin_revisar > 0;
   return (
     <div role="row" className="ck-fila">
-      <div className="ck-fila__main ck-fila__t" role="cell"><b>{f.nombre}</b>
+      <CeldaTitulo><b>{f.nombre}</b>
         {pendiente && <small className="block text-destructive-texto">Falta revisar: {[f.incompletas.length && 'jornada sin terminar', f.ajustes && 'corrección', f.sin_revisar && 'marca sin internet'].filter(Boolean).join(', ')}</small>}
         {f.sin_salario && <small className="block text-aviso-texto">Sin salario registrado</small>}
         {f.tope && <small className={cn('block', f.tope === 'pasado' ? 'text-destructive-texto' : 'text-aviso-texto')}>{nf(f.trimestre_h)} de {nf(tope)} h extra del trimestre</small>}
-      </div>
+      </CeldaTitulo>
       <Celda etiqueta="Días trabajados"><span className="tabular-nums">{nf(f.trabajados)}</span></Celda>
       <Celda etiqueta="Tardanzas"><span className={cn('tabular-nums', f.tardanzas > 0 && 'text-aviso-texto')}>{f.tardanzas ? `${nf(f.tardanzas)} (${nf(f.tarde_min)} min)` : '—'}</span></Celda>
       <Celda etiqueta="Faltas"><span className={cn('tabular-nums', f.faltas > 0 && 'text-destructive-texto')}>{h(f.faltas)}</span></Celda>
@@ -91,10 +91,10 @@ export function Cierre() {
       {error && !d && <Aviso tono="peligro">{error}</Aviso>}
       {d && <Estado d={d} />}
       <section className="ck-card ck-lista" aria-label="Asistencia de la quincena">
-        <div className="ck-lista__tools flex-wrap"><h2 className={TITULO}><Icono n="calendar-check" /> Asistencia {d ? `del ${dm(d.desde)} al ${dm(d.hasta)}` : ''}</h2>
+        <BarraHerramientas clase="flex-wrap"><h2 className={TITULO}><Icono n="calendar-check" /> Asistencia {d ? `del ${dm(d.desde)} al ${dm(d.hasta)}` : ''}</h2>
           <p className={APOYO}>Las horas extra se cuentan por semana (lunes a domingo) y van al cierre que tiene el domingo.</p>
           {d && d.filas.length > 0 && <Boton variante="ghost" icono="file-spreadsheet" className="ml-auto max-sm:ml-0"
-            onClick={() => void exportarAsistencia(d.desde, d.hasta).catch((e: Error) => toast('error', e.message))}>Exportar a Excel</Boton>}</div>
+            onClick={() => void exportarAsistencia(d.desde, d.hasta).catch((e: Error) => toast('error', e.message))}>Exportar a Excel</Boton>}</BarraHerramientas>
         {!d ? <Vacio icono="clock" titulo="Cargando…" /> : d.filas.length
           ? <Tabla etiqueta="Asistencia de la quincena" cols={COLS} cabeceras={CABECERAS} acciones={false}>{d.filas.map((f) => <Fila key={f.empleado_id} f={f} tope={d.tope_trimestre} />)}</Tabla>
           : <Vacio icono="users-round" titulo="Nadie con turno en estas fechas" />}

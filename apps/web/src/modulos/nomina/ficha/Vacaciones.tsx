@@ -1,4 +1,5 @@
-import { Apilado, Celda, Icono, Tabla } from '@/kit';
+import { Apilado, Celda, Icono, Tabla, CeldaTitulo } from '@/kit';
+import { Insignia } from '@/components/ecognia/Insignias';
 import { useConsulta } from '@/lib/consulta';
 import { claveSaldoAus, saldoAus } from '../api';
 import { APOYO, TITULO } from '../clases';
@@ -21,17 +22,17 @@ export function Vacaciones({ empleado }: { empleado: number }) {
     <Apilado>
       <div className="flex flex-col gap-2">
         <h3 className={TITULO}><Icono n="plane" /> Vacaciones · {s.disponible} día(s) disponibles{s.pendientes ? ` · ${s.pendientes} por aprobar` : ''}</h3>
-        {s.avisos.map((t) => <span key={t} className="ck-tag ck-tag--warn self-start">{t}</span>)}
+        {s.avisos.map((t) => <Insignia key={t} tono="aviso" className="self-start">{t}</Insignia>)}
       </div>
       {s.periodos.length ? (
         <Tabla etiqueta="Períodos de vacaciones" cols={COLS_P} cabeceras={['Período', { texto: 'Derecho', num: true }, { texto: 'Tomados', num: true }, { texto: 'Quedan', num: true }, 'Estado']} acciones={false}>
           {s.periodos.map((p) => (
             <div key={p.numero} role="row" className="ck-fila">
-              <div className="ck-fila__main ck-fila__t" role="cell"><b>Período {p.numero}</b><small>Trabajado del {dia(p.trabajadoDesde)} al {dia(p.trabajadoHasta)}</small></div>
+              <CeldaTitulo><b>Período {p.numero}</b><small>Trabajado del {dia(p.trabajadoDesde)} al {dia(p.trabajadoHasta)}</small></CeldaTitulo>
               <Celda etiqueta="Derecho" num><span>{p.derecho}</span></Celda>
               <Celda etiqueta="Tomados" num><span>{p.tomados}</span></Celda>
               <Celda etiqueta="Quedan" num><b>{p.saldo}</b></Celda>
-              <Celda etiqueta="Estado"><span className={`ck-tag ${p.estado === 'vencido' ? 'ck-tag--warn' : p.estado === 'disponible' ? 'ck-tag--ok' : ''}`.trim()}>{ESTADO[p.estado]}</span>
+              <Celda etiqueta="Estado"><Insignia tono={p.estado === 'vencido' ? 'aviso' : p.estado === 'disponible' ? 'ok' : 'neutro'}>{ESTADO[p.estado]}</Insignia>
                 {p.estado !== 'ganandose' && <small>Vence el {dia(p.vence)}</small>}</Celda>
             </div>))}
         </Tabla>
@@ -41,7 +42,7 @@ export function Vacaciones({ empleado }: { empleado: number }) {
         <Tabla etiqueta="Ausencias del empleado" cols={COLS_H} cabeceras={['Tipo', 'Fechas', { texto: 'Días', num: true }, 'Estado']} acciones={false}>
           {s.historial.map((a) => (
             <div key={a.id} role="row" className="ck-fila">
-              <div className="ck-fila__main ck-fila__t" role="cell"><b>{nombreAus(a)}</b>{a.motivo && <small>{a.motivo}</small>}</div>
+              <CeldaTitulo><b>{nombreAus(a)}</b>{a.motivo && <small>{a.motivo}</small>}</CeldaTitulo>
               <Celda etiqueta="Fechas"><span>{rango(a)}</span></Celda>
               <Celda etiqueta="Días" num><span>{duracion(a)}</span></Celda>
               <Celda etiqueta="Estado"><EstadoAus e={a.estado} /></Celda>
