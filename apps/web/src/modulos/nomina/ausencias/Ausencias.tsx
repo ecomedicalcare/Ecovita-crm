@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { CON_SUBSIDIO, NOMBRE_AUSENCIA, TIPOS_AUSENCIA, nombreQuincena, type AusenciaFila } from '@ecovita/shared';
-import { abrirMenu, Apilado, Boton, BotonIcono, Celda, CeldaAcciones, confirmar, Filtro, Lista, Marca, money, nf, Paginacion, Tabla, Vacio, Seleccion, BarraLista, CeldaTitulo, Fila, Campo } from '@/kit';
+import { abrirMenu, Apilado, Boton, BotonIcono, Celda, CeldaAcciones, confirmar, Filtro, Lista, Marca, money, nf, Paginacion, Tabla, Vacio, Seleccion, BarraLista, CeldaTitulo, Fila, Campo, Codigo, ConteoElegidos } from '@/kit';
 import { useConsulta, useVista } from '@/lib/consulta';
 import { anularAusencia, ausencias, claveAusencias, cobroSubsidio, quitarAusencia, revisarAusencias, type FiltrosAusencias } from '../api';
 import { hacer, hoyRD } from '../novedades/comun';
@@ -51,7 +51,7 @@ export function Ausencias({ editar, aprobar }: { editar: boolean; aprobar: boole
           <Filtro etiqueta="Mes"><Campo type="month" claseEntrada="min-w-0 max-sm:w-full" value={f.mes} onChange={(x) => poner({ mes: x.target.value })} /></Filtro>
           <span className="flex-1" />
           {sel.length > 0 && <>
-            <span className="ck-bulk__count"><b>{nf(sel.length)}</b> elegida(s)</span>
+            <ConteoElegidos n={sel.length} />
             <Boton icono="x" onClick={() => void rechazar(sel)}>Rechazar</Boton>
             <Boton variante="primary" icono="check-check" onClick={() => void aprobarVarias(sel)}>Aprobar {nf(sel.length)}</Boton>
           </>}
@@ -80,7 +80,7 @@ export function Ausencias({ editar, aprobar }: { editar: boolean; aprobar: boole
                 <Fila key={a.id}>
                   {elegibles.length > 0 && (puedo ? <Marca marcada={sel.includes(a.id)} etiqueta={`Elegir la ausencia de ${a.empleado}`}
                     alternar={() => setSel((s) => (s.includes(a.id) ? s.filter((x) => x !== a.id) : [...s, a.id]))} /> : <span role="cell" />)}
-                  <CeldaTitulo><b>{a.empleado}</b><small><span className="ck-code">{a.codigo}</span>
+                  <CeldaTitulo><b>{a.empleado}</b><small><Codigo>{a.codigo}</Codigo>
                     {a.medico && ' · médico'}{a.registrado_por && (a.propia && !a.suya ? ' · la registraste tú' : ` · registró ${a.registrado_por}`)}</small></CeldaTitulo>
                   <Celda etiqueta="Tipo"><b>{nombreAus(a)}</b><small>{a.tipo === 'vacaciones' && a.quincena_pago ? `Se paga en la ${nombreQuincena(a.quincena_pago)}`
                     : sub ? `${a.con_goce ? 'El centro completa el salario' : 'El SFS cubre desde el 4.º día'}${a.subsidio_cobrado !== null ? ` · cobrado ${money(a.subsidio_cobrado)}` : a.subsidio_esperado ? ` · subsidio estimado ${money(a.subsidio_esperado)}` : ''}`

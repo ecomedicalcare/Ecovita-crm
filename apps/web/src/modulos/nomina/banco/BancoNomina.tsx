@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { BANCOS, NOMBRE_BANCO, formatoDe, type BancoNomina as Banco, type ConfigBancoNomina, type FormatoBanco } from '@ecovita/shared';
-import { Boton, Campo, CampoControl, Seleccion } from '@/kit';
+import { Boton, Campo, CampoControl, Seleccion, Tarjeta } from '@/kit';
 import { Aviso } from '@/components/ecognia/Bloques';
 import { useConsulta } from '@/lib/consulta';
 import { CLAVE_BANCO, guardarBanco, verBanco } from '../api';
@@ -29,7 +29,7 @@ export function BancoNomina() {
   const copiar = () => setEditar({ ...(c.banco === 'propio' && c.propio ? c.propio : d.fabrica[c.banco === 'propio' ? 'banreservas' : c.banco]),
     nombre: c.banco === 'propio' && c.propio ? c.propio.nombre : `${NOMBRE_BANCO[c.banco]} (ajustado)` });
   return (
-    <section className="ck-card ck-apilado p-6 max-sm:p-4" aria-labelledby="banco-nomina">
+    <Tarjeta apilada aria-labelledby="banco-nomina">
       <div className="flex min-w-0 flex-col gap-2">
         <h2 id="banco-nomina" className={TITULO}>Banco de la nómina</h2>
         <p className={APOYO}>El archivo para pagar por transferencia sale en el formato del banco que elija este centro.</p>
@@ -55,6 +55,6 @@ export function BancoNomina() {
         <Boton variante="primary" icono="check" ocupado={ocupado} disabled={propioSinHacer} onClick={() => void guardar()}>Guardar</Boton>
       </div>}
       <ModalFormato base={editar} onCerrar={() => setEditar(null)} onListo={(propio) => { setC({ ...c, banco: 'propio', propio }); setEditar(null); }} />
-    </section>
+    </Tarjeta>
   );
 }

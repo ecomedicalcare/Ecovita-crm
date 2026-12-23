@@ -1,6 +1,6 @@
 import { memo, useCallback } from 'react';
 import { NOMBRE_REP_HON, TIPOS_REP_HON, reporteHonSchema, type FiltroRepHon, type ReporteHonorarios, type TipoRepHon } from '@ecovita/shared';
-import { Apilado, Boton, Campo, CampoControl, Celda, Lista, money, nf, Tabla, toast, usePaleta, Vacio, Seleccion, CeldaTitulo, BarraHerramientas, Fila } from '@/kit';
+import { Apilado, Boton, Campo, CampoControl, Celda, Lista, money, nf, Tabla, toast, usePaleta, Vacio, Seleccion, CeldaTitulo, BarraHerramientas, Fila, CajaGrafica } from '@/kit';
 import { GraficaBarras } from '@/kit/graficas';
 import { useConsulta, useVista } from '@/lib/consulta';
 import { APOYO } from '../clases';
@@ -30,7 +30,7 @@ function PorMedico({ r }: { r: ReporteHonorarios }) {
       <Apilado clase="p-6 max-sm:p-4">
         <p className={APOYO}>{nf(t.liquidaciones)} liquidación(es). Bruto {money(t.bruto)}, retención {money(t.retencion)}, neto {money(t.neto)}; pagado {money(t.pagado)}
           {' '}y saldo {money(t.saldo)} (incluye lo calculado que falta aprobar).</p>
-        {r.medicos.length > 0 && <div className="ck-chartbox"><Barras r={r} color={pal.series[0]!} /></div>}
+        {r.medicos.length > 0 && <CajaGrafica><Barras r={r} color={pal.series[0]!} /></CajaGrafica>}
       </Apilado>
       <Tabla etiqueta="Honorarios por médico" acciones={false} cols={COLS_MED} cabeceras={['Médico', { texto: 'Liquidaciones', num: true }, { texto: 'Bruto', num: true },
         { texto: 'Retención', num: true }, { texto: 'Neto', num: true }, { texto: 'Pagado', num: true }, { texto: 'Saldo', num: true }]}>

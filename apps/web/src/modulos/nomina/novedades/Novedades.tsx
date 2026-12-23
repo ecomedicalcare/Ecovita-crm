@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { nombreQuincena, type NovedadFila } from '@ecovita/shared';
-import { abrirMenu, Boton, BotonIcono, Celda, CeldaAcciones, confirmar, Filtro, Lista, Marca, money, nf, Paginacion, Tabla, Vacio, Seleccion, BarraLista, CeldaTitulo, Fila } from '@/kit';
+import { abrirMenu, Boton, BotonIcono, Celda, CeldaAcciones, confirmar, Filtro, Lista, Marca, money, nf, Paginacion, Tabla, Vacio, Seleccion, BarraLista, CeldaTitulo, Fila, Codigo, ConteoElegidos } from '@/kit';
 import { useConsulta, useVista } from '@/lib/consulta';
 import { CLAVE_CONCEPTOS, claveNovedades, conceptos, novedades, quitarNovedad, revisarNovedades, type FiltrosNovedades } from '../api';
 import { EstadoNov, conMotivo, hacer, opcionesQuincena } from './comun';
@@ -41,7 +41,7 @@ export function Novedades({ editar, aprobar }: { editar: boolean; aprobar: boole
         <Filtro etiqueta="Concepto"><Seleccion valor={f.concepto} onCambiar={(v) => poner({ concepto: v })} className="sm:w-auto sm:min-w-40" opciones={[{ valor: "", etiqueta: "Todos" }, ...(cons ?? []).filter((c) => c.manual).map((c) => ({ valor: String(c.id), etiqueta: c.nombre }))]} /></Filtro>
         <span className="flex-1" />
         {sel.length > 0 && <>
-          <span className="ck-bulk__count"><b>{nf(sel.length)}</b> elegida(s)</span>
+          <ConteoElegidos n={sel.length} />
           <Boton icono="x" onClick={() => void revisar(sel, 'rechazar')}>Rechazar</Boton>
           <Boton variante="primary" icono="check-check" onClick={() => void revisar(sel, 'aprobar')}>Aprobar {nf(sel.length)}</Boton>
         </>}
@@ -62,7 +62,7 @@ export function Novedades({ editar, aprobar }: { editar: boolean; aprobar: boole
               <Fila key={n.id}>
                 {elegibles.length > 0 && (puedo ? <Marca marcada={sel.includes(n.id)} etiqueta={`Elegir la novedad de ${n.empleado}`}
                   alternar={() => setSel((a) => (a.includes(n.id) ? a.filter((x) => x !== n.id) : [...a, n.id]))} /> : <span role="cell" />)}
-                <CeldaTitulo><b>{n.empleado}</b><small><span className="ck-code">{n.codigo}</span>
+                <CeldaTitulo><b>{n.empleado}</b><small><Codigo>{n.codigo}</Codigo>
                   {n.registrado_por && (n.propia ? ' · la registraste tú' : ` · registró ${n.registrado_por}`)}</small></CeldaTitulo>
                 <Celda etiqueta="Concepto"><b>{n.concepto}</b><small>{n.tipo === 'ingreso' ? 'Ingreso' : 'Descuento'}
                   {n.cantidad !== null && n.tarifa !== null && ` · ${nf(n.cantidad, 2)} × ${money(n.tarifa)}`}{n.motivo && ` · ${n.motivo}`}</small></Celda>

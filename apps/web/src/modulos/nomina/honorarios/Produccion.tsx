@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react';
 import { produccionHonorarios, quincenaAnterior, type DatosHonorarios } from '@ecovita/shared';
-import { Apilado, Boton, BotonIcono, CampoControl, Celda, CeldaAcciones, money, nf, Tabla, toast, Vacio, CeldaTitulo, Fila, Campo } from '@/kit';
+import { Apilado, Boton, BotonIcono, CampoControl, Celda, CeldaAcciones, money, nf, Tabla, toast, Vacio, CeldaTitulo, Fila, Campo, Tarjeta } from '@/kit';
 import { useConsulta } from '@/lib/consulta';
 
 import { APOYO, CAMPOS, TITULO } from '../clases';
@@ -26,7 +26,7 @@ export function Produccion({ d }: { d: DatosHonorarios }) {
   const sel = r?.medicos.find((m) => m.medico_id === ver);
   return (
     <Apilado>
-      <section className="ck-card flex min-w-0 flex-col gap-6 p-6 max-sm:p-4" aria-labelledby="prod-titulo">
+      <Tarjeta aria-labelledby="prod-titulo">
         <div className="flex flex-col gap-2"><h2 id="prod-titulo" className={TITULO}>Período</h2>
           <p className={APOYO}>Lo que pagó el paciente cuenta el día que entró, sin ITBIS. Lo de la ARS cuenta el día que la ARS pagó, menos la glosa, y no se
           liquida si le factura el médico a esa ARS. Las reglas son las vigentes el día de cada cobro. El mínimo del mes y la retención entran al liquidar.</p></div>
@@ -35,7 +35,7 @@ export function Produccion({ d }: { d: DatosHonorarios }) {
           <CampoControl etiqueta="Hasta" ayuda="Hasta 3 meses por vez"><Campo type="date"  value={per.hasta} max={d.hoy}
             onChange={(e) => { setPer({ ...per, hasta: e.target.value }); setVer(0); }} /></CampoControl>
         </div>
-      </section>
+      </Tarjeta>
       {error && !p ? <Vacio error icono="triangle-alert" titulo="No se pudo calcular la producción" detalle={String(error)} />
         : !r ? <div className="eco-esqueleto" aria-busy="true"><i /><i /><i /></div>
         : <>

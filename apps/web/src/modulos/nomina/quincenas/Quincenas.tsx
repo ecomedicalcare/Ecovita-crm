@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { NOMBRE_ESTADO_PERIODO, nombreQuincena, titulo, type EstadoPeriodo } from '@ecovita/shared';
-import { AccionesCabecera, Boton, BotonIcono, Celda, CeldaAcciones, Icono, Lista, money, nf, Tabla, Vacio, BarraHerramientas, CeldaTitulo, Fila } from '@/kit';
+import { AccionesCabecera, Boton, BotonIcono, Celda, CeldaAcciones, Icono, Lista, money, nf, Tabla, Vacio, BarraHerramientas, CeldaTitulo, Fila, BotonNombre } from '@/kit';
 import { useConsulta, useVista } from '@/lib/consulta';
 import { confirmarRecalculo } from './confirmarRecalculo';
 import { CLAVE_QUINCENAS, calcularEspecial, calcularQuincena, quincenas } from '../api';
@@ -63,7 +63,7 @@ export function Quincenas({ editar, aprobar }: { editar: boolean; aprobar: boole
             { texto: 'Descuentos', num: true }, { texto: 'Neto', num: true }, { texto: 'Costo clínica', num: true }]}>
           {l.filas.map((p) => (
             <Fila key={p.id}>
-              <CeldaTitulo><button type="button" className="ck-link text-left font-semibold" onClick={() => abrir(p.id)}>{titulo(p.nombre)}</button>
+              <CeldaTitulo><BotonNombre onClick={() => abrir(p.id)}>{titulo(p.nombre)}</BotonNombre>
                 <small>{p.aprobadoPor ? `Aprobó ${p.aprobadoPor}` : p.calculadoPor ? `Calculó ${p.calculadoPor}` : ''}{p.bloqueos ? ` · ${nf(p.bloqueos)} aviso(s) por resolver` : ''}</small></CeldaTitulo>
               <Celda etiqueta="Estado"><EstadoPeriodoTag e={p.estado} /></Celda>
               <Celda etiqueta="Empleados" num><span>{nf(p.empleados)}</span></Celda>

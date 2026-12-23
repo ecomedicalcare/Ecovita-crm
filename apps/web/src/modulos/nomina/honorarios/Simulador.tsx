@@ -3,7 +3,7 @@ import {
   MODELOS_HONORARIO, NOMBRE_MODELO, quincenaAnterior, reglaDePrueba, simularHonorarios,
   type DatosHonorarios, type ModeloHonorario, type PruebaHonorario,
 } from '@ecovita/shared';
-import { Apilado, Boton, Campo, CampoControl, Celda, money, nf, Tabla, TarjetasCifra, toast, type Cifra, Vacio, Seleccion, CeldaTitulo, Fila } from '@/kit';
+import { Apilado, Boton, Campo, CampoControl, Celda, money, nf, Tabla, TarjetasCifra, toast, type Cifra, Vacio, Seleccion, CeldaTitulo, Fila, Tarjeta } from '@/kit';
 import { Aviso } from '@/components/ecognia/Bloques';
 import { useConsulta } from '@/lib/consulta';
 
@@ -49,7 +49,7 @@ export function Simulador({ d }: { d: DatosHonorarios }) {
   ] : [];
   return (
     <Apilado>
-      <section className="ck-card flex min-w-0 flex-col gap-6 p-6 max-sm:p-4" aria-labelledby="sim-titulo">
+      <Tarjeta aria-labelledby="sim-titulo">
         <div className="flex flex-col gap-2">
         <div className="flex flex-col gap-2"><h2 id="sim-titulo" className={TITULO}>Qué simular</h2>
           <p className={APOYO}>No guarda nada. Usa lo cobrado sin ITBIS en el período (lo del paciente y lo que ya pagó la ARS, menos
@@ -73,7 +73,7 @@ export function Simulador({ d }: { d: DatosHonorarios }) {
         </div>
         {errPrueba && <Aviso tono="aviso">{errPrueba}</Aviso>}
         </div>
-      </section>
+      </Tarjeta>
       {error && !s ? <Vacio error icono="triangle-alert" titulo="No se pudo simular" detalle={String(error)} />
         : !r ? <div className="eco-esqueleto" aria-busy="true"><i /><i /><i /></div>
         : <>

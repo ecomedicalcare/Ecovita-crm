@@ -1,5 +1,5 @@
 import type { NovedadTss } from '@ecovita/shared';
-import { BotonIcono, Celda, CeldaAcciones, confirmar, Lista, money, Tabla, Vacio, BarraHerramientas, CeldaTitulo, Fila } from '@/kit';
+import { BotonIcono, Celda, CeldaAcciones, confirmar, Lista, money, Tabla, Vacio, BarraHerramientas, CeldaTitulo, Fila, Codigo } from '@/kit';
 import { excluirNovedadTss } from '../api';
 import { APOYO } from '../clases';
 import { hacer } from '../novedades/comun';
@@ -36,7 +36,7 @@ export function NovedadesTss({ mes, novedades, editar }: { mes: string; novedade
               <CeldaTitulo><b>{TIPO[n.tipo]}</b>
                 {n.excluida && <Insignia tono="aviso" className="m-0 self-start whitespace-normal">Quitada: {n.excluida.motivo}</Insignia>}</CeldaTitulo>
               <Celda etiqueta="Fecha"><span className="tabular-nums">{dma(n.fecha)}</span></Celda>
-              <Celda etiqueta="Empleado"><span>{n.empleado} <small className="ck-code">{n.documento}</small></span></Celda>
+              <Celda etiqueta="Empleado"><span>{n.empleado} <Codigo>{n.documento}</Codigo></span></Celda>
               <Celda etiqueta="Salario" num><span>{money(n.salario)}</span></Celda>
               {editar && <CeldaAcciones>
                 {n.excluida

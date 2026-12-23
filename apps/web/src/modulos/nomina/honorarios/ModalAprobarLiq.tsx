@@ -1,3 +1,4 @@
+import { Casilla } from '@/components/ecognia/Chips';
 import { useEffect, useState } from 'react';
 import { errorNcfMedico, type DetalleLiqHonorario } from '@ecovita/shared';
 import { Boton, Campo, CampoControl, Modal, money, toast, Apilado } from '@/kit';
@@ -46,8 +47,7 @@ export function ModalAprobarLiq({ l, onCerrar }: { l: DetalleLiqHonorario | null
           : 'El médico no emite comprobante: la clínica genera un B11 (proveedor informal) con su cédula, de la secuencia de Fiscal › NCF.'}</p>}
         <p className={APOYO}>Al aprobar se registra la compra del médico en Compras, con su asiento (gasto de honorarios contra proveedores e ISR retenido).
           Después ya no se puede corregir: se paga o se anula.</p>
-        {emite && err?.includes('ya está en la compra') && <label className="flex items-center gap-2 text-sm pointer-coarse:min-h-12">
-          <input type="checkbox" className="ck-check" checked={dup} onChange={(x) => setDup(x.target.checked)} /> Aprobar aunque se repita</label>}
+        {emite && err?.includes('ya está en la compra') && <Casilla etiqueta="Aprobar aunque se repita" checked={dup} onCheckedChange={(v) => setDup(v === true)} />}
         {err && <Aviso tono="peligro">{err}</Aviso>}
       </Apilado>
     </Modal>

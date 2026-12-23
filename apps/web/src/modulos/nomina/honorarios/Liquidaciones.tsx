@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { NOMBRE_ESTADO_LIQ, anioConstancias, esMesConstancias, mesAnterior, nombreMesLiq, type DatosHonorarios, type EstadoLiquidacion } from '@ecovita/shared';
-import { Apilado, Boton, BotonIcono, CampoControl, Celda, CeldaAcciones, money, Tabla, toast, Vacio, CeldaTitulo, Fila, Campo } from '@/kit';
+import { Apilado, Boton, BotonIcono, CampoControl, Celda, CeldaAcciones, money, Tabla, toast, Vacio, CeldaTitulo, Fila, Campo, Tarjeta } from '@/kit';
 import { useConsulta } from '@/lib/consulta';
 
 import { APOYO, CAMPOS, TITULO } from '../clases';
@@ -37,7 +37,7 @@ export function Liquidaciones({ d }: { d: DatosHonorarios }) {
   };
   return (
     <Apilado>
-      <section className="ck-card flex min-w-0 flex-col gap-6 p-6 max-sm:p-4" aria-labelledby="liq-titulo">
+      <Tarjeta aria-labelledby="liq-titulo">
         <div className="flex flex-col gap-2"><h2 id="liq-titulo" className={TITULO}>Mes</h2>
           <p className={APOYO}>Cada médico tiene una liquidación por mes. Lo que llega tarde a un mes ya liquidado entra como ajuste en la siguiente. La aprueba
             otra persona; al aprobarla se crea la compra del médico y se paga desde aquí.</p></div>
@@ -46,7 +46,7 @@ export function Liquidaciones({ d }: { d: DatosHonorarios }) {
           <CampoControl etiqueta="Mes"><Campo type="month"  value={mes} max={d.hoy.slice(0, 7)} onChange={(e) => { setMes(e.target.value); setVer(0); }} /></CampoControl>
         </div>
         <div className="flex flex-wrap gap-2"><Boton icono="file-badge" onClick={() => setConstancias(true)}>Constancias de retención</Boton></div>
-      </section>
+      </Tarjeta>
       <ModalConstancias abierto={constancias} anioInicial={anioConstancias(d.hoy)} onCerrar={() => setConstancias(false)} />
       {error && !r ? <Vacio error icono="triangle-alert" titulo="No se pudieron cargar las liquidaciones" detalle={String(error)} />
         : !r ? <div className="eco-esqueleto" aria-busy="true"><i /><i /><i /></div>
