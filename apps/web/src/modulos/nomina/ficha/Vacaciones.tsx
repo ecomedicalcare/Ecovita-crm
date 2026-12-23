@@ -1,4 +1,4 @@
-import { Apilado, Celda, Icono, Tabla, CeldaTitulo } from '@/kit';
+import { Apilado, Celda, Icono, Tabla, CeldaTitulo, Fila } from '@/kit';
 import { Insignia } from '@/components/ecognia/Insignias';
 import { useConsulta } from '@/lib/consulta';
 import { claveSaldoAus, saldoAus } from '../api';
@@ -27,26 +27,26 @@ export function Vacaciones({ empleado }: { empleado: number }) {
       {s.periodos.length ? (
         <Tabla etiqueta="Períodos de vacaciones" cols={COLS_P} cabeceras={['Período', { texto: 'Derecho', num: true }, { texto: 'Tomados', num: true }, { texto: 'Quedan', num: true }, 'Estado']} acciones={false}>
           {s.periodos.map((p) => (
-            <div key={p.numero} role="row" className="ck-fila">
+            <Fila key={p.numero}>
               <CeldaTitulo><b>Período {p.numero}</b><small>Trabajado del {dia(p.trabajadoDesde)} al {dia(p.trabajadoHasta)}</small></CeldaTitulo>
               <Celda etiqueta="Derecho" num><span>{p.derecho}</span></Celda>
               <Celda etiqueta="Tomados" num><span>{p.tomados}</span></Celda>
               <Celda etiqueta="Quedan" num><b>{p.saldo}</b></Celda>
               <Celda etiqueta="Estado"><Insignia tono={p.estado === 'vencido' ? 'aviso' : p.estado === 'disponible' ? 'ok' : 'neutro'}>{ESTADO[p.estado]}</Insignia>
                 {p.estado !== 'ganandose' && <small>Vence el {dia(p.vence)}</small>}</Celda>
-            </div>))}
+            </Fila>))}
         </Tabla>
       ) : <p className={APOYO}>Todavía no tiene días de vacaciones: entró el {dia(s.ingreso)} y el primer proporcional llega a los 5 meses.</p>}
       <h3 className={TITULO}><Icono n="calendar-clock" /> Ausencias</h3>
       {s.historial.length ? (
         <Tabla etiqueta="Ausencias del empleado" cols={COLS_H} cabeceras={['Tipo', 'Fechas', { texto: 'Días', num: true }, 'Estado']} acciones={false}>
           {s.historial.map((a) => (
-            <div key={a.id} role="row" className="ck-fila">
+            <Fila key={a.id}>
               <CeldaTitulo><b>{nombreAus(a)}</b>{a.motivo && <small>{a.motivo}</small>}</CeldaTitulo>
               <Celda etiqueta="Fechas"><span>{rango(a)}</span></Celda>
               <Celda etiqueta="Días" num><span>{duracion(a)}</span></Celda>
               <Celda etiqueta="Estado"><EstadoAus e={a.estado} /></Celda>
-            </div>))}
+            </Fila>))}
         </Tabla>
       ) : <p className={APOYO}>No tiene vacaciones, licencias ni permisos registrados.</p>}
     </Apilado>

@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { Boton, Campo, CampoControl, Modal, money } from '@/kit';
+import { Boton, Campo, CampoControl, Modal, money, Apilado } from '@/kit';
 import { Aviso } from '@/components/ecognia/Bloques';
 import { useConsulta } from '@/lib/consulta';
 import { calcularEspecial, claveUtilidad, utilidad } from '../api';
@@ -37,7 +37,7 @@ export function ModalBonificacion({ anio, abierto, actual, onCerrar, onListo }: 
     <Modal abierto={abierto} onCerrar={onCerrar} icono="gift" titulo={`Bonificación ${anio}`}
       subtitulo={monto ? `10 % a repartir: ${money(monto * 0.1)}` : 'Participación en los beneficios (CT art. 223)'}
       pie={<><Boton onClick={onCerrar}>Cancelar</Boton><Boton variante="primary" icono="calculator" ocupado={ocupado} onClick={() => void guardar()}>Calcular</Boton></>}>
-      <form className="ck-apilado" noValidate onSubmit={(x) => { x.preventDefault(); void guardar(); }}>
+      <Apilado como="form" noValidate onSubmit={(x) => { x.preventDefault(); void guardar(); }}>
         <p className={APOYO}>{contable === null ? `Contabilidad no tiene asientos de ${anio}: escribe la utilidad que da el contador.`
           : `Utilidad neta de ${anio} según Contabilidad: ${money(contable)}. Déjala vacía para usarla.`}</p>
         <div className={CAMPOS}>
@@ -54,7 +54,7 @@ export function ModalBonificacion({ anio, abierto, actual, onCerrar, onListo }: 
         </div>
         <p className={APOYO}>Se reparte en proporción al salario y a los días trabajados. Nadie pasa de 45 días de salario (60 con 3 años o más) y lo que sobra no se reparte. Paga ISR y el 0,5 % del INFOTEP; no cotiza a la TSS.</p>
         {err && <Aviso tono="peligro">{err}</Aviso>}
-      </form>
+      </Apilado>
     </Modal>
   );
 }

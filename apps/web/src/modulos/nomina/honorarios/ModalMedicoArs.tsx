@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { NOMBRE_QUIEN, medicoArsSchema, type QuienFactura } from '@ecovita/shared';
-import { Alternar, Boton, Campo, CampoControl, confirmar, Modal, toast, Seleccion } from '@/kit';
+import { Alternar, Boton, Campo, CampoControl, confirmar, Modal, toast, Seleccion, Apilado } from '@/kit';
 
 import { APOYO, CAMPOS } from '../clases';
 import { guardarMedicoArs, quitarMedicoArs } from './api';
@@ -39,7 +39,7 @@ export function ModalMedicoArs({ abierta, medicos, ars, onCerrar }: {
     <Modal abierto onCerrar={onCerrar} icono="landmark" titulo={abierta.existe ? `${nombreArs} · ${nombreMed}` : 'Anotar una ARS'}
       pie={<>{abierta.existe && <Boton variante="danger-ghost" icono="trash-2" className="mr-auto" disabled={ocupado} onClick={() => void quitar()}>Quitar</Boton>}
         <Boton onClick={onCerrar}>Cancelar</Boton><Boton variante="primary" icono="save" ocupado={ocupado} onClick={() => void guardar()}>Guardar</Boton></>}>
-      <form className="ck-apilado" noValidate onSubmit={(e) => { e.preventDefault(); void guardar(); }}>
+      <Apilado como="form" noValidate onSubmit={(e) => { e.preventDefault(); void guardar(); }}>
         <p className={APOYO}>Quien tiene el contrato con la ARS es quien le factura. Si le factura el médico, la parte de la ARS no se le liquida: se la paga la ARS a él.</p>
         {!abierta.existe && <div className={CAMPOS}>
           {abierta.medico_id == null && <CampoControl etiqueta="Médico *"><Seleccion valor={f.medico} onCambiar={(v) => setF({ ...f, medico: v })} opciones={[{ valor: "", etiqueta: "Elige el médico" }, ...medicos.map((m) => ({ valor: String(m.id), etiqueta: m.nombre }))]} /></CampoControl>}
@@ -50,7 +50,7 @@ export function ModalMedicoArs({ abierta, medicos, ars, onCerrar }: {
             <Campo maxLength={30} autoComplete="off" value={f.codigo} onChange={(e) => setF({ ...f, codigo: e.target.value })} /></CampoControl>
           <CampoControl etiqueta="Quién le factura"><Alternar etiqueta="Quién le factura a esta ARS" opciones={OPCIONES} valor={f.factura} onCambiar={(v) => setF({ ...f, factura: v as QuienFactura })} /></CampoControl>
         </div>
-      </form>
+      </Apilado>
     </Modal>
   );
 }

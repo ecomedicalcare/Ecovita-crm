@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import type { EmpleadoNomFila } from '@ecovita/shared';
-import { Boton, Campo, CampoControl, Modal, toast } from '@/kit';
+import { Boton, Campo, CampoControl, Modal, toast, Apilado } from '@/kit';
 import { Aviso } from '@/components/ecognia/Bloques';
 import { darBaja } from './api';
 import { APOYO, CAMPOS } from './clases';
@@ -24,7 +24,7 @@ export function ModalBaja({ e, onCerrar }: { e: EmpleadoNomFila | null; onCerrar
     <Modal abierto={!!e} onCerrar={onCerrar} icono="user-x" titulo={e ? `Dar de baja a ${e.nombre}` : 'Dar de baja'} subtitulo="Queda su historial; se puede reingresar."
       pie={<><Boton onClick={onCerrar}>Cancelar</Boton>
         <Boton variante="danger" icono="user-x" ocupado={ocupado} onClick={() => void guardar()}>Dar de baja</Boton></>}>
-      <form className="ck-apilado" noValidate onSubmit={(x) => { x.preventDefault(); void guardar(); }}>
+      <Apilado como="form" noValidate onSubmit={(x) => { x.preventDefault(); void guardar(); }}>
         <div className={CAMPOS}>
           <CampoControl etiqueta="Fecha de salida *"><Campo type="date" value={f.salida} onChange={(x) => setF({ ...f, salida: x.target.value })} /></CampoControl>
           <CampoControl etiqueta="Motivo *"><Campo maxLength={300} placeholder="Renuncia, desahucio, fin de contrato…" value={f.motivo}
@@ -32,7 +32,7 @@ export function ModalBaja({ e, onCerrar }: { e: EmpleadoNomFila | null; onCerrar
         </div>
         {err && <Aviso tono="peligro">Escribe el motivo de la salida (al menos 3 letras).</Aviso>}
         <p className={APOYO}>El cálculo de prestaciones y la liquidación llegarán con la fase de salidas (nom-8).</p>
-      </form>
+      </Apilado>
     </Modal>
   );
 }

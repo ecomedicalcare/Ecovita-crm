@@ -1,4 +1,4 @@
-import type { ReactNode } from 'react';
+import type { ComponentProps, ReactNode } from 'react';
 import { cn } from '@/lib/utils';
 import { Icono } from './Icono';
 
@@ -24,6 +24,11 @@ export function CabeceraPagina({ icono, titulo, sub, acciones }: { icono: string
 }
 
 /** Grupo de secciones apiladas con 24 px entre ellas (ESP-3). */
-export function Apilado({ clase, children }: { clase?: string; children: ReactNode }) {
-  return <div className={cn('ck-apilado', clase)}>{children}</div>;
+export function Apilado({ clase, como = 'div', children, ...resto }: { clase?: string; como?: 'div' | 'form' | 'section'; children: ReactNode }
+  & Omit<ComponentProps<'form'>, 'className' | 'children' | 'ref'>) {
+  // Un formulario también apila sus grupos con el mismo aire (como="form" lleva onSubmit y noValidate)
+  const p = { className: cn('ck-apilado', clase), children };
+  if (como === 'form') return <form {...resto} {...p} />;
+  const r = resto as ComponentProps<'div'>;
+  return como === 'section' ? <section {...(r as ComponentProps<'section'>)} {...p} /> : <div {...r} {...p} />;
 }

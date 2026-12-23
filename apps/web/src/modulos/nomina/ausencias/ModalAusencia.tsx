@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { CON_SUBSIDIO, DIAS_LICENCIA, NOMBRE_AUSENCIA, TIPOS_AUSENCIA, ausenciaSchema, sumarDiasF, type AusenciaFila, type TipoAusencia } from '@ecovita/shared';
-import { Alternar, Boton, Campo, CampoControl, Modal, Seleccion } from '@/kit';
+import { Alternar, Boton, Campo, CampoControl, Modal, Seleccion, Apilado } from '@/kit';
 import { Insignia } from '@/components/ecognia/Insignias';
 import { Aviso } from '@/components/ecognia/Bloques';
 import { Casilla } from '@/components/ecognia/Chips';
@@ -65,16 +65,16 @@ export function ModalAusencia({ a, onCerrar }: { a: AusenciaFila | 'nueva' | nul
     <Modal abierto={!!a} onCerrar={onCerrar} tamano="lg" icono="plane" titulo={editando ? 'Editar ausencia' : 'Nueva ausencia'}
       subtitulo="Queda por aprobar: la aprueba otra persona."
       pie={<><Boton onClick={onCerrar}>Cancelar</Boton><Boton variante="primary" icono="save" ocupado={ocupado} onClick={() => void guardar()}>Guardar</Boton></>}>
-      <form className="ck-apilado" noValidate onSubmit={(x) => { x.preventDefault(); void guardar(); }}>
+      <Apilado como="form" noValidate onSubmit={(x) => { x.preventDefault(); void guardar(); }}>
         <div className={CAMPOS}>
           <CampoControl etiqueta="Empleado *" ancho><ElegirEmpleado nombre={f.empleado?.nombre ?? ''} fijo={editando} sinPropio elegir={(e) => pon({ empleado: e })} /></CampoControl>
           <CampoControl etiqueta="Tipo *"><Seleccion valor={f.tipo} onCambiar={(v) => cambiarTipo(v as TipoAusencia)} opciones={[...TIPOS_AUSENCIA.map((t) => ({ valor: String(t), etiqueta: NOMBRE_AUSENCIA[t] }))]} /></CampoControl>
           {f.tipo === 'permiso' && <CampoControl etiqueta="Se pide"><Alternar etiqueta="Por días o por horas" valor={f.porHoras ? 'horas' : 'dias'}
             onCambiar={(v) => pon({ porHoras: v === 'horas', hasta: f.desde })} opciones={[{ valor: 'dias', etiqueta: 'Por días' }, { valor: 'horas', etiqueta: 'Por horas' }]} /></CampoControl>}
-          <CampoControl etiqueta={horas ? 'Día *' : 'Desde *'}><input type="date" className="ck-input" value={f.desde}
+          <CampoControl etiqueta={horas ? 'Día *' : 'Desde *'}><Campo type="date"  value={f.desde}
             onChange={(x) => { const d = x.target.value; pon({ desde: d, hasta: sugerirHasta(f.tipo, d) ?? (f.hasta < d || horas ? d : f.hasta) }); }} /></CampoControl>
-          {horas ? <CampoControl etiqueta="Horas *"><input type="number" inputMode="decimal" min={0.5} max={12} step={0.5} className="ck-input tabular-nums" value={f.horas} onChange={(x) => pon({ horas: x.target.value })} /></CampoControl>
-            : <CampoControl etiqueta="Hasta *" ayuda={dias !== null ? `${dias} día(s) laborable(s)` : undefined}><input type="date" className="ck-input" min={f.desde} value={f.hasta} onChange={(x) => pon({ hasta: x.target.value })} /></CampoControl>}
+          {horas ? <CampoControl etiqueta="Horas *"><Campo type="number" inputMode="decimal" min={0.5} max={12} step={0.5} claseEntrada="tabular-nums" value={f.horas} onChange={(x) => pon({ horas: x.target.value })} /></CampoControl>
+            : <CampoControl etiqueta="Hasta *" ayuda={dias !== null ? `${dias} día(s) laborable(s)` : undefined}><Campo type="date"  min={f.desde} value={f.hasta} onChange={(x) => pon({ hasta: x.target.value })} /></CampoControl>}
           {f.tipo === 'permiso' && <CampoControl etiqueta="Sueldo"><Alternar etiqueta="Con o sin goce de sueldo" valor={f.con_goce ? 'con' : 'sin'}
             onCambiar={(v) => pon({ con_goce: v === 'con' })} opciones={[{ valor: 'con', etiqueta: 'Con goce' }, { valor: 'sin', etiqueta: 'Sin goce' }]} /></CampoControl>}
           <CampoControl etiqueta="Motivo" ancho><Campo maxLength={300} placeholder="Viaje familiar, cita médica, certificado del médico…" value={f.motivo} onChange={(x) => pon({ motivo: x.target.value })} /></CampoControl>
@@ -98,7 +98,7 @@ export function ModalAusencia({ a, onCerrar }: { a: AusenciaFila | 'nueva' | nul
           </div>
         )}
         {err && <Aviso tono="peligro">{err}</Aviso>}
-      </form>
+      </Apilado>
     </Modal>
   );
 }

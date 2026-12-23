@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { TIPOS_PRESTAMO, nombreDe, nombreQuincena } from '@ecovita/shared';
-import { Boton, BotonIcono, Celda, CeldaAcciones, Filtro, Lista, money, nf, Paginacion, Tabla, Vacio, Seleccion, BarraLista, CeldaTitulo } from '@/kit';
+import { Boton, BotonIcono, Celda, CeldaAcciones, Filtro, Lista, money, nf, Paginacion, Tabla, Vacio, Seleccion, BarraLista, CeldaTitulo, Fila } from '@/kit';
 import { useConsulta, useVista } from '@/lib/consulta';
 import { clavePrestamos, prestamos, type FiltrosPrestamos } from '../api';
 import { EstadoPre } from '../novedades/comun';
@@ -38,7 +38,7 @@ export function Prestamos({ permisos }: { permisos: Permisos }) {
             paginacion={l.total > l.porPagina ? <Paginacion pagina={f.p} paginas={Math.ceil(l.total / l.porPagina)} total={l.total} desde={(f.p - 1) * l.porPagina + 1}
               hasta={Math.min(f.p * l.porPagina, l.total)} onIr={(p) => setF((a) => ({ ...a, p }))} /> : undefined}>
           {l.filas.map((p) => (
-            <div key={p.id} role="row" className="ck-fila">
+            <Fila key={p.id}>
               <CeldaTitulo><button type="button" className="ck-link text-left font-semibold" onClick={() => setAbierto(p.id)}>{p.empleado}</button>
                 <small><span className="ck-code">{p.codigo}</span>{p.motivo && ` · ${p.motivo}`}</small></CeldaTitulo>
               <Celda etiqueta="Tipo"><b>{nombreDe(TIPOS_PRESTAMO, p.tipo)}</b><small>{p.tipo === 'avance' ? 'Una quincena' : `${nf(p.cobradas)} de ${nf(p.cuotas)} cuotas`}</small></Celda>
@@ -47,7 +47,7 @@ export function Prestamos({ permisos }: { permisos: Permisos }) {
               <Celda etiqueta="Próxima cuota">{p.proxima ? <><b className="tabular-nums">{money(p.cuota)}</b><small>{nombreQuincena(p.proxima)}</small></> : <span className="text-muted-foreground">Ninguna</span>}</Celda>
               <Celda etiqueta="Estado"><EstadoPre e={p.estado} /></Celda>
               <CeldaAcciones><BotonIcono icono="panel-right" etiqueta={`Abrir el préstamo de ${p.empleado}`} onClick={() => setAbierto(p.id)} /></CeldaAcciones>
-            </div>))}
+            </Fila>))}
         </Tabla>}
       {permisos.editar && <ModalPrestamo abierto={nuevo} onCerrar={() => setNuevo(false)} />}
       <PanelPrestamo id={abierto} permisos={permisos} onCerrar={() => setAbierto(null)} />

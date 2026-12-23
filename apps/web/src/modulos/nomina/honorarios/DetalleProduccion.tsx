@@ -1,5 +1,5 @@
 import type { ProduccionMedico } from '@ecovita/shared';
-import { Boton, Celda, Tabla, money, CeldaTitulo } from '@/kit';
+import { Boton, Celda, Tabla, money, CeldaTitulo, Fila } from '@/kit';
 import { Bloque } from '../ponche/Horarios';
 import { fechaCorta } from './ReglasTabla';
 
@@ -12,7 +12,7 @@ export function DetalleProduccion({ m, onExportar }: { m: ProduccionMedico; onEx
       accion={<Boton tamano="sm" icono="file-spreadsheet" onClick={onExportar}>Exportar su detalle</Boton>}>
       <Tabla etiqueta={`Detalle de ${m.nombre}`} cols={COLS} acciones={false}
         cabeceras={['Fecha', 'Servicio', 'Pagó', { texto: 'Base', num: true }, { texto: 'Insumos', num: true }, 'Regla', { texto: 'Honorario', num: true }]}>
-        {m.filas.map((f) => <div key={f.id} role="row" className="ck-fila">
+        {m.filas.map((f) => <Fila key={f.id}>
           <Celda etiqueta="Fecha"><span className="tabular-nums">{fechaCorta(f.fecha)}</span></Celda>
           <CeldaTitulo><b>{f.servicio}</b>{(f.base < 0 || f.liquidada) && <small className="block text-muted-foreground">
             {[f.base < 0 && 'Anulación', f.liquidada && `En la liquidación ${f.liquidada}`].filter(Boolean).join(' · ')}</small>}</CeldaTitulo>
@@ -21,7 +21,7 @@ export function DetalleProduccion({ m, onExportar }: { m: ProduccionMedico; onEx
           <Celda etiqueta="Insumos" num><span className="tabular-nums">{f.descontado ? `−${money(f.descontado)}` : '—'}</span></Celda>
           <Celda etiqueta="Regla"><span className={f.excluida ? 'text-muted-foreground' : undefined}>{f.motivo}</span></Celda>
           <Celda etiqueta="Honorario" num><b className="tabular-nums">{money(f.actual)}</b></Celda>
-        </div>)}
+        </Fila>)}
       </Tabla>
     </Bloque>
   );

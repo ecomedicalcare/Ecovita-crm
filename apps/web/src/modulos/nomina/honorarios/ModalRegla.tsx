@@ -3,7 +3,7 @@ import {
   ALCANCES_HONORARIO, MODELOS_HONORARIO, NOMBRE_ALCANCE, NOMBRE_MODELO, NOMBRE_ROL, ROLES_HONORARIO, reglaHonorarioSchema,
   type AlcanceHonorario, type DatosHonorarios, type ModeloHonorario, type ReglaHonorarioFila, type RolHonorario,
 } from '@ecovita/shared';
-import { Boton, Campo, CampoControl, Modal, toast, Seleccion } from '@/kit';
+import { Boton, Campo, CampoControl, Modal, toast, Seleccion, Apilado } from '@/kit';
 import { Casilla } from '@/components/ecognia/Chips';
 
 import { APOYO, CAMPOS } from '../clases';
@@ -42,7 +42,7 @@ export function ModalRegla({ abierta, d, onCerrar }: { abierta: ReglaAbierta | n
   return (
     <Modal abierto onCerrar={onCerrar} icono="percent" tamano="lg" titulo={regla ? `Editar regla ${de}` : medico ? `Excepción para ${medico.nombre}` : 'Nueva regla de la clínica'}
       pie={<><Boton onClick={onCerrar}>Cancelar</Boton><Boton variante="primary" icono="save" ocupado={ocupado} onClick={() => void guardar()}>Guardar</Boton></>}>
-      <form className="ck-apilado" noValidate onSubmit={(e) => { e.preventDefault(); void guardar(); }}>
+      <Apilado como="form" noValidate onSubmit={(e) => { e.preventDefault(); void guardar(); }}>
         <p className={APOYO}>{medico ? 'Gana sobre la tabla de la clínica para este médico.' : 'Se aplica a todos los médicos que no tengan una excepción.'} La base
           es lo cobrado sin ITBIS, con el descuento repartido.</p>
         <div className={CAMPOS}>
@@ -55,11 +55,11 @@ export function ModalRegla({ abierta, d, onCerrar }: { abierta: ReglaAbierta | n
           {f.modelo !== 'fijo' && <CampoControl etiqueta="Porcentaje *"><Campo claseEntrada="tabular-nums" inputMode="decimal" value={f.porcentaje} onChange={t('porcentaje')} placeholder="40" /></CampoControl>}
           {f.modelo !== 'porcentaje' && <CampoControl etiqueta="Monto fijo por estudio (RD$) *"><Campo claseEntrada="tabular-nums" inputMode="decimal" value={f.fijo} onChange={t('fijo')} placeholder="300" /></CampoControl>}
           <CampoControl etiqueta="Vigente desde *" ayuda={regla ? 'Otra fecha crea una versión nueva; la de antes queda en el historial' : undefined}>
-            <input type="date" className="ck-input" value={f.desde} onChange={t('desde')} /></CampoControl>
+            <Campo type="date"  value={f.desde} onChange={t('desde')} /></CampoControl>
         </div>
         <Casilla etiqueta="Descontar insumos" checked={f.descontar_insumos} onCheckedChange={(v) => setF({ ...f, descontar_insumos: v === true })}
           ayuda="Solo en los estudios que lo pidan: a la base se le resta el costo de los insumos usados." />
-      </form>
+      </Apilado>
     </Modal>
   );
 }

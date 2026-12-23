@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { CAUSAS_SALIDA, NOMBRE_CAUSA, salidaSchema, type CausaSalida, type DetalleLiquidacion } from '@ecovita/shared';
-import { Boton, Campo, CampoControl, Modal, Seleccion } from '@/kit';
+import { Boton, Campo, CampoControl, Modal, Seleccion, Apilado } from '@/kit';
 import { Aviso } from '@/components/ecognia/Bloques';
 import { Casilla } from '@/components/ecognia/Chips';
 import { guardarSalida } from './api';
@@ -49,15 +49,15 @@ export function ModalSalida({ de, onCerrar, onListo }: { de: SalidaDe | null; on
     <Modal abierto={!!de} onCerrar={onCerrar} tamano="lg" icono="door-open" titulo={de ? `${de.actual ? 'Corregir la salida' : 'Registrar la salida'} de ${de.nombre}` : 'Registrar la salida'}
       subtitulo="Se calcula la liquidación; queda de baja cuando otra persona la aprueba."
       pie={<><Boton onClick={onCerrar}>Cancelar</Boton><Boton variante="primary" icono="calculator" ocupado={ocupado} onClick={() => void guardar()}>Calcular la liquidación</Boton></>}>
-      <form className="ck-apilado" noValidate onSubmit={(x) => { x.preventDefault(); void guardar(); }}>
+      <Apilado como="form" noValidate onSubmit={(x) => { x.preventDefault(); void guardar(); }}>
         <div className={CAMPOS}>
           <CampoControl etiqueta="Causa *" ancho ayuda={AYUDA[f.causa]}>
             <Seleccion valor={f.causa} onCambiar={(v) => pon({ causa: v as CausaSalida })} opciones={[...CAUSAS_SALIDA.map((c) => ({ valor: String(c), etiqueta: NOMBRE_CAUSA[c] }))]} /></CampoControl>
-          <CampoControl etiqueta="Fecha del aviso *" ayuda="Cuando se comunicó la terminación."><input type="date" className="ck-input" value={f.aviso}
+          <CampoControl etiqueta="Fecha del aviso *" ayuda="Cuando se comunicó la terminación."><Campo type="date"  value={f.aviso}
             onChange={(x) => pon({ aviso: x.target.value, salida: f.salida < x.target.value ? x.target.value : f.salida })} /></CampoControl>
-          <CampoControl etiqueta="Último día trabajado *"><input type="date" className="ck-input" min={f.aviso} value={f.salida} onChange={(x) => pon({ salida: x.target.value })} /></CampoControl>
+          <CampoControl etiqueta="Último día trabajado *"><Campo type="date"  min={f.aviso} value={f.salida} onChange={(x) => pon({ salida: x.target.value })} /></CampoControl>
           {f.causa === 'mutuo' && <>
-            <CampoControl etiqueta="Monto pactado (RD$)"><input type="number" inputMode="decimal" min={0} step="0.01" className="ck-input tabular-nums" value={f.pactado}
+            <CampoControl etiqueta="Monto pactado (RD$)"><Campo type="number" inputMode="decimal" min={0} step="0.01" claseEntrada="tabular-nums" value={f.pactado}
               onChange={(x) => pon({ pactado: x.target.value })} /></CampoControl>
             <CampoControl etiqueta="Qué se pactó" ayuda="Obligatorio si hay monto (mínimo 10 letras)."><Campo maxLength={500} value={f.nota_pactado}
               onChange={(x) => pon({ nota_pactado: x.target.value })} /></CampoControl>
@@ -70,7 +70,7 @@ export function ModalSalida({ de, onCerrar, onListo }: { de: SalidaDe | null; on
           ayuda={f.causa === 'desahucio' ? 'Si trabajó los días del preaviso, no se le pagan.' : 'Si no avisó, se anota en la liquidación y no se le descuenta (D3).'} />}
         <p className={APOYO}>Los préstamos pendientes se cobran solo de lo adquirido; el preaviso y la cesantía se pagan completos (D4).</p>
         {err && <Aviso tono="peligro">{err}</Aviso>}
-      </form>
+      </Apilado>
     </Modal>
   );
 }

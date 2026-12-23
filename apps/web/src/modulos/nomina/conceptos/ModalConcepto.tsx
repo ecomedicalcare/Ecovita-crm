@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { BASES_LEGALES, conceptoSchema, type ConceptoNomina } from '@ecovita/shared';
-import { Alternar, Boton, Campo, CampoControl, Modal, Seleccion } from '@/kit';
+import { Alternar, Boton, Campo, CampoControl, Modal, Seleccion, Apilado } from '@/kit';
 import { Aviso } from '@/components/ecognia/Bloques';
 import { Casilla } from '@/components/ecognia/Chips';
 import { useConsulta } from '@/lib/consulta';
@@ -42,7 +42,7 @@ export function ModalConcepto({ c, onCerrar }: { c: ConceptoNomina | 'nuevo' | n
     <Modal abierto={!!c} onCerrar={onCerrar} icono="list-checks" titulo={c === 'nuevo' ? 'Nuevo concepto' : sistema ? f.nombre : 'Editar concepto'}
       subtitulo={sistema ? 'Concepto del sistema: sus reglas siguen la ley. Solo se elige la cuenta contable.' : undefined}
       pie={<><Boton onClick={onCerrar}>Cancelar</Boton><Boton variante="primary" icono="save" ocupado={ocupado} onClick={() => void guardar()}>Guardar</Boton></>}>
-      <form className="ck-apilado" noValidate onSubmit={(x) => { x.preventDefault(); void guardar(); }}>
+      <Apilado como="form" noValidate onSubmit={(x) => { x.preventDefault(); void guardar(); }}>
         <div className={CAMPOS}>
           {!sistema && <>
             <CampoControl etiqueta="Nombre *" ancho><Campo maxLength={80} value={f.nombre} onChange={(x) => pon({ nombre: x.target.value })} /></CampoControl>
@@ -62,7 +62,7 @@ export function ModalConcepto({ c, onCerrar }: { c: ConceptoNomina | 'nuevo' | n
         {!sistema && <Casilla checked={f.activo} onCheckedChange={(v) => pon({ activo: v === true })} etiqueta="Activo" ayuda="Uno desactivado ya no se ofrece en las novedades nuevas." />}
         {!sistema && f.tipo === 'descuento' && <p className={APOYO}>La ley no permite descontar por daños, uniformes ni faltas: solo los cinco casos del art. 201.</p>}
         {err && <Aviso tono="peligro">{err}</Aviso>}
-      </form>
+      </Apilado>
     </Modal>
   );
 }

@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { CON_SUBSIDIO, NOMBRE_AUSENCIA, TIPOS_AUSENCIA, nombreQuincena, type AusenciaFila } from '@ecovita/shared';
-import { abrirMenu, Apilado, Boton, BotonIcono, Celda, CeldaAcciones, confirmar, Filtro, Lista, Marca, money, nf, Paginacion, Tabla, Vacio, Seleccion, BarraLista, CeldaTitulo } from '@/kit';
+import { abrirMenu, Apilado, Boton, BotonIcono, Celda, CeldaAcciones, confirmar, Filtro, Lista, Marca, money, nf, Paginacion, Tabla, Vacio, Seleccion, BarraLista, CeldaTitulo, Fila, Campo } from '@/kit';
 import { useConsulta, useVista } from '@/lib/consulta';
 import { anularAusencia, ausencias, claveAusencias, cobroSubsidio, quitarAusencia, revisarAusencias, type FiltrosAusencias } from '../api';
 import { hacer, hoyRD } from '../novedades/comun';
@@ -48,7 +48,7 @@ export function Ausencias({ editar, aprobar }: { editar: boolean; aprobar: boole
         <BarraLista clase="items-end">
           <Filtro etiqueta="Estado"><Seleccion valor={f.estado} onCambiar={(v) => poner({ estado: v })} className="sm:w-auto sm:min-w-40" opciones={[{ valor: "pendiente", etiqueta: "Por aprobar" }, { valor: "aprobada", etiqueta: "Aprobadas" }, { valor: "rechazada", etiqueta: "Rechazadas" }, { valor: "anulada", etiqueta: "Anuladas" }, { valor: "", etiqueta: "Todas" }]} /></Filtro>
           <Filtro etiqueta="Tipo"><Seleccion valor={f.tipo} onCambiar={(v) => poner({ tipo: v })} className="sm:w-auto sm:min-w-40" opciones={[{ valor: "", etiqueta: "Todos" }, ...TIPOS_AUSENCIA.map((t) => ({ valor: String(t), etiqueta: NOMBRE_AUSENCIA[t] }))]} /></Filtro>
-          <Filtro etiqueta="Mes"><input type="month" className="ck-input min-w-0 max-sm:w-full" value={f.mes} onChange={(x) => poner({ mes: x.target.value })} /></Filtro>
+          <Filtro etiqueta="Mes"><Campo type="month" claseEntrada="min-w-0 max-sm:w-full" value={f.mes} onChange={(x) => poner({ mes: x.target.value })} /></Filtro>
           <span className="flex-1" />
           {sel.length > 0 && <>
             <span className="ck-bulk__count"><b>{nf(sel.length)}</b> elegida(s)</span>
@@ -77,7 +77,7 @@ export function Ausencias({ editar, aprobar }: { editar: boolean; aprobar: boole
                 ...(editar && a.estado === 'pendiente' ? [{ ico: 'trash-2', txt: 'Quitar', danger: true, fn: () => void quitar(a) }] : []),
               ];
               return (
-                <div key={a.id} role="row" className="ck-fila">
+                <Fila key={a.id}>
                   {elegibles.length > 0 && (puedo ? <Marca marcada={sel.includes(a.id)} etiqueta={`Elegir la ausencia de ${a.empleado}`}
                     alternar={() => setSel((s) => (s.includes(a.id) ? s.filter((x) => x !== a.id) : [...s, a.id]))} /> : <span role="cell" />)}
                   <CeldaTitulo><b>{a.empleado}</b><small><span className="ck-code">{a.codigo}</span>
@@ -92,7 +92,7 @@ export function Ausencias({ editar, aprobar }: { editar: boolean; aprobar: boole
                     {puedo && <BotonIcono icono="check" etiqueta={`Aprobar la ausencia de ${a.empleado}`} onClick={() => void aprobarVarias([a.id])} />}
                     {menu.length > 0 && <BotonIcono icono="ellipsis-vertical" etiqueta="Más acciones" onClick={(x) => abrirMenu(x.currentTarget, menu)} />}
                   </CeldaAcciones>
-                </div>
+                </Fila>
               );
             })}
           </Tabla>}

@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import type { PrestamoDetalle } from '@ecovita/shared';
-import { Boton, Campo, CampoControl, Modal, money, Seleccion } from '@/kit';
+import { Boton, Campo, CampoControl, Modal, money, Seleccion, Apilado } from '@/kit';
 import { Aviso } from '@/components/ecognia/Bloques';
 import { useConsulta } from '@/lib/consulta';
 import { CLAVE_CATALOGO, abonar, catalogo, desembolsar } from '../api';
@@ -34,7 +34,7 @@ export function ModalDinero({ p, modo, onCerrar }: { p: PrestamoDetalle; modo: M
   return (
     <Modal abierto={!!modo} onCerrar={onCerrar} icono={sale ? 'arrow-up-from-line' : 'arrow-down-to-line'} titulo={titulo} subtitulo={p.empleado}
       pie={<><Boton onClick={onCerrar}>Cancelar</Boton><Boton variante="primary" icono="check" ocupado={ocupado} onClick={() => void guardar()}>{sale ? 'Desembolsar' : 'Registrar'}</Boton></>}>
-      <form className="ck-apilado" noValidate onSubmit={(x) => { x.preventDefault(); void guardar(); }}>
+      <Apilado como="form" noValidate onSubmit={(x) => { x.preventDefault(); void guardar(); }}>
         <div className={CAMPOS}>
           <CampoControl etiqueta={sale ? 'Sale de *' : 'Entra en *'} ancho><Seleccion valor={f.origen} aria-invalid={(!!err && !f.origen) || undefined} onCambiar={(v) => { setF({ ...f, origen: v }); setErr(null); }} opciones={[{ valor: "", etiqueta: "Elige la caja o el banco…" }, ...(cat?.origenes ?? []).map((o) => ({ valor: String(o.valor), etiqueta: <>{o.nombre} · {money(o.saldo)}</> }))]} /></CampoControl>
           <CampoControl etiqueta="Fecha *"><Campo type="date" max={hoyRD()} value={f.fecha} onChange={(x) => setF({ ...f, fecha: x.target.value })} /></CampoControl>
@@ -46,7 +46,7 @@ export function ModalDinero({ p, modo, onCerrar }: { p: PrestamoDetalle; modo: M
           : 'El abono baja primero las últimas cuotas. Entra a la caja o el banco con su asiento contra «Cuentas por cobrar a empleados».'}</p>
         {cat && !cat.origenes.length && <Aviso tono="aviso">No hay cajas ni bancos activos: créalos en Tesorería.</Aviso>}
         {err && <Aviso tono="peligro">{err}</Aviso>}
-      </form>
+      </Apilado>
     </Modal>
   );
 }

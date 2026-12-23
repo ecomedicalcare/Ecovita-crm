@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
 import { cuotasNecesarias, nombreQuincena, prestamoSchema, sumarQuincenas, tablaCuotas } from '@ecovita/shared';
-import { Alternar, Boton, Campo, CampoControl, Modal, money, nf, Seleccion } from '@/kit';
+import { Alternar, Boton, Campo, CampoControl, Modal, money, nf, Seleccion, Apilado } from '@/kit';
 import { Aviso } from '@/components/ecognia/Bloques';
 import { useConsulta } from '@/lib/consulta';
 import { claveTope, crearPrestamo, tope } from '../api';
@@ -38,7 +38,7 @@ export function ModalPrestamo({ abierto, onCerrar }: { abierto: boolean; onCerra
   return (
     <Modal abierto={abierto} onCerrar={onCerrar} tamano="lg" icono="hand-coins" titulo="Nuevo préstamo o avance" subtitulo="Sin intereses. Queda por aprobar: lo aprueba otra persona."
       pie={<><Boton onClick={onCerrar}>Cancelar</Boton><Boton variante="primary" icono="save" ocupado={ocupado} onClick={() => void guardar()}>Registrar</Boton></>}>
-      <form className="ck-apilado" noValidate onSubmit={(x) => { x.preventDefault(); void guardar(); }}>
+      <Apilado como="form" noValidate onSubmit={(x) => { x.preventDefault(); void guardar(); }}>
         <div className={CAMPOS}>
           <CampoControl etiqueta="Empleado *" ancho><ElegirEmpleado nombre={f.empleado?.nombre ?? ''} elegir={(e) => pon({ empleado: e })} /></CampoControl>
           <CampoControl etiqueta="Tipo"><Alternar etiqueta="Tipo" valor={f.tipo} onCambiar={(v) => pon({ tipo: v as Form['tipo'] })}
@@ -57,7 +57,7 @@ export function ModalPrestamo({ abierto, onCerrar }: { abierto: boolean; onCerra
         {pasa && <Aviso tono="aviso">La cuota pasa del 30 % del neto.{sugeridas && sugeridas <= 120 ? ` Con ${nf(sugeridas)} cuotas sí cabe${f.tipo === 'avance' ? ' (regístralo como préstamo)' : ''}.` : ''}</Aviso>}
         {sugeridas && f.tipo === 'prestamo' && sugeridas <= 120 && <Boton tamano="sm" icono="wand-sparkles" className="self-start" onClick={() => pon({ cuotas: String(sugeridas) })}>Usar {nf(sugeridas)} cuotas</Boton>}
         {err && <Aviso tono="peligro">{err}</Aviso>}
-      </form>
+      </Apilado>
     </Modal>
   );
 }

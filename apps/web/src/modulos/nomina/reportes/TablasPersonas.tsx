@@ -1,5 +1,5 @@
 import type { FilaVacaciones, FilaVencimiento, ReporteProvisiones } from '@ecovita/shared';
-import { BotonIcono, Celda, CeldaAcciones, money, nf, Tabla, Vacio, CeldaTitulo } from '@/kit';
+import { BotonIcono, Celda, CeldaAcciones, money, nf, Tabla, Vacio, CeldaTitulo, Fila } from '@/kit';
 import { APOYO } from '../clases';
 import { dia } from '../textos';
 import { Insignia } from '@/components/ecognia/Insignias';
@@ -28,7 +28,7 @@ export function TablaProvisiones({ p, abrir }: { p: ReporteProvisiones; abrir: A
         <Tabla etiqueta="Provisiones por empleado" cols={COLS_P} cabeceras={['Empleado', { texto: 'Regalía', num: true }, { texto: 'Vacaciones', num: true },
           { texto: 'Preaviso (ref.)', num: true }, { texto: 'Cesantía (ref.)', num: true }]}>
           {p.filas.map((f) => (
-            <div key={f.empleadoId} role="row" className="ck-fila">
+            <Fila key={f.empleadoId}>
               <CeldaTitulo><span className="font-semibold">{f.nombre}</span>
                 <small>{f.antiguedad} · diario {money(f.diario)}</small></CeldaTitulo>
               <Celda etiqueta="Regalía" num><span>{money(f.regalia)}</span></Celda>
@@ -36,7 +36,7 @@ export function TablaProvisiones({ p, abrir }: { p: ReporteProvisiones; abrir: A
               <Celda etiqueta="Preaviso (ref.)" num><span>{money(f.preaviso)} <small>({nf(f.preDias)} d)</small></span></Celda>
               <Celda etiqueta="Cesantía (ref.)" num><span>{money(f.cesantia)} <small>({nf(f.cesDias)} d)</small></span></Celda>
               {ficha(abrir, f.empleadoId, f.nombre)}
-            </div>))}
+            </Fila>))}
         </Tabla>)}
     </>
   );
@@ -48,7 +48,7 @@ export function TablaVacaciones({ v, abrir }: { v: FilaVacaciones[]; abrir: Abri
     <Tabla etiqueta="Vacaciones por empleado" cols={COLS_V} cabeceras={['Empleado', { texto: 'Ganados', num: true }, { texto: 'Tomados', num: true },
       { texto: 'Por tomar', num: true }, { texto: 'Vencidos', num: true }]}>
       {v.map((f) => (
-        <div key={f.empleadoId} role="row" className="ck-fila">
+        <Fila key={f.empleadoId}>
           <CeldaTitulo><span className="font-semibold">{f.nombre}</span>
             <small>Entró el {dia(f.ingreso)} · año {nf(f.anio)}{f.pendientes ? ` · ${nf(f.pendientes)} día(s) por aprobar` : ''}</small></CeldaTitulo>
           <Celda etiqueta="Ganados" num><span>{nf(f.derecho)}</span></Celda>
@@ -56,7 +56,7 @@ export function TablaVacaciones({ v, abrir }: { v: FilaVacaciones[]; abrir: Abri
           <Celda etiqueta="Por tomar" num><b>{nf(f.disponible)}</b></Celda>
           <Celda etiqueta="Vencidos" num>{f.vencidos ? <Insignia tono="aviso">{nf(f.vencidos)}</Insignia> : <span>0</span>}</Celda>
           {ficha(abrir, f.empleadoId, f.nombre)}
-        </div>))}
+        </Fila>))}
     </Tabla>
   );
 }
@@ -67,14 +67,14 @@ export function TablaVencimientos({ v, abrir }: { v: FilaVencimiento[]; abrir: A
   return (
     <Tabla etiqueta="Vencimientos" cols={COLS_X} cabeceras={['Empleado', 'Qué vence', 'Vence', 'Estado']}>
       {v.map((f) => (
-        <div key={`${f.empleadoId}-${f.tipo}-${f.descripcion}-${f.vence}`} role="row" className="ck-fila">
+        <Fila key={`${f.empleadoId}-${f.tipo}-${f.descripcion}-${f.vence}`}>
           <CeldaTitulo><span className="font-semibold">{f.nombre}</span></CeldaTitulo>
           <Celda etiqueta="Qué vence"><span className="whitespace-normal">{TIPO[f.tipo] ?? f.tipo}: {f.descripcion}{f.numero ? ` (${f.numero})` : ''}</span></Celda>
           <Celda etiqueta="Vence"><span>{dia(f.vence)}</span></Celda>
           <Celda etiqueta="Estado"><Insignia tono={f.estado === 'vencido' ? 'peligro' : 'aviso'}>
             {f.estado === 'vencido' ? `Venció hace ${nf(-f.dias)} día(s)` : f.dias === 0 ? 'Vence hoy' : `En ${nf(f.dias)} día(s)`}</Insignia></Celda>
           {ficha(abrir, f.empleadoId, f.nombre)}
-        </div>))}
+        </Fila>))}
     </Tabla>
   );
 }

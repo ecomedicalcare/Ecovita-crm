@@ -1,5 +1,5 @@
 import type { NovedadTss } from '@ecovita/shared';
-import { BotonIcono, Celda, CeldaAcciones, confirmar, Lista, money, Tabla, Vacio, BarraHerramientas, CeldaTitulo } from '@/kit';
+import { BotonIcono, Celda, CeldaAcciones, confirmar, Lista, money, Tabla, Vacio, BarraHerramientas, CeldaTitulo, Fila } from '@/kit';
 import { excluirNovedadTss } from '../api';
 import { APOYO } from '../clases';
 import { hacer } from '../novedades/comun';
@@ -32,7 +32,7 @@ export function NovedadesTss({ mes, novedades, editar }: { mes: string; novedade
       {novedades.length ? (
         <Tabla etiqueta="Novedades de la TSS del mes" cols={COLS} acciones={editar} cabeceras={['Novedad', 'Fecha', 'Empleado', { texto: 'Salario', num: true }]}>
           {novedades.map((n) => (
-            <div key={n.clave} role="row" className="ck-fila">
+            <Fila key={n.clave}>
               <CeldaTitulo><b>{TIPO[n.tipo]}</b>
                 {n.excluida && <Insignia tono="aviso" className="m-0 self-start whitespace-normal">Quitada: {n.excluida.motivo}</Insignia>}</CeldaTitulo>
               <Celda etiqueta="Fecha"><span className="tabular-nums">{dma(n.fecha)}</span></Celda>
@@ -43,7 +43,7 @@ export function NovedadesTss({ mes, novedades, editar }: { mes: string; novedade
                   ? <BotonIcono icono="undo-2" etiqueta={`Volver a incluir la novedad de ${n.empleado}`} onClick={() => incluir(n)} />
                   : <BotonIcono icono="eye-off" etiqueta={`Quitar la novedad de ${n.empleado}`} onClick={() => void quitar(n)} />}
               </CeldaAcciones>}
-            </div>))}
+            </Fila>))}
         </Tabla>
       ) : <Vacio icono="clipboard-list" titulo="Sin novedades este mes" detalle="Nadie entró, salió ni cambió de salario." />}
     </Lista>

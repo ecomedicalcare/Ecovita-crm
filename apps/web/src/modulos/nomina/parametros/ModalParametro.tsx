@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { parametroNuevoSchema, type ParametroNomina } from '@ecovita/shared';
-import { Boton, Campo, CampoControl, Modal, Seleccion } from '@/kit';
+import { Boton, Campo, CampoControl, Modal, Seleccion, Apilado } from '@/kit';
 import { Aviso } from '@/components/ecognia/Bloques';
 import { guardarParametro } from '../api';
 import { APOYO, CAMPOS } from '../clases';
@@ -33,7 +33,7 @@ export function ModalParametro({ abierto, vigentes, onCerrar }: { abierto: boole
   return (
     <Modal abierto={abierto} onCerrar={onCerrar} icono="scale" titulo="Nuevo valor de un parámetro" subtitulo="El anterior se conserva: el nuevo rige desde su fecha."
       pie={<><Boton onClick={onCerrar}>Cancelar</Boton><Boton variante="primary" icono="save" ocupado={ocupado} onClick={() => void guardar()}>Guardar</Boton></>}>
-      <form className="ck-apilado" noValidate onSubmit={(x) => { x.preventDefault(); void guardar(); }}>
+      <Apilado como="form" noValidate onSubmit={(x) => { x.preventDefault(); void guardar(); }}>
         <div className={CAMPOS}>
           <CampoControl etiqueta="Parámetro *" ancho><Seleccion valor={f.clave} onCambiar={(v) => pon({ clave: v })} opciones={[...opciones.map((o) => ({ valor: String(o.clave), etiqueta: NOMBRES[o.clave] ?? o.clave }))]} /></CampoControl>
           <CampoControl etiqueta={`Valor * ${elegido?.unidad === 'pct' ? '(%)' : elegido?.unidad === 'rd' ? '(RD$)' : ''}`.trim()}>
@@ -44,7 +44,7 @@ export function ModalParametro({ abierto, vigentes, onCerrar }: { abierto: boole
         </div>
         <p className={APOYO}>Queda como «Oficial». Las quincenas ya aprobadas no cambian; las que estén calculadas hay que recalcularlas.</p>
         {err && <Aviso tono="peligro">{err}</Aviso>}
-      </form>
+      </Apilado>
     </Modal>
   );
 }

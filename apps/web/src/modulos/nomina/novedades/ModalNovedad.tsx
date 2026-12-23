@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { nombreQuincena, novedadSchema, type ConceptoNomina, type NovedadFila } from '@ecovita/shared';
-import { Alternar, Boton, Campo, CampoControl, Modal, money, Seleccion } from '@/kit';
+import { Alternar, Boton, Campo, CampoControl, Modal, money, Seleccion, Apilado } from '@/kit';
 import { Aviso } from '@/components/ecognia/Bloques';
 import { Casilla } from '@/components/ecognia/Chips';
 import { useConsulta } from '@/lib/consulta';
@@ -53,7 +53,7 @@ export function ModalNovedad({ n, conceptos, onCerrar }: { n: NovedadFila | 'nue
     <Modal abierto={!!n} onCerrar={onCerrar} tamano="lg" icono="clipboard-list" titulo={editando ? 'Editar novedad' : 'Nueva novedad'}
       subtitulo="Queda por aprobar: la aprueba otra persona."
       pie={<><Boton onClick={onCerrar}>Cancelar</Boton><Boton variante="primary" icono="save" ocupado={ocupado} onClick={() => void guardar()}>Guardar</Boton></>}>
-      <form className="ck-apilado" noValidate onSubmit={(x) => { x.preventDefault(); void guardar(); }}>
+      <Apilado como="form" noValidate onSubmit={(x) => { x.preventDefault(); void guardar(); }}>
         <div className={CAMPOS}>
           <CampoControl etiqueta="Empleado *" ancho><ElegirEmpleado nombre={f.empleado?.nombre ?? ''} fijo={editando} elegir={(e) => pon({ empleado: e, documento_id: '' })} /></CampoControl>
           <CampoControl etiqueta="Concepto *"><Seleccion valor={f.concepto_id} onCambiar={(v) => pon({ concepto_id: v })} placeholder="Elige el concepto…" opciones={[
@@ -78,7 +78,7 @@ export function ModalNovedad({ n, conceptos, onCerrar }: { n: NovedadFila | 'nue
         {c?.base_legal === 'credito_bancario' && <p className={APOYO}>El crédito bancario no puede pasar de la sexta parte del salario mensual (art. 201-4).</p>}
         {!fi?.documentos.length && eid > 0 && <p className={APOYO}>Para adjuntar un respaldo, súbelo antes en la ficha del empleado › Documentos.</p>}
         {err && <Aviso tono="peligro">{err}</Aviso>}
-      </form>
+      </Apilado>
     </Modal>
   );
 }

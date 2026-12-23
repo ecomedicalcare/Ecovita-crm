@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { NOMBRE_OBJECION, type DetalleLiqHonorario, type TotalesLiqHonorario, type LineaLiqHonorario } from '@ecovita/shared';
-import { Boton, BotonIcono, Celda, CeldaAcciones, confirmar, money, Tabla, toast, Vacio, CeldaTitulo } from '@/kit';
+import { Boton, BotonIcono, Celda, CeldaAcciones, confirmar, money, Tabla, toast, Vacio, CeldaTitulo, Fila } from '@/kit';
 import { useConsulta } from '@/lib/consulta';
 import { APOYO } from '../clases';
 import { Bloque } from '../ponche/Horarios';
@@ -76,10 +76,10 @@ export function DetalleLiq({ id }: { id: number }) {
           {puedeAnular && (l.estado === 'aprobada' ? l.aprueba : l.gestiona) && <BotonIcono icono="ban" etiqueta={`Anular ${l.numero}`} disabled={ocupado} onClick={() => void anular()} />}
         </span>}>
         <Tabla etiqueta={`Resumen de ${l.numero}`} cols={COLS_RES} acciones={false} cabeceras={['Concepto', { texto: 'Monto', num: true }]}>
-          {resumenLiq(l).map(([t, n, nota]) => <div key={t} role="row" className="ck-fila">
+          {resumenLiq(l).map(([t, n, nota]) => <Fila key={t}>
             <CeldaTitulo><b>{t}</b>{nota && <small className="block text-muted-foreground">{nota}</small>}</CeldaTitulo>
             <Celda etiqueta="Monto" num><b className="tabular-nums">{money(n)}</b></Celda>
-          </div>)}
+          </Fila>)}
         </Tabla>
         <div className="flex flex-wrap items-center gap-2 border-t border-border p-4">
           <p className={APOYO}>Calculada: {l.calculo}{l.aprobacion ? ` · Aprobada: ${l.aprobacion}` : ''}{l.anulacion ? ` · Anulada: ${l.anulacion}` : ''}
@@ -93,7 +93,7 @@ export function DetalleLiq({ id }: { id: number }) {
           <Boton tamano="sm" icono="plus" onClick={() => setLinea({ modo: 'ajuste', liquidacion_id: l.id })}>Ajuste</Boton>
           <Boton tamano="sm" icono="message-square-plus" onClick={() => setLinea({ modo: 'objecion', liquidacion_id: l.id })}>Objeción</Boton></span>}>
         {l.lineas.length ? <Tabla etiqueta="Ajustes y objeciones" cols={COLS_LIN} cabeceras={['Motivo', 'Estado', { texto: 'Monto', num: true }]}>
-          {l.lineas.map((x) => <div key={x.id} role="row" className="ck-fila">
+          {l.lineas.map((x) => <Fila key={x.id}>
             <CeldaTitulo><b>{x.tipo === 'ajuste' ? 'Ajuste' : x.por_medico ? 'Objeción del médico' : 'Objeción'}{x.estudio ? ` · ${x.estudio}` : ''}</b>
               <small className="block text-muted-foreground">{x.motivo}{x.resolucion ? ` → ${x.resolucion}` : ''} · {x.por}, {x.creado}</small></CeldaTitulo>
             <Celda etiqueta="Estado">{x.estado ? <Insignia tono={x.estado === 'pendiente' ? 'aviso' : 'ok'}>{NOMBRE_OBJECION[x.estado]}</Insignia> : '—'}</Celda>
@@ -102,7 +102,7 @@ export function DetalleLiq({ id }: { id: number }) {
               {abierta && x.tipo === 'ajuste' && <BotonIcono icono="trash-2" etiqueta="Quitar este ajuste" onClick={() => void quitar(x)} />}
               {abierta && x.estado === 'pendiente' && <BotonIcono icono="check-check" etiqueta="Resolver la objeción" onClick={() => setLinea({ modo: 'resolver', liquidacion_id: l.id, objecion: x })} />}
             </CeldaAcciones>
-          </div>)}
+          </Fila>)}
         </Tabla> : <Vacio icono="check" titulo="Sin ajustes ni objeciones" detalle={abierta ? 'Si el médico objeta algo, anótelo aquí antes de aprobar.' : undefined} />}
       </Bloque>
       <PartesLiq l={l} />

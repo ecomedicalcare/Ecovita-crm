@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { sedePoncheSchema, type SedePonche } from '@ecovita/shared';
-import { Boton, Campo, CampoControl, Modal, toast } from '@/kit';
+import { Boton, Campo, CampoControl, Modal, toast, Apilado } from '@/kit';
 
 import { APOYO, CAMPOS } from '../clases';
 import { guardarSede } from './api';
@@ -33,7 +33,7 @@ export function ModalSede({ s, onCerrar }: { s: SedePonche | null; onCerrar: () 
   return (
     <Modal abierto onCerrar={onCerrar} icono="map-pin" titulo={`Ubicación de ${s.nombre}`}
       pie={<><Boton onClick={onCerrar}>Cancelar</Boton><Boton variante="primary" icono="save" ocupado={ocupado} onClick={() => void guardar()}>Guardar</Boton></>}>
-      <form className="ck-apilado" noValidate onSubmit={(e) => { e.preventDefault(); void guardar(); }}>
+      <Apilado como="form" noValidate onSubmit={(e) => { e.preventDefault(); void guardar(); }}>
         <p className={APOYO}>Desde el teléfono solo se podrá marcar dentro de este radio alrededor de la sede.</p>
         <Boton icono="map-pin" ocupado={buscando} className="self-start" onClick={aqui}>Usar mi ubicación</Boton>
         <div className={CAMPOS}>
@@ -41,7 +41,7 @@ export function ModalSede({ s, onCerrar }: { s: SedePonche | null; onCerrar: () 
           <CampoControl etiqueta="Longitud *"><Campo claseEntrada="tabular-nums" inputMode="decimal" value={f.lng} onChange={(e) => setF({ ...f, lng: e.target.value })} placeholder="-69.931200" /></CampoControl>
           <CampoControl etiqueta="Radio (metros)"><Campo claseEntrada="tabular-nums" type="number" min={50} max={1000} step={10} value={f.radio} onChange={(e) => setF({ ...f, radio: e.target.value })} /></CampoControl>
         </div>
-      </form>
+      </Apilado>
     </Modal>
   );
 }

@@ -1,5 +1,5 @@
 import { NOMBRE_ALCANCE, NOMBRE_ROL, textoRegla, type ReglaHonorarioFila } from '@ecovita/shared';
-import { BotonIcono, Celda, CeldaAcciones, confirmar, Tabla, toast, CeldaTitulo } from '@/kit';
+import { BotonIcono, Celda, CeldaAcciones, confirmar, Tabla, toast, CeldaTitulo, Fila } from '@/kit';
 import { quitarRegla } from './api';
 
 /**
@@ -22,7 +22,7 @@ export function ReglasTabla({ reglas, hoy, editar, medicos, onEditar, etiqueta }
     <Tabla etiqueta={etiqueta} cols={cols} acciones={editar}
       cabeceras={[...(medicos ? ['Médico'] : []), 'Se aplica a', 'Rol', 'Cuánto', 'Insumos']}>
       {reglas.map((r) => {
-        return <div key={r.id} role="row" className="ck-fila">
+        return <Fila key={r.id}>
           {medicos && <CeldaTitulo><b>{medicos.get(r.medico_id ?? 0) ?? '—'}</b></CeldaTitulo>}
           {(() => {
             const nota = <small className="block text-muted-foreground">{NOMBRE_ALCANCE[r.alcance]}
@@ -36,7 +36,7 @@ export function ReglasTabla({ reglas, hoy, editar, medicos, onEditar, etiqueta }
           {editar && <CeldaAcciones>
             {!r.hasta && <BotonIcono icono="pencil" etiqueta={`Editar la regla de ${r.objeto}`} onClick={() => onEditar(r)} />}
             {!r.hasta && <BotonIcono icono="trash-2" etiqueta={`Quitar la regla de ${r.objeto}`} onClick={() => void quitar(r)} />}</CeldaAcciones>}
-        </div>;
+        </Fila>;
       })}
     </Tabla>
   );

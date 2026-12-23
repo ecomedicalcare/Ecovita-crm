@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { nombreQuincena, type NovedadFila } from '@ecovita/shared';
-import { abrirMenu, Boton, BotonIcono, Celda, CeldaAcciones, confirmar, Filtro, Lista, Marca, money, nf, Paginacion, Tabla, Vacio, Seleccion, BarraLista, CeldaTitulo } from '@/kit';
+import { abrirMenu, Boton, BotonIcono, Celda, CeldaAcciones, confirmar, Filtro, Lista, Marca, money, nf, Paginacion, Tabla, Vacio, Seleccion, BarraLista, CeldaTitulo, Fila } from '@/kit';
 import { useConsulta, useVista } from '@/lib/consulta';
 import { CLAVE_CONCEPTOS, claveNovedades, conceptos, novedades, quitarNovedad, revisarNovedades, type FiltrosNovedades } from '../api';
 import { EstadoNov, conMotivo, hacer, opcionesQuincena } from './comun';
@@ -59,7 +59,7 @@ export function Novedades({ editar, aprobar }: { editar: boolean; aprobar: boole
           {l.filas.map((n) => {
             const puedo = elegibles.includes(n.id);
             return (
-              <div key={n.id} role="row" className="ck-fila">
+              <Fila key={n.id}>
                 {elegibles.length > 0 && (puedo ? <Marca marcada={sel.includes(n.id)} etiqueta={`Elegir la novedad de ${n.empleado}`}
                   alternar={() => setSel((a) => (a.includes(n.id) ? a.filter((x) => x !== n.id) : [...a, n.id]))} /> : <span role="cell" />)}
                 <CeldaTitulo><b>{n.empleado}</b><small><span className="ck-code">{n.codigo}</span>
@@ -77,7 +77,7 @@ export function Novedades({ editar, aprobar }: { editar: boolean; aprobar: boole
                     { ico: 'trash-2', txt: 'Quitar', danger: true, fn: () => void quitar(n) },
                   ])} />}
                 </CeldaAcciones>
-              </div>
+              </Fila>
             );
           })}
         </Tabla>}

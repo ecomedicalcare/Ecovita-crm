@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import type { FilaRegalia, FuenteMes } from '@ecovita/shared';
-import { Apilado, Boton, BotonIcono, Campo, CampoControl, Celda, CeldaAcciones, confirmar, Modal, money, Tabla, CeldaTitulo } from '@/kit';
+import { Apilado, Boton, BotonIcono, Campo, CampoControl, Celda, CeldaAcciones, confirmar, Modal, money, Tabla, CeldaTitulo, Fila } from '@/kit';
 import { Aviso } from '@/components/ecognia/Bloques';
 import { ajusteRegalia, quitarAjusteRegalia } from '../api';
 import { cn } from '@/lib/utils';
@@ -24,7 +24,7 @@ export function BaseRegalia({ anio, filas, editar }: { anio: number; filas: Fila
       <Tabla etiqueta={`Base de la regalía ${anio}`} cols={COLS} cabeceras={['Empleado', { texto: 'Base del año', num: true }, { texto: '÷ 12', num: true },
         { texto: 'Tope', num: true }, { texto: 'A pagar', num: true }]}>
         {filas.map((f) => (
-          <div key={f.empleadoId} role="row" className="ck-fila">
+          <Fila key={f.empleadoId}>
             <CeldaTitulo><button type="button" className="ck-link text-left font-semibold" onClick={() => setVer(f)}>{f.nombre}</button>
               <small>{f.ajustada ? 'Base corregida a mano' : `${f.meses.filter((m) => m.fuente === 'estimado' || m.fuente === 'mixto').length} mes(es) estimado(s)`}</small></CeldaTitulo>
             <Celda etiqueta="Base del año" num><span>{money(f.base)}</span></Celda>
@@ -32,7 +32,7 @@ export function BaseRegalia({ anio, filas, editar }: { anio: number; filas: Fila
             <Celda etiqueta="Tope" num><span>{f.tope === null ? 'Sin tope' : money(f.tope)}</span></Celda>
             <Celda etiqueta="A pagar" num><b>{money(f.monto)}</b></Celda>
             <CeldaAcciones><BotonIcono icono="calendar-range" etiqueta={`Ver la base de ${f.nombre} mes por mes`} onClick={() => setVer(f)} /></CeldaAcciones>
-          </div>))}
+          </Fila>))}
       </Tabla>
       <ModalBase anio={anio} fila={ver} editar={editar} onCerrar={() => setVer(null)} />
     </>
@@ -74,7 +74,7 @@ function ModalBase({ anio, fila, editar, onCerrar }: { anio: number; fila: FilaR
         <p className={APOYO}>Calculada: {money(fila.baseCalculada)}. Entran el salario, las ausencias pagadas y los conceptos marcados «entra en regalía»; no entran las horas extra ni la bonificación (CT art. 219).
           {fila.ajuste && ` Corregida a ${money(fila.ajuste.base)} por ${fila.ajuste.por || 'alguien'} (${fila.ajuste.en}): ${fila.ajuste.nota}`}</p>
         {editar && (
-          <form className="ck-apilado" noValidate onSubmit={(x) => { x.preventDefault(); void guardar(); }}>
+          <Apilado como="form" noValidate onSubmit={(x) => { x.preventDefault(); void guardar(); }}>
             <div className={CAMPOS}>
               <CampoControl etiqueta="Base del año corregida *">
                 <Campo claseEntrada="tabular-nums" type="number" min={0} step="0.01" inputMode="decimal" value={f.base}
@@ -87,7 +87,7 @@ function ModalBase({ anio, fila, editar, onCerrar }: { anio: number; fila: FilaR
             </div>
             {fila.ajuste && <Boton variante="ghost" icono="rotate-ccw" className="self-start" onClick={() => void quitar()}>Volver a la base calculada</Boton>}
             {err && <Aviso tono="peligro">{err}</Aviso>}
-          </form>)}
+          </Apilado>)}
       </Apilado>
     </Modal>
   );

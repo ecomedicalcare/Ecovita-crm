@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { cargoSchema, centroCostoSchema, departamentoSchema, type EstructuraNomina } from '@ecovita/shared';
-import { Boton, BotonIcono, Campo, CampoControl, Icono, Modal, toast, Seleccion } from '@/kit';
+import { Boton, BotonIcono, Campo, CampoControl, Icono, Modal, toast, Seleccion, Apilado } from '@/kit';
 import { guardarEstructura } from './api';
 import { APOYO, CAMPOS, TITULO } from './clases';
 
@@ -43,13 +43,13 @@ export function ModalEstructura({ p, est, onCerrar }: { p: Pedido; est: Estructu
   return (
     <Modal abierto onCerrar={onCerrar} icono={icono} titulo={`${p.id ? 'Editar' : 'Nuevo'} ${nombre}`}
       pie={<><Boton onClick={onCerrar}>Cancelar</Boton><Boton variante="primary" icono="save" ocupado={ocupado} onClick={() => void guardar()}>Guardar</Boton></>}>
-      <form className="ck-apilado" noValidate onSubmit={(e) => { e.preventDefault(); void guardar(); }}>
+      <Apilado como="form" noValidate onSubmit={(e) => { e.preventDefault(); void guardar(); }}>
         <div className={CAMPOS}>
           {p.tipo === 'centro' && <CampoControl etiqueta="Código *"><Campo maxLength={20} value={f.codigo} onChange={(e) => setF({ ...f, codigo: e.target.value })} /></CampoControl>}
           <CampoControl etiqueta="Nombre *"><Campo maxLength={80} value={f.nombre} onChange={(e) => setF({ ...f, nombre: e.target.value })} /></CampoControl>
           {p.tipo === 'cargo' && <CampoControl etiqueta="Departamento"><Seleccion valor={f.departamento_id} onCambiar={(v) => setF({ ...f, departamento_id: v })} opciones={[{ valor: "", etiqueta: "Sin departamento" }, ...(est?.departamentos ?? []).map((d) => ({ valor: String(d.id), etiqueta: d.nombre }))]} /></CampoControl>}
         </div>
-        {p.tipo === 'cargo' && <section className="ck-apilado" aria-label="Escala salarial">
+        {p.tipo === 'cargo' && <Apilado como="section" aria-label="Escala salarial">
           <div className="flex flex-wrap items-center justify-between gap-2"><h3 className={TITULO}><Icono n="chart-no-axes-column" /> Escala salarial</h3>
             <Boton tamano="sm" icono="plus" onClick={() => setNiveles((a) => [...a, { nivel: `Nivel ${a.length + 1}`, minimo: '', maximo: '' }])}>Agregar nivel</Boton></div>
           {niveles.length ? niveles.map((n, i) => (
@@ -59,8 +59,8 @@ export function ModalEstructura({ p, est, onCerrar }: { p: Pedido; est: Estructu
               <CampoControl etiqueta="Máximo mensual"><Campo claseEntrada="tabular-nums" type="number" min={0} step="0.01" value={n.maximo} onChange={(e) => cambiar(i, { maximo: e.target.value })} /></CampoControl>
               <BotonIcono icono="trash-2" etiqueta={`Quitar ${n.nivel}`} onClick={() => setNiveles((a) => a.filter((_, j) => j !== i))} />
             </div>)) : <p className={APOYO}>Sin escala: el cargo acepta cualquier salario. Con niveles, la ficha avisa si un salario queda fuera.</p>}
-        </section>}
-      </form>
+        </Apilado>}
+      </Apilado>
     </Modal>
   );
 }

@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { DIAS_CORTOS, horasSemana, jornadaDe, turnoSchema, type DiaTurno, type TipoTurno, type TurnoFila } from '@ecovita/shared';
-import { Alternar, Boton, Campo, CampoControl, Modal, toast } from '@/kit';
+import { Alternar, Boton, Campo, CampoControl, Modal, toast, Apilado } from '@/kit';
 import { Casilla } from '@/components/ecognia/Chips';
 import { Aviso } from '@/components/ecognia/Bloques';
 
@@ -51,7 +51,7 @@ export function ModalTurno({ t, limite, onCerrar }: { t: TurnoFila | 'nuevo' | n
   return (
     <Modal abierto onCerrar={onCerrar} icono="clock" titulo={t === 'nuevo' ? 'Nuevo turno' : 'Editar turno'}
       pie={<><Boton onClick={onCerrar}>Cancelar</Boton><Boton variante="primary" icono="save" ocupado={ocupado} onClick={() => void guardar()}>Guardar</Boton></>}>
-      <form className="ck-apilado" noValidate onSubmit={(e) => { e.preventDefault(); void guardar(); }}>
+      <Apilado como="form" noValidate onSubmit={(e) => { e.preventDefault(); void guardar(); }}>
         <div className={CAMPOS}>
           <CampoControl etiqueta="Nombre *"><Campo maxLength={60} value={nombre} onChange={(e) => setNombre(e.target.value)} placeholder="Recepción mañana" /></CampoControl>
           <CampoControl etiqueta="Tipo"><Alternar className="self-start" etiqueta="Tipo de turno" opciones={TIPOS} valor={tipo} onCambiar={cambiarTipo} /></CampoControl>
@@ -64,7 +64,7 @@ export function ModalTurno({ t, limite, onCerrar }: { t: TurnoFila | 'nuevo' | n
             <CampoControl etiqueta="Almuerzo (minutos)">{num(guardia.almuerzo, (v) => setGuardia({ ...guardia, almuerzo: v }), 0, 180, '5')}</CampoControl>
           </div>
         ) : (
-          <section className="ck-apilado" aria-label="Días del turno">
+          <Apilado como="section" aria-label="Días del turno">
             {tipo === 'rotativo' && <p className={APOYO}>Cada fila es un día del ciclo; el ciclo se repite desde el día 1 que se elija al asignarlo.</p>}
             {dias.map((d, i) => {
               const j = jornadaDe(aDia(d));
@@ -82,11 +82,11 @@ export function ModalTurno({ t, limite, onCerrar }: { t: TurnoFila | 'nuevo' | n
               );
             })}
             {tipo === 'rotativo' && dias.length < 28 && <Boton tamano="sm" icono="plus" className="self-start" onClick={() => setDias((a) => [...a, fila()])}>Agregar día</Boton>}
-          </section>
+          </Apilado>
         )}
         <p className={APOYO}><span className="tabular-nums">{horas}</span> horas de trabajo por semana, sin el almuerzo.</p>
         {horas > limite && <Aviso tono="aviso">Pasa de las {limite} horas de la jornada semanal: lo de más se pagará como horas extra.</Aviso>}
-      </form>
+      </Apilado>
     </Modal>
   );
 }

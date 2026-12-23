@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { BASES_LEGALES, nombreDe, type ConceptoNomina } from '@ecovita/shared';
-import { Boton, BotonIcono, Celda, CeldaAcciones, Icono, Tabla, Vacio, BarraHerramientas, CeldaTitulo } from '@/kit';
+import { Boton, BotonIcono, Celda, CeldaAcciones, Icono, Tabla, Vacio, BarraHerramientas, CeldaTitulo, Lista, Fila } from '@/kit';
 import { useConsulta } from '@/lib/consulta';
 import { CLAVE_CONCEPTOS, conceptos } from '../api';
 import { TITULO } from '../clases';
@@ -19,14 +19,14 @@ export function Conceptos({ editar }: { editar: boolean }) {
   const { datos: l, error } = useConsulta(CLAVE_CONCEPTOS, conceptos);
   const [form, setForm] = useState<ConceptoNomina | 'nuevo' | null>(null);
   return (
-    <section className="ck-card ck-lista" aria-label="Conceptos de nómina">
+    <Lista etiqueta="Conceptos de nómina">
       <BarraHerramientas><h2 className={TITULO}><Icono n="list-checks" /> Conceptos de nómina</h2><span className="flex-1" />
         {editar && <Boton icono="plus" onClick={() => setForm('nuevo')}>Nuevo concepto</Boton>}</BarraHerramientas>
       {error && !l ? <Vacio error icono="wifi-off" titulo="No se pudieron cargar los conceptos" detalle={String(error)} />
         : !l ? <div className="eco-esqueleto" aria-busy="true"><i /><i /><i /></div>
         : <Tabla etiqueta="Conceptos de nómina" cols={editar ? `${COLS} 5.5rem` : COLS} cabeceras={['Concepto', 'Tipo', 'Reglas de ley', 'Cuenta contable']} acciones={editar}>
           {l.map((c) => (
-            <div key={c.id} role="row" className="ck-fila">
+            <Fila key={c.id}>
               <CeldaTitulo><b>{c.nombre}</b>
                 <small>{c.sistema ? 'Del sistema' : 'Propio'}{!c.manual && ' · lo calcula la nómina'}{!c.activo && ' · desactivado'}</small></CeldaTitulo>
               <Celda etiqueta="Tipo">{c.tipo === 'ingreso' ? 'Ingreso' : 'Descuento'}</Celda>
@@ -36,9 +36,9 @@ export function Conceptos({ editar }: { editar: boolean }) {
                 : <span>{nombreDe(BASES_LEGALES, c.base_legal ?? '')}</span>}</Celda>
               <Celda etiqueta="Cuenta contable">{c.cuenta ?? <span className="text-muted-foreground">Sin cuenta</span>}</Celda>
               {editar && <CeldaAcciones><BotonIcono icono="pencil" etiqueta={`Editar ${c.nombre}`} onClick={() => setForm(c)} /></CeldaAcciones>}
-            </div>))}
+            </Fila>))}
         </Tabla>}
       {editar && <ModalConcepto c={form} onCerrar={() => setForm(null)} />}
-    </section>
+    </Lista>
   );
 }

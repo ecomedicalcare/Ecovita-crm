@@ -1,6 +1,6 @@
 import { memo, useCallback } from 'react';
 import { NOMBRE_AGRUPAR, type ReporteCosto } from '@ecovita/shared';
-import { Apilado, Celda, money, nf, Tabla, usePaleta, CeldaTitulo } from '@/kit';
+import { Apilado, Celda, money, nf, Tabla, usePaleta, CeldaTitulo, Fila } from '@/kit';
 import { GraficaBarras } from '@/kit/graficas';
 import { APOYO } from '../clases';
 
@@ -33,7 +33,7 @@ export function TablaCosto({ c }: { c: ReporteCosto }) {
         { texto: 'Personas', num: true }, { texto: 'Salario', num: true }, { texto: 'Otros pagos', num: true }, { texto: 'Aportes clínica', num: true },
         { texto: 'Costo total', num: true }, { texto: '%', num: true }]}>
         {[...c.filas, t].map((f) => (
-          <div key={f.clave} role="row" className="ck-fila">
+          <Fila key={f.clave}>
             <CeldaTitulo>{f.clave === 'total' ? <b>Total</b> : <span className="font-semibold">{f.nombre}</span>}
               <small>{f.meses.filter((m) => m.costo).map((m) => `${nombreMes(m.mes)}: ${money(m.costo)}`).join(' · ') || 'Sin pagos en el rango'}</small></CeldaTitulo>
             <Celda etiqueta="Personas" num><span>{nf(f.personas)}</span></Celda>
@@ -42,7 +42,7 @@ export function TablaCosto({ c }: { c: ReporteCosto }) {
             <Celda etiqueta="Aportes clínica" num><span>{money(f.aportes)}</span></Celda>
             <Celda etiqueta="Costo total" num><b>{money(f.costo)}</b></Celda>
             <Celda etiqueta="%" num><span>{f.parte.toFixed(1)}</span></Celda>
-          </div>))}
+          </Fila>))}
       </Tabla>
     </>
   );

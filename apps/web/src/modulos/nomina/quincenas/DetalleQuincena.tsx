@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { titulo, type DetallePeriodo, type ReciboFila } from '@ecovita/shared';
-import { AccionesCabecera, Apilado, Boton, BotonIcono, Celda, CeldaAcciones, confirmar, Lista, Marca, money, nf, Tabla, toast, Vacio, BarraHerramientas, CeldaTitulo } from '@/kit';
+import { AccionesCabecera, Apilado, Boton, BotonIcono, Celda, CeldaAcciones, confirmar, Lista, Marca, money, nf, Tabla, toast, Vacio, BarraHerramientas, CeldaTitulo, Fila } from '@/kit';
 import { useConsulta } from '@/lib/consulta';
 import { Aviso } from '@/components/ecognia/Bloques';
 import { aprobarQuincena, calcularEspecial, calcularQuincena, claveQuincena, enviarVolantes, exportarBanco, exportarQuincena, quincena, reabrirQuincena, recalcularLiquidacion } from '../api';
@@ -78,7 +78,7 @@ export function DetalleQuincena({ id, editar, aprobar, volver }: { id: number; e
         { texto: 'ISR', num: true }, { texto: 'Otros', num: true }, { texto: 'Neto', num: true }]}
         seleccion={pagables.length ? { todos, parcial: !todos && sel.length > 0, alternar: () => setSel(todos ? [] : pagables.map((r) => r.id)) } : undefined}>
         {d.recibos.map((r) => (
-          <div key={r.id} role="row" className="ck-fila">
+          <Fila key={r.id}>
             {pagables.length > 0 && (pagables.includes(r) ? <Marca marcada={sel.includes(r.id)} etiqueta={`Elegir a ${r.nombre}`}
               alternar={() => setSel(sel.includes(r.id) ? sel.filter((x) => x !== r.id) : [...sel, r.id])} /> : <span role="cell" />)}
             <CeldaTitulo><button type="button" className="ck-link text-left font-semibold" onClick={() => setRecibo(r.id)}>{r.nombre}</button>
@@ -93,7 +93,7 @@ export function DetalleQuincena({ id, editar, aprobar, volver }: { id: number; e
               {conPago && <BotonIcono icono="printer" etiqueta={`Imprimir el volante de ${r.nombre}`}
                 onClick={() => void imprimirVolante(r.id).catch((x: Error) => toast('error', x.message))} />}
               {pagables.includes(r) && <BotonIcono icono="hand-coins" etiqueta={`Pagar a ${r.nombre}`} onClick={() => setPagar([r])} />}</CeldaAcciones>
-          </div>))}
+          </Fila>))}
       </Tabla>}
       {d.especial?.regalia && <BaseRegalia anio={d.especial.anio} filas={d.especial.regalia} editar={editar && p.estado === 'calculada'} />}
       {d.especial?.bonificacion && <RepartoBonificacion anio={d.especial.anio} b={d.especial.bonificacion} />}

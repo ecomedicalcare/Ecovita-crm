@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { NOMBRE_ESTADO_PERIODO, nombreQuincena, titulo, type EstadoPeriodo } from '@ecovita/shared';
-import { AccionesCabecera, Boton, BotonIcono, Celda, CeldaAcciones, Icono, Lista, money, nf, Tabla, Vacio, BarraHerramientas, CeldaTitulo } from '@/kit';
+import { AccionesCabecera, Boton, BotonIcono, Celda, CeldaAcciones, Icono, Lista, money, nf, Tabla, Vacio, BarraHerramientas, CeldaTitulo, Fila } from '@/kit';
 import { useConsulta, useVista } from '@/lib/consulta';
 import { confirmarRecalculo } from './confirmarRecalculo';
 import { CLAVE_QUINCENAS, calcularEspecial, calcularQuincena, quincenas } from '../api';
@@ -62,7 +62,7 @@ export function Quincenas({ editar, aprobar }: { editar: boolean; aprobar: boole
         : <Tabla etiqueta="Quincenas" cols={COLS} cabeceras={['Quincena', 'Estado', { texto: 'Empleados', num: true }, { texto: 'Bruto', num: true },
             { texto: 'Descuentos', num: true }, { texto: 'Neto', num: true }, { texto: 'Costo clínica', num: true }]}>
           {l.filas.map((p) => (
-            <div key={p.id} role="row" className="ck-fila">
+            <Fila key={p.id}>
               <CeldaTitulo><button type="button" className="ck-link text-left font-semibold" onClick={() => abrir(p.id)}>{titulo(p.nombre)}</button>
                 <small>{p.aprobadoPor ? `Aprobó ${p.aprobadoPor}` : p.calculadoPor ? `Calculó ${p.calculadoPor}` : ''}{p.bloqueos ? ` · ${nf(p.bloqueos)} aviso(s) por resolver` : ''}</small></CeldaTitulo>
               <Celda etiqueta="Estado"><EstadoPeriodoTag e={p.estado} /></Celda>
@@ -72,7 +72,7 @@ export function Quincenas({ editar, aprobar }: { editar: boolean; aprobar: boole
               <Celda etiqueta="Neto" num><b>{money(p.neto)}</b></Celda>
               <Celda etiqueta="Costo clínica" num><span>{money(p.costo)}</span></Celda>
               <CeldaAcciones><BotonIcono icono="panel-right" etiqueta={`Abrir la ${p.nombre}`} onClick={() => abrir(p.id)} /></CeldaAcciones>
-            </div>))}
+            </Fila>))}
         </Tabla>}
       {l && <ModalBonificacion anio={l.especiales.bonificacion} abierto={bonif} onCerrar={() => setBonif(false)} onListo={(id) => { setBonif(false); abrir(id); }} />}
     </Lista>

@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { NOMBRE_MARCA, ORIGEN_MARCA, type MarcaFila } from '@ecovita/shared';
 import { Aviso } from '@/components/ecognia/Bloques';
 import { Opcion } from '@/components/ecognia/Chips';
-import { Apilado, BotonIcono, Campo, CampoControl, Celda, CeldaAcciones, Icono, nf, Paginacion, Tabla, toast, Vacio, BarraHerramientas, CeldaTitulo } from '@/kit';
+import { Apilado, BotonIcono, Campo, CampoControl, Celda, CeldaAcciones, Icono, nf, Paginacion, Tabla, toast, Vacio, BarraHerramientas, CeldaTitulo, Lista, Fila } from '@/kit';
 import { apiBlob } from '@/lib/api';
 import { useConsulta } from '@/lib/consulta';
 
@@ -33,13 +33,13 @@ export function Marcas() {
         <CampoControl etiqueta="Hasta"><Campo claseEntrada="tabular-nums" type="date" value={f.hasta} min={f.desde} onChange={(e) => poner({ hasta: e.target.value })} /></CampoControl>
         <Opcion multiple seleccionado={f.sinRevisar} icono="history" onClick={() => poner({ sinRevisar: !f.sinRevisar })}>Solo sin internet por revisar</Opcion>
       </div>
-    <section className="ck-card ck-lista" aria-label="Marcas">
+    <Lista etiqueta="Marcas">
       <BarraHerramientas><h2 className={TITULO}><Icono n="history" /> Marcas</h2></BarraHerramientas>
       {error && !l && <Aviso tono="peligro">{error}</Aviso>}
       {l && (l.filas.length ? <>
         <Tabla etiqueta="Marcas" cols="minmax(12rem, 1.6fr) minmax(8rem, 1fr) minmax(8rem, 1fr) minmax(8rem, 1fr) minmax(10rem, 1.4fr) minmax(6rem, auto)"
           cabeceras={['Persona', 'Marca', 'Hora', 'Desde', 'Evidencia']} acciones>
-          {l.filas.map((m) => <div key={m.id} role="row" className="ck-fila">
+          {l.filas.map((m) => <Fila key={m.id}>
             <CeldaTitulo><b>{m.nombre}</b></CeldaTitulo>
             <Celda etiqueta="Marca">{NOMBRE_MARCA[m.tipo]}</Celda>
             <Celda etiqueta="Hora"><span className="tabular-nums">{fechaHora(m.hora)}</span></Celda>
@@ -50,12 +50,12 @@ export function Marcas() {
               {l.editar && m.foto && <BotonIcono icono="camera" etiqueta={`Ver la foto de ${m.nombre}`} onClick={() => void verFoto(m)} />}
               {l.editar && m.fuera_linea && !m.revisada && <BotonIcono icono="check" etiqueta={`Dar por buena la marca de ${m.nombre}`} onClick={() => void revisar(m)} />}
             </CeldaAcciones>
-          </div>)}
+          </Fila>)}
         </Tabla>
         {l.total > l.por_pagina && <Paginacion pagina={f.p} paginas={Math.ceil(l.total / l.por_pagina)} total={l.total} desde={(f.p - 1) * l.por_pagina + 1}
           hasta={Math.min(f.p * l.por_pagina, l.total)} onIr={(p) => setF((a) => ({ ...a, p }))} />}
       </> : <Vacio icono="history" titulo="No hay marcas en estas fechas" />)}
-    </section>
+    </Lista>
     </Apilado>
   );
 }

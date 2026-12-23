@@ -1,6 +1,6 @@
 import { memo, useCallback } from 'react';
 import { NOMBRE_REP_HON, TIPOS_REP_HON, reporteHonSchema, type FiltroRepHon, type ReporteHonorarios, type TipoRepHon } from '@ecovita/shared';
-import { Apilado, Boton, Campo, CampoControl, Celda, Lista, money, nf, Tabla, toast, usePaleta, Vacio, Seleccion, CeldaTitulo, BarraHerramientas } from '@/kit';
+import { Apilado, Boton, Campo, CampoControl, Celda, Lista, money, nf, Tabla, toast, usePaleta, Vacio, Seleccion, CeldaTitulo, BarraHerramientas, Fila } from '@/kit';
 import { GraficaBarras } from '@/kit/graficas';
 import { useConsulta, useVista } from '@/lib/consulta';
 import { APOYO } from '../clases';
@@ -35,7 +35,7 @@ function PorMedico({ r }: { r: ReporteHonorarios }) {
       <Tabla etiqueta="Honorarios por médico" acciones={false} cols={COLS_MED} cabeceras={['Médico', { texto: 'Liquidaciones', num: true }, { texto: 'Bruto', num: true },
         { texto: 'Retención', num: true }, { texto: 'Neto', num: true }, { texto: 'Pagado', num: true }, { texto: 'Saldo', num: true }]}>
         {[...r.medicos.map((f) => ({ ...f, clave: String(f.medico_id) })), { ...t, medico: 'Total', medico_id: 0, clave: 'total' }].map((f) => (
-          <div key={f.clave} role="row" className="ck-fila">
+          <Fila key={f.clave}>
             <CeldaTitulo>{f.clave === 'total' ? <b>Total</b> : <span className="font-semibold">{f.medico}</span>}</CeldaTitulo>
             <Celda etiqueta="Liquidaciones" num><span className="tabular-nums">{nf(f.liquidaciones)}</span></Celda>
             <Celda etiqueta="Bruto" num><span className="tabular-nums">{money(f.bruto)}</span></Celda>
@@ -43,7 +43,7 @@ function PorMedico({ r }: { r: ReporteHonorarios }) {
             <Celda etiqueta="Neto" num><span className="tabular-nums">{money(f.neto)}</span></Celda>
             <Celda etiqueta="Pagado" num><span className="tabular-nums">{money(f.pagado)}</span></Celda>
             <Celda etiqueta="Saldo" num><b className="tabular-nums">{money(f.saldo)}</b></Celda>
-          </div>))}
+          </Fila>))}
       </Tabla>
     </>
   );
@@ -55,13 +55,13 @@ function PorEstudio({ r }: { r: ReporteHonorarios }) {
     <Tabla etiqueta="Honorarios por estudio" acciones={false} cols={COLS_EST} cabeceras={['Estudio', { texto: 'Veces', num: true }, { texto: 'Cobrado', num: true },
       { texto: 'Honorario', num: true }, { texto: '% del cobrado', num: true }]}>
       {[...r.estudios, { servicio: 'Total', veces: t.veces, cobrado: t.cobrado, honorario: t.honorario, pct: t.pct, total: true }].map((f) => (
-        <div key={'total' in f ? '~total' : f.servicio} role="row" className="ck-fila">
+        <Fila key={'total' in f ? '~total' : f.servicio}>
           <CeldaTitulo>{'total' in f ? <b>Total</b> : <span className="font-semibold">{f.servicio}</span>}</CeldaTitulo>
           <Celda etiqueta="Veces" num><span className="tabular-nums">{nf(f.veces)}</span></Celda>
           <Celda etiqueta="Cobrado" num><span className="tabular-nums">{money(f.cobrado)}</span></Celda>
           <Celda etiqueta="Honorario" num><b className="tabular-nums">{money(f.honorario)}</b></Celda>
           <Celda etiqueta="% del cobrado" num><span className="tabular-nums">{pct(f.pct)}</span></Celda>
-        </div>))}
+        </Fila>))}
     </Tabla>
   );
 }

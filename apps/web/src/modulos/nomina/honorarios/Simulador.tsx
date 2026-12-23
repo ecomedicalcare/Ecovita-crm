@@ -3,7 +3,7 @@ import {
   MODELOS_HONORARIO, NOMBRE_MODELO, quincenaAnterior, reglaDePrueba, simularHonorarios,
   type DatosHonorarios, type ModeloHonorario, type PruebaHonorario,
 } from '@ecovita/shared';
-import { Apilado, Boton, Campo, CampoControl, Celda, money, nf, Tabla, TarjetasCifra, toast, type Cifra, Vacio, Seleccion, CeldaTitulo } from '@/kit';
+import { Apilado, Boton, Campo, CampoControl, Celda, money, nf, Tabla, TarjetasCifra, toast, type Cifra, Vacio, Seleccion, CeldaTitulo, Fila } from '@/kit';
 import { Aviso } from '@/components/ecognia/Bloques';
 import { useConsulta } from '@/lib/consulta';
 
@@ -56,8 +56,8 @@ export function Simulador({ d }: { d: DatosHonorarios }) {
             la glosa y los insumos), con las reglas y el acuerdo de hoy, y todo como «lo realiza». El mínimo del mes entra al liquidar (hon-3).</p></div>
         <div className={CAMPOS}>
           <CampoControl etiqueta="Médico"><Seleccion valor={String(medico)} onCambiar={(v) => setMedico(Number(v))} opciones={[...d.medicos.map((m) => ({ valor: String(m.medico_id), etiqueta: <>{m.nombre}{m.estado === 'no_cobra' ? ' (no cobra)' : ''}</> }))]} /></CampoControl>
-          <CampoControl etiqueta="Desde"><input type="date" className="ck-input" value={per.desde} max={d.hoy} onChange={(e) => setPer({ ...per, desde: e.target.value })} /></CampoControl>
-          <CampoControl etiqueta="Hasta" ayuda="Un período ya pasado, de hasta 3 meses"><input type="date" className="ck-input" value={per.hasta} max={d.hoy}
+          <CampoControl etiqueta="Desde"><Campo type="date"  value={per.desde} max={d.hoy} onChange={(e) => setPer({ ...per, desde: e.target.value })} /></CampoControl>
+          <CampoControl etiqueta="Hasta" ayuda="Un período ya pasado, de hasta 3 meses"><Campo type="date"  value={per.hasta} max={d.hoy}
             onChange={(e) => setPer({ ...per, hasta: e.target.value })} /></CampoControl>
         </div>
         </div>
@@ -84,7 +84,7 @@ export function Simulador({ d }: { d: DatosHonorarios }) {
               cabeceras={['Fecha', 'Servicio', { texto: 'Base', num: true }, { texto: 'Regla actual', num: true }, { texto: 'Regla de prueba', num: true }, { texto: 'Diferencia', num: true }]}>
               {r.filas.map((f) => {
                 const x = f.prueba == null ? null : Math.round((f.prueba - f.actual) * 100) / 100;
-                return <div key={f.id} role="row" className="ck-fila">
+                return <Fila key={f.id}>
                   <Celda etiqueta="Fecha"><span className="tabular-nums">{fechaCorta(f.fecha)}</span></Celda>
                   <CeldaTitulo><b>{f.servicio}</b>{f.base < 0 && <small className="block text-muted-foreground">Anulación</small>}</CeldaTitulo>
                   <Celda etiqueta="Base" num><span className="tabular-nums">{money(f.base)}</span></Celda>
@@ -92,7 +92,7 @@ export function Simulador({ d }: { d: DatosHonorarios }) {
                   <Celda etiqueta="Regla de prueba" num>{f.prueba == null ? '—' : <><span className="tabular-nums">{money(f.prueba)}</span>
                     <small className="block text-muted-foreground">{f.motivo_prueba}</small></>}</Celda>
                   <Celda etiqueta="Diferencia" num><span className="tabular-nums">{x == null ? '—' : `${x > 0 ? '+' : ''}${money(x)}`}</span></Celda>
-                </div>;
+                </Fila>;
               })}
             </Tabla> : <Vacio icono="calendar-search" titulo="Sin cobros en el período" detalle="Prueba con otras fechas o con otro médico." />}
           </Bloque>

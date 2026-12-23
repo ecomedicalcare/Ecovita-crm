@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Apilado, Boton, BotonIcono, CampoControl, Celda, CeldaAcciones, confirmar, Modal, money, Tabla, toast, Vacio, CeldaTitulo } from '@/kit';
+import { Apilado, Boton, BotonIcono, CampoControl, Celda, CeldaAcciones, confirmar, Modal, money, Tabla, toast, Vacio, CeldaTitulo, Fila, Campo } from '@/kit';
 import { useConsulta } from '@/lib/consulta';
 
 import { APOYO, CAMPOS } from '../clases';
@@ -31,7 +31,7 @@ export function ModalConstancias({ abierto, anioInicial, onCerrar }: { abierto: 
       <Apilado>
         <div className="flex flex-col gap-2">
           <div className={CAMPOS}>
-            <CampoControl etiqueta="Año"><input type="number" inputMode="numeric" className="ck-input" min={2020} max={2100} value={anio} onChange={(e) => setAnio(Number(e.target.value))} /></CampoControl>
+            <CampoControl etiqueta="Año"><Campo type="number" inputMode="numeric"  min={2020} max={2100} value={anio} onChange={(e) => setAnio(Number(e.target.value))} /></CampoControl>
           </div>
           <p className={APOYO}>Cuenta cada liquidación en el año de su primer pago, como el IR-17. Al médico sin correo en su ficha se le imprime.</p>
         </div>
@@ -39,7 +39,7 @@ export function ModalConstancias({ abierto, anioInicial, onCerrar }: { abierto: 
           : error && !r ? <Vacio error icono="wifi-off" titulo="No se pudieron cargar las constancias" detalle={String(error)} />
           : !r ? <div className="eco-esqueleto" aria-busy="true"><i /><i /></div>
           : r.medicos.length ? <Tabla etiqueta={`Constancias de ${anio}`} cols={COLS} cabeceras={['Médico', { texto: 'ISR retenido', num: true }]}>
-            {r.medicos.map((m) => <div key={m.medico_id} role="row" className="ck-fila">
+            {r.medicos.map((m) => <Fila key={m.medico_id}>
               <CeldaTitulo><b>{m.medico}</b>
                 <small>{m.liquidaciones} {m.liquidaciones === 1 ? 'liquidación pagada' : 'liquidaciones pagadas'}{m.enviada ? ` · enviada el ${m.enviada.split('-').reverse().join('/')}` : ''}{m.correo ? '' : ' · sin correo'}</small></CeldaTitulo>
               <Celda etiqueta="ISR retenido" num><span className="tabular-nums">{m.retencion ? money(m.retencion) : '—'}</span></Celda>
@@ -48,7 +48,7 @@ export function ModalConstancias({ abierto, anioInicial, onCerrar }: { abierto: 
                 {r.gestiona && m.correo && <BotonIcono icono="mail" etiqueta={`Enviar la constancia a ${m.medico}`} disabled={ocupado === m.medico_id}
                   onClick={() => void enviar(m.medico_id, m.medico)} />}
               </CeldaAcciones>
-            </div>)}
+            </Fila>)}
           </Tabla> : <Vacio icono="file-search" titulo={`Sin liquidaciones pagadas en ${anio}`} detalle="Las constancias salen de las liquidaciones de honorarios ya pagadas." />}
       </Apilado>
     </Modal>
