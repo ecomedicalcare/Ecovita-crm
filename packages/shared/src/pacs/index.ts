@@ -24,3 +24,4 @@ export * from './mapa-informe.js';
 export * from './mapa-fistula.js';
 export * from './mapa-abdomen.js';
 export * from './puente.js';
+export * from './critico.js';

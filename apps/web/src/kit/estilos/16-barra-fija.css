@@ -10,11 +10,11 @@
 }
 /* Con la barra en pantalla, la página deja sitio abajo para que no tape lo último del formulario */
 body:has(.ck-barra-fija) .crm-main-content { padding-bottom: 5.5rem; }
-@media (max-width: 760px) {
-  /* En celular la barra va a lo ancho y «volver arriba» (y luego la IA) suben encima de ella */
-  .ck-barra-fija { width: calc(100% - 1rem); bottom: max(.5rem, env(safe-area-inset-bottom)); }
-  /* La barra puede ir en 2 filas (≈130 px): «volver arriba» sube por encima de ella */
-  body:has(.ck-barra-fija) .eco-totop { bottom: 9.75rem; }
-  body:has(.ck-barra-fija) .crm-main-content { padding-bottom: 10rem; }
+@media (max-width: 47.99rem) {
+  /* En celular va a lo ancho y encima de la barra inferior (isla de 64 px + joroba de 24, z 997; tapaba «Firmar», BTN 22-dic) */
+  .ck-barra-fija { width: calc(100% - 1rem); bottom: calc(6.75rem + env(safe-area-inset-bottom)); }
+  /* La barra puede ir en 2 filas (≈130 px): «volver arriba» y lo último de la página quedan por encima de ella */
+  body:has(.ck-barra-fija) .eco-totop { bottom: 16rem; }
+  body:has(.ck-barra-fija) .crm-main-content { padding-bottom: 16rem; }
 }
 @media print { .ck-barra-fija { display: none !important; } }

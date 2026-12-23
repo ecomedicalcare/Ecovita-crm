@@ -20,6 +20,7 @@ export const sqlFilas = (meses: number, where: string, orden: string, limite = '
     coalesce(pe.medico_solicitante_texto, '') AS sol_txt,
     mi.id::int AS mi_id, ${nombreMed('mi')} AS mi_n, mi.sexo AS mi_sx, (SELECT me.nombre FROM clinico.especialidades me WHERE me.id = mi.especialidad_id) AS mi_esp,
     pi.estado_informe AS inf_e, to_char(pi.firmado_en, 'YYYY-MM-DD HH24:MI:SS') AS inf_f, coalesce(pi.version, 1)::int AS inf_v, ${diasVigSql(meses)} AS inf_d,
+    EXISTS (SELECT 1 FROM pacs.criticos pc WHERE pc.estudio_id = pe.id AND pc.avisado_en IS NULL AND pc.deleted_at IS NULL) AS crit,
     pi.medico_firmante_id::int AS mf_id, ${nombreMed('mf')} AS mf_n, mf.sexo AS mf_sx
   FROM pacs.estudios pe JOIN clinico.pacientes p ON p.id = pe.paciente_id
   LEFT JOIN clinico.medicos mi ON mi.id = pe.medico_interpreta_id
@@ -33,7 +34,7 @@ export function aFila(r: R): FilaPacs {
     tipo: tituloEstudioPacs(s(r.tipo_estudio)), region: s(r.region), lado: ladoDe(r.lado), prioridad: s(r.prioridad) as FilaPacs['prioridad'], urgente: !!r.urgente,
     estado: s(r.estado) as FilaPacs['estado'], solicitado: s(r.sol), realizado: (r.rea as string) ?? null, entregado: (r.ent as string) ?? null, imagenes: Number(r.imgs) || 0,
     paciente: { nombre: s(r.pn), apellido: s(r.pa), cedula: s(r.pc), sexo: s(r.ps), edad: nOrNull(r.edad) },
-    solicitante: s(r.sol_txt),
+    solicitante: s(r.sol_txt), critico: !!r.crit,
     interpreta: r.mi_id ? { id: Number(r.mi_id), nombre: s(r.mi_n), sexo: (r.mi_sx as string) ?? null, esp: s(r.mi_esp) } : null,
     informe: r.inf_e ? { estado: s(r.inf_e) as EstadoInformePacs, firmado: (r.inf_f as string) ?? null, version: Number(r.inf_v) || 1, dias: nOrNull(r.inf_d),
       firmante: (r.mf_n as string) ?? null, firmante_sexo: (r.mf_sx as string) ?? null, firmante_id: nOrNull(r.mf_id) } : null,

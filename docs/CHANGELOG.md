@@ -8,6 +8,12 @@
   recibir sus imágenes por medio del puente de la clínica: une cada imagen al estudio solo si coinciden el número y el
   ID del paciente, y lo dudoso queda en «Imágenes sin asignar». En Configuración › PACS se crea y se revoca la clave del
   puente. Migración 143. Todavía no llega nada: falta instalar el puente (pacs-d2).
+- Nuevo: hallazgo crítico con aviso registrado (pacs-m2). En el informe se marca «Hallazgo crítico» con una línea; al
+  firmar, el estudio abre «Avisar hallazgo crítico» (llamar, WhatsApp o correo al médico del directorio) y se registra a
+  quién se avisó, por qué medio y cuándo. Hasta entonces sale en la campana, en la bandeja («Críticos sin avisar») y,
+  a los 60 minutos, se avisa por correo al administrador. Todo queda en la bitácora.
+- Nuevo: adenda firmada aparte (pacs-m2). Con el informe firmado, «Agregar adenda» suma una nota que el médico firma; sale
+  debajo del informe en el PDF con su fecha y su firma, sin cambiar el informe. La página del QR la menciona (sin el texto).
 - Nuevo: paletas en el diseño de la hoja (pl-pacs3). El estilo de una pieza se guarda con nombre y sirve en todas las
   hojas del centro («Aplicar a esta pieza»). También se copia el estilo de otra pieza y se quitan todos los estilos de
   una vez.

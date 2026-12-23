@@ -1,4 +1,5 @@
 import { exigirEntregaPublica } from '../../clinico/barrera';
+import { adendasDe } from './adenda';
 import { exigirMapaPublico } from '../mapa/cobro';
 import type { PdfCtxPacs, ValidarPacs } from '@ecovita/shared';
 import { ej, sel, tx, uno } from '@/lib/pg';
@@ -31,7 +32,7 @@ async function buscar(token: string, ip: string, imagen = false) {
     const v = await uno<{ inf: number; ver: number }>('SELECT informe_id::int AS inf, version::int AS ver FROM pacs.informes_versiones WHERE qr_token = :t AND deleted_at IS NULL LIMIT 1', { t: token });
     if (v) { viejo = v.ver; inf = v.inf; filtro = 'pi.id = :inf'; }
   }
-  const r = await uno<F>(`SELECT pi.estudio_id::int AS eid, pi.estado_informe AS est, coalesce(pi.version, 1)::int AS ver, pi.medico_firmante_id::int AS mid,
+  const r = await uno<F>(`SELECT pi.id::int AS iid, pi.estudio_id::int AS eid, pi.estado_informe AS est, coalesce(pi.version, 1)::int AS ver, pi.medico_firmante_id::int AS mid,
       to_char(pi.firmado_en AT TIME ZONE 'America/Santo_Domingo', 'YYYY-MM-DD') AS firm, to_char((pi.firmado_en + make_interval(months => :m)) AT TIME ZONE 'America/Santo_Domingo', 'YYYY-MM-DD') AS vence,
       floor(extract(epoch FROM (pi.firmado_en + make_interval(months => :m) - now())) / 86400)::int AS dias,
       round(100 * greatest(0, least(1, extract(epoch FROM (pi.firmado_en + make_interval(months => :m) - now())) / nullif(extract(epoch FROM make_interval(months => :m)), 0))))::int AS pct,
@@ -68,6 +69,8 @@ export async function validarPacs(token: string, ip: string, pase: string | null
       firma: conFirma ? m?.firma ?? null : null, sello: conFirma ? m?.sello ?? null : null },
     imagenes: conPase ? archivos.map((a) => ({ id: Number(a.id), nombre: s(a.n), collage: !!a.col })) : [], n_imagenes: archivos.length,
     imagenes_expiran: r.exp ? dmy(new Date(r.exp as string).toISOString()) : null, imagenes_vencidas: !!r.vencidas,
+    // pacs-m2 · F5: que existe cada adenda, cuándo y quién la firmó (sin su texto: la página pública no lleva datos clínicos)
+    adendas: firmado ? (await adendasDe(Number(r.iid), Number(r.ver) || 1)).map((a) => ({ firmado: dmy(a.firmado) ?? '', medico: a.medico })) : [],
     centro: { nombre: c.nombre, slogan: c.slogan, logo: cv.logo, rnc: c.rnc, telefono: c.telefono, whatsapp: c.whatsapp, email: c.email, web: c.web, direccion: c.direccion },
   };
 }

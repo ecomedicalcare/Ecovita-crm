@@ -643,6 +643,38 @@ Pestañas `PestanasGoo`, tabla `.ck-lista` + `.ck-filas`, pulso `ck-pulse`, moda
 - Prueba: `e2e/flujos/40-diseno-estilo-pieza.spec.ts`. Lo que sigue (paletas guardadas, «Copiar estilo»,
   «Restablecer» y encender `pacs_diseno_nuevo`) es pl-pacs3.
 
+## pacs-m2 · Hallazgo crítico y adenda (22-dic-2026)
+
+Decisiones de Carlos (22-dic-2026): **«Acuse registrado, 60 min»** y **«Adenda firmada aparte»**.
+- **Hallazgo crítico (F1):**
+  - En el informe, la sección «Hallazgo crítico» lleva un interruptor y el hallazgo en una línea (3–300). Es
+    obligatorio al firmar con el interruptor encendido, y la confirmación de firma lo repite.
+  - Al firmar nace un aviso pendiente en `pacs.criticos`, uno por estudio. Si se vuelve a firmar, se actualiza el
+    hallazgo sin reiniciar el reloj.
+  - Después de firmar se vuelve a `/pacs/:id?avisar=1`, que abre «Avisar hallazgo crítico»: el médico del directorio
+    (el del estudio, o se elige), con Llamar, WhatsApp con el mensaje listo y Enviar correo. Debajo, «Registrar aviso»:
+    a quién, el medio (teléfono, WhatsApp, correo, en persona) y una nota.
+  - Solo el registro cierra el circuito. Se registra una sola vez (409), y si el estudio no tenía médico solicitante,
+    se le une el elegido.
+  - Mientras está pendiente aparece en:
+    - el aviso rojo del estudio, con los minutos y si ya se avisó al administrador;
+    - la insignia del encabezado y de la bandeja;
+    - el filtro «Críticos sin avisar» (`?critico=1`);
+    - la campana, que se pone roja al pasar los 60 minutos.
+  - El cron de la agenda (cada 30 min, si los envíos automáticos están encendidos) escribe una sola vez a
+    `smtp_admin_email`, sin nombres de pacientes, y marca `escalado_en`.
+  - Bitácora: el informe firmado con «HALLAZGO CRÍTICO», `pacs_critico_avisado` y `pacs_critico_correo`. Pueden avisar
+    quienes editan o informan PACS.
+- **Adenda (F5):**
+  - Con el informe firmado, el estudio muestra «Adendas» y «Agregar adenda» (permiso de informar): el texto (3–4000) y
+    el médico que la firma (de entrada, el que interpreta).
+  - Va en `pacs.adendas`, unida a la versión del informe; una corrección empieza sin adendas. No se edita.
+  - Sale debajo del informe en el PDF, con su fecha y la firma del médico (sin firma si el PDF retiene firmas). La
+    página del QR muestra la fecha y el médico, nunca el texto.
+  - Al firmarla, la web pregunta si se reenvía el informe al paciente. Bitácora: `pacs_adenda`.
+  - Para un error del informe sigue «Re-editar informe firmado».
+- Pruebas: `packages/shared/test/pacs-m2-critico.test.ts` y `e2e/flujos/43-pacs-critico-adenda.spec.ts`.
+
 ## pl-pacs3 · Paletas y «Restablecer» (22-dic-2026)
 
 Decisiones de Carlos (22-dic-2026): las paletas son **«para todo el centro»**, y `pacs_diseno_nuevo` **lo enciende él**.

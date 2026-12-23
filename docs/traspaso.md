@@ -208,13 +208,19 @@ tokens releídos) gasta mucho más que el trabajo nuevo. Reglas:
    `apps/api/.env.local` a `deploy/sitio/.env.production` y `PORT=4100 node deploy/sitio/server.js`.
 6. Pruebas visuales con Playwright (`tools/qa-responsive.cjs`, capturas a 240/280/320/375/768/1024/1440 px).
 
-## 6. Dónde quedamos (21-dic-2026)
+## 6. Dónde quedamos (22-dic-2026)
+
+> **pacs-m2 · Hallazgo crítico y adenda (22-dic, Carlos: «Acuse registrado, 60 min» y «Adenda firmada aparte»).**
+> El informe se marca crítico con una línea. Al firmarlo, el estudio abre «Avisar hallazgo crítico» y se registra a
+> quién, cómo y cuándo. Mientras tanto sale en la campana, en la bandeja y en el encabezado; a los 60 min se escribe al
+> administrador. La adenda se firma aparte y sale debajo del informe en el PDF; el QR la menciona. Migración **142**.
+> Ficha `docs/modulos/pacs.md` §«pacs-m2». Sigue el plan de equipos (D1–D8).
 
 > **pacs-d1 · Puente con los equipos, base (22-dic, Carlos: «Procede» = D1–D8 y N1–N4 como se recomendaron).** Migración
 > **143** (puentes, equipos, bandeja `pacs.sin_asignar`, eventos y datos DICOM en estudios e imágenes), API pública
 > `/api/pacs/puente/:accion` con la clave del puente (lista de trabajo, recibir, estado) y la regla de unión por número
-> **e** ID del paciente en `shared`. Tarjeta «Puente con los equipos» en Configuración › PACS. Va después de pacs-m2
-> (migración 142): la rama se actualiza con `main` antes del PR. Detalle en `docs/modulos/pacs.md` §«Puente con los
+> **e** ID del paciente en `shared`. Tarjeta «Puente con los equipos» en Configuración › PACS, y toda esa pantalla
+> pasó a Tailwind (Carlos: «Pasarla a Tailwind ahora»; CSS 13 978 → 13 923). Detalle en `docs/modulos/pacs.md` §«Puente con los
 > equipos». **Sigue pacs-d2** (Orthanc + Worklists + instalador), que necesita la lista de equipos de Carlos.
 
 > **twm-pacs-b · PACS parte B a Tailwind (21-dic, Carlos: «Aprobar lo recomendado»; #497).** Informe, editor,
@@ -1087,9 +1093,10 @@ abiertos, y continúa donde quedó». Con eso basta: la rama y el PR guardan el 
   correo del informe todavía dice «informe radiológico» (`PACS_ASUNTO0`/`PACS_CUERPO0` y `envios/datos.ts`).
 - **pl-pacs1** (estilo por pieza, #516, en `main`) aprobado por Carlos (22-dic-2026).
 - **pl-pacs2** (hoja de imágenes, #517) aprobado por Carlos (22-dic-2026): de siempre es solo el collage («Solo la imagen»).
-- **pl-pacs3** (paletas del centro, copiar estilo y quitar todos los estilos) en `modulo/pl-pacs3` con PR y fusión
-  automática; falta que Carlos lo apruebe. `pacs_diseno_nuevo` sigue apagado: Carlos lo enciende él mismo. Sigue
-  pacs-m2 (`docs/plan-pacs-completo.md`).
+- **pl-pacs3** (paletas del centro, #518) aprobado por Carlos (22-dic-2026). `pacs_diseno_nuevo` sigue apagado: Carlos
+  lo enciende él mismo.
+- **pacs-m2** (hallazgo crítico con acuse y adenda firmada aparte, migración 142) en `modulo/pacs-m2` con PR y fusión
+  automática (#519), aprobado por Carlos (22-dic-2026). El plan de PACS sigue en otro hilo de Carlos.
 - **Plan de documentos y acceso (18-dic, esta cuenta):** D1–D5 aprobados. acc-1 (#474) y res-1 (#475) fusionados.
   **doc-1 hecho** en `modulo/doc-1` (PR al mostrárselo a Carlos): formato de bloques y dibujante único en shared
   (`documento-bloques.ts`, `documento-datos.ts`, `documento-dibujar.ts`), migración **124** `documentos.plantillas`, API

@@ -1,12 +1,14 @@
 import { exigirCobro, ordenDe } from '../../clinico/barrera';
 import { randomBytes } from 'node:crypto';
-import { aplanarCampos, ladoDiscrepa, type EstadoInformePacs, type RespGuardarInformePacs } from '@ecovita/shared';
+import { aplanarCampos, hallazgoCriticoSchema, ladoDiscrepa, type EstadoInformePacs, type RespGuardarInformePacs } from '@ecovita/shared';
 import { ej, fechaTexto, tx, uno } from '@/lib/pg';
 import type { Peticion } from '../../acceso/registro';
 import { err, exigir, id, log, puede, s, texto, type Entrada, type Quien } from '../comun';
 import { disenoEnUso } from '../../docmed/diseno';
 import { htmlSeguro, tieneTexto } from './html';
 import { ladoDe } from '../estudio/candado';
+import { abrirCritico } from './critico';
+import { olvidarContadores } from '../../marco/contadores';
 
 /**
  * guardar_informe y reabrir_informe del CRM. Borrador (autoguardado y Ctrl+S) o «Firmar y finalizar»: al firmar exige
@@ -28,6 +30,10 @@ export async function guardarInforme(q: Quien, i: Entrada, p: Peticion): Promise
   if (fin && !tieneTexto(t.hallazgos)) throw err('Los hallazgos son obligatorios para finalizar el informe.');
   if (fin && !tieneTexto(t.conclusion)) throw err('La impresión diagnóstica es obligatoria para finalizar el informe.');
   if (fin && !firmante) throw err('Selecciona el médico firmante para finalizar.');
+  // pacs-m2 · F1: un informe crítico se firma con el hallazgo escrito en una línea (nace el aviso pendiente)
+  const critico = i.critico === true, critTxt = texto(i.critico_texto, 300).replace(/<[^>]*>/g, '');
+  const hallazgo = fin && critico ? hallazgoCriticoSchema.safeParse(critTxt) : null;
+  if (hallazgo && !hallazgo.success) throw err(hallazgo.error.issues[0]?.message ?? 'Escriba el hallazgo crítico.', 400, 'critico_texto');
   // pacs-m1 (PAC-16): el aviso del lado también lo revisa la API; firmar pese a él exige la confirmación del médico
   const discrepa = fin ? ladoDiscrepa(ladoDe((await uno<{ l: string | null }>('SELECT lado AS l FROM pacs.estudios WHERE id = :id', { id: estudioId }))?.l), Object.values(t).join(' ')) : null;
   if (discrepa && i.lado_confirmado !== true) throw err(discrepa, 409, 'lado_discrepa');
@@ -51,15 +57,15 @@ export async function guardarInforme(q: Quien, i: Entrada, p: Peticion): Promise
     const estado: EstadoInformePacs = fin ? 'final' : corrige ? 'corregido' : 'borrador';
     const version = ex ? Number(ex.v) + (fin && corrige ? 1 : 0) : 1;
     // doc-4a: al firmar, la versión del diseño de la hoja con la que sale (null: la hoja de siempre)
-    const v = { ...t, f: firmante, pl: plantilla, est: estado, fin, ver: version, u: q.uid, dis: fin ? (await disenoEnUso('informe_pacs'))?.id ?? null : null };
+    const v = { ...t, crit: critico, ctx: critTxt || null, f: firmante, pl: plantilla, est: estado, fin, ver: version, u: q.uid, dis: fin ? (await disenoEnUso('informe_pacs'))?.id ?? null : null };
     // pacs-m1 (PAC-3): cada versión firmada con su QR; la v1 conserva el que ya tenía el informe
     const qr0 = randomBytes(20).toString('hex');
     const qrVer = !fin ? null : version === 1 && s(ex?.qr) ? s(ex?.qr) : qr0;
     let infId = Number(ex?.id) || 0;
     if (ex) await ej(`UPDATE pacs.informes SET medico_firmante_id = :f, plantilla_id = :pl, tecnica = :tecnica, hallazgos = :hallazgos, conclusion = :conclusion,
-        recomendaciones = :recomendaciones, estado_informe = :est, firmado_en = CASE WHEN :fin THEN now() END, diseno_id = :dis, version = :ver, qr_token = coalesce(:qrv, qr_token), actualizado_por = :u WHERE id = :id`, { ...v, qrv: qrVer, id: infId }, c);
-    else infId = Number((await uno<F>(`INSERT INTO pacs.informes (estudio_id, medico_firmante_id, plantilla_id, tecnica, hallazgos, conclusion, recomendaciones, estado_informe,
-        firmado_en, diseno_id, version, qr_token, token_pub, creado_por, creado_en) VALUES (:e, :f, :pl, :tecnica, :hallazgos, :conclusion, :recomendaciones, :est,
+        recomendaciones = :recomendaciones, critico = :crit, critico_texto = :ctx, estado_informe = :est, firmado_en = CASE WHEN :fin THEN now() END, diseno_id = :dis, version = :ver, qr_token = coalesce(:qrv, qr_token), actualizado_por = :u WHERE id = :id`, { ...v, qrv: qrVer, id: infId }, c);
+    else infId = Number((await uno<F>(`INSERT INTO pacs.informes (estudio_id, medico_firmante_id, plantilla_id, tecnica, hallazgos, conclusion, recomendaciones, critico, critico_texto, estado_informe,
+        firmado_en, diseno_id, version, qr_token, token_pub, creado_por, creado_en) VALUES (:e, :f, :pl, :tecnica, :hallazgos, :conclusion, :recomendaciones, :crit, :ctx, :est,
         CASE WHEN :fin THEN now() END, :dis, 1, :qr, :pub, :u, now()) RETURNING id::int`, { ...v, e: estudioId, qr: qr0, pub: randomBytes(16).toString('hex') }, c))?.id);
     if ('medico_solicitante_texto' in i || 'indicacion_clinica' in i)
       await ej('UPDATE pacs.estudios SET medico_solicitante_texto = :s, indicacion_clinica = :i WHERE id = :id', { s: texto(i.medico_solicitante_texto, 150).replace(/<[^>]*>/g, '') || null,
@@ -73,14 +79,16 @@ export async function guardarInforme(q: Quien, i: Entrada, p: Peticion): Promise
         { ...v, inf: infId, e: estudioId, mot: motivo, qrv: qrVer }, c);
       await ej(`UPDATE pacs.estudios SET estado = 'informado', fecha_informe = now(), fecha_realizacion = coalesce(fecha_realizacion, now()), medico_interpreta_id = :f,
           actualizado_por = :u WHERE id = :id`, { f: firmante, u: q.uid, id: estudioId }, c);
+      if (hallazgo?.success) await abrirCritico(c, { estudio: estudioId, informe: infId, version, hallazgo: hallazgo.data, uid: q.uid });
       // map-1 (I4): el mapa vascular se congela con la firma; corregirlo crea otra versión con motivo
       await ej('UPDATE pacs.mapas SET congelado = true, actualizado_por = :u WHERE estudio_id = :id AND deleted_at IS NULL AND NOT congelado', { u: q.uid, id: estudioId }, c);
     }
     const a = await uno<F>(`SELECT to_char(coalesce(actualizado_en, creado_en), 'YYYY-MM-DD HH24:MI:SS.US') AS a FROM pacs.informes WHERE id = :id`, { id: infId }, c);
     return { estado, version, num: s(e.num), base: s(a?.a) };
   });
-  await log(q, 'pacs_informe', `Informe del estudio ${r.num} — ${fin ? `firmado (v${r.version})` : 'borrador'}${discrepa ? ` · el médico confirmó el lado pese al aviso: ${discrepa}` : ''}`, p, estudioId);
-  return { ok: true, msg: fin ? 'Informe firmado y finalizado.' : 'Borrador guardado.', estado: r.estado, version: r.version, finalizado: fin,
+  if (hallazgo?.success) olvidarContadores();
+  await log(q, 'pacs_informe', `Informe del estudio ${r.num} — ${fin ? `firmado (v${r.version})` : 'borrador'}${hallazgo?.success ? ` · HALLAZGO CRÍTICO: ${hallazgo.data}` : ''}${discrepa ? ` · el médico confirmó el lado pese al aviso: ${discrepa}` : ''}`, p, estudioId);
+  return { ok: true, msg: fin ? (hallazgo?.success ? 'Informe firmado. Avise ahora el hallazgo crítico al médico.' : 'Informe firmado y finalizado.') : 'Borrador guardado.', estado: r.estado, version: r.version, finalizado: fin,
     guardado: fechaTexto(new Date()).slice(11, 16), base: r.base };
 }
 

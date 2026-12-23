@@ -25,7 +25,7 @@ problema de los collages se menciona solo para que no se repita aquí.
 | **pacs-ag1** | Crear el agente `auditor-pacs-flujo` (prefijo PAC) y la skill `ris-pacs-flujo`. Recorre orden → imágenes → collage → informe → firma → entrega con las invariantes I1–I10 y trae el informe a Carlos. **Agrega I11 (pedido de Carlos):** todo lo elegido para enviar llega completo: cada collage, cada imagen y cada informe; si algo no cabe, el correo lo dice y da el enlace. |
 | **pacs-m1** ✅ (19-dic) | Los arreglos P0 que Carlos apruebe, más F2 (lado) y F3 (collage unido a la versión firmada). Hecho: migración 132, ficha `docs/modulos/pacs.md` §«Lo firmado queda fijo». |
 | **pacs-e1** ✅ (19-dic) | Envíos de imágenes, ver §A1. Hecho: ficha `docs/modulos/pacs.md` §«Envío completo de imágenes»; PAC-12/15/17 cerrados. |
-| **pacs-m2** | F1 (hallazgo crítico con circuito cerrado) y F5 (adenda). |
+| **pacs-m2** ✅ (22-dic) | F1 (hallazgo crítico con circuito cerrado) y F5 (adenda). Hecho: migración 142, ficha `docs/modulos/pacs.md` §«pacs-m2». |
 | equipos | `docs/plan-pacs-equipos.md` cuando Carlos decida D1–D8. |
 
 ### A1. pacs-e1 · Qué se manda con el informe (pedido de Carlos)
