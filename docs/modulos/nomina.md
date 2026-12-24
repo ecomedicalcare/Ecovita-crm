@@ -739,3 +739,6 @@ en cada sección y en los formularios de empleado, préstamo, novedad y ausencia
 - `npm run auditar-kit`: Nómina 90 %, sin ✗ (las 5 `<table>` son de impresos).
 - PACS: «Avisar hallazgo crítico» se abre aunque la ficha se pinte antes con la copia guardada (arregla el e2e 43 que
   fallaba a ratos en el CI).
+- **Cierre aprobado (24-dic-2026, Carlos: «Todo, con los ajustes del kit»).** Se aplicaron en el kit ESP-1 (modal con
+  radio de 24 px, `rounded-xl`) y ESP-2 (8 px entre los botones de cada fila, `.ck-fila__acts`). Nómina queda COMPLETA
+  en la Parte B; sigue Inicio.

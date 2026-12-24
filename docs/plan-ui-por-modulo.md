@@ -117,7 +117,7 @@ mayor a menor CSS viejo. Medido el 9-dic (usos de clases `ck-*` en el TSX · lí
 
 | # | Módulo | `ck-*` | CSS | Nota |
 |---|---|---|---|---|
-| 1 | Nómina | 153 | 0 | Piloto; «Nuevo empleado» como asistente. Después sigue nom-2 |
+| 1 | Nómina | 153 | 0 | ✅ Completo M0–M7 (24-dic-2026, PR #530–#548). Piloto; «Nuevo empleado» como asistente |
 | 2 | Inicio (Dashboard) | 72 | 0 | Sparklines y cifras |
 | 3 | Agenda (y Tareas) | 104 / 41 | 0 / 351 | Ya en Tailwind en gran parte (C-ag1…6) |
 | 4 | Pacientes | 146 | 1053 | La hoja más grande de `kit/estilos/modulos` |
