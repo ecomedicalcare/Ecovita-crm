@@ -1,7 +1,7 @@
-import { useState, type MouseEvent } from 'react';
+import { useEffect, useState, type MouseEvent } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { PERFILES_DASH, RANGOS_REP, type DatosDash, type PerfilDash, type RangoRep } from '@ecovita/shared';
-import { abrirMenu, Boton, BotonIcono, Icono, IndicadorVivo, PestanasGoo, Campo, CabeceraPagina } from '@/kit';
+import { PERFILES_DASH, RANGOS_REP, rangoPersonalizadoSchema, type DatosDash, type PerfilDash, type RangoRep } from '@ecovita/shared';
+import { abrirMenu, Boton, BotonIcono, Icono, IndicadorVivo, PestanasGoo, Fecha, CabeceraPagina, useErrores } from '@/kit';
 import { useAuth } from '@/auth/AuthContext';
 import { cn } from '@/lib/utils';
 import { useHace } from '@/components/ecognia/Actualizado';
@@ -26,6 +26,9 @@ export function Cabecera({ d, f, setF, privado, onPrivado, auto, onAuto, actuali
   const { usuario, puede } = useAuth();
   const ir = useNavigate();
   const [desde, setDesde] = useState(f.desde), [hasta, setHasta] = useState(f.hasta);
+  // Si el período cambia desde fuera (otra pestaña, «Más períodos»), los campos lo siguen
+  useEffect(() => { setDesde(f.desde); setHasta(f.hasta); }, [f.desde, f.hasta]);
+  const e = useErrores(() => rangoPersonalizadoSchema.safeParse({ desde, hasta }));
   const ahora = new Date(), h = ahora.getHours();
   const saludo = h < 12 ? 'Buenos días' : h < 19 ? 'Buenas tardes' : 'Buenas noches';
   const nombre = (usuario?.nombreCompleto ?? '').trim().split(/\s+/)[0] || 'de nuevo';
@@ -79,10 +82,11 @@ export function Cabecera({ d, f, setF, privado, onPrivado, auto, onAuto, actuali
           <Boton variante={activa === 'mas' ? 'soft' : 'ghost'} icono="chevron-down" aria-haspopup="menu" onClick={masRangos}>{activa === 'mas' ? etqRango(f.rango) : 'Más períodos'}</Boton>
         </div>
         {f.rango === 'custom' && (
-          <form className="flex flex-wrap items-end gap-2 print:hidden" onSubmit={(e) => { e.preventDefault(); if (desde && hasta) setF({ ...f, desde, hasta }); }}>
-            <Campo etiqueta="Desde" type="date" value={desde} onChange={(e) => setDesde(e.target.value)} required />
-            <Campo etiqueta="Hasta" type="date" value={hasta} onChange={(e) => setHasta(e.target.value)} required />
-            <Boton variante="primary" type="submit">Aplicar</Boton>
+          <form className="flex flex-wrap items-start gap-2 print:hidden" noValidate
+            onSubmit={(x) => { x.preventDefault(); const r = e.validar(); if (r) setF({ ...f, ...r }); }}>
+            <Fecha etiqueta="Desde" obligatorio valor={desde} max={hasta || undefined} onCambiar={(v) => { setDesde(v); e.para('desde').onCambio(); }} error={e.para('desde').error} />
+            <Fecha etiqueta="Hasta" obligatorio valor={hasta} min={desde || undefined} onCambiar={(v) => { setHasta(v); e.para('hasta').onCambio(); }} error={e.para('hasta').error} />
+            <Boton variante="primary" type="submit" className="self-end">Aplicar período</Boton>
           </form>
         )}
       </div>
