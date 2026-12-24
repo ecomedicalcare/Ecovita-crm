@@ -29,7 +29,7 @@ export function Documentos({ f, editar }: { f: FichaEmpleado; editar: boolean })
   const [ocupado, setOcupado] = useState(false);
   const subir = async (file: File | undefined) => {
     if (!file) return;
-    if (file.size > MAX) { toast('error', 'El archivo pasa de 5 MB.'); return; }
+    if (file.size > MAX) { toast('error', 'El archivo pasa de 5 MB: redúcelo o escanéalo con menos calidad.'); return; }
     setOcupado(true);
     try {
       const r = await subirDocumento({ empleado_id: f.datos.id, tipo, nombre: nombre.trim() || file.name.replace(/\.[^.]+$/, ''), b64: await aBase64(file) });
@@ -44,7 +44,7 @@ export function Documentos({ f, editar }: { f: FichaEmpleado; editar: boolean })
     catch (e) { toast('error', (e as Error).message); }
   };
   const quitar = async (id: number, n: string) => {
-    if (!(await confirmar({ title: `¿Quitar «${n}»?`, icon: 'warning', confirmButtonText: 'Quitar' })).isConfirmed) return;
+    if (!(await confirmar({ title: `¿Quitar «${n}»?`, icon: 'warning', confirmButtonText: 'Quitar documento' })).isConfirmed) return;
     try { toast('ok', (await quitarDocumento(id)).mensaje); } catch (e) { toast('error', (e as Error).message); }
   };
   return (

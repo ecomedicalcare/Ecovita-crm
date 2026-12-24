@@ -37,7 +37,7 @@ export const relojSchema = z.object({
   serie: texto(40),
   marca: texto(40),
   modelo: texto(40),
-  zona: z.string().trim().default(ZONA_RELOJ).refine(zonaValida, 'Zona horaria desconocida.'),
+  zona: z.string().trim().default(ZONA_RELOJ).refine(zonaValida, 'Zona horaria desconocida: escríbela como America/Santo_Domingo.'),
   usa_teclas: z.boolean().default(false),
   ip_permitida: texto(45).refine((v) => !v || /^[0-9a-fA-F.:]+$/.test(v), 'Escribe una IP válida o déjala vacía.'),
   activo: z.boolean().default(true),
@@ -75,7 +75,7 @@ export const filaRelojSchema = z.object({
 export type FilaReloj = z.infer<typeof filaRelojSchema>;
 export const importarRelojSchema = z.object({
   reloj_id: z.number().int().positive(),
-  filas: z.array(filaRelojSchema).min(1, 'El archivo no trae marcas.').max(20_000, 'Sube hasta 20 000 marcas por archivo.'),
+  filas: z.array(filaRelojSchema).min(1, 'El archivo no trae marcas.').max(20_000, 'Sube hasta 20,000 marcas por archivo.'),
   mapeo: mapeoArchivoSchema.optional(),
 });
 export const apiMarcasSchema = z.object({ marcas: z.array(filaRelojSchema).min(1).max(1000, 'Manda hasta 1000 marcas por llamada.') });

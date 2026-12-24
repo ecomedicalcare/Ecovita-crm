@@ -40,14 +40,14 @@ export function validar<S extends ZodTypeAny>(esquema: S, datos: unknown): outpu
 function enEspanol(e: ZodIssue): string {
   if (!/^(Invalid|Required|Expected|String must|Number must|Array must)/.test(e.message)) return e.message;
   if (e.code === 'invalid_type' && e.received === 'undefined') return 'Este campo es obligatorio.';
-  if (e.code === 'invalid_enum_value') return `Elija una opción válida: ${e.options.join(', ')}.`;
-  return 'Revise este dato: no tiene el formato esperado.';
+  if (e.code === 'invalid_enum_value') return `Elige una opción válida: ${e.options.join(', ')}.`;
+  return 'Revisa este dato: no tiene el formato esperado.';
 }
 
 /** Un id positivo de la entrada o un 400. */
 export function idDe(v: unknown, campo = 'id'): number {
   const n = Number(v);
-  if (!Number.isInteger(n) || n <= 0) throw new HttpError(400, 'Falta el registro.', campo);
+  if (!Number.isInteger(n) || n <= 0) throw new HttpError(400, 'Falta elegir el registro: actualiza la lista e intenta de nuevo.', campo);
   return n;
 }
 

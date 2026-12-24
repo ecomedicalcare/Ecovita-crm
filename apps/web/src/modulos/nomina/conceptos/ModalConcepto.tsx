@@ -44,7 +44,7 @@ export function ModalConcepto({ c, onCerrar }: { c: ConceptoNomina | 'nuevo' | n
   return (
     <Modal abierto={!!c} onCerrar={onCerrar} antesDeCerrar={cambios.preguntar} icono="list-checks" titulo={c === 'nuevo' ? 'Nuevo concepto' : sistema ? f.nombre : 'Editar concepto'}
       subtitulo={sistema ? 'Concepto del sistema: sus reglas siguen la ley. Solo se elige la cuenta contable.' : undefined}
-      pie={<><Boton onClick={cambios.cerrarCon(onCerrar)}>Cancelar</Boton><Boton variante="primary" icono="save" ocupado={ocupado} onClick={() => void guardar()}>Guardar</Boton></>}>
+      pie={<><Boton onClick={cambios.cerrarCon(onCerrar)}>Cancelar</Boton><Boton variante="primary" icono="save" ocupado={ocupado} onClick={() => void guardar()}>Guardar concepto</Boton></>}>
       <Apilado como="form" noValidate onSubmit={(x) => { x.preventDefault(); void guardar(); }}>
         <div className={CAMPOS}>
           {!sistema && <>

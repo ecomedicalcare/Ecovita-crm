@@ -56,7 +56,7 @@ export async function fichaEmpleado(q: Quien, id: number): Promise<FichaEmpleado
         (SELECT json_build_object('id', p.id, 'estado', p.estado) FROM nomina.liquidaciones l JOIN nomina.periodos p ON p.id = l.periodo_id
           WHERE l.empleado_id = e.id AND l.deleted_at IS NULL ORDER BY l.id DESC LIMIT 1) AS liquidacion
       FROM nomina.empleados e WHERE e.id = :id AND e.deleted_at IS NULL`, { id });
-  if (!e) throw new HttpError(404, 'Empleado no encontrado.', 'no_encontrado');
+  if (!e) throw new HttpError(404, 'Ese empleado ya no existe: actualiza la lista.', 'no_encontrado');
   const [salarios, dependientes, formacion, documentos] = await Promise.all([
     sel<{ id: number; monto: string; vigenteDesde: string; motivo: string; por: string }>(`SELECT s.id::int, s.monto::text,
         ${F('s.vigente_desde')} AS "vigenteDesde", s.motivo,

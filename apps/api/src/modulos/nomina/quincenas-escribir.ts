@@ -44,7 +44,7 @@ const posteriorAprobada = (c: PoolClient, q: string) =>
 
 export const leerPeriodo = async (c: PoolClient, id: number) => {
   const p = await uno<Per>(`SELECT ${COLS} FROM nomina.periodos WHERE id = :id FOR UPDATE`, { id }, c);
-  if (!p) throw new HttpError(404, 'Quincena no encontrada.', 'no_encontrado');
+  if (!p) throw new HttpError(404, 'Esa quincena ya no existe: actualiza la lista.', 'no_encontrado');
   return p;
 };
 

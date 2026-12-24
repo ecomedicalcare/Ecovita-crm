@@ -48,7 +48,7 @@ const retenidoMes = (e: number, desde: string, hasta: string, c?: Cliente) => un
 
 export async function armarLiquidacion(periodo: number, c?: Cliente): Promise<LiquidacionArmada> {
   const l = await leer(periodo, c);
-  if (!l) throw new HttpError(404, 'Liquidación no encontrada.', 'no_encontrado');
+  if (!l) throw new HttpError(404, 'Esa liquidación ya no existe: actualiza la lista.', 'no_encontrado');
   const qSal = quincenaDe(l.salida), anio = Number(l.salida.slice(0, 4));
   const ult = await uno<{ q: string | null }>(`SELECT to_char(max(p.quincena), 'YYYY-MM-DD') AS q FROM nomina.recibos r JOIN nomina.periodos p ON p.id = r.periodo_id
     WHERE r.empleado_id = :e AND p.tipo = 'quincena' AND p.estado <> 'calculada'`, { e: l.empleado_id }, c);
@@ -95,13 +95,13 @@ export async function armarLiquidacion(periodo: number, c?: Cliente): Promise<Li
     WHERE r.empleado_id = :e AND p.tipo = 'regalia' AND p.anio = :anio AND p.estado <> 'calculada'`, { e: l.empleado_id, anio }, c);
   const pendientes: string[] = [];
   let regalia: { monto: number; explica: string } | null = null;
-  if (cobro) pendientes.push(`La regalía ${anio} ya se pagó en su corrida: no se repite.`);
+  if (cobro) pendientes.push(`La regalía ${anio} ya se pagó en su propio pago: no se repite.`);
   else {
     const topeMin = v('regalia_tope_minimos', 5);
     const calc = calcularRegalia(mesesRegalia({ anio, ingreso: l.ingreso, salida: l.salida, salarios: hist, devengado: mapa, divisor }), null, pr.minimo, topeMin);
     if (calc.monto > 0) regalia = { monto: calc.monto, explica: reciboRegalia(calc, topeMin).lineas[0]!.explica };
   }
-  pendientes.push(`La bonificación de ${anio} se paga después, en su corrida, si hubo utilidad y en proporción a los días trabajados (D6).`);
+  pendientes.push(`La bonificación de ${anio} se paga después, en su propio pago, si hubo utilidad y en proporción a los días trabajados (D6).`);
 
   const cuotas = await sel<{ id: number; prestamo_id: number; numero: number; monto: string; tipo: 'avance' | 'prestamo'; quincena: string }>(`SELECT k.id::int,
       k.prestamo_id::int, k.numero, (k.monto - k.cobrado)::text AS monto, p.tipo, k.quincena::text

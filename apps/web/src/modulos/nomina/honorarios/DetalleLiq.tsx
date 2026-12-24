@@ -50,18 +50,18 @@ export function DetalleLiq({ id }: { id: number }) {
   const anular = async () => {
     const r = await confirmar({ title: `¿Anular ${l.numero}?`, text: `Sus partes vuelven a la producción y se pueden calcular otra vez.${l.compra_id
       ? ` También se anula su compra${l.ncf_origen === 'clinica' ? ' y el B11 va al 608' : ''}.` : ''}`, icon: 'warning',
-      confirmButtonText: 'Anular', input: 'textarea', inputLabel: 'Motivo', inputValidator: (v) => (v.trim().length < 3 ? 'Escribe el motivo.' : null) });
+      confirmButtonText: 'Anular liquidación', input: 'textarea', inputLabel: 'Motivo', inputValidator: (v) => (v.trim().length < 3 ? 'Escribe el motivo.' : null) });
     if (r.isConfirmed) await paso(() => anularLiquidacion(l.id, String(r.value ?? '').trim()));
   };
   // hon-3b2: antes del pago se manda la liquidación para que la revise; después, el comprobante de pago
   const enviar = async () => {
     const doc = l.pagado > 0 ? 'pago' : 'liquidacion';
     if ((await confirmar({ title: `¿Enviar ${doc === 'pago' ? 'el comprobante de pago' : 'la liquidación'} a ${l.medico}?`,
-      text: 'Le llega un enlace personal a su correo, de un solo uso, que vence en 7 días.', icon: 'question', confirmButtonText: 'Enviar' })).isConfirmed)
+      text: 'Le llega un enlace personal a su correo, de un solo uso, que vence en 7 días.', icon: 'question', confirmButtonText: 'Enviar liquidación' })).isConfirmed)
       await paso(() => enviarLiquidacion({ id: l.id, doc }));
   };
   const quitar = async (x: LineaLiqHonorario) => {
-    if ((await confirmar({ title: '¿Quitar este ajuste?', text: x.motivo, icon: 'warning', confirmButtonText: 'Quitar' })).isConfirmed) await paso(() => quitarAjusteLiquidacion(x.id));
+    if ((await confirmar({ title: '¿Quitar este ajuste?', text: x.motivo, icon: 'warning', confirmButtonText: 'Quitar ajuste' })).isConfirmed) await paso(() => quitarAjusteLiquidacion(x.id));
   };
   const puedeAnular = l.estado !== 'anulada' && l.estado !== 'pagada';
   return (
@@ -103,7 +103,7 @@ export function DetalleLiq({ id }: { id: number }) {
               {abierta && x.estado === 'pendiente' && <BotonIcono icono="check-check" etiqueta="Resolver la objeción" onClick={() => setLinea({ modo: 'resolver', liquidacion_id: l.id, objecion: x })} />}
             </CeldaAcciones>
           </Fila>)}
-        </Tabla> : <Vacio icono="check" titulo="Sin ajustes ni objeciones" detalle={abierta ? 'Si el médico objeta algo, anótelo aquí antes de aprobar.' : undefined} />}
+        </Tabla> : <Vacio icono="check" titulo="Sin ajustes ni objeciones" detalle={abierta ? 'Si el médico objeta algo, anótalo aquí antes de aprobar.' : undefined} />}
       </Bloque>
       <PartesLiq l={l} />
       <ModalLineaLiq abierta={linea} partes={l.partes} onCerrar={() => setLinea(null)} />

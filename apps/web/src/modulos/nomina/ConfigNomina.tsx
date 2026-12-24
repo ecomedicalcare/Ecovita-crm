@@ -41,6 +41,6 @@ export default function ConfigNomina({ tab }: { tab: string }) {
     case 'ponche_reglas': return <ReglasPonche />;
     case 'ponche_relojes': return <Relojes />;
     case 'nomina_honorarios': return <CfgHonorarios />;
-    default: return <Vacio icono="settings" titulo="Sección no encontrada" />;
+    default: return <Vacio icono="settings" titulo="Sección no encontrada" detalle="Elige otra sección en el menú de Configurar." />;
   }
 }

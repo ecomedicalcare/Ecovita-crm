@@ -48,7 +48,7 @@ export async function datosVolante(id: number, c?: Cliente): Promise<VolanteDato
     { id },
     c,
   );
-  if (!r) throw new HttpError(404, 'Recibo no encontrado.', 'no_encontrado');
+  if (!r) throw new HttpError(404, 'Ese recibo ya no existe: actualiza la lista.', 'no_encontrado');
   if (r.estado === 'calculada') throw new HttpError(409, 'El volante sale cuando la quincena está aprobada.', 'estado');
   const lineas = await sel<Linea>(
     `SELECT nombre, tipo, monto::float, explica FROM nomina.recibo_lineas WHERE recibo_id = :id ORDER BY orden`,
@@ -100,7 +100,7 @@ export async function enviarVolantes(q: Quien, i: unknown, p: Peticion) {
     `SELECT to_char(quincena, 'YYYY-MM-DD') AS quincena, estado, tipo, anio, etiqueta FROM nomina.periodos WHERE id = :id`,
     { id: d.periodo },
   );
-  if (!per) throw new HttpError(404, 'Quincena no encontrada.', 'no_encontrado');
+  if (!per) throw new HttpError(404, 'Esa quincena ya no existe: actualiza la lista.', 'no_encontrado');
   if (per.estado === 'calculada')
     throw new HttpError(409, 'Los volantes se envían cuando la quincena está aprobada.', 'estado');
   const recs = await sel<{ id: number; nombre: string; correo: string | null }>(

@@ -663,7 +663,7 @@ Lo que se ve y se propone para M1 (se le muestra a Carlos antes de tocarlo):
   con `Insignia`.
 - **Clases `ck-*` escritas en Nómina: 764 → 0.** Lo que queda de `ck-*` vive dentro de las piezas del kit.
 
-## Parte B · M3 · Formularios (24-dic-2026, primera parte)
+## Parte B · M3 · Formularios (24-dic-2026)
 
 - `auditor-formularios-validacion`: 1 crítico y 8 importantes. Arreglados aquí: doble envío (FRM-001: `Boton ocupado`
   ahora también queda `disabled` en todo el CRM y cada guardar revisa `ocupado`), errores bajo su campo con foco al
@@ -683,3 +683,19 @@ Lo que se ve y se propone para M1 (se le muestra a Carlos antes de tocarlo):
 - Las barras (salarios por departamento, costo por grupo, honorarios por médico) siguen con `GraficaBarras` (2D·3D y
   burbuja); la de departamentos ahora escribe moneda en la burbuja. Si una lista pasa de 12, la etiqueta dice «los 12 primeros».
 - `CajaGrafica vacia` ya no dibuja la gráfica debajo del aviso (kit). `auditor-graficas`: 0 críticos.
+
+## Parte B · M5 · Textos (24-dic-2026)
+
+`auditor-textos`: 0 críticos, 7 importantes y 14 mejoras. Se aplicaron los importantes y las mejoras baratas:
+
+- **De tú en todo lo interno** (TXT-001): pantallas, mensajes de `packages/shared` (honorarios) y de la API de Nómina.
+  El portal y los impresos del médico siguen de usted (marca: «de usted con externos»).
+- **Mensajes en español** en los esquemas que caían en el texto genérico de Zod (TXT-002): salario, notas, foto,
+  días de vencimiento y aviso.
+- **Botones que dicen qué hacen** (TXT-003/018/015): «Eliminar turno», «Quitar ausencia», «Anular liquidación»,
+  «Restablecer PIN», «Guardar concepto», «Registrar préstamo», «Cerrar» en vez de «Listo»…
+- **Errores con salida** (TXT-007/008/016): «Ese préstamo ya no existe: actualiza la lista.», el archivo de más de 5 MB,
+  el equipo sin ubicación, la zona horaria y la hoja de Excel sin encabezados dicen qué hacer.
+- **Un término para lo mismo** (TXT-013): «corrida» → «nómina aprobada» o «pago» en lo que se ve; plurales correctos
+  (TXT-006/012) y cifras es-DO (20,000).
+- Los cambios de texto se le muestran a Carlos en el antes/después de M7.

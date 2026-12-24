@@ -35,7 +35,7 @@ export async function guardarAusencia(q: Quien, i: unknown, p: Peticion) {
   const d = validar(ausenciaSchema, i);
   const e = await uno<{ nombre: string; estado: string; usuario: number | null; salario: string | null }>(`SELECT e.nombres || ' ' || e.apellidos AS nombre,
       e.estado, e.usuario_id::int AS usuario, ${SALARIO_HOY}::text AS salario FROM nomina.empleados e WHERE e.id = :id AND e.deleted_at IS NULL`, { id: d.empleado_id, hoy: hoyRD() });
-  if (!e) throw new HttpError(404, 'Empleado no encontrado.', 'empleado_id');
+  if (!e) throw new HttpError(404, 'Ese empleado ya no existe: actualiza la lista.', 'empleado_id');
   if (e.usuario === q.uid) throw new HttpError(403, 'No registras ausencias a tu nombre: las registra otra persona (control interno).', 'propia');
   if (e.estado !== 'activo') throw new HttpError(400, 'Ese empleado está de baja: no lleva ausencias nuevas.', 'empleado_id');
   const conGoce = d.tipo === 'permiso' || CON_SUBSIDIO.includes(d.tipo) ? d.con_goce : true;

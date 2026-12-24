@@ -21,7 +21,7 @@ export function TablaProvisiones({ p, abrir }: { p: ReporteProvisiones; abrir: A
     <>
       <div className="flex flex-col gap-2 p-4">
         <p className={APOYO}>Al {dia(p.corte)}, la clínica ya debe {money(t.regalia + t.vacaciones)}: regalía acumulada {money(t.regalia)} y {nf(t.vacDias)} día(s) de
-          vacaciones ganadas ({money(t.vacaciones)}). Solo es un reporte: el gasto se registra al aprobar cada corrida (D4).</p>
+          vacaciones ganadas ({money(t.vacaciones)}). Solo es un reporte: el gasto se registra al aprobar cada nómina (D4).</p>
         <p className={APOYO}>Referencia, si se desahuciara hoy a todos: preaviso {money(t.preaviso)} y cesantía {money(t.cesantia)}, con el salario vigente.</p>
       </div>
       {p.filas.length > 0 && (

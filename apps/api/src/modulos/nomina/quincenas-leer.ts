@@ -67,7 +67,7 @@ const DOC_IMPRESO: Record<string, string> = { descargo: 'el recibo de descargo',
 
 export async function verQuincena(q: Quien, id: number, reporte?: Peticion, doc?: string | null): Promise<DetallePeriodo> {
   const p = await uno<Fila>(`${BASE} WHERE p.id = :id`, { id });
-  if (!p) throw new HttpError(404, 'Quincena no encontrada.', 'no_encontrado');
+  if (!p) throw new HttpError(404, 'Esa quincena ya no existe: actualiza la lista.', 'no_encontrado');
   // D5 (nom-9): quien solo ve Nómina recibe los totales de la corrida, sin recibos ni detalle por persona
   const detalle = veRecibos(q);
   if (reporte && !detalle) exigirDetalle(q, true);
@@ -109,7 +109,7 @@ export async function verRecibo(q: Quien, id: number): Promise<ReciboDetalle> {
       d.cotizable::float, d.gravable::float, d.afp::float, d.sfs::float, d.dependientes::float, d.afp_empleador::float AS "afpEmpleador",
       d.sfs_empleador::float AS "sfsEmpleador", d.srl::float, d.infotep::float
     FROM (${RECIBOS} WHERE r.id = :id) x JOIN nomina.recibos d ON d.id = x.id JOIN nomina.periodos p ON p.id = d.periodo_id`, { id, uid: q.uid });
-  if (!r) throw new HttpError(404, 'Recibo no encontrado.', 'no_encontrado');
+  if (!r) throw new HttpError(404, 'Ese recibo ya no existe: actualiza la lista.', 'no_encontrado');
   const lineas = await sel<{ clave: string; nombre: string; tipo: TipoLinea; monto: number; explica: string; ot: 'novedad' | 'cuota' | null; oi: number | null; onum: number | null }>(
     `SELECT clave, nombre, tipo, monto::float, explica, origen_tipo AS ot, origen_id::int AS oi, origen_numero AS onum
      FROM nomina.recibo_lineas WHERE recibo_id = :id ORDER BY orden`, { id });
@@ -124,7 +124,7 @@ export async function exportarQuincena(q: Quien, id: number, p: Peticion): Promi
   exigirDetalle(q, true);
   const per = await uno<{ quincena: string; estado: EstadoPeriodo; tipo: PeriodoFila['tipo']; anio: number | null; etiqueta: string | null }>(`SELECT
     to_char(quincena, 'YYYY-MM-DD') AS quincena, estado, tipo, anio, etiqueta FROM nomina.periodos WHERE id = :id`, { id });
-  if (!per) throw new HttpError(404, 'Quincena no encontrada.', 'no_encontrado');
+  if (!per) throw new HttpError(404, 'Esa quincena ya no existe: actualiza la lista.', 'no_encontrado');
   const filas = await sel<Record<string, string>>(`SELECT coalesce(e.codigo, '') AS codigo, e.nombres || ' ' || e.apellidos AS nombre,
       coalesce(r.dias::text, '') AS dias, r.bruto::text, r.afp::text, r.sfs::text, r.dependientes::text, r.isr::text,
       (r.descuentos - r.afp - r.sfs - r.dependientes - r.isr)::text AS otros, r.neto::text, r.afp_empleador::text AS afpp,

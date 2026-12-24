@@ -35,7 +35,7 @@ export function ModalParametro({ abierto, vigentes, onCerrar }: { abierto: boole
   };
   return (
     <Modal abierto={abierto} onCerrar={onCerrar} antesDeCerrar={cambios.preguntar} icono="scale" titulo="Nuevo valor de un parámetro" subtitulo="El anterior se conserva: el nuevo rige desde su fecha."
-      pie={<><Boton onClick={cambios.cerrarCon(onCerrar)}>Cancelar</Boton><Boton variante="primary" icono="save" ocupado={ocupado} onClick={() => void guardar()}>Guardar</Boton></>}>
+      pie={<><Boton onClick={cambios.cerrarCon(onCerrar)}>Cancelar</Boton><Boton variante="primary" icono="save" ocupado={ocupado} onClick={() => void guardar()}>Guardar parámetro</Boton></>}>
       <Apilado como="form" noValidate onSubmit={(x) => { x.preventDefault(); void guardar(); }}>
         <div className={CAMPOS}>
           <CampoControl etiqueta="Parámetro *" ancho {...e.para('clave')}><Seleccion valor={f.clave} onCambiar={(v) => pon({ clave: v })} opciones={[...opciones.map((o) => ({ valor: String(o.clave), etiqueta: NOMBRES[o.clave] ?? o.clave }))]} /></CampoControl>

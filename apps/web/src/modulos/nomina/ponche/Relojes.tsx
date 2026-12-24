@@ -32,7 +32,7 @@ export function Relojes() {
   const ed = d.editar, A = ed ? ' 8.5rem' : '';
   const intentar = async (f: () => Promise<{ mensaje: string }>) => { try { toast('ok', (await f()).mensaje); } catch (e) { toast('error', (e as Error).message); } };
   const quitar = async (r: RelojFila) => {
-    if (!(await confirmar({ title: `¿Quitar el reloj «${r.nombre}»?`, text: 'Deja de recibir marcas. Las que ya mandó se conservan.', icon: 'warning', confirmButtonText: 'Quitar' })).isConfirmed) return;
+    if (!(await confirmar({ title: `¿Quitar el reloj «${r.nombre}»?`, text: 'Deja de recibir marcas. Las que ya mandó se conservan.', icon: 'warning', confirmButtonText: 'Quitar reloj' })).isConfirmed) return;
     await intentar(() => borrarReloj(r.id));
   };
   const llaveNueva = async (r: RelojFila) => {
@@ -44,7 +44,7 @@ export function Relojes() {
   const cambiarCodigo = async (c: CodigoFila) => {
     const r = await confirmar({ title: `Código de ${c.nombre}${reloj ? ` en «${reloj.nombre}»` : ''}`, icon: 'question', input: 'text', inputValue: codigoDe(c) ?? '',
       text: reloj ? 'Solo si en este reloj la registraron con otro número. Vacío: usa el código general.' : 'El número con el que la registraron en el reloj. Vacío: sin código.',
-      confirmButtonText: 'Guardar', inputValidator: (v: unknown) => (/^[A-Za-z0-9_-]{0,20}$/.test(String(v).trim()) ? null : 'De 1 a 20 letras o números, sin espacios.') });
+      confirmButtonText: 'Guardar código', inputValidator: (v: unknown) => (/^[A-Za-z0-9_-]{0,20}$/.test(String(v).trim()) ? null : 'De 1 a 20 letras o números, sin espacios.') });
     if (r.isConfirmed) await intentar(() => guardarCodigoReloj(c.empleado_id, reloj?.id ?? null, String(r.value ?? '').trim()));
   };
   const asignar = async (s: SinDuenoFila) => {
@@ -57,7 +57,7 @@ export function Relojes() {
     await intentar(() => guardarCodigoReloj(c.empleado_id, c.general && c.general !== s.codigo ? s.reloj_id : null, s.codigo));
   };
   const descartar = async (s: SinDuenoFila) => {
-    if (!(await confirmar({ title: `¿Descartar las marcas del código ${s.codigo}?`, text: 'Por ejemplo, si eran pruebas del técnico. No pasan al ponche.', icon: 'warning', confirmButtonText: 'Descartar' })).isConfirmed) return;
+    if (!(await confirmar({ title: `¿Descartar las marcas del código ${s.codigo}?`, text: 'Por ejemplo, si eran pruebas del técnico. No pasan al ponche.', icon: 'warning', confirmButtonText: 'Descartar marcas' })).isConfirmed) return;
     await intentar(() => descartarSinDueno(s.reloj_id, s.codigo));
   };
   return (
@@ -80,7 +80,7 @@ export function Relojes() {
               <BotonIcono icono="trash-2" etiqueta={`Quitar ${r.nombre}`} onClick={() => void quitar(r)} /></CeldaAcciones>}
           </Fila>)}
         </Tabla> : <Vacio icono="fingerprint" titulo="Sin relojes todavía"
-          detalle={ed ? 'Cualquier marca sirve: agréguelo con «Agregar reloj» y elija cómo entrega las marcas.' : undefined} />}
+          detalle={ed ? 'Cualquier marca sirve: agrégalo con «Agregar reloj» y elige cómo entrega las marcas.' : undefined} />}
       </Bloque>
       {d.sin_dueno.length > 0 && <Bloque titulo="Marcas con código sin dueño" icono="user-plus">
         <Tabla etiqueta="Marcas sin dueño" cols={`minmax(10rem, 1.4fr) minmax(6rem, .6fr) minmax(6rem, .6fr) minmax(12rem, 1.6fr)${ed ? ' 5.5rem' : ''}`}
@@ -106,7 +106,7 @@ export function Relojes() {
               : <span className="text-muted-foreground">{reloj && c.general ? `El general (${c.general})` : 'Sin código'}</span>}</Celda>
             {ed && <CeldaAcciones><BotonIcono icono="pencil" etiqueta={`Código de ${c.nombre}`} onClick={() => void cambiarCodigo(c)} /></CeldaAcciones>}
           </Fila>)}
-        </Tabla> : <Vacio icono="users-round" titulo="No hay personal activo" />}
+        </Tabla> : <Vacio icono="users-round" titulo="No hay empleados activos" />}
       </Bloque>
       <ModalReloj r={editar} onCerrar={() => setEditar(null)} />
       <ModalArchivoReloj r={archivo} onCerrar={() => setArchivo(null)} />

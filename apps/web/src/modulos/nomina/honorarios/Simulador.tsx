@@ -38,7 +38,7 @@ export function Simulador({ d }: { d: DatosHonorarios }) {
   const t = (k: keyof typeof PRUEBA) => (e: { target: { value: string } }) => setP({ ...p, [k]: e.target.value });
   const exportar = () => void exportarSimulacion(medico, per.desde, per.hasta, regla ? prueba : null).catch((e: Error) => toast('error', e.message));
 
-  if (!d.medicos.length) return <Vacio icono="stethoscope" titulo="No hay médicos activos" detalle="Se agregan en Configuraciones › Médicos y especialidades." />;
+  if (!d.medicos.length) return <Vacio icono="stethoscope" titulo="No hay médicos activos" detalle="Se registran en el módulo Médicos." />;
   const dif = r?.diferencia ?? null;
   const cifras: Cifra[] = r ? [
     { icono: 'list-checks', etiqueta: 'Estudios cobrados', valor: nf(r.estudios), nota: `Base sin ITBIS: ${money(r.base)}` },

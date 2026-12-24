@@ -29,7 +29,7 @@ export function Novedades({ editar, aprobar }: { editar: boolean; aprobar: boole
     setSel([]);
   };
   const quitar = async (n: NovedadFila) => {
-    if (!(await confirmar({ title: `¿Quitar la novedad de ${n.empleado}?`, icon: 'warning', confirmButtonText: 'Quitar', text: `${n.concepto} por ${money(n.monto)}.` })).isConfirmed) return;
+    if (!(await confirmar({ title: `¿Quitar la novedad de ${n.empleado}?`, icon: 'warning', confirmButtonText: 'Quitar novedad', text: `${n.concepto} por ${money(n.monto)}.` })).isConfirmed) return;
     await hacer(() => quitarNovedad(n.id));
   };
   const hay = !!(f.quincena || f.concepto || f.estado);

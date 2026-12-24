@@ -26,8 +26,8 @@ export function ModalPagarLiq({ l, onCerrar }: { l: DetalleLiqHonorario | null; 
   const pagar = async () => {
     if (!l) return;
     const monto = Number(f.monto);
-    if (!f.origen) { setErr('Elija de dónde sale el dinero.'); return; }
-    if (!(monto > 0)) { setErr('Escriba el monto.'); return; }
+    if (!f.origen) { setErr('Elige de dónde sale el dinero.'); return; }
+    if (!(monto > 0)) { setErr('Escribe el monto.'); return; }
     setOcupado(true);
     try {
       toast('ok', (await pagarLiquidacion({ id: l.id, monto, fecha: f.fecha, origen: f.origen, ...(f.referencia ? { referencia: f.referencia } : {}),
@@ -46,7 +46,7 @@ export function ModalPagarLiq({ l, onCerrar }: { l: DetalleLiqHonorario | null; 
       <Apilado como="form" noValidate onSubmit={(x) => { x.preventDefault(); void pagar(); }}>
         <div className={CAMPOS}>
           <CampoControl etiqueta="Sale de *" ancho>
-            <Seleccion valor={f.origen} aria-invalid={(!!err && !f.origen) || undefined} onCambiar={(v) => { setF({ ...f, origen: v }); setErr(null); }} opciones={[{ valor: "", etiqueta: "Elija el banco o la caja…" }, ...(cat?.origenes ?? []).map((o) => ({ valor: String(o.valor), etiqueta: <>{o.nombre} · {money(o.saldo)}</> }))]} />
+            <Seleccion valor={f.origen} aria-invalid={(!!err && !f.origen) || undefined} onCambiar={(v) => { setF({ ...f, origen: v }); setErr(null); }} opciones={[{ valor: "", etiqueta: "Elige el banco o la caja…" }, ...(cat?.origenes ?? []).map((o) => ({ valor: String(o.valor), etiqueta: <>{o.nombre} · {money(o.saldo)}</> }))]} />
           </CampoControl>
           <CampoControl etiqueta="Monto *">
             <Campo claseEntrada="tabular-nums" type="number" inputMode="decimal" min={0} step="0.01" max={saldo} value={f.monto}

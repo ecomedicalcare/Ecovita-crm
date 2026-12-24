@@ -13,11 +13,11 @@ export const NOMBRE_REP_HON: Record<TipoRepHon, string> = { medicos: 'Honorarios
 const MES = /^\d{4}-\d{2}$/;
 export const reporteHonSchema = z.object({
   tipo: z.enum(TIPOS_REP_HON).default('medicos'),
-  desde: z.string().regex(MES, 'Elija el mes de inicio.'),
-  hasta: z.string().regex(MES, 'Elija el mes final.'),
+  desde: z.string().regex(MES, 'Elige el mes de inicio.'),
+  hasta: z.string().regex(MES, 'Elige el mes final.'),
 }).refine((x) => x.desde <= x.hasta, { message: 'El mes de inicio va antes del final.', path: ['desde'] })
   .refine((x) => (Number(x.hasta.slice(0, 4)) - Number(x.desde.slice(0, 4))) * 12 + Number(x.hasta.slice(5)) - Number(x.desde.slice(5)) < 24,
-    { message: 'Mire hasta 24 meses por vez.', path: ['desde'] });
+    { message: 'Elige hasta 24 meses a la vez.', path: ['desde'] });
 export type FiltroRepHon = z.infer<typeof reporteHonSchema>;
 
 export interface FilaRepHonMedico {

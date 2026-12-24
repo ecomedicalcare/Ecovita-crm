@@ -11,7 +11,7 @@ import type { ConstanciaRetencion } from './honorarios-constancia.js';
 export const configHonorariosSchema = z.object({
   cuenta_id: z.number().int().positive().nullable(),
   concepto_id: z.number().int().positive().nullable(),
-  dia_pago: z.number({ message: 'Escriba un día del 0 al 31.' }).int().min(0, 'Escriba un día del 0 al 31.').max(31, 'Escriba un día del 0 al 31.'),
+  dia_pago: z.number({ message: 'Escribe un día del 0 al 31.' }).int().min(0, 'Escribe un día del 0 al 31.').max(31, 'Escribe un día del 0 al 31.'),
 });
 export type ConfigHonorarios = z.infer<typeof configHonorariosSchema>;
 export interface DatosCfgHonorarios {

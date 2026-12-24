@@ -28,7 +28,7 @@ describe('hon-3b: comprobante del médico (L9)', () => {
     expect(errorNcfMedico(' e310000000123 ')).toBeNull();
     expect(errorNcfMedico('B0200000123')).toMatch(/B01/);
     expect(errorNcfMedico('B01123')).toMatch(/no es válido/);
-    expect(errorNcfMedico('')).toMatch(/Escriba/);
+    expect(errorNcfMedico('')).toMatch(/Escribe/);
   });
 });
 

@@ -53,7 +53,7 @@ export function ModalTurno({ t, limite, onCerrar }: { t: TurnoFila | 'nuevo' | n
     <Campo claseEntrada="tabular-nums" type="number" inputMode="decimal" min={min} max={max} step={paso} value={v} onChange={(e) => set(e.target.value)} />;
   return (
     <Modal abierto onCerrar={onCerrar} antesDeCerrar={cambios.preguntar} icono="clock" titulo={t === 'nuevo' ? 'Nuevo turno' : 'Editar turno'}
-      pie={<><Boton onClick={cambios.cerrarCon(onCerrar)}>Cancelar</Boton><Boton variante="primary" icono="save" ocupado={ocupado} onClick={() => void guardar()}>Guardar</Boton></>}>
+      pie={<><Boton onClick={cambios.cerrarCon(onCerrar)}>Cancelar</Boton><Boton variante="primary" icono="save" ocupado={ocupado} onClick={() => void guardar()}>Guardar turno</Boton></>}>
       <Apilado como="form" noValidate onSubmit={(e) => { e.preventDefault(); void guardar(); }}>
         <div className={CAMPOS}>
           <CampoControl etiqueta="Nombre *" {...e.para('nombre')}><Campo maxLength={60} value={nombre} onChange={(e) => setNombre(e.target.value)} placeholder="Recepción mañana" /></CampoControl>
@@ -68,7 +68,7 @@ export function ModalTurno({ t, limite, onCerrar }: { t: TurnoFila | 'nuevo' | n
           </div>
         ) : (
           <Apilado como="section" aria-label="Días del turno">
-            {tipo === 'rotativo' && <p className={APOYO}>Cada fila es un día del ciclo; el ciclo se repite desde el día 1 que se elija al asignarlo.</p>}
+            {tipo === 'rotativo' && <p className={APOYO}>Cada fila es un día del ciclo; el ciclo se repite desde el día 1 que elijas al asignarlo.</p>}
             {dias.map((d, i) => {
               const j = jornadaDe(aDia(d));
               return (

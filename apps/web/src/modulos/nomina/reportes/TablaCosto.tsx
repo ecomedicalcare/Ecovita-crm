@@ -37,7 +37,7 @@ export function TablaCosto({ c }: { c: ReporteCosto }) {
   return (
     <>
       <Apilado clase="p-6 max-sm:p-4">
-        <p className={APOYO}>{nf(c.recibos)} recibo(s) de corridas aprobadas. Costo total {money(t.costo)}: bruto {money(t.bruto)} y aportes de la clínica {money(t.aportes)}{' '}
+        <p className={APOYO}>{nf(c.recibos)} {c.recibos === 1 ? 'recibo' : 'recibos'} de nóminas aprobadas (quincenas, regalía, bonificación y liquidaciones). Costo total {money(t.costo)}: bruto {money(t.bruto)} y aportes de la clínica {money(t.aportes)}{' '}
           (AFP {money(t.afp)}, SFS {money(t.sfs)}, SRL {money(t.srl)}, INFOTEP {money(t.infotep)}).</p>
         {c.filas.length > 0 && (c.meses.length > 1 ? <CajaGrafica><PorMes c={c} /></CajaGrafica>
           : <p className={APOYO}>Elige dos o más meses para ver cómo cambia el costo mes a mes.</p>)}

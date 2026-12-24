@@ -44,7 +44,7 @@ export function ReportesNomina({ detalle, abrirFicha }: { detalle: boolean; abri
       {error && !r ? <Vacio error icono="wifi-off" titulo="No se pudo cargar el reporte" detalle={String(error)} />
         : !r ? <div className="eco-esqueleto" aria-busy="true"><i /><i /><i /></div>
         : r.tipo === 'costo' ? (r.costo.filas.length ? <TablaCosto c={r.costo} />
-          : <Vacio icono="chart-column" titulo="Sin corridas aprobadas en ese rango" detalle="El costo sale de las quincenas, regalías, bonificaciones y liquidaciones aprobadas." />)
+          : <Vacio icono="chart-column" titulo="Sin nóminas aprobadas en ese rango" detalle="El costo sale de las quincenas, regalías, bonificaciones y liquidaciones aprobadas." />)
         : r.tipo === 'provisiones' ? <TablaProvisiones p={r.provisiones} abrir={abrirFicha} />
         : r.tipo === 'vacaciones' ? <TablaVacaciones v={r.vacaciones} abrir={abrirFicha} />
         : <TablaVencimientos v={r.vencimientos} abrir={abrirFicha} />}

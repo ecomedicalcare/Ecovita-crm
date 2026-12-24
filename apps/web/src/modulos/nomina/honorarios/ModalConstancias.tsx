@@ -22,7 +22,7 @@ export function ModalConstancias({ abierto, anioInicial, onCerrar }: { abierto: 
   const imprimir = (medico_id: number) => void imprimirConstancia({ medico_id, anio }).catch((e: Error) => toast('error', e.message));
   const enviar = async (medico_id: number, medico: string) => {
     if (!(await confirmar({ title: `¿Enviar la constancia ${anio} a ${medico}?`, text: 'Le llega por correo un enlace personal que sirve una sola vez y vence en 7 días.',
-      icon: 'question', confirmButtonText: 'Enviar' })).isConfirmed) return;
+      icon: 'question', confirmButtonText: 'Enviar constancias' })).isConfirmed) return;
     setOcupado(medico_id);
     try { toast('ok', (await enviarConstancia({ medico_id, anio })).mensaje); } catch (e) { toast('error', (e as Error).message); } finally { setOcupado(0); }
   };
@@ -35,7 +35,7 @@ export function ModalConstancias({ abierto, anioInicial, onCerrar }: { abierto: 
           </div>
           <p className={APOYO}>Cuenta cada liquidación en el año de su primer pago, como el IR-17. Al médico sin correo en su ficha se le imprime.</p>
         </div>
-        {!valido ? <Vacio icono="calendar-search" titulo="Escriba un año desde 2020" />
+        {!valido ? <Vacio icono="calendar-search" titulo="Escribe un año desde 2020" />
           : error && !r ? <Vacio error icono="wifi-off" titulo="No se pudieron cargar las constancias" detalle={String(error)} />
           : !r ? <div className="eco-esqueleto" aria-busy="true"><i /><i /></div>
           : r.medicos.length ? <Tabla etiqueta={`Constancias de ${anio}`} cols={COLS} cabeceras={['Médico', { texto: 'ISR retenido', num: true }]}>

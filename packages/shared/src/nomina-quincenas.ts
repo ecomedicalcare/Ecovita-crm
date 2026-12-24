@@ -75,7 +75,7 @@ export const aprobarQuincenaSchema = z.object({
 });
 export const reabrirQuincenaSchema = z.object({
   id: z.coerce.number().int().positive(),
-  nota: z.string().trim().min(10, 'Explica por qué se reabre (mínimo 10 letras).').max(500),
+  nota: z.string().trim().min(10, 'Explica por qué se reabre (mínimo 10 letras).').max(500, 'La nota es de hasta 500 letras.'),
 });
 
 const FECHA = z.string().regex(/^\d{4}-\d{2}-\d{2}$/, 'Fecha no válida.');

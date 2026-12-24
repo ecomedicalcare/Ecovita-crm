@@ -44,7 +44,7 @@ export async function exportarBanco(q: Quien, id: number, p: Peticion): Promise<
     `SELECT to_char(quincena, 'YYYY-MM-DD') AS quincena, estado, tipo, anio, etiqueta, aprobado_por::int AS aprobo FROM nomina.periodos WHERE id = :id`,
     { id },
   );
-  if (!per) throw new HttpError(404, 'Quincena no encontrada.', 'no_encontrado');
+  if (!per) throw new HttpError(404, 'Esa quincena ya no existe: actualiza la lista.', 'no_encontrado');
   if (per.estado !== 'aprobada')
     throw new HttpError(409, 'El archivo del banco sale de una quincena aprobada con recibos por pagar.', 'estado');
   // nom-9 (Carlos 15-dic-2026): el archivo es para pagar, así que quien aprobó la corrida tampoco lo baja

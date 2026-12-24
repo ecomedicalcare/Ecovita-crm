@@ -24,7 +24,7 @@ async function hacer(p: Promise<{ mensaje: string }>, listo: () => void) {
 }
 
 async function quitar(tipo: 'dependiente' | 'formacion', id: number, nombre: string) {
-  if (!(await confirmar({ title: `¿Quitar «${nombre}»?`, icon: 'warning', confirmButtonText: 'Quitar' })).isConfirmed) return;
+  if (!(await confirmar({ title: `¿Quitar «${nombre}»?`, icon: 'warning', confirmButtonText: 'Quitar de la ficha' })).isConfirmed) return;
   await hacer(quitarFila(tipo, id), () => undefined);
 }
 
