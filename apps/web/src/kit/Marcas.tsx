@@ -1,4 +1,4 @@
-import type { ComponentProps, ReactNode } from 'react';
+import type { HTMLAttributes, ReactNode } from 'react';
 import { cn } from '@/lib/utils';
 import { nf } from './formato';
 
@@ -8,10 +8,18 @@ import { nf } from './formato';
  * (mismo aspecto); `tw-fin` las pasa a Tailwind en un solo lugar.
  */
 
-/** Tarjeta de una sección con su relleno (24 px; 16 en el celular). `apilada` separa sus grupos con el aire del kit. */
-export function Tarjeta({ clase, apilada, children, ...resto }: { clase?: string; apilada?: boolean; children: ReactNode }
-  & Omit<ComponentProps<'section'>, 'className' | 'children'>) {
-  return <section {...resto} className={cn('ck-card p-6 max-sm:p-4', apilada ? 'ck-apilado' : 'flex min-w-0 flex-col gap-6', clase)}>{children}</section>;
+type Contenedor = 'section' | 'article' | 'div' | 'aside' | 'main' | 'button';
+
+/**
+ * Tarjeta del kit. Por defecto es una sección con su relleno (24 px; 16 en el celular) y sus grupos separados; `apilada`
+ * usa el aire del kit. Con `libre` solo pone la tarjeta (fondo, borde, radio y sombra) y el módulo arma su interior.
+ */
+export function Tarjeta({ clase, apilada, libre, como = 'section', children, ...resto }: {
+  clase?: string; apilada?: boolean; libre?: boolean; como?: Contenedor; type?: 'button'; children: ReactNode;
+} & Omit<HTMLAttributes<HTMLElement>, 'className' | 'children'>) {
+  const Etiqueta = como as 'section';
+  const forma = libre ? '' : cn('p-6 max-sm:p-4', apilada ? 'ck-apilado' : 'flex min-w-0 flex-col gap-6');
+  return <Etiqueta {...resto} className={cn('ck-card', forma, clase)}>{children}</Etiqueta>;
 }
 
 /** Código del registro (E003, ISR-01…), en letra de ancho fijo. */
@@ -51,4 +59,9 @@ export function CeldaResumen({ titulo, ancha, children }: { titulo: ReactNode; a
       {children}
     </div>
   );
+}
+
+/** Rótulo pequeño de un grupo o de un campo suelto (el mismo aspecto que la etiqueta de los campos). */
+export function Rotulo({ children, clase }: { children: ReactNode; clase?: string }) {
+  return <span className={cn('flex items-center gap-1.5 text-xs font-bold tracking-wide text-foreground', clase)}>{children}</span>;
 }

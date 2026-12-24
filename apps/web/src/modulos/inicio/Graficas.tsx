@@ -1,7 +1,7 @@
 import { useRef, useState, type MouseEvent, type ReactNode } from 'react';
 import { useNavigate } from 'react-router-dom';
 import type { DatosDash, FinanzasDash } from '@ecovita/shared';
-import { abrirMenu, Alternar, BotonIcono, Icono, Modal, horaCorta, moneyCorto, nf } from '@/kit';
+import { abrirMenu, Alternar, BotonIcono, Icono, Modal, horaCorta, moneyCorto, nf, Tarjeta, Apilado } from '@/kit';
 import { BarrasEstado, BarrasSeries, MapaCalor, TarjetaGrafica, descargarImagen, type PuntoBarra, type Vista } from '@/kit/graficas';
 import { oculto } from './usePanel';
 import { LECTURA, LECTURA_FILA, VACIO } from './clases';
@@ -83,7 +83,7 @@ function FlujoEfectivo({ d, fi, vista, giro, privado }: { d: DatosDash; fi: Fina
   const acumulado = fi.serie.neto.map((v) => (corre += v));
   const ti = suma(fi.serie.ingresos), te = suma(fi.serie.gastos);
   return (
-    <div className="ck-apilado">
+    <Apilado>
       <ul className="m-0 flex list-none flex-wrap items-center gap-x-5 gap-y-1.5 p-0 text-sm [&>li]:grid [&_span]:text-2xs [&_span]:text-muted-foreground [&_b]:whitespace-nowrap [&_b]:tabular-nums">
         <li><span>Ingresos</span><b>{$(ti)}</b></li><li><span>Egresos</span><b>{$(te)}</b></li>
         <li className={ti - te >= 0 ? '[&_b]:text-ok-texto' : '[&_b]:text-destructive-texto'}><span>Neto</span><b>{$(ti - te)}</b></li>
@@ -94,7 +94,7 @@ function FlujoEfectivo({ d, fi, vista, giro, privado }: { d: DatosDash; fi: Fina
         series={[{ nombre: 'Ingresos', valores: fi.serie.ingresos, color: 'var(--ck-ok)' }, { nombre: 'Egresos', valores: fi.serie.gastos, color: 'var(--ck-danger)' },
           ...(acum ? [{ nombre: 'Neto acumulado', valores: acumulado, tipo: 'linea' as const, color: 'var(--ck-acc)' }] : [])]}
         formato={(v) => $(v)} etiquetaPico="Período con más ingresos" />
-    </div>
+    </Apilado>
   );
 }
 
@@ -140,7 +140,7 @@ function Lectura({ m, rangoHoy }: { m: number[][]; rangoHoy: boolean }) {
   const manana = porHora.slice(0, 12).reduce((s, x) => s + x, 0), pm = Math.round((manana / total) * 100);
   const fila = (icono: string, l: string, v: string, sub: string, cap = false) => <li className={LECTURA_FILA}><Icono n={icono} /><span><small>{l}</small><b className={cap ? 'capitalize' : undefined}>{v}</b><em>{sub}</em></span></li>;
   return (
-    <aside className={`ck-card ${LECTURA}`} aria-label="Lectura rápida del mapa de calor">
+    <Tarjeta libre como="aside" clase={LECTURA} aria-label="Lectura rápida del mapa de calor">
       <h3><Icono n="sparkles" />Lectura rápida</h3>
       <ul className="m-0 grid list-none gap-2 p-0">
         {fila('calendar-days', 'Día más ocupado', DIAS_N[dPico]!, `${nf(porDia[dPico])} citas · ${Math.round((porDia[dPico]! / total) * 100)} % del período`, true)}
@@ -149,6 +149,6 @@ function Lectura({ m, rangoHoy }: { m: number[][]; rangoHoy: boolean }) {
         {fila(pm >= 50 ? 'sun' : 'moon', 'Mañana frente a tarde', `${pm} % / ${100 - pm} %`, pm >= 50 ? 'Se llena más en la mañana' : 'Se llena más en la tarde')}
       </ul>
       {rangoHoy && <p className={VACIO}><Icono n="info" />Con «Hoy» solo se ve el día actual. Elige 30 días o Mes para ver el patrón.</p>}
-    </aside>
+    </Tarjeta>
   );
 }

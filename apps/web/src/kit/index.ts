@@ -86,4 +86,4 @@ export { CampoControl, Filtro, TITULO_SECCION, ZonaArchivo } from './Formulario'
 // Parte B (M1 de Nómina, 23-dic-2026): página, cabecera y lista sin clases ck-* en los módulos
 export { Pagina, CabeceraPagina, Apilado } from './Pagina';
 export { Lista, BarraLista, Buscador, Fila, CeldaPrincipal, CeldaAcciones, BarraHerramientas, CeldaTitulo } from './Lista';
-export { Tarjeta, Codigo, BotonNombre, ConteoElegidos, CajaGrafica, Resumen, CeldaResumen } from './Marcas';
+export { Tarjeta, Codigo, BotonNombre, ConteoElegidos, CajaGrafica, Resumen, CeldaResumen, Rotulo } from './Marcas';

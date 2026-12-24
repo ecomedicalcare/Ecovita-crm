@@ -1,7 +1,7 @@
 import { useState, type MouseEvent } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { PERFILES_DASH, RANGOS_REP, type DatosDash, type PerfilDash, type RangoRep } from '@ecovita/shared';
-import { abrirMenu, Boton, BotonIcono, Icono, IndicadorVivo, PestanasGoo } from '@/kit';
+import { abrirMenu, Boton, BotonIcono, Icono, IndicadorVivo, PestanasGoo, Campo, CabeceraPagina } from '@/kit';
 import { useAuth } from '@/auth/AuthContext';
 import { cn } from '@/lib/utils';
 import { useHace } from '@/components/ecognia/Actualizado';
@@ -55,26 +55,23 @@ export function Cabecera({ d, f, setF, privado, onPrivado, auto, onAuto, actuali
 
   return (
     <div className={CAB}>
-      <header className={cn('ck-header', CAB_FILA)}>
-        <div className="min-w-0 flex-1 basis-64">
-          <h1 className="ck-title"><span className="ck-title__ico" aria-hidden="true"><Icono n="layout-dashboard" /></span> {saludo}, {nombre}</h1>
-          <p className={cn('ck-sub', META)}>
+      <CabeceraPagina clase={CAB_FILA} claseTexto="min-w-0 flex-1 basis-64" claseSub={META} claseAcciones="self-auto print:hidden"
+        icono="layout-dashboard" titulo={`${saludo}, ${nombre}`}
+        sub={<>
             {clinica && <span className="font-medium text-foreground md:hidden">{clinica}</span>}
             <span className={PERFIL}><Icono n={perfil.icono} />{perfil.nombre}</span><span>{perfil.lema}</span>
             {/* Mientras carga ya muestra el período y «Actualizando…»: si aparecían al llegar los datos, la línea crecía y
                 empujaba todo el panel (plan de rendimiento, 8-dic-2026) */}
             <span>{DIAS[ahora.getDay()]}, {ahora.getDate()} de {MESES[ahora.getMonth()]} · {d ? d.rango.etiqueta : etqRango(f.rango)}</span>
             <IndicadorVivo apagado={actualizando || !d}>{actualizando || !d ? 'Actualizando…' : <Hace en={new Date(d.generado).getTime()} />}</IndicadorVivo>
-          </p>
-        </div>
-        <div className="flex flex-wrap items-center gap-2 print:hidden">
+          </>}
+        acciones={<>
           <BotonIcono icono={privado ? 'eye' : 'eye-off'} etiqueta={privado ? 'Mostrar montos y nombres' : 'Modo privado: ocultar montos y nombres'}
             onClick={onPrivado} aria-pressed={privado} />
           <Boton variante="ghost" icono="fingerprint" onClick={() => ir('/ponchar')}>Ponchar</Boton>
           {puede('puede_crear_citas') && <Boton variante="primary" icono="calendar-plus" onClick={() => ir('/agenda?nueva=1')}>Nueva cita</Boton>}
           <BotonIcono icono="ellipsis" etiqueta="Más acciones" onClick={menu} />
-        </div>
-      </header>
+        </>} />
       <div data-rangos-dash className={cn(CAB_FILA, 'justify-between gap-y-2')}>
         <div className="flex max-w-full min-w-0 flex-wrap items-center gap-2 print:hidden">
           <PestanasGoo etiqueta="Período del panel" activa={activa} className="max-w-full min-w-0 flex-initial" onCambiar={(v) => setF({ ...f, rango: v as RangoRep })}
@@ -82,9 +79,9 @@ export function Cabecera({ d, f, setF, privado, onPrivado, auto, onAuto, actuali
           <Boton variante={activa === 'mas' ? 'soft' : 'ghost'} icono="chevron-down" aria-haspopup="menu" onClick={masRangos}>{activa === 'mas' ? etqRango(f.rango) : 'Más períodos'}</Boton>
         </div>
         {f.rango === 'custom' && (
-          <form className="flex flex-wrap items-end gap-2 print:hidden [&_.ck-field]:m-0" onSubmit={(e) => { e.preventDefault(); if (desde && hasta) setF({ ...f, desde, hasta }); }}>
-            <label className="ck-field"><span className="ck-label">Desde</span><input type="date" className="ck-input" value={desde} onChange={(e) => setDesde(e.target.value)} required /></label>
-            <label className="ck-field"><span className="ck-label">Hasta</span><input type="date" className="ck-input" value={hasta} onChange={(e) => setHasta(e.target.value)} required /></label>
+          <form className="flex flex-wrap items-end gap-2 print:hidden" onSubmit={(e) => { e.preventDefault(); if (desde && hasta) setF({ ...f, desde, hasta }); }}>
+            <Campo etiqueta="Desde" type="date" value={desde} onChange={(e) => setDesde(e.target.value)} required />
+            <Campo etiqueta="Hasta" type="date" value={hasta} onChange={(e) => setHasta(e.target.value)} required />
             <Boton variante="primary" type="submit">Aplicar</Boton>
           </form>
         )}

@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import type { DatosDash } from '@ecovita/shared';
-import { Alternar, Icono, PestanasGoo, moneyCorto, nf } from '@/kit';
+import { Alternar, Icono, PestanasGoo, moneyCorto, nf, Tarjeta } from '@/kit';
 import { BarrasSeries } from '@/kit/graficas';
 import { Grafica } from '@/kit/graficas/Grafica';
 import { FalloBloque } from './Estados';
@@ -76,13 +76,13 @@ export function Explorar({ d, privado }: { d: DatosDash; privado: boolean }) {
             )}
           </GraficaPanel>
           {est.total > 0 && (
-            <article className={`ck-card ${MINI}`}>
+            <Tarjeta libre como="article" clase={MINI}>
               <h3><Icono n="chart-pie" />Estado de las citas</h3>
               <Grafica alto={220} etiqueta={`Estado de las citas: ${Object.entries(ESTADO_CITA).map(([k, [n]]) => `${n} ${est[k as keyof typeof est] ?? 0}`).join(', ')}`}
                 cfg={() => ({ type: 'doughnut', data: { labels: Object.values(ESTADO_CITA).map(([n]) => n),
                   datasets: [{ data: Object.keys(ESTADO_CITA).map((k) => est[k as keyof typeof est] ?? 0), backgroundColor: Object.values(ESTADO_CITA).map(([, c]) => resuelto(c)), borderWidth: 0 }] },
                   options: { cutout: '64%', plugins: { legend: { position: 'bottom', labels: { boxWidth: 10, font: { size: 12 } } } } } })} />
-            </article>
+            </Tarjeta>
           )}
           <Barras clave="estudios" titulo="Estudios más pedidos" sub="Citas del período" icono="microscope" filas={ag.citas.estudios.map((e) => ({ k: e.k, v: e.n }))} dinero={false} privado={privado} />
           <Barras clave="agendan" titulo="Cómo agendan" sub="Citas por canal" icono="calendar-plus" filas={ag.citas.origen.map((o) => ({ k: ORIGEN[o.k] ?? o.k, v: o.n }))} dinero={false} privado={privado} />
@@ -95,7 +95,7 @@ export function Explorar({ d, privado }: { d: DatosDash; privado: boolean }) {
 function Cuentas({ x, privado }: { x: NonNullable<Extract<NonNullable<DatosDash['finanzas']>, { ok: true }>['d']['explora']>; privado: boolean }) {
   const total = x.cuentas.reduce((a, c) => a + c.saldo, 0), max = Math.max(1, ...x.cuentas.map((c) => Math.abs(c.saldo)));
   return (
-    <article className={`ck-card ${MINI}`}>
+    <Tarjeta libre como="article" clase={MINI}>
       <h3><Icono n="landmark" />Cuentas y saldos</h3>
       <ul className={CUENTAS}>
         {x.cuentas.map((c) => (
@@ -109,6 +109,6 @@ function Cuentas({ x, privado }: { x: NonNullable<Extract<NonNullable<DatosDash[
         <li><span>Total disponible</span><b>{oculto(privado, moneyCorto(total))}</b></li>
       </ul>
       {x.borradores > 0 && <p className="m-0 flex items-center gap-1.5 text-xs text-muted-foreground [&_svg]:size-3.5 [&_svg]:text-info"><Icono n="notebook" />{x.borradores} asiento(s) en borrador por confirmar en Contabilidad</p>}
-    </article>
+    </Tarjeta>
   );
 }

@@ -1,6 +1,6 @@
 import { useNavigate } from 'react-router-dom';
 import type { DatosDash } from '@ecovita/shared';
-import { Boton, Icono, nf, moneyCorto } from '@/kit';
+import { Boton, Icono, nf, moneyCorto, Tarjeta } from '@/kit';
 import { FalloBloque } from './Estados';
 import { oculto } from './usePanel';
 import { cifraEcf, ECF_AVISO, ECF_CIFRAS, ECF_PIE, TARJETA, TARJETA_CAB, TARJETA_ICO, TARJETA_TIT } from './clases';
@@ -23,7 +23,7 @@ export function BloqueEcf({ d, privado }: { d: DatosDash; privado: boolean }) {
     ['Rechazados', e.rechazados_total, 'circle-x', 'danger'], ['Sin enviar', e.sin_enviar, 'send', 'muted'],
   ];
   return (
-    <article className={`ck-card ${TARJETA}`} aria-label="Facturación electrónica">
+    <Tarjeta libre como="article" clase={TARJETA} aria-label="Facturación electrónica">
       <header className={TARJETA_CAB}>
         <span className={TARJETA_ICO}><Icono n="zap" /></span>
         <div className={TARJETA_TIT}><h3>Facturación electrónica (e-CF)</h3>
@@ -42,6 +42,6 @@ export function BloqueEcf({ d, privado }: { d: DatosDash; privado: boolean }) {
         {!!e.atrasados && <span className="text-aviso-texto">{nf(e.atrasados)} sin respuesta hace más de 24 h</span>}
         {!!e.anecf && <span>{nf(e.anecf)} anulación(es) ANECF por enviar</span>}
       </p>
-    </article>
+    </Tarjeta>
   );
 }

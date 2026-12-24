@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { Boton, Icono, Modal, toast } from '@/kit';
+import { Boton, Icono, Modal, toast, Campo, Apilado, Seleccion } from '@/kit';
 import { api } from '@/lib/api';
 import { PIE_PANEL } from '../clases';
 
@@ -28,21 +28,20 @@ export function ModalTv({ abierto, onCerrar }: { abierto: boolean; onCerrar: () 
   };
   return (
     <Modal abierto={abierto} onCerrar={onCerrar} titulo="Panel en modo TV" subtitulo="Para la pantalla de la reunión o de la sala: sin nombres de pacientes ni montos" icono="monitor">
-      <div className="ck-apilado">
+      <Apilado>
         {e ? <>
-          <label className="ck-field"><span className="ck-label">Enlace vigente</span>
-            <input className="ck-input" readOnly value={url} onFocus={(x) => x.target.select()} /></label>
-          <p className="ck-sub"><Icono n="clock" /> Vence el {new Date(e.vence).toLocaleString('es-DO', { dateStyle: 'medium', timeStyle: 'short' })}. Ábrelo en la TV; no pide iniciar sesión.</p>
+          <Campo etiqueta="Enlace vigente" readOnly value={url} onFocus={(x) => x.target.select()} />
+          <p className="m-0 flex items-center gap-2 text-sm text-muted-foreground"><Icono n="clock" /> Vence el {new Date(e.vence).toLocaleString('es-DO', { dateStyle: 'medium', timeStyle: 'short' })}. Ábrelo en la TV; no pide iniciar sesión.</p>
           <div className={PIE_PANEL}>
             <Boton variante="primary" icono="copy" onClick={() => void (navigator.clipboard?.writeText(url) ?? Promise.reject(new Error())).then(() => toast('ok', 'Enlace copiado.'), () => toast('error', 'No se pudo copiar: selecciona el enlace y cópialo a mano.'))}>Copiar</Boton>
             <Boton variante="ghost" icono="external-link" onClick={() => window.open(url, '_blank', 'noopener')}>Abrir</Boton>
             <Boton variante="ghost" icono="trash-2" disabled={ocupado} onClick={() => void pedir({ quitar: true }, 'Enlace quitado: las pantallas que lo tenían dejan de verlo en uno o dos minutos.')}>Quitar</Boton>
           </div>
-        </> : <p className="ck-sub">{fallo ? 'No se pudo leer el enlace. Cierra y vuelve a abrir esta ventana.' : 'No hay un enlace vigente.'}</p>}
-        <label className="ck-field"><span className="ck-label">{e ? 'Cambiar por uno nuevo que venza en' : 'Crear un enlace que venza en'}</span>
-          <select className="ck-select" value={horas} onChange={(x) => setHoras(Number(x.target.value))}>{HORAS.map(([h, t]) => <option key={h} value={h}>{t}</option>)}</select></label>
+        </> : <p className="m-0 text-sm text-muted-foreground">{fallo ? 'No se pudo leer el enlace. Cierra y vuelve a abrir esta ventana.' : 'No hay un enlace vigente.'}</p>}
+        <Seleccion etiqueta={e ? 'Cambiar por uno nuevo que venza en' : 'Crear un enlace que venza en'} valor={String(horas)}
+          onCambiar={(v) => setHoras(Number(v))} opciones={HORAS.map(([h, t]) => ({ valor: String(h), etiqueta: t }))} />
         <Boton variante={e ? 'ghost' : 'primary'} icono="link" disabled={ocupado} onClick={() => void pedir({ horas }, 'Enlace listo.')}>{e ? 'Crear uno nuevo (el anterior deja de servir)' : 'Crear enlace'}</Boton>
-      </div>
+      </Apilado>
     </Modal>
   );
 }
