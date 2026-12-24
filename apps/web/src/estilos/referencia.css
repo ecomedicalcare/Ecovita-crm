@@ -16,6 +16,13 @@
 @import './tokens-agenda-tv.css';
 @import './tokens-agenda-tv-fila.css';
 @import './tokens-agenda-tv-anim.css';
+@import './tokens-tareas.css';
+@import './tokens-tareas-semana.css';
+@import './tokens-tareas-semana-2.css';
+@import './tokens-tareas-semana-3.css';
+@import './tokens-tareas-efectos.css';
+@import './tokens-tareas-mes.css';
+@import './tokens-tareas-anio.css';
 @import './tokens-dashboard.css';
 @import './tokens-paletas.css';
 @import './tokens-acceso.css';

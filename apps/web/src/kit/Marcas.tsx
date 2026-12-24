@@ -65,3 +65,18 @@ export function CeldaResumen({ titulo, ancha, children }: { titulo: ReactNode; a
 export function Rotulo({ children, clase }: { children: ReactNode; clase?: string }) {
   return <span className={cn('flex items-center gap-1.5 text-xs font-bold tracking-wide text-foreground', clase)}>{children}</span>;
 }
+
+/**
+ * Esqueleto de carga de un bloque (Parte B, M1 de Agenda y Tareas, 24-dic-2026): un título corto y uno o dos bloques que
+ * respiran, el mismo dibujo que `.eco-esqueleto` sin que el módulo escriba esa clase. `n` = cuántas piezas (2 o 3).
+ */
+export function Cargando({ n = 3, clase }: { n?: 2 | 3; clase?: string }) {
+  const pieza = 'block bg-foreground/7 animable:animate-pulse';
+  return (
+    <div className={cn('grid gap-3.5 py-1', clase)} aria-busy="true">
+      <i className={cn(pieza, 'h-6.5 w-1/3 rounded-md')} />
+      <i className={cn(pieza, 'h-30 w-full rounded-lg')} />
+      {n === 3 && <i className={cn(pieza, 'h-55 w-full rounded-lg')} />}
+    </div>
+  );
+}

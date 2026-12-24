@@ -2,7 +2,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useAuth } from '@/auth/AuthContext';
 import type { CitaAgenda } from '@ecovita/shared';
-import { Boton, BotonIcono, Icono, PestanasGoo, abrirMenu, useMedia } from '@/kit';
+import { Boton, BotonIcono, Icono, PestanasGoo, abrirMenu, useMedia, hayCapaAbierta } from '@/kit';
 import { CompartirTv } from './tv/CompartirTv';
 import { ModalExportar } from './reporte/ModalExportar';
 import { useConsulta, useVista } from '@/lib/consulta';
@@ -124,7 +124,7 @@ export function PaginaAgenda() {
   useEffect(() => {
     const k = (e: KeyboardEvent) => {
       const t = e.target as HTMLElement;
-      if (e.ctrlKey || e.metaKey || e.altKey || /input|textarea|select/i.test(t.tagName) || t.isContentEditable || document.querySelector('.ck-modal-ov.is-open, .ck-drawer-ov.is-open, .ck-modal-ov')) return;
+      if (e.ctrlKey || e.metaKey || e.altKey || /input|textarea|select/i.test(t.tagName) || t.isContentEditable || hayCapaAbierta()) return;
       const n = Number(e.key);
       if (n >= 1 && n <= 7) cambiarVista(VISTAS[n - 1]![0]);
       else if (e.key === 'ArrowLeft' && vista !== 'sala') setFecha(mover(vista, fe, -1));
@@ -225,7 +225,7 @@ export function PaginaAgenda() {
       <ModalCobro pedido={cobro} onCerrar={() => setCobro(null)} />
       {op && <PanelCierre abierto={cierreAb} op={op} inicio={cierreDe} onCerrar={() => setCierreAb(false)} />}
       {op?.perm.eliminar && <Zafacon lista={borradasAb} onLista={setBorradasAb} />}
-      {op?.perm.tareas && <div className="contents [&_.tar-aviso]:bottom-19.5! [&_.tar-aviso-pill]:bottom-19.5! [.ag-arr-agarra_&_.tar-aviso]:pointer-events-none [.ag-arr-agarra_&_.tar-aviso]:opacity-0 [.ag-arr-agarra_&_.tar-aviso-pill]:pointer-events-none [.ag-arr-agarra_&_.tar-aviso-pill]:opacity-0"><AvisoTareas /></div>}
+      {op?.perm.tareas && <AvisoTareas enAgenda />}
       <ModalExportar abierto={expAb} onCerrar={() => setExpAb(false)} f={f} op={op} vista={VISTAS.find((x) => x[0] === vista)?.[1] ?? ''}
         desde={vista === 'sala' ? hoy : ev.datos?.desde ?? fe} hasta={vista === 'sala' ? hoy : ev.datos?.hasta ?? fe} />
       <CompartirTv abierto={tvAb} onCerrar={() => setTvAb(false)} puedeLlamar={!!op && (op.perm.cambiarEstado || op.perm.configurar)} />

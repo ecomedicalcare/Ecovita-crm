@@ -1,0 +1,270 @@
+/*
+ * Calendario de Tareas › Mes y Año, con la piel de Moxen (VistaMes.tsx), con la piel de siempre: papel de la tarjeta, acento de Personalizar, pastillas con la barra de su categoría y el día de hoy en
+ * una bolita del acento. En el celular las pastillas del mes pasan a rayitas de color.
+ */
+@utility sm-mesv {
+  border-radius: 18px;
+  overflow: hidden;
+  background: var(--sm-lienzo);
+  box-shadow:
+    0 0 0 1px var(--sm-linea),
+    0 20px 30px -24px var(--sm-sombra-suave);
+  & .sm-mesv__dow {
+    display: grid;
+    grid-template-columns: repeat(7, minmax(0, 1fr));
+    box-shadow: 0 1px 0 var(--sm-linea);
+  }
+  & .sm-mesv__dow span {
+    padding: 0.7rem 0.5rem;
+    text-align: center;
+    font-size: 0.68rem;
+    font-weight: 700;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--sm-tenue);
+  }
+  & .sm-mesv__grid {
+    display: grid;
+    grid-template-columns: repeat(7, minmax(0, 1fr));
+    grid-auto-rows: minmax(108px, 1fr);
+  }
+  & .sm-mesv__dia {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    min-width: 0;
+    padding: 6px;
+    cursor: copy;
+    box-shadow: inset -1px -1px 0 var(--sm-linea-fina);
+    animation: sm-entra 0.3s var(--sm-curva) both;
+    animation-delay: calc(var(--i) * 6ms);
+  }
+  & .sm-mesv__dia.is-finde {
+    background: repeating-linear-gradient(135deg, var(--sm-finde) 0 6px, transparent 6px 12px);
+  }
+  & .sm-mesv__dia.is-fuera {
+    opacity: 0.45;
+  }
+  & .sm-mesv__dia.is-hoy {
+    background: linear-gradient(180deg, var(--sm-hoy-fondo), transparent 80%);
+  }
+  @media (hover: hover) {
+    & .sm-mesv__dia:hover {
+      background-color: color-mix(in srgb, var(--sm-acc) 5%, transparent);
+    }
+  }
+  & .sm-mesv__num {
+    align-self: flex-start;
+    display: grid;
+    place-items: center;
+    min-width: 28px;
+    height: 28px;
+    padding: 0 5px;
+    border: 0;
+    border-radius: 99px;
+    background: none;
+    font: inherit;
+    font-weight: 800;
+    font-size: 0.95rem;
+    color: var(--sm-tinta);
+    cursor: pointer;
+    font-variant-numeric: tabular-nums;
+    transition:
+      background 0.2s,
+      transform 0.25s var(--sm-muelle);
+  }
+  @media (hover: hover) {
+    & .sm-mesv__num:hover {
+      background: color-mix(in srgb, var(--sm-acc) 12%, transparent);
+    }
+  }
+  & .sm-mesv__dia.is-hoy .sm-mesv__num {
+    color: #fff;
+    background: var(--sm-acc);
+    box-shadow: 0 8px 14px -6px color-mix(in srgb, var(--sm-acc) 85%, transparent);
+  }
+  & .sm-mesv__lista {
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+    min-width: 0;
+  }
+  & .sm-pill {
+    --barra: var(--tr-c-general);
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    width: 100%;
+    min-width: 0;
+    padding: 3px 7px 3px 9px;
+    border: 0;
+    border-radius: 7px;
+    text-align: left;
+    cursor: pointer;
+    font: inherit;
+    font-size: 0.72rem;
+    font-weight: 600;
+    color: var(--sm-tinta);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    background: linear-gradient(90deg, var(--barra) 0 3px, color-mix(in srgb, var(--barra) 16%, var(--sm-lienzo)) 3px);
+  }
+  & .sm-pill small {
+    flex-shrink: 0;
+    font-size: 0.64rem;
+    font-weight: 700;
+    color: var(--sm-tenue);
+    font-variant-numeric: tabular-nums;
+  }
+  & .sm-pill.is-hecha {
+    opacity: 0.55;
+  }
+  & .sm-pill.is-hecha .sm-pill__t {
+    text-decoration: line-through;
+  }
+  & .sm-pill__t {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  /* círculo de hecha en la pastilla (como en la semana) */
+  & .sm-pchk {
+    flex-shrink: 0;
+    display: grid;
+    place-items: center;
+    width: 13px;
+    height: 13px;
+    padding: 0;
+    border-radius: 50%;
+    cursor: pointer;
+    color: #fff;
+    border: 1.3px solid color-mix(in srgb, var(--barra) 70%, transparent);
+    background: var(--ck-card);
+    transition:
+      transform 0.3s var(--sm-muelle),
+      background 0.2s;
+  }
+  & .sm-pchk svg {
+    width: 8px;
+    height: 8px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 3.4;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    opacity: 0;
+    transform: scale(0.4);
+    transition:
+      opacity 0.3s,
+      transform 0.3s var(--sm-muelle);
+  }
+  & .sm-pill.is-hecha .sm-pchk {
+    background: var(--tr-ok);
+    border-color: var(--tr-ok);
+  }
+  & .sm-pill.is-hecha .sm-pchk svg {
+    opacity: 1;
+    transform: none;
+  }
+  @media (hover: hover) {
+    & .sm-pchk:hover {
+      transform: scale(1.2);
+    }
+  }
+  /* rebote de resorte al entrar una tarea en un día */
+  & .sm-pill.is-entra {
+    animation: smEntra 0.6s var(--sm-muelle) both;
+  }
+  & :is(.sm-pill, .sm-mas, .sm-mesv__num, .sm-pchk):focus-visible {
+    outline: 2px solid var(--sm-acc);
+    outline-offset: 1px;
+  }
+  & .sm-mas {
+    align-self: flex-start;
+    border: 0;
+    background: none;
+    padding: 1px 4px;
+    font: inherit;
+    font-size: 0.7rem;
+    font-weight: 700;
+    color: var(--sm-acc);
+    cursor: pointer;
+  }
+  @media (width < 40rem) {
+    & .sm-mesv__grid {
+      grid-auto-rows: minmax(72px, 1fr);
+    }
+    & .sm-mesv__dia {
+      padding: 4px 3px;
+    }
+    & .sm-pill {
+      width: calc(50% - 1px);
+      font-size: 0;
+      padding: 0;
+      height: 6px;
+      border-radius: 3px;
+      background: var(--barra);
+    }
+    & :is(.sm-pill small, .sm-pchk, .sm-pill__t) {
+      display: none;
+    }
+    & .sm-mesv__lista {
+      flex-direction: row;
+      flex-wrap: wrap;
+      gap: 2px;
+    }
+    & .sm-mas {
+      font-size: 0.62rem;
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    & :is(.sm-mesv__dia, .sm-pill.is-entra) {
+      animation: none;
+    }
+  }
+  &:where([data-motion='off'] *) .sm-pill.is-entra {
+    animation: none;
+  }
+  /* crear en el sitio: el nombre se escribe en una pastilla nueva */
+  & .sm-ren {
+    display: block;
+    width: 100%;
+    min-width: 0;
+    padding: 0;
+    border: 0;
+    outline: 0;
+    background: transparent;
+    font: inherit;
+    font-weight: 700;
+    font-size: 0.84rem;
+    color: var(--sm-tinta);
+    cursor: text;
+  }
+  & .sm-ren::placeholder {
+    color: color-mix(in srgb, var(--sm-tinta) 55%, transparent);
+    font-weight: 600;
+  }
+  & input.sm-pill.is-nueva {
+    cursor: text;
+    font-size: 0.72rem;
+    box-shadow: 0 0 0 1.5px color-mix(in srgb, var(--ck-acc) 55%, transparent);
+  }
+}
+@keyframes smEntra {
+  0% {
+    opacity: 0;
+    transform: translateY(-10px) scale(0.7);
+  }
+  55% {
+    opacity: 1;
+    transform: translateY(2px) scale(1.06);
+  }
+  78% {
+    transform: translateY(-1px) scale(0.98);
+  }
+  100% {
+    transform: none;
+  }
+}

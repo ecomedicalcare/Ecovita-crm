@@ -166,3 +166,11 @@ export function Modal({
     </D.Root>
   );
 }
+
+/**
+ * ¿Hay un modal, panel o menú del kit abierto? Los atajos de teclado de una pantalla (N nueva, T hoy…) se apagan mientras
+ * tanto. Así los módulos no buscan las clases del kit a mano (Parte B, M1 de Agenda y Tareas, 24-dic-2026).
+ */
+export function hayCapaAbierta() {
+  return !!document.querySelector('.ck-modal-ov, .ck-drawer-ov.is-open, .ck-drawer.is-open, .ck-menu:not([hidden])');
+}
