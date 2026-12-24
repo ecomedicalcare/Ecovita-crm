@@ -79,15 +79,15 @@ function Hoy({ a, d, privado, onMios }: { a: AgendaDash; d: DatosDash; privado: 
         <div className={TARJETA_TIT}><h3>{d.mios.activo ? 'Mi día' : 'Hoy'}</h3><p>{d.mios.activo ? 'Tus citas' : 'Próximas citas'} · toca una para abrirla</p></div>
         {d.mios.disponible && <Alternar etiqueta="De quién son las citas" valor={d.mios.activo ? 'mias' : 'todas'} onCambiar={(v) => onMios(v === 'mias')}
           opciones={[{ valor: 'mias', etiqueta: 'Mías' }, { valor: 'todas', etiqueta: 'Todas' }]} />}
-        {puede('puede_ver_citas') && <Boton variante="ghost" tamano="sm" icono="arrow-right" onClick={() => ir('/agenda')}>Agenda</Boton>}
+        {puede('puede_ver_citas') && <Boton variante="ghost" tamano="sm" icono="arrow-right" onClick={() => ir('/agenda')}>Abrir la agenda</Boton>}
       </header>
       <div className={HOY_CIFRAS}>
         <div><b>{nf(a.hoy.total)}</b><span>citas hoy</span></div>
         <div><b>{nf(a.hoy.por_atender)}</b><span>por atender</span></div>
         {fi && <div><b>{oculto(privado, moneyCorto(fi.hoy.v))}</b><span>cobrado hoy{fi.hoy.delta !== null && !privado &&
-          <em className={fi.hoy.delta >= 0 ? SUBE : BAJA}> {fi.hoy.delta >= 0 ? '+' : ''}{nf(fi.hoy.delta, 1)} % vs. ayer</em>}</span></div>}
+          <em className={fi.hoy.delta >= 0 ? SUBE : BAJA}> {fi.hoy.delta >= 0 ? '+' : ''}{nf(fi.hoy.delta, 1)} % frente a ayer</em>}</span></div>}
       </div>
-      {fi && fi.proyectado.n > 0 && <p className="m-0 flex items-center gap-1.5 text-xs text-muted-foreground [&_svg]:size-3.5 [&_svg]:flex-none"><Icono n="calendar-clock" />Próximos 30 días: {nf(fi.proyectado.n)} citas agendadas por {oculto(privado, moneyCorto(fi.proyectado.t))}</p>}
+      {fi && fi.proyectado.n > 0 && <p className="m-0 flex items-center gap-1.5 text-xs text-muted-foreground [&_svg]:size-3.5 [&_svg]:flex-none"><Icono n="calendar-clock" />Próximos 30 días: {fi.proyectado.n === 1 ? '1 cita agendada' : `${nf(fi.proyectado.n)} citas agendadas`} por {oculto(privado, moneyCorto(fi.proyectado.t))}</p>}
       {a.proximas.length ? (
         <ol className="m-0 grid list-none gap-1 p-0">
           {a.proximas.map((c) => {
@@ -113,7 +113,7 @@ function Hoy({ a, d, privado, onMios }: { a: AgendaDash; d: DatosDash; privado: 
                 <button type="button" className={CITA} onClick={() => ir(`/agenda?cita=${r.id}`)}>
                   <b>{new Date(r.fecha).toLocaleTimeString('es-DO', { hour: 'numeric', minute: '2-digit' })}</b>
                   <span className={CITA_T}><strong>{oculto(privado, r.paciente, 'nombre')}</strong><small>{r.motivo}</small></span>
-                  <span className={estadoCita(r.nivel === 'alto' ? 'alto' : 'pendiente')}>{r.nivel === 'alto' ? 'Alto' : 'Medio'}</span>
+                  <span className={estadoCita(r.nivel === 'alto' ? 'alto' : 'pendiente')}>{r.nivel === 'alto' ? 'Riesgo alto' : 'Riesgo medio'}</span>
                 </button>
               </li>
             ))}

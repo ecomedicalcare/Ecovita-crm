@@ -52,7 +52,7 @@ export async function miPanel(uid: number, permiso: boolean): Promise<MiPanelDas
 }
 export async function guardarMiPanel(uid: number, permiso: boolean, entrada: unknown) {
   const actual = await miPanel(uid, permiso);
-  if (!actual.puede) return { ok: false as const, error: 'No puedes personalizar tu panel.' };
+  if (!actual.puede) return { ok: false as const, error: 'No puedes personalizar tu panel. Pídele ese permiso a tu administrador.' };
   const t = sanearMiPanel(entrada);
   await ej(`INSERT INTO seguridad.usuario_panel (usuario_id, tarjetas, actualizado_por) VALUES (:u, :t::jsonb, :u)
     ON CONFLICT (usuario_id) DO UPDATE SET tarjetas = EXCLUDED.tarjetas, actualizado_por = EXCLUDED.actualizado_por, actualizado_en = now()`, { u: uid, t: JSON.stringify(t) });

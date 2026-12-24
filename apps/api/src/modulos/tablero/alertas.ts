@@ -26,7 +26,7 @@ export async function alertasDash(agenda: AgendaDash | null, modulos: ModuloDash
   const doc = mod('documentos');
   if (kv(doc, 'pendientes') > 0) push('warning', 'hourglass', 'Documentos pendientes de firma', kv(doc, 'pendientes'), 'Consentimientos y documentos sin firmar', '/medico-legales');
   const it = mod('items');
-  if (kv(it, 'stock') > 0) push('danger', 'package', 'Productos con stock bajo', kv(it, 'stock'), 'Por debajo del mínimo configurado', '/item');
+  if (kv(it, 'stock') > 0) push('danger', 'package', 'Productos con existencia baja', kv(it, 'stock'), 'Por debajo del mínimo configurado', '/item');
   const ce = mod('certificados');
   if (kv(ce, 'por_vencer') > 0) push('warning', 'clock', 'Certificados por vencer (15 días)', kv(ce, 'por_vencer'), 'Renueva antes de que expiren', '/certificados');
   if (kv(ce, 'vencidos') > 0) push('danger', 'timer', 'Certificados vencidos', kv(ce, 'vencidos'), 'Siguen activos con fecha de vencimiento pasada', '/certificados');
@@ -40,7 +40,7 @@ export async function alertasDash(agenda: AgendaDash | null, modulos: ModuloDash
   if (kv(inv, 'agotados') > 0) push('danger', 'ban', 'Insumos agotados', kv(inv, 'agotados'), 'Sin existencia en el inventario médico', '/inventario');
   if (kv(inv, 'criticos') > 0) push('danger', 'package', 'Insumos bajo el mínimo', kv(inv, 'criticos'), 'Reponer antes de que falten para un estudio', '/inventario');
   if (kv(inv, 'vencidos') > 0) push('danger', 'timer', 'Insumos vencidos con existencia', kv(inv, 'vencidos'), 'Retíralos del inventario', '/inventario');
-  if (kv(inv, 'por_vencer') > 0) push('warning', 'clock', 'Insumos por vencer', kv(inv, 'por_vencer'), 'Úsalos primero (FEFO)', '/inventario');
+  if (kv(inv, 'por_vencer') > 0) push('warning', 'clock', 'Insumos por vencer', kv(inv, 'por_vencer'), 'Usa primero los que vencen antes', '/inventario');
   const ars = mod('ars');
   if (kv(ars, 't90') > 0) push('danger', 'shield-alert', 'ARS con más de 90 días sin pagar', `RD$ ${nf(kv(ars, 't90'))}`, 'Revisa la antigüedad por ARS', '/ars');
   if (kv(ars, 'pendientes') > 0) push('info', 'file-clock', 'Servicios de ARS por reclamar', kv(ars, 'pendientes'), 'Arma el lote del período', '/ars');

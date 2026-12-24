@@ -147,8 +147,8 @@ function Lectura({ m, rangoHoy }: { m: number[][]; rangoHoy: boolean }) {
     <Tarjeta libre como="aside" clase={LECTURA} aria-label="Lectura rápida del mapa de calor">
       <h3><Icono n="sparkles" />Lectura rápida</h3>
       <ul className="m-0 grid list-none gap-2 p-0">
-        {fila('calendar-days', 'Día más ocupado', DIAS_N[dPico]!, `${nf(porDia[dPico])} citas · ${Math.round((porDia[dPico]! / total) * 100)} % del período`, true)}
-        {fila('clock', 'Hora pico', HORA(hPico), `${nf(nPico)} citas a esa hora`)}
+        {fila('calendar-days', 'Día más ocupado', DIAS_N[dPico]!, `${nf(porDia[dPico])} ${porDia[dPico] === 1 ? 'cita' : 'citas'} · ${Math.round((porDia[dPico]! / total) * 100)} % del período`, true)}
+        {fila('clock', 'Hora pico', HORA(hPico), `${nf(nPico)} ${nPico === 1 ? 'cita' : 'citas'} a esa hora`)}
         {hCalma !== hPico && fila('coffee', 'Hora más tranquila', HORA(hCalma), `${nf(nCalma)} ${nCalma === 1 ? 'cita' : 'citas'}`)}
         {fila(pm >= 50 ? 'sun' : 'moon', 'Mañana frente a tarde', `${pm} % / ${100 - pm} %`, pm >= 50 ? 'Se llena más en la mañana' : 'Se llena más en la tarde')}
       </ul>

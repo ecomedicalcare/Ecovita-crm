@@ -34,7 +34,7 @@ export async function compartirInstantanea(d: DatosDash, usuario: string) {
   g.font = `${Math.round(franja * 0.48)}px system-ui, sans-serif`;
   g.fillText(`${ahora} · ${usuario}`, 24, franja * 1.7);
   const blob = await new Promise<Blob | null>((ok) => c.toBlob(ok, 'image/png'));
-  if (!blob) return toast('error', 'No se pudo crear la imagen.');
+  if (!blob) return toast('error', 'No se pudo crear la imagen. Prueba con «Imprimir» o «Exportar CSV».');
   const nombre = `panel-${d.rango.desde}_${d.rango.hasta}.png`, archivo = new File([blob], nombre, { type: 'image/png' });
   void api('/api/dashboard/exportar', { method: 'POST', body: JSON.stringify({ desde: d.rango.desde, hasta: d.rango.hasta, tipo: 'instantanea' }) }).catch(() => undefined);
   if (navigator.canShare?.({ files: [archivo] })) {

@@ -20,7 +20,7 @@ import { DIAG, PAGINA, PANEL } from './clases';
  * Dashboard (dash-3 · docs/plan-dashboard.md · ficha docs/modulos/dashboard.md): «el panel que te conoce».
  * Tres capas: Ahora (cabecera fija, frase de estado, lo urgente, accesos) → Cómo vamos (pulso, principal, calor, módulos)
  * → Explorar. El orden de las secciones sale del perfil; qué se ve lo deciden los permisos,
- * que la API ya aplicó. Sin «Ver dashboard», solo el saludo y los accesos.
+ * que la API ya aplicó. Sin «Ver el panel principal», solo el saludo y los accesos.
  */
 export function PaginaInicio() {
   const { usuario, puede } = useAuth();
@@ -37,7 +37,7 @@ function Panel({ uid, nombreUsuario }: { uid: number; nombreUsuario: string }) {
       onInstantanea={() => d && void compartirInstantanea(d, nombreUsuario)} onTv={() => setTv(true)} />
   );
   if (cargando) return <Pagina clase={PAGINA}>{cab}<Esqueleto /></Pagina>;
-  if (!d) return <Pagina clase={PAGINA}>{cab}<FalloBloque titulo="El panel" error={error ?? 'Sin conexión.'} onReintentar={() => void recargar()} /></Pagina>;
+  if (!d) return <Pagina clase={PAGINA}>{cab}<FalloBloque titulo="El panel" error={error ?? 'Sin conexión. Revisa tu internet y toca «Reintentar».'} onReintentar={() => void recargar()} /></Pagina>;
 
   const nada = !d.agenda && !d.finanzas && !d.modulos && !d.ecf;
   const sec: Record<SeccionDash, ReactNode> = {
@@ -63,7 +63,7 @@ function Panel({ uid, nombreUsuario }: { uid: number; nombreUsuario: string }) {
         )}
         <ModalTv abierto={tv} onCerrar={() => setTv(false)} />
         <ModalMiPanel d={d} abierto={personalizar} onCerrar={() => setPersonalizar(false)} onGuardado={() => void recargar()} />
-        {d.diagnostico && <details className={DIAG}><summary>{d.diagnostico.length} dato(s) no disponible(s)</summary><ul>{d.diagnostico.map((x) => <li key={x}>{x}</li>)}</ul></details>}
+        {d.diagnostico && <details className={DIAG}><summary>{d.diagnostico.length === 1 ? '1 dato no disponible' : `${d.diagnostico.length} datos no disponibles`}</summary><ul>{d.diagnostico.map((x) => <li key={x}>{x}</li>)}</ul></details>}
       </Apilado>
       </ReintentarCtx.Provider>
     </Pagina>
@@ -76,7 +76,7 @@ function Bienvenida({ nombre, rol }: { nombre: string; rol: string }) {
   return (
     <Pagina clase={PAGINA}>
       <CabeceraPagina icono="layout-dashboard" titulo={`${saludo}, ${nombre.trim().split(/\s+/)[0] || 'de nuevo'}`}
-        sub="Estos son tus accesos. Para ver el panel con los números del día, pide el permiso «Ver dashboard»." />
+        sub="Estos son tus accesos. Para ver el panel con los números del día, pídele a tu administrador el permiso «Ver el panel principal»." />
       <Accesos d={d} />
     </Pagina>
   );

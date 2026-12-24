@@ -24,9 +24,9 @@ export default function PaginaPanelTv() {
       const j = await r.json().catch(() => null) as (DatosDash & { error?: string }) | null;
       // Enlace quitado o vencido: se dejan de mostrar los datos (no se queda la última foto en la TV)
       if (r.status === 401 || r.status === 403) { setD(null); throw new Error(j?.error ?? 'Este enlace ya no está vigente.'); }
-      if (!r.ok || !j) throw new Error(j?.error ?? 'No se pudo cargar.');
+      if (!r.ok || !j) throw new Error(j?.error ?? 'No se pudo cargar el panel. Se vuelve a intentar solo cada 2 minutos.');
       return j as DatosDash;
-    }) : api<DatosDash>('/api/dashboard/tv', { cache: 'no-store' })).then((x) => { setD(x); setError(''); }).catch((e: Error) => setError(e.message || 'Sin conexión.'));
+    }) : api<DatosDash>('/api/dashboard/tv', { cache: 'no-store' })).then((x) => { setD(x); setError(''); }).catch((e: Error) => setError(e.message || 'Sin conexión. Se vuelve a intentar solo cada 2 minutos.'));
     void pedir();
     const id = window.setInterval(() => !document.hidden && void pedir(), 120_000);
     return () => window.clearInterval(id);

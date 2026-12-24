@@ -100,7 +100,7 @@ function Cuentas({ x, privado }: { x: NonNullable<Extract<NonNullable<DatosDash[
         ))}
         <li><span>Total disponible</span><b>{oculto(privado, moneyCorto(total))}</b></li>
       </ul>
-      {x.borradores > 0 && <p className="m-0 flex items-center gap-1.5 text-xs text-muted-foreground [&_svg]:size-3.5 [&_svg]:text-info"><Icono n="notebook" />{x.borradores} asiento(s) en borrador por confirmar en Contabilidad</p>}
+      {x.borradores > 0 && <p className="m-0 flex items-center gap-1.5 text-xs text-muted-foreground [&_svg]:size-3.5 [&_svg]:text-info"><Icono n="notebook" />{x.borradores === 1 ? '1 asiento en borrador' : `${nf(x.borradores)} asientos en borrador`} por confirmar en Contabilidad</p>}
     </Tarjeta>
   );
 }
