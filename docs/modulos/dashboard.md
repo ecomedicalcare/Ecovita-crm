@@ -216,3 +216,27 @@ Carlos aprobó todo. Aplicado:
   `Seleccion` y `Rotulo` (pieza nueva: el rótulo pequeño de un grupo). `sr-only` en lugar de `ck-sr`.
 - Clases `ck-*` de estilo en Inicio: 60 → 0. Quedan solo selectores que apuntan a piezas del kit (descargar la imagen
   de una gráfica, el clic en la TV) y los tokens `--ck-*`. Inicio no tiene hoja propia (sus `@utility` ya son Tailwind).
+
+## Parte B · M0 · Línea base (24-dic-2026, `docs/plan-ui-por-modulo.md`)
+
+Medido en local con datos ficticios (`tools/auditoria/levantar.sh`: 18 citas de muestra, superadmin), ruta `/`, después de M1:
+
+| Medida | Valor |
+|---|---|
+| Hojas CSS propias · `style={{}}` | 0 · 4 (la barra de la meta en `Bala` y la barra del saldo en «Cuentas y saldos») |
+| Clases `ck-*` de estilo en los TSX | 0 (quedan 6 selectores que apuntan a piezas del kit: descargar imagen, instantánea, clic en la TV, dock) |
+| `auditar-kit` | 100 % |
+| Capturas 390 y 1440, claro y oscuro, estados normal · cargando · vacío · error | sin página más ancha; saltos 0,003–0,013; el único error de consola es el 500 simulado del estado «error» (sale «Reintentar») |
+| `medir.cjs` (perfil modesto, mediana de 3) | esqueleto 2 967 ms · título 3 064 · listo 3 064 · 569 KB (2.ª 47) · cambio 129 ms · saltos 0,002 · 38 fps · tareas largas 279 ms |
+
+Frente a la línea base del 8-dic: título −476 ms, saltos −0,023 y +23 fps; pesa 45 KB más. Capturas de antes en
+`/mnt/project-files/inicio-m0/`.
+
+Lo que se ve y entra en las fases siguientes:
+1. **M2 · Gráficas.** «Citas por día» se estira hasta el alto de la tarjeta «Hoy» y deja la gráfica con mucho aire en
+   escritorio. «Estado de las citas» (dona) tiene 6 partes (el plan dice hasta 5) y su leyenda ocupa 3 líneas. Las 4
+   `style={{}}` de las barras de meta y saldo pasan a Tailwind.
+2. **M1/M7 · Orden de Explorar.** Las tarjetas tienen altos distintos y la rejilla deja huecos (una tarjeta sola en la
+   última fila).
+3. **M4 · Rapidez.** Es la ruta de entrada: 569 KB y título a 3,1 s en el equipo modesto. Se revisa qué se puede bajar
+   después de pintar (Explorar, Tus módulos, modales de TV y Mi panel).
