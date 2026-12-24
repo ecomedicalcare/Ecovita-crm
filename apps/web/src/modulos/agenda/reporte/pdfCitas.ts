@@ -19,7 +19,7 @@ export interface DatosExport {
 }
 const dmy = (f: string) => `${f.slice(8, 10)}/${f.slice(5, 7)}/${f.slice(0, 4)}`;
 const h12 = (hm: string) => { const [h, m] = hm.split(':').map(Number); return `${String((h! % 12) || 12).padStart(2, '0')}:${String(m).padStart(2, '0')} ${h! < 12 ? 'am' : 'pm'}`; };
-const rd = (n: number) => `RD$ ${n.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+const rd = (n: number) => `RD$ ${n.toLocaleString('es-DO', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
 const NOM_EST: Record<string, string> = { pendiente: 'Pendiente', confirmada: 'Confirmada', completada: 'Completada', cancelada: 'Cancelada', no_show: 'No_show' };
 
 export function celda(c: ColExport, r: Record<string, unknown>): string {
