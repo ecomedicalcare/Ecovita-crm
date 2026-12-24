@@ -120,6 +120,8 @@ export function ModalCobro({ pedido, onCerrar }: Props) {
         r = await cobro(x);
       }
       onCerrar();
+      // qr-3 (Carlos 23-dic-2026, «Siempre, junto con la factura»): el ticket del portal sale solo al cobrar
+      if (!corregir) void import('../../docmed/pdf/recibo').then((x) => x.ticketAlCobrar('cita', c.id));
       const f = r.factura;
       toast(
         'ok',

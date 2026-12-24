@@ -18,7 +18,16 @@ const DESDE: Record<OrigenTicket, string> = {
     LEFT JOIN agenda.citas c ON c.id = e.cita_id AND c.deleted_at IS NULL WHERE e.id = :id AND e.deleted_at IS NULL`,
   pacs: `SELECT s.paciente_id::int AS p, coalesce(c.fecha, s.fecha_realizacion, s.fecha_solicitud, s.creado_en)::date::text AS d, c.id::int AS c FROM pacs.estudios s
     LEFT JOIN agenda.citas c ON c.id = s.cita_id AND c.deleted_at IS NULL WHERE s.id = :id AND s.deleted_at IS NULL`,
+  // qr-3: la factura recién cobrada (Agenda, POS o Ventas); su cita, si la tiene, ancla el día de la visita
+  factura: `SELECT d.paciente_id::int AS p, coalesce(c.fecha::date, d.fecha)::text AS d, c.id::int AS c FROM ventas.documentos d
+    LEFT JOIN agenda.citas c ON c.id = d.cita_id AND c.deleted_at IS NULL WHERE d.id = :id AND d.tipo = 'factura' AND d.deleted_at IS NULL`,
 };
+
+/** qr-3: ¿la factura lleva algún servicio clínico (imagen, consulta, evaluación…)? Una venta de solo productos no da ticket. */
+export async function facturaClinica(id: number): Promise<boolean> {
+  return !!(await uno(`SELECT 1 FROM ventas.lineas l JOIN finanzas.items i ON i.id = l.item_id LEFT JOIN finanzas.item_subcategorias sc ON sc.id = i.subcategoria_id
+    WHERE l.documento_id = :id AND coalesce(i.servicio_clinico, sc.servicio_clinico, 'ninguno') <> 'ninguno' LIMIT 1`, { id }));
+}
 
 /** Paciente, día y cita del documento o la cita de donde se pide el ticket. */
 export async function anclaDe(origen: OrigenTicket, id: number): Promise<Ancla> {

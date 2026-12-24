@@ -27,8 +27,17 @@ export const esNumeroVisita = (s: string) => /^V-\d{4}-\d{6}$/.test(s.trim().toU
 export const rutaPortal = (numero: string, clave?: string) => `/portal/${encodeURIComponent(numero)}${clave ? `#k=${clave}` : ''}`;
 
 /** Desde dónde se pide el ticket (V5). */
-export const ORIGENES_TICKET = ['cita', 'indicacion', 'pacs', 'certificado', 'evaluacion'] as const;
+export const ORIGENES_TICKET = ['cita', 'indicacion', 'pacs', 'certificado', 'evaluacion', 'factura'] as const;
 export type OrigenTicket = (typeof ORIGENES_TICKET)[number];
+
+/**
+ * qr-3 (Carlos 23-dic-2026, tarjeta «Siempre, junto con la factura»): al cobrar, el ticket sale solo (`auto`). Cuando no
+ * corresponde, la API no imprime nada y dice por qué: apagado en Plantillas, factura sin nada clínico, sin paciente, o el
+ * paciente ya tiene su ticket de hoy (reimprimirlo anularía la clave del papel que se llevó).
+ */
+export type MotivoSinTicket = 'apagado' | 'sin_clinico' | 'sin_paciente' | 'ya_impreso';
+export interface TicketOmitido { omitido: MotivoSinTicket; msg: string }
+export const esTicketOmitido = (r: TicketAcceso | TicketOmitido): r is TicketOmitido => 'omitido' in r;
 
 /** Un documento de la visita, como lo muestra el ticket (sin contenido clínico). */
 export interface DocVisita { tipo: 'indicacion' | 'certificado' | 'evaluacion' | 'pacs'; titulo: string; numero: string; estado: 'listo' | 'proceso' | 'anulado' }

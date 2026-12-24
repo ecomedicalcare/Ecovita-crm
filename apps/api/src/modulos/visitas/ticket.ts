@@ -1,15 +1,15 @@
-import { DIAS_CLAVE, TEXTO_CLINICO, claveVisible, rutaPortal, type DocVisita, type OrigenTicket, type TicketAcceso } from '@ecovita/shared';
+import { DIAS_CLAVE, TEXTO_CLINICO, claveVisible, rutaPortal, type DocVisita, type OrigenTicket, type TicketAcceso, type TicketOmitido } from '@ecovita/shared';
 import { HttpError } from '@/lib/http';
 import { uno } from '@/lib/pg';
 import { mascaraDoc } from '@/lib/validacion';
 import type { Peticion } from '../acceso/registro';
 import { textoModal } from '../correos-motor/modal';
-import { baseUrl } from '../docmed/envio';
+import { baseUrl, imCfg } from '../docmed/envio';
 import { centroRecibo, cfgRecibo } from '../docmed/recibo';
 import { hoyRd } from '../docmed/util';
 import { registrarLog } from '../perfil/registro';
 import { generarClave, huellaClave } from './clave';
-import { anclaDe, docsVisita, visitaDe, type Ancla } from './visita';
+import { anclaDe, docsVisita, facturaClinica, visitaDe, type Ancla } from './visita';
 
 /**
  * qr-2a (V2, V5; Carlos, 18-dic-2026): el ticket de acceso de la visita. Cada impresión genera una clave nueva (la
@@ -56,10 +56,24 @@ async function armar(numero: string, a: Ancla, docs: DocVisita[], clave: string,
   };
 }
 
-/** POST /api/visitas/ticket: el ticket de la visita del documento o la cita, con una clave nueva. */
-export async function emitirTicket(q: Quien, origen: OrigenTicket, id: number, url: string, pet: Peticion): Promise<TicketAcceso> {
-  const a = await anclaDe(origen, id);
-  const [v, docs, p] = await Promise.all([visitaDe(a, q.uid), docsVisita(a), paciente(a.paciente)]);
+/**
+ * POST /api/visitas/ticket: el ticket de la visita del documento, la cita o la factura, con una clave nueva.
+ * qr-3 (Carlos 23-dic-2026): `auto` es el que sale solo al cobrar; si no corresponde, no imprime y dice por qué. A mano,
+ * si la visita ya tiene ticket hay que confirmar (`reimprimir`): la clave nueva anula la del papel que tiene el paciente.
+ */
+export async function emitirTicket(q: Quien, origen: OrigenTicket, id: number, url: string, pet: Peticion,
+  op: { auto?: boolean; reimprimir?: boolean } = {}): Promise<TicketAcceso | TicketOmitido> {
+  if (op.auto && (await imCfg('im_recibo_al_cobrar')) !== '1') return { omitido: 'apagado', msg: 'El ticket del portal al cobrar está apagado en Plantillas.' };
+  let a: Ancla;
+  try { a = await anclaDe(origen, id); }
+  catch (e) { if (op.auto && e instanceof HttpError && e.status === 422) return { omitido: 'sin_paciente', msg: 'Sin paciente registrado: no hay ticket del portal.' }; throw e; }
+  if (op.auto && origen === 'factura' && !(await facturaClinica(id))) return { omitido: 'sin_clinico', msg: 'La factura no lleva servicios clínicos.' };
+  const v = await visitaDe(a, q.uid);
+  if (v.impresiones > 0 && !op.reimprimir) {
+    if (op.auto) return { omitido: 'ya_impreso', msg: `El paciente ya tiene su ticket de hoy (${v.numero}).` };
+    throw new HttpError(409, `Esta visita ya tiene su ticket (${v.numero}). Si lo vuelve a imprimir, el que tiene el paciente deja de servir.`, 'ya_impreso');
+  }
+  const [docs, p] = await Promise.all([docsVisita(a), paciente(a.paciente)]);
   if (!p) throw new HttpError(404, 'El paciente de este documento ya no existe.', 'sin_paciente');
   const clave = generarClave();
   const r = await uno<{ vence: string }>(`UPDATE documentos.visitas SET clave_huella = :h, clave_vence = now() + make_interval(days => :dias), clave_emitida = now(),

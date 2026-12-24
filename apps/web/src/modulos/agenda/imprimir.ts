@@ -43,7 +43,8 @@ const PANTALLA = `@media screen{html,body{overflow-x:hidden}.rc{width:auto;max-w
 export function imprimirHtml(titulo: string, cuerpo: string, ancho: number, carta = false) { imprimirDoc(documento(titulo, cuerpo, ancho, carta)); }
 
 /** Imprime un documento HTML completo (con su @page) desde un marco oculto; se borra solo al terminar. */
-export function imprimirDoc(html: string) {
+/** `despues` corre al cerrar el diálogo de impresión (qr-3: el ticket del portal sale detrás de la factura, no encima). */
+export function imprimirDoc(html: string, despues?: () => void) {
   const f = document.createElement('iframe');
   f.setAttribute('aria-hidden', 'true');
   f.style.cssText = 'position:fixed;right:0;bottom:0;width:0;height:0;border:0;visibility:hidden';
@@ -51,12 +52,13 @@ export function imprimirDoc(html: string) {
   const antes = document.activeElement as HTMLElement | null;
   f.onload = () => {
     const w = f.contentWindow;
-    if (!w) return;
+    if (!w) return void despues?.();
     // Espera las imágenes (logo) antes de abrir el diálogo
     const imgs = [...w.document.images].filter((i) => !i.complete);
     // Al volver del diálogo, el foco regresa a la Agenda (si no, Escape y los atajos quedan en el marco oculto)
     const listo = () => {
       w.print();
+      despues?.();
       if (document.activeElement === f) (antes?.isConnected ? antes.focus() : f.blur());
       window.setTimeout(() => f.remove(), 60_000);
     };

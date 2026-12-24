@@ -16,7 +16,7 @@ export const AJUSTES_IM = {
   im_envio_email_on: 'b', im_envio_wa_on: 'b', im_envio_sms_on: 'b', im_envio_email_pdf: 'b', im_envio_receta_doble: 'b', im_envio_tutor: 'b',
   im_envio_email_asunto: 't', im_envio_email_cuerpo: 't', im_envio_wa_texto: 't', im_envio_sms_texto: 't',
   im_recibo_papel: 't', im_recibo_qr: 't', im_recibo_titulo: 't', im_recibo_cedula: 'b', im_recibo_edad: 'b', im_recibo_medico: 'b', im_recibo_docs: 'b',
-  im_recibo_sello: 'b', im_recibo_mensaje: 't', im_recibo_pie: 't',
+  im_recibo_sello: 'b', im_recibo_mensaje: 't', im_recibo_pie: 't', im_recibo_al_cobrar: 'b',
 } as const;
 export type ClaveAjusteIm = keyof typeof AJUSTES_IM;
 export type AjustesIm = { [K in ClaveAjusteIm]: (typeof AJUSTES_IM)[K] extends 'b' ? boolean : (typeof AJUSTES_IM)[K] extends 'n' ? number : string };

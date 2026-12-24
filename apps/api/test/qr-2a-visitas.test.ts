@@ -15,7 +15,8 @@ vi.mock('@/lib/env', ENV); vi.mock('../src/lib/env', ENV);
 vi.mock('../src/modulos/perfil/registro', () => ({ registrarLog: log }));
 vi.mock('../src/modulos/correos-motor/modal', () => ({ textoModal: async () => null }));
 vi.mock('../src/modulos/docmed/tipos', () => ({ tipoDoc: async () => ({ titulo: 'Receta Médica' }) }));
-vi.mock('../src/modulos/docmed/envio', () => ({ baseUrl: () => 'https://clinica.ejemplo' }));
+const cfg = vi.hoisted(() => ({ alCobrar: '1' }));
+vi.mock('../src/modulos/docmed/envio', () => ({ baseUrl: () => 'https://clinica.ejemplo', imCfg: async () => cfg.alCobrar }));
 vi.mock('../src/modulos/docmed/util', () => ({ hoyRd: () => '2026-12-18' }));
 vi.mock('../src/modulos/docmed/recibo', () => ({
   centroRecibo: async () => ({ nombre: 'Clínica Ficticia', especialidad: '', rnc: '', direccion: '', telefono: '', logo: '', sello: '' }),
@@ -48,7 +49,8 @@ describe('qr-2a · ticket de acceso', () => {
       { vence: '2027-03-18' }, // UPDATE de la clave
       { nombre: 'Recepción' }, // usuario
       null); // médico de la cita
-    const t = await emitirTicket({ uid: 5 }, 'cita', 3, 'http://localhost', pet);
+    const t = await emitirTicket({ uid: 5 }, 'cita', 3, 'http://localhost', pet, { reimprimir: true });
+    if ('omitido' in t) throw new Error('debía imprimir');
     const upd = llamadas.find((x) => x.sql.includes('UPDATE documentos.visitas'))!;
     expect(String(upd.r.h)).toMatch(/^s1\$/);
     expect(claveCoincide(t.acceso.clave.replace('-', ''), String(upd.r.h))).toBe(true);
@@ -61,5 +63,33 @@ describe('qr-2a · ticket de acceso', () => {
   it('una cita sin paciente registrado no da ticket', async () => {
     filas.push({ p: null, d: '2026-12-18', c: 3 });
     await expect(emitirTicket({ uid: 5 }, 'cita', 3, 'http://localhost', pet)).rejects.toMatchObject({ status: 422 });
+  });
+
+  // qr-3 (Carlos 23-dic-2026): al cobrar sale solo; reimprimir a mano pide confirmar
+  it('a mano, si la visita ya tiene ticket, pide confirmar (409) y no cambia la clave', async () => {
+    filas.push({ p: 7, d: '2026-12-18', c: 3 }, { id: 11, numero: 'V-2026-000011', impresiones: 1 });
+    await expect(emitirTicket({ uid: 5 }, 'cita', 3, 'http://localhost', pet)).rejects.toMatchObject({ status: 409, codigo: 'ya_impreso' });
+    expect(llamadas.some((x) => x.sql.includes('UPDATE documentos.visitas'))).toBe(false);
+  });
+  it('al cobrar no reimprime: si ya hay ticket de hoy lo omite', async () => {
+    cfg.alCobrar = '1';
+    filas.push({ p: 7, d: '2026-12-18', c: 3 }, { id: 11, numero: 'V-2026-000011', impresiones: 2 });
+    await expect(emitirTicket({ uid: 5 }, 'cita', 3, 'http://localhost', pet, { auto: true })).resolves.toMatchObject({ omitido: 'ya_impreso' });
+    expect(log).not.toHaveBeenCalled();
+  });
+  it('al cobrar, apagado en Plantillas, no imprime nada', async () => {
+    cfg.alCobrar = '0';
+    await expect(emitirTicket({ uid: 5 }, 'factura', 9, 'http://localhost', pet, { auto: true })).resolves.toMatchObject({ omitido: 'apagado' });
+    expect(llamadas).toHaveLength(0);
+    cfg.alCobrar = '1';
+  });
+  it('al cobrar, una factura sin servicios clínicos no da ticket ni crea la visita', async () => {
+    filas.push({ p: 7, d: '2026-12-18', c: null }, null); // ancla desde la factura · sin líneas clínicas
+    await expect(emitirTicket({ uid: 5 }, 'factura', 9, 'http://localhost', pet, { auto: true })).resolves.toMatchObject({ omitido: 'sin_clinico' });
+    expect(llamadas.some((x) => x.sql.includes('documentos.visitas'))).toBe(false);
+  });
+  it('al cobrar sin paciente registrado se omite en vez de fallar', async () => {
+    filas.push({ p: null, d: '2026-12-18', c: null });
+    await expect(emitirTicket({ uid: 5 }, 'factura', 9, 'http://localhost', pet, { auto: true })).resolves.toMatchObject({ omitido: 'sin_paciente' });
   });
 });

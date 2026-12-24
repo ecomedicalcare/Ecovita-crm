@@ -37,7 +37,8 @@ export function SeccionRecibo({ d, b }: { d: DatosPlantillasIm; b: Borrador }) {
           <div className="pl-checks">{DATOS.map(([k, t]) => <Interruptor key={k} etiqueta={t} checked={aj[k] === true} onChange={(e) => b.poner(k, e.target.checked as never)} />)}</div>
           {campo('im_recibo_mensaje', 'Mensaje sobre el QR', 160)}
           {campo('im_recibo_pie', 'Pie', 100)}
-          <p className="pl-hint"><Icono n="printer" /> Se imprime desde la cita en la Agenda, desde cada documento de Recetas y Órdenes, desde el estudio de PACS, desde Certificados y desde Evaluaciones («Ticket de acceso al portal»).</p>
+          <Interruptor etiqueta="Imprimirlo solo al cobrar (Agenda, Punto de venta y Ventas)" checked={aj.im_recibo_al_cobrar === true} onChange={(e) => b.poner('im_recibo_al_cobrar', e.target.checked as never)} />
+          <p className="pl-hint"><Icono n="printer" /> Al cobrar algo clínico sale solo, detrás de la factura, una vez por visita. También se imprime desde la cita en la Agenda, la factura, cada documento de Recetas y Órdenes, el estudio de PACS, Certificados y Evaluaciones («Ticket de acceso al portal»); reimprimirlo pide confirmar porque anula la clave anterior.</p>
         </div>
         <aside className="pl-prev pl-prev--tk" aria-label="Vista previa del ticket">
           <div className="pl-prev__tit"><Icono n="eye" /> Así se imprime <small>datos de ejemplo · {papel} mm</small></div>

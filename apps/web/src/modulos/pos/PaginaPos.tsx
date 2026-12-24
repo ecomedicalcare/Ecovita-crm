@@ -74,7 +74,8 @@ export default function PaginaPos({ sinSesion }: { sinSesion?: { id: number; nom
       const r = await api.vender({ ...venta, uuid });
       setCobrando(false); setHecha({ ...r, cambio });
       if (r.aviso) toast('warn', r.aviso); else toast('ok', r.mensaje);
-      void vt.imprimirTicket(r.id);
+      // qr-3 (Carlos 23-dic-2026): detrás de la factura, el ticket del portal si la venta lleva algo clínico
+      void vt.imprimirTicket(r.id, undefined, () => void import('../docmed/pdf/recibo').then((x) => x.ticketAlCobrar('factura', r.id)));
       caja.recargar();
     } catch (e) {
       // pos-3: sin internet, con el equipo activado, la venta sigue con los números reservados (mismo UUID: nunca se duplica)
