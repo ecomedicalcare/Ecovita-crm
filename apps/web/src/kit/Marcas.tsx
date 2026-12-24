@@ -33,8 +33,8 @@ export function ConteoElegidos({ n, texto = 'elegida(s)' }: { n: number; texto?:
 export function CajaGrafica({ vacia, textoVacio, children }: { vacia?: boolean; textoVacio?: string; children: ReactNode }) {
   return (
     <div className={cn('ck-chartbox', vacia && 'is-empty')}>
-      {children}
-      {textoVacio && <div className="ck-chartbox__empty">{textoVacio}</div>}
+      {/* Vacía no dibuja la gráfica: las barras SVG del kit quedarían debajo del aviso */}
+      {vacia && textoVacio ? <div className="ck-chartbox__empty">{textoVacio}</div> : children}
     </div>
   );
 }

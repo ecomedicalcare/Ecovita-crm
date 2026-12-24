@@ -1,4 +1,4 @@
-import { memo, useCallback } from 'react';
+import { lazy, memo, Suspense, useCallback, useMemo } from 'react';
 import { NOMBRE_AGRUPAR, type ReporteCosto } from '@ecovita/shared';
 import { Apilado, Celda, money, nf, Tabla, usePaleta, CeldaTitulo, Fila, CajaGrafica } from '@/kit';
 import { GraficaBarras } from '@/kit/graficas';
@@ -12,11 +12,23 @@ const COLS = 'minmax(13rem, 1.6fr) minmax(5rem, .5fr) minmax(8rem, .9fr) minmax(
 const MES = ['ene', 'feb', 'mar', 'abr', 'may', 'jun', 'jul', 'ago', 'sep', 'oct', 'nov', 'dic'];
 export const nombreMes = (m: string) => `${MES[Number(m.slice(5)) - 1]} ${m.slice(0, 4)}`;
 
+const AreaApilada = lazy(() => import('@/kit/graficas/AreaApilada').then((m) => ({ default: m.AreaApilada })));
+
+/** M2 (plan-ui-por-modulo): el costo total mes a mes, con el salario bruto y los aportes de la clínica apilados. */
+const PorMes = memo(function PorMes({ c }: { c: ReporteCosto }) {
+  const etiquetas = useMemo(() => c.total.meses.map((m) => nombreMes(m.mes)), [c]);
+  const series = useMemo(() => [{ nombre: 'Salario bruto', valores: c.total.meses.map((m) => m.bruto) },
+    { nombre: 'Aportes de la clínica', valores: c.total.meses.map((m) => m.aportes) }], [c]);
+  return <Suspense fallback={<div className="eco-esqueleto h-64" aria-busy="true" />}>
+    <AreaApilada etiquetas={etiquetas} series={series} etiqueta="Costo de la nómina por mes: salario bruto y aportes de la clínica" formato={money} /></Suspense>;
+});
+
 const Grafica = memo(function Grafica({ c, color }: { c: ReporteCosto; color: string }) {
-  const filas = c.filas.slice(0, 12);
+  const filas = useMemo(() => c.filas.slice(0, 12), [c]);
+  const de12 = c.filas.length > 12 ? ' (los 12 primeros)' : '';
   const cfg = useCallback(() => ({ type: 'bar', data: { labels: filas.map((f) => f.nombre),
     datasets: [{ label: 'Costo total', data: filas.map((f) => f.costo), backgroundColor: color }] } }), [filas, color]);
-  return <GraficaBarras cfg={cfg} clave="nomina:reporte-costo" etiqueta={`Costo de la nómina por ${NOMBRE_AGRUPAR[c.por].toLowerCase()}`}
+  return <GraficaBarras cfg={cfg} clave="nomina:reporte-costo" etiqueta={`Costo de la nómina por ${NOMBRE_AGRUPAR[c.por].toLowerCase()}${de12}`}
     etiquetaPico="El de más costo" formato={money} />;
 });
 
@@ -27,6 +39,8 @@ export function TablaCosto({ c }: { c: ReporteCosto }) {
       <Apilado clase="p-6 max-sm:p-4">
         <p className={APOYO}>{nf(c.recibos)} recibo(s) de corridas aprobadas. Costo total {money(t.costo)}: bruto {money(t.bruto)} y aportes de la clínica {money(t.aportes)}{' '}
           (AFP {money(t.afp)}, SFS {money(t.sfs)}, SRL {money(t.srl)}, INFOTEP {money(t.infotep)}).</p>
+        {c.filas.length > 0 && (c.meses.length > 1 ? <CajaGrafica><PorMes c={c} /></CajaGrafica>
+          : <p className={APOYO}>Elige dos o más meses para ver cómo cambia el costo mes a mes.</p>)}
         {c.filas.length > 0 && <CajaGrafica><Grafica c={c} color={pal.series[0]!} /></CajaGrafica>}
       </Apilado>
       <Tabla etiqueta={`Costo de la nómina por ${NOMBRE_AGRUPAR[c.por].toLowerCase()}`} acciones={false} cols={COLS} cabeceras={[NOMBRE_AGRUPAR[c.por],

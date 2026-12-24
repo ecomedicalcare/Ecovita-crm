@@ -671,3 +671,11 @@ Lo que se ve y se propone para M1 (se le muestra a Carlos antes de tocarlo):
 - `cifrasHonorarios` pasa a `honorarios/cifras.ts` para que las tarjetas de arriba no arrastren toda la pestaña.
 - `medir.cjs nomina` (perfil modesto, mediana de 5): título 3288 → **2642 ms**, listo 3679 → **3077 ms**, primera
   visita 600 → **491 KB**, tareas largas 287 → 300 ms, saltos 0. Frente a la línea base M0: título 2985 → 2642 ms.
+## Parte B · M2 · Gráficas (24-dic-2026)
+
+- Reportes › Costo: gráfica nueva de **área apilada** con el costo mes a mes (salario bruto + aportes de la clínica),
+  como pide la tabla M2 del plan para Nómina. Sale con dos o más meses en el rango; con uno, un texto lo explica.
+  Shared: `FilaCosto.meses` trae `bruto` y `aportes` por mes (prueba en `nomina-reportes.test.ts`).
+- Las barras (salarios por departamento, costo por grupo, honorarios por médico) siguen con `GraficaBarras` (2D·3D y
+  burbuja); la de departamentos ahora escribe moneda en la burbuja. Si una lista pasa de 12, la etiqueta dice «los 12 primeros».
+- `CajaGrafica vacia` ya no dibuja la gráfica debajo del aviso (kit). `auditor-graficas`: 0 críticos.
