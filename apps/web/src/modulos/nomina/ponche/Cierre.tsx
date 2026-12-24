@@ -69,7 +69,7 @@ function Estado({ d }: { d: CierreAsistencia }) {
   return (
     <Aviso tono="info" titulo="Lista para cerrar"
       accion={d.editar && d.filas.length > 0 ? <Boton variante="primary" icono="check" ocupado={ocupado} onClick={() => void cerrar()}>Cerrar asistencia</Boton> : undefined}>
-      {d.filas.length ? 'Revise las cifras. Al cerrar, todo queda pendiente de aprobación en Nómina.' : 'Nadie tiene turno en estas fechas.'}
+      {d.filas.length ? 'Revisa las cifras. Al cerrar, todo queda pendiente de aprobación en Nómina.' : 'Nadie tiene turno en estas fechas.'}
       {!d.descontar_tardanzas && ' Las tardanzas solo se registran (no se descuentan).'}
     </Aviso>
   );

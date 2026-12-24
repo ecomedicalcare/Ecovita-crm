@@ -39,7 +39,7 @@ export function ModalPrestamo({ abierto, onCerrar }: { abierto: boolean; onCerra
   };
   return (
     <Modal abierto={abierto} onCerrar={onCerrar} antesDeCerrar={cambios.preguntar} tamano="lg" icono="hand-coins" titulo="Nuevo préstamo o avance" subtitulo="Sin intereses. Queda por aprobar: lo aprueba otra persona."
-      pie={<><Boton onClick={cambios.cerrarCon(onCerrar)}>Cancelar</Boton><Boton variante="primary" icono="save" ocupado={ocupado} onClick={() => void guardar()}>Registrar</Boton></>}>
+      pie={<><Boton onClick={cambios.cerrarCon(onCerrar)}>Cancelar</Boton><Boton variante="primary" icono="save" ocupado={ocupado} onClick={() => void guardar()}>Registrar préstamo</Boton></>}>
       <Apilado como="form" noValidate onSubmit={(x) => { x.preventDefault(); void guardar(); }}>
         <div className={CAMPOS}>
           <CampoControl etiqueta="Empleado *" ancho {...e.para('empleado_id')}><ElegirEmpleado nombre={f.empleado?.nombre ?? ''} elegir={(e) => pon({ empleado: e })} /></CampoControl>

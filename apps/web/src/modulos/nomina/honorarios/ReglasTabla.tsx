@@ -14,7 +14,7 @@ export function ReglasTabla({ reglas, hoy, editar, medicos, onEditar, etiqueta }
 }) {
   const quitar = async (r: ReglaHonorarioFila) => {
     const que = r.alcance === 'todo' ? 'la regla general' : `la regla de «${r.objeto}»`;
-    if (!(await confirmar({ title: `¿Quitar ${que}?`, text: 'Deja de aplicarse desde hoy. Lo de antes no cambia y queda en el historial.', icon: 'warning', confirmButtonText: 'Quitar' })).isConfirmed) return;
+    if (!(await confirmar({ title: `¿Quitar ${que}?`, text: 'Deja de aplicarse desde hoy. Lo de antes no cambia y queda en el historial.', icon: 'warning', confirmButtonText: 'Quitar regla' })).isConfirmed) return;
     try { toast('ok', (await quitarRegla(r.id, hoy)).mensaje); } catch (e) { toast('error', (e as Error).message); }
   };
   const cols = `${medicos ? 'minmax(10rem, 1.2fr) ' : ''}minmax(12rem, 1.6fr) minmax(8rem, 1fr) minmax(10rem, 1.2fr) minmax(8rem, 1fr)${editar ? ' 6rem' : ''}`;

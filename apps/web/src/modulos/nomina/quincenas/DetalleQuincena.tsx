@@ -136,7 +136,7 @@ function Acciones({ d, editar, aprobar, pagar, bonificacion, liquidacion }: { d:
     if (nota !== null) await hacer(() => reabrirQuincena(p.id, nota));
   };
   const volantes = async () => {
-    const r = await confirmar({ title: 'Enviar los volantes por correo', icon: 'question', confirmButtonText: 'Enviar',
+    const r = await confirmar({ title: 'Enviar los volantes por correo', icon: 'question', confirmButtonText: 'Enviar volantes',
       text: 'Cada empleado con correo recibe un enlace personal de un solo uso que vence en 7 días.' });
     if (r.isConfirmed) await hacer(() => enviarVolantes(p.id));
   };

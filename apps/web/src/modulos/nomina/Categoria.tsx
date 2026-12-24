@@ -17,7 +17,7 @@ export function Categoria({ c }: { c: SugerenciaCategoria | undefined }) {
   const nombre = (k: SugerenciaCategoria['vigente']) => (k ? NOMBRE_CATEGORIA[k] : 'Sin confirmar');
   const confirmarla = async () => {
     if (!c.sugerida) return;
-    const ok = await confirmar({ title: `¿Confirmar ${NOMBRE_CATEGORIA[c.sugerida].toLowerCase()}?`, icon: 'question', confirmButtonText: 'Confirmar',
+    const ok = await confirmar({ title: `¿Confirmar ${NOMBRE_CATEGORIA[c.sugerida].toLowerCase()}?`, icon: 'question', confirmButtonText: 'Confirmar tamaño',
       text: 'Desde hoy la nómina vigila el salario mínimo de esa categoría. Queda en el historial con tu nombre.' });
     if (!ok.isConfirmed) return;
     setOcupado(true);

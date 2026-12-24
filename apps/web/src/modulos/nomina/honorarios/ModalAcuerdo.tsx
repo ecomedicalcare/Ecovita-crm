@@ -38,7 +38,7 @@ export function ModalAcuerdo({ m, d, onCerrar }: { m: MedicoHonorarios | null; d
   const tramo = (i: number, k: keyof Tramo, v: string) => setF({ ...f, tramos: f.tramos.map((t, j) => (j === i ? { ...t, [k]: v } : t)) });
   return (
     <Modal abierto onCerrar={onCerrar} antesDeCerrar={cambios.preguntar} icono="stethoscope" tamano="lg" titulo={`Acuerdo de ${m.nombre}`}
-      pie={<><Boton onClick={cambios.cerrarCon(onCerrar)}>Cancelar</Boton><Boton variante="primary" icono="save" ocupado={ocupado} onClick={() => void guardar()}>Guardar</Boton></>}>
+      pie={<><Boton onClick={cambios.cerrarCon(onCerrar)}>Cancelar</Boton><Boton variante="primary" icono="save" ocupado={ocupado} onClick={() => void guardar()}>Guardar acuerdo</Boton></>}>
       <Apilado como="form" noValidate onSubmit={(e) => { e.preventDefault(); void guardar(); }}>
         <Casilla etiqueta="Cobra honorarios" checked={f.cobra} onCheckedChange={(v) => setF({ ...f, cobra: v === true })}
           ayuda="Apagado, no se le liquida nada (por ejemplo, un médico empleado con salario)." />

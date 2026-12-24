@@ -31,12 +31,12 @@ export function ModalArchivoReloj({ r, onCerrar }: { r: RelojFila | null; onCerr
   const leido = useMemo(() => (archivo ? leerArchivoReloj(archivo.texto, m) : null), [archivo, m]);
   if (!r) return null;
   const elegir = async (f: File) => {
-    if (f.size > 8_000_000) { toast('error', 'El archivo pasa de 8 MB: súbalo por partes.'); return; }
+    if (f.size > 8_000_000) { toast('error', 'El archivo pasa de 8 MB: súbelo por partes.'); return; }
     setHecho(null); setArchivo({ nombre: f.name, texto: await f.text() });
   };
   const subir = async () => {
     const x = mapeoArchivoSchema.safeParse(m);
-    if (!x.success || !leido?.filas.length) { toast('error', 'No hay marcas que se entiendan: revise las columnas.'); return; }
+    if (!x.success || !leido?.filas.length) { toast('error', 'No hay marcas que se entiendan: revisa las columnas.'); return; }
     setOcupado(true);
     try { const res = await importarReloj(r.id, leido.filas, x.data); setHecho(res); toast('ok', res.mensaje); } catch (e) { toast('error', (e as Error).message); } finally { setOcupado(false); }
   };
@@ -45,7 +45,7 @@ export function ModalArchivoReloj({ r, onCerrar }: { r: RelojFila | null; onCerr
   const ancho = Math.max(1, ...muestra.map((f) => f.length));
   return (
     <Modal abierto onCerrar={onCerrar} icono="file-up" tamano="lg" titulo={`Subir archivo de ${r.nombre}`}
-      pie={hecho ? <Boton variante="primary" onClick={onCerrar}>Listo</Boton>
+      pie={hecho ? <Boton variante="primary" onClick={onCerrar}>Cerrar</Boton>
         : <><Boton onClick={onCerrar}>Cancelar</Boton><Boton variante="primary" icono="upload" ocupado={ocupado} onClick={() => void subir()}>Subir marcas</Boton></>}>
       <Apilado>
         <p className={APOYO}>El archivo que baja el reloj por memoria USB o con su programa (TXT o CSV). Si en Excel, guárdelo como CSV.</p>
@@ -70,7 +70,7 @@ export function ModalArchivoReloj({ r, onCerrar }: { r: RelojFila | null; onCerr
           </Fila>)}
         </Tabla>}
         {leido && !hecho && <Aviso tono={leido.filas.length ? 'info' : 'aviso'} titulo={`${nf(leido.filas.length)} marca${leido.filas.length === 1 ? '' : 's'} lista${leido.filas.length === 1 ? '' : 's'} para subir`}>
-          {leido.errores.length ? `${nf(leido.errores.length)} línea${leido.errores.length === 1 ? '' : 's'} no se entiende${leido.errores.length === 1 ? '' : 'n'} (por ejemplo, la ${leido.errores[0]}): revise las columnas.` : 'Todas las líneas se entienden.'}
+          {leido.errores.length ? `${nf(leido.errores.length)} línea${leido.errores.length === 1 ? '' : 's'} no se entiende${leido.errores.length === 1 ? '' : 'n'} (por ejemplo, la ${leido.errores[0]}): revisa las columnas.` : 'Todas las líneas se entienden.'}
           {leido.filas[0] && ` Primera: código ${leido.filas[0].codigo}, ${leido.filas[0].hora}.`}
         </Aviso>}
         {hecho && <Aviso tono={hecho.sin_dueno || hecho.cerradas ? 'aviso' : 'ok'} titulo="Archivo subido">{hecho.mensaje}

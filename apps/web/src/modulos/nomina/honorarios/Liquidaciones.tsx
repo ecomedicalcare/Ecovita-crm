@@ -67,7 +67,7 @@ export function Liquidaciones({ d }: { d: DatosHonorarios }) {
                   onClick={() => setVer(ver === f.id ? 0 : f.id)} /></CeldaAcciones>
               </Fila>)}
             </Tabla> : <Vacio icono="calendar-search" titulo={`Sin liquidaciones en ${nombreMesLiq(mes)}`}
-              detalle={r.gestiona ? 'Toque «Calcular el mes» para crearlas con la producción del mes.' : 'Todavía no se ha calculado este mes.'} />}
+              detalle={r.gestiona ? 'Toca «Calcular el mes» para crearlas con la producción del mes.' : 'Todavía no se ha calculado este mes.'} />}
           </Bloque>
           {ver > 0 && r.filas.some((f) => f.id === ver) && <DetalleLiq id={ver} />}
         </>}

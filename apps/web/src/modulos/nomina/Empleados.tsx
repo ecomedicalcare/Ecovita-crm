@@ -27,7 +27,7 @@ export function Empleados({ f, poner, editar, detalle, abrir, nuevo, importar, d
   const { datos: l, error } = useConsulta(claveEmpleados(f), () => empleados(f), { mantener: true });
   const { datos: est } = useConsulta(CLAVE_ESTRUCTURA, estructura);
   const quitar = async (e: EmpleadoNomFila) => {
-    const ok = await confirmar({ title: `¿Eliminar a ${e.nombre}?`, icon: 'warning', confirmButtonText: 'Eliminar',
+    const ok = await confirmar({ title: `¿Eliminar a ${e.nombre}?`, icon: 'warning', confirmButtonText: 'Eliminar empleado',
       text: 'Úsalo solo si se registró por error. Si dejó de trabajar, dale de baja: así queda su historial.' });
     if (!ok.isConfirmed) return;
     try { toast('ok', (await eliminarEmpleado(e.id)).mensaje); } catch (x) { toast('error', (x as Error).message); }

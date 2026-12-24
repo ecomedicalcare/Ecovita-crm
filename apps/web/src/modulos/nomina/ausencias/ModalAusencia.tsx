@@ -67,7 +67,7 @@ export function ModalAusencia({ a, onCerrar }: { a: AusenciaFila | 'nueva' | nul
   return (
     <Modal abierto={!!a} onCerrar={onCerrar} antesDeCerrar={cambios.preguntar} tamano="lg" icono="plane" titulo={editando ? 'Editar ausencia' : 'Nueva ausencia'}
       subtitulo="Queda por aprobar: la aprueba otra persona."
-      pie={<><Boton onClick={cambios.cerrarCon(onCerrar)}>Cancelar</Boton><Boton variante="primary" icono="save" ocupado={ocupado} onClick={() => void guardar()}>Guardar</Boton></>}>
+      pie={<><Boton onClick={cambios.cerrarCon(onCerrar)}>Cancelar</Boton><Boton variante="primary" icono="save" ocupado={ocupado} onClick={() => void guardar()}>Guardar ausencia</Boton></>}>
       <Apilado como="form" noValidate onSubmit={(x) => { x.preventDefault(); void guardar(); }}>
         <div className={CAMPOS}>
           <CampoControl etiqueta="Empleado *" ancho {...e.para('empleado_id')}><ElegirEmpleado nombre={f.empleado?.nombre ?? ''} fijo={editando} sinPropio elegir={(e) => pon({ empleado: e })} /></CampoControl>

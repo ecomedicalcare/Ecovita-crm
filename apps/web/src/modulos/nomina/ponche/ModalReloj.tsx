@@ -65,7 +65,7 @@ const direccion = (conexion: ConexionReloj, llave: string) =>
 
 export function LlaveReloj({ abierto, titulo, llave, conexion, onCerrar }: { abierto: boolean; titulo: string; llave: string; conexion: ConexionReloj; onCerrar: () => void }) {
   return (
-    <Modal abierto={abierto} onCerrar={onCerrar} icono="key-round" titulo={titulo} pie={<Boton variante="primary" onClick={onCerrar}>Listo</Boton>}>
+    <Modal abierto={abierto} onCerrar={onCerrar} icono="key-round" titulo={titulo} pie={<Boton variante="primary" onClick={onCerrar}>Cerrar</Boton>}>
       <Apilado>
         <Aviso tono="aviso" titulo="Se muestra una sola vez">Cópiela ahora y póngala en el reloj o en el programa. Si se pierde, cree otra.</Aviso>
         <Dato etiqueta="Llave" valor={llave} />
@@ -104,7 +104,7 @@ export function ModalReloj({ r, onCerrar }: { r: RelojFila | 'nuevo' | null; onC
   const t = (k: keyof typeof VACIO) => (e: { target: { value: string } }) => setF({ ...f, [k]: e.target.value });
   return (
     <Modal abierto onCerrar={onCerrar} antesDeCerrar={cambios.preguntar} icono="fingerprint" tamano="lg" titulo={r === 'nuevo' ? 'Agregar reloj' : `Editar ${r.nombre}`}
-      pie={<><Boton onClick={cambios.cerrarCon(onCerrar)}>Cancelar</Boton><Boton variante="primary" icono="save" ocupado={ocupado} onClick={() => void guardar()}>Guardar</Boton></>}>
+      pie={<><Boton onClick={cambios.cerrarCon(onCerrar)}>Cancelar</Boton><Boton variante="primary" icono="save" ocupado={ocupado} onClick={() => void guardar()}>Guardar reloj</Boton></>}>
       <Apilado como="form" noValidate onSubmit={(e) => { e.preventDefault(); void guardar(); }}>
         <p className={APOYO}>Sirve cualquier marca. La marca y el modelo son solo para reconocerlo; lo que importa es cómo entrega las marcas.</p>
         <div className={CAMPOS}>

@@ -19,7 +19,7 @@ export type AlcanceHonorario = (typeof ALCANCES_HONORARIO)[number];
 export const NOMBRE_ALCANCE: Record<AlcanceHonorario, string> = { todo: 'Todo', especialidad: 'Especialidad', familia: 'Familia', servicio: 'Servicio' };
 
 const id = z.number().int().positive();
-const plata = z.number({ message: 'Escribe el monto.' }).min(0, 'No puede ser negativo.').max(9_999_999, 'Monto demasiado alto.');
+const plata = z.number({ message: 'Escribe el monto.' }).min(0, 'No puede ser negativo.').max(9_999_999, 'El monto pasa de RD$ 9,999,999.00.');
 const pct = z.number({ message: 'Escribe el porcentaje.' }).min(0, 'Entre 0 y 100.').max(100, 'Entre 0 y 100.');
 
 export const reglaHonorarioSchema = z.object({

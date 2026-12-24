@@ -65,7 +65,7 @@ export const empleadoSchema = z.object({
   emergencia_nombre: texto(120), emergencia_telefono: texto(40), emergencia_parentesco: texto(40),
   notas: texto(1000),
   /** Salario mensual inicial (solo al crear; después se cambia con el historial). */
-  salario: z.number().nonnegative().max(99_999_999).optional(),
+  salario: z.number({ message: 'Escribe el salario en números.' }).nonnegative('El salario no puede ser negativo.').max(99_999_999, 'El salario pasa de RD$ 99,999,999.00.').optional(),
 });
 export type EmpleadoEntrada = z.input<typeof empleadoSchema>;
 export type EmpleadoDatos = z.output<typeof empleadoSchema>;

@@ -73,7 +73,7 @@ export function Hoy() {
             <Celda etiqueta="Estado"><span className={TONO[p.estado]}>{NOMBRE_ESTADO_DIA[p.estado]}{p.tarde_min > 0 && ` (${nf(p.tarde_min)} min)`}</span></Celda>
             <Celda etiqueta="Marcas"><span className="tabular-nums">{p.marcas.length ? p.marcas.map((m) => `${NOMBRE_MARCA[m.tipo]} ${hora(m.hora)}`).join(' · ') : '—'}</span></Celda>
           </Fila>)}
-        </Tabla> : <Vacio icono="users-round" titulo="No hay personal activo" />}
+        </Tabla> : <Vacio icono="users-round" titulo="No hay empleados activos" />}
       </Lista>
     </Apilado>
   );

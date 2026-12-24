@@ -30,7 +30,7 @@ export async function leerPrestamo(c: Cliente, id: number): Promise<Prest> {
   const p = await uno<Prest>(`SELECT p.id::int, p.empleado_id::int, e.nombres || ' ' || e.apellidos AS empleado, p.tipo, p.monto::float, p.saldo::float, p.estado,
     e.usuario_id::int AS deudor, p.aprobado_por::int AS aprobo
     FROM nomina.prestamos p JOIN nomina.empleados e ON e.id = p.empleado_id WHERE p.id = :id AND p.deleted_at IS NULL FOR UPDATE OF p`, { id }, c);
-  if (!p) throw new HttpError(404, 'Préstamo no encontrado.', 'no_encontrado');
+  if (!p) throw new HttpError(404, 'Ese préstamo ya no existe: actualiza la lista.', 'no_encontrado');
   return p;
 }
 

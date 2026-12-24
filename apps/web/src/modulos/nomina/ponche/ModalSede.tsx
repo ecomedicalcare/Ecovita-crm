@@ -18,7 +18,7 @@ export function ModalSede({ s, onCerrar }: { s: SedePonche | null; onCerrar: () 
   useEffect(() => { if (s) setF({ lat: s.lat?.toString() ?? '', lng: s.lng?.toString() ?? '', radio: String(s.radio_m) }); }, [s]);
   if (!s) return null;
   const aqui = () => {
-    if (!navigator.geolocation) { toast('error', 'Este equipo no da su ubicación.'); return; }
+    if (!navigator.geolocation) { toast('error', 'Este equipo no da su ubicación: escribe la latitud y la longitud a mano.'); return; }
     setBuscando(true);
     navigator.geolocation.getCurrentPosition(
       (p) => { setF((x) => ({ ...x, lat: p.coords.latitude.toFixed(6), lng: p.coords.longitude.toFixed(6) })); setBuscando(false); },
@@ -35,7 +35,7 @@ export function ModalSede({ s, onCerrar }: { s: SedePonche | null; onCerrar: () 
   };
   return (
     <Modal abierto onCerrar={onCerrar} antesDeCerrar={cambios.preguntar} icono="map-pin" titulo={`Ubicación de ${s.nombre}`}
-      pie={<><Boton onClick={cambios.cerrarCon(onCerrar)}>Cancelar</Boton><Boton variante="primary" icono="save" ocupado={ocupado} onClick={() => void guardar()}>Guardar</Boton></>}>
+      pie={<><Boton onClick={cambios.cerrarCon(onCerrar)}>Cancelar</Boton><Boton variante="primary" icono="save" ocupado={ocupado} onClick={() => void guardar()}>Guardar ubicación</Boton></>}>
       <Apilado como="form" noValidate onSubmit={(e) => { e.preventDefault(); void guardar(); }}>
         <p className={APOYO}>Desde el teléfono solo se podrá marcar dentro de este radio alrededor de la sede.</p>
         <Boton icono="map-pin" ocupado={buscando} className="self-start" onClick={aqui}>Usar mi ubicación</Boton>

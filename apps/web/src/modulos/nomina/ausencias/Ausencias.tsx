@@ -30,7 +30,7 @@ export function Ausencias({ editar, aprobar }: { editar: boolean; aprobar: boole
     setSel([]);
   };
   const quitar = async (a: AusenciaFila) => {
-    if (!(await confirmar({ title: `¿Quitar la ausencia de ${a.empleado}?`, icon: 'warning', confirmButtonText: 'Quitar', text: `${nombreAus(a)} del ${rango(a)}.` })).isConfirmed) return;
+    if (!(await confirmar({ title: `¿Quitar la ausencia de ${a.empleado}?`, icon: 'warning', confirmButtonText: 'Quitar ausencia', text: `${nombreAus(a)} del ${rango(a)}.` })).isConfirmed) return;
     await hacer(() => quitarAusencia(a.id));
   };
   const cobro = async (a: AusenciaFila) => {

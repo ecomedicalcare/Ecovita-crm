@@ -663,7 +663,7 @@ Lo que se ve y se propone para M1 (se le muestra a Carlos antes de tocarlo):
   con `Insignia`.
 - **Clases `ck-*` escritas en Nómina: 764 → 0.** Lo que queda de `ck-*` vive dentro de las piezas del kit.
 
-## Parte B · M3 · Formularios (24-dic-2026, primera parte)
+## Parte B · M3 · Formularios (24-dic-2026)
 
 - `auditor-formularios-validacion`: 1 crítico y 8 importantes. Arreglados aquí: doble envío (FRM-001: `Boton ocupado`
   ahora también queda `disabled` en todo el CRM y cada guardar revisa `ocupado`), errores bajo su campo con foco al
@@ -692,3 +692,34 @@ Lo que se ve y se propone para M1 (se le muestra a Carlos antes de tocarlo):
 - Las barras (salarios por departamento, costo por grupo, honorarios por médico) siguen con `GraficaBarras` (2D·3D y
   burbuja); la de departamentos ahora escribe moneda en la burbuja. Si una lista pasa de 12, la etiqueta dice «los 12 primeros».
 - `CajaGrafica vacia` ya no dibuja la gráfica debajo del aviso (kit). `auditor-graficas`: 0 críticos.
+
+## Parte B · M5 · Textos (24-dic-2026)
+
+`auditor-textos`: 0 críticos, 7 importantes y 14 mejoras. Se aplicaron los importantes y las mejoras baratas:
+
+- **De tú en todo lo interno** (TXT-001): pantallas, mensajes de `packages/shared` (honorarios) y de la API de Nómina.
+  El portal y los impresos del médico siguen de usted (marca: «de usted con externos»).
+- **Mensajes en español** en los esquemas que caían en el texto genérico de Zod (TXT-002): salario, notas, foto,
+  días de vencimiento y aviso.
+- **Botones que dicen qué hacen** (TXT-003/018/015): «Eliminar turno», «Quitar ausencia», «Anular liquidación»,
+  «Restablecer PIN», «Guardar concepto», «Registrar préstamo», «Cerrar» en vez de «Listo»…
+- **Errores con salida** (TXT-007/008/016): «Ese préstamo ya no existe: actualiza la lista.», el archivo de más de 5 MB,
+  el equipo sin ubicación, la zona horaria y la hoja de Excel sin encabezados dicen qué hacer.
+- **Un término para lo mismo** (TXT-013): «corrida» → «nómina aprobada» o «pago» en lo que se ve; plurales correctos
+  (TXT-006/012) y cifras es-DO (20,000).
+- Los cambios de texto se le muestran a Carlos en el antes/después de M7.
+
+## Parte B · M6 · Celular, oscuro y accesibilidad (24-dic-2026)
+
+Medido con Playwright: las 9 secciones en 240, 320, 375, 768, 1024 y 1440 px, en claro y oscuro, más axe (WCAG 2.2 AA)
+en cada sección y en los formularios de empleado, préstamo, novedad y ausencia con sus errores a la vista.
+
+- **Ponche en 240 px:** el Alternar de 4 vistas sacaba la página 42 px. Arreglo en el kit: `.ck-alt` pasa a fila
+  deslizable sin barra cuando no cabe (sirve a todo el CRM).
+- **Secciones en el celular (kit, `goo/secciones.ts`):** en menos de 300 px los íconos de 56 px se pisaban y los
+  nombres se partían («Em-ple-ado-s»): ahora 2 columnas y letra de 10 px; sin relleno a los lados para que «Novedades»
+  quepa en 375 px.
+- **Calendario de Ausencias:** `role="grid"` sin filas (axe crítico) → lista con cada día nombrado («3 de diciembre:
+  Rosa, Juan»); los encabezados de día quedan solo a la vista.
+- Resultado: 0 desbordes de página, axe sin hallazgos en claro y oscuro; el foco va al primer campo con error.
+- Los cambios del kit se le muestran a Carlos en el antes/después de M7.

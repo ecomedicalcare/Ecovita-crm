@@ -18,7 +18,7 @@ export async function guardarDepartamento(q: Quien, i: unknown, p: Peticion) {
     const ok = d.id
       ? await ej(`UPDATE nomina.departamentos SET nombre = :n WHERE id = :id AND deleted_at IS NULL`, { n: d.nombre, id: d.id })
       : await ej(`INSERT INTO nomina.departamentos (nombre) VALUES (:n)`, { n: d.nombre });
-    if (!ok) throw new HttpError(404, 'Departamento no encontrado.', 'no_encontrado');
+    if (!ok) throw new HttpError(404, 'Ese departamento ya no existe: actualiza la lista.', 'no_encontrado');
   } catch (e) { duplicado(e, 'Ya hay un departamento con ese nombre.', 'nombre'); }
   await registrarLog(q.uid, 'departamento', M, `Departamento «${d.nombre}» guardado`, p);
   return { mensaje: 'Departamento guardado.' };
@@ -32,7 +32,7 @@ export async function guardarCentro(q: Quien, i: unknown, p: Peticion) {
     const ok = d.id
       ? await ej(`UPDATE nomina.centros_costo SET codigo = :c, nombre = :n WHERE id = :id AND deleted_at IS NULL`, r)
       : await ej(`INSERT INTO nomina.centros_costo (codigo, nombre) VALUES (:c, :n)`, r);
-    if (!ok) throw new HttpError(404, 'Centro de costo no encontrado.', 'no_encontrado');
+    if (!ok) throw new HttpError(404, 'Ese centro de costo ya no existe: actualiza la lista.', 'no_encontrado');
   } catch (e) { duplicado(e, 'Ya hay un centro de costo con ese código.', 'codigo'); }
   await registrarLog(q.uid, 'centro_costo', M, `Centro de costo «${d.codigo} ${d.nombre}» guardado`, p);
   return { mensaje: 'Centro de costo guardado.' };
@@ -53,7 +53,7 @@ export async function guardarCargo(q: Quien, i: unknown, p: Peticion) {
           { n: d.nombre, d: d.departamento_id, id: d.id }, c))?.id
         : (await uno<{ id: number }>(`INSERT INTO nomina.cargos (nombre, departamento_id) VALUES (:n, :d) RETURNING id::int`,
           { n: d.nombre, d: d.departamento_id }, c))?.id;
-      if (!id) throw new HttpError(404, 'Cargo no encontrado.', 'no_encontrado');
+      if (!id) throw new HttpError(404, 'Ese cargo ya no existe: actualiza la lista.', 'no_encontrado');
       const quedan = d.niveles.filter((n) => n.id).map((n) => n.id!);
       const usados = await uno<{ n: number }>(`SELECT count(*)::int AS n FROM nomina.empleados WHERE deleted_at IS NULL AND estado = 'activo'
         AND nivel_id IN (SELECT id FROM nomina.cargo_niveles WHERE cargo_id = :c AND deleted_at IS NULL AND NOT (id = ANY(:q::bigint[])))`,
@@ -89,7 +89,7 @@ export async function eliminarEstructura(q: Quien, i: unknown, p: Peticion) {
     if (cargos?.n) throw new HttpError(409, `Este departamento tiene ${cargos.n} cargo(s): muévelos primero.`, 'en_uso');
   }
   const ok = await ej(`UPDATE ${tabla} SET deleted_at = now() WHERE id = :id AND deleted_at IS NULL`, { id });
-  if (!ok) throw new HttpError(404, 'No se encontró.', 'no_encontrado');
+  if (!ok) throw new HttpError(404, 'Ese registro ya no existe: actualiza la lista.', 'no_encontrado');
   await registrarLog(q.uid, 'eliminar', M, `${nombre[0]!.toUpperCase()}${nombre.slice(1)} ${id} eliminado`, p, { referencia: id });
   return { mensaje: 'Eliminado.' };
 }

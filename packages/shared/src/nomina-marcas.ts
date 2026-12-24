@@ -25,7 +25,7 @@ export const marcarSchema = z.object({
   dispositivo: z.string().regex(/^[A-Za-z0-9_-]{32,128}$/, 'Este teléfono no tiene su llave del ponche.'),
   nombre_dispositivo: z.string().trim().max(120).nullable().default(null),
   /** Foto opcional (D3), JPEG en base64, ya reducida en el teléfono. */
-  foto: z.string().regex(/^[A-Za-z0-9+/=]+$/).max(700_000, 'La foto es muy grande.').nullable().default(null),
+  foto: z.string().regex(/^[A-Za-z0-9+/=]+$/, 'La foto no se pudo leer: tómala de nuevo.').max(700_000, 'La foto pesa demasiado: tómala de nuevo con menos luz o más lejos.').nullable().default(null),
   fuera_linea: z.boolean().default(false),
   hora_equipo: z.string().datetime({ offset: true }).nullable().default(null),
 }).refine((m) => !m.fuera_linea || m.hora_equipo, { path: ['hora_equipo'], message: 'Falta la hora en que se marcó sin internet.' });

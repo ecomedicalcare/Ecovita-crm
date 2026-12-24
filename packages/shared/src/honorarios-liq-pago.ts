@@ -14,7 +14,7 @@ export const ISR_TIPO_HONORARIOS = '02';
 /** El NCF que escribe quien aprueba cuando el médico emite su comprobante (L9). Null si es válido. */
 export function errorNcfMedico(ncf: string): string | null {
   const n = ncf.replace(/\s+/g, '').toUpperCase();
-  if (!n) return 'Escriba el NCF del comprobante del médico.';
+  if (!n) return 'Escribe el NCF del comprobante del médico.';
   if (!ncfGastoValido(n)) return 'El NCF no es válido: B + 10 dígitos o E + 12 dígitos.';
   if (!(SERIES_NCF_MEDICO as readonly string[]).includes(n.slice(0, 3))) return 'El comprobante del médico es B01 (crédito fiscal) o E31 (e-CF de crédito fiscal).';
   return null;
@@ -30,9 +30,9 @@ export type AprobarLiqEntrada = z.input<typeof aprobarLiqSchema>;
 const FECHA = /^\d{4}-\d{2}-\d{2}$/;
 export const pagarLiqSchema = z.object({
   id: z.number().int().positive(),
-  monto: z.number({ message: 'Escriba el monto.' }).positive('Escriba el monto.'),
-  fecha: z.string().regex(FECHA, 'Elija la fecha del pago.'),
-  origen: z.string().regex(/^(caja|banco):\d+$/, 'Elija de qué caja o banco sale el dinero.'),
+  monto: z.number({ message: 'Escribe el monto.' }).positive('Escribe el monto.'),
+  fecha: z.string().regex(FECHA, 'Elige la fecha del pago.'),
+  origen: z.string().regex(/^(caja|banco):\d+$/, 'Elige de qué caja o banco sale el dinero.'),
   forma: z.string().regex(/^0[1-7]$/).optional(),
   referencia: z.string().trim().max(120).optional(),
   /** L8: la tasa de la fecha del pago es otra; quien paga ya vio el aviso y acepta el nuevo neto. */

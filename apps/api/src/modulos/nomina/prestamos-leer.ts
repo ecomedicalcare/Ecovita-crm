@@ -44,7 +44,7 @@ export async function listarPrestamos(q: Quien, s: URLSearchParams): Promise<Lis
 
 export async function verPrestamo(q: Quien, id: number): Promise<PrestamoDetalle> {
   const p = await uno<PrestamoFila>(`${BASE} WHERE p.id = :id AND p.deleted_at IS NULL`, { id, uid: q.uid });
-  if (!p) throw new HttpError(404, 'Préstamo no encontrado.', 'no_encontrado');
+  if (!p) throw new HttpError(404, 'Ese préstamo ya no existe: actualiza la lista.', 'no_encontrado');
   const [tabla, movimientos] = await Promise.all([
     sel<CuotaPrestamo>(`SELECT numero, to_char(quincena, 'YYYY-MM-DD') AS quincena, monto::float, cobrado::float, estado
       FROM nomina.prestamo_cuotas WHERE prestamo_id = :id ORDER BY numero`, { id }),
@@ -63,7 +63,7 @@ export async function topeEmpleado(id: number): Promise<TopeEmpleado> {
   const e = await uno<{ salario: string | null; saldo: number }>(`SELECT ${SALARIO_HOY}::text AS salario,
       coalesce((SELECT sum(p.saldo) FROM nomina.prestamos p WHERE p.empleado_id = e.id AND p.estado IN ('aprobado', 'activo') AND p.deleted_at IS NULL), 0)::float AS saldo
     FROM nomina.empleados e WHERE e.id = :id AND e.deleted_at IS NULL`, { id, hoy });
-  if (!e) throw new HttpError(404, 'Empleado no encontrado.', 'empleado');
+  if (!e) throw new HttpError(404, 'Ese empleado ya no existe: actualiza la lista.', 'empleado');
   const salario = e.salario === null ? null : Number(e.salario);
   const par = await parametros();
   const pct = (c: string) => parametroVigente(par.parametros, c, hoy)?.valor ?? 0;

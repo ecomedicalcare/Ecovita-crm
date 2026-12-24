@@ -16,7 +16,7 @@ const TIPO: Record<NovedadTss['tipo'], string> = { ingreso: 'Ingreso', salida: '
 export function NovedadesTss({ mes, novedades, editar }: { mes: string; novedades: NovedadTss[]; editar: boolean }) {
   const quitar = async (n: NovedadTss) => {
     const r = await confirmar({
-      title: `¿Quitar la novedad de ${n.empleado}?`, icon: 'question', confirmButtonText: 'Quitar',
+      title: `¿Quitar la novedad de ${n.empleado}?`, icon: 'question', confirmButtonText: 'Quitar novedad',
       text: 'No saldrá en el archivo de novedades de este mes.', input: 'textarea', inputLabel: 'Motivo',
       inputPlaceholder: 'Por qué no se declara…', inputValidator: (v: string) => (v.trim().length < 5 ? 'Escribe el motivo.' : null),
     });

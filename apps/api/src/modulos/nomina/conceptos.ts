@@ -23,7 +23,7 @@ export async function guardarConcepto(q: Quien, i: unknown, p: Peticion) {
     throw new HttpError(400, 'Esa cuenta contable no existe.', 'cuenta_id');
   if (d.id) {
     const actual = await uno<{ sistema: boolean }>(`SELECT sistema FROM nomina.conceptos WHERE id = :id AND deleted_at IS NULL`, { id: d.id });
-    if (!actual) throw new HttpError(404, 'Concepto no encontrado.', 'no_encontrado');
+    if (!actual) throw new HttpError(404, 'Ese concepto ya no existe: actualiza la lista.', 'no_encontrado');
     if (actual.sistema) {
       await ej(`UPDATE nomina.conceptos SET cuenta_id = :cta WHERE id = :id`, { cta: d.cuenta_id, id: d.id });
       await registrarLog(q.uid, 'concepto', 'nomina', `Cuenta contable del concepto #${d.id} cambiada`, p, { referencia: d.id });
@@ -41,7 +41,7 @@ export async function guardarConcepto(q: Quien, i: unknown, p: Peticion) {
           base_legal = :base, activo = :a, cuenta_id = :cta WHERE id = :id AND NOT sistema AND deleted_at IS NULL`, v)) && d.id
       : (await uno<{ id: number }>(`INSERT INTO nomina.conceptos (nombre, tipo, forma, cotiza_tss, grava_isr, regalia, base_legal, activo, cuenta_id)
           VALUES (:n, :t, :f, :tss, :isr, :reg, :base, :a, :cta) RETURNING id::int`, v))?.id;
-    if (!ok) throw new HttpError(404, 'Concepto no encontrado.', 'no_encontrado');
+    if (!ok) throw new HttpError(404, 'Ese concepto ya no existe: actualiza la lista.', 'no_encontrado');
     ref = ok;
   } catch (e) { duplicado(e, 'Ya hay un concepto con ese nombre.', 'nombre'); }
   await registrarLog(q.uid, 'concepto', 'nomina', `Concepto «${d.nombre}» guardado`, p, { referencia: ref });

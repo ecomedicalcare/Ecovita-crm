@@ -34,7 +34,7 @@ export async function guardarSalida(q: Quien, i: Record<string, unknown>, p: Pet
     await candadoQuincenas(c);
     const e = await uno<{ nombre: string; ingreso: string; estado: string; tipo: string }>(`SELECT nombres || ' ' || apellidos AS nombre, ingreso::text, estado, tipo
       FROM nomina.empleados WHERE id = :id AND deleted_at IS NULL FOR UPDATE`, { id: d.empleado }, c);
-    if (!e) throw new HttpError(404, 'Empleado no encontrado.', 'empleado');
+    if (!e) throw new HttpError(404, 'Ese empleado ya no existe: actualiza la lista.', 'empleado');
     if (e.tipo === 'honorarios') throw new HttpError(400, 'Los médicos por honorarios no se liquidan por nómina.', 'empleado');
     if (d.salida < e.ingreso) throw new HttpError(400, `El último día es antes del ingreso (${e.ingreso}).`, 'salida');
     const abierta = await uno<{ id: number; periodo: number; estado: string }>(`SELECT l.id::int, l.periodo_id::int AS periodo, p.estado
@@ -77,7 +77,7 @@ export async function recalcularLiquidacion(q: Quien, i: Record<string, unknown>
   const nombre = await tx(async (c) => {
     await candadoQuincenas(c);
     const per = await uno<{ estado: string; etiqueta: string }>(`SELECT estado, coalesce(etiqueta, '') AS etiqueta FROM nomina.periodos WHERE id = :id AND tipo = 'liquidacion' FOR UPDATE`, { id }, c);
-    if (!per) throw new HttpError(404, 'Liquidación no encontrada.', 'no_encontrado');
+    if (!per) throw new HttpError(404, 'Esa liquidación ya no existe: actualiza la lista.', 'no_encontrado');
     if (per.estado !== 'calculada') throw new HttpError(409, 'La liquidación ya está aprobada: para cambiarla, reábrela con una nota.', 'estado');
     await calcular(c, id, q.uid);
     return per.etiqueta;
@@ -93,7 +93,7 @@ export async function anularLiquidacion(q: Quien, i: Record<string, unknown>, p:
   const nombre = await tx(async (c) => {
     await candadoQuincenas(c);
     const per = await uno<{ estado: string; etiqueta: string }>(`SELECT estado, coalesce(etiqueta, '') AS etiqueta FROM nomina.periodos WHERE id = :id AND tipo = 'liquidacion' FOR UPDATE`, { id: d.id }, c);
-    if (!per) throw new HttpError(404, 'Liquidación no encontrada.', 'no_encontrado');
+    if (!per) throw new HttpError(404, 'Esa liquidación ya no existe: actualiza la lista.', 'no_encontrado');
     if (per.estado !== 'calculada') throw new HttpError(409, 'Solo se anula antes de aprobarla: reábrela primero con una nota.', 'estado');
     const l = await uno<{ e: number }>(`UPDATE nomina.liquidaciones SET deleted_at = now(), deleted_by = :u, nota_anular = :nota
       WHERE periodo_id = :id AND deleted_at IS NULL RETURNING empleado_id::int AS e`, { id: d.id, u: q.uid, nota: d.nota }, c);

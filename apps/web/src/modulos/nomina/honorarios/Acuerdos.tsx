@@ -27,7 +27,7 @@ export function Acuerdos({ d }: { d: DatosHonorarios }) {
         <Boton tamano="sm" icono="history" onClick={() => setHist({ id: 0, nombre: 'la tabla de la clínica' })}>Historial</Boton>
         {ed && <Boton tamano="sm" icono="plus" onClick={() => setRegla({ medico: null, regla: null })}>Nueva regla</Boton>}</span>}>
         {d.clinica.length ? <ReglasTabla etiqueta="Reglas de la clínica" reglas={d.clinica} hoy={d.hoy} editar={ed} onEditar={editarRegla} />
-          : <Vacio icono="percent" titulo="Todavía no hay reglas" detalle={ed ? 'Empiece por una regla general («Todos los servicios») y agregue las familias que pagan distinto.' : undefined} />}
+          : <Vacio icono="percent" titulo="Todavía no hay reglas" detalle={ed ? 'Empieza por una regla general («Todos los servicios») y agrega las familias que pagan distinto.' : undefined} />}
       </Bloque>
       <Bloque titulo="Médicos" icono="stethoscope">
         {d.medicos.length ? <Tabla etiqueta="Acuerdos de los médicos" cols={`minmax(12rem, 1.6fr) minmax(10rem, 1.2fr) minmax(10rem, 1.2fr) minmax(7rem, .8fr)${ed ? ' 8.5rem' : ' 3.5rem'}`}

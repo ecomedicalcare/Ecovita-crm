@@ -44,7 +44,7 @@ export function AvisoCategoria({ r, irParametros }: { r: ResumenNomina | undefin
   if (!r || (r.categoria.vigente && !r.categoria.cambia)) return null;
   return (
     <Aviso tono="aviso" icono="building-2" titulo={r.categoria.vigente ? `Tamaño de la empresa: ${NOMBRE_CATEGORIA[r.categoria.vigente]}, por confirmar` : 'Falta confirmar el tamaño de la empresa'}
-      accion={<Boton tamano="sm" variante="soft" onClick={irParametros}>Confirmar</Boton>}>
+      accion={<Boton tamano="sm" variante="soft" onClick={irParametros}>Revisar en Parámetros</Boton>}>
       Define las reglas de ley con que se calcula el pago.
     </Aviso>
   );

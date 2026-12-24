@@ -34,14 +34,14 @@ export function ModalMedicoArs({ abierta, medicos, ars, onCerrar }: {
     try { toast('ok', (await guardarMedicoArs(d)).mensaje); onCerrar(); } catch (e) { toast('error', (e as Error).message); } finally { setOcupado(false); }
   };
   const quitar = async () => {
-    if (!(await confirmar({ title: `¿Quitar ${nombreArs ?? 'esta ARS'}?`, text: 'Vuelve a facturarle la clínica, y se borra el código de prestador anotado.', icon: 'warning', confirmButtonText: 'Quitar' })).isConfirmed) return;
+    if (!(await confirmar({ title: `¿Quitar ${nombreArs ?? 'esta ARS'}?`, text: 'Vuelve a facturarle la clínica, y se borra el código de prestador anotado.', icon: 'warning', confirmButtonText: 'Quitar ARS' })).isConfirmed) return;
     setOcupado(true);
     try { toast('ok', (await quitarMedicoArs(abierta.medico_id!, abierta.ars_id!)).mensaje); onCerrar(); } catch (e) { toast('error', (e as Error).message); } finally { setOcupado(false); }
   };
   return (
     <Modal abierto onCerrar={onCerrar} antesDeCerrar={cambios.preguntar} icono="landmark" titulo={abierta.existe ? `${nombreArs} · ${nombreMed}` : 'Anotar una ARS'}
       pie={<>{abierta.existe && <Boton variante="danger-ghost" icono="trash-2" className="mr-auto" disabled={ocupado} onClick={() => void quitar()}>Quitar</Boton>}
-        <Boton onClick={cambios.cerrarCon(onCerrar)}>Cancelar</Boton><Boton variante="primary" icono="save" ocupado={ocupado} onClick={() => void guardar()}>Guardar</Boton></>}>
+        <Boton onClick={cambios.cerrarCon(onCerrar)}>Cancelar</Boton><Boton variante="primary" icono="save" ocupado={ocupado} onClick={() => void guardar()}>Guardar ARS</Boton></>}>
       <Apilado como="form" noValidate onSubmit={(e) => { e.preventDefault(); void guardar(); }}>
         <p className={APOYO}>Quien tiene el contrato con la ARS es quien le factura. Si le factura el médico, la parte de la ARS no se le liquida: se la paga la ARS a él.</p>
         {!abierta.existe && <div className={CAMPOS}>

@@ -34,18 +34,18 @@ export function Horarios({ parte = 'personas' }: { parte?: 'personas' | 'turnos'
   if (!d) return <div className="eco-esqueleto" aria-busy="true"><i /><i /><i /></div>;
   const ed = d.editar, A = ed ? ' 5.5rem' : '';
   const quitar = async (t: TurnoFila) => {
-    if (!(await confirmar({ title: `¿Eliminar el turno «${t.nombre}»?`, icon: 'warning', confirmButtonText: 'Eliminar' })).isConfirmed) return;
+    if (!(await confirmar({ title: `¿Eliminar el turno «${t.nombre}»?`, icon: 'warning', confirmButtonText: 'Eliminar turno' })).isConfirmed) return;
     try { toast('ok', (await borrarTurno(t.id)).mensaje); } catch (e) { toast('error', (e as Error).message); }
   };
   const quitarPin = async (p: AsignacionFila) => {
-    if (!(await confirmar({ title: `¿Borrar el PIN del kiosco de ${p.nombre}?`, text: 'Lo usa si lo olvidó o quedó bloqueado; pone uno nuevo desde «Ponchar».', icon: 'warning', confirmButtonText: 'Borrar PIN' })).isConfirmed) return;
+    if (!(await confirmar({ title: `¿Restablecer el PIN del kiosco de ${p.nombre}?`, text: 'Lo usa si lo olvidó o quedó bloqueado; pone uno nuevo desde «Ponchar».', icon: 'warning', confirmButtonText: 'Restablecer PIN' })).isConfirmed) return;
     try { toast('ok', (await borrarPin(p.empleado_id)).mensaje); } catch (e) { toast('error', (e as Error).message); }
   };
   // BTN-004: quita el turno que viene o, si no hay, termina hoy el vigente.
   const sinTurno = async (p: AsignacionFila) => {
     const texto = p.proximo_turno ? `Se borra «${p.proximo_turno}», que empezaba el ${dia(p.proximo_desde!)}, y sigue con el de hoy.`
       : 'El turno termina hoy; desde mañana queda sin turno. Sus marcas no se borran.';
-    if (!(await confirmar({ title: `¿Quitar el turno de ${p.nombre}?`, text: texto, icon: 'warning', confirmButtonText: 'Quitar turno' })).isConfirmed) return;
+    if (!(await confirmar({ title: `¿Quitar el turno de ${p.nombre}?`, text: texto, icon: 'warning', confirmButtonText: 'Dejar sin turno' })).isConfirmed) return;
     try { toast('ok', (await quitarTurno(p.empleado_id)).mensaje); } catch (e) { toast('error', (e as Error).message); }
   };
   return (
@@ -78,10 +78,10 @@ export function Horarios({ parte = 'personas' }: { parte?: 'personas' | 'turnos'
               <Celda etiqueta="Sede">{p.sede ?? '—'}</Celda>
               {ed && <CeldaAcciones><BotonIcono icono="calendar-clock" etiqueta={`Asignar turno a ${p.nombre}`} onClick={() => setAsignar(p)} />
                 {(p.turno || p.proximo_turno) && <BotonIcono icono="calendar-x" etiqueta={`Quitar el turno de ${p.nombre}`} onClick={() => void sinTurno(p)} />}
-                {p.pin && <BotonIcono icono="key-round" etiqueta={`Borrar el PIN del kiosco de ${p.nombre}`} onClick={() => void quitarPin(p)} />}</CeldaAcciones>}
+                {p.pin && <BotonIcono icono="key-round" etiqueta={`Restablecer el PIN del kiosco de ${p.nombre}`} onClick={() => void quitarPin(p)} />}</CeldaAcciones>}
             </Fila>;
           })}
-        </Tabla> : <Vacio icono="users-round" titulo="No hay personal activo" />}
+        </Tabla> : <Vacio icono="users-round" titulo="No hay empleados activos" />}
       </Bloque>}
       {parte === 'turnos' && <Bloque titulo="Sedes para marcar" icono="map-pin">
         <Tabla etiqueta="Sedes" cols={`minmax(12rem, 2fr) minmax(12rem, 1.6fr) minmax(6rem, .6fr)${A}`} cabeceras={['Sede', 'Ubicación', { texto: 'Radio', num: true }]} acciones={ed}>

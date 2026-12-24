@@ -64,13 +64,13 @@ export interface DatosDeclaraciones {
 
 // ── Configuración por centro (D1, D5 y D6) ──
 export const vencimientosSchema = z.object({
-  tssDiaHabil: z.coerce.number().int().min(1).max(10).default(3),
-  ir3Dia: z.coerce.number().int().min(1).max(28).default(10),
-  dgt4Dia: z.coerce.number().int().min(1).max(28).default(15),
-  ir17Dia: z.coerce.number().int().min(1).max(28).default(10),
+  tssDiaHabil: z.coerce.number({ message: 'Escribe un número.' }).int('Escribe un número entero.').min(1, 'Elige un día del 1 al 10.').max(10, 'Elige un día del 1 al 10.').default(3),
+  ir3Dia: z.coerce.number({ message: 'Escribe un número.' }).int('Escribe un número entero.').min(1, 'Elige un día del 1 al 28.').max(28, 'Elige un día del 1 al 28.').default(10),
+  dgt4Dia: z.coerce.number({ message: 'Escribe un número.' }).int('Escribe un número entero.').min(1, 'Elige un día del 1 al 28.').max(28, 'Elige un día del 1 al 28.').default(15),
+  ir17Dia: z.coerce.number({ message: 'Escribe un número.' }).int('Escribe un número entero.').min(1, 'Elige un día del 1 al 28.').max(28, 'Elige un día del 1 al 28.').default(10),
   ir13: z.string().regex(/^(0[1-9]|1[0-2])-(0[1-9]|[12]\d|3[01])$/, 'Escribe la fecha como MM-DD.').default('03-15'),
   dgt3: z.string().regex(/^(0[1-9]|1[0-2])-(0[1-9]|[12]\d|3[01])$/, 'Escribe la fecha como MM-DD.').default('01-15'),
-  avisoDias: z.coerce.number().int().min(1).max(30).default(5),
+  avisoDias: z.coerce.number({ message: 'Escribe un número.' }).int('Escribe un número entero.').min(1, 'Avisa con 1 a 30 días de anticipación.').max(30, 'Avisa con 1 a 30 días de anticipación.').default(5),
 });
 export type Vencimientos = z.infer<typeof vencimientosSchema>;
 export const VENCIMIENTOS_DEF: Vencimientos = vencimientosSchema.parse({});

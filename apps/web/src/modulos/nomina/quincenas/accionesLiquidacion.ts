@@ -22,7 +22,7 @@ export function itemsLiquidacion(d: DetallePeriodo, editar: boolean, corregir: (
     if (r.isConfirmed) await hacer(() => dgtLiquidacion(id, String(r.value)));
   };
   const anular = async () => {
-    const r = await confirmar({ title: `¿Anular la liquidación de ${l.nombre}?`, icon: 'warning', confirmButtonText: 'Anular',
+    const r = await confirmar({ title: `¿Anular la liquidación de ${l.nombre}?`, icon: 'warning', confirmButtonText: 'Anular liquidación',
       text: 'Se borra el cálculo y la salida: el empleado sigue activo.', input: 'textarea' as const, inputLabel: 'Nota', inputPlaceholder: 'Por qué…',
       inputValidator: (v: string) => (v.trim().length < 10 ? 'Escribe la nota (al menos 10 letras).' : null) });
     if (r.isConfirmed) await hacer(() => anularLiquidacion(id, String(r.value ?? '').trim(), volver));

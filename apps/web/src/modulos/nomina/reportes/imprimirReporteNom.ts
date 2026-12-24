@@ -17,14 +17,14 @@ const fila = (cs: (string | number)[], total = false) => `<tr${total ? ' class="
 function cuerpo(r: ReporteNomina): [string, string, string[], string[]] {
   if (r.tipo === 'costo') {
     const c = r.costo, rango = r.desde === r.hasta ? nombreMes(r.hasta) : `${nombreMes(r.desde)} a ${nombreMes(r.hasta)}`;
-    return [`Costo de la nómina por ${NOMBRE_AGRUPAR[c.por].toLowerCase()}`, `${rango} · ${c.recibos} recibo(s) de corridas aprobadas.`,
+    return [`Costo de la nómina por ${NOMBRE_AGRUPAR[c.por].toLowerCase()}`, `${rango} · ${c.recibos} ${c.recibos === 1 ? 'recibo' : 'recibos'} de nóminas aprobadas.`,
       [NOMBRE_AGRUPAR[c.por], 'Personas', 'Salario', 'Otros pagos', 'Aportes clínica', 'Costo total'],
       [...c.filas.map((f) => fila([f.nombre, String(f.personas), f.salario, f.otros + f.especiales + f.prestaciones, f.aportes, f.costo])),
         fila(['Total', String(c.total.personas), c.total.salario, c.total.otros + c.total.especiales + c.total.prestaciones, c.total.aportes, c.total.costo], true)]];
   }
   if (r.tipo === 'provisiones') {
     const p = r.provisiones, t = p.total;
-    return ['Provisiones de la nómina', `Al ${dia(p.corte)}. Solo es un reporte: el gasto se registra al aprobar cada corrida. Preaviso y cesantía, de referencia.`,
+    return ['Provisiones de la nómina', `Al ${dia(p.corte)}. Solo es un reporte: el gasto se registra al aprobar cada nómina. Preaviso y cesantía, de referencia.`,
       ['Empleado', 'Regalía', 'Vacaciones', 'Preaviso (ref.)', 'Cesantía (ref.)'],
       [...p.filas.map((f) => fila([f.nombre, f.regalia, f.vacaciones, f.preaviso, f.cesantia])), fila(['Total', t.regalia, t.vacaciones, t.preaviso, t.cesantia], true)]];
   }

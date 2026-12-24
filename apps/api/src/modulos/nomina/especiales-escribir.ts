@@ -44,7 +44,7 @@ export async function calcularEspecial(q: Quien, i: Record<string, unknown>, p: 
       Object.assign(per, { quincena, utilidad, fuente, nota_utilidad: d.nota });
     }
     const a = await armar(per, c);
-    if (!a.recibos.length) throw new HttpError(409, 'No hay empleados con monto a pagar en esta corrida.', 'empleados');
+    if (!a.recibos.length) throw new HttpError(409, 'No hay empleados con monto a pagar en este pago.', 'empleados');
     await guardar(c, id, a);
     await ej(`UPDATE nomina.periodos SET calculado_por = :u, calculado_en = now() WHERE id = :id`, { u: q.uid, id }, c);
     return { id, n: a.recibos.length };
@@ -67,7 +67,7 @@ export async function ajustarBaseRegalia(q: Quien, i: Record<string, unknown>, p
   const d = validar(ajusteRegaliaSchema, i);
   await regaliaAbierta(d.anio);
   const emp = await uno<{ nombre: string }>(`SELECT nombres || ' ' || apellidos AS nombre FROM nomina.empleados WHERE id = :id AND deleted_at IS NULL`, { id: d.empleado });
-  if (!emp) throw new HttpError(404, 'Empleado no encontrado.', 'empleado');
+  if (!emp) throw new HttpError(404, 'Ese empleado ya no existe: actualiza la lista.', 'empleado');
   await tx(async (c) => {
     await ej(`UPDATE nomina.ajustes_regalia SET deleted_at = now(), deleted_by = :u WHERE anio = :anio AND empleado_id = :e AND deleted_at IS NULL`,
       { u: q.uid, anio: d.anio, e: d.empleado }, c);

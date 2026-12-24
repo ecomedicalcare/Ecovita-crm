@@ -44,7 +44,7 @@ export function ModalRegla({ abierta, d, onCerrar }: { abierta: ReglaAbierta | n
   const de = medico ? `de ${medico.nombre}` : 'de la clínica';
   return (
     <Modal abierto onCerrar={onCerrar} antesDeCerrar={cambios.preguntar} icono="percent" tamano="lg" titulo={regla ? `Editar regla ${de}` : medico ? `Excepción para ${medico.nombre}` : 'Nueva regla de la clínica'}
-      pie={<><Boton onClick={cambios.cerrarCon(onCerrar)}>Cancelar</Boton><Boton variante="primary" icono="save" ocupado={ocupado} onClick={() => void guardar()}>Guardar</Boton></>}>
+      pie={<><Boton onClick={cambios.cerrarCon(onCerrar)}>Cancelar</Boton><Boton variante="primary" icono="save" ocupado={ocupado} onClick={() => void guardar()}>Guardar regla</Boton></>}>
       <Apilado como="form" noValidate onSubmit={(e) => { e.preventDefault(); void guardar(); }}>
         <p className={APOYO}>{medico ? 'Gana sobre la tabla de la clínica para este médico.' : 'Se aplica a todos los médicos que no tengan una excepción.'} La base
           es lo cobrado sin ITBIS, con el descuento repartido.</p>

@@ -37,18 +37,18 @@ export const ausenciaSchema = z.object({
   horas: z.number().positive('Las horas deben ser más de 0.').max(12, 'Un permiso por horas es de hasta 12 horas; por más, pídelo por días.').nullable().default(null),
   con_goce: z.boolean().default(true),
   hospitalizado: z.boolean().default(false),
-  motivo: z.string().trim().max(300).nullable().default(null),
+  motivo: z.string().trim().max(300, 'El motivo es de hasta 300 letras.').nullable().default(null),
 }).refine((d) => d.hasta >= d.desde, { message: 'El último día no puede ser antes del primero.', path: ['hasta'] })
   .refine((d) => d.horas === null || (d.tipo === 'permiso' && d.desde === d.hasta), { message: 'Por horas solo se pide un permiso de un día.', path: ['horas'] });
 export type AusenciaEntrada = z.input<typeof ausenciaSchema>;
 export const revisarAusenciasSchema = z.object({
   ids: z.array(z.number().int().positive()).min(1, 'Elige al menos una ausencia.').max(100),
   decision: z.enum(['aprobar', 'rechazar']),
-  nota: z.string().trim().max(300).nullable().default(null),
+  nota: z.string().trim().max(300, 'La nota es de hasta 300 letras.').nullable().default(null),
 }).refine((d) => d.decision === 'aprobar' || !!d.nota, { message: 'Escribe por qué se rechaza.', path: ['nota'] });
 export const anularAusenciaSchema = z.object({
   id: z.number().int().positive(),
-  nota: z.string().trim().min(5, 'Escribe por qué se anula (al menos 5 letras).').max(300),
+  nota: z.string().trim().min(5, 'Escribe por qué se anula (al menos 5 letras).').max(300, 'La nota es de hasta 300 letras.'),
 });
 export const cobroSubsidioSchema = z.object({
   id: z.number().int().positive(),

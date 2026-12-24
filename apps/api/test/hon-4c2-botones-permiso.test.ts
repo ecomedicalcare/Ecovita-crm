@@ -49,9 +49,9 @@ describe('hon-4c2 (CON-010): errores de validación en español', async () => {
   const { validar } = await import('../src/modulos/nomina/comun');
   const { reporteHonSchema } = await import('@ecovita/shared');
   it('un tipo de reporte no válido avisa en español con las opciones', () => {
-    expect(() => validar(reporteHonSchema, { tipo: 'medico', desde: '2026-01', hasta: '2026-02' })).toThrow(/^Elija una opción válida: medicos, estudios/);
+    expect(() => validar(reporteHonSchema, { tipo: 'medico', desde: '2026-01', hasta: '2026-02' })).toThrow(/^Elige una opción válida: medicos, estudios/);
   });
   it('el mensaje propio del esquema se respeta', () => {
-    expect(() => validar(reporteHonSchema, { desde: 'x', hasta: '2026-02' })).toThrow('Elija el mes de inicio.');
+    expect(() => validar(reporteHonSchema, { desde: 'x', hasta: '2026-02' })).toThrow('Elige el mes de inicio.');
   });
 });

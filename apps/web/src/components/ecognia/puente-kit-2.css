@@ -24,6 +24,9 @@
    Personalizar (kit/estilos/12-contenedores.css), igual que en la barra de páginas. ── */
 .ck-alt {
   @apply relative isolate inline-flex max-w-full items-center gap-0.5 rounded-md border p-0.75;
+  /* Con más opciones de las que caben (240 px), pasa a fila deslizable sin barra en vez de salirse de la página. */
+  overflow-x: auto;
+  scrollbar-width: none;
 }
 .ck-alt__ind {
   @apply absolute inset-y-0.75 left-0 -z-1 rounded-md bg-primary bg-degradado shadow-boton;

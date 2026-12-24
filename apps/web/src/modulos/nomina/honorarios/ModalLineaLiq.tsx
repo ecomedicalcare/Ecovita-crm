@@ -42,8 +42,8 @@ export function ModalLineaLiq({ abierta, partes, onCerrar }: { abierta: LineaAbi
     <Modal abierto onCerrar={onCerrar} antesDeCerrar={cambios.preguntar} icono={abierta.modo === 'ajuste' ? 'plus' : 'message-square-quote'} titulo={TITULO[abierta.modo]}
       pie={<><Boton onClick={cambios.cerrarCon(onCerrar)}>Cancelar</Boton><Boton variante="primary" icono="save" ocupado={ocupado} onClick={() => void guardar()}>Guardar</Boton></>}>
       <Apilado como="form" noValidate onSubmit={(e) => { e.preventDefault(); void guardar(); }}>
-        <p className={APOYO}>{abierta.modo === 'ajuste' ? 'Use un monto negativo para descontar. Sale en el PDF y en la bitácora.'
-          : abierta.modo === 'objecion' ? 'Anote lo que el médico no reconoce. La liquidación no se aprueba hasta resolverla.'
+        <p className={APOYO}>{abierta.modo === 'ajuste' ? 'Usa un monto negativo para descontar. Sale en el PDF y en la bitácora.'
+          : abierta.modo === 'objecion' ? 'Anota lo que el médico no reconoce. La liquidación no se aprueba hasta resolverla.'
           : `«${abierta.objecion?.motivo}». Si se ajusta, el monto entra como ajuste manual.`}</p>
         {abierta.modo === 'resolver' && <Alternar className="self-start" etiqueta="Cómo se resolvió" opciones={RESOLVER} valor={f.estado} onCambiar={(v) => setF({ ...f, estado: v })} />}
         <div className={CAMPOS}>

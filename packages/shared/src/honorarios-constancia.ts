@@ -10,7 +10,7 @@ import type { ImpresionLiqHonorario } from './honorarios-liq-html.js';
  */
 export const constanciaSchema = z.object({
   medico_id: z.number().int().positive(),
-  anio: z.number({ message: 'Escriba el año.' }).int().min(2020, 'Escriba un año desde 2020.').max(2100, 'Escriba un año válido.'),
+  anio: z.number({ message: 'Escribe el año.' }).int().min(2020, 'Escribe un año desde 2020.').max(2100, 'Escribe un año válido.'),
 });
 export type ConstanciaEntrada = z.infer<typeof constanciaSchema>;
 

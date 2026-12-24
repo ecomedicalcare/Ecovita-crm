@@ -111,7 +111,7 @@ export async function pagarRecibos(q: Quien, i: unknown, p: Peticion) {
       { id: d.periodo },
       c,
     );
-    if (!per) throw new HttpError(404, 'Quincena no encontrada.', 'no_encontrado');
+    if (!per) throw new HttpError(404, 'Esa quincena ya no existe: actualiza la lista.', 'no_encontrado');
     if (per.estado !== 'aprobada')
       throw new HttpError(409, 'Solo se paga una quincena aprobada que tenga recibos pendientes.', 'estado');
     const no = motivoNoPagar(per, q.uid);

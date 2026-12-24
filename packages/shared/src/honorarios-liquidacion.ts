@@ -114,7 +114,7 @@ export function motivoNoAprobarLiq(l: Pick<FilaLiqHonorario, 'estado' | 'calcula
   if (l.estado !== 'calculada') return 'Ya no está calculada.';
   if (!aprueba) return 'Aprobar pide el permiso «Aprobar nómina».';
   if (l.calculada_por === uid) return 'La aprueba otra persona, no quien la calculó.';
-  if (l.objeciones > 0) return 'Tiene objeciones pendientes: resuélvalas primero.';
+  if (l.objeciones > 0) return 'Tiene objeciones pendientes: resuélvelas primero.';
   if (!(l.bruto > 0)) return 'El total no es positivo: no hay nada que pagar.';
   return null;
 }

@@ -34,15 +34,15 @@ export function CalendarioAusencias({ mes, setMes, abrir }: { mes: string; setMe
       {error && !d ? <Vacio error icono="wifi-off" titulo="No se pudo cargar el calendario" detalle={String(error)} />
         : !d ? <div className="eco-esqueleto" aria-busy="true"><i /><i /><i /></div>
         : (
-          <div role="grid" aria-label={`Ausencias de ${MESES[m - 1]}`} className="grid min-w-0 grid-cols-7 gap-1 sm:gap-2">
-            {DIAS.map((x) => <span key={x} role="columnheader" className="text-center text-xs font-semibold text-muted-foreground">{x}</span>)}
+          <div role="list" aria-label={`Ausencias de ${MESES[m - 1]}`} className="grid min-w-0 grid-cols-7 gap-1 sm:gap-2">
+            {DIAS.map((x) => <span key={x} aria-hidden="true" className="text-center text-xs font-semibold text-muted-foreground">{x}</span>)}
             {Array.from({ length: blanco }, (_, i) => <span key={`b${i}`} aria-hidden="true" />)}
             {Array.from({ length: total }, (_, i) => {
               const f = `${mes}-${String(i + 1).padStart(2, '0')}`, w = (blanco + i) % 7;
               const libre = w === 6 || (w === 5 && !d.sabado) || fer.has(f);
               const fuera = d.ausencias.filter((a) => a.desde <= f && a.hasta >= f);
               return (
-                <div key={f} role="gridcell" aria-label={`${i + 1}: ${fuera.length ? fuera.map((a) => a.empleado).join(', ') : 'nadie fuera'}`}
+                <div key={f} role="listitem" aria-label={`${i + 1} de ${MESES[m - 1] ?? ''}: ${fuera.length ? fuera.map((a) => a.empleado).join(', ') : 'nadie fuera'}`}
                   className={cn('flex min-h-16 min-w-0 flex-col gap-1 rounded-md border border-border p-1 sm:p-2', libre && 'bg-muted', f === hoy && 'border-primary')}>
                   <span className={cn('text-xs tabular-nums', libre ? 'text-muted-foreground' : 'font-semibold')}>{i + 1}{fer.has(f) && <span className="sr-only"> (feriado)</span>}</span>
                   {fuera.length > 0 && <Insignia tono="info" className="self-start sm:hidden pointer-coarse:inline-flex">{fuera.length}</Insignia>}
