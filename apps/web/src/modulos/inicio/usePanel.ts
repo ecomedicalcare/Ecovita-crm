@@ -12,7 +12,7 @@ import { useConsulta, useVista } from '@/lib/consulta';
 export interface FiltroPanel { rango: RangoRep; desde: string; hasta: string; vista: PerfilDash | ''; /** '0' = «Todas» en Mi consulta. */ mios?: '' | '0' }
 const CLAVE_PRIVADO = 'ecognia:dash:privado', CLAVE_AUTO = 'ecognia:dash:auto';
 const leerPrivado = () => { try { return localStorage.getItem(CLAVE_PRIVADO) === '1'; } catch { return false; } };
-/** «Auto-actualizar» del menú ⋯: encendido por defecto, se recuerda en el equipo. */
+/** «Actualizar solo» del menú ⋯: encendido por defecto, se recuerda en el equipo. */
 const leerAuto = () => { try { return localStorage.getItem(CLAVE_AUTO) !== '0'; } catch { return true; } };
 
 export function usePanel() {

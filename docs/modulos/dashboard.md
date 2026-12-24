@@ -130,7 +130,7 @@ pantalla real está en `/` desde dash-3.
 - [x] Nunca se consultan ni muestran logs del sistema; se registra `ver_dashboard` en la bitácora
 
 ### Exportaciones
-- [x] CSV con BOM: Finanzas (KPIs + serie), Agenda (KPIs) y cada módulo; nombre `dashboard-<desde>_<hasta>.csv` (va a la bitácora)
+- [x] CSV con BOM: Finanzas (KPIs + serie), Agenda (KPIs) y cada módulo; nombre `panel-<desde>_<hasta>.csv` (va a la bitácora; antes `dashboard-…`)
 - [x] Imprimir; PNG de cada gráfica
 
 ### Nuevo en Ecognia (plan aprobado, no está en el PHP)
@@ -303,3 +303,20 @@ revisión del 3-dic: va aparte porque toca a todos los módulos).
   107 y 108: escala 8/16/24, relleno de 24 en escritorio, relleno igual en las tarjetas de «Tus módulos») cambia cómo
   se ve lo ya migrado y espera el sí de Carlos, junto con las propuestas de M0, M2 y M5.
 - `auditar-kit` 100 %, axe sin fallas, `npm run verificar` en verde.
+
+## Parte B · Cierre visual (24-dic-2026, Carlos: «Todo lo propuesto»)
+
+- **Espaciado** (ESP-101 a 108): escala 8/16/24 en Inicio; tarjetas con 16 px de relleno en el celular y 24 en
+  escritorio; «Tus módulos» con relleno igual en los 4 lados (el título deja libre el lugar del ↗); filas de «Mi panel»
+  y del detalle de cada módulo sin caja de fondo, separadas por una línea (sin cajas dentro de cajas).
+- **Explorar sin huecos:** columnas de 20 rem que se llenan de arriba abajo.
+- **«Citas por día» sin aire:** la gráfica fija el alto de la fila y «Hoy» desplaza su lista dentro de la tarjeta
+  (utilidad `alto-fila`, solo con las dos columnas). La página a 1440 px pasa de 2 957 a 2 472 px de alto.
+- **Gráficas:** «Sin citas/cobros en este período» cuando todo está en 0 (GRA-003); la «Tendencia» de cada módulo en
+  línea (GRA-005); «Ampliar» con su 2D · 3D (GRA-008); «Ver como tabla» del mapa de calor: un día por fila con su total
+  y su hora pico (GRA-007). Kit: «Promedio» y «Meta» de `BarrasEstado` con el formato de la gráfica (en modo privado no
+  muestran el monto). La TV sigue en 2D: es una pantalla que nadie toca.
+- **Términos:** «Gastos» (antes «Egresos»), «Neto del período» (antes «Flujo neto»), «Promedio por cobro» (antes
+  «Ticket promedio»), «Actualizar solo: sí/no»; el CSV se llama `panel-<desde>_<hasta>.csv`, se titula «Panel
+  principal · Ecognia» y lleva las fechas en dd/mm/aaaa.
+- Capturas de antes y después en `/mnt/project-files/inicio-cierre/`. axe sin fallas; sin página más ancha.

@@ -2,11 +2,11 @@ import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import type { DatosDash, KpiModulo, ModuloDash } from '@ecovita/shared';
 import { Boton, BotonIcono, Icono, Modal, moneyCorto, nf, Tarjeta, Apilado } from '@/kit';
-import { BarrasSeries, TarjetaGrafica } from '@/kit/graficas';
-import { ejePrivado, etq } from './Graficas';
+import { BarrasEstado, BarrasSeries, TarjetaGrafica } from '@/kit/graficas';
+import { etq } from './Graficas';
 import { FalloBloque } from './Estados';
 import { oculto } from './usePanel';
-import { BAJA, MOD, MOD_CAB, MOD_KPIS, MOD_RESTO, MOD_V, SEC_T, SUBE } from './clases';
+import { BAJA, MINI, MOD, MOD_CAB, MOD_KPIS, MOD_RESTO, MOD_V, SEC_T, SUBE } from './clases';
 
 /**
  * «Tus módulos»: cuadrícula (fila deslizable en el celular), primero los fijados. Cada
@@ -31,7 +31,7 @@ export function TusModulos({ d, privado }: { d: DatosDash; privado: boolean }) {
   return (
     <section aria-label="Tus módulos">
       <h2 className={SEC_T}><Icono n="layout-grid" />Tus módulos</h2>
-      <div className="grid fila-modulos gap-3 px-0.5 pt-0.5 pb-1.5">
+      <div className="grid fila-modulos gap-4 py-1">
         {m.d.filter((x) => x.kpis.length && !d.mi_panel.ocultas.includes(x.id))
           .sort((a, b) => Number(d.mi_panel.fijados.includes(b.id)) - Number(d.mi_panel.fijados.includes(a.id))).map((x) => {
           const [k0, ...resto] = x.kpis;
@@ -66,11 +66,13 @@ function Detalle({ m, d, privado }: { m: ModuloDash; d: DatosDash; privado: bool
             {k.delta !== null && <small className={k.delta >= 0 ? SUBE : BAJA}>{k.delta >= 0 ? '+' : ''}{nf(k.delta, 1)} %</small>}</li>
         ))}
       </ul>
+      {/* Evolución en el tiempo: línea, como pide la tabla de gráficas del plan (GRA-005, Carlos aprobó, 24-dic-2026) */}
       {m.serie && m.serie.some((v) => v > 0) && (
-        <TarjetaGrafica clave={`dash:mod:${m.id}:t`} icono="chart-column" titulo="Tendencia" sub={d.rango.etiqueta}>
-          {(vista, giro) => <BarrasSeries vista={vista} giro={giro} etiqueta={`Tendencia de ${m.titulo}`} etiquetas={d.keys.map((k) => etq(k, d.rango.agrupar))}
-            series={[{ nombre: m.titulo, valores: m.serie! }]} {...(privado && m.kpis[0]?.fmt === 'money' ? { formato: () => 'RD$ ••••', formatoEje: ejePrivado } : {})} />}
-        </TarjetaGrafica>
+        <Tarjeta libre como="article" clase={MINI}>
+          <h3><Icono n="activity" />Tendencia · {d.rango.etiqueta}</h3>
+          <BarrasEstado vista="2d" linea etiqueta={`Tendencia de ${m.titulo}`} datos={d.keys.map((k, i) => ({ clave: k, etiqueta: etq(k, d.rango.agrupar), valor: m.serie![i] ?? 0 }))}
+            {...(privado && m.kpis[0]?.fmt === 'money' ? { formato: () => 'RD$ ••••' } : {})} />
+        </Tarjeta>
       )}
       {dists.map(([t, filas], i) => (
         <TarjetaGrafica key={i} clave={`dash:mod:${m.id}:d${i}`} icono="chart-bar" titulo={t ?? 'Distribución'} sub={i ? 'Todos los registros' : d.rango.etiqueta}>

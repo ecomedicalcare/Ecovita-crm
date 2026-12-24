@@ -2,6 +2,7 @@ import { useNavigate } from 'react-router-dom';
 import type { AgendaDash, DatosDash, KpiRep } from '@ecovita/shared';
 import { Alternar, Boton, Icono, TarjetaCifra, cambioCifra, nf, moneyCorto, Tarjeta } from '@/kit';
 import { useAuth } from '@/auth/AuthContext';
+import { cn } from '@/lib/utils';
 import { FalloBloque } from './Estados';
 import { GraficaCalor, GraficaPrincipal } from './Graficas';
 import { oculto } from './usePanel';
@@ -27,16 +28,16 @@ export function Pulso({ d, privado }: { d: DatosDash; privado: boolean }) {
   const web = ag?.citas.origen.find((o) => o.k === 'web')?.n ?? 0, cobros = fi?.metodos.reduce((x, m) => x + m.n, 0) ?? 0;
   const lista: (ItemPulso | null)[] = [
     K.ingresos ? { t: 'Ingresos', k: K.ingresos, i: 'coins', url: dinero, sub: `${nf(cobros)} cobros${fi?.descuentos ? ` · descuentos ${$(fi.descuentos)}` : ''}` } : null,
-    K.utilidad ? { t: 'Flujo neto', k: K.utilidad, i: 'scale', url: dinero, sub: K.gastos ? `Egresos ${$(K.gastos.v)}` : undefined } : null,
+    K.utilidad ? { t: 'Neto del período', k: K.utilidad, i: 'scale', url: dinero, sub: K.gastos ? `Gastos ${$(K.gastos.v)}` : undefined } : null,
     K.citas ? { t: 'Citas', k: K.citas, i: 'calendar-days', url: '/agenda', sub: K.citas.v ? `${nf(web)} por la web (${nf((web / K.citas.v) * 100, 0)} %)` : undefined } : null,
     aV !== null ? { t: 'Asistencia', k: { v: aV, prev: aP, delta: aP === null ? null : Math.round((aV - aP) * 10) / 10, serie: K.asistencia?.serie ?? null, fmt: 'pct', inv: false },
       i: 'badge-check', url: '/agenda', pts: true, sub: ag ? `Inasistencia ${nf(ag.inasistencia.v, 1)} %` : undefined } : null,
   ];
-  // Relleno si faltan: Disponible → Ticket → el primer KPI de un módulo
+  // Relleno si faltan: Disponible → Promedio por cobro → el primer KPI de un módulo
   const relleno: (ItemPulso | null)[] = [
     fi?.disponible ? { t: 'Disponible', k: { v: fi.disponible.total, prev: null, delta: null, serie: null, fmt: 'money', inv: false }, i: 'landmark', url: '/contabilidad',
       sub: `Cajas ${$(fi.disponible.cajas)} · bancos ${$(fi.disponible.bancos)}` } : null,
-    K.ticket ? { t: 'Ticket promedio', k: K.ticket, i: 'banknote', url: '/reportes' } : null,
+    K.ticket ? { t: 'Promedio por cobro', k: K.ticket, i: 'banknote', url: '/reportes' } : null,
     ...(d.modulos?.ok ? d.modulos.d.flatMap((m) => m.kpis.slice(0, 1).filter((x) => x.v !== null).map((x): ItemPulso =>
       ({ t: `${m.titulo} · ${x.label}`, k: { v: x.v!, prev: null, delta: x.delta, serie: m.serie, fmt: x.fmt === 'dec' ? 'num' : x.fmt, inv: false }, i: m.icono, url: x.url ?? m.url }))) : []),
   ];
@@ -64,16 +65,17 @@ export function Principal({ d, privado, uid, onMios }: { d: DatosDash; privado: 
   return (
     <div className={PRINCIPAL}>
       {ag && !ag.ok ? <FalloBloque titulo="Citas por día" error={ag.error} /> : d.permisos.graficos && <GraficaPrincipal d={d} uid={uid} privado={privado} />}
-      {ag?.ok && <Hoy a={ag.d} d={d} privado={privado} onMios={onMios} />}
+      {ag?.ok && <Hoy a={ag.d} d={d} privado={privado} onMios={onMios} junto={d.permisos.graficos} />}
     </div>
   );
 }
 
-function Hoy({ a, d, privado, onMios }: { a: AgendaDash; d: DatosDash; privado: boolean; onMios: (mias: boolean) => void }) {
+/** `junto`: va al lado de la gráfica principal, que fija el alto de la fila. */
+function Hoy({ a, d, privado, onMios, junto }: { a: AgendaDash; d: DatosDash; privado: boolean; onMios: (mias: boolean) => void; junto: boolean }) {
   const ir = useNavigate(), { puede } = useAuth();
   const fi = d.finanzas?.ok ? d.finanzas.d : null;
   return (
-    <Tarjeta libre como="article" clase={TARJETA}>
+    <Tarjeta libre como="article" clase={cn(TARJETA, junto && 'alto-fila scroll-fino')}>
       <header className={TARJETA_CAB}>
         <span className={TARJETA_ICO}><Icono n="sun" /></span>
         <div className={TARJETA_TIT}><h3>{d.mios.activo ? 'Mi día' : 'Hoy'}</h3><p>{d.mios.activo ? 'Tus citas' : 'Próximas citas'} · toca una para abrirla</p></div>
@@ -105,7 +107,7 @@ function Hoy({ a, d, privado, onMios }: { a: AgendaDash; d: DatosDash; privado: 
         </ol>
       ) : <p className={VACIO}><Icono n="calendar-check" />No hay citas próximas por atender.</p>}
       {!!a.riesgo.length && (
-        <div className="grid gap-1.5 border-t border-border pt-2.5">
+        <div className="grid gap-2 border-t border-border pt-2">
           <h4 className="m-0 flex flex-wrap items-center gap-1.5 text-sm font-extrabold text-foreground [&_svg]:size-4 [&_svg]:text-aviso [&_small]:font-semibold [&_small]:text-muted-foreground"><Icono n="phone" />Mañana: llamar primero <small>riesgo de no venir</small></h4>
           <ul className="m-0 grid list-none gap-1 p-0">
             {a.riesgo.map((r) => (

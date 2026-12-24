@@ -1,7 +1,8 @@
 import { useRef, useState, type MouseEvent, type ReactNode } from 'react';
 import { useNavigate } from 'react-router-dom';
 import type { DatosDash, FinanzasDash } from '@ecovita/shared';
-import { abrirMenu, Alternar, BotonIcono, Icono, Modal, horaCorta, moneyCorto, nf, Tarjeta, Apilado } from '@/kit';
+import { abrirMenu, Alternar, BotonIcono, Icono, Modal, horaCorta, moneyCorto, nf, Tarjeta, Apilado, Vacio } from '@/kit';
+import { TablaCalor } from './TablaCalor';
 import { BarrasEstado, BarrasSeries, MapaCalor, TarjetaGrafica, descargarImagen, type PuntoBarra, type Vista } from '@/kit/graficas';
 import { oculto } from './usePanel';
 import { LECTURA, LECTURA_FILA, VACIO } from './clases';
@@ -13,15 +14,17 @@ import { LECTURA, LECTURA_FILA, VACIO } from './clases';
  */
 type Hijo = (vista: Vista, giro: boolean, op: { linea: boolean; tabla: boolean }) => ReactNode;
 
-export function GraficaPanel({ clave, titulo, sub, icono, conLinea, extra, children }: {
-  clave: string; titulo: string; sub: string; icono: string; conLinea?: boolean; extra?: ReactNode; children: Hijo;
+export function GraficaPanel({ clave, titulo, sub, icono, conLinea, conTabla = conLinea, extra, children }: {
+  clave: string; titulo: string; sub: string; icono: string; conLinea?: boolean; conTabla?: boolean; extra?: ReactNode; children: Hijo;
 }) {
   const [linea, setLinea] = useState(false), [tabla, setTabla] = useState(false), [grande, setGrande] = useState(false);
+  // «Ampliar» con su propio 2D · 3D (GRA-008); en líneas la vista es solo 2D
+  const [vistaGrande, setVistaGrande] = useState<Vista>('2d');
   const caja = useRef<HTMLDivElement>(null);
   const svgDe = () => caja.current?.querySelector<SVGSVGElement>('svg.ck-graf__svg') ?? null;
   const menu = (e: MouseEvent<HTMLElement>) => abrirMenu(e.currentTarget, [
     conLinea && { txt: linea ? 'Ver en barras' : 'Ver en líneas', ico: linea ? 'chart-column' : 'activity', fn: () => setLinea((l) => !l) },
-    conLinea && { txt: tabla ? 'Ver la gráfica' : 'Ver como tabla', ico: tabla ? 'chart-column' : 'list', fn: () => setTabla((t) => !t) },
+    conTabla && { txt: tabla ? 'Ver la gráfica' : 'Ver como tabla', ico: tabla ? 'chart-column' : 'list', fn: () => setTabla((t) => !t) },
     { txt: 'Ampliar', ico: 'maximize', fn: () => setGrande(true) },
     // Solo si la vista de ahora es un SVG (las barras horizontales y el calor en 2D no lo son: GRA-002)
     !!svgDe() && { txt: 'Descargar imagen', ico: 'download', fn: () => { const s = svgDe(); if (s) void descargarImagen(s, titulo.toLowerCase().replace(/\s+/g, '-')); } },
@@ -33,7 +36,11 @@ export function GraficaPanel({ clave, titulo, sub, icono, conLinea, extra, child
         {(vista, giro) => children(vista, giro, { linea, tabla })}
       </TarjetaGrafica>
       <Modal abierto={grande} onCerrar={() => setGrande(false)} titulo={titulo} subtitulo={sub} icono={icono} tamano="xl">
-        {grande && children('2d', false, { linea, tabla: false })}
+        {grande && <Apilado>
+          {!linea && <Alternar etiqueta={`Vista de «${titulo}»`} valor={vistaGrande} onCambiar={(v) => setVistaGrande(v as Vista)}
+            opciones={[{ valor: '2d', etiqueta: '2D' }, { valor: '3d', etiqueta: '3D' }]} />}
+          {children(linea ? '2d' : vistaGrande, false, { linea, tabla: false })}
+        </Apilado>}
       </Modal>
     </div>
   );
@@ -54,7 +61,7 @@ export function GraficaPrincipal({ d, uid, privado }: { d: DatosDash; uid: numbe
   const puntos: PuntoBarra[] = dinero
     ? d.keys.map((k, i) => {
       const ing = fi.serie.ingresos[i] ?? 0, gas = fi.serie.gastos[i] ?? 0;
-      return { clave: k, etiqueta: etq(k, agr), valor: ing, desglose: privado ? [] : [{ n: 'Ingresos', v: ing }, { n: 'Egresos', v: gas }, { n: 'Neto', v: fi.serie.neto[i] ?? 0 }] };
+      return { clave: k, etiqueta: etq(k, agr), valor: ing, desglose: privado ? [] : [{ n: 'Ingresos', v: ing }, { n: 'Gastos', v: gas }, { n: 'Neto', v: fi.serie.neto[i] ?? 0 }] };
     })
     : (ag?.puntos ?? []).map((p) => ({ clave: p.k, etiqueta: etq(p.k, agr), valor: p.v, previo: p.previo ?? undefined, nota: p.fuera ?? undefined, anotacion: p.anotaciones.join(' · ') || undefined, desglose: p.desglose, personas: p.medicos }));
   const ambos = !!ag && !!fi;
@@ -64,7 +71,10 @@ export function GraficaPrincipal({ d, uid, privado }: { d: DatosDash; uid: numbe
     <GraficaPanel clave={`dash:${uid}:${dinero ? 'flujo' : 'citas'}`} conLinea extra={extra} icono={dinero ? 'activity' : 'chart-column'}
       titulo={dinero ? 'Flujo de efectivo' : `Citas por ${agr === 'dia' ? 'día' : agr}`}
       sub={dinero ? `${d.rango.etiqueta} · cobros de Agenda, Ventas y POS frente a gastos` : `${d.rango.etiqueta} · la barra clara detrás es el período anterior`}>
-      {(vista, giro, op) => dinero && fi ? (
+      {(vista, giro, op) => !puntos.some((p) => p.valor > 0) ? (
+        <Vacio icono={dinero ? 'activity' : 'calendar-x'} titulo={dinero ? 'Sin cobros en este período' : 'Sin citas en este período'}
+          detalle="Elige otro período arriba para ver la gráfica." />
+      ) : dinero && fi ? (
         <FlujoEfectivo d={d} fi={fi} vista={vista} giro={giro} privado={privado} />
       ) : (
         <BarrasEstado vista={vista} giro={giro} linea={op.linea} tabla={op.tabla} datos={puntos}
@@ -87,13 +97,13 @@ function FlujoEfectivo({ d, fi, vista, giro, privado }: { d: DatosDash; fi: Fina
   return (
     <Apilado>
       <ul className="m-0 flex list-none flex-wrap items-center gap-x-5 gap-y-1.5 p-0 text-sm [&>li]:grid [&_span]:text-2xs [&_span]:text-muted-foreground [&_b]:whitespace-nowrap [&_b]:tabular-nums">
-        <li><span>Ingresos</span><b>{$(ti)}</b></li><li><span>Egresos</span><b>{$(te)}</b></li>
+        <li><span>Ingresos</span><b>{$(ti)}</b></li><li><span>Gastos</span><b>{$(te)}</b></li>
         <li className={ti - te >= 0 ? '[&_b]:text-ok-texto' : '[&_b]:text-destructive-texto'}><span>Neto</span><b>{$(ti - te)}</b></li>
         <li className="ml-auto"><Alternar etiqueta="Neto acumulado" valor={acum ? 'si' : 'no'} onCambiar={(v) => setAcum(v === 'si')}
           opciones={[{ valor: 'no', etiqueta: 'Por período' }, { valor: 'si', etiqueta: 'Neto acumulado' }]} /></li>
       </ul>
       <BarrasSeries vista={vista} giro={giro} etiqueta="Flujo de efectivo" etiquetas={d.keys.map((k) => etq(k, d.rango.agrupar))}
-        series={[{ nombre: 'Ingresos', valores: fi.serie.ingresos, color: 'var(--ck-ok)' }, { nombre: 'Egresos', valores: fi.serie.gastos, color: 'var(--ck-danger)' },
+        series={[{ nombre: 'Ingresos', valores: fi.serie.ingresos, color: 'var(--ck-ok)' }, { nombre: 'Gastos', valores: fi.serie.gastos, color: 'var(--ck-danger)' },
           ...(acum ? [{ nombre: 'Neto acumulado', valores: acumulado, tipo: 'linea' as const, color: 'var(--ck-acc)' }] : [])]}
         formato={(v) => $(v)} formatoEje={privado ? ejePrivado : undefined} etiquetaPico="Período con más ingresos" />
     </Apilado>
@@ -110,14 +120,15 @@ export function GraficaCalor({ d, uid }: { d: DatosDash; uid: number }) {
   if (!d.agenda?.ok) return null;
   // Al menos de 8 a. m. a 5 p. m., aunque haya pocos datos
   const { m, hmin: h0, hmax: h1 } = d.agenda.d.citas.heat, hmin = Math.min(h0, 8), hmax = Math.max(h1, 17);
-  const horas = Array.from({ length: hmax - hmin + 1 }, (_, i) => hmin + i);
+  const horas = Array.from({ length: hmax - hmin + 1 }, (_, i) => hmin + i), hay = m.some((f) => f.some((x) => x > 0));
   // Cuántos lunes, martes… tiene el período completo (fila 0 = lunes); el mapa incluye las citas ya agendadas
   const veces = [0, 0, 0, 0, 0, 0, 0];
   for (let t = new Date(`${d.rango.desde}T12:00:00Z`), fin = new Date(`${d.rango.hasta}T12:00:00Z`); t <= fin; t.setUTCDate(t.getUTCDate() + 1)) veces[(t.getUTCDay() + 6) % 7]!++;
   return (
-    <div className={m.some((f) => f.some((x) => x > 0)) ? 'grid grid-cols-mapa items-stretch gap-3.5' : 'grid'}>
-      <GraficaPanel clave={`dash:${uid}:calor`} titulo="Mapa de calor de la agenda" icono="flame" sub={`Qué días y horas se llena · ${d.rango.etiqueta} · sin canceladas`}>
-        {(vista, giro) => (
+    <div className={hay ? 'grid grid-cols-mapa items-stretch gap-4' : 'grid'}>
+      <GraficaPanel clave={`dash:${uid}:calor`} conTabla titulo="Mapa de calor de la agenda" icono="flame" sub={`Qué días y horas se llena · ${d.rango.etiqueta} · sin canceladas`}>
+        {(vista, giro, op) => !hay ? <Vacio icono="flame" titulo="Sin citas en este período" detalle="Elige otro período arriba para ver cuándo se llena la agenda." />
+          : op.tabla ? <TablaCalor m={m} /> : (
           <MapaCalor vista={vista} giro={giro} etiqueta="Citas por día de la semana y hora" etiquetaPico="Hora pico" formato={(v) => `${nf(v)} ${v === 1 ? 'cita' : 'citas'}`}
             filas={DIAS_L} columnas={horas.map(HORA)} ejeColumnas={horas.map(horaCorta)}
             valores={m.map((fila) => horas.map((h) => fila[h] ?? 0))}
