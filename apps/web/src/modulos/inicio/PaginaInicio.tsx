@@ -1,4 +1,4 @@
-import { Icono } from '@/kit';
+import { Icono, Pagina, Apilado, CabeceraPagina } from '@/kit';
 import { useState, type ReactNode } from 'react';
 import { perfilDeRol, type DatosDash, type SeccionDash } from '@ecovita/shared';
 import { useAuth } from '@/auth/AuthContext';
@@ -36,8 +36,8 @@ function Panel({ uid, nombreUsuario }: { uid: number; nombreUsuario: string }) {
       onActualizar={() => void recargar()} onCsv={() => d && void exportarCsv(d, privado)} onPersonalizar={() => setPersonalizar(true)}
       onInstantanea={() => d && void compartirInstantanea(d, nombreUsuario)} onTv={() => setTv(true)} />
   );
-  if (cargando) return <div className={`ck-page ${PAGINA}`}>{cab}<Esqueleto /></div>;
-  if (!d) return <div className={`ck-page ${PAGINA}`}>{cab}<FalloBloque titulo="El panel" error={error ?? 'Sin conexión.'} onReintentar={() => void recargar()} /></div>;
+  if (cargando) return <Pagina clase={PAGINA}>{cab}<Esqueleto /></Pagina>;
+  if (!d) return <Pagina clase={PAGINA}>{cab}<FalloBloque titulo="El panel" error={error ?? 'Sin conexión.'} onReintentar={() => void recargar()} /></Pagina>;
 
   const nada = !d.agenda && !d.finanzas && !d.modulos && !d.ecf;
   const sec: Record<SeccionDash, ReactNode> = {
@@ -49,10 +49,10 @@ function Panel({ uid, nombreUsuario }: { uid: number; nombreUsuario: string }) {
     modulos: <TusModulos d={d} privado={privado} />,
   };
   return (
-    <div className={`ck-page ${PAGINA}`}>
+    <Pagina clase={PAGINA}>
       {cab}
       <ReintentarCtx.Provider value={() => void recargar()}>
-      <div data-panel-dash className={`ck-apilado ${PANEL}`}>
+      <Apilado data-panel-dash clase={PANEL}>
         {nada ? <SinInformacion /> : (
           <>
             <FraseEstado d={d} privado={privado} />
@@ -64,9 +64,9 @@ function Panel({ uid, nombreUsuario }: { uid: number; nombreUsuario: string }) {
         <ModalTv abierto={tv} onCerrar={() => setTv(false)} />
         <ModalMiPanel d={d} abierto={personalizar} onCerrar={() => setPersonalizar(false)} onGuardado={() => void recargar()} />
         {d.diagnostico && <details className={DIAG}><summary>{d.diagnostico.length} dato(s) no disponible(s)</summary><ul>{d.diagnostico.map((x) => <li key={x}>{x}</li>)}</ul></details>}
-      </div>
+      </Apilado>
       </ReintentarCtx.Provider>
-    </div>
+    </Pagina>
   );
 }
 
@@ -74,12 +74,10 @@ function Bienvenida({ nombre, rol }: { nombre: string; rol: string }) {
   const h = new Date().getHours(), saludo = h < 12 ? 'Buenos días' : h < 19 ? 'Buenas tardes' : 'Buenas noches';
   const d = { perfil: { id: perfilDeRol(rol), propio: perfilDeRol(rol), ver_como: false } } as DatosDash;
   return (
-    <div className={`ck-page ${PAGINA}`}>
-      <header className="ck-header">
-        <h1 className="ck-title"><span className="ck-title__ico" aria-hidden="true"><Icono n="layout-dashboard" /></span> {saludo}, {nombre.trim().split(/\s+/)[0] || 'de nuevo'}</h1>
-      </header>
-      <p className="ck-sub">Estos son tus accesos. Para ver el panel con los números del día, pide el permiso «Ver dashboard».</p>
+    <Pagina clase={PAGINA}>
+      <CabeceraPagina icono="layout-dashboard" titulo={`${saludo}, ${nombre.trim().split(/\s+/)[0] || 'de nuevo'}`}
+        sub="Estos son tus accesos. Para ver el panel con los números del día, pide el permiso «Ver dashboard»." />
       <Accesos d={d} />
-    </div>
+    </Pagina>
   );
 }

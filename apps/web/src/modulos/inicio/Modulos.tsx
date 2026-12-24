@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import type { DatosDash, KpiModulo, ModuloDash } from '@ecovita/shared';
-import { Boton, BotonIcono, Icono, Modal, moneyCorto, nf } from '@/kit';
+import { Boton, BotonIcono, Icono, Modal, moneyCorto, nf, Tarjeta, Apilado } from '@/kit';
 import { BarrasSeries, TarjetaGrafica } from '@/kit/graficas';
 import { etq } from './Graficas';
 import { FalloBloque } from './Estados';
@@ -37,12 +37,12 @@ export function TusModulos({ d, privado }: { d: DatosDash; privado: boolean }) {
           const [k0, ...resto] = x.kpis;
           return (
             <div key={x.id} className="relative grid min-w-0 snap-start">
-              <button type="button" className={`ck-card ${MOD}`} onClick={() => setAbierto(x)}>
+              <Tarjeta libre como="button" clase={MOD} type="button" onClick={() => setAbierto(x)}>
                 <span className={MOD_CAB}><Icono n={x.icono} /><b>{x.titulo}</b></span>
                 {k0 && <span className={MOD_V}><b>{fmt(k0, privado)}</b><small>{k0.label}</small></span>}
                 {x.serie && x.serie.some((v) => v > 0) && <Chispa serie={x.serie} />}
                 <span className={MOD_RESTO}>{resto.slice(0, 3).map((k) => <span key={k.id}>{k.label}<b>{fmt(k, privado)}</b></span>)}</span>
-              </button>
+              </Tarjeta>
               <BotonIcono icono="arrow-up-right" etiqueta={`Abrir ${x.titulo}`} className="absolute top-2 right-2" onClick={() => ir(x.url)} />
             </div>
           );
@@ -59,7 +59,7 @@ export function TusModulos({ d, privado }: { d: DatosDash; privado: boolean }) {
 function Detalle({ m, d, privado }: { m: ModuloDash; d: DatosDash; privado: boolean }) {
   const dists = ([[m.dist_t, m.dist], [m.dist2_t, m.dist2]] as const).filter((x): x is readonly [string | undefined, { k: string; n: number }[]] => !!x[1]?.length);
   return (
-    <div className="ck-apilado">
+    <Apilado>
       <ul className={MOD_KPIS}>
         {m.kpis.map((k) => (
           <li key={k.id}><Icono n={k.icono} /><span>{k.label}</span><b>{fmt(k, privado)}</b>
@@ -78,6 +78,6 @@ function Detalle({ m, d, privado }: { m: ModuloDash; d: DatosDash; privado: bool
             etiquetas={filas.map((f) => f.k.charAt(0).toUpperCase() + f.k.slice(1).replace(/_/g, ' '))} series={[{ nombre: 'Cantidad', valores: filas.map((f) => f.n) }]} etiquetaPico="El mayor" />}
         </TarjetaGrafica>
       ))}
-    </div>
+    </Apilado>
   );
 }

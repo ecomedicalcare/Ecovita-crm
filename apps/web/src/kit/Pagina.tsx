@@ -11,14 +11,18 @@ export function Pagina({ clase, children }: { clase?: string; children: ReactNod
   return <div className={cn('ck-page ck-apilado', clase)}>{children}</div>;
 }
 
-export function CabeceraPagina({ icono, titulo, sub, acciones }: { icono: string; titulo: ReactNode; sub?: ReactNode; acciones?: ReactNode }) {
+export function CabeceraPagina({ icono, titulo, sub, acciones, clase, claseTexto, claseSub, claseAcciones }: {
+  icono: string; titulo: ReactNode; sub?: ReactNode; acciones?: ReactNode;
+  /** Ajustes de la fila, del bloque del título, de la línea de abajo y de las acciones (Inicio los usa). */
+  clase?: string; claseTexto?: string; claseSub?: string; claseAcciones?: string;
+}) {
   return (
-    <header className="ck-header">
-      <div>
-        <h1 className="ck-title"><span className="ck-title__ico"><Icono n={icono} /></span> {titulo}</h1>
-        {sub && <p className="ck-sub">{sub}</p>}
+    <header className={cn('ck-header', clase)}>
+      <div className={claseTexto}>
+        <h1 className="ck-title"><span className="ck-title__ico" aria-hidden="true"><Icono n={icono} /></span> {titulo}</h1>
+        {sub && <p className={cn('ck-sub', claseSub)}>{sub}</p>}
       </div>
-      {acciones && <div className="flex flex-wrap items-center gap-2 self-start">{acciones}</div>}
+      {acciones && <div className={cn('flex flex-wrap items-center gap-2 self-start', claseAcciones)}>{acciones}</div>}
     </header>
   );
 }
