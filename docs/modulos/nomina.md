@@ -699,3 +699,18 @@ Lo que se ve y se propone para M1 (se le muestra a Carlos antes de tocarlo):
 - **Un término para lo mismo** (TXT-013): «corrida» → «nómina aprobada» o «pago» en lo que se ve; plurales correctos
   (TXT-006/012) y cifras es-DO (20,000).
 - Los cambios de texto se le muestran a Carlos en el antes/después de M7.
+
+## Parte B · M6 · Celular, oscuro y accesibilidad (24-dic-2026)
+
+Medido con Playwright: las 9 secciones en 240, 320, 375, 768, 1024 y 1440 px, en claro y oscuro, más axe (WCAG 2.2 AA)
+en cada sección y en los formularios de empleado, préstamo, novedad y ausencia con sus errores a la vista.
+
+- **Ponche en 240 px:** el Alternar de 4 vistas sacaba la página 42 px. Arreglo en el kit: `.ck-alt` pasa a fila
+  deslizable sin barra cuando no cabe (sirve a todo el CRM).
+- **Secciones en el celular (kit, `goo/secciones.ts`):** en menos de 300 px los íconos de 56 px se pisaban y los
+  nombres se partían («Em-ple-ado-s»): ahora 2 columnas y letra de 10 px; sin relleno a los lados para que «Novedades»
+  quepa en 375 px.
+- **Calendario de Ausencias:** `role="grid"` sin filas (axe crítico) → lista con cada día nombrado («3 de diciembre:
+  Rosa, Juan»); los encabezados de día quedan solo a la vista.
+- Resultado: 0 desbordes de página, axe sin hallazgos en claro y oscuro; el foco va al primer campo con error.
+- Los cambios del kit se le muestran a Carlos en el antes/después de M7.
