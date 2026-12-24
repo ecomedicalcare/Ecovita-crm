@@ -15,7 +15,10 @@ const hace = (min: number) => (min < 60 ? `hace ${min} min` : `hace ${Math.floor
 
 export function CriticoEstudio({ e, puede, cambio }: { e: EstudioPacs; puede: boolean; cambio: () => void }) {
   const [sp, setSp] = useSearchParams(), c = e.critico;
-  const [abierto, setAbierto] = useState(() => sp.get('avisar') === '1' && !!c && !c.avisado && puede);
+  // ?avisar=1 lo abre en cuanto llega el crítico: si la ficha se pintó primero con la copia guardada (sin crítico),
+  // un useState inicial se quedaba en falso y el aviso no salía (e2e 43 fallaba a ratos).
+  const [manual, setAbierto] = useState(false);
+  const abierto = manual || (sp.get('avisar') === '1' && !!c && !c.avisado && puede);
   const cerrar = () => { setAbierto(false); if (sp.has('avisar')) { const n = new URLSearchParams(sp); n.delete('avisar'); setSp(n, { replace: true }); } };
   if (!c) return null;
   if (c.avisado) return (
