@@ -675,3 +675,11 @@ Lo que se ve y se propone para M1 (se le muestra a Carlos antes de tocarlo):
   coordinador siguiendo el plan; Carlos puede pedir el formulario de siempre. La ficha pregunta antes de cerrar o de
   cambiar de pestaña con datos sin guardar. Bloques en `ficha/SeccionesDatos.tsx` y la vista previa en `ResumenEmpleado.tsx`.
 - RNC de la sociedad en honorarios con su dígito verificador (FRM-008). Pruebas: `shared/test/nomina-formularios.test.ts`.
+## Parte B · M2 · Gráficas (24-dic-2026)
+
+- Reportes › Costo: gráfica nueva de **área apilada** con el costo mes a mes (salario bruto + aportes de la clínica),
+  como pide la tabla M2 del plan para Nómina. Sale con dos o más meses en el rango; con uno, un texto lo explica.
+  Shared: `FilaCosto.meses` trae `bruto` y `aportes` por mes (prueba en `nomina-reportes.test.ts`).
+- Las barras (salarios por departamento, costo por grupo, honorarios por médico) siguen con `GraficaBarras` (2D·3D y
+  burbuja); la de departamentos ahora escribe moneda en la burbuja. Si una lista pasa de 12, la etiqueta dice «los 12 primeros».
+- `CajaGrafica vacia` ya no dibuja la gráfica debajo del aviso (kit). `auditor-graficas`: 0 críticos.

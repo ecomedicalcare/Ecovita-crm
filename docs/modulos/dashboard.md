@@ -208,3 +208,11 @@ Carlos aprobó todo. Aplicado:
 - La bitácora: el PHP anotaba cada visita (`ver_dashboard`); Ecognia no, para no llenarla. Sí anota exportar, compartir y
   los cambios del panel de otro usuario (dash-3, dash-5).
 - El 3D es SVG isométrico propio (sin WebGL): frente = acento, lado más oscuro y tapa más clara con `color-mix`.
+
+## Parte B · M1 · Cero clases viejas (24-dic-2026, Carlos: «cero CSS viejo en cada módulo y la rapidez»)
+
+- Inicio usa `Pagina`, `CabeceraPagina` (gana `clase`, `claseTexto`, `claseSub` y `claseAcciones`), `Apilado`,
+  `Tarjeta libre` (la tarjeta del kit sin relleno fijo; acepta `como="article"`, `"aside"`, `"button"`…), `Campo`,
+  `Seleccion` y `Rotulo` (pieza nueva: el rótulo pequeño de un grupo). `sr-only` en lugar de `ck-sr`.
+- Clases `ck-*` de estilo en Inicio: 60 → 0. Quedan solo selectores que apuntan a piezas del kit (descargar la imagen
+  de una gráfica, el clic en la TV) y los tokens `--ck-*`. Inicio no tiene hoja propia (sus `@utility` ya son Tailwind).

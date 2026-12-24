@@ -15,7 +15,7 @@ describe('costo de la nómina (D2, D3)', () => {
     expect(r.filas.map((f) => f.nombre)).toEqual(['Sin departamento', 'Imágenes']);
     const img = r.filas[1]!;
     expect(img).toMatchObject({ personas: 1, bruto: 30000, aportes: 4887, costo: 34887 });
-    expect(img.meses).toEqual([{ mes: '2026-11', costo: 17443.5 }, { mes: '2026-12', costo: 17443.5 }]);
+    expect(img.meses).toEqual([{ mes: '2026-11', costo: 17443.5, bruto: 15000, aportes: 2443.5 }, { mes: '2026-12', costo: 17443.5, bruto: 15000, aportes: 2443.5 }]);
     expect(r.filas[0]!.especiales).toBe(10000);
     expect(r.total.personas).toBe(2);
     expect(r.filas.reduce((s, f) => s + f.parte, 0)).toBeCloseTo(100, 1);

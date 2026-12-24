@@ -1,4 +1,4 @@
-import { memo, useCallback } from 'react';
+import { memo, useCallback, useMemo } from 'react';
 import { NOMBRE_REP_HON, TIPOS_REP_HON, reporteHonSchema, type FiltroRepHon, type ReporteHonorarios, type TipoRepHon } from '@ecovita/shared';
 import { Apilado, Boton, Campo, CampoControl, Celda, Lista, money, nf, Tabla, toast, usePaleta, Vacio, Seleccion, CeldaTitulo, BarraHerramientas, Fila, CajaGrafica } from '@/kit';
 import { GraficaBarras } from '@/kit/graficas';
@@ -17,10 +17,11 @@ const hoy = () => new Date().toLocaleDateString('en-CA', { timeZone: 'America/Sa
 const pct = (v: number | null) => (v == null ? '—' : `${nf(v, 1)} %`);
 
 const Barras = memo(function Barras({ r, color }: { r: ReporteHonorarios; color: string }) {
-  const filas = r.medicos.slice(0, 12);
+  const filas = useMemo(() => r.medicos.slice(0, 12), [r]);
+  const de12 = r.medicos.length > 12 ? ' (los 12 primeros)' : '';
   const cfg = useCallback(() => ({ type: 'bar', data: { labels: filas.map((f) => f.medico),
     datasets: [{ label: 'Honorario bruto', data: filas.map((f) => f.bruto), backgroundColor: color }] } }), [filas, color]);
-  return <GraficaBarras cfg={cfg} clave="honorarios:reporte-medicos" etiqueta="Honorario bruto por médico" etiquetaPico="El de más honorario" formato={money} />;
+  return <GraficaBarras cfg={cfg} clave="honorarios:reporte-medicos" etiqueta={`Honorario bruto por médico${de12}`} etiquetaPico="El de más honorario" formato={money} />;
 });
 
 function PorMedico({ r }: { r: ReporteHonorarios }) {

@@ -53,7 +53,7 @@ export function AvisoCategoria({ r, irParametros }: { r: ResumenNomina | undefin
 const CostoDepartamento = memo(function CostoDepartamento({ d, color }: { d: ResumenNomina['porDepartamento']; color: string }) {
   const cfg = useCallback(() => ({ type: 'bar', data: { labels: d.map((x) => x.nombre),
     datasets: [{ label: 'Salarios del mes', data: d.map((x) => x.costo), backgroundColor: color }] } }), [d, color]);
-  return <GraficaBarras cfg={cfg} clave="nomina:departamentos" etiqueta="Salarios del mes por departamento" etiquetaPico="Departamento con más costo" />;
+  return <GraficaBarras cfg={cfg} clave="nomina:departamentos" etiqueta="Salarios del mes por departamento" etiquetaPico="Departamento con más costo" formato={money} />;
 });
 
 export function Pulso({ r, filtrar }: { r: ResumenNomina | undefined; filtrar: Filtrar }) {
