@@ -12,7 +12,7 @@ import { guardarSede } from './api';
 export function ModalSede({ s, onCerrar }: { s: SedePonche | null; onCerrar: () => void }) {
   const [f, setF] = useState({ lat: '', lng: '', radio: '150' });
   const [ocupado, setOcupado] = useState(false);
-  const cambios = useCambios(f, true);
+  const cambios = useCambios(f, !!s, s);
   const [buscando, setBuscando] = useState(false);
   const e = useErrores();
   useEffect(() => { if (s) setF({ lat: s.lat?.toString() ?? '', lng: s.lng?.toString() ?? '', radio: String(s.radio_m) }); }, [s]);

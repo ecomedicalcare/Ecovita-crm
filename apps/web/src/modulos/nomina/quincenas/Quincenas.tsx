@@ -37,7 +37,7 @@ export function Quincenas({ editar, aprobar }: { editar: boolean; aprobar: boole
   const itemR = l && verR ? [{ ico: 'gift', txt: `Regalía ${l.especiales.regalia}`, fn: regalia }] : [];
   const itemB = l && verB ? [{ ico: 'trophy', txt: `Bonificación ${l.especiales.bonificacion}`, fn: bonificacion }] : [];
   const accion = l && (editar || verR || verB) ? (
-    <AccionesCabecera celular={[...itemR, ...itemB]} mas={itemB}>
+    <AccionesCabecera celular={itemR} mas={itemB}>
       {verR && <Boton icono="gift" onClick={regalia}>Regalía {l.especiales.regalia}</Boton>}
       {editar && <Boton variante="primary" icono="calculator" onClick={async () => { if (abiertaYa && !(await confirmarRecalculo(abiertaYa.nombre))) return;
         void hacer(async () => { const r = await calcularQuincena(l.siguiente); if (r.id) abrir(r.id); return r; }); }}>

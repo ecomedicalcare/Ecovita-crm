@@ -55,7 +55,10 @@ export function Declaraciones() {
               Próximo vencimiento: {NOMBRE_DECL[d.proxima.tipo]}, el {dma(d.proxima.vence)}
               {d.proxima.dias < 0 ? ` (venció hace ${-d.proxima.dias} día${d.proxima.dias === -1 ? '' : 's'})` : d.proxima.dias === 0 ? ' (hoy)' : ` (en ${d.proxima.dias} día${d.proxima.dias === 1 ? '' : 's'})`}
             </Aviso>
-          ) : <p className={APOYO}>Todo lo de este período está presentado y pagado.</p>}
+          ) : <p className={APOYO}>{d.filas.some((f) => f.estado === 'pendiente' && !f.motivo) ? 'No hay vencimientos próximos en este período.'
+            : d.filas.every((f) => f.motivo || f.estado === 'pagada' || (f.estado === 'presentada' && !CON_PAGO.includes(f.tipo)))
+              ? (d.filas.some((f) => !f.motivo) ? 'Todo lo de este período está presentado y pagado.' : 'Nada que declarar este mes: cada declaración dice por qué.')
+              : 'No hay vencimientos próximos en este período.'}</p>}
           <p className={APOYO}>Los formatos de la TSS y del SIRLA son de fábrica y están por confirmar: ajústalos en Configuraciones › Nómina y personal › Banco y declaraciones con el instructivo vigente. El IR-3 no lleva archivo: la DGII toma el detalle del archivo de la TSS. El IR-17 suma las retenciones de ISR de todas las compras pagadas en el mes, honorarios incluidos.</p>
         </Apilado>
         <Tabla etiqueta="Declaraciones del período" cols={COLS} cabeceras={['Declaración', 'Vence', { texto: 'Cantidad', num: true },

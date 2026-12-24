@@ -21,7 +21,7 @@ const num = (v: string) => (v.trim() === '' ? null : Number(v));
 export function ModalRegla({ abierta, d, onCerrar }: { abierta: ReglaAbierta | null; d: DatosHonorarios; onCerrar: () => void }) {
   const [f, setF] = useState(VACIO);
   const [ocupado, setOcupado] = useState(false);
-  const cambios = useCambios(f, true);
+  const cambios = useCambios(f, !!abierta, abierta);
   const e = useErrores();
   useEffect(() => {
     const r = abierta?.regla;

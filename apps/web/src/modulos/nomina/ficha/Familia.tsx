@@ -72,7 +72,7 @@ export function Familia({ f, editar }: { f: FichaEmpleado; editar: boolean }) {
         {f.dependientes.length ? <ul className="m-0 list-none p-0">{f.dependientes.map((d) => (
           <li key={d.id} className={LI}><span className="min-w-0"><b>{d.nombre}</b> · {nombreDe(PARENTESCOS_NOM, d.parentesco)}
             {d.nacimiento && <> · {dia(d.nacimiento)}</>}{d.adicional_sfs && <Insignia className="ml-2">Adicional SFS</Insignia>}</span>
-            {editar && <span className="flex gap-1"><BotonIcono icono="pencil" etiqueta={`Editar a ${d.nombre}`} onClick={() => editarDep(d)} />
+            {editar && <span className="flex gap-2"><BotonIcono icono="pencil" etiqueta={`Editar a ${d.nombre}`} onClick={() => editarDep(d)} />
               <BotonIcono icono="trash-2" etiqueta={`Quitar a ${d.nombre}`} onClick={() => void quitar('dependiente', d.id, d.nombre)} /></span>}</li>))}</ul>
           : !dep && <p className={APOYO}>Sin dependientes registrados.</p>}
       </section>
@@ -97,7 +97,7 @@ export function Familia({ f, editar }: { f: FichaEmpleado; editar: boolean }) {
           <li key={x.id} className={LI}><span className="min-w-0"><b>{x.descripcion}</b> · {nombreDe(TIPOS_FORMACION, x.tipo)}
             {x.institucion && <> · {x.institucion}</>}{x.numero && <> · N.º {x.numero}</>}
             {x.vence && <Insignia tono={x.vence < hoy ? 'peligro' : 'ok'} className="ml-2">{x.vence < hoy ? 'Venció' : 'Vence'} el {dia(x.vence)}</Insignia>}</span>
-            {editar && <span className="flex gap-1"><BotonIcono icono="pencil" etiqueta={`Editar ${x.descripcion}`} onClick={() => editarFor(x)} />
+            {editar && <span className="flex gap-2"><BotonIcono icono="pencil" etiqueta={`Editar ${x.descripcion}`} onClick={() => editarFor(x)} />
               <BotonIcono icono="trash-2" etiqueta={`Quitar ${x.descripcion}`} onClick={() => void quitar('formacion', x.id, x.descripcion)} /></span>}</li>))}</ul>
           : !form && <p className={APOYO}>Sin títulos ni certificaciones registrados.</p>}
       </section>
