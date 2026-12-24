@@ -89,3 +89,4 @@ export { useCambios } from './useCambios';
 export { Pagina, CabeceraPagina, Apilado } from './Pagina';
 export { Lista, BarraLista, Buscador, Fila, CeldaPrincipal, CeldaAcciones, BarraHerramientas, CeldaTitulo } from './Lista';
 export { Tarjeta, Codigo, BotonNombre, ConteoElegidos, CajaGrafica, Resumen, CeldaResumen, Rotulo } from './Marcas';
+export { useYaAbierto } from './useYaAbierto';
