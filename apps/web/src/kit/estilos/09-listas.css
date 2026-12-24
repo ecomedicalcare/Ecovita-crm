@@ -39,7 +39,7 @@
 .ck-fila > * { min-width: 0; }
 .ck-fila__chk { display: grid; place-items: center; }
 .ck-fila__chk input { width: 1rem; height: 1rem; accent-color: var(--ck-acc); cursor: pointer; }
-.ck-fila__acts { display: flex; justify-content: flex-end; align-items: center; gap: .3rem; }
+.ck-fila__acts { display: flex; justify-content: flex-end; align-items: center; gap: .5rem; }
 .ck-fila.is-cab .ck-fila__acts { padding-right: .2rem; }
 .ck-fila__cab-tarj { display: none; }
 .ck-fila__t { display: flex; flex-direction: column; min-width: 0; font-size: .82rem; color: var(--ck-text); }
