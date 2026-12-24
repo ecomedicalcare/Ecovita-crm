@@ -20,6 +20,9 @@ export async function descargarImagen(svg: SVGSVGElement, nombre: string) {
     const g = c.getContext('2d'); if (!g) return;
     g.fillStyle = getComputedStyle(svg.closest('.ck-card') ?? document.body).backgroundColor || '#fff';
     g.fillRect(0, 0, c.width, c.height); g.scale(2, 2); g.drawImage(img, 0, 0, w, h);
-    const a = document.createElement('a'); a.href = c.toDataURL('image/png'); a.download = `${nombre}.png`; a.click();
+    const a = document.createElement('a'); a.href = c.toDataURL('image/png'); a.download = `${nombreArchivo(nombre)}.png`; a.click();
   } finally { URL.revokeObjectURL(url); }
 }
+
+/** Sin acentos ni signos: con «día» algunos navegadores bajaban el archivo como «download», sin extensión (BTN-001). */
+export const nombreArchivo = (t: string) => t.normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^\w-]+/g, '-').replace(/^-+|-+$/g, '') || 'grafica';

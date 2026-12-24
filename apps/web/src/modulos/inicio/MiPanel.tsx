@@ -27,7 +27,7 @@ export function ModalMiPanel({ d, abierto, onCerrar, onGuardado }: { d: DatosDas
   const ver = (k: string, si: boolean) => setM({ ...m, ocultas: si ? m.ocultas.filter((x) => x !== k) : [...m.ocultas, k] });
   const mods = d.modulos?.ok ? d.modulos.d : [];
   // Cerrar sin guardar pregunta si hay cambios (M3, FRM-002)
-  const { preguntar, cerrarCon } = useCambios(m, abierto);
+  const { preguntar, cerrarCon } = useCambios(m, abierto, undefined, 'El nuevo orden y lo que ocultaste no se han guardado.');
   const guardar = async (t: MiPanelDash, msg: string, cual: 'guardar' | 'restablecer') => {
     setOcupado(cual);
     try { await api('/api/dashboard/mi-panel', { method: 'PUT', body: JSON.stringify(t) }); toast('ok', msg); onGuardado(); onCerrar(); }

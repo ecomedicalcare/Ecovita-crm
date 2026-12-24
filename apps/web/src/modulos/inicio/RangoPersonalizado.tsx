@@ -14,7 +14,7 @@ export function RangoPersonalizado({ f, setF }: { f: FiltroPanel; setF: (f: Filt
       onSubmit={(x) => { x.preventDefault(); const r = e.validar(); if (r) setF({ ...f, ...r }); }}>
       <Fecha etiqueta="Desde" obligatorio valor={desde} max={hasta || undefined} onCambiar={(v) => { setDesde(v); e.para('desde').onCambio(); }} error={e.para('desde').error} />
       <Fecha etiqueta="Hasta" obligatorio valor={hasta} min={desde || undefined} onCambiar={(v) => { setHasta(v); e.para('hasta').onCambio(); }} error={e.para('hasta').error} />
-      <Boton variante="primary" type="submit" className="self-end">Aplicar período</Boton>
+      <Boton variante="soft" type="submit" className="self-end">Aplicar período</Boton>
     </form>
   );
 }

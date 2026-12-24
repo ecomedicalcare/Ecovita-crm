@@ -149,4 +149,4 @@ export const filaPanel = (si: boolean) =>
 export const NOTA_PANEL = 'block max-w-prose text-xs text-muted-foreground';
 export const PIE_PANEL = 'flex flex-wrap items-center gap-2.5 [&_small]:text-xs [&_small]:text-muted-foreground';
 /** Acciones de cada fila de «Mi panel» (subir, bajar, fijar, mostrar). */
-export const ACC_PANEL = 'inline-flex items-center gap-1 [&_.ck-iconbtn]:size-8';
+export const ACC_PANEL = 'inline-flex items-center gap-2 [&_.ck-iconbtn]:size-8 pointer-coarse:[&_.ck-iconbtn]:size-12';

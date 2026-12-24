@@ -240,3 +240,66 @@ Lo que se ve y entra en las fases siguientes:
    última fila).
 3. **M4 · Rapidez.** Es la ruta de entrada: 569 KB y título a 3,1 s en el equipo modesto. Se revisa qué se puede bajar
    después de pintar (Explorar, Tus módulos, modales de TV y Mi panel).
+
+## Parte B · M2 · Gráficas (24-dic-2026)
+
+`auditor-graficas`: 1 crítico, 4 importantes y 5 mejoras. Arreglado:
+- **Modo privado** (GRA-001, crítico): la burbuja de las barras mostraba el desglose en crudo y los ejes los montos
+  («125k»). Kit: `BarrasSeries` acepta `formatoEje` y la burbuja muestra el desglose ya escrito (`t`, moneda es-DO);
+  Inicio oculta los ejes de dinero con «••••» en modo privado (flujo de efectivo, Explorar y la tendencia de los módulos de dinero).
+- «Descargar imagen» solo aparece cuando la vista es un SVG (GRA-002): las barras horizontales y el calor en 2D no lo son.
+- Dona «Estado de las citas» solo con los estados que tienen citas: la leyenda ya no lista partes en cero.
+- La barra de la meta (`Bala`) y la del saldo de cada cuenta pasan a SVG: fuera los 4 `style={{}}` y la utilidad `barra-cuenta`.
+- Comentarios sin referencias al CRM viejo (GRA-009).
+
+Quedan para que Carlos decida (se le muestran en M7): estado vacío cuando todo está en 0 (GRA-003), la TV sin 2D · 3D
+porque no se toca (GRA-004), la «Tendencia» de cada módulo en línea en vez de barras (GRA-005) y «Ver como tabla» y
+2D · 3D dentro de «Ampliar» (GRA-007/008).
+
+## Parte B · M3 · Formularios (24-dic-2026)
+
+`auditor-formularios-validacion`: 2 importantes y 3 mejoras, todos arreglados:
+- **Período personalizado** con `Fecha` del kit y el error bajo el campo: las dos fechas, «Hasta» no antes de «Desde» y
+  hasta 1,100 días (`rangoPersonalizadoSchema` en shared, con prueba; la API recorta igual). Botón «Aplicar período».
+- **Mi panel**: botón Cancelar, «¿Descartar los cambios?» al cerrar con cambios (`useCambios`) y confirmación antes de
+  «Restablecer el panel». El botón pulsado muestra que trabaja (`ocupado`).
+- **Enlace para TV**: confirmar antes de quitarlo o cambiarlo (las pantallas que lo usan dejan de ver el panel);
+  «Copiar enlace», «Abrir enlace», «Quitar enlace», «Cambiar enlace» con la nota debajo; el campo es `type="url"`.
+
+## Parte B · M4 · Rapidez (24-dic-2026)
+
+- La dona (la única gráfica de Chart.js del panel, ~65 KB comprimidos) baja cuando su lugar está por verse (`useAlVer`;
+  al imprimir también), con un hueco del mismo alto para que nada salte.
+- El período personalizado (el calendario del kit) y los modales «Mi panel» y «Enlace para TV» bajan al usarse.
+- `medir.cjs` (perfil modesto, mediana de 3) frente a M0: esqueleto 2 967 → **1 890 ms**, título 3 064 → **2 619 ms**,
+  primera visita 569 → **485 KB**, cambio de módulo 129 → 99 ms, saltos 0,002.
+
+## Parte B · M5 · Textos (24-dic-2026)
+
+`auditor-textos`: 25 hallazgos (2 altos). Aplicados:
+- Errores con salida: sin conexión, bloque que no se calculó o tardó, imagen de la instantánea, panel de TV, permiso para personalizar.
+- Plurales sin «(s)» y singular con 1 (datos no disponibles, asientos en borrador, anulaciones ANECF, estudios de PACS, citas agendadas).
+- «frente a ayer»; «existencia baja» como Inventario; «Usa primero los que vencen antes»; «Riesgo alto/medio».
+- Botones con objeto: «Abrir la agenda», «Abrir Ventas», «Aplicar período»; la frase del día ya no pasa a minúscula las siglas.
+- El permiso se nombra como en el catálogo: «Ver el panel principal».
+
+No aplicados (cambian términos de todo el CRM o lo ya aprobado; se le muestran a Carlos): «Panel principal» en vez de
+«Dashboard» en el CSV y su nombre de archivo (TXT-013), fechas del CSV en dd/mm/aaaa (TXT-014), un solo término para
+Egresos/Gastos/Flujo neto (TXT-015), «Promedio por cobro» en vez de «Ticket promedio» (TXT-017) y «Actualizar solo» (TXT-020).
+
+## Parte B · M6 · Celular, oscuro y accesibilidad (24-dic-2026)
+
+Capturas a 240, 390, 768 y 1440 px, en claro y oscuro, con axe: **0 fallas de accesibilidad**, sin página más ancha y
+sin errores de consola. Saltos 0,003–0,013 desde 390 px; a 240 px, 0,076, que viene del pie del marco (ya anotado en la
+revisión del 3-dic: va aparte porque toca a todos los módulos).
+
+## Parte B · M7 · Cierre (24-dic-2026)
+
+- `probador-botones`: 122 controles probados, 1 falla. «Descargar imagen» de «Citas por día» bajaba como `download`
+  sin extensión (el acento del nombre): kit `nombreArchivo()` en `kit/graficas/imagen.ts`, con prueba (BTN-001).
+  «¿Descartar los cambios?» de Mi panel ya no dice «Lo que escribiste» (`useCambios` acepta el texto, BTN-003).
+- `guardian-espaciado`: arreglado lo nuevo de esta ronda («Aplicar período» deja de ser un segundo botón principal,
+  ESP-106) y los botones de «Mi panel» llegan a 48 px en táctil con 8 entre ellos (ESP-105). El resto (ESP-101 a 104,
+  107 y 108: escala 8/16/24, relleno de 24 en escritorio, relleno igual en las tarjetas de «Tus módulos») cambia cómo
+  se ve lo ya migrado y espera el sí de Carlos, junto con las propuestas de M0, M2 y M5.
+- `auditar-kit` 100 %, axe sin fallas, `npm run verificar` en verde.

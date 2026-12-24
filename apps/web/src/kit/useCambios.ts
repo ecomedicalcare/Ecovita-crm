@@ -8,7 +8,7 @@ import { confirmar } from './avisos';
  *   - `cerrarCon(onCerrar)` es lo mismo para el botón «Cancelar».
  *   - Recargar o cerrar la pestaña avisa el navegador.
  */
-export function useCambios(valor: unknown, abierto: boolean, reinicio?: unknown) {
+export function useCambios(valor: unknown, abierto: boolean, reinicio?: unknown, texto = 'Lo que escribiste no se ha guardado.') {
   const foto = useRef<string | null>(null);
   const actual = JSON.stringify(valor);
   const ahora = useRef(actual);
@@ -27,7 +27,7 @@ export function useCambios(valor: unknown, abierto: boolean, reinicio?: unknown)
   }, [sucio]);
   const preguntar = async () => {
     if (!sucio) return true;
-    const r = await confirmar({ title: '¿Descartar los cambios?', text: 'Lo que escribiste no se ha guardado.',
+    const r = await confirmar({ title: '¿Descartar los cambios?', text: texto,
       confirmButtonText: 'Descartar', cancelButtonText: 'Seguir editando', confirmButtonColor: 'danger' });
     return r.isConfirmed;
   };
