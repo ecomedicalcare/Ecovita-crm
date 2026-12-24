@@ -433,7 +433,7 @@ Es una revisión estática del código: señala dónde mirar; la revisión final
 - ✓ **Botones**: 214 del kit · 1 <button> propios
 - ⚠ **Listas**: 0 listas del kit y 2 <table> propia(s) (vista previa)
 - ✓ **Paginación**: 5 Paginacion
-- ✓ **Modales**: 180 usos
+- ✓ **Modales**: 181 usos
 - — **Apilado**
 - — **Scroll**
 - ✓ **Colores**: 7 usos del acento · 16 colores fijos en TSX

@@ -2,7 +2,7 @@ import type { DatosDash } from '@ecovita/shared';
 import { api } from '@/lib/api';
 
 /**
- * Exportar CSV (dashboard.js › exportarCsv del PHP): KPIs del período, la serie de citas y los KPIs de cada módulo, con
+ * Exportar CSV: KPIs del período, la serie de citas y los KPIs de cada módulo, con
  * BOM para Excel. Solo lleva lo que el usuario ya ve (y nada con el modo privado puesto). Queda en la bitácora.
  */
 const NOMBRE_KPI: Record<string, string> = { citas: 'Citas', completadas: 'Completadas', asistencia: 'Asistencia %', cancelacion: 'Cancelación %',
@@ -12,7 +12,7 @@ export async function exportarCsv(d: DatosDash, privado: boolean) {
   const f: (string | number | null)[][] = [['Dashboard Ecognia', `${d.rango.desde} a ${d.rango.hasta}`], []];
   const kp = Object.entries(d.kpis);
   if (kp.length) { f.push(['INDICADORES', 'Valor', 'Período anterior', 'Variación %']); for (const [k, x] of kp) f.push([NOMBRE_KPI[k] ?? k, privado && x.fmt === 'money' ? '••••' : x.v, privado && x.fmt === 'money' ? '••••' : x.prev, x.delta]); f.push([]); }
-  // Como dashboard.js › exportarCSV: bloque FINANZAS y AGENDA con nombres legibles (más la serie)
+  // Bloque FINANZAS y AGENDA con nombres legibles (más la serie)
   const $ = (v: number | null | undefined) => (v == null ? '' : privado ? '••••' : v);
   if (d.finanzas?.ok) {
     const fi = d.finanzas.d;

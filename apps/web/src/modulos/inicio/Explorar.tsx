@@ -1,26 +1,21 @@
-import { useState } from 'react';
-import type { DatosDash } from '@ecovita/shared';
+import { lazy, Suspense, useState } from 'react';
+import type { DatosDash, Estados } from '@ecovita/shared';
 import { Alternar, Icono, PestanasGoo, moneyCorto, nf, Tarjeta } from '@/kit';
 import { BarrasSeries } from '@/kit/graficas';
-import { Grafica } from '@/kit/graficas/Grafica';
 import { FalloBloque } from './Estados';
-import { GraficaPanel, etq } from './Graficas';
+import { useAlVer } from './useAlVer';
+import { ESTADO_CITA } from './estadosCita';
+import { GraficaPanel, ejePrivado, etq } from './Graficas';
 import { oculto } from './usePanel';
 import { cn } from '@/lib/utils';
-import { CUENTAS, MINI, SEC_T } from './clases';
+import { BARRA_CUENTA, CUENTAS, MINI, SEC_T } from './clases';
 
 /**
- * «Explorar» (dashboard.js › renderExplora, paridad completa en dash-8): filtro por área (Todo · Finanzas · Agenda) y cada
+ * «Explorar»: filtro por área (Todo · Finanzas · Agenda) y cada
  * gráfica con su menú ⋯ (ampliar, descargar). Las de barras van con BarrasSeries horizontal (2D · 3D y burbuja, §1i);
  * «Estado de las citas» es dona (Chart.js). Cuentas y saldos es una lista (no es gráfica): cada caja y banco enmascarado.
  */
 type Area = 'todo' | 'finanzas' | 'agenda';
-// Colores semánticos del kit (siguen claro y oscuro); la dona los lee ya resueltos porque Chart.js pinta en canvas.
-const ESTADO_CITA: Record<string, [string, string]> = {
-  pendiente: ['Pendientes', '--ck-warn'], confirmada: ['Confirmadas', '--ck-info'], completada: ['Completadas', '--ck-ok'], cancelada: ['Canceladas', '--ck-danger'],
-  no_show: ['No asistió', '--ck-muted'], otros: ['Otros', '--ck-line'],
-};
-const resuelto = (v: string) => getComputedStyle(document.documentElement).getPropertyValue(v).trim();
 const ORIGEN: Record<string, string> = { web: 'Por la web', admin: 'En la clínica' };
 const etqMov = (t: string) => t.charAt(0).toUpperCase() + t.slice(1).replace(/_/g, ' ');
 
@@ -33,7 +28,7 @@ function Barras({ clave, titulo, sub, icono, filas, dinero, privado, extra }: {
     <GraficaPanel clave={`dash:x:${clave}`} titulo={titulo} sub={sub} icono={icono} extra={extra}>
       {(vista, giro) => (
         <BarrasSeries horizontal vista={vista} giro={giro} etiqueta={titulo} etiquetas={f.map((x) => x.k)} series={[{ nombre: dinero ? 'RD$' : 'Cantidad', valores: f.map((x) => x.v) }]}
-          formato={(v) => (dinero ? oculto(privado, moneyCorto(v)) : nf(v))} etiquetaPico="El mayor" />
+          formato={(v) => (dinero ? oculto(privado, moneyCorto(v)) : nf(v))} formatoEje={dinero && privado ? ejePrivado : undefined} etiquetaPico="El mayor" />
       )}
     </GraficaPanel>
   );
@@ -75,15 +70,7 @@ export function Explorar({ d, privado }: { d: DatosDash; privado: boolean }) {
                 formato={(v) => `${nf(v)} citas`} etiquetaPico="Día con más citas" />
             )}
           </GraficaPanel>
-          {est.total > 0 && (
-            <Tarjeta libre como="article" clase={MINI}>
-              <h3><Icono n="chart-pie" />Estado de las citas</h3>
-              <Grafica alto={220} etiqueta={`Estado de las citas: ${Object.entries(ESTADO_CITA).map(([k, [n]]) => `${n} ${est[k as keyof typeof est] ?? 0}`).join(', ')}`}
-                cfg={() => ({ type: 'doughnut', data: { labels: Object.values(ESTADO_CITA).map(([n]) => n),
-                  datasets: [{ data: Object.keys(ESTADO_CITA).map((k) => est[k as keyof typeof est] ?? 0), backgroundColor: Object.values(ESTADO_CITA).map(([, c]) => resuelto(c)), borderWidth: 0 }] },
-                  options: { cutout: '64%', plugins: { legend: { position: 'bottom', labels: { boxWidth: 10, font: { size: 12 } } } } } })} />
-            </Tarjeta>
-          )}
+          {est.total > 0 && <HuecoDona est={est} />}
           <Barras clave="estudios" titulo="Estudios más pedidos" sub="Citas del período" icono="microscope" filas={ag.citas.estudios.map((e) => ({ k: e.k, v: e.n }))} dinero={false} privado={privado} />
           <Barras clave="agendan" titulo="Cómo agendan" sub="Citas por canal" icono="calendar-plus" filas={ag.citas.origen.map((o) => ({ k: ORIGEN[o.k] ?? o.k, v: o.n }))} dinero={false} privado={privado} />
         </>}
@@ -103,12 +90,24 @@ function Cuentas({ x, privado }: { x: NonNullable<Extract<NonNullable<DatosDash[
             <Icono n={c.tipo === 'banco' ? 'landmark' : 'wallet'} />
             <span>{c.nombre}{c.cuenta && <small>{c.cuenta}</small>}</span>
             <b>{oculto(privado, moneyCorto(c.saldo))}</b>
-            <i style={{ ['--w' as string]: (Math.abs(c.saldo) / max).toFixed(2) }} aria-hidden="true" />
+            <i className={BARRA_CUENTA} aria-hidden="true"><svg className="block size-full"><rect className="fill-acento" width={`${((Math.abs(c.saldo) / max) * 100).toFixed(0)}%`} height="100%" /></svg></i>
           </li>
         ))}
         <li><span>Total disponible</span><b>{oculto(privado, moneyCorto(total))}</b></li>
       </ul>
-      {x.borradores > 0 && <p className="m-0 flex items-center gap-1.5 text-xs text-muted-foreground [&_svg]:size-3.5 [&_svg]:text-info"><Icono n="notebook" />{x.borradores} asiento(s) en borrador por confirmar en Contabilidad</p>}
+      {x.borradores > 0 && <p className="m-0 flex items-center gap-1.5 text-xs text-muted-foreground [&_svg]:size-3.5 [&_svg]:text-info"><Icono n="notebook" />{x.borradores === 1 ? '1 asiento en borrador' : `${nf(x.borradores)} asientos en borrador`} por confirmar en Contabilidad</p>}
     </Tarjeta>
   );
+}
+
+
+/**
+ * La dona es la única gráfica de Chart.js del panel (~65 KB comprimidos) y queda al final: baja recién cuando su
+ * lugar está por entrar en la pantalla (M4, 24-dic-2026). Mientras, un hueco del mismo alto para que nada salte.
+ */
+const DonaEstados = lazy(() => import('./DonaEstados').then((m) => ({ default: m.DonaEstados })));
+function HuecoDona({ est }: { est: Estados }) {
+  const [ref, visto] = useAlVer<HTMLDivElement>();
+  const hueco = <Tarjeta libre como="article" clase={cn(MINI, 'min-h-72')}><h3><Icono n="chart-pie" />Estado de las citas</h3></Tarjeta>;
+  return <div ref={ref} className="min-w-0">{visto ? <Suspense fallback={hueco}><DonaEstados est={est} /></Suspense> : hueco}</div>;
 }

@@ -91,12 +91,14 @@ export const HOY_CIFRAS =
 export const SUBE = 'text-ok-texto', BAJA = 'text-destructive-texto';
 
 /** Bullet chart de la meta: rangos detrás, la barra del valor y la marca de la meta. */
-export const BALA_PISTA =
-  'relative h-3.5 overflow-hidden rounded-md bg-destructive/16 [&>i]:absolute [&>i]:inset-y-0 [&>i]:left-0 [&>b]:absolute [&>b]:inset-y-1 [&>b]:left-0 [&>b]:rounded-sm [&>b]:bg-foreground [&>em]:absolute [&>em]:inset-y-px [&>em]:-ml-0.5 [&>em]:w-0.75 [&>em]:rounded-xs [&>em]:bg-primary';
+export const BALA_PISTA = 'block h-3.5 w-full overflow-hidden rounded-md bg-destructive/16';
 
 /** Cuentas y saldos: cada cuenta en su línea con su barra, sin cajas dentro de la tarjeta. */
 export const CUENTAS =
-  'm-0 grid list-none p-0 [&>li]:grid [&>li]:grid-cols-cuenta [&>li]:items-center [&>li]:gap-x-2 [&>li]:gap-y-0.5 [&>li]:border-b [&>li]:border-border [&>li]:py-2 [&>li]:text-sm [&_li>svg]:size-4 [&_li>svg]:text-muted-foreground [&_li>span]:grid [&_li>span]:min-w-0 [&_li>span]:wrap-anywhere [&_small]:text-2xs [&_small]:text-muted-foreground [&_b]:whitespace-nowrap [&_b]:tabular-nums [&_i]:col-span-2 [&_i]:col-start-2 [&_i]:h-1 [&_i]:rounded-xs [&_i]:barra-cuenta [&>li:last-child]:grid-cols-contenido-accion [&>li:last-child]:border-b-0 [&>li:last-child]:font-extrabold';
+  'm-0 grid list-none p-0 [&>li]:grid [&>li]:grid-cols-cuenta [&>li]:items-center [&>li]:gap-x-2 [&>li]:gap-y-0.5 [&>li]:border-b [&>li]:border-border [&>li]:py-2 [&>li]:text-sm [&_li>svg]:size-4 [&_li>svg]:text-muted-foreground [&_li>span]:grid [&_li>span]:min-w-0 [&_li>span]:wrap-anywhere [&_small]:text-2xs [&_small]:text-muted-foreground [&_b]:whitespace-nowrap [&_b]:tabular-nums [&>li:last-child]:grid-cols-contenido-accion [&>li:last-child]:border-b-0 [&>li:last-child]:font-extrabold';
+
+/** La barra del saldo de cada cuenta (un SVG dentro: el ancho sale del dato sin estilo en línea). */
+export const BARRA_CUENTA = 'col-span-2 col-start-2 block h-1 w-full overflow-hidden rounded-xs bg-muted';
 
 /** Tus módulos: tarjeta-botón con el enlace ↗ aparte (sin botones anidados). */
 export const MOD =
@@ -147,4 +149,4 @@ export const filaPanel = (si: boolean) =>
 export const NOTA_PANEL = 'block max-w-prose text-xs text-muted-foreground';
 export const PIE_PANEL = 'flex flex-wrap items-center gap-2.5 [&_small]:text-xs [&_small]:text-muted-foreground';
 /** Acciones de cada fila de «Mi panel» (subir, bajar, fijar, mostrar). */
-export const ACC_PANEL = 'inline-flex items-center gap-1 [&_.ck-iconbtn]:size-8';
+export const ACC_PANEL = 'inline-flex items-center gap-2 [&_.ck-iconbtn]:size-8 pointer-coarse:[&_.ck-iconbtn]:size-12';

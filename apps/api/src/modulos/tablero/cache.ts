@@ -40,7 +40,7 @@ export async function bloque<T>(fn: () => Promise<T>, topeMs = 8000): Promise<Bl
     const d = await Promise.race([fn(), tope]);
     return { ok: true, d, ms: Math.round(performance.now() - t0) };
   } catch (e) {
-    const msg = e instanceof Error && e.message === 'tardó demasiado' ? 'Tardó demasiado en responder.' : 'No se pudo calcular.';
+    const msg = e instanceof Error && e.message === 'tardó demasiado' ? 'El servidor tardó en responder. Espera un momento y toca «Reintentar».' : 'No se pudo calcular este bloque. Toca «Reintentar».';
     if (!(e instanceof Error && e.message === 'tardó demasiado')) console.error('[dashboard] bloque', e);
     return { ok: false, error: msg, ms: Math.round(performance.now() - t0) };
   } finally {

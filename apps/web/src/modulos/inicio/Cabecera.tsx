@@ -1,7 +1,7 @@
-import { useState, type MouseEvent } from 'react';
+import { lazy, Suspense, type MouseEvent } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { PERFILES_DASH, RANGOS_REP, type DatosDash, type PerfilDash, type RangoRep } from '@ecovita/shared';
-import { abrirMenu, Boton, BotonIcono, Icono, IndicadorVivo, PestanasGoo, Campo, CabeceraPagina } from '@/kit';
+import { abrirMenu, Boton, BotonIcono, Icono, IndicadorVivo, PestanasGoo, CabeceraPagina } from '@/kit';
 import { useAuth } from '@/auth/AuthContext';
 import { cn } from '@/lib/utils';
 import { useHace } from '@/components/ecognia/Actualizado';
@@ -10,11 +10,13 @@ import type { FiltroPanel } from './usePanel';
 import { CAB, CAB_FILA, META, PERFIL, VER_COMO, VER_COMO_ETQ } from './clases';
 
 /**
- * Capa «Ahora» (plan §1): cabecera fija con saludo, fecha, perfil y período (dashboard.php › dash-hero).
+ * Capa «Ahora» (plan §1): cabecera fija con saludo, fecha, perfil y período.
  * El período usa PestanasGoo para los 5 rangos principales y un botón aparte, «Más períodos», abre mes anterior,
  * trimestre y personalizado. «Ver como» solo con su
  * permiso: cambia el orden y el foco, nunca los datos.
  */
+// El período personalizado usa el calendario del kit: baja solo si se elige (M4, 24-dic-2026)
+const RangoPersonalizado = lazy(() => import('./RangoPersonalizado').then((m) => ({ default: m.RangoPersonalizado })));
 const PRINCIPALES: RangoRep[] = ['hoy', '7d', '30d', 'mes', 'anio'];
 const DIAS = ['domingo', 'lunes', 'martes', 'miércoles', 'jueves', 'viernes', 'sábado'];
 const MESES = ['enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio', 'julio', 'agosto', 'septiembre', 'octubre', 'noviembre', 'diciembre'];
@@ -25,7 +27,6 @@ export function Cabecera({ d, f, setF, privado, onPrivado, auto, onAuto, actuali
 }) {
   const { usuario, puede } = useAuth();
   const ir = useNavigate();
-  const [desde, setDesde] = useState(f.desde), [hasta, setHasta] = useState(f.hasta);
   const ahora = new Date(), h = ahora.getHours();
   const saludo = h < 12 ? 'Buenos días' : h < 19 ? 'Buenas tardes' : 'Buenas noches';
   const nombre = (usuario?.nombreCompleto ?? '').trim().split(/\s+/)[0] || 'de nuevo';
@@ -79,11 +80,7 @@ export function Cabecera({ d, f, setF, privado, onPrivado, auto, onAuto, actuali
           <Boton variante={activa === 'mas' ? 'soft' : 'ghost'} icono="chevron-down" aria-haspopup="menu" onClick={masRangos}>{activa === 'mas' ? etqRango(f.rango) : 'Más períodos'}</Boton>
         </div>
         {f.rango === 'custom' && (
-          <form className="flex flex-wrap items-end gap-2 print:hidden" onSubmit={(e) => { e.preventDefault(); if (desde && hasta) setF({ ...f, desde, hasta }); }}>
-            <Campo etiqueta="Desde" type="date" value={desde} onChange={(e) => setDesde(e.target.value)} required />
-            <Campo etiqueta="Hasta" type="date" value={hasta} onChange={(e) => setHasta(e.target.value)} required />
-            <Boton variante="primary" type="submit">Aplicar</Boton>
-          </form>
+          <Suspense fallback={null}><RangoPersonalizado f={f} setF={setF} /></Suspense>
         )}
       </div>
       {d?.perfil.ver_como && (

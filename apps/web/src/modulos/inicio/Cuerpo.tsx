@@ -8,7 +8,7 @@ import { oculto } from './usePanel';
 import { BAJA, BALA_PISTA, CITA, CITA_T, estadoCita, HOY_CIFRAS, PRINCIPAL, PULSO, SUBE, TARJETA, TARJETA_CAB, TARJETA_ICO, TARJETA_TIT, VACIO } from './clases';
 
 /**
- * Capa «Cómo vamos» (plan §1; dashboard.js › renderPulso, renderPrincipal, renderHoy y renderCalor del PHP).
+ * Capa «Cómo vamos» (plan §1).
  * Sin «Ver gráficos» solo se ven los KPIs (plan §3). Las gráficas de barras y de calor llevan 2D · 3D y burbuja (§1i).
  */
 const valor = (k: KpiRep, privado: boolean) => k.fmt === 'money' ? oculto(privado, moneyCorto(k.v)) : k.fmt === 'pct' ? `${nf(k.v, 1)} %` : nf(k.v);
@@ -21,7 +21,7 @@ export function Pulso({ d, privado }: { d: DatosDash; privado: boolean }) {
   const ir = useNavigate();
   const K = d.kpis, fi = d.finanzas?.ok ? d.finanzas.d : null, ag = d.agenda?.ok ? d.agenda.d : null;
   const dinero = '/reportes', $ = (v: number) => oculto(privado, moneyCorto(v));
-  // Asistencia como el PHP: completadas / (completadas + no asistió); su variación en puntos (352)
+  // Asistencia: completadas / (completadas + no asistió); su variación en puntos (352)
   const asis = (e?: { completada: number; no_show: number }) => (e && e.completada + e.no_show > 0 ? Math.round((e.completada / (e.completada + e.no_show)) * 1000) / 10 : null);
   const aV = asis(ag?.citas.estados), aP = asis(ag?.citas.estados_prev);
   const web = ag?.citas.origen.find((o) => o.k === 'web')?.n ?? 0, cobros = fi?.metodos.reduce((x, m) => x + m.n, 0) ?? 0;
@@ -32,7 +32,7 @@ export function Pulso({ d, privado }: { d: DatosDash; privado: boolean }) {
     aV !== null ? { t: 'Asistencia', k: { v: aV, prev: aP, delta: aP === null ? null : Math.round((aV - aP) * 10) / 10, serie: K.asistencia?.serie ?? null, fmt: 'pct', inv: false },
       i: 'badge-check', url: '/agenda', pts: true, sub: ag ? `Inasistencia ${nf(ag.inasistencia.v, 1)} %` : undefined } : null,
   ];
-  // Relleno si faltan: Disponible → Ticket → el primer KPI de un módulo (dashboard.js › renderPulso)
+  // Relleno si faltan: Disponible → Ticket → el primer KPI de un módulo
   const relleno: (ItemPulso | null)[] = [
     fi?.disponible ? { t: 'Disponible', k: { v: fi.disponible.total, prev: null, delta: null, serie: null, fmt: 'money', inv: false }, i: 'landmark', url: '/contabilidad',
       sub: `Cajas ${$(fi.disponible.cajas)} · bancos ${$(fi.disponible.bancos)}` } : null,
@@ -79,15 +79,15 @@ function Hoy({ a, d, privado, onMios }: { a: AgendaDash; d: DatosDash; privado: 
         <div className={TARJETA_TIT}><h3>{d.mios.activo ? 'Mi día' : 'Hoy'}</h3><p>{d.mios.activo ? 'Tus citas' : 'Próximas citas'} · toca una para abrirla</p></div>
         {d.mios.disponible && <Alternar etiqueta="De quién son las citas" valor={d.mios.activo ? 'mias' : 'todas'} onCambiar={(v) => onMios(v === 'mias')}
           opciones={[{ valor: 'mias', etiqueta: 'Mías' }, { valor: 'todas', etiqueta: 'Todas' }]} />}
-        {puede('puede_ver_citas') && <Boton variante="ghost" tamano="sm" icono="arrow-right" onClick={() => ir('/agenda')}>Agenda</Boton>}
+        {puede('puede_ver_citas') && <Boton variante="ghost" tamano="sm" icono="arrow-right" onClick={() => ir('/agenda')}>Abrir la agenda</Boton>}
       </header>
       <div className={HOY_CIFRAS}>
         <div><b>{nf(a.hoy.total)}</b><span>citas hoy</span></div>
         <div><b>{nf(a.hoy.por_atender)}</b><span>por atender</span></div>
         {fi && <div><b>{oculto(privado, moneyCorto(fi.hoy.v))}</b><span>cobrado hoy{fi.hoy.delta !== null && !privado &&
-          <em className={fi.hoy.delta >= 0 ? SUBE : BAJA}> {fi.hoy.delta >= 0 ? '+' : ''}{nf(fi.hoy.delta, 1)} % vs. ayer</em>}</span></div>}
+          <em className={fi.hoy.delta >= 0 ? SUBE : BAJA}> {fi.hoy.delta >= 0 ? '+' : ''}{nf(fi.hoy.delta, 1)} % frente a ayer</em>}</span></div>}
       </div>
-      {fi && fi.proyectado.n > 0 && <p className="m-0 flex items-center gap-1.5 text-xs text-muted-foreground [&_svg]:size-3.5 [&_svg]:flex-none"><Icono n="calendar-clock" />Próximos 30 días: {nf(fi.proyectado.n)} citas agendadas por {oculto(privado, moneyCorto(fi.proyectado.t))}</p>}
+      {fi && fi.proyectado.n > 0 && <p className="m-0 flex items-center gap-1.5 text-xs text-muted-foreground [&_svg]:size-3.5 [&_svg]:flex-none"><Icono n="calendar-clock" />Próximos 30 días: {fi.proyectado.n === 1 ? '1 cita agendada' : `${nf(fi.proyectado.n)} citas agendadas`} por {oculto(privado, moneyCorto(fi.proyectado.t))}</p>}
       {a.proximas.length ? (
         <ol className="m-0 grid list-none gap-1 p-0">
           {a.proximas.map((c) => {
@@ -113,7 +113,7 @@ function Hoy({ a, d, privado, onMios }: { a: AgendaDash; d: DatosDash; privado: 
                 <button type="button" className={CITA} onClick={() => ir(`/agenda?cita=${r.id}`)}>
                   <b>{new Date(r.fecha).toLocaleTimeString('es-DO', { hour: 'numeric', minute: '2-digit' })}</b>
                   <span className={CITA_T}><strong>{oculto(privado, r.paciente, 'nombre')}</strong><small>{r.motivo}</small></span>
-                  <span className={estadoCita(r.nivel === 'alto' ? 'alto' : 'pendiente')}>{r.nivel === 'alto' ? 'Alto' : 'Medio'}</span>
+                  <span className={estadoCita(r.nivel === 'alto' ? 'alto' : 'pendiente')}>{r.nivel === 'alto' ? 'Riesgo alto' : 'Riesgo medio'}</span>
                 </button>
               </li>
             ))}
@@ -137,11 +137,12 @@ function Bala({ titulo, valor, meta, max, unidad, menosEsMejor, privado = false 
   return (
     <TarjetaCifra grande c={{ icono: 'target', etiqueta: titulo, valor: fmtv(valor),
       cambio: { texto: ok ? 'Meta cumplida' : menosEsMejor ? `${nf(dif, 1)} pts sobre la meta` : `Faltan ${fmtv(dif)}`, tono: ok ? 'sube' : 'baja' } }}>
-      <div className={BALA_PISTA} role="img" aria-label={`${titulo}: ${fmtv(valor)}; meta ${fmtv(meta)}`}>
-        <i className={menosEsMejor ? 'bg-ok/22' : 'bg-aviso/22'} style={{ width: pct(meta) }} />
-        <b style={{ width: pct(valor) }} />
-        <em style={{ left: pct(meta) }} />
-      </div>
+      {/* SVG: los anchos salen del dato sin estilo en línea; en px, 14 de alto como la pista de antes. */}
+      <svg className={BALA_PISTA} role="img" aria-label={`${titulo}: ${fmtv(valor)}; meta ${fmtv(meta)}`}>
+        <rect className={menosEsMejor ? 'fill-ok/22' : 'fill-aviso/22'} width={pct(meta)} height="100%" />
+        <rect className="fill-foreground" y="4" width={pct(valor)} height="6" rx="2" />
+        <svg x={pct(meta)} overflow="visible"><rect className="fill-primary" x="-2" y="1" width="3" height="12" rx="1" /></svg>
+      </svg>
       <small className="flex justify-between text-2xs text-muted-foreground"><span>0</span><span>Meta {fmtv(meta)}</span></small>
     </TarjetaCifra>
   );

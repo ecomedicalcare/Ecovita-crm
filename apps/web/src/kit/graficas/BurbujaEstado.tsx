@@ -20,7 +20,8 @@ export interface DatosBurbuja {
   pico?: boolean | string;
   nota?: string;
   anotacion?: string;
-  desglose?: { n: string; v: number }[];
+  /** `t`: el valor ya escrito (moneda es-DO, o oculto en modo privado); sin él se muestra `v`. */
+  desglose?: { n: string; v: number; t?: string }[];
   personas?: string[];
   accion?: { texto: string; onClick: () => void };
 }
@@ -121,7 +122,7 @@ export function BurbujaEstado({ d, x, y, onCerrar }: { d: DatosBurbuja; x: numbe
       {!!desglose.length && (
         <ul className="ck-burb__des">
           {desglose.map((r) => (
-            <li key={r.n}><span>{r.n}</span><i style={{ ['--w' as string]: (r.v / max).toFixed(2) }} aria-hidden="true" /><b>{r.v}</b></li>
+            <li key={r.n}><span>{r.n}</span><i style={{ ['--w' as string]: (r.v / max).toFixed(2) }} aria-hidden="true" /><b>{r.t ?? r.v}</b></li>
           ))}
         </ul>
       )}
