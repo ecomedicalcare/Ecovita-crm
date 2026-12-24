@@ -326,3 +326,30 @@ Contactos y Contabilidad (`body * { visibility: hidden }`), que ahora se limitan
 El zafacón flotante tapaba la franja libre de la rejilla. En pantallas de menos de 64rem o táctiles solo aparece mientras
 se arrastra una cita (y espera la animación de caída al soltar); las citas borradas hoy se abren desde «⋯ › Borradas hoy»
 en una ventana del kit. En escritorio queda igual.
+
+## Parte B · M0 · Línea base de Agenda y Tareas (24-dic-2026, `docs/plan-ui-por-modulo.md`)
+
+Agenda y Tareas pasan juntas por las fases M0 a M7 (orden del plan, después de Nómina e Inicio). Medido en local con datos
+ficticios (`tools/auditoria/levantar.sh`, 18 citas de muestra, superadmin):
+
+| Medida | Agenda | Tareas |
+|---|---|---|
+| Clases `ck-*` escritas en los TSX | 104 (botones `ck-btn` en enlaces, `ck-tag`, `ck-hint`, filtros `ck-label`/`ck-select`, cabecera `ck-page`/`ck-header`) | 40 (formulario `ck-field`/`ck-input`/`ck-select`, cabecera) |
+| Hojas CSS propias | 0 | 587 líneas: `kit/estilos/ecovita/tareas*.css` (236), `modulos/tareas/semana/*.css` (347), `kit/estilos/modulos/tareas.css` (4) |
+| `style={{}}` | 42 (13 en `vistas/Rejilla.tsx`: posición de los bloques en la rejilla) | 6 |
+| `auditar-kit` | 100 % | 80 % ✗ (pestañas propias en `Bandeja.tsx`) |
+| Capturas 390 y 1440, claro y oscuro, normal · vacío · error | sin página más ancha; saltos 0–0,04 (Agenda 390 claro) | sin página más ancha; saltos ≤ 0,016 |
+| axe | contraste: 8–12 nodos | contraste: 15 nodos; región con scroll sin foco (390) |
+| Estado «error» (la API responde 500) | se queda en el esqueleto, sin «Reintentar» | igual |
+| `medir.cjs` (perfil modesto, mediana de 3) | esqueleto 3 684 ms · título 3 815 · listo 5 991 · **905 KB (2.ª 1 125)** · cambio 917 ms · saltos 0,009 · 28 fps · largas 328 ms | esqueleto 2 426 · título 2 518 · listo 2 646 · 462 KB (2.ª 33) · cambio 653 ms · saltos 0 · 25 fps · largas 239 ms |
+
+Frente a la línea base del 8-dic, Agenda tarda 497 ms más en mostrar el título y pesa 262 KB más. Capturas de antes en
+`/mnt/project-files/agenda-m0/`.
+
+Lo que entra en las fases siguientes:
+1. **M1.** Cero `ck-*` escritos en los dos módulos; la hoja vieja de Tareas a Tailwind y borrada; `Bandeja` con la pieza
+   de pestañas del kit; los `style={{}}` que no son una posición calculada pasan a clases.
+2. **M4.** Agenda es la pantalla más pesada medida hasta ahora: revisar por qué la segunda visita vuelve a bajar 1,1 MB y
+   qué se puede cargar después de pintar. En los dos módulos, el estado de error tiene que salir del esqueleto con
+   «Reintentar».
+3. **M6.** Contraste de los textos pequeños (axe) y la región con scroll de Tareas en el celular.
