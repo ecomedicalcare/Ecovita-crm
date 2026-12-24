@@ -7,8 +7,8 @@ import { oculto } from './usePanel';
 import { LECTURA, LECTURA_FILA, VACIO } from './clases';
 
 /**
- * Gráficas del panel con el menú ⋯ de cada una (dashboard.js › menuGrafica del PHP): Barras / Líneas (solo en 2D),
- * Ver como tabla, Ampliar y Descargar imagen. La principal alterna Citas · Dinero (el «Flujo de efectivo» del PHP:
+ * Gráficas del panel con el menú ⋯ de cada una: Barras / Líneas (solo en 2D),
+ * Ver como tabla, Ampliar y Descargar imagen. La principal alterna Citas · Dinero («Flujo de efectivo»:
  * ingresos frente a egresos) cuando el usuario ve los dos bloques; el perfil Finanzas arranca en Dinero.
  */
 type Hijo = (vista: Vista, giro: boolean, op: { linea: boolean; tabla: boolean }) => ReactNode;
@@ -18,11 +18,13 @@ export function GraficaPanel({ clave, titulo, sub, icono, conLinea, extra, child
 }) {
   const [linea, setLinea] = useState(false), [tabla, setTabla] = useState(false), [grande, setGrande] = useState(false);
   const caja = useRef<HTMLDivElement>(null);
+  const svgDe = () => caja.current?.querySelector<SVGSVGElement>('svg.ck-graf__svg') ?? null;
   const menu = (e: MouseEvent<HTMLElement>) => abrirMenu(e.currentTarget, [
     conLinea && { txt: linea ? 'Ver en barras' : 'Ver en líneas', ico: linea ? 'chart-column' : 'activity', fn: () => setLinea((l) => !l) },
     conLinea && { txt: tabla ? 'Ver la gráfica' : 'Ver como tabla', ico: tabla ? 'chart-column' : 'list', fn: () => setTabla((t) => !t) },
     { txt: 'Ampliar', ico: 'maximize', fn: () => setGrande(true) },
-    { txt: 'Descargar imagen', ico: 'download', fn: () => { const s = caja.current?.querySelector<SVGSVGElement>('svg.ck-graf__svg'); if (s) void descargarImagen(s, titulo.toLowerCase().replace(/\s+/g, '-')); } },
+    // Solo si la vista de ahora es un SVG (las barras horizontales y el calor en 2D no lo son: GRA-002)
+    !!svgDe() && { txt: 'Descargar imagen', ico: 'download', fn: () => { const s = svgDe(); if (s) void descargarImagen(s, titulo.toLowerCase().replace(/\s+/g, '-')); } },
   ]);
   const acciones = <>{extra}<BotonIcono icono="ellipsis" etiqueta={`Más opciones de «${titulo}»`} onClick={menu} /></>;
   return (
@@ -75,7 +77,7 @@ export function GraficaPrincipal({ d, uid, privado }: { d: DatosDash; uid: numbe
   );
 }
 
-/** Flujo de efectivo (dashboard.js › renderPrincipal): ingresos y egresos por período, totales y, a pedido, el neto acumulado. */
+/** Flujo de efectivo: ingresos y egresos por período, totales y, a pedido, el neto acumulado. */
 function FlujoEfectivo({ d, fi, vista, giro, privado }: { d: DatosDash; fi: FinanzasDash; vista: Vista; giro: boolean; privado: boolean }) {
   const [acum, setAcum] = useState(false);
   const suma = (xs: number[]) => xs.reduce((a, b) => a + b, 0), $ = (v: number) => oculto(privado, moneyCorto(v));
@@ -93,18 +95,20 @@ function FlujoEfectivo({ d, fi, vista, giro, privado }: { d: DatosDash; fi: Fina
       <BarrasSeries vista={vista} giro={giro} etiqueta="Flujo de efectivo" etiquetas={d.keys.map((k) => etq(k, d.rango.agrupar))}
         series={[{ nombre: 'Ingresos', valores: fi.serie.ingresos, color: 'var(--ck-ok)' }, { nombre: 'Egresos', valores: fi.serie.gastos, color: 'var(--ck-danger)' },
           ...(acum ? [{ nombre: 'Neto acumulado', valores: acumulado, tipo: 'linea' as const, color: 'var(--ck-acc)' }] : [])]}
-        formato={(v) => $(v)} etiquetaPico="Período con más ingresos" />
+        formato={(v) => $(v)} formatoEje={privado ? ejePrivado : undefined} etiquetaPico="Período con más ingresos" />
     </Apilado>
   );
 }
 
 const HORA = horaCorta;
+/** En modo privado los montos del eje también se ocultan (GRA-001). */
+export const ejePrivado = () => '••••';
 const DIAS_L = ['Lun', 'Mar', 'Mié', 'Jue', 'Vie', 'Sáb', 'Dom'], DIAS_N = ['lunes', 'martes', 'miércoles', 'jueves', 'viernes', 'sábado', 'domingo'];
 
 export function GraficaCalor({ d, uid }: { d: DatosDash; uid: number }) {
   const ir = useNavigate();
   if (!d.agenda?.ok) return null;
-  // Como dashboard.js › renderCalor: al menos de 8 a. m. a 5 p. m., aunque haya pocos datos
+  // Al menos de 8 a. m. a 5 p. m., aunque haya pocos datos
   const { m, hmin: h0, hmax: h1 } = d.agenda.d.citas.heat, hmin = Math.min(h0, 8), hmax = Math.max(h1, 17);
   const horas = Array.from({ length: hmax - hmin + 1 }, (_, i) => hmin + i);
   // Cuántos lunes, martes… tiene el período completo (fila 0 = lunes); el mapa incluye las citas ya agendadas
@@ -118,7 +122,7 @@ export function GraficaCalor({ d, uid }: { d: DatosDash; uid: number }) {
             filas={DIAS_L} columnas={horas.map(HORA)} ejeColumnas={horas.map(horaCorta)}
             valores={m.map((fila) => horas.map((h) => fila[h] ?? 0))}
             detalle={(f, c) => {
-              // Como el PHP: promedio por cada lunes, martes… del período y el total de ese día de la semana
+              // Promedio por cada lunes, martes… del período y el total de ese día de la semana
               const n = veces[f] || 1, v = m[f]?.[horas[c]!] ?? 0, tot = (m[f] ?? []).reduce((a, x) => a + (x ?? 0), 0);
               return { comparacion: `${nf(v / n, 1)} por ${DIAS_N[f]} en promedio (${n} ${DIAS_N[f]}${n === 1 ? '' : 's'} en el período)`,
                 nota: `Todo el ${DIAS_N[f]}: ${nf(tot)} citas`, accion: { texto: 'Abrir la agenda', onClick: () => ir('/agenda') } };
@@ -130,7 +134,7 @@ export function GraficaCalor({ d, uid }: { d: DatosDash; uid: number }) {
   );
 }
 
-/** Lectura rápida del mapa de calor (dashboard.js › renderCalor): día más ocupado, hora pico, la más tranquila y mañana/tarde. */
+/** Lectura rápida del mapa de calor: día más ocupado, hora pico, la más tranquila y mañana/tarde. */
 function Lectura({ m, rangoHoy }: { m: number[][]; rangoHoy: boolean }) {
   const porDia = m.map((f) => f.reduce((s, x) => s + x, 0)), total = porDia.reduce((s, x) => s + x, 0);
   if (!total) return null;

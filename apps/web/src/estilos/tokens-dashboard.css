@@ -1,6 +1,5 @@
 /*
  * Utilidades del Dashboard (modulos/inicio/clases*.ts; plan CSS propio, fase C, ronda C-dsh2).
- * --w: parte de la barra de una cuenta (0 a 1).
  */
 /* Tarjetas que se acomodan solas: tantas columnas como quepan, nunca más anchas que la pantalla. */
 @utility grid-cols-pulso {
@@ -57,9 +56,6 @@
   grid-template-columns: 1.2rem minmax(0, 1fr) auto auto;
 }
 /* Barra de la cuenta: el acento hasta su parte, el resto suave. */
-@utility barra-cuenta {
-  background: linear-gradient(90deg, var(--ck-acc) calc(var(--w) * 100%), var(--color-muted) 0);
-}
 /* En el celular la píldora del estado baja bajo el nombre (la fila de la cita queda en 2 columnas). */
 @utility pildora-cita {
   @media (width < 26.25rem) {

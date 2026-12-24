@@ -10,8 +10,8 @@ import { COLA, FRASE, FRASE_ICO, SEC_T, urgente } from './clases';
  * Capa «Ahora» (plan §1 y §6b-C):
  * - la frase de estado sigue «¿Qué cambió? → ¿Por qué? → ¿Qué hago?» y sale de reglas fijas (Eco IA la redactará después
  *   con los mismos permisos); siempre trae una acción;
- * - la cola de lo urgente son las alertas del PHP, cada una abre el lugar exacto;
- * - los accesos rápidos del perfil, solo los que el usuario puede abrir (dashAccesos del PHP; con menos de 2, no salen).
+ * - la cola de lo urgente: cada alerta abre el lugar exacto;
+ * - los accesos rápidos del perfil, solo los que el usuario puede abrir (con menos de 2, no salen).
  */
 export function fraseEstado(d: DatosDash, privado: boolean): { cambio: string; porque: string; accion: string; url: string } | null {
   const ag = d.agenda?.ok ? d.agenda.d : null, fi = d.finanzas?.ok ? d.finanzas.d : null;

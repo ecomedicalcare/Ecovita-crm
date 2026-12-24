@@ -3,13 +3,13 @@ import { useNavigate } from 'react-router-dom';
 import type { DatosDash, KpiModulo, ModuloDash } from '@ecovita/shared';
 import { Boton, BotonIcono, Icono, Modal, moneyCorto, nf, Tarjeta, Apilado } from '@/kit';
 import { BarrasSeries, TarjetaGrafica } from '@/kit/graficas';
-import { etq } from './Graficas';
+import { ejePrivado, etq } from './Graficas';
 import { FalloBloque } from './Estados';
 import { oculto } from './usePanel';
 import { BAJA, MOD, MOD_CAB, MOD_KPIS, MOD_RESTO, MOD_V, SEC_T, SUBE } from './clases';
 
 /**
- * «Tus módulos» (dashboard.js › renderModulos): cuadrícula (fila deslizable en el celular), primero los fijados. Cada
+ * «Tus módulos»: cuadrícula (fila deslizable en el celular), primero los fijados. Cada
  * tarjeta lleva su KPI principal, la mini tendencia del período y un enlace directo al módulo; tocarla abre el detalle
  * con todos sus KPIs, la tendencia (2D · 3D) y su distribución. Explorar está en Explorar.tsx.
  */
@@ -69,7 +69,7 @@ function Detalle({ m, d, privado }: { m: ModuloDash; d: DatosDash; privado: bool
       {m.serie && m.serie.some((v) => v > 0) && (
         <TarjetaGrafica clave={`dash:mod:${m.id}:t`} icono="chart-column" titulo="Tendencia" sub={d.rango.etiqueta}>
           {(vista, giro) => <BarrasSeries vista={vista} giro={giro} etiqueta={`Tendencia de ${m.titulo}`} etiquetas={d.keys.map((k) => etq(k, d.rango.agrupar))}
-            series={[{ nombre: m.titulo, valores: m.serie! }]} />}
+            series={[{ nombre: m.titulo, valores: m.serie! }]} {...(privado && m.kpis[0]?.fmt === 'money' ? { formato: () => 'RD$ ••••', formatoEje: ejePrivado } : {})} />}
         </TarjetaGrafica>
       )}
       {dists.map(([t, filas], i) => (

@@ -14,7 +14,7 @@ export const ReintentarCtx = createContext<(() => void) | null>(null);
  * Estados del panel (auditoría final: nada de carga infinita ni saltos):
  * - Esqueleto con la misma forma que el contenido (cabecera, frase, 4 KPIs, gráfica + Hoy).
  * - FalloBloque: solo el bloque que falló, con «Reintentar»; los demás se ven.
- * - SinInformacion: el usuario no tiene permiso para ningún bloque (aviso del PHP).
+ * - SinInformacion: el usuario no tiene permiso para ningún bloque.
  */
 export function Esqueleto() {
   return (

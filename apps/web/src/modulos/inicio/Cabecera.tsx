@@ -10,7 +10,7 @@ import type { FiltroPanel } from './usePanel';
 import { CAB, CAB_FILA, META, PERFIL, VER_COMO, VER_COMO_ETQ } from './clases';
 
 /**
- * Capa «Ahora» (plan §1): cabecera fija con saludo, fecha, perfil y período (dashboard.php › dash-hero).
+ * Capa «Ahora» (plan §1): cabecera fija con saludo, fecha, perfil y período.
  * El período usa PestanasGoo para los 5 rangos principales y un botón aparte, «Más períodos», abre mes anterior,
  * trimestre y personalizado. «Ver como» solo con su
  * permiso: cambia el orden y el foco, nunca los datos.
