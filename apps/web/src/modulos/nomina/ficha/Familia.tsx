@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { PARENTESCOS_NOM, TIPOS_FORMACION, dependienteSchema, formacionSchema, nombreDe, type FichaEmpleado } from '@ecovita/shared';
-import { Apilado, Boton, BotonIcono, Campo, CampoControl, confirmar, Icono, toast, Seleccion } from '@/kit';
+import { Apilado, Boton, BotonIcono, Campo, CampoControl, confirmar, Icono, toast, Seleccion, useErrores } from '@/kit';
 import { Casilla } from '@/components/ecognia/Chips';
 import { guardarDependiente, guardarFormacion, quitarFila } from '../api';
 import { APOYO, CAMPOS, TITULO } from '../clases';
@@ -31,23 +31,23 @@ async function quitar(tipo: 'dependiente' | 'formacion', id: number, nombre: str
 export function Familia({ f, editar }: { f: FichaEmpleado; editar: boolean }) {
   const [dep, setDep] = useState<(typeof DEP0 & { id?: number }) | null>(null);
   const [form, setForm] = useState<(typeof FOR0 & { id?: number }) | null>(null);
-  const [err, setErr] = useState('');
+  const er = useErrores();
   const e = f.datos.id;
   // hon-4c2b (ESP-hon4c2-006): un formulario a la vez, para que haya una sola acción principal
-  const abrirDep = (d: typeof DEP0 & { id?: number }) => { setForm(null); setErr(''); setDep(d); };
-  const abrirFor = (x: typeof FOR0 & { id?: number }) => { setDep(null); setErr(''); setForm(x); };
+  const abrirDep = (d: typeof DEP0 & { id?: number }) => { setForm(null); er.limpiar(); setDep(d); };
+  const abrirFor = (x: typeof FOR0 & { id?: number }) => { setDep(null); er.limpiar(); setForm(x); };
   const editarDep = (d: Dep) => abrirDep({ ...d, nacimiento: d.nacimiento ?? '' });
   const editarFor = (x: For) => abrirFor({ ...x, fecha: x.fecha ?? '', vence: x.vence ?? '' });
   // hon-4c2b (BTN-hon4c2-005): se valida con el esquema de shared antes de enviar y el aviso sale junto al formulario
   const enviarDep = () => {
-    const r = dependienteSchema.safeParse({ ...dep, empleado_id: e });
-    if (!r.success) return setErr(r.error.issues[0]!.message);
-    void hacer(guardarDependiente(r.data), () => setDep(null));
+    const d = er.validar(dependienteSchema.safeParse({ ...dep, empleado_id: e }));
+    if (!d) return;
+    void hacer(guardarDependiente(d), () => setDep(null));
   };
   const enviarFor = () => {
-    const r = formacionSchema.safeParse({ ...form, empleado_id: e });
-    if (!r.success) return setErr(r.error.issues[0]!.message);
-    void hacer(guardarFormacion(r.data), () => setForm(null));
+    const d = er.validar(formacionSchema.safeParse({ ...form, empleado_id: e }));
+    if (!d) return;
+    void hacer(guardarFormacion(d), () => setForm(null));
   };
   const hoy = new Date().toLocaleDateString('en-CA');
   return (
@@ -57,15 +57,15 @@ export function Familia({ f, editar }: { f: FichaEmpleado; editar: boolean }) {
           {editar && !dep && <Boton tamano="sm" icono="plus" onClick={() => abrirDep(DEP0)}>Agregar dependiente</Boton>}</div>
         {dep && <Apilado como="form" noValidate onSubmit={(x) => { x.preventDefault(); enviarDep(); }}>
           <div className={CAMPOS}>
-            <CampoControl etiqueta="Nombre completo *"><Campo maxLength={120} value={dep.nombre} aria-invalid={!!err || undefined}
-              onChange={(x) => { setErr(''); setDep({ ...dep, nombre: x.target.value }); }} /></CampoControl>
+            <CampoControl etiqueta="Nombre completo *" {...er.para('nombre')}><Campo maxLength={120} value={dep.nombre}
+              onChange={(x) => { setDep({ ...dep, nombre: x.target.value }); }} /></CampoControl>
             <CampoControl etiqueta="Parentesco"><Seleccion valor={dep.parentesco} onCambiar={(v) => setDep({ ...dep, parentesco: v })} opciones={[...PARENTESCOS_NOM.map(([k, n]) => ({ valor: String(k), etiqueta: n }))]} /></CampoControl>
             <CampoControl etiqueta="Fecha de nacimiento"><Campo type="date" value={dep.nacimiento} onChange={(x) => setDep({ ...dep, nacimiento: x.target.value })} /></CampoControl>
             <CampoControl etiqueta="Cédula o acta"><Campo maxLength={30} value={dep.documento} onChange={(x) => setDep({ ...dep, documento: x.target.value })} /></CampoControl>
           </div>
           <Casilla checked={dep.adicional_sfs} onCheckedChange={(v) => setDep({ ...dep, adicional_sfs: v === true })} etiqueta="Dependiente adicional del SFS"
             ayuda="Su costo se descuenta al empleado en la nómina." />
-          {err && <Aviso tono="peligro">{err}</Aviso>}
+          {er.general(['nombre', 'descripcion']) && <Aviso tono="peligro">{er.general(['nombre', 'descripcion'])}</Aviso>}
           <div className="flex flex-wrap gap-2"><Boton type="submit" variante="primary" tamano="sm" icono="save">Guardar</Boton>
             <Boton tamano="sm" onClick={() => setDep(null)}>Cancelar</Boton></div>
         </Apilado>}
@@ -82,14 +82,14 @@ export function Familia({ f, editar }: { f: FichaEmpleado; editar: boolean }) {
         {form && <Apilado como="form" noValidate onSubmit={(x) => { x.preventDefault(); enviarFor(); }}>
           <div className={CAMPOS}>
             <CampoControl etiqueta="Tipo"><Seleccion valor={form.tipo} onCambiar={(v) => setForm({ ...form, tipo: v })} opciones={[...TIPOS_FORMACION.map(([k, n]) => ({ valor: String(k), etiqueta: n }))]} /></CampoControl>
-            <CampoControl etiqueta="Descripción *"><Campo maxLength={200} placeholder="Licenciatura en Enfermería, BLS…" value={form.descripcion}
-              aria-invalid={!!err || undefined} onChange={(x) => { setErr(''); setForm({ ...form, descripcion: x.target.value }); }} /></CampoControl>
+            <CampoControl etiqueta="Descripción *" {...er.para('descripcion')}><Campo maxLength={200} placeholder="Licenciatura en Enfermería, BLS…" value={form.descripcion}
+              onChange={(x) => { setForm({ ...form, descripcion: x.target.value }); }} /></CampoControl>
             <CampoControl etiqueta="Institución"><Campo maxLength={150} value={form.institucion} onChange={(x) => setForm({ ...form, institucion: x.target.value })} /></CampoControl>
             <CampoControl etiqueta="Número"><Campo maxLength={60} value={form.numero} onChange={(x) => setForm({ ...form, numero: x.target.value })} /></CampoControl>
             <CampoControl etiqueta="Fecha"><Campo type="date" value={form.fecha} onChange={(x) => setForm({ ...form, fecha: x.target.value })} /></CampoControl>
             <CampoControl etiqueta="Vence"><Campo type="date" value={form.vence} onChange={(x) => setForm({ ...form, vence: x.target.value })} /></CampoControl>
           </div>
-          {err && <Aviso tono="peligro">{err}</Aviso>}
+          {er.general(['nombre', 'descripcion']) && <Aviso tono="peligro">{er.general(['nombre', 'descripcion'])}</Aviso>}
           <div className="flex flex-wrap gap-2"><Boton type="submit" variante="primary" tamano="sm" icono="save">Guardar</Boton>
             <Boton tamano="sm" onClick={() => setForm(null)}>Cancelar</Boton></div>
         </Apilado>}

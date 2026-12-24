@@ -67,6 +67,8 @@ export function Boton({
       aria-busy={ocupado || undefined}
       aria-pressed={presionado ?? undefined}
       {...resto}
+      // FRM-001: ocupado también desactiva, para que Enter no vuelva a enviar el formulario mientras va la petición
+      disabled={ocupado || resto.disabled}
     >
       {ocupado ? <Spinner aria-label="Procesando" /> : icono && <Icono n={icono} />}
       {children}

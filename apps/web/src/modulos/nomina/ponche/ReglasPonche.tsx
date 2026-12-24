@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { configPoncheSchema, type ConfigPonche } from '@ecovita/shared';
-import { Boton, Campo, CampoControl, Icono, toast, Apilado } from '@/kit';
+import { Boton, Campo, CampoControl, Icono, toast, Apilado, useErrores } from '@/kit';
 import { Casilla } from '@/components/ecognia/Chips';
 import { useConsulta } from '@/lib/consulta';
 import { cn } from '@/lib/utils';
@@ -32,18 +32,20 @@ export function ReglasPonche() {
   const [f, setF] = useState<Record<Clave, string> | null>(null);
   const [ocupado, setOcupado] = useState(false);
   const [descontar, setDescontar] = useState(false);
+  const e = useErrores();
   useEffect(() => { if (d) setDescontar(d.config.descontar_tardanzas); }, [d]);
   useEffect(() => { if (d) setF(Object.fromEntries(Object.entries(d.config).map(([k, v]) => [k, String(v)])) as Record<Clave, string>); }, [d]);
   if (!d || !f) return null;
   const guardar = async () => {
+    if (ocupado) return;
     // BTN-003: un campo vacío no se guarda como 0
     const vacio = CAMPOS_REGLAS.find(({ k }) => !f[k]?.trim());
     if (vacio) { toast('error', `Completa «${vacio.etiqueta}».`); return; }
     const datos = { ...Object.fromEntries(CAMPOS_REGLAS.map(({ k, tipo }) => [k, tipo === 'time' ? f[k] : Number(f[k])])), descontar_tardanzas: descontar };
-    const r = configPoncheSchema.safeParse(datos);
-    if (!r.success) { toast('error', r.error.issues[0]!.message); return; }
+    const d = e.validar(configPoncheSchema.safeParse(datos));
+    if (!d) return;
     setOcupado(true);
-    try { toast('ok', (await guardarReglas(r.data)).mensaje); } catch (e) { toast('error', (e as Error).message); } finally { setOcupado(false); }
+    try { toast('ok', (await guardarReglas(d)).mensaje); } catch (e) { toast('error', (e as Error).message); } finally { setOcupado(false); }
   };
   return (
     <section className={cn(BLOQUE, 'gap-6')} aria-label="Reglas del ponche">

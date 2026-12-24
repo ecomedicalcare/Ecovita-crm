@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { DIAS_CORTOS, horasSemana, jornadaDe, turnoSchema, type DiaTurno, type TipoTurno, type TurnoFila } from '@ecovita/shared';
-import { Alternar, Boton, Campo, CampoControl, Modal, toast, Apilado } from '@/kit';
+import { Alternar, Boton, Campo, CampoControl, Modal, toast, Apilado, useErrores, useCambios } from '@/kit';
 import { Casilla } from '@/components/ecognia/Chips';
 import { Aviso } from '@/components/ecognia/Bloques';
 
@@ -23,6 +23,8 @@ export function ModalTurno({ t, limite, onCerrar }: { t: TurnoFila | 'nuevo' | n
   const [dias, setDias] = useState<Fila[]>(semana);
   const [guardia, setGuardia] = useState({ entrada: '07:00', horas: '24', descanso: '2', almuerzo: '60' });
   const [ocupado, setOcupado] = useState(false);
+  const cambios = useCambios({ nombre, tipo, dias, guardia }, true);
+  const e = useErrores();
   useEffect(() => {
     if (!t) return;
     const x = t === 'nuevo' ? null : t;
@@ -41,19 +43,20 @@ export function ModalTurno({ t, limite, onCerrar }: { t: TurnoFila | 'nuevo' | n
   const cambiarTipo = (v: string) => { setTipo(v as TipoTurno); if (v === 'fijo') setDias(semana()); else if (v === 'rotativo' && dias.length === 7) setDias([fila({ trabaja: true, entrada: '07:00', duracion_min: 480, almuerzo_min: 60 }), fila({ trabaja: true, entrada: '07:00', duracion_min: 480, almuerzo_min: 60 }), fila()]); };
   const poner = (i: number, x: Partial<Fila>) => setDias((a) => a.map((d, j) => (j === i ? { ...d, ...x } : d)));
   const guardar = async () => {
-    const r = turnoSchema.safeParse(datos);
-    if (!r.success) { toast('error', r.error.issues[0]!.message); return; }
+    if (ocupado) return;
+    const d = e.validar(turnoSchema.safeParse(datos));
+    if (!d) return;
     setOcupado(true);
-    try { toast('ok', (await guardarTurno(r.data)).mensaje); onCerrar(); } catch (e) { toast('error', (e as Error).message); } finally { setOcupado(false); }
+    try { toast('ok', (await guardarTurno(d)).mensaje); onCerrar(); } catch (e) { toast('error', (e as Error).message); } finally { setOcupado(false); }
   };
   const num = (v: string, set: (s: string) => void, min: number, max: number, paso = '1') =>
     <Campo claseEntrada="tabular-nums" type="number" inputMode="decimal" min={min} max={max} step={paso} value={v} onChange={(e) => set(e.target.value)} />;
   return (
-    <Modal abierto onCerrar={onCerrar} icono="clock" titulo={t === 'nuevo' ? 'Nuevo turno' : 'Editar turno'}
-      pie={<><Boton onClick={onCerrar}>Cancelar</Boton><Boton variante="primary" icono="save" ocupado={ocupado} onClick={() => void guardar()}>Guardar</Boton></>}>
+    <Modal abierto onCerrar={onCerrar} antesDeCerrar={cambios.preguntar} icono="clock" titulo={t === 'nuevo' ? 'Nuevo turno' : 'Editar turno'}
+      pie={<><Boton onClick={cambios.cerrarCon(onCerrar)}>Cancelar</Boton><Boton variante="primary" icono="save" ocupado={ocupado} onClick={() => void guardar()}>Guardar</Boton></>}>
       <Apilado como="form" noValidate onSubmit={(e) => { e.preventDefault(); void guardar(); }}>
         <div className={CAMPOS}>
-          <CampoControl etiqueta="Nombre *"><Campo maxLength={60} value={nombre} onChange={(e) => setNombre(e.target.value)} placeholder="Recepción mañana" /></CampoControl>
+          <CampoControl etiqueta="Nombre *" {...e.para('nombre')}><Campo maxLength={60} value={nombre} onChange={(e) => setNombre(e.target.value)} placeholder="Recepción mañana" /></CampoControl>
           <CampoControl etiqueta="Tipo"><Alternar className="self-start" etiqueta="Tipo de turno" opciones={TIPOS} valor={tipo} onCambiar={cambiarTipo} /></CampoControl>
         </div>
         {tipo === 'guardia' ? (

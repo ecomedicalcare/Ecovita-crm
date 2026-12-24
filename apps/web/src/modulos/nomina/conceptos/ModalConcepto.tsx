@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { BASES_LEGALES, conceptoSchema, type ConceptoNomina } from '@ecovita/shared';
-import { Alternar, Boton, Campo, CampoControl, Modal, Seleccion, Apilado } from '@/kit';
+import { Alternar, Boton, Campo, CampoControl, Modal, Seleccion, Apilado, useErrores, useCambios } from '@/kit';
 import { Aviso } from '@/components/ecognia/Bloques';
 import { Casilla } from '@/components/ecognia/Chips';
 import { useConsulta } from '@/lib/consulta';
@@ -30,29 +30,32 @@ export function ModalConcepto({ c, onCerrar }: { c: ConceptoNomina | 'nuevo' | n
   }, [c]);
   const pon = (x: Partial<Form>) => { setF((a) => ({ ...a, ...x })); setErr(null); };
   const sistema = !!c && c !== 'nuevo' && c.sistema;
+  const e = useErrores(() => conceptoSchema.safeParse({ ...f, id: c && c !== 'nuevo' ? c.id : undefined, base_legal: f.tipo === 'descuento' ? f.base_legal || null : null,
+      cuenta_id: Number(f.cuenta_id) || null }));
+  const cambios = useCambios(f, !!c);
   const guardar = async () => {
-    const r = conceptoSchema.safeParse({ ...f, id: c && c !== 'nuevo' ? c.id : undefined, base_legal: f.tipo === 'descuento' ? f.base_legal || null : null,
-      cuenta_id: Number(f.cuenta_id) || null });
-    if (!r.success) { setErr(r.error.issues[0]!.message); return; }
+    if (ocupado) return;
+    const d = e.validar();
+    if (!d) return;
     setOcupado(true);
-    if (await hacer(() => guardarConcepto(r.data))) onCerrar();
+    if (await hacer(() => guardarConcepto(d))) onCerrar();
     setOcupado(false);
   };
   return (
-    <Modal abierto={!!c} onCerrar={onCerrar} icono="list-checks" titulo={c === 'nuevo' ? 'Nuevo concepto' : sistema ? f.nombre : 'Editar concepto'}
+    <Modal abierto={!!c} onCerrar={onCerrar} antesDeCerrar={cambios.preguntar} icono="list-checks" titulo={c === 'nuevo' ? 'Nuevo concepto' : sistema ? f.nombre : 'Editar concepto'}
       subtitulo={sistema ? 'Concepto del sistema: sus reglas siguen la ley. Solo se elige la cuenta contable.' : undefined}
-      pie={<><Boton onClick={onCerrar}>Cancelar</Boton><Boton variante="primary" icono="save" ocupado={ocupado} onClick={() => void guardar()}>Guardar</Boton></>}>
+      pie={<><Boton onClick={cambios.cerrarCon(onCerrar)}>Cancelar</Boton><Boton variante="primary" icono="save" ocupado={ocupado} onClick={() => void guardar()}>Guardar</Boton></>}>
       <Apilado como="form" noValidate onSubmit={(x) => { x.preventDefault(); void guardar(); }}>
         <div className={CAMPOS}>
           {!sistema && <>
-            <CampoControl etiqueta="Nombre *" ancho><Campo maxLength={80} value={f.nombre} onChange={(x) => pon({ nombre: x.target.value })} /></CampoControl>
-            <CampoControl etiqueta="Tipo"><Alternar etiqueta="Tipo" valor={f.tipo} onCambiar={(v) => pon({ tipo: v as Form['tipo'] })}
+            <CampoControl etiqueta="Nombre *" ancho {...e.para('nombre')}><Campo maxLength={80} value={f.nombre} onChange={(x) => pon({ nombre: x.target.value })} /></CampoControl>
+            <CampoControl etiqueta="Tipo" {...e.para('tipo')}><Alternar etiqueta="Tipo" valor={f.tipo} onCambiar={(v) => pon({ tipo: v as Form['tipo'] })}
               opciones={[{ valor: 'ingreso', etiqueta: 'Ingreso' }, { valor: 'descuento', etiqueta: 'Descuento' }]} /></CampoControl>
-            <CampoControl etiqueta="Se registra por"><Alternar etiqueta="Forma" valor={f.forma} onCambiar={(v) => pon({ forma: v as Form['forma'] })}
+            <CampoControl etiqueta="Se registra por" {...e.para('forma')}><Alternar etiqueta="Forma" valor={f.forma} onCambiar={(v) => pon({ forma: v as Form['forma'] })}
               opciones={[{ valor: 'monto', etiqueta: 'Monto' }, { valor: 'cantidad', etiqueta: 'Cantidad × tarifa' }]} /></CampoControl>
-            {f.tipo === 'descuento' && <CampoControl etiqueta="Numeral del art. 201 *" ancho><Seleccion valor={f.base_legal} onCambiar={(v) => pon({ base_legal: v })} opciones={[{ valor: "", etiqueta: "Elige en qué numeral cabe…" }, ...PROPIAS.map(([k, n]) => ({ valor: String(k), etiqueta: n }))]} /></CampoControl>}
+            {f.tipo === 'descuento' && <CampoControl etiqueta="Numeral del art. 201 *" ancho {...e.para('base_legal')}><Seleccion valor={f.base_legal} onCambiar={(v) => pon({ base_legal: v })} opciones={[{ valor: "", etiqueta: "Elige en qué numeral cabe…" }, ...PROPIAS.map(([k, n]) => ({ valor: String(k), etiqueta: n }))]} /></CampoControl>}
           </>}
-          <CampoControl etiqueta="Cuenta contable" ancho><Seleccion valor={f.cuenta_id} onCambiar={(v) => pon({ cuenta_id: v })} opciones={[{ valor: "", etiqueta: "Sin cuenta" }, ...(cat?.cuentas ?? []).map((k) => ({ valor: String(k.id), etiqueta: <>{k.codigo} {k.nombre}</> }))]} /></CampoControl>
+          <CampoControl etiqueta="Cuenta contable" ancho {...e.para('cuenta_id')}><Seleccion valor={f.cuenta_id} onCambiar={(v) => pon({ cuenta_id: v })} opciones={[{ valor: "", etiqueta: "Sin cuenta" }, ...(cat?.cuentas ?? []).map((k) => ({ valor: String(k.id), etiqueta: <>{k.codigo} {k.nombre}</> }))]} /></CampoControl>
         </div>
         {!sistema && f.tipo === 'ingreso' && <div className="flex flex-col gap-2">
           <Casilla checked={f.cotiza_tss} onCheckedChange={(v) => pon({ cotiza_tss: v === true })} etiqueta="Cotiza a la TSS" ayuda="Salario, comisiones y vacaciones cotizan (Res. CNSS 72-03)." />
@@ -61,7 +64,7 @@ export function ModalConcepto({ c, onCerrar }: { c: ConceptoNomina | 'nuevo' | n
         </div>}
         {!sistema && <Casilla checked={f.activo} onCheckedChange={(v) => pon({ activo: v === true })} etiqueta="Activo" ayuda="Uno desactivado ya no se ofrece en las novedades nuevas." />}
         {!sistema && f.tipo === 'descuento' && <p className={APOYO}>La ley no permite descontar por daños, uniformes ni faltas: solo los cinco casos del art. 201.</p>}
-        {err && <Aviso tono="peligro">{err}</Aviso>}
+        {(err ?? e.general(["base_legal", "cuenta_id", "forma", "nombre", "tipo"])) && <Aviso tono="peligro">{err ?? e.general(["base_legal", "cuenta_id", "forma", "nombre", "tipo"])}</Aviso>}
       </Apilado>
     </Modal>
   );

@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { documentoFiscal } from './finanzas-contactos.js';
 import type { MedicoArs } from './honorarios-ars.js';
 
 /**
@@ -70,6 +71,9 @@ export const acuerdoHonorarioSchema = z.object({
   desde: z.string().regex(FECHA, 'Elige desde cuándo.'),
 }).superRefine((a, c) => {
   if (a.persona === 'sociedad' && !a.rnc) c.addIssue({ code: 'custom', path: ['rnc'], message: 'Escribe el RNC de la sociedad.' });
+  // FRM-008: el RNC (o la cédula) con su dígito verificador, igual que en Contactos
+  const fiscal = a.rnc ? documentoFiscal(a.rnc) : null;
+  if (fiscal && !fiscal.ok) c.addIssue({ code: 'custom', path: ['rnc'], message: `${fiscal.motivo}.` });
   const d = a.tramos.map((t) => t.desde);
   if (new Set(d).size !== d.length) c.addIssue({ code: 'custom', path: ['tramos'], message: 'Dos tramos empiezan en el mismo estudio.' });
 });

@@ -23,6 +23,7 @@ export function Salarios({ f, editar }: { f: FichaEmpleado; editar: boolean }) {
   const ant = textoAntiguedad(antiguedad(f.datos.ingreso, f.datos.salida ?? hoy));
   const { datos: reg } = useConsulta(claveRegaliaEstimada(f.datos.id), () => regaliaEstimada(f.datos.id));
   const guardar = async () => {
+    if (ocupado) return;
     // CON-009: la misma regla que la API (salario mayor que cero y motivo)
     const v = salarioSchema.safeParse({ empleado_id: f.datos.id, monto: n.monto === '' ? undefined : Number(n.monto), vigente_desde: n.vigente_desde, motivo: n.motivo });
     const campo = v.success ? null : v.error.issues[0]?.path[0];

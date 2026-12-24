@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { CAUSAS_SALIDA, NOMBRE_CAUSA, salidaSchema, type CausaSalida, type DetalleLiquidacion } from '@ecovita/shared';
-import { Boton, Campo, CampoControl, Modal, Seleccion, Apilado } from '@/kit';
+import { Boton, Campo, CampoControl, Modal, Seleccion, Apilado, useErrores, useCambios } from '@/kit';
 import { Aviso } from '@/components/ecognia/Bloques';
 import { Casilla } from '@/components/ecognia/Chips';
 import { guardarSalida } from './api';
@@ -31,45 +31,48 @@ export function ModalSalida({ de, onCerrar, onListo }: { de: SalidaDe | null; on
   useEffect(() => {
     if (!de) return;
     setF(de.actual ? deActual(de.actual) : { causa: 'desahucio', aviso: hoyRD(), salida: hoyRD(), preaviso_dado: false, pactado: '', nota_pactado: '', motivo: '' });
-    setErr(null);
-  }, [de]);
+    setErr(null); e.limpiar();
+  }, [de]); // eslint-disable-line react-hooks/exhaustive-deps
   const pon = (x: Partial<Form>) => { setF((v) => ({ ...v, ...x })); setErr(null); };
+  const e = useErrores(() => salidaSchema.safeParse({ id: de?.periodo, empleado: de?.empleado ?? 0, ...f, pactado: f.causa === 'mutuo' && f.pactado ? Number(f.pactado) : null }));
+  const cambios = useCambios(f, !!de);
   const guardar = async () => {
+    if (ocupado) return;
     if (!de) return;
-    const r = salidaSchema.safeParse({ id: de.periodo, empleado: de.empleado, ...f, pactado: f.causa === 'mutuo' && f.pactado ? Number(f.pactado) : null });
-    if (!r.success) { setErr(r.error.issues[0]!.message); return; }
+    const d = e.validar();
+    if (!d) return;
     setOcupado(true);
     let id = 0;
-    const ok = await hacer(async () => { const x = await guardarSalida(r.data); id = x.id ?? 0; return x; });
+    const ok = await hacer(async () => { const x = await guardarSalida(d); id = x.id ?? 0; return x; });
     setOcupado(false);
     if (ok && id) onListo(id);
   };
   const preaviso = f.causa === 'desahucio' || f.causa === 'renuncia';
   return (
-    <Modal abierto={!!de} onCerrar={onCerrar} tamano="lg" icono="door-open" titulo={de ? `${de.actual ? 'Corregir la salida' : 'Registrar la salida'} de ${de.nombre}` : 'Registrar la salida'}
+    <Modal abierto={!!de} onCerrar={onCerrar} antesDeCerrar={cambios.preguntar} tamano="lg" icono="door-open" titulo={de ? `${de.actual ? 'Corregir la salida' : 'Registrar la salida'} de ${de.nombre}` : 'Registrar la salida'}
       subtitulo="Se calcula la liquidación; queda de baja cuando otra persona la aprueba."
-      pie={<><Boton onClick={onCerrar}>Cancelar</Boton><Boton variante="primary" icono="calculator" ocupado={ocupado} onClick={() => void guardar()}>Calcular la liquidación</Boton></>}>
+      pie={<><Boton onClick={cambios.cerrarCon(onCerrar)}>Cancelar</Boton><Boton variante="primary" icono="calculator" ocupado={ocupado} onClick={() => void guardar()}>Calcular la liquidación</Boton></>}>
       <Apilado como="form" noValidate onSubmit={(x) => { x.preventDefault(); void guardar(); }}>
         <div className={CAMPOS}>
-          <CampoControl etiqueta="Causa *" ancho ayuda={AYUDA[f.causa]}>
+          <CampoControl etiqueta="Causa *" ancho ayuda={AYUDA[f.causa]} {...e.para('causa')}>
             <Seleccion valor={f.causa} onCambiar={(v) => pon({ causa: v as CausaSalida })} opciones={[...CAUSAS_SALIDA.map((c) => ({ valor: String(c), etiqueta: NOMBRE_CAUSA[c] }))]} /></CampoControl>
-          <CampoControl etiqueta="Fecha del aviso *" ayuda="Cuando se comunicó la terminación."><Campo type="date"  value={f.aviso}
+          <CampoControl etiqueta="Fecha del aviso *" ayuda="Cuando se comunicó la terminación." {...e.para('aviso')}><Campo type="date"  value={f.aviso}
             onChange={(x) => pon({ aviso: x.target.value, salida: f.salida < x.target.value ? x.target.value : f.salida })} /></CampoControl>
-          <CampoControl etiqueta="Último día trabajado *"><Campo type="date"  min={f.aviso} value={f.salida} onChange={(x) => pon({ salida: x.target.value })} /></CampoControl>
+          <CampoControl etiqueta="Último día trabajado *" {...e.para('salida')}><Campo type="date"  min={f.aviso} value={f.salida} onChange={(x) => pon({ salida: x.target.value })} /></CampoControl>
           {f.causa === 'mutuo' && <>
-            <CampoControl etiqueta="Monto pactado (RD$)"><Campo type="number" inputMode="decimal" min={0} step="0.01" claseEntrada="tabular-nums" value={f.pactado}
+            <CampoControl etiqueta="Monto pactado (RD$)" {...e.para('pactado')}><Campo type="number" inputMode="decimal" min={0} step="0.01" claseEntrada="tabular-nums" value={f.pactado}
               onChange={(x) => pon({ pactado: x.target.value })} /></CampoControl>
-            <CampoControl etiqueta="Qué se pactó" ayuda="Obligatorio si hay monto (mínimo 10 letras)."><Campo maxLength={500} value={f.nota_pactado}
+            <CampoControl etiqueta="Qué se pactó" ayuda="Obligatorio si hay monto (mínimo 10 letras)." {...e.para('nota_pactado')}><Campo maxLength={500} value={f.nota_pactado}
               onChange={(x) => pon({ nota_pactado: x.target.value })} /></CampoControl>
           </>}
-          <CampoControl etiqueta="Motivo *" ancho><Campo maxLength={300} placeholder="Reducción de personal, mejor oferta, falta grave…" value={f.motivo}
+          <CampoControl etiqueta="Motivo *" ancho {...e.para('motivo')}><Campo maxLength={300} placeholder="Reducción de personal, mejor oferta, falta grave…" value={f.motivo}
             onChange={(x) => pon({ motivo: x.target.value })} /></CampoControl>
         </div>
         {preaviso && <Casilla checked={f.preaviso_dado} onCheckedChange={(v) => pon({ preaviso_dado: v === true })}
           etiqueta={f.causa === 'desahucio' ? 'Trabajó el preaviso' : 'Avisó con tiempo a la clínica'}
           ayuda={f.causa === 'desahucio' ? 'Si trabajó los días del preaviso, no se le pagan.' : 'Si no avisó, se anota en la liquidación y no se le descuenta (D3).'} />}
         <p className={APOYO}>Los préstamos pendientes se cobran solo de lo adquirido; el preaviso y la cesantía se pagan completos (D4).</p>
-        {err && <Aviso tono="peligro">{err}</Aviso>}
+        {(err ?? e.general(["aviso", "causa", "motivo", "nota_pactado", "pactado", "salida"])) && <Aviso tono="peligro">{err ?? e.general(["aviso", "causa", "motivo", "nota_pactado", "pactado", "salida"])}</Aviso>}
       </Apilado>
     </Modal>
   );

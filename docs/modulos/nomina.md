@@ -663,6 +663,19 @@ Lo que se ve y se propone para M1 (se le muestra a Carlos antes de tocarlo):
   con `Insignia`.
 - **Clases `ck-*` escritas en Nómina: 764 → 0.** Lo que queda de `ck-*` vive dentro de las piezas del kit.
 
+## Parte B · M3 · Formularios (24-dic-2026, primera parte)
+
+- `auditor-formularios-validacion`: 1 crítico y 8 importantes. Arreglados aquí: doble envío (FRM-001: `Boton ocupado`
+  ahora también queda `disabled` en todo el CRM y cada guardar revisa `ocupado`), errores bajo su campo con foco al
+  primero (FRM-002/003/004: piezas nuevas `useErrores` y `CampoControl error`, misma regla Zod que la API, revisión al
+  salir del campo), «¿Descartar los cambios?» al cerrar con cambios (FRM-005: `useCambios` en el `antesDeCerrar` y en
+  Cancelar), cédula y correo revisados también en shared (FRM-006/007) y el «neutro» pegado a las quincenas (FRM-009).
+- «Nuevo empleado» es un asistente en 3 pasos: Persona → Puesto y pago → Revisar y crear (vista previa con «Cambiar»
+  por bloque); Siguiente revisa solo los campos del paso. Editar sigue en un solo formulario. Lo eligió el
+  coordinador siguiendo el plan; Carlos puede pedir el formulario de siempre. La ficha pregunta antes de cerrar o de
+  cambiar de pestaña con datos sin guardar. Bloques en `ficha/SeccionesDatos.tsx` y la vista previa en `ResumenEmpleado.tsx`.
+- RNC de la sociedad en honorarios con su dígito verificador (FRM-008). Pruebas: `shared/test/nomina-formularios.test.ts`.
+
 ## Parte B · M4 · Rapidez (24-dic-2026, Carlos: «cero CSS viejo en cada módulo y la rapidez»)
 
 - Cada pestaña (Quincenas, Declaraciones, Novedades, Ausencias, Préstamos, Ponche, Honorarios y Reportes) baja aparte,

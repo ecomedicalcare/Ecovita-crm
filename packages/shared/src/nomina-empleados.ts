@@ -1,5 +1,6 @@
 import { z } from 'zod';
 import type { CategoriaEmpresa } from './nomina.js';
+import { cedulaValida } from './pacientes-form.js';
 
 /**
  * Nómina nom-1 (plan-nomina §4b, §5 y §6): empleados propios del centro con su ficha, historial de salario, estructura
@@ -42,10 +43,15 @@ export const empleadoSchema = z.object({
   codigo: texto(20),
   nombres: z.string().trim().min(1, 'Escribe los nombres.').max(120),
   apellidos: z.string().trim().min(1, 'Escribe los apellidos.').max(120),
-  documento: z.string().trim().min(5, 'Escribe la cédula o el pasaporte.').max(30),
+  // FRM-006: el dígito verificador se revisa igual en la pantalla y en la API (11 dígitos con o sin guiones = cédula)
+  documento: z.string().trim().min(5, 'Escribe la cédula o el pasaporte.').max(30)
+    .refine((v) => !(/^\d[\d-]+$/.test(v) && v.replace(/\D/g, '').length === 11 && cedulaValida(v.replace(/\D/g, '')) === false),
+      'El dígito verificador de la cédula no coincide.'),
   sexo: z.union([z.enum(['M', 'F']), z.literal(''), z.null()]).default(null).transform((v) => v || null),
   nacimiento: fechaOpcional,
-  telefono: texto(40), correo: texto(200), direccion: texto(300), nss: texto(30),
+  telefono: texto(40),
+  correo: texto(200).refine((v) => !v || /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v), 'Escribe un correo válido, como nombre@dominio.com.'), // FRM-007
+  direccion: texto(300), nss: texto(30),
   tipo: z.enum(['fijo', 'temporal', 'por_obra', 'medico_asalariado', 'honorarios']).default('fijo'),
   socio: z.boolean().default(false),
   departamento_id: idOpcional, cargo_id: idOpcional, nivel_id: idOpcional, centro_costo_id: idOpcional,

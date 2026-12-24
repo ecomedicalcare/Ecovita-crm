@@ -12,7 +12,7 @@ export function opcionesQuincena(atras = 2, adelante = 6): { valor: string; etiq
   const q = quincenaActual();
   return Array.from({ length: atras + adelante + 1 }, (_, i) => {
     const v = sumarQuincenas(q, i - atras);
-    return { valor: v, etiqueta: `${nombreQuincena(v)}${v === q ? ' (actual)' : 'neutro'}` };
+    return { valor: v, etiqueta: `${nombreQuincena(v)}${v === q ? ' (actual)' : ''}` };
   });
 }
 

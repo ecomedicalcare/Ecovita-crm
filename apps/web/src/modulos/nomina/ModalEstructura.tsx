@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { cargoSchema, centroCostoSchema, departamentoSchema, type EstructuraNomina } from '@ecovita/shared';
-import { Boton, BotonIcono, Campo, CampoControl, Icono, Modal, toast, Seleccion, Apilado } from '@/kit';
+import { Boton, BotonIcono, Campo, CampoControl, Icono, Modal, toast, Seleccion, Apilado, useErrores, useCambios } from '@/kit';
 import { guardarEstructura } from './api';
 import { APOYO, CAMPOS, TITULO } from './clases';
 
@@ -18,6 +18,8 @@ export function ModalEstructura({ p, est, onCerrar }: { p: Pedido; est: Estructu
   const [f, setF] = useState({ nombre: '', codigo: '', departamento_id: '' });
   const [niveles, setNiveles] = useState<Nivel[]>([]);
   const [ocupado, setOcupado] = useState(false);
+  const cambios = useCambios({ f, niveles }, true, est);
+  const e = useErrores();
   useEffect(() => {
     if (!p) return;
     const d = p.tipo === 'departamento' ? est?.departamentos.find((x) => x.id === p.id) : undefined;
@@ -29,25 +31,26 @@ export function ModalEstructura({ p, est, onCerrar }: { p: Pedido; est: Estructu
   if (!p) return null;
   const [nombre, icono] = TITULOS[p.tipo];
   const guardar = async () => {
+    if (ocupado) return;
     const datos = p.tipo === 'cargo'
       ? { id: p.id, nombre: f.nombre, departamento_id: f.departamento_id ? Number(f.departamento_id) : null,
         niveles: niveles.map((n) => ({ id: n.id, nivel: n.nivel, minimo: Number(n.minimo || 0), maximo: Number(n.maximo || 0) })) }
       : p.tipo === 'centro' ? { id: p.id, codigo: f.codigo, nombre: f.nombre } : { id: p.id, nombre: f.nombre };
     const esquema = p.tipo === 'cargo' ? cargoSchema : p.tipo === 'centro' ? centroCostoSchema : departamentoSchema;
-    const r = esquema.safeParse(datos);
-    if (!r.success) { toast('error', r.error.issues[0]!.message); return; }
+    const d = e.validar(esquema.safeParse(datos));
+    if (!d) return;
     setOcupado(true);
     try { toast('ok', (await guardarEstructura(p.tipo, datos)).mensaje); onCerrar(); } catch (e) { toast('error', (e as Error).message); } finally { setOcupado(false); }
   };
   const cambiar = (i: number, x: Partial<Nivel>) => setNiveles((a) => a.map((n, j) => (j === i ? { ...n, ...x } : n)));
   return (
-    <Modal abierto onCerrar={onCerrar} icono={icono} titulo={`${p.id ? 'Editar' : 'Nuevo'} ${nombre}`}
-      pie={<><Boton onClick={onCerrar}>Cancelar</Boton><Boton variante="primary" icono="save" ocupado={ocupado} onClick={() => void guardar()}>Guardar</Boton></>}>
+    <Modal abierto onCerrar={onCerrar} antesDeCerrar={cambios.preguntar} icono={icono} titulo={`${p.id ? 'Editar' : 'Nuevo'} ${nombre}`}
+      pie={<><Boton onClick={cambios.cerrarCon(onCerrar)}>Cancelar</Boton><Boton variante="primary" icono="save" ocupado={ocupado} onClick={() => void guardar()}>Guardar</Boton></>}>
       <Apilado como="form" noValidate onSubmit={(e) => { e.preventDefault(); void guardar(); }}>
         <div className={CAMPOS}>
-          {p.tipo === 'centro' && <CampoControl etiqueta="Código *"><Campo maxLength={20} value={f.codigo} onChange={(e) => setF({ ...f, codigo: e.target.value })} /></CampoControl>}
-          <CampoControl etiqueta="Nombre *"><Campo maxLength={80} value={f.nombre} onChange={(e) => setF({ ...f, nombre: e.target.value })} /></CampoControl>
-          {p.tipo === 'cargo' && <CampoControl etiqueta="Departamento"><Seleccion valor={f.departamento_id} onCambiar={(v) => setF({ ...f, departamento_id: v })} opciones={[{ valor: "", etiqueta: "Sin departamento" }, ...(est?.departamentos ?? []).map((d) => ({ valor: String(d.id), etiqueta: d.nombre }))]} /></CampoControl>}
+          {p.tipo === 'centro' && <CampoControl etiqueta="Código *" {...e.para('codigo')}><Campo maxLength={20} value={f.codigo} onChange={(e) => setF({ ...f, codigo: e.target.value })} /></CampoControl>}
+          <CampoControl etiqueta="Nombre *" {...e.para('nombre')}><Campo maxLength={80} value={f.nombre} onChange={(e) => setF({ ...f, nombre: e.target.value })} /></CampoControl>
+          {p.tipo === 'cargo' && <CampoControl etiqueta="Departamento" {...e.para('departamento_id')}><Seleccion valor={f.departamento_id} onCambiar={(v) => setF({ ...f, departamento_id: v })} opciones={[{ valor: "", etiqueta: "Sin departamento" }, ...(est?.departamentos ?? []).map((d) => ({ valor: String(d.id), etiqueta: d.nombre }))]} /></CampoControl>}
         </div>
         {p.tipo === 'cargo' && <Apilado como="section" aria-label="Escala salarial">
           <div className="flex flex-wrap items-center justify-between gap-2"><h3 className={TITULO}><Icono n="chart-no-axes-column" /> Escala salarial</h3>

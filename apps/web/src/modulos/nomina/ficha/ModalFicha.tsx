@@ -1,11 +1,11 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState, type MutableRefObject } from 'react';
 import { Apilado, Boton, Modal, PestanasGoo, Vacio, Codigo } from '@/kit';
 import { useConsulta } from '@/lib/consulta';
 import { claveFicha, ficha } from '../api';
 import { dia } from '../textos';
 import { Documentos } from './Documentos';
 import { Familia } from './Familia';
-import { FORM_DATOS, FormDatos } from './FormDatos';
+import { FORM_DATOS, FormDatos, PASOS_NUEVO } from './FormDatos';
 import { PrestamosNovedades } from './PrestamosNovedades';
 import { Salarios } from './Salarios';
 import { Vacaciones } from './Vacaciones';
@@ -27,24 +27,33 @@ export function ModalFicha({ id, editar, detalle, onCerrar }: { id: number | nul
   const [actual, setActual] = useState(id);
   const [sec, setSec] = useState<Seccion>('datos');
   const [ocupado, setOcupado] = useState(false);
-  useEffect(() => { setActual(id); setSec('datos'); }, [id]);
+  const [paso, setPaso] = useState(0);
+  // «¿Descartar los cambios?» de los datos (M3, FRM-005): al cerrar y al cambiar de pestaña
+  const preguntar = useRef<(() => Promise<boolean>) | null>(null);
+  useEffect(() => { setActual(id); setSec('datos'); setPaso(0); preguntar.current = null; }, [id]);
   const abierto = id !== null;
   const nuevo = actual === 0;
+  const antesDeCerrar = () => preguntar.current?.() ?? true;
+  const cerrar = () => { void Promise.resolve(antesDeCerrar()).then((ok) => ok && onCerrar()); };
+  const ultimo = paso === PASOS_NUEVO.length - 1;
   return (
-    <Modal abierto={abierto} onCerrar={onCerrar} tamano="xl" altoFijo icono={nuevo ? 'user-round-plus' : 'id-card'}
+    <Modal abierto={abierto} onCerrar={onCerrar} antesDeCerrar={antesDeCerrar} tamano="xl" altoFijo icono={nuevo ? 'user-round-plus' : 'id-card'}
       titulo={nuevo ? 'Nuevo empleado' : 'Ficha del empleado'}
       pie={<>
-        <Boton onClick={onCerrar}>Cerrar</Boton>
-        {editar && sec === 'datos' && <Boton type="submit" form={FORM_DATOS} variante="primary" icono="save" ocupado={ocupado}>{nuevo ? 'Crear empleado' : 'Guardar'}</Boton>}
+        <Boton onClick={cerrar}>Cerrar</Boton>
+        {nuevo && paso > 0 && <Boton icono="arrow-left" onClick={() => setPaso(paso - 1)}>Atrás</Boton>}
+        {editar && sec === 'datos' && <Boton type="submit" form={FORM_DATOS} variante="primary" icono={nuevo && !ultimo ? 'arrow-right' : 'save'} ocupado={ocupado}>
+          {nuevo ? (ultimo ? 'Crear empleado' : 'Siguiente') : 'Guardar'}</Boton>}
       </>}>
       {abierto && (nuevo
-        ? <FormDatos ficha={null} setOcupado={setOcupado} alGuardar={(n) => setActual(n)} />
-        : <Contenido id={actual!} sec={sec} setSec={setSec} editar={editar} detalle={detalle} setOcupado={setOcupado} />)}
+        ? <FormDatos ficha={null} setOcupado={setOcupado} alGuardar={(n) => setActual(n)} paso={paso} setPaso={setPaso} preguntar={preguntar} />
+        : <Contenido id={actual!} sec={sec} setSec={setSec} editar={editar} detalle={detalle} setOcupado={setOcupado} preguntar={preguntar} />)}
     </Modal>
   );
 }
 
-function Contenido({ id, sec, setSec, editar, detalle, setOcupado }: { id: number; sec: Seccion; setSec: (s: Seccion) => void; editar: boolean; detalle: boolean; setOcupado: (v: boolean) => void }) {
+function Contenido({ id, sec, setSec, editar, detalle, setOcupado, preguntar }: { id: number; sec: Seccion; setSec: (s: Seccion) => void; editar: boolean; detalle: boolean;
+  setOcupado: (v: boolean) => void; preguntar: MutableRefObject<(() => Promise<boolean>) | null> }) {
   const { datos: f, error } = useConsulta(claveFicha(id), () => ficha(id));
   if (error && !f) return <Vacio error icono="circle-x" titulo="No se pudo abrir la ficha" detalle={String(error)} />;
   if (!f) return <div className="eco-esqueleto" aria-busy="true"><i /><i /><i /></div>;
@@ -59,10 +68,11 @@ function Contenido({ id, sec, setSec, editar, detalle, setOcupado }: { id: numbe
         {f.usuario && <Insignia>Usuario: {f.usuario}</Insignia>}
         {f.medico && <Insignia>Médico: {f.medico}</Insignia>}
       </div>
-      <PestanasGoo etiqueta="Secciones de la ficha" activa={sec} onCambiar={(v) => setSec(v as Seccion)}
+      <PestanasGoo etiqueta="Secciones de la ficha" activa={sec}
+        onCambiar={(v) => { void Promise.resolve(preguntar.current?.() ?? true).then((ok) => { if (!ok) return; preguntar.current = null; setSec(v as Seccion); }); }}
         pestanas={SECCIONES.filter((s) => detalle || s.valor !== 'salario').map((s) => ({ ...s, contador: s.valor === 'documentos' ? f.documentos.length || undefined
           : s.valor === 'familia' ? (f.dependientes.length + f.formacion.length) || undefined : undefined }))} />
-      {sec === 'datos' && <FormDatos key={`${id}-${f.datos.codigo}`} ficha={f} editar={editar} setOcupado={setOcupado} alGuardar={() => undefined} />}
+      {sec === 'datos' && <FormDatos key={`${id}-${f.datos.codigo}`} ficha={f} editar={editar} setOcupado={setOcupado} alGuardar={() => undefined} preguntar={preguntar} />}
       {sec === 'salario' && detalle && <Salarios f={f} editar={editar} />}
       {sec === 'familia' && <Familia f={f} editar={editar} />}
       {sec === 'documentos' && <Documentos f={f} editar={editar} />}

@@ -21,6 +21,7 @@ export function ModalDinero({ p, modo, onCerrar }: { p: PrestamoDetalle; modo: M
   useEffect(() => { if (modo) { setF({ origen: '', fecha: hoyRD(), monto: modo === 'saldar' ? String(p.saldo) : '', nota: modo === 'saldar' ? 'Saldo completo' : '' }); setErr(null); } }, [modo, p.saldo]);
   const sale = modo === 'desembolso';
   const guardar = async () => {
+    if (ocupado) return;
     const monto = Number(f.monto);
     if (!f.origen) { setErr(sale ? 'Elige de qué caja o banco sale el dinero.' : 'Elige en qué caja o banco entra el abono.'); return; }
     if (!sale && !(monto > 0)) { setErr('Escribe el monto del abono.'); return; }

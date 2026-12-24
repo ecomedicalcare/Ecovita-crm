@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { CON_SUBSIDIO, DIAS_LICENCIA, NOMBRE_AUSENCIA, TIPOS_AUSENCIA, ausenciaSchema, sumarDiasF, type AusenciaFila, type TipoAusencia } from '@ecovita/shared';
-import { Alternar, Boton, Campo, CampoControl, Modal, Seleccion, Apilado } from '@/kit';
+import { Alternar, Boton, Campo, CampoControl, Modal, Seleccion, Apilado, useErrores, useCambios } from '@/kit';
 import { Insignia } from '@/components/ecognia/Insignias';
 import { Aviso } from '@/components/ecognia/Bloques';
 import { Casilla } from '@/components/ecognia/Chips';
@@ -36,7 +36,7 @@ export function ModalAusencia({ a, onCerrar }: { a: AusenciaFila | 'nueva' | nul
   const [err, setErr] = useState<string | null>(null);
   const [ocupado, setOcupado] = useState(false);
   const [dias, setDias] = useState<number | null>(null);
-  useEffect(() => { if (a) { setF(a === 'nueva' ? VACIO() : deFila(a)); setErr(null); } }, [a]);
+  useEffect(() => { if (a) { setF(a === 'nueva' ? VACIO() : deFila(a)); setErr(null); e.limpiar(); } }, [a]);
   const pon = (x: Partial<Form>) => { setF((v) => ({ ...v, ...x })); setErr(null); };
   const eid = f.empleado?.id ?? 0;
   const { datos: s } = useConsulta(claveSaldoAus(eid), () => saldoAus(eid), { activa: eid > 0 });
@@ -51,33 +51,36 @@ export function ModalAusencia({ a, onCerrar }: { a: AusenciaFila | 'nueva' | nul
     const h = sugerirHasta(tipo, f.desde);
     pon({ tipo, hasta: h ?? f.hasta, porHoras: false, con_goce: tipo === 'permiso' ? f.con_goce : !CON_SUBSIDIO.includes(tipo) });
   };
+  const e = useErrores(() => ausenciaSchema.safeParse({ id: a && a !== 'nueva' ? a.id : undefined, empleado_id: eid, tipo: f.tipo, desde: f.desde,
+      hasta: horas ? f.desde : f.hasta, horas: horas ? Number(f.horas) || 0 : null, con_goce: f.con_goce, hospitalizado: f.hospitalizado, motivo: f.motivo || null }));
+  const cambios = useCambios(f, !!a);
   const guardar = async () => {
-    const r = ausenciaSchema.safeParse({ id: a && a !== 'nueva' ? a.id : undefined, empleado_id: eid, tipo: f.tipo, desde: f.desde,
-      hasta: horas ? f.desde : f.hasta, horas: horas ? Number(f.horas) || 0 : null, con_goce: f.con_goce, hospitalizado: f.hospitalizado, motivo: f.motivo || null });
-    if (!r.success) { setErr(r.error.issues[0]!.message); return; }
+    if (ocupado) return;
+    const d = e.validar();
+    if (!d) return;
     setOcupado(true);
-    if (await hacer(() => guardarAusencia(r.data))) onCerrar();
+    if (await hacer(() => guardarAusencia(d))) onCerrar();
     setOcupado(false);
   };
   const editando = !!a && a !== 'nueva';
   const libre = s ? s.disponible - s.pendientes : null;
   return (
-    <Modal abierto={!!a} onCerrar={onCerrar} tamano="lg" icono="plane" titulo={editando ? 'Editar ausencia' : 'Nueva ausencia'}
+    <Modal abierto={!!a} onCerrar={onCerrar} antesDeCerrar={cambios.preguntar} tamano="lg" icono="plane" titulo={editando ? 'Editar ausencia' : 'Nueva ausencia'}
       subtitulo="Queda por aprobar: la aprueba otra persona."
-      pie={<><Boton onClick={onCerrar}>Cancelar</Boton><Boton variante="primary" icono="save" ocupado={ocupado} onClick={() => void guardar()}>Guardar</Boton></>}>
+      pie={<><Boton onClick={cambios.cerrarCon(onCerrar)}>Cancelar</Boton><Boton variante="primary" icono="save" ocupado={ocupado} onClick={() => void guardar()}>Guardar</Boton></>}>
       <Apilado como="form" noValidate onSubmit={(x) => { x.preventDefault(); void guardar(); }}>
         <div className={CAMPOS}>
-          <CampoControl etiqueta="Empleado *" ancho><ElegirEmpleado nombre={f.empleado?.nombre ?? ''} fijo={editando} sinPropio elegir={(e) => pon({ empleado: e })} /></CampoControl>
-          <CampoControl etiqueta="Tipo *"><Seleccion valor={f.tipo} onCambiar={(v) => cambiarTipo(v as TipoAusencia)} opciones={[...TIPOS_AUSENCIA.map((t) => ({ valor: String(t), etiqueta: NOMBRE_AUSENCIA[t] }))]} /></CampoControl>
-          {f.tipo === 'permiso' && <CampoControl etiqueta="Se pide"><Alternar etiqueta="Por días o por horas" valor={f.porHoras ? 'horas' : 'dias'}
+          <CampoControl etiqueta="Empleado *" ancho {...e.para('empleado_id')}><ElegirEmpleado nombre={f.empleado?.nombre ?? ''} fijo={editando} sinPropio elegir={(e) => pon({ empleado: e })} /></CampoControl>
+          <CampoControl etiqueta="Tipo *" {...e.para('tipo')}><Seleccion valor={f.tipo} onCambiar={(v) => cambiarTipo(v as TipoAusencia)} opciones={[...TIPOS_AUSENCIA.map((t) => ({ valor: String(t), etiqueta: NOMBRE_AUSENCIA[t] }))]} /></CampoControl>
+          {f.tipo === 'permiso' && <CampoControl etiqueta="Se pide" {...e.para('porHoras')}><Alternar etiqueta="Por días o por horas" valor={f.porHoras ? 'horas' : 'dias'}
             onCambiar={(v) => pon({ porHoras: v === 'horas', hasta: f.desde })} opciones={[{ valor: 'dias', etiqueta: 'Por días' }, { valor: 'horas', etiqueta: 'Por horas' }]} /></CampoControl>}
-          <CampoControl etiqueta={horas ? 'Día *' : 'Desde *'}><Campo type="date"  value={f.desde}
+          <CampoControl etiqueta={horas ? 'Día *' : 'Desde *'} {...e.para('desde')}><Campo type="date"  value={f.desde}
             onChange={(x) => { const d = x.target.value; pon({ desde: d, hasta: sugerirHasta(f.tipo, d) ?? (f.hasta < d || horas ? d : f.hasta) }); }} /></CampoControl>
-          {horas ? <CampoControl etiqueta="Horas *"><Campo type="number" inputMode="decimal" min={0.5} max={12} step={0.5} claseEntrada="tabular-nums" value={f.horas} onChange={(x) => pon({ horas: x.target.value })} /></CampoControl>
-            : <CampoControl etiqueta="Hasta *" ayuda={dias !== null ? `${dias} día(s) laborable(s)` : undefined}><Campo type="date"  min={f.desde} value={f.hasta} onChange={(x) => pon({ hasta: x.target.value })} /></CampoControl>}
-          {f.tipo === 'permiso' && <CampoControl etiqueta="Sueldo"><Alternar etiqueta="Con o sin goce de sueldo" valor={f.con_goce ? 'con' : 'sin'}
+          {horas ? <CampoControl etiqueta="Horas *" {...e.para('horas')}><Campo type="number" inputMode="decimal" min={0.5} max={12} step={0.5} claseEntrada="tabular-nums" value={f.horas} onChange={(x) => pon({ horas: x.target.value })} /></CampoControl>
+            : <CampoControl etiqueta="Hasta *" ayuda={dias !== null ? `${dias} día(s) laborable(s)` : undefined} {...e.para('hasta')}><Campo type="date"  min={f.desde} value={f.hasta} onChange={(x) => pon({ hasta: x.target.value })} /></CampoControl>}
+          {f.tipo === 'permiso' && <CampoControl etiqueta="Sueldo" {...e.para('con_goce')}><Alternar etiqueta="Con o sin goce de sueldo" valor={f.con_goce ? 'con' : 'sin'}
             onCambiar={(v) => pon({ con_goce: v === 'con' })} opciones={[{ valor: 'con', etiqueta: 'Con goce' }, { valor: 'sin', etiqueta: 'Sin goce' }]} /></CampoControl>}
-          <CampoControl etiqueta="Motivo" ancho><Campo maxLength={300} placeholder="Viaje familiar, cita médica, certificado del médico…" value={f.motivo} onChange={(x) => pon({ motivo: x.target.value })} /></CampoControl>
+          <CampoControl etiqueta="Motivo" ancho {...e.para('motivo')}><Campo maxLength={300} placeholder="Viaje familiar, cita médica, certificado del médico…" value={f.motivo} onChange={(x) => pon({ motivo: x.target.value })} /></CampoControl>
         </div>
         {CON_SUBSIDIO.includes(f.tipo) && <div className="flex flex-col gap-2">
           <Casilla checked={f.con_goce} onCheckedChange={(v) => pon({ con_goce: v === true })} etiqueta="El centro completa el salario"
@@ -97,7 +100,7 @@ export function ModalAusencia({ a, onCerrar }: { a: AusenciaFila | 'nueva' | nul
             {s.avisos.map((t) => <Insignia key={t} tono="aviso" className="self-start">{t}</Insignia>)}
           </div>
         )}
-        {err && <Aviso tono="peligro">{err}</Aviso>}
+        {(err ?? e.general(["con_goce", "desde", "empleado_id", "hasta", "horas", "motivo", "porHoras", "tipo"])) && <Aviso tono="peligro">{err ?? e.general(["con_goce", "desde", "empleado_id", "hasta", "horas", "motivo", "porHoras", "tipo"])}</Aviso>}
       </Apilado>
     </Modal>
   );

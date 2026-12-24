@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { CONEXIONES_RELOJ, NOMBRE_CONEXION, ZONA_RELOJ, relojSchema, type ConexionReloj, type RelojFila } from '@ecovita/shared';
-import { Apilado, Boton, Campo, CampoControl, Modal, toast, Seleccion } from '@/kit';
+import { Apilado, Boton, Campo, CampoControl, Modal, toast, Seleccion, useErrores, useCambios } from '@/kit';
 import { Aviso } from '@/components/ecognia/Bloques';
 import { Casilla } from '@/components/ecognia/Chips';
 import { useConsulta } from '@/lib/consulta';
@@ -80,6 +80,8 @@ export function ModalReloj({ r, onCerrar }: { r: RelojFila | 'nuevo' | null; onC
   const [f, setF] = useState(VACIO);
   const [ocupado, setOcupado] = useState(false);
   const [llave, setLlave] = useState<string | null>(null);
+  const e = useErrores();
+  const cambios = useCambios(f, !!r);
   useEffect(() => {
     setLlave(null);
     if (r && r !== 'nuevo') setF({ nombre: r.nombre, sucursal_id: String(r.sucursal_id), conexion: r.conexion, serie: r.serie ?? '', marca: r.marca ?? '', modelo: r.modelo ?? '',
@@ -89,31 +91,32 @@ export function ModalReloj({ r, onCerrar }: { r: RelojFila | 'nuevo' | null; onC
   if (!r) return null;
   if (llave) return <LlaveReloj abierto titulo={`Llave de ${f.nombre}`} llave={llave} conexion={f.conexion} onCerrar={onCerrar} />;
   const guardar = async () => {
-    const x = relojSchema.safeParse({ ...f, id: r === 'nuevo' ? undefined : r.id, sucursal_id: Number(f.sucursal_id) });
-    if (!x.success) { toast('error', x.error.issues[0]!.message); return; }
+    if (ocupado) return;
+    const d = e.validar(relojSchema.safeParse({ ...f, id: r === 'nuevo' ? undefined : r.id, sucursal_id: Number(f.sucursal_id) }));
+    if (!d) return;
     setOcupado(true);
     try {
-      const res = await guardarReloj(x.data);
+      const res = await guardarReloj(d);
       toast('ok', res.mensaje);
       if (res.llave) setLlave(res.llave); else onCerrar();
     } catch (e) { toast('error', (e as Error).message); } finally { setOcupado(false); }
   };
   const t = (k: keyof typeof VACIO) => (e: { target: { value: string } }) => setF({ ...f, [k]: e.target.value });
   return (
-    <Modal abierto onCerrar={onCerrar} icono="fingerprint" tamano="lg" titulo={r === 'nuevo' ? 'Agregar reloj' : `Editar ${r.nombre}`}
-      pie={<><Boton onClick={onCerrar}>Cancelar</Boton><Boton variante="primary" icono="save" ocupado={ocupado} onClick={() => void guardar()}>Guardar</Boton></>}>
+    <Modal abierto onCerrar={onCerrar} antesDeCerrar={cambios.preguntar} icono="fingerprint" tamano="lg" titulo={r === 'nuevo' ? 'Agregar reloj' : `Editar ${r.nombre}`}
+      pie={<><Boton onClick={cambios.cerrarCon(onCerrar)}>Cancelar</Boton><Boton variante="primary" icono="save" ocupado={ocupado} onClick={() => void guardar()}>Guardar</Boton></>}>
       <Apilado como="form" noValidate onSubmit={(e) => { e.preventDefault(); void guardar(); }}>
         <p className={APOYO}>Sirve cualquier marca. La marca y el modelo son solo para reconocerlo; lo que importa es cómo entrega las marcas.</p>
         <div className={CAMPOS}>
-          <CampoControl etiqueta="Nombre *"><Campo value={f.nombre} onChange={t('nombre')} placeholder="Reloj de la entrada" /></CampoControl>
-          <CampoControl etiqueta="Sede *"><Seleccion valor={f.sucursal_id} onCambiar={(v) => t('sucursal_id')({ target: { value: v } })} opciones={[{ valor: "", etiqueta: "Elige la sede" }, ...(h?.sedes ?? []).map((s) => ({ valor: String(s.id), etiqueta: s.nombre }))]} /></CampoControl>
-          <CampoControl etiqueta="Conexión *"><Seleccion valor={f.conexion} onCambiar={(v) => t('conexion')({ target: { value: v } })} opciones={[...CONEXIONES_RELOJ.map((c) => ({ valor: String(c), etiqueta: NOMBRE_CONEXION[c] }))]} /></CampoControl>
-          <CampoControl etiqueta={f.conexion === 'adms' ? 'Número de serie *' : 'Número de serie'} ayuda="En el reloj: Menú › Sistema › Información del equipo">
+          <CampoControl etiqueta="Nombre *" {...e.para('nombre')}><Campo value={f.nombre} onChange={t('nombre')} placeholder="Reloj de la entrada" /></CampoControl>
+          <CampoControl etiqueta="Sede *" {...e.para('sucursal_id')}><Seleccion valor={f.sucursal_id} onCambiar={(v) => t('sucursal_id')({ target: { value: v } })} opciones={[{ valor: "", etiqueta: "Elige la sede" }, ...(h?.sedes ?? []).map((s) => ({ valor: String(s.id), etiqueta: s.nombre }))]} /></CampoControl>
+          <CampoControl etiqueta="Conexión *" {...e.para('conexion')}><Seleccion valor={f.conexion} onCambiar={(v) => t('conexion')({ target: { value: v } })} opciones={[...CONEXIONES_RELOJ.map((c) => ({ valor: String(c), etiqueta: NOMBRE_CONEXION[c] }))]} /></CampoControl>
+          <CampoControl etiqueta={f.conexion === 'adms' ? 'Número de serie *' : 'Número de serie'} ayuda="En el reloj: Menú › Sistema › Información del equipo" {...e.para('serie')}>
             <Campo value={f.serie} onChange={t('serie')} autoComplete="off" /></CampoControl>
-          <CampoControl etiqueta="Marca"><Campo value={f.marca} onChange={t('marca')} placeholder="ZKTeco, Hikvision, Anviz…" /></CampoControl>
-          <CampoControl etiqueta="Modelo"><Campo value={f.modelo} onChange={t('modelo')} /></CampoControl>
-          <CampoControl etiqueta="Zona horaria del reloj"><Campo value={f.zona} onChange={t('zona')} /></CampoControl>
-          {f.conexion !== 'archivo' && <CampoControl etiqueta="IP permitida" ayuda="Opcional: solo acepta marcas desde esta IP pública">
+          <CampoControl etiqueta="Marca" {...e.para('marca')}><Campo value={f.marca} onChange={t('marca')} placeholder="ZKTeco, Hikvision, Anviz…" /></CampoControl>
+          <CampoControl etiqueta="Modelo" {...e.para('modelo')}><Campo value={f.modelo} onChange={t('modelo')} /></CampoControl>
+          <CampoControl etiqueta="Zona horaria del reloj" {...e.para('zona')}><Campo value={f.zona} onChange={t('zona')} /></CampoControl>
+          {f.conexion !== 'archivo' && <CampoControl etiqueta="IP permitida" ayuda="Opcional: solo acepta marcas desde esta IP pública" {...e.para('ip_permitida')}>
             <Campo claseEntrada="tabular-nums" inputMode="decimal" value={f.ip_permitida} onChange={t('ip_permitida')} /></CampoControl>}
         </div>
         <fieldset className="m-0 flex min-w-0 flex-col gap-4 border-0 p-0">

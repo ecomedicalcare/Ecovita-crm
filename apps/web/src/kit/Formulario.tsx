@@ -11,18 +11,28 @@ import { Icono } from './Icono';
  */
 export const TITULO_SECCION = 'm-0 flex items-center gap-2 text-xs font-extrabold tracking-wider text-muted-foreground uppercase [&>svg]:size-4';
 
-/** K1. El control recibe el id; `ancho` ocupa las dos columnas de la rejilla de campos. */
-export function CampoControl({ etiqueta, children, ancho, ayuda }: { etiqueta: ReactNode; children: ReactNode; ancho?: boolean; ayuda?: ReactNode }) {
+/**
+ * K1. El control recibe el id; `ancho` ocupa las dos columnas de la rejilla de campos. Con `error` (M3, de `useErrores`)
+ * el mensaje sale debajo, el control queda con aria-invalid y aria-describedby, y `onSalir` revisa el campo al salir de
+ * él (y al escribir, mientras tiene error).
+ */
+export function CampoControl({ etiqueta, children, ancho, ayuda, error, onSalir, onCambio }: {
+  etiqueta: ReactNode; children: ReactNode; ancho?: boolean; ayuda?: ReactNode; error?: string | null; onSalir?: () => void; onCambio?: () => void;
+}) {
   const id = useId();
-  const ayudaId = ayuda ? `${id}-ayuda` : undefined;
-  const control = isValidElement<{ id?: string; 'aria-describedby'?: string }>(children)
-    ? cloneElement(children, { id: children.props.id ?? id, 'aria-describedby': ayudaId }) : children;
+  const ayudaId = ayuda && !error ? `${id}-ayuda` : undefined;
+  const errorId = error ? `${id}-error` : undefined;
+  const control = isValidElement<{ id?: string; 'aria-describedby'?: string; 'aria-invalid'?: boolean }>(children)
+    ? cloneElement(children, { id: children.props.id ?? id, 'aria-describedby': errorId ?? ayudaId, ...(error ? { 'aria-invalid': true } : {}) })
+    : children;
   const para = isValidElement<{ id?: string }>(children) ? (children.props.id ?? id) : id;
   return (
-    <div className={cn('ck-field', ancho && 'sm:col-span-2')}>
+    <div className={cn('ck-field', ancho && 'sm:col-span-2')} data-invalid={error ? true : undefined}
+      onBlur={onSalir} onInput={error ? onCambio ?? onSalir : undefined}>
       <label className="ck-label" htmlFor={para}>{etiqueta}</label>
       {control}
-      {ayuda && <small id={ayudaId} className="text-xs text-muted-foreground">{ayuda}</small>}
+      {ayudaId && <small id={ayudaId} className="text-xs text-muted-foreground">{ayuda}</small>}
+      {errorId && <small id={errorId} className="text-xs font-medium text-destructive-texto">{error}</small>}
     </div>
   );
 }

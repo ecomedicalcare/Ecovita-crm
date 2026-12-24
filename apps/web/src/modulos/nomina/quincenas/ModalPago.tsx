@@ -42,6 +42,7 @@ export function ModalPago({
   const tipo = f.forma === 'efectivo' ? 'caja:' : 'banco:';
   const origenes = (cat?.origenes ?? []).filter((o) => o.valor.startsWith(tipo));
   const guardar = async () => {
+    if (ocupado) return;
     if (!f.origen) {
       setErr(
         f.forma === 'efectivo' ? 'Elige la caja de la que sale el efectivo.' : 'Elige el banco del que sale el pago.',
