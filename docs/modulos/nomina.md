@@ -663,6 +663,14 @@ Lo que se ve y se propone para M1 (se le muestra a Carlos antes de tocarlo):
   con `Insignia`.
 - **Clases `ck-*` escritas en Nómina: 764 → 0.** Lo que queda de `ck-*` vive dentro de las piezas del kit.
 
+## Parte B · M4 · Rapidez (24-dic-2026, Carlos: «cero CSS viejo en cada módulo y la rapidez»)
+
+- Cada pestaña (Quincenas, Declaraciones, Novedades, Ausencias, Préstamos, Ponche, Honorarios y Reportes) baja aparte,
+  cuando se abre (`lazy` + `Suspense` con el esqueleto de lista). Los modales de ficha, baja, salida e importar bajan la
+  primera vez que se abren y quedan montados para cerrar con su animación (`useYaAbierto`, pieza nueva del kit).
+- `cifrasHonorarios` pasa a `honorarios/cifras.ts` para que las tarjetas de arriba no arrastren toda la pestaña.
+- `medir.cjs nomina` (perfil modesto, mediana de 5): título 3288 → **2642 ms**, listo 3679 → **3077 ms**, primera
+  visita 600 → **491 KB**, tareas largas 287 → 300 ms, saltos 0. Frente a la línea base M0: título 2985 → 2642 ms.
 ## Parte B · M2 · Gráficas (24-dic-2026)
 
 - Reportes › Costo: gráfica nueva de **área apilada** con el costo mes a mes (salario bruto + aportes de la clínica),

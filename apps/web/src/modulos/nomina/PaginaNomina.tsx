@@ -1,27 +1,31 @@
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { lazy, Suspense, useCallback, useEffect, useRef, useState } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import { tienePermiso, type EmpleadoNomFila, type FiltrosEmpleadosNom } from '@ecovita/shared';
-import { Apilado, Boton, CabeceraPagina, FranjaResumen, Pagina, PestanasGoo, Vacio } from '@/kit';
+import { Apilado, Boton, CabeceraPagina, FranjaResumen, Pagina, PestanasGoo, Vacio, useYaAbierto } from '@/kit';
 import { EsqueletoModulo } from '@/kit/EsqueletoModulo';
 import { useAuth } from '@/auth/AuthContext';
 import { guardarVista, useConsulta, useVista } from '@/lib/consulta';
 import { CLAVE_RESUMEN, CLAVE_RESUMEN_NOV, resumen, resumenNovedades } from './api';
 import { Empleados } from './Empleados';
-import { ModalBaja } from './ModalBaja';
-import { ModalImportar } from './ModalImportar';
-import { ModalSalida, type SalidaDe } from './ModalSalida';
+import type { SalidaDe } from './ModalSalida';
 import { AvisoCategoria, Pulso, cifrasNomina, cifrasNovedades } from './Pulso';
-import { ModalFicha } from './ficha/ModalFicha';
-import { Novedades } from './novedades/Novedades';
-import { Prestamos } from './prestamos/Prestamos';
-import { Quincenas } from './quincenas/Quincenas';
-import { Declaraciones } from './declaraciones/Declaraciones';
-import { Ausencias } from './ausencias/Ausencias';
-import { ReportesNomina } from './reportes/ReportesNomina';
-import { Ponche } from './ponche/Ponche';
-import { Honorarios, cifrasHonorarios } from './honorarios/Honorarios';
-import { ReportesHonorarios } from './honorarios/ReportesHonorarios';
+import { cifrasHonorarios } from './honorarios/cifras';
 import { CLAVE_HONORARIOS, honorarios } from './honorarios/api';
+
+// Cada pestaña baja aparte, cuando se abre (M4): la página entra con Empleados y lo demás no pesa en la primera visita
+const Novedades = lazy(() => import('./novedades/Novedades').then((m) => ({ default: m.Novedades })));
+const Prestamos = lazy(() => import('./prestamos/Prestamos').then((m) => ({ default: m.Prestamos })));
+const Quincenas = lazy(() => import('./quincenas/Quincenas').then((m) => ({ default: m.Quincenas })));
+const Declaraciones = lazy(() => import('./declaraciones/Declaraciones').then((m) => ({ default: m.Declaraciones })));
+const Ausencias = lazy(() => import('./ausencias/Ausencias').then((m) => ({ default: m.Ausencias })));
+const ReportesNomina = lazy(() => import('./reportes/ReportesNomina').then((m) => ({ default: m.ReportesNomina })));
+const Ponche = lazy(() => import('./ponche/Ponche').then((m) => ({ default: m.Ponche })));
+const ReportesHonorarios = lazy(() => import('./honorarios/ReportesHonorarios').then((m) => ({ default: m.ReportesHonorarios })));
+const ModalFicha = lazy(() => import('./ficha/ModalFicha').then((m) => ({ default: m.ModalFicha })));
+const ModalBaja = lazy(() => import('./ModalBaja').then((m) => ({ default: m.ModalBaja })));
+const ModalSalida = lazy(() => import('./ModalSalida').then((m) => ({ default: m.ModalSalida })));
+const ModalImportar = lazy(() => import('./ModalImportar').then((m) => ({ default: m.ModalImportar })));
+const Honorarios = lazy(() => import('./honorarios/Honorarios').then((m) => ({ default: m.Honorarios })));
 
 /**
  * /nomina (nom-1): plantilla de página (plan-nomina §0.4): título → tarjetas de cifra → pestañas con «Resumen» → filtros →
@@ -82,6 +86,7 @@ export function PaginaNomina() {
   const [baja, setBaja] = useState<EmpleadoNomFila | null>(null);
   const [importar, setImportar] = useState(false);
   const [salida, setSalida] = useState<SalidaDe | null>(null);
+  const yaFicha = useYaAbierto(ficha !== null), yaBaja = useYaAbierto(!!baja), yaSalida = useYaAbierto(!!salida), yaImportar = useYaAbierto(importar);
   // nom-8 (D1): a quien no es de honorarios se le registra la salida con su liquidación; ModalBaja queda para honorarios.
   const darBaja = (e: EmpleadoNomFila) => (e.tipo === 'honorarios' ? setBaja(e) : setSalida({ empleado: e.id, nombre: e.nombre }));
   const verLiquidacion = (id: number) => { setSalida(null); guardarVista('nomina-quincenas', { abierta: id }); setF((a) => ({ ...a, pestana: 'quincenas' })); };
@@ -100,6 +105,7 @@ export function PaginaNomina() {
       {f.pestana === 'empleados' && <AvisoCategoria r={r} irParametros={() => nav('/configuracion/nomina?s=ley')} />}
       {error && !r && <Vacio error icono="wifi-off" titulo="No se pudo cargar la nómina" detalle={String(error)} />}
       {f.pestana === 'empleados' && <Empleados f={f} poner={poner} editar={editar} detalle={editar || permisos.aprobar} abrir={setFicha} nuevo={() => setFicha(0)} importar={() => setImportar(true)} darBaja={darBaja} />}
+      <Suspense fallback={<div className="eco-esqueleto" aria-busy="true"><i /><i /><i /></div>}>
       {f.pestana === 'quincenas' && <Quincenas editar={editar} aprobar={permisos.aprobar} />}
       {f.pestana === 'declaraciones' && <Declaraciones />}
       {f.pestana === 'novedades' && <Novedades editar={editar} aprobar={permisos.aprobar} />}
@@ -109,10 +115,13 @@ export function PaginaNomina() {
       {f.pestana === 'honorarios' && verHon && <Honorarios />}
       {f.pestana === 'reportes' && <Apilado><ReportesNomina detalle={editar || permisos.aprobar} abrirFicha={setFicha} />
         {verHon && <ReportesHonorarios />}</Apilado>}
-      <ModalFicha id={ficha} editar={editar} detalle={editar || permisos.aprobar} onCerrar={() => setFicha(null)} />
-      <ModalBaja e={baja} onCerrar={() => setBaja(null)} />
-      <ModalSalida de={salida} onCerrar={() => setSalida(null)} onListo={verLiquidacion} />
-      {editar && <ModalImportar abierto={importar} onCerrar={() => setImportar(false)} />}
+      </Suspense>
+      <Suspense fallback={null}>
+        {yaFicha && <ModalFicha id={ficha} editar={editar} detalle={editar || permisos.aprobar} onCerrar={() => setFicha(null)} />}
+        {yaBaja && <ModalBaja e={baja} onCerrar={() => setBaja(null)} />}
+        {yaSalida && <ModalSalida de={salida} onCerrar={() => setSalida(null)} onListo={verLiquidacion} />}
+        {editar && yaImportar && <ModalImportar abierto={importar} onCerrar={() => setImportar(false)} />}
+      </Suspense>
     </Pagina>
   );
 }
