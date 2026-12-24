@@ -66,6 +66,17 @@ export function useErrores<T = unknown>(revisar?: () => Revision<T>) {
     });
     return null;
   };
+  /** Un paso de un asistente: revisa solo `claves` (con `revisar`), muestra sus errores y dice si están bien. */
+  const revisarCampos = (claves: readonly string[]) => {
+    const r = fn.current!();
+    const m = r.success ? {} : porCampo(r.error.issues);
+    for (const k of claves) tocados.current.add(k);
+    const malos = Object.entries(m).filter(([k]) => tocados.current.has(k));
+    setErrores(Object.fromEntries(malos));
+    const enPaso = malos.some(([k]) => claves.includes(k));
+    if (enPaso) requestAnimationFrame(() => document.activeElement?.closest('[role="dialog"]')?.querySelector<HTMLElement>('[aria-invalid="true"]')?.focus());
+    return !enPaso;
+  };
   const limpiar = () => {
     tocados.current.clear();
     setErrores({});
@@ -76,5 +87,5 @@ export function useErrores<T = unknown>(revisar?: () => Revision<T>) {
     return generalDe(visibles);
   };
   const generalDe = (visibles: readonly string[]) => Object.entries(errores).find(([k]) => !visibles.includes(k))?.[1] ?? null;
-  return { para, validar, limpiar, general, errores };
+  return { para, validar, revisarCampos, limpiar, general, errores };
 }
