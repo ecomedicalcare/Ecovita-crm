@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import type { DatosDash } from '@ecovita/shared';
-import { Boton, Icono, nf, horaCorta } from '@/kit';
+import { Boton, Icono, nf, horaCorta, Tarjeta, Pagina } from '@/kit';
 import { BarrasEstado, MapaCalor } from '@/kit/graficas';
 import { api } from '@/lib/api';
 import { telonAbrir } from '@/lib/telon';
@@ -51,7 +51,7 @@ export default function PaginaPanelTv() {
   }, []);
   const actual = tarjetas.length ? tarjetas[i % tarjetas.length]! : null;
   return (
-    <div className="ck-page panel-tv cursor-default bg-background text-foreground">
+    <Pagina clase="panel-tv cursor-default bg-background text-foreground">
       <header className="flex flex-wrap items-center gap-4">
         <span data-marca-tv><img className="h-panel-tv-logo w-auto dark:hidden" src={MARCA.logo} alt="" /><img className="hidden h-panel-tv-logo w-auto dark:inline" src={MARCA.logoBlanco} alt="" /></span>
         <h1 className="m-0 letra-panel-tv-titulo font-extrabold tracking-tight">Panel del día</h1>
@@ -60,13 +60,13 @@ export default function PaginaPanelTv() {
         {tarjetas.length > 1 && <Boton variante="ghost" icono={pausa ? 'play' : 'pause'} aria-pressed={pausa} onClick={() => setPausa((p) => !p)}>{pausa ? 'Reanudar' : 'Pausar'}</Boton>}
       </header>
       {error && !d ? <p className="flex items-center gap-2.5 text-2xl text-muted-foreground"><Icono n="triangle-alert" />{error}</p> : !actual ? <p className="flex items-center gap-2.5 text-2xl text-muted-foreground">Cargando…</p> : (
-        <main className="ck-card panel-tv-tarjeta grid min-w-0 content-start gap-5 rounded-3xl" key={actual.k}>
+        <Tarjeta libre como="main" clase="panel-tv-tarjeta grid min-w-0 content-start gap-5 rounded-3xl" key={actual.k}>
           <h2 className="m-0 flex items-center gap-3 letra-panel-tv-subtitulo font-extrabold [&_svg]:icono-panel-tv [&_svg]:text-muted-foreground"><Icono n={actual.icono} />{actual.titulo}</h2>
           {actual.cuerpo}
-        </main>
+        </Tarjeta>
       )}
       <div className="flex justify-center gap-2" aria-hidden="true">{tarjetas.map((x, j) => <i key={x.k} className={j === i % tarjetas.length ? 'h-2.5 w-7 rounded-md bg-primary' : 'size-2.5 rounded-full bg-border'} />)}</div>
-    </div>
+    </Pagina>
   );
 }
 

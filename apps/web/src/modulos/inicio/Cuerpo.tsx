@@ -1,6 +1,6 @@
 import { useNavigate } from 'react-router-dom';
 import type { AgendaDash, DatosDash, KpiRep } from '@ecovita/shared';
-import { Alternar, Boton, Icono, TarjetaCifra, cambioCifra, nf, moneyCorto } from '@/kit';
+import { Alternar, Boton, Icono, TarjetaCifra, cambioCifra, nf, moneyCorto, Tarjeta } from '@/kit';
 import { useAuth } from '@/auth/AuthContext';
 import { FalloBloque } from './Estados';
 import { GraficaCalor, GraficaPrincipal } from './Graficas';
@@ -73,7 +73,7 @@ function Hoy({ a, d, privado, onMios }: { a: AgendaDash; d: DatosDash; privado: 
   const ir = useNavigate(), { puede } = useAuth();
   const fi = d.finanzas?.ok ? d.finanzas.d : null;
   return (
-    <article className={`ck-card ${TARJETA}`}>
+    <Tarjeta libre como="article" clase={TARJETA}>
       <header className={TARJETA_CAB}>
         <span className={TARJETA_ICO}><Icono n="sun" /></span>
         <div className={TARJETA_TIT}><h3>{d.mios.activo ? 'Mi día' : 'Hoy'}</h3><p>{d.mios.activo ? 'Tus citas' : 'Próximas citas'} · toca una para abrirla</p></div>
@@ -120,7 +120,7 @@ function Hoy({ a, d, privado, onMios }: { a: AgendaDash; d: DatosDash; privado: 
           </ul>
         </div>
       )}
-    </article>
+    </Tarjeta>
   );
 }
 

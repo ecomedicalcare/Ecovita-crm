@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { PERFILES_DASH, SECCIONES_DASH, type DatosDash, type MiPanelDash, type SeccionDash } from '@ecovita/shared';
-import { Boton, BotonIcono, Icono, Interruptor, Modal, toast } from '@/kit';
+import { Boton, BotonIcono, Icono, Interruptor, Modal, toast, Apilado, Rotulo } from '@/kit';
 import { api } from '@/lib/api';
 import { ACC_PANEL, filaPanel, LISTA_PANEL } from './clases';
 
@@ -41,9 +41,9 @@ export function ModalMiPanel({ d, abierto, onCerrar, onGuardado }: { d: DatosDas
         <Boton variante="ghost" icono="rotate-ccw" disabled={ocupado} onClick={() => void guardar({ orden: [], ocultas: [], fijados: [] }, 'Tu panel volvió a la vista del perfil.')}>Restablecer</Boton>
         <Boton variante="primary" icono="check" disabled={ocupado} onClick={() => void guardar({ ...m, orden }, 'Panel guardado.')}>Guardar</Boton>
       </>}>
-      <div className="ck-apilado">
-        <span className="ck-label">Secciones</span>
-        <span className="ck-sr" role="status">{aviso}</span>
+      <Apilado>
+        <Rotulo>Secciones</Rotulo>
+        <span className="sr-only" role="status">{aviso}</span>
         <ul className={LISTA_PANEL}>
           {orden.map((s, i) => (
             <li key={s} className={filaPanel(!m.ocultas.includes(s))}>
@@ -57,7 +57,7 @@ export function ModalMiPanel({ d, abierto, onCerrar, onGuardado }: { d: DatosDas
           ))}
         </ul>
         {!!mods.length && <>
-          <span className="ck-label">Tus módulos · fijados primero</span>
+          <Rotulo>Tus módulos · fijados primero</Rotulo>
           <ul className={LISTA_PANEL}>
             {mods.map((x) => {
               const fijo = m.fijados.includes(x.id);
@@ -74,7 +74,7 @@ export function ModalMiPanel({ d, abierto, onCerrar, onGuardado }: { d: DatosDas
             })}
           </ul>
         </>}
-      </div>
+      </Apilado>
     </Modal>
   );
 }

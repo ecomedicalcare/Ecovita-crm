@@ -112,7 +112,7 @@ export const MOD_KPIS =
 /* ── C-dsh3: página, estados, e-CF, Mi panel y Panel principal ── */
 
 /** Página y panel: cada bloque nunca más ancho que la pantalla; al imprimir no salen los controles. */
-export const PAGINA = 'pagina-panel ck-apilado min-w-0';
+export const PAGINA = 'pagina-panel min-w-0';
 export const PANEL =
   'min-w-0 [&>*]:max-w-full [&>*]:min-w-0 [&>.ck-dock]:self-start print:[&_.ck-conm]:hidden print:[&_.ck-dock]:hidden';
 export const DIAG =

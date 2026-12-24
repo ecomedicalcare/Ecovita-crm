@@ -1,5 +1,5 @@
 import { createContext, useContext } from 'react';
-import { Boton, Icono, Vacio } from '@/kit';
+import { Boton, Icono, Vacio, Tarjeta } from '@/kit';
 import { Skeleton } from '@/components/ui/skeleton';
 import { cn } from '@/lib/utils';
 import { FALLO, PANEL, PRINCIPAL, PULSO } from './clases';
@@ -29,19 +29,19 @@ export function Esqueleto() {
 export function FalloBloque({ titulo, error, onReintentar: propio }: { titulo: string; error: string; onReintentar?: () => void }) {
   const ctx = useContext(ReintentarCtx), onReintentar = propio ?? ctx;
   return (
-    <article className={`ck-card ${FALLO}`} role="alert">
+    <Tarjeta libre como="article" clase={FALLO} role="alert">
       <Icono n="triangle-alert" />
       <div><b>{titulo}: no se pudo cargar</b><small>{error}</small></div>
       {onReintentar && <Boton variante="ghost" tamano="sm" icono="refresh-cw" onClick={onReintentar}>Reintentar</Boton>}
-    </article>
+    </Tarjeta>
   );
 }
 
 export function SinInformacion() {
   return (
-    <div className="ck-card grid justify-items-center gap-1.5 px-4 py-8 text-center text-muted-foreground">
+    <Tarjeta libre como="div" clase="grid justify-items-center gap-1.5 px-4 py-8 text-center text-muted-foreground">
       <Vacio icono="lock" titulo="No hay información para mostrar"
         detalle="Tu usuario no tiene permiso para ver ningún bloque del panel. Pídele al administrador los permisos que necesites en Gestionar usuario." />
-    </div>
+    </Tarjeta>
   );
 }
