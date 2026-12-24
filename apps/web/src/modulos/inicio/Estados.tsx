@@ -39,7 +39,7 @@ export function FalloBloque({ titulo, error, onReintentar: propio }: { titulo: s
 
 export function SinInformacion() {
   return (
-    <Tarjeta libre como="div" clase="grid justify-items-center gap-1.5 px-4 py-8 text-center text-muted-foreground">
+    <Tarjeta libre como="div" clase="grid justify-items-center gap-2 px-4 py-8 text-center text-muted-foreground">
       <Vacio icono="lock" titulo="No hay información para mostrar"
         detalle="Tu usuario no tiene permiso para ver ningún bloque del panel. Pídele al administrador los permisos que necesites en Gestionar usuario." />
     </Tarjeta>

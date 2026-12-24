@@ -42,12 +42,13 @@ export function Explorar({ d, privado }: { d: DatosDash; privado: boolean }) {
   const est = ag?.citas.estados;
   return (
     <section aria-label="Explorar">
-      <div className="mb-2.5 flex flex-wrap items-center justify-between gap-x-3 gap-y-2">
+      <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
         <h2 className={cn(SEC_T, 'mb-0')}><Icono n="chart-pie" />Explorar</h2>
         {fi && ag && <PestanasGoo etiqueta="Área de Explorar" activa={area} onCambiar={(v) => setArea(v as Area)}
           pestanas={[{ valor: 'todo', etiqueta: 'Todo' }, { valor: 'finanzas', etiqueta: 'Finanzas' }, { valor: 'agenda', etiqueta: 'Agenda' }]} />}
       </div>
-      <div className="grid grid-cols-explora items-start gap-3">
+      {/* Columnas de 20 rem que se llenan de arriba abajo: tarjetas de alto distinto sin huecos (Carlos aprobó, 24-dic-2026) */}
+      <div className="columns-xs gap-4 [&>*]:mb-4 [&>*]:break-inside-avoid">
         {verFi && fi && !fi.ok && <FalloBloque titulo="Dinero" error={fi.error} />}
         {verFi && fi?.ok && <>
           <Barras clave="metodos" titulo="Métodos de pago" sub="Lo cobrado en el período" icono="credit-card" filas={fi.d.metodos.map((m) => ({ k: m.k, v: m.t }))} dinero privado={privado} />
@@ -57,7 +58,7 @@ export function Explorar({ d, privado }: { d: DatosDash; privado: boolean }) {
               opciones={[{ valor: 'rd', etiqueta: 'RD$' }, { valor: 'n', etiqueta: 'Citas' }]} />} />
           {x && <Barras clave="medicos" titulo="Ingresos por médico" sub="Lo cobrado · los 6 primeros" icono="stethoscope" filas={x.medicos.map((m) => ({ k: m.k, v: m.t }))} dinero privado={privado} />}
           {x && <Barras clave="origen" titulo="Origen de los ingresos" sub="Cobrado de citas por la web o en la clínica" icono="globe" filas={x.origen.map((o) => ({ k: ORIGEN[o.k] ?? o.k, v: o.t }))} dinero privado={privado} />}
-          <Barras clave="gastos" titulo="Gastos por concepto" sub="Egresos vigentes del período" icono="receipt" filas={fi.d.por_concepto.map((m) => ({ k: m.k, v: m.t }))} dinero privado={privado} />
+          <Barras clave="gastos" titulo="Gastos por concepto" sub="Gastos vigentes del período" icono="receipt" filas={fi.d.por_concepto.map((m) => ({ k: m.k, v: m.t }))} dinero privado={privado} />
           {x && <Barras clave="movs" titulo="Movimientos de cuentas" sub="Cajas chicas y bancos, por tipo" icono="arrow-left-right"
             filas={x.movimientos.map((m) => ({ k: `${m.entrada ? '↑' : '↓'} ${etqMov(m.tipo)} · ${m.origen}`, v: m.t }))} dinero privado={privado} />}
           {x && !!x.cuentas.length && <Cuentas x={x} privado={privado} />}

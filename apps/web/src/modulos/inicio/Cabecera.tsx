@@ -41,7 +41,7 @@ export function Cabecera({ d, f, setF, privado, onPrivado, auto, onAuto, actuali
   })));
   const menu = (e: MouseEvent<HTMLElement>) => abrirMenu(e.currentTarget, [
     { txt: 'Actualizar ahora', ico: 'refresh-cw', fn: onActualizar },
-    { txt: auto ? 'Auto-actualizar: activado' : 'Auto-actualizar: desactivado', ico: auto ? 'refresh-cw' : 'pause', fn: onAuto },
+    { txt: auto ? 'Actualizar solo: sí' : 'Actualizar solo: no', ico: auto ? 'refresh-cw' : 'pause', fn: onAuto },
     '-',
     { txt: 'Compartir instantánea', ico: 'camera', fn: onInstantanea },
     { txt: 'Exportar CSV', ico: 'download', fn: onCsv },
