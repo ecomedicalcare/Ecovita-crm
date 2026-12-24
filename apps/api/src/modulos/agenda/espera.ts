@@ -1,6 +1,7 @@
 import { ej, sel, uno } from '@/lib/pg';
 import type { Peticion } from '../acceso/registro';
 import { err, exigir, fechaSql, log, nombreMedico, puede, type Quien } from './comun';
+import { esperaSchema } from '@ecovita/shared';
 
 /** Lista de espera (apiListaEspera · apiListaEsperaGuardar · apiListaEsperaEstado): quién espera un hueco y su preferencia. */
 type In = Record<string, unknown>;
@@ -23,9 +24,9 @@ export async function guardarEspera(q: Quien, i: In, p: Peticion) {
   const v = { nombre: t(i.nombre, 160), telefono: t(i.telefono, 30) || null, email: t(i.email, 160) || null, estudio: t(i.estudio) || null, notas: t(i.notas, 500) || null,
     preferencia: ['manana', 'tarde'].includes(String(i.preferencia)) ? String(i.preferencia) : 'cualquiera', medico_id: Number(i.medico_id) || null,
     paciente_id: Number(i.paciente_id) || null };
-  if ([...v.nombre].length < 3) throw err('Escribe el nombre del paciente.');
-  if (!v.telefono && !v.email) throw err('Hace falta un teléfono o un correo para avisarle.');
-  if (v.email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v.email)) throw err('El correo no es válido.');
+  // Misma regla que la pantalla (esperaSchema de shared, FRM-006)
+  const r = esperaSchema.safeParse({ nombre: v.nombre, telefono: v.telefono ?? '', email: v.email ?? '' });
+  if (!r.success) throw err([...new Set(r.error.issues.map((x) => x.message))].join(' '));
   const cols = Object.keys(v);
   const nuevo = id
     ? ((await ej(`UPDATE agenda.lista_espera SET ${cols.map((k) => `${k} = :${k}`).join(', ')}, actualizado_en = now() WHERE id = :id AND deleted_at IS NULL`, { ...v, id })) ? id : 0)

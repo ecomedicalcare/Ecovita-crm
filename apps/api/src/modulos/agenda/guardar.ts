@@ -9,6 +9,7 @@ import { recordarSeguro } from '../seguros/ars';
 import { sincronizarReclamo } from '../seguros/reclamos';
 import { crearSerie, reglaDe } from './serie';
 import { exigeAutorizacion } from '../seguros/tarifas';
+import { citaSchema } from '@ecovita/shared';
 
 /**
  * Crear y editar citas (apiCrearCita · apiEditarCita): paciente (vinculado o por documento), varios estudios con su
@@ -33,6 +34,8 @@ const costoFinal = (orig: number, tipo: string, v: number) =>
 async function estudiosDe(i: In, c: Cliente) {
   // cada estudio puede llevar su propio descuento: `costo` = neto, `costo_bruto` = precio antes del descuento
   const filas = (Array.isArray(i.estudios) ? (i.estudios as In[]) : []).map((f) => {
+    // FRM-008: un monto negativo se rechaza con su motivo (antes pasaba a 0 sin avisar)
+    if ([f.costo, f.cobertura, f.descuento_valor].some((x) => Number(x) < 0)) throw err(`El precio, la cobertura y el descuento de «${t(f.estudio)}» no pueden ser negativos.`);
     const bruto = dinero(f.costo), tipo = ['porcentaje', 'monto'].includes(String(f.descuento_tipo)) ? String(f.descuento_tipo) : null, valor = tipo ? dinero(f.descuento_valor) : 0;
     if (tipo === 'porcentaje' && valor > 100) throw err(`El descuento de «${t(f.estudio)}» no puede pasar de 100 %.`);
     const costo = tipo && valor ? costoFinal(bruto, tipo, valor) : bruto;
@@ -57,17 +60,17 @@ export async function guardarCita(q: Quien, i: In, p: Peticion) {
   const nom = t(i.nombre, 100), ape = t(i.apellido, 150);
   const nombre = `${nom} ${ape}`.trim();
   const telefono = t(i.telefono, 20), email = t(i.email, 160), fecha = t(i.fecha, 10), hora = t(i.hora, 5) || '00:00';
-  const errores: string[] = [];
-  if ([...nombre].length < 3) errores.push('Escribe el nombre y apellido del paciente.');
-  if (!/^[\d\s+\-()]{7,20}$/.test(telefono)) errores.push('Escribe un teléfono válido.');
-  if (email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) errores.push('El correo no es válido.');
-  if (!esFecha(fecha) || !/^\d{2}:\d{2}$/.test(hora)) errores.push('Elige la fecha y la hora.');
+  // Misma regla que la pantalla (citaSchema de shared, FRM-001/002/003): nombre, teléfono, correo, cédula y estudios
+  const est = Array.isArray(i.estudios) ? (i.estudios as In[]).map((e) => ({ estudio: t(e?.estudio) })) : [];
+  const r0 = citaSchema.safeParse({ nombre: nom, apellido: ape, telefono, email, cedula_pasaporte: t(i.cedula_pasaporte, 20), fecha, hora, estudios: est });
+  const errores: string[] = r0.success ? [] : [...new Set(r0.error.issues.map((x) => x.message))];
+  if (!esFecha(fecha)) errores.push('Elige la fecha de la cita.');
   const dTipo = ['porcentaje', 'monto'].includes(String(i.descuento_tipo)) ? String(i.descuento_tipo) : 'ninguno';
   const dValor = dTipo === 'ninguno' ? 0 : dinero(i.descuento_valor);
   if (dTipo === 'porcentaje' && dValor > 100) errores.push('El descuento en porcentaje no puede pasar de 100 %.');
   const fn = t(i.fecha_nacimiento, 10);
   if (fn && (!esFecha(fn) || fn > fecha)) errores.push('La fecha de nacimiento no es válida.');
-  if (errores.length) throw err(errores.join(' '), 422, 'validacion');
+  if (errores.length) throw err([...new Set(errores)].join(' '), 422, 'validacion');
   const doc = documento(t(i.cedula_pasaporte, 20));
   const medico = Number(i.medico_id) || null;
   const inicio = `${fecha} ${hora}:00`;

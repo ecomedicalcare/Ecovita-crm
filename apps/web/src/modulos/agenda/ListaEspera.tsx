@@ -1,7 +1,7 @@
 import { ESP } from './clasesPaneles';
 import { useState } from 'react';
-import type { OpcionesAgenda } from '@ecovita/shared';
-import { Alternar, Boton, BotonIcono, Panel, Vacio, abrirMenu, hace, toast } from '@/kit';
+import { esperaSchema, type OpcionesAgenda } from '@ecovita/shared';
+import { Alternar, Boton, BotonIcono, Panel, Vacio, abrirMenu, hace, toast, useCambios, useErrores } from '@/kit';
 import { Seleccion, Campo } from '@/components/ecognia/Campos';
 import { NotaCampo } from '@/components/ecognia/Bloques';
 import { useConsulta } from '@/lib/consulta';
@@ -24,6 +24,10 @@ export function ListaEspera({ abierto, op, onCerrar, agendar }: Props) {
   const { datos, error } = useConsulta(CLAVE_ESPERA, listaEspera, { activa: abierto, cadaMs: 60_000 });
   const [form, setForm] = useState<typeof VACIO | null>(null);
   const [ocupado, setOcupado] = useState(false);
+  // FRM-006: la regla de shared bajo cada campo, un solo envío y aviso antes de perder lo escrito
+  const errores = useErrores(() => esperaSchema.safeParse(form ?? VACIO));
+  const cambios = useCambios(form, !!form);
+  const cancelar = () => void cambios.preguntar().then((ok) => ok && (setForm(null), errores.limpiar()));
   const estado = async (e: EnEspera, est: string) => {
     try {
       toast('ok', (await enviar('espera_estado', { id: e.id, estado: est })).msg);
@@ -32,26 +36,35 @@ export function ListaEspera({ abierto, op, onCerrar, agendar }: Props) {
     }
   };
   const guardar = async () => {
-    if (!form) return;
+    if (!form || ocupado || !errores.validar()) return;
     setOcupado(true);
     try {
       toast('ok', (await enviar('espera_guardar', { ...form, medico_id: Number(form.medico_id) || null })).msg);
       setForm(null);
+      errores.limpiar();
     } catch (x) {
       toast('error', (x as Error).message);
     } finally {
       setOcupado(false);
     }
   };
-  const v = (k: keyof typeof VACIO) => ({
-    value: form?.[k] ?? '',
-    onChange: (e: { target: { value: string } }) => setForm((x) => x && { ...x, [k]: e.target.value }),
-  });
+  const v = (k: keyof typeof VACIO) => {
+    const e = errores.para(k);
+    return {
+      value: form?.[k] ?? '',
+      onChange: (x: { target: { value: string } }) => {
+        setForm((a) => a && { ...a, [k]: x.target.value });
+        e.onCambio();
+      },
+      error: e.error,
+      onBlur: e.onSalir,
+    };
+  };
   const ls = datos ?? [];
   return (
     <Panel
       abierto={abierto}
-      onCerrar={onCerrar}
+      onCerrar={() => void cambios.preguntar().then((ok) => ok && (setForm(null), onCerrar()))}
       antetitulo="Agenda"
       iconoAntetitulo="hourglass"
       nombre="Lista de espera"
@@ -72,7 +85,7 @@ export function ListaEspera({ abierto, op, onCerrar, agendar }: Props) {
         <section className={ESP.form}>
           <div className="grid gap-3 sm:grid-cols-2">
             <Campo etiqueta="Nombre y apellido" obligatorio maxLength={160} autoFocus {...v('nombre')} />
-            <Campo etiqueta="Teléfono" inputMode="tel" maxLength={30} {...v('telefono')} />
+            <Campo etiqueta="Teléfono" type="tel" inputMode="tel" autoComplete="tel" maxLength={30} placeholder="809-000-0000" {...v('telefono')} />
             <Campo etiqueta="Correo" type="email" maxLength={160} placeholder="Opcional" {...v('email')} />
             <Campo etiqueta="Estudio que necesita" list="agEspEstudios" maxLength={255} {...v('estudio')} />
             <datalist id="agEspEstudios">
@@ -99,7 +112,7 @@ export function ListaEspera({ abierto, op, onCerrar, agendar }: Props) {
           />
           <Campo etiqueta="Notas" placeholder="Opcional" maxLength={500} {...v('notas')} />
           <div className={ESP.acciones}>
-            <Boton onClick={() => setForm(null)}>Cancelar</Boton>
+            <Boton onClick={cancelar}>Cancelar</Boton>
             <Boton variante="primary" icono="check" ocupado={ocupado} onClick={() => void guardar()}>
               Guardar
             </Boton>

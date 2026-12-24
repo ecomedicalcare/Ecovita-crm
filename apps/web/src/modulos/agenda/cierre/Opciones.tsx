@@ -156,7 +156,7 @@ export function Automatico({ auto }: { auto: AutoCierre }) {
         </div>
       </div>
       {a.configurar ? (
-        <Boton tamano="sm" icono="check" disabled={ocupado} onClick={() => void guardar()}>
+        <Boton tamano="sm" icono="check" ocupado={ocupado} onClick={() => void guardar()}>
           Guardar
         </Boton>
       ) : (

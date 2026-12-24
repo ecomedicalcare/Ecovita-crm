@@ -54,6 +54,7 @@ export function ModalCobro({ pedido, onCerrar }: Props) {
   const [fecha, setFecha] = useState('');
   const [hora, setHora] = useState('');
   const [motivo, setMotivo] = useState('');
+  const [errMotivo, setErrMotivo] = useState<string | null>(null); // FRM-010: el error va bajo el campo, no en un aviso que se va
   const [ocupado, setOcupado] = useState(false),
     [facturar, setFacturar] = useState(true);
   const { puede } = useAuth(),
@@ -96,8 +97,10 @@ export function ModalCobro({ pedido, onCerrar }: Props) {
     if (!c || ocupado) return;
     const [t, id] = cuenta.split(':');
     if (!metodo || !t || !id) return toast('warn', 'Elige el método de pago y la cuenta donde entra el dinero.');
-    if (corregir && motivo.trim().length < 4)
-      return toast('warn', 'Escribe el motivo de la corrección (mínimo 4 caracteres).');
+    if (corregir && motivo.trim().length < 4) {
+      setErrMotivo('Escribe el motivo de la corrección (mínimo 4 caracteres).');
+      return document.querySelector<HTMLElement>('[role="dialog"] [aria-invalid="true"]')?.focus();
+    }
     setOcupado(true);
     try {
       const datosPago = { id: c.id, metodo_pago_id: metodo, cuenta_destino_tipo: t, cuenta_destino_id: Number(id) };
@@ -235,7 +238,11 @@ export function ModalCobro({ pedido, onCerrar }: Props) {
                     maxLength={150}
                     placeholder="Ej.: se cobró por transferencia, no en efectivo"
                     value={motivo}
-                    onChange={(e) => setMotivo(e.target.value)}
+                    error={errMotivo}
+                    onChange={(e) => {
+                      setMotivo(e.target.value);
+                      setErrMotivo(null);
+                    }}
                   />
                   <Aviso tono="info">
                     Si cambia la cuenta, el asiento anterior se cancela y se crea uno nuevo; con la misma cuenta, el

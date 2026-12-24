@@ -4,7 +4,7 @@ import { Alternar, Boton, BotonIcono } from '@/kit';
 import { Seleccion, Campo } from '@/components/ecognia/Campos';
 import { SeccionPanel } from '@/components/ecognia/Bloques';
 import { dinero } from '../util';
-import { lineaVacia, neto, subtotal, total, type FormCita, type Poner } from './estado';
+import { lineaVacia, neto, subtotal, total, type ErrorCampo, type FormCita, type Poner } from './estado';
 
 /**
  * Estudios de la cita: cada uno con su costo, su médico (o el de la cita) y, si hace falta, su propio descuento; debajo, el
@@ -17,7 +17,7 @@ const TIPOS = [
 ];
 const solo = (s: string) => s.replace(/[^\d.]/g, '');
 
-export function Estudios({ f, poner, op }: { f: FormCita; poner: Poner; op: OpcionesAgenda }) {
+export function Estudios({ f, poner, op, para }: { f: FormCita; poner: Poner; op: OpcionesAgenda; para?: ErrorCampo }) {
   const set = (i: number, c: Partial<Linea>) =>
     poner(
       'estudios',
@@ -56,6 +56,7 @@ export function Estudios({ f, poner, op }: { f: FormCita; poner: Poner; op: Opci
               list="agEstudiosList"
               placeholder="Estudio o servicio"
               aria-label="Estudio"
+              error={i === 0 ? para?.('estudios').error : undefined}
               value={e.estudio}
               onChange={(x) => {
                 const it = op.estudios.find((o) => o.nombre === x.target.value);

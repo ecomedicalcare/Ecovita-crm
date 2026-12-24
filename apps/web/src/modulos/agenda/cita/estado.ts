@@ -169,3 +169,6 @@ export function duracion(
 /** doc-5b: al editar, ¿se cambió el día o la hora? (entonces se ofrece avisar al paciente). */
 export const cambioDeHora = (f: FormCita) => !!f.inicio_original && `${f.fecha} ${f.hora.slice(0, 5)}` !== f.inicio_original;
 export type Poner = <K extends keyof FormCita>(k: K, v: FormCita[K]) => void;
+
+/** Error de un campo con la regla de shared (citaSchema): lo da `useErrores().para` del modal (M3, FRM-001). */
+export type ErrorCampo = (k: string) => { error: string | null; onSalir: () => void; onCambio: () => void };
