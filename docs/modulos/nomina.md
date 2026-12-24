@@ -723,3 +723,19 @@ en cada sección y en los formularios de empleado, préstamo, novedad y ausencia
   Rosa, Juan»); los encabezados de día quedan solo a la vista.
 - Resultado: 0 desbordes de página, axe sin hallazgos en claro y oscuro; el foco va al primer campo con error.
 - Los cambios del kit se le muestran a Carlos en el antes/después de M7.
+
+## Parte B · M7 · Cierre (24-dic-2026)
+
+- `guardian-espaciado`: Nómina casi limpia. Arreglado aquí: 8 px entre los botones de ícono de Familia y Documentos,
+  entre las insignias de Empleados y entre los días del calendario de Ausencias (ESP-4/5/6). Del kit, para el sí de
+  Carlos: radio del modal 24 px (ESP-1), 8 px entre los botones de cada fila (ESP-2) y área táctil de los nombres
+  pulsables (ESP-3).
+- `probador-botones`: ~145 controles, 0 críticos, un solo envío en los 8 formularios con doble clic. Arreglados:
+  «¿Descartar los cambios?» sin cambios en Asignar turno, Acuerdo, Regla, ARS, Ubicación y Turno (BTN-001: la foto se
+  toma al abrir cada registro); Declaraciones ya no dice «todo presentado y pagado» con filas pendientes (BTN-002);
+  «Bonificación» duplicada en el ⋯ del celular (BTN-003); guardar un acuerdo sin cambios ya no crea otra versión
+  (BTN-004); el DGT-3 y el IR-13 se bajan con el año en el nombre (BTN-006). Queda BTN-005 (Eliminar se ofrece a un
+  empleado con historia y la API responde 409 con aviso): la lista no trae ese dato.
+- `npm run auditar-kit`: Nómina 90 %, sin ✗ (las 5 `<table>` son de impresos).
+- PACS: «Avisar hallazgo crítico» se abre aunque la ficha se pinte antes con la copia guardada (arregla el e2e 43 que
+  fallaba a ratos en el CI).

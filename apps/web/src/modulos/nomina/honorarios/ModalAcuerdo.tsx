@@ -17,7 +17,7 @@ const vacio = (hoy: string) => ({ cobra: true, persona: 'fisica' as 'fisica' | '
 export function ModalAcuerdo({ m, d, onCerrar }: { m: MedicoHonorarios | null; d: DatosHonorarios; onCerrar: () => void }) {
   const [f, setF] = useState(vacio(d.hoy));
   const [ocupado, setOcupado] = useState(false);
-  const cambios = useCambios(f, true);
+  const cambios = useCambios(f, !!m, m);
   const e = useErrores();
   useEffect(() => {
     const a = m?.acuerdo;
@@ -28,6 +28,8 @@ export function ModalAcuerdo({ m, d, onCerrar }: { m: MedicoHonorarios | null; d
   if (!m) return null;
   const guardar = async () => {
     if (ocupado) return;
+    // Sin cambios no se manda nada: guardar crearía otra versión vigente desde hoy (BTN-004)
+    if (m.acuerdo && !cambios.sucio) { toast('info', 'No cambiaste nada del acuerdo.'); onCerrar(); return; }
     const d = e.validar(acuerdoHonorarioSchema.safeParse({ medico_id: m.medico_id, cobra: f.cobra, persona: f.persona, rnc: f.rnc, emite_comprobante: f.emite_comprobante,
       minimo_mes: f.minimo_mes.trim() ? Number(f.minimo_mes) : null, tramos: f.tramos.map((t) => ({ desde: Number(t.desde), puntos: Number(t.puntos) })), notas: f.notas,
       desde: f.desde }));

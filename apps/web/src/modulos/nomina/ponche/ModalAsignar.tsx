@@ -14,7 +14,7 @@ const hoy = () => new Date().toLocaleDateString('en-CA', { timeZone: 'America/Sa
 export function ModalAsignar({ a, d, onCerrar }: { a: AsignacionFila | null; d: HorariosPonche; onCerrar: () => void }) {
   const [f, setF] = useState({ turno: '', sede: '', desde: hoy(), ciclo: hoy() });
   const [ocupado, setOcupado] = useState(false);
-  const cambios = useCambios(f, true);
+  const cambios = useCambios(f, !!a, a);
   const e = useErrores();
   useEffect(() => {
     if (!a) return;

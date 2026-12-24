@@ -73,7 +73,8 @@ export async function exportarDecl(q: Quien, s: URLSearchParams, p: Peticion): P
   const huella = createHash('sha256').update(texto).digest('hex');
   await registrarLog(q.uid, 'exportar_declaracion', 'nomina', `Bajó ${NOMBRE_DECL[d.tipo]} de ${d.periodo.slice(0, 7)} (${emp.length} filas)`, p, { estricto: true });
   await anotar(d.tipo, d.periodo, monto, emp.length, huella, q.uid);
-  const nombre = `${d.tipo.replace('_', '-')}-${d.periodo.slice(0, 7)}.${f.extension}`;
+  // Las anuales (IR-13, DGT-3) llevan solo el año en el nombre del archivo (BTN-006)
+  const nombre = `${d.tipo.replace('_', '-')}-${d.periodo.slice(0, ANUALES.includes(d.tipo) ? 4 : 7)}.${f.extension}`;
   return new Response(texto, {
     headers: {
       'Content-Type': `${f.extension === 'csv' ? 'text/csv' : 'text/plain'}; charset=utf-8`,

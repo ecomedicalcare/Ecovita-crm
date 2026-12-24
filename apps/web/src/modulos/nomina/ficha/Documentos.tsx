@@ -66,7 +66,7 @@ export function Documentos({ f, editar }: { f: FichaEmpleado; editar: boolean })
           <span className="flex min-w-0 items-center gap-2"><Icono n={d.ext === 'pdf' ? 'file-text' : 'image'} />
             <span className="min-w-0"><b>{d.nombre}</b> · {nombreDe(TIPOS_DOC_EMPLEADO, d.tipo)}<small className="block text-muted-foreground">
               {dia(d.fecha)} · {peso(d.bytes)}{d.por && ` · ${d.por}`}</small></span></span>
-          <span className="flex gap-1">
+          <span className="flex gap-2">
             <BotonIcono icono="eye" etiqueta={`Ver ${d.nombre}`} onClick={() => void ver(d.id, d.ext)} />
             <BotonIcono icono="download" etiqueta={`Descargar ${d.nombre}`} onClick={() => void descargarArchivo(rutaDocumento(d.id, true), `${d.nombre}.${d.ext}`).catch((e: Error) => toast('error', e.message))} />
             {editar && <BotonIcono icono="trash-2" etiqueta={`Quitar ${d.nombre}`} onClick={() => void quitar(d.id, d.nombre)} />}

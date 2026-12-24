@@ -17,7 +17,7 @@ export function ModalMedicoArs({ abierta, medicos, ars, onCerrar }: {
 }) {
   const [f, setF] = useState({ medico: '', ars: '', codigo: '', factura: 'medico' as QuienFactura });
   const [ocupado, setOcupado] = useState(false);
-  const cambios = useCambios(f, true);
+  const cambios = useCambios(f, !!abierta, abierta);
   const e = useErrores();
   useEffect(() => {
     if (abierta) setF({ medico: String(abierta.medico_id ?? ''), ars: String(abierta.ars_id ?? ''), codigo: abierta.codigo ?? '', factura: abierta.factura });

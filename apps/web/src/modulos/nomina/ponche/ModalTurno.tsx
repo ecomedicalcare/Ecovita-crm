@@ -23,7 +23,7 @@ export function ModalTurno({ t, limite, onCerrar }: { t: TurnoFila | 'nuevo' | n
   const [dias, setDias] = useState<Fila[]>(semana);
   const [guardia, setGuardia] = useState({ entrada: '07:00', horas: '24', descanso: '2', almuerzo: '60' });
   const [ocupado, setOcupado] = useState(false);
-  const cambios = useCambios({ nombre, tipo, dias, guardia }, true);
+  const cambios = useCambios({ nombre, tipo, dias, guardia }, !!t, t);
   const e = useErrores();
   useEffect(() => {
     if (!t) return;

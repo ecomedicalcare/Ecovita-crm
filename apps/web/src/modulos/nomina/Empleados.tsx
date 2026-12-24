@@ -63,7 +63,7 @@ export function Empleados({ f, poner, editar, detalle, abrir, nuevo, importar, d
                 {/* M1 (Carlos, 23-dic-2026): el código va en gris junto al nombre, no en una pastilla debajo */}
                 <CeldaPrincipal inicio={<span className={INICIALES}>{iniciales(e.nombre)}</span>} nombre={e.nombre} onAbrir={() => abrir(e.id)}
                   junto={<span className="text-xs text-muted-foreground tabular-nums">{e.codigo}</span>}
-                  detalle={e.socio || e.medico || e.estado === 'baja' ? <span className="flex flex-wrap gap-1">
+                  detalle={e.socio || e.medico || e.estado === 'baja' ? <span className="flex flex-wrap gap-2">
                     {e.socio && <Insignia>Socio</Insignia>}
                     {e.medico && <Insignia icono="stethoscope">Médico<span className="sr-only"> (enlazado con su ficha de médico)</span></Insignia>}
                     {e.estado === 'baja' && <Insignia tono="peligro">Salió el {dia(e.salida!)}</Insignia>}</span> : undefined} />

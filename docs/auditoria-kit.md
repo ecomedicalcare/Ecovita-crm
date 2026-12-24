@@ -39,14 +39,14 @@ Es una revisión estática del código: señala dónde mirar; la revisión final
 | evaluaciones | ✓ | ✓ | ⚠ | ✓ | ✓ | ⚠ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | 85% |
 | gastoexpress | — | ✓ | — | — | ✓ | ✓ | — | ✓ | ✓ | ✓ | ✓ | ✓ | — | 100% |
 | historia | ⚠ | ✓ | ✓ | ✓ | ✓ | ⚠ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | 85% |
-| inicio | ✓ | ✓ | — | — | ✓ | ⚠ | — | ✓ | — | ✓ | ✓ | ✓ | ✓ | 89% |
+| inicio | ✓ | ✓ | — | — | ✓ | — | — | ✓ | — | ✓ | ✓ | ✓ | ✓ | 100% |
 | inventario | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | 100% |
 | items | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | — | 100% |
 | legal | ✓ | — | — | — | — | — | — | ✓ | — | ⚠ | ✓ | ✓ | — | 80% |
 | medicolegal | ✓ | ✓ | ✓ | ✓ | ✓ | ⚠ | ⚠ | ✓ | ✓ | ✓ | ⚠ | ✓ | ✓ | 77% |
 | medicos | ✓ | ✓ | ⚠ | ✓ | ✓ | ⚠ | — | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | 83% |
 | mis-honorarios | ✓ | ✓ | — | ✓ | ✓ | ✓ | — | ✓ | — | ✓ | ✓ | ✓ | — | 100% |
-| nomina | ✓ | ✓ | ⚠ | ✓ | ✓ | ✓ | — | ✓ | — | ✓ | ✓ | ✓ | ✓ | 91% |
+| nomina | ✓ | ✓ | ⚠ | ✓ | ✓ | — | — | ✓ | — | ✓ | ✓ | ✓ | ✓ | 90% |
 | notas | — | ✓ | ⚠ | ✓ | ✓ | ✓ | ⚠ | ✓ | ✓ | ✓ | ✓ | ⚠ | ✓ | 75% |
 | pacientes | ✓ | ✓ | ✓ | ✓ | ✓ | ⚠ | ⚠ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | 85% |
 | pacs | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | — | ✓ | — | ✓ | ⚠ | ✓ | ✓ | 91% |
@@ -190,7 +190,7 @@ Es una revisión estática del código: señala dónde mirar; la revisión final
 ### configuracion — 75%
 
 - ✓ **Pestañas**: 3 PestanasGoo
-- ✓ **Botones**: 133 del kit · 41 <button> propios
+- ✓ **Botones**: 134 del kit · 41 <button> propios
 - ⚠ **Listas**: 16 listas del kit y 1 <table> propia(s) (vista previa)
 - ✓ **Paginación**: 1 Paginacion
 - ✓ **Modales**: 102 usos
@@ -241,7 +241,7 @@ Es una revisión estática del código: señala dónde mirar; la revisión final
 - ✓ **Botones**: 35 del kit · 18 <button> propios
 - — **Listas**
 - ✓ **Paginación**: 1 Paginacion
-- ✓ **Modales**: 50 usos
+- ✓ **Modales**: 53 usos
 - ✓ **Apilado**: 1 página(s)
 - ✓ **Scroll**: 3 hoja(s) con scroll cuidado
 - ✓ **Colores**: 31 usos del acento · 31 colores fijos en TSX
@@ -315,19 +315,19 @@ Es una revisión estática del código: señala dónde mirar; la revisión final
 - ✓ **Oscuro**: 195 variables del kit · 13 reglas de oscuro
 - ✓ **Gráficas 3D**: 1 con 2D · 3D
 
-### inicio — 89%
+### inicio — 100%
 
 - ✓ **Pestañas**: 3 PestanasGoo
-- ✓ **Botones**: 23 del kit · 4 <button> propios
+- ✓ **Botones**: 23 del kit · 3 <button> propios
 - — **Listas**
 - — **Paginación**
 - ✓ **Modales**: 13 usos
-- ⚠ **Apilado**: sin ck-apilado: inicio/tv/PaginaPanelTv.tsx
+- — **Apilado**
 - — **Scroll**
 - ✓ **Colores**: 13 usos del acento · 1 colores fijos en TSX
 - — **Responsive**: usa solo el kit
 - ✓ **Estados**: 1
-- ✓ **Íconos**: 32 Icono · 1 <svg> propios
+- ✓ **Íconos**: 30 Icono · 1 <svg> propios
 - ✓ **Oscuro**: variables del kit
 - ✓ **Gráficas 3D**: 9 con 2D · 3D
 
@@ -427,19 +427,19 @@ Es una revisión estática del código: señala dónde mirar; la revisión final
 - ✓ **Oscuro**: variables del kit
 - — **Gráficas 3D**
 
-### nomina — 91%
+### nomina — 90%
 
 - ✓ **Pestañas**: 3 PestanasGoo
-- ✓ **Botones**: 211 del kit · 6 <button> propios
+- ✓ **Botones**: 214 del kit · 1 <button> propios
 - ⚠ **Listas**: 0 listas del kit y 2 <table> propia(s) (vista previa)
 - ✓ **Paginación**: 5 Paginacion
-- ✓ **Modales**: 190 usos
-- ✓ **Apilado**: 1 página(s)
+- ✓ **Modales**: 180 usos
+- — **Apilado**
 - — **Scroll**
 - ✓ **Colores**: 7 usos del acento · 16 colores fijos en TSX
 - — **Responsive**: usa solo el kit
-- ✓ **Estados**: 96
-- ✓ **Íconos**: 48 Icono · 0 <svg> propios
+- ✓ **Estados**: 98
+- ✓ **Íconos**: 39 Icono · 0 <svg> propios
 - ✓ **Oscuro**: variables del kit
 - ✓ **Gráficas 3D**: 3 con 2D · 3D
 
@@ -478,16 +478,16 @@ Es una revisión estática del código: señala dónde mirar; la revisión final
 ### pacs — 91%
 
 - ✓ **Pestañas**: 2 PestanasGoo
-- ✓ **Botones**: 180 del kit · 59 <button> propios
+- ✓ **Botones**: 187 del kit · 59 <button> propios
 - ✓ **Listas**: 6 listas del kit
 - ✓ **Paginación**: 2 Paginacion
-- ✓ **Modales**: 173 usos
-- ✓ **Apilado**: 9 página(s)
+- ✓ **Modales**: 175 usos
+- ✓ **Apilado**: 10 página(s)
 - — **Scroll**
-- ✓ **Colores**: 60 usos del acento · 59 colores fijos en TSX
+- ✓ **Colores**: 63 usos del acento · 59 colores fijos en TSX
 - — **Responsive**: usa solo el kit
 - ✓ **Estados**: 20
-- ⚠ **Íconos**: 122 Icono · 8 <svg> propios
+- ⚠ **Íconos**: 126 Icono · 8 <svg> propios
 - ✓ **Oscuro**: variables del kit
 - ✓ **Gráficas 3D**: 2 con 2D · 3D
 
@@ -718,7 +718,7 @@ Es una revisión estática del código: señala dónde mirar; la revisión final
 ### ventas — 100%
 
 - ✓ **Pestañas**: 2 PestanasGoo
-- ✓ **Botones**: 73 del kit · 3 <button> propios
+- ✓ **Botones**: 74 del kit · 3 <button> propios
 - ✓ **Listas**: 14 listas del kit
 - ✓ **Paginación**: 1 Paginacion
 - ✓ **Modales**: 48 usos
