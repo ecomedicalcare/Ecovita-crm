@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { PERFILES_DASH, SECCIONES_DASH, type DatosDash, type MiPanelDash, type SeccionDash } from '@ecovita/shared';
+import { PERFILES_DASH, SECCIONES_DASH, type DatosDash, type MiPanelDash } from '@ecovita/shared';
 import { Boton, BotonIcono, Icono, Interruptor, Modal, toast, Apilado, Rotulo, confirmar, useCambios } from '@/kit';
 import { api } from '@/lib/api';
 import { ACC_PANEL, filaPanel, LISTA_PANEL } from './clases';
@@ -8,10 +8,6 @@ import { ACC_PANEL, filaPanel, LISTA_PANEL } from './clases';
  * «Mi panel» (dash-6, plan §1): ordenar las secciones, ocultar secciones o módulos y fijar módulos al principio. Con
  * botones (subir, bajar, fijar), nunca solo con el mouse, así sirve en táctil y con teclado. Se guarda por usuario.
  */
-export const ordenDe = (d: DatosDash): SeccionDash[] => {
-  const base = PERFILES_DASH[d.perfil.id].secciones, o = d.mi_panel.orden.filter((s) => base.includes(s));
-  return [...o, ...base.filter((s) => !o.includes(s))].filter((s) => !d.mi_panel.ocultas.includes(s));
-};
 
 export function ModalMiPanel({ d, abierto, onCerrar, onGuardado }: { d: DatosDash; abierto: boolean; onCerrar: () => void; onGuardado: () => void }) {
   const [m, setM] = useState<MiPanelDash>(d.mi_panel), [ocupado, setOcupado] = useState<'' | 'guardar' | 'restablecer'>('');

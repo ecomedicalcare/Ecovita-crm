@@ -1,7 +1,7 @@
-import { useEffect, useState, type MouseEvent } from 'react';
+import { lazy, Suspense, type MouseEvent } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { PERFILES_DASH, RANGOS_REP, rangoPersonalizadoSchema, type DatosDash, type PerfilDash, type RangoRep } from '@ecovita/shared';
-import { abrirMenu, Boton, BotonIcono, Icono, IndicadorVivo, PestanasGoo, Fecha, CabeceraPagina, useErrores } from '@/kit';
+import { PERFILES_DASH, RANGOS_REP, type DatosDash, type PerfilDash, type RangoRep } from '@ecovita/shared';
+import { abrirMenu, Boton, BotonIcono, Icono, IndicadorVivo, PestanasGoo, CabeceraPagina } from '@/kit';
 import { useAuth } from '@/auth/AuthContext';
 import { cn } from '@/lib/utils';
 import { useHace } from '@/components/ecognia/Actualizado';
@@ -15,6 +15,8 @@ import { CAB, CAB_FILA, META, PERFIL, VER_COMO, VER_COMO_ETQ } from './clases';
  * trimestre y personalizado. «Ver como» solo con su
  * permiso: cambia el orden y el foco, nunca los datos.
  */
+// El período personalizado usa el calendario del kit: baja solo si se elige (M4, 24-dic-2026)
+const RangoPersonalizado = lazy(() => import('./RangoPersonalizado').then((m) => ({ default: m.RangoPersonalizado })));
 const PRINCIPALES: RangoRep[] = ['hoy', '7d', '30d', 'mes', 'anio'];
 const DIAS = ['domingo', 'lunes', 'martes', 'miércoles', 'jueves', 'viernes', 'sábado'];
 const MESES = ['enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio', 'julio', 'agosto', 'septiembre', 'octubre', 'noviembre', 'diciembre'];
@@ -25,10 +27,6 @@ export function Cabecera({ d, f, setF, privado, onPrivado, auto, onAuto, actuali
 }) {
   const { usuario, puede } = useAuth();
   const ir = useNavigate();
-  const [desde, setDesde] = useState(f.desde), [hasta, setHasta] = useState(f.hasta);
-  // Si el período cambia desde fuera (otra pestaña, «Más períodos»), los campos lo siguen
-  useEffect(() => { setDesde(f.desde); setHasta(f.hasta); }, [f.desde, f.hasta]);
-  const e = useErrores(() => rangoPersonalizadoSchema.safeParse({ desde, hasta }));
   const ahora = new Date(), h = ahora.getHours();
   const saludo = h < 12 ? 'Buenos días' : h < 19 ? 'Buenas tardes' : 'Buenas noches';
   const nombre = (usuario?.nombreCompleto ?? '').trim().split(/\s+/)[0] || 'de nuevo';
@@ -82,12 +80,7 @@ export function Cabecera({ d, f, setF, privado, onPrivado, auto, onAuto, actuali
           <Boton variante={activa === 'mas' ? 'soft' : 'ghost'} icono="chevron-down" aria-haspopup="menu" onClick={masRangos}>{activa === 'mas' ? etqRango(f.rango) : 'Más períodos'}</Boton>
         </div>
         {f.rango === 'custom' && (
-          <form className="flex flex-wrap items-start gap-2 print:hidden" noValidate
-            onSubmit={(x) => { x.preventDefault(); const r = e.validar(); if (r) setF({ ...f, ...r }); }}>
-            <Fecha etiqueta="Desde" obligatorio valor={desde} max={hasta || undefined} onCambiar={(v) => { setDesde(v); e.para('desde').onCambio(); }} error={e.para('desde').error} />
-            <Fecha etiqueta="Hasta" obligatorio valor={hasta} min={desde || undefined} onCambiar={(v) => { setHasta(v); e.para('hasta').onCambio(); }} error={e.para('hasta').error} />
-            <Boton variante="primary" type="submit" className="self-end">Aplicar período</Boton>
-          </form>
+          <Suspense fallback={null}><RangoPersonalizado f={f} setF={setF} /></Suspense>
         )}
       </div>
       {d?.perfil.ver_como && (

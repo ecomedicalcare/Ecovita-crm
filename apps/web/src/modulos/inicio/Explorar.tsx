@@ -1,9 +1,10 @@
-import { useState } from 'react';
+import { lazy, Suspense, useState } from 'react';
 import type { DatosDash, Estados } from '@ecovita/shared';
 import { Alternar, Icono, PestanasGoo, moneyCorto, nf, Tarjeta } from '@/kit';
 import { BarrasSeries } from '@/kit/graficas';
-import { Grafica } from '@/kit/graficas/Grafica';
 import { FalloBloque } from './Estados';
+import { useAlVer } from './useAlVer';
+import { ESTADO_CITA } from './estadosCita';
 import { GraficaPanel, ejePrivado, etq } from './Graficas';
 import { oculto } from './usePanel';
 import { cn } from '@/lib/utils';
@@ -15,12 +16,6 @@ import { BARRA_CUENTA, CUENTAS, MINI, SEC_T } from './clases';
  * «Estado de las citas» es dona (Chart.js). Cuentas y saldos es una lista (no es gráfica): cada caja y banco enmascarado.
  */
 type Area = 'todo' | 'finanzas' | 'agenda';
-// Colores semánticos del kit (siguen claro y oscuro); la dona los lee ya resueltos porque Chart.js pinta en canvas.
-const ESTADO_CITA: Record<string, [string, string]> = {
-  pendiente: ['Pendientes', '--ck-warn'], confirmada: ['Confirmadas', '--ck-info'], completada: ['Completadas', '--ck-ok'], cancelada: ['Canceladas', '--ck-danger'],
-  no_show: ['No asistió', '--ck-muted'], otros: ['Otros', '--ck-line'],
-};
-const resuelto = (v: string) => getComputedStyle(document.documentElement).getPropertyValue(v).trim();
 const ORIGEN: Record<string, string> = { web: 'Por la web', admin: 'En la clínica' };
 const etqMov = (t: string) => t.charAt(0).toUpperCase() + t.slice(1).replace(/_/g, ' ');
 
@@ -75,7 +70,7 @@ export function Explorar({ d, privado }: { d: DatosDash; privado: boolean }) {
                 formato={(v) => `${nf(v)} citas`} etiquetaPico="Día con más citas" />
             )}
           </GraficaPanel>
-          {est.total > 0 && <DonaEstados est={est} />}
+          {est.total > 0 && <HuecoDona est={est} />}
           <Barras clave="estudios" titulo="Estudios más pedidos" sub="Citas del período" icono="microscope" filas={ag.citas.estudios.map((e) => ({ k: e.k, v: e.n }))} dinero={false} privado={privado} />
           <Barras clave="agendan" titulo="Cómo agendan" sub="Citas por canal" icono="calendar-plus" filas={ag.citas.origen.map((o) => ({ k: ORIGEN[o.k] ?? o.k, v: o.n }))} dinero={false} privado={privado} />
         </>}
@@ -95,7 +90,7 @@ function Cuentas({ x, privado }: { x: NonNullable<Extract<NonNullable<DatosDash[
             <Icono n={c.tipo === 'banco' ? 'landmark' : 'wallet'} />
             <span>{c.nombre}{c.cuenta && <small>{c.cuenta}</small>}</span>
             <b>{oculto(privado, moneyCorto(c.saldo))}</b>
-            <svg className={BARRA_CUENTA} aria-hidden="true"><rect className="fill-acento" width={`${((Math.abs(c.saldo) / max) * 100).toFixed(0)}%`} height="100%" /></svg>
+            <i className={BARRA_CUENTA} aria-hidden="true"><svg className="block size-full"><rect className="fill-acento" width={`${((Math.abs(c.saldo) / max) * 100).toFixed(0)}%`} height="100%" /></svg></i>
           </li>
         ))}
         <li><span>Total disponible</span><b>{oculto(privado, moneyCorto(total))}</b></li>
@@ -105,16 +100,14 @@ function Cuentas({ x, privado }: { x: NonNullable<Extract<NonNullable<DatosDash[
   );
 }
 
-/** Dona «Estado de las citas»: solo los estados con citas, para que la leyenda no liste partes vacías (M2, 24-dic). */
-function DonaEstados({ est }: { est: Estados }) {
-  const partes = Object.entries(ESTADO_CITA).map(([k, [n, c]]) => ({ n, c, v: est[k as keyof Estados] ?? 0 })).filter((p) => p.v > 0);
-  return (
-    <Tarjeta libre como="article" clase={MINI}>
-      <h3><Icono n="chart-pie" />Estado de las citas</h3>
-      <Grafica alto={220} etiqueta={`Estado de las citas: ${partes.map((p) => `${p.n} ${p.v}`).join(', ')}`}
-        cfg={() => ({ type: 'doughnut', data: { labels: partes.map((p) => p.n),
-          datasets: [{ data: partes.map((p) => p.v), backgroundColor: partes.map((p) => resuelto(p.c)), borderWidth: 0 }] },
-          options: { cutout: '64%', plugins: { legend: { position: 'bottom', labels: { boxWidth: 10, font: { size: 12 } } } } } })} />
-    </Tarjeta>
-  );
+
+/**
+ * La dona es la única gráfica de Chart.js del panel (~65 KB comprimidos) y queda al final: baja recién cuando su
+ * lugar está por entrar en la pantalla (M4, 24-dic-2026). Mientras, un hueco del mismo alto para que nada salte.
+ */
+const DonaEstados = lazy(() => import('./DonaEstados').then((m) => ({ default: m.DonaEstados })));
+function HuecoDona({ est }: { est: Estados }) {
+  const [ref, visto] = useAlVer<HTMLDivElement>();
+  const hueco = <Tarjeta libre como="article" clase={cn(MINI, 'min-h-72')}><h3><Icono n="chart-pie" />Estado de las citas</h3></Tarjeta>;
+  return <div ref={ref} className="min-w-0">{visto ? <Suspense fallback={hueco}><DonaEstados est={est} /></Suspense> : hueco}</div>;
 }

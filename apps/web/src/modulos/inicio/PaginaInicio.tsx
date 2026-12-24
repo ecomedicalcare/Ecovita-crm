@@ -1,5 +1,5 @@
-import { Icono, Pagina, Apilado, CabeceraPagina } from '@/kit';
-import { useState, type ReactNode } from 'react';
+import { Pagina, Apilado, CabeceraPagina, useYaAbierto } from '@/kit';
+import { lazy, Suspense, useState, type ReactNode } from 'react';
 import { perfilDeRol, type DatosDash, type SeccionDash } from '@ecovita/shared';
 import { useAuth } from '@/auth/AuthContext';
 import { Accesos, ColaUrgente, FraseEstado } from './Ahora';
@@ -7,14 +7,16 @@ import { Cabecera } from './Cabecera';
 import { Calor, Principal, Pulso } from './Cuerpo';
 import { exportarCsv } from './csv';
 import { compartirInstantanea } from './instantanea';
-import { ModalTv } from './tv/ModalTv';
 import { Esqueleto, FalloBloque, ReintentarCtx, SinInformacion } from './Estados';
 import { Explorar } from './Explorar';
 import { TusModulos } from './Modulos';
 import { BloqueEcf } from './Ecf';
-import { ModalMiPanel, ordenDe } from './MiPanel';
-import { usePanel } from './usePanel';
+import { ordenDe, usePanel } from './usePanel';
 import { DIAG, PAGINA, PANEL } from './clases';
+
+// Los dos modales del menú ⋯ bajan aparte, la primera vez que se abren (M4, 24-dic-2026)
+const ModalTv = lazy(() => import('./tv/ModalTv').then((m) => ({ default: m.ModalTv })));
+const ModalMiPanel = lazy(() => import('./MiPanel').then((m) => ({ default: m.ModalMiPanel })));
 
 /**
  * Dashboard (dash-3 · docs/plan-dashboard.md · ficha docs/modulos/dashboard.md): «el panel que te conoce».
@@ -31,6 +33,7 @@ export function PaginaInicio() {
 function Panel({ uid, nombreUsuario }: { uid: number; nombreUsuario: string }) {
   const { f, setF, privado, alternarPrivado, auto, alternarAuto, datos: d, error, cargando, actualizando, recargar } = usePanel();
   const [personalizar, setPersonalizar] = useState(false), [tv, setTv] = useState(false);
+  const yaTv = useYaAbierto(tv), yaPersonalizar = useYaAbierto(personalizar);
   const cab = (
     <Cabecera d={d} f={f} setF={setF} privado={privado} onPrivado={alternarPrivado} auto={auto} onAuto={alternarAuto} actualizando={actualizando}
       onActualizar={() => void recargar()} onCsv={() => d && void exportarCsv(d, privado)} onPersonalizar={() => setPersonalizar(true)}
@@ -61,8 +64,10 @@ function Panel({ uid, nombreUsuario }: { uid: number; nombreUsuario: string }) {
             {ordenDe(d).map((k) => <div key={k} className="max-w-full min-w-0">{sec[k]}</div>)}
           </>
         )}
-        <ModalTv abierto={tv} onCerrar={() => setTv(false)} />
-        <ModalMiPanel d={d} abierto={personalizar} onCerrar={() => setPersonalizar(false)} onGuardado={() => void recargar()} />
+        <Suspense fallback={null}>
+          {yaTv && <ModalTv abierto={tv} onCerrar={() => setTv(false)} />}
+          {yaPersonalizar && <ModalMiPanel d={d} abierto={personalizar} onCerrar={() => setPersonalizar(false)} onGuardado={() => void recargar()} />}
+        </Suspense>
         {d.diagnostico && <details className={DIAG}><summary>{d.diagnostico.length === 1 ? '1 dato no disponible' : `${d.diagnostico.length} datos no disponibles`}</summary><ul>{d.diagnostico.map((x) => <li key={x}>{x}</li>)}</ul></details>}
       </Apilado>
       </ReintentarCtx.Provider>

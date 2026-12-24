@@ -97,7 +97,7 @@ export const BALA_PISTA = 'block h-3.5 w-full overflow-hidden rounded-md bg-dest
 export const CUENTAS =
   'm-0 grid list-none p-0 [&>li]:grid [&>li]:grid-cols-cuenta [&>li]:items-center [&>li]:gap-x-2 [&>li]:gap-y-0.5 [&>li]:border-b [&>li]:border-border [&>li]:py-2 [&>li]:text-sm [&_li>svg]:size-4 [&_li>svg]:text-muted-foreground [&_li>span]:grid [&_li>span]:min-w-0 [&_li>span]:wrap-anywhere [&_small]:text-2xs [&_small]:text-muted-foreground [&_b]:whitespace-nowrap [&_b]:tabular-nums [&>li:last-child]:grid-cols-contenido-accion [&>li:last-child]:border-b-0 [&>li:last-child]:font-extrabold';
 
-/** La barra del saldo de cada cuenta (SVG: el ancho sale del dato sin estilo en línea). */
+/** La barra del saldo de cada cuenta (un SVG dentro: el ancho sale del dato sin estilo en línea). */
 export const BARRA_CUENTA = 'col-span-2 col-start-2 block h-1 w-full overflow-hidden rounded-xs bg-muted';
 
 /** Tus módulos: tarjeta-botón con el enlace ↗ aparte (sin botones anidados). */
