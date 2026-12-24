@@ -37,7 +37,8 @@ export interface FilaCosto {
   clave: string; nombre: string; personas: number;
   salario: number; otros: number; especiales: number; prestaciones: number; bruto: number;
   afp: number; sfs: number; srl: number; infotep: number; aportes: number; costo: number; parte: number;
-  meses: { mes: string; costo: number }[];
+  /** Por mes del rango: costo = bruto + aportes (la gráfica de área apila los dos). */
+  meses: { mes: string; costo: number; bruto: number; aportes: number }[];
 }
 export interface ReporteCosto { por: AgruparCosto; filas: FilaCosto[]; total: FilaCosto; meses: string[]; recibos: number }
 
@@ -47,7 +48,7 @@ const grupo = (r: ReciboCosto, por: AgruparCosto): [string, string] => {
   if (por === 'medico') return r.medico ? [`e${r.empleadoId}`, r.nombre] : ['', 'Personal que no es médico'];
   return [`e${r.empleadoId}`, r.nombre];
 };
-const vacia = (clave: string, nombre: string): FilaCosto & { ids: Set<number>; porMes: Map<string, number> } => ({
+const vacia = (clave: string, nombre: string): FilaCosto & { ids: Set<number>; porMes: Map<string, { b: number; a: number }> } => ({
   clave, nombre, personas: 0, salario: 0, otros: 0, especiales: 0, prestaciones: 0, bruto: 0, afp: 0, sfs: 0, srl: 0, infotep: 0, aportes: 0, costo: 0, parte: 0,
   meses: [], ids: new Set(), porMes: new Map(),
 });
@@ -82,13 +83,17 @@ export function agruparCosto(recibos: readonly ReciboCosto[], por: AgruparCosto,
       f.salario += r.salario; f.especiales += r.especiales; f.prestaciones += r.prestaciones; f.bruto += r.bruto;
       f.otros += r.bruto - r.salario - r.especiales - r.prestaciones;
       f.afp += r.afp; f.sfs += r.sfs; f.srl += r.srl; f.infotep += r.infotep; f.aportes += aportes; f.costo += r.bruto + aportes;
-      f.porMes.set(r.mes, (f.porMes.get(r.mes) ?? 0) + r.bruto + aportes);
+      const m = f.porMes.get(r.mes) ?? { b: 0, a: 0 };
+      f.porMes.set(r.mes, { b: m.b + r.bruto, a: m.a + aportes });
     }
   }
   const cerrar = (f: ReturnType<typeof vacia>): FilaCosto => {
     const { ids, porMes, ...resto } = f;
     const n = Object.fromEntries(Object.entries(resto).map(([k, v]) => [k, typeof v === 'number' ? r2(v) : v])) as unknown as FilaCosto;
-    return { ...n, personas: ids.size, parte: tot.costo ? r2((f.costo / tot.costo) * 100) : 0, meses: meses.map((mes) => ({ mes, costo: r2(porMes.get(mes) ?? 0) })) };
+    return { ...n, personas: ids.size, parte: tot.costo ? r2((f.costo / tot.costo) * 100) : 0, meses: meses.map((mes) => {
+      const m = porMes.get(mes) ?? { b: 0, a: 0 };
+      return { mes, costo: r2(m.b + m.a), bruto: r2(m.b), aportes: r2(m.a) };
+    }) };
   };
   const filas = [...mapa.values()].map(cerrar).sort((a, b) => b.costo - a.costo || a.nombre.localeCompare(b.nombre));
   return { por, filas, total: cerrar(tot), meses, recibos: recibos.length };
