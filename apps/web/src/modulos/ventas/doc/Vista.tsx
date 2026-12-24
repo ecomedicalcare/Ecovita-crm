@@ -104,6 +104,7 @@ export function Vista({ d, recargar }: { d: DocVenta; recargar: () => void }) {
         {d.estado !== 'borrador' && <div className="vt-dos">
           <Boton variante="ghost" icono="file-text" onClick={() => void api.abrirPdf(d.publicId ?? d.id)}>PDF</Boton>
           <Boton variante="ghost" icono="printer" onClick={() => void api.imprimirTicket(d.publicId ?? d.id)}>Ticket</Boton>
+          {d.tipo === 'factura' && !!d.paciente_id && d.estado !== 'anulada' && <Boton variante="ghost" icono="qr-code" onClick={() => void import('../../docmed/pdf/recibo').then((x) => x.abrirTicket('factura', d.id))}>Ticket del portal</Boton>}
           {d.estado !== 'anulada' && <Boton variante="ghost" icono="send" onClick={() => setModal('enviar')}>Enviar</Boton>}</div>}
       </Resumen>
       <VistaVivo doc={d} />

@@ -1,8 +1,8 @@
 import qrcode from 'qrcode-generator';
-import type { OrigenTicket, TicketAcceso } from '@ecovita/shared';
-import { api } from '@/lib/api';
+import { esTicketOmitido, type OrigenTicket, type TicketAcceso, type TicketOmitido } from '@ecovita/shared';
+import { ErrorApi, api } from '@/lib/api';
 import { urlArchivo } from '@/lib/archivos';
-import { toast } from '@/kit';
+import { confirmar, toast } from '@/kit';
 import { escribirDoc } from '@/lib/ventanaDoc';
 import { filaLogo, imgLogo } from '@/lib/logoDoc';
 import { svgCode128 } from '@/lib/codigoBarras';
@@ -84,17 +84,38 @@ ${auto ? '' : `<div class="acc"><button type="button" data-accion="imprimir">Imp
 </body></html>`;
 }
 
-/** Imprime el ticket de acceso de la visita del documento o la cita (cada vez con una clave nueva). */
-export async function abrirTicket(origen: OrigenTicket, id: number, imprimir = false) {
+/**
+ * Imprime el ticket de acceso de la visita del documento, la cita o la factura (cada vez con una clave nueva). qr-3: si la
+ * visita ya tiene ticket, pregunta antes, porque el que tiene el paciente deja de servir.
+ */
+export async function abrirTicket(origen: OrigenTicket, id: number, imprimir = false, reimprimir = false) {
   const v = window.open('', '_blank');
   if (!v) return toast('warn', 'El navegador bloqueó la ventana: permita las ventanas emergentes para ver el ticket.');
   v.document.write('<p style="font:14px system-ui;padding:2rem;color:#475569">Preparando el ticket…</p>');
   try {
-    const d = await api<TicketAcceso>('/api/visitas/ticket', { method: 'POST', body: JSON.stringify({ origen, id }), cache: 'no-store' });
+    const d = await api<TicketAcceso>('/api/visitas/ticket', { method: 'POST', body: JSON.stringify({ origen, id, reimprimir }), cache: 'no-store' });
     escribirDoc(v, reciboHtml(d, imprimir), { imprimir });
   } catch (e) {
+    if (e instanceof ErrorApi && e.codigo === 'ya_impreso') {
+      v.close();
+      const ok = await confirmar({ title: '¿Reimprimir el ticket del portal?', text: `${e.message} Hágalo solo si el paciente lo perdió.`, confirmButtonText: 'Reimprimir con clave nueva', icon: 'warning' });
+      if (ok.isConfirmed) await abrirTicket(origen, id, imprimir, true);
+      return;
+    }
     v.document.open();
     v.document.write(`<div style="max-width:90mm;margin:10mm auto;padding:5mm;background:#fff;border-radius:3mm;font:14px Arial;text-align:center"><b>No se puede imprimir el ticket</b><br><br>${h(e instanceof Error ? e.message : 'Error')}</div>`);
     v.document.close();
   }
+}
+
+/**
+ * qr-3 (Carlos 23-dic-2026, «Siempre, junto con la factura»): al cobrar, el ticket del portal sale solo, directo a la
+ * impresora, si la factura lleva algo clínico y el paciente todavía no tiene su ticket de hoy. Nunca frena el cobro.
+ */
+export async function ticketAlCobrar(origen: 'cita' | 'factura', id: number) {
+  try {
+    const r = await api<TicketAcceso | TicketOmitido>('/api/visitas/ticket', { method: 'POST', body: JSON.stringify({ origen, id, auto: true }), cache: 'no-store' });
+    if (esTicketOmitido(r)) { if (r.omitido === 'ya_impreso') toast('info', r.msg); return; }
+    (await import('../../agenda/imprimir')).imprimirDoc(reciboHtml(r, true));
+  } catch (e) { toast('warn', `El cobro quedó, pero el ticket del portal no salió: ${e instanceof Error ? e.message : 'error'}. Imprímalo desde la cita o la factura.`); }
 }

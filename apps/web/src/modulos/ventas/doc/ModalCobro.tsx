@@ -11,7 +11,8 @@ export function ModalCobro({ id, saldo, moneda, onCerrar }: { id: number; saldo:
     e?.preventDefault();
     if (mal) return;
     setOc(true);
-    try { const r = await api.cobrar({ id, monto: m, metodo, referencia: ref }); toast('ok', r.mensaje); onCerrar(true); }
+    try { const r = await api.cobrar({ id, monto: m, metodo, referencia: ref }); toast('ok', r.mensaje); onCerrar(true);
+      void import('../../docmed/pdf/recibo').then((x) => x.ticketAlCobrar('factura', id)); } // qr-3: el ticket del portal sale solo
     catch (er) { toast('error', er instanceof Error ? er.message : String(er)); } finally { setOc(false); }
   };
   return (
