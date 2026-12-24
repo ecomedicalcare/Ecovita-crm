@@ -1,3 +1,4 @@
+import { Input } from '@/components/ui/input';
 import { useEffect, useMemo, useState } from 'react';
 import qrcode from 'qrcode-generator';
 import type { EnlaceTv } from '@ecovita/shared';
@@ -66,7 +67,7 @@ export function CompartirTv({ abierto, onCerrar, puedeLlamar }: { abierto: boole
             <div className={COMP.col}>
               <label className={COMP.etiqueta} htmlFor="agTvUrl">Enlace de la pantalla (no pide iniciar sesión)</label>
               <div className={COMP.url}>
-                <input id="agTvUrl" className="ck-input" value={url} readOnly spellCheck={false} onFocus={(x) => x.target.select()} />
+                <Input id="agTvUrl" value={url} readOnly spellCheck={false} onFocus={(x) => x.target.select()} />
                 <Boton variante="primary" tamano="sm" icono={copiado ? 'check' : 'copy'} onClick={() => void copiar()}>{copiado ? 'Copiado' : 'Copiar'}</Boton>
               </div>
               <div className={COMP.acc}>

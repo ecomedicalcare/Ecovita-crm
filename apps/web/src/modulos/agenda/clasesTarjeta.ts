@@ -16,7 +16,7 @@ export const TAR = {
   paso: 'flex items-center justify-between gap-2.5 rounded-lg bg-muted py-2 pr-2.5 pl-3 text-dato font-semibold [&>span]:inline-flex [&>span]:items-center [&>span]:gap-1.5',
   cuando: 'm-0 grid grid-cols-tecla-texto items-start gap-2 text-dato leading-snug [&_small]:text-muted-foreground',
   estudios: 'm-0 mt-0.5 grid list-none gap-1 border-t border-border p-0 pt-2 text-dato [&_li]:flex [&_li]:justify-between [&_li]:gap-2.5 [&_b]:whitespace-nowrap [&_b]:tabular-nums',
-  cobro: 'flex flex-wrap items-center gap-x-2 gap-y-1.5 text-dato [&>span:first-child_b]:text-monto [&>span:first-child_b]:tabular-nums [&_.ck-btn]:ml-auto',
+  cobro: 'flex flex-wrap items-center gap-x-2 gap-y-1.5 text-dato [&>span:first-child_b]:text-monto [&>span:first-child_b]:tabular-nums [&_[data-slot=button]]:ml-auto',
   contacto: 'flex flex-wrap gap-1.5',
   whatsapp: 'text-ok!',
   nota: 'm-0 flex gap-1.5 text-xs text-muted-foreground',

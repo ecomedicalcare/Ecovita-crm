@@ -10,8 +10,8 @@
     "hojasEnModulos": 77,
     "variablesUnicas": 738,
     "clasesPisadas": 164,
-    "estiloEnLinea": 489,
-    "hexEnTsxModulos": 349,
+    "estiloEnLinea": 487,
+    "hexEnTsxModulos": 347,
     "claseArbitraria": 0
   },
   "porCapa": {
@@ -72,9 +72,9 @@
       "medias": 1
     },
     "nuevo": {
-      "hojas": 36,
-      "lineas": 5207,
-      "hex": 256,
+      "hojas": 37,
+      "lineas": 5246,
+      "hex": 260,
       "important": 12,
       "medias": 72
     }
@@ -322,8 +322,8 @@
       "important": 0
     },
     "agenda": {
-      "hojas": 2,
-      "lineasCss": 21,
+      "hojas": 1,
+      "lineasCss": 16,
       "hex": 0,
       "important": 0
     },

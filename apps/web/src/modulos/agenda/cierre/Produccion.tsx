@@ -1,3 +1,4 @@
+import { NotaCampo } from '@/components/ecognia/Bloques';
 import { cn } from '@/lib/utils';
 import { MET } from './clases';
 import { Icono } from '@/kit';
@@ -36,7 +37,7 @@ export function Produccion({ f, filtrar }: { f: FiltroCierre; filtrar: (medico: 
           </li>
         ))}
       </ul>
-      <p className="ck-hint">Cada cobro se reparte entre los estudios de su factura o cita. Lo anulado resta el día que se anuló.</p>
+      <NotaCampo>Cada cobro se reparte entre los estudios de su factura o cita. Lo anulado resta el día que se anuló.</NotaCampo>
     </section>
   );
 }

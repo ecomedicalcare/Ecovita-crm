@@ -1,3 +1,4 @@
+import { Cargando } from '@/kit';
 import { ESTADOS_CITA, type ResumenAgenda } from '@ecovita/shared';
 import { Icono, nf } from '@/kit';
 import { dinero } from '../util';
@@ -26,7 +27,7 @@ export function Dona({ valores, centro, sub }: { valores: { v: number; c: string
 }
 
 export function ResumenAnio({ y, r }: { y: string; r: ResumenAgenda | undefined }) {
-  if (!r) return <section aria-busy="true"><div className="eco-esqueleto"><i /><i /><i /></div></section>;
+  if (!r) return <section aria-busy="true"><Cargando /></section>;
   const tot = ESTADOS.reduce((a, k) => a + r.por_estado[k], 0);
   const top = r.estudios[0];
   return (

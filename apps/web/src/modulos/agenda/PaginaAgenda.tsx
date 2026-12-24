@@ -1,3 +1,4 @@
+import { CabeceraPagina, Cargando, FalloLinea, Pagina } from '@/kit';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useAuth } from '@/auth/AuthContext';
@@ -40,7 +41,6 @@ import { Anio } from './vistas/Anio';
 import { marcasMedicos } from './vistas/Bloque';
 import { Lista, Sala } from './vistas/Lista';
 import { Rejilla } from './vistas/Rejilla';
-import '@/kit/estilos/modulos/historia.css';
 import '@/estilos/modulo-agenda.css';
 
 /**
@@ -146,7 +146,7 @@ export function PaginaAgenda() {
   ]);
 
   const cuerpo = () => {
-    if (!op) return <div className="eco-esqueleto" aria-busy="true"><i /><i /><i /></div>;
+    if (!op) return <Cargando />;
     if (vista === 'month') return <Mes fecha={fe} hoy={hoy} citas={citas} festivos={fest} horarios={op.horarios} marcas={marcas} abrir={verRapida} irDia={setDiaVer}
       mover={op.perm.editar ? arrastrar : undefined} papelera={op.perm.eliminar ? (c) => accion(c, 'papelera') : undefined} tareas={ta ? (d, n) => <TareasDia ta={ta} fecha={d} max={n} /> : undefined} />;
     if (vista === 'year') return <Anio fecha={fe} hoy={hoy} d={an.datos} r={resAnio.datos} horarios={op.horarios} irDia={setDiaVer} irMes={(m) => { setFecha(m); cambiarVista('month'); }} cambiarAnio={(dir) => setFecha(mover('year', fe, dir))} />;
@@ -160,17 +160,12 @@ export function PaginaAgenda() {
   };
 
   return (
-    <div className="ck-page ag-page ck-apilado min-h-0 p-0 [&_b]:tabular-nums [&_small]:tabular-nums print:overflow-visible print:border-border print:bg-white print:shadow-none print:color-exacto">
-      {/* Título, fecha de hoy y «Nueva cita» siempre en la misma línea (como agenda.php); los KPIs debajo */}
-      <header className="ck-header ag-cabeza flex-col flex-nowrap items-stretch gap-1">
-        {/* S7 (HOM-015, RES-006): encabezado del kit, con la fecha de hoy como ck-sub (pasa de línea, nunca se corta) y «Nueva cita» en ck-actions */}
-        <div className="flex min-w-0 flex-wrap items-start justify-between gap-x-3.5 gap-y-2">
-          <div className="min-w-0">
-            <h1 className="ck-title"><span className="ck-title__ico"><Icono n="calendar" /></span> Agenda</h1>
-            <p className="ck-sub mt-1">{fechaLargaHoy(hoy)}</p>
-          </div>
-          {op?.perm.crear && <div className="ck-actions flex-none print:hidden"><Boton variante="primary" icono="calendar-plus" onClick={() => setNueva({ fecha: vista === 'sala' ? hoy : fe })}>Nueva cita</Boton></div>}
-        </div>
+    <Pagina clase="ag-page min-h-0 p-0 [&_b]:tabular-nums [&_small]:tabular-nums print:overflow-visible print:border-border print:bg-white print:shadow-none print:color-exacto">
+      {/* Título, fecha de hoy y «Nueva cita» siempre en la misma línea; los KPIs debajo. Encabezado del kit (S7, HOM-015, RES-006) */}
+      <header className="flex flex-col gap-1">
+        <CabeceraPagina icono="calendar" titulo="Agenda" sub={fechaLargaHoy(hoy)} clase="mb-0 gap-x-3.5 gap-y-2" claseTexto="min-w-0" claseSub="mt-1"
+          claseAcciones="flex-none print:hidden max-sm:w-full max-sm:*:flex-auto max-sm:*:justify-center"
+          acciones={op?.perm.crear && <Boton variante="primary" icono="calendar-plus" onClick={() => setNueva({ fecha: vista === 'sala' ? hoy : fe })}>Nueva cita</Boton>} />
         <Franja k={k} sigue={k?.sigue ?? null} />
         <AvisoInsumos fecha={vista === 'sala' ? hoy : fe} />
         <AvisoFacturas />
@@ -181,7 +176,7 @@ export function PaginaAgenda() {
       {/* Revisión impecable (Carlos, 2-dic): el buscador va primero y ocupa el espacio libre (su fila
           en pantallas medianas; una sola fila en las grandes); en el celular, herramientas → resumen → buscador. Las vistas van a todo el ancho debajo. */}
       <div className="ag-herr @container relative z-45 flex flex-wrap items-center justify-between gap-y-2 rounded-2xl border border-border bg-card px-2.5 py-2 shadow-sm print:hidden" ref={barra}>
-        <nav className={cn(GRUPO, 'flex-initial @2xl:pl-0 @7xl:pl-3 @7xl:before:absolute @7xl:before:inset-y-1.5 @7xl:before:left-0 @7xl:before:w-px @7xl:before:bg-border @max-2xl:grid @max-2xl:grid-cols-2 @max-2xl:pt-0 @max-3xs:grid-cols-1 [&_.ck-btn]:font-semibold max-sm:[&_.ck-btn]:text-xs @max-2xl:[&_.ck-btn]:min-w-0 @max-2xl:[&_.ck-btn]:justify-center @max-2xl:[&_.ck-btn]:h-auto @max-2xl:[&_.ck-btn]:min-h-9 @max-2xl:[&_.ck-btn]:whitespace-normal @max-2xl:[&_.ck-btn]:text-center @max-2xl:[&_.ck-btn]:leading-tight')} aria-label="Herramientas de la agenda">
+        <nav className={cn(GRUPO, 'flex-initial @2xl:pl-0 @7xl:pl-3 @7xl:before:absolute @7xl:before:inset-y-1.5 @7xl:before:left-0 @7xl:before:w-px @7xl:before:bg-border @max-2xl:grid @max-2xl:grid-cols-2 @max-2xl:pt-0 @max-3xs:grid-cols-1 [&_[data-slot=button]]:font-semibold max-sm:[&_[data-slot=button]]:text-xs @max-2xl:[&_[data-slot=button]]:min-w-0 @max-2xl:[&_[data-slot=button]]:justify-center @max-2xl:[&_[data-slot=button]]:h-auto @max-2xl:[&_[data-slot=button]]:min-h-9 @max-2xl:[&_[data-slot=button]]:whitespace-normal @max-2xl:[&_[data-slot=button]]:text-center @max-2xl:[&_[data-slot=button]]:leading-tight')} aria-label="Herramientas de la agenda">
           <Boton variante="ghost" tamano="sm" icono="hourglass" onClick={() => setEspera(true)}>Lista de espera</Boton>
           <Boton variante="ghost" tamano="sm" icono="receipt" onClick={() => abrirCierre(periodoDe(vista), vista === 'sala' ? hoy : fe)}>Cierre de caja</Boton>
           <Boton variante="ghost" tamano="sm" icono="send" onClick={() => setAvisosAb(true)}>Avisos y recordatorios</Boton>
@@ -210,7 +205,7 @@ export function PaginaAgenda() {
             return <TotalesDia citas={ev.datos?.citas ?? []} desde={d} hasta={h} etiqueta={vista === 'day' ? 'del día' : vista === 'week' ? 'de la semana' : 'del mes'} accion={impr} />;
           })()}
         </div>
-        {ev.error && !ev.datos ? <p className="hc-err" role="alert">{ev.error}</p> : cuerpo()}
+        {ev.error && !ev.datos ? <FalloLinea mensaje={ev.error} onReintentar={ev.recargar} /> : cuerpo()}
         {vista !== 'year' && <Pie citas={citas} festivos={Object.keys(fest).length} foco={foco} fijo={fijo} setFoco={setFoco} setFijo={setFijo} cargando={ev.actualizando} />}
       </section>
       {op && <Tarjeta r={rapida && { ...rapida, c: ev.datos?.citas.find((x) => x.id === rapida.c.id) ?? rapida.c }} op={op} hoy={hoy} onCerrar={cerrarRapida} accion={accion} detalle={setSel} />}
@@ -231,6 +226,6 @@ export function PaginaAgenda() {
       <CompartirTv abierto={tvAb} onCerrar={() => setTvAb(false)} puedeLlamar={!!op && (op.perm.cambiarEstado || op.perm.configurar)} />
       {op && <PanelAvisos abierto={avisosAb} op={op} onCerrar={() => setAvisosAb(false)} />}
       {op && <ModalCita pedido={nueva} op={op} onCerrar={() => setNueva(null)} alGuardar={() => undefined} />}
-    </div>
+    </Pagina>
   );
 }

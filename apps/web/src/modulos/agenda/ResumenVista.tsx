@@ -1,3 +1,4 @@
+import { Cargando } from '@/kit';
 import { ESTADO_RV, HUNDIDO, RV } from './clasesResumen';
 import { useEffect, useState } from 'react';
 import { createPortal } from 'react-dom';
@@ -51,7 +52,7 @@ export function ResumenVista({ vista, fecha, desde, hasta, medico }: Props) {
             <div><small>Resumen de la vista</small><b>{vista === 'sala' ? 'Hoy' : etiquetaPeriodo(vista === 'list' ? 'list' : vista === 'medicos' ? 'day' : vista, fecha, d, h)}</b></div>
             {cargando && <span className={RV.cargando} aria-label="Actualizando" />}
           </header>
-          {!r && error ? <FalloLinea mensaje="No se pudo cargar el resumen" onReintentar={recargar} /> : !r ? <div className="eco-esqueleto" aria-busy="true"><i /><i /><i /></div> : (
+          {!r && error ? <FalloLinea mensaje="No se pudo cargar el resumen" onReintentar={recargar} /> : !r ? <Cargando /> : (
             <div className={RV.mazo}>
               <Tarjeta i={0} ico="coins" titulo="Facturado"
                 frente={<><strong className={RV.numero()}>{dinero(r.facturado)}</strong><small>{r.citas_con_costo} cita{r.citas_con_costo === 1 ? '' : 's'} confirmadas o completadas</small>

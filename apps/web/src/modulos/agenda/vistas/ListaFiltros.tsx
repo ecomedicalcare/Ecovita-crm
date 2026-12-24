@@ -75,7 +75,7 @@ export function ListaFiltros({ citas, f, poner, hoy, desde, hasta, rango, imprim
     />
   );
   return (
-    <div className={cn(FILTROS.raiz, 'ck-apilado')}>
+    <div className={cn(FILTROS.raiz, 'flex flex-col gap-6')}>
       <div className={FILTROS.fila}>
         <div className={FILTROS.rapidos} role="group" aria-label="Fechas rápidas">
           {rapidos.map(([t, d, h]) => (

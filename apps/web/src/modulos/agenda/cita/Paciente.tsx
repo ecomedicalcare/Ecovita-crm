@@ -1,3 +1,4 @@
+import { CajaBusqueda } from '@/kit';
 import { lazy, Suspense, useState } from 'react';
 import { NACIONALIDADES, type LecturaDoc } from '@ecovita/shared';
 import { Autocompletar, Boton, BotonIcono, Icono, useAngosto } from '@/kit';
@@ -7,7 +8,6 @@ import { NotaCampo, SeccionPanel } from '@/components/ecognia/Bloques';
 import { pacientes, type PacienteCita } from '../api';
 import { AvisoDup } from './AvisoDup';
 import type { FormCita, Poner } from './estado';
-import '@/kit/estilos/modulos/historia.css';
 
 // ag-1b: el lector de Pacientes (cámara + OCR) solo se descarga al abrirlo
 const ModalLector = lazy(() => import('../../pacientes/lector/ModalLector').then((m) => ({ default: m.ModalLector })));
@@ -18,10 +18,10 @@ const ModalLector = lazy(() => import('../../pacientes/lector/ModalLector').then
  */
 const pintarPac = (p: PacienteCita) => (
   <>
-    <span className="hc-av" data-sexo={p.sexo ?? ''}>
+    <span className="avatar-pac" data-sexo={p.sexo ?? ''}>
       {`${p.nombre[0] ?? ''}${p.apellido[0] ?? ''}`.toUpperCase()}
     </span>
-    <div className="ck-ac__t">
+    <div className="min-w-0 flex-1">
       <b>
         {p.nombre} {p.apellido}
       </b>
@@ -125,8 +125,7 @@ export function Paciente({
           <BotonIcono icono="x" etiqueta="Quitar el paciente vinculado" onClick={() => elegir(null)} />
         </div>
       ) : (
-        <div className="ck-search hc-acwrap">
-          <Icono n="search" />
+        <CajaBusqueda>
           <Autocompletar<PacienteCita>
             type="search"
             placeholder={angosto ? 'Buscar paciente…' : 'Buscar paciente por nombre, cédula, código o teléfono…'}
@@ -136,7 +135,7 @@ export function Paciente({
             elegir={elegir}
             vacio={() => 'No está registrado: escribe sus datos abajo (su ficha se crea al cobrar la cita).'}
           />
-        </div>
+        </CajaBusqueda>
       )}
       <div className="grid gap-3 sm:grid-cols-2 md:grid-cols-3">
         <Campo

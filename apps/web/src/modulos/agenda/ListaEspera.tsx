@@ -6,7 +6,6 @@ import { Seleccion, Campo } from '@/components/ecognia/Campos';
 import { NotaCampo } from '@/components/ecognia/Bloques';
 import { useConsulta } from '@/lib/consulta';
 import { CLAVE_ESPERA, enviar, listaEspera, type EnEspera } from './api';
-import '@/kit/estilos/modulos/historia.css';
 
 /**
  * Lista de espera (agenda-r12 del CRM): quién quiere un hueco antes, con su preferencia. Agendar abre la cita con sus
@@ -108,7 +107,7 @@ export function ListaEspera({ abierto, op, onCerrar, agendar }: Props) {
         </section>
       )}
       {error && !datos ? (
-        <p className="hc-err">{error}</p>
+        <NotaCampo tono="peligro">{error}</NotaCampo>
       ) : !ls.length && !form ? (
         <Vacio
           icono="hourglass"
@@ -134,7 +133,7 @@ export function ListaEspera({ abierto, op, onCerrar, agendar }: Props) {
                     .filter(Boolean)
                     .join(' · ')}
                 </small>
-                {e.notas && <small className="ck-muted">{e.notas}</small>}
+                {e.notas && <small className="text-muted-foreground">{e.notas}</small>}
               </div>
               <div className={ESP.botones}>
                 {op.perm.crear && (

@@ -115,7 +115,7 @@ export function Elegir({ d, fuera, poner }: { d: Cierre; fuera: number[]; poner:
           );
         })}
       </ul>
-      <p className={cn('ck-hint', SEL.nota)}>Lo que desmarques sale del total, del ticket, de la carta y de la impresión. No cambia nada en la cita, la factura ni Contabilidad.</p>
+      <p className={cn('m-0 text-xs text-muted-foreground', SEL.nota)}>Lo que desmarques sale del total, del ticket, de la carta y de la impresión. No cambia nada en la cita, la factura ni Contabilidad.</p>
     </div>
   );
 }

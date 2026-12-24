@@ -1,3 +1,4 @@
+import { Cargando, FalloLinea } from '@/kit';
 import { CZ } from './clases';
 import { Fecha } from '@/components/ecognia/CamposTiempo';
 import { useEffect, useMemo, useState } from 'react';
@@ -15,7 +16,6 @@ import { Produccion } from './Produccion';
 import { useAuth } from '@/auth/AuthContext';
 import { escribirDoc } from '@/lib/ventanaDoc';
 import { copiarTexto } from '@/lib/portapapeles';
-import '@/kit/estilos/modulos/historia.css';
 
 /**
  * Recibo de cierre (agenda-cierre.php + agenda-cierre.js) en un modal emergente como el CRM (Carlos, 20-nov-2026: el panel
@@ -163,7 +163,7 @@ export function PanelCierre({ abierto, op, onCerrar, inicio }: Props) {
           <Boton variante="ghost" icono="copy" disabled={!datos} onClick={() => void copiar()}>
             Copiar resumen
           </Boton>
-          <div className="ck-modal__foot-r">
+          <div className="ml-auto flex flex-wrap items-center gap-2">
             <Boton variante="ghost" icono="external-link" disabled={!datos} onClick={abrirAparte}>
               Abrir
             </Boton>
@@ -221,15 +221,9 @@ export function PanelCierre({ abierto, op, onCerrar, inicio }: Props) {
             </div>
           )}
           {error && !datos ? (
-            <p className="hc-err" role="alert">
-              {error}
-            </p>
+            <FalloLinea mensaje={error} />
           ) : !datos ? (
-            <div className="eco-esqueleto" aria-busy="true">
-              <i />
-              <i />
-              <i />
-            </div>
+            <Cargando />
           ) : (
             <>
               <Kpis d={datos} montos={fmt.montos} />

@@ -1,3 +1,4 @@
+import { Cargando, FalloLinea } from '@/kit';
 import { FORM } from './clases';
 import { useEffect, useRef, useState } from 'react';
 import type { OpcionesAgenda } from '@ecovita/shared';
@@ -201,7 +202,7 @@ export function ModalCita({ pedido, op, onCerrar, alGuardar }: Props) {
               </>
             )}
           </span>
-          <div className="ck-modal__foot-r">
+          <div className="ml-auto flex flex-wrap items-center gap-2">
             <Boton onClick={onCerrar}>Cancelar</Boton>
             <Boton
               variante="primary"
@@ -217,11 +218,7 @@ export function ModalCita({ pedido, op, onCerrar, alGuardar }: Props) {
       }
     >
       {cargando ? (
-        <div className="eco-esqueleto" aria-busy="true">
-          <i />
-          <i />
-          <i />
-        </div>
+        <Cargando />
       ) : (
         <div className="flex min-w-0 flex-col gap-6 lg:grid lg:grid-cols-5 lg:items-start">
           <div className="contents lg:col-span-3 lg:flex lg:min-w-0 lg:flex-col lg:gap-6">

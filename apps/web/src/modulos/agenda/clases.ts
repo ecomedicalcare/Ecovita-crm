@@ -15,4 +15,4 @@ export const SEPARADOR =
 
 /** Panel flotante (filtros): se centra junto al botón; en el celular baja como hoja (usePopCentro pone is-hoja). */
 export const PANEL_FLOTA =
-  'fixed z-1200 grid w-75 gap-2.5 rounded-2xl border border-border bg-popover p-3.5 text-popover-foreground shadow-lg animate-in fade-in-0 zoom-in-95 duration-200 motion-reduce:animate-none [&_.ck-label]:grid [&_.ck-label]:gap-1 [&_.ck-label]:text-xs [&.is-hoja]:inset-x-3 [&.is-hoja]:top-auto [&.is-hoja]:bottom-3 [&.is-hoja]:max-h-4/5 [&.is-hoja]:w-auto [&.is-hoja]:origin-bottom';
+  'fixed z-1200 grid w-75 gap-2.5 rounded-2xl border border-border bg-popover p-3.5 text-popover-foreground shadow-lg animate-in fade-in-0 zoom-in-95 duration-200 motion-reduce:animate-none [&.is-hoja]:inset-x-3 [&.is-hoja]:top-auto [&.is-hoja]:bottom-3 [&.is-hoja]:max-h-4/5 [&.is-hoja]:w-auto [&.is-hoja]:origin-bottom';

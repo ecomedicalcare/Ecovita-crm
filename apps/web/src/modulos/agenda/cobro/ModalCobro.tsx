@@ -1,3 +1,4 @@
+import { Cargando, FalloLinea } from '@/kit';
 import { useEffect, useMemo, useState } from 'react';
 import type { CitaAgenda } from '@ecovita/shared';
 import { useNavigate } from 'react-router-dom';
@@ -14,7 +15,6 @@ import { CLAVE_METODOS, enviar, metodosPago, recibo, type RespCobro } from '../a
 import { imprimirRecibo } from '../imprimir';
 import { preguntarDuplicado } from './duplicado';
 import { diaCorto, dinero, h12 } from '../util';
-import '@/kit/estilos/modulos/historia.css';
 import { useOpcionesVenta, type ValVendedor } from '../../ventas/doc/Vendedor';
 
 /**
@@ -160,7 +160,7 @@ export function ModalCobro({ pedido, onCerrar }: Props) {
         void guardar();
       }}
       pie={
-        <div className="ck-modal__foot-r">
+        <div className="ml-auto flex flex-wrap items-center gap-2">
           <Boton onClick={onCerrar}>Cancelar</Boton>
           <Boton variante="primary" icono="check" ocupado={ocupado} disabled={!datos} onClick={() => void guardar()}>
             {corregir ? 'Guardar corrección' : `Cobrar ${dinero(c?.costo_final ?? 0)}`}
@@ -191,10 +191,7 @@ export function ModalCobro({ pedido, onCerrar }: Props) {
           {error && !datos ? (
             <Aviso tono="peligro">{error}</Aviso>
           ) : !datos ? (
-            <div className="eco-esqueleto" aria-busy="true">
-              <i />
-              <i />
-            </div>
+            <Cargando n={2} />
           ) : (
             <>
               <SeccionPanel titulo="Método de pago" icono="wallet">
