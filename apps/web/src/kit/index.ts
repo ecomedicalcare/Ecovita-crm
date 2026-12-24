@@ -87,3 +87,4 @@ export { CampoControl, Filtro, TITULO_SECCION, ZonaArchivo } from './Formulario'
 export { Pagina, CabeceraPagina, Apilado } from './Pagina';
 export { Lista, BarraLista, Buscador, Fila, CeldaPrincipal, CeldaAcciones, BarraHerramientas, CeldaTitulo } from './Lista';
 export { Tarjeta, Codigo, BotonNombre, ConteoElegidos, CajaGrafica, Resumen, CeldaResumen } from './Marcas';
+export { useYaAbierto } from './useYaAbierto';
