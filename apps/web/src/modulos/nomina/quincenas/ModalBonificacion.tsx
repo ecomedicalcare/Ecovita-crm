@@ -25,6 +25,7 @@ export function ModalBonificacion({ anio, abierto, actual, onCerrar, onListo }: 
   const monto = f.monto === '' ? contable : Number(f.monto);
   const aMano = f.monto !== '' && (contable === null || Math.abs(Number(f.monto) - contable) >= 0.005);
   const guardar = async () => {
+    if (ocupado) return;
     if (monto === null || !(monto > 0)) { setErr('Escribe la utilidad neta del año (mayor que cero).'); return; }
     if (aMano && f.nota.trim().length < 10) { setErr('Explica de dónde sale la utilidad (mínimo 10 letras).'); return; }
     setOcupado(true);

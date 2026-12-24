@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { acuerdoHonorarioSchema, type DatosHonorarios, type MedicoHonorarios } from '@ecovita/shared';
-import { Boton, BotonIcono, Campo, CampoControl, Modal, toast, Seleccion, Apilado, CampoArea } from '@/kit';
+import { Boton, BotonIcono, Campo, CampoControl, Modal, toast, Seleccion, Apilado, CampoArea, useErrores, useCambios } from '@/kit';
 import { Casilla } from '@/components/ecognia/Chips';
 
 import { APOYO, CAMPOS, TITULO } from '../clases';
@@ -17,6 +17,8 @@ const vacio = (hoy: string) => ({ cobra: true, persona: 'fisica' as 'fisica' | '
 export function ModalAcuerdo({ m, d, onCerrar }: { m: MedicoHonorarios | null; d: DatosHonorarios; onCerrar: () => void }) {
   const [f, setF] = useState(vacio(d.hoy));
   const [ocupado, setOcupado] = useState(false);
+  const cambios = useCambios(f, true);
+  const e = useErrores();
   useEffect(() => {
     const a = m?.acuerdo;
     setF(a ? { cobra: a.cobra, persona: a.persona, rnc: a.rnc ?? '', emite_comprobante: a.emite_comprobante, minimo_mes: a.minimo_mes == null ? '' : String(a.minimo_mes),
@@ -25,27 +27,28 @@ export function ModalAcuerdo({ m, d, onCerrar }: { m: MedicoHonorarios | null; d
   }, [m, d.hoy]);
   if (!m) return null;
   const guardar = async () => {
-    const x = acuerdoHonorarioSchema.safeParse({ medico_id: m.medico_id, cobra: f.cobra, persona: f.persona, rnc: f.rnc, emite_comprobante: f.emite_comprobante,
+    if (ocupado) return;
+    const d = e.validar(acuerdoHonorarioSchema.safeParse({ medico_id: m.medico_id, cobra: f.cobra, persona: f.persona, rnc: f.rnc, emite_comprobante: f.emite_comprobante,
       minimo_mes: f.minimo_mes.trim() ? Number(f.minimo_mes) : null, tramos: f.tramos.map((t) => ({ desde: Number(t.desde), puntos: Number(t.puntos) })), notas: f.notas,
-      desde: f.desde });
-    if (!x.success) { toast('error', x.error.issues[0]!.message); return; }
+      desde: f.desde }));
+    if (!d) return;
     setOcupado(true);
-    try { toast('ok', (await guardarAcuerdo(x.data)).mensaje); onCerrar(); } catch (e) { toast('error', (e as Error).message); } finally { setOcupado(false); }
+    try { toast('ok', (await guardarAcuerdo(d)).mensaje); onCerrar(); } catch (e) { toast('error', (e as Error).message); } finally { setOcupado(false); }
   };
   const tramo = (i: number, k: keyof Tramo, v: string) => setF({ ...f, tramos: f.tramos.map((t, j) => (j === i ? { ...t, [k]: v } : t)) });
   return (
-    <Modal abierto onCerrar={onCerrar} icono="stethoscope" tamano="lg" titulo={`Acuerdo de ${m.nombre}`}
-      pie={<><Boton onClick={onCerrar}>Cancelar</Boton><Boton variante="primary" icono="save" ocupado={ocupado} onClick={() => void guardar()}>Guardar</Boton></>}>
+    <Modal abierto onCerrar={onCerrar} antesDeCerrar={cambios.preguntar} icono="stethoscope" tamano="lg" titulo={`Acuerdo de ${m.nombre}`}
+      pie={<><Boton onClick={cambios.cerrarCon(onCerrar)}>Cancelar</Boton><Boton variante="primary" icono="save" ocupado={ocupado} onClick={() => void guardar()}>Guardar</Boton></>}>
       <Apilado como="form" noValidate onSubmit={(e) => { e.preventDefault(); void guardar(); }}>
         <Casilla etiqueta="Cobra honorarios" checked={f.cobra} onCheckedChange={(v) => setF({ ...f, cobra: v === true })}
           ayuda="Apagado, no se le liquida nada (por ejemplo, un médico empleado con salario)." />
         {f.cobra && <>
           <div className={CAMPOS}>
-            <CampoControl etiqueta="Cobra como"><Seleccion valor={f.persona} onCambiar={(v) => setF({ ...f, persona: v as 'fisica' | 'sociedad' })} opciones={[{ valor: "fisica", etiqueta: "Persona física" }, { valor: "sociedad", etiqueta: "Sociedad (con RNC)" }]} /></CampoControl>
-            {f.persona === 'sociedad' && <CampoControl etiqueta="RNC de la sociedad *"><Campo claseEntrada="tabular-nums" inputMode="numeric" value={f.rnc} onChange={(e) => setF({ ...f, rnc: e.target.value })} /></CampoControl>}
-            <CampoControl etiqueta="Mínimo garantizado al mes (RD$)" ayuda="Opcional: si su parte del mes no llega, se completa">
+            <CampoControl etiqueta="Cobra como" {...e.para('persona')}><Seleccion valor={f.persona} onCambiar={(v) => setF({ ...f, persona: v as 'fisica' | 'sociedad' })} opciones={[{ valor: "fisica", etiqueta: "Persona física" }, { valor: "sociedad", etiqueta: "Sociedad (con RNC)" }]} /></CampoControl>
+            {f.persona === 'sociedad' && <CampoControl etiqueta="RNC de la sociedad *" {...e.para('rnc')}><Campo claseEntrada="tabular-nums" inputMode="numeric" value={f.rnc} onChange={(e) => setF({ ...f, rnc: e.target.value })} /></CampoControl>}
+            <CampoControl etiqueta="Mínimo garantizado al mes (RD$)" ayuda="Opcional: si su parte del mes no llega, se completa" {...e.para('minimo_mes')}>
               <Campo claseEntrada="tabular-nums" inputMode="decimal" value={f.minimo_mes} onChange={(e) => setF({ ...f, minimo_mes: e.target.value })} /></CampoControl>
-            <CampoControl etiqueta="Vigente desde *" ayuda="Otra fecha crea una versión nueva; la de antes queda en el historial">
+            <CampoControl etiqueta="Vigente desde *" ayuda="Otra fecha crea una versión nueva; la de antes queda en el historial" {...e.para('desde')}>
               <Campo type="date"  value={f.desde} onChange={(e) => setF({ ...f, desde: e.target.value })} /></CampoControl>
           </div>
           <Casilla etiqueta="Emite su propio comprobante fiscal" checked={f.emite_comprobante} onCheckedChange={(v) => setF({ ...f, emite_comprobante: v === true })}
@@ -62,8 +65,8 @@ export function ModalAcuerdo({ m, d, onCerrar }: { m: MedicoHonorarios | null; d
           </section>
           <p className={APOYO}>Las ARS a las que les factura él mismo, con su código de prestador, se anotan en Honorarios › Quién factura o en su ficha.</p>
         </>}
-        {!f.cobra && <CampoControl etiqueta="Vigente desde *"><Campo type="date"  value={f.desde} onChange={(e) => setF({ ...f, desde: e.target.value })} /></CampoControl>}
-        <CampoControl etiqueta="Notas"><CampoArea rows={2} maxLength={500} value={f.notas} onChange={(e) => setF({ ...f, notas: e.target.value })} /></CampoControl>
+        {!f.cobra && <CampoControl etiqueta="Vigente desde *" {...e.para('desde')}><Campo type="date"  value={f.desde} onChange={(e) => setF({ ...f, desde: e.target.value })} /></CampoControl>}
+        <CampoControl etiqueta="Notas" {...e.para('notas')}><CampoArea rows={2} maxLength={500} value={f.notas} onChange={(e) => setF({ ...f, notas: e.target.value })} /></CampoControl>
       </Apilado>
     </Modal>
   );

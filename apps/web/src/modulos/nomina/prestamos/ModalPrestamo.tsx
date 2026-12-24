@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
 import { cuotasNecesarias, nombreQuincena, prestamoSchema, sumarQuincenas, tablaCuotas } from '@ecovita/shared';
-import { Alternar, Boton, Campo, CampoControl, Modal, money, nf, Seleccion, Apilado } from '@/kit';
+import { Alternar, Boton, Campo, CampoControl, Modal, money, nf, Seleccion, Apilado, useCambios, useErrores } from '@/kit';
 import { Aviso } from '@/components/ecognia/Bloques';
 import { useConsulta } from '@/lib/consulta';
 import { claveTope, crearPrestamo, tope } from '../api';
@@ -17,10 +17,7 @@ const VACIO = (): Form => ({ empleado: null, tipo: 'prestamo', monto: '', cuotas
 
 export function ModalPrestamo({ abierto, onCerrar }: { abierto: boolean; onCerrar: () => void }) {
   const [f, setF] = useState<Form>(VACIO);
-  const [err, setErr] = useState<string | null>(null);
   const [ocupado, setOcupado] = useState(false);
-  useEffect(() => { if (abierto) { setF(VACIO()); setErr(null); } }, [abierto]);
-  const pon = (x: Partial<Form>) => { setF((a) => ({ ...a, ...x })); setErr(null); };
   const eid = f.empleado?.id ?? 0;
   const { datos: t } = useConsulta(claveTope(eid), () => tope(eid), { activa: eid > 0 });
   const monto = Number(f.monto) || 0, cuotas = f.tipo === 'avance' ? 1 : Math.max(1, Math.floor(Number(f.cuotas) || 1));
@@ -28,25 +25,30 @@ export function ModalPrestamo({ abierto, onCerrar }: { abierto: boolean; onCerra
   const cuota = tabla[0]?.monto ?? 0;
   const pasa = !!t?.salario && cuota > t.cuota_max + 0.004;
   const sugeridas = pasa && t ? cuotasNecesarias(monto, t.cuota_max) : null;
+  const e = useErrores(() => prestamoSchema.safeParse({ empleado_id: eid, tipo: f.tipo, monto, cuotas, primera: f.primera, motivo: f.motivo }));
+  const cambios = useCambios(f, abierto);
+  useEffect(() => { if (abierto) { setF(VACIO()); e.limpiar(); } }, [abierto]); // eslint-disable-line react-hooks/exhaustive-deps
+  const pon = (x: Partial<Form>) => setF((a) => ({ ...a, ...x }));
   const guardar = async () => {
-    const r = prestamoSchema.safeParse({ empleado_id: eid, tipo: f.tipo, monto, cuotas, primera: f.primera, motivo: f.motivo });
-    if (!r.success) { setErr(r.error.issues[0]!.message); return; }
+    if (ocupado) return;
+    const d = e.validar();
+    if (!d) return;
     setOcupado(true);
-    if (await hacer(() => crearPrestamo(r.data))) onCerrar();
+    if (await hacer(() => crearPrestamo(d))) onCerrar();
     setOcupado(false);
   };
   return (
-    <Modal abierto={abierto} onCerrar={onCerrar} tamano="lg" icono="hand-coins" titulo="Nuevo préstamo o avance" subtitulo="Sin intereses. Queda por aprobar: lo aprueba otra persona."
-      pie={<><Boton onClick={onCerrar}>Cancelar</Boton><Boton variante="primary" icono="save" ocupado={ocupado} onClick={() => void guardar()}>Registrar</Boton></>}>
+    <Modal abierto={abierto} onCerrar={onCerrar} antesDeCerrar={cambios.preguntar} tamano="lg" icono="hand-coins" titulo="Nuevo préstamo o avance" subtitulo="Sin intereses. Queda por aprobar: lo aprueba otra persona."
+      pie={<><Boton onClick={cambios.cerrarCon(onCerrar)}>Cancelar</Boton><Boton variante="primary" icono="save" ocupado={ocupado} onClick={() => void guardar()}>Registrar</Boton></>}>
       <Apilado como="form" noValidate onSubmit={(x) => { x.preventDefault(); void guardar(); }}>
         <div className={CAMPOS}>
-          <CampoControl etiqueta="Empleado *" ancho><ElegirEmpleado nombre={f.empleado?.nombre ?? ''} elegir={(e) => pon({ empleado: e })} /></CampoControl>
+          <CampoControl etiqueta="Empleado *" ancho {...e.para('empleado_id')}><ElegirEmpleado nombre={f.empleado?.nombre ?? ''} elegir={(e) => pon({ empleado: e })} /></CampoControl>
           <CampoControl etiqueta="Tipo"><Alternar etiqueta="Tipo" valor={f.tipo} onCambiar={(v) => pon({ tipo: v as Form['tipo'] })}
             opciones={[{ valor: 'prestamo', etiqueta: 'Préstamo' }, { valor: 'avance', etiqueta: 'Avance' }]} /></CampoControl>
-          <CampoControl etiqueta="Monto *"><Campo claseEntrada="tabular-nums" type="number" inputMode="decimal" min={0} step="0.01" value={f.monto} onChange={(x) => pon({ monto: x.target.value })} /></CampoControl>
-          {f.tipo === 'prestamo' && <CampoControl etiqueta="Cuotas quincenales *"><Campo claseEntrada="tabular-nums" type="number" inputMode="numeric" min={1} max={120} value={f.cuotas} onChange={(x) => pon({ cuotas: x.target.value })} /></CampoControl>}
-          <CampoControl etiqueta={f.tipo === 'avance' ? 'Se descuenta en *' : 'Primera cuota *'}><Seleccion valor={f.primera} onCambiar={(v) => pon({ primera: v })} opciones={[...opcionesQuincena(0, 12).map((q) => ({ valor: String(q.valor), etiqueta: q.etiqueta }))]} /></CampoControl>
-          <CampoControl etiqueta="Motivo" ancho><Campo maxLength={300} placeholder="Emergencia médica, estudios…" value={f.motivo} onChange={(x) => pon({ motivo: x.target.value })} /></CampoControl>
+          <CampoControl etiqueta="Monto *" {...e.para('monto')}><Campo claseEntrada="tabular-nums" type="number" inputMode="decimal" min={0} step="0.01" value={f.monto} onChange={(x) => pon({ monto: x.target.value })} /></CampoControl>
+          {f.tipo === 'prestamo' && <CampoControl etiqueta="Cuotas quincenales *" {...e.para('cuotas')}><Campo claseEntrada="tabular-nums" type="number" inputMode="numeric" min={1} max={120} value={f.cuotas} onChange={(x) => pon({ cuotas: x.target.value })} /></CampoControl>}
+          <CampoControl etiqueta={f.tipo === 'avance' ? 'Se descuenta en *' : 'Primera cuota *'} {...e.para('primera')}><Seleccion valor={f.primera} onCambiar={(v) => pon({ primera: v })} opciones={[...opcionesQuincena(0, 12).map((q) => ({ valor: String(q.valor), etiqueta: q.etiqueta }))]} /></CampoControl>
+          <CampoControl etiqueta="Motivo" ancho {...e.para('motivo')}><Campo maxLength={300} placeholder="Emergencia médica, estudios…" value={f.motivo} onChange={(x) => pon({ motivo: x.target.value })} /></CampoControl>
         </div>
         {t && (t.salario ? (
           <p className={APOYO}>Salario {money(t.salario)} · neto estimado de la quincena {money(t.neto)} · cuota máxima (30 %) {money(t.cuota_max)}
@@ -56,7 +58,7 @@ export function ModalPrestamo({ abierto, onCerrar }: { abierto: boolean; onCerra
           : `${nf(cuotas)} cuotas de ${money(cuota)}, de la ${nombreQuincena(f.primera)} a la ${nombreQuincena(tabla[tabla.length - 1]!.quincena)}.`}</p>}
         {pasa && <Aviso tono="aviso">La cuota pasa del 30 % del neto.{sugeridas && sugeridas <= 120 ? ` Con ${nf(sugeridas)} cuotas sí cabe${f.tipo === 'avance' ? ' (regístralo como préstamo)' : ''}.` : ''}</Aviso>}
         {sugeridas && f.tipo === 'prestamo' && sugeridas <= 120 && <Boton tamano="sm" icono="wand-sparkles" className="self-start" onClick={() => pon({ cuotas: String(sugeridas) })}>Usar {nf(sugeridas)} cuotas</Boton>}
-        {err && <Aviso tono="peligro">{err}</Aviso>}
+        {e.general(['empleado_id', 'monto', 'cuotas', 'primera', 'motivo']) && <Aviso tono="peligro">{e.general(['empleado_id', 'monto', 'cuotas', 'primera', 'motivo'])}</Aviso>}
       </Apilado>
     </Modal>
   );

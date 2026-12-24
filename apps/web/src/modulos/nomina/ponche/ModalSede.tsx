@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { sedePoncheSchema, type SedePonche } from '@ecovita/shared';
-import { Boton, Campo, CampoControl, Modal, toast, Apilado } from '@/kit';
+import { Boton, Campo, CampoControl, Modal, toast, Apilado, useErrores, useCambios } from '@/kit';
 
 import { APOYO, CAMPOS } from '../clases';
 import { guardarSede } from './api';
@@ -12,7 +12,9 @@ import { guardarSede } from './api';
 export function ModalSede({ s, onCerrar }: { s: SedePonche | null; onCerrar: () => void }) {
   const [f, setF] = useState({ lat: '', lng: '', radio: '150' });
   const [ocupado, setOcupado] = useState(false);
+  const cambios = useCambios(f, true);
   const [buscando, setBuscando] = useState(false);
+  const e = useErrores();
   useEffect(() => { if (s) setF({ lat: s.lat?.toString() ?? '', lng: s.lng?.toString() ?? '', radio: String(s.radio_m) }); }, [s]);
   if (!s) return null;
   const aqui = () => {
@@ -25,21 +27,22 @@ export function ModalSede({ s, onCerrar }: { s: SedePonche | null; onCerrar: () 
     );
   };
   const guardar = async () => {
-    const r = sedePoncheSchema.safeParse({ id: s.id, lat: f.lat === '' ? undefined : Number(f.lat), lng: f.lng === '' ? undefined : Number(f.lng), radio_m: Number(f.radio) });
-    if (!r.success) { toast('error', r.error.issues[0]!.message); return; }
+    if (ocupado) return;
+    const d = e.validar(sedePoncheSchema.safeParse({ id: s.id, lat: f.lat === '' ? undefined : Number(f.lat), lng: f.lng === '' ? undefined : Number(f.lng), radio_m: Number(f.radio) }));
+    if (!d) return;
     setOcupado(true);
-    try { toast('ok', (await guardarSede(r.data)).mensaje); onCerrar(); } catch (e) { toast('error', (e as Error).message); } finally { setOcupado(false); }
+    try { toast('ok', (await guardarSede(d)).mensaje); onCerrar(); } catch (e) { toast('error', (e as Error).message); } finally { setOcupado(false); }
   };
   return (
-    <Modal abierto onCerrar={onCerrar} icono="map-pin" titulo={`Ubicación de ${s.nombre}`}
-      pie={<><Boton onClick={onCerrar}>Cancelar</Boton><Boton variante="primary" icono="save" ocupado={ocupado} onClick={() => void guardar()}>Guardar</Boton></>}>
+    <Modal abierto onCerrar={onCerrar} antesDeCerrar={cambios.preguntar} icono="map-pin" titulo={`Ubicación de ${s.nombre}`}
+      pie={<><Boton onClick={cambios.cerrarCon(onCerrar)}>Cancelar</Boton><Boton variante="primary" icono="save" ocupado={ocupado} onClick={() => void guardar()}>Guardar</Boton></>}>
       <Apilado como="form" noValidate onSubmit={(e) => { e.preventDefault(); void guardar(); }}>
         <p className={APOYO}>Desde el teléfono solo se podrá marcar dentro de este radio alrededor de la sede.</p>
         <Boton icono="map-pin" ocupado={buscando} className="self-start" onClick={aqui}>Usar mi ubicación</Boton>
         <div className={CAMPOS}>
-          <CampoControl etiqueta="Latitud *"><Campo claseEntrada="tabular-nums" inputMode="decimal" value={f.lat} onChange={(e) => setF({ ...f, lat: e.target.value })} placeholder="18.486100" /></CampoControl>
-          <CampoControl etiqueta="Longitud *"><Campo claseEntrada="tabular-nums" inputMode="decimal" value={f.lng} onChange={(e) => setF({ ...f, lng: e.target.value })} placeholder="-69.931200" /></CampoControl>
-          <CampoControl etiqueta="Radio (metros)"><Campo claseEntrada="tabular-nums" type="number" min={50} max={1000} step={10} value={f.radio} onChange={(e) => setF({ ...f, radio: e.target.value })} /></CampoControl>
+          <CampoControl etiqueta="Latitud *" {...e.para('lat')}><Campo claseEntrada="tabular-nums" inputMode="decimal" value={f.lat} onChange={(e) => setF({ ...f, lat: e.target.value })} placeholder="18.486100" /></CampoControl>
+          <CampoControl etiqueta="Longitud *" {...e.para('lng')}><Campo claseEntrada="tabular-nums" inputMode="decimal" value={f.lng} onChange={(e) => setF({ ...f, lng: e.target.value })} placeholder="-69.931200" /></CampoControl>
+          <CampoControl etiqueta="Radio (metros)" {...e.para('radio')}><Campo claseEntrada="tabular-nums" type="number" min={50} max={1000} step={10} value={f.radio} onChange={(e) => setF({ ...f, radio: e.target.value })} /></CampoControl>
         </div>
       </Apilado>
     </Modal>
