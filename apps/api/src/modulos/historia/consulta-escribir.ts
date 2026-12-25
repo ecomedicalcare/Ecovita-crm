@@ -49,7 +49,7 @@ export async function consultaGuardar(q: Quien, i: In, p: Peticion) {
     if (!dxNom && !dxCod && (await cfgBool('hc_cerrar_requiere_diagnostico', true))) falta.push('diagnóstico');
     if (falta.length) throw err(`Para cerrar la consulta falta: ${falta.join(' y ')}.`, 422, 'falta');
     if (!dxNom && dxCod) dxNom = CIE10[dxCod] ?? dxCod;
-  } else if (!motivo && !dxNom && !txt(i.enfermedad_actual) && signosVacios(sig)) throw err('El borrador está vacío.');
+  } else if (!id && !motivo && !dxNom && !txt(i.enfermedad_actual) && signosVacios(sig)) throw err('El borrador está vacío.');
 
   // Médico que firma: el conectado; el superadmin (o quien no es médico) puede elegir otro
   let medFirma = q.med?.id ?? null;

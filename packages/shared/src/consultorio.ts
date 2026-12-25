@@ -1,0 +1,45 @@
+import type { DetalleConsultaHistoria, ExpedienteHc, OpcionesHc } from './historia.js';
+
+/** Consultorio (docs/plan-consultorio.md): la bandeja del médico y su pantalla de consulta. Cada médico ve solo lo suyo. */
+export type PestanaConsultorio = 'atender' | 'consulta' | 'seguimiento' | 'finalizadas';
+export type EstadoConsultorio = 'atencion' | 'sala' | 'confirmada' | 'pendiente' | 'borrador' | 'vencido' | 'proximo' | 'finalizada';
+
+export interface FilaConsultorio {
+  cita_id: number | null; consulta_id: number | null; paciente_id: number | null; hc_id: number | null;
+  nombre: string; edad: string; sexo: string | null; expediente: string | null; telefono: string | null; alergias: string[];
+  motivo: string | null; tipo: string | null; medico: string | null;
+  /** 'AAAA-MM-DD HH:MM:SS' de la cita, de la consulta o del control (este, sin hora). */
+  fecha: string; estado: EstadoConsultorio;
+  /** Por atender: minutos desde la llegada. Finalizadas: minutos que duró. */
+  minutos: number | null;
+  sin_pagar: boolean;
+  /** En consulta: lo que falta para finalizar («motivo», «diagnóstico»). */
+  falta: string[];
+  /** En consulta: hora del último guardado. */
+  guardada: string | null;
+  /** Seguimiento: días hasta el control (negativo = vencido). */
+  dias: number | null;
+}
+export interface BandejaConsultorio {
+  hoy: string; fecha: string;
+  /** null = todos los médicos (solo el superadmin). */
+  medico_id: number | null;
+  /** El usuario no está unido a la ficha de un médico: no hay nada suyo que mostrar. */
+  sin_medico: boolean;
+  /** Solo para el superadmin: puede ver la bandeja de cualquiera. */
+  medicos: { id: number; nombre: string }[];
+  filas: Record<PestanaConsultorio, FilaConsultorio[]>;
+  siguiente: { cita_id: number; nombre: string } | null;
+  puede: { atender: boolean; agendar: boolean };
+}
+export interface ConsultaConsultorio {
+  detalle: DetalleConsultaHistoria; expediente: ExpedienteHc; op: OpcionesHc;
+  puede: { atender: boolean; editar: boolean };
+}
+export interface RespuestaAtender { ok: true; id: number; nueva: boolean; msg: string }
+export interface RespuestaFinalizar {
+  ok: true; id: number; avisos: string[]; msg: string;
+  /** La consulta quedó finalizada, pero la cita sigue abierta (p. ej. falta su factura): por qué. */
+  cita_aviso: string | null;
+  siguiente: { cita_id: number; nombre: string } | null;
+}

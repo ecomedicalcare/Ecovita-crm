@@ -1,0 +1,106 @@
+import type { ConsultaConsultorio, RespuestaAtender, RespuestaFinalizar } from '@ecovita/shared';
+import { HttpError } from '@/lib/http';
+import { ej, tx, uno } from '@/lib/pg';
+import type { Peticion } from '../acceso/registro';
+import { cambiarEstado, flujo } from '../agenda/escribir';
+import { consulta } from '../historia/buscar';
+import { medicoPorId, opciones, type Quien } from '../historia/comun';
+import { consultaEliminar, consultaGuardar } from '../historia/consulta-escribir';
+import { crearHc } from '../historia/escribir';
+import { expediente } from '../historia/expediente';
+import { ahoraRd, hoyRd } from '../historia/util';
+import { porAtender, siguienteDe } from './bandeja';
+import { consultaMia, err, esMia, exigirAtender, log, puedeAtender } from './comun';
+
+/**
+ * La consulta desde el Consultorio (con-3). No repite reglas: guardar y cerrar son los de Historia clínica, y la sala y el
+ * estado de la cita son los de la Agenda. Aquí solo se revisa que la cita y la consulta sean del médico conectado.
+ */
+type In = Record<string, unknown>;
+const ABIERTA = ['pendiente', 'confirmada'];
+
+/** Pantalla de consulta: la consulta, el expediente completo del paciente (sin notas privadas ajenas) y las opciones. */
+export async function abrir(q: Quien, id: number, p: Peticion): Promise<ConsultaConsultorio> {
+  const c = await consultaMia(q, id);
+  const [detalle, exp, op] = await Promise.all([consulta(q, id), expediente(q, c.historia_clinica_id, 0), opciones(q, hoyRd())]);
+  // Una sola línea en la bitácora por visita: la pantalla se refresca sola y llenaría el registro
+  const ya = await uno(`SELECT 1 FROM sistema.auditoria WHERE usuario_id = :uid AND modulo = 'consultorio' AND accion = 'consulta_abrir' AND referencia_id = :id
+                         AND creado_en > now() - interval '30 minutes' LIMIT 1`, { uid: q.uid, id });
+  if (!ya) await log(q, 'consulta_abrir', `Consulta #${id} abierta · ${exp.hc.numero_expediente}`, p, id);
+  return { detalle, expediente: exp, op, puede: { atender: puedeAtender(q), editar: puedeAtender(q) && detalle.consulta.puede_editar } };
+}
+
+/** «Atender»: abre (o retoma) la consulta de la cita y pasa al paciente a atención en la sala. */
+export async function atender(q: Quien, i: In, p: Peticion): Promise<RespuestaAtender> {
+  exigirAtender(q);
+  const id = Number(i.cita_id) || 0;
+  const ci = await uno<{ paciente_id: number | null; medico_id: number | null; estado: string; dia: string; hora_inicio_atencion: unknown }>(
+    'SELECT paciente_id, medico_id, estado, fecha::date::text AS dia, hora_inicio_atencion FROM agenda.citas WHERE id = :id AND deleted_at IS NULL', { id });
+  if (!ci) throw err('La cita ya no existe.', 404, 'no_encontrada');
+  if (!esMia({ medico_id: ci.medico_id }, q)) throw err('Esta cita es de otro médico.', 403, 'sin_permiso');
+  const previa = await uno<{ id: number }>('SELECT id FROM clinico.hc_consultas WHERE cita_id = :id AND deleted_at IS NULL ORDER BY id DESC LIMIT 1', { id });
+  if (previa) return { ok: true, id: Number(previa.id), nueva: false, msg: 'Continúas la consulta de esta cita.' };
+  if (!ABIERTA.includes(ci.estado)) throw err(`La cita ya está ${ci.estado === 'no_show' ? 'marcada «No se presentó»' : ci.estado}.`, 409, 'estado');
+  if (ci.dia > hoyRd()) throw err('Esta cita es de otro día: se atiende cuando llegue su fecha.', 409, 'fecha');
+  if (!ci.paciente_id) throw err('Esta cita no tiene un paciente registrado. Regístralo o vincúlalo desde la Agenda para poder atenderlo.', 422, 'sin_paciente');
+  const hc = await crearHc(q, { paciente_id: ci.paciente_id }, p);
+  const med = Number(ci.medico_id) || q.med?.id || null;
+  const esp = med ? ((await medicoPorId(Number(med)))?.especialidad ?? null) : null;
+  const r = await tx(async (c) => {
+    // El candado es la fila de la cita: dos clics (o dos pestañas) no abren dos consultas
+    await uno('SELECT id FROM agenda.citas WHERE id = :id FOR UPDATE', { id }, c);
+    const ya = await uno<{ id: number }>('SELECT id FROM clinico.hc_consultas WHERE cita_id = :id AND deleted_at IS NULL ORDER BY id DESC LIMIT 1', { id }, c);
+    if (ya) return { id: Number(ya.id), nueva: false };
+    const previas = await uno(`SELECT 1 FROM clinico.hc_consultas WHERE historia_clinica_id = :hid AND estado = 'cerrada' AND deleted_at IS NULL LIMIT 1`, { hid: hc.id }, c);
+    const f = await uno<{ id: number }>(
+      `INSERT INTO clinico.hc_consultas (historia_clinica_id, creado_por, cita_id, medico_id, especialidad, fecha_consulta, tipo_consulta, motivo_consulta, estado)
+       VALUES (:hid, :uid, :id, :med, :esp, :f, :tipo, '', 'borrador') RETURNING id`,
+      { hid: hc.id, uid: q.uid, id, med, esp, f: ahoraRd(), tipo: previas ? 'control' : 'primera' }, c);
+    await ej('UPDATE clinico.historias_clinicas SET actualizado_en = now(), actualizado_por = :uid WHERE id = :hid', { uid: q.uid, hid: hc.id }, c);
+    return { id: Number(f!.id), nueva: true };
+  });
+  if (r.nueva) await log(q, 'atender', `Consulta #${r.id} abierta desde la cita #${id}`, p, r.id);
+  if (ci.dia === hoyRd() && !ci.hora_inicio_atencion) await flujo(q, { id, paso: 'atencion' }, p, true);
+  return { ok: true, ...r, msg: r.nueva ? 'Consulta abierta.' : 'Continúas la consulta de esta cita.' };
+}
+
+/** Lo que manda la pantalla, con la historia y el médico que dicta la base (no el navegador). */
+async function datosDe(q: Quien, i: In) {
+  exigirAtender(q);
+  const c = await consultaMia(q, Number(i.id) || 0);
+  const cita = Number(i.cita_id) || 0;
+  if (cita && cita !== c.cita_id) {
+    const x = await uno<{ medico_id: number | null }>('SELECT medico_id FROM agenda.citas WHERE id = :cita AND deleted_at IS NULL', { cita });
+    if (!x || (Number(x.medico_id) && !esMia(x, q))) throw err('Esa cita es de otro médico.', 403, 'sin_permiso');
+  }
+  return { c, datos: { ...i, id: c.id, hc_id: c.historia_clinica_id } };
+}
+
+export async function guardar(q: Quien, i: In, p: Peticion) {
+  const { datos } = await datosDe(q, i);
+  return consultaGuardar(q, { ...datos, cerrar: 0 }, p);
+}
+
+/** Finalizar: cierra la consulta, completa su cita y dice quién sigue. Si falta la factura, la consulta queda cerrada igual. */
+export async function finalizar(q: Quien, i: In, p: Peticion): Promise<RespuestaFinalizar> {
+  const { c, datos } = await datosDe(q, i);
+  const r = await consultaGuardar(q, { ...datos, cerrar: 1 }, p);
+  let aviso: string | null = null;
+  if (r.cita && ABIERTA.includes(r.cita.estado)) {
+    try { await cambiarEstado(q, { id: Number(r.cita.id), estado: 'completada' }, p, true); } catch (e) {
+      if (!(e instanceof HttpError)) console.error('[consultorio] completar cita', (e as Error).message);
+      aviso = e instanceof HttpError && e.codigo === 'factura_primero'
+        ? 'La cita sigue abierta: falta su factura. Caja la completa al cobrarla.' : 'La cita no se pudo completar sola: complétala desde la Agenda.';
+    }
+  }
+  await log(q, 'finalizar', `Consulta #${r.id} finalizada${aviso ? ' (la cita quedó abierta)' : ''}`, p, r.id);
+  const med = c.medico_id ?? (q.med ? Number(q.med.id) : null);
+  const sig = med ? siguienteDe(await porAtender(med, hoyRd())) : null;
+  return { ok: true, id: r.id, avisos: r.avisos, msg: 'Consulta finalizada.', cita_aviso: aviso, siguiente: sig };
+}
+
+export async function descartar(q: Quien, i: In, p: Peticion) {
+  exigirAtender(q);
+  const c = await consultaMia(q, Number(i.id) || 0);
+  return consultaEliminar(q, { id: c.id }, p);
+}

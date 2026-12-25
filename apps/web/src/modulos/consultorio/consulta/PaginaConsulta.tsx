@@ -1,73 +1,104 @@
-import { useCallback, useState, type ReactNode } from 'react';
-import { useNavigate, useSearchParams } from 'react-router-dom';
-import { Alternar, Boton, CabeceraPagina, Icono, Pagina, Tarjeta, toast } from '@/kit';
+import { useState, type ReactNode } from 'react';
+import { useParams } from 'react-router-dom';
+import type { ConsultaConsultorio } from '@ecovita/shared';
+import { Boton, BotonEnlace, CabeceraPagina, Pagina, Tarjeta, fechaHora, toast } from '@/kit';
 import { Aviso, SeccionPanel } from '@/components/ecognia/Bloques';
-import { Pasos } from '@/components/ecognia/Pasos';
-import type { FormConsulta, Poner } from '../../historia/consulta/estado';
-import { BarraAcciones } from '../../pacs/comun/BarraAcciones';
-import { PACIENTE, consultaMuestra } from '../muestra';
+import { Vacio } from '@/components/ecognia/Vacio';
+import { EsqueletoModulo } from '@/kit/EsqueletoModulo';
+import { useConsulta } from '@/lib/consulta';
+import { pdf } from '../../historia/api';
+import { Datalists } from '../../historia/listas';
+import { rutaExp } from '../../historia/rutas';
+import { errorDe, hora, nombreDe, sexoTxt } from '../../historia/util';
+import { BarraAcciones, Tecla } from '../../pacs/comun/BarraAcciones';
+import { claveConsulta, consulta } from '../api';
+import { Documentos } from './Documentos';
 import { Ficha, Historial } from './Lados';
-import { Diagnostico, Documentos, Examen, Motivo, Plan, SignosVitales, UnidadPeso } from './Secciones';
+import { Lectura } from './Lectura';
+import { Diagnostico, Examen, Motivo, SignosVitales, UnidadPeso } from './Secciones';
+import { Plan } from './Plan';
+import { useEdicion } from './useEdicion';
 
 /**
- * Consulta en una página (con-1, maqueta con datos ficticios; docs/plan-consultorio.md §4.4 B). D2: Carlos elige entre
- * (a) los 3 pasos de hoy y (b) una sola página con scroll. El selector «Versión» es solo de la maqueta.
+ * Consulta en una sola página (con-3, docs/plan-consultorio.md §4.4 B; Carlos eligió la versión B el 24-dic-2026): la ficha
+ * del paciente a la izquierda, la consulta en el centro y su historial a la derecha. Finalizada, solo se lee.
  */
-interface Seccion { titulo: string; extra?: ReactNode; icono: string; paso: number; ver: ReactNode }
-const PASOS = ['Motivo y signos', 'Examen y diagnóstico', 'Plan y documentos'];
-
 export function PaginaConsulta() {
-  const navegar = useNavigate();
-  const [params, setParams] = useSearchParams();
-  const version = params.get('version') === 'pagina' ? 'pagina' : 'pasos';
-  const [paso, setPaso] = useState(() => Math.min(2, Math.max(0, Number(params.get('paso')) || 0)));
-  const [f, setF] = useState<FormConsulta>(consultaMuestra);
-  const poner: Poner = useCallback((k, v) => setF((a) => ({ ...a, [k]: typeof v === 'function' ? (v as (x: unknown) => unknown)(a[k]) : v })), []);
-  const p = { f, poner };
-  const secciones: Seccion[] = [
-    { titulo: 'Motivo y enfermedad actual', icono: 'message-square-heart', paso: 0, ver: <Motivo {...p} /> },
-    { titulo: 'Signos vitales', icono: 'heart-pulse', paso: 0, extra: <UnidadPeso {...p} />, ver: <SignosVitales {...p} /> },
-    { titulo: 'Examen físico', icono: 'scan-heart', paso: 1, ver: <Examen {...p} /> },
-    { titulo: 'Diagnóstico', icono: 'target', paso: 1, ver: <Diagnostico {...p} /> },
-    { titulo: 'Plan y medicamentos', icono: 'clipboard-pen-line', paso: 2, ver: <Plan {...p} /> },
-    { titulo: 'Documentos de esta consulta', icono: 'files', paso: 2, ver: <Documentos /> },
-  ];
-  const enPasos = version === 'pasos';
-  const volver = () => navegar('/consultorio');
-  const finalizar = () => {
-    const falta = !f.motivo.trim() ? 0 : !f.dx.trim() ? 1 : null;
-    if (falta === null) { toast('ok', 'Así terminará la consulta. En la maqueta no se guarda nada.'); return volver(); }
-    setPaso(falta);
-    toast('warn', falta ? 'Escribe el diagnóstico principal para finalizar.' : 'Escribe el motivo de consulta para finalizar.');
-  };
+  const id = Number(useParams().id) || 0;
+  return <Cargar key={id} id={id} />;
+}
+
+function Cargar({ id }: { id: number }) {
+  // Cada visita pide la consulta de nuevo: con la copia guardada se podría escribir encima de lo último que se guardó
+  const [visita] = useState(() => Date.now());
+  const { datos: d, error, recargar } = useConsulta(`${claveConsulta(id)}&visita=${visita}`, () => consulta(id));
+  if (d) return d.puede.editar ? <Edicion d={d} recargar={recargar} /> : <Finalizada d={d} recargar={recargar} />;
+  if (!error) return <EsqueletoModulo cifras={0} pestanas={false} filas={5} />;
+  return <Pagina><Vacio caso="error" titulo="No se pudo abrir la consulta." detalle={error} onReintentar={recargar} accion={<Volver />} /></Pagina>;
+}
+
+const Volver = () => <BotonEnlace icono="arrow-left" href="/consultorio">Consultorio</BotonEnlace>;
+
+interface P { d: ConsultaConsultorio; recargar: () => unknown }
+function Marco({ d, recargar, acciones, children, pie }: P & { acciones?: ReactNode; children: ReactNode; pie?: ReactNode }) {
+  const { paciente: p, hc } = d.expediente, { cita } = d.detalle;
+  const datos = [p.edad, sexoTxt(p.sexo), hc.numero_expediente, cita ? `Cita de las ${hora(cita.fecha)}` : ''].filter(Boolean).join(' · ');
   return (
     <Pagina>
-      <CabeceraPagina icono="user-round" titulo={PACIENTE.nombre} sub={`${PACIENTE.datos} · ${PACIENTE.cita}`}
-        acciones={<><Alternar etiqueta="Versión de la maqueta" valor={version} onCambiar={(v) => setParams({ version: v }, { replace: true })}
-          opciones={[{ valor: 'pasos', etiqueta: 'A · 3 pasos' }, { valor: 'pagina', etiqueta: 'B · Una página' }]} />
-          <Boton icono="arrow-left" onClick={volver}>Consultorio</Boton></>} />
-      <Aviso titulo="Maqueta para aprobar">Compara las versiones A y B con el selector de arriba. Los datos son ficticios y nada se guarda.</Aviso>
+      <CabeceraPagina icono="user-round" titulo={nombreDe(p)} sub={datos} acciones={<>{acciones}<Volver /></>} />
       <div className="grid items-start gap-6 md:grid-cols-3 xl:grid-cols-4">
-        <div className="min-w-0 md:max-xl:col-span-3 xl:sticky xl:top-20"><Ficha /></div>
-        <div className="grid min-w-0 gap-6 md:col-span-2">
-          {enPasos && <Pasos pasos={PASOS} actual={paso} abrir={setPaso} libre etiqueta="Pasos de la consulta" />}
-          {secciones.filter((s) => !enPasos || s.paso === paso).map((s) => (
-            <Tarjeta key={s.titulo}><SeccionPanel titulo={s.titulo} icono={s.icono} extra={s.extra} className="gap-4">{s.ver}</SeccionPanel></Tarjeta>
-          ))}
-          {enPasos && (
-            <div className="flex flex-wrap justify-between gap-2 pointer-coarse:*:min-h-12">
-              {paso > 0 ? <Boton icono="arrow-left" onClick={() => setPaso(paso - 1)}>Anterior</Boton> : <span />}
-              {paso < 2 && <Boton onClick={() => setPaso(paso + 1)}>Siguiente <Icono n="arrow-right" /></Boton>}
-            </div>
-          )}
-        </div>
-        <div className="min-w-0 md:sticky md:top-20"><Historial /></div>
+        <div className="min-w-0 md:max-xl:col-span-3 xl:sticky xl:top-20"><Ficha d={d} recargar={recargar} /></div>
+        <div className="grid min-w-0 gap-6 md:col-span-2">{children}</div>
+        <div className="min-w-0 md:sticky md:top-20"><Historial d={d} /></div>
       </div>
-      <BarraAcciones etiqueta="Acciones de la consulta" estado={{ tono: 'ok', txt: `${PACIENTE.nombre} · Borrador guardado 9:42 a. m.` }}
-        celular={[{ ico: 'save', txt: 'Guardar borrador', fn: () => undefined }]}>
-        <Boton icono="save">Guardar</Boton>
-        <Boton variante="primary" icono="circle-check" onClick={finalizar}>Finalizar consulta</Boton>
-      </BarraAcciones>
+      {pie}
     </Pagina>
+  );
+}
+
+function Edicion({ d, recargar }: P) {
+  const e = useEdicion(d);
+  const p = { f: e.f, poner: e.poner, err: e.err, d };
+  const nombre = nombreDe(d.expediente.paciente);
+  const secciones: { titulo: string; icono: string; extra?: ReactNode; ver: ReactNode }[] = [
+    { titulo: 'Motivo y enfermedad actual', icono: 'message-square-heart', ver: <Motivo {...p} /> },
+    { titulo: 'Signos vitales', icono: 'heart-pulse', extra: <UnidadPeso {...p} />, ver: <SignosVitales {...p} /> },
+    { titulo: 'Examen físico', icono: 'scan-heart', ver: <Examen {...p} /> },
+    { titulo: 'Diagnóstico', icono: 'target', ver: <Diagnostico {...p} /> },
+    { titulo: 'Plan y medicamentos', icono: 'clipboard-pen-line', ver: <Plan {...p} /> },
+  ];
+  return (
+    <Marco d={d} recargar={recargar} pie={
+      <BarraAcciones etiqueta="Acciones de la consulta" estado={{ tono: e.estado.tono, txt: `${nombre} · ${e.estado.txt}` }} nota={<><Tecla>Ctrl</Tecla>+<Tecla>S</Tecla> guarda</>}
+        celular={[{ txt: 'Guardar borrador', ico: 'save', fn: () => void e.guardar() }, { txt: 'Descartar consulta', ico: 'trash-2', danger: true, fn: () => void e.descartar() }]}>
+        <Boton variante="danger-ghost" icono="trash-2" disabled={e.ocupado} onClick={() => void e.descartar()}>Descartar</Boton>
+        <Boton icono="save" disabled={e.ocupado} onClick={() => void e.guardar()}>Guardar</Boton>
+        <Boton variante="primary" icono="circle-check" disabled={e.ocupado} onClick={() => void e.finalizar()}>Finalizar consulta</Boton>
+      </BarraAcciones>}>
+      {secciones.map((s) => <Tarjeta key={s.titulo}><SeccionPanel titulo={s.titulo} icono={s.icono} extra={s.extra} className="gap-4">{s.ver}</SeccionPanel></Tarjeta>)}
+      <Documentos d={d} />
+      <Datalists />
+    </Marco>
+  );
+}
+
+function Finalizada({ d, recargar }: P) {
+  const c = d.detalle.consulta, cerrada = c.estado === 'cerrada';
+  const [ocupado, setOcupado] = useState(false);
+  const imprimir = async () => {
+    setOcupado(true);
+    try { await pdf(d.expediente.paciente.id, c.id); } catch (e) { toast('error', errorDe(e)); } finally { setOcupado(false); }
+  };
+  return (
+    <Marco d={d} recargar={recargar} acciones={cerrada && <>
+      <Boton variante="primary" icono="printer" ocupado={ocupado} onClick={() => void imprimir()}>Imprimir</Boton>
+      <BotonEnlace icono="message-square-plus" href={rutaExp(c.historia_clinica_id, { consulta: c.id })}>Agregar adenda</BotonEnlace>
+    </>}>
+      <Aviso tono={cerrada ? 'ok' : 'info'} titulo={cerrada ? 'Consulta finalizada' : 'Solo lectura'}>
+        {cerrada ? `La firmó ${c.medico_nombre || 'su médico'}${c.cerrada_en ? ` el ${fechaHora(c.cerrada_en)}` : ''}. Para corregir algo, agrega una adenda.` : 'Tu usuario puede ver esta consulta, pero no escribir en ella.'}
+      </Aviso>
+      <Tarjeta><Lectura c={c} meds={cerrada ? d.detalle.tratamientos : c.tratamientos_borrador} adendas={d.detalle.adendas} /></Tarjeta>
+      {cerrada && <Documentos d={d} />}
+    </Marco>
   );
 }

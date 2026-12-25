@@ -35,12 +35,14 @@ async function validar(d: Datos, id: number): Promise<string | null> {
   return null;
 }
 
-/** hon-4b (P9): vincular un usuario a la ficha le da el portal «Mis honorarios». Quitar el vínculo no lo retira solo:
+/** hon-4b (P9) y con-2: vincular un usuario a la ficha le da el portal «Mis honorarios» y, si ve historias, su Consultorio. Quitar el vínculo no lo retira solo:
  * sin médico vinculado el portal no muestra nada, y el permiso se quita a mano en Usuarios. */
 async function darPortal(usuario: unknown, t: Cliente) {
   const u = Number(usuario);
   if (!u) return;
   await q(`INSERT INTO seguridad.usuario_permisos (usuario_id, permiso) VALUES (:u, 'puede_ver_mis_honorarios') ON CONFLICT DO NOTHING`, { u }, t);
+  await q(`INSERT INTO seguridad.usuario_permisos (usuario_id, permiso) SELECT :u, x.permiso FROM (VALUES ('puede_ver_consultorio'), ('puede_atender_consultorio')) AS x (permiso)
+            WHERE EXISTS (SELECT 1 FROM seguridad.usuario_permisos h WHERE h.usuario_id = :u AND h.permiso = 'puede_ver_historia_clinica') ON CONFLICT DO NOTHING`, { u }, t);
 }
 
 export async function guardarHorarios(id: number, hs: Horario[], t?: Cliente) {
