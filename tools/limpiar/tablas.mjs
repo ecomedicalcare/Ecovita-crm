@@ -18,7 +18,7 @@ export const QUEDA = {
   pacs: ['plantillas_categorias', 'plantillas_informe', 'tipo_categoria', 'equipos', 'frases', 'ia_memoria', 'plantillas_versiones', 'puentes'],
   seguridad: ['aceptaciones_legales', 'cambios_password', 'dispositivos_confianza', 'llaves_acceso', 'rol_permisos', 'sesion_nombres', 'sesiones',
     'panel_perfil', 'usuario_panel', 'usuario_permisos', 'usuario_preferencias', 'usuarios'],
-  sistema: ['configuracion', 'dias_festivos', 'feriados', 'horarios_atencion', 'migraciones', 'respaldo_claves', 'respaldos'],
+  sistema: ['configuracion', 'dias_festivos', 'eco_frases', 'feriados', 'horarios_atencion', 'migraciones', 'respaldo_claves', 'respaldos'],
   ventas: ['numeracion', 'pos_bloques', 'pos_equipos'],
 };
 
@@ -41,7 +41,7 @@ export const BORRA = {
   ocupacional: ['correos_enviados', 'empleados', 'empresas', 'importaciones', 'jornada_empleados', 'jornadas', 'reportes_salud', 'rs_seguimiento', 'tarifario'],
   pacs: ['antiguo_categorias', 'antiguo_estudios', 'antiguo_tipos_estudio', 'archivos', 'entregas', 'estudios', 'ia_mensajes', 'informes', 'informes_versiones', 'adendas', 'criticos', 'ia_mediciones', 'mapas', 'medidas_equipo', 'puente_codigos', 'puente_eventos', 'sin_asignar'],
   seguridad: ['idempotencia', 'intentos_acceso', 'limites', 'tokens', 'tokens_gastados', 'validaciones'],
-  sistema: ['archivos_copiados', 'auditoria', 'eco_eventos', 'eco_saludos', 'migracion_corridas', 'notificaciones_log', 'notificaciones_usuarios',
+  sistema: ['archivos_copiados', 'auditoria', 'eco_eventos', 'eco_preguntas', 'eco_saludos', 'migracion_corridas', 'notificaciones_log', 'notificaciones_usuarios',
     'proveedores_agotados', 'proveedores_uso'],
   ventas: ['caja_sesiones', 'cobros', 'documentos', 'envios', 'lineas', 'pos_rechazos'],
 };
@@ -78,5 +78,6 @@ export const DUDOSAS = {
   'nomina.periodos': 'Se borran las nóminas, recibos, liquidaciones, préstamos, marcas de ponche y honorarios calculados; quedan empleados, turnos, conceptos, relojes y acuerdos.',
   'pacs.equipos': 'Se quedan los equipos, el puente y sus ajustes; se borra lo que llegó de ellos (bandeja, eventos, medidas).',
   'pacs.ia_memoria': 'Se queda «Lo que recuerdo» del asistente (estilo, unidades, frases), que no guarda pacientes.',
+  'sistema.eco_frases': 'Se queda lo que se le enseñó a Eco (frases, sin datos de pacientes); se borran las preguntas anotadas.',
   'documentos.plantillas': 'Se quedan los diseños de hoja y las paletas; se borran las visitas del portal y los registros de validación del QR.',
 };
