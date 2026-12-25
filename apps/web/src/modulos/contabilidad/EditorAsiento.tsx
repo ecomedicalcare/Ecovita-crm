@@ -1,6 +1,9 @@
 import { useEffect, useMemo, useState } from 'react';
 import type { CuentaCtb } from '@ecovita/shared';
-import { Autocompletar, Boton, BotonIcono, FalloLinea, Icono, Modal, toast } from '@/kit';
+import { Apilado, Autocompletar, Boton, BotonIcono, Campo, FalloLinea, Fecha, Icono, Modal, Seleccion, toast } from '@/kit';
+import { cn } from '@/lib/utils';
+import { ACCIONES, ANCHO, NOTA, REJILLA } from '../tesoreria/clases';
+import { CAB_TABLA, RENGLON_TABLA } from './clases';
 import { useAuth } from '@/auth/AuthContext';
 import { useConsulta } from '@/lib/consulta';
 import * as api from './api';
@@ -12,6 +15,7 @@ import * as api from './api';
  */
 type L = { cuenta_id: number; cuenta: string; descripcion: string; debe: string; haber: string };
 const vacia = (): L => ({ cuenta_id: 0, cuenta: '', descripcion: '', debe: '', haber: '' });
+const ENTRADA = 'ck-input w-full min-w-0';
 const n = (v: string) => Math.round((Number(v.replace(/,/g, '')) || 0) * 100) / 100;
 
 export function EditorAsiento({ id, onCerrar }: { id: number; onCerrar: (id: number | null) => void }) {
@@ -40,41 +44,42 @@ export function EditorAsiento({ id, onCerrar }: { id: number; onCerrar: (id: num
   };
   return (
     <Modal abierto onCerrar={() => onCerrar(null)} titulo={id ? 'Editar borrador' : 'Nuevo asiento'} subtitulo="Cada línea lleva Debe o Haber; el total del Debe debe igualar el del Haber" icono="pencil-line" tamano="lg"
-      pie={<><Boton variante="ghost" onClick={() => onCerrar(null)}>Cancelar</Boton><span className="cp-pie">
+      pie={<><Boton variante="ghost" onClick={() => onCerrar(null)}>Cancelar</Boton><span className={ACCIONES}>
         <Boton variante="ghost" icono="save" ocupado={oc === 'b'} disabled={!!oc || !cargado} onClick={() => void guardar(false)}>Guardar borrador</Boton>
         {confirmable && <Boton variante="primary" icono="check" ocupado={oc === 'c'} disabled={!!oc || !cargado || Math.abs(dif) >= 0.005 || td <= 0} onClick={() => void guardar(true)}>Confirmar asiento</Boton>}</span></>}>
-      <div className="ck-apilado">
+      <Apilado>
         {fallo && <FalloLinea mensaje={`No se pudo cargar el asiento: ${fallo}`} onReintentar={() => { setFallo(''); setVuelta((v) => v + 1); }} />}
-        <div className="ck-grid ck-grid--4 ts-gform">
-          <label className="ck-field"><span className="ck-lbl">Diario</span><select className="ck-select" value={f.diario_id} onChange={(e) => setF({ ...f, diario_id: Number(e.target.value) })}>
-            <option value={0}>Elegir…</option>{diarios.filter((d) => d.activo).map((d) => <option key={d.id} value={d.id}>{d.codigo} · {d.nombre}</option>)}</select></label>
-          <label className="ck-field"><span className="ck-lbl">Fecha</span><input className="ck-input" type="date" value={f.fecha} onChange={(e) => setF({ ...f, fecha: e.target.value })} /></label>
-          <label className="ck-field ts-g2"><span className="ck-lbl">Referencia (opcional)</span><input className="ck-input" maxLength={120} placeholder="Factura, contrato, nota…" value={f.referencia} onChange={(e) => setF({ ...f, referencia: e.target.value })} /></label>
-          <label className="ck-field ts-g2"><span className="ck-lbl">Descripción</span><input className="ck-input" maxLength={500} placeholder="Ej.: Depreciación de equipos de noviembre" value={f.descripcion} onChange={(e) => setF({ ...f, descripcion: e.target.value })} /></label>
-          <label className="ck-field"><span className="ck-lbl">Concepto</span><select className="ck-select" value={f.concepto_id} onChange={(e) => setF({ ...f, concepto_id: Number(e.target.value) })}>
-            <option value={0}>—</option>{conceptos.filter((c) => c.activo).map((c) => <option key={c.id} value={c.id}>{c.nombre}</option>)}</select></label>
-          <label className="ck-field"><span className="ck-lbl">Centro de costo</span><select className="ck-select" value={f.centro_costo_id} onChange={(e) => setF({ ...f, centro_costo_id: Number(e.target.value) })}>
-            <option value={0}>—</option>{centros.filter((c) => c.activo).map((c) => <option key={c.id} value={c.id}>{c.nombre}</option>)}</select></label>
+        <div className={REJILLA}>
+          <Seleccion etiqueta="Diario" valor={String(f.diario_id || '')} placeholder="Elegir…" onCambiar={(v) => setF({ ...f, diario_id: Number(v) || 0 })}
+            opciones={diarios.filter((d) => d.activo).map((d) => ({ valor: String(d.id), etiqueta: `${d.codigo} · ${d.nombre}` }))} />
+          <Fecha etiqueta="Fecha" valor={f.fecha} onCambiar={(v) => setF({ ...f, fecha: v })} />
+          <Campo etiqueta="Referencia (opcional)" className={ANCHO} maxLength={120} placeholder="Factura, contrato, nota…" value={f.referencia} onChange={(e) => setF({ ...f, referencia: e.target.value })} />
+          <Campo etiqueta="Descripción" className={ANCHO} maxLength={500} placeholder="Ej.: Depreciación de equipos de noviembre" value={f.descripcion} onChange={(e) => setF({ ...f, descripcion: e.target.value })} />
+          <Seleccion etiqueta="Concepto" valor={String(f.concepto_id || '')} onCambiar={(v) => setF({ ...f, concepto_id: Number(v) || 0 })}
+            opciones={[{ valor: '', etiqueta: '—' }, ...conceptos.filter((c) => c.activo).map((c) => ({ valor: String(c.id), etiqueta: c.nombre }))]} />
+          <Seleccion etiqueta="Centro de costo" valor={String(f.centro_costo_id || '')} onCambiar={(v) => setF({ ...f, centro_costo_id: Number(v) || 0 })}
+            opciones={[{ valor: '', etiqueta: '—' }, ...centros.filter((c) => c.activo).map((c) => ({ valor: String(c.id), etiqueta: c.nombre }))]} />
         </div>
-        <div className="ctb-ed" role="table" aria-label="Líneas">
-          <div className="ctb-ed__cab" role="row"><span>Cuenta</span><span>Detalle</span><span>Debe</span><span>Haber</span><span /></div>
-          {ls.map((l, i) => <div key={i} className="ctb-ed__fila" role="row">
-            <div className="ctb-ac"><Autocompletar<CuentaCtb> texto={l.cuenta} onTexto={(v) => pon(i, { cuenta: v, cuenta_id: 0 })} minimo={1} placeholder="Código o nombre" aria-label={`Cuenta de la línea ${i + 1}`}
+        <div className="grid min-w-0" role="table" aria-label="Líneas">
+          <div className={cn(RENGLON_TABLA, CAB_TABLA, 'max-md:hidden md:grid-cols-ctb-ed')} role="row"><span>Cuenta</span><span>Detalle</span><span>Debe</span><span>Haber</span><span /></div>
+          {ls.map((l, i) => <div key={i} className={cn(RENGLON_TABLA, 'grid-cols-2 md:grid-cols-ctb-ed')} role="row">
+            <div className="col-span-2 min-w-0 md:col-span-1"><Autocompletar<CuentaCtb> texto={l.cuenta} onTexto={(v) => pon(i, { cuenta: v, cuenta_id: 0 })} minimo={1} placeholder="Código o nombre" aria-label={`Cuenta de la línea ${i + 1}`}
               buscar={async (q) => usables.filter((c) => `${c.codigo} ${c.nombre}`.toLowerCase().includes(q.toLowerCase())).slice(0, 10)}
-              pintar={(c) => <span className="cp-ac"><b>{c.codigo} — {c.nombre}</b><small>{c.tipo}</small></span>} elegir={(c) => pon(i, { cuenta_id: c.id, cuenta: `${c.codigo} — ${c.nombre}` })}
-              className={`ck-input${l.cuenta && !l.cuenta_id ? ' ctb-mal' : ''}`} /></div>
-            <input className="ck-input" maxLength={250} placeholder="Opcional" aria-label={`Detalle de la línea ${i + 1}`} value={l.descripcion} onChange={(e) => pon(i, { descripcion: e.target.value })} />
-            <input className="ck-input vt-num" inputMode="decimal" placeholder="0.00" aria-label={`Debe de la línea ${i + 1}`} value={l.debe} onChange={(e) => pon(i, { debe: e.target.value.replace(/[^\d.,]/g, ''), haber: '' })} />
-            <input className="ck-input vt-num" inputMode="decimal" placeholder="0.00" aria-label={`Haber de la línea ${i + 1}`} value={l.haber} onChange={(e) => pon(i, { haber: e.target.value.replace(/[^\d.,]/g, ''), debe: '' })} />
-            <BotonIcono icono="trash-2" etiqueta={`Quitar la línea ${i + 1}`} disabled={ls.length <= 2} onClick={() => setLs((x) => x.filter((_, j) => j !== i))} />
+              pintar={(c) => <span className="grid"><b>{c.codigo} — {c.nombre}</b><small className="text-xs text-muted-foreground">{c.tipo}</small></span>} elegir={(c) => pon(i, { cuenta_id: c.id, cuenta: `${c.codigo} — ${c.nombre}` })}
+              className={cn(ENTRADA, l.cuenta && !l.cuenta_id && 'border-destructive')} /></div>
+            <input className={cn(ENTRADA, 'col-span-2 md:col-span-1')} maxLength={250} placeholder="Detalle (opcional)" aria-label={`Detalle de la línea ${i + 1}`} value={l.descripcion} onChange={(e) => pon(i, { descripcion: e.target.value })} />
+            <input className={cn(ENTRADA, 'text-right tabular-nums')} inputMode="decimal" placeholder="Debe 0.00" aria-label={`Debe de la línea ${i + 1}`} value={l.debe} onChange={(e) => pon(i, { debe: e.target.value.replace(/[^\d.,]/g, ''), haber: '' })} />
+            <input className={cn(ENTRADA, 'text-right tabular-nums')} inputMode="decimal" placeholder="Haber 0.00" aria-label={`Haber de la línea ${i + 1}`} value={l.haber} onChange={(e) => pon(i, { haber: e.target.value.replace(/[^\d.,]/g, ''), debe: '' })} />
+            <div className="col-span-2 flex justify-end md:col-span-1"><BotonIcono icono="trash-2" etiqueta={`Quitar la línea ${i + 1}`} disabled={ls.length <= 2} onClick={() => setLs((x) => x.filter((_, j) => j !== i))} /></div>
           </div>)}
-          <div className="ctb-ed__tot" role="row"><span><Boton variante="ghost" tamano="sm" icono="plus" onClick={() => setLs((x) => [...x, vacia()])}>Agregar línea</Boton>
-            {Math.abs(dif) >= 0.005 && <Boton variante="ghost" tamano="sm" icono="scale" onClick={cuadrar}>Cuadrar ({api.dinero(Math.abs(dif))})</Boton>}</span>
-            <span className={Math.abs(dif) < 0.005 && td > 0 ? 'ctb-ok' : 'ctb-mal'}><Icono n={Math.abs(dif) < 0.005 && td > 0 ? 'circle-check' : 'circle-alert'} /> {Math.abs(dif) < 0.005 ? (td > 0 ? 'Cuadra' : 'Sin montos') : `Diferencia ${api.dinero(Math.abs(dif))}`}</span>
-            <b className="vt-num">{api.dinero(td)}</b><b className="vt-num">{api.dinero(th)}</b><span /></div>
+          <div className={cn(RENGLON_TABLA, 'grid-cols-2 border-b-0 md:grid-cols-ctb-ed [&>b]:text-right [&>b]:tabular-nums')} role="row">
+            <span className="col-span-2 flex flex-wrap gap-2 md:col-span-1"><Boton variante="ghost" tamano="sm" icono="plus" onClick={() => setLs((x) => [...x, vacia()])}>Agregar línea</Boton>
+              {Math.abs(dif) >= 0.005 && <Boton variante="ghost" tamano="sm" icono="scale" onClick={cuadrar}>Cuadrar ({api.dinero(Math.abs(dif))})</Boton>}</span>
+            <span className={cn('col-span-2 inline-flex items-center gap-2 font-bold md:col-span-1 [&>svg]:size-4', Math.abs(dif) < 0.005 && td > 0 ? 'text-ok-texto' : 'text-destructive-texto')} aria-live="polite"><Icono n={Math.abs(dif) < 0.005 && td > 0 ? 'circle-check' : 'circle-alert'} /> {Math.abs(dif) < 0.005 ? (td > 0 ? 'Cuadra' : 'Sin montos') : `Diferencia ${api.dinero(Math.abs(dif))}`}</span>
+            <b>{api.dinero(td)}</b><b>{api.dinero(th)}</b><span className="max-md:hidden" /></div>
         </div>
-        {!usables.length && <p className="ck-hint"><Icono n="info" /> No hay cuentas que reciban movimientos: carga el catálogo base en «Plan de cuentas».</p>}
-      </div>
+        {!usables.length && <p className={NOTA}><Icono n="info" /> No hay cuentas que reciban movimientos: carga el catálogo base en «Plan de cuentas».</p>}
+      </Apilado>
     </Modal>
   );
 }

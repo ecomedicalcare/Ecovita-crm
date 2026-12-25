@@ -78,3 +78,40 @@
 @utility gx-retraso {
   animation-delay: 0.9s;
 }
+
+/* Contabilidad: columnas del libro diario abreviado, las líneas de un asiento, el editor de líneas, los estados
+ * financieros (sencillo y comparativo), la serie mensual y la lista de cierres propuestos. */
+@theme {
+  --grid-template-columns-ctb-ult: minmax(7rem, 0.8fr) minmax(0, 2fr) 9rem auto;
+  --grid-template-columns-ctb-lineas: minmax(12rem, 1.6fr) minmax(0, 1.2fr) 9rem 9rem;
+  --grid-template-columns-ctb-ed: minmax(12rem, 1.6fr) minmax(0, 1.1fr) 8.5rem 8.5rem 3rem;
+  --grid-template-columns-ctb-est: minmax(0, 1fr) 10rem;
+  --grid-template-columns-ctb-comp: minmax(0, 1fr) 10rem 10rem 5.5rem;
+  --grid-template-columns-ctb-serie: 6.5rem minmax(0, 1fr) 9rem;
+  --grid-template-columns-ctb-serie-chica: 5rem minmax(0, 1fr) auto;
+  --grid-template-columns-ctb-prop: auto minmax(0, 1fr) auto;
+  --grid-template-columns-ctb-tipos: repeat(auto-fill, minmax(min(100%, 9rem), 1fr));
+}
+
+/* Imprimir un reporte contable: solo sale la hoja del reporte, en blanco y negro, sin el marco del CRM. */
+@media print {
+  body:has(.ctb-hoja) * {
+    visibility: hidden;
+  }
+  .ctb-hoja,
+  .ctb-hoja * {
+    visibility: visible;
+    color: #0f172a;
+    print-color-adjust: exact;
+  }
+}
+@utility ctb-hoja {
+  @media print {
+    position: absolute;
+    inset: 0 auto auto 0;
+    width: 100%;
+    border: 0;
+    box-shadow: none;
+    background: #fff;
+  }
+}

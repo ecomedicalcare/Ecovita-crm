@@ -1,7 +1,11 @@
 import { useMemo, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { TIPOS_CUENTA_CTB, type CuentaCtb } from '@ecovita/shared';
-import { Alternar, Boton, BotonIcono, Icono, confirmar, toast } from '@/kit';
+import { Alternar, BarraLista, Boton, BotonIcono, Buscador, Cargando, Celda, CeldaAcciones, Codigo, Fila, Icono, Lista, Tabla, confirmar, toast } from '@/kit';
+import { Vacio } from '@/components/ecognia/Vacio';
+import { cn } from '@/lib/utils';
+import { SUB } from '../tesoreria/clases';
+import { sangria } from './clases';
 import { useAuth } from '@/auth/AuthContext';
 import { useConsulta } from '@/lib/consulta';
 import * as api from './api';
@@ -12,6 +16,9 @@ import { ModalCuenta } from './ModalCuenta';
  * cada cuenta (los grupos suman sus subcuentas), totales por tipo y la ecuación contable (Activo = Pasivo + Patrimonio +
  * Resultado). Crear subcuentas, editar, ver su mayor, activar / desactivar y eliminar (si nunca se usó). Vacío: catálogo base.
  */
+const COLS = 'minmax(16rem, 2.4fr) 9rem 10rem';
+const CIFRA = 'grid min-w-0 gap-1 rounded-lg border border-border p-4 text-left [&>svg]:size-4 [&>svg]:text-primary [&>small]:text-xs [&>small]:text-muted-foreground [&>b]:truncate [&>b]:text-sm [&>b]:tabular-nums';
+
 export function PlanCuentas() {
   const { puede } = useAuth(), crear = puede('puede_crear_contabilidad'), editar = puede('puede_editar_contabilidad'), ir = useNavigate();
   const { datos: d, error, recargar } = useConsulta('/api/contabilidad/cuentas', api.cuentas, { mantener: true });
@@ -31,44 +38,46 @@ export function PlanCuentas() {
     if (a === 'eliminar' && !(await confirmar({ title: `¿Eliminar la cuenta ${c.codigo}?`, text: c.nombre, icon: 'warning', confirmButtonText: 'Eliminar' })).isConfirmed) return;
     try { toast('ok', (await api.accionCuenta(c.id, a)).mensaje); await recargar(); } catch (e) { toast('error', (e as Error).message); }
   };
-  if (error && !d) return <div className="ck-card ck-empty ck-empty--err"><div className="ck-empty__t">No se pudo cargar</div><div className="ck-empty__s">{String(error)}</div></div>;
+  if (error && !d) return <Vacio caso="error" titulo="No se pudo cargar el plan de cuentas" detalle={String(error)} onReintentar={recargar} />;
   return (
-    <div className="ck-apilado">
-      {d && items.length > 0 && <section className="ck-sec ctb-tipos" aria-label="Totales por tipo">
-        {TIPOS_CUENTA_CTB.map(([k, l, , ic]) => <button key={k} type="button" className={`ck-card ctb-tipo${tipo === k ? ' is-activo' : ''}`} onClick={() => setTipo(tipo === k ? '' : k)}>
-          <Icono n={ic} /><small>{l}</small><b className="vt-num">{api.dinero(tot(k))}</b></button>)}
-        <div className={`ck-card ctb-ecuacion${cuadra ? ' is-ok' : ' is-mal'}`} title="Activo = Pasivo + Patrimonio + (Ingresos − Costos − Gastos)">
+    <>
+      {d && items.length > 0 && <section className="grid grid-cols-ctb-tipos gap-2" aria-label="Totales por tipo">
+        {TIPOS_CUENTA_CTB.map(([k, l, , ic]) => <button key={k} type="button" aria-pressed={tipo === k} className={cn('ck-card', CIFRA, 'cursor-pointer transition-colors hover:border-primary', tipo === k && 'border-primary bg-primary/7')} onClick={() => setTipo(tipo === k ? '' : k)}>
+          <Icono n={ic} /><small>{l}</small><b>{api.dinero(tot(k))}</b></button>)}
+        <div className={cn('ck-card', CIFRA, cuadra ? 'border-ok/60 [&>b]:text-ok-texto [&>svg]:text-ok-texto' : 'border-destructive/60 [&>b]:text-destructive-texto [&>svg]:text-destructive-texto')} title="Activo = Pasivo + Patrimonio + (Ingresos − Costos − Gastos)">
           <Icono n={cuadra ? 'scale' : 'circle-alert'} /><small>Ecuación contable</small><b>{cuadra ? 'Cuadra' : `Diferencia ${api.dinero(tot('activo') - der)}`}</b></div>
       </section>}
-      <section className="ck-sec ts-gbarra">
-        <div className="ck-search"><Icono n="search" /><input className="ck-input" value={q} placeholder="Buscar por código o nombre" aria-label="Buscar cuentas" onChange={(e) => setQ(e.target.value)} /></div>
-        {items.length > 0 && !filtrando && <Alternar etiqueta="Abrir" valor="" onCambiar={(v) => setAbiertos(v === 'todo' ? new Set(items.map((c) => c.id)) : new Set())} opciones={[{ valor: 'todo', etiqueta: 'Abrir todo', icono: 'chevron-down' }, { valor: 'nada', etiqueta: 'Cerrar', icono: 'chevron-right' }]} />}
-        {crear && <Boton variante="primary" icono="plus" onClick={() => setForm({})}>Nueva cuenta</Boton>}
-      </section>
-      <section className="ck-card ck-lista" aria-busy={!d}>
-        {!d ? <div className="eco-esqueleto"><i /><i /><i /></div> : !items.length ? <div className="ck-empty"><div className="ck-empty__ico"><Icono n="list-tree" /></div><div className="ck-empty__t">El plan de cuentas está vacío</div>
-          <div className="ck-empty__s">Carga el catálogo base para clínicas dominicanas (≈ 140 cuentas, diarios y las cuentas automáticas) y ajústalo con tu contador, o crea las cuentas una por una.</div>
-          {crear && <Boton variante="primary" icono="sparkles" onClick={() => void base()}>Cargar catálogo base</Boton>}</div>
-          : <div className="ck-filas-cont"><div className="ck-filas is-sinchk ctb-arbol" role="treegrid" aria-label="Plan de cuentas">
-            <div className="ck-fila is-cab" role="row"><span>Cuenta</span><span>Tipo</span><span>Saldo</span><span className="ck-fila__acts">Acciones</span></div>
+      <Lista etiqueta="Plan de cuentas">
+        <BarraLista>
+          <Buscador valor={q} onCambiar={setQ} placeholder="Buscar por código o nombre" etiqueta="Buscar cuentas" />
+          {items.length > 0 && !filtrando && <Alternar etiqueta="Abrir" valor="" onCambiar={(v) => setAbiertos(v === 'todo' ? new Set(items.map((c) => c.id)) : new Set())} opciones={[{ valor: 'todo', etiqueta: 'Abrir todo', icono: 'chevron-down' }, { valor: 'nada', etiqueta: 'Cerrar', icono: 'chevron-right' }]} />}
+          {crear && <Boton variante="primary" icono="plus" onClick={() => setForm({})}>Nueva cuenta</Boton>}
+        </BarraLista>
+        {!d ? <Cargando clase="p-4" /> : !items.length ? <Vacio icono="list-tree" titulo="El plan de cuentas está vacío"
+          detalle="Carga el catálogo base para clínicas dominicanas (≈ 140 cuentas, diarios y las cuentas automáticas) y ajústalo con tu contador, o crea las cuentas una por una."
+          accion={crear && <Boton variante="primary" icono="sparkles" onClick={() => void base()}>Cargar catálogo base</Boton>} />
+          : !visibles.length ? <Vacio caso="sinResultados" titulo="Ninguna cuenta coincide" detalle="Prueba con otro código o nombre, o quita el filtro por tipo." onLimpiar={() => { setQ(''); setTipo(''); }} />
+          : <Tabla etiqueta="Plan de cuentas" cols={COLS} cabeceras={['Cuenta', 'Tipo', { texto: 'Saldo', num: true }]}>
             {visibles.map((c) => { const grupo = (hijos.get(c.id)?.length ?? 0) > 0, abierta = abiertas.has(c.id); return (
-              <div key={c.id} role="row" aria-level={c.nivel} className={`ck-fila${c.activa ? '' : ' is-off'}${grupo ? ' is-grupo' : ''}`} style={{ ['--nivel' as string]: filtrando ? 0 : c.nivel - 1 }}>
-                <div className="ck-fila__main ctb-nodo">{grupo && !filtrando ? <button type="button" className="ctb-nodo__btn" aria-expanded={abierta} aria-label={`${abierta ? 'Cerrar' : 'Abrir'} ${c.nombre}`} onClick={() => alternar(c.id)}>
-                  <Icono n={abierta ? 'chevron-down' : 'chevron-right'} /></button> : <span className="ctb-nodo__sp" />}
-                  <span className="ck-code">{c.codigo}</span><b>{c.nombre}</b>{!c.movimiento && <small className="ctb-agr">grupo</small>}{!c.activa && <small className="ctb-agr">inactiva</small>}</div>
-                <div className="ck-fila__t"><span className="ck-fila__lbl">Tipo</span><span>{TIPOS_CUENTA_CTB.find(([k]) => k === c.tipo)?.[1]}</span><small>{c.naturaleza}</small></div>
-                <div className="ck-fila__t"><span className="ck-fila__lbl">Saldo</span><b className={`vt-num${c.saldo < 0 ? ' ts-sale' : ''}`}>{c.saldo ? api.dinero(c.saldo) : '—'}</b></div>
-                <div className="ck-fila__acts">
-                  {c.movimiento && <BotonIcono icono="library" etiqueta="Ver su mayor" onClick={() => ir(`/contabilidad?tab=mayor&cuenta=${c.id}`)} />}
-                  {crear && !c.lineas && <BotonIcono icono="plus" etiqueta="Agregar subcuenta" onClick={() => setForm({ padre_id: c.id, tipo: c.tipo, naturaleza: c.naturaleza, codigo: c.codigo })} />}
-                  {editar && <BotonIcono icono="pencil" etiqueta="Editar" onClick={() => setForm(c)} />}
-                  {editar && <BotonIcono icono={c.activa ? 'ban' : 'circle-check'} etiqueta={c.activa ? 'Desactivar' : 'Activar'} onClick={() => void accion(c, c.activa ? 'desactivar' : 'activar')} />}
-                  {editar && !c.lineas && !c.hijos && <BotonIcono icono="trash-2" tono="danger" etiqueta="Eliminar" onClick={() => void accion(c, 'eliminar')} />}
-                </div>
-              </div>); })}
-          </div></div>}
-      </section>
+              <Fila key={c.id} clase={c.activa ? undefined : 'opacity-60'}>
+                <div className={cn('ck-fila__main flex min-w-0 items-center gap-2', sangria(filtrando ? 0 : c.nivel - 1))} role="cell">
+                  {grupo && !filtrando ? <BotonIcono icono={abierta ? 'chevron-down' : 'chevron-right'} aria-expanded={abierta} etiqueta={`${abierta ? 'Cerrar' : 'Abrir'} ${c.nombre}`} onClick={() => alternar(c.id)} />
+                    : <span className="w-12 flex-none" aria-hidden="true" />}
+                  <Codigo>{c.codigo}</Codigo><b className={cn('min-w-0 truncate', grupo && 'font-extrabold')}>{c.nombre}</b>
+                  {!c.movimiento && <small className={SUB}>grupo</small>}{!c.activa && <small className={SUB}>inactiva</small>}</div>
+                <Celda etiqueta="Tipo"><span>{TIPOS_CUENTA_CTB.find(([k]) => k === c.tipo)?.[1]}</span><small className={SUB}>{c.naturaleza}</small></Celda>
+                <Celda etiqueta="Saldo" num><b className={cn(c.saldo < 0 && 'text-destructive-texto')}>{c.saldo ? api.dinero(c.saldo) : '—'}</b></Celda>
+                <CeldaAcciones>
+                  {c.movimiento && <BotonIcono icono="library" etiqueta={`Ver el mayor de ${c.codigo}`} onClick={() => ir(`/contabilidad?tab=mayor&cuenta=${c.id}`)} />}
+                  {crear && !c.lineas && <BotonIcono icono="plus" etiqueta={`Agregar subcuenta a ${c.codigo}`} onClick={() => setForm({ padre_id: c.id, tipo: c.tipo, naturaleza: c.naturaleza, codigo: c.codigo })} />}
+                  {editar && <BotonIcono icono="pencil" etiqueta={`Editar ${c.codigo}`} onClick={() => setForm(c)} />}
+                  {editar && <BotonIcono icono={c.activa ? 'ban' : 'circle-check'} etiqueta={`${c.activa ? 'Desactivar' : 'Activar'} ${c.codigo}`} onClick={() => void accion(c, c.activa ? 'desactivar' : 'activar')} />}
+                  {editar && !c.lineas && !c.hijos && <BotonIcono icono="trash-2" tono="danger" etiqueta={`Eliminar ${c.codigo}`} onClick={() => void accion(c, 'eliminar')} />}
+                </CeldaAcciones>
+              </Fila>); })}
+          </Tabla>}
+      </Lista>
       {form && <ModalCuenta inicial={form} cuentas={items} onCerrar={(ok) => { setForm(null); if (ok) void recargar(); }} />}
-    </div>
+    </>
   );
 }
