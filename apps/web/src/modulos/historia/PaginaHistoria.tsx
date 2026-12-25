@@ -1,8 +1,7 @@
 import { useCallback, useEffect, useState } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
-import type { CitaHoyHc, FilaHc } from '@ecovita/shared';
-import { AccionesCabecera, Boton, BotonEnlace, CabeceraPagina, Interruptor, Pagina, Seccion, toast } from '@/kit';
-import { Conteo } from '@/components/ecognia/Insignias';
+import type { FilaHc } from '@ecovita/shared';
+import { AccionesCabecera, Boton, CabeceraPagina, Pagina, Seccion, toast } from '@/kit';
 import { useConsulta, useVista } from '@/lib/consulta';
 import { EnVivo } from '@/kit/Seccion';
 import '@/estilos/modulos-propios.css';
@@ -10,20 +9,19 @@ import * as api from './api';
 import { Lista, SeccionesHc } from './Lista';
 import { Datalists } from './listas';
 import { ModalCrear, type PedidoCrear } from './ModalCrear';
-import { Hoy, Pulso } from './Pulso';
+import { Pulso } from './Pulso';
 import { rutaExp } from './rutas';
 
 
 /**
- * Historia clínica = historia-clinica.php (lista): pulso clínico en vivo, atención de hoy (citas de la Agenda con su
- * acción), expedientes con filtros y «Nueva historia» / «Atender paciente». El expediente abre en /historia-clinica/:id.
+ * Historia clínica, el archivo: pulso clínico en vivo, expedientes con filtros y «Nueva historia» / «Atender paciente».
+ * El expediente abre en /historia-clinica/:id; las citas de hoy y la consulta se atienden en el Consultorio (fcu-2).
  * Ficha de paridad: docs/modulos/historia_clinica.md.
  */
 
 export function PaginaHistoria() {
   const navegar = useNavigate();
   const [f, setF] = useVista('historia', api.FILTROS_INICIO);
-  const [solo, setSolo] = useVista('historia:solo', true);
   const [crear, setCrear] = useState<PedidoCrear | null>(null);
   const [sync, setSync] = useState(Date.now());
   const { datos: op } = useConsulta(api.CLAVE_OPCIONES, api.opciones, { frescoMs: 120_000 });
@@ -50,15 +48,6 @@ export function PaginaHistoria() {
   const abrir = useCallback((id: number, o?: Parameters<typeof rutaExp>[1]) => navegar(rutaExp(id, o)), [navegar]);
   const perm = op?.perm;
   const medico = !!op?.medico;
-  const citas = res.datos?.citas ?? [];
-  const nHoy = (solo && medico ? citas.filter((c) => c.mia) : citas).length;
-  const hoy = {
-    ver: (c: CitaHoyHc) => abrir(c.hc_id!, { consulta: c.consulta_id! }),
-    seguir: (c: CitaHoyHc) => abrir(c.hc_id!, { editar: c.consulta_id! }),
-    abrir: (c: CitaHoyHc) => abrir(c.hc_id!),
-    atender: (c: CitaHoyHc) => c.hc_id ? abrir(c.hc_id, { nueva: true, cita: c.id })
-      : setCrear({ paciente: { id: c.paciente_id!, nombre: c.nombre ?? 'Paciente' }, cita: c.id, consultar: true, porId: true }),
-  };
   return (
     <Pagina clase="min-h-0 p-0">
       <CabeceraPagina icono="folder-heart" titulo="Historia clínica"
@@ -72,19 +61,6 @@ export function PaginaHistoria() {
       <Seccion ico="activity" titulo="Pulso clínico" extra={<EnVivo desde={sync} />}>
         <Pulso d={res.datos} medico={medico} />
       </Seccion>
-
-      {citas.length > 0 && (
-        <Seccion ico="calendar-heart" titulo="Atención de hoy" extra={<>
-          <Conteo tono="acento">{nHoy}</Conteo>
-          <span className="ml-auto flex flex-wrap items-center gap-2">
-            {op?.medico && <span className="text-xs text-muted-foreground">Atiendes como <b className="text-foreground">{op.medico.nombre}</b></span>}
-            {medico && <Interruptor etiqueta="Solo mis citas" checked={solo} onChange={(e) => setSolo(e.target.checked)} />}
-            {perm?.agenda && <BotonEnlace variante="ghost" tamano="sm" href={api.enCrm.agenda()} icono="arrow-right">Abrir la agenda</BotonEnlace>}
-          </span>
-        </>}>
-          <Hoy citas={citas} solo={solo && medico} consultar={!!perm?.consultar} a={hoy} />
-        </Seccion>
-      )}
 
       <Lista
         f={f} poner={poner} d={lista.datos} cargando={lista.actualizando} error={lista.error} recargar={lista.recargar}
