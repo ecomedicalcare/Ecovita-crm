@@ -56,6 +56,8 @@ export interface FormEval {
   /** La cita de la Agenda que la pidió (evaluacion-4). */
   cita: { id: number; fecha: string; estudio: string } | null;
   doc_id: number | null; plantillaConsentimiento: number | null; notas: number;
+  /** Nueva (fcu-2 · N2): cuántos datos llegaron de la Historia clínica del paciente; null si no tiene o no aportó nada. */
+  desde_hc?: { hc_id: number; numero: string; campos: number } | null;
   /** Cuándo se guardó por última vez: vuelve en GuardarEval para no pisar lo que otra persona guardó mientras tanto. */
   version?: string;
 }

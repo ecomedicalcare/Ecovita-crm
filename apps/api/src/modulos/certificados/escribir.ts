@@ -11,6 +11,9 @@ import { ordenCert } from './emision';
 import { ligarConsulta, ligarEmitido } from '../consultorio/ligar';
 import { camposDeConsulta, sinPendientes } from './deConsulta';
 
+/** Certificados cuya aptitud sale de la evaluación médica vinculada (fcu-3 · N3). */
+const APTITUD_DE_EVAL: string[] = ['aptitud_fisica', 'buena_salud'];
+
 /** Escrituras: crear, editar, anular, papelera, restaurar y cambiar idioma. Todo en la bitácora. */
 type I = Record<string, unknown>;
 const txt = (v: unknown, max = 5000) => String(v ?? '').replace(/<[^>]*>/g, '').trim().slice(0, max);
@@ -56,8 +59,10 @@ export async function crear(q: Quien, i: I, p: Peticion) {
     if (cof === c.medico_ref_id) throw err('El co-firmante no puede ser el mismo médico que ya firma el certificado.');
   }
   const just = txt(i.justificacion_no_apto, 1000);
-  if (['viaje', 'buena_salud', 'aptitud_fisica'].includes(tipo) && ev && !just
-    && (await uno<{ a: string }>(`SELECT aptitud AS a FROM clinico.evaluaciones WHERE id = :e`, { e: ev }))?.a === 'no_apto')
+  const aptEval = ev ? (await uno<{ a: string | null }>(`SELECT aptitud AS a FROM clinico.evaluaciones WHERE id = :e`, { e: ev }))?.a ?? null : null;
+  // fcu-3 · N3: la aptitud física y la buena salud toman la aptitud de la evaluación vinculada (no se teclea de nuevo)
+  if (APTITUD_DE_EVAL.includes(tipo) && aptEval) c.apto = aptEval !== 'no_apto';
+  if (['viaje', 'buena_salud', 'aptitud_fisica'].includes(tipo) && !just && aptEval === 'no_apto')
     throw err('La evaluación médica vinculada marca al paciente como NO APTO. Para emitir este certificado de todas formas, debes indicar una justificación explícita.', 409, 'no_apto');
   let renov = Number(i.renovado_de_id) || null;
   if (renov && !(await uno(`SELECT 1 FROM documentos.certificados WHERE id = :r AND estado <> 'anulado' AND deleted_at IS NULL`, { r: renov }))) renov = null;
@@ -108,6 +113,10 @@ export async function editar(q: Quien, i: I, p: Peticion) {
   if (!a) throw err('Certificado no encontrado o ya anulado.');
   const cons = await ligarEmitido(q, a.consulta_id, Number(a.paciente_id), a.estado === 'activo' && a.medico_ref_id), dc = camposDeConsulta(String(a.tipo_certificado), i);
   const c = { ...(await comunes(i)), ...(cons && { medico_ref_id: cons.medico }), ...(dc && { reposo: dc.reposo, fi: dc.fi, ff: dc.ff, dias: null }) };
+  if (APTITUD_DE_EVAL.includes(String(a.tipo_certificado)) && Number(a.evaluacion_id)) {
+    const ap = (await uno<{ a: string | null }>(`SELECT aptitud AS a FROM clinico.evaluaciones WHERE id = :e`, { e: Number(a.evaluacion_id) }))?.a;
+    if (ap) c.apto = ap !== 'no_apto';
+  }
   const extra = { dirigido_a: dc?.dirigido ?? null, hora_llegada: dc?.llegada ?? null, hora_salida: dc?.salida ?? null };
   // Corrección: el CRM recalculaba «vence» desde HOY al editar; aquí se cuenta desde la emisión
   await ej(`UPDATE documentos.certificados SET diagnostico = :dx, reposo_dias = :reposo, fecha_inicio = :fi, fecha_fin = :ff, observaciones = :obs, apto = :apto,
