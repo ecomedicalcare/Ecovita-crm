@@ -12,7 +12,7 @@ Diseñado desde cero en Ecognia (con-1 a con-3, dic-2026). Carlos aprobó la ver
 | Endpoints | `apps/api/src/app/api/consultorio/[accion]/route.ts` |
 | Pantallas | `apps/web/src/modulos/consultorio/` (`PaginaConsultorio` bandeja · `consulta/` la consulta) |
 | Permisos | `puede_ver_consultorio`, `puede_atender_consultorio` (migración 148) |
-| Pruebas | `apps/api/test/consultorio.test.ts`, `e2e/flujos/46-consultorio.spec.ts` |
+| Pruebas | `apps/api/test/consultorio.test.ts`, `e2e/flujos/47-consultorio.spec.ts` |
 
 No tiene tablas propias: usa las citas de la Agenda y las consultas de Historia clínica. Guardar y cerrar son los mismos
 servicios de Historia, y la sala y el estado de la cita son los de la Agenda.

@@ -1,5 +1,5 @@
 /**
- * Flujo 46 · con-2 y con-3 (docs/plan-consultorio.md): el médico atiende desde su bandeja, escribe la consulta en una sola
+ * Flujo 47 · con-2 y con-3 (docs/plan-consultorio.md): el médico atiende desde su bandeja, escribe la consulta en una sola
  * página y la finaliza; la cita se completa sola y otro médico no ve nada de eso. Datos FICTICIOS.
  */
 import { expect, test } from '@playwright/test';

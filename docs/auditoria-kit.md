@@ -207,16 +207,16 @@ Es una revisión estática del código: señala dónde mirar; la revisión final
 ### consultorio — 100%
 
 - ✓ **Pestañas**: 1 PestanasGoo
-- ✓ **Botones**: 15 del kit · 0 <button> propios
+- ✓ **Botones**: 25 del kit · 1 <button> propios
 - — **Listas**
 - — **Paginación**
-- ✓ **Modales**: 5 usos
+- ✓ **Modales**: 18 usos
 - — **Apilado**
 - — **Scroll**
-- ✓ **Colores**: 0 usos del acento · 0 colores fijos en TSX
+- ✓ **Colores**: 1 usos del acento · 0 colores fijos en TSX
 - — **Responsive**: usa solo el kit
-- ✓ **Estados**: 2
-- ✓ **Íconos**: 6 Icono · 0 <svg> propios
+- ✓ **Estados**: 5
+- ✓ **Íconos**: 7 Icono · 0 <svg> propios
 - ✓ **Oscuro**: variables del kit
 - — **Gráficas 3D**
 
@@ -287,7 +287,7 @@ Es una revisión estática del código: señala dónde mirar; la revisión final
 ### evaluaciones — 85%
 
 - ✓ **Pestañas**: 1 PestanasGoo
-- ✓ **Botones**: 121 del kit · 41 <button> propios
+- ✓ **Botones**: 122 del kit · 41 <button> propios
 - ⚠ **Listas**: 3 listas del kit y 1 <table> propia(s) (vista previa)
 - ✓ **Paginación**: 1 Paginacion
 - ✓ **Modales**: 75 usos
@@ -295,7 +295,7 @@ Es una revisión estática del código: señala dónde mirar; la revisión final
 - ✓ **Scroll**: 3 hoja(s) con scroll cuidado
 - ✓ **Colores**: 90 usos del acento · 98 colores fijos en TSX
 - ✓ **Responsive**: 10 @container · 24 @media
-- ✓ **Estados**: 35
+- ✓ **Estados**: 36
 - ✓ **Íconos**: 167 Icono · 1 <svg> propios
 - ✓ **Oscuro**: 378 variables del kit · 33 reglas de oscuro
 - ✓ **Gráficas 3D**: 1 con 2D · 3D
