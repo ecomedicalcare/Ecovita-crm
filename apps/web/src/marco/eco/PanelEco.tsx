@@ -50,7 +50,7 @@ export function PanelEco({ abierto, onCerrar }: { abierto: boolean; onCerrar: ()
       meta="Tu guía dentro de Ecognia"
       pie={
         <form className="flex w-full flex-col gap-2" onSubmit={(e) => { e.preventDefault(); mandar(); }}>
-          <div className="flex w-full items-end gap-2">
+          <div className="flex w-full items-end gap-2 xxs:flex-col xxs:items-stretch">
             <Campo className="flex-1" aria-label="Escribe tu pregunta" placeholder="Escribe tu pregunta" maxLength={300} autoComplete="off" enterKeyHint="send" value={txt} data-autofocus={raton || undefined}
               claseEntrada="pointer-coarse:min-h-12" aria-describedby="eco-nota" onChange={(e) => setTxt(e.target.value)} />
             <div className="flex-none"><Boton type="submit" variante="primary" icono="send" className="pointer-coarse:min-h-12" disabled={!txt.trim() || eco.pensando}>Preguntar</Boton></div>

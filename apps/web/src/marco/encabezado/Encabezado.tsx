@@ -18,7 +18,7 @@ import { Personalizar } from './Personalizar';
 import { cn } from '@/lib/utils';
 import { BOTON_CAB } from './clases';
 import { InterruptorTema } from './InterruptorTema';
-import { TituloMovil } from './TituloMovil';
+import { PRINCIPALES, TituloMovil } from './TituloMovil';
 
 /**
  * Header del CRM = includes/header-crm.php (v6.0): fijar menú (#sidebarPin) + breadcrumb (grupo) y título; buscador /
@@ -206,7 +206,8 @@ export function Encabezado() {
         >
           <Icono n="search" />
         </button>
-        <button className={BOTON_CAB} type="button" title="Preguntarle a Eco" aria-label="Preguntarle a Eco" aria-haspopup="dialog" onClick={abrirEco}>
+        {/* En el celular, dentro de un módulo no cabe junto al título: ahí Eco está en el menú de la cuenta */}
+        <button className={cn(BOTON_CAB, !PRINCIPALES.has(pathname.replace(/(.)\/+$/, '$1')) && 'max-md:hidden')} type="button" title="Preguntarle a Eco" aria-label="Preguntarle a Eco" aria-haspopup="dialog" onClick={abrirEco}>
           <Icono n="message-circle-question" />
         </button>
         <Notificaciones

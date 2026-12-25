@@ -27,17 +27,17 @@ function Pendientes({ d, onEnsenar }: { d: AdminEco; onEnsenar: (p: PendienteEco
   const titulo = new Map(d.temas.map((t) => [t.id, t.titulo]));
   if (!d.pendientes.length) return <Vacio icono="circle-check" titulo="Nada pendiente" detalle="Aquí salen las preguntas que Eco no supo contestar, en las que dudó y las que no sirvieron." />;
   return (
-    <Tabla etiqueta="Preguntas sin respuesta" cols="minmax(0,2.4fr) minmax(0,.8fr) minmax(0,.6fr) minmax(0,.9fr) auto" cabeceras={['Pregunta', 'Qué pasó', { texto: 'Veces', num: true }, 'Última vez']}>
+    <Tabla etiqueta="Preguntas sin respuesta" cols="minmax(12rem,2.4fr) minmax(7rem,.8fr) minmax(4rem,.4fr) minmax(7rem,.8fr) 12rem" cabeceras={['Pregunta', 'Qué pasó', { texto: 'Veces', num: true }, 'Última vez']}>
       {d.pendientes.map((p) => (
         <Fila key={p.clave}>
           <CeldaPrincipal nombre={p.pregunta} detalle={p.sugerido ? `Se parece a «${titulo.get(p.sugerido) ?? p.sugerido}»` : undefined} />
           <Celda etiqueta="Qué pasó"><Insignia tono={MOTIVO[p.motivo][1]}>{MOTIVO[p.motivo][0]}</Insignia></Celda>
           <Celda etiqueta="Veces" num>{p.veces}</Celda>
           <Celda etiqueta="Última vez">{fecha(p.ultima)}</Celda>
-          <CeldaAcciones>
+          <CeldaAcciones><div className="flex flex-wrap justify-end gap-2">
             <Boton tamano="sm" variante="soft" aria-label={`Enseñar «${p.pregunta}»`} onClick={() => onEnsenar(p)}>Enseñar</Boton>
             <Boton tamano="sm" aria-label={`Descartar «${p.pregunta}»`} onClick={() => void hacer(api.descartar(p.clave))}>Descartar</Boton>
-          </CeldaAcciones>
+          </div></CeldaAcciones>
         </Fila>
       ))}
     </Tabla>
@@ -50,7 +50,7 @@ function Ensenadas({ d }: { d: AdminEco }) {
   };
   if (!d.frases.length) return <Vacio icono="graduation-cap" titulo="Todavía no le has enseñado nada" detalle="Cuando unas una pregunta con su respuesta, queda aquí por si quieres quitarla." />;
   return (
-    <Tabla etiqueta="Frases enseñadas" cols="minmax(0,2fr) minmax(0,1.6fr) minmax(0,1fr) auto" cabeceras={['Pregunta', 'Contesta con', 'Enseñada']}>
+    <Tabla etiqueta="Frases enseñadas" cols="minmax(12rem,2fr) minmax(10rem,1.6fr) minmax(8rem,1fr) 6rem" cabeceras={['Pregunta', 'Contesta con', 'Enseñada']}>
       {d.frases.map((f) => (
         <Fila key={f.id}>
           <CeldaPrincipal nombre={f.frase} />
@@ -71,12 +71,12 @@ export function AsistenteEco() {
   const r = d.resumen, pct = (a: number, b: number) => (b ? `${Math.round((a / b) * 100)} %` : 'Sin datos');
   return (
     <div className="flex flex-col gap-6">
-      <TarjetasCifra etiqueta="Últimos 30 días" cifras={[
+      <TarjetasCifra etiqueta="Últimos 30 días" className="max-sm:grid max-sm:grid-cols-2 xxs:grid-cols-1" cifras={[
         { icono: 'message-circle-question', etiqueta: 'Preguntas en 30 días', valor: r.preguntas }, { icono: 'circle-check', etiqueta: 'Contestadas', valor: pct(r.contestadas, r.preguntas) },
         { icono: 'smile', etiqueta: 'Dijeron que sirvió', valor: r.sirvio }, { icono: 'circle-x', etiqueta: 'Dijeron que no', valor: r.no_sirvio }]} />
       <Lista etiqueta="Preguntas de Eco">
         <BarraHerramientas>
-          <Alternar etiqueta="Qué ver" valor={ver} onCambiar={setVer} opciones={[{ valor: 'pendientes', etiqueta: `Sin respuesta · ${d.pendientes.length}` }, { valor: 'frases', etiqueta: `Enseñadas · ${d.frases.length}` }]} />
+          <Alternar etiqueta="Qué ver" valor={ver} onCambiar={setVer} opciones={[{ valor: 'pendientes', etiqueta: 'Pendientes' }, { valor: 'frases', etiqueta: 'Enseñadas' }]} />
         </BarraHerramientas>
         {ver === 'pendientes' ? <Pendientes d={d} onEnsenar={setP} /> : <Ensenadas d={d} />}
       </Lista>
