@@ -4,6 +4,8 @@
 > en GitHub). Empieza el 13-dic-2026; lo anterior está en `docs/traspaso.md` §6 y en el historial de git.
 
 ## 25-dic-2026
+- Nuevo en Certificados: en el laboral con reposo, las fechas y el diagnóstico pasan solos al texto. Si se corrige a mano y ya no
+  coincide con los campos, avisa antes de firmar.
 - Arreglo en Consultorio (cierre del módulo): borrar la fecha ya no tumba la consulta ni pierde lo escrito, un segundo Enter no
   agrega un diagnóstico que nadie eligió, «Atender siguiente» salta a quien no está registrado y el próximo control se aparta
   con el médico de la consulta.

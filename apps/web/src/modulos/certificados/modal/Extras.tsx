@@ -27,8 +27,8 @@ export function PorTipo({ f, poner, errores, incap }: Props & { incap: (v: boole
       {f.incap && <>
         <CampoArea etiqueta="Diagnóstico" rows={2} claseEntrada="min-h-16" value={f.dx} onChange={(e) => poner({ dx: e.target.value })} />
         <div className="grid items-start gap-4 sm:grid-cols-3">
-          <Fecha etiqueta="Fecha de inicio" valor={f.fi} onCambiar={(fi) => poner({ fi, ff: fechaFin(fi, f.diasRep) || f.ff })} />
-          <CampoNumero etiqueta="Días de reposo" unidad="días" min={1} max={365} error={errores.diasRep} valor={f.diasRep} onCambiar={(diasRep) => poner({ diasRep, ff: fechaFin(f.fi, diasRep) || f.ff })} />
+          <Fecha etiqueta="Fecha de inicio" valor={f.fi} onCambiar={(fi) => poner({ fi, ff: fechaFin(fi, f.diasRep) })} />
+          <CampoNumero etiqueta="Días de reposo" unidad="días" min={1} max={365} error={errores.diasRep} valor={f.diasRep} onCambiar={(diasRep) => poner({ diasRep, ff: fechaFin(f.fi, diasRep) })} />
           <Fecha etiqueta="Fecha final (automática)" deshabilitado placeholder="Sale sola" valor={f.ff} onCambiar={() => undefined} />
         </div></>}
     </SeccionPanel>);
