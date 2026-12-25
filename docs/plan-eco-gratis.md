@@ -1,0 +1,33 @@
+# Eco gratis: el asistente propio de Ecognia (Carlos, 25-dic-2026)
+
+**Regla vigente y aprobada.** Eco contesta sin depender de un gasto diario de IA: usa su propia guía, un buscador propio y
+los datos de Ecognia que el permiso de cada quien deja ver. La IA de pago es una opción que se enciende después, con
+permiso y con tope. Donde choque con `plan-asistente-ia.md` o `plan-eco-jarvis.md`, manda este plan.
+
+## Lo que pidió Carlos
+- Que cualquier usuario pregunte lo que necesite de Ecognia sin pagar, con la opción de la versión pagada.
+- Guía de recorrido, recepcionista, facturación electrónica y reportes financieros, y lo más autónomo posible.
+- Se consultó el Eco del CRM anterior solo para tomar ideas (excepción de Carlos para Eco). El código es nuevo.
+
+## Rondas
+| Ronda | Qué trae | Estado |
+|---|---|---|
+| eco-1 | Chat, buscador, guía de Agenda, Pacientes y Ventas, y panel de preguntas pendientes | Construida; espera que Carlos vea las capturas |
+| eco-2 | Finanzas y e-CF: ventas, por cobrar, ITBIS, NCF, estado de los e-CF | Pendiente |
+| eco-3 | Recorridos: Eco señala en la pantalla dónde tocar | Pendiente |
+| eco-4 | Guía del resto de los módulos | Pendiente |
+| eco-5 | Autonomía: avisos y resúmenes por su cuenta | Pendiente |
+| eco-6 | Acciones, siempre con confirmación «Sí, hazlo» | Pendiente |
+| eco-7 | IA de pago opcional, con permiso y tope | Pendiente |
+| eco-8 | Recepcionista (`plan-recepcionista-ia.md`) | Pendiente |
+
+## Reglas
+1. **No adivina.** Si dos temas se parecen, pregunta cuál; si no lo sabe, lo dice y lo anota.
+2. **Permisos.** Cada tema lleva su permiso `puede_*`, revisado en la API antes de leer un dato o contar los pasos.
+3. **Nada sale de Ecognia.** Sin servicios externos en eco-1 a eco-6.
+4. **Privacidad.** Solo se guarda el texto de lo que no supo, dudó o no sirvió; se le quitan correos, números largos y los
+   nombres que reconoce (con mayúscula). Se borra a los 90 días. La conversación vive solo en la memoria de la pestaña.
+5. **La guía dice lo que la pantalla dice.** Quien cambie un botón o un flujo de Agenda, Pacientes o Ventas actualiza su
+   tema en `apps/api/src/modulos/eco/guia/`.
+
+Ficha del módulo: `docs/modulos/eco.md`.
