@@ -1157,6 +1157,9 @@ Para retomar, decirle a la IA: «lee `docs/traspaso.md`, revisa `git log` de `ma
 abiertos, y continúa donde quedó». Con eso basta: la rama y el PR guardan el código; este archivo, el contexto.
 
 ### En curso
+- **Parte B · Inventario e Ítems (25-dic, hilo «Pasar Inventario e Ítems por las 8 fases»):** rama
+  `claude/project-thread-psyyb9`. M0 a M7 de `modulos/inventario` (con órdenes de compra e insumos) y `modulos/items`. No toca
+  la lógica ni la API; coordina en `index.css` y `eslint.config.mjs`.
 - **Parte B · Contabilidad, Tesorería, Compras y Gasto Express (25-dic, hilo «Pasar Contabilidad y Compras por las 8
   fases»):** rama `claude/project-thread-uk9yv4`. M0 a M7 terminados; PR con fusión automática. Solo toca la API en una
   línea (GET mayor y catalogo de Contabilidad, que estaban comentados).
