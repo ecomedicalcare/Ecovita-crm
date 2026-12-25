@@ -1,8 +1,9 @@
-import { Boton, Cargando, Icono, Modal, Vacio } from '@/kit';
+import { Boton, Cargando, Icono, Modal, Vacio, fechaHora } from '@/kit';
 import { CajaIcono } from '@/components/ecognia/Insignias';
 import type { Tono } from '@/components/ecognia/tonos';
 import { useConsulta } from '@/lib/consulta';
 import { claveHistorial, historial } from './api';
+import { etiquetaCampo } from './etiquetas';
 import { TITULO_SEC } from './navegar';
 
 /**
@@ -12,7 +13,6 @@ import { TITULO_SEC } from './navegar';
 const TIPO: Record<string, [string, string, Tono]> = {
   cambio: ['pencil', 'Cambios', 'info'], firma: ['signature', 'Firmada', 'ok'], reapertura: ['lock-open', 'Reabierta', 'aviso'],
 };
-const campo = (c: string) => c.replace(/^(sv|ef|est|ant|antfam|epi|vac|gineco|lab|aut)_/, '').replace(/_/g, ' ').replace(/^pruebas\./, '');
 
 export function Historial({ id, sec, cerrar }: { id: number; sec: string; cerrar: () => void }) {
   const k = claveHistorial(id, sec);
@@ -29,10 +29,10 @@ export function Historial({ id, sec, cerrar }: { id: number; sec: string; cerrar
                   <CajaIcono icono={ico} tono={tono} />
                   <div className="grid min-w-0 flex-1 gap-2 text-sm">
                     <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1"><b className="font-semibold">{t}{v.tipo === 'cambio' && v.seccion !== sec && ` · ${TITULO_SEC[v.seccion]}`}</b>
-                      <span className="text-xs text-muted-foreground">{v.fecha} · {v.usuario}</span></div>
+                      <span className="text-xs text-muted-foreground">{fechaHora(v.fecha)} · {v.usuario}</span></div>
                     {v.nota && <p className="m-0 break-words">«{v.nota}»</p>}
                     {v.cambios.length > 0 && <dl className="m-0 grid grid-cols-1 gap-2">{v.cambios.map((c, i) => <div key={i} className="grid gap-1">
-                      <dt className="text-xs text-muted-foreground first-letter:uppercase">{campo(c.campo)}</dt>
+                      <dt className="text-xs text-muted-foreground first-letter:uppercase">{etiquetaCampo(c.campo)}</dt>
                       <dd className="m-0 flex min-w-0 flex-wrap items-center gap-2 [&>svg]:size-3.5"><span className="min-w-0 break-words text-muted-foreground line-through">{c.antes}</span><Icono n="arrow-right" /><span className="min-w-0 font-medium break-words">{c.despues}</span></dd></div>)}</dl>}
                   </div>
                 </li>);

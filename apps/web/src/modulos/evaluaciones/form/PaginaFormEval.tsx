@@ -10,6 +10,7 @@ import { claveForm, guardar as guardarApi, leerForm, reabrir as reabrirApi } fro
 import { AvisosEstado, Cabecera, Migas } from './Cabecera';
 import { ModalFirmar } from './ModalFirmar';
 import { Barra, Indice } from './Indice';
+import { irSeccion } from './navegar';
 import { Personales, Familiares, Medicamentos, Habitos, Epidemiologicos } from './secciones/Antecedentes';
 import { Cierre } from './secciones/Cierre';
 import { Estudios, Examen } from './secciones/Clinica';
@@ -45,6 +46,8 @@ export default function PaginaFormEval() {
   const [firmar, setFirmar] = useState(false);
   const guardar = async (estado: 'borrador' | 'finalizado', firmando = false, encima = false): Promise<void> => {
     if (!d || f.ro || ocupado) return;
+    // Lo imposible o a medias se dice con su campo y lleva a su sección (la API también lo rechaza)
+    if (f.malos.length && (estado === 'borrador' || firmando)) { f.revisar(); toast('error', f.malos.length > 1 ? `${f.malos[0]!.mensaje} Y ${f.malos.length - 1} más por revisar.` : f.malos[0]!.mensaje); irSeccion(f.malos[0]!.seccion); return; }
     // «Completar y firmar» abre su modal (resumen + confirmación); desde ahí se llama con firmado = true
     if (estado === 'finalizado' && !firmando) { setFirmar(true); return; }
     setOcupado(true);
@@ -95,10 +98,10 @@ export default function PaginaFormEval() {
       <Cabecera d={d} f={f} nombre={nombre} recien={recien} reabrir={() => void reabrirla()} eliminar={eliminar} />
       <AvisosEstado d={d} ro={f.ro} />
       <div className="flex min-w-0 flex-col gap-6 xl:flex-row xl:items-start">
-        <Indice f={f} />
+        <Indice f={f} paciente={`${nombre}${p.edad != null ? ` · ${p.edad} años` : ''}`} />
         <div className="flex min-w-0 flex-1 flex-col gap-6">
           <Datos f={f} d={d} /><Motivo f={f} d={d} /><Personales f={f} /><Quirurgicos f={f} /><Gineco f={f} /><Familiares f={f} /><Medicamentos f={f} /><Habitos f={f} />
-          <Epidemiologicos f={f} /><Laborales f={f} /><Vacunas f={f} /><Signos f={f} /><Antropo f={f} edad={p.edad} /><Examen f={f} /><Vision f={f} /><Audio f={f} d={d} /><Espiro f={f} d={d} /><Estudios f={f} d={d} />
+          <Epidemiologicos f={f} /><Laborales f={f} /><Vacunas f={f} /><Signos f={f} /><Antropo f={f} /><Examen f={f} /><Vision f={f} /><Audio f={f} d={d} /><Espiro f={f} d={d} /><Estudios f={f} d={d} />
           <Diagnostico f={f} /><Conclusion f={f} d={d} /><Cierre f={f} d={d} />
         </div>
       </div>

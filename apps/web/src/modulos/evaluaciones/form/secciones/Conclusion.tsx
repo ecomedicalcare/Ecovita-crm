@@ -42,7 +42,7 @@ export function Conclusion({ f, d }: { f: Fe; d: FormEval }) {
     <Seccion id="obs" f={f}>
       <ResumenHallazgos f={f} />
       <Texto f={f} c="observaciones_medicas" label="Observaciones médicas" ph="Conclusiones, diagnóstico, recomendaciones..." max={2000} area rows={4} />
-      <Texto f={f} c="impresion_clinica" label="Impresión clínica" ph="Ej: Paciente clínicamente sano al momento de la evaluación." max={500} />
+      <Texto f={f} c="impresion_clinica" label="Impresión clínica" ph="Ej: Paciente clínicamente sano al momento de la evaluación." max={500} area />
       {verApt && <Aptitud f={f} />}
       {f.laboral && <Bloque titulo="Autorización para entregar los resultados" icono="send">
         <div className="grid min-w-0 grid-cols-1 gap-4">

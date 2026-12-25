@@ -25,6 +25,8 @@ export const UMBRALES_EVAL: UmbralesEval = {
   imc_bajo: 18.5, imc_sobrepeso: 25, imc_obesidad: 30, imc_obesidad2: 35, imc_obesidad3: 40,
   fc_alta: 100, fc_baja: 60, temp_fiebre: 38, spo2_baja: 95, spo2_critica: 90, vision_limite: '20/40',
 };
+/** Rango de la diastólica en los umbrales de presión. */
+export const DIAST = [30, 200] as const;
 /** Los umbrales editables (Configuraciones › Evaluación médica): [clave, texto, unidad, mín, máx]. Las de presión son sistólica/diastólica. */
 export const CAMPOS_UMBRAL: readonly [keyof UmbralesEval, string, string, number, number][] = [
   ['pa_elevada', 'Hipertensión grado 1 desde', 'mmHg', 60, 250], ['pa_e1', 'Hipertensión grado 2 desde', 'mmHg', 60, 250], ['pa_e2', 'Grado 2 severo desde', 'mmHg', 60, 260],
@@ -34,14 +36,27 @@ export const CAMPOS_UMBRAL: readonly [keyof UmbralesEval, string, string, number
   ['fc_alta', 'Taquicardia: FC mayor de', 'lpm', 80, 160], ['fc_baja', 'Bradicardia: FC menor de', 'lpm', 30, 70], ['temp_fiebre', 'Fiebre desde', '°C', 37, 40],
   ['spo2_baja', 'SatO₂ baja por debajo de', '%', 85, 99], ['spo2_critica', 'SatO₂ crítica por debajo de', '%', 70, 95], ['vision_limite', 'Agudeza visual alterada desde', 'Snellen', 0, 0],
 ];
+/** Primer umbral vacío o fuera de su rango: se rechaza en vez de volver al de fábrica diciendo «guardado». */
+export function umbralMalo(x: unknown): { clave: string; mensaje: string } | null {
+  const o = (x && typeof x === 'object' ? x : {}) as Record<string, unknown>;
+  for (const [k, t, u, mn, mx] of CAMPOS_UMBRAL) {
+    if (k === 'vision_limite') continue;
+    const par = Array.isArray(UMBRALES_EVAL[k]), v = par ? (Array.isArray(o[k]) ? (o[k] as unknown[]) : [null, null]) : [o[k]];
+    for (const [i, y] of v.entries()) {
+      const a = i ? DIAST[0] : mn, b = i ? DIAST[1] : mx, n = y === '' || y == null ? NaN : Number(y);
+      if (!(n >= a && n <= b)) return { clave: par ? `${k}.${i}` : k, mensaje: `${t}${par ? (i ? ', diastólica' : ', sistólica') : ''}: debe estar entre ${a} y ${b} ${u}.` };
+    }
+  }
+  return null;
+}
 /** Mezcla lo guardado con los valores de fábrica, dentro de su rango. */
 export function limpiarUmbrales(x: unknown): UmbralesEval {
   const o = (x && typeof x === 'object' ? x : {}) as Record<string, unknown>, out = { ...UMBRALES_EVAL } as Record<string, unknown>;
   for (const [k, , , mn, mx] of CAMPOS_UMBRAL) {
     const v = o[k], def = UMBRALES_EVAL[k];
     if (k === 'vision_limite') { if (typeof v === 'string' && SNELLEN.indexOf(v) >= 2 && SNELLEN.indexOf(v) <= 8) out[k] = v; continue; }
-    const num = (y: unknown) => { const n = Number(y); return Number.isFinite(n) && n >= mn && n <= mx ? Math.round(n * 10) / 10 : null; };
-    if (Array.isArray(def)) { const a = Array.isArray(v) ? [num(v[0]), num(v[1])] : [null, null]; if (a[0] != null && a[1] != null) out[k] = a; }
+    const num = (y: unknown, a = mn, b = mx) => { const n = Number(y); return Number.isFinite(n) && n >= a && n <= b ? Math.round(n * 10) / 10 : null; };
+    if (Array.isArray(def)) { const a = Array.isArray(v) ? [num(v[0]), num(v[1], ...DIAST)] : [null, null]; if (a[0] != null && a[1] != null) out[k] = a; }
     else { const n = num(v); if (n != null) out[k] = n; }
   }
   return out as unknown as UmbralesEval;

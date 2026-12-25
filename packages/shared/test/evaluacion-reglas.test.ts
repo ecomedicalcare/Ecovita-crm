@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { aptitudSugerida, autoVigentes, claveHallazgo, decisionDe, extraVacio, filasIncompletas, fueraDeLoPosible, hallazgosAuto, limpiarExtraEval, quitarEtiquetas, type ExtraEval, type ValoresEval } from '../src/index';
+import { aptitudSugerida, autoVigentes, claveHallazgo, decisionDe, extraVacio, filasIncompletas, fueraDeLoPosible, hallazgosAuto, limpiarExtraEval, limpiarUmbrales, quitarEtiquetas, revisarEval, umbralMalo, UMBRALES_EVAL, type ExtraEval, type ValoresEval } from '../src/index';
 
 const auto = (v: ValoresEval, ex: ExtraEval = extraVacio()) => hallazgosAuto(v, ex, 'M', null);
 const pa = (s: number, d: number) => ({ sv_presion_sistolica: s, sv_presion_diastolica: d });
@@ -50,5 +50,21 @@ describe('evaluación: nada se recorta ni se borra en silencio', () => {
     const f = (l: object[]) => filasIncompletas({ alergias: { lista: l } });
     expect(f([{ tipo: 'medicamento', agente: '', reaccion: 'anafilaxia', severidad: 'severa' }])).toHaveLength(1);
     expect(f([{ tipo: 'medicamento', agente: '', reaccion: '', severidad: '' }])).toEqual([]);
+  });
+});
+
+describe('evaluación: lo escrito no cambia solo', () => {
+  it('un umbral de 33 dB se guarda como 33, no como 35', () => {
+    expect(limpiarExtraEval({ pruebas: { audio: { hecha: true, od: { 2000: 33 } } } }).pruebas.audio.od['2000']).toBe(33);
+  });
+  it('un correo mal escrito se rechaza con su sección', () => {
+    const r = revisarEval({ valores: { aut_correo: 'rrhh@', lab_correo: 'rrhh@empresa.test' }, extra: extraVacio(), peso_unidad: 'kg' });
+    expect(r.map((x) => [x.campo, x.seccion])).toEqual([['aut_correo', 'obs']]);
+  });
+  it('un umbral imposible o vacío se rechaza en vez de volver al de fábrica', () => {
+    expect(umbralMalo(UMBRALES_EVAL)).toBeNull();
+    expect(umbralMalo({ ...UMBRALES_EVAL, pa_elevada: [999, 80] })?.clave).toBe('pa_elevada.0');
+    expect(umbralMalo({ ...UMBRALES_EVAL, fc_alta: '' })?.clave).toBe('fc_alta');
+    expect(limpiarUmbrales({ ...UMBRALES_EVAL, pa_elevada: [130, 50] }).pa_elevada).toEqual([130, 50]);
   });
 });

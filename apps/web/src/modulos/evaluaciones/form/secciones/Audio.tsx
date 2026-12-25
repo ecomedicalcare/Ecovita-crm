@@ -4,7 +4,6 @@ import { NotaCampo } from '@/components/ecognia/Bloques';
 import { AREA, REJA2, TONO } from '../clases';
 import { SeRealizo, SinPrueba } from '../Prueba';
 import { Adjuntos } from '../Adjuntos';
-import type { Sugerencia } from '../Hallazgos';
 import { Seccion } from '../Seccion';
 import { TEXTO } from '@/components/ecognia/tonos';
 import { cn } from '@/lib/utils';
@@ -12,7 +11,7 @@ import type { Fe } from '../useFormEval';
 
 /**
  * Audiometría (evaluacion-2b): umbrales por frecuencia (250–8000 Hz) de cada oído, audiograma con las zonas de pérdida,
- * promedio tonal (PTA) y lectura por oído, caída en 4000 Hz y asimetría; lo anormal se ofrece como hallazgo.
+ * promedio tonal (PTA) y lectura por oído, caída en 4000 Hz y asimetría; lo anormal lo recoge el motor de hallazgos.
  * «Se realizó» apaga la sección cuando no aplica (no cuenta en el avance).
  */
 const OIDOS = [['od', 'OD', 'Oído derecho'], ['oi', 'OI', 'Oído izquierdo']] as const;
@@ -42,15 +41,15 @@ function Audiograma({ od, oi }: { od: Umbrales; oi: Umbrales }) {
 export function Audio({ f, d }: { f: Fe; d: FormEval }) {
   const p = f.ex.pruebas, a = p.audio;
   const set = (c: Partial<AudioEval>) => f.ponerEx('pruebas', { ...p, audio: { ...a, ...c } });
-  const umb = (o: 'od' | 'oi', fr: number, v: string) => set({ [o]: { ...a[o], [String(fr)]: v === '' ? null : Math.max(-10, Math.min(120, Number(v))) } });
+  const umb = (o: 'od' | 'oi', fr: number, v: string) => set({ [o]: { ...a[o], [String(fr)]: v === '' ? null : Number(v) } });
   const aplicar = (r: Extraido) => r.audio && set({ hecha: true, od: { ...a.od, ...r.audio.od }, oi: { ...a.oi, ...r.audio.oi } });
-  const lect = leerAudio(a), sug: Sugerencia[] = lect.filter(([, , s]) => s).map(([t, , s]) => [t, s!]);
+  const lect = leerAudio(a);
   return (
-    <Seccion id="audio" f={f} sugerencias={sug}
+    <Seccion id="audio" f={f}
       extra={<SeRealizo hecha={a.hecha} ro={f.ro} poner={(hecha) => set({ hecha })} />}>
       {!a.hecha ? <SinPrueba que="audiometría" ro={f.ro} registrar={() => set({ hecha: true })} /> : <>
         <div className="scroll-sutil overflow-x-auto" role="group" aria-label="Umbrales en dB HL" tabIndex={0}>
-          <table className="w-full border-separate border-spacing-1 text-sm">
+          <table className="w-full border-separate border-spacing-2 text-sm">
             <thead><tr className="text-xs text-muted-foreground"><th scope="col" className="text-left font-medium">dB HL</th>{FRECUENCIAS.map((fr) => <th key={fr} scope="col" className="font-medium">{corto(fr)}</th>)}<th scope="col" className="font-medium">PTA</th></tr></thead>
             <tbody>{OIDOS.map(([o, corta, largo]) => { const l = leerOido(a[o]); return (
               <tr key={o}><th scope="row" className="text-left font-semibold"><abbr className="no-underline" title={largo}>{corta}</abbr></th>

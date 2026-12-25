@@ -16,7 +16,7 @@ import { documento, nombre } from './util';
  * Luego se abre el formulario de la evaluación. «Registro rápido» abre el alta en 3 pasos (con lectura de la cédula o el
  * pasaporte) y, al registrarlo, un puente animado lleva directo al formulario con sus datos (pacientes-5).
  */
-export function ModalNueva({ abierto, onCerrar }: { abierto: boolean; onCerrar: () => void }) {
+export function ModalNueva({ abierto, onCerrar, registrar = true }: { abierto: boolean; onCerrar: () => void; /** Puede crear pacientes. */ registrar?: boolean }) {
   const [pac, setPac] = useState<PacienteBuscaEval | null>(null);
   const [rapido, setRapido] = useState(false);
   const [puente, setPuente] = useState<Registrado | null>(null);
@@ -54,9 +54,9 @@ export function ModalNueva({ abierto, onCerrar }: { abierto: boolean; onCerrar: 
     );
   }
   return (
-    <Modal abierto={abierto} onCerrar={onCerrar} titulo="Nueva evaluación" icono="stethoscope" subtitulo="Busca al paciente; si no está registrado, regístralo primero."
+    <Modal abierto={abierto} onCerrar={onCerrar} titulo="Nueva evaluación" icono="stethoscope" subtitulo={registrar ? 'Busca al paciente; si no está registrado, regístralo primero.' : 'Busca al paciente ya registrado.'}
       pie={<>
-        {!pac && <><Boton variante="soft" icono="scan-text" onClick={() => setRapido(true)}>Registro rápido</Boton>
+        {!pac && registrar && <><Boton variante="soft" icono="scan-text" onClick={() => setRapido(true)}>Registro rápido</Boton>
           <BotonEnlace variante="ghost" icono="file-plus-2" href="/pacientes/nuevo" onClick={onCerrar}>Formulario completo</BotonEnlace></>}
         <span className="flex-1 max-sm:hidden" />
         <Boton variante="ghost" onClick={onCerrar}>Cancelar</Boton>

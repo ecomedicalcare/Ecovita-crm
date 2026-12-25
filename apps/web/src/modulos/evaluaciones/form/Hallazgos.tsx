@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { ESPECIALIDADES_REF, SEVERIDADES_EVAL, type SeveridadEval } from '@ecovita/shared';
-import { Alternar, Boton, BotonIcono, Campo, CampoArea, Icono, Modal, Rotulo, toast } from '@/kit';
+import { Alternar, Boton, BotonIcono, Campo, CampoArea, Modal, Rotulo, toast } from '@/kit';
 import { Bloque } from '../historia/Bloque';
 import { FilaAuto, IrASeccion, SEV } from './Auto';
 import { AREA, LISTA } from './clases';
@@ -10,20 +10,15 @@ import type { Fe } from './useFormEval';
 
 /**
  * Hallazgos y referidos de una sección (evaluacion-2a bis, «Agregar hallazgo» y «Agregar referido» del flujo de Carlos):
- * lista con su severidad, sugerencias de la propia sección (semáforo, IMC, visión) que se agregan con un toque, y un modal
- * para escribir uno nuevo o referir a un especialista. En evaluacion-2c el motor de hallazgos agrega los automáticos.
+ * los automáticos del motor, los del médico con su severidad y un modal para escribir uno nuevo o referir a un especialista.
  */
-export type Sugerencia = [texto: string, severidad: SeveridadEval];
 
-export function Hallazgos({ f, sec, sugerencias = [] }: { f: Fe; sec: string; sugerencias?: Sugerencia[] }) {
+export function Hallazgos({ f, sec }: { f: Fe; sec: string }) {
   const [modal, setModal] = useState<'hallazgo' | 'referido' | null>(null);
   const hs = f.ex.hallazgos.map((h, i) => [h, i] as const).filter(([h]) => h.seccion === sec);
   const rs = f.ex.referidos.map((r, i) => [r, i] as const).filter(([r]) => r.seccion === sec);
   const auto = f.auto.filter((h) => h.seccion === sec);
-  // Si el motor ya detectó algo en la sección, sus sugerencias de un toque sobran (el motor las trae con su CIE-10)
-  const sug = f.ro || auto.length ? [] : sugerencias.filter(([t]) => !f.ex.hallazgos.some((h) => h.texto === t));
   if (f.ro && !hs.length && !rs.length && !auto.length) return null;
-  const agregar = (texto: string, severidad: SeveridadEval) => f.ponerEx('hallazgos', [...f.ex.hallazgos, { seccion: sec, texto, severidad, origen: 'medico' }]);
   return (
     <div className="grid min-w-0 grid-cols-1 gap-2 border-t border-border pt-4">
       {auto.length > 0 && <ul className={LISTA}>{auto.map((h) => <FilaAuto key={h.clave} f={f} h={h} />)}</ul>}
@@ -33,9 +28,6 @@ export function Hallazgos({ f, sec, sugerencias = [] }: { f: Fe; sec: string; su
         {rs.map(([r, i]) => <FilaHallazgo key={`r${i}`} tono="info" icono="send" insignia="Referido" nota={r.motivo || undefined}
           acciones={!f.ro && <BotonIcono icono="x" etiqueta="Quitar referido" onClick={() => f.ponerEx('referidos', f.ex.referidos.filter((_, j) => j !== i))} />}>{r.especialidad}</FilaHallazgo>)}
       </ul>}
-      {sug.length > 0 && <div className="flex min-w-0 flex-wrap items-center gap-2 text-sm"><span className="inline-flex items-center gap-1.5 text-muted-foreground [&>svg]:size-4"><Icono n="lightbulb" /> Sugerido:</span>
-        {sug.map(([t, s]) => <Boton key={t} variante="soft" tamano="sm" icono="plus" className="h-auto min-h-8 max-w-full text-left whitespace-normal"
-          onClick={() => { agregar(t, s); toast('ok', 'Hallazgo agregado'); }}>{t}</Boton>)}</div>}
       {!f.ro && <div className="flex flex-wrap items-center gap-2">
         <Boton variante="ghost" tamano="sm" icono="file-search" onClick={() => setModal('hallazgo')}>Agregar hallazgo</Boton>
         <Boton variante="ghost" tamano="sm" icono="send" onClick={() => setModal('referido')}>Referir a especialista</Boton>

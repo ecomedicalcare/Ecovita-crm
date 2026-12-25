@@ -16,8 +16,8 @@ import type { Fe } from './useFormEval';
 const ESTADOS: Record<string, [Tono, string, string]> = {
   finalizado: ['ok', 'circle-check', 'Finalizada'], borrador: ['aviso', 'hourglass', 'Borrador'], anulado: ['peligro', 'ban', 'Anulada'], solicitada: ['info', 'calendar-plus', 'Solicitada'],
 };
-const DATO = 'inline-flex min-w-0 items-center gap-1.5 [&>svg]:size-4 [&>svg]:flex-none';
-const MIGA = 'inline-flex min-w-0 items-center gap-1.5 rounded-sm font-medium text-muted-foreground no-underline outline-none hover:text-foreground focus-visible:ring-3 focus-visible:ring-ring/50 pointer-coarse:min-h-12 [&>svg]:size-4 [&>svg]:flex-none';
+const DATO = 'inline-flex min-w-0 items-center gap-2 [&>svg]:size-4 [&>svg]:flex-none';
+const MIGA = 'inline-flex min-w-0 items-center gap-2 rounded-sm font-medium text-muted-foreground no-underline outline-none hover:text-foreground focus-visible:ring-3 focus-visible:ring-ring/50 pointer-coarse:min-h-12 [&>svg]:size-4 [&>svg]:flex-none';
 
 export function Migas({ d, nombre }: { d: FormEval; nombre: string }) {
   return (
@@ -58,7 +58,7 @@ export function Cabecera({ d, f, nombre, recien, reabrir, eliminar }: { d: FormE
       </div>
       <div className="flex min-w-0 flex-wrap items-center gap-2">
         {id > 0 && f.ro && d.perm.crear && seEdita(d.estado) && <BotonEnlace variante="primary" icono="pencil" href={crm.editar(id)}>Editar evaluación</BotonEnlace>}
-        {fin && <Boton variante="primary" icono="send" onClick={() => pedirEnvio({ tipo: 'paciente', id })}>Enviar</Boton>}
+        {fin && d.perm.entregar && <Boton variante="primary" icono="send" onClick={() => pedirEnvio({ tipo: 'paciente', id })}>Enviar</Boton>}
         {id > 0 && f.ro && <Boton variante="soft" icono="file-text" onClick={(ev) => menuPdf(ev.currentTarget, id)}>PDF</Boton>}
         {!f.ro && <Boton variante="ghost" icono="eye" title="El PDF con lo que hay en pantalla, sin guardar" onClick={(ev) => menuPrevia(ev.currentTarget)}>Vista previa PDF</Boton>}
         {fin && <BotonEnlace variante="ghost" icono="notebook-pen" href={crm.notas(id)}>Nota de evolución</BotonEnlace>}

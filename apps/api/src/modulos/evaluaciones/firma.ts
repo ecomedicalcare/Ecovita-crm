@@ -1,5 +1,5 @@
 import { exigirNoAnulado } from '../clinico/anular';
-import { COLS_EXTRA_EVAL, limpiarUmbrales, quitarEtiquetas, seccionDeCampo, textoValor, type CambioEval, type UmbralesEval, type VersionEval } from '@ecovita/shared';
+import { COLS_EXTRA_EVAL, limpiarUmbrales, umbralMalo, quitarEtiquetas, seccionDeCampo, textoValor, type CambioEval, type UmbralesEval, type VersionEval } from '@ecovita/shared';
 import { ej, sel, tx, uno, type Cliente } from '@/lib/pg';
 import type { Peticion } from '../acceso/registro';
 import { cfg, cfgTexto, recargarConfig } from '../acceso/config';
@@ -107,6 +107,8 @@ export async function umbrales(): Promise<UmbralesEval> {
 }
 export async function guardarUmbrales(q: Quien, i: Fila, p: Peticion) {
   exigir(puede(q, 'puede_configurar_sistema'), 'Solo quien configura el sistema cambia los umbrales.');
+  const malo = umbralMalo(i.umbrales);
+  if (malo) throw err(malo.mensaje, 400, malo.clave);
   const u = limpiarUmbrales(i.umbrales);
   await ej(`INSERT INTO sistema.configuracion (clave, valor, tipo, categoria, actualizado_en, actualizado_por) VALUES ('eval_umbrales', :v, 'json', 'evaluaciones', now(), :u)
     ON CONFLICT (clave) DO UPDATE SET valor = excluded.valor, actualizado_en = now(), actualizado_por = :u`, { v: JSON.stringify(u), u: q.uid });

@@ -1,24 +1,17 @@
 import { LAB_VALORES, leerLab, type Extraido, type FormEval, type LabEval, type RxEval } from '@ecovita/shared';
 import { Alternar, Campo, CampoArea, CampoNumero, Fecha, Icono, Rotulo } from '@/kit';
-import { Insignia } from '@/components/ecognia/Insignias';
+import { NotaCampo } from '@/components/ecognia/Bloques';
 import { APOYO } from '../../clases';
 import { Bloque } from '../../historia/Bloque';
 import { AREA, REJA2, REJA_CIFRAS, TONO } from '../clases';
 import { SeRealizo } from '../Prueba';
 import { Adjuntos } from '../Adjuntos';
-import type { Sugerencia } from '../Hallazgos';
 import type { Fe } from '../useFormEval';
 
 /**
  * Dentro de «Estudios complementarios» (evaluacion-2b): valores de laboratorio con su lectura en vivo (diabetes,
  * dislipidemia, anemia…) y el reporte de rayos X (tipo, fecha, radiólogo, resultado y hallazgos).
  */
-export function sugerenciasLabRx(f: Fe, sexo: string): Sugerencia[] {
-  const p = f.ex.pruebas, out: Sugerencia[] = leerLab(p.lab, sexo).filter(([, , s]) => s).map(([t, , s]) => [t, s!]);
-  if (p.rx.hecha && p.rx.resultado === 'anormal') out.push([`Rayos X (${p.rx.tipo}) anormal${p.rx.hallazgos ? `: ${p.rx.hallazgos.slice(0, 120)}` : ''}`, 'moderada']);
-  return out;
-}
-
 export function LabRx({ f, d }: { f: Fe; d: FormEval }) {
   const sexo = d.paciente.sexo;
   const p = f.ex.pruebas, l = p.lab, r = p.rx;
@@ -36,7 +29,7 @@ export function LabRx({ f, d }: { f: Fe; d: FormEval }) {
           {LAB_VALORES.map(([k, t, u, mn, mx]) => <CampoNumero key={k} etiqueta={t} unidad={u} decimales min={mn} max={mx} valor={l.valores[k] ?? ''} readOnly={f.ro}
             onCambiar={(v) => setL({ valores: { ...l.valores, [k]: v === '' ? null : Number(v) } })} />)}
         </div>
-        {lect.length > 0 && <div className="flex min-w-0 flex-wrap gap-2">{lect.map(([t, tono]) => <Insignia key={t} tono={TONO[tono]} icono="triangle-alert">{t}</Insignia>)}</div>}
+        {lect.length > 0 && <div className="grid min-w-0 gap-2">{lect.map(([t, tono]) => <NotaCampo key={t} tono={TONO[tono]}>{t}</NotaCampo>)}</div>}
         <CampoArea etiqueta="Resumen de laboratorio" rows={2} maxLength={1000} contador="cerca" claseEntrada={AREA} value={l.resumen} readOnly={f.ro}
           placeholder={f.ro ? undefined : 'Resumen del reporte del laboratorio…'} onChange={(e) => setL({ resumen: e.target.value })} />
         <Adjuntos d={d} categoria="laboratorio" ro={f.ro} aplicar={aplicarLab} />

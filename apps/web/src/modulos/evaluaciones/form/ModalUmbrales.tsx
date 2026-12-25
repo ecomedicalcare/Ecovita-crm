@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { CAMPOS_UMBRAL, SNELLEN, UMBRALES_EVAL, type UmbralesEval } from '@ecovita/shared';
+import { CAMPOS_UMBRAL, DIAST, SNELLEN, umbralMalo, UMBRALES_EVAL, type UmbralesEval } from '@ecovita/shared';
 import { Boton, CampoNumero, Modal, Rotulo, Seleccion, toast } from '@/kit';
 import { invalidar } from '@/lib/consulta';
 import { guardarUmbrales } from './api';
@@ -9,20 +9,25 @@ import { guardarUmbrales } from './api';
  * cardíaca, temperatura, saturación y agudeza visual. Solo quien configura el sistema; se aplican al abrir cada
  * evaluación.
  */
+type Escrito = Record<keyof UmbralesEval, string | number | readonly (string | number)[]>;
 export function ModalUmbrales({ abierto, actual, cerrar }: { abierto: boolean; actual: UmbralesEval; cerrar: () => void }) {
-  const [u, setU] = useState<UmbralesEval>(actual);
+  // Lo escrito tal cual (también vacío); se revisa al guardar
+  const [u, setU] = useState<Escrito>(actual), [malo, setMalo] = useState<ReturnType<typeof umbralMalo>>(null);
   const [ocupado, setOcupado] = useState(false);
-  useEffect(() => { if (abierto) setU(actual); }, [abierto, actual]);
+  useEffect(() => { if (abierto) { setU(actual); setMalo(null); } }, [abierto, actual]);
   const poner = (k: keyof UmbralesEval, i: number | null, x: string) => setU((a) => {
     const v = a[k];
-    if (Array.isArray(v)) { const n = [...v] as [number, number]; n[i ?? 0] = Number(x); return { ...a, [k]: n }; }
-    return { ...a, [k]: typeof v === 'string' ? x : Number(x) };
+    if (Array.isArray(v)) { const n = [...v]; n[i ?? 0] = x; return { ...a, [k]: n }; }
+    return { ...a, [k]: x };
   });
   const guardar = async () => {
+    const m = umbralMalo(u); setMalo(m);
+    if (m) { toast('error', m.mensaje); return; }
     setOcupado(true);
-    try { const r = await guardarUmbrales(u); toast('ok', r.msg); invalidar('/api/evaluaciones/form'); cerrar(); }
+    try { const r = await guardarUmbrales(Object.fromEntries(Object.entries(u).map(([k, v]) => [k, Array.isArray(v) ? v.map(Number) : k === 'vision_limite' ? v : Number(v)])) as unknown as UmbralesEval); toast('ok', r.msg); invalidar('/api/evaluaciones/form'); cerrar(); }
     catch (e) { toast('error', (e as Error).message); } finally { setOcupado(false); }
   };
+  const error = (c: string) => (malo?.clave === c ? malo.mensaje.split(': ').pop()!.replace(/^d/, 'D') : undefined);
   return (
     <Modal abierto={abierto} onCerrar={cerrar} titulo="Umbrales del motor de hallazgos" icono="sliders-horizontal" tamano="lg"
       subtitulo="Desde qué valor cada dato se vuelve un hallazgo. Se aplican al abrir cada evaluación."
@@ -34,12 +39,12 @@ export function ModalUmbrales({ abierto, actual, cerrar }: { abierto: boolean; a
           if (Array.isArray(v)) return (
             <div key={k} className="grid min-w-0 content-start gap-2" role="group" aria-label={t}><Rotulo>{t}</Rotulo>
               <div className="grid grid-cols-2 gap-2">
-                <CampoNumero aria-label={`${t}: sistólica`} min={mn} max={mx} valor={v[0]} onCambiar={(x) => poner(k, 0, x)} />
-                <CampoNumero aria-label={`${t}: diastólica`} unidad={un} min={40} max={200} valor={v[1]} onCambiar={(x) => poner(k, 1, x)} /></div>
+                <CampoNumero aria-label={`${t}: sistólica`} min={mn} max={mx} error={error(`${k}.0`)} valor={v[0]} onCambiar={(x) => poner(k, 0, x)} />
+                <CampoNumero aria-label={`${t}: diastólica`} unidad={un} min={DIAST[0]} max={DIAST[1]} error={error(`${k}.1`)} valor={v[1]} onCambiar={(x) => poner(k, 1, x)} /></div>
             </div>);
-          return typeof v === 'string'
-            ? <Seleccion key={k} etiqueta={t} valor={v} onCambiar={(x) => poner(k, null, x)} opciones={SNELLEN.slice(2, 9).map((x) => ({ valor: x, etiqueta: x }))} />
-            : <CampoNumero key={k} etiqueta={t} unidad={un} decimales min={mn} max={mx} valor={v} onCambiar={(x) => poner(k, null, x)} />;
+          return k === 'vision_limite'
+            ? <Seleccion key={k} etiqueta={t} valor={String(v)} onCambiar={(x) => poner(k, null, x)} opciones={SNELLEN.slice(2, 9).map((x) => ({ valor: x, etiqueta: x }))} />
+            : <CampoNumero key={k} etiqueta={t} unidad={un} decimales min={mn} max={mx} error={error(k)} valor={v as string | number} onCambiar={(x) => poner(k, null, x)} />;
         })}
       </div>
     </Modal>

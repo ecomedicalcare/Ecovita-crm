@@ -6,6 +6,7 @@ import { CajaIcono } from '@/components/ecognia/Insignias';
 import { Bloque } from '../historia/Bloque';
 import { APOYO } from '../clases';
 import * as api from './api';
+import { claveLinea } from '../api';
 import { LISTA } from './clases';
 import { ModalExtraido, ModalVisor } from './Visor';
 
@@ -33,7 +34,7 @@ export function Adjuntos({ d, categoria, ro, aplicar }: { d: FormEval; categoria
     const a = fl?.[0]; if (!a) return;
     if (a.size > 15 * 1024 * 1024) { toast('warn', 'El archivo pasa de 15 MB.'); return; }
     setOcupado('subir');
-    try { await api.subirArchivo(d.id, categoria, a); invalidar(k); toast('ok', 'Reporte adjuntado'); }
+    try { await api.subirArchivo(d.id, categoria, a); invalidar(k); invalidar(claveLinea(d.paciente.id)); toast('ok', 'Reporte adjuntado'); }
     catch (e) { toast('error', (e as Error).message); } finally { setOcupado(null); if (inp.current) inp.current.value = ''; }
   };
   const extraer = async (a: ArchivoEval, conIa: boolean) => {
@@ -45,7 +46,7 @@ export function Adjuntos({ d, categoria, ro, aplicar }: { d: FormEval; categoria
   };
   const quitar = async (a: ArchivoEval) => {
     if (!(await confirmar({ title: '¿Quitar este reporte?', text: `«${a.nombre}» irá a la papelera.`, icon: 'warning', confirmButtonText: 'Quitar' })).isConfirmed) return;
-    try { await api.quitarArchivo(a.id); invalidar(k); toast('ok', 'Reporte quitado'); } catch (e) { toast('error', (e as Error).message); }
+    try { await api.quitarArchivo(a.id); invalidar(k); invalidar(claveLinea(d.paciente.id)); toast('ok', 'Reporte quitado'); } catch (e) { toast('error', (e as Error).message); }
   };
   const iaConfig = async () => {
     const on = !ia?.permitida;

@@ -1,11 +1,10 @@
-import { leerEspiro, type EspiroEval, type Extraido, type FormEval } from '@ecovita/shared';
+import { ESPIRO_RANGO, leerEspiro, type EspiroEval, type Extraido, type FormEval } from '@ecovita/shared';
 import { CampoArea, CampoNumero, Seleccion } from '@/kit';
 import { NotaCampo } from '@/components/ecognia/Bloques';
 import { AREA, AYUDA, LEER_LISTA, REJA_CIFRAS, TONO } from '../clases';
 import { cn } from '@/lib/utils';
 import { SeRealizo, SinPrueba } from '../Prueba';
 import { Adjuntos } from '../Adjuntos';
-import type { Sugerencia } from '../Hallazgos';
 import { Seccion } from '../Seccion';
 import type { Fe } from '../useFormEval';
 
@@ -14,7 +13,7 @@ import type { Fe } from '../useFormEval';
  * (normal, obstructivo, restrictivo o mixto) con su gravedad por FEV1 % y calidad de la prueba (A–F).
  */
 type Num = 'fvc' | 'fvc_pct' | 'fev1' | 'fev1_pct' | 'ratio';
-const CAMPOS: [Num, string, string, number, number][] = [['fvc', 'FVC', 'L', 0, 12], ['fvc_pct', 'FVC del predicho', '%', 0, 200], ['fev1', 'FEV1', 'L', 0, 12], ['fev1_pct', 'FEV1 del predicho', '%', 0, 200], ['ratio', 'FEV1/FVC', '%', 0, 100]];
+const CAMPOS: [Num, string][] = [['fvc', 'FVC'], ['fvc_pct', 'FVC del predicho'], ['fev1', 'FEV1'], ['fev1_pct', 'FEV1 del predicho'], ['ratio', 'FEV1/FVC']];
 
 export function Espiro({ f, d }: { f: Fe; d: FormEval }) {
   const p = f.ex.pruebas, s = p.espiro;
@@ -24,13 +23,13 @@ export function Espiro({ f, d }: { f: Fe; d: FormEval }) {
     f.ponerEx('pruebas', { ...p, espiro: n });
   };
   const aplicar = (r: Extraido) => r.espiro && f.ponerEx('pruebas', { ...p, espiro: { ...s, hecha: true, ...Object.fromEntries(Object.entries(r.espiro).filter(([, v]) => v != null)) } });
-  const l = leerEspiro(s), sug: Sugerencia[] = l && l[2] ? [[l[0], l[2]]] : [];
+  const l = f.malos.some((m) => m.seccion === 'espiro') ? null : leerEspiro(s);
   return (
-    <Seccion id="espiro" f={f} sugerencias={sug}
+    <Seccion id="espiro" f={f}
       extra={<SeRealizo hecha={s.hecha} ro={f.ro} poner={(hecha) => set({ hecha })} />}>
       {!s.hecha ? <SinPrueba que="espirometría" ro={f.ro} registrar={() => set({ hecha: true })} /> : <>
         <div className={cn(REJA_CIFRAS, '@3xl:grid-cols-3')}>
-          {CAMPOS.map(([k, t, u, mn, mx]) => <CampoNumero key={k} etiqueta={t} unidad={u} decimales min={mn} max={mx} valor={s[k] ?? ''} readOnly={f.ro} onCambiar={(v) => set({ [k]: v === '' ? null : Number(v) })} />)}
+          {CAMPOS.map(([k, t]) => <CampoNumero key={k} etiqueta={t} unidad={ESPIRO_RANGO[k][3]} decimales min={ESPIRO_RANGO[k][1]} max={ESPIRO_RANGO[k][2]} valor={s[k] ?? ''} readOnly={f.ro} onCambiar={(v) => set({ [k]: v === '' ? null : Number(v) })} />)}
           <Seleccion className={LEER_LISTA} etiqueta="Calidad de la prueba" valor={s.calidad} deshabilitada={f.ro} onCambiar={(v) => set({ calidad: v })}
             opciones={[{ valor: '', etiqueta: 'Sin dato' }, ...['A', 'B', 'C', 'D', 'E', 'F'].map((c) => ({ valor: c, etiqueta: c }))]} />
         </div>

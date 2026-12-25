@@ -5,7 +5,7 @@ import { Bloque } from '../../historia/Bloque';
 import { AREA, REJA2 } from '../clases';
 import { Seccion, Texto } from '../Seccion';
 import { Adjuntos } from '../Adjuntos';
-import { LabRx, sugerenciasLabRx } from './LabRx';
+import { LabRx } from './LabRx';
 import type { Fe } from '../useFormEval';
 
 /** Secciones 12 (examen físico con hallazgos normales) y 13 (estudios A–D: solicitar, «Normal» y resultado). */
@@ -18,7 +18,7 @@ export function Examen({ f }: { f: Fe }) {
   return (
     <Seccion id="examen" f={f} extra={!f.ro && <Boton variante="ghost" tamano="sm" icono="wand-sparkles" onClick={normales}>Hallazgos normales en los vacíos</Boton>}>
       <div className={REJA2}>
-        {EXAMEN_EVAL.map(([c, l, ph, , ic]) => <CampoArea key={c} id={`ev_${c}`} etiqueta={<span className="inline-flex items-center gap-1.5 [&>svg]:size-4 [&>svg]:text-muted-foreground"><Icono n={ic} /> {l}</span>} rows={2} maxLength={255} contador="cerca" claseEntrada={AREA}
+        {EXAMEN_EVAL.map(([c, l, ph, , ic]) => <CampoArea key={c} id={`ev_${c}`} etiqueta={<span className="inline-flex items-center gap-2 [&>svg]:size-4 [&>svg]:text-muted-foreground"><Icono n={ic} /> {l}</span>} rows={2} maxLength={255} contador="cerca" claseEntrada={AREA}
           placeholder={f.ro ? undefined : ph} value={f.txt(c)} readOnly={f.ro} onChange={(e) => f.poner({ [c]: e.target.value })} />)}
       </div>
     </Seccion>
@@ -40,7 +40,7 @@ export function Estudios({ f, d }: { f: Fe; d: FormEval }) {
     toast(pend.length ? 'ok' : 'info', pend.length ? `${pend.length} estudio(s) marcados como normales` : 'No hay estudios solicitados sin resultado');
   };
   return (
-    <Seccion id="estudios" f={f} sugerencias={sugerenciasLabRx(f, d.paciente.sexo)} extra={!f.ro && <Boton variante="ghost" tamano="sm" icono="check-check" onClick={normales}>Normales los solicitados sin resultado</Boton>}>
+    <Seccion id="estudios" f={f} extra={!f.ro && <Boton variante="ghost" tamano="sm" icono="check-check" onClick={normales}>Normales los solicitados sin resultado</Boton>}>
       {grupos.map(([g, tit, l, otro]) => (
         <Bloque key={g} titulo={`${g}. ${tit}`} icono={ICO_GRUPO[g] ?? 'flask-conical'}>
           <div className="grid min-w-0 grid-cols-1">

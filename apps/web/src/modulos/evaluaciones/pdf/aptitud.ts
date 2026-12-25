@@ -34,7 +34,9 @@ function qrSvg(texto: string) {
 }
 
 export function documentoAptitud(d: DocEval, idioma: IdiomaApt = 'es') {
-  const t = T[idioma], v = d.v, a = d.ex.aptitud_det, apt = txt(v, 'aptitud'), op = APTITUD_EVAL.find(([k]) => k === apt);
+  const t = T[idioma], v = d.v, apt = txt(v, 'aptitud'), op = APTITUD_EVAL.find(([k]) => k === apt);
+  // «Apto» no lleva restricciones: lo marcado antes de cambiar de decisión salía en la vista previa
+  const a = apt && apt !== 'apto' ? d.ex.aptitud_det : { tipo: '', revision: '', restricciones: [], recomendaciones: [] };
   const [col, fondo] = COLOR[op?.[2] ?? 'info']!, p = d.f.paciente;
   const tipos = MOTIVOS_EVAL.find(([k]) => k === 'laboral')?.[3].filter(([o]) => d.motivo.op.includes(o)).map(([, l]) => l) ?? [];
   const fila = (l: string, x: string) => `<tr><td class="ev-c ev-l" style="width:30%">${l}</td><td class="ev-c"><strong>${x ? h(x) : '&mdash;'}</strong></td></tr>`;

@@ -4,26 +4,26 @@ import { BotonIcono, Campo, CampoArea, Icono, Tarjeta } from '@/kit';
 import { Insignia } from '@/components/ecognia/Insignias';
 import type { Tono } from '@/components/ecognia/tonos';
 import { Historial } from './Historial';
-import { estadoSec, type EstadoSec } from './avance';
+import type { EstadoSec } from './avance';
 import { AREA } from './clases';
-import { Hallazgos, type Sugerencia } from './Hallazgos';
+import { Hallazgos } from './Hallazgos';
 import type { Fe } from './useFormEval';
 
 /**
  * Una sección del formulario: número, título, estado de avance y herramientas a la derecha. Las secciones clínicas terminan
- * con sus hallazgos y referidos (con las sugerencias que pase cada una).
+ * con sus hallazgos y referidos.
  */
 const NUM = Object.fromEntries(SECCIONES_EVAL.map(([id], i) => [id, i]));
 const CON_HZ: readonly string[] = SECCIONES_HALLAZGO;
 const ESTADO: Record<EstadoSec, Tono> = { ok: 'ok', medio: 'aviso', vacio: 'neutro', na: 'neutro' };
 
-export function Seccion({ id, f, extra, sugerencias, children }: { id: string; f: Fe; extra?: ReactNode; sugerencias?: Sugerencia[]; children: ReactNode }) {
+export function Seccion({ id, f, extra, children }: { id: string; f: Fe; extra?: ReactNode; children: ReactNode }) {
   const i = NUM[id] ?? 0, [, titulo, ico] = SECCIONES_EVAL[i]!;
-  const [est, txt] = estadoSec(f.prog.sec[id], id);
+  const [est, txt] = f.estado(id);
   const [hist, setHist] = useState(false);
   const conHist = f.evalId > 0 && id !== 'datos';
   return (
-    <Tarjeta id={`sec-${id}`} data-sec={id} aria-labelledby={`sec-${id}-t`} clase="@container scroll-mt-36 xl:scroll-mt-24">
+    <Tarjeta id={`sec-${id}`} data-sec={id} aria-labelledby={`sec-${id}-t`} clase="@container scroll-mt-44 xl:scroll-mt-24">
       <header className="flex min-w-0 flex-wrap items-center gap-2">
         <h2 id={`sec-${id}-t`} className="m-0 flex min-w-0 flex-1 basis-56 items-center gap-2 text-base font-semibold [&>svg]:size-5 [&>svg]:flex-none [&>svg]:text-muted-foreground">
           <Icono n={ico} /><span className="min-w-0 break-words"><span className="text-muted-foreground tabular-nums">{i + 1}.</span> {titulo}</span></h2>
@@ -33,7 +33,7 @@ export function Seccion({ id, f, extra, sugerencias, children }: { id: string; f
         {hist && <Historial id={f.evalId} sec={id} cerrar={() => setHist(false)} />}
       </header>
       {children}
-      {CON_HZ.includes(id) && <Hallazgos f={f} sec={id} sugerencias={sugerencias} />}
+      {CON_HZ.includes(id) && <Hallazgos f={f} sec={id} />}
     </Tarjeta>
   );
 }

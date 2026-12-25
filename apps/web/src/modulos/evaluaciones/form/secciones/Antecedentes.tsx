@@ -1,3 +1,4 @@
+import { useState } from 'react';
 import { ACTIVIDAD_FISICA, ANT_EPI, ANT_FAMILIARES, ANT_HABITOS } from '@ecovita/shared';
 import { Boton, Campo, Estados, Rotulo, confirmar, toast } from '@/kit';
 import { GrupoOpciones, Opcion } from '@/components/ecognia/Chips';
@@ -16,12 +17,13 @@ type Ant = readonly (readonly [string, string, string])[];
 function Item({ f, c, label, ph }: { f: Fe; c: string; label: string; ph: string }) {
   const a = f.ant(c);
   const v = a.si ? 'si' : a.no ? 'no' : '';
+  const [tocado, setTocado] = useState(false); // solo se lleva el foco a quien acaba de marcar «Sí», no al abrir la evaluación
   return (
     <div className={RENGLON}>
       <div className={RENGLON_FILA}><span className={RENGLON_T}>{label}</span>
-        <Estados etiqueta={label} opciones={SI_NIEGA} valor={v} deshabilitado={f.ro} onCambiar={(x) => (x ? f.ponerAnt(c, x, true) : v && f.ponerAnt(c, v, false))} /></div>
+        <Estados etiqueta={label} opciones={SI_NIEGA} valor={v} deshabilitado={f.ro} onCambiar={(x) => (setTocado(x === 'si'), x ? f.ponerAnt(c, x, true) : v && f.ponerAnt(c, v, false))} /></div>
       {a.si && <Campo maxLength={255} placeholder={f.ro ? undefined : ph} aria-label={`Detalle de ${label}`} value={f.txt(`${c}_desc`)} readOnly={f.ro}
-        autoFocus={!f.ro && !f.txt(`${c}_desc`)} onChange={(e) => f.poner({ [`${c}_desc`]: e.target.value })} />}
+        autoFocus={tocado} onChange={(e) => f.poner({ [`${c}_desc`]: e.target.value })} />}
     </div>
   );
 }
@@ -37,8 +39,8 @@ const BotonNegar = ({ f, l }: { f: Fe; l: Ant }) => (f.ro ? null : <Boton varian
 
 /** «Ninguno»: niega todos los antecedentes personales (si había alguno en «Sí», pregunta antes). */
 async function ninguno(f: Fe) {
-  const campos = ANT_PERSONALES_VISTA.map(([c]) => c), conSi = campos.filter((c) => f.ant(c).si);
-  if (conSi.length && !(await confirmar({ title: '¿Marcar «Ninguno»?', text: `Se quitarán ${conSi.length} antecedente(s) marcados con «Sí» y su detalle.`, icon: 'warning', confirmButtonText: 'Sí, ninguno' })).isConfirmed) return;
+  const campos = ANT_PERSONALES_VISTA.map(([c]) => c), conSi = campos.filter((c) => f.ant(c).si), otros = !!f.txt('ant_otros').trim();
+  if ((conSi.length || otros) && !(await confirmar({ title: '¿Marcar «Ninguno»?', text: `Se quitará ${[conSi.length && `lo marcado con «Sí» (${conSi.length}) y su detalle`, otros && 'lo escrito en «Otros antecedentes»'].filter(Boolean).join(' y ')}.`, icon: 'warning', confirmButtonText: 'Sí, ninguno' })).isConfirmed) return;
   const neg = new Set(String(f.v.ant_negados ?? '').split(',').filter(Boolean));
   const cambio: Record<string, string | boolean> = { ant_otros: '' };
   for (const c of campos) { neg.add(c); cambio[c] = false; cambio[`${c}_desc`] = ''; }
@@ -66,8 +68,13 @@ export function Familiares({ f }: { f: Fe }) {
 }
 
 export function Medicamentos({ f }: { f: Fe }) {
+  const nada = async () => {
+    const t = f.txt('medicamentos_actuales').trim();
+    if (t && t !== 'Ninguno' && !(await confirmar({ title: '¿Marcar «Ninguno»?', text: 'Se quitará la lista de medicamentos escrita.', icon: 'warning', confirmButtonText: 'Sí, ninguno' })).isConfirmed) return;
+    f.poner({ medicamentos_actuales: 'Ninguno' });
+  };
   return (
-    <Seccion id="medicamentos" f={f} extra={!f.ro && <Boton variante="ghost" tamano="sm" icono="circle-slash" onClick={() => f.poner({ medicamentos_actuales: 'Ninguno' })}>Ninguno</Boton>}>
+    <Seccion id="medicamentos" f={f} extra={!f.ro && <Boton variante="ghost" tamano="sm" icono="circle-slash" onClick={() => void nada()}>Ninguno</Boton>}>
       <Texto f={f} c="medicamentos_actuales" label="Lista de medicamentos (nombre, dosis, frecuencia)" ph="Ej: Metformina 500mg c/12h, Enalapril 10mg c/24h..." max={1000} area rows={3} />
     </Seccion>
   );
