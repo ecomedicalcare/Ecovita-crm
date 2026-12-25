@@ -34,7 +34,7 @@ export function PaginaBaseDatos() {
     }
   };
 
-  if (error && !d) return <Vacio error icono="database" titulo={error} />;
+  if (error && !d) return <Pagina><Vacio error icono="database" titulo={error} /></Pagina>;
   if (!d) return <Pagina><Cargando /></Pagina>;
   return (
     <Pagina>
@@ -44,11 +44,11 @@ export function PaginaBaseDatos() {
       {d.conexion.ok && (
         <Tarjeta aria-label="Esquema">
           <Titulo icono="layers" titulo="Esquema" sub="Las migraciones pendientes se aplican solas al arrancar el servidor."
-            extra={<Boton variante={pendientes ? 'primary' : 'ghost'} icono="play" ocupado={ocupado} disabled={ocupado} onClick={() => void aplicar()}>
+            extra={<Boton icono="play" ocupado={ocupado} disabled={ocupado} onClick={() => void aplicar()}>
               {pendientes ? `Aplicar ${plural(pendientes, 'pendiente')}` : 'Revisar'}</Boton>} />
-          <ul className="m-0 grid list-none gap-2 p-0 text-sm">
+          <ul className="m-0 grid list-none gap-2 p-0 max-sm:gap-4 text-sm">
             {d.esquema.map((m) => (
-              <li key={m.version} className="flex min-w-0 flex-wrap items-center gap-2">
+              <li key={m.version} className="flex min-w-0 flex-wrap items-center gap-x-2 gap-y-0">
                 <Icono n={m.cambiada ? 'triangle-alert' : m.aplicada ? 'circle-check' : 'circle-dashed'} className={cn('size-4 flex-none', m.cambiada ? 'text-aviso' : m.aplicada ? 'text-ok' : 'text-muted-foreground')} />
                 <b className="break-all">{m.nombre}</b>
                 <span className="text-muted-foreground">{m.cambiada ? 'Cambió después de aplicarse' : m.aplicada ? `Aplicada ${m.aplicada}` : 'Pendiente'}</span>

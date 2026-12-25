@@ -210,6 +210,12 @@ tokens releídos) gasta mucho más que el trabajo nuevo. Reglas:
 
 ## 6. Dónde quedamos (25-dic-2026)
 
+> **Respaldos · res-1 (25-dic, Carlos eligió este plan).** Respaldo diario cifrado de toda la base, regla 7/4/12, pantalla
+> en `/base-datos` › Respaldos y herramienta para restaurar en una base vacía (`docs/restaurar-respaldo.md`). Migración
+> **148** (la siguiente es la 149). Detalle en `docs/plan-respaldos.md` §7. **Falta que Carlos** cree la clave de
+> recuperación en producción y descargue un respaldo antes de lim-2 (30-dic), más la copia por FTP de la carpeta privada.
+> Sigue res-2: copia en OneDrive, archivos incluidos (necesita la app de Microsoft con permisos de Graph).
+
 > **PACS · visor avanzado en la nube (pacs-d6), plan listo (24-dic, Carlos eligió la opción A).** Carlos lo trabaja
 > desde su otra cuenta. Plan completo (Claude Doc): https://claude.ai/artifact/JbgMWFmwP4gmNh8GZjNaP1; costos y opciones:
 > https://claude.ai/artifact/XpkPXjkXfQou3797V3m68V. Servidor Hetzner CX33 con Orthanc (plugin S3 con cifrado AES-256,

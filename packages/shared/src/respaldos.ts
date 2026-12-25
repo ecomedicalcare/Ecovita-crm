@@ -13,12 +13,14 @@ export interface EstadoRespaldos {
   /** Pasaron más de HORAS_AVISO sin un respaldo listo (o el último intento falló). */
   atrasado: boolean;
   ultimo: string | null;
+  /** Hay un correo al que avisar si falla. */
+  avisa: boolean;
   lista: Respaldo[];
 }
 /** Se ve una sola vez: `recuperacion` no se guarda en ningún lado del servidor. */
 export interface ClaveNueva { publica: string; huella: string; recuperacion: string }
 
-export const activarClaveSchema = z.object({ publica: z.string().regex(/^[A-Za-z0-9_-]{43}$/, 'Clave no válida.') });
+export const activarClaveSchema = z.object({ publica: z.string().regex(/^[A-Za-z0-9_-]{43}$/, 'Clave no válida.'), password: z.string().min(1).max(200) });
 
 export const HORAS_AVISO = 26;
 export const GUARDAR = { diarios: 7, semanales: 4, mensuales: 12, diasManual: 30 } as const;

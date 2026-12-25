@@ -2,7 +2,7 @@
 // dependencias, para poder abrir un respaldo aunque Ecognia ya no exista.
 import { createDecipheriv, createHash, createPrivateKey, createPublicKey, diffieHellman, hkdfSync } from 'node:crypto';
 import fs from 'node:fs';
-import readline from 'node:readline';
+import { StringDecoder } from 'node:string_decoder';
 import { Transform } from 'node:stream';
 import { pipeline } from 'node:stream/promises';
 import { createGunzip } from 'node:zlib';
@@ -54,6 +54,21 @@ export async function abrir(ruta, privada, destino) {
   await pipeline(cuerpo, descifrar, createGunzip(), destino);
 }
 
+/** Líneas separadas solo por «\n»: desde Node 24 readline también corta en U+2028 y U+2029, que sí salen en notas pegadas. */
+async function* lineas(flujo) {
+  const texto = new StringDecoder('utf8');
+  let resto = [];
+  for await (const b of flujo) {
+    const partes = texto.write(b).split('\n');
+    if (partes.length === 1) { resto.push(partes[0]); continue; }
+    yield resto.join('') + partes[0];
+    for (let i = 1; i < partes.length - 1; i++) yield partes[i];
+    resto = [partes.at(-1)];
+  }
+  const fin = resto.join('') + texto.end();
+  if (fin) yield fin;
+}
+
 /**
  * Lee un respaldo línea por línea: `usar(linea, texto)` recibe un objeto (cabecera, tabla, secuencias, fin) o un arreglo
  * (una fila). El sello se comprueba al final, así que quien escriba debe poder deshacerlo todo si esto lanza.
@@ -63,11 +78,14 @@ export async function recorrer(ruta, privada, usar) {
   const paso = new PassThrough();
   const abriendo = abrir(ruta, privada, paso);
   abriendo.catch((e) => paso.destroy(e));
-  let fin = null;
+  let fin = null, tabla = null;
+  const cuenta = {};
   try {
-    for await (const l of readline.createInterface({ input: paso, crlfDelay: Infinity })) {
+    for await (const l of lineas(paso)) {
       if (!l) continue;
-      const v = l[0] === '{' ? JSON.parse(l) : null;
+      const x = JSON.parse(l), v = Array.isArray(x) ? null : x;
+      if (v?.tabla) cuenta[tabla = v.tabla] = 0;
+      if (!v) cuenta[tabla]++;
       if (v?.fin) fin = v;
       await usar(v, l);
     }
@@ -76,5 +94,6 @@ export async function recorrer(ruta, privada, usar) {
   }
   await abriendo;
   if (!fin) throw new Error('El respaldo está cortado: le falta el final.');
+  for (const [t, n] of Object.entries(fin.porTabla)) if (cuenta[t] !== n) throw new Error(`El respaldo no cuadra: ${t} debe traer ${n} filas y trae ${cuenta[t] ?? 0}.`);
   return fin;
 }

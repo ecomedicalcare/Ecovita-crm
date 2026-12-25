@@ -16,7 +16,7 @@ import { leerClave, recorrer } from '../../../tools/respaldos/sobre.mjs';
 
 const dir = mkdtempSync(path.join(tmpdir(), 'res-1-'));
 afterAll(() => rmSync(dir, { recursive: true, force: true }));
-const LINEAS = ['{"ecognia":1,"migraciones":[]}', '{"tabla":"x.y","columnas":[["a","text"]]}', '["Ñandú ficticio\\n\\"1\\""]', '[null]', '{"fin":true,"tablas":1,"filas":2,"porTabla":{"x.y":2}}'];
+const LINEAS = ['{"ecognia":1,"migraciones":[]}', '{"tabla":"x.y","columnas":[["a","text"]]}', '["Ñandú ficticio\\n\\"1\\" \u2028\u2029"]', '[null]', '{"fin":true,"tablas":1,"filas":2,"porTabla":{"x.y":2}}'];
 let n = 0;
 async function guardar(publica: string, lineas = LINEAS) {
   const ruta = path.join(dir, `${++n}.eco`);
@@ -67,6 +67,11 @@ describe('res-1: el sobre del respaldo', () => {
     }
     writeFileSync(ruta, bien.subarray(0, bien.length - 20));
     await expect(leer(ruta, k.recuperacion)).rejects.toThrow();
+  });
+
+  it('si faltan filas, no dice que abre bien', async () => {
+    const k = parejaNueva();
+    await expect(leer(await guardar(k.publica, LINEAS.filter((l) => l !== '[null]')), k.recuperacion)).rejects.toThrow('no cuadra');
   });
 
   it('si al contenido le falta la línea final, avisa que está cortado', async () => {

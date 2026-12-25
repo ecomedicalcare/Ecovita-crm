@@ -44,7 +44,10 @@ export async function restaurar({ db, ruta, privada, carpetaSql, avisar = () => 
       }
       if (v.secuencias) {
         await cerrar();
-        for (const [s, n] of v.secuencias) await db.query(n === null ? `ALTER SEQUENCE ${completo(s)} RESTART` : 'SELECT setval($1::regclass, $2::bigint)', n === null ? [] : [completo(s), n]);
+        for (const [s, n] of v.secuencias) {
+          await db.query(`CREATE SEQUENCE IF NOT EXISTS ${completo(s)}`); // la de una tabla puesta a mano
+          await db.query(n === null ? `ALTER SEQUENCE ${completo(s)} RESTART` : 'SELECT setval($1::regclass, $2::bigint)', n === null ? [] : [completo(s), n]);
+        }
       }
     });
 
@@ -91,8 +94,12 @@ async function preparar(db, carpeta, versiones) {
     await db.query(fs.readFileSync(`${carpeta}/${f}`, 'utf8').replace(/\bINDEX CONCURRENTLY\b/gi, 'INDEX')).catch((e) => { throw new Error(`Migración ${f}: ${e.message}`); });
   }
 
+  // Esta la crea la API al arrancar (modulos/basedatos/esquema.ts), no una migración
+  await db.query('CREATE TABLE IF NOT EXISTS sistema.migraciones (version text PRIMARY KEY, nombre text NOT NULL, sha text NOT NULL, aplicada_en timestamptz NOT NULL DEFAULT now())');
+
+  // Las relaciones y las reglas NOT VALID (toleran filas viejas que no las cumplen) se ponen otra vez al final
   const { rows: rel } = await db.query(`SELECT k.conrelid::regclass::text AS t, k.conname AS nombre, pg_get_constraintdef(k.oid) AS def
-    FROM pg_constraint k JOIN pg_class c ON c.oid = k.conrelid JOIN pg_namespace n ON n.oid = c.relnamespace WHERE k.contype = 'f' AND ${PROPIOS}`);
+    FROM pg_constraint k JOIN pg_class c ON c.oid = k.conrelid JOIN pg_namespace n ON n.oid = c.relnamespace WHERE (k.contype = 'f' OR (k.contype = 'c' AND NOT k.convalidated)) AND ${PROPIOS}`);
   for (const r of rel) await db.query(`ALTER TABLE ${r.t} DROP CONSTRAINT ${id(r.nombre)}`);
   for (const t of await disparadores(db)) await db.query(`ALTER TABLE ${t} DISABLE TRIGGER USER`);
   // Las migraciones siembran catálogos: fuera, los verdaderos vienen en el respaldo

@@ -1,6 +1,6 @@
 import { createHash } from 'node:crypto';
 import { createReadStream, createWriteStream } from 'node:fs';
-import { mkdir, readdir, rename, rm, stat } from 'node:fs/promises';
+import { mkdir, rename, rm, stat } from 'node:fs/promises';
 import path from 'node:path';
 import { Readable, Transform } from 'node:stream';
 import { pipeline } from 'node:stream/promises';
@@ -15,6 +15,18 @@ import { cifrador } from './sobre';
 /** Hacer un respaldo (res-1): exportar → comprimir → cifrar → comprobar el disco → anotar → aplicar la regla 7/4/12. */
 export const carpetaRespaldos = () => path.join(carpetaArchivos(), 'respaldos');
 export const claveActiva = () => uno<{ publica: string; huella: string; creado_en: Date }>('SELECT publica, huella, creado_en FROM sistema.respaldo_claves WHERE activa');
+
+/** El archivo está y mide lo que se anotó. Una fila sin su archivo no es un respaldo. */
+export const archivoBien = async (r: { archivo: string | null; bytes: number | null }) =>
+  !!r.archivo && (await stat(path.join(carpetaRespaldos(), path.basename(r.archivo))).then((s) => s.size === r.bytes, () => false));
+
+/** Los respaldos listos cuyo archivo sigue entero en el disco, del más nuevo al más viejo. */
+export async function listosEnteros() {
+  const filas = await sel<{ id: number; tipo: 'auto' | 'manual'; creado_en: Date; archivo: string; bytes: number }>(
+    "SELECT id, tipo, creado_en, archivo, bytes FROM sistema.respaldos WHERE estado = 'listo' AND deleted_at IS NULL ORDER BY creado_en DESC, id DESC");
+  const bien = await Promise.all(filas.map(archivoBien));
+  return filas.filter((_, i) => bien[i]);
+}
 
 /** Un respaldo sin señal de vida en 10 minutos se cortó (reinicio del servidor): libera el candado. */
 export const cerrarCortados = () =>
@@ -51,6 +63,8 @@ export async function correr(id: number, publica: string): Promise<boolean> {
   };
   try {
     await mkdir(dir, { recursive: true });
+    await quitarFallidos();
+    await ej('UPDATE sistema.respaldos SET archivo = :nombre WHERE id = :id', { id, nombre }); // si se corta, se sabe qué borrar
     const h = createHash('sha256');
     const medir = new Transform({ transform(b: Buffer, _e, ok) { h.update(b); ok(null, b); } });
     const c = await pg().connect();
@@ -64,31 +78,36 @@ export async function correr(id: number, publica: string): Promise<boolean> {
     if ((await huellaArchivo(temporal)) !== sha) throw new Error('El archivo guardado no coincide con lo que se escribió.');
     const { size } = await stat(temporal);
     await rename(temporal, path.join(dir, nombre));
-    await ej(`UPDATE sistema.respaldos SET estado = 'listo', archivo = :nombre, bytes = :size, sha256 = :sha, tablas = :t, filas = :f, fin_en = now(), latido_en = now() WHERE id = :id`,
-      { id, nombre, size, sha, t: tot.tablas, f: tot.filas });
+    const n = await ej(`UPDATE sistema.respaldos SET estado = 'listo', bytes = :size, sha256 = :sha, tablas = :t, filas = :f, fin_en = now(), latido_en = now()
+      WHERE id = :id AND estado = 'en_curso'`, { id, size, sha, t: tot.tablas, f: tot.filas });
+    if (!n) throw new Error('Tardó demasiado sin dar señal y se dio por cortado.');
   } catch (e) {
     console.error('[respaldos]', resumenError(e));
-    await rm(temporal, { force: true }).catch(() => undefined);
     const codigo = (e as { code?: string }).code;
     const motivo = codigo === 'ENOSPC' ? 'No queda espacio en el disco del servidor.' : codigo ? `No se pudo completar (código ${codigo}).` : (e as Error).message.slice(0, 300);
     await ej("UPDATE sistema.respaldos SET estado = 'error', error = :motivo, fin_en = now() WHERE id = :id", { id, motivo }).catch(() => undefined);
+    await quitarFallidos().catch(() => undefined);
     return false;
   }
   await limpiar().catch((e: unknown) => console.warn('[respaldos] limpieza:', resumenError(e)));
   return true;
 }
 
-/** Borra lo que sobra de la regla 7/4/12 y los .tmp de respaldos cortados. */
+/** Borra del disco lo que dejaron los respaldos fallidos o cortados. Nunca toca un archivo que no esté en la tabla. */
+async function quitarFallidos() {
+  for (const r of await sel<{ id: number; archivo: string }>("SELECT id, archivo FROM sistema.respaldos WHERE estado = 'error' AND archivo IS NOT NULL")) {
+    const ruta = path.join(carpetaRespaldos(), path.basename(r.archivo));
+    await Promise.all([rm(ruta, { force: true }), rm(`${ruta}.tmp`, { force: true })]);
+    await ej('UPDATE sistema.respaldos SET archivo = NULL WHERE id = :id', { id: r.id });
+  }
+}
+
+/** Borra lo que sobra de la regla 7/4/12. Solo cuentan los archivos enteros: uno perdido no hace borrar otro bueno. */
 export async function limpiar() {
-  const listos = await sel<{ id: number; tipo: 'auto' | 'manual'; creado_en: Date; archivo: string }>(
-    "SELECT id, tipo, creado_en, archivo FROM sistema.respaldos WHERE estado = 'listo' AND deleted_at IS NULL");
+  const listos = await listosEnteros();
   const sobran = new Set(respaldosQueSobran(listos.map((r) => ({ ...r, creado_en: r.creado_en.toISOString() }))));
   for (const r of listos.filter((x) => sobran.has(x.id))) {
     await rm(path.join(carpetaRespaldos(), path.basename(r.archivo)), { force: true });
     await ej('UPDATE sistema.respaldos SET deleted_at = now() WHERE id = :id', { id: r.id });
-  }
-  for (const n of await readdir(carpetaRespaldos())) {
-    const ruta = path.join(carpetaRespaldos(), n);
-    if (n.endsWith('.tmp') && Date.now() - (await stat(ruta)).mtimeMs > 86_400_000) await rm(ruta, { force: true });
   }
 }

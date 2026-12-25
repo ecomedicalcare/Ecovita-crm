@@ -25,7 +25,10 @@ export const POST = conAuth<P>(null, async (req, ctx, { accion }) => {
   exigirSuperadmin(ctx);
   exigirPg();
   if (accion === 'clave-nueva') return json(claveNueva(), SIN_CACHE);
-  if (accion === 'activar-clave') return json(await activarClave(ctx.usuarioId, activarClaveSchema.parse(await req.json()).publica, peticionDe(req)), SIN_CACHE);
+  if (accion === 'activar-clave') {
+    const d = activarClaveSchema.parse(await req.json());
+    return json(await activarClave(ctx.usuarioId, d.publica, d.password, peticionDe(req)), SIN_CACHE);
+  }
   if (accion === 'crear') return json(await crear(ctx.usuarioId, peticionDe(req)), SIN_CACHE);
   throw noExiste();
 });

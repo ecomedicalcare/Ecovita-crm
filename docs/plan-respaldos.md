@@ -1,6 +1,9 @@
 # Plan de respaldos de la base y los archivos
 
-> **Estado: propuesta (29-nov-2026).** Carlos no sabe cómo se hacen hoy los respaldos de la base. Este plan lo resuelve
+> **Estado: res-1 construida (25-dic-2026, Carlos eligió este plan).** Está en `/base-datos` › Respaldos; la guía para
+> restaurar es `docs/restaurar-respaldo.md`. Sigue res-2 (copia en OneDrive). Resumen de lo hecho en §7.
+>
+> Carlos no sabe cómo se hacen hoy los respaldos de la base. Este plan lo resuelve
 > **dentro de Ecognia**, sin depender de que alguien se acuerde. Rondas `res-0` … `res-3`. Se ve en el Centro de seguridad
 > (`plan-centro-seguridad.md`, sección «Base y respaldos»).
 
@@ -43,4 +46,19 @@
 - **R1 (respondida, 29-nov):** la copia de fuera va en **OneDrive de Microsoft 365** (Carlos ya lo paga). Se sube con
   Microsoft Graph, usando la misma aplicación de Microsoft que el inicio de sesión, el calendario y Excel
   (`plan-integraciones.md` §1b), en una carpeta solo para Ecognia.
-- **R2.** ¿Cuántos respaldos guardar? Recomendado: 7 diarios, 4 semanales y 12 mensuales.
+- **R2.** ¿Cuántos respaldos guardar? Se construyó con lo recomendado: 7 diarios, 4 semanales y 12 mensuales.
+
+## 7. res-1 construida (25-dic-2026)
+- **Clave de recuperación:** pareja X25519. El servidor guarda solo la pública (`sistema.respaldo_claves`, migración 148);
+  la privada se muestra una vez y para activarla hay que escribir su último grupo y la contraseña de la cuenta. Llega un
+  correo cuando cambia. Cada respaldo recuerda su clave.
+- **Archivo:** todas las tablas y secuencias en una foto fija de la base → gzip → AES-256-GCM en flujo, en
+  `<carpeta privada>/respaldos`. Se vuelve a leer del disco para comprobar su SHA-256.
+- **Cuándo:** desde las 2 a. m., una vez al día, con 3 intentos. Lo despiertan el reloj de la API (cada hora) y
+  `/api/cron/agenda`. Un índice único impide dos a la vez; uno cortado por un reinicio se marca como fallido a los 10 min.
+- **Aviso:** si el último falló o pasaron 26 horas, un correo al día a `ALERTA_ERRORES_A` (o al correo del administrador)
+  y un aviso rojo en la pantalla. Un respaldo cuyo archivo falta o no mide lo que debe no cuenta como hecho.
+- **Medido** con datos ficticios: 400 000 filas en 4 segundos y 18 MB; restaurarlas, 30 segundos.
+- **Prueba automática en cada PR** (`e2e/flujos/46-respaldos.spec.ts`): crear, descargar, restaurar en una base vacía y
+  comparar todas las tablas fila por fila.
+- **Falta:** archivos subidos y copia en OneDrive (res-2); prueba mensual sola en producción (res-3).

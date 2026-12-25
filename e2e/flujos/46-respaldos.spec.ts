@@ -28,7 +28,12 @@ const huellas = (base: string) => {
 test('res-1: crear la clave, respaldar, descargar y restaurar en una base vacía', async ({ page, request }, info) => {
   test.setTimeout(180_000);
   // Casos difíciles: nulos, comillas, saltos, tildes, emoji, arreglos y texto con forma de JSON
-  psql(process.env.PGDATABASE!, "INSERT INTO sistema.configuracion (clave, valor) VALUES ('e2e_respaldo', E'Ñandú «ficticio»\\n\"comillas\" \\\\ {1,NULL} 🫀') ON CONFLICT (clave) DO UPDATE SET valor = excluded.valor");
+  psql(process.env.PGDATABASE!, "INSERT INTO sistema.configuracion (clave, valor) VALUES ('e2e_respaldo', E'Ñandú «ficticio»\\n\"comillas\" \\\\ {1,NULL} 🫀 \\u2028\\u2029') ON CONFLICT (clave) DO UPDATE SET valor = excluded.valor");
+  // Una fila vieja que no cumple una regla NOT VALID y una tabla puesta a mano, con su secuencia: también se restauran
+  psql(process.env.PGDATABASE!, `DROP TABLE IF EXISTS sistema.e2e_a_mano; CREATE TABLE sistema.e2e_a_mano (id serial, x text); INSERT INTO sistema.e2e_a_mano (x) VALUES ('a'), (NULL);
+    DO $$ DECLARE d text; BEGIN SELECT pg_get_constraintdef(oid) INTO d FROM pg_constraint WHERE conname = 'certificados_estado_chk';
+    ALTER TABLE documentos.certificados DROP CONSTRAINT certificados_estado_chk; INSERT INTO documentos.certificados (estado) VALUES ('viejo');
+    EXECUTE 'ALTER TABLE documentos.certificados ADD CONSTRAINT certificados_estado_chk ' || d; END $$`);
   const terminos = page.getByRole('button', { name: 'Acepto los términos' });
   await page.addLocatorHandler(terminos, () => terminos.click());
   await entrar(page);
@@ -42,6 +47,10 @@ test('res-1: crear la clave, respaldar, descargar y restaurar en una base vacía
   await page.getByLabel(/último grupo/).fill('AAAAA');
   await expect(activar).toBeDisabled();
   await page.getByLabel(/último grupo/).fill(clave.slice(-5).toLowerCase());
+  await page.getByLabel('Tu contraseña de Ecognia').fill('no-es-esta');
+  await activar.click();
+  await expect(page.getByText('La contraseña no es correcta.')).toBeVisible();
+  await page.getByLabel('Tu contraseña de Ecognia').fill(process.env.E2E_CLAVE ?? 'Clave-E2E-ficticia-1');
   await activar.click();
 
   const boton = page.getByRole('button', { name: 'Crear respaldo ahora' });
@@ -64,9 +73,13 @@ test('res-1: crear la clave, respaldar, descargar y restaurar en una base vacía
   psql('postgres', `CREATE DATABASE ${DESTINO}`);
   const r = herramienta([ruta, '--restaurar'], { PGDATABASE: DESTINO, CLAVE_RECUPERACION: clave });
   expect(r.texto).toContain('✓ Restaurado');
+  // Toda la estructura sale de las migraciones, menos la tabla puesta a mano
+  expect(r.texto.match(/Aviso:.*/g)).toEqual([expect.stringContaining('sistema.e2e_a_mano')]);
   expect(huellas(DESTINO)).toEqual(huellas(process.env.PGDATABASE!));
   const relaciones = "SELECT count(*), count(*) FILTER (WHERE convalidated) FROM pg_constraint WHERE contype = 'f'";
   expect(psql(DESTINO, relaciones)).toBe(psql(process.env.PGDATABASE!, relaciones));
+  const indices = "SELECT count(*) FROM pg_indexes WHERE schemaname NOT IN ('pg_catalog','information_schema')";
+  expect(psql(DESTINO, indices)).toBe(psql(process.env.PGDATABASE!, indices));
   expect(psql(DESTINO, "SELECT count(*) FROM pg_trigger WHERE NOT tgisinternal AND tgenabled = 'D'")).toBe('0');
   // Las secuencias siguen: un registro nuevo no choca con los restaurados
   psql(DESTINO, "INSERT INTO sistema.auditoria (accion, modulo, descripcion) VALUES ('prueba', 'sistema', 'ficticia')");
@@ -83,6 +96,7 @@ test('res-1: crear la clave, respaldar, descargar y restaurar en una base vacía
   expect(mal.texto).toContain('dañado');
   expect(psql(DESTINO, "SELECT count(*) FROM pg_tables WHERE schemaname NOT IN ('pg_catalog','information_schema')")).toBe('0');
   psql('postgres', `DROP DATABASE ${DESTINO}`);
+  psql(process.env.PGDATABASE!, "DROP TABLE sistema.e2e_a_mano; DELETE FROM documentos.certificados WHERE estado = 'viejo'");
 });
 
 test('res-1: sin sesión o sin ser superadmin no se ve, no se crea ni se descarga nada', async ({ request }) => {
