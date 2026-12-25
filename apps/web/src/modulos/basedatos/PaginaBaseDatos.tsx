@@ -1,13 +1,15 @@
 import { useState } from 'react';
-import { Boton, Icono, Vacio, toast } from '@/kit';
+import { Boton, CabeceraPagina, Cargando, Icono, Pagina, Tarjeta, Vacio, plural, toast } from '@/kit';
 import { api } from '@/lib/api';
 import { useConsulta } from '@/lib/consulta';
-import { Seccion } from '../pacientes/Seccion';
+import { cn } from '@/lib/utils';
 import { Conexion } from './Conexion';
+import { Respaldos } from './Respaldos';
+import { Titulo } from './Titulo';
 import type { EstadoBase } from './tipos';
 
 /**
- * Base de datos (solo superadmin): conexión a PostgreSQL y migraciones del esquema de sql/pg/. Las pendientes también se
+ * Base de datos (solo superadmin): conexión a PostgreSQL, respaldos (res-1) y migraciones del esquema de sql/pg/. Las pendientes también se
  * aplican solas al arrancar la API; este botón sirve para revisarlas o aplicarlas sin reiniciar. Vivía en /migracion y
  * se separó en lim-1 (Carlos, 10-dic-2026) para poder borrar la copia del sistema anterior.
  */
@@ -32,30 +34,29 @@ export function PaginaBaseDatos() {
     }
   };
 
-  if (error && !d) return <Vacio error icono="database" titulo={error} />;
-  if (!d) return <div className="ck-page"><div className="eco-esqueleto" aria-busy="true"><i /><i /></div></div>;
+  if (error && !d) return <Pagina><Vacio error icono="database" titulo={error} /></Pagina>;
+  if (!d) return <Pagina><Cargando /></Pagina>;
   return (
-    <div className="ck-page mg-page">
-      <header className="ck-header">
-        <div>
-          <h1 className="ck-title"><span className="ck-title__ico"><Icono n="database" /></span> Base de datos</h1>
-          <p className="ck-sub">Conexión a PostgreSQL y migraciones del esquema. Las pendientes se aplican solas al arrancar el servidor.</p>
-        </div>
-      </header>
+    <Pagina>
+      <CabeceraPagina icono="database" titulo="Base de datos" sub="Conexión a PostgreSQL, respaldos y migraciones del esquema." />
       <Conexion d={d} />
+      {d.conexion.ok && <Respaldos />}
       {d.conexion.ok && (
-        <Seccion ico="layers" titulo="Esquema" extra={<Boton tamano="sm" variante={pendientes ? 'primary' : 'ghost'} icono="play" ocupado={ocupado} disabled={ocupado} onClick={() => void aplicar()} className="ck-sec__end">
-          {pendientes ? `Aplicar ${pendientes} pendiente${pendientes === 1 ? '' : 's'}` : 'Revisar'}</Boton>}>
-          <ul className="ck-card mg-esq">
+        <Tarjeta aria-label="Esquema">
+          <Titulo icono="layers" titulo="Esquema" sub="Las migraciones pendientes se aplican solas al arrancar el servidor."
+            extra={<Boton icono="play" ocupado={ocupado} disabled={ocupado} onClick={() => void aplicar()}>
+              {pendientes ? `Aplicar ${plural(pendientes, 'pendiente')}` : 'Revisar'}</Boton>} />
+          <ul className="m-0 grid list-none gap-2 p-0 max-sm:gap-4 text-sm">
             {d.esquema.map((m) => (
-              <li key={m.version} className={m.aplicada ? 'is-ok' : 'is-pend'}>
-                <Icono n={m.cambiada ? 'triangle-alert' : m.aplicada ? 'circle-check' : 'circle-dashed'} /> <b>{m.nombre}</b>
-                <span>{m.cambiada ? 'Cambió después de aplicarse' : m.aplicada ? `Aplicada ${m.aplicada}` : 'Pendiente'}</span>
+              <li key={m.version} className="flex min-w-0 flex-wrap items-center gap-x-2 gap-y-0">
+                <Icono n={m.cambiada ? 'triangle-alert' : m.aplicada ? 'circle-check' : 'circle-dashed'} className={cn('size-4 flex-none', m.cambiada ? 'text-aviso' : m.aplicada ? 'text-ok' : 'text-muted-foreground')} />
+                <b className="break-all">{m.nombre}</b>
+                <span className="text-muted-foreground">{m.cambiada ? 'Cambió después de aplicarse' : m.aplicada ? `Aplicada ${m.aplicada}` : 'Pendiente'}</span>
               </li>
             ))}
           </ul>
-        </Seccion>
+        </Tarjeta>
       )}
-    </div>
+    </Pagina>
   );
 }

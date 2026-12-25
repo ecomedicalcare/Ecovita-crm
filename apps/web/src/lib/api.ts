@@ -139,15 +139,16 @@ async function llamar<T>(ruta: string, init: RequestInit, reintento: boolean): P
 }
 
 /** Descarga un archivo de la API (exportaciones) con la misma sesión que `api()` y lo guarda con su nombre. */
-export async function descargarArchivo(ruta: string, nombrePorDefecto: string, reintento = true): Promise<void> {
+export async function descargarArchivo(ruta: string, nombrePorDefecto: string, reintento = true, tope = TOPE_LARGO): Promise<void> {
   const headers = new Headers();
   if (accessToken) headers.set('Authorization', `Bearer ${accessToken}`);
-  const res = await pedir(`${BASE}${ruta}`, { headers, credentials: 'include' }, TOPE_LARGO);
-  if (res.status === 401 && reintento && (await refrescar())) return descargarArchivo(ruta, nombrePorDefecto, false);
+  const res = await pedir(`${BASE}${ruta}`, { headers, credentials: 'include' }, tope);
+  if (res.status === 401 && reintento && (await refrescar())) return descargarArchivo(ruta, nombrePorDefecto, false, tope);
   if (!res.ok) throw await leerError(res);
   const nombre = /filename="([^"]+)"/.exec(res.headers.get('Content-Disposition') ?? '')?.[1] ?? nombrePorDefecto;
   const a = document.createElement('a');
-  a.href = URL.createObjectURL(await res.blob());
+  // El tope también corre mientras baja el contenido: si se corta aquí, se dice en español
+  a.href = URL.createObjectURL(await res.blob().catch(() => { throw new ErrorApi(0, 'La descarga se cortó. Revisa tu internet e inténtalo de nuevo.', 'red'); }));
   a.download = nombre;
   a.click();
   window.setTimeout(() => URL.revokeObjectURL(a.href), 1000);
