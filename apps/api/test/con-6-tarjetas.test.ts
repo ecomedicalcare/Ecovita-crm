@@ -86,14 +86,14 @@ describe('la API solo da lo otorgado', () => {
     expect(d.finanzas).toMatchObject({ ok: true, d: { explora: null } });
   });
   it('el superadmin ve todo lo suyo y, en «Ver como», lo de ese perfil', async () => {
-    m.perfil = { general: ['calor'], recepcion: ['pacientes'] };
+    m.perfil = { general: ['calor'], contabilidad: ['pacientes'] };
     expect((await pide({ rol: 'superadmin' })).otorgadas).toHaveLength(tarjetasDe('general').length);
-    expect((await pide({ rol: 'superadmin', url: 'vista=recepcion' })).otorgadas).toEqual(['pacientes']);
+    expect((await pide({ rol: 'superadmin', url: 'vista=contabilidad' })).otorgadas).toEqual(['pacientes']);
   });
   it('«Ver como» no le da a un usuario tarjetas que no tiene', async () => {
     const permisos = [...PERMISOS, 'puede_dashboard_ver_como'];
     m.usuario = ['calor'];
-    expect(await pide({ permisos, url: 'vista=recepcion' })).toMatchObject({ perfil: { id: 'recepcion' }, otorgadas: ['calor'] });
+    expect(await pide({ permisos, url: 'vista=enfermeria' })).toMatchObject({ perfil: { id: 'enfermeria' }, otorgadas: ['calor'] });
     // Lo heredado de su perfil también es un límite
     m.usuario = null; m.perfil = { general: ['calor'] };
     expect(await pide({ permisos, url: 'vista=contabilidad' })).toMatchObject({ perfil: { id: 'contabilidad' }, finanzas: null, otorgadas: ['calor'] });

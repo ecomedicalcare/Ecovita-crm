@@ -7,6 +7,7 @@ import { Campo, CampoArea, Seleccion } from '@/components/ecognia/Campos';
 import { useConsulta } from '@/lib/consulta';
 import * as api from '../../api';
 import { nombreMed } from '../../comun/piezas';
+import { enlaceWa } from '@/lib/whatsapp';
 
 /**
  * pacs-m2 · F1 «Avisar hallazgo crítico»: arriba cómo contactar al médico (el del directorio unido al estudio o el que
@@ -14,7 +15,6 @@ import { nombreMed } from '../../comun/piezas';
  * nota. Solo el registro cierra el circuito; llamar o escribir no lo cierra (falta saber que lo recibió).
  */
 interface P { estudioId: number; paciente: string; onCerrar: () => void; alAvisar: () => void }
-const wa = (t: string, txt: string) => `https://wa.me/${(t.replace(/\D/g, '').length === 10 ? '1' : '') + t.replace(/\D/g, '')}?text=${encodeURIComponent(txt)}`;
 const MEDIOS = Object.entries(MEDIOS_CRITICO).map(([valor, etiqueta]) => ({ valor, etiqueta }));
 
 export function ModalAviso({ estudioId, paciente, onCerrar, alAvisar }: P) {
@@ -59,7 +59,7 @@ export function ModalAviso({ estudioId, paciente, onCerrar, alAvisar }: P) {
             {med && !med.telefono && !med.email && <Aviso tono="aviso">Este médico no tiene teléfono ni correo en el directorio (Médicos). Avísele por otro medio y regístrelo abajo.</Aviso>}
             {med && (med.telefono || med.email) && <div className="flex flex-wrap gap-2">
               {med.telefono && <BotonEnlace variante="soft" icono="phone" href={`tel:${med.telefono.replace(/[^\d+]/g, '')}`} onClick={() => setMedio('telefono')}>Llamar</BotonEnlace>}
-              {med.telefono && <BotonEnlace variante="soft" icono="message-circle" href={wa(med.telefono, texto)} target="_blank" rel="noopener" onClick={() => setMedio('whatsapp')}>WhatsApp</BotonEnlace>}
+              {med.telefono && <BotonEnlace variante="soft" icono="message-circle" href={enlaceWa(med.telefono, texto)} target="_blank" rel="noopener" onClick={() => setMedio('whatsapp')}>WhatsApp</BotonEnlace>}
               {med.email && <Boton variante="soft" icono="mail" disabled={!!ocupado} onClick={() => void correo()}>{ocupado === 'correo' ? 'Enviando…' : 'Enviar correo'}</Boton>}
             </div>}
           </section>

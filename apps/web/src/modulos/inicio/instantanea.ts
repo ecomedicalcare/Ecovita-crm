@@ -31,7 +31,7 @@ export async function compartirInstantanea(d: DatosDash, usuario: string) {
   g.fillStyle = getComputedStyle(document.body).color || '#0f172a';
   g.font = `600 ${Math.round(franja * 0.62)}px system-ui, sans-serif`;
   const ahora = new Date().toLocaleString('es-DO', { dateStyle: 'medium', timeStyle: 'short' });
-  g.fillText(d.medico ? 'Ecognia · Mi consulta · hoy' : `Ecognia · Panel principal · ${d.rango.etiqueta}`, 24, franja * 0.95);
+  g.fillText(d.medico ? 'Ecognia · Mi consulta · hoy' : d.recepcion ? 'Ecognia · Recepción · hoy' : `Ecognia · Panel principal · ${d.rango.etiqueta}`, 24, franja * 0.95);
   g.font = `${Math.round(franja * 0.48)}px system-ui, sans-serif`;
   g.fillText(`${ahora} · ${usuario}`, 24, franja * 1.7);
   const blob = await new Promise<Blob | null>((ok) => c.toBlob(ok, 'image/png'));

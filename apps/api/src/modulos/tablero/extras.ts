@@ -28,7 +28,8 @@ export async function anotacionesDash(R: RangoInfo): Promise<Record<string, stri
   return out;
 }
 
-export async function riesgoManana(hoy: string): Promise<RiesgoDash[]> {
+/** `conMotivo` (panel de Recepción, con-7): sin las que solo faltan por confirmar, y todas, sin el tope de 8. */
+export async function riesgoManana(hoy: string, conMotivo = false): Promise<RiesgoDash[]> {
   const filas = await sel<{ id: number; fecha: string; paciente: string; estudio: string; estado: string; origen: string; previas: number; faltas: number }>(`
     WITH man AS (
       SELECT c.id, c.fecha, ${PID('c.')} AS pid, c.estado, coalesce(c.origen, 'admin') AS origen,
@@ -44,8 +45,8 @@ export async function riesgoManana(hoy: string): Promise<RiesgoDash[]> {
     const tasa = f.previas ? f.faltas / f.previas : 0;
     if (f.previas >= 2 && tasa >= 0.3) out.push({ ...base(f), nivel: 'alto', motivo: `Faltó o canceló ${f.faltas} de sus ${f.previas} citas` });
     else if (!f.previas && f.origen === 'web') out.push({ ...base(f), nivel: 'medio', motivo: 'Primera vez y agendó por la web' });
-    else if (f.estado === 'pendiente') out.push({ ...base(f), nivel: 'medio', motivo: 'Todavía no confirma' });
+    else if (f.estado === 'pendiente' && !conMotivo) out.push({ ...base(f), nivel: 'medio', motivo: 'Todavía no confirma' });
   }
-  return out.sort((a, b) => (a.nivel === b.nivel ? a.fecha.localeCompare(b.fecha) : a.nivel === 'alto' ? -1 : 1)).slice(0, 8);
+  return out.sort((a, b) => (a.nivel === b.nivel ? a.fecha.localeCompare(b.fecha) : a.nivel === 'alto' ? -1 : 1)).slice(0, conMotivo ? undefined : 8);
 }
 const base = (f: { id: number; fecha: string; paciente: string; estudio: string }) => ({ id: f.id, fecha: f.fecha, paciente: f.paciente, estudio: f.estudio });

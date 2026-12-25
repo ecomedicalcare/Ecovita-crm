@@ -4,6 +4,9 @@
 > en GitHub). Empieza el 13-dic-2026; lo anterior está en `docs/traspaso.md` §6 y en el historial de git.
 
 ## 25-dic-2026
+- Nuevo: panel de Recepción con cinco tarjetas: llegadas y sala, por cobrar antes de atender, confirmar las citas de mañana,
+  riesgo de no venir y tareas (con-7). Se marca la llegada y se confirma sin salir de Inicio. Sin migración.
+- Arreglo en la Agenda: marcar la llegada solo vale para las citas de hoy.
 - Nuevo: el superadministrador elige qué tarjetas del panel ve cada usuario, y las de cada perfil en Gestión de usuarios ›
   Paneles por perfil (con-6). Migración 151 (se aplica sola).
 - Cambio: quien está unido a la ficha de un médico entra directo a su panel «Mi consulta», sin que haya que fijárselo.

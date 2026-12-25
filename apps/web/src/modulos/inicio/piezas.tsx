@@ -3,9 +3,9 @@ import { Link, useNavigate } from 'react-router-dom';
 import { Boton, Icono, Tarjeta } from '@/kit';
 import { cn } from '@/lib/utils';
 import { Conteo } from '@/components/ecognia/Insignias';
-import { FILA_MIA, FILA_MIA_D, FILA_MIA_E, FILA_MIA_T, TARJETA, TARJETA_CAB, TARJETA_ICO, TARJETA_TIT, VACIO } from '../clases';
+import { FILA_MIA, FILA_MIA_D, FILA_MIA_E, FILA_MIA_T, TARJETA, TARJETA_CAB, TARJETA_ICO, TARJETA_TIT, VACIO } from './clases';
 
-/** Tarjeta del panel del médico: ícono, título con su total, nota y el enlace a la lista completa. */
+/** Tarjeta de los paneles por persona (médico, con-5, y Recepción, con-7): ícono, título con su total, nota y el enlace a la lista completa. */
 export function TarjetaMia({ icono, titulo, nota, total, ver, children }: { icono: string; titulo: string; nota: string; total?: number; ver?: { a: string; texto: string }; children: ReactNode }) {
   const ir = useNavigate();
   return (
@@ -20,7 +20,8 @@ export function TarjetaMia({ icono, titulo, nota, total, ver, children }: { icon
   );
 }
 
-export const Filas = ({ children }: { children: ReactNode }) => <ul className="m-0 -ms-2 grid list-none gap-2 p-0">{children}</ul>;
+/** `conBotones`: en el celular el botón baja de línea, y con más aire entre filas se ve de quién es. */
+export const Filas = ({ conBotones, children }: { conBotones?: boolean; children: ReactNode }) => <ul className={cn('m-0 -ms-2 grid list-none gap-2 p-0', conBotones && 'max-sm:gap-6')}>{children}</ul>;
 export const SinFilas = ({ icono, children }: { icono: string; children: ReactNode }) => <p className={VACIO}><Icono n={icono} />{children}</p>;
 
 /** Fila: momento a la izquierda, qué es en medio y el estado a la derecha. Con `a` es un enlace; `accion` va aparte. */
