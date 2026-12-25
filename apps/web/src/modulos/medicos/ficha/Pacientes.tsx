@@ -20,7 +20,7 @@ export function Pacientes({ m, op, activa, contar }: { m: Medico; op: OpcionesMe
   const { datos: d, error, recargar } = useConsulta(clavePacientes(m.id, busca, page), () => pacientes(m.id, busca, page), { activa, mantener: true });
   useEffect(() => { if (d && !busca) contar(d.total); }, [d, busca, contar]);
   const hoy = hoyIso();
-  const vacioGris = <span className="text-muted-foreground">—</span>;
+  const vacioGris = <span className="text-muted-foreground">Sin dato</span>;
   return (
     <div className="flex flex-col gap-6">
       <Cabeza ico="users-round" titulo={m.esMio ? 'Mis pacientes' : 'Pacientes atendidos'} sub="Los que ha visto en consulta o tuvieron cita. Toca uno para ver su evolución consulta a consulta." />

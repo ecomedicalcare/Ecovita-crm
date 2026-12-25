@@ -1,12 +1,15 @@
-import { useEffect, useState } from 'react';
+import { Suspense, lazy, useEffect, useState } from 'react';
 import { Navigate, useSearchParams } from 'react-router-dom';
-import { Cargando, Pagina, Vacio } from '@/kit';
+import { Cargando, Pagina, Vacio, useYaAbierto } from '@/kit';
 import '@/estilos/modulos-propios.css';
 import { useConsulta } from '@/lib/consulta';
 import { CLAVE_OPCIONES, opciones } from './api';
 import { Directorio } from './Directorio';
-import { FormMedico, type PedidoForm } from './FormMedico';
+import type { PedidoForm } from './FormMedico';
 import { SinPerfil } from './SinPerfil';
+
+// M4: el formulario baja solo cuando se abre
+const FormMedico = lazy(() => import('./FormMedico').then((m) => ({ default: m.FormMedico })));
 
 /**
  * /medicos (medicos.php sin parámetros): el consultorio del médico vinculado a mi usuario; si no tengo y puedo ver a todos,
@@ -17,6 +20,7 @@ export function PaginaMedicos() {
   const [sp, setSp] = useSearchParams();
   const { datos: op, error } = useConsulta(CLAVE_OPCIONES, opciones);
   const [form, setForm] = useState<PedidoForm | null>(null);
+  const formYa = useYaAbierto(!!form);
 
   useEffect(() => {
     if (!op) return;
@@ -36,7 +40,7 @@ export function PaginaMedicos() {
   return (
     <>
       {op.perm.todos ? <Directorio op={op} abrirForm={setForm} /> : <SinPerfil op={op} crear={() => setForm({ id: null, propio: true })} />}
-      <FormMedico pedido={form} op={op} onCerrar={() => setForm(null)} />
+      {formYa && <Suspense fallback={null}><FormMedico pedido={form} op={op} onCerrar={() => setForm(null)} /></Suspense>}
     </>
   );
 }

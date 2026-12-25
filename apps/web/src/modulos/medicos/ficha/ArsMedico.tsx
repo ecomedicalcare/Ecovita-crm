@@ -29,7 +29,7 @@ export function ArsMedico({ id, nombre }: { id: number; nombre: string }) {
             onClick={() => setAbierta({ medico_id: id, ars_id: x.ars_id, codigo: x.codigo, factura: x.factura, existe: true })} />}
         </li>)}
       </ul> : <Vacia ico="landmark" txt="Sin ARS anotadas: a todas les factura la clínica." />}
-      {d.editar && <Boton tamano="sm" icono="plus" className="justify-self-start" onClick={() => setAbierta({ medico_id: id, ars_id: null, codigo: null, factura: 'medico', existe: false })}>Anotar una ARS</Boton>}
+      {d.editar && <Boton tamano="sm" icono="plus" className="self-start" onClick={() => setAbierta({ medico_id: id, ars_id: null, codigo: null, factura: 'medico', existe: false })}>Anotar una ARS</Boton>}
       <ModalMedicoArs abierta={abierta} medicos={[{ id, nombre }]} ars={d.ars.filter((a) => !filas.some((x) => x.ars_id === a.id) || a.id === abierta?.ars_id)} onCerrar={() => setAbierta(null)} />
     </Caja>
   );

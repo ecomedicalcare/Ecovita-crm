@@ -1,13 +1,14 @@
-import { useEffect, useRef, useState } from 'react';
+import { Suspense, lazy, useEffect, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import type { OpcionesMedicos, VistaMedicos } from '@ecovita/shared';
 import { AccionesCabecera, Boton, Buscador, CabeceraPagina, EnVivo, FranjaResumen, Pagina, PestanasGoo, Seleccion, Tarjeta as Caja, Vacio } from '@/kit';
 import { useConsulta, useVista } from '@/lib/consulta';
 import { CLAVE_RESUMEN, FILTROS_DIR, claveLista, listar, resumen } from './api';
-import { Especialidades } from './Especialidades';
 import type { PedidoForm } from './FormMedico';
 import { HoyEnConsulta, PulsoMedicos, cifrasMedicos } from './PulsoMedicos';
 import { Tarjeta } from './Tarjeta';
+
+const Especialidades = lazy(() => import('./Especialidades').then((m) => ({ default: m.Especialidades })));
 
 /** Directorio (medicos.php › directorio): encabezado, pulso, filtros, vistas y tarjetas. */
 const VISTAS: [VistaMedicos, string, string, string][] = [
@@ -68,7 +69,7 @@ export function Directorio({ op, abrirForm }: { op: OpcionesMedicos; abrirForm: 
           opciones={[{ valor: '', etiqueta: 'Todas las especialidades' }, ...op.especialidades.map((e) => ({ valor: String(e.id), etiqueta: e.nombre }))]} />
       </Caja>
       <section aria-label="Médicos">{grid}</section>
-      {op.perm.especialidades && <Especialidades abierto={esp} onCerrar={() => setEsp(false)} />}
+      {op.perm.especialidades && esp && <Suspense fallback={null}><Especialidades abierto onCerrar={() => setEsp(false)} /></Suspense>}
     </Pagina>
   );
 }

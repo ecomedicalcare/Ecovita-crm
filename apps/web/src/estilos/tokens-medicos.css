@@ -13,7 +13,7 @@
   overflow: hidden;
   border: 1px solid color-mix(in srgb, var(--k) 28%, transparent);
   background: color-mix(in srgb, var(--k) 14%, var(--ck-card));
-  color: color-mix(in srgb, var(--k) 80%, var(--ck-text));
+  color: color-mix(in srgb, var(--k) 55%, var(--ck-text));
   font-weight: 700;
   &[data-sexo='F'] {
     --k: #db2777;

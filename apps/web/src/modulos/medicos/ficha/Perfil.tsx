@@ -8,7 +8,7 @@ import { ArsMedico } from './ArsMedico';
 import { HonorariosMedico } from './Honorarios';
 
 /** Datos del perfil (personales, profesionales, contacto, cuenta del CRM y notas). */
-export const kv = (clave: string, v: React.ReactNode) => ({ clave, valor: v || '—' });
+export const kv = (clave: string, v: React.ReactNode) => ({ clave, valor: v || <span className="text-muted-foreground">Sin dato</span> });
 
 export function Perfil({ m, op, editar }: { m: Medico; op: OpcionesMedicos; editar: () => void }) {
   return (

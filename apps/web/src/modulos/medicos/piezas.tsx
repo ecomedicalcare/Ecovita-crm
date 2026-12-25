@@ -10,7 +10,7 @@ import { cn } from '@/lib/utils';
 export const may = (t: string) => (t ? t.charAt(0).toUpperCase() + t.slice(1) : t);
 export const fechaLarga = (s: string | null | undefined) => {
   const d = parseDT(s ?? '');
-  return d ? may(d.toLocaleDateString('es-DO', { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric' }).replace(/\./g, '')) : '—';
+  return d ? may(d.toLocaleDateString('es-DO', { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric' }).replace(/\./g, '')) : 'Sin fecha';
 };
 export const hora = (s: string | null | undefined) => {
   const d = parseDT(s ?? '');

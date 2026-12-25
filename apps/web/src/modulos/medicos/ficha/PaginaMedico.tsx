@@ -1,18 +1,21 @@
-import { useCallback, useState } from 'react';
+import { Suspense, lazy, useCallback, useState } from 'react';
 import { useNavigate, useParams, useSearchParams } from 'react-router-dom';
-import { BotonEnlace, Cargando, Pagina, PestanasGoo, Vacio, type PestanaGoo } from '@/kit';
+import { BotonEnlace, Cargando, Pagina, PestanasGoo, Vacio, type PestanaGoo, useYaAbierto } from '@/kit';
 import '@/estilos/modulos-propios.css';
 import { useConsulta } from '@/lib/consulta';
 import { CLAVE_OPCIONES, claveMedico, medico, opciones } from '../api';
-import { FormMedico, type PedidoForm } from '../FormMedico';
-import { Agenda } from './Agenda';
-import { Consultas } from './Consultas';
-import { Firma } from './Firma';
+import type { PedidoForm } from '../FormMedico';
 import { Hero } from './Hero';
-import { Horario } from './Horario';
 import { Hoy } from './Hoy';
-import { Pacientes } from './Pacientes';
-import { Perfil } from './Perfil';
+
+// M4 (Parte B, 25-dic-2026): solo «Mi día» viene con la página; cada otra pestaña y el formulario bajan al abrirse
+const Pacientes = lazy(() => import('./Pacientes').then((x) => ({ default: x.Pacientes })));
+const Consultas = lazy(() => import('./Consultas').then((x) => ({ default: x.Consultas })));
+const Agenda = lazy(() => import('./Agenda').then((x) => ({ default: x.Agenda })));
+const Horario = lazy(() => import('./Horario').then((x) => ({ default: x.Horario })));
+const Firma = lazy(() => import('./Firma').then((x) => ({ default: x.Firma })));
+const Perfil = lazy(() => import('./Perfil').then((x) => ({ default: x.Perfil })));
+const FormMedico = lazy(() => import('../FormMedico').then((x) => ({ default: x.FormMedico })));
 
 /**
  * /medicos/:id: ficha de cualquier médico o «Mi consultorio» si es el mío. Cada pestaña carga sus
@@ -31,6 +34,9 @@ export function PaginaMedico() {
   const { datos: m, error, recargar } = useConsulta(claveMedico(id), () => medico(id), { mantener: false });
   const [tab, setTab] = useState(sp.get('tab') ?? 'hoy');
   const [form, setForm] = useState<PedidoForm | null>(null);
+  const formYa = useYaAbierto(!!form);
+  // Pestañas ya abiertas: siguen montadas (conservan su búsqueda y página) aunque se cambie a otra
+  const [vistas, setVistas] = useState<Set<string>>(() => new Set());
   const [cuentas, setCuentas] = useState<Record<string, number>>({});
   const contar = useCallback((k: string) => (n: number) => setCuentas((c) => (c[k] === n ? c : { ...c, [k]: n })), []);
   const cPac = useCallback((n: number) => contar('pacientes')(n), [contar]);
@@ -45,7 +51,9 @@ export function PaginaMedico() {
     aviso: k === 'firma' && (!m.firma || !m.sello) ? 'warn' : k === 'hoy' && s.borradores + s.evaluacionesPend + s.notasPend > 0 ? 'warn' : undefined,
   }));
   const activa = TABS.some(([k]) => k === tab) ? tab : 'hoy';
-  const panel = (k: string, el: React.ReactNode) => <section className="pt-4" role="tabpanel" aria-label={TABS.find((t) => t[0] === k)?.[2]}>{el}</section>;
+  if (!vistas.has(activa)) setVistas(new Set(vistas).add(activa));
+  const ya = (k: string) => vistas.has(k) || k === activa;
+  const panel = (k: string, el: React.ReactNode) => <section className="pt-4" role="tabpanel" aria-label={TABS.find((t) => t[0] === k)?.[2]}><Suspense fallback={<Cargando />}>{el}</Suspense></section>;
   const editar = () => setForm({ id: m.id });
   return (
     <Pagina>
@@ -53,14 +61,14 @@ export function PaginaMedico() {
       <PestanasGoo pestanas={pestanas} activa={activa} onCambiar={setTab} url="tab" pegajosa etiqueta="Secciones del médico"
         paneles={{
           hoy: panel('hoy', <Hoy m={m} op={op} activa={activa === 'hoy'} />),
-          pacientes: panel('pacientes', <Pacientes m={m} op={op} activa={activa === 'pacientes'} contar={cPac} />),
-          consultas: panel('consultas', <Consultas m={m} activa={activa === 'consultas'} contar={cCons} />),
-          agenda: panel('agenda', <Agenda m={m} op={op} activa={activa === 'agenda'} />),
-          horario: panel('horario', <Horario m={m} />),
-          firma: panel('firma', <Firma m={m} />),
-          perfil: panel('perfil', <Perfil m={m} op={op} editar={editar} />),
+          pacientes: panel('pacientes', ya('pacientes') && <Pacientes m={m} op={op} activa={activa === 'pacientes'} contar={cPac} />),
+          consultas: panel('consultas', ya('consultas') && <Consultas m={m} activa={activa === 'consultas'} contar={cCons} />),
+          agenda: panel('agenda', ya('agenda') && <Agenda m={m} op={op} activa={activa === 'agenda'} />),
+          horario: panel('horario', ya('horario') && <Horario m={m} />),
+          firma: panel('firma', ya('firma') && <Firma m={m} />),
+          perfil: panel('perfil', ya('perfil') && <Perfil m={m} op={op} editar={editar} />),
         }} />
-      <FormMedico pedido={form} op={op} onCerrar={() => setForm(null)} />
+      {formYa && <Suspense fallback={null}><FormMedico pedido={form} op={op} onCerrar={() => setForm(null)} /></Suspense>}
     </Pagina>
   );
 }
