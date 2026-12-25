@@ -156,7 +156,7 @@ export function ModalCobro({ pedido, onCerrar }: Props) {
       }}
       pie={
         <div className="ml-auto flex flex-wrap items-center gap-2">
-          <Boton onClick={onCerrar}>Cancelar</Boton>
+          <Boton onClick={onCerrar}>Cerrar</Boton>
           <Boton variante="primary" icono="check" ocupado={ocupado} disabled={!datos} onClick={() => void guardar()}>
             {corregir ? 'Guardar corrección' : `Cobrar ${dinero(c?.costo_final ?? 0)}`}
           </Boton>

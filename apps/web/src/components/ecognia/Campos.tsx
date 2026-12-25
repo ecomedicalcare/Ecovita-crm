@@ -258,7 +258,7 @@ export function Seleccion({
           aria-invalid={m.error || invalida ? true : undefined}
           aria-describedby={[descrita(i, m), describe].filter(Boolean).join(' ') || undefined}
           aria-label={nombre}
-          className={cn('w-full min-w-0', BORDE)}
+          className={cn('w-full min-w-0 pointer-coarse:min-h-12', BORDE)}
         >
           <SelectValue placeholder={placeholder} />
         </SelectTrigger>

@@ -19,9 +19,9 @@ export const horario = (on: boolean) =>
   );
 
 export const DUP = {
-  raiz: 'grid gap-2 rounded-2xl border border-aviso/28 bg-aviso/9 px-3.5 py-3',
+  raiz: 'grid gap-2 rounded-2xl border border-aviso/28 bg-aviso/9 p-4',
   titulo: 'flex items-center gap-1.5 text-sm [&_.crm-ico]:flex-none [&_.crm-ico]:text-aviso',
   item: 'flex flex-wrap items-center justify-between gap-2',
   quien: 'grid min-w-0 flex-1 basis-48 [&_small]:text-xs [&_small]:wrap-anywhere [&_small]:text-muted-foreground',
-  acciones: 'flex flex-wrap gap-1.5',
+  acciones: 'flex flex-wrap gap-2',
 };

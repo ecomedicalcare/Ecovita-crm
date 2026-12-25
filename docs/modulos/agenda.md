@@ -375,8 +375,26 @@ Medida final (`medir.cjs`, perfil modesto) frente a M0:
 | Segunda visita | 1 125 → 65 KB | 33 → 24 KB |
 | Cambio de vista | 917 → 733 ms | 653 → 620 ms |
 
-Para Carlos (cambian lo que ya aprobó o términos de todo el CRM; quedan como estaban hasta que diga): área apilada por
+Propuestas a Carlos (aprobadas el 24-dic, ver «Cierre visual»): área apilada por
 canal y mapa de calor día × hora (GRA-003), barras del reporte sin conexión (GRA-004), dona del resumen anual con la pieza
 del kit (GRA-005), «Cancelar» → «Cerrar» en el pie de los modales (TXT-016), «Admin» → «Personal» en la cita (TXT-025),
 «Facturado» frente a «Cobrado» (TXT-026), «Zafacón» (TXT-027), «Turno» (TXT-028), «Completar» frente a «Marcar hecha»
 (TXT-029) y «hueco» → «horario libre» (TXT-030).
+
+### Cierre visual (Carlos, 24-dic-2026: «Sigue» = «Aplicar todo lo propuesto»)
+- **Gráficas:** el cierre de caja suma «Cobrado por método» (área apilada del kit) y «Cuándo se cobra» (mapa de calor
+  día × hora con 2D · 3D y burbuja), calculados con los cobros marcados del cierre, sin API nueva (GRA-003). Las barras del
+  reporte sin conexión muestran la cifra sobre cada mes, se alcanzan con el teclado y toman los colores del reporte
+  (GRA-004). La dona del resumen anual usa `Grafica` del kit, en un archivo aparte para que Chart.js baje solo en la
+  vista Año (GRA-005).
+- **Términos:** «Personal» en vez de «Admin» o «Personal (Ecognia)»; «Cobrado» lo que entró en caja y «Agendado» el
+  valor de las citas confirmadas o completadas; «Papelera» en vez de «Zafacón»; «Marcar hecha» también en la casilla de
+  la tarea dentro de la Agenda; «Primer horario libre»; «Cerrar» en el pie de los modales de cita, cobro, espera y tarea
+  (no se confunde con «Cancelar la cita»); al salir con cambios, «¿Descartar los cambios?» igual en todo. «Turno» se
+  queda: «turno de caja» es el término de Caja y Ventas en todo el CRM (TXT-028).
+- **Espaciado:** 48 px táctiles en las herramientas de la Agenda y en `Fecha`, `Hora` y `Seleccion` del kit (todo el
+  CRM); secciones del panel lateral con `p-4` (kit); cifras de Tareas `p-4 gap-4`; escala 8/16/24 en la cita, la lista de
+  espera, el panel de filtros, la tarjeta de la cita y la bandeja (ESP-001…020).
+- **Probador de botones (PR #552):** Escape cierra Filtros, la vista Lista sin flechas que movían la fecha, `?vista=` se
+  lee al cargar y el PDF lleva el rango en el nombre. Quedan: «Quitar de la lista» sin confirmar (BTN-004) y `hace()`
+  depende de la hora del navegador (BTN-008, kit).

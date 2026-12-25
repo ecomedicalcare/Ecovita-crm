@@ -66,10 +66,6 @@
 @utility animate-late {
   animation: agLate 1.6s ease-in-out infinite;
 }
-@utility animate-dona {
-  animation: agDona 0.9s cubic-bezier(0.22, 1, 0.36, 1) both;
-  animation-delay: calc(var(--i, 0) * 80ms);
-}
 @keyframes agMesSube {
   from {
     opacity: 0;
@@ -86,10 +82,5 @@
   50% {
     opacity: 0.35;
     transform: scale(0.7);
-  }
-}
-@keyframes agDona {
-  from {
-    stroke-dasharray: 0 400;
   }
 }

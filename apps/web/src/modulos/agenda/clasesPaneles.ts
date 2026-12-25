@@ -24,10 +24,10 @@ export const AVI = {
 };
 
 export const ESP = {
-  form: 'mb-2.5 flex flex-col gap-3 border-b border-border/80 pb-3.5',
+  form: 'mb-4 flex flex-col gap-4 border-b border-border/80 pb-4',
   acciones: 'flex justify-end gap-2',
   lista: 'm-0 flex list-none flex-col p-0',
-  item: 'flex items-center gap-2.5 border-b border-border/80 py-3',
+  item: 'flex items-center gap-2 border-b border-border/80 py-4',
   texto: 'flex min-w-0 flex-1 flex-col gap-0.5 [&_small]:text-xs [&_small]:text-muted-foreground',
   contactado: 'text-xs font-semibold text-info',
   botones: 'flex items-center gap-2',

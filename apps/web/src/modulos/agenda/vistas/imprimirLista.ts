@@ -21,7 +21,7 @@ h1{font-size:16px;margin:0}.s{color:#475569;font-size:10.5px;margin:2px 0 8px}.t
 .tot b{font-size:13px}table{width:100%;border-collapse:collapse}th{text-align:left;font-size:9.5px;text-transform:uppercase;letter-spacing:.04em;color:#475569;border-bottom:1.5px solid #0f172a;padding:4px}
 td{padding:4px;border-bottom:.5px solid #cbd5e1;vertical-align:top}tr.d td{background:#f1f5f9;font-weight:700;padding-top:6px}tr.x td{text-decoration:line-through;text-decoration-thickness:1px;color:#64748b}.n{text-align:right;white-space:nowrap}small{color:#475569}
 </style></head><body><h1>${e(centro)} · Lista de citas</h1><div class="s">${e(titulo)}${filtros.length ? ` · ${e(filtros.join(' · '))}` : ''}</div>
-<div class="tot"><span>Citas: <b>${citas.length}</b></span><span>Total general: <b>${e(dinero(t.general))}</b></span><span>Facturado (cobrado): <b>${e(dinero(t.cobrado))}</b></span></div>
+<div class="tot"><span>Citas: <b>${citas.length}</b></span><span>Total general: <b>${e(dinero(t.general))}</b></span><span>Cobrado: <b>${e(dinero(t.cobrado))}</b></span></div>
 <table><thead><tr><th>Hora</th><th>Paciente</th><th>Estudios</th><th>Médico</th><th>Estado</th><th class="n">Monto</th></tr></thead><tbody>${dias}</tbody></table></body></html>`;
   imprimirDoc(html);
 }

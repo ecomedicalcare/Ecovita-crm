@@ -84,7 +84,7 @@ export function ListaEspera({ abierto, op, onCerrar, agendar }: Props) {
     >
       {form && (
         <section className={ESP.form}>
-          <div className="grid gap-3 sm:grid-cols-2">
+          <div className="grid gap-4 sm:grid-cols-2">
             <Campo etiqueta="Nombre y apellido" obligatorio maxLength={160} autoFocus {...v('nombre')} />
             <Campo etiqueta="Teléfono" type="tel" inputMode="tel" autoComplete="tel" maxLength={30} placeholder="809-000-0000" {...v('telefono')} />
             <Campo etiqueta="Correo" type="email" maxLength={160} placeholder="Opcional" {...v('email')} />
@@ -113,7 +113,7 @@ export function ListaEspera({ abierto, op, onCerrar, agendar }: Props) {
           />
           <Campo etiqueta="Notas" placeholder="Opcional" maxLength={500} {...v('notas')} />
           <div className={ESP.acciones}>
-            <Boton onClick={cancelar}>Cancelar</Boton>
+            <Boton onClick={cancelar}>Cerrar</Boton>
             <Boton variante="primary" icono="check" ocupado={ocupado} onClick={() => void guardar()}>
               Guardar
             </Boton>

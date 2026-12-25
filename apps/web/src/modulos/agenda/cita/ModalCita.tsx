@@ -117,7 +117,7 @@ export function ModalCita({ pedido, op, onCerrar, alGuardar }: Props) {
       if (!r.ok) {
         // ag-1a / A5: agendar de todos modos (sobrecupo, fuera de horario o feriado) solo con el permiso «Agendar sobrecupo»
         if (!op.perm.sobrecupo) {
-          toast('warn', `${r.msg} Elige otro horario o usa «Primer hueco libre».`);
+          toast('warn', `${r.msg} Elige otro horario o usa «Primer horario libre».`);
           setOcupado(false);
           return;
         }
@@ -126,7 +126,7 @@ export function ModalCita({ pedido, op, onCerrar, alGuardar }: Props) {
           icon: 'warning',
           confirmButtonText: 'Agendar de todos modos',
           cancelButtonText: 'Elegir otra hora',
-          html: `${r.msg.replace(/[<>&]/g, '')}<br><small>Puedes buscar el «Primer hueco libre» o agendar igual (por ejemplo, un sobrecupo).</small>`,
+          html: `${r.msg.replace(/[<>&]/g, '')}<br><small>Puedes buscar el «Primer horario libre» o agendar igual (por ejemplo, un sobrecupo).</small>`,
         });
         setOcupado(false);
         if (x.isConfirmed) return void guardar(true);
@@ -161,10 +161,10 @@ export function ModalCita({ pedido, op, onCerrar, alGuardar }: Props) {
     !sucio.current ||
     (
       await confirmar({
-        title: '¿Salir sin guardar?',
+        title: '¿Descartar los cambios?',
         text: 'Hay cambios en la cita que se perderán.',
         icon: 'question',
-        confirmButtonText: 'Salir sin guardar',
+        confirmButtonText: 'Descartar', confirmButtonColor: 'danger',
         cancelButtonText: 'Seguir editando',
       })
     ).isConfirmed;
@@ -196,7 +196,7 @@ export function ModalCita({ pedido, op, onCerrar, alGuardar }: Props) {
             )}
           </span>
           <div className="ml-auto flex flex-wrap items-center gap-2">
-            <Boton onClick={() => void antesDeCerrar().then((ok) => ok && onCerrar())}>Cancelar</Boton>
+            <Boton onClick={() => void antesDeCerrar().then((ok) => ok && onCerrar())}>Cerrar</Boton>
             <Boton
               variante="primary"
               icono="check"

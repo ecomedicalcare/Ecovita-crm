@@ -58,7 +58,6 @@ export const RES = {
 };
 
 export const DONA = {
-  raiz: 'relative mx-auto my-1 w-44 max-w-full [&_svg]:block [&_svg]:w-full [&_svg]:-rotate-90 [&_circle]:fill-none [&_circle]:stroke-12 animable:[&_circle]:animate-dona',
-  base: 'stroke-foreground/7 animate-none!',
+  raiz: 'relative mx-auto my-1 w-44 max-w-full',
   centro: 'absolute inset-0 flex flex-col items-center justify-center [&_b]:text-2xl [&_b]:font-extrabold [&_span]:text-xs [&_span]:text-muted-foreground',
 };

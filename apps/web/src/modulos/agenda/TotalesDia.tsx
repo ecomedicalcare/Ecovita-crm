@@ -3,7 +3,7 @@ import { dinero, vis } from './util';
 import type { ReactNode } from 'react';
 import { cn } from '@/lib/utils';
 
-/** Monto del encabezado (Facturado, Total general). */
+/** Monto del encabezado (Cobrado, Total general). */
 const MONTO =
   'flex flex-col items-end leading-tight max-sm:items-start [&>small]:text-2xs [&>small]:font-extrabold [&>small]:tracking-wider [&>small]:text-muted-foreground [&>small]:uppercase [&>b]:text-base [&>b]:text-foreground [&>b]:tabular-nums';
 
@@ -28,7 +28,7 @@ export function TotalesDia({ citas, desde, hasta, etiqueta = 'del día', general
     <div className={cn("ag-tot ml-auto flex min-w-0 flex-wrap items-center justify-end gap-x-3.5 gap-y-1 max-sm:ml-0 max-sm:basis-full max-sm:justify-between max-sm:border-t max-sm:border-dashed max-sm:border-border max-sm:pt-2 print:hidden", accion && "max-sm:grid max-sm:grid-cols-contenido-accion max-sm:items-center")} aria-label={`Totales ${etiqueta}`}>
       {general && <span className={MONTO} title="Lo que suman las citas filtradas (sin canceladas ni inasistencias)"><small>Total general</small>
         <b>{dinero(dia.filter((c) => !['cancelada', 'no_show'].includes(vis(c))).reduce((t, c) => t + Number(c.costo_final ?? 0), 0))}</b></span>}
-      <span className={MONTO} title="Total facturado de las citas cobradas"><small>Facturado</small><b>{dinero(total)}</b></span>
+      <span className={MONTO} title="Total de las citas cobradas"><small>Cobrado</small><b>{dinero(total)}</b></span>
       <ul className="m-0 flex list-none max-sm:col-span-2 flex-wrap gap-x-3 gap-y-0.5 p-0 text-xs text-muted-foreground [&_b]:text-foreground [&_b]:tabular-nums">{datos.map(([t, n, c]) => (
         <li key={t} className={cn('inline-flex items-center gap-1 whitespace-nowrap', !n && 'text-muted-foreground [&_b]:text-muted-foreground')}><i aria-hidden="true" className={cn('size-1.75 rounded-full', !n && 'opacity-55')} style={{ backgroundColor: c }} /><b>{n}</b> {t}</li>))}</ul>
       {accion && <span className="flex-none max-sm:col-start-2 max-sm:row-start-1">{accion}</span>}

@@ -65,7 +65,7 @@ export function Repetir({ f, dur, recursos, regla, poner }: Props) {
   };
   const num = (v: string, min: number, max: number) => Math.max(min, Math.min(max, Number(v) || min));
   return (
-    <div className="flex flex-col gap-3">
+    <div className="flex flex-col gap-4">
       <Opcional
         etiqueta="Repetir esta cita"
         marcado={!!regla}
@@ -75,7 +75,7 @@ export function Repetir({ f, dur, recursos, regla, poner }: Props) {
         }}
       />
       {regla && (
-        <div className="flex flex-wrap items-end gap-3">
+        <div className="flex flex-wrap items-end gap-4">
           <Campo
             etiqueta="Cada"
             className="w-20"
@@ -134,7 +134,7 @@ export function Repetir({ f, dur, recursos, regla, poner }: Props) {
         </div>
       )}
       {regla && fechas && (
-        <div className="flex flex-wrap gap-1.5" role="list" aria-label="Repeticiones">
+        <div className="flex flex-wrap gap-2" role="list" aria-label="Repeticiones">
           {!fechas.length && <span className="text-xs text-muted-foreground">No hay repeticiones con esa regla.</span>}
           {fechas.map((x) => (
             <span

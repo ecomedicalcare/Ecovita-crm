@@ -73,7 +73,7 @@ export function Filtros({ f, poner, op }: { f: FiltrosAgenda; poner: (c: Partial
       <Buscador clase="@7xl:min-w-56" valor={q} onCambiar={setQ} placeholder={largo ? 'Buscar paciente, teléfono, cédula o estudio…' : 'Buscar paciente…'} etiqueta="Buscar citas por paciente, teléfono, cédula o estudio" />
       <div className="ag-pop relative" ref={caja}>
         <Boton variante={n ? 'soft' : 'ghost'} icono="sliders-horizontal" aria-expanded={abierto} aria-haspopup="dialog" onClick={() => setAbierto(!abierto)}>
-          Filtros{n ? <span className="ml-1.5 inline-grid h-4.5 min-w-4.5 place-items-center rounded-full bg-primary bg-degradado px-1 text-2xs font-bold text-primary-foreground">{n}</span> : null}
+          Filtros{n ? <span className="ml-2 inline-grid h-4 min-w-4 place-items-center rounded-full bg-primary bg-degradado px-1 text-2xs font-bold text-primary-foreground">{n}</span> : null}
         </Boton>
         {abierto && createPortal(
           <div className={cn('ag-pop__panel is-flota', PANEL_FLOTA)} ref={panel} role="dialog" aria-label="Filtros de la agenda">

@@ -66,7 +66,7 @@ export function ModalExportar({ abierto, onCerrar, f, desde, hasta, vista, op }:
     f.estado && `Estado: ${ESTADOS[f.estado] ?? f.estado}`,
     f.buscar && `Buscar: ${f.buscar}`,
     f.medico && `Médico: ${op?.medicos.find((m) => m.id === f.medico)?.nombre ?? f.medico}`,
-    f.origen && `Origen: ${f.origen === 'web' ? 'Web' : 'Admin'}`,
+    f.origen && `Origen: ${f.origen === 'web' ? 'Web' : 'Personal'}`,
     `Desde: ${d}`,
     `Hasta: ${h}`,
   ].filter(Boolean) as string[];

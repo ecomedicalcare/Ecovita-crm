@@ -14,7 +14,7 @@ import { CIRCULO_OK } from './clases';
 export const TABS: [EstadoBandeja, string][] = [['vencidas', 'Vencidas'], ['hoy', 'Hoy'], ['sinhora', 'Sin hora'], ['completadas', 'Hechas']];
 const VACIO: Record<string, string> = { vencidas: 'No hay tareas vencidas.', hoy: 'Nada pendiente para hoy.', sinhora: 'No hay tareas sin hora.', completadas: 'Todavía no hay tareas hechas.' };
 /** Fila de la bandeja: borde izquierdo y fondo suave del color de su categoría; entra escalonada. */
-const FILA = 'color-cat my-1 flex touch-pan-y items-center gap-2 rounded-md border-l-3 border-cat bg-cat/6 px-1.5 py-2 animable:animate-tarea-entra transition hover:-translate-y-px hover:shadow-md';
+const FILA = 'color-cat my-2 flex touch-pan-y items-center gap-2 rounded-md border-l-3 border-cat bg-cat/6 px-2 py-2 animable:animate-tarea-entra transition hover:-translate-y-px hover:shadow-md';
 const CAT: Record<string, string> = { general: 'var(--tr-c-general)', llamada: 'var(--tr-c-llamada)', seguimiento: 'var(--tr-c-seguimiento)', resultados: 'var(--tr-c-resultados)', administrativo: 'var(--tr-c-administrativo)', compras: 'var(--tr-c-compras)' };
 const fecha = (f: string) => new Date(`${f}T00:00:00Z`).toLocaleDateString('es-DO', { timeZone: 'UTC', weekday: 'short', day: 'numeric', month: 'short' });
 const h12 = (h: string) => { const [a = 0, b = 0] = h.split(':').map(Number); return `${a % 12 || 12}:${String(b).padStart(2, '0')} ${a < 12 ? 'a. m.' : 'p. m.'}`; };
@@ -82,7 +82,7 @@ export function Bandeja({ d, tab, setTab, abrir, motor, mover, error, reintentar
           </div>
         ))}
       </div>
-      <div className="flex items-center gap-2 border-t border-border px-4 py-3 text-xs text-muted-foreground"><Icono n="repeat" /> Las que se repiten crean la siguiente al marcarlas hechas.</div>
+      <div className="flex items-center gap-2 border-t border-border p-4 text-xs text-muted-foreground"><Icono n="repeat" /> Las que se repiten crean la siguiente al marcarlas hechas.</div>
     </Tarjeta>
   );
 }

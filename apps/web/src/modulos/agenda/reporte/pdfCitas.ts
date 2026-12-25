@@ -29,7 +29,7 @@ export function celda(c: ColExport, r: Record<string, unknown>): string {
     case 'hora': return f.length > 10 && f.slice(11, 16) !== '00:00' ? h12(f.slice(11, 16)) : '—';
     case 'registro': return r.registro ? `${dmy(String(r.registro))} ${String(r.registro).slice(11, 16)}` : '—';
     case 'estado': return NOM_EST[String(r.estado)] ?? String(r.estado ?? '');
-    case 'origen': return r.origen === 'web' ? 'Web' : 'Admin';
+    case 'origen': return r.origen === 'web' ? 'Web' : 'Personal';
     case 'costo': return r.costo == null ? '—' : `${rd(Number(r.costo))}${r.con_desc ? ' *' : ''}`;
     default: return String(r[c] ?? '').trim() || '—';
   }
