@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import type { AdminEco, PendienteEco } from '@ecovita/shared';
 import { Alternar, Boton, Celda, TarjetasCifra, Tabla, confirmar, toast } from '@/kit';
-import { BarraHerramientas, CeldaAcciones, CeldaPrincipal, Fila, Lista } from '@/kit/Lista';
+import { CeldaAcciones, CeldaPrincipal, Fila, Lista } from '@/kit/Lista';
 import { Insignia } from '@/components/ecognia/Insignias';
 import { Vacio } from '@/components/ecognia/Vacio';
 import { Skeleton } from '@/components/ui/skeleton';
@@ -74,10 +74,8 @@ export function AsistenteEco() {
       <TarjetasCifra etiqueta="Últimos 30 días" className="max-sm:grid max-sm:grid-cols-2 xxs:grid-cols-1" cifras={[
         { icono: 'message-circle-question', etiqueta: 'Preguntas en 30 días', valor: r.preguntas }, { icono: 'circle-check', etiqueta: 'Contestadas', valor: pct(r.contestadas, r.preguntas) },
         { icono: 'smile', etiqueta: 'Dijeron que sirvió', valor: r.sirvio }, { icono: 'circle-x', etiqueta: 'Dijeron que no', valor: r.no_sirvio }]} />
+      <Alternar className="self-start" etiqueta="Qué ver" valor={ver} onCambiar={setVer} opciones={[{ valor: 'pendientes', etiqueta: 'Pendientes' }, { valor: 'frases', etiqueta: 'Enseñadas' }]} />
       <Lista etiqueta="Preguntas de Eco">
-        <BarraHerramientas>
-          <Alternar etiqueta="Qué ver" valor={ver} onCambiar={setVer} opciones={[{ valor: 'pendientes', etiqueta: 'Pendientes' }, { valor: 'frases', etiqueta: 'Enseñadas' }]} />
-        </BarraHerramientas>
         {ver === 'pendientes' ? <Pendientes d={d} onEnsenar={setP} /> : <Ensenadas d={d} />}
       </Lista>
       <p className="m-0 text-xs text-muted-foreground">Eco no usa IA de pago: contesta con la guía de Ecognia. Las preguntas se guardan sin cédulas ni teléfonos y se borran a los 90 días.</p>
