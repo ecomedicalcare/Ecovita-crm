@@ -1,10 +1,12 @@
 import { useEffect, useRef, useState } from 'react';
 import type { FilaHc, ListaHc, MedicoHc } from '@ecovita/shared';
-import { Boton, BotonIcono, Icono, Paginacion, PestanasGoo, Vacio, abrirMenu, fecha, hace, nf, toast } from '@/kit';
+import { Apilado, BarraLista, Boton, BotonIcono, Buscador, Cargando, Celda, CeldaAcciones, CeldaPrincipal, Codigo, Fila as FilaKit, Icono, Lista as ListaKit, Paginacion, PestanasGoo, Tabla, Vacio, abrirMenu, fecha, hace, nf, toast } from '@/kit';
+import { Seleccion } from '@/components/ecognia/Campos';
+import { Insignia } from '@/components/ecognia/Insignias';
 import type { FiltrosHc } from './api';
 import { pdf } from './api';
 import { Avatar, errorDe, nombreDe, sevI, sexoTxt } from './util';
-import '@/kit/estilos/modulos/historia.css';
+import { ROJO_CLARO, VIOLETA } from './colores';
 
 /**
  * Expedientes: pestañas de filtro con su conteo, buscador («/» lo enfoca), médico, orden y la tabla (paciente, alertas,
@@ -54,94 +56,80 @@ export function Lista({ f, poner, d, cargando, error, recargar, medicos, perm, a
     return () => document.removeEventListener('keydown', k);
   }, []);
   const mas = (btn: HTMLElement, r: FilaHc) => abrirMenu(btn, [
-    { ico: 'folder-open', txt: 'Abrir expediente', fn: () => abrir(r) },
     { ico: 'file-text', txt: 'PDF del expediente', fn: () => void pdf(r.pid).catch((e) => toast('error', errorDe(e))) },
     perm.pacientes && { ico: 'user-round', txt: 'Ver en Pacientes', fn: () => irPaciente(r.pid) },
     perm.agendar && { ico: 'calendar-plus', txt: 'Agendar cita', fn: () => agendar(r.pid) },
   ]);
+  const quitar = () => { setQ(''); poner({ q: '', medico: 0, orden: 'reciente' }); };
   return (
-    <>
-      <section className="ck-apilado" id="hcLista">
-        <div className="ck-card ck-filters">
-          <div className="ck-search">
-            <Icono n="search" />
-            <input ref={busca} type="search" className="ck-input" value={q} onChange={(e) => setQ(e.target.value)} placeholder="Paciente, cédula, expediente, teléfono o diagnóstico…" autoComplete="off" aria-label="Buscar" />
-            <span className="ck-kbd">/</span>
-          </div>
-          <div className="ck-filters__more">
-            <select className="ck-select" value={f.medico || ''} onChange={(e) => poner({ medico: Number(e.target.value) || 0 })} aria-label="Médico">
-              <option value="">Todos los médicos</option>
-              {medicos.map((m) => <option key={m.id} value={m.id}>{nombreDe(m)}</option>)}
-            </select>
-            <select className="ck-select" value={f.orden} onChange={(e) => poner({ orden: e.target.value })} aria-label="Ordenar">
-              <option value="reciente">Atendidos recientemente</option><option value="nombre">Apellido A → Z</option>
-              <option value="control">Próximo control primero</option><option value="nuevo">Expedientes nuevos</option>
-            </select>
-            <BotonIcono icono="filter-x" etiqueta="Quitar filtros" onClick={() => { setQ(''); poner({ q: '', medico: 0, orden: 'reciente' }); }} />
-          </div>
-        </div>
-        <div className={`ck-card ck-lista${cargando ? ' is-loading' : ''}`} aria-busy={!d}>
+    <Apilado como="section" id="hcLista" aria-label="Expedientes">
+      <ListaKit etiqueta="Lista de expedientes">
+        <BarraLista>
+          <Buscador refEntrada={busca} valor={q} onCambiar={setQ} tecla="/" etiqueta="Buscar expedientes" placeholder="Paciente, cédula, expediente, teléfono o diagnóstico…" />
+          <Seleccion aria-label="Médico" className="sm:w-56" valor={String(f.medico || '')} onCambiar={(v) => poner({ medico: Number(v) || 0 })}
+            opciones={[{ valor: '', etiqueta: 'Todos los médicos' }, ...medicos.map((m) => ({ valor: String(m.id), etiqueta: nombreDe(m) }))]} />
+          <Seleccion aria-label="Ordenar" className="sm:w-56" valor={f.orden} onCambiar={(v) => poner({ orden: v })} opciones={ORDEN} />
+          <BotonIcono icono="filter-x" etiqueta="Quitar filtros" onClick={quitar} />
+        </BarraLista>
+        <div className={cargando ? 'opacity-60 transition-opacity' : undefined} aria-busy={!d || cargando}>
           {error && !d ? <Vacio icono="triangle-alert" error titulo="No se pudieron cargar los expedientes" detalle={error} extra={<Boton variante="soft" tamano="sm" icono="refresh-cw" onClick={recargar}>Reintentar</Boton>} />
-            : !d ? <div className="eco-esqueleto" aria-busy="true"><i /><i /><i /></div>
+            : !d ? <div className="min-h-svh"><Cargando n={3} /></div>
             : !d.rows.length ? (
               <Vacio icono="folder-search" titulo={f.q ? 'Sin resultados' : 'No hay expedientes en esta vista'}
-                detalle={f.q ? 'Prueba con otro nombre, cédula o diagnóstico.' : f.filtro === 'mios' ? 'Aquí aparecen los pacientes que has atendido o que tienen citas contigo.' : 'Cambia de pestaña o crea una historia nueva.'} />
+                detalle={f.q ? 'Prueba con otro nombre, cédula o diagnóstico.' : f.filtro === 'mios' ? 'Aquí aparecen los pacientes que has atendido o que tienen citas contigo.' : 'Cambia de pestaña o crea una historia nueva.'}
+                extra={f.q || f.medico ? <Boton variante="soft" tamano="sm" icono="filter-x" onClick={quitar}>Limpiar filtros</Boton> : undefined} />
             ) : (
-              <div className="ck-filas-cont"><div className="ck-filas is-sinchk hc-filas" role="table" aria-label="Expedientes">
-                <div className="ck-fila is-cab" role="row">
-                  <span role="columnheader">Paciente</span><span role="columnheader">Alertas</span><span role="columnheader">Última consulta</span>
-                  <span role="columnheader">Próximo control</span><span role="columnheader" className="c-num">Consultas</span><span role="columnheader" className="ck-fila__acts">Acciones</span>
-                </div>
-                {d.rows.map((r, i) => <Fila key={r.hc_id} r={r} i={i} consultar={perm.consultar} abrir={abrir} mas={mas} />)}
-              </div></div>
+              <Tabla etiqueta="Expedientes" cols={COLS} cabeceras={['Paciente', 'Alertas', 'Última consulta', 'Próximo control', { texto: 'Consultas', num: true }]}
+                paginacion={<Paginacion pagina={d.page} paginas={d.pages} total={d.total} desde={d.desde_n} hasta={d.hasta_n} onIr={(p) => poner({ p })} />}>
+                {d.rows.map((r) => <Fila key={r.hc_id} r={r} consultar={perm.consultar} abrir={abrir} mas={mas} />)}
+              </Tabla>
             )}
-          {d && d.total > 0 && <Paginacion pagina={d.page} paginas={d.pages} total={d.total} desde={d.desde_n} hasta={d.hasta_n} onIr={(p) => poner({ p })} />}
         </div>
-      </section>
-    </>
+      </ListaKit>
+    </Apilado>
   );
 }
 
-function Fila({ r, i, consultar, abrir, mas }: { r: FilaHc; i: number; consultar: boolean; abrir: Props['abrir']; mas: (b: HTMLElement, r: FilaHc) => void }) {
+const ORDEN = [{ valor: 'reciente', etiqueta: 'Atendidos recientemente' }, { valor: 'nombre', etiqueta: 'Apellido A → Z' },
+  { valor: 'control', etiqueta: 'Próximo control primero' }, { valor: 'nuevo', etiqueta: 'Expedientes nuevos' }];
+/** Columnas de la tabla en escritorio: paciente, alertas, última consulta, próximo control, consultas y acciones. */
+const COLS = 'minmax(14rem, 1.6fr) minmax(0, 1.1fr) minmax(0, 1.4fr) minmax(8rem, .8fr) 5.5rem 7.4rem';
+
+function Fila({ r, consultar, abrir, mas }: { r: FilaHc; consultar: boolean; abrir: Props['abrir']; mas: (b: HTMLElement, r: FilaHc) => void }) {
   const u = r.ultima;
   const sev = r.alergia_max ? sevI(r.alergia_max) : null;
   const alertas = [
-    sev && <span key="a" className="ck-tag hc-tag-alg" style={{ ['--k' as string]: sev.c }}><Icono n="shield-alert" /> Alergia {sev.l.toLowerCase()}{r.n_alergias > 1 ? ` · ${r.n_alergias}` : ''}</span>,
-    ...r.cronicas.slice(0, 2).map((c) => <span key={c} className="ck-tag ck-tag--viol">{c}</span>),
-    r.cronicas.length > 2 && <span key="m" className="ck-tag">+{r.cronicas.length - 2}</span>,
-    r.n_meds > 0 && <span key="t" className="ck-tag ck-tag--info"><Icono n="pill" /> {r.n_meds}</span>,
+    sev && <Insignia key="a" color={sev.c} icono="shield-alert" className="font-extrabold">Alergia {sev.l.toLowerCase()}{r.n_alergias > 1 ? ` · ${r.n_alergias}` : ''}</Insignia>,
+    ...r.cronicas.slice(0, 2).map((c) => <Insignia key={c} color={VIOLETA}>{c}</Insignia>),
+    r.cronicas.length > 2 && <Insignia key="m">+{r.cronicas.length - 2}</Insignia>,
+    r.n_meds > 0 && <Insignia key="t" tono="info" icono="pill">{r.n_meds}</Insignia>,
   ].filter(Boolean);
   const sub = [r.edad, sexoTxt(r.sexo), r.documento].filter(Boolean).join(' · ');
   return (
-    <div role="row" className="ck-fila is-click" style={{ ['--i' as string]: i, ['--k' as string]: sev ? sev.c : r.control_vencido ? '#ef4444' : 'var(--ck-acc)' }}
-      onClick={(e) => { if (!(e.target as HTMLElement).closest('button')) abrir(r); }}>
-      <div className="ck-fila__main ck-rec"><Avatar p={r} />
-        <div className="ck-rec__t">
-          <span className="ck-rec__name">{nombreDe(r)}</span>
-          <span className="ck-rec__sub"><span className="ck-code">{r.expediente}</span> {sub}{r.tipo_sangre && <> · <span className="hc-blood"><Icono n="droplet" />{r.tipo_sangre}</span></>}</span>
-        </div>
-      </div>
-      <div><span className="ck-fila__lbl">Alertas</span><div className="hc-tagwrap">{alertas.length ? alertas : <span className="ck-muted">—</span>}</div></div>
-      <div><span className="ck-fila__lbl">Última consulta</span>
+    <FilaKit color={sev ? sev.c : r.control_vencido ? ROJO_CLARO : 'var(--ck-acc)'} onAbrir={() => abrir(r)}>
+      <CeldaPrincipal inicio={<Avatar p={r} />} nombre={nombreDe(r)} onAbrir={() => abrir(r)}
+        detalle={<><Codigo>{r.expediente}</Codigo> {sub}{r.tipo_sangre && <> · <span className="inline-flex items-center gap-0.5 font-extrabold text-destructive-texto"><Icono n="droplet" />{r.tipo_sangre}</span></>}</>} />
+      <Celda etiqueta="Alertas"><div className="flex max-w-64 flex-wrap gap-1">{alertas.length ? alertas : <span className="text-muted-foreground">—</span>}</div></Celda>
+      <Celda etiqueta="Última consulta">
         {u ? (
-          <div className="ck-when">
-            <b className="hc-dxline">{u.dx || (u.estado === 'borrador' ? 'Consulta en curso' : 'Sin diagnóstico')}{u.cie10 && <> <span className="ck-code">{u.cie10}</span></>}</b>
-            <small>{fecha(u.fecha)} · {hace(u.fecha)}{u.medico ? ` · ${u.medico}` : ''}</small>
-            {r.n_borradores > 0 && <small><span className="ck-tag ck-tag--warn"><Icono n="file-pen-line" /> Borrador</span></small>}
+          <div className="flex min-w-0 flex-col gap-0.5">
+            <b className="max-w-80 text-sm leading-snug">{u.dx || (u.estado === 'borrador' ? 'Consulta en curso' : 'Sin diagnóstico')}{u.cie10 && <> <Codigo>{u.cie10}</Codigo></>}</b>
+            <small className="text-xs text-muted-foreground">{fecha(u.fecha)} · {hace(u.fecha)}{u.medico ? ` · ${u.medico}` : ''}</small>
+            {r.n_borradores > 0 && <span><Insignia tono="aviso" icono="file-pen-line">Borrador</Insignia></span>}
           </div>
-        ) : <span className="ck-muted">Sin consultas</span>}
-      </div>
-      <div><span className="ck-fila__lbl">Próximo control</span>
+        ) : <span className="text-muted-foreground">Sin consultas</span>}
+      </Celda>
+      <Celda etiqueta="Próximo control">
         {r.proximo_control ? (
-          <div className="ck-when"><b>{fecha(r.proximo_control)}</b><small><span className={`ck-tag ck-tag--${r.control_vencido ? 'danger' : 'info'}`}>{r.control_vencido ? 'Vencido' : hace(r.proximo_control)}</span></small></div>
-        ) : <span className="ck-muted">—</span>}
-      </div>
-      <div className="c-num"><span className="ck-fila__lbl">Consultas</span><b className="hc-ncons">{nf(r.n_consultas)}</b></div>
-      <div className="ck-fila__acts">
-          {consultar && <BotonIcono icono="stethoscope" tono="ok" etiqueta="Nueva consulta" onClick={() => abrir(r, { nueva: true })} />}
-          <BotonIcono icono="folder-open" etiqueta="Abrir expediente" onClick={() => abrir(r)} />
-          <BotonIcono icono="ellipsis-vertical" etiqueta="Más opciones" onClick={(e) => mas(e.currentTarget, r)} />
-      </div>
-    </div>
+          <div className="flex flex-col gap-0.5"><b>{fecha(r.proximo_control)}</b><span><Insignia tono={r.control_vencido ? 'peligro' : 'info'}>{r.control_vencido ? 'Vencido' : hace(r.proximo_control)}</Insignia></span></div>
+        ) : <span className="text-muted-foreground">—</span>}
+      </Celda>
+      <Celda etiqueta="Consultas" num><b className="text-base tabular-nums">{nf(r.n_consultas)}</b></Celda>
+      <CeldaAcciones>
+        {consultar && <BotonIcono icono="stethoscope" tono="ok" etiqueta="Nueva consulta" onClick={() => abrir(r, { nueva: true })} />}
+        <BotonIcono icono="folder-open" etiqueta="Abrir expediente" onClick={() => abrir(r)} />
+        <BotonIcono icono="ellipsis-vertical" etiqueta="Más opciones" onClick={(e) => mas(e.currentTarget, r)} />
+      </CeldaAcciones>
+    </FilaKit>
   );
 }

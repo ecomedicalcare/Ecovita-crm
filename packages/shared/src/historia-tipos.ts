@@ -60,6 +60,8 @@ export interface DetalleConsultaHistoria {
   consulta: ConsultaHistoria; anterior: ConsultaHistoria | null; tratamientos: (MedConsulta & { id: number })[];
   adendas: { id: number; texto: string; autor_nombre: string | null; created_at: string }[];
   cita: { id: number; fecha: string; estado: string; estudio: string | null } | null;
+  /** Marca del último guardado: se devuelve al guardar para no pisar lo que otra pestaña guardó después. */
+  version: string;
 }
 export interface OpcionesHc {
   medico: { id: number; nombre: string } | null; medicos: MedicoHc[]; sangre: string[]; formatoExpediente: string;

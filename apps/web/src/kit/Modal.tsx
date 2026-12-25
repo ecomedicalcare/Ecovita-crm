@@ -127,6 +127,10 @@ export function Modal({
               const campo = hoja.current?.querySelector<HTMLElement>('[autofocus], [data-autofocus]');
               (campo ?? hoja.current)?.focus({ preventScroll: true });
             }}
+            // Escape con la lista de un buscador abierta (CIE-10, Vademécum, paciente) solo cierra la lista, no la ventana
+            onEscapeKeyDown={(e) => {
+              if (hoja.current?.querySelector('.ck-ac:not([hidden])')) e.preventDefault();
+            }}
             onCloseAutoFocus={(e) => {
               e.preventDefault();
               const p = previo.current;
