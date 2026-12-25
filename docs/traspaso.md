@@ -214,6 +214,12 @@ tokens releídos) gasta mucho más que el trabajo nuevo. Reglas:
 > buscador y guía de Agenda, Pacientes y Ventas, y panel en Configuraciones › Inteligencia › Asistente IA. Migración **153**.
 > No se fusiona hasta que Carlos vea las capturas. Plan `docs/plan-eco-gratis.md`, ficha `docs/modulos/eco.md`.
 
+> **Parte B · Contabilidad, Tesorería, Compras y Gasto Express M0–M7 (25-dic).** Cero CSS viejo en los cuatro módulos (7
+> hojas borradas; CSS viejo 9 984 → 9 611; `estilos/tokens-finanzas.css`, `tesoreria/clases.ts`, `contabilidad/clases.ts`),
+> piezas del kit, gráfica mes a mes 2D · 3D, pestañas y modales de Contabilidad perezosos, espaciado revisado. Arreglado:
+> Mayor y Catálogos daban 404 y cambiar de reporte tumbaba la pantalla. Detalle en `docs/modulos/finanzas.md` §«Parte B ·
+> Contabilidad…». Sigue el módulo 8 del plan (Inventario e Ítems).
+
 > **Parte B · Ventas, POS y Caja M0–M7 (25-dic).** Cero CSS viejo en `modulos/ventas` y `modulos/pos` (5 hojas borradas;
 > `estilos/tokens-ventas.css` y `tokens-pos.css`), piezas del kit, axe limpio, sin saltos de 280 a 1440 px, editor, vista
 > y modales perezosos, espaciado revisado. Detalle en `docs/modulos/finanzas.md` §«Parte B · Ventas, POS y Caja».
@@ -1152,9 +1158,8 @@ abiertos, y continúa donde quedó». Con eso basta: la rama y el PR guardan el 
 
 ### En curso
 - **Parte B · Contabilidad, Tesorería, Compras y Gasto Express (25-dic, hilo «Pasar Contabilidad y Compras por las 8
-  fases»):** rama `claude/project-thread-uk9yv4`. M0 a M7 de `modulos/contabilidad`, `tesoreria`, `compras` y
-  `gastoexpress` (módulo 7 del plan). No toca la API ni la lógica contable; coordina en `index.css` y
-  `estilos/modulos-propios.css`. PR con fusión automática.
+  fases»):** rama `claude/project-thread-uk9yv4`. M0 a M7 terminados; PR con fusión automática. Solo toca la API en una
+  línea (GET mayor y catalogo de Contabilidad, que estaban comentados).
 - **Eco, eco-1 (25-dic, hilo «Estructurar asistente de IA Eco Jarvis»):** rama `claude/project-thread-ecibxi`, migración 153.
   PR #582, aprobada por Carlos con capturas. Sigue eco-2 (finanzas y e-CF). Plan `docs/plan-eco-gratis.md`.
 - **Parte B · Ventas, POS y Caja (25-dic, hilo «Pasar Ventas, POS y Caja por las 8 fases»):** rama

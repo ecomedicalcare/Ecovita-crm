@@ -25,7 +25,8 @@ export function Reportes() {
   const r = (REPORTES_CTB.some(([k]) => k === sp.get('r')) ? sp.get('r') : 'resultados') as ReporteCtb, [d0, h0] = ar.rangoRapido('mes');
   const f = { desde: sp.get('desde') ?? d0, hasta: sp.get('hasta') ?? h0, comparar: r === 'balance' ? sp.get('comparar') ?? '' : '' };
   if (r === 'balance') f.desde = '';
-  const k = ar.claveRep(r, f), { datos: d, error } = useConsulta(k, () => ar.reporte<unknown>(k), { mantener: true });
+  // Sin «mantener»: cada reporte tiene otra forma y la vista nueva no puede pintar los datos del anterior (BTN-001)
+  const k = ar.claveRep(r, f), { datos: d, error } = useConsulta(k, () => ar.reporte<unknown>(k));
   const [oc, setOc] = useState(false);
   useEffect(() => { document.querySelector('[data-reportes] [aria-checked="true"]')?.scrollIntoView({ inline: 'center', block: 'nearest' }); }, [r]);
   const poner = (c: Record<string, string | null>) => { const n = new URLSearchParams(sp); n.set('tab', 'reportes'); for (const [a, v] of Object.entries(c)) { if (v) n.set(a, v); else n.delete(a); } setSp(n, { replace: true }); };

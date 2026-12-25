@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import type { AlertaCtb } from '@ecovita/shared';
-import { Boton, BotonEnlace, BotonIcono, Icono, Tarjeta, toast } from '@/kit';
+import { Boton, BotonEnlace, BotonIcono, Icono, Tarjeta, confirmar, toast } from '@/kit';
 import { useAuth } from '@/auth/AuthContext';
 import { useConsulta } from '@/lib/consulta';
 import { cn } from '@/lib/utils';
@@ -36,7 +36,7 @@ export function Alertas() {
         <span className="min-w-0 flex-1">{a.mensaje}</span>
         <span className={ACCIONES}>
           {a.accion === 'contabilizar' && puede('puede_crear_contabilidad') && <Boton variante="primary" tamano="sm" icono="book-check" ocupado={ocupado === a.clave}
-            onClick={() => void hacer(a.clave, api.contabilizarVentas)}>Contabilizar</Boton>}
+            onClick={() => void (async () => { if ((await confirmar({ title: '¿Contabilizar las facturas pendientes?', text: a.mensaje, icon: 'question', confirmButtonText: 'Contabilizar' })).isConfirmed) await hacer(a.clave, api.contabilizarVentas); })()}>Contabilizar</Boton>}
           <BotonEnlace variante="ghost" tamano="sm" href={a.ruta}>Ver <Icono n="arrow-right" /></BotonEnlace>
           {!a.descartada && <BotonIcono icono="check" etiqueta="Descartar" disabled={!!ocupado} onClick={() => void hacer(`d:${a.clave}`, () => api.descartarAlerta(a.clave))} />}
         </span>

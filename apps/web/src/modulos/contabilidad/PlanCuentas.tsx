@@ -36,6 +36,7 @@ export function PlanCuentas() {
   const base = async () => { try { toast('ok', (await api.catalogoBase()).mensaje); await recargar(); } catch (e) { toast('error', (e as Error).message); } };
   const accion = async (c: CuentaCtb, a: string) => {
     if (a === 'eliminar' && !(await confirmar({ title: `¿Eliminar la cuenta ${c.codigo}?`, text: c.nombre, icon: 'warning', confirmButtonText: 'Eliminar' })).isConfirmed) return;
+    if (a === 'desactivar' && !(await confirmar({ title: `¿Desactivar la cuenta ${c.codigo}?`, text: `${c.nombre}: no se podrá usar en asientos nuevos. La puedes volver a activar.`, icon: 'question', confirmButtonText: 'Desactivar' })).isConfirmed) return;
     try { toast('ok', (await api.accionCuenta(c.id, a)).mensaje); await recargar(); } catch (e) { toast('error', (e as Error).message); }
   };
   if (error && !d) return <Vacio caso="error" titulo="No se pudo cargar el plan de cuentas" detalle={String(error)} onReintentar={recargar} />;
