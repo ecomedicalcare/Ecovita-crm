@@ -4,6 +4,9 @@
 > en GitHub). Empieza el 13-dic-2026; lo anterior está en `docs/traspaso.md` §6 y en el historial de git.
 
 ## 25-dic-2026
+- Cambio: las ventanas de Receta, Órdenes y Certificado usan el diseño del resto de Ecognia (twm-docmed-emitir). Preguntan
+  antes de perder lo escrito, marcan en rojo lo que falta y revisan los signos fuera de rango.
+- Arreglo en Certificados: un certificado de viaje «No apto» ya no se puede emitir con el texto que dice «apto para viajar».
 - Nuevo: panel de Recepción con cinco tarjetas: llegadas y sala, por cobrar antes de atender, confirmar las citas de mañana,
   riesgo de no venir y tareas (con-7). Se marca la llegada y se confirma sin salir de Inicio. Sin migración.
 - Arreglo en la Agenda: marcar la llegada solo vale para las citas de hoy.

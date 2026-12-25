@@ -232,3 +232,11 @@ Permisos: `puede_ver/crear/editar/anular/eliminar_certificados`. Acento del mód
 - [x] Dos tipos nuevos (migración 150) que nacen de una consulta del Consultorio: comparten número, firma, QR, validación,
       anulación, correo y listado con los demás. No llevan vigencia ni cobro.
 - [x] Sus textos se editan en Plantillas, con los datos del reposo o de la hora de entrada y salida.
+
+## twm-docmed-emitir · La ventana con el kit (25-dic-2026)
+- [x] Mismas funciones y orden de antes, en secciones del kit: dos columnas donde cabe, idioma con bandera, opciones con
+      interruptores, país de destino con bandera y miniatura de la apostilla (decisiones de Carlos de nov-2026).
+- [x] Pregunta antes de cerrar con cambios y antes de reemplazar el texto escrito (al cambiar el tipo, el reposo o Restaurar).
+- [x] Marca en rojo lo que falta o no vale: paciente, médico, co-firmante, vigencia propia (1 a 3650) y signos fuera de rango
+      (la API los recortaba sin avisar).
+- [x] Viaje «No apto»: no se emite con la plantilla que dice «apto para viajar»; hay que escribir por qué.

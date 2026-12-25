@@ -159,17 +159,17 @@ Es una revisión estática del código: señala dónde mirar; la revisión final
 ### certificados — 92%
 
 - ✓ **Pestañas**: 3 PestanasGoo
-- ✓ **Botones**: 62 del kit · 20 <button> propios
+- ✓ **Botones**: 63 del kit · 15 <button> propios
 - ✓ **Listas**: 3 listas del kit
 - ✓ **Paginación**: 1 Paginacion
-- ✓ **Modales**: 86 usos
+- ✓ **Modales**: 88 usos
 - ⚠ **Apilado**: sin ck-apilado: certificados/detalle/PaginaDetalle.tsx
 - ✓ **Scroll**: 1 hoja(s) con scroll cuidado
-- ✓ **Colores**: 17 usos del acento · 68 colores fijos en TSX
-- ✓ **Responsive**: 3 @container · 36 @media
-- ✓ **Estados**: 19
-- ✓ **Íconos**: 100 Icono · 3 <svg> propios
-- ✓ **Oscuro**: 167 variables del kit · 52 reglas de oscuro
+- ✓ **Colores**: 16 usos del acento · 63 colores fijos en TSX
+- ✓ **Responsive**: 2 @container · 28 @media
+- ✓ **Estados**: 18
+- ✓ **Íconos**: 70 Icono · 3 <svg> propios
+- ✓ **Oscuro**: 136 variables del kit · 16 reglas de oscuro
 - ✓ **Gráficas 3D**: 1 con 2D · 3D
 
 ### compras — 100%
@@ -255,17 +255,17 @@ Es una revisión estática del código: señala dónde mirar; la revisión final
 ### docmed — 82%
 
 - ⚠ **Pestañas**: también hay pestañas propias: docmed/visor/ModalVisor.tsx
-- ✓ **Botones**: 36 del kit · 18 <button> propios
+- ✓ **Botones**: 37 del kit · 13 <button> propios
 - — **Listas**
 - ✓ **Paginación**: 1 Paginacion
-- ✓ **Modales**: 53 usos
+- ✓ **Modales**: 51 usos
 - ✓ **Apilado**: 1 página(s)
-- ✓ **Scroll**: 3 hoja(s) con scroll cuidado
-- ✓ **Colores**: 31 usos del acento · 31 colores fijos en TSX
-- ✓ **Responsive**: 2 @container · 15 @media
-- ✓ **Estados**: 8
-- ✓ **Íconos**: 38 Icono · 2 <svg> propios
-- ⚠ **Oscuro**: 57 colores fijos y sin reglas de oscuro
+- ✓ **Scroll**: 2 hoja(s) con scroll cuidado
+- ✓ **Colores**: 26 usos del acento · 27 colores fijos en TSX
+- ✓ **Responsive**: 2 @container · 10 @media
+- ✓ **Estados**: 9
+- ✓ **Íconos**: 30 Icono · 2 <svg> propios
+- ⚠ **Oscuro**: 48 colores fijos y sin reglas de oscuro
 - — **Gráficas 3D**
 
 ### empresas — 100%
