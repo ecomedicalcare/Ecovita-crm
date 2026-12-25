@@ -1,13 +1,14 @@
+import { CajaBusqueda } from '@/kit';
 import { lazy, Suspense, useState } from 'react';
 import { NACIONALIDADES, type LecturaDoc } from '@ecovita/shared';
 import { Autocompletar, Boton, BotonIcono, Icono, useAngosto } from '@/kit';
-import { Lista, Texto } from '@/components/ecognia/Campos';
-import { CampoFecha } from '@/components/ecognia/CamposTiempo';
+import { Seleccion, Campo } from '@/components/ecognia/Campos';
+import { Fecha } from '@/components/ecognia/CamposTiempo';
 import { NotaCampo, SeccionPanel } from '@/components/ecognia/Bloques';
 import { pacientes, type PacienteCita } from '../api';
 import { AvisoDup } from './AvisoDup';
-import type { FormCita, Poner } from './estado';
-import '@/kit/estilos/modulos/historia.css';
+import { cedulaValida } from '@ecovita/shared';
+import type { ErrorCampo, FormCita, Poner } from './estado';
 
 // ag-1b: el lector de Pacientes (cámara + OCR) solo se descarga al abrirlo
 const ModalLector = lazy(() => import('../../pacientes/lector/ModalLector').then((m) => ({ default: m.ModalLector })));
@@ -18,10 +19,10 @@ const ModalLector = lazy(() => import('../../pacientes/lector/ModalLector').then
  */
 const pintarPac = (p: PacienteCita) => (
   <>
-    <span className="hc-av" data-sexo={p.sexo ?? ''}>
+    <span className="avatar-pac" data-sexo={p.sexo ?? ''}>
       {`${p.nombre[0] ?? ''}${p.apellido[0] ?? ''}`.toUpperCase()}
     </span>
-    <div className="ck-ac__t">
+    <div className="min-w-0 flex-1">
       <b>
         {p.nombre} {p.apellido}
       </b>
@@ -33,15 +34,7 @@ const pintarPac = (p: PacienteCita) => (
   </>
 );
 
-/** ag-1b: cédula con su dígito verificador (como agCedulaValida del PHP) o pasaporte; y la edad por la fecha de nacimiento. */
-function cedulaValida(d: string) {
-  let suma = 0;
-  for (let k = 0; k < 10; k++) {
-    const m = Number(d[k]) * (k % 2 === 0 ? 1 : 2);
-    suma += m > 9 ? m - 9 : m;
-  }
-  return (10 - (suma % 10)) % 10 === Number(d[10]);
-}
+/** ag-1b: cédula con su dígito verificador (cedulaValida de shared, la misma regla de la API) o pasaporte; y la edad. */
 function ChipDoc({ v }: { v: string }) {
   const d = v.replace(/[\s.-]/g, '');
   if (!d) return null;
@@ -67,16 +60,18 @@ const SEXOS = [
   { valor: 'M', etiqueta: 'Masculino' },
   { valor: 'Otro', etiqueta: 'Otro' },
 ];
-type Campo = 'nombre' | 'apellido' | 'telefono' | 'email' | 'cedula_pasaporte' | 'direccion' | 'nacionalidad';
+type CampoPac = 'nombre' | 'apellido' | 'telefono' | 'email' | 'cedula_pasaporte' | 'direccion' | 'nacionalidad';
 
 export function Paciente({
   f,
   poner,
   elegir,
+  para,
 }: {
   f: FormCita;
   poner: Poner;
   elegir: (p: PacienteCita | null) => void;
+  para?: ErrorCampo;
 }) {
   const [lector, setLector] = useState(false);
   const [mas, setMas] = useState(false);
@@ -95,7 +90,18 @@ export function Paciente({
     poner('cedula_pasaporte', `${d.slice(0, 3)}-${d.slice(3, 10)}-${d.slice(10)}`);
     if (!f.nacionalidad) poner('nacionalidad', 'Dominicana');
   };
-  const v = (k: Campo) => ({ value: f[k], onChange: (e: { target: { value: string } }) => poner(k, e.target.value) });
+  const v = (k: CampoPac) => {
+    const e = para?.(k);
+    return {
+      value: f[k],
+      onChange: (x: { target: { value: string } }) => {
+        poner(k, x.target.value);
+        e?.onCambio();
+      },
+      error: e?.error,
+      onBlur: e?.onSalir,
+    };
+  };
   const años = edad(f.fecha_nacimiento);
   return (
     <SeccionPanel
@@ -110,7 +116,7 @@ export function Paciente({
       }
     >
       {f.paciente_id ? (
-        <div className="flex min-w-0 items-center gap-3 rounded-xl border border-border bg-muted/50 px-3 py-2">
+        <div className="flex min-w-0 items-center gap-3 rounded-lg border border-border bg-muted/50 px-3 py-2">
           <span className="grid size-9 flex-none place-items-center rounded-full bg-card text-sm font-semibold text-foreground shadow-xs">
             {`${f.nombre[0] ?? ''}${f.apellido[0] ?? ''}`.toUpperCase()}
           </span>
@@ -125,8 +131,7 @@ export function Paciente({
           <BotonIcono icono="x" etiqueta="Quitar el paciente vinculado" onClick={() => elegir(null)} />
         </div>
       ) : (
-        <div className="ck-search hc-acwrap">
-          <Icono n="search" />
+        <CajaBusqueda>
           <Autocompletar<PacienteCita>
             type="search"
             placeholder={angosto ? 'Buscar paciente…' : 'Buscar paciente por nombre, cédula, código o teléfono…'}
@@ -136,10 +141,10 @@ export function Paciente({
             elegir={elegir}
             vacio={() => 'No está registrado: escribe sus datos abajo (su ficha se crea al cobrar la cita).'}
           />
-        </div>
+        </CajaBusqueda>
       )}
-      <div className="grid gap-3 sm:grid-cols-2 md:grid-cols-3">
-        <Texto
+      <div className="grid gap-4 sm:grid-cols-2 md:grid-cols-3">
+        <Campo
           etiqueta="Nombre"
           obligatorio
           maxLength={100}
@@ -147,7 +152,7 @@ export function Paciente({
           autoComplete="off"
           {...v('nombre')}
         />
-        <Texto
+        <Campo
           etiqueta="Apellido"
           obligatorio
           maxLength={150}
@@ -155,20 +160,30 @@ export function Paciente({
           autoComplete="off"
           {...v('apellido')}
         />
-        <Texto
+        <Campo
           etiqueta="Teléfono"
           obligatorio
           maxLength={20}
+          type="tel"
           inputMode="tel"
+          autoComplete="tel"
           placeholder="809-000-0000"
           {...v('telefono')}
         />
         <div className="flex min-w-0 flex-col gap-1.5">
-          <Texto etiqueta="Cédula o pasaporte" maxLength={20} onBlur={alSalirDoc} {...v('cedula_pasaporte')} />
-          <ChipDoc v={f.cedula_pasaporte} />
+          <Campo
+            etiqueta="Cédula o pasaporte"
+            maxLength={20}
+            {...v('cedula_pasaporte')}
+            onBlur={() => {
+              alSalirDoc();
+              para?.('cedula_pasaporte').onSalir();
+            }}
+          />
+          {!para?.('cedula_pasaporte').error && <ChipDoc v={f.cedula_pasaporte} />}
         </div>
-        <Texto etiqueta="Correo" type="email" maxLength={160} placeholder="Opcional" {...v('email')} />
-        <CampoFecha
+        <Campo etiqueta="Correo" type="email" maxLength={160} placeholder="Opcional" {...v('email')} />
+        <Fecha
           etiqueta={<>Nacimiento {años && <span className="font-medium text-muted-foreground">· {años}</span>}</>}
           nacimiento
           placeholder="Opcional"
@@ -187,15 +202,15 @@ export function Paciente({
         {mas ? 'Menos datos' : 'Sexo, nacionalidad y dirección'}
       </button>
       {mas && (
-        <div className="grid gap-3 sm:grid-cols-2 md:grid-cols-3">
-          <Lista
+        <div className="grid gap-4 sm:grid-cols-2 md:grid-cols-3">
+          <Seleccion
             etiqueta="Sexo"
             opciones={SEXOS}
             valor={f.sexo || 'nd'}
             onCambiar={(x) => poner('sexo', x === 'nd' ? '' : x)}
           />
-          <Texto etiqueta="Nacionalidad" maxLength={60} list="agC-nacs" {...v('nacionalidad')} />
-          <Texto etiqueta="Dirección" maxLength={255} {...v('direccion')} />
+          <Campo etiqueta="Nacionalidad" maxLength={60} list="agC-nacs" {...v('nacionalidad')} />
+          <Campo etiqueta="Dirección" maxLength={255} {...v('direccion')} />
           <datalist id="agC-nacs">
             {NACIONALIDADES.map((n) => (
               <option key={n} value={n} />

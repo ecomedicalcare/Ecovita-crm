@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import type { FilaUsuario, NuevoUsuario } from '@ecovita/shared';
 import { ROLES_INFO } from '@ecovita/shared';
-import { Boton, BotonIcono, Entrada, Icono, Modal, toast } from '@/kit';
+import { Boton, BotonIcono, Campo, Icono, Modal, toast } from '@/kit';
 import { CampoPassword } from '../perfil/seguridad/CampoPassword';
 import * as api from './api';
 
@@ -114,24 +114,24 @@ export function ModalUsuario({ abierto, editando, requisitos, onCerrar, onListo 
         <div className="ck-grid ck-grid--2">
           <label className="ck-field ck-span-2">
             <span className="ck-label">Nombre completo <span className="req">*</span></span>
-            <Entrada id="guUNombre" value={f.nombre} maxLength={120} placeholder="Ej.: Dra. Ana María Pérez" onChange={(x) => setF({ ...f, nombre: x.target.value })}
+            <Campo id="guUNombre" value={f.nombre} maxLength={120} placeholder="Ej.: Dra. Ana María Pérez" onChange={(x) => setF({ ...f, nombre: x.target.value })}
               onBlur={() => { if (!e && !f.username) { const s = sugerir(f.nombre); if (s) { setF((x) => ({ ...x, username: s })); void revisar('username', s); } } }} />
           </label>
           <label className="ck-field">
             <span className="ck-label">Usuario <span className="req">*</span></span>
-            <Entrada value={f.username} maxLength={40} readOnly={!!e} placeholder="aperez" autoCapitalize="none" spellCheck={false} className={`ck-input${disp.username ? ` is-${disp.username}` : ''}`}
+            <Campo value={f.username} maxLength={40} readOnly={!!e} placeholder="aperez" autoCapitalize="none" spellCheck={false} claseEntrada={`ck-input${disp.username ? ` is-${disp.username}` : ''}`}
               onChange={(x) => setF({ ...f, username: x.target.value })} onBlur={() => !e && void revisar('username', f.username)} />
             {hint('username', 'Letras, números, punto o guion bajo. Mínimo 3.')}
           </label>
           <label className="ck-field">
             <span className="ck-label">Correo <span className="req">*</span></span>
-            <Entrada type="email" value={f.email} maxLength={190} placeholder="nombre@ejemplo.com" autoCapitalize="none" spellCheck={false} className={`ck-input${disp.email ? ` is-${disp.email}` : ''}`}
+            <Campo type="email" value={f.email} maxLength={190} placeholder="nombre@ejemplo.com" autoCapitalize="none" spellCheck={false} claseEntrada={`ck-input${disp.email ? ` is-${disp.email}` : ''}`}
               onChange={(x) => setF({ ...f, email: x.target.value })} onBlur={() => void revisar('email', f.email)} />
             {hint('email', 'Ahí llegan la invitación y los avisos de seguridad.')}
           </label>
           <label className="ck-field">
             <span className="ck-label">Teléfono</span>
-            <Entrada type="tel" value={f.telefono} maxLength={20} placeholder="Opcional" onChange={(x) => setF({ ...f, telefono: x.target.value })} />
+            <Campo type="tel" value={f.telefono} maxLength={20} placeholder="Opcional" onChange={(x) => setF({ ...f, telefono: x.target.value })} />
           </label>
         </div>
       </fieldset>

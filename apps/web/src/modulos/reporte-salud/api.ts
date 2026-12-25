@@ -1,3 +1,4 @@
+import { rutaValidar } from '@ecovita/shared';
 import type { AnteriorRs, ComparaRs, DatosRs, FilaRs, FiltrosRs, PrioritarioRs, PuntoTendRs, UmbralesRs } from '@ecovita/shared';
 import { api } from '@/lib/api';
 
@@ -37,7 +38,7 @@ export const emitidos = (k: string) => api<EmitidoRs[]>(k);
 const post = <T>(accion: string, cuerpo: unknown) => api<T>(`${B}${accion}`, { method: 'POST', body: JSON.stringify(cuerpo) });
 export const emitir = (filtros: FiltrosRs, medico_id: number, recomendaciones: string[]) => post<{ id: number; codigo: string; mensaje: string }>('emitir', { filtros, medico_id, recomendaciones });
 export const anular = (id: number, motivo: string) => post<{ mensaje: string }>('anular', { id, motivo });
-export const urlValidarRs = (t: string) => `${location.origin}/validar/reporte-salud?token=${t}`;
+export const urlValidarRs = (t: string) => `${location.origin}${rutaValidar('reporte-salud', t)}`;
 
 /** Rutas de Ecognia que abre el reporte. */
 export const rutas = { evaluacion: (id: number) => `/evaluacion_medica/${id}`, empresa: (id: number) => `/empresas/${id}`, empresas: '/empresas' };

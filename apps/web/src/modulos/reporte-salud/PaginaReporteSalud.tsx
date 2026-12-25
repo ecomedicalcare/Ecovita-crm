@@ -1,7 +1,7 @@
 import { useMemo, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import { FILTROS_RS0, type FiltrosRs } from '@ecovita/shared';
-import { Alternar, Boton, BotonIcono, Icono, Vacio, abrirMenu, nf, toast } from '@/kit';
+import { abrirMenu, AccionesCabecera, Alternar, Boton, BotonIcono, Icono, nf, toast, Vacio } from '@/kit';
 import { EmitidosRs } from './Emitidos';
 import { excelRs } from './excel';
 import { ModalEmitir } from './ModalEmitir';
@@ -72,16 +72,16 @@ export default function PaginaReporteSalud() {
       <header className="ck-header">
         <div><h1 className="ck-title"><span className="ck-title__ico"><Icono n="chart-column" /></span> Reporte de salud</h1>
           <p className="ck-sub">Estadísticas de las evaluaciones médicas ya firmadas{emp ? <> — <b>{emp.nombre}</b></> : ''}. Cada persona cuenta una vez, con su última evaluación.</p></div>
-        <div className="ck-actions">
+        <AccionesCabecera celular={[
+          op.perm.empresas && { ico: 'building-2', txt: emp ? 'Ficha de la empresa' : 'Empresas', href: emp ? api.rutas.empresa(emp.id) : api.rutas.empresas },
+          op.perm.pdf && puedeSalir && { ico: 'download', txt: 'Descargar PDF', fn: () => void pdf() }]} mas={[
+          op.perm.pdf && { ico: 'file-spreadsheet', txt: 'Exportar el listado a Excel', fn: () => void excel() },
+          op.perm.comparar && f.modo === 'interno' && { ico: 'git-compare-arrows', txt: 'Comparar empresas', fn: () => setComparar(true) },
+          op.perm.umbrales && { ico: 'sliders-horizontal', txt: 'Umbrales y pesos del reporte', fn: () => setUmbrales(true) }]}>
           {op.perm.empresas && <Link className="ck-btn ck-btn--ghost" to={emp ? api.rutas.empresa(emp.id) : api.rutas.empresas}><Icono n="building-2" /> {emp ? 'Ficha de la empresa' : 'Empresas'}</Link>}
           {op.perm.pdf && <Boton icono="download" ocupado={bajando} disabled={!puedeSalir} title="El PDF de trabajo, sin firma ni código" onClick={() => void pdf()}>Descargar PDF</Boton>}
           {op.perm.pdf && <Boton variante="primary" icono="file-badge" disabled={!puedeSalir} onClick={() => setEmitir(true)}>Emitir reporte</Boton>}
-          {(op.perm.pdf || op.perm.umbrales || op.perm.comparar) && <BotonIcono icono="ellipsis-vertical" etiqueta="Más acciones" onClick={(e) => abrirMenu(e.currentTarget, [
-            op.perm.pdf && { ico: 'file-spreadsheet', txt: 'Exportar el listado a Excel', fn: () => void excel() },
-            op.perm.comparar && f.modo === 'interno' && { ico: 'git-compare-arrows', txt: 'Comparar empresas', fn: () => setComparar(true) },
-            op.perm.umbrales && { ico: 'sliders-horizontal', txt: 'Umbrales y pesos del reporte', fn: () => setUmbrales(true) },
-          ])} />}
-        </div>
+        </AccionesCabecera>
       </header>
       <FiltrosRsBar f={f} op={op} poner={poner} quitar={quitar} />
       <div className="rs-modo">

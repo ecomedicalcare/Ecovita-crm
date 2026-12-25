@@ -1,79 +1,92 @@
 import { useEffect, useState } from 'react';
-import { PERFILES_DASH, PERMISOS_BLOQUE_DASH, tienePermiso, type ModuloDashId, type PanelUsuarioDash, type PerfilDash, type PermisoPedido } from '@ecovita/shared';
-import { Boton, Icono, Interruptor, Modal, toast } from '@/kit';
+import { PERFILES_DASH, faltaPermiso, tarjetasDe, tienePermiso, type PanelUsuarioDash, type PerfilDash, type TarjetaDef, type TarjetaPanel } from '@ecovita/shared';
+import { Aviso } from '@/components/ecognia/Bloques';
+import { Alternar, Apilado, Boton, Cargando, EstadoCarga, Interruptor, Modal, Rotulo, Seleccion, confirmar, toast, useCambios } from '@/kit';
+import { ErrorApi } from '@/lib/api';
+import { invalidar, ponerConsulta, useConsulta } from '@/lib/consulta';
+import { NOTA_PANEL, PIE_PANEL } from '../inicio/clases';
 import * as api from './api';
-import { filaPanel, LISTA_PANEL, NOTA_PANEL, PIE_PANEL } from '../inicio/clases';
+import { ListaTarjetas } from './ListaTarjetas';
 
 /**
- * Gestionar usuario › «Panel principal» (Dashboard dash-5, plan §3):
- * 1. Vista del panel: automática según su rol o una fija.
- * 2. Qué verá: vista previa de solo lectura de cada tarjeta, con ✔ o 🔒 y el permiso que falta. Los datos los deciden los
- *    permisos, nunca la vista.
+ * Gestionar usuario › «Panel principal» (dash-5 y con-6, docs/plan-consultorio.md §4.1):
+ * 1. Vista del panel: automática (su ficha de médico o su rol) o una fija.
+ * 2. Qué tarjetas ve: las de su perfil o las que se le marquen aquí, siempre dentro de sus permisos.
  * 3. Si puede personalizar su panel. 4. Restablecer su panel. Todo queda en la bitácora.
  */
-const TARJETAS: [string, string, 'agenda' | 'finanzas' | ModuloDashId][] = [
-  ['Agenda, Hoy y mapa de calor', 'calendar-days', 'agenda'], ['Dinero: flujo, métodos y ticket', 'coins', 'finanzas'],
-  ['Pacientes', 'users', 'pacientes'], ['Médicos', 'stethoscope', 'medicos'], ['PACS', 'monitor', 'pacs'], ['Historia clínica', 'heart-pulse', 'historia'],
-  ['Evaluación médica', 'clipboard-list', 'evaluacion'], ['Notas de evolución', 'file-pen-line', 'notas'], ['Certificados', 'badge-check', 'certificados'],
-  ['Recetas e indicaciones', 'pill', 'recetas'], ['Documentos médico-legales', 'scroll-text', 'documentos'], ['Empresas', 'building-2', 'empresas'],
-  ['ARS · seguros', 'shield-check', 'ars'], ['Ventas y facturación', 'receipt', 'ventas'], ['Compras', 'shopping-cart', 'compras'],
-  ['Inventario médico', 'warehouse', 'inventario'], ['Contabilidad', 'calculator', 'contabilidad'], ['Ítems (catálogo)', 'package', 'items'], ['Tareas', 'list-checks', 'tareas'],
-];
-const NOMBRE = (p: string) => p.replace(/^puede_/, '').replace(/_/g, ' ').replace(/^ver /, 'Ver ');
+type Forma = { vista: PerfilDash | ''; personalizar: boolean; propias: boolean; elegidas: TarjetaPanel[] };
+const VACIA: Forma = { vista: '', personalizar: true, propias: false, elegidas: [] };
+const mensajeDe = (e: unknown) => (e instanceof ErrorApi ? e.message : 'No se pudo guardar. Revisa la conexión e inténtalo de nuevo.');
 
 export function ModalPanel({ u, onCerrar }: { u: { id: number; nombre: string } | null; onCerrar: () => void }) {
-  const [d, setD] = useState<PanelUsuarioDash | null>(null), [ocupado, setOcupado] = useState(false);
-  const [vista, setVista] = useState<PerfilDash | ''>(''), [personalizar, setPersonalizar] = useState(true);
+  const id = u?.id ?? 0, clave = api.clavePanel(id);
+  const q = useConsulta<PanelUsuarioDash>(clave, () => api.panel(id), { activa: !!u, frescoMs: 0 }), d = q.datos;
+  const [f, setF] = useState<Forma>(VACIA), [ocupado, setOcupado] = useState<'' | 'guardar' | 'restablecer'>(''), [carga, setCarga] = useState(0);
+  const { sucio, preguntar, cerrarCon } = useCambios({ ...f, elegidas: f.propias ? [...f.elegidas].sort() : [] }, !!u && !!d, carga, 'Los cambios de su panel no se han guardado.');
   useEffect(() => {
-    setD(null);
-    if (!u) return;
-    // Si se cierra o se abre otro usuario antes de que llegue la respuesta, se descarta (no se mezclan sus datos).
-    let vivo = true;
-    api.panel(u.id).then((x) => { if (!vivo) return; setD(x); setVista(x.vista ?? ''); setPersonalizar(x.personalizar); })
-      .catch(() => { if (vivo) toast('error', 'No se pudo cargar su panel.'); });
-    return () => { vivo = false; };
-  }, [u]);
-  const tiene = (ps: readonly PermisoPedido[]) => !!d && ps.some((p) => tienePermiso(d.permisos, d.rol, p));
-  const ven = TARJETAS.filter(([, , b]) => tiene(PERMISOS_BLOQUE_DASH[b])).length;
-  const guardar = async (cuerpo: Parameters<typeof api.guardarPanel>[1], msg: string) => {
-    if (!u) return;
-    setOcupado(true);
-    try { setD(await api.guardarPanel(u.id, cuerpo)); toast('ok', msg); } catch { toast('error', 'No se pudo guardar.'); } finally { setOcupado(false); }
+    // Lo que llegue por detrás no borra lo que ya se está marcando
+    if (!d || !u || sucio) return;
+    setF({ vista: d.vista ?? '', personalizar: d.personalizar, propias: !!d.otorgadas, elegidas: d.otorgadas ?? [] });
+    setCarga((n) => n + 1);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [d, u]);
+
+  const perfil = f.vista || d?.automatica || 'general', superadmin = d?.rol === 'superadmin';
+  const falta = (t: TarjetaDef) => (d ? faltaPermiso(t, (p) => tienePermiso(d.permisos, d.rol, p)) : null);
+  const delPerfil = (p: PerfilDash) => d?.por_rol[p] ?? tarjetasDe(p).map((t) => t.id);
+  const puede = (l: readonly TarjetaPanel[], p: PerfilDash = perfil) => tarjetasDe(p).filter((t) => !falta(t) && l.includes(t.id)).map((t) => t.id);
+  const lista = f.propias ? f.elegidas : delPerfil(perfil), ven = puede(lista).length;
+  const vacia = f.propias && ven === 0;
+
+  // Se guarda también lo marcado que hoy le bloquea un permiso: si se lo devuelven, la tarjeta vuelve sola
+  const guardar = async () => {
+    setOcupado('guardar');
+    try {
+      ponerConsulta(clave, await api.guardarPanel(id, { vista: f.vista || null, personalizar: f.personalizar, otorgadas: f.propias && !superadmin ? f.elegidas : null }));
+      invalidar('/api/dashboard/');
+      toast('ok', 'Panel guardado.');
+      onCerrar();
+    } catch (e) { toast('error', mensajeDe(e)); } finally { setOcupado(''); }
   };
+  const restablecer = async () => {
+    const r = await confirmar({ title: '¿Restablecer su panel?', text: 'Vuelve el orden de siempre y se muestran las tarjetas que esa persona ocultó. Las que le otorgaste no cambian.', confirmButtonText: 'Restablecer', cancelButtonText: 'Cancelar' });
+    if (!r.isConfirmed) return;
+    setOcupado('restablecer');
+    try { await api.guardarPanel(id, { restablecer: true }); toast('ok', 'Su panel volvió al orden de siempre.'); } catch (e) { toast('error', mensajeDe(e)); } finally { setOcupado(''); }
+  };
+
   return (
-    <Modal abierto={!!u} onCerrar={onCerrar} titulo="Panel principal" subtitulo={u?.nombre ? `Qué ve ${u.nombre} al entrar a Ecognia` : undefined} icono="layout-dashboard"
-      pie={<Boton variante="primary" icono="check" disabled={!d || ocupado} onClick={() => void guardar({ vista: vista || null, personalizar }, 'Panel guardado.')}>Guardar</Boton>}>
-      {!d ? <p className="ck-sub" role="status">Cargando…</p> : (
-        <div className="ck-apilado">
-          <label className="ck-field">
-            <span className="ck-label">Vista del panel</span>
-            <select className="ck-select" value={vista} onChange={(e) => setVista(e.target.value as PerfilDash | '')}>
-              <option value="">Automática según su rol ({PERFILES_DASH[d.automatica].nombre})</option>
-              {(Object.keys(PERFILES_DASH) as PerfilDash[]).map((p) => <option key={p} value={p}>{PERFILES_DASH[p].nombre}</option>)}
-            </select>
-          </label>
-          <div>
-            <span className="ck-label">Qué verá · {d.rol === 'superadmin' ? 'todas las tarjetas (superadministrador)' : `${ven} de ${TARJETAS.length} tarjetas`}</span>
-            <ul className={LISTA_PANEL}>
-              {TARJETAS.map(([t, ico, b]) => {
-                const ps = PERMISOS_BLOQUE_DASH[b], si = tiene(ps);
-                return (
-                  <li key={b} className={filaPanel(si)}>
-                    <Icono n={ico} /><span>{t}</span>
-                    {si ? <em><Icono n="check" />La ve</em> : <em><Icono n="lock" />Falta «{NOMBRE(ps[0]!)}»</em>}
-                  </li>
-                );
-              })}
-            </ul>
-            <small className={NOTA_PANEL}>Los datos los deciden los permisos, nunca la vista. Para que vea una tarjeta, dale su permiso en «Permisos».</small>
-          </div>
-          <Interruptor etiqueta="Puede personalizar su panel (ocultar, ordenar y fijar tarjetas)" checked={personalizar} onChange={(e) => setPersonalizar(e.target.checked)} />
-          <div className={PIE_PANEL}>
-            <Boton variante="ghost" icono="rotate-ccw" disabled={ocupado} onClick={() => void guardar({ restablecer: true }, 'Su panel volvió a la vista del perfil.')}>Restablecer su panel</Boton>
-            <small>Quita sus tarjetas ocultas, ordenadas o fijadas. Queda en la bitácora.</small>
-          </div>
-        </div>
-      )}
+    <Modal abierto={!!u} onCerrar={onCerrar} antesDeCerrar={preguntar} titulo="Panel principal" subtitulo={u?.nombre ? `Qué ve ${u.nombre} al entrar a Ecognia` : undefined} icono="layout-dashboard"
+      pie={<>
+        <Boton variante="ghost" disabled={!!ocupado} onClick={cerrarCon(onCerrar)}>Cancelar</Boton>
+        <Boton variante="primary" icono="check" ocupado={ocupado === 'guardar'} disabled={!d || !!ocupado || vacia} onClick={() => void guardar()}>Guardar el panel</Boton>
+      </>}>
+      <EstadoCarga q={{ ...q, error: d ? null : q.error }} titulo="No se pudo cargar su panel" cargando={<Cargando n={2} />}>
+        {d && (
+          <Apilado>
+            <Seleccion etiqueta="Vista del panel" valor={f.vista}
+              onCambiar={(v) => { const p = (v || d.automatica) as PerfilDash; setF({ ...f, vista: v as Forma['vista'], elegidas: p === perfil ? f.elegidas : puede(delPerfil(p), p) }); }}
+              opciones={[{ valor: '', etiqueta: `Automática (${PERFILES_DASH[d.automatica].nombre})` }, ...(Object.keys(PERFILES_DASH) as PerfilDash[]).map((p) => ({ valor: p, etiqueta: PERFILES_DASH[p].nombre }))]} />
+            {superadmin ? <Aviso>Es superadministrador: siempre ve todas las tarjetas.</Aviso> : (
+              <section className="grid min-w-0 gap-4" aria-label="Tarjetas que ve">
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <Rotulo>Tarjetas que ve · {ven} de {tarjetasDe(perfil).length}</Rotulo>
+                  <Alternar etiqueta="Qué tarjetas ve" valor={f.propias ? 'propias' : 'perfil'} onCambiar={(v) => setF({ ...f, propias: v === 'propias', elegidas: f.elegidas.length ? f.elegidas : puede(delPerfil(perfil)) })}
+                    opciones={[{ valor: 'perfil', etiqueta: 'Las de su perfil' }, { valor: 'propias', etiqueta: 'Elegirlas' }]} />
+                </div>
+                <ListaTarjetas perfil={perfil} elegidas={lista} falta={falta} quieta={!!ocupado} onCambiar={f.propias ? (elegidas) => setF({ ...f, elegidas }) : undefined} />
+                {vacia ? <Aviso tono="aviso">Marca al menos una tarjeta, o vuelve a «Las de su perfil».</Aviso>
+                  : <small className={NOTA_PANEL}>Los permisos mandan: para que vea una tarjeta bloqueada, dale primero su permiso en «Permisos».</small>}
+              </section>
+            )}
+            <Interruptor etiqueta="Puede personalizar su panel (ocultar, ordenar y fijar tarjetas)" checked={f.personalizar} onChange={(e) => setF({ ...f, personalizar: e.target.checked })} />
+            <div className={PIE_PANEL}>
+              <Boton variante="ghost" icono="rotate-ccw" ocupado={ocupado === 'restablecer'} disabled={!!ocupado} onClick={() => void restablecer()}>Restablecer su panel</Boton>
+              <small>Quita el orden, lo oculto y lo fijado por esa persona.</small>
+            </div>
+          </Apilado>
+        )}
+      </EstadoCarga>
     </Modal>
   );
 }

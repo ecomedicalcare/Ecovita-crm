@@ -832,3 +832,77 @@ todo (no depende de fin-13); lo copiado del CRM viejo (`legacy_id`) queda fuera 
 - **Probado:** 11 casos en SQL con datos ficticios y las pruebas de punta a punta (`npm run e2e`) con la contabilidad
   configurada: la cita con factura, el POS y el cierre de caja crean sus asientos y todos cuadran.
 - **Siguen:** 14b (idempotencia), 14c (IDOR con `public_id`), 14d (pruebas del libro mayor y concurrencia) y el cierre.
+
+### fin-14b · Idempotencia: nada se registra dos veces (9-dic-2026)
+Migración **094** (`seguridad.idempotencia`), `apps/api/src/lib/idempotencia.ts` y `apps/web/src/lib/api.ts`. Activo para
+todo (no depende de fin-13). Sin cambios en pantalla.
+- **La web** manda una clave única (`Idempotency-Key`) en cada envío que escribe. El reintento con el token renovado usa
+  la misma clave, y un segundo envío idéntico mientras el primero sigue en camino (doble clic) espera al primero.
+- **La API**, en todo POST de Ventas y Caja, Compras, Tesorería, Contabilidad, Gasto Express, ARS, Agenda y finanzas de
+  Empresas: la primera vez hace la acción y guarda su respuesta; con la misma clave devuelve esa respuesta y no crea otra
+  factura, cobro, nota, compra, pago, gasto, movimiento ni asiento. Mientras la primera sigue en curso, la segunda
+  recibe 409 («ya se está registrando»); la misma clave con otros datos o para otra acción, 422. Si la acción falla, la
+  clave se libera para reintentar. Cada usuario tiene sus claves; se borran a los 7 días. Sin clave (scripts viejos),
+  como antes. El POS sin conexión sigue con su `uuid_origen` y la cita nueva con su `uuid_cliente`.
+- **Probado:** 6 pruebas unitarias (`apps/api/test/idempotencia.test.ts`) y 9 casos con datos ficticios contra la API
+  (emitir dos veces, dos cobros a la vez con la misma clave, reintento, otros datos, fallo, sin clave).
+- **Siguen:** 14c (IDOR con `public_id`), 14d (pruebas del libro mayor y concurrencia) y el cierre.
+
+### fin-14c · IDOR: id público y alcance en cada ruta financiera (9-dic-2026)
+Migración **095** (`public_id uuid` con índice único en `ventas.documentos`, `ventas.cobros`, `contabilidad.asientos`,
+`compras.facturas`, `finanzas.ars_reclamos` y `finanzas.ars_lotes`) y `apps/api/src/lib/idPublico.ts`. Guía
+`docs/guias/ids-predecibles-idor.md`, etapas 1 a 3. Sin cambios en pantalla: solo la URL (`/ventas/<uuid>`).
+- **Alcance:** en Ecognia (una clínica, sin sedes) el alcance de un documento financiero es el **permiso de su recurso**
+  (factura, cobro, reclamo y lote ARS: «Ver facturas»; asiento y compra: «Ver contabilidad») y que **no esté borrado**.
+  `idPublico.ts` lo pone en la misma consulta que busca el id; un recurso sin política no se resuelve (denegar por defecto).
+- **Rutas:** Ventas (documento, PDF, XML del e-CF; guardar, emitir, convertir, cobrar, anular, anular cobro, nota de
+  crédito, enviar, e-CF), Compras (ver, guardar, anular, pagar), Contabilidad (asiento y sus acciones) y Seguros (detalle,
+  envío y pago del lote, y los reclamos de sus glosas) resuelven el id con `idInterno` / `resolverIds`. No existe y no
+  le toca dan **el mismo 404**; el intento queda en la bitácora (`acceso_denegado`). Un id con texto no se consulta.
+  Anular un pago de compra ya no alcanza una compra borrada.
+- **Web:** la lista y el detalle traen `publicId`; Ventas abre `/ventas/<uuid>` (un enlace viejo con el número se cambia
+  solo por el UUID), y el PDF, el ticket, el XML, el detalle del asiento (`?ver=`), el de la compra y los lotes ARS piden
+  por el UUID.
+- **Transición (etapa 3 de la guía):** el número todavía se acepta, autenticado y con el mismo filtro, para los enlaces de
+  otros módulos (Agenda, Empresas, Pacientes, POS) y los envíos de la web. **Etapa 5 pendiente:** dejar de aceptar el
+  número y de devolver el `id` interno.
+- **Probado:** 11 pruebas unitarias (`apps/api/test/id-publico.test.ts`, con el inventario de rutas) y el flujo e2e 10
+  (`e2e/flujos/10-idor.spec.ts`).
+- **Siguen:** 14d (pruebas del libro mayor y concurrencia) y el cierre.
+
+## Parte B · Ventas, POS y Caja M0 a M7 (25-dic-2026)
+
+Hilo «Pasar Ventas, POS y Caja por las 8 fases», rama `claude/project-thread-gdtdf2`. Cubierto por la aprobación
+permanente de Carlos (25-dic): los cambios de aspecto se aplican y se informan. Alcance: `modulos/ventas` (lista, Caja,
+documento nuevo y emitido, equipos sin conexión, validar y aceptar cotización) y `modulos/pos` (POS y modo sin conexión).
+
+- **M0 · Línea base.** Capturas de antes en `/mnt/project-files/ventas-m0/` (1440 y 390 px, claro y oscuro). Sin
+  desbordes; axe: `aria-required-children` (lista y factura), `definition-list` (nueva y factura) y contraste en el POS.
+  Perfil modesto: lista 2,9 s al título; Caja 2,8 / 4,8 s; factura 3,3 / 5,1 s; POS 1,5 s. CSS viejo 10 554 líneas.
+  `tools/auditoria/sembrar-demo.mjs` siembra turno de caja, 7 ventas, una cotización y 7 servicios del catálogo (ficticios).
+- **M1 · Estructura y piezas.** Borradas `ventas.css`, `ecf.css`, `caja/caja.css`, `pos/pos.css` y
+  `pos/offline/offline.css` (CSS viejo 10 554 → 10 233). Cero clases viejas en los dos módulos: lo propio va en
+  `estilos/tokens-ventas.css` (columnas `vt-*`, `vt-pegado`, `vt-hoja-grande`, `vt-crece`) y `estilos/tokens-pos.css`
+  (rejillas `pos-*`, entrada con resorte, cifras que ruedan, deslizar para quitar), más `ventas/clases.ts` y `pos/piezas.tsx`
+  (`Paso`, `Saldo`). Piezas: `Pagina`, `CabeceraPagina`, `Lista`/`Tabla`/`Fila` (lista, Caja y detalle de la factura),
+  `Tarjeta`, `TarjetasCifra`, `Insignia`, `CajaIcono`, `Vacio`, `Aviso`, `Campo`, `CampoNumero`, `CampoArea`, `Seleccion`,
+  `Fecha`, `Alternar`, `PestanasGoo`, `Modal`, `CajaBusqueda`, `Kbd`. Ventas y POS salen del CSS inicial
+  (`@source not`); sus páginas cargan `estilos/modulos-propios.css`. eslint `no-unknown-classes` vigila los dos.
+- **M2 · Gráficas.** El módulo no tiene; el pulso de dinero de la lista es del kit.
+- **M3 · Formularios.** Campos con etiqueta visible (también el PIN sin conexión, que avisa si los dos no coinciden).
+- **M4 · Rendimiento.** El editor y la vista del documento se cargan por separado; los modales de la factura, el cierre
+  de caja y el modo sin conexión, al abrirlos. Factura 3,3 → 2,6 s al título. La lista y Caja cargan además
+  `modulos-propios.css` (≈ 70 KB), igual que los otros módulos de la Parte B.
+- **M5 · Textos.** Revisados con los términos del CRM (Cobrar, Anular, Factura, Cotización).
+- **M6 · Responsive y accesibilidad.** Sin desborde ni saltos de 280 a 1440 px en claro y oscuro (el detalle de la factura
+  pasa a tarjetas; el esqueleto del POS tiene la forma del catálogo, saltos 0,16 → 0,01); axe limpio en todo.
+- **M7 · Cierre.** `guardian-espaciado`: 15 hallazgos aplicados (una sola acción llena en las apartadas, relleno igual,
+  radios interiores menores, márgenes de 16 px). `probador-botones` (clic en todo; sin errores de consola ni 4xx/5xx,
+  doble clic manda un solo envío): arreglados el recibo que se podía cambiar después de emitir (BTN-001), salir del editor
+  sin preguntar con cambios sin guardar (BTN-002), el botón «Descartar borrador» que faltaba (BTN-003), las opciones del
+  menú ⋯ que no avisaban con el recibo vacío (BTN-004), los billetes sugeridos con total redondo, el foco en «Recibido»
+  y el texto de cada pestaña vacía. Quedan como mejora: los indicadores «Facturado» y «Vencido» (pieza `Kpis` de Apps) y
+  la pestaña de Equipos en la URL. `npm run auditar-kit`: ventas y pos sin ✗. Capturas de después en
+  `/mnt/project-files/ventas-cierre/`.
+- **Pendiente conocido:** la vista previa (iframe `srcdoc` con `sandbox`) deja en la consola «Failed to read localStorage»;
+  no rompe nada y viene de antes.

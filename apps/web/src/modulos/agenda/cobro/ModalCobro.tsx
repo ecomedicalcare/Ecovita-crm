@@ -1,20 +1,20 @@
+import { Cargando, FalloLinea } from '@/kit';
 import { useEffect, useMemo, useState } from 'react';
 import type { CitaAgenda } from '@ecovita/shared';
 import { useNavigate } from 'react-router-dom';
 import { Boton, Icono, Modal, toast } from '@/kit';
-import { Lista, Texto } from '@/components/ecognia/Campos';
-import { CampoFecha, CampoHora } from '@/components/ecognia/CamposTiempo';
+import { Seleccion, Campo } from '@/components/ecognia/Campos';
+import { Fecha, Hora } from '@/components/ecognia/CamposTiempo';
 import { Aviso, NotaCampo, SeccionPanel } from '@/components/ecognia/Bloques';
 import { GrupoOpciones, Opcion } from '@/components/ecognia/Chips';
 import { Opcional } from '../cita/Opcional';
 import { VendedorCobro } from './Vendedor';
 import { useAuth } from '@/auth/AuthContext';
 import { useConsulta } from '@/lib/consulta';
-import { CLAVE_METODOS, enviar, metodosPago, recibo, type RespCobro } from '../api';
-import { imprimirRecibo } from '../imprimir';
+import { CLAVE_METODOS, enviar, metodosPago, type RespCobro } from '../api';
+import { verRecibo } from './verRecibo';
 import { preguntarDuplicado } from './duplicado';
 import { diaCorto, dinero, h12 } from '../util';
-import '@/kit/estilos/modulos/historia.css';
 import { useOpcionesVenta, type ValVendedor } from '../../ventas/doc/Vendedor';
 
 /**
@@ -39,14 +39,6 @@ interface Props {
 }
 const hoyRd = () => new Date(Date.now() - 4 * 3600_000).toISOString().slice(0, 10);
 
-export async function verRecibo(id: number) {
-  try {
-    imprimirRecibo(await recibo(id));
-  } catch (e) {
-    toast('error', e instanceof Error ? e.message : 'No se pudo abrir el recibo.');
-  }
-}
-
 export function ModalCobro({ pedido, onCerrar }: Props) {
   const { datos, error } = useConsulta(CLAVE_METODOS, metodosPago, { activa: !!pedido, frescoMs: 60_000 });
   const [metodo, setMetodo] = useState(0);
@@ -54,6 +46,7 @@ export function ModalCobro({ pedido, onCerrar }: Props) {
   const [fecha, setFecha] = useState('');
   const [hora, setHora] = useState('');
   const [motivo, setMotivo] = useState('');
+  const [errMotivo, setErrMotivo] = useState<string | null>(null); // FRM-010: el error va bajo el campo, no en un aviso que se va
   const [ocupado, setOcupado] = useState(false),
     [facturar, setFacturar] = useState(true);
   const { puede } = useAuth(),
@@ -96,8 +89,10 @@ export function ModalCobro({ pedido, onCerrar }: Props) {
     if (!c || ocupado) return;
     const [t, id] = cuenta.split(':');
     if (!metodo || !t || !id) return toast('warn', 'Elige el método de pago y la cuenta donde entra el dinero.');
-    if (corregir && motivo.trim().length < 4)
-      return toast('warn', 'Escribe el motivo de la corrección (mínimo 4 caracteres).');
+    if (corregir && motivo.trim().length < 4) {
+      setErrMotivo('Escribe el motivo de la corrección (mínimo 4 caracteres).');
+      return document.querySelector<HTMLElement>('[role="dialog"] [aria-invalid="true"]')?.focus();
+    }
     setOcupado(true);
     try {
       const datosPago = { id: c.id, metodo_pago_id: metodo, cuenta_destino_tipo: t, cuenta_destino_id: Number(id) };
@@ -120,6 +115,8 @@ export function ModalCobro({ pedido, onCerrar }: Props) {
         r = await cobro(x);
       }
       onCerrar();
+      // qr-3 (Carlos 23-dic-2026, «Siempre, junto con la factura»): el ticket del portal sale solo al cobrar
+      if (!corregir) void import('../../docmed/pdf/recibo').then((x) => x.ticketAlCobrar('cita', c.id));
       const f = r.factura;
       toast(
         'ok',
@@ -158,8 +155,8 @@ export function ModalCobro({ pedido, onCerrar }: Props) {
         void guardar();
       }}
       pie={
-        <div className="ck-modal__foot-r">
-          <Boton onClick={onCerrar}>Cancelar</Boton>
+        <div className="ml-auto flex flex-wrap items-center gap-2">
+          <Boton onClick={onCerrar}>Cerrar</Boton>
           <Boton variante="primary" icono="check" ocupado={ocupado} disabled={!datos} onClick={() => void guardar()}>
             {corregir ? 'Guardar corrección' : `Cobrar ${dinero(c?.costo_final ?? 0)}`}
           </Boton>
@@ -189,10 +186,7 @@ export function ModalCobro({ pedido, onCerrar }: Props) {
           {error && !datos ? (
             <Aviso tono="peligro">{error}</Aviso>
           ) : !datos ? (
-            <div className="eco-esqueleto" aria-busy="true">
-              <i />
-              <i />
-            </div>
+            <Cargando n={2} />
           ) : (
             <>
               <SeccionPanel titulo="Método de pago" icono="wallet">
@@ -212,7 +206,7 @@ export function ModalCobro({ pedido, onCerrar }: Props) {
                 ) : (
                   <Aviso tono="aviso">No hay métodos de pago: créalos en Contabilidad → Tipos de pago.</Aviso>
                 )}
-                <Lista
+                <Seleccion
                   etiqueta="Entra a"
                   opciones={cuentas.map((x) => ({
                     valor: `${x.tipo}:${x.id}`,
@@ -227,16 +221,20 @@ export function ModalCobro({ pedido, onCerrar }: Props) {
               {corregir && (
                 <SeccionPanel titulo="Corrección" icono="pencil">
                   <div className="grid gap-3 sm:grid-cols-2">
-                    <CampoFecha etiqueta="Fecha del cobro" max={hoyRd()} valor={fecha} onCambiar={setFecha} />
-                    <CampoHora etiqueta="Hora" paso={1} valor={hora} onCambiar={setHora} />
+                    <Fecha etiqueta="Fecha del cobro" max={hoyRd()} valor={fecha} onCambiar={setFecha} />
+                    <Hora etiqueta="Hora" paso={1} valor={hora} onCambiar={setHora} />
                   </div>
-                  <Texto
+                  <Campo
                     etiqueta="Motivo"
                     obligatorio
                     maxLength={150}
                     placeholder="Ej.: se cobró por transferencia, no en efectivo"
                     value={motivo}
-                    onChange={(e) => setMotivo(e.target.value)}
+                    error={errMotivo}
+                    onChange={(e) => {
+                      setMotivo(e.target.value);
+                      setErrMotivo(null);
+                    }}
                   />
                   <Aviso tono="info">
                     Si cambia la cuenta, el asiento anterior se cancela y se crea uno nuevo; con la misma cuenta, el

@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { APTITUD_EVAL, ESTADOS_EMPLEADO, type EmpleadoFila, type FichaEmp, type FiltrosEmpleados } from '@ecovita/shared';
-import { Boton, BotonIcono, Celda, Filas, Icono, Marca, Paginacion, Vacio, abrirMenu, confirmar, fecha, nf, toast } from '@/kit';
+import { Boton, BotonIcono, Celda, Tabla, Icono, Marca, Paginacion, Vacio, abrirMenu, confirmar, fecha, nf, toast } from '@/kit';
 import { Chip } from '@/components/ecognia/Chips';
 import { useConsulta, useVista } from '@/lib/consulta';
 import { bajaAlta, claveEmpleados, listarEmpleados } from './api-empleados';
@@ -76,7 +76,7 @@ export function Empleados({ d, id, crearEval, agendar, alAgendar }: { d: FichaEm
             detalle={hay ? 'Cambia la búsqueda o quita los filtros.' : 'Importa la nómina o vincula pacientes desde su ficha (paso Empresa).'}
             extra={!hay && puede && !f.bajas ? <Boton variante="primary" tamano="sm" icono="file-spreadsheet" onClick={() => setModal('nomina')}>Importar nómina</Boton> : undefined} />
         : <>
-          <Filas etiqueta="Empleados" cols="minmax(14rem, 2fr) minmax(9rem, 1.1fr) minmax(7rem, .8fr) minmax(8rem, .9fr) minmax(7rem, .8fr) 7.5rem"
+          <Tabla etiqueta="Empleados" cols="minmax(14rem, 2fr) minmax(9rem, 1.1fr) minmax(7rem, .8fr) minmax(8rem, .9fr) minmax(7rem, .8fr) 7.5rem"
             cabeceras={['Empleado', 'Cargo y área', 'Estado', 'Aptitud', 'Vigencia']} seleccion={seleccion}>
             {l.filas.map((e) => { const est = ESTADOS_EMPLEADO.find(([k]) => k === e.estado)!, a = apt(e.aptitud);
               return (
@@ -99,7 +99,7 @@ export function Empleados({ d, id, crearEval, agendar, alAgendar }: { d: FichaEm
                     ])} />}
                   </div>
                 </div>); })}
-          </Filas>
+          </Tabla>
           {l.total > l.porPagina && <Paginacion pagina={f.p} paginas={Math.ceil(l.total / l.porPagina)} total={l.total} desde={(f.p - 1) * l.porPagina + 1}
             hasta={Math.min(f.p * l.porPagina, l.total)} onIr={(p) => setF((a) => ({ ...a, p }))} />}
         </>}

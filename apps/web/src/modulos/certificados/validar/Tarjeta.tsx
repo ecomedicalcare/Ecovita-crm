@@ -1,3 +1,4 @@
+import type { ReactNode } from 'react';
 import { Bandera } from '@/kit';
 import {
   AnilloVigencia, DatoValidacion, DatosValidacion, EstadoValidacion, EtiquetaValidacion, FirmasValidacion, IdValidacion,
@@ -15,11 +16,9 @@ const EST: Record<ValCert['estado'], [TonoValidacion, string, string, string]> =
   anulado: ['peligro', 'ban', 'Certificado anulado', 'Fue anulado por el centro médico y no tiene valor legal.'],
 };
 
-export function Tarjeta({ c }: { c: ValCert }) {
+/** children: lo que va antes de la nota (el «¿Es usted el paciente?» de qr-1). */
+export function Tarjeta({ c, children }: { c: ValCert; children?: ReactNode }) {
   const [tono, ico, t, s] = EST[c.estado] ?? EST.anulado, activo = c.estado === 'activo', idi = c.idioma_info;
-  const sv = c.sv, peso = sv?.peso ? (sv.peso_unidad === 'lbs' ? Math.round(sv.peso * 2.20462 * 10) / 10 : sv.peso) : null;
-  const signos = sv ? [['TA', sv.ta_s ? `${sv.ta_s}/${sv.ta_d}` : null, 'mmHg'], ['FC', sv.fc, 'l/m'], ['Resp.', sv.resp, 'r/m'], ['Peso', peso, sv.peso_unidad], ['Talla', sv.talla, 'cm']]
-    .filter(([, v]) => v !== null && v !== 0) as [string, string | number, string][] : [];
   return (
     <TarjetaValidacion>
       <EstadoValidacion tono={tono} icono={ico} titulo={t}
@@ -51,13 +50,7 @@ export function Tarjeta({ c }: { c: ValCert }) {
         </DatosValidacion>
         <FirmasValidacion firma={urlArchivo(c.medico.firma)} sello={urlArchivo(c.medico.sello)} selloRedondo={c.medico.sello_redondo} />
       </SeccionValidacion>
-      {activo && signos.length > 0 && <SeccionValidacion icono="heart-pulse" titulo="Signos vitales registrados">
-        <div className="grid grid-cols-2 gap-2 xs:grid-cols-3 sm:grid-cols-5">
-          {signos.map(([et, v, u]) => <span key={et} className="flex min-w-0 flex-col rounded-xl border border-border bg-muted/50 px-3 py-2">
-            <small className="text-xs font-semibold tracking-wider text-muted-foreground uppercase">{et}</small>
-            <b className="text-lg tabular-nums">{v}</b><small className="text-xs text-muted-foreground">{u}</small></span>)}
-        </div>
-      </SeccionValidacion>}
+      {children}
       <NotaValidacion>
         {activo ? <>Por privacidad, algunos datos se muestran de forma parcial. Compárelos con el documento que tiene en mano; para una verificación completa, comuníquese con <strong>{c.centro.nombre}</strong>.</>
           : c.estado === 'vencido' ? <>Este certificado fue emitido por <strong>{c.centro.nombre}</strong> pero <strong>ya no está vigente</strong>. Para fines oficiales, solicite uno actualizado.</>

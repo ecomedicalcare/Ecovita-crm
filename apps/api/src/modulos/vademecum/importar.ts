@@ -1,5 +1,5 @@
 import type { ImportVad } from '@ecovita/shared';
-import { ej, tx, uno } from '@/lib/pg';
+import { ej, sel, tx } from '@/lib/pg';
 import { HttpError } from '@/lib/http';
 import type { Peticion } from '../acceso/registro';
 import { registrarLog } from '../perfil/registro';
@@ -67,34 +67,41 @@ export async function importar(uid: number, i: Record<string, unknown>, p: Petic
     regs.push(reg);
   });
   if (!regs.length && !errores.length) throw new HttpError(400, 'El archivo no contiene medicamentos (solo encabezados).', 'vacio');
-  for (const r of regs) {
-    r._existe = (await uno<{ id: number }>(`SELECT id::int FROM documentos.medicamentos WHERE deleted_at IS NULL AND lower(trim(nombre_comercial)) = lower(trim(:n))
-      AND lower(trim(coalesce(concentracion, ''))) = lower(trim(:c)) LIMIT 1`, { n: r.nombre_comercial, c: r.concentracion }))?.id ?? 0;
+  // Cuáles ya existen: una sola consulta para todo el archivo (arq-3, N1)
+  const ya = new Map((await sel<{ k: number; id: number }>(`SELECT DISTINCT ON (x.k) x.k::int AS k, m.id::int AS id
+      FROM unnest(:ns::text[], :cs::text[]) WITH ORDINALITY AS x(n, c, k)
+      JOIN documentos.medicamentos m ON m.deleted_at IS NULL AND lower(trim(m.nombre_comercial)) = lower(trim(x.n)) AND lower(trim(coalesce(m.concentracion, ''))) = lower(trim(x.c))
+      ORDER BY x.k, m.id`, { ns: regs.map((r) => String(r.nombre_comercial ?? '')), cs: regs.map((r) => String(r.concentracion ?? '')) })).map((x) => [x.k, x.id]));
+  regs.forEach((r, k) => {
+    r._existe = ya.get(k + 1) ?? 0;
     r._estado = r._existe ? (modo === 'actualizar' ? 'actualizar' : 'duplicado') : 'nuevo';
-  }
+  });
   const cuenta = (e: string) => regs.filter((r) => r._estado === e).length;
   const base = { filas: regs.length + errores.length, nuevos: cuenta('nuevo'), actualizar: cuenta('actualizar'), duplicados: cuenta('duplicado'), errores: errores.length, detalle_errores: errores.slice(0, 25) };
   if (i.previsualizar) return { previsualizar: true, ...base, columnas: [...cols.values()], muestra: regs.slice(0, 10).map((r) => ({ fila: r._fila, nombre: String(r.nombre_comercial), concentracion: String(r.concentracion),
     principio: String(r.principio_activo), categoria: String(r.categoria), controlado: !!r.es_controlado, estado: String(r._estado) })) };
   const traidos = new Set(cols.values());
   const v = (r: Record<string, unknown>, c: string) => (r[c] === '' ? null : r[c]);
-  const [insertados, actualizados] = await tx(async (c) => {
-    let a = 0, b = 0;
-    for (const r of regs) {
-      if (r._estado === 'duplicado') continue;
-      if (r._estado === 'actualizar') { // solo se pisan los campos que el archivo trae con contenido
-        const set = CAMPOS.filter((k) => traidos.has(k) && (typeof r[k] === 'boolean' || String(r[k] ?? '').trim()));
-        if (!set.length && !activar) continue;
-        await ej(`UPDATE documentos.medicamentos SET ${[...set.map((k) => `${k} = :${k}`), ...(activar ? ['activo = true'] : []), 'fecha_actualizacion = now()'].join(', ')} WHERE id = :id`,
-          { ...Object.fromEntries(set.map((k) => [k, v(r, k)])), id: r._existe }, c);
-        b++; continue;
-      }
-      await ej(`INSERT INTO documentos.medicamentos (${CAMPOS.join(', ')}, activo, creado_en, fecha_actualizacion) VALUES (${CAMPOS.map((k) => `:${k}`).join(', ')}, :act, now(), now())`,
-        { ...Object.fromEntries(CAMPOS.map((k) => [k, v(r, k)])), act: activar }, c);
-      a++;
+  // Escritura por lotes (arq-3, N1): cada fila viaja como JSON y PostgreSQL la convierte a los tipos de la tabla
+  const nuevos = regs.filter((r) => r._estado === 'nuevo').map((r) => Object.fromEntries(CAMPOS.map((k) => [k, v(r, k)])));
+  const cambios = regs.filter((r) => r._estado === 'actualizar').map((r) => { // solo se pisan los campos que el archivo trae con contenido
+    const set = CAMPOS.filter((k) => traidos.has(k) && (typeof r[k] === 'boolean' || String(r[k] ?? '').trim()));
+    return { id: Number(r._existe), j: JSON.stringify(Object.fromEntries(set.map((k) => [k, v(r, k)]))), n: set.length };
+  }).filter((x) => x.n || activar);
+  const lista = CAMPOS.join(', ');
+  await tx(async (c) => {
+    for (let i0 = 0; i0 < nuevos.length; i0 += 500) {
+      await ej(`INSERT INTO documentos.medicamentos (${lista}, activo, creado_en, fecha_actualizacion)
+        SELECT ${lista}, :act, now(), now() FROM jsonb_populate_recordset(NULL::documentos.medicamentos, :j::jsonb)`, { j: JSON.stringify(nuevos.slice(i0, i0 + 500)), act: activar }, c);
     }
-    return [a, b];
+    for (let i0 = 0; i0 < cambios.length; i0 += 500) {
+      const lote = cambios.slice(i0, i0 + 500);
+      await ej(`UPDATE documentos.medicamentos m SET (${lista}, activo, fecha_actualizacion) =
+          (SELECT ${CAMPOS.map((k) => `r.${k}`).join(', ')}, CASE WHEN :act THEN true ELSE m.activo END, now() FROM jsonb_populate_record(m, x.j) r)
+        FROM unnest(:ids::bigint[], :js::jsonb[]) AS x(id, j) WHERE m.id = x.id`, { ids: lote.map((x) => x.id), js: lote.map((x) => x.j), act: activar }, c);
+    }
   });
+  const insertados = nuevos.length, actualizados = cambios.length;
   await registrarLog(uid, 'importar', 'vademecum', `Importación: ${insertados} nuevos, ${actualizados} actualizados, ${base.duplicados} duplicados omitidos, ${errores.length} con error`, p);
   return { ...base, insertados, actualizados, msg: `Importación completa: ${insertados} nuevos${actualizados ? `, ${actualizados} actualizados` : ''}, ${base.duplicados} duplicados omitidos${errores.length ? `, ${errores.length} con error.` : '.'}` };
 }

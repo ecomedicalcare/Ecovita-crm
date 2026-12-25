@@ -10,7 +10,7 @@ import * as api from './api';
  * líneas con el cuadre. Borrador: editar, confirmar o eliminar. Confirmado manual: cancelar (o reversa con fecha de hoy si
  * su período está cerrado). Los automáticos no se tocan aquí.
  */
-export function DetalleAsiento({ id, onEditar, onCerrar }: { id: number; onEditar: (id: number) => void; onCerrar: () => void }) {
+export function DetalleAsiento({ id, onEditar, onCerrar }: { id: number | string; onEditar: (id: number) => void; onCerrar: () => void }) {
   const { puede } = useAuth(), editar = puede('puede_editar_contabilidad'), crear = puede('puede_crear_contabilidad');
   const { datos: a, error, recargar } = useConsulta(`/api/contabilidad/asiento?id=${id}`, () => api.asiento(id));
   const hacer = async (accion: string, motivo = '') => { try { toast('ok', (await api.accionAsiento(id, accion, motivo)).mensaje); if (accion === 'eliminar') onCerrar(); else await recargar(); } catch (e) { toast('error', (e as Error).message); } };

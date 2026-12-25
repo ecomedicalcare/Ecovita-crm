@@ -130,7 +130,7 @@ export async function hcMasivo(yo: number, ids: number[], filtros: Record<string
   const lista = await idsPedidos(ids, filtros);
   const [{ datos, sinHc }, centro, u] = await Promise.all([leerHcs(lista), centroDoc(), uno<{ n: string }>('SELECT nombre AS n FROM seguridad.usuarios WHERE id = :yo', { yo })]);
   const expedientes = datos.map(expediente);
-  if (expedientes.length) await registrarLog(yo, 'exportar_zip', 'historia_clinica', `Exportación masiva HC ZIP — ${expedientes.length} pacientes`, p);
+  if (expedientes.length) await registrarLog(yo, 'exportar_zip', 'historia_clinica', `Exportación masiva HC ZIP — ${expedientes.length} pacientes`, p, { estricto: true });
   return {
     centro,
     usuario: u?.n || 'Sistema',

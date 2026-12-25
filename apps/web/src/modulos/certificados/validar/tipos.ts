@@ -6,6 +6,5 @@ export interface ValCert {
   paciente: { nombre: string; doc_label: string; doc: string };
   medico: { nombre: string; especialidad: string | null; exequatur: string | null; cmd: string | null; firma: string | null; sello: string | null; sello_redondo: boolean };
   fecha_emision: string; fecha_vencimiento: string | null; fecha_inicio: string | null; fecha_fin: string | null;
-  sv: { ta_s: number | null; ta_d: number | null; fc: number | null; resp: number | null; peso: number | null; peso_unidad: 'kg' | 'lbs'; talla: number | null } | null;
   hash: string | null; codigo_corto: string | null; centro: CentroVal;
 }

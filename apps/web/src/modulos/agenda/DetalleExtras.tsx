@@ -1,8 +1,10 @@
+import { BotonEnlace } from '@/kit';
 import { ALERTA } from './clasesPaneles';
 import { AVANCE, DET, DOCS } from './clasesDetalle';
 import type { CitaAgenda, ExtrasCita } from '@ecovita/shared';
 import { Link } from 'react-router-dom';
 import { Icono } from '@/kit';
+import { Insignia } from '@/components/ecognia/Insignias';
 import { dinero } from './util';
 
 /**
@@ -30,7 +32,7 @@ export function Documentos({ x }: { x: ExtrasCita | undefined }) {
         <li key={d.id} className={d.estado === 'anulada' ? 'is-off' : ''}>
           <Icono n={d.tipo === 'factura' ? 'file-text' : 'file-x'} />
           <span><b>{d.tipo === 'factura' ? 'Factura' : 'Nota de crédito'} {d.numero}</b><small>{d.ncf ? `NCF ${d.ncf} · ` : ''}{dinero(d.total)} · {d.estado.replace('_', ' ')}</small></span>
-          <Link className="ck-btn ck-btn--ghost ck-btn--sm" to={`/ventas/${d.id}`}>Ver</Link>
+          <BotonEnlace variante="ghost" tamano="sm" href={`/ventas/${d.id}`}>{d.tipo === 'factura' ? 'Ver factura' : 'Ver nota'}</BotonEnlace>
         </li>))}
     </ul>
   );
@@ -44,10 +46,11 @@ export function Clinico({ x }: { x: ExtrasCita | undefined }) {
     <section className={DET.seccion}><h5><Icono n="stethoscope" /> Clínico</h5>
       {!!x.alergias?.length && <p className={ALERTA} role="note"><Icono n="triangle-alert" /> Alergias: {x.alergias.join(', ')}</p>}
       <ul className={DOCS}>
-        {x.pacs?.map((p) => <li key={p.id}><Icono n="scan-line" /><span><b>PACS {p.numero}</b><small>{p.estudio || 'Estudio'} · {p.estado || 'solicitado'}</small></span>
-          <Link className="ck-btn ck-btn--ghost ck-btn--sm" to={`/pacs/${p.id}`}>Ver</Link></li>)}
+        {x.pacs?.map((p) => <li key={p.id}><Icono n="scan-line" /><span><b>PACS {p.numero}</b><small>{p.estudio || 'Estudio'} · {p.estado || 'solicitado'}</small>
+          {p.mapeo_por_facturar && <Insignia tono="aviso" icono="file-clock" className="mt-1 w-fit">Mapeo vascular por facturar</Insignia>}</span>
+          <BotonEnlace variante="ghost" tamano="sm" href={`/pacs/${p.id}`}>Ver estudio</BotonEnlace></li>)}
         {x.evaluacion && <li><Icono n="clipboard-check" /><span><b>Evaluación {x.evaluacion.codigo}</b><small>{x.evaluacion.estado}</small></span>
-          <Link className="ck-btn ck-btn--ghost ck-btn--sm" to={`/evaluacion_medica/${x.evaluacion.id}`}>Ver</Link></li>}
+          <BotonEnlace variante="ghost" tamano="sm" href={`/evaluacion_medica/${x.evaluacion.id}`}>Ver evaluación</BotonEnlace></li>}
         {x.insumos && <li className={x.insumos.faltantes.length ? 'is-mal' : ''}><Icono n="package" /><span><b>Insumos {x.insumos.documentos.join(', ') || 'consumidos'}</b>
           <small>{x.insumos.faltantes.length ? `Faltaron: ${x.insumos.faltantes.join(', ')}` : 'Descontados del inventario'}</small></span></li>}
       </ul>

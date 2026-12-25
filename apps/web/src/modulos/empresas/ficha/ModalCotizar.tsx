@@ -54,7 +54,7 @@ export function ModalCotizar({ empresa, tarifas, empleados, abierto, onCerrar }:
         <ul className="m-0 grid list-none gap-1.5 p-0" aria-label="Servicios del tarifario">
           {opciones.map((o) => { const n = sel[o.clave] ?? 0;
             return (
-              <li key={o.clave} className="flex min-w-0 flex-wrap items-center gap-3 rounded-xl border border-solid border-border px-3 py-2.5">
+              <li key={o.clave} className="flex min-w-0 flex-wrap items-center gap-3 rounded-lg border border-solid border-border px-3 py-2.5">
                 <Casilla className="min-w-0 flex-1 basis-52" checked={!!n} onCheckedChange={(v) => setSel({ ...sel, [o.clave]: v === true ? Math.max(1, empleados) : 0 })}
                   etiqueta={o.nombre} ayuda={o.filas.length > 1 ? `Precio por volumen: ${o.filas.map((f) => `desde ${f.desde}, ${money(f.precio)}`).join(' · ')}` : undefined} />
                 {n > 0 && <label className="flex items-center gap-2 text-sm"><span className="text-muted-foreground">Empleados</span>

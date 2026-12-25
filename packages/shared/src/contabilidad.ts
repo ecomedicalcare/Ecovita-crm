@@ -26,6 +26,7 @@ export const ORIGEN_ASIENTO: [string, string, string][] = [
 export const origenAsiento = (ref: string) => ORIGEN_ASIENTO.find(([p]) => ref.toLowerCase().startsWith(p)) ?? null;
 
 export interface AsientoCtb {
+  /** fin-14c: el id público (UUID) que va en la API. */ publicId?: string;
   id: number; numero: string; fecha: string; diario_id: number | null; diario: string; referencia: string; descripcion: string;
   total: number; estado: EstadoAsiento; origen: string; lineas: number; por: string; concepto: string; centro: string;
 }

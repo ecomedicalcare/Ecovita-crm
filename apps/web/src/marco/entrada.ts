@@ -51,7 +51,7 @@ function nervio(desde: number) {
 /** Los bordes de las tarjetas y del botón principal brillan cuando la onda los alcanza (máximo 40 piezas a la vista). */
 function destellos(o: { x: number; y: number }) {
   const brillo = variable(document.documentElement, '--eco-glow', 'rgba(13,148,136,.45)');
-  const piezas = [...document.querySelectorAll<HTMLElement>('main :is(.ck-card, .ck-pulse, .ck-kpic, .ck-lista, .ck-tablecard, .ck-btn--primary)')].filter(visible).slice(0, 40);
+  const piezas = [...document.querySelectorAll<HTMLElement>('main :is(.ck-card, .ck-pulse, .ck-lista, .ck-tablecard, .ck-btn--primary)')].filter(visible).slice(0, 40);
   for (const el of piezas) {
     const r = el.getBoundingClientRect(), dx = Math.max(r.left - o.x, 0, o.x - r.right), dy = Math.max(r.top - o.y, 0, o.y - r.bottom);
     const base = getComputedStyle(el).boxShadow, previa = base && base !== 'none' ? `${base}, ` : '';

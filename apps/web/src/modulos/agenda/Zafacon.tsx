@@ -1,12 +1,12 @@
 import { useEffect, useRef, useState } from 'react';
-import { Boton, Modal, Vacio, toast } from '@/kit';
+import { Boton, Modal, Tarjeta, Vacio, toast } from '@/kit';
 import { useConsulta } from '@/lib/consulta';
 import { api } from '@/lib/api';
 import { enviar } from './api';
 import { diaCorto, h12 } from './util';
 
 /**
- * El zafacón de la Agenda (#agTrashDropzone del CRM): mientras arrastras una cita aparece grande abajo a la derecha y la
+ * El zafacón de la Agenda (#agTrashDropzone del CRM): mientras arrastras una cita aparece grande abajo al centro (la esquina derecha es de Eco Jarvis) y la
  * tapa se abre al pasar encima; al soltarla ahí, la cita cae dentro y va a la papelera. Además (mejora): siempre está a
  * mano en pequeño y, al tocarlo, muestra las citas borradas hoy para sacarlas de ahí sin ir al módulo Papelera.
  * Celular y tablet (Carlos, 3-dic, opción 1): el botón solo aparece mientras arrastras una cita, para no tapar la franja
@@ -54,13 +54,13 @@ export function Zafacon({ lista, onLista }: { lista: boolean; onLista: (v: boole
     <Modal abierto={lista} onCerrar={() => onLista(false)} titulo="Borradas hoy" subtitulo="Sácalas del zafacón con un toque" icono="trash-2">{contenido}</Modal>
     <div className="zafa-caja print:hidden" ref={caja}>
       {ab && (
-        <div className="ck-card absolute right-0 bottom-full mb-2.5 overflow-auto rounded-2xl p-3 tam-zafa-pop scroll-oculto shadow-xl animable:animate-zafa-pop [&_header]:mb-1.5 [&_header]:flex [&_header]:flex-col [&_header_small]:text-xs [&_header_small]:text-muted-foreground" role="dialog" aria-label="Citas borradas hoy">
+        <Tarjeta libre clase="absolute left-1/2 -translate-x-1/2 bottom-full mb-2.5 overflow-auto rounded-2xl p-3 tam-zafa-pop scroll-oculto shadow-xl animable:animate-zafa-pop [&_header]:mb-1.5 [&_header]:flex [&_header]:flex-col [&_header_small]:text-xs [&_header_small]:text-muted-foreground" role="dialog" aria-label="Citas borradas hoy">
           <header><b>Borradas hoy</b><small>Sácalas del zafacón con un toque</small></header>
           {contenido}
-        </div>
+        </Tarjeta>
       )}
       <button type="button" className="ag-zafa group/zafa relative grid size-11 cursor-pointer place-items-center rounded-full border-2 border-destructive/55 bg-card p-0 text-destructive zafacon hover:scale-106 focus-visible:outline-2 focus-visible:outline-offset-3 focus-visible:outline-primary active:scale-94 [&.is-blanco]:scale-115 [&.is-blanco]:bg-destructive [&.is-blanco]:text-white [&_svg]:size-11/20 [&_svg]:overflow-visible" aria-expanded={ab} onClick={() => setAb(!ab)}
-        aria-label={`Zafacón: ${n} cita${n === 1 ? '' : 's'} borrada${n === 1 ? '' : 's'} hoy`} title="Suelta aquí una cita para eliminarla · toca para ver las borradas hoy">
+        aria-label={`Papelera: ${n} cita${n === 1 ? '' : 's'} borrada${n === 1 ? '' : 's'} hoy`} title="Suelta aquí una cita para eliminarla · toca para ver las borradas hoy">
         <svg viewBox="0 0 24 24" aria-hidden="true">
           <path className="fill-current" d="M6 8h12l-1 12.5c-.05.85-.75 1.5-1.6 1.5H8.6c-.85 0-1.55-.65-1.6-1.5L6 8Z" />
           <rect x="9" y="11" width="1.6" height="7" rx=".8" className="fill-white/55" /><rect x="13.4" y="11" width="1.6" height="7" rx=".8" className="fill-white/55" />

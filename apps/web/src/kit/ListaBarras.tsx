@@ -7,23 +7,24 @@ import { Link } from 'react-router-dom';
  */
 export interface FilaBarra { clave: string | number; etiqueta: ReactNode; n: number; texto?: ReactNode; extra?: ReactNode; color?: string; a?: string; onClick?: () => void; titulo?: string }
 
-const FILA = 'flex w-full min-w-0 items-center gap-2 rounded-lg border-0 bg-transparent px-1.5 py-1 text-left text-sm text-inherit no-underline';
+const FILA = 'flex w-full min-w-0 items-center gap-2 rounded-md border-0 bg-transparent px-1.5 py-1 text-left text-sm text-inherit no-underline';
 const ACTIVA = 'cursor-pointer hover:bg-muted focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:outline-none';
 
-export function ListaBarras({ filas, vacio, etiqueta }: { filas: FilaBarra[]; vacio: ReactNode; etiqueta?: string }) {
+/** `completa`: el nombre largo va en varias líneas en lugar de cortarse (diagnósticos). */
+export function ListaBarras({ filas, vacio, etiqueta, completa }: { filas: FilaBarra[]; vacio: ReactNode; etiqueta?: string; completa?: boolean }) {
   if (!filas.length) return <p className="m-0 text-sm text-muted-foreground">{vacio}</p>;
   const max = Math.max(1, ...filas.map((f) => f.n));
   return (
     <ol className="m-0 grid min-w-0 list-none grid-cols-1 gap-0.5 p-0" aria-label={etiqueta}>
       {filas.map((f) => {
         const cuerpo = <>
-          <span className="min-w-0 flex-1 truncate">{f.etiqueta}</span>{f.extra}
+          <span className={`min-w-0 flex-1 ${completa ? 'xxs:basis-32 wrap-break-word' : 'truncate'}`}>{f.etiqueta}</span>{f.extra}
           <span className="ck-bar flex-none" aria-hidden="true"><i style={{ width: `${Math.round((f.n / max) * 100)}%`, background: f.color }} /></span>
           <b className="min-w-8 text-right tabular-nums">{f.texto ?? f.n}</b>
         </>;
         return <li key={f.clave} className="min-w-0">{f.a ? <Link className={`${FILA} ${ACTIVA}`} to={f.a} title={f.titulo}>{cuerpo}</Link>
           : f.onClick ? <button type="button" className={`${FILA} ${ACTIVA}`} onClick={f.onClick} title={f.titulo}>{cuerpo}</button>
-            : <div className={FILA}>{cuerpo}</div>}</li>;
+            : <div className={completa ? `${FILA} xxs:flex-wrap xxs:justify-end` : FILA}>{cuerpo}</div>}</li>;
       })}
     </ol>
   );

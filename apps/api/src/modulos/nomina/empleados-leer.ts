@@ -3,7 +3,7 @@ import type {
 } from '@ecovita/shared';
 import { HttpError } from '@/lib/http';
 import { sel, uno } from '@/lib/pg';
-import { hoyRD } from './comun';
+import { hoyRD, veDetalle, type Quien } from './comun';
 
 /**
  * Lecturas de empleados (nom-1): lista paginada con filtros, ficha completa, estructura y opciones para enlazar con
@@ -16,7 +16,8 @@ export const SALARIO_HOY = `(SELECT s.monto FROM nomina.salarios s WHERE s.emple
   AND s.vigente_desde <= :hoy::date ORDER BY s.vigente_desde DESC LIMIT 1)`;
 const TIPOS = new Set(['fijo', 'temporal', 'por_obra', 'medico_asalariado', 'honorarios']);
 
-export async function listarEmpleados(s: URLSearchParams): Promise<ListaEmpleadosNomina> {
+export async function listarEmpleados(q0: Quien, s: URLSearchParams): Promise<ListaEmpleadosNomina> {
+  const detalle = veDetalle(q0); // D5: el salario de cada persona, solo quien calcula o aprueba
   const q = (s.get('q') ?? '').trim().slice(0, 80), estado = s.get('estado') ?? 'activo', tipo = s.get('tipo') ?? '';
   const dep = Number(s.get('dep')) || 0, pag = Math.max(1, Number(s.get('p')) || 1);
   const w = ['e.deleted_at IS NULL'];
@@ -24,12 +25,12 @@ export async function listarEmpleados(s: URLSearchParams): Promise<ListaEmpleado
   if (TIPOS.has(tipo)) w.push('e.tipo = :tipo');
   if (dep) w.push('e.departamento_id = :dep');
   if (q) w.push(`(e.nombres || ' ' || e.apellidos ILIKE :q OR e.documento ILIKE :q OR e.codigo ILIKE :q)`);
-  const r = { estado, tipo, dep, q: `%${q.replace(/[%_\\]/g, '\\$&')}%`, hoy: hoyRD(), lim: POR_PAGINA, off: (pag - 1) * POR_PAGINA };
+  const r = { uid: q0.uid, estado, tipo, dep, q: `%${q.replace(/[%_\\]/g, '\\$&')}%`, hoy: hoyRD(), lim: POR_PAGINA, off: (pag - 1) * POR_PAGINA };
   const [filas, t] = await Promise.all([
     sel<EmpleadoNomFila & { salario: string | null }>(`SELECT e.id::int, e.codigo, e.nombres || ' ' || e.apellidos AS nombre, e.documento,
         e.tipo, e.socio, coalesce(d.nombre, '') AS departamento, coalesce(c.nombre, '') AS cargo, coalesce(cc.nombre, '') AS centro,
         ${F('e.ingreso')} AS ingreso, e.estado, ${F('e.salida')} AS salida, ${SALARIO_HOY}::text AS salario,
-        e.usuario_id IS NOT NULL AS usuario, e.medico_id IS NOT NULL AS medico
+        e.usuario_id IS NOT NULL AS usuario, e.medico_id IS NOT NULL AS medico, coalesce(e.usuario_id = :uid, false) AS propio
       FROM nomina.empleados e
       LEFT JOIN nomina.departamentos d ON d.id = e.departamento_id
       LEFT JOIN nomina.cargos c ON c.id = e.cargo_id
@@ -37,11 +38,11 @@ export async function listarEmpleados(s: URLSearchParams): Promise<ListaEmpleado
       WHERE ${w.join(' AND ')} ORDER BY e.apellidos, e.nombres LIMIT :lim OFFSET :off`, r),
     uno<{ n: number }>(`SELECT count(*)::int AS n FROM nomina.empleados e WHERE ${w.join(' AND ')}`, r),
   ]);
-  return { filas: filas.map((f) => ({ ...f, salario: f.salario === null ? null : Number(f.salario) })), total: t?.n ?? 0, porPagina: POR_PAGINA };
+  return { filas: filas.map((f) => ({ ...f, salario: f.salario === null || !detalle ? null : Number(f.salario) })), total: t?.n ?? 0, porPagina: POR_PAGINA };
 }
 
-export async function fichaEmpleado(id: number): Promise<FichaEmpleado> {
-  const e = await uno<Record<string, unknown> & { tipo: TipoEmpleado; ultimos4: string | null; usuario: string; medico: string }>(
+export async function fichaEmpleado(q: Quien, id: number): Promise<FichaEmpleado> {
+  const e = await uno<Record<string, unknown> & { tipo: TipoEmpleado; ultimos4: string | null; usuario: string; medico: string; liquidacion: unknown }>(
     `SELECT e.id::int, e.codigo, e.nombres, e.apellidos, e.documento, e.sexo, ${F('e.nacimiento')} AS nacimiento,
         coalesce(e.telefono, '') AS telefono, coalesce(e.correo, '') AS correo, coalesce(e.direccion, '') AS direccion,
         coalesce(e.nss, '') AS nss, e.tipo, e.socio, e.departamento_id::int, e.cargo_id::int, e.nivel_id::int,
@@ -51,9 +52,11 @@ export async function fichaEmpleado(id: number): Promise<FichaEmpleado> {
         coalesce(e.emergencia_telefono, '') AS emergencia_telefono, coalesce(e.emergencia_parentesco, '') AS emergencia_parentesco,
         coalesce(e.notas, '') AS notas,
         coalesce((SELECT coalesce(nullif(u.nombre, ''), u.usuario) FROM seguridad.usuarios u WHERE u.id = e.usuario_id), '') AS usuario,
-        coalesce((SELECT trim(m.nombre || ' ' || m.apellido) FROM clinico.medicos m WHERE m.id = e.medico_id), '') AS medico
+        coalesce((SELECT trim(m.nombre || ' ' || m.apellido) FROM clinico.medicos m WHERE m.id = e.medico_id), '') AS medico,
+        (SELECT json_build_object('id', p.id, 'estado', p.estado) FROM nomina.liquidaciones l JOIN nomina.periodos p ON p.id = l.periodo_id
+          WHERE l.empleado_id = e.id AND l.deleted_at IS NULL ORDER BY l.id DESC LIMIT 1) AS liquidacion
       FROM nomina.empleados e WHERE e.id = :id AND e.deleted_at IS NULL`, { id });
-  if (!e) throw new HttpError(404, 'Empleado no encontrado.', 'no_encontrado');
+  if (!e) throw new HttpError(404, 'Ese empleado ya no existe: actualiza la lista.', 'no_encontrado');
   const [salarios, dependientes, formacion, documentos] = await Promise.all([
     sel<{ id: number; monto: string; vigenteDesde: string; motivo: string; por: string }>(`SELECT s.id::int, s.monto::text,
         ${F('s.vigente_desde')} AS "vigenteDesde", s.motivo,
@@ -70,10 +73,12 @@ export async function fichaEmpleado(id: number): Promise<FichaEmpleado> {
         coalesce((SELECT coalesce(nullif(u.nombre, ''), u.usuario) FROM seguridad.usuarios u WHERE u.id = d.subido_por), '') AS por
       FROM nomina.documentos d WHERE d.empleado_id = :id AND d.deleted_at IS NULL ORDER BY d.creado_en DESC`, { id }),
   ]);
-  const { ultimos4, usuario, medico, ...datos } = e;
+  const { ultimos4, usuario, medico, liquidacion, ...datos } = e;
   return {
     datos: datos as FichaEmpleado['datos'], cuenta: ultimos4 ? `•••• ${ultimos4}` : null, usuario, medico,
-    salarios: salarios.map((s) => ({ ...s, monto: Number(s.monto) })), dependientes, formacion, documentos,
+    liquidacion: (liquidacion as FichaEmpleado['liquidacion']) ?? null,
+    // D5: el historial de salarios, solo quien calcula o aprueba
+    salarios: veDetalle(q) ? salarios.map((s) => ({ ...s, monto: Number(s.monto) })) : [], dependientes, formacion, documentos,
   };
 }
 

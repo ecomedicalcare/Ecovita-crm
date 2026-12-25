@@ -7,7 +7,7 @@ import { filtrosDe, listarEmpleados } from '@/modulos/empresas/empleados';
 import { bajaEmpleado, editarEmpleado, empleadoSchema } from '@/modulos/empresas/empleados-escribir';
 import { deshacerLote, importarNomina, lotesNomina } from '@/modulos/empresas/nomina';
 import { revisarNomina } from '@/modulos/empresas/nomina-revisar';
-import { cerrarRecibida, filasRecibida } from '@/modulos/portal/nomina';
+import { cerrarRecibida, filasRecibida } from '@/modulos/portal-empresa/nomina';
 
 export const runtime = 'nodejs';
 const SIN_CACHE = { headers: { 'Cache-Control': 'no-store, private' } };

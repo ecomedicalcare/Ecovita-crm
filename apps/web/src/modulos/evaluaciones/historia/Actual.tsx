@@ -1,64 +1,72 @@
-import type { EvalLinea, NotaLinea, OpcionesEval } from '@ecovita/shared';
-import { Link } from 'react-router-dom';
-import { Icono, fecha, hace, nf } from '@/kit';
+import type { ReactNode } from 'react';
+import type { EvalLinea, NotaLinea } from '@ecovita/shared';
+import { Boton, BotonEnlace, Codigo, Icono, Tarjeta, fecha, hace, nf } from '@/kit';
+import { Insignia } from '@/components/ecognia/Insignias';
 import { crm } from '../api';
-import { Vigencia } from '../Tabla';
-import { CLASIF, ESTADO, EVOL, NOTA_EST, drTxt } from '../util';
+import { APOYO } from '../clases';
+import { Vigencia } from '../Vigencia';
+import { CLASIF, ESTADO, EVOL, NOTA_EST, drTxt, seEdita } from '../util';
 import { menuPdf } from '../pdf/acciones';
+import { Bloque } from './Bloque';
+import { DATO_T, FILA_SUAVE, LISTA } from './clases';
 
 /**
- * La evaluación elegida, arriba y grande (Historia.pintarActual): estado y clasificación, vigencia, médico, empresa,
- * conclusión, estudios cargados y sus notas de evolución. Los estudios se ven y se adjuntan en la evaluación.
+ * La evaluación elegida, arriba y grande: estado y clasificación, vigencia, médico, empresa, conclusión, estudios
+ * cargados y sus notas de evolución. Los estudios se ven y se adjuntan en la evaluación.
  */
-const COLOR_EVOL = { ok: '#059669', info: '#0284c7', danger: '#dc2626' } as const;
-
-export function Nota({ n }: { n: NotaLinea }) {
-  const ev = EVOL[n.evolucion], st = NOTA_EST[n.estado] ?? [n.estado, 'warn'];
+function Nota({ n }: { n: NotaLinea }) {
+  const ev = EVOL[n.evolucion], st = NOTA_EST[n.estado] ?? [n.estado, 'aviso' as const];
   return (
-    <a className="em-nota" href={crm.notas(n.evaluacion_id, n.id)}>
-      <span className="em-nota__pt" style={{ ['--k' as string]: ev ? COLOR_EVOL[ev[1]] : '#94a3b8' }} />
-      <span className="em-nota__t"><b>{n.codigo || 'Nota'}</b> <small>{fecha(n.fecha)}{n.medico ? ` · ${drTxt(n.medico, n.medico_sexo)}` : ''}</small>
-        {n.analisis && <em>{n.analisis}</em>}</span>
-      <span className="em-nota__tags">{ev && <span className={`ck-tag ck-tag--${ev[1]}`}><Icono n={ev[2]} /> {ev[0]}</span>}{st[0] && <span className={`ck-tag ck-tag--${st[1]}`}>{st[0]}</span>}</span>
-    </a>
+    <li className="flex min-w-0 flex-wrap items-center justify-between gap-2 rounded-md bg-muted p-2">
+      <span className="grid min-w-0 flex-1 basis-48 gap-1 text-sm">
+        <span className="flex flex-wrap items-center gap-x-2"><a className="font-semibold text-foreground underline underline-offset-3" href={crm.notas(n.evaluacion_id, n.id)}>{n.codigo || 'Nota'}</a>
+          <small className="text-xs text-muted-foreground">{fecha(n.fecha)}{n.medico ? ` · ${drTxt(n.medico, n.medico_sexo)}` : ''}</small></span>
+        {n.analisis && <span className="line-clamp-2 text-xs text-muted-foreground">{n.analisis}</span>}</span>
+      <span className="flex flex-wrap gap-2">{ev && <Insignia tono={ev[1]} icono={ev[2]}>{ev[0]}</Insignia>}{st[0] && <Insignia tono={st[1]}>{st[0]}</Insignia>}</span>
+    </li>
   );
 }
 
+const Dato = ({ etiqueta, children }: { etiqueta: string; children: ReactNode }) => (
+  <div className="grid min-w-0 gap-1"><dt className={DATO_T}>{etiqueta}</dt><dd className="m-0 text-sm font-semibold break-words">{children}</dd></div>
+);
+
 const ICO_EXT: Record<string, string> = { pdf: 'file-text', jpg: 'image', jpeg: 'image', png: 'image', webp: 'image', gif: 'image', dcm: 'scan' };
 
-export function Actual({ e, reciente, volver }: { e: EvalLinea; reciente: EvalLinea | null; volver: () => void; op: OpcionesEval }) {
-  const esRec = !reciente || reciente.id === e.id, est = ESTADO[e.estado] ?? [e.estado, 'warn', 'circle'], cl = e.clasificacion ? CLASIF[e.clasificacion] : null;
+export function Actual({ e, reciente, volver }: { e: EvalLinea; reciente: EvalLinea | null; volver: () => void }) {
+  const esRec = !reciente || reciente.id === e.id, est = ESTADO[e.estado] ?? [e.estado, 'neutro', 'circle'], cl = e.clasificacion ? CLASIF[e.clasificacion] : null;
   return (
-    <div className="em-hi__cur">
-      <div className="em-hi__fila">
-        <span className={`em-hi__badge${esRec ? '' : ' is-sel'}`}>{esRec ? 'Más reciente' : 'Seleccionada'}</span>
-        {!esRec && <button type="button" className="ck-btn ck-btn--ghost ck-btn--sm" onClick={volver}><Icono n="undo-2" /> Volver a la más reciente</button>}
+    <Tarjeta>
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <h3 className="m-0 text-base font-semibold">{esRec ? 'Evaluación más reciente' : 'Evaluación elegida'}</h3>
+        {!esRec && <Boton variante="ghost" tamano="sm" icono="undo-2" onClick={volver}>Volver a la más reciente</Boton>}
       </div>
-      <h3 className="em-hi__t"><span className="ck-code">{e.codigo || `#${e.id}`}</span> <span className={`ck-tag ck-tag--${est[1]}`}><Icono n={est[2]} /> {est[0]}</span>
-        {cl && <span className={`ck-tag ck-tag--${cl[1]}`}><Icono n={cl[2]} /> {cl[0]}</span>}</h3>
-      <div className="em-hi__meta"><span><Icono n="calendar" /> {fecha(e.creado)} · {hace(e.creado)}</span>
-        {e.doc_id && <span className="em-hi__ok"><Icono n="file-signature" /> Consentimiento firmado</span>}</div>
-      <div className="em-hi__grid">
-        <div className="em-hi__vig"><Vigencia e={e} /></div>
-        <div className="em-hi__doc"><span className="ck-lbl">Médico que firma</span><b>{e.medico ? drTxt(e.medico, e.medico_sexo) : <span className="ck-muted">Médico del sistema</span>}</b></div>
-        <div className="em-hi__doc"><span className="ck-lbl">Empresa</span><b>{e.empresa ? <><Icono n="building-2" /> {e.empresa}</> : <span className="ck-muted">Particular</span>}</b></div>
+      <div className="grid gap-2">
+        <div className="flex flex-wrap items-center gap-2"><Codigo>{e.codigo || `#${e.id}`}</Codigo><Insignia tono={est[1]} icono={est[2]}>{est[0]}</Insignia>
+          {cl && <Insignia tono={cl[1]} icono={cl[2]}>{cl[0]}</Insignia>}
+          {e.doc_id && <Insignia icono="file-signature">Consentimiento firmado</Insignia>}</div>
+        <p className="m-0 text-sm text-muted-foreground">{fecha(e.creado)} · {hace(e.creado)}</p>
       </div>
-      {e.aptitud && <p className="em-hi__apt"><Icono n="badge-check" /> Aptitud: <b>{e.aptitud.replace(/_/g, ' ')}</b></p>}
-      {e.conclusion && <p className="em-hi__concl">{e.conclusion}</p>}
-      <div className="em-hi__est">
-        <div className="em-hi__esth"><span><Icono n="folder-heart" /> Estudios <b>{nf(e.archivos.length)}</b></span>
-          <Link className="ck-btn ck-btn--soft ck-btn--sm" to={`${crm.ver(e.id)}#sec-estudios`}><Icono n="monitor" /> {e.archivos.length ? 'Ver estudios' : 'Adjuntar estudios'}</Link></div>
-        {e.archivos.length ? <ul className="em-hi__arch">{e.archivos.slice(0, 6).map((a) => (
-          <li key={a.id}><Icono n={ICO_EXT[a.ext] ?? 'file'} /><span>{a.nombre}</span><small>{a.ext.toUpperCase()}{a.fecha ? ` · ${fecha(a.fecha)}` : ''}</small></li>))}
-          {e.archivos.length > 6 && <li className="ck-muted">+{nf(e.archivos.length - 6)} más</li>}</ul>
-          : <p className="ck-muted em-hi__vacio"><Icono n="inbox" /> Sin análisis ni imágenes cargados.</p>}
-      </div>
-      {e.notas.length > 0 && <div className="em-hi__notas">
-        <h4 className="em-hi__h"><Icono n="notebook-pen" /> Notas de evolución · {nf(e.notas.length)}</h4>
-        {e.notas.slice(0, 4).map((n) => <Nota key={n.id} n={n} />)}
-        {e.notas.length > 4 && <a className="em-hi__mas" href={crm.notas(e.id)}>Ver las {nf(e.notas.length)} notas <Icono n="arrow-right" /></a>}
-      </div>}
-    </div>
+      <dl className="m-0 grid grid-cols-1 gap-4 sm:grid-cols-2">
+        <Dato etiqueta="Vigencia"><Vigencia e={e} /></Dato>
+        <Dato etiqueta="Médico que firma">{e.medico ? drTxt(e.medico, e.medico_sexo) : 'Médico del sistema'}</Dato>
+        <Dato etiqueta="Empresa">{e.empresa ?? 'Particular'}</Dato>
+        {e.aptitud && <Dato etiqueta="Aptitud"><span className="capitalize">{e.aptitud.replace(/_/g, ' ')}</span></Dato>}
+      </dl>
+      {e.conclusion && <div className="grid gap-1"><span className={DATO_T}>Conclusión</span><p className="m-0 text-sm break-words">{e.conclusion}</p></div>}
+      <Bloque titulo={`Estudios · ${nf(e.archivos.length)}`} icono="folder-heart"
+        extra={<BotonEnlace variante="soft" tamano="sm" icono="monitor" href={`${crm.ver(e.id)}#sec-estudios`}>{e.archivos.length ? 'Ver estudios' : 'Adjuntar estudios'}</BotonEnlace>}>
+        {e.archivos.length ? <ul className={LISTA}>{e.archivos.slice(0, 6).map((a) => (
+          <li key={a.id} className={FILA_SUAVE}><Icono n={ICO_EXT[a.ext] ?? 'file'} /><span className="min-w-0 flex-1 break-words">{a.nombre}</span>
+            <small className="flex-none text-xs text-muted-foreground">{a.ext.toUpperCase()}{a.fecha ? ` · ${fecha(a.fecha)}` : ''}</small></li>))}
+          {e.archivos.length > 6 && <li className="text-sm text-muted-foreground">+{nf(e.archivos.length - 6)} más</li>}</ul>
+          : <p className={APOYO}>Sin análisis ni imágenes cargados.</p>}
+      </Bloque>
+      {e.notas.length > 0 && <Bloque titulo={`Notas de evolución · ${nf(e.notas.length)}`} icono="notebook-pen"
+        extra={e.notas.length > 4 ? <BotonEnlace variante="ghost" tamano="sm" href={crm.notas(e.id)}>Ver las {nf(e.notas.length)}</BotonEnlace> : undefined}>
+        <ul className={LISTA}>{e.notas.slice(0, 4).map((n) => <Nota key={n.id} n={n} />)}</ul>
+      </Bloque>}
+    </Tarjeta>
   );
 }
 
@@ -66,10 +74,10 @@ export function Actual({ e, reciente, volver }: { e: EvalLinea; reciente: EvalLi
 export function Pie({ e, cons, crear }: { e: EvalLinea; cons: string | null; crear: boolean }) {
   const fin = e.estado === 'finalizado';
   return <>
-    <Link className="ck-btn ck-btn--primary" to={crm.ver(e.id)}><Icono n="eye" /> Abrir</Link>
-    {crear && e.estado !== 'anulado' && <Link className="ck-btn ck-btn--ghost" to={crm.editar(e.id)}><Icono n="pencil" /> Editar</Link>}
-    {fin && <button type="button" className="ck-btn ck-btn--ghost" onClick={(ev) => menuPdf(ev.currentTarget, e.id)}><Icono n="file-text" /> PDF</button>}
-    {fin && <a className="ck-btn ck-btn--ghost" href={crm.notas(e.id)}><Icono n="notebook-pen" /> {e.notas.length ? 'Notas' : 'Nota de evolución'}</a>}
-    {fin && cons && <Link className="ck-btn ck-btn--ghost" to={cons}><Icono n="clipboard-list" /> Consentimiento</Link>}
+    <BotonEnlace variante="primary" icono="eye" href={crm.ver(e.id)}>Abrir</BotonEnlace>
+    {crear && seEdita(e.estado) && <BotonEnlace variante="ghost" icono="pencil" href={crm.editar(e.id)}>Editar</BotonEnlace>}
+    {fin && <Boton variante="ghost" icono="file-text" onClick={(ev) => menuPdf(ev.currentTarget, e.id)}>PDF</Boton>}
+    {fin && <BotonEnlace variante="ghost" icono="notebook-pen" href={crm.notas(e.id)}>{e.notas.length ? 'Notas' : 'Nota de evolución'}</BotonEnlace>}
+    {fin && cons && <BotonEnlace variante="ghost" icono="clipboard-list" href={cons}>Consentimiento</BotonEnlace>}
   </>;
 }

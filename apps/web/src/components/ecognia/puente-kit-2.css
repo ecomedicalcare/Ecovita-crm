@@ -4,91 +4,29 @@
  * Las animaciones que mueve JS (pila de avisos, indicador de Alternar) siguen con transform.
  */
 
-/* ── Avisos (toast): .ck-toasts > .ck-toast.ck-toast--<tipo> ── */
-.ck-toasts {
-  @apply pointer-events-none fixed right-4 bottom-4 z-10050 block w-90 max-sm:right-3 max-sm:left-3 max-sm:w-auto;
-  max-width: calc(100vw - 2rem);
-  height: var(--ck-toasts-h, 0);
-  transition: height 0.3s var(--ck-ease);
-}
-.ck-toast {
-  --t: var(--ck-info);
-  @apply pointer-events-auto absolute right-0 bottom-0 flex w-max max-w-full min-w-0 items-center gap-2.5 rounded-xl border border-l-4 border-border border-l-(--t) bg-popover py-2.5 pr-3 pl-3.5 text-sm font-semibold text-popover-foreground opacity-0 shadow-lg max-sm:left-0 max-sm:w-auto;
-  transform: translateY(14px) scale(0.96);
-  transform-origin: 50% 100%;
-  transition:
-    opacity 0.25s,
-    transform 0.3s var(--ck-ease);
-}
-.ck-toasts .ck-toast.is-in {
-  @apply opacity-100;
-  transform: translateY(var(--ty, 0)) scale(var(--ts, 1));
-  transition:
-    opacity 0.25s,
-    transform 0.35s var(--ck-ease);
-}
-.ck-toast.is-out {
-  @apply opacity-0;
-  transform: translateX(20px);
-}
-.ck-toasts .ck-toast.is-oculto {
-  @apply pointer-events-none opacity-0;
-}
-.ck-toasts:not(.is-abierto) .ck-toast.is-in:not(:last-child) .ck-toast__msg {
-  @apply opacity-55;
-}
-.ck-toast--ok {
-  --t: var(--ck-ok);
-}
-.ck-toast--error {
-  --t: var(--ck-danger);
-}
-.ck-toast--info {
-  --t: var(--ck-info);
-}
-.ck-toast--live {
-  --t: var(--ck-acc);
-}
-.ck-toast--warn {
-  --t: var(--ck-warn);
-}
-.ck-toast__ico {
-  @apply inline-grid place-items-center text-(--t);
-}
-.ck-toast__msg {
-  @apply flex-1;
-}
-/* La acción del aviso: tinte del tipo y texto de lectura (R7: el color no es texto) */
-.ck-toast__btn {
-  @apply cursor-pointer rounded-full border-0 bg-(--t)/15 px-3 py-1.5 text-xs font-extrabold text-foreground hover:bg-(--t)/25;
-}
-.ck-toast__x {
-  @apply inline-grid size-6 cursor-pointer place-items-center rounded-full border-0 bg-transparent p-0 text-muted-foreground hover:bg-muted-foreground/15;
-}
-
 /* ── Menú contextual ⋯ (.ck-menu, lo coloca kit/Menu.tsx) ── */
 .ck-menu {
-  @apply fixed z-9800 min-w-55 rounded-xl border border-border bg-popover p-1.5 text-popover-foreground shadow-lg;
+  @apply relative z-9800 max-h-(--radix-dropdown-menu-content-available-height) min-w-55 origin-(--radix-dropdown-menu-content-transform-origin) overflow-y-auto overscroll-contain rounded-lg border border-border bg-popover p-2 text-popover-foreground shadow-lg;
   animation: ckPop 0.18s var(--ck-ease);
-}
-.ck-menu[hidden] {
-  @apply hidden;
 }
 .ck-menu button,
 .ck-menu a {
-  @apply flex w-full cursor-pointer items-center gap-2.5 rounded-md border-0 bg-transparent px-3 py-2.5 text-left text-sm font-semibold text-popover-foreground no-underline outline-none hover:bg-accent focus-visible:bg-accent;
+  @apply flex w-full cursor-pointer items-center gap-2 rounded-md border-0 bg-transparent px-4 py-2 text-left text-sm font-semibold text-popover-foreground no-underline outline-none hover:bg-accent focus-visible:bg-accent;
 }
 .ck-menu .is-danger {
   @apply text-destructive-texto hover:bg-destructive/10 focus-visible:bg-destructive/10;
 }
 .ck-menu hr {
-  @apply mx-1 my-1.5 border-0 border-t border-border;
+  @apply mx-2 my-2 border-0 border-t border-border;
 }
 
 /* ── Alternar (2 o 3 opciones con indicador deslizante). Fondo, color de borde y sombra los pone el estilo «hondo» de
    Personalizar (kit/estilos/12-contenedores.css), igual que en la barra de páginas. ── */
 .ck-alt {
-  @apply relative isolate inline-flex max-w-full items-center gap-0.5 rounded-lg border p-0.75;
+  @apply relative isolate inline-flex max-w-full items-center gap-0.5 rounded-md border p-0.75;
+  /* Con más opciones de las que caben (240 px), pasa a fila deslizable sin barra en vez de salirse de la página. */
+  overflow-x: auto;
+  scrollbar-width: none;
 }
 .ck-alt__ind {
   @apply absolute inset-y-0.75 left-0 -z-1 rounded-md bg-primary bg-degradado shadow-boton;
@@ -128,7 +66,7 @@ html[data-motion='off'] .ck-alt__ind {
   @apply text-foreground tabular-nums;
 }
 .ck-pager__nav {
-  @apply m-0 inline-flex items-center justify-center gap-1 rounded-xl border p-1;
+  @apply m-0 inline-flex items-center justify-center gap-1 rounded-lg border p-1;
 }
 .ck-pager__nav:empty {
   @apply hidden;

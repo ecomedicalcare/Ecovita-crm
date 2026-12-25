@@ -24,7 +24,10 @@ export function crearMovimiento({ bar, nav, layer, pill, drops }: Piezas) {
   const caja = (t: HTMLElement): Caja => {
     const n = nav.getBoundingClientRect();
     const r = t.getBoundingClientRect();
-    return { x: r.left - n.left + nav.scrollLeft, w: r.width, y: r.top - n.top + nav.scrollTop, h: r.height };
+    // Dentro de un modal que entra con zoom, la caja sale escalada y la pastilla quedaba más corta que la pestaña
+    // (Personalizar, Carlos 12-dic-2026): se lleva a la medida real con la escala del momento
+    const s = nav.offsetWidth ? n.width / nav.offsetWidth || 1 : 1;
+    return { x: (r.left - n.left) / s + nav.scrollLeft, w: r.width / s, y: (r.top - n.top) / s + nav.scrollTop, h: r.height / s };
   };
 
   const posicionar = (t: HTMLElement | null | undefined) => {

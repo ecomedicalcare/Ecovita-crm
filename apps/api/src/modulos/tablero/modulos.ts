@@ -79,7 +79,7 @@ const DEFS: Partial<Record<ModuloDashId, Def>> = {
       count(*) FILTER (WHERE tipo_item = 'producto' AND coalesce(activo, true) AND coalesce(stock_minimo, 0) > 0 AND coalesce(stock_actual, 0) <= stock_minimo) AS stk
       FROM finanzas.items WHERE deleted_at IS NULL`,
     kpis: (f) => [k('total', 'Ítems en catálogo', n(f, 'tot'), 'package', 'blue'), k('servicios', 'Servicios', n(f, 'ser'), 'microscope', 'cyan'),
-      k('productos', 'Productos', n(f, 'pro'), 'package', 'green'), k('inactivos', 'Inactivos', n(f, 'ina'), 'ban', 'amber'), k('stock', 'Con stock bajo', n(f, 'stk'), 'triangle-alert', 'red')] },
+      k('productos', 'Productos', n(f, 'pro'), 'package', 'green'), k('inactivos', 'Inactivos', n(f, 'ina'), 'ban', 'amber'), k('stock', 'Con existencia baja', n(f, 'stk'), 'triangle-alert', 'red')] },
   certificados: { titulo: 'Certificados médicos', icono: 'badge-check', url: '/certificados', tono: 'blue',
     sql: `SELECT count(*) FILTER (WHERE ${HOY('fecha_emision')}) AS hoy, count(*) FILTER (WHERE ${PER('fecha_emision')}) AS per,
       count(*) FILTER (WHERE ${PRV('fecha_emision')}) AS per_p, count(*) FILTER (WHERE estado = 'activo') AS act,

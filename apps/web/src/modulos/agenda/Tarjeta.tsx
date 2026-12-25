@@ -1,11 +1,13 @@
+import { Insignia } from '@/components/ecognia/Insignias';
 import { TAR } from './clasesTarjeta';
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { Origen } from './Origen';
 import type { CitaAgenda, OpcionesAgenda } from '@ecovita/shared';
-import { Boton, BotonEnlace, BotonIcono, Icono, useCapa } from '@/kit';
+import { Boton, BotonEnlace, BotonIcono, Icono, hayCapaAbierta, useCapa } from '@/kit';
 import { rutaHcPaciente } from '../historia/rutas';
 import type { AccionCita } from './Detalle';
 import { colorDe, diaLargo, dinero, h12, nombreEstado } from './util';
+import { enlaceWa } from '@/lib/whatsapp';
 
 /**
  * Tarjeta flotante de la cita (la del CRM, al estilo de Google Calendar): aparece junto a la cita al hacer clic y trae
@@ -16,7 +18,6 @@ import { colorDe, diaLargo, dinero, h12, nombreEstado } from './util';
 export interface Rapida { c: CitaAgenda; el: HTMLElement | null }
 interface Props { r: Rapida | null; op: OpcionesAgenda; hoy: string; onCerrar: () => void; accion: (c: CitaAgenda, a: AccionCita) => void; detalle: (c: CitaAgenda) => void }
 const ANCHO = 360;
-const wa = (t: string) => `https://wa.me/${(t.replace(/\D/g, '').length === 10 ? '1' : '') + t.replace(/\D/g, '')}`;
 
 export function Tarjeta({ r, op, hoy, onCerrar, accion, detalle }: Props) {
   const caja = useRef<HTMLDivElement>(null);
@@ -39,7 +40,7 @@ export function Tarjeta({ r, op, hoy, onCerrar, accion, detalle }: Props) {
     if (!r) return;
     const fuera = (e: PointerEvent) => {
       const t = e.target as HTMLElement;
-      if (!caja.current?.contains(t) && !t.closest('.ag-bloque, .ag-chip, .ck-modal-ov, .ck-menu, .ck-modal-ov, .ck-drawer')) onCerrar();
+      if (!caja.current?.contains(t) && !t.closest('.ag-bloque, .ag-chip') && !hayCapaAbierta()) onCerrar();
     };
     document.addEventListener('pointerdown', fuera, true);
     return () => document.removeEventListener('pointerdown', fuera, true);
@@ -98,14 +99,14 @@ export function Tarjeta({ r, op, hoy, onCerrar, accion, detalle }: Props) {
         </ul>
         <div className={TAR.cobro}>
           <span>Total <b>{dinero(c.costo_final ?? 0)}</b></span>
-          {c.pagado ? <span className="ck-tag ck-tag--ok"><Icono n="badge-check" /> Cobrada</span> : Number(c.costo_final) > 0 ? <span className="ck-tag ck-tag--warn">Sin cobrar</span> : null}
+          {c.pagado ? <Insignia tono="ok" icono="badge-check">Cobrada</Insignia> : Number(c.costo_final) > 0 ? <Insignia tono="aviso">Por cobrar</Insignia> : null}
           {cobrable && <Boton variante="soft" tamano="sm" icono="banknote" onClick={() => hacer('cobrar')}>Cobrar</Boton>}
-          {c.pagado && <Boton variante="ghost" tamano="sm" icono="printer" onClick={() => hacer('recibo')}>Recibo</Boton>}
+          {c.pagado && <Boton variante="ghost" tamano="sm" icono="printer" onClick={() => hacer('recibo')}>Imprimir recibo</Boton>}
         </div>
         {c.telefono && (
           <div className={TAR.contacto}>
-            <a className="ck-btn ck-btn--ghost ck-btn--sm" href={`tel:${c.telefono}`}><Icono n="phone" /> {c.telefono}</a>
-            <a className={`ck-btn ck-btn--ghost ck-btn--sm ${TAR.whatsapp}`} href={wa(c.telefono)} target="_blank" rel="noopener"><Icono n="message-circle" /> WhatsApp</a>
+            <BotonEnlace variante="ghost" tamano="sm" icono="phone" href={`tel:${c.telefono}`}>{c.telefono}</BotonEnlace>
+            <BotonEnlace variante="ghost" tamano="sm" icono="message-circle" href={enlaceWa(c.telefono)} target="_blank" rel="noopener" className={TAR.whatsapp}>WhatsApp</BotonEnlace>
           </div>
         )}
         {c.notas && <p className={TAR.nota}><Icono n="sticky-note" /> {c.notas}</p>}

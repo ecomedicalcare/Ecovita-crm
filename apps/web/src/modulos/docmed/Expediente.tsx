@@ -4,7 +4,7 @@ import { useConsulta } from '@/lib/consulta';
 import { claveExp, expediente, tipoDe, type Ambito } from './api';
 import { menuDoc } from './acciones';
 import { CANAL, abrirEnvio, abrirZip, resumenEnvio, verPdf } from './envio/util';
-import { abrirRecibo } from './pdf/recibo';
+import { abrirTicket } from './pdf/recibo';
 import type { PedidoEmitir } from './emitir/ModalEmitir';
 
 /**
@@ -42,7 +42,7 @@ export function Expediente({ pid, ambito, op, onCerrar, emitir, editar }: Props)
                 {x.envio && <div className="dm-envio-tag"><Icono n={CANAL[x.envio.canal]?.ico ?? 'send'} /> {resumenEnvio(x.envio)}</div>}
                 {op.perm.imprimir && <footer><Boton variante="soft" tamano="sm" icono="file-text" onClick={() => { const g = x.grupo ? d.docs.filter((y) => y.grupo === x.grupo) : [x]; verPdf(g.map((y) => y.id), g.findIndex((y) => y.id === x.id)); }}>Ver PDF</Boton>
                   <Boton variante="ghost" tamano="sm" icono="send" disabled={x.estado === 'anulada'} onClick={() => abrirEnvio(x.id)}>Enviar</Boton>
-                  <BotonIcono icono="qr-code" etiqueta="Recibo QR para imprimir" onClick={() => void abrirRecibo(x.id)} />
+                  <BotonIcono icono="qr-code" etiqueta="Ticket de acceso para imprimir" onClick={() => void abrirTicket('indicacion', x.id)} />
                   {x.impresa > 0 && <small>Impreso {x.impresa}×</small>}</footer>}
               </article>
             );

@@ -1,5 +1,6 @@
 import { CONDICIONES_PERSONALES, type FilaHc, type ListaHc, type PacienteHcBusqueda } from '@ecovita/shared';
 import { num, sel, uno } from '@/lib/pg';
+import { buscarPaciente } from '../pacientes/buscar';
 import { nombreMed, type Quien } from './comun';
 import { edadTxt, fechaSql, hoyRd } from './util';
 
@@ -20,13 +21,12 @@ export async function listar(q: Quien, f: { filtro: string; q: string; medico: n
   const med = q.med?.id ?? 0;
   const r: Record<string, unknown> = { uid: q.uid, med, en7: new Date(Date.now() + 7 * 86400_000 - 4 * 3600_000).toISOString().slice(0, 10) };
   const W = [`hc.${V}`, `p.${V}`];
-  if (f.q) {
+  const bp = f.q ? buscarPaciente(f.q) : null;
+  if (f.q && bp) {
     r.like = `%${f.q.replace(/[\\%_]/g, '\\$&')}%`;
     r.pre = `${f.q.replace(/[\\%_]/g, '\\$&')}%`;
-    const dig = f.q.replace(/\D/g, '');
-    if (dig) r.dig = `%${dig}%`;
-    W.push(`(sistema.sin_tildes(concat_ws(' ', p.nombre, p.apellido)) LIKE sistema.sin_tildes(:like) OR sistema.sin_tildes(concat_ws(' ', p.apellido, p.nombre)) LIKE sistema.sin_tildes(:like)
-      OR p.codigo ILIKE :like OR hc.numero_expediente ILIKE :like OR p.pasaporte ILIKE :like OR p.telefono ILIKE :like${dig ? " OR replace(p.cedula,'-','') LIKE :dig" : ''}
+    Object.assign(r, bp.r);
+    W.push(`((${bp.sql})
       OR EXISTS (SELECT 1 FROM clinico.hc_consultas qx WHERE qx.historia_clinica_id = hc.id AND qx.${V} AND (qx.diagnostico_nombre ILIKE :like OR qx.diagnostico_cie10 ILIKE :pre)))`);
   }
   if (f.medico) (W.push(`EXISTS (SELECT 1 FROM clinico.hc_consultas mx WHERE mx.historia_clinica_id = hc.id AND mx.${V} AND mx.medico_id = :mf)`), (r.mf = f.medico));
@@ -93,15 +93,12 @@ export async function buscarPacientes(texto: string, id = 0): Promise<PacienteHc
   let rows: Record<string, unknown>[];
   if (id) rows = await sel(`SELECT ${cols} FROM clinico.pacientes p WHERE p.id = :id AND p.${V}`, { id });
   else {
-    const q = texto.trim();
-    if ([...q].length < 2) return [];
-    const dig = q.replace(/\D/g, '');
+    const bp = [...texto.trim()].length < 2 ? null : buscarPaciente(texto);
+    if (!bp) return [];
     rows = await sel(
       `SELECT * FROM (SELECT ${cols} FROM clinico.pacientes p WHERE p.activo AND p.${V}
-          AND (sistema.sin_tildes(concat_ws(' ', p.nombre, p.apellido)) LIKE sistema.sin_tildes(:like) OR sistema.sin_tildes(concat_ws(' ', p.apellido, p.nombre)) LIKE sistema.sin_tildes(:like)
-               OR p.codigo ILIKE :like OR p.pasaporte ILIKE :like${dig ? " OR replace(p.cedula,'-','') LIKE :dig" : ''})) x
-        ORDER BY (hc_id IS NULL), apellido, nombre LIMIT 10`,
-      { like: `%${q.replace(/[\\%_]/g, '\\$&')}%`, ...(dig ? { dig: `%${dig}%` } : {}) });
+          AND ${bp.sql}) x
+        ORDER BY (hc_id IS NULL), apellido, nombre LIMIT 10`, bp.r);
   }
   return rows.map((x) => ({
     id: Number(x.id), codigo: (x.codigo as string) ?? null, nombre: String(x.nombre ?? ''), apellido: String(x.apellido ?? ''), sexo: (x.sexo as string) ?? null,

@@ -45,12 +45,19 @@ export async function ordenesDeFactura(t: Cliente, docId: number, uid: number): 
   if (!d?.pid) return vacio(); // sin paciente (consumidor final): nacen cuando se vincula su ficha a la cita
   // La cita se bloquea: «Atender sin factura» de la misma cita espera a esta factura (y la ve), sin duplicar órdenes
   if (d.cita) { await uno(`SELECT 1 AS x FROM agenda.citas WHERE id = :c FOR UPDATE`, { c: d.cita }, t); await enlazarEstudios(t, docId, d.cita); }
-  const ls = await sel<{ id: number; item: number; servicio: string; cant: number; ce: number | null; med: number | null }>(`SELECT l.id::int AS id, l.item_id::int AS item,
-      ${SERVICIO_SQL} AS servicio, greatest(1, ceil(l.cantidad))::int AS cant, l.cita_estudio_id::int AS ce, l.medico_id::int AS med
+  const ls = await sel<{ id: number; item: number; servicio: string; cant: number; ce: number | null; med: number | null; mapeo: boolean }>(`SELECT l.id::int AS id, l.item_id::int AS item,
+      ${SERVICIO_SQL} AS servicio, greatest(1, ceil(l.cantidad))::int AS cant, l.cita_estudio_id::int AS ce, l.medico_id::int AS med, i.mapeo_region IS NOT NULL AS mapeo
     FROM ventas.lineas l JOIN finanzas.items i ON i.id = l.item_id LEFT JOIN finanzas.item_subcategorias sc ON sc.id = i.subcategoria_id
-    WHERE l.documento_id = :id AND ${SERVICIO_SQL} <> 'ninguno' ORDER BY l.orden, l.id`, { id: docId }, t);
+    WHERE l.documento_id = :id AND (${SERVICIO_SQL} <> 'ninguno' OR i.mapeo_region IS NOT NULL) ORDER BY l.orden, l.id`, { id: docId }, t);
   const r = vacio();
   for (const l of ls) {
+    // map-2b: el «Mapeo vascular» va dentro del estudio Doppler: su línea solo adopta la orden «Por facturar» del mapeo
+    // agregado (D3); nunca abre un estudio ni una orden propios
+    if (l.mapeo) {
+      for (let unidad = 1; unidad <= Math.min(l.cant, 50); unidad++)
+        if (await adoptarOrden(t, { pid: d.pid, doc: docId, linea: l.id, unidad, item: l.item, ce: null, cita: d.cita })) r.ordenes++;
+      continue;
+    }
     // El estudio que ya tiene su orden de la ARS (cubierto al 100 %) no se duplica
     if (l.ce && (await uno(`SELECT 1 AS x FROM clinico.ordenes WHERE cita_estudio_id = :ce AND origen = 'ars' AND estado <> 'anulada'`, { ce: l.ce }, t))) continue;
     for (let unidad = 1; unidad <= Math.min(l.cant, 50); unidad++) {

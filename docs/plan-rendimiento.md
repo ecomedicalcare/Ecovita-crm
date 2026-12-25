@@ -1,5 +1,8 @@
 # Plan de rendimiento y afinado de Ecognia (Carlos, 8-dic-2026)
 
+> **Orden y fases (9-dic-2026):** este plan se trabaja dentro de `docs/plan-ui-por-modulo.md`, que manda en el orden.
+> Aquí queda el detalle de cómo medir y qué se hizo; las fases 3 y 4 entran en la ronda ui-6 (marco) y cada módulo se mide en su fase M4.
+
 Objetivo: que Ecognia **abra lo más rápido posible y se sienta fluida**, conservando su identidad, y afinar algunos
 detalles de tamaño y espacio. Nace de comparar Ecognia con Kontab: Carlos quiere el mismo orden y limpieza, pero sin perder
 los adornos de la marca, solo optimizándolos.
@@ -87,6 +90,9 @@ La línea base de hoy está en `docs/rendimiento/linea-base.json` (fase 0). Cada
   hoy: pestaña oculta, movimiento apagado en Personalizar y «reducir movimiento» del sistema.
 - **Equipos lentos:** si el equipo no da la fluidez, la red se ajusta sola (menos nodos o menos cuadros por segundo), con
   el mismo aspecto.
+- ✅ **Hecho en ui-6a (12-dic):** `marco/red/dibujo.ts` (dibujo sin DOM, se aligera solo si un cuadro pasa de 8 ms),
+  `marco/red/red.worker.ts` (OffscreenCanvas) y `marco/corriente-neuronal.ts` (colores, pulso y pausas; sin worker dibuja
+  en la página como antes). Probado: 0 cuadros con una ventana abierta y vuelve al cerrarla, con y sin worker.
 - **Vidrio:** el desenfoque real se queda en las islas del menú y del encabezado. Las tarjetas llevan un vidrio que se ve
   igual pero no se recalcula en cada cuadro. Carlos lo aprueba viendo la comparación lado a lado.
 
@@ -95,6 +101,11 @@ La línea base de hoy está en `docs/rendimiento/linea-base.json` (fase 0). Cada
 - **Título** a escala fija: 24 px con su ícono de 36 px (hoy llega a 29,6 px desde los 885 px de ancho).
 - **Un solo margen de página** (hoy se suman el del contenedor y el de la página).
 - **Tarjetas de cifras** más bajas, con su caja de ícono.
+- ✅ **Hecho en ui-6b (12-dic, aprobado por Carlos en la página de comparación):** vidrio sin recálculo (las tarjetas,
+  pestañas y filas de botones ya no desenfocan el fondo; con el procesador 4× más lento el Inicio pasó de 20–22 a 30–35
+  cuadros por segundo al desplazar), título de 24 px con ícono de 36 px en todas las medidas (`--text-pagina`), pestañas
+  de 40 px en escritorio (48 por pestaña con el dedo; la medida la dejó Carlos a los agentes de diseño), tarjetas de
+  cifras de 178 a 122 px con la línea al lado de la cifra. El margen único ya estaba desde ui-4d.
 
 ### Cierre
 - `auditor-rendimiento`, `auditor-precarga` y `auditor-ui`; responsive en celular, tablet y escritorio, en claro y oscuro.

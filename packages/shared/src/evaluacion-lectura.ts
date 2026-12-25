@@ -9,7 +9,7 @@ export const CATEGORIAS_ARCHIVO: readonly [string, string, string][] = [
   ['audiometria', 'Audiometría', 'ear'], ['espirometria', 'Espirometría', 'wind'], ['laboratorio', 'Laboratorio', 'flask-conical'],
   ['rayos_x', 'Rayos X', 'bone'], ['otro', 'Otro estudio', 'file'],
 ];
-export interface ArchivoEval { id: number; nombre: string; ext: string; categoria: string; fecha: string | null; kb: number; origen: 'ecognia' | 'crm'; legacyId: number | null }
+export interface ArchivoEval { id: number; nombre: string; ext: string; categoria: string; fecha: string | null; kb: number }
 export interface Extraido {
   categoria: string; fuente: 'local' | 'ia'; encontrados: number; aviso?: string;
   audio?: { od: Umbrales; oi: Umbrales };
@@ -55,14 +55,21 @@ const SINONIMOS: Record<string, RegExp> = {
   ldl: /\b(ldl|colesterol ldl)\b/i, hdl: /\b(hdl|colesterol hdl)\b/i, trigliceridos: /\btrigl[ií]c[eé]ridos\b/i,
   hemoglobina: /\b(hemoglobina|hgb)\b(?! *glicosilada)/i, leucocitos: /\b(leucocitos|wbc|gl[oó]bulos blancos)\b/i, creatinina: /\bcreatinina\b/i,
 };
-/** Laboratorio: el primer número de la línea de cada análisis, dentro de su rango posible. */
+/** Las unidades traen números que no son el resultado: ×10³/µL, x10^3, 10*3, 1.73 m². */
+const sinUnidades = (l: string) => l.replace(/[x×*]?\s*10\s*(?:[\^*]\s*\d+|[³⁶⁹])/gi, ' ').replace(/1[.,]73\s*m(?:2|²)/gi, ' ');
+/**
+ * Laboratorio: el número que sigue al nombre del análisis (y antes del análisis siguiente, si van varios en la línea). Si
+ * ese valor está fuera de lo posible no se toma otro: el de al lado puede ser el rango de referencia u otro análisis.
+ */
 function leerLab(t: string): Extraido['lab'] | undefined {
   const L = lineas(t), out: Record<string, number | null> = {};
   for (const [k, , , mn, mx] of LAB_VALORES) {
     const l = L.find((x) => SINONIMOS[k]!.test(x));
     if (!l) continue;
-    const resto = l.replace(SINONIMOS[k]!, ' ');
-    let v = (resto.match(/\d+(?:[.,]\d+)?/g) ?? []).map(num).find((x) => (k === 'leucocitos' ? x > 0 : x >= mn && x <= mx));
+    const m = SINONIMOS[k]!.exec(l)!, sigue = sinUnidades(l.slice(m.index + m[0].length));
+    const corte = Math.min(...Object.entries(SINONIMOS).filter(([o]) => o !== k).map(([, re]) => { const i = sigue.search(re); return i < 0 ? sigue.length : i; }));
+    const n = /\d+(?:[.,]\d+)?/.exec(sigue.slice(0, corte));
+    let v = n ? num(n[0]) : undefined;
     if (v != null && k === 'leucocitos' && v < 100) v = Math.round(v * 1000); // 7.5 (×10³/µL) → 7500
     if (v != null && v >= mn && v <= mx) out[k] = v;
   }

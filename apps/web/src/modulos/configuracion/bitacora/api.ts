@@ -6,7 +6,7 @@ import { libroX } from '@/lib/xlsx-libro';
 import { guardar } from '../../docmed/pdf/bytes';
 
 /** Bitácora → /api/configuracion/bitacora(…): lista con filtros, detalle y exportar (Excel con el formato del CRM). */
-export const F0: FiltrosBitacora = { rango: '7d', desde: '', hasta: '', usuario: '', modulo: '', accion: '', cat: '', q: '', page: 1 };
+export const F0: FiltrosBitacora = { rango: '7d', desde: '', hasta: '', usuario: '', modulo: '', accion: '', cat: '', q: '', page: 1, tras: '' };
 export const qs = (f: FiltrosBitacora) => new URLSearchParams(Object.entries(f).filter(([, v]) => v !== '' && v !== undefined).map(([k, v]) => [k, String(v)])).toString();
 export const clave = (f: FiltrosBitacora) => `/api/configuracion/bitacora?${qs(f)}`;
 export const leer = (f: FiltrosBitacora) => api<DatosBitacora>(clave(f), { cache: 'no-store' });

@@ -1,7 +1,6 @@
 import Quill from 'quill';
 import QuillTableBetter from 'quill-table-better';
-import 'quill/dist/quill.snow.css';
-import 'quill-table-better/dist/quill-table-better.css';
+import '@/estilos/quill.css';
 
 /**
  * Registro único de Quill 2 para todo Ecognia (pacs-quill-shared.js del CRM): fuentes, tamaño libre (pt o px),

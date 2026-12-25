@@ -14,7 +14,7 @@ export async function reporteAnual(anio: number) {
     LEFT JOIN contabilidad.tipos_pago tp ON tp.id = c.metodo_pago_id
     LEFT JOIN contabilidad.caja_chica cch ON c.cuenta_destino_tipo = 'caja' AND cch.id = c.caja_destino_id
     LEFT JOIN contabilidad.bancos bk ON c.cuenta_destino_tipo = 'banco' AND bk.id = c.banco_destino_id
-   WHERE c.deleted_at IS NULL AND c.fecha::date BETWEEN :d AND :h ORDER BY c.fecha, c.id`, { d: `${y}-01-01`, h: `${y}-12-31` });
+   WHERE c.deleted_at IS NULL AND c.fecha >= :d::date AND c.fecha < :h::date + 1 ORDER BY c.fecha, c.id`, { d: `${y}-01-01`, h: `${y}-12-31` });
   // (El médico va con alias: antes «m.nombre» pisaba el nombre del paciente en la fila y el reporte salía con el médico.)
   const ids = filas.map((f) => Number(f.id));
   const est = ids.length ? await sel<{ cita_id: number; estudio: string; costo: number }>(

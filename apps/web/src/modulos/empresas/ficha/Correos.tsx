@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import type { FichaEmp } from '@ecovita/shared';
-import { Boton, Celda, Filas, Icono, Vacio } from '@/kit';
+import { Boton, Celda, Tabla, Icono, Vacio } from '@/kit';
 
 const cuando = (f: string) => { const [d = '', h = ''] = f.split(' '); return `${d.split('-').reverse().join('/')} ${h.slice(0, 5)}`; };
 
@@ -18,7 +18,7 @@ export function Correos({ d, enviar }: { d: FichaEmp; enviar: () => void }) {
         <span className="ck-mini-note">{filas.length} de {d.envios.length}</span>
       </div>
       {!filas.length ? <Vacio icono="search-x" titulo="Ninguno con ese resultado" detalle="Elige otro resultado." /> : (
-        <Filas etiqueta="Correos enviados" cols="minmax(7rem, .7fr) minmax(12rem, 1.4fr) minmax(12rem, 1.6fr) minmax(8rem, .9fr) minmax(7rem, .7fr)"
+        <Tabla etiqueta="Correos enviados" cols="minmax(7rem, .7fr) minmax(12rem, 1.4fr) minmax(12rem, 1.6fr) minmax(8rem, .9fr) minmax(7rem, .7fr)"
           cabeceras={['Fecha', 'Para', 'Asunto', 'Adjuntos', 'Resultado']} acciones={false}>
           {filas.map((x, i) => (
             <div key={i} role="row" className="ck-fila">
@@ -33,7 +33,7 @@ export function Correos({ d, enviar }: { d: FichaEmp; enviar: () => void }) {
                 : <span className="ck-tag ck-tag--danger" title={x.detalle}><Icono n="circle-x" /> Falló</span>}</Celda>
             </div>
           ))}
-        </Filas>
+        </Tabla>
       )}
     </section>
   );

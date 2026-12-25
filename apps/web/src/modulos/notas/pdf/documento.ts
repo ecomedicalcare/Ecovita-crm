@@ -1,6 +1,7 @@
 import { CLAVES_VITALES, VITALES, evaluarVital, peorTa, type DocNota, type PdfNotas } from '@ecovita/shared';
 import { C, h } from '../../evaluaciones/pdf/piezas';
 import { envolver } from '../../evaluaciones/pdf/hoja';
+import { membreteLogo } from '@/lib/logoDoc';
 
 /**
  * El PDF de la nota (mPDF carta): membrete, «NOTA DE EVOLUCIÓN MÉDICA», ficha del paciente y del
@@ -37,11 +38,12 @@ export function documentoNota(d: DocNota, p: PdfNotas) {
   let k = 0; const num = () => ++k;
   const filasVit = [];
   for (let i = 0; i < vit.length; i += 4) filasVit.push(`<tr>${vit.slice(i, i + 4).map(([l, val, u, e]) => `<td style="background:${e && e.estado !== 'ok' ? FONDO[e.estado] ?? '#fff' : '#fff'}"><span class="lbl">${h(l)}</span><br><strong style="font-size:13pt;color:#0f172a">${h(val)}</strong> <span style="font-size:7pt;color:#64748b">${h(u)}</span><br><span style="font-size:7pt;font-weight:bold;color:${e ? COL[e.estado] ?? '#64748b' : '#64748b'}">${e ? h(e.texto) : '&nbsp;'}</span></td>`).join('')}${'<td></td>'.repeat(Math.max(0, 4 - vit.slice(i, i + 4).length))}</tr>`);
+  const lg = membreteLogo(c.logo, 'clinicos');
   const cuerpo = `
-<table class="ne-memb"><tr><td style="width:72px">${c.logo ? `<img src="${c.logo}" style="max-height:50px;max-width:70px">` : ''}</td>
+${lg.arriba}<table class="ne-memb"><tr>${lg.izq}
 <td style="padding-left:10px"><strong style="font-size:11.5pt;color:#0f172a">${h(c.nombre)}${c.comercial ? ` &middot; ${h(c.comercial)}` : ''}</strong><br>${c.slogan ? `<span style="font-size:7.5pt;color:#475569;font-style:italic">${h(c.slogan)}</span><br>` : ''}
 <span style="font-size:7pt;color:#475569">${[c.rnc && `RNC: ${h(c.rnc)}`, `Tel: ${h(c.telefono)}`, c.whatsapp && `WhatsApp: ${h(c.whatsapp)}`, c.email && h(c.email), c.web && h(c.web)].filter(Boolean).join(' &middot; ')}</span><br><span style="font-size:7.5pt;color:#475569">${h(c.direccion)}</span></td>
-<td style="width:46mm;text-align:right"><span class="lbl">NOTA No.</span><br><strong style="font-size:10pt;color:#0f172a">${h(n.codigo)}</strong><br><span style="font-size:7pt;color:#64748b">Fecha: ${fdo(n.fecha)}${n.hora ? ` &middot; ${h(n.hora)}` : ''}</span><br><strong style="font-size:7.5pt;color:${est[0]}">${est[1]}</strong></td></tr></table>
+<td style="width:46mm;text-align:right"><span class="lbl">NOTA No.</span><br><strong style="font-size:10pt;color:#0f172a">${h(n.codigo)}</strong><br><span style="font-size:7pt;color:#64748b">Fecha: ${fdo(n.fecha)}${n.hora ? ` &middot; ${h(n.hora)}` : ''}</span><br><strong style="font-size:7.5pt;color:${est[0]}">${est[1]}</strong></td>${lg.der}</tr></table>
 <div class="ne-tit">NOTA DE EVOLUCIÓN MÉDICA</div><div class="ne-tit2">${h(c.nombre)} &mdash; Documento Oficial &middot; ${n.origen === 'consulta' ? 'Consulta de Historia clínica' : 'Evaluación'} origen ${h(n.origen_codigo)}</div>
 ${n.estado === 'anulado' ? `<div style="background:#fee2e2;border:0.5pt solid #fca5a5;padding:4px 9px;font-size:8.5pt;color:#991b1b;margin-bottom:6px"><strong>Nota anulada.</strong> Motivo: ${h(n.motivo_anulacion || 'no especificado')}</div>` : ''}
 ${fichaPaciente(d)}

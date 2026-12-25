@@ -8,6 +8,8 @@ import { baseUrl } from '../docmed/envio';
 import { registrarLog } from '../perfil/registro';
 import { err, exigir, s, type Quien } from './comun';
 import { leerVenta } from './leer';
+import { correoPublicado } from '../correos-motor/enviar';
+import { cabeceraCorreo } from '../marco/identidad';
 
 /**
  * Enviar la factura o la cotización al cliente (fin-4b) por los proveedores del Communication Hub: correo con el PDF
@@ -40,19 +42,20 @@ export async function enviarVenta(q: Quien, i: Record<string, unknown>, p: Petic
     '{enlace}': enlace, '{centro}': await cfgTexto('clinic_name', 'Ecognia'), '{telefono_centro}': await cfgTexto('clinic_phone', ''),
   };
   const render = (t: string) => Object.entries(v).reduce((x, [k, y]) => x.replaceAll(k, y), t).replace(/^./, (c) => c.toUpperCase());
+  const pub = await correoPublicado(cot ? 'cotizacion' : 'factura', v, '#1e3a8a'); // doc-5a: el correo publicado en Plantillas › Correos manda
   let r: { ok: boolean; destino: string; detalle: string; msg: string; abrir?: string };
   if (canal === 'email') {
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(destino)) throw err('Correo inválido.');
-    const txt = render(await plantilla('fact_envio_cuerpo'));
-    const html = `<div style="font-family:Arial,sans-serif;font-size:15px;line-height:1.55;color:#0f172a;max-width:560px"><div style="height:5px;background:#1e3a8a;border-radius:3px;margin-bottom:14px"></div>${esc(txt).replace(/\n/g, '<br>').replaceAll(esc(enlace), `<a href="${esc(enlace)}">${esc(enlace)}</a>`)}</div>`;
+    const txt = pub?.texto ?? render(await plantilla('fact_envio_cuerpo'));
+    const html = pub?.html ?? `<div style="font-family:Arial,sans-serif;font-size:15px;line-height:1.55;color:#0f172a;max-width:560px"><div style="height:5px;background:#1e3a8a;border-radius:3px;margin-bottom:14px"></div>${await cabeceraCorreo()}${esc(txt).replace(/\n/g, '<br>').replaceAll(esc(enlace), `<a href="${esc(enlace)}">${esc(enlace)}</a>`)}</div>`;
     const pdf = s(i.pdf), b = /^[A-Za-z0-9+/=]+$/.test(pdf) ? Buffer.from(pdf, 'base64') : null;
-    const adj = b && b.length > 100 && b.length < 8_000_000 && b.subarray(0, 5).toString() === '%PDF-' ? [{ filename: `${d.numero}.pdf`, content: b, contentType: 'application/pdf' }] : [];
-    const x = await correo(destino, d.cliente_nombre, render(await plantilla('fact_envio_asunto')), html, txt, adj);
+    const adj = (!pub || pub.adjunto) && b && b.length > 100 && b.length < 8_000_000 && b.subarray(0, 5).toString() === '%PDF-' ? [{ filename: `${d.numero}.pdf`, content: b, contentType: 'application/pdf' }] : [];
+    const x = await correo(destino, d.cliente_nombre, pub?.asunto || render(await plantilla('fact_envio_asunto')), html, txt, adj);
     r = x.ok ? { ok: true, destino, detalle: adj.length ? 'Enviado con PDF' : 'Enviado', msg: `Correo enviado a ${destino}.` } : { ok: false, destino, detalle: x.error ?? 'error', msg: `No se pudo enviar el correo: ${x.error ?? 'error'}` };
   } else {
     const tel = e164(destino);
     if (!tel) throw err('Teléfono inválido para WhatsApp.');
-    const txt = render(await plantilla('fact_envio_wa'));
+    const txt = pub?.whatsapp || render(await plantilla('fact_envio_wa'));
     const api = !!(await cfgTexto('whatsapp_api_token')).trim() && !!(await cfgTexto('whatsapp_phone_number_id')).trim();
     r = api && (await whatsapp(null, tel, {}, 'factura', txt)).ok ? { ok: true, destino: tel, detalle: 'API', msg: `WhatsApp enviado a ${tel}.` }
       : { ok: true, destino: tel, detalle: 'Abierto en WhatsApp', msg: 'WhatsApp abierto con el mensaje listo: solo pulsa enviar.', abrir: `https://wa.me/${tel.slice(1)}?text=${encodeURIComponent(txt)}` };

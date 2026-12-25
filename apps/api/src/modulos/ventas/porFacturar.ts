@@ -17,7 +17,9 @@ export async function porFacturar(q: Quien, vista: string, dia: string): Promise
       trim(p.nombre || ' ' || coalesce(p.apellido, '')) AS pn, coalesce(nullif(u.nombre, ''), u.usuario, '') AS autorizo,
       coalesce(nullif(btrim(ce.estudio), ''), i.nombre, '') AS estudio, f.numero AS factura,
       coalesce((SELECT e.numero_estudio FROM pacs.estudios e WHERE e.orden_id = o.id AND e.deleted_at IS NULL LIMIT 1),
-        (SELECT v.codigo FROM clinico.evaluaciones v WHERE v.orden_id = o.id AND v.deleted_at IS NULL LIMIT 1)) AS registro,
+        (SELECT v.codigo FROM clinico.evaluaciones v WHERE v.orden_id = o.id AND v.deleted_at IS NULL LIMIT 1),
+        (SELECT e.numero_estudio FROM pacs.mapas m JOIN pacs.estudios e ON e.id = m.estudio_id WHERE m.orden_id = o.id AND m.deleted_at IS NULL LIMIT 1)) AS registro,
+        EXISTS (SELECT 1 FROM pacs.mapas m WHERE m.orden_id = o.id AND m.deleted_at IS NULL) AS mapeo, o.item_id::int AS item,
       (current_date - (o.creado_en AT TIME ZONE 'America/Santo_Domingo')::date)::int AS dias
     FROM clinico.ordenes o JOIN clinico.pacientes p ON p.id = o.paciente_id LEFT JOIN seguridad.usuarios u ON u.id = o.autorizado_por
     LEFT JOIN agenda.cita_estudios ce ON ce.id = o.cita_estudio_id LEFT JOIN finanzas.items i ON i.id = o.item_id LEFT JOIN ventas.documentos f ON f.id = o.factura_id
@@ -26,7 +28,8 @@ export async function porFacturar(q: Quien, vista: string, dia: string): Promise
     ORDER BY o.creado_en ${hoy ? 'DESC' : 'ASC'}, o.id LIMIT 300`, { d });
   const items = filas.map((r): PorFacturar => ({ id: Number(r.id), fecha: s(r.fecha), urgente: !!r.urgente, motivo: s(r.motivo), autorizo: s(r.autorizo),
     servicio: SERV[s(r.servicio)] ?? s(r.servicio), estudio: s(r.estudio), paciente: { id: Number(r.pid), nombre: s(r.pn) }, cita_id: (r.cita as number) ?? null,
-    registro: (r.registro as string) ?? null, factura: (r.factura as string) ?? null, dias: Number(r.dias) || 0 }));
+    registro: (r.registro as string) ?? null, factura: (r.factura as string) ?? null, dias: Number(r.dias) || 0,
+    mapeo: r.mapeo && r.item ? { item_id: Number(r.item) } : null }));
   const n = await uno<{ n: number }>(`SELECT count(*)::int AS n FROM clinico.ordenes WHERE por_facturar AND estado <> 'anulada'`);
   return { items, pendientes: n?.n ?? 0 };
 }

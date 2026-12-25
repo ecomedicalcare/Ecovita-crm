@@ -42,8 +42,42 @@ Código: `apps/api/src/modulos/plantillas/` (`ajustes.ts`, `lista.ts`, `servicio
       Indicación Médica (con receta) actualizada» con el resumen de plantillas guardadas / eliminadas.
 - [x] Recetas y Órdenes toman lo guardado al instante (se olvida la caché de tipos y de configuración).
 ### Certificados y Médico-legales
-- [x] Pestañas con su resumen (plantillas guardadas / activas) y el botón a sus editores ya migrados (`/certificados/plantillas`,
-      `/medico-legales/plantillas`), cada una con su permiso. Antes el menú «Plantillas» abría Configuraciones del CRM.
+- [x] doc-2b (Carlos, 18-dic-2026): las pestañas Certificados y Médico-legales tienen el editor completo (antes un resumen con
+      un botón a su módulo), cada una con su permiso. `/certificados/plantillas` y `/medico-legales/plantillas` redirigen aquí
+      y los botones «Plantillas» de esos módulos abren su pestaña. Las cifras de recetas solo salen en las pestañas de recetas.
+- [x] doc-2b: botón «Franjas» del diseño del certificado (color de membrete, títulos de sección y banda del pie).
+### Diseño de la hoja (doc-3, Carlos, 18-dic-2026)
+- [x] Pestaña «Diseño de la hoja» (permiso de Indicación médica): Encabezado · Cuerpo · Pie del motor para recetas, órdenes,
+      referimientos e indicaciones; un diseño común, cada tipo con su color, símbolo y título.
+- [x] Piezas que se mueven o se quitan: membrete del médico, paciente, lo indicado, lugar/fecha/vigencia, firmas y sellos,
+      QR y banda del centro; la vigencia también como Dato (`documento.vigencia`, `vigencia_dias`, `vence`). Franjas.
+- [x] «Diseño de siempre» (igual a la hoja de hoy), Guardar borrador, Publicar e interruptor «Usar el diseño nuevo» (apagado
+      al nacer). El papel sigue en «Reglas y papel». Aviso al cambiar de pestaña con cambios sin guardar.
+- [x] Cada documento guarda su versión del diseño (migración 129) y sale con ella al imprimir, en el visor, el PDF, el correo,
+      el ZIP y la validación pública. Prueba e2e `21-diseno-receta`.
+
+### Diseño de la hoja de PACS y evaluación (doc-4a, Carlos, 19-dic-2026)
+- [x] Selector «Documento» (Recetas · PACS · Evaluación), según los permisos: Indicación médica, `puede_cfg_pacs` y
+      `puede_cfg_evaluaciones`. Cada tipo con su diseño, su borrador, su publicación y su interruptor (apagado al nacer).
+- [x] Piezas del informe de PACS: membrete con estado, título, estado y vigencia, paciente, indicación clínica, texto,
+      firmas y sellos, QR y pie de página. De la evaluación: membrete, paciente, texto, firmas y pie de página.
+- [x] Lo que va en el encabezado y en el pie se repite en cada hoja; el cuerpo se reparte con el mismo `paginar` (títulos
+      que no quedan solos, tablas partidas por filas) y el pie dice «Página X de Y». «Diseño de siempre» sale igual a la
+      hoja de hoy (comprobado píxel a píxel).
+- [x] Vista previa en vivo con datos ficticios (`kit/documento/VistaPreviaHtml`), que se encoge al ancho sin ensanchar la
+      página. Cada informe o evaluación guarda su diseño al firmarse (`diseno_id`, migración 130); lo firmado antes sale
+      con la hoja de siempre. Prueba e2e `22-diseno-pacs-eval`.
+
+### Diseño de la hoja de los médico-legales (doc-4b, Carlos, 19-dic-2026)
+- [x] Cuarta opción del selector: **Legales** (`puede_gestionar_plantillas_doc` y ver documentos legales). Vista previa con
+      un documento ficticio y los datos reales del centro (acción `medico-legales/ejemplo`).
+- [x] Piezas: membrete con estado, título, aviso de anulado o revocado, datos del paciente y del documento, texto,
+      declaración, firmas de quien otorga y del testigo, firmas y sellos, verificación (QR, código y huella), texto legal
+      y pie de página. Las firmas van al final y se pueden mover al pie (se repiten en cada hoja).
+- [x] El texto se reparte en hojas: listas por punto (siguen numeradas), tablas por fila; un párrafo más largo que una
+      hoja queda como hoy. «Diseño de siempre» sale igual a la hoja de hoy. Marca de agua ANULADO/REVOCADO en cada hoja.
+- [x] Cada documento guarda su diseño al firmar (`diseno_id`, migración 131; fuera de la huella SHA-256); lo firmado antes
+      sale con la hoja de siempre. Interruptor apagado al nacer. Pruebas `doc-4b-diseno` y e2e `23-diseno-legal`.
 
 ## Diseño normalizado al kit
 - `PestanasGoo` para las 6 secciones (antes una página larga con anclas); `Alternar` para Correo/WhatsApp/SMS, papel del recibo y destino del QR;

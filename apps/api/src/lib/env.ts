@@ -13,10 +13,8 @@ const esquema = z.object({
   JWT_REFRESH_TTL: z.coerce.number().int().default(604800),
   JWT_ISSUER: z.string().default('ecovita-api'),
   CORS_ORIGINS: z.string().default('http://localhost:5173'),
-  /** Dirección pública de Ecovita (enlaces de los correos; nunca se usa el encabezado Host). = BASE_URL del CRM. */
+  /** Dirección pública de Ecovita (enlaces de los correos; nunca se usa el encabezado Host). */
   APP_URL: z.string().default(''),
-  /** Dirección pública del CRM PHP: de ahí se leen el logo y las fotos para los documentos (PDF) mientras convivan. */
-  CRM_PUBLICO_URL: z.string().default('https://ecomedicc.do'),
   // Carpeta privada de los archivos clínicos que sube Ecognia (fuera de la web pública). Vacía = ./archivos-privados
   ARCHIVOS_DIR: z.string().default(''),
   // Clave de la IA externa opcional; si está, manda sobre la guardada en Configuraciones (como ANTHROPIC_API_KEY del CRM)

@@ -6,12 +6,15 @@ import { moduloPorClave, rutaDe } from '@/marco/catalogo';
 import { oculto } from './usePanel';
 import { COLA, FRASE, FRASE_ICO, SEC_T, urgente } from './clases';
 
+/** «Citas de hoy…» → «citas de hoy…», pero las siglas quedan («PACS», «ARS», «e-CF»). */
+const minusculaInicial = (t: string) => (/^[A-ZÁÉÍÓÚÑ][a-záéíóúñ]/.test(t) ? t.charAt(0).toLowerCase() + t.slice(1) : t);
+
 /**
  * Capa «Ahora» (plan §1 y §6b-C):
  * - la frase de estado sigue «¿Qué cambió? → ¿Por qué? → ¿Qué hago?» y sale de reglas fijas (Eco IA la redactará después
  *   con los mismos permisos); siempre trae una acción;
- * - la cola de lo urgente son las alertas del PHP, cada una abre el lugar exacto;
- * - los accesos rápidos del perfil, solo los que el usuario puede abrir (dashAccesos del PHP; con menos de 2, no salen).
+ * - la cola de lo urgente: cada alerta abre el lugar exacto;
+ * - los accesos rápidos del perfil, solo los que el usuario puede abrir (con menos de 2, no salen).
  */
 export function fraseEstado(d: DatosDash, privado: boolean): { cambio: string; porque: string; accion: string; url: string } | null {
   const ag = d.agenda?.ok ? d.agenda.d : null, fi = d.finanzas?.ok ? d.finanzas.d : null;
@@ -19,8 +22,8 @@ export function fraseEstado(d: DatosDash, privado: boolean): { cambio: string; p
   const sinInforme = px?.kpis.find((k) => k.id === 'sin_informe')?.v ?? 0;
   const partes: string[] = [];
   if (ag) partes.push(`Hoy hay ${nf(ag.hoy.total)} ${ag.hoy.total === 1 ? 'cita' : 'citas'} y ${nf(ag.hoy.por_atender)} por atender.`);
-  if (fi) partes.push(`Llevas ${oculto(privado, moneyCorto(fi.hoy.v))} cobrados hoy${fi.hoy.delta !== null ? ` (${fi.hoy.delta >= 0 ? '+' : ''}${nf(fi.hoy.delta, 0)} % contra ayer)` : ''}.`);
-  if (!partes.length && sinInforme) partes.push(`${nf(sinInforme)} estudios de PACS esperan su informe.`);
+  if (fi) partes.push(`Llevas ${oculto(privado, moneyCorto(fi.hoy.v))} cobrados hoy${fi.hoy.delta !== null ? ` (${fi.hoy.delta >= 0 ? '+' : ''}${nf(fi.hoy.delta, 0)} % frente a ayer)` : ''}.`);
+  if (!partes.length && sinInforme) partes.push(sinInforme === 1 ? '1 estudio de PACS espera su informe.' : `${nf(sinInforme)} estudios de PACS esperan su informe.`);
   if (!partes.length) return null;
   let porque = '', accion = 'Abrir la agenda', url = '/agenda';
   const fuera = ag?.puntos.find((p) => p.k === d.rango.hoy && p.fuera);
@@ -29,8 +32,7 @@ export function fraseEstado(d: DatosDash, privado: boolean): { cambio: string; p
     porque = `La inasistencia ${ag.inasistencia.delta > 0 ? 'subió' : 'bajó'} ${nf(Math.abs(ag.inasistencia.delta), 1)} puntos frente al período anterior (${nf(ag.inasistencia.v, 1)} %).`;
     if (ag.inasistencia.delta > 0) accion = 'Revisar los recordatorios';
   } else if (d.alertas[0]) porque = `${d.alertas[0].titulo}: ${d.alertas[0].valor}.`;
-  if (d.alertas[0] && !fuera) { accion = `Ver: ${d.alertas[0].titulo.toLowerCase()}`; url = d.alertas[0].url; }
-  if (d.perfil.id === 'medico' && sinInforme) { accion = 'Ir a los informes de PACS'; url = '/pacs'; }
+  if (d.alertas[0] && !fuera) { accion = `Ver ${minusculaInicial(d.alertas[0].titulo)}`; url = d.alertas[0].url; }
   return { cambio: partes.join(' '), porque, accion, url };
 }
 
@@ -41,7 +43,7 @@ export function FraseEstado({ d, privado }: { d: DatosDash; privado: boolean }) 
     <section className={FRASE} aria-label="Resumen de ahora">
       <span className={FRASE_ICO} aria-hidden="true"><Icono n="sparkles" /></span>
       <p><b>{f.cambio}</b>{f.porque && <> <span>{f.porque}</span></>}</p>
-      <Boton variante="ghost" tamano="sm" icono="arrow-right" className="h-auto min-h-10 max-w-full text-start whitespace-normal" onClick={() => ir(f.url)}>{f.accion}</Boton>
+      <Boton variante="ghost" tamano="sm" icono="arrow-right" className="h-auto min-h-10 max-w-full pointer-coarse:min-h-12 text-start whitespace-normal" onClick={() => ir(f.url)}>{f.accion}</Boton>
     </section>
   );
 }

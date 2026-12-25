@@ -37,7 +37,7 @@ export function Sucursales() {
           extra={<Boton variante="primary" icono="plus" onClick={() => setSuc({})}>Nueva sucursal</Boton>}>
           <ListaSucursales lista={d.sucursales} editar={setSuc} accion={(id, a) => void accion('sucursal', id, a)} />
         </Tarjeta>
-        <Tarjeta id="cfgVen" icono="user-check" tinte="blue" titulo="Vendedores" desc="Quién vende: un usuario del CRM o una persona sin acceso (promotor, vendedor externo). Quien factura sin estar aquí se registra solo como «Cajero»"
+        <Tarjeta id="cfgVen" icono="user-check" tinte="blue" titulo="Vendedores" desc="Quién vende: un usuario con acceso o una persona sin acceso (promotor, vendedor externo). Quien factura sin estar aquí se registra solo como «Cajero»"
           extra={<Boton variante="primary" icono="plus" onClick={() => setVen({})}>Nuevo vendedor</Boton>}>
           <ListaVendedores lista={d.vendedores} editar={setVen} accion={(id, a) => void accion('vendedor', id, a)} />
         </Tarjeta>

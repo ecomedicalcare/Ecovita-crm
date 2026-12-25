@@ -142,11 +142,11 @@ export function BarrasEstado({ datos: todos, vista, giro = false, meta, formato 
         </g>
         <line className="ck-graf__prom" x1="8" x2={W - 8} y1={PISO - alto(prom)} y2={PISO - alto(prom)} />
         {/* A la izquierda: a la derecha lo tapaba el botón ▷. La meta va bajo su línea, así no se pisan si están cerca. */}
-        <text className="ck-graf__rot" x="12" y={PISO - alto(prom) - 5}>Promedio {nf(prom)}</text>
+        <text className="ck-graf__rot" x="12" y={PISO - alto(prom) - 5}>Promedio {formato(prom)}</text>
         {meta != null && (
           <>
             <line className="ck-graf__meta" x1="8" x2={W - 8} y1={PISO - alto(meta)} y2={PISO - alto(meta)} />
-            <text className="ck-graf__rot is-meta" x="12" y={PISO - alto(meta) + 14}>Meta {nf(meta)}</text>
+            <text className="ck-graf__rot is-meta" x="12" y={PISO - alto(meta) + 14}>Meta {formato(meta)}</text>
           </>
         )}
       </svg>

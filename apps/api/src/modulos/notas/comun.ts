@@ -11,6 +11,10 @@ import { registrarLog } from '../perfil/registro';
 export interface Quien { uid: number; claims: AccessClaims }
 export const puede = (q: Quien, p: PermisoPedido) => tienePermiso(q.claims.permisos, q.claims.rol, p);
 export const exigir = (ok: boolean, msg = 'No tienes permiso para esta acción.') => { if (!ok) throw new HttpError(403, msg, 'sin_permiso'); };
+/** «Hoy» en Santo Domingo, no el del servidor (después de las 8 p. m. ya era mañana). */
+export const HOY = `(now() AT TIME ZONE 'America/Santo_Domingo')::date`;
+/** Marca del último guardado (la misma idea que en Evaluación médica). */
+export const VERSION = `coalesce(to_char(n.actualizado_en AT TIME ZONE 'UTC', 'YYYYMMDDHH24MISSUS'), '')`;
 export const err = (msg: string, st = 400, codigo = 'validacion') => new HttpError(st, msg, codigo);
 export const log = (q: Quien, accion: string, desc: string, p: Peticion, ref?: number) => registrarLog(q.uid, accion, 'notas_evolucion', desc, p, { referencia: ref });
 export const s = (v: unknown) => (v == null ? '' : String(v));
@@ -71,7 +75,7 @@ export const COLS = `n.id::int, n.codigo, n.origen, n.evaluacion_id::int, n.cons
   coalesce(esp.nombre, '') AS mesp, coalesce(mf.cmd, '') AS mcmd,
   coalesce((SELECT coalesce(nullif(u.nombre, ''), u.usuario) FROM seguridad.usuarios u WHERE u.id = n.medico_usuario_id), '') AS redacto,
   ${ESTUDIOS}::int AS estudios, (SELECT count(*)::int FROM clinico.notas_evolucion_adendas ad WHERE ad.nota_id = n.id AND ad.deleted_at IS NULL) AS adendas,
-  (n.estado = 'borrador' AND n.fecha_nota < current_date - ${DIAS_BORRADOR_VIEJO}) AS viejo, n.legacy_id::int AS legacy_id`;
+  (n.estado = 'borrador' AND n.fecha_nota < ${HOY} - ${DIAS_BORRADOR_VIEJO}) AS viejo, n.legacy_id::int AS legacy_id`;
 
 /** Edad a una fecha (neEdadTexto): «35 años», «8 meses», «12 días». */
 export function edadTexto(fnac: string | null, ref: string | null): string {

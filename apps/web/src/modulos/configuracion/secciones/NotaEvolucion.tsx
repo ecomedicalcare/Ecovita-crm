@@ -53,7 +53,7 @@ export function NotaEvolucion() {
     <MarcoSeccion s={s} titulo="Nota de Evolución">{() => <>
       <Tarjeta icono="paperclip" tinte="violet" titulo="Adjuntos y edición" desc="Cómo funciona en Ecognia (flujo clínico aprobado por Carlos)">
         <p className="cfg-hp-nota"><Icono n="info" /> <span>Una nota firmada ya no se reabre: se corrige con una <b>adenda</b>. Los estudios de la nota vienen de su
-          <b> Evaluación médica</b> (los adjuntos viejos del CRM se ven de solo lectura). Por eso «Reabrir solo el superadministrador» y los límites de adjuntos del CRM no aplican aquí.</span></p>
+          <b> Evaluación médica</b>. Por eso no hay «Reabrir solo el superadministrador» ni límites de adjuntos propios de la nota.</span></p>
       </Tarjeta>
       <Soap s={s} />
       <Tarjeta icono="file-text" titulo="PDF de la nota de evolución" desc="Firma y sello salen de la ficha del médico (módulo Médicos)">

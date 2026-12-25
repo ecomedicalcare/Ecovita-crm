@@ -1,10 +1,12 @@
 import type { PdfDoc, ValidacionDoc } from '@ecovita/shared';
 import { ej, uno } from '@/lib/pg';
+import { exigirPase, mascaraDoc, mascaraNombre } from '@/lib/validacion';
 import { cfg, cfgBool, cfgNum, cfgTexto } from '../acceso/config';
 import { EDAD, JOIN_MED, err, vigDefecto } from './comun';
 import { comoDataUri, imgPara } from './archivo';
 import { medsDe } from './leer';
 import { tipoDoc } from './tipos';
+import { disenoDe } from './diseno';
 import { clasificar, fmtCedula, fmtTel, hoyRd, signosLeer, vigencia } from './util';
 
 /**
@@ -27,7 +29,7 @@ export async function centroYCfg(): Promise<Pick<PdfDoc, 'centro' | 'cfg'>> {
   return {
     centro: { nombre: await cfgTexto('clinic_name', 'Ecognia'), especialidad: await cfgTexto('clinic_specialty', 'Unidad Médica Diagnóstica'),
       direccion: await cfgTexto('clinic_address', 'Santo Domingo, RD'), telefono: await cfgTexto('clinic_phone', ''), whatsapp: await cfgTexto('clinic_whatsapp', ''),
-      email: await cfgTexto('clinic_email', ''), rnc: await cfgTexto('clinic_rnc', ''), logo: (await imgPara(await cfgTexto('clinic_logo_path', ''))) || 'images/logoadmin.png',
+      email: await cfgTexto('clinic_email', ''), rnc: await cfgTexto('clinic_rnc', ''), logo: await imgPara(await cfgTexto('clinic_logo_path', '')), // sin logo, sin imagen (BTN-2)
       sello: (await cfgBool('clinic_sello_mostrar', true)) ? (await imgPara(await cfgTexto('clinic_sello_path', ''))) || null : null, sello_mm: await n('clinic_sello_size_mm', 25, 10) },
     cfg: { formato: (['carta', 'media', 'a5'].includes(formato) ? formato : 'carta') as PdfDoc['cfg']['formato'], marca_agua: await cfgBool('indicacion_pdf_marca_agua', true),
       marca_alpha: Number(await cfg('indicacion_pdf_marca_agua_alpha', 0.07)) || 0.07, firma: await cfgBool('indicacion_pdf_firma', true), sello: await cfgBool('indicacion_pdf_sello_medico', true),
@@ -48,6 +50,8 @@ async function armar(r: Record<string, unknown>): Promise<PdfDoc> {
     medico: { nombre: String(r.mn ?? ''), sexo: String(r.ms ?? 'M'), especialidad: String(r.mesp ?? ''), subespecialidad: String(r.msub ?? ''), exequatur: String(r.mexe ?? ''),
       cmd: String(r.mcmd ?? ''), firma: (r.mfirma as string) || null, sello: (r.msello as string) || null, sello_forma: String(r.mforma ?? 'circular') },
     ...(await centroYCfg()),
+    // doc-3: el diseño con el que se emitió (vacío = la hoja de siempre)
+    diseno: r.plantilla_id ? await disenoDe(Number(r.plantilla_id)) : null,
   };
 }
 
@@ -60,9 +64,13 @@ export async function datosPdf(id: number, contar: boolean) {
   return armar(r);
 }
 
-/** Validación pública del QR; el PDF por enlace solo si sigue vigente y no está anulado (como el CRM). */
-export async function validar(token: string, conPdf: boolean): Promise<ValidacionDoc | PdfDoc> {
+/**
+ * Validación pública del QR (qr-1, Q2–Q3): estado, fechas, médico y paciente enmascarado, sin el texto ni los
+ * medicamentos. El PDF solo con el pase del paciente (fecha de nacimiento) y si sigue vigente y no está anulado.
+ */
+export async function validar(token: string, pase: string | null, conPdf: boolean): Promise<ValidacionDoc | PdfDoc> {
   if (!/^[a-f0-9]{32}$/.test(token)) throw err('Token de validación inválido o malformado.', 400, 'token');
+  if (conPdf) exigirPase('indicacion', token, pase);
   const r = await uno<Record<string, unknown>>(`${SQL} WHERE i.qr_token = :t AND i.deleted_at IS NULL`, { t: token });
   if (!r) throw err('No se encontró ningún documento con este código de verificación.', 404, 'no_encontrado');
   const d = await armar(r);
@@ -76,11 +84,10 @@ export async function validar(token: string, conPdf: boolean): Promise<Validacio
   return {
     valido, motivo: d.estado === 'anulada' ? 'Este documento fue ANULADO y no tiene validez médica.' : d.vig.restantes < 0 ? 'Este documento está VENCIDO.' : null,
     numero: d.numero, titulo: d.T.titulo, color: d.T.color, simbolo: d.T.simbolo, fecha: d.fecha_emision, vence: d.vig.vence, estado: d.estado, vig: d.vig,
-    paciente: { nombre: d.paciente.nombre, edad: d.paciente.edad, cedula: d.paciente.cedula },
+    paciente: { nombre: mascaraNombre(d.paciente.nombre), doc: mascaraDoc(d.paciente.cedula ?? '') },
     medico: { nombre: `${d.medico.sexo === 'F' ? 'Dra.' : 'Dr.'} ${d.medico.nombre}`.trim(), especialidad: d.medico.especialidad, exequatur: d.medico.exequatur,
       // RONDA 28 del CRM: firma y sello en la página de validación, si Plantillas › Reglas lo enciende (apagado por defecto)
       ...(d.estado !== 'anulada' && (await cfgBool('indicacion_validar_firma_sello', false)) && { firma: await comoDataUri(d.medico.firma), sello: await comoDataUri(d.medico.sello), sello_forma: d.medico.sello_forma }) },
-    cuerpo: d.cuerpo, meds: d.medicamentos.map((m) => ({ n: `${m.nombre_medicamento}${m.concentracion ? ` ${m.concentracion}` : ''}`, pos: [m.dosis, m.frecuencia, m.duracion].filter(Boolean).join(' · ') })),
     centro: d.centro.nombre, pdf: valido,
   };
 }

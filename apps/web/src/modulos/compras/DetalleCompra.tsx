@@ -12,7 +12,7 @@ import * as api from './api';
 const hoy = () => new Date(Date.now() - 4 * 3600_000).toISOString().slice(0, 10);
 const nombreDe = (l: [string, string][], k: string) => l.find(([x]) => x === k)?.[1] ?? '';
 
-export function DetalleCompra({ id, onEditar, onCerrar }: { id: number; onEditar: (f: FacturaCompra) => void; onCerrar: () => void }) {
+export function DetalleCompra({ id, onEditar, onCerrar }: { id: number | string; onEditar: (f: FacturaCompra) => void; onCerrar: () => void }) {
   const { puede } = useAuth(), editar = puede('puede_editar_contabilidad');
   const { datos: d, error, recargar } = useConsulta(`/api/compras/ver?id=${id}`, () => api.ver(id));
   const cat = useConsulta('/api/compras/catalogo', api.catalogo, { activa: editar }).datos;

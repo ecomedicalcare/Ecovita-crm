@@ -1,56 +1,27 @@
-import { pgConfigurado, q } from '@/lib/pg';
-import { estadoEsquema, type EstadoMigracion } from './esquema';
-import { CLINICO, SISTEMA } from './mapas/clinico';
-import { AGENDA } from './mapas/gen/agenda';
-import { CONTABILIDAD } from './mapas/gen/contabilidad';
-import { DOCUMENTOS } from './mapas/gen/documentos';
-import { FINANZAS } from './mapas/gen/finanzas';
-import { HISTORIA } from './mapas/gen/historia';
-import { INVENTARIO } from './mapas/gen/inventario';
-import { PACS } from './mapas/gen/pacs';
-import { SEGURIDAD } from './mapas/seguridad';
+import { q } from '@/lib/pg';
+import { estadoBase, type EstadoBase } from '../basedatos/estado';
+import { PACIENTES } from './mapas/pacientes';
 import { ajustarContadores, crearRefs, copiar } from './motor';
 import { contarMy, hayTablaMy } from './mysql';
 import type { Mapa, ResultadoMapa } from './tipos';
 
 /**
- * Áreas de la copia, en el orden en que deben correr (cada una depende de las anteriores por sus llaves foráneas).
- * pg-1a (a mano): seguridad, sistema y núcleo clínico. pg-1b (generadas con tools/pg/generar.py): el resto.
- * Hay referencias circulares (una factura apunta a su cita y la cita a su asiento): «Copiar todo» hace dos pasadas.
+ * Lo que queda de la copia desde el CRM viejo (lim-1, Carlos 10-dic-2026): solo la ficha de los pacientes, para la copia
+ * final del día del corte (30-dic-2026). Las demás áreas se quitaron: Ecognia arranca limpio (docs/modulos/limpio.md).
+ * El esquema y la conexión viven en /base-datos (modulos/basedatos).
  */
 export const AREAS: { clave: string; titulo: string; mapas: Mapa[] }[] = [
-  { clave: 'seguridad', titulo: 'Seguridad: usuarios y permisos', mapas: SEGURIDAD },
-  { clave: 'sistema', titulo: 'Sistema: configuración y bitácora', mapas: SISTEMA },
-  { clave: 'clinico', titulo: 'Clínico: empresas, médicos y pacientes', mapas: CLINICO },
-  { clave: 'contabilidad', titulo: 'Contabilidad: cuentas, asientos, bancos, caja chica y gastos', mapas: CONTABILIDAD },
-  { clave: 'finanzas', titulo: 'Finanzas: estudios y servicios, NCF, caja y facturas', mapas: FINANZAS },
-  { clave: 'inventario', titulo: 'Inventario: artículos y movimientos', mapas: INVENTARIO },
-  { clave: 'agenda', titulo: 'Agenda: citas, pagos, espera, tareas y calendario', mapas: AGENDA },
-  { clave: 'historia', titulo: 'Historia clínica, evaluaciones y notas de evolución', mapas: HISTORIA },
-  { clave: 'documentos', titulo: 'Documentos médicos: indicaciones, recetas, certificados y médico-legales', mapas: DOCUMENTOS },
-  { clave: 'pacs', titulo: 'PACS: estudios, archivos, informes y plantillas', mapas: PACS },
+  { clave: 'pacientes', titulo: 'Pacientes: la ficha de cada uno (sin foto ni empresa)', mapas: PACIENTES },
 ];
 
-export interface EstadoMigracionGeneral {
-  configurado: boolean;
-  conexion: { ok: boolean; version?: string; base?: string; usuario?: string; zona?: string; error?: string };
-  esquema: EstadoMigracion[];
+export interface EstadoMigracionGeneral extends EstadoBase {
   areas: { clave: string; titulo: string; tablas: { clave: string; titulo: string; origen: string; destino: string; enMysql: number | null }[];
     ultima: { inicio: string; fin: string | null; ok: boolean | null; informe: ResultadoMapa[] } | null }[];
 }
 
 export async function estado(): Promise<EstadoMigracionGeneral> {
-  const r: EstadoMigracionGeneral = { configurado: pgConfigurado(), conexion: { ok: false }, esquema: [], areas: [] };
-  if (!r.configurado) return r;
-  try {
-    const [v] = await q<{ version: string; base: string; usuario: string; zona: string }>(
-      "SELECT current_setting('server_version') AS version, current_database() AS base, current_user AS usuario, current_setting('TimeZone') AS zona");
-    r.conexion = { ok: true, ...v };
-    r.esquema = await estadoEsquema();
-  } catch (e) {
-    r.conexion = { ok: false, error: (e as Error).message };
-    return r;
-  }
+  const r: EstadoMigracionGeneral = { ...(await estadoBase()), areas: [] };
+  if (!r.conexion.ok) return r;
   const corridas = r.esquema.some((m) => m.nombre === '005-migracion' && m.aplicada)
     ? await q<{ area: string; inicio: string; fin: string | null; ok: boolean | null; informe: ResultadoMapa[] }>(
         `SELECT DISTINCT ON (area) area, to_char(inicio AT TIME ZONE 'America/Santo_Domingo', 'YYYY-MM-DD HH24:MI') AS inicio,

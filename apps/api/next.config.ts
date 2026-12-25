@@ -18,6 +18,9 @@ function hashesReporteAnual(): string {
 const config: NextConfig = {
   // mysql2 (solo la copia desde el CRM) y pg se cargan con require() en Node; no deben pasar por el bundler.
   serverExternalPackages: ['mysql2', 'pg'],
+  // pacs-e1: Next pasa al servidor solo los primeros 10 MB si no se dice otra cosa, y la imagen llegaba vacía («No se
+  // recibió ningún archivo»). El tope real lo pone middleware.ts (15 MB; 60 MB el collage).
+  experimental: { middlewareClientMaxBodySize: '60mb' },
   poweredByHeader: false,
   reactStrictMode: true,
   // Paquete autocontenido (.next/standalone) con solo los node_modules necesarios: es lo que se sube por FTP.
@@ -76,7 +79,15 @@ const config: NextConfig = {
     return {
       // Un solo sitio en SmarterASP: la SPA (apps/web) va en public/. Toda ruta que no sea /api ni un archivo
       // existente devuelve index.html para que React Router la resuelva.
-      fallback: [{ source: '/:path((?!api/).*)', destination: '/index.html' }],
+      fallback: [
+        // og-1: las páginas públicas llevan las etiquetas de la vista previa del enlace (WhatsApp no ejecuta JavaScript)
+        { source: '/reservar', destination: '/api/publico/pagina/reservar' },
+        { source: '/mi-cita', destination: '/api/publico/pagina/mi-cita' },
+        { source: '/validar/:doc', destination: '/api/publico/pagina/validar/:doc' },
+        // pon-3a: los relojes ZKTeco y compatibles (ADMS) siempre llaman a /iclock/… en la raíz del sitio
+        { source: '/iclock/:ruta', destination: '/api/reloj/iclock/:ruta' },
+        { source: '/:path((?!api/).*)', destination: '/index.html' },
+      ],
     };
   },
 };

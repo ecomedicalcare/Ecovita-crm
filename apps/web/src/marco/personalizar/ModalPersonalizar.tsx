@@ -23,6 +23,11 @@ const TABS = [['colores', 'Colores', 'palette'], ['menu', 'Menú', 'list-ordered
   ['listado', 'Listados', 'list'], ['tema', 'Tema y paleta', 'sun-moon']] as const;
 type Tab = (typeof TABS)[number][0];
 
+/** Pestañas fijas al desplazar (Carlos, 12-dic-2026): pegadas al borde de arriba del cuerpo, a todo el ancho y opacas,
+ * con una franja del fondo del modal arriba y abajo para que el contenido no se vea pasar por detrás. */
+const BARRA_FIJA =
+  'w-full -top-6 max-md:-top-4 bg-card before:absolute before:-inset-x-6 before:-top-6 before:bottom-full before:bg-popover max-md:before:-inset-x-4 max-md:before:-top-4 after:absolute after:-inset-x-6 after:top-full after:h-4 after:bg-popover max-md:after:-inset-x-4 lg:after:h-3';
+
 export function ModalPersonalizar({ abierto, onCerrar, prefs, cambiar, restablecer, reemplazar }: Props) {
   const { usuario } = useAuth(), conCfg = esSuperAdmin(usuario?.rol) || tienePermiso(usuario?.permisos ?? [], usuario?.rol, 'puede_ver_configuracion' as PermisoPedido);
   const [tab, setTab] = useState<Tab>('colores'), antes = useRef<Preferencias['colores'] | null>(null);
@@ -59,7 +64,7 @@ export function ModalPersonalizar({ abierto, onCerrar, prefs, cambiar, restablec
   return (
     <Modal abierto={abierto} onCerrar={onCerrar} tamano="lg" altoFijo icono="palette" titulo="Personalizar apariencia"
       subtitulo="Los cambios se ven al momento y se guardan en tu usuario." pie={pie}>
-      <div className="ck-apilado"><PestanasGoo pegajosa etiqueta="Secciones de Personalizar" activa={tab} onCambiar={(v) => setTab(v as Tab)}
+      <div className="ck-apilado"><PestanasGoo pegajosa className={BARRA_FIJA} etiqueta="Secciones de Personalizar" activa={tab} onCambiar={(v) => setTab(v as Tab)}
         pestanas={TABS.filter(([k]) => k !== 'prefijo' || conCfg).map(([valor, etiqueta, icono]) => ({ valor, etiqueta, icono }))} paneles={paneles} /></div>
     </Modal>
   );

@@ -1,0 +1,76 @@
+import { useState } from 'react';
+import { NOMBRE_ESTADO_LIQ, anioConstancias, esMesConstancias, mesAnterior, nombreMesLiq, type DatosHonorarios, type EstadoLiquidacion } from '@ecovita/shared';
+import { Apilado, Boton, BotonIcono, CampoControl, Celda, CeldaAcciones, money, Tabla, toast, Vacio, CeldaTitulo, Fila, Campo, Tarjeta } from '@/kit';
+import { useConsulta } from '@/lib/consulta';
+
+import { APOYO, CAMPOS, TITULO } from '../clases';
+import { Bloque } from '../ponche/Horarios';
+import { Aviso } from '@/components/ecognia/Bloques';
+import { DetalleLiq } from './DetalleLiq';
+import { ModalConstancias } from './ModalConstancias';
+import { calcularLiquidaciones, claveLiquidaciones, liquidaciones } from './api';
+import { Insignia } from '@/components/ecognia/Insignias';
+import type { Tono } from '@/components/ecognia/tonos';
+
+/**
+ * Honorarios › Liquidaciones (hon-3a, L1–L7): una por médico y mes. «Calcular el mes» crea o rehace las que no están
+ * aprobadas; antes de que termine el mes quedan en borrador. El detalle se abre debajo de la lista. hon-4a2: las
+ * constancias anuales de retención, con aviso en enero.
+ */
+export const TONO_LIQ: Record<EstadoLiquidacion, Tono> = {
+  borrador: 'info', calculada: 'aviso', aprobada: 'ok', pagada: 'neutro', anulada: 'peligro',
+};
+const COLS = 'minmax(12rem, 1.8fr) minmax(8rem, 1fr) minmax(8rem, 1fr) minmax(8rem, 1fr) 6rem';
+
+export function Liquidaciones({ d }: { d: DatosHonorarios }) {
+  const [mes, setMes] = useState(() => mesAnterior(d.hoy));
+  const [ver, setVer] = useState(0);
+  const [ocupado, setOcupado] = useState(false);
+  const [constancias, setConstancias] = useState(false);
+  const clave = claveLiquidaciones(mes);
+  const { datos: r, error } = useConsulta(clave, () => liquidaciones(clave), { activa: /^\d{4}-\d{2}$/.test(mes) });
+  const vivas = r?.filas.filter((f) => f.estado !== 'anulada') ?? [];
+  const neto = vivas.reduce((t, f) => t + f.neto, 0);
+  const calcular = async () => {
+    setOcupado(true);
+    try { toast('ok', (await calcularLiquidaciones(mes)).mensaje); } catch (e) { toast('error', (e as Error).message); } finally { setOcupado(false); }
+  };
+  return (
+    <Apilado>
+      <Tarjeta aria-labelledby="liq-titulo">
+        <div className="flex flex-col gap-2"><h2 id="liq-titulo" className={TITULO}>Mes</h2>
+          <p className={APOYO}>Cada médico tiene una liquidación por mes. Lo que llega tarde a un mes ya liquidado entra como ajuste en la siguiente. La aprueba
+            otra persona; al aprobarla se crea la compra del médico y se paga desde aquí.</p></div>
+        {esMesConstancias(d.hoy) && <Aviso tono="aviso" titulo={`Toca emitir las constancias de ${anioConstancias(d.hoy)}`}>Cada médico necesita la de lo que se le retuvo el año pasado para su declaración jurada.</Aviso>}
+        <div className={CAMPOS}>
+          <CampoControl etiqueta="Mes"><Campo type="month"  value={mes} max={d.hoy.slice(0, 7)} onChange={(e) => { setMes(e.target.value); setVer(0); }} /></CampoControl>
+        </div>
+        <div className="flex flex-wrap gap-2"><Boton icono="file-badge" onClick={() => setConstancias(true)}>Constancias de retención</Boton></div>
+      </Tarjeta>
+      <ModalConstancias abierto={constancias} anioInicial={anioConstancias(d.hoy)} onCerrar={() => setConstancias(false)} />
+      {error && !r ? <Vacio error icono="triangle-alert" titulo="No se pudieron cargar las liquidaciones" detalle={String(error)} />
+        : !r ? <div className="eco-esqueleto" aria-busy="true"><i /><i /><i /></div>
+        : <>
+          <Bloque titulo={`${nombreMesLiq(mes)} · ${money(neto)} neto`} icono="file-check"
+            accion={r.gestiona && <Boton variante={ver > 0 ? undefined : 'primary'} tamano="sm" icono="calculator" ocupado={ocupado} onClick={() => void calcular()}>Calcular el mes</Boton>}>
+            {r.filas.length ? <Tabla etiqueta={`Liquidaciones de ${nombreMesLiq(mes)}`} cols={COLS}
+              cabeceras={['Médico', { texto: 'Bruto', num: true }, { texto: 'Retención', num: true }, { texto: 'Neto', num: true }]}>
+              {r.filas.map((f) => <Fila key={f.id}>
+                <CeldaTitulo><b>{f.medico}</b><span className="mt-2 flex flex-wrap gap-2">
+                  <small className="text-muted-foreground">{f.numero}{f.ncf ? ` · ${f.ncf}` : ''}</small><Insignia tono={TONO_LIQ[f.estado]}>{NOMBRE_ESTADO_LIQ[f.estado]}</Insignia>
+                  {f.objeciones > 0 && <Insignia tono="aviso">{f.objeciones} {f.objeciones === 1 ? 'objeción' : 'objeciones'}</Insignia>}
+                  {f.conforme && <Insignia tono="ok">Conforme</Insignia>}</span></CeldaTitulo>
+                <Celda etiqueta="Bruto" num><span className="tabular-nums">{money(f.bruto)}</span></Celda>
+                <Celda etiqueta="Retención" num><span className="tabular-nums">{f.retencion ? `−${money(f.retencion)}` : '—'}</span></Celda>
+                <Celda etiqueta="Neto" num><b className="tabular-nums">{money(f.neto)}</b></Celda>
+                <CeldaAcciones><BotonIcono icono={ver === f.id ? 'chevron-up' : 'list'} etiqueta={`${ver === f.id ? 'Ocultar' : 'Ver'} la liquidación de ${f.medico}`}
+                  onClick={() => setVer(ver === f.id ? 0 : f.id)} /></CeldaAcciones>
+              </Fila>)}
+            </Tabla> : <Vacio icono="calendar-search" titulo={`Sin liquidaciones en ${nombreMesLiq(mes)}`}
+              detalle={r.gestiona ? 'Toca «Calcular el mes» para crearlas con la producción del mes.' : 'Todavía no se ha calculado este mes.'} />}
+          </Bloque>
+          {ver > 0 && r.filas.some((f) => f.id === ver) && <DetalleLiq id={ver} />}
+        </>}
+    </Apilado>
+  );
+}

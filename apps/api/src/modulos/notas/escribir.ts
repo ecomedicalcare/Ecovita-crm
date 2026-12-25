@@ -16,7 +16,8 @@ export async function anularNota(q: Quien, i: In, p: Peticion) {
   const n = await uno<{ codigo: string; estado: string }>('SELECT codigo, estado FROM clinico.notas_evolucion WHERE id = :id AND deleted_at IS NULL', { id });
   if (!n) throw err('Nota no encontrada.', 404, 'no_encontrado');
   if (n.estado !== 'finalizado') throw err(n.estado === 'anulado' ? 'La nota ya está anulada.' : 'Solo se anulan notas firmadas; un borrador se envía a la papelera.', 409, 'estado');
-  await uno(`UPDATE clinico.notas_evolucion SET estado = 'anulado', motivo_anulacion = :m, anulado_en = now(), anulado_por = :u WHERE id = :id RETURNING id`, { id, m: motivo, u: q.uid });
+  const r = await uno(`UPDATE clinico.notas_evolucion SET estado = 'anulado', motivo_anulacion = :m, anulado_en = now(), anulado_por = :u WHERE id = :id AND estado = 'finalizado' AND deleted_at IS NULL RETURNING id`, { id, m: motivo, u: q.uid });
+  if (!r) throw err('La nota cambió mientras la anulabas. Ábrela otra vez.', 409, 'estado');
   await log(q, 'anular_nota', `Nota ${n.codigo} anulada: ${motivo}`, p, id);
   return { ok: true, msg: `Nota ${n.codigo} anulada.` };
 }
@@ -33,13 +34,14 @@ export async function eliminarNotas(q: Quien, i: In, p: Peticion) {
   if (i.todo) {
     const f = filtrosDe((i.filtros ?? {}) as Record<string, unknown>), { where: w, p: pr } = where(f);
     const ids = (await sel<{ id: number }>(`SELECT n.id::int ${DESDE} WHERE ${w}`, pr)).map((x) => x.id);
+    if (Number(i.total) !== ids.length) throw err(`El filtro ahora tiene ${ids.length} ${ids.length === 1 ? 'nota' : 'notas'}, no ${Number(i.total) || 0}. Actualiza la lista y vuelve a intentarlo.`, 409, 'cambio');
     const r = await papelera(q, ids, motivo);
-    await log(q, 'eliminar_todo_notas', `${r.length} nota(s) enviada(s) a la papelera (filtro actual)`, p);
-    return { ok: true, n: r.length, msg: `${r.length} nota(s) enviada(s) a la papelera.` };
+    await log(q, 'eliminar_todo_notas', `${r.length === 1 ? '1 nota enviada' : `${r.length} notas enviadas`} a la papelera (filtro actual)`, p);
+    return { ok: true, n: r.length, msg: `${r.length === 1 ? '1 nota enviada' : `${r.length} notas enviadas`} a la papelera.` };
   }
   const ids = (Array.isArray(i.ids) ? i.ids : [i.id]).map(Number).filter((x) => Number.isInteger(x) && x > 0);
   if (!ids.length) throw err('No se eligió ninguna nota.');
-  if (ids.length > 200) throw err('Máximo 200 notas a la vez; usa «Vaciar filtro» para más.');
+  if (ids.length > 200) throw err('Máximo 200 notas a la vez; usa «Eliminar todo el filtro…» para más.');
   const r = await papelera(q, ids, motivo);
   if (!r.length) throw err('Nota no encontrada.', 404, 'no_encontrado');
   await log(q, 'eliminar_nota', `${r.length === 1 ? `Nota ${r[0]!.codigo}` : `${r.length} notas`} enviada(s) a la papelera`, p, ids.length === 1 ? ids[0] : undefined);

@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useState, type KeyboardEvent, type MouseEvent } from 'react';
 import { cn } from '@/lib/utils';
-import { SEPARADOR } from './clases';
+import { GOTA, GOTA_SALTO, RAIL, SEPARADOR } from './clases';
 import { useLocation } from 'react-router-dom';
 import type { ContadoresMenu } from '@ecovita/shared';
 import { useScrollSutil } from '@/kit/useScrollSutil';
@@ -146,11 +146,23 @@ export function Navegacion({ acceso, contadores }: { acceso: Acceso; contadores:
       {/* La píldora del hover la mueve JS (usePildoraIndicador): top, left, ancho, alto y opacidad */}
       <span
         ref={pildora}
-        className="crm-nav-hover pointer-events-none absolute z-0 rounded-full in-data-[sb=paleta]:rounded-lg bg-barra-hover in-data-[sb=paleta]:bg-barra/7 opacity-0 transition-[top,left,width,height,opacity] duration-300 ease-suave print:hidden"
+        className="crm-nav-hover pointer-events-none absolute z-0 rounded-md bg-barra-hover in-data-[sb=paleta]:bg-barra/7 in-data-[sb=boton]:bg-barra/7 opacity-0 transition-[top,left,width,height,opacity] duration-300 ease-suave print:hidden"
         aria-hidden="true"
       />
-      {/* Indicador lateral: lo sigue moviendo JS, pero el vidrio del CRM lo dejó oculto (lo que se ve es la píldora) */}
-      <span ref={indicador} className="crm-nav-indicator hidden" aria-hidden="true" />
+      {/* Liquid rail del ítem activo (ui-6b, ui-marco-1 S4): la pastilla y dos gotas que saltan, unidas por el filtro líquido
+          (el mismo de PestanasGoo). Opacas dentro de la capa (el filtro necesita alfa alta); la capa da el tono suave. */}
+      <span ref={indicador} className={RAIL} aria-hidden="true">
+        <svg className="absolute size-0" aria-hidden="true" focusable="false">
+          <filter id="crmRail">
+            <feGaussianBlur in="SourceGraphic" stdDeviation="7" result="b" />
+            <feColorMatrix in="b" values="1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  0 0 0 22 -9" result="g" />
+            <feComposite in="SourceGraphic" in2="g" operator="atop" />
+          </filter>
+        </svg>
+        <i data-gota="cuerpo" className={GOTA} />
+        <i data-gota="salto" className={GOTA_SALTO} />
+        <i data-gota="salto" className={GOTA_SALTO} />
+      </span>
 
       <div className="crm-favs mb-1" id="crmFavs" hidden={!favoritos.length}>
         <div className={cn(SEPARADOR, 'crm-nav-separator--fav cursor-default')} role="heading" aria-level={3}>

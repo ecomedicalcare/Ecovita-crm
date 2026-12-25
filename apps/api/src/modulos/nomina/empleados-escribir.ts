@@ -1,5 +1,5 @@
 import {
-  bajaSchema, cedulaValida, dependienteSchema, empleadoSchema, formacionSchema, salarioSchema, type EmpleadoDatos,
+  bajaSchema, cedulaValida, dependienteSchema, empleadoSchema, formacionSchema, quitarFilaSchema, salarioSchema, type EmpleadoDatos,
 } from '@ecovita/shared';
 import { cifrar } from '@/lib/cifrado';
 import { HttpError } from '@/lib/http';
@@ -63,7 +63,7 @@ export async function guardarEmpleado(q: Quien, i: unknown, p: Peticion) {
             ingreso = :ing, forma_pago = :fp, banco = :banco, tipo_cuenta = :tc, emergencia_nombre = :en, emergencia_telefono = :et,
             emergencia_parentesco = :ep, notas = :notas, codigo = coalesce(nullif(:cod, ''), codigo), actualizado_en = now()
           WHERE id = :id AND deleted_at IS NULL RETURNING id::int`, { ...v, cod: d.codigo, id: d.id }, c);
-        if (!r) throw new HttpError(404, 'Empleado no encontrado.', 'no_encontrado');
+        if (!r) throw new HttpError(404, 'Ese empleado ya no existe: actualiza la lista.', 'no_encontrado');
         if (cta) await guardarCuenta(d.id, cta, c);
         await registrarLog(q.uid, 'editar', M, `Empleado «${d.nombres} ${d.apellidos}» actualizado`, p, { referencia: d.id, nuevos: puestoLog(v, cta) });
         return { id: d.id, mensaje: 'Empleado guardado.' };
@@ -99,7 +99,7 @@ export async function cambiarSalario(q: Quien, i: unknown, p: Peticion) {
   const d = validar(salarioSchema, i);
   const e = await uno<{ nombre: string; ingreso: string }>(`SELECT nombres || ' ' || apellidos AS nombre, to_char(ingreso, 'YYYY-MM-DD') AS ingreso
     FROM nomina.empleados WHERE id = :id AND deleted_at IS NULL`, { id: d.empleado_id });
-  if (!e) throw new HttpError(404, 'Empleado no encontrado.', 'no_encontrado');
+  if (!e) throw new HttpError(404, 'Ese empleado ya no existe: actualiza la lista.', 'no_encontrado');
   if (d.vigente_desde < e.ingreso) throw new HttpError(400, 'El salario no puede regir antes del ingreso.', 'vigente_desde');
   // Dos salarios el mismo día no tienen sentido: el segundo corrige al primero (p. ej. el de ingreso mal escrito).
   // La bitácora guarda el monto anterior. Cuando exista el cierre de nómina (nom-3), no se corrige lo ya pagado.
@@ -143,9 +143,19 @@ export async function reactivar(q: Quien, i: { id?: unknown }, p: Peticion) {
 export async function eliminarEmpleado(q: Quien, i: { id?: unknown }, p: Peticion) {
   exigirEditar(q);
   const id = idDe(i.id);
+  // hon-4c2 (BTN-002): solo se borra un registro hecho por error; con historia se usa «Registrar salida»
+  const h = await uno<{ motivo: string }>(`SELECT motivo FROM (VALUES
+      ('recibos de nómina', EXISTS (SELECT 1 FROM nomina.recibos WHERE empleado_id = :id)),
+      ('marcas del ponche', EXISTS (SELECT 1 FROM nomina.marcas WHERE empleado_id = :id)),
+      ('novedades', EXISTS (SELECT 1 FROM nomina.novedades WHERE empleado_id = :id AND deleted_at IS NULL)),
+      ('préstamos', EXISTS (SELECT 1 FROM nomina.prestamos WHERE empleado_id = :id AND deleted_at IS NULL)),
+      ('ausencias', EXISTS (SELECT 1 FROM nomina.ausencias WHERE empleado_id = :id AND deleted_at IS NULL)),
+      ('una liquidación', EXISTS (SELECT 1 FROM nomina.liquidaciones WHERE empleado_id = :id AND deleted_at IS NULL))
+    ) AS x(motivo, hay) WHERE hay LIMIT 1`, { id });
+  if (h) throw new HttpError(409, `Este empleado ya tiene ${h.motivo}: no se elimina. Si dejó de trabajar, usa «Registrar salida».`, 'historia');
   const r = await uno<{ nombre: string }>(`UPDATE nomina.empleados SET deleted_at = now(), deleted_by = :uid
     WHERE id = :id AND deleted_at IS NULL RETURNING nombres || ' ' || apellidos AS nombre`, { id, uid: q.uid });
-  if (!r) throw new HttpError(404, 'Empleado no encontrado.', 'no_encontrado');
+  if (!r) throw new HttpError(404, 'Ese empleado ya no existe: actualiza la lista.', 'no_encontrado');
   await registrarLog(q.uid, 'eliminar', M, `Empleado «${r.nombre}» eliminado`, p, { referencia: id });
   return { mensaje: 'Empleado eliminado.' };
 }
@@ -160,7 +170,7 @@ export async function guardarDependiente(q: Quien, i: unknown, p: Peticion) {
         WHERE id = :id AND empleado_id = :e AND deleted_at IS NULL`, r)
     : await ej(`INSERT INTO nomina.dependientes (empleado_id, nombre, parentesco, nacimiento, documento, adicional_sfs)
         SELECT :e, :n, :pa, :na, :doc, :a WHERE EXISTS (SELECT 1 FROM nomina.empleados WHERE id = :e AND deleted_at IS NULL)`, r);
-  if (!ok) throw new HttpError(404, 'Empleado o dependiente no encontrado.', 'no_encontrado');
+  if (!ok) throw new HttpError(404, 'Ese empleado o dependiente ya no existe: actualiza la lista.', 'no_encontrado');
   await registrarLog(q.uid, 'dependiente', M, `Dependiente «${d.nombre}» guardado`, p, { referencia: d.empleado_id });
   return { mensaje: 'Dependiente guardado.' };
 }
@@ -175,19 +185,18 @@ export async function guardarFormacion(q: Quien, i: unknown, p: Peticion) {
         WHERE id = :id AND empleado_id = :e AND deleted_at IS NULL`, r)
     : await ej(`INSERT INTO nomina.formacion (empleado_id, tipo, descripcion, institucion, numero, fecha, vence)
         SELECT :e, :t, :de, :ins, :num, :f, :v WHERE EXISTS (SELECT 1 FROM nomina.empleados WHERE id = :e AND deleted_at IS NULL)`, r);
-  if (!ok) throw new HttpError(404, 'Empleado o registro no encontrado.', 'no_encontrado');
+  if (!ok) throw new HttpError(404, 'Ese empleado o registro ya no existe: actualiza la lista.', 'no_encontrado');
   await registrarLog(q.uid, 'formacion', M, `Formación «${d.descripcion}» guardada`, p, { referencia: d.empleado_id });
   return { mensaje: 'Guardado.' };
 }
 
 const TABLAS_FILA = { dependiente: 'nomina.dependientes', formacion: 'nomina.formacion' } as const;
-export async function quitarFila(q: Quien, i: { id?: unknown; tipo?: unknown }, p: Peticion) {
+export async function quitarFila(q: Quien, i: unknown, p: Peticion) {
   exigirEditar(q);
-  const id = idDe(i.id), t = String(i.tipo) as keyof typeof TABLAS_FILA;
-  if (!Object.hasOwn(TABLAS_FILA, t)) throw new HttpError(400, 'Tipo no válido.', 'tipo');
+  const { id, tipo: t } = validar(quitarFilaSchema, i);
   const r = await uno<{ empleado_id: number }>(`UPDATE ${TABLAS_FILA[t]} SET deleted_at = now() WHERE id = :id AND deleted_at IS NULL
     AND empleado_id IN (SELECT id FROM nomina.empleados WHERE deleted_at IS NULL) RETURNING empleado_id::int`, { id });
-  if (!r) throw new HttpError(404, 'No se encontró el registro.', 'no_encontrado');
+  if (!r) throw new HttpError(404, 'Ese registro ya no existe: actualiza la lista.', 'no_encontrado');
   await registrarLog(q.uid, 'quitar', M, `${t === 'dependiente' ? 'Dependiente' : 'Formación'} ${id} quitado`, p, { referencia: r.empleado_id });
   return { mensaje: 'Quitado.' };
 }

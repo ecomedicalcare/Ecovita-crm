@@ -1,5 +1,5 @@
 import Anthropic from '@anthropic-ai/sdk';
-import { FRECUENCIAS, LAB_VALORES, type Extraido } from '@ecovita/shared';
+import { FRECUENCIAS, LAB_VALORES, PROVEEDORES_IA, proveedorIa, type DefProveedorIa, type Extraido, type ProveedorIa } from '@ecovita/shared';
 import { env } from '@/lib/env';
 import { cfgBool, cfgTexto } from '../acceso/config';
 import { err } from './comun';
@@ -10,13 +10,26 @@ import { err } from './comun';
  * propio interruptor eval_ia_activa, apagado de fábrica. Se envía SOLO el documento y una instrucción genérica (ningún
  * dato del paciente aparte de lo que el documento ya trae); la clave nunca sale del servidor.
  */
-export interface ConfigIa { activa: boolean; proveedor: 'claude' | 'gemini'; clave: string; modelo: string }
+export interface ConfigIa<P extends ProveedorIa = ProveedorIa> { activa: boolean; proveedor: P; clave: string; modelo: string }
 
-export async function configIa(): Promise<ConfigIa> {
-  const proveedor = (await cfgTexto('ia_proveedor', 'claude')) === 'gemini' ? 'gemini' : 'claude';
-  const clave = proveedor === 'gemini' ? (await cfgTexto('gemini_api_key', '')).trim() : (env().ANTHROPIC_API_KEY || (await cfgTexto('anthropic_api_key', ''))).trim();
-  const modelo = proveedor === 'gemini' ? (await cfgTexto('gemini_modelo', 'gemini-2.5-flash')).trim() : (await cfgTexto('claude_modelo', 'claude-opus-5-5')).trim();
-  return { activa: await cfgBool('eval_ia_activa', false), proveedor, clave, modelo: modelo || (proveedor === 'gemini' ? 'gemini-2.5-flash' : 'claude-opus-5-5') };
+/** Clave y modelo de un proveedor (ia-inf-1: Claude, ChatGPT o Gemini; la de Claude también puede venir del servidor). */
+async function de<P extends ProveedorIa>(p: DefProveedorIa & { k: P }): Promise<ConfigIa<P>> {
+  const clave = ((p.k === 'claude' ? env().ANTHROPIC_API_KEY : '') || (await cfgTexto(p.clave, ''))).trim();
+  return { activa: await cfgBool('eval_ia_activa', false), proveedor: p.k, clave, modelo: (await cfgTexto(p.modelo, p.modeloDef)).trim() || p.modeloDef };
+}
+
+/** El proveedor elegido en Configuraciones › Inteligencia › IA y APIs. */
+export const configIa = async (): Promise<ConfigIa> => de(proveedorIa(await cfgTexto('ia_proveedor', 'claude')));
+
+/**
+ * Lectura de documentos (Evaluación y Gasto Express): solo Claude o Gemini. Si el elegido es ChatGPT se usa el que tenga
+ * clave (primero Claude); si ninguno la tiene, vuelve sin clave y el módulo dice que falta configurarla.
+ */
+export async function configIaDocumentos(): Promise<ConfigIa<'claude' | 'gemini'>> {
+  const c = await configIa();
+  if (c.proveedor !== 'openai') return c as ConfigIa<'claude' | 'gemini'>;
+  const [cl, ge] = await Promise.all(PROVEEDORES_IA.filter((p): p is DefProveedorIa & { k: 'claude' | 'gemini' } => p.k !== 'openai').map((p) => de(p)));
+  return cl!.clave || !ge!.clave ? cl! : ge!;
 }
 
 const nulo = (t: string) => ({ type: ['number', 'null'], description: t });
@@ -76,7 +89,7 @@ async function conGemini(c: ConfigIa, cat: string, b64: string, mime: string): P
   try { return JSON.parse(j.candidates?.[0]?.content?.parts?.[0]?.text ?? '{}') as Record<string, unknown>; } catch { return {}; }
 }
 
-export async function llamarIa(c: ConfigIa, cat: string, b: Buffer, ext: string): Promise<Extraido> {
+export async function llamarIa(c: ConfigIa<'claude' | 'gemini'>, cat: string, b: Buffer, ext: string): Promise<Extraido> {
   const mime = ext === 'pdf' ? 'application/pdf' : ext === 'jpg' ? 'image/jpeg' : `image/${ext}`;
   const j = c.proveedor === 'gemini' ? await conGemini(c, cat, b.toString('base64'), mime) : await conClaude(c, cat, b.toString('base64'), mime);
   return aExtraido(cat, j);

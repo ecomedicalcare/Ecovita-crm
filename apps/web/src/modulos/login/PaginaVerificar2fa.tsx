@@ -12,7 +12,7 @@ import { Casilla } from '@/components/ecognia/Chips';
 import { FINO } from './clases';
 
 /** Cada casilla del código: late mientras se comprueba, tiembla si falla y se pone verde si entra. */
-const DIGITO = 'h-14 w-10.5 rounded-xl border border-border bg-card text-center text-2xl font-bold caret-primary outline-none transition nth-3:mr-1.5 focus:-translate-y-0.5 focus:border-ring focus:ring-3 focus:ring-ring/30 sm:h-15 sm:w-12.5 sm:nth-3:mr-2.5';
+const DIGITO = 'h-14 w-10.5 rounded-lg border border-border bg-card text-center text-2xl font-bold caret-primary outline-none transition nth-3:mr-1.5 focus:-translate-y-0.5 focus:border-ring focus:ring-3 focus:ring-ring/30 sm:h-15 sm:w-12.5 sm:nth-3:mr-2.5';
 const MARCA_DIGITO = { '': '', 'is-err': 'border-destructive animable:animate-tiembla', 'is-verificando': 'animable:animate-late', 'is-ok': 'scale-104 border-ok bg-ok/15 text-ok-texto' };
 
 /**
@@ -170,7 +170,7 @@ export function PaginaVerificar2fa() {
           </div>
           <div id="v2fBackupWrap" hidden={!respaldo}>
             <input
-              ref={inRespaldo} type="text" id="v2fBackupInput" className="h-14 w-full rounded-xl border border-border bg-card text-center font-mono text-lg font-bold tracking-widest uppercase outline-none focus:border-ring focus:ring-3 focus:ring-ring/30" placeholder="XXXX-XXXX" maxLength={9} autoComplete="off" aria-label="Código de respaldo"
+              ref={inRespaldo} type="text" id="v2fBackupInput" className="h-14 w-full rounded-lg border border-border bg-card text-center font-mono text-lg font-bold tracking-widest uppercase outline-none focus:border-ring focus:ring-3 focus:ring-ring/30" placeholder="XXXX-XXXX" maxLength={9} autoComplete="off" aria-label="Código de respaldo"
               value={codigoRespaldo}
               onChange={(e) => {
                 let v = e.target.value.toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 8);

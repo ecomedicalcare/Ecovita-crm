@@ -1,11 +1,14 @@
 import { exigirCobro, ordenDe } from '../clinico/barrera';
-import { PLANTILLA_EMPRESA_DEFECTO, rellenarVars, type DocEnvioEval, type GrupoEmpresaEval, type PreviaEmpresasEval } from '@ecovita/shared';
+import { PLANTILLA_EMPRESA_DEFECTO, rellenarVars, type DocEnvioEval, type GrupoEmpresaEval, type PreviaEmpresasEval, rutaValidar } from '@ecovita/shared';
 import { ej, sel, uno } from '@/lib/pg';
 import { cfgTexto } from '../acceso/config';
 import type { Peticion } from '../acceso/registro';
 import { correo, e164, whatsapp } from '../agenda/avisos/canales';
 import { baseUrl } from '../docmed/envio';
 import { conTab, err, exigir, filtros, log, puede, s, type Quien } from './comun';
+import { cabeceraCorreo } from '../marco/identidad';
+import { correoModal, textoModal } from '../correos-motor/modal';
+import { varsEval } from './correo';
 
 /**
  * evaluacion-3 parte 2 · envíos (enviar_email, generar_zip y empresa-correo-actions.php del CRM). El PDF y el ZIP los
@@ -36,17 +39,19 @@ async function evaluacion(q: Quien, id: number, p: Peticion) {
 }
 
 /** Correo al paciente con el expediente y/o el certificado de aptitud (enviar_email del CRM, que mandaba solo el expediente). */
-export async function correoPaciente(q: Quien, i: I, p: Peticion) {
+export async function correoPaciente(q: Quien, i: I, p: Peticion, origen: string) {
   exigir(puede(q, 'puede_ver_evaluaciones'));
   const e = await evaluacion(q, Number(i.id) || 0, p), para = s(i.destino).trim() || s(e.email);
   if (!correoOk(para)) throw err(para ? `El correo no es válido: ${para}` : 'El paciente no tiene correo registrado. Escríbelo.');
   const adj = (Array.isArray(i.adjuntos) ? i.adjuntos : []).slice(0, 2).map((a) => adjunto(a, 12));
   if (!adj.length) throw err('Elige qué documento enviar.');
   const clinica = await cfgTexto('clinic_name', 'Ecognia'), tel = await cfgTexto('clinic_phone', ''), pac = `${s(e.pn)} ${s(e.pa)}`.trim();
-  const asunto = (s(i.asunto).trim() || `Su evaluación médica ${s(e.codigo)} — ${clinica}`).slice(0, 200);
+  // doc-5c (C2): con la plantilla publicada sale su diseño; si se cambió el texto en el modal, sale lo escrito con ese diseño
+  const pub = await correoModal('evaluacion', await varsEval(e, origen), { asunto: s(i.asunto).slice(0, 200), cuerpo: s(i.cuerpo).slice(0, 8000) });
+  const asunto = pub?.asunto || (s(i.asunto).trim() || `Su evaluación médica ${s(e.codigo)} — ${clinica}`).slice(0, 200);
   const cuerpo = (s(i.cuerpo).trim() || `Estimado/a ${pac}:\n\nLe enviamos adjunta su evaluación médica ${s(e.codigo)}.\n\nEste documento contiene información médica confidencial.\n\nAtentamente,\n${clinica}\n${tel}`).slice(0, 8000);
-  const html = `<div style="font:14px/1.6 Arial,sans-serif;color:#1e293b">${cuerpo.replace(/[<>&]/g, (c) => ({ '<': '&lt;', '>': '&gt;', '&': '&amp;' })[c]!).replace(/\n/g, '<br>')}</div>`;
-  const r = await correo(para, pac, asunto, html, cuerpo, adj);
+  const html = pub?.html ?? `<div style="font:14px/1.6 Arial,sans-serif;color:#1e293b">${await cabeceraCorreo()}${cuerpo.replace(/[<>&]/g, (c) => ({ '<': '&lt;', '>': '&gt;', '&': '&amp;' })[c]!).replace(/\n/g, '<br>')}</div>`;
+  const r = await correo(para, pac, asunto, html, pub?.texto ?? cuerpo, adj);
   await log(q, 'enviar_correo_evaluacion', `Evaluación ${s(e.codigo)} enviada por correo a ${para} (${adj.map((a) => a.filename).join(', ')}): ${r.ok ? 'OK' : `FALLÓ — ${r.error}`}`, p, Number(e.id));
   if (!r.ok) throw err(`No se pudo enviar: ${r.error ?? 'error'}`, 422, 'envio');
   return { ok: true, msg: `Evaluación enviada a ${para}` };
@@ -58,7 +63,9 @@ export async function whatsappPaciente(q: Quien, i: I, p: Peticion, origen: stri
   const e = await evaluacion(q, Number(i.id) || 0, p), tel = e164(s(i.destino).trim() || s(e.tel));
   if (!tel) throw err('El paciente no tiene un teléfono válido. Escríbelo.');
   if (!s(e.qr_token)) throw err('Esta evaluación no tiene código de verificación: vuelve a firmarla.');
-  const msg = `Hola ${s(e.pn)}, su evaluación médica ${s(e.codigo)} ya está completada. Puede verificarla aquí: ${baseUrl(origen)}/validar/evaluacion?token=${s(e.qr_token)}`;
+  const enlace = `${baseUrl(origen)}${rutaValidar('evaluacion', s(e.qr_token))}`;
+  const propio = (await textoModal('evaluacion', await varsEval(e, origen)))?.whatsapp.trim(); // doc-5c (C5): el enlace va al final
+  const msg = propio ? `${propio} ${enlace}` : `Hola ${s(e.pn)}, su evaluación médica ${s(e.codigo)} ya está completada. Puede verificarla aquí: ${enlace}`;
   const api = !!(await cfgTexto('whatsapp_api_token')).trim() && !!(await cfgTexto('whatsapp_phone_number_id')).trim();
   const enviado = api && (await whatsapp(null, tel, {}, 'evaluacion', msg)).ok;
   await log(q, 'enviar_whatsapp_evaluacion', `Evaluación ${s(e.codigo)} por WhatsApp a ${tel}: ${enviado ? 'API' : 'abierto en WhatsApp'}`, p, Number(e.id));
@@ -98,7 +105,7 @@ const periodoTxt = (f: I) => { const d = s((f as I).desde), h = s((f as I).hasta
   return d && h ? `del ${x(d)} al ${x(h)}` : d ? `desde el ${x(d)}` : h ? `hasta el ${x(h)}` : 'todo el historial'; };
 
 export async function previaEmpresas(q: Quien, i: I): Promise<PreviaEmpresasEval> {
-  exigir(puede(q, 'puede_ver_evaluaciones'));
+  exigir(puede(q, 'puede_ver_evaluaciones') && puede(q, 'puede_ver_empresas'), 'No tienes permiso para enviar a empresas.');
   const f = await filas(i), grupos = new Map<number, GrupoEmpresaEval>();
   let sin = 0, noFin = 0;
   const emps = new Map((await sel<I>(`SELECT id::int, nombre, nombre_comercial, coalesce(email, '') AS email, coalesce(contacto_email, '') AS rrhh, contacto_nombre, contacto_cargo FROM ocupacional.empresas WHERE deleted_at IS NULL`)).map((e) => [Number(e.id), e]));
@@ -122,7 +129,7 @@ export async function previaEmpresas(q: Quien, i: I): Promise<PreviaEmpresasEval
 
 /** Envía a UNA empresa (el navegador la llama una vez por empresa, con su barra de progreso). */
 export async function enviarEmpresa(q: Quien, i: I, p: Peticion) {
-  exigir(puede(q, 'puede_ver_evaluaciones'));
+  exigir(puede(q, 'puede_ver_evaluaciones') && puede(q, 'puede_ver_empresas'), 'No tienes permiso para enviar a empresas.');
   const empId = Number(i.empresa_id) || 0, confirmo = i.confirmo === true;
   const emp = await uno<I>(`SELECT id::int, nombre, nombre_comercial, email, contacto_nombre, contacto_cargo FROM ocupacional.empresas WHERE id = :id AND deleted_at IS NULL`, { id: empId });
   if (!emp) throw err('Empresa no encontrada.', 404, 'no_encontrado');
@@ -141,7 +148,7 @@ export async function enviarEmpresa(q: Quien, i: I, p: Peticion) {
   const pl = Number(i.plantilla_id) ? await uno<I>(`SELECT asunto, cuerpo FROM ocupacional.plantillas_correo WHERE id = :id AND deleted_at IS NULL`, { id: Number(i.plantilla_id) }) : null;
   const vars = await variables(emp, ok.length, periodoTxt((i.f ?? {}) as I));
   const asunto = rellenarVars(s(pl?.asunto) || PLANTILLA_EMPRESA_DEFECTO.asunto, vars).slice(0, 200), cuerpo = rellenarVars(s(pl?.cuerpo) || PLANTILLA_EMPRESA_DEFECTO.cuerpo, vars).slice(0, 8000);
-  const html = `<div style="font:14px/1.6 Arial,sans-serif;color:#1e293b">${cuerpo.replace(/[<>&]/g, (c) => ({ '<': '&lt;', '>': '&gt;', '&': '&amp;' })[c]!).replace(/\n/g, '<br>')}</div>`;
+  const html = `<div style="font:14px/1.6 Arial,sans-serif;color:#1e293b">${await cabeceraCorreo()}${cuerpo.replace(/[<>&]/g, (c) => ({ '<': '&lt;', '>': '&gt;', '&': '&amp;' })[c]!).replace(/\n/g, '<br>')}</div>`;
   const admin = i.copia_admin ? await cfgTexto('clinic_email', '') : '';
   let fallo = '';
   for (const d of [...para, ...(correoOk(admin) ? [admin] : [])]) { const r = await correo(d, vars.empresa, asunto, html, cuerpo, [adj]); if (!r.ok) { fallo = r.error ?? 'error'; break; } }

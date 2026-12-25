@@ -37,7 +37,7 @@ export async function enviarCorreo(
   const html =
     '<!DOCTYPE html><html lang="es"><body style="margin:0;padding:24px;background:#f1f5f9;font-family:Arial,Helvetica,sans-serif;"><table role="presentation" width="100%" cellspacing="0" cellpadding="0"><tr><td align="center">' +
     '<table role="presentation" width="100%" style="max-width:560px;background:#ffffff;border-radius:18px;overflow:hidden;border:1px solid #e2e8f0;">' +
-    `<tr><td style="padding:22px 28px;background:linear-gradient(135deg,#0e7490,#155e75);color:#ffffff;"><div style="font-size:12px;letter-spacing:.12em;text-transform:uppercase;opacity:.85;">${h(clinica)} · CRM</div><div style="font-size:20px;font-weight:bold;margin-top:4px;">${h(titulo)}</div></td></tr>` +
+    `<tr><td style="padding:22px 28px;background:linear-gradient(135deg,#0e7490,#155e75);color:#ffffff;"><div style="font-size:12px;letter-spacing:.12em;text-transform:uppercase;opacity:.85;">${h(clinica)}</div><div style="font-size:20px;font-weight:bold;margin-top:4px;">${h(titulo)}</div></td></tr>` +
     `<tr><td style="padding:26px 28px 10px;">${nombre ? `<p style="margin:0 0 14px;font-size:15px;color:#0f172a;">Hola, <strong>${h(nombre)}</strong>:</p>` : ''}${cuerpo}${btn}` +
     (nota ? `<p style="margin:8px 0 0;padding:12px 14px;border-radius:10px;background:#f8fafc;border:1px solid #e2e8f0;font-size:13px;color:#475569;">${conSaltos(nota)}</p>` : '') +
     `</td></tr><tr><td style="padding:18px 28px 24px;font-size:11px;line-height:1.5;color:#94a3b8;">Correo automático de seguridad de ${h(clinica)}. Nadie del centro te pedirá nunca tu contraseña ni tus códigos de verificación.</td></tr></table></td></tr></table></body></html>`;

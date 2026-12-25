@@ -1,10 +1,11 @@
 import { useEffect, useRef, useState } from 'react';
-import { CORREO_CERT_DEFECTO, VARIABLES_CORREO_CERT, correoCertHtml, rellenar, type PlantillaCorreoCert, type VarsCorreoCert } from '@ecovita/shared';
+import { CORREO_CERT_DEFECTO, VARIABLES_CORREO_CERT, correoCertHtml, rellenar, type PlantillaCorreoCert, type VarsCorreoCert, rutaValidar } from '@ecovita/shared';
 import { Alternar, Boton, Icono, toast } from '@/kit';
 import { useConsulta } from '@/lib/consulta';
 import { CLAVE_CORREO, correoPlantilla, guardarCorreo } from '../certificados/api';
 import { HojaSellada } from '../certificados/SelloApostilla';
 import './plantillas-3.css';
+import { EnlaceCorreos } from './correos/EnlaceCorreos';
 
 /**
  * Plantillas › Certificados › Correo al paciente (pedido de Carlos, 19-nov-2026): el correo del certificado y el de la
@@ -12,7 +13,7 @@ import './plantillas-3.css';
  */
 type Cual = 'cert' | 'apostilla';
 const EJEMPLO: VarsCorreoCert = { paciente: 'María Pérez', numero: 'CERT-2026-0142', tipo: 'Viaje', fecha: '19/11/2026', destino: 'España', centro: 'Clínica Demo',
-  enlace: `${location.origin}/validar/certificado?token=ejemplo` };
+  enlace: `${location.origin}${rutaValidar('certificado', 'ejemplo')}` };
 const CAMPOS: Record<Cual, [keyof PlantillaCorreoCert, keyof PlantillaCorreoCert]> = { cert: ['asunto', 'cuerpo'], apostilla: ['ap_asunto', 'ap_cuerpo'] };
 
 export function CorreoCert() {
@@ -40,7 +41,8 @@ export function CorreoCert() {
   return (
     <section className="pl-sec pl-correo">
       <header className="pl-sec__cab"><h2>Correo al paciente</h2>
-        <p>El mensaje que acompaña al certificado y el que se envía cuando vuelve apostillado del MIREX. Toca una variable para ponerla donde está el cursor.</p></header>
+        <p>El mensaje que acompaña al certificado y el que se envía cuando vuelve apostillado del MIREX. Toca una variable para ponerla donde está el cursor.</p>
+        <EnlaceCorreos correo={cual === 'apostilla' ? 'apostilla' : 'certificado'} /></header>
       <div className="pl-correo__grid">
         <div className="ck-card pl-correo__ed">
           <Alternar etiqueta="Correo" valor={cual} onCambiar={(v) => setCual(v as Cual)}
@@ -54,7 +56,7 @@ export function CorreoCert() {
           </div>
           <div className="pl-correo__acts">
             <Boton variante="ghost" tamano="sm" icono="rotate-ccw" onClick={() => setP({ ...p, [ka]: CORREO_CERT_DEFECTO[ka], [kc]: CORREO_CERT_DEFECTO[kc] })}>El de siempre</Boton>
-            <Boton variante="primary" tamano="sm" icono="save" ocupado={ocupado} disabled={!cambios} onClick={() => void guardar()}>Guardar correos</Boton>
+            <Boton variante="soft" tamano="sm" icono="save" ocupado={ocupado} disabled={!cambios} onClick={() => void guardar()}>Guardar correos</Boton>
           </div>
         </div>
         <div className="pl-correo__prev">

@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import type { OpcionesAgenda } from '@ecovita/shared';
 import { Alternar, Boton, Modal, toast } from '@/kit';
-import { CampoFecha } from '@/components/ecognia/CamposTiempo';
+import { Fecha } from '@/components/ecognia/CamposTiempo';
 import { NotaCampo, SeccionPanel } from '@/components/ecognia/Bloques';
 import { GrupoOpciones, Opcion } from '@/components/ecognia/Chips';
 import { api, ErrorApi } from '@/lib/api';
@@ -66,7 +66,7 @@ export function ModalExportar({ abierto, onCerrar, f, desde, hasta, vista, op }:
     f.estado && `Estado: ${ESTADOS[f.estado] ?? f.estado}`,
     f.buscar && `Buscar: ${f.buscar}`,
     f.medico && `Médico: ${op?.medicos.find((m) => m.id === f.medico)?.nombre ?? f.medico}`,
-    f.origen && `Origen: ${f.origen === 'web' ? 'Web' : 'Admin'}`,
+    f.origen && `Origen: ${f.origen === 'web' ? 'Web' : 'Personal'}`,
     `Desde: ${d}`,
     `Hasta: ${h}`,
   ].filter(Boolean) as string[];
@@ -77,7 +77,7 @@ export function ModalExportar({ abierto, onCerrar, f, desde, hasta, vista, op }:
     );
   const exportar = async (tipo: 'pdf' | 'csv') => {
     if (!cols.length) return toast('warn', 'Selecciona al menos una columna.');
-    if (!d || !h || h < d) return toast('warn', 'Revisa el rango de fechas.');
+    if (!d || !h || h < d) return; // el error ya se ve bajo «Hasta» (FRM-012)
     setOcupado(tipo);
     try {
       const datos = await traer();
@@ -130,8 +130,8 @@ export function ModalExportar({ abierto, onCerrar, f, desde, hasta, vista, op }:
       <div className="flex min-w-0 flex-col gap-5">
         <SeccionPanel titulo="Rango de fechas" icono="calendar-range">
           <div className="grid grid-cols-2 gap-3 max-xs:grid-cols-1">
-            <CampoFecha etiqueta="Desde" valor={d} onCambiar={setD} />
-            <CampoFecha etiqueta="Hasta" min={d} valor={h} onCambiar={setH} />
+            <Fecha etiqueta="Desde" valor={d} onCambiar={setD} />
+            <Fecha etiqueta="Hasta" min={d} valor={h} onCambiar={setH} error={!d || !h ? 'Elige las dos fechas.' : h < d ? '«Hasta» no puede ser antes de «Desde».' : null} />
           </div>
           <NotaCampo>
             {filtros.length > 2

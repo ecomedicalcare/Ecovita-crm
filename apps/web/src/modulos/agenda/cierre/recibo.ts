@@ -1,5 +1,6 @@
 import { urlArchivo } from '@/lib/archivos';
 import type { Cierre } from '../api';
+import { filaLogo, imgLogo } from '@/lib/logoDoc';
 
 /**
  * Recibo de cierre = agenda-cierre.php línea por línea: membrete, título, período, filtros, «C-AAAAMMDD · fecha · quien»,
@@ -12,7 +13,7 @@ export interface OpcCierre { formato: FormatoCierre; montos: boolean; detalle: b
 export const PAPEL_MM = { media: 139.7, carta: 215.9 } as const;
 
 const e = (s: unknown) => String(s ?? '').replace(/[<>&"']/g, (c) => ({ '<': '&lt;', '>': '&gt;', '&': '&amp;', '"': '&quot;', "'": '&#39;' })[c]!);
-const rd = (n: number) => `RD$ ${n.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+const rd = (n: number) => `RD$ ${n.toLocaleString('es-DO', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
 const MESES = ['enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio', 'julio', 'agosto', 'septiembre', 'octubre', 'noviembre', 'diciembre'];
 const DIAS = ['domingo', 'lunes', 'martes', 'miércoles', 'jueves', 'viernes', 'sábado'];
 const cap = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
@@ -30,7 +31,7 @@ export function cssCierre(o: OpcCierre, ancho: number) {
 * { box-sizing: border-box; } html, body { margin: 0; padding: 0; background: #fff; color: #000; }
 body { font: ${f === 'carta' ? '13px/1.45' : f === 'media' ? '12.5px/1.4' : '12px/1.35'} "Courier New", ui-monospace, monospace; }
 .rc { width: ${f === 'carta' ? 'min(100%, 180mm)' : f === 'media' ? 'min(100%, 119mm)' : `${ancho}mm`}; padding: ${hoja ? '3mm 4mm 5mm' : `3mm ${ancho === 58 ? 2 : 4}mm 5mm`}; margin: 0 auto; }
-.rc-c { text-align: center; } .rc-logo { max-width: 60%; max-height: 18mm; display: block; margin: 0 auto 2mm; filter: grayscale(1); }
+.rc-c { text-align: center; }
 .rc-clinica { font-weight: 700; font-size: 14px; } .rc-small { font-size: 10.5px; }
 .rc-hr { border: 0; border-top: 1px dashed #000; margin: 2mm 0; } .rc-hr--2 { border-top-style: double; border-top-width: 3px; }
 .rc-tit { font-weight: 700; font-size: 13px; letter-spacing: .04em; }
@@ -64,7 +65,7 @@ export function cuerpoCierre(c: Cierre, o: OpcCierre, sello: false | 'quieto' | 
   const numero = `C-${c.desde.replace(/-/g, '')}${c.p !== 'dia' ? `-${c.p[0]!.toUpperCase()}` : ''}`;
   const ahora = new Date(Date.now() - 4 * 3600_000).toISOString();
   const [hh, mi] = [Number(ahora.slice(11, 13)), ahora.slice(14, 16)];
-  const fecha = `${ahora.slice(8, 10)}/${ahora.slice(5, 7)}/${ahora.slice(0, 4)} ${String((hh % 12) || 12).padStart(2, '0')}:${mi} ${hh < 12 ? 'am' : 'pm'}`;
+  const fecha = `${ahora.slice(8, 10)}/${ahora.slice(5, 7)}/${ahora.slice(0, 4)} ${String((hh % 12) || 12).padStart(2, '0')}:${mi} ${hh < 12 ? 'a. m.' : 'p. m.'}`;
   const grupos = new Map<string, typeof filas>();
   for (const r of filas) { const k = r.f.slice(0, c.p === 'anio' ? 7 : 10), g = grupos.get(k); if (g) g.push(r); else grupos.set(k, [r]); }
   const agrupar = (l: typeof filas) => {
@@ -82,7 +83,7 @@ export function cuerpoCierre(c: Cierre, o: OpcCierre, sello: false | 'quieto' | 
     : `<div class="rc-row ${cls}"><span>${e(m.nombre)}</span><span>${e(pacTxt(m.pac))}</span></div>`)
     + m.bancos.map((b) => (montos ? `<div class="rc-row rc-bk"><span>&gt; ${e(b.nombre)} (${e(pacTxt(b.pac))})</span><span>${rd(b.total)}</span></div>`
       : `<div class="rc-row rc-bk"><span>&gt; ${e(b.nombre)}</span><span>${e(pacTxt(b.pac))}</span></div>`)).join('');
-  let h = `<div class="rc"><div class="rc-c">${logo ? `<img class="rc-logo" src="${e(logo)}" alt="">` : ''}<div class="rc-clinica">${e(p.clinica)}</div>
+  let h = `<div class="rc">${filaLogo(imgLogo(logo, o.formato === 'ticket' ? 'tickets' : 'facturas', o.formato === 'carta' ? 'carta' : o.formato === 'media' ? 'media' : p.ancho === 58 ? 't58' : 't80'), '0 0 2mm')}<div class="rc-c"><div class="rc-clinica">${e(p.clinica)}</div>
 ${p.rnc ? `<div class="rc-small">RNC ${e(p.rnc)}</div>` : ''}${p.direccion ? `<div class="rc-small">${e(p.direccion)}</div>` : ''}${p.telefono ? `<div class="rc-small">Tel. ${e(p.telefono)}</div>` : ''}</div>
 <hr class="rc-hr"><div class="rc-c rc-tit">${e(c.titulo)}</div><div class="rc-c">${e(c.etiqueta)}</div>
 ${c.filtros.length ? `<div class="rc-c rc-small">Solo: ${e(c.filtros.join(' · '))}</div>` : ''}${!c.nombres ? '<div class="rc-c rc-small">Sin nombres de pacientes</div>' : ''}
@@ -107,7 +108,7 @@ ${c.n !== c.nTodos ? `<div class="rc-c rc-small rc-sel">Selección manual: ${c.n
     if (c.porMes || c.p === 'anio') {
       const cols = p.ancho === 58 ? 8 : 12, max = Math.max(1, ...c.serie.map((s) => s.total));
       h += '<div class="rc-c rc-tit">POR MES</div>' + c.serie.map((s) => { const n = Math.round((s.total / max) * cols);
-        return `<div class="rc-row"><span>${e(cap(MESES[Number(s.k.slice(5, 7)) - 1]!.slice(0, 3)))} <span class="rc-bar">${'█'.repeat(n)}${'·'.repeat(cols - n)}</span></span><span>${s.total > 0 ? `RD$ ${Math.round(s.total).toLocaleString('en-US')}` : '—'}</span></div>`; }).join('') + '<hr class="rc-hr">';
+        return `<div class="rc-row"><span>${e(cap(MESES[Number(s.k.slice(5, 7)) - 1]!.slice(0, 3)))} <span class="rc-bar">${'█'.repeat(n)}${'·'.repeat(cols - n)}</span></span><span>${s.total > 0 ? `RD$ ${Math.round(s.total).toLocaleString('es-DO')}` : '—'}</span></div>`; }).join('') + '<hr class="rc-hr">';
     }
     h += '<div class="rc-c rc-tit">POR MÉTODO DE PAGO</div>';
     h += c.nombres ? c.metodos.map((m) => `<div class="rc-row rc-mt"><span>${e(m.nombre)} (${m.n})</span><span>${rd(m.total)}</span></div>`

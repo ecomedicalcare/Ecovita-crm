@@ -14,14 +14,14 @@ export const FORM = {
 /** Botón de un horario libre. */
 export const horario = (on: boolean) =>
   cn(
-    `ag-slot cursor-pointer rounded-lg border border-border bg-card px-1 py-1.5 text-xs text-foreground tabular-nums transition duration-200 ease-rebote enabled:hover:-translate-y-px enabled:hover:border-primary enabled:active:scale-95 disabled:cursor-not-allowed disabled:line-through disabled:opacity-35 ${ENFOQUE}`,
+    `ag-slot cursor-pointer rounded-md border border-border bg-card px-1 py-1.5 text-xs text-foreground tabular-nums transition duration-200 ease-rebote enabled:hover:-translate-y-px enabled:hover:border-primary enabled:active:scale-95 disabled:cursor-not-allowed disabled:line-through disabled:opacity-35 ${ENFOQUE}`,
     on && 'is-on border-primary bg-primary bg-degradado font-bold text-primary-foreground enabled:hover:translate-y-0',
   );
 
 export const DUP = {
-  raiz: 'grid gap-2 rounded-2xl border border-aviso/28 bg-aviso/9 px-3.5 py-3',
+  raiz: 'grid gap-2 rounded-2xl border border-aviso/28 bg-aviso/9 p-4',
   titulo: 'flex items-center gap-1.5 text-sm [&_.crm-ico]:flex-none [&_.crm-ico]:text-aviso',
   item: 'flex flex-wrap items-center justify-between gap-2',
   quien: 'grid min-w-0 flex-1 basis-48 [&_small]:text-xs [&_small]:wrap-anywhere [&_small]:text-muted-foreground',
-  acciones: 'flex flex-wrap gap-1.5',
+  acciones: 'flex flex-wrap gap-2',
 };

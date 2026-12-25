@@ -1,4 +1,5 @@
 import type { CanalEnvio, CanalesEnvio, DatosEnvio, EnvioHist, EnvioUltimo, RespEnvio } from '@ecovita/shared';
+import { rutaValidar } from '@ecovita/shared';
 import { ej, sel, uno } from '@/lib/pg';
 import { env } from '@/lib/env';
 import { cfgTexto } from '../acceso/config';
@@ -7,6 +8,8 @@ import { correo, e164, sms, whatsapp } from '../agenda/avisos/canales';
 import { EDAD, JOIN_MED, err, exigir, log, puede, vigDefecto, type Quien } from './comun';
 import { tipoDoc } from './tipos';
 import { fmtCedula, vigencia } from './util';
+import { cabeceraCorreo } from '../marco/identidad';
+import { correoPublicado } from '../correos-motor/enviar';
 
 /**
  * Enviar al paciente: correo con el PDF adjunto y el enlace, WhatsApp (API si está
@@ -19,8 +22,8 @@ export const IM_DEF: Record<string, string> = {
   im_envio_wa_on: '1', im_envio_wa_texto: 'Hola {nombre} 👋\nLe compartimos su *{titulo}* ({numero}) de {centro}.\n\n📄 Descárguela aquí: {enlace}\n✅ Válida hasta el {vence}.',
   im_envio_sms_on: '1', im_envio_sms_texto: '{centro}: {nombre}, su {titulo} {numero} está lista. Descárguela: {enlace}',
   im_envio_receta_doble: '1', im_envio_tutor: '1',
-  im_recibo_papel: '80', im_recibo_titulo: 'Comprobante de indicación médica', im_recibo_cedula: '1', im_recibo_edad: '1', im_recibo_medico: '1', im_recibo_docs: '1',
-  im_recibo_sello: '1', im_recibo_mensaje: 'Escanee el código para descargar o verificar su documento.', im_recibo_pie: 'Gracias por su confianza', im_recibo_qr: 'validar',
+  im_recibo_papel: '80', im_recibo_titulo: 'Ticket de acceso', im_recibo_cedula: '1', im_recibo_edad: '1', im_recibo_medico: '1', im_recibo_docs: '1',
+  im_recibo_sello: '1', im_recibo_mensaje: 'Escanee el código para ver y descargar sus documentos.', im_recibo_pie: 'Gracias por su confianza', im_recibo_qr: 'validar', im_recibo_al_cobrar: '1',
 };
 export const imCfg = async (k: string) => (await cfgTexto(k, IM_DEF[k] ?? '')) || (IM_DEF[k] ?? '');
 const on = async (k: string) => (await imCfg(k)) === '1';
@@ -55,7 +58,7 @@ export async function datosDoc(id: number, origen: string) {
     .map(async (g) => ({ id: g.id, numero: g.numero_indicacion, titulo: (await tipoDoc(g.tipo)).titulo }))) : [];
   const edad = d.edad == null ? null : Number(d.edad), menor = edad != null ? edad < 18 : !!d.es_menor;
   const tok = String(d.qr_token ?? ''), base = baseUrl(origen);
-  const enlace = tok ? `${base}/validar/indicacion?token=${tok}&descargar=1` : '', validar = tok ? `${base}/validar/indicacion?token=${tok}` : '';
+  const enlace = tok ? `${base}${rutaValidar('indicacion', tok)}?descargar=1` : '', validar = tok ? `${base}${rutaValidar('indicacion', tok)}` : '';
   const nombre = `${d.pn ?? ''} ${d.pa ?? ''}`.trim(), medico = `${d.ms === 'F' ? 'Dra.' : 'Dr.'} ${d.mn ?? ''}`.trim();
   const vars: Record<string, string> = {
     '{nombre}': String(d.pn ?? '').trim().split(/\s+/)[0] ?? '', '{paciente}': nombre, '{titulo}': T.titulo, '{numero}': String(d.numero_indicacion ?? ''),
@@ -76,14 +79,15 @@ export async function datosEnvio(id: number, origen: string): Promise<DatosEnvio
   const d = await datosDoc(id, origen);
   if (!d) throw err('Documento no encontrado.', 404, 'no_encontrado');
   const p = d.paciente, tutor = !!p.tutor && (await on('im_envio_tutor')) && !!p.tutor.telefono;
+  const pub = await correoPublicado('indicacion', d.vars, d.T.color); // doc-5a: el correo publicado en Plantillas › Correos manda
   const historial = await sel<EnvioHist>(`SELECT e.canal, coalesce(e.destino, '') AS destino, coalesce(e.estado, 'ok') AS estado, e.detalle, e.creado_en::text, u.nombre AS por
     FROM documentos.indicacion_envios e LEFT JOIN seguridad.usuarios u ON u.id = e.enviado_por WHERE e.indicacion_id = :id AND e.deleted_at IS NULL ORDER BY e.id DESC LIMIT 6`, { id });
   return {
     doc: { id, numero: d.numero, tipo: d.tipo, titulo: d.T.titulo, color: d.T.color, simbolo: d.T.simbolo, estado: d.estado, vig: d.vig, controlado: d.controlado, meds: d.meds, receta: esReceta(d) },
     paciente: { nombre: p.nombre, email: p.email, telefono: tutor ? p.tutor!.telefono : p.telefono, telefono_pac: p.telefono, menor: p.menor, tutor: p.tutor },
-    mensajes: { asunto: render(await imCfg('im_envio_email_asunto'), d.vars), email: render(await imCfg('im_envio_email_cuerpo'), d.vars),
-      whatsapp: render(await imCfg('im_envio_wa_texto'), d.vars), sms: render(await imCfg('im_envio_sms_texto'), d.vars) },
-    pdf_adjunto: await on('im_envio_email_pdf'), enlace: d.enlace, validar: d.validar, canales: await canales(), doble: await on('im_envio_receta_doble'), historial,
+    mensajes: { asunto: pub?.asunto || render(await imCfg('im_envio_email_asunto'), d.vars), email: pub?.texto || render(await imCfg('im_envio_email_cuerpo'), d.vars),
+      whatsapp: pub?.whatsapp || render(await imCfg('im_envio_wa_texto'), d.vars), sms: pub?.sms || render(await imCfg('im_envio_sms_texto'), d.vars) },
+    pdf_adjunto: pub ? pub.adjunto : await on('im_envio_email_pdf'), enlace: d.enlace, validar: d.validar, canales: await canales(), doble: await on('im_envio_receta_doble'), historial,
   };
 }
 
@@ -128,27 +132,28 @@ export async function enviar(q: Quien, i: Record<string, unknown>, p: Peticion, 
 }
 
 async function despachar(d: Doc, canal: CanalEnvio, destino: string, pdf: string, waApi: boolean) {
-  const v = d.vars;
+  const v = d.vars, pub = await correoPublicado('indicacion', v, d.T.color);
   if (canal === 'email') {
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(destino)) throw err('Correo inválido.');
-    const txt = render(await imCfg('im_envio_email_cuerpo'), v);
+    const txt = pub?.texto ?? render(await imCfg('im_envio_email_cuerpo'), v);
     let html = esc(txt).replace(/\n/g, '<br>');
     for (const u of [d.enlace, d.validar]) if (u) html = html.replaceAll(esc(u), `<a href="${esc(u)}">${esc(u)}</a>`);
-    html = `<div style="font-family:Arial,sans-serif;font-size:15px;line-height:1.55;color:#0f172a;max-width:560px"><div style="height:5px;background:${esc(d.T.color)};border-radius:3px;margin-bottom:14px"></div>${html}</div>`;
-    const b = /^[A-Za-z0-9+/=]+$/.test(pdf) && (await on('im_envio_email_pdf')) ? Buffer.from(pdf, 'base64') : null;
+    html = pub?.html ?? `<div style="font-family:Arial,sans-serif;font-size:15px;line-height:1.55;color:#0f172a;max-width:560px"><div style="height:5px;background:${esc(d.T.color)};border-radius:3px;margin-bottom:14px"></div>${await cabeceraCorreo()}${html}</div>`;
+    const conPdf = pub ? pub.adjunto : await on('im_envio_email_pdf');
+    const b = /^[A-Za-z0-9+/=]+$/.test(pdf) && conPdf ? Buffer.from(pdf, 'base64') : null;
     const adj = b && b.length > 100 && b.length < 8_000_000 && b.subarray(0, 5).toString() === '%PDF-' ? [{ filename: `${d.numero || `indicacion-${d.id}`}.pdf`, content: b, contentType: 'application/pdf' }] : [];
-    const r = await correo(destino, d.paciente.nombre, render(await imCfg('im_envio_email_asunto'), v), html, txt, adj);
+    const r = await correo(destino, d.paciente.nombre, pub?.asunto || render(await imCfg('im_envio_email_asunto'), v), html, txt, adj);
     return r.ok ? { ok: true, destino, detalle: adj.length ? 'Enviado con PDF' : 'Enviado', msg: `Correo enviado a ${destino}.` }
       : { ok: false, destino, detalle: r.error ?? 'error', msg: `No se pudo enviar el correo: ${r.error ?? 'error'}` };
   }
   const tel = e164(destino);
   if (!tel) throw err(`Teléfono inválido para ${canal === 'sms' ? 'SMS' : 'WhatsApp'}.`);
   if (canal === 'whatsapp') {
-    const txt = render(await imCfg('im_envio_wa_texto'), v);
+    const txt = pub?.whatsapp || render(await imCfg('im_envio_wa_texto'), v);
     if (waApi && (await whatsapp(null, tel, {}, 'indicacion', txt)).ok) return { ok: true, destino: tel, detalle: 'API', msg: `WhatsApp enviado a ${tel}.` };
     return { ok: true, destino: tel, detalle: 'Abierto en WhatsApp', msg: 'WhatsApp abierto con el mensaje listo: solo pulsa enviar.', abrir: `https://wa.me/${tel.slice(1)}?text=${encodeURIComponent(txt)}` };
   }
-  const txt = render(await imCfg('im_envio_sms_texto'), v);
+  const txt = pub?.sms || render(await imCfg('im_envio_sms_texto'), v);
   if (!(await canales()).sms.listo) return { ok: true, destino: tel, detalle: 'Abierto en el teléfono', msg: 'Twilio no está configurado: se abre la app de mensajes con el texto listo.', abrir: `sms:${tel}?&body=${encodeURIComponent(txt)}` };
   const r = await sms(tel, txt);
   return r.ok ? { ok: true, destino: tel, detalle: 'Twilio', msg: `SMS enviado a ${tel}.` } : { ok: false, destino: tel, detalle: r.error ?? 'error', msg: `No se pudo enviar el SMS: ${r.error ?? 'error'}` };

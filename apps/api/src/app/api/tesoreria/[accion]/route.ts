@@ -10,6 +10,7 @@ import { accionLinea, reEmparejar } from '@/modulos/tesoreria/conciliacionLineas
 import { borrarTasa, guardarTasa, tasasHoy } from '@/modulos/tesoreria/tasas';
 import { contabilizarMov, movimientos, registrarMov, transferir } from '@/modulos/tesoreria/movimientos';
 import { pulsoTes } from '@/modulos/tesoreria/pulso';
+import { idempotente } from '@/lib/idempotencia';
 
 export const runtime = 'nodejs';
 const SIN_CACHE = { headers: { 'Cache-Control': 'no-store, private' } };
@@ -37,5 +38,5 @@ export const POST = conAuth<P>('puede_ver_contabilidad', async (req, ctx, { acci
     conciliacion_linea: () => accionLinea(q, i, p), conciliacion_auto: () => reEmparejar(q, i),
     tasa: () => guardarTasa(q, i, p), tasa_borrar: () => borrarTasa(q, i, p) };
   if (!w[accion]) throw new HttpError(404, 'Acción no reconocida.', 'accion');
-  return json(await w[accion]());
+  return json(await idempotente(req, ctx.usuarioId, `tesoreria.${accion}`, i, w[accion])); // fin-14b
 });

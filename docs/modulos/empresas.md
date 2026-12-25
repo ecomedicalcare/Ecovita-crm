@@ -100,7 +100,7 @@
   - margen por jornada: espera a que la jornada descuente sus insumos del Inventario.
 
 ## empresas-7a · Portal de la empresa (9-dic-2026)
-- [x] Migración 094: cuentas del portal (`ocupacional.portal_usuarios`), enlaces y sesiones (`portal_tokens`, solo el hash)
+- [x] Migración 152: cuentas del portal (`ocupacional.portal_usuarios`), enlaces y sesiones (`portal_tokens`, solo el hash)
   y nóminas recibidas (`nominas_recibidas`).
 - [x] Decisión de Carlos: entrar con un enlace de un solo uso al correo (15 min), sin contraseña; sesión de 12 h en una cookie
   httpOnly propia (`/api/portal`). Las cuentas son aparte de los usuarios del CRM y nunca tienen permisos del CRM.

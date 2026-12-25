@@ -42,19 +42,19 @@ export const REJ = {
     ),
   linea: `absolute inset-x-0 h-px bg-border/80`,
   /* «+N»: las citas que no caben en los carriles de la columna; abre la ventana del día */
-  mas: 'ag-bloque absolute z-2 flex cursor-pointer items-center justify-center rounded-lg border border-dashed border-border bg-card/90 px-1 text-2xs font-bold text-foreground tabular-nums shadow-xs transition hover:bg-muted focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary',
+  mas: 'ag-bloque absolute z-2 flex cursor-pointer items-center justify-center rounded-md border border-dashed border-border bg-card/90 px-1 text-2xs font-bold text-foreground tabular-nums shadow-xs transition hover:bg-muted focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary',
   fuera: 'pointer-events-none absolute inset-x-0 bg-fuera',
   pausa: 'pointer-events-none absolute inset-x-0 bg-rayado-pausa',
   ahora:
     'absolute inset-x-0 z-3 h-0.5 bg-destructive before:absolute before:-top-0.75 before:-left-1 before:size-2 before:rounded-full before:bg-destructive',
   sitio: (compacto: boolean) =>
     cn(
-      'pointer-events-none absolute inset-x-0.75 z-1 flex items-start rounded-lg bg-primary/9 px-2 py-0.75 text-2xs font-bold text-foreground not-italic tabular-nums inset-ring-1 inset-ring-primary/40 transition-all duration-150 ease-suave animate-in fade-in-0 motion-reduce:animate-none',
+      'pointer-events-none absolute inset-x-0.75 z-1 flex items-start rounded-md bg-primary/9 px-2 py-0.75 text-2xs font-bold text-foreground not-italic tabular-nums inset-ring-1 inset-ring-primary/40 transition-all duration-150 ease-suave animate-in fade-in-0 motion-reduce:animate-none',
       compacto && 'left-auto z-6 h-auto! rounded-full bg-card py-0.5 whitespace-nowrap shadow-md',
     ),
   fant: (bloq?: boolean) =>
     cn(
-      'ag-arr-fant pointer-events-none absolute inset-x-0.75 z-3 truncate rounded-lg border-2 border-dashed border-primary bg-rayado-fant px-1.75 py-0.75 text-2xs font-extrabold text-foreground not-italic tabular-nums transition-all duration-100 motion-reduce:transition-none',
+      'ag-arr-fant pointer-events-none absolute inset-x-0.75 z-3 truncate rounded-md border-2 border-dashed border-primary bg-rayado-fant px-1.75 py-0.75 text-2xs font-extrabold text-foreground not-italic tabular-nums transition-all duration-100 motion-reduce:transition-none',
       bloq && 'border-destructive bg-rayado-bloq text-destructive-texto',
     ),
 };
@@ -73,12 +73,12 @@ export const MES = {
     'border-b border-border/80 px-2.5 py-2 text-xs font-extrabold tracking-wider text-muted-foreground uppercase',
   dia: (o: { fuera: boolean; domingo: boolean; festivo: boolean; nolab: boolean }) =>
     cn(
-      'ag-mes__dia flex min-h-29.5 min-w-0 flex-col gap-1 border-r border-b border-border/80 px-1.5 pt-1.5 pb-2 transition-colors max-sm:min-h-16 max-sm:p-1 [&:nth-child(7n)]:border-r-0 [&.is-destino]:rounded-lg [&.is-destino]:bg-primary/12 [&.is-destino]:inset-ring-2 [&.is-destino]:inset-ring-primary',
+      'ag-mes__dia flex min-h-29.5 min-w-0 flex-col gap-1 border-r border-b border-border/80 px-1.5 pt-1.5 pb-2 transition-colors max-sm:min-h-16 max-sm:p-1 [&:nth-child(7n)]:border-r-0 [&.is-destino]:rounded-md [&.is-destino]:bg-primary/12 [&.is-destino]:inset-ring-2 [&.is-destino]:inset-ring-primary',
       o.nolab ? 'bg-rayado-off' : o.festivo ? 'bg-festivo/7' : o.domingo ? 'bg-fuera' : o.fuera && 'bg-muted/60',
     ),
   numero: (hoy: boolean, fuera: boolean) =>
     cn(
-      'flex cursor-pointer items-center justify-between rounded-lg border-0 bg-transparent px-1 py-0.5 text-foreground hover:bg-muted [&_b]:text-sm',
+      'flex cursor-pointer items-center justify-between rounded-md border-0 bg-transparent px-1 py-0.5 text-foreground hover:bg-muted [&_b]:text-sm',
       hoy && '[&_b]:inline-grid [&_b]:size-6.5 [&_b]:place-items-center [&_b]:rounded-full [&_b]:bg-primary [&_b]:bg-degradado [&_b]:text-primary-foreground',
       fuera && '[&_b]:opacity-45',
     ),

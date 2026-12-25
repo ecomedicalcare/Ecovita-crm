@@ -1,6 +1,6 @@
 import { Boton } from '@/kit';
 import { Aviso, Dato, NotaCampo, Pares, SeccionPanel } from '@/components/ecognia/Bloques';
-import { Estado } from '@/components/ecognia/Insignias';
+import { Insignia } from '@/components/ecognia/Insignias';
 import { TarjetaTono } from '@/components/ecognia/TarjetaTono';
 import { Bloque, Fila } from '../primitivas/Bloque';
 
@@ -55,7 +55,7 @@ export function Contenido() {
         nota="Sección de drawer o modal con título, ícono y acción, separadas por una línea. Pares: clave a la izquierda y valor tabular a la derecha."
         nueva={
           <div className="grid gap-4 rounded-2xl border border-border bg-card p-4">
-            <SeccionPanel titulo="Cobro" icono="wallet" extra={<Estado tono="aviso">Por cobrar</Estado>}>
+            <SeccionPanel titulo="Cobro" icono="wallet" extra={<Insignia tono="aviso">Por cobrar</Insignia>}>
               <Pares
                 items={[
                   { clave: 'Consulta general', valor: 'RD$ 2,500.00' },
@@ -104,7 +104,7 @@ export function Contenido() {
               color="var(--ck-ok)"
               titulo="Ana Prueba Uno"
               meta="8:00 a. m."
-              extra={<Estado tono="ok">Cobrada</Estado>}
+              extra={<Insignia tono="ok">Cobrada</Insignia>}
               onClick={() => {}}
             />
             <TarjetaTono

@@ -1,5 +1,5 @@
 import type { AjustesIm, ClaveAjusteIm, DatosPlantillasIm } from '@ecovita/shared';
-import { AreaTexto, Icono, Interruptor } from '@/kit';
+import { CampoArea, Icono, Interruptor } from '@/kit';
 import { HojaPrevia, MEDS_EJEMPLO } from '../HojaPrevia';
 import { docEjemplo, sumarDias } from '../tipos/Previa';
 import type { Borrador } from '../useBorrador';
@@ -63,7 +63,7 @@ export function SeccionReglas({ d, b }: { d: DatosPlantillasIm; b: Borrador }) {
             </div>
             <div className="pl-reglas">{REGLAS.map(([k, ico, t, x]) => <Interr key={k} aj={aj} b={b} k={k} ico={ico} t={t} d={x} />)}</div>
             <label className="ck-field"><span className="ck-lbl">Instrucciones por defecto</span>
-              <AreaTexto className="ck-textarea" rows={3} maxLength={1000} value={aj.indicacion_instrucciones_default} placeholder="Ej: Presentarse en ayunas para las pruebas de laboratorio."
+              <CampoArea claseEntrada="ck-textarea" rows={3} maxLength={1000} value={aj.indicacion_instrucciones_default} placeholder="Ej: Presentarse en ayunas para las pruebas de laboratorio."
                 onChange={(e) => b.poner('indicacion_instrucciones_default', e.target.value)} />
               <span className="pl-hint">Aparece como una ficha «Instrucciones de siempre» al emitir: un toque y se agrega a la indicación.</span></label>
           </div>

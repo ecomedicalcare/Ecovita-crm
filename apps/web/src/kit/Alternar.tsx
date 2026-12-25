@@ -9,31 +9,40 @@ import { Icono } from './Icono';
  */
 export interface OpcionAlt { valor: string; etiqueta: string; icono?: string }
 
-export function Alternar({ opciones, valor, onCambiar, etiqueta, className = '' }: { opciones: OpcionAlt[]; valor: string; onCambiar: (v: string) => void; etiqueta: string; className?: string }) {
+export function Alternar({ opciones, valor, onCambiar, etiqueta, className = '', deshabilitado }: { opciones: OpcionAlt[]; valor: string; deshabilitado?: boolean; onCambiar: (v: string) => void; etiqueta: string; className?: string }) {
   const ref = useRef<HTMLDivElement>(null);
   const [ind, setInd] = useState<{ x: number; w: number } | null>(null);
   useLayoutEffect(() => {
     const medir = () => {
       const b = ref.current?.querySelector<HTMLElement>('[aria-checked="true"]');
-      if (b) setInd({ x: b.offsetLeft, w: b.offsetWidth });
+      setInd(b ? { x: b.offsetLeft, w: b.offsetWidth } : null);
     };
     medir();
     const ro = new ResizeObserver(medir);
     if (ref.current) ro.observe(ref.current);
     return () => ro.disconnect();
-  }, [valor, opciones.length]);
-  const mover = (d: number) => {
-    const i = opciones.findIndex((o) => o.valor === valor);
-    const o = opciones[(i + d + opciones.length) % opciones.length];
-    if (o) onCambiar(o.valor);
+  // También al cambiar un nombre: «Receta (Tx) · 2» crece y el indicador se quedaba corto
+  }, [valor, opciones.map((o) => o.etiqueta).join('|')]); // eslint-disable-line react-hooks/exhaustive-deps
+  const ir = (j: number) => {
+    const o = opciones[j];
+    if (!o) return;
+    onCambiar(o.valor);
+    // Patrón radiogroup: el foco va con la opción elegida (BTN-1 de doc-4a), para que Tab y el lector la sigan.
+    ref.current?.querySelectorAll<HTMLElement>('[role="radio"]')[j]?.focus();
   };
+  const elegida = opciones.findIndex((o) => o.valor === valor);
+  const mover = (d: number) => ir((Math.max(0, elegida) + d + opciones.length) % opciones.length);
+  // Teclado del patrón radiogroup (WAI-ARIA): flechas a los lados, Inicio y Fin a la primera y la última (BTN-001)
+  const TECLAS: Record<string, () => void> = { ArrowRight: () => mover(1), ArrowLeft: () => mover(-1), Home: () => ir(0), End: () => ir(opciones.length - 1) };
   return (
     <div ref={ref} className={`ck-alt ${className}`} role="radiogroup" aria-label={etiqueta}
-      onKeyDown={(e) => { if (e.key === 'ArrowRight') (e.preventDefault(), mover(1)); if (e.key === 'ArrowLeft') (e.preventDefault(), mover(-1)); }}>
+      onKeyDown={(e) => { const t = TECLAS[e.key]; if (t) (e.preventDefault(), t()); }}>
       {ind && <i className="ck-alt__ind" style={{ transform: `translateX(${ind.x}px)`, width: ind.w }} aria-hidden="true" />}
-      {opciones.map((o) => (
-        <button key={o.valor} type="button" role="radio" aria-checked={o.valor === valor} tabIndex={o.valor === valor ? 0 : -1}
-          className={o.valor === valor ? 'is-active' : ''} onClick={() => onCambiar(o.valor)}>
+      {opciones.map((o, i) => (
+        <button key={o.valor} type="button" role="radio" aria-checked={o.valor === valor} disabled={deshabilitado}
+          // Sin nada elegido, Tab llega a la primera (si no, el teclado no podía entrar)
+          tabIndex={i === Math.max(0, elegida) ? 0 : -1}
+          className={`pointer-coarse:min-h-12 pointer-coarse:min-w-12 ${o.valor === valor ? 'is-active' : ''}`} onClick={() => onCambiar(o.valor)}>
           {o.icono && <Icono n={o.icono} />} {o.etiqueta}
         </button>
       ))}

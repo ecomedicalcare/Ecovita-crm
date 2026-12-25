@@ -20,7 +20,9 @@ export function catBitacora(accion: string): CatBitacora {
 }
 export const RANGOS_BITACORA = { hoy: 'Hoy', '7d': '7 días', '30d': '30 días', mes: 'Este mes', '90d': '90 días', todo: 'Todo', custom: 'Elegir fechas' } as const;
 export type RangoBitacora = keyof typeof RANGOS_BITACORA;
-export interface FiltrosBitacora { rango: RangoBitacora; desde: string; hasta: string; usuario: string; modulo: string; accion: string; cat: string; q: string; page: number }
+export interface FiltrosBitacora { rango: RangoBitacora; desde: string; hasta: string; usuario: string; modulo: string; accion: string; cat: string; q: string; page: number;
+  /** Cursor de la última fila de la página anterior (`creado_en|id`): la página siguiente se lee por índice (arq-3, D3). */
+  tras?: string }
 export interface FilaBitacora { id: number; fecha: string; uid: number | null; usuario: string; rol: string; modulo: string; accion: string; descripcion: string; ip: string; cat: CatBitacora; cambios: boolean }
 export interface DatosBitacora {
   rango: { desde: string; hasta: string; dias: number };
@@ -30,5 +32,7 @@ export interface DatosBitacora {
   top: { id: number; nombre: string; n: number; crit: number }[];
   opciones: { modulos: string[]; acciones: string[]; usuarios: { id: number; nombre: string }[] };
   items: FilaBitacora[]; total: number; page: number; pages: number;
+  /** Cursor para pedir la página siguiente (`tras`); vacío en la última. */
+  sig: string;
 }
 export interface DetalleBitacora extends FilaBitacora { agente: string; referencia: number | null; antes: unknown; despues: unknown }

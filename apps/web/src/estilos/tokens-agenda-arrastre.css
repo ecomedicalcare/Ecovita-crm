@@ -178,7 +178,7 @@
   }
 }
 @utility animate-zafa-pop {
-  transform-origin: bottom right;
+  transform-origin: bottom center;
   animation: agZafaPop 0.3s cubic-bezier(0.22, 1, 0.36, 1);
 }
 @keyframes agZafaSale {
@@ -192,13 +192,14 @@
     transform: translateY(8px) scale(0.96);
   }
 }
+/* Abajo al centro: la esquina de abajo a la derecha es de Eco Jarvis (Carlos, 13-dic-2026) */
 @utility zafa-caja {
   position: fixed;
-  right: 1.25rem;
+  left: 50%;
+  translate: -50% 0;
   bottom: 1.25rem;
   z-index: 5500;
   @media (width < 43.75rem) {
-    right: 0.75rem;
     bottom: calc(0.75rem + env(safe-area-inset-bottom));
   }
   /* Celular y tablet (Carlos, 3-dic): oculto salvo mientras se arrastra una cita; al soltar espera la animación de caída. */

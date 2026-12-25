@@ -1,6 +1,7 @@
+import { Cargando, FalloLinea } from '@/kit';
 import { CZ } from './clases';
-import { CampoFecha } from '@/components/ecognia/CamposTiempo';
-import { useEffect, useMemo, useState } from 'react';
+import { Fecha } from '@/components/ecognia/CamposTiempo';
+import { lazy, Suspense, useEffect, useMemo, useState } from 'react';
 import type { OpcionesAgenda } from '@ecovita/shared';
 import { Boton, BotonIcono, Icono, Modal, PestanasGoo, Vacio, toast } from '@/kit';
 import { useConsulta } from '@/lib/consulta';
@@ -12,10 +13,11 @@ import { dinero, sumar, sumarMes } from '../util';
 import { Automatico, Filtros, type Formato } from './Opciones';
 import { Elegir, Kpis, Metodos, Serie } from './Resumen';
 import { Produccion } from './Produccion';
+
+const GraficasCierre = lazy(() => import('./GraficasCierre'));
 import { useAuth } from '@/auth/AuthContext';
 import { escribirDoc } from '@/lib/ventanaDoc';
 import { copiarTexto } from '@/lib/portapapeles';
-import '@/kit/estilos/modulos/historia.css';
 
 /**
  * Recibo de cierre (agenda-cierre.php + agenda-cierre.js) en un modal emergente como el CRM (Carlos, 20-nov-2026: el panel
@@ -163,7 +165,7 @@ export function PanelCierre({ abierto, op, onCerrar, inicio }: Props) {
           <Boton variante="ghost" icono="copy" disabled={!datos} onClick={() => void copiar()}>
             Copiar resumen
           </Boton>
-          <div className="ck-modal__foot-r">
+          <div className="ml-auto flex flex-wrap items-center gap-2">
             <Boton variante="ghost" icono="external-link" disabled={!datos} onClick={abrirAparte}>
               Abrir
             </Boton>
@@ -191,8 +193,8 @@ export function PanelCierre({ abierto, op, onCerrar, inicio }: Props) {
           />
           {f.p === 'rango' ? (
             <div className={CZ.rango}>
-              <CampoFecha etiqueta="Desde" max={op.hoy} valor={f.desde} onCambiar={(v) => v && poner({ desde: v })} />
-              <CampoFecha
+              <Fecha etiqueta="Desde" max={op.hoy} valor={f.desde} onCambiar={(v) => v && poner({ desde: v })} />
+              <Fecha
                 etiqueta="Hasta"
                 min={f.desde}
                 max={op.hoy}
@@ -221,15 +223,9 @@ export function PanelCierre({ abierto, op, onCerrar, inicio }: Props) {
             </div>
           )}
           {error && !datos ? (
-            <p className="hc-err" role="alert">
-              {error}
-            </p>
+            <FalloLinea mensaje={error} />
           ) : !datos ? (
-            <div className="eco-esqueleto" aria-busy="true">
-              <i />
-              <i />
-              <i />
-            </div>
+            <Cargando />
           ) : (
             <>
               <Kpis d={datos} montos={fmt.montos} />
@@ -243,6 +239,7 @@ export function PanelCierre({ abierto, op, onCerrar, inicio }: Props) {
                 <>
                   <Metodos d={datos} montos={fmt.montos} metodo={f.metodo} filtrar={(id) => poner({ metodo: id })} />
                   <Serie d={datos} entrar={entrar} />
+                  <Suspense fallback={null}><GraficasCierre d={datos} montos /></Suspense>
                 </>
               )}
               {verMontos && <Produccion f={f} filtrar={(medico) => poner({ medico })} />}

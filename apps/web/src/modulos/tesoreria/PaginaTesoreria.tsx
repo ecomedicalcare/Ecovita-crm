@@ -19,9 +19,9 @@ export default function PaginaTesoreria() {
     <div className="ck-page ck-apilado ts-page">
       <header className="ck-header"><div><h1 className="ck-title"><span className="ck-title__ico"><Icono n="landmark" /></span> Tesorería</h1>
         <p className="ck-sub">Bancos y cajas chicas, gastos, lo que la clínica debe y lo que le deben.</p></div></header>
-      <PulsoDinero celdas={pulso.datos} error={pulso.error} onReintentar={pulso.recargar} />
       <PestanasGoo etiqueta="Secciones de Tesorería" activa={tab} onCambiar={(v) => setSp(v === 'cuentas' ? {} : { tab: v }, { replace: true })}
         pestanas={TABS.map(([v, e, i]) => ({ valor: v, etiqueta: e, icono: i }))} />
+      <PulsoDinero celdas={pulso.datos} error={pulso.error} onReintentar={pulso.recargar} />
       {tab === 'cuentas' ? <Cuentas /> : tab === 'gastos' ? <Gastos /> : tab === 'cxc' ? <CuentasPorCobrar /> : tab === 'conciliacion' ? <Conciliacion /> : tab === 'tasas' ? <Tasas /> : <CuentasPorPagar />}
     </div>
   );

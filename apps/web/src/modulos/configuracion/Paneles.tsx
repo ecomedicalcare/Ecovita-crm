@@ -1,7 +1,6 @@
 import { Link } from 'react-router-dom';
 import { AREAS_CFG, CFG_SOLO_SUPER, type AreaCfg, type SeccionCfg } from '@ecovita/shared';
-import { BotonEnlace, Icono } from '@/kit';
-import { paginaCrmPendiente } from '@/lib/crm-pendiente';
+import { Icono } from '@/kit';
 
 /**
  * Paneles de una sección que no se dibuja: sin permiso (tarjeta «No tienes permiso…» del CRM, RONDA 37, con lo que sí
@@ -32,9 +31,7 @@ export function EnEspera({ a }: { a: AreaCfg }) {
     <div className="ck-card cfg-espera" style={{ ['--tc' as string]: a.color }}>
       <span className="cfg-espera__ico"><Icono n="hourglass" /></span>
       <div><small>{a.titulo} · en espera</small><h2>Esta área se define más adelante</h2><p>{a.espera}</p>
-        <p className="cfg-hint">Mientras tanto, lo que hoy existe se sigue configurando donde está.</p>
-        <div className="cfg-espera__btns">{a.secciones.map((s) => (
-          <BotonEnlace key={s.clave} variante="ghost" tamano="sm" icono="external-link" href={paginaCrmPendiente(`configuracion?tab=${s.tab}`) ?? undefined} target="_blank" rel="noopener">{s.titulo} en el CRM</BotonEnlace>))}</div>
+        <p className="cfg-hint">Se construye en Ecognia en una próxima ronda.</p>
       </div>
     </div>
   );
@@ -48,8 +45,7 @@ export function Pendiente({ s }: { s: SeccionCfg }) {
         {s.enlace
           ? <><h2>Se configura en su propia pantalla</h2><p>{s.desc}. Ya está en Ecognia: ábrela desde aquí.</p>
             <div className="cfg-espera__btns"><Link className="ck-btn ck-btn--primary ck-btn--sm" to={s.enlace.ruta}><Icono n="arrow-right" /> {s.enlace.texto}</Link></div></>
-          : <><h2>Esta sección se migra en una próxima ronda</h2><p>{s.desc}. Por ahora se configura en el CRM, con la misma vista de siempre.</p>
-            <div className="cfg-espera__btns"><BotonEnlace variante="primary" tamano="sm" icono="external-link" href={paginaCrmPendiente(`configuracion?tab=${s.tab}`) ?? undefined} target="_blank" rel="noopener">Abrir en el CRM</BotonEnlace></div></>}
+          : <><h2>Esta sección llega en una próxima ronda</h2><p>{s.desc}. Se construye en Ecognia; todavía no se puede configurar.</p></>}
       </div>
     </div>
   );

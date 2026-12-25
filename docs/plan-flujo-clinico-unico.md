@@ -1,0 +1,62 @@
+# Plan: flujo clínico sin duplicados (fcu-1 … fcu-6)
+
+**Estado:** aprobado por Carlos el 25-dic-2026 (N1–N4 «Sí, las 4»). Propuesta completa con fuentes y hallazgos:
+[Claude Doc «Flujo clínico sin duplicados»](https://claude.ai/artifact/XxqrvwSv5ExYJZsL8bByqy). Amplía
+`docs/plan-flujo-clinico.md` (F1–F5) y `docs/plan-consultorio.md` (con-1 … con-8); si chocan, manda este plan.
+
+## Idea
+Un expediente por paciente (Historia clínica), una sola **atención** donde el médico trabaja y firma (Consultorio), y los
+documentos salen de esa atención. Los demás módulos son vistas y listas de lo mismo, no copias.
+
+## Lo repetido que se quita (revisado en main, 25-dic-2026)
+| # | Qué | Dónde hoy |
+|---|---|---|
+| R1 | Dónde se atiende | Consultorio, Historia (modal de 3 pasos y «Atención de hoy»), Médicos › ficha (Hoy, Consultas, Pacientes, Evolución) |
+| R2 | El control | Tipos «Control» y «Seguimiento» de Historia y Notas de evolución |
+| R3 | Signos vitales | 4 tablas (`hc_signos_vitales`, `evaluaciones.sv_*`, `notas_evolucion.ta_*`, `certificados.sv_*`), 3 tablas de rangos (`historia.ts`, `notas-evolucion.ts`, `evaluacion-motor.ts`), 6 pantallas |
+| R4 | Antecedentes, alergias, vacunas, medicación | La evaluación no lee la Historia; al firmar la copia (`evaluaciones/hc/prellenar.ts`) |
+| R5 | Resumen clínico | Cabecera y Resumen de Historia, panel de la consulta, ficha del Consultorio |
+| R6 | Línea de tiempo | Historia, Pacientes, Evaluación, Notas y Médicos (5 piezas) |
+| R7 | Aptitud | Evaluación y certificados «laboral» y «aptitud física» |
+| R8 | Motor de documentos | Hoja PDF, validar QR, envío, numeración y papelera en Certificados, Recetas y órdenes, Evaluación, Notas y Médico-legales |
+
+## Decisiones de Carlos (25-dic-2026)
+- [x] **N1.** La nota de evolución es la atención tipo «Control» del Consultorio, en formato SOAP. El módulo Notas queda
+  para la lista, el episodio, el PDF, el ZIP y el CSV; «Nueva nota» abre el Consultorio. Las notas existentes no cambian.
+- [x] **N2.** La evaluación médica se atiende en el Consultorio con su plantilla de 15 secciones y llega llena con lo que
+  la Historia ya sabe. Su módulo queda para empresas, vigencias, envíos y ZIP.
+- [x] **N3.** El certificado laboral o de aptitud física toma la aptitud de la evaluación cuando la hay (no se teclea de nuevo).
+- [x] **N4.** Médicos queda como directorio y ajustes del médico (perfil, horario, ausencias, firma y sello, ARS,
+  honorarios, ficha PDF); «Mi día», Consultas, Pacientes y Evolución pasan a un resumen con «Abrir consultorio».
+- [x] **N5.** La presión arterial se califica con ACC/AHA 2017 en todo Ecognia: normal < 120/80, elevada 120–129,
+  hipertensión grado 1 desde 130/80 (Carlos, 25-dic-2026). Tabla única: `packages/shared/src/signos-vitales.ts`.
+
+## Rondas (una a la vez, cada una con su PR; nada firmado cambia y no se borra ningún dato)
+| Ronda | Qué |
+|---|---|
+| fcu-1 | Piezas comunes sin tocar datos: signos vitales (una pieza y un solo juego de rangos en shared, configurable), resumen clínico y línea de tiempo, usadas por Historia, Consultorio, Evaluación, Notas, Pacientes y Médicos |
+| fcu-2 | con-8: retirar el modal de 3 pasos y «Atención de hoy»; Médicos › ficha según N4; Agenda › Atender abre el Consultorio |
+| fcu-3 | N2 y N3: la evaluación lee la Historia al abrir y escribe en la misma ficha al firmar; tipo «Evaluación ocupacional» en el Consultorio; certificado con la aptitud de la evaluación |
+| fcu-4 | N1: tipo «Control» con SOAP en el Consultorio; la lista de Notas la muestra; los tipos «Control» y «Seguimiento» de Historia se unen a él |
+| fcu-5 | Signos en un solo lugar: primero una vista de PostgreSQL que une las 4 tablas para leer; después una tabla única para escribir (migración nueva) |
+| fcu-6 | Un solo motor de documentos clínicos: una página de validar QR y un envío, conservando el diseño de cada hoja |
+
+## Avance
+- **fcu-1a (25-dic-2026):** Historia, Consultorio, Notas y el PDF del expediente califican los signos con la tabla única
+  (`signos-vitales.ts`): `SIGNOS` de historia.ts y `VITALES` de notas-evolucion.ts quedan como etiquetas y sacan sus cifras
+  de ella, y la copia local del PDF (`pacientes/impresion/hc-catalogos.ts`) desaparece. Cambios que se ven: la presión de
+  120 a 139 ya no sale «normal» en Historia, la temperatura normal llega a 37.2 °C y la glucemia normal a 99 mg/dL (en
+  ayunas); los textos dicen «Hipertensión» sin abreviar (§6.1 del reglamento). Lo aceptado se amplía al rango más ancho de
+  las tablas viejas. Evaluación conserva sus umbrales editables, que ya coinciden con ACC/AHA en los grados.
+- **fcu-1b (25-dic-2026):** pieza del kit `kit/SignosVitales.tsx` (lee con `leerSv()` de shared: presión junta, calificación
+  en texto y cambio desde la atención anterior). La usan el detalle de consulta de Historia, la consulta leída del
+  Consultorio (antes no marcaba nada fuera de lo normal) y la lectura y la vista rápida de Notas (`CifrasVitales` se quita).
+- **fcu-1c (25-dic-2026):** `resumenAlergias()` (shared/resumen-clinico.ts) decide una vez si las alergias están
+  registradas, negadas o sin preguntar, cuáles son graves y en qué orden se muestran; lo usan el expediente de Historia
+  (cabecera y aviso de la pestaña) y el Consultorio. La línea de vida del paciente (Pacientes) suma las consultas de la
+  Historia, que no salían, y la fecha de la consulta toma `fecha_consulta` (las copiadas no traen `creado_en`).
+- La línea de tiempo del expediente de Historia (consulta a consulta, con cambios de signos) sigue siendo su propia vista;
+  la de Evaluación y la «Evolución» de Médicos se resuelven con fcu-2 y fcu-3, cuando esas pantallas cambien.
+
+Los hilos de interfaz (Historia clínica y Médicos por las 8 fases) no pulen lo que retira fcu-2 y hacen genéricas las
+piezas de fcu-1.

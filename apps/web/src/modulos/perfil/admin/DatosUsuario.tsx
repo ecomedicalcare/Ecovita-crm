@@ -1,9 +1,10 @@
 import { useEffect, useState } from 'react';
 import { ROLES_USUARIO, type DatosPerfil } from '@ecovita/shared';
-import { Boton, Entrada, confirmar } from '@/kit';
+import { Boton, Campo, confirmar } from '@/kit';
 import { etiquetaRol } from '@/marco/catalogo';
 import type { useAccion } from '../useAccion';
 import { guardarUsuario } from './api';
+import { FotoCuenta } from '../FotoCuenta';
 
 /**
  * Pestaña Datos del perfil de otra persona (actualizarUsuario): nombre, correo, teléfono y rol. No pide contraseña; si
@@ -39,6 +40,8 @@ export function DatosUsuario({ d, accion }: { d: DatosPerfil; accion: Accion }) 
   };
 
   return (
+    <div className="eco-pf-pila">
+    <FotoCuenta ruta={u.foto} usuarioId={u.id} />
     <form className="ck-card eco-pf-caja" onSubmit={(e) => void guardar(e)} noValidate>
       <div className="eco-pf-caja__head">
         <h3>Información de la cuenta</h3>
@@ -46,16 +49,16 @@ export function DatosUsuario({ d, accion }: { d: DatosPerfil; accion: Accion }) 
       <div className="ck-grid">
         <label className="ck-field" style={{ gridColumn: '1 / -1' }}>
           <span className="ck-label">Nombre completo <span className="req">*</span></span>
-          <Entrada name="nombre" value={f.nombre} maxLength={120} required onChange={(e) => setF({ ...f, nombre: e.target.value })} />
+          <Campo name="nombre" value={f.nombre} maxLength={120} required onChange={(e) => setF({ ...f, nombre: e.target.value })} />
         </label>
         <label className="ck-field">
           <span className="ck-label">Correo electrónico <span className="req">*</span></span>
-          <Entrada type="email" name="email" value={f.email} maxLength={190} required onChange={(e) => setF({ ...f, email: e.target.value })} />
+          <Campo type="email" name="email" value={f.email} maxLength={190} required onChange={(e) => setF({ ...f, email: e.target.value })} />
           {cambiaCorreo && <span className="ck-hint">Se avisará a su correo anterior. Los enlaces de recuperación llegarán al nuevo.</span>}
         </label>
         <label className="ck-field">
           <span className="ck-label">Teléfono</span>
-          <Entrada type="tel" name="telefono" value={f.telefono} maxLength={20} onChange={(e) => setF({ ...f, telefono: e.target.value })} />
+          <Campo type="tel" name="telefono" value={f.telefono} maxLength={20} onChange={(e) => setF({ ...f, telefono: e.target.value })} />
         </label>
         <label className="ck-field">
           <span className="ck-label">Rol</span>
@@ -80,5 +83,6 @@ export function DatosUsuario({ d, accion }: { d: DatosPerfil; accion: Accion }) 
         </Boton>
       </div>
     </form>
+    </div>
   );
 }

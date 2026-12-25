@@ -143,17 +143,18 @@ permisos, como hoy.
 ## 6. Rondas
 | Ronda | Qué |
 |---|---|
-| con-1 | Maqueta para aprobar: capturas de la bandeja y de la pantalla de consulta, en celular, tablet y escritorio |
-| con-2 | Bandeja (4 pestañas, atender siguiente, estados de la Agenda) |
-| con-3 | Pantalla de consulta (ficha, consulta, historial, guardar y finalizar) |
-| con-4 | Documentos desde la consulta, más las plantillas Licencia médica y Constancia de asistencia |
-| con-5 | Panel del médico con «lo mío» siempre y sus tarjetas |
-| con-6 | Tarjetas otorgadas por el superadmin y Paneles por rol |
-| con-7 | Panel de Recepción (el triaje de Enfermería queda en duda, D5) |
-| con-8 | Historia como archivo, enlaces desde Agenda y Médicos, retiro del modal de 3 pasos, menú del médico |
+| con-1 ✅ (24-dic-2026: versión B, «Consultorio») | Maqueta en `/consultorio` (solo superadmin, fuera del menú, datos ficticios) para aprobar: capturas de la bandeja y de la pantalla de consulta, en celular, tablet y escritorio |
+| con-2 ✅ (PR #556) | Bandeja (4 pestañas, atender siguiente, estados de la Agenda) |
+| con-3 ✅ (PR #556) | Pantalla de consulta (ficha, consulta, historial, guardar y finalizar) |
+| con-4 ✅ (25-dic-2026, PR #562) | Documentos desde la consulta, más las plantillas Licencia médica y Constancia de asistencia. El estilo viejo de las ventanas de Receta y Certificado queda para la ronda twm-docmed-emitir (exención escrita de Carlos, 25-dic-2026) |
+| con-5 ✅ (25-dic-2026, PR #564) | Panel del médico con «lo mío» siempre y sus seis tarjetas: por atender, en consulta, seguimientos, por firmar, mi agenda (7 días) y mis cifras |
+| con-6 ✅ (25-dic-2026, PR #570) | Tarjetas otorgadas por el superadmin en «Panel principal» de cada usuario y, por perfil, en Gestión de usuarios › «Paneles por perfil» (los roles de las cuentas no dicen el oficio; por eso va por perfil). Quien tiene ficha de médico cae solo en «Mi consulta» |
+| con-7 ✅ (25-dic-2026) | Panel de Recepción con sus cinco tarjetas: llegadas y sala, por cobrar antes de atender, confirmar las citas de mañana, riesgo de no venir y tareas (el triaje de Enfermería queda en duda, D5) |
+| con-8 | (la lleva fcu-2 de `plan-flujo-clinico-unico.md`) Historia como archivo, enlaces desde Agenda y Médicos, retiro del modal de 3 pasos, menú del médico |
 
 ## 7. Decisiones de Carlos (7-dic-2026)
-- [ ] **D1.** Nombre del módulo: «Consultorio» (sin respuesta todavía; se confirma en con-1).
+- [x] **D1.** Nombre del módulo: «Consultorio». Al ver la maqueta Carlos dijo «Procede» (24-dic-2026) con la recomendación:
+  ese nombre y la versión (b) de D2, una sola página.
 - [x] **D2.** **En con-1 se le muestran a Carlos las dos propuestas** de la pantalla de consulta, con capturas en
   celular, tablet y escritorio: (a) los 3 pasos de hoy (motivo y signos · examen y diagnóstico · plan y receta) y
   (b) una sola página con scroll, donde cada paso es una sección y la consulta anterior pasa a la columna del historial.
@@ -165,3 +166,7 @@ permisos, como hoy.
   (signos incluidos). Se quita de con-7 el triaje; el panel de Enfermería queda como hoy.
 - [x] **D6.** Sí: el superadmin marca, por usuario, qué tarjetas ve en su panel (dentro de lo que sus permisos permiten),
   además de lo que trae el perfil de su rol (§4.1).
+- [x] **D7.** Sí (25-dic-2026): se reemplaza. Al recetar de nuevo un medicamento que el paciente ya toma, la nueva reemplaza a la
+  anterior, que pasa al historial con el motivo «Cambio de medicamento».
+- [x] **D8.** La licencia médica y la constancia de asistencia **van incluidas en la consulta**: no generan cobro. El
+  certificado médico sigue como está (25-dic-2026).

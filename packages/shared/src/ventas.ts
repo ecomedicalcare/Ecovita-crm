@@ -58,14 +58,15 @@ export function calcularTotales(lineas: LineaVenta[]): { lineas: LineaCalc[]; to
     porTasa: [...tasas.entries()].sort((a, b) => b[0] - a[0]).map(([tasa, x]) => ({ tasa, base: r2(x.base), impuesto: r2(x.impuesto) })) } };
 }
 
-export interface DocVentaFila { id: number; tipo: TipoDocVenta; estado: EstadoDocVenta; numero: string; ncf: string; cliente_nombre: string; cliente_rnc: string;
+/** fin-14c: `publicId` (UUID) es el que va en las URL, el PDF y la API; `id` es interno y se retira en la etapa 5 (guía IDOR). */
+export interface DocVentaFila { id: number; publicId?: string; tipo: TipoDocVenta; estado: EstadoDocVenta; numero: string; ncf: string; cliente_nombre: string; cliente_rnc: string;
   fecha: string; vence: string | null; total: number; pagado: number; saldo: number; moneda: string; items: number }
 export interface PaginaVentas { items: DocVentaFila[]; total: number; page: number; pages: number; vistas: Record<VistaVentas, number>;
   pulso: { facturadoMes: number; cobradoMes: number; porCobrar: number; vencido: number; facturasMes: number }; celdas: import('./pulso-fin.js').CeldaPulso[] }
-export interface CobroVenta { id: number; numero: string; fecha: string; monto: number; metodo: MetodoCobro; referencia: string; por: string; anulado: boolean;
+export interface CobroVenta { id: number; publicId?: string; numero: string; fecha: string; monto: number; metodo: MetodoCobro; referencia: string; por: string; anulado: boolean;
   /** flu-2 / H3: devolución de una nota de crédito (monto negativo; no se anula aparte). */ devolucion: boolean }
 /** flu-2 / H3: una nota de crédito de la factura (o, en la nota, su factura de origen). */
-export interface NotaCreditoRef { id: number; numero: string; ncf: string; fecha: string; total: number; motivo: string }
+export interface NotaCreditoRef { id: number; publicId?: string; numero: string; ncf: string; fecha: string; total: number; motivo: string }
 /** Línea de la factura con lo que todavía se puede acreditar. */
 export interface LineaAcreditable { id: number; descripcion: string; cantidad: number; queda: number; queda_monto: number; precio: number; descuento_pct: number; total: number; impuesto_tasa: number; producto: boolean; insumos: boolean }
 export interface DocVenta extends DocVentaFila {
@@ -79,7 +80,7 @@ export interface DocVenta extends DocVentaFila {
   /** fac-1: vendedor (con su tipo) y sucursal donde se emitió, con el nombre del momento. */
   /** empresas-5: el cliente aceptó la cotización desde su enlace (quién y cuándo). */ aceptada_nombre?: string; aceptada_en?: string | null;
   vendedor_id?: number | null; vendedor?: string; vendedor_tipo?: string; sucursal_id?: number | null; sucursal?: string; sucursal_direccion?: string; sucursal_telefono?: string;
-  acreditado: number; notas_credito: NotaCreditoRef[]; acreditables: LineaAcreditable[]; documento_origen_id: number | null; codigo_modificacion: number | null; cita_id: number | null;
+  acreditado: number; notas_credito: NotaCreditoRef[]; acreditables: LineaAcreditable[]; documento_origen_id: number | null; documentoOrigenPublicId?: string | null; codigo_modificacion: number | null; cita_id: number | null;
 }
 /** Cliente al facturar: contacto, paciente (se enlaza como cliente al emitir), del padrón de la DGII o consumidor final. */
 export interface ClienteVenta { tipo: 'contacto' | 'paciente' | 'final' | 'padron'; id: number | null; nombre: string; rnc: string; correo: string; telefono: string; tipo_ncf: string; dias_credito: number;

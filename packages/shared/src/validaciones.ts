@@ -29,8 +29,9 @@ export function validarFechaFutura(fecha: string) {
 export const validarFortalezaContrasena = (password: string) =>
   /[A-Z]/.test(password) && /[a-z]/.test(password) && /[0-9]/.test(password);
 
-/** Mensajes en vivo que el CRM pone a todos los campos de correo y teléfono. */
+/** Mensajes en vivo que el CRM pone a todos los campos obligatorios, de correo y de teléfono. */
 export const MENSAJES_VALIDACION = {
+  requerido: 'Este campo es obligatorio',
   email: 'Formato de email inválido',
   telefono: 'Formato de teléfono inválido',
 } as const;

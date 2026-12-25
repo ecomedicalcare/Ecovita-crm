@@ -8,7 +8,7 @@ import { MODULOS_CRM, SECCIONES_MENU } from './menu.generado.js';
  * · Desaparecen el submenú «Receta Médica» y el nombre «Indicaciones médicas»: sus documentos se reparten en Recetas
  * (receta, general, reposo, dieta) y Órdenes y referimientos (imagen, laboratorio, interconsulta).
  * · Certificados y Docs. médico-legales salen de Módulos clínicos; Vademécum y Plantillas pasan a Documentos médicos.
- * · Rutas en español y sin acentos. `crm` es la pantalla del CRM PHP que abre la página puente mientras no se migra.
+ * · Rutas en español y sin acentos.
  */
 export interface ModuloMenu {
   k: string;
@@ -23,10 +23,6 @@ export interface ModuloMenu {
   ls?: string;
   soon?: boolean;
   fase?: string;
-  /** Pantalla del CRM PHP para la página puente (si difiere de `u`). */
-  crm?: string;
-  /** Pantalla del CRM según un parámetro de la ruta nueva (p. ej. ?pestana=laboratorio). */
-  crmSegun?: { param: string; valores: Readonly<Record<string, string>> };
   /** No sale en el menú ni en el buscador (solo para redirigir rutas viejas). */
   oculto?: boolean;
 }
@@ -35,8 +31,6 @@ export interface SeccionMenu { t: string | null; ocultar?: boolean; items: reado
 
 export const GRUPO_DOCUMENTOS = 'Documentos médicos';
 const PERM_IND = 'puede_ver_indicaciones';
-/** Vista de documentos del CRM filtrada por tipo. */
-const imCrm = (tipo: string) => `indicaciones?vista=documentos&tipo=${tipo}`;
 
 /** Tipos de indicaciones_medicas del CRM → ruta nueva (para las redirecciones permanentes desde /indicaciones). */
 export const TIPO_INDICACION_A_RUTA: Readonly<Record<string, string>> = {
@@ -46,60 +40,74 @@ export const TIPO_INDICACION_A_RUTA: Readonly<Record<string, string>> = {
 
 const NUEVOS: ModuloMenu[] = [
   {
-    k: 'recetas', l: 'Recetas', i: 'pill', u: 'recetas', g: GRUPO_DOCUMENTOS, p: PERM_IND, crm: imCrm('receta'),
+    // Vista aplicaciones (app-4, Carlos 12-dic-2026): /apps, la rejilla de íconos; en el menú, al final de Configuración
+    k: 'apps', l: 'Vista aplicaciones', i: 'layout-grid', u: 'apps', g: 'Configuración', p: null,
+    kw: 'apps aplicaciones vista iconos lanzador modulos inicio celular',
+  },
+  {
+    k: 'recetas', l: 'Recetas', i: 'pill', u: 'recetas', g: GRUPO_DOCUMENTOS, p: PERM_IND,
     kw: 'receta recetas medicamentos prescripcion indicaciones reposo dieta cuidados',
   },
   {
-    k: 'ordenes', l: 'Órdenes y referimientos', i: 'clipboard-list', u: 'ordenes', g: GRUPO_DOCUMENTOS, p: PERM_IND, crm: imCrm('imagen'),
-    crmSegun: { param: 'pestana', valores: { estudios: imCrm('imagen'), laboratorio: imCrm('laboratorio'), referimientos: imCrm('interconsulta') } },
+    k: 'ordenes', l: 'Órdenes y referimientos', i: 'clipboard-list', u: 'ordenes', g: GRUPO_DOCUMENTOS, p: PERM_IND,
     kw: 'orden ordenes estudios imagen laboratorio analisis referimiento interconsulta referencia',
   },
   {
     k: 'plantillas', l: 'Plantillas', i: 'layout-template', u: 'plantillas', g: GRUPO_DOCUMENTOS,
-    p: ['puede_cfg_indicaciones', 'puede_editar_certificados', 'puede_gestionar_plantillas_doc'], crm: 'configuracion?tab=indicaciones',
+    p: ['puede_cfg_indicaciones', 'puede_editar_certificados', 'puede_gestionar_plantillas_doc'],
     kw: 'plantillas modelos textos receta orden certificado consentimiento',
   },
   {
     // Finanzas › Maestros (fin-3, docs/plan-finanzas.md): clientes y proveedores en un solo maestro
     k: 'contactos', l: 'Contactos', i: 'contact', u: 'contactos', g: 'Finanzas', p: ['puede_ver_facturas', 'puede_ver_inventario', 'puede_ver_contabilidad'],
-    kw: 'contactos clientes proveedores rnc cedula empresas maestros', crm: 'inventario',
+    kw: 'contactos clientes proveedores rnc cedula empresas maestros',
   },
   {
     // Finanzas › Tesorería (fin-7a): cuentas de banco y cajas chicas con sus movimientos (de la Contabilidad del CRM)
     k: 'tesoreria', l: 'Tesorería', i: 'landmark', u: 'tesoreria', g: 'Finanzas', p: 'puede_ver_contabilidad',
-    kw: 'tesoreria bancos cuentas caja chica movimientos depositos retiros transferencias saldos cuentas por cobrar por pagar cxc cxp conciliacion extracto tasas cambio dolar', crm: 'contabilidad',
+    kw: 'tesoreria bancos cuentas caja chica movimientos depositos retiros transferencias saldos cuentas por cobrar por pagar cxc cxp conciliacion extracto tasas cambio dolar',
   },
   {
     // Finanzas › Compras (fin-7c1): facturas de proveedor, retenciones, pagos y el Formato 606
     k: 'compras', l: 'Compras', i: 'shopping-cart', u: 'compras', g: 'Finanzas', p: 'puede_ver_contabilidad',
-    kw: 'compras facturas proveedor suplidor retenciones 606 dgii por pagar', crm: 'contabilidad',
+    kw: 'compras facturas proveedor suplidor retenciones 606 dgii por pagar',
   },
   {
     // Finanzas › Certificación e-CF (fin-6, Carlos 25-nov-2026): los 12 pasos de la DGII para ser emisor electrónico
     k: 'certificacion_ecf', l: 'Certificación e-CF', i: 'badge-check', u: 'certificacion-ecf', g: 'Finanzas', p: 'puede_cfg_contabilidad',
-    kw: 'certificacion e-cf ecf dgii emisor electronico facturacion electronica pasos postulacion pruebas', crm: 'configuracion',
+    kw: 'certificacion e-cf ecf dgii emisor electronico facturacion electronica pasos postulacion pruebas',
   },  {
     // Nómina (nom-0, plan-nomina.md; Carlos 9-dic-2026): nómina, honorarios médicos y ponche. Módulo nuevo
     k: 'nomina', l: 'Nómina', i: 'banknote', u: 'nomina', g: 'Finanzas', p: 'puede_ver_nomina',
     kw: 'nomina empleados salarios sueldos quincena tss afp sfs isr retencion honorarios medicos ponche asistencia volantes regalia',
+  },
+  {
+    // con-2 (Carlos, 24-dic-2026): el lugar de trabajo del médico; cada uno ve solo lo suyo
+    k: 'consultorio', l: 'Consultorio', i: 'briefcase-medical', u: 'consultorio', g: 'Módulos clínicos', p: 'puede_ver_consultorio',
+    kw: 'consultorio atender consulta sala espera seguimiento controles finalizar paciente medico bandeja',
+  },
+  {
+    // hon-4b (P7, Carlos 17-dic-2026): el portal del médico vinculado a su usuario; solo ve lo suyo
+    k: 'mis_honorarios', l: 'Mis honorarios', i: 'hand-coins', u: 'mis-honorarios', g: 'Módulos clínicos', p: 'puede_ver_mis_honorarios',
+    kw: 'mis honorarios liquidacion pago comprobante constancia retencion medico produccion objetar conforme',
   },
 ];
 
 /** Configuración (plan-configuracion.md v3): las áreas salen bajo el título «Configuración», cada una a su página. */
 const AREAS_MENU: ModuloMenu[] = [...AREAS_CFG, AREA_HUB].map((a) => ({
   k: a.k, l: a.titulo, i: a.icono, u: `configuracion/${a.clave}`, g: 'Configuración', p: 'puede_ver_configuracion',
-  crm: `configuracion?tab=${a.secciones[0]!.tab}`, kw: `configuracion ajustes ${a.titulo} ${a.secciones.map((x) => x.titulo).join(' ')}`.toLowerCase(),
+  kw: `configuracion ajustes ${a.titulo} ${a.secciones.map((x) => x.titulo).join(' ')}`.toLowerCase(),
 }));
 
 /** Cambios sobre los módulos que ya vienen del CRM. */
 const CAMBIOS: Readonly<Record<string, Partial<ModuloMenu>>> = {
   certificados: { g: GRUPO_DOCUMENTOS },
   vademecum: { g: GRUPO_DOCUMENTOS },
-  documentos_legales: { g: GRUPO_DOCUMENTOS, u: 'medico-legales', crm: 'documentos_legales', act: ['documentos_legales', 'documentos-legales'] },
+  documentos_legales: { g: GRUPO_DOCUMENTOS, u: 'medico-legales', act: ['documentos_legales', 'documentos-legales'] },
   indicaciones: { oculto: true },
   // Carlos (30-nov-2026): no se migran. Ver logs pasa al Centro de seguridad (hoy: Configuración › Seguridad › Bitácora),
-  // el Panel financiero lo cubre el Dashboard, Compatibilidad PHP muere con el PHP y la Papelera se hace desde cero (plan-papelera.md)
-  finanzas: { oculto: true }, ver_logs: { oculto: true }, compatibilidad_php: { oculto: true }, papelera: { oculto: true },
+  // el Panel financiero lo cubre el Dashboard y la Papelera se hace desde cero (plan-papelera.md). Compatibilidad PHP se borró en lim-2
+  finanzas: { oculto: true }, ver_logs: { oculto: true }, papelera: { oculto: true },
   configuracion: { l: 'Centro de configuración' },
   // Ventas desde cero (fin-4, Carlos 24-nov-2026): reemplaza la Facturación del CRM, que no se migra
   // fin-8: Por cobrar y Por pagar viven en Tesorería; ya no son módulos «próximamente» aparte
@@ -117,7 +125,9 @@ export const MODULOS_MENU_ECOGNIA: readonly ModuloMenu[] = [
 ];
 
 /** Orden de Módulos clínicos y Documentos médicos (el resto del menú queda como en el CRM). */
-const CLINICOS = ['pacientes', 'medicos', 'historia_clinica', 'evaluacion_medica', 'notas_evolucion', 'pacs', 'laboratorio', 'hospitalizacion', 'salud-ocupacional-menu'];
+const CLINICOS = ['consultorio', 'pacientes', 'medicos', 'mis_honorarios', 'historia_clinica', 'evaluacion_medica', 'notas_evolucion', 'pacs', 'laboratorio', 'hospitalizacion', 'salud-ocupacional-menu'];
+/** Módulos nuevos de Ecognia que van en Módulos clínicos (no vienen del CRM). */
+const NUEVOS_CLINICOS = ['consultorio', 'mis_honorarios'];
 const DOCUMENTOS = ['recetas', 'ordenes', 'certificados', 'documentos_legales', 'plantillas', 'vademecum'];
 
 const clave = (it: string | SubmenuMenu) => (typeof it === 'string' ? it : it.sub);
@@ -131,7 +141,7 @@ const FINANZAS: (string | SubmenuMenu)[] = ['facturacion', 'certificacion_ecf', 
 const MAESTROS = SUBS_FIN[1]!.items;
 
 export const SECCIONES_MENU_ECOGNIA: readonly SeccionMenu[] = (SECCIONES_MENU as unknown as readonly SeccionMenu[]).flatMap((s) => {
-  if (s.t === 'Configuración') return [{ ...s, items: ['configuracion', ...AREAS_MENU.map((a) => a.k), ...s.items.filter((it) => clave(it) !== 'configuracion')] }];
+  if (s.t === 'Configuración') return [{ ...s, items: ['configuracion', ...AREAS_MENU.map((a) => a.k), ...s.items.filter((it) => clave(it) !== 'configuracion'), 'apps'] }];
   if (s.t === 'Finanzas') {
     // fin-8 (Carlos, 25-nov-2026): en el orden en que se mueve el dinero; lo que el CRM agregue después sale al final
     const dentro = new Set([...FINANZAS.map(clave), ...SUBS_FIN.flatMap((x) => x.items), 'contabilidad-menu', 'cxc', 'cxp']);
@@ -142,7 +152,7 @@ export const SECCIONES_MENU_ECOGNIA: readonly SeccionMenu[] = (SECCIONES_MENU as
   // Lo que el CRM agregue a Módulos clínicos y no esté en la lista sigue apareciendo al final
   const otros = s.items.filter((it) => !CLINICOS.includes(clave(it)) && !['certificados', 'documentos_legales', 'receta-menu', 'indicaciones', 'vademecum'].includes(clave(it)));
   return [
-    { ...s, items: [...CLINICOS.flatMap((k) => (porClave.has(k) ? [porClave.get(k)!] : [])), ...otros] },
+    { ...s, items: [...CLINICOS.flatMap((k) => (porClave.has(k) ? [porClave.get(k)!] : NUEVOS_CLINICOS.includes(k) ? [k] : [])), ...otros] },
     { t: GRUPO_DOCUMENTOS, items: DOCUMENTOS },
   ];
 });

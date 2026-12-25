@@ -1,0 +1,210 @@
+/* Pacientes · lector de cédula y pasaporte (Parte B, M1, 25-dic-2026): el visor del escaneo (esquinas, línea que barre,
+   parpadeo, «Listo» y la cinta de aviso, según data-estado), el marco del recorte con sus esquinas (data-q) y la guía
+   de la cámara (data-nitido). El resto del lector son piezas del kit y clases de Tailwind. */
+@theme {
+  --animate-lec-barre: lec-barre 1.3s ease-in-out infinite alternate;
+  --animate-lec-sello: lec-sello 0.55s var(--ck-ease) both;
+  --animate-lec-punto: lec-punto 1s ease-in-out infinite;
+}
+@keyframes lec-barre {
+  from {
+    top: 12px;
+  }
+  to {
+    top: calc(100% - 15px);
+  }
+}
+@keyframes lec-destello {
+  from {
+    opacity: 0.85;
+  }
+  to {
+    opacity: 0;
+  }
+}
+@keyframes lec-sello {
+  from {
+    opacity: 0;
+    transform: translate(-50%, -50%) scale(0.5);
+  }
+  60% {
+    opacity: 1;
+    transform: translate(-50%, -50%) scale(1.08);
+  }
+  to {
+    transform: translate(-50%, -50%) scale(1);
+  }
+}
+@keyframes lec-tiembla {
+  20% {
+    transform: translateX(-6px);
+  }
+  40% {
+    transform: translateX(5px);
+  }
+  60% {
+    transform: translateX(-3px);
+  }
+  80% {
+    transform: translateX(2px);
+  }
+}
+@keyframes lec-punto {
+  50% {
+    opacity: 0.3;
+  }
+}
+
+/* Visor del escaneo: sus partes (data-parte) cambian con el estado del contenedor (data-estado leyendo, listo o mal). */
+@utility lec-visor {
+  max-height: 40vh;
+  box-shadow:
+    0 0 0 1px rgb(0 0 0 / 0.3),
+    0 18px 30px -18px rgb(2 6 23 / 0.6);
+  & img {
+    filter: saturate(0.85) brightness(0.92);
+    transition: filter 0.4s var(--ck-ease);
+  }
+  & [data-parte='esquina'] {
+    position: absolute;
+    z-index: 2;
+    width: 26px;
+    height: 26px;
+    border: 0 solid var(--ck-acc);
+    transition:
+      transform 0.4s var(--ck-ease),
+      border-color 0.25s;
+  }
+  & [data-parte='linea'] {
+    box-shadow: 0 0 14px 3px color-mix(in srgb, var(--ck-acc) 70%, transparent);
+  }
+  & [data-parte='cinta'] {
+    border: 6px solid transparent;
+    border-image: repeating-linear-gradient(-45deg, #f59e0b 0 9px, #111827 9px 18px) 6;
+  }
+  [data-estado='listo'] & {
+    & img {
+      filter: none;
+    }
+    & [data-parte='esquina'] {
+      transform: scale(1.18);
+      border-color: #34d399;
+    }
+    & [data-parte='destello'] {
+      animation: lec-destello 0.5s ease-out;
+    }
+  }
+  [data-estado='listo'] &,
+  [data-estado='mal'] & {
+    & [data-parte='linea'] {
+      animation-play-state: paused;
+      opacity: 0;
+    }
+  }
+  [data-estado='mal'] & {
+    animation: lec-tiembla 0.45s;
+    & [data-parte='cinta'] {
+      opacity: 1;
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    animation: none;
+    & * {
+      animation: none;
+    }
+    & [data-parte='linea'] {
+      top: 50%;
+    }
+  }
+}
+/* Las 4 esquinas del visor (a, b, c, d) y del marco del recorte (nw, ne, sw, se). */
+@utility lec-esquina {
+  &[data-q='a'] {
+    left: 10px;
+    top: 10px;
+    border-top-width: 4px;
+    border-left-width: 4px;
+    border-top-left-radius: 8px;
+  }
+  &[data-q='b'] {
+    right: 10px;
+    top: 10px;
+    border-top-width: 4px;
+    border-right-width: 4px;
+    border-top-right-radius: 8px;
+  }
+  &[data-q='c'] {
+    left: 10px;
+    bottom: 10px;
+    border-bottom-width: 4px;
+    border-left-width: 4px;
+    border-bottom-left-radius: 8px;
+  }
+  &[data-q='d'] {
+    right: 10px;
+    bottom: 10px;
+    border-bottom-width: 4px;
+    border-right-width: 4px;
+    border-bottom-right-radius: 8px;
+  }
+}
+/* Recorte: el lienzo no pasa de 46 % del alto ni de 420 px, con el ancho que da su proporción (--lec-asp). */
+@utility lec-lienzo {
+  max-height: min(46vh, 420px);
+  max-width: calc(min(46vh, 420px) * var(--lec-asp, 10));
+}
+/* Marco del recorte: oscurece lo que queda fuera. */
+@utility lec-marco {
+  box-shadow:
+    0 0 0 9999px rgb(2 6 23 / 0.55),
+    inset 0 0 0 1px rgb(0 0 0 / 0.25);
+}
+/* Esquinas del marco del recorte, con un área táctil de 44 px. */
+@utility lec-asa {
+  border: 4px solid var(--ck-acc);
+  &::after {
+    content: '';
+    position: absolute;
+    inset: -12px;
+  }
+  &[data-q='nw'] {
+    left: -6px;
+    top: -6px;
+    border-right: 0;
+    border-bottom: 0;
+    border-top-left-radius: 10px;
+    cursor: nwse-resize;
+  }
+  &[data-q='ne'] {
+    right: -6px;
+    top: -6px;
+    border-left: 0;
+    border-bottom: 0;
+    border-top-right-radius: 10px;
+    cursor: nesw-resize;
+  }
+  &[data-q='sw'] {
+    left: -6px;
+    bottom: -6px;
+    border-right: 0;
+    border-top: 0;
+    border-bottom-left-radius: 10px;
+    cursor: nesw-resize;
+  }
+  &[data-q='se'] {
+    right: -6px;
+    bottom: -6px;
+    border-left: 0;
+    border-top: 0;
+    border-bottom-right-radius: 10px;
+    cursor: nwse-resize;
+  }
+}
+/* Guía de la cámara: oscurece alrededor y se pone verde cuando la imagen está nítida (data-nitido). */
+@utility lec-guia {
+  top: 46%;
+  box-shadow: 0 0 0 9999px rgb(2 6 23 / 0.45);
+  &[data-nitido='1'] {
+    border-color: #34d399;
+  }
+}

@@ -12,7 +12,8 @@ const ENLACE = 'text-foreground underline underline-offset-2';
 export function AceptarTerminos({ error, onAceptar, onSalir }: { error: string; onAceptar: () => void; onSalir: () => void }) {
   return (
     <AlertDialog open>
-      <AlertDialogContent onEscapeKeyDown={(e) => e.preventDefault()}>
+      {/* Sobre los modales del kit (z-9700) y el menú (9800), bajo los avisos (10100): puede aparecer con un modal abierto */}
+      <AlertDialogContent className="z-9900" claseFondo="z-9900" onEscapeKeyDown={(e) => e.preventDefault()}>
         <AlertDialogHeader>
           <AlertDialogTitle>Términos de uso y privacidad</AlertDialogTitle>
           <AlertDialogDescription className="leading-relaxed">

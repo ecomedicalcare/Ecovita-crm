@@ -1,5 +1,5 @@
 /* Plantillas (configuracion-indicaciones.css del CRM con el kit de Ecognia): acento de la paleta en --ck-acc, color de cada tipo en --k. */
-.pl-page { display: flex; flex-direction: column; gap: calc(1rem * var(--ck-dens, 1)); padding-bottom: 4.5rem; }
+.pl-page { padding-bottom: 4.5rem; }
 .pl-sec { display: flex; flex-direction: column; gap: calc(.9rem * var(--ck-dens, 1)); animation: ckRise .3s var(--ck-ease) both; }
 .pl-sec__cab h2 { margin: 0; font-size: 1.05rem; letter-spacing: -.01em; text-wrap: balance; }
 .pl-sec__cab p { margin: .2rem 0 0; font-size: .84rem; color: var(--ck-muted); text-wrap: pretty; max-width: 62rem; }

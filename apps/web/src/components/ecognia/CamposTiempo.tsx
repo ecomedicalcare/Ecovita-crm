@@ -13,7 +13,7 @@ import { FOCO } from './tonos';
  * `AAAA-MM-DD` y `HH:MM` (24 h por dentro).
  */
 const DISPARADOR =
-  'flex h-9 w-full min-w-0 cursor-pointer items-center justify-between gap-2 rounded-md border border-input bg-transparent px-3 text-left text-sm shadow-xs transition dark:bg-input/30 aria-invalid:border-destructive [&>svg]:size-4 [&>svg]:flex-none [&>svg]:text-muted-foreground';
+  'flex h-9 w-full min-w-0 pointer-coarse:min-h-12 cursor-pointer items-center justify-between gap-2 rounded-md border border-input bg-card font-medium px-3 text-left text-sm shadow-xs transition aria-invalid:border-destructive [&>svg]:size-4 [&>svg]:flex-none [&>svg]:text-muted-foreground';
 
 const aFecha = (v: string) => (v ? new Date(`${v}T12:00:00`) : undefined);
 const aTexto = (d: Date) =>
@@ -24,13 +24,10 @@ export const fechaLegible = (v: string) =>
         aFecha(v),
       )
     : '';
-export const hora12 = (v: string) => {
-  if (!v) return '';
-  const [h = 0, m = 0] = v.split(':').map(Number);
-  return `${h % 12 || 12}:${String(m).padStart(2, '0')} ${h < 12 ? 'a. m.' : 'p. m.'}`;
-};
+import { hora12 } from '@/lib/horas';
+export { hora12 };
 
-export function CampoFecha({
+export function Fecha({
   etiqueta,
   ayuda,
   error,
@@ -42,8 +39,11 @@ export function CampoFecha({
   nacimiento,
   min,
   max,
+  deshabilitado,
   'aria-label': nombre,
 }: Marco & {
+  /** Solo lectura: se ve la fecha, sin abrir el calendario. */
+  deshabilitado?: boolean;
   /** Nombre para el lector de pantalla cuando no lleva etiqueta visible. */
   'aria-label'?: string;
   valor: string;
@@ -73,10 +73,11 @@ export function CampoFecha({
       <Popover open={abierto} onOpenChange={setAbierto}>
         <PopoverTrigger
           id={i}
+          disabled={deshabilitado}
           aria-invalid={error ? true : undefined}
           aria-describedby={descrita(i, m)}
           aria-label={nombre && `${nombre}: ${valor ? fechaLegible(valor) : placeholder}`}
-          className={cn(DISPARADOR, BORDE, FOCO)}
+          className={cn(DISPARADOR, !deshabilitado && BORDE, FOCO, 'disabled:cursor-default')}
         >
           <span className={cn('truncate first-letter:uppercase', !valor && 'text-muted-foreground')}>
             {valor ? fechaLegible(valor) : placeholder}
@@ -122,7 +123,7 @@ function BotonTexto({ onClick, children }: { onClick: () => void; children: Reac
 
 const HORAS = [12, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11];
 
-export function CampoHora({
+export function Hora({
   etiqueta,
   ayuda,
   error,
@@ -244,7 +245,7 @@ function Celda({ elegida, onClick, children }: { elegida: boolean; onClick: () =
       aria-pressed={elegida}
       onClick={onClick}
       className={cn(
-        'min-w-12 cursor-pointer rounded-lg px-2.5 py-1.5 text-center text-sm whitespace-nowrap tabular-nums transition-colors',
+        'min-w-12 cursor-pointer rounded-md px-2.5 py-1.5 text-center text-sm whitespace-nowrap tabular-nums transition-colors',
         elegida ? 'bg-degradado font-semibold text-primary-foreground shadow-boton' : 'text-foreground hover:bg-muted',
         FOCO,
       )}

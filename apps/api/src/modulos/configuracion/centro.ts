@@ -14,7 +14,6 @@ export async function centroCfg(q: Quien): Promise<CentroCfg> {
   const horario = await uno<{ n: number }>('SELECT count(*)::int AS n FROM sistema.horarios_atencion WHERE activo AND deleted_at IS NULL').then((r) => (r?.n ?? 0) > 0).catch(() => false);
   const puntos: (PuntoPuesta & { tab: string })[] = [
     { clave: 'datos', texto: 'Datos y RNC', ok: (await t('clinic_name')) && (await t('clinic_rnc')), ruta: '/configuracion/empresa?s=datos', tab: 'clinica' },
-    { clave: 'menu', texto: 'Logo del menú', ok: await t('marca_logo_path'), ruta: '/configuracion/empresa?s=datos', tab: 'clinica' },
     { clave: 'logo', texto: 'Logo del PDF', ok: await t('clinic_logo_path'), ruta: '/configuracion/empresa?s=firma', tab: 'clinica' },
     { clave: 'firma', texto: 'Firma del director', ok: await t('clinic_director_firma_path'), ruta: '/configuracion/empresa?s=firma', tab: 'clinica' },
     { clave: 'sello', texto: 'Sello de la clínica', ok: await t('clinic_sello_path'), ruta: '/configuracion/empresa?s=firma', tab: 'clinica' },

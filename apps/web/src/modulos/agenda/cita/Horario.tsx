@@ -3,17 +3,17 @@ import type { OpcionesAgenda } from '@ecovita/shared';
 import { cn } from '@/lib/utils';
 import { Boton } from '@/kit';
 import { useScrollSutil } from '@/kit/useScrollSutil';
-import { Lista } from '@/components/ecognia/Campos';
-import { CampoFecha, CampoHora } from '@/components/ecognia/CamposTiempo';
+import { Seleccion } from '@/components/ecognia/Campos';
+import { Fecha, Hora } from '@/components/ecognia/CamposTiempo';
 import { NotaCampo, SeccionPanel } from '@/components/ecognia/Bloques';
 import { disponibilidad, primerHueco, type Slot } from '../api';
 import { diaCorto, h12 } from '../util';
 import { horario } from './clases';
-import type { FormCita, Poner } from './estado';
+import type { ErrorCampo, FormCita, Poner } from './estado';
 
 /**
  * «Cuándo» de la cita (columna derecha de la ventana, propuesta B aprobada por Carlos el 2-dic-2026): médico, fecha y hora
- * (campos del kit, hora en 12 h), el motivo de la hora elegida, «Primer hueco libre» con sus otras opciones y los horarios
+ * (campos del kit, hora en 12 h), el motivo de la hora elegida, «Primer horario libre» con sus otras opciones y los horarios
  * libres del día por mañana y tarde. ag-1c (paridad con el PHP): el motivo dice «Horario disponible», ocupado, fuera de
  * horario, feriado o ausencia del médico; el primer hueco ofrece otra hora del mismo día y la de otro día.
  */
@@ -47,9 +47,10 @@ interface Props {
   op: OpcionesAgenda;
   dur: number;
   excluir: number;
+  para?: ErrorCampo;
 }
 
-export function Horario({ f, poner, op, dur, excluir }: Props) {
+export function Horario({ f, poner, op, dur, excluir, para }: Props) {
   const [slots, setSlots] = useState<Slot[] | null>(null);
   const [msg, setMsg] = useState('');
   const [buscando, setBuscando] = useState(false);
@@ -100,27 +101,45 @@ export function Horario({ f, poner, op, dur, excluir }: Props) {
   ];
   return (
     <SeccionPanel titulo="Cuándo" icono="calendar-clock" extra={<Duracion f={f} poner={poner} dur={dur} />}>
-      <Lista
+      <Seleccion
         etiqueta="Médico"
         opciones={medicos}
         valor={String(f.medico_id ?? 0)}
         onCambiar={(v) => poner('medico_id', Number(v) || null)}
       />
-      <div className="grid gap-3 sm:grid-cols-2">
-        <CampoFecha etiqueta="Fecha" obligatorio valor={f.fecha} onCambiar={(v) => poner('fecha', v)} />
-        <CampoHora etiqueta="Hora" obligatorio valor={f.hora} onCambiar={(v) => poner('hora', v)} />
+      <div className="grid gap-4 sm:grid-cols-2">
+        <Fecha
+          etiqueta="Fecha"
+          obligatorio
+          valor={f.fecha}
+          error={para?.('fecha').error}
+          onCambiar={(v) => {
+            poner('fecha', v);
+            para?.('fecha').onCambio();
+          }}
+        />
+        <Hora
+          etiqueta="Hora"
+          obligatorio
+          valor={f.hora}
+          error={para?.('hora').error}
+          onCambiar={(v) => {
+            poner('hora', v);
+            para?.('hora').onCambio();
+          }}
+        />
       </div>
       {m && (
         <NotaCampo tono={m.tono === 'ok' ? 'ok' : 'aviso'} className="-mt-1">
           <span role="status">{m.txt}</span>
         </NotaCampo>
       )}
-      <div className="flex flex-col gap-2 rounded-xl border border-dashed border-border bg-card/60 p-2.5">
+      <div className="flex flex-col gap-2 rounded-lg border border-dashed border-border bg-card/60 p-2.5">
         <Boton variante="soft" icono="sparkles" ocupado={buscando} onClick={() => void primero()} className="w-full">
-          Primer hueco libre
+          Primer horario libre
         </Boton>
         {otras.length > 0 && (
-          <div className="flex flex-wrap items-center gap-1.5" role="group" aria-label="Otras opciones">
+          <div className="flex flex-wrap items-center gap-2" role="group" aria-label="Otras opciones">
             <span className="text-xs text-muted-foreground">Otras opciones:</span>
             {otras.map((o) => (
               <button
@@ -195,12 +214,12 @@ function Libres({
           ref={lista}
           role="listbox"
           aria-label="Horarios libres del día"
-          className="scroll-oculto flex max-h-56 flex-col gap-3 overflow-y-auto px-0.5 py-1"
+          className="scroll-oculto flex max-h-56 flex-col gap-4 overflow-y-auto px-0.5 py-1"
         >
           {grupos.map((g) => (
-            <div key={g.titulo} role="group" aria-label={g.titulo} className="flex flex-col gap-1.5">
+            <div key={g.titulo} role="group" aria-label={g.titulo} className="flex flex-col gap-2">
               <span className="text-2xs font-semibold tracking-wider text-muted-foreground uppercase">{g.titulo}</span>
-              <div className="grid grid-cols-3 gap-1.5 sm:grid-cols-4">
+              <div className="grid grid-cols-3 gap-2 sm:grid-cols-4">
                 {g.horas.map((s) => (
                   <button
                     key={s.hora}

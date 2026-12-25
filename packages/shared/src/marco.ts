@@ -15,12 +15,14 @@ export interface DatosClinica {
   logoSidebarAlto: number;
   logoColapsadoAncho: number;
   logoColapsadoAlto: number;
+  /** logo-3: grupos, medida y posición del logo en los documentos. */
+  identidad: import('./identidad.js').IdentidadDocs;
 }
 
 /** Contadores del menú lateral, con las mismas claves que $sb en el CRM. */
 export const CLAVES_CONTADORES = [
   'citas_pendientes_hoy', 'pacientes_nuevos', 'medicos_activos', 'cert_semana', 'ind_hoy', 'rec_hoy', 'ord_hoy', 'vad_total', 'hc_semana',
-  'facturas_hoy', 'pacs_sin_informe', 'pacs_urgentes', 'papelera_total', 'inv_agotados', 'inv_criticos', 'inv_total',
+  'facturas_hoy', 'pacs_sin_informe', 'pacs_urgentes', 'pacs_criticos', 'pacs_criticos_vencidos', 'papelera_total', 'inv_agotados', 'inv_criticos', 'inv_total',
   'eval_hoy', 'docs_legales_hoy', 'notas_evol_hoy', 'citas_sin_cobrar_hoy', 'gastos_pendientes', 'tareas_hoy',
   'tareas_vencidas',
 ] as const;
@@ -39,6 +41,10 @@ export interface DatosMarco {
   avisosNcf?: import('./finanzas-ncf.js').AvisoNcf[];
   /** pos-4: equipos del POS con ventas sin subir o rechazadas. */
   avisosPos?: { id: number; nombre: string; pendientes: number; desde: string | null; revisar: number }[];
+  /** pon-4b: tardanzas, faltas y jornadas incompletas (quien gestiona el ponche). */
+  avisosPonche?: import('./nomina-asistencia.js').AvisoPonche[];
+  /** hon-2a (A4): cobro doble o citas sin enviar a la ARS, para quien gestiona los honorarios */
+  avisosHonorarios?: import('./honorarios-ars.js').AvisoHonorario[];
 }
 
 /** Marca de la clínica para el pie y el menú de usuario = crmClinica de includes/crm-shell.php. */

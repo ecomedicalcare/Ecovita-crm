@@ -29,7 +29,7 @@ export function Datos() {
     <>
       <Bloque
         titulo="Tabla"
-        nota="Cifras a la derecha y con números tabulares. En tw-6 se arma la lista del CRM (.ck-lista) sobre esta tabla."
+        nota="Cifras a la derecha y con números tabulares. En tw-6 se arma la lista del kit (.ck-lista) sobre esta tabla."
         nueva={
           <Table>
             <TableHeader>
@@ -93,7 +93,7 @@ export function Datos() {
                 <Skeleton className="h-4 w-1/2" />
               </div>
             </div>
-            <Command className="rounded-lg border border-border">
+            <Command className="rounded-md border border-border">
               <CommandInput placeholder="Buscar paciente, factura, cita…" />
               <CommandList>
                 <CommandEmpty>Sin resultados.</CommandEmpty>

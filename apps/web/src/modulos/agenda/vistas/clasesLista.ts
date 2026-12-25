@@ -46,7 +46,7 @@ export const SALA = {
   cuenta: 'ml-auto text-xs text-foreground',
   imprimir: 'ml-1 size-7',
   vacio: 'm-0 text-xs text-muted-foreground',
-  tarjeta: cn(claseTono('tarjeta'), 'animate-entra-lenta motion-reduce:animate-none [&_.ck-btn]:self-start'),
+  tarjeta: cn(claseTono('tarjeta'), 'animate-entra-lenta motion-reduce:animate-none [&_[data-slot=button]]:self-start'),
   boton: `flex cursor-pointer flex-col gap-0.5 border-0 bg-transparent p-0 text-left text-foreground [&_small]:text-xs [&_small]:text-muted-foreground ${ENFOQUE}`,
   turno: 'self-start rounded-md bg-k-relleno px-1.5 py-px text-xs font-extrabold text-primary-foreground tabular-nums',
   espera: 'inline-flex items-center gap-1',

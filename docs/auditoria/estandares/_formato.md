@@ -50,6 +50,7 @@ los puntúa.
 | MAR | auditor-marco | HOM | auditor-homogeneidad |
 | VIS | auditor-carga-visual | PRE | auditor-precarga |
 | REF | auditor-referentes | STD | auditor-estandar-modulo |
+| BTN | probador-botones | CON | auditor-contratos |
 
 ## Puntaje (lo calcula el orquestador)
 Cada área y cada módulo empiezan en 100. Se resta 10 por cada hallazgo Crítico, 3 por cada Importante y 1 por cada Mejora,

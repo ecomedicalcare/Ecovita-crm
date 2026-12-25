@@ -1,13 +1,12 @@
 import type { ImagenClinica } from '@ecovita/shared';
 import { Icono } from '@/kit';
-import { MARCA } from '@/marco/marca';
-import { Campo, Imagen, Medida, Tarjeta, srcImg } from './piezas';
+import { Campo, Tarjeta, srcImg } from './piezas';
 import type { BorradorCl } from './useBorradorCl';
 
 /**
- * Mi empresa › Datos y logos = las tarjetas Identidad, Logos del sidebar, Contacto y Redes de la pestaña Clínica del CRM
- * (RONDA 43), con sus vistas previas en vivo (tarjeta de la clínica, menú claro/oscuro, pie de los correos, WhatsApp).
- * Los logos del menú son los de la marca propia: sin subir ninguno, el menú muestra la marca Ecognia.
+ * Mi empresa › Datos = las tarjetas Identidad, Contacto y Redes, con sus vistas previas en vivo (tarjeta de la clínica,
+ * pie de los correos, WhatsApp). Sin «Logos del menú» (logo-1, Carlos 12-dic-2026): el menú es siempre Ecognia y el
+ * logo de la clínica solo va en sus documentos.
  */
 export type Imgs = Record<ImagenClinica, string | null>;
 type P = { b: BorradorCl; img: Imgs; setImg: (k: ImagenClinica, v: string | null) => void };
@@ -24,22 +23,6 @@ export const nombreDe = (b: BorradorCl) => b.aj!.clinic_nombre_com.trim() || b.a
 export function LogoClinica({ b, img }: { b: BorradorCl; img: Imgs }) {
   const s = srcImg(img.clinic_logo_path);
   return s ? <img src={s} alt="" /> : <>{iniciales(nombreDe(b))}</>;
-}
-
-function Menu({ modo, b, img }: { modo: 'claro' | 'oscuro'; b: BorradorCl; img: Imgs }) {
-  const a = b.aj!, osc = modo === 'oscuro';
-  const logo = srcImg(osc ? img.marca_logo_white_path || img.marca_logo_path : img.marca_logo_path) ?? (osc ? MARCA.logoBlancoSinPunto : MARCA.logoSinPunto);
-  const ico = srcImg(osc ? img.marca_icono_white_path || img.marca_icono_path || img.marca_logo_white_path : img.marca_icono_path || img.marca_logo_path);
-  const propio = !!img.marca_logo_path;
-  return (
-    <div className={`cfg-menu is-${modo}`}>
-      <div className="cfg-menu__abierto"><span className="cfg-menu__logo" style={propio ? { width: a.logo_sidebar_width_px * 0.62, height: a.logo_sidebar_height_px * 0.62 } : undefined}>
-        <img src={logo} alt="" /></span><i /><i /><i className="is-corto" /><i /></div>
-      <div className="cfg-menu__cerrado"><span className="cfg-menu__ico" style={{ width: a.logoadmin_width_px * 0.62, height: a.logoadmin_width_px * 0.62 }}>
-        <img src={ico ?? (osc ? MARCA.letra : MARCA.icono)} alt="" /></span><i /><i /><i /></div>
-      <small>Menú {modo}</small>
-    </div>
-  );
 }
 
 export function SeccionDatos({ b, img, setImg }: P) {
@@ -75,25 +58,6 @@ export function SeccionDatos({ b, img, setImg }: P) {
             </div>
           </aside>
         </div>
-      </Tarjeta>
-
-      <Tarjeta id="cfgMarca" icono="image" titulo="Logos del menú" desc="Los logos del menú lateral, en modo claro y oscuro. Sin logo propio, el menú muestra la marca Ecognia">
-        <div className="cfg-menus" aria-label="Así se ve el menú lateral"><Menu modo="claro" b={b} img={img} /><Menu modo="oscuro" b={b} img={img} /></div>
-        <p className="cfg-nota"><b><Icono n="ruler" /> Medidas recomendadas</b><br />
-          Los logos se muestran dentro de una caja de tamaño fijo y se ajustan solos, sin deformarse. <b>Logo del menú abierto</b>: 170×64 px (hasta 240 de
-          ancho si es muy horizontal), PNG con fondo transparente. <b>Ícono del menú cerrado</b>: 54×54 px; 58 es el máximo que cabe.</p>
-        <div className="ck-grid">
-          <Imagen clave="marca_logo_path" titulo="Logo del menú abierto · modo claro" src={img.marca_logo_path} onCambio={(v) => setImg('marca_logo_path', v)} hint="PNG con fondo transparente · Máx 2 MB" />
-          <Imagen clave="marca_logo_white_path" titulo="Logo del menú abierto · modo oscuro" oscuro src={img.marca_logo_white_path} onCambio={(v) => setImg('marca_logo_white_path', v)} hint="PNG con líneas claras/blancas · Máx 2 MB" />
-        </div>
-        <div className="cfg-dims"><Medida b={b} k="logo_sidebar_width_px" etiqueta="Ancho (px)" min={80} max={240} /><Medida b={b} k="logo_sidebar_height_px" etiqueta="Alto (px)" min={30} max={100} />
-          <small className="cfg-hint">Recomendado: 170×64. El menú abierto deja ~220 px libres.</small></div>
-        <div className="ck-grid">
-          <Imagen clave="marca_icono_path" titulo="Ícono del menú cerrado · modo claro" src={img.marca_icono_path} onCambio={(v) => setImg('marca_icono_path', v)} hint="PNG, JPG · Máx 2 MB" />
-          <Imagen clave="marca_icono_white_path" titulo="Ícono del menú cerrado · modo oscuro" oscuro src={img.marca_icono_white_path} onCambio={(v) => setImg('marca_icono_white_path', v)} hint="PNG, JPG · Máx 2 MB" />
-        </div>
-        <div className="cfg-dims"><Medida b={b} k="logoadmin_width_px" etiqueta="Ancho (px)" min={30} max={58} /><Medida b={b} k="logoadmin_height_px" etiqueta="Alto (px)" min={30} max={58} />
-          <small className="cfg-hint">Recomendado: 54×54. El menú cerrado mide 70 px: 58 es el máximo sin tocar los bordes.</small></div>
       </Tarjeta>
 
       <Tarjeta id="cfgContacto" icono="phone" tinte="teal" titulo="Contacto y comunicaciones" desc="Teléfonos, correo y redes que se usan en notificaciones y documentos">

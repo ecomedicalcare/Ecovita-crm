@@ -8,6 +8,7 @@ export function Bloque({
   nueva,
   vieja,
   origen = 'components/ui',
+  ancho = false,
 }: {
   titulo: string;
   /** Carpeta de la pieza nueva (se muestra en la etiqueta). */
@@ -15,6 +16,8 @@ export function Bloque({
   nota?: string;
   nueva: ReactNode;
   vieja?: ReactNode;
+  /** La muestra ocupa todo el ancho (tablas). */
+  ancho?: boolean;
 }) {
   return (
     <Card>
@@ -22,7 +25,7 @@ export function Bloque({
         <CardTitle>{titulo}</CardTitle>
         {nota && <CardDescription>{nota}</CardDescription>}
       </CardHeader>
-      <CardContent className="grid gap-6 lg:grid-cols-2">
+      <CardContent className={ancho ? 'grid gap-6' : 'grid gap-6 lg:grid-cols-2'}>
         <div className="flex min-w-0 flex-col gap-3">
           <p className="text-xs font-semibold tracking-wide text-muted-foreground uppercase">Nueva · {origen}</p>
           {nueva}

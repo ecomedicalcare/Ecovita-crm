@@ -1,3 +1,4 @@
+import type { PlantillaDoc } from './documento-bloques.js';
 /**
  * PDF de la evaluación médica (evaluacion-3 parte 1, evaluacion-medica-pdf.php del CRM). El documento se arma en el
  * navegador con los datos del formulario (FormEval) y este contexto de la API: el centro, los ajustes eval_pdf_*, el
@@ -25,6 +26,8 @@ export interface PdfCtxEval {
   creado: string;
   /** Token del QR (solo si está firmada) y la base pública donde se valida. */
   qr: string | null;
+  /** doc-4a: diseño de bloques del encabezado y el pie (null: la hoja de siempre). */
+  diseno?: PlantillaDoc | null;
 }
 
 /** La página pública del QR: solo lo necesario para confirmar el documento, sin datos clínicos. */

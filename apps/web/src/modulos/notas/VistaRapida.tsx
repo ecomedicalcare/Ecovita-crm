@@ -1,56 +1,47 @@
-import { useNavigate } from 'react-router-dom';
-import { ESTADOS_NOTA, EVOLUCIONES, VITALES, type NotaFila, type OpcionesNotas } from '@ecovita/shared';
-import { Boton, Icono, Panel, fecha } from '@/kit';
+import { Link } from 'react-router-dom';
+import { SECCIONES_SOAP, svDe, type NotaFila, type OpcionesNotas } from '@ecovita/shared';
+import { Boton, BotonEnlace, Cargando, Icono, Panel, SignosVitales, Vacio, fecha } from '@/kit';
+import { SeccionPanel } from '@/components/ecognia/Bloques';
 import { useConsulta } from '@/lib/consulta';
 import * as api from './api';
 import { anular, eliminar } from './acciones';
+import { APOYO } from './clases';
+import { Adendas, Anulada, InsigniaEstado, InsigniaEvol, TextoSoap, fechaHoraNota } from './Piezas';
+import { doctor } from './util';
 
-/**
- * Vista rápida (NotaEvolDrawer del CRM): SOAP con su formato, signos vitales con interpretación, próximo control, motivo
- * si está anulada, adendas (F2), médico firmante y las acciones. El HTML del SOAP llega saneado por la API.
- */
-const fhora = (f: string) => { const [d, h] = f.split(' '); return `${fecha(d!)}${h ? ` ${h}` : ''}`; };
-
+/** Vista rápida: la nota completa en un panel (SOAP, signos, próximo control, adendas y médico) con sus acciones. */
 export function VistaRapida({ nota, op, cerrar, listo }: { nota: NotaFila | null; op: OpcionesNotas; cerrar: () => void; listo: () => void }) {
   const k = nota ? `/api/notas/detalle?id=${nota.id}` : '';
-  const { datos: d, error } = useConsulta(k, () => api.detalle(nota!.id), { activa: !!nota });
-  const n = d?.fila ?? nota, est = n ? ESTADOS_NOTA[n.estado] : null, ev = n?.evolucion ? EVOLUCIONES[n.evolucion] : null;
-  const hecho = () => { listo(); cerrar(); }, nav = useNavigate();
+  const { datos: d, error, recargar } = useConsulta(k, () => api.detalle(nota!.id), { activa: !!nota });
+  const n = d?.fila ?? nota, hecho = () => { listo(); cerrar(); }, continuar = n?.estado === 'borrador' && op.perm.crear;
   const pie = n && <>
-    <Boton variante="primary" icono={n.estado === 'borrador' && op.perm.crear ? 'pencil' : 'eye'} onClick={() => nav(api.rutasNotas.nota(n.id))}>{n.estado === 'borrador' && op.perm.crear ? 'Continuar' : 'Abrir la nota'}</Boton>
+    <BotonEnlace variante="primary" icono={continuar ? 'pencil' : 'eye'} href={api.rutasNotas.nota(n.id)}>{continuar ? 'Continuar' : 'Abrir la nota'}</BotonEnlace>
     {api.conPdf(n) && <Boton variante="ghost" icono="file-text" onClick={() => api.pdf(n.id)}>PDF</Boton>}
     {op.perm.eliminar && n.estado === 'finalizado' && <Boton variante="ghost" icono="ban" onClick={() => void anular(n).then((ok) => ok && hecho())}>Anular</Boton>}
-    {op.perm.eliminar && <Boton variante="danger-ghost" icono="trash-2" onClick={() => void eliminar([n.id], n.codigo).then((ok) => ok && hecho())}>Papelera</Boton>}
+    {op.perm.eliminar && <Boton variante="danger-ghost" icono="trash-2" onClick={() => void eliminar([n.id], n).then((ok) => ok && hecho())}>Papelera</Boton>}
   </>;
+  const m = d?.fila.medico, signos = d ? svDe('nota', Object.fromEntries(d.vitales.map((v) => [v.k, v.valor]))) : {};
   return (
     <Panel abierto={!!nota} onCerrar={cerrar} antetitulo={n ? `${n.codigo} · ${fecha(n.fecha)}${n.hora ? ` ${n.hora}` : ''}` : ''} iconoAntetitulo="notebook-pen"
-      nombre={n?.paciente.nombre ?? ''} meta={n && <span className="nt-rap__meta">
-        {est && <span className={`ck-tag ck-tag--${est.tono}`}><Icono n={est.ico} /> {est.t}</span>}
-        {ev && <span className="nt-evo" style={{ ['--k' as string]: ev.color }}><Icono n={ev.ico} /> {ev.t}</span>}
-        <span className="ck-muted">{[n.paciente.edad, n.paciente.documento, n.origen_codigo].filter(Boolean).join(' · ')}</span></span>}
+      nombre={n?.paciente.nombre ?? ''} meta={n && <span className="flex flex-wrap items-center gap-2"><InsigniaEstado e={n.estado} /><InsigniaEvol e={n.evolucion} />
+        <span>{[n.paciente.edad, n.paciente.documento, n.origen_codigo].filter(Boolean).join(' · ')}</span></span>}
       pie={pie}>
-      {error ? <p className="ck-hint"><Icono n="triangle-alert" /> {error}</p> : !d ? <div className="eco-esqueleto" aria-busy="true"><i /><i /><i /></div> : (
-        <div className="nt-rap ck-apilado">
-          {d.fila.estado === 'anulado' && <div className="nt-rap__anul"><Icono n="ban" /> <b>Nota anulada.</b> Motivo: {d.fila.motivo_anulacion || 'no indicado'}</div>}
-          {d.fila.firmado_en && <p className="ck-hint"><Icono n="signature" /> Firmada el {fhora(d.fila.firmado_en)}</p>}
-          <Bloque t="Subjetivo" html={d.subjetivo} />
-          {d.vitales.length > 0 && <section className="nt-rap__b"><h4>Signos vitales</h4><div className="nt-rap__vit">
-            {d.vitales.map((v) => <div key={v.k} className={`is-${v.estado}`}><small>{VITALES[v.k].label}</small><b>{v.valor}<i>{VITALES[v.k].unit}</i></b>{v.texto && <em>{v.texto}</em>}</div>)}</div></section>}
-          <Bloque t="Objetivo" html={d.objetivo} />
-          <Bloque t="Análisis / impresión clínica" html={d.analisis} />
-          <Bloque t="Plan / indicaciones" html={d.plan} />
-          {d.proximo_control && <p className="nt-rap__ctrl"><Icono n="calendar-clock" /> Próximo control: <b>{fecha(d.proximo_control)}</b></p>}
-          {d.adendas.length > 0 && <section className="nt-rap__b"><h4>Adendas</h4>{d.adendas.map((a) => (
-            <div key={a.id} className="nt-rap__adenda"><small>{fhora(a.fecha)} · {a.autor} · Motivo: {a.motivo}</small><p>{a.texto}</p></div>))}</section>}
-          <section className="nt-rap__b"><h4>Médico firmante</h4>{d.fila.medico
-            ? <p><b>{d.fila.medico.sexo === 'F' ? 'Dra.' : 'Dr.'} {d.fila.medico.nombre}</b><br /><small>{[d.fila.medico.especialidad, d.exequatur && `Exequátur ${d.exequatur}`, d.fila.medico.cmd && `CMD ${d.fila.medico.cmd}`].filter(Boolean).join(' · ')}</small></p>
-            : <p className="ck-muted">Sin médico firmante{d.fila.redacto ? ` · Redactó: ${d.fila.redacto}` : ''}</p>}</section>
-          {d.fila.estudios > 0 && <p className="ck-hint"><Icono n="paperclip" /> {d.fila.estudios} estudio(s): se ven en <a href={api.rutasNotas.episodio(d.fila)}>el episodio</a>.</p>}
+      {error && !d ? <Vacio icono="triangle-alert" error titulo="No se pudo abrir la nota" detalle={error} extra={<Boton variante="ghost" icono="rotate-ccw" onClick={() => void recargar()}>Reintentar</Boton>} />
+        : !d ? <Cargando /> : (
+        <div className="@container flex min-w-0 flex-col gap-6" role="region" aria-label="Contenido de la nota" tabIndex={0}>
+          {d.fila.estado === 'anulado' && <Anulada motivo={d.fila.motivo_anulacion} />}
+          {SECCIONES_SOAP.map(([s, t]) => [
+            s === 'objetivo' && Object.keys(signos).length > 0 && <SeccionPanel key="vit" titulo="Signos vitales"><SignosVitales signos={signos} edad={d.fila.paciente.edad} /></SeccionPanel>,
+            <SeccionPanel key={s} titulo={t}><TextoSoap html={d[s]} /></SeccionPanel>])}
+          {d.proximo_control && <p className={APOYO}><Icono n="calendar-clock" /><span>Próximo control: <b className="text-foreground">{fecha(d.proximo_control)}</b></span></p>}
+          {d.adendas.length > 0 && <SeccionPanel titulo="Adendas"><Adendas lista={d.adendas} /></SeccionPanel>}
+          <SeccionPanel titulo="Médico que firma">{m
+            ? <p className="m-0 grid gap-1 text-sm"><b className="font-semibold">{doctor(m)}</b>
+              <span className="text-muted-foreground">{[m.especialidad, d.exequatur && `Exequátur ${d.exequatur}`, m.cmd && `CMD ${m.cmd}`].filter(Boolean).join(' · ')}</span>
+              {d.fila.firmado_en && <span className="text-muted-foreground">Firmada el {fechaHoraNota(d.fila.firmado_en)}</span>}</p>
+            : <p className="m-0 text-sm text-muted-foreground">Sin médico{d.fila.redacto ? `. Redactó: ${d.fila.redacto}` : ''}</p>}</SeccionPanel>
+          {d.fila.estudios > 0 && <p className={APOYO}><Icono n="paperclip" /><span>{d.fila.estudios} estudio{d.fila.estudios === 1 ? '' : 's'}: se ven en <Link className="font-medium text-foreground underline underline-offset-3" to={api.rutasNotas.episodio(d.fila)}>todas las notas de {d.fila.origen === 'consulta' ? 'la consulta' : 'la evaluación'}</Link>.</span></p>}
         </div>)}
     </Panel>
   );
-}
-/* El HTML del SOAP viene saneado por la API (sanitize-html con la lista blanca del CRM), por eso se puede pintar. */
-function Bloque({ t, html }: { t: string; html: string }) {
-  return <section className="nt-rap__b"><h4>{t}</h4>{html ? <div className="nt-rap__html" dangerouslySetInnerHTML={{ __html: html }} /> : <p className="ck-muted">— Sin contenido —</p>}</section>;
 }

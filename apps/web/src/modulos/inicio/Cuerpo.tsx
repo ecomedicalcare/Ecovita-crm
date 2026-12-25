@@ -1,14 +1,15 @@
 import { useNavigate } from 'react-router-dom';
 import type { AgendaDash, DatosDash, KpiRep } from '@ecovita/shared';
-import { Alternar, Boton, Icono, KpiChispa, nf, moneyCorto } from '@/kit';
+import { Boton, Icono, TarjetaCifra, cambioCifra, nf, moneyCorto, Tarjeta } from '@/kit';
 import { useAuth } from '@/auth/AuthContext';
+import { cn } from '@/lib/utils';
 import { FalloBloque } from './Estados';
 import { GraficaCalor, GraficaPrincipal } from './Graficas';
 import { oculto } from './usePanel';
 import { BAJA, BALA_PISTA, CITA, CITA_T, estadoCita, HOY_CIFRAS, PRINCIPAL, PULSO, SUBE, TARJETA, TARJETA_CAB, TARJETA_ICO, TARJETA_TIT, VACIO } from './clases';
 
 /**
- * Capa «Cómo vamos» (plan §1; dashboard.js › renderPulso, renderPrincipal, renderHoy y renderCalor del PHP).
+ * Capa «Cómo vamos» (plan §1).
  * Sin «Ver gráficos» solo se ven los KPIs (plan §3). Las gráficas de barras y de calor llevan 2D · 3D y burbuja (§1i).
  */
 const valor = (k: KpiRep, privado: boolean) => k.fmt === 'money' ? oculto(privado, moneyCorto(k.v)) : k.fmt === 'pct' ? `${nf(k.v, 1)} %` : nf(k.v);
@@ -21,22 +22,22 @@ export function Pulso({ d, privado }: { d: DatosDash; privado: boolean }) {
   const ir = useNavigate();
   const K = d.kpis, fi = d.finanzas?.ok ? d.finanzas.d : null, ag = d.agenda?.ok ? d.agenda.d : null;
   const dinero = '/reportes', $ = (v: number) => oculto(privado, moneyCorto(v));
-  // Asistencia como el PHP: completadas / (completadas + no asistió); su variación en puntos (352)
+  // Asistencia: completadas / (completadas + no asistió); su variación en puntos (352)
   const asis = (e?: { completada: number; no_show: number }) => (e && e.completada + e.no_show > 0 ? Math.round((e.completada / (e.completada + e.no_show)) * 1000) / 10 : null);
   const aV = asis(ag?.citas.estados), aP = asis(ag?.citas.estados_prev);
   const web = ag?.citas.origen.find((o) => o.k === 'web')?.n ?? 0, cobros = fi?.metodos.reduce((x, m) => x + m.n, 0) ?? 0;
   const lista: (ItemPulso | null)[] = [
     K.ingresos ? { t: 'Ingresos', k: K.ingresos, i: 'coins', url: dinero, sub: `${nf(cobros)} cobros${fi?.descuentos ? ` · descuentos ${$(fi.descuentos)}` : ''}` } : null,
-    K.utilidad ? { t: 'Flujo neto', k: K.utilidad, i: 'scale', url: dinero, sub: K.gastos ? `Egresos ${$(K.gastos.v)}` : undefined } : null,
+    K.utilidad ? { t: 'Neto del período', k: K.utilidad, i: 'scale', url: dinero, sub: K.gastos ? `Gastos ${$(K.gastos.v)}` : undefined } : null,
     K.citas ? { t: 'Citas', k: K.citas, i: 'calendar-days', url: '/agenda', sub: K.citas.v ? `${nf(web)} por la web (${nf((web / K.citas.v) * 100, 0)} %)` : undefined } : null,
     aV !== null ? { t: 'Asistencia', k: { v: aV, prev: aP, delta: aP === null ? null : Math.round((aV - aP) * 10) / 10, serie: K.asistencia?.serie ?? null, fmt: 'pct', inv: false },
       i: 'badge-check', url: '/agenda', pts: true, sub: ag ? `Inasistencia ${nf(ag.inasistencia.v, 1)} %` : undefined } : null,
   ];
-  // Relleno si faltan: Disponible → Ticket → el primer KPI de un módulo (dashboard.js › renderPulso)
+  // Relleno si faltan: Disponible → Promedio por cobro → el primer KPI de un módulo
   const relleno: (ItemPulso | null)[] = [
     fi?.disponible ? { t: 'Disponible', k: { v: fi.disponible.total, prev: null, delta: null, serie: null, fmt: 'money', inv: false }, i: 'landmark', url: '/contabilidad',
       sub: `Cajas ${$(fi.disponible.cajas)} · bancos ${$(fi.disponible.bancos)}` } : null,
-    K.ticket ? { t: 'Ticket promedio', k: K.ticket, i: 'banknote', url: '/reportes' } : null,
+    K.ticket ? { t: 'Promedio por cobro', k: K.ticket, i: 'banknote', url: '/reportes' } : null,
     ...(d.modulos?.ok ? d.modulos.d.flatMap((m) => m.kpis.slice(0, 1).filter((x) => x.v !== null).map((x): ItemPulso =>
       ({ t: `${m.titulo} · ${x.label}`, k: { v: x.v!, prev: null, delta: x.delta, serie: m.serie, fmt: x.fmt === 'dec' ? 'num' : x.fmt, inv: false }, i: m.icono, url: x.url ?? m.url }))) : []),
   ];
@@ -51,43 +52,42 @@ export function Pulso({ d, privado }: { d: DatosDash; privado: boolean }) {
   if (!ver.length && !balas.length) return null;
   return (
     <section className={PULSO} aria-label="Pulso del período">
-      {ver.map((x) => <KpiChispa key={x.t} etiqueta={x.t} valor={valor(x.k, privado)} serie={d.permisos.graficos ? x.k.serie ?? [] : []} cambio={cambio(x.k)}
-        unidad={x.pts ? ' pts' : '%'} icono={x.i} sub={x.sub} onClick={() => ir(x.url)} ayuda={`Abrir ${x.t}`} />)}
+      {ver.map((x) => <TarjetaCifra key={x.t} grande c={{ etiqueta: x.t, valor: valor(x.k, privado), icono: x.i, nota: x.sub, titulo: `Abrir ${x.t}`,
+        serie: d.permisos.graficos ? x.k.serie ?? undefined : undefined, cambio: cambioCifra(cambio(x.k), { unidad: x.pts ? ' pts' : '%' }), onClick: () => ir(x.url) }} />)}
       {balas}
     </section>
   );
 }
 
-export function Principal({ d, privado, uid, onMios }: { d: DatosDash; privado: boolean; uid: number; onMios: (mias: boolean) => void }) {
+export function Principal({ d, privado, uid }: { d: DatosDash; privado: boolean; uid: number }) {
   const ag = d.agenda;
   if (!ag && !d.finanzas) return null;
   return (
     <div className={PRINCIPAL}>
       {ag && !ag.ok ? <FalloBloque titulo="Citas por día" error={ag.error} /> : d.permisos.graficos && <GraficaPrincipal d={d} uid={uid} privado={privado} />}
-      {ag?.ok && <Hoy a={ag.d} d={d} privado={privado} onMios={onMios} />}
+      {ag?.ok && <Hoy a={ag.d} d={d} privado={privado} junto={d.permisos.graficos} />}
     </div>
   );
 }
 
-function Hoy({ a, d, privado, onMios }: { a: AgendaDash; d: DatosDash; privado: boolean; onMios: (mias: boolean) => void }) {
+/** `junto`: va al lado de la gráfica principal, que fija el alto de la fila. */
+function Hoy({ a, d, privado, junto }: { a: AgendaDash; d: DatosDash; privado: boolean; junto: boolean }) {
   const ir = useNavigate(), { puede } = useAuth();
   const fi = d.finanzas?.ok ? d.finanzas.d : null;
   return (
-    <article className={`ck-card ${TARJETA}`}>
+    <Tarjeta libre como="article" clase={cn(TARJETA, junto && 'alto-fila scroll-fino')}>
       <header className={TARJETA_CAB}>
         <span className={TARJETA_ICO}><Icono n="sun" /></span>
-        <div className={TARJETA_TIT}><h3>{d.mios.activo ? 'Mi día' : 'Hoy'}</h3><p>{d.mios.activo ? 'Tus citas' : 'Próximas citas'} · toca una para abrirla</p></div>
-        {d.mios.disponible && <Alternar etiqueta="De quién son las citas" valor={d.mios.activo ? 'mias' : 'todas'} onCambiar={(v) => onMios(v === 'mias')}
-          opciones={[{ valor: 'mias', etiqueta: 'Mías' }, { valor: 'todas', etiqueta: 'Todas' }]} />}
-        {puede('puede_ver_citas') && <Boton variante="ghost" tamano="sm" icono="arrow-right" onClick={() => ir('/agenda')}>Agenda</Boton>}
+        <div className={TARJETA_TIT}><h3>Hoy</h3><p>Próximas citas · toca una para abrirla</p></div>
+        {puede('puede_ver_citas') && <Boton variante="ghost" tamano="sm" icono="arrow-right" onClick={() => ir('/agenda')}>Abrir la agenda</Boton>}
       </header>
       <div className={HOY_CIFRAS}>
         <div><b>{nf(a.hoy.total)}</b><span>citas hoy</span></div>
         <div><b>{nf(a.hoy.por_atender)}</b><span>por atender</span></div>
         {fi && <div><b>{oculto(privado, moneyCorto(fi.hoy.v))}</b><span>cobrado hoy{fi.hoy.delta !== null && !privado &&
-          <em className={fi.hoy.delta >= 0 ? SUBE : BAJA}> {fi.hoy.delta >= 0 ? '+' : ''}{nf(fi.hoy.delta, 1)} % vs. ayer</em>}</span></div>}
+          <em className={fi.hoy.delta >= 0 ? SUBE : BAJA}> {fi.hoy.delta >= 0 ? '+' : ''}{nf(fi.hoy.delta, 1)} % frente a ayer</em>}</span></div>}
       </div>
-      {fi && fi.proyectado.n > 0 && <p className="m-0 flex items-center gap-1.5 text-xs text-muted-foreground [&_svg]:size-3.5 [&_svg]:flex-none"><Icono n="calendar-clock" />Próximos 30 días: {nf(fi.proyectado.n)} citas agendadas por {oculto(privado, moneyCorto(fi.proyectado.t))}</p>}
+      {fi && fi.proyectado.n > 0 && <p className="m-0 flex items-center gap-1.5 text-xs text-muted-foreground [&_svg]:size-3.5 [&_svg]:flex-none"><Icono n="calendar-clock" />Próximos 30 días: {fi.proyectado.n === 1 ? '1 cita agendada' : `${nf(fi.proyectado.n)} citas agendadas`} por {oculto(privado, moneyCorto(fi.proyectado.t))}</p>}
       {a.proximas.length ? (
         <ol className="m-0 grid list-none gap-1 p-0">
           {a.proximas.map((c) => {
@@ -105,7 +105,7 @@ function Hoy({ a, d, privado, onMios }: { a: AgendaDash; d: DatosDash; privado: 
         </ol>
       ) : <p className={VACIO}><Icono n="calendar-check" />No hay citas próximas por atender.</p>}
       {!!a.riesgo.length && (
-        <div className="grid gap-1.5 border-t border-border pt-2.5">
+        <div className="grid gap-2 border-t border-border pt-2">
           <h4 className="m-0 flex flex-wrap items-center gap-1.5 text-sm font-extrabold text-foreground [&_svg]:size-4 [&_svg]:text-aviso [&_small]:font-semibold [&_small]:text-muted-foreground"><Icono n="phone" />Mañana: llamar primero <small>riesgo de no venir</small></h4>
           <ul className="m-0 grid list-none gap-1 p-0">
             {a.riesgo.map((r) => (
@@ -113,14 +113,14 @@ function Hoy({ a, d, privado, onMios }: { a: AgendaDash; d: DatosDash; privado: 
                 <button type="button" className={CITA} onClick={() => ir(`/agenda?cita=${r.id}`)}>
                   <b>{new Date(r.fecha).toLocaleTimeString('es-DO', { hour: 'numeric', minute: '2-digit' })}</b>
                   <span className={CITA_T}><strong>{oculto(privado, r.paciente, 'nombre')}</strong><small>{r.motivo}</small></span>
-                  <span className={estadoCita(r.nivel === 'alto' ? 'alto' : 'pendiente')}>{r.nivel === 'alto' ? 'Alto' : 'Medio'}</span>
+                  <span className={estadoCita(r.nivel === 'alto' ? 'alto' : 'pendiente')}>{r.nivel === 'alto' ? 'Riesgo alto' : 'Riesgo medio'}</span>
                 </button>
               </li>
             ))}
           </ul>
         </div>
       )}
-    </article>
+    </Tarjeta>
   );
 }
 
@@ -135,18 +135,15 @@ function Bala({ titulo, valor, meta, max, unidad, menosEsMejor, privado = false 
   const fmtv = (x: number) => (unidad === 'RD$' ? oculto(privado, moneyCorto(x)) : `${nf(x, 1)} ${unidad}`);
   const dif = menosEsMejor ? valor - meta : meta - valor;
   return (
-    <div className="ck-kpic flex-col items-stretch">
-      <div className="ck-kpic__t">
-        <span className="ck-kpic__l"><Icono n="target" />{titulo}</span>
-        <b className="ck-kpic__v">{fmtv(valor)}</b>
-        <small className={`ck-kpic__c ${ok ? SUBE : BAJA}`}>{ok ? 'Meta cumplida' : menosEsMejor ? `${nf(dif, 1)} pts sobre la meta` : `Faltan ${fmtv(dif)}`}</small>
-      </div>
-      <div className={BALA_PISTA} role="img" aria-label={`${titulo}: ${fmtv(valor)}; meta ${fmtv(meta)}`}>
-        <i className={menosEsMejor ? 'bg-ok/22' : 'bg-aviso/22'} style={{ width: pct(meta) }} />
-        <b style={{ width: pct(valor) }} />
-        <em style={{ left: pct(meta) }} />
-      </div>
+    <TarjetaCifra grande c={{ icono: 'target', etiqueta: titulo, valor: fmtv(valor),
+      cambio: { texto: ok ? 'Meta cumplida' : menosEsMejor ? `${nf(dif, 1)} pts sobre la meta` : `Faltan ${fmtv(dif)}`, tono: ok ? 'sube' : 'baja' } }}>
+      {/* SVG: los anchos salen del dato sin estilo en línea; en px, 14 de alto como la pista de antes. */}
+      <svg className={BALA_PISTA} role="img" aria-label={`${titulo}: ${fmtv(valor)}; meta ${fmtv(meta)}`}>
+        <rect className={menosEsMejor ? 'fill-ok/22' : 'fill-aviso/22'} width={pct(meta)} height="100%" />
+        <rect className="fill-foreground" y="4" width={pct(valor)} height="6" rx="2" />
+        <svg x={pct(meta)} overflow="visible"><rect className="fill-primary" x="-2" y="1" width="3" height="12" rx="1" /></svg>
+      </svg>
       <small className="flex justify-between text-2xs text-muted-foreground"><span>0</span><span>Meta {fmtv(meta)}</span></small>
-    </div>
+    </TarjetaCifra>
   );
 }

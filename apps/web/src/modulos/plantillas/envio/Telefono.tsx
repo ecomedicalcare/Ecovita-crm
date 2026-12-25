@@ -12,7 +12,7 @@ export function ejemplo(d: DatosPlantillasIm, aj: AjustesIm): Record<string, str
   const hoy = d.muestra.fecha_emision, base = location.origin;
   return { '{nombre}': 'Juan', '{paciente}': 'Juan Ejemplo Rosario', '{titulo}': 'Orden de Laboratorio', '{numero}': `OLB-${d.anio}-0001`, '{fecha}': dmy(hoy),
     '{vence}': dmy(sumarDias(hoy, aj.indicacion_vigencia_dias)), '{medico}': 'Dra. Ana Pérez', '{centro}': d.clinica, '{telefono_centro}': d.telefono,
-    '{enlace}': `${base}/validar/indicacion?token=…&descargar=1`, '{validar}': `${base}/validar/indicacion?token=…` };
+    '{enlace}': `${base}/validar/IN-…?descargar=1`, '{validar}': `${base}/validar/IN-…` };
 }
 export const reemplazar = (t: string, v: Record<string, string>) => Object.entries(v).reduce((s, [k, x]) => s.split(k).join(x), t);
 

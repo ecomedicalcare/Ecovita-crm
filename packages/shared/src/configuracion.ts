@@ -35,8 +35,9 @@ const S = (clave: string, tab: string, titulo: string, icono: string, color: str
 
 export const AREAS_CFG: readonly AreaCfg[] = [
   { clave: 'empresa', k: 'cfg_empresa', titulo: 'Mi empresa', icono: 'building-2', color: '#0891b2', desc: 'Datos, logos, firma y sello, horarios y feriados', secciones: [
-    S('datos', 'clinica', 'Datos y logos', 'id-card', '#0891b2', 'Identidad, logos del menú, contacto y redes', { migrada: true }),
-    S('firma', 'clinica', 'Firma y sello', 'stamp', '#0891b2', 'Director médico, logo del PDF, sello y así se ve en el PDF', { migrada: true }),
+    S('datos', 'clinica', 'Datos y contacto', 'id-card', '#0891b2', 'Identidad, contacto y redes', { migrada: true }),
+    S('identidad', 'clinica', 'Identidad en documentos', 'image', '#0891b2', 'Logo principal, logo para fondos oscuros, ícono cuadrado, tamaño y posición en el papel', { migrada: true }),
+    S('firma', 'clinica', 'Firma y sello', 'stamp', '#0891b2', 'Director médico, sello y así se ve en el PDF', { migrada: true }),
     S('horarios', 'horarios', 'Horarios y feriados', 'calendar-clock', '#2563eb', 'Horario de atención, agendamiento, pantalla de turnos y feriados', { migrada: true }),
     S('metas', 'metas', 'Metas del panel', 'target', '#7c3aed', 'Citas por día, inasistencia, ingreso del mes, ocupación y tiempo de informe', { migrada: true }),
   ] },
@@ -55,13 +56,13 @@ export const AREAS_CFG: readonly AreaCfg[] = [
   // cfg-maestros (Carlos, 28-nov-2026): Maestros es su propia sección en el menú y aquí; Ítems e Inventario vienen de Servicios
   { clave: 'maestros', k: 'cfg_maestros', titulo: 'Maestros', icono: 'library', color: '#0891b2', desc: 'Contactos, Ítems e Inventario', secciones: [
     S('contactos', 'contactos', 'Contactos', 'contact', '#0891b2', 'Clientes y proveedores: NCF, crédito y moneda por defecto, RNC y padrón de la DGII', { migrada: true }),
-    S('items', 'estudios', 'Ítems', 'package', '#0891b2', 'Clasificación, numeración y preferencias del catálogo', { enlace: { ruta: '/item?clasificacion=1', texto: 'Abrir Clasificación y numeración' } }),
+    S('items', 'estudios', 'Ítems', 'package', '#0891b2', 'Clasificación, numeración y preferencias del catálogo', { migrada: true }),
     S('inventario', 'inventario', 'Inventario', 'warehouse', '#0f766e', 'Alertas de stock, vencimientos, áreas y unidades', { migrada: true }),
   ] },
   { clave: 'seguridad', k: 'cfg_seguridad', titulo: 'Seguridad y accesos', icono: 'shield-half', color: '#dc2626', desc: 'Monitor, reglas de acceso, permisos por rol y bitácora', secciones: [
     S('seguridad', 'seguridad', 'Seguridad', 'shield-half', '#dc2626', 'Monitor en vivo y reglas de acceso para toda la organización', { migrada: true }),
     S('permisos', 'permisos', 'Permisos', 'shield-check', '#4f46e5', 'Resumen de los permisos por defecto de cada rol', { migrada: true }),
-    S('bitacora', 'bitacora', 'Bitácora', 'history', '#0f766e', 'Quién hizo qué y cuándo en todo el CRM: filtros, antes y después, exportar', { migrada: true }),
+    S('bitacora', 'bitacora', 'Bitácora', 'history', '#0f766e', 'Quién hizo qué y cuándo en todo el sistema: filtros, antes y después, exportar', { migrada: true }),
   ] },
   { clave: 'finanzas', k: 'cfg_finanzas', titulo: 'Finanzas', icono: 'calculator', color: '#059669', desc: 'Perfil tributario, impuestos, comprobantes y, por rondas, facturación, caja, e-CF, ARS y contabilidad', secciones: [
     S('perfil', 'perfil_tributario', 'Perfil tributario', 'landmark', '#059669', 'Tipo de contribuyente, cierre fiscal y las obligaciones con la DGII que se derivan', { migrada: true }),
@@ -74,9 +75,20 @@ export const AREAS_CFG: readonly AreaCfg[] = [
     S('ecf', 'facturacion_electronica', 'Facturación electrónica', 'shield-check', '#7c3aed', 'Asistente para configurar el e-CF (directo DGII o proveedor), verificarlo y activarlo', { migrada: true }),
     S('contabilidad', 'contabilidad', 'Contabilidad', 'calculator', '#9333ea', 'Diarios y cuentas de los asientos automáticos, cierre del año y Gasto Express con IA', { migrada: true }),
   ] },
-  { clave: 'inteligencia', k: 'cfg_inteligencia', titulo: 'Inteligencia', icono: 'sparkles', color: '#7c3aed', desc: 'IA y APIs + Asistente Eco',
-    espera: 'Se define cuando se desarrolle Eco IA (docs/plan-asistente-ia.md): ahí se sabrá qué ajustes exactos lleva.', secciones: [
-    S('ia', 'ia', 'IA y APIs', 'sparkles', '#7c3aed', 'Proveedor de IA, claves y qué módulos la usan'),
+  // cfg-nom (Carlos 16-dic-2026): todo lo que se configura de Nómina y del ponche vive aquí; cada sección con el permiso de Nómina
+  { clave: 'nomina', k: 'cfg_nomina', titulo: 'Nómina y personal', icono: 'banknote', color: '#0f766e', desc: 'Reglas de ley, conceptos, estructura, banco, honorarios y ponche', secciones: [
+    S('ley', 'nomina_ley', 'Reglas de ley', 'scale', '#0f766e', 'TSS, ISR con su escala y salario mínimo según el tamaño de la empresa', { migrada: true }),
+    S('conceptos', 'nomina_conceptos', 'Conceptos', 'list-checks', '#0891b2', 'Ingresos y descuentos de la nómina con su cuenta contable', { migrada: true }),
+    S('estructura', 'nomina_estructura', 'Estructura', 'folder-tree', '#4f46e5', 'Departamentos, cargos con su escala salarial y centros de costo', { migrada: true }),
+    S('banco', 'nomina_banco', 'Banco y declaraciones', 'landmark', '#059669', 'Formato del archivo del banco y de las declaraciones a la TSS y la DGII', { migrada: true }),
+    // hon-3b2 (L11): con qué cuenta y concepto se registra la compra del médico, y el día de pago sugerido
+    S('honorarios', 'nomina_honorarios', 'Honorarios', 'stethoscope', '#be185d', 'Cuenta de gasto, concepto y día de pago de los honorarios médicos', { migrada: true }),
+    S('turnos', 'ponche_turnos', 'Ponche: turnos y sedes', 'clock', '#2563eb', 'Turnos de trabajo y la ubicación de cada sede para marcar con el teléfono', { migrada: true }),
+    S('ponche', 'ponche_reglas', 'Ponche: reglas', 'timer', '#d97706', 'Tolerancias, tardanzas, horas extra y kiosco', { migrada: true }),
+    S('relojes', 'ponche_relojes', 'Relojes', 'fingerprint', '#7c3aed', 'Relojes de ponche, su conexión y el código de cada persona', { migrada: true }),
+  ] },
+  { clave: 'inteligencia', k: 'cfg_inteligencia', titulo: 'Inteligencia', icono: 'sparkles', color: '#7c3aed', desc: 'IA y APIs + Asistente Eco', secciones: [
+    S('ia', 'ia', 'IA y APIs', 'sparkles', '#7c3aed', 'Proveedor de IA, claves y qué módulos la usan', { migrada: true }),
     S('asistente', 'asistente', 'Asistente IA', 'radio', '#0ea5e9', 'Eco: personalidad, voz, recorridos, lo que no entendió y quién la usa'),
   ] },
 ];
@@ -98,7 +110,7 @@ export function rutaDeTabCrm(tab: string): string {
 }
 
 /** Secciones que solo configura el superadministrador (perm_cfg_puede del CRM). */
-export const CFG_SOLO_SUPER = ['smtp', 'seguridad', 'permisos'] as const;
+export const CFG_SOLO_SUPER = ['smtp', 'seguridad', 'permisos', 'ia'] as const;
 
 // ── Mi empresa › Clínica (guardar_clinica de configuracion-actions.php) ──
 export const TEXTOS_CLINICA = [
@@ -111,20 +123,44 @@ export const NUMEROS_CLINICA = {
   logo_sidebar_width_px: [80, 240, 170], logo_sidebar_height_px: [30, 100, 64], logoadmin_width_px: [30, 58, 54], logoadmin_height_px: [30, 58, 54],
   clinic_logo_width_mm: [8, 60, 22], clinic_logo_height_mm: [0, 40, 0], clinic_sello_size_mm: [10, 60, 25], clinic_sello_legal_mm: [20, 55, 44],
 } as const satisfies Record<string, readonly [number, number, number]>;
-export const BOOLS_CLINICA = ['clinic_logo_mostrar', 'clinic_sello_mostrar', 'clinic_sello_legal_mostrar'] as const;
+export const BOOLS_CLINICA = [
+  'clinic_logo_mostrar', 'clinic_sello_mostrar', 'clinic_sello_legal_mostrar',
+  // logo-3: dónde sale el logo, un interruptor por grupo (clinic_logo_mostrar = documentos clínicos) y el ticket en B/N
+  'logo_legales_mostrar', 'logo_facturas_mostrar', 'logo_tickets_mostrar', 'logo_correos_mostrar', 'logo_reserva_mostrar', 'logo_ticket_bn',
+] as const;
 /** Imágenes: clave de la ruta guardada, título y si es privada (firma y sello nunca públicos). */
 export const IMAGENES_CLINICA = {
   marca_logo_path: ['Logo del menú · modo claro', false], marca_logo_white_path: ['Logo del menú · modo oscuro', false],
   marca_icono_path: ['Ícono del menú cerrado · claro', false], marca_icono_white_path: ['Ícono del menú cerrado · oscuro', false],
-  clinic_logo_path: ['Logo del PDF / membrete', false], clinic_logo_white_path: ['Logo blanco (fondos oscuros)', false],
+  clinic_logo_path: ['Logo principal', false], clinic_logo_white_path: ['Logo para fondos oscuros', false], clinic_icono_path: ['Ícono cuadrado', false],
   clinic_director_firma_path: ['Firma del director', true], clinic_sello_path: ['Sello de la clínica', true],
 } as const satisfies Record<string, readonly [string, boolean]>;
 
+/** Opciones de lista (logo-2): la primera es la de siempre. */
+export const OPCIONES_CLINICA = { clinic_logo_alinear: ['izquierda', 'centro', 'derecha'] } as const;
+
+/**
+ * Tope del logo por papel (logo-2, propuesta-logo-clinica §2.2.4): ancho y alto máximos en mm. Lo configurado se respeta
+ * hasta el tope de cada papel, así el mismo ajuste sirve para la carta y para el ticket de 58 mm.
+ */
+export const PAPELES_LOGO = {
+  carta: ['Carta', 216, 60, 30], media: ['Media carta', 140, 50, 24], a5: ['A5', 148, 50, 24], t80: ['Ticket 80 mm', 72, 48, 18], t58: ['Ticket 58 mm', 48, 36, 14],
+} as const satisfies Record<string, readonly [string, number, number, number]>;
+export type PapelLogo = keyof typeof PAPELES_LOGO;
+
+/** Medida del logo en un papel: el ancho configurado hasta el tope; el alto (0 = automático) también. */
+export function logoEnPapel(papel: PapelLogo, anchoMm: number, altoMm: number): { ancho: number; alto: number } {
+  const [, , maxAncho, maxAlto] = PAPELES_LOGO[papel];
+  return { ancho: Math.min(Math.max(0, anchoMm), maxAncho), alto: altoMm > 0 ? Math.min(altoMm, maxAlto) : 0 };
+}
+
 export type TextoClinica = (typeof TEXTOS_CLINICA)[number];
+export type OpcionClinica = keyof typeof OPCIONES_CLINICA;
 export type NumeroClinica = keyof typeof NUMEROS_CLINICA;
 export type BoolClinica = (typeof BOOLS_CLINICA)[number];
 export type ImagenClinica = keyof typeof IMAGENES_CLINICA;
-export type AjustesClinica = Record<TextoClinica, string> & Record<NumeroClinica, number> & Record<BoolClinica, boolean>;
+export type AjustesClinica = Record<TextoClinica, string> & Record<NumeroClinica, number> & Record<BoolClinica, boolean>
+  & { [K in OpcionClinica]: (typeof OPCIONES_CLINICA)[K][number] };
 export type ClaveClinica = keyof AjustesClinica;
 
 export interface DatosClinicaCfg {
@@ -142,9 +178,9 @@ export function chequeoClinica(a: AjustesClinica, img: Record<ImagenClinica, str
     ['Nombre legal', t('clinic_name')], ['RNC', t('clinic_rnc')], ['Dirección', t('clinic_address')], ['Teléfono', t('clinic_phone')],
     ['WhatsApp', t('clinic_whatsapp')], ['Correo', t('clinic_email')], ['Sitio web', t('clinic_website')], ['Slogan', t('clinic_slogan')],
     ['Habilitación MSP', t('clinic_habilitacion')], ['Ubicación en el mapa', t('clinic_maps_url')], ['Director médico', t('clinic_director')],
-    ['Exequátur', t('clinic_exequatur')], ['Firma del director', !!img.clinic_director_firma_path], ['Logo del PDF', !!img.clinic_logo_path],
-    ['Logo blanco', !!img.clinic_logo_white_path], ['Sello', !!img.clinic_sello_path], ['Logo del menú', !!img.marca_logo_path],
-    ['Logo del menú oscuro', !!img.marca_logo_white_path], ['Facebook o Instagram', t('clinic_facebook') || t('clinic_instagram')],
+    ['Exequátur', t('clinic_exequatur')], ['Firma del director', !!img.clinic_director_firma_path], ['Logo principal', !!img.clinic_logo_path],
+    ['Logo para fondos oscuros', !!img.clinic_logo_white_path], ['Sello', !!img.clinic_sello_path],
+    ['Facebook o Instagram', t('clinic_facebook') || t('clinic_instagram')],
   ];
 }
 

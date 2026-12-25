@@ -21,7 +21,7 @@ export function SinConexion() {
   return (
     <div
       role="status"
-      className="fixed bottom-5 left-1/2 z-900 flex -translate-x-1/2 items-center gap-2 rounded-xl border border-aviso/30 bg-popover px-3.5 py-2 text-sm text-foreground shadow-lg max-md:bottom-22 print:hidden [&_.crm-ico]:size-4 [&_.crm-ico]:text-aviso"
+      className="fixed bottom-5 left-1/2 z-900 flex -translate-x-1/2 items-center gap-2 rounded-lg border border-aviso/30 bg-popover px-3.5 py-2 text-sm text-foreground shadow-lg max-md:bottom-22 print:hidden [&_.crm-ico]:size-4 [&_.crm-ico]:text-aviso"
     >
       <Icono n="cloud-off" />
       Sin conexión. Revisa la red antes de guardar.

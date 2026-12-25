@@ -50,6 +50,9 @@
   (Documentos médicos, Configuración), cuando se reescriben sus pantallas; así nada se pierde antes de tiempo.
 
 ## Reglas de pg-1b (tools/pg/reglas.py)
+> **lim-1a (10-dic-2026):** el generador `tools/pg/` y los mapas `mapas/gen/` se borraron: de la copia solo queda la
+> ficha de pacientes (`migracion/mapas/pacientes.ts`). Las migraciones 006–012 ya están selladas. Lo que sigue es historia.
+
 - **Generado:** `python3 tools/pg/generar.py && node tools/sql-pg.mjs` escribe `sql/pg/006…012` y
   `apps/api/src/modulos/migracion/mapas/gen/*.ts` (una línea por tabla, ver `dsl.ts`). No se editan a mano.
 - **Llaves comprobadas contra los JOIN del CRM.** `medico_id` apunta a `admin_users` en certificados, indicaciones,

@@ -130,7 +130,7 @@ pantalla real está en `/` desde dash-3.
 - [x] Nunca se consultan ni muestran logs del sistema; se registra `ver_dashboard` en la bitácora
 
 ### Exportaciones
-- [x] CSV con BOM: Finanzas (KPIs + serie), Agenda (KPIs) y cada módulo; nombre `dashboard-<desde>_<hasta>.csv` (va a la bitácora)
+- [x] CSV con BOM: Finanzas (KPIs + serie), Agenda (KPIs) y cada módulo; nombre `panel-<desde>_<hasta>.csv` (va a la bitácora; antes `dashboard-…`)
 - [x] Imprimir; PNG de cada gráfica
 
 ### Nuevo en Ecognia (plan aprobado, no está en el PHP)
@@ -148,7 +148,7 @@ pantalla real está en `/` desde dash-3.
 
 ## Diseño normalizado al kit
 - Período y área de Explora: `PestanasGoo` (el PHP ya usaba CK.Goo). Tipo de gráfica y 2D · 3D: `Alternar`.
-- KPIs: `KpiChispa`; accesos rápidos: `Dock`; avatares de la burbuja: `GrupoAvatares`; tarjetas `ck-card`; botones `ck-btn`.
+- KPIs: `TarjetaCifra` (era `KpiChispa`, ui-3b); accesos rápidos: `Dock`; avatares de la burbuja: `GrupoAvatares`; tarjetas `ck-card`; botones `ck-btn`.
 - Colores fijos del PHP por grupo de módulo (`$dash_colores`, `COL.*`) → acento del módulo `var(--ck-acc)` y los semánticos.
 
 ## CSS propio · fase C (Tailwind, 3-dic-2026, PR #284)
@@ -208,3 +208,162 @@ Carlos aprobó todo. Aplicado:
 - La bitácora: el PHP anotaba cada visita (`ver_dashboard`); Ecognia no, para no llenarla. Sí anota exportar, compartir y
   los cambios del panel de otro usuario (dash-3, dash-5).
 - El 3D es SVG isométrico propio (sin WebGL): frente = acento, lado más oscuro y tapa más clara con `color-mix`.
+
+## Parte B · M1 · Cero clases viejas (24-dic-2026, Carlos: «cero CSS viejo en cada módulo y la rapidez»)
+
+- Inicio usa `Pagina`, `CabeceraPagina` (gana `clase`, `claseTexto`, `claseSub` y `claseAcciones`), `Apilado`,
+  `Tarjeta libre` (la tarjeta del kit sin relleno fijo; acepta `como="article"`, `"aside"`, `"button"`…), `Campo`,
+  `Seleccion` y `Rotulo` (pieza nueva: el rótulo pequeño de un grupo). `sr-only` en lugar de `ck-sr`.
+- Clases `ck-*` de estilo en Inicio: 60 → 0. Quedan solo selectores que apuntan a piezas del kit (descargar la imagen
+  de una gráfica, el clic en la TV) y los tokens `--ck-*`. Inicio no tiene hoja propia (sus `@utility` ya son Tailwind).
+
+## Parte B · M0 · Línea base (24-dic-2026, `docs/plan-ui-por-modulo.md`)
+
+Medido en local con datos ficticios (`tools/auditoria/levantar.sh`: 18 citas de muestra, superadmin), ruta `/`, después de M1:
+
+| Medida | Valor |
+|---|---|
+| Hojas CSS propias · `style={{}}` | 0 · 4 (la barra de la meta en `Bala` y la barra del saldo en «Cuentas y saldos») |
+| Clases `ck-*` de estilo en los TSX | 0 (quedan 6 selectores que apuntan a piezas del kit: descargar imagen, instantánea, clic en la TV, dock) |
+| `auditar-kit` | 100 % |
+| Capturas 390 y 1440, claro y oscuro, estados normal · cargando · vacío · error | sin página más ancha; saltos 0,003–0,013; el único error de consola es el 500 simulado del estado «error» (sale «Reintentar») |
+| `medir.cjs` (perfil modesto, mediana de 3) | esqueleto 2 967 ms · título 3 064 · listo 3 064 · 569 KB (2.ª 47) · cambio 129 ms · saltos 0,002 · 38 fps · tareas largas 279 ms |
+
+Frente a la línea base del 8-dic: título −476 ms, saltos −0,023 y +23 fps; pesa 45 KB más. Capturas de antes en
+`/mnt/project-files/inicio-m0/`.
+
+Lo que se ve y entra en las fases siguientes:
+1. **M2 · Gráficas.** «Citas por día» se estira hasta el alto de la tarjeta «Hoy» y deja la gráfica con mucho aire en
+   escritorio. «Estado de las citas» (dona) tiene 6 partes (el plan dice hasta 5) y su leyenda ocupa 3 líneas. Las 4
+   `style={{}}` de las barras de meta y saldo pasan a Tailwind.
+2. **M1/M7 · Orden de Explorar.** Las tarjetas tienen altos distintos y la rejilla deja huecos (una tarjeta sola en la
+   última fila).
+3. **M4 · Rapidez.** Es la ruta de entrada: 569 KB y título a 3,1 s en el equipo modesto. Se revisa qué se puede bajar
+   después de pintar (Explorar, Tus módulos, modales de TV y Mi panel).
+
+## Parte B · M2 · Gráficas (24-dic-2026)
+
+`auditor-graficas`: 1 crítico, 4 importantes y 5 mejoras. Arreglado:
+- **Modo privado** (GRA-001, crítico): la burbuja de las barras mostraba el desglose en crudo y los ejes los montos
+  («125k»). Kit: `BarrasSeries` acepta `formatoEje` y la burbuja muestra el desglose ya escrito (`t`, moneda es-DO);
+  Inicio oculta los ejes de dinero con «••••» en modo privado (flujo de efectivo, Explorar y la tendencia de los módulos de dinero).
+- «Descargar imagen» solo aparece cuando la vista es un SVG (GRA-002): las barras horizontales y el calor en 2D no lo son.
+- Dona «Estado de las citas» solo con los estados que tienen citas: la leyenda ya no lista partes en cero.
+- La barra de la meta (`Bala`) y la del saldo de cada cuenta pasan a SVG: fuera los 4 `style={{}}` y la utilidad `barra-cuenta`.
+- Comentarios sin referencias al CRM viejo (GRA-009).
+
+Quedan para que Carlos decida (se le muestran en M7): estado vacío cuando todo está en 0 (GRA-003), la TV sin 2D · 3D
+porque no se toca (GRA-004), la «Tendencia» de cada módulo en línea en vez de barras (GRA-005) y «Ver como tabla» y
+2D · 3D dentro de «Ampliar» (GRA-007/008).
+
+## Parte B · M3 · Formularios (24-dic-2026)
+
+`auditor-formularios-validacion`: 2 importantes y 3 mejoras, todos arreglados:
+- **Período personalizado** con `Fecha` del kit y el error bajo el campo: las dos fechas, «Hasta» no antes de «Desde» y
+  hasta 1,100 días (`rangoPersonalizadoSchema` en shared, con prueba; la API recorta igual). Botón «Aplicar período».
+- **Mi panel**: botón Cancelar, «¿Descartar los cambios?» al cerrar con cambios (`useCambios`) y confirmación antes de
+  «Restablecer el panel». El botón pulsado muestra que trabaja (`ocupado`).
+- **Enlace para TV**: confirmar antes de quitarlo o cambiarlo (las pantallas que lo usan dejan de ver el panel);
+  «Copiar enlace», «Abrir enlace», «Quitar enlace», «Cambiar enlace» con la nota debajo; el campo es `type="url"`.
+
+## Parte B · M4 · Rapidez (24-dic-2026)
+
+- La dona (la única gráfica de Chart.js del panel, ~65 KB comprimidos) baja cuando su lugar está por verse (`useAlVer`;
+  al imprimir también), con un hueco del mismo alto para que nada salte.
+- El período personalizado (el calendario del kit) y los modales «Mi panel» y «Enlace para TV» bajan al usarse.
+- `medir.cjs` (perfil modesto, mediana de 3) frente a M0: esqueleto 2 967 → **1 890 ms**, título 3 064 → **2 619 ms**,
+  primera visita 569 → **485 KB**, cambio de módulo 129 → 99 ms, saltos 0,002.
+
+## Parte B · M5 · Textos (24-dic-2026)
+
+`auditor-textos`: 25 hallazgos (2 altos). Aplicados:
+- Errores con salida: sin conexión, bloque que no se calculó o tardó, imagen de la instantánea, panel de TV, permiso para personalizar.
+- Plurales sin «(s)» y singular con 1 (datos no disponibles, asientos en borrador, anulaciones ANECF, estudios de PACS, citas agendadas).
+- «frente a ayer»; «existencia baja» como Inventario; «Usa primero los que vencen antes»; «Riesgo alto/medio».
+- Botones con objeto: «Abrir la agenda», «Abrir Ventas», «Aplicar período»; la frase del día ya no pasa a minúscula las siglas.
+- El permiso se nombra como en el catálogo: «Ver el panel principal».
+
+No aplicados (cambian términos de todo el CRM o lo ya aprobado; se le muestran a Carlos): «Panel principal» en vez de
+«Dashboard» en el CSV y su nombre de archivo (TXT-013), fechas del CSV en dd/mm/aaaa (TXT-014), un solo término para
+Egresos/Gastos/Flujo neto (TXT-015), «Promedio por cobro» en vez de «Ticket promedio» (TXT-017) y «Actualizar solo» (TXT-020).
+
+## Parte B · M6 · Celular, oscuro y accesibilidad (24-dic-2026)
+
+Capturas a 240, 390, 768 y 1440 px, en claro y oscuro, con axe: **0 fallas de accesibilidad**, sin página más ancha y
+sin errores de consola. Saltos 0,003–0,013 desde 390 px; a 240 px, 0,076, que viene del pie del marco (ya anotado en la
+revisión del 3-dic: va aparte porque toca a todos los módulos).
+
+## Parte B · M7 · Cierre (24-dic-2026)
+
+- `probador-botones`: 122 controles probados, 1 falla. «Descargar imagen» de «Citas por día» bajaba como `download`
+  sin extensión (el acento del nombre): kit `nombreArchivo()` en `kit/graficas/imagen.ts`, con prueba (BTN-001).
+  «¿Descartar los cambios?» de Mi panel ya no dice «Lo que escribiste» (`useCambios` acepta el texto, BTN-003).
+- `guardian-espaciado`: arreglado lo nuevo de esta ronda («Aplicar período» deja de ser un segundo botón principal,
+  ESP-106) y los botones de «Mi panel» llegan a 48 px en táctil con 8 entre ellos (ESP-105). El resto (ESP-101 a 104,
+  107 y 108: escala 8/16/24, relleno de 24 en escritorio, relleno igual en las tarjetas de «Tus módulos») cambia cómo
+  se ve lo ya migrado y espera el sí de Carlos, junto con las propuestas de M0, M2 y M5.
+- `auditar-kit` 100 %, axe sin fallas, `npm run verificar` en verde.
+
+## Parte B · Cierre visual (24-dic-2026, Carlos: «Todo lo propuesto»)
+
+- **Espaciado** (ESP-101 a 108): escala 8/16/24 en Inicio; tarjetas con 16 px de relleno en el celular y 24 en
+  escritorio; «Tus módulos» con relleno igual en los 4 lados (el título deja libre el lugar del ↗); filas de «Mi panel»
+  y del detalle de cada módulo sin caja de fondo, separadas por una línea (sin cajas dentro de cajas).
+- **Explorar sin huecos:** columnas de 20 rem que se llenan de arriba abajo.
+- **«Citas por día» sin aire:** la gráfica fija el alto de la fila y «Hoy» desplaza su lista dentro de la tarjeta
+  (utilidad `alto-fila`, solo con las dos columnas). La página a 1440 px pasa de 2 957 a 2 472 px de alto.
+- **Gráficas:** «Sin citas/cobros en este período» cuando todo está en 0 (GRA-003); la «Tendencia» de cada módulo en
+  línea (GRA-005); «Ampliar» con su 2D · 3D (GRA-008); «Ver como tabla» del mapa de calor: un día por fila con su total
+  y su hora pico (GRA-007). Kit: «Promedio» y «Meta» de `BarrasEstado` con el formato de la gráfica (en modo privado no
+  muestran el monto). La TV sigue en 2D: es una pantalla que nadie toca.
+- **Términos:** «Gastos» (antes «Egresos»), «Neto del período» (antes «Flujo neto»), «Promedio por cobro» (antes
+  «Ticket promedio»), «Actualizar solo: sí/no»; el CSV se llama `panel-<desde>_<hasta>.csv`, se titula «Panel
+  principal · Ecognia» y lleva las fechas en dd/mm/aaaa.
+- Capturas de antes y después en `/mnt/project-files/inicio-cierre/`. axe sin fallas; sin página más ancha.
+
+## con-5 · Panel del médico (25-dic-2026)
+Plan `docs/plan-consultorio.md` §4.2 y §4.3. El perfil «Mi consulta» deja de traer las secciones del centro.
+- [x] Seis tarjetas: Por atender hoy, En consulta, Seguimientos (14 días y vencidos), Por firmar (evaluaciones, notas e
+  informes de PACS en borrador), Mi agenda (7 días, con feriados y ausencias) y Mis cifras (semana, mes y diagnósticos de 90
+  días). Cada una muestra 6 filas y el total, y falla sola con su «Reintentar».
+- [x] «Atender siguiente» pasa a consulta al primero que espera en la sala.
+- [x] Mi panel ordena y oculta estas tarjetas; lo ordenado en otro perfil se conserva.
+- [x] CSV sin nombres de pacientes; la instantánea dice «Mi consulta» y respeta el modo privado.
+- **De quién son los datos lo decide la API** (`tablero/medico.ts`): el médico sale de la sesión y no se consulta ningún
+  bloque del centro. Pedir `vista` o `mios` por la URL no cambia nada. Sin ficha de médico no se consulta nada.
+- «Mías / Todas» solo le sale al superadmin que también es médico. El superadmin sin ficha ve lo de todos.
+- El modo reunión sin clave responde 403 a quien tiene este panel, porque son cifras del centro. El enlace con clave sigue.
+- Un médico que necesite números del centro recibe otra vista en Gestionar usuario › Panel principal.
+
+## con-6 · Tarjetas otorgadas (25-dic-2026)
+Plan `docs/plan-consultorio.md` §4.1 (D6). La regla está en `packages/shared/src/dashboard-tarjetas.ts`, migración 151.
+- [x] Tres capas: permisos → tarjetas otorgadas (las del usuario o, si no tiene, las de su perfil; sin marcar nada, todas) →
+  «Mi panel», que solo ordena y oculta lo otorgado.
+- [x] Gestionar usuario › «Panel principal»: «Las de su perfil» o «Elegirlas»; la que sus permisos no dejan ver sale
+  bloqueada con el permiso que falta. Gestión de usuarios › «Paneles por perfil»: las de cada perfil. Mínimo una tarjeta.
+- [x] Lo no otorgado ni se consulta ni viaja: sin «Gráfica principal y Hoy» no salen nombres de pacientes; sin ella y sin
+  «Pulso», tampoco los indicadores; sin «Explorar», no van las cuentas. El modo reunión respeta lo mismo.
+- [x] El superadmin siempre ve todas y con «Ver como» comprueba lo que trae cada perfil. «Ver como» no da tarjetas de más.
+- [x] Quien está unido a la ficha de un médico activo cae solo en «Mi consulta» (menos administrador y superadmin).
+- Lo marcado para otro perfil no cuenta: si a un médico se le cambia la vista, hereda las del perfil nuevo.
+- Si no se puede leer lo otorgado, el panel falla con «Reintentar»: nunca lo enseña todo. Cada cambio va a la bitácora.
+
+## con-7 · Panel de Recepción (25-dic-2026)
+Plan `docs/plan-consultorio.md` §4.3. El perfil «Recepción» deja de traer las secciones del centro (pulso, e-CF, módulos).
+- [x] Cinco tarjetas, que el superadmin otorga como en con-6:
+  - **Llegadas y sala de espera**: quién espera (por orden de llegada, con los minutos) y quién falta por llegar. «Llegó»
+    marca la llegada y ofrece «Deshacer», que quita solo esa llegada. Quien pasó 30 minutos de su hora va al final.
+  - **Por cobrar antes de atender**: citas de hoy con costo y sin pagar, con el monto y el total. «Cobrar» abre la cita en
+    la Agenda; si ya tiene factura con saldo, «Ver factura» abre Ventas. No salen las que cubre completas la ARS ni las
+    facturas a crédito que vencen después de hoy.
+  - **Confirmar las citas de mañana**: WhatsApp con el mensaje escrito (lo envía la persona) y «Confirmar». Avisa si es feriado.
+  - **Riesgo de no venir**: solo con motivo (faltas anteriores, o primera vez por la web), con «Llamar» y WhatsApp.
+  - **Mis tareas**: las de hoy y las atrasadas, con «Hecha».
+- [x] Modo privado: oculta nombres, montos, teléfonos y el título de las tareas. El CSV lleva solo totales; la instantánea dice «Recepción».
+- **La API** (`tablero/recepcion.ts`) solo consulta lo otorgado y con permiso; nunca manda cédula, alergias ni notas. Sin
+  `puede_cambiar_estado` la fila se ve y el botón no.
+- El modo reunión sin clave responde 403 a quien tiene este panel, como con el del médico.
+- **Agenda:** `estado` acepta `desde` (el estado que se vio) y responde 409 si otra persona lo cambió: así no se revive una
+  cita cancelada. Marcar la llegada solo vale para las citas de hoy.
+- Cae solo en este panel el rol «asistente»; a los demás se les fija la vista en Gestionar usuario › Panel principal. Lo
+  marcado antes para Recepción con tarjetas del centro ya no cuenta: ve las cinco.

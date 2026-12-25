@@ -6,9 +6,13 @@
  */
 import type { CitasRep, FinanzasRep, Hallazgo, KpiClave, KpiRep, RangoInfo } from './reportes.js';
 import type { PermisoPedido } from './permisos.js';
+import { TARJETAS_MEDICO, type MedicoDash, type TarjetaMedico } from './dashboard-medico.js';
+import { TARJETAS_RECEPCION, type RecepcionDash, type TarjetaRecepcion } from './dashboard-recepcion.js';
+import type { PanelesPorRol, TarjetaPanel } from './dashboard-tarjetas.js';
+import { z } from 'zod';
 
 export type PerfilDash = 'general' | 'medico' | 'contabilidad' | 'recepcion' | 'enfermeria';
-export type SeccionDash = 'pulso' | 'ecf' | 'principal' | 'calor' | 'explora' | 'modulos';
+export type SeccionDash = 'pulso' | 'ecf' | 'principal' | 'calor' | 'explora' | 'modulos' | TarjetaMedico | TarjetaRecepcion;
 /** Los 10 del PHP más los módulos propios de Ecognia (Carlos, 28-nov: el panel conectado a todos los módulos). */
 export type ModuloDashId = 'pacientes' | 'medicos' | 'empresas' | 'evaluacion' | 'notas' | 'documentos' | 'items' | 'certificados' | 'pacs' | 'recetas'
   | 'ars' | 'ventas' | 'compras' | 'inventario' | 'contabilidad' | 'historia' | 'tareas';
@@ -18,15 +22,17 @@ export const PERFILES_DASH: Record<PerfilDash, PerfilDef> = {
   general: { nombre: 'Vista general', lema: 'Todo el centro de un vistazo', icono: 'layout-dashboard',
     accesos: ['agenda', 'pacientes', 'pacs', 'certificados', 'finanzas', 'reportes', 'usuarios', 'configuracion'],
     secciones: ['pulso', 'ecf', 'principal', 'calor', 'explora', 'modulos'], modulos: [] },
-  medico: { nombre: 'Mi consulta', lema: 'Tus pacientes, estudios e informes del día', icono: 'stethoscope',
-    accesos: ['agenda', 'pacientes', 'historia_clinica', 'notas_evolucion', 'pacs', 'indicaciones', 'certificados', 'evaluacion_medica'],
-    secciones: ['principal', 'modulos', 'calor', 'pulso', 'explora', 'ecf'], modulos: ['pacs', 'historia', 'notas', 'evaluacion', 'certificados', 'recetas', 'tareas', 'pacientes'] },
+  medico: { nombre: 'Mi consulta', lema: 'Solo tus pacientes, tus consultas y tus documentos', icono: 'stethoscope',
+    accesos: ['consultorio', 'agenda', 'pacientes', 'historia_clinica', 'notas_evolucion', 'pacs', 'indicaciones', 'certificados', 'evaluacion_medica'],
+    // con-5 (docs/plan-consultorio.md §4.2): solo lo suyo; nada del centro ni módulos
+    secciones: TARJETAS_MEDICO.map(([k]) => k), modulos: [] },
   contabilidad: { nombre: 'Finanzas', lema: 'Cobros, gastos y flujo de efectivo', icono: 'chart-pie',
     accesos: ['finanzas', 'contabilidad', 'gasto_express', 'facturacion', 'reportes', 'item', 'inventario', 'agenda'],
     secciones: ['pulso', 'ecf', 'principal', 'explora', 'modulos', 'calor'], modulos: ['contabilidad', 'ventas', 'ars', 'compras', 'inventario', 'items', 'empresas', 'medicos'] },
-  recepcion: { nombre: 'Recepción', lema: 'Agenda del día, llegadas y pacientes', icono: 'bell',
+  recepcion: { nombre: 'Recepción', lema: 'Llegadas, cobros y las citas de mañana', icono: 'bell',
     accesos: ['agenda', 'tareas', 'pacientes', 'certificados', 'documentos_legales', 'facturacion', 'empresas', 'gasto_express'],
-    secciones: ['principal', 'ecf', 'calor', 'pulso', 'modulos', 'explora'], modulos: ['tareas', 'pacientes', 'ars', 'ventas', 'certificados', 'documentos', 'empresas'] },
+    // con-7 (docs/plan-consultorio.md §4.3): lo de hoy y lo de mañana; nada del centro ni módulos
+    secciones: TARJETAS_RECEPCION.map(([k]) => k), modulos: [] },
   enfermeria: { nombre: 'Enfermería', lema: 'Pacientes de hoy, evaluaciones y notas', icono: 'heart-pulse',
     accesos: ['agenda', 'pacientes', 'evaluacion_medica', 'notas_evolucion', 'indicaciones', 'pacs', 'tareas', 'vademecum'],
     secciones: ['principal', 'modulos', 'calor', 'pulso', 'explora', 'ecf'], modulos: ['evaluacion', 'notas', 'historia', 'inventario', 'tareas', 'pacientes', 'pacs'] },
@@ -36,6 +42,12 @@ export const PERFILES_DASH: Record<PerfilDash, PerfilDef> = {
 export const perfilDeRol = (rol: string | null | undefined): PerfilDash =>
   (({ superadmin: 'general', admin: 'general', medico: 'medico', contabilidad: 'contabilidad', asistente: 'recepcion', enfermera: 'enfermeria' } as
     Record<string, PerfilDash>)[String(rol ?? '').trim().toLowerCase()] ?? 'general');
+/**
+ * El perfil sin vista fijada (con-6): quien está unido a la ficha de un médico activo ve «Mi consulta», porque las cuentas
+ * se crean como Personal o Solo lectura y su rol no lo dice. El superadmin y el administrador siguen con el centro.
+ */
+export const perfilAutomatico = (rol: string | null | undefined, fichaMedico: boolean): PerfilDash =>
+  fichaMedico && !['superadmin', 'admin'].includes(String(rol ?? '').trim().toLowerCase()) ? 'medico' : perfilDeRol(rol);
 export const esPerfilDash = (v: unknown): v is PerfilDash => typeof v === 'string' && v in PERFILES_DASH;
 
 /**
@@ -106,6 +118,8 @@ export interface DatosDash {
   rango: RangoInfo;
   keys: string[];
   perfil: { id: PerfilDash; propio: PerfilDash; ver_como: boolean };
+  /** Tarjetas que el superadmin le otorgó (con-6): solo estas salen, aunque sus permisos den para más. */
+  otorgadas: TarjetaPanel[];
   permisos: { agenda: boolean; finanzas: boolean; ecf: boolean; graficos: boolean; estadisticas: boolean; modulos: ModuloDashId[] };
   kpis: Partial<Record<KpiClave, KpiRep>>;
   hallazgos: Hallazgo[];
@@ -115,7 +129,11 @@ export interface DatosDash {
   /** e-CF ante la DGII (con «Ver facturas»). */
   ecf: BloqueDash<EcfDash> | null;
   alertas: AlertaDash[];
-  /** «Mi consulta»: si el usuario es médico, Hoy y las próximas citas pueden ser solo las suyas (dash-4). */
+  /** Panel del médico: sus seis tarjetas (con-5). Con este perfil los bloques del centro vienen en null. */
+  medico: MedicoDash | null;
+  /** Panel de Recepción: sus cinco tarjetas (con-7). También con los bloques del centro en null. */
+  recepcion: RecepcionDash | null;
+  /** «Mías/Todas» del panel del médico: solo para el superadmin que también es médico (con-5). */
   mios: { disponible: boolean; activo: boolean };
   /** «Mi panel» del usuario y si puede cambiarlo (permiso + lo que fijó Gestionar usuario). */
   mi_panel: MiPanelDash & { puede: boolean };
@@ -126,12 +144,14 @@ export interface DatosDash {
 }
 
 /** Gestionar usuario › «Panel principal» (dash-5): vista fijada (null = automática por el rol) y sus permisos para la vista previa. */
-export interface PanelUsuarioDash { rol: string; automatica: PerfilDash; vista: PerfilDash | null; personalizar: boolean; permisos: string[] }
+export interface PanelUsuarioDash { rol: string; automatica: PerfilDash; vista: PerfilDash | null; personalizar: boolean; permisos: string[];
+  /** Las marcadas para él (null = las de su perfil) y las de cada perfil (Paneles por rol). */
+  otorgadas: TarjetaPanel[] | null; por_rol: PanelesPorRol }
 
 /** «Mi panel» (dash-6): orden de las secciones, lo que se oculta (secciones o módulos) y los módulos fijados primero. */
 export interface MiPanelDash { orden: SeccionDash[]; ocultas: string[]; fijados: ModuloDashId[] }
 export const SECCIONES_DASH: [SeccionDash, string][] = [['pulso', 'Pulso (indicadores)'], ['ecf', 'Facturación electrónica (e-CF)'], ['principal', 'Gráfica principal y Hoy'], ['calor', 'Mapa de calor'],
-  ['explora', 'Explorar'], ['modulos', 'Tus módulos']];
+  ['explora', 'Explorar'], ['modulos', 'Tus módulos'], ...[...TARJETAS_MEDICO, ...TARJETAS_RECEPCION].map(([k, n]): [SeccionDash, string] => [k, n])];
 export function sanearMiPanel(x: unknown): MiPanelDash {
   const o = (x && typeof x === 'object' ? x : {}) as Record<string, unknown>, lista = (v: unknown) => (Array.isArray(v) ? v.filter((s) => typeof s === 'string').slice(0, 40) as string[] : []);
   const secs = SECCIONES_DASH.map(([k]) => k), orden = lista(o.orden).filter((s): s is SeccionDash => secs.includes(s as SeccionDash));
@@ -145,3 +165,18 @@ export interface EcfDash {
 }
 
 export interface MetasDash { citas_dia: number | null; inasistencia: number | null; ingreso_mes: number | null; ocupacion: number | null; informe_horas: number | null }
+
+/**
+ * Período personalizado del panel (M3, FRM-001): las dos fechas, en orden y hasta 1,100 días, como recorta la API
+ * (reportes/rango.ts). La pantalla avisa bajo el campo en vez de dejar que la API las invierta o recorte sin decir nada.
+ */
+const FECHA_ISO = /^\d{4}-\d{2}-\d{2}$/;
+export const DIAS_MAX_RANGO = 1100;
+export const rangoPersonalizadoSchema = z.object({
+  desde: z.string().regex(FECHA_ISO, 'Elige la fecha de inicio.'),
+  hasta: z.string().regex(FECHA_ISO, 'Elige la fecha de fin.'),
+}).superRefine((r, c) => {
+  const dias = (Date.parse(`${r.hasta}T12:00:00Z`) - Date.parse(`${r.desde}T12:00:00Z`)) / 86_400_000;
+  if (dias < 0) c.addIssue({ code: 'custom', path: ['hasta'], message: '«Hasta» no puede ser antes de «Desde».' });
+  else if (dias > DIAS_MAX_RANGO) c.addIssue({ code: 'custom', path: ['hasta'], message: 'El período puede tener hasta 1,100 días: acorta las fechas.' });
+});

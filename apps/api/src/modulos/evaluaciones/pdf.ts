@@ -2,10 +2,11 @@ import { fin13Activo } from '../clinico/ordenes';
 import { exigirEntregaPublica, puedeEntregar, sinPermisoEntrega } from '../clinico/barrera';
 import { APTITUD_EVAL, limpiarAptitudDet, type PdfCtxEval, type ValidarEval } from '@ecovita/shared';
 import { sel, uno } from '@/lib/pg';
-import { permitir } from '@/lib/limites';
+import { mascaraDoc, mascaraNombre } from '@/lib/validacion';
 import { cfgBool, cfgNum, cfgTexto } from '../acceso/config';
 import { comoDataUri } from '../docmed/archivo';
 import { centroVal } from '../certificados/validar';
+import { disenoDoc } from '../docmed/diseno';
 import type { Peticion } from '../acceso/registro';
 import { err, log, s, type Quien } from './comun';
 
@@ -20,7 +21,7 @@ const n = (k: string, d: number) => cfgNum(k, d, 5, 120);
 /** ?id= (guardada) y/o ?medico= (el elegido en pantalla, para la vista previa). q = null: el portal de la empresa (solo cuenta la retención por cobro). */
 export async function pdfCtx(q: Quien | null, id: number, medicoId: number): Promise<PdfCtxEval> {
   void q;
-  const e = id > 0 ? await uno<Fila>(`SELECT id::int, medico_firma_id::int AS mf, qr_token, estado, orden_id::int AS orden,
+  const e = id > 0 ? await uno<Fila>(`SELECT id::int, medico_firma_id::int AS mf, qr_token, estado, orden_id::int AS orden, diseno_id::int AS dis,
       to_char(coalesce(creado_en, now()) AT TIME ZONE 'America/Santo_Domingo', 'YYYY-MM-DD HH24:MI') AS creado FROM clinico.evaluaciones WHERE id = :id AND deleted_at IS NULL`, { id }) : undefined;
   if (id > 0 && !e) throw err('Evaluación no encontrada.', 404, 'no_encontrado');
   const mid = medicoId || Number(e?.mf) || 0;
@@ -58,6 +59,7 @@ export async function pdfCtx(q: Quien | null, id: number, medicoId: number): Pro
     archivos, creado: s(e?.creado) || new Date(Date.now() - 4 * 3600_000).toISOString().slice(0, 16).replace('T', ' '),
     qr: e?.estado === 'finalizado' && s(e.qr_token) && !retenido ? s(e.qr_token) : null,
     retenido: retenido ? 'Vista previa: la entrega está retenida hasta que se pague la factura.' : null,
+    diseno: await disenoDoc('evaluacion', e?.dis, e?.estado === 'finalizado'),
   };
 }
 
@@ -70,13 +72,10 @@ export async function pdfLog(q: Quien, i: Fila, p: Peticion) {
 }
 
 /* ── validación pública del QR ── */
-const ocultar = (x: string) => x.trim().split(/\s+/).map((w) => ([...w].length <= 2 ? w : [...w].slice(0, 2).join('') + '•'.repeat([...w].length - 2))).join(' ');
-const parcial = (d: string) => { const t = d.trim(); return !t ? '' : t.length <= 6 ? '•'.repeat(t.length) : `${t.slice(0, 3)}${'•'.repeat(t.length - 6)}${t.slice(-3)}`; };
 const dmy = (f: string) => f.split('-').reverse().join('/');
 
-export async function validarEval(token: string, ip: string): Promise<ValidarEval> {
-  // 20 intentos cada 10 minutos por IP, compartido entre procesos (seguridad.limites, auditoría H-10)
-  if (!(await permitir(`eval:${ip}`, 20, 600))) throw err('Demasiados intentos de validación desde su conexión. Espere unos minutos e inténtelo de nuevo.', 429, 'limite');
+/** qr-1: el límite y la bitácora los pone la ruta (lib/validacion); paciente enmascarado y solo la aptitud, sin restricciones. */
+export async function validarEval(token: string): Promise<ValidarEval> {
   if (!/^[a-f0-9]{32}$/.test(token)) throw err('El código de verificación no es válido.', 400, 'token');
   const r = await uno<Fila>(`SELECT e.codigo, e.estado, e.orden_id::int AS orden, e.aptitud, e.aptitud_det, coalesce(e.aptitud_restricciones, '') AS libre, coalesce(e.lab_puesto, '') AS puesto,
       coalesce(nullif(e.lab_empresa_nombre, ''), emp.nombre_comercial, emp.nombre) AS empresa, to_char(e.firmado_en AT TIME ZONE 'America/Santo_Domingo', 'YYYY-MM-DD') AS firmado,
@@ -91,11 +90,11 @@ export async function validarEval(token: string, ip: string): Promise<ValidarEva
   const estado: ValidarEval['estado'] = r.estado === 'anulado' ? 'anulada' : r.estado !== 'finalizado' ? 'sin_firmar' : dr !== null && dr < 0 ? 'vencida' : 'vigente';
   // H16: el QR de la evaluación vigente se retiene como el de PACS y Certificados mientras la entrega lo esté (envíos frenados = nunca salió)
   if (estado === 'vigente') await exigirEntregaPublica(Number(r.orden) || null, false);
-  const vale = estado === 'vigente', det = limpiarAptitudDet(r.aptitud_det), apt = APTITUD_EVAL.find(([k]) => k === r.aptitud);
+  const vale = estado === 'vigente', det = limpiarAptitudDet(r.aptitud === 'apto' ? null : r.aptitud_det), apt = APTITUD_EVAL.find(([k]) => k === r.aptitud);
   const c = await centroVal();
   return {
     estado, codigo: s(r.codigo), fecha: r.firmado ? dmy(s(r.firmado)) : '', vence: r.fv ? dmy(s(r.fv)) : null, dias_restantes: vale ? dr : null,
-    paciente: { nombre: ocultar(`${s(r.pn)} ${s(r.pa)}`), doc_label: r.pc ? 'Cédula (parcial)' : r.pp ? 'Pasaporte (parcial)' : 'Documento', doc: parcial(s(r.pc) || s(r.pp)) },
+    paciente: { nombre: mascaraNombre(`${s(r.pn)} ${s(r.pa)}`), doc_label: r.pc ? 'Cédula' : r.pp ? 'Pasaporte' : 'Documento', doc: mascaraDoc(s(r.pc) || s(r.pp)) },
     empresa: vale ? s(r.empresa) || null : null, puesto: vale ? s(r.puesto) || null : null,
     medico: { nombre: r.mn ? `${r.ms === 'F' ? 'Dra.' : 'Dr.'} ${s(r.mn)}` : '—', especialidad: s(r.mesp) || '—', exequatur: s(r.mexe) || '—' },
     aptitud: vale && apt ? { valor: apt[0], texto: apt[1], tipo: det.tipo, revision: det.revision ? dmy(det.revision) : null } : null,

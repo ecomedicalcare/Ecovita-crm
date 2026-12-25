@@ -1,3 +1,4 @@
+import { Insignia } from '@/components/ecognia/Insignias';
 import { cn } from '@/lib/utils';
 import type { CategoriaTarea, Tarea } from '@ecovita/shared';
 import { NOMBRES_CATEGORIA } from '@ecovita/shared';
@@ -14,9 +15,9 @@ const corta = (h: string) => h12(h).replace(' a. m.', 'a').replace(' p. m.', 'p'
 export function ChipTarea({ t, ta, conFecha }: { t: Tarea; ta: TareasAgenda; conFecha?: boolean }) {
   const tip = [t.titulo, t.hora && h12(t.hora), t.paciente && `Paciente: ${t.paciente}`, t.asignado_nombre && `Asignada a ${t.asignado_nombre}`, t.completada && 'Completada'].filter(Boolean).join(' · ');
   return (
-    <div role="button" tabIndex={0} className={cn('ag-tchip chip-tarea flex min-w-0 cursor-pointer items-center gap-1 rounded-lg py-0.5 pr-1.5 pl-1 text-chip text-foreground focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-primary', `p-${t.prioridad}`, t.completada && 'is-hecha border-solid! opacity-62')} title={tip} data-tarea={t.id}
+    <div role="button" tabIndex={0} className={cn('ag-tchip chip-tarea flex min-w-0 cursor-pointer items-center gap-1 rounded-md py-0.5 pr-1.5 pl-1 text-chip text-foreground focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-primary', `p-${t.prioridad}`, t.completada && 'is-hecha border-solid! opacity-62')} title={tip} data-tarea={t.id}
       onClick={ta.abrir} onKeyDown={(e) => { if (e.key === 'Enter') ta.abrir(); else if (e.key === ' ') { e.preventDefault(); ta.completar(t); } }}>
-      <button type="button" className="casilla-tarea inline-grid size-4 flex-none cursor-pointer place-items-center rounded-full bg-card p-0 text-white active:scale-82 disabled:cursor-not-allowed disabled:opacity-50" role="checkbox" aria-checked={t.completada} aria-label={`${t.completada ? 'Reabrir' : 'Completar'}: ${t.titulo}`}
+      <button type="button" className="casilla-tarea inline-grid size-4 flex-none cursor-pointer place-items-center rounded-full bg-card p-0 text-white active:scale-82 disabled:cursor-not-allowed disabled:opacity-50" role="checkbox" aria-checked={t.completada} aria-label={`${t.completada ? 'Reabrir' : 'Marcar hecha'}: ${t.titulo}`}
         disabled={!t.puede_completar} onClick={(e) => { e.stopPropagation(); ta.completar(t); }}>
         <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 8.4 6.8 11 12 5.4" /></svg>
       </button>
@@ -45,7 +46,7 @@ export function TareasPeriodo({ ta }: { ta: TareasAgenda }) {
   const pend = ta.todas.filter((t) => !t.completada).length;
   return (
     <details className="ag-tper mb-3 rounded-2xl border border-border bg-card px-3 py-2.25 print:hidden" open>
-      <summary className="flex cursor-pointer list-none items-center gap-2 text-sm font-extrabold text-foreground [&::-webkit-details-marker]:hidden [&_.crm-ico]:text-muted-foreground"><Icono n="list-checks" /> Tareas del período <span className="ck-tag ck-tag--info">{pend} pendiente{pend === 1 ? '' : 's'}</span></summary>
+      <summary className="flex cursor-pointer list-none items-center gap-2 text-sm font-extrabold text-foreground [&::-webkit-details-marker]:hidden [&_.crm-ico]:text-muted-foreground"><Icono n="list-checks" /> Tareas del período <Insignia tono="info">{pend} pendiente{pend === 1 ? '' : 's'}</Insignia></summary>
       <div className="mt-2 grid grid-cols-meses gap-1.5">{ta.todas.slice(0, 40).map((t) => <ChipTarea key={t.id} t={t} ta={ta} conFecha />)}</div>
     </details>
   );

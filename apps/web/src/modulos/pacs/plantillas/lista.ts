@@ -1,6 +1,7 @@
 import { useMemo } from 'react';
 import type { CategoriaPacs, DatosPlantillasPacs, PlantillaAdminPacs } from '@ecovita/shared';
 import { catDe, type Filtros } from './usePlantillas';
+import { hace } from '@/kit/formato';
 import { sinTildes } from './util';
 
 /**
@@ -31,3 +32,9 @@ export function useLista(d: DatosPlantillasPacs | undefined, f: Filtros, tiposCa
     return { lista, clas: { todas: sinClas.length, normal, patologica: sinClas.length - normal }, nCat, baseCat: baseCat.length, tipos };
   }, [d, f.modalidad, f.q, f.cat, f.clas, f.estado, f.tipo, tiposCat]);
 }
+
+/** inf-3b: cuánto se usa (informes que la aplicaron). */
+export const textoUso = (p: PlantillaAdminPacs) => !p.usos ? 'Sin usar todavía'
+  : `Usada en ${p.usos} ${p.usos === 1 ? 'informe' : 'informes'} (${p.firmados} ${p.firmados === 1 ? 'firmado' : 'firmados'})${p.ultimoUso ? `, la última ${hace(p.ultimoUso)}` : ''}`;
+/** Corto, para la tarjeta y la tabla: «12 usos · variante ligada». */
+export const usoCorto = (p: PlantillaAdminPacs) => [p.usos ? `${p.usos} ${p.usos === 1 ? 'uso' : 'usos'}` : 'Sin usar', p.pareja && 'variante ligada'].filter(Boolean).join(' · ');

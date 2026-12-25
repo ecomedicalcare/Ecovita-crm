@@ -1,4 +1,5 @@
 import { conAuth } from '@/lib/auth/guard';
+import { estadoDiseno, ponerDiseno } from '@/modulos/certificados/diseno';
 import { HttpError, json } from '@/lib/http';
 import { peticionDe } from '@/modulos/acceso/peticion';
 import { archivoCrm } from '@/modulos/docmed/archivo';
@@ -44,6 +45,7 @@ export const GET = conAuth<P>('puede_ver_certificados', async (req, ctx, { accio
     estadisticas: () => estadisticas(s.get('desde') ?? '', s.get('hasta') ?? ''),
     plantillas: async () => ({ rows: await plantillas(), idiomas: await listarIdiomas(true) }),
     correo_plantilla: async () => ({ plantilla: await apostilla.plantillaCorreo() }),
+    diseno: () => estadoDiseno(q, s.get('idioma') ?? 'es'),
   };
   if (!r[accion]) throw new HttpError(404, 'Acción no reconocida.', 'accion');
   return json(await r[accion](), SIN_CACHE);
@@ -64,7 +66,7 @@ export const POST = conAuth<P>('puede_ver_certificados', async (req, ctx, { acci
     plantilla: () => guardarPlantilla(q, i, p), traducir: () => traducir(q, i), firma_sello: () => firmaSelloPdf(q, i, p),
     idioma_crear: () => crearIdioma(q, i, p), idioma_guardar: () => guardarIdioma(q, i, p), idioma_borrar: () => borrarIdioma(q, i, p),
     correo_plantilla: () => apostilla.guardarPlantillaCorreo(q, i, p), quitar_apostilla: () => apostilla.quitar(q, Number(i.cert_id) || 0, p),
-    enviar_apostilla: () => apostilla.enviar(q, i, p, new URL(req.url).origin),
+    enviar_apostilla: () => apostilla.enviar(q, i, p, new URL(req.url).origin), diseno: () => ponerDiseno(q, i, p),
     zip_log: async () => { await log(q, 'descarga_masiva_zip', `ZIP con ${Number(i.n) || 0} certificado(s)`, p); return { ok: true }; },
   };
   if (!w[accion]) throw new HttpError(404, 'Acción no reconocida.', 'accion');

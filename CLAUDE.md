@@ -9,6 +9,9 @@
 - **Ahorro de tokens (Carlos, 28-nov-2026): sigue `docs/traspaso.md` §4.3.** Un chat nuevo por ronda, PR con fusión
   automática, pocas capturas y decisiones agrupadas.
 - **Planes por tema:** `docs/planes.md`. Cada línea es una regla vigente; lee el plan del tema antes de trabajar en él.
+- **Interfaz por módulo (Carlos, 9-dic-2026):** `docs/plan-ui-por-modulo.md` manda en el orden de todo lo visual (línea
+  gráfica, Tailwind, rendimiento, homogeneidad, textos). Primero la base común (ui-1 … ui-6); luego cada módulo pasa por
+  las fases M0 a M7. Solo Tailwind + piezas Ecognia (Radix por dentro, nada a mano); gráficas con Chart.js.
 - Responde en español. Este repo (Ecovita-crm) es **Ecognia**, el CRM de la clínica en React + Next.js.
 - **Ecognia no se relaciona con el CRM PHP (Carlos, 7-dic-2026):** el PHP (`ecomedicalcare/carcopilator`) está congelado y
   no es referencia de nada: ni de funciones, ni de diseño, ni de impresos. No se lee, no se compara y no se porta. **Lo
@@ -55,6 +58,10 @@
 - **Nada depende del CRM viejo (Carlos, 29-nov-2026):** los archivos van a la carpeta propia de Ecognia
   (`docs/plan-desvincular-crm.md`). Imágenes con `urlArchivo()` (`apps/web/src/lib/archivos.ts`) y, en la API,
   `lib/imagenes.ts`. `lib/crm-pendiente.ts` solo se vacía: no se agregan enlaces al CRM viejo; lo que falte se construye aquí.
+- **Ecognia limpio (Carlos, 9-dic-2026):** del CRM viejo solo se conserva la ficha de cada
+  paciente, «para no tener que agregarlos nuevamente». No quedan citas, historia, imágenes ni reportes, ni ninguna
+  conexión con él (ni copia, ni imágenes, ni `procesar-cita.php`). Plan `docs/plan-ecognia-limpio.md` (rondas lim-*). El
+  vaciado de producción solo corre con la confirmación escrita de Carlos y después de su respaldo.
 
 ## Diseño (reglas de Carlos)
 - **Identidad Ecognia (Carlos, 8-dic-2026):** `docs/marca-ecognia.md` es la guía de marca y es obligatoria. Toda pantalla
@@ -65,6 +72,10 @@
   reglas R1–R10 del plan §6: tokens solo en `apps/web/src/estilos/tokens.css`, primitivas en `components/ui` y
   `components/ecognia`, sin valores arbitrarios, cero CSS nuevo en `modulos/` y el contador de CSS viejo solo baja
   (`npm run css-tope` y `npm run lint-css` en el CI). Lo viejo sigue las reglas de abajo hasta migrarse.
+- **Tailwind al pasar por un módulo (Carlos, 19-dic-2026):** toda ronda que toque las pantallas de un módulo pasa a
+  Tailwind el CSS viejo de esas pantallas (borra sus clases de la hoja, quita `style={{}}` y colores fijos) y
+  `npm run css-tope` tiene que bajar; solo se exime con el permiso escrito de Carlos para esa ronda. El resto lo hacen
+  las rondas `twm-*` de `docs/plan-tailwind-modulos.md`, con su ajuste de diseño y los agentes de estilo de su §5.
 - **Anti-slop (Carlos, 5-dic-2026):** toda pieza o pantalla que se migra a Tailwind + shadcn pasa el criterio
   `ecovita-antislop@ecovita-skills` (`antislop-ui` al construir y `unslop-ui --surface` como pase final), con las reglas
   R11–R14 de `docs/plan-css-propio.md` §6b y las excepciones de `.unslop-ui/taste.md`. Es filtro, no dirección: manda el kit.
@@ -104,6 +115,22 @@
   - Todo se adapta a Personalizar (paleta, vidrio, densidad, contenedor, claro y oscuro). El acento va con
     `var(--ck-acc)` o `usePaleta()`, nunca con un color fijo de módulo; solo se fijan los colores semánticos.
   - Los contenedores van con `ck-card` o `.ck-vidrio` (§1f).
+- **Espaciado y tarjetas (Carlos, 10-dic-2026):** `docs/reglas-espaciado.md` es obligatorio en toda pantalla nueva,
+  migrada o retocada: escala 8/16/24, 8 px dentro de un grupo y 24 entre grupos, un solo margen, relleno igual en los 4
+  lados, botones táctiles de 48 px con 8 entre ellos, rejilla de 8 pt, radio exterior = interior + relleno y una sola
+  acción principal. **Antes de cerrar cada ronda de interfaz corre el agente `guardian-espaciado`** y ponlo en el encargo
+  de cada subagente que toque pantallas.
+- **Funcionalidad (Carlos, 14-dic-2026):** antes de cerrar cada módulo corre `probador-botones` (clic en todo) y
+  `escritor-pruebas-modulo` (sus pruebas); las fallas se arreglan con `reparador-funciones` (prueba que falla primero) vía
+  `/corregir`, y `auditor-contratos` revisa web ↔ API ↔ shared. Plan: `docs/plan-auditores-crm-moderno.md` (Fase 8).
+- **Sistema Ecognia (Carlos, 11-dic-2026):** `docs/sistema-ecognia.md` junta todas las reglas (diseño, componentes,
+  CRM, API, arquitectura, datos, seguridad y rendimiento) con un código por regla y los principios en orden (P0
+  seguridad del paciente → P1 claridad → P2 eficiencia → P3 consistencia → P4 belleza). El agente
+  `perfeccionador-ecognia` se corre en modo «construir» al empezar cada ronda y en modo «revisar» antes de cerrarla.
+- **Skills de diseño de CRM (Carlos, 14-dic-2026):** al construir o revisar pantallas usa las skills `crm-design-tokens`,
+  `crm-data-density`, `crm-forms-ux`, `crm-data-viz` y `crm-a11y-states` (`.claude/skills/`); resumen estas reglas por
+  tema y, si chocan, mandan estas reglas. Agentes: `auditor-ui-skills-crm` (revisión) y `refactor-componentes` (dividir
+  componentes sin cambiar cómo se ven). Skills externas en `.claude/skills/FUENTES-EXTERNAS.md`.
 - **Gráficas 2D con su vista 3D (Carlos, 28-nov-2026):** toda gráfica de barras o mapa de calor del CRM lleva `Alternar`
   **2D · 3D** y la **burbuja de estado** como mini ventana emergente (el pico marcado; se abre al tocar, pasar o con
   teclado; una sola a la vez). Líneas y donas siguen en 2D. Piezas del kit `kit/graficas/` y `docs/flujo-migracion.md` §1i.

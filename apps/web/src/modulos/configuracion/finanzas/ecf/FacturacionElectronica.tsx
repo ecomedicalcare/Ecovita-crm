@@ -59,7 +59,7 @@ export function FacturacionElectronica() {
             <div className="ck-field"><span className="ck-lbl">Ambiente</span><Alternar etiqueta="Ambiente" valor={s.b<string>('ecf_ambiente')} onCambiar={(v) => s.poner('ecf_ambiente', v)}
               opciones={AMBIENTES_ECF.map(([v, l]) => ({ valor: v, etiqueta: l.split(' ')[0]! }))} /></div>
           </div>
-          <p className="ck-hint">{directo ? 'El CRM firma cada e-CF con tu certificado y lo envía a la DGII. Sin pago mensual.' : 'Un proveedor certificado recibe la factura en JSON, la firma y la envía. Suele cobrar mensual o por factura.'} Empieza en <b>Pruebas</b>, sigue con <b>Certificación</b> y al final <b>Producción</b>.</p>
+          <p className="ck-hint">{directo ? 'Cada e-CF se firma con tu certificado y se envía a la DGII. Sin pago mensual.' : 'Un proveedor certificado recibe la factura en JSON, la firma y la envía. Suele cobrar mensual o por factura.'} Empieza en <b>Pruebas</b>, sigue con <b>Certificación</b> y al final <b>Producción</b>.</p>
           {directo && <details className="ecf-avanzado"><summary>Direcciones de la DGII (avanzado)</summary><div className="cfg-hub-grid">
             {([['ecf_url_base', 'Servicios e-CF'], ['ecf_url_fc', 'Factura de consumo (RFCE)'], ['ecf_url_estatus', 'Estado de los servicios']] as const).map(([k, l]) => (
               <label key={k} className="ck-field"><span className="ck-lbl">{l}</span><input className="ck-input" value={s.b<string>(k)} onChange={(x) => s.poner(k, x.target.value.trim())} /></label>))}</div></details>}

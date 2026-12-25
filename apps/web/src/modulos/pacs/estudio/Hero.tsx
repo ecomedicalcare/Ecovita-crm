@@ -4,12 +4,16 @@ import { BotonEnlace, Boton, BotonIcono, Icono, abrirMenu } from '@/kit';
 import * as api from '../api';
 import { cancelarEstudio, eliminarEstudios, reabrirEstudio } from '../acciones';
 import { TagEstado, cedula, nombrePac, sigla } from '../comun/piezas';
+import { Insignia } from '@/components/ecognia/Insignias';
+import { CabeceraEstudio } from '../comun/Bloques';
+import { ENLACE } from '../comun/clases';
+import { cn } from '@/lib/utils';
 import * as pdf from '../pdf';
 import { abrirEnvio } from '../envio/host';
 
 /**
- * Encabezado del estudio (px-hero): modalidad, número, tipo, paciente (abre su Historia de imágenes), etiquetas
- * (estado, urgente, informe y su vigencia) y acciones, entre ellas «Enviar al paciente».
+ * Encabezado del estudio (decisión 4 de Carlos): modalidad en gris, número, tipo, paciente (abre su Historia de
+ * imágenes), etiquetas (estado, urgente e informe con su vigencia) y acciones con una sola principal.
  */
 export function Hero({ e, op, historia, cambio }: { e: EstudioPacs; op: OpcionesPacs; historia: () => void; cambio: () => void }) {
   const ir = useNavigate(), m = MODALIDAD_PACS[e.modalidad] ?? MODALIDAD_PACS.OTR, p = op.perm, inf = e.informe, fin = inf?.estado === 'final';
@@ -18,6 +22,8 @@ export function Hero({ e, op, historia, cambio }: { e: EstudioPacs; op: Opciones
   const mas = (b: HTMLElement) => abrirMenu(b, [
     { ico: 'history', txt: 'Historia de imágenes del paciente', fn: historia },
     p.crear && { ico: 'file-plus-2', txt: 'Nuevo estudio para este paciente', href: api.rutas.nuevo(e.paciente_id) },
+    // qr-2a (V5): el ticket de acceso al portal, con el número del estudio en código de barras
+    !cancelado && { ico: 'qr-code', txt: 'Ticket de acceso al portal', fn: () => void import('../../docmed/pdf/recibo').then((m) => m.abrirTicket('pacs', e.id)) },
     !!inf && '-',
     !!inf && { ico: 'file-text', txt: 'Ver PDF', fn: () => pdf.verPdf(e.id) },
     !!inf && { ico: 'printer', txt: 'Imprimir', fn: () => pdf.verPdf(e.id, true) },
@@ -27,33 +33,27 @@ export function Hero({ e, op, historia, cambio }: { e: EstudioPacs; op: Opciones
     p.eliminar && activo && { ico: 'ban', txt: 'Cancelar estudio', fn: () => void cancelarEstudio(e).then((ok) => ok && cambio()) },
     p.eliminar && { ico: 'trash-2', txt: 'Eliminar (papelera)', danger: true, fn: () => void eliminarEstudios([e.id], `${e.numero} · ${nombrePac(e.paciente)}`).then((ok) => ok && ir(api.rutas.lista)) },
   ]);
+  const vig = inf && (fin
+    ? <Insignia tono={dias !== null && dias < 0 ? 'peligro' : dias !== null && dias <= 30 ? 'aviso' : 'ok'} icono="file-check-2">
+      {dias === null ? 'Informe firmado' : dias < 0 ? 'Informe vencido' : `Firmado · vigente ${dias} días`}{inf.version > 1 ? ` · v${inf.version}` : ''}</Insignia>
+    : <Insignia tono="aviso" icono={inf.estado === 'corregido' ? 'pencil' : 'file-pen-line'}>{inf.estado === 'corregido' ? 'Informe en corrección' : 'Informe en borrador'}</Insignia>);
   return (
-    <section className="ck-card px-hero" style={{ ['--k' as string]: m.color }}>
-      <span className="px-hero__tile"><Icono n={m.ico} /><b>{sigla(e.modalidad)}</b></span>
-      <div className="px-hero__t">
-        <span className="ck-code">{e.numero}</span>
-        <h1 className="px-hero__name">{e.tipo}</h1>
-        <div className="px-hero__pac"><Icono n="user-round" />
-          <button type="button" className="px-hero__pacbtn" onClick={historia} title="Ver la historia de imágenes del paciente"><b>{nombrePac(e.paciente)}</b><Icono n="history" /></button>
-          <span>{cedula(e.paciente.cedula) || e.paciente.pasaporte || 'Sin documento'}</span>
-          <span>{e.paciente.edad != null ? `${e.paciente.edad} años` : 'Edad —'} · {e.paciente.sexo === 'F' ? 'Femenino' : e.paciente.sexo === 'M' ? 'Masculino' : '—'}</span></div>
-        <div className="px-hero__chips">
-          <TagEstado e={e.estado} />
-          {e.urgente && <span className="ck-tag ck-tag--danger"><Icono n="siren" /> Urgente</span>}
-          {inf && (fin ? <span className="ck-tag ck-tag--ok"><Icono n="file-check-2" /> Informe firmado{inf.version > 1 ? ` · v${inf.version}` : ''}</span>
-            : inf.estado === 'corregido' ? <span className="ck-tag ck-tag--warn"><Icono n="pencil" /> Informe en corrección</span>
-            : <span className="ck-tag ck-tag--warn"><Icono n="file-pen-line" /> Informe en borrador</span>)}
-          {dias !== null && <span className={`ck-tag ck-tag--${dias < 0 ? 'danger' : dias <= 30 ? 'warn' : 'info'}`}><Icono n="alarm-clock" /> {dias < 0 ? 'Informe vencido' : `Vigente ${dias} días`}</span>}
-        </div>
-      </div>
-      <div className="px-hero__acts">
-        {p.informar && (activo || (inf && e.estado === 'entregado')) && <BotonEnlace variante="primary" icono={inf ? (fin ? 'file-text' : 'pencil') : 'signature'}
-          href={api.rutas.informe(e.id)}>{inf ? (fin ? 'Ver informe' : 'Continuar informe') : 'Crear informe'}</BotonEnlace>}
+    <CabeceraEstudio icono={m.ico} sigla={sigla(e.modalidad)} numero={e.numero} titulo={e.tipo}
+      datos={<>
+        <button type="button" className={cn(ENLACE, 'font-semibold text-foreground [&>svg]:size-4 [&>svg]:text-muted-foreground')} onClick={historia} title="Ver la historia de imágenes del paciente">
+          <Icono n="user-round" />{nombrePac(e.paciente)}<Icono n="history" /></button>
+        <span>{cedula(e.paciente.cedula) || e.paciente.pasaporte || 'Sin documento'}</span>
+        <span>{e.paciente.edad != null ? `${e.paciente.edad} años` : 'Edad —'} · {e.paciente.sexo === 'F' ? 'Femenino' : e.paciente.sexo === 'M' ? 'Masculino' : '—'}</span>
+      </>}
+      etiquetas={<><TagEstado e={e.estado} />{e.urgente && <Insignia tono="peligro" icono="siren">Urgente</Insignia>}{e.critico && !e.critico.avisado && <Insignia tono="peligro" icono="triangle-alert">Crítico sin avisar</Insignia>}{vig}</>}
+      acciones={<>
+        {p.editar && cancelado
+          ? <Boton variante="primary" icono="lock-open" onClick={() => void reabrirEstudio(e.id).then((ok) => ok && cambio())}>Reabrir estudio</Boton>
+          : p.informar && (activo || (inf && e.estado === 'entregado')) && <BotonEnlace variante="primary" icono={inf ? (fin ? 'file-text' : 'pencil') : 'signature'}
+            href={api.rutas.informe(e.id)}>{inf ? (fin ? 'Ver informe' : 'Continuar informe') : 'Crear informe'}</BotonEnlace>}
         {inf && <Boton variante="ghost" icono="file-text" onClick={() => pdf.verPdf(e.id)}>PDF</Boton>}
         {fin && p.informar && <Boton variante="ghost" icono="send" onClick={() => abrirEnvio(e.id, cambio)}>Enviar</Boton>}
-        {p.editar && cancelado && <Boton variante="primary" icono="lock-open" onClick={() => void reabrirEstudio(e.id).then((ok) => ok && cambio())}>Reabrir estudio</Boton>}
         <BotonIcono icono="ellipsis-vertical" etiqueta="Más acciones" onClick={(ev) => mas(ev.currentTarget)} />
-      </div>
-    </section>
+      </>} />
   );
 }

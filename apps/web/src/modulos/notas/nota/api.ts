@@ -1,4 +1,4 @@
-import type { ContextoNota, EpisodioNotas, GuardarNota, OrigenNota } from '@ecovita/shared';
+import type { ContextoNota, EpisodioNotas, GuardarNota, MedicoFirmante, OrigenNota, RespGuardarNota } from '@ecovita/shared';
 import { api } from '@/lib/api';
 import { refrescar } from '../api';
 
@@ -6,10 +6,12 @@ import { refrescar } from '../api';
 const B = '/api/notas/';
 export const claveContexto = (id: number, origen: OrigenNota, origenId: number) => `${B}nota?${id ? `id=${id}` : `origen=${origen}&origen_id=${origenId}`}`;
 export const contexto = (k: string) => api<ContextoNota>(k, { cache: 'no-store' });
+export const claveMedico = (id: number) => `${B}medico?id=${id}`;
+export const medico = (k: string) => api<MedicoFirmante>(k, { cache: 'no-store' });
 export const claveEpisodio = (origen: OrigenNota, id: number) => `${B}episodio?origen=${origen}&id=${id}`;
 export const episodio = (k: string) => api<EpisodioNotas>(k, { cache: 'no-store' });
 const post = async <T,>(accion: string, c: unknown) => { const r = await api<T>(`${B}${accion}`, { method: 'POST', body: JSON.stringify(c) }); refrescar(); return r; };
-export const guardar = (g: GuardarNota) => post<{ id: number; codigo: string; guardado: string; msg: string }>('guardar', g);
+export const guardar = (g: GuardarNota) => post<RespGuardarNota>('guardar', g);
 export const firmar = (id: number) => post<{ ok: true; msg: string }>('firmar', { id });
 export const adenda = (id: number, texto: string, motivo: string) => post<{ ok: true; msg: string }>('adenda', { id, texto, motivo });
 

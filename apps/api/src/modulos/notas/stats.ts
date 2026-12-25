@@ -1,5 +1,6 @@
 import { DIAS_BORRADOR_VIEJO, type PeriodoNotas, type StatsNotas } from '@ecovita/shared';
 import { sel, uno } from '@/lib/pg';
+import { HOY } from './comun';
 
 /**
  * Indicadores y gráficas (neStats del CRM): estados, hoy/ayer/mes/mes anterior, con estudios, minigráfica de 14 días,
@@ -7,7 +8,6 @@ import { sel, uno } from '@/lib/pg';
  * de Santo Domingo (el CRM usaba la hora del servidor).
  */
 const MESES = ['ene', 'feb', 'mar', 'abr', 'may', 'jun', 'jul', 'ago', 'sep', 'oct', 'nov', 'dic'];
-const HOY = `(now() AT TIME ZONE 'America/Santo_Domingo')::date`;
 const N = `FROM clinico.notas_evolucion n WHERE n.deleted_at IS NULL`;
 
 export async function statsNotas(periodo0: string): Promise<StatsNotas> {
@@ -38,7 +38,7 @@ export async function statsNotas(periodo0: string): Promise<StatsNotas> {
     ${N} AND n.estado <> 'anulado' AND n.fecha_nota >= (${ini})::date`);
   const med = await sel<{ nombre: string; c: number }>(`SELECT trim(mf.nombre || ' ' || coalesce(mf.apellido, '')) AS nombre, count(*)::int AS c
     FROM clinico.notas_evolucion n JOIN clinico.medicos mf ON mf.id = n.medico_firma_id
-    WHERE n.deleted_at IS NULL AND n.estado <> 'anulado' AND n.fecha_nota >= (${ini})::date GROUP BY mf.id, 1 ORDER BY c DESC LIMIT 7`);
+    WHERE n.deleted_at IS NULL AND n.estado = 'finalizado' AND n.fecha_nota >= (${ini})::date GROUP BY mf.id, 1 ORDER BY c DESC LIMIT 7`);
   return {
     periodo, total: estados.borrador + estados.finalizado + estados.anulado, estados,
     kpi: { hoy: k?.hoy ?? 0, ayer: k?.ayer ?? 0, mes: k?.mes ?? 0, mes_ant: k?.mes_ant ?? 0, pacientes: k?.pacientes ?? 0, con_adj: adj?.c ?? 0, viejos: viejos?.c ?? 0 },

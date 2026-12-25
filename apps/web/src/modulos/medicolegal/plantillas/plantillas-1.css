@@ -109,5 +109,5 @@
 .dlpl-acts { display: flex; gap: .75rem; align-items: center; flex-wrap: wrap; margin-top: .75rem; }
 .dlpl .tplg-chip-add { display: flex; gap: .5rem; flex-wrap: wrap; } .dlpl .tplg-chip-add .ck-input { flex: 1 1 220px; }
 @media (max-width: 640px) { .dlpl-meta { grid-template-columns: 1fr; } }
-.dlpl-lista { margin-top: 1rem; } .dlpl-lista .tpl-cards { padding: .2rem .9rem 1rem; }
+.dlpl-lista .tpl-cards { padding: .2rem .9rem 1rem; }
 .dlpl .tpl-editor-wrap { margin-bottom: 1rem; overflow: visible; }

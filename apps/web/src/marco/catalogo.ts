@@ -16,12 +16,6 @@ export const MODULOS_MENU = MODULOS_MENU_ECOGNIA.filter((m) => !m.oculto);
 export const SECCIONES = SECCIONES_MENU_ECOGNIA;
 export const moduloPorClave: ReadonlyMap<string, ModuloCrm> = new Map(MODULOS_MENU.map((m) => [m.k, m]));
 
-/** Pantalla del CRM PHP que abre la página puente de un módulo todavía no migrado. */
-export function pantallaCrm(m: ModuloCrm, buscar: string): string | null {
-  const v = m.crmSegun ? new URLSearchParams(buscar).get(m.crmSegun.param) : null;
-  return (v && m.crmSegun?.valores[v]) || m.crm || m.u;
-}
-
 /** Ruta de Ecovita para un módulo del CRM (crmUrl): la principal (la más corta) si el módulo tiene varias (lista, /nueva, /:id). */
 export function rutaDe(m: { k: string; u?: string | null }): string {
   const migrado = MODULOS.filter((x) => x.clave === m.k).sort((a, b) => a.ruta.split('/').length - b.ruta.split('/').length)[0];
@@ -47,7 +41,7 @@ export function esActivo(m: ModuloCrm, pathname: string): boolean {
 }
 
 /** Páginas que no están en el menú: título del encabezado y de la pestaña (si no, se vería «Dashboard»). */
-const FUERA_DEL_MENU: Record<string, string> = { migracion: 'Migración a PostgreSQL', kit: 'Kit de diseño' };
+const FUERA_DEL_MENU: Record<string, string> = { migracion: 'Copia final de pacientes', basedatos: 'Base de datos', kit: 'Kit de diseño', ponchar: 'Ponchar', 'kiosco-ponche': 'Kiosco de ponche' };
 export const tituloDeRuta = (pathname: string, modulo: ModuloCrm | null) => modulo?.l ?? FUERA_DEL_MENU[paginaDe(pathname)] ?? 'Dashboard';
 
 /** Módulo del catálogo que corresponde a la ruta (crmModuloActual). */

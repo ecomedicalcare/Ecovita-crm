@@ -5,7 +5,7 @@ import { exigir, log, puede } from '@/modulos/docmed/comun';
 import { archivoCrm } from '@/modulos/docmed/archivo';
 import { datosEnvio, enviar as enviarDoc } from '@/modulos/docmed/envio';
 import { buscarMeds, buscarPacientes, documento, documentos, expediente, idsFiltro, opciones, pacientes } from '@/modulos/docmed/leer';
-import { prellenar, recibo } from '@/modulos/docmed/recibo';
+import { prellenar } from '@/modulos/docmed/recibo';
 import { anular, editar, emitir, papelera, repetir, restaurar } from '@/modulos/docmed/escribir';
 import { enPapelera, pulso } from '@/modulos/docmed/pulso';
 import { datosPdf } from '@/modulos/docmed/pdf';
@@ -31,7 +31,6 @@ export const GET = conAuth<P>('puede_ver_indicaciones', async (req, ctx, { accio
     buscar_meds: async () => ({ rows: await buscarMeds(s.get('q') ?? '') }),
     papelera: async () => { exigir(puede(q, 'puede_ver_papelera_indicaciones') || puede(q, 'puede_restaurar_indicaciones'), 'No puedes ver la papelera.'); return { rows: await enPapelera(s.get('ambito') ?? '') }; },
     envio_datos: () => datosEnvio(Number(s.get('id')) || 0, u.origin),
-    recibo: () => recibo(q, Number(s.get('id')) || 0, u.origin, s.get('demo') === '1'),
     prellenar: () => prellenar(s),
     ids: async () => { exigir(puede(q, 'puede_imprimir_indicaciones'), 'No tienes permiso para descargar documentos.'); return idsFiltro(f); },
     pdf: async () => { exigir(puede(q, 'puede_imprimir_indicaciones'), 'No tienes permiso para imprimir documentos.'); return datosPdf(Number(s.get('id')) || 0, s.get('contar') !== '0'); },

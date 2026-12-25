@@ -25,7 +25,7 @@ export const CZ = {
 };
 
 export const KPIS = {
-  raiz: 'cz-dato grid grid-cols-3 gap-2.5 max-sm:gap-2 max-sm:[&>div]:px-2.5 [&>div]:flex [&>div]:min-w-0 [&>div]:flex-col [&>div]:gap-0.5 [&>div]:rounded-xl [&>div]:bg-foreground/4 [&>div]:px-3 [&>div]:py-2.75 [&_span]:text-xs [&_span]:font-bold [&_span]:tracking-wide [&_span]:text-muted-foreground [&_span]:uppercase [&>div>b]:overflow-hidden [&>div>b]:text-lg [&>div>b]:font-extrabold [&>div>b]:wrap-anywhere [&>div>b]:tabular-nums',
+  raiz: 'cz-dato grid grid-cols-3 gap-2.5 max-sm:gap-2 max-sm:[&>div]:px-2.5 [&>div]:flex [&>div]:min-w-0 [&>div]:flex-col [&>div]:gap-0.5 [&>div]:rounded-lg [&>div]:bg-foreground/4 [&>div]:px-3 [&>div]:py-2.75 [&_span]:text-xs [&_span]:font-bold [&_span]:tracking-wide [&_span]:text-muted-foreground [&_span]:uppercase [&>div>b]:overflow-hidden [&>div>b]:text-lg [&>div>b]:font-extrabold [&>div>b]:wrap-anywhere [&>div>b]:tabular-nums',
   total:
     'col-span-full bg-muted! [&>b]:text-2xl! [&>b]:text-foreground [&_em]:text-xs [&_em]:text-muted-foreground [&_em]:not-italic [&_small]:inline-flex [&_small]:items-center [&_small]:gap-1 [&_small]:text-xs [&_small]:font-bold',
   sube: 'text-ok',
@@ -63,7 +63,7 @@ export const SERIE = {
 
 /** Desplegables «Filtros y formato» y «Cierre automático». */
 export const MAS = {
-  raiz: 'rounded-xl border border-dashed border-border px-3 py-2.25 open:[&>:not(summary)]:animate-etiqueta',
+  raiz: 'rounded-lg border border-dashed border-border px-3 py-2.25 open:[&>:not(summary)]:animate-etiqueta',
   titulo:
     'flex cursor-pointer list-none items-center gap-2 text-sm font-bold flecha-desplegable [&::-webkit-details-marker]:hidden',
   campos: 'grid grid-cols-2 items-center gap-x-3.5 gap-y-2.5 pt-3 pb-1 max-sm:grid-cols-1',
@@ -72,7 +72,7 @@ export const MAS = {
 
 /** Elegir qué cobros salen en el recibo. */
 export const SEL = {
-  raiz: 'flex min-w-0 flex-col gap-1.5 rounded-xl border border-border bg-muted p-2.25',
+  raiz: 'flex min-w-0 flex-col gap-1.5 rounded-lg border border-border bg-muted p-2.25',
   cabeza: 'flex flex-wrap items-center justify-between gap-2 px-0.5 text-sm',
   cuenta: 'inline-flex items-center gap-1.5 text-xs text-muted-foreground [&_b]:text-foreground [&_b]:tabular-nums',
   acciones:

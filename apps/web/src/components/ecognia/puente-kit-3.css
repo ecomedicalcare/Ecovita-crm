@@ -6,7 +6,7 @@
  */
 .ck-goo {
   /* La pastilla usa el mismo degradado profundo que el botón principal, con letra clara (R7) */
-  --goo-g: linear-gradient(135deg, --theme(--color-grad-1), --theme(--color-grad-2));
+  --goo-g: var(--eco-grad-boton, linear-gradient(135deg, --theme(--color-grad-1), --theme(--color-grad-2)));
   --goo-drop: var(--ck-acc);
   --crm-sh-bg: var(--ck-card);
   --crm-sh-t: 6px;
@@ -17,7 +17,11 @@
   --crm-sh-fg: var(--ck-muted);
   --crm-sh-line: var(--ck-line);
   --crm-sh-btn: color-mix(in oklab, var(--ck-card) 86%, white 14%);
-  @apply relative rounded-xl border border-border bg-card/80 p-1.5 shadow-card backdrop-blur-lg backdrop-saturate-140;
+  @apply relative rounded-lg border border-border bg-card/93 p-1.5 shadow-card;
+}
+/* Liquid rail del menú (ui-6b): el filtro SVG #crmRail une las dos gotas (marco/barra/Navegacion.tsx) */
+.filtro-rail {
+  filter: url(#crmRail);
 }
 .ck-goo--sticky {
   @apply sticky top-2 z-30;
@@ -26,7 +30,7 @@
   @apply absolute size-0 overflow-hidden;
 }
 .ck-goo__tabs {
-  @apply relative flex items-center gap-0.5 overflow-x-auto rounded-lg p-0.5;
+  @apply relative flex items-center gap-0.5 overflow-x-auto rounded-md p-0.5;
   scrollbar-width: none;
 }
 .ck-goo__tabs::-webkit-scrollbar {
@@ -52,7 +56,7 @@
 }
 /* Texto centrado y pestañas repartidas a lo ancho (como la Agenda); si no caben, aparecen las flechas */
 .ck-goo__tab {
-  @apply relative z-1 inline-flex flex-1 basis-0 cursor-pointer items-center justify-center gap-2 rounded-md border-0 bg-transparent px-4 py-3 text-sm leading-none font-bold whitespace-nowrap text-muted-foreground outline-none hover:text-foreground focus-visible:ring-3 focus-visible:ring-ring/50 max-md:px-3.5 max-md:py-2.5 max-md:text-xs;
+  @apply relative z-1 inline-flex flex-1 basis-0 cursor-pointer items-center justify-center gap-2 rounded-md border-0 bg-transparent px-4 py-3 text-sm leading-none font-bold whitespace-nowrap text-muted-foreground outline-none hover:text-foreground focus-visible:ring-3 focus-visible:ring-ring/50 max-md:px-3.5 max-md:py-2.5 max-md:text-xs pointer-coarse:min-h-12;
   transition:
     color 0.3s var(--ck-ease),
     transform 0.2s var(--ck-ease);

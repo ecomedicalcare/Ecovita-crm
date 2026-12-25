@@ -1,9 +1,14 @@
 import type { ActividadPacs, ArchivoPacs, EstudioPacs } from '@ecovita/shared';
+import { disenoEnUso } from '../../docmed/diseno';
 import { tituloEstudioPacs } from '@ecovita/shared';
 import { sel, uno } from '@/lib/pg';
 import { EDAD, err, id, nOrNull, nombreMed, s } from '../comun';
 import { INFORME } from '../lista/filas';
 import { textoCorto } from '../lista/historia';
+import { ladoDe } from './candado';
+import { leerCritico } from '../informe/critico';
+import { adendasDe } from '../informe/adenda';
+import { medidasDe } from '../puente/medidas';
 
 /**
  * Lecturas de un estudio (get_estudio, get_estudios_previos y get_actividad del CRM). El texto del informe no viaja
@@ -14,10 +19,11 @@ export const esCollage = (a: R) => s(a.nombre_archivo).startsWith('collage_') ||
 
 export async function archivosDe(estudioId: number): Promise<ArchivoPacs[]> {
   const f = await sel<R>(`SELECT id::int, coalesce(nombre_original, nombre_archivo, 'archivo') AS nombre, coalesce(tipo_mime, '') AS mime, nombre_archivo, coalesce(anotacion, '') AS anotacion,
-      coalesce(tamano_bytes, 0)::int AS bytes, ancho_px::int AS ancho, alto_px::int AS alto, coalesce(es_clave, false) AS clave, coalesce(orden, 0)::int AS orden
+      coalesce(tamano_bytes, 0)::int AS bytes, ancho_px::int AS ancho, alto_px::int AS alto, coalesce(es_clave, false) AS clave, coalesce(orden, 0)::int AS orden,
+      (SELECT eq.nombre FROM pacs.equipos eq WHERE eq.id = pacs.archivos.equipo_id) AS equipo, video_ruta IS NOT NULL AS video
     FROM pacs.archivos WHERE estudio_id = :e AND deleted_at IS NULL ORDER BY orden, id`, { e: estudioId });
   return f.map((a) => ({ id: Number(a.id), nombre: s(a.nombre), mime: s(a.mime), es_imagen: s(a.mime).startsWith('image/'), es_collage: esCollage(a),
-    bytes: Number(a.bytes) || 0, ancho: nOrNull(a.ancho), alto: nOrNull(a.alto), clave: !!a.clave, anotacion: esCollage(a) ? '' : s(a.anotacion), orden: Number(a.orden) || 0 }));
+    bytes: Number(a.bytes) || 0, ancho: nOrNull(a.ancho), alto: nOrNull(a.alto), clave: !!a.clave, anotacion: esCollage(a) ? '' : s(a.anotacion), orden: Number(a.orden) || 0, equipo: (a.equipo as string) ?? null, video: !!a.video }));
 }
 
 export async function estudio(estudioId: unknown): Promise<EstudioPacs> {
@@ -35,7 +41,7 @@ export async function estudio(estudioId: unknown): Promise<EstudioPacs> {
   if (!e) throw err('Estudio no encontrado.', 404, 'no_encontrado');
   return {
     id: Number(e.eid), numero: s(e.numero_estudio), paciente_id: Number(e.pid), cita_id: nOrNull(e.cid), modalidad: (s(e.modalidad) || 'OTR') as EstudioPacs['modalidad'],
-    tipo: tituloEstudioPacs(s(e.tipo_estudio)), region: s(e.region_anatomica), indicacion: s(e.indicacion_clinica), urgente: !!e.urgente,
+    tipo: tituloEstudioPacs(s(e.tipo_estudio)), region: s(e.region_anatomica), lado: ladoDe(e.lado), indicacion: s(e.indicacion_clinica), urgente: !!e.urgente,
     prioridad: (s(e.prioridad) || 'normal') as EstudioPacs['prioridad'], estado: s(e.estado) as EstudioPacs['estado'], equipo: s(e.equipo_utilizado),
     observaciones: s(e.observaciones), notas_tecnico: s(e.notas_tecnico), solicitado: s(e.sol), realizado: (e.rea as string) ?? null, informado: (e.inf as string) ?? null,
     entregado: (e.ent as string) ?? null, imagenes: Number(e.total_imagenes) || 0, vigencia_dias: nOrNull(e.imagenes_vigencia_dias), expira: (e.exp as string) ?? null,
@@ -45,6 +51,11 @@ export async function estudio(estudioId: unknown): Promise<EstudioPacs> {
     informe: e.inf_id ? { id: Number(e.inf_id), estado: s(e.inf_e) as NonNullable<EstudioPacs['informe']>['estado'], version: Number(e.inf_v) || 1, firmado: (e.inf_f as string) ?? null,
       conclusion: textoCorto(s(e.inf_c), 600), firmante: (e.mf_n as string) ?? null, firmante_sexo: (e.mf_sx as string) ?? null } : null,
     archivos: await archivosDe(Number(e.eid)),
+    critico: await leerCritico(Number(e.eid)), // pacs-m2 · F1
+    adendas: e.inf_id && e.inf_e === 'final' ? await adendasDe(Number(e.inf_id), Number(e.inf_v) || 1) : [], // pacs-m2 · F5
+    collage_inicio: (await disenoEnUso('imagenes_pacs'))?.contenido.collage ?? null, // pl-pacs2: con qué empieza un collage nuevo
+    confirmar_paciente: e.confirmar_paciente ? { id_equipo: s(e.confirmar_id_equipo), nombre_equipo: s(e.confirmar_nombre_equipo) } : null, // pacs-d3
+    medidas_equipo: await medidasDe(Number(e.eid)), // pacs-d3c
   };
 }
 

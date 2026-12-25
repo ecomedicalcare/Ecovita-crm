@@ -1,7 +1,7 @@
 import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react';
 import { createPortal } from 'react-dom';
 import { useNavigate } from 'react-router-dom';
-import type { AvisoCuota, AvisoNcf, ContadoresMenu, DatosMarco } from '@ecovita/shared';
+import { MINUTOS_CRITICO, textoAvisoHonorario, type AvisoCuota, type AvisoHonorario, type AvisoNcf, type ContadoresMenu, type DatosMarco } from '@ecovita/shared';
 import { Icono, PestanasGoo, useMecer } from '@/kit';
 import { cn } from '@/lib/utils';
 import { rutaDeClave } from '../catalogo';
@@ -35,7 +35,17 @@ const BITACORA = '/configuracion/seguridad?s=bitacora';
 const s = (x: number, uno: string, varios: string) => (x === 1 ? uno : varios);
 
 type AvisoPos = NonNullable<DatosMarco['avisosPos']>[number];
-function generar(C: ContadoresMenu | null, cuota: AvisoCuota[] = [], ncf: AvisoNcf[] = [], pos: AvisoPos[] = []): Notif[] {
+type AvisoPon = NonNullable<DatosMarco['avisosPonche']>[number];
+const tardeTxt = (m: number) => (m < 60 ? `${m} min` : `${Math.floor(m / 60)} h${m % 60 ? ` ${m % 60} min` : ''}`);
+const diaCorto = (f: string) => new Date(`${f}T12:00:00`).toLocaleDateString('es-DO', { weekday: 'long', day: 'numeric' });
+/** pon-4b (A11): tardanza, falta y jornada incompleta; abren Nómina › Ponche. */
+function textoPonche(a: AvisoPon): ReactNode {
+  if (a.tipo === 'reloj') return <>El reloj <strong>{a.nombre}</strong> lleva {tardeTxt(a.minutos)} sin conectarse{a.llego ? '' : ' (nunca se ha conectado)'}</>;
+  if (a.tipo === 'falta') return <><strong>{a.nombre}</strong> no marcó el {diaCorto(a.fecha)} (entraba a las {a.entrada})</>;
+  if (a.tipo === 'incompleta') return <><strong>{a.nombre}</strong> no cerró su jornada del {diaCorto(a.fecha)}</>;
+  return a.llego ? <><strong>{a.nombre}</strong> llegó a las {a.llego} ({tardeTxt(a.minutos)} tarde)</> : <><strong>{a.nombre}</strong> no ha llegado (entraba a las {a.entrada})</>;
+}
+function generar(C: ContadoresMenu | null, cuota: AvisoCuota[] = [], ncf: AvisoNcf[] = [], pos: AvisoPos[] = [], ponche: AvisoPon[] = [], hon: AvisoHonorario[] = []): Notif[] {
   const n: Notif[] = [];
   const ahora = Date.now();
   // hub-3: proveedores sin cuota, primero (rojo si ya no hay otro que envíe)
@@ -47,6 +57,11 @@ function generar(C: ContadoresMenu | null, cuota: AvisoCuota[] = [], ncf: AvisoN
     if (a.pendientes > 0) n.push({ id: `pos_${a.id}`, tipo: 'sistema', icono: 'cloud-upload', tono: 'info', texto: <><strong>Subiendo {a.pendientes} {s(a.pendientes, 'factura', 'facturas')}</strong> emitidas sin conexión desde «{a.nombre}»</>, sub: 'Ventas · Equipos sin conexión', ruta: '/ventas/equipos', ts: a.desde ? new Date(a.desde).getTime() : ahora - 60000 });
     if (a.revisar > 0) n.push({ id: `posrev_${a.id}`, tipo: 'sistema', icono: 'triangle-alert', tono: 'danger', texto: <><strong>{a.revisar} {s(a.revisar, 'venta sin conexión', 'ventas sin conexión')}</strong> por revisar («{a.nombre}»)</>, sub: 'Ventas · Equipos sin conexión', ruta: '/ventas/equipos', ts: ahora - 90000 });
   }
+  for (const a of ponche) n.push({ id: a.id, tipo: 'sistema', icono: a.tipo === 'falta' ? 'user-x' : a.tipo === 'incompleta' ? 'timer' : a.tipo === 'reloj' ? 'alarm-clock-off' : 'clock', tono: a.tipo === 'falta' ? 'danger' : 'warn', texto: textoPonche(a), sub: a.tipo === 'reloj' ? 'Configuraciones · Relojes' : 'Nómina · Ponche', ruta: a.tipo === 'reloj' ? '/configuracion/nomina?s=relojes' : '/nomina?pestana=ponche', ts: ahora - 30000 });
+  // hon-2a (A4): cobro doble o citas con seguro sin enviar a la ARS; abren Honorarios › Quién factura
+  // hon-4b: las objeciones del médico desde «Mis honorarios» abren Honorarios › Liquidaciones
+  for (const a of hon) n.push({ id: a.id, tipo: 'sistema', icono: a.tipo === 'objecion' ? 'flag' : 'landmark', tono: a.tipo === 'doble' ? 'danger' : 'warn', texto: textoAvisoHonorario(a),
+    sub: 'Nómina · Honorarios', ruta: `/nomina?pestana=honorarios&vista=${a.tipo === 'objecion' ? 'liquidaciones' : 'ars'}`, ts: ahora - 45000 });
   const c = C ?? ({} as Partial<ContadoresMenu>);
   const v = (k: keyof ContadoresMenu) => Number(c[k] ?? 0);
   const b = (x: number, uno: string, varios: string) => <strong>{`${x} ${s(x, uno, varios)}`}</strong>;
@@ -54,6 +69,9 @@ function generar(C: ContadoresMenu | null, cuota: AvisoCuota[] = [], ncf: AvisoN
   // Tareas pendientes del usuario (pedido de Carlos, 19-nov-2026): las vencidas primero, en rojo
   if (v('tareas_vencidas') > 0) n.push({ id: 'tar_venc', tipo: 'sistema', icono: 'list-todo', tono: 'danger', texto: <>{b(v('tareas_vencidas'), 'tarea vencida', 'tareas vencidas')} sin completar</>, sub: 'Tareas · Vencidas', ruta: ruta('tareas'), ts: ahora - 240000 });
   if (v('tareas_hoy') > 0) n.push({ id: 'tar_hoy', tipo: 'sistema', icono: 'list-checks', tono: 'warn', texto: <>{b(v('tareas_hoy'), 'tarea pendiente', 'tareas pendientes')} para hoy</>, sub: 'Hoy · Tareas', ruta: ruta('tareas'), ts: ahora - 270000 });
+  // pacs-m2 · F1: hallazgos críticos sin aviso registrado; lleva a la bandeja filtrada (los de más de 60 min, aparte)
+  if (v('pacs_criticos') > 0) n.push({ id: 'pacs_crit', tipo: 'clinico', icono: 'triangle-alert', tono: 'danger', texto: <>{b(v('pacs_criticos'), 'hallazgo crítico sin avisar', 'hallazgos críticos sin avisar')}</>,
+    sub: v('pacs_criticos_vencidos') > 0 ? `PACS · ${v('pacs_criticos_vencidos')} ${s(v('pacs_criticos_vencidos'), 'pasó', 'pasaron')} de ${MINUTOS_CRITICO} minutos` : 'PACS · avise al médico y registre el aviso', ruta: ruta('pacs') ? `${ruta('pacs')}?critico=1` : null, ts: ahora });
   if (v('pacs_urgentes') > 0) n.push({ id: 'pacs_urg', tipo: 'clinico', icono: 'siren', tono: 'danger', texto: <>{b(v('pacs_urgentes'), 'estudio urgente', 'estudios urgentes')} en PACS</>, sub: 'PACS Imágenes Médicas', ruta: ruta('pacs'), ts: ahora - 600000 });
   if (v('pacs_sin_informe') > 0) n.push({ id: 'pacs_sin', tipo: 'clinico', icono: 'file-clock', tono: 'warn', texto: <>{b(v('pacs_sin_informe'), 'estudio', 'estudios')} sin informe final</>, sub: 'PACS · Por informar', ruta: ruta('pacs'), ts: ahora - 900000 });
   if (v('inv_agotados') > 0) n.push({ id: 'inv_ago', tipo: 'sistema', icono: 'package-x', tono: 'danger', texto: <>{b(v('inv_agotados'), 'artículo agotado', 'artículos agotados')} en inventario</>, sub: 'Inventario', ruta: ruta('inventario'), ts: ahora - 1800000 });
@@ -109,7 +127,7 @@ const TONO: Record<Notif['tono'], string> = {
   muted: 'text-muted-foreground',
 };
 
-export function Notificaciones({ contadores, verLogs, cuota, ncf, avisosPos }: { contadores: ContadoresMenu | null; verLogs: boolean; cuota?: AvisoCuota[]; ncf?: AvisoNcf[]; avisosPos?: AvisoPos[] }) {
+export function Notificaciones({ contadores, verLogs, cuota, ncf, avisosPos, avisosPonche, avisosHonorarios }: { contadores: ContadoresMenu | null; verLogs: boolean; cuota?: AvisoCuota[]; ncf?: AvisoNcf[]; avisosPos?: AvisoPos[]; avisosPonche?: AvisoPon[]; avisosHonorarios?: AvisoHonorario[] }) {
   const [abierto, setAbierto] = useState(false);
   const [tab, setTab] = useState('todas');
   const [leidas, setLeidas] = useState(leerLeidas);
@@ -118,7 +136,7 @@ export function Notificaciones({ contadores, verLogs, cuota, ncf, avisosPos }: {
   const panel = useRef<HTMLDivElement>(null);
   const navegar = useNavigate();
   useAvisosCuota(cuota, navegar);
-  const todas = generar(contadores, cuota, ncf, avisosPos).map((x) => ({ ...x, leida: !!x.base || leidas.includes(x.id) }));
+  const todas = generar(contadores, cuota, ncf, avisosPos, avisosPonche, avisosHonorarios).map((x) => ({ ...x, leida: !!x.base || leidas.includes(x.id) }));
   const noLeidas = todas.filter((x) => !x.leida).length;
   const mece = useMecer(noLeidas);
   const filtradas = tab === 'todas' ? todas : todas.filter((x) => x.tipo === tab);
@@ -233,7 +251,7 @@ export function Notificaciones({ contadores, verLogs, cuota, ncf, avisosPos }: {
               <div
                 key={x.id}
                 className={cn(
-                  'crm-notif-item relative mx-1.5 my-0.5 flex cursor-pointer gap-2.5 rounded-xl py-2.5 pr-3 pl-4 transition-colors duration-150 hover:bg-muted focus-visible:outline-2 focus-visible:-outline-offset-2 pointer-coarse:py-3.25',
+                  'crm-notif-item relative mx-1.5 my-0.5 flex cursor-pointer gap-2.5 rounded-lg py-2.5 pr-3 pl-4 transition-colors duration-150 hover:bg-muted focus-visible:outline-2 focus-visible:-outline-offset-2 pointer-coarse:py-3.25',
                   TONO[x.tono],
                   !x.leida && 'unread bg-current/6 before:absolute before:top-1/2 before:left-1.25 before:size-1.5 before:-translate-y-1/2 before:rounded-full before:bg-current',
                 )}
@@ -244,7 +262,7 @@ export function Notificaciones({ contadores, verLogs, cuota, ncf, avisosPos }: {
                 onClick={() => ir(x)}
                 onKeyDown={(e) => e.key === 'Enter' && ir(x)}
               >
-                <div className="grid size-9 shrink-0 place-items-center rounded-xl bg-current/12 dark:bg-current/18 [&_svg]:size-4.5">
+                <div className="grid size-9 shrink-0 place-items-center rounded-lg bg-current/12 dark:bg-current/18 [&_svg]:size-4.5">
                   <Icono n={x.icono} />
                 </div>
                 <div className="min-w-0 flex-1">

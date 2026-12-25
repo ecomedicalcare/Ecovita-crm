@@ -44,7 +44,7 @@ export async function leerEmpleados(file: File): Promise<{ filas: FilaEmpleado[]
   if (!/\.(xlsx|csv)$/i.test(file.name)) throw new Error('Formato no permitido. Usa .xlsx o .csv.');
   const todo = await leerArchivo(file);
   const i = todo.findIndex((r) => r.some((c) => ['nombres', 'nombre', 'cedula', 'cédula', 'documento'].includes(limpiar(String(c ?? '')))));
-  if (i < 0) throw new Error('No encontré la fila de encabezados (con «Nombres» o «Cédula»).');
+  if (i < 0) throw new Error('No se encontró la fila de encabezados: la hoja debe tener una fila con «Nombres» o «Cédula».');
   const cab = todo[i]!.map((c) => limpiar(String(c ?? '')));
   const col = Object.fromEntries(COLUMNAS.map(([k, t, alias]) => [k, cab.findIndex((c) => c === limpiar(t) || alias.includes(c))])) as Record<Campo, number>;
   const faltan = COLUMNAS.filter(([k, t]) => t.includes('*') && col[k] < 0).map(([, t]) => t.replace(' *', ''));

@@ -3,6 +3,7 @@
  * QR de validación. Ecognia los reparte en dos pantallas: Recetas (receta, general, reposo, dieta y tipos propios) y
  * Órdenes (estudios de imagen, laboratorio y referimientos).
  */
+import type { PlantillaDoc } from './documento-bloques.js';
 export type AmbitoDoc = 'recetas' | 'ordenes';
 export interface TipoDoc {
   clave: string; label: string; corto: string; ico: string; color: string; prefijo: string; simbolo: string; titulo: string;
@@ -57,14 +58,18 @@ export interface PdfDoc {
   centro: { nombre: string; especialidad: string; direccion: string; telefono: string; whatsapp: string; email: string; rnc: string; logo: string | null; sello: string | null; sello_mm: number };
   cfg: { formato: 'carta' | 'media' | 'a5'; marca_agua: boolean; marca_alpha: number; firma: boolean; sello: boolean; logo: boolean;
     firma_w: number; firma_h: number; sello_mm: number; sello_w: number; sello_h: number };
+  /** doc-3: diseño de bloques con el que salió (null: la hoja de siempre). */
+  diseno?: PlantillaDoc | null;
 }
 /** Validación pública del QR: lo mismo que muestra el CRM. */
 export interface ValidacionDoc {
   valido: boolean; motivo: string | null; numero: string; titulo: string; color: string; simbolo: string; fecha: string; vence: string; estado: string; vig: VigenciaDoc;
-  paciente: { nombre: string; edad: number | null; cedula: string };
+  /** qr-1 (Q2): paciente enmascarado (iniciales y los últimos 4 del documento); sin contenido clínico. */
+  paciente: { nombre: string; doc: string };
   /** firma / sello: solo con «Firma y sello al validar» (indicacion_validar_firma_sello) y si no está anulado. */
   medico: { nombre: string; especialidad: string; exequatur: string; firma?: string | null; sello?: string | null; sello_forma?: string };
-  cuerpo: string; meds: { n: string; pos: string }[]; centro: string; pdf: boolean;
+  /** pdf: se puede descargar con el pase del paciente (vigente y no anulado). */
+  centro: string; pdf: boolean;
 }
 
 /* ── Enviar al paciente ── */

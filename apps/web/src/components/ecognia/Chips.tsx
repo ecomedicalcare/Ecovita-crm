@@ -1,9 +1,16 @@
-import { useId, type ButtonHTMLAttributes, type ComponentProps, type CSSProperties, type ReactNode } from 'react';
+import {
+  useId,
+  type ButtonHTMLAttributes,
+  type ComponentProps,
+  type CSSProperties,
+  type KeyboardEvent,
+  type ReactNode,
+} from 'react';
 import { cn } from '@/lib/utils';
 import { Icono } from '@/kit/Icono';
 import { Checkbox } from '@/components/ui/checkbox';
 import { Label } from '@/components/ui/label';
-import { Contador } from './Insignias';
+import { Conteo } from './Insignias';
 import { APAGADO, FOCO } from './tonos';
 
 /**
@@ -13,7 +20,7 @@ import { APAGADO, FOCO } from './tonos';
  * - `Opcion` dentro de `GrupoOpciones`: opción elegible en rejilla (horarios, métodos de pago, columnas).
  * - `Casilla`: el Checkbox de shadcn con su etiqueta.
  */
-const ELEGIDO = 'border-primary bg-muted text-foreground';
+export const ELEGIDO = 'border-primary bg-muted text-foreground';
 
 export function Chip({
   seleccionado,
@@ -21,6 +28,7 @@ export function Chip({
   color,
   icono,
   onQuitar,
+  amplio,
   className,
   children,
   ...resto
@@ -32,6 +40,8 @@ export function Chip({
   icono?: string;
   /** Si se da, el chip es una ficha de filtro aplicado con su botón para quitarla. */
   onQuitar?: () => void;
+  /** Texto largo (una línea de plantilla): pasa a varias líneas en vez de cortarse. */
+  amplio?: boolean;
   children: ReactNode;
 } & ButtonHTMLAttributes<HTMLButtonElement>) {
   const forma =
@@ -45,7 +55,7 @@ export function Chip({
   );
   if (onQuitar)
     return (
-      <span className={cn(forma, 'border-border bg-muted pr-1 pl-3 text-foreground', className)}>
+      <span className={cn(forma, 'border-border bg-muted pr-1 pl-3 text-foreground pointer-coarse:h-12', className)}>
         {punto}
         <span className="truncate">{children}</span>
         <button
@@ -53,7 +63,7 @@ export function Chip({
           aria-label={`Quitar filtro: ${typeof children === 'string' ? children : ''}`.trim()}
           onClick={onQuitar}
           className={cn(
-            'grid size-6 cursor-pointer place-items-center rounded-full text-muted-foreground hover:bg-card hover:text-foreground [&_svg]:size-3.5',
+            'grid size-6 cursor-pointer place-items-center rounded-full text-muted-foreground hover:bg-card hover:text-foreground pointer-coarse:size-11 [&_svg]:size-3.5',
             FOCO,
           )}
         >
@@ -69,6 +79,7 @@ export function Chip({
         forma,
         'cursor-pointer px-3 [&>svg]:size-3.5',
         seleccionado ? ELEGIDO : 'border-border bg-card text-muted-foreground hover:bg-muted hover:text-foreground',
+        amplio && 'h-auto min-h-8 py-1 text-left',
         FOCO,
         APAGADO,
         className,
@@ -77,13 +88,26 @@ export function Chip({
     >
       {punto}
       {icono && <Icono n={icono} />}
-      <span className="truncate">{children}</span>
-      {contador != null && <Contador>{contador}</Contador>}
+      <span className={amplio ? 'min-w-0 break-words' : 'truncate'}>{children}</span>
+      {contador != null && <Conteo>{contador}</Conteo>}
     </button>
   );
 }
 
 const COLUMNAS = { 2: 'grid-cols-2', 3: 'grid-cols-2 sm:grid-cols-3', 4: 'grid-cols-2 sm:grid-cols-3 lg:grid-cols-4' };
+
+/** Flechas, Inicio y Fin mueven el foco entre las opciones de una sola elección; Espacio o Enter elige (así, moverse no
+ * dispara una acción que pregunte o cambie el formulario). */
+function moverFoco(e: KeyboardEvent<HTMLDivElement>) {
+  const l = [...e.currentTarget.querySelectorAll<HTMLElement>('[role="radio"]:not(:disabled)')];
+  const i = l.indexOf(document.activeElement as HTMLElement);
+  const a = { ArrowRight: i + 1, ArrowDown: i + 1, ArrowLeft: i - 1, ArrowUp: i - 1, Home: 0, End: l.length - 1 }[
+    e.key
+  ];
+  if (i < 0 || a === undefined) return;
+  e.preventDefault();
+  l[(a + l.length) % l.length]?.focus();
+}
 
 export function GrupoOpciones({
   etiqueta,
@@ -103,6 +127,7 @@ export function GrupoOpciones({
     <div
       role={multiple ? 'group' : 'radiogroup'}
       aria-label={etiqueta}
+      onKeyDown={multiple ? undefined : moverFoco}
       className={cn('grid gap-2', COLUMNAS[columnas], className)}
     >
       {children}
@@ -115,6 +140,7 @@ export function Opcion({
   multiple,
   icono,
   detalle,
+  fin,
   className,
   children,
   ...resto
@@ -123,6 +149,8 @@ export function Opcion({
   multiple?: boolean;
   icono?: string;
   detalle?: ReactNode;
+  /** res-5 (V5): una cifra a la derecha (el precio), en negrita y tabular, para comparar de un vistazo. */
+  fin?: ReactNode;
   children: ReactNode;
 } & ButtonHTMLAttributes<HTMLButtonElement>) {
   return (
@@ -131,7 +159,7 @@ export function Opcion({
       role={multiple ? 'checkbox' : 'radio'}
       aria-checked={seleccionado}
       className={cn(
-        'flex min-h-10 min-w-0 cursor-pointer items-center gap-2 rounded-xl border px-3 py-2 text-left text-sm transition-colors [&>svg]:size-4 [&>svg]:flex-none [&>svg]:text-muted-foreground',
+        'flex min-h-10 min-w-0 cursor-pointer items-center gap-2 rounded-lg border px-3 py-2 text-left text-sm transition-colors pointer-coarse:min-h-12 [&>svg]:size-4 [&>svg]:flex-none [&>svg]:text-muted-foreground',
         seleccionado
           ? cn(ELEGIDO, 'font-semibold inset-ring-1 inset-ring-primary')
           : 'border-border bg-card text-foreground hover:bg-muted',
@@ -146,6 +174,7 @@ export function Opcion({
         <span className="break-words">{children}</span>
         {detalle && <span className="text-xs font-normal text-muted-foreground tabular-nums">{detalle}</span>}
       </span>
+      {fin && <span className="flex-none self-center font-bold whitespace-nowrap tabular-nums">{fin}</span>}
       {seleccionado && (
         <span
           aria-hidden
@@ -163,15 +192,25 @@ export function Casilla({
   ayuda,
   className,
   id,
+  amplia,
   ...resto
-}: { etiqueta: ReactNode; ayuda?: ReactNode } & ComponentProps<typeof Checkbox>) {
+}: {
+  etiqueta: ReactNode;
+  ayuda?: ReactNode;
+  /** Toda la fila marca, no solo el texto (listas en táctil). */ amplia?: boolean;
+} & ComponentProps<typeof Checkbox>) {
   const auto = useId();
   const i = id ?? auto;
   return (
-    <div className={cn('flex items-start gap-2.5', className)}>
-      <Checkbox id={i} className="mt-0.5" aria-describedby={ayuda ? `${i}-ayuda` : undefined} {...resto} />
+    <div className={cn('flex items-start gap-2.5', amplia && 'relative', className)}>
+      <Checkbox
+        id={i}
+        className={cn('mt-0.5', amplia && 'relative z-10')}
+        aria-describedby={ayuda ? `${i}-ayuda` : undefined}
+        {...resto}
+      />
       <div className="grid gap-0.5">
-        <Label htmlFor={i} className="text-sm font-medium">
+        <Label htmlFor={i} className={cn('text-sm font-medium', amplia && 'after:absolute after:inset-0')}>
           {etiqueta}
         </Label>
         {ayuda && (

@@ -41,3 +41,100 @@ for (let i = 0; i < 18; i++) {
   if (st === 200) citas++;
 }
 console.log(`✓ ${citas} citas ficticias (las repetidas se reconocen por su identificador)`);
+
+// Pacientes ficticios (Parte B de Pacientes, 25-dic-2026): nombres, teléfonos y fechas inventados, sin documento
+const NOM = ['Ana', 'Luis', 'María', 'José', 'Rosa', 'Pedro', 'Carmen', 'Juan', 'Lucía', 'Miguel', 'Elena', 'Rafael'];
+const APE = ['Prueba', 'Ficticio', 'Demo', 'Ejemplo', 'Inventado', 'Muestra'];
+let pacs = 0;
+for (let i = 0; i < 24; i++) {
+  const [st, r] = await post('pacientes', { nombre: NOM[i % NOM.length], apellido: `${APE[i % APE.length]} ${i + 1}`, sexo: i % 2 ? 'M' : 'F',
+    fechaNacimiento: `${1950 + ((i * 7) % 70)}-${String(1 + (i % 12)).padStart(2, '0')}-${String(1 + (i % 27)).padStart(2, '0')}`,
+    telefono: `809-555-${String(2000 + i).padStart(4, '0')}`, email: i % 3 ? `paciente${i + 1}@ejemplo.test` : '',
+    seguroMedico: ['', 'ARS Ficticia', 'Seguro Demo'][i % 3], tipoSangre: ['O+', 'A+', 'B-', 'Desconocido'][i % 4] });
+  if (st === 200 && r.success !== false && !r.coincidencias) pacs++;
+}
+console.log(`✓ ${pacs} pacientes ficticios nuevos`);
+
+// Médicos ficticios (Parte B de Médicos, 25-dic-2026): nombres, exequátur y teléfonos inventados, sin cédula
+const MED = [['Laura', 'Ficticia Gómez', 'F'], ['Andrés', 'Demo Peña', 'M'], ['Sofía', 'Ejemplo Ruiz', 'F'], ['Daniel', 'Prueba Díaz', 'M'],
+  ['Valeria', 'Muestra Castillo', 'F'], ['Héctor', 'Inventado Mora', 'M']];
+let meds = 0;
+for (const [i, [nombre, apellido, sexo]] of MED.entries()) {
+  const [st, r] = await post('medicos', { nombre, apellido, sexo, exequatur: `FIC-${900 + i}`, consultorio: `Consultorio ${i + 1}`,
+    telefono: `809-555-${String(3000 + i).padStart(4, '0')}`, email: `medico${i + 1}@ejemplo.test`, subespecialidad: ['Cardiología', 'Pediatría', 'Ginecología'][i % 3] });
+  if (st === 200 && r.success) meds++; else if (!/exequ/i.test(r.error ?? '')) console.warn(`· ${nombre}: ${r.error}`);
+}
+console.log(`✓ ${meds} médicos ficticios nuevos`);
+// Historia clínica ficticia (Parte B de Historia clínica, 25-dic-2026): expedientes, consultas cerradas con signos,
+// alergias, medicación y vacunas inventadas para medir la lista y el expediente. Se repite sin duplicar (crear_hc reconoce
+// el expediente que ya existe y las consultas solo se agregan si el expediente no tiene ninguna).
+const get = async (ruta) => (await fetch(`${base}/api/${ruta}`, { headers: H })).json();
+const MOTIVOS = [['Control de presión', 'I10', 'Hipertensión esencial (primaria)'], ['Dolor de garganta y fiebre', 'J02.9', 'Faringitis aguda, no especificada'],
+  ['Control de azúcar', 'E11.9', 'Diabetes mellitus tipo 2 sin complicaciones'], ['Dolor de cabeza frecuente', 'G43.9', 'Migraña, no especificada']];
+let hcs = 0, consultas = 0;
+const candidatos = [];
+for (const a of ['Prueba', 'Ficticio', 'Demo']) candidatos.push(...((await get(`historia/pacientes?q=${a}`)).rows ?? []).slice(0, 3));
+for (const [i, p] of candidatos.slice(0, 8).entries()) {
+  const [st, r] = await post('historia/crear_hc', { paciente_id: p.id, tipo_sangre: ['O+', 'A+', 'B-', 'Desconocido'][i % 4], medico_ref_id: 9001,
+    contacto_nombre: i % 2 ? 'Contacto Ficticio' : '', contacto_telefono: i % 2 ? '809-555-0000' : '', seguro_medico: i % 3 ? 'ARS Ficticia' : '' });
+  if (st !== 200) { console.warn(`· historia de ${p.nombre}: ${r.error}`); continue; }
+  hcs++;
+  const exp = await get(`historia/expediente?id=${r.id}`);
+  if (exp.consultas?.length) continue;
+  for (let k = 0; k < 1 + (i % 3); k++) {
+    const [motivo, cie, dx] = MOTIVOS[(i + k) % MOTIVOS.length];
+    const [sc] = await post('historia/consulta_guardar', { hc_id: r.id, cerrar: 1, fecha_consulta: `${dia(-40 * (k + 1))}T${9 + k}:00`, medico_id: 9001,
+      tipo_consulta: k ? 'control' : 'primera', motivo_consulta: motivo, diagnostico_cie10: cie, diagnostico_nombre: dx, tipo_diagnostico: 'definitivo',
+      plan_tratamiento: 'Dieta, ejercicio y control en un mes.', proximo_control: dia(10 - 20 * k), examen_sistemas: {}, diagnosticos_otros: [], tratamientos: [],
+      signos: { presion_sistolica: 120 + 8 * k + i, presion_diastolica: 80 + 3 * k, frecuencia_cardiaca: 72 + k, peso: 70 + i - k, talla: 165, glucosa: 95 + 15 * k } });
+    if (sc === 200) consultas++;
+  }
+  if (i % 2 === 0) await post('historia/alergia_guardar', { hc_id: r.id, id: '', tipo: 'medicamento', agente: i % 4 ? 'Penicilina' : 'Ibuprofeno', reaccion: 'Urticaria',
+    severidad: ['leve', 'moderada', 'severa'][i % 3], fecha_deteccion: '', confirmada: 1, notas: '' });
+  if (i % 3 === 0) await post('historia/tratamiento_guardar', { hc_id: r.id, id: '', medicamento: 'Losartán 50 mg', principio_activo: 'Losartán', dosis: '1 tableta',
+    via: 'oral', frecuencia: 'cada 24 horas', duracion: 'Indefinido', fecha_inicio: dia(-60), fecha_fin: '', indicaciones: '', medicamento_id: '' });
+  if (i % 3 === 1) await post('historia/vacuna_guardar', { hc_id: r.id, id: '', nombre_vacuna: 'Influenza estacional', dosis: 'Anual', fecha_aplicacion: dia(-100),
+    proximo_refuerzo: dia(265), lote: 'L-0001', administrada_en: '', notas: '' });
+}
+console.log(`✓ ${hcs} historias clínicas ficticias y ${consultas} consultas nuevas`);
+
+// Ventas y caja ficticias (Parte B de Ventas, POS y Caja, 25-dic-2026): turno abierto, ventas del POS con varios métodos
+// y una cotización. Clientes «Consumidor final» o los contactos ficticios de arriba; montos inventados.
+const caja = await get('ventas/caja');
+if (!caja.mia) await post('ventas/caja_abrir', { fondo: 2000, caja_chica_id: caja.cajas?.[0]?.id ?? 1 });
+const yaVentas = (await get('ventas/lista')).items?.length ?? 0;
+let ventas = 0;
+if (yaVentas < 6) {
+  const SERV = [['Consulta general', 1500], ['Sonografía abdominal', 3500], ['Certificado médico', 500], ['Hemograma completo', 850], ['Electrocardiograma', 2200]];
+  for (let i = 0; i < 8; i++) {
+    const [d1, p1] = SERV[i % SERV.length], [d2, p2] = SERV[(i + 2) % SERV.length], total = p1 + (i % 2 ? p2 : 0);
+    const metodo = ['efectivo', 'tarjeta', 'transferencia', 'efectivo'][i % 4];
+    const [st, r] = await post('ventas/pos_vender', { uuid: crypto.randomUUID(), cliente: { tipo: 'final', nombre: 'Consumidor final' },
+      lineas: [{ descripcion: d1, cantidad: 1, precio: p1, impuesto_tasa: 0 }, ...(i % 2 ? [{ descripcion: d2, cantidad: 1, precio: p2, impuesto_tasa: 0 }] : [])],
+      pagos: [{ metodo, monto: total }] });
+    if (st === 200) ventas++; else console.warn(`· venta ${i + 1}: ${r.error}`);
+  }
+  const [sc, rc] = await post('ventas/guardar', { id: 0, uuid: crypto.randomUUID(), tipo: 'cotizacion', cliente: { tipo: 'final', nombre: 'Consumidor final' },
+    fecha: dia(0), vence: dia(15), moneda: 'DOP', notas: 'Cotización ficticia', lineas: [{ descripcion: 'Chequeo ejecutivo', cantidad: 1, precio: 9500, impuesto_tasa: 0 }] });
+  if (sc !== 200) console.warn(`· cotización: ${rc.error}`);
+}
+console.log(`✓ ${ventas} ventas ficticias nuevas`);
+
+// Catálogo ficticio del POS: dos familias (Consultas, Estudios) con unos servicios, si no hay ítems.
+let itemsNuevos = 0;
+if (!(await get('ventas/pos_catalogo')).items?.length) {
+  const CAT = [['Consultas', [['Consulta general', 1500], ['Consulta de seguimiento', 900], ['Certificado médico', 500]]],
+    ['Estudios', [['Sonografía abdominal', 3500], ['Electrocardiograma', 2200], ['Hemograma completo', 850], ['Radiografía de tórax', 1800]]]];
+  let opc = await get('items/opciones');
+  for (const [familia] of CAT) if (!opc.categorias?.some((c) => c.nombre === familia)) await post('items/guardar_categoria', { id: 0, nombre: familia, tipo_item: 'servicio' });
+  if (!opc.unidades?.length) await post('items/guardar_unidad', { id: 0, nombre: 'Unidad', abreviatura: 'ud' });
+  opc = await get('items/opciones');
+  for (const [familia, servicios] of CAT) {
+    const categoria_id = opc.categorias.find((c) => c.nombre === familia)?.id, unidad_id = opc.unidades[0]?.id;
+    for (const [nombre, precio] of servicios) {
+      const [st, r] = await post('items/guardar', { id: 0, nombre, tipo_item: 'servicio', categoria_id, unidad_id, precio, itbis_pct: 0, estatus: 'activo' });
+      if (st === 200) itemsNuevos++; else console.warn(`· ítem ${nombre}: ${r.error}`);
+    }
+  }
+}
+console.log(`✓ ${itemsNuevos} servicios ficticios nuevos en el catálogo`);

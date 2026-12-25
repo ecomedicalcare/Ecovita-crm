@@ -24,10 +24,10 @@ export function Fondo({ titulo, valor, onCambiar }: { titulo: string; valor: str
         <input ref={ref} type="file" accept="image/jpeg,image/png,image/webp" hidden onChange={async (e) => { const f = e.target.files?.[0]; e.target.value = ''; if (!f) return; try { onCambiar(await achicar(f)); } catch (x) { toast('error', (x as Error).message); } }} />
       </div>
       {tema && <div className="grid grid-cols-opciones gap-2">{FONDOS_PZ.map(([k, t, css]) => (
-        <button key={k} type="button" aria-pressed={valor === `tema:${k}`} className={`flex h-16 cursor-pointer items-end rounded-xl border-2 border-border p-1.5 outline-none focus-visible:ring-3 focus-visible:ring-ring/50 ${ELEGIDA}`} style={{ background: `${css}, var(--ck-card)` }} onClick={() => onCambiar(`tema:${k}`)}><span className="rounded-full bg-card px-1.5 py-0.5 text-2xs font-extrabold text-foreground">{t}</span></button>))}</div>}
+        <button key={k} type="button" aria-pressed={valor === `tema:${k}`} className={`flex h-16 cursor-pointer items-end rounded-lg border-2 border-border p-1.5 outline-none focus-visible:ring-3 focus-visible:ring-ring/50 ${ELEGIDA}`} style={{ background: `${css}, var(--ck-card)` }} onClick={() => onCambiar(`tema:${k}`)}><span className="rounded-full bg-card px-1.5 py-0.5 text-2xs font-extrabold text-foreground">{t}</span></button>))}</div>}
       <div className="flex flex-wrap gap-2"><Input type="url" className="h-10 flex-1 basis-64" aria-label={`${titulo}: URL de la imagen`} value={url} placeholder="O pegar URL de imagen (https://…)" onChange={(e) => setUrl(e.target.value)} />
         <Boton variante="primary" disabled={!/^https:\/\/\S+/.test(url)} onClick={() => onCambiar(url.trim())}>Aplicar</Boton></div>
-      {valor && <span className="h-13 rounded-lg border border-border" style={{ background: valor.startsWith('tema:') ? `${FONDOS_PZ.find(([k]) => `tema:${k}` === valor)?.[2]}, var(--ck-card)` : `url("${valor}") center / cover` }} aria-label="Fondo elegido" />}
+      {valor && <span className="h-13 rounded-md border border-border" style={{ background: valor.startsWith('tema:') ? `${FONDOS_PZ.find(([k]) => `tema:${k}` === valor)?.[2]}, var(--ck-card)` : `url("${valor}") center / cover` }} aria-label="Fondo elegido" />}
     </div>
   );
 }

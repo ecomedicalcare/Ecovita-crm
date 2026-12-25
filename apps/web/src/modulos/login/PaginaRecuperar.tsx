@@ -2,7 +2,7 @@ import { useEffect, useRef, useState, type FormEvent } from 'react';
 import { Navigate } from 'react-router-dom';
 import { useAuth } from '@/auth/AuthContext';
 import { enviar, pedirConfig, type ConfigAcceso, type RespuestaSimple } from './api';
-import { Captcha, type CaptchaApi } from './Captcha';
+import { Captcha, type CaptchaApi } from '@/components/ecognia/Captcha';
 import { BotonAcceso, Campo } from './piezas';
 import { TarjetaAcceso } from './TarjetaAcceso';
 import { useEnvioSimple } from './useEnvioSimple';

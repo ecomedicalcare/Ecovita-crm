@@ -110,7 +110,7 @@ export function Confirmacion({ opciones: o, onFin }: { opciones: OpcionesConfirm
   ].filter(Boolean);
 
   return (
-    <Modal abierto={abierto} onCerrar={() => descartar('esc')} titulo={o.title ?? ''} tamano="sm" pie={botones.length ? <div className="ck-modal__foot-r">{o.reverseButtons === false ? botones.reverse() : botones}</div> : undefined}>
+    <Modal alerta abierto={abierto} onCerrar={() => descartar('esc')} titulo={o.title ?? ''} tamano="sm" pie={botones.length ? <div className="ck-modal__foot-r">{o.reverseButtons === false ? botones.reverse() : botones}</div> : undefined}>
       <div ref={cuerpo} className="flex flex-col items-center gap-3 text-center">
         {ico && (
           <span className={`grid size-12 place-items-center rounded-full text-2xl ${ico.tono}`} aria-hidden="true">

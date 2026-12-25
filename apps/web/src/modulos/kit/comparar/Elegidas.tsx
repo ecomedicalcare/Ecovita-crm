@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Area, Boton, Deslizador, Lista, TarjetaFlotante, Texto } from '@/kit';
+import { CampoArea, Boton, Deslizador, Seleccion, TarjetaFlotante, Campo } from '@/kit';
 import { Calendario } from '@/components/ecognia/Calendario';
 import { Bloque, Fila } from '../primitivas/Bloque';
 
@@ -15,9 +15,9 @@ export function Elegidas() {
         nota="Etiqueta, ayuda y error en una sola pieza. La lista es propia (con teclado), no la del navegador. Se usan desde @/kit."
         nueva={
           <div className="grid gap-4 sm:grid-cols-2">
-            <Texto etiqueta="Nombre del paciente" placeholder="María Pérez" obligatorio ayuda="Como aparece en la cédula." />
-            <Texto etiqueta="Cédula" defaultValue="001-00" error="La cédula está incompleta." />
-            <Lista
+            <Campo etiqueta="Nombre del paciente" placeholder="María Pérez" obligatorio ayuda="Como aparece en la cédula." />
+            <Campo etiqueta="Cédula" defaultValue="001-00" error="La cédula está incompleta." />
+            <Seleccion
               etiqueta="Seguro"
               valor={seguro}
               onCambiar={setSeguro}
@@ -28,7 +28,7 @@ export function Elegidas() {
                 { valor: 'ars-prueba', etiqueta: 'ARS Prueba' },
               ]}
             />
-            <Area etiqueta="Motivo de la consulta" placeholder="Describe el motivo…" ayuda="Máximo 500 caracteres." maxLength={500} />
+            <CampoArea etiqueta="Motivo de la consulta" placeholder="Describe el motivo…" ayuda="Máximo 500 caracteres." maxLength={500} />
           </div>
         }
       />

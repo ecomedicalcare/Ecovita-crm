@@ -5,7 +5,7 @@ import { esActivo, moduloPorClave, puedeAlguno, puedeVer, slugGrupo, type Acceso
 import { insigniaDe } from '../insignias';
 import { cn } from '@/lib/utils';
 import { ITEM, ITEM_PADRE_ACTIVO, SEPARADOR } from './clases';
-import { Contador, ItemDeshabilitado, ItemModulo } from './ItemMenu';
+import { ConteoMenu, ItemDeshabilitado, ItemModulo } from './ItemMenu';
 
 /**
  * Una sección del menú (el foreach de crmSidebarSecciones en sidebar.php): separador con su grupo colapsable
@@ -74,7 +74,7 @@ export function Seccion(p: PropsSeccion) {
           if ('sub' in it) return <Submenu key={it.sub} s={it} {...p} />;
           if (sec.ocultar && !it.soon && !puedeVer(it, acceso)) return null; // Gestión / Configuración: sin permiso no se muestra
           return (
-            <ItemModulo
+            <ItemModulo rail
               key={it.k}
               m={it}
               puede={puedeVer(it, acceso)}
@@ -109,7 +109,7 @@ function Submenu({ s, acceso, pathname, contadores, favs, alternarFav, subAbiert
       >
         <IconoLucide n={s.i} className="icon" />
         <span className="text" title={s.l}>{s.l}</span>
-        <Contador b={insigniaDe(s.sub, contadores)} />
+        <ConteoMenu b={insigniaDe(s.sub, contadores)} />
         <span
           className={cn(
             'crm-nav-toggle inline-flex justify-self-end text-barra/35 transition duration-300 md:in-[.collapsed]:hidden [&_svg]:size-3.75',
@@ -123,13 +123,13 @@ function Submenu({ s, acceso, pathname, contadores, favs, alternarFav, subAbiert
       <div
         id={s.sub}
         className={cn(
-          'crm-submenu mr-3 ml-8.25 max-h-0 overflow-hidden border-l border-barra/10 pl-3.5 opacity-0 transition-all duration-400 ease-suave pointer-fine:ml-7.25 md:in-[.collapsed]:max-h-0! md:in-[.collapsed]:opacity-0!',
+          'crm-submenu mr-2 ml-8 max-h-0 overflow-hidden border-l border-barra/10 pl-4 opacity-0 transition-all duration-400 ease-suave pointer-fine:ml-7 md:in-[.collapsed]:hidden!',
           abierto && 'open mt-0.5 mb-1 max-h-100 opacity-100',
         )}
         role="menu"
       >
         {visibles.map((m) => (
-          <ItemModulo
+          <ItemModulo rail
             key={m.k}
             m={m}
             sub

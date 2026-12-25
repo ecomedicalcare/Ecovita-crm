@@ -18,7 +18,7 @@ cerrar cada ronda (sección «Dónde quedamos»). Las reglas de trabajo están e
 | Lenguaje | **TypeScript** en todo (Node ≥ 20.9) | monorepo npm workspaces |
 | Web (frontend) | **React 19 + Vite 6 + React Router 7**, SPA. **Tailwind v4 + shadcn/ui** por dentro con el aspecto del **kit** (`docs/plan-css-propio.md`; el CSS viejo que queda se migra por módulo) | `apps/web/` · kit en `apps/web/src/kit/` · módulos en `apps/web/src/modulos/<clave>/` |
 | API (backend) | **Next.js 15** solo como API (route handlers `app/api/<modulo>/[accion]/route.ts`), JWT con `jose` (access en memoria + refresh en cookie httpOnly), `zod`, `nodemailer`, `bcryptjs` (hash compatible con PHP) | `apps/api/` · lógica en `apps/api/src/modulos/<clave>/` |
-| Base de datos | **PostgreSQL 16** (esquemas por área: `seguridad`, `sistema`, `clinico`, `agenda`, `finanzas`, `documentos`, `ocupacional`, `pacs`…). Consultas con `sel`/`uno`/`ej`/`tx` de `apps/api/src/lib/pg.ts` (SQL con parámetros `:nombre`). El MySQL del CRM solo se **lee** para copiar datos en `/migracion` | `sql/pg/NNN-*.sql` (migraciones numeradas; van por la **087**) · plan en `docs/postgres/plan.md` |
+| Base de datos | **PostgreSQL 16** (esquemas por área: `seguridad`, `sistema`, `clinico`, `agenda`, `finanzas`, `documentos`, `ocupacional`, `pacs`…). Consultas con `sel`/`uno`/`ej`/`tx` de `apps/api/src/lib/pg.ts` (SQL con parámetros `:nombre`). El MySQL del CRM solo se **lee** para copiar datos en `/migracion` | `sql/pg/NNN-*.sql` (migraciones numeradas; van por la **109**) · plan en `docs/postgres/plan.md` |
 | Compartido | Tipos, catálogos y reglas que usan la web y la API | `packages/shared/src/` (compilar con `npm run build -w packages/shared`) |
 | PDF / impresos | HTML en el navegador → hojas paginadas (iguales a los mPDF del CRM, tamaño de papel configurable) | en cada módulo (`pdf/`) |
 | Publicación | Un solo sitio **iisnode** en SmarterASP (IIS) sirve API y web; al fusionar a `main` se despliega solo | `docs/despliegue-smarterasp.md` · `tools/empaquetar-smarterasp.sh` |
@@ -90,9 +90,23 @@ tokens releídos) gasta mucho más que el trabajo nuevo. Reglas:
      cómo se escribe y organiza el código de cada módulo (web, API, shared, SQL, piezas, tokens, pruebas) y trae
      `plantilla.md` para un módulo nuevo. Se usa antes de tocar código y va en el encargo de cada subagente.
    - Además: `.claude/skills/design-taste-frontend`, solo para movimiento y microinteracciones.
+   - **Auditoría de arquitectura** (Carlos 9-dic-2026): en `.claude/skills/` cargan solas desde `main` el paquete
+     `laguagu/claude-code-nextjs-skills` (`react-best-practices`, `next-best-practices`, `shadcn`,
+     `supabase-postgres-best-practices`… enlazadas a `.agents/skills/`, versión en `skills-lock.json`; si faltan,
+     `npx skills install`) y las propias `postgres-ts-audit` y `nextjs-ts-strict`. Plan: `docs/plan-auditoria-arquitectura.md`.
    - **Modern Web Guidance** (Google Chrome, Carlos 7-dic-2026): `.claude/skills/modern-web-guidance`, carga sola en cada
      chat y cuenta desde `main`. Se consulta antes de HTML, CSS o JS del navegador (diálogos, formularios, accesibilidad,
      rendimiento). Mandan CLAUDE.md y el kit. Actualizar: `bash tools/actualizar-modern-web-guidance.sh`.
+   - **Skills de diseño de CRM** (Carlos 14-dic-2026): `.claude/skills/crm-design-tokens`, `crm-data-density`,
+     `crm-forms-ux`, `crm-data-viz` y `crm-a11y-states` cargan solas desde `main`. Resumen las reglas de siempre
+     (`sistema-ecognia.md`, `reglas-espaciado.md`, `auditoria/estandares/`) por tema; se usan al construir o revisar
+     pantallas. Agentes nuevos: `auditor-ui-skills-crm` (UIX, revisa contra las 5) y `refactor-componentes` (REF-C, divide
+     componentes sin cambiar cómo se ven).
+   - **Skills externas** (Carlos 14-dic-2026, `.claude/skills/FUENTES-EXTERNAS.md`): las 16 de `AutumnsGrove/ClaudeSkills`
+     están copiadas en `.claude/skills/` y cargan solas. `czlonkowski/n8n-skills` (plugin `n8n-mcp-skills`) y
+     `hookdeck/webhook-skills` (núcleo + proveedores de WhatsApp, correo, pagos, GitHub y Calendly; el marketplace trae
+     858) están en `.claude/settings.json`. Si los plugins no cargan (nube), se leen del repo clonado en el scratchpad
+     igual que `ecovita-skills`. Para activar otro proveedor: `"<proveedor>-webhooks@webhook-skills": true`.
    - **graphify** (Carlos 7-dic-2026, para ahorrar tokens): mapa del código que se consulta en vez de leer archivos
      (`graphify callers X`, `explain`, `query`…). El gancho de arranque de `.claude/settings.json` corre
      `tools/graphify-arranque.sh`: instala `graphifyy` 0.9.127 si falta y rehace `graphify-out/` en segundo plano (~30 s,
@@ -194,15 +208,379 @@ tokens releídos) gasta mucho más que el trabajo nuevo. Reglas:
    `apps/api/.env.local` a `deploy/sitio/.env.production` y `PORT=4100 node deploy/sitio/server.js`.
 6. Pruebas visuales con Playwright (`tools/qa-responsive.cjs`, capturas a 240/280/320/375/768/1024/1440 px).
 
-## 6. Dónde quedamos (9-dic-2026)
+## 6. Dónde quedamos (25-dic-2026)
 
-> **Para el chat nuevo (9-dic):** hay tres frentes abiertos y ningún PR pendiente.
+> **Parte B · Ventas, POS y Caja M0–M7 (25-dic).** Cero CSS viejo en `modulos/ventas` y `modulos/pos` (5 hojas borradas;
+> `estilos/tokens-ventas.css` y `tokens-pos.css`), piezas del kit, axe limpio, sin saltos de 280 a 1440 px, editor, vista
+> y modales perezosos, espaciado revisado. Detalle en `docs/modulos/finanzas.md` §«Parte B · Ventas, POS y Caja».
+> Sigue el módulo 7 del plan (Contabilidad, Tesorería, Compras y Gasto Express).
+
+> **Parte B · Historia clínica M0–M7 (25-dic).** Cero CSS viejo (4 hojas borradas, `estilos/tokens-historia.css`), piezas
+> del kit, axe limpio, 5 fallas del probador arregladas (atajos, Escape, 404, cambios sin guardar), botones repetidos
+> quitados, la consulta manda su versión al guardar y la firma solo sale de consultas cerradas. Detalle y lo que queda
+> (Zod de escrituras, colores como tokens, `Chip` táctil) en `docs/modulos/historia_clinica.md` §«Parte B · M1–M7».
+
+> **Respaldos · res-1 (25-dic, Carlos eligió este plan).** Respaldo diario cifrado de toda la base, regla 7/4/12, pantalla
+> en `/base-datos` › Respaldos y herramienta para restaurar en una base vacía (`docs/restaurar-respaldo.md`). Migración
+> **148** (la 149 es del Consultorio; la siguiente es la 150). Detalle en `docs/plan-respaldos.md` §7. **Falta que Carlos** cree la clave de
+> recuperación en producción y descargue un respaldo antes de lim-2 (30-dic), más la copia por FTP de la carpeta privada.
+> Sigue res-2: copia en OneDrive, archivos incluidos (necesita la app de Microsoft con permisos de Graph).
+
+> **Parte B · Evaluación médica, fallas primero (24-dic, Carlos: «tiene varios inconvenientes»).** Lo lleva esta cuenta;
+> **Pacientes lo lleva la otra** (aquí quedó un avance sin PR en la rama `claude/project-thread-xmkxsy`). Corregidas 9
+> fallas (se borraba lo escrito, la firma del paciente no dibujaba, laboratorio mal leído…): ficha
+> `docs/modulos/evaluacion_medica.md` §«Parte B · fallas corregidas». Aplicados los 3 cambios visibles
+> que Carlos aprobó (barra del celular en una fila, una leyenda, sin «Editar» en firmadas). **M0 a M7 en dos entregas:** la 1 (lista, resumen,
+> historia y envíos) publicada en el PR #560; las fallas de datos clínicos, en el #561; la 2 (formulario y cierre) en
+> `modulo/evaluacion_medica-form` (PR #563), aprobada por Carlos el 25-dic: módulo cerrado en M0 a M7.
+> Pendiente de Carlos: desde qué presión deja de salir «Sano». Misma falla de «se borra al volver a la pestaña» por
+> revisar en Nómina (BancoNomina, CfgHonorarios, ReglasPonche, FormatosDecl) y Agenda (PanelAvisos).
+
+> **PACS · visor avanzado en la nube (pacs-d6), plan listo (24-dic, Carlos eligió la opción A).** Carlos lo trabaja
+> desde su otra cuenta. Plan completo (Claude Doc): https://claude.ai/artifact/JbgMWFmwP4gmNh8GZjNaP1; costos y opciones:
+> https://claude.ai/artifact/XpkPXjkXfQou3797V3m68V. Servidor Hetzner CX33 con Orthanc (plugin S3 con cifrado AES-256,
+> plugin de autorización que valida contra Ecognia) y OHIF (MIT) adaptado a Ecognia; originales en Cloudflare R2;
+> túnel de Cloudflare sin puertos abiertos. Rondas: d6-0 preparación (cuentas, subdominio `visor.`, **HTTPS en Ecognia**,
+> revisión legal), d6a servidor, d6b puente → nube, d6c botón «Abrir en visor avanzado» (clave de 30 min por estudio,
+> `puede_ver_pacs`, bitácora), d6d avisos al administrador, d6e retención (propuesto 5 años). Falta que Carlos haga d6-0.
+> También quedaron fusionados: guía del puente Windows/Mac `/pacs/guia-puente` (#540) y el ticket del portal que sale
+> solo al cobrar (qr-3, #541).
+
+> **Parte B · Pacientes M0–M7 (25-dic).** Las 12 hojas viejas de Pacientes borradas (CSS viejo 13 328 → 12 257
+> líneas), todo con piezas del kit, «Reintentar» en ficha y editar, cambios sin guardar en el formulario, Análisis y el
+> alta perezosos (CSS inicial 88 → 83 KB), axe limpio y espaciado a la escala. Ficha `docs/modulos/pacientes.md`
+> §«Parte B · M2 a M7». Siguiente módulo: lo abre el coordinador al fusionarse el PR.
+
+> **Parte B · Agenda y Tareas M0–M7 (24/25-dic).** Nómina e Inicio ya estaban completos. Agenda y Tareas sin CSS viejo
+> escrito (8 hojas de Tareas borradas), regla única de la cita en shared (`citaSchema`, `esperaSchema`), error con
+> «Reintentar», modales perezosos (Agenda 89 → 64 KB gzip), textos y axe limpio. Ficha `docs/modulos/agenda.md`
+> §«Parte B · M1 a M7». Esperan a Carlos los cambios de aspecto y de términos de esa sección. Siguiente módulo: Pacientes.
+
+> **Parte A del plan de interfaz cerrada (23-dic, Carlos eligió «Terminar la base común»).** ui-2, ui-3 y ui-4 ya
+> estaban hechos; quedaba el nombre `Contador` repetido (ahora `Conteo` y `ConteoMenu`). `docs/plan-ui-por-modulo.md`
+> §«Cierre de la Parte A». Solo queda lim-2 (30-dic; antes, clasificar 48 tablas nuevas en `tools/limpiar/tablas.mjs`).
+> **Sigue la Parte B** (M0 a M7 por módulo, Nómina primero). PACS sigue en pausa hasta el piloto con el E2.
+
+> **pacs-m2 · Hallazgo crítico y adenda (22-dic, Carlos: «Acuse registrado, 60 min» y «Adenda firmada aparte»).**
+> El informe se marca crítico con una línea. Al firmarlo, el estudio abre «Avisar hallazgo crítico» y se registra a
+> quién, cómo y cuándo. Mientras tanto sale en la campana, en la bandeja y en el encabezado; a los 60 min se escribe al
+> administrador. La adenda se firma aparte y sale debajo del informe en el PDF; el QR la menciona. Migración **142**.
+> Ficha `docs/modulos/pacs.md` §«pacs-m2». Sigue el plan de equipos (D1–D8).
+
+> **pacs-d1 · Puente con los equipos, base (22-dic, Carlos: «Procede» = D1–D8 y N1–N4 como se recomendaron).** Migración
+> **143** (puentes, equipos, bandeja `pacs.sin_asignar`, eventos y datos DICOM en estudios e imágenes), API pública
+> `/api/pacs/puente/:accion` con la clave del puente (lista de trabajo, recibir, estado) y la regla de unión por número
+> **e** ID del paciente en `shared`. Tarjeta «Puente con los equipos» en Configuración › PACS, y toda esa pantalla
+> pasó a Tailwind (Carlos: «Pasarla a Tailwind ahora»; CSS 13 978 → 13 923). Detalle en `docs/modulos/pacs.md` §«Puente con los
+> equipos». **Sigue pacs-d2** (Orthanc + Worklists + instalador), que necesita la lista de equipos de Carlos.
+
+> **pacs-d2 · El puente para cualquier equipo (22-dic).** Carlos: «debería tener una configuración para que cualquier
+> equipo pueda conectarse» (hoy SonoScape E2; a futuro GE o P40 Elite). `tools/puente-pacs/` (Orthanc + Worklists en
+> Docker, `puente.mjs`, `instalar.ps1`, `LEEME.md`) y tarjeta «Equipos de imágenes» en Configuración › PACS para dar de
+> alta cada equipo por su AE Title. Migración **144**. Falta confirmar en el E2 que tenga Worklist (su ficha solo nombra
+> Storage). **Sigue pacs-d3** (bandeja, «Llegó del equipo», clips) y el piloto pacs-d4.
+
+> **pacs-d3 · Bandeja, imágenes del equipo y vinculación (22-dic).** «Imágenes sin asignar» por estudio (asignar,
+> descartar), reproceso al dar de alta un equipo, «Llegaron del equipo» en el estudio, unión por el número escrito en el
+> ID del paciente con «Confirmar paciente» antes de firmar (Carlos: «Solo si no hay Worklist»; su E2 sí tiene Worklist),
+> y vincular el mini PC con código de 10 minutos. Migración **145**. **Sigue** clips MP4 (pacs-d3b) y el piloto pacs-d4
+> con las fotos del menú DICOM del E2 que Carlos manda el 23-dic.
+
+> **pacs-d3b · Clips en MP4 (22-dic).** El puente arma el video con ffmpeg y Ecognia lo reproduce en el visor. Migración
+> **146**. Sigue el piloto pacs-d4 con el E2.
+
+> **pacs-d3c · Medidas del ecógrafo (22-dic).** El puente lee el DICOM SR y Ecognia llena los campos del informe
+> («Medidas del equipo › Llenar campos»). Migración **147**. Los PR de este hilo van con fusión automática (Carlos).
+
+> **pacs-d3d · Aviso del puente (22-dic).** La lista de PACS avisa si el mini PC no late en 10 min, se atasca o deja
+> imágenes sin asignar.
+
+> **pacs-d5a · Capturar desde el equipo (22-dic).** Capturadora USB en la salida de video para equipos sin DICOM:
+> imagen PNG y clip MP4 desde el estudio.
+
+> **twm-pacs-b · PACS parte B a Tailwind (21-dic, Carlos: «Aprobar lo recomendado»; #497).** Informe, editor,
+> nuevo estudio, plantillas, historia, IA, retención y collage en Tailwind + kit; 12 hojas borradas (CSS 14 625 →
+> 13 978). Barra fija común `comun/BarraAcciones.tsx`; subida a 280 ms y 8 px ícono-texto (pendientes de la parte A);
+> Quill pasa a la capa base (arregla la barra del editor en oscuro, también en Notas y Médico-legales). PACS al 100 %
+> en `auditar-kit`.
+>
+> **Plan del informe de PACS (21-dic, Carlos: «Aprobar lo recomendado», E1–E9).** `docs/plan-informe-pacs.md`: hoja
+> única con títulos fijos y campos (mm/cm, volumen), barra como Word, plantillas con el mismo editor (TipTap) y frases
+> «/», asistente de IA experto con memoria (Claude por defecto, ChatGPT y Gemini) y mapa vascular arterial + venoso
+> unificado por etapas. Sigue **inf-1** en un chat nuevo.
+
+> **Documentos de base (20-dic, pedido de Carlos con la guía «Los 8 documentos…»).** `AGENTS.md` en la raíz y
+> `docs/PRD.md`, `DESIGN_SYSTEM`, `ARCHITECTURE`, `DATABASE`, `SECURITY`, `CODE_STYLE`, `TESTING`, `UX_FLOWS`, `API`,
+> `DECISIONS`, `ROADMAP`, `DEPLOYMENT` y `CHANGELOG`, hechos desde lo que ya existía; análisis y lo que falta reforzar en
+> `docs/base-documentos.md` (el PDF que los junta no se sube: el CI no admite binarios). Al cerrar cada ronda: entrada en
+> `CHANGELOG.md` y decisión nueva en `DECISIONS.md`.
+>
+> **twm-pacs-a · PACS parte A a Tailwind (19-dic, Carlos: «Aprobar lo recomendado» y «Aprobar y subir»; #494).**
+> Bandeja, estudio, visor, envío y portal en Tailwind + kit. Se borraron 6 hojas (CSS 14 992 → 14 625 líneas); nota del
+> perfeccionador ≈86 → 92. Arreglos de paso: «enviando» del envío, CSV repetido y el menú ⋯ del kit, que no se cerraba
+> al navegar (todo el CRM). Quedan para Carlos: la animación de subida (1 s o 280 ms) y la pausa de 4 px entre ícono y
+> texto. Del kit, para otra ronda: casillas, chips e interruptor bajo 48 px en táctil, y `PestanasGoo` a 240 px. Sigue
+> **twm-pacs-b** (informe, collage, plantillas y el resto de `pacs.css`; ahí se quita el ⚠ «Oscuro» de `auditar-kit`).
+
+> **Plan Tailwind por módulo (19-dic, Carlos: «solo la regla»).** Se comprobó que el CSS viejo no bajaba al pasar por
+> cada módulo (`css-tope` solo impide crecer; 99 hojas y ≈ 8 050 líneas en `modulos/`). Regla nueva en `CLAUDE.md`:
+> toda ronda que toque las pantallas de un módulo pasa su CSS a Tailwind y `css-tope` baja. Plan
+> `docs/plan-tailwind-modulos.md` (twm-pacs-a … twm-chicos, con ajuste de diseño y los agentes de estilo de su §5),
+> **aprobado** («Aprobar y subir», #493). Sigue **twm-pacs-a** en un chat nuevo. Sin revisión nueva en el CI.
+>
+> **pacs-e1 · envío completo de imágenes (19-dic, Carlos: «Si aprobados» y «Aprobar y subir»; fusionado #492).** En
+> «Enviar al paciente», «Imágenes que acompañan el informe» (`Alternar`): Collages (todos marcados) / Todas las imágenes
+> (originales JPG/PNG, miniatura y casilla) / Solo el informe; peso antes de enviar, tope único de **20 MB** por correo
+> (`MAX_MB_ENVIO_PACS`): si pasa, la API responde 413 y la web pide «Mandarlas por el enlace seguro» (nada se corta
+> solo, I11); .zip opcional con más de 10; nombres `ECO-0012_img-03.png`; bitácora con ids enviados y omitidos; DICOM
+> nunca adjunto. PAC-12 (PDF de verdad), PAC-15 (firmados sin lista: archivos hasta la firma) y PAC-17 (wa.me sin API ya
+> no entrega: «¿Lo enviaste?» → acción `whatsapp_enviado`). Config › PACS: `pacs_envio_imagenes`. Arreglo de paso: Next
+> cortaba las subidas en 10 MB («No se recibió ningún archivo»); `middlewareClientMaxBodySize` 60 MB y el middleware pone
+> 15 MB (60 el collage). Sin migración: la siguiente sigue siendo la **133**. Las rondas siguientes (pl-pacs1…3, pacs-m2,
+> map-0…6) van en un chat nuevo (Carlos).
+>
+> **pacs-m1 · lo firmado queda fijo (19-dic, Carlos: «Si aprobados»; fusionado #491).** Plan
+> `docs/plan-pacs-completo.md` (D1–D8 aprobados), agente `auditor-pacs-flujo` y skill `ris-pacs-flujo` (pacs-ag1). Migración
+> **132**: lado del estudio, imágenes y QR por versión firmada. Con el informe firmado no cambian imágenes, collages ni
+> lado; el QR viejo responde «reemplazado»; el PDF enviado lleva la marca `ecognia-pacs:<QR>` y la bitácora su huella;
+> «Informado»/«Entregado» exigen informe firmado y «Entregado» a mano deja su entrega. Ficha `docs/modulos/pacs.md`
+> §«Lo firmado queda fijo». Migración siguiente: la **133**. **Sigue pacs-e1** (envío: Collages / Todas las imágenes /
+> Solo el informe, collages marcados por defecto, tope claro con enlace, ZIP de más de 10, bitácora de lo omitido).
+>
+> **ESP-3 · 24 px entre las secciones de la página (19-dic, Carlos eligió la opción A; fusionado #490).** `.ck-page.ck-apilado` y sus
+> grupos directos (`.ck-page > .ck-apilado`) van a `gap-6` (`components/ecognia/plantilla-pagina.css`): 24 px en el
+> celular y 21 en escritorio (escala en rem). Fuera los `gap` propios de `.vd-page`, `.dm-page` y `.pl-page`. Las 29
+> páginas del menú quedan iguales. Los `ck-apilado` de modales y formularios no cambian. Pendiente (guardián ESP-1):
+> pasar sus grupos de campos a 8 px, y en la Agenda `clasesLista.ts:33` (`gap-2.5 mb-1.5`, ESP-2). Se le propone a Carlos.
+
+> **doc-4b · Diseño de la hoja de los médico-legales (19-dic, fusionado #487; Carlos aprobó A–E).** El selector «Documento» de
+> Plantillas › Diseño de la hoja suma **Legales** (`puede_gestionar_plantillas_doc` + ver legales). Piezas: membrete,
+> título, aviso de anulado/revocado, fichas, texto, declaración, otorga, firmas, verificación, legal y pie
+> (`medicolegal/pdf/hoja.ts` → `piezasDl`; la hoja de siempre sale idéntica, comprobado byte a byte). Con diseño, el
+> texto se reparte en hojas: las listas por punto (siguen numeradas) y las tablas por fila (`medicolegal/pdf/diseno.ts`,
+> `paginar` con `.partir`); el archivo PDF se arma hoja por hoja (`htmlABytes`). Cada documento guarda su diseño al
+> firmar (`diseno_id`, fuera de la huella SHA-256); lo firmado antes sale con la hoja de siempre. Interruptor
+> `dl_diseno_nuevo` apagado. Migración **131** (la siguiente es la **132**). Prueba e2e 23.
+
+> **doc-4a · Diseño de la hoja del informe de PACS y de la evaluación (19-dic, fusionado #486; Carlos aprobó lo
+> recomendado).** Plantillas › Diseño de la hoja tiene un selector «Documento» (Recetas · PACS · Evaluación, según
+> permisos). Cada tipo con su diseño (`informe_pacs` y `evaluacion` en `documentos.plantillas`) e interruptor
+> (`pacs_diseno_nuevo`, `eval_diseno_nuevo`, apagados). El encabezado y el pie se repiten en cada hoja; el cuerpo se
+> reparte con el `paginar` de siempre (`evaluaciones/pdf/diseno.ts`, `paginar.ts` en modo `.dz`). «Diseño de siempre»
+> sale igual a la hoja de hoy. Al firmar, el informe y la evaluación guardan su diseño (`diseno_id`; `plantilla_id` ya
+> era la plantilla de texto del informe). Vista previa en vivo con `kit/documento/VistaPreviaHtml`. Migración **130**
+> Prueba e2e 22.
+
+> **doc-3 · Diseño de la hoja de recetas y órdenes (18-dic, fusionado #485; Carlos aprobó B).** Nueva pestaña
+> **Plantillas › Diseño de la hoja** (permiso de Indicación médica): recetas, órdenes, referimientos e indicaciones con
+> el motor de bloques, UN diseño común (tipo `receta` en `documentos.plantillas`) y cada tipo con su color, símbolo y
+> título. Piezas movibles: membrete del médico (logo, centro, número y fecha), paciente, «Lo indicado», lugar/fecha/
+> vigencia, firmas y sellos, QR y banda; Datos nuevos `documento.vigencia`, `vigencia_dias` y `vence`. El diseño de
+> siempre sale igual a la hoja de hoy («Diseño de siempre» lo restaura); el papel lo manda «Reglas y papel». Cada
+> documento guarda la versión con la que salió (`plantilla_id`) y el interruptor «Usar el diseño nuevo»
+> (`indicacion_diseno_nuevo`, apagado) decide los nuevos. Imprimir, visor, PDF, correo, ZIP y validación pública usan el
+> diseño guardado (`docmed/diseno/`). La ruta `/api/documentos` acepta `receta` con el permiso de Indicación médica.
+> Migración **129** (la siguiente es la **130**). Prueba e2e 21. Arreglos del kit: el `Modal` no devuelve el foco si el
+> usuario ya pasó a otro campo, y el editor solo muestra «Pasar al…» al elegir un bloque (BTN-1). Sigue **doc-4**
+> (médico-legales, evaluación y PACS).
+
+> **doc-2b · Franjas y plantillas en un solo lugar (18-dic, en `modulo/doc-2b`; Carlos aprobó A y C).** El botón
+> «Fondo» del editor de documentos pasa a **«Franjas»**: color de las franjas del certificado (membrete, títulos de
+> sección como «Signos vitales», texto con línea a la izquierda y banda del pie) con Original, 6 tonos, «Otro color…» o
+> «Sin franja» (`pagina.franjas` en shared, variables `--fr-*` con el azul de siempre de respaldo; el sombreado de zona
+> de doc-2 ya no se dibuja). Los editores de **certificados y médico-legales viven en Plantillas** (pestañas con el
+> editor; `/certificados/plantillas` y `/medico-legales/plantillas` redirigen). Las cifras de recetas solo salen en sus
+> pestañas. Arreglo del kit: `PestanasGoo` pone la pastilla cuando las pestañas llegan después (idiomas). Sin migración.
+> Sigue **doc-3** (recetas, órdenes, referimientos e indicaciones con encabezado y pie del motor, vigencia como Dato).
+
+> **qr-2b · Portal del paciente (18-dic, en `modulo/qr-2b`, sobre qr-2a; V3, V4 y V6).** `/portal/V-…#k=CLAVE` (o
+> `/portal` a mano): número de visita + clave + fecha de nacimiento, 5 intentos fallidos cada 10 minutos por conexión y
+> por visita, sesión firmada de 30 minutos (reimprimir el ticket la cierra; en sessionStorage, sin datos del paciente).
+> Lista los documentos de la visita con su estado; los listos abren su página de `/validar` con un pase en el fragmento
+> (`#pase=`), así la descarga, la bitácora y la retención por cobro (fin-13) son las mismas de qr-1. La evaluación médica
+> dice «Se entrega en el centro médico». La primera descarga del informe de PACS deja el estudio «Entregado» (entrega
+> `portal`). V6: si la visita del documento ya tiene ticket, /validar muestra «Ir al portal del paciente» en vez de la
+> fecha de nacimiento (`GET /api/publico/pase?codigo=`). API `POST /api/publico/portal` (`modulos/visitas/portal.ts`);
+> web `modulos/portal`. Sin migración nueva. qr-2a (#482) y qr-2b se fusionan juntos. Sigue doc-3/doc-4.
+>
+> **qr-2a · Ticket de acceso de la visita (18-dic, en `modulo/qr-2a`; V1–V6 de Carlos).** La visita es el paciente en un
+> día (la cita la ancla) y reúne recetas, órdenes, certificados, evaluaciones y estudios de PACS de ese día
+> (`documentos.visitas`, número `V-AAAA-NNNNNN`). El «Recibo QR» pasa a **Ticket de acceso**: documentos de la visita con
+> su estado, número del estudio en código de barras (`lib/codigoBarras.ts`), QR a `/portal/V-…#k=CLAVE` (la clave va en
+> el fragmento) y la clave de 8 caracteres sin letras confusas. Cada impresión genera una clave nueva, solo se guarda su
+> huella scrypt, vence a los 90 días y queda en la bitácora (`POST /api/visitas/ticket`, `modulos/visitas`). Se imprime
+> desde Agenda, Recetas y Órdenes, PACS, Certificados y Evaluaciones; «Enviar por WhatsApp» con la plantilla nueva
+> «Acceso al portal» (Plantillas › Correos › Agenda). **Migración 128.** Sigue **qr-2b**: la página `/portal` (entrada
+> con número + clave + fecha de nacimiento, descargas con bitácora, «Entregado» en PACS) y quitar la descarga de
+> /validar para los documentos con ticket (V6). Hasta qr-2b el QR del ticket abre una página que todavía no existe.
+>
+> **qr-1 · Validación pública única (18-dic, fusionado #481; Q1–Q6 de Carlos).** Una sola dirección
+> `/validar/:codigo` con el tipo delante del token (IN-, CE-, EV-, PA-, RS-, ML-; `packages/shared/src/validacion.ts`);
+> las direcciones viejas de los QR ya impresos redirigen. Sin contenido clínico: paciente con iniciales y últimos 4 del
+> documento, sin texto, medicamentos, signos vitales ni procedimiento. El PDF y las imágenes de PACS solo con
+> «¿Es usted el paciente?» (fecha de nacimiento → pase de 30 min, `POST /api/publico/pase`, 5 intentos); lo reemplaza la
+> clave del portal en qr-2. Mismo límite (20/10 min) y bitácora `seguridad.validaciones` en todas (`lib/validacion.ts`),
+> también en la factura. PACS muestra «Anulado». Médico-legal con código opaco (`token_pub`). **Migración 127.** Sigue qr-2.
+>
+> **doc-5c · Correos de PACS y Evaluaciones (18-dic, fusionado #480).** Plantillas › Correos suma **PACS** (Informe
+> listo y Varios informes; `puede_cfg_pacs`) y **Evaluaciones** (`puede_cfg_evaluaciones`). La ventana «Enviar al
+> paciente» de los dos abre con el texto de la plantilla publicada ya lleno: si no se toca sale su diseño, si se cambia
+> sale lo escrito con el mismo diseño (`correos-motor/modal.ts`). En PACS los enlaces de verificación van fijos debajo del
+> mensaje (`anexoPacs`); la evaluación tiene el botón «Verificar mi evaluación» apagado de inicio; el WhatsApp se edita y
+> el enlace va al final. Configuración › PACS enlaza a Plantillas › Correos. Datos `estudio.*` y `paciente.apellido`. Sin
+> migración (la siguiente sigue siendo la **127**). **doc-5 queda completo. Sigue qr-1.**
+
+> **doc-5b · Correos de la Agenda y médico-legal (18-dic, en `modulo/doc-5b`).** Plantillas › Correos suma **Agenda**
+> (Confirmación, Recordatorio, Cambio de cita, Cancelación, Gracias, No asistió; permiso `puede_cfg_notificaciones`) y
+> **Médico-legales** (`puede_gestionar_plantillas_doc`, PDF siempre adjunto, sin WA ni SMS). Cada correo de la Agenda
+> con su SMS (salvo No asistió) y WhatsApp en confirmación, recordatorio y cambio. **Cambio de cita** nuevo: al mover
+> (arrastrar, con la casilla «Avisar al paciente») o editar la fecha u hora, y desde el portal del paciente; muestra
+> antes y ahora. Datos `cita.*` en el motor. Notificaciones (SMS, WhatsApp, Correos) y Legales enlazan a Plantillas ›
+> Correos. Lleva también el arreglo del foco de `confirmar` (e2e 18). Sin migración (la siguiente sigue siendo la
+> **127**). **Sigue doc-5c** (PACS y Evaluaciones) → qr-1.
+
+> **doc-5a · Correos al paciente editables (18-dic, en `modulo/doc-5`).** Plantillas › Correos: Certificados (certificado
+> y apostillado), Recetas y órdenes, Facturas (factura y cotización), cada sección con el permiso de edición de su
+> módulo. Asunto, mensaje, WhatsApp y SMS con Datos; botón y PDF adjunto; Restaurar al texto de hoy; vista previa en
+> escritorio y celular (375 px) con el mismo dibujante que el envío (`packages/shared/src/correo-dibujar.ts`); «Enviarme
+> una prueba» a mi correo; Guardar borrador / Publicar / Descartar. Sin publicado sale el texto de hoy. Migración **126**
+> (la siguiente es la **127**). **Sigue doc-5b** (Agenda con WA/SMS y Médico-legales) → doc-5c → qr-1.
+
+> **doc-2 · Certificados con el motor de bloques (18-dic, PR al subir).** Plantillas › Certificados tiene el diseño por
+> idioma (Encabezado · Cuerpo · Pie con piezas del sistema, carta o media carta, fondo por zona, aviso de cada zona y
+> «Pasar al…» para decidir si la firma se repite en cada hoja o va solo en la última), varias hojas solas, logo/firma/
+> sello reales y el interruptor «Usar el diseño nuevo» (apagado). Los 6 textos usan el editor con Datos y «Restaurar».
+> Sin «Datos del paciente» en el diseño de siempre (Carlos). Migración **125** (la siguiente es la **126**). Detalle en
+> `docs/propuesta-doc2.md` §Hecho. **Sigue doc-5** (correos por módulo) → qr-1 → qr-2 → doc-3/doc-4 → acc-2.
+
+> **doc-1 · Motor de documentos por bloques (18-dic).** Formato JSON validado con Zod, dibujante único (vista previa = PDF
+> = correo), migración **124** `documentos.plantillas` (la siguiente es la **125**), editor TipTap en `kit/documento/` y
+> la pestaña «Editor nuevo · prueba» en Plantillas (solo superadmin). Detalle en «En curso». **Sigue doc-2** (Certificados
+> al motor), luego doc-5 → qr-1 → qr-2 → doc-3/doc-4 → acc-2; pacs-ag1… siguen esperando su turno.
+
+> **Nómina COMPLETA (hon-4c2, 18-dic).** hon-4c2a (#471) y hon-4c2b (#472), fusionados en `main`: agentes de cierre sobre toda
+> Nómina y todo lo que Carlos aprobó («Apruebo lo recomendado»): espaciado, BTN-003 (foco del `Panel` del kit, afecta a
+> todos los módulos), BTN-005…008 y CON-007/008/009/012. Sin migración nueva (la siguiente sigue siendo la **124**).
+> Detalle en `docs/modulos/nomina.md` (sección hon-4c2). **Sigue pacs-ag1** → pacs-m1 → pacs-r1 → pacs-r2 → pacs-m2 →
+> plan de equipos (espera D1–D8).
+
+> **Honorarios médicos hon-1 … hon-4c1 (17-dic): fusionados en `main`** (último: #466). Migraciones hasta la **123** (la
+> siguiente es la 124). Todo el detalle en `docs/modulos/nomina.md` (secciones hon-*) y en `docs/propuesta-hon4.md`.
+> - hon-4a1 IR-17 y aviso del 606 · hon-4a2 constancia anual · hon-4b portal «Mis honorarios» (`/mis-honorarios`,
+>   permiso `puede_ver_mis_honorarios` al vincular el usuario en la ficha del médico, objetar y «Conforme»).
+> - hon-4c1 (P10): reportes «Honorarios por médico / por estudio» (Nómina › Reportes y Reportes › RR. HH., 2D·3D, Excel
+>   con bitácora); margen por estudio y producción por médico restan los honorarios (liquidados o «Con estimado»; solo
+>   lo cobrado en caja, la ARS queda en Nómina › Honorarios).
+> - **Sigue hon-4c2, el cierre de Nómina:** `probador-botones`, `escritor-pruebas-modulo`, `auditor-contratos` y
+>   `guardian-espaciado` sobre todo Nómina (incluye ponche y honorarios); las fallas con `reparador-funciones`
+>   (`/corregir`); después la ficha `docs/modulos/nomina.md` y `docs/modulos/README.md` como «completo».
+
+
+> **nom-9 · Reportes y cierre de Nómina (15-dic, Carlos: «Apruebo lo recomendado» dos veces): construida** en `modulo/nom-9`. Pestaña «Reportes» en Nómina y «RR. HH. y nómina» en Reportes (costo por grupo con 2D·3D, provisiones, vacaciones y vencimientos; Excel e impresión con bitácora); cuadre «N» C98–C104. De la auditoría: D5 en toda Nómina (salarios y recibos solo con calcular, aprobar o pagar; grupos de menos de 3 en «Otros»), frenos de cierre (`quincenas-cierre.ts`), mes completo para declarar, INFOTEP de la bonificación en la TSS, separación de funciones y CSV sin fórmulas. Sin migración. Ficha en `docs/modulos/nomina.md` y §7 de `docs/propuesta-nom-reportes.md`. nom-9b cerró los seis pendientes de la auditoría (kit táctil y de cifras, «Recalcular» con confirmación, FIN-6 con la migración 110 y FIN-7). Siguen honorarios (hon-1) y ponche.
+
+> **nom-8 · Salidas y liquidación (15-dic, Carlos: «Apruebo lo recomendado», D1–D9): construida** en `modulo/nom-8`, migración 109 (`nomina.liquidaciones`, tipo `liquidacion` y `etiqueta` en `nomina.periodos`, parámetros de preaviso, cesantía y plazo). «Registrar salida» desde Empleados crea la corrida «Liquidación de X» en Quincenas (promedio del último año ÷ 23.83, preaviso y cesantía por causa, vacaciones, regalía, pactado; préstamos solo de lo adquirido); se corrige o anula antes de aprobar; al aprobar queda de baja. PDF de comunicación a Trabajo y recibo de descargo; avisos de plazo. Ficha en `docs/modulos/nomina.md`. Sigue nom-9.
+
+> **nom-7 · Regalía pascual y bonificación (15-dic, Carlos: «Apruebo lo recomendado», D1–D8): construida** en `modulo/nom-reg`, migración 108 (`nomina.periodos` con tipo y año, `nomina.ajustes_regalia`, parámetros de los topes). Corridas aparte en Quincenas («Regalía 2026», «Bonificación 2025») con volante, banco, pago y asiento de la quincena; base mes por mes con «Corregir base»; utilidad de Contabilidad o a mano con nota; reporte impreso con bitácora; regalía estimada en la ficha › Salario. Ya unida con nom-8v (las ausencias filtran `tipo = 'quincena'`). Siguen: nom-8 (salidas y liquidación) y nom-9 (reportes); antes de cerrar Nómina, `probador-botones` y `escritor-pruebas-modulo`.
+
+> **nom-8v · Vacaciones, licencias y permisos (15-dic, Carlos: «Apruebo lo recomendado», D1–D8), rama `modulo/nom-vac`,
+> migración 107 (la siguiente es la 108).** Pestaña Ausencias (calendario + lista + formulario con saldo), ficha ›
+> Vacaciones, líneas de vacaciones / permiso sin goce / licencia SFS en la quincena, ausencia del médico en la Agenda y
+> licencias en las novedades de la TSS. Detalle en la ficha `docs/modulos/nomina.md`. Sigue en el plan: regalía (nom-7),
+> salidas y liquidación (nom-8) y reportes (nom-9).
+
+> **nom-7d · Declaraciones (15-dic, Carlos: «Apruebo lo recomendado», D1–D8), rama `modulo/nom-decl`, migración 106
+> (la siguiente es la 107).** Pestaña Declaraciones (TSS, novedades, IR-3, IR-13, DGT-3 y DGT-4), pago con asiento,
+> formatos «por confirmar» y vencimientos en Parámetros, permiso `puede_declarar_nomina`. Detalle en la ficha
+> `docs/modulos/nomina.md`. Kit: `PestanasGoo` acepta `corta` (nombre corto solo en la rejilla del celular).
+> Sigue en el plan: vacaciones y licencias (fila nom-6 del plan), regalía (nom-7), salidas (nom-8) y reportes (nom-9).
+
+> **nom-6 (15-dic, Carlos: «debe elegirse el banco … banreservas, popular, BHD León y una opción de confeccionar»,
+> rama `modulo/nom-6`, sin migración; la siguiente sigue siendo la 106).**
+> - Cada centro elige su banco en Nómina › Parámetros › Banco de la nómina. Se guarda en `nom_banco_config` (JSON).
+> - Hay tres formatos de fábrica y uno personalizado:
+>   - Banreservas: separado por comas, con cabecera H.
+>   - Popular: ancho fijo, con montos en centavos.
+>   - BHD León: «;» con títulos, en .csv.
+>   - «Personalizado»: se arma columna por columna, con cabecera, empleado y totales; separado o de ancho fijo; decimales,
+>     fecha, códigos de cuenta, sin tildes y extensión.
+> - **Ningún banco publica su plantilla:** los de fábrica son un punto de partida por confirmar. «Copiar y ajustar» los
+>   vuelve propios. Hay que pedirle a cada banco su archivo modelo y dejar el de fábrica igual.
+> - El archivo no sale si no se ha elegido el banco o si a un empleado le falta la cuenta.
+> - Motor en `packages/shared/src/nomina-banco.ts` y `nomina-banco-fabrica.ts`.
+
+> **nom-4 hecha (15-dic, «Apruebo lo recomendado», rama `modulo/nom-4`). Migración 105; la siguiente es la 106.**
+> - **D1:** el asiento de la quincena (sueldos, aportes e INFOTEP contra TSS, IR-3, INFOTEP, CxC de empleados, otros
+>   descuentos y sueldos por pagar) nace al aprobar, fechado al cierre; reabrir lo cancela o lo revierte. Cuentas
+>   `nom_cuenta_*_id` en el catálogo base (nuevas 210205 y 210206).
+> - **D4, D6 y D8:** se paga por empleado o en lote, por transferencia o cheque (de un banco) o en efectivo (de una caja).
+>   Cada pago lleva su asiento contra «Sueldos por pagar», más el impuesto a las transferencias y cheques como gasto
+>   bancario. La quincena queda `pagada` con el último recibo. Quien aprueba no paga, y nadie paga su propio recibo.
+> - **D7:** no se reabre después de un pago.
+> - **D5:** hay un CSV genérico para el banco, con la cuenta descifrada solo al bajarlo.
+>   **Falta saber de Carlos qué banco usa la clínica**, para hacer su formato propio.
+> - **D2 y D3:** el volante sale en media carta, al imprimir desde Nómina o en la página pública `/volante`. Llega por
+>   correo con un enlace de un solo uso que vence en 7 días; solo se guarda su huella, y se gasta al tocar «Ver mi
+>   volante» (no al cargar la página).
+> - **SEG-7:** `registrarLog(..., { estricto: true })` hace que no salgan sin bitácora estas exportaciones:
+>   - la quincena;
+>   - el archivo del banco;
+>   - el volante;
+>   - los documentos de empleados;
+>   - el anexo por empleado;
+>   - el reporte de salud;
+>   - el ZIP de historias clínicas.
+> - **Pendiente:** ESP-4 de antes de esta ronda (`CAMPOS` de Empresas con `gap-x-3.5 gap-y-3`, fuera de la escala), que
+>   va junto con ESP-6.
+> - **Pendiente:** la prueba de punta a punta de aprobar y pagar con un catálogo de cuentas real (la base local no
+>   tiene cuentas).
+
+> **Para el chat nuevo (14-dic, otra cuenta): sigue Nómina.** nom-3 (quincenas) está fusionada en `main` (PR de la rama
+> `modulo/nom-3`). Migración siguiente: la **103**. Lo que falta, en orden:
+> 1. **Pendientes de la auditoría de finanzas de nom-3** (ya hechos: FIN-1 salida en la 1.ª cierra el mes, FIN-2 INFOTEP
+>    sobre lo cotizable, FIN-4 la 1.ª simulada pide nota, FIN-5 dependientes ajustan al mes, FIN-7 el saldo del préstamo
+>    no se recorta en silencio, escala vacía bloquea). **Quedan:**
+>    - **FIN-3 resto:** `parametrosA` (`apps/api/src/modulos/nomina/quincenas-datos.ts`) debe avisar `parametro_falta`
+>      (bloquea) si falta una tasa o tope obligatorio (hoy cae a `?? 0`) y `parametro_por_confirmar` (sin bloquear) si un
+>      valor viene de prensa; y leer la categoría del empleado a la fecha de la quincena (`leer.ts:18` usa `current_date`).
+>    - **FIN-2b:** bonificación del INFOTEP del 0,5 % al empleado (`infotep_empleado_bonificacion` existe y no se usa).
+>    - **FIN-6:** guardar el id de la cuota en el origen de la línea (`origen_tipo='cuota'`, hoy guarda préstamo y número).
+>    - **FIN-8:** más pruebas (entrada en la 2.ª quincena, parámetros que faltan) y una prueba de integración de la API
+>      para aprobar y reabrir (cuotas cobradas y devueltas, novedades parciales).
+> 2. **Seguridad:** SEG-7 (`registrarLog` se traga su error: el CSV sale aunque la bitácora falle; es patrón de todo el
+>    CRM, decidir con Carlos si las exportaciones deben fallar sin bitácora) y `nomina.isr_escala` sin `creado_por`.
+> 3. **Pregunta a Carlos (ESP-6):** `CAMPOS` de `apps/web/src/modulos/empresas/clases.ts:45` usa `gap-x-3.5 gap-y-3`;
+>    la regla 8/16/24 pide `gap-4`. Es pieza compartida con Empresas (ya migrado): solo con su aprobación.
+> 4. **nom-4:** volante de pago (PDF al tamaño configurado y correo), pago (marcar `pagada`, archivo del banco) y asiento
+>    contable de la quincena. Primero la propuesta a Carlos (como `docs/propuesta-nom3.md`), luego construir.
+> 5. Después: empresas-7, fin-14d, app-6 (PWA), modo aplicaciones, validaciones y, al final, el dominio.
+> Prueba local de quincenas: `pg_ctlcluster 16 main start`, `source e2e/entorno.sh`, `SIN_BASE=1 bash tools/auditoria/levantar.sh`;
+> usuarios `e2e` (calcula) y `e2e2` (aprueba); quien calcula no aprueba y quien cobra en la quincena tampoco.
+
+> **Para el chat nuevo (9-dic):** hay cuatro frentes abiertos y ningún PR pendiente.
+> 0. **Interfaz por módulo:** `docs/plan-ui-por-modulo.md` (mensaje para pegar al final del plan). ui-1 hecha (#359);
+>    **lim-0 hecha** (inventario en `docs/modulos/limpio.md`; Carlos: del CRM viejo solo se quedan los
+>    pacientes; decisiones respondidas en su §6; **corte el 30-dic-2026**: hasta
+>    entonces van lim-1, lim-3, lim-5 y lim-2). **lim-1a hecha** (esquema en `/base-datos`; `/migracion` solo copia
+>    pacientes). **lim-1b hecha** (sin avisos, imágenes ni enlaces del CRM viejo; regla dura en el CI).
+>    **lim-3 hecha** (`/reservar`, horas libres sin nombres y script `reservar.js` para la web; Configuración → Horarios →
+>    «Reserva en línea»). **lim-5 hecha** (foto, firma y sello con `SubirImagen`; foto del paciente). **lim-3b hecha** (D3b: enlace «Mi cita» para cambiar o cancelar, con aviso de hora ocupada). **lim-2 preparada** (`tools/limpiar-datos.mjs` probado; corre el 30-dic con respaldo y confirmación de Carlos; V1–V9 por confirmar en `limpio.md` §4b). **arq-3 hecha** (migración 098 sin transacción, `buscarPaciente`, bitácora por cursor, Agenda por rangos, N+1 por lotes; `plan-auditoria-arquitectura.md` §4). **ui-2 hecha (11-dic):** D1–D4; fases 2, 1 y 3 (pestaña «Controles» en `/kit` con todos los estados, `auditar-kit` sin ✗, `ck-btn--primary` igual a `<Boton>`, select de 140 px arreglado). **Sistema Ecognia:** `docs/sistema-ecognia.md` + agente `perfeccionador-ecognia` (construir al empezar, revisar al cerrar); Carlos decidió el §99 el 11-dic (radios 8/16/24, botón de 48 px solo en táctil, densidad 4/8/16 · 8/16/24 · 8/24/32 y tamaño por resolución R2). **res-1 hecha (11-dic):** migración 099 (`web_visible`, `web_categoria`, `web_preparacion`, `web_destacado`; al empezar solo los servicios que crean cita), `serviciosWeb()` solo lo marcado, sección «Reserva en línea» en el formulario de Ítems, logo sin imagen rota. **res-2 hecha (11-dic, sin el video: Carlos lo pidió así):** maqueta A en escritorio y tablet (Pasos de 4 tramos, «Tu cita» fija, buscador y grupos, semana con horas libres, `?paso=`). **res-3 hecha (11-dic):** celular y tablet estilo app (`reservar/Movil.tsx`: barra con Atrás, botón fijo abajo con mini resumen y `pb-zona-segura`, pasos que se deslizan, «14 h»; `Opcion` a 48 px en táctil; tarjeta pública a 16 px; `PaginaValidacion` con `movilApp` y `abajo`). Pendiente de res-3 para ui-4: subir `BarraMovil`/`BotonFijo` al kit (SIS-9) y `scroll-padding` bajo la barra fija (SIS-8). **res-4 hecha (11-dic):** confirmación con ✓, boleto, .ics, «Cómo llegar» y «Cambiar o cancelar» (`POST /api/publico/cita` devuelve `codigo`); pie público con el logo Ecognia y `PuntoLuz`. **ui-3a hecha (11-dic, D1–D5 aprobados):** `Insignia`, `Vacio` (3 casos), `Actualizado` + `useConsulta().en`, puente de `.ck-tag`/`.ck-empty`. **ui-3b hecha (11-dic):** `Tabla` (era `Filas`, en `kit/Tabla.tsx`), `TarjetaCifra` (une `KpiChispa` y `Kpi`), mínimo táctil de 48 px en todo el CRM; ui-3 ✅. **ui-4a hecha (11-dic, D1–D6 aprobados):** Modal, Panel, `confirmar()` y menú ⋯ sobre Radix. **ui-4b hecha:** avisos sobre Sonner y `Aviso` de 4 tonos. **ui-4c parte 1 hecha:** un solo `Pasos` y `BarraMovil`/`BotonFijo` en el kit. **Ajustes de ui-4 hechos (11-dic, «apruebo las 5 con color rojo en cancelada»):** relleno de modales, zona segura en la hoja, burbuja dentro del modal, cancelada en `peligro`, errores con `role=alert`. **ui-4c parte 2 hecha (D2 `Formulario`):** ui-4 ✅. **ui-4d hecha:** router de datos (aviso de cambios sin guardar al navegar) y margen 16/24 en el marco. **ui-5 hecha (11-dic):** Recharts fuera; Chart.js lee los tokens `--graf-*` (`estilos/tokens-graficas.css`, mismos colores); pieza `AreaApilada` (`kit/graficas/AreaApilada`, ruta propia) y `TarjetaGrafica sinVista` para línea, dona y área; pie del globo visible en claro; fuera `'use client'`. Preguntas abiertas a Carlos: ámbar de la serie 4 frente al color de aviso, relleno de `.ck-grafcard` a la rejilla (ESP-3), `lg:pt-1` del marco a 8 px y radio del modal (T4). **ui-6a hecha (12-dic):** la red neuronal en un worker (fase 3 de rendimiento; nada cambia a la vista). **ui-6b hecha (12-dic):** vidrio sin recálculo, liquid rail, título de 24 px, pestañas de 40 px, tarjetas de cifras más bajas y logo Ecognia del menú más pequeño (no se quita: Ecognia se venderá como CRM; `marca-ecognia.md` §3). ui-6 ✅ y la base común (ui-1 … ui-6) completa. **lim-4 hecha (12-dic):** prueba de corte `e2e/flujos/11-corte.spec.ts` en el CI (altas de paciente, médico, estudio y cita; 40 rutas sin salida al sistema anterior). Parte A terminada. **Propuestas nuevas (12-dic):** `plan-vista-app.md` (celular como app: encabezado con la «E» de Ecognia sin contenedor y la clínica, **+** que solo crea, pestaña Apps; A1 barra igual para todos y A2 íconos con degradado y color propio **decididas**; faltan A3, A4; **aprobado todo el 12-dic: se construye**; encabezado del celular = E + título en las pestañas y Atrás + ícono del módulo + título dentro; en escritorio, «Vista aplicaciones» en la sección de Configuración del menú). **logo-1 hecha (12-dic):** el marco y el acceso siempre con Ecognia; fuera la tarjeta «Logos del menú». **app-1 hecha (12-dic):** encabezado del celular con la E + título o Atrás + ícono del módulo (colores por módulo en `estilos/tokens-apps.css`, pieza `marco/apps/IconoApp`); Personalizar y el tema en el menú de la cuenta; la clínica en el saludo del Inicio. **ESP-7 y ESP-8 aplicados (12-dic):** línea del saludo a 16/8 px y opciones del menú de la cuenta a 8 px con radio mediano. **app-2/3/4 hechas (12-dic):** barra Inicio · Agenda · + · Pacientes · Apps; hoja «Crear» con una sola lista (`marco/crear.ts`: hoja, botón «Crear» del encabezado en escritorio y Ctrl+K; `?nueva=1`/`?nuevo=1` en Tareas, Empresas y Compras); página `/apps` (`modulos/apps`) y «Vista aplicaciones» al final de Configuración en el menú. **app-5a hecha (12-dic):** la «E» del acceso sin contenedor, «Crear» junto al buscador en escritorio y las 4 tarjetas de «Crear» según el perfil (`INICIALES_PERFIL`); plan maestro del modo aplicaciones en escritorio (sin barra lateral, 4 KPI de ventas, «Volver a la barra lateral», barra de cada módulo con menús): `docs/plan-modo-aplicaciones.md` (map-0…, a futuro). Esperan a Carlos: la barra inferior con el ícono activo elevado y la paleta con el degradado del logo (maquetas antes/después enviadas). **app-5b hecha (12-dic, «apruebo todo»):** «Crear» vuelve a su sitio del encabezado y en `/apps` va a la derecha de su buscador; `/apps` centrada en tablet y escritorio (máx. 1024 px); barra inferior a 8 px con íconos de 24 px y el ícono activo que sube en una pastilla con degradado; paleta Ecognia con el degradado de la «E» del logo en el botón principal y la pestaña activa (`--eco-grad-boton`, el mismo en claro y oscuro, siempre con íconos y letra blancos). El plan del modo aplicaciones (8 KPI) espera. **app-5c hecha (12-dic):** título «Aplicaciones» a la izquierda; las 8 cifras en `/apps` de tablet y escritorio (`GET /api/apps/kpis`, una por permiso: ventas del mes con su cambio, utilidad bruta, por cobrar y por pagar vencido, citas de hoy, pacientes nuevos del mes, estudios por informar y tareas vencidas); buscador de 48 px en táctil como los botones. **app-5d hecha (12-dic):** liquid rail del menú opaco con «Color de la paleta» también en oscuro (antes quedaba al 16 %); pestañas de Personalizar fijas a todo el ancho y opacas, con la pastilla medida sin la escala del modal; fuera la flecha «Volver arriba» (la esquina de abajo a la derecha queda para el asistente de IA); avisos (Sonner y los del encabezado) arriba al centro bajo el encabezado, como Salesforce y HubSpot; «Vista aplicaciones» en el pie del menú sobre Configuración. **app-5e hecha (12-dic):** las 8 cifras de `/apps` en 3 columnas en tablet y los buscadores opacos en todo el CRM (`InputGroup` con `bg-card`; Carlos). **app-4b hecha (12-dic):** en el celular, al abrir un módulo desde Apps (todo lo que no es Inicio, Agenda ni Pacientes), su barra de secciones (`PestanasGoo` principal de la página) sale como rejilla de íconos `ico-app` con el color del módulo (`<main data-app>` + `app-<clave>`; `kit/goo/secciones.ts`); tablet y escritorio sin cambios; las pestañas anidadas, en tarjetas o modales y las que no tienen ícono siguen igual. Falta por módulo (app-7): poner la rejilla arriba, antes de las cifras, donde hoy va más abajo (Reportes, Nómina, Certificados). **app-7 (parte 1) hecha (13-dic):** escaneo app-0 de 41 rutas a 390 px (ninguna ensancha la página); en el celular el marco sube la rejilla de secciones justo bajo el encabezado de la página (antes quedaba 400–1300 px abajo, tras cifras y gráficas; ahora a 190–350 px) y el título grande de esas páginas queda solo para lectores, porque la barra de arriba ya lo muestra (F4); `ORDEN_CELULAR` y `marcarOrden` en `kit/goo/secciones.ts`. **app-7 parte 2 decidida (13-dic, tras investigar Salesforce, HubSpot, Zoho, Dynamics y Odoo; `plan-vista-app.md` §«Decisiones app-7»):** P1 orden en el JSX de cada página (encabezado → secciones → filtros → contenido; luego `ORDEN_CELULAR` deja de reordenar); P2 las vistas (Día/Semana/Mes/Año, «Ver como») con `Alternar`, no rejilla; P3 un solo título en todo el celular; P4 en el celular una acción principal + «⋯»; P5-A se mantiene la rejilla (más de 8 secciones: 7 + «Más»). **app-7 parte 2 (13-dic, rama `modulo/vista-app-13`):** P2 (Día/Semana/Mes/Año de Tareas con `Alternar`), P3 (en el celular el h1 de la raíz de cada módulo queda solo para lectores; `main[data-raiz]` en `Marco.tsx`), P4 (pieza del kit `AccionesCabecera`: en el celular la acción principal + «⋯» con el resto; tablet y escritorio igual; en 26 encabezados y en `/kit`) y P5 (rejilla con más de 8 secciones = 7 + «Más», solo en el celular; `repartir` en `kit/goo/secciones.ts` con prueba) hechos. Espaciado de la barra del calendario de Tareas a 8/24 (guardian). **vista-app-14 (13-dic, pedido de Carlos):** el liquid rail del menú vuelve a estirarse entre módulos (no se reinicia con los repasos del ResizeObserver); con el menú colapsado se marca el módulo y nunca el submódulo escondido (submenú `hidden` al colapsar); el zafacón de la Agenda pasa abajo al centro (la esquina derecha es de Eco Jarvis); maqueta de L2 y L3 en `propuesta-logo-clinica.md` §4. **L2 y L3 decididos (Carlos, 13-dic): A y A** (entra el ícono cuadrado opcional en documentos, reserva y correo; el menú sigue con la inicial). Sigue logo-2. **P1 hecho (13-dic, aprobado por Carlos, por grupos; PR #414 Finanzas, #415 Clínico y #416 Directorios):** en 21 páginas las secciones van justo bajo el encabezado en el JSX, también en escritorio; `FranjaResumen` pone las pestañas antes de las cifras; `PestanasGoo` gana `entre` (Usuarios); `SeccionesHc` en Historia; `ORDEN_CELULAR` ya no reordena (solo h1 e ícono para lectores). app-7 ✅. **Ajustes tras la revisión (13-dic, «aprobado todo»):** ESP-1 (`.ck-actions` con `gap` de 0,5 rem en todo el CRM), el mismo aire antes y después de las secciones (`ck-apilado` en Recetas/Órdenes, Plantillas y Usuarios; el encabezado sin margen propio en todas las medidas), en el celular «Resumen» alineado con la rejilla, `PestanasGoo` con `id`/`aria-controls`/`aria-labelledby`, prop `controla` (Historia, Ítems, Inventario) y, en el celular, baja hasta el contenido si quedó bajo el pliegue; muestra de `entre` en `/kit`. **logo-2 hecha (13-dic, rama `modulo/logo-2`):** Configuración › Mi empresa › nueva sección «Identidad en documentos» (`empresa/Identidad.tsx`): logo principal, logo para fondos oscuros (la pantalla de turnos ya lo usa; en Turnos solo se ve, con enlace a Mi empresa, y fuera `logo_turnos`) e ícono cuadrado opcional (`clinic_icono_path`, público por `/api/publico/logo`); ancho y alto en mm con tope por papel (`PAPELES_LOGO` y `logoEnPapel` en shared, con prueba) y posición izquierda/centro/derecha (`clinic_logo_alinear`); vista previa en vivo con la pieza `components/ecognia/VistaLogo` (receta carta, ticket 80 mm, correo, reserva en celular; utilidades en `estilos/tokens-identidad.css`). Sin migración: son claves de la configuración. Los logos salieron de «Firma y sello». **logo-2b (13-dic, «como en los CRM modernos»):** una sola fuente para los logos (como el Brand Kit de HubSpot o Themes and Branding de Salesforce): migración **100** pasa `tv_logo_path` al logo oscuro si faltaba y vacía la clave vieja; nadie más la lee; el botón «Cambiar en Mi empresa» de Turnos solo sale con el permiso de la clínica (`puedeLogo`). Migración siguiente: la **101**. **logo-3 hecha (13-dic, rama `modulo/logo-3`):** una sola regla para el logo en los impresos (`lib/logoDoc.ts`: `imgLogo`, `filaLogo`, `partesMembrete`; `estiloLogo` y `IdentidadDocs` en `shared/identidad.ts`, que viajan con `/api/marco`). Hay un interruptor por grupo en la tarjeta «Dónde sale el logo»: clínicos, médico-legales, facturas, tickets, correos y reserva. También el interruptor «Tickets en blanco y negro». Son claves de la configuración, sin migración. Se aplica en recetas, PACS, evaluación, notas, salud ocupacional, certificados (con su propio ancho), médico-legales, historia clínica (pdfmake), facturas, tickets de venta, turno, recibo QR y cierres de caja y de la Agenda. Todos los correos a pacientes y empresas (citas, PACS, indicaciones, certificados, evaluaciones, reportes de salud y facturas) llevan una cabecera con el ícono (`cabeceraCorreo`). La reserva usa el ícono o el logo oscuro en modo oscuro. `auditor-impresos` no deja fallas en carta, media carta, A5, 80 y 58 mm (prueba `apps/web/test/logo-doc.test.ts`). Fuera la ruta vieja `images/logoadmin.png` en certificados y médico-legales. **og-1/og-2 hechas (13-dic, rama `modulo/og-enlace`, aprobado por Carlos):** vista previa del enlace en WhatsApp para `/reservar`, `/mi-cita` y `/validar/<documento>` (`docs/propuesta-vista-previa-enlace.md`). Un rewrite de `next.config` manda esas rutas a `app/api/publico/pagina/[...partes]`, que entrega el mismo `index.html` con `<title>` y `og:*` (sin datos del paciente; P0). La imagen 1200 × 630 (`/api/publico/og`, `ImageResponse` de `next/og`, unos 30 KB) lleva el ícono o la inicial de la clínica y el nombre, y respeta el interruptor «Reserva en línea». Falta probarla en WhatsApp real con `APP_URL` de producción. En local, para probar, se copia `apps/web/dist` a `apps/api/public/` (ignorado por git). **«Tickets en blanco y negro» (opción A, Carlos):** atenuado y deshabilitado mientras «Tickets térmicos» está apagado (`Fila apagada`). **Espaciado de Configuración (13-dic, «aplícalos los 4», rama `modulo/espaciado-empresa`):** tarjetas con cuerpo de 24 en los 4 lados (16 en celular) y encabezado 16 × 24; filas `cfg-fila` a 16 con radio 8 y 8 px entre filas seguidas del cuerpo; interruptor con área de toque invisible de 48 × 48 en táctil (`.ck-switch::before`, todo el CRM). **Ajustes de Configuración y deslizables (13-dic, rama `modulo/ajustes-config-14`, aprobado por Carlos):** 24 px entre grupos en el cuerpo de las tarjetas (8 entre filas seguidas); pieza del kit `Deslizable`/`useDesvanecer` (`kit/Deslizable.tsx`): el borde se desvanece mientras queda contenido de ese lado, en Reportes (rangos), Historia (citas de hoy), Tareas (semana) y la barra de secciones de Configuración; F6: en táctil sin flechas en las pestañas y fichas deslizables, solo el desvanecido; la barra de secciones de Configuración baja a 4.5rem y ya no queda tapada por el encabezado. **El dominio queda para el final del plan** (Carlos aún no tiene el subdominio; luego `APP_URL`, HTTPS, claves y la prueba real en WhatsApp). **nom-2 hecha (13-dic, «Si apruebo todo», D1–D7; rama `modulo/nom-2`):** migración **101** (`nomina.conceptos` con 18 de sistema y banderas TSS/ISR/regalía, `novedades`, `prestamos`, `prestamo_cuotas`, `prestamo_movimientos`) y cuenta **110207 Cuentas por cobrar a empleados** (`nom_cuenta_cxc_empleados_id`); pestañas Novedades y Préstamos, Conceptos en Parámetros y «Préstamos y novedades» en la ficha; quien registra no aprueba; tope del 30 % del neto con las cuotas de otros préstamos y propuesta de cuántas cuotas; desembolso, abono, pausar cuota y anular con su asiento y su reverso; solo los descuentos del art. 201 (`revisarDescuento` en shared, con prueba). Piezas del kit K1–K4 en `kit/Formulario.tsx` (`CampoControl`, `ZonaArchivo`, `TITULO_SECCION`, `Filtro`) y el nombre de la fila que envuelve en el celular. **nom-2b (13-dic):** separación de funciones: quien aprueba un préstamo no lo desembolsa y nadie maneja sus propios préstamos ni novedades. Migración siguiente: la **102**. Sigue nom-3 (cálculo de la quincena, que cobra las cuotas y aplica las novedades aprobadas): **nom-3 hecha (14-dic, «Aprobado las 8», rama `modulo/nom-3`):** migración **102** (periodos, recibos, líneas); motor en shared con prueba (D1–D8); pestaña Quincenas (calcular, aprobar por otra persona, reabrir con nota, recibo línea por línea, exportar CSV con bitácora) y Parámetros con «Nuevo valor» y «Cargar la oficial» de la escala del ISR. Migración siguiente: la **103**. Sigue nom-4 (volante, pago y asiento). Sigue app-4b (secciones del módulo como íconos al abrirlo desde Apps), logo-2/3, app-6 (PWA) y `propuesta-logo-clinica.md` (marco siempre Ecognia, logo de la clínica solo en documentos; L1–L3). **Sigue: lim-2 el 30-dic** (con respaldo y confirmación escrita; el video de reglas, cuando llegue, va a `reglas-espaciado.md`; `docs/plan-reservar.md`, res-3…4, maqueta `docs/maquetas/reservar-a.html`). **Reglas nuevas de Carlos:** `docs/reglas-espaciado.md` y el agente `guardian-espaciado` en cada ronda de interfaz (Carlos mandará un video con más reglas). **Logo del menú lateral:** propuesta A/B/C en la conversación del 10-dic (A = quitar el logo grande y dejar ícono + nombre + RNC); decide Carlos, va en ui-6. Carlos decidió: solo Tailwind + piezas Ecognia con Radix por dentro, gráficas con
+>    Chart.js, «Actualizado hace…» en vez de pull to refresh, liquid rail en el menú y Ecognia sin datos ni conexión con
+>    el CRM viejo (formulario de citas propio en vez de `procesar-cita.php`).
 > 1. **Empresas:** **empresas-6 hecha** (factura consolidada con anexo, cobro en Ventas, estado de cuenta, recordatorio y
->    KPI de dinero; migración 093). **empresas-7 hecha** (portal de la empresa, migración 094): **plan de Empresas completo**. Eco en la ficha pasó a
->    `docs/plan-asistente-ia.md` §5 (se hace con el asistente). Plan `docs/plan-empresas.md`; ficha
->    `docs/modulos/empresas.md`. Migración siguiente: la **095** (confirmar en `main`).
-> 2. **Rendimiento:** decidir con Carlos partir el CSS por módulo y aligerar el marco; luego fase 3 («En curso»).
-> 3. **Tailwind + shadcn:** módulos que faltan, en «En curso», junto con el estilo de tarjetas y panel propio.
+>    KPI de dinero; migración 093). **empresas-7 hecha** (portal de la empresa, migración 152): **plan de Empresas completo**; Eco en la ficha pasó a `docs/plan-asistente-ia.md` §5. Plan `docs/plan-empresas.md`; ficha
+>    `docs/modulos/empresas.md`. Migración siguiente: la **099** (097 de lim-2, 098 de arq-3).
+> 2. **Rendimiento:** sus fases 3 y 4 entran en la ronda ui-6 del plan de interfaz; cada módulo se mide en su fase M4.
+> 3. **Tailwind + shadcn:** ya no va aparte: es la fase M1 de cada módulo en el plan de interfaz.
+> 4. **Auditoría de arquitectura (9-dic):** `docs/plan-auditoria-arquitectura.md` (10 cuellos de botella, rondas arq-1 …
+>    arq-4 en el plan de interfaz). Carlos aprobó la Fase 1 y las correcciones. **arq-3a hecha** (migración 096, tiempos
+>    límite en el servidor) y **arq-1 hecha** (toda gráfica Chart.js pasa por `kit/graficas/Lienzo`). Sigue **lim-2**
+>    en la Parte A (vaciado con lista blanca, probado con datos ficticios). Migración siguiente: la **097**.
+
+> **9-dic · Finanzas fin-14 (integridad contable):** 14a hecha (PR #337, migración 087: cuadre, inmutable, períodos
+> cerrados). **14b hecha** (migración **094**: `Idempotency-Key` en todo lo que asienta, `lib/idempotencia.ts`; ficha
+> `docs/modulos/finanzas.md`). **14c hecha** (migración **095**: `public_id` y alcance en cada ruta financiera,
+> `lib/idPublico.ts`). **Siguen** 14d (pruebas del libro mayor y concurrencia) y el cierre con los auditores. Migración
+> siguiente: la **096**.
 
 > **9-dic · Nómina: criterios al día antes de empezar.** `docs/plan-nomina.md` §0 reúne lo vigente para un módulo
 > nuevo: estructura de la skill, línea gráfica Ecognia, Tailwind + shadcn desde el inicio, la plantilla de página con
@@ -695,14 +1073,20 @@ tokens releídos) gasta mucho más que el trabajo nuevo. Reglas:
   Certificados, Vademécum), plantillas rápidas con colores y vista previa en documento · #113 Layout libre del collage.
   Ficha completa: `docs/modulos/pacs.md`. PACS **no usó migraciones** (rango 040–049 libre).
 - **Otra cuenta:** Notas de evolución completo (#101–#103), inventario-1 (#107, migración **034**).
-- Migraciones: van por la **094** (ver «Dónde quedamos»). `npm run verificar` en verde en `main`.
+- Migraciones: van por la **152** (ver «Dónde quedamos»). `npm run verificar` en verde en `main`.
 
 ### 6.2 Esperando a Carlos
+- **PACS con los equipos (14-dic):** `docs/plan-pacs-equipos.md` espera D1–D8 y la lista de equipos (tipo, marca,
+  modelo, si tienen DICOM/Worklist). No se construye antes.
 - **Pasaporte para calibrar la lectura:** las cédulas ya están; falta una foto y un escaneo de la hoja de datos de un
   pasaporte. Usarlos **solo en local** (scratchpad), nunca en el repo; revisar `ZONA_MRZ` en
   `apps/web/src/modulos/pacientes/lector/leer.ts` y probar con Playwright («Leer documento» → subir → «Continuar»).
-- **Revisión de diseño del kit:** en `06-ck-animaciones-goo.css` se corrigió que un `ck-select` dentro de un `ck-field`
-  midiera 140 px de alto en celular (afecta a todos los formularios migrados): Carlos debe verlo (regla de lo ya migrado).
+- **Revisión de diseño del kit:** el `ck-select` de 140 px de alto en celular quedó arreglado en todos lados (ui-2 fase 3:
+  tope `max-h-9` en `puente-kit-4.css`; antes solo dentro de `ck-field`). Carlos lo ve en `/kit` › Controles a 390 px.
+- **Espaciado de Legal (guardian-espaciado, 11-dic):** ESP-2 `.sp-doc` con relleno de hasta 28 px → `p-6 max-sm:p-4`;
+  ESP-3 `.sp-derechos` con `.6rem`/`.8rem` → `gap-2` y `p-4`. Ya migrado: se aplica solo si Carlos lo aprueba.
+- **T4 (radio exterior = interior + relleno):** la `Card` del kit mide 14 px de radio; con `p-6` y botones de 10 px
+  tocarían 34 px y no hay token así. Decidir en `tokens-linea.css` para todo el kit (no pieza por pieza).
 - **PACS, preguntas abiertas a Carlos:** (1) si la vista **Tabla** de Plantillas de informe también debe quitar los grupos
   por tipo y las flechas (en Tarjetas ya se ordena arrastrando, como el CRM); (2) si `nombreLegible()` (nombres en
   MAYÚSCULAS → nombre propio al mostrarlos) se aplica también en Pacientes, Agenda y el resto (hoy solo PACS).
@@ -763,6 +1147,163 @@ Para retomar, decirle a la IA: «lee `docs/traspaso.md`, revisa `git log` de `ma
 abiertos, y continúa donde quedó». Con eso basta: la rama y el PR guardan el código; este archivo, el contexto.
 
 ### En curso
+- **Parte B · Ventas, POS y Caja (25-dic, hilo «Pasar Ventas, POS y Caja por las 8 fases»):** rama
+  `claude/project-thread-gdtdf2`. M0 a M7 de `modulos/ventas` (lista, documento, caja, equipos, validar) y `modulos/pos`.
+  No toca la lógica de cobro ni la API; coordina en `index.css` y `estilos/modulos-propios.css`. M0–M7 hechas; PR con
+  fusión automática.
+- **Notas de evolución, Parte B M0-M7 (25-dic):** fallas de datos y guardado en el PR #566; el rediseño es el PR #569
+  (rama `modulo/notas-evolucion-ui`) y espera la aprobación de Carlos (detalle en `docs/modulos/notas_evolucion.md`).
+- **Historia clínica, Parte B M0-M7 (25-dic, otra cuenta):** publicada en el PR #568. Sigue fcu-1 sobre Historia, en el
+  hilo de flujo clínico.
+- **Consultorio, twm-docmed-emitir (25-dic, hilo aparte):** rama `claude/project-thread-40yeq9`. con-1 a con-7 publicadas
+  (PR #556, #562, #564, #570 y #571). La ronda pasa las ventanas de Receta, Órdenes y Certificado al kit (sin migración; la
+  siguiente es la 152) y espera la aprobación de Carlos con capturas. Sigue el cierre del módulo; con-8 la lleva fcu-2. Evaluación médica va en otro hilo
+  y Pacientes en la otra cuenta: este hilo no los toca.
+- **Skills externas (20-dic, esta cuenta):** rama `modulo/skills-externas`: ponytail, obsidian-skills y ui-ux-pro-max
+  como marketplaces en `.claude/settings.json`; spec-kit con `specify init` (skills `speckit-*` y `.specify/`). Notas y
+  commits en `.claude/skills/FUENTES-EXTERNAS.md`. Los 14 documentos de base de la otra cuenta están en el PR #495 (abierto).
+- **twm-pacs-b:** fusionada (#497).
+- **Plan del informe de PACS:** aprobado (#498). inf-1 (#499) e inf-2 (#500, Carlos aprobó cómo se ve) fusionadas.
+  inf-3 (#501), inf-4 (#502) e inf-3b (#503) fusionadas y aprobadas por Carlos: parte B cerrada. **ia-inf-1**
+  (#504, IA y APIs; aprobada por Carlos). **ia-inf-2** (#505, aprobada). **ia-inf-3** (#506, aprobada). **ia-inf-4** (#507,
+  aprobada; cierra la parte C). **map-0** (#508; M1–M4 aprobados).
+  **map-1** (#509, aprobado). **map-2a** (#510, aprobado; pantalla `/pacs/:id/mapa`). **map-2b** en `modulo/map-2b`
+  con PR y fusión automática: el mapa en la hoja impresa y el correo, y el mapeo agregado «Por facturar» (Caja, Agenda,
+  entrega retenida hasta cobrarlo). Aprobado por Carlos (22-dic-2026).
+  **map-3** (mapa del cuello, #512) aprobado por Carlos (22-dic-2026). 
+  **map-4** (miembros superiores y mapeo para fístula, KDOQI 2019; #513, en `main`) aprobado por Carlos (22-dic-2026).
+  El cuello (map-3) entró con map-4.
+  **map-5** (abdomen y cierre del mapa con auditores) #514 en `main` (arreglos de cierre en #515), **aprobado por Carlos
+  el 22-dic-2026**. Con map-5 queda completo el plan del mapa vascular (`docs/plan-informe-pacs.md` §5).
+  Pendiente para Carlos: el radio de las cajas internas de PACS (T4). El PR #512 (map-3) se cerró sin fusionar.
+  Pendiente: que un médico revise los resúmenes de la biblioteca (`pacs/ia-biblioteca.ts`). Pendiente de Carlos: el
+  correo del informe todavía dice «informe radiológico» (`PACS_ASUNTO0`/`PACS_CUERPO0` y `envios/datos.ts`).
+- **pl-pacs1** (estilo por pieza, #516, en `main`) aprobado por Carlos (22-dic-2026).
+- **pl-pacs2** (hoja de imágenes, #517) aprobado por Carlos (22-dic-2026): de siempre es solo el collage («Solo la imagen»).
+- **pl-pacs3** (paletas del centro, #518) aprobado por Carlos (22-dic-2026). `pacs_diseno_nuevo` sigue apagado: Carlos
+  lo enciende él mismo.
+- **pacs-m2** (hallazgo crítico con acuse y adenda firmada aparte, migración 142) en `modulo/pacs-m2` con PR y fusión
+  automática (#519), aprobado por Carlos (22-dic-2026). El plan de PACS sigue en otro hilo de Carlos.
+- **Plan de documentos y acceso (18-dic, esta cuenta):** D1–D5 aprobados. acc-1 (#474) y res-1 (#475) fusionados.
+  **doc-1 hecho** en `modulo/doc-1` (PR al mostrárselo a Carlos): formato de bloques y dibujante único en shared
+  (`documento-bloques.ts`, `documento-datos.ts`, `documento-dibujar.ts`), migración **124** `documentos.plantillas`, API
+  `/api/documentos/*` (solo superadmin mientras está en prueba, bitácora), editor TipTap perezoso en `kit/documento/` y
+  la pestaña «Editor nuevo · prueba» en Plantillas. Prueba e2e 16 compara vista previa y PDF (carta y media carta).
+  El editor pesa 155 KB gzip aparte (el inicio sigue en 296 KB). Pendiente para doc-2: partir solo en hojas cuando el
+  texto no cabe (hoy se usa «Salto de página»), logo y firma reales, y pasar Certificados al motor. doc-1 fusionado (#476). **doc-2 hecho** en `modulo/doc-2` (PR con fusión
+  automática): F1–F6 y los cambios del 18-dic (`docs/propuesta-doc2.md` §Hecho); migración **125**, la siguiente es la
+  **126**. doc-5a (#478), doc-5b (#479) y doc-5c (#480) fusionados; qr-1 fusionado (#481); qr-2a (#482) y qr-2b (#483) fusionados; doc-2b fusionado (#484); doc-3 fusionado (#485). **Sigue doc-4**.
+- **Para la otra cuenta (17-dic, esta cuenta la deja libre):** no hay ramas ni PR abiertos de esta cuenta; `main` tiene
+  todo hasta hon-4c1 (#466). Toca **hon-4c2** (ver «Dónde quedamos»): rama nueva `modulo/hon-4c2` desde `main`.
+  Esperan respuesta de Carlos (no tocar sin su visto bueno):
+  - Plan PACS D1–D8, espaciado del kit K-1…K-4, puntos abiertos de pon-4a y el `gap` global de `.ck-apilado`.
+  - Lo que Carlos debe configurar: claves de Turnstile y HTTPS (reserva en línea), correo de salida y correos de los
+    médicos (envíos), cuenta «ISR retenido» en Compras (pago del IR-17).
+  - **PACS aprobado (17-dic):** `docs/propuesta-agente-pacs.md` (A1–A5 y R1–R4 con lo recomendado; ticket de
+    resultados aparte de la factura y portal del paciente). Orden: pacs-ag1 → pacs-m1 → pacs-r1 → pacs-r2 → pacs-m2;
+    después hon-4c2 o en paralelo según Carlos.
+  - **Plan nuevo (17-dic):** `docs/plan-documentos-acceso.md` (login, solicitar acceso SaaS, reserva, editor de
+    documentos por bloques, correos por módulo, QR). Espera D1–D5 de Carlos; se trabaja en la otra cuenta.
+  - Pruebas locales: base `e2e` ficticia (usuario `e2e`, médico 9001 «Marta Prueba Ficticia» vinculado al usuario 1).
+- **cfg-nom y hon-1a (16-dic, esta cuenta):** rama `modulo/cfg-nom` (sale de `modulo/hon-1`). hon-1a: Nómina › Honorarios ›
+  Acuerdos (migración 116, permiso `puede_gestionar_honorarios`). cfg-nom (Carlos aprobó C1–C7): la configuración de Nómina
+  y del ponche pasó a Configuraciones › Nómina y personal; en Nómina salen Parámetros y Estructura y entra «Configurar».
+  **hon-1b** fusionada (#455). **hon-2a** en `modulo/hon-2` (Carlos aprobó A1–A6 de
+  `docs/investigacion-honorarios-ars.md`): ARS y códigos por médico (migración 117), Honorarios › Quién factura con
+  sugerencia y choques en la campana. **hon-2a** fusionada (#456). **hon-2b** en `modulo/hon-2b`: Honorarios › Producción (parte del paciente, parte de la ARS cuando paga, menos glosa e insumos, reglas vigentes por fecha). **hon-2b** fusionada (#457). **hon-3** aprobada (L1–L12). **hon-3a** en `modulo/hon-3`: Honorarios › Liquidaciones (migración 118, cálculo mensual, ajustes, objeciones, aprobar, anular, PDF). **hon-3a** fusionada (#458). **ui-marco-1** aprobada por Carlos (16-dic, maqueta): **ui-marco-1a** en `modulo/ui-marco-1` (aviso de privacidad sin enlace al CRM, reserva sin claves avisa desde el paso 1 y en Configuración, horario real «Cerrado ahora · abre…», Ítems › Clasificación en Configuraciones › Maestros › Ítems, paleta «Clínica» = ciruela y arena). **ui-marco-1a** fusionada (#459). **ui-marco-1b** en `modulo/ui-marco-1b` (#460): isla con margen parejo, raya activa con goo vertical (`marco/barra/railGoo.ts`), modos «Tinte suave», «Color de la paleta» y el nuevo «Degradado del botón» (`sb_activo: 'boton'`), espaciado ESP-1…5. Pendiente de Carlos: claves de Turnstile en el `.env` de la API y HTTPS para abrir la reserva en línea. **ui-marco-1b** fusionada (#460). **hon-3b1** en `modulo/hon-3b`: comprobante (NCF del médico o B11), compra con asiento al aprobar, pagar desde la liquidación con la tasa del día, «Pagada» sola, anular manda el B11 al 608 (migración 119). **hon-3b1** fusionada (#461). **hon-3b2** en `modulo/hon-3b2`: comprobante de pago con constancia de retención, envío al médico por enlace de un solo uso (`/honorario`, migración 120), Configuraciones › Honorarios. **hon-4** aprobada (P1–P10, 17-dic). **hon-4a1** en `modulo/hon-4`: IR-17 en Declaraciones (migración 121) y aviso del 606. **hon-4a1** fusionada (#463). **hon-4a2** en `modulo/hon-4a2`: constancia anual de retención (migración 122). **hon-4a2** fusionada (#464). **hon-4b** en `modulo/hon-4b`: portal «Mis honorarios» (`/mis-honorarios`, permiso `puede_ver_mis_honorarios` al vincular el usuario en la ficha, objetar y «Conforme», migración 123). **hon-4b** fusionada (#465). **hon-4c1** en `modulo/hon-4c`: reportes «Honorarios por médico / por estudio» (Nómina › Reportes y Reportes › RR. HH.) y margen y producción por médico con los honorarios liquidados o estimados. Sigue **hon-4c2** (cierre de Nómina).
+- **pon-3b Ponche: eventos HTTP, reloj callado y mejoras (16-dic, esta cuenta):** Carlos aprobó las mejoras del probador
+  («Apruebo las mejoras sigue pon-3»). Construida en `modulo/pon-3b`, sin migración: eventos HTTP (Hikvision, Dahua y
+  webhooks) en `/api/reloj/eventos`, aviso de reloj callado en la campana y BTN-004 a BTN-009. Con esto queda completo
+  pon-3. Esperan a Carlos los ajustes de espaciado del kit compartido (K-1…K-4) y los puntos abiertos de pon-4a.
+- **pon-3a Ponche: relojes de cualquier marca (16-dic, esta cuenta):** Carlos pidió que el reloj sea genérico y aprobó §6
+  R1–R10 («Apruebo lo recomendado pon-3»). Construida en `modulo/pon-3`, migración 115: Parámetros › Relojes (ADMS para
+  ZKTeco y compatibles, API con llave, archivo con mapeo), códigos por persona, marcas sin dueño, probado simulando un
+  ZKTeco. Incluye BTN-001/002/003 de la prueba completa del ponche. Fusionada en `main` (#451).
+- **pon-4b Ponche: avisos, Agenda y reporte (16-dic, esta cuenta):** construida en `modulo/pon-4b` (sale de pon-4a, PR #449):
+  avisos de tardanza, falta y jornada sin cerrar en la campana; «En el centro desde…» en Agenda › Médicos; reporte CSV de
+  asistencia con bitácora. Con esto queda completo pon-4; falta pon-3 (reloj ZKTeco), que espera el modelo de Carlos.
+- **pon-4a Ponche: asistencia y cierre (16-dic, esta cuenta):** Carlos aprobó §5 A1–A12 («Apruebo lo recomendado»).
+  Construida en `modulo/pon-4a` (sale de `modulo/pon-4`, que trae la propuesta), migración 114: Ponche › Cierre por quincena,
+  horas extra por semana, nocturno, feriado o descanso, faltas y tardanzas como propuestas pendientes; calcular la quincena
+  se frena sin el cierre; aviso del tope trimestral en Hoy. Sigue pon-4b (campana, Agenda y reporte CSV).
+- **nom-9 Reportes y cierre de Nómina (15-dic, esta cuenta):** construida en `modulo/nom-9` con la auditoría de cierre y lo
+  que Carlos aprobó de ella (D5 en toda Nómina, frenos de cierre, INFOTEP de la bonificación, separación de funciones);
+  Fusionada en `main` (#444).
+- **pon-2b Ponche: kiosco (16-dic, esta cuenta):** Carlos eligió un permiso nuevo («Kiosco de ponche»). Construida en
+  `modulo/pon-2b` (sale de pon-2), migración 113: `/kiosco-ponche` con nombre, PIN de 6 números y foto; PIN propio en
+  «Ponchar», bloqueo a los 5 errados y «Borrar PIN» en Horarios. Sigue pon-4 (reglas, horas extra y cierre de la asistencia).
+- **pon-2a Ponche: marcar (15-dic, esta cuenta):** construida en `modulo/pon-2` (sale de pon-1, PR #446), migración 112:
+  `/ponchar` (botón en el Inicio) con un solo teléfono, geocerca, foto opcional, cola sin internet y correcciones;
+  Nómina › Ponche con Hoy, Marcas y Horarios. PR #447.
+- **pon-1 Ponche: horarios (15-dic, esta cuenta):** Carlos aprobó D1–D14 tras la investigación (`docs/propuesta-ponche.md`;
+  orden pon-1 → pon-2 → pon-4 → pon-3). Construida en `modulo/pon-1` (PR #446), migración 111: pestaña «Ponche» › Horarios (turnos,
+  quién trabaja cuándo, sedes con geocerca) y «Reglas del ponche» en Parámetros. Sigue pon-2 (marcar desde el teléfono y
+  el kiosco). La ley (nocturno, recargos) está por confirmar en el texto oficial: el proxy bloquea mt.gob.do e ilo.org.
+- **nom-9b Pendientes de la auditoría (15-dic, esta cuenta):** Carlos aprobó los seis; construida en `modulo/nom-9b`
+  (sale de nom-9), migración 110 (`corrida_de`/`corrida_periodo_id` en `nomina.prestamo_cuotas`). Kit: pestañas en 3
+  columnas bajo 360 px, `TarjetaCifra` con consulta de contenedor, zona táctil de 48 px en los nombres de fila y relleno
+  igual en el encabezado de las listas; «Recalcular» con confirmación; bitácora con el documento impreso; «tú» en
+  Nómina; FIN-6 y FIN-7. PR #445 con fusión automática. Espera a Carlos: alinear la barra de pestañas del kit con el
+  margen del título (5–7 px; ESP-3 del guardián, ya existía).
+- **Reserva en línea v2 (14-dic, esta cuenta):** Carlos aprobó R1–R11 y la maqueta `docs/maquetas/reservar-v2.html`, y pidió
+  **pestañas por categoría** en el paso 1 (solo se ven los estudios de la pestaña; el buscador busca en todo).
+  - **res-5 (visual y celular) fusionado en `main`:** una superficie con la clínica dentro, fondo sereno (`useHojaAcceso(t, sereno)`),
+    «La clínica» en el paso 1 (horario de hoy: `ConfigReserva.horario`), botón apagado con lo que falta, precio a la derecha
+    (`Opcion fin`), pestañas por categoría, hoja «Su cita» desde la barra de abajo, logo chico arriba, contactos en el celular,
+    semana con desvanecido y trato de usted. Pruebas: `reservar-clinica`, `reserva-horario` (API) y e2e `12-reservar`.
+  - **Para Carlos (piezas del kit, no tocadas):** la X de `ui/sheet` mide 16 px; `PestanasGoo` arranca 5–7 px corrida del margen
+    y descarta un toque durante su animación; `Opcion` usa el mismo radio que la tarjeta; la semana se queda en esqueleto
+    tras un 429 (límite 30/IP); `/api/auth/refresh` da 401 en cada página pública.
+  - **res-6 (formulario) fusionado en `main`:** migración **103** (`agenda.citas`: `documento_tipo`, `telefono_whatsapp`,
+    `reserva_para`, `reserva_por_nombre`, `reserva_parentesco`; tabla `agenda.cita_consentimientos` con versión, IP y navegador).
+    La página manda `v: 2` (`ReservaV2Schema`, `erroresCruzados` en shared; la API elige el esquema con `leerReserva` y guarda
+    con `guardarV2`); el formulario libre de la web de la clínica sigue con `ReservaWebSchema`. Campos: para quién (y quién
+    reserva y parentesco), nombres, apellidos, nacimiento, sexo, cédula o pasaporte con máscara, teléfono con WhatsApp (sin
+    WhatsApp el correo es obligatorio), seguro con la lista de ARS (`ConfigReserva.ars`), nota de 500, aviso de privacidad
+    (Ley 172-13, obligatorio) y recordatorios por WhatsApp. Errores al salir del campo y todos a la vez al seguir, con el foco
+    al primero. Nombres nuevos en shared: `PARENTESCOS_RESERVA` y `mascaraCedula` (ya existían `PARENTESCOS` y `formatoCedula`).
+    Cierre: guardian-espaciado, probador-botones (BTN-1 teléfono tecleado con 1 delante, BTN-2 foco, BTN-3 y BTN-4
+    arreglados) y escritor-pruebas-modulo (la API ahora avisa de todo a la vez y acepta `v:"2"`).
+  - **Para Carlos (kit, no tocado):** campos de 36 px y `Alternar` de 28–32 px en escritorio (piden 48 en páginas públicas,
+    ESP-5/6); `Envoltura` con `gap-1.5` y `Casilla` con `gap-2.5 mt-0.5` (ESP-4); filas de `Pares` de 33 px (ESP-7).
+  - **res-7 (flujo) en `modulo/res-7`:** 3 pasos (Servicio → Día y hora → Sus datos, con el captcha y «Reservar cita» al
+    final; `Confirmar.tsx` pasó a `EnvioReserva.tsx`), el paso 2 abre con el primer día con turnos, «turnos» en vez de
+    «horas», y la cita de /reservar entra **confirmada** (con fila `crear` en `agenda.historial_citas`); el formulario
+    libre de la web sigue pendiente. `RespuestaReserva.estado` y la pantalla final lo dicen. **Barra por tramos**
+    (pieza nueva `components/ecognia/BarraTramos`, en `/kit`; Carlos pidió la «segment bar» del video): «Paso N de 3» con
+    el número que rueda, un tramo por paso que se llena en vivo (`avance` de `useReserva`, `avanceDatos` en `datos.ts`) y
+    «X % completado». Cierre: guardian (ESP-1/3/4/5 arreglados), probador-botones (BTN-1 foco al cerrar la hoja, BTN-2
+    foco tras «Elegirlo», BTN-4 semana sin esqueleto eterno + «Reintentar», BTN-6 «Sin turnos libres» arreglados) y
+    escritor-pruebas-modulo (API estado, pasos, e2e `13-reservar-pasos`).
+  - **res-8 (Carlos 14-dic, «arregla los 4 puntos»):** BTN-3 `PestanasGoo` ya no ignora un toque durante la animación
+    (la pastilla sale desde donde va); BTN-5 `refrescoInicial` no pide el refresh en /reservar ni /mi-cita (sin 401); el
+    429 público dice «Espere… vuelva» (usted, también en aceptar cotización); el vidrio del boleto lleva `rounded-3xl`
+    solo en `Listo.tsx` (el `VIDRIO` del kit no cambia).
+  - **Estado del encargo «reserva v2» (Carlos 14-dic):** arranque §4.2 ✓ · propuesta y plan leídos ✓ · R1–R11 aprobadas
+    ✓ · maqueta antes/después aprobada (con pestañas de categorías) ✓ · res-5 ✓ (PR #430) · res-6 ✓ (PR #431, migración
+    103, Ley 172-13) · res-7 ✓ (PR #433, 3 pasos, cita confirmada, barra por tramos) · cierre de cada ronda con
+    verificar, guardian, probador y escritor ✓ · traspaso al día ✓ · res-8 (los 4 puntos) en PR. **Nada pendiente de la
+    reserva v2**; siguen esperando a Carlos: PACS D1–D8, ESP-6 de Empresas y FIN/SEG de nom-3 y nom-4.
+- **Agentes de funcionalidad instalados (14-dic, Carlos):** `probador-botones` (BTN, clic en todo), `auditor-contratos`
+  (CON, web ↔ API ↔ shared), `reparador-funciones` (prueba que falla → arreglo → verificar, rama `correccion/…`) y
+  `escritor-pruebas-modulo`. Están en `.claude/agents/`, en `/auditar` (Fase 8) y en `/corregir`; plan
+  `plan-auditores-crm-moderno.md` (Fase 8). **Al cerrar cada módulo:** `probador-botones` + `escritor-pruebas-modulo`.
+  Primer uso sugerido: Nómina.
+- **14-dic: nada a medias.** nom-3 cerrada y fusionada; la otra cuenta sigue con la lista «Para el chat nuevo (14-dic)» de §6 (pendientes FIN y nom-4).
+- **nom-5 (14-dic, «seguimos con los pendientes de nom-3 y nom-4», rama `modulo/nom-5`):** FIN-3 hecho (`parametrosA`
+  avisa `parametro_falta`, que bloquea, y `parametro_por_confirmar`, que no; la categoría se lee al cierre de la quincena,
+  `parametros(aFecha)`), FIN-2b (concepto de sistema `bonificacion` y retención del 0,5 % del INFOTEP), FIN-6 (la línea de
+  la cuota guarda el id de la cuota), FIN-8 (pruebas del motor y de la API) y `nomina.isr_escala` con `creado_por` y
+  `deleted_by`. **Migración 104; la siguiente es la 105.** Quedan para Carlos: **SEG-7** (`registrarLog` se traga su
+  error, en todo el CRM: ¿las exportaciones fallan si la bitácora no guarda?) y la **propuesta de nom-4**
+  (`docs/propuesta-nom4.md`, D1–D8, con la pregunta del banco de la clínica). La prueba de integración con base real de
+  aprobar y reabrir sigue pendiente (va con nom-4, que toca el mismo flujo).
+- **Interfaz por módulo (9-dic), plan `docs/plan-ui-por-modulo.md` (manda en el orden):** une línea gráfica, Tailwind,
+  rendimiento, homogeneidad, textos, marca e Impecable. **ui-1 fusionada (PR #359):** tokens en `estilos/tokens-linea.css`
+  y pestaña «Base» en `/kit`. **Sigue lim-0** (Ecognia limpio, `docs/plan-ecognia-limpio.md`), lim-1, lim-2 y luego
+  **ui-2** (Boton, Campo, Seleccion, Fecha y Opciones, Radix por dentro); lim-3 tras ui-4 y lim-4 al final. Después
+  ui-3 … ui-6 y la pasada por módulo (fases M0–M7, piloto Nómina; nom-2 va después de su pasada). **11-dic: ui-2 y ui-3
+  hechas; sigue ui-4.**
 - **Rendimiento y afinado, plan `docs/plan-rendimiento.md` (al día el 9-dic):**
   - **Fusionado:** fases 0, 1 y 2 (#338) y fase 2b (#340): alertas de Contabilidad debajo, entrada sin desenfoque, saltos
     < 0,02 en todas las rutas medidas, sesión y datos en paralelo, mediciones de adorno después de pintar

@@ -1,5 +1,4 @@
 /* Vademécum (vademecum.css del CRM con el kit de Ecognia): acento del módulo en --ck-acc, color de cada fila/categoría en --k. */
-.vd-page { display: flex; flex-direction: column; gap: 1rem; }
 .vd-mut { color: var(--ck-muted); font-style: normal; }
 .vd-conc { font-weight: 600; color: var(--ck-muted); font-size: .88em; }
 .vd-a { display: inline-flex; align-items: center; gap: .3rem; border: 0; background: none; padding: 0; color: var(--ck-acc); font: inherit; font-weight: 650; cursor: pointer; }

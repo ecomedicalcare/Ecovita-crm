@@ -89,7 +89,7 @@ export async function anexoFactura(q: Quien, empresa: number, factura: number, p
   const c = (v: unknown) => `"${String(v ?? '').replace(/"/g, '""')}"`;
   const lineas = [['Jornada', 'Fecha', 'Empleado', 'Cédula o pasaporte', 'Cargo', 'Servicio', 'Tipo de examen', 'Precio'].join(';'),
     ...filas.map((r) => [c(r.jornada), c(r.fecha), c(r.empleado), c(r.documento), c(r.cargo), c(r.servicio), c(r.tipo), Number(r.precio).toFixed(2)].join(';'))];
-  await registrarLog(q.uid, 'exportar_anexo_factura', 'empresas', `Descargó el anexo por empleado de la factura ${f.numero} (${filas.length} empleados)`, p, { referencia: empresa });
+  await registrarLog(q.uid, 'exportar_anexo_factura', 'empresas', `Descargó el anexo por empleado de la factura ${f.numero} (${filas.length} empleados)`, p, { referencia: empresa, estricto: true });
   return new Response(`﻿${lineas.join('\r\n')}\r\n`, { headers: { 'Content-Type': 'text/csv; charset=utf-8', 'Cache-Control': 'no-store, private',
     'Content-Disposition': `attachment; filename="anexo-${(f.ncf || f.numero || String(factura)).replace(/[^\w-]/g, '')}.csv"` } });
 }

@@ -1,6 +1,10 @@
-import { autoVigentes, dxSugeridos, type DiagnosticoEval } from '@ecovita/shared';
+import { autoVigentes, claveDx, dxSugeridos, type DiagnosticoEval } from '@ecovita/shared';
 import { useState } from 'react';
 import { Autocompletar, Boton, BotonIcono, Icono, toast } from '@/kit';
+import { APOYO } from '../../clases';
+import { Bloque } from '../../historia/Bloque';
+import { LISTA } from '../clases';
+import { FilaHallazgo } from '../FilaHallazgo';
 import { ModalUmbrales } from '../ModalUmbrales';
 import { buscarCie10 } from '../api';
 import { FilaAuto, ResumenAuto, decidir } from '../Auto';
@@ -13,10 +17,12 @@ import { Post } from './Post';
  * automáticos con su decisión, los diagnósticos CIE-10 sugeridos («sin verificar»: Confirmar / Descartar), el buscador
  * CIE-10 por código o nombre, y la post-evaluación con «Generar automáticamente».
  */
+const Cie = ({ codigo, nombre }: { codigo: string; nombre: string }) => <>{codigo && <b className="font-semibold tabular-nums">{codigo}</b>} {nombre}</>;
+
 export function Diagnostico({ f }: { f: Fe }) {
   const vig = autoVigentes(f.auto, f.ex.decisiones), dx = f.ex.diagnosticos;
-  const sug = dxSugeridos(vig).filter((s) => !dx.some((d) => d.codigo === s.codigo) && f.ex.decisiones[`dx:${s.codigo}`] !== 'descartado');
-  const descartados = dxSugeridos(vig).filter((s) => f.ex.decisiones[`dx:${s.codigo}`] === 'descartado' && !dx.some((d) => d.codigo === s.codigo));
+  const sug = dxSugeridos(vig).filter((s) => !dx.some((d) => d.codigo === s.codigo) && f.ex.decisiones[claveDx(s)] !== 'descartado');
+  const descartados = dxSugeridos(vig).filter((s) => f.ex.decisiones[claveDx(s)] === 'descartado' && !dx.some((d) => d.codigo === s.codigo));
   const poner = (l: DiagnosticoEval[]) => f.ponerEx('diagnosticos', l);
   const agregar = (d: DiagnosticoEval) => {
     if (dx.some((x) => (d.codigo && x.codigo === d.codigo) || x.nombre === d.nombre)) { toast('info', 'Ese diagnóstico ya está.'); return; }
@@ -24,47 +30,36 @@ export function Diagnostico({ f }: { f: Fe }) {
     poner([...dx, d]);
   };
   const [umb, setUmb] = useState(false);
-  const confirmar = (codigo: string, nombre: string) => { agregar({ codigo, nombre, origen: 'auto' }); decidir(f, `dx:${codigo}`, 'confirmado'); };
+  const confirmar = (s: ReturnType<typeof dxSugeridos>[number]) => { agregar({ codigo: s.codigo, nombre: s.nombre, origen: 'auto' }); decidir(f, claveDx(s), 'confirmado'); };
   return (
     <Seccion id="diagnostico" f={f} extra={f.puedeConfig ? <Boton variante="ghost" tamano="sm" icono="sliders-horizontal" onClick={() => setUmb(true)}>Umbrales</Boton> : undefined}>
       <ModalUmbrales abierto={umb} actual={f.umb} cerrar={() => setUmb(false)} />
-      <div className="ev-dx">
-        <h3 className="ev-sub__t"><Icono n="sparkles" /> Hallazgos detectados en la evaluación</h3>
-        {f.ro ? <ResumenAuto f={f} /> : f.auto.length ? <ul className="ev-hz__l ev-auto__l">{f.auto.map((h) => <FilaAuto key={h.clave} f={f} h={h} irSeccion />)}</ul>
-          : <p className="ev-help"><Icono n="circle-check" /> Con los datos registrados no se detectan hallazgos fuera de rango. Los que agregue el médico en cada sección aparecen en «Conclusión».</p>}
-
-        <h3 className="ev-sub__t"><Icono n="stethoscope" /> Diagnósticos (CIE-10)</h3>
-        {sug.length > 0 && <ul className="ev-hz__l">
+      <Bloque titulo="Hallazgos detectados en la evaluación" icono="sparkles">
+        {f.ro ? <ResumenAuto f={f} /> : f.auto.length ? <ul className={LISTA}>{f.auto.map((h) => <FilaAuto key={h.clave} f={f} h={h} conSeccion />)}</ul>
+          : <p className={APOYO}><Icono n="circle-check" /> Con los datos registrados no se detectan hallazgos fuera de rango. Los que agregue el médico en cada sección aparecen en «Conclusión».</p>}
+      </Bloque>
+      <Bloque titulo="Diagnósticos (CIE-10)" icono="stethoscope">
+        {sug.length + dx.length > 0 ? <ul className={LISTA}>
           {sug.map((s) => (
-            <li key={s.codigo} className="ev-hz__i ev-dx__sug">
-              <span className="ck-tag ck-tag--warn">Sin verificar</span>
-              <span className="ev-hz__t"><span className="ck-code">{s.codigo}</span> {s.nombre}<small className="ev-auto__ori">Por: {s.por.join(' · ')}</small></span>
-              {!f.ro && <span className="ev-auto__acts">
-                <Boton variante="soft" tamano="sm" icono="check" onClick={() => confirmar(s.codigo, s.nombre)}>Confirmar</Boton>
-                <Boton variante="ghost" tamano="sm" icono="x" onClick={() => decidir(f, `dx:${s.codigo}`, 'descartado')}>Descartar</Boton></span>}
-            </li>))}
-        </ul>}
-        {dx.length > 0 ? <ul className="ev-hz__l">
+            <FilaHallazgo key={s.codigo} tono="aviso" insignia="Sin verificar" nota={`Por: ${s.por.join(' · ')}`} acciones={!f.ro && <>
+              <Boton variante="soft" tamano="sm" icono="check" onClick={() => confirmar(s)}>Confirmar</Boton>
+              <Boton variante="ghost" tamano="sm" icono="x" onClick={() => decidir(f, claveDx(s), 'descartado')}>Descartar</Boton></>}><Cie {...s} /></FilaHallazgo>))}
           {dx.map((d, i) => (
-            <li key={`${d.codigo}${i}`} className="ev-hz__i ev-dx__ok">
-              <span className="ck-tag ck-tag--ok"><Icono n="check" /> {d.origen === 'auto' ? 'Confirmado' : 'Del médico'}</span>
-              <span className="ev-hz__t">{d.codigo && <span className="ck-code">{d.codigo}</span>} {d.nombre}</span>
-              {!f.ro && <BotonIcono icono="x" etiqueta="Quitar diagnóstico" onClick={() => { poner(dx.filter((_, j) => j !== i)); if (d.codigo) decidir(f, `dx:${d.codigo}`, null); }} />}
-            </li>))}
-        </ul> : !sug.length && <p className="ev-help">Sin diagnósticos registrados. Búscalos por código o nombre.</p>}
-        {descartados.length > 0 && <p className="ev-help ev-help--sm"><Icono n="eye-off" /> Descartados: {descartados.map((s) => (
-          <button key={s.codigo} type="button" className="ev-dx__rest" disabled={f.ro} onClick={() => decidir(f, `dx:${s.codigo}`, null)} title="Volver a sugerirlo">{s.codigo}</button>))}</p>}
-        {!f.ro && <div className="ck-field ev-dx__buscar">
-          <label className="ck-label" htmlFor="evCie">Agregar diagnóstico</label>
-          <div className="ck-search"><Icono n="search" />
+            <FilaHallazgo key={`${d.codigo}${i}`} tono="ok" icono="check" insignia={d.origen === 'auto' ? 'Confirmado' : 'Del médico'}
+              acciones={!f.ro && <BotonIcono icono="x" etiqueta="Quitar diagnóstico" onClick={() => poner(dx.filter((_, j) => j !== i))} />}><Cie {...d} /></FilaHallazgo>))}
+        </ul> : <p className={APOYO}>{f.ro ? 'Sin diagnósticos registrados.' : 'Sin diagnósticos registrados. Búscalos por código o nombre.'}</p>}
+        {descartados.length > 0 && <div className="flex min-w-0 flex-wrap items-center gap-2 text-sm text-muted-foreground">Descartados: {descartados.map((s) => (
+          <Boton key={s.codigo} variante="ghost" tamano="sm" icono="undo-2" disabled={f.ro} title={s.nombre} aria-label={`Volver a sugerir ${s.codigo} ${s.nombre}`} onClick={() => decidir(f, claveDx(s), null)}>{s.codigo}</Boton>))}</div>}
+        {!f.ro && <div className="mt-2 grid min-w-0 gap-2">
+          <label htmlFor="evCie" className="text-sm font-medium">Agregar diagnóstico</label>
+          <div className="relative min-w-0">
             <Autocompletar<{ codigo: string; nombre: string }> id="evCie" placeholder="Código o nombre (p. ej. I10, hipertensión, miopía)…" buscar={buscarCie10}
-              pintar={(x) => <span className="ev-dx__op">{x.codigo && <span className="ck-code">{x.codigo}</span>} {x.nombre}</span>}
+              pintar={(x) => <span className="text-sm"><Cie {...x} /></span>}
               elegir={(x) => agregar({ codigo: x.codigo, nombre: x.nombre, origen: 'medico' })}
-              vacio={(q) => <button type="button" className="ev-dx__libre" onClick={() => agregar({ codigo: '', nombre: q.trim().slice(0, 200), origen: 'medico' })}>
-                <Icono n="plus" /> Agregar «{q.trim()}» sin código</button>} />
+              vacio={(q) => <Boton variante="ghost" tamano="sm" icono="plus" onClick={() => agregar({ codigo: '', nombre: q.trim().slice(0, 200), origen: 'medico' })}>Agregar «{q.trim()}» sin código</Boton>} />
           </div>
         </div>}
-      </div>
+      </Bloque>
       <Post f={f} vigentes={vig} />
     </Seccion>
   );

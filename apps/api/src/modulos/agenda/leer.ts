@@ -50,7 +50,7 @@ export function rango(vista: string, fecha: string, desde?: string | null, hasta
 export async function eventos(f: { vista: string; fecha: string; desde?: string | null; hasta?: string | null; estado?: string; origen?: string; medico?: number; buscar?: string }): Promise<EventosAgenda> {
   const [desde, hasta] = rango(f.vista, f.fecha, f.desde, f.hasta);
   const r: Record<string, unknown> = { d: desde, h: hasta };
-  const W = [V, 'c.fecha::date BETWEEN :d AND :h'];
+  const W = [V, 'c.fecha >= :d::date AND c.fecha < :h::date + 1'];
   if (f.estado) (W.push('c.estado = :e'), (r.e = f.estado));
   if (f.origen === 'web' || f.origen === 'admin') (W.push('c.origen = :o'), (r.o = f.origen));
   if (f.medico) (W.push('(c.medico_id = :m OR EXISTS (SELECT 1 FROM agenda.cita_estudios x WHERE x.cita_id = c.id AND x.medico_id = :m AND x.deleted_at IS NULL))'), (r.m = f.medico));
@@ -104,10 +104,10 @@ export async function kpis(): Promise<KpisAgenda> {
       count(*) FILTER (WHERE fecha::date BETWEEN :ia AND :fa AND estado = 'cancelada') AS can_ant,
       avg(costo_final) FILTER (WHERE fecha::date BETWEEN :ini AND :fin AND estado IN ('confirmada','completada') AND costo_final IS NOT NULL) AS prom,
       count(*) FILTER (WHERE fecha::date BETWEEN :ini AND :fin AND estado IN ('confirmada','completada') AND costo_final IS NOT NULL) AS prom_n
-    FROM agenda.citas WHERE deleted_at IS NULL AND fecha::date BETWEEN least(:ia::date, :hoy::date) AND greatest(:fin::date, :hoy::date)`, { hoy, ini, fin, ia: iniAnt, fa: finAnt })) ?? {};
-  const top = await uno<{ estudio: string; n: number }>(`SELECT estudio, count(*) AS n FROM agenda.citas WHERE deleted_at IS NULL AND fecha::date BETWEEN :ini AND :fin AND coalesce(estudio,'') <> ''
+    FROM agenda.citas WHERE deleted_at IS NULL AND fecha >= least(:ia::date, :hoy::date) AND fecha < greatest(:fin::date, :hoy::date) + 1`, { hoy, ini, fin, ia: iniAnt, fa: finAnt })) ?? {};
+  const top = await uno<{ estudio: string; n: number }>(`SELECT estudio, count(*) AS n FROM agenda.citas WHERE deleted_at IS NULL AND fecha >= :ini::date AND fecha < :fin::date + 1 AND coalesce(estudio,'') <> ''
       GROUP BY estudio ORDER BY n DESC LIMIT 1`, { ini, fin });
-  const sig = await uno<Record<string, unknown>>(`${SQL_CITA} WHERE ${V} AND c.fecha::date = :hoy AND c.estado IN ('pendiente','confirmada') AND c.hora_inicio_atencion IS NULL
+  const sig = await uno<Record<string, unknown>>(`${SQL_CITA} WHERE ${V} AND c.fecha >= :hoy::date AND c.fecha < :hoy::date + 1 AND c.estado IN ('pendiente','confirmada') AND c.hora_inicio_atencion IS NULL
       ORDER BY (c.fecha < now() - interval '30 minutes'), c.fecha, c.id LIMIT 1`, { hoy });
   const sigue = sig ? citaDe(sig, (await estudiosDe([Number(sig.id)])).get(Number(sig.id)) ?? [], await duraciones(), await turnosDe(hoy), hoy) : null;
   const N = (x: unknown) => Number(x ?? 0);
@@ -125,7 +125,7 @@ export async function anio(year: number): Promise<AnioAgenda> {
   const y = year >= 2000 && year <= 2100 ? year : Number(hoyRd().slice(0, 4));
   const r = await sel<Record<string, unknown>>(`SELECT fecha::date::text AS dia, count(*) AS t, count(*) FILTER (WHERE estado='pendiente') AS p, count(*) FILTER (WHERE estado='confirmada') AS c,
       count(*) FILTER (WHERE estado='completada') AS x, count(*) FILTER (WHERE estado='cancelada') AS k FROM agenda.citas
-      WHERE deleted_at IS NULL AND fecha::date BETWEEN :d AND :h GROUP BY 1`, { d: `${y}-01-01`, h: `${y}-12-31` });
+      WHERE deleted_at IS NULL AND fecha >= :d::date AND fecha < :h::date + 1 GROUP BY 1`, { d: `${y}-01-01`, h: `${y}-12-31` });
   return {
     year: y, festivos: await festivos(`${y}-01-01`, `${y}-12-31`),
     dias: Object.fromEntries(r.map((x) => [String(x.dia), { total: Number(x.t), pendientes: Number(x.p), confirmadas: Number(x.c), completadas: Number(x.x), canceladas: Number(x.k) }])),

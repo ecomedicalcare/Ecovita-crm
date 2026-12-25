@@ -1,26 +1,31 @@
-import { Icono } from '@/kit';
-import { useState, type ReactNode } from 'react';
-import { perfilDeRol, type DatosDash, type SeccionDash } from '@ecovita/shared';
+import { Pagina, Apilado, CabeceraPagina, useYaAbierto } from '@/kit';
+import { lazy, Suspense, useState, type ReactNode } from 'react';
+import { perfilDeRol, type DatosDash, type SeccionDash, type TarjetaMedico, type TarjetaRecepcion } from '@ecovita/shared';
 import { useAuth } from '@/auth/AuthContext';
 import { Accesos, ColaUrgente, FraseEstado } from './Ahora';
 import { Cabecera } from './Cabecera';
 import { Calor, Principal, Pulso } from './Cuerpo';
 import { exportarCsv } from './csv';
 import { compartirInstantanea } from './instantanea';
-import { ModalTv } from './tv/ModalTv';
 import { Esqueleto, FalloBloque, ReintentarCtx, SinInformacion } from './Estados';
 import { Explorar } from './Explorar';
 import { TusModulos } from './Modulos';
 import { BloqueEcf } from './Ecf';
-import { ModalMiPanel, ordenDe } from './MiPanel';
-import { usePanel } from './usePanel';
+import { ordenDe, usePanel } from './usePanel';
 import { DIAG, PAGINA, PANEL } from './clases';
+
+// Los paneles del médico (con-5) y de Recepción (con-7) bajan solo para quien los usa
+const PanelMedico = lazy(() => import('./medico/PanelMedico').then((m) => ({ default: m.PanelMedico })));
+const PanelRecepcion = lazy(() => import('./recepcion/PanelRecepcion').then((m) => ({ default: m.PanelRecepcion })));
+// Los dos modales del menú ⋯ bajan aparte, la primera vez que se abren (M4, 24-dic-2026)
+const ModalTv = lazy(() => import('./tv/ModalTv').then((m) => ({ default: m.ModalTv })));
+const ModalMiPanel = lazy(() => import('./MiPanel').then((m) => ({ default: m.ModalMiPanel })));
 
 /**
  * Dashboard (dash-3 · docs/plan-dashboard.md · ficha docs/modulos/dashboard.md): «el panel que te conoce».
  * Tres capas: Ahora (cabecera fija, frase de estado, lo urgente, accesos) → Cómo vamos (pulso, principal, calor, módulos)
  * → Explorar. El orden de las secciones sale del perfil; qué se ve lo deciden los permisos,
- * que la API ya aplicó. Sin «Ver dashboard», solo el saludo y los accesos (el PHP mandaba a la Agenda).
+ * que la API ya aplicó. Sin «Ver el panel principal», solo el saludo y los accesos.
  */
 export function PaginaInicio() {
   const { usuario, puede } = useAuth();
@@ -31,42 +36,56 @@ export function PaginaInicio() {
 function Panel({ uid, nombreUsuario }: { uid: number; nombreUsuario: string }) {
   const { f, setF, privado, alternarPrivado, auto, alternarAuto, datos: d, error, cargando, actualizando, recargar } = usePanel();
   const [personalizar, setPersonalizar] = useState(false), [tv, setTv] = useState(false);
+  const yaTv = useYaAbierto(tv), yaPersonalizar = useYaAbierto(personalizar);
   const cab = (
     <Cabecera d={d} f={f} setF={setF} privado={privado} onPrivado={alternarPrivado} auto={auto} onAuto={alternarAuto} actualizando={actualizando}
       onActualizar={() => void recargar()} onCsv={() => d && void exportarCsv(d, privado)} onPersonalizar={() => setPersonalizar(true)}
       onInstantanea={() => d && void compartirInstantanea(d, nombreUsuario)} onTv={() => setTv(true)} />
   );
-  if (cargando) return <div className={`ck-page ${PAGINA}`}>{cab}<Esqueleto /></div>;
-  if (!d) return <div className={`ck-page ${PAGINA}`}>{cab}<FalloBloque titulo="El panel" error={error ?? 'Sin conexión.'} onReintentar={() => void recargar()} /></div>;
+  if (cargando) return <Pagina clase={PAGINA}>{cab}<Esqueleto /></Pagina>;
+  if (!d) return <Pagina clase={PAGINA}>{cab}<FalloBloque titulo="El panel" error={error ?? 'Sin conexión. Revisa tu internet y toca «Reintentar».'} onReintentar={() => void recargar()} /></Pagina>;
 
+  const onMios = (m: boolean) => setF({ ...f, mios: m ? '' : '0' });
   const nada = !d.agenda && !d.finanzas && !d.modulos && !d.ecf;
-  const sec: Record<SeccionDash, ReactNode> = {
+  const sec: Record<Exclude<SeccionDash, TarjetaMedico | TarjetaRecepcion>, ReactNode> = {
     pulso: <Pulso d={d} privado={privado} />,
     ecf: <BloqueEcf d={d} privado={privado} />,
-    principal: <Principal d={d} privado={privado} uid={uid} onMios={(m) => setF({ ...f, mios: m ? '' : '0' })} />,
+    principal: <Principal d={d} privado={privado} uid={uid} />,
     calor: <Calor d={d} uid={uid} />,
     explora: <Explorar d={d} privado={privado} />,
     modulos: <TusModulos d={d} privado={privado} />,
   };
   return (
-    <div className={`ck-page ${PAGINA}`}>
+    <Pagina clase={PAGINA}>
       {cab}
       <ReintentarCtx.Provider value={() => void recargar()}>
-      <div data-panel-dash className={`ck-apilado ${PANEL}`}>
-        {nada ? <SinInformacion /> : (
+      <Apilado data-panel-dash clase={PANEL}>
+        {d.medico ? (
+          <>
+            <Accesos d={d} />
+            <Suspense fallback={<Esqueleto />}><PanelMedico d={d} m={d.medico} privado={privado} onMios={onMios} /></Suspense>
+          </>
+        ) : d.recepcion ? (
+          <>
+            <Accesos d={d} />
+            <Suspense fallback={<Esqueleto />}><PanelRecepcion d={d} r={d.recepcion} privado={privado} /></Suspense>
+          </>
+        ) : nada ? <SinInformacion /> : (
           <>
             <FraseEstado d={d} privado={privado} />
             <ColaUrgente d={d} />
             <Accesos d={d} />
-            {ordenDe(d).map((k) => <div key={k} className="max-w-full min-w-0">{sec[k]}</div>)}
+            {ordenDe(d).map((k) => <div key={k} className="max-w-full min-w-0">{sec[k as keyof typeof sec]}</div>)}
           </>
         )}
-        <ModalTv abierto={tv} onCerrar={() => setTv(false)} />
-        <ModalMiPanel d={d} abierto={personalizar} onCerrar={() => setPersonalizar(false)} onGuardado={() => void recargar()} />
-        {d.diagnostico && <details className={DIAG}><summary>{d.diagnostico.length} dato(s) no disponible(s)</summary><ul>{d.diagnostico.map((x) => <li key={x}>{x}</li>)}</ul></details>}
-      </div>
+        <Suspense fallback={null}>
+          {yaTv && <ModalTv abierto={tv} onCerrar={() => setTv(false)} />}
+          {yaPersonalizar && <ModalMiPanel d={d} abierto={personalizar} onCerrar={() => setPersonalizar(false)} onGuardado={() => void recargar()} />}
+        </Suspense>
+        {d.diagnostico && <details className={DIAG}><summary>{d.diagnostico.length === 1 ? '1 dato no disponible' : `${d.diagnostico.length} datos no disponibles`}</summary><ul>{d.diagnostico.map((x) => <li key={x}>{x}</li>)}</ul></details>}
+      </Apilado>
       </ReintentarCtx.Provider>
-    </div>
+    </Pagina>
   );
 }
 
@@ -74,12 +93,10 @@ function Bienvenida({ nombre, rol }: { nombre: string; rol: string }) {
   const h = new Date().getHours(), saludo = h < 12 ? 'Buenos días' : h < 19 ? 'Buenas tardes' : 'Buenas noches';
   const d = { perfil: { id: perfilDeRol(rol), propio: perfilDeRol(rol), ver_como: false } } as DatosDash;
   return (
-    <div className={`ck-page ${PAGINA}`}>
-      <header className="ck-header">
-        <h1 className="ck-title"><span className="ck-title__ico" aria-hidden="true"><Icono n="layout-dashboard" /></span> {saludo}, {nombre.trim().split(/\s+/)[0] || 'de nuevo'}</h1>
-      </header>
-      <p className="ck-sub">Estos son tus accesos. Para ver el panel con los números del día, pide el permiso «Ver dashboard».</p>
+    <Pagina clase={PAGINA}>
+      <CabeceraPagina icono="layout-dashboard" titulo={`${saludo}, ${nombre.trim().split(/\s+/)[0] || 'de nuevo'}`}
+        sub="Estos son tus accesos. Para ver el panel con los números del día, pídele a tu administrador el permiso «Ver el panel principal»." />
       <Accesos d={d} />
-    </div>
+    </Pagina>
   );
 }

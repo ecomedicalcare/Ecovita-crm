@@ -1,3 +1,5 @@
+import { Insignia } from '@/components/ecognia/Insignias';
+import { NotaCampo } from '@/components/ecognia/Bloques';
 import { DET } from './clasesDetalle';
 import { ESTADO } from './vistas/clasesLista';
 import { Clinico, Documentos, LineaTiempo, frase } from './DetalleExtras';
@@ -10,7 +12,7 @@ import { urlArchivo } from '@/lib/archivos';
 import { rutaHcPaciente } from '../historia/rutas';
 import { claveCita, cita, enviar } from './api';
 import { colorDe, diaLargo, dinero, h12, nombreEstado } from './util';
-import '@/kit/estilos/modulos/historia.css';
+import { enlaceWa, textoCita } from '@/lib/whatsapp';
 
 /**
  * Detalle de la cita (agModalDetalle del CRM): estado y sala, fecha y hora, estudios con su médico y costo, cobro,
@@ -18,9 +20,8 @@ import '@/kit/estilos/modulos/historia.css';
  * Acciones: llegada / atención / deshacer / volver a llamar, confirmar, completar, no se presentó y cancelar.
  */
 export type AccionCita = 'llegada' | 'atencion' | 'deshacer' | 'llamar' | 'confirmada' | 'completada' | 'no_show' | 'cancelada' | 'pendiente' | 'editar' | 'papelera'
-  | 'cobrar' | 'recibo' | 'anular_cobro' | 'corregir_cobro' | 'ticket' | 'serie_mover' | 'serie_cancelar';
+  | 'cobrar' | 'recibo' | 'anular_cobro' | 'corregir_cobro' | 'ticket' | 'acceso' | 'serie_mover' | 'serie_cancelar';
 interface Props { base: CitaAgenda | null; op: OpcionesAgenda; hoy: string; onCerrar: () => void; accion: (c: CitaAgenda, a: AccionCita) => void }
-const wa = (t: string, n: string) => `https://wa.me/${(t.replace(/\D/g, '').length === 10 ? '1' : '') + t.replace(/\D/g, '')}?text=${encodeURIComponent(`Hola ${n.split(' ')[0]}, le escribimos de la clínica sobre su cita.`)}`;
 
 /** Recordatorio o SMS a mano (recordatorio / enviar_sms_manual). */
 async function avisar(accion: 'recordatorio' | 'sms_manual', datos: Record<string, unknown> & { id?: number }) {
@@ -67,6 +68,8 @@ export function Detalle({ base, op, hoy, onCerrar, accion }: Props) {
               !!c.serie_id && activa && op.perm.editar && { ico: 'repeat', txt: 'Mover esta y las siguientes', fn: () => accion(c, 'serie_mover') },
               !!c.serie_id && activa && !c.pagado && { ico: 'circle-x', txt: 'Cancelar esta y las siguientes', fn: () => accion(c, 'serie_cancelar'), danger: true },
               esHoy && !!c.hora_llegada && { ico: 'ticket', txt: 'Imprimir ticket de turno', fn: () => accion(c, 'ticket') },
+              // qr-2a (V5): el ticket de acceso al portal con los documentos de la visita
+              !!c.paciente_id && !['cancelada', 'no_show'].includes(c.estado) && { ico: 'qr-code', txt: 'Ticket de acceso al portal', fn: () => accion(c, 'acceso') },
               op.perm.eliminar && !c.pagado && { ico: 'trash-2', txt: 'Mandar a la papelera', fn: () => accion(c, 'papelera'), danger: true },
             ])}>Cambiar estado</Boton>
           </div>
@@ -84,26 +87,26 @@ export function Detalle({ base, op, hoy, onCerrar, accion }: Props) {
           {c.estudios.length ? (
             <ul className={DET.estudios}>{c.estudios.map((e, i) => <li key={i}><b>{e.estudio}</b>{e.medico_nombre && <small>{e.medico_nombre}</small>}<span>{dinero(e.costo)}</span></li>)}</ul>
           ) : <p>{c.estudio ?? '—'}</p>}
-          {!!c.serie_id && <p className="ck-hint"><Icono n="repeat" /> Cita {c.serie_n ?? ''} de una serie repetida</p>}
+          {!!c.serie_id && <NotaCampo><Icono n="repeat" /> Cita {c.serie_n ?? ''} de una serie repetida</NotaCampo>}
           {c.costo_final != null && (
             <p className={DET.total}>
               {c.descuento_valor ? <small>Original {dinero(c.costo_original)} · descuento {c.descuento_tipo === 'porcentaje' ? `${c.descuento_valor}%` : dinero(c.descuento_valor)}{c.descuento_motivo ? ` (${c.descuento_motivo})` : ''}</small> : null}
               {c.cobertura > 0 && <small>{c.ars_nombre ?? 'ARS'} cubre {dinero(c.cobertura)}{c.ars_autorizacion ? ` · autorización ${c.ars_autorizacion}` : ''}{c.ars_afiliado ? ` · afiliado ${c.ars_afiliado}` : ''}</small>}
               <b>{c.cobertura > 0 ? 'Paga el paciente' : 'Total'} {dinero(c.costo_final)}</b>
-              {c.pagado ? <span className="ck-tag ck-tag--ok"><Icono n="badge-check" /> Cobrada{c.metodo_pago_nombre ? ` · ${c.metodo_pago_nombre}` : ''}{c.cuenta_destino_nombre ? ` · ${c.cuenta_destino_nombre}` : ''}</span>
-                : <span className="ck-tag ck-tag--warn">Sin cobrar</span>}
+              {c.pagado ? <Insignia tono="ok" icono="badge-check">Cobrada{c.metodo_pago_nombre ? ` · ${c.metodo_pago_nombre}` : ''}{c.cuenta_destino_nombre ? ` · ${c.cuenta_destino_nombre}` : ''}</Insignia>
+                : <Insignia tono="aviso">Por cobrar</Insignia>}
             </p>
           )}
           {pe && <Cobro c={c} op={op} accion={accion} />}
           <Documentos x={d?.extras} />
-          {d?.cita.pagado_por_nombre && <p className="ck-hint">Cobró {d.cita.pagado_por_nombre}{c.pagado_at ? ` · ${fechaHora(c.pagado_at)}` : ''}{d.cita.asiento_numero ? ` · asiento ${d.cita.asiento_numero}` : ''}</p>}
+          {d?.cita.pagado_por_nombre && <NotaCampo>Cobró {d.cita.pagado_por_nombre}{c.pagado_at ? ` · ${fechaHora(c.pagado_at)}` : ''}{d.cita.asiento_numero ? ` · asiento ${d.cita.asiento_numero}` : ''}</NotaCampo>}
         </section>
         <section className={DET.seccion}>
           <h5><Icono n="user-round" /> Paciente</h5>
           <div className={DET.contacto}>
-            {c.telefono && <a className="ck-btn ck-btn--ghost ck-btn--sm" href={`tel:${c.telefono}`}><Icono n="phone" /> {c.telefono}</a>}
-            {c.telefono && <a className="ck-btn ck-btn--ghost ck-btn--sm" href={wa(c.telefono, c.nombre)} target="_blank" rel="noopener"><Icono n="message-circle" /> WhatsApp</a>}
-            {c.email && <a className="ck-btn ck-btn--ghost ck-btn--sm" href={`mailto:${c.email}`}><Icono n="mail" /> Correo</a>}
+            {c.telefono && <BotonEnlace variante="ghost" tamano="sm" icono="phone" href={`tel:${c.telefono}`}>{c.telefono}</BotonEnlace>}
+            {c.telefono && <BotonEnlace variante="ghost" tamano="sm" icono="message-circle" href={enlaceWa(c.telefono, textoCita(c.nombre))} target="_blank" rel="noopener">WhatsApp</BotonEnlace>}
+            {c.email && <BotonEnlace variante="ghost" tamano="sm" icono="mail" href={`mailto:${c.email}`}>Correo</BotonEnlace>}
             {op.perm.recordatorio && c.estado !== 'cancelada' && (c.email || c.telefono) && (
               <Boton variante="soft" tamano="sm" icono="send" onClick={(e) => abrirMenu(e.currentTarget, [
                 !!c.email && { ico: 'mail', txt: 'Recordatorio por correo', fn: () => void avisar('recordatorio', { id: c.id, canal: 'email' }) },
@@ -123,11 +126,11 @@ export function Detalle({ base, op, hoy, onCerrar, accion }: Props) {
             {d?.cita.nacionalidad && <span><Icono n="flag" /> {d.cita.nacionalidad}</span>}
           </p>
           {c.paciente_id
-            ? op.perm.pacientes && <Link className="hc-a" to={`/pacientes/${c.paciente_id}`}><Icono n="user-round" /> Ficha del paciente{d?.cita.paciente_codigo ? ` · ${d.cita.paciente_codigo}` : ''}</Link>
-            : <p className="ck-hint"><Icono n="user-x" /> Sin ficha de paciente vinculada.</p>}
+            ? op.perm.pacientes && <Link className="inline-flex items-center gap-1 text-xs font-extrabold text-primary no-underline hover:underline" to={`/pacientes/${c.paciente_id}`}><Icono n="user-round" /> Ficha del paciente{d?.cita.paciente_codigo ? ` · ${d.cita.paciente_codigo}` : ''}</Link>
+            : <NotaCampo><Icono n="user-x" /> Sin ficha de paciente vinculada.</NotaCampo>}
         </section>
         <Clinico x={d?.extras} />
-        {(c.notas || c.mensaje_contacto) && <section className={DET.seccion}><h5><Icono n="sticky-note" /> Notas</h5>{c.notas && <p className="hc-pre">{c.notas}</p>}{c.mensaje_contacto && <p className="hc-pre ck-muted">{c.mensaje_contacto}</p>}</section>}
+        {(c.notas || c.mensaje_contacto) && <section className={DET.seccion}><h5><Icono n="sticky-note" /> Notas</h5>{c.notas && <p className="m-0 whitespace-pre-wrap wrap-anywhere">{c.notas}</p>}{c.mensaje_contacto && <p className="m-0 whitespace-pre-wrap wrap-anywhere text-muted-foreground">{c.mensaje_contacto}</p>}</section>}
         {c.imagen_receta && <section className={DET.seccion}><h5><Icono n="image" /> Receta adjunta</h5><a href={urlArchivo(c.imagen_receta) ?? '#'} target="_blank" rel="noopener"><img className={DET.imagen} src={urlArchivo(c.imagen_receta) ?? ''} alt="Receta adjunta" /></a></section>}
         {!!d?.historial.length && (
           <section className={DET.seccion}><h5><Icono n="history" /> Historial</h5>
@@ -139,7 +142,7 @@ export function Detalle({ base, op, hoy, onCerrar, accion }: Props) {
             <ul className={DET.historial}>{d.logs.map((l, i) => <li key={i} className={l.estado === 'fallido' ? DET.fallo : undefined} title={l.error ?? undefined}><b>{l.tipo.replace(/_/g, ' ')}</b> · {l.canal}{l.estado === 'fallido' ? ' · no llegó' : ''}<small>{fechaHora(l.fecha_envio)}</small></li>)}</ul>
           </section>
         )}
-        <p className="ck-hint">Registrada {c.fecha_registro ? fechaHora(c.fecha_registro) : '—'}{c.ultimo_recordatorio ? ` · último recordatorio ${hace(c.ultimo_recordatorio)}` : ''}</p>
+        <NotaCampo>Registrada {c.fecha_registro ? fechaHora(c.fecha_registro) : '—'}{c.ultimo_recordatorio ? ` · último recordatorio ${hace(c.ultimo_recordatorio)}` : ''}</NotaCampo>
       </div>
     </Panel>
   );

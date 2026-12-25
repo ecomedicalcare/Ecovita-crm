@@ -1,9 +1,8 @@
 import type { GrupoEmpresaEval, PreviaEmpresasEval } from '@ecovita/shared';
 import { api } from '@/lib/api';
 import { aBase64, guardar, htmlABytes } from '../../docmed/pdf/bytes';
-import { documentoAptitud } from '../pdf/aptitud';
-import { cargarDoc, nombrePdf, type TipoPdf } from '../pdf/archivo';
-import { CARTA, documentoEval } from '../pdf/hoja';
+import { cargarDoc, htmlDoc, nombrePdf, type TipoPdf } from '../pdf/archivo';
+import { CARTA } from '../pdf/hoja';
 import { paginar } from '../pdf/paginar';
 import type { DocEval } from '../pdf/tipos';
 
@@ -15,7 +14,7 @@ const B = '/api/evaluaciones/';
 const post = <T,>(accion: string, datos: unknown) => api<T>(`${B}${accion}`, { method: 'POST', body: JSON.stringify(datos) });
 const LIGERO = { escala: 1.5, jpeg: 0.8 };
 
-export const pdfLigero = (d: DocEval, tipo: TipoPdf) => htmlABytes(tipo === 'aptitud' ? documentoAptitud(d) : documentoEval(d), ...CARTA, undefined, paginar, LIGERO);
+export const pdfLigero = (d: DocEval, tipo: TipoPdf) => htmlABytes(htmlDoc(d, tipo), ...CARTA, undefined, paginar, LIGERO);
 const adj = (nombre: string, b: Uint8Array) => ({ nombre, b64: aBase64(b) });
 
 export async function enviarCorreo(id: number, destino: string, docs: TipoPdf[], asunto: string, cuerpo: string) {
@@ -24,6 +23,9 @@ export async function enviarCorreo(id: number, destino: string, docs: TipoPdf[],
   for (const t of docs) adjuntos.push(adj(nombrePdf(d, t), await pdfLigero(d, t)));
   return post<{ ok: true; msg: string }>('enviar_correo', { id, destino, adjuntos, asunto, cuerpo });
 }
+/** doc-5c (C2): el texto con el que abre el modal (la plantilla publicada en Plantillas › Correos o el de siempre). */
+export const claveTextoCorreo = (id: number) => `${B}texto_correo?id=${id}`;
+export const leerTextoCorreo = (k: string) => api<{ asunto: string; cuerpo: string }>(k);
 export const enviarWhatsapp = (id: number, destino: string) => post<{ ok: true; msg: string; abrir: string | null }>('enviar_whatsapp', { id, destino });
 
 /** Origen de un lote: la selección o todo el filtro de la lista. */

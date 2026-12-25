@@ -95,6 +95,8 @@ export function MuestraBotones() {
               { valor: 'vencer', etiqueta: 'Por vencer', icono: 'clock', color: '#d97706', contador: 9, aviso: 'warn' },
               { valor: 'vencidos', etiqueta: 'Vencidos', icono: 'timer-off', color: '#dc2626', contador: 0 },
             ]}
+            entre={<p className="m-0 text-sm text-muted-foreground">«entre»: lo fijo bajo la barra y antes del panel (las cifras de la página).</p>}
+            paneles={{ todos: <p className="m-0">Panel «Todos»</p>, activos: <p className="m-0">Panel «Activos»</p>, vencer: <p className="m-0">Panel «Por vencer»</p>, vencidos: <p className="m-0">Panel «Vencidos»</p> }}
           />
           <div className="ck-actions">
             <span className="ck-big">

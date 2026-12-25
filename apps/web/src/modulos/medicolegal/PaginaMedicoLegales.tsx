@@ -66,14 +66,14 @@ export default function PaginaMedicoLegales() {
       else setNuevo({ paciente: null });
     }
     const n = new URLSearchParams(sp); n.delete('nuevo'); n.delete('patient_id'); setSp(n, { replace: true });
-  }, [op]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [op, sp.get('nuevo')]); // eslint-disable-line react-hooks/exhaustive-deps
 
   if (!op) return <div className="ck-page"><div className="eco-esqueleto" aria-busy="true"><i /><i /><i /></div></div>;
   const p = op.perm, d = lista.datos, hayFiltro = !!(f.q || f.tipo || f.proc || f.medico || f.desde || f.hasta || f.firmante || f.modo);
   const filtroExp = { ...f, page: '', per: '' };
   const err = (e: unknown) => toast('error', (e as Error).message);
   const mas = (b: HTMLElement) => abrirMenu(b, [
-    p.plantillas && { ico: 'file-text', txt: 'Plantillas', href: '/medico-legales/plantillas' }, p.plantillas && '-',
+    p.plantillas && { ico: 'file-text', txt: 'Plantillas', href: '/plantillas?pestana=legales' }, p.plantillas && '-',
     { ico: 'file-spreadsheet', txt: 'Exportar Excel (filtro actual)', fn: () => { toast('info', 'Generando el Excel del filtro actual…'); void excelDl(filtroExp, usuario?.nombreCompleto ?? '').catch(err); } },
     { ico: 'download', txt: 'Exportar CSV (filtro actual)', fn: () => void csvDl(filtroExp).catch(err) },
     { ico: 'archive', txt: 'ZIP de PDFs del filtro', fn: () => setZip({ ids: null }) },
@@ -90,9 +90,9 @@ export default function PaginaMedicoLegales() {
           {p.crear && <Boton variante="primary" tamano="lg" icono="plus" className="dlg-nuevo" onClick={() => setNuevo({ paciente: null })}>Nuevo documento</Boton>}
         </div>
       </header>
-      <Pulso s={st} irPendientes={() => poner({ estado: 'pendiente' })} />
       <PestanasGoo etiqueta="Estado del documento" activa={f.estado || 'todos'} onCambiar={(v) => poner({ estado: v === 'todos' ? '' : v })}
         pestanas={PESTANAS.map((t) => ({ ...t, contador: d?.conteo[t.valor as 'todos'] ?? undefined }))} />
+      <Pulso s={st} irPendientes={() => poner({ estado: 'pendiente' })} />
       <Filtros f={f} poner={poner} op={op} />
       <Lista pie={d && d.total > 0 && <Paginacion pagina={d.page} paginas={d.pages} total={d.total} desde={d.desde_n} hasta={d.hasta_n} onIr={(n) => poner({ page: String(n) }, true)} />} d={d} error={lista.error} sel={sel} setSel={setSel} p={p} pendDias={op.pendDias} estado={f.estado} hayFiltro={hayFiltro}
         limpiar={() => poner(LIMPIO)} reintentar={() => api.refrescar()} />

@@ -7,7 +7,7 @@ import { esFecha, hoyRd, nombreMedico } from './comun';
  * métodos de pago usados, lo pendiente de cobro, y los estudios y el médico que más facturan. Lo usan la vista Año
  * («Resumen de 2026», en vivo) y el botón «Resumen» de cada vista.
  */
-const V = 'c.deleted_at IS NULL AND c.fecha::date BETWEEN :d AND :h';
+const V = 'c.deleted_at IS NULL AND c.fecha >= :d::date AND c.fecha < :h::date + 1';
 const VALIDAS = `c.estado IN ('confirmada','completada')`;
 
 export async function resumen(desde: unknown, hasta: unknown, medico = 0): Promise<ResumenAgenda> {

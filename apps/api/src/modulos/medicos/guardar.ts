@@ -1,6 +1,7 @@
 import type { Horario, RespuestaMedicos } from '@ecovita/shared';
 import { cedulaValida, medicoSchema, tituloMedico } from '@ecovita/shared';
 import { ej, tx, uno as fila, type Cliente } from '@/lib/pg';
+import { olvidarEstado } from '@/lib/auth/estado';
 import type { Peticion } from '../acceso/registro';
 import { registrarLog } from '../perfil/registro';
 import { hayColumna, uno } from '../pacientes/filtros';
@@ -34,6 +35,16 @@ async function validar(d: Datos, id: number): Promise<string | null> {
   return null;
 }
 
+/** hon-4b (P9) y con-2: vincular un usuario a la ficha le da el portal «Mis honorarios» y, si ve historias, su Consultorio. Quitar el vínculo no lo retira solo:
+ * sin médico vinculado el portal no muestra nada, y el permiso se quita a mano en Usuarios. */
+async function darPortal(usuario: unknown, t: Cliente) {
+  const u = Number(usuario);
+  if (!u) return;
+  await q(`INSERT INTO seguridad.usuario_permisos (usuario_id, permiso) VALUES (:u, 'puede_ver_mis_honorarios') ON CONFLICT DO NOTHING`, { u }, t);
+  await q(`INSERT INTO seguridad.usuario_permisos (usuario_id, permiso) SELECT :u, x.permiso FROM (VALUES ('puede_ver_consultorio'), ('puede_atender_consultorio')) AS x (permiso)
+            WHERE EXISTS (SELECT 1 FROM seguridad.usuario_permisos h WHERE h.usuario_id = :u AND h.permiso = 'puede_ver_historia_clinica') ON CONFLICT DO NOTHING`, { u }, t);
+}
+
 export async function guardarHorarios(id: number, hs: Horario[], t?: Cliente) {
   await q('DELETE FROM clinico.medico_horarios WHERE medico_id = :id', { id }, t);
   for (const h of hs) await q('INSERT INTO clinico.medico_horarios (medico_id, dia_semana, hora_inicio, hora_fin, activo) VALUES (:id, :d, :i, :f, true)', { id, d: h.dia, i: h.inicio, f: h.fin }, t);
@@ -58,8 +69,10 @@ export async function crear(quien: Quien, entrada: unknown, p: Peticion): Promis
     const res = await fila<{ id: number }>(`INSERT INTO clinico.medicos (${Object.keys(cols).join(', ')}) VALUES (${Object.keys(cols).map((k) => `:${k}`).join(', ')}) RETURNING id`, cols, t);
     const nuevo = Number(res!.id);
     if (d.horarios) await guardarHorarios(nuevo, d.horarios, t);
+    await darPortal(cols.usuario_id, t);
     return nuevo;
   });
+  if (cols.usuario_id) olvidarEstado(Number(cols.usuario_id));
   await registrarLog(quien.uid, 'crear_medico', 'medicos', `Médico ID ${id}: ${nombreDe(d)} creado${propio ? ' (perfil propio)' : ''}`, p, { referencia: id, nuevos: cols });
   return { success: true, id, mensaje: `${tituloMedico(d.sexo)} ${nombreDe(d)} registrado.${propio ? ' Ya puedes ver tus pacientes y tu agenda.' : ''}` };
 }
@@ -80,7 +93,9 @@ export async function editar(quien: Quien, id: number, entrada: unknown, p: Peti
   await tx(async (t) => {
     await q(`UPDATE clinico.medicos SET ${Object.keys(cols).map((k) => `${k} = :${k}`).join(', ')} WHERE id = :_id`, { ...cols, _id: id }, t);
     if (d.horarios) await guardarHorarios(id, d.horarios, t);
+    if ('usuario_id' in cols) await darPortal(cols.usuario_id, t);
   });
+  if (cols.usuario_id) olvidarEstado(Number(cols.usuario_id));
   const cambios = Object.fromEntries(Object.entries(cols).filter(([k, v]) => String(antes[k] ?? '') !== String(v ?? '')));
   await registrarLog(quien.uid, 'editar_medico', 'medicos', `Médico ID ${id} actualizado`, p, { referencia: id, antes: Object.fromEntries(Object.keys(cambios).map((k) => [k, antes[k]])), nuevos: cambios });
   return { success: true, id, mensaje: 'Perfil actualizado.' };

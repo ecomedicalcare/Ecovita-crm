@@ -1,6 +1,11 @@
 import { Movimiento } from '@/components/ecognia/Movimiento';
 import { Contenido } from './Contenido';
+import { Datos } from './Datos';
+import { Proceso } from './Proceso';
+import { Formularios } from './Formularios';
+import { Clinicos } from './Clinicos';
 import { Eleccion } from './Eleccion';
+import { Estados } from './Estados';
 import { Insignias } from './Insignias';
 
 /**
@@ -15,6 +20,11 @@ export default function MuestraComunes() {
         <Insignias />
         <Eleccion />
         <Contenido />
+        <Estados />
+        <Datos />
+        <Proceso />
+        <Clinicos />
+        <Formularios />
       </div>
     </Movimiento>
   );

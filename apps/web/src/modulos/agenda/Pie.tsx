@@ -56,8 +56,8 @@ export function Pie({ citas, festivos, foco, fijo, setFoco, setFijo, cargando }:
         ))}
       </span>
       <span className={cn(PIE.grupo, 'ml-auto max-md:ml-0')} aria-label="Días del calendario">
-        <button type="button" className={PIE.chip({ dia: true, apagado: !!fijo && fijo !== 'festivo' })} style={{ ['--c' as string]: '#8b5cf6' }} {...chip('festivo')}><i className={cn(PIE.muestra, 'muestra-festivo')} /><span>Festivo</span><b>{festivos}</b></button>
-        <button type="button" className={PIE.chip({ dia: true, apagado: !!fijo && fijo !== 'nolab' })} style={{ ['--c' as string]: '#94a3b8' }} {...chip('nolab')}><i className={cn(PIE.muestra, 'muestra-nolab')} /><span>No laborable</span></button>
+        <button type="button" className={cn(PIE.chip({ dia: true, apagado: !!fijo && fijo !== 'festivo' }), 'c-festivo')} {...chip('festivo')}><i className={cn(PIE.muestra, 'muestra-festivo')} /><span>Festivo</span><b>{festivos}</b></button>
+        <button type="button" className={cn(PIE.chip({ dia: true, apagado: !!fijo && fijo !== 'nolab' }), 'c-nolab')} {...chip('nolab')}><i className={cn(PIE.muestra, 'muestra-nolab')} /><span>No laborable</span></button>
       </span>
     </footer>
   );

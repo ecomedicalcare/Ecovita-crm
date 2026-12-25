@@ -97,7 +97,7 @@ export function Periodos() {
           {filas(f.contables, ab)}
         </section>); })}
       {d.sueltos.length > 0 && <section className="ck-card ck-lista ctb-anio"><header className="ctb-anio__cab"><span className="ck-rec__ico"><Icono n="calendar-clock" /></span>
-        <div className="ctb-anio__t"><h2>Períodos sin año fiscal</h2><small>Del CRM anterior o de un año borrado: edítalos para asignarles su año.</small></div></header>{filas(d.sueltos, true)}</section>}
+        <div className="ctb-anio__t"><h2>Períodos sin año fiscal</h2><small>Sin año o de un año borrado: edítalos para asignarles su año.</small></div></header>{filas(d.sueltos, true)}</section>}
       {m?.t === 'fiscal' && <ModalFiscal x={m.x} onCerrar={() => setM(null)} />}
       {m?.t === 'periodo' && <ModalPeriodo x={m.x} fiscales={d.fiscales} onCerrar={() => setM(null)} />}
       {m?.t === 'generar' && <ModalGenerar f={m.f} onCerrar={() => setM(null)} />}

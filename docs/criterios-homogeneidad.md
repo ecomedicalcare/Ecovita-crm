@@ -1,5 +1,8 @@
 # Criterios de homogeneidad del CRM (Tailwind + shadcn)
 
+> **Orden y fases (9-dic-2026):** este plan se trabaja dentro de `docs/plan-ui-por-modulo.md`, que manda en el orden.
+> Aquí queda el detalle de cada criterio; la anatomía de un módulo (§6) es la fase M1 y el cierre (§7) es la fase M7.
+
 **Pedido de Carlos (2-dic-2026):** todo el CRM debe verse y comportarse igual en cada módulo, como los CRM modernos
 (Linear, Attio, HubSpot, Twenty, Atomic CRM). Salen de la auditoría de la Agenda con tres agentes:
 `auditor-tokens-paleta` (TOK), `auditor-patrones-crm` (CRM) y `auditor-componentes` (CMP). Las piezas de la §4 se ven en `/kit` › «Piezas comunes». Mandan CLAUDE.md y

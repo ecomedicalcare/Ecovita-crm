@@ -1,9 +1,10 @@
-import type { CertFila, OpcionesCert, PaginaCert, PulsoCert } from '@ecovita/shared';
+import { esDeConsulta, type CertFila, type OpcionesCert, type PaginaCert, type PulsoCert } from '@ecovita/shared';
 import { sel, uno } from '@/lib/pg';
 import { cfgNum } from '../acceso/config';
 import { listarIdiomas } from './idiomas';
 import { DESDE, DIAS_POR_VENCER, DIAS_REST, EDAD, EFECTIVO, JOIN_MED, SQL_MED, filtros, fmtCedula, idioma, puede, titulo, type Quien } from './comun';
 import { ponerCobro } from '../clinico/cobroListas';
+import { buscarPaciente } from '../pacientes/buscar';
 
 /** Lecturas de la lista de Certificados (modo lista, pulso y datos del formulario). */
 const POR = 15;
@@ -25,7 +26,7 @@ export async function lista(f: Record<string, string | null>): Promise<PaginaCer
       dias_vigencia: r.dias_vigencia == null ? null : Number(r.dias_vigencia), dias_restantes: dr,
       paciente: { id: Number(r.paciente_id), nombre: String(r.pn ?? ''), apellido: String(r.pa ?? ''), sexo: (r.ps as string) ?? null,
         documento: r.pc ? fmtCedula(r.pc) : String(r.pp ?? ''), edad: r.edad == null ? null : Number(r.edad), foto: (r.pf as string) || null },
-      medico: `${titulo(r.msexo)} ${r.medico}`, renovable: r.estado === 'activo' && dr !== null && dr <= DIAS_POR_VENCER,
+      medico: `${titulo(r.msexo)} ${r.medico}`, renovable: !esDeConsulta(r.tipo_certificado) && r.estado === 'activo' && dr !== null && dr <= DIAS_POR_VENCER,
       destino: (r.destino_pais as string) || null, apostillar: !!r.apostillar, apostillado: !!r.apostillado };
   });
   await ponerCobro(items, 'certificado'); // fin-13g
@@ -62,7 +63,7 @@ export async function pulso(): Promise<PulsoCert> {
   };
 }
 
-const MED = `m.id::int, m.nombre, coalesce(m.apellido, '') AS apellido, coalesce(m.sexo, 'M') AS sexo, coalesce(e.nombre, '') AS especialidad,
+export const SQL_MEDICO = `m.id::int, m.nombre, coalesce(m.apellido, '') AS apellido, coalesce(m.sexo, 'M') AS sexo, coalesce(e.nombre, '') AS especialidad,
   coalesce(m.subespecialidad, '') AS subespecialidad, coalesce(m.exequatur, '') AS exequatur, coalesce(m.cmd, '') AS cmd, coalesce(m.cedula, '') AS cedula`;
 export const DESDE_MED = `FROM clinico.medicos m LEFT JOIN clinico.especialidades e ON e.id = m.especialidad_id`;
 
@@ -80,7 +81,7 @@ export async function opciones(q: Quien): Promise<OpcionesCert> {
     vigDefecto: await cfgNum('cert_vigencia_default_dias', 90, 1, 3650), diasPorVencer: DIAS_POR_VENCER, plantillas, idiomas,
     empresas: await sel(`SELECT id::int, coalesce(nullif(nombre_comercial, ''), nombre) AS nombre FROM ocupacional.empresas WHERE activo AND deleted_at IS NULL ORDER BY nombre`),
     medicos: await sel(`SELECT id::int, nombre, coalesce(apellido, '') AS apellido, sexo FROM clinico.medicos WHERE activo AND deleted_at IS NULL ORDER BY apellido, nombre`),
-    medicoPropio: (await uno(`SELECT ${MED} ${DESDE_MED} WHERE m.usuario_id = :u AND m.activo AND m.deleted_at IS NULL LIMIT 1`, { u: q.uid })) as OpcionesCert['medicoPropio'] ?? null,
+    medicoPropio: (await uno(`SELECT ${SQL_MEDICO} ${DESDE_MED} WHERE m.usuario_id = :u AND m.activo AND m.deleted_at IS NULL LIMIT 1`, { u: q.uid })) as OpcionesCert['medicoPropio'] ?? null,
   };
 }
 
@@ -88,7 +89,7 @@ export async function opciones(q: Quien): Promise<OpcionesCert> {
 export async function buscarMedicos(q: string) {
   const b = q.trim();
   if (b.length < 2) return [];
-  return sel(`SELECT ${MED} ${DESDE_MED} WHERE m.activo AND m.deleted_at IS NULL AND (m.nombre ILIKE :q OR m.apellido ILIKE :q OR m.nombre || ' ' || coalesce(m.apellido,'') ILIKE :q
+  return sel(`SELECT ${SQL_MEDICO} ${DESDE_MED} WHERE m.activo AND m.deleted_at IS NULL AND (m.nombre ILIKE :q OR m.apellido ILIKE :q OR m.nombre || ' ' || coalesce(m.apellido,'') ILIKE :q
     OR coalesce(m.apellido,'') || ' ' || m.nombre ILIKE :q OR m.exequatur ILIKE :q OR m.cedula ILIKE :q) ORDER BY m.apellido, m.nombre LIMIT 10`, { q: `%${b}%` });
 }
 
@@ -96,8 +97,7 @@ export async function buscarMedicos(q: string) {
 export async function pacientes(q: string, id: number) {
   const C = `p.id::int, p.nombre, coalesce(p.apellido, '') AS apellido, p.cedula, p.pasaporte, p.sexo, p.nacionalidad, ${EDAD('p.fecha_nacimiento')} AS edad`;
   if (id) return { paciente: (await uno(`SELECT ${C} FROM clinico.pacientes p WHERE p.id = :id AND p.activo AND p.deleted_at IS NULL`, { id })) ?? null };
-  const b = q.trim();
-  if (b.length < 2) return { resultados: [] };
-  return { resultados: await sel(`SELECT ${C} FROM clinico.pacientes p WHERE p.activo AND p.deleted_at IS NULL AND (p.nombre ILIKE :q OR p.apellido ILIKE :q
-    OR p.nombre || ' ' || coalesce(p.apellido,'') ILIKE :q OR coalesce(p.apellido,'') || ' ' || p.nombre ILIKE :q OR p.cedula ILIKE :q) ORDER BY p.apellido, p.nombre LIMIT 12`, { q: `%${b}%` }) };
+  const bp = q.trim().length < 2 ? null : buscarPaciente(q);
+  if (!bp) return { resultados: [] };
+  return { resultados: await sel(`SELECT ${C} FROM clinico.pacientes p WHERE p.activo AND p.deleted_at IS NULL AND ${bp.sql} ORDER BY p.apellido, p.nombre LIMIT 12`, bp.r) };
 }

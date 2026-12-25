@@ -9,6 +9,7 @@ import { registrarLog } from '../perfil/registro';
 import type { Quien } from './servicio';
 import { exigirCobroRs } from './cobro';
 import { fin13Activo } from '../clinico/ordenes';
+import { cabeceraCorreo } from '../marco/identidad';
 
 /**
  * «Enviar a la empresa» (M10, reporte-salud-2 + empresas-2; empresa-correo-actions.php › enviar con adjuntar_reporte del
@@ -72,7 +73,7 @@ export async function enviarRs(q: Quien, c: Fila, p: Peticion) {
   if (!cuerpoIn || cuerpoIn.length > 8000) throw new HttpError(400, 'El mensaje es obligatorio (máx. 8000 caracteres).', 'cuerpo');
   const adj = adjunto(c.adjunto), vars = await variables(r);
   const asunto = rellenarVars(asuntoIn, vars).slice(0, 200), cuerpo = rellenarVars(cuerpoIn, vars).slice(0, 8000);
-  const html = `<div style="font:14px/1.6 Arial,sans-serif;color:#1e293b">${cuerpo.replace(/[<>&]/g, (x) => ({ '<': '&lt;', '>': '&gt;', '&': '&amp;' })[x]!).replace(/\n/g, '<br>')}</div>`;
+  const html = `<div style="font:14px/1.6 Arial,sans-serif;color:#1e293b">${await cabeceraCorreo()}${cuerpo.replace(/[<>&]/g, (x) => ({ '<': '&lt;', '>': '&gt;', '&': '&amp;' })[x]!).replace(/\n/g, '<br>')}</div>`;
   const admin = c.copia_admin ? await cfgTexto('clinic_email', '') : '';
   let fallo = '';
   for (const d of [...para, ...(correoOk(admin) ? [admin] : [])]) { const x = await correo(d, vars.empresa, asunto, html, cuerpo, [adj]); if (!x.ok) { fallo = x.error ?? 'error'; break; } }

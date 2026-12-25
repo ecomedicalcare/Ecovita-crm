@@ -1,5 +1,6 @@
 import { SECCIONES_HUB, type AreaCfg } from './configuracion.js';
 import { SECRETOS_PROV } from './comunicacion-proveedores.js';
+import { CLAVES_IA } from './ia-proveedores.js';
 
 /**
  * Communication Hub › Configuración (Notificaciones y Correo SMTP del CRM, docs/plan-configuracion.md). Las mismas claves
@@ -12,7 +13,7 @@ export const AREA_HUB: AreaCfg = {
 };
 
 /** Claves secretas: nunca se envían a la pantalla ni quedan en la bitácora; vacío al guardar = se conserva la actual. */
-export const CFG_SECRETOS = ['smtp_password', 'twilio_auth_token', 'whatsapp_api_token', 'brevo_api_key', 'jce_clave', ...SECRETOS_PROV] as const;
+export const CFG_SECRETOS = ['smtp_password', 'twilio_auth_token', 'whatsapp_api_token', 'brevo_api_key', 'jce_clave', ...SECRETOS_PROV, ...CLAVES_IA] as const;
 export const esSecreto = (k: string) => (CFG_SECRETOS as readonly string[]).includes(k);
 
 /** Momentos del viaje del paciente: interruptor, plantilla de correo y lo que dice cada uno. Los 4 últimos son nuevos. */
@@ -44,7 +45,7 @@ export const AVISO_DEF: Record<string, string> = {
 };
 /** Datos de ejemplo para las vistas previas. */
 export const EJEMPLO_AVISO = { nombre: 'Ana Ejemplo', estudio: 'Sonografía abdominal', fecha: 'martes, 1 de diciembre de 2026', hora: '9:30 AM', etiqueta: 'Recordatorio (24 h antes)',
-  preparacion: '• Ayuno de 8 horas.\n• Tomar 4 vasos de agua 1 hora antes y no orinar.\n• Traer estudios anteriores.', enlace: 'https://ecomedicc.do/r/AB12CD', telefono: '809-555-0101' };
+  preparacion: '• Ayuno de 8 horas.\n• Tomar 4 vasos de agua 1 hora antes y no orinar.\n• Traer estudios anteriores.', enlace: 'https://tu-clinica.com/r/AB12CD', telefono: '809-555-0101' };
 
 /** hub-2 · Texto que se usa si la plantilla queda vacía (los de siempre del CRM: plantillas.ts de la Agenda, resumenDiario.ts). */
 export const SMS_DEF: Record<'confirmada' | 'cancelada' | 'completada', [string, string]> = {

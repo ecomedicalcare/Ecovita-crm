@@ -95,7 +95,7 @@ export async function pdfRs(q: Quien, f: FiltrosRs, p: Peticion, em?: { recomend
   const c = await calcular(f);
   const filtro = [c.empresa?.nombre ?? 'Todas las empresas', f.desde || f.hasta ? `${f.desde || '…'} – ${f.hasta || 'hoy'}` : 'todo el período',
     f.sexo && `sexo ${f.sexo}`, (f.edad_desde || f.edad_hasta) && `edad ${f.edad_desde || '…'}–${f.edad_hasta || '…'}`, `estado ${f.estado}`, f.todas && 'todas las evaluaciones', f.modo === 'empresa' && 'para la empresa'].filter(Boolean).join(' · ');
-  await registrarLog(q.uid, 'descargar_pdf', 'reporte_salud', `PDF del Reporte de salud${em ? ` emitido` : ''} (${c.datos.total} evaluado(s)) · ${filtro}`, p, { referencia: f.empresa || undefined });
+  await registrarLog(q.uid, 'descargar_pdf', 'reporte_salud', `PDF del Reporte de salud${em ? ` emitido` : ''} (${c.datos.total} evaluado(s)) · ${filtro}`, p, { referencia: f.empresa || undefined, estricto: true });
   const logoP = await cfgTexto('clinic_logo_path', '');
   const centro = {
     nombre: await cfgTexto('clinic_name', 'Ecognia'), rnc: await cfgTexto('clinic_rnc', ''), telefono: await cfgTexto('clinic_phone', ''),
@@ -119,7 +119,7 @@ function sinFirma(e: unknown) {
 export async function excelRs(q: Quien, f: FiltrosRs, p: Peticion) {
   if (!tienePermiso(q.claims.permisos, q.claims.rol, 'puede_descargar_reporte_salud')) throw new HttpError(403, 'No tienes permiso para exportar el reporte de salud.', 'sin_permiso');
   const c = await calcular(f);
-  await registrarLog(q.uid, 'exportar_excel', 'reporte_salud', `Excel del Reporte de salud: ${c.filas.length} fila(s) · ${f.modo} · empresa ${c.empresa?.nombre ?? 'todas'}`, p, { referencia: f.empresa || undefined });
+  await registrarLog(q.uid, 'exportar_excel', 'reporte_salud', `Excel del Reporte de salud: ${c.filas.length} fila(s) · ${f.modo} · empresa ${c.empresa?.nombre ?? 'todas'}`, p, { referencia: f.empresa || undefined, estricto: true });
   const filtro = [c.empresa?.nombre ?? 'Todas las empresas', f.desde || f.hasta ? `${f.desde || '…'} – ${f.hasta || 'hoy'}` : 'todo el período', f.modo === 'empresa' ? 'para la empresa' : 'interno'].join(' · ');
   return { filas: c.filas, empresa: c.empresa, centro: await cfgTexto('clinic_name', 'Ecognia'), filtro };
 }

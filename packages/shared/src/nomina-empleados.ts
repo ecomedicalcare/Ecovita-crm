@@ -1,5 +1,6 @@
 import { z } from 'zod';
 import type { CategoriaEmpresa } from './nomina.js';
+import { cedulaValida } from './pacientes-form.js';
 
 /**
  * Nómina nom-1 (plan-nomina §4b, §5 y §6): empleados propios del centro con su ficha, historial de salario, estructura
@@ -42,10 +43,15 @@ export const empleadoSchema = z.object({
   codigo: texto(20),
   nombres: z.string().trim().min(1, 'Escribe los nombres.').max(120),
   apellidos: z.string().trim().min(1, 'Escribe los apellidos.').max(120),
-  documento: z.string().trim().min(5, 'Escribe la cédula o el pasaporte.').max(30),
+  // FRM-006: el dígito verificador se revisa igual en la pantalla y en la API (11 dígitos con o sin guiones = cédula)
+  documento: z.string().trim().min(5, 'Escribe la cédula o el pasaporte.').max(30)
+    .refine((v) => !(/^\d[\d-]+$/.test(v) && v.replace(/\D/g, '').length === 11 && cedulaValida(v.replace(/\D/g, '')) === false),
+      'El dígito verificador de la cédula no coincide.'),
   sexo: z.union([z.enum(['M', 'F']), z.literal(''), z.null()]).default(null).transform((v) => v || null),
   nacimiento: fechaOpcional,
-  telefono: texto(40), correo: texto(200), direccion: texto(300), nss: texto(30),
+  telefono: texto(40),
+  correo: texto(200).refine((v) => !v || /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v), 'Escribe un correo válido, como nombre@dominio.com.'), // FRM-007
+  direccion: texto(300), nss: texto(30),
   tipo: z.enum(['fijo', 'temporal', 'por_obra', 'medico_asalariado', 'honorarios']).default('fijo'),
   socio: z.boolean().default(false),
   departamento_id: idOpcional, cargo_id: idOpcional, nivel_id: idOpcional, centro_costo_id: idOpcional,
@@ -59,14 +65,14 @@ export const empleadoSchema = z.object({
   emergencia_nombre: texto(120), emergencia_telefono: texto(40), emergencia_parentesco: texto(40),
   notas: texto(1000),
   /** Salario mensual inicial (solo al crear; después se cambia con el historial). */
-  salario: z.number().nonnegative().max(99_999_999).optional(),
+  salario: z.number({ message: 'Escribe el salario en números.' }).nonnegative('El salario no puede ser negativo.').max(99_999_999, 'El salario pasa de RD$ 99,999,999.00.').optional(),
 });
 export type EmpleadoEntrada = z.input<typeof empleadoSchema>;
 export type EmpleadoDatos = z.output<typeof empleadoSchema>;
 
 export const salarioSchema = z.object({
   empleado_id: z.number().int().positive(),
-  monto: z.number({ message: 'Escribe el salario.' }).nonnegative().max(99_999_999),
+  monto: z.number({ message: 'Escribe el salario.' }).positive('El salario debe ser mayor que cero.').max(99_999_999), // CON-009
   vigente_desde: fecha,
   motivo: z.string().trim().min(3, 'Escribe el motivo del cambio.').max(200),
 });
@@ -122,6 +128,8 @@ export interface EmpleadoNomFila {
   id: number; codigo: string; nombre: string; documento: string; tipo: TipoEmpleado; socio: boolean;
   departamento: string; cargo: string; centro: string; ingreso: string; estado: 'activo' | 'baja'; salida: string | null;
   salario: number | null; usuario: boolean; medico: boolean;
+  /** hon-4c2b (BTN-006): es la ficha de quien mira (no registra sus propias ausencias, control interno) */
+  propio: boolean;
 }
 export interface FiltrosEmpleadosNom { q: string; estado: '' | 'activo' | 'baja'; tipo: '' | TipoEmpleado; dep: string; p: number }
 export interface ListaEmpleadosNomina { filas: EmpleadoNomFila[]; total: number; porPagina: number }
@@ -136,6 +144,7 @@ export interface DocumentoEmpleado { id: number; tipo: TipoDocEmpleado; nombre: 
 export interface FichaEmpleado {
   datos: Omit<EmpleadoDatos, 'cuenta' | 'salario'> & { id: number; estado: 'activo' | 'baja'; salida: string | null; motivo_salida: string };
   cuenta: string | null; usuario: string; medico: string;
+  liquidacion: { id: number; estado: 'calculada' | 'aprobada' | 'pagada' } | null; // nom-8: la última liquidación (la corrida)
   salarios: SalarioHist[]; dependientes: DependienteFila[]; formacion: FormacionFila[]; documentos: DocumentoEmpleado[];
 }
 
@@ -157,6 +166,8 @@ export interface ResumenNomina {
   porDepartamento: { nombre: string; empleados: number; costo: number }[];
   porTipo: { tipo: TipoEmpleado; empleados: number }[];
   vencimientos: { empleado: string; descripcion: string; vence: string }[];
+  /** D5: cuántos vencen cuando quien consulta no ve los nombres (solo ve Nómina) */
+  vencenOcultos: number;
   categoria: SugerenciaCategoria;
 }
 
@@ -195,3 +206,8 @@ export function textoAntiguedad(a: { anios: number; meses: number }): string {
 
 /** Cuenta enmascarada para la pantalla: solo los 4 últimos dígitos. */
 export const cuentaVisible = (ultimos4: string | null | undefined) => (ultimos4 ? `•••• ${ultimos4}` : null);
+
+/** CON-008 (hon-4c2): lo que manda la web para cada fila y cada pieza de la estructura. */
+export type DependienteEntrada = z.input<typeof dependienteSchema>;
+export type FormacionEntrada = z.input<typeof formacionSchema>;
+export type EstructuraEntrada = z.input<typeof departamentoSchema> | z.input<typeof cargoSchema> | z.input<typeof centroCostoSchema>;

@@ -7,8 +7,8 @@ export const CLAVE = process.env.E2E_CLAVE ?? 'Clave-E2E-ficticia-1';
 export const hoy = () => new Date(Date.now() - 4 * 3600_000).toISOString().slice(0, 10);
 
 /** Cliente de la API con la sesión del usuario de prueba (el token va en Authorization, como en la web). */
-export async function sesion(request: APIRequestContext) {
-  const r = await request.post('/api/auth/login', { data: { usuario: USUARIO, password: CLAVE } });
+export async function sesion(request: APIRequestContext, usuario = USUARIO) {
+  const r = await request.post('/api/auth/login', { data: { usuario, password: CLAVE } });
   const d = await r.json();
   expect(d.success, d.error).toBe(true);
   const headers = { authorization: `Bearer ${d.accessToken}` };
@@ -33,10 +33,13 @@ export async function asegurarCaja(s: Sesion) {
   return (await s.leer('ventas/caja')).mia;
 }
 
+/** Trazo ficticio (PNG de 1 px): toda evaluación se firma con la firma del paciente. */
+export const FIRMA_PACIENTE = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==';
+
 /** Entra por la pantalla de login, como una persona. */
-export async function entrar(page: Page) {
+export async function entrar(page: Page, usuario = USUARIO) {
   await page.goto('/login');
-  await page.locator('#auUser').fill(USUARIO);
+  await page.locator('#auUser').fill(usuario);
   await page.locator('#auPass').fill(CLAVE);
   await page.locator('#auPass').press('Enter');
   await expect(page).not.toHaveURL(/\/login/, { timeout: 20_000 });

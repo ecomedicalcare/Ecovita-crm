@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { Movimiento } from '@/components/ecognia/Movimiento';
-import { CampoFecha, CampoHora } from '@/components/ecognia/CamposTiempo';
+import { Fecha, Hora } from '@/components/ecognia/CamposTiempo';
 import { Bloque } from './primitivas/Bloque';
 
 /** Horarios libres de ejemplo (ficticios) para la hora. */
@@ -23,9 +23,9 @@ export default function MuestraTiempo() {
           nota="Calendario de shadcn en español y hora en 12 h (hora, minutos y a. m./p. m.), con los horarios libres arriba. Se ven bien en claro y oscuro."
           nueva={
             <div className="grid gap-3 sm:grid-cols-3">
-              <CampoFecha etiqueta="Fecha" obligatorio valor={fecha} onCambiar={setFecha} />
-              <CampoHora etiqueta="Hora" obligatorio valor={hora} onCambiar={setHora} libres={LIBRES} />
-              <CampoFecha etiqueta="Nacimiento" nacimiento valor={nac} onCambiar={setNac} />
+              <Fecha etiqueta="Fecha" obligatorio valor={fecha} onCambiar={setFecha} />
+              <Hora etiqueta="Hora" obligatorio valor={hora} onCambiar={setHora} libres={LIBRES} />
+              <Fecha etiqueta="Nacimiento" nacimiento valor={nac} onCambiar={setNac} />
             </div>
           }
           vieja={

@@ -76,3 +76,23 @@ Recomendaciones del autor: memoria persistente (Postgres/Redis) en producción y
 Después de terminar la migración: **Eco** (fase E3 · Canales, `plan-asistente-ia.md` §8) y el **Communication Hub**
 (`plan-communication-hub.md`, plan de implementación · comunicación). No se adelanta: la regla de Carlos es terminar cada
 módulo completo antes de pasar al siguiente.
+
+## 7. Lo que ya existe y lo que queda pendiente para automatizar (Carlos, 10-dic-2026)
+Carlos quiere automatizar más las citas: reservas, cambios y confirmaciones por WhatsApp con la Recepcionista IA, dentro
+de Eco y del modo Jarvis (`plan-eco-jarvis.md`). Lo que ya está hecho se reutiliza; no se hace una segunda versión:
+- **Reserva pública** (lim-3): `/reservar` y el script `reservar.js` de la página web. La regla de reservar está en
+  `modulos/agenda/web/reserva.ts` (`reservarDesdeWeb`, `revisarDia`, `revisarTope`) y las horas libres en `horasReserva`. La
+  herramienta `reservar` de la IA (§3, paso 6) llama a esto mismo.
+- **«Mi cita»** (lim-3b): enlace firmado en el correo para que el paciente cambie el día y la hora o cancele, con aviso si la
+  hora está ocupada (`modulos/agenda/web/miCita*.ts`). La herramienta `pedir_cambio` de la IA (§3, paso 7) usa las mismas
+  reglas (`motivoBloqueo`, choque por médico, sala o equipo, candado del día) y el mismo enlace puede ir en la plantilla de
+  WhatsApp del recordatorio.
+
+**Pendiente de decisión (se decide al construir la automatización):**
+1. **¿Una cita que el paciente cambia vuelve a «Por confirmar»?** Hoy, si el paciente la cambia con el enlace del correo, la
+   cita conserva su estado: si estaba confirmada, sigue confirmada. La otra opción es que vuelva a «Por confirmar» para que
+   recepción la revise. Se decide junto con el punto 3 y el 5 de §5 (qué estado da la IA y si puede reprogramar sola), para
+   que la regla sea la misma por correo, por WhatsApp y con la IA.
+2. Confirmación automática: un recordatorio de WhatsApp con botones «Confirmo» / «Cambiar» / «Cancelar» que actualiza la
+   cita sola (los recordatorios programados ya existen en `avisos/programados.ts`, apagados hasta el corte).
+3. Lista de espera: cuando el paciente cancela o cambia, ofrecer la hora libre a quien espera (`agenda/espera.ts`).

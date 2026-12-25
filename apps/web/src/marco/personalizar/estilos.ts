@@ -50,8 +50,11 @@ ${SB} .crm-sidebar-logo--light { display: none; } ${SB} .crm-sidebar-logo--dark 
   if (c.sbTx) r.push(`${SB} { --sidebar-text: ${c.sbTx}; --sidebar-text-hover: ${c.sbTx}; } ${SB} :is(.crm-nav-item, .crm-nav-item .text, .crm-nav-item > .icon, .crm-sidebar-empresa-nombre) { color: ${c.sbTx}; }`);
   if (c.sbItem) r.push(`${SB} .crm-nav-item:not(.active) { background: ${c.sbItem}; }`);
   if (c.sbHover) r.push(`${SB} { --sg-hov: ${c.sbHover}; } ${SB} .crm-nav-item:not(.active):hover { background: ${c.sbHover} !important; }`);
-  if (c.sbActivo) r.push(`${SB} { --sg-act-1: ${c.sbActivo}; --sg-act-2: ${c.sbActivo}; --sg-act-bd: transparent; --sb-acc: ${c.sbActivo}; } ${SB} .crm-nav-item.active { background: ${c.sbActivo} !important; }
-${SB} .crm-nav-item.active :is(.text, .icon) { color: ${textoLegible(c.sbActivo)}; }`);
+  // ui-marco-1 (S8): el color propio pinta el rail (sus gotas) y el activo del pie, sin tapar el rail con un fondo encima
+  if (c.sbActivo) r.push(`${SB} { --sg-act-1: ${c.sbActivo}; --sg-act-2: ${c.sbActivo}; --sg-act-bd: transparent; --sb-acc: ${c.sbActivo}; }
+${SB} .crm-nav-indicator i { background: ${c.sbActivo} !important; } ${SB} .crm-nav-indicator { opacity: 1 !important; }
+${SB} .crm-nav-item.active:not(.crm-nav *) { background: ${c.sbActivo} !important; }
+${SB} :is(.crm-nav-item, .crm-submenu-item).active :is(.text, .icon, svg) { color: ${textoLegible(c.sbActivo)} !important; }`);
   if (c.sbSubTx) r.push(`${SB} .crm-submenu-item { color: ${c.sbSubTx}; }`);
   if (c.sbSubBg) r.push(`${SB} .crm-submenu { background: ${c.sbSubBg}; border-radius: 12px; }`);
   if (c.sbSubHover) r.push(`${SB} .crm-submenu-item:hover, ${SB} .crm-submenu-item.active { background: ${c.sbSubHover}; }`);
@@ -90,7 +93,7 @@ ${HD} :is(.header-search-input, .clock-time, .clock-date, .header-search-icon, .
     // La letra de estos botones es blanca: el acento elegido o generado se oscurece lo justo para que se lea (WCAG 4.5)
     const a1 = legibleConBlanco(c.acc), a2 = legibleConBlanco(c.acc2 ?? c.acc), g = `linear-gradient(90deg, ${a1}, ${a2})`, g135 = `linear-gradient(135deg, ${a1}, ${a2})`;
     r.push(`${H} { --pz-acc: ${a1}; --pz-grad: ${g}; }
-${H} :is(.ck-btn--primary, .crm-sidebar .crm-btn-create, .dash-btn--cta, .pv-btn--primary) { color: #fff !important; background: ${g} !important; border-color: transparent !important;
+${H} :is(.ck-btn--primary, .crm-sidebar .crm-btn-create, .dash-btn--cta) { color: #fff !important; background: ${g} !important; border-color: transparent !important;
   box-shadow: 0 10px 22px -10px color-mix(in srgb, ${a1} 70%, transparent), inset 0 1px 0 rgba(255,255,255,.28) !important; }
 ${H} :is(.ck-btn--primary, .crm-sidebar .crm-btn-create, .dash-btn--cta):hover { filter: brightness(1.08); }
 ${H} :is(.ck-title__ico, .ck-seg__btn.is-active .ck-seg__ico) { color: #fff !important; background: ${g135} !important; box-shadow: 0 10px 20px -8px color-mix(in srgb, ${a1} 65%, transparent) !important; }

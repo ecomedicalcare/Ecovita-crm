@@ -46,10 +46,10 @@
 .dlg-tl--firmado .dlg-tl__dot, .dlg-tl--pdf .dlg-tl__dot { color: var(--dlg-ok); border-color: color-mix(in srgb, var(--dlg-ok) 45%, var(--ck-line)); }
 .dlg-tl--revocado .dlg-tl__dot { color: var(--dlg-rev); border-color: color-mix(in srgb, var(--dlg-rev) 45%, var(--ck-line)); }
 .dlg-tl--anulado .dlg-tl__dot, .dlg-tl--papelera .dlg-tl__dot { color: var(--dlg-anu); border-color: color-mix(in srgb, var(--dlg-anu) 45%, var(--ck-line)); }
-.dlg-prev { border: 1px solid var(--ck-line); border-radius: 14px; overflow: hidden; }
+.dlg-prev { border: 1px solid var(--ck-line); border-radius: 16px; overflow: hidden; }
 .dlg-prev summary { display: flex; align-items: center; gap: .45rem; padding: .65rem .85rem; cursor: pointer; font-size: .85rem; font-weight: 600; color: var(--ck-muted); list-style: none; }
 .dlg-prev summary::-webkit-details-marker { display: none; }
-.dlg-prev iframe { display: block; width: 100%; height: 62vh; border: 0; border-top: 1px solid var(--ck-line); background: #fff; }
+.dlg-prev > iframe { display: block; width: 100%; height: 62vh; border: 0; border-top: 1px solid var(--ck-line); background: #fff; }
 .dlg-drfoot { display: flex; flex-wrap: wrap; gap: .45rem; align-items: center; }
 .dlg-drfoot > .ck-iconbtn { margin-left: auto; }
 .dlg-dr-skel { display: grid; gap: .7rem; } .dlg-dr-skel i { display: block; height: 3.2rem; border-radius: 12px; background: linear-gradient(90deg, var(--ck-soft), var(--ck-line), var(--ck-soft)); background-size: 200% 100%; animation: dlgBrillo 1.2s linear infinite; }
@@ -211,7 +211,7 @@
 .dlg-zip small { color: var(--ck-muted); font-size: .78rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .dlg-gira { animation: dlgGira 1s linear infinite; } @keyframes dlgGira { to { transform: rotate(360deg); } }
 .dlg-nv__paso { animation: dlgPaso .26s var(--dlg-out); } @keyframes dlgPaso { from { opacity: 0; transform: translateX(calc(var(--dir, 1) * 18px)); } }
-.dlg-prev iframe { height: 62vh; } .dlg-mas { margin-left: auto; }
+.dlg-prev > iframe { height: 62vh; } .dlg-mas { margin-left: auto; }
 .dlg-nv .ck-drawer__name .dlg-steps { font-size: initial; }
 @media (min-width: 1101px) { .dlf-ir--movil { display: none !important; } }
 .dlg-drawer .ck-drawer__foot > .dlg-drfoot { width: 100%; flex: 1 1 100%; flex-wrap: nowrap; }

@@ -99,3 +99,75 @@ No existe en el CRM PHP (viene de la grabación del registro de otro sistema; ve
 - **Rendimiento:** el CRM hacía 7 consultas por paciente y dejaba la pestaña en blanco hasta terminar. Ahora es una consulta por tabla para todo el lote, con avance visible.
 - **Carnet:** si fallaba la librería del CDN, el CRM enviaba la dirección del expediente a un servicio externo de QR (fuga de datos). Ahora el QR se genera en el propio navegador. El QR abre la ficha del CRM nuevo.
 
+
+## Parte B · M0 · Línea base de Pacientes (25-dic-2026, `docs/plan-ui-por-modulo.md`)
+
+Pacientes pasa por las fases M0 a M7 después de Agenda y Tareas. Medido en local con datos ficticios
+(`tools/auditoria/levantar.sh`; `sembrar-demo.mjs` ahora agrega 24 pacientes ficticios), superadmin:
+
+| Medida | Valor |
+|---|---|
+| Clases propias escritas en los TSX | 147 `ck-*` en 20 archivos (más las del módulo: `eco-pac-*`, `pf-*`, `pv-*`, `cnt-*`, `lec-*`, `alta-*`) |
+| Hojas CSS propias | 1 044 líneas: `kit/estilos/ecovita/pacientes*.css` (8 hojas, 3 en el CSS inicial) y `kit/estilos/modulos/pacientes-*.css` (4) |
+| `style={{}}` | 31 en 19 archivos (anillos de avance, posición del recorte del lector, colores de etiqueta) |
+| `auditar-kit` | 85 % (⚠ sin `ck-apilado` en la lista y el formulario; ⚠ barra nativa posible en `pacientes-alta.css`) |
+| Capturas 390 y 1440, claro y oscuro, normal · vacío · error (lista, nuevo, ficha, editar) | sin página más ancha; saltos ≤ 0,017 |
+| axe | lista: `aria-required-children` 11 nodos (crítico) y contraste 9 (390 claro); ficha: contraste 1 |
+| Estado «error» | la lista sale con «Reintentar»; la ficha y el formulario no lo ofrecen |
+| `medir.cjs` /pacientes (perfil modesto, mediana de 3) | esqueleto 2 535 ms · título 2 643 · listo 2 861 · 573 KB (2.ª 49) · cambio 162 ms · saltos 0 · 21 fps · largas 87 ms |
+
+CSS inicial: 88 KB de 90. Capturas de antes en `/mnt/project-files/pacientes-m0/`.
+
+Lo que entra en las fases siguientes:
+1. **M1.** Cero `ck-*` y cero clases del módulo escritas; las 8 hojas pasan a Tailwind y se borran (el CSS inicial baja,
+   porque tres de ellas iban en él); `ck-apilado` con `Pagina`/`Apilado`; `style={{}}` que no sean una medida calculada
+   pasan a clases.
+2. **M4.** La ficha y el formulario, si la API falla, deben salir con «Reintentar».
+3. **M6.** `aria-required-children` de la lista (filas sin el rol que pide su contenedor) y el contraste de los textos
+   pequeños.
+
+## Parte B · M1 · Piezas del kit y cero CSS viejo (25-dic-2026)
+
+- **Las 12 hojas de Pacientes se borraron** (`kit/estilos/ecovita/pacientes*.css` y `kit/estilos/modulos/pacientes-*.css`).
+  El CSS viejo del CRM bajó de 13 328 a 12 257 líneas (`npm run css-tope`, base al día). Ningún archivo de
+  `modulos/pacientes` escribe clases `ck-*`, `eco-pac-*`, `pv-*`, `pf-*`, `cnt-*`, `lec-*` ni `alta-*`; eslint
+  (`no-unknown-classes`) lo vigila.
+- **Lo visual complejo** (anillos, cabecera de la ficha, línea de vida, carnet impreso en mm, visor del lector) quedó como
+  `@utility` en `estilos/tokens-pacientes{,-ficha,-tarjetas,-form,-carnet,-lector}.css`. Pacientes sale del CSS
+  inicial (`@source not './modulos/pacientes'`) y sus páginas cargan `estilos/modulos-propios.css`.
+- **Una sola pieza para cada cosa** (aprobación permanente de Carlos, 25-dic): pastillas y estados → `Insignia`; chips de
+  filtro, etiquetas y línea de vida → `Chip`; botones → `Boton`/`BotonEnlace`; sexo y tipo de documento → `Alternar`;
+  campos → `Campo`, `Seleccion` y `Fecha` del kit (etiqueta arriba, ya no flotante); pasos del alta → `Pasos`; lectura,
+  duplicados y avisos → `Aviso`; selector de etiquetas → `Popover`; barra del ZIP → `Progress`; tarjetas → `Tarjeta`.
+- **Kit:** `Seccion` y `EnVivo` pasaron de Pacientes a `kit/Seccion.tsx` (los usan Base de datos, Migración e Historia);
+  `Buscador` admite `refEntrada`, `atajo` y `titulo`; `Fila` admite `clase`, `elegida` y `color`.
+- **Carnet impreso:** el tamaño CR80 va en una página con nombre (`@page carnet` + `page: carnet`), así las demás
+  impresiones del CRM no cambian de tamaño.
+- **Estados:** la ficha y el formulario de editar, si la API falla, salen con «Reintentar» y «Volver a Pacientes»; la
+  carga usa `Cargando` del kit.
+
+## Parte B · M2 a M7 (25-dic-2026)
+
+- **M2 · Gráficas.** La dona de Análisis toma los colores de la paleta de Personalizar (`usePaleta().series`); el
+  selector de periodo pasó a `Periodo.tsx`. La gráfica de signos vitales de la ficha va con `Lienzo` en `ficha/Vitales.tsx`.
+- **M3 · Formularios.** Nuevo y editar avisan de los cambios sin guardar (`useCambios`) al cancelar o volver. Al guardar
+  sin nombre o apellido, el foco va al campo que falta y se marcan los obligatorios.
+- **M4 · Rendimiento.** Análisis, el modal de alta y los signos vitales se cargan solo al usarse. CSS inicial 88 → 83 KB
+  de 90; JS inicial 297 de 300 KB. La medida de `/pacientes` en este equipo salió más lenta que en M0 tanto con Pacientes
+  dentro como fuera del CSS inicial (mismo título a los ~3,0 s), así que la diferencia es del equipo de prueba, no del
+  cambio.
+- **M5 · Textos.** «Escribir los datos a mano», «Escribe el nombre y el apellido del paciente.», espacio fijo antes de «%».
+- **M6 · Oscuro y accesibilidad.** axe limpio en lista, ficha, nuevo, editar y carnet, claro y oscuro. Arreglos en el kit:
+  la casilla «elegir todos» de `Tabla` va con `role="columnheader"`, y `--peligro-texto` es más oscuro (4,5:1 sobre su
+  tinte). Los textos con el acento llevan `dark:text-primary-claro`.
+- **M7 · Cierre.** `npm run auditar-kit`: Pacientes 100 % (antes 85 %). Capturas de cierre en
+  `/mnt/project-files/pacientes-cierre/` (mismos nombres que las de M0). `guardian-espaciado`: rellenos y huecos a la
+  escala 8/16/24 en ficha, formulario y lista; una sola acción principal en la ficha («Certificado» de la cabecera pasa a
+  secundario y «Nuevo certificado» del Resumen a fantasma); los radios orgánicos de la ficha pasan a los del kit (24 en
+  cabecera y panel, 16 en tarjetas, 8 en filas); «Agregar etiqueta» mide 48 px en táctil.
+- **probador-botones:** arreglados «Cancelar» y «Volver» del formulario (no hacían nada o salían sin preguntar), «Subir» y
+  «Quitar» foto de `SubirImagen` (enviaban el formulario: ahora `type="button"`), el modal de alta pregunta antes de
+  cerrarse con datos, «Cerrar» del carnet vuelve atrás si la pestaña no se abrió desde Ecognia y las fechas rápidas
+  marcan cuál está activa. Quedan anotados: el logo por defecto `images/logoadmin.png` del marco y los PDF (da 404 si no
+  existe el archivo) y que el PDF de una sola historia se registra en la bitácora como «exportación masiva».
+- **Queda para el kit (todos los módulos):** los `Chip` miden 32 px en táctil; subirlos a 48 se propone aparte.

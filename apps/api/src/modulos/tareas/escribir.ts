@@ -1,4 +1,4 @@
-import { CATEGORIAS_TAREA } from '@ecovita/shared';
+import { CATEGORIAS_TAREA, tareaSchema } from '@ecovita/shared';
 import { ej, tx, uno } from '@/lib/pg';
 import type { Peticion } from '../acceso/registro';
 import { equipo, err, fila, log, obtener, superadmin, type Quien } from './comun';
@@ -24,9 +24,11 @@ function siguiente(f: string, rep: string): string | null {
 
 export async function guardar(q: Quien, i: In, p: Peticion) {
   const id = Number(i.id) || 0;
+  // La misma regla que la pantalla (tareaSchema de shared): título y fecha con su mensaje
+  const base = tareaSchema.pick({ titulo: true, fecha: true }).safeParse({ titulo: String(i.titulo ?? ''), fecha: String(i.fecha ?? '') });
+  if (!base.success) throw err(base.error.issues[0]?.message ?? 'Revisa la tarea.', 422);
   const titulo = texto(i.titulo, 200), f = fecha(i.fecha);
-  if (!titulo) throw err('Escribe un título para la tarea.', 422);
-  if (!f) throw err('Elige una fecha válida.', 422);
+  if (!titulo || !f) throw err('Elige una fecha válida.', 422);
   const v = {
     titulo, f, h: hora(i.hora), dur: duracion(i.duracion), desc: texto(i.descripcion, 4000) || null,
     pri: ['baja', 'normal', 'alta'].includes(String(i.prioridad)) ? String(i.prioridad) : 'normal',

@@ -1,6 +1,7 @@
 import { ANT_EPI, ANT_FAMILIARES, ANT_HABITOS, ANT_PERSONALES, MOTIVOS_EVAL, RIESGOS_LAB, VACUNAS_EVAL } from '@ecovita/shared';
 import { C, VACIO, antTabla, dmy, dmyHm, h, nl, nota, si, tag, titulo, txt, txtBox } from './piezas';
 import { empresaNombre, estadoDe, laboral, nombrePac, type DocEval } from './tipos';
+import { membreteLogo } from '@/lib/logoDoc';
 
 /**
  * PDF de la evaluación (1/3): membrete, título, aviso de borrador/anulada/vista previa, el recuadro «Datos del paciente»
@@ -15,14 +16,15 @@ export function membrete(d: DocEval, titulos = true) {
   const aviso = d.previa ? ['#eff6ff', '#93c5fd', '#1e3a8a', '<strong>Vista previa.</strong> Muestra lo que hay en pantalla; todav&iacute;a no se ha guardado.']
     : est === 'anulado' ? ['#fee2e2', '#fca5a5', '#991b1b', '<strong>Evaluaci&oacute;n anulada.</strong> Este documento no tiene validez.']
       : est === 'borrador' ? ['#fffbeb', '#fcd34d', '#92400e', '<strong>Borrador.</strong> La evaluaci&oacute;n todav&iacute;a no ha sido finalizada por el m&eacute;dico.'] : null;
-  return `<table class="ev-memb"><tr>
-<td style="width:72px;vertical-align:middle;padding-bottom:6px">${c.logo ? `<img src="${c.logo}" style="max-height:50px;max-width:70px" alt="">` : ''}</td>
+  const lg = membreteLogo(c.logo, 'clinicos');
+  return `${lg.arriba}<table class="ev-memb"><tr>
+${lg.izq}
 <td style="vertical-align:middle;padding:0 0 6px 10px"><strong style="font-size:11.5pt;color:#0f172a">${h(c.nombre)}${c.comercial ? ` &middot; ${h(c.comercial)}` : ''}</strong><br>
 ${c.slogan ? `<span style="font-size:7.5pt;color:#475569;font-style:italic">${h(c.slogan)}</span><br>` : ''}<span style="font-size:7pt;color:#475569">${datos}</span><br>
 <span style="font-size:7.5pt;color:#475569">${h(c.direccion)}</span></td>
 <td style="width:48mm;vertical-align:middle;text-align:right;padding:0 0 6px 6px"><span style="font-size:6.5pt;color:#64748b">EVALUACI&Oacute;N No.</span><br>
 <strong style="font-size:10pt;color:#0f172a">${h(d.f.codigo || 'NUEVA')}</strong><br><span style="font-size:7pt;color:#64748b">Fecha: ${dmyHm(d.ctx.creado)}</span><br>
-<strong style="font-size:7.5pt;color:${col}">${lbl}</strong></td></tr></table>
+<strong style="font-size:7.5pt;color:${col}">${lbl}</strong></td>${lg.der}</tr></table>
 ${titulos ? `<div class="ev-tit">FORMULARIO DE EVALUACI&Oacute;N M&Eacute;DICA GENERAL</div>
 ${laboral(d) ? '<div class="ev-tit2">CON FINES LABORALES Y DE PREEMPLEO</div>' : ''}
 <div class="ev-tit3">${h(c.nombre)} &mdash; Documento oficial${emp ? ` &middot; Salud ocupacional: ${h(emp)}` : ''}</div>` : ''}

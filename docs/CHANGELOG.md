@@ -1,0 +1,135 @@
+# Cambios · Qué hay de nuevo
+
+> La IA lo lee para saber qué cambió desde la última vez. Una entrada por día de fusiones a `main` (el PR completo está
+> en GitHub). Empieza el 13-dic-2026; lo anterior está en `docs/traspaso.md` §6 y en el historial de git.
+
+## 25-dic-2026
+- Cambio: las ventanas de Receta, Órdenes y Certificado usan el diseño del resto de Ecognia (twm-docmed-emitir). Preguntan
+  antes de perder lo escrito, marcan en rojo lo que falta y revisan los signos fuera de rango.
+- Arreglo en Certificados: un certificado de viaje «No apto» ya no se puede emitir con el texto que dice «apto para viajar»,
+  ni uno laboral con datos sin llenar entre corchetes, y el escolar decía «condicionos» en vez de «condiciones».
+- Nuevo: panel de Recepción con cinco tarjetas: llegadas y sala, por cobrar antes de atender, confirmar las citas de mañana,
+  riesgo de no venir y tareas (con-7). Se marca la llegada y se confirma sin salir de Inicio. Sin migración.
+- Arreglo en la Agenda: marcar la llegada solo vale para las citas de hoy.
+- Nuevo: el superadministrador elige qué tarjetas del panel ve cada usuario, y las de cada perfil en Gestión de usuarios ›
+  Paneles por perfil (con-6). Migración 151 (se aplica sola).
+- Cambio: quien está unido a la ficha de un médico entra directo a su panel «Mi consulta», sin que haya que fijárselo.
+- Arreglo en Gestión de usuarios: una cuenta sin su origen anotado no salía en la lista.
+- Cambio: el panel de Inicio del médico trae solo lo suyo en seis tarjetas (por atender, en consulta, seguimientos, por
+  firmar, su agenda y sus cifras) y «Atender siguiente» (con-5). Sin migración.
+- Nuevo: en el Consultorio se emiten la receta, la orden, el referimiento y el certificado sin salir de la consulta, más dos
+  documentos nuevos: licencia médica y constancia de asistencia (con-4). Migración 150.
+- Cambio: al recetar de nuevo un medicamento que el paciente ya toma, el anterior pasa a su historia.
+- Nuevo: Consultorio (con-1 a con-3). El médico ve sus pacientes del día, las consultas abiertas, los controles que siguen
+  y las finalizadas; con «Atender» abre la consulta en una sola página, que se guarda sola, y al finalizar se completa la
+  cita y sigue el próximo de la sala. Cada médico ve solo lo suyo. Migración 149 (dos permisos).
+- Arreglo en Historia clínica: cerrar una consulta con medicamentos, o agregar un tratamiento, daba error si el número de
+  la ficha del médico no coincidía con el de un usuario.
+- Dos pestañas o equipos que escriben la misma consulta ya no se borran lo escrito, y un guardado tardío no reabre una
+  consulta finalizada.
+
+## 23-dic-2026
+- Cierre de la base común del plan de interfaz (Parte A: ui-1 a ui-6). La pastilla con un número pasa a llamarse `Conteo` y la del menú `ConteoMenu`, para no confundirlas con `Contador` del kit (el número animado). Sin cambios a la vista. Sigue la Parte B, módulo por módulo, empezando por Nómina.
+
+## 22-dic-2026
+- Nuevo: «Capturar desde el equipo» en el estudio, con una capturadora USB, para los equipos sin DICOM: imágenes y clips de hasta 60 s (pacs-d5a).
+- Nuevo: la lista de PACS avisa si el puente con los equipos deja de responder, se atasca o deja imágenes sin asignar (pacs-d3d).
+- Nuevo: las medidas del ecógrafo (DICOM SR) llegan al informe y llenan los campos de la plantilla con un toque (pacs-d3c). Migración 147.
+- Nuevo: los clips del ecógrafo llegan en video MP4 y se reproducen en el visor del estudio (pacs-d3b). Migración 146.
+- Nuevo: «Imágenes sin asignar» en PACS (pacs-d3), agrupadas por estudio, con «Asignar a estudio» y «Descartar». Al dar
+  de alta un equipo entran solas sus imágenes que esperaban. Si el equipo no manda el número, se une por el número
+  escrito en el ID del paciente y hay que «Confirmar paciente» antes de firmar. El mini PC se vincula con un código de
+  10 minutos. Migración 145.
+- Nuevo: el puente PACS para cualquier equipo DICOM (pacs-d2). En `tools/puente-pacs/` está el mini PC listo para
+  instalar con Docker: recibe las imágenes de cualquier marca, le da al equipo la lista de pacientes y las manda solas al
+  estudio. En Configuración › PACS › «Equipos de imágenes» se da de alta cada equipo por su AE Title. Migración 144.
+- Nuevo: base del puente con los equipos de imágenes (pacs-d1). Ecognia ya puede dar la lista de trabajo al ecógrafo y
+  recibir sus imágenes por medio del puente de la clínica: une cada imagen al estudio solo si coinciden el número y el
+  ID del paciente, y lo dudoso queda en «Imágenes sin asignar». En Configuración › PACS se crea y se revoca la clave del
+  puente. Migración 143. Todavía no llega nada: falta instalar el puente (pacs-d2).
+- Nuevo: hallazgo crítico con aviso registrado (pacs-m2). En el informe se marca «Hallazgo crítico» con una línea; al
+  firmar, el estudio abre «Avisar hallazgo crítico» (llamar, WhatsApp o correo al médico del directorio) y se registra a
+  quién se avisó, por qué medio y cuándo. Hasta entonces sale en la campana, en la bandeja («Críticos sin avisar») y,
+  a los 60 minutos, se avisa por correo al administrador. Todo queda en la bitácora.
+- Nuevo: adenda firmada aparte (pacs-m2). Con el informe firmado, «Agregar adenda» suma una nota que el médico firma; sale
+  debajo del informe en el PDF con su fecha y su firma, sin cambiar el informe. La página del QR la menciona (sin el texto).
+- Nuevo: paletas en el diseño de la hoja (pl-pacs3). El estilo de una pieza se guarda con nombre y sirve en todas las
+  hojas del centro («Aplicar a esta pieza»). También se copia el estilo de otra pieza y se quitan todos los estilos de
+  una vez.
+- Nuevo: diseño de la hoja de imágenes de PACS (pl-pacs2). En Plantillas › Diseño de la hoja › Imágenes se arma la hoja
+  del collage: de siempre es solo la imagen, y el membrete, el título, la ficha y el pie se agregan si se quieren, con
+  estilo por pieza. Sale horizontal o vertical según el collage. También se elige con qué empieza cada collage nuevo: separación, margen, borde, fondo y rótulos con
+  el número, el lado del estudio y la fecha, con su letra y su color. Nace apagado («Usar el diseño nuevo»).
+- Nuevo: estilo por pieza en el diseño de la hoja (pl-pacs1). En Plantillas › Diseño de la hoja se toca una pieza en
+  la vista previa (o se elige en la lista) y se le pone fondo, color de letra y de títulos, borde fino o doble,
+  esquinas, relleno, franja propia, tamaño, peso y alineación de la letra. Avisa si la letra queda con poco contraste
+  (menos de 4,5:1) y lo pregunta antes de guardar. Sirve para recetas, PACS, evaluación y médico-legales; lo que no se
+  toca sale igual que antes.
+- Nuevo: mapa vascular del abdomen (map-5). Aorta y ramas, renales, ilíacas, un paso «Diámetros» que propone ectasia o
+  aneurisma (SVS 2018), portal y hepáticas, cava y pélvico; propone la estenosis renal (VPS y cociente), la de las
+  mesentéricas (Moneta), la hipertensión portal y la congestión pélvica. Pasa al informe y sale en la hoja impresa.
+- Nuevo: mapa vascular de miembros superiores con el mapeo para fístula de hemodiálisis (map-4). Cada lado mide
+  cefálica, basílica, radial y braquial; el sistema dice qué punto cumple (KDOQI 2019) y propone el acceso. Pasa al
+  informe y sale en la hoja impresa con su tabla.
+- Nuevo: mapa vascular del cuello (map-3). Recorre carótidas, grosor íntima-media, vertebrales y yugulares; propone
+  el grado de la carótida interna según la SRU (2003) y el robo de la subclavia. Pasa al informe y sale en la hoja
+  impresa con su dibujo.
+- Nuevo: el mapa vascular sale en la hoja impresa del informe y en el correo (dibujo, tabla y leyenda). El mapeo
+  agregado sin estar en la orden queda «Por facturar» en Caja y en la Agenda, y el informe no se entrega hasta
+  cobrarlo (map-2b).
+- Nuevo: mapa vascular de miembros inferiores en pantalla (map-2a): recorrido por etapas, dibujo con capas y
+  «Pasar al informe».
+- Nuevo: base del mapa vascular (map-1): catálogo arterial y venoso, cálculos con su criterio, tabla con versiones
+  y el servicio «Mapeo vascular» en Ítems.
+- Cambio: el informe de PACS dice «informe médico» en el correo, el PDF y las pantallas (Carlos).
+- Nuevo: el asistente usa informes firmados parecidos (anónimos) como ejemplo de estilo, y en IA y APIs se mide contra
+  el banco de 30 casos antes de cambiar de modelo (ia-inf-4).
+- Nuevo: «Lo que recuerdo» del asistente del informe (preferencias tuyas y de la clínica; aprende solo con tu
+  confirmación) y su biblioteca de guías (TI-RADS, BI-RADS, SRU…), que la IA consulta y cita (ia-inf-3).
+- Nuevo: el asistente del informe de PACS tiene «Redactar», «Con hallazgo» y «Revisar»; lo que propone se ve con
+  «Ver cambios» y solo entra al informe con «Insertar»; las correcciones de «Revisar» se aplican de a una (ia-inf-2).
+- Nuevo: Configuraciones › Inteligencia › IA y APIs (Claude, ChatGPT o Gemini, con su clave y modelo); el asistente del
+  informe sigue instrucciones de experto, nunca inventa medidas (llegan como campos) y tiene su banco de 30 casos (ia-inf-1).
+- Nuevo: plantillas de PACS con variante normal/patológica ligada (se pasa en el informe conservando lo llenado),
+  versiones con «Restaurar» y uso de cada plantilla (inf-3b).
+- Nuevo: frases rápidas «/» en el informe de PACS (Plantillas › Frases rápidas) y aviso de campos vacíos o fuera de
+  rango antes de firmar (inf-4).
+- Nuevo: las plantillas de PACS se escriben en la misma hoja del informe, con constructor de campos (lista, número
+  con mm/cm y rango, medida 3D con volumen, texto, dato); se quitó el editor Quill de PACS (inf-3).
+
+## 21-dic-2026
+- Nuevo: hoja única del informe de PACS con títulos fijos, campos con Tab (mm ↔ cm, volumen), índice y barra
+  como Word; «Técnica empleada» sin «radiológica» (inf-2).
+- Nuevo: base de los campos del informe de PACS (unidades mm/cm, volumen, hoja única ↔ 4 secciones; al firmar los
+  campos quedan como texto) (inf-1).
+- Cambiado: PACS parte B en Tailwind (informe, plantillas, nuevo estudio, historia, IA, collage); subida a 280 ms;
+  Quill en la capa base (#497).
+
+## 20-dic-2026
+- Nuevo: los 14 documentos de base (`AGENTS.md`, `docs/PRD.md` … `docs/CHANGELOG.md`) y su análisis
+  (`docs/base-documentos.md`).
+
+## 19-dic-2026
+- Nuevo: plan Tailwind por módulo y regla de migrar al pasar (#493).
+- Nuevo: PACS envío completo de imágenes: collages, todas o solo el informe, tope de 20 MB y enlace seguro (#492).
+- Nuevo: PACS lo firmado queda fijo: lado, bloqueo, QR por versión, PDF marcado (#491).
+- Cambiado: 24 px entre las secciones de la página (#490); doc-cierre (#489); diseño de la hoja de médico-legales,
+  informe PACS y evaluación (#486–#488).
+
+## 18-dic-2026
+- Nuevo: motor de documentos por bloques y certificados con él (#476, #477); recetas y órdenes con el motor (#485).
+- Nuevo: correos al paciente editables en Plantillas › Correos (#478–#480).
+- Nuevo: validación pública `/validar/:codigo`, ticket de acceso de la visita y portal del paciente (#481–#483).
+
+## 17-dic-2026
+- Nuevo: red neuronal en la reserva (#475); cierre de Nómina y honorarios (#466–#472).
+- Arreglado: el autollenado del navegador ya no sombrea los campos (#474).
+
+## 13–16-dic-2026
+- Nuevo: Nómina completa (conceptos, préstamos, quincenas, banco, declaraciones, regalía, vacaciones, salidas), Ponche
+  (horarios, geocerca, kiosco con PIN) y reserva en línea v2 con consentimiento Ley 172-13.
+- Nuevo: agentes de funcionalidad (probador-botones, auditor-contratos, reparador-funciones, escritor-pruebas-modulo).
+
+## Qué falta por reforzar
+1. **No hay versiones** (v1.0, v1.1…): se publica por PR. Si se vende como SaaS, conviene numerar versiones.
+2. Agregar la entrada del día en cada PR que se fusiona (puede hacerlo la IA al cerrar la ronda junto con el traspaso).

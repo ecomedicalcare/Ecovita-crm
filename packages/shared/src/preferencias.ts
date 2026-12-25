@@ -13,9 +13,12 @@ export interface Preferencias {
   paleta_defecto: Exclude<Preferencias['paleta'], 'marino'>;
   sidebar: 'vidrio' | 'marino';
   /** Ítem activo del menú lateral: tinte suave del acento o relleno con el color de la paleta, como Kontab (Carlos, 7-dic-2026). */
-  sb_activo: 'suave' | 'paleta';
+  /** ui-marco-1 (S9): «boton» = el degradado de los botones principales. */
+  sb_activo: 'suave' | 'paleta' | 'boton';
   densidad: 'compacta' | 'comoda' | 'amplia';
   contenedor: 'fluido' | 'encajado';
+  /** Tamaño de la letra y de todo lo que mide en rem: «grande» sube un escalón sobre el de la pantalla (R2, 11-dic-2026). */
+  tamano: 'normal' | 'grande';
   corriente: boolean;
   /** Estilo y color de la corriente de fondo (25-nov-2026). */
   corriente_fx: CorrientePz;
@@ -33,7 +36,7 @@ export interface Preferencias {
 }
 
 export const PREFERENCIAS_DEFECTO: Preferencias = {
-  tema: 'auto', paleta: 'ecognia', paleta_defecto: 'ecognia', sidebar: 'vidrio', sb_activo: 'suave', densidad: 'comoda', contenedor: 'fluido',
+  tema: 'auto', paleta: 'ecognia', paleta_defecto: 'ecognia', sidebar: 'vidrio', sb_activo: 'suave', densidad: 'comoda', contenedor: 'fluido', tamano: 'normal',
   corriente: true, corriente_fx: CORRIENTE_DEF, movimiento: true, vidrio: true, colores: {}, tam: { ...TAM_PZ_DEF }, fondo: '', fondoOtras: '', menu: MENU_DEF, graficos: GRAF_DEF, listas: LISTAS_DEF,
 };
 
@@ -42,9 +45,10 @@ const PERMITIDOS = {
   paleta: ['ecognia', 'bruma', 'marea', 'aurora', 'cielo', 'marca', 'clinica', 'salvia', 'sereno', 'crepusculo', 'marino'],
   paleta_defecto: ['ecognia', 'bruma', 'marea', 'aurora', 'cielo', 'marca', 'clinica', 'salvia', 'sereno', 'crepusculo'],
   sidebar: ['vidrio', 'marino'],
-  sb_activo: ['suave', 'paleta'],
+  sb_activo: ['suave', 'paleta', 'boton'],
   densidad: ['compacta', 'comoda', 'amplia'],
   contenedor: ['fluido', 'encajado'],
+  tamano: ['normal', 'grande'],
 } as const;
 
 /** = crmPrefsSanear: solo claves y valores conocidos; lo demás, por defecto. */

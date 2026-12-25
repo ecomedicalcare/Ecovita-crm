@@ -59,6 +59,8 @@ export interface DatosFicha {
   notas: NotaFicha[] | null;
   alergias: { agente: string; severidad: string }[];
   ultimaConsulta: { motivo: string | null; dx: string | null; fecha: string } | null;
+  /** Consultas cerradas de la historia clínica, para la línea de vida (fcu-1c: antes no salían). */
+  consultas?: { id: number; fecha: string; motivo: string | null; dx: string | null }[];
   tratamientos: { medicamento: string; dosis: string | null; frecuencia: string | null }[];
   /** fin-13g: servicios con orden (facturados, cubiertos o por facturar) que aún no tienen su informe. */
   sin_informe?: import('./cobro-clinico.js').ServicioSinInforme[];

@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import { FILTROS_EMP0, filtrosEmpSchema, type FiltrosEmp } from '@ecovita/shared';
-import { Boton, BotonIcono, FranjaResumen, Icono, Paginacion, PestanasGoo, Vacio, abrirMenu, confirmar, toast } from '@/kit';
+import { abrirMenu, AccionesCabecera, Boton, BotonIcono, confirmar, FranjaResumen, Icono, Paginacion, PestanasGoo, toast, Vacio } from '@/kit';
 import { useConsulta } from '@/lib/consulta';
 import { EnviosEval } from '../evaluaciones/envios/Envios';
 import { aPapelera } from './acciones';
@@ -41,6 +41,14 @@ export function PaginaEmpresas() {
   const [form, setForm] = useState<{ id: number } | null>(null);
   const [modal, setModal] = useState<'' | 'plantillas' | 'papelera'>('');
   const perm = d?.perm;
+  // ?nuevo=1 (hoja «Crear», app-3): abre «Nueva empresa» cuando llegan los permisos (o falla la consulta) y se quita de la URL
+  useEffect(() => {
+    if ((!perm && !error) || !sp.get('nuevo')) return;
+    if (perm?.crear) setForm({ id: 0 });
+    const n = new URLSearchParams(sp);
+    n.delete('nuevo');
+    setSp(n, { replace: true });
+  }, [perm, error, sp, setSp]);
   const hayFiltros = !!(f.q || f.sector || f.correo);
   const paginas = d ? Math.max(1, Math.ceil(d.total / d.porPagina)) : 1;
   const ids = d?.filas.map((x) => x.id) ?? [];
@@ -63,14 +71,12 @@ export function PaginaEmpresas() {
           <h1 className="ck-title"><span className="ck-title__ico"><Icono n="building-2" /></span> Empresas</h1>
           <p className="ck-sub">Salud ocupacional: empresas, su personal vinculado, las jornadas de evaluación y los reportes que se les envían.</p>
         </div>
-        <div className="ck-actions">
+        <AccionesCabecera etiquetaMas="Plantillas de correo y papelera" celular={[perm?.reporte && { ico: 'chart-column', txt: 'Reporte de salud', href: api.reporteRuta() }]} mas={[
+          perm?.plantillas && { ico: 'mail', txt: 'Plantillas de correo', fn: () => setModal('plantillas') },
+          perm?.eliminar && { ico: 'trash-2', txt: 'Papelera de empresas', fn: () => setModal('papelera') }]}>
           {perm?.reporte && <Link className="ck-btn ck-btn--ghost" to={api.reporteRuta()}><Icono n="chart-column" /> Reporte de salud</Link>}
           {perm?.crear && <Boton variante="primary" icono="plus" onClick={() => setForm({ id: 0 })}>Nueva empresa</Boton>}
-          {(perm?.plantillas || perm?.eliminar) && <BotonIcono icono="ellipsis-vertical" etiqueta="Plantillas de correo y papelera" onClick={(e) => abrirMenu(e.currentTarget, [
-            perm.plantillas && { ico: 'mail', txt: 'Plantillas de correo', fn: () => setModal('plantillas') },
-            perm.eliminar && { ico: 'trash-2', txt: 'Papelera de empresas', fn: () => setModal('papelera') },
-          ])} />}
-        </div>
+        </AccionesCabecera>
       </header>
 
       <FranjaResumen tarjetas titulo="Pulso de salud ocupacional" cifras={cifrasEmp(d?.pulso, poner)}

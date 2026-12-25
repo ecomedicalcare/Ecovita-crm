@@ -6,16 +6,20 @@ import { precargarModulos } from '@/modulos/cargarPantalla';
 import { Aparicion } from './Aparicion';
 import { BarraLateral } from './barra/BarraLateral';
 import { BarraInferior } from './BarraInferior';
+import { HojaCrear } from './apps/HojaCrear';
 import { Encabezado } from './encabezado/Encabezado';
 import { RedPantalla } from './Fallo';
 import { ProveedorBarra } from './estado';
 import { SinConexion } from './SinConexion';
-import { VolverArriba } from './VolverArriba';
 import { escucharPrecarga } from './precarga';
 import { escucharNavegacion, terminarProgreso } from './progreso';
 import { avisarRuta, escucharTransiciones, ponerScroll, soltarAlturaSostenida, sostenerAltura } from './transicion';
 import { DatosMarcoCtx, useDatosMarco } from './useDatosMarco';
 import { AvisoPrivacidad } from './legal/AvisoPrivacidad';
+import { moduloDeRuta, rutaDe } from './catalogo';
+import { claseApp } from './apps/colores';
+import { cn } from '@/lib/utils';
+import { ORDEN_CELULAR } from '@/kit/goo/secciones';
 
 /**
  * Marco de todas las páginas = la estructura de cada página del CRM:
@@ -47,6 +51,12 @@ export function Marco() {
   useEffect(() => { const conTelon = telonActivo(); void telonAbrir('.crm-sidebar-logo').then(() => conTelon && entradaCrm()); }, []);
   // Las demás pantallas se bajan en cola cuando la actual ya cargó (cargarPantalla.ts), así cada módulo abre al instante
   useEffect(() => precargarModulos(), []);
+  // Módulo abierto desde Apps (app-4b, Carlos 12-dic-2026): <main> lleva su color (--app) y data-app; en el celular sus
+  // secciones (PestanasGoo) salen como íconos de ese color. Inicio, Agenda y Pacientes están en la barra: no lo llevan.
+  const mod = moduloDeRuta(pathname);
+  const app = mod && !['apps', 'agenda', 'pacientes', 'inicio'].includes(mod.k) ? mod.k : undefined;
+  // Página raíz del módulo: la barra de arriba ya muestra su nombre, así que en el celular su h1 queda solo para lectores (app-7 P3)
+  const raiz = mod && mod.k !== 'dashboard' && rutaDe(mod) === pathname.replace(/(.)\/+$/, '$1') ? '' : undefined;
   return (
     <DatosMarcoCtx.Provider value={datos}>
       <ProveedorBarra>
@@ -54,7 +64,7 @@ export function Marco() {
           <BarraLateral />
           <div className="crm-main-content flex min-h-screen min-w-0 flex-1 flex-col transition-[margin] duration-400 ease-suave motion-reduce:transition-none md:ml-21 md:peer-[.pinned]/barra:ml-58 lg:peer-[.pinned]/barra:ml-61.5 xl:peer-[.pinned]/barra:ml-65 2xl:peer-[.pinned]/barra:ml-71.25 print:ml-0">
             <Encabezado />
-            <main className="min-w-0 p-5 max-md:pb-24 lg:px-4 lg:pt-1 lg:pb-4">
+            <main data-marco data-app={app} data-raiz={raiz} className={cn('min-w-0 p-4 max-md:pb-24 md:px-6 md:pb-6 lg:pt-1', ORDEN_CELULAR, app && claseApp(app))}>
               <Aparicion>
                 <RedPantalla><Outlet /></RedPantalla>
               </Aparicion>
@@ -62,7 +72,7 @@ export function Marco() {
           </div>
         </div>
         <BarraInferior />
-        <VolverArriba />
+        <HojaCrear />
         <SinConexion />
         <AvisoPrivacidad />
       </ProveedorBarra>

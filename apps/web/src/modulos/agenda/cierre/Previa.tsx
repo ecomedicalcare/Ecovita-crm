@@ -1,3 +1,4 @@
+import { Cargando } from '@/kit';
 import { PREV } from './clases';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { Icono } from '@/kit';
@@ -32,7 +33,7 @@ export function Previa({ doc, formato, anchoTicket, clave, sellado }: { doc: str
         style={{ ['--papel' as string]: formato === 'ticket' ? `calc(${mm}mm + 12px)` : `${mm}mm`, ['--esc' as string]: esc, ['--alto' as string]: formato === 'ticket' ? 'auto' : `${formato === 'carta' ? 279.4 : 215.9}mm` }}>
         {doc ? <iframe title="Vista previa del recibo de cierre" srcDoc={doc}
           onLoad={(e) => { if (sellado) e.currentTarget.contentDocument?.querySelector('.rc-sello')?.scrollIntoView({ block: 'center', behavior: 'smooth' }); }} />
-          : <div className="eco-esqueleto"><i /><i /></div>}
+          : <Cargando n={2} />}
       </div>
     </div>
   );

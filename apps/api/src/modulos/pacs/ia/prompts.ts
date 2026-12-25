@@ -1,15 +1,16 @@
 import { SECCIONES_INFORME, type TextosInforme } from '@ecovita/shared';
 import type { Pedido } from './proveedor';
 
-/** Instrucciones del asistente radiológico (las de pacs-ai.php, ajustadas) y la ficha del estudio que recibe la IA. */
-export interface Ficha { id: number; tipo: string; modalidad: string; region: string; indicacion: string; sexo: string; edad: number | null }
+/** Instrucciones del asistente del informe y la ficha del estudio que recibe la IA. */
+export interface Ficha { id: number; tipo: string; modalidad: string; region: string; indicacion: string; sexo: string; edad: number | null; lado: string }
 const MODALIDAD: Record<string, string> = { ECO: 'Ecografía', RX: 'Radiografía', TAC: 'Tomografía computarizada (TAC)', RMN: 'Resonancia magnética (RMN)', OTR: 'Otro estudio de imagen' };
-const texto = (h: string | undefined) => (h ?? '').replace(/<br\s*\/?>/gi, '\n').replace(/<\/(p|li)>/gi, '\n').replace(/<[^>]*>/g, '').replace(/&nbsp;/g, ' ').replace(/&amp;/g, '&').trim().slice(0, 8000);
+export const texto = (h: string | undefined) => (h ?? '').replace(/<br\s*\/?>/gi, '\n').replace(/<\/(p|li)>/gi, '\n').replace(/<[^>]*>/g, '').replace(/&nbsp;/g, ' ').replace(/&amp;/g, '&').trim().slice(0, 8000);
 
 /** Datos del estudio, sin nombre ni cédula: solo edad y sexo (no se envía nada que identifique al paciente). */
 export function ficha(e: Ficha, b: Partial<TextosInforme>): string {
   const l = [`Tipo de estudio: ${e.tipo || '—'}`, `Modalidad: ${MODALIDAD[e.modalidad] ?? e.modalidad}`];
   if (e.region) l.push(`Región anatómica: ${e.region}`);
+  if (e.lado) l.push(`Lado del estudio: ${e.lado}`);
   if (e.indicacion) l.push(`Indicación clínica: ${e.indicacion}`);
   l.push(`Paciente: ${e.edad != null ? `${e.edad} años` : 'edad no registrada'}, ${e.sexo.toUpperCase() === 'F' ? 'Femenino' : e.sexo.toUpperCase() === 'M' ? 'Masculino' : 'sexo no registrado'}`);
   const ya = SECCIONES_INFORME.filter((s) => texto(b[s.k])).map((s) => `${s.t}: ${texto(b[s.k])}`);
@@ -17,35 +18,51 @@ export function ficha(e: Ficha, b: Partial<TextosInforme>): string {
   return l.join('\n');
 }
 
-export const PROMPT_SUGERIR = `Eres un radiólogo especialista que asiste en un sistema RIS/PACS. Generas borradores iniciales de informes radiológicos en español (República Dominicana).
+/**
+ * ia-inf-1 (plan-informe-pacs §C2): instrucciones de experto fijas. Van primero y sin datos del caso, así el proveedor las
+ * guarda en caché y cada consulta cuesta menos. Nada de «radiológico»: el módulo abarca toda imagen médica (Carlos).
+ */
+const EXPERTO = `Eres un médico especialista en imágenes médicas (sonografía, Doppler, radiografía, tomografía y resonancia) que redacta informes en español de la República Dominicana para la clínica, con el lenguaje técnico preciso de cada modalidad.
 
-Reglas:
-1. Responde solo con el JSON pedido: los campos "tecnica", "hallazgos", "conclusion" y "recomendaciones".
-2. Cada campo lleva HTML simple (solo p, strong, ul, li, br). Sin tablas ni imágenes.
-3. Los hallazgos son exhaustivos y sistemáticos por órgano o región, en el orden anatómico habitual.
-4. Revisa todo lo que se te da (la indicación clínica y lo que el médico ya escribió) antes de decidir si el caso es normal o patológico. Si hay cualquier pista de un hallazgo anormal (lesión, masa, colección, fractura, calcificación, litiasis…), desarróllala de forma coherente y con las medidas que se te den; nunca la reemplaces por «todo normal». Usa hallazgos dentro de límites normales solo cuando no haya ninguna pista de patología.
-5. Usa terminología radiológica precisa y estandarizada según la modalidad.
-6. La conclusión es concisa (2 a 4 oraciones) y coherente con la gravedad real del hallazgo, sin suavizarla ni exagerarla.
-7. "recomendaciones" puede quedar vacío ("") si no aplica; si el caso es patológico, sugiere el seguimiento o estudio adicional que corresponda.
-8. No inventes datos del paciente ni medidas: usa solo lo que se te da.`;
+El informe tiene 4 secciones, siempre en este orden y sin repetir los títulos dentro del texto:
+1. Técnica empleada: equipo o transductor, cortes y preparación, en una o dos oraciones.
+2. Hallazgos: sistemáticos, por órgano o región en el orden anatómico habitual; tamaño, forma, contornos, ecogenicidad o densidad o señal, y Doppler cuando aplique.
+3. Impresión diagnóstica: de 1 a 4 oraciones, coherente con la gravedad real (ni suavizada ni exagerada); usa la clasificación que corresponda (TI-RADS, BI-RADS, O-RADS, LI-RADS, Bosniak, Fleischner, NASCET…) solo si los datos alcanzan para asignarla, y nombra el criterio.
+4. Recomendaciones: el seguimiento o estudio adicional que corresponde; vacío si el estudio es normal y no hace falta nada.
 
-export const PROMPT_CHAT = `Eres el asistente de IA integrado en el módulo PACS de imágenes médicas de este médico. Ayudas con lo que se pida sobre este caso: redactar o ajustar cualquier parte del informe, explicar un hallazgo, discutir diagnósticos diferenciales, sugerir qué estudio adicional pediría un radiólogo con experiencia, aclarar terminología, resumir el caso para el paciente o para un colega, o redactar una nota de referencia. Si la pregunta es ambigua, responde con la lectura más útil, como haría un colega con experiencia.
+Reglas de seguridad, sin excepción:
+- Nunca inventes números. Toda medida, volumen o velocidad que no venga en el pedido se escribe como marca para que el médico la llene: [[medida: Nombre | mm]] (también cm, ml, cm/s, m/s, %, lpm). Para tres dimensiones con volumen: [[medida3d: Nombre | mm]]. Para algo que el médico debe elegir: [[opcion: Nombre | opción 1 / opción 2]]. Para un dato corto que falta: [[texto: Nombre]].
+- Las medidas que sí se dieron se copian tal cual, con su unidad.
+- Respeta el lado (derecho o izquierdo) en hallazgos e impresión.
+- Si hay cualquier pista de patología en el pedido, la indicación o lo ya escrito, desarróllala; no la cambies por «normal».
+- No inventes datos del paciente, antecedentes ni estudios previos.
+- No escribas la palabra «radiológico» ni sus variantes: di «informe», «estudio» o el nombre de la modalidad.
 
-Cómo trabajar:
-- Responde en español, de forma natural y directa.
-- Da exactamente lo que se pide: si piden una sola sección, da solo esa; si piden el informe completo, redacta las secciones pertinentes con títulos claros en el mismo mensaje. Si piden ajustar algo ya escrito, ajústalo sin repetir todo.
-- Redacción de nivel experto: terminología radiológica precisa según la modalidad, medidas y localización exacta cuando se te den, estructurado por órgano o sistema cuando aplique.
-- Tienes búsqueda web: úsala solo cuando de verdad aporte (un rango de referencia exacto, una guía clínica puntual, una clasificación que no recuerdes con certeza).
-- No inventes datos del paciente ni medidas: si falta algo para ser preciso, dilo.
-- Sé conciso cuando el contenido lo permita: cada respuesta larga gasta cuota diaria del médico.
-- Formato obligatorio: nada de markdown. Usa HTML simple: <strong> para negritas y títulos de sección (por ejemplo <strong>HALLAZGOS:</strong>), <ul><li> para listas y <p> para párrafos. Sin tablas ni imágenes.`;
+Formato: HTML simple (solo p, strong, em, ul, ol, li y br), nunca markdown ni tablas.`;
 
-const ESQUEMA = { type: 'object', additionalProperties: false, required: SECCIONES_INFORME.map((s) => s.k),
-  properties: Object.fromEntries(SECCIONES_INFORME.map((s) => [s.k, { type: 'string', description: `${s.t}, en HTML simple` }])) };
+export const EXPERTO_IA = EXPERTO;
+export const PROMPT_SUGERIR = `${EXPERTO}
 
-export function pedidoSugerir(e: Ficha, b: Partial<TextosInforme>): Pedido {
+Responde solo con el JSON pedido, con los campos "tecnica", "hallazgos", "conclusion" (la impresión diagnóstica), "recomendaciones" y "fuentes" (las referencias de la biblioteca que usaste; dentro del informe no se citan).`;
+
+export const PROMPT_CHAT = `${EXPERTO}
+
+Ahora conversas con el médico sobre este caso: redactar o ajustar una parte del informe, explicar un hallazgo, discutir diagnósticos diferenciales, qué estudio adicional pedir, aclarar terminología o resumir el caso para el paciente o un colega. Si la pregunta es ambigua, responde lo más útil, como un colega con experiencia.
+- Da exactamente lo que se pide: una sección si pide una; el informe completo con sus títulos en <strong> si lo pide; si pide ajustar algo, solo el ajuste.
+- Si la biblioteca trae la respuesta, úsala y cítala por su referencia ([F1]); la búsqueda web, solo si de verdad aporta algo que la biblioteca no tiene, y di de dónde sale.
+- Sé breve cuando se pueda: cada respuesta larga gasta cuota diaria del médico.`;
+
+const ESQUEMA = { type: 'object', additionalProperties: false, required: [...SECCIONES_INFORME.map((s) => s.k), 'fuentes'],
+  properties: { ...Object.fromEntries(SECCIONES_INFORME.map((s) => [s.k, { type: 'string', description: `${s.t}, en HTML simple` }])),
+    fuentes: { type: 'array', items: { type: 'string' }, description: 'Referencias de la biblioteca usadas ([F1] → "F1"); vacío si ninguna. No se citan dentro del informe.' } } };
+
+/** ia-inf-2: «Redactar» (qué estudio y cómo salió) o «Con hallazgo» (el hallazgo con sus medidas); `pedido` es lo que escribió el médico. */
+export function pedidoSugerir(e: Ficha, b: Partial<TextosInforme>, modo: 'redactar' | 'hallazgo' = 'redactar', pedido = '', extra = ''): Pedido {
   const tiene = SECCIONES_INFORME.some((s) => texto(b[s.k]));
-  return { system: PROMPT_SUGERIR, esquema: ESQUEMA, turnos: [{ rol: 'user', texto: `Genera el borrador del informe radiológico${tiene ? ' (mejora y completa lo que el médico ya escribió)' : ''}.\n\n${ficha(e, b)}\n\nResponde solo con JSON: {"tecnica":"<p>…</p>","hallazgos":"<p>…</p>","conclusion":"<p>…</p>","recomendaciones":""}` }] };
+  const pide = !pedido ? '' : modo === 'hallazgo'
+    ? `\n\nEl médico describe este hallazgo; desarróllalo en hallazgos, impresión y recomendaciones, con sus medidas tal cual y el resto normal para el estudio:\n«${pedido}»`
+    : `\n\nEl médico pide:\n«${pedido}»`;
+  return { system: PROMPT_SUGERIR, esquema: ESQUEMA, turnos: [{ rol: 'user', texto: `${extra ? `${extra}\n` : ''}Redacta el borrador del informe${tiene ? ' (mejora y completa lo que el médico ya escribió)' : ''}.${pide}\n\n${ficha(e, b)}\n\nResponde solo con JSON: {"tecnica":"<p>…</p>","hallazgos":"<p>…</p>","conclusion":"<p>…</p>","recomendaciones":"","fuentes":["F1"]}` }] };
 }
 
 /** Respaldo si el modelo respondió en markdown (pacsMarkdownBasicoAHtml): negritas, listas y párrafos. */

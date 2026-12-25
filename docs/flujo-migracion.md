@@ -181,7 +181,7 @@ valen para **todo el CRM**, no solo para el marco. Cada módulo que se migre:
 4. **Nada de estilos sueltos:** toda pantalla usa el kit visual (`apps/web/src/kit/`). Si falta una pieza, se agrega al
    kit primero y luego se usa.
    Ningún `ck-btn` lleva `type="submit"` (convención del CRM) y los campos de correo, teléfono y texto con límite usan
-   `<Entrada>` / `<AreaTexto>` (validación en vivo del CRM). Detalle en `docs/modulos/kit.md`.
+   `<Campo>` / `<CampoArea>` (validación al salir y contador; ui-2). Detalle en `docs/modulos/kit.md`.
 5. **Permisos iguales al PHP:** cada endpoint lleva `conAuth('puede_…')` con el mismo permiso que revisa el PHP, y cada
    ruta de la web su `permiso` en el registro.
 6. **Tipos compartidos:** lo que viaja entre web y API (datos y validaciones Zod) vive en `packages/shared`, una vez.

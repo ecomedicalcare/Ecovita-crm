@@ -1,10 +1,9 @@
 import { useState } from 'react';
 import type { FilaEmpleado, ResultadoImportacion } from '@ecovita/shared';
-import { Boton, Icono, Modal, toast } from '@/kit';
-import { cn } from '@/lib/utils';
+import { Apilado, Boton, Modal, toast, ZonaArchivo } from '@/kit';
 import { importar } from './api';
 import { APOYO } from './clases';
-import { CAJA } from '../empresas/clases';
+import { Insignia } from '@/components/ecognia/Insignias';
 
 /**
  * Importar empleados desde Excel o CSV (nom-1): plantilla, elegir el archivo (se reconocen las columnas por su nombre),
@@ -34,22 +33,21 @@ export function ModalImportar({ abierto, onCerrar }: { abierto: boolean; onCerra
       subtitulo="Por cédula o pasaporte: el que ya existe se actualiza y el nuevo se crea."
       pie={<><Boton onClick={cerrar}>{res ? 'Listo' : 'Cancelar'}</Boton>
         {arch && <Boton variante="primary" icono="upload" ocupado={ocupado} onClick={() => void subir()}>Importar {arch.filas.length}</Boton>}</>}>
-      <div className="ck-apilado">
+      <Apilado>
         {!res && <div className="flex flex-wrap items-center gap-2">
-          <label className={cn(CAJA, 'min-w-0 flex-1 basis-60 cursor-pointer border-dashed hover:border-marca focus-within:ring-3 focus-within:ring-ring/50')}>
-            <Icono n="file-spreadsheet" /><span className="min-w-0 flex-1 text-sm">{arch ? <b>{arch.nombre} · {arch.filas.length} filas</b> : 'Elige el .xlsx o .csv con los empleados'}</span>
-            <input type="file" accept=".xlsx,.csv" className="sr-only" onChange={(e) => void elegir(e.target.files?.[0])} /></label>
+          <ZonaArchivo clase="flex-1 basis-60" icono="file-spreadsheet" accept=".xlsx,.csv" texto="Elige el .xlsx o .csv con los empleados"
+            elegido={arch ? `${arch.nombre} · ${arch.filas.length} filas` : undefined} onArchivo={(x) => void elegir(x)} />
           <Boton icono="download" onClick={() => void excel().then((m) => m.descargarPlantilla()).catch((e: Error) => toast('error', e.message))}>Plantilla</Boton>
         </div>}
         {arch && <p className={APOYO}>Columnas reconocidas: {arch.reconocidas.join(', ')}.{arch.faltan.length > 0 && ` No vienen: ${arch.faltan.join(', ')}.`}</p>}
         {res && <>
-          <div className="flex flex-wrap gap-1.5"><span className="ck-tag ck-tag--ok">Nuevos: {res.nuevos}</span>
-            <span className="ck-tag ck-tag--info">Actualizados: {res.actualizados}</span>
-            {res.omitidos.length > 0 && <span className="ck-tag ck-tag--danger">Omitidos: {res.omitidos.length}</span>}</div>
-          {res.omitidos.length > 0 && <ul className="m-0 grid max-h-96 list-none gap-1.5 overflow-y-auto p-0 text-sm">
+          <div className="flex flex-wrap gap-2"><Insignia tono="ok">Nuevos: {res.nuevos}</Insignia>
+            <Insignia tono="info">Actualizados: {res.actualizados}</Insignia>
+            {res.omitidos.length > 0 && <Insignia tono="peligro">Omitidos: {res.omitidos.length}</Insignia>}</div>
+          {res.omitidos.length > 0 && <ul className="m-0 grid max-h-96 list-none gap-2 overflow-y-auto p-0 text-sm">
             {res.omitidos.map((o) => <li key={o.fila} className="flex gap-2"><b className="tabular-nums">Fila {o.fila}</b><span>{o.motivo}</span></li>)}</ul>}
         </>}
-      </div>
+      </Apilado>
     </Modal>
   );
 }

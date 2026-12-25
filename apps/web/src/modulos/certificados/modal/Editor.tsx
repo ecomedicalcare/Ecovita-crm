@@ -1,81 +1,64 @@
-import { useLayoutEffect, useRef } from 'react';
+import type { ReactNode } from 'react';
 import type { IdiomaCert, OpcionesCert, TipoCert } from '@ecovita/shared';
-import { Icono, Interruptor } from '@/kit';
-import { LISTA_TIPOS, TIPOS } from '../util';
+import { Boton, CampoArea, Interruptor, Rotulo, Seleccion } from '@/kit';
+import { SeccionPanel } from '@/components/ecognia/Bloques';
+import { GrupoOpciones, Opcion } from '@/components/ecognia/Chips';
+import { LISTA_EMITIR, TIPOS } from '../util';
 import { listaIdiomas } from '../pdf/otros';
 import { ElegirIdioma } from './ElegirIdioma';
-import type { FormCert } from './estado';
+import type { ErroresCert, FormCert } from './estado';
+import { ConDetalle } from './piezas';
 import { encabezado, pie } from './texto';
 
 /**
- * Tipo (6, bloqueado al editar) e idioma con su bandera en una sola sección; editor de 3 zonas (azul auto · dorada
- * editable · gris auto) y las opciones del PDF y del envío como interruptores del kit, en dos columnas.
+ * Tipo (6, bloqueado al editar) e idioma con su bandera; el texto en tres partes (encabezado y cierre automáticos, cuerpo
+ * editable) y las opciones del PDF y del envío como interruptores, en dos columnas.
  */
 type Poner = (c: Partial<FormCert>) => void;
-interface Props { f: FormCert; poner: Poner; op: OpcionesCert; edicion: boolean; cambiarTipo: (t: TipoCert) => void; cambiarIdioma: (i: IdiomaCert) => void; restaurar: () => void }
+interface Props { f: FormCert; poner: Poner; op: OpcionesCert; edicion: boolean; errores: ErroresCert; cambiarTipo: (t: TipoCert) => void; cambiarIdioma: (i: IdiomaCert) => void; restaurar: () => void }
 
 export function TipoIdioma({ f, edicion, cambiarTipo, cambiarIdioma }: Pick<Props, 'f' | 'edicion' | 'cambiarTipo' | 'cambiarIdioma'>) {
   return (
-    <div className="sw3-section">
-      <div className="sw3-legend"><Icono n="clipboard-list" /> Tipo e idioma</div>
-      <div className="sw3-tipos-grid" role="radiogroup" aria-label="Tipo de certificado">
-        {LISTA_TIPOS.map((k) => (
-          <button type="button" key={k} role="radio" aria-checked={f.tipo === k} disabled={edicion && f.tipo !== k} style={{ ['--k' as string]: TIPOS[k].color }}
-            className={`cert-tipo-label${f.tipo === k ? ' is-on' : ''}${edicion ? ' is-fijo' : ''}`} onClick={() => !edicion && cambiarTipo(k)}>
-            <span className="cert-tipo-emoji"><Icono n={TIPOS[k].ico} /></span>{TIPOS[k].corto}
-          </button>))}
-      </div>
-      <div className="sw3-idioma"><span className="sw3-sublbl"><Icono n="languages" /> Idioma</span>
+    <SeccionPanel className="gap-4" titulo="Tipo e idioma" icono="clipboard-list">
+      <GrupoOpciones etiqueta="Tipo de certificado">
+        {LISTA_EMITIR.map((k) => <Opcion key={k} icono={TIPOS[k].ico} seleccionado={f.tipo === k} disabled={edicion && f.tipo !== k} onClick={() => !edicion && f.tipo !== k && cambiarTipo(k)}>{TIPOS[k].corto}</Opcion>)}
+      </GrupoOpciones>
+      <div className="grid gap-2"><Rotulo>Idioma</Rotulo>
         <ElegirIdioma valor={f.idioma} idiomas={listaIdiomas()} onCambiar={cambiarIdioma} etiqueta="Idioma del certificado" /></div>
-    </div>
+    </SeccionPanel>
   );
 }
 
-export function Editor({ f, poner, op, edicion, restaurar }: Omit<Props, 'cambiarTipo' | 'cambiarIdioma'>) {
-  const ta = useRef<HTMLTextAreaElement>(null);
-  useLayoutEffect(() => { const t = ta.current; if (t) { t.style.height = 'auto'; t.style.height = `${Math.max(110, t.scrollHeight)}px`; } }, [f.cuerpo]);
-  const listo = f.med || f.pac;
+/** Parte del texto que pone sola el sistema. */
+const Automatico = ({ titulo, children }: { titulo: string; children: ReactNode }) => (
+  <div className="grid gap-1.5"><Rotulo>{titulo}</Rotulo><div className="rounded-md bg-muted px-3 py-2 text-sm leading-relaxed break-words text-foreground">{children}</div></div>);
+
+export function Editor({ f, poner, op, edicion, errores, restaurar }: Omit<Props, 'cambiarTipo' | 'cambiarIdioma'>) {
+  const interruptor = (k: 'tablaPac' | 'cofirma' | 'autoCorreo' | 'autoWa', titulo: string, detalle: string) => (
+    <Interruptor checked={f[k]} onChange={(e) => poner({ [k]: e.target.checked })} etiqueta={<ConDetalle titulo={titulo}>{detalle}</ConDetalle>} />);
   return (
     <>
-      <div className="sw3-editor-wrap">
-        <div className="sw3-editor-title"><Icono n="file-text" /> Texto del certificado</div>
-        <div className="sw3-zona sw3-zona--azul">
-          <div className="sw3-zona-badge sw3-zona-badge--azul"><Icono n="bot" /> Automático · encabezado del médico y del paciente</div>
-          <div className="sw3-zona-ro" dangerouslySetInnerHTML={{ __html: listo ? encabezado(f.med, f.pac, f.tipo, f.idioma) : 'Elige el médico y el paciente para armar el encabezado…' }} />
+      <SeccionPanel className="gap-4" titulo="Texto del certificado" icono="file-text" extra={<Boton variante="ghost" tamano="sm" className="pointer-coarse:min-h-12" icono="rotate-ccw" onClick={restaurar} title="Volver a la plantilla del tipo e idioma">Restaurar</Boton>}>
+        <Automatico titulo="Encabezado (automático)">
+          {f.med || f.pac ? <span dangerouslySetInnerHTML={{ __html: encabezado(f.med, f.pac, f.tipo, f.idioma) }} /> : 'Elige el médico y el paciente para armar el encabezado…'}
+        </Automatico>
+        <CampoArea etiqueta="Cuerpo del certificado" rows={6} error={errores.cuerpo} claseEntrada="min-h-32 leading-relaxed" value={f.cuerpo} onChange={(e) => poner({ cuerpo: e.target.value })} placeholder="El texto del certificado aparecerá aquí…" />
+        <Automatico titulo="Cierre (automático)">{pie(f.idioma)}</Automatico>
+      </SeccionPanel>
+      <SeccionPanel className="gap-4" titulo="Opciones del PDF y del envío" icono="sliders-horizontal">
+        <div className="grid gap-4 sm:grid-cols-2">
+          {interruptor('tablaPac', 'Tabla de datos del paciente', 'Los datos ya van en el encabezado')}
+          {!edicion && <>{interruptor('cofirma', 'Co-firma', 'Ej.: evaluador y supervisor')}
+            {interruptor('autoCorreo', 'Enviar por correo al emitir', 'Con el PDF adjunto')}
+            {interruptor('autoWa', 'Enviar por WhatsApp al emitir', 'Con el enlace de validación')}</>}
         </div>
-        <div className="sw3-zona sw3-zona--dorado">
-          <div className="sw3-zona-badge sw3-zona-badge--dorado"><Icono n="pencil" /> Editable · cuerpo del certificado
-            <button type="button" className="sw3-restaurar" onClick={restaurar} title="Volver a la plantilla del tipo e idioma"><Icono n="rotate-ccw" /> Restaurar</button></div>
-          <textarea ref={ta} className="sw3-cuerpo-ta" value={f.cuerpo} onChange={(e) => poner({ cuerpo: e.target.value })} placeholder="El texto del certificado aparecerá aquí..." aria-label="Cuerpo del certificado" />
-        </div>
-        <div className="sw3-zona sw3-zona--gris">
-          <div className="sw3-zona-badge sw3-zona-badge--gris"><Icono n="zap" /> Automático · fecha de cierre</div>
-          <div className="sw3-zona-ro sw3-zona-pie-txt">{pie(f.idioma)}</div>
-        </div>
-      </div>
-      <div className="sw3-section">
-        <div className="sw3-legend"><Icono n="sliders-horizontal" /> Opciones del PDF y del envío</div>
-        <div className="sw3-ops">
-          <Interruptor checked={f.tablaPac} onChange={(e) => poner({ tablaPac: e.target.checked })}
-            etiqueta={<span className="sw3-opt"><b>Tabla de datos del paciente</b><small>Los datos ya van en el encabezado</small></span>} />
-          {!edicion && <Interruptor checked={f.cofirma} onChange={(e) => poner({ cofirma: e.target.checked })}
-            etiqueta={<span className="sw3-opt"><b>Co-firma</b><small>Ej.: evaluador + supervisor</small></span>} />}
-          {!edicion && <Interruptor checked={f.autoCorreo} onChange={(e) => poner({ autoCorreo: e.target.checked })}
-            etiqueta={<span className="sw3-opt"><b>Enviar por correo al emitir</b><small>Con el PDF adjunto</small></span>} />}
-          {!edicion && <Interruptor checked={f.autoWa} onChange={(e) => poner({ autoWa: e.target.checked })}
-            etiqueta={<span className="sw3-opt"><b>Enviar por WhatsApp al emitir</b><small>Con el enlace de validación</small></span>} />}
-        </div>
-        {(f.cofirma && !edicion) || (f.tipo === 'laboral' && !edicion) ? <div className="sw3-grid2 sw3-ops__extra">
-          {f.cofirma && !edicion && <div className="sw3-fgroup"><label htmlFor="sw_cofirmante">Médico co-firmante</label>
-            <select id="sw_cofirmante" className="ck-select" value={f.cofirmante || ''} onChange={(e) => poner({ cofirmante: Number(e.target.value) || 0 })}>
-              <option value="">— Selecciona el médico —</option>{op.medicos.map((m) => <option key={m.id} value={m.id}>{`${m.nombre} ${m.apellido}`}</option>)}
-            </select></div>}
-          {f.tipo === 'laboral' && !edicion && <div className="sw3-fgroup"><label htmlFor="sw_empresa_id">Empresa / convenio <small className="sw3-opc">(usa su logo en el PDF)</small></label>
-            <select id="sw_empresa_id" className="ck-select" value={f.empresa || ''} onChange={(e) => poner({ empresa: Number(e.target.value) || 0 })}>
-              <option value="">— Sin empresa (particular) —</option>{op.empresas.map((e) => <option key={e.id} value={e.id}>{e.nombre}</option>)}
-            </select></div>}
-        </div> : null}
-      </div>
+        {!edicion && (f.cofirma || f.tipo === 'laboral') && <div className="grid items-start gap-4 sm:grid-cols-2">
+          {f.cofirma && <Seleccion etiqueta="Médico co-firmante" obligatorio placeholder="Selecciona el médico" error={errores.cofirmante} valor={f.cofirmante ? String(f.cofirmante) : undefined} onCambiar={(v) => poner({ cofirmante: Number(v) || 0 })}
+            opciones={op.medicos.map((m) => ({ valor: String(m.id), etiqueta: `${m.nombre} ${m.apellido}` }))} />}
+          {f.tipo === 'laboral' && <Seleccion etiqueta="Empresa o convenio (opcional)" ayuda="El PDF lleva su logo." valor={f.empresa ? String(f.empresa) : ''} onCambiar={(v) => poner({ empresa: Number(v) || 0 })}
+            opciones={[{ valor: '', etiqueta: 'Sin empresa (particular)' }, ...op.empresas.map((e) => ({ valor: String(e.id), etiqueta: e.nombre }))]} />}
+        </div>}
+      </SeccionPanel>
     </>
   );
 }

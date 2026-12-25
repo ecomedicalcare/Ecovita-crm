@@ -25,6 +25,9 @@ export const CAMPOS_EVAL = {
 /** Largo máximo de cada texto (los maxlength del formulario). */
 export const LARGO_EVAL: Record<string, number> = {
   medicamentos_actuales: 1000, observaciones_medicas: 2000, ant_otros: 500, antfam_otros: 500, epi_observaciones: 500, gineco_observaciones: 500,
+  gineco_metodo_planificacion: 255, vac_otras: 255, firma_paciente: 255, aut_correo: 150,
+  ...Object.fromEntries(['empresa_nombre', 'puesto', 'departamento', 'contacto', 'contacto_cargo', 'correo', 'telefono'].map((c) => [`lab_${c}`, 150])),
+  ...Object.fromEntries(ANTS.map((c) => [`${c}_desc`, 255])),
   est_obs: 1000, aptitud_restricciones: 1000, impresion_clinica: 500, aut_destinatario: 200,
 };
 export const NEGABLES_EVAL = {
@@ -47,18 +50,22 @@ export interface FormEval {
   medico_firma_id: number | null; empresa_id: number | null; dias_vigencia: number; fecha_vencimiento: string | null; dias_restantes: number | null;
   medicos: MedicoEval[]; empresas: EmpresaEval[];
   cfg: { aptSiempre: boolean; toxNormal: string; clinica: string; textos: { declaracion: string; autorizacion: string; confidencial: string }; vigDefecto: number; umbrales: UmbralesEval };
-  perm: { crear: boolean; eliminar: boolean; empresas: boolean; legales: boolean; crearLegal: boolean; config: boolean };
+  perm: { crear: boolean; eliminar: boolean; empresas: boolean; legales: boolean; crearLegal: boolean; config: boolean; /** Enviar al paciente o a la empresa (fin-13). */ entregar: boolean };
   /** «Completar y firmar» (evaluacion-2c): quién y cuándo la firmó. */
   firmado: { en: string; por: string } | null;
   /** La cita de la Agenda que la pidió (evaluacion-4). */
   cita: { id: number; fecha: string; estudio: string } | null;
   doc_id: number | null; plantillaConsentimiento: number | null; notas: number;
+  /** Cuándo se guardó por última vez: vuelve en GuardarEval para no pisar lo que otra persona guardó mientras tanto. */
+  version?: string;
 }
 export interface GuardarEval {
   id?: number; paciente_id: number; estado: 'borrador' | 'finalizado'; valores: ValoresEval; extra: ExtraEval; motivo: MotivoEval; peso_unidad: 'kg' | 'lbs';
   medico_firma_id: number | null; empresa_id: number | null; vigencia_dias: number; actividad_fisica: string; aptitud: string; guardar_empresa?: boolean;
+  /** Sin versión no se comprueba (así «guardar encima» lo decide la persona). */
+  version?: string;
 }
-export interface RespGuardarEval { ok: true; id: number; codigo: string; estado: string; msg: string; empresa_completada: number;
+export interface RespGuardarEval { ok: true; version?: string; id: number; codigo: string; estado: string; msg: string; empresa_completada: number;
   /** Al firmar: la historia clínica que se prellenó (evaluacion-4). */
   historia?: { numero: string; nueva: boolean; datos: number; alergias: number; vacunas: number; medicamentos: number; consulta: boolean } | null }
 export interface FirmaMedicoEval { firma: string | null; sello: string | null; sello_forma: string }

@@ -57,6 +57,20 @@ cada fallo y lo guarda Carlos.
   10 min por IP (400 para las imágenes); cédula enmascarada; el PDF (`&doc=1`) y las imágenes (`&img=`) solo con el informe
   firmado y vigente —las imágenes, además, sin vencer— y siempre por la API (archivo del mismo estudio, nunca una ruta).
   Firma y sello del médico solo con `pacs_verificar_firma_sello` (apagado por defecto), incrustados.
+- Reserva pública de citas (`/api/publico/cita`, `/api/publico/cita/horas` y `/api/publico/cita/semana` —solo cuántas horas libres hay por día—, lim-3 y res-2): sin sesión; la verificación humana
+  usa las claves del login (sin claves, en producción no acepta reservas), solo Ecognia y los dominios de
+  `WEB_RESERVA_ORIGENES`, 5 envíos y 60 consultas de horas cada 10 min por IP y un campo trampa. Las horas solo dicen la
+  hora y si está libre: nunca nombres, médicos ni estudios de otras citas. El GET solo da servicios, días y el contacto
+  de la clínica. El script `reservar.js` de la web no usa JS en línea.
+- «Mi cita» (`/api/publico/mi-cita` y `/api/publico/mi-cita/horas`, lim-3b): sin sesión, solo con el código del enlace
+  del correo (número de la cita + HMAC-SHA256 de 128 bits con `JWT_ACCESS_SECRET`, comparado en tiempo constante; un
+  código malo da 404 sin decir por qué). Solo muestra el primer nombre, el servicio, el día, la hora y el estado; las
+  horas solo dicen libre u ocupada. 30 consultas, 60 de horas y 10 cambios cada 10 min por IP; el POST revisa el origen.
+  Respuestas `no-store`, `noindex` y `Referrer-Policy: no-referrer`. Cada cambio queda en el historial y la bitácora.
+- Foto, firma y sello de personas (lim-5): `PUT /api/perfil/foto` (la propia), `/api/usuarios/:id/foto` (superadmin),
+  `/api/medicos/:id/imagen` (quien edita al médico) y `/api/pacientes/:id/foto` (`puede_editar_pacientes`). Se revisa
+  el tipo real del archivo (PNG, JPG o WEBP), menos de 1 MB, carpeta privada y bitácora; se sirven solo por
+  `/api/archivos/img` con sesión y el permiso de su carpeta.
 - HTML de usuarios: saneado en el servidor al guardar y al mostrar.
 
 - **Dashboard en modo TV (dash-6):** `/api/dashboard/tv?t=` es pública solo con un enlace vigente (vence en 4 h a 7 días; crearlo o quitarlo pide «Configurar sistema» y queda en la bitácora). No devuelve nombres de pacientes, montos ni el bloque de Dinero.

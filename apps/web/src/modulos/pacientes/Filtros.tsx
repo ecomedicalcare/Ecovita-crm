@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import type { ConteoChips, FiltrosPacientes, OpcionesPacientes } from '@ecovita/shared';
-import { Icono, nf } from '@/kit';
+import { Boton, Buscador, Fecha, Seleccion, Tarjeta } from '@/kit';
+import { Chip } from '@/components/ecognia/Chips';
 import { FILTROS_INICIO } from './api';
 
 /**
@@ -58,58 +59,43 @@ export function Filtros({ f, poner, conteo, op }: Props) {
   if (f.empresa) activos.push([op?.empresas.find((e) => e.id === f.empresa)?.nombre ?? 'Empresa', () => poner({ empresa: 0 })]);
   if (f.desde || f.hasta) activos.push([`Alta ${f.desde || '…'} – ${f.hasta || '…'}`, () => poner({ desde: '', hasta: '' })]);
 
+  const opc = (xs: [string, string][]) => xs.map(([valor, etiqueta]) => ({ valor, etiqueta }));
   return (
-    <div className="ck-card eco-pac-filtros">
-      <label className="ck-search eco-pac-buscar">
-        <Icono n="search" />
-        <input ref={ref} type="search" className="ck-input" autoComplete="off" placeholder="Buscar paciente…" title="Nombre, cédula, teléfono, correo, código o expediente" value={q} onChange={(e) => setQ(e.target.value)} aria-label="Buscar pacientes" />
-        <span className="ck-kbd">/</span>
-      </label>
-      <div className="ck-chips eco-pac-chips" role="group" aria-label="Filtros inteligentes">
-        {CHIPS.map(([v, t, i, tono]) => (
-          <button key={v} type="button" className={`ck-chip${f.chip === v ? ' is-active' : ''}${tono === 'warn' ? ' is-warn' : tono === 'danger' ? ' is-danger' : ''}`} aria-pressed={f.chip === v} onClick={() => poner({ chip: v as FiltrosPacientes['chip'] })}>
-            {i && <Icono n={i} />} {t} <b>{conteo ? nf(conteo[(v || 'todos') as keyof ConteoChips]) : '·'}</b>
-          </button>
+    <Tarjeta clase="gap-4 p-4 sm:p-5">
+      <Buscador refEntrada={ref} valor={q} onCambiar={setQ} placeholder="Buscar paciente…" etiqueta="Buscar pacientes" tecla="/"
+        titulo="Nombre, cédula, teléfono, correo, código o expediente" clase="w-full flex-none" />
+      <div className="flex flex-wrap gap-2" role="group" aria-label="Filtros inteligentes">
+        {CHIPS.map(([v, t, i]) => (
+          <Chip key={v} icono={i || undefined} seleccionado={f.chip === v} aria-pressed={f.chip === v} contador={conteo ? conteo[(v || 'todos') as keyof ConteoChips] : undefined}
+            onClick={() => poner({ chip: v as FiltrosPacientes['chip'] })}>{t}</Chip>
         ))}
       </div>
-      <div className="eco-pac-filtros__grid">
-        <label className="ck-field"><span className="ck-label">Sexo</span>
-          <select className="ck-select" value={f.sexo} onChange={(e) => poner({ sexo: e.target.value as FiltrosPacientes['sexo'] })}>
-            <option value="">Todos</option><option value="F">Femenino</option><option value="M">Masculino</option><option value="Otro">Otro</option>
-          </select></label>
-        <label className="ck-field"><span className="ck-label">Edad</span>
-          <select className="ck-select" value={f.edad} onChange={(e) => poner({ edad: e.target.value as FiltrosPacientes['edad'] })}>
-            <option value="">Todas</option>{EDADES.map(([v, t]) => <option key={v} value={v}>{t}</option>)}
-          </select></label>
-        <label className="ck-field"><span className="ck-label">Seguro médico</span>
-          <select className="ck-select" value={f.seguro} onChange={(e) => poner({ seguro: e.target.value })}>
-            <option value="">Todos</option><option value="__none">Sin seguro registrado</option>{op?.seguros.map((s) => <option key={s} value={s}>{s}</option>)}
-          </select></label>
+      <div className="grid grid-cols-auto-filtro gap-4">
+        <Seleccion etiqueta="Sexo" valor={f.sexo} onCambiar={(v) => poner({ sexo: v as FiltrosPacientes['sexo'] })} opciones={opc([['', 'Todos'], ['F', 'Femenino'], ['M', 'Masculino'], ['Otro', 'Otro']])} />
+        <Seleccion etiqueta="Edad" valor={f.edad} onCambiar={(v) => poner({ edad: v as FiltrosPacientes['edad'] })} opciones={opc([['', 'Todas'], ...EDADES])} />
+        <Seleccion etiqueta="Seguro médico" valor={f.seguro} onCambiar={(v) => poner({ seguro: v })}
+          opciones={opc([['', 'Todos'], ['__none', 'Sin seguro registrado'], ...(op?.seguros ?? []).map((x): [string, string] => [x, x])])} />
         {!!op?.empresas.length && (
-          <label className="ck-field"><span className="ck-label">Empresa</span>
-            <select className="ck-select" value={f.empresa} onChange={(e) => poner({ empresa: Number(e.target.value) })}>
-              <option value={0}>Todas</option>{op.empresas.map((e) => <option key={e.id} value={e.id}>{e.nombre}</option>)}
-            </select></label>
+          <Seleccion etiqueta="Empresa" valor={String(f.empresa)} onCambiar={(v) => poner({ empresa: Number(v) })}
+            opciones={opc([['0', 'Todas'], ...op.empresas.map((e): [string, string] => [String(e.id), e.nombre])])} />
         )}
-        <label className="ck-field"><span className="ck-label">Alta desde</span><input type="date" className="ck-input" value={f.desde} onChange={(e) => poner({ desde: e.target.value })} /></label>
-        <label className="ck-field"><span className="ck-label">Alta hasta</span><input type="date" className="ck-input" value={f.hasta} onChange={(e) => poner({ hasta: e.target.value })} /></label>
-        <label className="ck-field"><span className="ck-label">Ordenar por</span>
-          <select className="ck-select" value={f.orden} onChange={(e) => poner({ orden: e.target.value as FiltrosPacientes['orden'] })}>
-            {ORDENES.map(([v, t]) => <option key={v} value={v}>{t}</option>)}
-          </select></label>
+        <Fecha etiqueta="Alta desde" valor={f.desde} onCambiar={(v) => poner({ desde: v })} max={f.hasta || undefined} />
+        <Fecha etiqueta="Alta hasta" valor={f.hasta} onCambiar={(v) => poner({ hasta: v })} min={f.desde || undefined} />
+        <Seleccion etiqueta="Ordenar por" valor={f.orden} onCambiar={(v) => poner({ orden: v as FiltrosPacientes['orden'] })} opciones={opc(ORDENES)} />
       </div>
-      <div className="eco-pac-filtros__pie">
-        <div className="eco-pac-rapidas" role="group" aria-label="Fechas rápidas">
+      <div className="flex flex-wrap items-center gap-4">
+        <div className="inline-flex flex-wrap items-center gap-2 text-xs text-muted-foreground" role="group" aria-label="Fechas rápidas">
           <span>Alta:</span>
           {([['hoy', 'Hoy'], ['7d', '7 días'], ['mes', 'Este mes'], ['mes_ant', 'Mes pasado']] as const).map(([r, t]) => (
-            <button key={r} type="button" onClick={() => { const [d, h] = rango(r); poner({ desde: d, hasta: h }); }}>{t}</button>
+            (() => { const [d, h] = rango(r); const activo = f.desde === d && f.hasta === h;
+              return <Chip key={r} seleccionado={activo} aria-pressed={activo} onClick={() => poner({ desde: d, hasta: h })}>{t}</Chip>; })()
           ))}
         </div>
-        <div className="eco-pac-activos" aria-live="polite">
-          {activos.map(([t, quitar]) => <button key={t} type="button" className="eco-pac-activo" onClick={quitar} title="Quitar este filtro">{t} <Icono n="x" /></button>)}
+        <div className="flex min-w-0 flex-1 flex-wrap gap-2" aria-live="polite">
+          {activos.map(([t, quitar]) => <Chip key={t} onQuitar={quitar}>{t}</Chip>)}
         </div>
-        {activos.length > 0 && <button type="button" className="ck-btn ck-btn--ghost ck-btn--sm" onClick={() => poner({ ...FILTROS_INICIO, orden: f.orden })}><Icono n="rotate-ccw" /> Limpiar filtros</button>}
+        {activos.length > 0 && <Boton variante="ghost" tamano="sm" icono="rotate-ccw" onClick={() => poner({ ...FILTROS_INICIO, orden: f.orden })}>Limpiar filtros</Boton>}
       </div>
-    </div>
+    </Tarjeta>
   );
 }

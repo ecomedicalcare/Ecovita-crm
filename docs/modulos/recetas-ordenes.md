@@ -59,3 +59,19 @@ Fuentes: `includes/indicaciones_envio.php`, `indicaciones-recibo.php`, `indicaci
 - Columna **Acciones** con su título en la tabla.
 - La tabla se adapta al **ancho de su contenedor** (container queries), no al de la ventana: con el menú lateral abierto o cerrado,
   pasa a **lista de tarjetas** cuando no cabe (con «Seleccionar página» arriba).
+
+## doc-3 · Diseño de la hoja con el motor (Carlos, 18-dic-2026)
+- [x] La hoja (imprimir, visor, PDF, correo, ZIP y validación pública) sale con el diseño con el que se emitió el documento
+      (`plantilla_id`, migración 129); sin diseño guardado, con la hoja de siempre. Se edita en Plantillas › Diseño de la hoja.
+- [x] Las piezas son las mismas de la hoja de siempre (`pdf/cuerpo.ts` › `partesCuerpo`, `pdf/hoja.ts` › `partesPie`); el diseño
+      decide dónde va cada una. Marca de agua y «ANULADA» en cada hoja como siempre (`docmed/diseno/receta.ts`).
+
+## con-4 · Emitir desde el Consultorio (Carlos, 25-dic-2026)
+- [x] La ventana de emitir se abre dentro de la consulta y el documento queda ligado a ella (`consulta_id`).
+- [x] Recetar un medicamento activo reemplaza al anterior en la ficha, con el motivo «Cambio de medicamento».
+
+## twm-docmed-emitir · La ventana con el kit (25-dic-2026)
+- [x] Mismas funciones: paciente, médico, fecha, diagnóstico, signos, Vademécum o escrito a mano, atajos, orden, fichas de
+      la plantilla y emitir (e imprimir desde la consulta).
+- [x] Cada dato que falta se marca en su campo y el foco va al primero; tocar la caja del paciente ya no lo quita.
+- [x] Pruebas: `e2e/flujos/53-ventanas-receta-certificado.spec.ts` y `apps/web/test/twm-emitir-estado.test.ts`.

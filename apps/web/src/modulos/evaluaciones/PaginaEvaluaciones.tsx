@@ -1,24 +1,27 @@
-import { useEffect, useState } from 'react';
+import { Suspense, lazy, useEffect, useRef, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import type { EvalFila } from '@ecovita/shared';
-import { Boton, BotonIcono, Icono, Paginacion, PestanasGoo, abrirMenu, nf, type ItemMenu, EstadoCarga, FalloLinea } from '@/kit';
+import { AccionesCabecera, BarraHerramientas, Boton, CabeceraPagina, Cargando, ConteoElegidos, EstadoCarga, FalloLinea, FranjaResumen, Lista, Pagina, Paginacion, PestanasGoo, hayCapaAbierta, nf, useYaAbierto, type ItemMenu } from '@/kit';
+import { Actualizado } from '@/components/ecognia/Actualizado';
 import { useConsulta } from '@/lib/consulta';
 import * as api from './api';
 import { eliminarSeleccion, eliminarTodo } from './acciones';
-import { PanelHistoria, type PedidoHistoria } from './historia/PanelHistoria';
+import type { PedidoHistoria } from './historia/PanelHistoria';
 import { FiltrosEval } from './Filtros';
-import { ModalNueva } from './ModalNueva';
-import { ModalAgenda } from './ModalAgenda';
-import { Pulso } from './Pulso';
+import { Pulso, cifrasEval } from './Pulso';
 import { TablaEval } from './Tabla';
 import { PESTANAS, nombre } from './util';
-import './evaluaciones.css';
 import { bajarPdf } from './pdf/acciones';
 import { pedirEnvio } from './envios/estado';
 import { EnviosEval } from './envios/Envios';
 
+// M4: el panel y los modales se bajan la primera vez que se abren
+const PanelHistoria = lazy(() => import('./historia/PanelHistoria').then((m) => ({ default: m.PanelHistoria })));
+const ModalNueva = lazy(() => import('./ModalNueva').then((m) => ({ default: m.ModalNueva })));
+const ModalAgenda = lazy(() => import('./ModalAgenda').then((m) => ({ default: m.ModalAgenda })));
+
 /**
- * Evaluación médica · lista: pulso en vivo, pestañas por estado con conteo, filtros en la URL
+ * Evaluación médica · lista: cifras y «Resumen», pestañas por estado con conteo, filtros en la URL
  * (?tab= ?estado= ?empresa= ?medico= y los demás), tabla que pasa a tarjetas, selección que se mantiene al paginar y se
  * reinicia al cambiar filtros o pestaña, papelera (uno, selección o todo el filtro) y el panel con la historia del paciente.
  */
@@ -36,13 +39,14 @@ export default function PaginaEvaluaciones() {
   const [hist, setHist] = useState<PedidoHistoria | null>(null);
   const [nueva, setNueva] = useState(false);
   const [agenda, setAgenda] = useState(false);
+  const yaHist = useYaAbierto(!!hist), yaNueva = useYaAbierto(nueva), yaAgenda = useYaAbierto(agenda);
   const { datos: op, error: opErr, recargar: opRe } = useConsulta(api.CLAVE_OPC, api.opciones);
   const kp = api.clavePulso(f);
   const { datos: pul, error: pulErr, recargar: pulRe } = useConsulta(kp, () => api.pulso(kp), { mantener: true, cadaMs: 60_000 });
   const kl = api.claveLista(f, page);
   const lista = useConsulta(kl, () => api.lista(kl), { mantener: true, cadaMs: 60_000 });
   const poner = (c: Partial<Record<(typeof CLAVES)[number] | 'p', string | number>>, limpiarSel = true) => {
-    const n = new URLSearchParams(sp);
+    const n = new URLSearchParams(window.location.search); // lo que hay ahora: la búsqueda llega 0,3 s después y no borra el filtro recién tocado (BTN-001)
     n.delete('estado');
     for (const [k, v] of Object.entries({ p: '', ...c })) { if (v === '' || v === 0 || v == null || (k === 'tab' && v === 'todas')) n.delete(k); else n.set(k, String(v)); }
     setSp(n, { replace: true });
@@ -51,77 +55,71 @@ export default function PaginaEvaluaciones() {
   const quitar = () => { setQ(''); poner({ q: '', desde: '', hasta: '', medico: 0, empresa: 0, evolucion: '', consentimiento: '', tab: '' }); };
   const irLista = () => document.getElementById('emLista')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
 
-  useEffect(() => { const t = window.setTimeout(() => { if (q.trim() !== f.q) poner({ q: q.trim() }); }, 320); return () => window.clearTimeout(t); }, [q]); // eslint-disable-line react-hooks/exhaustive-deps
+  const pedida = useRef(f.q);
+  useEffect(() => { const t = window.setTimeout(() => { if (q.trim() !== f.q) { pedida.current = q.trim(); poner({ q: q.trim() }); } }, 320); return () => window.clearTimeout(t); }, [q]); // eslint-disable-line react-hooks/exhaustive-deps
+  // Si la búsqueda cambia desde fuera de la caja (menú lateral, «Atrás»), la caja dice lo mismo que la lista (BTN-002)
+  useEffect(() => { if (f.q !== pedida.current) { pedida.current = f.q; setQ(f.q); } }, [f.q]);
   useEffect(() => { // «/» enfoca la búsqueda (una casilla marcada no lo bloquea)
     const k = (e: KeyboardEvent) => {
       const ae = document.activeElement as HTMLInputElement | null;
       const escribiendo = ae?.isContentEditable || /TEXTAREA|SELECT/.test(ae?.tagName ?? '') || (ae?.tagName === 'INPUT' && !/checkbox|radio|button|submit/.test(ae.type));
-      if (e.key === '/' && !escribiendo && !document.querySelector('.ck-modal-ov, .ck-modal')) { e.preventDefault(); document.getElementById('emBuscar')?.focus(); }
+      if (e.key === '/' && !escribiendo && !hayCapaAbierta()) { e.preventDefault(); document.getElementById('emBuscar')?.focus(); }
     };
     document.addEventListener('keydown', k); return () => document.removeEventListener('keydown', k);
   }, []);
 
-  if (!op && opErr) return <div className="ck-page"><EstadoCarga q={{ cargando: false, error: opErr, recargar: opRe }} titulo="No se pudo abrir Evaluaciones" /></div>;
-  if (!op) return <div className="ck-page"><div className="eco-esqueleto" aria-busy="true"><i /><i /><i /></div></div>;
+  if (!op && opErr) return <Pagina><EstadoCarga q={{ cargando: false, error: opErr, recargar: opRe }} titulo="No se pudo abrir Evaluación médica" /></Pagina>;
+  if (!op) return <Pagina><Cargando /></Pagina>;
   const d = lista.datos, p = op.perm;
   const hayFiltro = CLAVES.some((k) => k !== 'tab' && !!f[k]);
   const historia = (e: EvalFila) => setHist({ pid: e.paciente.id, evalId: e.id, nombre: nombre(e.paciente) });
   const todoFiltro = { todo: true as const, f: f as unknown as Record<string, string | null> };
+  const zip = () => pedirEnvio({ tipo: 'zip', origen: todoFiltro });
   const masivas: ItemMenu[] = [
-    { ico: 'package', txt: 'Descargar todo el filtro (ZIP)', fn: () => pedirEnvio({ tipo: 'zip', origen: todoFiltro }) },
-    p.empresas && { ico: 'mail', txt: 'Enviar a empresas (todo el filtro)', fn: () => pedirEnvio({ tipo: 'empresas', origen: todoFiltro }) },
+    { ico: 'package', txt: 'Descargar todo el filtro (ZIP)', fn: zip },
+    p.empresas && p.entregar && { ico: 'mail', txt: 'Enviar a empresas (todo el filtro)', fn: () => pedirEnvio({ tipo: 'empresas', origen: todoFiltro }) },
     { ico: 'calendar-plus', txt: 'Evaluaciones desde la Agenda…', fn: () => setAgenda(true) },
-    { ico: 'rotate-ccw', txt: 'Actualizar ahora', fn: () => { void lista.recargar(); api.refrescar(); } },
     p.eliminar && '-',
     p.eliminar && { ico: 'trash-2', txt: 'Eliminar todo el filtro…', danger: true, fn: () => void eliminarTodo(f, d?.total ?? 0).then((ok) => ok && poner({}, true)) },
   ];
+  const irTab = (t: string) => { poner({ tab: t }); irLista(); };
   return (
-    <div className="ck-page ck-apilado em-page">
-      <header className="ck-header">
-        <div><h1 className="ck-title"><span className="ck-title__ico"><Icono n="stethoscope" /></span> Evaluación médica</h1>
-          <p className="ck-sub">Evaluaciones generales y de salud ocupacional: borradores, finalizadas con su vigencia, envío por correo y a empresas, y descarga en PDF o ZIP.</p></div>
-        <div className="ck-actions">
+    <Pagina>
+      <CabeceraPagina icono="stethoscope" titulo="Evaluación médica" sub="Evaluaciones generales y de salud ocupacional, con su vigencia y su envío a pacientes y empresas."
+        acciones={<AccionesCabecera celular={[]} mas={masivas} etiquetaMas="Más opciones">
           {p.crear && <Boton variante="primary" icono="plus" onClick={() => setNueva(true)}>Nueva evaluación</Boton>}
-          <BotonIcono icono="ellipsis-vertical" etiqueta="Más opciones" onClick={(e) => abrirMenu(e.currentTarget, masivas)} />
-        </div>
-      </header>
-      <section className="ck-sec">
-        <div className="ck-sec__head"><span className="ck-sec__ico"><Icono n="activity" /></span><h2>Pulso de evaluaciones</h2>
-          <span className="ck-live" title="Se actualiza sola cada minuto"><span className="ck-live__dot" /><span>En vivo</span></span></div>
-        {pulErr && !pul && <FalloLinea mensaje="No se pudo cargar el resumen" onReintentar={pulRe} />}
-        <Pulso d={pul} hayEmpresas={op.empresas.length > 0} irTab={(t) => { poner({ tab: t }); irLista(); }} irEmpresa={(id) => { poner({ empresa: id }); irLista(); }} />
-      </section>
-      <PestanasGoo className="em-tabs" etiqueta="Estado de la evaluación" activa={f.tab || 'todas'} onCambiar={(v) => poner({ tab: v })}
-        pestanas={PESTANAS.map((t) => ({ ...t, contador: pul?.tabs[t.valor] ? nf(pul.tabs[t.valor]) : undefined, aviso: t.valor === 'vencida' && pul?.tabs.vencida ? 'danger' as const : undefined }))} />
-      <section className="ck-apilado" id="emLista">
-        <FiltrosEval f={f} op={op} q={q} setQ={setQ} poner={poner} quitar={quitar} />
-        <div className="ck-card ck-lista em-lista">
-          <div className="ck-lista__tools">
-            <div>
-              {sel.length > 0 ? <div className="ck-bulk">
-                <span className="ck-bulk__count">{nf(sel.length)} seleccionada(s)</span>
-                <Boton variante="soft" tamano="sm" icono="download" onClick={() => (sel.length === 1 ? void bajarPdf(sel[0]!) : pedirEnvio({ tipo: 'zip', origen: { ids: sel } }))}>{sel.length > 1 ? `${nf(sel.length)} PDF (ZIP)` : 'PDF'}</Boton>
-                {p.empresas && <Boton variante="ghost" tamano="sm" icono="building-2" onClick={() => pedirEnvio({ tipo: 'empresas', origen: { ids: sel } })}>Enviar a empresas</Boton>}
-                {p.eliminar && <Boton variante="danger-ghost" tamano="sm" icono="trash-2" onClick={() => void eliminarSeleccion(sel).then((ok) => ok && setSel([]))}>Eliminar</Boton>}
-                <Boton variante="ghost" tamano="sm" onClick={() => setSel([])}>Quitar selección</Boton>
-              </div> : <span className="ck-count em-hint">Marca evaluaciones para descargarlas o eliminarlas juntas</span>}
-            </div>
-            <div className="ck-lista__der">
-              {lista.actualizando && <span className="em-vivo" aria-label="Actualizando" />}
-              <span className="ck-count"><b>{nf(d?.total ?? 0)}</b> evaluación(es)</span>
-              <Boton variante="ghost" tamano="sm" icono="package" onClick={() => pedirEnvio({ tipo: 'zip', origen: todoFiltro })}>Descargar todo</Boton>
-            </div>
-          </div>
-          {!d && lista.error ? <EstadoCarga q={lista} titulo="No se pudo cargar la lista" /> : !d ? <div className="eco-esqueleto" aria-busy="true"><i /><i /><i /></div>
+        </AccionesCabecera>} />
+      <FranjaResumen tarjetas titulo="Resumen de evaluaciones" cifras={cifrasEval(pul, irTab)}
+        pestanas={<PestanasGoo etiqueta="Estado de la evaluación" activa={f.tab || 'todas'} onCambiar={(v) => poner({ tab: v })}
+          pestanas={PESTANAS.map((t) => ({ ...t, contador: pul?.tabs[t.valor] ? nf(pul.tabs[t.valor]) : undefined, aviso: t.valor === 'vencida' && pul?.tabs.vencida ? 'danger' as const : undefined }))} />}>
+        {(cerrar) => <Pulso d={pul} hayEmpresas={op.empresas.length > 0} irTab={(t) => { cerrar(); irTab(t); }} irEmpresa={(id) => { cerrar(); poner({ empresa: id }); irLista(); }} />}
+      </FranjaResumen>
+      {pulErr && !pul && <FalloLinea mensaje="No se pudo cargar el resumen" onReintentar={pulRe} />}
+      <div id="emLista" className="scroll-mt-20">
+        <Lista etiqueta="Lista de evaluaciones">
+          <FiltrosEval f={f} op={op} q={q} setQ={setQ} poner={poner} quitar={quitar} />
+          <BarraHerramientas clase="justify-between print:hidden">
+            {sel.length > 0 ? <div className="flex flex-wrap items-center gap-2" role="group" aria-label="Acciones de la selección">
+              <ConteoElegidos n={sel.length} />
+              <Boton variante="soft" tamano="sm" icono="download" onClick={() => (sel.length === 1 ? void bajarPdf(sel[0]!) : pedirEnvio({ tipo: 'zip', origen: { ids: sel } }))}>{sel.length > 1 ? `${nf(sel.length)} PDF (ZIP)` : 'PDF'}</Boton>
+              {p.empresas && p.entregar && <Boton variante="ghost" tamano="sm" icono="building-2" onClick={() => pedirEnvio({ tipo: 'empresas', origen: { ids: sel } })}>Enviar a empresas</Boton>}
+              {p.eliminar && <Boton variante="danger-ghost" tamano="sm" icono="trash-2" onClick={() => void eliminarSeleccion(sel).then((ok) => ok && setSel([]))}>Eliminar</Boton>}
+              <Boton variante="ghost" tamano="sm" onClick={() => setSel([])}>Quitar selección</Boton>
+            </div> : <span className="text-sm text-muted-foreground"><b className="font-semibold text-foreground tabular-nums">{d ? nf(d.total) : '…'}</b> {d?.total === 1 ? 'evaluación' : 'evaluaciones'}</span>}
+            <Actualizado en={lista.en} actualizando={lista.actualizando} onRefrescar={() => { void lista.recargar(); void pulRe(); }} />
+          </BarraHerramientas>
+          {!d && lista.error ? <EstadoCarga q={lista} titulo="No se pudo cargar la lista" /> : !d ? <Cargando />
             : <TablaEval d={d} op={op} sel={sel} setSel={setSel} filtrado={hayFiltro || !!f.tab} limpiar={quitar} nueva={() => setNueva(true)} historia={historia}
               borrado={(id) => setSel((s) => s.filter((x) => x !== id))} />}
           {d && d.total > 0 && <Paginacion pagina={d.page} paginas={d.pages} total={d.total} desde={d.desde_n} hasta={d.hasta_n} onIr={(n) => { poner({ p: n > 1 ? n : '' }, false); irLista(); }} />}
-        </div>
-      </section>
-      <PanelHistoria pedido={hist} op={op} onCerrar={() => setHist(null)} />
-      <ModalNueva abierto={nueva} onCerrar={() => setNueva(false)} />
-      <ModalAgenda abierto={agenda} cerrar={() => setAgenda(false)} />
+        </Lista>
+      </div>
+      <Suspense fallback={null}>
+        {yaHist && <PanelHistoria pedido={hist} op={op} onCerrar={() => setHist(null)} />}
+        {yaNueva && <ModalNueva registrar={p.crearPaciente} abierto={nueva} onCerrar={() => setNueva(false)} />}
+        {yaAgenda && <ModalAgenda abierto={agenda} cerrar={() => setAgenda(false)} />}
+      </Suspense>
       <EnviosEval />
-    </div>
+    </Pagina>
   );
 }

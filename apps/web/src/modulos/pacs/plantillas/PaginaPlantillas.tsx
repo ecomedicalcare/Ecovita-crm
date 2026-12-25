@@ -1,7 +1,10 @@
 import { useEffect, useState } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
+import { useNavigate } from 'react-router-dom';
 import { MODALIDADES_PACS, MODALIDAD_PACS, type ModalidadPacs, type PlantillaAdminPacs } from '@ecovita/shared';
-import { Alternar, Boton, Icono, PestanasGoo, confirmar, nf, toast } from '@/kit';
+import { AccionesCabecera, Alternar, Boton, BotonEnlace, Icono, PestanasGoo, Vacio, confirmar, nf, toast } from '@/kit';
+import { Skeleton } from '@/components/ui/skeleton';
+import { cn } from '@/lib/utils';
+import { Migas } from '../comun/Bloques';
 import { useConsulta } from '@/lib/consulta';
 import * as api from '../api';
 import { VistaPrevia } from '../informe/VistaPrevia';
@@ -12,9 +15,6 @@ import { BarraCategorias, Filtros } from './Filtros';
 import { Tarjetas } from './Tarjetas';
 import { porOrden, useLista } from './lista';
 import { catDe, moverEnTipo, useFiltros, useGrupos } from './usePlantillas';
-import './plantillas-2.css';
-import '../pacs.css';
-import './plantillas.css';
 
 /**
  * Plantillas de informe (pacs-plantillas-admin.php → /pacs/plantillas): pestañas por modalidad con su conteo, filtros
@@ -47,7 +47,7 @@ export default function PaginaPlantillas() {
       try { const x = await api.enviar('activar_plantilla', { plantilla_id: p.id, activa: !p.activa }); toast('ok', x.msg ?? 'Listo'); cambio(); } catch (e) { error(e); }
     },
     papelera: async (p) => {
-      const r = await confirmar({ title: '¿Enviar a la papelera?', text: `«${p.nombre}». Los informes ya escritos con ella no cambian. Podrás restaurarla desde Papelera.`, confirmButtonText: 'Enviar a la papelera', confirmButtonColor: '#dc2626' });
+      const r = await confirmar({ title: '¿Enviar a la papelera?', text: `«${p.nombre}». Los informes ya escritos con ella no cambian. Podrás restaurarla desde Papelera.`, confirmButtonText: 'Enviar a la papelera', confirmButtonColor: 'danger' });
       if (!r.isConfirmed) return;
       try { const x = await api.enviar('papelera_plantilla', { plantilla_id: p.id }); toast('ok', x.msg ?? 'Listo'); cambio(); } catch (e) { error(e); }
     },
@@ -63,44 +63,46 @@ export default function PaginaPlantillas() {
     clasificar: async (tipo, cat) => { try { const x = await api.enviar('clasificar_estudio', { modalidad: f.modalidad, tipo_estudio: tipo, categoria_id: cat }); toast('ok', x.msg ?? 'Listo'); cambio(); } catch (e) { error(e); } },
   };
 
-  if (err) return <div className="ck-page"><div className="ck-empty ck-empty--err"><div className="ck-empty__ico"><Icono n="circle-x" /></div>
-    <div className="ck-empty__t">No se pudieron cargar las plantillas</div><div className="ck-empty__s">{String(err)}</div><Link className="ck-btn ck-btn--ghost" to={api.rutas.lista}>Volver a PACS</Link></div></div>;
+  const nueva = () => ir(api.rutas.plantilla('nueva', { modalidad: f.modalidad }));
+  if (err) return <div className="ck-page"><Vacio error icono="circle-x" titulo="No se pudieron cargar las plantillas" detalle={String(err)}
+    extra={<BotonEnlace variante="ghost" icono="arrow-left" href={api.rutas.lista}>Volver a PACS</BotonEnlace>} /></div>;
+  const tabla = vista === 'tabla';
   return (
-    <div className="ck-page ck-apilado px-page pxp-page">
-      <nav className="px-crumb" aria-label="Ruta"><Link to={api.rutas.lista}><Icono n="monitor" /> PACS</Link><Icono n="chevron-right" /><span>Plantillas de informe</span></nav>
+    <div className="ck-page ck-apilado">
+      <Migas tramos={[{ t: 'PACS', a: api.rutas.lista, icono: 'monitor' }, { t: 'Plantillas de informe' }]} />
       <header className="ck-header">
         <div><h1 className="ck-title"><span className="ck-title__ico"><Icono n="layout-template" /></span> Plantillas de informe</h1>
           <p className="ck-sub">Textos base por tipo de estudio. Salen en «Plantillas rápidas» al redactar el informe, separadas en Normal y Patológica.</p></div>
-        <div className="ck-actions">
-          <Boton variante="primary" icono="plus" onClick={() => ir(api.rutas.plantilla('nueva', { modalidad: f.modalidad }))}>Nueva plantilla</Boton>
-        </div>
+        <AccionesCabecera celular={[]} mas={[d && { ico: 'folder-tree', txt: 'Clasificar estudios', fn: () => setCatsAbierto(true) }]}>
+          <BotonEnlace variante="ghost" icono="zap" href={api.rutas.frases}>Frases rápidas</BotonEnlace>
+          <Boton variante="primary" icono="plus" onClick={nueva}>Nueva plantilla</Boton>
+        </AccionesCabecera>
       </header>
-      <PestanasGoo className="px-tabs" etiqueta="Modalidad" activa={f.modalidad} onCambiar={(v) => poner({ modalidad: v as ModalidadPacs, cat: '' })}
+      <PestanasGoo etiqueta="Modalidad" activa={f.modalidad} onCambiar={(v) => poner({ modalidad: v as ModalidadPacs, cat: '' })}
         pestanas={MODALIDADES_PACS.map((m) => ({ valor: m, etiqueta: m, icono: MODALIDAD_PACS[m].ico, contador: conteo[m] ? nf(conteo[m]!) : undefined }))} />
-      {d && <BarraCategorias cats={cats} n={l.nCat} base={l.baseCat} valor={f.cat} onCambiar={(v) => poner({ cat: v })} clasificar={() => setCatsAbierto(true)} />}
+      {d && <BarraCategorias cats={cats} n={l.nCat} base={l.baseCat} valor={f.cat} onCambiar={(v) => poner({ cat: v })} />}
       <Filtros f={f} q={q} setQ={setQ} poner={poner} limpiar={limpiar} hay={hayFiltros} n={l.clas} tipos={l.tipos} />
-      <div className={`pxp-layout${vista === 'tabla' ? ' is-tabla' : ''}`}>
-        <section className="pxp-main ck-apilado" aria-live="polite">
-          {!d ? <div className="eco-esqueleto" aria-busy="true"><i /><i /><i /></div>
+      <div className={cn('grid items-start gap-6', !tabla && 'xl:grid-cols-3')}>
+        <section className="grid min-w-0 gap-4 xl:col-span-2" aria-live="polite">
+          {!d ? <div className="grid gap-4" aria-busy="true"><Skeleton className="h-10" /><Skeleton className="h-64" /></div>
             : <>
-              <div className="pxp-barra"><p className="pxp-resumen"><b>{nf(total)}</b> {total === 1 ? 'plantilla' : 'plantillas'} de {MODALIDAD_PACS[f.modalidad].l}{hayFiltros ? <> · mostrando <b>{nf(vista === 'tabla' ? visibles : l.lista.length)}</b> con este filtro</> : null}</p>
-                {vista === 'tarjetas' && l.lista.length > 1 && <span className="pxp-resumen__drag"><Icono n="hand" /> Arrastra una tarjeta para cambiar el orden</span>}
+              <div className="flex flex-wrap items-center justify-between gap-2"><p className="m-0 text-sm font-semibold text-muted-foreground"><b className="text-foreground">{nf(total)}</b> {total === 1 ? 'plantilla' : 'plantillas'} de {MODALIDAD_PACS[f.modalidad].l}{hayFiltros ? <> · mostrando <b className="text-foreground">{nf(tabla ? visibles : l.lista.length)}</b> con este filtro</> : null}</p>
+                {!tabla && l.lista.length > 1 && <span className="ml-auto inline-flex items-center gap-2 text-xs text-muted-foreground max-sm:hidden [&>svg]:size-3.5"><Icono n="hand" /> Arrastra una tarjeta para cambiar el orden</span>}
                 <Alternar etiqueta="Vista" valor={vista} onCambiar={(v) => cambiarVista(v as Vista)}
                   opciones={[{ valor: 'tarjetas', etiqueta: 'Tarjetas', icono: 'layout-grid' }, { valor: 'tabla', etiqueta: 'Tabla', icono: 'list' }]} /></div>
-              {vista === 'tarjetas' && l.lista.length ? <Tarjetas lista={l.lista} pagina={f.pag} irPagina={(n) => poner({ pag: n })} a={a} modalidad={f.modalidad} reordenar={a.reordenar}
+              {!tabla && l.lista.length ? <Tarjetas lista={l.lista} pagina={f.pag} irPagina={(n) => poner({ pag: n })} a={a} modalidad={f.modalidad} reordenar={a.reordenar}
                 catDe={(p) => cats.find((c) => c.id === catDe(d, f.modalidad, p.tipo)) ?? null} /> :
-              vista === 'tabla' && grupos.length ? grupos.map((g) => <Grupo key={g.tipo} g={g} cats={cats} a={a} modalidad={f.modalidad} filtrado={hayFiltros} vista={vista} />)
-                : <div className="ck-card ck-empty"><div className="ck-empty__ico"><Icono n="layout-template" /></div>
-                  <div className="ck-empty__t">{hayFiltros ? 'Ninguna plantilla coincide con los filtros' : `Todavía no hay plantillas de ${MODALIDAD_PACS[f.modalidad].l}`}</div>
-                  {hayFiltros ? <Boton variante="ghost" icono="filter-x" onClick={() => { setQ(''); limpiar(); }}>Quitar filtros</Boton>
-                    : <Link className="ck-btn ck-btn--primary" to={api.rutas.plantilla('nueva', { modalidad: f.modalidad })}><Icono n="plus" /> Crear la primera</Link>}</div>}
+              tabla && grupos.length ? grupos.map((g) => <Grupo key={g.tipo} g={g} cats={cats} a={a} modalidad={f.modalidad} filtrado={hayFiltros} />)
+                : <Vacio icono="layout-template" titulo={hayFiltros ? 'Ninguna plantilla coincide con los filtros' : `Todavía no hay plantillas de ${MODALIDAD_PACS[f.modalidad].l}`}
+                  extra={hayFiltros ? <Boton variante="ghost" icono="filter-x" onClick={() => { setQ(''); limpiar(); }}>Quitar filtros</Boton>
+                    : <Boton variante="primary" icono="plus" onClick={nueva}>Crear la primera</Boton>} />}
             </>}
         </section>
-        <aside className="pxp-side ck-apilado">{d && <Cobertura d={d} modalidad={f.modalidad} tipos={op?.tipos[f.modalidad] ?? []} cats={cats} />}<Consejos /></aside>
+        <aside className={cn('grid min-w-0 gap-6', tabla ? 'md:grid-cols-2' : 'xl:sticky xl:top-4')}>{d && <Cobertura d={d} modalidad={f.modalidad} tipos={op?.tipos[f.modalidad] ?? []} cats={cats} />}<Consejos /></aside>
       </div>
       {ver && <VistaPrevia titulo={ver.nombre} subtitulo={[ver.modalidad, ver.tipo || 'Sin tipo de estudio', ver.clasificacion === 'patologica' ? 'Patológica' : 'Normal'].join(' · ')}
         obtener={() => import('../pdf/ejemplo').then((m) => m.docPlantilla(ver, ver.modalidad, ver.tipo))} onCerrar={() => setVer(null)}
-        acciones={<Link className="ck-btn ck-btn--soft" to={api.rutas.plantilla(ver.id)}><Icono n="pencil" /> Editar</Link>} />}
+        acciones={<BotonEnlace variante="soft" icono="pencil" href={api.rutas.plantilla(ver.id)}>Editar</BotonEnlace>} />}
       {catsAbierto && d && <Clasificar d={d} modalidad={f.modalidad} tipos={tiposCat} onCerrar={() => setCatsAbierto(false)} cambio={cambio} />}
     </div>
   );

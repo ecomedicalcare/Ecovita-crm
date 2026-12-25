@@ -15,7 +15,7 @@ const esc = (t: string) => t.replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`)
 export async function recordatorioPacs(prueba = false): Promise<{ ok: boolean; msg: string; cantidad: number }> {
   const hoy = new Date(Date.now() - 4 * 3600_000).toISOString().slice(0, 10);
   if (!prueba) {
-    if (!(await cfgBool('ecognia_envios_automaticos', false))) return { ok: true, cantidad: 0, msg: 'Envíos automáticos de Ecognia apagados (los hace el CRM hasta el corte).' };
+    if (!(await cfgBool('ecognia_envios_automaticos', false))) return { ok: true, cantidad: 0, msg: 'Envíos automáticos de Ecognia apagados (se encienden el día del corte).' };
     if (!(await cfgBool('pacs_recordatorio_activo', false))) return { ok: true, cantidad: 0, msg: 'Recordatorio de PACS desactivado.' };
     if ((await cfgTexto('pacs_recordatorio_ultima_fecha', '')) === hoy) return { ok: true, cantidad: 0, msg: 'El recordatorio de hoy ya salió.' };
   }

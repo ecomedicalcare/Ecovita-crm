@@ -88,3 +88,7 @@ Encaja con las fases de `plan-asistente-ia.md` §8: J0–J1 van con E0–E1, J2�
 4. Voz: Kokoro/Piper local o ElevenLabs; la palabra de activación.
 5. ¿Obsidian para tus notas personales o todo dentro del CRM?
 6. Lista de tareas que Eco puede hacer solo (automatización autorizada) y sus horarios.
+
+**Citas por WhatsApp (10-dic-2026):** la reserva, el cambio y la cancelación automáticos por WhatsApp los hace la
+Recepcionista IA con las reglas que ya existen (`/reservar` y «Mi cita»). Lo pendiente y la decisión sobre el estado de una
+cita cambiada están en `plan-recepcionista-ia.md` §7.

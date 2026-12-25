@@ -28,7 +28,7 @@ export async function enviar<T = { ok: boolean; msg: string; n?: number }>(accio
   refrescar();
   return r;
 }
-export const refrescar = () => { invalidar(`${B}lista`); invalidar(`${B}stats`); invalidar(CLAVE_OPC); };
+export const refrescar = () => { invalidar(`${B}lista`); invalidar(`${B}stats`); invalidar(CLAVE_OPC); invalidar(`${B}detalle`); invalidar(`${B}episodio`); };
 
 /** Rutas de Ecognia del módulo (notas-2). */
 export const rutasNotas = {
@@ -43,5 +43,5 @@ export const pdf = (id: number, bajar = false) =>
   void import('./pdf/acciones').then((m) => (bajar ? m.descargarPdfNota(id) : m.verPdfNota(id))).catch((e: Error) => toast('error', e.message));
 /** ZIP con los PDF de las firmadas: la selección (ids) o todo el filtro. */
 export const zip = (c: { ids?: number[]; todo?: boolean; filtros?: FiltrosNotas }) =>
-  void import('./pdf/acciones').then((m) => m.zipNotas(c)).then((n) => toast('ok', `ZIP con ${n} nota(s) descargado.`)).catch((e: Error) => toast('error', e.message));
+  void import('./pdf/acciones').then((m) => m.zipNotas(c)).then((n) => toast('ok', `ZIP con ${n} ${n === 1 ? 'nota' : 'notas'} descargado.`)).catch((e: Error) => toast('error', e.message));
 export const abrir = (url: string) => void window.open(url, '_blank', 'noopener');

@@ -1,8 +1,8 @@
 import { useState } from 'react';
 import { cn } from '@/lib/utils';
 import { Alternar, Boton, Icono } from '@/kit';
-import { Texto } from '@/components/ecognia/Campos';
-import { CampoFecha } from '@/components/ecognia/CamposTiempo';
+import { Campo } from '@/components/ecognia/Campos';
+import { Fecha } from '@/components/ecognia/CamposTiempo';
 import { enviar } from '../api';
 import { diaCorto } from '../util';
 import type { FormCita } from './estado';
@@ -18,7 +18,7 @@ export interface Regla {
   veces: number | null;
   hasta: string | null;
 }
-type Fecha = { fecha: string; ok: boolean; motivo: string };
+type FechaSerie = { fecha: string; ok: boolean; motivo: string };
 
 /** Cómo se lee la regla en el encabezado plegado. */
 export function reglaTxt(r: Regla | null) {
@@ -37,7 +37,7 @@ interface Props {
 }
 
 export function Repetir({ f, dur, recursos, regla, poner }: Props) {
-  const [fechas, setFechas] = useState<Fecha[] | null>(null);
+  const [fechas, setFechas] = useState<FechaSerie[] | null>(null);
   const [viendo, setViendo] = useState(false);
   const r = regla ?? { cada: 1, unidad: 'semanas' as const, veces: 4, hasta: null };
   const set = (c: Partial<Regla>) => {
@@ -47,7 +47,7 @@ export function Repetir({ f, dur, recursos, regla, poner }: Props) {
   const ver = async () => {
     setViendo(true);
     try {
-      const res = await enviar<{ fechas: Fecha[] }>('serie_previa', {
+      const res = await enviar<{ fechas: FechaSerie[] }>('serie_previa', {
         fecha: f.fecha,
         hora: f.hora,
         medico_id: f.medico_id,
@@ -65,7 +65,7 @@ export function Repetir({ f, dur, recursos, regla, poner }: Props) {
   };
   const num = (v: string, min: number, max: number) => Math.max(min, Math.min(max, Number(v) || min));
   return (
-    <div className="flex flex-col gap-3">
+    <div className="flex flex-col gap-4">
       <Opcional
         etiqueta="Repetir esta cita"
         marcado={!!regla}
@@ -75,8 +75,8 @@ export function Repetir({ f, dur, recursos, regla, poner }: Props) {
         }}
       />
       {regla && (
-        <div className="flex flex-wrap items-end gap-3">
-          <Texto
+        <div className="flex flex-wrap items-end gap-4">
+          <Campo
             etiqueta="Cada"
             className="w-20"
             type="number"
@@ -104,7 +104,7 @@ export function Repetir({ f, dur, recursos, regla, poner }: Props) {
             ]}
           />
           {r.hasta !== null ? (
-            <CampoFecha
+            <Fecha
               etiqueta="Hasta"
               className="w-44"
               min={f.fecha}
@@ -112,7 +112,7 @@ export function Repetir({ f, dur, recursos, regla, poner }: Props) {
               onCambiar={(v) => set({ hasta: v })}
             />
           ) : (
-            <Texto
+            <Campo
               etiqueta="Veces (con esta)"
               className="w-28"
               type="number"
@@ -134,7 +134,7 @@ export function Repetir({ f, dur, recursos, regla, poner }: Props) {
         </div>
       )}
       {regla && fechas && (
-        <div className="flex flex-wrap gap-1.5" role="list" aria-label="Repeticiones">
+        <div className="flex flex-wrap gap-2" role="list" aria-label="Repeticiones">
           {!fechas.length && <span className="text-xs text-muted-foreground">No hay repeticiones con esa regla.</span>}
           {fechas.map((x) => (
             <span

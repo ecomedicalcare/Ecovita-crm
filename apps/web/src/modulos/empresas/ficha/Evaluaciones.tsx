@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import type { FichaEmp } from '@ecovita/shared';
-import { BotonIcono, Celda, Filas, Vacio, fecha } from '@/kit';
+import { BotonIcono, Celda, Tabla, Vacio, fecha } from '@/kit';
 
 /** Estados de la evaluación con su etiqueta y el tono de su insignia. */
 const ESTADOS: Record<string, [string, string]> = { finalizado: ['Finalizada', 'ok'], borrador: ['Borrador', 'warn'], anulado: ['Anulada', 'danger'], solicitada: ['Solicitada', 'info'] };
@@ -21,7 +21,7 @@ export function Evaluaciones({ d, id }: { d: FichaEmp; id: number }) {
         {d.stats.evaluaciones > d.evals.length && <Link className="ck-btn ck-btn--ghost" to={`/evaluacion_medica?empresa=${id}`}>Ver las {d.stats.evaluaciones}</Link>}
       </div>
       {!filas.length ? <Vacio icono="search-x" titulo="Ninguna con ese estado" detalle="Elige otro estado." /> : (
-        <Filas etiqueta="Evaluaciones de la empresa" cols="minmax(14rem, 2fr) minmax(7rem, .8fr) minmax(7rem, .8fr) 3.5rem" cabeceras={['Empleado', 'Estado', 'Fecha']}>
+        <Tabla etiqueta="Evaluaciones de la empresa" cols="minmax(14rem, 2fr) minmax(7rem, .8fr) minmax(7rem, .8fr) 3.5rem" cabeceras={['Empleado', 'Estado', 'Fecha']}>
           {filas.map((v) => { const [t, tono] = ESTADOS[v.estado] ?? [v.estado, ''];
             return (
               <div key={v.id} role="row" className="ck-fila">
@@ -32,7 +32,7 @@ export function Evaluaciones({ d, id }: { d: FichaEmp; id: number }) {
                 <div className="ck-fila__acts" role="cell"><BotonIcono icono="eye" etiqueta="Abrir la evaluación" onClick={() => nav(`/evaluacion_medica/${v.id}`)} /></div>
               </div>
             ); })}
-        </Filas>
+        </Tabla>
       )}
     </section>
   );

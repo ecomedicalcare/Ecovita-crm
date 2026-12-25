@@ -19,6 +19,8 @@ interface Props {
   horizontal?: boolean;
   etiqueta: string;
   formato?: (v: number) => string;
+  /** Números del eje; por defecto cortos (1.2k). En modo privado el módulo pasa uno que los oculta. */
+  formatoEje?: (v: number) => string;
   etiquetaPico?: string;
   accion?: (i: number) => DatosBurbuja['accion'];
 }
@@ -29,7 +31,7 @@ const nf = (v: number) => v.toLocaleString('es-DO', { maximumFractionDigits: 1 }
 /** Números del eje: redondos y cortos (1.2k, 35k). */
 const escala = (v: number) => (Math.abs(v) >= 1000 ? `${(v / 1000).toLocaleString('es-DO', { maximumFractionDigits: Math.abs(v) >= 10_000 ? 0 : 1 })}k` : nf(Math.round(v * 10) / 10));
 
-export function BarrasSeries({ etiquetas, series, vista, giro = false, apilado = false, horizontal = false, etiqueta, formato = nf, etiquetaPico = 'Pico', accion }: Props) {
+export function BarrasSeries({ etiquetas, series, vista, giro = false, apilado = false, horizontal = false, etiqueta, formato = nf, formatoEje = escala, etiquetaPico = 'Pico', accion }: Props) {
   const [caja, ancho] = useAncho<HTMLDivElement>();
   const barras = series.filter((s) => s.tipo !== 'linea'), lineas = series.filter((s) => s.tipo === 'linea');
   const color = (s: SerieBarras, i: number) => s.color ?? PAL[i % PAL.length]!;
@@ -52,7 +54,7 @@ export function BarrasSeries({ etiquetas, series, vista, giro = false, apilado =
     valor: formato(total(i)),
     comparacion: `${nf(total(i) / (prom || 1))}× el promedio`,
     pico: i === pico && etiquetaPico,
-    desglose: [...barras, ...lineas].map((s) => ({ n: s.nombre, v: Math.round((s.valores[i] ?? 0) * 100) / 100 })).filter((x) => x.v !== 0).slice(0, 4),
+    desglose: [...barras, ...lineas].map((s) => ({ n: s.nombre, v: Math.round((s.valores[i] ?? 0) * 100) / 100, t: formato(s.valores[i] ?? 0) })).filter((x) => x.v !== 0).slice(0, 4),
     accion: accion?.(i),
   });
   const tabla = (
@@ -108,7 +110,7 @@ export function BarrasSeries({ etiquetas, series, vista, giro = false, apilado =
         {[0.25, 0.5, 0.75, 1].map((f) => (
           <g key={f}>
             <line className="ck-graf__guia" x1="8" x2={W - 8} y1={PISO - ALTO * f} y2={PISO - ALTO * f} />
-            <text className="ck-graf__rot is-escala" x="10" y={PISO - ALTO * f - 3}>{escala(max * f)}</text>
+            <text className="ck-graf__rot is-escala" x="10" y={PISO - ALTO * f - 3}>{formatoEje(max * f)}</text>
           </g>
         ))}
         {etiquetas.map((l, i) => {

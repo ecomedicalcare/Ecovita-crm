@@ -27,7 +27,7 @@ export function plantilla(tipo: TipoCert, s: 'a' | 'o', idioma: IdiomaCert, bd: 
   const nombre = `${pac?.nombre ?? ''} ${pac?.apellido ?? ''}`.trim();
   return base.replace(/§S§/g, s).replace(/\[N\]/g, s).replace(/\[NOMBRE\]/g, nombre || '[NOMBRE]').replace(/\[ARTÍCULO\]/g, s === 'a' ? 'la' : 'el')
     .replace(/\[TRATAMIENTO\]/g, clasificacionEdad(pac?.edad, pac?.sexo)).replace(/apto\/a/g, `apt${s}`).replace(/apta\/o/g, `apt${s}`)
-    .replace(/orientado\/a/gi, `orientad${s}`).replace(/portador\/a/gi, s === 'a' ? 'portadora' : 'portador').replace(/apta/g, `apt${s}`);
+    .replace(/(orientad|imposibilitad)o\/a/gi, `$1${s}`).replace(/portador\/a/gi, s === 'a' ? 'portadora' : 'portador').replace(/apta/g, `apt${s}`);
 }
 /** Laboral con «incapacidad / reposo» usa su cuerpo propio. */
 export function cuerpoParaTipo(tipo: TipoCert, s: 'a' | 'o', idioma: IdiomaCert, incap: boolean, bd: OpcionesCert['plantillas'], pac: Pac) {
@@ -96,9 +96,8 @@ export function desarmar(texto: string): { cuerpo: string; tablaPac: boolean } {
   return { cuerpo: c.replace(/\[NO_PAC_TABLE\]\n?/, ''), tablaPac };
 }
 
-/** IMC y clasificación OMS (imcClasOMS / imcColor). */
+/** IMC y clasificación OMS (imcClasOMS). */
 export function imcOms(imc: number, edad: number) {
   if (edad > 0 && edad < 18) return imc < 16 ? 'Bajo peso severo' : imc < 18.5 ? 'Bajo peso' : imc < 25 ? 'Normal' : imc < 30 ? 'Sobrepeso' : 'Obesidad';
   return imc < 18.5 ? 'Bajo peso' : imc < 25 ? 'Normal' : imc < 30 ? 'Sobrepeso' : imc < 35 ? 'Obesidad grado I' : imc < 40 ? 'Obesidad grado II' : 'Obesidad grado III';
 }
-export const imcColor = (c: string) => (c.includes('Normal') ? '#166534' : c.includes('Bajo') ? '#92400e' : c.includes('Sobrepeso') ? '#b45309' : c.includes('Obesidad') ? '#991b1b' : '#374151');

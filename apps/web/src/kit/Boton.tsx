@@ -42,8 +42,6 @@ const VARIANTE = {
 export const clasesBoton = (variante: VarianteBoton = 'ghost', tamano?: 'sm' | 'lg', ocupado?: boolean) =>
   cn(
     buttonVariants({ variant: VARIANTE[variante], size: tamano ?? 'default' }),
-    // El levantarse y hundirse ya lo da .ck-btn (con transform); el de Tailwind (con translate/scale) se sumaría.
-    'animable:hover:translate-y-0 animable:active:scale-100',
     'ck-btn',
     `ck-btn--${variante}`,
     tamano && `ck-btn--${tamano}`,
@@ -69,6 +67,8 @@ export function Boton({
       aria-busy={ocupado || undefined}
       aria-pressed={presionado ?? undefined}
       {...resto}
+      // FRM-001: ocupado también desactiva, para que Enter no vuelva a enviar el formulario mientras va la petición
+      disabled={ocupado || resto.disabled}
     >
       {ocupado ? <Spinner aria-label="Procesando" /> : icono && <Icono n={icono} />}
       {children}
@@ -108,13 +108,22 @@ interface PropsBotonIcono extends ButtonHTMLAttributes<HTMLButtonElement> {
   /** Texto para lectores de pantalla y tooltip (obligatorio: el botón solo tiene ícono). */
   etiqueta: string;
   tono?: 'ok' | 'warn' | 'danger';
+  /** Si lleva a una pantalla de la app, es un enlace (se puede abrir en otra pestaña). */
+  href?: string;
 }
 
-export function BotonIcono({ icono, etiqueta, tono, className = '', type = 'button', ...resto }: PropsBotonIcono) {
+export function BotonIcono({ icono, etiqueta, tono, href, className = '', type = 'button', ...resto }: PropsBotonIcono) {
+  const clase = `ck-iconbtn ${tono ? `ck-iconbtn--${tono}` : ''} ${className}`;
+  if (href)
+    return (
+      <Link to={href} className={clase} aria-label={etiqueta} title={etiqueta}>
+        <Icono n={icono} />
+      </Link>
+    );
   return (
     <button
       type={type}
-      className={`ck-iconbtn ${tono ? `ck-iconbtn--${tono}` : ''} ${className}`}
+      className={clase}
       aria-label={etiqueta}
       title={etiqueta}
       {...resto}

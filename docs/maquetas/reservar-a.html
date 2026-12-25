@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="es"><head><meta charset="utf-8"><title>Propuesta A · Reservar</title>
+<style>
+:root{--fondo:#0b1424;--card:#121e33;--card2:#17253e;--linea:rgba(255,255,255,.09);--txt:#e8eef8;--tenue:#93a3bd;--acc:#2dd4bf;--acc2:#0ea5e9;--acc-s:rgba(45,212,191,.14);--ok:#34d399}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(900px 600px at 70% -10%,rgba(14,165,233,.18),transparent 60%),var(--fondo);color:var(--txt);font:14px/1.45 system-ui,-apple-system,"Segoe UI",sans-serif;padding:28px}
+h1,h2,h3,p{margin:0}.t{font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--tenue);font-weight:700}
+.fila{display:flex;gap:28px;align-items:flex-start}.lbl{color:var(--tenue);font-size:12px;margin:0 0 8px 4px;font-weight:600}
+/* escritorio */
+.web{width:1060px;border-radius:22px;background:rgba(18,30,51,.7);border:1px solid var(--linea);overflow:hidden}
+.cab{display:flex;align-items:center;gap:14px;padding:16px 22px;border-bottom:1px solid var(--linea)}
+.logo{width:42px;height:42px;border-radius:12px;background:linear-gradient(135deg,var(--acc),var(--acc2));display:grid;place-items:center;font-weight:800;color:#06222a}
+.cab small{color:var(--tenue);display:block;font-size:12px}.cab .der{margin-left:auto;display:flex;gap:8px}
+.chip{display:inline-flex;align-items:center;gap:6px;padding:6px 11px;border-radius:999px;background:var(--card2);border:1px solid var(--linea);font-size:12.5px;color:var(--tenue)}
+.prog{padding:16px 22px 6px}.prog .barra{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-top:8px}
+.prog .barra i{height:5px;border-radius:3px;background:var(--linea);position:relative;overflow:hidden}.prog .barra i.h{background:linear-gradient(90deg,var(--acc),var(--acc2))}
+.prog .barra i.a{background:linear-gradient(90deg,var(--acc) 50%,var(--linea) 50%)}
+.prog .nom{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-top:7px;font-size:12px;color:var(--tenue)}.prog .nom b{color:var(--txt)}
+.cuerpo{display:grid;grid-template-columns:1fr 300px;gap:22px;padding:14px 22px 22px}
+.panel{background:var(--card);border:1px solid var(--linea);border-radius:18px;padding:18px}
+.h2{font-size:21px;font-weight:700;letter-spacing:-.02em}.sub{color:var(--tenue);margin-top:4px;font-size:13px}
+.semana{display:grid;grid-template-columns:repeat(7,1fr);gap:6px;margin-top:16px}
+.dia{border-radius:14px;background:var(--card2);border:1px solid var(--linea);text-align:center;padding:8px 0 9px}
+.dia small{display:block;font-size:10.5px;text-transform:uppercase;color:var(--tenue);letter-spacing:.05em}.dia b{font-size:18px}.dia em{display:block;font-style:normal;font-size:10.5px;color:var(--acc)}
+.dia.x{opacity:.35}.dia.s{background:linear-gradient(135deg,var(--acc),var(--acc2));color:#05232b;border-color:transparent;box-shadow:0 10px 22px -10px var(--acc)}.dia.s small,.dia.s em{color:#05323a}
+.grupo{margin:16px 0 8px}.horas{display:grid;grid-template-columns:repeat(5,1fr);gap:8px}
+.hora{border-radius:12px;border:1px solid var(--linea);background:var(--card2);padding:9px 0;text-align:center;font-weight:600;font-variant-numeric:tabular-nums}
+.hora.s{border-color:var(--acc);background:var(--acc-s);color:var(--acc);box-shadow:0 0 0 1px var(--acc)}
+.prox{display:flex;align-items:center;gap:10px;margin-top:14px;padding:10px 12px;border-radius:12px;background:var(--acc-s);color:var(--acc);font-weight:600;font-size:13px}
+.res .item{display:flex;gap:10px;padding:10px 0;border-bottom:1px dashed var(--linea)}.res .item:last-of-type{border:0}
+.ic{width:36px;height:36px;border-radius:11px;background:var(--acc-s);color:var(--acc);display:grid;place-items:center;flex:none;font-weight:800}
+.res .item small{display:block;color:var(--tenue);font-size:12px}.res .item b{font-size:14px}
+.nota{margin-top:10px;padding:10px 12px;border-radius:12px;background:rgba(251,191,36,.1);color:#fcd34d;font-size:12.5px}
+.btn{display:flex;align-items:center;justify-content:center;gap:8px;height:46px;border-radius:13px;border:0;font-weight:700;font-size:15px;width:100%;margin-top:14px;background:linear-gradient(135deg,var(--acc),var(--acc2));color:#05232b;box-shadow:0 14px 26px -14px var(--acc)}
+.btn.l{background:transparent;color:var(--txt);border:1px solid var(--linea);box-shadow:none;margin-top:8px}
+.pie{padding:0 22px 16px;color:var(--tenue);font-size:11.5px;text-align:center}
+/* celular */
+.tel{width:300px;height:620px;border-radius:38px;padding:8px;background:#05090f;border:1px solid var(--linea)}
+.pan{position:relative;height:100%;border-radius:31px;overflow:hidden;background:var(--fondo);display:flex;flex-direction:column}
+.pan .cab{padding:14px 14px 10px}.pan .logo{width:32px;height:32px;border-radius:10px;font-size:13px}
+.pan .prog{padding:4px 14px}.pan .cont{padding:10px 14px;flex:1;overflow:hidden}
+.busca{display:flex;align-items:center;gap:8px;height:40px;border-radius:12px;background:var(--card2);border:1px solid var(--linea);padding:0 12px;color:var(--tenue);margin-top:12px}
+.cats{display:flex;gap:6px;margin-top:10px;overflow:hidden}.cats .chip{white-space:nowrap}.cats .chip.s{background:var(--acc-s);color:var(--acc);border-color:var(--acc)}
+.serv{display:flex;align-items:center;gap:10px;padding:10px;border-radius:14px;background:var(--card);border:1px solid var(--linea);margin-top:8px}
+.serv .tx{flex:1;min-width:0}.serv small{display:block;color:var(--tenue);font-size:11.5px}.serv.s{border-color:var(--acc);box-shadow:0 0 0 1px var(--acc);background:var(--acc-s)}
+.precio{font-size:12px;font-weight:700;color:var(--txt);white-space:nowrap}
+.fijo{padding:12px 14px 16px;background:linear-gradient(transparent,var(--fondo) 30%)}.fijo .btn{margin:0}
+.resumenmini{display:flex;justify-content:space-between;font-size:12px;color:var(--tenue);margin-bottom:8px}
+.check{width:84px;height:84px;margin:26px auto 12px;border-radius:50%;background:linear-gradient(135deg,var(--acc),var(--acc2));display:grid;place-items:center;color:#05232b;font-size:40px;font-weight:900;box-shadow:0 0 0 10px var(--acc-s)}
+.boleto{margin-top:14px;padding:14px;border-radius:16px;background:var(--card);border:1px solid var(--linea)}
+.boleto .dd{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px;padding-top:10px;border-top:1px dashed var(--linea)}
+.boleto .dd b{display:block;font-size:22px;letter-spacing:-.02em}.boleto .dd small{color:var(--tenue);font-size:11px}
+</style></head><body>
+<p class="lbl">Escritorio · paso 2 de 4 (día y hora) con el resumen fijo a la derecha</p>
+<div class="web">
+  <div class="cab"><span class="logo">E</span><div><b>Eco &amp; Medical Care Center</b><small>Reserva tu cita en línea · Respuesta en menos de 2 min</small></div>
+    <div class="der"><span class="chip">☎ (809) 466-7162</span><span class="chip">WhatsApp</span><span class="chip">📍 Av. Simón Bolívar 353</span></div></div>
+  <div class="prog"><span class="t">Paso 2 de 4 · Día y hora</span><div class="barra"><i class="h"></i><i class="a"></i><i></i><i></i></div>
+    <div class="nom"><span>✓ Servicio</span><b>Día y hora</b><span>Tus datos</span><span>Confirmar</span></div></div>
+  <div class="cuerpo">
+    <div class="panel">
+      <div style="display:flex;justify-content:space-between;align-items:center"><div><h2 class="h2">¿Qué día te queda mejor?</h2><p class="sub">Solo te mostramos las horas donde caben los 30 min del estudio.</p></div>
+        <span class="chip">‹ Diciembre 2026 ›</span></div>
+      <div class="semana">
+        <div class="dia x"><small>lun</small><b>14</b><em>—</em></div><div class="dia"><small>mar</small><b>15</b><em>6 horas</em></div>
+        <div class="dia s"><small>mié</small><b>16</b><em>9 horas</em></div><div class="dia"><small>jue</small><b>17</b><em>3 horas</em></div>
+        <div class="dia"><small>vie</small><b>18</b><em>11 horas</em></div><div class="dia"><small>sáb</small><b>19</b><em>4 horas</em></div><div class="dia x"><small>dom</small><b>20</b><em>cerrado</em></div></div>
+      <p class="t grupo">Mañana</p>
+      <div class="horas"><span class="hora">8:00</span><span class="hora">8:30</span><span class="hora s">9:30</span><span class="hora">10:00</span><span class="hora">11:30</span></div>
+      <p class="t grupo">Tarde</p>
+      <div class="horas"><span class="hora">2:00</span><span class="hora">2:30</span><span class="hora">3:30</span><span class="hora">4:00</span></div>
+      <div class="prox">⚡ El primer hueco libre es hoy a las 3:30 p. m. — Elegirlo</div>
+    </div>
+    <aside class="panel res"><p class="t">Tu cita</p>
+      <div class="item"><span class="ic">◎</span><div><small>Estudio</small><b>Doppler Carotídeo</b><small>30 min · RD$ 4,000</small></div></div>
+      <div class="item"><span class="ic">▦</span><div><small>Día y hora</small><b>Miércoles 16 dic · 9:30 a. m.</b><small>Termina 10:00 a. m.</small></div></div>
+      <div class="nota">Preparación: no requiere ayuno. Trae tu indicación médica y estudios previos.</div>
+      <button class="btn">Continuar →</button><button class="btn l">← Cambiar estudio</button></aside>
+  </div>
+  <p class="pie">Reservas con tecnología de Ecognia · Tus datos se tratan según la Ley 172-13</p>
+</div>
+
+<div class="fila" style="margin-top:30px">
+ <div><p class="lbl">Celular · paso 1: buscar y elegir</p><div class="tel"><div class="pan">
+  <div class="cab"><span class="logo">E</span><div><b style="font-size:13px">Eco &amp; Medical Care</b><small>Reserva tu cita</small></div></div>
+  <div class="prog"><span class="t">Paso 1 de 4</span><div class="barra"><i class="a"></i><i></i><i></i><i></i></div></div>
+  <div class="cont"><h2 class="h2" style="font-size:19px">¿Qué estudio necesitas?</h2>
+   <div class="busca">⌕ Busca: doppler, certificado…</div>
+   <div class="cats"><span class="chip s">Todos</span><span class="chip">Doppler</span><span class="chip">Sonografía</span><span class="chip">Certificados</span></div>
+   <p class="t grupo" style="margin-top:12px">Más pedidos</p>
+   <div class="serv s"><span class="ic">◎</span><div class="tx"><b>Doppler Carotídeo</b><small>30 min · sin ayuno</small></div><span class="precio">RD$ 4,000</span></div>
+   <div class="serv"><span class="ic">◐</span><div class="tx"><b>Sonografía abdominal</b><small>30 min · ayuno 6 h</small></div><span class="precio">RD$ 2,500</span></div>
+   <div class="serv"><span class="ic">✎</span><div class="tx"><b>Certificado médico laboral</b><small>15 min</small></div><span class="precio">RD$ 2,000</span></div>
+  </div>
+  <div class="fijo"><div class="resumenmini"><span>Doppler Carotídeo</span><b style="color:var(--txt)">RD$ 4,000</b></div><button class="btn">Elegir día y hora →</button></div>
+ </div></div></div>
+
+ <div><p class="lbl">Celular · paso 2: semana deslizable</p><div class="tel"><div class="pan">
+  <div class="cab"><span class="chip" style="padding:6px 9px">←</span><div><b style="font-size:13px">Día y hora</b><small>Doppler Carotídeo · 30 min</small></div></div>
+  <div class="prog"><span class="t">Paso 2 de 4</span><div class="barra"><i class="h"></i><i class="a"></i><i></i><i></i></div></div>
+  <div class="cont"><div class="semana" style="grid-template-columns:repeat(5,1fr);margin-top:6px">
+    <div class="dia"><small>mar</small><b>15</b><em>6</em></div><div class="dia s"><small>mié</small><b>16</b><em>9</em></div><div class="dia"><small>jue</small><b>17</b><em>3</em></div><div class="dia"><small>vie</small><b>18</b><em>11</em></div><div class="dia"><small>sáb</small><b>19</b><em>4</em></div></div>
+   <p class="t grupo">Mañana</p><div class="horas" style="grid-template-columns:repeat(3,1fr)"><span class="hora">8:00</span><span class="hora">8:30</span><span class="hora s">9:30</span><span class="hora">10:00</span><span class="hora">11:30</span></div>
+   <p class="t grupo">Tarde</p><div class="horas" style="grid-template-columns:repeat(3,1fr)"><span class="hora">2:00</span><span class="hora">2:30</span><span class="hora">3:30</span></div>
+  </div>
+  <div class="fijo"><div class="resumenmini"><span>Mié 16 dic · 9:30 a. m.</span><b style="color:var(--txt)">30 min</b></div><button class="btn">Continuar →</button></div>
+ </div></div></div>
+
+ <div><p class="lbl">Celular · cita confirmada</p><div class="tel"><div class="pan"><div class="cont" style="text-align:center">
+   <div class="check">✓</div><h2 class="h2">¡Cita reservada!</h2><p class="sub">Te enviamos la confirmación por correo y WhatsApp.</p>
+   <div class="boleto" style="text-align:left"><div style="display:flex;gap:10px"><span class="ic">◎</span><div><b>Doppler Carotídeo</b><small style="display:block;color:var(--tenue);font-size:12px">Reserva N.º 1042</small></div></div>
+    <div class="dd"><div><small>DÍA</small><b>Mié 16</b><small>diciembre</small></div><div><small>HORA</small><b>9:30</b><small>a. m.</small></div></div></div>
+   <button class="btn">＋ Agregar a mi calendario</button><button class="btn l">Cómo llegar</button><button class="btn l">Cambiar o cancelar</button>
+ </div></div></div></div>
+</div>
+</body></html>

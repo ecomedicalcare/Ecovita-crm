@@ -1,7 +1,11 @@
 import { Fragment, useMemo, useState } from 'react';
 import { DENOMINACIONES, contarEfectivo, diferenciaCaja, type EstadoCaja } from '@ecovita/shared';
-import { Boton, Modal, toast } from '@/kit';
+import { Boton, Campo, CampoArea, CampoNumero, Modal, toast } from '@/kit';
+import { Aviso } from '@/components/ecognia/Bloques';
+import { Input } from '@/components/ui/input';
+import { cn } from '@/lib/utils';
 import * as api from '../api';
+import { PARES, SUB } from '../clases';
 
 /**
  * Cerrar el turno: contar el efectivo billete por billete (o escribir el total) y compararlo en vivo con lo esperado
@@ -29,31 +33,31 @@ export function ModalCierre({ c, ajustes, onCerrar, ajeno = false }: { c: Turno;
     <Modal abierto onCerrar={() => onCerrar(false)} titulo={`${ajeno ? 'Contar y cerrar' : 'Cerrar caja'} ${c.numero}`} subtitulo="Cuenta el efectivo que hay en la caja" icono="lock" tamano="lg"
       onSubmit={(e) => { e.preventDefault(); void enviar(); }}
       pie={<><Boton variante="ghost" onClick={() => onCerrar(false)}>Cancelar</Boton><Boton variante="primary" icono="lock" ocupado={oc} disabled={oc || falta} onClick={() => void enviar()}>Cerrar el turno</Boton></>}>
-      <div className="cj-cierre">
-        {ajustes.conteo ? <div className="cj-billetes">{DENOMINACIONES.map((d) => (
-          <label key={d} className="cj-billete"><span>{d >= 50 ? 'Billete' : 'Moneda'} <b>{d.toLocaleString('es-DO')}</b></span>
-            <input className="ck-input" type="number" min={0} step={1} inputMode="numeric" value={conteo[d] ?? ''} placeholder="0" aria-label={`Cantidad de ${d}`}
-              onChange={(e) => setConteo((x) => ({ ...x, [d]: e.target.value }))} /><em>{api.dinero(d * (Number(conteo[d]) || 0))}</em></label>))}</div>
-          : <label className="ck-field"><span className="ck-lbl">Efectivo contado</span><input className="ck-input" type="number" min={0} step="0.01" autoFocus value={total} onChange={(e) => setTotal(e.target.value)} /></label>}
-        <dl className="cj-cuadre">
+      <div className="grid grid-cols-1 items-start gap-x-6 gap-y-4 md:grid-cols-vt-cierre">
+        {ajustes.conteo ? <div className="grid grid-cols-1 gap-x-4 gap-y-2 xs:grid-cols-2">{DENOMINACIONES.map((d) => (
+          <label key={d} className="grid grid-cols-vt-billete items-center gap-x-2 text-sm"><span>{d >= 50 ? 'Billete' : 'Moneda'} <b>{d.toLocaleString('es-DO')}</b>
+            <small className="block text-xs text-muted-foreground tabular-nums">{api.dinero(d * (Number(conteo[d]) || 0))}</small></span>
+            <Input type="number" min={0} step={1} inputMode="numeric" value={conteo[d] ?? ''} placeholder="0" aria-label={`Cantidad de ${d}`} className="text-right tabular-nums"
+              onChange={(e) => setConteo((x) => ({ ...x, [d]: e.target.value }))} /></label>))}</div>
+          : <CampoNumero etiqueta="Efectivo contado" unidad="RD$" decimales min={0} autoFocus valor={total} onCambiar={setTotal} />}
+        <dl className={cn(PARES, 'rounded-2xl bg-primary/5 p-4')}>
           <dt>Fondo inicial</dt><dd>{api.dinero(c.fondo)}</dd>
           {!ciego && <><dt>Efectivo cobrado</dt><dd>{api.dinero(c.vivo?.efectivo ?? 0)}</dd>
           {!!c.vivo?.salidas && <><dt>Gastos y depósitos de la caja</dt><dd>−{api.dinero(c.vivo.salidas)}</dd></>}
           {!!c.vivo?.entradas && <><dt>Reposiciones de la caja</dt><dd>+{api.dinero(c.vivo.entradas)}</dd></>}
           {Object.entries(c.vivo?.extranjero ?? {}).filter(([, m]) => m).map(([mon, m]) => <Fragment key={mon}><dt>Efectivo en {mon} (cuéntalo aparte)</dt><dd>{mon} {m.toLocaleString('es-DO', { minimumFractionDigits: 2 })}</dd></Fragment>)}
-          <dt><b>Esperado en caja</b></dt><dd><b>{api.dinero(c.esperado!)}</b></dd></>}
-          <dt><b>Contado</b></dt><dd><b>{api.dinero(contado)}</b></dd>
-          {!ciego && <><dt>Diferencia</dt><dd className={dif === 0 ? 'cj-ok' : fuera ? 'vt-mal' : 'cj-ojo'}>{dif === 0 ? 'Cuadra exacto' : `${dif > 0 ? 'Sobran' : 'Faltan'} ${api.dinero(Math.abs(dif))}`}</dd></>}
+          <dt><b className="text-foreground">Esperado en caja</b></dt><dd><b>{api.dinero(c.esperado!)}</b></dd></>}
+          <dt><b className="text-foreground">Contado</b></dt><dd><b>{api.dinero(contado)}</b></dd>
+          {!ciego && <><dt>Diferencia</dt><dd className={cn('font-bold', dif === 0 ? 'text-ok-texto' : fuera ? 'text-destructive-texto' : 'text-aviso-texto')}>{dif === 0 ? 'Cuadra exacto' : `${dif > 0 ? 'Sobran' : 'Faltan'} ${api.dinero(Math.abs(dif))}`}</dd></>}
         </dl>
-        {reconteo && <p className="ck-hint cj-ojo" role="status">El primer conteo no cuadró: vuelve a contar billete por billete. Si sigue sin cuadrar, explica en las notas.</p>}
-        {ciego && <p className="ck-hint">Conteo sin ver lo esperado: la diferencia sale al cerrar. Si pasa de lo tolerado ({api.dinero(ajustes.tolerada)}), explica en las notas y queda por aprobar.</p>}
-        <label className="ck-field cj-notas"><span className="ck-lbl">Notas del cierre{fuera ? ' (obligatorias: la diferencia pasa de lo tolerado)' : ''}</span>
-          <textarea className="ck-textarea" rows={2} maxLength={500} value={notas} onChange={(e) => setNotas(e.target.value)} placeholder="Observaciones del turno" /></label>
+        {reconteo && <Aviso tono="aviso" className="md:col-span-2">El primer conteo no cuadró: vuelve a contar billete por billete. Si sigue sin cuadrar, explica en las notas.</Aviso>}
+        {ciego && <p className={cn(SUB, 'm-0 md:col-span-2')}>Conteo sin ver lo esperado: la diferencia sale al cerrar. Si pasa de lo tolerado ({api.dinero(ajustes.tolerada)}), explica en las notas y queda por aprobar.</p>}
+        <CampoArea className="md:col-span-2" etiqueta={`Notas del cierre${fuera ? ' (obligatorias: la diferencia pasa de lo tolerado)' : ''}`} obligatorio={fuera} rows={2} maxLength={500} value={notas}
+          onChange={(e) => setNotas(e.target.value)} placeholder="Observaciones del turno" error={falta && notas ? 'Escribe al menos 5 letras para explicar la diferencia.' : undefined} />
         {/* ag-2b §4.1 (Carlos): quien recibe el dinero lo confirma con su usuario y contraseña; queda en el cierre y en el impreso */}
-        <fieldset className="cj-recibe"><legend className="ck-lbl">Recibe el dinero (opcional)</legend>
-          <input className="ck-input" autoComplete="off" maxLength={80} value={rUser} placeholder="Usuario de quien recibe" aria-label="Usuario de quien recibe" onChange={(e) => setRUser(e.target.value)} />
-          <input className="ck-input" type="password" autoComplete="off" maxLength={120} value={rClave} placeholder="Su contraseña" aria-label="Contraseña de quien recibe" onChange={(e) => setRClave(e.target.value)} />
-          <small className="ck-hint">No puede ser el mismo cajero.</small></fieldset>
+        <fieldset className="m-0 grid min-w-0 grid-cols-1 gap-4 border-0 p-0 sm:grid-cols-2 md:col-span-2"><legend className="mb-2 p-0 text-sm font-semibold">Recibe el dinero (opcional)</legend>
+          <Campo etiqueta="Usuario de quien recibe" autoComplete="off" maxLength={80} value={rUser} onChange={(e) => setRUser(e.target.value)} ayuda="No puede ser el mismo cajero." />
+          <Campo etiqueta="Su contraseña" type="password" autoComplete="off" maxLength={120} value={rClave} onChange={(e) => setRClave(e.target.value)} /></fieldset>
       </div>
     </Modal>
   );

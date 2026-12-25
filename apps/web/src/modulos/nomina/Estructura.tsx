@@ -1,5 +1,5 @@
 import { useState, type ReactNode } from 'react';
-import { Boton, BotonIcono, Celda, Filas, Icono, Vacio, confirmar, money, nf, toast } from '@/kit';
+import { Apilado, Boton, BotonIcono, Celda, CeldaAcciones, confirmar, Icono, money, nf, Tabla, toast, Vacio, BarraHerramientas, CeldaTitulo, Lista, Fila, Codigo } from '@/kit';
 import { useConsulta } from '@/lib/consulta';
 import { CLAVE_ESTRUCTURA, eliminarEstructura, estructura } from './api';
 import { TITULO } from './clases';
@@ -11,11 +11,11 @@ import { ModalEstructura, type Pedido, type TipoEstructura } from './ModalEstruc
  */
 function Bloque({ titulo, icono, tipo, editar, nuevo, children }: { titulo: string; icono: string; tipo: TipoEstructura; editar: boolean; nuevo: (t: TipoEstructura) => void; children: ReactNode }) {
   return (
-    <section className="ck-card ck-lista" aria-label={titulo}>
-      <div className="ck-lista__tools"><h2 className={TITULO}><Icono n={icono} /> {titulo}</h2>
-        {editar && <Boton tamano="sm" icono="plus" className="ml-auto" onClick={() => nuevo(tipo)}>Agregar</Boton>}</div>
+    <Lista etiqueta={titulo}>
+      <BarraHerramientas><h2 className={TITULO}><Icono n={icono} /> {titulo}</h2>
+        {editar && <Boton tamano="sm" icono="plus" className="ml-auto" onClick={() => nuevo(tipo)}>Agregar</Boton>}</BarraHerramientas>
       {children}
-    </section>
+    </Lista>
   );
 }
 
@@ -25,46 +25,46 @@ export function Estructura({ editar }: { editar: boolean }) {
   if (error && !d) return <Vacio error icono="wifi-off" titulo="No se pudo cargar la estructura" detalle={String(error)} />;
   if (!d) return <div className="eco-esqueleto" aria-busy="true"><i /><i /><i /></div>;
   const quitar = async (tipo: TipoEstructura, id: number, nombre: string) => {
-    if (!(await confirmar({ title: `¿Eliminar «${nombre}»?`, icon: 'warning', confirmButtonText: 'Eliminar' })).isConfirmed) return;
+    if (!(await confirmar({ title: `¿Eliminar «${nombre}»?`, icon: 'warning', confirmButtonText: `Eliminar ${({ departamento: 'departamento', cargo: 'cargo', centro: 'centro de costo' } as Record<string, string>)[tipo] ?? ''}`.trim() })).isConfirmed) return;
     try { toast('ok', (await eliminarEstructura(tipo, id)).mensaje); } catch (e) { toast('error', (e as Error).message); }
   };
   const A = editar ? ' 5.5rem' : '';
   const acciones = (tipo: TipoEstructura, id: number, nombre: string) => (editar ? (
-    <div className="ck-fila__acts" role="cell">
+    <CeldaAcciones>
       <BotonIcono icono="pencil" etiqueta={`Editar ${nombre}`} onClick={() => setP({ tipo, id })} />
-      <BotonIcono icono="trash-2" etiqueta={`Eliminar ${nombre}`} onClick={() => void quitar(tipo, id, nombre)} /></div>) : null);
+      <BotonIcono icono="trash-2" etiqueta={`Eliminar ${nombre}`} onClick={() => void quitar(tipo, id, nombre)} /></CeldaAcciones>) : null);
   const nuevo = (tipo: TipoEstructura) => setP({ tipo });
   const vacio = (t: string) => <Vacio icono="folder-plus" titulo={`Sin ${t} todavía`} />;
   const depNombre = (id: number | null) => d.departamentos.find((x) => x.id === id)?.nombre ?? 'Sin departamento';
   return (
-    <section className="ck-apilado">
+    <Apilado>
       <Bloque titulo="Departamentos" icono="folder-tree" tipo="departamento" editar={editar} nuevo={nuevo}>
-        {d.departamentos.length ? <Filas etiqueta="Departamentos" cols={`minmax(12rem, 2fr) minmax(7rem, 1fr)${A}`} cabeceras={['Departamento', 'Empleados']} acciones={editar}>
-          {d.departamentos.map((x) => <div key={x.id} role="row" className="ck-fila">
-            <div className="ck-fila__main ck-fila__t" role="cell"><b>{x.nombre}</b></div>
-            <Celda etiqueta="Empleados"><span className="tabular-nums">{nf(x.empleados)}</span></Celda>{acciones('departamento', x.id, x.nombre)}</div>)}
-        </Filas> : vacio('departamentos')}
+        {d.departamentos.length ? <Tabla etiqueta="Departamentos" cols={`minmax(12rem, 2fr) minmax(7rem, 1fr)${A}`} cabeceras={['Departamento', { texto: 'Empleados', num: true }]} acciones={editar}>
+          {d.departamentos.map((x) => <Fila key={x.id}>
+            <CeldaTitulo><b>{x.nombre}</b></CeldaTitulo>
+            <Celda etiqueta="Empleados" num><span className="tabular-nums">{nf(x.empleados)}</span></Celda>{acciones('departamento', x.id, x.nombre)}</Fila>)}
+        </Tabla> : vacio('departamentos')}
       </Bloque>
-      <Bloque titulo="Cargos y escala salarial" icono="briefcase-business" tipo="cargo" editar={editar} nuevo={nuevo}>
-        {d.cargos.length ? <Filas etiqueta="Cargos" cols={`minmax(12rem, 1.6fr) minmax(10rem, 1.2fr) minmax(12rem, 1.6fr) minmax(7rem, .7fr)${A}`}
+      <Bloque titulo="Cargos y escala salarial" icono="briefcase" tipo="cargo" editar={editar} nuevo={nuevo}>
+        {d.cargos.length ? <Tabla etiqueta="Cargos" cols={`minmax(12rem, 1.6fr) minmax(10rem, 1.2fr) minmax(12rem, 1.6fr) minmax(7rem, .7fr)${A}`}
           cabeceras={['Cargo', 'Departamento', 'Escala', 'Empleados']} acciones={editar}>
-          {d.cargos.map((x) => <div key={x.id} role="row" className="ck-fila">
-            <div className="ck-fila__main ck-fila__t" role="cell"><b>{x.nombre}</b></div>
+          {d.cargos.map((x) => <Fila key={x.id}>
+            <CeldaTitulo><b>{x.nombre}</b></CeldaTitulo>
             <Celda etiqueta="Departamento">{depNombre(x.departamento_id)}</Celda>
             <Celda etiqueta="Escala">{x.niveles.length ? <span className="tabular-nums">{x.niveles.length} {x.niveles.length === 1 ? 'nivel' : 'niveles'}:{' '}
               {money(Math.min(...x.niveles.map((n) => n.minimo)))} a {money(Math.max(...x.niveles.map((n) => n.maximo)))}</span> : 'Sin escala'}</Celda>
-            <Celda etiqueta="Empleados"><span className="tabular-nums">{nf(x.empleados)}</span></Celda>{acciones('cargo', x.id, x.nombre)}</div>)}
-        </Filas> : vacio('cargos')}
+            <Celda etiqueta="Empleados" num><span className="tabular-nums">{nf(x.empleados)}</span></Celda>{acciones('cargo', x.id, x.nombre)}</Fila>)}
+        </Tabla> : vacio('cargos')}
       </Bloque>
       <Bloque titulo="Centros de costo" icono="target" tipo="centro" editar={editar} nuevo={nuevo}>
-        {d.centros.length ? <Filas etiqueta="Centros de costo" cols={`minmax(6rem, .7fr) minmax(12rem, 2fr) minmax(7rem, 1fr)${A}`} cabeceras={['Código', 'Centro de costo', 'Empleados']} acciones={editar}>
-          {d.centros.map((x) => <div key={x.id} role="row" className="ck-fila">
-            <div className="ck-fila__main ck-fila__t" role="cell"><b className="ck-code">{x.codigo}</b></div>
+        {d.centros.length ? <Tabla etiqueta="Centros de costo" cols={`minmax(6rem, .7fr) minmax(12rem, 2fr) minmax(7rem, 1fr)${A}`} cabeceras={['Código', 'Centro de costo', 'Empleados']} acciones={editar}>
+          {d.centros.map((x) => <Fila key={x.id}>
+            <CeldaTitulo><b><Codigo>{x.codigo}</Codigo></b></CeldaTitulo>
             <Celda etiqueta="Centro de costo">{x.nombre}</Celda>
-            <Celda etiqueta="Empleados"><span className="tabular-nums">{nf(x.empleados)}</span></Celda>{acciones('centro', x.id, x.nombre)}</div>)}
-        </Filas> : vacio('centros de costo')}
+            <Celda etiqueta="Empleados" num><span className="tabular-nums">{nf(x.empleados)}</span></Celda>{acciones('centro', x.id, x.nombre)}</Fila>)}
+        </Tabla> : vacio('centros de costo')}
       </Bloque>
       <ModalEstructura p={p} est={d} onCerrar={() => setP(null)} />
-    </section>
+    </Apilado>
   );
 }

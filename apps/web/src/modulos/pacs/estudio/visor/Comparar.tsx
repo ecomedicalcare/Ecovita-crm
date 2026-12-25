@@ -1,5 +1,7 @@
 import { useEffect, useState } from 'react';
-import { BotonIcono, Modal, Boton, fecha, toast } from '@/kit';
+import { Boton, Icono, Modal, Seleccion, fecha, toast } from '@/kit';
+import { Skeleton } from '@/components/ui/skeleton';
+import { HERRAMIENTA } from '../../comun/clases';
 import * as api from '../../api';
 import { useImagen } from './imagenes';
 
@@ -17,10 +19,10 @@ export function ElegirComparar({ estudioId, abierto, onCerrar, onElegir }: { est
   return (
     <Modal abierto={abierto} onCerrar={onCerrar} titulo="Comparar con otro estudio" icono="columns-2" subtitulo="Estudios del mismo paciente (la misma modalidad primero)"
       pie={<><Boton variante="ghost" onClick={onCerrar}>Cancelar</Boton><Boton variante="primary" icono="columns-2" disabled={!sel} onClick={elegir}>Comparar</Boton></>}>
-      {!lista ? <div className="eco-esqueleto" aria-busy="true"><i /><i /></div>
-        : !lista.length ? <p className="ck-muted">Este paciente no tiene otros estudios registrados.</p>
-        : <label className="ck-field"><span className="ck-label">Estudio</span><select className="ck-select" value={sel} onChange={(e) => setSel(Number(e.target.value))}>
-          {lista.map((x) => <option key={x.id} value={x.id}>{x.numero} · {x.modalidad} · {x.tipo} ({fecha(x.fecha)}) · {x.archivos} img.</option>)}</select></label>}
+      {!lista ? <Skeleton className="h-16" aria-busy="true" />
+        : !lista.length ? <p className="m-0 text-sm text-muted-foreground">Este paciente no tiene otros estudios registrados.</p>
+        : <Seleccion etiqueta="Estudio" valor={sel ? String(sel) : undefined} onCambiar={(v) => setSel(Number(v))}
+          opciones={lista.map((x) => ({ valor: String(x.id), etiqueta: `${x.numero} · ${x.modalidad} · ${x.tipo} (${fecha(x.fecha)}) · ${x.archivos} img.` }))} />}
     </Modal>
   );
 }
@@ -36,10 +38,13 @@ export async function cargarComparado(id: number): Promise<Comparado | null> {
 export function PanelComparar({ c, cerrar }: { c: Comparado; cerrar: () => void }) {
   const u = useImagen(c.archivo);
   return (
-    <div className="px-stage px-stage--cmp">
-      <div className="px-cmp__head"><span>{c.titulo}</span><BotonIcono icono="x" etiqueta="Cerrar comparación" className="px-tool" onClick={cerrar} /></div>
-      {u && u !== 'error' ? <img className="px-cmp__img" src={u} alt="Estudio anterior" draggable={false} />
-        : <div className="px-stage__doc"><b>{u === 'error' ? 'La imagen sigue en el CRM' : 'Cargando…'}</b></div>}
+    <div className="visor-escena relative flex flex-col overflow-hidden bg-visor-escena">
+      <div className="z-10 flex items-center justify-between gap-2 bg-visor-velo px-4 py-2 text-xs font-bold">
+        <span className="min-w-0 truncate">{c.titulo}</span>
+        <button type="button" className={HERRAMIENTA} aria-label="Cerrar comparación" title="Cerrar comparación" onClick={cerrar}><Icono n="x" /></button>
+      </div>
+      {u && u !== 'error' ? <img className="min-h-0 w-full flex-1 object-contain" src={u} alt="Estudio anterior" draggable={false} />
+        : <div className="grid flex-1 place-content-center text-visor-tenue"><b>{u === 'error' ? 'No se pudo cargar la imagen' : 'Cargando…'}</b></div>}
     </div>
   );
 }

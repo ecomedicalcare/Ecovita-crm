@@ -7,10 +7,9 @@
       pasa a tarjetas. La paginación va dentro de la tarjeta, igual en todos los módulos. */
 .ck-apilado { display: flex; flex-direction: column; gap: 1rem; }
 .ck-apilado > * { margin-block: 0; }
-.ck-apilado > .ck-header { margin-bottom: .4rem; }
 
-.ck-lista { padding: .8rem; display: flex; flex-direction: column; gap: .7rem; }
-.ck-lista__tools { display: flex; flex-wrap: wrap; align-items: center; gap: .6rem; min-height: 2.2rem; padding-inline: .2rem; }
+.ck-lista { padding: 1rem; display: flex; flex-direction: column; gap: .5rem; }
+.ck-lista__tools { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem; /* 8 px dentro del grupo (ESP-3) */ min-height: 2.2rem; padding-inline: .2rem; }
 .ck-lista__der { margin-left: auto; display: flex; flex-wrap: wrap; align-items: center; gap: .5rem; }
 .ck-lista .ck-pager { border: 0; border-radius: 16px; background: var(--ck-soft); }
 
@@ -30,7 +29,7 @@
   --cab-bg: color-mix(in srgb, var(--ck-acc) 9%, var(--ck-soft)); --cab-bd: color-mix(in srgb, var(--ck-acc) 22%, var(--ck-line));
   --cab-tx: color-mix(in srgb, var(--ck-acc) 45%, var(--ck-text));
   background: var(--cab-bg); border: 1px solid var(--cab-bd); color: var(--cab-tx); box-shadow: var(--ck-hi);
-  font-size: .66rem; text-transform: uppercase; letter-spacing: .07em; font-weight: 800; padding-block: .62rem; animation: none;
+  font-size: var(--text-etiqueta); line-height: var(--text-etiqueta--line-height); font-weight: 600; padding-block: .62rem; /* tamaño de etiqueta, sin mayúsculas (Carlos, 11-dic) */ animation: none;
 }
 [data-theme="dark"] .ck-fila.is-cab, [data-theme="dark"] .ck-cab-tabla, [data-theme="dark"] .dm-fila.is-cab, [data-theme="dark"] .vd-fila.is-cab {
   --cab-bg: var(--ck-soft); --cab-bd: var(--ck-line); --cab-tx: color-mix(in srgb, var(--ck-acc) 25%, var(--ck-muted));
@@ -40,7 +39,7 @@
 .ck-fila > * { min-width: 0; }
 .ck-fila__chk { display: grid; place-items: center; }
 .ck-fila__chk input { width: 1rem; height: 1rem; accent-color: var(--ck-acc); cursor: pointer; }
-.ck-fila__acts { display: flex; justify-content: flex-end; align-items: center; gap: .3rem; }
+.ck-fila__acts { display: flex; justify-content: flex-end; align-items: center; gap: .5rem; }
 .ck-fila.is-cab .ck-fila__acts { padding-right: .2rem; }
 .ck-fila__cab-tarj { display: none; }
 .ck-fila__t { display: flex; flex-direction: column; min-width: 0; font-size: .82rem; color: var(--ck-text); }
@@ -57,13 +56,15 @@
   .ck-fila.is-cab { display: flex; gap: .55rem; padding-inline: .7rem; grid-column: 1 / -1; }
   .ck-fila.is-cab > :not(.ck-fila__chk):not(.ck-fila__cab-tarj) { display: none; }
   .ck-fila.is-cab .ck-fila__cab-tarj { display: inline; text-transform: none; letter-spacing: 0; font-size: .78rem; }
-  .ck-fila:not(.is-cab) { grid-template-columns: 1.6rem minmax(0, 1fr) auto; gap: .45rem .55rem; align-items: start; padding: .7rem .7rem .7rem .85rem; border-color: var(--ck-line); }
+  .ck-fila:not(.is-cab) { grid-template-columns: 1.6rem minmax(0, 1fr) auto; gap: .45rem .55rem; align-items: start; padding: 1rem; border-color: var(--ck-line); }
   .ck-fila:not(.is-cab) > :not(.ck-fila__chk):not(.ck-fila__acts):not(.ck-fila__main) { grid-column: 2 / -1; }
   .ck-fila:not(.is-cab) > .ck-fila__main { grid-column: 2 / -1; grid-row: 1; }
   .ck-fila:not(.is-cab) > .ck-fila__acts { grid-column: 2 / -1; padding-top: .55rem; margin-top: .15rem; border-top: 1px dashed var(--ck-line); }
   .ck-fila:not(.is-cab) > .ck-fila__chk { grid-row: 1; }
   .ck-fila__lbl { display: inline; margin-right: .35rem; font-size: .66rem; font-weight: 800; letter-spacing: .05em; text-transform: uppercase; color: var(--ck-muted); }
   .ck-fila .is-ocultable:empty { display: none; }
+  /* En tarjeta nada se corta con «…»: el nombre y los textos envuelven (D7 de nom-2, Carlos 13-dic-2026) */
+  .ck-fila__t b, .ck-fila__t small { white-space: normal; overflow-wrap: anywhere; }
   /* Listas sin casilla de selección: la tarjeta usa todo el ancho */
   .ck-filas.is-sinchk .ck-fila:not(.is-cab) { grid-template-columns: minmax(0, 1fr) auto; }
   .ck-filas.is-sinchk .ck-fila:not(.is-cab) > *, .ck-filas.is-sinchk .ck-fila:not(.is-cab) > .ck-fila__acts { grid-column: 1 / -1; }

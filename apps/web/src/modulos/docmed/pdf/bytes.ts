@@ -1,6 +1,4 @@
 import type { PdfDoc } from '@ecovita/shared';
-import { PAPEL } from './cuerpo';
-import { documentoHtml } from './hoja';
 
 /**
  * El PDF como archivo (para adjuntarlo al correo y para el ZIP), dibujado con el MISMO HTML de la hoja: cada hoja se
@@ -32,13 +30,14 @@ export const esperarImagenes = (doc: Document) => Promise.all([...doc.images].ma
 
 /** Bytes del PDF de uno o varios documentos (una página por hoja, como el impreso). */
 export async function pdfBytes(docs: PdfDoc[]): Promise<Uint8Array> {
-  const [[ancho, alto]] = PAPEL[docs[0]!.cfg.formato];
-  return htmlABytes(documentoHtml(docs), ancho, alto);
+  // doc-3: con el diseño con el que se emitió (o la hoja de siempre)
+  const { bytesReceta } = await import('../diseno/documento');
+  return bytesReceta(docs);
 }
 
 /** Cualquier documento hecho de `.hoja` (recetas, certificados…) → PDF del tamaño dado en mm. */
 export async function htmlABytes(doc: string, ancho: number, alto: number, archivos = '/api/docmed/archivo', preparar?: (d: Document) => void,
-  calidad: { escala: number; jpeg: number } = { escala: 2, jpeg: 0.92 }): Promise<Uint8Array> {
+  calidad: { escala: number; jpeg: number } = { escala: 2, jpeg: 0.92 }, marca?: string): Promise<Uint8Array> {
   const [{ default: html2canvas }, { jsPDF }] = await Promise.all([import('html2canvas-pro'), import('jspdf')]);
   const html = (await incrustar(doc, archivos)).replace('</style>', `.bar{display:none!important} html,body{background:#fff!important}
 .hoja{margin:0!important;box-shadow:none!important;border-radius:0!important;width:${ancho}mm!important;max-width:none!important;min-height:${alto}mm!important}
@@ -55,6 +54,8 @@ img[data-sin]{visibility:hidden}</style>`);
     await d.fonts?.ready;
     preparar?.(d); // p. ej. repartir el documento en hojas (Evaluación médica)
     const pdf = new jsPDF({ unit: 'mm', format: [ancho, alto], orientation: ancho > alto ? 'landscape' : 'portrait', compress: true });
+    // pacs-m1: la marca (código del informe firmado) va en las propiedades; el servidor la revisa antes de enviar
+    if (marca) pdf.setProperties({ keywords: marca });
     const hojas = [...d.querySelectorAll<HTMLElement>('.hoja')];
     for (const [i, h] of hojas.entries()) {
       const c = await html2canvas(h, { scale: calidad.escala, backgroundColor: '#ffffff', logging: false, windowWidth: h.scrollWidth });

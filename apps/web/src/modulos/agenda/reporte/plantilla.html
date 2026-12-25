@@ -87,7 +87,7 @@ body{margin:0;font-family:-apple-system,'Segoe UI',Roboto,Inter,Arial,sans-serif
 #raChart svg{display:block;width:100%;height:auto}
 #raChart rect.bar{transition:opacity .15s}
 #raChart rect.bar:hover{opacity:.8}
-#raChart .lbl{fill:var(--ra-muted)} #raChart .grid{stroke:var(--ra-line)} #raChart .gl{fill:var(--ra-faint)}
+#raChart .lbl{fill:var(--ra-muted)} #raChart .val{fill:var(--ra-text);font-weight:700} #raChart g:focus-visible{outline:2px solid var(--ra-primary);outline-offset:2px} #raChart .grid{stroke:var(--ra-line)} #raChart .gl{fill:var(--ra-faint)}
 #raChart .is-mes rect.bar{fill:url(#raGradSel)}
 
 /* Calendario del año (intensidad por día) */
@@ -366,7 +366,7 @@ function pintarStats(r, total, estadoIngreso) {
 
 // Gráfica de barras en SVG (sin librerías). El mes filtrado se resalta.
 function pintarChart(porMes) {
-    const w = 560, h = 220, padL = 44, padB = 26, padT = 10;
+    const w = 560, h = 220, padL = 44, padB = 26, padT = 18;
     const max = Math.max(1, ...porMes);
     const barW = (w - padL - 10) / 12;
     const mesSel = document.getElementById('raFMes').value;
@@ -374,7 +374,9 @@ function pintarChart(porMes) {
     porMes.forEach((v, i) => {
         const bh = Math.max(v ? 2 : 0, (h - padB - padT) * (v / max));
         const x = padL + i * barW + 4, y = h - padB - bh;
-        bars += `<g class="${mesSel !== '' && Number(mesSel) === i ? 'is-mes' : ''}"><rect class="bar" x="${x}" y="${y}" width="${barW - 8}" height="${bh}" fill="url(#raGrad)" rx="5"><title>${MESES[i]}: ${fmtMoneda(v)}</title></rect>
+        // GRA-004 (Carlos 24-dic-2026): la cifra se lee sin pasar el mouse y cada barra se alcanza con el teclado
+        const corto = v >= 1000 ? (v / 1000).toLocaleString('es-DO', { maximumFractionDigits: 1 }) + ' k' : String(Math.round(v));
+        bars += `<g tabindex="0" role="img" aria-label="${MESES[i]}: ${fmtMoneda(v)}" class="${mesSel !== '' && Number(mesSel) === i ? 'is-mes' : ''}">${v ? `<text class="val" x="${x + (barW-8)/2}" y="${y - 4}" font-size="8" text-anchor="middle">${corto}</text>` : ''}<rect class="bar" x="${x}" y="${y}" width="${barW - 8}" height="${bh}" fill="url(#raGrad)" rx="5"><title>${MESES[i]}: ${fmtMoneda(v)}</title></rect>
                  <text class="lbl" x="${x + (barW-8)/2}" y="${h - 8}" font-size="9" text-anchor="middle">${MESES[i].slice(0,3)}</text></g>`;
     });
     const gridLines = [0,.25,.5,.75,1].map(f => {
@@ -383,9 +385,9 @@ function pintarChart(porMes) {
                 <text class="gl" x="0" y="${y+3}" font-size="8">${fmtMoneda(max*f).replace('RD$ ','').replace(/\.00$/, '')}</text>`;
     }).join('');
     document.getElementById('raChart').innerHTML =
-        `<svg viewBox="0 0 ${w} ${h}" role="img" aria-label="Ingresos por mes"><defs>
-            <linearGradient id="raGrad" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2b8ff0"/><stop offset="1" stop-color="#0d9488"/></linearGradient>
-            <linearGradient id="raGradSel" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f59e0b"/><stop offset="1" stop-color="#d97706"/></linearGradient>
+        `<svg viewBox="0 0 ${w} ${h}" role="group" aria-label="Ingresos por mes"><defs>
+            <linearGradient id="raGrad" x1="0" y1="0" x2="0" y2="1"><stop offset="0" style="stop-color:var(--ra-primary)"/><stop offset="1" style="stop-color:var(--ra-teal)"/></linearGradient>
+            <linearGradient id="raGradSel" x1="0" y1="0" x2="0" y2="1"><stop offset="0" style="stop-color:var(--st-pendiente)"/><stop offset="1" style="stop-color:var(--ra-amber)"/></linearGradient>
          </defs>${gridLines}${bars}</svg>`;
 }
 

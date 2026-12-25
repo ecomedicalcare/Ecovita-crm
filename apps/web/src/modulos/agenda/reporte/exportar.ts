@@ -22,7 +22,7 @@ export async function exportarAnual(anioActual: number) {
   let ventana: Window | null = null;
   const valido = (v: unknown) => /^\d{4}$/.test(String(v)) && Number(v) >= 2000 && Number(v) <= 2100;
   const r = await confirmar({
-    title: 'Reporte anual offline', icon: 'question', input: 'number', inputValue: anioActual,
+    title: 'Reporte anual sin conexión', icon: 'question', input: 'number', inputValue: anioActual,
     html: 'Un solo archivo .html con <b>todo el año</b>, que funciona sin internet.<br><small>Se abre en una pestaña nueva. ¿Prefieres guardarlo? Usa «Descargar».</small>',
     inputAttributes: { min: '2000', max: '2100', step: '1' }, showDenyButton: true,
     confirmButtonText: 'Abrir en el navegador', denyButtonText: 'Descargar .html', denyButtonColor: '#0d9488', cancelButtonText: 'Cancelar',

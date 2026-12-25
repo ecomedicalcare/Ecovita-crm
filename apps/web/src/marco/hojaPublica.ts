@@ -35,7 +35,10 @@ export function useHojaAcceso(titulo: string) {
     const html = document.documentElement;
     const antes = { pal: html.getAttribute('data-pal'), cur: html.getAttribute('data-current') };
     html.setAttribute('data-pal', 'ecognia');
-    // Todo conectado (Carlos, 8-dic-2026): la red neuronal Ecognia de fondo, aunque el usuario haya elegido otra
+    // Todo conectado (Carlos, 8-dic-2026): la red neuronal Ecognia de fondo, aunque el usuario haya elegido otra.
+    // res-1 (plan-documentos-acceso §3, Carlos 18-dic-2026): también en la reserva, que antes iba sin red (res-5 V2).
+    // No gasta de más: dibuja en un worker, con menos nodos en el celular, y se detiene con movimiento reducido,
+    // con la pestaña oculta o con «Sin movimiento» (corriente-neuronal.ts).
     html.setAttribute('data-current', 'on');
     aplicarColoresCorriente(undefined);
     montarCorriente('neuronal');

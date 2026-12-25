@@ -1,4 +1,4 @@
-import { APTITUD_EVAL, CAMPOS_EVAL, LARGO_EVAL, MOTIVOS_EVAL, NEGABLES_EVAL, VACUNAS_EVAL, type GuardarEval, type MotivoEval, type ValoresEval } from '@ecovita/shared';
+import { APTITUD_EVAL, CAMPOS_EVAL, LARGO_EVAL, MOTIVOS_EVAL, NEGABLES_EVAL, VACUNAS_EVAL, quitarEtiquetas, type GuardarEval, type MotivoEval, type ValoresEval } from '@ecovita/shared';
 import { s } from './comun';
 
 /**
@@ -10,7 +10,6 @@ type Fila = Record<string, unknown>;
 const OPCIONES = new Map(MOTIVOS_EVAL.flatMap(([c, , , ops]) => ops.map(([k]) => [k, c] as const)));
 const CATS = MOTIVOS_EVAL.map(([c]) => c);
 const LAB = ['lab_empresa_nombre', 'lab_puesto', 'lab_departamento', 'lab_contacto', 'lab_contacto_cargo', 'lab_correo', 'lab_telefono', 'aut_destinatario', 'aut_correo'];
-const sinEtiquetas = (t: string) => t.replace(/<[^>]*>/g, '');
 
 /** Motivo de una evaluación; las de antes (sin motivo_detalle) se leen de sus casillas. */
 export function motivoLeer(d: Fila): MotivoEval {
@@ -41,10 +40,9 @@ export function motivoLeer(d: Fila): MotivoEval {
 export function valoresGuardar(g: GuardarEval, aptSiempre: boolean): Record<string, unknown> {
   const p = (g.valores ?? {}) as ValoresEval, v: Record<string, unknown> = {};
   const str = (k: string) => s(p[k]).trim();
-  for (const c of CAMPOS_EVAL.texto) v[c] = sinEtiquetas(str(c)).slice(0, LARGO_EVAL[c] ?? 500);
+  for (const c of CAMPOS_EVAL.texto) v[c] = quitarEtiquetas(str(c)).slice(0, LARGO_EVAL[c] ?? 500);
   for (const c of CAMPOS_EVAL.bool) v[c] = p[c] === true || p[c] === 1 || p[c] === '1';
   for (const c of CAMPOS_EVAL.entero) { const x = Math.trunc(Number(p[c]) || 0); v[c] = x > 0 ? x : null; }
-  if (v.sv_spo2 != null) v.sv_spo2 = Math.min(100, Number(v.sv_spo2));
   for (const c of CAMPOS_EVAL.real) { const x = Number(String(p[c] ?? '').replace(',', '.')); v[c] = Number.isFinite(x) && x > 0 ? x : null; }
   for (const c of CAMPOS_EVAL.fecha) v[c] = /^\d{4}-\d{2}-\d{2}$/.test(str(c)) ? str(c) : null;
   for (const c of CAMPOS_EVAL.conteo) v[c] = Math.max(0, Math.trunc(Number(p[c]) || 0));
@@ -76,8 +74,8 @@ export function valoresGuardar(g: GuardarEval, aptSiempre: boolean): Record<stri
   let cats = CATS.filter((c) => (m.cat ?? []).includes(c));
   const ops = (m.op ?? []).filter((k) => typeof k === 'string' && cats.includes(OPCIONES.get(k) ?? ''));
   const txt: Record<string, string> = {};
-  for (const [c, x] of Object.entries(m.txt ?? {})) { const t = sinEtiquetas(s(x)).trim().slice(0, 300); if (t && cats.includes(c) && c !== 'otro') txt[c] = t; }
-  v.motivo_otro = cats.includes('otro') ? sinEtiquetas(s(m.txt?.otro)).trim().slice(0, 120) : '';
+  for (const [c, x] of Object.entries(m.txt ?? {})) { const t = quitarEtiquetas(s(x)).trim().slice(0, 300); if (t && cats.includes(c) && c !== 'otro') txt[c] = t; }
+  v.motivo_otro = cats.includes('otro') ? quitarEtiquetas(s(m.txt?.otro)).trim().slice(0, 120) : '';
   if (!v.motivo_otro) cats = cats.filter((c) => c !== 'otro');
   v.motivo_detalle = JSON.stringify({ v: 1, cat: cats, op: ops, txt });
   const tiene = (c: string) => cats.includes(c), op = (k: string) => ops.includes(k);

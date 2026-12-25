@@ -1,5 +1,6 @@
 import { api } from '@/lib/api';
 import { urlArchivo } from '@/lib/archivos';
+import { filaLogo, imgLogo } from '@/lib/logoDoc';
 import type { Cierre, Papel, Recibo, Ticket } from './api';
 import { documentoCierre, type OpcCierre } from './cierre/recibo';
 export type { OpcCierre } from './cierre/recibo';
@@ -10,7 +11,7 @@ export type { OpcCierre } from './cierre/recibo';
  * desde un marco oculto (sin abrir otra ventana). No son comprobantes fiscales.
  */
 const e = (s: unknown) => String(s ?? '').replace(/[<>&"']/g, (c) => ({ '<': '&lt;', '>': '&gt;', '&': '&amp;', '"': '&quot;', "'": '&#39;' })[c]!);
-const rd = (n: number) => `RD$ ${n.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+const rd = (n: number) => `RD$ ${n.toLocaleString('es-DO', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
 const h12 = (hhmm: string) => { const [h, m] = hhmm.split(':').map(Number); return `${((h! + 11) % 12) + 1}:${String(m).padStart(2, '0')} ${h! < 12 ? 'a. m.' : 'p. m.'}`; };
 const fh = (s: string) => `${s.slice(8, 10)}/${s.slice(5, 7)}/${s.slice(0, 4)}${s.length > 10 ? ` ${h12(s.slice(11, 16))}` : ''}`;
 
@@ -18,7 +19,7 @@ const css = (ancho: number, carta = false) => `@page { size: ${carta ? 'letter' 
 *{box-sizing:border-box} html,body{margin:0;padding:0;background:#fff;color:#000}
 body{font:${carta ? '12px/1.45 system-ui,sans-serif' : '12px/1.35 "Courier New",ui-monospace,monospace'}}
 .rc{width:${carta ? 'auto' : `${ancho}mm`};padding:${carta ? '0' : `3mm ${ancho === 58 ? 2 : 4}mm 5mm`};margin:0 auto}
-.c{text-align:center}.logo{max-width:60%;max-height:18mm;display:block;margin:0 auto 2mm;filter:grayscale(1)}
+.c{text-align:center}
 .cl{font-weight:700;font-size:14px}.s{font-size:10.5px}.hr{border:0;border-top:1px dashed #000;margin:2mm 0}
 .t{font-weight:700;font-size:13px;letter-spacing:.04em}.row{display:flex;justify-content:space-between;gap:2mm}
 .row span:first-child{flex:1;min-width:0;overflow-wrap:anywhere}.row span:last-child{white-space:nowrap}
@@ -28,7 +29,7 @@ body{font:${carta ? '12px/1.45 system-ui,sans-serif' : '12px/1.35 "Courier New",
 
 function encabezado(p: Papel) {
   const logo = p.conLogo && p.logo ? urlArchivo(p.logo) : null;
-  return `<div class="c">${logo ? `<img class="logo" src="${e(logo)}" alt="">` : ''}<div class="cl">${e(p.clinica)}</div>
+  return `${filaLogo(imgLogo(logo, 'tickets', p.ancho === 58 ? 't58' : 't80'), '0 0 2mm')}<div class="c"><div class="cl">${e(p.clinica)}</div>
     ${p.rnc ? `<div class="s">RNC ${e(p.rnc)}</div>` : ''}${p.direccion ? `<div class="s">${e(p.direccion)}</div>` : ''}${p.telefono ? `<div class="s">Tel. ${e(p.telefono)}</div>` : ''}</div>`;
 }
 
@@ -42,7 +43,8 @@ const PANTALLA = `@media screen{html,body{overflow-x:hidden}.rc{width:auto;max-w
 export function imprimirHtml(titulo: string, cuerpo: string, ancho: number, carta = false) { imprimirDoc(documento(titulo, cuerpo, ancho, carta)); }
 
 /** Imprime un documento HTML completo (con su @page) desde un marco oculto; se borra solo al terminar. */
-export function imprimirDoc(html: string) {
+/** `despues` corre al cerrar el diálogo de impresión (qr-3: el ticket del portal sale detrás de la factura, no encima). */
+export function imprimirDoc(html: string, despues?: () => void) {
   const f = document.createElement('iframe');
   f.setAttribute('aria-hidden', 'true');
   f.style.cssText = 'position:fixed;right:0;bottom:0;width:0;height:0;border:0;visibility:hidden';
@@ -50,12 +52,13 @@ export function imprimirDoc(html: string) {
   const antes = document.activeElement as HTMLElement | null;
   f.onload = () => {
     const w = f.contentWindow;
-    if (!w) return;
+    if (!w) return void despues?.();
     // Espera las imágenes (logo) antes de abrir el diálogo
     const imgs = [...w.document.images].filter((i) => !i.complete);
     // Al volver del diálogo, el foco regresa a la Agenda (si no, Escape y los atajos quedan en el marco oculto)
     const listo = () => {
       w.print();
+      despues?.();
       if (document.activeElement === f) (antes?.isConnected ? antes.focus() : f.blur());
       window.setTimeout(() => f.remove(), 60_000);
     };

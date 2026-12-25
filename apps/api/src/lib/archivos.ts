@@ -10,17 +10,18 @@ import { HttpError } from './http';
  * el contenido (firma de bytes), no por el nombre ni por lo que dice el navegador.
  */
 export const MAX_BYTES = 15 * 1024 * 1024;
-export const TIPOS: Record<string, string> = { pdf: 'application/pdf', png: 'image/png', jpg: 'image/jpeg', webp: 'image/webp', gif: 'image/gif' };
+export const TIPOS: Record<string, string> = { pdf: 'application/pdf', png: 'image/png', jpg: 'image/jpeg', webp: 'image/webp', gif: 'image/gif', mp4: 'video/mp4' };
 
 export const carpetaArchivos = () => path.resolve(env().ARCHIVOS_DIR || path.join(process.cwd(), 'archivos-privados'));
 
-/** pdf | png | jpg | webp | gif según los primeros bytes; null si no es ninguno. */
+/** pdf | png | jpg | webp | gif | mp4 según los primeros bytes; null si no es ninguno. */
 export function tipoReal(b: Buffer): keyof typeof TIPOS | null {
   if (b.subarray(0, 5).toString('latin1') === '%PDF-') return 'pdf';
   if (b[0] === 0x89 && b.subarray(1, 4).toString('latin1') === 'PNG') return 'png';
   if (b[0] === 0xff && b[1] === 0xd8 && b[2] === 0xff) return 'jpg';
   if (b.subarray(0, 4).toString('latin1') === 'RIFF' && b.subarray(8, 12).toString('latin1') === 'WEBP') return 'webp';
   if (/^GIF8[79]a$/.test(b.subarray(0, 6).toString('latin1'))) return 'gif';
+  if (b.subarray(4, 8).toString('latin1') === 'ftyp') return 'mp4'; // pacs-d3b: clips del ecógrafo (solo donde se acepta mp4)
   return null;
 }
 
@@ -34,7 +35,7 @@ function absoluta(rel: string): string {
 /** Guarda en <carpeta>/<sub>/<aaaa-mm>/<uuid>.<ext> y devuelve la ruta relativa (la que va a la base). */
 export interface OpcionesGuardar { maxBytes?: number; aceptar?: (keyof typeof TIPOS)[] }
 const ACEPTAR0: (keyof typeof TIPOS)[] = ['pdf', 'png', 'jpg', 'webp'];
-const NOMBRE: Record<string, string> = { pdf: 'PDF', png: 'PNG', jpg: 'JPG', webp: 'WEBP', gif: 'GIF' };
+const NOMBRE: Record<string, string> = { pdf: 'PDF', png: 'PNG', jpg: 'JPG', webp: 'WEBP', gif: 'GIF', mp4: 'MP4' };
 export async function guardarArchivo(sub: string, b: Buffer, o: OpcionesGuardar = {}): Promise<{ ruta: string; ext: string; mime: string }> {
   const max = o.maxBytes ?? MAX_BYTES, aceptar = o.aceptar ?? ACEPTAR0;
   if (!/^[a-z0-9_-]+(\/[a-z0-9_-]+)*$/.test(sub)) throw new HttpError(400, 'Carpeta no válida.', 'archivo');

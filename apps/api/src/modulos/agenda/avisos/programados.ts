@@ -3,6 +3,7 @@ import type { Peticion } from '../../acceso/registro';
 import { cfg, cfgBool, cfgTexto, recargarConfig } from '../../acceso/config';
 import { err, exigir, log, puede, type Quien } from '../comun';
 import { correo, registrar, sms } from './canales';
+import { publicadoCita } from './conPlantilla';
 import { datosCita, porCorreo, porWhatsapp } from './disparos';
 import { fechaCorta, horaCorta, nombreClinica } from './plantillas';
 
@@ -31,7 +32,7 @@ export async function esquema(): Promise<Disparo[]> {
 
 /** Corre el esquema (lo llama la tarea programada). Apagado mientras no se encienda el interruptor. */
 export async function correrRecordatorios(): Promise<{ ok: boolean; enviados: number; errores: number; msg: string }> {
-  if (!(await cfgBool('ecognia_envios_automaticos', false))) return { ok: true, enviados: 0, errores: 0, msg: 'Envíos automáticos de Ecognia apagados (los hace el CRM hasta el corte).' };
+  if (!(await cfgBool('ecognia_envios_automaticos', false))) return { ok: true, enviados: 0, errores: 0, msg: 'Envíos automáticos de Ecognia apagados (se encienden el día del corte).' };
   if (!(await cfgBool('send_reminder', true))) return { ok: true, enviados: 0, errores: 0, msg: 'Recordatorios automáticos desactivados en Configuración.' };
   const estados = (await cfgBool('reminder_only_confirmed', false)) ? ['confirmada'] : ['pendiente', 'confirmada'];
   const copia = await cfgBool('notify_admin_reminder_email', false);
@@ -47,7 +48,9 @@ export async function correrRecordatorios(): Promise<{ ok: boolean; enviados: nu
       if (d.canal === 'email' && c.email) ok = (await porCorreo('recordatorio', c, d.etiqueta)).ok;
       else if (d.canal === 'whatsapp' && c.telefono) ok = (await porWhatsapp(c)).ok;
       else if (d.canal === 'sms' && c.telefono) {
-        const m = `${d.etiqueta ? `${d.etiqueta}: ` : 'Recordatorio: '}cita para ${c.estudio} el ${fechaCorta(c.fecha)} ${horaCorta(c.fecha)}. — ${await nombreClinica()}`;
+        // doc-5b: el SMS de la plantilla Recordatorio publicada; sin ella, el de siempre
+        const m = (await publicadoCita('recordatorio', c, { etiqueta: d.etiqueta }))?.sms
+          || `${d.etiqueta ? `${d.etiqueta}: ` : 'Recordatorio: '}cita para ${c.estudio} el ${fechaCorta(c.fecha)} ${horaCorta(c.fecha)}. — ${await nombreClinica()}`;
         const r = await sms(c.telefono, m); ok = r.ok;
         await registrar(c.id, 'recordatorio', 'sms', { telefono: c.telefono, mensaje: m, ok: r.ok, error: r.error, proveedor: r.proveedor });
       }

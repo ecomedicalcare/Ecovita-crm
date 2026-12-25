@@ -4,7 +4,6 @@ import type {
 } from '@ecovita/shared';
 import { api } from '@/lib/api';
 import { invalidar } from '@/lib/consulta';
-import { paginaCrmPendiente } from '@/lib/crm-pendiente';
 import { rutaExp, rutaHc, rutaHcPaciente } from '../historia/rutas';
 
 /** Llamadas del módulo Médicos. */
@@ -49,7 +48,14 @@ export function refrescar(id?: number) {
   if (id) invalidar(claveMedico(id));
 }
 
-/** Pantallas que siguen en el CRM actual (agenda, evaluaciones, notas, firma/sello/foto y las de Historia clínica. */
+/** Tras mandar a la papelera: todo menos la ficha borrada (pedirla otra vez daría 404 antes de salir). */
+export function refrescarSinFicha(id: number) {
+  invalidar('/api/medicos', claveMedico(id));
+  invalidar('/api/perfil');
+  invalidar('/api/usuarios');
+}
+
+/** Rutas de Ecognia que abre la ficha del médico (agenda, evaluaciones, notas e Historia clínica). */
 export const enCrm = {
   // Historia clínica ya migrada: rutas de la app
   hc: (hcId: number | null, pid?: number | null) => rutaHc(hcId, pid ?? 0),
@@ -57,12 +63,10 @@ export const enCrm = {
   consulta: (hcId: number, consulta: number) => rutaExp(hcId, { consulta }),
   continuar: (hcId: number, consulta: number) => rutaExp(hcId, { editar: consulta }),
   misHistorias: () => '/historia-clinica?vista=mios',
-  // Auditoría etapa 0 H2: Agenda y Evaluación ya están en Ecognia; solo la firma, el sello y la foto siguen en el CRM (H3)
   agenda: (cita?: number) => (cita ? `/agenda?cita=${cita}` : '/agenda'),
   evaluacion: (id: number) => `/evaluacion_medica/${id}/editar`,
-  nota: (evaluacionId: number) => `/notas-evolucion/evaluacion/${evaluacionId}`,
+  nota: (id: number) => `/notas-evolucion/${id}`,
   evaluaciones: (q = '') => `/evaluacion_medica${q}`,
-  firma: (id: number) => paginaCrmPendiente(`medicos.php?id=${id}&tab=firma`)!,
 };
 /** ag-1c: ausencias del médico (días en que no atiende). */
 export const claveAusencias = (id: number) => `/api/medicos/${id}/ausencias`;
@@ -70,3 +74,9 @@ export const ausencias = (id: number) => api<import('@ecovita/shared').AusenciaM
 export const agregarAusencia = (id: number, a: { desde: string; hasta: string; motivo: string }) =>
   api<{ success: true; mensaje: string; citas: number }>(claveAusencias(id), json('POST', a));
 export const quitarAusencia = (id: number, ausencia: number) => api<{ success: true; mensaje: string }>(`${claveAusencias(id)}?ausencia=${ausencia}`, { method: 'DELETE' });
+/** lim-5: subir (b64) o quitar ('') la foto, la firma o el sello del médico. */
+export async function imagenMedico(id: number, tipo: 'foto' | 'firma' | 'sello', b64: string) {
+  const r = await api<{ success: true; mensaje: string }>(`/api/medicos/${id}/imagen`, json('PUT', { tipo, b64 }));
+  refrescar(id);
+  return r;
+}

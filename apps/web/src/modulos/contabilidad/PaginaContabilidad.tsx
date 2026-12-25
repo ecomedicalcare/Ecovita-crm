@@ -32,9 +32,9 @@ export default function PaginaContabilidad() {
         <p className="ck-sub">El libro de la clínica: asientos automáticos de cobros, gastos, compras y bancos, y los tuyos.</p></div>
         {puede('puede_cfg_contabilidad') && <div className="ck-actions"><Link className="ck-btn ck-btn--ghost" to="/configuracion/finanzas?s=contabilidad"><Icono n="settings" /> Ajustes contables</Link></div>}
       </header>
-      <PulsoDinero celdas={pulso.datos} error={pulso.error} onReintentar={pulso.recargar} />
       <PestanasGoo etiqueta="Secciones de Contabilidad" activa={tab} onCambiar={(v) => setSp(v === 'resumen' ? {} : { tab: v }, { replace: true })}
         pestanas={TABS.map(([v, e, i]) => ({ valor: v, etiqueta: e, icono: i }))} />
+      <PulsoDinero celdas={pulso.datos} error={pulso.error} onReintentar={pulso.recargar} />
       {tab === 'resumen' ? <Resumen /> : tab === 'asientos' ? <Asientos /> : tab === 'cuentas' ? <PlanCuentas /> : tab === 'mayor' ? <Mayor /> : tab === 'periodos' ? <Periodos /> : tab === 'reportes' ? <Reportes /> : <Catalogos />}
     </div>
   );

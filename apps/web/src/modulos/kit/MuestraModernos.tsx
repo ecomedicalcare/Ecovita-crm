@@ -1,5 +1,5 @@
 import type { CSSProperties } from 'react';
-import { AreaTexto, Entrada, GrupoGlow, Icono, IconoEmoji, Ilustracion } from '@/kit';
+import { CampoArea, Campo, GrupoGlow, Icono, IconoEmoji, Ilustracion } from '@/kit';
 
 /** Muestra (kit-2): ilustraciones 3D, brillo que sigue al cursor, emoji → ícono y campos con validación en vivo. */
 const TARJETA_GLOW: CSSProperties = {
@@ -58,15 +58,15 @@ export function MuestraModernos() {
         <div className="ck-grid">
           <div className="ck-field">
             <label className="ck-label">Correo</label>
-            <Entrada type="email" name="email" placeholder="correo@ejemplo.com" />
+            <Campo type="email" name="email" placeholder="correo@ejemplo.com" />
           </div>
           <div className="ck-field">
             <label className="ck-label">Teléfono</label>
-            <Entrada type="tel" name="telefono" placeholder="809-000-0000" />
+            <Campo type="tel" name="telefono" placeholder="809-000-0000" />
           </div>
           <div className="ck-field ck-span-all">
             <label className="ck-label">Mensaje (máx. 120)</label>
-            <AreaTexto maxLength={120} />
+            <CampoArea maxLength={120} />
           </div>
         </div>
       </section>

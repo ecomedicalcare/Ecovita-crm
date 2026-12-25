@@ -22,7 +22,7 @@ export async function guardarPermisos(yo: number, uid: number, valores: Record<s
   const despues = await permisosDe(uid);
   const c = cambios(antes, despues);
   await registrarLog(yo, 'editar_permisos', 'usuarios', `Actualizó los permisos de ${u.nombre ?? uid} (${c.length} cambio(s))`, p, { antes: solo(antes, c), nuevos: solo(despues, c), referencia: uid });
-  return { success: true, mensaje: c.length ? `Permisos guardados (${c.length} cambio(s)). Si está conectado, se aplican en menos de 2 minutos en el CRM y en menos de 15 en Ecognia.` : 'No había cambios.' };
+  return { success: true, mensaje: c.length ? `Permisos guardados (${c.length} cambio(s)). Si está conectado, se aplican en menos de 15 minutos.` : 'No había cambios.' };
 }
 
 export async function guardarPlantillaRol(yo: number, rol: string, valores: Record<string, number | boolean>, aTodos: boolean, p: Peticion): Promise<RespuestaPlantilla> {

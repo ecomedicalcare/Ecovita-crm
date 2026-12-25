@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { MOMENTOS } from '@ecovita/shared';
-import { Icono, Interruptor, nf } from '@/kit';
+import { Icono, Interruptor, nf, Deslizable } from '@/kit';
 import { Fila, Tarjeta } from '../empresa/piezas';
 import { MarcoSeccion, useSeccion } from '../secciones/useSeccion';
 import { Correos } from './Correos';
@@ -43,12 +43,12 @@ export function Notificaciones() {
             <span key={c}><i style={{ width: `${(e.mes[c].n / max) * 100}%` }} /><em>{t} · {nf(e.mes[c].n)}{e.mes[c].e ? ` · ${e.mes[c].e} con error` : ''}</em></span>))}</div></div>
           <div><small>Viaje del paciente</small><b>{MOMENTOS.filter((m) => s.b<boolean>(m.k)).length} de {MOMENTOS.length}</b><span>momentos que avisan al paciente</span></div>
         </section>
-        <nav className="cfg-hor-nav" aria-label="Secciones de Notificaciones">
+        <Deslizable como="nav" className="cfg-hor-nav" aria-label="Secciones de Notificaciones">
           <a href="#cfgNtViaje"><Icono n="route" /> Viaje del paciente</a><a href="#cfgNtCanales"><Icono n="bell" /> Canales</a><a href="#cfgNtAdmin"><Icono n="user-round" /> Administrador</a>
           <a href="#cfgNtRec"><Icono n="alarm-clock" /> Recordatorios</a><a href="#cfgNtCorreos"><Icono n="mail-check" /> Estudio de correos</a>
           <a href="#cfgNtSms"><Icono n="smartphone" /> SMS</a><a href="#cfgNtWa"><Icono n="message-circle" /> WhatsApp</a><a href="#cfgNtResumen"><Icono n="clipboard-list" /> Resumen diario</a>
           <a href="#cfgNtEnvios"><Icono n="send" /> Envíos</a><a href="#cfgNtEmpresas"><Icono n="building-2" /> Empresas</a>
-        </nav>
+        </Deslizable>
         <Viaje s={s} ver={ver} />
         <Tarjeta id="cfgNtCanales" icono="bell" tinte="teal" titulo="Canales de notificación" desc="Activa cada canal y pruébalo. Configura sus credenciales antes de activarlo.">
           {CANALES.map(([k, c, ic, t]) => <Fila key={k} titulo={<><Icono n={ic} /> {t} {!e.listo[c] && <span className="ck-tag ck-tag--warn">Sin configurar</span>}</>}

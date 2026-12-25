@@ -1,19 +1,26 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { CLAVES_VITALES, EVOLUCIONES, SECCIONES_SOAP, VITALES_NORMALES, fraseControl, textosNota, type ContextoNota, type EvolNota, type SeccionSoap } from '@ecovita/shared';
-import { Boton, Icono, confirmar, toast } from '@/kit';
-import { invalidar } from '@/lib/consulta';
+import { CLAVES_VITALES, SECCIONES_SOAP, VITALES_NORMALES, edadMenor, fraseControl, revisarVitales, textosNota, vitalesAnormales, type ContextoNota, type EvolNota, type SeccionSoap } from '@ecovita/shared';
+import { Boton, Estados, Fecha, Hora, Rotulo, confirmar, fecha as fechaCorta, toast } from '@/kit';
+import { Aviso } from '@/components/ecognia/Bloques';
+import { Chip } from '@/components/ecognia/Chips';
+import { REJA3 } from '../../evaluaciones/form/clases';
+import { COLUMNA, CON_INDICE } from '../clases';
+import { EVOL } from '../util';
+import { Barra } from './Barra';
+import { BloqueNota } from './Bloque';
 import type { EditorSoapRef } from './EditorSoap';
 import * as api from './api';
 import { Medico } from './Medico';
-import { Progreso } from './Progreso';
+import { Indice, irSeccion, type Paso } from './Indice';
+import { useGuardado } from './useGuardado';
 import { Seccion } from './Seccion';
 import { Vitales, lineaVitales, type TextoVitales } from './Vitales';
 
 /**
- * Formulario SOAP (nota-evolucion.php › formulario y nota_evolucion_form.js). Nota nueva ya redactada (evolución «estable»);
+ * Formulario SOAP. Nota nueva ya redactada (evolución «estable»);
  * cambiar la evolución reescribe Análisis y Plan mientras no se hayan editado; el próximo control actualiza la frase del
- * Plan. Guardar borrador (Ctrl+S), autoguardado a los 45 s, aviso al salir y «Firmar» (Análisis, Plan y médico; F3, F4).
+ * Plan. Guardar borrador, autoguardado y aviso al salir en useGuardado, y «Firmar» (Análisis, Plan y médico; F3, F4).
  */
 const hoy = () => new Date(Date.now() - new Date().getTimezoneOffset() * 60_000).toISOString().slice(0, 10);
 const ahora = () => new Date().toTimeString().slice(0, 5);
@@ -21,88 +28,80 @@ const RE_CONTROL = /Control médico (?:el \d{2}\/\d{2}\/\d{4}|según indicación
 const cuenta = (t: string) => ({ palabras: t.trim() ? t.trim().split(/\s+/).length : 0, pendientes: (t.match(/___/g) ?? []).length });
 const sumarDias = (base: string, d: number) => { const x = new Date(`${base || hoy()}T12:00:00`); x.setDate(x.getDate() + d); return x.toISOString().slice(0, 10); };
 
-export function Formulario({ c }: { c: ContextoNota }) {
+const esc = (x: string) => x.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+
+export function Formulario({ c, firmada, creada }: { c: ContextoNota; firmada: () => void; creada: (codigo: string) => void }) {
   const nav = useNavigate(), n = c.nota, o = c.origen;
-  const [id, setId] = useState(n?.id ?? 0);
   const [fecha, setFecha] = useState(n?.fecha ?? hoy()), [hora, setHora] = useState(n?.hora ?? ahora());
   const [evol, setEvol] = useState<EvolNota>(n?.evolucion ?? 'estable'), [prox, setProx] = useState(n?.proximo_control ?? '');
   const [vit, setVit] = useState<TextoVitales>(() => Object.fromEntries(CLAVES_VITALES.map((k) => [k, n?.vitales[k] != null ? String(n.vitales[k]) : ''])));
   const [medico, setMedico] = useState(n?.medico_firma_id ?? c.medico_usuario ?? 0);
-  const [estado, setEstado] = useState<'guardado' | 'sucio' | 'guardando' | 'error'>(n ? 'guardado' : 'sucio');
-  const [hora_g, setHoraG] = useState(''), [ocupado, setOcupado] = useState<'' | 'guardar' | 'firmar'>('');
+  const [ocupado, setOcupado] = useState(false);
   const [conteos, setConteos] = useState<Record<SeccionSoap, { palabras: number; pendientes: number }>>({ subjetivo: cuenta(''), objetivo: cuenta(''), analisis: cuenta(''), plan: cuenta('') });
   const ed = { subjetivo: useRef<EditorSoapRef>(null), objetivo: useRef<EditorSoapRef>(null), analisis: useRef<EditorSoapRef>(null), plan: useRef<EditorSoapRef>(null) };
-  const editado = useRef({ analisis: !!n, plan: !!n }), listo = useRef(false);
+  const editado = useRef({ analisis: !!n, plan: !!n }), listo = useRef(false), tocarRef = useRef(() => {});
   const txt = useMemo(() => textosNota({ edad: o.paciente.edad, sexo: o.paciente.sexo, origen: o.origen === 'evaluacion' ? `la evaluación médica ${o.codigo}` : 'la consulta de Historia clínica', proximo: prox }), [o, prox]);
   const normal = (s: SeccionSoap) => (s === 'analisis' || s === 'plan' ? txt[s][evol] : txt[s]);
   const inicial = (s: SeccionSoap) => (n ? n[s] : normal(s));
-  const sucio = () => { if (listo.current) setEstado('sucio'); };
+  const sucio = () => { if (listo.current) tocarRef.current(); };
   const recontar = (s: SeccionSoap, usuario: boolean) => {
     setConteos((x) => ({ ...x, [s]: cuenta(ed[s].current?.texto() ?? '') }));
     if (usuario && (s === 'analisis' || s === 'plan')) editado.current[s] = true;
     sucio();
   };
-  useEffect(() => { listo.current = true; (Object.keys(ed) as SeccionSoap[]).forEach((s) => recontar(s, false)); setEstado(n ? 'guardado' : 'sucio'); }, []); // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => { (Object.keys(ed) as SeccionSoap[]).forEach((s) => recontar(s, false)); listo.current = true; }, []); // eslint-disable-line react-hooks/exhaustive-deps
 
   const cambiarEvol = (v: EvolNota) => {
     if (v === evol) return;
     setEvol(v);
     const t = textosNota({ edad: o.paciente.edad, sexo: o.paciente.sexo, origen: '', proximo: prox }), cambia: string[] = [], quedan: string[] = [];
     (['analisis', 'plan'] as const).forEach((s) => { if (editado.current[s]) quedan.push(s === 'analisis' ? 'Análisis' : 'Plan'); else { ed[s].current?.cargar(t[s][v]); cambia.push(s === 'analisis' ? 'Análisis' : 'Plan'); } });
-    if (cambia.length) toast('ok', `${cambia.join(' y ')} ajustado(s) a «${EVOLUCIONES[v].t}».`);
-    if (quedan.length) toast('warn', `${quedan.join(' y ')} ya tenía(n) cambios tuyos y no se tocó(aron). Usa «Texto normal» si lo quieres actualizar.`);
+    if (cambia.length) toast('ok', `${cambia.join(' y ')}: texto ajustado a «${EVOL[v][0]}».`);
+    if (quedan.length) toast('warn', `${quedan.join(' y ')}: se quedó lo que escribiste. Usa «Texto normal» para cambiarlo.`);
     sucio();
   };
-  const cambiarProx = (v: string) => { setProx(v); ed.plan.current?.reemplazar(RE_CONTROL, fraseControl(v).replace(/<[^>]+>/g, '')); sucio(); };
+  /** La frase «Control médico…» del Plan dice siempre lo del campo «Próximo control», también al copiar la nota anterior. */
+  const frase = (v: string) => { ed.plan.current?.reemplazar(RE_CONTROL, fraseControl(v).replace(/<[^>]+>/g, '')); };
+  const cambiarProx = (v: string) => { setProx(v); frase(v); sucio(); };
 
-  const datos = () => ({ id, origen: o.origen, origen_id: o.id, fecha, hora, evolucion: evol, proximo_control: prox, medico_firma_id: medico,
+  const datos = () => ({ origen: o.origen, origen_id: o.id, fecha, hora, evolucion: evol, proximo_control: prox, medico_firma_id: medico,
     subjetivo: ed.subjetivo.current?.html() ?? '', objetivo: ed.objetivo.current?.html() ?? '', analisis: ed.analisis.current?.html() ?? '', plan: ed.plan.current?.html() ?? '',
     vitales: Object.fromEntries(CLAVES_VITALES.map((k) => [k, vit[k] ? Number(vit[k]) : null])) });
-  const guardar = async (auto = false): Promise<number | null> => {
-    setEstado('guardando'); if (!auto) setOcupado('guardar');
-    try {
-      const r = await api.guardar(datos());
-      setEstado('guardado'); setHoraG(ahora());
-      if (!id) { setId(r.id); window.history.replaceState(null, '', api.rutas.nota(r.id)); }
-      if (!auto) toast('ok', r.msg);
-      return r.id;
-    } catch (e) { setEstado('error'); toast('error', (e as Error).message); return null; } finally { setOcupado(''); }
-  };
-  const gRef = useRef(guardar); gRef.current = guardar;
-  useEffect(() => { // autoguardado a los 45 s en borradores ya creados
-    if (estado !== 'sucio' || !id) return;
-    const t = window.setTimeout(() => void gRef.current(true), 45_000); return () => window.clearTimeout(t);
-  }, [estado, id]);
-  useEffect(() => {
-    const k = (e: KeyboardEvent) => { if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 's') { e.preventDefault(); void gRef.current(); } };
-    const salir = (e: BeforeUnloadEvent) => { if (estadoRef.current === 'sucio') e.preventDefault(); };
-    document.addEventListener('keydown', k); window.addEventListener('beforeunload', salir);
-    return () => { document.removeEventListener('keydown', k); window.removeEventListener('beforeunload', salir); };
-  }, []);
-  const estadoRef = useRef(estado); estadoRef.current = estado;
+  const g = useGuardado({ id: n?.id ?? 0, version: n?.version }, datos, () => revisarVitales(vit)[0]?.mensaje ?? null, creada);
+  tocarRef.current = g.tocar;
 
+  const firmando = useRef(false);
   const firmar = async () => {
-    for (const s of ['analisis', 'plan'] as const) if (!ed[s].current?.texto()) { toast('error', `${s === 'analisis' ? 'El Análisis' : 'El Plan'} es obligatorio para firmar.`); document.getElementById(`sec-${s}`)?.scrollIntoView({ behavior: 'smooth', block: 'center' }); ed[s].current?.foco(); return; }
-    if (!medico) { toast('error', 'Elige el médico que firma la nota.'); return; }
-    const pend = Object.values(conteos).reduce((a, x) => a + x.pendientes, 0);
-    const r = await confirmar({ title: pend ? 'Hay campos sin completar' : '¿Firmar la nota?', icon: pend ? 'warning' : 'question', confirmButtonText: 'Firmar la nota',
-      html: `${pend ? `Quedan <b>${pend}</b> campo(s) con «___».<br>` : ''}Al firmar se guardan la fecha y la hora, el médico y su sello. <b>Después no se edita</b>: se corrige con una adenda.` });
-    if (!r.isConfirmed) return;
-    setOcupado('firmar');
+    if (firmando.current) return;
+    for (const s of ['analisis', 'plan'] as const) if (!ed[s].current?.texto()) { toast('error', `${s === 'analisis' ? 'El Análisis' : 'El Plan'} es obligatorio para firmar.`); irSeccion(s); ed[s].current?.foco(); return; }
+    const mal = revisarVitales(vit, true)[0];
+    if (mal) { toast('error', mal.mensaje); irSeccion('vitales'); document.getElementById(`v_${mal.campo}`)?.focus({ preventScroll: true }); return; }
+    if (!medico) { toast('error', 'Elige el médico que firma la nota.'); irSeccion('medico'); return; }
+    firmando.current = true;
     try {
-      const nid = await guardar(true); if (!nid) return;
-      toast('ok', (await api.firmar(nid)).msg); setEstado('guardado'); estadoRef.current = 'guardado';
-      invalidar(api.claveContexto(nid, o.origen, o.id)); invalidar(api.claveContexto(0, o.origen, o.id)); nav(api.rutas.nota(nid), { replace: true });
-    } catch (e) { toast('error', (e as Error).message); } finally { setOcupado(''); }
+      const pend = Object.values(conteos).reduce((a, x) => a + x.pendientes, 0), m = c.medicos.find((x) => x.id === medico), raros = vitalesAnormales(vit);
+      // La nota nueva ya viene redactada como normal: si los signos dicen otra cosa, se lee antes de firmar
+      const texto = `${ed.objetivo.current?.texto() ?? ''} ${ed.analisis.current?.texto() ?? ''}`;
+      const choca = raros.length > 0 && !edadMenor(o.paciente.edad) && (/parámetros normales|signos vitales normales/i.test(texto) || (/afebril/i.test(texto) && Number(vit.temperatura) >= 37.3));
+      const r = await confirmar({ title: pend || choca ? 'Revisa antes de firmar' : '¿Firmar la nota?', icon: pend || choca ? 'warning' : 'question', confirmButtonText: 'Firmar la nota',
+        html: [`<b>${esc(o.paciente.nombre)}</b>${o.paciente.edad ? `, ${esc(o.paciente.edad)}` : ''}. Firma: ${esc(m ? `${m.titulo} ${m.nombre}` : 'el médico elegido')}.`,
+          raros.length ? `Signos fuera del rango de adultos: ${esc(raros.join('; '))}.` : '', choca ? '<b>El texto de la nota todavía dice que son normales.</b>' : '',
+          pend ? `Quedan <b>${pend}</b> campo${pend === 1 ? '' : 's'} con «___».` : '', 'Después de firmar no se edita: se corrige con una adenda.'].filter(Boolean).join('<br>') });
+      if (!r.isConfirmed) return;
+      setOcupado(true);
+      const nid = await g.guardar(true); if (!nid) return;
+      toast('ok', (await api.firmar(nid)).msg); g.cerrar();
+      firmada(); nav(api.rutas.nota(nid), { replace: true });
+    } catch (e) { toast('error', (e as Error).message); } finally { firmando.current = false; setOcupado(false); }
   };
   const limpiar = async () => {
-    if (!(await confirmar({ title: '¿Limpiar todos los campos?', icon: 'warning', text: 'Se vacían las 4 secciones y los signos vitales. Podrás volver a ponerlas con «Texto normal».', confirmButtonText: 'Sí, limpiar' })).isConfirmed) return;
+    if (!(await confirmar({ title: '¿Limpiar la nota?', icon: 'warning', text: 'Se vacían las 4 secciones y los signos vitales. Puedes volver a ponerlas con «Texto normal».', confirmButtonText: 'Sí, limpiar' })).isConfirmed) return;
     (Object.keys(ed) as SeccionSoap[]).forEach((s) => ed[s].current?.cargar('')); editado.current = { analisis: true, plan: true }; setVit({}); sucio();
   };
   const copiarAnterior = async () => {
     const a = c.anterior!;
     if (!(await confirmar({ title: '¿Copiar toda la nota anterior?', icon: 'question', html: `Se reemplazan las 4 secciones con <b>${a.codigo}</b>. Los signos vitales no se copian.`, confirmButtonText: 'Sí, copiar' })).isConfirmed) return;
-    (Object.keys(ed) as SeccionSoap[]).forEach((s) => ed[s].current?.cargar(a[s])); editado.current = { analisis: true, plan: true }; toast('ok', 'Contenido copiado. Edita solo lo que cambió.');
+    (Object.keys(ed) as SeccionSoap[]).forEach((s) => ed[s].current?.cargar(a[s])); frase(prox); editado.current = { analisis: true, plan: true }; toast('ok', 'Contenido copiado. Edita solo lo que cambió.');
   };
   const normales = async () => {
     const vacios = CLAVES_VITALES.filter((k) => VITALES_NORMALES[k] != null && !vit[k]);
@@ -116,37 +115,44 @@ export function Formulario({ c }: { c: ContextoNota }) {
     toast('ok', 'Signos vitales escritos en Objetivo.');
   };
 
-  const vitN = CLAVES_VITALES.filter((k) => vit[k]).length;
+  const { id, estado } = g, con = (s: SeccionSoap) => conteos[s].palabras > 0, SOAP = Object.fromEntries(SECCIONES_SOAP.map(([s, tit, h]) => [s, [tit, h]])) as Record<SeccionSoap, [string, string]>;
+  const pasos: Paso[] = [{ id: 'datos', t: 'Datos y evolución', ok: !!fecha }, { id: 'subjetivo', t: 'Subjetivo', ok: con('subjetivo') }, { id: 'vitales', t: 'Signos vitales', ok: CLAVES_VITALES.some((k) => vit[k]) },
+    { id: 'objetivo', t: 'Objetivo', ok: con('objetivo') }, { id: 'analisis', t: 'Análisis', ok: con('analisis'), obligatorio: true }, { id: 'plan', t: 'Plan', ok: con('plan'), obligatorio: true }, { id: 'medico', t: 'Médico que firma', ok: !!medico, obligatorio: true }];
+  const seccion = (s: SeccionSoap, num: number, icono: string) => (
+    <Seccion ref={ed[s]} n={num} id={s} icono={icono} titulo={SOAP[s][0]} hint={s === 'analisis' ? undefined : SOAP[s][1]} requerida={s === 'analisis' || s === 'plan'} inicial={inicial(s)} normal={() => normal(s)}
+      anterior={c.anterior ? { codigo: c.anterior.codigo, html: c.anterior[s] } : undefined} frases={c.frases[s]} alCopiar={s === 'plan' ? () => frase(prox) : undefined} alCambiar={(u) => recontar(s, u)} conteo={conteos[s]} />);
   return (
-    <div className="nt-form">
-      <div className="nt-form__main ck-apilado">
-        {c.anterior && <div className="ck-card nt-prev"><Icono n="history" /><span>Hay una nota anterior (<b>{c.anterior.codigo}</b>, {c.anterior.fecha.split('-').reverse().join('/')}). Puedes copiarla y cambiar solo lo nuevo.</span>
-          <Boton variante="soft" tamano="sm" icono="copy" onClick={() => void copiarAnterior()}>Copiar toda la nota anterior</Boton></div>}
-        <article className="ck-card nt-datos" id="sec-datos">
-          <label className="ck-field"><span className="ck-label">Fecha de la nota</span><input type="date" className="ck-input" value={fecha} max={hoy()} onChange={(e) => { setFecha(e.target.value); sucio(); }} /></label>
-          <label className="ck-field"><span className="ck-label">Hora</span><input type="time" className="ck-input" value={hora} onChange={(e) => { setHora(e.target.value); sucio(); }} /></label>
-          <div className="ck-field nt-evol-f"><span className="ck-label">Evolución clínica</span><div className="nt-evol" role="group" aria-label="Evolución clínica">
-            {(Object.keys(EVOLUCIONES) as EvolNota[]).map((k) => <button key={k} type="button" className={`nt-evol__b${evol === k ? ' is-on' : ''}`} aria-pressed={evol === k} style={{ ['--k' as string]: EVOLUCIONES[k].color }}
-              onClick={() => cambiarEvol(k)}><Icono n={EVOLUCIONES[k].ico} /> {EVOLUCIONES[k].t}</button>)}</div></div>
-          <div className="ck-field"><span className="ck-label">Próximo control</span><input type="date" className="ck-input" value={prox} min={fecha} onChange={(e) => cambiarProx(e.target.value)} />
-            <span className="nt-rapidos">{[['7 días', 7], ['15 días', 15], ['1 mes', 30], ['3 meses', 90]].map(([t, d]) => <button key={t} type="button" onClick={() => cambiarProx(sumarDias(fecha, d as number))}>{t}</button>)}</span></div>
-          <p className="ck-hint nt-datos__hint"><Icono n="lightbulb" /> Al cambiar la evolución, el Análisis y el Plan se ajustan solos mientras no los hayas editado.</p>
-        </article>
-        {SECCIONES_SOAP.map(([s, t, h], i) => <div key={s} className="nt-sec-wrap">{s === 'objetivo' && <Vitales v={vit} set={(k, x) => { setVit((v) => ({ ...v, [k]: x })); sucio(); }} anterior={c.anterior?.vitales ?? null} normales={() => void normales()} aObjetivo={aObjetivo} />}
-          <Seccion ref={ed[s]} n={i < 1 ? 1 : i + 2} id={`sec-${s}`} titulo={t} hint={h} requerida={s === 'analisis' || s === 'plan'} inicial={inicial(s)} normal={() => normal(s)}
-            anterior={c.anterior ? { codigo: c.anterior.codigo, html: c.anterior[s] } : undefined} frases={c.frases[s]} alCambiar={(u) => recontar(s, u)} conteo={conteos[s]} /></div>)}
-        <div className="ck-card nt-barra" role="region" aria-label="Acciones de la nota">
-          <span className={`nt-barra__estado is-${estado}`}><i /> {estado === 'guardando' ? 'Guardando…' : estado === 'error' ? 'No se pudo guardar' : estado === 'sucio' ? (id ? 'Cambios sin guardar' : 'Nota nueva sin guardar') : `Borrador guardado${hora_g ? ` a las ${hora_g}` : ''}`}</span>
-          <Boton variante="ghost" onClick={() => nav(id ? api.rutas.episodio(o.origen, o.id) : api.rutas.lista)}>Cancelar</Boton>
-          <Boton variante="ghost" icono="eraser" onClick={() => void limpiar()}>Limpiar campos</Boton>
-          <Boton variante="soft" icono="save" ocupado={ocupado === 'guardar'} onClick={() => void guardar()}>Guardar borrador <kbd className="nt-kbd">Ctrl+S</kbd></Boton>
-          <Boton variante="primary" icono="signature" ocupado={ocupado === 'firmar'} onClick={() => void firmar()}>Firmar la nota</Boton>
+    <>
+      <div className={CON_INDICE}>
+        <Indice pasos={pasos} paciente={[o.paciente.nombre, o.paciente.edad].filter(Boolean).join(' · ')} />
+        <div className={COLUMNA}>
+          {c.anterior && <Aviso tono="info" icono="history" accion={<Boton variante="ghost" tamano="sm" icono="copy" onClick={() => void copiarAnterior()}>Copiar la nota</Boton>}>
+            La nota anterior es <b>{c.anterior.codigo}</b>, del {fechaCorta(c.anterior.fecha)}. Puedes copiarla y cambiar solo lo nuevo.</Aviso>}
+          <BloqueNota id="datos" n={1} icono="calendar-days" titulo="Datos y evolución" extra={<Boton variante="ghost" tamano="sm" icono="eraser" onClick={() => void limpiar()}>Limpiar la nota</Boton>}>
+            <div className={REJA3}>
+              <Fecha etiqueta="Fecha de la nota" valor={fecha} max={hoy()} onCambiar={(v) => { setFecha(v); sucio(); }} />
+              <Hora etiqueta="Hora" valor={hora} onCambiar={(v) => { setHora(v); sucio(); }} />
+              <Fecha etiqueta="Próximo control" valor={prox} min={fecha} onCambiar={cambiarProx} />
+            </div>
+            <div className="flex min-w-0 flex-wrap items-center gap-2" role="group" aria-label="Próximo control en">
+              <span className="text-sm text-muted-foreground">Control en</span>
+              {([['7 días', 7], ['15 días', 15], ['1 mes', 30], ['3 meses', 90]] as const).map(([x, d]) => <Chip key={x} seleccionado={prox === sumarDias(fecha, d)} className="pointer-coarse:h-12" onClick={() => cambiarProx(sumarDias(fecha, d))}>{x}</Chip>)}
+            </div>
+            <div className="flex min-w-0 flex-col items-start gap-2 pt-2"><Rotulo>Evolución clínica</Rotulo>
+              {/* Un segundo toque no la deja sin marcar: la nota siempre lleva su evolución */}
+              <Estados etiqueta="Evolución clínica" valor={evol} onCambiar={(v) => { if (v) cambiarEvol(v); }} opciones={(Object.keys(EVOL) as EvolNota[]).map((k) => ({ valor: k, etiqueta: EVOL[k][0], tono: EVOL[k][1], icono: EVOL[k][2] }))} />
+              <p className="m-0 text-sm text-muted-foreground">Al cambiarla se ajustan el Análisis y el Plan, si todavía no los has editado.</p></div>
+          </BloqueNota>
+          {seccion('subjetivo', 2, 'user')}
+          <Vitales n={3} v={vit} set={(k, x) => { setVit((v) => ({ ...v, [k]: x })); sucio(); }} edad={o.paciente.edad} anterior={c.anterior?.vitales ?? null} normales={() => void normales()} aObjetivo={aObjetivo} />
+          {seccion('objetivo', 4, 'stethoscope')}
+          {seccion('analisis', 5, 'brain')}
+          {seccion('plan', 6, 'clipboard-list')}
+          <BloqueNota id="medico" n={7} icono="signature" titulo="Médico que firma" obligatorio><Medico medicos={c.medicos} valor={medico} set={(m) => { setMedico(m); sucio(); }} /></BloqueNota>
         </div>
       </div>
-      <aside className="nt-rail">
-        <Progreso fecha={!!fecha} evol={!!evol} conteos={conteos} vitales={vitN} medico={!!medico} />
-        <Medico medicos={c.medicos} valor={medico} set={(m) => { setMedico(m); sucio(); }} />
-      </aside>
-    </div>
+      <Barra estado={estado} nueva={!id && estado !== 'guardado'} hora={g.hora} guardando={g.manual} firmando={ocupado} guardar={() => void g.guardar()} firmar={() => void firmar()}
+        cancelar={() => nav(api.rutas.episodio(o.origen, o.id))} />
+    </>
   );
 }

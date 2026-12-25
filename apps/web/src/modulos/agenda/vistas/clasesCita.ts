@@ -12,13 +12,13 @@ export interface OpcCita {
 export const cita = (o: OpcCita) =>
   cn(
     claseTono('bloque', true),
-    'ag-bloque group/cita absolute z-2 overflow-hidden pointer-coarse:select-none',
+    'ag-bloque gris-cita group/cita absolute z-2 overflow-hidden pointer-coarse:select-none',
     !o.detalle && '@container',
     o.plano && 'static',
     o.urgente && 'ring-1 ring-destructive ring-inset',
     o.movible && 'cursor-grab active:cursor-grabbing',
     o.corto && 'flex-row items-center gap-1.5 py-0',
-    o.detalle && 'gap-0.5 rounded-xl px-2.5 py-1.5',
+    o.detalle && 'gap-0.5 rounded-lg px-2.5 py-1.5',
     o.estado === 'hueco' && 'pointer-events-none z-1 opacity-40 shadow-none! outline-2 -outline-offset-2 outline-k outline-dashed saturate-50',
     o.estado === 'provisional' && 'z-5 animate-provisional motion-reduce:animate-none',
   );
@@ -43,8 +43,8 @@ export const CITA = {
   turnoDet: 'ml-1.5 rounded-sm bg-k-relleno px-1 text-2xs font-bold text-primary-foreground not-italic',
   datos:
     'flex max-h-4.5 min-w-0 flex-wrap gap-x-3 gap-y-0.5 overflow-hidden pr-5.5 text-2xs leading-tight text-muted-foreground [&_span]:inline-flex [&_span]:items-center [&_span]:gap-1 [&_span]:whitespace-nowrap [&_svg]:size-3',
-  pagado: 'font-semibold text-ok',
-  pendiente: 'font-semibold text-aviso',
+  pagado: 'font-semibold text-ok-texto',
+  pendiente: 'font-semibold text-aviso-texto',
   /* Asa para estirar la duración: rayita que aparece al pasar sobre la cita (siempre un poco en táctil) */
   asa: (manual?: boolean) =>
     cn(

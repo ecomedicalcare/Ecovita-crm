@@ -6,7 +6,7 @@
  * Los umbrales están en UMBRALES_EVAL (evaluacion-2c parte 2 los hace editables en Configuraciones).
  */
 import { SNELLEN, type ExtraEval, type SeveridadEval } from './evaluacion-extra.js';
-import { CIE10_EVAL } from './evaluacion-diag.js';
+import { CIE10_EVAL, type DecisionEval, type DecisionesEval } from './evaluacion-diag.js';
 import { leerAudio, leerEspiro, leerLab } from './evaluacion-pruebas.js';
 
 export interface HallazgoAuto {
@@ -25,6 +25,8 @@ export const UMBRALES_EVAL: UmbralesEval = {
   imc_bajo: 18.5, imc_sobrepeso: 25, imc_obesidad: 30, imc_obesidad2: 35, imc_obesidad3: 40,
   fc_alta: 100, fc_baja: 60, temp_fiebre: 38, spo2_baja: 95, spo2_critica: 90, vision_limite: '20/40',
 };
+/** Rango de la diastólica en los umbrales de presión. */
+export const DIAST = [30, 200] as const;
 /** Los umbrales editables (Configuraciones › Evaluación médica): [clave, texto, unidad, mín, máx]. Las de presión son sistólica/diastólica. */
 export const CAMPOS_UMBRAL: readonly [keyof UmbralesEval, string, string, number, number][] = [
   ['pa_elevada', 'Hipertensión grado 1 desde', 'mmHg', 60, 250], ['pa_e1', 'Hipertensión grado 2 desde', 'mmHg', 60, 250], ['pa_e2', 'Grado 2 severo desde', 'mmHg', 60, 260],
@@ -34,14 +36,27 @@ export const CAMPOS_UMBRAL: readonly [keyof UmbralesEval, string, string, number
   ['fc_alta', 'Taquicardia: FC mayor de', 'lpm', 80, 160], ['fc_baja', 'Bradicardia: FC menor de', 'lpm', 30, 70], ['temp_fiebre', 'Fiebre desde', '°C', 37, 40],
   ['spo2_baja', 'SatO₂ baja por debajo de', '%', 85, 99], ['spo2_critica', 'SatO₂ crítica por debajo de', '%', 70, 95], ['vision_limite', 'Agudeza visual alterada desde', 'Snellen', 0, 0],
 ];
+/** Primer umbral vacío o fuera de su rango: se rechaza en vez de volver al de fábrica diciendo «guardado». */
+export function umbralMalo(x: unknown): { clave: string; mensaje: string } | null {
+  const o = (x && typeof x === 'object' ? x : {}) as Record<string, unknown>;
+  for (const [k, t, u, mn, mx] of CAMPOS_UMBRAL) {
+    if (k === 'vision_limite') continue;
+    const par = Array.isArray(UMBRALES_EVAL[k]), v = par ? (Array.isArray(o[k]) ? (o[k] as unknown[]) : [null, null]) : [o[k]];
+    for (const [i, y] of v.entries()) {
+      const a = i ? DIAST[0] : mn, b = i ? DIAST[1] : mx, n = y === '' || y == null ? NaN : Number(y);
+      if (!(n >= a && n <= b)) return { clave: par ? `${k}.${i}` : k, mensaje: `${t}${par ? (i ? ', diastólica' : ', sistólica') : ''}: debe estar entre ${a} y ${b} ${u}.` };
+    }
+  }
+  return null;
+}
 /** Mezcla lo guardado con los valores de fábrica, dentro de su rango. */
 export function limpiarUmbrales(x: unknown): UmbralesEval {
   const o = (x && typeof x === 'object' ? x : {}) as Record<string, unknown>, out = { ...UMBRALES_EVAL } as Record<string, unknown>;
   for (const [k, , , mn, mx] of CAMPOS_UMBRAL) {
     const v = o[k], def = UMBRALES_EVAL[k];
     if (k === 'vision_limite') { if (typeof v === 'string' && SNELLEN.indexOf(v) >= 2 && SNELLEN.indexOf(v) <= 8) out[k] = v; continue; }
-    const num = (y: unknown) => { const n = Number(y); return Number.isFinite(n) && n >= mn && n <= mx ? Math.round(n * 10) / 10 : null; };
-    if (Array.isArray(def)) { const a = Array.isArray(v) ? [num(v[0]), num(v[1])] : [null, null]; if (a[0] != null && a[1] != null) out[k] = a; }
+    const num = (y: unknown, a = mn, b = mx) => { const n = Number(y); return Number.isFinite(n) && n >= a && n <= b ? Math.round(n * 10) / 10 : null; };
+    if (Array.isArray(def)) { const a = Array.isArray(v) ? [num(v[0]), num(v[1], ...DIAST)] : [null, null]; if (a[0] != null && a[1] != null) out[k] = a; }
     else { const n = num(v); if (n != null) out[k] = n; }
   }
   return out as unknown as UmbralesEval;
@@ -74,6 +89,12 @@ function signos(v: Valores, imc: number | null, U: UmbralesEval): HallazgoAuto[]
   else if (fc && fc < U.fc_baja) out.push({ clave: 'fc', seccion: 'signos', texto: `Bradicardia (${fc} lpm)`, severidad: 'leve', cie10: 'R00.1', estudio: 'Electrocardiograma' });
   const tp = n(v.sv_temperatura);
   if (tp && tp >= U.temp_fiebre) out.push({ clave: 'temp', seccion: 'signos', texto: `Fiebre (${tp} °C)`, severidad: 'moderada', cie10: 'R50.9', recomendacion: 'Reevaluar cuando ceda el cuadro febril.' });
+  else if (tp && tp >= 37.3) out.push({ clave: 'temp', seccion: 'signos', texto: `Febrícula (${tp} °C)`, severidad: 'leve' });
+  else if (tp && tp < 35) out.push({ clave: 'temp', seccion: 'signos', texto: `Hipotermia (${tp} °C)`, severidad: 'severa', cie10: 'R68.0' });
+  else if (tp && tp < 36) out.push({ clave: 'temp', seccion: 'signos', texto: `Temperatura baja (${tp} °C)`, severidad: 'leve' });
+  const fr = n(v.sv_fr); // los mismos cortes que muestra el semáforo de la sección
+  if (fr && fr > 20) out.push({ clave: 'fr', seccion: 'signos', texto: `Taquipnea (${fr} rpm)`, severidad: fr > 24 ? 'severa' : 'moderada', cie10: 'R06.8' });
+  else if (fr && fr < 12) out.push({ clave: 'fr', seccion: 'signos', texto: `Bradipnea (${fr} rpm)`, severidad: fr < 10 ? 'severa' : 'moderada', cie10: 'R06.8' });
   const sp = n(v.sv_spo2);
   if (sp && sp < U.spo2_baja) out.push({ clave: 'spo2', seccion: 'signos', texto: `Saturación de oxígeno baja (${sp} %)`, severidad: sp < U.spo2_critica ? 'severa' : 'moderada',
     alerta: sp < U.spo2_critica, cie10: 'R09.8', referir: 'Neumología', estudio: 'Espirometría' });
@@ -127,8 +148,19 @@ export function hallazgosAuto(v: Valores, ex: ExtraEval, sexo: string, imc: numb
 export const nombreCie = (c: string) => CIE10_EVAL[c] ?? c;
 export const ORDEN_SEV: Record<SeveridadEval, number> = { leve: 1, moderada: 2, severa: 3 };
 
+/** Huella corta de lo que el médico vio al decidir. */
+const huella = (x: string) => { let h = 5381; for (let i = 0; i < x.length; i++) h = ((h * 33) ^ x.charCodeAt(i)) >>> 0; return h.toString(36); };
+/**
+ * La decisión vale para lo que el médico vio (texto y severidad). Si cambia el valor vuelve a «sin verificar»: antes, quien
+ * descartaba una presión de 150/95 dejaba descartada también una crisis de 195/125. Las decisiones guardadas con la clave
+ * de antes ya no coinciden y se vuelven a pedir.
+ */
+export const claveHallazgo = (h: HallazgoAuto) => `h:${h.clave.replace(/\d+$/, '')}:${huella(`${h.severidad}|${h.texto}`)}`;
+export const claveDx = (d: { codigo: string; por: string[] }) => `dx:${d.codigo}:${huella([...d.por].sort().join('|'))}`;
+export const decisionDe = (h: HallazgoAuto, dec: DecisionesEval): DecisionEval | undefined => dec[claveHallazgo(h)];
+
 /** Los automáticos que el médico no descartó (los confirmados y los aún sugeridos). */
-export const autoVigentes = (auto: HallazgoAuto[], dec: Record<string, string>) => auto.filter((h) => dec[`h:${h.clave}`] !== 'descartado');
+export const autoVigentes = (auto: HallazgoAuto[], dec: DecisionesEval) => auto.filter((h) => decisionDe(h, dec) !== 'descartado');
 
 /**
  * «Generar automáticamente» la post-evaluación: recomendaciones y estudios de los hallazgos vigentes, alertas críticas

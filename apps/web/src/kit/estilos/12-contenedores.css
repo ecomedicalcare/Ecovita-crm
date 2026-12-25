@@ -25,7 +25,7 @@ html[data-shell="v2"] :is(.ck-goo, .ck-card[role="search"], .ck-filters) {
   box-shadow: var(--ck-hondo-sh);
 }
 html[data-shell="v2"][data-glass="on"] :is(.ck-goo, .ck-card[role="search"]) {
-  background: color-mix(in srgb, var(--ck-hondo-bg) 86%, transparent);
+  background: color-mix(in srgb, var(--ck-hondo-bg) 93%, transparent);
 }
 /* lo que va dentro de un contenedor hondo queda encima */
 :is(.ck-card[role="search"], .ck-filters) :is(.ck-input, .ck-select, .ck-textarea),
@@ -33,9 +33,9 @@ html[data-shell="v2"][data-glass="on"] :is(.ck-goo, .ck-card[role="search"]) {
 .ck-card[role="search"] :is(.ck-input, .ck-select):focus { background: var(--ck-card); }
 
 /* ── 2 · Tabla con el aspecto del CRM (ck-tablecard) ─────────────────────────────────────────── */
-.ck-lista { padding: 0; gap: 0; overflow: hidden; border-radius: 22px; container: cklista / inline-size; }
+.ck-lista { padding: 0; gap: 0; overflow: hidden; border-radius: var(--radius-lg); /* 16 px (Carlos, 11-dic) */ container: cklista / inline-size; }
 .ck-lista > .ck-lista__tools {
-  min-height: 0; padding: .8rem 1.15rem; border-bottom: 1px solid var(--ck-line);
+  min-height: 0; padding: 1rem; /* igual en los 4 lados (ESP-3, Carlos 15-dic-2026) */ border-bottom: 1px solid var(--ck-line);
   background: linear-gradient(180deg, var(--ck-soft), transparent);
 }
 .ck-lista > .ck-empty, .ck-lista > .eco-esqueleto { margin: 1rem; }
@@ -44,12 +44,12 @@ html[data-shell="v2"][data-glass="on"] :is(.ck-goo, .ck-card[role="search"]) {
 .ck-filas { gap: 0; }
 .ck-fila {
   border-radius: 0; border: 0; border-bottom: 1px solid var(--ck-line); background: transparent;
-  padding: .75rem 1.15rem; gap: .85rem;
+  padding: 0 1rem; gap: 1rem; min-height: 2.5rem; /* fila de 40 px (ui-3 D1); 48 en táctil (08-impecable §2) */
 }
 .ck-fila:not(.is-cab)::before { left: 0; top: 24%; bottom: 24%; width: 3px; border-radius: 0 3px 3px 0; }
 .ck-fila.is-cab {
   padding-block: .7rem; background: var(--ck-soft);
-  border-bottom: 1px solid var(--ck-line); font-size: .66rem; letter-spacing: .07em; font-weight: 800;
+  border-bottom: 1px solid var(--ck-line);
 }
 .ck-filas > .ck-fila:last-child { border-bottom: 0; }
 .ck-fila.is-sel { border-color: var(--ck-line); background: color-mix(in srgb, var(--ck-acc) 9%, transparent); }
@@ -58,13 +58,13 @@ html[data-shell="v2"][data-glass="on"] :is(.ck-goo, .ck-card[role="search"]) {
 }
 .ck-lista > .ck-pager {
   border: 0; border-radius: 0; border-top: 1px solid var(--ck-line);
-  background: linear-gradient(0deg, var(--ck-soft), transparent); padding: .85rem 1.15rem;
+  background: linear-gradient(0deg, var(--ck-soft), transparent); padding: .85rem 1rem;
 }
 /* Tarjetas cuando la lista no cabe en su ancho: separadas y con aire dentro de la tarjeta grande */
 @container ckfilas (max-width: 56rem) {
-  .ck-filas { padding: .7rem; gap: .6rem; }
-  .ck-fila.is-cab { border-radius: 12px; border: 1px solid var(--ck-line); }
-  .ck-fila:not(.is-cab) { border-radius: 16px; border: 1px solid var(--ck-line); background: var(--ck-card); }
+  .ck-filas { padding: 1rem; gap: .5rem; }
+  .ck-fila.is-cab { border-radius: var(--radius-md); border: 1px solid var(--ck-line); }
+  .ck-fila:not(.is-cab) { border-radius: var(--radius-md); border: 1px solid var(--ck-line); background: var(--ck-card); }
   .ck-fila:not(.is-cab)::before { top: 18%; bottom: 18%; border-radius: 3px; }
   .ck-filas > .ck-fila:last-child { border-bottom: 1px solid var(--ck-line); }
 }
@@ -81,7 +81,7 @@ html[data-shell="v2"]:not([data-theme="dark"]) .crm-bg-flow b + b { opacity: .7;
 /* ── 6 · Atenuación de cabecera (pedido de Carlos, 22-nov-2026) — SOLO EN MODO OSCURO ─────────────────────────── */
 /* Tarjetas con título (cada módulo tiene la suya): el desvanecido arranca arriba, a la altura del título, y se apaga
    a los ~70 px; el resto de la tarjeta queda limpio. */
-[data-theme="dark"] :is(.sw3-section, .hc-box, .pv-card, .vc-card, .vc-sec, .pl-sec, .cx-box, .rs-box, .iv-kardex > section, .ck-vidrio, .px-sec, .nt-sec) {
+[data-theme="dark"] :is(.hc-box, .vc-card, .vc-sec, .pl-sec, .cx-box, .rs-box, .iv-kardex > section, .ck-vidrio, .px-sec, .nt-sec) {
   background-image: linear-gradient(180deg, color-mix(in srgb, var(--ck-soft) 85%, transparent), transparent 70px);
 }
 

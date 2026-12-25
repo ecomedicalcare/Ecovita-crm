@@ -5,17 +5,18 @@ import { MarcoEscalado } from '../HojaPrevia';
 import type { Borrador } from '../useBorrador';
 
 /**
- * «Recibo QR» (RONDA 53 del CRM): comprobante para impresora térmica de 80 o 58 mm, timbrado con el centro y el
- * paciente y el QR grande al final. NO es de pago. La vista previa usa el MISMO recibo que se imprime desde cada documento.
+ * «Ticket de acceso» (qr-2a, V5, Carlos, 18-dic-2026; antes «Recibo QR»): comprobante para impresora térmica de 80 o
+ * 58 mm con los documentos de la visita, el QR al portal del paciente y la clave. NO es de pago. La vista previa usa el
+ * MISMO ticket que se imprime desde la Agenda, Recetas y Órdenes, PACS, Certificados y Evaluaciones.
  */
-const DATOS: [ClaveAjusteIm, string][] = [['im_recibo_cedula', 'Cédula / pasaporte'], ['im_recibo_edad', 'Edad'], ['im_recibo_medico', 'Médico'],
-  ['im_recibo_docs', 'Documentos de la misma consulta'], ['im_recibo_sello', 'Timbre del centro']];
+const DATOS: [ClaveAjusteIm, string][] = [['im_recibo_cedula', 'Documento (últimos 4)'], ['im_recibo_edad', 'Edad'], ['im_recibo_medico', 'Médico'],
+  ['im_recibo_docs', 'Documentos de la visita'], ['im_recibo_sello', 'Timbre del centro']];
 const SIN_AUTO = '<style>body{background:transparent!important;overflow:hidden} .acc{display:none!important}</style>';
 
 export function SeccionRecibo({ d, b }: { d: DatosPlantillasIm; b: Borrador }) {
   const aj = b.aj!;
   const papel = aj.im_recibo_papel === '58' ? 58 : 80;
-  const r = { ...d.recibo, cfg: { papel: papel as 58 | 80, titulo: aj.im_recibo_titulo, cedula: aj.im_recibo_cedula, edad: aj.im_recibo_edad, medico: aj.im_recibo_medico,
+  const r = { ...d.recibo, cfg: { papel: papel as 58 | 80, titulo: aj.im_recibo_titulo || 'Ticket de acceso', cedula: aj.im_recibo_cedula, edad: aj.im_recibo_edad, medico: aj.im_recibo_medico,
     docs: aj.im_recibo_docs, sello: aj.im_recibo_sello, mensaje: aj.im_recibo_mensaje, pie: aj.im_recibo_pie } };
   const html = reciboHtml(r, false, true).replace('</head>', `${SIN_AUTO}</head>`);
   const campo = (k: ClaveAjusteIm, t: string, max: number) => (
@@ -24,26 +25,24 @@ export function SeccionRecibo({ d, b }: { d: DatosPlantillasIm; b: Borrador }) {
   );
   return (
     <section className="pl-sec">
-      <header className="pl-sec__cab"><h2>Recibo QR</h2>
-        <p>Un comprobante para la impresora térmica, timbrado con los datos del centro y del paciente, y el QR en grande al final. <b>No es de pago</b>: sirve para que el paciente descargue o verifique su documento.</p></header>
+      <header className="pl-sec__cab"><h2>Ticket de acceso</h2>
+        <p>Un comprobante para la impresora térmica con los documentos de la visita, el QR al portal del paciente y la clave. <b>No es de pago</b>: con él, el paciente ve y descarga sus documentos. Cada impresión trae una clave nueva.</p></header>
       <div className="pl-dos">
         <div className="ck-card pl-bloque">
           <div className="pl-fila">
             <div className="ck-field"><span className="ck-lbl">Papel</span>
               <Alternar etiqueta="Papel" valor={String(papel)} onCambiar={(v) => b.poner('im_recibo_papel', v)} opciones={[{ valor: '80', etiqueta: '80 mm' }, { valor: '58', etiqueta: '58 mm' }]} /></div>
-            <div className="ck-field"><span className="ck-lbl">El QR abre</span>
-              <Alternar etiqueta="El QR abre" valor={aj.im_recibo_qr} onCambiar={(v) => b.poner('im_recibo_qr', v)}
-                opciones={[{ valor: 'validar', etiqueta: 'La verificación' }, { valor: 'descarga', etiqueta: 'La descarga del PDF' }]} /></div>
           </div>
           {campo('im_recibo_titulo', 'Título', 60)}
           <div className="pl-checks">{DATOS.map(([k, t]) => <Interruptor key={k} etiqueta={t} checked={aj[k] === true} onChange={(e) => b.poner(k, e.target.checked as never)} />)}</div>
           {campo('im_recibo_mensaje', 'Mensaje sobre el QR', 160)}
           {campo('im_recibo_pie', 'Pie', 100)}
-          <p className="pl-hint"><Icono n="printer" /> Se imprime desde cada documento de Recetas y Órdenes (botón <b>QR</b> o «Más acciones › Recibo QR»).</p>
+          <Interruptor etiqueta="Imprimirlo solo al cobrar (Agenda, Punto de venta y Ventas)" checked={aj.im_recibo_al_cobrar === true} onChange={(e) => b.poner('im_recibo_al_cobrar', e.target.checked as never)} />
+          <p className="pl-hint"><Icono n="printer" /> Al cobrar algo clínico sale solo, detrás de la factura, una vez por visita. También se imprime desde la cita en la Agenda, la factura, cada documento de Recetas y Órdenes, el estudio de PACS, Certificados y Evaluaciones («Ticket de acceso al portal»); reimprimirlo pide confirmar porque anula la clave anterior.</p>
         </div>
-        <aside className="pl-prev pl-prev--tk" aria-label="Vista previa del recibo">
+        <aside className="pl-prev pl-prev--tk" aria-label="Vista previa del ticket">
           <div className="pl-prev__tit"><Icono n="eye" /> Así se imprime <small>datos de ejemplo · {papel} mm</small></div>
-          <MarcoEscalado html={html} ancho={papel + 12} alto={200} autoAlto etiqueta="Vista previa del recibo" clase="pl-marco--tk" />
+          <MarcoEscalado html={html} ancho={papel + 12} alto={200} autoAlto etiqueta="Vista previa del ticket" clase="pl-marco--tk" />
         </aside>
       </div>
     </section>

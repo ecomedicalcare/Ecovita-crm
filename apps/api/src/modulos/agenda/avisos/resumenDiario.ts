@@ -16,7 +16,7 @@ export async function resumenDiario(prueba = false): Promise<{ ok: boolean; cant
   const hoy = hoyRd();
   const nada = (msg: string) => ({ ok: true, cantidad: 0, enviados: [], errores: [], msg });
   if (!prueba) {
-    if (!(await cfgBool('ecognia_envios_automaticos', false))) return nada('Envíos automáticos de Ecognia apagados (los hace el CRM hasta el corte).');
+    if (!(await cfgBool('ecognia_envios_automaticos', false))) return nada('Envíos automáticos de Ecognia apagados (se encienden el día del corte).');
     if (!(await cfgBool('admin_digest_enabled', false))) return nada('Resumen diario desactivado en Configuración › Notificaciones.');
     if ((await cfgTexto('admin_digest_last_sent', '')) === hoy) return nada(`El resumen de hoy (${hoy}) ya se había enviado.`);
     const hora = (await cfgTexto('admin_digest_hora', '07:00')).slice(0, 5);
@@ -24,7 +24,7 @@ export async function resumenDiario(prueba = false): Promise<{ ok: boolean; cant
   }
   const citas = await sel<{ nombre: string; fecha: string; estudios: string | null; estudio: string | null }>(`SELECT c.nombre, to_char(c.fecha, 'YYYY-MM-DD HH24:MI:SS') AS fecha, c.estudio,
       (SELECT string_agg(ce.estudio, ', ' ORDER BY ce.orden, ce.id) FROM agenda.cita_estudios ce WHERE ce.cita_id = c.id AND ce.deleted_at IS NULL) AS estudios
-    FROM agenda.citas c WHERE c.deleted_at IS NULL AND c.estado = 'confirmada' AND to_char(c.fecha, 'YYYY-MM-DD') = :f ORDER BY c.fecha`, { f: hoy });
+    FROM agenda.citas c WHERE c.deleted_at IS NULL AND c.estado = 'confirmada' AND c.fecha >= :f::date AND c.fecha < :f::date + 1 ORDER BY c.fecha`, { f: hoy });
   const filas = citas.map((c) => ({ hora: horaCorta(c.fecha), nombre: String(c.nombre ?? ''), estudio: c.estudios || c.estudio || 'consulta' }));
   const cantidad = filas.length;
   const vacio = 'No tienes citas confirmadas para hoy.';

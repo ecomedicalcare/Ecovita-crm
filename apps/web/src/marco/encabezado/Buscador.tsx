@@ -184,7 +184,7 @@ export function Buscador({ modulos, acciones, actual, abiertoMovil, setAbiertoMo
     >
       <div
         className={cn(
-          'header-search-box flex items-center gap-2 rounded-lg border border-border/95 bg-card py-1.5 pr-2 pl-3 shadow-none transition duration-200 focus-within:border-primary/45 focus-within:ring-4 focus-within:ring-ring/15 dark:border-transparent dark:bg-foreground/5 dark:shadow-none dark:focus-within:border-primary-claro/50',
+          'header-search-box flex items-center gap-2 rounded-md border border-border/95 bg-card py-1.5 pr-2 pl-3 shadow-none transition duration-200 focus-within:border-primary/45 focus-within:ring-4 focus-within:ring-ring/15 dark:border-transparent dark:bg-foreground/5 dark:shadow-none dark:focus-within:border-primary-claro/50',
           abiertoMovil && '@max-3xl:border-primary @max-3xl:bg-card @max-3xl:shadow-lg dark:@max-3xl:bg-card',
         )}
         id="headerSearchBox"

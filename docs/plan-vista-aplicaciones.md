@@ -97,7 +97,7 @@ vista. La elección es por usuario y se guarda en `usuario_preferencias`, como e
 | apps-5 | Celular y tablet, pase de `ecovita-diseno` (critique, audit y polish), `unslop-ui` y `tools/qa-responsive.cjs` |
 
 ## 6. Decisiones para Carlos
-1. ¿La vista de aplicaciones es solo para escritorio y tablet, o también reemplaza la barra inferior del celular?
-   Propuesta: escritorio y tablet; el celular sigue igual.
+1. ~~¿También en el celular?~~ **Decidido (Carlos, 12-dic):** sí. En el celular va como la pestaña «Apps», con el
+   encabezado compacto y el botón «+ Crear»: `plan-vista-app.md` (app-1…7).
 2. ¿Cuáles cifras van en el pulso del inicio? Propuesta: las 4 de arriba, según los permisos.
 3. ¿El administrador puede fijar una vista para todos, o cada usuario elige? Propuesta: cada usuario elige.

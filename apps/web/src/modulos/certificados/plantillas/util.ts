@@ -12,6 +12,9 @@ export const MARCADORES: [string, string, boolean][] = [
   ['[FECHA_FIN]', 'Fecha de fin — el médico la escribe a mano al emitir', false],
   ['[DIAGNÓSTICO]', 'Diagnóstico — el médico lo escribe a mano al emitir', false],
   ['[REPOSO_DIAS]', 'Días de reposo — el médico los escribe a mano al emitir', false],
+  ['[HORA_LLEGADA]', 'Hora de llegada — sale de la Agenda (constancia de asistencia)', false],
+  ['[HORA_SALIDA]', 'Hora de salida — la pone el médico (constancia de asistencia)', false],
+  ['[MOTIVO]', 'Motivo de la visita — lo escribe el médico (constancia de asistencia)', false],
 ];
 const esc = (s: string) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#039;');
 /** Escapa todo y deja pasar solo <strong> <em> <u> <b> <i> <br>; resalta los marcadores. */

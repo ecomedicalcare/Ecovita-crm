@@ -1,0 +1,37 @@
+/*
+ * Gráficas de Ecognia (ronda ui-5, Carlos 9-dic-2026: «solo Chart.js con los tokens»). Los colores que Chart.js no
+ * puede tomar de una clase (texto de ejes, cuadrícula, globo y las series de apoyo) viven aquí y se leen con
+ * getComputedStyle en kit/temaChart.ts. Son los mismos valores que antes estaban fijos en el código: nada cambia a la
+ * vista. El acento y las dos primeras series siguen saliendo de la paleta (--eco-*, usePaleta()).
+ */
+@theme inline {
+  /* Para pintar con Tailwind lo que acompaña a una gráfica (punto de la leyenda, tabla alternativa) */
+  --color-serie-4: var(--graf-serie-4);
+  --color-serie-5: var(--graf-serie-5);
+  --color-serie-6: var(--graf-serie-6);
+  --color-serie-7: var(--graf-serie-7);
+}
+
+:root {
+  --graf-texto: #475569; /* leyenda y textos generales */
+  --graf-eje: #64748b; /* números y etiquetas de los ejes */
+  --graf-rejilla: rgb(100 116 139 / 0.12);
+  --graf-globo-fondo: rgb(255 255 255 / 0.96);
+  --graf-globo-titulo: #0f172a;
+  --graf-globo-texto: #334155;
+  --graf-globo-borde: rgb(148 163 184 / 0.4);
+  /* Series 4 a 7, después del acento, el segundo color y el degradado de la paleta */
+  --graf-serie-4: #f59e0b;
+  --graf-serie-5: #db2777;
+  --graf-serie-6: #7c3aed;
+  --graf-serie-7: #64748b;
+}
+[data-theme='dark'] {
+  --graf-texto: #cbd5e1;
+  --graf-eje: #94a3b8;
+  --graf-rejilla: rgb(255 255 255 / 0.07);
+  --graf-globo-fondo: rgb(30 41 59 / 0.95);
+  --graf-globo-titulo: #f1f5f9;
+  --graf-globo-texto: #cbd5e1;
+  --graf-globo-borde: rgb(255 255 255 / 0.12);
+}

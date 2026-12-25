@@ -24,8 +24,8 @@ export async function confirmarCorreo(t: string, p: Peticion): Promise<boolean> 
         "SELECT email, nombre FROM seguridad.usuarios WHERE rol = 'superadmin' AND activo AND deleted_at IS NULL",
       );
       for (const a of admins) {
-        await enviarCorreo(a.email, a.nombre ?? '', 'Nueva solicitud de acceso al CRM', 'Nueva solicitud de acceso', [
-          `${(tok.nombre_completo ?? '').trim() || tok.username} (${tok.email}) pidió acceso al CRM y ya confirmó su correo.`,
+        await enviarCorreo(a.email, a.nombre ?? '', 'Nueva solicitud de acceso a Ecognia', 'Nueva solicitud de acceso', [
+          `${(tok.nombre_completo ?? '').trim() || tok.username} (${tok.email}) pidió acceso a Ecognia y ya confirmó su correo.`,
           'Revisa la solicitud, elige su rol y apruébala o recházala.',
         ], { texto: 'Revisar solicitudes', url: urlApp('usuarios?tab=solicitudes') });
       }

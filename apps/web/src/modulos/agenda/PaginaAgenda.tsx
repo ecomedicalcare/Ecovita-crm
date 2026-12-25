@@ -1,10 +1,9 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { CabeceraPagina, Cargando, FalloLinea, Pagina, useYaAbierto } from '@/kit';
+import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useAuth } from '@/auth/AuthContext';
 import type { CitaAgenda } from '@ecovita/shared';
-import { Boton, BotonIcono, Icono, PestanasGoo, abrirMenu, useMedia } from '@/kit';
-import { CompartirTv } from './tv/CompartirTv';
-import { ModalExportar } from './reporte/ModalExportar';
+import { Boton, BotonIcono, Icono, PestanasGoo, abrirMenu, useMedia, hayCapaAbierta } from '@/kit';
 import { useConsulta, useVista } from '@/lib/consulta';
 import * as api from './api';
 import { ejecutar, moverCita } from './acciones';
@@ -12,18 +11,15 @@ import { Filtros, Franja } from './Cabecera';
 import { Pie, type ClaveLg } from './Pie';
 import { SIN_FAB, Zafacon, useBorradas } from './Zafacon';
 import { Detalle } from './Detalle';
-import { ModalCita, type PedidoCita } from './cita/ModalCita';
+import type { PedidoCita } from './cita/ModalCita';
 import { separar } from './cita/estado';
-import { ListaEspera } from './ListaEspera';
 import { Tarjeta, type Rapida } from './Tarjeta';
-import { ModalCobro, type PedidoCobro } from './cobro/ModalCobro';
-import { PanelCierre } from './cierre/PanelCierre';
+import type { PedidoCobro } from './cobro/ModalCobro';
 import { imprimirCierreDirecto, useCierreAuto } from './cierre/auto';
 import { ResumenVista } from './ResumenVista';
 import { TotalesDia } from './TotalesDia';
 import { DiaCitas } from './DiaCitas';
 import { exportarAnual } from './reporte/exportar';
-import { PanelAvisos } from './avisos/PanelAvisos';
 import { AvisoTareas } from '../tareas/AvisoTareas';
 import { useTareasAgenda } from './tareas/useTareasAgenda';
 import { TareasDia, TareasPeriodo } from './tareas/ChipTarea';
@@ -40,8 +36,16 @@ import { Anio } from './vistas/Anio';
 import { marcasMedicos } from './vistas/Bloque';
 import { Lista, Sala } from './vistas/Lista';
 import { Rejilla } from './vistas/Rejilla';
-import '@/kit/estilos/modulos/historia.css';
-import '@/estilos/modulo-agenda.css';
+import '@/estilos/modulos-propios.css';
+
+// M4 (rapidez): modales y paneles en su propio archivo; se bajan la primera vez que se abren
+const CompartirTv = lazy(() => import('./tv/CompartirTv').then((m) => ({ default: m.CompartirTv })));
+const ModalExportar = lazy(() => import('./reporte/ModalExportar').then((m) => ({ default: m.ModalExportar })));
+const ModalCita = lazy(() => import('./cita/ModalCita').then((m) => ({ default: m.ModalCita })));
+const ListaEspera = lazy(() => import('./ListaEspera').then((m) => ({ default: m.ListaEspera })));
+const ModalCobro = lazy(() => import('./cobro/ModalCobro').then((m) => ({ default: m.ModalCobro })));
+const PanelCierre = lazy(() => import('./cierre/PanelCierre').then((m) => ({ default: m.PanelCierre })));
+const PanelAvisos = lazy(() => import('./avisos/PanelAvisos').then((m) => ({ default: m.PanelAvisos })));
 
 /**
  * Agenda = agenda.php, rediseñada a todo el ancho (sin panel lateral): franja de hoy, una barra de mando (vistas,
@@ -57,9 +61,13 @@ const VISTAS: [string, string, string][] = [
 export function PaginaAgenda() {
   const navegar = useNavigate();
   const { puede } = useAuth();
-  const { datos: op } = useConsulta(api.CLAVE_OPCIONES, api.opciones, { frescoMs: 120_000 });
+  const { datos: op, error: errOp, recargar: recargarOp } = useConsulta(api.CLAVE_OPCIONES, api.opciones, { frescoMs: 120_000 });
   const hoy = op?.hoy ?? new Date(Date.now() - 4 * 3600_000).toISOString().slice(0, 10);
-  const [vista, setVista] = useVista('agenda:vista', 'day');
+  // ?vista= de la URL manda al cargar o al abrir un enlace (PestanasGoo la escribe al cambiar)
+  const vUrl = new URLSearchParams(location.search).get('vista');
+  const deUrl = VISTAS.some((x) => x[0] === vUrl) ? vUrl! : null;
+  const [vista, setVista] = useVista('agenda:vista', deUrl ?? 'day');
+  useEffect(() => { if (deUrl && deUrl !== vista) setVista(deUrl); }, []); // eslint-disable-line react-hooks/exhaustive-deps
   const [fecha, setFecha] = useVista('agenda:fecha', '');
   const [f, setF] = useVista('agenda:filtros', api.FILTROS_INICIO);
   const [rango, setRango] = useVista<[string, string]>('agenda:lista', ['', '']);
@@ -86,6 +94,9 @@ export function PaginaAgenda() {
   const resAnio = useConsulta(claveRes, () => api.resumen(claveRes), { activa: vista === 'year', mantener: true, cadaMs: 60_000 });
   const marcas = useMemo(() => marcasMedicos(op?.medicos ?? []), [op]);
   const { datos: k } = useConsulta(api.CLAVE_KPIS, api.kpis, { cadaMs: 30_000, mantener: true });
+  // pon-4b (A12): quién de los médicos ya está en el centro (solo en «Médicos» y hoy)
+  const { datos: enC } = useConsulta(api.CLAVE_EN_CENTRO, api.enCentro, { activa: vista === 'medicos' && fe === hoy, cadaMs: 60_000, mantener: true });
+  const presentes = useMemo(() => new Map((enC ?? []).map((x) => [x.medico_id, x.desde])), [enC]);
   const citas = useMemo(() => ev.datos?.citas ?? [], [ev.datos]);
   const fest = ev.datos?.festivos ?? {};
   const poner = useCallback((c: Partial<api.FiltrosAgenda>) => setF((a) => ({ ...a, ...c })), [setF]);
@@ -107,6 +118,7 @@ export function PaginaAgenda() {
   const [avisosAb, setAvisosAb] = useState(false);
   const [tvAb, setTvAb] = useState(false);
   const [expAb, setExpAb] = useState(false);
+  const ya = { cita: useYaAbierto(!!nueva), espera: useYaAbierto(espera), cobro: useYaAbierto(!!cobro), cierre: useYaAbierto(cierreAb), avisos: useYaAbierto(avisosAb), tv: useYaAbierto(tvAb), exp: useYaAbierto(expAb) };
   const accion = useCallback((c: CitaAgenda, a: Parameters<typeof ejecutar>[1]) => void ejecutar(c, a, {
     irRegistro: (id) => navegar(`/pacientes/nuevo?cita=${id}`), editar: (id) => { setSel(null); setNueva({ id }); }, cerrar: () => setSel(null), cobrar: setCobro,
     sinFactura: puede('puede_atender_sin_factura'), // fin-13e
@@ -121,11 +133,11 @@ export function PaginaAgenda() {
   useEffect(() => {
     const k = (e: KeyboardEvent) => {
       const t = e.target as HTMLElement;
-      if (e.ctrlKey || e.metaKey || e.altKey || /input|textarea|select/i.test(t.tagName) || t.isContentEditable || document.querySelector('.ck-modal-ov.is-open, .ck-drawer-ov.is-open, .ck-modal-ov')) return;
+      if (e.ctrlKey || e.metaKey || e.altKey || /input|textarea|select/i.test(t.tagName) || t.isContentEditable || hayCapaAbierta()) return;
       const n = Number(e.key);
       if (n >= 1 && n <= 7) cambiarVista(VISTAS[n - 1]![0]);
-      else if (e.key === 'ArrowLeft' && vista !== 'sala') setFecha(mover(vista, fe, -1));
-      else if (e.key === 'ArrowRight' && vista !== 'sala') setFecha(mover(vista, fe, 1));
+      else if (e.key === 'ArrowLeft' && vista !== 'sala' && vista !== 'list') setFecha(mover(vista, fe, -1));
+      else if (e.key === 'ArrowRight' && vista !== 'sala' && vista !== 'list') setFecha(mover(vista, fe, 1));
       else if (e.key.toLowerCase() === 't') setFecha(hoy);
       else if (e.key === '/') { e.preventDefault(); document.querySelector<HTMLInputElement>('.ag-busca input')?.focus(); }
       else return;
@@ -138,36 +150,32 @@ export function PaginaAgenda() {
     op?.perm.tareas && { ico: 'list-todo', txt: 'Tareas', fn: () => navegar('/tareas') },
     op?.perm.eliminar && sinFab && { ico: 'trash-2', txt: `Borradas hoy${nBorradas ? ` (${nBorradas})` : ''}`, fn: () => setBorradasAb(true) },
     '-',
-    { ico: 'calendar-range', txt: 'Reporte anual offline', fn: () => void exportarAnual(Number(fe.slice(0, 4))) },
+    { ico: 'calendar-range', txt: 'Reporte anual sin conexión', fn: () => void exportarAnual(Number(fe.slice(0, 4))) },
     { ico: 'download', txt: 'Exportar o imprimir', fn: () => setExpAb(true) },
   ]);
 
   const cuerpo = () => {
-    if (!op) return <div className="eco-esqueleto" aria-busy="true"><i /><i /><i /></div>;
+    // M4: si las opciones no cargan, se dice y se puede reintentar (antes el esqueleto quedaba para siempre)
+    if (!op) return errOp ? <FalloLinea mensaje={errOp} onReintentar={recargarOp} /> : <Cargando />;
     if (vista === 'month') return <Mes fecha={fe} hoy={hoy} citas={citas} festivos={fest} horarios={op.horarios} marcas={marcas} abrir={verRapida} irDia={setDiaVer}
       mover={op.perm.editar ? arrastrar : undefined} papelera={op.perm.eliminar ? (c) => accion(c, 'papelera') : undefined} tareas={ta ? (d, n) => <TareasDia ta={ta} fecha={d} max={n} /> : undefined} />;
     if (vista === 'year') return <Anio fecha={fe} hoy={hoy} d={an.datos} r={resAnio.datos} horarios={op.horarios} irDia={setDiaVer} irMes={(m) => { setFecha(m); cambiarVista('month'); }} cambiarAnio={(dir) => setFecha(mover('year', fe, dir))} />;
     if (vista === 'list') return <>{ta && <TareasPeriodo ta={ta} />}<Lista citas={citas} hoy={hoy} abrir={setSel} desde={ev.datos?.desde ?? ''} hasta={ev.datos?.hasta ?? ''} rango={(d, h) => setRango([d, h])} alFiltrar={setFiltradas} centro="Agenda" /></>;
     if (vista === 'sala') return <Sala citas={citas} abrir={setSel} accion={(c, p) => accion(c, p)} puede={op.perm.cambiarEstado} imprimir={imprimirVista} />;
     const h = horarioDe(fe, op.horarios);
-    return <Rejilla columnas={columnasDe(vista, fe, hoy, citas, fest, op, f.medico, setDiaVer, imprimirMedico)} inicio={h.inicio} fin={h.fin} slot={op.slot} abrir={verRapida} clase={`is-${vista}`} verDia={setDiaVer}
+    return <Rejilla columnas={columnasDe(vista, fe, hoy, citas, fest, op, f.medico, setDiaVer, imprimirMedico, presentes)} inicio={h.inicio} fin={h.fin} slot={op.slot} abrir={verRapida} clase={`is-${vista}`} verDia={setDiaVer}
       crear={op.perm.crear ? (d, h, m, dur) => setNueva({ fecha: d, hora: h, medico: m, prefill: dur ? { duracion_manual: String(dur) } : undefined }) : undefined}
       mover={op.perm.editar ? arrastrar : undefined} papelera={op.perm.eliminar ? (c) => accion(c, 'papelera') : undefined} marcas={marcas} detalle={vista === 'day' || vista === 'medicos'}
       tareas={ta && (vista === 'day' || vista === 'week') ? { hay: ta.todas.length > 0, dia: (d) => <TareasDia ta={ta} fecha={d} max={vista === 'week' ? 3 : undefined} /> } : undefined} />;
   };
 
   return (
-    <div className="ck-page ag-page ck-apilado min-h-0 p-0 [&_b]:tabular-nums [&_small]:tabular-nums print:overflow-visible print:border-border print:bg-white print:shadow-none print:color-exacto">
-      {/* Título, fecha de hoy y «Nueva cita» siempre en la misma línea (como agenda.php); los KPIs debajo */}
-      <header className="ck-header ag-cabeza flex-col flex-nowrap items-stretch gap-1">
-        {/* S7 (HOM-015, RES-006): encabezado del kit, con la fecha de hoy como ck-sub (pasa de línea, nunca se corta) y «Nueva cita» en ck-actions */}
-        <div className="flex min-w-0 flex-wrap items-start justify-between gap-x-3.5 gap-y-2">
-          <div className="min-w-0">
-            <h1 className="ck-title"><span className="ck-title__ico"><Icono n="calendar" /></span> Agenda</h1>
-            <p className="ck-sub mt-1">{fechaLargaHoy(hoy)}</p>
-          </div>
-          {op?.perm.crear && <div className="ck-actions flex-none print:hidden"><Boton variante="primary" icono="calendar-plus" onClick={() => setNueva({ fecha: vista === 'sala' ? hoy : fe })}>Nueva cita</Boton></div>}
-        </div>
+    <Pagina clase="ag-page min-h-0 p-0 [&_b]:tabular-nums [&_small]:tabular-nums print:overflow-visible print:border-border print:bg-white print:shadow-none print:color-exacto">
+      {/* Título, fecha de hoy y «Nueva cita» siempre en la misma línea; los KPIs debajo. Encabezado del kit (S7, HOM-015, RES-006) */}
+      <header className="flex flex-col gap-2">
+        <CabeceraPagina icono="calendar" titulo="Agenda" sub={fechaLargaHoy(hoy)} clase="mb-0 gap-x-4 gap-y-2" claseTexto="min-w-0" claseSub="mt-2"
+          claseAcciones="flex-none print:hidden max-sm:w-full max-sm:*:flex-auto max-sm:*:justify-center"
+          acciones={op?.perm.crear && <Boton variante="primary" icono="calendar-plus" onClick={() => setNueva({ fecha: vista === 'sala' ? hoy : fe })}>Nueva cita</Boton>} />
         <Franja k={k} sigue={k?.sigue ?? null} />
         <AvisoInsumos fecha={vista === 'sala' ? hoy : fe} />
         <AvisoFacturas />
@@ -177,8 +185,8 @@ export function PaginaAgenda() {
         activa={vista} onCambiar={cambiarVista} etiqueta="Vista del calendario" url="vista" />
       {/* Revisión impecable (Carlos, 2-dic): el buscador va primero y ocupa el espacio libre (su fila
           en pantallas medianas; una sola fila en las grandes); en el celular, herramientas → resumen → buscador. Las vistas van a todo el ancho debajo. */}
-      <div className="ag-herr @container relative z-45 flex flex-wrap items-center justify-between gap-y-2 rounded-2xl border border-border bg-card px-2.5 py-2 shadow-sm print:hidden" ref={barra}>
-        <nav className={cn(GRUPO, 'flex-initial @2xl:pl-0 @7xl:pl-3 @7xl:before:absolute @7xl:before:inset-y-1.5 @7xl:before:left-0 @7xl:before:w-px @7xl:before:bg-border @max-2xl:grid @max-2xl:grid-cols-2 @max-2xl:pt-0 @max-3xs:grid-cols-1 [&_.ck-btn]:font-semibold max-sm:[&_.ck-btn]:text-xs @max-2xl:[&_.ck-btn]:min-w-0 @max-2xl:[&_.ck-btn]:justify-center @max-2xl:[&_.ck-btn]:h-auto @max-2xl:[&_.ck-btn]:min-h-9 @max-2xl:[&_.ck-btn]:whitespace-normal @max-2xl:[&_.ck-btn]:text-center @max-2xl:[&_.ck-btn]:leading-tight')} aria-label="Herramientas de la agenda">
+      <div className="ag-herr @container relative z-45 flex flex-wrap items-center justify-between gap-y-2 rounded-2xl border border-border bg-card p-2 shadow-sm print:hidden" ref={barra}>
+        <nav className={cn(GRUPO, 'flex-initial @2xl:pl-0 @7xl:pl-3 @7xl:before:absolute @7xl:before:inset-y-1.5 @7xl:before:left-0 @7xl:before:w-px @7xl:before:bg-border @max-2xl:grid @max-2xl:grid-cols-2 @max-2xl:pt-0 @max-3xs:grid-cols-1 [&_[data-slot=button]]:font-semibold max-sm:[&_[data-slot=button]]:text-xs @max-2xl:[&_[data-slot=button]]:min-w-0 @max-2xl:[&_[data-slot=button]]:justify-center @max-2xl:[&_[data-slot=button]]:h-auto @max-2xl:[&_[data-slot=button]]:min-h-9 pointer-coarse:[&_[data-slot=button]]:min-h-12 @max-2xl:[&_[data-slot=button]]:whitespace-normal @max-2xl:[&_[data-slot=button]]:text-center @max-2xl:[&_[data-slot=button]]:leading-tight')} aria-label="Herramientas de la agenda">
           <Boton variante="ghost" tamano="sm" icono="hourglass" onClick={() => setEspera(true)}>Lista de espera</Boton>
           <Boton variante="ghost" tamano="sm" icono="receipt" onClick={() => abrirCierre(periodoDe(vista), vista === 'sala' ? hoy : fe)}>Cierre de caja</Boton>
           <Boton variante="ghost" tamano="sm" icono="send" onClick={() => setAvisosAb(true)}>Avisos y recordatorios</Boton>
@@ -191,11 +199,12 @@ export function PaginaAgenda() {
         <div className={cn(GRUPO, SEPARADOR, 'flex-1 basis-72 @2xl:order-first @2xl:basis-full @2xl:pl-0 @2xl:before:hidden @7xl:basis-72 @max-2xl:max-w-none')}><Filtros f={f} poner={poner} op={op} /></div>
       </div>
       <section className="ag-cal leyenda relative z-1 overflow-hidden rounded-2xl border border-border bg-card print:overflow-visible print:border-border print:bg-white print:shadow-none" data-lg={foco ?? fijo ?? undefined} aria-busy={ev.actualizando}>
-        <div className="flex flex-wrap items-center gap-x-3.5 gap-y-2 border-b border-border px-3.5 py-3">
-          {vista !== 'sala' && (
-            <div className="flex items-center gap-1 print:hidden">
+        <div className="flex flex-wrap items-center gap-x-4 gap-y-2 border-b border-border p-4">
+          {/* La Lista tiene su propio rango con su «Hoy»: las flechas movían la fecha a escondidas (BTN-002) */}
+          {vista !== 'sala' && vista !== 'list' && (
+            <div className="flex items-center gap-2 print:hidden">
               <BotonIcono icono="chevron-left" etiqueta="Período anterior (←)" onClick={() => setFecha(mover(vista, fe, -1))} />
-              <Boton variante="ghost" tamano="sm" disabled={vista === 'list' ? rango[0] === hoy && rango[1] === hoy : fe === hoy} onClick={() => (vista === 'list' ? setRango([hoy, hoy]) : setFecha(hoy))}>Hoy</Boton>
+              <Boton variante="ghost" tamano="sm" disabled={fe === hoy} onClick={() => setFecha(hoy)}>Hoy</Boton>
               <BotonIcono icono="chevron-right" etiqueta="Período siguiente (→)" onClick={() => setFecha(mover(vista, fe, 1))} />
             </div>
           )}
@@ -207,27 +216,29 @@ export function PaginaAgenda() {
             return <TotalesDia citas={ev.datos?.citas ?? []} desde={d} hasta={h} etiqueta={vista === 'day' ? 'del día' : vista === 'week' ? 'de la semana' : 'del mes'} accion={impr} />;
           })()}
         </div>
-        {ev.error && !ev.datos ? <p className="hc-err" role="alert">{ev.error}</p> : cuerpo()}
+        {ev.error && !ev.datos ? <FalloLinea mensaje={ev.error} onReintentar={ev.recargar} /> : cuerpo()}
         {vista !== 'year' && <Pie citas={citas} festivos={Object.keys(fest).length} foco={foco} fijo={fijo} setFoco={setFoco} setFijo={setFijo} cargando={ev.actualizando} />}
       </section>
       {op && <Tarjeta r={rapida && { ...rapida, c: ev.datos?.citas.find((x) => x.id === rapida.c.id) ?? rapida.c }} op={op} hoy={hoy} onCerrar={cerrarRapida} accion={accion} detalle={setSel} />}
       {op && <DiaCitas fecha={diaVer} filtros={f} marcas={marcas} onCerrar={() => setDiaVer(null)} abrirCita={setSel} irDia={irDia} />}
       {op && <Detalle base={sel} op={op} hoy={hoy} onCerrar={() => setSel(null)} accion={accion} />}
-      {op && <ListaEspera abierto={espera} op={op} onCerrar={() => setEspera(false)} agendar={(e) => {
+      <Suspense fallback={null}>
+      {op && ya.espera && <ListaEspera abierto={espera} op={op} onCerrar={() => setEspera(false)} agendar={(e) => {
         const [n, a] = separar(e.nombre);
         setEspera(false);
         setNueva({ fecha: hoy, medico: e.medico_id, esperaId: e.id, prefill: { paciente_id: e.paciente_id, nombre: n, apellido: a, telefono: e.telefono ?? '', email: e.email ?? '',
           estudios: [{ item_id: op.estudios.find((x) => x.nombre === e.estudio)?.id ?? null, estudio: e.estudio ?? '', costo: '', medico_id: null, descuento_tipo: 'ninguno', descuento_valor: '', cobertura: '' }] } });
       }} />}
-      <ModalCobro pedido={cobro} onCerrar={() => setCobro(null)} />
-      {op && <PanelCierre abierto={cierreAb} op={op} inicio={cierreDe} onCerrar={() => setCierreAb(false)} />}
+      {ya.cobro && <ModalCobro pedido={cobro} onCerrar={() => setCobro(null)} />}
+      {op && ya.cierre && <PanelCierre abierto={cierreAb} op={op} inicio={cierreDe} onCerrar={() => setCierreAb(false)} />}
       {op?.perm.eliminar && <Zafacon lista={borradasAb} onLista={setBorradasAb} />}
-      {op?.perm.tareas && <div className="contents [&_.tar-aviso]:bottom-19.5! [&_.tar-aviso-pill]:bottom-19.5! [.ag-arr-agarra_&_.tar-aviso]:pointer-events-none [.ag-arr-agarra_&_.tar-aviso]:opacity-0 [.ag-arr-agarra_&_.tar-aviso-pill]:pointer-events-none [.ag-arr-agarra_&_.tar-aviso-pill]:opacity-0"><AvisoTareas /></div>}
-      <ModalExportar abierto={expAb} onCerrar={() => setExpAb(false)} f={f} op={op} vista={VISTAS.find((x) => x[0] === vista)?.[1] ?? ''}
-        desde={vista === 'sala' ? hoy : ev.datos?.desde ?? fe} hasta={vista === 'sala' ? hoy : ev.datos?.hasta ?? fe} />
-      <CompartirTv abierto={tvAb} onCerrar={() => setTvAb(false)} puedeLlamar={!!op && (op.perm.cambiarEstado || op.perm.configurar)} />
-      {op && <PanelAvisos abierto={avisosAb} op={op} onCerrar={() => setAvisosAb(false)} />}
-      {op && <ModalCita pedido={nueva} op={op} onCerrar={() => setNueva(null)} alGuardar={() => undefined} />}
-    </div>
+      {op?.perm.tareas && <AvisoTareas enAgenda />}
+      {ya.exp && <ModalExportar abierto={expAb} onCerrar={() => setExpAb(false)} f={f} op={op} vista={VISTAS.find((x) => x[0] === vista)?.[1] ?? ''}
+        desde={vista === 'sala' ? hoy : ev.datos?.desde ?? fe} hasta={vista === 'sala' ? hoy : ev.datos?.hasta ?? fe} />}
+      {ya.tv && <CompartirTv abierto={tvAb} onCerrar={() => setTvAb(false)} puedeLlamar={!!op && (op.perm.cambiarEstado || op.perm.configurar)} />}
+      {op && ya.avisos && <PanelAvisos abierto={avisosAb} op={op} onCerrar={() => setAvisosAb(false)} />}
+      {op && ya.cita && <ModalCita pedido={nueva} op={op} onCerrar={() => setNueva(null)} alGuardar={() => undefined} />}
+      </Suspense>
+    </Pagina>
   );
 }

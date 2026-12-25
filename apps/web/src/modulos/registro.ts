@@ -27,7 +27,10 @@ export interface Modulo {
 const conApi = <M,>(importar: () => Promise<M>, usar: (m: M) => void) => () => void importar().then(usar).catch(() => undefined);
 export const MODULOS: Modulo[] = [
   { clave: 'dashboard', ruta: '/', Pagina: cargar(() => import('./inicio/PaginaInicio'), 'PaginaInicio') },
-  ...[{ k: 'configuracion', ruta: '/configuracion', P: cargar(() => import('./configuracion/PaginaCentro'), 'default') }, ...[...AREAS_CFG, AREA_HUB].map((a) => ({ k: a.k, ruta: `/configuracion/${a.clave}`, P: cargar(() => import('./configuracion/PaginaArea'), 'default') }))].map(({ k, ruta, P }) => ({ clave: k, ruta, permiso: 'puede_ver_configuracion' as const, Pagina: P })),
+  { clave: 'apps', ruta: '/apps', Pagina: cargar(() => import('./apps/PaginaApps'), 'PaginaApps') }, // vista aplicaciones (app-4)
+  ...[{ k: 'configuracion', ruta: '/configuracion', P: cargar(() => import('./configuracion/PaginaCentro'), 'default') }, ...[...AREAS_CFG, AREA_HUB].map((a) => ({ k: a.k, ruta: `/configuracion/${a.clave}`, P: cargar(() => import('./configuracion/PaginaArea'), 'default') }))].map(({ k, ruta, P }) => ({ clave: k, ruta, Pagina: P,
+    // cfg-nom (C4/C5): a Configuraciones › Nómina y personal entra también quien ve Nómina (desde su botón «Configurar»)
+    permiso: k === 'cfg_nomina' ? ['puede_ver_configuracion', 'puede_ver_nomina'] as const : 'puede_ver_configuracion' as const })),
   { clave: 'item', ruta: '/item', permiso: 'puede_ver_items', Pagina: cargar(() => import('./items/PaginaItems'), 'default') },
   { clave: 'item', ruta: '/item/masivos', permiso: 'puede_ver_items', Pagina: cargar(() => import('./items/masivos/PaginaMasivos'), 'default') },
   ...([['/item/nuevo', 'puede_crear_items'], ['/item/:id/editar', 'puede_editar_items']] as const).map(([ruta, permiso]) => ({ clave: 'item', ruta, permiso, Pagina: cargar(() => import('./items/form/PaginaFormItem'), 'default') })),
@@ -123,7 +126,11 @@ export const MODULOS: Modulo[] = [
     Pagina: cargar(() => import('./certificados/PaginaCertificados'), 'default'),
   },
   ...([['/pacs/nuevo', 'puede_crear_pacs', () => import('./pacs/nuevo/PaginaNuevo')], ['/pacs/plantillas', 'puede_editar_pacs', () => import('./pacs/plantillas/PaginaPlantillas')],
+    ['/pacs/sin-asignar', 'puede_editar_pacs', () => import('./pacs/sin-asignar/PaginaSinAsignar')],
+    ['/pacs/guia-puente', 'puede_cfg_pacs', () => import('./pacs/guia/PaginaGuiaPuente')],
+    ['/pacs/plantillas/frases', 'puede_editar_pacs', () => import('./pacs/plantillas/frases/PaginaFrases')],
     ['/pacs/plantillas/:pid', 'puede_editar_pacs', () => import('./pacs/plantillas/editor/PaginaEditorPlantilla')], ['/pacs/:id/informe', 'puede_ver_pacs', () => import('./pacs/informe/PaginaInforme')],
+    ['/pacs/:id/mapa', 'puede_ver_pacs', () => import('./pacs/mapa/PaginaMapa')],
     ['/pacs/:id', 'puede_ver_pacs', () => import('./pacs/estudio/PaginaEstudio')]] as const).map(([ruta, permiso, imp]) => ({ clave: 'pacs', ruta, permiso, Pagina: cargar(imp as () => Promise<{ default: ComponentType }>, 'default') })),
   { clave: 'pacs', ruta: '/pacs', permiso: 'puede_ver_pacs', datos: conApi(() => import('./pacs/api'), (pacs) => { precargar(pacs.CLAVE_OPC, pacs.opciones); }), Pagina: cargar(() => import('./pacs/lista/PaginaPacs'), 'default') },
   { clave: 'evaluacion_medica', ruta: '/evaluacion_medica/nueva', permiso: 'puede_crear_evaluaciones', Pagina: cargar(() => import('./evaluaciones/form/PaginaFormEval'), 'default') }, // formulario: nueva, ver y editar
@@ -136,13 +143,6 @@ export const MODULOS: Modulo[] = [
     permiso: 'puede_ver_evaluaciones',
     datos: conApi(() => import('./evaluaciones/api'), (ev) => { precargar(ev.CLAVE_OPC, ev.opciones); }),
     Pagina: cargar(() => import('./evaluaciones/PaginaEvaluaciones'), 'default'),
-  },
-  {
-    // Plantillas de texto por tipo e idioma
-    clave: 'certificados',
-    ruta: '/certificados/plantillas',
-    permiso: 'puede_editar_certificados',
-    Pagina: cargar(() => import('./certificados/plantillas/PaginaPlantillas'), 'default'),
   },
   {
     // Detalle de un certificado (modo ver)
@@ -165,13 +165,6 @@ export const MODULOS: Modulo[] = [
     permiso: 'puede_ver_documentos_legales',
     datos: conApi(() => import('./medicolegal/api'), (ml) => { precargar(ml.CLAVE_OPC, ml.opciones); precargar(ml.claveStats('6m'), () => ml.stats(ml.claveStats('6m'))); }),
     Pagina: cargar(() => import('./medicolegal/PaginaMedicoLegales'), 'default'),
-  },
-  {
-    // Plantillas de documentos legales
-    clave: 'documentos_legales',
-    ruta: '/medico-legales/plantillas',
-    permiso: 'puede_gestionar_plantillas_doc',
-    Pagina: cargar(() => import('./medicolegal/plantillas/PaginaPlantillasDl'), 'default'),
   },
   {
     // Ver y firmar: nuevo con ?paciente=&plantilla= o uno existente /medico-legales/:id
@@ -229,6 +222,12 @@ export const MODULOS: Modulo[] = [
     ruta: '/medicos/:id',
     Pagina: cargar(() => import('./medicos/ficha/PaginaMedico'), 'PaginaMedico'),
   },
+  // pon-2b: la tableta de recepción, solo con «Kiosco de ponche» (Carlos, 16-dic-2026)
+  // hon-4b (P7): el portal del médico vinculado a su usuario; solo ve lo suyo
+  { clave: 'mis_honorarios', ruta: '/mis-honorarios', permiso: 'puede_ver_mis_honorarios', Pagina: cargar(() => import('./mis-honorarios/PaginaMisHonorarios'), 'PaginaMisHonorarios') },
+  { clave: 'kiosco-ponche', ruta: '/kiosco-ponche', permiso: 'puede_usar_kiosco_ponche', Pagina: cargar(() => import('./ponchar/kiosco/PaginaKiosco'), 'PaginaKiosco') },
+  // pon-2a: cada empleado marca su asistencia; basta la sesión (la API exige el empleado unido al usuario)
+  { clave: 'ponchar', ruta: '/ponchar', datos: conApi(() => import('./ponchar/api'), (m) => { precargar(m.CLAVE_MIO, m.mio); }), Pagina: cargar(() => import('./ponchar/PaginaPonchar'), 'PaginaPonchar') },
   {
     clave: 'perfil',
     ruta: '/perfil',
@@ -252,12 +251,23 @@ export const MODULOS: Modulo[] = [
     Pagina: cargar(() => import('./usuarios/PaginaUsuarios'), 'PaginaUsuarios'),
   },
   {
-    // Migración a PostgreSQL (docs/postgres/plan.md): solo el superadmin; no está en el menú (se abre en /migracion).
+    // Copia final de pacientes del sistema anterior (lim-1, docs/modulos/limpio.md): solo el superadmin, fuera del
+    // menú; se borra después del corte (30-dic-2026).
     clave: 'migracion',
     ruta: '/migracion',
     soloSuperadmin: true,
     Pagina: cargar(() => import('./migracion/PaginaMigracion'), 'PaginaMigracion'),
   },
+  {
+    // Base de datos (lim-1): conexión a PostgreSQL y migraciones del esquema; solo el superadmin, fuera del menú.
+    clave: 'basedatos',
+    ruta: '/base-datos',
+    soloSuperadmin: true,
+    Pagina: cargar(() => import('./basedatos/PaginaBaseDatos'), 'PaginaBaseDatos'),
+  },
+  // con-2 y con-3: la bandeja del médico y su pantalla de consulta; cada uno ve solo lo suyo (lo decide la API)
+  { clave: 'consultorio', ruta: '/consultorio', permiso: 'puede_ver_consultorio', Pagina: cargar(() => import('./consultorio/PaginaConsultorio'), 'PaginaConsultorio') },
+  { clave: 'consultorio', ruta: '/consultorio/:id', permiso: 'puede_ver_consultorio', Pagina: cargar(() => import('./consultorio/consulta/PaginaConsulta'), 'PaginaConsulta') },
   {
     clave: 'kit',
     ruta: '/kit',

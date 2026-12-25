@@ -50,7 +50,7 @@ export async function actualizarDe(yo: number, uid: number, d: { nombre: string;
     { nombre_completo: antes.nombre, email: antes.email, telefono: antes.telefono, rol: antes.rol }, { nombre_completo: d.nombre, email: d.email, telefono: d.telefono, rol });
   if (d.email !== (antes.email ?? '').toLowerCase() && (await politica()).avisarCambios) {
     await enviarCorreo(antes.email, antes.nombre, 'Se cambió el correo de tu cuenta', 'Correo de la cuenta actualizado', [
-      `Un administrador cambió el correo de tu cuenta del CRM a ${d.email}. Desde ahora los avisos y enlaces llegarán allí.`,
+      `Un administrador cambió el correo de tu cuenta de Ecognia a ${d.email}. Desde ahora los avisos y enlaces llegarán allí.`,
       `Desde la red ${p.ip}.`,
       'Si no fuiste tú, avisa de inmediato al administrador del sistema.',
     ]);

@@ -1,10 +1,13 @@
-import { useEffect, useId, useLayoutEffect, useRef, type CSSProperties, type KeyboardEvent, type ReactNode } from 'react';
+import { useEffect, useId, useLayoutEffect, useRef, useState, type CSSProperties, type KeyboardEvent, type ReactNode } from 'react';
 import { trasPintar } from '@/lib/trasPintar';
 import { REDUCIDO } from '../formato';
 import { Bandera } from '../Bandera';
 import { Icono } from '../Icono';
 import { useScrollHint } from '../useScrollHint';
 import { crearMovimiento } from './movimiento';
+import { BARRA_SECCIONES, ICONO_SECCIONES, NAV_SECCIONES, TAB_SECCIONES, esSecciones, marcarOrden, repartir } from './secciones';
+import { abrirMenu } from '../Menu';
+import { useMedia } from '../useMedia';
 
 /**
  * Pestañas líquidas = CK.Goo(bar, {panes, onChange, url}) del CRM (Pacientes › ver, Agenda, Certificados…).
@@ -14,6 +17,8 @@ import { crearMovimiento } from './movimiento';
 export interface PestanaGoo {
   valor: string;
   etiqueta: string;
+  /** Nombre corto para la rejilla de íconos del celular, cuando el nombre no cabe en su celda (nom-7d). */
+  corta?: string;
   icono?: string;
   /** Código ISO del país: la pestaña lleva su bandera (p. ej. los idiomas de Plantillas de certificados). */
   bandera?: string;
@@ -28,6 +33,12 @@ interface Props {
   activa: string;
   onCambiar: (valor: string) => void;
   paneles?: Record<string, ReactNode>;
+  /** Lo que va entre la barra y los paneles, igual en todas las secciones (sus cifras): encabezado → secciones → cifras →
+   *  contenido (app-7 P1, Carlos 13-dic-2026). */
+  entre?: ReactNode;
+  /** Sin `paneles`: id de lo que las pestañas filtran (su lista), para lectores de pantalla y para bajar hasta ahí en el
+   *  celular al cambiar de sección (Carlos, 13-dic-2026). */
+  controla?: string;
   /** Guarda la pestaña en ?<url>=valor (sin recargar), como la opción `url` del CRM. */
   url?: string;
   pegajosa?: boolean;
@@ -48,7 +59,7 @@ const Filtro = ({ id }: { id: string }) => (
   </svg>
 );
 
-export function PestanasGoo({ pestanas, activa, onCambiar, paneles, url, pegajosa, etiqueta, className = '' }: Props) {
+export function PestanasGoo({ pestanas, activa, onCambiar, paneles, entre, controla, url, pegajosa, etiqueta, className = '' }: Props) {
   const filtroId = `goo${useId().replace(/[^a-zA-Z0-9]/g, '')}`;
   const bar = useRef<HTMLDivElement>(null);
   const nav = useRef<HTMLElement>(null);
@@ -58,6 +69,23 @@ export function PestanasGoo({ pestanas, activa, onCambiar, paneles, url, pegajos
   const mov = useRef<ReturnType<typeof crearMovimiento> | null>(null);
   const previa = useRef<string | null>(null);
   const pista = useScrollHint(nav, bar);
+  // Módulo abierto desde Apps en el celular: secciones como íconos del color del módulo (app-4b)
+  const [secciones, setSecciones] = useState(false);
+  const conIconos = pestanas.every((p) => p.icono);
+  useLayoutEffect(() => {
+    const si = esSecciones(bar.current!, conIconos);
+    setSecciones(si);
+    return si ? marcarOrden(bar.current!) : undefined;
+  }, [conIconos]);
+  // La rejilla (y con ella «Más») solo existe en el celular: en tablet y escritorio siguen todas las pestañas
+  const celular = useMedia('(width < 48rem)');
+  const { visibles, resto } = repartir(pestanas, activa, secciones && celular);
+
+  // Cada pestaña nombra su panel (o la lista que filtra) y cada panel su pestaña, para lectores de pantalla
+  const idT = (v: string) => `${filtroId}-t${pestanas.findIndex((p) => p.valor === v)}`;
+  const idP = (v: string) => `${filtroId}-p${pestanas.findIndex((p) => p.valor === v)}`;
+  const seguir = useRef(false);
+  seguir.current = secciones && celular;
 
   const tabDe = (v: string | null) => nav.current?.querySelector<HTMLElement>(`.ck-goo__tab[data-v="${CSS.escape(v ?? '')}"]`);
 
@@ -100,11 +128,14 @@ export function PestanasGoo({ pestanas, activa, onCambiar, paneles, url, pegajos
         p.classList.toggle('is-active', k === activa);
       });
       previa.current = activa; // la posición la pone el montaje después de pintar (trasPintar)
+      // doc-2b: si las pestañas llegan después del montaje (datos que cargan), la pastilla se pone aquí
+      if (bar.current?.classList.contains('is-ready')) m.posicionar(hacia);
       return;
     }
     if (previa.current === activa) return;
     const desde = tabDe(previa.current);
-    const cD = m.caja(desde ?? hacia);
+    // BTN-3 (res-8): si la pastilla aún se mueve, sale desde donde está ahora (un segundo toque ya no se pierde)
+    const cD = m.animando() ? m.caja(pill.current!) : m.caja(desde ?? hacia);
     const cH = m.caja(hacia);
     const pv = panes.current[previa.current] ?? null;
     previa.current = activa;
@@ -112,6 +143,11 @@ export function PestanasGoo({ pestanas, activa, onCambiar, paneles, url, pegajos
     m.soltar(hacia);
     m.estirar(cD, cH, () => m.posicionar(tabDe(activa)));
     if (paneles) m.revelar(pv, panes.current[activa] ?? null, cH);
+    // En el celular, si lo que cambió quedó bajo el pliegue (tras cifras o pulso), se baja hasta ahí
+    const dest = paneles ? panes.current[activa] : controla ? document.getElementById(controla) : null;
+    if (seguir.current && dest && dest.getBoundingClientRect().top > window.innerHeight * 0.6) {
+      requestAnimationFrame(() => dest.scrollIntoView({ block: 'start', behavior: REDUCIDO ? 'auto' : 'smooth' }));
+    }
     if (url) {
       try {
         const u = new URL(location.href);
@@ -121,15 +157,22 @@ export function PestanasGoo({ pestanas, activa, onCambiar, paneles, url, pegajos
         // sin historial
       }
     }
-  }, [activa, paneles, url]);
+    // doc-2b: también cuando llegan las pestañas (las de idioma se arman al cargar los datos)
+  }, [activa, paneles, url, controla, pestanas.length > 0]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  // La pestaña activa cambia de ancho cuando le sale o le crece el número: la pastilla la sigue (la barra mide igual)
+  const medidas = pestanas.map((p) => `${p.etiqueta}·${p.contador ?? ''}`).join('|');
+  useLayoutEffect(() => {
+    if (bar.current?.classList.contains('is-ready') && !mov.current?.animando()) mov.current?.posicionar(tabDe(previa.current));
+  }, [medidas]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const elegir = (v: string) => {
-    if (v === activa || mov.current?.animando()) return;
+    if (v === activa) return;
     onCambiar(v);
   };
 
   const teclado = (e: KeyboardEvent<HTMLElement>) => {
-    const ts = [...(nav.current?.querySelectorAll<HTMLElement>('.ck-goo__tab') ?? [])];
+    const ts = [...(nav.current?.querySelectorAll<HTMLElement>('[role=tab]') ?? [])];
     const i = ts.indexOf(document.activeElement as HTMLElement);
     if (i < 0) return;
     let j: number | null = null;
@@ -140,7 +183,8 @@ export function PestanasGoo({ pestanas, activa, onCambiar, paneles, url, pegajos
     if (j == null) return;
     e.preventDefault();
     ts[j]!.focus();
-    elegir(pestanas[j]!.valor);
+    const v = visibles[j]?.valor; // «Más» (la última) solo recibe el foco: se abre con Intro o Espacio
+    if (v != null) elegir(v);
   };
 
   const sobre = (el: EventTarget) => {
@@ -151,11 +195,11 @@ export function PestanasGoo({ pestanas, activa, onCambiar, paneles, url, pegajos
 
   return (
     <>
-      <div ref={bar} className={`ck-goo ${pegajosa ? 'ck-goo--sticky' : ''}${pestanas.length <= 3 ? ' is-pocas' : ''} ${className}`}>
+      <div ref={bar} className={`ck-goo ${pegajosa ? 'ck-goo--sticky' : ''}${pestanas.length <= 3 ? ' is-pocas' : ''} ${secciones ? BARRA_SECCIONES : ''} ${className}`}>
         <Filtro id={filtroId} />
         <nav
           ref={nav}
-          className="ck-goo__tabs"
+          className={`ck-goo__tabs ${secciones ? NAV_SECCIONES : ''}`}
           role="tablist"
           aria-label={etiqueta}
           onKeyDown={teclado}
@@ -170,7 +214,7 @@ export function PestanasGoo({ pestanas, activa, onCambiar, paneles, url, pegajos
             <i className="ck-goo__drop" />
             <i className="ck-goo__drop" />
           </span>
-          {pestanas.map((p) => {
+          {visibles.map((p) => {
             const on = p.valor === activa;
             const n = p.contador;
             return (
@@ -178,26 +222,38 @@ export function PestanasGoo({ pestanas, activa, onCambiar, paneles, url, pegajos
                 key={p.valor}
                 type="button"
                 role="tab"
-                className={`ck-goo__tab ${on ? 'is-active' : ''}`}
+                id={idT(p.valor)}
+                aria-controls={paneles ? idP(p.valor) : controla}
+                className={`ck-goo__tab ${on ? 'is-active' : ''} ${secciones ? TAB_SECCIONES : ''}`}
                 data-v={p.valor}
                 aria-selected={on}
                 tabIndex={on ? 0 : -1}
                 style={p.color ? ({ '--tc': p.color } as CSSProperties) : undefined}
                 onClick={() => elegir(p.valor)}
               >
-                {p.icono && <Icono n={p.icono} />}
+                {p.icono && (secciones ? <span className={ICONO_SECCIONES}><Icono n={p.icono} /></span> : <Icono n={p.icono} />)}
                 {p.bandera && <Bandera pais={p.bandera} />}
-                <span>{p.etiqueta}</span>
+                {secciones && celular && p.corta ? <span aria-label={p.etiqueta}>{p.corta}</span> : <span>{p.etiqueta}</span>}
                 <span className={`ck-goo__n ${Number(n) > 0 ? 'has' : ''}`}>{n != null && n !== 0 ? n : ''}</span>
                 {p.aviso && <i className="ck-goo__dot" data-k={p.aviso} />}
               </button>
             );
           })}
+          {resto.length > 0 && (
+            <button type="button" role="tab" aria-selected={false} aria-haspopup="menu" tabIndex={-1} aria-label={`Más secciones (${resto.length})`}
+              className={`ck-goo__tab ${TAB_SECCIONES}`}
+              onClick={(e) => abrirMenu(e.currentTarget, resto.map((p) => ({ txt: p.etiqueta, ico: p.icono, fn: () => elegir(p.valor) })))}>
+              <span className={ICONO_SECCIONES}><Icono n="ellipsis" /></span>
+              <span>Más</span>
+              <span className="ck-goo__n" />
+            </button>
+          )}
         </nav>
       </div>
+      {entre}
       {paneles &&
         Object.entries(paneles).map(([v, contenido]) => (
-          <div key={v} ref={(el) => void (panes.current[v] = el)} role="tabpanel" data-pane={v}>
+          <div key={v} ref={(el) => void (panes.current[v] = el)} role="tabpanel" data-pane={v} id={idP(v)} aria-labelledby={idT(v)} tabIndex={0}>
             {contenido}
           </div>
         ))}

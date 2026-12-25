@@ -2,7 +2,7 @@ import Anthropic from '@anthropic-ai/sdk';
 import type { GxConcepto } from '@ecovita/shared';
 import { num } from '@/lib/pg';
 import { cfgNum, cfgTexto } from '../acceso/config';
-import { configIa, type ConfigIa } from '../evaluaciones/ia';
+import { configIaDocumentos, type ConfigIa } from '../evaluaciones/ia';
 
 /**
  * IA de Gasto Express (gxIaConfig / gxIaLlamar del CRM): la misma de Configuraciones › IA y APIs (Claude o Gemini, misma
@@ -14,7 +14,7 @@ export class FallaIa extends Error {}
 export async function iaGx(uso: 'foto' | 'texto' | ''): Promise<ConfigIa | null> {
   const foto = (await cfgTexto('gx_ia_activa', '1')) === '1', texto = (await cfgTexto('gx_ia_texto', foto ? '1' : '0')) === '1';
   if (!(uso === 'foto' ? foto : uso === 'texto' ? texto : foto || texto)) return null;
-  const c = await configIa();
+  const c = await configIaDocumentos();
   return c.clave ? c : null;
 }
 export const topeDia = () => cfgNum('gx_ia_tope_dia', 150, 0, 1000);

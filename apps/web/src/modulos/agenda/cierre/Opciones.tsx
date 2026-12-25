@@ -4,8 +4,8 @@ import { useEffect, useState } from 'react';
 import type { FormatoCierre } from './recibo';
 import type { OpcionesAgenda } from '@ecovita/shared';
 import { Alternar, Boton, Icono, toast } from '@/kit';
-import { Lista } from '@/components/ecognia/Campos';
-import { CampoHora } from '@/components/ecognia/CamposTiempo';
+import { Seleccion } from '@/components/ecognia/Campos';
+import { Hora } from '@/components/ecognia/CamposTiempo';
 import { NotaCampo } from '@/components/ecognia/Bloques';
 import { Opcional } from '../cita/Opcional';
 import { enviar, type AutoCierre, type FiltroCierre } from '../api';
@@ -33,7 +33,7 @@ export function Filtros({ f, poner, fmt, setFmt, op }: Props) {
         <Icono n="filter" /> Filtros y formato
       </summary>
       <div className={MAS.campos}>
-        <Lista
+        <Seleccion
           etiqueta="Método de pago"
           opciones={[
             { valor: '0', etiqueta: 'Todos' },
@@ -42,7 +42,7 @@ export function Filtros({ f, poner, fmt, setFmt, op }: Props) {
           valor={String(f.metodo)}
           onCambiar={(v) => poner({ metodo: Number(v) })}
         />
-        <Lista
+        <Seleccion
           etiqueta="Médico"
           opciones={[
             { valor: '0', etiqueta: 'Todos' },
@@ -104,7 +104,7 @@ export function Automatico({ auto }: { auto: AutoCierre }) {
       }
       toast('ok', r.msg);
     } catch (e) {
-      toast('error', e instanceof Error ? e.message : 'No se pudo guardar.');
+      toast('error', e instanceof Error ? e.message : 'No se pudo guardar la hora del cierre. Vuelve a intentarlo.');
     } finally {
       setOcupado(false);
     }
@@ -126,7 +126,7 @@ export function Automatico({ auto }: { auto: AutoCierre }) {
         abierta).
       </NotaCampo>
       <div className={MAS.campos}>
-        <CampoHora
+        <Hora
           etiqueta="Hora"
           deshabilitado={!a.configurar}
           valor={a.hora}
@@ -156,7 +156,7 @@ export function Automatico({ auto }: { auto: AutoCierre }) {
         </div>
       </div>
       {a.configurar ? (
-        <Boton tamano="sm" icono="check" disabled={ocupado} onClick={() => void guardar()}>
+        <Boton tamano="sm" icono="check" ocupado={ocupado} onClick={() => void guardar()}>
           Guardar
         </Boton>
       ) : (

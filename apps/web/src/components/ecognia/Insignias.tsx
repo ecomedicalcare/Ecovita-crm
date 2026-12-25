@@ -5,8 +5,9 @@ import { APAGADO, FOCO, PUNTO, SUAVE, TEXTO, type Tono } from './tonos';
 
 /**
  * Insignias del kit (criterios de homogeneidad §4): una sola pieza por papel.
- * - `Estado`: pastilla de estado, origen o etiqueta. Punto de color y letra neutra.
- * - `Contador`: número pequeño (pestaña, filtro, campana).
+ * - `Insignia` (ui-3 D2, Carlos 11-dic-2026): pastilla de estado, origen o etiqueta. Fondo del tono al 10 % y letra del
+ *   tono; el punto solo si el estado es en vivo (`punto`).
+ * - `Conteo`: número pequeño (no confundir con `Contador` del kit, el número animado) (pestaña, filtro, campana).
  * - `CajaIcono`: el ícono dentro de su caja (indicadores, avisos, encabezados de sección).
  * - `BotonMas`: «+N», lo que no cabe; abre el resto.
  */
@@ -15,10 +16,10 @@ import { APAGADO, FOCO, PUNTO, SUAVE, TEXTO, type Tono } from './tonos';
 const conColor = (color?: string): CSSProperties | undefined =>
   color ? ({ ['--k' as string]: color } as CSSProperties) : undefined;
 
-export function Estado({
+export function Insignia({
   tono = 'neutro',
   color,
-  punto = true,
+  punto = false,
   icono,
   className,
   children,
@@ -34,13 +35,13 @@ export function Estado({
     <span
       style={conColor(color)}
       className={cn(
-        'inline-flex max-w-full min-w-0 items-center gap-1.5 rounded-full border px-2 py-0.5 text-xs font-medium whitespace-nowrap text-foreground',
-        color ? 'border-k/30 bg-k/10' : SUAVE[tono],
+        'inline-flex max-w-full min-w-0 items-center gap-1.5 rounded-full border px-2 py-0.5 text-xs font-semibold whitespace-nowrap',
+        color ? 'border-k/30 bg-k/10 text-foreground' : cn(SUAVE[tono], TEXTO[tono]),
         className,
       )}
     >
       {icono ? (
-        <Icono n={icono} className={cn('size-3.5 flex-none', !color && TEXTO[tono])} />
+        <Icono n={icono} className="size-3.5 flex-none" />
       ) : (
         punto && <i aria-hidden className={cn('size-1.5 flex-none rounded-full', color ? 'bg-k' : PUNTO[tono])} />
       )}
@@ -49,7 +50,7 @@ export function Estado({
   );
 }
 
-export function Contador({
+export function Conteo({
   tono = 'neutro',
   className,
   children,
@@ -75,9 +76,9 @@ export function Contador({
 }
 
 const CAJA = {
-  sm: 'size-7 rounded-lg [&_svg]:size-3.5',
-  md: 'size-8 rounded-xl [&_svg]:size-4',
-  lg: 'size-10 rounded-xl [&_svg]:size-5',
+  sm: 'size-7 rounded-md [&_svg]:size-3.5',
+  md: 'size-8 rounded-lg [&_svg]:size-4',
+  lg: 'size-10 rounded-lg [&_svg]:size-5',
 } as const;
 
 export function CajaIcono({

@@ -16,7 +16,7 @@ const inicioSemana = (i: number) => new Date(Date.now() - ((11 - i) * 7 + 6) * 8
 
 /** Logo de la empresa con sus iniciales y su color. */
 export function LogoEmp({ id, nombre, grande }: { id: number; nombre: string; grande?: boolean }) {
-  return <span className={`grid flex-none place-items-center rounded-lg font-bold text-white ${grande ? 'size-9 text-xs' : 'size-7 text-2xs'}`}
+  return <span className={`grid flex-none place-items-center rounded-md font-bold text-white ${grande ? 'size-9 text-xs' : 'size-7 text-2xs'}`}
     style={{ background: colorEmp(id) }} aria-hidden="true">{inicialesEmp(nombre)}</span>;
 }
 
@@ -78,14 +78,14 @@ export function Jornadas({ d, filtrar, cerrar }: { d: PulsoEmp | undefined; filt
   return (
     <section className="col-span-full flex flex-col gap-3 rounded-2xl border border-solid border-border/60 bg-linear-to-br from-marca/12 via-card to-card p-4 shadow-suave" aria-label="Jornadas de evaluación">
       <div className="flex flex-wrap items-center gap-3">
-        <i className="grid size-10 flex-none place-items-center rounded-xl bg-marca text-white not-italic [&_svg]:size-5"><Icono n="hard-hat" /></i>
+        <i className="grid size-10 flex-none place-items-center rounded-lg bg-marca text-white not-italic [&_svg]:size-5"><Icono n="hard-hat" /></i>
         <div className="min-w-0 flex-1">
           <h3 className="m-0 text-base font-semibold">Jornadas de evaluación</h3>
           <p className="m-0 text-sm text-muted-foreground"><b className="text-foreground">{nf(d.semanas[11] ?? 0)}</b> esta semana ·{' '}
             <b className="text-foreground">{nf(d.eval_90)}</b> en 90 días · <b className="text-foreground">{nf(d.vinculados)}</b> empleados vinculados</p>
         </div>
         {d.top.length > 0 && <span className="flex flex-none -space-x-2" aria-label={d.top.map((t) => t.nombre).join(', ')}>
-          {d.top.map((t) => <span key={t.id} className="rounded-lg ring-2 ring-card" title={`${t.nombre}: ${t.n} evaluaciones`}><LogoEmp id={t.id} nombre={t.nombre} grande /></span>)}
+          {d.top.map((t) => <span key={t.id} className="rounded-md ring-2 ring-card" title={`${t.nombre}: ${t.n} evaluaciones`}><LogoEmp id={t.id} nombre={t.nombre} grande /></span>)}
         </span>}
       </div>
       <div className="flex flex-col gap-1">
@@ -95,8 +95,8 @@ export function Jornadas({ d, filtrar, cerrar }: { d: PulsoEmp | undefined; filt
       <dl className="m-0 grid grid-cols-2 gap-2 @xl:grid-cols-4">
         {datos.map(([ico, l, v, fn]) => {
           const cuerpo = <><Icono n={ico} /><dt className="order-2 truncate text-xs text-muted-foreground">{l}</dt><dd className="m-0 font-bold tabular-nums">{nf(v)}</dd></>;
-          return fn ? <button key={l} type="button" onClick={fn} className="flex min-w-0 cursor-pointer items-center gap-2 rounded-xl border-0 bg-card/70 px-2.5 py-2 text-left text-inherit hover:bg-muted focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:outline-none">{cuerpo}</button>
-            : <div key={l} className="flex min-w-0 items-center gap-2 rounded-xl bg-card/70 px-2.5 py-2">{cuerpo}</div>;
+          return fn ? <button key={l} type="button" onClick={fn} className="flex min-w-0 cursor-pointer items-center gap-2 rounded-lg border-0 bg-card/70 px-2.5 py-2 text-left text-inherit hover:bg-muted focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:outline-none">{cuerpo}</button>
+            : <div key={l} className="flex min-w-0 items-center gap-2 rounded-lg bg-card/70 px-2.5 py-2">{cuerpo}</div>;
         })}
       </dl>
     </section>

@@ -1,6 +1,6 @@
 import { useRef, useState } from 'react';
 import type { AjustesTurnos, DatosTurnos, LlamadoTv, OpcionesTv } from '@ecovita/shared';
-import { Boton, Interruptor, toast } from '@/kit';
+import { Boton, BotonEnlace, Interruptor, toast } from '@/kit';
 import { activar, ding, decir, textoAnuncio } from '@/modulos/agenda/tv/audio';
 import * as api from '../api';
 import { Fila, srcImg } from '../empresa/piezas';
@@ -8,19 +8,14 @@ import type { BorradorTv } from './useBorradorTv';
 
 /**
  * Pantalla de turnos › Pantalla y › Llamado y voz (RONDA 12b/12c/44): encabezado, título, cómo se muestra el paciente,
- * mensaje, refresco, logo propio, qué se muestra y «Fuera de horario»; timbre, voz con variables, repetir, velocidad,
+ * mensaje, refresco, logo (el de fondos oscuros de Mi empresa), qué se muestra y «Fuera de horario»; timbre, voz con variables, repetir, velocidad,
  * aviso, «Escuchar aquí» (con datos de ejemplo) y el llamado de prueba a la pantalla.
  */
-type P = { t: BorradorTv; d: DatosTurnos; logo: string | null; setLogo: (v: string | null) => void };
+type P = { t: BorradorTv; d: DatosTurnos; logo: string | null };
 const VARS: [string, string][] = [['{turno}', '{turno} número'], ['{nombre}', '{nombre} paciente'], ['{medico}', '{medico} «la doctora …»'], ['{estudio}', '{estudio}']];
 
-export function Pantalla({ t, d, logo, setLogo }: P) {
-  const a = t.aj!, input = useRef<HTMLInputElement>(null), [ocupado, setOcupado] = useState(false);
-  const subir = async (f: File | null) => {
-    setOcupado(true);
-    try { const r = await api.logoTurnos(f); setLogo(r.imagen); toast('ok', r.mensaje); } catch (e) { toast('error', (e as Error).message); }
-    finally { setOcupado(false); if (input.current) input.current.value = ''; }
-  };
+export function Pantalla({ t, d, logo }: P) {
+  const a = t.aj!;
   const txt = (k: 'tv_titulo' | 'tv_mensaje', max: number, ph: string) => (
     <input className={`ck-input${t.cambios.includes(k) ? ' cfg-cambio' : ''}`} maxLength={max} placeholder={ph} value={a[k]} onChange={(e) => t.poner(k, e.target.value)} />);
   return (
@@ -41,12 +36,11 @@ export function Pantalla({ t, d, logo, setLogo }: P) {
         <label className="ck-field"><span className="ck-lbl">Actualizar cada (segundos)</span>
           <input type="number" className="ck-input" min={3} max={60} value={a.tv_refresco} onChange={(e) => t.poner('tv_refresco', Number(e.target.value))} />
           <small className="cfg-hint">Entre 3 y 60. Con 3–5 s el llamado sale casi al instante</small></label>
-        <div className="cfg-img"><span className="ck-lbl">Logo de la pantalla (opcional)</span>
-          <div className="cfg-img__fila"><div className="cfg-img__prev is-oscuro">{logo ? <img src={srcImg(logo)!} alt="" /> : <span className="cfg-hint">—</span>}</div>
-            <div className="cfg-img__acc"><div className="cfg-img__btns"><Boton variante="ghost" tamano="sm" icono="folder-open" ocupado={ocupado} onClick={() => input.current?.click()}>Seleccionar</Boton>
-              {logo && <Boton variante="danger" tamano="sm" icono="trash-2" aria-label="Quitar logo" onClick={() => void subir(null)} />}</div>
-              <small className="cfg-hint">PNG con fondo transparente y letras claras (la pantalla es oscura) · Máx 2 MB. Sin logo, se usa el logo blanco del menú.</small></div></div>
-          <input ref={input} type="file" hidden accept="image/png,image/jpeg,image/webp" onChange={(e) => e.target.files?.[0] && void subir(e.target.files[0])} /></div>
+        {/* logo-2 (Carlos 13-dic-2026): la TV usa el «logo para fondos oscuros» de Mi empresa; aquí solo se ve. */}
+        <div className="cfg-img"><span className="ck-lbl">Logo de la pantalla</span>
+          <div className="cfg-img__fila"><div className="cfg-img__prev is-oscuro">{logo ? <img src={srcImg(logo)!} alt="Logo de la pantalla" /> : <span className="cfg-hint">—</span>}</div>
+            <div className="cfg-img__acc">{d.puedeLogo && <div className="cfg-img__btns"><BotonEnlace variante="ghost" tamano="sm" icono="image" href="/configuracion/empresa?s=identidad">Cambiar en Mi empresa</BotonEnlace></div>}
+              <small className="cfg-hint">Es el «logo para fondos oscuros» de Mi empresa › Identidad en documentos; sin él, el principal. Para no mostrarlo, elige «Solo el nombre» en Encabezado.{!d.puedeLogo && ' Lo cambia quien administra Mi empresa.'}</small></div></div></div>
       </div>
       <Fila titulo="Mostrar el estudio" desc="Debajo del nombre, el estudio que se va a realizar"><Interruptor checked={a.tv_mostrar_estudio} onChange={(e) => t.poner('tv_mostrar_estudio', e.target.checked)} aria-label="Mostrar el estudio" /></Fila>
       <Fila titulo="Mostrar el médico" desc="Con quién pasa el paciente (Dr./Dra.). También lo dice la voz"><Interruptor checked={a.tv_mostrar_medico} onChange={(e) => t.poner('tv_mostrar_medico', e.target.checked)} aria-label="Mostrar el médico" /></Fila>

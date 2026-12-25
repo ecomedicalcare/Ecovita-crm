@@ -32,19 +32,22 @@ export async function guardarTarifas(q: Quien, i: Record<string, unknown>, p: Pe
   exigir(q, 'puede_crear_facturas', 'No tienes permiso para editar las ARS.');
   const ars = Number(i.ars_id) || 0, plan = planDe(i.plan), filas = Array.isArray(i.tarifas) ? (i.tarifas as Record<string, unknown>[]).slice(0, 2000) : [];
   if (!(await uno('SELECT 1 AS x FROM finanzas.ars WHERE id = :a AND deleted_at IS NULL', { a: ars }))) throw err('Esa ARS no existe.', 404, 'no_encontrado');
-  let n = 0;
+  // Una fila por estudio (si se repite, vale la última); todo en 2 consultas en vez de 2 por fila (arq-3, N2)
+  const porItem = new Map<number, { tipo: string; valor: number; aut: boolean }>();
+  for (const f of filas) {
+    const item = Number(f.item_id) || 0, tipo = f.tipo === 'monto' ? 'monto' : 'porcentaje', valor = Math.round(Math.max(0, Number(f.valor) || 0) * 100) / 100;
+    if (!item) continue;
+    if (tipo === 'porcentaje' && valor > 100) throw err('El porcentaje de cobertura no puede pasar de 100 %.', 422, 'validacion');
+    porItem.delete(item);
+    porItem.set(item, { tipo, valor, aut: f.requiere_autorizacion === true });
+  }
+  const llenas = [...porItem].filter(([, x]) => x.valor !== 0 || x.aut), n = llenas.length;
   await tx(async (c) => {
-    for (const f of filas) {
-      const item = Number(f.item_id) || 0, tipo = f.tipo === 'monto' ? 'monto' : 'porcentaje', valor = Math.round(Math.max(0, Number(f.valor) || 0) * 100) / 100;
-      if (!item) continue;
-      if (tipo === 'porcentaje' && valor > 100) throw err('El porcentaje de cobertura no puede pasar de 100 %.', 422, 'validacion');
-      const vacia = valor === 0 && f.requiere_autorizacion !== true;
-      await ej(`UPDATE finanzas.ars_tarifas SET deleted_at = now() WHERE ars_id = :a AND item_id = :i AND plan = :p AND deleted_at IS NULL`, { a: ars, i: item, p: plan }, c);
-      if (vacia) continue;
-      await ej(`INSERT INTO finanzas.ars_tarifas (ars_id, item_id, plan, tipo, valor, requiere_autorizacion, actualizado_por) VALUES (:a, :i, :p, :t, :v, :r, :u)`,
-        { a: ars, i: item, p: plan, t: tipo, v: valor, r: f.requiere_autorizacion === true, u: q.uid }, c);
-      n++;
-    }
+    await ej(`UPDATE finanzas.ars_tarifas SET deleted_at = now() WHERE ars_id = :a AND plan = :p AND item_id = ANY(:is::bigint[]) AND deleted_at IS NULL`, { a: ars, p: plan, is: [...porItem.keys()] }, c);
+    if (!n) return;
+    await ej(`INSERT INTO finanzas.ars_tarifas (ars_id, item_id, plan, tipo, valor, requiere_autorizacion, actualizado_por)
+      SELECT :a, x.i, :p, x.t, x.v, x.r, :u FROM unnest(:is::bigint[], :ts::text[], :vs::numeric[], :rs::boolean[]) AS x(i, t, v, r)`,
+      { a: ars, p: plan, u: q.uid, is: llenas.map(([i]) => i), ts: llenas.map(([, x]) => x.tipo), vs: llenas.map(([, x]) => x.valor), rs: llenas.map(([, x]) => x.aut) }, c);
   });
   await registrarLog(q.uid, 'tarifario_ars', 'finanzas', `Tarifario de la ARS #${ars}${plan ? ` (plan ${plan})` : ''}: ${n} estudio(s) con cobertura`, p, { referencia: ars });
   return { mensaje: `Tarifario${plan ? ` del plan ${plan}` : ''} guardado: ${n} estudio${n === 1 ? '' : 's'} con cobertura.` };

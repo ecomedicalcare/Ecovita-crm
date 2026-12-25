@@ -48,8 +48,8 @@ export async function enviarInvitacion(uid: number, d: { email: string; nombre: 
   const tok = await crearToken(uid, 'invitacion', 72 * 60, ip);
   if (!tok) return false;
   const rol = ROLES_INFO[d.rol]?.[0] ?? d.rol;
-  return enviarCorreo(d.email, d.nombre, 'Te invitaron al CRM', 'Activa tu cuenta', [
-    `Se creó tu cuenta de acceso al CRM. Tu usuario es: ${d.username} · Rol: ${rol}.`,
+  return enviarCorreo(d.email, d.nombre, 'Te invitaron a Ecognia', 'Activa tu cuenta', [
+    `Se creó tu cuenta de Ecognia. Tu usuario es: ${d.username} · Rol: ${rol}.`,
     'Para activarla, elige tu contraseña con el botón. El enlace es personal, funciona una sola vez y vence en 72 horas.',
   ], { texto: 'Elegir mi contraseña', url: urlApp(`restablecer-contrasena?t=${tok}&invitacion=1`) }, 'Después podrás entrar también con «Continuar con Google» si tu correo es de Gmail.');
 }

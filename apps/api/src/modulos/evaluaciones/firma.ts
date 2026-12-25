@@ -1,5 +1,5 @@
 import { exigirNoAnulado } from '../clinico/anular';
-import { COLS_EXTRA_EVAL, limpiarUmbrales, seccionDeCampo, textoValor, type CambioEval, type UmbralesEval, type VersionEval } from '@ecovita/shared';
+import { COLS_EXTRA_EVAL, limpiarUmbrales, umbralMalo, quitarEtiquetas, seccionDeCampo, textoValor, type CambioEval, type UmbralesEval, type VersionEval } from '@ecovita/shared';
 import { ej, sel, tx, uno, type Cliente } from '@/lib/pg';
 import type { Peticion } from '../acceso/registro';
 import { cfg, cfgTexto, recargarConfig } from '../acceso/config';
@@ -12,7 +12,7 @@ import { err, exigir, log, puede, s, type Quien } from './comun';
  */
 type Fila = Record<string, unknown>;
 const JSONB = new Set<string>(COLS_EXTRA_EVAL);
-const IGNORAR = new Set(['estado', 'fecha_vencimiento', 'firmado_en', 'firmado_por', 'actualizado_en', 'actualizado_por', 'sv_talla_unidad', 'sv_peso_unidad']);
+const IGNORAR = new Set(['estado', 'fecha_vencimiento', 'firmado_en', 'firmado_por', 'actualizado_en', 'actualizado_por', 'sv_talla_unidad', 'sv_peso_unidad', 'diseno_id']);
 
 /** JSON con las claves ordenadas (jsonb las reordena al guardar). */
 function estable(x: unknown): string {
@@ -82,7 +82,7 @@ export async function historial(id: number, sec: string): Promise<VersionEval[]>
  *  (el motor los recalcula) y queda la traza con el motivo. Hay que volver a firmarla. */
 export async function reabrir(q: Quien, i: Fila, p: Peticion) {
   exigir(puede(q, 'puede_crear_evaluaciones'), 'No tienes permiso para editar evaluaciones.');
-  const id = Number(i.id) || 0, motivo = s(i.motivo).replace(/<[^>]*>/g, '').trim().slice(0, 500);
+  const id = Number(i.id) || 0, motivo = quitarEtiquetas(s(i.motivo)).trim().slice(0, 500);
   if (motivo.length < 5) throw err('Escribe el motivo de la reapertura (al menos 5 caracteres).');
   await exigirNoAnulado((await uno<{ o: number | null }>('SELECT orden_id::int AS o FROM clinico.evaluaciones WHERE id = :id', { id }))?.o ?? null, 'La evaluación'); // fin-13c / H5
   const r = await tx(async (c) => {
@@ -107,6 +107,8 @@ export async function umbrales(): Promise<UmbralesEval> {
 }
 export async function guardarUmbrales(q: Quien, i: Fila, p: Peticion) {
   exigir(puede(q, 'puede_configurar_sistema'), 'Solo quien configura el sistema cambia los umbrales.');
+  const malo = umbralMalo(i.umbrales);
+  if (malo) throw err(malo.mensaje, 400, malo.clave);
   const u = limpiarUmbrales(i.umbrales);
   await ej(`INSERT INTO sistema.configuracion (clave, valor, tipo, categoria, actualizado_en, actualizado_por) VALUES ('eval_umbrales', :v, 'json', 'evaluaciones', now(), :u)
     ON CONFLICT (clave) DO UPDATE SET valor = excluded.valor, actualizado_en = now(), actualizado_por = :u`, { v: JSON.stringify(u), u: q.uid });

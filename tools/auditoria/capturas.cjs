@@ -64,6 +64,15 @@ async function preparar(pagina, estado) {
       await pg.setViewportSize({ width: ancho, height: 900 });
       await preparar(pg, estado);
       await pg.goto(`${BASE}/${ruta === 'inicio' ? '' : ruta}`, { waitUntil: 'domcontentloaded' });
+      // «Empresa al entrar» (Carlos, 7-dic): la empresa elegida vive en cada pestaña; se toca su tarjeta y se vuelve a la ruta
+      if (await pg.locator('button[data-empresa]').first().waitFor({ state: 'visible', timeout: 5_000 }).then(() => true, () => false)) {
+        await pg.locator('button[data-empresa]').first().click();
+        await pg.waitForURL((u) => !u.pathname.startsWith('/empresa'), { timeout: 20_000 });
+        await pg.goto(`${BASE}/${ruta === 'inicio' ? '' : ruta}`, { waitUntil: 'domcontentloaded' });
+      }
+      // Términos de uso (sl-3): se aceptan una vez con el usuario ficticio para que el aviso no tape la pantalla
+      const acepto = pg.getByRole('button', { name: 'Acepto los términos' });
+      if (await acepto.waitFor({ state: 'visible', timeout: 3_000 }).then(() => true, () => false)) await acepto.click();
       await pg.waitForTimeout(estado === 'cargando' ? 900 : 2500);
       const nombre = `${ruta.replace(/\//g, '_')}-${ancho}-${tema}-${estado}.png`;
       await pg.screenshot({ path: join(SALIDA, nombre), fullPage: estado !== 'cargando' });
@@ -74,7 +83,7 @@ async function preparar(pagina, estado) {
       if (process.env.AXE === '1' && estado === 'normal') {
         const { default: AxeBuilder } = require('@axe-core/playwright');
         const r = await new AxeBuilder({ page: pg }).withTags(['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa']).analyze();
-        axe = r.violations.map((v) => ({ id: v.id, impacto: v.impact, nodos: v.nodes.length, ayuda: v.help }));
+        axe = r.violations.map((v) => ({ id: v.id, impacto: v.impact, nodos: v.nodes.length, ayuda: v.help, nodosEj: v.nodes.slice(0, 3).map((n) => `${n.target.join(' ')} · ${(n.failureSummary ?? '').split('\n').pop()?.slice(0, 120)}`) }));
       }
       resultado.push({ ruta, ancho, tema, estado, captura: nombre, ...m, consola, fallidas, axe });
       console.log(`${m.desborde ? '✗' : '✓'} ${nombre}${m.desborde ? ` · se sale ${m.desborde} px` : ''}${consola.length ? ` · ${consola.length} errores de consola` : ''}${axe?.length ? ` · ${axe.length} reglas de axe` : ''}`);

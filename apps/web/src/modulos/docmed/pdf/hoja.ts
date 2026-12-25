@@ -1,6 +1,7 @@
+import { rutaValidar } from '@ecovita/shared';
 import qrcode from 'qrcode-generator';
 import type { PdfDoc } from '@ecovita/shared';
-import { urlArchivo } from '@/lib/archivos';
+import { urlArchivo, urlLogoPublico } from '@/lib/archivos';
 import { C, PAPEL, cuerpoHtml, e, medidas } from './cuerpo';
 
 /**
@@ -9,9 +10,10 @@ import { C, PAPEL, cuerpoHtml, e, medidas } from './cuerpo';
  * marca de agua con el logo, «ANULADA» cruzado y @page al tamaño exacto. «Guardar como PDF» da el mismo documento.
  * El QR se dibuja aquí (sin servicios externos) y lleva a la validación pública de Ecognia.
  */
-export const urlValidar = (token: string) => `${location.origin}/validar/indicacion?token=${token}`;
+export const urlValidar = (token: string) => `${location.origin}${rutaValidar('indicacion', token)}`;
 
-function pieHtml(d: PdfDoc, k: number) {
+/** doc-3: las piezas del pie (firma con sellos, QR y banda del centro). */
+export function partesPie(d: PdfDoc, k: number) {
   const { pt, mm } = medidas(k);
   const color = d.T.color, medNombre = `${d.medico.sexo === 'F' ? 'Dra.' : 'Dr.'} ${d.medico.nombre}`.trim();
   const medLineas = [d.medico.especialidad, d.medico.subespecialidad].filter(Boolean);
@@ -24,20 +26,28 @@ function pieHtml(d: PdfDoc, k: number) {
   const q = qrcode(0, 'M'); q.addData(urlValidar(d.qr)); q.make();
   const qr = q.createSvgTag({ cellSize: 4, margin: 0, scalable: true }).replace('<svg ', `<svg style="width:${mm(22)};height:${mm(22)};display:inline-block" `);
   const ahora = new Date().toLocaleString('es-DO', { day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit', hour12: false }).replace(',', '');
-  return `<table width="100%" cellspacing="0" cellpadding="0"><tr>
-<td style="vertical-align:bottom;padding-right:${mm(2)};">
+  const celdas = `<td style="vertical-align:bottom;padding-right:${mm(2)};">
 ${firma ? `<img src="${e(firma)}" style="width:${mm(d.cfg.firma_w)};height:${mm(d.cfg.firma_h)};object-fit:contain;object-position:left bottom;" alt="Firma"><br>` : `<div style="height:${mm(d.cfg.firma_h)};"></div>`}
 <table cellspacing="0" cellpadding="0" style="width:${mm(d.cfg.firma_w)};border-collapse:collapse;margin:${mm(0.5)} 0 ${mm(1)};"><tr><td style="border-top:0.5mm solid ${C.azul};font-size:1pt;line-height:1pt;height:0.5mm;">&nbsp;</td></tr></table>
 <div style="font-size:${pt(10)};font-weight:bold;color:${C.azul};">${e(medNombre)}</div>
 ${medLineas.length ? `<div style="font-size:${pt(8)};color:${C.azul};">${e(medLineas.join(' · '))}</div>` : ''}
 ${medReg.length ? `<div style="font-size:${pt(8)};color:${C.azul};">${e(medReg.join('  |  '))}</div>` : ''}</td>
 <td style="width:${sello ? mm(sw + 4) : mm(2)};vertical-align:bottom;text-align:center;">${sello ? `<img src="${e(sello)}" style="width:${mm(sw)};height:${mm(sh)};object-fit:contain;${rect ? '' : 'border-radius:50%;'}" alt="Sello">` : ''}</td>
-<td style="width:${selloC ? mm(d.centro.sello_mm + 4) : mm(2)};vertical-align:bottom;text-align:center;">${selloC ? `<img src="${e(selloC)}" style="width:${mm(d.centro.sello_mm)};height:${mm(d.centro.sello_mm)};border-radius:50%;" alt="Sello del centro">` : ''}</td>
-<td style="width:${mm(32)};vertical-align:bottom;text-align:center;">${qr}<div style="font-size:${pt(6.5)};color:${C.mut};">Escanee para validar</div></td></tr></table>
-<table width="100%" cellspacing="0" cellpadding="0" style="margin-top:${mm(3)};background:#f1f5fb;border-top:1.5px solid ${color};"><tr>
+<td style="width:${selloC ? mm(d.centro.sello_mm + 4) : mm(2)};vertical-align:bottom;text-align:center;">${selloC ? `<img src="${e(selloC)}" style="width:${mm(d.centro.sello_mm)};height:${mm(d.centro.sello_mm)};border-radius:50%;" alt="Sello del centro">` : ''}</td>`;
+  const qrTd = `<td style="width:${mm(32)};vertical-align:bottom;text-align:center;">${qr}<div style="font-size:${pt(6.5)};color:${C.mut};">Escanee para validar</div></td>`;
+  const banda = `<table width="100%" cellspacing="0" cellpadding="0" style="margin-top:${mm(3)};background:var(--fr-fondo,#f1f5fb);border-top:1.5px solid var(--fr-linea,${color});"><tr>
 <td style="padding:${mm(1.8)} ${mm(3)};font-size:${pt(7.5)};color:#334155;line-height:1.5;"><b style="color:${C.azul};">${e(d.centro.nombre)}</b>${d.centro.rnc ? ` · RNC ${e(d.centro.rnc)}` : ''}<br>${e(d.centro.direccion)}</td>
 <td style="padding:${mm(1.8)} ${mm(3)};font-size:${pt(7.5)};color:#334155;line-height:1.5;text-align:right;">${d.centro.telefono ? `Tel. ${e(d.centro.telefono)}` : ''}${d.centro.whatsapp ? ` · WhatsApp ${e(d.centro.whatsapp)}` : ''}<br>${e(d.centro.email)}</td></tr></table>
 <div style="margin-top:${mm(1)};font-size:${pt(6.5)};color:#94a3b8;text-align:center;">${e(d.T.titulo)} ${e(d.numero)} · Paciente: ${e(d.paciente.nombre)} · Generado el ${e(ahora)} · Documento confidencial</div>`;
+  return { celdas, qrTd, banda, firmas: `<table width="100%" cellspacing="0" cellpadding="0"><tr>${celdas}</tr></table>`, qr: `<div style="text-align:center;">${qr}<div style="font-size:${pt(6.5)};color:${C.mut};">Escanee para validar</div></div>` };
+}
+
+function pieHtml(d: PdfDoc, k: number) {
+  const x = partesPie(d, k);
+  return `<table width="100%" cellspacing="0" cellpadding="0"><tr>
+${x.celdas}
+${x.qrTd}</tr></table>
+${x.banda}`;
 }
 
 /** Documento completo (una o varias hojas, una por documento) listo para imprimir o «Guardar como PDF». */
@@ -46,7 +56,8 @@ export function documentoHtml(docs: PdfDoc[], publico = false) {
   const [[ancho, alto], , margen] = PAPEL[d0.cfg.formato];
   const hojas = docs.map((d) => {
     const [, k] = PAPEL[d.cfg.formato];
-    const logo = d.cfg.logo && d.centro.logo ? urlArchivo(d.centro.logo) : null;
+    // qr-2b (BTN-1): en la vía pública (validación y portal) el logo sale por /api/publico/logo, sin sesión del CRM
+    const logo = d.cfg.logo && d.centro.logo ? (publico ? urlLogoPublico(d.centro.logo) : urlArchivo(d.centro.logo)) : null;
     return `<div class="hoja">${logo && d.cfg.marca_agua ? `<img class="agua" src="${e(logo)}" alt="" style="width:${Math.round(120 * k)}mm;opacity:${d.cfg.marca_alpha}">` : ''}
 ${d.estado === 'anulada' ? '<div class="anulada">ANULADA</div>' : ''}<div class="cuerpo">${cuerpoHtml(d, logo)}</div><div class="pie">${pieHtml(d, k)}</div></div>`;
   }).join('');

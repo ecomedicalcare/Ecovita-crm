@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import type { DocFila, PacienteDocsFila, PaginaDocs as Pag } from '@ecovita/shared';
-import { Alternar, Boton, BotonIcono, Icono, Paginacion, PestanasGoo, abrirMenu, confirmar, toast } from '@/kit';
+import { AccionesCabecera, Alternar, Boton, BotonIcono, Icono, Paginacion, PestanasGoo, abrirMenu, confirmar, toast } from '@/kit';
 import { useConsulta } from '@/lib/consulta';
 import * as api from './api';
 import { aPapelera } from './acciones';
@@ -65,19 +65,19 @@ function Pagina({ ambito }: { ambito: api.Ambito }) {
   const d = lista.datos;
   const n = [f.medico, f.vig, f.desde, f.hasta].filter(Boolean).length;
   return (
-    <div className="ck-page dm-page" style={{ ['--ck-acc' as string]: ord ? '#4f46e5' : '#e11d48' }}>
+    <div className="ck-page ck-apilado dm-page" style={{ ['--ck-acc' as string]: ord ? '#4f46e5' : '#e11d48' }}>
       <header className="ck-header">
         <div><h1 className="ck-title"><span className="ck-title__ico"><Icono n={ord ? 'flask-conical' : 'pill'} /></span> {ord ? 'Órdenes y referimientos' : 'Recetas'}</h1>
           <p className="ck-sub">{ord ? 'Estudios de imagen, laboratorio y referimientos. Cada uno sale en su propio PDF con QR de validación.' : 'Recetas, reposo, dieta e indicaciones generales. Cada una sale en su propio PDF con QR de validación.'}</p></div>
-        {op.perm.crear && <div className="ck-actions">
+        {op.perm.crear && <AccionesCabecera celular={[!ord && { ico: 'pill', txt: 'Nueva receta', fn: () => setPedido({ modo: 'receta' }) }]}>
           {!ord && <Boton variante="soft" tamano="lg" icono="pill" onClick={() => setPedido({ modo: 'receta' })}>Nueva receta <span className="dm-btn-sym">Tx</span></Boton>}
           <Boton variante="primary" tamano="lg" icono="clipboard-plus" onClick={() => setPedido({ modo: 'indicacion', tipo: f.tipo || undefined })}>{ord ? 'Nueva orden' : 'Nueva indicación'}</Boton>
-        </div>}
+        </AccionesCabecera>}
       </header>
-      <Pulso r={r} tipos={tipos} />
       <PestanasGoo className="dm-tipos" etiqueta="Filtrar por tipo" activa={f.tipo || 'todos'} onCambiar={(v) => cambiarTipo(v === 'todos' ? '' : v)}
         pestanas={[{ valor: 'todos', etiqueta: 'Todos', icono: 'layers', contador: r?.total || undefined },
           ...tipos.map((t) => ({ valor: t.clave, etiqueta: t.label, icono: t.ico, color: t.color, contador: r?.mes_por_tipo[t.clave] || undefined }))]} />
+      <Pulso r={r} tipos={tipos} />
       <section className="dm-barra">
         <div className="ck-search"><Icono n="search" /><input id="dmBuscar" type="search" className="ck-input" value={q} onChange={(e) => setQ(e.target.value)} placeholder="Paciente, cédula o número de documento…" aria-label="Buscar" /><span className="ck-kbd">/</span></div>
         <select className="ck-select" value={f.medico || ''} onChange={(e) => poner({ medico: Number(e.target.value) || 0 })} aria-label="Médico"><option value="">Todos los médicos</option>{op.medicos.map((m) => <option key={m.id} value={m.id}>{m.nombre}</option>)}</select>

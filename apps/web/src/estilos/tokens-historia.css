@@ -1,0 +1,96 @@
+/*
+ * Historia clínica (Parte B, M1 de Historia clínica, 25-dic-2026): lo que no tiene una clase de Tailwind directa. Antes
+ * vivía en kit/estilos/ecovita/historia*.css (hc-* del CRM). El resto de las pantallas usa clases de Tailwind y piezas
+ * del kit. Las genera modulos-propios.css, que se carga con las páginas de Historia clínica.
+ * El color propio de cada pieza (tipo de consulta, severidad de una alergia) llega en --k, como en la Agenda.
+ */
+@theme {
+  --animate-hc-destello: hc-destello 1.8s ease-out;
+  --animate-hc-gira: hc-gira 1s linear infinite;
+  /* Columnas propias: cabecera (datos | acciones), resumen (línea de tiempo | lateral), línea (gota | tarjeta),
+     comparar (rótulo | anterior | esta) y diagnóstico (código | descripción). */
+  --grid-template-columns-hc-cabecera: minmax(0, 1fr) auto;
+  --grid-template-columns-hc-resumen: minmax(0, 1.75fr) minmax(17.5rem, 1fr);
+  --grid-template-columns-hc-linea: 2.75rem minmax(0, 1fr);
+  --grid-template-columns-hc-linea-chica: 2.25rem minmax(0, 1fr);
+  --grid-template-columns-hc-comparar: 7rem minmax(0, 1fr) minmax(0, 1fr);
+  --grid-template-columns-hc-dx: 10rem minmax(0, 1fr);
+}
+@keyframes hc-destello {
+  0% {
+    box-shadow: inset 0 0 0 999px color-mix(in srgb, var(--ck-acc) 18%, transparent);
+  }
+  100% {
+    box-shadow: inset 0 0 0 999px transparent;
+  }
+}
+@keyframes hc-gira {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+/* Avatar con iniciales del color del sexo (data-sexo), forma de gota. La foto lo cubre si la hay. */
+@utility hc-avatar {
+  --k: var(--ck-acc);
+  border-radius: 55% 45% 52% 48% / 48% 54% 46% 52%;
+  color: var(--k);
+  background: color-mix(in srgb, var(--k) 13%, transparent);
+  border: 1px solid color-mix(in srgb, var(--k) 25%, transparent);
+  &[data-sexo='F'] {
+    --k: #db2777;
+  }
+  &[data-sexo='M'] {
+    --k: #2563eb;
+  }
+}
+/* Ícono redondeado en forma de gota (tipo de consulta, alergia, vacuna, medicamento). */
+@utility hc-gota {
+  border-radius: 55% 45% 52% 48% / 48% 54% 46% 52%;
+}
+/* Ícono lleno con el degradado del color de la pieza (título de pestaña, punto de la línea de tiempo). */
+@utility hc-lleno {
+  color: #fff;
+  background: linear-gradient(135deg, color-mix(in srgb, var(--k, var(--ck-acc)) 60%, #fff), var(--k, var(--ck-acc)));
+  box-shadow: 0 8px 16px -8px color-mix(in srgb, var(--k, var(--ck-acc)) 80%, transparent);
+}
+/* Punto de la línea de tiempo: el anillo del color de la tarjeta lo separa del hilo. */
+@utility hc-punto {
+  box-shadow:
+    0 0 0 4px var(--ck-card),
+    0 8px 18px -8px color-mix(in srgb, var(--k, var(--ck-acc)) 80%, transparent);
+}
+/* Hilo vertical de la línea de tiempo: del acento hacia transparente, detrás de los puntos. */
+@utility hc-hilo {
+  &::before {
+    content: '';
+    position: absolute;
+    top: 10px;
+    bottom: 10px;
+    left: 21px;
+    width: 2px;
+    border-radius: 2px;
+    background: linear-gradient(180deg, var(--ck-acc), color-mix(in srgb, var(--ck-acc) 15%, transparent));
+  }
+  @media (width < 48rem) {
+    &::before {
+      left: 17px;
+    }
+  }
+}
+/* Cabecera del expediente: tinte del acento que se apaga hacia la tarjeta. */
+@utility bg-hc-cabecera {
+  background: linear-gradient(135deg, color-mix(in srgb, var(--ck-acc) 10%, var(--ck-card)), var(--ck-card) 55%);
+}
+/* Barra de un diagnóstico frecuente: de menta al acento. */
+@utility bg-hc-barra {
+  background: linear-gradient(90deg, #2dd4bf, var(--ck-acc));
+}
+/* Fondo de lo que es solo del médico (notas privadas): tinte índigo y borde punteado. */
+@utility bg-hc-privado {
+  background: color-mix(in srgb, #6366f1 6%, var(--ck-soft));
+}
+/* Borde de un borrador: ámbar punteado y un tinte cálido. */
+@utility bg-hc-borrador {
+  background: color-mix(in srgb, #f59e0b 5%, var(--ck-soft));
+}

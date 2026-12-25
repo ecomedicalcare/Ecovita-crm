@@ -100,7 +100,7 @@ ${ot ? `<tr><td class="ev-c ev-l">${g === 'C' ? 'Otro panel o prueba' : 'Otros'}
       return `<td style="width:5%;padding:3px 2px 3px 6px;vertical-align:top">${marca(on, TC[tono])}</td><td style="width:45%;padding:3px 6px 3px 2px;vertical-align:top;${on ? `font-weight:bold;color:${TC[tono]}` : 'color:#475569'}">${h(l)}</td>`; }).join('')}</tr>`;
     out.push(`${t}</tbody></table>`);
     const a = ex.aptitud_det;
-    if (a.tipo || a.restricciones.length || a.recomendaciones.length) out.push(`<div class="ev-nota">${a.tipo ? `<span style="color:#64748b">Tipo:</span> <strong>${a.tipo === 'temporal' ? 'Temporal' : 'Permanente'}</strong>${a.tipo === 'temporal' && a.revision ? ` &middot; <span style="color:#64748b">revisar el</span> <strong>${dmy(a.revision)}</strong>` : ''}` : ''}</div>
+    if (apt !== 'apto' && (a.tipo || a.restricciones.length || a.recomendaciones.length)) out.push(`<div class="ev-nota">${a.tipo ? `<span style="color:#64748b">Tipo:</span> <strong>${a.tipo === 'temporal' ? 'Temporal' : 'Permanente'}</strong>${a.tipo === 'temporal' && a.revision ? ` &middot; <span style="color:#64748b">revisar el</span> <strong>${dmy(a.revision)}</strong>` : ''}` : ''}</div>
 ${a.restricciones.length ? `<div class="ev-nota" style="color:#64748b">Restricciones:</div><ul class="ev-ul">${a.restricciones.map((r) => `<li>${h(textoRestriccion(r))}</li>`).join('')}</ul>` : ''}
 ${a.recomendaciones.length ? `<div class="ev-nota" style="color:#64748b">Recomendaciones:</div><ul class="ev-ul">${a.recomendaciones.map((r) => `<li>${h(r)}</li>`).join('')}</ul>` : ''}`);
     out.push(nota('Restricciones, recomendaciones o estudios pendientes', txt(v, 'aptitud_restricciones')));

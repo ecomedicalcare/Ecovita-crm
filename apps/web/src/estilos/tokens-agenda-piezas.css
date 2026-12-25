@@ -1,0 +1,44 @@
+/*
+ * Piezas de la Agenda que no tienen equivalente en el kit (Parte B · M1, 24-dic-2026): reemplazan las clases hc-* de
+ * la hoja de Historia que la Agenda importaba. Las genera modulos-propios.css, como el resto de sus utilidades.
+ */
+
+/* Iniciales del paciente en el buscador de la cita; el color sigue el sexo de la ficha (rosa F, azul M, acento sin dato). */
+@utility avatar-pac {
+  --k: var(--ck-acc);
+  position: relative;
+  display: inline-grid;
+  flex-shrink: 0;
+  place-items: center;
+  width: 2.625rem;
+  height: 2.625rem;
+  overflow: hidden;
+  border: 1px solid color-mix(in srgb, var(--k) 25%, transparent);
+  border-radius: 55% 45% 52% 48% / 48% 54% 46% 52%;
+  background: color-mix(in srgb, var(--k) 13%, transparent);
+  color: var(--k);
+  font-size: 0.82rem;
+  font-weight: 800;
+  letter-spacing: 0.02em;
+  &[data-sexo='F'] {
+    --k: #db2777;
+  }
+  &[data-sexo='M'] {
+    --k: #2563eb;
+  }
+}
+
+/* Color de las fichas «Festivo» y «No laborable» de la leyenda (antes style en línea con el color fijo). */
+@utility c-festivo {
+  --c: #8b5cf6;
+}
+@utility c-nolab {
+  --c: #94a3b8;
+}
+
+/* Texto gris dentro de una cita teñida (M6): en oscuro, el gris normal no llega al contraste AA sobre el tinte. */
+@utility gris-cita {
+  &:where([data-theme='dark'] *) {
+    --ck-muted: color-mix(in srgb, var(--ck-muted) 70%, var(--ck-text));
+  }
+}

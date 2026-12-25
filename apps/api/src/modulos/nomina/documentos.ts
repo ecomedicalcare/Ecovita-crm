@@ -22,7 +22,7 @@ export async function subirDocumento(q: Quien, i: { empleado_id?: unknown; tipo?
   const b64 = String(i.b64 ?? '');
   if (!/^[A-Za-z0-9+/=]+$/.test(b64) || b64.length > Math.ceil(MAX / 3) * 4) throw new HttpError(413, 'El archivo pasa de 5 MB.', 'archivo');
   if (!(await uno(`SELECT 1 FROM nomina.empleados WHERE id = :e AND deleted_at IS NULL`, { e: empleado })))
-    throw new HttpError(404, 'Empleado no encontrado.', 'no_encontrado');
+    throw new HttpError(404, 'Ese empleado ya no existe: actualiza la lista.', 'no_encontrado');
   const b = Buffer.from(b64, 'base64');
   const g = await guardarArchivo('nomina/empleados', b, { maxBytes: MAX });
   const r = (await uno<{ id: number }>(`INSERT INTO nomina.documentos (empleado_id, tipo, nombre, ruta, ext, bytes, subido_por)
@@ -36,9 +36,9 @@ export async function verDocumento(q: Quien, id: number, descargar: boolean, p: 
   const d = await uno<{ empleado_id: number; nombre: string; ruta: string; ext: string }>(`SELECT d.empleado_id::int, d.nombre, d.ruta, d.ext
     FROM nomina.documentos d JOIN nomina.empleados e ON e.id = d.empleado_id AND e.deleted_at IS NULL
     WHERE d.id = :id AND d.deleted_at IS NULL`, { id });
-  if (!d) throw new HttpError(404, 'Documento no encontrado.', 'no_encontrado');
+  if (!d) throw new HttpError(404, 'Ese documento ya no existe: actualiza la lista.', 'no_encontrado');
   const b = await leerArchivo(d.ruta);
-  await registrarLog(q.uid, descargar ? 'exportar' : 'ver', M, `Documento «${d.nombre}» ${descargar ? 'descargado' : 'abierto'}`, p, { referencia: d.empleado_id });
+  await registrarLog(q.uid, descargar ? 'exportar' : 'ver', M, `Documento «${d.nombre}» ${descargar ? 'descargado' : 'abierto'}`, p, { referencia: d.empleado_id, estricto: true });
   return responderArchivo(b, d.ext, `${d.nombre}.${d.ext}`, descargar);
 }
 
@@ -47,7 +47,7 @@ export async function quitarDocumento(q: Quien, i: { id?: unknown }, p: Peticion
   const id = idDe(i.id);
   const r = await uno<{ nombre: string; empleado_id: number }>(`UPDATE nomina.documentos SET deleted_at = now(), deleted_by = :uid
     WHERE id = :id AND deleted_at IS NULL RETURNING nombre, empleado_id::int`, { id, uid: q.uid });
-  if (!r) throw new HttpError(404, 'Documento no encontrado.', 'no_encontrado');
+  if (!r) throw new HttpError(404, 'Ese documento ya no existe: actualiza la lista.', 'no_encontrado');
   await registrarLog(q.uid, 'quitar', M, `Documento «${r.nombre}» quitado`, p, { referencia: r.empleado_id });
   return { mensaje: 'Documento quitado.' };
 }

@@ -1,0 +1,54 @@
+/*
+ * PACS · editor de collage y Layout libre (twm-pacs-b, decisión 8: solo Tailwind, sin cambio visual). Aquí queda lo que
+ * una clase de Tailwind no da: la rejilla del editor con sus altos según la pantalla, el fondo a cuadros de «transparente»,
+ * la cuadrícula del Layout libre y los colores fijos de las guías y del destino al intercambiar.
+ */
+
+/* Editor: panel de 15 a 20 rem y la vista; en pantallas angostas, una sola columna con el panel debajo. */
+@utility collage-rejilla {
+  grid-template-columns: minmax(15rem, 20rem) minmax(0, 1fr);
+  min-height: min(70vh, 46rem);
+  @media (width < 53.75rem) {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+@utility collage-panel {
+  max-height: min(72vh, 48rem);
+  scrollbar-width: thin;
+  @media (width < 53.75rem) {
+    max-height: none;
+    order: 2;
+  }
+}
+
+/* Hoja con fondo transparente: cuadros gris claro y blanco. */
+@utility fondo-transparente {
+  background: repeating-conic-gradient(#e2e8f0 0 25%, #fff 0 50%) 0 0 / 18px 18px;
+}
+
+/* Imagen sobre la que se suelta otra para intercambiarlas: ámbar. */
+@utility collage-destino {
+  border-color: #f59e0b;
+  box-shadow: inset 0 0 0 999px rgb(245 158 11 / 0.15);
+}
+
+/* Layout libre: cuadrícula del acento cada 2,5 % de la hoja. */
+@utility cuadricula-libre {
+  background-image:
+    linear-gradient(color-mix(in srgb, var(--ck-acc) 22%, transparent) 1px, transparent 1px),
+    linear-gradient(90deg, color-mix(in srgb, var(--ck-acc) 22%, transparent) 1px, transparent 1px);
+  background-size: 2.5% 2.5%;
+}
+
+/* Guía de alineación del Layout libre (rosa, visible sobre cualquier imagen). */
+@utility guia-libre {
+  background: #ec4899;
+}
+
+/* En <html> mientras se mueve o se cambia el tamaño de una imagen: sin seleccionar texto. */
+@utility sin-seleccion {
+  &,
+  & * {
+    user-select: none !important;
+  }
+}

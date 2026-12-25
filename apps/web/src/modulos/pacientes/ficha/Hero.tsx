@@ -1,13 +1,15 @@
-import { useState } from 'react';
+import { useState, type ReactNode } from 'react';
 import { Link } from 'react-router-dom';
 import type { DatosFicha } from '@ecovita/shared';
-import { Icono } from '@/kit';
+import { BotonEnlace, Icono } from '@/kit';
+import { cn } from '@/lib/utils';
+import { Insignia } from '@/components/ecognia/Insignias';
+import { FOCO } from '../clases';
 import { urlArchivo } from '@/lib/archivos';
 import { enCrm, rutaCarnet, rutaHistoria } from '../api';
 import { edad } from '../form/util';
 import { Etiquetas } from './Etiquetas';
 import { cuando, diasA, fechaPv, rd } from './piezas';
-import '@/kit/estilos/modulos/pacientes-ficha.css';
 
 /**
  * Cabecera del expediente (pac_render_hero): blobs del color del sexo, alergias críticas, avatar con el anillo de
@@ -29,71 +31,71 @@ export function Hero({ d, puede }: Props) {
   const prox = d.proxima;
   const dProx = prox ? diasA(prox.fecha) ?? 0 : 0;
   const sinDoc = p.sinDocumento && !p.cedula && !p.pasaporte;
+  const enlace = cn('font-bold text-tono no-underline hover:underline', FOCO);
+  const dato = (tono: string, ico: string, rotulo: string, valor: ReactNode, pie: ReactNode) => (
+    <div data-tono={tono} className="pac-tono ficha-dato flex items-center gap-4 border border-border bg-card/80 p-4 backdrop-blur-md transition-all hover:shadow-card-hover animable:hover:-translate-y-0.5">
+      <span className="ficha-gota inline-grid size-10 flex-none place-items-center bg-tono-medio text-lg text-tono"><Icono n={ico} /></span>
+      <div className="flex min-w-0 flex-col leading-tight">
+        <small className="text-2xs font-extrabold tracking-wider text-muted-foreground uppercase">{rotulo}</small>
+        <b className="text-base font-extrabold">{valor}</b><span className="text-xs text-muted-foreground">{pie}</span>
+      </div>
+    </div>
+  );
   return (
-    <section className={`pv-hero pv-hero--${sx}`} aria-label="Expediente del paciente">
+    <section data-sexo={sx} className="ficha-cabecera relative isolate min-w-0 overflow-hidden border border-border bg-card p-4 shadow-card animable:animate-pac-sube sm:p-6" aria-label="Expediente del paciente">
       {!!criticas.length && (
-        <div className="pv-hero__alert" role="alert">
+        <div className="-mt-1 mb-4 flex flex-wrap items-center gap-2 rounded-2xl border border-destructive/25 bg-destructive/10 px-3.5 py-2 text-sm text-destructive-texto animable:animate-ficha-alerta" role="alert">
           <Icono n="siren" /> <strong>Alergias críticas</strong>
-          {criticas.map((a) => <span key={a.agente} className="pv-chip pv-chip--danger">{a.agente} · {a.severidad}</span>)}
+          {criticas.map((a) => <Insignia key={a.agente} tono="peligro">{a.agente} · {a.severidad}</Insignia>)}
         </div>
       )}
-      <div className="pv-hero__main">
-        <div className="pv-avatar is-in" style={{ ['--p' as string]: p.completitud }} title={`Expediente completo al ${p.completitud}%`}>
-          <span className="pv-avatar__img is-static">{p.foto && !rota ? <img src={urlArchivo(p.foto) ?? undefined} alt={`Foto de ${p.nombre}`} onError={() => setRota(true)} /> : <span>{ini}</span>}</span>
-          <b className="pv-avatar__pct">{p.completitud}%</b>
+      <div className="flex flex-wrap items-center gap-4 sm:gap-6">
+        <div className="ficha-avatar relative size-25 flex-none rounded-full animable:animate-pac-aparece sm:size-31" style={{ ['--p' as string]: p.completitud }} title={`Expediente completo al ${p.completitud}%`}>
+          <span className="bg-ficha-cara absolute inset-1.5 grid place-items-center overflow-hidden rounded-full text-3xl font-extrabold text-white sm:inset-1.75">
+            {p.foto && !rota ? <img className="size-full object-cover" src={urlArchivo(p.foto) ?? undefined} alt={`Foto de ${p.nombre}`} onError={() => setRota(true)} /> : <span>{ini}</span>}
+          </span>
+          <b className="absolute -right-0.5 bottom-0.5 rounded-full border border-border bg-card px-2 py-0.5 text-2xs font-extrabold text-foreground shadow-md">{p.completitud}%</b>
         </div>
-        <div className="pv-hero__id">
-          {p.codigo && <div className="pv-hero__code">{p.codigo}</div>}
-          <h1 className="pv-hero__name">{`${p.nombre} ${p.apellido}`.trim()}</h1>
-          <div className="pv-hero__pills">
-            {e && <span className="pv-pill"><Icono n="calendar-days" /> {e.txt}</span>}
-            {p.esMenor && <span className="pv-pill pv-pill--menor"><Icono n="baby" /> Menor de edad</span>}
-            {sinDoc && <span className="pv-pill pv-pill--sindoc"><Icono n="file-x" /> Sin documento</span>}
-            <span className="pv-pill"><Icono n={sx === 'f' ? 'venus' : sx === 'm' ? 'mars' : 'user-round'} /> {sx === 'f' ? 'Femenino' : sx === 'm' ? 'Masculino' : 'Otro'}</span>
-            {p.fechaNacimiento && <span className="pv-pill">{fechaPv(p.fechaNacimiento)}</span>}
-            {p.nacionalidad && <span className="pv-pill"><Icono n="globe" /> {p.nacionalidad}</span>}
-            {p.hc?.tipoSangre && p.hc.tipoSangre !== 'Desconocido' && <span className="pv-pill pv-pill--blood"><Icono n="droplet" /> {p.hc.tipoSangre}</span>}
-            {p.hc?.seguro && <span className="pv-pill pv-pill--seg"><Icono n="shield-check" /> {p.hc.seguro}</span>}
+        <div className="min-w-0 flex-auto basis-70">
+          {p.codigo && <div className="inline-block rounded-full bg-marca-suave px-2.5 py-0.5 font-mono text-xs font-extrabold tracking-wide text-primary dark:text-primary-claro">{p.codigo}</div>}
+          <h1 className="mt-2 mb-2 text-3xl leading-tight font-extrabold tracking-tight sm:text-4xl">{`${p.nombre} ${p.apellido}`.trim()}</h1>
+          <div className="flex flex-wrap gap-1.5">
+            {e && <Insignia icono="calendar-days">{e.txt}</Insignia>}
+            {p.esMenor && <Insignia tono="aviso" icono="baby">Menor de edad</Insignia>}
+            {sinDoc && <Insignia tono="info" icono="file-x">Sin documento</Insignia>}
+            <Insignia icono={sx === 'f' ? 'venus' : sx === 'm' ? 'mars' : 'user-round'}>{sx === 'f' ? 'Femenino' : sx === 'm' ? 'Masculino' : 'Otro'}</Insignia>
+            {p.fechaNacimiento && <Insignia>{fechaPv(p.fechaNacimiento)}</Insignia>}
+            {p.nacionalidad && <Insignia icono="globe">{p.nacionalidad}</Insignia>}
+            {p.hc?.tipoSangre && p.hc.tipoSangre !== 'Desconocido' && <Insignia tono="peligro" icono="droplet">{p.hc.tipoSangre}</Insignia>}
+            {p.hc?.seguro && <Insignia tono="ok" icono="shield-check">{p.hc.seguro}</Insignia>}
           </div>
           <Etiquetas id={p.id} lista={p.etiquetas} editar={puede.editar} />
-          <div className="pv-hero__contact">
-            {p.telefono && <a href={`tel:${p.telefono}`}><Icono n="phone" /> {p.telefono}</a>}
-            {p.email && <a href={`mailto:${p.email}`}><Icono n="mail" /> {p.email}</a>}
+          <div className="mt-3 flex flex-wrap gap-x-4 gap-y-2 text-sm text-muted-foreground *:inline-flex *:items-center *:gap-2 *:text-inherit *:no-underline">
+            {p.telefono && <a className="hover:text-primary" href={`tel:${p.telefono}`}><Icono n="phone" /> {p.telefono}</a>}
+            {p.email && <a className="hover:text-primary" href={`mailto:${p.email}`}><Icono n="mail" /> {p.email}</a>}
             {p.cedula ? <span><Icono n="id-card" /> {p.cedula}</span> : p.pasaporte ? <span><Icono n="id-card" /> Pasaporte {p.pasaporte}</span> : null}
             {p.direccion && <span><Icono n="map-pin" /> {p.direccion}</span>}
             {p.tutor && (
-              <span className="pv-hero__tutor"><Icono n="shield-check" /> Tutor: <b>{p.tutor.nombre}</b>{p.tutor.parentesco ? ` (${p.tutor.parentesco.toLowerCase()})` : ''}
-                {p.tutor.telefono && <> · <a href={`tel:${p.tutor.telefono}`}>{p.tutor.telefono}</a></>}{p.tutor.cedula ? ` · ${p.tutor.cedula}` : ''}</span>
+              <span><Icono n="shield-check" /> Tutor: <b className="font-extrabold">{p.tutor.nombre}</b>{p.tutor.parentesco ? ` (${p.tutor.parentesco.toLowerCase()})` : ''}
+                {p.tutor.telefono && <> · <a className="text-inherit hover:text-primary" href={`tel:${p.tutor.telefono}`}>{p.tutor.telefono}</a></>}{p.tutor.cedula ? ` · ${p.tutor.cedula}` : ''}</span>
             )}
           </div>
         </div>
-        <div className="pv-hero__actions">
-          <Link to="/pacientes" className="pv-hbtn pv-hbtn--ghost"><Icono n="arrow-left" /> Volver</Link>
-          {puede.editar && <Link to={`/pacientes/${p.id}/editar`} className="pv-hbtn pv-hbtn--ghost"><Icono n="pencil" /> Editar</Link>}
-          <a href={rutaCarnet(p.id)} target="_blank" rel="noopener" className="pv-hbtn pv-hbtn--ghost" title="Carnet del paciente con QR para imprimir"><Icono n="id-card" /> Carnet</a>
-          {puede.eval && <Link to={enCrm.evaluacion(p.id)} className="pv-hbtn pv-hbtn--ghost"><Icono n="stethoscope" /> Evaluación</Link>}
-          {puede.cert && <Link to={enCrm.certificado(p.id)} className="pv-hbtn pv-hbtn--solid"><Icono n="scroll-text" /> Certificado</Link>}
+        <div className="flex flex-wrap gap-2 self-start max-lg:w-full max-sm:*:flex-1 max-sm:*:justify-center">
+          <BotonEnlace variante="ghost" icono="arrow-left" href="/pacientes">Volver</BotonEnlace>
+          {puede.editar && <BotonEnlace variante="ghost" icono="pencil" href={`/pacientes/${p.id}/editar`}>Editar</BotonEnlace>}
+          <BotonEnlace variante="ghost" icono="id-card" href={rutaCarnet(p.id)} target="_blank" rel="noopener" title="Carnet del paciente con QR para imprimir">Carnet</BotonEnlace>
+          {puede.eval && <BotonEnlace variante="ghost" icono="stethoscope" href={enCrm.evaluacion(p.id)}>Evaluación</BotonEnlace>}
+          {puede.cert && <BotonEnlace variante="soft" icono="scroll-text" href={enCrm.certificado(p.id)}>Certificado</BotonEnlace>}
         </div>
       </div>
-      <div className="pv-hero__stats">
-        {prox ? (
-          <div className="pv-stat pv-stat--accent"><span className="pv-stat__ico"><Icono n="calendar-clock" /></span>
-            <div><small>Próxima cita</small><b>{fechaPv(prox.fecha, true).slice(0, 5)}{fechaPv(prox.fecha, true).slice(10)}</b><em>{cuando(dProx)} · {prox.estudio ?? 'Cita médica'}</em></div></div>
-        ) : (
-          <div className="pv-stat"><span className="pv-stat__ico"><Icono n="calendar-plus" /></span>
-            <div><small>Próxima cita</small><b>Sin programar</b><em><Link to={enCrm.agendar(p.id)}>Agendar ahora</Link></em></div></div>
-        )}
-        <div className="pv-stat"><span className="pv-stat__ico"><Icono n="calendar-check" /></span>
-          <div><small>Citas registradas</small><b>{d.citas.length}</b><em>{d.ultimaEval ? `Última evaluación ${fechaPv(d.ultimaEval.fecha)}` : 'Sin evaluaciones'}</em></div></div>
-        {p.hc ? (
-          <div className="pv-stat"><span className="pv-stat__ico"><Icono n="clipboard-check" /></span>
-            <div><small>Historia clínica</small><b>{p.hc.expediente ?? 'Creada'}</b><em><Link to={rutaHistoria(p.id)}>Abrir expediente</Link></em></div></div>
-        ) : (
-          <div className="pv-stat pv-stat--warn"><span className="pv-stat__ico"><Icono n="triangle-alert" /></span>
-            <div><small>Historia clínica</small><b>Sin crear</b><em>{puede.crearHc ? <Link to={rutaHistoria(p.id, true)}>Crear historia clínica</Link> : 'Pendiente'}</em></div></div>
-        )}
-        <div className={`pv-stat ${d.saldo > 0 ? 'pv-stat--danger' : 'pv-stat--ok'}`}><span className="pv-stat__ico"><Icono n={d.saldo > 0 ? 'wallet' : 'circle-check'} /></span>
-          <div><small>Estado de cuenta</small><b>{d.saldo > 0 ? rd(d.saldo) : 'Al día'}</b><em>{d.saldo > 0 ? 'Saldo pendiente' : 'Sin saldo pendiente'}</em></div></div>
+      <div className="mt-6 grid grid-cols-auto-dato gap-4">
+        {prox ? dato('indigo', 'calendar-clock', 'Próxima cita', <>{fechaPv(prox.fecha, true).slice(0, 5)}{fechaPv(prox.fecha, true).slice(10)}</>, <>{cuando(dProx)} · {prox.estudio ?? 'Cita médica'}</>)
+          : dato('acc', 'calendar-plus', 'Próxima cita', 'Sin programar', <Link className={enlace} to={enCrm.agendar(p.id)}>Agendar ahora</Link>)}
+        {dato('acc', 'calendar-check', 'Citas registradas', d.citas.length, d.ultimaEval ? `Última evaluación ${fechaPv(d.ultimaEval.fecha)}` : 'Sin evaluaciones')}
+        {p.hc ? dato('acc', 'clipboard-check', 'Historia clínica', p.hc.expediente ?? 'Creada', <Link className={enlace} to={rutaHistoria(p.id)}>Abrir expediente</Link>)
+          : dato('warn', 'triangle-alert', 'Historia clínica', 'Sin crear', puede.crearHc ? <Link className={enlace} to={rutaHistoria(p.id, true)}>Crear historia clínica</Link> : 'Pendiente')}
+        {dato(d.saldo > 0 ? 'danger' : 'ok', d.saldo > 0 ? 'wallet' : 'circle-check', 'Estado de cuenta', d.saldo > 0 ? rd(d.saldo) : 'Al día', d.saldo > 0 ? 'Saldo pendiente' : 'Sin saldo pendiente')}
       </div>
     </section>
   );

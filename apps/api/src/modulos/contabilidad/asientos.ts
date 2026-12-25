@@ -8,7 +8,7 @@ import { err, exigir, s, type Quien } from '../tesoreria/comun';
  * a su origen y cómo se deshace si es automático).
  */
 const POR = 30;
-export const FILA_AS = `a.id::int AS id, coalesce(a.numero, '') AS numero, a.fecha::text AS fecha, a.diario_id::int AS diario_id,
+export const FILA_AS = `a.id::int AS id, a.public_id::text AS "publicId", coalesce(a.numero, '') AS numero, a.fecha::text AS fecha, a.diario_id::int AS diario_id,
   coalesce((SELECT coalesce(nullif(codigo, ''), '') || ' · ' || nombre FROM contabilidad.diarios WHERE id = a.diario_id), '') AS diario,
   coalesce(a.referencia, '') AS referencia, coalesce(a.descripcion, '') AS descripcion, coalesce(a.total_debe, 0)::float AS total, coalesce(a.estado, 'borrador') AS estado,
   (SELECT count(*)::int FROM contabilidad.asientos_detalle d WHERE d.asiento_id = a.id AND d.deleted_at IS NULL) AS lineas,

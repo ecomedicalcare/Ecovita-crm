@@ -25,7 +25,7 @@ export function Asientos() {
   const diarios = useConsulta('/api/contabilidad/catalogo?cat=diarios', () => api.catalogo('diarios')).datos?.items ?? [];
   const url = (c: Record<string, string | number | null>) => { const n = new URLSearchParams(sp); for (const [a, v] of Object.entries(c)) { if (!v) n.delete(a); else n.set(a, String(v)); } if (!('p' in c)) n.delete('p'); setSp(n, { replace: true }); };
   useEffect(() => { const t = window.setTimeout(() => { if (q !== g('q')) url({ q }); }, 300); return () => window.clearTimeout(t); }, [q]); // eslint-disable-line react-hooks/exhaustive-deps
-  const ver = Number(g('ver')) || 0;
+  const ver = g('ver') ?? ''; // fin-14c: el id público (UUID) del asiento
   return (
     <div className="ck-apilado">
       <section className="ck-sec ctb-filtros" aria-label="Filtros">
@@ -49,18 +49,18 @@ export function Asientos() {
               : <div className="ck-filas-cont"><div className="ck-filas is-sinchk ctb-filas" role="table" aria-label="Libro diario">
                 <div className="ck-fila is-cab" role="row"><span>Asiento</span><span>Descripción</span><span>Diario</span><span>Total</span><span>Estado</span><span className="ck-fila__acts">Acciones</span></div>
                 {d.items.map((a, i) => { const [t, tono] = ESTADO_ASIENTO[a.estado]; return (
-                  <div key={a.id} role="row" className={`ck-fila is-click${a.estado === 'cancelado' ? ' is-off' : ''}`} style={{ ['--i' as string]: Math.min(i, 12) }} onClick={() => url({ ver: a.id, p: f.p })}>
+                  <div key={a.id} role="row" className={`ck-fila is-click${a.estado === 'cancelado' ? ' is-off' : ''}`} style={{ ['--i' as string]: Math.min(i, 12) }} onClick={() => url({ ver: a.publicId ?? a.id, p: f.p })}>
                     <div className="ck-fila__main ck-rec"><span className="ck-rec__ico"><Icono n={a.origen === 'Manual' ? 'pencil-line' : 'sparkles'} /></span><div className="ck-rec__t"><b className="ck-rec__name">{a.numero}</b><span className="ck-rec__sub"><small>{api.fd(a.fecha)}</small></span></div></div>
                     <div className="ck-fila__t ctb-desc"><span className="ck-fila__lbl">Descripción</span><b>{a.descripcion || '—'}</b><small>{a.origen}{a.referencia && a.origen === 'Manual' ? ` · ${a.referencia}` : ''} · {a.lineas} líneas</small></div>
                     <div className="ck-fila__t"><span className="ck-fila__lbl">Diario</span><span>{a.diario || '—'}</span></div>
                     <div className="ck-fila__t"><span className="ck-fila__lbl">Total</span><b className="vt-num">{api.dinero(a.total)}</b></div>
                     <div className="ck-fila__t"><span className="ck-fila__lbl">Estado</span><span className={`ck-tag ck-tag--${tono}`}>{t}</span></div>
-                    <div className="ck-fila__acts"><BotonIcono icono="eye" etiqueta={`Abrir ${a.numero}`} onClick={(e) => { e.stopPropagation(); url({ ver: a.id, p: f.p }); }} /></div>
+                    <div className="ck-fila__acts"><BotonIcono icono="eye" etiqueta={`Abrir ${a.numero}`} onClick={(e) => { e.stopPropagation(); url({ ver: a.publicId ?? a.id, p: f.p }); }} /></div>
                   </div>); })}
               </div></div>}
         {d && d.total > 30 && <Paginacion pagina={d.page} paginas={d.pages} total={d.total} desde={(d.page - 1) * 30 + 1} hasta={(d.page - 1) * 30 + d.items.length} onIr={(p) => url({ p: p > 1 ? p : null })} />}
       </section>
-      {ver > 0 && editar === null && <DetalleAsiento id={ver} onEditar={(id) => setEditar(id)} onCerrar={() => { url({ ver: null, p: f.p }); void recargar(); }} />}
+      {ver && editar === null && <DetalleAsiento id={ver} onEditar={(id) => setEditar(id)} onCerrar={() => { url({ ver: null, p: f.p }); void recargar(); }} />}
       {editar !== null && <EditorAsiento id={editar} onCerrar={(id) => { setEditar(null); void recargar(); if (id) url({ ver: id, p: f.p }); }} />}
     </div>
   );

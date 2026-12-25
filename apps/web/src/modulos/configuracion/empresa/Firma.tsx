@@ -7,7 +7,7 @@ import type { BorradorCl } from './useBorradorCl';
 import type { ImagenClinica } from '@ecovita/shared';
 
 /**
- * Mi empresa › Firma y sello = tarjetas Director y firma, Sello institucional y «Así se ve en el PDF» de la pestaña
+ * Mi empresa › Firma y sello = tarjetas Director y firma (los logos pasaron a Identidad en documentos, logo-2), Sello institucional y «Así se ve en el PDF» de la pestaña
  * Clínica del CRM. La firma se puede dibujar en pantalla (se recorta al trazo y se guarda como PNG, igual que subirla).
  */
 type P = { b: BorradorCl; img: Imgs; setImg: (k: ImagenClinica, v: string | null) => void };
@@ -53,7 +53,7 @@ export function SeccionFirma({ b, img, setImg }: P) {
   const legalOk = !!img.clinic_sello_path;
   return (
     <div className="ck-apilado">
-      <Tarjeta id="cfgDirector" icono="stethoscope" tinte="violet" titulo="Director médico y firma institucional" desc="Datos del director que firma los documentos. El logo aparece en membrete de PDFs.">
+      <Tarjeta id="cfgDirector" icono="stethoscope" tinte="violet" titulo="Director médico y firma institucional" desc="Datos del director que firma los documentos. Los logos están en Identidad en documentos.">
         <div className="ck-grid">
           <Campo b={b} k="clinic_director" etiqueta="Nombre del director médico" ph="Dr. Nombre Apellido" />
           <Campo b={b} k="clinic_exequatur" etiqueta="Número de Exequátur" ph="XXXXXX" />
@@ -63,19 +63,11 @@ export function SeccionFirma({ b, img, setImg }: P) {
         <Imagen clave="clinic_director_firma_path" titulo="Firma digital del director médico" firma src={img.clinic_director_firma_path} onCambio={(v) => setImg('clinic_director_firma_path', v)}
           extra={<Boton variante="ghost" tamano="sm" icono="pen-tool" onClick={() => setPad(true)}>Dibujar aquí</Boton>}
           hint="PNG/JPG con fondo transparente · Máx 1 MB · Se carga automáticamente en documentos legales y consentimientos. Se guarda en la carpeta privada." />
-        <div className="cfg-sep" />
-        <Imagen clave="clinic_logo_path" titulo="Logo de la clínica (PDF / Membrete)" src={img.clinic_logo_path} onCambio={(v) => setImg('clinic_logo_path', v)} hint="PNG, JPG o WEBP · Máx 2 MB · Aparece en PDFs y documentos" />
-        <div className="cfg-dims"><Medida b={b} k="clinic_logo_width_mm" etiqueta="Ancho en PDF (mm)" min={8} max={60} /><Medida b={b} k="clinic_logo_height_mm" etiqueta="Alto en PDF (0 = automático)" min={0} max={40} />
-          <small className="cfg-hint">Referencia: el membrete mide ~33 mm de alto. Recomendado: 22×0.</small></div>
-        <Fila titulo="Mostrar logo en documentos PDF" desc="Aplica a Recetas, Indicaciones, Certificados y demás módulos que usan el membrete de la clínica">
-          <Interruptor checked={a.clinic_logo_mostrar} onChange={(e) => b.poner('clinic_logo_mostrar', e.target.checked)} aria-label="Mostrar logo en documentos PDF" /></Fila>
-        <Imagen clave="clinic_logo_white_path" titulo="Logo de la clínica — versión blanca (fondos oscuros)" oscuro src={img.clinic_logo_white_path} onCambio={(v) => setImg('clinic_logo_white_path', v)}
-          hint="PNG con fondo transparente · Máx 2 MB · Se usa en encabezados con fondo oscuro (verificación QR, login, pie)" />
       </Tarjeta>
 
       <Tarjeta id="cfgSello" icono="stamp" tinte="teal" titulo="Sello institucional" desc="Sello oficial de la clínica, usado en el pie de informes, certificados y recetas.">
         <Imagen clave="clinic_sello_path" titulo="Sello de la clínica (documentos / informes)" circulo vacio="stamp" src={img.clinic_sello_path} onCambio={(v) => setImg('clinic_sello_path', v)}
-          hint={<>PNG con fondo transparente · Máx 1 MB · Imagen circular recomendada.<br />Se usa en el pie de informes radiológicos, certificados y recetas. Se guarda en la carpeta privada.</>} />
+          hint={<>PNG con fondo transparente · Máx 1 MB · Imagen circular recomendada.<br />Se usa en el pie de informes médicos, certificados y recetas. Se guarda en la carpeta privada.</>} />
         <div className="cfg-dims"><Medida b={b} k="clinic_sello_size_mm" etiqueta="Tamaño en PDF (mm)" min={10} max={60} />
           <small className="cfg-hint">Recomendado: 25 mm · El sello se dibuja circular en el PDF.</small></div>
         <Fila titulo="Mostrar sello institucional en documentos" desc="Aplica a Nota de Evolución, Informes PACS y demás módulos que usan el sello de la clínica">

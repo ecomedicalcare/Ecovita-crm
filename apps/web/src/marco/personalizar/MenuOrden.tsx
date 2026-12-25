@@ -26,7 +26,7 @@ export function MenuOrden({ prefs, cambiar }: Props) {
   const fila = (k: string, l: string, ico: string, ids: string[], i: number, clave: string, extra?: { sub?: boolean; principal?: boolean; esSub?: boolean }) => {
     const oculto = m.ocultos.includes(k), fijo = NO_OCULTAR.includes(k);
     return (
-      <li key={k} className={`flex items-center gap-2 rounded-lg px-2 py-1.5 transition hover:bg-muted ${oculto ? 'opacity-55' : ''} ${extra?.esSub ? 'ml-6' : ''}`}>
+      <li key={k} className={`flex items-center gap-2 rounded-md px-2 py-1.5 transition hover:bg-muted ${oculto ? 'opacity-55' : ''} ${extra?.esSub ? 'ml-6' : ''}`}>
         <BotonIcono icono={oculto ? 'eye-off' : 'eye'} etiqueta={fijo ? `${l}: siempre visible` : `${oculto ? 'Mostrar' : 'Ocultar'} ${l}`} disabled={fijo} aria-pressed={!oculto}
           className={`pointer-coarse:size-11 ${oculto ? '' : 'text-primary dark:text-primary-claro'}`} onClick={() => ojo(k)} />
         <Icono n={ico} className="size-4 flex-none text-muted-foreground" /><span className={`min-w-0 flex-1 truncate text-sm ${oculto ? 'line-through' : ''}`}>{l}{extra?.principal && <small className="text-xs text-muted-foreground"> · en el menú principal</small>}</span>

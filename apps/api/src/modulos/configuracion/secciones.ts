@@ -1,7 +1,8 @@
 import { anotar } from '@/lib/http';
 import { CERT_FMT, ESQUEMAS_CFG, esSecreto, tienePermiso, type PermisoPedido, TEXTOS_EVAL, formatoCertValido, frasesNota, largoExpediente, prefijoCert, type CampoCfg, type DatosSeccionCfg, type TabEsquema } from '@ecovita/shared';
+import { env } from '@/lib/env';
 import { pg, sel, uno } from '@/lib/pg';
-import { cfg, cfgTexto } from '../acceso/config';
+import { cfg, cfgBool, cfgTexto } from '../acceso/config';
 import { siguienteNumero } from '../certificados/numero';
 import { imgPara } from '../docmed/archivo';
 import type { Peticion } from '../acceso/registro';
@@ -17,7 +18,7 @@ import { ajustesPdf } from '../ventas/pdf';
  * configuracion-actions.php (guardar_hc, guardar_notaevolucion…). Las reglas propias de cada sección van en ESPECIAL.
  */
 const TITULO: Record<TabEsquema, string> = { contactos: 'Contactos', metas: 'Metas del panel', sucursales: 'Sucursales y vendedores', hc: 'Historia Clínica', notaevolucion: 'Nota de Evolución', certificados: 'Certificados', evaluaciones: 'Evaluación Médica', legales: 'Documentos legales',
-  inventario: 'Inventario', pacs: 'PACS', especialidades: 'Médicos y especialidades', seguridad: 'Seguridad', smtp: 'Correo SMTP', notificaciones: 'Notificaciones', perfil_tributario: 'Perfil tributario', comprobantes: 'Comprobantes', facturacion_electronica: 'Facturación electrónica', facturacion: 'Facturación', caja: 'Caja', compras: 'Compras', contabilidad: 'Contabilidad' };
+  inventario: 'Inventario', pacs: 'PACS', especialidades: 'Médicos y especialidades', seguridad: 'Seguridad', smtp: 'Correo SMTP', notificaciones: 'Notificaciones', perfil_tributario: 'Perfil tributario', comprobantes: 'Comprobantes', facturacion_electronica: 'Facturación electrónica', facturacion: 'Facturación', caja: 'Caja', compras: 'Compras', contabilidad: 'Contabilidad', ia: 'IA y APIs' };
 const esTab = (t: string): t is TabEsquema => t in ESQUEMAS_CFG;
 
 async function leerValor(k: string, c: CampoCfg): Promise<unknown> {
@@ -53,6 +54,8 @@ export async function leerSeccion(q: Quien, tab: string): Promise<DatosSeccionCf
     cuentas: await sel(`SELECT id::int AS id, coalesce(codigo, '') || ' — ' || nombre AS lbl FROM contabilidad.cuentas WHERE deleted_at IS NULL AND coalesce(estatus, 'activo') = 'activo' AND coalesce(permite_movimiento, true) ORDER BY codigo, nombre`),
     diarios: await sel(`SELECT id::int AS id, coalesce(codigo, '') || ' — ' || nombre AS lbl FROM contabilidad.diarios WHERE deleted_at IS NULL AND coalesce(estatus, 'activo') = 'activo' ORDER BY nombre`) });
   if (tab === 'facturacion') extra.pdf = await ajustesPdf();
+  // ia-inf-1: qué módulos usan la IA (cada uno se enciende en su propia sección)
+  if (tab === 'ia') extra.usos = { pacs: await cfgBool('pacs_ia_activa', true), evaluaciones: await cfgBool('eval_ia_activa', false), gasto: (await cfgTexto('gx_ia_activa', '1')) === '1', servidor: !!env().ANTHROPIC_API_KEY };
   if (tab === 'perfil_tributario') Object.assign(extra, { rnc: await cfgTexto('clinic_rnc', ''), razon: (await cfgTexto('clinic_name', '')) || (await cfgTexto('clinic_nombre_com', '')) });
   const ultimo = await uno<{ fecha: string; por: string }>(`SELECT to_char(a.creado_en AT TIME ZONE 'America/Santo_Domingo', 'DD/MM/YYYY HH24:MI') AS fecha,
       coalesce((SELECT coalesce(nullif(x.nombre, ''), x.usuario) FROM seguridad.usuarios x WHERE x.id = a.usuario_id), '') AS por

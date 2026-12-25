@@ -3,8 +3,8 @@ import { conAuth } from '@/lib/auth/guard';
 import { HttpError, json } from '@/lib/http';
 import { peticionDe } from '@/modulos/acceso/peticion';
 import { exigir, permisosEmp } from '@/modulos/empresas/acceso';
-import { activarCuenta, agregarCuenta, cuentasPortal, enlaceCuenta, quitarCuenta } from '@/modulos/portal/cuentas';
-import { cerrarRecibida, filasRecibida, nominasRecibidas } from '@/modulos/portal/nomina';
+import { activarCuenta, agregarCuenta, cuentasPortal, enlaceCuenta, quitarCuenta } from '@/modulos/portal-empresa/cuentas';
+import { cerrarRecibida, filasRecibida, nominasRecibidas } from '@/modulos/portal-empresa/nomina';
 
 export const runtime = 'nodejs';
 const SIN_CACHE = { headers: { 'Cache-Control': 'no-store, private' } };

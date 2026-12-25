@@ -83,9 +83,10 @@ export const iniciales = (s: string | null | undefined) =>
     .map((x) => x.charAt(0).toUpperCase())
     .join('') || '·';
 
-/** Colores de texto de Chart.js según el tema (CK.chartTxt). */
+/** Color de los ejes de Chart.js según el tema: token --graf-eje (estilos/tokens-graficas.css, ui-5). */
 export const chartTxt = () =>
-  document.documentElement.getAttribute('data-theme') === 'dark' ? '#94a3b8' : '#64748b';
+  getComputedStyle(document.documentElement).getPropertyValue('--graf-eje').trim() ||
+  (document.documentElement.getAttribute('data-theme') === 'dark' ? '#94a3b8' : '#64748b');
 
 /** Días que faltan hasta una fecha 'AAAA-MM-DD' o con hora (admin.js › diasHasta). Negativo si ya pasó. */
 export function diasHasta(fecha: string) {

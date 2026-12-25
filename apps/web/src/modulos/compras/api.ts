@@ -11,7 +11,8 @@ export interface CatalogoCompras {
 }
 export const claveLista = (v: VistaCompras, q: string, p: number) => `/api/compras/lista?${new URLSearchParams({ vista: v, ...(q ? { q } : {}), ...(p > 1 ? { p: String(p) } : {}) })}`;
 export const lista = (k: string) => api<PaginaCompras>(k, { cache: 'no-store' });
-export const ver = (id: number) => api<{ factura: FacturaCompra; pagos: PagoCompra[] }>(`/api/compras/ver?id=${id}`, { cache: 'no-store' });
+/** fin-14c: `id` es el id público (UUID) de la factura del proveedor. */
+export const ver = (id: number | string) => api<{ factura: FacturaCompra; pagos: PagoCompra[] }>(`/api/compras/ver?id=${id}`, { cache: 'no-store' });
 export const catalogo = () => api<CatalogoCompras>('/api/compras/catalogo');
 export const r606 = (periodo: string) => api<Reporte606>(`/api/compras/r606?periodo=${periodo}`, { cache: 'no-store' });
 const post = async (a: string, b: unknown) => { const r = await api<{ mensaje: string; id?: number; numero?: string }>(`/api/compras/${a}`, { method: 'POST', body: JSON.stringify(b) }); invalidar('/api/compras'); invalidar('/api/tesoreria'); return r; };

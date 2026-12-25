@@ -1,5 +1,5 @@
 import qrcode from 'qrcode-generator';
-import { APTITUD_EVAL, MOTIVOS_EVAL, textoRestriccion } from '@ecovita/shared';
+import { APTITUD_EVAL, MOTIVOS_EVAL, textoRestriccion, rutaValidar } from '@ecovita/shared';
 import { dmy, h, txt } from './piezas';
 import { envolver, pieCentro } from './hoja';
 import { membrete } from './seccionesA';
@@ -25,7 +25,7 @@ const T = {
     apt: { apto: 'FIT for the assessed position', apto_restricciones: 'FIT with restrictions or recommendations', pendiente: 'PENDING further assessment', no_apto: 'UNFIT for the assessed position' } as Record<string, string> },
 };
 const COLOR: Record<string, [string, string]> = { ok: ['#047857', '#ecfdf5'], warn: ['#b45309', '#fffbeb'], info: ['#1d4ed8', '#eff6ff'], danger: ['#b91c1c', '#fef2f2'] };
-export const urlValidarEval = (t: string) => `${location.origin}/validar/evaluacion?token=${t}`;
+export const urlValidarEval = (t: string) => `${location.origin}${rutaValidar('evaluacion', t)}`;
 
 function qrSvg(texto: string) {
   const q = qrcode(0, 'M');
@@ -34,7 +34,9 @@ function qrSvg(texto: string) {
 }
 
 export function documentoAptitud(d: DocEval, idioma: IdiomaApt = 'es') {
-  const t = T[idioma], v = d.v, a = d.ex.aptitud_det, apt = txt(v, 'aptitud'), op = APTITUD_EVAL.find(([k]) => k === apt);
+  const t = T[idioma], v = d.v, apt = txt(v, 'aptitud'), op = APTITUD_EVAL.find(([k]) => k === apt);
+  // «Apto» no lleva restricciones: lo marcado antes de cambiar de decisión salía en la vista previa
+  const a = apt && apt !== 'apto' ? d.ex.aptitud_det : { tipo: '', revision: '', restricciones: [], recomendaciones: [] };
   const [col, fondo] = COLOR[op?.[2] ?? 'info']!, p = d.f.paciente;
   const tipos = MOTIVOS_EVAL.find(([k]) => k === 'laboral')?.[3].filter(([o]) => d.motivo.op.includes(o)).map(([, l]) => l) ?? [];
   const fila = (l: string, x: string) => `<tr><td class="ev-c ev-l" style="width:30%">${l}</td><td class="ev-c"><strong>${x ? h(x) : '&mdash;'}</strong></td></tr>`;

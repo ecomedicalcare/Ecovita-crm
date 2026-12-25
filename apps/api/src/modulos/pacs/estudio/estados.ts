@@ -1,7 +1,7 @@
 import { fin13Activo } from '../../clinico/ordenes';
 import { exigirNoAnulado } from '../../clinico/anular';
 import { ESTADOS_PACS, ESTADO_PACS, type EstadoPacs } from '@ecovita/shared';
-import { ej, num, uno } from '@/lib/pg';
+import { ej, num, tx, uno } from '@/lib/pg';
 import type { Peticion } from '../../acceso/registro';
 import { err, exigir, id, log, puede, s, texto, type Entrada, type Quien } from '../comun';
 
@@ -28,7 +28,12 @@ export async function cambiarEstado(q: Quien, i: Entrada, p: Peticion) {
   if (e.estado === 'cancelado') throw err('El estudio está cancelado: reábrelo primero.', 409, 'cancelado');
   // fin-13d (H10): con fin-13, «Entregado» solo lo pone un envío (queda su registro en las entregas)
   if (estado === 'entregado' && (await fin13Activo())) throw err('«Entregado» se marca solo al enviar el informe al paciente (queda registrada la entrega).', 409, 'entrega_manual');
+  if (estado === 'entregado' && e.estado === 'entregado') throw err('El estudio ya está marcado como entregado.', 409, 'ya_entregado'); // PAC-13
   if (ESTADOS_PACS.indexOf(estado) < ESTADOS_PACS.indexOf(e.estado)) throw err('No se puede retroceder el estado de un estudio.', 409, 'retroceso');
+  // pacs-m1 (PAC-6, invariante I2): «Informado» y «Entregado» exigen el informe firmado; «Entregado» a mano deja su entrega
+  if ((estado === 'informado' || estado === 'entregado') && !(await uno(`SELECT 1 FROM pacs.informes WHERE estudio_id = :e AND deleted_at IS NULL AND estado_informe = 'final'`, { e: e.id })))
+    throw err(estado === 'informado' ? '«Informado» se marca solo al firmar el informe.' : 'Para marcarlo «Entregado», primero firma el informe.', 409, 'sin_firma');
+  if (estado === 'entregado') return entregarAMano(q, e, texto(i.destino, 200), p);
   const extra = { completado: ', fecha_realizacion = coalesce(fecha_realizacion, now())',
     informado: ', fecha_informe = now(), fecha_realizacion = coalesce(fecha_realizacion, now())',
     entregado: ', fecha_entrega = now(), fecha_realizacion = coalesce(fecha_realizacion, now())' }[estado as 'completado'] ?? '';
@@ -74,4 +79,16 @@ export async function eliminar(q: Quien, i: Entrada, p: Peticion) {
   if (!borrados) throw err('Estudio no encontrado.', 404, 'no_encontrado');
   await log(q, 'pacs_estudio_papelera', `${borrados} estudio(s) enviado(s) a la papelera`, p, ids.length === 1 ? ids[0] : undefined);
   return { ok: true, eliminados: borrados, msg: borrados === 1 ? 'Estudio enviado a la papelera.' : `${borrados} estudios enviados a la papelera.` };
+}
+
+/** pacs-m1 (PAC-6): entregado a mano (impreso o en persona) queda en las entregas con quién y cuándo, igual que un envío. */
+async function entregarAMano(q: Quien, e: { id: number; numero: string }, destino: string, p: Peticion) {
+  await tx(async (c) => {
+    await ej(`INSERT INTO pacs.entregas (estudio_id, metodo, destino, realizado_por, creado_en) VALUES (:e, 'manual', :d, :u, now())`,
+      { e: e.id, d: destino || 'Entregado en mano', u: q.uid }, c);
+    await ej(`UPDATE pacs.estudios SET estado = 'entregado', fecha_entrega = now(), fecha_realizacion = coalesce(fecha_realizacion, now()), actualizado_por = :u
+      WHERE id = :id`, { u: q.uid, id: e.id }, c);
+  });
+  await log(q, 'pacs_estado', `Estudio ${e.numero} → Entregado (a mano: ${destino || 'en persona'})`, p, e.id);
+  return { ok: true, estado: 'entregado' as const, msg: 'Estudio marcado como entregado.' };
 }

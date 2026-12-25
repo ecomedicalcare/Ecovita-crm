@@ -15,9 +15,11 @@ export type AjustesTurnos = Record<keyof typeof TEXTOS_TV, string> & { tv_cabece
 export type ClaveTurnos = keyof AjustesTurnos;
 export interface DatosTurnos {
   ajustes: AjustesTurnos;
-  /** Logo propio de la pantalla (data URI o ruta del CRM). */
+  /** Logo de la pantalla: el de fondos oscuros de Mi empresa o, si falta, el principal (solo se muestra aquí). */
   logo: string | null;
   token: string | null;
+  /** Puede cambiar los logos en Mi empresa › Identidad en documentos (permiso de la clínica). */
+  puedeLogo: boolean;
   /** Encabezado del ticket con los datos de la clínica (papel de la Agenda). */
   papel: { clinica: string; rnc: string; direccion: string; telefono: string; logo: string | null };
   /** «Cerrado · abrimos …» para la opción Fuera de horario. */

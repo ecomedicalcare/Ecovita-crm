@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import type { FacturaEmpresa, FinanzasEmpresa } from '@ecovita/shared';
-import { Boton, BotonIcono, Celda, Filas, Icono, Vacio, abrirMenu, fecha, money, nf, toast } from '@/kit';
+import { Boton, BotonIcono, Celda, Tabla, Icono, Vacio, abrirMenu, fecha, money, nf, toast } from '@/kit';
 import { useAuth } from '@/auth/AuthContext';
 import { bajarAnexo } from './api-finanzas';
 import { ModalFacturar } from './ModalFacturar';
@@ -36,8 +36,8 @@ export function Facturas({ id, d }: { id: number; d: FinanzasEmpresa }) {
       {!d.facturas.length ? <Vacio icono="receipt-text" titulo="Sin facturas"
           detalle={d.por_facturar ? `Hay ${nf(d.por_facturar)} ${d.por_facturar === 1 ? 'empleado atendido' : 'empleados atendidos'} en jornadas: factúralos juntos con «Facturar».`
             : 'Cuando atiendas a sus empleados en una jornada, aquí se facturan juntos.'} />
-        : <Filas etiqueta="Facturas" cols="minmax(11rem, 1.3fr) minmax(7rem, .8fr) minmax(8rem, .9fr) minmax(8rem, .9fr) minmax(8rem, 1fr) 5.5rem"
-            cabeceras={['Factura', 'Vence', 'Total', 'Saldo', 'Estado']}>
+        : <Tabla etiqueta="Facturas" cols="minmax(11rem, 1.3fr) minmax(7rem, .8fr) minmax(8rem, .9fr) minmax(8rem, .9fr) minmax(8rem, 1fr) 5.5rem"
+            cabeceras={['Factura', 'Vence', { texto: 'Total', num: true }, { texto: 'Saldo', num: true }, 'Estado']}>
             {d.facturas.map((f) => { const e = EST[f.estado], nombre = f.ncf || f.numero || 'Borrador';
               return (
                 <div key={f.id} role="row" className="ck-fila">
@@ -45,8 +45,8 @@ export function Facturas({ id, d }: { id: number; d: FinanzasEmpresa }) {
                     <button type="button" className="ck-rec__name ck-link text-left" onClick={() => nav(`/ventas/${f.id}`)}>{nombre}</button>
                     <span className="ck-rec__sub">{fecha(f.fecha)}{f.ncf && f.numero ? ` · ${f.numero}` : ''}{f.empleados ? ` · ${nf(f.empleados)} ${f.empleados === 1 ? 'empleado' : 'empleados'}` : ''}</span></span></div>
                   <Celda etiqueta="Vence"><span className="tabular-nums">{f.vence ? fecha(f.vence) : '—'}</span></Celda>
-                  <Celda etiqueta="Total"><span className="tabular-nums">{money(f.total)}</span></Celda>
-                  <Celda etiqueta="Saldo"><b className="font-semibold tabular-nums">{f.estado === 'borrador' || f.estado === 'anulada' ? '—' : money(f.saldo)}</b></Celda>
+                  <Celda etiqueta="Total" num><span className="tabular-nums">{money(f.total)}</span></Celda>
+                  <Celda etiqueta="Saldo" num><b className="font-semibold tabular-nums">{f.estado === 'borrador' || f.estado === 'anulada' ? '—' : money(f.saldo)}</b></Celda>
                   <Celda etiqueta="Estado"><span className={`ck-tag${e[0] ? ` ck-tag--${e[0]}` : ''}`}>{e[1]}</span></Celda>
                   <div className="ck-fila__acts" role="cell">
                     <BotonIcono icono="eye" etiqueta={`Abrir la factura ${nombre}`} onClick={() => nav(`/ventas/${f.id}`)} />
@@ -57,7 +57,7 @@ export function Facturas({ id, d }: { id: number; d: FinanzasEmpresa }) {
                     ])} />
                   </div>
                 </div>); })}
-          </Filas>}
+          </Tabla>}
       <ModalFacturar empresa={id} d={d} abierto={facturar} onCerrar={() => setFacturar(false)} />
       <ModalRecordatorio empresa={id} d={d} abierto={recordar} onCerrar={() => setRecordar(false)} />
     </section>

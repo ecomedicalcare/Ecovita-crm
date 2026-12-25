@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import type { PortalUsuario } from '@ecovita/shared';
-import { Boton, BotonIcono, Celda, Filas, Icono, Modal, Vacio, abrirMenu, confirmar, fecha, toast } from '@/kit';
+import { Boton, BotonIcono, Celda, Icono, Modal, Tabla, Vacio, abrirMenu, confirmar, fecha, toast } from '@/kit';
 import { useConsulta } from '@/lib/consulta';
 import { accionCuenta, agregarCuenta, claveCuentas, cuentas } from './api-portal';
 import { ERROR, SECCION_TITULO } from '../clases';
@@ -27,7 +27,7 @@ export function PortalEmpresa({ id }: { id: number }) {
         : !l ? <div className="eco-esqueleto" aria-busy="true"><i /></div>
         : !l.length ? <Vacio icono="globe" titulo="Nadie entra al portal todavía"
             detalle="Dale acceso a la persona de RR. HH.: le llega un enlace al correo para ver la nómina, los certificados, las cotizaciones y las facturas." />
-        : <Filas etiqueta="Cuentas del portal" cols="minmax(12rem, 1.6fr) minmax(9rem, 1fr) minmax(7rem, .8fr) 5.5rem" cabeceras={['Persona', 'Último acceso', 'Estado']}>
+        : <Tabla etiqueta="Cuentas del portal" cols="minmax(12rem, 1.6fr) minmax(9rem, 1fr) minmax(7rem, .8fr) 5.5rem" cabeceras={['Persona', 'Último acceso', 'Estado']}>
             {l.map((c) => (
               <div key={c.id} role="row" className="ck-fila">
                 <div className="ck-fila__main ck-rec" role="cell"><span className="ck-rec__t">
@@ -43,7 +43,7 @@ export function PortalEmpresa({ id }: { id: number }) {
                   ])} />
                 </div>
               </div>))}
-          </Filas>}
+          </Tabla>}
       <ModalCuenta id={id} abierto={nuevo} onCerrar={() => setNuevo(false)} />
     </section>
   );

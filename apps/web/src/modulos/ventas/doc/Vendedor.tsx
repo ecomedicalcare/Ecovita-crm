@@ -2,6 +2,7 @@ import { useEffect } from 'react';
 import type { OpcionesVenta } from '@ecovita/shared';
 import { api } from '@/lib/api';
 import { useConsulta } from '@/lib/consulta';
+import { Seleccion } from '@/kit';
 
 /**
  * fac-1: vendedor (con su tipo) y sucursal de la factura, la misma pieza en Ventas, POS y el cobro de la Agenda. Por
@@ -35,22 +36,14 @@ export function CamposVendedor({ o, valor, onCambiar, ids = 'vt', compacto = fal
     const suc = o?.vendedores.find((x) => x.id === vendedor_id)?.sucursal_id;
     onCambiar({ vendedor_id, sucursal_id: suc && o?.sucursales.some((s) => s.id === suc) ? suc : valor.sucursal_id });
   };
-  const cls = `ck-select${compacto ? ' pos-ncf' : ''}`;
-  const vend = (
-    <select id={`${ids}-vendedor`} className={cls} aria-label={compacto ? 'Vendedor' : undefined} value={valor.vendedor_id} disabled={!o} onChange={(e) => elegir(Number(e.target.value))}>
-      {!o?.vendedor_id && <option value={0}>{compacto ? 'Vendedor: yo' : 'Yo (quien emite)'}</option>}
-      {o?.vendedores.map((x) => <option key={x.id} value={x.id}>{compacto ? 'Vendedor: ' : ''}{x.nombre}{x.tipo ? ` · ${x.tipo}` : ''}</option>)}
-    </select>);
-  const suc = (
-    <select id={`${ids}-sucursal`} className={cls} aria-label={compacto ? 'Sucursal' : undefined} value={valor.sucursal_id} disabled={!o || o.sucursales.length < 2}
-      onChange={(e) => onCambiar({ ...valor, sucursal_id: Number(e.target.value) })}>
-      {!o?.sucursales.length && <option value={0}>Principal</option>}
-      {o?.sucursales.map((x) => <option key={x.id} value={x.id}>{x.nombre}</option>)}
-    </select>);
+  const vendedores = [...(!o?.vendedor_id ? [{ valor: '0', etiqueta: compacto ? 'Vendedor: yo' : 'Yo (quien emite)' }] : []),
+    ...(o?.vendedores ?? []).map((x) => ({ valor: String(x.id), etiqueta: `${compacto ? 'Vendedor: ' : ''}${x.nombre}${x.tipo ? ` · ${x.tipo}` : ''}` }))];
+  const sucursales = o?.sucursales.length ? o.sucursales.map((x) => ({ valor: String(x.id), etiqueta: x.nombre })) : [{ valor: '0', etiqueta: 'Principal' }];
+  const vend = <Seleccion id={`${ids}-vendedor`} etiqueta={compacto ? undefined : 'Vendedor'} aria-label={compacto ? 'Vendedor' : undefined} className={compacto ? 'min-w-0 flex-1 basis-40' : undefined}
+    valor={String(valor.vendedor_id)} deshabilitada={!o} opciones={vendedores} onCambiar={(v) => elegir(Number(v))} />;
+  const suc = <Seleccion id={`${ids}-sucursal`} etiqueta={compacto ? undefined : 'Sucursal'} aria-label={compacto ? 'Sucursal' : undefined} className={compacto ? 'min-w-0 flex-1 basis-40' : undefined}
+    valor={String(valor.sucursal_id)} deshabilitada={!o || o.sucursales.length < 2} opciones={sucursales} onCambiar={(v) => onCambiar({ ...valor, sucursal_id: Number(v) })} />;
   // En el POS: solo lo que se puede elegir (una sola sucursal o un solo vendedor no ocupan lugar)
   if (compacto) return <>{(o?.vendedores.length ?? 0) > 1 && vend}{(o?.sucursales.length ?? 0) > 1 && suc}</>;
-  return <>
-    <label className="ck-field" htmlFor={`${ids}-vendedor`}><span className="ck-lbl">Vendedor</span>{vend}</label>
-    <label className="ck-field" htmlFor={`${ids}-sucursal`}><span className="ck-lbl">Sucursal</span>{suc}</label>
-  </>;
+  return <>{vend}{suc}</>;
 }

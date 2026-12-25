@@ -2,6 +2,7 @@ import { OBS_DEFECTO_EVAL, TEXTOS_EVAL } from './evaluacion-campos.js';
 import { AREAS_INV0, UNIDADES_INV0 } from './inventario.js';
 import { MOMENTOS } from './configuracion-hub.js';
 import { TIPOS_PROV, k2, type CanalProv } from './comunicacion-proveedores.js';
+import { PROVEEDORES_IA } from './ia-proveedores.js';
 
 /**
  * Ajustes «sencillos» de las secciones de Configuraciones (clave/valor de configuracion_clinica), descritos una vez:
@@ -15,8 +16,8 @@ export type CampoCfg =
   | { t: 'json'; d: unknown };
 
 /** Correo del informe PACS (pacs_informe_email_* del CRM). Variables: {nombre} {apellido} {numero_estudio} {tipo_estudio} {modalidad} {centro}. */
-export const PACS_ASUNTO0 = 'Informe radiológico — {numero_estudio} — {nombre}';
-export const PACS_CUERPO0 = 'Estimado/a {nombre},\n\nAdjunto encontrará su informe radiológico del estudio {numero_estudio} ({tipo_estudio} — {modalidad}).\n\nSi tiene alguna pregunta, no dude en contactarnos.\n\nAtentamente,\n{centro}';
+export const PACS_ASUNTO0 = 'Informe médico — {numero_estudio} — {nombre}';
+export const PACS_CUERPO0 = 'Estimado/a {nombre},\n\nAdjunto encontrará su informe médico del estudio {numero_estudio} ({tipo_estudio} — {modalidad}).\n\nSi tiene alguna pregunta, no dude en contactarnos.\n\nAtentamente,\n{centro}';
 export const CERT_FMT = '{PREFIJO}-{YYYY}-{NNNNNN}';
 export const CERT_LEGAL = 'El presente certificado ha sido expedido de acuerdo con las disposiciones legales vigentes en la República Dominicana y es válido únicamente para los fines indicados.';
 const b = (d: boolean): CampoCfg => ({ t: 'bool', d });
@@ -174,11 +175,16 @@ export const ESQUEMAS_CFG = {
   },
   pacs: {
     pacs_lista_vista: x('paciente', 8, ['paciente', 'estudio']), pacs_recordatorio_dias: n(3, 1, 30), pacs_recordatorio_activo: b(false), pacs_vigencia_meses: n(6, 1, 24),
-    pacs_informe_email_subject: x(PACS_ASUNTO0, 200, undefined, true), pacs_informe_email_template: x(PACS_CUERPO0, 4000, undefined, true), pacs_adjuntar_collage_default: b(false),
+    pacs_informe_email_subject: x(PACS_ASUNTO0, 200, undefined, true), pacs_informe_email_template: x(PACS_CUERPO0, 4000, undefined, true), pacs_envio_imagenes: x('collages', 10, ['collages', 'imagenes', 'ninguna']),
     pacs_pdf_firma: b(true), pacs_pdf_sello_tipo: x('medico', 8, ['medico', 'clinico', 'ambos', 'ninguno']), pacs_pdf_sello_mm: n(40, 15, 60), pacs_verificar_firma_sello: b(false),
     pacs_purga_activa: b(false), pacs_purga_meses: n(60, 12, 240), pacs_purga_base: x('firma', 8, ['firma', 'estudio']), pacs_purga_cancelados: b(true),
     pacs_purga_sin_informe: b(false), pacs_purga_proteger_ultimo: b(true), pacs_purga_lote: n(25, 1, 100, [10, 25, 50, 100]),
     pacs_ia_activa: b(true), pacs_ia_limite_diario: n(20, 1, 1000),
+  },
+  /** ia-inf-1: Inteligencia › IA y APIs (las claves son secretas: CFG_SECRETOS). */
+  ia: {
+    ia_proveedor: x('claude', 8, PROVEEDORES_IA.map((p) => p.k)),
+    ...Object.fromEntries(PROVEEDORES_IA.flatMap((p) => [[p.clave, x('', 300)], [p.modelo, x(p.modeloDef, 80, undefined, true)]])),
   },
 } as const satisfies Record<string, Record<string, CampoCfg>>;
 export type TabEsquema = keyof typeof ESQUEMAS_CFG;

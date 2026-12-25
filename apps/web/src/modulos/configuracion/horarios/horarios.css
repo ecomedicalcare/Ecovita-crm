@@ -8,12 +8,12 @@
 @media (prefers-reduced-motion: reduce) { .cfg-hp-ahora.is-abierto .cfg-hp-pulso { animation: none; } }
 .cfg-hp-meter { display: block; height: .35rem; border-radius: 99px; background: var(--ck-soft); overflow: hidden; margin-top: .25rem; }
 .cfg-hp-meter i { display: block; height: 100%; background: var(--cfg-tc); border-radius: inherit; }
-.cfg-hor-nav { position: sticky; top: .5rem; z-index: 20; display: flex; gap: .25rem; overflow-x: auto; scrollbar-width: none; padding: .3rem; border-radius: .9rem;
+.cfg-hor-nav { position: sticky; top: 4.5rem; z-index: 20; display: flex; gap: .25rem; overflow-x: auto; scrollbar-width: none; padding: .3rem; border-radius: .9rem;
   background: color-mix(in srgb, var(--ck-card) 88%, transparent); border: 1px solid var(--ck-line); backdrop-filter: blur(10px); }
 .cfg-hor-nav a { flex: 0 0 auto; display: inline-flex; align-items: center; gap: .35rem; padding: .45rem .8rem; border-radius: .6rem; font-size: .82rem; font-weight: 700;
   color: var(--ck-muted); text-decoration: none; }
 .cfg-hor-nav a:hover, .cfg-hor-nav a:focus-visible { color: var(--cfg-tc); background: color-mix(in srgb, var(--cfg-tc) 10%, var(--ck-card)); }
-.cfg-hor-nav ~ .cfg-card { scroll-margin-top: 4.5rem; }
+.cfg-hor-nav ~ .cfg-card { scroll-margin-top: 8.5rem; } /* bajo el encabezado fijo del marco (13-dic-2026: la barra quedaba tapada) */
 
 /* Semana en barras */
 .cfg-hp-bar { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem; font-size: .85rem; }

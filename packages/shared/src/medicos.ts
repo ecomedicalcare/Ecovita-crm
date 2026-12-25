@@ -1,3 +1,4 @@
+import type { PorFirmar } from './dashboard-medico.js';
 import type { CentroInv } from './inventario-tipos.js';
 import { z } from 'zod';
 
@@ -103,7 +104,7 @@ export interface DiaMedico {
   citas: CitaMedico[];
   borradores: { id: number; fecha: string | null; motivo: string | null; hcId: number; paciente: string }[];
   controles: { id: number; fecha: string; dx: string | null; hcId: number; pacienteId: number; paciente: string; telefono: string | null }[];
-  documentos: { tipo: 'evaluacion' | 'nota'; id: number; codigo: string | null; fecha: string | null; paciente: string; evaluacionId?: number | null }[];
+  documentos: PorFirmar[];
   serie: { m: string; n: number }[];
   dx: { c: string | null; n: string; v: number }[];
 }

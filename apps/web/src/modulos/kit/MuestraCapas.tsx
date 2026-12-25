@@ -1,13 +1,31 @@
 import { useState } from 'react';
-import { Boton, confirmar, Icono, Modal, Panel, toast } from '@/kit';
+import { abrirMenu, AccionesCabecera, Boton, BotonIcono, confirmar, Icono, Modal, Panel, toast } from '@/kit';
+import { Campo, CampoArea, Seleccion } from '@/components/ecognia/Campos';
+import { Formulario, SeccionFormulario, useSalirSinGuardar } from '@/components/ecognia/Formulario';
 
 /** Muestra: modal con formulario, panel lateral, avisos de los cinco tipos y diálogo de confirmación. */
 export function MuestraCapas() {
   const [modal, setModal] = useState(false);
   const [panel, setPanel] = useState(false);
+  const [sucio, setSucio] = useState(false);
+  const [categoria, setCategoria] = useState('insumos');
+  const salir = useSalirSinGuardar(sucio);
+  const cerrarModal = () => (setModal(false), setSucio(false));
 
   return (
     <div style={{ display: 'grid', gridTemplateColumns: 'minmax(0, 1fr)', gap: '1rem', marginTop: '1rem' }}>
+      {/* AccionesCabecera (app-7 P4): en el celular solo la principal y «⋯»; en tablet y escritorio, todas */}
+      <section className="ck-card" style={{ padding: '1.1rem' }}>
+        <header className="ck-header">
+          <div><h2 className="ck-title">Acciones del encabezado</h2><p className="ck-sub">Achica la ventana: en el celular solo queda la acción principal y el resto pasa a «⋯».</p></div>
+          <AccionesCabecera celular={[{ ico: 'file-chart-column', txt: 'Reportes', fn: () => toast('info', 'Reportes') }, { ico: 'download', txt: 'Exportar', fn: () => toast('info', 'Exportar') }]}
+            mas={[{ ico: 'settings', txt: 'Ajustes', fn: () => toast('info', 'Ajustes') }]}>
+            <Boton variante="ghost" icono="file-chart-column" onClick={() => toast('info', 'Reportes')}>Reportes</Boton>
+            <Boton variante="ghost" icono="download" onClick={() => toast('info', 'Exportar')}>Exportar</Boton>
+            <Boton variante="primary" icono="plus" onClick={() => toast('ok', 'Nuevo')}>Nuevo</Boton>
+          </AccionesCabecera>
+        </header>
+      </section>
       <section className="ck-card" style={{ padding: '1.1rem' }}>
         <div className="ck-sec__head">
           <span className="ck-sec__ico">
@@ -41,7 +59,7 @@ export function MuestraCapas() {
             variante="danger-ghost"
             icono="trash-2"
             onClick={async () => {
-              const r = await confirmar({ title: '¿Enviar a la papelera?', text: 'Podrás restaurarlo desde la Papelera.', confirmButtonText: 'Sí, enviar' });
+              const r = await confirmar({ title: '¿Enviar a la papelera?', text: 'Podrás restaurarlo desde la Papelera.', confirmButtonText: 'Sí, enviar', confirmButtonColor: 'danger' });
               if (r.isConfirmed) toast('ok', 'Enviado a la papelera');
             }}
           >
@@ -71,44 +89,60 @@ export function MuestraCapas() {
 
       <Modal
         abierto={modal}
-        onCerrar={() => setModal(false)}
+        onCerrar={cerrarModal}
+        antesDeCerrar={salir}
         icono="package"
         titulo="Nuevo artículo"
-        subtitulo="Así se ve un modal con formulario del CRM."
+        subtitulo="Así se ve un modal con formulario."
         pie={
           <div className="ck-modal__foot-r">
-            <Boton variante="ghost" onClick={() => setModal(false)}>
+            <BotonIcono
+              icono="ellipsis"
+              etiqueta="Más acciones"
+              onClick={(e) =>
+                abrirMenu(e.currentTarget, [
+                  { txt: 'Duplicar', ico: 'copy', fn: () => toast('ok', 'Duplicado') },
+                  {
+                    txt: 'Descartar borrador',
+                    ico: 'trash-2',
+                    danger: true,
+                    fn: async () => {
+                      const r = await confirmar({ title: '¿Descartar el borrador?', text: 'Se perderá lo escrito.', confirmButtonText: 'Descartar', confirmButtonColor: 'danger' });
+                      if (r.isConfirmed) cerrarModal();
+                    },
+                  },
+                ])
+              }
+            />
+            <Boton variante="ghost" onClick={async () => (await salir()) && cerrarModal()}>
               Cancelar
             </Boton>
-            <Boton variante="primary" icono="save" onClick={() => (setModal(false), toast('ok', 'Guardado'))}>
+            <Boton type="submit" form="kit-articulo" variante="primary" icono="save">
               Guardar
             </Boton>
           </div>
         }
       >
-        <fieldset className="ck-fieldset">
-          <legend>Identificación</legend>
-          <div className="ck-grid">
-            <div className="ck-field">
-              <label className="ck-label">
-                Nombre <span className="req">*</span>
-              </label>
-              <input className="ck-input" placeholder="Ej.: Guantes de nitrilo" data-autofocus />
-              <span className="ck-hint">Como aparecerá en la lista.</span>
-            </div>
-            <div className="ck-field">
-              <label className="ck-label">Categoría</label>
-              <select className="ck-select">
-                <option>Insumos</option>
-                <option>Medicamentos</option>
-              </select>
-            </div>
-            <div className="ck-field ck-span-all">
-              <label className="ck-label">Notas</label>
-              <textarea className="ck-textarea" />
-            </div>
-          </div>
-        </fieldset>
+        <Formulario id="kit-articulo" onSucio={setSucio} onGuardar={() => (toast('ok', 'Guardado'), cerrarModal())}>
+          <SeccionFormulario titulo="Identificación" columnas={2}>
+            <Campo name="nombre" etiqueta="Nombre" obligatorio placeholder="Ej.: Guantes de nitrilo" ayuda="Como aparecerá en la lista." data-autofocus />
+            <Seleccion
+              name="categoria"
+              etiqueta="Categoría"
+              valor={categoria}
+              onCambiar={setCategoria}
+              opciones={[
+                { valor: 'insumos', etiqueta: 'Insumos' },
+                { valor: 'medicamentos', etiqueta: 'Medicamentos' },
+              ]}
+            />
+          </SeccionFormulario>
+          <SeccionFormulario titulo="Contacto del proveedor" columnas={2}>
+            <Campo name="email" type="email" etiqueta="Correo" />
+            <Campo name="telefono" type="tel" etiqueta="Teléfono" />
+            <CampoArea name="notas" etiqueta="Notas" maxLength={300} className="sm:col-span-2" />
+          </SeccionFormulario>
+        </Formulario>
       </Modal>
 
       <Panel

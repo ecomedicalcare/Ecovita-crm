@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react';
 import type { Ars } from '@ecovita/shared';
-import { Boton, Icono, PestanasGoo, confirmar, nf, toast } from '@/kit';
+import { AccionesCabecera, Boton, confirmar, Icono, nf, PestanasGoo, toast } from '@/kit';
 import { useAuth } from '@/auth/AuthContext';
 import { useConsulta } from '@/lib/consulta';
 import * as api from './api';
@@ -36,9 +36,11 @@ export default function PaginaArs() {
       <header className="ck-header">
         <div><h1 className="ck-title"><span className="ck-title__ico"><Icono n="shield-plus" /></span> Seguros (ARS)</h1>
           <p className="ck-sub">Las ARS con las que trabaja la clínica y lo que cada una debe por las citas que cubrió.</p></div>
-        <div className="ck-actions"><Boton icono="calendar-clock" onClick={() => setAntAb(true)}>Antigüedad</Boton><Boton icono="files" onClick={() => setLotesAb(true)}>Reclamaciones</Boton>
-          {editable && <Boton variante="primary" icono="plus" onClick={() => setForm({})}>Nueva ARS</Boton>}</div>
+        <AccionesCabecera celular={[{ ico: 'calendar-clock', txt: 'Antigüedad', fn: () => setAntAb(true) }, { ico: 'files', txt: 'Reclamaciones', fn: () => setLotesAb(true) }]}><Boton icono="calendar-clock" onClick={() => setAntAb(true)}>Antigüedad</Boton><Boton icono="files" onClick={() => setLotesAb(true)}>Reclamaciones</Boton>
+          {editable && <Boton variante="primary" icono="plus" onClick={() => setForm({})}>Nueva ARS</Boton>}</AccionesCabecera>
       </header>
+      <PestanasGoo etiqueta="Vistas de ARS" activa={vista} onCambiar={(x) => setVista(x as Vista)}
+        pestanas={([['activas', 'Activas', 'shield-plus'], ['privadas', 'Privadas', 'building-2'], ['publicas', 'Públicas', 'landmark'], ['inactivas', 'Inactivas', 'archive']] as const).map(([v, t, ic]) => ({ valor: v, etiqueta: t, icono: ic, contador: d ? cuenta(v) : undefined }))} />
       <section className="ck-sec sg-pulso" aria-label="De un vistazo">
         {([['shield-plus', 'ARS activas', d ? nf(cuenta('activas')) : '—'], ['hand-coins', 'Por cobrar a las ARS', d ? `RD$ ${nf(total, 2)}` : '—'], ['triangle-alert', 'Activas sin RNC', d ? nf(sinRnc) : '—']] as const).map(([ic, t, n]) => (
           <div key={t} className="ck-card sg-kpi"><span><Icono n={ic} /></span><b>{n}</b><small>{t}</small></div>))}
@@ -46,8 +48,6 @@ export default function PaginaArs() {
       <section className="ck-sec">
         <div className="ck-search"><Icono n="search" /><input className="ck-input" value={q} placeholder="Buscar por nombre o RNC" aria-label="Buscar ARS" onChange={(e) => setQ(e.target.value)} /></div>
       </section>
-      <PestanasGoo etiqueta="Vistas de ARS" activa={vista} onCambiar={(x) => setVista(x as Vista)}
-        pestanas={([['activas', 'Activas', 'shield-plus'], ['privadas', 'Privadas', 'building-2'], ['publicas', 'Públicas', 'landmark'], ['inactivas', 'Inactivas', 'archive']] as const).map(([v, t, ic]) => ({ valor: v, etiqueta: t, icono: ic, contador: d ? cuenta(v) : undefined }))} />
       <section className="ck-card ck-lista" aria-busy={!d}>
         {error && !d ? <div className="ck-empty ck-empty--err"><div className="ck-empty__ico"><Icono n="circle-x" /></div><div className="ck-empty__t">No se pudo cargar</div><div className="ck-empty__s">{String(error)}</div>
           <Boton icono="rotate-ccw" onClick={recargar}>Reintentar</Boton></div>

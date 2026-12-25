@@ -1,5 +1,6 @@
 import type { FiltrosPacientes } from '@ecovita/shared';
 import { sel as pgSel } from '@/lib/pg';
+import { buscarPaciente } from './buscar';
 
 /**
  * Piezas SQL de la lista = pmCompletitudSql, pmCondChip, pmWhere, pmFrom y pmOrder de pacientes_helpers.php, sobre
@@ -42,12 +43,9 @@ const RANGOS: Record<string, string> = {
 export async function where(f: FiltrosPacientes, sinChip = false): Promise<{ sql: string; r: Record<string, unknown> }> {
   const w = ['p.activo', 'p.deleted_at IS NULL'];
   const r: Record<string, unknown> = {};
-  f.q.split(/\s+/).filter(Boolean).forEach((tok, i) => {
-    // Sin distinguir mayúsculas ni tildes (como el COLLATE del MySQL)
-    r[`q${i}`] = `%${tok.replace(/[\\%_]/g, (c) => `\\${c}`)}%`;
-    w.push(`(sistema.sin_tildes(p.nombre || ' ' || p.apellido) LIKE sistema.sin_tildes(:q${i}) OR p.cedula ILIKE :q${i} OR p.pasaporte ILIKE :q${i}
-      OR p.telefono ILIKE :q${i} OR p.telefono2 ILIKE :q${i} OR p.email ILIKE :q${i} OR p.codigo ILIKE :q${i} OR hc.numero_expediente ILIKE :q${i})`);
-  });
+  // Sin distinguir mayúsculas ni tildes; cada palabra con su índice (pacientes/buscar.ts)
+  const bp = buscarPaciente(f.q);
+  if (bp) (w.push(bp.sql), Object.assign(r, bp.r));
   if (!sinChip && f.chip) w.push(condChip(f.chip) || 'true');
   if (f.sexo) (w.push('p.sexo = :sexo'), (r.sexo = f.sexo));
   if (f.edad && RANGOS[f.edad]) w.push(RANGOS[f.edad]!);

@@ -74,7 +74,7 @@ export async function devolverTemporal(uid: number, token: string, rel: string) 
 export async function verComprobante(id: number): Promise<Response> {
   const g = await uno<{ ruta: string | null; numero: string | null }>(`SELECT coalesce(nullif(comprobante, ''), comprobante_path) AS ruta, numero FROM contabilidad.gastos WHERE id = :id`, { id });
   const r = g?.ruta ?? '';
-  if (!/^gastos\/\d{4}\/\d{2}\/[\w.-]+\.(jpg|png|webp|pdf)$/.test(r)) throw err(r ? 'Ese comprobante se subió en el CRM anterior: estará aquí cuando se copien sus archivos.' : 'Este gasto no tiene comprobante.', 404, 'no_encontrado');
+  if (!/^gastos\/\d{4}\/\d{2}\/[\w.-]+\.(jpg|png|webp|pdf)$/.test(r)) throw err(r ? 'No se encontró el comprobante de este gasto.' : 'Este gasto no tiene comprobante.', 404, 'no_encontrado');
   const b = await leerArchivo(r);
   return responderArchivo(b, r.split('.').pop()!, `comprobante-${g?.numero || id}.${r.split('.').pop()}`);
 }

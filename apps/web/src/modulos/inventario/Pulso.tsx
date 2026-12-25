@@ -82,7 +82,7 @@ export function PulsoInv({ r, vista, ver, acc }: { r: ResumenInv | undefined; vi
         {urgentes.length ? <ul className="m-0 grid max-h-96 list-none gap-1.5 overflow-y-auto p-0">{urgentes.map((a) => {
           const [t, tono] = TONO[a.tipo] ?? TONO.critico!, v = vence(a.dias_vence), esVence = a.tipo === 'vencido' || a.tipo === 'vence';
           return <li key={`${a.tipo}-${a.id}`} className="flex items-center gap-1.5"><button type="button" onClick={() => ver(a.id)} title="Ver kardex"
-            className="flex w-full min-w-0 cursor-pointer items-center gap-2 rounded-lg border-0 bg-transparent p-1.5 text-left hover:bg-muted focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:outline-none">
+            className="flex w-full min-w-0 cursor-pointer items-center gap-2 rounded-md border-0 bg-transparent p-1.5 text-left hover:bg-muted focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:outline-none">
             <span className="flex min-w-0 flex-1 flex-col"><b className="truncate text-sm">{a.nombre}</b>
               <small className="text-xs text-muted-foreground">{esVence && v ? v.t : `Hay ${cant(a.stock_actual)} de mín. ${cant(a.stock_minimo)} ${a.unidad}`}</small></span>
             <span className={`ck-tag ck-tag--${tono} flex-none`}>{t}</span></button>

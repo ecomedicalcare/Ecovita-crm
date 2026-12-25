@@ -25,6 +25,8 @@ import { resumenDiarioPrueba } from '@/modulos/agenda/avisos/resumenDiario';
 import { estadoAvisos, recordatorioManual, smsManual } from '@/modulos/agenda/avisos/disparos';
 import { esquema, guardarAvisos } from '@/modulos/agenda/avisos/programados';
 import { leerAjustes } from '@/modulos/agenda/avisos/ajustes';
+import { idempotente } from '@/lib/idempotencia';
+import { enCentro } from '@/modulos/ponche/en-centro';
 
 export const runtime = 'nodejs';
 /** ag-1c: salas y equipos de los estudios elegidos («1,4»). */
@@ -64,6 +66,7 @@ export const GET = conAuth<P>('puede_ver_citas', async (req, ctx, { accion }) =>
     cierre: () => cierre(q, s),
     produccion: () => produccion(q, s),
     por_revisar: () => porRevisar(q),
+    en_centro: async () => ({ rows: await enCentro() }), // pon-4b (A12)
     avisos: async () => ({ ...(await estadoAvisos()), esquema: await esquema(), ...(await leerAjustes()) }),
   };
   if (!r[accion]) throw new HttpError(404, 'Acción no reconocida.', 'accion');
@@ -100,5 +103,5 @@ export const POST = conAuth<P>('puede_ver_citas', async (req, ctx, { accion }) =
     resumen_diario_prueba: () => resumenDiarioPrueba(q, p),
   };
   if (!w[accion]) throw new HttpError(404, 'Acción no reconocida.', 'accion');
-  return json(await w[accion](), SIN_CACHE);
+  return json(await idempotente(req, ctx.usuarioId, `agenda.${accion}`, i, w[accion]), SIN_CACHE); // fin-14b
 });

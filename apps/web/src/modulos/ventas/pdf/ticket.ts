@@ -1,7 +1,8 @@
 import qrcode from 'qrcode-generator';
-import { METODOS_COBRO, urlTimbreEcf, type PdfVenta } from '@ecovita/shared';
+import { METODOS_COBRO, urlTimbreEcf, type PapelLogo, type PdfVenta } from '@ecovita/shared';
 import { urlArchivo } from '@/lib/archivos';
 import { urlValidarFactura } from './hoja';
+import { filaLogo, imgLogo } from '@/lib/logoDoc';
 
 /**
  * Ticket térmico (voucher) de 80 o 58 mm (imp-1, Carlos 26-nov-2026), con el estilo de la referencia que mandó Carlos y lo
@@ -27,7 +28,6 @@ export const cssTicket = (ancho: number, pantalla = false) => `@page{size:${anch
 body{font:${ancho === 58 ? '10.5px' : '12px'}/1.32 Arial,"Helvetica Neue",Helvetica,sans-serif;-webkit-print-color-adjust:exact;print-color-adjust:exact}
 .tk{width:${ancho}mm;padding:3mm ${ancho === 58 ? 2 : 3.5}mm 6mm;margin:0 auto}${pantalla ? '@media screen{.tk{width:auto;max-width:100%}html{scrollbar-width:thin}}' : ''}
 .c{text-align:center}.b{font-weight:700}.s{font-size:.86em}.xs{font-size:.76em}.m{font-family:"DejaVu Sans Mono",Consolas,monospace;letter-spacing:.02em}
-.logo{display:block;max-width:62%;max-height:20mm;margin:0 auto 1.5mm;filter:grayscale(1) contrast(1.2)}
 .emp{font-size:1.18em;font-weight:800;letter-spacing:.01em}.hr{border:0;border-top:1px dashed #000;margin:2mm 0}.hr2{border:0;border-top:2px solid #000;margin:2mm 0}
 .tit{font-weight:800;font-size:1.05em;line-height:1.2;margin:.5mm 0}.ncf{font-weight:800;font-size:1.25em;letter-spacing:.04em}
 .kv{display:grid;grid-template-columns:auto 1fr;gap:.4mm 2.5mm}.kv b{white-space:nowrap}
@@ -42,10 +42,12 @@ export const documentoTicket = (titulo: string, cuerpo: string, ancho: number, p
 
 const qrImg = (url: string) => { const q = qrcode(0, 'M'); q.addData(url); q.make(); return `<img class="qr" src="${q.createDataURL(4, 0)}" alt="QR">`; };
 
-/** Encabezado del emisor (lo comparten factura, recibo y cierre de caja). */
-export function cabeceraTicket(c: PdfVenta['centro'], conLogo: boolean) {
+/**
+ * Encabezado del emisor (lo comparten factura, recibo y cierre de caja). `carta`: el cierre de caja en hoja lleva el logo con la medida y el grupo de una hoja (facturas), sin gris. */
+export function cabeceraTicket(c: PdfVenta['centro'], conLogo: boolean, ancho = 80, carta = false) {
   const logo = conLogo && c.logo ? urlArchivo(c.logo) : null;
-  return `<div class="c">${logo ? `<img class="logo" src="${e(logo)}" alt="">` : ''}<div class="emp">${e(c.nombre)}</div>
+  const papel: PapelLogo = carta ? 'carta' : ancho === 58 ? 't58' : 't80';
+  return `${filaLogo(imgLogo(logo, carta ? 'facturas' : 'tickets', papel))}<div class="c"><div class="emp">${e(c.nombre)}</div>
 ${c.rnc ? `<div>RNC: ${e(c.rnc)}</div>` : ''}${c.direccion ? `<div class="s">${e(c.direccion)}</div>` : ''}${c.telefono || c.whatsapp ? `<div class="s">Tel.: ${e([c.telefono, c.whatsapp].filter(Boolean).join(' · '))}</div>` : ''}</div>`;
 }
 
@@ -55,7 +57,7 @@ function cuerpoFacturaTicket(p: PdfVenta) {
   const credito = !cot && d.vence && d.vence > d.fecha;
   const sc = p.sin_conexion ?? null, dif = sc?.modo === 'diferido';
   const titulo = cot ? 'COTIZACIÓN' : dif ? 'DOCUMENTO NO VÁLIDO PARA FINES FISCALES' : TITULO_TICKET[tipo] ?? 'FACTURA';
-  const cab = `${cabeceraTicket(p.centro, p.cfg.ticket_logo)}<hr class="hr"><div class="c"><div class="tit">${e(titulo)}</div>
+  const cab = `${cabeceraTicket(p.centro, p.cfg.ticket_logo, p.cfg.ticket_ancho)}<hr class="hr"><div class="c"><div class="tit">${e(titulo)}</div>
 ${d.ncf ? `<div>${ecf ? 'e-NCF' : 'NCF'}: <span class="ncf m">${e(d.ncf)}</span></div>` : ''}${p.ncf_vence && !cot && !SIN_VENCE.includes(tipo) ? `<div class="s">Fecha Vencimiento: ${dmy(p.ncf_vence)}</div>` : ''}
 <div class="s">No. ${e(d.numero)}</div>${d.tipo === 'nota_credito' && d.notas_credito[0] ? `<div class="s">NCF modificado: <span class="m">${e(d.notas_credito[0].ncf)}</span> · ${e(d.documento_origen)}</div>` : ''}</div>${d.estado === 'anulada' ? '<div class="anul">ANULADA</div>' : ''}<hr class="hr">
 <div class="kv"><b>${cot ? 'Fecha:' : 'Fecha Emisión:'}</b><span>${dmy(d.fecha)}${hora ? ` · ${e(hora)}` : ''}</span>
@@ -91,7 +93,7 @@ export function documentoTicketFactura(p: PdfVenta, pantalla = false) {
 export function documentoTicketRecibo(p: PdfVenta, cobroId: number) {
   const d = p.doc, c = d.cobros.find((x) => x.id === cobroId), m = d.moneda === 'DOP' ? 'RD$' : d.moneda;
   if (!c) return documentoTicketFactura(p);
-  const cuerpo = `${cabeceraTicket(p.centro, p.cfg.ticket_logo)}<hr class="hr"><div class="c"><div class="tit">RECIBO DE PAGO</div><div class="ncf m">${e(c.numero)}</div></div>
+  const cuerpo = `${cabeceraTicket(p.centro, p.cfg.ticket_logo, p.cfg.ticket_ancho)}<hr class="hr"><div class="c"><div class="tit">RECIBO DE PAGO</div><div class="ncf m">${e(c.numero)}</div></div>
 ${c.anulado ? '<div class="anul">ANULADO</div>' : ''}<hr class="hr"><div class="kv"><b>Fecha:</b><span>${e(new Date(c.fecha).toLocaleString('es-DO', { dateStyle: 'short', timeStyle: 'short', hour12: true }))}</span>
 <b>Cliente:</b><span>${e(d.cliente_nombre)}</span><b>Factura:</b><span>${e(d.numero)}${d.ncf ? ` · ${e(d.ncf)}` : ''}</span>
 <b>Método:</b><span>${e(METODOS_COBRO.find(([k]) => k === c.metodo)?.[1] ?? c.metodo)}${c.referencia ? ` · ${e(c.referencia)}` : ''}</span>${c.por ? `<b>Recibió:</b><span>${e(c.por)}</span>` : ''}</div>

@@ -46,7 +46,7 @@ Al cerrar evaluacion-3: Historia clínica › Documentos y Pacientes abren las e
 
 ### PDF, archivos y envíos → evaluacion-3
 - [x] PDF con los ajustes `eval_pdf_*` (confidencial, firma, sello y su posición) y el texto `eval_tox_normal_texto` (evaluacion-3 parte 1)
-- [ ] Estudios adjuntos: subir (también en modo ver, con permiso), listar, ver en el visor, eliminar, feed
+- [x] Estudios adjuntos: subir (también en modo ver y ya firmada, con permiso), listar, ver en el visor y eliminar (firmada no: se reabre)
 - [x] Correo con el PDF adjunto; envío a empresas (`empresa-correo-helpers.php`) — evaluacion-3 parte 2
 - [x] ZIP: generar y descargar (selección ≤ 50 o filtro ≤ 100) — evaluacion-3 parte 2
 
@@ -253,3 +253,81 @@ Al cerrar evaluacion-3: Historia clínica › Documentos y Pacientes abren las e
   llega iluminada con «Recién registrado · datos cargados» (`?nuevo=1`). «Formulario completo» sigue disponible.
 - **Filtros «Nota de evolución» y «Consentimiento»:** el selector ocupa su celda como los demás campos, con las opciones
   repartidas por igual y el texto centrado (antes un óvalo largo con las opciones apiñadas a la izquierda).
+
+## Diseño de la hoja (doc-4a, Carlos, 19-dic-2026)
+- [x] El PDF sale con el diseño de Plantillas › Diseño de la hoja si «Usar el diseño nuevo» está encendido al firmar; el
+      documento guarda ese diseño (`diseno_id`, migración 130) y lo firmado antes sale con la hoja de siempre. Prueba e2e 22.
+
+## Parte B · fallas corregidas (24-dic-2026, Carlos: «tiene varios inconvenientes»)
+- [x] **Se borraba lo escrito** al volver a la pestaña o a la app después de 15 s, al cambiar los umbrales y si se seguía
+      escribiendo mientras guardaba. Ahora manda lo escrito y queda como «Cambios sin guardar».
+- [x] **Salir por el menú, un enlace o «Atrás»** con cambios no preguntaba: ahora «¿Descartar los cambios?».
+- [x] **La firma del paciente no dibujaba:** el lienzo aparece después que el modal y el pad no se iniciaba. Corregido en
+      la pieza del kit (`kit/usePad.ts`), que usan también Médico-legales e Inventario.
+- [x] **Dos personas con la misma evaluación:** el segundo guardado borraba lo del primero sin decir nada. Ahora avisa
+      (409 `cambio_ajeno`) y se elige «Guardar encima» o «Seguir editando».
+- [x] **«Extraer datos» de laboratorio** tomaba el valor del análisis vecino, del rango de referencia o de la unidad (×10³).
+- [x] **Certificado de aptitud sin conclusión:** salía firmado con «—». Ahora explica que falta la aptitud.
+- [x] **Con fin-13 encendido**, «Factura primero» sale al abrir la evaluación nueva, no después de llenarla.
+- [x] Estudios: se adjuntan también a una firmada; quitarlos de una firmada pide reabrirla (también en la API).
+- [x] «Si no eliges, firma el médico asignado a tu usuario» era falso (firmar exige elegirlo): texto corregido.
+- [x] **Enviar al paciente:** al volver a la pestaña, el correo o teléfono escrito se cambiaba solo por el registrado (podía
+      irse a otra persona). Ahora se llena una sola vez. Si no carga, sale «Reintentar».
+- [x] **Certificado sin aptitud** tampoco sale por correo ni a empresas (una sola función, `htmlDoc`).
+- [x] **WhatsApp en el celular:** la ventana se abre con el toque; antes el navegador podía bloquearla y decía «abierto».
+- [x] **Enviar a empresas:** la vista previa cuenta solo las que van, y la API exige también `puede_ver_empresas`.
+- Prueba: `e2e/flujos/46-evaluacion-no-pierde.spec.ts` y `packages/shared/test/evaluacion-lectura.test.ts`.
+- [x] **Aprobado por Carlos (24-dic, «Aplicar los tres»):** barra de guardar en una sola fila en el celular («Cancelar ·
+      Guardar · Firmar»), una sola leyenda en «Últimos 30 días» y sin «Editar» en las firmadas (se corrigen con «Reabrir»).
+- [x] **Decidido por Carlos (25-dic):** desde 140/90 (el umbral «Hipertensión grado 2» del formulario) la lista dice
+      «Referido», no «Sano». Y no se firma sin la firma del paciente ni, en las laborales, sin la aptitud
+      (`faltaParaFirmar`, en pantalla y en la API). El borrador se guarda igual. Un expediente ya firmado no cambia.
+
+## Parte B · M0 a M7, entrega 1: lista, resumen, historia y envíos (25-dic-2026)
+- **M0:** medido con `medir.cjs` y capturas «antes» en 1440 y 390 px, claro y oscuro.
+- **M1:** todo con piezas del kit y Tailwind; se borraron `evaluaciones.css`, `historia.css` y `envios.css`. El kit gana
+  `Anillo`, `Buscador` con su tecla, `Fila` con color y clic, `CeldaPrincipal` y `BotonIcono` con enlace (en `/kit`).
+- **M2:** la gráfica del Resumen es la del kit, con 2D · 3D y burbuja.
+- **M4:** el panel y los modales se bajan al abrirlos; «Actualizado hace…» y «Reintentar».
+- **M6:** 240 a 1440 px sin ensanchar la página, claro y oscuro, axe sin fallas en 5 vistas.
+- **Historia:** el mapa de fechas pone un punto por día y sale solo si hay más de un día.
+- **Fallas de `probador-botones`, corregidas:** un filtro tocado justo después de escribir en la búsqueda se perdía; la
+  caja de búsqueda no se vaciaba al volver por el menú; el foco no volvía al cerrar un panel (pieza `Panel`, sirve a todo
+  el CRM) y con «reducir movimiento» no entraba; «Adjuntar estudios» y «Ver estudios» no bajaban a la sección; se podía
+  mandar a un correo mal escrito.
+- El aviso de eliminar ya no promete restaurar desde una papelera que todavía no existe (plan pap-0 a pap-4).
+- Pruebas: `e2e/flujos/48-evaluacion-lista.spec.ts` y `apps/web/test/evaluacion-correos.test.ts`.
+
+## Parte B · fallas 2: datos clínicos (25-dic-2026, revisores del cierre)
+- **Lo descartado no tapa lo nuevo:** confirmar o descartar un hallazgo vale para el valor visto; si cambia, vuelve a «sin
+  verificar». Las decisiones de antes se piden otra vez.
+- **«<» y «>»** se conservan («PA <140/90»): antes se borraba lo escrito entre los dos.
+- **Lo imposible se rechaza con su campo** (saturación 980, FC 999); antes se recortaba, se vaciaba o se firmaba. Igual una
+  alergia, cirugía o puesto a medias. Reglas en `packages/shared/src/evaluacion-reglas.ts`, las mismas en pantalla y API.
+- **Quitar la última cirugía o alergia** la quita también del PDF y de la historia clínica.
+- **«Apto»** ya no arrastra restricciones marcadas antes, y la historia recibe su texto, no la clave.
+- **El motor** detecta también taquipnea, bradipnea, hipotermia y febrícula, como el semáforo.
+- Pruebas: `evaluacion-reglas.test.ts`, `evaluacion-guardar.test.ts` y `e2e/flujos/49-evaluacion-reglas.spec.ts`.
+
+## Parte B · M0 a M7, entrega 2: el formulario y el cierre (25-dic-2026)
+- **M0:** capturas «antes» en 1440 y 390 px, claro y oscuro.
+- **M1:** todas las secciones del formulario pasaron a Tailwind y al kit; se borró su CSS viejo. Piezas clínicas en `/kit`.
+- **M3 (flujo):** el índice muestra siempre al paciente; «Corrige esto antes de firmar» lista lo imposible y lleva al
+  campo; el modal de firma muestra paciente, hallazgos graves, aptitud sugerida y si falta la firma del paciente.
+- **M5 (textos):** el historial dice el nombre del campo como en pantalla; el avance dice cuántas secciones faltan.
+- **M6:** 240 a 1440 px sin ensanchar la página, botones de 48 px en táctil, claro y oscuro, axe sin fallas del módulo.
+- **Datos:**
+  - La audiometría guarda el valor escrito, ya no lo redondea a 5 dB.
+  - Peso: cambiar de kg a lb y volver no altera la cifra.
+  - «Ninguno» pregunta antes de borrar lo escrito.
+  - «20/20 ambos ojos» llena solo lo vacío y no pone sola la visión de color.
+  - El semáforo usa los umbrales configurados, que se validan: ni vacíos ni imposibles.
+  - A menores de 18 años se les avisa que los rangos son de adulto.
+- **Permisos:** sin permiso de entregar no se ven los botones de enviar; sin permiso de pacientes no sale «Registrar».
+- **Kit:** la firma ya no se pierde al empezar a trazar y se guarda aunque se suelte fuera del recuadro (sirve
+  también a Configuración); el rojo de texto en
+  claro es más oscuro en todo el CRM, por contraste.
+- **Revisores:** perfeccionador, guardian-espaciado, probador-botones y auditor-contratos; pase anti-slop con dos textos
+  corregidos. `auditar-kit` sin ✗.
+- **Pruebas:** `evaluacion-avance.test.ts` y `e2e/flujos/49-evaluacion-form.spec.ts`.
+- **Por decidir (Carlos):** rangos por edad para menores.

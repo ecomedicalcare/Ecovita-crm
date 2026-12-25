@@ -69,14 +69,28 @@ export function precargar<T>(clave: string, pedir: Pedir<T>, frescoMs = FRESCO_M
 }
 
 const revalidadores = new Map<string, Set<() => void>>();
-/** Marca como viejas las claves que empiezan por el prefijo; las que están en pantalla se vuelven a pedir. */
-export function invalidar(prefijo: string) {
+/** Marca como viejas las claves que empiezan por el prefijo; las que están en pantalla se vuelven a pedir.
+ *  `excepto` deja fuera un prefijo (p. ej. la ficha de un registro recién borrado, que daría 404). */
+export function invalidar(prefijo: string, excepto?: string) {
   for (const [k, e] of cache) {
-    if (!k.startsWith(prefijo)) continue;
+    if (!k.startsWith(prefijo) || (excepto && (k === excepto || k.startsWith(`${excepto}/`) || k.startsWith(`${excepto}?`)))) continue;
     e.en = 0;
     revalidadores.get(k)?.forEach((f) => f());
   }
 }
+
+// ui-3 D5: al volver a la pestaña, lo que está en pantalla y ya no está fresco se vuelve a pedir (sin «tirar para refrescar»).
+if (typeof document !== 'undefined')
+  document.addEventListener('visibilitychange', () => {
+    if (document.hidden) return;
+    for (const [k, set] of revalidadores) {
+      const e = cache.get(k);
+      if (e && Date.now() - e.en > FRESCO_MS) set.forEach((f) => f());
+    }
+  });
+
+/** Lee lo guardado sin pedirlo (p. ej. la identidad de los impresos, que llega con el marco). */
+export const leerConsulta = <T,>(clave: string): T | undefined => cache.get(clave)?.datos as T | undefined;
 
 /** Escribe un dato directamente (p. ej. la respuesta de guardar ya trae el registro actualizado). */
 export function ponerConsulta<T>(clave: string, datos: T) {
@@ -155,6 +169,8 @@ export function useConsulta<T>(clave: string, pedir: Pedir<T>, o: Opciones = {})
     /** Hay una petición en curso (también cuando se actualiza por detrás). */
     actualizando: !!actual.vuelo,
     error: datos === undefined ? actual.error : null,
+    /** Hora (ms) de la última respuesta, para «Actualizado hace…» (0 si aún no llegó ninguna). */
+    en: actual.en,
     recargar,
   };
 }

@@ -1,0 +1,246 @@
+/*
+ * Pacientes · lista (Parte B, M1 de Pacientes, 25-dic-2026): lo que no tiene una clase de Tailwind directa. Antes vivía en
+ * kit/estilos/ecovita/pacientes.css y pacientes-lista.css (pm-* del CRM). El resto de la pantalla usa clases de Tailwind
+ * y piezas del kit. Las genera modulos-propios.css, que se carga con las páginas de Pacientes.
+ * Anillos y avatares leen su avance de --p (0–100), que pone el componente: es una medida calculada.
+ */
+@theme {
+  --animate-pac-sube: pac-sube 0.6s var(--ck-ease) both;
+  --animate-pac-entra: pac-entra 0.45s var(--ck-ease) both;
+  --animate-pac-brilla: pac-brilla 1.2s linear infinite;
+  --animate-pac-crece: pac-crece 0.9s var(--ck-ease) both;
+  --animate-pac-aparece: pac-aparece 0.25s var(--ck-ease);
+}
+@keyframes pac-sube {
+  from {
+    opacity: 0;
+    transform: translateY(14px) scale(0.985);
+  }
+}
+@keyframes pac-entra {
+  from {
+    opacity: 0;
+    transform: translateY(10px) scale(0.98);
+  }
+}
+@keyframes pac-brilla {
+  to {
+    background-position: -200% 0;
+  }
+}
+@keyframes pac-crece {
+  from {
+    transform: scaleX(0);
+  }
+}
+@keyframes pac-aparece {
+  from {
+    opacity: 0;
+    transform: scale(0.88);
+  }
+}
+@keyframes pac-dibuja {
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+@keyframes pac-funde {
+  to {
+    opacity: 1;
+  }
+}
+@keyframes pac-late {
+  0% {
+    opacity: 0.7;
+    transform: scale(1);
+  }
+  100% {
+    opacity: 0;
+    transform: scale(3.2);
+  }
+}
+
+/* Bloque que respira mientras carga (las tarjetas del pulso, las gráficas y las tarjetas de la lista). */
+@utility pac-cargando {
+  background: linear-gradient(90deg, var(--ck-card) 25%, var(--ck-soft) 50%, var(--ck-card) 75%);
+  background-size: 200% 100%;
+}
+
+/* Cifra grande con el degradado del texto al acento. */
+@utility pac-cifra {
+  font-size: clamp(2.8rem, 4.4vw, 4rem);
+  background: linear-gradient(135deg, var(--ck-text) 30%, var(--ck-acc));
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+/* Curva del pulso: la línea se dibuja, el área y el punto aparecen y el punto final late. */
+@utility pac-curva {
+  & [data-parte='linea'] {
+    fill: none;
+    stroke: var(--ck-acc);
+    stroke-width: 2.2;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    vector-effect: non-scaling-stroke;
+  }
+  & [data-parte='punto'],
+  & [data-parte='latido'] {
+    fill: var(--ck-acc);
+  }
+  & [data-parte='latido'] {
+    opacity: 0;
+    transform-box: fill-box;
+    transform-origin: center;
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    &:where(html:not([data-motion='off']) *) {
+      & [data-parte='linea'] {
+        stroke-dasharray: 1;
+        stroke-dashoffset: 1;
+        animation: pac-dibuja 1.4s 0.3s var(--ck-ease) forwards;
+      }
+      & [data-parte='area'],
+      & [data-parte='punto'] {
+        opacity: 0;
+        animation: pac-funde 0.9s 1s forwards;
+      }
+      & [data-parte='punto'] {
+        animation-duration: 0.4s;
+        animation-delay: 1.4s;
+      }
+      & [data-parte='latido'] {
+        animation: pac-late 2.4s 1.6s ease-out infinite;
+      }
+    }
+  }
+}
+
+/* Anillo de completitud: degradado del acento al índigo hasta --p y, adentro, el fondo de la tarjeta. */
+@utility pac-anillo {
+  --p: 0;
+  background: conic-gradient(
+    from 0deg,
+    color-mix(in srgb, var(--ck-acc) 72%, #fff),
+    var(--eco-acc2, #6366f1) calc(var(--p) * 1%),
+    rgb(100 116 139 / 0.16) 0
+  );
+  &::before {
+    content: '';
+    position: absolute;
+    inset: 11px;
+    border-radius: 50%;
+    background: var(--ck-card);
+    box-shadow: inset 0 2px 6px rgb(15 23 42 / 0.08);
+  }
+}
+@utility pac-anillo-chico {
+  &::before {
+    inset: 6px;
+  }
+}
+@utility pac-barra-hc {
+  background: linear-gradient(90deg, color-mix(in srgb, var(--ck-acc) 72%, #fff), var(--eco-acc2, #6366f1));
+}
+
+/* Cada punto de «Requieren atención» y su ícono, con el color de su tono (data-tono). */
+@utility pac-tono {
+  --t: #2563eb;
+  &[data-tono='acc'] {
+    --t: var(--ck-acc);
+  }
+  &[data-tono='indigo'] {
+    --t: #6366f1;
+  }
+  &[data-tono='rosa'] {
+    --t: #db2777;
+  }
+  &[data-tono='danger'] {
+    --t: #dc2626;
+  }
+  &[data-tono='warn'] {
+    --t: #d97706;
+  }
+  &[data-tono='ok'] {
+    --t: #059669;
+  }
+}
+@utility bg-tono-suave {
+  background: color-mix(in srgb, var(--t) 9%, transparent);
+}
+@utility bg-tono-medio {
+  background: color-mix(in srgb, var(--t) 16%, transparent);
+}
+@utility text-tono {
+  color: var(--t);
+}
+@utility borde-tono {
+  border-color: color-mix(in srgb, var(--t) 45%, transparent);
+}
+
+/* Avatar de la lista: anillo de completitud (--p) con el color del sexo y las iniciales sobre su degradado. */
+@utility pac-avatar {
+  --p: 0;
+  --avc: color-mix(in srgb, var(--ck-acc) 72%, #fff);
+  --av1: color-mix(in srgb, var(--ck-acc) 72%, #fff);
+  --av2: #0891b2;
+  background: conic-gradient(var(--avc) calc(var(--p) * 1%), rgb(100 116 139 / 0.2) 0);
+  &::before {
+    content: '';
+    position: absolute;
+    inset: 3px;
+    border-radius: 50%;
+    background: var(--ck-card);
+  }
+  &[data-sexo='f'] {
+    --avc: #ec4899;
+    --av1: #f472b6;
+    --av2: #a855f7;
+  }
+  &[data-sexo='m'] {
+    --avc: #3b82f6;
+    --av1: #38bdf8;
+    --av2: #6366f1;
+  }
+  & > span {
+    background: linear-gradient(135deg, var(--av1), var(--av2));
+  }
+}
+
+/* Barra de completitud del expediente: verde, ámbar o rojo (data-tono). */
+@utility pac-progreso {
+  background: linear-gradient(90deg, #fb7185, #dc2626);
+  &[data-tono='mid'] {
+    background: linear-gradient(90deg, #fbbf24, #d97706);
+  }
+  &[data-tono='ok'] {
+    background: linear-gradient(90deg, #34d399, #059669);
+  }
+}
+
+/* Etiqueta del paciente: su color sale de --c (ETIQUETAS_PACIENTE), un dato del registro. */
+@utility bg-etiqueta {
+  background: var(--c);
+}
+
+/* Tarjetas de la lista: tantas de 250 px como quepan; en el celular, una por fila. */
+@utility grid-cols-auto-tarjeta {
+  grid-template-columns: 1fr;
+  @media (width >= 40rem) {
+    grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+  }
+}
+
+/* Cifra en el centro de la dona de seguros: sube lo que ocupa la leyenda de abajo. */
+@utility pac-centro-dona {
+  top: calc(50% - 22px);
+}
+
+/* Filtros de la lista: tantas columnas de 150 px como quepan; en el celular, de 9,5 rem o el ancho completo. */
+@utility grid-cols-auto-filtro {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 9.5rem), 1fr));
+  @media (width >= 44rem) {
+    grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  }
+}

@@ -326,3 +326,75 @@ Contactos y Contabilidad (`body * { visibility: hidden }`), que ahora se limitan
 El zafacón flotante tapaba la franja libre de la rejilla. En pantallas de menos de 64rem o táctiles solo aparece mientras
 se arrastra una cita (y espera la animación de caída al soltar); las citas borradas hoy se abren desde «⋯ › Borradas hoy»
 en una ventana del kit. En escritorio queda igual.
+
+## Parte B · M0 · Línea base de Agenda y Tareas (24-dic-2026, `docs/plan-ui-por-modulo.md`)
+
+Agenda y Tareas pasan juntas por las fases M0 a M7 (orden del plan, después de Nómina e Inicio). Medido en local con datos
+ficticios (`tools/auditoria/levantar.sh`, 18 citas de muestra, superadmin):
+
+| Medida | Agenda | Tareas |
+|---|---|---|
+| Clases `ck-*` escritas en los TSX | 104 (botones `ck-btn` en enlaces, `ck-tag`, `ck-hint`, filtros `ck-label`/`ck-select`, cabecera `ck-page`/`ck-header`) | 40 (formulario `ck-field`/`ck-input`/`ck-select`, cabecera) |
+| Hojas CSS propias | 0 | 587 líneas: `kit/estilos/ecovita/tareas*.css` (236), `modulos/tareas/semana/*.css` (347), `kit/estilos/modulos/tareas.css` (4) |
+| `style={{}}` | 42 (13 en `vistas/Rejilla.tsx`: posición de los bloques en la rejilla) | 6 |
+| `auditar-kit` | 100 % | 80 % ✗ (pestañas propias en `Bandeja.tsx`) |
+| Capturas 390 y 1440, claro y oscuro, normal · vacío · error | sin página más ancha; saltos 0–0,04 (Agenda 390 claro) | sin página más ancha; saltos ≤ 0,016 |
+| axe | contraste: 8–12 nodos | contraste: 15 nodos; región con scroll sin foco (390) |
+| Estado «error» (la API responde 500) | se queda en el esqueleto, sin «Reintentar» | igual |
+| `medir.cjs` (perfil modesto, mediana de 3) | esqueleto 3 684 ms · título 3 815 · listo 5 991 · **905 KB (2.ª 1 125)** · cambio 917 ms · saltos 0,009 · 28 fps · largas 328 ms | esqueleto 2 426 · título 2 518 · listo 2 646 · 462 KB (2.ª 33) · cambio 653 ms · saltos 0 · 25 fps · largas 239 ms |
+
+Frente a la línea base del 8-dic, Agenda tarda 497 ms más en mostrar el título y pesa 262 KB más. Capturas de antes en
+`/mnt/project-files/agenda-m0/`.
+
+Lo que entra en las fases siguientes:
+1. **M1.** Cero `ck-*` escritos en los dos módulos; la hoja vieja de Tareas a Tailwind y borrada; `Bandeja` con la pieza
+   de pestañas del kit; los `style={{}}` que no son una posición calculada pasan a clases.
+2. **M4.** Agenda es la pantalla más pesada medida hasta ahora: revisar por qué la segunda visita vuelve a bajar 1,1 MB y
+   qué se puede cargar después de pintar. En los dos módulos, el estado de error tiene que salir del esqueleto con
+   «Reintentar».
+3. **M6.** Contraste de los textos pequeños (axe) y la región con scroll de Tareas en el celular.
+
+## Parte B · M1 a M7 de Agenda y Tareas (24/25-dic-2026)
+
+| Fase | Qué quedó |
+|---|---|
+| M1 | Tareas: las 8 hojas viejas (587 líneas) pasaron a utilidades en `estilos/tokens-tareas*.css` y se borraron; `Bandeja` con `PestanasGoo`; `ModalTarea` con las piezas del kit. Agenda: cero clases `ck-*`/`hc-*`/`eco-esqueleto` escritas y sin la hoja de Historia: `Pagina` y `CabeceraPagina`, `BotonEnlace`, `Insignia`, `NotaCampo`, `Tarjeta`, `Cargando`, `FalloLinea`, `Buscador` y `Seleccion` en los filtros (la lista no cierra el panel). Kit nuevo: `Cargando`, `hayCapaAbierta`, `CajaBusqueda`. Capturas iguales a M0. |
+| M2 | Barras y leyendas del cierre con la paleta de Personalizar (`usePaleta().series`, sin colores fijos); cifras del recibo, el PDF y la impresión en es-DO; la dona del resumen anual dice cuántas citas hay de cada estado. |
+| M3 | `citaSchema` y `esperaSchema` en shared, usados por la pantalla y por la API: teléfono de 10 a 15 dígitos, cédula con su dígito verificador, correo y estudio. Nueva cita y lista de espera muestran el error bajo cada campo y llevan el foco al primero; «Cancelar» pregunta si hay cambios; un solo envío. La API rechaza montos negativos con su motivo. `tareaSchema` para Tareas. Pruebas en `packages/shared/test/agenda-cita.test.ts`. |
+| M4 | Si las opciones de la Agenda o la bandeja de Tareas no cargan, se ve el error con «Reintentar». Modales y paneles se bajan al abrirlos. |
+| M5 | Errores que dicen qué falló y qué hacer; botones con su objeto («Ver factura», «Imprimir recibo», «Copiar enlace»); a. m./p. m., «No se presentó» y «Correo» en el PDF y el ticket; «sin conexión» en vez de offline. |
+| M6 | axe sin hallazgos en los dos módulos (390 y 1440 px, claro y oscuro); el calendario de Tareas se enfoca y se mueve con el teclado; 240 px sin desborde. |
+| M7 | `auditar-kit` 100 % en los dos; probador de botones y guardián de espaciado; `npm run verificar` en verde. |
+
+Medida final (`medir.cjs`, perfil modesto) frente a M0:
+
+| | Agenda M0 → M7 | Tareas M0 → M7 |
+|---|---|---|
+| Esqueleto / título / listo | 3 684 / 3 815 / 5 991 → 3 310 / 3 486 / 5 922 ms | 2 426 / 2 518 / 2 646 → medida del cierre en el PR |
+| Peso de la página (gzip) | 89 → 64 KB | 20,6 → 18,6 KB |
+| Segunda visita | 1 125 → 65 KB | 33 → 24 KB |
+| Cambio de vista | 917 → 733 ms | 653 → 620 ms |
+
+Propuestas a Carlos (aprobadas el 24-dic, ver «Cierre visual»): área apilada por
+canal y mapa de calor día × hora (GRA-003), barras del reporte sin conexión (GRA-004), dona del resumen anual con la pieza
+del kit (GRA-005), «Cancelar» → «Cerrar» en el pie de los modales (TXT-016), «Admin» → «Personal» en la cita (TXT-025),
+«Facturado» frente a «Cobrado» (TXT-026), «Zafacón» (TXT-027), «Turno» (TXT-028), «Completar» frente a «Marcar hecha»
+(TXT-029) y «hueco» → «horario libre» (TXT-030).
+
+### Cierre visual (Carlos, 24-dic-2026: «Sigue» = «Aplicar todo lo propuesto»)
+- **Gráficas:** el cierre de caja suma «Cobrado por método» (área apilada del kit) y «Cuándo se cobra» (mapa de calor
+  día × hora con 2D · 3D y burbuja), calculados con los cobros marcados del cierre, sin API nueva (GRA-003). Las barras del
+  reporte sin conexión muestran la cifra sobre cada mes, se alcanzan con el teclado y toman los colores del reporte
+  (GRA-004). La dona del resumen anual usa `Grafica` del kit, en un archivo aparte para que Chart.js baje solo en la
+  vista Año (GRA-005).
+- **Términos:** «Personal» en vez de «Admin» o «Personal (Ecognia)»; «Cobrado» lo que entró en caja y «Agendado» el
+  valor de las citas confirmadas o completadas; «Papelera» en vez de «Zafacón»; «Marcar hecha» también en la casilla de
+  la tarea dentro de la Agenda; «Primer horario libre»; «Cerrar» en el pie de los modales de cita, cobro, espera y tarea
+  (no se confunde con «Cancelar la cita»); al salir con cambios, «¿Descartar los cambios?» igual en todo. «Turno» se
+  queda: «turno de caja» es el término de Caja y Ventas en todo el CRM (TXT-028).
+- **Espaciado:** 48 px táctiles en las herramientas de la Agenda y en `Fecha`, `Hora` y `Seleccion` del kit (todo el
+  CRM); secciones del panel lateral con `p-4` (kit); cifras de Tareas `p-4 gap-4`; escala 8/16/24 en la cita, la lista de
+  espera, el panel de filtros, la tarjeta de la cita y la bandeja (ESP-001…020).
+- **Probador de botones (PR #552):** Escape cierra Filtros, la vista Lista sin flechas que movían la fecha, `?vista=` se
+  lee al cargar y el PDF lleva el rango en el nombre. Quedan: «Quitar de la lista» sin confirmar (BTN-004) y `hace()`
+  depende de la hora del navegador (BTN-008, kit).

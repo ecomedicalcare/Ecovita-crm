@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import type { CoincidenciaDup, ResultadoDup } from '@ecovita/shared';
-import { Icono, fecha } from '@/kit';
+import { Boton, fecha } from '@/kit';
+import { Aviso } from '@/components/ecognia/Bloques';
 import { duplicados } from '../api';
 import type { Form } from './util';
 
@@ -50,23 +51,23 @@ export function AvisoDup({ lista, usar, descartar }: Props) {
   const bloquea = lista.some((c) => c.motivo === 'documento');
   const fuerte = lista.some((c) => c.nivel === 'fuerte');
   return (
-    <div className={`eco-pac-dup${bloquea ? ' is-bloquea' : fuerte ? ' is-fuerte' : ''}`} role="status" aria-live="polite">
-      <div className="eco-pac-dup__t">
-        <Icono n={bloquea ? 'octagon-alert' : 'triangle-alert'} />
-        {bloquea ? 'Ya existe un paciente con ese documento' : lista.length === 1 ? 'Puede que este paciente ya esté registrado' : 'Puede que este paciente ya esté registrado (varias coincidencias)'}
+    <Aviso tono={bloquea ? 'peligro' : 'aviso'} icono={bloquea ? 'octagon-alert' : 'triangle-alert'}
+      titulo={bloquea ? 'Ya existe un paciente con ese documento' : lista.length === 1 ? 'Puede que este paciente ya esté registrado' : 'Puede que este paciente ya esté registrado (varias coincidencias)'}
+      className={fuerte && !bloquea ? 'border-aviso/60' : undefined}>
+      <div className="mt-1 grid gap-2" aria-live="polite">
+        {lista.map((c) => (
+          <div key={c.id} className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-border bg-card px-3 py-2">
+            <div className="flex min-w-0 flex-col gap-0.5">
+              <strong className="text-sm wrap-anywhere">{c.nombreCompleto}{c.codigo ? ` · ${c.codigo}` : ''}</strong>
+              <small className="text-xs text-muted-foreground wrap-anywhere">{[c.razon, c.cedula || c.pasaporte, c.fechaNacimiento ? `Nació ${fecha(c.fechaNacimiento)}` : '', c.telefono].filter(Boolean).join(' · ')}</small>
+            </div>
+            <div className="flex flex-wrap gap-2">
+              {usar && c.activo && <Boton variante="soft" tamano="sm" icono="user-check" onClick={() => usar(c)}>Usar este paciente</Boton>}
+              {c.motivo !== 'documento' && <Boton variante="ghost" tamano="sm" onClick={() => descartar(c.id)}>No es la misma persona</Boton>}
+            </div>
+          </div>
+        ))}
       </div>
-      {lista.map((c) => (
-        <div key={c.id} className="eco-pac-dup__it">
-          <div className="eco-pac-dup__who">
-            <strong>{c.nombreCompleto}{c.codigo ? ` · ${c.codigo}` : ''}</strong>
-            <small>{[c.razon, c.cedula || c.pasaporte, c.fechaNacimiento ? `Nació ${fecha(c.fechaNacimiento)}` : '', c.telefono].filter(Boolean).join(' · ')}</small>
-          </div>
-          <div className="eco-pac-dup__acc">
-            {usar && c.activo && <button type="button" className="ck-btn ck-btn--soft ck-btn--sm" onClick={() => usar(c)}><Icono n="user-check" /> Usar este paciente</button>}
-            {c.motivo !== 'documento' && <button type="button" className="ck-btn ck-btn--ghost ck-btn--sm" onClick={() => descartar(c.id)}>No es la misma persona</button>}
-          </div>
-        </div>
-      ))}
-    </div>
+    </Aviso>
   );
 }

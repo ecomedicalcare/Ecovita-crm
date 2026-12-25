@@ -1,10 +1,11 @@
 import { useCallback, useState, type ReactNode } from 'react';
 import { ESTADOS_CIVILES, TIPOS_SANGRE, nacionalidadSegunSexo, type CampoLeido, type LecturaDoc, type TipoDocLector } from '@ecovita/shared';
-import { Boton, Icono } from '@/kit';
+import { Boton, Icono, Seleccion } from '@/kit';
+import { Pasos } from '@/components/ecognia/Pasos';
 import { LectorDocumento } from '../../lector/LectorDocumento';
 import type { Form } from '../util';
 import { PasoDatos } from './PasoDatos';
-import '@/kit/estilos/modulos/pacientes-lector.css';
+import '@/estilos/modulos-propios.css';
 
 /**
  * Nuevo paciente en 3 pasos (pacientes-5): Empresa (opcional) → Documento (leer cédula o pasaporte, o a mano) → Datos
@@ -73,29 +74,18 @@ export function useAsistenteAlta({ f, setF, empresas, aviso, ocupado, onCancelar
   const empresa = empresas.find((e) => e.id === f.empresaId);
 
   const cuerpo = (
-    <div className="alta ck-apilado">
-      <ol className="eco-pf-pasos alta-pasos" aria-label="Pasos del registro">
-        {pasos.map(([k, t], i) => (
-          <li key={k} className={i === iActual ? 'is-actual' : i < iActual ? 'is-hecho' : ''} aria-current={i === iActual ? 'step' : undefined}>
-            <span>{i < iActual ? <Icono n="check" /> : i + 1}</span>{t}
-          </li>
-        ))}
-      </ol>
+    <div className="flex flex-col gap-6">
+      <Pasos etiqueta="Pasos del registro" pasos={pasos.map(([, t]) => t)} actual={iActual} rotulo={false} />
       {paso === 'empresa' && (
-        <div className="alta-empresa ck-apilado">
-          <label className="ck-field">
-            <span className="ck-label">Empresa (salud ocupacional)</span>
-            <select className="ck-select" value={String(f.empresaId ?? '')} onChange={(e) => poner('empresaId', e.target.value ? Number(e.target.value) : null)} autoFocus>
-              <option value="">— Particular (sin empresa) —</option>
-              {empresas.map((x) => <option key={x.id} value={x.id}>{x.nombre}</option>)}
-            </select>
-          </label>
-          <p className="alta-nota"><Icono n="building-2" /> Elígela si el paciente viene por su trabajo: en Datos se piden su cargo y su área, y la evaluación médica los toma.</p>
+        <div className="flex flex-col gap-4">
+          <Seleccion etiqueta="Empresa (salud ocupacional)" valor={String(f.empresaId ?? '')} onCambiar={(v) => poner('empresaId', v ? Number(v) : null)}
+            opciones={[{ valor: '', etiqueta: '— Particular (sin empresa) —' }, ...empresas.map((x) => ({ valor: String(x.id), etiqueta: x.nombre }))]} />
+          <p className="m-0 flex items-center gap-2 text-sm text-muted-foreground"><Icono n="building-2" /> Elígela si el paciente viene por su trabajo: en Datos se piden su cargo y su área, y la evaluación médica los toma.</p>
         </div>
       )}
       {paso === 'documento' && (
         <>
-          {empresa && <p className="alta-nota"><Icono n="building-2" /> Empresa: <b>{empresa.nombre}</b></p>}
+          {empresa && <p className="m-0 flex items-center gap-2 text-sm text-muted-foreground"><Icono n="building-2" /> Empresa: <b>{empresa.nombre}</b></p>}
           <LectorDocumento tipo={tipo} onTipo={setTipo} onLeido={aDatos} onManual={() => aDatos(null)} onSubvista={alSubvista} />
         </>
       )}

@@ -4,24 +4,31 @@ import { guardar, htmlABytes } from '../../docmed/pdf/bytes';
 import { pdfDatos, pdfsDatos } from '../api';
 import { nombreArchivo } from '../util';
 import { documentoCert } from './hoja';
-import { escribirDoc } from '@/lib/ventanaDoc';
+import { dibujarCert } from '../diseno/armar';
+import { docCert } from '../diseno/documento';
+import { abrirEspera, escribirDoc } from '@/lib/ventanaDoc';
 
 /**
  * El certificado fuera de la pantalla: vista imprimible (motor=html), descarga del PDF (download=1&filename=Nombre_Apellido),
  * bytes para el correo y la descarga masiva en ZIP (descarga_masiva_zip), todo con el mismo documento de certificados-pdf.php.
  */
 const CARTA: [number, number] = [215.9, 279.4];
-export const bytesCert = (docs: PdfCert[]) => htmlABytes(documentoCert(docs, false), ...CARTA, '/api/certificados/archivo');
+/** Bytes del PDF (descarga, correo y ZIP): con el diseño con el que se emitió (doc-2, F6) o el de siempre. */
+export async function bytesCert(docs: PdfCert[]) {
+  const c = docs.length === 1 ? docs[0]! : null;
+  if (!c?.diseno) return htmlABytes(documentoCert(docs, false), ...CARTA, '/api/certificados/archivo');
+  const d = await dibujarCert(c);
+  return htmlABytes(d.html, d.ancho, d.alto, '/api/certificados/archivo');
+}
 const nombreDe = (c: PdfCert) => nombreArchivo(`${c.paciente.nombre}_${c.paciente.apellido}`) || `Certificado_${c.numero}`;
 
 /** Abre la vista imprimible en otra pestaña (la ventana se abre antes de pedir los datos para que no la bloqueen). */
-export async function verCert(ids: number[]) {
-  const w = window.open('', '_blank');
-  if (w) w.document.write('<p style="font:14px system-ui;padding:2rem;color:#475569">Preparando el certificado…</p>');
+export async function verCert(ids: number[], abierta?: Window | null) {
+  const w = abierta === undefined ? abrirEspera('Preparando el certificado…') : abierta;
   try {
     const docs = ids.length === 1 ? [await pdfDatos(ids[0]!)] : await pdfsDatos(ids);
     if (!w) throw new Error('El navegador bloqueó la ventana. Permite las ventanas emergentes para este sitio.');
-    escribirDoc(w, documentoCert(docs));
+    escribirDoc(w, await docCert(docs));
   } catch (e) { w?.close(); throw e; }
 }
 

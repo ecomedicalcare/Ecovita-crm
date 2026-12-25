@@ -1,0 +1,59 @@
+/*
+ * PACS · informe (twm-pacs-b). El HTML guardado mostrado fuera de la hoja (versiones, IA), que Tailwind no alcanza
+ * desde el JSX. La hoja del informe y de las plantillas está en tokens-pacs-hoja.css (inf-2/inf-3); el editor Quill de
+ * PACS se quitó en inf-3.
+ */
+
+/* HTML de Quill fuera del editor (versiones, plantillas): párrafos, cuadros y las listas <ol data-list>. */
+@utility html-informe {
+  font-size: 0.9rem;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+  & p {
+    margin: 0 0 0.35rem;
+  }
+  & p:has(> br:only-child) {
+    margin: 0;
+  }
+  & table {
+    border-collapse: collapse;
+    max-width: 100%;
+  }
+  & td,
+  & th {
+    border: 1px solid var(--ck-line);
+    padding: 3px 6px;
+  }
+  & ol,
+  & ul {
+    margin: 0 0 0.35rem;
+    padding-left: 1.4rem;
+  }
+  & ul {
+    list-style-type: disc;
+  }
+  & ol {
+    list-style-type: decimal;
+  }
+  & li[data-list='bullet'] {
+    list-style-type: disc;
+  }
+  & li[data-list='ordered'] {
+    list-style-type: decimal;
+  }
+  & li[class*='ql-indent-1'] {
+    margin-left: 1.5em;
+  }
+  & li[class*='ql-indent-2'] {
+    margin-left: 3em;
+  }
+  & .ql-align-center {
+    text-align: center;
+  }
+  & .ql-align-right {
+    text-align: right;
+  }
+  & .ql-align-justify {
+    text-align: justify;
+  }
+}

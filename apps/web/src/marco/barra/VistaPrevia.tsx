@@ -95,7 +95,7 @@ export function VistaPrevia({ previa, cerrar }: { previa: Previa | null; cerrar:
         <div className="relative border-b border-border px-6.5 pt-6 pb-4">
           <button
             type="button"
-            className="crm-preview-close absolute top-3.5 right-3.5 grid size-8 cursor-pointer place-items-center rounded-lg border-0 bg-muted text-muted-foreground transition-colors hover:bg-accent hover:text-foreground pointer-coarse:size-11 [&_svg]:size-4" id="crmPreviewClose" aria-label="Cerrar" ref={cerrarRef} onClick={salir}>
+            className="crm-preview-close absolute top-3.5 right-3.5 grid size-8 cursor-pointer place-items-center rounded-md border-0 bg-muted text-muted-foreground transition-colors hover:bg-accent hover:text-foreground pointer-coarse:size-11 [&_svg]:size-4" id="crmPreviewClose" aria-label="Cerrar" ref={cerrarRef} onClick={salir}>
             <Icono n="x" />
           </button>
           <div className="mb-3 grid size-13 place-items-center rounded-2xl bg-primary/11 text-foreground dark:bg-primary-claro/14  [&_svg]:size-6.5" id="crmPreviewIcon">
@@ -114,7 +114,7 @@ export function VistaPrevia({ previa, cerrar }: { previa: Previa | null; cerrar:
           <p className="m-0 text-sm leading-relaxed text-muted-foreground" id="crmPreviewDesc">
             {sinAcceso
               ? 'Tu usuario no tiene permiso para abrir este módulo. Si lo necesitas, pídelo a un administrador (Usuarios → Permisos).'
-              : (info?.desc ?? 'Este módulo está en el plan de desarrollo del CRM.')}
+              : (info?.desc ?? 'Este módulo está en el plan de desarrollo.')}
           </p>
           <ul
             className="my-3 list-none p-0 empty:hidden [&>li]:relative [&>li]:border-b [&>li]:border-dashed [&>li]:border-border [&>li]:py-1.5 [&>li]:pl-4.5 [&>li]:text-sm [&>li]:before:absolute [&>li]:before:top-3 [&>li]:before:left-0 [&>li]:before:size-1.75 [&>li]:before:rounded-full [&>li]:before:bg-primary/55"
@@ -133,7 +133,7 @@ export function VistaPrevia({ previa, cerrar }: { previa: Previa | null; cerrar:
             type="button"
             className={cn(
               sinAcceso && 'hidden',
-              'flex w-full cursor-pointer items-center justify-center gap-2 rounded-xl border px-3 py-2.75 text-sm font-bold transition [&_svg]:size-4',
+              'flex w-full cursor-pointer items-center justify-center gap-2 rounded-lg border px-3 py-2.75 text-sm font-bold transition [&_svg]:size-4',
               avisado !== 'no'
                 ? 'notified cursor-default border-ok/35 bg-ok/12 text-ok'
                 : 'border-transparent bg-degradado text-primary-foreground shadow-boton hover:brightness-106 animable:active:scale-98',

@@ -1,15 +1,20 @@
 import { useEffect, useMemo, useState } from 'react';
+import { flushSync } from 'react-dom';
+import { useSalirSinGuardar } from '@/components/ecognia/Formulario';
 import { useNavigate } from 'react-router-dom';
 import { calcularTotales, type ClienteVenta, type DocVenta, type LineaVenta } from '@ecovita/shared';
-import { Boton, Icono, confirmar, toast } from '@/kit';
+import { Boton, CampoArea, Fecha, Icono, Seleccion, Tarjeta, confirmar, toast } from '@/kit';
+import { cn } from '@/lib/utils';
 import { useConsulta } from '@/lib/consulta';
 import * as api from '../api';
 import { Cliente, type Atendido } from './Cliente';
 import { nuevoUuid } from '../../pos/api';
-import { Lineas, lineaVacia } from './Lineas';
+import { Lineas, lineaDeItem, lineaVacia } from './Lineas';
 import { Resumen } from './Resumen';
 import { VistaVivo } from './VistaVivo';
 import { CamposVendedor, nombresVendedor, useOpcionesVenta, type ValVendedor } from './Vendedor';
+import { Rejilla } from './Rejilla';
+import { SUB, TITULO } from '../clases';
 
 /**
  * Editor de una factura en borrador o de una cotización: cliente, líneas, fecha, tipo de comprobante y notas, con el
@@ -19,7 +24,7 @@ import { CamposVendedor, nombresVendedor, useOpcionesVenta, type ValVendedor } f
 const hoy = () => new Date(Date.now() - new Date().getTimezoneOffset() * 60_000).toISOString().slice(0, 10);
 interface F { tipo: 'factura' | 'cotizacion'; cliente: ClienteVenta | null; fecha: string; vence: string; ncf_tipo_id: number; moneda: string; notas: string; lineas: LineaVenta[]; atendido: Atendido; vend: ValVendedor }
 
-export function Editor({ doc, tipo, paciente = 0 }: { doc?: DocVenta; tipo: 'factura' | 'cotizacion'; paciente?: number }) {
+export function Editor({ doc, tipo, paciente = 0, item }: { doc?: DocVenta; tipo: 'factura' | 'cotizacion'; paciente?: number; item?: { id: number; q: string } }) {
   const ir = useNavigate(), cat = useConsulta('/api/ventas/catalogo', () => api.catalogo(''));
   const imps = cat.datos?.impuestos ?? [];
   const [f, setF] = useState<F>(() => doc ? {
@@ -38,8 +43,14 @@ export function Editor({ doc, tipo, paciente = 0 }: { doc?: DocVenta; tipo: 'fac
   const tc = useConsulta(`/api/ventas/tasa?moneda=${f.moneda}&fecha=${f.fecha}`, () => api.tasa(f.moneda, f.fecha), { activa: f.moneda !== 'DOP' });
   useEffect(() => { if (cat.datos && !f.lineas.length) setF((x) => ({ ...x, lineas: [lineaVacia(cat.datos!.impuestos)] })); }, [cat.datos]); // eslint-disable-line react-hooks/exhaustive-deps
   // Desde la ficha del paciente (/ventas/nueva?paciente=ID): el cliente ya elegido
+  // map-2b: desde Caja › Por facturar (…&item=ID&q=nombre): la línea del mapeo ya puesta
+  useEffect(() => {
+    if (!item || doc || !cat.datos) return;
+    void api.catalogo(item.q).then((r) => { const it = r.items.find((x) => x.id === item.id); if (it) setF((x) => ({ ...x, lineas: [{ ...lineaVacia(cat.datos!.impuestos), ...lineaDeItem(it, cat.datos!.impuestos) }] })); });
+  }, [cat.datos]); // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => { if (paciente && !doc) void api.clientePaciente(paciente).then((c) => c && setF((x) => (x.cliente ? x : { ...x, cliente: c }))); }, [paciente]); // eslint-disable-line react-hooks/exhaustive-deps
-  useEffect(() => { if (!sucio) return; const h = (e: BeforeUnloadEvent) => e.preventDefault(); window.addEventListener('beforeunload', h); return () => window.removeEventListener('beforeunload', h); }, [sucio]);
+  // Cambios sin guardar: pregunta al recargar, al cerrar y al ir a otra pantalla del CRM (BTN-002)
+  useSalirSinGuardar(sucio);
   const poner = <K extends keyof F>(k: K, v: F[K]) => { setF((x) => ({ ...x, [k]: v })); setSucio(true); };
   const { totales, lineas: calc } = useMemo(() => calcularTotales(f.lineas), [f.lineas]);
   const cot = f.tipo === 'cotizacion';
@@ -58,47 +69,50 @@ export function Editor({ doc, tipo, paciente = 0 }: { doc?: DocVenta; tipo: 'fac
       const r = await api.guardar({ id: doc?.id ?? 0, uuid, tipo: f.tipo, cliente: f.cliente, fecha: f.fecha, vence: f.vence, ncf_tipo_id: f.ncf_tipo_id || null, moneda: f.moneda, notas: f.notas,
         paciente_atendido_id: f.atendido?.id ?? null, vendedor_id: f.vend.vendedor_id || null, sucursal_id: f.vend.sucursal_id || null,
         lineas: f.lineas.filter((l) => l.descripcion.trim() || l.precio) });
-      setSucio(false);
+      flushSync(() => setSucio(false)); // ya guardado: la navegación de abajo no pregunta
       if (emitir) { const e = await api.emitir(r.id); toast('ok', e.cita ? `${e.mensaje} Su cita quedó en la Agenda.` : e.mensaje); } else toast('ok', r.mensaje);
       ir(`/ventas/${r.id}`, { replace: true });
     } catch (e) { toast('error', e instanceof Error ? e.message : String(e)); } finally { setOcupado(''); }
   };
 
+  /** BTN-003: un borrador sin número ni NCF se descarta (la API lo borra con deleted_at). */
+  const descartar = async () => {
+    if (!doc || !(await confirmar({ title: '¿Descartar el borrador?', text: 'Se quita de Ventas. No tiene número ni comprobante fiscal.', confirmButtonText: 'Descartar', icon: 'warning' })).isConfirmed) return;
+    try { toast('ok', (await api.anular(doc.id, '', '')).mensaje); flushSync(() => setSucio(false)); ir('/ventas?vista=borradores', { replace: true }); } catch (e) { toast('error', e instanceof Error ? e.message : String(e)); }
+  };
+
   return (
-    <div className="vt-doc">
-      <div className="vt-doc__main">
-        <Cliente valor={f.cliente} onCambiar={(c) => { poner('cliente', c); poner('atendido', null); }} atendido={f.atendido} onAtendido={cot ? undefined : (a) => poner('atendido', a)} />
-        <section className="ck-card ck-sec vt-sec" aria-label="Datos del documento">
-          <h2><Icono n="calendar" /> Datos {cot ? 'de la cotización' : 'de la factura'}</h2>
-          <div className="ck-grid ck-grid--4 vt-datos">
-            <label className="ck-field"><span className="ck-lbl">Fecha</span><input className="ck-input" type="date" value={f.fecha} onChange={(e) => poner('fecha', e.target.value)} /></label>
-            <label className="ck-field"><span className="ck-lbl">{cot ? 'Válida hasta' : 'Vence'}</span><input className="ck-input" type="date" value={f.vence} min={f.fecha} onChange={(e) => poner('vence', e.target.value)} /></label>
-            {!cot && <label className="ck-field"><span className="ck-lbl">Comprobante</span><select className="ck-select" value={f.ncf_tipo_id} onChange={(e) => poner('ncf_tipo_id', Number(e.target.value))}>
-              <option value={0}>Automático (según el cliente)</option>{cat.datos?.tipos.map((t) => <option key={t.id} value={t.id}>{t.codigo} · {t.nombre}</option>)}</select></label>}
-            <label className="ck-field"><span className="ck-lbl">Moneda</span><select className="ck-select" value={f.moneda} onChange={(e) => poner('moneda', e.target.value)}>
-              <option value="DOP">Peso dominicano (RD$)</option><option value="USD">Dólar (USD)</option><option value="EUR">Euro (EUR)</option></select></label>
-            <CamposVendedor o={opc} valor={f.vend} onCambiar={(v) => setF((x) => ({ ...x, vend: v }))} />
-          </div>
-          {f.moneda !== 'DOP' && <p className={`ck-hint${tc.datos && !tc.datos.tasa ? ' vt-mal' : ''}`}><Icono n="trending-up" /> {!tc.datos ? 'Buscando la tasa…' : tc.datos.tasa
-            ? `Tasa ${f.moneda} ${tc.datos.tasa.venta.toLocaleString('es-DO', { maximumFractionDigits: 4 })} (del ${tc.datos.tasa.fecha}): el total equivale a ${api.dinero(totales.total * tc.datos.tasa.venta)}.`
-            : `No hay tasa del ${f.moneda} para esa fecha: regístrala en Tesorería › Tasas de cambio antes de guardar.`}</p>}
-          {!cot && !f.vence && <p className="ck-hint">Si no pones vencimiento, se calcula al emitir con los días de crédito del cliente (de contado si no tiene).</p>}
-        </section>
-        <Lineas lineas={f.lineas} impuestos={imps} moneda={f.moneda} onCambiar={(l) => poner('lineas', l)} medicos={cat.datos?.medicos} conPaciente={f.cliente?.tipo === 'paciente' || !!f.cliente?.paciente_id || !!f.atendido} />
-        <section className="ck-card ck-sec vt-sec" aria-label="Notas">
-          <h2><Icono n="sticky-note" /> Notas para el cliente</h2>
-          <textarea className="ck-textarea" rows={3} maxLength={1000} value={f.notas} placeholder="Condiciones de pago, cuenta para transferencia, aclaraciones… (salen en el documento)" aria-label="Notas" onChange={(e) => poner('notas', e.target.value)} />
-        </section>
-      </div>
-      <div className="vt-lateral">
+    <Rejilla lateral={<>
       <Resumen t={totales} moneda={f.moneda} titulo={cot ? 'Cotización' : 'Factura'}>
         {cot ? <Boton variante="primary" icono="save" ocupado={ocupado === 'guardar'} disabled={!!ocupado} onClick={() => guardar(false)}>Guardar cotización</Boton> : <>
           <Boton variante="primary" icono="send" ocupado={ocupado === 'emitir'} disabled={!!ocupado || !(totales.total > 0)} onClick={() => guardar(true)}>Emitir factura</Boton>
-          <Boton variante="ghost" icono="save" ocupado={ocupado === 'guardar'} disabled={!!ocupado} onClick={() => guardar(false)}>Guardar borrador</Boton></>}
-        {sucio && <p className="ck-hint vt-sucio"><Icono n="circle-dot" /> Cambios sin guardar</p>}
+          <Boton variante="ghost" icono="save" ocupado={ocupado === 'guardar'} disabled={!!ocupado} onClick={() => guardar(false)}>Guardar borrador</Boton>
+          {doc?.estado === 'borrador' && <Boton variante="danger-ghost" icono="trash-2" disabled={!!ocupado} onClick={() => void descartar()}>Descartar borrador</Boton>}</>}
+        {sucio && <p className={cn(SUB, 'm-0 flex items-center justify-center gap-1 [&>svg]:size-3 [&>svg]:text-aviso-texto')}><Icono n="circle-dot" /> Cambios sin guardar</p>}
       </Resumen>
-      <VistaVivo doc={vivo} />
-      </div>
-    </div>
+      <VistaVivo doc={vivo} /></>}>
+      <Cliente valor={f.cliente} onCambiar={(c) => { poner('cliente', c); poner('atendido', null); }} atendido={f.atendido} onAtendido={cot ? undefined : (a) => poner('atendido', a)} />
+      <Tarjeta aria-label="Datos del documento" clase="gap-4">
+        <h2 className={TITULO}><Icono n="calendar" /> Datos {cot ? 'de la cotización' : 'de la factura'}</h2>
+        <div className="grid grid-cols-1 gap-4 xs:grid-cols-2 lg:grid-cols-4">
+          <Fecha etiqueta="Fecha" valor={f.fecha} onCambiar={(v) => poner('fecha', v)} />
+          <Fecha etiqueta={cot ? 'Válida hasta' : 'Vence'} valor={f.vence} min={f.fecha} placeholder="Sin vencimiento" onCambiar={(v) => poner('vence', v)} />
+          {!cot && <Seleccion etiqueta="Comprobante" valor={String(f.ncf_tipo_id)} onCambiar={(v) => poner('ncf_tipo_id', Number(v))}
+            opciones={[{ valor: '0', etiqueta: 'Automático (según el cliente)' }, ...(cat.datos?.tipos ?? []).map((t) => ({ valor: String(t.id), etiqueta: `${t.codigo} · ${t.nombre}` }))]} />}
+          <Seleccion etiqueta="Moneda" valor={f.moneda} onCambiar={(v) => poner('moneda', v)}
+            opciones={[{ valor: 'DOP', etiqueta: 'Peso dominicano (RD$)' }, { valor: 'USD', etiqueta: 'Dólar (USD)' }, { valor: 'EUR', etiqueta: 'Euro (EUR)' }]} />
+          <CamposVendedor o={opc} valor={f.vend} onCambiar={(v) => setF((x) => ({ ...x, vend: v }))} />
+        </div>
+        {f.moneda !== 'DOP' && <p className={cn('m-0 flex items-center gap-1 text-xs', tc.datos && !tc.datos.tasa ? 'text-destructive-texto' : 'text-muted-foreground')}><Icono n="trending-up" /> {!tc.datos ? 'Buscando la tasa…' : tc.datos.tasa
+          ? `Tasa ${f.moneda} ${tc.datos.tasa.venta.toLocaleString('es-DO', { maximumFractionDigits: 4 })} (del ${tc.datos.tasa.fecha}): el total equivale a ${api.dinero(totales.total * tc.datos.tasa.venta)}.`
+          : `No hay tasa del ${f.moneda} para esa fecha: regístrala en Tesorería › Tasas de cambio antes de guardar.`}</p>}
+        {!cot && !f.vence && <p className={cn(SUB, 'm-0')}>Si no pones vencimiento, se calcula al emitir con los días de crédito del cliente (de contado si no tiene).</p>}
+      </Tarjeta>
+      <Lineas lineas={f.lineas} impuestos={imps} moneda={f.moneda} onCambiar={(l) => poner('lineas', l)} medicos={cat.datos?.medicos} conPaciente={f.cliente?.tipo === 'paciente' || !!f.cliente?.paciente_id || !!f.atendido} />
+      <Tarjeta aria-label="Notas" clase="gap-4">
+        <h2 className={TITULO}><Icono n="sticky-note" /> Notas para el cliente</h2>
+        <CampoArea rows={3} maxLength={1000} value={f.notas} placeholder="Condiciones de pago, cuenta para transferencia, aclaraciones… (salen en el documento)" aria-label="Notas para el cliente" onChange={(e) => poner('notas', e.target.value)} />
+      </Tarjeta>
+    </Rejilla>
   );
 }

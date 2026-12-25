@@ -1,7 +1,8 @@
-import { useRef, useState, type ReactNode } from 'react';
+import { cloneElement, isValidElement, useId, useRef, useState, type ReactNode } from 'react';
 import type { ImagenClinica } from '@ecovita/shared';
-import { AreaTexto, Boton, Entrada, Icono, confirmar, toast } from '@/kit';
+import { CampoArea, Boton, Campo as CampoKit, Icono, confirmar, toast } from '@/kit';
 import { urlArchivo } from '@/lib/archivos';
+import { cn } from '@/lib/utils';
 import * as api from '../api';
 import type { BorradorCl } from './useBorradorCl';
 
@@ -37,8 +38,8 @@ export function Campo({ b, k, etiqueta, req, nuevo, hint, ph, tipo = 'text', max
     <label className={`ck-field${full ? ' cfg-full' : ''}`}>
       <span className="ck-lbl">{etiqueta}{req && <span className="cfg-req"> *</span>}{nuevo && <span className="cfg-nuevo">Nuevo</span>}</span>
       {area
-        ? <AreaTexto className={`ck-textarea${cambio ? ' cfg-cambio' : ''}`} rows={2} value={v} maxLength={max ?? 1000} onChange={(e) => b.poner(k, e.target.value)} />
-        : <Entrada type={tipo} className={cls} value={v} maxLength={max ?? 255} placeholder={ph} required={req} onChange={(e) => b.poner(k, e.target.value)} />}
+        ? <CampoArea claseEntrada={cambio ? 'cfg-cambio' : undefined} rows={2} value={v} maxLength={max ?? 1000} onChange={(e) => b.poner(k, e.target.value)} />
+        : <CampoKit type={tipo} claseEntrada={cls} value={v} maxLength={max ?? 255} placeholder={ph} required={req} onChange={(e) => b.poner(k, e.target.value)} />}
       {hint && <small className="cfg-hint">{hint}</small>}
     </label>
   );
@@ -96,6 +97,17 @@ export function Imagen({ clave, src, onCambio, titulo, hint, oscuro, circulo, fi
 }
 
 /** Interruptor en fila (cfg-toggle-row): título y explicación a la izquierda. */
-export function Fila({ titulo, desc, children }: { titulo: ReactNode; desc: ReactNode; children: ReactNode }) {
-  return <div className="cfg-fila"><div><h4>{titulo}</h4><p>{desc}</p></div>{children}</div>;
+/**
+ * `apagada`: la opción depende de otra que está apagada (Carlos, 13-dic). Se atenúan el título y el control; la nota (`desc`)
+ * queda legible porque dice de qué depende, y el control la anuncia con aria-describedby.
+ */
+export function Fila({ titulo, desc, apagada, children }: { titulo: ReactNode; desc: ReactNode; apagada?: boolean; children: ReactNode }) {
+  const id = useId();
+  const control = isValidElement<{ 'aria-describedby'?: string }>(children) ? cloneElement(children, { 'aria-describedby': `${id}-d` }) : children;
+  return (
+    <div className="cfg-fila" role="group" aria-labelledby={`${id}-t`}>
+      <div><h4 id={`${id}-t`} className={cn(apagada && 'opacity-50')}>{titulo}</h4><p id={`${id}-d`}>{desc}</p></div>
+      {apagada ? <div className="opacity-50">{control}</div> : control}
+    </div>
+  );
 }

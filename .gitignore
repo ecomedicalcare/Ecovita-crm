@@ -25,6 +25,8 @@ archivos-privados/
 
 # Motor OCR (pacientes-5): lo copia tools/copiar-ocr.mjs desde node_modules
 apps/web/public/ocr/
+# Instalador del puente PACS (pacs-d4): lo empaca tools/empacar-puente.mjs
+apps/web/public/descargas/
 
 # Pruebas de punta a punta (A1)
 test-results/
@@ -32,3 +34,6 @@ playwright-report/
 
 # graphify: el mapa del código se rehace en cada chat (tools/graphify-arranque.sh)
 graphify-out/
+
+# Web compilada que el paquete de SmarterASP copia en la API; en local solo para probar og-1
+apps/api/public/

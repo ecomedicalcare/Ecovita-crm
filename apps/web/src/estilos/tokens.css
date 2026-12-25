@@ -130,18 +130,7 @@
   --text-2xs--line-height: 1;
   --text-micro: 0.5625rem;
   --text-micro--line-height: 1;
-  /* ── Radios (escala de shadcn sobre --radius) ── */
-  --radius-xs: 0.25rem;
-  --radius-sm: calc(var(--radius) - 4px);
-  --radius-md: calc(var(--radius) - 2px);
-  --radius-lg: var(--radius);
-  --radius-xl: calc(var(--radius) + 4px);
-  --radius-2xl: var(--ck-r, 18px);
-  /* Barras grandes (pestañas liquid) */
-  --radius-3xl: calc(var(--ck-r, 18px) + 8px);
-  /* Isla del menú lateral: abierta y colapsada (más redonda) */
-  --radius-isla: 1.75rem;
-  --radius-isla-colapsada: 2.125rem;
+  /* ── Radios, elevación, tiempos y estilos de texto: estilos/tokens-linea.css (línea gráfica, ui-1) ── */
 
   /* ── Sombras del kit (cambian solas en oscuro dentro de .ck-page) ── */
   --shadow-xs: 0 1px 2px rgb(15 23 42 / 0.05);
@@ -192,6 +181,7 @@
 
   /* ── Cortes (§2.6): xs para celulares de 360 px; xxs (< 300 px) es una variante aparte en index.css ── */
   --breakpoint-xs: 22.5rem;
+  --container-cifra: 13rem; /* RES-003 (15-dic-2026): con menos ancho, la cifra de TarjetaCifra baja un paso */
   --breakpoint-sm: 40rem;
   --breakpoint-md: 48rem;
   --breakpoint-lg: 64rem;
@@ -201,11 +191,10 @@
 /* S8 (OSC-001): controles nativos (select, fecha, autocompletado) en el tema de Ecognia */
 :root {
   color-scheme: light;
-  --radius: 0.75rem;
-  --peligro-texto: var(--ck-danger);
+  --peligro-texto: color-mix(in oklab, var(--ck-danger) 80%, black);
   --ok-texto: color-mix(in oklab, var(--ck-ok) 80%, black);
   --aviso-texto: color-mix(in oklab, var(--ck-warn) 70%, black);
-  --info-texto: var(--ck-info);
+  --info-texto: color-mix(in oklab, var(--ck-info) 85%, black);
 }
 [data-theme='dark'] {
   color-scheme: dark;
@@ -227,6 +216,13 @@
   grid-template-rows: auto auto 1fr;
 }
 /* El mismo radio que el contenedor (área con scroll de shadcn). */
+/* Relleno inferior de la zona segura del teléfono (barra de inicio del iPhone) para barras fijas abajo (res-3); la -4 suma 16 px (pie de la hoja). */
+@utility pb-zona-segura {
+  padding-bottom: env(safe-area-inset-bottom);
+}
+@utility pb-4-zona-segura {
+  padding-bottom: calc(var(--spacing) * 4 + env(safe-area-inset-bottom));
+}
 @utility rounded-heredado {
   border-radius: inherit;
 }
@@ -263,12 +259,17 @@
   transform-box: fill-box;
 }
 
-/* Avisos de Sonner (components/ui/sonner.tsx): mismos colores que un popover. */
-[data-sonner-toaster] {
+/* Avisos de Sonner (components/ui/sonner.tsx): mismos colores que un popover. Con :root le gana al tema propio de
+   Sonner ([data-sonner-theme=dark] pondría el fondo negro). */
+:root [data-sonner-toaster][data-sonner-theme] {
   --normal-bg: var(--ck-card);
   --normal-text: var(--ck-text);
   --normal-border: var(--ck-line);
   --border-radius: var(--radius);
+}
+/* Personalizar sin movimiento: los avisos aparecen y se van sin animar. */
+html[data-motion='off'] [data-sonner-toaster] [data-sonner-toast] {
+  transition-duration: 0.01ms;
 }
 
 /* Base de shadcn, limitada a las primitivas (todas llevan data-slot) para no tocar las hojas viejas: borde y anillo con
@@ -282,10 +283,9 @@
   }
 }
 
-/* Degradado del botón principal (Carlos, 1-dic-2026): la mezcla de los dos colores de la paleta, siempre con letra
-   clara encima. */
+/* Botón principal: los 2 colores de la paleta; en Ecognia, el degradado de la «E» del logo (Carlos, 1 y 12-dic) */
 @utility bg-degradado {
-  background-image: linear-gradient(135deg, --theme(--color-grad-1), --theme(--color-grad-2));
+  background-image: var(--eco-grad-boton, linear-gradient(135deg, --theme(--color-grad-1), --theme(--color-grad-2)));
 }
 
 /* Movimiento solo si nadie lo apagó: ni el sistema (prefers-reduced-motion) ni Personalizar (<html data-motion="off">).

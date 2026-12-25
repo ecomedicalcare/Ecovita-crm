@@ -19,3 +19,8 @@
 @media (hover:none){.crm-sh__b{width:24px;height:24px}
 }
 
+/* Deslizable (kit/Deslizable.tsx, Carlos, 13-dic-2026): el borde se desvanece mientras queda contenido de ese lado. */
+.ck-desliza{--dl:0px;--dr:0px;scroll-padding-inline:2rem;mask-image:linear-gradient(90deg,transparent,#000 var(--dl),#000 calc(100% - var(--dr)),transparent)}
+.ck-desliza.has-l{--dl:2rem}.ck-desliza.has-r{--dr:2rem}
+/* F6 (Carlos, 13-dic-2026): con el dedo las pestañas se deslizan; sin flechas que tapen el texto, solo el borde desvanecido. */
+@media (pointer:coarse){.crm-sh__b{display:none}.crm-sh{width:2rem}}

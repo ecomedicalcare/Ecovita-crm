@@ -33,6 +33,14 @@ se revisa con la lista del §10. Vale para las dos cuentas de Claude Code y para
 - **Selector de empresa:** cada empresa se ve con la **primera letra de su nombre** en un cuadro, nunca con su logo.
   El selector es parte de la plataforma.
 - **Textos que lee el paciente** (SMS, recordatorios): llevan el nombre de la clínica, no «Ecognia».
+- **Un solo nombre por lugar (Carlos, 10-dic-2026):** nunca «Clínica – Ecognia» ni «Clínica – CRM» juntos (antes salía
+  «ECOMEDICC – CRM»). Cada texto lleva el nombre de **su capa**:
+  - **Plataforma** (acceso, contraseñas, 2FA, usuarios, pestaña del navegador): «Ecognia». Para hablar de la cuenta se
+    dice «tu cuenta de Ecognia», no «usuario del CRM».
+  - **Empresa** (correos al paciente, impresos, portal, reserva): solo el nombre de la clínica como remitente y título;
+    Ecognia aparece, si acaso, en el pie pequeño «con tecnología de Ecognia».
+  - **Dentro de la app** no se nombra el producto: «Crear usuario», no «Crear usuario del CRM».
+  - El nombre de la clínica sale siempre de Mi empresa (nunca escrito en el código), porque será un SaaS multiempresa.
 
 ## 3. Logo
 
@@ -41,6 +49,10 @@ se revisa con la lista del §10. Vale para las dos cuentas de Claude Code y para
 | `logo-ecognia.svg` | Logo a color sobre fondos claros |
 | `logo-ecognia-blanco.svg` | Sobre fondos oscuros (letras blancas, punto menta) |
 | `logo-ecognia-sinpunto.svg`, `logo-ecognia-blanco-sinpunto.svg` | Menú y selector: el punto es una luz aparte que viaja (`PuntoLuz.tsx`) |
+
+**Logo en el menú (Carlos, 12-dic-2026):** el logo de Ecognia **no se quita del menú lateral**, porque Ecognia se venderá
+como CRM. Mide 112 × 40 (un 15 % menos que antes) para ganar espacio, y debajo sigue la fila de la empresa (inicial,
+nombre y RNC).
 | `letra-ecognia.svg`, `letra-ecognia-oscuro.svg` | La «E» sola: telón, menú colapsado, login |
 | `icono-ecognia.svg`, `icono-192/512.png`, `favicon*` | Ícono de la app, pestaña y app instalable |
 
@@ -94,6 +106,7 @@ es la de una clínica: en el SaaS, cada empresa podrá tener la suya.
   - Mac y iPhone: la letra de Apple.
   - Android: Roboto.
 - **Las cifras** llevan números tabulares.
+- **Título de página:** 24 px con su ícono de 36 px (`text-pagina`, `size-ico-pagina`; ui-6b, Carlos 12-dic-2026).
 - **No se descarga ninguna letra ni se pide nada a terceros.** El login dejó de cargar Plus Jakarta Sans de Google, y la
   CSP (`apps/api/next.config.ts`) ya no permite `fonts.googleapis.com` ni `fonts.gstatic.com`. No se agregan letras
   externas.

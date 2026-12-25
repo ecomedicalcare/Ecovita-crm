@@ -8,11 +8,17 @@ import { join, relative } from 'node:path';
 const RAIZ = new URL('../apps/api/src/app/api/', import.meta.url).pathname;
 const PUBLICAS = new Set([
   'auth/login', 'auth/2fa', 'auth/acceso', 'auth/registro', 'auth/recuperar', 'auth/restablecer', 'auth/verificar-correo',
-  'auth/refresh', 'auth/logout', 'auth/llave', 'auth/google', 'auth/google/callback', 'auth/microsoft', 'auth/microsoft/callback', 'publico/certificado', 'publico/evaluacion', 'publico/cita', 'publico/indicacion', 'publico/medico-legal', 'publico/reporte-salud', 'publico/pacs', 'publico/factura', 'publico/logo', 'publico/clinica',
+  'auth/refresh', 'auth/logout', 'auth/llave', 'auth/google', 'auth/google/callback', 'auth/microsoft', 'auth/microsoft/callback', 'publico/certificado', 'publico/evaluacion', 'publico/cita', 'publico/cita/horas', 'publico/cita/semana', 'publico/mi-cita', 'publico/mi-cita/horas', 'publico/volante', 'publico/honorario', 'publico/indicacion', 'publico/medico-legal', 'publico/reporte-salud', 'publico/pacs', 'publico/factura', 'publico/pase', 'publico/portal', 'publico/logo', 'publico/pagina/[...partes]', 'publico/og', 'publico/clinica',
   // empresas-7: el portal de la empresa tiene su propia sesión (cookie del portal, quienPortal); entrar y canjear son públicos
-  'portal/[accion]',
+  'portal-empresa/[accion]',
   // des-2: el pase de imágenes (cookie httpOnly de la sesión) se verifica dentro de la ruta, con el permiso de cada carpeta
   'archivos/img',
+  // pon-3a: relojes de ponche; el ADMS se reconoce por su serie e IP y la API por la llave del reloj
+  'reloj/iclock/[ruta]', 'reloj/marcas',
+  // pon-3b: eventos HTTP (Hikvision, Dahua…) con la llave del reloj en la cabecera o en la dirección
+  'reloj/eventos', 'reloj/eventos/[llave]',
+  // pacs-d1: el puente PACS de la clínica entra con su clave (vence y se revoca en Configuración › PACS)
+  'pacs/puente/[accion]',
   'cron/agenda', 'cron/padron', 'health', 'tv', 'dashboard/tv',
 ]);
 const GUARDAS = /\b(conAuth|rutaPerfil|rutaAdmin|soloSuperadmin)\s*[(<]/;

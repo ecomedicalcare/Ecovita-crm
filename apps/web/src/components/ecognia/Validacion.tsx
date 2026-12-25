@@ -1,8 +1,9 @@
-import type { ReactNode } from 'react';
+import { useState, type ReactNode } from 'react';
 import { Icono } from '@/kit/Icono';
 import { Spinner } from '@/components/ui/spinner';
 import { urlLogoPublico } from '@/lib/archivos';
 import { MARCA } from '@/marco/marca';
+import { PuntoLuz } from '@/marco/barra/PuntoLuz';
 import { useHojaAcceso } from '@/marco/hojaPublica';
 import { cn } from '@/lib/utils';
 
@@ -22,6 +23,8 @@ export * from './ValidacionPartes';
 export interface CentroPublico {
   nombre: string;
   logo?: string | null;
+  /** logo-3: el logo para fondos oscuros (en modo oscuro reemplaza al de arriba). */
+  logoOscuro?: string | null;
   slogan?: string | null;
   rnc?: string | null;
   telefono?: string | null;
@@ -30,10 +33,13 @@ export interface CentroPublico {
 }
 
 /** Vidrio de las tarjetas: deja ver la red de fondo sin perder contraste. */
-export const VIDRIO = 'rounded-3xl border border-border/80 bg-card/90 shadow-lg backdrop-blur-xl';
+export const VIDRIO = 'rounded-2xl border border-border/80 bg-card/90 shadow-lg backdrop-blur-xl';
 
-function Cabecera({ centro, sub }: { centro: CentroPublico | null; sub: string }) {
-  const logo = centro?.logo ? urlLogoPublico(centro.logo) : null;
+function Cabecera({ centro, sub, className }: { centro: CentroPublico | null; sub: string; className?: string }) {
+  // res-1: si el logo no carga (ruta vieja o archivo borrado), queda el nombre de la clínica en vez de una imagen rota
+  const [fallo, setFallo] = useState(false);
+  const logo = centro?.logo && !fallo ? urlLogoPublico(centro.logo) : null;
+  const oscuro = logo && centro?.logoOscuro ? urlLogoPublico(centro.logoOscuro) : null;
   const meta = [
     centro?.rnc && { i: 'id-card', t: `RNC ${centro.rnc}` },
     centro?.telefono && { i: 'phone', t: centro.telefono },
@@ -41,12 +47,33 @@ function Cabecera({ centro, sub }: { centro: CentroPublico | null; sub: string }
     centro?.direccion && { i: 'map-pin', t: centro.direccion },
   ].filter(Boolean) as { i: string; t: string }[];
   return (
-    <header className={cn(VIDRIO, 'grid justify-items-center gap-1 px-5 py-5 text-center animable:animate-entra')}>
+    <header
+      className={cn(
+        VIDRIO,
+        'grid justify-items-center gap-2 p-6 text-center max-sm:p-4 animable:animate-entra',
+        className,
+      )}
+    >
       {/* El logo es el de la clínica; si no subió uno, basta su nombre. Sin clínica todavía (cargando, error), Ecognia. */}
       {(logo || !centro?.nombre) && (
-        <span data-logo-acceso className="mb-1 inline-flex items-center">
+        <span data-logo-acceso className="inline-flex items-center">
           {logo ? (
-            <img src={logo} alt={centro?.nombre} className="h-12 max-w-56 object-contain" />
+            <>
+              <img
+                src={logo}
+                alt={centro?.nombre}
+                className={cn('h-12 max-w-56 object-contain', oscuro && 'dark:hidden')}
+                onError={() => setFallo(true)}
+              />
+              {oscuro && (
+                <img
+                  src={oscuro}
+                  alt={centro?.nombre}
+                  className="hidden h-12 max-w-56 object-contain dark:block"
+                  onError={() => setFallo(true)}
+                />
+              )}
+            </>
           ) : (
             <>
               <img src={MARCA.logo} alt={MARCA.nombre} className="h-7 w-auto dark:hidden" />
@@ -58,7 +85,7 @@ function Cabecera({ centro, sub }: { centro: CentroPublico | null; sub: string }
       {centro?.nombre && <p className="m-0 text-lg font-bold tracking-tight break-words">{centro.nombre}</p>}
       <p className="m-0 text-sm text-muted-foreground">{centro?.slogan || sub}</p>
       {meta.length > 0 && (
-        <ul className="m-0 mt-1.5 flex list-none flex-wrap justify-center gap-x-4 gap-y-1 p-0 text-xs text-muted-foreground">
+        <ul className="m-0 flex list-none flex-wrap justify-center gap-x-4 gap-y-2 p-0 text-xs text-muted-foreground">
           {meta.map((m) => (
             <li key={m.i} className="inline-flex min-w-0 items-center gap-1.5 break-words">
               <Icono n={m.i} className="size-3.5 flex-none" />
@@ -72,18 +99,21 @@ function Cabecera({ centro, sub }: { centro: CentroPublico | null; sub: string }
 }
 
 /** Pie: la clínica que verifica y la plataforma que lo hace posible. */
-function Pie({ centro, children }: { centro: CentroPublico | null; children?: ReactNode }) {
+function Pie({ centro, provista, children }: { centro: CentroPublico | null; provista: string; children?: ReactNode }) {
   return (
-    <footer className="grid justify-items-center gap-1 px-2 pb-2 text-center text-xs text-muted-foreground">
+    <footer className="grid justify-items-center gap-2 px-2 pb-2 text-center text-xs text-muted-foreground">
       {children}
       <p className="m-0">
-        Verificación provista por <b className="text-foreground">{centro?.nombre || 'el centro médico'}</b> · República
-        Dominicana
+        {provista} <b className="text-foreground">{centro?.nombre || 'el centro médico'}</b> · República Dominicana
       </p>
-      <p className="m-0 inline-flex items-center gap-1.5">
-        <img src={MARCA.letra} alt="" className="h-3.5 w-auto dark:hidden" />
-        <img src={MARCA.letraOscuro} alt="" className="hidden h-3.5 w-auto dark:block" />
-        Con tecnología de <b className="text-foreground">{MARCA.nombre}</b>
+      {/* res-4: la plataforma firma con su logo y el punto de luz que viaja de la E a la «i» (como en el menú). */}
+      <p className="m-0 inline-flex items-center gap-2">
+        <span className="sr-only">Con tecnología de</span>
+        <span className="relative inline-flex">
+          <img src={MARCA.logoSinPunto} alt={MARCA.nombre} className="h-5 w-auto dark:hidden" />
+          <img src={MARCA.logoBlancoSinPunto} alt={MARCA.nombre} className="hidden h-5 w-auto dark:block" />
+          <PuntoLuz abierto />
+        </span>
       </p>
     </footer>
   );
@@ -95,6 +125,11 @@ export function PaginaValidacion({
   centro,
   sub,
   pie,
+  provista = 'Verificación provista por',
+  amplia,
+  movilApp,
+  sinCabecera,
+  abajo,
   children,
 }: {
   /** Título de la pestaña. */
@@ -104,29 +139,42 @@ export function PaginaValidacion({
   sub: string;
   /** Líneas extra del pie (hora de la verificación, teléfono para consultas). */
   pie?: ReactNode;
+  /** Comienzo de la línea del pie antes del nombre de la clínica (la reserva pública dice «Reservas de»). */
+  provista?: string;
+  /** res-2: más ancha, para un contenido con resumen al lado (la reserva). */
+  amplia?: boolean;
+  /** res-3: en celular la página trae su propia barra de arriba (estilo app): la cabecera grande se oculta. */
+  movilApp?: boolean;
+  /** res-5 (V1): la página pone la clínica dentro de su propia tarjeta (una sola superficie). */
+  sinCabecera?: boolean;
+  /** res-3: lo que va después del pie (el espacio y la barra fija de abajo), para que nada tape el pie. */
+  abajo?: ReactNode;
   children: ReactNode;
 }) {
   useHojaAcceso(titulo);
   return (
-    <div className="grid min-h-dvh justify-items-center p-3 text-foreground sm:p-6">
-      <main className="relative z-10 flex w-full max-w-170 min-w-0 flex-col gap-4">
-        <Cabecera centro={centro} sub={sub} />
+    <div className="grid min-h-dvh justify-items-center p-4 text-foreground sm:p-6">
+      <main className={cn('relative z-10 flex w-full min-w-0 flex-col gap-4', amplia ? 'max-w-280' : 'max-w-170')}>
+        {!sinCabecera && <Cabecera centro={centro} sub={sub} className={cn(movilApp && 'max-md:hidden')} />}
         {children}
-        <Pie centro={centro}>{pie}</Pie>
+        <Pie centro={centro} provista={provista}>
+          {pie}
+        </Pie>
+        {abajo}
       </main>
     </div>
   );
 }
 
 /** Mientras llega la respuesta: misma tarjeta, sin saltos. */
-export function CargandoValidacion() {
+export function CargandoValidacion({ texto = 'Verificando…' }: { texto?: string }) {
   return (
     <section
       aria-busy="true"
       className={cn(VIDRIO, 'grid justify-items-center gap-3 px-6 py-10 text-muted-foreground')}
     >
       <Spinner className="size-7" />
-      <p className="m-0 text-sm">Verificando…</p>
+      <p className="m-0 text-sm">{texto}</p>
     </section>
   );
 }

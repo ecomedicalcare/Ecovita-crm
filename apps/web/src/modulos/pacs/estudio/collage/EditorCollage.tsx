@@ -10,7 +10,7 @@ import { useCollage } from './useCollage';
 import { Controles } from './Controles';
 import { Seleccion } from './Seleccion';
 import { Vista } from './Vista';
-import './collage.css';
+import { COLUMNA, ESTADO, NOTA, PANEL, REJILLA } from './clases';
 
 /**
  * Editor de collage (PacsCollage del CRM, rehecho): elegir y ordenar imágenes, estilo, hoja, espacios, marco, fondo,
@@ -48,13 +48,13 @@ export function EditorCollage({ e, pedido, onCerrar }: { e: EstudioPacs; pedido:
   return (
     <Modal abierto onCerrar={() => !ocupado && onCerrar(false)} titulo={c.archivoId ? 'Editar collage' : 'Collage de imágenes'} icono="layout-grid" tamano="xl"
       subtitulo="Elige las imágenes, el estilo y la hoja. La vista previa es la lámina final." pie={<>
-        {ocupado && <span className="pcc-estado" role="status">{ocupado}</span>}
+        {ocupado && <span className={ESTADO} role="status">{ocupado}</span>}
         <Boton variante="ghost" disabled={!!ocupado} onClick={() => onCerrar(false)}>Cerrar</Boton>
         <Boton variante="ghost" icono="printer" disabled={!!ocupado || !listas || !c.r.imagenes.length} onClick={() => void imprimir()}>Imprimir</Boton>
         <Boton variante="primary" icono="save" ocupado={!!ocupado} disabled={!listas || !c.r.imagenes.length} onClick={() => void guardar()}>{c.archivoId ? 'Actualizar collage' : 'Guardar collage'}</Boton></>}>
-      <div className="pcc">
-        <aside className="pcc__panel"><Seleccion c={c} /><Controles c={c} /></aside>
-        <div className="pcc__vista">{!listas && c.r.imagenes.length > 0 && <p className="ck-hint">Cargando las imágenes a su tamaño real…</p>}<Vista c={c} /></div>
+      <div className={REJILLA}>
+        <aside className={PANEL}><Seleccion c={c} /><Controles c={c} /></aside>
+        <div className={COLUMNA}>{!listas && c.r.imagenes.length > 0 && <p className={NOTA}>Cargando las imágenes a su tamaño real…</p>}<Vista c={c} /></div>
       </div>
     </Modal>
   );

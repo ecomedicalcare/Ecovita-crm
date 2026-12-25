@@ -16,10 +16,10 @@ import { FOCO } from './tonos';
 type Densidad = 'chip' | 'fila' | 'tarjeta' | 'bloque';
 
 const DENSIDAD: Record<Densidad, string> = {
-  chip: 'gap-1.5 rounded-lg border-l-3 px-2 py-0.5 text-xs',
-  fila: 'flex-wrap gap-x-3 gap-y-1 rounded-xl border border-l-4 px-3 py-2 text-sm',
+  chip: 'gap-1.5 rounded-md border-l-3 px-2 py-0.5 text-xs',
+  fila: 'flex-wrap gap-x-3 gap-y-1 rounded-lg border border-l-4 px-3 py-2 text-sm',
   tarjeta: 'flex-col items-stretch gap-1.5 rounded-2xl border border-l-4 p-3 text-sm shadow-xs',
-  bloque: 'flex-col items-stretch gap-px rounded-lg border-l-3 bg-k-suave px-1.5 py-1 text-xs shadow-cita',
+  bloque: 'flex-col items-stretch gap-px rounded-md border-l-3 bg-k-suave px-1.5 py-1 text-xs shadow-cita',
 };
 
 const LEVANTA: Record<Densidad, string> = {

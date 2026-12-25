@@ -1,16 +1,23 @@
 /*
  * Utilidades del Dashboard (modulos/inicio/clases*.ts; plan CSS propio, fase C, ronda C-dsh2).
- * --w: parte de la barra de una cuenta (0 a 1).
  */
 /* Tarjetas que se acomodan solas: tantas columnas como quepan, nunca más anchas que la pantalla. */
 @utility grid-cols-pulso {
   grid-template-columns: repeat(auto-fit, minmax(min(calc(50% - 0.375rem), 13.5rem), 1fr));
 }
-@utility grid-cols-explora {
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 20rem), 1fr));
-}
 @utility grid-cols-cifras-ecf {
   grid-template-columns: repeat(auto-fit, minmax(min(100%, 7rem), 1fr));
+}
+/*
+ * «Hoy» junto a la gráfica principal: no estira la fila (la fija la gráfica) y lo que no cabe se desplaza dentro de la
+ * tarjeta. Así «Citas por día» no queda con aire debajo (Carlos aprobó, 24-dic-2026). Solo con las dos columnas.
+ */
+@utility alto-fila {
+  @media (width >= 68.75rem) {
+    height: 0;
+    min-height: 100%;
+    overflow-y: auto;
+  }
 }
 /* Gráfica principal y «Hoy»; el mapa de calor y su lectura. Se apilan en pantallas angostas. */
 @utility grid-cols-principal {
@@ -57,9 +64,6 @@
   grid-template-columns: 1.2rem minmax(0, 1fr) auto auto;
 }
 /* Barra de la cuenta: el acento hasta su parte, el resto suave. */
-@utility barra-cuenta {
-  background: linear-gradient(90deg, var(--ck-acc) calc(var(--w) * 100%), var(--color-muted) 0);
-}
 /* En el celular la píldora del estado baja bajo el nombre (la fila de la cita queda en 2 columnas). */
 @utility pildora-cita {
   @media (width < 26.25rem) {

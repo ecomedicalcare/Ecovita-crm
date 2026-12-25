@@ -172,7 +172,7 @@ Permisos: `puede_ver/crear/editar/anular/eliminar_certificados`. Acento del mód
       hasta, día, paciente), selección con casilla indeterminada (ZIP, correo, WhatsApp, eliminar), anillo de vigencia, menús ⋮ de fila y cabecera.
 - [x] Modal Nuevo / Editar / Renovar con las 3 zonas, tipos, idioma (confirma si el cuerpo ya no es la plantilla), campos por tipo, signos,
       antropometría + IMC OMS, vigencia, empresa, co-firma, envío automático y bloqueo NO APTO con justificación.
-- [x] Detalle `/certificados/:id`, Traducir, Dashboard (Chart.js), Descarga masiva ZIP (elige estado), Plantillas `/certificados/plantillas`
+- [x] Detalle `/certificados/:id`, Traducir, Dashboard (Chart.js), Descarga masiva ZIP (elige estado), Plantillas (desde doc-2b en Plantillas › Certificados; `/certificados/plantillas` redirige)
       (guía, marcadores, B/I/U, traducir desde el español, restaurar, vista previa) y validación pública `/validar/certificado`.
 - [x] Enlaces desde Historia clínica (nuevo, PDF, abrir) y la ficha del paciente (nuevo, detalle, editar, PDF, copiar QR, ver todos) ya no abren el CRM.
 - Prueba local (datos ficticios): emitir viaje con signos e IMC → detalle → PDF → editar (actividad) → correo con PDF adjunto → traducir →
@@ -227,3 +227,20 @@ Permisos: `puede_ver/crear/editar/anular/eliminar_certificados`. Acento del mód
   instante. `pdf_firma`/`pdf_sello` en null = lo de Configuraciones («Usar lo de Configuraciones» lo restablece). Queda en el
   historial del certificado y en la bitácora; la página pública de validación también respeta la firma apagada.
 - Pestañas de idioma en Plantillas más pequeñas, con bandera y separadas de la guía y de las tarjetas.
+
+## con-4 · Licencia médica y constancia de asistencia (Carlos, 25-dic-2026)
+- [x] Dos tipos nuevos (migración 150) que nacen de una consulta del Consultorio: comparten número, firma, QR, validación,
+      anulación, correo y listado con los demás. No llevan vigencia ni cobro.
+- [x] Sus textos se editan en Plantillas, con los datos del reposo o de la hora de entrada y salida.
+
+## twm-docmed-emitir · La ventana con el kit (25-dic-2026)
+- [x] Mismas funciones y orden de antes, en secciones del kit: dos columnas donde cabe, idioma con bandera, opciones con
+      interruptores, país de destino con bandera y miniatura de la apostilla (decisiones de Carlos de nov-2026).
+- [x] Pregunta antes de cerrar con cambios y antes de reemplazar el texto escrito (al cambiar el tipo, el reposo o Restaurar).
+- [x] Marca en rojo lo que falta o no vale: paciente, médico, co-firmante, vigencia propia (1 a 3650) y signos fuera de rango
+      (la API los recortaba sin avisar).
+- [x] Viaje «No apto»: no se emite con la plantilla que dice «apto para viajar»; hay que escribir por qué.
+- [x] Laboral: no se emite con [FECHA_INICIO], [FECHA_FIN] o [DIAGNÓSTICO] sin llenar; al quitar el reposo, sus datos no se guardan.
+- [x] Plantillas: «condiciones» (decía «condicionos») e «imposibilitado / imposibilitada» según el paciente.
+- [x] «Agregar idioma» y los textos del PDF por idioma, también con el kit.
+- [ ] Para el cierre: exigir el médico y las mismas reglas en la API, y rellenar solos los datos del reposo (lo decide Carlos).

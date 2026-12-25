@@ -2,7 +2,6 @@ import { useEffect, useRef, useState } from 'react';
 import { CATEGORIAS_TAREA, type Tarea } from '@ecovita/shared';
 import { DIA3, aDias, deDias, deHhmm, diaSemana, hm, isoDe } from './base';
 import type { Manos } from './tipos';
-import './semana-3.css';
 
 /**
  * Mes y Año del calendario de Tareas (las vistas que pidió Carlos además de la Semana de Moxen), con la misma piel: el

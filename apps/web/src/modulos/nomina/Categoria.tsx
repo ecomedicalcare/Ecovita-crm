@@ -4,6 +4,7 @@ import { Boton, Icono, confirmar, money, nf, toast } from '@/kit';
 import { confirmarCategoria } from './api';
 import { APOYO, BLOQUE, TITULO } from './clases';
 import { dia } from './textos';
+import { Insignia } from '@/components/ecognia/Insignias';
 
 /**
  * Tamaño de la empresa que se ajusta solo (plan-nomina §2b; Carlos, 9-dic-2026): la categoría vigente, la que sugieren
@@ -16,7 +17,7 @@ export function Categoria({ c }: { c: SugerenciaCategoria | undefined }) {
   const nombre = (k: SugerenciaCategoria['vigente']) => (k ? NOMBRE_CATEGORIA[k] : 'Sin confirmar');
   const confirmarla = async () => {
     if (!c.sugerida) return;
-    const ok = await confirmar({ title: `¿Confirmar ${NOMBRE_CATEGORIA[c.sugerida].toLowerCase()}?`, icon: 'question', confirmButtonText: 'Confirmar',
+    const ok = await confirmar({ title: `¿Confirmar ${NOMBRE_CATEGORIA[c.sugerida].toLowerCase()}?`, icon: 'question', confirmButtonText: 'Confirmar tamaño',
       text: 'Desde hoy la nómina vigila el salario mínimo de esa categoría. Queda en el historial con tu nombre.' });
     if (!ok.isConfirmed) return;
     setOcupado(true);
@@ -30,8 +31,8 @@ export function Categoria({ c }: { c: SugerenciaCategoria | undefined }) {
         ventas del {dia(c.desde)} al {dia(c.hasta)}, corresponde: <b>{nombre(c.sugerida)}</b>.
       </p>
       {c.cambia ? (
-        <div className="flex flex-wrap items-center gap-3">
-          <span className="ck-tag ck-tag--warn"><Icono n="circle-alert" /> La categoría cambió</span>
+        <div className="flex flex-wrap items-center gap-2">
+          <Insignia tono="aviso"><Icono n="circle-alert" /> La categoría cambió</Insignia>
           {c.puedeConfirmar ? <Boton variante="primary" tamano="sm" icono="badge-check" ocupado={ocupado} onClick={() => void confirmarla()}>Confirmar {nombre(c.sugerida).toLowerCase()}</Boton>
             : <span className={APOYO}>La confirma quien aprueba la nómina.</span>}
         </div>

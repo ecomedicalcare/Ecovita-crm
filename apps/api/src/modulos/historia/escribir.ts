@@ -198,7 +198,7 @@ export async function tratamientoGuardar(q: Quien, i: In, p: Peticion) {
       throw err('Tratamiento no encontrado.', 404, 'no_encontrado');
   } else {
     id = Number((await uno<{ id: number }>(`INSERT INTO clinico.hc_tratamientos (historia_clinica_id, ${cols.join(', ')}, prescrito_por, activo)
-        VALUES (:hid, ${cols.map((k) => `:${k}`).join(', ')}, :pp, true) RETURNING id`, { ...v, hid: hc.id, pp: q.med?.id ?? null }))!.id);
+        VALUES (:hid, ${cols.map((k) => `:${k}`).join(', ')}, :pp, true) RETURNING id`, { ...v, hid: hc.id, pp: q.uid }))!.id);
     await quitarNoAplica(hc, 'tratamientos');
   }
   await tocar(Number(hc.id), q.uid);
@@ -212,13 +212,13 @@ export async function tratamientoEstado(q: Quien, i: In, p: Peticion) {
   if (!t) throw err('Tratamiento no encontrado.', 404, 'no_encontrado');
   const activo = bool(i.activo);
   await ej(`UPDATE clinico.hc_tratamientos SET activo = :a, fecha_fin = CASE WHEN :a THEN NULL ELSE current_date END,
-              finalizado_en = CASE WHEN :a THEN NULL ELSE now() END, motivo_fin = :m WHERE id = :id`, { a: activo, m: activo ? null : txt(i.motivo, 150), id: t.id });
+              finalizado_en = CASE WHEN :a THEN NULL ELSE now() END, motivo_fin = :m, reemplazado_en_consulta = NULL WHERE id = :id`, { a: activo, m: activo ? null : txt(i.motivo, 150), id: t.id });
   await tocar(Number(t.historia_clinica_id), q.uid);
   await log(q, 'tratamiento_estado', `${activo ? 'Reactivado' : 'Finalizado'} «${t.medicamento}»`, p, Number(t.historia_clinica_id));
   return { ok: true as const, msg: activo ? 'Tratamiento reactivado.' : 'Tratamiento finalizado.' };
 }
 
-export async function marcarNoAplica(q: Quien, i: In) {
+export async function marcarNoAplica(q: Quien, i: In, p: Peticion) {
   editar(q);
   const hc = await hcOError(i.hc_id);
   const sec = String(i.seccion ?? '');
@@ -226,5 +226,6 @@ export async function marcarNoAplica(q: Quien, i: In) {
   let na = noAplica(hc.secciones_no_aplica);
   na = bool(i.valor) ? [...new Set([...na, sec])] : na.filter((x) => x !== sec);
   await ej('UPDATE clinico.historias_clinicas SET secciones_no_aplica = :na::jsonb WHERE id = :id', { na: na.length ? JSON.stringify(na) : null, id: hc.id });
+  await log(q, 'no_aplica', `${bool(i.valor) ? 'Marcado' : 'Desmarcado'} «no aplica» en ${sec} · ${hc.numero_expediente}`, p, Number(hc.id));
   return { ok: true as const, no_aplica: na };
 }

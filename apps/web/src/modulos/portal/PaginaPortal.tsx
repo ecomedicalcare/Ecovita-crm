@@ -1,57 +1,49 @@
 import { useEffect, useState } from 'react';
-import { useNavigate, useSearchParams } from 'react-router-dom';
-import { Boton, Icono, PestanasGoo, Vacio } from '@/kit';
-import { useConsulta } from '@/lib/consulta';
-import { cn } from '@/lib/utils';
-import { claveYo, salir, yo } from './api';
-import { DocumentosPortal } from './Documentos';
-import { EmpleadosPortal } from './Empleados';
-import { HojaPortal, VIDRIO_PORTAL } from './Hoja';
-import { NominaPortal } from './Nomina';
-
-const PESTANAS = [
-  { valor: 'empleados', etiqueta: 'Empleados', icono: 'hard-hat' },
-  { valor: 'documentos', etiqueta: 'Cotizaciones y facturas', icono: 'receipt-text' },
-  { valor: 'nomina', etiqueta: 'Nómina', icono: 'file-spreadsheet' },
-];
+import { useParams } from 'react-router-dom';
+import type { SesionPortal } from '@ecovita/shared';
+import { Aviso } from '@/components/ecognia/Bloques';
+import { CargandoValidacion, PaginaValidacion, type CentroPublico } from '@/components/ecognia/Validacion';
+import { api, ErrorApi } from '@/lib/api';
+import { guardarSesion, leer, sesionGuardada } from './api';
+import { DocsPortal } from './DocsPortal';
+import { FormEntrada } from './FormEntrada';
 
 /**
- * Portal de la empresa (empresas-7, plan-empresas §10): RR. HH. ve su nómina con el estado de cada empleado y sus
- * certificados, las cotizaciones (y las acepta), las facturas y el saldo, y envía la nómina actualizada. Sin la sesión
- * del CRM: si la del portal terminó, vuelve a «Entrar».
+ * Portal del paciente (qr-2b, V3–V4, Carlos, 18-dic-2026): /portal/V-…#k=CLAVE desde el QR del ticket, o /portal para
+ * escribir los datos a mano. La clave llega en el fragmento (no viaja al servidor) y se borra de la barra al abrir.
  */
 export default function PaginaPortal() {
-  const nav = useNavigate(), [sp] = useSearchParams();
-  const { datos: q, error } = useConsulta(claveYo, yo);
-  const [tab, setTab] = useState(sp.get('tab') ?? 'empleados');
-  const vencida = q === null;
-  useEffect(() => { if (vencida) nav('/portal/entrar', { replace: true }); }, [vencida, nav]);
-  const fuera = async () => { await salir().catch(() => undefined); nav('/portal/entrar', { replace: true }); };
-  const activa = PESTANAS.some((p) => p.valor === tab) ? tab : 'empleados';
+  const { numero = '' } = useParams();
+  const [clave] = useState(() => new URLSearchParams(window.location.hash.slice(1)).get('k') ?? '');
+  const [s, setS] = useState<SesionPortal | null>(null), [centro, setCentro] = useState<CentroPublico | null>(null);
+  const [cargando, setCargando] = useState(() => !!sesionGuardada()), [ocupado, setOcupado] = useState(false), [aviso, setAviso] = useState('');
+
+  useEffect(() => {
+    if (window.location.hash.includes('k=')) window.history.replaceState(window.history.state, '', window.location.pathname);
+    api<CentroPublico>('/api/publico/certificado?centro=1').then(setCentro).catch(() => undefined);
+  }, []);
+
+  const abrir = (x: SesionPortal) => { guardarSesion(x.sesion); setS(x); setAviso(''); };
+  const refrescar = async (sesion: string) => {
+    setOcupado(true);
+    try { abrir(await leer(sesion)); } catch (e) {
+      guardarSesion('');
+      setS(null);
+      setAviso(e instanceof ErrorApi ? e.message : 'No se pudo cargar el portal. Inténtelo de nuevo.');
+    } finally { setOcupado(false); setCargando(false); }
+  };
+  // Al volver de un documento (o recargar), la sesión guardada trae los documentos sin pedir la clave otra vez
+  useEffect(() => { const g = sesionGuardada(); if (g) void refrescar(g); }, []);
+
   return (
-    <HojaPortal titulo={q ? `Portal · ${q.empresa.nombre}` : 'Portal de empresas'} ancha>
-      {error ? <Vacio error icono="circle-x" titulo="No se pudo abrir el portal" detalle={String(error)} />
-        : !q ? <div className="eco-esqueleto" aria-busy="true"><i /><i /><i /></div>
-        : <>
-          <header className={cn(VIDRIO_PORTAL, 'flex flex-wrap items-center gap-3 px-4 py-3 sm:px-5')}>
-            <span className="grid size-11 flex-none place-items-center rounded-2xl bg-marca/12 text-marca"><Icono n="building-2" /></span>
-            <div className="grid min-w-0 flex-1 basis-48 gap-0.5">
-              <h1 className="m-0 text-lg leading-tight font-bold tracking-tight wrap-anywhere">{q.empresa.nombre}</h1>
-              <p className="m-0 text-xs text-muted-foreground wrap-anywhere">Portal de empresas de {q.clinica.nombre} · {q.usuario.nombre}</p>
-            </div>
-            <Boton icono="log-out" onClick={() => void fuera()}>Salir</Boton>
-          </header>
-          <PestanasGoo pestanas={PESTANAS} activa={activa} onCambiar={setTab} url="tab" etiqueta="Secciones del portal"
-            paneles={{
-              empleados: <section role="tabpanel" aria-label="Empleados"><EmpleadosPortal /></section>,
-              documentos: <section role="tabpanel" aria-label="Cotizaciones y facturas"><DocumentosPortal /></section>,
-              nomina: <section role="tabpanel" aria-label="Nómina"><NominaPortal empresa={q.empresa.nombre} /></section>,
-            }} />
-          <p className="m-0 text-center text-xs text-muted-foreground">
-            Por privacidad, el portal muestra solo la aptitud y las restricciones de cada empleado, nunca su información clínica.
-            {(q.clinica.telefono || q.clinica.correo) && ` Dudas: ${[q.clinica.telefono, q.clinica.correo].filter(Boolean).join(' · ')}.`}
-          </p>
-        </>}
-    </HojaPortal>
+    <PaginaValidacion titulo="Portal del paciente" centro={centro} sub="Portal del paciente" provista="Portal del paciente de">
+      {aviso && <Aviso tono="aviso" icono="clock">{aviso}</Aviso>}
+      {cargando ? <CargandoValidacion texto="Abriendo sus documentos…" /> : s ? (
+        <DocsPortal s={s} ocupado={ocupado} onActualizar={() => void refrescar(s.sesion)}
+          onSalir={() => { guardarSesion(''); setS(null); setAviso(''); }} />
+      ) : (
+        <FormEntrada numero={decodeURIComponent(numero)} clave={clave} onEntrar={abrir} />
+      )}
+    </PaginaValidacion>
   );
 }

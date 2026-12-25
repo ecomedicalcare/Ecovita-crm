@@ -1,6 +1,11 @@
 import { useEffect, useState } from 'react';
-import { Link, useNavigate, useSearchParams } from 'react-router-dom';
-import { Boton, Icono, toast } from '@/kit';
+import { useNavigate, useSearchParams } from 'react-router-dom';
+import { MODALIDAD_PACS } from '@ecovita/shared';
+import { Boton, BotonEnlace, Vacio, toast } from '@/kit';
+import { Skeleton } from '@/components/ui/skeleton';
+import { BarraAcciones } from '../comun/BarraAcciones';
+import { CabeceraEstudio, Migas } from '../comun/Bloques';
+import { sigla } from '../comun/piezas';
 import { useConsulta } from '@/lib/consulta';
 import * as api from '../api';
 import { FORM0, OTRO, aEnvio, type FormNuevo, type Poner } from './estado';
@@ -8,8 +13,6 @@ import { PasoPaciente } from './Paciente';
 import { PasoEstudio } from './Estudio';
 import { PasoPrioridad } from './Prioridad';
 import { Resumen } from './Resumen';
-import '../pacs.css';
-import './nuevo.css';
 
 /**
  * Nuevo estudio de imagen: 1 paciente (preseleccionado desde otra pantalla),
@@ -26,7 +29,7 @@ export default function PaginaNuevo() {
   const crear = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!f.paciente) { toast('warn', 'Selecciona el paciente.'); document.getElementById('pxBuscaPac')?.focus(); return; }
-    if (!f.tipo || (f.tipo === OTRO && !f.manual.trim())) { toast('warn', 'Indica el tipo de estudio.'); document.getElementById('pxTipo')?.focus(); return; }
+    if (!f.tipo || (f.tipo === OTRO && !f.manual.trim())) { toast('warn', 'Indica el tipo de estudio.'); document.querySelector<HTMLElement>('#pxTipo button')?.focus(); return; }
     setOcupado(true);
     try {
       const r = await api.enviar<{ id: number; numero: string; msg: string }>('crear', aEnvio(f) as unknown as Record<string, unknown>);
@@ -35,28 +38,25 @@ export default function PaginaNuevo() {
     } catch (x) { toast('error', (x as Error).message); setOcupado(false); }
   };
 
-  if (!op) return <div className="ck-page"><div className="eco-esqueleto" aria-busy="true"><i /><i /><i /></div></div>;
-  if (!op.perm.crear) return <div className="ck-page"><div className="ck-empty"><div className="ck-empty__ico"><Icono n="lock" /></div><div className="ck-empty__t">No tienes permiso para crear estudios.</div></div></div>;
+  if (!op) return <div className="ck-page ck-apilado" aria-busy="true"><Skeleton className="h-8 w-48" /><Skeleton className="h-32" /><Skeleton className="h-96" /></div>;
+  if (!op.perm.crear) return <div className="ck-page"><Vacio icono="lock" titulo="No tienes permiso para crear estudios." /></div>;
+  const m = MODALIDAD_PACS[f.modalidad];
   return (
-    <div className="ck-page px-page px-newpage">
-      <header className="ck-header">
-        <div><nav className="px-crumb" aria-label="Ruta"><Link to={api.rutas.lista}><Icono n="monitor" /> PACS</Link><Icono n="chevron-right" /><span>Nuevo estudio</span></nav>
-          <h1 className="ck-title"><span className="ck-title__ico"><Icono n="file-plus-2" /></span> Nuevo estudio de imagen</h1></div>
-      </header>
-      <form className="px-new" onSubmit={crear} noValidate autoComplete="off">
-        <div className="px-new__main ck-apilado">
+    <div className="ck-page ck-apilado">
+      <Migas tramos={[{ t: 'PACS', a: api.rutas.lista, icono: 'monitor' }, { t: 'Nuevo estudio' }]} />
+      <CabeceraEstudio icono={m.ico} sigla={sigla(f.modalidad)} numero={`${f.modalidad}-${new Date().getFullYear()}-······`} titulo="Nuevo estudio de imagen"
+        datos={<span>Completa el paciente, el estudio y la prioridad. Los campos con <b className="text-destructive-texto">*</b> son obligatorios.</span>} />
+      <form className="grid items-start gap-6 lg:grid-cols-3" onSubmit={crear} noValidate autoComplete="off">
+        <Resumen f={f} />
+        <div className="grid min-w-0 gap-6 lg:order-first lg:col-span-2">
           <PasoPaciente p={f.paciente} poner={(p) => poner({ paciente: p })} />
           <PasoEstudio f={f} poner={poner} op={op} />
           <PasoPrioridad f={f} poner={poner} />
         </div>
-        <Resumen f={f} />
-        <div className="px-bar ck-barra-fija">
-          <div className="px-bar__info"><Icono n="info" /> Campos con <span className="req">*</span> obligatorios</div>
-          <div className="px-bar__acts">
-            <Link className="ck-btn ck-btn--ghost" to={api.rutas.lista}>Cancelar</Link>
-            <Boton variante="primary" icono="save" type="submit" ocupado={ocupado}>Crear estudio</Boton>
-          </div>
-        </div>
+        <BarraAcciones etiqueta="Acciones del nuevo estudio" celular={[{ ico: 'x', txt: 'Cancelar', href: api.rutas.lista }]}>
+          <BotonEnlace variante="ghost" href={api.rutas.lista}>Cancelar</BotonEnlace>
+          <Boton variante="primary" icono="save" type="submit" ocupado={ocupado}>Crear estudio</Boton>
+        </BarraAcciones>
       </form>
     </div>
   );

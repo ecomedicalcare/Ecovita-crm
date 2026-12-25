@@ -1,51 +1,45 @@
 import { useState } from 'react';
 import type { MedicoCert, PacienteCert } from '@ecovita/shared';
-import { Autocompletar, Icono } from '@/kit';
+import { CampoBuscar, Rotulo } from '@/kit';
 import { buscarMedicos, buscarPacientes, paciente as traerPaciente } from '../api';
 import { cedulaRD, dr } from '../util';
+import { ELEGIDO } from './piezas';
 
-/** Fuera del componente: si cambiara en cada render, la búsqueda se repetiría y la lista se volvería a abrir tras elegir. */
-const SIN = () => <div className="sw3-ac-vacio">Sin resultados</div>;
+/** Médico emisor y paciente. En edición el paciente no cambia; desde una consulta, ninguno de los dos. */
+const SIN = () => 'Sin resultados';
+const sexo = (s?: string | null) => ((s || 'M') === 'M' ? 'Masculino' : 'Femenino');
+const APOYO = 'text-xs text-muted-foreground';
+const datos = (...x: (string | false | null | undefined)[]) => x.filter(Boolean).join(' · ');
 
-/** Médico emisor y paciente (_initMedAutocomplete / _initPacAutocomplete / _renderPaciente). En edición el paciente no cambia. */
-export function Medico({ med, poner }: { med: MedicoCert | null; poner: (m: MedicoCert) => void }) {
+export function Medico({ med, fijo, error, poner }: { med: MedicoCert | null; fijo?: boolean; error?: string; poner: (m: MedicoCert) => void }) {
   const [t, setT] = useState(med ? `${med.nombre} ${med.apellido}` : '');
   return (
-    <div className="sw3-campo">
-      <span className="sw3-sublbl"><Icono n="stethoscope" /> Médico emisor</span>
-      <div className="sw3-buscar"><Icono n="search" />
-        <Autocompletar<MedicoCert> texto={t} onTexto={setT} buscar={buscarMedicos} placeholder="Buscar médico por nombre o exequátur..." aria-label="Médico emisor"
-          vacio={SIN}
-          pintar={(m) => <div className="sw3-ac"><b>{`${dr(m.sexo)} ${m.nombre} ${m.apellido}`}</b>
-            <small>{m.especialidad}{m.exequatur ? ` · Exq: ${m.exequatur}` : ''}{m.cmd ? ` · CMD: ${m.cmd}` : ''}</small></div>}
+    <div className="grid min-w-0 gap-2">
+      {fijo ? <Rotulo>Médico emisor</Rotulo> : (
+        <CampoBuscar<MedicoCert> etiqueta="Médico emisor" obligatorio error={error} texto={t} onTexto={setT} buscar={buscarMedicos} placeholder="Nombre o exequátur…" vacio={SIN}
+          pintar={(m) => <span className="grid min-w-0"><b className="break-words">{`${dr(m.sexo)} ${m.nombre} ${m.apellido}`}</b>
+            <small>{datos(m.especialidad, m.exequatur && `Exq: ${m.exequatur}`, m.cmd && `CMD: ${m.cmd}`)}</small></span>}
           elegir={(m) => { setT(`${m.nombre} ${m.apellido}`); poner(m); }} />
-      </div>
-      {med && <div className="sw3-medinfo"><strong>{`${dr(med.sexo)} ${med.nombre} ${med.apellido}`}</strong>{med.especialidad && <span>{med.especialidad}</span>}</div>}
+      )}
+      {med && <div className={ELEGIDO}><b className="font-semibold break-words">{`${dr(med.sexo)} ${med.nombre} ${med.apellido}`}</b>{med.especialidad && <span className={APOYO}>{med.especialidad}</span>}</div>}
     </div>
   );
 }
 
-export function Paciente({ pac, editable, poner }: { pac: PacienteCert | null; editable: boolean; poner: (p: PacienteCert) => void }) {
+export function Paciente({ pac, editable, error, poner }: { pac: PacienteCert | null; editable: boolean; error?: string; poner: (p: PacienteCert) => void }) {
   const [t, setT] = useState('');
   const elegir = async (id: number) => { const p = await traerPaciente(id).catch(() => null); if (p) { poner(p); setT(`${p.nombre}${p.apellido ? ` ${p.apellido}` : ''}`); } };
-  const doc = pac?.cedula ? `Cédula: ${cedulaRD(pac.cedula)}` : pac?.pasaporte ? `Pasaporte: ${pac.pasaporte}` : 'Doc.: —';
+  const doc = pac?.cedula ? `Cédula: ${cedulaRD(pac.cedula)}` : pac?.pasaporte ? `Pasaporte: ${pac.pasaporte}` : 'Sin documento';
   return (
-    <div className="sw3-campo">
-      {editable && <>
-        <span className="sw3-sublbl"><Icono n="user-round" /> Paciente</span>
-        <div className="sw3-buscar"><Icono n="search" />
-          <Autocompletar<PacienteCert> texto={t} onTexto={setT} buscar={buscarPacientes} espera={300} placeholder="Escribir nombre o cédula..." aria-label="Paciente"
-            vacio={SIN}
-            pintar={(p) => <div className="sw3-ac sw3-ac--fila"><b>{`${p.nombre} ${p.apellido}`}</b>
-              <small>{p.cedula || p.pasaporte || '—'} · {p.edad ?? '—'} años · {p.sexo === 'M' ? '♂' : '♀'}</small></div>}
-            elegir={(p) => void elegir(p.id)} />
-        </div>
-      </>}
-      {!editable && <span className="sw3-sublbl"><Icono n="user-round" /> Paciente</span>}
-      {pac && <div className="sw3-pacinfo">
-        <strong>{`${pac.nombre}${pac.apellido ? ` ${pac.apellido}` : ''}`}</strong>
-        <span>{doc}</span><span>{pac.edad ?? '—'} años · {(pac.sexo || 'M') === 'M' ? '♂ Masculino' : '♀ Femenino'}</span>
-      </div>}
+    <div className="grid min-w-0 gap-2">
+      {!editable ? <Rotulo>Paciente</Rotulo> : (
+        <CampoBuscar<PacienteCert> etiqueta="Paciente" obligatorio error={error} texto={t} onTexto={setT} buscar={buscarPacientes} espera={300} placeholder="Nombre o cédula…" vacio={SIN}
+          pintar={(p) => <span className="grid min-w-0"><b className="break-words">{`${p.nombre} ${p.apellido}`}</b>
+            <small>{datos(p.cedula || p.pasaporte || 'Sin documento', p.edad != null && `${p.edad} años`, sexo(p.sexo))}</small></span>}
+          elegir={(p) => void elegir(p.id)} />
+      )}
+      {pac && <div className={ELEGIDO}><b className="font-semibold break-words">{`${pac.nombre}${pac.apellido ? ` ${pac.apellido}` : ''}`}</b>
+        <span className={APOYO}>{datos(doc, pac.edad != null && `${pac.edad} años`, sexo(pac.sexo))}</span></div>}
     </div>
   );
 }

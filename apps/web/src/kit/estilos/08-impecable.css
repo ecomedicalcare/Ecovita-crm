@@ -2,15 +2,18 @@
 
 /* 1 · Etiquetas de color: en claro el texto se oscurece mezclando su color con el del texto (≥ 4.5:1); fondo y punto no cambian.
    Ojo: el kit va en @layer crm y las hojas de módulo le ganan; las etiquetas con color propio (.vd-cat, .cx-tipo) lo hacen en su regla. */
-:root:not([data-theme="dark"]) .ck-tag,
+:root:not([data-theme="dark"]) .ck-tag:not([class*="ck-tag--"])[style*="--k"],
 :root:not([data-theme="dark"]) .cx-tipo { color: color-mix(in srgb, var(--k) 68%, var(--ck-text)); }
 
-/* 2 · Toque en pantallas táctiles: botones y campos llegan a 44 px y los interruptores a 24 (M2, 7-dic-2026; escritorio no cambia) */
+/* 2 · Toque en pantallas táctiles: botones y campos llegan a 48 px (M2, 7-dic-2026; 48 px por Carlos, 11-dic-2026; escritorio no cambia).
+   El interruptor mide 24 de alto y su área de toque invisible llega a 48 × 48 sin agrandar el dibujo ni la fila (E4, Carlos, 13-dic-2026). */
 @media (pointer: coarse) {
-  .ck-chip, .ck-seg__btn, .ck-btn, .ck-input, .ck-select, .ck-page select { min-height: 44px; } .ck-switch { min-height: 24px; }
-  .ck-iconbtn { min-width: 44px; min-height: 44px; }
+  .ck-chip, .ck-seg__btn, .ck-btn, .ck-input, .ck-select, .ck-page select, [data-slot=button], [data-slot=input-group], [data-slot=input], [data-slot=select-trigger] { min-height: 48px; } .ck-switch { min-height: 24px; } .ck-switch::before { content: ''; position: absolute; inset: -12px -6px; }
+  .ck-iconbtn, [data-slot=button][data-size^=icon] { min-width: 48px; min-height: 48px; } .ck-fila:not(.is-cab) { min-height: 48px; } .ck-filas { --filas-chk: 3rem; } .ck-fila__chk { min-width: 48px; min-height: 48px; }
   .crm-sh__b { width: 36px; height: 36px; position: relative; }
-  .crm-sh__b::after { content: ''; position: absolute; inset: -4px; } /* área de toque de 44 px sin agrandar el dibujo */
+  .crm-sh__b::after { content: ''; position: absolute; inset: -6px; } /* área de toque de 48 px sin agrandar el dibujo */
+  /* El nombre que se toca en una fila (ck-link) llega a 48 px de toque sin cambiar la fila (RES-005, Carlos 15-dic-2026) */
+  .ck-fila .ck-link { position: relative; } .ck-fila .ck-link::after { content: ''; position: absolute; inset: auto 0; top: 50%; height: max(100%, 48px); translate: 0 -50%; } /* 48 px con cualquier densidad */
 }
 
 /* 6 · Superficies del navegador con el acento del módulo (siguen a Personalizar) */

@@ -1,0 +1,32 @@
+# pacs-d2 · el puente PACS en el mini PC de la clínica (docs/plan-pacs-equipos.md §3).
+# Orthanc recibe el DICOM de cualquier equipo de la red local (puerto 4242) y guarda el ORIGINAL (D1) en el volumen
+# «orthanc-datos». El servicio «puente» copia la lista de trabajo de Ecognia y le manda las imágenes en PNG.
+# Solo salen conexiones hacia Ecognia: no se abre ningún puerto a internet. Uso: ver LEEME.md.
+services:
+  orthanc:
+    image: orthancteam/orthanc:26.11.1
+    restart: unless-stopped
+    ports:
+      - "${PUERTO_DICOM:-4242}:4242"  # DICOM: los equipos mandan aquí y piden la lista de trabajo (4243 si otro PACS ya usa 4242)
+      - "127.0.0.1:8042:8042"  # web de Orthanc, solo desde el mismo mini PC
+    environment:
+      WORKLISTS_PLUGIN_ENABLED: "true"
+      ORTHANC__REGISTERED_USERS: '{"${ORTHANC_USUARIO}": "${ORTHANC_CLAVE}"}'
+    volumes:
+      - ./orthanc.json:/etc/orthanc/orthanc.json:ro
+      - orthanc-datos:/var/lib/orthanc/db
+
+  puente:
+    build: .                 # Dockerfile: Node 22 con ffmpeg (clips a MP4)
+    restart: unless-stopped
+    depends_on: [orthanc]
+    env_file: .env
+    environment:
+      ORTHANC_URL: http://orthanc:8042
+      CARPETA_ESTADO: /estado
+    volumes:
+      - puente-estado:/estado
+
+volumes:
+  orthanc-datos:
+  puente-estado:

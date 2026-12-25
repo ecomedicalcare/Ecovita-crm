@@ -1,4 +1,5 @@
-import type { PdfDoc, ReciboDoc } from './docmed.js';
+import type { PdfDoc } from './docmed.js';
+import type { TicketAcceso } from './visitas.js';
 
 /**
  * Plantillas (Documentos médicos › Plantillas): reemplaza Configuraciones › Indicación médica del CRM
@@ -15,7 +16,7 @@ export const AJUSTES_IM = {
   im_envio_email_on: 'b', im_envio_wa_on: 'b', im_envio_sms_on: 'b', im_envio_email_pdf: 'b', im_envio_receta_doble: 'b', im_envio_tutor: 'b',
   im_envio_email_asunto: 't', im_envio_email_cuerpo: 't', im_envio_wa_texto: 't', im_envio_sms_texto: 't',
   im_recibo_papel: 't', im_recibo_qr: 't', im_recibo_titulo: 't', im_recibo_cedula: 'b', im_recibo_edad: 'b', im_recibo_medico: 'b', im_recibo_docs: 'b',
-  im_recibo_sello: 'b', im_recibo_mensaje: 't', im_recibo_pie: 't',
+  im_recibo_sello: 'b', im_recibo_mensaje: 't', im_recibo_pie: 't', im_recibo_al_cobrar: 'b',
 } as const;
 export type ClaveAjusteIm = keyof typeof AJUSTES_IM;
 export type AjustesIm = { [K in ClaveAjusteIm]: (typeof AJUSTES_IM)[K] extends 'b' ? boolean : (typeof AJUSTES_IM)[K] extends 'n' ? number : string };
@@ -50,7 +51,9 @@ export interface DatosPlantillasIm {
   ajustes: AjustesIm; porDefecto: Partial<AjustesIm>; plantillas: PlantillaIm[]; uso: Record<string, number>;
   pulso: { mes: number; recetas: number; vigentes: number }; anio: string; clinica: string; telefono: string; listos: CanalListo;
   /** Documento y recibo de ejemplo con los datos del centro: la vista previa los pinta con el MISMO diseño del PDF. */
-  muestra: PdfDoc; recibo: ReciboDoc;
+  muestra: PdfDoc; recibo: TicketAcceso;
+  /** doc-3: la receta de ejemplo para el editor de la hoja y si los documentos nuevos salen con el diseño nuevo. */
+  muestraReceta: PdfDoc; disenoNuevo: boolean;
 }
 export interface ResumenPlantillas {
   indicaciones: { tipos: number; propias: number; apagadas: number } | null;

@@ -37,7 +37,7 @@ export function ModalTarifa({ empresa, tarifa, tipos, abierto, onCerrar }: {
     <Modal abierto={abierto} onCerrar={onCerrar} icono="tags" titulo={tarifa ? 'Cambiar precio' : 'Agregar precio'} subtitulo="Precio pactado con la empresa para un servicio del catálogo."
       pie={<><Boton onClick={onCerrar}>Cancelar</Boton><Boton variante="primary" icono="save" ocupado={ocupado} onClick={() => void guardar()}>Guardar</Boton></>}>
       <form className="ck-apilado" noValidate onSubmit={(x) => { x.preventDefault(); void guardar(); }}>
-        {f.item_id ? <div className="flex min-w-0 flex-wrap items-center justify-between gap-2 rounded-xl border border-solid border-border px-3 py-2.5">
+        {f.item_id ? <div className="flex min-w-0 flex-wrap items-center justify-between gap-2 rounded-lg border border-solid border-border px-3 py-2.5">
             <span className="min-w-0"><b className="block truncate">{f.servicio}</b><small className="text-muted-foreground">Catálogo: {money(f.precio_catalogo)}</small></span>
             {!tarifa && <Boton variante="ghost" tamano="sm" icono="repeat" onClick={() => setF({ ...f, item_id: 0, servicio: '' })}>Cambiar</Boton>}
           </div>
@@ -45,7 +45,7 @@ export function ModalTarifa({ empresa, tarifa, tipos, abierto, onCerrar }: {
             <label className="ck-field m-0"><span className="ck-label">Servicio del catálogo</span>
               <input type="search" className="ck-input w-full" placeholder="Busca por nombre o código…" value={buscar} onChange={(x) => setBuscar(x.target.value)} /></label>
             <ul className="m-0 grid max-h-56 list-none gap-0.5 overflow-auto p-0" aria-label="Servicios">
-              {cat?.items.map((it) => <li key={it.id}><button type="button" className="flex w-full min-w-0 items-center justify-between gap-2 rounded-lg border-0 bg-transparent px-2.5 py-2 text-left text-sm text-foreground hover:bg-marca/8"
+              {cat?.items.map((it) => <li key={it.id}><button type="button" className="flex w-full min-w-0 items-center justify-between gap-2 rounded-md border-0 bg-transparent px-2.5 py-2 text-left text-sm text-foreground hover:bg-marca/8"
                 onClick={() => setF({ ...f, item_id: it.id, servicio: it.nombre, precio_catalogo: it.precio, precio: f.precio || it.precio })}>
                 <span className="min-w-0 truncate">{it.nombre}</span><span className="flex-none tabular-nums text-muted-foreground">{money(it.precio)}</span></button></li>)}
             </ul>

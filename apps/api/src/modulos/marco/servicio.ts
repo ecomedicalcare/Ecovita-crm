@@ -4,6 +4,9 @@ import { avisosCuota } from '../comunicacion/cupo';
 import { cfgPuede } from '../configuracion/comun';
 import { avisosNcf } from '../fiscal/avisosNcf';
 import { avisosPos } from '../ventas/posMonitor';
+import { avisosPonche } from '../ponche/avisos';
+import { avisosHonorarios } from '../honorarios/ars';
+import { avisosObjeciones } from '../honorarios/portal-escribir';
 import { uno } from '@/lib/pg';
 import { datosClinica } from './clinica';
 import { contadoresMenu } from './contadores';
@@ -29,7 +32,13 @@ export async function datosMarco(usuarioId: number, claims?: AccessClaims): Prom
   const veCuota = !!claims && cfgPuede({ uid: usuarioId, claims }, 'notificaciones');
   const veNcf = !!claims && cfgPuede({ uid: usuarioId, claims }, 'comprobantes');
   const vePos = !!claims && tienePermiso(claims.permisos, claims.rol, 'puede_ver_facturas'); // pos-4
-  const [clinica, pie, contadores, foto, avisos, ncf, pos] = await Promise.all([datosClinica(), datosPie(), contadoresMenu(usuarioId), fotoDe(usuarioId),
-    veCuota ? avisosCuota() : Promise.resolve([]), veNcf ? avisosNcf() : Promise.resolve([]), vePos ? avisosPos() : Promise.resolve([])]);
-  return { clinica, pie, contadores, foto, avisosCuota: avisos, avisosNcf: ncf, avisosPos: pos };
+  const vePonche = !!claims && tienePermiso(claims.permisos, claims.rol, 'puede_gestionar_ponche'); // pon-4b
+  const veHon = !!claims && tienePermiso(claims.permisos, claims.rol, 'puede_gestionar_honorarios'); // hon-2a (A4)
+  const [clinica, pie, contadores, foto, avisos, ncf, pos, ponche, hon] = await Promise.all([datosClinica(), datosPie(), contadoresMenu(usuarioId), fotoDe(usuarioId),
+    veCuota ? avisosCuota() : Promise.resolve([]), veNcf ? avisosNcf() : Promise.resolve([]), vePos ? avisosPos() : Promise.resolve([]),
+    vePonche ? avisosPonche().catch((e: unknown) => { console.error('[marco] avisos del ponche', (e as Error).message); return []; }) : Promise.resolve([]),
+    // hon-4b: también las objeciones que hizo el médico desde «Mis honorarios»
+    veHon ? Promise.all([avisosHonorarios(), avisosObjeciones()]).then((x) => x.flat()).catch((e: unknown) => { console.error('[marco] avisos de honorarios', (e as Error).message); return []; })
+      : Promise.resolve([])]);
+  return { clinica, pie, contadores, foto, avisosCuota: avisos, avisosNcf: ncf, avisosPos: pos, avisosPonche: ponche, avisosHonorarios: hon };
 }

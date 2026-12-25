@@ -1,10 +1,12 @@
 import { useEffect, useState } from 'react';
 import { FRECUENCIAS, LAB_VALORES, type ArchivoEval, type Extraido } from '@ecovita/shared';
-import { Boton, Icono, Modal, toast } from '@/kit';
+import { Boton, Cargando, Icono, Modal, toast } from '@/kit';
+import { Pares } from '@/components/ecognia/Bloques';
+import { APOYO } from '../clases';
 import { verArchivo } from './api';
 
 /**
- * Visor propio de los reportes (reemplaza al del CRM para lo que sube Ecognia): el archivo llega por la API con sesión
+ * Visor propio de los reportes: el archivo llega por la API con sesión
  * como Blob y se muestra en un marco (PDF) o como imagen; «Descargar» guarda una copia. Y la confirmación de lo que
  * «Extraer datos» encontró, antes de pasarlo al formulario.
  */
@@ -19,9 +21,9 @@ export function ModalVisor({ archivo, cerrar }: { archivo: ArchivoEval | null; c
   const bajar = () => { if (!url || !archivo) return; const a = document.createElement('a'); a.href = url; a.download = archivo.nombre; a.click(); };
   return (
     <Modal abierto={!!archivo} onCerrar={cerrar} tamano="xl" icono="file-text" titulo={archivo?.nombre ?? 'Reporte'} subtitulo="Visor de estudios"
-      pie={<div className="ck-modal__foot-r"><Boton variante="ghost" icono="download" disabled={!url} onClick={bajar}>Descargar</Boton><Boton variante="primary" onClick={cerrar}>Cerrar</Boton></div>}>
-      <div className="ev-visor">{!url ? <div className="eco-esqueleto" aria-busy="true"><i /><i /><i /></div>
-        : archivo?.ext === 'pdf' ? <iframe src={url} title={archivo.nombre} /> : <img src={url} alt={archivo?.nombre ?? ''} />}</div>
+      pie={<><Boton variante="ghost" icono="download" disabled={!url} onClick={bajar}>Descargar</Boton><Boton variante="primary" onClick={cerrar}>Cerrar</Boton></>}>
+      {!url ? <Cargando /> : archivo?.ext === 'pdf' ? <iframe className="h-visor-eval w-full rounded-md border border-border" src={url} title={archivo.nombre} />
+        : archivo && <img className="mx-auto block max-h-visor-eval max-w-full rounded-md object-contain" src={url} alt={archivo.nombre} />}
     </Modal>
   );
 }
@@ -37,9 +39,9 @@ export function ModalExtraido({ r, cerrar, aplicar }: { r: Extraido | null; cerr
   return (
     <Modal abierto onCerrar={cerrar} icono={r.fuente === 'ia' ? 'sparkles' : 'scan-text'} titulo="Datos encontrados en el reporte"
       subtitulo={`${r.fuente === 'ia' ? 'Leído con IA externa' : 'Lectura propia del sistema'} · ${r.encontrados} dato(s). Revisa antes de pasarlos.`}
-      pie={<div className="ck-modal__foot-r"><Boton variante="ghost" onClick={cerrar}>Cancelar</Boton><Boton variante="primary" icono="check" onClick={() => aplicar(r)}>Pasar al formulario</Boton></div>}>
-      <dl className="ev-extr">{filas.map(([t, v]) => <div key={t}><dt>{t}</dt><dd>{v}</dd></div>)}</dl>
-      <p className="ev-help ev-help--sm"><Icono n="info" /> Solo se llenan los campos encontrados; lo que ya escribiste en los demás no cambia.</p>
+      pie={<><Boton variante="ghost" onClick={cerrar}>Cancelar</Boton><Boton variante="primary" icono="check" onClick={() => aplicar(r)}>Pasar al formulario</Boton></>}>
+      <Pares items={filas.map(([clave, valor]) => ({ clave, valor }))} />
+      <p className={`${APOYO} mt-4`}><Icono n="info" /> Solo se llenan los campos encontrados; lo que ya escribiste en los demás no cambia.</p>
     </Modal>
   );
 }

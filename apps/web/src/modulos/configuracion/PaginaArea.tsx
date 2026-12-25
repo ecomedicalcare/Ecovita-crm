@@ -1,4 +1,4 @@
-import { useEffect } from 'react';
+import { Suspense, lazy, useEffect } from 'react';
 import { Link, useLocation, useSearchParams } from 'react-router-dom';
 import { AREAS_CFG, AREA_HUB } from '@ecovita/shared';
 import { Alternar, Icono, PestanasGoo, Vacio, confirmar, type PestanaGoo } from '@/kit';
@@ -13,8 +13,10 @@ import { HistoriaClinica } from './secciones/HistoriaClinica';
 import { Inventario } from './secciones/Inventario';
 import { Metas } from './secciones/Metas';
 import { Contactos } from './secciones/Contactos';
+import { ItemsCfg } from './secciones/ItemsCfg';
 import { Medicos } from './secciones/Medicos';
 import { Pacs } from './secciones/Pacs';
+import { IaApis } from './secciones/IaApis';
 import { Seguridad } from './secciones/Seguridad';
 import { Permisos } from './secciones/Permisos';
 import { Bitacora } from './bitacora/Bitacora';
@@ -31,6 +33,9 @@ import { PerfilTributario } from './finanzas/PerfilTributario';
 import { NotaEvolucion } from './secciones/NotaEvolucion';
 import { EnEspera, Pendiente, SinPermiso } from './Paneles';
 import './configuracion.css';
+
+// cfg-nom: los ajustes de Nómina son sus mismas pantallas; llegan solo al abrir el área
+const ConfigNomina = lazy(() => import('../nomina/ConfigNomina'));
 
 /**
  * Un área de Configuraciones (/configuracion/<area>?s=<seccion>): el encabezado del CRM «Configuraciones / sección» con
@@ -55,7 +60,7 @@ export default function PaginaArea() {
   const puede = !c || permitidas.includes(s.tab);
   // Datos y logos / Firma y sello comparten borrador: cambiar entre ellas no pierde nada
   const elegir = (v: string) => (mismaForma(v) ? setSp((q) => { q.set('s', v); return q; }, { replace: true }) : void cambiar(v));
-  const mismaForma = (v: string) => a.clave === 'empresa' && ['datos', 'firma'].includes(v) && ['datos', 'firma'].includes(s.clave);
+  const mismaForma = (v: string) => a.clave === 'empresa' && ['datos', 'identidad', 'firma'].includes(v) && ['datos', 'identidad', 'firma'].includes(s.clave);
   return (
     <div className="ck-page ck-apilado cfg-page" style={{ ['--cfg-tc' as string]: s.color }}>
       <header className="ck-header cfg-header">
@@ -70,6 +75,7 @@ export default function PaginaArea() {
           : a.secciones.length === 2 && <Alternar className="self-start" etiqueta={`Secciones de ${a.titulo}`} valor={s.clave} onCambiar={elegir} opciones={pest.map((p) => ({ valor: p.valor, etiqueta: p.etiqueta }))} />}
         <div role="tabpanel" className="cfg-panel">
           {!puede ? <SinPermiso s={s} permitidas={permitidas} />
+            : a.clave === 'nomina' ? <Suspense fallback={<div className="eco-esqueleto" aria-busy="true"><i /><i /><i /></div>}><ConfigNomina tab={s.tab} /></Suspense>
             : a.clave === 'empresa' ? <Empresa s={s} />
               : s.tab === 'hc' ? <HistoriaClinica />
                 : s.tab === 'notaevolucion' ? <NotaEvolucion />
@@ -77,9 +83,11 @@ export default function PaginaArea() {
                     : s.tab === 'evaluaciones' ? <Evaluaciones />
                       : s.tab === 'legales' ? <Legales />
                         : s.tab === 'pacs' ? <Pacs />
+                          : s.tab === 'ia' ? <IaApis />
                           : s.tab === 'inventario' ? <Inventario />
                           : s.tab === 'metas' ? <Metas />
                           : s.tab === 'contactos' ? <Contactos />
+                          : s.clave === 'items' ? <ItemsCfg />
                             : s.tab === 'especialidades' ? <Medicos />
                               : s.tab === 'seguridad' ? <Seguridad />
                                 : s.tab === 'permisos' ? <Permisos />

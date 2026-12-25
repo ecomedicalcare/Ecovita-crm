@@ -10,22 +10,22 @@
       panel de avisos y aviso corto de la cabecera), que vive fuera de .ck-page (plan CSS propio, fase B2). */
 html[data-shell="v2"] :is(.ck-page, .ck-modal, .ck-drawer, .crm-content-header, .crm-notif-panel, .eco-aviso-cab, .crm-sidebar, .eco-cuenta-menu, .crm-module-preview, .crm-sidebar-flyout) { --ck-acc: var(--eco-acc); --ck-acc2: var(--eco-acc2); }
 
-/* 2 · Paleta «Clínica» (el verde azulado con el que se migró Pacientes) */
+/* 2 · Paleta «Clínica»: ciruela y arena (ui-marco-1, Carlos 16-dic-2026). Antes era el mismo verde azulado de Ecognia y
+      Marea y no se distinguía; ahora es la única paleta ciruela, serena y cálida, y no se confunde con el rojo de los errores. */
 html[data-shell="v2"][data-pal="clinica"] {
-    --eco-g1: #0d9488; --eco-g2: #0f766e;
-    --eco-acc: #0d9488; --eco-acc2: #6366f1; --eco-tint: rgba(13, 148, 136, .12); --eco-glow: rgba(13, 148, 136, .45);
-    --eco-cur-1: rgba(20, 184, 166, .24); --eco-cur-2: rgba(99, 102, 241, .12); --eco-cur-3: rgba(94, 234, 212, .2);
-    --eco-cur-s: rgba(13, 148, 136, .08); --eco-act-tx: #0f766e;
+    --eco-g1: #8e3579; --eco-g2: #6b2459;
+    --eco-acc: #7e2a6b; --eco-acc2: #b07432; --eco-tint: rgba(126, 42, 107, .12); --eco-glow: rgba(107, 36, 89, .45);
+    --eco-cur-1: rgba(196, 163, 191, .26); --eco-cur-2: rgba(224, 164, 88, .14); --eco-cur-3: rgba(240, 210, 170, .2);
+    --eco-cur-s: rgba(126, 42, 107, .08); --eco-act-tx: #6b2459;
 }
 html[data-shell="v2"][data-theme="dark"][data-pal="clinica"] {
-    --eco-acc: #2dd4bf; --eco-acc2: #818cf8; --eco-tint: rgba(45, 212, 191, .16); --eco-glow: rgba(20, 184, 166, .5);
-    --eco-cur-1: rgba(20, 184, 166, .14); --eco-cur-2: rgba(99, 102, 241, .1); --eco-cur-3: rgba(45, 212, 191, .08); --eco-act-tx: #ffffff;
+    --eco-acc: #d6a2c9; --eco-acc2: #f0c58a; --eco-tint: rgba(214, 162, 201, .16); --eco-glow: rgba(126, 42, 107, .5);
+    --eco-cur-1: rgba(126, 42, 107, .16); --eco-cur-2: rgba(224, 164, 88, .1); --eco-cur-3: rgba(214, 162, 201, .08); --eco-act-tx: #ffffff;
 }
 
 /* 3 · Vidrio en los contenedores de los módulos (además de ck-card, ck-tabs y ck-goo) */
 html[data-shell="v2"][data-glass="on"] :is(.ck-vidrio, .ck-tablecard, .ck-pager,
-    .eco-pac-chart, .eco-pac-filtros, .eco-pac-card, .pv-pane, .pv-card, .pv-stat, .pv-treat,
-    .pf-step, .pf-prog, .pf-rail, .eco-gu-pmod, .eco-gu-kpi, .eco-gu-tpl__foot, .eco-gu-roles__btn,
+    .eco-gu-pmod, .eco-gu-kpi,
     .md-box, .md-day, .md-ci, .md-tl__c, .pl-hero > div, .pl-it, .pl-regla, .pl-canal, .pl-papel, .pl-form) {
     background: color-mix(in srgb, var(--ck-card, #ffffff) var(--ck-vidrio-op, 78%), transparent);
     -webkit-backdrop-filter: blur(12px) saturate(140%);
@@ -38,19 +38,14 @@ html[data-shell="v2"][data-glass="off"] .ck-vidrio { background: var(--ck-card, 
 html { --ck-dens: 1; }
 html[data-shell="v2"][data-density="compacta"] { --ck-dens: .78; }
 html[data-shell="v2"][data-density="amplia"] { --ck-dens: 1.2; }
-html[data-shell="v2"]:is([data-density="compacta"], [data-density="amplia"]) :is(.ck-sec, .eco-pac-sec) { margin-bottom: calc(1.4rem * var(--ck-dens)); }
-html[data-shell="v2"]:is([data-density="compacta"], [data-density="amplia"]) :is(.pv-pane, .pf-step, .eco-pac-chart, .eco-pac-filtros, .eco-gu-pmod) {
+html[data-shell="v2"]:is([data-density="compacta"], [data-density="amplia"]) .ck-sec { margin-bottom: calc(1.4rem * var(--ck-dens)); }
+html[data-shell="v2"]:is([data-density="compacta"], [data-density="amplia"]) .eco-gu-pmod {
     padding: calc(1.25rem * var(--ck-dens)) calc(1.35rem * var(--ck-dens));
 }
 html[data-shell="v2"]:is([data-density="compacta"], [data-density="amplia"]) .ck-table :is(th, td) {
     padding-top: calc(.8rem * var(--ck-dens)); padding-bottom: calc(.8rem * var(--ck-dens));
 }
 html[data-shell="v2"][data-density="compacta"] :is(.ck-modal__body) { padding: .9rem 1.1rem; }
-
-/* 5 · En oscuro las paletas usan acentos claros: el botón principal se oscurece para que el texto blanco se lea */
-html[data-theme="dark"] .ck-btn--primary {
-    background: linear-gradient(135deg, color-mix(in srgb, var(--ck-acc) 72%, #0f172a), color-mix(in srgb, var(--ck-acc) 50%, #0f172a));
-}
 
 /* 5 · Paleta «Crepúsculo» (pedido de Carlos, 19-nov-2026): #0B132B · #1C2541 · #3A506B · #5BC0DE · #F4D6B0 · #D97706.
    Reparto 60-30-10: los azules profundos son la estructura (botones principales, y en oscuro el fondo y las tarjetas);

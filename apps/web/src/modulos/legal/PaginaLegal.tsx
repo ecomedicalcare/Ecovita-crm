@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
-import { Link, useLocation } from 'react-router-dom';
+import { useLocation } from 'react-router-dom';
 import { LEGAL_VERSION, LEGAL_VIGENTE, SECCIONES_LEGAL, textoLegal, type BloqueLegal, type DatosLegales } from '@ecovita/shared';
-import { Icono, PestanasGoo } from '@/kit';
+import { Celda, Tabla, Icono, PestanasGoo } from '@/kit';
 import { api } from '@/lib/api';
 import { urlLogoPublico } from '@/lib/archivos';
 import { telonAbrir } from '@/lib/telon';
@@ -23,12 +23,17 @@ function Bloque({ b, d }: { b: BloqueLegal; d: DatosLegales }) {
   if (b.t === 'h') return <h3>{t(b.x)}</h3>;
   if (b.t === 'p') return <p>{t(b.x)}</p>;
   if (b.t === 'lista') return <ul className="sp-doc__lista">{b.items.map((x) => <li key={x}>{t(x)}</li>)}</ul>;
-  if (b.t === 'derechos') return <div className="sp-derechos">{b.items.map(([ic, ti, de]) => <div key={ti} className="ck-card"><Icono n={ic} /><b>{ti}</b><small>{de}</small></div>)}</div>;
+  if (b.t === 'derechos') return <div className="sp-derechos my-2 grid gap-2">{b.items.map(([ic, ti, de]) => <div key={ti} className="grid content-start gap-2 rounded-md bg-muted p-4"><Icono n={ic} /><b>{ti}</b><small>{de}</small></div>)}</div>;
   return (
-    <div className="ck-lista sp-doc__tabla"><table className="ck-table">
-      <thead><tr>{b.cabeza.map((c) => <th key={c}>{c}</th>)}</tr></thead>
-      <tbody>{b.filas.map((f) => <tr key={f[0]} className="ck-row">{f.map((c, i) => <td key={i} data-label={b.cabeza[i]}>{t(c)}</td>)}</tr>)}</tbody>
-    </table></div>
+    <div className="ck-lista my-2">
+      <Tabla etiqueta={b.cabeza.join(', ')} cols={`repeat(${b.cabeza.length}, minmax(0, 1fr))`} cabeceras={b.cabeza} acciones={false}>
+        {b.filas.map((f) => (
+          <div key={f[0]} role="row" className="ck-fila">
+            {f.map((c, i) => <Celda key={i} etiqueta={b.cabeza[i] ?? ''}>{t(c)}</Celda>)}
+          </div>
+        ))}
+      </Tabla>
+    </div>
   );
 }
 
@@ -49,12 +54,12 @@ export default function PaginaLegal() {
       </header>
       <main className="ck-apilado sp-legal__main">
         <PestanasGoo className="sp-tabs" etiqueta="Documentos legales" activa={s.id} onCambiar={cambiar} pestanas={SECCIONES_LEGAL.map((x) => ({ valor: x.id, etiqueta: x.titulo, icono: x.icono }))} />
-        <article className="ck-card sp-doc" aria-labelledby="spDocT">
+        <article className="ck-card sp-doc p-6 max-sm:p-4" aria-labelledby="spDocT">
           <h2 id="spDocT"><Icono n={s.icono} /> {s.titulo}</h2>
           <p className="sp-doc__para"><Icono n="users" /> Para: {s.para}</p>
           {s.bloques.map((b, i) => <Bloque key={i} b={b} d={c} />)}
         </article>
-        <p className="sp-legal__pie ck-muted">¿Dudas sobre tus datos? Escribe a {c.correo ? <a href={`mailto:${c.correo}`}>{c.correo}</a> : 'la clínica'}. <Link to="/">Ir a Ecognia</Link></p>
+        <p className="sp-legal__pie ck-muted">¿Dudas sobre tus datos? Escribe a {c.correo ? <a href={`mailto:${c.correo}`}>{c.correo}</a> : 'la clínica'}.</p>
       </main>
     </div>
   );

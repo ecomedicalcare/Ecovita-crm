@@ -1,5 +1,6 @@
 import { ej, sel, tx, uno, type Cliente } from '@/lib/pg';
 import type { Peticion } from '../acceso/registro';
+import { avisarCambio } from './avisos/cambio';
 import { avisarCreacion } from './avisos/disparos';
 import { duraciones, err, esFecha, exigir, facturaVigente, hayDescEstudio, log, pagada, puede, type Quien } from './comun';
 import { autorInv, consumirCita, devolverCita } from '../inventario/consumo';
@@ -8,6 +9,7 @@ import { recordarSeguro } from '../seguros/ars';
 import { sincronizarReclamo } from '../seguros/reclamos';
 import { crearSerie, reglaDe } from './serie';
 import { exigeAutorizacion } from '../seguros/tarifas';
+import { citaSchema } from '@ecovita/shared';
 
 /**
  * Crear y editar citas (apiCrearCita · apiEditarCita): paciente (vinculado o por documento), varios estudios con su
@@ -32,6 +34,8 @@ const costoFinal = (orig: number, tipo: string, v: number) =>
 async function estudiosDe(i: In, c: Cliente) {
   // cada estudio puede llevar su propio descuento: `costo` = neto, `costo_bruto` = precio antes del descuento
   const filas = (Array.isArray(i.estudios) ? (i.estudios as In[]) : []).map((f) => {
+    // FRM-008: un monto negativo se rechaza con su motivo (antes pasaba a 0 sin avisar)
+    if ([f.costo, f.cobertura, f.descuento_valor].some((x) => Number(x) < 0)) throw err(`El precio, la cobertura y el descuento de «${t(f.estudio)}» no pueden ser negativos.`);
     const bruto = dinero(f.costo), tipo = ['porcentaje', 'monto'].includes(String(f.descuento_tipo)) ? String(f.descuento_tipo) : null, valor = tipo ? dinero(f.descuento_valor) : 0;
     if (tipo === 'porcentaje' && valor > 100) throw err(`El descuento de «${t(f.estudio)}» no puede pasar de 100 %.`);
     const costo = tipo && valor ? costoFinal(bruto, tipo, valor) : bruto;
@@ -56,17 +60,17 @@ export async function guardarCita(q: Quien, i: In, p: Peticion) {
   const nom = t(i.nombre, 100), ape = t(i.apellido, 150);
   const nombre = `${nom} ${ape}`.trim();
   const telefono = t(i.telefono, 20), email = t(i.email, 160), fecha = t(i.fecha, 10), hora = t(i.hora, 5) || '00:00';
-  const errores: string[] = [];
-  if ([...nombre].length < 3) errores.push('Escribe el nombre y apellido del paciente.');
-  if (!/^[\d\s+\-()]{7,20}$/.test(telefono)) errores.push('Escribe un teléfono válido.');
-  if (email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) errores.push('El correo no es válido.');
-  if (!esFecha(fecha) || !/^\d{2}:\d{2}$/.test(hora)) errores.push('Elige la fecha y la hora.');
+  // Misma regla que la pantalla (citaSchema de shared, FRM-001/002/003): nombre, teléfono, correo, cédula y estudios
+  const est = Array.isArray(i.estudios) ? (i.estudios as In[]).map((e) => ({ estudio: t(e?.estudio) })) : [];
+  const r0 = citaSchema.safeParse({ nombre: nom, apellido: ape, telefono, email, cedula_pasaporte: t(i.cedula_pasaporte, 20), fecha, hora, estudios: est });
+  const errores: string[] = r0.success ? [] : [...new Set(r0.error.issues.map((x) => x.message))];
+  if (!esFecha(fecha)) errores.push('Elige la fecha de la cita.');
   const dTipo = ['porcentaje', 'monto'].includes(String(i.descuento_tipo)) ? String(i.descuento_tipo) : 'ninguno';
   const dValor = dTipo === 'ninguno' ? 0 : dinero(i.descuento_valor);
   if (dTipo === 'porcentaje' && dValor > 100) errores.push('El descuento en porcentaje no puede pasar de 100 %.');
   const fn = t(i.fecha_nacimiento, 10);
   if (fn && (!esFecha(fn) || fn > fecha)) errores.push('La fecha de nacimiento no es válida.');
-  if (errores.length) throw err(errores.join(' '), 422, 'validacion');
+  if (errores.length) throw err([...new Set(errores)].join(' '), 422, 'validacion');
   const doc = documento(t(i.cedula_pasaporte, 20));
   const medico = Number(i.medico_id) || null;
   const inicio = `${fecha} ${hora}:00`;
@@ -80,7 +84,7 @@ export async function guardarCita(q: Quien, i: In, p: Peticion) {
     // ag-1a / A1: la misma petición dos veces (doble clic, la red que reintenta) devuelve la cita ya creada
     const ya = uuid ? await uno<{ id: number }>('SELECT id::int AS id FROM agenda.citas WHERE uuid_cliente = :u', { u: uuid }, c) : null;
     if (ya) return { id: ya.id, pid: null, auto: false, repetida: true };
-    const prev = id ? await uno<Record<string, unknown>>('SELECT * FROM agenda.citas WHERE id = :id AND deleted_at IS NULL FOR UPDATE', { id }, c) : null;
+    const prev = id ? await uno<Record<string, unknown>>(`SELECT *, to_char(fecha, 'YYYY-MM-DD HH24:MI:SS') AS fecha_txt FROM agenda.citas WHERE id = :id AND deleted_at IS NULL FOR UPDATE`, { id }, c) : null;
     if (id && !prev) throw err('La cita ya no existe.', 404, 'no_encontrado');
     const est = await estudiosDe(i, c);
     // fin-9a: `costo_final` es lo que paga el PACIENTE (el precio con descuento menos lo que cubre la ARS)
@@ -145,19 +149,25 @@ export async function guardarCita(q: Quien, i: In, p: Peticion) {
           VALUES (:c, :p, :n, :t, :e, :es, :m, 'cualquiera', 'esperando', :u, now())`, { c: cid, p: pid, n: nombre, t: telefono, e: v.email, es: est.resumen, m: medico, u: q.uid }, c);
     await ej(`INSERT INTO agenda.historial_citas (cita_id, usuario_id, accion, estado_anterior, estado_nuevo, comentario, fecha_cambio) VALUES (:c, :u, :a, :e1, :e2, :t, now())`,
       { c: cid, u: q.uid, a: id ? 'editar' : 'crear', e1: (prev?.estado as string) ?? null, e2: id ? null : (i.confirmar ? 'confirmada' : 'pendiente'), t: `${inicio.slice(0, 16)} · ${est.resumen}` }, c);
-    return { id: cid, pid, auto };
+    return { id: cid, pid, auto, antes: prev ? String(prev.fecha_txt) : null };
   });
   if ('choque' in r && r.choque) return { ok: false as const, conflicto: true, choque: r.choque, msg: r.choque.recurso ? `${r.choque.recurso} ya está ocupado a esa hora (${r.choque.nombre}, ${r.choque.fecha.slice(11)}).` : `Ya hay una cita en ese horario (${r.choque.nombre}, ${r.choque.fecha.slice(11)}).` };
   if ('fuera' in r && r.fuera) return { ok: false as const, conflicto: true, fuera: true, msg: `${r.fuera}.` };
   if ('repetida' in r && r.repetida) return { ok: true as const, id: r.id, msg: 'La cita ya estaba agendada.' };
-  const x = r as { id: number; pid: number | null; auto: boolean };
+  const x = r as { id: number; pid: number | null; auto: boolean; antes: string | null };
   await log(q, id ? 'editar_cita' : 'crear_cita', `Cita #${x.id} ${id ? 'editada' : 'creada'} para ${nombre} · ${inicio}`, p, x.id);
   // Confirmación al paciente (solo al crear y si se pidió): correo / WhatsApp marcados en el formulario, SMS según Configuración
-  const av = id ? { hechos: [], fallos: [] } : await avisarCreacion(x.id, { email: i.enviar_email === true, whatsapp: i.enviar_whatsapp === true });
+  // doc-5b: al editar, si cambió el día o la hora y se marcó «Avisar al paciente», el aviso Cambio de cita
+  const av = !id ? await avisarCreacion(x.id, { email: i.enviar_email === true, whatsapp: i.enviar_whatsapp === true })
+    : i.avisar_cambio === true && x.antes ? await avisarCambio(x.id, x.antes) : { hechos: [], fallos: [] };
   const serie = regla ? await crearSerie(q, x.id, regla, p) : null;
   return { ok: true as const, id: x.id, paciente_id: x.pid, auto_vinculado: x.auto, serie,
-    msg: id ? 'Cita actualizada.' : `Cita creada para ${nombre}${x.auto ? ' · vinculada a su ficha de paciente' : ''}.${av.hechos.length ? ` Confirmación enviada por ${av.hechos.join(', ')}.` : ''}${av.fallos.length ? ` No se pudo avisar por ${av.fallos.join(', ')}.` : ''}${serie ? ` Se repite ${serie.creadas} ${serie.creadas === 1 ? 'vez' : 'veces'} más${serie.omitidas.length ? ` (${serie.omitidas.length === 1 ? '1 fecha no se agendó' : `${serie.omitidas.length} fechas no se agendaron`}: ocupada o fuera de horario)` : ''}.` : ''}` };
+    msg: id ? `Cita actualizada.${avisos(av)}` : `Cita creada para ${nombre}${x.auto ? ' · vinculada a su ficha de paciente' : ''}.${av.hechos.length ? ` Confirmación enviada por ${av.hechos.join(', ')}.` : ''}${av.fallos.length ? ` No se pudo avisar por ${av.fallos.join(', ')}.` : ''}${serie ? ` Se repite ${serie.creadas} ${serie.creadas === 1 ? 'vez' : 'veces'} más${serie.omitidas.length ? ` (${serie.omitidas.length === 1 ? '1 fecha no se agendó' : `${serie.omitidas.length} fechas no se agendaron`}: ocupada o fuera de horario)` : ''}.` : ''}` };
 }
+
+/** El resultado de los avisos en una frase («Aviso enviado por correo…»). */
+const avisos = (av: { hechos: string[]; fallos: string[] }) =>
+  `${av.hechos.length ? ` Aviso enviado por ${av.hechos.join(', ')}.` : ''}${av.fallos.length ? ` No se pudo avisar por ${av.fallos.join(', ')}.` : ''}`;
 
 /** Mover (reagendar) una cita, opcionalmente a otro médico (Por médico): sus estudios sin médico propio lo siguen. */
 export async function moverCita(q: Quien, i: In, p: Peticion) {
@@ -169,7 +179,7 @@ export async function moverCita(q: Quien, i: In, p: Peticion) {
   if (i.forzar) exigir(puede(q, 'puede_agendar_sobrecupo'), 'No tienes permiso para agendar un sobrecupo (pide «Agendar sobrecupo»).'); // ag-1a / A5
   const r = await tx(async (c) => {
     await candadoDia(c, inicio); // ag-1a / A1
-    const x = await uno<Record<string, unknown>>(`SELECT c.id, c.nombre, c.estado, c.medico_id, ${'c.fecha'} AS f FROM agenda.citas c WHERE c.id = :id AND c.deleted_at IS NULL FOR UPDATE`, { id }, c);
+    const x = await uno<Record<string, unknown>>(`SELECT c.id, c.nombre, c.estado, c.medico_id, ${'c.fecha'} AS f, to_char(c.fecha, 'YYYY-MM-DD HH24:MI:SS') AS antes FROM agenda.citas c WHERE c.id = :id AND c.deleted_at IS NULL FOR UPDATE`, { id }, c);
     if (!x) throw err('Cita no encontrada.', 404, 'no_encontrado');
     if (!['pendiente', 'confirmada'].includes(String(x.estado))) throw err(`La cita ya está ${String(x.estado).replace('_', ' ')}: no se puede mover.`, 409, 'estado');
     let med = i.medico_id != null && i.medico_id !== '' ? Number(i.medico_id) : null;
@@ -196,12 +206,14 @@ export async function moverCita(q: Quien, i: In, p: Peticion) {
       { m: med, id, viejo: Number(x.medico_id) || 0 }, c);
     await ej(`INSERT INTO agenda.historial_citas (cita_id, usuario_id, accion, comentario, fecha_cambio) VALUES (:c, :u, 'mover', :t, now())`,
       { c: id, u: q.uid, t: `→ ${inicio.slice(0, 16)}${med ? ` · médico #${med}` : ''}${durNueva ? ` · ${durNueva} min` : ''}` }, c);
-    return { nombre: String(x.nombre) };
+    return { nombre: String(x.nombre), antes: String(x.antes) };
   });
   if ('choque' in r && r.choque) return { ok: false as const, conflicto: true, choque: r.choque, msg: r.choque.recurso ? `${r.choque.recurso} ya está ocupado a esa hora (${r.choque.nombre}).` : `Ya hay una cita en ese horario (${r.choque.nombre}).` };
   if ('fuera' in r && r.fuera) return { ok: false as const, conflicto: true, fuera: true, msg: `${r.fuera}.` };
   await log(q, 'mover_cita', `Cita #${id} reagendada a ${inicio}`, p, id);
-  return { ok: true as const, msg: i.duracion != null && i.duracion !== '' && !i.solo_hora ? 'Duración actualizada.' : 'Cita reagendada.' };
+  // doc-5b: con «Avisar al paciente» marcado, el aviso Cambio de cita (solo si cambió el día o la hora)
+  const av = i.avisar === true && 'antes' in r && r.antes ? await avisarCambio(id, r.antes) : { hechos: [], fallos: [] };
+  return { ok: true as const, msg: `${i.duracion != null && i.duracion !== '' && !i.solo_hora ? 'Duración actualizada.' : 'Cita reagendada.'}${avisos(av)}` };
 }
 
 /** Papelera: borrado lógico con motivo. Una cita cobrada no se borra (primero se anula el cobro). */

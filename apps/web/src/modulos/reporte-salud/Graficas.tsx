@@ -1,13 +1,11 @@
-import { useEffect, useMemo, useRef, useState, useCallback } from 'react';
-import { ArcElement, BarController, BarElement, CategoryScale, Chart, DoughnutController, Legend, LinearScale, Tooltip } from 'chart.js';
+import { useMemo, useState, useCallback } from 'react';
 import type { DatosRs } from '@ecovita/shared';
-import { Icono, REDUCIDO, aplicarTemaChart, chartTxt } from '@/kit';
+import { Icono, REDUCIDO, chartTxt, usePaleta } from '@/kit';
 import { GraficaBarras } from '@/kit/graficas';
+import { Lienzo as LienzoKit } from '@/kit/graficas/Lienzo';
 import { graficasRs, type GraficaRs } from './graficas';
 import { contador } from './cuenta';
 
-Chart.register(BarController, BarElement, DoughnutController, ArcElement, CategoryScale, LinearScale, Tooltip, Legend);
-aplicarTemaChart(Chart as never);
 
 /** «Análisis gráfico»: las 8 tarjetas con su gráfica y «Ver datos» (tabla accesible, M12). Se redibujan al cambiar el tema. */
 /** dash-7 (§1i): las barras van con 2D · 3D y burbuja; las demás siguen en Chart.js. */
@@ -16,17 +14,14 @@ function Lienzo({ g }: { g: GraficaRs }) {
   if (fija()?.type === 'bar') return <GraficaBarras cfg={fija} clave={`rs:${g.id}`} etiqueta={g.titulo} />;
   return <LienzoCanvas g={g} />;
 }
+// arq-1: el lienzo del kit actualiza en su lugar y sigue el tema con usePaleta (sin observador propio)
 function LienzoCanvas({ g }: { g: GraficaRs }) {
-  const ref = useRef<HTMLCanvasElement>(null);
-  const [tema, setTema] = useState(document.documentElement.getAttribute('data-theme'));
-  useEffect(() => { const o = new MutationObserver(() => setTema(document.documentElement.getAttribute('data-theme'))); o.observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] }); return () => o.disconnect(); }, []);
-  useEffect(() => {
-    const grid = tema === 'dark' ? 'rgba(148,163,184,.12)' : 'rgba(100,116,139,.12)', cfg = g.cfg(chartTxt(), grid, !REDUCIDO);
-    if (!ref.current || !cfg) return;
-    const c = new Chart(ref.current, cfg);
-    return () => c.destroy();
-  }, [g, tema]);
-  return <canvas ref={ref} role="img" aria-label={`${g.titulo}: ${g.filas.map(([k, v]) => `${k} ${v}`).join(', ') || 'sin datos'}`} />;
+  const pal = usePaleta();
+  const cfg = useCallback(() => {
+    const oscuro = document.documentElement.getAttribute('data-theme') === 'dark';
+    return g.cfg(chartTxt(), oscuro ? 'rgba(148,163,184,.12)' : 'rgba(100,116,139,.12)', !REDUCIDO);
+  }, [g, pal]); // eslint-disable-line react-hooks/exhaustive-deps -- pal: rearmar con los colores del tema nuevo
+  return <LienzoKit cfg={cfg} etiqueta={`${g.titulo}: ${g.filas.map(([k, v]) => `${k} ${v}`).join(', ') || 'sin datos'}`} />;
 }
 
 function Tarjeta({ g, i, c }: { g: GraficaRs; i: number; c: ReturnType<typeof contador> }) {

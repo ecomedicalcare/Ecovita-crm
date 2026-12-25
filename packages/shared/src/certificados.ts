@@ -1,6 +1,11 @@
 /** Certificados médicos: lista, detalle, emisión y PDF. */
 import type { ApostillaCert } from './certificados-apostilla.js';
-export type TipoCert = 'escolar' | 'academico' | 'laboral' | 'viaje' | 'aptitud_fisica' | 'buena_salud';
+export type TipoCert = 'escolar' | 'academico' | 'laboral' | 'viaje' | 'aptitud_fisica' | 'buena_salud' | TipoDeConsulta;
+/** con-4: solo los emite el médico desde su consulta (Consultorio) y van incluidos en ella. */
+export type TipoDeConsulta = 'licencia' | 'asistencia';
+export const esDeConsulta = (t: unknown): t is TipoDeConsulta => t === 'licencia' || t === 'asistencia';
+/** ¿Queda en el texto un dato de la plantilla sin llenar, como «[REPOSO_DIAS]»? */
+export const textoPendiente = (t: string) => /\[[A-ZÁÉÍÓÚÑ_]{2,}\]/.test(t.replace('[NO_PAC_TABLE]', ''));
 /** «borrador» (fin-13d, D6): creado con fin-13 y todavía sin emitir (sin número, QR ni fecha de emisión). */
 export type EstadoCert = 'borrador' | 'activo' | 'por_vencer' | 'vencido' | 'anulado';
 /** 'es' y 'en' son fijos; los demás (fr, pt…) se crean en Plantillas → Idiomas (documentos.certificado_idiomas). */
@@ -61,6 +66,8 @@ export interface CertDetalle {
   medico: MedicoCert | null; cofirmante: { id: number; nombre: string; sexo: string } | null;
   empresa: { id: number; nombre: string } | null; evaluacion_id: number | null; evaluacion_vinculada: boolean; renovado_de_id: number | null;
   destino: string | null; apostilla: ApostillaCert;
+  /** Licencia y constancia de asistencia: consulta de la que salen, a quién van y horas 'HH:MM'. */
+  consulta_id: number | null; dirigido_a: string | null; hora_llegada: string | null; hora_salida: string | null;
   /** Firma y sello del médico en el PDF de este certificado (lo efectivo) y si vienen de Configuraciones o de un cambio propio. */
   pdf: { firma: boolean; sello: boolean; propio: boolean; hay_firma: boolean; hay_sello: boolean };
   actividad: CertActividad[];
@@ -76,6 +83,7 @@ export interface PdfCert {
   id: number; numero: string; tipo: TipoCert; estado: string; idioma: IdiomaCert; fecha_emision: string; fecha_vencimiento: string | null;
   fecha_anulacion: string | null; motivo_anulacion: string | null; texto_personalizado: string; observaciones: string | null; diagnostico: string | null;
   reposo_dias: number | null; fecha_inicio: string | null; fecha_fin: string | null; qr_token: string; codigo_corto: string | null;
+  dirigido_a?: string | null;
   sv: PdfCertSv;
   paciente: { nombre: string; apellido: string; cedula: string | null; pasaporte: string | null; sexo: string | null; nacionalidad: string | null; edad: number | null; fecha_nacimiento: string | null };
   medico: MedicoCert & { firma: string | null; sello: string | null; sello_forma: string };
@@ -85,5 +93,7 @@ export interface PdfCert {
   /** Textos del idioma cuando no es es/en. */
   trad: TextosIdiomaCert | null;
   cfg: { firma: boolean; sello_medico: boolean; qr: boolean; legal: string; pie: string; firma_w: number; firma_h: number; sello_mm: number; sello_w: number; sello_h: number };
+  /** doc-2 (F3): el diseño de bloques con el que salió; null = el certificado de siempre. */
+  diseno?: import('./documento-bloques.js').PlantillaDoc | null;
 }
 export interface PdfCertSv { incluir: boolean; ta_s: number | null; ta_d: number | null; fc: number | null; resp: number | null; peso: number | null; peso_unidad: 'kg' | 'lbs'; talla: number | null }

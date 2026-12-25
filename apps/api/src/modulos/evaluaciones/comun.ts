@@ -1,4 +1,4 @@
-import type { AccessClaims, ClasifEval, PermisoPedido } from '@ecovita/shared';
+import type { AccessClaims, PermisoPedido } from '@ecovita/shared';
 import { DIAS_POR_VENCER_EVAL, tienePermiso } from '@ecovita/shared';
 import { HttpError } from '@/lib/http';
 import type { Peticion } from '../acceso/registro';
@@ -12,6 +12,8 @@ export const err = (msg: string, st = 400, codigo = 'validacion') => new HttpErr
 export const log = (q: Quien, accion: string, desc: string, p: Peticion, ref?: number) => registrarLog(q.uid, accion, 'evaluacion_medica', desc, p, { referencia: ref });
 export const POR_V = DIAS_POR_VENCER_EVAL;
 export const s = (v: unknown) => (v == null ? '' : String(v));
+/** Marca del último guardado de una evaluación (para saber si otra persona la guardó mientras se editaba). */
+export const VERSION = `coalesce(to_char(e.actualizado_en AT TIME ZONE 'UTC', 'YYYYMMDDHH24MISSUS'), '')`;
 export const nOrNull = (v: unknown) => (v == null || v === '' ? null : Number(v));
 /** Igual que sistema.sin_tildes: minúsculas y sin tildes (para comparar con LIKE). */
 export const sinTildes = (t: string) => t.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
@@ -22,19 +24,6 @@ export const DIAS_REST = `CASE WHEN e.estado = 'finalizado' AND e.fecha_vencimie
 /** Campos clínicos que solo se leen para clasificar (no salen al navegador). */
 export const CLINICOS = `e.ant_hipertension, e.ant_diabetes, e.ant_cardiaca, e.ant_respiratoria, e.ant_renal, e.ant_hepatica, e.ant_infecciosas,
   e.sv_presion_sistolica, e.sv_presion_diastolica, e.sv_imc, e.medicamentos_actuales`;
-const ENFERMEDADES = ['ant_hipertension', 'ant_diabetes', 'ant_cardiaca', 'ant_respiratoria', 'ant_renal', 'ant_hepatica', 'ant_infecciosas'];
-const SIN_MED = ['ninguno', 'ningún', 'no', 'negado', 'n/a', 'na', 'ninguna'];
-
-/** so_clasificarEvaluacion: referido > sano > tratado > enfermo sin tratamiento. */
-export function clasificar(r: Record<string, unknown>): ClasifEval {
-  const ant = ENFERMEDADES.some((k) => r[k] === true || Number(r[k]) === 1);
-  const sis = Number(r.sv_presion_sistolica) || 0, dia = Number(r.sv_presion_diastolica) || 0, imc = Number(r.sv_imc) || 0;
-  if (sis >= 160 || dia >= 100 || imc >= 35) return 'referido';
-  if (!ant) return 'sano';
-  const m = s(r.medicamentos_actuales).trim().toLowerCase();
-  return m && !SIN_MED.includes(m) ? 'tratado' : 'enfermo_sin_tratamiento';
-}
-
 export const DESDE = `FROM clinico.evaluaciones e JOIN clinico.pacientes p ON p.id = e.paciente_id`;
 
 /**

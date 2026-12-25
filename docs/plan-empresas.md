@@ -121,7 +121,7 @@ Cotizaciones, facturas y cobros viven en Ventas/Tesorería (no se duplican). **A
 3. **empresas-5 · Tarifario y cotización (hecha, 9-dic-2026, migración 090):** primera pieza de Ventas (cotización con PDF, enlace de aceptación) — necesita
    Configuraciones (logo y datos) y el catálogo de Ítems.
 4. **empresas-6 · Factura, cobro y estado de cuenta (hecha, 9-dic-2026, migración 093):** factura consolidada con anexo, cobro en Ventas, estado de cuenta, recordatorio y KPI de dinero.
-5. **empresas-7 · Portal (hecha, 9-dic-2026, migración 094).** Eco en la ficha (§8) pasa al plan del asistente
+5. **empresas-7 · Portal (hecha, 9-dic-2026, migración 152).** Eco en la ficha (§8) pasa al plan del asistente
    (`docs/plan-asistente-ia.md` §5, «Eco en Empresas»): se construye cuando Eco exista (decisión de Carlos, 9-dic-2026).
 
 ## 13 · Decisiones de Carlos (9-dic-2026)

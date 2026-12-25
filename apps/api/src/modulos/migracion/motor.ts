@@ -159,13 +159,3 @@ export async function ajustarContadores(tablas: string[]) {
     await q(`SELECT setval(s, GREATEST((SELECT coalesce(max(id), 0) FROM ${t}), 1)) FROM pg_get_serial_sequence($1, 'id') AS s WHERE s IS NOT NULL`, [t]).catch(() => undefined);
   }
 }
-
-/** Vacía todos los datos copiados (no las migraciones ni el registro de corridas) para copiar de nuevo desde cero. */
-export async function vaciarTodo(): Promise<number> {
-  const tablas = await q<{ t: string }>(
-    `SELECT format('%I.%I', schemaname, tablename) AS t FROM pg_tables
-      WHERE schemaname IN ('seguridad','sistema','clinico','ocupacional','agenda','documentos','pacs','finanzas','contabilidad','inventario')
-        AND NOT (schemaname = 'sistema' AND tablename IN ('migraciones','migracion_corridas'))`);
-  if (tablas.length) await q(`TRUNCATE ${tablas.map((x) => x.t).join(', ')} RESTART IDENTITY CASCADE`);
-  return tablas.length;
-}
