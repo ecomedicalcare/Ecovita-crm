@@ -1,7 +1,9 @@
+import { esSuperAdmin } from '@ecovita/shared';
 import { conAuth } from '@/lib/auth/guard';
 import { HttpError, json, responderError } from '@/lib/http';
 import { peticionDe } from '@/modulos/acceso/peticion';
 import { crearEnlace, datosTv, enlaceValido, estadoEnlace, quitarEnlace } from '@/modulos/tablero/tv';
+import { perfilPropio } from '@/modulos/tablero/panel';
 
 export const runtime = 'nodejs';
 const SIN_CACHE = { headers: { 'Cache-Control': 'no-store, private', 'X-Robots-Tag': 'noindex, nofollow' } };
@@ -11,7 +13,11 @@ const SIN_CACHE = { headers: { 'Cache-Control': 'no-store, private', 'X-Robots-T
  * Con ?t=<clave>: sin sesión, solo mientras el enlace no venza. Sin clave: sesión con «Ver dashboard» (modo reunión).
  * Con ?enlace=1 y sesión con «Configurar sistema»: el enlace vigente (o null).
  */
-const conSesion = conAuth('puede_ver_dashboard', async () => json(await datosTv(), SIN_CACHE));
+const conSesion = conAuth('puede_ver_dashboard', async (_req, ctx) => {
+  // con-5: el médico solo ve lo suyo, y estas son las cifras de todo el centro
+  if (!esSuperAdmin(ctx.claims.rol) && (await perfilPropio(ctx.usuarioId, ctx.claims.rol)) === 'medico') throw new HttpError(403, 'Tu panel enseña solo lo tuyo. Para el modo reunión, pide otra vista del panel.', 'sin_permiso');
+  return json(await datosTv(), SIN_CACHE);
+});
 const enlace = conAuth('puede_configurar_sistema', async () => json({ enlace: await estadoEnlace() }, SIN_CACHE));
 
 export async function GET(req: Request, seg: { params: Promise<Record<string, never>> }) {

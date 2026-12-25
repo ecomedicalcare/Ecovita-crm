@@ -16,7 +16,7 @@ export async function anular(n: Pick<NotaFila, 'id' | 'codigo'>) {
 
 export async function eliminar(ids: number[], codigo?: string) {
   const r = await confirmar({ title: ids.length === 1 ? `¿Enviar ${codigo ?? 'la nota'} a la papelera?` : `¿Enviar ${ids.length} notas a la papelera?`, icon: 'warning',
-    text: 'Podrán recuperarse desde la papelera.', input: 'text', inputPlaceholder: 'Motivo (opcional)', confirmButtonText: 'Enviar a la papelera' });
+    text: 'Salen del listado y quedan guardadas en la papelera.', input: 'text', inputPlaceholder: 'Motivo (opcional)', confirmButtonText: 'Enviar a la papelera' });
   if (!r.isConfirmed) return false;
   try { toast('ok', (await enviar('eliminar', { ids, motivo: String(r.value ?? '') })).msg); return true; } catch (e) { return fallo(e); }
 }

@@ -4,6 +4,8 @@
 > en GitHub). Empieza el 13-dic-2026; lo anterior está en `docs/traspaso.md` §6 y en el historial de git.
 
 ## 25-dic-2026
+- Cambio: el panel de Inicio del médico trae solo lo suyo en seis tarjetas (por atender, en consulta, seguimientos, por
+  firmar, su agenda y sus cifras) y «Atender siguiente» (con-5). Sin migración.
 - Nuevo: en el Consultorio se emiten la receta, la orden, el referimiento y el certificado sin salir de la consulta, más dos
   documentos nuevos: licencia médica y constancia de asistencia (con-4). Migración 150.
 - Cambio: al recetar de nuevo un medicamento que el paciente ya toma, el anterior pasa a su historia.

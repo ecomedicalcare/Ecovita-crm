@@ -4,7 +4,8 @@ import type { Peticion } from '../acceso/registro';
 import { COLS, DESDE, ORDEN, aFila, log, nn, where, type Quien } from './comun';
 
 /** CSV del filtro (exportar_csv del CRM): Excel con BOM y «;», hasta 5000 filas; queda en la bitácora. */
-const c = (v: unknown) => { const t = v == null ? '' : String(v); return /[;"\n\r]/.test(t) ? `"${t.replace(/"/g, '""')}"` : t; };
+/** Celda segura: la que empieza con = + - @ no se ejecuta como fórmula en Excel. */
+const c = (v: unknown) => { let t = v == null ? '' : String(v); if (/^[=+\-@\t\r]/.test(t)) t = `'${t}`; return /[;"\n\r]/.test(t) ? `"${t.replace(/"/g, '""')}"` : t; };
 const fdo = (f: string) => f.split('-').reverse().join('/');
 
 export async function csvNotas(q: Quien, f: FiltrosNotas, p: Peticion): Promise<Response> {

@@ -60,6 +60,7 @@ test('inf-4: frase «/» con su campo y aviso de campos vacíos antes de firmar'
 
   // Impresión y firmar: el campo vacío se avisa; «Ir al campo» no firma
   await page.getByRole('navigation', { name: 'Secciones del informe' }).getByRole('button', { name: /Impresión/ }).click();
+  await expect(hoja).toBeFocused(); // el editor toma el foco un cuadro después: sin esperar, en un equipo lento el texto se pierde
   await page.keyboard.type('Quiste hepático simple.');
   await page.getByRole('button', { name: 'Firmar y finalizar' }).first().click();
   const aviso = page.getByRole('alertdialog').or(page.getByRole('dialog', { name: /campos por revisar/ }));
