@@ -45,7 +45,7 @@ export function Lineas({ lineas, onCambiar, impuestos, moneda, medicos = [], con
       <div className="grid gap-2" role="list">
         <div className={cn(LINEA, 'hidden text-2xs font-bold tracking-wide text-muted-foreground uppercase @4xl/vtdoc:grid')} aria-hidden="true"><span>Descripción</span><span>Cant.</span><span>Precio</span><span>Desc. %</span><span>Impuesto</span><span className="text-right">Total</span><span /></div>
         {lineas.map((l, i) => (
-          <div key={i} className={cn(LINEA, 'rounded-xl border border-border p-2 @4xl/vtdoc:rounded-none @4xl/vtdoc:border-0 @4xl/vtdoc:p-0')} role="listitem">
+          <div key={i} className={cn(LINEA, 'rounded-md border border-border p-2 @4xl/vtdoc:rounded-none @4xl/vtdoc:border-0 @4xl/vtdoc:p-0')} role="listitem">
             <CajaBusqueda clase="col-span-2 @4xl/vtdoc:col-span-1">
               <Autocompletar<api.ItemCat> placeholder="Buscar en el catálogo o escribir" aria-label={`Descripción de la línea ${i + 1}`} texto={l.descripcion}
                 onTexto={(s) => poner(i, { descripcion: s, item_id: null, cita: false, medico_id: null })} buscar={(q) => api.catalogo(q).then((r) => r.items)} maxLength={300}

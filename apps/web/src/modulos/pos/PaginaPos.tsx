@@ -46,7 +46,7 @@ function useSoloClaro() {
 }
 
 /** Pastilla del estado de la caja en la barra de arriba: verde abierta, ámbar cerrada o sin conexión. */
-const ESTADO = 'inline-flex max-w-full flex-wrap items-center gap-1.5 rounded-full px-3 py-1.5 text-sm font-semibold [&_a]:font-bold [&_a]:text-inherit [&_a]:underline [&_a]:underline-offset-2';
+const ESTADO = 'inline-flex max-w-full flex-wrap items-center gap-2 rounded-full px-4 py-2 text-sm font-semibold [&_a]:font-bold [&_a]:text-inherit [&_a]:underline [&_a]:underline-offset-2';
 const ABIERTA = 'bg-ok/10 text-ok-texto', CERRADA = 'bg-aviso/15 text-aviso-texto';
 
 type Hecha = api.Vendida & { cambio: number; offline?: VentaOffline };
@@ -134,7 +134,7 @@ export default function PaginaPos({ sinSesion }: { sinSesion?: { id: number; nom
 
   return (
     <div className="flex min-h-dvh flex-col bg-background text-foreground">
-      <header className="flex flex-wrap items-center gap-x-4 gap-y-2 border-b border-border bg-card px-4 py-3 lg:px-6">
+      <header className="flex flex-wrap items-center gap-x-4 gap-y-2 border-b border-border bg-card px-4 py-2 lg:px-6">
         {!sinSesion && <BotonEnlace variante="ghost" icono="arrow-left" href="/ventas" aria-label="Volver a Ventas"><span className="max-xs:hidden">Ventas</span></BotonEnlace>}
         <h1 data-telon-pos className="m-0 flex items-center gap-2 text-lg font-bold [&>svg]:text-primary"><Icono n="shopping-cart" /> Punto de venta</h1>
         {sinSesion ? (enLinea
@@ -146,7 +146,7 @@ export default function PaginaPos({ sinSesion }: { sinSesion?: { id: number; nom
             {sinCaja && <button type="button" className="cursor-pointer border-0 bg-transparent p-0 font-bold text-inherit underline underline-offset-2" onClick={menu.abrirCaja}>Abrir</button>}
           </span>
           {off.pendientes > 0 && <span className={cn(ESTADO, CERRADA)}><Icono n="cloud-off" /> {off.pendientes} por subir</span>}</>}
-        <span className="flex min-w-0 items-center gap-1.5 text-sm text-muted-foreground wrap-anywhere max-sm:hidden"><Icono n="user-round" /> {cajero?.nombre}</span>
+        <span className="flex min-w-0 items-center gap-2 text-sm text-muted-foreground wrap-anywhere max-sm:hidden"><Icono n="user-round" /> {cajero?.nombre}</span>
         <BotonIcono icono="ellipsis" etiqueta={`Más opciones${menu.apartadas ? ` (${menu.apartadas} apartadas)` : ''}`} className={cn('relative', menu.apartadas > 0 && 'after:absolute after:top-1 after:right-1 after:size-2 after:rounded-full after:bg-aviso after:ring-2 after:ring-card')} onClick={(e) => menu.abrir(e.currentTarget)} />
       </header>
       <main className="grid min-h-0 flex-1 gap-4 p-4 max-md:pb-24 md:grid-cols-pos-cuerpo lg:gap-6 lg:p-6">
@@ -161,7 +161,7 @@ export default function PaginaPos({ sinSesion }: { sinSesion?: { id: number; nom
               falta={marcarMedico && faltaMedico} onCambiar={(c) => setCab((x) => ({ ...x, ...c }))} /></>}
           onCantidad={(k, n) => v.poner(k, { cantidad: n })} onQuitar={v.quitar} onEditar={(k) => { const l = v.lineas.find((x) => x.k === k); if (l && !hecha) setEdita({ item: l.item, k }); }} />
       </main>
-      {!hecha && v.lineas.length > 0 && <button type="button" className="pos-abajo fixed inset-x-3 z-20 flex min-h-14 cursor-pointer flex-wrap items-center justify-center gap-2 rounded-2xl border-0 bg-primary px-4 py-2 text-base font-bold text-primary-foreground shadow-elev-3 md:hidden" onClick={() => setVerRecibo((x) => !x)} aria-expanded={verRecibo}>
+      {!hecha && v.lineas.length > 0 && <button type="button" className="pos-abajo fixed inset-x-4 z-20 flex min-h-14 cursor-pointer flex-wrap items-center justify-center gap-2 rounded-2xl border-0 bg-primary px-4 py-2 text-base font-bold text-primary-foreground shadow-elev-3 md:hidden" onClick={() => setVerRecibo((x) => !x)} aria-expanded={verRecibo}>
         <Icono n={verRecibo ? 'layout-grid' : 'receipt'} /> {verRecibo ? 'Catálogo' : `Recibo · ${v.lineas.length}`} <Cifras valor={v.totales.total} /></button>}
       {edita && <ModalLinea item={edita.item} cantidad={lineaEd?.cantidad ?? 1} precio={lineaEd?.precio ?? edita.item.precio} enRecibo={!!lineaEd} onCerrar={() => setEdita(null)}
         onQuitar={() => { if (lineaEd) v.quitar(lineaEd.k); setEdita(null); }}

@@ -36,7 +36,7 @@ export function Paso({ on, className, children, ...resto }: { on: boolean; child
 /** Cambio, falta o sobra en grande: verde si cuadra o sobra para devolver, rojo si falta. */
 export function Saldo({ texto, valor, falta, className }: { texto: string; valor: number; falta?: boolean; className?: string }) {
   return (
-    <p aria-live="polite" className={cn('m-0 flex items-baseline justify-between gap-4 rounded-lg px-4 py-3 text-2xl font-extrabold',
+    <p aria-live="polite" className={cn('m-0 flex items-baseline justify-between gap-4 rounded-lg p-4 text-2xl font-extrabold',
       falta ? 'bg-destructive/10 text-destructive-texto' : 'bg-ok/10 text-ok-texto', className)}>
       <span className="text-base font-semibold">{texto}</span><Cifras valor={valor} />
     </p>

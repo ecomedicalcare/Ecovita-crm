@@ -1,7 +1,7 @@
 import { Suspense, lazy, useState, type ReactNode } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { estadoVenta, METODOS_COBRO, type DocVenta } from '@ecovita/shared';
-import { Boton, BotonEnlace, BotonIcono, Codigo, Icono, Tarjeta, confirmar, toast } from '@/kit';
+import { Boton, BotonEnlace, BotonIcono, Celda, CeldaPrincipal, Codigo, Fila, Icono, Tabla, Tarjeta, confirmar, toast } from '@/kit';
 import { Aviso } from '@/components/ecognia/Bloques';
 import { CajaIcono, Insignia } from '@/components/ecognia/Insignias';
 import { cn } from '@/lib/utils';
@@ -130,16 +130,17 @@ function Dato({ t, children }: { t: string; children: ReactNode }) {
 
 /** Las líneas del documento emitido en una tabla de verdad (cabeceras y celdas para el lector de pantalla). */
 function Detalle({ d }: { d: DocVenta }) {
-  const CAB = 'py-2 text-2xs font-bold tracking-wide text-muted-foreground uppercase';
+  // La tabla del kit (la de Órdenes) sin columna de acciones: en el celular cada línea pasa a tarjeta con sus rótulos
   return (
-    <table className="w-full border-collapse text-sm">
-      <thead><tr className="border-b border-border">
-        <th scope="col" className={cn(CAB, 'text-left')}>Descripción</th><th scope="col" className={cn(CAB, 'pl-2 text-right max-xs:hidden')}>Cant.</th>
-        <th scope="col" className={cn(CAB, 'pl-2 text-right max-sm:hidden')}>Precio</th><th scope="col" className={cn(CAB, 'pl-2 text-right')}>Total</th></tr></thead>
-      <tbody>{d.lineas.map((l, i) => <tr key={i} className="border-b border-border align-top">
-        <td className="py-2 wrap-anywhere">{l.descripcion}<small className={`${SUB} block`}><span className="xs:hidden">Cantidad {l.cantidad} · </span>{[l.descuento_pct ? `Descuento ${l.descuento_pct}%` : '', l.impuesto_tasa ? `ITBIS ${l.impuesto_tasa}%` : 'Exento'].filter(Boolean).join(' · ')}</small></td>
-        <td className="py-2 pl-2 text-right tabular-nums max-xs:hidden">{l.cantidad}</td><td className="py-2 pl-2 text-right tabular-nums max-sm:hidden">{api.dinero(l.precio, d.moneda)}</td>
-        <td className="py-2 pl-2 text-right tabular-nums">{api.dinero(l.total, d.moneda)}</td></tr>)}</tbody>
-    </table>
+    <Tabla etiqueta="Detalle del documento" cols="minmax(12rem, 1fr) 5rem 8rem 8rem" acciones={false}
+      cabeceras={['Descripción', { texto: 'Cant.', num: true }, { texto: 'Precio', num: true }, { texto: 'Total', num: true }]}>
+      {d.lineas.map((l, i) => <Fila key={i}>
+        <CeldaPrincipal nombre={<span className="wrap-anywhere">{l.descripcion}</span>}
+          detalle={[l.descuento_pct ? `Descuento ${l.descuento_pct}%` : '', l.impuesto_tasa ? `ITBIS ${l.impuesto_tasa}%` : 'Exento'].filter(Boolean).join(' · ')} />
+        <Celda etiqueta="Cant." num>{l.cantidad}</Celda>
+        <Celda etiqueta="Precio" num>{api.dinero(l.precio, d.moneda)}</Celda>
+        <Celda etiqueta="Total" num><b>{api.dinero(l.total, d.moneda)}</b></Celda>
+      </Fila>)}
+    </Tabla>
   );
 }

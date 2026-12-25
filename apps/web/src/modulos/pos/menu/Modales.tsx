@@ -50,12 +50,12 @@ export function ModalApartadas({ lista, onRetomar, onBorrar, onCerrar }: { lista
       {!lista.length ? <p className="m-0 text-sm text-muted-foreground">No hay ventas apartadas.</p> : (
         <ul className="m-0 grid list-none gap-2 p-0">
           {lista.map((a) => (
-            <li key={a.id} className="flex flex-wrap items-center gap-x-4 gap-y-2 rounded-lg border border-border px-4 py-3">
+            <li key={a.id} className="flex flex-wrap items-center gap-x-4 gap-y-2 rounded-lg border border-border p-4">
               <span className="flex min-w-0 flex-1 basis-40 flex-col"><b className="wrap-anywhere">{a.cab.cliente.nombre}</b>
                 <small className="text-muted-foreground">{a.lineas.length} {a.lineas.length === 1 ? 'servicio' : 'servicios'} · {a.cuando.toLocaleTimeString('es-DO', { hour: 'numeric', minute: '2-digit' })}</small></span>
               <b className="tabular-nums">RD$ {fmt(a.total)}</b>
               <Boton variante="ghost" icono="trash-2" className={QUITAR} onClick={() => onBorrar(a.id)}>Descartar</Boton>
-              <Boton variante="primary" icono="rotate-ccw" onClick={() => onRetomar(a)}>Retomar</Boton>
+              <Boton variante="ghost" icono="rotate-ccw" onClick={() => onRetomar(a)}>Retomar</Boton>
             </li>))}
         </ul>)}
     </Modal>
@@ -66,7 +66,7 @@ export const ATAJOS: [string, string][] = [['F2 o /', 'Buscar en el catálogo'],
 export function ModalAtajos({ onCerrar }: { onCerrar: () => void }) {
   return (
     <Modal abierto onCerrar={onCerrar} titulo="Atajos del teclado" icono="keyboard" tamano="sm" pie={<Boton variante="primary" onClick={onCerrar}>Listo</Boton>}>
-      <dl className="m-0 mb-4 grid gap-2">{ATAJOS.map(([k, t]) => <div key={k} className="flex items-baseline gap-4"><dt className="flex-none basis-34 max-xs:basis-26"><Kbd className="h-auto px-2 py-0.5 text-sm">{k}</Kbd></dt><dd className="m-0">{t}</dd></div>)}</dl>
+      <dl className="m-0 mb-4 grid gap-2">{ATAJOS.map(([k, t]) => <div key={k} className="flex items-baseline gap-4"><dt className="flex-none basis-34 max-xs:basis-26"><Kbd>{k}</Kbd></dt><dd className="m-0">{t}</dd></div>)}</dl>
       <p className="m-0 flex items-center gap-2 text-sm text-muted-foreground"><Icono n="hand" /> En pantalla táctil: mantener pulsada una tarjeta cambia su cantidad o su precio.</p>
     </Modal>
   );

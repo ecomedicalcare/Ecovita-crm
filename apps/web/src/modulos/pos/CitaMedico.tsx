@@ -23,7 +23,7 @@ export function CitaMedico({ medicos, medicoId, citaId, cliente, enLinea, falta,
   return (
     <div className="grid gap-2 pb-4">
       {hoy.length > 0 && <div className="flex flex-wrap items-center gap-2" role="group" aria-label="Citas pendientes de hoy">
-        <small className="flex basis-full items-center gap-1.5 font-semibold text-primary dark:text-primary-claro"><Icono n="calendar-check" /> Tiene cita hoy: ¿cobrar esa?</small>
+        <small className="flex basis-full items-center gap-2 font-semibold text-primary dark:text-primary-claro"><Icono n="calendar-check" /> Tiene cita hoy: ¿cobrar esa?</small>
         {hoy.map((c) => <Paso key={c.id} on={citaId === c.id} className="min-h-10 text-left text-sm font-semibold pointer-coarse:min-h-12"
           onClick={() => onCambiar(citaId === c.id ? { cita_id: 0 } : { cita_id: c.id, ...(c.medico_id ? { medico_id: c.medico_id } : {}) })}>
           {c.hora} · {c.estudio || 'Cita'}{c.medico ? ` · ${c.medico}` : ''}</Paso>)}

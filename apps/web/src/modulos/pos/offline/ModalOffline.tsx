@@ -52,7 +52,7 @@ export function ModalOffline({ equipo, onCambio, onSubir, onCerrar }: { equipo: 
           {!!est?.cola && <Boton variante="primary" icono="upload" ocupado={oc === 'subir'} disabled={!!oc} onClick={() => void (async () => { setOc('subir'); await onSubir(true); setOc(''); cargar(); })()}>Subir ahora</Boton>}
           {rev.length > 0 && <section className="grid gap-2 rounded-lg bg-aviso/10 p-4" aria-label="Por revisar">
             <b className="flex items-center gap-2 text-aviso-texto"><Icono n="triangle-alert" /> Por revisar ({rev.length})</b>
-            <ul className="m-0 grid list-none gap-2 p-0">{rev.map((r) => <li key={r.uuid} className="grid gap-0.5"><span><b>{r.numero}</b> · RD$ {r.total.toLocaleString('es-DO', { minimumFractionDigits: 2 })}</span><small className="text-muted-foreground wrap-anywhere">{r.motivo}</small></li>)}</ul>
+            <ul className="m-0 grid list-none gap-2 p-0">{rev.map((r) => <li key={r.uuid} className="grid gap-1"><span><b>{r.numero}</b> · RD$ {r.total.toLocaleString('es-DO', { minimumFractionDigits: 2 })}</span><small className="text-muted-foreground wrap-anywhere">{r.motivo}</small></li>)}</ul>
             <p className={HINT}>Siguen guardadas en este equipo. Un administrador las revisa; se reintentan al subir.</p>
           </section>}
           <Boton variante="ghost" icono="refresh-cw" ocupado={oc === 'sync'} disabled={!!oc} onClick={() => void hacer('sync', async () => {

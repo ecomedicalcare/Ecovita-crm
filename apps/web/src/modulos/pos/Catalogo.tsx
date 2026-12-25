@@ -16,7 +16,7 @@ const MANTENER_MS = 480;
 /** Rejilla de tarjetas (también la del esqueleto mientras carga, para que nada salte). */
 export const GRILLA = 'm-0 grid list-none grid-cols-pos-catalogo gap-4 p-0 max-md:grid-cols-pos-catalogo-movil max-md:gap-2 max-xs:grid-cols-2 xxs:grid-cols-1';
 /** Tarjeta para el dedo: se hunde al tocarla y, con mouse, sube un poco al pasar (sin hover en táctil). */
-const TARJETA = cn('pos-tactil relative flex size-full cursor-pointer flex-col gap-1.5 rounded-2xl border bg-card p-2 pb-3 text-left text-foreground shadow-elev-1 transition duration-200 ease-suave active:scale-97 motion-reduce:transition-none',
+const TARJETA = cn('pos-tactil relative flex size-full cursor-pointer flex-col gap-2 rounded-2xl border bg-card p-2 text-left text-foreground shadow-elev-1 transition duration-200 ease-suave active:scale-97 motion-reduce:transition-none',
   'pointer-fine:hover:shadow-elev-2 pointer-fine:hover:border-primary/40 animable:pointer-fine:hover:-translate-y-1', FOCO);
 
 export function Catalogo({ items, categorias, enRecibo, oculto, onAgregar, onMantener }: {
@@ -51,7 +51,7 @@ export function Catalogo({ items, categorias, enRecibo, oculto, onAgregar, onMan
                 onContextMenu={(e) => { e.preventDefault(); soltar(); if (!largo.current) onMantener(it); largo.current = true; }}
                 onKeyDown={(e) => { if (e.key === 'Enter' && e.shiftKey) { e.preventDefault(); onMantener(it); } }}
                 onClick={(e) => { if (largo.current) { largo.current = false; return; } onAgregar(it, e.currentTarget); }}>
-                <span className="grid aspect-4/3 min-h-18 w-full flex-none place-items-center overflow-hidden rounded-xl bg-primary/10 text-primary [&_img]:size-full [&_img]:object-cover [&>svg]:size-10" aria-hidden="true">{img ? <img src={img} alt="" loading="lazy" draggable={false} /> : <Icono n={it.tipo === 'producto' ? 'package' : 'stethoscope'} />}</span>
+                <span className="grid aspect-4/3 min-h-18 w-full flex-none place-items-center overflow-hidden rounded-md bg-primary/10 text-primary [&_img]:size-full [&_img]:object-cover [&>svg]:size-10" aria-hidden="true">{img ? <img src={img} alt="" loading="lazy" draggable={false} /> : <Icono n={it.tipo === 'producto' ? 'package' : 'stethoscope'} />}</span>
                 <span className="line-clamp-3 leading-tight font-semibold wrap-anywhere">{it.nombre}</span>
                 <span className="mt-auto font-bold tabular-nums"><small className="font-semibold text-muted-foreground">RD$</small> {fmt(it.precio)}{it.itbis > 0 && <em className="text-xs font-semibold text-muted-foreground not-italic"> + ITBIS</em>}</span>
                 {n > 0 && <span className="absolute top-2 right-2 grid h-7 min-w-7 place-items-center rounded-full bg-primary px-2 text-sm font-bold text-primary-foreground animable:animate-pos-pop" aria-hidden="true">{n % 1 ? n.toFixed(2) : n}</span>}

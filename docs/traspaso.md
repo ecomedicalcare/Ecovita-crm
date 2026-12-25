@@ -210,6 +210,11 @@ tokens releídos) gasta mucho más que el trabajo nuevo. Reglas:
 
 ## 6. Dónde quedamos (25-dic-2026)
 
+> **Parte B · Ventas, POS y Caja M0–M7 (25-dic).** Cero CSS viejo en `modulos/ventas` y `modulos/pos` (5 hojas borradas;
+> `estilos/tokens-ventas.css` y `tokens-pos.css`), piezas del kit, axe limpio, sin saltos de 280 a 1440 px, editor, vista
+> y modales perezosos, espaciado revisado. Detalle en `docs/modulos/finanzas.md` §«Parte B · Ventas, POS y Caja».
+> Sigue el módulo 7 del plan (Contabilidad, Tesorería, Compras y Gasto Express).
+
 > **Parte B · Historia clínica M0–M7 (25-dic).** Cero CSS viejo (4 hojas borradas, `estilos/tokens-historia.css`), piezas
 > del kit, axe limpio, 5 fallas del probador arregladas (atajos, Escape, 404, cambios sin guardar), botones repetidos
 > quitados, la consulta manda su versión al guardar y la firma solo sale de consultas cerradas. Detalle y lo que queda
@@ -1144,8 +1149,8 @@ abiertos, y continúa donde quedó». Con eso basta: la rama y el PR guardan el 
 ### En curso
 - **Parte B · Ventas, POS y Caja (25-dic, hilo «Pasar Ventas, POS y Caja por las 8 fases»):** rama
   `claude/project-thread-gdtdf2`. M0 a M7 de `modulos/ventas` (lista, documento, caja, equipos, validar) y `modulos/pos`.
-  No toca la lógica de cobro ni la API; coordina en `index.css` y `estilos/modulos-propios.css`. Médicos ya está en
-  `main` (#573).
+  No toca la lógica de cobro ni la API; coordina en `index.css` y `estilos/modulos-propios.css`. M0–M7 hechas; PR con
+  fusión automática.
 - **Notas de evolución, Parte B M0-M7 (25-dic):** fallas de datos y guardado en el PR #566; el rediseño es el PR #569
   (rama `modulo/notas-evolucion-ui`) y espera la aprobación de Carlos (detalle en `docs/modulos/notas_evolucion.md`).
 - **Historia clínica, Parte B M0-M7 (25-dic, otra cuenta):** publicada en el PR #568. Sigue fcu-1 sobre Historia, en el

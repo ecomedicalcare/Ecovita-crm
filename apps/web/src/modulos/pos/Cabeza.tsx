@@ -42,7 +42,7 @@ export function Cabeza({ cab, tipos, onCambiar }: { cab: Cab; tipos: { id: numbe
   const [modal, setModal] = useState(false), [nota, setNota] = useState(!!cab.notas), c = cab.cliente, opc = useOpcionesVenta();
   return (
     <div className="grid gap-2 pb-4">
-      <button type="button" className={cn('flex w-full cursor-pointer items-center gap-3 rounded-lg border border-border bg-muted px-3 py-2 text-left text-inherit hover:border-primary/40', FOCO)} onClick={() => setModal(true)} aria-label={`Cliente: ${c.nombre}. Cambiar`}>
+      <button type="button" className={cn('flex w-full cursor-pointer items-center gap-2 rounded-lg border border-border bg-muted p-2 text-left text-inherit hover:border-primary/40', FOCO)} onClick={() => setModal(true)} aria-label={`Cliente: ${c.nombre}. Cambiar`}>
         <span className="grid size-10 flex-none place-items-center rounded-full bg-primary/15 text-primary" aria-hidden="true"><Icono n={c.tipo === 'paciente' ? 'heart-pulse' : c.tipo === 'final' ? 'user-round' : 'building-2'} /></span>
         <span className="flex min-w-0 flex-1 flex-col"><b className="wrap-anywhere">{c.nombre}</b><small className="text-muted-foreground">{[ORIGEN[c.tipo], c.rnc].filter(Boolean).join(' · ')}</small></span>
         <Icono n="chevron-right" />
