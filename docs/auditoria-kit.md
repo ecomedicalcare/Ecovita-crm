@@ -32,7 +32,7 @@ Es una revisión estática del código: señala dónde mirar; la revisión final
 | certificados | ✓ | ✓ | ✓ | ✓ | ✓ | ⚠ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | 92% |
 | compras | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | — | 100% |
 | configuracion | ✓ | ✓ | ⚠ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ⚠ | ⚠ | — | 75% |
-| consultorio | ✓ | ✓ | — | — | — | — | — | ✓ | — | ✓ | ✓ | ✓ | — | 100% |
+| consultorio | ✓ | ✓ | — | — | ✓ | — | — | ✓ | — | ✓ | ✓ | ✓ | — | 100% |
 | contabilidad | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | — | 100% |
 | contactos | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | — | ✓ | ✓ | ✓ | ✓ | ✓ | — | 100% |
 | docmed | ⚠ | ✓ | — | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ⚠ | — | 82% |
@@ -207,10 +207,10 @@ Es una revisión estática del código: señala dónde mirar; la revisión final
 ### consultorio — 100%
 
 - ✓ **Pestañas**: 1 PestanasGoo
-- ✓ **Botones**: 13 del kit · 0 <button> propios
+- ✓ **Botones**: 15 del kit · 0 <button> propios
 - — **Listas**
 - — **Paginación**
-- — **Modales**
+- ✓ **Modales**: 5 usos
 - — **Apilado**
 - — **Scroll**
 - ✓ **Colores**: 0 usos del acento · 0 colores fijos en TSX

@@ -143,7 +143,7 @@ permisos, como hoy.
 ## 6. Rondas
 | Ronda | Qué |
 |---|---|
-| con-1 | Maqueta para aprobar: capturas de la bandeja y de la pantalla de consulta, en celular, tablet y escritorio |
+| con-1 (maqueta hecha, espera a Carlos: D1 y versión A o B) | Maqueta en `/consultorio` (solo superadmin, fuera del menú, datos ficticios) para aprobar: capturas de la bandeja y de la pantalla de consulta, en celular, tablet y escritorio |
 | con-2 | Bandeja (4 pestañas, atender siguiente, estados de la Agenda) |
 | con-3 | Pantalla de consulta (ficha, consulta, historial, guardar y finalizar) |
 | con-4 | Documentos desde la consulta, más las plantillas Licencia médica y Constancia de asistencia |

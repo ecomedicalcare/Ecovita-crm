@@ -1116,6 +1116,10 @@ Para retomar, decirle a la IA: «lee `docs/traspaso.md`, revisa `git log` de `ma
 abiertos, y continúa donde quedó». Con eso basta: la rama y el PR guardan el código; este archivo, el contexto.
 
 ### En curso
+- **Consultorio con-1 (25-dic, hilo aparte):** rama `claude/project-thread-40yeq9`. Maqueta con datos ficticios en
+  `/consultorio` (bandeja) y `/consultorio/1` (consulta, versiones A «3 pasos» y B «una página»), solo superadmin y fuera
+  del menú. Espera a Carlos: nombre del módulo (D1) y versión (D2). Sigue con-2 (bandeja con la API). Evaluación médica
+  va en otro hilo y Pacientes en la otra cuenta: este hilo no los toca.
 - **Skills externas (20-dic, esta cuenta):** rama `modulo/skills-externas`: ponytail, obsidian-skills y ui-ux-pro-max
   como marketplaces en `.claude/settings.json`; spec-kit con `specify init` (skills `speckit-*` y `.specify/`). Notas y
   commits en `.claude/skills/FUENTES-EXTERNAS.md`. Los 14 documentos de base de la otra cuenta están en el PR #495 (abierto).

@@ -79,7 +79,7 @@ export function Examen({ f, poner }: P) {
     <div className="grid gap-4">
       <CampoArea etiqueta="Hallazgos generales" rows={3} placeholder="Hallazgos generales de la exploración…" value={f.ex} onChange={(e) => poner('ex', e.target.value)} />
       <details className="group rounded-md border border-border">
-        <summary className="flex min-h-12 cursor-pointer list-none flex-wrap items-center gap-2 px-4 py-2 text-sm font-semibold">
+        <summary className="flex min-h-12 cursor-pointer list-none flex-wrap items-center gap-2 p-4 text-sm font-semibold">
           <Icono n="list-tree" className="size-4" /> Examen por sistemas
           <span className="text-xs font-normal text-muted-foreground">{n ? `${n} de ${Object.keys(SISTEMAS).length} con datos` : 'Opcional'}</span>
           <Icono n="chevron-down" className="ml-auto size-4 transition-transform group-open:rotate-180" />
@@ -156,17 +156,19 @@ export function Medicamentos({ f, poner }: P) {
 
 export function Plan({ f, poner }: P) {
   return (
-    <div className="grid gap-4">
+    <div className="grid gap-6">
       <CampoArea etiqueta="Plan de tratamiento" rows={3} value={f.plan} onChange={(e) => poner('plan', e.target.value)} />
       <Medicamentos f={f} poner={poner} />
       <CampoArea etiqueta="Indicaciones al paciente" rows={2} claseEntrada="min-h-16" value={f.ind} onChange={(e) => poner('ind', e.target.value)} />
+      <div className="grid gap-2">
       <div className={DOS}>
         <Fecha etiqueta="Próximo control" valor={f.prox} onCambiar={(v) => poner('prox', v)} />
-        <div className="self-end pb-2"><Interruptor etiqueta="Apartar la cita al finalizar" checked={f.agendar} onChange={(e) => poner('agendar', e.target.checked)} /></div>
+        <div className="self-end sm:pb-2"><Interruptor etiqueta="Apartar la cita al finalizar" checked={f.agendar} onChange={(e) => poner('agendar', e.target.checked)} /></div>
       </div>
       <Atajos titulo="Control en">
         {CONTROLES.map(([v, t]) => <Boton key={v} tamano="sm" className={ATAJO} presionado={f.prox === v} onClick={() => poner('prox', v)}>{t}</Boton>)}
       </Atajos>
+      </div>
       <CampoArea etiqueta="Notas privadas" ayuda="Solo las ven tú y el superadministrador. No salen en el PDF." rows={2} claseEntrada="min-h-16" value={f.priv} onChange={(e) => poner('priv', e.target.value)} />
     </div>
   );
