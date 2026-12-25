@@ -55,7 +55,7 @@ export function useEdicion(d: ConsultaConsultorio) {
   }, []);
 
   /** Una sola petición a la vez: el autoguardado cede el turno; lo que pidió la persona espera a que termine lo que va en camino. */
-  const enviar = useCallback(async <T,>(pedir: () => Promise<T>, silencioso = false): Promise<T | null> => {
+  const enviar = useCallback(async <T,>(pedir: () => Promise<T>, silencioso = false, guarda = true): Promise<T | null> => {
     if (enVuelo.current && silencioso) return null;
     while (enVuelo.current) await enVuelo.current.catch(() => undefined);
     const va = pedir();
@@ -64,7 +64,9 @@ export function useEdicion(d: ConsultaConsultorio) {
     setEstado({ tono: 'busy', txt: 'Guardando…' });
     try { return await va; } catch (e) {
       const ajeno = e instanceof ErrorApi && e.codigo === 'cambio_ajeno';
-      setEstado({ tono: 'danger', txt: ajeno ? 'Cambió en otra pestaña: pulsa Guardar' : `No se guardó. ${errorDe(e)}` });
+      // Descartar no guarda nada: la barra dice cómo está el borrador, no «No se guardó»
+      if (!guarda && !ajeno) setEstado(guardado.current === fRef.current ? { tono: 'ok', txt: 'Borrador guardado' } : { tono: 'warn', txt: 'Cambios sin guardar' });
+      else setEstado({ tono: 'danger', txt: ajeno ? 'Cambió en otra pestaña: pulsa Guardar' : `No se guardó. ${errorDe(e)}` });
       if (ajeno && !silencioso) choque.current = true;
       else if (!silencioso) toast('error', errorDe(e));
       return null;
@@ -128,7 +130,7 @@ export function useEdicion(d: ConsultaConsultorio) {
     if (!r) { if (choque.current) await resolver(); return; }
     r.avisos.forEach((a) => toast('warn', a));
     toast(r.cita_aviso ? 'warn' : 'ok', r.cita_aviso ? `${r.msg} ${r.cita_aviso}` : r.msg, r.cita_aviso ? { ms: 9000 } : {});
-    if (x.agendar && x.prox) return salir(enCrm.agendar(d.expediente.paciente.id, x.prox));
+    if (x.agendar && x.prox) return salir(enCrm.agendar(d.expediente.paciente.id, x.prox, Number(x.medico_id)));
     if (!r.siguiente) return salir('/consultorio');
     flushSync(() => setSucio(false));
     const sig = await confirmar({ title: `Sigue ${r.siguiente.nombre}`, text: 'Ya espera en la sala.', icon: 'info', confirmButtonText: 'Atender siguiente', cancelButtonText: 'Volver al consultorio' });
@@ -138,7 +140,7 @@ export function useEdicion(d: ConsultaConsultorio) {
 
   const descartar = useCallback(async () => {
     if (!(await confirmar({ title: `¿Descartar la consulta de ${quien}?`, text: 'Se quita el borrador y el paciente vuelve a «Por atender».', icon: 'warning', confirmButtonText: 'Descartar', cancelButtonText: 'Seguir editando', confirmButtonColor: 'danger' })).isConfirmed) return;
-    const r = await enviar(() => pedirDescartar(id));
+    const r = await enviar(() => pedirDescartar(id), false, false);
     if (r) { toast('ok', 'Consulta descartada.'); salir('/consultorio'); }
   }, [enviar, id, quien, salir]);
 

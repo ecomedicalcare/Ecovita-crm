@@ -8,7 +8,7 @@ export type EstadoConsultorio = 'atencion' | 'sala' | 'confirmada' | 'pendiente'
 export interface FilaConsultorio {
   cita_id: number | null; consulta_id: number | null; paciente_id: number | null; hc_id: number | null;
   nombre: string; edad: string; sexo: string | null; expediente: string | null; telefono: string | null; alergias: string[];
-  motivo: string | null; tipo: string | null; medico: string | null;
+  motivo: string | null; tipo: string | null; medico_id: number | null; medico: string | null;
   /** 'AAAA-MM-DD HH:MM:SS' de la cita, de la consulta o del control (este, sin hora). */
   fecha: string; estado: EstadoConsultorio;
   /** Por atender: minutos desde la llegada. Finalizadas: minutos que duró. */

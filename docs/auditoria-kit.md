@@ -65,7 +65,7 @@ Es una revisión estática del código: señala dónde mirar; la revisión final
 | usuarios | ⚠ | ✓ | ✓ | — | ✓ | — | — | ✓ | ✓ | ✓ | ✓ | ✓ | — | 89% |
 | vademecum | ✓ | ✓ | ⚠ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | — | 92% |
 | validar | — | — | — | — | — | — | — | ✓ | — | ⚠ | ✓ | ✓ | — | 75% |
-| ventas | ✓ | ✓ | ⚠ | ✓ | ✓ | — | — | ✓ | — | ✓ | ✓ | ✓ | — | 89% |
+| ventas | ✓ | ✓ | — | ✓ | ✓ | — | — | ✓ | — | ✓ | ✓ | ✓ | — | 100% |
 | marco/apps | — | ✓ | — | — | ✓ | — | — | ✓ | — | ⚠ | ✓ | ✓ | — | 83% |
 | marco/barra | — | ✓ | — | — | — | — | — | ✓ | — | ⚠ | ✓ | ✓ | — | 80% |
 | marco/cuenta | — | ✓ | — | — | — | — | — | ✓ | — | ⚠ | ✓ | ✓ | — | 80% |
@@ -162,7 +162,7 @@ Es una revisión estática del código: señala dónde mirar; la revisión final
 - ✓ **Botones**: 63 del kit · 14 <button> propios
 - ✓ **Listas**: 3 listas del kit
 - ✓ **Paginación**: 1 Paginacion
-- ✓ **Modales**: 89 usos
+- ✓ **Modales**: 90 usos
 - ⚠ **Apilado**: sin ck-apilado: certificados/detalle/PaginaDetalle.tsx
 - ✓ **Scroll**: 1 hoja(s) con scroll cuidado
 - ✓ **Colores**: 16 usos del acento · 60 colores fijos en TSX
@@ -485,7 +485,7 @@ Es una revisión estática del código: señala dónde mirar; la revisión final
 - ✓ **Modales**: 40 usos
 - — **Apilado**
 - — **Scroll**
-- ✓ **Colores**: 75 usos del acento · 60 colores fijos en TSX
+- ✓ **Colores**: 75 usos del acento · 61 colores fijos en TSX
 - — **Responsive**: usa solo el kit
 - ✓ **Estados**: 7
 - ✓ **Íconos**: 71 Icono · 2 <svg> propios
@@ -578,7 +578,7 @@ Es una revisión estática del código: señala dónde mirar; la revisión final
 - ✓ **Botones**: 36 del kit · 9 <button> propios
 - — **Listas**
 - — **Paginación**
-- ✓ **Modales**: 36 usos
+- ✓ **Modales**: 40 usos
 - — **Apilado**
 - — **Scroll**
 - ✓ **Colores**: 18 usos del acento · 0 colores fijos en TSX
@@ -732,13 +732,13 @@ Es una revisión estática del código: señala dónde mirar; la revisión final
 - ✓ **Oscuro**: variables del kit
 - — **Gráficas 3D**
 
-### ventas — 89%
+### ventas — 100%
 
 - ✓ **Pestañas**: 2 PestanasGoo
-- ✓ **Botones**: 62 del kit · 3 <button> propios
-- ⚠ **Listas**: 0 listas del kit y 1 <table> propia(s) (vista previa)
+- ✓ **Botones**: 63 del kit · 3 <button> propios
+- — **Listas**
 - ✓ **Paginación**: 1 Paginacion
-- ✓ **Modales**: 48 usos
+- ✓ **Modales**: 51 usos
 - — **Apilado**
 - — **Scroll**
 - ✓ **Colores**: 10 usos del acento · 4 colores fijos en TSX

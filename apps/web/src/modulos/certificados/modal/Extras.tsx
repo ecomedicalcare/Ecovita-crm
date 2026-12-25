@@ -3,7 +3,8 @@ import { NotaCampo, SeccionPanel } from '@/components/ecognia/Bloques';
 import { Casilla, GrupoOpciones, Opcion } from '@/components/ecognia/Chips';
 import type { Tono } from '@/components/ecognia/tonos';
 import { MESES_C } from '../util';
-import { RANGOS, diasVigencia, fechaFin, vigenciaMala, type ErroresCert, type FormCert } from './estado';
+import { rangoCert } from '@ecovita/shared';
+import { SIGNO, diasVigencia, fechaFin, vigenciaMala, type ErroresCert, type FormCert } from './estado';
 import { PAR } from './piezas';
 import { imcOms } from './texto';
 
@@ -41,7 +42,7 @@ export function PorTipo({ f, poner, errores, incap }: Props & { incap: (v: boole
   return null;
 }
 
-type Signo = keyof typeof RANGOS;
+type Signo = keyof typeof SIGNO;
 const EJ: Record<Signo, [string, string, string]> = { ta_s: ['TA sistólica', 'mmHg', '120'], ta_d: ['TA diastólica', 'mmHg', '80'], fc: ['Frec. cardíaca', 'l/m', '80'], resp: ['Respiración', 'r/m', '16'], peso: ['Peso', '', ''], talla: ['Talla', 'cm', '165'] };
 const TONO_IMC = (c: string): Tono => (c === 'Normal' ? 'ok' : c.includes('Obesidad') || c.includes('severo') ? 'peligro' : 'aviso');
 
@@ -51,7 +52,7 @@ export function Signos({ f, poner, errores }: Props) {
   const unidad = (u: 'kg' | 'lbs') => { if (u === f.unidad) return; const p = parseFloat(f.peso) || 0;
     poner({ unidad: u, peso: p > 0 ? (u === 'lbs' ? p * 2.20462 : p / 2.20462).toFixed(1) : f.peso }); };
   const num = (k: Signo, extra?: { unidad: string; placeholder: string }) => (
-    <CampoNumero etiqueta={EJ[k][0]} unidad={EJ[k][1]} placeholder={EJ[k][2]} {...extra} decimales={k === 'peso' || k === 'talla'} min={RANGOS[k][0]} max={RANGOS[k][1]} error={errores[k]} valor={f[k]} onCambiar={(v) => poner({ [k]: v })} />);
+    <CampoNumero etiqueta={EJ[k][0]} unidad={EJ[k][1]} placeholder={EJ[k][2]} {...extra} decimales={k === 'peso' || k === 'talla'} min={rangoCert(SIGNO[k], f.unidad)[0]} max={rangoCert(SIGNO[k], f.unidad)[1]} error={errores[k]} valor={f[k]} onCambiar={(v) => poner({ [k]: v })} />);
   return (
     <div className={PAR}>
       <div><SeccionPanel className="gap-4" titulo="Signos vitales" icono="heart-pulse" extra={<Interruptor checked={f.svIncluir} onChange={(e) => poner({ svIncluir: e.target.checked })} aria-label="Incluir los signos vitales en el PDF" etiqueta="En el PDF" />}>

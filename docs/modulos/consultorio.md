@@ -59,6 +59,15 @@ servicios de Historia, y la sala y el estado de la cita son los de la Agenda.
 - Un signo fuera de lo que acepta la base se marca al escribirlo y no deja finalizar.
 - Descartar devuelve al paciente a la sala si la cita sigue abierta.
 
+## Cierre del módulo (25-dic-2026)
+- [x] Todos los botones probados. Corregido: borrar la fecha tumbaba la consulta, un segundo Enter agregaba un diagnóstico que
+      nadie eligió, «Atender siguiente» se atascaba con una cita sin paciente, el control se apartaba sin médico, la alergia se
+      cerraba sin preguntar, la barra decía «No se guardó» al no poder descartar y la orden vacía preguntaba por el diagnóstico.
+- [x] El aviso de cambios sin guardar es uno solo para todo Ecognia (`SUCIOS` en `components/ecognia/Formulario.tsx`): una
+      ventana ya no tapa el de la página.
+- [x] Pruebas: API y web `consultorio-*.test.ts`, `certificados-reglas.test.ts`; de punta a punta, 48 a 51 y 53 a 57.
+- Para fcu-2: desde Historia clínica, «Agendar» el control todavía no lleva el médico (`enCrm.agendar` ya lo acepta).
+
 ## Notas para soporte
 - Cada guardado lleva la `version` que leyó la pantalla; si otra pestaña guardó antes, la API responde 409 `cambio_ajeno` y
   la persona elige cuál queda. El autoguardado nunca elige solo.

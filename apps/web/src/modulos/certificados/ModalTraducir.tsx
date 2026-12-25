@@ -40,6 +40,8 @@ export function ModalTraducir({ id, op, onCerrar }: { id: number | null; op: Opc
     if (!txt.trim()) return toast('warn', 'El cuerpo no puede quedar vacío');
     // con-4: una licencia firmada no queda con «[REPOSO_DIAS]» sin llenar
     if (d.tipo && esDeConsulta(d.tipo) && textoPendiente(txt)) return toast('warn', 'Queda un dato entre corchetes sin completar.');
+    // «No apto»: en español y en inglés lo revisa la API; en los demás idiomas, la plantilla de viaje también dice que está apto
+    if (d.tipo === 'viaje' && !d.apto && !['es', 'en'].includes(destino) && txt.includes(cuerpoParaTipo('viaje', letraSexo(d.paciente), destino, false, op.plantillas, d.paciente).split(/[.,。、]/)[0]!.trim())) return toast('warn', 'El certificado está marcado «No apto», pero este texto dice que puede viajar.');
     setGuardando(true);
     try { await enviar('idioma', { cert_id: d.id, idioma_certificado: destino, texto_personalizado: txt.trim() }); toast('ok', 'Certificado traducido'); onCerrar(); }
     catch (e) { toast('error', (e as Error).message || 'Error al guardar'); } finally { setGuardando(false); }

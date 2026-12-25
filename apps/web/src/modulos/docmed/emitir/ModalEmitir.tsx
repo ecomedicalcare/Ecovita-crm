@@ -78,6 +78,11 @@ export function ModalEmitir({ ambito, op, pedido, onCerrar, alPapelera, alEmitir
 
   const guardar = async (imprimir = false) => {
     if (!validar()) return;
+    // Primero, que haya algo que emitir; después se pregunta por el diagnóstico
+    const cuerpo = edit ? (textos[edit.tipo] ?? '').trim() : '';
+    if (edit?.tipo === 'receta' && !meds.length) return void toast('warn', 'Una receta necesita al menos un medicamento.');
+    if (edit && !['receta', 'general'].includes(edit.tipo) && cuerpo.length < 3) return void toast('warn', 'La indicación está vacía.');
+    if (!edit && !sale.length) return void toast('warn', 'No hay nada que emitir: escribe una indicación o agrega un medicamento.');
     if (op.opc.pideDx && !dx.trim() && !(await confirmar({ title: 'Sin diagnóstico', html: 'No escribiste el <b>diagnóstico</b>. ¿Emitir de todos modos?', confirmButtonText: 'Sí, emitir', cancelButtonText: 'Escribirlo' })).isConfirmed) return;
     const base = { paciente_id: pac!.id, medico_id: med, fecha_emision: fecha, diagnostico: dx.trim(), signos: signosLimpios(sv), consulta_id: pedido?.consulta?.id };
     const medicamentos = meds.map(({ _k: _x, dosis_usual: _d, ...m }) => m);
@@ -85,9 +90,6 @@ export function ModalEmitir({ ambito, op, pedido, onCerrar, alPapelera, alEmitir
     setOcupado(true);
     try {
       if (edit) {
-        const cuerpo = (textos[edit.tipo] ?? '').trim();
-        if (edit.tipo === 'receta' && !meds.length) return void toast('warn', 'Una receta necesita al menos un medicamento.');
-        if (!['receta', 'general'].includes(edit.tipo) && cuerpo.length < 3) return void toast('warn', 'La indicación está vacía.');
         if (imprimir) espera = abrirEspera();
         const r = await enviar('editar', { ...base, id: edit.id, cuerpo, medicamentos });
         setSucio(false); onCerrar();
@@ -95,7 +97,6 @@ export function ModalEmitir({ ambito, op, pedido, onCerrar, alPapelera, alEmitir
         toast('ok', r.msg, { accion: { txt: 'Ver PDF', fn: () => verPdf([edit.id]) } });
         return;
       }
-      if (!sale.length) return void toast('warn', 'No hay nada que emitir: escribe una indicación o agrega un medicamento.');
       if (meds.some((m) => m.es_controlado) && !(await confirmar({ title: 'Incluye medicamentos controlados', html: 'La receta lleva uno o más <b>medicamentos controlados</b>. ¿Emitirla?', confirmButtonText: 'Sí, emitir', confirmButtonColor: 'danger' })).isConfirmed) return;
       if (imprimir) espera = abrirEspera();
       const r = await enviar<{ msg: string; docs: { id: number; numero: string; tipo: string }[] }>('emitir', { ...base, docs: conTexto.map((k) => ({ tipo: k, cuerpo: textos[k]!.trim() })), medicamentos });
