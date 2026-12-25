@@ -6,7 +6,7 @@
  * Los umbrales están en UMBRALES_EVAL (evaluacion-2c parte 2 los hace editables en Configuraciones).
  */
 import { SNELLEN, type ExtraEval, type SeveridadEval } from './evaluacion-extra.js';
-import { CIE10_EVAL } from './evaluacion-diag.js';
+import { CIE10_EVAL, type DecisionEval, type DecisionesEval } from './evaluacion-diag.js';
 import { leerAudio, leerEspiro, leerLab } from './evaluacion-pruebas.js';
 
 export interface HallazgoAuto {
@@ -74,6 +74,12 @@ function signos(v: Valores, imc: number | null, U: UmbralesEval): HallazgoAuto[]
   else if (fc && fc < U.fc_baja) out.push({ clave: 'fc', seccion: 'signos', texto: `Bradicardia (${fc} lpm)`, severidad: 'leve', cie10: 'R00.1', estudio: 'Electrocardiograma' });
   const tp = n(v.sv_temperatura);
   if (tp && tp >= U.temp_fiebre) out.push({ clave: 'temp', seccion: 'signos', texto: `Fiebre (${tp} °C)`, severidad: 'moderada', cie10: 'R50.9', recomendacion: 'Reevaluar cuando ceda el cuadro febril.' });
+  else if (tp && tp >= 37.3) out.push({ clave: 'temp', seccion: 'signos', texto: `Febrícula (${tp} °C)`, severidad: 'leve' });
+  else if (tp && tp < 35) out.push({ clave: 'temp', seccion: 'signos', texto: `Hipotermia (${tp} °C)`, severidad: 'severa', cie10: 'R68.0' });
+  else if (tp && tp < 36) out.push({ clave: 'temp', seccion: 'signos', texto: `Temperatura baja (${tp} °C)`, severidad: 'leve' });
+  const fr = n(v.sv_fr); // los mismos cortes que muestra el semáforo de la sección
+  if (fr && fr > 20) out.push({ clave: 'fr', seccion: 'signos', texto: `Taquipnea (${fr} rpm)`, severidad: fr > 24 ? 'severa' : 'moderada', cie10: 'R06.8' });
+  else if (fr && fr < 12) out.push({ clave: 'fr', seccion: 'signos', texto: `Bradipnea (${fr} rpm)`, severidad: fr < 10 ? 'severa' : 'moderada', cie10: 'R06.8' });
   const sp = n(v.sv_spo2);
   if (sp && sp < U.spo2_baja) out.push({ clave: 'spo2', seccion: 'signos', texto: `Saturación de oxígeno baja (${sp} %)`, severidad: sp < U.spo2_critica ? 'severa' : 'moderada',
     alerta: sp < U.spo2_critica, cie10: 'R09.8', referir: 'Neumología', estudio: 'Espirometría' });
@@ -127,8 +133,19 @@ export function hallazgosAuto(v: Valores, ex: ExtraEval, sexo: string, imc: numb
 export const nombreCie = (c: string) => CIE10_EVAL[c] ?? c;
 export const ORDEN_SEV: Record<SeveridadEval, number> = { leve: 1, moderada: 2, severa: 3 };
 
+/** Huella corta de lo que el médico vio al decidir. */
+const huella = (x: string) => { let h = 5381; for (let i = 0; i < x.length; i++) h = ((h * 33) ^ x.charCodeAt(i)) >>> 0; return h.toString(36); };
+/**
+ * La decisión vale para lo que el médico vio (texto y severidad). Si cambia el valor vuelve a «sin verificar»: antes, quien
+ * descartaba una presión de 150/95 dejaba descartada también una crisis de 195/125. Las decisiones guardadas con la clave
+ * de antes ya no coinciden y se vuelven a pedir.
+ */
+export const claveHallazgo = (h: HallazgoAuto) => `h:${h.clave.replace(/\d+$/, '')}:${huella(`${h.severidad}|${h.texto}`)}`;
+export const claveDx = (d: { codigo: string; por: string[] }) => `dx:${d.codigo}:${huella([...d.por].sort().join('|'))}`;
+export const decisionDe = (h: HallazgoAuto, dec: DecisionesEval): DecisionEval | undefined => dec[claveHallazgo(h)];
+
 /** Los automáticos que el médico no descartó (los confirmados y los aún sugeridos). */
-export const autoVigentes = (auto: HallazgoAuto[], dec: Record<string, string>) => auto.filter((h) => dec[`h:${h.clave}`] !== 'descartado');
+export const autoVigentes = (auto: HallazgoAuto[], dec: DecisionesEval) => auto.filter((h) => decisionDe(h, dec) !== 'descartado');
 
 /**
  * «Generar automáticamente» la post-evaluación: recomendaciones y estudios de los hallazgos vigentes, alertas críticas

@@ -296,3 +296,14 @@ Al cerrar evaluacion-3: Historia clínica › Documentos y Pacientes abren las e
 - El aviso de eliminar ya no promete restaurar desde una papelera que todavía no existe (plan pap-0 a pap-4).
 - Pruebas: `e2e/flujos/48-evaluacion-lista.spec.ts` y `apps/web/test/evaluacion-correos.test.ts`.
 - **Sigue la entrega 2:** el formulario y el cierre del módulo (rama `modulo/evaluacion_medica-form`).
+
+## Parte B · fallas 2: datos clínicos (25-dic-2026, revisores del cierre)
+- **Lo descartado no tapa lo nuevo:** confirmar o descartar un hallazgo vale para el valor visto; si cambia, vuelve a «sin
+  verificar». Las decisiones de antes se piden otra vez.
+- **«<» y «>»** se conservan («PA <140/90»): antes se borraba lo escrito entre los dos.
+- **Lo imposible se rechaza con su campo** (saturación 980, FC 999); antes se recortaba, se vaciaba o se firmaba. Igual una
+  alergia, cirugía o puesto a medias. Reglas en `packages/shared/src/evaluacion-reglas.ts`, las mismas en pantalla y API.
+- **Quitar la última cirugía o alergia** la quita también del PDF y de la historia clínica.
+- **«Apto»** ya no arrastra restricciones marcadas antes, y la historia recibe su texto, no la clave.
+- **El motor** detecta también taquipnea, bradipnea, hipotermia y febrícula, como el semáforo.
+- Pruebas: `evaluacion-reglas.test.ts`, `evaluacion-guardar.test.ts` y `e2e/flujos/49-evaluacion-reglas.spec.ts`.

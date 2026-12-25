@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { APTITUD_EVAL, SECCIONES_EVAL, autoVigentes, type FormEval } from '@ecovita/shared';
+import { APTITUD_EVAL, SECCIONES_EVAL, autoVigentes, decisionDe, type FormEval } from '@ecovita/shared';
 import { Boton, Icono, Modal } from '@/kit';
 import { estadoSec } from './avance';
 import type { Fe } from './useFormEval';
@@ -14,7 +14,7 @@ const APT = Object.fromEntries(APTITUD_EVAL.map(([k, l, t]) => [k, [l, t]]));
 export function ModalFirmar({ abierto, f, d, ocupado, cerrar, firmar }: { abierto: boolean; f: Fe; d: FormEval; ocupado: boolean; cerrar: () => void; firmar: () => void }) {
   const [ok, setOk] = useState(false);
   const med = d.medicos.find((m) => m.id === f.medico), apt = f.txt('aptitud');
-  const vig = autoVigentes(f.auto, f.ex.decisiones), sinVer = vig.filter((h) => !f.ex.decisiones[`h:${h.clave}`]);
+  const vig = autoVigentes(f.auto, f.ex.decisiones), sinVer = vig.filter((h) => !decisionDe(h, f.ex.decisiones));
   const pend = SECCIONES_EVAL.filter(([s]) => ['is-empty', 'is-half'].includes(estadoSec(f.prog.sec[s], s)[0])).map(([, t]) => t);
   const salir = () => { setOk(false); cerrar(); };
   return (

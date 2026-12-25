@@ -1,4 +1,4 @@
-import { autoVigentes, dxSugeridos, type DiagnosticoEval } from '@ecovita/shared';
+import { autoVigentes, claveDx, dxSugeridos, type DiagnosticoEval } from '@ecovita/shared';
 import { useState } from 'react';
 import { Autocompletar, Boton, BotonIcono, Icono, toast } from '@/kit';
 import { ModalUmbrales } from '../ModalUmbrales';
@@ -15,8 +15,8 @@ import { Post } from './Post';
  */
 export function Diagnostico({ f }: { f: Fe }) {
   const vig = autoVigentes(f.auto, f.ex.decisiones), dx = f.ex.diagnosticos;
-  const sug = dxSugeridos(vig).filter((s) => !dx.some((d) => d.codigo === s.codigo) && f.ex.decisiones[`dx:${s.codigo}`] !== 'descartado');
-  const descartados = dxSugeridos(vig).filter((s) => f.ex.decisiones[`dx:${s.codigo}`] === 'descartado' && !dx.some((d) => d.codigo === s.codigo));
+  const sug = dxSugeridos(vig).filter((s) => !dx.some((d) => d.codigo === s.codigo) && f.ex.decisiones[claveDx(s)] !== 'descartado');
+  const descartados = dxSugeridos(vig).filter((s) => f.ex.decisiones[claveDx(s)] === 'descartado' && !dx.some((d) => d.codigo === s.codigo));
   const poner = (l: DiagnosticoEval[]) => f.ponerEx('diagnosticos', l);
   const agregar = (d: DiagnosticoEval) => {
     if (dx.some((x) => (d.codigo && x.codigo === d.codigo) || x.nombre === d.nombre)) { toast('info', 'Ese diagnóstico ya está.'); return; }
@@ -24,7 +24,7 @@ export function Diagnostico({ f }: { f: Fe }) {
     poner([...dx, d]);
   };
   const [umb, setUmb] = useState(false);
-  const confirmar = (codigo: string, nombre: string) => { agregar({ codigo, nombre, origen: 'auto' }); decidir(f, `dx:${codigo}`, 'confirmado'); };
+  const confirmar = (s: ReturnType<typeof dxSugeridos>[number]) => { agregar({ codigo: s.codigo, nombre: s.nombre, origen: 'auto' }); decidir(f, claveDx(s), 'confirmado'); };
   return (
     <Seccion id="diagnostico" f={f} extra={f.puedeConfig ? <Boton variante="ghost" tamano="sm" icono="sliders-horizontal" onClick={() => setUmb(true)}>Umbrales</Boton> : undefined}>
       <ModalUmbrales abierto={umb} actual={f.umb} cerrar={() => setUmb(false)} />
@@ -40,8 +40,8 @@ export function Diagnostico({ f }: { f: Fe }) {
               <span className="ck-tag ck-tag--warn">Sin verificar</span>
               <span className="ev-hz__t"><span className="ck-code">{s.codigo}</span> {s.nombre}<small className="ev-auto__ori">Por: {s.por.join(' · ')}</small></span>
               {!f.ro && <span className="ev-auto__acts">
-                <Boton variante="soft" tamano="sm" icono="check" onClick={() => confirmar(s.codigo, s.nombre)}>Confirmar</Boton>
-                <Boton variante="ghost" tamano="sm" icono="x" onClick={() => decidir(f, `dx:${s.codigo}`, 'descartado')}>Descartar</Boton></span>}
+                <Boton variante="soft" tamano="sm" icono="check" onClick={() => confirmar(s)}>Confirmar</Boton>
+                <Boton variante="ghost" tamano="sm" icono="x" onClick={() => decidir(f, claveDx(s), 'descartado')}>Descartar</Boton></span>}
             </li>))}
         </ul>}
         {dx.length > 0 ? <ul className="ev-hz__l">
@@ -49,11 +49,11 @@ export function Diagnostico({ f }: { f: Fe }) {
             <li key={`${d.codigo}${i}`} className="ev-hz__i ev-dx__ok">
               <span className="ck-tag ck-tag--ok"><Icono n="check" /> {d.origen === 'auto' ? 'Confirmado' : 'Del médico'}</span>
               <span className="ev-hz__t">{d.codigo && <span className="ck-code">{d.codigo}</span>} {d.nombre}</span>
-              {!f.ro && <BotonIcono icono="x" etiqueta="Quitar diagnóstico" onClick={() => { poner(dx.filter((_, j) => j !== i)); if (d.codigo) decidir(f, `dx:${d.codigo}`, null); }} />}
+              {!f.ro && <BotonIcono icono="x" etiqueta="Quitar diagnóstico" onClick={() => poner(dx.filter((_, j) => j !== i))} />}
             </li>))}
         </ul> : !sug.length && <p className="ev-help">Sin diagnósticos registrados. Búscalos por código o nombre.</p>}
         {descartados.length > 0 && <p className="ev-help ev-help--sm"><Icono n="eye-off" /> Descartados: {descartados.map((s) => (
-          <button key={s.codigo} type="button" className="ev-dx__rest" disabled={f.ro} onClick={() => decidir(f, `dx:${s.codigo}`, null)} title="Volver a sugerirlo">{s.codigo}</button>))}</p>}
+          <button key={s.codigo} type="button" className="ev-dx__rest" disabled={f.ro} onClick={() => decidir(f, claveDx(s), null)} title="Volver a sugerirlo">{s.codigo}</button>))}</p>}
         {!f.ro && <div className="ck-field ev-dx__buscar">
           <label className="ck-label" htmlFor="evCie">Agregar diagnóstico</label>
           <div className="ck-search"><Icono n="search" />

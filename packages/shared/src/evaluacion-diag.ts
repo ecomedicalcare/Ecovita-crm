@@ -4,6 +4,8 @@
  * críticas y estudios complementarios) y las decisiones del médico sobre lo sugerido (confirmar / descartar), que quedan
  * como traza. Van en columnas jsonb de clinico.evaluaciones (sql/pg/025); `limpiarDiagEval` es su única puerta de entrada.
  */
+import { quitarEtiquetas } from './evaluacion-texto.js';
+
 export interface DiagnosticoEval { codigo: string; nombre: string; origen: 'auto' | 'medico' }
 export interface PostEval { recomendaciones: string[]; alertas: string[]; estudios: string[] }
 /** Decisión del médico por clave: hallazgo automático («h:…») o diagnóstico sugerido («dx:…»). */
@@ -17,6 +19,7 @@ export const CIE10_EVAL: Record<string, string> = {
   I10: 'Hipertensión esencial (primaria)', 'R03.0': 'Lectura elevada de la presión arterial, sin diagnóstico de hipertensión',
   'I95.9': 'Hipotensión, no especificada', 'E66.9': 'Obesidad, no especificada', 'R63.4': 'Pérdida anormal de peso',
   'R00.0': 'Taquicardia, no especificada', 'R00.1': 'Bradicardia, no especificada', 'R50.9': 'Fiebre, no especificada',
+  'R06.8': 'Otras anormalidades de la respiración y las no especificadas', 'R68.0': 'Hipotermia no asociada con baja temperatura del ambiente',
   'R09.8': 'Otros síntomas y signos especificados que involucran los sistemas circulatorio y respiratorio',
   'H52.7': 'Trastorno de la refracción, no especificado', 'H54.7': 'Disminución de la agudeza visual, sin especificación',
   'H53.5': 'Deficiencias de la visión cromática', 'H91.9': 'Hipoacusia, no especificada', 'H83.3': 'Efectos del ruido sobre el oído interno',
@@ -29,7 +32,7 @@ export const CIE10_EVAL: Record<string, string> = {
 
 type O = Record<string, unknown>;
 const obj = (x: unknown): O => (x && typeof x === 'object' && !Array.isArray(x) ? (x as O) : {});
-const t = (x: unknown, max: number) => (typeof x === 'string' ? x : '').replace(/<[^>]*>/g, '').replace(/\s+/g, ' ').trim().slice(0, max);
+const t = (x: unknown, max: number) => quitarEtiquetas(typeof x === 'string' ? x : '').replace(/\s+/g, ' ').trim().slice(0, max);
 const lista = (x: unknown, max: number, n: number) => [...new Set((Array.isArray(x) ? x : []).map((y) => t(y, max)).filter(Boolean))].slice(0, n);
 export const codigoCie = (x: unknown) => t(x, 10).toUpperCase().replace(/[^A-Z0-9.]/g, '');
 
@@ -42,7 +45,7 @@ export function limpiarDiagEval(e: O) {
   const p = obj(e.post);
   const post: PostEval = { recomendaciones: lista(p.recomendaciones, 300, 30), alertas: lista(p.alertas, 300, 20), estudios: lista(p.estudios, 200, 20) };
   const decisiones: DecisionesEval = {};
-  for (const [k, v] of Object.entries(obj(e.decisiones)).slice(0, 200))
+  for (const [k, v] of Object.entries(obj(e.decisiones)).slice(-200))
     if (/^(h|dx):[\w.:-]{1,60}$/.test(k) && (v === 'confirmado' || v === 'descartado')) decisiones[k] = v;
   return { diagnosticos, post, decisiones };
 }
