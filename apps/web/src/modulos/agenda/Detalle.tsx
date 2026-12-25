@@ -12,6 +12,7 @@ import { urlArchivo } from '@/lib/archivos';
 import { rutaHcPaciente } from '../historia/rutas';
 import { claveCita, cita, enviar } from './api';
 import { colorDe, diaLargo, dinero, h12, nombreEstado } from './util';
+import { enlaceWa, textoCita } from '@/lib/whatsapp';
 
 /**
  * Detalle de la cita (agModalDetalle del CRM): estado y sala, fecha y hora, estudios con su médico y costo, cobro,
@@ -21,7 +22,6 @@ import { colorDe, diaLargo, dinero, h12, nombreEstado } from './util';
 export type AccionCita = 'llegada' | 'atencion' | 'deshacer' | 'llamar' | 'confirmada' | 'completada' | 'no_show' | 'cancelada' | 'pendiente' | 'editar' | 'papelera'
   | 'cobrar' | 'recibo' | 'anular_cobro' | 'corregir_cobro' | 'ticket' | 'acceso' | 'serie_mover' | 'serie_cancelar';
 interface Props { base: CitaAgenda | null; op: OpcionesAgenda; hoy: string; onCerrar: () => void; accion: (c: CitaAgenda, a: AccionCita) => void }
-const wa = (t: string, n: string) => `https://wa.me/${(t.replace(/\D/g, '').length === 10 ? '1' : '') + t.replace(/\D/g, '')}?text=${encodeURIComponent(`Hola ${n.split(' ')[0]}, le escribimos de la clínica sobre su cita.`)}`;
 
 /** Recordatorio o SMS a mano (recordatorio / enviar_sms_manual). */
 async function avisar(accion: 'recordatorio' | 'sms_manual', datos: Record<string, unknown> & { id?: number }) {
@@ -105,7 +105,7 @@ export function Detalle({ base, op, hoy, onCerrar, accion }: Props) {
           <h5><Icono n="user-round" /> Paciente</h5>
           <div className={DET.contacto}>
             {c.telefono && <BotonEnlace variante="ghost" tamano="sm" icono="phone" href={`tel:${c.telefono}`}>{c.telefono}</BotonEnlace>}
-            {c.telefono && <BotonEnlace variante="ghost" tamano="sm" icono="message-circle" href={wa(c.telefono, c.nombre)} target="_blank" rel="noopener">WhatsApp</BotonEnlace>}
+            {c.telefono && <BotonEnlace variante="ghost" tamano="sm" icono="message-circle" href={enlaceWa(c.telefono, textoCita(c.nombre))} target="_blank" rel="noopener">WhatsApp</BotonEnlace>}
             {c.email && <BotonEnlace variante="ghost" tamano="sm" icono="mail" href={`mailto:${c.email}`}>Correo</BotonEnlace>}
             {op.perm.recordatorio && c.estado !== 'cancelada' && (c.email || c.telefono) && (
               <Boton variante="soft" tamano="sm" icono="send" onClick={(e) => abrirMenu(e.currentTarget, [

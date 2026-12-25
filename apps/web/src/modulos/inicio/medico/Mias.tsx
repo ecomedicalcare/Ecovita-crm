@@ -5,7 +5,7 @@ import { useAuth } from '@/auth/AuthContext';
 import { hora } from '../../historia/util';
 import { HOY_CIFRAS } from '../clases';
 import { oculto } from '../usePanel';
-import { FilaMia, Filas, SinFilas, TarjetaMia } from './piezas';
+import { FilaMia, Filas, SinFilas, TarjetaMia } from '../piezas';
 
 /** Las otras tres tarjetas del médico: documentos por firmar, su agenda de los próximos días y sus cifras. */
 const CLASE: Record<ClasePorFirmar, [string, (id: number, crea: boolean) => string]> = {

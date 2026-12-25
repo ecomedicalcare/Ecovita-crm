@@ -1,6 +1,6 @@
 import { Pagina, Apilado, CabeceraPagina, useYaAbierto } from '@/kit';
 import { lazy, Suspense, useState, type ReactNode } from 'react';
-import { perfilDeRol, type DatosDash, type SeccionDash, type TarjetaMedico } from '@ecovita/shared';
+import { perfilDeRol, type DatosDash, type SeccionDash, type TarjetaMedico, type TarjetaRecepcion } from '@ecovita/shared';
 import { useAuth } from '@/auth/AuthContext';
 import { Accesos, ColaUrgente, FraseEstado } from './Ahora';
 import { Cabecera } from './Cabecera';
@@ -14,8 +14,9 @@ import { BloqueEcf } from './Ecf';
 import { ordenDe, usePanel } from './usePanel';
 import { DIAG, PAGINA, PANEL } from './clases';
 
-// El panel del médico (con-5) baja solo para quien lo usa
+// Los paneles del médico (con-5) y de Recepción (con-7) bajan solo para quien los usa
 const PanelMedico = lazy(() => import('./medico/PanelMedico').then((m) => ({ default: m.PanelMedico })));
+const PanelRecepcion = lazy(() => import('./recepcion/PanelRecepcion').then((m) => ({ default: m.PanelRecepcion })));
 // Los dos modales del menú ⋯ bajan aparte, la primera vez que se abren (M4, 24-dic-2026)
 const ModalTv = lazy(() => import('./tv/ModalTv').then((m) => ({ default: m.ModalTv })));
 const ModalMiPanel = lazy(() => import('./MiPanel').then((m) => ({ default: m.ModalMiPanel })));
@@ -46,7 +47,7 @@ function Panel({ uid, nombreUsuario }: { uid: number; nombreUsuario: string }) {
 
   const onMios = (m: boolean) => setF({ ...f, mios: m ? '' : '0' });
   const nada = !d.agenda && !d.finanzas && !d.modulos && !d.ecf;
-  const sec: Record<Exclude<SeccionDash, TarjetaMedico>, ReactNode> = {
+  const sec: Record<Exclude<SeccionDash, TarjetaMedico | TarjetaRecepcion>, ReactNode> = {
     pulso: <Pulso d={d} privado={privado} />,
     ecf: <BloqueEcf d={d} privado={privado} />,
     principal: <Principal d={d} privado={privado} uid={uid} />,
@@ -63,6 +64,11 @@ function Panel({ uid, nombreUsuario }: { uid: number; nombreUsuario: string }) {
           <>
             <Accesos d={d} />
             <Suspense fallback={<Esqueleto />}><PanelMedico d={d} m={d.medico} privado={privado} onMios={onMios} /></Suspense>
+          </>
+        ) : d.recepcion ? (
+          <>
+            <Accesos d={d} />
+            <Suspense fallback={<Esqueleto />}><PanelRecepcion d={d} r={d.recepcion} privado={privado} /></Suspense>
           </>
         ) : nada ? <SinInformacion /> : (
           <>

@@ -3,6 +3,7 @@ import { puede, type Quien } from '../agenda/comun';
 import { clavesSerie, rangoRep } from '../reportes/rango';
 import { bloqueAgendaDash } from './agenda';
 import { panelMedico } from './medico';
+import { panelRecepcion } from './recepcion';
 import { miPanel, panelDe, panelDelPerfil } from './panel';
 import { cfgNum } from '../acceso/config';
 import { alertasDash } from './alertas';
@@ -20,8 +21,8 @@ const GRAV = { danger: 0, warning: 1, info: 2 } as const;
  * - cada bloque se calcula SOLO si el usuario tiene su permiso (`PERMISOS_BLOQUE_DASH`); lo que no puede ver ni se consulta;
  * - los bloques corren en paralelo, cada uno con su tope y su caché corta; si uno falla, ese sale con su error y el resto
  * se ve (la pantalla ofrece «Reintentar» solo en ese);
- * - el perfil (orden y foco) sale del rol o de «Ver como» (`puede_dashboard_ver_como`); nunca suma datos. El del médico los
- *   recorta (con-5): solo sus seis tarjetas, sin consultar ningún bloque del centro;
+ * - el perfil (orden y foco) sale del rol o de «Ver como» (`puede_dashboard_ver_como`); nunca suma datos. El del médico (con-5)
+ *   y el de Recepción (con-7) solo traen sus tarjetas, sin consultar ningún bloque del centro;
  * - de esos bloques, solo se consultan los de las tarjetas que el superadmin otorgó (con-6);
  * - devuelve los tiempos de cada bloque para el encabezado Server-Timing (auditoría final D5).
  */
@@ -47,7 +48,7 @@ export async function datosDash(q: Quien, g: URLSearchParams, solo?: readonly Ta
   }
   const dadas = (...t: TarjetaPanel[]) => t.some((x) => otorgadas.includes(x));
 
-  const centro = perfil !== 'medico';
+  const centro = perfil !== 'medico' && perfil !== 'recepcion';
   const P = {
     agenda: centro && dadas('pulso', 'principal', 'calor', 'explora') && tiene(PERMISOS_BLOQUE_DASH.agenda), finanzas: centro && dadas('pulso', 'principal', 'explora') && tiene(PERMISOS_BLOQUE_DASH.finanzas), ecf: centro && dadas('ecf') && tiene(PERMISOS_BLOQUE_DASH.ecf),
     graficos: puede(q, 'puede_ver_graficos'), estadisticas: puede(q, 'puede_ver_estadisticas'),
@@ -65,7 +66,7 @@ export async function datosDash(q: Quien, g: URLSearchParams, solo?: readonly Ta
     const k: DatosRep['kpis'] = {}, h: Hallazgo[] = [];
     return { d: await fn(k, h), k, h };
   }));
-  const [agenda, finanzas, modulos, ecf, medico] = await Promise.all([
+  const [agenda, finanzas, modulos, ecf, medico, recepcion] = await Promise.all([
     P.agenda ? conKpis('agenda', (k, h) => bloqueAgendaDash(R, keys, k, h)) : null,
     P.finanzas ? conKpis('finanzas', (k, h) => bloqueFinanzasDash(R, keysHoy, k, h)) : null,
     P.modulos.length ? bloque(async () => {
@@ -89,7 +90,8 @@ export async function datosDash(q: Quien, g: URLSearchParams, solo?: readonly Ta
       return P.modulos.map((id) => todos.find((m) => m.id === id)!).filter(Boolean);
     }) : null,
     P.ecf ? bloque(() => enCache(`ecf:${base}`, 60_000, () => bloqueEcf(R))) : null,
-    centro ? null : panelMedico(q, g.get('mios') === '0', otorgadas),
+    perfil === 'medico' ? panelMedico(q, g.get('mios') === '0', otorgadas) : null,
+    perfil === 'recepcion' ? panelRecepcion(q, otorgadas) : null,
   ]);
   const sinKpis = <T>(b: BloqueDash<{ d: T }> | null): BloqueDash<T> | null => (b === null ? null : b.ok ? { ok: true, d: b.d.d, ms: b.ms } : b);
   const ag = sinKpis(agenda), fi = sinKpis(finanzas), cifras = dadas('pulso', 'principal');
@@ -110,13 +112,14 @@ export async function datosDash(q: Quien, g: URLSearchParams, solo?: readonly Ta
     permisos: P,
     kpis: !cifras ? {} : { ...(agenda?.ok ? agenda.d.k : {}), ...(finanzas?.ok ? finanzas.d.k : {}) },
     hallazgos: !cifras ? [] : [...(agenda?.ok ? agenda.d.h : []), ...(finanzas?.ok ? finanzas.d.h : [])],
-    agenda: ag, finanzas: fi, modulos, ecf, alertas, medico, mios: { disponible: !!medico && esSuperAdmin(q.claims.rol) && medico.ficha, activo: !!medico?.id },
+    agenda: ag, finanzas: fi, modulos, ecf, alertas, medico, recepcion, mios: { disponible: !!medico && esSuperAdmin(q.claims.rol) && medico.ficha, activo: !!medico?.id },
     mi_panel: miP, metas: P.finanzas && cifras ? metas : { ...metas, ingreso_mes: null },
   };
   if (esSuperAdmin(q.claims.rol)) {
     const diag = [...fallas];
     for (const [n, b] of [['Agenda', agenda], ['Dinero', finanzas], ['Módulos', modulos], ['e-CF', ecf],
-      ['Por atender', medico?.atender], ['En consulta', medico?.consulta], ['Seguimientos', medico?.seguimiento], ['Por firmar', medico?.firmar], ['Mi agenda', medico?.agenda], ['Mis cifras', medico?.cifras]] as const) if (b && !b.ok) diag.push(`${n}: ${b.error}`);
+      ['Por atender', medico?.atender], ['En consulta', medico?.consulta], ['Seguimientos', medico?.seguimiento], ['Por firmar', medico?.firmar], ['Mi agenda', medico?.agenda], ['Mis cifras', medico?.cifras],
+      ['Llegadas y sala', recepcion?.sala], ['Por cobrar', recepcion?.cobrar], ['Confirmar mañana', recepcion?.confirmar], ['Riesgo de no venir', recepcion?.riesgo], ['Mis tareas', recepcion?.tareas]] as const) if (b && !b.ok) diag.push(`${n}: ${b.error}`);
     if (diag.length) datos.diagnostico = diag;
   }
   const tiempos: Record<string, number> = {};

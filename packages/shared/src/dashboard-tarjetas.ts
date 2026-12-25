@@ -8,6 +8,7 @@
 import { z } from 'zod';
 import { PERFILES_DASH, PERMISOS_BLOQUE_DASH, type ModuloDashId, type PerfilDash, type SeccionDash } from './dashboard.js';
 import { PERMISOS_TARJETA_MEDICO, TARJETAS_MEDICO } from './dashboard-medico.js';
+import { PERMISOS_TARJETA_RECEPCION, TARJETAS_RECEPCION } from './dashboard-recepcion.js';
 import type { PermisoPedido } from './permisos.js';
 
 /** Una tarjeta es una sección del panel o un módulo de «Tus módulos» (esa sección sale si hay al menos uno). */
@@ -37,9 +38,10 @@ const CENTRO: GrupoTarjetas[] = [
   ] },
 ];
 const MEDICO: GrupoTarjetas[] = [{ titulo: 'Mi consulta', tarjetas: TARJETAS_MEDICO.map(([id, nombre, icono]) => ({ id, nombre, icono, permisos: PERMISOS_TARJETA_MEDICO[id] })) }];
+const RECEPCION: GrupoTarjetas[] = [{ titulo: 'Recepción', tarjetas: TARJETAS_RECEPCION.map(([id, nombre, icono]) => ({ id, nombre, icono, permisos: PERMISOS_TARJETA_RECEPCION[id] })) }];
 
-/** Las tarjetas que existen en cada perfil: el médico tiene las suyas y los demás comparten las del centro. */
-export const gruposTarjetas = (p: PerfilDash): GrupoTarjetas[] => (p === 'medico' ? MEDICO : CENTRO);
+/** Las tarjetas que existen en cada perfil: el médico y Recepción tienen las suyas y los demás comparten las del centro. */
+export const gruposTarjetas = (p: PerfilDash): GrupoTarjetas[] => (p === 'medico' ? MEDICO : p === 'recepcion' ? RECEPCION : CENTRO);
 export const tarjetasDe = (p: PerfilDash): TarjetaDef[] => gruposTarjetas(p).flatMap((g) => g.tarjetas);
 
 /** El primer permiso que le falta para esa tarjeta, o null si puede verla (capa 1). */

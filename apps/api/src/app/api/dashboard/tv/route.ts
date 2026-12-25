@@ -14,10 +14,10 @@ const SIN_CACHE = { headers: { 'Cache-Control': 'no-store, private', 'X-Robots-T
  * Con ?enlace=1 y sesión con «Configurar sistema»: el enlace vigente (o null).
  */
 const conSesion = conAuth('puede_ver_dashboard', async (_req, ctx) => {
-  // con-5: el médico solo ve lo suyo, y estas son las cifras de todo el centro
+  // con-5 y con-7: el médico y Recepción tienen sus propias tarjetas, y estas son las cifras de todo el centro
   if (esSuperAdmin(ctx.claims.rol)) return json(await datosTv(), SIN_CACHE);
   const { propio, otorgadas } = await panelDe(ctx.usuarioId, ctx.claims.rol);
-  if (propio === 'medico') throw new HttpError(403, 'Tu panel enseña solo lo tuyo. Para el modo reunión, pide otra vista del panel.', 'sin_permiso');
+  if (propio === 'medico' || propio === 'recepcion') throw new HttpError(403, 'Tu panel no tiene modo reunión. Para usarlo, pide otra vista del panel.', 'sin_permiso');
   return json(await datosTv(otorgadasDe(propio, otorgadas, await panelDelPerfil(propio)), { uid: ctx.usuarioId, claims: ctx.claims }), SIN_CACHE);
 });
 const enlace = conAuth('puede_configurar_sistema', async () => json({ enlace: await estadoEnlace() }, SIN_CACHE));

@@ -335,10 +335,10 @@ Es una revisión estática del código: señala dónde mirar; la revisión final
 ### inicio — 100%
 
 - ✓ **Pestañas**: 3 PestanasGoo
-- ✓ **Botones**: 27 del kit · 3 <button> propios
+- ✓ **Botones**: 33 del kit · 3 <button> propios
 - — **Listas**
 - — **Paginación**
-- ✓ **Modales**: 15 usos
+- ✓ **Modales**: 19 usos
 - — **Apilado**
 - — **Scroll**
 - ✓ **Colores**: 13 usos del acento · 1 colores fijos en TSX
