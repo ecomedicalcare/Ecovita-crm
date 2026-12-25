@@ -22,7 +22,7 @@ describe('certificado: lo que falta o no vale', () => {
   });
   it('los signos solo cuentan si van en el PDF, y vacío vale', () => {
     expect(c.erroresCert(f({ ta_s: '500' }), false, op.plantillas)).toEqual({});
-    expect(c.erroresCert(f({ svIncluir: true, ta_s: '500', fc: '20' }), false, op.plantillas)).toEqual({ ta_s: 'Debe estar entre 50 y 300.' });
+    expect(c.erroresCert(f({ svIncluir: true, ta_s: '500', fc: '20' }), false, op.plantillas)).toEqual({ ta_s: 'Debe estar entre 40 y 300.' });
     expect(c.erroresCert(f({ antroIncluir: true, talla: '1.65', peso: '' }), false, op.plantillas)).toEqual({ talla: 'Debe estar entre 30 y 250.' });
   });
   it('la vigencia propia va de 1 a 3650 días', () => {

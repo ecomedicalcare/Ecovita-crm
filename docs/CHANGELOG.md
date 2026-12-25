@@ -4,6 +4,14 @@
 > en GitHub). Empieza el 13-dic-2026; lo anterior está en `docs/traspaso.md` §6 y en el historial de git.
 
 ## 25-dic-2026
+- Arreglo en Consultorio (cierre del módulo): borrar la fecha ya no tumba la consulta ni pierde lo escrito, un segundo Enter no
+  agrega un diagnóstico que nadie eligió, «Atender siguiente» salta a quien no está registrado y el próximo control se aparta
+  con el médico de la consulta.
+- Arreglo en todo Ecognia: salir de una pantalla con algo sin guardar siempre pregunta, también con una ventana encima, y un
+  buscador ya no cambia solo lo que se eligió.
+- Arreglo en Certificados: «no presenta síntomas y está apto para viajar» ya no pasa en un certificado «No apto».
+- Cambio en todo Ecognia: una fecha obligatoria ya no ofrece «Borrar» en su calendario.
+- Arreglo en Certificados: la API rechaza lo mismo que la ventana (sin médico, datos sin llenar, signos imposibles).
 - Cambio: las ventanas de Receta, Órdenes y Certificado usan el diseño del resto de Ecognia (twm-docmed-emitir). Preguntan
   antes de perder lo escrito, marcan en rojo lo que falta y revisan los signos fuera de rango.
 - Arreglo en Certificados: un certificado de viaje «No apto» ya no se puede emitir con el texto que dice «apto para viajar»,

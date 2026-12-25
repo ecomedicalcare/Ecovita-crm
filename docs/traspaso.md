@@ -1155,9 +1155,9 @@ abiertos, y continúa donde quedó». Con eso basta: la rama y el PR guardan el 
   (rama `modulo/notas-evolucion-ui`) y espera la aprobación de Carlos (detalle en `docs/modulos/notas_evolucion.md`).
 - **Historia clínica, Parte B M0-M7 (25-dic, otra cuenta):** publicada en el PR #568. Sigue fcu-1 sobre Historia, en el
   hilo de flujo clínico.
-- **Consultorio, twm-docmed-emitir (25-dic, hilo aparte):** rama `claude/project-thread-40yeq9`. con-1 a con-7 publicadas
-  (PR #556, #562, #564, #570 y #571). La ronda pasa las ventanas de Receta, Órdenes y Certificado al kit (sin migración; la
-  siguiente es la 152) y espera la aprobación de Carlos con capturas. Sigue el cierre del módulo; con-8 la lleva fcu-2. Evaluación médica va en otro hilo
+- **Consultorio, cierre del módulo (25-dic, hilo aparte):** rama `claude/project-thread-40yeq9`. con-1 a con-7 publicadas
+  (PR #556, #562, #564, #570 y #571) y las ventanas de documentos con el kit (#572). El cierre corrige siete fallas de botones,
+  lleva las reglas del certificado a la API y completa las pruebas (sin migración; la siguiente es la 153). con-8 la lleva fcu-2. Evaluación médica va en otro hilo
   y Pacientes en la otra cuenta: este hilo no los toca.
 - **Skills externas (20-dic, esta cuenta):** rama `modulo/skills-externas`: ponytail, obsidian-skills y ui-ux-pro-max
   como marketplaces en `.claude/settings.json`; spec-kit con `specify init` (skills `speckit-*` y `.specify/`). Notas y

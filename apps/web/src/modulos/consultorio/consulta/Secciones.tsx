@@ -37,7 +37,7 @@ export function Motivo({ f, poner, err, d }: P) {
   return (
     <div className="grid gap-4">
       <div className={DOS}>
-        <Fecha etiqueta="Fecha" max={op.hoy} valor={f.fecha.slice(0, 10)} onCambiar={(v) => poner('fecha', `${v}T${f.fecha.slice(11)}`)} />
+        <Fecha etiqueta="Fecha" obligatorio max={op.hoy} valor={f.fecha.slice(0, 10)} onCambiar={(v) => v && poner('fecha', `${v}T${f.fecha.slice(11)}`)} />
         <Hora etiqueta="Hora" valor={f.fecha.slice(11)} onCambiar={(v) => poner('fecha', `${f.fecha.slice(0, 10)}T${v}`)} />
         <Seleccion id="con-medico" className={ANCHO} etiqueta="Médico que firma" obligatorio deshabilitada={!!op.medico && !op.perm.admin} error={err.medico ? 'Elige el médico que firma.' : null}
           valor={f.medico_id} onCambiar={(v) => poner('medico_id', v)} opciones={op.medicos.map((m) => ({ valor: String(m.id), etiqueta: [nombreDe(m), m.especialidad].filter(Boolean).join(' · ') }))} />

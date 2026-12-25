@@ -9,7 +9,7 @@ import type { PedidoCita } from './cita/ModalCita';
  * Enlaces directos a la Agenda (los mismos que aceptaba agenda.php y usan Historia clínica, Pacientes y Ctrl K):
  * ?cita=ID → abre el detalle de esa cita (y su día)
  * ?nueva=1&fecha=&hora= → «Nueva cita» a esa fecha y hora
- * ?paciente_id=ID[&fecha=] → «Nueva cita» con el paciente ya puesto
+ * ?paciente_id=ID[&fecha=][&medico=ID] → «Nueva cita» con el paciente (y el médico de su control) ya puesto
  * ?dia=AAAA-MM-DD → abre ese día (la burbuja del Dashboard: «Ver las citas de ese día»)
  * Se leen una vez (cuando ya cargaron las opciones) y se quitan de la dirección.
  */
@@ -21,8 +21,9 @@ export function useEnlaces(op: OpcionesAgenda | undefined, abrir: (c: CitaAgenda
     const fecha = /^\d{4}-\d{2}-\d{2}$/.test(sp.get('fecha') ?? '') ? sp.get('fecha')! : undefined;
     const hora = /^\d{2}:\d{2}$/.test(sp.get('hora') ?? '') ? sp.get('hora')! : undefined;
     const dia = /^\d{4}-\d{2}-\d{2}$/.test(sp.get('dia') ?? '') ? sp.get('dia')! : '';
+    const m = Number(sp.get('medico')) || 0, medico = op.medicos.some((x) => x.id === m) ? m : null;
     if (!cita && !pid && !n && !dia) return;
-    ['cita', 'paciente_id', 'nueva', 'fecha', 'hora', 'dia'].forEach((k) => sp.delete(k));
+    ['cita', 'paciente_id', 'nueva', 'fecha', 'hora', 'dia', 'medico'].forEach((k) => sp.delete(k));
     setSp(sp, { replace: true });
     if (dia && !cita && !pid && !n) return void irFecha(dia);
     if (cita) {
@@ -33,7 +34,7 @@ export function useEnlaces(op: OpcionesAgenda | undefined, abrir: (c: CitaAgenda
     if (pid) {
       void api.pacientes('', pid).then(([p]) => {
         if (!p) return toast('warn', 'Ese paciente no existe.');
-        nueva({ fecha: fecha ?? op.hoy, hora, prefill: { paciente_id: p.id, nombre: p.nombre, apellido: p.apellido, telefono: p.telefono ?? '', email: p.email ?? '',
+        nueva({ fecha: fecha ?? op.hoy, hora, medico, prefill: { paciente_id: p.id, nombre: p.nombre, apellido: p.apellido, telefono: p.telefono ?? '', email: p.email ?? '',
           cedula_pasaporte: p.documento ?? '', direccion: p.direccion ?? '', fecha_nacimiento: p.fecha_nacimiento ?? '', sexo: p.sexo ?? '', nacionalidad: p.nacionalidad ?? '' } });
       }).catch(() => toast('error', 'No se pudo cargar el paciente.'));
       return;

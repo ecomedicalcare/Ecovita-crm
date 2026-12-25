@@ -18,7 +18,7 @@ const VC = 'c.deleted_at IS NULL';
 const PACIENTE = `p.id AS paciente_id, p.nombre AS p_nombre, p.apellido AS p_apellido, p.sexo, p.fecha_nacimiento::text AS nacio, p.telefono, h.id AS hc_id, h.numero_expediente,
   (SELECT array_agg(a.agente ORDER BY array_position(ARRAY['anafilaxia','severa','moderada','leve'], a.severidad), a.agente)
      FROM clinico.hc_alergias a WHERE a.historia_clinica_id = h.id AND a.deleted_at IS NULL) AS alergias,
-  m.nombre AS m_nombre, m.apellido AS m_apellido, m.sexo AS m_sexo`;
+  m.id AS medico_id, m.nombre AS m_nombre, m.apellido AS m_apellido, m.sexo AS m_sexo`;
 const DE_CONSULTA = `FROM clinico.hc_consultas c JOIN clinico.historias_clinicas h ON h.id = c.historia_clinica_id AND h.deleted_at IS NULL
   JOIN clinico.pacientes p ON p.id = h.paciente_id AND p.deleted_at IS NULL LEFT JOIN clinico.medicos m ON m.id = c.medico_id`;
 const DEL_MEDICO = '(:med::bigint IS NULL OR c.medico_id = :med)';
@@ -28,7 +28,7 @@ function fila(x: F, estado: EstadoConsultorio, mas: Partial<FilaConsultorio> = {
     cita_id: n(x.cita_id), consulta_id: n(x.consulta_id), paciente_id: n(x.paciente_id), hc_id: n(x.hc_id),
     nombre: t(`${x.p_nombre ?? ''} ${x.p_apellido ?? ''}`) ?? t(x.nombre) ?? 'Sin nombre', edad: edadTxt(x.nacio as string), sexo: t(x.sexo), expediente: t(x.numero_expediente),
     telefono: t(x.telefono) ?? t(x.c_telefono), alergias: (x.alergias as string[]) ?? [], motivo: t(x.motivo), tipo: t(x.tipo),
-    medico: nombreMedico({ nombre: x.m_nombre, apellido: x.m_apellido, sexo: x.m_sexo }), fecha: String(x.fecha), estado,
+    medico_id: n(x.medico_id), medico: nombreMedico({ nombre: x.m_nombre, apellido: x.m_apellido, sexo: x.m_sexo }), fecha: String(x.fecha), estado,
     minutos: n(x.minutos), sin_pagar: false, falta: [], guardada: null, dias: null, ...mas,
   };
 }
@@ -79,9 +79,9 @@ async function finalizadas(med: number | null, fecha: string): Promise<FilaConsu
   return r.map((x) => fila(x, 'finalizada'));
 }
 
-/** El primero que ya espera en la sala. Quien todavía no ha llegado no se llama solo. */
+/** El primero que ya espera en la sala. Quien todavía no ha llegado no se llama solo, y a quien falta registrar lo ve Recepción. */
 export const siguienteDe = (filas: FilaConsultorio[]): BandejaConsultorio['siguiente'] => {
-  const s = filas.find((x) => x.estado === 'sala' && x.cita_id);
+  const s = filas.find((x) => x.estado === 'sala' && x.cita_id && x.paciente_id);
   return s ? { cita_id: s.cita_id!, nombre: s.nombre } : null;
 };
 
