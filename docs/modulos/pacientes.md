@@ -99,3 +99,29 @@ No existe en el CRM PHP (viene de la grabación del registro de otro sistema; ve
 - **Rendimiento:** el CRM hacía 7 consultas por paciente y dejaba la pestaña en blanco hasta terminar. Ahora es una consulta por tabla para todo el lote, con avance visible.
 - **Carnet:** si fallaba la librería del CDN, el CRM enviaba la dirección del expediente a un servicio externo de QR (fuga de datos). Ahora el QR se genera en el propio navegador. El QR abre la ficha del CRM nuevo.
 
+
+## Parte B · M0 · Línea base de Pacientes (25-dic-2026, `docs/plan-ui-por-modulo.md`)
+
+Pacientes pasa por las fases M0 a M7 después de Agenda y Tareas. Medido en local con datos ficticios
+(`tools/auditoria/levantar.sh`; `sembrar-demo.mjs` ahora agrega 24 pacientes ficticios), superadmin:
+
+| Medida | Valor |
+|---|---|
+| Clases propias escritas en los TSX | 147 `ck-*` en 20 archivos (más las del módulo: `eco-pac-*`, `pf-*`, `pv-*`, `cnt-*`, `lec-*`, `alta-*`) |
+| Hojas CSS propias | 1 044 líneas: `kit/estilos/ecovita/pacientes*.css` (8 hojas, 3 en el CSS inicial) y `kit/estilos/modulos/pacientes-*.css` (4) |
+| `style={{}}` | 31 en 19 archivos (anillos de avance, posición del recorte del lector, colores de etiqueta) |
+| `auditar-kit` | 85 % (⚠ sin `ck-apilado` en la lista y el formulario; ⚠ barra nativa posible en `pacientes-alta.css`) |
+| Capturas 390 y 1440, claro y oscuro, normal · vacío · error (lista, nuevo, ficha, editar) | sin página más ancha; saltos ≤ 0,017 |
+| axe | lista: `aria-required-children` 11 nodos (crítico) y contraste 9 (390 claro); ficha: contraste 1 |
+| Estado «error» | la lista sale con «Reintentar»; la ficha y el formulario no lo ofrecen |
+| `medir.cjs` /pacientes (perfil modesto, mediana de 3) | esqueleto 2 535 ms · título 2 643 · listo 2 861 · 573 KB (2.ª 49) · cambio 162 ms · saltos 0 · 21 fps · largas 87 ms |
+
+CSS inicial: 88 KB de 90. Capturas de antes en `/mnt/project-files/pacientes-m0/`.
+
+Lo que entra en las fases siguientes:
+1. **M1.** Cero `ck-*` y cero clases del módulo escritas; las 8 hojas pasan a Tailwind y se borran (el CSS inicial baja,
+   porque tres de ellas iban en él); `ck-apilado` con `Pagina`/`Apilado`; `style={{}}` que no sean una medida calculada
+   pasan a clases.
+2. **M4.** La ficha y el formulario, si la API falla, deben salir con «Reintentar».
+3. **M6.** `aria-required-children` de la lista (filas sin el rol que pide su contenedor) y el contraste de los textos
+   pequeños.
