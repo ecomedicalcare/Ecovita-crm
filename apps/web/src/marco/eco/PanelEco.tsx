@@ -50,10 +50,10 @@ export function PanelEco({ abierto, onCerrar }: { abierto: boolean; onCerrar: ()
       meta="Tu guía dentro de Ecognia"
       pie={
         <form className="flex w-full flex-col gap-2" onSubmit={(e) => { e.preventDefault(); mandar(); }}>
-          <div className="flex w-full items-end gap-2 xxs:flex-col xxs:items-stretch">
+          <div className="flex w-full items-end gap-2 max-xs:flex-col max-xs:items-stretch">
             <Campo className="flex-1" aria-label="Escribe tu pregunta" placeholder="Escribe tu pregunta" maxLength={300} autoComplete="off" enterKeyHint="send" value={txt} data-autofocus={raton || undefined}
               claseEntrada="pointer-coarse:min-h-12" aria-describedby="eco-nota" onChange={(e) => setTxt(e.target.value)} />
-            <div className="flex-none"><Boton type="submit" variante="primary" icono="send" className="pointer-coarse:min-h-12" disabled={!txt.trim() || eco.pensando}>Preguntar</Boton></div>
+            <div className="flex-none"><Boton type="submit" variante="primary" icono="send" className="pointer-coarse:min-h-12 max-xs:w-full" disabled={!txt.trim() || eco.pensando}>Preguntar</Boton></div>
           </div>
           <p id="eco-nota" className="m-0 text-xs text-muted-foreground">No escribas nombres ni datos de pacientes.</p>
         </form>
@@ -65,16 +65,16 @@ export function PanelEco({ abierto, onCerrar }: { abierto: boolean; onCerrar: ()
           <div className="flex flex-col gap-2">
             <p className="m-0 text-xs text-muted-foreground">Para empezar</p>
             {ini ? <Temas etiqueta="Preguntas para empezar" temas={ini.sugerencias} onTocar={(t) => eco.tocar(t)} />
-              : cargando && <div className="flex flex-wrap gap-2" aria-busy="true"><Skeleton className="h-8 w-40" /><Skeleton className="h-8 w-32" /><Skeleton className="h-8 w-48" /></div>}
+              : cargando && <div className="flex flex-wrap gap-2" aria-busy="true">{['w-40', 'w-32', 'w-48', 'w-32', 'w-40'].map((w, i) => <Skeleton key={i} className={`h-8 pointer-coarse:h-12 ${w}`} />)}</div>}
           </div>
         </div>
       ) : (
-        <>
+        <div className="flex flex-col gap-6">
           <ol ref={lista} role="log" aria-label="Conversación con Eco" className="m-0 flex list-none flex-col gap-6 p-0">
             {eco.turnos.map((t) => <Mensaje key={t.id} t={t} onTocar={(x) => eco.tocar(x, t)} onAccion={ir} onOpinar={(s) => eco.opinar(t, s)} onReintentar={() => eco.reintentar(t)} />)}
           </ol>
           <Boton variante="ghost" tamano="sm" icono="rotate-ccw" className="self-start pointer-coarse:min-h-12" onClick={eco.limpiar}>Empezar de nuevo</Boton>
-        </>
+        </div>
       )}
     </Panel>
   );

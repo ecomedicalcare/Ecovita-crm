@@ -58,7 +58,7 @@ export function Mensaje({ t, onTocar, onAccion, onOpinar, onReintentar }: P) {
         </div>
       )}
       {r && (
-        <div className={`${BURBUJA} flex flex-col gap-4 border border-border bg-card p-4 text-foreground`}>
+        <div className={`${BURBUJA} flex flex-col gap-6 border border-border bg-card p-4 text-foreground`}>
           <div className="flex flex-col gap-2">
             <h3 className="m-0 text-base font-semibold">{r.titulo}</h3>
             {r.texto && <p className="m-0 whitespace-pre-line"><Texto t={r.texto} /></p>}
@@ -68,7 +68,7 @@ export function Mensaje({ t, onTocar, onAccion, onOpinar, onReintentar }: P) {
               {r.pasos.map((p, i) => (
                 <li key={i} className="flex items-start gap-2">
                   <span aria-hidden="true" className="grid size-6 flex-none place-items-center rounded-full bg-muted text-xs font-semibold tabular-nums">{i + 1}</span>
-                  <span className="min-w-0 pt-0.5"><Texto t={p} /></span>
+                  <span className="min-w-0 leading-6"><Texto t={p} /></span>
                 </li>
               ))}
             </ol>

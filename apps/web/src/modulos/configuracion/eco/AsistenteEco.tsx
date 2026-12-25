@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import type { AdminEco, PendienteEco } from '@ecovita/shared';
-import { Alternar, Boton, Celda, TarjetasCifra, Tabla, confirmar, toast } from '@/kit';
+import { Alternar, Boton, BotonIcono, Celda, Paginacion, abrirMenu, TarjetasCifra, Tabla, confirmar, toast } from '@/kit';
 import { CeldaAcciones, CeldaPrincipal, Fila, Lista } from '@/kit/Lista';
 import { Insignia } from '@/components/ecognia/Insignias';
 import { Vacio } from '@/components/ecognia/Vacio';
@@ -23,21 +23,32 @@ async function hacer(f: Promise<string>) {
   try { toast('ok', await f); } catch (e) { toast('error', (e as Error).message); }
 }
 
+/** La API manda como mucho 100 pendientes y 200 frases: se paginan aquí. */
+const POR_PAGINA = 15;
+function usePaginas<T>(lista: T[]) {
+  const [p, setP] = useState(1), paginas = Math.max(1, Math.ceil(lista.length / POR_PAGINA)), pag = Math.min(p, paginas), ini = (pag - 1) * POR_PAGINA;
+  const filas = lista.slice(ini, ini + POR_PAGINA);
+  return { filas, pie: paginas > 1 && <Paginacion pagina={pag} paginas={paginas} total={lista.length} desde={ini + 1} hasta={ini + filas.length} onIr={setP} /> };
+}
+async function descartar(p: PendienteEco) {
+  if ((await confirmar({ title: '¿Descartar esta pregunta?', text: `«${p.pregunta}» sale de la lista y Eco sigue sin contestarla.`, confirmButtonText: 'Descartar' })).isConfirmed) await hacer(api.descartar(p.clave));
+}
+
 function Pendientes({ d, onEnsenar }: { d: AdminEco; onEnsenar: (p: PendienteEco) => void }) {
-  const titulo = new Map(d.temas.map((t) => [t.id, t.titulo]));
+  const { filas, pie } = usePaginas(d.pendientes), titulo = new Map(d.temas.map((t) => [t.id, t.titulo]));
   if (!d.pendientes.length) return <Vacio icono="circle-check" titulo="Nada pendiente" detalle="Aquí salen las preguntas que Eco no supo contestar, en las que dudó y las que no sirvieron." />;
   return (
-    <Tabla etiqueta="Preguntas sin respuesta" cols="minmax(12rem,2.4fr) minmax(7rem,.8fr) minmax(4rem,.4fr) minmax(7rem,.8fr) 12rem" cabeceras={['Pregunta', 'Qué pasó', { texto: 'Veces', num: true }, 'Última vez']}>
-      {d.pendientes.map((p) => (
+    <Tabla etiqueta="Preguntas sin respuesta" cols="minmax(12rem,2.4fr) minmax(7rem,.8fr) minmax(4rem,.4fr) minmax(7rem,.8fr) 9rem" cabeceras={['Pregunta', 'Qué pasó', { texto: 'Veces', num: true }, 'Última vez']} paginacion={pie}>
+      {filas.map((p) => (
         <Fila key={p.clave}>
           <CeldaPrincipal nombre={p.pregunta} detalle={p.sugerido ? `Se parece a «${titulo.get(p.sugerido) ?? p.sugerido}»` : undefined} />
           <Celda etiqueta="Qué pasó"><Insignia tono={MOTIVO[p.motivo][1]}>{MOTIVO[p.motivo][0]}</Insignia></Celda>
           <Celda etiqueta="Veces" num>{p.veces}</Celda>
           <Celda etiqueta="Última vez">{fecha(p.ultima)}</Celda>
-          <CeldaAcciones><div className="flex flex-wrap justify-end gap-2">
+          <CeldaAcciones>
             <Boton tamano="sm" variante="soft" aria-label={`Enseñar «${p.pregunta}»`} onClick={() => onEnsenar(p)}>Enseñar</Boton>
-            <Boton tamano="sm" aria-label={`Descartar «${p.pregunta}»`} onClick={() => void hacer(api.descartar(p.clave))}>Descartar</Boton>
-          </div></CeldaAcciones>
+            <BotonIcono icono="ellipsis-vertical" etiqueta={`Más acciones de «${p.pregunta}»`} onClick={(e) => abrirMenu(e.currentTarget, [{ ico: 'circle-x', txt: 'Descartar', fn: () => void descartar(p) }])} />
+          </CeldaAcciones>
         </Fila>
       ))}
     </Tabla>
@@ -45,13 +56,14 @@ function Pendientes({ d, onEnsenar }: { d: AdminEco; onEnsenar: (p: PendienteEco
 }
 
 function Ensenadas({ d }: { d: AdminEco }) {
+  const { filas, pie } = usePaginas(d.frases);
   const quitar = async (id: number, frase: string) => {
     if ((await confirmar({ title: '¿Quitar esta frase?', text: `Eco deja de reconocer «${frase}» como se la enseñaste.`, confirmButtonText: 'Quitar' })).isConfirmed) await hacer(api.quitar(id));
   };
   if (!d.frases.length) return <Vacio icono="graduation-cap" titulo="Todavía no le has enseñado nada" detalle="Cuando unas una pregunta con su respuesta, queda aquí por si quieres quitarla." />;
   return (
-    <Tabla etiqueta="Frases enseñadas" cols="minmax(12rem,2fr) minmax(10rem,1.6fr) minmax(8rem,1fr) 6rem" cabeceras={['Pregunta', 'Contesta con', 'Enseñada']}>
-      {d.frases.map((f) => (
+    <Tabla etiqueta="Frases enseñadas" cols="minmax(12rem,2fr) minmax(10rem,1.6fr) minmax(8rem,1fr) 6rem" cabeceras={['Pregunta', 'Contesta con', 'Enseñada']} paginacion={pie}>
+      {filas.map((f) => (
         <Fila key={f.id}>
           <CeldaPrincipal nombre={f.frase} />
           <Celda etiqueta="Contesta con">{f.titulo}</Celda>
