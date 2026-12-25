@@ -104,7 +104,7 @@ export function Automatico({ auto }: { auto: AutoCierre }) {
       }
       toast('ok', r.msg);
     } catch (e) {
-      toast('error', e instanceof Error ? e.message : 'No se pudo guardar.');
+      toast('error', e instanceof Error ? e.message : 'No se pudo guardar la hora del cierre. Vuelve a intentarlo.');
     } finally {
       setOcupado(false);
     }

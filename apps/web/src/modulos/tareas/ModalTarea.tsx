@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { CATEGORIAS_TAREA, NOMBRES_CATEGORIA, tareaSchema, type Tarea } from '@ecovita/shared';
-import { Alternar, Apilado, Autocompletar, Boton, BotonIcono, Campo, CampoArea, CampoControl, Fecha, Hora, Interruptor, Modal, Seleccion, confirmar, toast, useCambios, useErrores } from '@/kit';
+import { Alternar, Apilado, Autocompletar, Boton, BotonIcono, CampoControl, Fecha, Hora, Interruptor, Modal, confirmar, toast, useCambios, useErrores } from '@/kit';
+import { Campo, CampoArea, Seleccion } from '@/components/ecognia/Campos';
 import { Aviso } from '@/components/ecognia/Bloques';
 import { cn } from '@/lib/utils';
 import { useConsulta } from '@/lib/consulta';

@@ -34,7 +34,7 @@ export function AvisoTareas({ enAgenda }: { enAgenda?: boolean }) {
   const marcar = async (t: Tarea) => {
     setHechas((h) => [...h, t.id]);
     try { const x = await enviar('completar', { id: t.id, completada: true }); toast('ok', x.msg); }
-    catch (e) { setHechas((h) => h.filter((i) => i !== t.id)); toast('error', e instanceof Error ? e.message : 'No se pudo marcar.'); }
+    catch (e) { setHechas((h) => h.filter((i) => i !== t.id)); toast('error', e instanceof Error ? e.message : 'No se pudo marcar la tarea como hecha. Vuelve a intentarlo.'); }
   };
   const resumen = [datos.hoy && `${datos.hoy} para hoy`, datos.vencidas && `${datos.vencidas} vencida${datos.vencidas === 1 ? '' : 's'}`].filter(Boolean).join(' · ');
 

@@ -11,8 +11,8 @@ import { Opcional } from '../cita/Opcional';
 import { VendedorCobro } from './Vendedor';
 import { useAuth } from '@/auth/AuthContext';
 import { useConsulta } from '@/lib/consulta';
-import { CLAVE_METODOS, enviar, metodosPago, recibo, type RespCobro } from '../api';
-import { imprimirRecibo } from '../imprimir';
+import { CLAVE_METODOS, enviar, metodosPago, type RespCobro } from '../api';
+import { verRecibo } from './verRecibo';
 import { preguntarDuplicado } from './duplicado';
 import { diaCorto, dinero, h12 } from '../util';
 import { useOpcionesVenta, type ValVendedor } from '../../ventas/doc/Vendedor';
@@ -38,14 +38,6 @@ interface Props {
   onCerrar: () => void;
 }
 const hoyRd = () => new Date(Date.now() - 4 * 3600_000).toISOString().slice(0, 10);
-
-export async function verRecibo(id: number) {
-  try {
-    imprimirRecibo(await recibo(id));
-  } catch (e) {
-    toast('error', e instanceof Error ? e.message : 'No se pudo abrir el recibo.');
-  }
-}
 
 export function ModalCobro({ pedido, onCerrar }: Props) {
   const { datos, error } = useConsulta(CLAVE_METODOS, metodosPago, { activa: !!pedido, frescoMs: 60_000 });

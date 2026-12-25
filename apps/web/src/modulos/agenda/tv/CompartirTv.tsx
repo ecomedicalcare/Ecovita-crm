@@ -68,10 +68,10 @@ export function CompartirTv({ abierto, onCerrar, puedeLlamar }: { abierto: boole
               <label className={COMP.etiqueta} htmlFor="agTvUrl">Enlace de la pantalla (no pide iniciar sesión)</label>
               <div className={COMP.url}>
                 <Input id="agTvUrl" value={url} readOnly spellCheck={false} onFocus={(x) => x.target.select()} />
-                <Boton variante="primary" tamano="sm" icono={copiado ? 'check' : 'copy'} onClick={() => void copiar()}>{copiado ? 'Copiado' : 'Copiar'}</Boton>
+                <Boton variante="primary" tamano="sm" icono={copiado ? 'check' : 'copy'} onClick={() => void copiar()}>{copiado ? 'Enlace copiado' : 'Copiar enlace'}</Boton>
               </div>
               <div className={COMP.acc}>
-                <BotonEnlace variante="ghost" tamano="sm" icono="external-link" href={url} target="_blank" rel="noopener">Abrir</BotonEnlace>
+                <BotonEnlace variante="ghost" tamano="sm" icono="external-link" href={url} target="_blank" rel="noopener">Abrir pantalla</BotonEnlace>
                 <BotonEnlace variante="ghost" tamano="sm" icono="mail" href={`mailto:?subject=${encodeURIComponent(asunto)}&body=${encodeURIComponent(`${texto}\r\n\r\n${url}`)}`}>Correo</BotonEnlace>
                 <BotonEnlace variante="ghost" tamano="sm" icono="message-circle" href={`https://wa.me/?text=${encodeURIComponent(`${texto}\n${url}`)}`} target="_blank" rel="noopener">WhatsApp</BotonEnlace>
                 {typeof navigator.share === 'function' && <Boton variante="ghost" tamano="sm" icono="send" onClick={() => void navigator.share({ title: asunto, text: texto, url }).catch(() => undefined)}>Compartir</Boton>}

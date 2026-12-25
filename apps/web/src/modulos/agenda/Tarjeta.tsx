@@ -101,7 +101,7 @@ export function Tarjeta({ r, op, hoy, onCerrar, accion, detalle }: Props) {
           <span>Total <b>{dinero(c.costo_final ?? 0)}</b></span>
           {c.pagado ? <Insignia tono="ok" icono="badge-check">Cobrada</Insignia> : Number(c.costo_final) > 0 ? <Insignia tono="aviso">Por cobrar</Insignia> : null}
           {cobrable && <Boton variante="soft" tamano="sm" icono="banknote" onClick={() => hacer('cobrar')}>Cobrar</Boton>}
-          {c.pagado && <Boton variante="ghost" tamano="sm" icono="printer" onClick={() => hacer('recibo')}>Recibo</Boton>}
+          {c.pagado && <Boton variante="ghost" tamano="sm" icono="printer" onClick={() => hacer('recibo')}>Imprimir recibo</Boton>}
         </div>
         {c.telefono && (
           <div className={TAR.contacto}>

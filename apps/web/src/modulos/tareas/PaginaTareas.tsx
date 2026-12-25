@@ -1,14 +1,16 @@
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { lazy, Suspense, useCallback, useEffect, useMemo, useState } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import { CATEGORIAS_TAREA, NOMBRES_CATEGORIA, type EstadoBandeja, type Tarea, type VistaTareas } from '@ecovita/shared';
-import { AccionesCabecera, Alternar, Boton, CabeceraPagina, confirmar, FalloLinea, Icono, Pagina, Tarjeta, toast, hayCapaAbierta } from '@/kit';
+import { AccionesCabecera, Alternar, Boton, CabeceraPagina, confirmar, FalloLinea, Icono, Pagina, Tarjeta, toast, hayCapaAbierta, useYaAbierto } from '@/kit';
 import { Spinner } from '@/components/ui/spinner';
 import { estadoVista, guardarVista, useConsulta } from '@/lib/consulta';
 import { bandeja, claveBandeja, claveLista, enviar, listar } from './api';
 import { Bandeja, TABS } from './Bandeja';
 import { Calendario, type Motor } from './semana/Calendario';
-import { ModalTarea, type PedidoTarea } from './ModalTarea';
+import type { PedidoTarea } from './ModalTarea';
 import { ACTUALIZANDO, AYUDA, BARRA, CATEGORIAS, CIFRA_ICONO, CIFRA_NUM, CIFRA_TXT, CIFRAS, CUERPO, TECLA, categoria, categoriaPunto, cifra } from './clases';
+// M4: el modal (con su formulario y validación) se baja la primera vez que se abre
+const ModalTarea = lazy(() => import('./ModalTarea').then((m) => ({ default: m.ModalTarea })));
 
 /**
  * Tareas (tareas.php del CRM) con su misma piel: encabezado, cuatro tarjetas de resumen (Vencidas, Para hoy, Sin hora,
@@ -30,6 +32,7 @@ export function PaginaTareas() {
   const [tab, setTab] = useState<EstadoBandeja>(() => estadoVista('tareas:bandeja', 'hoy' as EstadoBandeja));
   const [cats, setCats] = useState<boolean[]>(() => CATEGORIAS_TAREA.map(() => true));
   const [pedido, setPedido] = useState<PedidoTarea | null>(null);
+  const yaModal = useYaAbierto(!!pedido);
   const [motor, setMotor] = useState<Motor | null>(null);
   const clave = claveLista(anio, vista);
   const { datos, error, cargando, recargar } = useConsulta(clave, () => listar(clave), { mantener: true, cadaMs: 60_000 });
@@ -42,7 +45,7 @@ export function PaginaTareas() {
     try {
       const x = await enviar('mover', { id: t.id, fecha, ...(hora !== undefined ? { hora } : {}), ...(dur ? { duracion: dur } : {}) });
       toast('ok', x.msg, { ms: 8000, accion: { txt: 'Deshacer', fn: () => void enviar('mover', { id: t.id, fecha: t.fecha, hora: t.hora, duracion: t.duracion }).then(() => toast('ok', 'Listo: la tarea volvió a como estaba.')).catch((e: Error) => toast('error', `No se pudo deshacer: ${e.message}`)) } });
-    } catch (e) { toast('error', e instanceof Error ? e.message : 'No se pudo mover.'); }
+    } catch (e) { toast('error', e instanceof Error ? e.message : 'No se pudo mover la tarea. Vuelve a intentarlo.'); }
   }, []);
   /** Crear en el sitio (clic en un hueco): como el CRM, «Tarea creada» con Deshacer. */
   const crearRapido = useCallback(async (fecha: string, hora: string | null, duracion: number, titulo: string, categoria: string) => {
@@ -50,7 +53,7 @@ export function PaginaTareas() {
       const x = await enviar('guardar', { titulo, fecha, hora, duracion, categoria, prioridad: 'normal', repetir: 'no' });
       const id = x.tarea?.id ?? x.id;
       toast('ok', 'Tarea creada', { ms: 8000, ...(id ? { accion: { txt: 'Deshacer', fn: () => void enviar('eliminar', { id }).catch((e: Error) => toast('error', `No se pudo deshacer: ${e.message}`)) } } : {}) });
-    } catch (e) { toast('error', e instanceof Error ? e.message : 'No se pudo crear.'); throw e; }
+    } catch (e) { toast('error', e instanceof Error ? e.message : 'No se pudo crear la tarea. Revisa tu conexión y vuelve a intentarlo.'); throw e; }
   }, []);
   const accion = useCallback(async (t: Tarea, a: 'hecha' | 'eliminar') => {
     try {
@@ -59,7 +62,7 @@ export function PaginaTareas() {
       if (!(await confirmar({ title: '¿Mandar la tarea a la papelera?', confirmButtonText: 'Mandar a la papelera', confirmButtonColor: 'danger', text: t.titulo })).isConfirmed) return;
       const x = await enviar('eliminar', { id: t.id });
       toast('ok', x.msg, { ms: 8000, accion: { txt: 'Deshacer', fn: () => void enviar('restaurar', { id: t.id }).catch((e: Error) => toast('error', `No se pudo deshacer: ${e.message}`)) } });
-    } catch (e) { toast('error', e instanceof Error ? e.message : 'No se pudo.'); }
+    } catch (e) { toast('error', e instanceof Error ? e.message : 'No se pudo mandar la tarea a la papelera. Vuelve a intentarlo.'); }
   }, []);
   const cambiarVista = (v: VistaTareas) => { setVista(v); guardarVista('tareas:vista', v); };
   const cambiarTab = (t: EstadoBandeja) => { setTab(t); guardarVista('tareas:bandeja', t); };
@@ -126,9 +129,9 @@ export function PaginaTareas() {
             <span className="max-md:hidden!"><K>←</K><K>→</K> día · <K>↑</K><K>↓</K> 15 min · <K>Mayús</K>+<K>↑</K><K>↓</K> duración · <K>Intro</K> abrir · <K>Espacio</K> hecha · <K>Supr</K> eliminar · <K>Re Pág</K><K>Av Pág</K> período · <K>T</K> hoy · <K>N</K> nueva</span>
           </div>
         </div>
-        <Bandeja d={band.datos} tab={TABS.some(([k]) => k === tab) ? tab : 'hoy'} setTab={cambiarTab} abrir={(t) => setPedido({ tarea: t })} motor={motor} mover={(t, f, h) => void mover(t, f, h)} />
+        <Bandeja d={band.datos} error={band.error} reintentar={band.recargar} tab={TABS.some(([k]) => k === tab) ? tab : 'hoy'} setTab={cambiarTab} abrir={(t) => setPedido({ tarea: t })} motor={motor} mover={(t, f, h) => void mover(t, f, h)} />
       </div>
-      <ModalTarea pedido={pedido} onCerrar={() => setPedido(null)} />
+      <Suspense fallback={null}>{yaModal && <ModalTarea pedido={pedido} onCerrar={() => setPedido(null)} />}</Suspense>
     </Pagina>
   );
 }

@@ -2,7 +2,7 @@ import type { CitaAgenda } from '@ecovita/shared';
 import { confirmar, toast } from '@/kit';
 import { enviar, ticket } from './api';
 import type { PedidoCobro } from './cobro/ModalCobro';
-import { verRecibo } from './cobro/ModalCobro';
+import { verRecibo } from './cobro/verRecibo';
 import { imprimirTicket } from './imprimir';
 import type { AccionCita } from './Detalle';
 import { dinero } from './util';

@@ -1,3 +1,4 @@
+import { diaCorto, h12 } from './util';
 import { ESP } from './clasesPaneles';
 import { useState } from 'react';
 import { esperaSchema, type OpcionesAgenda } from '@ecovita/shared';
@@ -139,7 +140,7 @@ export function ListaEspera({ abierto, op, onCerrar, agendar }: Props) {
                 <small>{[e.estudio, e.medico, PREF[e.preferencia]].filter(Boolean).join(' · ')}</small>
                 <small>
                   {[
-                    e.cita_fecha && `Tiene cita el ${e.cita_fecha.slice(0, 16)}`,
+                    e.cita_fecha && `Tiene cita el ${diaCorto(e.cita_fecha.slice(0, 10))} · ${h12(e.cita_fecha.slice(11, 16))}`,
                     e.creado && `en espera desde ${hace(e.creado)}`,
                     e.estado === 'contactado' && 'contactado',
                   ]

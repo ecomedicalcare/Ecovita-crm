@@ -140,7 +140,7 @@ export function ModalCita({ pedido, op, onCerrar, alGuardar }: Props) {
       onCerrar();
       if (r.id) alGuardar(r.id);
     } catch (e) {
-      toast('error', e instanceof Error ? e.message : 'No se pudo guardar.');
+      toast('error', e instanceof Error ? e.message : 'No se pudo guardar la cita. Revisa tu conexión y vuelve a intentarlo.');
     } finally {
       setOcupado(false);
     }

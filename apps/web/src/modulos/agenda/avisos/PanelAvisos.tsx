@@ -25,7 +25,7 @@ export function PanelAvisos({ abierto, op, onCerrar }: Props) {
   const conf = op.perm.configurar;
   const guardar = async (accion: string, cuerpo: Record<string, unknown>) => {
     setOcupado(true);
-    try { toast('ok', (await enviar(accion, cuerpo)).msg); } catch (e) { toast('error', e instanceof Error ? e.message : 'No se pudo guardar.'); } finally { setOcupado(false); }
+    try { toast('ok', (await enviar(accion, cuerpo)).msg); } catch (e) { toast('error', e instanceof Error ? e.message : 'No se pudo guardar el cambio de avisos. Vuelve a intentarlo.'); } finally { setOcupado(false); }
   };
   const interruptor = async (v: boolean) => {
     if (v) {

@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import type { BandejaTareas, EstadoBandeja, Tarea } from '@ecovita/shared';
-import { Cargando, Icono, PestanasGoo, Tarjeta, Vacio, toast } from '@/kit';
+import { Cargando, FalloLinea, Icono, PestanasGoo, Tarjeta, Vacio, toast } from '@/kit';
 import { cn } from '@/lib/utils';
 import { enviar } from './api';
 import type { Motor } from './semana/Calendario';
@@ -19,14 +19,16 @@ const CAT: Record<string, string> = { general: 'var(--tr-c-general)', llamada: '
 const fecha = (f: string) => new Date(`${f}T00:00:00Z`).toLocaleDateString('es-DO', { timeZone: 'UTC', weekday: 'short', day: 'numeric', month: 'short' });
 const h12 = (h: string) => { const [a = 0, b = 0] = h.split(':').map(Number); return `${a % 12 || 12}:${String(b).padStart(2, '0')} ${a < 12 ? 'a. m.' : 'p. m.'}`; };
 
-interface Props { d: BandejaTareas | undefined; tab: EstadoBandeja; setTab: (t: EstadoBandeja) => void; abrir: (t: Tarea) => void; motor: Motor | null; mover: (t: Tarea, fecha: string, hora: string | null) => void }
+interface Props { d: BandejaTareas | undefined; tab: EstadoBandeja; setTab: (t: EstadoBandeja) => void; abrir: (t: Tarea) => void; motor: Motor | null; mover: (t: Tarea, fecha: string, hora: string | null) => void;
+  /** Error al cargar la bandeja y su reintento (M4: nunca queda en el esqueleto). */
+  error?: string | null; reintentar?: () => unknown }
 
-export function Bandeja({ d, tab, setTab, abrir, motor, mover }: Props) {
+export function Bandeja({ d, tab, setTab, abrir, motor, mover, error, reintentar }: Props) {
   const [ocupado, setOcupado] = useState(0);
   const marcar = async (t: Tarea) => {
     setOcupado(t.id);
     try { const x = await enviar('completar', { id: t.id, completada: !t.completada }); toast('ok', x.msg, { ms: 6000, accion: { txt: 'Deshacer', fn: () => void enviar('completar', { id: t.id, completada: t.completada }).catch((e: Error) => toast('error', `No se pudo deshacer: ${e.message}`)) } }); }
-    catch (e) { toast('error', e instanceof Error ? e.message : 'No se pudo marcar.'); } finally { setOcupado(0); }
+    catch (e) { toast('error', e instanceof Error ? e.message : 'No se pudo marcar la tarea. Vuelve a intentarlo.'); } finally { setOcupado(0); }
   };
   // arrastrar una tarea de la bandeja al calendario
   const agarrar = (e: React.PointerEvent<HTMLElement>, t: Tarea) => {
@@ -69,7 +71,7 @@ export function Bandeja({ d, tab, setTab, abrir, motor, mover }: Props) {
           pestanas={TABS.map(([k, l]) => ({ valor: k, etiqueta: l, contador: c?.[k] ?? 0, ...(k === 'vencidas' && c?.vencidas ? { aviso: 'danger' as const } : {}) }))} />
       </div>
       <div id="tareas-bandeja" className="max-h-bandeja scroll-oculto overflow-auto px-2 py-1 mascara-vertical" aria-live="polite">
-        {!d ? <Cargando n={2} clase="p-2" /> : !d.tareas.length ? <Vacio icono="circle-check" titulo={VACIO[tab]!} /> : d.tareas.map((t, i) => (
+        {!d && error ? <FalloLinea mensaje={error} onReintentar={reintentar} /> : !d ? <Cargando n={2} clase="p-2" /> : !d.tareas.length ? <Vacio icono="circle-check" titulo={VACIO[tab]!} /> : d.tareas.map((t, i) => (
           <div key={t.id} data-cat={t.categoria} className={FILA} style={{ animationDelay: `${Math.min(i, 12) * 25}ms` }} onPointerDown={(e) => agarrar(e, t)}>
             <button type="button" data-hecha className={CIRCULO_OK} aria-label={t.completada ? `Reabrir tarea: ${t.titulo}` : `Marcar hecha: ${t.titulo}`} aria-pressed={t.completada} disabled={!t.puede_completar || ocupado === t.id} onClick={() => void marcar(t)}>
               <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 8.4 6.8 11 12 5.4" /></svg></button>

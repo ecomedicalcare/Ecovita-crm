@@ -1,11 +1,9 @@
-import { CabeceraPagina, Cargando, FalloLinea, Pagina } from '@/kit';
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { CabeceraPagina, Cargando, FalloLinea, Pagina, useYaAbierto } from '@/kit';
+import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useAuth } from '@/auth/AuthContext';
 import type { CitaAgenda } from '@ecovita/shared';
 import { Boton, BotonIcono, Icono, PestanasGoo, abrirMenu, useMedia, hayCapaAbierta } from '@/kit';
-import { CompartirTv } from './tv/CompartirTv';
-import { ModalExportar } from './reporte/ModalExportar';
 import { useConsulta, useVista } from '@/lib/consulta';
 import * as api from './api';
 import { ejecutar, moverCita } from './acciones';
@@ -13,18 +11,15 @@ import { Filtros, Franja } from './Cabecera';
 import { Pie, type ClaveLg } from './Pie';
 import { SIN_FAB, Zafacon, useBorradas } from './Zafacon';
 import { Detalle } from './Detalle';
-import { ModalCita, type PedidoCita } from './cita/ModalCita';
+import type { PedidoCita } from './cita/ModalCita';
 import { separar } from './cita/estado';
-import { ListaEspera } from './ListaEspera';
 import { Tarjeta, type Rapida } from './Tarjeta';
-import { ModalCobro, type PedidoCobro } from './cobro/ModalCobro';
-import { PanelCierre } from './cierre/PanelCierre';
+import type { PedidoCobro } from './cobro/ModalCobro';
 import { imprimirCierreDirecto, useCierreAuto } from './cierre/auto';
 import { ResumenVista } from './ResumenVista';
 import { TotalesDia } from './TotalesDia';
 import { DiaCitas } from './DiaCitas';
 import { exportarAnual } from './reporte/exportar';
-import { PanelAvisos } from './avisos/PanelAvisos';
 import { AvisoTareas } from '../tareas/AvisoTareas';
 import { useTareasAgenda } from './tareas/useTareasAgenda';
 import { TareasDia, TareasPeriodo } from './tareas/ChipTarea';
@@ -43,6 +38,15 @@ import { Lista, Sala } from './vistas/Lista';
 import { Rejilla } from './vistas/Rejilla';
 import '@/estilos/modulo-agenda.css';
 
+// M4 (rapidez): modales y paneles en su propio archivo; se bajan la primera vez que se abren
+const CompartirTv = lazy(() => import('./tv/CompartirTv').then((m) => ({ default: m.CompartirTv })));
+const ModalExportar = lazy(() => import('./reporte/ModalExportar').then((m) => ({ default: m.ModalExportar })));
+const ModalCita = lazy(() => import('./cita/ModalCita').then((m) => ({ default: m.ModalCita })));
+const ListaEspera = lazy(() => import('./ListaEspera').then((m) => ({ default: m.ListaEspera })));
+const ModalCobro = lazy(() => import('./cobro/ModalCobro').then((m) => ({ default: m.ModalCobro })));
+const PanelCierre = lazy(() => import('./cierre/PanelCierre').then((m) => ({ default: m.PanelCierre })));
+const PanelAvisos = lazy(() => import('./avisos/PanelAvisos').then((m) => ({ default: m.PanelAvisos })));
+
 /**
  * Agenda = agenda.php, rediseñada a todo el ancho (sin panel lateral): franja de hoy, una barra de mando (vistas,
  * período, buscador y filtros), el calendario y el detalle de la cita en un panel que se desliza. Las herramientas
@@ -57,7 +61,7 @@ const VISTAS: [string, string, string][] = [
 export function PaginaAgenda() {
   const navegar = useNavigate();
   const { puede } = useAuth();
-  const { datos: op } = useConsulta(api.CLAVE_OPCIONES, api.opciones, { frescoMs: 120_000 });
+  const { datos: op, error: errOp, recargar: recargarOp } = useConsulta(api.CLAVE_OPCIONES, api.opciones, { frescoMs: 120_000 });
   const hoy = op?.hoy ?? new Date(Date.now() - 4 * 3600_000).toISOString().slice(0, 10);
   const [vista, setVista] = useVista('agenda:vista', 'day');
   const [fecha, setFecha] = useVista('agenda:fecha', '');
@@ -110,6 +114,7 @@ export function PaginaAgenda() {
   const [avisosAb, setAvisosAb] = useState(false);
   const [tvAb, setTvAb] = useState(false);
   const [expAb, setExpAb] = useState(false);
+  const ya = { cita: useYaAbierto(!!nueva), espera: useYaAbierto(espera), cobro: useYaAbierto(!!cobro), cierre: useYaAbierto(cierreAb), avisos: useYaAbierto(avisosAb), tv: useYaAbierto(tvAb), exp: useYaAbierto(expAb) };
   const accion = useCallback((c: CitaAgenda, a: Parameters<typeof ejecutar>[1]) => void ejecutar(c, a, {
     irRegistro: (id) => navegar(`/pacientes/nuevo?cita=${id}`), editar: (id) => { setSel(null); setNueva({ id }); }, cerrar: () => setSel(null), cobrar: setCobro,
     sinFactura: puede('puede_atender_sin_factura'), // fin-13e
@@ -141,12 +146,13 @@ export function PaginaAgenda() {
     op?.perm.tareas && { ico: 'list-todo', txt: 'Tareas', fn: () => navegar('/tareas') },
     op?.perm.eliminar && sinFab && { ico: 'trash-2', txt: `Borradas hoy${nBorradas ? ` (${nBorradas})` : ''}`, fn: () => setBorradasAb(true) },
     '-',
-    { ico: 'calendar-range', txt: 'Reporte anual offline', fn: () => void exportarAnual(Number(fe.slice(0, 4))) },
+    { ico: 'calendar-range', txt: 'Reporte anual sin conexión', fn: () => void exportarAnual(Number(fe.slice(0, 4))) },
     { ico: 'download', txt: 'Exportar o imprimir', fn: () => setExpAb(true) },
   ]);
 
   const cuerpo = () => {
-    if (!op) return <Cargando />;
+    // M4: si las opciones no cargan, se dice y se puede reintentar (antes el esqueleto quedaba para siempre)
+    if (!op) return errOp ? <FalloLinea mensaje={errOp} onReintentar={recargarOp} /> : <Cargando />;
     if (vista === 'month') return <Mes fecha={fe} hoy={hoy} citas={citas} festivos={fest} horarios={op.horarios} marcas={marcas} abrir={verRapida} irDia={setDiaVer}
       mover={op.perm.editar ? arrastrar : undefined} papelera={op.perm.eliminar ? (c) => accion(c, 'papelera') : undefined} tareas={ta ? (d, n) => <TareasDia ta={ta} fecha={d} max={n} /> : undefined} />;
     if (vista === 'year') return <Anio fecha={fe} hoy={hoy} d={an.datos} r={resAnio.datos} horarios={op.horarios} irDia={setDiaVer} irMes={(m) => { setFecha(m); cambiarVista('month'); }} cambiarAnio={(dir) => setFecha(mover('year', fe, dir))} />;
@@ -211,21 +217,23 @@ export function PaginaAgenda() {
       {op && <Tarjeta r={rapida && { ...rapida, c: ev.datos?.citas.find((x) => x.id === rapida.c.id) ?? rapida.c }} op={op} hoy={hoy} onCerrar={cerrarRapida} accion={accion} detalle={setSel} />}
       {op && <DiaCitas fecha={diaVer} filtros={f} marcas={marcas} onCerrar={() => setDiaVer(null)} abrirCita={setSel} irDia={irDia} />}
       {op && <Detalle base={sel} op={op} hoy={hoy} onCerrar={() => setSel(null)} accion={accion} />}
-      {op && <ListaEspera abierto={espera} op={op} onCerrar={() => setEspera(false)} agendar={(e) => {
+      <Suspense fallback={null}>
+      {op && ya.espera && <ListaEspera abierto={espera} op={op} onCerrar={() => setEspera(false)} agendar={(e) => {
         const [n, a] = separar(e.nombre);
         setEspera(false);
         setNueva({ fecha: hoy, medico: e.medico_id, esperaId: e.id, prefill: { paciente_id: e.paciente_id, nombre: n, apellido: a, telefono: e.telefono ?? '', email: e.email ?? '',
           estudios: [{ item_id: op.estudios.find((x) => x.nombre === e.estudio)?.id ?? null, estudio: e.estudio ?? '', costo: '', medico_id: null, descuento_tipo: 'ninguno', descuento_valor: '', cobertura: '' }] } });
       }} />}
-      <ModalCobro pedido={cobro} onCerrar={() => setCobro(null)} />
-      {op && <PanelCierre abierto={cierreAb} op={op} inicio={cierreDe} onCerrar={() => setCierreAb(false)} />}
+      {ya.cobro && <ModalCobro pedido={cobro} onCerrar={() => setCobro(null)} />}
+      {op && ya.cierre && <PanelCierre abierto={cierreAb} op={op} inicio={cierreDe} onCerrar={() => setCierreAb(false)} />}
       {op?.perm.eliminar && <Zafacon lista={borradasAb} onLista={setBorradasAb} />}
       {op?.perm.tareas && <AvisoTareas enAgenda />}
-      <ModalExportar abierto={expAb} onCerrar={() => setExpAb(false)} f={f} op={op} vista={VISTAS.find((x) => x[0] === vista)?.[1] ?? ''}
-        desde={vista === 'sala' ? hoy : ev.datos?.desde ?? fe} hasta={vista === 'sala' ? hoy : ev.datos?.hasta ?? fe} />
-      <CompartirTv abierto={tvAb} onCerrar={() => setTvAb(false)} puedeLlamar={!!op && (op.perm.cambiarEstado || op.perm.configurar)} />
-      {op && <PanelAvisos abierto={avisosAb} op={op} onCerrar={() => setAvisosAb(false)} />}
-      {op && <ModalCita pedido={nueva} op={op} onCerrar={() => setNueva(null)} alGuardar={() => undefined} />}
+      {ya.exp && <ModalExportar abierto={expAb} onCerrar={() => setExpAb(false)} f={f} op={op} vista={VISTAS.find((x) => x[0] === vista)?.[1] ?? ''}
+        desde={vista === 'sala' ? hoy : ev.datos?.desde ?? fe} hasta={vista === 'sala' ? hoy : ev.datos?.hasta ?? fe} />}
+      {ya.tv && <CompartirTv abierto={tvAb} onCerrar={() => setTvAb(false)} puedeLlamar={!!op && (op.perm.cambiarEstado || op.perm.configurar)} />}
+      {op && ya.avisos && <PanelAvisos abierto={avisosAb} op={op} onCerrar={() => setAvisosAb(false)} />}
+      {op && ya.cita && <ModalCita pedido={nueva} op={op} onCerrar={() => setNueva(null)} alGuardar={() => undefined} />}
+      </Suspense>
     </Pagina>
   );
 }
