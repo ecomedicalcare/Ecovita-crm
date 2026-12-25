@@ -36,8 +36,8 @@ export function Mayor() {
             <Autocompletar<CuentaCtb> texto={txt || (elegida ? `${elegida.codigo} — ${elegida.nombre}` : '')} onTexto={setTxt} minimo={1} placeholder="Código o nombre de la cuenta" aria-label="Cuenta"
               buscar={async (q) => cuentas.filter((c) => `${c.codigo} ${c.nombre}`.toLowerCase().includes(q.toLowerCase())).slice(0, 12)}
               pintar={(c) => <span className="grid"><b>{c.codigo} — {c.nombre}</b><small className={SUB}>{c.movimiento ? c.tipo : `grupo · ${c.tipo}`}</small></span>} elegir={(c) => { setTxt(''); poner({ cuenta: c.id }); }} /></CampoControl></div>
-          <Fecha etiqueta="Desde" max={hasta} valor={desde} onCambiar={(v) => v && poner({ desde: v })} />
-          <Fecha etiqueta="Hasta" min={desde} valor={hasta} onCambiar={(v) => v && poner({ hasta: v })} />
+          <Fecha className="w-full sm:w-48" etiqueta="Desde" max={hasta} valor={desde} onCambiar={(v) => v && poner({ desde: v })} />
+          <Fecha className="w-full sm:w-48" etiqueta="Hasta" min={desde} valor={hasta} onCambiar={(v) => v && poner({ hasta: v })} />
           <Boton variante="ghost" icono="download" ocupado={oc} disabled={!m} onClick={() => void csv()}>Exportar CSV</Boton>
         </BarraLista>
         {!cuenta ? <Vacio icono="library" titulo="Elige una cuenta" detalle="Verás todos sus movimientos con el saldo día por día. Un grupo (p. ej. «Bancos») suma todas sus subcuentas." />

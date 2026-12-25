@@ -42,8 +42,8 @@ export function Asientos() {
       <Lista etiqueta="Libro diario">
         <BarraLista>
           <Buscador valor={q} onCambiar={setQ} placeholder="Buscar por número, descripción o referencia" etiqueta="Buscar asientos" />
-          <Fecha etiqueta="Desde" valor={f.desde} max={f.hasta || undefined} onCambiar={(v) => url({ desde: v })} />
-          <Fecha etiqueta="Hasta" valor={f.hasta} min={f.desde || undefined} onCambiar={(v) => url({ hasta: v })} />
+          <Fecha className="w-full sm:w-48" etiqueta="Desde" valor={f.desde} max={f.hasta || undefined} onCambiar={(v) => url({ desde: v })} />
+          <Fecha className="w-full sm:w-48" etiqueta="Hasta" valor={f.hasta} min={f.desde || undefined} onCambiar={(v) => url({ hasta: v })} />
           <Seleccion etiqueta="Diario" valor={f.diario} onCambiar={(v) => url({ diario: v })} opciones={[{ valor: '', etiqueta: 'Todos' }, ...diarios.map((x) => ({ valor: String(x.id), etiqueta: `${x.codigo} · ${x.nombre}` }))]} />
           {crear && <Boton variante="primary" icono="plus" onClick={() => setEditar(0)}>Nuevo asiento</Boton>}
         </BarraLista>

@@ -37,9 +37,9 @@ export function Reportes() {
       <div className="max-w-full min-w-0 scroll-oculto overflow-x-auto print:hidden" data-reportes><Alternar etiqueta="Reporte" valor={r} onCambiar={(v) => poner({ r: v })}
         opciones={REPORTES_CTB.map(([v, t, i]) => ({ valor: v, etiqueta: t, icono: i }))} /></div>
       <div className="flex flex-wrap items-end gap-4 print:hidden" role="search" aria-label="Fechas">
-        {r !== 'balance' && <Fecha etiqueta="Desde" max={f.hasta} valor={f.desde} onCambiar={(v) => v && poner({ desde: v })} />}
-        <Fecha etiqueta={r === 'balance' ? 'Al' : 'Hasta'} valor={f.hasta} onCambiar={(v) => v && poner({ hasta: v })} />
-        {r === 'balance' && <Fecha etiqueta="Comparar con" max={f.hasta} valor={f.comparar} onCambiar={(v) => poner({ comparar: v || null })} />}
+        {r !== 'balance' && <Fecha className="w-full sm:w-48" etiqueta="Desde" max={f.hasta} valor={f.desde} onCambiar={(v) => v && poner({ desde: v })} />}
+        <Fecha className="w-full sm:w-48" etiqueta={r === 'balance' ? 'Al' : 'Hasta'} valor={f.hasta} onCambiar={(v) => v && poner({ hasta: v })} />
+        {r === 'balance' && <Fecha className="w-full sm:w-48" etiqueta="Comparar con" max={f.hasta} valor={f.comparar} onCambiar={(v) => poner({ comparar: v || null })} />}
         {r !== 'balance' && <div className="flex flex-wrap gap-2" role="group" aria-label="Fechas rápidas">{RAPIDOS.map(([v, t]) => { const [a, b] = ar.rangoRapido(v); return (
           <Chip key={v} seleccionado={f.desde === a && f.hasta === b} onClick={() => poner({ desde: a, hasta: b })}>{t}</Chip>); })}</div>}
         <span className={ACCIONES}><Boton variante="ghost" icono="printer" disabled={!d} onClick={() => window.print()}>Imprimir</Boton>

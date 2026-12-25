@@ -15,7 +15,7 @@ import { useFlujo } from './useFlujo';
 import '@/estilos/modulos-propios.css';
 
 /**
- * Gasto Express (fin-7b2, gasto-express.php del CRM): lo gastado este mes contra el anterior, tres formas de registrar un
+ * Gasto Express (fin-7b2): lo gastado este mes contra el anterior, tres formas de registrar un
  * gasto (foto del comprobante o PDF, dictar, escribir), los últimos gastos, este mes por concepto y las reglas. La foto se
  * guarda privada y sin GPS; el gasto pagado descuenta su caja o banco y hace su asiento como en Tesorería.
  */
@@ -39,14 +39,15 @@ export default function PaginaGastoExpress() {
         <Tarjeta aria-label="Gastado este mes" clase="grid gap-2">
           <small className="text-xs font-bold tracking-wide text-muted-foreground uppercase">Gastado este mes</small>
           <b className="text-4xl leading-tight font-extrabold tabular-nums">{r ? api.dinero(r.mes.t) : '—'}</b>
-          <div className="flex flex-wrap gap-2">
+          <div className="flex min-h-6 flex-wrap gap-2">
             {dif !== null && <Insignia tono={dif > 0 ? 'aviso' : 'ok'} icono={dif > 0 ? 'trending-up' : 'trending-down'}>{dif > 0 ? '+' : ''}{dif}% que a esta altura del mes pasado</Insignia>}
             {r && <Insignia>{r.mes.n} gasto{r.mes.n === 1 ? '' : 's'}</Insignia>}
             {ia && <Insignia icono="sparkles">{ia}</Insignia>}
           </div>
           {r && !r.diario_listo && <Aviso tono="aviso">Falta elegir el diario de gastos en Configuraciones › Contabilidad: los gastos se guardan, pero sin asiento.</Aviso>}
         </Tarjeta>
-        {r?.puede_crear && <section className="grid grid-cols-1 gap-4 xs:grid-cols-2 md:grid-cols-gx-captura" aria-label="Registrar un gasto">
+        {/* Mientras carga se ve ya el bloque de captura (sin saltos al llegar los datos); sin permiso se quita */}
+        {(!r || r.puede_crear) && <section className="grid grid-cols-1 gap-4 xs:grid-cols-2 md:grid-cols-gx-captura" aria-label="Registrar un gasto">
           <Tarjeta como="button" type="button" clase={cn(CTA, 'xs:col-span-2 md:col-span-1')} onClick={() => camara.current?.click()}>
             <span className="grid size-12 flex-none place-items-center rounded-lg gx-boton-vivo [&>svg]:size-5"><Icono n="camera" /></span><span className="grid min-w-0 gap-1"><b>Foto del comprobante</b><small className={SUB}>Factura, recibo o voucher · también PDF</small></span></Tarjeta>
           <Tarjeta como="button" type="button" clase={CTA} onClick={() => fl.setCapa(hayDictado() ? 'voz' : 'texto')}>
