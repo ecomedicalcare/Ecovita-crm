@@ -11,7 +11,7 @@ export function Vigencia({ e }: { e: Pick<EvalFila, 'estado' | 'fecha_vencimient
         ayuda={`Vigencia de ${nf(total)} días · vence el ${fecha(e.fecha_vencimiento)}`}
         centro={vencida ? <Icono n="calendar-x-2" /> : dias === 0 ? 'hoy' : nf(dias)}
         titulo={vencida ? 'Vencida' : dias === 0 ? 'Vence hoy' : `${nf(dias)} día${dias === 1 ? '' : 's'}`}
-        detalle={`${vencida ? 'desde el' : 'hasta el'} ${fecha(e.fecha_vencimiento)}`} />
+        detalle={`${vencida ? 'el' : 'al'} ${fecha(e.fecha_vencimiento)}`} />
     );
   }
   if (e.estado === 'borrador' && (e.dias_vigencia ?? 0) > 0)

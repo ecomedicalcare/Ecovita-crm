@@ -17,7 +17,8 @@ interface Props {
   d: PaginaEval; op: OpcionesEval; sel: number[]; setSel: (v: number[]) => void; filtrado: boolean;
   limpiar: () => void; nueva: () => void; historia: (e: EvalFila) => void; borrado: (id: number) => void;
 }
-const COLS = 'minmax(13rem, 1.6fr) 6rem minmax(6rem, 1fr) minmax(7rem, 1fr) 11.5rem minmax(7.5rem, 1.3fr) 7.5rem';
+/* La suma de los mínimos cabe en 56rem, donde la tabla deja de ser tarjetas: nunca se corta la columna «Acciones». */
+const COLS = 'minmax(11rem, 1.5fr) 5.5rem minmax(7rem, 1.2fr) minmax(9.5rem, 1fr) minmax(6rem, 1.3fr) 7rem';
 
 export function TablaEval({ d, op, sel, setSel, filtrado, limpiar, nueva, historia, borrado }: Props) {
   const ids = d.items.map((e) => e.id), todos = ids.length > 0 && ids.every((x) => sel.includes(x));
@@ -28,7 +29,7 @@ export function TablaEval({ d, op, sel, setSel, filtrado, limpiar, nueva, histor
       : <Vacio icono="stethoscope" titulo="Aún no hay evaluaciones" detalle="Crea la primera con «Nueva evaluación»."
           extra={op.perm.crear ? <Boton variante="soft" icono="plus" onClick={nueva}>Nueva evaluación</Boton> : undefined} />;
   return (
-    <Tabla etiqueta="Evaluaciones" cols={COLS} cabeceras={['Paciente', 'Fecha', 'Empresa', 'Médico que firma', 'Vigencia', 'Estado']}
+    <Tabla etiqueta="Evaluaciones" cols={COLS} cabeceras={['Paciente', 'Fecha', 'Empresa y médico', 'Vigencia', 'Estado']}
       seleccion={{ todos, parcial: !todos && ids.some((x) => sel.includes(x)), alternar: () => setSel(todos ? sel.filter((x) => !ids.includes(x)) : [...new Set([...sel, ...ids])]) }}>
       {d.items.map((e) => <FilaEval key={e.id} e={e} op={op} marcada={sel.includes(e.id)} alternar={() => alternar(e.id)} historia={() => historia(e)} borrado={() => borrado(e.id)} />)}
     </Tabla>
@@ -39,13 +40,15 @@ function FilaEval({ e, op, marcada, alternar, historia, borrado }: { e: EvalFila
   const pac = nombre(e.paciente), doc = documento(e.paciente), codigo = e.codigo || `#${e.id}`;
   const est = ESTADO[e.estado] ?? [e.estado, 'neutro', 'circle'], cl = e.clasificacion ? CLASIF[e.clasificacion] : null;
   return (
-    <Fila marcada={marcada} color={COLOR_TONO[est[1]]} onAbrir={historia}>
+    <Fila clase="py-1" marcada={marcada} color={COLOR_TONO[est[1]]} onAbrir={historia}>
       <Marca marcada={marcada} alternar={alternar} etiqueta={`Seleccionar ${codigo}`} />
       <CeldaPrincipal inicio={<span className={INICIALES} aria-hidden="true">{iniciales(pac)}</span>} nombre={pac} href={crm.ver(e.id)}
         detalle={[codigo, doc].filter(Boolean).join(' · ')} />
       <Celda etiqueta="Fecha"><b>{fecha(e.creado)}</b><small>{hace(e.creado)}</small></Celda>
-      <Celda etiqueta="Empresa">{e.empresa ?? <span className="text-muted-foreground">Particular</span>}</Celda>
-      <Celda etiqueta="Médico que firma">{e.medico ?? <span className="text-muted-foreground">Médico del sistema</span>}</Celda>
+      <Celda etiqueta="Empresa y médico que firma">
+        <span>{e.empresa ?? 'Particular'}</span>
+        <span className="text-xs text-muted-foreground">{e.medico ?? 'Médico del sistema'}</span>
+      </Celda>
       <Celda etiqueta="Vigencia"><Vigencia e={e} /></Celda>
       <Celda etiqueta="Estado">
         <span className="flex flex-wrap items-center gap-2">
