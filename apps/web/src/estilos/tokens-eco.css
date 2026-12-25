@@ -92,10 +92,19 @@
   box-shadow: 0 0 0 200vmax rgb(11 18 48 / 0.62);
 }
 /* El carril de la barra de scroll queda fuera de cualquier capa: mientras Eco está abierto se pinta de noche */
-html:has(.eco-noche[role='dialog']) {
+html:has(.eco-noche[role='dialog'], .eco-panel) {
   background: var(--color-noche-2);
 }
 /* El aviso de tareas flota sobre lo que Eco señala: se aparta mientras dura el recorrido */
 html:has(.eco-capa) .esquina-tareas {
   visibility: hidden;
+}
+/* El panel de los recorridos (Carlos, 25-dic-2026): la pantalla se corre y le deja sitio, así nada queda debajo */
+@utility eco-panel {
+  width: 26.25rem;
+}
+@media (width >= 64rem) {
+  html:has(.eco-panel) .crm-layout {
+    padding-right: 26.25rem;
+  }
 }

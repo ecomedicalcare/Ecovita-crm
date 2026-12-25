@@ -19,28 +19,64 @@ const elegir = async (page: Page) => {
   return eco;
 };
 
-test('recorre la Agenda entera, se maneja con el teclado y la deja marcada', async ({ page }) => {
+test('en pantalla grande: el panel con el desglose, tocar una parte y pasar a otro módulo', async ({ page }) => {
   const escrituras: string[] = [];
   await preparar(page);
-  let eco = await elegir(page);
+  const eco = await elegir(page);
   page.on('request', (r) => { if (r.method() !== 'GET' && !/\/auth\//.test(r.url())) escrituras.push(r.url()); });
+  await eco.getByRole('searchbox', { name: 'Buscar un recorrido' }).fill('agen');
   await eco.getByRole('button', { name: 'Agenda', exact: true }).click();
-  const paso = page.locator('[data-eco-recorrido="agenda"]');
-  await paso.getByRole('button', { name: 'Empezar' }).click();
+  const panel = page.locator('[data-eco-recorrido="agenda"] [data-eco-panel]'), partes = panel.getByRole('list', { name: 'Partes de Agenda' });
+  await expect(partes.getByRole('listitem')).toHaveCount(8);
   await expect(page).toHaveURL(/\/agenda/);
-  await expect(paso.getByText('Paso 1 de 8')).toBeVisible();
+  await panel.getByRole('button', { name: 'Empezar', exact: true }).click();
+  await expect(panel.locator('[aria-current="step"]')).toContainText('Nueva cita');
   await page.keyboard.press('ArrowRight');
-  await expect(paso.getByRole('heading', { name: 'Las vistas' })).toBeFocused();
-  await paso.getByRole('button', { name: 'Atrás' }).click();
-  await expect(paso.getByRole('heading', { name: 'Nueva cita' })).toBeVisible();
-  for (let i = 0; i < 8; i++) await paso.getByRole('button', { name: /^(Siguiente|Listo)$/ }).click();
-  await expect(paso.getByRole('heading', { name: 'Eso es todo' })).toBeVisible();
-  await paso.getByRole('button', { name: 'Otro recorrido' }).click();
-  eco = page.getByRole('dialog', { name: 'Eco' });
-  await expect(eco.getByRole('button', { name: /^Agenda.*Ya lo viste/ })).toBeVisible();
+  await expect(panel.locator('[aria-current="step"]')).toContainText('Las vistas');
+  // Tocar cualquier parte la ilumina, y la pantalla se corrió: la luz nunca queda debajo del panel
+  await partes.getByRole('button', { name: /Filtros/ }).click();
+  await expect(panel.getByText('Paso 4 de 8', { exact: true })).toBeVisible();
+  const luz = (await page.locator('.eco-foco').boundingBox())!, orilla = (await panel.boundingBox())!.x;
+  expect(luz.x + luz.width).toBeLessThanOrEqual(orilla);
+  for (let i = 4; i <= 8; i++) await panel.getByRole('button', { name: /^(Siguiente|Listo)$/ }).click();
+  await expect(panel.getByText('Eso es todo')).toBeVisible();
+  // Otro módulo, sin salir del panel
+  await panel.getByRole('button', { name: 'Todos los recorridos' }).click();
+  await expect(panel.getByRole('button', { name: /^Agenda.*Ya lo viste/ })).toBeVisible();
+  await panel.getByRole('button', { name: 'Tareas', exact: true }).click();
+  await expect(page).toHaveURL(/\/tareas/);
+  await expect(page.getByRole('list', { name: 'Partes de Tareas' })).toBeVisible();
   expect(escrituras).toEqual([]);
   await page.keyboard.press('Escape');
+  await expect(page.locator('[data-eco-recorrido]')).toHaveCount(0);
   await expect(page.getByRole('button', { name: 'Preguntarle a Eco' })).toBeFocused();
+});
+
+test('las preguntas del módulo, al pie del desglose, siguen en el chat', async ({ page }) => {
+  await preparar(page);
+  await (await elegir(page)).locator('[data-recorrido="agenda"]').click();
+  await page.getByRole('list', { name: 'Preguntas de Agenda' }).getByRole('button', { name: 'Crear una cita' }).click();
+  await expect(page.getByRole('dialog', { name: 'Eco' }).getByText('Pulsa Nueva cita', { exact: false })).toBeVisible();
+});
+
+test('en el celular: la tarjeta con las partes, paso a paso', async ({ page }) => {
+  await preparar(page);
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.evaluate(() => window.dispatchEvent(new Event('eco:asistente')));
+  const eco = page.getByRole('dialog', { name: 'Eco' });
+  await eco.getByRole('radio', { name: 'Recorridos' }).click();
+  await eco.locator('[data-recorrido="agenda"]').click();
+  const paso = page.locator('[data-eco-recorrido="agenda"]');
+  await expect(paso.locator('[data-eco-panel]')).toHaveCount(0);
+  await paso.getByRole('button', { name: '7. Recordatorios' }).click();
+  await expect(paso.getByText('Paso 7 de 8')).toBeVisible();
+  await expect(paso.getByRole('heading', { name: 'Recordatorios' })).toBeFocused();
+  await paso.getByRole('button', { name: 'Atrás' }).click();
+  await expect(paso.getByRole('heading', { name: 'Lista de espera' })).toBeVisible();
+  for (let i = 6; i <= 8; i++) await paso.getByRole('button', { name: /^(Siguiente|Listo)$/ }).click();
+  await expect(paso.getByRole('heading', { name: 'Eso es todo' })).toBeVisible();
+  await paso.getByRole('button', { name: 'Otro recorrido' }).click();
+  await expect(eco.getByRole('button', { name: /^Agenda.*Ya lo viste/ })).toBeVisible();
 });
 
 test('cada recorrido abre su pantalla y encuentra qué enseñar', async ({ page }) => {
@@ -52,9 +88,9 @@ test('cada recorrido abre su pantalla y encuentra qué enseñar', async ({ page 
     if (!(await boton.count())) { mal.push(`${clave}: no sale en la lista`); await page.keyboard.press('Escape'); continue; }
     await boton.click();
     const paso = page.locator(`[data-eco-recorrido="${clave}"]`);
-    await expect(paso.getByRole('button', { name: /Empezar|Terminar/ }), clave).toBeVisible({ timeout: 15_000 });
-    if (await paso.getByRole('button', { name: 'Empezar' }).count()) {
-      await paso.getByRole('button', { name: 'Empezar' }).click();
+    await expect(paso.getByRole('button', { name: /^(Empezar|Terminar)$/ }), clave).toBeVisible({ timeout: 15_000 });
+    if (await paso.getByRole('button', { name: 'Empezar', exact: true }).count()) {
+      await paso.getByRole('button', { name: 'Empezar', exact: true }).click();
       if (!/Paso 1 de ([2-9]|\d\d)/.test(await paso.innerText())) mal.push(`${clave}: ${await paso.innerText()}`);
     } else mal.push(`${clave}: no encontró nada`);
     await page.keyboard.press('Escape');
@@ -81,13 +117,13 @@ test('señala lo del módulo, espera a que cargue y se cierra si la persona se v
   await eco.locator('[data-recorrido="inventario"]').click();
   const paso = page.locator('[data-eco-recorrido]'), sigue = paso.getByRole('button', { name: /^(Empezar|Siguiente)$/ });
   await sigue.click({ timeout: 15_000 });
-  await expect(paso.getByText('Paso 1 de 7')).toBeVisible();
-  while (!(await paso.getByRole('heading', { name: 'Buscar' }).count())) await sigue.click();
+  await expect(paso.getByText('Paso 1 de 7', { exact: true })).toBeVisible();
+  await paso.getByRole('list', { name: 'Partes de Inventario' }).getByRole('button', { name: /Buscar/ }).click();
   // La cabecera también tiene un «Buscar…»: la luz va en el del módulo
   await expect.poll(async () => (await paso.locator('.eco-foco').boundingBox())!.y).toBeGreaterThan(60);
   // Encender la voz no mueve de paso, y la rueda no se lleva la pantalla
   await paso.getByRole('button', { name: 'Leer en voz alta' }).click();
-  await expect(paso.getByRole('heading', { name: 'Buscar' })).toBeVisible();
+  await expect(paso.locator('[aria-current="step"]')).toContainText('Buscar');
   const y = await page.evaluate(() => scrollY);
   await page.mouse.move(300, 500);
   await page.mouse.wheel(0, 400);

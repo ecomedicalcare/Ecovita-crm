@@ -42,7 +42,7 @@ export function PantallaEco({ abierto, onCerrar }: { abierto: boolean; onCerrar:
   // Si vuelve a abrir a Eco antes de que empiece, manda lo último; y durante el recorrido Eco queda cerrado
   useEffect(() => { if (abierto) clearTimeout(espera.current); }, [abierto]);
   useEffect(() => { if (recorrido && abierto) onCerrar(); }, [recorrido, abierto, onCerrar]);
-  if (recorrido) return <Recorrido clave={recorrido} voz={voz} setVoz={setVoz} alCerrar={alCerrar} onSalir={() => setRecorrido(null)} onOtro={() => { setRecorrido(null); setVista0('recorridos'); setTimeout(abrirEco, 60); }} />;
+  if (recorrido) return <Recorrido clave={recorrido} voz={voz} setVoz={setVoz} alCerrar={alCerrar} onSalir={() => setRecorrido(null)} onElegir={setRecorrido} onPreguntar={(t) => { setRecorrido(null); setVista0('chat'); eco.tocar(t); setTimeout(abrirEco, 60); }} onOtro={() => { setRecorrido(null); setVista0('recorridos'); setTimeout(abrirEco, 60); }} />;
   return (
     <D.Root open={abierto} onOpenChange={(o) => !o && cerrar()}>
       <D.Portal>
@@ -181,7 +181,12 @@ function Interior({ eco, pagina, onCerrar, onIrse, volver, abierto, voz, setVoz,
           </>
         )}
         {vista === 'detalle' && tarjeta && <>{hueco('h-1/3 min-h-32 flex-none md:h-2/5', 'Volver a la esfera')}<Detalle t={tarjeta} onAccion={ir} onTocar={(x) => tocar(x)} onVolver={esfera} /></>}
-        {vista === 'recorridos' && <>{hueco('h-16 flex-none', 'Volver a la esfera')}<Recorridos onElegir={onRecorrer} /></>}
+        {vista === 'recorridos' && (
+          <div className="flex min-h-0 flex-1 flex-col gap-4 max-xs:flex-none lg:flex-row lg:gap-6 apaisado:flex-none">
+            {hueco('h-16 flex-none lg:h-auto lg:flex-1', 'Volver a la esfera')}
+            <div className="flex min-h-0 flex-1 flex-col max-xs:flex-none lg:w-sm lg:flex-none lg:rounded-2xl lg:border lg:border-menta/40 lg:bg-noche-2/80 lg:p-4 apaisado:flex-none"><Recorridos onElegir={onRecorrer} /></div>
+          </div>
+        )}
         {vista === 'chat' && <>{hueco('h-16 flex-none', 'Volver a la esfera')}<Conversacion eco={eco} onAccion={ir} onTocar={tocar} /></>}
       </main>
 

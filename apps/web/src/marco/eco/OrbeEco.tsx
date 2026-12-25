@@ -22,5 +22,5 @@ export function OrbeEco({ modo }: { modo: ModoEsfera }) {
     return () => cancelAnimationFrame(raf);
   }, []);
   useEffect(() => { if (esfera.current) esfera.current.modo = modo; }, [modo]);
-  return <canvas ref={lienzo} aria-hidden="true" className="size-10 flex-none" />;
+  return <canvas ref={lienzo} aria-hidden="true" className="size-10 flex-none rounded-full" />;
 }
