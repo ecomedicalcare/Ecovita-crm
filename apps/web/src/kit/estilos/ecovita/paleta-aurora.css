@@ -69,5 +69,3 @@ html[data-shell="v2"]:is([data-pal="aurora"], [data-pal="ecognia"], [data-pal="b
 html[data-shell="v2"][data-pal="aurora"] { --primary: #6d28d9; }
 html[data-shell="v2"][data-theme="dark"][data-pal="aurora"] { --primary: #8b5cf6; }
 html[data-shell="v2"]:is([data-pal="aurora"], [data-pal="ecognia"], [data-pal="bruma"], [data-pal="marea"]) .ck-alt__ind { background: var(--eco-grad); box-shadow: 0 6px 14px -6px var(--eco-glow); }
-html[data-shell="v2"]:is([data-pal="aurora"], [data-pal="ecognia"], [data-pal="bruma"], [data-pal="marea"]) .pv-btn--primary,
-html[data-shell="v2"]:is([data-pal="aurora"], [data-pal="ecognia"], [data-pal="bruma"], [data-pal="marea"]) .pv-btn--primary:hover { color: #fff; background: var(--eco-grad); box-shadow: 0 8px 16px -8px var(--eco-glow); }

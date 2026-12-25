@@ -36,7 +36,7 @@ import { Anio } from './vistas/Anio';
 import { marcasMedicos } from './vistas/Bloque';
 import { Lista, Sala } from './vistas/Lista';
 import { Rejilla } from './vistas/Rejilla';
-import '@/estilos/modulo-agenda.css';
+import '@/estilos/modulos-propios.css';
 
 // M4 (rapidez): modales y paneles en su propio archivo; se bajan la primera vez que se abren
 const CompartirTv = lazy(() => import('./tv/CompartirTv').then((m) => ({ default: m.CompartirTv })));

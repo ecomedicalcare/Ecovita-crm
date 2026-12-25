@@ -41,3 +41,16 @@ for (let i = 0; i < 18; i++) {
   if (st === 200) citas++;
 }
 console.log(`✓ ${citas} citas ficticias (las repetidas se reconocen por su identificador)`);
+
+// Pacientes ficticios (Parte B de Pacientes, 25-dic-2026): nombres, teléfonos y fechas inventados, sin documento
+const NOM = ['Ana', 'Luis', 'María', 'José', 'Rosa', 'Pedro', 'Carmen', 'Juan', 'Lucía', 'Miguel', 'Elena', 'Rafael'];
+const APE = ['Prueba', 'Ficticio', 'Demo', 'Ejemplo', 'Inventado', 'Muestra'];
+let pacs = 0;
+for (let i = 0; i < 24; i++) {
+  const [st, r] = await post('pacientes', { nombre: NOM[i % NOM.length], apellido: `${APE[i % APE.length]} ${i + 1}`, sexo: i % 2 ? 'M' : 'F',
+    fechaNacimiento: `${1950 + ((i * 7) % 70)}-${String(1 + (i % 12)).padStart(2, '0')}-${String(1 + (i % 27)).padStart(2, '0')}`,
+    telefono: `809-555-${String(2000 + i).padStart(4, '0')}`, email: i % 3 ? `paciente${i + 1}@ejemplo.test` : '',
+    seguroMedico: ['', 'ARS Ficticia', 'Seguro Demo'][i % 3], tipoSangre: ['O+', 'A+', 'B-', 'Desconocido'][i % 4] });
+  if (st === 200 && r.success !== false && !r.coincidencias) pacs++;
+}
+console.log(`✓ ${pacs} pacientes ficticios nuevos`);

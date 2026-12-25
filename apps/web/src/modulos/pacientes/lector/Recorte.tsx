@@ -2,7 +2,8 @@ import { useEffect, useLayoutEffect, useRef, useState, type PointerEvent as PE, 
 import { Boton } from '@/kit';
 import type { Rect } from './imagen';
 import { sugerirMarco } from './ubicar';
-import '@/kit/estilos/modulos/pacientes-lector.css';
+
+import { FOCO } from '../clases';
 
 /**
  * «Ajusta el recorte del documento»: marco con el aspecto fijo del documento (mejora la lectura: cada dato cae en su
@@ -89,19 +90,19 @@ export function Recorte({ img, aspecto, etiqueta, onGirar, onCancelar, onListo }
   };
 
   return (
-    <div className="lec-rec">
-      <p className="lec-rec__ayuda">Encaja el marco en los bordes de {etiqueta}. Arrástralo y ajústalo por las esquinas; si está de lado, gíralo.</p>
-      <div className="lec-rec__lienzo" ref={caja} style={{ aspectRatio: `${W} / ${H}`, ['--lec-asp' as string]: W / H }} onPointerMove={mover} onPointerUp={soltar} onPointerCancel={soltar}>
-        {url ? <img src={url} alt="" draggable={false} /> : <span className="lec-rec__carga">Cargando imagen…</span>}
-        <div className="lec-rec__marco" role="slider" tabIndex={0} aria-label={`Marco del recorte de ${etiqueta}`}
+    <div className="grid min-w-0 gap-3">
+      <p className="m-0 text-center text-sm text-muted-foreground">Encaja el marco en los bordes de {etiqueta}. Arrástralo y ajústalo por las esquinas; si está de lado, gíralo.</p>
+      <div ref={caja} className="lec-lienzo relative mx-auto w-full touch-none overflow-hidden rounded-2xl bg-black select-none" style={{ aspectRatio: `${W} / ${H}`, ['--lec-asp' as string]: W / H }} onPointerMove={mover} onPointerUp={soltar} onPointerCancel={soltar}>
+        {url ? <img src={url} alt="" draggable={false} className="pointer-events-none block size-full object-fill" /> : <span className="absolute inset-0 grid place-items-center text-sm text-white/80">Cargando imagen…</span>}
+        <div role="slider" className={`lec-marco absolute cursor-move touch-none rounded-xl border-2 border-white ${FOCO}`} tabIndex={0} aria-label={`Marco del recorte de ${etiqueta}`}
           aria-valuetext={`${Math.round((r.w / W) * 100)} % del ancho`} aria-valuenow={Math.round((r.w / W) * 100)} aria-valuemin={20} aria-valuemax={100}
           style={{ left: r.x * esc, top: r.y * esc, width: r.w * esc, height: r.h * esc }} onPointerDown={bajar('mover')} onKeyDown={tecla}>
-          {(['nw', 'ne', 'sw', 'se'] as const).map((q) => <span key={q} className={`lec-rec__esq lec-rec__esq--${q}`} onPointerDown={bajar(q)} aria-hidden />)}
+          {(['nw', 'ne', 'sw', 'se'] as const).map((q) => <span key={q} data-q={q} className="lec-asa absolute size-7 touch-none" onPointerDown={bajar(q)} aria-hidden />)}
         </div>
       </div>
-      <div className="lec-rec__acc">
+      <div className="flex flex-wrap items-center justify-end gap-2">
         <Boton icono="rotate-cw" onClick={onGirar}>Girar</Boton>
-        <span className="lec-rec__esp" />
+        <span className="flex-1 max-sm:hidden" />
         <Boton onClick={onCancelar}>Cancelar</Boton>
         <Boton variante="primary" icono="scan-text" onClick={() => onListo(r)}>Continuar</Boton>
       </div>

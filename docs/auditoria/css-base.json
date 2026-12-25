@@ -1,16 +1,16 @@
 {
   "fecha": "2026-12-25",
   "totales": {
-    "hojas": 154,
-    "lineas": 12534,
-    "hex": 1862,
-    "important": 238,
-    "medias": 521,
-    "lineasPhp": 2444,
+    "hojas": 142,
+    "lineas": 11463,
+    "hex": 1614,
+    "important": 227,
+    "medias": 478,
+    "lineasPhp": 2443,
     "hojasEnModulos": 68,
-    "variablesUnicas": 739,
-    "clasesPisadas": 161,
-    "estiloEnLinea": 463,
+    "variablesUnicas": 748,
+    "clasesPisadas": 150,
+    "estiloEnLinea": 452,
     "hexEnTsxModulos": 319,
     "claseArbitraria": 0
   },
@@ -24,7 +24,7 @@
     },
     "php-global": {
       "hojas": 20,
-      "lineas": 1896,
+      "lineas": 1895,
       "hex": 36,
       "important": 37,
       "medias": 19
@@ -38,21 +38,21 @@
     },
     "kit": {
       "hojas": 20,
-      "lineas": 1263,
+      "lineas": 1260,
       "hex": 142,
       "important": 18,
       "medias": 42
     },
     "ecovita": {
-      "hojas": 28,
-      "lineas": 2466,
-      "hex": 483,
-      "important": 44,
-      "medias": 84
+      "hojas": 20,
+      "lineas": 1411,
+      "hex": 235,
+      "important": 33,
+      "medias": 31
     },
     "kit-modulos": {
-      "hojas": 9,
-      "lineas": 183,
+      "hojas": 5,
+      "lineas": 170,
       "hex": 28,
       "important": 1,
       "medias": 7
@@ -66,17 +66,17 @@
     },
     "otra": {
       "hojas": 2,
-      "lineas": 61,
+      "lineas": 62,
       "hex": 1,
       "important": 0,
       "medias": 1
     },
     "nuevo": {
-      "hojas": 38,
-      "lineas": 5265,
-      "hex": 260,
+      "hojas": 44,
+      "lineas": 6270,
+      "hex": 338,
       "important": 12,
-      "medias": 72
+      "medias": 82
     }
   },
   "hojasModulos": [
@@ -156,12 +156,6 @@
       "hex": 325,
       "important": 45
     },
-    "pacientes": {
-      "hojas": 13,
-      "lineasCss": 1070,
-      "hex": 247,
-      "important": 11
-    },
     "configuracion": {
       "hojas": 17,
       "lineasCss": 917,
@@ -204,16 +198,16 @@
       "hex": 29,
       "important": 1
     },
-    "perfil": {
-      "hojas": 4,
-      "lineasCss": 205,
-      "hex": 24,
-      "important": 0
-    },
     "notas": {
       "hojas": 4,
       "lineasCss": 202,
       "hex": 50,
+      "important": 0
+    },
+    "perfil": {
+      "hojas": 3,
+      "lineasCss": 202,
+      "hex": 24,
       "important": 0
     },
     "usuarios": {
@@ -298,6 +292,12 @@
       "hojas": 1,
       "lineasCss": 28,
       "hex": 7,
+      "important": 0
+    },
+    "pacientes": {
+      "hojas": 2,
+      "lineasCss": 21,
+      "hex": 0,
       "important": 0
     },
     "agenda": {

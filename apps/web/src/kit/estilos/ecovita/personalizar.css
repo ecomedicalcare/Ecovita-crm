@@ -25,8 +25,7 @@ html[data-shell="v2"][data-theme="dark"][data-pal="clinica"] {
 
 /* 3 · Vidrio en los contenedores de los módulos (además de ck-card, ck-tabs y ck-goo) */
 html[data-shell="v2"][data-glass="on"] :is(.ck-vidrio, .ck-tablecard, .ck-pager,
-    .eco-pac-chart, .eco-pac-filtros, .eco-pac-card, .pv-pane, .pv-card, .pv-stat, .pv-treat,
-    .pf-step, .pf-prog, .pf-rail, .eco-gu-pmod, .eco-gu-kpi, .eco-gu-tpl__foot, .eco-gu-roles__btn,
+    .eco-gu-pmod, .eco-gu-kpi, .eco-gu-tpl__foot, .eco-gu-roles__btn,
     .md-box, .md-day, .md-ci, .md-tl__c, .pl-hero > div, .pl-it, .pl-regla, .pl-canal, .pl-papel, .pl-form) {
     background: color-mix(in srgb, var(--ck-card, #ffffff) var(--ck-vidrio-op, 78%), transparent);
     -webkit-backdrop-filter: blur(12px) saturate(140%);
@@ -39,8 +38,8 @@ html[data-shell="v2"][data-glass="off"] .ck-vidrio { background: var(--ck-card, 
 html { --ck-dens: 1; }
 html[data-shell="v2"][data-density="compacta"] { --ck-dens: .78; }
 html[data-shell="v2"][data-density="amplia"] { --ck-dens: 1.2; }
-html[data-shell="v2"]:is([data-density="compacta"], [data-density="amplia"]) :is(.ck-sec, .eco-pac-sec) { margin-bottom: calc(1.4rem * var(--ck-dens)); }
-html[data-shell="v2"]:is([data-density="compacta"], [data-density="amplia"]) :is(.pv-pane, .pf-step, .eco-pac-chart, .eco-pac-filtros, .eco-gu-pmod) {
+html[data-shell="v2"]:is([data-density="compacta"], [data-density="amplia"]) .ck-sec { margin-bottom: calc(1.4rem * var(--ck-dens)); }
+html[data-shell="v2"]:is([data-density="compacta"], [data-density="amplia"]) .eco-gu-pmod {
     padding: calc(1.25rem * var(--ck-dens)) calc(1.35rem * var(--ck-dens));
 }
 html[data-shell="v2"]:is([data-density="compacta"], [data-density="amplia"]) .ck-table :is(th, td) {

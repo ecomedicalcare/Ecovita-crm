@@ -7,7 +7,7 @@ import { textoAudio } from './audio';
 import { Activar, Aviso, Fila, Reloj } from './Piezas';
 import { useSala } from './useSala';
 import { cn } from '@/lib/utils';
-import '@/estilos/modulo-agenda.css';
+import '@/estilos/modulos-propios.css';
 import { TV } from './clases';
 
 /**

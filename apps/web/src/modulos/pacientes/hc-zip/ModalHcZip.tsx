@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import type { PedidoHcMasivo, RespuestaHcMasivo } from '@ecovita/shared';
 import { Boton, Icono, Modal } from '@/kit';
+import { Progress } from '@/components/ui/progress';
 import { api } from '@/lib/api';
 import { armarZip, type Avance } from './zip';
 
@@ -64,22 +65,22 @@ export function ModalHcZip({ pedido, onCerrar }: { pedido: PedidoHcMasivo | null
         </>
       }
     >
-      <div className="eco-pac-zip" aria-live="polite">
+      <div className="grid gap-2.5" aria-live="polite">
         {e.paso === 'error' ? (
-          <p className="eco-pac-zip__msg is-error"><Icono n="circle-alert" /> {e.msg}</p>
+          <p className="m-0 flex items-start gap-2 text-sm text-destructive-texto wrap-anywhere"><Icono n="circle-alert" className="mt-0.5 flex-none" /> {e.msg}</p>
         ) : (
           <>
-            <div className="eco-pac-zip__fila">
+            <div className="flex items-baseline justify-between gap-4">
               <b>{e.paso === 'leyendo' ? 'Leyendo las historias clínicas…' : e.paso === 'armando' ? `Generando PDF ${Math.min(e.a.hechos + 1, e.a.total)} de ${e.a.total}` : 'ZIP listo'}</b>
-              <span>{pct}%</span>
+              <span className="text-muted-foreground tabular-nums">{pct} %</span>
             </div>
-            <div className="ck-bar eco-pac-zip__bar"><i style={{ width: `${e.paso === 'leyendo' ? 4 : pct}%` }} /></div>
-            {e.paso === 'armando' && e.a.actual && <p className="eco-pac-zip__msg">{e.a.actual}</p>}
+            <Progress value={e.paso === 'leyendo' ? 4 : pct} aria-label="Avance del ZIP" className="h-2.5" />
+            {e.paso === 'armando' && e.a.actual && <p className="m-0 text-sm text-muted-foreground wrap-anywhere">{e.a.actual}</p>}
             {e.paso === 'listo' && (
-              <ul className="eco-pac-zip__res">
-                <li><Icono n="file-check-2" /> {e.ok} historia{e.ok === 1 ? '' : 's'} clínica{e.ok === 1 ? '' : 's'} en PDF</li>
-                {e.sinHc > 0 && <li className="is-warn"><Icono n="clipboard-x" /> {e.sinHc} sin historia clínica (anotados en el manifiesto)</li>}
-                {e.errores.length > 0 && <li className="is-error"><Icono n="triangle-alert" /> {e.errores.length} con error (ver _errores.txt)</li>}
+              <ul className="m-0 mt-1 grid list-none gap-2 p-0 text-sm *:flex *:items-center *:gap-2">
+                <li><Icono n="file-check-2" className="text-primary dark:text-primary-claro" /> {e.ok} historia{e.ok === 1 ? '' : 's'} clínica{e.ok === 1 ? '' : 's'} en PDF</li>
+                {e.sinHc > 0 && <li><Icono n="clipboard-x" className="text-aviso-texto" /> {e.sinHc} sin historia clínica (anotados en el manifiesto)</li>}
+                {e.errores.length > 0 && <li><Icono n="triangle-alert" className="text-destructive-texto" /> {e.errores.length} con error (ver _errores.txt)</li>}
               </ul>
             )}
           </>

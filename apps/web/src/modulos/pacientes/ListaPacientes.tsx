@@ -1,6 +1,8 @@
 import { useEffect, useState } from 'react';
 import type { FiltrosPacientes, ListaPacientes as Datos, PedidoHcMasivo } from '@ecovita/shared';
-import { Boton, Icono, Paginacion, Vacio, nf, toast } from '@/kit';
+import { Alternar, BarraHerramientas, Boton, BotonEnlace, Cargando, ConteoElegidos, Icono, Lista, Paginacion, Tabla, Vacio, toast } from '@/kit';
+import { cn } from '@/lib/utils';
+import { ENLACE } from './clases';
 import { useVista } from '@/lib/consulta';
 import { exportarCsv, rutaCarnet } from './api';
 import { ModalHcZip } from './hc-zip/ModalHcZip';
@@ -21,6 +23,9 @@ interface Props extends AccionesFila {
   papeleraVarios: (ids: number[]) => Promise<boolean>;
   puede: Permisos;
 }
+
+/** Columnas de la tabla (la casilla la pone la Tabla del kit). */
+const COLS = 'minmax(15rem, 1.7fr) minmax(8rem, .8fr) minmax(0, 1fr) minmax(0, 1.2fr) minmax(8rem, .8fr) 7.4rem';
 
 export function ListaPacientes({ d, error, recargar, f, irPagina, limpiar, papeleraVarios, puede, ...acc }: Props) {
   const [modo, setModo] = useVista<'tabla' | 'tarjetas'>('pacientes:modo', 'tabla');
@@ -52,59 +57,50 @@ export function ListaPacientes({ d, error, recargar, f, irPagina, limpiar, papel
     : { titulo: 'Aún no hay pacientes registrados' };
   const props = (i: number) => ({ i, alternar, puede, ...acc });
 
+  const cargandoTarjetas = <div className="grid grid-cols-auto-tarjeta gap-4 p-4" aria-busy="true">{[0, 1, 2, 3].map((i) => <div key={i} className="pac-cargando min-h-82 rounded-lg border border-border animable:animate-pac-brilla" />)}</div>;
+  const reintentar = <Boton tamano="sm" variante="soft" icono="refresh-cw" onClick={() => void recargar()}>Reintentar</Boton>;
+
   return (
-    <div className="ck-card ck-lista eco-pac-lista" aria-busy={!d}>
-      <div className="ck-tools">
-        <div className="ck-tools__left">
+    <Lista etiqueta="Pacientes">
+      <BarraHerramientas clase="flex-wrap justify-between gap-4">
+        <div className="flex min-w-0 flex-wrap items-center gap-2">
           {/* en la lista, la casilla va en su cabecera; en tarjetas, aquí */}
-          {modo === 'tarjetas' && <label className="ck-check-all">
-            <input type="checkbox" checked={todosPag} onChange={alternarPag} disabled={!idsPag.length} /> <span>Seleccionar página</span>
+          {modo === 'tarjetas' && <label className="inline-flex min-h-12 items-center gap-2 text-sm">
+            <input type="checkbox" className="size-4 accent-primary" checked={todosPag} onChange={alternarPag} disabled={!idsPag.length} /> <span>Seleccionar página</span>
           </label>}
           {sel.size > 0 && (
-            <div className="ck-bulk" role="region" aria-label="Acciones con los seleccionados">
-              <span className="ck-bulk__count"><b>{nf(sel.size)}</b> seleccionado(s)</span>
+            <div className="flex flex-wrap items-center gap-2" role="region" aria-label="Acciones con los seleccionados">
+              <ConteoElegidos n={sel.size} texto="seleccionado(s)" />
               {puede.hc && <Boton tamano="sm" variante="soft" icono="download" onClick={() => setZip({ ids: [...sel] })}>Exportar HC</Boton>}
-              <a className="ck-btn ck-btn--ghost ck-btn--sm" href={rutaCarnet([...sel])} target="_blank" rel="noopener" title="Imprimir el carnet con QR de los seleccionados"><Icono n="id-card" /> Carnets</a>
+              <BotonEnlace variante="ghost" tamano="sm" icono="id-card" href={rutaCarnet([...sel])} target="_blank" rel="noopener" title="Imprimir el carnet con QR de los seleccionados">Carnets</BotonEnlace>
               {puede.eliminar && <Boton tamano="sm" variante="danger" icono="trash-2" onClick={() => void papeleraVarios([...sel]).then((ok) => ok && setSel(new Set()))}>A la papelera</Boton>}
-              <button type="button" className="eco-pac-link" onClick={() => setSel(new Set())}><Icono n="x" /> Quitar selección</button>
+              <button type="button" className={cn(ENLACE, 'min-h-12')} onClick={() => setSel(new Set())}><Icono n="x" /> Quitar selección</button>
             </div>
           )}
         </div>
-        <div className="ck-tools__right">
-          <div className="eco-pac-vista" role="radiogroup" aria-label="Vista">
-            <button type="button" role="radio" aria-checked={modo === 'tabla'} className={modo === 'tabla' ? 'is-on' : ''} onClick={() => setModo('tabla')} title="Tabla"><Icono n="table-2" /></button>
-            <button type="button" role="radio" aria-checked={modo === 'tarjetas'} className={modo === 'tarjetas' ? 'is-on' : ''} onClick={() => setModo('tarjetas')} title="Tarjetas"><Icono n="layout-grid" /></button>
-          </div>
-          <span className="ck-mini-note" title="La lista muestra siempre 10 pacientes por página"><Icono n="list-checks" /> 10 por página</span>
+        <div className="flex flex-wrap items-center gap-2">
+          <Alternar etiqueta="Vista" valor={modo} onCambiar={(v) => setModo(v as 'tabla' | 'tarjetas')}
+            opciones={[{ valor: 'tabla', etiqueta: 'Tabla', icono: 'table-2' }, { valor: 'tarjetas', etiqueta: 'Tarjetas', icono: 'layout-grid' }]} />
+          <span className="inline-flex items-center gap-2 text-xs text-muted-foreground" title="La lista muestra siempre 10 pacientes por página"><Icono n="list-checks" /> 10 por página</span>
           <Boton tamano="sm" icono="file-down" ocupado={bajando} disabled={!d?.total} onClick={() => void csv()} title="Exportar el filtro actual a CSV (Excel)">Exportar CSV</Boton>
           {puede.hc && (
             <Boton tamano="sm" icono="package" disabled={!d?.total} onClick={() => setZip({ filtros: f })} title="ZIP con las historias clínicas del filtro actual (hasta 100)">Descargar historias (ZIP)</Boton>
           )}
         </div>
-      </div>
+      </BarraHerramientas>
 
-      {modo === 'tabla' ? (
-        error && !d ? <Vacio error icono="wifi-off" titulo={error} extra={<Boton tamano="sm" variante="soft" icono="refresh-cw" onClick={() => void recargar()}>Reintentar</Boton>} />
-          : !d ? <div className="eco-esqueleto" aria-busy="true"><i /><i /><i /></div>
-            : !lista.length ? <Vacio icono="users-round" {...vacio} />
-              : (
-                <div className="ck-filas-cont"><div className="ck-filas eco-pac-filas" role="table" aria-label="Pacientes">
-                  <div className="ck-fila is-cab" role="row">
-                    <label className="ck-fila__chk"><input type="checkbox" className="ck-chk" checked={todosPag} onChange={alternarPag} aria-label="Seleccionar página" /></label>
-                    <span className="ck-fila__cab-tarj">Seleccionar página</span>
-                    <span role="columnheader">Paciente</span><span role="columnheader">Identificación</span><span role="columnheader">Contacto</span>
-                    <span role="columnheader">Seguimiento</span><span role="columnheader">Expediente</span><span role="columnheader" className="ck-fila__acts">Acciones</span>
-                  </div>
-                  {lista.map((p, i) => <FilaPaciente key={p.id} p={p} sel={sel.has(p.id)} {...props(i)} />)}
-                </div></div>
-              )
-      ) : error && !d ? <Vacio error icono="wifi-off" titulo={error} />
-        : !d ? <div className="eco-pac-cards" aria-busy="true">{[0, 1, 2, 3].map((i) => <div key={i} className="eco-pac-card is-cargando" />)}</div>
-          : lista.length ? <div className="eco-pac-cards">{lista.map((p, i) => <TarjetaPaciente key={p.id} p={p} sel={sel.has(p.id)} {...props(i)} />)}</div>
-            : <Vacio icono="users-round" {...vacio} />}
+      {error && !d ? <Vacio error icono="wifi-off" titulo={error} extra={reintentar} />
+        : !d ? (modo === 'tabla' ? <Cargando clase="p-4" /> : cargandoTarjetas)
+          : !lista.length ? <Vacio icono="users-round" {...vacio} />
+            : modo === 'tabla' ? (
+              <Tabla etiqueta="Pacientes" cols={COLS} cabeceras={['Paciente', 'Identificación', 'Contacto', 'Seguimiento', 'Expediente']}
+                seleccion={{ todos: todosPag, parcial: !todosPag && idsPag.some((id) => sel.has(id)), alternar: alternarPag }}>
+                {lista.map((p, i) => <FilaPaciente key={p.id} p={p} sel={sel.has(p.id)} {...props(i)} />)}
+              </Tabla>
+            ) : <div className="grid grid-cols-auto-tarjeta gap-4 p-4">{lista.map((p, i) => <TarjetaPaciente key={p.id} p={p} sel={sel.has(p.id)} {...props(i)} />)}</div>}
 
       {d && !!d.total && <Paginacion pagina={d.page} paginas={d.pages} total={d.total} desde={d.desde} hasta={d.hasta} onIr={irPagina} saltar />}
       <ModalHcZip pedido={zip} onCerrar={() => setZip(null)} />
-    </div>
+    </Lista>
   );
 }

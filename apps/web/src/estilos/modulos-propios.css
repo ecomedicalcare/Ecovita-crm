@@ -1,7 +1,7 @@
 /*
- * CSS propio de la Agenda (plan CSS propio, C-ag6; Carlos, 2-dic-2026). index.css no busca clases en modulos/agenda
- * (`@source not`), así que el CSS inicial no carga las utilidades de la Agenda; este archivo se carga con su página
- * y la pantalla TV.
+ * CSS propio de los módulos grandes (plan CSS propio, C-ag6; Carlos, 2-dic-2026): Agenda, Tareas y Pacientes (Parte B,
+ * 25-dic-2026). index.css no busca clases en sus carpetas (`@source not`), así que el CSS inicial no carga sus utilidades;
+ * este archivo se carga con sus páginas (y la pantalla TV). Antes se llamaba modulo-agenda.css.
  *
  * Lleva TODAS las utilidades (de todo src/, Agenda incluida), no solo las de la Agenda: dos hojas con utilidades
  * repetidas se pisan por orden de carga, y una clase de la Agenda que también usa el marco (p. ej. text-xs) le ganaría

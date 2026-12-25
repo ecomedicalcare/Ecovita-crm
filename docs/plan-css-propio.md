@@ -726,7 +726,7 @@ En C-ag2a:
 
 ### C-ag6 hecho (2-dic): CSS propio de la Agenda y pantalla TV (Carlos eligió la opción 1)
 - **CSS por módulo.** `index.css` no busca clases en `modulos/agenda` (`@source not`). La Agenda y la TV cargan
-  `estilos/modulo-agenda.css` con su página. Tokens, `@utility` y variantes comunes pasan a `estilos/referencia.css`,
+  `estilos/modulos-propios.css` (antes modulo-agenda.css) con su página. Tokens, `@utility` y variantes comunes pasan a `estilos/referencia.css`,
   que importan la hoja global y la del módulo (esta por `@reference`, sin repetir nada).
 - **Ojo (para los próximos módulos):** la hoja del módulo lleva el juego COMPLETO de utilidades (todo `src/`), no solo
   las del módulo. Con solo las del módulo, las clases repetidas entre las dos hojas se pisan por orden de carga: el

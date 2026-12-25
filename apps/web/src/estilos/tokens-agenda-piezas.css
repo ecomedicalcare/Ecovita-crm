@@ -1,6 +1,6 @@
 /*
  * Piezas de la Agenda que no tienen equivalente en el kit (Parte B · M1, 24-dic-2026): reemplazan las clases hc-* de
- * la hoja de Historia que la Agenda importaba. Las genera modulo-agenda.css, como el resto de sus utilidades.
+ * la hoja de Historia que la Agenda importaba. Las genera modulos-propios.css, como el resto de sus utilidades.
  */
 
 /* Iniciales del paciente en el buscador de la cita; el color sigue el sexo de la ficha (rosa F, azul M, acento sin dato). */

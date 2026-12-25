@@ -1,7 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { Boton, Icono, Interruptor } from '@/kit';
 import { cuadroVideo, nitidez } from './imagen';
-import '@/kit/estilos/modulos/pacientes-lector.css';
 
 /**
  * Cámara del celular (la trasera si hay) con marco guía del documento y disparo automático cuando la imagen está nítida
@@ -66,25 +65,25 @@ export function Camara({ aspecto, etiqueta, onFoto, onCancelar }: Props) {
 
   if (estado === 'error') {
     return (
-      <div className="lec-cam lec-cam--error" role="alert">
-        <Icono n="circle-alert" />
-        <p>No se pudo abrir la cámara. Revisa el permiso del navegador o sube una foto del documento.</p>
+      <div role="alert" className="grid justify-items-center gap-3 px-4 py-6 text-center text-muted-foreground">
+        <Icono n="circle-alert" className="size-8 text-destructive-texto" />
+        <p className="m-0">No se pudo abrir la cámara. Revisa el permiso del navegador o sube una foto del documento.</p>
         <Boton onClick={onCancelar}>Volver</Boton>
       </div>
     );
   }
   return (
-    <div className="lec-cam">
-      <div className="lec-cam__vista">
-        <video ref={video} playsInline muted aria-label={`Vista de la cámara para fotografiar ${etiqueta}`} />
-        <div className={`lec-cam__guia${nitido ? ' is-nitido' : ''}`} style={{ aspectRatio: String(aspecto) }} aria-hidden />
-        <p className="lec-cam__estado" aria-live="polite">
+    <div className="grid min-w-0 gap-3">
+      <div className="lec-lienzo relative aspect-4/3 w-full overflow-hidden rounded-2xl bg-black">
+        <video ref={video} playsInline muted className="block size-full object-cover" aria-label={`Vista de la cámara para fotografiar ${etiqueta}`} />
+        <div data-nitido={nitido ? '1' : undefined} style={{ aspectRatio: String(aspecto) }} aria-hidden className="lec-guia absolute left-1/2 max-h-4/5 w-4/5 -translate-1/2 rounded-xl border-3 border-white/90 transition-colors" />
+        <p aria-live="polite" className="absolute inset-x-2.5 bottom-2.5 m-0 rounded-xl bg-black/60 px-2.5 py-1.5 text-center text-xs font-bold text-white">
           {estado === 'abriendo' ? 'Abriendo la cámara…' : nitido ? 'Nítido: quédate quieto…' : `Encaja ${etiqueta} en el marco, con buena luz y sin reflejos`}
         </p>
       </div>
-      <div className="lec-rec__acc">
+      <div className="flex flex-wrap items-center justify-end gap-2">
         <Interruptor etiqueta="Disparo automático" checked={auto} onChange={(e) => setAuto(e.target.checked)} />
-        <span className="lec-rec__esp" />
+        <span className="flex-1 max-sm:hidden" />
         <Boton onClick={onCancelar}>Cancelar</Boton>
         <Boton variante="primary" icono="camera" disabled={estado !== 'lista'} onClick={tomar}>Tomar foto</Boton>
       </div>

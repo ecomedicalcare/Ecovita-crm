@@ -1,4 +1,4 @@
-import type { CSSProperties, ReactNode } from 'react';
+import type { CSSProperties, ReactNode, Ref } from 'react';
 import { Link } from 'react-router-dom';
 import { cn } from '@/lib/utils';
 import { Icono } from './Icono';
@@ -21,19 +21,20 @@ export function BarraLista({ etiqueta = 'Buscar y filtrar', clase, children }: {
   );
 }
 
-/** Campo de búsqueda con su lupa. */
-export function Buscador({ valor, onCambiar, placeholder, etiqueta, clase, id, tecla }: {
+/** Campo de búsqueda con su lupa. `refEntrada` deja a la página enfocarlo. */
+export function Buscador({ valor, onCambiar, placeholder, etiqueta, clase, id, tecla, refEntrada, titulo }: {
   valor: string; onCambiar: (v: string) => void; placeholder: string; etiqueta: string; clase?: string;
   id?: string;
   /** Tecla que enfoca la búsqueda («/»): se muestra al final del campo; el atajo lo pone la página. */
   tecla?: string;
+  refEntrada?: Ref<HTMLInputElement>; titulo?: string;
 }) {
   return (
     <label className={cn('ck-search min-w-0 flex-1 basis-56', clase)}>
       <Icono n="search" />
-      <input id={id} type="search" className="ck-input" placeholder={placeholder} value={valor} onChange={(e) => onCambiar(e.target.value)}
-        aria-label={etiqueta} aria-keyshortcuts={tecla} autoComplete="off" />
-      {tecla && <span className="ck-kbd" aria-hidden="true">{tecla}</span>}
+      <input ref={refEntrada} id={id} type="search" className="ck-input" placeholder={placeholder} value={valor} onChange={(e) => onCambiar(e.target.value)}
+        aria-label={etiqueta} aria-keyshortcuts={tecla} title={titulo} autoComplete="off" />
+      {tecla && <span className="ck-kbd max-sm:hidden" aria-hidden="true">{tecla}</span>}
     </label>
   );
 }
@@ -43,7 +44,6 @@ export function CajaBusqueda({ clase, children }: { clase?: string; children: Re
   return <div className={cn('ck-search relative', clase)}><Icono n="search" />{children}</div>;
 }
 
-/** Fila de la `Tabla` (en el celular pasa a tarjeta). */
 /** Barra de la lista sin búsqueda: título y botones (Nuevo, Exportar…). */
 export function BarraHerramientas({ clase, children }: { clase?: string; children: ReactNode }) {
   return <div className={cn('ck-lista__tools', clase)}>{children}</div>;

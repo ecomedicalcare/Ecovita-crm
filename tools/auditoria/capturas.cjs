@@ -83,7 +83,7 @@ async function preparar(pagina, estado) {
       if (process.env.AXE === '1' && estado === 'normal') {
         const { default: AxeBuilder } = require('@axe-core/playwright');
         const r = await new AxeBuilder({ page: pg }).withTags(['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa']).analyze();
-        axe = r.violations.map((v) => ({ id: v.id, impacto: v.impact, nodos: v.nodes.length, ayuda: v.help }));
+        axe = r.violations.map((v) => ({ id: v.id, impacto: v.impact, nodos: v.nodes.length, ayuda: v.help, nodosEj: v.nodes.slice(0, 3).map((n) => `${n.target.join(' ')} · ${(n.failureSummary ?? '').split('\n').pop()?.slice(0, 120)}`) }));
       }
       resultado.push({ ruta, ancho, tema, estado, captura: nombre, ...m, consola, fallidas, axe });
       console.log(`${m.desborde ? '✗' : '✓'} ${nombre}${m.desborde ? ` · se sale ${m.desborde} px` : ''}${consola.length ? ` · ${consola.length} errores de consola` : ''}${axe?.length ? ` · ${axe.length} reglas de axe` : ''}`);

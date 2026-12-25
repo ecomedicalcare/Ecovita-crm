@@ -1,8 +1,7 @@
-import { Link } from 'react-router-dom';
-import { Icono, Modal } from '@/kit';
+import { BotonEnlace, Codigo, Modal } from '@/kit';
 import { enCrm, rutaHistoria } from '../api';
 
-/** «Paciente registrado · ¿Qué deseas hacer ahora?» (pacMostrarAccionesRapidas del CRM). */
+/** «Paciente registrado · ¿Qué deseas hacer ahora?». */
 export interface Registrado { id: number; nombreCompleto: string; codigo: string | null }
 
 export function AccionesRapidas({ p, onCerrar }: { p: Registrado | null; onCerrar: () => void }) {
@@ -16,14 +15,16 @@ export function AccionesRapidas({ p, onCerrar }: { p: Registrado | null; onCerra
   return (
     <Modal abierto={!!p} onCerrar={onCerrar} titulo="Paciente registrado" icono="circle-check" acento="#059669" tamano="sm">
       {p && (
-        <div className="eco-pac-quick">
-          <div className="eco-pac-quick__n">{p.nombreCompleto}</div>
-          {p.codigo && <div className="eco-pac-quick__c">{p.codigo}</div>}
-          <div className="eco-pac-quick__q">¿Qué deseas hacer ahora?</div>
-          <div className="eco-pac-quick__grid">
+        <div className="flex flex-col items-center gap-4 text-center">
+          <div>
+            <div className="text-lg font-extrabold break-words">{p.nombreCompleto}</div>
+            {p.codigo && <Codigo clase="mt-1 inline-block">{p.codigo}</Codigo>}
+          </div>
+          <div className="text-sm font-bold text-muted-foreground">¿Qué deseas hacer ahora?</div>
+          <div className="grid w-full grid-cols-2 gap-2 max-xs:grid-cols-1">
             {items.map(([href, ico, t, prim]) => (
-              href.startsWith('/') ? <Link key={t} className={`eco-pac-quick__btn${prim ? ' is-primary' : ''}`} to={href} onClick={onCerrar}><Icono n={ico} /> {t}</Link>
-                : <a key={t} className={`eco-pac-quick__btn${prim ? ' is-primary' : ''}`} href={href} target="_blank" rel="noopener"><Icono n={ico} /> {t}</a>
+              href.startsWith('/') ? <BotonEnlace key={t} variante={prim ? 'primary' : undefined} icono={ico} href={href} onClick={onCerrar}>{t}</BotonEnlace>
+                : <BotonEnlace key={t} variante={prim ? 'primary' : undefined} icono={ico} href={href} target="_blank" rel="noopener">{t}</BotonEnlace>
             ))}
           </div>
         </div>
