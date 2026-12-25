@@ -1,8 +1,11 @@
 import { Link } from 'react-router-dom';
 import { ESTADOS_NOTA, EVOLUCIONES, type ConsultaHistoria, type EstadoNota, type EvolNota, type ExpedienteHc, type MedConsulta } from '@ecovita/shared';
-import { Boton, Icono, hace, nf } from '@/kit';
-import { Flecha, banderaSigno, dias, fechaLarga, hora, lapso, paTxt, tipoI } from '../util';
-import '@/kit/estilos/modulos/historia.css';
+import { Boton, Codigo, Icono, hace, nf } from '@/kit';
+import { Insignia } from '@/components/ecognia/Insignias';
+import { cn } from '@/lib/utils';
+import { ROTULO, ROTULO_LINEA } from '../clases';
+import { Flecha, banderaSigno, conK, dias, fechaLarga, hora, lapso, paTxt, tipoI } from '../util';
+import { ROSA } from '../colores';
 
 /**
  * Línea de tiempo acumulativa (Tl del CRM): cada consulta con su fecha, tipo, diagnóstico (y si es nuevo), motivo, lo que
@@ -47,37 +50,47 @@ export function Linea({ d, max, a }: { d: ExpedienteHc; max?: number; a: Accione
         const dxNuevo = !!prev && !!c.diagnostico_nombre && (c.diagnostico_cie10 || c.diagnostico_nombre) !== (prev.diagnostico_cie10 || prev.diagnostico_nombre);
         return (
           <div key={c.id}>
-            {gap != null && <div className="hc-tl__gap"><Icono n="hourglass" /> {lapso(gap)} entre consultas</div>}
-            <article className={`hc-tl${borr ? ' is-draft' : ''}`} style={{ ['--k' as string]: t.c, ['--i' as string]: Math.min(i, 12) }}>
-              <span className="hc-tl__dot"><Icono n={t.ico} /></span>
-              <div className="hc-tl__card">
-                <header className="hc-tl__h">
-                  <b>{fechaLarga(c.fecha_consulta)}</b><span className="ck-muted">{hora(c.fecha_consulta)} · {hace(c.fecha_consulta)}</span>
-                  <span className="ck-tag" style={{ ['--k' as string]: t.c }}>{t.l}</span>
-                  {borr && <span className="ck-tag ck-tag--warn"><Icono n="file-pen-line" /> Borrador</span>}
-                  {i === 0 && !borr && <span className="ck-tag ck-tag--ok">Más reciente</span>}
+            {gap != null && <div className="mt-0 mb-2 ml-14 flex items-center gap-1 text-2xs font-bold text-muted-foreground max-md:ml-11 [&>svg]:size-3.5"><Icono n="hourglass" /> {lapso(gap)} entre consultas</div>}
+            <article style={conK(t.c)} className="relative mb-1 grid grid-cols-hc-linea gap-3 animable:animate-pac-entra max-md:grid-cols-hc-linea-chica max-md:gap-2">
+              <span className={cn('hc-gota hc-punto relative z-1 mt-2 grid size-10 place-items-center max-md:size-9',
+                borr ? 'border-2 border-dashed border-aviso bg-card text-aviso-texto' : 'hc-lleno')}><Icono n={t.ico} /></span>
+              <div className={cn('min-w-0 rounded-md border p-4 transition-shadow hover:shadow-suave',
+                borr ? 'border-dashed border-aviso/45 bg-aviso/5' : 'border-border bg-suave')}>
+                <header className="flex flex-wrap items-center gap-2 text-xs">
+                  <b className="text-sm">{fechaLarga(c.fecha_consulta)}</b><span className="text-muted-foreground">{hora(c.fecha_consulta)} · {hace(c.fecha_consulta)}</span>
+                  <Insignia color={t.c}>{t.l}</Insignia>
+                  {borr && <Insignia tono="aviso" icono="file-pen-line">Borrador</Insignia>}
+                  {i === 0 && !borr && <Insignia tono="ok">Más reciente</Insignia>}
                 </header>
-                <h4 className="hc-tl__dx">
-                  {c.diagnostico_nombre || <span className="ck-muted">Sin diagnóstico aún</span>}
-                  {c.diagnostico_cie10 && <> <span className="ck-code">{c.diagnostico_cie10}</span></>}
-                  {dxNuevo && <> <span className="ck-tag ck-tag--info">Nuevo diagnóstico</span></>}
+                <h4 className="mt-2 mb-1 text-base leading-snug font-extrabold wrap-anywhere">
+                  {c.diagnostico_nombre || <span className="font-semibold text-muted-foreground">Sin diagnóstico aún</span>}
+                  {c.diagnostico_cie10 && <> <Codigo>{c.diagnostico_cie10}</Codigo></>}
+                  {dxNuevo && <> <Insignia tono="info">Nuevo diagnóstico</Insignia></>}
                 </h4>
-                <p className="hc-tl__m"><span>Motivo:</span> {c.motivo_consulta || '—'}</p>
+                <p className="my-1 text-sm leading-relaxed wrap-anywhere"><span className={ROTULO_LINEA}>Motivo:</span> {c.motivo_consulta || '—'}</p>
                 {ch.length > 0 && (
-                  <div className="hc-tl__ch">
-                    {ch.map((x) => <span key={x.k} className={`hc-chg${x.f ? ` is-${x.f}` : ''}`}><small>{x.k}</small><b>{x.v}</b><Flecha a={x.act} b={x.prev} dec={x.dec} /></span>)}
+                  <div className="mt-2 mb-1 flex flex-wrap gap-2">
+                    {ch.map((x) => (
+                      <span key={x.k} className={cn('inline-flex items-baseline gap-1.5 rounded-lg border px-2.5 py-1 text-xs',
+                        x.f === 'alto' ? 'border-destructive/35 bg-destructive/5' : x.f === 'bajo' ? 'border-info/35 bg-info/5' : 'border-border bg-card')}>
+                        <small className={ROTULO}>{x.k}</small>
+                        <b className={cn('tabular-nums', x.f === 'alto' && 'text-destructive-texto', x.f === 'bajo' && 'text-info-texto')}>{x.v}</b>
+                        <Flecha a={x.act} b={x.prev} dec={x.dec} />
+                      </span>
+                    ))}
                   </div>
                 )}
-                {meds.length > 0 && <div className="hc-tl__meds"><Icono n="pill" /> {meds.map((m) => m.medicamento).join(' · ')}</div>}
-                {!borr && (c.notas_evolucion?.length ?? 0) > 0 && <div className="hc-tl__notas"><Icono n="notebook-pen" /> <span>Evolución:</span>
+                {meds.length > 0 && <div style={conK(ROSA)} className="my-1 flex flex-wrap items-center gap-1.5 text-xs font-bold text-k [&>svg]:size-3.5"><Icono n="pill" /> <span className="text-foreground">{meds.map((m) => m.medicamento).join(' · ')}</span></div>}
+                {!borr && (c.notas_evolucion?.length ?? 0) > 0 && <div className="flex flex-wrap items-center gap-1.5 text-xs text-muted-foreground"><Icono n="notebook-pen" /> <span>Evolución:</span>
                   {c.notas_evolucion.map((x) => { const e = ESTADOS_NOTA[x.estado as EstadoNota] ?? ESTADOS_NOTA.borrador, ev = x.evolucion ? EVOLUCIONES[x.evolucion as EvolNota] : null;
-                    return <Link key={x.id} className="hc-tl__nota" to={`/notas-evolucion/${x.id}`} style={{ ['--k' as string]: ev?.color ?? e.color }} title={`${x.codigo} · ${e.t}${ev ? ` · ${ev.t}` : ''}`}>
+                    return <Link key={x.id} style={conK(ev?.color ?? e.color)} to={`/notas-evolucion/${x.id}`} title={`${x.codigo} · ${e.t}${ev ? ` · ${ev.t}` : ''}`}
+                      className="inline-flex min-h-6 items-center gap-1 rounded-full border border-k/30 bg-k/10 px-2 font-bold text-foreground no-underline pointer-coarse:min-h-12 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring [&>svg]:size-3.5 [&>svg]:text-k">
                       {ev && <Icono n={ev.ico} />} {x.fecha.split('-').reverse().join('/')}</Link>; })}
-                  <Link className="hc-tl__nota is-mas" to={`/notas-evolucion/consulta/${c.id}`}>Ver episodio</Link></div>}
-                {c.plan_tratamiento && <p className="hc-tl__p"><span>Plan:</span> {c.plan_tratamiento.length > 220 ? `${c.plan_tratamiento.slice(0, 220)}…` : c.plan_tratamiento}</p>}
-                <footer className="hc-tl__f">
-                  <span className="hc-tl__who"><Icono n="stethoscope" /> {c.medico_nombre || 'Sin médico'}{c.especialidad ? ` · ${c.especialidad}` : ''}</span>
-                  <span className="hc-tl__acts">
+                  <Link className="inline-flex min-h-6 items-center px-1 font-bold text-primary underline underline-offset-2 pointer-coarse:min-h-12 dark:text-primary-claro" to={`/notas-evolucion/consulta/${c.id}`}>Ver episodio</Link></div>}
+                {c.plan_tratamiento && <p className="my-1 text-sm leading-relaxed wrap-anywhere"><span className={ROTULO_LINEA}>Plan:</span> {c.plan_tratamiento.length > 220 ? `${c.plan_tratamiento.slice(0, 220)}…` : c.plan_tratamiento}</p>}
+                <footer className="mt-2 flex flex-wrap items-center justify-between gap-2 border-t border-dashed border-border pt-2">
+                  <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-muted-foreground [&>svg]:size-3.5"><Icono n="stethoscope" /> {c.medico_nombre || 'Sin médico'}{c.especialidad ? ` · ${c.especialidad}` : ''}</span>
+                  <span className="inline-flex flex-wrap gap-2 print:hidden [&>button]:whitespace-nowrap">
                     {c.puede_editar && <Boton variante="soft" tamano="sm" icono="pencil" onClick={() => a.editar(c.id)}>Continuar</Boton>}
                     <Boton variante="ghost" tamano="sm" icono="eye" onClick={() => a.ver(c.id)}>Detalle</Boton>
                     {prev && !borr && <Boton variante="ghost" tamano="sm" icono="git-compare-arrows" onClick={() => a.comparar(c.id)}>Cambios</Boton>}

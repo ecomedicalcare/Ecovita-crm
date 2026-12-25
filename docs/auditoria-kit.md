@@ -39,7 +39,7 @@ Es una revisión estática del código: señala dónde mirar; la revisión final
 | empresas | ✓ | ✓ | — | ✓ | ✓ | ✓ | — | ✓ | — | ✓ | ✓ | ✓ | ✓ | 100% |
 | evaluaciones | ✓ | ✓ | ⚠ | ✓ | ✓ | — | — | ✓ | — | ✓ | ✓ | ✓ | ✓ | 90% |
 | gastoexpress | — | ✓ | — | — | ✓ | ✓ | — | ✓ | ✓ | ✓ | ✓ | ✓ | — | 100% |
-| historia | ⚠ | ✓ | ✓ | ✓ | ✓ | ⚠ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | 85% |
+| historia | ✓ | ✓ | — | ✓ | ✓ | — | — | ✓ | — | ✓ | ✓ | ✓ | ✓ | 100% |
 | inicio | ✓ | ✓ | — | — | ✓ | — | — | ✓ | — | ✓ | ✓ | ✓ | ✓ | 100% |
 | inventario | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | 100% |
 | items | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | — | 100% |
@@ -316,20 +316,20 @@ Es una revisión estática del código: señala dónde mirar; la revisión final
 - ✓ **Oscuro**: 52 variables del kit · 2 reglas de oscuro
 - — **Gráficas 3D**
 
-### historia — 85%
+### historia — 100%
 
-- ⚠ **Pestañas**: también hay pestañas propias: historia/PaginaHistoria.tsx
-- ✓ **Botones**: 80 del kit · 20 <button> propios
-- ✓ **Listas**: 4 listas del kit
+- ✓ **Pestañas**: 2 PestanasGoo
+- ✓ **Botones**: 78 del kit · 7 <button> propios
+- — **Listas**
 - ✓ **Paginación**: 1 Paginacion
-- ✓ **Modales**: 68 usos
-- ⚠ **Apilado**: sin ck-apilado: historia/expediente/PaginaExpediente.tsx
-- ✓ **Scroll**: 3 hoja(s) con scroll cuidado
-- ✓ **Colores**: 51 usos del acento · 30 colores fijos en TSX
-- ✓ **Responsive**: 1 @container · 7 @media
-- ✓ **Estados**: 11
-- ✓ **Íconos**: 126 Icono · 0 <svg> propios
-- ✓ **Oscuro**: 195 variables del kit · 13 reglas de oscuro
+- ✓ **Modales**: 65 usos
+- — **Apilado**
+- — **Scroll**
+- ✓ **Colores**: 32 usos del acento · 16 colores fijos en TSX
+- — **Responsive**: usa solo el kit
+- ✓ **Estados**: 10
+- ✓ **Íconos**: 84 Icono · 0 <svg> propios
+- ✓ **Oscuro**: variables del kit
 - ✓ **Gráficas 3D**: 1 con 2D · 3D
 
 ### inicio — 100%
