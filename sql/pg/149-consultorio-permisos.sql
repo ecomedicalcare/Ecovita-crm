@@ -1,4 +1,4 @@
--- 148 · con-2: el Consultorio nace con dos permisos. Se dan a los usuarios que ya están unidos a la ficha de un médico
+-- 149 · con-2: el Consultorio nace con dos permisos. Se dan a los usuarios que ya están unidos a la ficha de un médico
 -- activo y que ya ven historias clínicas; los demás los recibe quien el superadmin decida, en Usuarios. Idempotente.
 INSERT INTO seguridad.usuario_permisos (usuario_id, permiso)
 SELECT DISTINCT m.usuario_id, x.permiso

@@ -26,7 +26,7 @@ INSERT INTO sistema.configuracion (clave, valor, tipo, categoria) VALUES
 INSERT INTO clinico.medicos (id, nombre, apellido, sexo, usuario_id) OVERRIDING SYSTEM VALUE
 SELECT 9001, 'Marta', 'Prueba Ficticia', 'F', id FROM seguridad.usuarios WHERE usuario = 'e2e' ON CONFLICT (id) DO NOTHING;
 
--- con-2: otro médico FICTICIO (9002) con su propio usuario, sin ser superadmin: el Consultorio no le deja ver lo del 9001 (e2e/flujos/47-consultorio)
+-- con-2: otro médico FICTICIO (9002) con su propio usuario, sin ser superadmin: el Consultorio no le deja ver lo del 9001 (e2e/flujos/48-consultorio)
 INSERT INTO seguridad.usuarios (usuario, email, nombre, rol, password_hash, password_cambiado_en)
 VALUES ('e2e-medico', 'e2e-medico@ejemplo.test', 'Médico de Prueba', 'editor', :'hash', now());
 INSERT INTO clinico.medicos (id, nombre, apellido, sexo, usuario_id) OVERRIDING SYSTEM VALUE

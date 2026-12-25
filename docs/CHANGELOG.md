@@ -6,7 +6,7 @@
 ## 25-dic-2026
 - Nuevo: Consultorio (con-1 a con-3). El médico ve sus pacientes del día, las consultas abiertas, los controles que siguen
   y las finalizadas; con «Atender» abre la consulta en una sola página, que se guarda sola, y al finalizar se completa la
-  cita y sigue el próximo de la sala. Cada médico ve solo lo suyo. Migración 148 (dos permisos).
+  cita y sigue el próximo de la sala. Cada médico ve solo lo suyo. Migración 149 (dos permisos).
 - Arreglo en Historia clínica: cerrar una consulta con medicamentos, o agregar un tratamiento, daba error si el número de
   la ficha del médico no coincidía con el de un usuario.
 - Dos pestañas o equipos que escriben la misma consulta ya no se borran lo escrito, y un guardado tardío no reabre una
