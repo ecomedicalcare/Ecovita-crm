@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { Boton, Modal, Vacio, toast } from '@/kit';
+import { Boton, Modal, Tarjeta, Vacio, toast } from '@/kit';
 import { useConsulta } from '@/lib/consulta';
 import { api } from '@/lib/api';
 import { enviar } from './api';
@@ -54,10 +54,10 @@ export function Zafacon({ lista, onLista }: { lista: boolean; onLista: (v: boole
     <Modal abierto={lista} onCerrar={() => onLista(false)} titulo="Borradas hoy" subtitulo="Sácalas del zafacón con un toque" icono="trash-2">{contenido}</Modal>
     <div className="zafa-caja print:hidden" ref={caja}>
       {ab && (
-        <div className="ck-card absolute left-1/2 -translate-x-1/2 bottom-full mb-2.5 overflow-auto rounded-2xl p-3 tam-zafa-pop scroll-oculto shadow-xl animable:animate-zafa-pop [&_header]:mb-1.5 [&_header]:flex [&_header]:flex-col [&_header_small]:text-xs [&_header_small]:text-muted-foreground" role="dialog" aria-label="Citas borradas hoy">
+        <Tarjeta libre clase="absolute left-1/2 -translate-x-1/2 bottom-full mb-2.5 overflow-auto rounded-2xl p-3 tam-zafa-pop scroll-oculto shadow-xl animable:animate-zafa-pop [&_header]:mb-1.5 [&_header]:flex [&_header]:flex-col [&_header_small]:text-xs [&_header_small]:text-muted-foreground" role="dialog" aria-label="Citas borradas hoy">
           <header><b>Borradas hoy</b><small>Sácalas del zafacón con un toque</small></header>
           {contenido}
-        </div>
+        </Tarjeta>
       )}
       <button type="button" className="ag-zafa group/zafa relative grid size-11 cursor-pointer place-items-center rounded-full border-2 border-destructive/55 bg-card p-0 text-destructive zafacon hover:scale-106 focus-visible:outline-2 focus-visible:outline-offset-3 focus-visible:outline-primary active:scale-94 [&.is-blanco]:scale-115 [&.is-blanco]:bg-destructive [&.is-blanco]:text-white [&_svg]:size-11/20 [&_svg]:overflow-visible" aria-expanded={ab} onClick={() => setAb(!ab)}
         aria-label={`Zafacón: ${n} cita${n === 1 ? '' : 's'} borrada${n === 1 ? '' : 's'} hoy`} title="Suelta aquí una cita para eliminarla · toca para ver las borradas hoy">

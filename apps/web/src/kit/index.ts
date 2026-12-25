@@ -6,7 +6,7 @@ export * from './formato';
 export * from './tema';
 export { Icono } from './Icono';
 export { Boton, BotonEnlace, BotonIcono, clasesBoton, type VarianteBoton } from './Boton';
-export { Modal } from './Modal';
+export { Modal, hayCapaAbierta } from './Modal';
 export { Panel } from './Panel';
 export { MiniSerie, MiniBarras, MiniMedidor } from './MiniSerie';
 export { TarjetaCifra, TarjetasCifra, cambioCifra } from '@/components/ecognia/TarjetaCifra';
@@ -87,6 +87,6 @@ export { useErrores } from './useErrores';
 export { useCambios } from './useCambios';
 // Parte B (M1 de Nómina, 23-dic-2026): página, cabecera y lista sin clases ck-* en los módulos
 export { Pagina, CabeceraPagina, Apilado } from './Pagina';
-export { Lista, BarraLista, Buscador, Fila, CeldaPrincipal, CeldaAcciones, BarraHerramientas, CeldaTitulo } from './Lista';
-export { Tarjeta, Codigo, BotonNombre, ConteoElegidos, CajaGrafica, Resumen, CeldaResumen, Rotulo } from './Marcas';
+export { Lista, BarraLista, Buscador, CajaBusqueda, Fila, CeldaPrincipal, CeldaAcciones, BarraHerramientas, CeldaTitulo } from './Lista';
+export { Tarjeta, Codigo, BotonNombre, ConteoElegidos, CajaGrafica, Resumen, CeldaResumen, Rotulo, Cargando } from './Marcas';
 export { useYaAbierto } from './useYaAbierto';

@@ -118,7 +118,7 @@ export function Rejilla({ columnas, inicio, fin, slot, abrir, clase = '', crear,
           const r: [number, number] | null = col.rango ? [minutos(col.rango[0]), minutos(col.rango[1])] : null;
           return (
             <div key={col.clave} data-col={col.clave} className={cn(REJ.col({ off: col.inactiva, festivo: col.marca === 'festivo', hoy: col.esHoy, creable: !!crear }), col.marca && `is-${col.marca}`)} style={{ height: horas.length * PX }}
-              title={crear ? 'Clic en un espacio libre para agendar (o arrastra para marcar el rango)' : undefined}
+              title={crear ? 'Toca un espacio libre para agendar (o arrastra para marcar el rango)' : undefined}
               onPointerMove={(e) => hueco(e, col)} onPointerLeave={() => setSitio(null)}
               onPointerDown={(e) => { setSitio(null); if (crear && !(e.target as HTMLElement).closest('.ag-bloque')) arr.empezar(e, 'crear', null, col, arr.minDe(e.clientY, e.currentTarget.getBoundingClientRect().top)); }}
               onClick={(e) => { if (crear && !arr.recienArrastro() && !(e.target as HTMLElement).closest('.ag-bloque')) crear(col.fecha, hhmm(arr.minDe(e.clientY, e.currentTarget.getBoundingClientRect().top)), col.medico ?? null); }}>

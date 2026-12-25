@@ -30,7 +30,7 @@ export function TotalesDia({ citas, desde, hasta, etiqueta = 'del día', general
         <b>{dinero(dia.filter((c) => !['cancelada', 'no_show'].includes(vis(c))).reduce((t, c) => t + Number(c.costo_final ?? 0), 0))}</b></span>}
       <span className={MONTO} title="Total facturado de las citas cobradas"><small>Facturado</small><b>{dinero(total)}</b></span>
       <ul className="m-0 flex list-none max-sm:col-span-2 flex-wrap gap-x-3 gap-y-0.5 p-0 text-xs text-muted-foreground [&_b]:text-foreground [&_b]:tabular-nums">{datos.map(([t, n, c]) => (
-        <li key={t} className={cn('inline-flex items-center gap-1 whitespace-nowrap', !n && 'opacity-55')}><i aria-hidden="true" className="size-1.75 rounded-full" style={{ backgroundColor: c }} /><b>{n}</b> {t}</li>))}</ul>
+        <li key={t} className={cn('inline-flex items-center gap-1 whitespace-nowrap', !n && 'text-muted-foreground [&_b]:text-muted-foreground')}><i aria-hidden="true" className={cn('size-1.75 rounded-full', !n && 'opacity-55')} style={{ backgroundColor: c }} /><b>{n}</b> {t}</li>))}</ul>
       {accion && <span className="flex-none max-sm:col-start-2 max-sm:row-start-1">{accion}</span>}
     </div>
   );

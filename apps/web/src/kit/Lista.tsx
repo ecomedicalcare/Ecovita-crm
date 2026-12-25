@@ -33,6 +33,11 @@ export function Buscador({ valor, onCambiar, placeholder, etiqueta, clase }: {
   );
 }
 
+/** Caja de búsqueda con la lupa para un campo propio (un Autocompletar): el mismo aspecto que `Buscador`. */
+export function CajaBusqueda({ clase, children }: { clase?: string; children: ReactNode }) {
+  return <div className={cn('ck-search relative', clase)}><Icono n="search" />{children}</div>;
+}
+
 /** Fila de la `Tabla` (en el celular pasa a tarjeta). */
 /** Barra de la lista sin búsqueda: título y botones (Nuevo, Exportar…). */
 export function BarraHerramientas({ clase, children }: { clase?: string; children: ReactNode }) {

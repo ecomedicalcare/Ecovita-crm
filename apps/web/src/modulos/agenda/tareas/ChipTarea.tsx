@@ -1,3 +1,4 @@
+import { Insignia } from '@/components/ecognia/Insignias';
 import { cn } from '@/lib/utils';
 import type { CategoriaTarea, Tarea } from '@ecovita/shared';
 import { NOMBRES_CATEGORIA } from '@ecovita/shared';
@@ -45,7 +46,7 @@ export function TareasPeriodo({ ta }: { ta: TareasAgenda }) {
   const pend = ta.todas.filter((t) => !t.completada).length;
   return (
     <details className="ag-tper mb-3 rounded-2xl border border-border bg-card px-3 py-2.25 print:hidden" open>
-      <summary className="flex cursor-pointer list-none items-center gap-2 text-sm font-extrabold text-foreground [&::-webkit-details-marker]:hidden [&_.crm-ico]:text-muted-foreground"><Icono n="list-checks" /> Tareas del período <span className="ck-tag ck-tag--info">{pend} pendiente{pend === 1 ? '' : 's'}</span></summary>
+      <summary className="flex cursor-pointer list-none items-center gap-2 text-sm font-extrabold text-foreground [&::-webkit-details-marker]:hidden [&_.crm-ico]:text-muted-foreground"><Icono n="list-checks" /> Tareas del período <Insignia tono="info">{pend} pendiente{pend === 1 ? '' : 's'}</Insignia></summary>
       <div className="mt-2 grid grid-cols-meses gap-1.5">{ta.todas.slice(0, 40).map((t) => <ChipTarea key={t.id} t={t} ta={ta} conFecha />)}</div>
     </details>
   );

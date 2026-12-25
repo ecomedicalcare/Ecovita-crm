@@ -1,3 +1,4 @@
+import { Cargando } from '@/kit';
 import { ESTADOS_CITA, type ResumenAgenda } from '@ecovita/shared';
 import { Icono, nf } from '@/kit';
 import { dinero } from '../util';
@@ -7,12 +8,12 @@ import { DONA, RES } from './clasesAnio';
 /** «Resumen de 2026» al pie de la vista Año: dona de estados, ingresos con sus métodos de pago y los estudios del año. */
 const ESTADOS = ['pendiente', 'confirmada', 'completada', 'cancelada', 'no_show'] as const;
 
-export function Dona({ valores, centro, sub }: { valores: { v: number; c: string }[]; centro: string; sub: string }) {
+export function Dona({ valores, centro, sub, detalle }: { valores: { v: number; c: string }[]; centro: string; sub: string; detalle?: string }) {
   const tot = valores.reduce((a, x) => a + x.v, 0) || 1, R = 42, L = 2 * Math.PI * R;
   let ac = 0;
   return (
     <div className={DONA.raiz}>
-      <svg viewBox="0 0 100 100" role="img" aria-label={`${centro} ${sub}`}>
+      <svg viewBox="0 0 100 100" role="img" aria-label={`${centro} ${sub}${detalle ? `: ${detalle}` : ''}`}>
         <circle cx="50" cy="50" r={R} className={DONA.base} />
         {valores.filter((x) => x.v > 0).map((x, i) => {
           const largo = (x.v / tot) * L, el = <circle key={i} cx="50" cy="50" r={R} stroke={x.c} strokeDasharray={`${Math.max(0, largo - 1.5)} ${L}`} strokeDashoffset={-ac} style={{ ['--i' as string]: i }} />;
@@ -26,7 +27,7 @@ export function Dona({ valores, centro, sub }: { valores: { v: number; c: string
 }
 
 export function ResumenAnio({ y, r }: { y: string; r: ResumenAgenda | undefined }) {
-  if (!r) return <section aria-busy="true"><div className="eco-esqueleto"><i /><i /><i /></div></section>;
+  if (!r) return <section aria-busy="true"><Cargando /></section>;
   const tot = ESTADOS.reduce((a, k) => a + r.por_estado[k], 0);
   const top = r.estudios[0];
   return (
@@ -35,7 +36,8 @@ export function ResumenAnio({ y, r }: { y: string; r: ResumenAgenda | undefined 
       <div className={RES.grid}>
         <article className={RES.tarjeta} {...inclinar}>
           <p className={RES.cabeza}><Icono n="chart-pie" /> Estado de las citas</p>
-          {tot ? <Dona valores={ESTADOS.map((k) => ({ v: r.por_estado[k], c: ESTADOS_CITA[k]![2] }))} centro={nf(tot)} sub={tot === 1 ? 'cita' : 'citas'} /> : <p className={RES.vacio}>Sin citas en {y}</p>}
+          {tot ? <Dona valores={ESTADOS.map((k) => ({ v: r.por_estado[k], c: ESTADOS_CITA[k]![2] }))} centro={nf(tot)} sub={tot === 1 ? 'cita' : 'citas'}
+            detalle={ESTADOS.filter((k) => r.por_estado[k]).map((k) => `${ESTADOS_CITA[k]![0]} ${r.por_estado[k]}`).join(', ')} /> : <p className={RES.vacio}>Sin citas en {y}</p>}
           <ul className={RES.leyenda}>
             {ESTADOS.map((k) => <li key={k}><i style={{ background: ESTADOS_CITA[k]![2] }} /><span>{ESTADOS_CITA[k]![0]}</span><b>{r.por_estado[k]}</b><em>{tot ? Math.round((r.por_estado[k] * 100) / tot) : 0}%</em></li>)}
           </ul>

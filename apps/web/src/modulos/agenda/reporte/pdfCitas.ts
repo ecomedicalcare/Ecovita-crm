@@ -8,7 +8,7 @@ import { urlArchivo } from '@/lib/archivos';
  */
 export type ColExport = 'id' | 'nombre' | 'cedula_pasaporte' | 'email' | 'telefono' | 'estudio' | 'fecha' | 'hora' | 'medico' | 'costo' | 'estado' | 'origen' | 'registro' | 'notas';
 export const COLUMNAS: [ColExport, string, number, 'left' | 'center' | 'right', boolean][] = [
-  ['nombre', 'Paciente', 40, 'left', true], ['cedula_pasaporte', 'Cédula/Pasaporte', 24, 'center', false], ['email', 'Email', 52, 'left', true],
+  ['nombre', 'Paciente', 40, 'left', true], ['cedula_pasaporte', 'Cédula/Pasaporte', 24, 'center', false], ['email', 'Correo', 52, 'left', true],
   ['telefono', 'Teléfono', 22, 'center', true], ['estudio', 'Estudio', 44, 'left', true], ['fecha', 'Fecha', 20, 'center', true], ['hora', 'Hora', 16, 'center', true],
   ['medico', 'Médico', 38, 'left', false], ['costo', 'Costo', 22, 'right', false], ['estado', 'Estado', 20, 'center', true], ['origen', 'Origen', 18, 'center', false],
   ['registro', 'Registrada', 28, 'center', false], ['notas', 'Notas', 40, 'left', false], ['id', 'ID', 9, 'center', false],
@@ -18,9 +18,9 @@ export interface DatosExport {
   clinica: { nombre: string; especialidad: string; direccion: string; telefono: string; email: string; logo: string | null };
 }
 const dmy = (f: string) => `${f.slice(8, 10)}/${f.slice(5, 7)}/${f.slice(0, 4)}`;
-const h12 = (hm: string) => { const [h, m] = hm.split(':').map(Number); return `${String((h! % 12) || 12).padStart(2, '0')}:${String(m).padStart(2, '0')} ${h! < 12 ? 'am' : 'pm'}`; };
-const rd = (n: number) => `RD$ ${n.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
-const NOM_EST: Record<string, string> = { pendiente: 'Pendiente', confirmada: 'Confirmada', completada: 'Completada', cancelada: 'Cancelada', no_show: 'No_show' };
+const h12 = (hm: string) => { const [h, m] = hm.split(':').map(Number); return `${String((h! % 12) || 12).padStart(2, '0')}:${String(m).padStart(2, '0')} ${h! < 12 ? 'a. m.' : 'p. m.'}`; };
+const rd = (n: number) => `RD$ ${n.toLocaleString('es-DO', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+const NOM_EST: Record<string, string> = { pendiente: 'Pendiente', confirmada: 'Confirmada', completada: 'Completada', cancelada: 'Cancelada', no_show: 'No se presentó' };
 
 export function celda(c: ColExport, r: Record<string, unknown>): string {
   const f = String(r.fecha ?? '');
@@ -76,8 +76,7 @@ export async function pdfCitas(d: DatosExport, cols: ColExport[], horizontal: bo
     footer: () => ({ text: `Documento elaborado para: ${d.clinica.nombre}${d.clinica.especialidad ? ` – ${d.clinica.especialidad}` : ''}\n${d.clinica.direccion}\n${[d.clinica.email, d.clinica.telefono].filter(Boolean).join(' | ')}`,
       italics: true, fontSize: 8, alignment: 'center', margin: [pt(15), 0, pt(15), 0] }),
   };
-  const hoy = new Date(Date.now() - 4 * 3600_000).toISOString().slice(0, 10);
-  pdfMake.createPdf(doc, undefined, undefined, vfs).download(`listado-citas-${hoy}.pdf`);
+  pdfMake.createPdf(doc, undefined, undefined, vfs).download(`listado-citas-${d.desde}_${d.hasta}.pdf`);
 }
 
 /** «Exportar a Excel (CSV)»: las mismas columnas, separadas por coma y con BOM (abre bien en Excel con tildes). */

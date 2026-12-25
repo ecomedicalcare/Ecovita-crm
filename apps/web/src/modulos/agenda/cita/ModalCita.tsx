@@ -1,7 +1,8 @@
+import { Cargando, FalloLinea } from '@/kit';
 import { FORM } from './clases';
 import { useEffect, useRef, useState } from 'react';
-import type { OpcionesAgenda } from '@ecovita/shared';
-import { Boton, Icono, Modal, confirmar, toast } from '@/kit';
+import { citaSchema, type OpcionesAgenda } from '@ecovita/shared';
+import { Boton, Icono, Modal, confirmar, toast, useErrores } from '@/kit';
 import { nuevoUuid } from '@/lib/uuid';
 import { cita, enviar, type PacienteCita, type RespGuardar } from '../api';
 import { dinero, diaLargo, h12 } from '../util';
@@ -52,6 +53,7 @@ export function ModalCita({ pedido, op, onCerrar, alGuardar }: Props) {
   useEffect(() => {
     if (!pedido) return;
     sucio.current = false;
+    errores.limpiar();
     clave.current = nuevoUuid();
     setRegla(null);
     setF(
@@ -91,22 +93,14 @@ export function ModalCita({ pedido, op, onCerrar, alGuardar }: Props) {
       nacionalidad: p.nacionalidad ?? a.nacionalidad,
     }));
   };
+  const errores = useErrores(() => citaSchema.safeParse(f));
   const dur = duracion(f, op.estudios, op.duracion, op.extraPorEstudio);
   const pide = useSeguroAuto(f, poner);
 
   const guardar = async (forzar = false) => {
     if (ocupado) return;
-    const falta =
-      !f.nombre.trim() || !f.apellido.trim()
-        ? 'Escribe el nombre y apellido del paciente.'
-        : !f.telefono.trim()
-          ? 'Escribe el teléfono.'
-          : !f.fecha || !f.hora
-            ? 'Elige la fecha y la hora.'
-            : !f.estudios.some((e) => e.estudio.trim())
-              ? 'Agrega al menos un estudio.'
-              : '';
-    if (falta) return toast('warn', falta);
+    // Cada error bajo su campo con la regla de shared (FRM-001); el foco va al primero
+    if (!errores.validar()) return;
     setOcupado(true);
     try {
       const r = await enviar<RespGuardar>('guardar', {
@@ -146,7 +140,7 @@ export function ModalCita({ pedido, op, onCerrar, alGuardar }: Props) {
       onCerrar();
       if (r.id) alGuardar(r.id);
     } catch (e) {
-      toast('error', e instanceof Error ? e.message : 'No se pudo guardar.');
+      toast('error', e instanceof Error ? e.message : 'No se pudo guardar la cita. Revisa tu conexión y vuelve a intentarlo.');
     } finally {
       setOcupado(false);
     }
@@ -201,8 +195,8 @@ export function ModalCita({ pedido, op, onCerrar, alGuardar }: Props) {
               </>
             )}
           </span>
-          <div className="ck-modal__foot-r">
-            <Boton onClick={onCerrar}>Cancelar</Boton>
+          <div className="ml-auto flex flex-wrap items-center gap-2">
+            <Boton onClick={() => void antesDeCerrar().then((ok) => ok && onCerrar())}>Cancelar</Boton>
             <Boton
               variante="primary"
               icono="check"
@@ -217,19 +211,15 @@ export function ModalCita({ pedido, op, onCerrar, alGuardar }: Props) {
       }
     >
       {cargando ? (
-        <div className="eco-esqueleto" aria-busy="true">
-          <i />
-          <i />
-          <i />
-        </div>
+        <Cargando />
       ) : (
         <div className="flex min-w-0 flex-col gap-6 lg:grid lg:grid-cols-5 lg:items-start">
           <div className="contents lg:col-span-3 lg:flex lg:min-w-0 lg:flex-col lg:gap-6">
             <div className="order-1 min-w-0">
-              <Paciente f={f} poner={poner} elegir={elegir} />
+              <Paciente f={f} poner={poner} elegir={elegir} para={errores.para} />
             </div>
             <div className="order-3 min-w-0">
-              <Estudios f={f} poner={poner} op={op} />
+              <Estudios f={f} poner={poner} op={op} para={errores.para} />
             </div>
             <div className="order-4 min-w-0">
               <Opciones
@@ -252,7 +242,7 @@ export function ModalCita({ pedido, op, onCerrar, alGuardar }: Props) {
             aria-label="Cuándo y resumen"
             className="order-2 flex min-w-0 flex-col gap-4 rounded-2xl bg-muted/50 p-4 lg:sticky lg:top-0 lg:col-span-2"
           >
-            <Horario f={f} poner={poner} op={op} dur={dur} excluir={id} />
+            <Horario f={f} poner={poner} op={op} dur={dur} excluir={id} para={errores.para} />
             <Resumen f={f} op={op} dur={dur} />
           </aside>
         </div>

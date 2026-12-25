@@ -1,3 +1,4 @@
+import { Cargando, FalloLinea } from '@/kit';
 import type { CitaAgenda } from '@ecovita/shared';
 import { Boton, Icono, Modal, nf } from '@/kit';
 import { useConsulta } from '@/lib/consulta';
@@ -35,7 +36,7 @@ export function DiaCitas({ fecha, filtros, marcas, onCerrar, abrirCita, irDia }:
   return (
     <Modal abierto={!!fecha} onCerrar={onCerrar} titulo={fecha ? diaLargo(fecha) : ''} subtitulo={ev.datos ? `${nf(citas.length)} cita${citas.length === 1 ? '' : 's'}` : 'Cargando…'} icono="calendar-days" tamano="lg" pie={pie}>
       {!ev.datos ? (
-        ev.error ? <p className="hc-err" role="alert">{ev.error}</p> : <div className="eco-esqueleto" aria-busy="true"><i /><i /><i /></div>
+        ev.error ? <FalloLinea mensaje={ev.error} onReintentar={ev.recargar} /> : <Cargando />
       ) : !citas.length ? (
         <p className="my-6 text-center text-sm text-muted-foreground">No hay citas este día.</p>
       ) : (

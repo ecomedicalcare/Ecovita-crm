@@ -1,0 +1,136 @@
+/*
+ * Calendario de Tareas › Año (VistaMes.tsx: doce meses con cada día teñido según cuántas tareas tiene) y la barra de
+ * navegación del calendario (Calendario.tsx: ‹ Hoy ›, el mes con la semana y las vistas).
+ */
+@utility sm-wrap {
+  min-width: 0;
+  max-width: 100%;
+  & .sm-nav .ck-btn[aria-current='true'] {
+    color: var(--ck-acc);
+  }
+  & .sm-rango-t {
+    min-width: 0;
+    font-weight: 700;
+    font-size: 0.95rem;
+    color: var(--ck-text);
+  }
+  & .sm-rango-t b {
+    display: block;
+    font-weight: 700;
+    animation: sm-rango 0.4s var(--sm-curva);
+  }
+  & .sm-rango-t small {
+    display: block;
+    color: var(--ck-muted);
+    font-weight: 500;
+    font-size: 0.78rem;
+    font-variant-numeric: tabular-nums;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    & .sm-rango-t b {
+      animation: none;
+    }
+  }
+}
+@keyframes sm-rango {
+  from {
+    opacity: 0;
+    transform: translateX(8px);
+  }
+}
+
+@utility sm-anio-v {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 14.5rem), 1fr));
+  gap: 14px;
+  & .sm-anio-v__mes {
+    padding: 12px 12px 14px;
+    border-radius: 18px;
+    background: var(--sm-lienzo);
+    box-shadow:
+      0 0 0 1px var(--sm-linea),
+      0 16px 24px -22px var(--sm-sombra-suave);
+    animation: sm-entra 0.35s var(--sm-curva) both;
+    animation-delay: calc(var(--i) * 25ms);
+  }
+  & .sm-anio-v__t {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 6px;
+    width: 100%;
+    margin-bottom: 8px;
+    padding: 2px 4px;
+    border: 0;
+    background: none;
+    font: inherit;
+    cursor: pointer;
+    color: var(--sm-tinta);
+  }
+  & .sm-anio-v__t b {
+    font-weight: 800;
+    font-size: 1rem;
+    letter-spacing: -0.02em;
+  }
+  & .sm-anio-v__t small {
+    font-size: 0.7rem;
+    font-weight: 600;
+    color: var(--sm-acc);
+  }
+  @media (hover: hover) {
+    & .sm-anio-v__t:hover b {
+      color: var(--sm-acc);
+    }
+  }
+  & .sm-anio-v__grid {
+    display: grid;
+    grid-template-columns: repeat(7, 1fr);
+    gap: 2px;
+  }
+  & .sm-anio-v__dow {
+    text-align: center;
+    font-size: 0.6rem;
+    font-weight: 700;
+    color: var(--sm-tenue);
+    padding-bottom: 2px;
+  }
+  & .sm-anio-v__d {
+    aspect-ratio: 1;
+    display: grid;
+    place-items: center;
+    border: 0;
+    border-radius: 8px;
+    font: inherit;
+    font-size: 0.7rem;
+    font-weight: 600;
+    color: var(--sm-suave);
+    cursor: pointer;
+    background: color-mix(in srgb, var(--sm-acc) calc(var(--k, 0) * 38%), transparent);
+    font-variant-numeric: tabular-nums;
+    transition:
+      transform 0.25s var(--sm-muelle),
+      background 0.2s;
+  }
+  & .sm-anio-v__d.is-con {
+    color: var(--sm-tinta);
+    font-weight: 800;
+  }
+  & .sm-anio-v__d.is-hoy {
+    color: #fff;
+    background: var(--sm-acc);
+  }
+  @media (hover: hover) {
+    & .sm-anio-v__d:hover {
+      transform: scale(1.12);
+    }
+  }
+  & :is(.sm-anio-v__d, .sm-anio-v__t):focus-visible {
+    outline: 2px solid var(--sm-acc);
+    outline-offset: 1px;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    & .sm-anio-v__mes {
+      animation: none;
+    }
+  }
+}

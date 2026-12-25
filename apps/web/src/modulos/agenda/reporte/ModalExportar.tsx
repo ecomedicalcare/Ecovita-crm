@@ -77,7 +77,7 @@ export function ModalExportar({ abierto, onCerrar, f, desde, hasta, vista, op }:
     );
   const exportar = async (tipo: 'pdf' | 'csv') => {
     if (!cols.length) return toast('warn', 'Selecciona al menos una columna.');
-    if (!d || !h || h < d) return toast('warn', 'Revisa el rango de fechas.');
+    if (!d || !h || h < d) return; // el error ya se ve bajo «Hasta» (FRM-012)
     setOcupado(tipo);
     try {
       const datos = await traer();
@@ -131,7 +131,7 @@ export function ModalExportar({ abierto, onCerrar, f, desde, hasta, vista, op }:
         <SeccionPanel titulo="Rango de fechas" icono="calendar-range">
           <div className="grid grid-cols-2 gap-3 max-xs:grid-cols-1">
             <Fecha etiqueta="Desde" valor={d} onCambiar={setD} />
-            <Fecha etiqueta="Hasta" min={d} valor={h} onCambiar={setH} />
+            <Fecha etiqueta="Hasta" min={d} valor={h} onCambiar={setH} error={!d || !h ? 'Elige las dos fechas.' : h < d ? '«Hasta» no puede ser antes de «Desde».' : null} />
           </div>
           <NotaCampo>
             {filtros.length > 2

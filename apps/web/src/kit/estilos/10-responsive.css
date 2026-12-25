@@ -39,6 +39,5 @@
 }
 @media (max-width: 299.98px) {
   .ag-franja { display: grid; grid-template-columns: minmax(0, 1fr); }
-  .ag-kpi { width: 100%; }
-  .ck-page :is(.ag-cabeza__linea, .ck-header) > * { min-width: 0; max-width: 100%; }
+  .ck-page .ck-header > * { min-width: 0; max-width: 100%; }
 }

@@ -1,17 +1,17 @@
 {
-  "fecha": "2026-12-22",
+  "fecha": "2026-12-25",
   "totales": {
-    "hojas": 171,
-    "lineas": 13923,
-    "hex": 2082,
-    "important": 241,
-    "medias": 558,
+    "hojas": 163,
+    "lineas": 13328,
+    "hex": 2016,
+    "important": 240,
+    "medias": 545,
     "lineasPhp": 2444,
-    "hojasEnModulos": 81,
-    "variablesUnicas": 768,
-    "clasesPisadas": 165,
-    "estiloEnLinea": 495,
-    "hexEnTsxModulos": 351,
+    "hojasEnModulos": 77,
+    "variablesUnicas": 738,
+    "clasesPisadas": 164,
+    "estiloEnLinea": 487,
+    "hexEnTsxModulos": 340,
     "claseArbitraria": 0
   },
   "porCapa": {
@@ -38,45 +38,45 @@
     },
     "kit": {
       "hojas": 20,
-      "lineas": 1264,
+      "lineas": 1263,
       "hex": 142,
       "important": 18,
       "medias": 42
     },
     "ecovita": {
-      "hojas": 31,
-      "lineas": 2719,
-      "hex": 532,
+      "hojas": 28,
+      "lineas": 2480,
+      "hex": 490,
       "important": 44,
-      "medias": 101
+      "medias": 84
     },
     "kit-modulos": {
-      "hojas": 10,
-      "lineas": 188,
+      "hojas": 9,
+      "lineas": 183,
       "hex": 28,
       "important": 1,
       "medias": 7
     },
     "modulo": {
-      "hojas": 81,
-      "lineas": 7248,
-      "hex": 1225,
-      "important": 119,
-      "medias": 327
+      "hojas": 77,
+      "lineas": 6897,
+      "hex": 1201,
+      "important": 118,
+      "medias": 312
     },
     "otra": {
       "hojas": 2,
-      "lineas": 60,
+      "lineas": 61,
       "hex": 1,
       "important": 0,
       "medias": 1
     },
     "nuevo": {
-      "hojas": 29,
-      "lineas": 3767,
-      "hex": 225,
+      "hojas": 37,
+      "lineas": 5255,
+      "hex": 260,
       "important": 12,
-      "medias": 53
+      "medias": 72
     }
   },
   "hojasModulos": [
@@ -150,10 +150,6 @@
     "modulos/pos/pos.css",
     "modulos/reporte-salud/reporte-salud.css",
     "modulos/seguros/seguros.css",
-    "modulos/tareas/semana/semana-2.css",
-    "modulos/tareas/semana/semana-3.css",
-    "modulos/tareas/semana/semana-crm.css",
-    "modulos/tareas/semana/semana.css",
     "modulos/tesoreria/conciliacion.css",
     "modulos/tesoreria/tesoreria.css",
     "modulos/vademecum/vademecum-2.css",
@@ -186,12 +182,6 @@
       "lineasCss": 780,
       "hex": 147,
       "important": 2
-    },
-    "tareas": {
-      "hojas": 9,
-      "lineasCss": 600,
-      "hex": 66,
-      "important": 1
     },
     "certificados": {
       "hojas": 4,
@@ -332,8 +322,14 @@
       "important": 0
     },
     "agenda": {
-      "hojas": 2,
-      "lineasCss": 21,
+      "hojas": 1,
+      "lineasCss": 16,
+      "hex": 0,
+      "important": 0
+    },
+    "tareas": {
+      "hojas": 1,
+      "lineasCss": 16,
       "hex": 0,
       "important": 0
     },

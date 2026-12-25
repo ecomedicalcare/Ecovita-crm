@@ -1,0 +1,235 @@
+/*
+ * Calendario de Tareas, «Semana · Moxen» con la piel de Tareas (Parte B, M1 de Agenda y Tareas, 24-dic-2026). El motor
+ * (modulos/tareas/semana/*.ts) arma el DOM y marca el estado con clases (is-hoy, is-alza, is-corto…): esas clases solo
+ * marcan, el estilo vive en estas utilidades. Antes eran las cuatro hojas de modulos/tareas/semana (ya fundidas: aquí
+ * queda lo que de verdad se ve). --sm-hora es el alto de una hora; --barra, el color de la categoría de cada tarea.
+ * Día y Semana: sm-cal (este archivo y tokens-tareas-semana-2.css). Mes y Año: tokens-tareas-mes.css.
+ */
+@utility sm-raiz {
+  --sm-lienzo: var(--ck-card);
+  --sm-tinta: var(--ck-text);
+  --sm-suave: color-mix(in srgb, var(--ck-text) 80%, transparent);
+  --sm-tenue: var(--ck-muted);
+  --sm-l2: color-mix(in srgb, var(--ck-line) 60%, transparent);
+  --sm-faint: color-mix(in srgb, var(--ck-muted) 75%, transparent);
+  --sm-linea: var(--ck-line);
+  --sm-linea-fina: var(--sm-l2);
+  --sm-acc: var(--ck-acc);
+  --sm-hoy-fondo: color-mix(in srgb, var(--ck-acc) 7%, transparent);
+  --sm-finde: color-mix(in srgb, var(--ck-text) 3.5%, transparent);
+  --sm-sombra-suave: rgba(15, 23, 42, 0.18);
+  --sm-globo: #0f172a;
+  --sm-globo-tinta: #f8fafc;
+  --sm-hora: 52px;
+  --sm-dias-h: 54px;
+  --sm-horas-w: 58px;
+  --sm-curva: cubic-bezier(0.22, 1, 0.36, 1);
+  --sm-muelle: cubic-bezier(0.34, 1.56, 0.64, 1);
+  &:where([data-theme='dark'] *) {
+    --sm-globo: #f8fafc;
+    --sm-globo-tinta: #0f172a;
+    --sm-sombra-suave: rgba(0, 0, 0, 0.5);
+  }
+  & [data-color='general'] {
+    --barra: var(--tr-c-general);
+  }
+  & [data-color='llamada'] {
+    --barra: var(--tr-c-llamada);
+  }
+  & [data-color='seguimiento'] {
+    --barra: var(--tr-c-seguimiento);
+  }
+  & [data-color='resultados'] {
+    --barra: var(--tr-c-resultados);
+  }
+  & [data-color='administrativo'] {
+    --barra: var(--tr-c-administrativo);
+  }
+  & [data-color='compras'] {
+    --barra: var(--tr-c-compras);
+  }
+  & .sm-oculto {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    margin: -1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+}
+
+/* La tarjeta del calendario, la columna de horas con la esquina «Sin hora» y la línea de «ahora» */
+@utility sm-cal {
+  position: relative;
+  display: grid;
+  grid-template-columns: var(--sm-horas-w) minmax(0, 1fr);
+  border-radius: var(--ck-r, 18px);
+  overflow: hidden;
+  isolation: isolate;
+  background: var(--ck-card);
+  box-shadow:
+    0 0 0 1px var(--ck-line),
+    var(--ck-sh, 0 10px 24px -18px rgba(15, 23, 42, 0.35));
+  & .sm-horas {
+    position: relative;
+    padding-top: calc(var(--sm-dias-h) + var(--sm-sinhora-h, 0px));
+    box-shadow: 1px 0 0 var(--ck-line);
+    z-index: 2;
+    background: var(--sm-lienzo);
+  }
+  & .sm-horas::before {
+    content: 'Sin hora';
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: var(--sm-dias-h);
+    height: var(--sm-sinhora-h, 40px);
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    padding-right: 8px;
+    font-size: 10.5px;
+    font-weight: 700;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+    color: var(--sm-faint);
+    text-align: right;
+    line-height: 1.1;
+    border-top: 1px solid var(--ck-line);
+    border-bottom: 1px solid var(--ck-line);
+  }
+  & .sm-horas-lista {
+    position: relative;
+    height: calc(var(--sm-hora) * var(--sm-n-horas, 14));
+    margin-bottom: 14px;
+  }
+  & .sm-hora-txt {
+    transition: opacity 0.2s;
+    position: absolute;
+    right: 8px;
+    transform: translateY(-50%);
+    font-size: 10.5px;
+    font-weight: 500;
+    /* M6: el gris completo (con el tenue no llegaba al contraste AA) */
+    color: var(--sm-tenue);
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+  }
+  & .sm-hora-txt:first-child {
+    transform: translateY(-12%);
+  }
+  & .sm-ahora-hora {
+    position: absolute;
+    right: 4px;
+    top: 0;
+    z-index: 3;
+    display: none;
+    padding: 1px 5px;
+    border-radius: 6px;
+    font-size: 10px;
+    font-weight: 700;
+    color: #fff;
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+    background: var(--tr-danger);
+    will-change: transform;
+  }
+  & .sm-ahora-hora.is-visible {
+    display: block;
+  }
+  & .sm-viewport {
+    position: relative;
+    display: grid;
+    min-width: 0;
+    overflow: hidden;
+    touch-action: pan-x pan-y;
+    user-select: none;
+  }
+  & .sm-pagina {
+    grid-area: 1 / 1;
+    min-width: 0;
+    width: 100%;
+    will-change: transform;
+  }
+  & .sm-pagina.is-saliendo {
+    pointer-events: none;
+  }
+  /* pantallas estrechas: las columnas de la semana se desplazan de lado */
+  @media (width < 40rem) {
+    & .sm-viewport {
+      overflow-x: auto;
+      overflow-y: hidden;
+      scroll-snap-type: x proximity;
+      scrollbar-width: none;
+      overscroll-behavior-x: contain;
+    }
+    & .sm-viewport::-webkit-scrollbar {
+      display: none;
+    }
+    & .sm-viewport.is-trans {
+      overflow: hidden;
+    }
+    &[data-n='7'] .sm-pagina {
+      min-width: 760px;
+    }
+  }
+  /* la línea de «ahora»: roja, solo en la columna de hoy, con su latido */
+  & .sm-ahora {
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 100%;
+    height: 0;
+    z-index: 1;
+    pointer-events: none;
+    will-change: transform;
+  }
+  & .sm-ahora-sobre {
+    z-index: 10;
+  }
+  & .sm-ahora-tenue {
+    display: none;
+  }
+  & .sm-ahora-hoy {
+    position: absolute;
+    top: -1px;
+    height: 2px;
+    background: var(--tr-danger);
+  }
+  & .sm-ahora-sobre .sm-ahora-hoy {
+    opacity: 0;
+  }
+  & .sm-ahora-punto {
+    position: absolute;
+    top: 0;
+    width: 10px;
+    height: 10px;
+    margin: -5px 0 0 -5px;
+    border-radius: 50%;
+    background: var(--tr-danger);
+    animation: sm-latido 2s ease-out infinite;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    & .sm-ev.is-entra {
+      animation: none;
+    }
+  }
+}
+@keyframes sm-latido {
+  0% {
+    box-shadow: 0 0 0 0 color-mix(in srgb, var(--tr-danger) 55%, transparent);
+  }
+  75%,
+  100% {
+    box-shadow: 0 0 0 9px transparent;
+  }
+}
+@keyframes sm-entra {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}

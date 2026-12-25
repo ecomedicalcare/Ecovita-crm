@@ -9,7 +9,7 @@ import { NotaCampo, SeccionPanel } from '@/components/ecognia/Bloques';
 import { disponibilidad, primerHueco, type Slot } from '../api';
 import { diaCorto, h12 } from '../util';
 import { horario } from './clases';
-import type { FormCita, Poner } from './estado';
+import type { ErrorCampo, FormCita, Poner } from './estado';
 
 /**
  * «Cuándo» de la cita (columna derecha de la ventana, propuesta B aprobada por Carlos el 2-dic-2026): médico, fecha y hora
@@ -47,9 +47,10 @@ interface Props {
   op: OpcionesAgenda;
   dur: number;
   excluir: number;
+  para?: ErrorCampo;
 }
 
-export function Horario({ f, poner, op, dur, excluir }: Props) {
+export function Horario({ f, poner, op, dur, excluir, para }: Props) {
   const [slots, setSlots] = useState<Slot[] | null>(null);
   const [msg, setMsg] = useState('');
   const [buscando, setBuscando] = useState(false);
@@ -107,8 +108,26 @@ export function Horario({ f, poner, op, dur, excluir }: Props) {
         onCambiar={(v) => poner('medico_id', Number(v) || null)}
       />
       <div className="grid gap-3 sm:grid-cols-2">
-        <Fecha etiqueta="Fecha" obligatorio valor={f.fecha} onCambiar={(v) => poner('fecha', v)} />
-        <Hora etiqueta="Hora" obligatorio valor={f.hora} onCambiar={(v) => poner('hora', v)} />
+        <Fecha
+          etiqueta="Fecha"
+          obligatorio
+          valor={f.fecha}
+          error={para?.('fecha').error}
+          onCambiar={(v) => {
+            poner('fecha', v);
+            para?.('fecha').onCambio();
+          }}
+        />
+        <Hora
+          etiqueta="Hora"
+          obligatorio
+          valor={f.hora}
+          error={para?.('hora').error}
+          onCambiar={(v) => {
+            poner('hora', v);
+            para?.('hora').onCambio();
+          }}
+        />
       </div>
       {m && (
         <NotaCampo tono={m.tono === 'ok' ? 'ok' : 'aviso'} className="-mt-1">

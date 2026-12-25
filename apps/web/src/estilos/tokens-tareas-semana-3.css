@@ -1,0 +1,222 @@
+/*
+ * Calendario de Tareas (3): lo de adentro de cada tarjeta (título, hora, círculo de hecha, asa para estirar), las
+ * variantes corta y estrecha, y los efectos del gesto: el sitio al pasar el cursor, el fantasma, el globo con la hora, el
+ * destello al soltar y el nombre que se escribe al crear en el sitio. Va en la misma raíz que sm-cal y sm-semana.
+ */
+@utility sm-tarjetas {
+  & .sm-ev-cuerpo {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-start;
+    gap: 2px;
+    padding: 4px 22px 4px 8px;
+    overflow: hidden;
+    border-radius: inherit;
+    pointer-events: none;
+  }
+  & .sm-ev-t {
+    display: block;
+    font-weight: 650;
+    font-size: 12px;
+    line-height: 1.22;
+    letter-spacing: -0.008em;
+    color: color-mix(in srgb, var(--barra) 58%, var(--ck-text));
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  & .sm-ev-h {
+    font-size: 10.5px;
+    font-weight: 500;
+    line-height: 1.2;
+    color: var(--ck-muted);
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  & .sm-ev.is-largo .sm-ev-t {
+    white-space: normal;
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+  }
+  & .sm-ev.is-corto .sm-ev-cuerpo {
+    flex-direction: row;
+    align-items: center;
+    gap: 7px;
+    padding-top: 2px;
+    padding-bottom: 2px;
+  }
+  & .sm-ev.is-corto .sm-ev-t {
+    flex: 0 1 auto;
+    min-width: 0;
+    font-size: 11.5px;
+  }
+  & .sm-ev.is-corto .sm-ev-h {
+    flex: 0 0 auto;
+  }
+  & .sm-ev.is-diminuto .sm-ev-h,
+  & .sm-ev.is-corto .sm-fin {
+    display: none;
+  }
+  @container (max-width: 168px) {
+    & .sm-ev.is-corto .sm-ev-h {
+      display: none;
+    }
+  }
+  @container (max-width: 112px) {
+    & .sm-ev-h .sm-fin {
+      display: none;
+    }
+  }
+  & .sm-ev.is-estrecho .sm-ev-cuerpo {
+    padding-left: 6px;
+    padding-right: 17px;
+  }
+  & .sm-ev.is-estrecho .sm-ev-t {
+    white-space: normal;
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    font-size: 11px;
+    line-height: 1.14;
+  }
+  & .sm-ev.is-estrecho.is-corto .sm-ev-t {
+    -webkit-line-clamp: 1;
+  }
+  & .sm-ev.is-estrecho:not(.is-largo) .sm-ev-h {
+    display: none;
+  }
+  & .sm-ev.is-hecha .sm-ev-t {
+    text-decoration: line-through;
+    text-decoration-thickness: 1.5px;
+  }
+  & .sm-ev.is-nueva .sm-ev-h {
+    opacity: 0.8;
+  }
+  /* el círculo de hecha; en columnas angostas se queda, más pequeño (pedido de Carlos) */
+  & .sm-chk {
+    position: absolute;
+    top: 4px;
+    right: 4px;
+    z-index: 3;
+    display: grid;
+    place-items: center;
+    width: 16px;
+    height: 16px;
+    padding: 0;
+    border-radius: 50%;
+    cursor: pointer;
+    border: 1.5px solid color-mix(in srgb, var(--barra) 65%, transparent);
+    background: var(--ck-card);
+    color: #fff;
+    transition:
+      transform 0.3s var(--sm-muelle),
+      background 0.2s;
+  }
+  & .sm-chk svg {
+    width: 10px;
+    height: 10px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 3.4;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    opacity: 0;
+    transform: scale(0.4);
+    transition:
+      opacity 0.3s,
+      transform 0.3s var(--sm-muelle);
+  }
+  @media (hover: hover) {
+    & .sm-chk:hover {
+      transform: scale(1.18);
+    }
+  }
+  & .sm-chk:focus-visible {
+    outline: 2px solid var(--sm-acc);
+    outline-offset: 1px;
+  }
+  & .sm-ev.is-hecha .sm-chk {
+    background: var(--tr-ok);
+    border-color: var(--tr-ok);
+  }
+  & .sm-ev.is-hecha .sm-chk svg {
+    opacity: 1;
+    transform: none;
+  }
+  & .sm-ev.is-estrecho .sm-chk {
+    top: 3px;
+    right: 3px;
+    width: 13px;
+    height: 13px;
+    border-width: 1.3px;
+  }
+  & .sm-ev.is-estrecho .sm-chk svg {
+    width: 8px;
+    height: 8px;
+  }
+  /* el asa para estirar: se ve al pasar, con foco o mientras se mueve; en táctil siempre, tenue */
+  & .sm-asa {
+    position: absolute;
+    left: 6px;
+    right: 6px;
+    bottom: -5px;
+    height: 14px;
+    display: grid;
+    place-items: center;
+    cursor: ns-resize;
+    z-index: 3;
+    touch-action: none;
+  }
+  & .sm-asa i {
+    width: 26px;
+    height: 4px;
+    border-radius: 4px;
+    background: var(--barra);
+    opacity: 0;
+    transform: scaleX(0.4);
+    transition:
+      opacity 0.2s,
+      transform 0.35s var(--sm-muelle);
+    box-shadow: 0 0 0 2px color-mix(in srgb, var(--fondo) 80%, #fff);
+  }
+  @media (hover: hover) {
+    & .sm-ev:hover .sm-asa i {
+      opacity: 0.85;
+      transform: none;
+    }
+  }
+  & :is(.sm-ev:focus-visible, .sm-ev.is-alza, .sm-ev.is-estira) .sm-asa i {
+    opacity: 0.9;
+    transform: none;
+  }
+  @media (hover: none) {
+    & .sm-asa i {
+      opacity: 0.5;
+      transform: none;
+    }
+  }
+  /* crear en el sitio: el nombre se escribe en la tarjeta nueva */
+  & .sm-ren {
+    display: block;
+    width: 100%;
+    min-width: 0;
+    padding: 0;
+    border: 0;
+    outline: 0;
+    background: transparent;
+    font: inherit;
+    font-weight: 700;
+    font-size: 0.84rem;
+    color: var(--sm-tinta);
+    cursor: text;
+  }
+  & .sm-ren::placeholder {
+    color: color-mix(in srgb, var(--sm-tinta) 55%, transparent);
+    font-weight: 600;
+  }
+}

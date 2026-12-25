@@ -2,7 +2,7 @@ import { cn } from '@/lib/utils';
 import { KPIS, MET, SEL, SERIE } from './clases';
 import { useEffect, useRef, useState } from 'react';
 import type { Cierre } from '../api';
-import { Icono } from '@/kit';
+import { Icono, usePaleta } from '@/kit';
 import { dinero, h12 } from '../util';
 
 /**
@@ -12,7 +12,6 @@ import { dinero, h12 } from '../util';
  */
 const MES = ['ene', 'feb', 'mar', 'abr', 'may', 'jun', 'jul', 'ago', 'sep', 'oct', 'nov', 'dic'];
 const DIA = ['D', 'L', 'M', 'M', 'J', 'V', 'S'];
-export const PALETA = ['#0f766e', '#2563eb', '#d97706', '#7c3aed', '#db2777', '#0891b2', '#64748b'];
 const corto = (n: number) => (n >= 1e6 ? `${(n / 1e6).toFixed(1)} M` : n >= 1e3 ? `${Math.round(n / 1e3)} mil` : String(Math.round(n)));
 const QUIETO = typeof window !== 'undefined' && window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
 
@@ -51,18 +50,20 @@ export function Kpis({ d, montos }: { d: Cierre; montos: boolean }) {
 }
 
 export function Metodos({ d, montos, metodo, filtrar }: { d: Cierre; montos: boolean; metodo: number; filtrar: (id: number) => void }) {
+  // Colores de las series de Personalizar › Gráficos (GRA-002): siguen la paleta elegida, en claro y oscuro
+  const { series } = usePaleta();
   const conRd = d.nombres || montos;
   const pac = (n: number) => `${n} paciente${n === 1 ? '' : 's'}`;
   return (
     <div className={MET.raiz}>
       <div className={MET.barra} aria-hidden="true">
-        {d.total ? d.metodos.map((m, i) => <i key={m.nombre} style={{ flexGrow: m.total, ['--c' as string]: PALETA[i % PALETA.length], ['--i' as string]: i }} />) : <i className="is-vacio" />}
+        {d.total ? d.metodos.map((m, i) => <i key={m.nombre} style={{ flexGrow: m.total, ['--c' as string]: series[i % series.length], ['--i' as string]: i }} />) : <i className="is-vacio" />}
       </div>
       <ul className={MET.leyenda}>
         {!d.metodos.length && <li className={MET.vacio}><Icono n="receipt" /> Nada facturado en este período</li>}
         {d.metodos.map((m, i) => (
           <li key={m.nombre}>
-            <button type="button" style={{ ['--c' as string]: PALETA[i % PALETA.length] }} aria-pressed={metodo === m.id} title={`Ver solo ${m.nombre}`} onClick={() => filtrar(metodo === m.id ? 0 : m.id)}>
+            <button type="button" style={{ ['--c' as string]: series[i % series.length] }} aria-pressed={metodo === m.id} title={`Ver solo ${m.nombre}`} onClick={() => filtrar(metodo === m.id ? 0 : m.id)}>
               <i /><span>{m.nombre}</span>{conRd ? <b>{dinero(m.total)}</b> : <b>{pac(m.pac)}</b>}
               <em>{d.nombres ? `${m.n} · ` : conRd ? `${pac(m.pac)} · ` : ''}{d.total ? Math.round((m.total * 100) / d.total) : 0}%</em>
             </button>
@@ -115,7 +116,7 @@ export function Elegir({ d, fuera, poner }: { d: Cierre; fuera: number[]; poner:
           );
         })}
       </ul>
-      <p className={cn('ck-hint', SEL.nota)}>Lo que desmarques sale del total, del ticket, de la carta y de la impresión. No cambia nada en la cita, la factura ni Contabilidad.</p>
+      <p className={cn('m-0 text-xs text-muted-foreground', SEL.nota)}>Lo que desmarques sale del total, del ticket, de la carta y de la impresión. No cambia nada en la cita, la factura ni Contabilidad.</p>
     </div>
   );
 }

@@ -13,7 +13,7 @@ export interface OpcCierre { formato: FormatoCierre; montos: boolean; detalle: b
 export const PAPEL_MM = { media: 139.7, carta: 215.9 } as const;
 
 const e = (s: unknown) => String(s ?? '').replace(/[<>&"']/g, (c) => ({ '<': '&lt;', '>': '&gt;', '&': '&amp;', '"': '&quot;', "'": '&#39;' })[c]!);
-const rd = (n: number) => `RD$ ${n.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+const rd = (n: number) => `RD$ ${n.toLocaleString('es-DO', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
 const MESES = ['enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio', 'julio', 'agosto', 'septiembre', 'octubre', 'noviembre', 'diciembre'];
 const DIAS = ['domingo', 'lunes', 'martes', 'miércoles', 'jueves', 'viernes', 'sábado'];
 const cap = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
@@ -65,7 +65,7 @@ export function cuerpoCierre(c: Cierre, o: OpcCierre, sello: false | 'quieto' | 
   const numero = `C-${c.desde.replace(/-/g, '')}${c.p !== 'dia' ? `-${c.p[0]!.toUpperCase()}` : ''}`;
   const ahora = new Date(Date.now() - 4 * 3600_000).toISOString();
   const [hh, mi] = [Number(ahora.slice(11, 13)), ahora.slice(14, 16)];
-  const fecha = `${ahora.slice(8, 10)}/${ahora.slice(5, 7)}/${ahora.slice(0, 4)} ${String((hh % 12) || 12).padStart(2, '0')}:${mi} ${hh < 12 ? 'am' : 'pm'}`;
+  const fecha = `${ahora.slice(8, 10)}/${ahora.slice(5, 7)}/${ahora.slice(0, 4)} ${String((hh % 12) || 12).padStart(2, '0')}:${mi} ${hh < 12 ? 'a. m.' : 'p. m.'}`;
   const grupos = new Map<string, typeof filas>();
   for (const r of filas) { const k = r.f.slice(0, c.p === 'anio' ? 7 : 10), g = grupos.get(k); if (g) g.push(r); else grupos.set(k, [r]); }
   const agrupar = (l: typeof filas) => {
@@ -108,7 +108,7 @@ ${c.n !== c.nTodos ? `<div class="rc-c rc-small rc-sel">Selección manual: ${c.n
     if (c.porMes || c.p === 'anio') {
       const cols = p.ancho === 58 ? 8 : 12, max = Math.max(1, ...c.serie.map((s) => s.total));
       h += '<div class="rc-c rc-tit">POR MES</div>' + c.serie.map((s) => { const n = Math.round((s.total / max) * cols);
-        return `<div class="rc-row"><span>${e(cap(MESES[Number(s.k.slice(5, 7)) - 1]!.slice(0, 3)))} <span class="rc-bar">${'█'.repeat(n)}${'·'.repeat(cols - n)}</span></span><span>${s.total > 0 ? `RD$ ${Math.round(s.total).toLocaleString('en-US')}` : '—'}</span></div>`; }).join('') + '<hr class="rc-hr">';
+        return `<div class="rc-row"><span>${e(cap(MESES[Number(s.k.slice(5, 7)) - 1]!.slice(0, 3)))} <span class="rc-bar">${'█'.repeat(n)}${'·'.repeat(cols - n)}</span></span><span>${s.total > 0 ? `RD$ ${Math.round(s.total).toLocaleString('es-DO')}` : '—'}</span></div>`; }).join('') + '<hr class="rc-hr">';
     }
     h += '<div class="rc-c rc-tit">POR MÉTODO DE PAGO</div>';
     h += c.nombres ? c.metodos.map((m) => `<div class="rc-row rc-mt"><span>${e(m.nombre)} (${m.n})</span><span>${rd(m.total)}</span></div>`

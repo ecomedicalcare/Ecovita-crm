@@ -50,7 +50,7 @@ export function sitio(C: Ctx, dia: number | null, ini = 0) {
   const tr = `translate(${dia * C.G.colW + PAD}px,${C.yDe(ini) + 1}px)`;
   if (s._t !== tr) { s.style.transform = tr; s._t = tr; s.textContent = `+ ${hm(ini)}`; }
   const w = C.o.ndias === 1 ? Math.min(C.G.colW - PAD * 2, 360) : C.G.colW - PAD * 2;
-  if (s._w !== w) { s.style.width = `${w}px`; s.style.height = `${Math.max(C.o.minimo, 30) * C.G.pxMin - 2}px`; s._w = w; }
+  if (s._w !== w) { s.style.width = `${w}px`; s.style.height = '15px'; s._w = w; }
   s.classList.add('is-visible');
 }
 

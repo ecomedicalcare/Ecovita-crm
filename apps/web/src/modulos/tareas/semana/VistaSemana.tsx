@@ -3,10 +3,6 @@ import { CATEGORIAS_TAREA, type Tarea } from '@ecovita/shared';
 import { useDesvanecer } from '@/kit';
 import { crearSemana, type Semana } from './motor';
 import type { Manos } from './tipos';
-import './semana.css';
-import './semana-2.css';
-import './semana-3.css';
-import './semana-crm.css';
 
 /**
  * Día y Semana del calendario de Tareas: el motor de Moxen (motor.ts) dentro de su caja. Se crea una vez por vista (1 o 7
@@ -46,9 +42,10 @@ export function VistaSemana({ ndias, inicio, tareas, cats, manos, alPeriodo, alM
   useEffect(() => { const m = motor.current; if (m && m.inicio() !== inicio) m.irA(inicio); }, [inicio]);
 
   return (
-    <div ref={raiz} className="sm-raiz sm-cal" data-n={ndias}>
+    <div ref={raiz} className="sm-raiz sm-cal sm-semana sm-tarjetas sm-efectos" data-n={ndias}>
       <div ref={horas} className="sm-horas" aria-hidden="true" />
-      <div ref={vp} className="sm-viewport" />
+      {/* M6: el calendario se desplaza con el teclado (flechas) al enfocarlo */}
+      <div ref={vp} className="sm-viewport" tabIndex={0} role="region" aria-label="Calendario de tareas" />
       <p ref={vivo} className="sm-oculto" aria-live="polite" />
     </div>
   );
