@@ -1,5 +1,5 @@
 import { useState, type ReactNode } from 'react';
-import { CONDICIONES_FAMILIARES, HABITOS, tienePermiso, type AlergiaHc, type ConsultaConsultorio, type ConsultaHistoria } from '@ecovita/shared';
+import { CONDICIONES_FAMILIARES, HABITOS, resumenAlergias, tienePermiso, type AlergiaHc, type ConsultaConsultorio, type ConsultaHistoria } from '@ecovita/shared';
 import { useAuth } from '@/auth/AuthContext';
 import { Alternar, Boton, BotonEnlace, BotonIcono, Icono, LineaTiempo, Modal, Tarjeta, corta, toast } from '@/kit';
 import { Aviso, SeccionPanel } from '@/components/ecognia/Bloques';
@@ -84,7 +84,7 @@ function DatosFicha({ d, recargar }: P) {
 /** En pantallas anchas es una columna; en tablet y celular se pliega arriba, con las alergias siempre a la vista. */
 export function Ficha(p: P) {
   const { alergias, hc } = p.d.expediente;
-  const niega = hc.no_aplica.includes('alergias');
+  const ra = resumenAlergias(alergias, hc.no_aplica);
   return (
     <>
       <Tarjeta como="aside" clase="max-xl:hidden" aria-label="Ficha del paciente"><DatosFicha {...p} /></Tarjeta>
@@ -92,8 +92,8 @@ export function Ficha(p: P) {
         <details className="group">
           <summary className="flex min-h-12 cursor-pointer list-none flex-wrap items-center gap-2 p-6 text-sm font-semibold max-sm:p-4">
             <Icono n="contact-round" className="size-4" /> Ficha del paciente
-            {alergias.length ? <Insignia tono="peligro" icono="shield-alert">{alergias.map((a) => a.agente).join(' y ')}</Insignia>
-              : <Insignia tono={niega ? 'ok' : 'aviso'}>{niega ? 'Niega alergias' : 'Alergias sin registrar'}</Insignia>}
+            {ra.estado === 'registradas' ? <Insignia tono="peligro" icono="shield-alert">{ra.ordenadas.map((a) => a.agente).join(' y ')}</Insignia>
+              : <Insignia tono={ra.estado === 'niega' ? 'ok' : 'aviso'}>{ra.texto}</Insignia>}
             <Icono n="chevron-down" className="ml-auto size-4 transition-transform group-open:rotate-180" />
           </summary>
           <div className="p-6 pt-0 max-sm:p-4 max-sm:pt-0"><DatosFicha {...p} /></div>

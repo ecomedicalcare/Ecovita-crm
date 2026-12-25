@@ -6,22 +6,20 @@ import { Cabecera, VacioPv, fechaLocal, fechaPv, mesAnio } from './piezas';
 import { Chip } from '@/components/ecognia/Chips';
 import { cn } from '@/lib/utils';
 import { FOCO } from '../clases';
+import { T } from './tiposLinea';
 
 /**
  * «Línea de vida» : todo lo que pasó en el expediente. Cinta con los años y un punto
  * por evento (color por tipo), filtros por tipo y la lista agrupada por mes con el enlace a cada documento. Tocar un
  * punto de la cinta lleva a ese evento en la lista.
  */
-const T: Record<string, [string, string, string]> = {
-  cita: ['Citas', 'calendar-check', '#0891b2'], eval: ['Evaluaciones', 'stethoscope', '#0d9488'], nota: ['Notas', 'file-pen-line', '#059669'],
-  cert: ['Certificados', 'scroll-text', '#4f46e5'], ind: ['Indicaciones', 'notebook-pen', '#d97706'], rec: ['Recetas', 'pill', '#db2777'],
-  pacs: ['PACS Imágenes', 'microscope', '#2563eb'], doc: ['Documentos', 'file-signature', '#7c3aed'],
-};
 interface Ev { k: string; f: string; t: string; d: string; u: string }
 
 function eventos(d: DatosFicha): Ev[] {
   const it: Ev[] = [];
   const add = (k: string, f: string | null, t: string, det: string, u = '') => f && !Number.isNaN(fechaLocal(f).getTime()) && it.push({ k, f, t, d: det, u });
+  const hc = d.paciente.hc?.id;
+  if (hc) (d.consultas ?? []).forEach((c) => add('cons', c.fecha, 'Consulta', [c.motivo, c.dx].filter(Boolean).join(' · '), `/historia-clinica/${hc}?tab=consultas&ver=${c.id}`));
   d.citas.filter((c) => c.estado === 'completada').forEach((c) => add('cita', c.fecha, 'Cita completada', c.estudio ?? '', `/agenda?cita=${c.id}`));
   d.evals.forEach((e) => add('eval', e.fecha, 'Evaluación médica', e.codigo, `/evaluacion_medica/${e.id}`));
   (d.notas ?? []).forEach((n) => add('nota', n.fecha, 'Nota de evolución', n.codigo, `/notas-evolucion/${n.id}`));

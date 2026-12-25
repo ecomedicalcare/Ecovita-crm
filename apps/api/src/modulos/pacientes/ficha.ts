@@ -62,17 +62,23 @@ export async function ficha(id: number, puede: PermisosFicha): Promise<DatosFich
   let alergias: DatosFicha['alergias'] = [];
   let ultimaConsulta: DatosFicha['ultimaConsulta'] = null;
   let tratamientos: DatosFicha['tratamientos'] = [];
+  let consultas: NonNullable<DatosFicha['consultas']> = [];
   if (p.hc) {
     const h = p.hc.id;
     alergias = await sel(
       `SELECT agente, severidad FROM clinico.hc_alergias WHERE historia_clinica_id = :h AND deleted_at IS NULL
         ORDER BY coalesce(array_position(ARRAY['anafilaxia','severa','moderada','leve'], severidad::text), 0) LIMIT 10`, { h });
     const c = await uno<{ motivo: string | null; dx: string | null; fecha: string }>(
-      `SELECT motivo_consulta AS motivo, diagnostico_cie10 AS dx, ${F('creado_en')} AS fecha FROM clinico.hc_consultas
-        WHERE historia_clinica_id = :h AND deleted_at IS NULL ORDER BY creado_en DESC LIMIT 1`, { h },
+      `SELECT motivo_consulta AS motivo, diagnostico_cie10 AS dx, ${F('coalesce(fecha_consulta, creado_en)')} AS fecha FROM clinico.hc_consultas
+        WHERE historia_clinica_id = :h AND deleted_at IS NULL ORDER BY coalesce(fecha_consulta, creado_en) DESC NULLS LAST LIMIT 1`, { h },
     );
     ultimaConsulta = c ?? null;
+    // fcu-1c: la línea de vida del paciente también muestra sus consultas (solo las cerradas: el borrador es del médico)
+    consultas = (await sel<{ id: string; fecha: string; motivo: string | null; dx: string | null }>(
+      `SELECT id, ${F('coalesce(fecha_consulta, creado_en)')} AS fecha, motivo_consulta AS motivo, nullif(concat_ws(' · ', diagnostico_cie10, diagnostico_nombre), '') AS dx
+         FROM clinico.hc_consultas WHERE historia_clinica_id = :h AND deleted_at IS NULL AND coalesce(estado, 'cerrada') = 'cerrada' ORDER BY coalesce(fecha_consulta, creado_en) DESC NULLS LAST LIMIT 100`, { h },
+    )).map((c) => ({ ...c, id: Number(c.id) }));
     tratamientos = await sel('SELECT medicamento, dosis, frecuencia FROM clinico.hc_tratamientos WHERE historia_clinica_id = :h AND activo AND deleted_at IS NULL LIMIT 5', { h });
   }
-  return { paciente: p, ...listas, alergias, ultimaConsulta, tratamientos, sin_informe: await sinInforme(id) }; // fin-13g
+  return { paciente: p, ...listas, alergias, ultimaConsulta, consultas, tratamientos, sin_informe: await sinInforme(id) }; // fin-13g
 }
