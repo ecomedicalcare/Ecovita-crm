@@ -1,11 +1,11 @@
-import type { CitaMedico, ConsultaMedico, EvolucionPaciente, PacienteMedico, PaginaMedicos } from '@ecovita/shared';
+import type { CitaMedico, ConsultaMedico, PacienteMedico, PaginaMedicos } from '@ecovita/shared';
 import { TIPOS_CONSULTA_HC } from '@ecovita/shared';
 import { F } from '../pacientes/ficha';
 import { hayColumna, hayTabla, sel, uno } from '../pacientes/filtros';
 import { edadTxt, fechaOk } from '../pacientes/impresion/util';
 import { nombreDe, nulo, sqlPacientes, txt, vivo } from './comun';
 
-/** Pacientes atendidos (con su evolución), consultas y agenda de un médico (accion=pacientes / consultas / agenda). */
+/** Pacientes atendidos, consultas y agenda de un médico (accion=pacientes / consultas / agenda). */
 const n = (v: unknown) => Number(v) || 0;
 const pag = <T>(rows: T[], total: number, page: number, por: number): PaginaMedicos<T> => {
   const pages = Math.max(1, Math.ceil(total / por));
@@ -43,34 +43,6 @@ export async function pacientes(id: number, q: string, page: number): Promise<Pa
     };
   });
   return pag(rows, total, page, por);
-}
-
-/** Evolución de un paciente: sus consultas cerradas (de la más reciente a la primera) con signos y alergias. */
-export async function evolucion(pacienteId: number): Promise<EvolucionPaciente> {
-  const hc = await uno<{ id: number }>('SELECT MIN(id) AS id FROM clinico.historias_clinicas WHERE paciente_id = :pacienteId', { pacienteId });
-  if (!hc?.id || !(await hayTabla('clinico.hc_consultas'))) return { alergias: [], consultas: [] };
-  const h = { h: hc.id };
-  const alergias = (await hayTabla('clinico.hc_alergias')) ? (await sel<{ a: string }>('SELECT agente AS a FROM clinico.hc_alergias WHERE historia_clinica_id = :h', h)).map((x) => txt(x.a)).filter(Boolean) : [];
-  const est = (await hayColumna('clinico.hc_consultas', 'estado')) ? " AND c.estado = 'cerrada'" : '';
-  const sv = await hayTabla('clinico.hc_signos_vitales');
-  const col = async (c: string) => ((await hayColumna('clinico.hc_signos_vitales', c)) ? `sv.${c}` : 'NULL');
-  const med = (await hayColumna('clinico.hc_consultas', 'medico_id')) && (await hayTabla('clinico.medicos'));
-  const filas = await sel<Record<string, unknown>>(
-    `SELECT c.id, ${F('c.fecha_consulta')} AS fecha, c.tipo_consulta, ${med ? 'c.medico_id, m.nombre AS mn, m.apellido AS ma, m.sexo AS ms' : 'NULL AS medico_id'},
-            c.motivo_consulta, c.diagnostico_cie10, c.diagnostico_nombre, ${(await hayColumna('clinico.hc_consultas', 'plan_tratamiento')) ? 'c.plan_tratamiento' : 'NULL'} AS plan
-            ${sv ? `, ${await col('presion_sistolica')} AS pas, ${await col('presion_diastolica')} AS pad, ${await col('peso')} AS peso, ${await col('imc')} AS imc, ${await col('glucosa')} AS glucosa` : ''}
-       FROM clinico.hc_consultas c ${med ? 'LEFT JOIN clinico.medicos m ON m.id = c.medico_id' : ''} ${sv ? 'LEFT JOIN clinico.hc_signos_vitales sv ON sv.consulta_id = c.id' : ''}
-      WHERE c.historia_clinica_id = :h${await vivo('clinico.hc_consultas', 'c')}${est} ORDER BY c.fecha_consulta DESC, c.id DESC LIMIT 60`, h);
-  const num = (v: unknown) => (v === null || v === undefined || v === '' ? null : Number(v));
-  return {
-    alergias,
-    consultas: filas.map((c) => ({
-      id: n(c.id), fecha: nulo(c.fecha), tipo: txt(c.tipo_consulta) || 'consulta', medicoId: n(c.medico_id) || null,
-      medico: c.mn ? `${String(c.ms).toUpperCase() === 'F' ? 'Dra.' : 'Dr.'} ${txt(c.mn)} ${txt(c.ma)}`.trim() : null,
-      motivo: nulo(c.motivo_consulta), cie10: nulo(c.diagnostico_cie10), dx: nulo(c.diagnostico_nombre), plan: nulo(c.plan),
-      signos: { pas: num(c.pas), pad: num(c.pad), peso: num(c.peso), imc: num(c.imc), glucosa: num(c.glucosa) },
-    })),
-  };
 }
 
 export async function consultas(id: number, periodo: string, estado: string, page: number): Promise<PaginaMedicos<ConsultaMedico>> {

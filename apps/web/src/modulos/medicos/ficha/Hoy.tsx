@@ -6,11 +6,15 @@ import { Insignia } from '@/components/ecognia/Insignias';
 import { cn } from '@/lib/utils';
 import { GraficaBarras } from '@/kit/graficas';
 import { useConsulta } from '@/lib/consulta';
+import { useAuth } from '@/auth/AuthContext';
 import { claveDia, dia, enCrm } from '../api';
 import { Cabeza, Caja, EstadoCita, Vacia, fechaLarga, hora, hoyIso, may } from '../piezas';
 import { HORA, REJILLA_CAJAS, RENGLON, RENGLONES, RENGLON_ENLACE, SUB } from '../clases';
 
-/** «Mi día» / «Hoy» (accion=consultorio): citas para atender, borradores, controles, documentos por firmar y 12 meses. */
+/**
+ * «Mi día» / «Hoy»: el resumen del día (N4). Se atiende en el Consultorio: «Abrir consultorio», y cada cita o borrador
+ * lleva a su consulta allí. Además, controles, documentos por firmar y 12 meses.
+ */
 
 function Barras({ serie }: { serie: DiaMedico['serie'] }) {
   const P = usePaleta();
@@ -49,6 +53,7 @@ function Cita({ c, op }: { c: DiaMedico['citas'][number]; op: OpcionesMedicos })
 }
 
 export function Hoy({ m, op, activa }: { m: Medico; op: OpcionesMedicos; activa: boolean }) {
+  const { puede } = useAuth();
   const { datos: d, error } = useConsulta(claveDia(m.id), () => dia(m.id), { activa, cadaMs: 60_000 });
   const hoy = hoyIso();
   if (error && !d) return <Vacio error icono="circle-x" titulo={error} />;
@@ -56,14 +61,17 @@ export function Hoy({ m, op, activa }: { m: Medico; op: OpcionesMedicos; activa:
   return (
     <div className="flex flex-col gap-6">
       <Cabeza ico="sun" titulo={m.esMio ? 'Mi día' : 'Hoy'} sub={`${fechaLarga(hoy)} · ${nf(d.stats.citasHoy)} cita${d.stats.citasHoy === 1 ? '' : 's'} en la agenda`}
-        extra={op.perm.agenda && <BotonEnlace tamano="sm" icono="calendar-days" href={enCrm.agenda()}>Agenda</BotonEnlace>} />
+        extra={<>
+          {op.perm.agenda && <BotonEnlace tamano="sm" icono="calendar-days" href={enCrm.agenda()}>Agenda</BotonEnlace>}
+          {m.esMio && puede('puede_ver_consultorio') && <BotonEnlace tamano="sm" variante="primary" icono="briefcase-medical" href="/consultorio">Abrir consultorio</BotonEnlace>}
+        </>} />
       <div className={REJILLA_CAJAS}>
         <Caja ico="calendar-heart" titulo="Citas de hoy" n={d.citas.length}>
           {d.citas.length ? <ul className={RENGLONES}>{d.citas.map((c) => <Cita key={c.id} c={c} op={op} />)}</ul> : <Vacia ico="coffee" txt="No hay citas asignadas para hoy." />}
         </Caja>
         <Caja ico="file-pen-line" titulo="Borradores por cerrar" n={d.borradores.length}>
           {d.borradores.length ? <ul className={RENGLONES}>{d.borradores.map((b) => (
-            <li key={b.id} className="flex"><Link className={RENGLON_ENLACE} to={enCrm.consulta(b.hcId, b.id)}><b>{b.paciente}</b><small className={SUB}>{hace(b.fecha)}{b.motivo ? ` · ${b.motivo}` : ''}</small></Link></li>
+            <li key={b.id} className="flex"><Link className={RENGLON_ENLACE} to={enCrm.continuar(b.hcId, b.id)}><b>{b.paciente}</b><small className={SUB}>{hace(b.fecha)}{b.motivo ? ` · ${b.motivo}` : ''}</small></Link></li>
           ))}</ul> : <Vacia ico="circle-check" txt="Sin borradores: todo cerrado." />}
         </Caja>
         <Caja ico="calendar-clock" titulo="Controles próximos y vencidos" n={d.controles.length}>
