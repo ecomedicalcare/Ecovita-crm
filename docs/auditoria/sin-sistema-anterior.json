@@ -1,5 +1,5 @@
 {
- "total": 505,
+ "total": 504,
  "archivos": {
   "apps/web/src/estilos/referencia.css": 1,
   "apps/web/src/kit/Icono.tsx": 1,
@@ -93,7 +93,6 @@
   "apps/web/src/modulos/configuracion/configuracion.css": 1,
   "apps/web/src/modulos/configuracion/finanzas/finanzas.css": 1,
   "apps/web/src/modulos/configuracion/horarios/Semana.tsx": 1,
-  "apps/web/src/modulos/contabilidad/PaginaContabilidad.tsx": 1,
   "apps/web/src/modulos/docmed/Expediente.tsx": 1,
   "apps/web/src/modulos/docmed/Lista.tsx": 1,
   "apps/web/src/modulos/docmed/PaginaDocs.tsx": 2,

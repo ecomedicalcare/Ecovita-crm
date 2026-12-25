@@ -1,18 +1,21 @@
 import { useEffect, useState } from 'react';
 import { MOV_BANCO, MOV_CAJA, type CuentaTes, type TipoCuentaTes } from '@ecovita/shared';
-import { Alternar, Boton, Modal, toast } from '@/kit';
+import { Alternar, Apilado, Boton, Campo, CampoControl, CampoNumero, Fecha, Modal, Seleccion, toast } from '@/kit';
+import { NOTA } from './clases';
 import { useConsulta } from '@/lib/consulta';
 import * as api from './api';
 
 /** Formularios de Tesorería: cuenta (banco o caja chica), movimiento (con contrapartida opcional) y transferencia. */
+/** Dos columnas desde la tableta. */
+const DOS = 'grid grid-cols-1 gap-4 sm:grid-cols-2';
 const hoy = () => new Date(Date.now() - 4 * 3600_000).toISOString().slice(0, 10);
 function useCat() { return useConsulta('/api/tesoreria/catalogo', api.catalogo).datos; }
 const enviarCon = (fn: () => Promise<{ mensaje: string }>, set: (b: boolean) => void, ok: () => void) => async () => {
   set(true); try { toast('ok', (await fn()).mensaje); ok(); } catch (e) { toast('error', (e as Error).message); } finally { set(false); }
 };
 function Contra({ v, on, opc }: { v: number; on: (n: number) => void; opc: api.Catalogo['cuentas'] }) {
-  return <label className="ck-field"><span className="ck-lbl">Contrapartida (asiento contable)</span><select className="ck-select" value={v} onChange={(e) => on(Number(e.target.value))}>
-    <option value={0}>Sin asiento por ahora</option>{opc.map((c) => <option key={c.id} value={c.id}>{c.codigo} · {c.nombre}</option>)}</select></label>;
+  return <Seleccion etiqueta="Contrapartida (asiento contable)" valor={String(v || '')} onCambiar={(x) => on(Number(x) || 0)}
+    opciones={[{ valor: '', etiqueta: 'Sin asiento por ahora' }, ...opc.map((c) => ({ valor: String(c.id), etiqueta: `${c.codigo} · ${c.nombre}` }))]} />;
 }
 
 export function ModalCuenta({ inicial, onCerrar }: { inicial: Partial<CuentaTes> & { tipo: TipoCuentaTes }; onCerrar: (ok: boolean) => void }) {
@@ -23,19 +26,19 @@ export function ModalCuenta({ inicial, onCerrar }: { inicial: Partial<CuentaTes>
   return (
     <Modal abierto onCerrar={() => onCerrar(false)} titulo={f.id ? 'Editar cuenta' : banco ? 'Nueva cuenta de banco' : 'Nueva caja chica'} icono={banco ? 'landmark' : 'coins'}
       onSubmit={(e) => { e.preventDefault(); void ir(); }} pie={<><Boton variante="ghost" onClick={() => onCerrar(false)}>Cancelar</Boton><Boton variante="primary" icono="save" ocupado={oc} onClick={() => void ir()}>Guardar</Boton></>}>
-      <div className="ck-apilado">
-        {!f.id && <div className="ck-field"><span className="ck-lbl">Es</span><Alternar etiqueta="Tipo de cuenta" valor={f.tipo} onCambiar={(v) => p('tipo', v as TipoCuentaTes)}
-          opciones={[{ valor: 'banco', etiqueta: 'Cuenta de banco', icono: 'landmark' }, { valor: 'caja', etiqueta: 'Caja chica', icono: 'coins' }]} /></div>}
-        <div className="ck-grid">
-          <label className="ck-field"><span className="ck-lbl">{banco ? 'Banco' : 'Nombre del fondo'}</span><input className="ck-input" maxLength={120} autoFocus value={f.nombre} onChange={(e) => p('nombre', e.target.value)} placeholder={banco ? 'Banco Popular' : 'Caja chica recepción'} /></label>
-          {banco ? <label className="ck-field"><span className="ck-lbl">Número de cuenta</span><input className="ck-input" maxLength={40} value={f.numero} onChange={(e) => p('numero', e.target.value)} /></label>
-            : <label className="ck-field"><span className="ck-lbl">Monto del fondo</span><input className="ck-input" type="number" min={0} step="0.01" value={f.fondo} onChange={(e) => p('fondo', Number(e.target.value))} /></label>}
-          {banco && <><label className="ck-field"><span className="ck-lbl">Tipo</span><select className="ck-select" value={f.tipo_cuenta} onChange={(e) => p('tipo_cuenta', e.target.value)}><option value="corriente">Corriente</option><option value="ahorros">Ahorros</option></select></label>
-            <label className="ck-field"><span className="ck-lbl">Moneda</span><select className="ck-select" value={f.moneda} onChange={(e) => p('moneda', e.target.value)}><option>RD$</option><option>USD</option><option>EUR</option></select></label></>}
+      <Apilado>
+        {!f.id && <CampoControl etiqueta="Es"><Alternar etiqueta="Tipo de cuenta" valor={f.tipo} onCambiar={(v) => p('tipo', v as TipoCuentaTes)}
+          opciones={[{ valor: 'banco', etiqueta: 'Cuenta de banco', icono: 'landmark' }, { valor: 'caja', etiqueta: 'Caja chica', icono: 'coins' }]} /></CampoControl>}
+        <div className={DOS}>
+          <Campo etiqueta={banco ? 'Banco' : 'Nombre del fondo'} obligatorio maxLength={120} autoFocus value={f.nombre} onChange={(e) => p('nombre', e.target.value)} placeholder={banco ? 'Banco Popular' : 'Caja chica recepción'} />
+          {banco ? <Campo etiqueta="Número de cuenta" obligatorio maxLength={40} inputMode="numeric" value={f.numero} onChange={(e) => p('numero', e.target.value)} />
+            : <CampoNumero etiqueta="Monto del fondo" unidad="RD$" decimales min={0} valor={f.fondo} onCambiar={(v) => p('fondo', Number(v))} />}
+          {banco && <><Seleccion etiqueta="Tipo" valor={f.tipo_cuenta} onCambiar={(v) => p('tipo_cuenta', v)} opciones={[{ valor: 'corriente', etiqueta: 'Corriente' }, { valor: 'ahorros', etiqueta: 'Ahorros' }]} />
+            <Seleccion etiqueta="Moneda" valor={f.moneda} onCambiar={(v) => p('moneda', v)} opciones={['RD$', 'USD', 'EUR'].map((m) => ({ valor: m, etiqueta: m }))} /></>}
         </div>
-        <label className="ck-field"><span className="ck-lbl">Cuenta contable</span><select className="ck-select" value={f.cuenta_contable_id} onChange={(e) => p('cuenta_contable_id', Number(e.target.value))}>
-          <option value={0}>Sin cuenta (no se podrán hacer asientos)</option>{cat?.cuentas.map((c) => <option key={c.id} value={c.id}>{c.codigo} · {c.nombre}</option>)}</select></label>
-      </div>
+        <Seleccion etiqueta="Cuenta contable" valor={String(f.cuenta_contable_id || '')} onCambiar={(v) => p('cuenta_contable_id', Number(v) || 0)}
+          opciones={[{ valor: '', etiqueta: 'Sin cuenta (no se podrán hacer asientos)' }, ...(cat?.cuentas ?? []).map((c) => ({ valor: String(c.id), etiqueta: `${c.codigo} · ${c.nombre}` }))]} />
+      </Apilado>
     </Modal>
   );
 }
@@ -48,18 +51,18 @@ export function ModalMov({ c, onCerrar }: { c: CuentaTes; onCerrar: (ok: boolean
   return (
     <Modal abierto onCerrar={() => onCerrar(false)} titulo="Registrar movimiento" subtitulo={`${c.nombre} · saldo ${api.dinero(c.saldo)}`} icono="arrow-left-right"
       onSubmit={(e) => { e.preventDefault(); void ir(); }} pie={<><Boton variante="ghost" onClick={() => onCerrar(false)}>Cancelar</Boton><Boton variante="primary" icono="check" ocupado={oc} disabled={!(Number(f.monto) > 0)} onClick={() => void ir()}>Registrar</Boton></>}>
-      <div className="ck-apilado">
-        <div className="ck-field"><span className="ck-lbl">Movimiento</span><Alternar etiqueta="Tipo de movimiento" valor={f.mov} onCambiar={(v) => p('mov', v)} opciones={tipos.map(([v, e]) => ({ valor: v, etiqueta: e }))} className="ts-tipos" /></div>
-        <div className="ck-grid">
-          <label className="ck-field"><span className="ck-lbl">Monto {sale ? '(sale)' : '(entra)'}</span><input className="ck-input" type="number" min="0.01" step="0.01" autoFocus value={f.monto} onChange={(e) => p('monto', e.target.value)} /></label>
-          <label className="ck-field"><span className="ck-lbl">Fecha</span><input className="ck-input" type="date" max={hoy()} value={f.fecha} onChange={(e) => p('fecha', e.target.value)} /></label>
-          {c.tipo === 'banco' ? <label className="ck-field"><span className="ck-lbl">Referencia</span><input className="ck-input" maxLength={120} value={f.referencia} onChange={(e) => p('referencia', e.target.value)} placeholder="No. de transacción o cheque" /></label>
-            : <label className="ck-field"><span className="ck-lbl">Concepto</span><select className="ck-select" value={f.concepto_id} onChange={(e) => p('concepto_id', Number(e.target.value))}><option value={0}>—</option>
-              {cat?.conceptos.filter((x) => x.tipo === 'ambos' || x.tipo === (sale ? 'gasto' : 'ingreso')).map((x) => <option key={x.id} value={x.id}>{x.nombre}</option>)}</select></label>}
-          <label className="ck-field"><span className="ck-lbl">Descripción</span><input className="ck-input" maxLength={250} value={f.descripcion} onChange={(e) => p('descripcion', e.target.value)} /></label>
+      <Apilado>
+        <CampoControl etiqueta="Movimiento"><Alternar etiqueta="Tipo de movimiento" valor={f.mov} onCambiar={(v) => p('mov', v)} opciones={tipos.map(([v, e]) => ({ valor: v, etiqueta: e }))} className="flex-wrap" /></CampoControl>
+        <div className={DOS}>
+          <CampoNumero etiqueta={`Monto ${sale ? '(sale)' : '(entra)'}`} unidad="RD$" decimales min={0.01} obligatorio autoFocus valor={f.monto} onCambiar={(v) => p('monto', v)} />
+          <Fecha etiqueta="Fecha" max={hoy()} valor={f.fecha} onCambiar={(v) => p('fecha', v)} />
+          {c.tipo === 'banco' ? <Campo etiqueta="Referencia" maxLength={120} value={f.referencia} onChange={(e) => p('referencia', e.target.value)} placeholder="No. de transacción o cheque" />
+            : <Seleccion etiqueta="Concepto" valor={String(f.concepto_id || '')} onCambiar={(v) => p('concepto_id', Number(v) || 0)}
+              opciones={[{ valor: '', etiqueta: '—' }, ...(cat?.conceptos ?? []).filter((x) => x.tipo === 'ambos' || x.tipo === (sale ? 'gasto' : 'ingreso')).map((x) => ({ valor: String(x.id), etiqueta: x.nombre }))]} />}
+          <Campo etiqueta="Descripción" maxLength={250} value={f.descripcion} onChange={(e) => p('descripcion', e.target.value)} />
         </div>
         {cat && <Contra v={f.contrapartida_id} on={(n) => p('contrapartida_id', n)} opc={cat.cuentas} />}
-      </div>
+      </Apilado>
     </Modal>
   );
 }
@@ -70,18 +73,18 @@ export function ModalTransferir({ cuentas, desde, onCerrar }: { cuentas: CuentaT
   useEffect(() => { if (!d || d === o) setD(act.find((x) => k(x) !== o) ? k(act.find((x) => k(x) !== o)!) : ''); }, [o]); // eslint-disable-line react-hooks/exhaustive-deps
   const [ot, oi] = o.split(':'), [dt, di] = d.split(':'), co = act.find((x) => k(x) === o);
   const ir = enviarCon(() => api.transferir({ origen_tipo: ot, origen_id: Number(oi), destino_tipo: dt, destino_id: Number(di), monto: Number(monto), fecha, descripcion: nota }), setOc, () => onCerrar(true));
-  const sel = (v: string, on: (s: string) => void, l: string, quitar = '') => <label className="ck-field"><span className="ck-lbl">{l}</span><select className="ck-select" value={v} onChange={(e) => on(e.target.value)}>
-    {act.filter((x) => k(x) !== quitar).map((x) => <option key={k(x)} value={k(x)}>{x.nombre} · {api.dinero(x.saldo)}</option>)}</select></label>;
+  const sel = (v: string, on: (s: string) => void, l: string, quitar = '') => <Seleccion etiqueta={l} valor={v} onCambiar={on}
+    opciones={act.filter((x) => k(x) !== quitar).map((x) => ({ valor: k(x), etiqueta: `${x.nombre} · ${api.dinero(x.saldo)}` }))} />;
   return (
     <Modal abierto onCerrar={() => onCerrar(false)} titulo="Transferir entre cuentas" icono="arrow-left-right" onSubmit={(e) => { e.preventDefault(); void ir(); }}
       pie={<><Boton variante="ghost" onClick={() => onCerrar(false)}>Cancelar</Boton><Boton variante="primary" icono="check" ocupado={oc} disabled={!(Number(monto) > 0) || !d} onClick={() => void ir()}>Transferir</Boton></>}>
-      <div className="ck-apilado"><div className="ck-grid">{sel(o, setO, 'Sale de')}{sel(d, setD, 'Entra a', o)}
-        <label className="ck-field"><span className="ck-lbl">Monto</span><input className="ck-input" type="number" min="0.01" step="0.01" value={monto} onChange={(e) => setMonto(e.target.value)} /></label>
-        <label className="ck-field"><span className="ck-lbl">Fecha</span><input className="ck-input" type="date" max={hoy()} value={fecha} onChange={(e) => setFecha(e.target.value)} /></label></div>
-        <label className="ck-field"><span className="ck-lbl">Nota</span><input className="ck-input" maxLength={200} value={nota} onChange={(e) => setNota(e.target.value)} placeholder="Ej.: reposición de la caja chica" /></label>
-        {co?.tipo === 'caja' && Number(monto) > co.saldo && <p className="ck-hint vt-mal">La caja tiene {api.dinero(co.saldo)}: no alcanza.</p>}
-        <p className="ck-hint">Si las dos cuentas tienen cuenta contable, se crea el asiento (Debe la que recibe · Haber la que entrega).</p>
-      </div>
+      <Apilado><div className={DOS}>{sel(o, setO, 'Sale de')}{sel(d, setD, 'Entra a', o)}
+        <CampoNumero etiqueta="Monto" unidad="RD$" decimales min={0.01} obligatorio valor={monto} onCambiar={setMonto}
+          error={co?.tipo === 'caja' && Number(monto) > co.saldo ? `La caja tiene ${api.dinero(co.saldo)}: no alcanza.` : null} />
+        <Fecha etiqueta="Fecha" max={hoy()} valor={fecha} onCambiar={setFecha} /></div>
+        <Campo etiqueta="Nota" maxLength={200} value={nota} onChange={(e) => setNota(e.target.value)} placeholder="Ej.: reposición de la caja chica" />
+        <p className={NOTA}>Si las dos cuentas tienen cuenta contable, se crea el asiento (Debe la que recibe · Haber la que entrega).</p>
+      </Apilado>
     </Modal>
   );
 }

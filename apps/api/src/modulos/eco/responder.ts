@@ -1,0 +1,102 @@
+import { preguntarEcoSchema, opinarEcoSchema, tieneAlgunPermiso, type InicioEco, type PermisoPedido, type RespuestaEco, type TemaEco } from '@ecovita/shared';
+import { HttpError } from '@/lib/http';
+import { hoyRd, type Quien } from '../agenda/comun';
+import type { Periodo } from './fechas';
+import { SUGERIDOS, TEMAS, moduloDePagina, temaPorId } from './guia';
+import { decidir, indexar, leer, puntuar, type Indice, type Lectura, type Tema } from './motor';
+import { anotar, anotarElegido, anotarOpinion, claveDe, frasesEnsenadas } from './registro';
+import { normalizar } from './texto';
+
+/** eco-1 · De la pregunta a la respuesta: entender → revisar el permiso → contestar (o preguntar cuál, o decir que no sabe). */
+export const puedeTema = (q: Quien, t: Tema) =>
+  !t.permiso || tieneAlgunPermiso(q.claims.permisos, q.claims.rol, (Array.isArray(t.permiso) ? t.permiso : [t.permiso]) as PermisoPedido[]) || !!t.roles?.includes(q.claims.rol ?? '');
+const boton = (t: Tema): TemaEco => ({ id: t.id, titulo: t.titulo });
+export const visibles = (q: Quien, ids: readonly string[] = []) => ids.flatMap((id) => { const t = temaPorId.get(id); return t && puedeTema(q, t) ? [boton(t)] : []; });
+
+let indice: { clave: string; ix: Indice } | null = null;
+async function indiceActual(): Promise<Indice> {
+  const extra = await frasesEnsenadas(), clave = JSON.stringify(extra);
+  if (indice?.clave !== clave) indice = { clave, ix: indexar(TEMAS, extra) };
+  return indice.ix;
+}
+
+const SALUDO = /^(hola|buenas|buenos dias|buenas tardes|buenas noches|hey|saludos|que tal)( eco)?$/;
+const GRACIAS = /^(muchas |mil )?(gracias|ok|okey|listo|perfecto|entendido|excelente)( eco| gracias)?$/;
+
+const CORTESIAS = new Set(['general.saludo', 'general.gracias']);
+
+type Cuerpo = Omit<RespuestaEco, 'turno' | 'voz'>;
+/** Lo que se lee en voz alta: el título y el texto, o solo un aviso si la respuesta nombra a un paciente. */
+const hablado = (c: Cuerpo, tema: string | null) => (c.resultado === 'respuesta' && tema && temaPorId.get(tema)?.reservado ? 'La respuesta está en la pantalla.' : `${c.titulo}. ${c.texto.replaceAll('**', '')}${c.pasos.length ? ' Los pasos están en la pantalla.' : ''}`);
+const vacia: Omit<Cuerpo, 'resultado' | 'titulo' | 'texto'> = { pasos: [], acciones: [], opciones: [], relacionadas: [] };
+
+async function contestar(q: Quien, t: Tema, l: Pick<Lectura, 'periodo' | 'dudosa' | 'mias'> = { periodo: null, dudosa: false, mias: false }): Promise<Cuerpo> {
+  if (!puedeTema(q, t)) {
+    return { ...vacia, resultado: 'sin_permiso', titulo: t.titulo, texto: 'Tu usuario no tiene permiso para esto. Si lo necesitas, pídelo a quien administra los usuarios.' };
+  }
+  const periodo: Periodo | null = l.periodo;
+  // Un botón a un módulo que la persona no ve sería un «no tienes permiso»
+  let texto = t.texto, acciones = (t.acciones ?? []).filter((a) => { const m = a.tipo === 'modulo' && temaPorId.get(`modulo.${a.clave}`); return !m || puedeTema(q, m); });
+  // Nunca la cifra de hoy si preguntaron por otro día
+  if (t.dato && l.dudosa) return { ...vacia, resultado: 'respuesta', titulo: t.titulo, texto: 'No entendí de qué fecha hablas. Dímela así: «mañana», «el viernes», «28 de diciembre», «este mes» o «del 1 al 5 de enero».' };
+  if (t.dato) {
+    try {
+      texto = (await t.dato(q, periodo, l.mias)).replace(/([ap]\. m\.(?:\*\*)?)\./g, '$1');
+      // Si preguntó por un día, el botón abre la Agenda en ese día
+      if (periodo && t.modulo === 'agenda') acciones = acciones.map((a) => (a.tipo === 'ir' && a.ruta === '/agenda' ? { ...a, ruta: `/agenda?dia=${periodo.desde}` } : a));
+    } catch (e) {
+      console.error(`[eco] ${t.id}`, (e as Error).message);
+      texto = 'No pude leer ese dato ahora mismo. Inténtalo de nuevo en un momento.';
+    }
+  }
+  return { resultado: 'respuesta', titulo: t.titulo, texto, pasos: [...(t.pasos ?? [])], acciones, opciones: [], relacionadas: visibles(q, t.relacionadas) };
+}
+
+async function entender(q: Quien, texto: string, modulo: string | null): Promise<{ cuerpo: Cuerpo; tema: string | null }> {
+  const norm = normalizar(texto);
+  const cortesia = SALUDO.test(norm) ? 'general.saludo' : GRACIAS.test(norm) ? 'general.gracias' : null;
+  if (cortesia) return { cuerpo: await contestar(q, temaPorId.get(cortesia)!), tema: cortesia };
+  const ix = await indiceActual(), clave = claveDe(texto);
+  // Lo que se le enseñó tal cual manda sobre cualquier parecido
+  const fija = (await frasesEnsenadas()).find(([, f]) => claveDe(f) === clave), tf = fija && temaPorId.get(fija[0]);
+  if (tf) return { cuerpo: await contestar(q, tf, leer(texto, ix, hoyRd())), tema: tf.id };
+  const l = leer(texto, ix, hoyRd()), puntos = puntuar(l, ix, modulo);
+  // Lo que no puede ver no compite con lo que sí: solo se dice «sin permiso» si era claramente eso
+  const d = decidir(puntos);
+  if (d.tipo === 'respuesta') return { cuerpo: await contestar(q, d.tema, l), tema: d.tema.id };
+  const opciones = d.tipo === 'opciones' ? d.temas.filter((t) => puedeTema(q, t)) : [];
+  if (opciones.length) {
+    return { tema: null, cuerpo: { ...vacia, resultado: 'opciones', titulo: '¿Cuál de estas?', texto: opciones.length === 1 ? 'No estoy seguro de haberte entendido. ¿Es esto?' : 'Tu pregunta puede ser una de estas:', opciones: opciones.map(boton) } };
+  }
+  return { tema: null, cuerpo: { ...vacia, resultado: 'no_entendida', titulo: 'Eso todavía no me lo sé',
+    texto: 'Ya anoté tu pregunta para que me la enseñen. Prueba a decirla con otras palabras, o elige una de estas:', opciones: visibles(q, SUGERIDOS[modulo ?? ''] ?? SUGERIDOS.general).slice(0, 4) } };
+}
+
+export async function preguntar(q: Quien, cuerpo: unknown): Promise<RespuestaEco> {
+  const i = preguntarEcoSchema.parse(cuerpo), modulo = moduloDePagina(i.pagina);
+  if ('tema' in i) {
+    const t = temaPorId.get(i.tema);
+    if (t) {
+      if (i.turno) await anotarElegido(q, i.turno, t.id);
+      const c = await contestar(q, t);
+      return { ...c, voz: hablado(c, t.id), turno: await anotar(q, { resultado: c.resultado, tema: t.id, modulo, texto: null }) };
+    }
+    // Un botón de una versión anterior de la guía
+    return { ...vacia, turno: null, voz: 'Ese tema cambió.', resultado: 'no_entendida', titulo: 'Ese tema cambió', texto: 'Escríbeme la pregunta y te lo busco.' };
+  }
+  const { cuerpo: c, tema } = await entender(q, i.texto, modulo);
+  if (tema && CORTESIAS.has(tema)) return { ...c, voz: hablado(c, tema), turno: null };
+  return { ...c, voz: hablado(c, tema), turno: await anotar(q, { resultado: c.resultado, tema, modulo, texto: i.texto }) };
+}
+
+export async function opinar(q: Quien, cuerpo: unknown) {
+  const i = opinarEcoSchema.parse(cuerpo);
+  if (!(await anotarOpinion(q, i.turno, i.sirvio, i.pregunta))) throw new HttpError(404, 'Esa respuesta ya no está.', 'turno');
+  return { ok: true };
+}
+
+export function inicio(q: Quien, pagina: string): InicioEco {
+  const modulo = moduloDePagina(pagina);
+  const propias = visibles(q, SUGERIDOS[modulo ?? '']), lista = propias.length ? propias : visibles(q, SUGERIDOS.general);
+  return { modulo, sugerencias: lista.slice(0, 5) };
+}

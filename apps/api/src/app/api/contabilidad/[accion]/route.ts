@@ -35,7 +35,8 @@ export const GET = conAuth<P>('puede_ver_contabilidad', async (req, ctx, { accio
   if (accion === 'mayor_csv') return mayorCsv(q, sp, peticionDe(req));
   if (accion === 'reporte_csv') return reporteCsv(q, sp, peticionDe(req));
   const r: Record<string, () => Promise<unknown>> = { resumen: () => resumenCtb(q), alertas: () => alertasCtb(q), pulso: () => pulsoContab(q), cuentas: () => planCuentas(q), asientos: () => listarAsientos(q, sp),
-    asiento: async () => leerAsiento(q, await idInterno(q, 'asiento', sp.get('id'), peticionDe(req))), // fin-14c mayor: () => mayorCuenta(q, sp), catalogo: () => listarCatalogo(q, sp.get('cat')),
+    asiento: async () => leerAsiento(q, await idInterno(q, 'asiento', sp.get('id'), peticionDe(req))), // fin-14c: el id público (UUID) del asiento
+    mayor: () => mayorCuenta(q, sp), catalogo: () => listarCatalogo(q, sp.get('cat')),
     periodos: () => listarPeriodos(q), periodo_revision: () => revisarCierre(q, Number(sp.get('id')) || 0), periodo_propuesta: () => propuestaGenerar(q, Number(sp.get('id')) || 0, sp.get('tipo') ?? 'mensual'),
     cierre_anual: () => propuestaCierre(q, Number(sp.get('id')) || 0), periodo_historial: () => leerHistorial(q, sp.get('tipo') ?? '', Number(sp.get('id')) || 0),
     rep_balanza: () => balanza(q, sp), rep_resultados: () => resultados(q, sp), rep_balance: () => balance(q, sp), rep_flujo: () => flujo(q, sp), rep_itbis: () => itbis(q, sp), rep_centros: () => centros(q, sp) };

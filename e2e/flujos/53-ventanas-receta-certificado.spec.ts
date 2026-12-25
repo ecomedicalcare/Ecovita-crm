@@ -3,7 +3,7 @@
  * marcar lo que falta, no perder lo escrito al cerrar ni al cambiar de tipo, y emitir. Datos FICTICIOS.
  */
 import { expect, test, type Page } from '@playwright/test';
-import { entrar, sesion } from './api';
+import { entrar, hoy, sesion } from './api';
 
 const letras = () => [...crypto.getRandomValues(new Uint8Array(6))].map((n) => 'abcdefghijklmnopqrstuvwxyz'[n % 26]).join('');
 async function paciente(request: Parameters<typeof sesion>[0]) {
@@ -85,7 +85,7 @@ test('certificado: cambiar de tipo no borra lo escrito, los signos se revisan y 
   await v.getByLabel(/TA sistólica/).fill('500');
   await v.getByRole('button', { name: 'Emitir certificado' }).click();
   await expect(v.getByText('Elige el paciente.')).toBeVisible();
-  await expect(v.getByText('Debe estar entre 50 y 300.')).toBeVisible();
+  await expect(v.getByText('Debe estar entre 40 y 300.')).toBeVisible();
   await v.getByLabel(/TA sistólica/).fill('120');
   await v.getByRole('combobox', { name: /Paciente/ }).pressSequentially(apellido, { delay: 20 });
   await v.getByRole('option', { name: new RegExp(apellido) }).click();
@@ -107,4 +107,42 @@ test('certificado: cambiar de tipo no borra lo escrito, los signos se revisan y 
   await v.getByRole('button', { name: 'Emitir certificado' }).click();
   await expect(page).toHaveURL(/\/certificados\/\d+/, { timeout: 25_000 });
   await expect(page.getByText(apellido).first()).toBeVisible();
+});
+
+test('certificado laboral: las fechas y el diagnóstico del reposo pasan solos al texto', async ({ page, request }) => {
+  const apellido = await paciente(request), v = ventana(page), q = pregunta(page);
+  await entrar(page);
+  await page.goto('/certificados');
+  await page.getByRole('button', { name: /Nuevo certificado/i }).first().click();
+  const cuerpo = v.getByLabel('Cuerpo del certificado');
+  await v.getByRole('radio', { name: 'Laboral' }).click();
+  await v.getByText(/incapacidad \/ reposo/).click();
+  await expect(cuerpo).toHaveValue(/desde el día \[FECHA_INICIO\]/);
+  await v.getByLabel('Diagnóstico', { exact: true }).pressSequentially('Lumbalgia ficticia', { delay: 10 });
+  await v.getByLabel('Fecha de inicio').click();
+  await page.getByRole('button', { name: 'Hoy', exact: true }).click();
+  await v.getByLabel('Días de reposo').fill('1');
+  const [a, m, d] = hoy().split('-'), dia = `${d}/${m}/${a}`;
+  await expect(cuerpo).toHaveValue(new RegExp(`desde el día ${dia} hasta el día ${dia}, por diagnóstico de Lumbalgia ficticia\\.`));
+
+  const medico = v.getByRole('combobox', { name: /Médico emisor/ });
+  if (!(await medico.inputValue())) {
+    await medico.pressSequentially('Prueba', { delay: 20 });
+    await v.getByRole('option').first().click();
+  }
+  // Elegir al paciente no pregunta por reemplazar un texto que nadie escribió
+  await v.getByRole('combobox', { name: /Paciente/ }).pressSequentially(apellido, { delay: 20 });
+  await v.getByRole('option', { name: new RegExp(apellido) }).click();
+  await expect(cuerpo).toHaveValue(/Lumbalgia ficticia/);
+
+  // Corregido a mano y distinto del campo: avisa antes de firmar
+  await cuerpo.fill((await cuerpo.inputValue()).replace('Lumbalgia ficticia', 'Dolor'));
+  await v.getByRole('button', { name: 'Emitir certificado' }).click();
+  await expect(q.getByText(/El texto no dice «Lumbalgia ficticia»/)).toBeVisible();
+  await q.getByRole('button', { name: 'Corregir' }).click();
+  await v.getByRole('button', { name: 'Restaurar' }).click();
+  await q.getByRole('button', { name: 'Reemplazar' }).click();
+  await expect(cuerpo).toHaveValue(/Lumbalgia ficticia/);
+  await v.getByRole('button', { name: 'Emitir certificado' }).click();
+  await expect(page).toHaveURL(/\/certificados\/\d+/, { timeout: 25_000 });
 });

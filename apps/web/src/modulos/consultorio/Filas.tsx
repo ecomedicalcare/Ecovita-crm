@@ -46,6 +46,6 @@ export function Filas({ d, p, filas, ocupada, atender }: P) {
 /** Seguimiento: llamar al paciente; sin teléfono, agendarle su control. */
 function Seguir({ f, agendar }: { f: FilaConsultorio; agendar: boolean }) {
   if (f.telefono) return <BotonEnlace tamano="sm" icono="phone" href={`tel:${f.telefono.replace(/[^\d+]/g, '')}`} aria-label={`Llamar a ${f.nombre}, ${f.telefono}`}>Llamar</BotonEnlace>;
-  if (agendar && f.paciente_id) return <BotonEnlace tamano="sm" icono="calendar-plus" href={enCrm.agendar(f.paciente_id, f.fecha)}>Agendar</BotonEnlace>;
+  if (agendar && f.paciente_id) return <BotonEnlace tamano="sm" icono="calendar-plus" href={enCrm.agendar(f.paciente_id, f.fecha, f.medico_id)}>Agendar</BotonEnlace>;
   return <span className="text-xs text-muted-foreground">Sin teléfono</span>;
 }

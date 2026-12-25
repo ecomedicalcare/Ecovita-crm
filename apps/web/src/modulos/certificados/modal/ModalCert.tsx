@@ -9,7 +9,8 @@ import { aBase64 } from '../../docmed/pdf/bytes';
 import { bytesCert } from '../pdf/archivo';
 import type { PedidoCert } from '../eventos';
 import { Editor, TipoIdioma } from './Editor';
-import { cuerpoPeticion, desdeDetalle, erroresCert, type ErroresCert, esGenerico, nuevo, plantillaDe, type FormCert } from './estado';
+import { cuerpoPeticion, desdeDetalle, erroresCert, type ErroresCert, esGenerico, nuevo, conPlantilla, type FormCert } from './estado';
+import { cambiar, diferencias } from './reposo';
 import { PorTipo, Signos, Vigencia } from './Extras';
 import { Medico, Paciente, cargarPaciente } from './Personas';
 import { Destino } from './Destino';
@@ -39,7 +40,7 @@ export function ModalCert({ pedido, op, onCerrar, alDeConsulta, alEmitir }: Prop
   const caja = useRef<HTMLDivElement>(null);
   const consulta = pedido?.modo === 'nuevo' ? pedido.consulta : undefined;
   const modo = pedido?.modo, edicion = modo === 'editar', bd = op.plantillas;
-  const poner = (c: Partial<FormCert>) => { setSucio(true); setF((x) => (x ? { ...x, ...c } : x)); };
+  const poner = (c: Partial<FormCert>) => { setSucio(true); setF((x) => (x ? cambiar(x, c) : x)); };
   const todos = f ? erroresCert(f, edicion, bd) : {};
   // «No apto» con el texto de apto se avisa enseguida; lo demás, al intentar guardar
   const errores: ErroresCert = intento ? todos : { cuerpo: f?.tipo === 'viaje' ? todos.cuerpo : undefined };
@@ -53,7 +54,7 @@ export function ModalCert({ pedido, op, onCerrar, alDeConsulta, alEmitir }: Prop
         let base = nuevo(op);
         if (consulta) base = { ...base, med: consulta.medico, pac: consulta.paciente };
         if (pedido.pid) { const p = await cargarPaciente(pedido.pid).catch((e: Error) => { toast('warn', `No se pudo cargar el paciente: ${e.message}`); return null; }); if (p) base = { ...base, pac: p }; }
-        if (vivo) setF({ ...base, cuerpo: plantillaDe(base, bd) });
+        if (vivo) setF(conPlantilla(base, bd));
         return;
       }
       const d = await detalle(claveDetalle(pedido.id));
@@ -61,7 +62,7 @@ export function ModalCert({ pedido, op, onCerrar, alDeConsulta, alEmitir }: Prop
       if (pedido.modo === 'editar' && !['activo', 'borrador'].includes(d.estado)) throw new Error('Un certificado anulado ya no se edita.');
       if (pedido.modo === 'renovar' && d.estado === 'anulado') throw new Error('No se puede renovar un certificado anulado.');
       const base = desdeDetalle(op, d, pedido.modo === 'renovar');
-      if (vivo) { setNum(d.numero); setF(base.cuerpo ? base : { ...base, cuerpo: plantillaDe(base, bd) }); }
+      if (vivo) { setNum(d.numero); setF(base.cuerpo ? base : conPlantilla(base, bd)); }
     })().catch((e: Error) => { toast('error', e.message || 'No se pudo obtener el certificado.'); onCerrar(); });
     return () => { vivo = false; };
   }, [pedido]); // eslint-disable-line react-hooks/exhaustive-deps
@@ -72,7 +73,7 @@ export function ModalCert({ pedido, op, onCerrar, alDeConsulta, alEmitir }: Prop
     setF((x) => {
       if (!x) return x;
       const n = { ...x, ...c };
-      return forzar || esGenerico(x, bd) ? { ...n, cuerpo: plantillaDe(n, bd) } : n;
+      return forzar || esGenerico(x, bd) ? conPlantilla(n, bd) : n;
     });
   };
   /** Lo que el médico escribió en el cuerpo no se reemplaza por la plantilla sin preguntar (SIS-3). */
@@ -100,6 +101,8 @@ export function ModalCert({ pedido, op, onCerrar, alDeConsulta, alEmitir }: Prop
       setTimeout(() => caja.current?.querySelector<HTMLElement>('[aria-invalid="true"]')?.focus(), 60);
       return toast('warn', malos.length > 1 ? `Revisa ${malos.length} datos marcados en rojo.` : malos[0]!);
     }
+    const dif = diferencias(f);
+    if (dif.length && !(await confirmar({ title: 'El texto no coincide con los campos', text: `${dif.join(' ')} Corrígelo antes de firmar, o guárdalo si así lo quieres.`, confirmButtonText: 'Guardar así', cancelButtonText: 'Corregir' })).isConfirmed) return;
     const body: Record<string, unknown> = { ...cuerpoPeticion(f, textoFinal(f.cuerpo, f.tablaPac)) };
     if (pedido.modo === 'editar') body.cert_id = pedido.id;
     else {

@@ -67,8 +67,8 @@ documentos salen de esa atención. Los demás módulos son vistas y listas de lo
   antecedentes marcados, alergias (o «niega»), medicación activa, vacunas y lo gineco-obstétrico (`evaluaciones/hc/desde-historia.ts`).
   Lo que la historia no marcó no se da por negado: el médico lo sigue preguntando. Un aviso dice cuántos datos llegaron.
   El certificado de aptitud física y el de buena salud toman la aptitud de la evaluación vinculada: «No apto» sale «No apto»
-  (con su justificación) aunque el formulario mande apto. Falta decidir qué hace el certificado con «Pendiente» y con
-  «Apto con restricciones»; el tipo «Evaluación ocupacional» dentro del Consultorio queda para fcu-3b.
+  (con su justificación) aunque el formulario mande apto. Con «Pendiente» o «Apto con restricciones» el certificado sale
+  apto, sin mencionarlo (Carlos, 25-dic-2026). El tipo «Evaluación ocupacional» dentro del Consultorio queda para fcu-3b.
 - La línea de tiempo del expediente de Historia (consulta a consulta, con cambios de signos) sigue siendo su propia vista;
   la de Evaluación y la «Evolución» de Médicos se resuelven con fcu-2 y fcu-3, cuando esas pantallas cambien.
 

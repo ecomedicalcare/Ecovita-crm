@@ -1,6 +1,9 @@
 import { useState } from 'react';
 import type { MonedaExt } from '@ecovita/shared';
-import { Alternar, Boton, BotonIcono, Icono, confirmar, toast } from '@/kit';
+import { Alternar, Boton, BotonIcono, Campo, CampoControl, Cargando, Celda, CeldaAcciones, CeldaPrincipal, Fecha, Fila, Icono, Lista, Seleccion, Tabla, Tarjeta, confirmar, toast } from '@/kit';
+import { CajaIcono, Insignia } from '@/components/ecognia/Insignias';
+import { Vacio } from '@/components/ecognia/Vacio';
+import { NOTA, SUB, TITULO } from './clases';
 import { useAuth } from '@/auth/AuthContext';
 import { useConsulta } from '@/lib/consulta';
 import * as api from './api';
@@ -13,6 +16,7 @@ import * as api from './api';
 const hoy = () => new Date(Date.now() - 4 * 3600_000).toISOString().slice(0, 10);
 const fd = (f: string) => new Date(`${f}T12:00`).toLocaleDateString('es-DO', { day: '2-digit', month: 'short', year: 'numeric' });
 const t4 = (n: number) => n.toLocaleString('es-DO', { minimumFractionDigits: 2, maximumFractionDigits: 4 });
+const COLS = '10rem 7rem 9rem 9rem minmax(10rem, 1fr) 5rem';
 const FUENTE: Record<string, string> = { manual: 'Manual', bcrd: 'Banco Central', banco: 'Banco de la clínica' };
 
 export function Tasas() {
@@ -28,44 +32,43 @@ export function Tasas() {
     if (!(await confirmar({ title: `¿Quitar la tasa ${t}?`, text: 'Los documentos ya guardados conservan su tasa.', icon: 'warning', confirmButtonText: 'Quitar' })).isConfirmed) return;
     try { toast('ok', (await api.borrarTasa(id)).mensaje); await recargar(); } catch (e) { toast('error', (e as Error).message); }
   };
-  if (error && !d) return <div className="ck-card ck-empty ck-empty--err"><div className="ck-empty__t">No se pudo cargar</div><div className="ck-empty__s">{String(error)}</div></div>;
+  if (error && !d) return <Tarjeta><Vacio caso="error" titulo="No se pudieron cargar las tasas" detalle={String(error)} onReintentar={recargar} /></Tarjeta>;
   return (
-    <div className="ck-apilado">
-      <section className="ck-sec tc-hoy" aria-label="Tasas vigentes">
+    <>
+      <section className="grid grid-cols-1 gap-4 md:grid-cols-2" aria-label="Tasas vigentes">
         {(['USD', 'EUR'] as MonedaExt[]).map((m) => { const a = d?.actual[m], dif = a && a.anterior ? a.venta - a.anterior : 0; return (
-          <div key={m} className="ck-card tc-card"><span className="tc-card__mon">{m === 'USD' ? 'US$' : '€'}</span>
-            <div className="tc-card__t"><small>{m === 'USD' ? 'Dólar estadounidense' : 'Euro'}</small>
-              {a ? <><b>RD$ {t4(a.venta)} <em>venta</em></b><span>Compra RD$ {t4(a.compra)} · {a.dias === 0 ? 'de hoy' : `del ${fd(a.fecha)}`}{dif ? <i className={dif > 0 ? 'ts-sale' : 'ts-entra'}> {dif > 0 ? '▲' : '▼'} {t4(Math.abs(dif))}</i> : null}</span>
-                {a.dias > 0 && <span className="tc-vieja"><Icono n="triangle-alert" /> No hay tasa de hoy: se usa la del {fd(a.fecha)}.</span>}</>
-                : <><b>Sin tasa</b><span>Regístrala para facturar en {m}.</span></>}</div></div>); })}
+          <Tarjeta key={m} clase="flex items-center gap-4"><span className="grid size-12 flex-none place-items-center rounded-lg bg-primary/12 font-extrabold text-primary dark:text-primary-claro">{m === 'USD' ? 'US$' : '€'}</span>
+            <div className="grid min-w-0 gap-2"><small className={SUB}>{m === 'USD' ? 'Dólar estadounidense' : 'Euro'}</small>
+              {a ? <><b className="text-xl tabular-nums">RD$ {t4(a.venta)} <em className="text-xs font-semibold text-muted-foreground not-italic">venta</em></b>
+                <span className="text-sm text-muted-foreground">Compra RD$ {t4(a.compra)} · {a.dias === 0 ? 'de hoy' : `del ${fd(a.fecha)}`}{dif ? <b className={dif > 0 ? 'text-destructive-texto' : 'text-ok-texto'}> {dif > 0 ? '▲' : '▼'} {t4(Math.abs(dif))}</b> : null}</span>
+                {a.dias > 0 && <span className="inline-flex items-center gap-1 text-sm text-aviso-texto"><Icono n="triangle-alert" /> No hay tasa de hoy: se usa la del {fd(a.fecha)}.</span>}</>
+                : <><b className="text-xl">Sin tasa</b><span className="text-sm text-muted-foreground">Regístrala para facturar en {m}.</span></>}</div></Tarjeta>); })}
       </section>
-      {editar && <section className="ck-card tc-form" aria-label="Registrar tasa">
-        <h2 className="ts-h2"><Icono n="plus" /> Registrar la tasa del día</h2>
-        <div className="tc-form__g">
-          <div className="ck-field"><span className="ck-lbl">Moneda</span><Alternar etiqueta="Moneda" valor={f.moneda} onCambiar={(v) => setF({ ...f, moneda: v as MonedaExt })} opciones={[{ valor: 'USD', etiqueta: 'Dólar' }, { valor: 'EUR', etiqueta: 'Euro' }]} /></div>
-          <label className="ck-field"><span className="ck-lbl">Fecha</span><input className="ck-input" type="date" max={hoy()} value={f.fecha} onChange={(e) => setF({ ...f, fecha: e.target.value })} /></label>
-          <label className="ck-field"><span className="ck-lbl">Compra (RD$)</span><input className="ck-input vt-num" inputMode="decimal" placeholder="0.0000" value={f.compra} onChange={(e) => setF({ ...f, compra: e.target.value.replace(/[^\d.,]/g, '') })} /></label>
-          <label className="ck-field"><span className="ck-lbl">Venta (RD$)</span><input className="ck-input vt-num" inputMode="decimal" placeholder="0.0000" value={f.venta} onChange={(e) => setF({ ...f, venta: e.target.value.replace(/[^\d.,]/g, '') })} /></label>
-          <label className="ck-field"><span className="ck-lbl">Fuente</span><select className="ck-select" value={f.fuente} onChange={(e) => setF({ ...f, fuente: e.target.value })}>
-            {Object.entries(FUENTE).map(([k, v]) => <option key={k} value={k}>{v}</option>)}</select></label>
+      {editar && <Tarjeta aria-label="Registrar tasa" apilada>
+        <h2 className={TITULO}><Icono n="plus" /> Registrar la tasa del día</h2>
+        <div className="grid grid-cols-1 items-end gap-4 sm:grid-cols-2 xl:grid-cols-ts-tasa">
+          <CampoControl etiqueta="Moneda"><Alternar etiqueta="Moneda" valor={f.moneda} onCambiar={(v) => setF({ ...f, moneda: v as MonedaExt })} opciones={[{ valor: 'USD', etiqueta: 'Dólar' }, { valor: 'EUR', etiqueta: 'Euro' }]} /></CampoControl>
+          <Fecha etiqueta="Fecha" max={hoy()} valor={f.fecha} onCambiar={(v) => setF({ ...f, fecha: v })} />
+          <Campo etiqueta="Compra (RD$)" inputMode="decimal" claseEntrada="tabular-nums" placeholder="0.0000" value={f.compra} onChange={(e) => setF({ ...f, compra: e.target.value.replace(/[^\d.,]/g, '') })} />
+          <Campo etiqueta="Venta (RD$)" inputMode="decimal" claseEntrada="tabular-nums" placeholder="0.0000" value={f.venta} onChange={(e) => setF({ ...f, venta: e.target.value.replace(/[^\d.,]/g, '') })} />
+          <Seleccion etiqueta="Fuente" valor={f.fuente} onCambiar={(v) => setF({ ...f, fuente: v })} opciones={Object.entries(FUENTE).map(([k, v]) => ({ valor: k, etiqueta: v }))} />
           <Boton variante="primary" icono="check" ocupado={oc} disabled={oc || !f.compra || !f.venta} onClick={() => void guardar()}>Guardar</Boton>
         </div>
-        <p className="ck-hint">La tasa de referencia del día la publica el Banco Central (bancentral.gov.do). Si ya hay una para esa fecha y moneda, se reemplaza.</p>
-      </section>}
-      <section className="ck-card ck-lista" aria-label="Historial">
-        {!d ? <div className="eco-esqueleto"><i /><i /></div> : !d.historial.length ? <div className="ck-empty"><div className="ck-empty__ico"><Icono n="trending-up" /></div><div className="ck-empty__t">Todavía no hay tasas</div></div>
-          : <div className="ck-filas-cont"><div className="ck-filas is-sinchk tc-filas" role="table" aria-label="Historial de tasas">
-            <div className="ck-fila is-cab" role="row"><span>Fecha</span><span>Moneda</span><span>Compra</span><span>Venta</span><span>Fuente</span><span className="ck-fila__acts">Acciones</span></div>
-            {d.historial.map((t) => <div key={t.id} className="ck-fila" role="row">
-              <div className="ck-fila__main ck-rec"><span className="ck-rec__ico"><Icono n="trending-up" /></span><div className="ck-rec__t"><b className="ck-rec__name">{fd(t.fecha)}</b></div></div>
-              <div className="ck-fila__t"><span className="ck-fila__lbl">Moneda</span><span className="ck-tag ck-tag--info">{t.moneda}</span></div>
-              <div className="ck-fila__t"><span className="ck-fila__lbl">Compra</span><span className="vt-num">{t4(t.compra)}</span></div>
-              <div className="ck-fila__t"><span className="ck-fila__lbl">Venta</span><b className="vt-num">{t4(t.venta)}</b></div>
-              <div className="ck-fila__t"><span className="ck-fila__lbl">Fuente</span><span>{FUENTE[t.fuente] ?? t.fuente}</span>{t.por && <small>{t.por}</small>}</div>
-              <div className="ck-fila__acts">{editar && <BotonIcono icono="trash-2" tono="danger" etiqueta="Quitar" onClick={() => void quitar(t.id, `del ${t.moneda} del ${fd(t.fecha)}`)} />}</div>
-            </div>)}
-          </div></div>}
-      </section>
-    </div>
+        <p className={NOTA}>La tasa de referencia del día la publica el Banco Central (bancentral.gov.do). Si ya hay una para esa fecha y moneda, se reemplaza.</p>
+      </Tarjeta>}
+      <Lista etiqueta="Historial de tasas">
+        {!d ? <Cargando clase="p-4" /> : !d.historial.length ? <Vacio icono="trending-up" titulo="Todavía no hay tasas" detalle="Registra la del día para facturar en dólares o euros." />
+          : <Tabla etiqueta="Historial de tasas" cols={COLS} cabeceras={['Fecha', 'Moneda', { texto: 'Compra', num: true }, { texto: 'Venta', num: true }, 'Fuente']}>
+            {d.historial.map((t) => <Fila key={t.id}>
+              <CeldaPrincipal inicio={<CajaIcono icono="trending-up" tamano="lg" />} nombre={fd(t.fecha)} />
+              <Celda etiqueta="Moneda"><Insignia tono="info">{t.moneda}</Insignia></Celda>
+              <Celda etiqueta="Compra" num><span>{t4(t.compra)}</span></Celda>
+              <Celda etiqueta="Venta" num><b>{t4(t.venta)}</b></Celda>
+              <Celda etiqueta="Fuente"><span>{FUENTE[t.fuente] ?? t.fuente}</span>{t.por && <small className={SUB}>{t.por}</small>}</Celda>
+              <CeldaAcciones>{editar && <BotonIcono icono="trash-2" tono="danger" etiqueta={`Quitar la tasa del ${t.moneda} del ${fd(t.fecha)}`} onClick={() => void quitar(t.id, `del ${t.moneda} del ${fd(t.fecha)}`)} />}</CeldaAcciones>
+            </Fila>)}
+          </Tabla>}
+      </Lista>
+    </>
   );
 }

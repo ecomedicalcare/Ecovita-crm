@@ -138,3 +138,21 @@ if (!(await get('ventas/pos_catalogo')).items?.length) {
   }
 }
 console.log(`✓ ${itemsNuevos} servicios ficticios nuevos en el catálogo`);
+
+// Finanzas ficticias (Parte B de Contabilidad, Tesorería, Compras y Gasto Express, 25-dic-2026): dos cuentas de banco con
+// depósitos, gastos y facturas de proveedor con NCF inventados. Solo si todavía no hay compras.
+let fin = 0;
+if (!(await get('compras/lista')).items?.length) {
+  for (const [nombre, numero] of [['Banco Ficticio Popular', '000111222'], ['Banco Demo de Reservas', '000333444']]) await post('tesoreria/guardar', { tipo: 'banco', nombre, numero, tipo_cuenta: 'corriente', moneda: 'RD$' });
+  const origenes = (await get('compras/catalogo')).origenes ?? [], bancos = origenes.filter((o) => o.valor.startsWith('banco:'));
+  for (const [k, b] of bancos.entries()) await post('tesoreria/mov', { tipo: 'banco', id: Number(b.valor.split(':')[1]), mov: 'deposito', monto: 250000 - k * 90000, fecha: dia(-20), descripcion: 'Depósito inicial ficticio' });
+  const PROV = ['Distribuidora Ficticia del Caribe 02', 'Laboratorio Demo Central 05', 'Suministros Médicos de Prueba 08', 'Limpieza Ejemplo Total 11'];
+  for (let i = 0; i < 6; i++) {
+    const [sg] = await post('tesoreria/gasto', { fecha: dia(-3 * i), proveedor: PROV[i % 4], rnc: rnc(13000000 + i * 21), ncf: `B01${String(9000100 + i).padStart(8, '0')}`,
+      monto: 1200 + i * 850, itbis: Math.round((1200 + i * 850) * 0.18), estado: i % 2 ? 'pagado' : 'pendiente', pago_origen: i % 2 ? bancos[0]?.valor : '', descripcion: `Gasto ficticio ${i + 1}` });
+    const [sc, rc] = await post('compras/guardar', { fecha: dia(-4 * i), vence: dia(30 - 9 * i), proveedor: PROV[(i + 1) % 4], rnc: rnc(13000000 + (i + 1) * 21),
+      ncf: `B01${String(9000200 + i).padStart(8, '0')}`, servicios: i % 2 ? 0 : 8000 + i * 1500, bienes: i % 2 ? 12000 + i * 700 : 0, itbis: 1440 + i * 200, tipo_bienes: i % 2 ? '09' : '02', notas: 'Compra ficticia' });
+    if (sg === 200) fin++; if (sc === 200) fin++; else console.warn(`· compra ${i + 1}: ${rc.error}`);
+  }
+}
+console.log(`✓ ${fin} gastos y compras ficticios nuevos`);

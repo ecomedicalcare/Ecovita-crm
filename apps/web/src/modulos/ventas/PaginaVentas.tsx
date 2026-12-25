@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import { estadoVenta, VISTAS_VENTAS, type VistaVentas } from '@ecovita/shared';
+import { Chip } from '@/components/ecognia/Chips';
 import { AccionesCabecera, BarraLista, BotonEnlace, Buscador, CabeceraPagina, Cargando, Celda, CeldaAcciones, CeldaPrincipal, Codigo, Fila, Lista, Pagina, Paginacion, PestanasGoo, PulsoDinero, Tabla } from '@/kit';
 import { CajaIcono, Insignia } from '@/components/ecognia/Insignias';
 import { Vacio } from '@/components/ecognia/Vacio';
@@ -19,6 +20,9 @@ import '@/estilos/modulos-propios.css';
 const COLS = 'minmax(14rem, 1.6fr) minmax(12rem, 1.6fr) minmax(8rem, 1fr) minmax(9rem, 1fr) 7.5rem 7rem';
 const fd = (f: string) => new Date(`${f}T12:00`).toLocaleDateString('es-DO', { day: '2-digit', month: 'short', year: 'numeric' });
 
+/** Filtros que ponen las cifras del pulso (se quitan con la ×). */
+const FILTROS: Record<string, string> = { mes: 'Este mes', vencidas: 'Solo vencidas' };
+
 /** Qué dice cada pestaña vacía (BTN-008): solo «Facturas» invita a crear la primera. */
 const VACIO: Record<VistaVentas, string> = {
   facturas: 'Crea la primera factura: elige el cliente, agrega los servicios y emítela con su NCF.',
@@ -33,7 +37,8 @@ export default function PaginaVentas() {
   const { puede } = useAuth(), ir = useNavigate();
   const [sp, setSp] = useSearchParams(), vista = (VISTAS_VENTAS.some(([k]) => k === sp.get('vista')) ? sp.get('vista') : 'facturas') as VistaVentas;
   const page = Number(sp.get('p')) || 1, [q, setQ] = useState(sp.get('q') ?? '');
-  const k = api.claveLista(vista, sp.get('q') ?? '', page), { datos: d, error, recargar } = useConsulta(k, () => api.lista(k), { mantener: true, cadaMs: 60_000 });
+  const filtro = FILTROS[sp.get('filtro') ?? ''] ? sp.get('filtro')! : '';
+  const k = api.claveLista(vista, sp.get('q') ?? '', page, filtro), { datos: d, error, recargar } = useConsulta(k, () => api.lista(k), { mantener: true, cadaMs: 60_000 });
   const urlSet = (c: Record<string, string | number | null>) => { const n = new URLSearchParams(sp); for (const [a, v] of Object.entries(c)) { if (!v || (a === 'vista' && v === 'facturas')) n.delete(a); else n.set(a, String(v)); } setSp(n, { replace: true }); };
   useEffect(() => { const t = window.setTimeout(() => { if (q !== (sp.get('q') ?? '')) urlSet({ q, p: null }); }, 300); return () => window.clearTimeout(t); }, [q]); // eslint-disable-line react-hooks/exhaustive-deps
   return (
@@ -50,12 +55,13 @@ export default function PaginaVentas() {
       <PestanasGoo etiqueta="Vistas de ventas" activa={vista} onCambiar={(x) => urlSet({ vista: x, p: null })} pestanas={VISTAS_VENTAS.map(([v, t, ic]) => ({ valor: v, etiqueta: t, icono: ic, contador: d?.vistas[v] }))} />
       <PulsoDinero celdas={d?.celdas} etiqueta="Ventas de este mes" error={error} />
       <Lista etiqueta="Documentos de venta">
-        <BarraLista><Buscador valor={q} onCambiar={setQ} placeholder="Buscar por cliente, número, NCF o RNC" etiqueta="Buscar documentos" /></BarraLista>
+        <BarraLista><Buscador valor={q} onCambiar={setQ} placeholder="Buscar por cliente, número, NCF o RNC" etiqueta="Buscar documentos" />
+          {filtro && <Chip onQuitar={() => urlSet({ filtro: null, p: null })}>{FILTROS[filtro]}</Chip>}</BarraLista>
         {error && !d ? <Vacio caso="error" titulo="No se pudieron cargar las ventas" detalle={String(error)} onReintentar={recargar} />
           : !d ? <Cargando clase="p-4" />
-            : !d.items.length ? <Vacio caso={sp.get('q') ? 'sinResultados' : 'vacio'} icono={sp.get('q') ? undefined : 'receipt-text'}
-              titulo={sp.get('q') ? 'Nada coincide con la búsqueda' : 'Todavía no hay documentos aquí'} onLimpiar={sp.get('q') ? () => setQ('') : undefined}
-              detalle={sp.get('q') ? 'Prueba con otro cliente, número, NCF o RNC.' : VACIO[vista]} />
+            : !d.items.length ? <Vacio caso={sp.get('q') || filtro ? 'sinResultados' : 'vacio'} icono={sp.get('q') ? undefined : 'receipt-text'}
+              titulo={sp.get('q') ? 'Nada coincide con la búsqueda' : filtro ? 'Nada con este filtro' : 'Todavía no hay documentos aquí'} onLimpiar={sp.get('q') || filtro ? () => { setQ(''); urlSet({ q: null, filtro: null, p: null }); } : undefined}
+              detalle={sp.get('q') ? 'Prueba con otro cliente, número, NCF o RNC.' : filtro ? `No hay documentos de esta pestaña con el filtro «${FILTROS[filtro]}».` : VACIO[vista]} />
               : <Tabla etiqueta="Documentos de venta" cols={COLS} cabeceras={['Documento', 'Cliente', 'Fecha', { texto: 'Total', num: true }, 'Estado']}
                 paginacion={d.total > 0 && <Paginacion pagina={d.page} paginas={d.pages} total={d.total} desde={(d.page - 1) * 25 + 1} hasta={(d.page - 1) * 25 + d.items.length} onIr={(p) => urlSet({ p })} />}>
                 {d.items.map((x) => {

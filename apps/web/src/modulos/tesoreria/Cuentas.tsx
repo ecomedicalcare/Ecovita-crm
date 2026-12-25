@@ -1,7 +1,12 @@
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import type { CuentaTes, TipoCuentaTes } from '@ecovita/shared';
-import { BotonIcono, Boton, Icono, confirmar, toast } from '@/kit';
+import { BotonIcono, Boton, Cargando, Icono, MiniMedidor, Tarjeta, TarjetasCifra, confirmar, toast } from '@/kit';
+import { Aviso } from '@/components/ecognia/Bloques';
+import { CajaIcono, Insignia } from '@/components/ecognia/Insignias';
+import { Vacio } from '@/components/ecognia/Vacio';
+import { cn } from '@/lib/utils';
+import { RENGLON, RENGLONES, SUB, TITULO } from './clases';
 import { useAuth } from '@/auth/AuthContext';
 import { useConsulta } from '@/lib/consulta';
 import * as api from './api';
@@ -23,41 +28,40 @@ export function Cuentas() {
     try { toast('ok', (await api.accion(c.tipo, c.id, a)).mensaje); recargar(); } catch (e) { toast('error', (e as Error).message); }
   };
   const cerrar = (ok: boolean) => { setCuenta(null); setTrf(false); if (ok) recargar(); };
-  const p = d?.pulso;
+  const p = d?.pulso, dn = (n?: number) => (n === undefined ? '—' : api.dinero(n));
   return (
-    <div className="ck-apilado">
-      <div className="ts-barra-acc">
-        {editar && d && d.cuentas.length > 1 && <Boton variante="ghost" icono="arrow-left-right" onClick={() => setTrf(true)}>Transferir</Boton>}
-        {crear && <Boton variante="primary" icono="plus" onClick={() => setCuenta({ tipo: 'banco' })}>Nueva cuenta</Boton>}</div>
-      <section className="ck-sec ts-pulso" aria-label="De un vistazo">
-        {([['landmark', 'En bancos', p?.bancos], ['coins', 'En cajas chicas', p?.cajas], ['arrow-down-to-line', 'Entró este mes', p?.entradasMes], ['arrow-up-right', 'Salió este mes', p?.salidasMes]] as const).map(([ic, t, n]) => (
-          <div key={t} className="ck-card ts-kpi"><span><Icono n={ic} /></span><small>{t}</small><b>{n === undefined ? '—' : api.dinero(n)}</b></div>))}
-      </section>
-      {p && p.sinCuentaContable > 0 && <p className="ck-hint ts-aviso"><Icono n="triangle-alert" /> {p.sinCuentaContable} cuenta{p.sinCuentaContable === 1 ? '' : 's'} sin cuenta contable: sus movimientos no podrán tener asiento.</p>}
-      {!d ? <div className="eco-esqueleto" aria-busy="true"><i /><i /></div> : !d.cuentas.length
-        ? <div className="ck-card ck-empty"><div className="ck-empty__ico"><Icono n="landmark" /></div><div className="ck-empty__t">Todavía no hay cuentas</div><div className="ck-empty__s">Agrega las cuentas de banco y las cajas chicas de la clínica.</div></div>
-        : (['banco', 'caja'] as const).map((t) => d.cuentas.some((c) => c.tipo === t) && <section key={t} className="ck-sec" aria-label={t === 'banco' ? 'Bancos' : 'Cajas chicas'}>
-          <h2 className="ts-h2"><Icono n={t === 'banco' ? 'landmark' : 'coins'} /> {t === 'banco' ? 'Bancos' : 'Cajas chicas'}</h2>
-          <div className="ts-grid">{d.cuentas.filter((c) => c.tipo === t).map((c) => (
-            <article key={`${t}${c.id}`} className={`ck-card ts-cta${c.estatus === 'inactivo' ? ' is-off' : ''}${c.saldo < 0 ? ' is-neg' : ''}`}>
-              <Link to={`/tesoreria/${t}/${c.id}`} className="ts-cta__link" aria-label={`Ver movimientos de ${c.nombre}`} />
-              <header><span className="ts-cta__ico"><Icono n={t === 'banco' ? 'landmark' : 'coins'} /></span><div><b>{t === 'banco' ? c.detalle : c.nombre}</b>
-                <small>{t === 'banco' ? `${c.tipo_cuenta || 'Cuenta'} ···${c.numero.slice(-4)} · ${c.moneda}` : `Fondo ${api.dinero(c.fondo)}`}</small></div></header>
-              <b className="ts-cta__saldo">{api.dinero(c.saldo)}</b>
-              {t === 'caja' && c.fondo > 0 && <span className="ts-barra" aria-hidden="true"><i style={{ width: `${Math.max(0, Math.min(100, (c.saldo / c.fondo) * 100))}%` }} /></span>}
-              <footer><small>{c.movimientos} movimiento{c.movimientos === 1 ? '' : 's'} · último {fd(c.ultimo)}</small>{c.estatus === 'inactivo' && <span className="ck-tag">Inactiva</span>}
-                {!c.cuenta_contable_id && <span className="ck-tag ck-tag--warn">Sin cuenta contable</span>}</footer>
-              {editar && <div className="ts-cta__acts">
+    <>
+      <TarjetasCifra etiqueta="De un vistazo" cifras={[
+        { icono: 'landmark', etiqueta: 'En bancos', valor: dn(p?.bancos) }, { icono: 'coins', etiqueta: 'En cajas chicas', valor: dn(p?.cajas) },
+        { icono: 'arrow-down-to-line', etiqueta: 'Entró este mes', valor: dn(p?.entradasMes) }, { icono: 'arrow-up-right', etiqueta: 'Salió este mes', valor: dn(p?.salidasMes) }]}
+        extra={(editar || crear) && <div className="ml-auto flex flex-wrap items-center justify-end gap-2 self-center">
+          {editar && d && d.cuentas.length > 1 && <Boton variante="ghost" icono="arrow-left-right" onClick={() => setTrf(true)}>Transferir</Boton>}
+          {crear && <Boton variante="primary" icono="plus" onClick={() => setCuenta({ tipo: 'banco' })}>Nueva cuenta</Boton>}</div>} />
+      {p && p.sinCuentaContable > 0 && <Aviso tono="aviso">{p.sinCuentaContable} cuenta{p.sinCuentaContable === 1 ? '' : 's'} sin cuenta contable: sus movimientos no podrán tener asiento.</Aviso>}
+      {!d ? <Cargando /> : !d.cuentas.length
+        ? <Tarjeta><Vacio icono="landmark" titulo="Todavía no hay cuentas" detalle="Agrega las cuentas de banco y las cajas chicas de la clínica." /></Tarjeta>
+        : (['banco', 'caja'] as const).map((t) => d.cuentas.some((c) => c.tipo === t) && <section key={t} className="grid gap-4" aria-label={t === 'banco' ? 'Bancos' : 'Cajas chicas'}>
+          <h2 className={TITULO}><Icono n={t === 'banco' ? 'landmark' : 'coins'} /> {t === 'banco' ? 'Bancos' : 'Cajas chicas'}</h2>
+          <div className="grid grid-cols-ts-cuentas gap-4">{d.cuentas.filter((c) => c.tipo === t).map((c) => (
+            <Tarjeta key={`${t}${c.id}`} como="article" clase={cn('relative grid content-start gap-2 transition-transform duration-200 animable:hover:-translate-y-0.5', c.estatus === 'inactivo' && 'opacity-60')}>
+              <Link to={`/tesoreria/${t}/${c.id}`} className="ts-cubre focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring" aria-label={`Ver movimientos de ${c.nombre}`} />
+              <header className="flex min-w-0 items-center gap-2"><CajaIcono icono={t === 'banco' ? 'landmark' : 'coins'} tamano="lg" /><div className="grid min-w-0"><b className="truncate">{t === 'banco' ? c.detalle : c.nombre}</b>
+                <small className={SUB}>{t === 'banco' ? `${c.tipo_cuenta || 'Cuenta'} ···${c.numero.slice(-4)} · ${c.moneda}` : `Fondo ${api.dinero(c.fondo)}`}</small></div></header>
+              <b className={cn('text-2xl font-extrabold tabular-nums', c.saldo < 0 && 'text-destructive-texto')}>{api.dinero(c.saldo)}</b>
+              {t === 'caja' && c.fondo > 0 && <MiniMedidor valor={Math.max(0, c.saldo)} total={c.fondo} />}
+              <footer className="flex flex-wrap items-center gap-2"><small className={cn(SUB, 'flex-1 basis-32')}>{c.movimientos} movimiento{c.movimientos === 1 ? '' : 's'} · último {fd(c.ultimo)}</small>{c.estatus === 'inactivo' && <Insignia>Inactiva</Insignia>}
+                {!c.cuenta_contable_id && <Insignia tono="aviso">Sin cuenta contable</Insignia>}</footer>
+              {editar && <div className="relative z-2 flex justify-end gap-2">
                 <BotonIcono icono="pencil" etiqueta="Editar" onClick={() => setCuenta(c)} />
                 <BotonIcono icono={c.estatus === 'activo' ? 'pause' : 'play'} etiqueta={c.estatus === 'activo' ? 'Inactivar' : 'Reactivar'} onClick={() => void hacer(c, c.estatus === 'activo' ? 'inactivar' : 'reactivar')} />
                 {!c.movimientos && <BotonIcono icono="trash-2" tono="danger" etiqueta="Enviar a la papelera" onClick={() => void hacer(c, 'eliminar')} />}</div>}
-            </article>))}</div>
+            </Tarjeta>))}</div>
         </section>)}
-      {d && d.papelera.length > 0 && <section className="ck-sec"><Boton variante="ghost" tamano="sm" icono="trash-2" onClick={() => setPap(!pap)}>Papelera ({d.papelera.length})</Boton>
-        {pap && <ul className="ts-pap">{d.papelera.map((x) => <li key={`${x.tipo}${x.id}`}><span><b>{x.nombre}</b><small>{x.detalle}</small></span>
+      {d && d.papelera.length > 0 && <section className="grid justify-items-start gap-2"><Boton variante="ghost" tamano="sm" icono="trash-2" aria-expanded={pap} onClick={() => setPap(!pap)}>Papelera ({d.papelera.length})</Boton>
+        {pap && <ul className={cn(RENGLONES, 'w-full')}>{d.papelera.map((x) => <li key={`${x.tipo}${x.id}`} className={RENGLON}><span className="grid min-w-0"><b>{x.nombre}</b><small className={SUB}>{x.detalle}</small></span>
           {editar && <Boton variante="ghost" tamano="sm" icono="undo-2" onClick={() => void hacer(x, 'restaurar')}>Restaurar</Boton>}</li>)}</ul>}</section>}
       {cuenta && <ModalCuenta inicial={cuenta} onCerrar={cerrar} />}
       {trf && d && <ModalTransferir cuentas={d.cuentas} onCerrar={cerrar} />}
-    </div>
+    </>
   );
 }

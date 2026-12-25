@@ -37,7 +37,7 @@ export function Detalle({ c, p, ir, recargar }: { c: Certificacion; p: PasoCert;
             <span>Ambiente del e-CF</span>
             <div className="cert-amb__ops">{AMB.map(([k, t]) => <Boton key={k} variante={c.ambiente === k ? 'primary' : 'ghost'} tamano="sm" disabled={oc || c.ambiente === k || !c.puede}
               onClick={() => void hacer(() => api.ambiente(k))}>{t}</Boton>)}</div>
-            <Link className="ctb-ir" to="/configuracion/finanzas?s=ecf">Probar conexión y activar <Icono n="arrow-right" /></Link></div>}
+            <Link className="inline-flex items-center gap-1 text-sm font-semibold text-primary no-underline hover:underline dark:text-primary-claro [&>svg]:size-4" to="/configuracion/finanzas?s=ecf">Probar conexión y activar <Icono n="arrow-right" /></Link></div>}
           {(p.clave === 'pruebas_datos' || p.clave === 'simulacion') && c.conteo.length > 0 && <ul className="cert-conteo">{c.conteo.map((x) => (
             <li key={x.tipo}><b>{x.tipo}</b><span className="ck-tag ck-tag--ok">{x.aceptados} aceptado(s)</span>{x.rechazados > 0 && <span className="ck-tag ck-tag--danger">{x.rechazados} rechazado(s)</span>}
               {x.otros > 0 && <span className="ck-tag ck-tag--info">{x.otros} esperando</span>}</li>))}</ul>}

@@ -149,8 +149,8 @@ describe('finalizar', () => {
     expect(m.guardar).not.toHaveBeenCalled();
   });
 
-  it('cierra la consulta, completa su cita y dice quién sigue: el que llegó, no el que falta por llegar', async () => {
-    m.sala = [{ cita_id: 20, nombre: 'Aún no llega', estado: 'confirmada' }, { cita_id: 21, nombre: 'Ya espera', estado: 'pendiente', hora_llegada: 'x' }];
+  it('cierra la consulta, completa su cita y dice quién sigue: el que llegó, no el que falta por llegar ni el que nadie ha registrado', async () => {
+    m.sala = [{ cita_id: 20, nombre: 'Aún no llega', estado: 'confirmada' }, { cita_id: 19, nombre: 'Sin registrar', estado: 'pendiente', hora_llegada: 'w' }, { cita_id: 21, paciente_id: 7, nombre: 'Ya espera', estado: 'pendiente', hora_llegada: 'x' }];
     const r = await finalizar(medico(9001), { id: 5 }, P);
     expect(m.guardar.mock.calls[0]![1]).toMatchObject({ cerrar: 1 });
     expect(m.estado.mock.calls[0]![1]).toEqual({ id: 11, estado: 'completada' });

@@ -23,20 +23,28 @@ export function Autocompletar<T>({ buscar, pintar, elegir, vacio, minimo = 2, es
   const [hl, setHl] = useState(-1);
   const [abierto, setAbierto] = useState(false);
   const req = useRef(0);
+  const espero = useRef(0);
   const caja = useRef<HTMLDivElement>(null);
   const campo = useRef<HTMLInputElement>(null);
   // buscar/vacio suelen llegar como funciones en línea: con refs no se vuelve a buscar (ni a abrir la lista) en cada render.
   const fn = useRef({ buscar, vacio });
   fn.current = { buscar, vacio };
 
+  // El formulario vació el campo (ya agregó lo escrito): la búsqueda pendiente no debe abrir la lista ni dejar una opción
+  // marcada, o el siguiente Enter agrega algo que nadie eligió (un diagnóstico, por ejemplo).
+  useEffect(() => {
+    if (texto === '') setQ('');
+  }, [texto]);
+
   useEffect(() => {
     const t = q.trim();
     if (t.length < minimo) {
+      req.current++;
       setItems([]);
       setAbierto(false);
       return;
     }
-    const id = window.setTimeout(async () => {
+    const id = espero.current = window.setTimeout(async () => {
       const n = ++req.current;
       try {
         const r = (await fn.current.buscar(t)) ?? [];
@@ -62,6 +70,9 @@ export function Autocompletar<T>({ buscar, pintar, elegir, vacio, minimo = 2, es
 
   const tomar = (i: number) => {
     const it = items[i];
+    // Lo que se seguía buscando ya no cuenta: reabría la lista y otro Enter cambiaba lo elegido
+    window.clearTimeout(espero.current);
+    req.current++;
     setAbierto(false);
     setItems([]);
     if (it !== undefined) elegir(it);

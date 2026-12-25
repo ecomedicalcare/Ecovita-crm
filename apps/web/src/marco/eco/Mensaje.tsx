@@ -1,0 +1,94 @@
+import type { AccionEco, TemaEco } from '@ecovita/shared';
+import { Boton } from '@/kit';
+import type { Turno } from './useEco';
+
+const BURBUJA = 'min-w-0 rounded-lg text-sm break-words';
+/** Botón de tema: puede ocupar varias líneas (nada se corta) y crece a 48 px en táctil. */
+const TEMA = 'h-auto min-h-10 max-w-full py-2 text-left whitespace-normal pointer-coarse:min-h-12';
+
+/** Texto de la guía: solo entiende **negrita**; lo demás se escribe tal cual (nunca HTML). */
+function Texto({ t }: { t: string }) {
+  return <>{t.split('**').map((x, i) => (i % 2 ? <b key={i} className="font-semibold">{x}</b> : x))}</>;
+}
+
+/** `enLinea`: en una sola fila que se desliza en el celular, para no quitarle alto a la esfera. */
+export function Temas({ temas, etiqueta, enLinea, onTocar }: { temas: TemaEco[]; etiqueta: string; enLinea?: boolean; onTocar: (t: TemaEco) => void }) {
+  return (
+    <ul aria-label={etiqueta} className={`m-0 flex list-none gap-2 p-0 ${enLinea ? 'overflow-x-auto scroll-oculto md:flex-wrap md:justify-center' : 'flex-wrap'}`}>
+      {temas.map((t) => (
+        <li key={t.id} className={enLinea ? 'flex-none' : 'max-w-full'}>
+          <Boton tamano="sm" className={TEMA} onClick={() => onTocar(t)}>{t.titulo}</Boton>
+        </li>
+      ))}
+    </ul>
+  );
+}
+
+export function Pensando() {
+  return (
+    <div role="status" aria-label="Eco está buscando" className="flex gap-2 self-start rounded-lg bg-muted p-4">
+      {[0, 1, 2].map((i) => <i key={i} className="size-2 animate-pulse rounded-full bg-muted-foreground motion-reduce:animate-none" />)}
+    </div>
+  );
+}
+
+function Opinion({ t, onOpinar }: { t: Turno; onOpinar: (s: boolean) => void }) {
+  if (t.opinion !== null) return <p role="status" className="m-0 text-xs text-muted-foreground">{t.opinion ? 'Gracias por avisar.' : 'Gracias. Lo revisará quien administra Ecognia.'}</p>;
+  return (
+    <div role="group" aria-label="¿Te sirvió esta respuesta?" className="flex flex-wrap items-center gap-2 text-xs text-muted-foreground">
+      <span>¿Te sirvió?</span>
+      <Boton variante="ghost" tamano="sm" className="pointer-coarse:min-h-12 pointer-coarse:min-w-12" onClick={() => onOpinar(true)}>Sí</Boton>
+      <Boton variante="ghost" tamano="sm" className="pointer-coarse:min-h-12 pointer-coarse:min-w-12" onClick={() => onOpinar(false)}>No</Boton>
+    </div>
+  );
+}
+
+interface P { t: Turno; onTocar: (x: TemaEco) => void; onAccion: (a: AccionEco) => void; onOpinar: (s: boolean) => void; onReintentar: () => void }
+
+/** Un turno: la pregunta a la derecha y la respuesta a lo ancho, con sus pasos, a dónde ir y lo que se parece. */
+export function Mensaje({ t, onTocar, onAccion, onOpinar, onReintentar }: P) {
+  const r = t.respuesta;
+  return (
+    <li className="flex min-w-0 scroll-mt-4 flex-col gap-4" data-turno={t.id}>
+      <p className={`${BURBUJA} m-0 max-w-11/12 self-end bg-primary px-4 py-2 text-primary-foreground`}><span className="sr-only">Preguntaste: </span>{t.pregunta}</p>
+      {!r && !t.error && <Pensando />}
+      {t.error && (
+        <div role="alert" className={`${BURBUJA} flex flex-col items-start gap-4 border border-border bg-card p-4`}>
+          <p className="m-0">{t.error}</p>
+          <Boton tamano="sm" icono="rotate-ccw" className="pointer-coarse:min-h-12" onClick={onReintentar}>Reintentar</Boton>
+        </div>
+      )}
+      {r && (
+        <div className={`${BURBUJA} flex flex-col gap-6 border border-border bg-card p-4 text-foreground`}>
+          <div className="flex flex-col gap-2">
+            <h3 className="m-0 text-base font-semibold">{r.titulo}</h3>
+            {r.texto && <p className="m-0 whitespace-pre-line"><Texto t={r.texto} /></p>}
+          </div>
+          {r.pasos.length > 0 && (
+            <ol className="m-0 flex list-none flex-col gap-2 p-0">
+              {r.pasos.map((p, i) => (
+                <li key={i} className="flex items-start gap-2">
+                  <span aria-hidden="true" className="grid size-6 flex-none place-items-center rounded-full bg-muted text-xs font-semibold tabular-nums">{i + 1}</span>
+                  <span className="min-w-0 leading-6"><Texto t={p} /></span>
+                </li>
+              ))}
+            </ol>
+          )}
+          {r.acciones.length > 0 && (
+            <div className="flex flex-wrap gap-2">
+              {r.acciones.map((a, i) => <Boton key={a.txt} variante={i ? 'ghost' : 'soft'} tamano="sm" icono={a.tipo === 'cita' ? 'calendar-plus' : 'arrow-right'} className="pointer-coarse:min-h-12" onClick={() => onAccion(a)}>{a.txt}</Boton>)}
+            </div>
+          )}
+          {r.opciones.length > 0 && <Temas etiqueta="Elige una" temas={r.opciones} onTocar={onTocar} />}
+          {r.relacionadas.length > 0 && (
+            <div className="flex flex-col gap-2">
+              <p className="m-0 text-xs text-muted-foreground">También puedes preguntar</p>
+              <Temas etiqueta="Preguntas parecidas" temas={r.relacionadas} onTocar={onTocar} />
+            </div>
+          )}
+          {r.resultado === 'respuesta' && r.turno && <Opinion t={t} onOpinar={onOpinar} />}
+        </div>
+      )}
+    </li>
+  );
+}
