@@ -45,7 +45,7 @@ Es una revisión estática del código: señala dónde mirar; la revisión final
 | items | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | — | 100% |
 | legal | ✓ | — | — | — | — | — | — | ✓ | — | ⚠ | ✓ | ✓ | — | 80% |
 | medicolegal | ✓ | ✓ | ✓ | ✓ | ✓ | ⚠ | ⚠ | ✓ | ✓ | ✓ | ⚠ | ✓ | ✓ | 77% |
-| medicos | ✓ | ✓ | ⚠ | ✓ | ✓ | ⚠ | — | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | 83% |
+| medicos | ✓ | ✓ | — | ✓ | ✓ | — | — | ✓ | — | ✓ | ✓ | ✓ | ✓ | 100% |
 | mis-honorarios | ✓ | ✓ | — | ✓ | ✓ | ✓ | — | ✓ | — | ✓ | ✓ | ✓ | — | 100% |
 | nomina | ✓ | ✓ | ⚠ | ✓ | ✓ | — | — | ✓ | — | ✓ | ✓ | ✓ | ✓ | 90% |
 | notas | — | ✓ | ⚠ | ✓ | ✓ | ✓ | ⚠ | ✓ | ✓ | ✓ | ✓ | ⚠ | ✓ | 75% |
@@ -412,20 +412,20 @@ Es una revisión estática del código: señala dónde mirar; la revisión final
 - ✓ **Oscuro**: 306 variables del kit · 60 reglas de oscuro
 - ✓ **Gráficas 3D**: 1 con 2D · 3D
 
-### medicos — 83%
+### medicos — 100%
 
 - ✓ **Pestañas**: 2 PestanasGoo
-- ✓ **Botones**: 44 del kit · 5 <button> propios
-- ⚠ **Listas**: 4 listas del kit y 6 <table> propia(s) (vista previa)
+- ✓ **Botones**: 44 del kit · 1 <button> propios
+- — **Listas**
 - ✓ **Paginación**: 2 Paginacion
 - ✓ **Modales**: 37 usos
-- ⚠ **Apilado**: sin ck-apilado: medicos/PaginaMedicos.tsx, medicos/SinPerfil.tsx, medicos/ficha/PaginaMedico.tsx
+- — **Apilado**
 - — **Scroll**
-- ✓ **Colores**: 40 usos del acento · 8 colores fijos en TSX
-- ✓ **Responsive**: 0 @container · 5 @media
-- ✓ **Estados**: 23
-- ✓ **Íconos**: 50 Icono · 0 <svg> propios
-- ✓ **Oscuro**: 70 variables del kit · 6 reglas de oscuro
+- ✓ **Colores**: 9 usos del acento · 3 colores fijos en TSX
+- — **Responsive**: usa solo el kit
+- ✓ **Estados**: 15
+- ✓ **Íconos**: 20 Icono · 0 <svg> propios
+- ✓ **Oscuro**: variables del kit
 - ✓ **Gráficas 3D**: 2 con 2D · 3D
 
 ### mis-honorarios — 100%

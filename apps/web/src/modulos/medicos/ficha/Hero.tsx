@@ -3,7 +3,7 @@ import type { Medico, OpcionesMedicos } from '@ecovita/shared';
 import { Boton, BotonEnlace, BotonIcono, Cifras, Icono, Tarjeta, abrirMenu, nf, toast } from '@/kit';
 import { Insignia } from '@/components/ecognia/Insignias';
 import { alternar, papelera } from '../acciones';
-import { descargarFichaMedico, verFichaMedico } from './pdf';
+import { descargarFichaMedico, verFichaMedico } from './imprimirFicha';
 import { enCrm } from '../api';
 import { Avatar } from '../piezas';
 

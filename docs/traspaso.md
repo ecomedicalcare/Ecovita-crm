@@ -1139,7 +1139,8 @@ abiertos, y continúa donde quedó». Con eso basta: la rama y el PR guardan el 
 ### En curso
 - **Parte B · Médicos (25-dic, hilo «Pasar Médico por las 8 fases»):** rama `claude/project-thread-dv3zxc`. M0 a M7 del
   directorio de médicos, la ficha y Mi consultorio (`modulos/medicos`). Coordina con Historia clínica (otro hilo) en
-  `index.css`; no toca `inicio/medico` ni la lógica de `medicos/api.ts` (con-5, PR #564).
+  `index.css`; no toca `inicio/medico` ni la lógica de `medicos/api.ts` (con-5, PR #564). M0–M6 hechas (ficha
+  `docs/modulos/medicos.md` §«Parte B»); falta el cierre (probador de botones y guardián de espaciado) y el PR.
 - **Consultorio con-4 (25-dic, hilo aparte):** rama `claude/project-thread-40yeq9`. con-1 a con-3 publicadas (PR #556). con-4
   = documentos dentro de la consulta, licencia médica y constancia de asistencia (migración **150**; la siguiente es la
   151). Decisiones D7 y D8 en `docs/plan-consultorio.md`. Espera que Carlos apruebe cómo se ve para fusionar. Sigue con-5

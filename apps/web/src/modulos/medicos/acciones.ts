@@ -1,4 +1,4 @@
-import { descargarFichaMedico, verFichaMedico } from './ficha/pdf';
+import { descargarFichaMedico, verFichaMedico } from './ficha/imprimirFicha';
 import type { FilaMedico, PermisosMedicos } from '@ecovita/shared';
 import { abrirMenu, confirmar, toast } from '@/kit';
 import { aPapelera, alternarActivo, refrescar } from './api';
