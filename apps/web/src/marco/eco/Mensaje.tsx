@@ -4,18 +4,19 @@ import type { Turno } from './useEco';
 
 const BURBUJA = 'min-w-0 rounded-lg text-sm break-words';
 /** Botón de tema: puede ocupar varias líneas (nada se corta) y crece a 48 px en táctil. */
-const TEMA = 'h-auto min-h-8 max-w-full py-2 text-left whitespace-normal pointer-coarse:min-h-12';
+const TEMA = 'h-auto min-h-10 max-w-full py-2 text-left whitespace-normal pointer-coarse:min-h-12';
 
 /** Texto de la guía: solo entiende **negrita**; lo demás se escribe tal cual (nunca HTML). */
 function Texto({ t }: { t: string }) {
   return <>{t.split('**').map((x, i) => (i % 2 ? <b key={i} className="font-semibold">{x}</b> : x))}</>;
 }
 
-export function Temas({ temas, etiqueta, onTocar }: { temas: TemaEco[]; etiqueta: string; onTocar: (t: TemaEco) => void }) {
+/** `enLinea`: en una sola fila que se desliza en el celular, para no quitarle alto a la esfera. */
+export function Temas({ temas, etiqueta, enLinea, onTocar }: { temas: TemaEco[]; etiqueta: string; enLinea?: boolean; onTocar: (t: TemaEco) => void }) {
   return (
-    <ul aria-label={etiqueta} className="m-0 flex list-none flex-wrap gap-2 p-0">
+    <ul aria-label={etiqueta} className={`m-0 flex list-none gap-2 p-0 ${enLinea ? 'overflow-x-auto scroll-oculto md:flex-wrap md:justify-center' : 'flex-wrap'}`}>
       {temas.map((t) => (
-        <li key={t.id} className="max-w-full">
+        <li key={t.id} className={enLinea ? 'flex-none' : 'max-w-full'}>
           <Boton tamano="sm" className={TEMA} onClick={() => onTocar(t)}>{t.titulo}</Boton>
         </li>
       ))}

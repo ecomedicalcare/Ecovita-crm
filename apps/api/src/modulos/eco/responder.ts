@@ -11,7 +11,7 @@ import { normalizar } from './texto';
 export const puedeTema = (q: Quien, t: Tema) =>
   !t.permiso || tieneAlgunPermiso(q.claims.permisos, q.claims.rol, (Array.isArray(t.permiso) ? t.permiso : [t.permiso]) as PermisoPedido[]) || !!t.roles?.includes(q.claims.rol ?? '');
 const boton = (t: Tema): TemaEco => ({ id: t.id, titulo: t.titulo });
-const visibles = (q: Quien, ids: readonly string[] = []) => ids.flatMap((id) => { const t = temaPorId.get(id); return t && puedeTema(q, t) ? [boton(t)] : []; });
+export const visibles = (q: Quien, ids: readonly string[] = []) => ids.flatMap((id) => { const t = temaPorId.get(id); return t && puedeTema(q, t) ? [boton(t)] : []; });
 
 let indice: { clave: string; ix: Indice } | null = null;
 async function indiceActual(): Promise<Indice> {
@@ -25,7 +25,9 @@ const GRACIAS = /^(muchas |mil )?(gracias|ok|okey|listo|perfecto|entendido|excel
 
 const CORTESIAS = new Set(['general.saludo', 'general.gracias']);
 
-type Cuerpo = Omit<RespuestaEco, 'turno'>;
+type Cuerpo = Omit<RespuestaEco, 'turno' | 'voz'>;
+/** Lo que se lee en voz alta: el título y el texto, o solo un aviso si la respuesta nombra a un paciente. */
+const hablado = (c: Cuerpo, tema: string | null) => (c.resultado === 'respuesta' && tema && temaPorId.get(tema)?.reservado ? 'La respuesta está en la pantalla.' : `${c.titulo}. ${c.texto.replaceAll('**', '')}${c.pasos.length ? ' Los pasos están en la pantalla.' : ''}`);
 const vacia: Omit<Cuerpo, 'resultado' | 'titulo' | 'texto'> = { pasos: [], acciones: [], opciones: [], relacionadas: [] };
 
 async function contestar(q: Quien, t: Tema, l: Pick<Lectura, 'periodo' | 'dudosa' | 'mias'> = { periodo: null, dudosa: false, mias: false }): Promise<Cuerpo> {
@@ -77,14 +79,14 @@ export async function preguntar(q: Quien, cuerpo: unknown): Promise<RespuestaEco
     if (t) {
       if (i.turno) await anotarElegido(q, i.turno, t.id);
       const c = await contestar(q, t);
-      return { ...c, turno: await anotar(q, { resultado: c.resultado, tema: t.id, modulo, texto: null }) };
+      return { ...c, voz: hablado(c, t.id), turno: await anotar(q, { resultado: c.resultado, tema: t.id, modulo, texto: null }) };
     }
     // Un botón de una versión anterior de la guía
-    return { ...vacia, turno: null, resultado: 'no_entendida', titulo: 'Ese tema cambió', texto: 'Escríbeme la pregunta y te lo busco.' };
+    return { ...vacia, turno: null, voz: 'Ese tema cambió.', resultado: 'no_entendida', titulo: 'Ese tema cambió', texto: 'Escríbeme la pregunta y te lo busco.' };
   }
   const { cuerpo: c, tema } = await entender(q, i.texto, modulo);
-  if (tema && CORTESIAS.has(tema)) return { ...c, turno: null };
-  return { ...c, turno: await anotar(q, { resultado: c.resultado, tema, modulo, texto: i.texto }) };
+  if (tema && CORTESIAS.has(tema)) return { ...c, voz: hablado(c, tema), turno: null };
+  return { ...c, voz: hablado(c, tema), turno: await anotar(q, { resultado: c.resultado, tema, modulo, texto: i.texto }) };
 }
 
 export async function opinar(q: Quien, cuerpo: unknown) {

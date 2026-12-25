@@ -39,6 +39,7 @@
 @import './tokens-dashboard.css';
 @import './tokens-paletas.css';
 @import './tokens-acceso.css';
+@import './tokens-eco.css';
 /* Vista previa de Identidad en documentos (logo-2). */
 @import './tokens-identidad.css';
 /* Color propio de cada módulo en Apps y en el encabezado del celular (vista app, A2). */

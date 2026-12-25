@@ -140,3 +140,12 @@ describe('la guía está completa', () => {
   });
   it('todo tema dice algo y no menciona «CRM»', () => { for (const t of TEMAS) { expect(!!t.texto || !!t.dato, t.id).toBe(true); expect(`${t.texto} ${(t.pasos ?? []).join(' ')}`, t.id).not.toMatch(/\bCRM\b/); } });
 });
+
+describe('lo que se lee en voz alta (eco-1b)', () => {
+  it('la próxima cita nombra a un paciente: se ve, pero no se dice', async () => {
+    expect((await preguntar(q(['puede_ver_citas']), { texto: 'quien sigue' })).voz).toBe('La respuesta está en la pantalla.');
+    const r = await preguntar(q(['puede_ver_citas']), { texto: 'cuantas citas hay hoy' });
+    expect(r.voz).toContain('4');
+    expect(r.voz).not.toContain('**');
+  });
+});
