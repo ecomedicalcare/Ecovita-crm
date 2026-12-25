@@ -222,7 +222,7 @@ tokens releídos) gasta mucho más que el trabajo nuevo. Reglas:
 > `docs/modulos/evaluacion_medica.md` §«Parte B · fallas corregidas». Aplicados los 3 cambios visibles
 > que Carlos aprobó (barra del celular en una fila, una leyenda, sin «Editar» en firmadas). **M0 a M7 en dos entregas:** la 1 (lista, resumen,
 > historia y envíos) publicada en el PR #560; las fallas de datos clínicos, en el #561; la 2 (formulario y cierre) en
-> `modulo/evaluacion_medica-form` (PR #563), espera que Carlos apruebe cómo se ve.
+> `modulo/evaluacion_medica-form` (PR #563), aprobada por Carlos el 25-dic: módulo cerrado en M0 a M7.
 > Pendiente de Carlos: desde qué presión deja de salir «Sano». Misma falla de «se borra al volver a la pestaña» por
 > revisar en Nómina (BancoNomina, CfgHonorarios, ReglasPonche, FormatosDecl) y Agenda (PanelAvisos).
 
