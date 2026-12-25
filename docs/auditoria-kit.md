@@ -32,6 +32,7 @@ Es una revisión estática del código: señala dónde mirar; la revisión final
 | certificados | ✓ | ✓ | ✓ | ✓ | ✓ | ⚠ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | 92% |
 | compras | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | — | 100% |
 | configuracion | ✓ | ✓ | ⚠ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ⚠ | ⚠ | — | 75% |
+| consultorio | ✓ | ✓ | — | — | ✓ | — | — | ✓ | — | ✓ | ✓ | ✓ | — | 100% |
 | contabilidad | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | — | 100% |
 | contactos | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | — | ✓ | ✓ | ✓ | ✓ | ✓ | — | 100% |
 | docmed | ⚠ | ✓ | — | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ⚠ | — | 82% |
@@ -203,6 +204,22 @@ Es una revisión estática del código: señala dónde mirar; la revisión final
 - ⚠ **Oscuro**: 233 colores fijos y sin reglas de oscuro
 - — **Gráficas 3D**
 
+### consultorio — 100%
+
+- ✓ **Pestañas**: 1 PestanasGoo
+- ✓ **Botones**: 25 del kit · 1 <button> propios
+- — **Listas**
+- — **Paginación**
+- ✓ **Modales**: 20 usos
+- — **Apilado**
+- — **Scroll**
+- ✓ **Colores**: 1 usos del acento · 0 colores fijos en TSX
+- — **Responsive**: usa solo el kit
+- ✓ **Estados**: 5
+- ✓ **Íconos**: 7 Icono · 0 <svg> propios
+- ✓ **Oscuro**: variables del kit
+- — **Gráficas 3D**
+
 ### contabilidad — 100%
 
 - ✓ **Pestañas**: 1 PestanasGoo
@@ -270,7 +287,7 @@ Es una revisión estática del código: señala dónde mirar; la revisión final
 ### evaluaciones — 85%
 
 - ✓ **Pestañas**: 1 PestanasGoo
-- ✓ **Botones**: 121 del kit · 41 <button> propios
+- ✓ **Botones**: 122 del kit · 41 <button> propios
 - ⚠ **Listas**: 3 listas del kit y 1 <table> propia(s) (vista previa)
 - ✓ **Paginación**: 1 Paginacion
 - ✓ **Modales**: 75 usos
@@ -278,7 +295,7 @@ Es una revisión estática del código: señala dónde mirar; la revisión final
 - ✓ **Scroll**: 3 hoja(s) con scroll cuidado
 - ✓ **Colores**: 90 usos del acento · 98 colores fijos en TSX
 - ✓ **Responsive**: 10 @container · 24 @media
-- ✓ **Estados**: 35
+- ✓ **Estados**: 36
 - ✓ **Íconos**: 167 Icono · 1 <svg> propios
 - ✓ **Oscuro**: 378 variables del kit · 33 reglas de oscuro
 - ✓ **Gráficas 3D**: 1 con 2D · 3D
