@@ -164,3 +164,4 @@ export * from './visitas.js';
 export * from './respaldos.js';
 export * from './signos-vitales.js';
 export * from './resumen-clinico.js';
+export * from './eco.js';

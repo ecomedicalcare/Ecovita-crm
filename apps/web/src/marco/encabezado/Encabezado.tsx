@@ -5,6 +5,7 @@ import { useAuth } from '@/auth/AuthContext';
 import { alternarTemaGota, Boton, Icono, IconoLucide, useTema } from '@/kit';
 import { moduloDeRuta, tituloDeRuta, MODULOS_MENU, puedeVer } from '../catalogo';
 import { useBarra } from '../estado';
+import { abrirEco } from '../eco/abrir';
 import { abrirCrear, accionesCrear, ejecutarCrear } from '../crear';
 import { useMarco } from '../useDatosMarco';
 import { avisoHeader } from './avisoHeader';
@@ -17,7 +18,7 @@ import { Personalizar } from './Personalizar';
 import { cn } from '@/lib/utils';
 import { BOTON_CAB } from './clases';
 import { InterruptorTema } from './InterruptorTema';
-import { TituloMovil } from './TituloMovil';
+import { PRINCIPALES, TituloMovil } from './TituloMovil';
 
 /**
  * Header del CRM = includes/header-crm.php (v6.0): fijar menú (#sidebarPin) + breadcrumb (grupo) y título; buscador /
@@ -99,6 +100,7 @@ export function Encabezado() {
         kw: `crear nuevo nueva ${x.kw}`,
         run: () => ejecutarCrear(x, navegar),
       })),
+      { key: 'a-eco', label: 'Preguntarle a Eco', icon: 'message-circle-question', kw: 'ayuda asistente chat como se hace donde esta', run: abrirEco },
       {
         key: 'a-tema',
         label: 'Cambiar a modo claro u oscuro',
@@ -203,6 +205,10 @@ export function Encabezado() {
           }}
         >
           <Icono n="search" />
+        </button>
+        {/* En el celular, dentro de un módulo (y en pantallas de menos de 360 px) no cabe junto al título: ahí Eco está en el menú de la cuenta */}
+        <button className={cn(BOTON_CAB, 'max-xs:hidden', !PRINCIPALES.has(pathname.replace(/(.)\/+$/, '$1')) && 'max-md:hidden')} type="button" title="Preguntarle a Eco" aria-label="Preguntarle a Eco" aria-haspopup="dialog" onClick={abrirEco}>
+          <Icono n="message-circle-question" />
         </button>
         <Notificaciones
           contadores={datos?.contadores ?? null}

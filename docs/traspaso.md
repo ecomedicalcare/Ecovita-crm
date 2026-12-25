@@ -210,6 +210,10 @@ tokens releídos) gasta mucho más que el trabajo nuevo. Reglas:
 
 ## 6. Dónde quedamos (25-dic-2026)
 
+> **Eco gratis · eco-1 (25-dic, aprobada por Carlos para construir).** Asistente propio sin IA de pago: chat en el marco,
+> buscador y guía de Agenda, Pacientes y Ventas, y panel en Configuraciones › Inteligencia › Asistente IA. Migración **153**.
+> No se fusiona hasta que Carlos vea las capturas. Plan `docs/plan-eco-gratis.md`, ficha `docs/modulos/eco.md`.
+
 > **Parte B · Ventas, POS y Caja M0–M7 (25-dic).** Cero CSS viejo en `modulos/ventas` y `modulos/pos` (5 hojas borradas;
 > `estilos/tokens-ventas.css` y `tokens-pos.css`), piezas del kit, axe limpio, sin saltos de 280 a 1440 px, editor, vista
 > y modales perezosos, espaciado revisado. Detalle en `docs/modulos/finanzas.md` §«Parte B · Ventas, POS y Caja».
@@ -1147,6 +1151,8 @@ Para retomar, decirle a la IA: «lee `docs/traspaso.md`, revisa `git log` de `ma
 abiertos, y continúa donde quedó». Con eso basta: la rama y el PR guardan el código; este archivo, el contexto.
 
 ### En curso
+- **Eco, eco-1 (25-dic, hilo «Estructurar asistente de IA Eco Jarvis»):** rama `claude/project-thread-ecibxi`, migración 153.
+  PR #582, aprobada por Carlos con capturas. Sigue eco-2 (finanzas y e-CF). Plan `docs/plan-eco-gratis.md`.
 - **Parte B · Ventas, POS y Caja (25-dic, hilo «Pasar Ventas, POS y Caja por las 8 fases»):** rama
   `claude/project-thread-gdtdf2`. M0 a M7 de `modulos/ventas` (lista, documento, caja, equipos, validar) y `modulos/pos`.
   No toca la lógica de cobro ni la API; coordina en `index.css` y `estilos/modulos-propios.css`. M0–M7 hechas; PR con
