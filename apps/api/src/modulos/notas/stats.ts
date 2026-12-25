@@ -1,5 +1,6 @@
 import { DIAS_BORRADOR_VIEJO, type PeriodoNotas, type StatsNotas } from '@ecovita/shared';
 import { sel, uno } from '@/lib/pg';
+import { HOY } from './comun';
 
 /**
  * Indicadores y gráficas (neStats del CRM): estados, hoy/ayer/mes/mes anterior, con estudios, minigráfica de 14 días,
@@ -7,7 +8,6 @@ import { sel, uno } from '@/lib/pg';
  * de Santo Domingo (el CRM usaba la hora del servidor).
  */
 const MESES = ['ene', 'feb', 'mar', 'abr', 'may', 'jun', 'jul', 'ago', 'sep', 'oct', 'nov', 'dic'];
-const HOY = `(now() AT TIME ZONE 'America/Santo_Domingo')::date`;
 const N = `FROM clinico.notas_evolucion n WHERE n.deleted_at IS NULL`;
 
 export async function statsNotas(periodo0: string): Promise<StatsNotas> {

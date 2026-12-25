@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { extraVacio } from '@ecovita/shared';
+import { clasificar } from '../src/modulos/evaluaciones/clasificar';
 import { casillasDeListas } from '../src/modulos/evaluaciones/casillas';
 
 const alergia = { tipo: 'medicamento', agente: 'Penicilina', reaccion: 'Urticaria', severidad: 'moderada' };
@@ -20,5 +21,19 @@ describe('evaluación: casillas de cirugías y alergias', () => {
     const v: Record<string, unknown> = { ant_negados: '', ant_alergias_med: true, ant_alergias_med_desc: 'Sulfas' };
     casillasDeListas(v, extraVacio(), { quirurgicos: null, alergias: { ninguna: false, lista: [] } });
     expect(v).toMatchObject({ ant_alergias_med: true, ant_alergias_med_desc: 'Sulfas' });
+  });
+});
+
+describe('evaluación: clasificación de la lista', () => {
+  const con = (sis: number, dia: number, mas: object = {}) => clasificar({ sv_presion_sistolica: sis, sv_presion_diastolica: dia, ...mas });
+  it('desde 140/90 sale «Referido», como pide el formulario; por debajo no cambia', () => {
+    expect(con(139, 89)).toBe('sano');
+    expect(con(140, 80)).toBe('referido');
+    expect(con(120, 90)).toBe('referido');
+    expect(con(150, 95)).toBe('referido');
+    expect(con(130, 80, { ant_hipertension: true, medicamentos_actuales: 'Losartán' })).toBe('tratado');
+  });
+  it('sigue el umbral que la clínica configuró', () => {
+    expect(clasificar({ sv_presion_sistolica: 145, sv_presion_diastolica: 85 }, { pa_e1: [150, 95] })).toBe('sano');
   });
 });

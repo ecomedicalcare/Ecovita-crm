@@ -2,7 +2,7 @@ import { CLAVES_VITALES, frasesNota, type ContextoNota, type EpisodioNotas, type
 import { sel, uno } from '@/lib/pg';
 import { cfg } from '../acceso/config';
 import { sanear } from '../medicolegal/plantillas';
-import { COLS, DESDE, aFila, err, nn, puede, s, type Quien } from './comun';
+import { COLS, DESDE, VERSION, aFila, err, nn, puede, s, type Quien } from './comun';
 import { medicosNota, origenAbierto, origenNota, vitalesDe } from './origen';
 
 /**
@@ -14,7 +14,7 @@ const col = (o: OrigenNota) => (o === 'evaluacion' ? 'n.evaluacion_id' : 'n.cons
 const V = CLAVES_VITALES.map((k) => `n.${k}`).join(', ');
 
 export async function episodioNotas(q: Quien, origen: OrigenNota, id: number): Promise<EpisodioNotas> {
-  const o = await origenNota(origen, id);
+  const o = await origenNota(origen, id, true);
   const notas = (await sel<Fila>(`SELECT ${COLS} ${DESDE} WHERE n.deleted_at IS NULL AND ${col(origen)} = :id ORDER BY n.fecha_nota DESC, n.hora_nota DESC NULLS LAST, n.id DESC`, { id })).map(aFila);
   const t = await sel<Fila>(`SELECT n.fecha_nota::text AS f, n.codigo, n.ta_sistolica, n.ta_diastolica, n.fc, n.spo2, n.temperatura, n.peso FROM clinico.notas_evolucion n
     WHERE n.deleted_at IS NULL AND n.estado <> 'anulado' AND ${col(origen)} = :id ORDER BY n.fecha_nota, n.id`, { id });
@@ -29,7 +29,7 @@ export async function episodioNotas(q: Quien, origen: OrigenNota, id: number): P
 async function notaCompleta(id: number): Promise<NotaCompleta & { origen: OrigenNota; origen_id: number }> {
   const r = await uno<Fila>(`SELECT n.id::int, n.codigo, n.estado, n.estado_evolucion, n.fecha_nota::text AS f, to_char(n.hora_nota, 'HH24:MI') AS h, n.proximo_control::text AS prox,
       n.subjetivo, n.objetivo, n.analisis, n.plan, ${V}, n.medico_firma_id::int AS mf, n.origen, n.evaluacion_id::int AS eid, n.consulta_id::int AS cid,
-      to_char(n.firmado_en AT TIME ZONE 'America/Santo_Domingo', 'YYYY-MM-DD HH24:MI') AS firmado, coalesce(n.motivo_anulacion, '') AS motivo, n.legacy_id::int AS legacy_id,
+      to_char(n.firmado_en AT TIME ZONE 'America/Santo_Domingo', 'YYYY-MM-DD HH24:MI') AS firmado, coalesce(n.motivo_anulacion, '') AS motivo, n.legacy_id::int AS legacy_id, ${VERSION} AS version,
       coalesce((SELECT coalesce(nullif(u.nombre, ''), u.usuario) FROM seguridad.usuarios u WHERE u.id = n.medico_usuario_id), '') AS redacto
     FROM clinico.notas_evolucion n WHERE n.id = :id AND n.deleted_at IS NULL`, { id });
   if (!r) throw err('La nota no existe o está en la papelera.', 404, 'no_encontrado');
@@ -41,7 +41,7 @@ async function notaCompleta(id: number): Promise<NotaCompleta & { origen: Origen
     id: Number(r.id), codigo: s(r.codigo), estado: (s(r.estado) || 'borrador') as NotaCompleta['estado'], evolucion: (['mejora', 'estable', 'empeora'].includes(ev) ? ev : null) as NotaCompleta['evolucion'],
     fecha: s(r.f), hora: (r.h as string) ?? null, proximo_control: (r.prox as string) ?? null, subjetivo: sanear(s(r.subjetivo)), objetivo: sanear(s(r.objetivo)),
     analisis: sanear(s(r.analisis)), plan: sanear(s(r.plan)), vitales: vitalesDe(r), medico_firma_id: nn(r.mf), firmado_en: (r.firmado as string) ?? null,
-    motivo_anulacion: s(r.motivo), redacto: s(r.redacto), legacy_id: nn(r.legacy_id), adendas: ad.map((a) => ({ id: Number(a.id), texto: s(a.texto), motivo: s(a.motivo), fecha: s(a.f), autor: s(a.autor) })),
+    motivo_anulacion: s(r.motivo), redacto: s(r.redacto), legacy_id: nn(r.legacy_id), version: s(r.version), adendas: ad.map((a) => ({ id: Number(a.id), texto: s(a.texto), motivo: s(a.motivo), fecha: s(a.f), autor: s(a.autor) })),
     origen: s(r.origen) === 'consulta' ? 'consulta' : 'evaluacion', origen_id: Number(s(r.origen) === 'consulta' ? r.cid : r.eid) || 0,
   };
 }
@@ -53,7 +53,7 @@ export async function contextoNota(q: Quien, id: number, origen0: OrigenNota, or
   const nota = id ? await notaCompleta(id) : null;
   const origen = nota?.origen ?? origen0, origenId = nota?.origen_id ?? origenId0;
   if (!origenId) throw err('Falta la evaluación o la consulta de la nota.');
-  const o = await origenNota(origen, origenId);
+  const o = await origenNota(origen, origenId, !!nota);
   const a = await uno<Fila>(`SELECT n.id::int, n.codigo, n.fecha_nota::text AS f, n.subjetivo, n.objetivo, n.analisis, n.plan, n.estado_evolucion, ${V}
     FROM clinico.notas_evolucion n WHERE n.deleted_at IS NULL AND n.estado <> 'anulado' AND ${col(origen)} = :oid AND n.id <> :id
       AND (:fecha::date IS NULL OR n.fecha_nota <= :fecha::date) ORDER BY n.fecha_nota DESC, n.id DESC LIMIT 1`, { oid: origenId, id: id || 0, fecha: nota?.fecha ?? null });

@@ -28,17 +28,17 @@ export async function anotacionesDash(R: RangoInfo): Promise<Record<string, stri
   return out;
 }
 
-export async function riesgoManana(hoy: string, medico: number | null): Promise<RiesgoDash[]> {
+export async function riesgoManana(hoy: string): Promise<RiesgoDash[]> {
   const filas = await sel<{ id: number; fecha: string; paciente: string; estudio: string; estado: string; origen: string; previas: number; faltas: number }>(`
     WITH man AS (
       SELECT c.id, c.fecha, ${PID('c.')} AS pid, c.estado, coalesce(c.origen, 'admin') AS origen,
         coalesce(nullif(trim(c.nombre), ''), trim(concat_ws(' ', c.paciente_nombre, c.paciente_apellido)), '—') AS paciente, coalesce(nullif(trim(c.estudio), ''), '—') AS estudio
       FROM agenda.citas c WHERE c.deleted_at IS NULL AND c.estado IN ('pendiente', 'confirmada')
-        AND (c.fecha AT TIME ZONE 'America/Santo_Domingo')::date = :hoy::date + 1 AND (:m::bigint IS NULL OR c.medico_id = :m))
+        AND (c.fecha AT TIME ZONE 'America/Santo_Domingo')::date = :hoy::date + 1)
     SELECT man.id, to_char(man.fecha AT TIME ZONE 'America/Santo_Domingo', 'YYYY-MM-DD"T"HH24:MI:SS') AS fecha, man.paciente, man.estudio, man.estado, man.origen,
       count(h.id)::int AS previas, count(h.id) FILTER (WHERE h.estado IN ('no_show', 'cancelada'))::int AS faltas
     FROM man LEFT JOIN agenda.citas h ON h.deleted_at IS NULL AND ${PID('h.')} = man.pid AND h.fecha < now() AND h.id <> man.id
-    GROUP BY man.id, man.fecha, man.paciente, man.estudio, man.estado, man.origen`, { hoy, m: medico });
+    GROUP BY man.id, man.fecha, man.paciente, man.estudio, man.estado, man.origen`, { hoy });
   const out: RiesgoDash[] = [];
   for (const f of filas) {
     const tasa = f.previas ? f.faltas / f.previas : 0;

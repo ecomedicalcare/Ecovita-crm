@@ -146,8 +146,8 @@ permisos, como hoy.
 | con-1 ✅ (24-dic-2026: versión B, «Consultorio») | Maqueta en `/consultorio` (solo superadmin, fuera del menú, datos ficticios) para aprobar: capturas de la bandeja y de la pantalla de consulta, en celular, tablet y escritorio |
 | con-2 ✅ (PR #556) | Bandeja (4 pestañas, atender siguiente, estados de la Agenda) |
 | con-3 ✅ (PR #556) | Pantalla de consulta (ficha, consulta, historial, guardar y finalizar) |
-| con-4 🟨 (25-dic-2026, PR abierto) | Documentos desde la consulta, más las plantillas Licencia médica y Constancia de asistencia. El estilo viejo de las ventanas de Receta y Certificado queda para la ronda twm-docmed-emitir (exención escrita de Carlos, 25-dic-2026) |
-| con-5 | Panel del médico con «lo mío» siempre y sus tarjetas |
+| con-4 ✅ (25-dic-2026, PR #562) | Documentos desde la consulta, más las plantillas Licencia médica y Constancia de asistencia. El estilo viejo de las ventanas de Receta y Certificado queda para la ronda twm-docmed-emitir (exención escrita de Carlos, 25-dic-2026) |
+| con-5 🟨 (25-dic-2026, PR abierto) | Panel del médico con «lo mío» siempre y sus seis tarjetas: por atender, en consulta, seguimientos, por firmar, mi agenda (7 días) y mis cifras |
 | con-6 | Tarjetas otorgadas por el superadmin y Paneles por rol |
 | con-7 | Panel de Recepción (el triaje de Enfermería queda en duda, D5) |
 | con-8 | Historia como archivo, enlaces desde Agenda y Médicos, retiro del modal de 3 pasos, menú del médico |

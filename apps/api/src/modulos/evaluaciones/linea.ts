@@ -1,6 +1,8 @@
 import { quitarEtiquetas, type ArchivoLinea, type EvalLinea, type LineaTiempoEval, type NotaLinea } from '@ecovita/shared';
 import { sel, uno } from '@/lib/pg';
-import { CLINICOS, DIAS_REST, clasificar, err, nOrNull, s } from './comun';
+import { CLINICOS, DIAS_REST, err, nOrNull, s } from './comun';
+import { clasificar } from './clasificar';
+import { umbrales } from './firma';
 
 /**
  * linea_tiempo (RONDA 43): el paciente, todas sus evaluaciones (más reciente primero) y, de cada una, sus notas de
@@ -26,12 +28,12 @@ export async function lineaTiempo(pid0: number, evalId: number): Promise<LineaTi
       (SELECT ld.id::int FROM documentos.medico_legales ld WHERE ld.evaluacion_id = e.id AND ld.deleted_at IS NULL ORDER BY ld.id DESC LIMIT 1) AS doc_id
     FROM clinico.evaluaciones e LEFT JOIN clinico.medicos m ON m.id = e.medico_firma_id LEFT JOIN ocupacional.empresas emp ON emp.id = e.empresa_id
     WHERE e.paciente_id = :pid AND e.deleted_at IS NULL ORDER BY e.creado_en DESC, e.id DESC LIMIT 60`, { pid });
-  const evals = new Map<number, EvalLinea>();
+  const evals = new Map<number, EvalLinea>(), u = await umbrales();
   for (const r of rows) {
     evals.set(Number(r.id), {
       id: Number(r.id), codigo: s(r.codigo), estado: s(r.estado) as EvalLinea['estado'], creado: s(r.creado), dias_vigencia: nOrNull(r.dias_vigencia),
       fecha_vencimiento: (r.fv as string) ?? null, dias_restantes: nOrNull(r.dr), empresa: (r.empresa as string) ?? null, medico: (r.medico as string) ?? null,
-      medico_sexo: (r.msexo as string) ?? null, clasificacion: clasificar(r), doc_id: nOrNull(r.doc_id),
+      medico_sexo: (r.msexo as string) ?? null, clasificacion: clasificar(r, u), doc_id: nOrNull(r.doc_id),
       conclusion: corto(s(r.impresion_clinica) || r.observaciones_medicas), aptitud: s(r.aptitud), notas: [], archivos: [],
     });
   }

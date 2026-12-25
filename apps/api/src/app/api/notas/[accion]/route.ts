@@ -6,6 +6,7 @@ import { buscarOrigenes, detalleNota, listaNotas, opcionesNotas } from '@/modulo
 import { statsNotas } from '@/modulos/notas/stats';
 import { csvNotas } from '@/modulos/notas/csv';
 import { anularNota, eliminarNotas } from '@/modulos/notas/escribir';
+import { medicoFirmante } from '@/modulos/notas/origen';
 import { contextoNota, episodioNotas } from '@/modulos/notas/episodio';
 import { adendaNota, firmarNota, guardarNota } from '@/modulos/notas/guardar';
 import type { GuardarNota } from '@ecovita/shared';
@@ -21,6 +22,7 @@ export const GET = conAuth<P>('puede_ver_evaluaciones', async (req, ctx, { accio
   if (accion === 'csv') return csvNotas(q, filtrosDe(sp), peticionDe(req));
   const r: Record<string, () => Promise<unknown>> = {
     opciones: () => opcionesNotas(q), lista: () => listaNotas(filtrosDe(sp), Number(sp.get('page')) || 1), stats: () => statsNotas(sp.get('periodo') ?? '6m'),
+    medico: () => medicoFirmante(Number(sp.get('id')) || 0),
     detalle: () => detalleNota(Number(sp.get('id')) || 0),
     episodio: () => episodioNotas(q, sp.get('origen') === 'consulta' ? 'consulta' : 'evaluacion', Number(sp.get('id')) || 0),
     nota: () => contextoNota(q, Number(sp.get('id')) || 0, sp.get('origen') === 'consulta' ? 'consulta' : 'evaluacion', Number(sp.get('origen_id')) || 0), origenes: () => buscarOrigenes(sp.get('q') ?? '', Number(sp.get('paciente')) || 0),

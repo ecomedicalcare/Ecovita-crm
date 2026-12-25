@@ -172,3 +172,22 @@ no se edita: se corrige con adenda y «Reeditar» queda solo para borradores (F2
   y el buscador del modal «Nueva nota».
 - Seguridad: permisos por acción en la API, PDF/ZIP/CSV en la bitácora, HTML del editor saneado en la API (lista blanca
   del CRM), firma y sello incrustados (nunca la ruta), sin JS en línea en el documento (la barra se conecta con `activarDoc`).
+
+## Fallas corregidas (25-dic-2026, antes de la Parte B)
+Pruebas: `e2e/flujos/50-notas-evolucion.spec.ts` y `packages/shared/test/notas-vitales.test.ts`.
+- **Texto viejo al reabrir un borrador:** se abría con la copia en memoria y el siguiente guardado borraba lo último escrito.
+  Cada visita pide los datos de nuevo (`PaginaNota`).
+- **Guardado** (`nota/useGuardado.ts`): dos Ctrl+S en una nota nueva creaban dos borradores; lo escrito mientras se guardaba
+  quedaba como guardado; si fallaba no reintentaba; salir por el menú perdía los cambios sin preguntar.
+- **Dos personas en el mismo borrador:** el segundo guardado avisa (`version`, código `cambio_ajeno`) y pregunta.
+- **Firma y autoguardado a la vez:** la nota firmada ya no puede cambiar (fila tomada y `estado = 'borrador'` en el UPDATE).
+- **Signos imposibles** (temperatura 380) se borraban en silencio; ahora se dicen con su campo (`revisarVitales`). La presión
+  con una sola cifra no se firma: no salía en el PDF.
+- **Al firmar** se leen el paciente, quién firma y los signos anormales; avisa si el texto todavía dice que son normales.
+- Fecha futura, próximo control anterior a la nota y médico inactivo se rechazan (antes se cambiaban o se borraban solos).
+- La nota de una evaluación anulada no se firma. Las notas cuya evaluación o consulta está en la papelera se pueden abrir,
+  y las consultas en la papelera ya no salen en «Nueva nota» (que ahora también busca por código `CONS-`).
+- La lectura de una nota firmada por un médico que ya no está activo decía «Sin médico firmante».
+- La firma y el sello viajan solo para el médico elegido (`GET /api/notas/medico`), no los de todos.
+- CSV sin fórmulas, «Borradores» bien escrito, aviso en menores de 18, micrófono apagado al salir y «+3 días» con la fecha
+  de Santo Domingo.

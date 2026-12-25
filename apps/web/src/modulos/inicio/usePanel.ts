@@ -9,7 +9,7 @@ import { useConsulta, useVista } from '@/lib/consulta';
  * consulta a /api/dashboard/datos. Mientras llega el período nuevo se sigue viendo el anterior (sin parpadeo) y se
  * refresca solo cada 2 minutos si la pestaña está visible.
  */
-export interface FiltroPanel { rango: RangoRep; desde: string; hasta: string; vista: PerfilDash | ''; /** '0' = «Todas» en Mi consulta. */ mios?: '' | '0' }
+export interface FiltroPanel { rango: RangoRep; desde: string; hasta: string; vista: PerfilDash | ''; /** '0' = «Todas» en el panel del médico (la API solo lo oye del superadmin). */ mios?: '' | '0' }
 const CLAVE_PRIVADO = 'ecognia:dash:privado', CLAVE_AUTO = 'ecognia:dash:auto';
 const leerPrivado = () => { try { return localStorage.getItem(CLAVE_PRIVADO) === '1'; } catch { return false; } };
 /** «Actualizar solo» del menú ⋯: encendido por defecto, se recuerda en el equipo. */

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { aptitudSugerida, autoVigentes, claveHallazgo, decisionDe, extraVacio, filasIncompletas, fueraDeLoPosible, hallazgosAuto, limpiarExtraEval, limpiarUmbrales, quitarEtiquetas, revisarEval, umbralMalo, UMBRALES_EVAL, type ExtraEval, type ValoresEval } from '../src/index';
+import { aptitudSugerida, autoVigentes, claveHallazgo, decisionDe, extraVacio, faltaParaFirmar, filasIncompletas, fueraDeLoPosible, hallazgosAuto, limpiarExtraEval, limpiarUmbrales, quitarEtiquetas, revisarEval, umbralMalo, UMBRALES_EVAL, type ExtraEval, type ValoresEval } from '../src/index';
 
 const auto = (v: ValoresEval, ex: ExtraEval = extraVacio()) => hallazgosAuto(v, ex, 'M', null);
 const pa = (s: number, d: number) => ({ sv_presion_sistolica: s, sv_presion_diastolica: d });
@@ -66,5 +66,15 @@ describe('evaluación: lo escrito no cambia solo', () => {
     expect(umbralMalo({ ...UMBRALES_EVAL, pa_elevada: [999, 80] })?.clave).toBe('pa_elevada.0');
     expect(umbralMalo({ ...UMBRALES_EVAL, fc_alta: '' })?.clave).toBe('fc_alta');
     expect(limpiarUmbrales({ ...UMBRALES_EVAL, pa_elevada: [130, 50] }).pa_elevada).toEqual([130, 50]);
+  });
+});
+
+describe('evaluación: qué exige la firma (Carlos, 25-dic-2026)', () => {
+  const campos = (laboral: boolean, aptitud: string, firma: string) => faltaParaFirmar({ laboral, aptitud, firma }).map((x) => x.campo);
+  it('la firma del paciente siempre, y la aptitud solo en las laborales', () => {
+    expect(campos(false, '', '')).toEqual(['firma_paciente_img']);
+    expect(campos(false, '', 'data:image/png;base64,AA')).toEqual([]);
+    expect(campos(true, '', '')).toEqual(['aptitud', 'firma_paciente_img']);
+    expect(campos(true, 'no_apto', 'data:image/png;base64,AA')).toEqual([]);
   });
 });

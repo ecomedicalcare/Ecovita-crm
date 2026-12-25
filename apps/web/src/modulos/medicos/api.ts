@@ -58,7 +58,7 @@ export const enCrm = {
   misHistorias: () => '/historia-clinica?vista=mios',
   agenda: (cita?: number) => (cita ? `/agenda?cita=${cita}` : '/agenda'),
   evaluacion: (id: number) => `/evaluacion_medica/${id}/editar`,
-  nota: (evaluacionId: number) => `/notas-evolucion/evaluacion/${evaluacionId}`,
+  nota: (id: number) => `/notas-evolucion/${id}`,
   evaluaciones: (q = '') => `/evaluacion_medica${q}`,
 };
 /** ag-1c: ausencias del médico (días en que no atiende). */

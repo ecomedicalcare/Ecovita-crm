@@ -22,7 +22,7 @@ export async function bloqueAgendaDash(R: RangoInfo, keys: string[], kpis: Datos
   const citas = await bloqueCitas(R, keys, kpis, hallazgos, R.hasta);
   const p = { d: R.desde, h: R.hasta_calc, pd: R.prev_desde, ph: R.prev_hasta, hoy: R.hoy };
   const k = claveSql('c.fecha', R.agrupar);
-  const [notas, riesgo] = await Promise.all([anotacionesDash(R), riesgoManana(R.hoy, null)]);
+  const [notas, riesgo] = await Promise.all([anotacionesDash(R), riesgoManana(R.hoy)]);
   const [hoyF, prox, prevF, desF, medF, base] = await Promise.all([
     sel<{ k: string; n: number }>(`SELECT c.estado AS k, count(*)::int AS n FROM agenda.citas c WHERE ${VIVA} AND ${diaSql('c.fecha')} = :hoy::date GROUP BY 1`, p),
     sel<ProximaDash>(`SELECT c.id, to_char(c.fecha AT TIME ZONE 'America/Santo_Domingo', 'YYYY-MM-DD"T"HH24:MI:SS') AS fecha, coalesce(nullif(trim(c.nombre), ''), trim(concat_ws(' ', c.paciente_nombre, c.paciente_apellido)), '—') AS paciente,
@@ -87,23 +87,4 @@ export async function bloqueAgendaDash(R: RangoInfo, keys: string[], kpis: Datos
     pico: pico?.k ?? null,
     inasistencia: { v: iA, prev: iB, delta: iB === null ? null : r1(iA - iB) },
   };
-}
-
-/** «Mi consulta» (dash-4): las citas de hoy y las próximas solo del médico ligado al usuario (clinico.medicos.usuario_id). */
-export async function medicoDeUsuario(uid: number): Promise<number | null> {
-  const r = await sel<{ id: number }>('SELECT id FROM clinico.medicos WHERE usuario_id = :u AND deleted_at IS NULL AND activo LIMIT 1', { u: uid }).catch(() => []);
-  return r[0] ? Number(r[0].id) : null;
-}
-export async function hoyDeMedico(R: RangoInfo, medico: number): Promise<Pick<AgendaDash, 'hoy' | 'proximas' | 'riesgo'>> {
-  const p = { hoy: R.hoy, m: medico };
-  const [hoyF, prox] = await Promise.all([
-    sel<{ k: string; n: number }>(`SELECT c.estado AS k, count(*)::int AS n FROM agenda.citas c WHERE ${VIVA} AND c.medico_id = :m AND ${diaSql('c.fecha')} = :hoy::date GROUP BY 1`, p),
-    sel<ProximaDash>(`SELECT c.id, to_char(c.fecha AT TIME ZONE 'America/Santo_Domingo', 'YYYY-MM-DD"T"HH24:MI:SS') AS fecha, coalesce(nullif(trim(c.nombre), ''), trim(concat_ws(' ', c.paciente_nombre, c.paciente_apellido)), '—') AS paciente,
-        coalesce(nullif(trim(c.estudio), ''), '—') AS estudio, c.estado FROM agenda.citas c
-      WHERE ${VIVA} AND c.medico_id = :m AND c.fecha >= now() AND c.estado IN ('pendiente', 'confirmada') ORDER BY c.fecha LIMIT 8`, p),
-  ]);
-  const desglose: Record<string, number> = {};
-  for (const r of hoyF) desglose[r.k] = r.n;
-  return { hoy: { total: hoyF.reduce((s, r) => s + r.n, 0), por_atender: (desglose.pendiente ?? 0) + (desglose.confirmada ?? 0), desglose }, proximas: prox,
-    riesgo: await riesgoManana(R.hoy, medico) };
 }
