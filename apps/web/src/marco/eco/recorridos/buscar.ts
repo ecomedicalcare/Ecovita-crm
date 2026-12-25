@@ -13,13 +13,15 @@ export function seVe(e: Element): boolean {
   return r.width > 2 && r.height > 2 && x + r.width > 4 && x < innerWidth - 4 && getComputedStyle(e).visibility !== 'hidden';
 }
 
-export function buscar(busca: string): HTMLElement | null {
+/** Primero dentro del módulo: la cabecera también tiene un «Buscar…». `enMarco`, para lo que está en el menú y la cabecera. */
+export function buscar(busca: string, enMarco = false): HTMLElement | null {
   for (const una of busca.split('|')) {
     if (una === 'main') return document.querySelector('main');
     if (una.startsWith('#')) { const e = document.querySelector<HTMLElement>(una); if (e && seVe(e)) return e; continue; }
     const corte = una.indexOf(':'), papel = una.slice(0, corte), dice = limpio(una.slice(corte + 1));
     // Un título señala su tarjeta entera, no solo la línea
-    const e = [...document.querySelectorAll<HTMLElement>(NATIVOS[papel] ?? papel)].find((x) => !x.closest('[data-eco-recorrido]') && nombre(x).startsWith(dice) && seVe(x));
+    const todos = [...document.querySelectorAll<HTMLElement>(NATIVOS[papel] ?? papel)].filter((x) => !x.closest('[data-eco-recorrido]') && nombre(x).startsWith(dice) && seVe(x));
+    const e = (enMarco ? undefined : todos.find((x) => x.closest('main'))) ?? todos[0];
     if (e) return /^h\d$/.test(papel) ? (e.closest<HTMLElement>('section,article,[data-slot=card],.ck-card') ?? e) : e;
   }
   return null;

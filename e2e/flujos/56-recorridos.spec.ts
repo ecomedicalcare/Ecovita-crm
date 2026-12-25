@@ -28,7 +28,7 @@ test('recorre la Agenda entera, se maneja con el teclado y la deja marcada', asy
   const paso = page.locator('[data-eco-recorrido="agenda"]');
   await paso.getByRole('button', { name: 'Empezar' }).click();
   await expect(page).toHaveURL(/\/agenda/);
-  await expect(paso.getByText('Agenda. Paso 1 de 8')).toBeVisible();
+  await expect(paso.getByText('Paso 1 de 8')).toBeVisible();
   await page.keyboard.press('ArrowRight');
   await expect(paso.getByRole('heading', { name: 'Las vistas' })).toBeFocused();
   await paso.getByRole('button', { name: 'Atrás' }).click();
@@ -71,4 +71,37 @@ test('sin permiso no sale el recorrido, ni en la lista ni en la respuesta', asyn
   const eco = await elegir(page);
   await expect(eco.locator('[data-recorrido="consultorio"]')).toBeVisible();
   await expect(eco.locator('[data-recorrido="facturacion"]')).toHaveCount(0);
+});
+
+test('señala lo del módulo, espera a que cargue y se cierra si la persona se va', async ({ page }) => {
+  await preparar(page);
+  // Con internet lento no se queda con lo primero que aparece
+  await page.route('**/api/inventario/**', async (r) => { await new Promise((ok) => setTimeout(ok, 2500)); await r.continue().catch(() => undefined); });
+  let eco = await elegir(page);
+  await eco.locator('[data-recorrido="inventario"]').click();
+  const paso = page.locator('[data-eco-recorrido]'), sigue = paso.getByRole('button', { name: /^(Empezar|Siguiente)$/ });
+  await sigue.click({ timeout: 15_000 });
+  await expect(paso.getByText('Paso 1 de 7')).toBeVisible();
+  while (!(await paso.getByRole('heading', { name: 'Buscar' }).count())) await sigue.click();
+  // La cabecera también tiene un «Buscar…»: la luz va en el del módulo
+  await expect.poll(async () => (await paso.locator('.eco-foco').boundingBox())!.y).toBeGreaterThan(60);
+  // Encender la voz no mueve de paso, y la rueda no se lleva la pantalla
+  await paso.getByRole('button', { name: 'Leer en voz alta' }).click();
+  await expect(paso.getByRole('heading', { name: 'Buscar' })).toBeVisible();
+  const y = await page.evaluate(() => scrollY);
+  await page.mouse.move(300, 500);
+  await page.mouse.wheel(0, 400);
+  await page.waitForTimeout(300);
+  expect(await page.evaluate(() => scrollY)).toBe(y);
+  await page.goBack();
+  await expect(paso).toHaveCount(0);
+  // Con algo sin guardar, «Seguir editando» devuelve el formulario
+  await page.goto('/ventas/nueva');
+  await page.getByRole('textbox').first().waitFor();
+  await page.locator('main textarea').last().fill('algo sin guardar');
+  eco = await elegir(page);
+  await eco.locator('[data-recorrido="agenda"]').click();
+  await page.getByRole('button', { name: 'Seguir editando' }).click();
+  await expect(paso).toHaveCount(0, { timeout: 5000 });
+  await expect(page).toHaveURL(/\/ventas\/nueva/);
 });

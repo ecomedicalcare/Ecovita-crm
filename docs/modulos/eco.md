@@ -14,10 +14,16 @@ Plan: `docs/plan-eco-gratis.md`. Sin IA de pago ni servicios externos.
 | Esfera: resultados | `resumen.ts` (qué ve cada quien) y `tarjetas.ts` (la cuenta de cada módulo) |
 | Rutas | `/api/eco/{inicio,resumen,preguntar,opinar}` (cualquier sesión) y `/api/eco/admin/{panel,ensenar,descartar,quitar}` |
 | Pantalla | `apps/web/src/marco/eco/`; se baja al abrirla. `PantallaEco` (vistas), `escena.ts` (dónde va la esfera), `esfera.ts` (el dibujo), `useGuion.ts` y `voz.ts` (lo que dice). Colores en `estilos/tokens-eco.css` |
-| Pruebas | `apps/api/test/eco-1-motor.test.ts`, `eco-1b-resumen.test.ts`, `e2e/flujos/55-eco.spec.ts` |
+| Pruebas | `apps/api/test/eco-1-motor.test.ts`, `eco-1b-resumen.test.ts`, `e2e/flujos/55-eco.spec.ts`, `56-recorridos.spec.ts` |
 
 ## Qué hace
 - **Dónde se abre:** botón de la cabecera, menú de la cuenta (en el celular, dentro de un módulo) y Ctrl+K.
+- **Recorridos (eco-3, Carlos 25-dic-2026):** en la pestaña «Recorridos» se elige un módulo; Eco lo abre, atenúa la pantalla e
+  ilumina cada parte con su explicación. Solo enseña: lo de atrás no se puede tocar. Salen solo los módulos y las partes que la
+  persona puede ver. También se pide en el chat («recorrido de inventario»). Los pasos están en
+  `marco/eco/recorridos/*.ts` y se buscan por el nombre accesible del botón o la zona: **si un módulo cambia ese nombre, se
+  actualiza el paso** (el flujo 56 falla solo si se queda con menos de dos pasos; con uno perdido, el paso se salta). Un módulo nuevo agrega su clave en
+  `CLAVES_RECORRIDO` (`packages/shared/src/eco.ts`) y sus pasos. Lo ya visto se guarda en el equipo (solo claves de módulo).
 - **Esfera (eco-1b, Carlos 25-dic-2026):** pantalla completa que nace del botón. Dice cómo va el día y enseña el resultado de
   cada módulo; tocar uno lo abre de cerca, con su botón. «Esfera · Chat» cambia de modo. Siempre en la noche de Ecognia.
 - **Qué ve cada quien:** su permiso y las tarjetas que le otorgaron en el panel. El médico, lo suyo; Recepción, su mostrador.

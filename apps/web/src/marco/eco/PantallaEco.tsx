@@ -35,9 +35,13 @@ export function PantallaEco({ abierto, onCerrar }: { abierto: boolean; onCerrar:
   const [recorrido, setRecorrido] = useState<string | null>(null), [vista0, setVista0] = useState<Vista>('esfera');
   const volver = useRef<() => void>(() => undefined);
   // Primero la esfera regresa a su botón y luego se cierra el fondo
-  const cerrar = () => { volver.current(); setTimeout(onCerrar, sinMovimiento() ? 0 : 240); };
+  const espera = useRef<ReturnType<typeof setTimeout>>(undefined);
+  const cerrar = () => { clearTimeout(espera.current); volver.current(); setTimeout(onCerrar, sinMovimiento() ? 0 : 240); };
   // El recorrido empieza cuando la pantalla de Eco ya se fue
-  const recorrer = (clave: string) => { cerrar(); setVista0('esfera'); setTimeout(() => setRecorrido(clave), sinMovimiento() ? 60 : 700); };
+  const recorrer = (clave: string) => { cerrar(); setVista0('esfera'); espera.current = setTimeout(() => setRecorrido(clave), sinMovimiento() ? 60 : 700); };
+  // Si vuelve a abrir a Eco antes de que empiece, manda lo último; y durante el recorrido Eco queda cerrado
+  useEffect(() => { if (abierto) clearTimeout(espera.current); }, [abierto]);
+  useEffect(() => { if (recorrido && abierto) onCerrar(); }, [recorrido, abierto, onCerrar]);
   if (recorrido) return <Recorrido clave={recorrido} voz={voz} setVoz={setVoz} alCerrar={alCerrar} onSalir={() => setRecorrido(null)} onOtro={() => { setRecorrido(null); setVista0('recorridos'); setTimeout(abrirEco, 60); }} />;
   return (
     <D.Root open={abierto} onOpenChange={(o) => !o && cerrar()}>
