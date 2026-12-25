@@ -10,6 +10,7 @@ const manana = () => new Date(new Date(`${hoy()}T12:00:00Z`).getTime() + 86_400_
 
 test('marca la llegada y confirma la cita de mañana sin salir del panel', async ({ page, request }) => {
   test.setTimeout(90_000);
+  page.setDefaultTimeout(20_000); // si un paso no se puede dar, la falla dice cuál
   const s = await sesion(request), sufijo = letras();
   const crear = async (apellido: string, fecha: string, costo = 0, hora = '07:00') => (await s.enviar('agenda/guardar', { uuid: crypto.randomUUID(), nombre: 'Panel', apellido, telefono: '809-555-0152', fecha, hora, medico_id: 9001,
     estudios: [{ estudio: 'Consulta general', costo, medico_id: 9001 }], forzar: true })).id as number;
@@ -35,8 +36,8 @@ test('marca la llegada y confirma la cita de mañana sin salir del panel', async
     await page.getByRole('button', { name: `Confirmar Panel ${deManana}` }).click();
     await expect(page.getByRole('button', { name: `Confirmar Panel ${deManana}` })).toHaveCount(0);
     expect(await cita(b)).toMatchObject({ estado: 'confirmada' });
-    // «Deshacer» la devuelve
-    await page.getByRole('button', { name: 'Deshacer' }).last().click();
+    // «Deshacer» la devuelve. El aviso de la llegada puede seguir detrás: se toca el de delante, que es el de esta cita
+    await page.locator('[data-sonner-toast][data-front="true"]').getByRole('button', { name: 'Deshacer' }).click();
     await expect(page.getByRole('button', { name: `Confirmar Panel ${deManana}` })).toBeVisible();
 
     // Con costo y sin pagar, sale en «Por cobrar»; la otra no tiene costo
