@@ -28,6 +28,8 @@ documentos salen de esa atención. Los demás módulos son vistas y listas de lo
 - [x] **N3.** El certificado laboral o de aptitud física toma la aptitud de la evaluación cuando la hay (no se teclea de nuevo).
 - [x] **N4.** Médicos queda como directorio y ajustes del médico (perfil, horario, ausencias, firma y sello, ARS,
   honorarios, ficha PDF); «Mi día», Consultas, Pacientes y Evolución pasan a un resumen con «Abrir consultorio».
+- [x] **N5.** La presión arterial se califica con ACC/AHA 2017 en todo Ecognia: normal < 120/80, elevada 120–129,
+  hipertensión grado 1 desde 130/80 (Carlos, 25-dic-2026). Tabla única: `packages/shared/src/signos-vitales.ts`.
 
 ## Rondas (una a la vez, cada una con su PR; nada firmado cambia y no se borra ningún dato)
 | Ronda | Qué |
