@@ -1,17 +1,17 @@
 {
   "fecha": "2026-12-25",
   "totales": {
-    "hojas": 163,
-    "lineas": 13306,
-    "hex": 2007,
-    "important": 240,
-    "medias": 545,
+    "hojas": 160,
+    "lineas": 13057,
+    "hex": 1986,
+    "important": 239,
+    "medias": 533,
     "lineasPhp": 2444,
-    "hojasEnModulos": 77,
+    "hojasEnModulos": 74,
     "variablesUnicas": 738,
-    "clasesPisadas": 164,
-    "estiloEnLinea": 484,
-    "hexEnTsxModulos": 340,
+    "clasesPisadas": 161,
+    "estiloEnLinea": 470,
+    "hexEnTsxModulos": 326,
     "claseArbitraria": 0
   },
   "porCapa": {
@@ -58,11 +58,11 @@
       "medias": 7
     },
     "modulo": {
-      "hojas": 77,
-      "lineas": 6889,
-      "hex": 1199,
-      "important": 118,
-      "medias": 312
+      "hojas": 74,
+      "lineas": 6640,
+      "hex": 1178,
+      "important": 117,
+      "medias": 300
     },
     "otra": {
       "hojas": 2,
@@ -111,15 +111,12 @@
     "modulos/docmed/emitir/emitir.css",
     "modulos/docmed/envio/envio.css",
     "modulos/docmed/visor/visor.css",
-    "modulos/evaluaciones/envios/envios.css",
-    "modulos/evaluaciones/evaluaciones.css",
     "modulos/evaluaciones/form/form-2.css",
     "modulos/evaluaciones/form/form-3.css",
     "modulos/evaluaciones/form/form-4.css",
     "modulos/evaluaciones/form/form-5.css",
     "modulos/evaluaciones/form/form-6.css",
     "modulos/evaluaciones/form/form.css",
-    "modulos/evaluaciones/historia/historia.css",
     "modulos/gastoexpress/gastoexpress.css",
     "modulos/inventario/compras/compras.css",
     "modulos/inventario/inventario-2.css",
@@ -177,17 +174,17 @@
       "hex": 233,
       "important": 15
     },
-    "evaluaciones": {
-      "hojas": 9,
-      "lineasCss": 772,
-      "hex": 145,
-      "important": 2
-    },
     "certificados": {
       "hojas": 4,
       "lineasCss": 564,
       "hex": 164,
       "important": 4
+    },
+    "evaluaciones": {
+      "hojas": 6,
+      "lineasCss": 523,
+      "hex": 124,
+      "important": 1
     },
     "historia": {
       "hojas": 4,

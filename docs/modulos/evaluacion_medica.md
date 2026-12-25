@@ -280,3 +280,19 @@ Al cerrar evaluacion-3: Historia clínica › Documentos y Pacientes abren las e
 - [x] **Aprobado por Carlos (24-dic, «Aplicar los tres»):** barra de guardar en una sola fila en el celular («Cancelar ·
       Guardar · Firmar»), una sola leyenda en «Últimos 30 días» y sin «Editar» en las firmadas (se corrigen con «Reabrir»).
 - **Espera a Carlos:** desde qué presión deja de salir «Sano» (hoy un 150/95 sale «Sano»).
+
+## Parte B · M0 a M7, entrega 1: lista, resumen, historia y envíos (25-dic-2026)
+- **M0:** medido con `medir.cjs` y capturas «antes» en 1440 y 390 px, claro y oscuro.
+- **M1:** todo con piezas del kit y Tailwind; se borraron `evaluaciones.css`, `historia.css` y `envios.css`. El kit gana
+  `Anillo`, `Buscador` con su tecla, `Fila` con color y clic, `CeldaPrincipal` y `BotonIcono` con enlace (en `/kit`).
+- **M2:** la gráfica del Resumen es la del kit, con 2D · 3D y burbuja.
+- **M4:** el panel y los modales se bajan al abrirlos; «Actualizado hace…» y «Reintentar».
+- **M6:** 240 a 1440 px sin ensanchar la página, claro y oscuro, axe sin fallas en 5 vistas.
+- **Historia:** el mapa de fechas pone un punto por día y sale solo si hay más de un día.
+- **Fallas de `probador-botones`, corregidas:** un filtro tocado justo después de escribir en la búsqueda se perdía; la
+  caja de búsqueda no se vaciaba al volver por el menú; el foco no volvía al cerrar un panel (pieza `Panel`, sirve a todo
+  el CRM) y con «reducir movimiento» no entraba; «Adjuntar estudios» y «Ver estudios» no bajaban a la sección; se podía
+  mandar a un correo mal escrito.
+- El aviso de eliminar ya no promete restaurar desde una papelera que todavía no existe (plan pap-0 a pap-4).
+- Pruebas: `e2e/flujos/48-evaluacion-lista.spec.ts` y `apps/web/test/evaluacion-correos.test.ts`.
+- **Sigue la entrega 2:** el formulario y el cierre del módulo (rama `modulo/evaluacion_medica-form`).

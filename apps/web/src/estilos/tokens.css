@@ -194,7 +194,7 @@
   --peligro-texto: var(--ck-danger);
   --ok-texto: color-mix(in oklab, var(--ck-ok) 80%, black);
   --aviso-texto: color-mix(in oklab, var(--ck-warn) 70%, black);
-  --info-texto: var(--ck-info);
+  --info-texto: color-mix(in oklab, var(--ck-info) 85%, black);
 }
 [data-theme='dark'] {
   color-scheme: dark;
