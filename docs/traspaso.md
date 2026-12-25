@@ -210,6 +210,22 @@ tokens releídos) gasta mucho más que el trabajo nuevo. Reglas:
 
 ## 6. Dónde quedamos (25-dic-2026)
 
+> **Respaldos · res-1 (25-dic, Carlos eligió este plan).** Respaldo diario cifrado de toda la base, regla 7/4/12, pantalla
+> en `/base-datos` › Respaldos y herramienta para restaurar en una base vacía (`docs/restaurar-respaldo.md`). Migración
+> **148** (la 149 es del Consultorio; la siguiente es la 150). Detalle en `docs/plan-respaldos.md` §7. **Falta que Carlos** cree la clave de
+> recuperación en producción y descargue un respaldo antes de lim-2 (30-dic), más la copia por FTP de la carpeta privada.
+> Sigue res-2: copia en OneDrive, archivos incluidos (necesita la app de Microsoft con permisos de Graph).
+
+> **Parte B · Evaluación médica, fallas primero (24-dic, Carlos: «tiene varios inconvenientes»).** Lo lleva esta cuenta;
+> **Pacientes lo lleva la otra** (aquí quedó un avance sin PR en la rama `claude/project-thread-xmkxsy`). Corregidas 9
+> fallas (se borraba lo escrito, la firma del paciente no dibujaba, laboratorio mal leído…): ficha
+> `docs/modulos/evaluacion_medica.md` §«Parte B · fallas corregidas». Aplicados los 3 cambios visibles
+> que Carlos aprobó (barra del celular en una fila, una leyenda, sin «Editar» en firmadas). **M0 a M7 en dos entregas:** la 1 (lista, resumen,
+> historia y envíos) en `modulo/evaluacion_medica`, espera que Carlos apruebe cómo se ve; la 2 (formulario y cierre) en
+> `modulo/evaluacion_medica-form`.
+> Pendiente de Carlos: desde qué presión deja de salir «Sano». Misma falla de «se borra al volver a la pestaña» por
+> revisar en Nómina (BancoNomina, CfgHonorarios, ReglasPonche, FormatosDecl) y Agenda (PanelAvisos).
+
 > **PACS · visor avanzado en la nube (pacs-d6), plan listo (24-dic, Carlos eligió la opción A).** Carlos lo trabaja
 > desde su otra cuenta. Plan completo (Claude Doc): https://claude.ai/artifact/JbgMWFmwP4gmNh8GZjNaP1; costos y opciones:
 > https://claude.ai/artifact/XpkPXjkXfQou3797V3m68V. Servidor Hetzner CX33 con Orthanc (plugin S3 con cifrado AES-256,
@@ -1121,6 +1137,10 @@ Para retomar, decirle a la IA: «lee `docs/traspaso.md`, revisa `git log` de `ma
 abiertos, y continúa donde quedó». Con eso basta: la rama y el PR guardan el código; este archivo, el contexto.
 
 ### En curso
+- **Consultorio con-4 (25-dic, hilo aparte):** rama `claude/project-thread-40yeq9`. con-1 a con-3 publicadas (PR #556). con-4
+  = documentos dentro de la consulta, licencia médica y constancia de asistencia (migración **150**; la siguiente es la
+  151). Decisiones D7 y D8 en `docs/plan-consultorio.md`. Espera que Carlos apruebe cómo se ve para fusionar. Sigue con-5
+  (panel del médico). Evaluación médica va en otro hilo y Pacientes en la otra cuenta: este hilo no los toca.
 - **Skills externas (20-dic, esta cuenta):** rama `modulo/skills-externas`: ponytail, obsidian-skills y ui-ux-pro-max
   como marketplaces en `.claude/settings.json`; spec-kit con `specify init` (skills `speckit-*` y `.specify/`). Notas y
   commits en `.claude/skills/FUENTES-EXTERNAS.md`. Los 14 documentos de base de la otra cuenta están en el PR #495 (abierto).

@@ -34,3 +34,10 @@ export function escribirDoc(win: Window, html: string, opciones: { imprimir?: bo
   win.document.close();
   activarDoc(win.document, opciones);
 }
+
+/** Ventana en espera: se abre dentro del clic, antes de pedir nada, para que el navegador no la bloquee. null = la bloqueó. */
+export function abrirEspera(txt = 'Preparando el documento…'): Window | null {
+  const w = window.open('', '_blank');
+  if (w) w.document.write(`<p style="font:14px system-ui;padding:2rem;color:#475569">${txt}</p>`);
+  return w;
+}

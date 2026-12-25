@@ -3,10 +3,11 @@ import SignaturePad from 'signature_pad';
 
 /** SignaturePad sobre un lienzo que se ajusta a su caja (y conserva el trazo al cambiar de tamaño), como DlfPad / DlfKiosco. */
 export function usePad(activo: boolean, o: { min: number; max: number; color: string; alto?: (ancho: number) => number }) {
-  const ref = useRef<HTMLCanvasElement>(null), pad = useRef<SignaturePad | null>(null);
+  // El lienzo avisa cuando se monta: dentro de un Modal aparece unos cuadros después de `activo` y con un ref normal el
+  // pad no llegaba a iniciarse (la firma del paciente no dibujaba nada).
+  const [cv, ref] = useState<HTMLCanvasElement | null>(null), pad = useRef<SignaturePad | null>(null);
   const [vacio, setVacio] = useState(true);
   const iniciar = useCallback(() => {
-    const cv = ref.current;
     if (!cv?.parentElement) return;
     const datos = pad.current && !pad.current.isEmpty() ? pad.current.toData() : null;
     const ratio = Math.max(window.devicePixelRatio || 1, 1), r = cv.parentElement.getBoundingClientRect();
@@ -21,14 +22,16 @@ export function usePad(activo: boolean, o: { min: number; max: number; color: st
     p.addEventListener('endStroke', () => setVacio(p.isEmpty()));
     if (datos) { p.fromData(datos); cv.parentElement.classList.add('is-signed'); }
     pad.current = p; setVacio(p.isEmpty());
-  }, [o.min, o.max, o.color, o.alto]);
+  }, [cv, o.min, o.max, o.color, o.alto]);
   useEffect(() => {
-    if (!activo) return;
+    if (!activo || !cv) return;
     const raf = requestAnimationFrame(iniciar);
     window.addEventListener('resize', iniciar);
     return () => { cancelAnimationFrame(raf); window.removeEventListener('resize', iniciar); };
-  }, [activo, iniciar]);
-  const limpiar = () => { pad.current?.clear(); ref.current?.parentElement?.classList.remove('is-signed'); setVacio(true); };
+  }, [activo, cv, iniciar]);
+  // Al desmontarse el lienzo (se cerró el modal) el trazo se olvida: la próxima firma empieza en blanco
+  useEffect(() => () => { pad.current?.off(); pad.current = null; }, [cv]);
+  const limpiar = () => { pad.current?.clear(); cv?.parentElement?.classList.remove('is-signed'); setVacio(true); };
   const imagen = () => (pad.current && !pad.current.isEmpty() ? pad.current.toDataURL('image/png') : '');
   return { ref, vacio, limpiar, imagen };
 }

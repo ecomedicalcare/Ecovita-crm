@@ -18,7 +18,7 @@ export const QUEDA = {
   pacs: ['plantillas_categorias', 'plantillas_informe', 'tipo_categoria', 'equipos', 'frases', 'ia_memoria', 'plantillas_versiones', 'puentes'],
   seguridad: ['aceptaciones_legales', 'cambios_password', 'dispositivos_confianza', 'llaves_acceso', 'rol_permisos', 'sesion_nombres', 'sesiones',
     'usuario_panel', 'usuario_permisos', 'usuario_preferencias', 'usuarios'],
-  sistema: ['configuracion', 'dias_festivos', 'feriados', 'horarios_atencion', 'migraciones'],
+  sistema: ['configuracion', 'dias_festivos', 'feriados', 'horarios_atencion', 'migraciones', 'respaldo_claves', 'respaldos'],
   ventas: ['numeracion', 'pos_bloques', 'pos_equipos'],
 };
 

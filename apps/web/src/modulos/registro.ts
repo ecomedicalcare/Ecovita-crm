@@ -265,6 +265,9 @@ export const MODULOS: Modulo[] = [
     soloSuperadmin: true,
     Pagina: cargar(() => import('./basedatos/PaginaBaseDatos'), 'PaginaBaseDatos'),
   },
+  // con-2 y con-3: la bandeja del médico y su pantalla de consulta; cada uno ve solo lo suyo (lo decide la API)
+  { clave: 'consultorio', ruta: '/consultorio', permiso: 'puede_ver_consultorio', Pagina: cargar(() => import('./consultorio/PaginaConsultorio'), 'PaginaConsultorio') },
+  { clave: 'consultorio', ruta: '/consultorio/:id', permiso: 'puede_ver_consultorio', Pagina: cargar(() => import('./consultorio/consulta/PaginaConsulta'), 'PaginaConsulta') },
   {
     clave: 'kit',
     ruta: '/kit',

@@ -1,5 +1,5 @@
 import { exigirNoAnulado } from '../clinico/anular';
-import { COLS_EXTRA_EVAL, limpiarUmbrales, seccionDeCampo, textoValor, type CambioEval, type UmbralesEval, type VersionEval } from '@ecovita/shared';
+import { COLS_EXTRA_EVAL, limpiarUmbrales, quitarEtiquetas, seccionDeCampo, textoValor, type CambioEval, type UmbralesEval, type VersionEval } from '@ecovita/shared';
 import { ej, sel, tx, uno, type Cliente } from '@/lib/pg';
 import type { Peticion } from '../acceso/registro';
 import { cfg, cfgTexto, recargarConfig } from '../acceso/config';
@@ -82,7 +82,7 @@ export async function historial(id: number, sec: string): Promise<VersionEval[]>
  *  (el motor los recalcula) y queda la traza con el motivo. Hay que volver a firmarla. */
 export async function reabrir(q: Quien, i: Fila, p: Peticion) {
   exigir(puede(q, 'puede_crear_evaluaciones'), 'No tienes permiso para editar evaluaciones.');
-  const id = Number(i.id) || 0, motivo = s(i.motivo).replace(/<[^>]*>/g, '').trim().slice(0, 500);
+  const id = Number(i.id) || 0, motivo = quitarEtiquetas(s(i.motivo)).trim().slice(0, 500);
   if (motivo.length < 5) throw err('Escribe el motivo de la reapertura (al menos 5 caracteres).');
   await exigirNoAnulado((await uno<{ o: number | null }>('SELECT orden_id::int AS o FROM clinico.evaluaciones WHERE id = :id', { id }))?.o ?? null, 'La evaluación'); // fin-13c / H5
   const r = await tx(async (c) => {

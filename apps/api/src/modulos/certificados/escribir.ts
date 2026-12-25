@@ -2,12 +2,14 @@ import { randomBytes } from 'node:crypto';
 import { ej, sel, tx, uno } from '@/lib/pg';
 import { cfgBool, cfgNum } from '../acceso/config';
 import type { Peticion } from '../acceso/registro';
-import { limpiarDestino } from '@ecovita/shared';
+import { esDeConsulta, limpiarDestino } from '@ecovita/shared';
 import { TIPOS, err, exigir, fecha, idioma, log, puede, type Quien } from './comun';
 import { idiomaExiste } from './idiomas';
 import { codigoCorto, siguienteNumero } from './numero';
 import { fin13Activo } from '../clinico/ordenes';
 import { ordenCert } from './emision';
+import { ligarConsulta, ligarEmitido } from '../consultorio/ligar';
+import { camposDeConsulta, sinPendientes } from './deConsulta';
 
 /** Escrituras: crear, editar, anular, papelera, restaurar y cambiar idioma. Todo en la bitácora. */
 type I = Record<string, unknown>;
@@ -35,12 +37,17 @@ export async function crear(q: Quien, i: I, p: Peticion) {
   if (!pac) throw err('Debes seleccionar un paciente.');
   if (!TIPOS.includes(tipo as (typeof TIPOS)[number])) throw err('Tipo de certificado inválido.');
   if (!(await uno(`SELECT 1 FROM clinico.pacientes WHERE id = :p AND activo AND deleted_at IS NULL`, { p: pac }))) throw err('Paciente no encontrado o inactivo.');
-  const c = await comunes(i);
+  // con-4: desde la consulta firma siempre su médico; la licencia y la constancia no existen fuera de ella
+  const cons = await ligarConsulta(q, i.consulta_id, pac), dc = camposDeConsulta(tipo, i);
+  if (dc && !cons) throw err('La licencia médica y la constancia de asistencia se emiten desde la consulta, en Consultorio.', 409, 'sin_consulta');
+  // La licencia y la constancia dan fe de algo que ya pasó: no vencen
+  const c = { ...(await comunes(i)), ...(cons && { medico_ref_id: cons.medico }), ...(dc && { reposo: dc.reposo, fi: dc.fi, ff: dc.ff, dias: null }) };
   // Evaluación vinculada: la enviada (si es del paciente) o la última finalizada
   let ev = Number(i.evaluacion_id) || 0;
   if (ev && !(await uno(`SELECT 1 FROM clinico.evaluaciones WHERE id = :e AND paciente_id = :p AND deleted_at IS NULL`, { e: ev, p: pac }))) ev = 0;
-  if (!ev) ev = Number((await uno<{ id: number }>(`SELECT id::int FROM clinico.evaluaciones WHERE paciente_id = :p AND estado = 'finalizado' AND deleted_at IS NULL ORDER BY creado_en DESC LIMIT 1`, { p: pac }))?.id) || 0;
-  if ((await cfgBool('cert_requiere_evaluacion', false)) && !ev) throw err('Este paciente requiere una evaluación médica finalizada antes de poder emitir un certificado.');
+  if (dc) ev = 0;
+  else if (!ev) ev = Number((await uno<{ id: number }>(`SELECT id::int FROM clinico.evaluaciones WHERE paciente_id = :p AND estado = 'finalizado' AND deleted_at IS NULL ORDER BY creado_en DESC LIMIT 1`, { p: pac }))?.id) || 0;
+  if (!dc && (await cfgBool('cert_requiere_evaluacion', false)) && !ev) throw err('Este paciente requiere una evaluación médica finalizada antes de poder emitir un certificado.');
   const emp = Number(i.empresa_id) || null;
   if (emp && !(await uno(`SELECT 1 FROM ocupacional.empresas WHERE id = :e AND activo AND deleted_at IS NULL`, { e: emp }))) throw err('Empresa/convenio no encontrado o inactivo.');
   const cof = Number(i.medico_cofirmante_id) || null;
@@ -55,7 +62,8 @@ export async function crear(q: Quien, i: I, p: Peticion) {
   let renov = Number(i.renovado_de_id) || null;
   if (renov && !(await uno(`SELECT 1 FROM documentos.certificados WHERE id = :r AND estado <> 'anulado' AND deleted_at IS NULL`, { r: renov }))) renov = null;
   // fin-13d (D6): con fin-13 nace en borrador, ligado a su orden; el número, el código y el QR llegan al «Emitir»
-  const borrador = await fin13Activo();
+  // con-4: la licencia y la constancia van incluidas en la consulta, así que se emiten de una vez y sin orden
+  const borrador = !dc && (await fin13Activo());
   // doc-2 (F3): con «Usar el diseño nuevo» encendido, el certificado guarda la versión publicada del diseño de su idioma
   const nuevo = await cfgBool('cert_diseno_nuevo', false);
   const r = await tx(async (cx) => {
@@ -66,22 +74,24 @@ export async function crear(q: Quien, i: I, p: Peticion) {
     const fila = await uno<{ id: number }>(`INSERT INTO documentos.certificados (numero_certificado, paciente_id, empresa_id, evaluacion_id, renovado_de_id, medico_usuario_id, medico_ref_id,
         medico_cofirmante_id, tipo_certificado, idioma_certificado, diagnostico, reposo_dias, fecha_inicio, fecha_fin, observaciones, apto, qr_token, codigo_corto, texto_personalizado,
         justificacion_no_apto, dias_vigencia, fecha_vencimiento, sv_ta_sistolica, sv_ta_diastolica, sv_fc, sv_resp, sv_peso, sv_peso_unidad, sv_talla, sv_incluir_en_pdf,
-        destino_pais, apostillar, orden_id, plantilla_id, fecha_emision, estado, creado_en, actualizado_en)
+        destino_pais, apostillar, orden_id, consulta_id, dirigido_a, hora_llegada, hora_salida, plantilla_id, fecha_emision, estado, creado_en, actualizado_en)
       VALUES (:numero, :pac, :emp, :ev, :renov, :uid, :med, :cof, :tipo, :idioma, :dx, :reposo, :fi, :ff, :obs, :apto, :tok, :codigo, :texto, :just, :dias,
-        CASE WHEN :bor THEN NULL ELSE current_date + :dias::int END, :ta_s, :ta_d, :fc, :resp, :peso, :unidad, :talla, :incluir, :destino, :apostillar, :orden,
+        CASE WHEN :bor THEN NULL ELSE current_date + :dias::int END, :ta_s, :ta_d, :fc, :resp, :peso, :unidad, :talla, :incluir, :destino, :apostillar, :orden, :cons, :dirigido, :llegada, :salida,
         (SELECT pl.id FROM documentos.plantillas pl WHERE :nuevo AND pl.tipo = 'certificado' AND pl.idioma = :idioma AND pl.estado = 'publicada' AND pl.deleted_at IS NULL LIMIT 1),
         CASE WHEN :bor THEN NULL ELSE now() END, CASE WHEN :bor THEN 'borrador' ELSE 'activo' END, now(), now()) RETURNING id::int`, {
       numero, pac, emp, ev: ev || null, renov, uid: q.uid, med: c.medico_ref_id, cof, tipo, idioma: c.idioma, dx: c.diagnostico, reposo: c.reposo, fi: c.fi, ff: c.ff, obs: c.observaciones,
       apto: c.apto, tok: borrador ? null : randomBytes(16).toString('hex'), codigo, bor: borrador, orden, texto: c.texto, just: just || null, dias: c.dias, ta_s: c.ta_s, ta_d: c.ta_d, fc: c.fc, resp: c.resp, peso: c.peso,
-      unidad: c.unidad, talla: c.talla, incluir: c.incluir, destino: c.destino, apostillar: c.apostillar, nuevo }, cx);
+      unidad: c.unidad, talla: c.talla, incluir: c.incluir, destino: c.destino, apostillar: c.apostillar, nuevo,
+      cons: cons?.id ?? null, dirigido: dc?.dirigido ?? null, llegada: dc?.llegada ?? null, salida: dc?.salida ?? null }, cx);
     return { id: fila!.id, numero };
   });
-  await log(q, 'crear_certificado', `Certificado ${r.numero ?? `#${r.id} (borrador)`} creado para paciente ID ${pac}${renov ? ` (renueva certificado #${renov})` : ''}`, p, r.id);
+  await log(q, 'crear_certificado', `Certificado ${r.numero ?? `#${r.id} (borrador)`} creado para paciente ID ${pac}${cons ? ` en la consulta #${cons.id}` : ''}${renov ? ` (renueva certificado #${renov})` : ''}`, p, r.id);
   if (!r.numero) return { ok: true, borrador: true, msg: 'Borrador guardado. Revísalo y pulsa «Emitir» para numerarlo y firmarlo.', cert_id: r.id, numero: null };
   return { ok: true, msg: `Certificado ${r.numero} emitido exitosamente.`, cert_id: r.id, numero: r.numero };
 }
 
-const HIST = ['diagnostico', 'observaciones', 'apto', 'medico_ref_id', 'reposo_dias', 'fecha_inicio', 'fecha_fin', 'dias_vigencia', 'texto_personalizado', 'idioma_certificado', 'destino_pais', 'apostillar'] as const;
+const HIST = ['diagnostico', 'observaciones', 'apto', 'medico_ref_id', 'reposo_dias', 'fecha_inicio', 'fecha_fin', 'dias_vigencia', 'texto_personalizado', 'idioma_certificado', 'destino_pais', 'apostillar',
+  'dirigido_a', 'hora_llegada', 'hora_salida'] as const;
 const str = (v: unknown) => (v == null ? '' : typeof v === 'boolean' ? (v ? '1' : '0') : String(v));
 async function historial(q: Quien, id: number, antes: I, despues: I) {
   for (const k of Object.keys(despues)) if (str(antes[k]) !== str(despues[k]))
@@ -93,18 +103,21 @@ export async function editar(q: Quien, i: I, p: Peticion) {
   exigir(puede(q, 'puede_editar_certificados'));
   const id = Number(i.cert_id) || 0;
   if (!id) throw err('ID de certificado inválido.');
-  const a = await uno<I>(`SELECT *, fecha_inicio::text AS fecha_inicio, fecha_fin::text AS fecha_fin, fecha_emision::date::text AS fem FROM documentos.certificados WHERE id = :id AND estado IN ('activo', 'borrador') AND deleted_at IS NULL`, { id });
+  const a = await uno<I>(`SELECT *, fecha_inicio::text AS fecha_inicio, fecha_fin::text AS fecha_fin, fecha_emision::date::text AS fem,
+    to_char(hora_llegada, 'HH24:MI') AS hora_llegada, to_char(hora_salida, 'HH24:MI') AS hora_salida FROM documentos.certificados WHERE id = :id AND estado IN ('activo', 'borrador') AND deleted_at IS NULL`, { id });
   if (!a) throw err('Certificado no encontrado o ya anulado.');
-  const c = await comunes(i);
+  const cons = await ligarEmitido(q, a.consulta_id, Number(a.paciente_id), a.estado === 'activo' && a.medico_ref_id), dc = camposDeConsulta(String(a.tipo_certificado), i);
+  const c = { ...(await comunes(i)), ...(cons && { medico_ref_id: cons.medico }), ...(dc && { reposo: dc.reposo, fi: dc.fi, ff: dc.ff, dias: null }) };
+  const extra = { dirigido_a: dc?.dirigido ?? null, hora_llegada: dc?.llegada ?? null, hora_salida: dc?.salida ?? null };
   // Corrección: el CRM recalculaba «vence» desde HOY al editar; aquí se cuenta desde la emisión
   await ej(`UPDATE documentos.certificados SET diagnostico = :dx, reposo_dias = :reposo, fecha_inicio = :fi, fecha_fin = :ff, observaciones = :obs, apto = :apto,
       texto_personalizado = :texto, idioma_certificado = :idioma, medico_ref_id = :med, dias_vigencia = :dias, fecha_vencimiento = (:fem)::date + :dias::int,
       sv_ta_sistolica = :ta_s, sv_ta_diastolica = :ta_d, sv_fc = :fc, sv_resp = :resp, sv_peso = :peso, sv_peso_unidad = :unidad, sv_talla = :talla, sv_incluir_en_pdf = :incluir,
-      destino_pais = :destino, apostillar = :apostillar OR apostilla_ruta IS NOT NULL, pdf_hash = NULL, pdf_ruta = NULL, pdf_generado_en = NULL, actualizado_en = now() WHERE id = :id`, {
-    id, dx: c.diagnostico, reposo: c.reposo, fi: c.fi, ff: c.ff, obs: c.observaciones, apto: c.apto, texto: c.texto, idioma: c.idioma, med: c.medico_ref_id, dias: c.dias, fem: a.fem,
+      dirigido_a = :dirigido_a, hora_llegada = :hora_llegada, hora_salida = :hora_salida, destino_pais = :destino, apostillar = :apostillar OR apostilla_ruta IS NOT NULL, pdf_hash = NULL, pdf_ruta = NULL, pdf_generado_en = NULL, actualizado_en = now() WHERE id = :id`, {
+    ...extra, id, dx: c.diagnostico, reposo: c.reposo, fi: c.fi, ff: c.ff, obs: c.observaciones, apto: c.apto, texto: c.texto, idioma: c.idioma, med: c.medico_ref_id, dias: c.dias, fem: a.fem,
     ta_s: c.ta_s, ta_d: c.ta_d, fc: c.fc, resp: c.resp, peso: c.peso, unidad: c.unidad, talla: c.talla, incluir: c.incluir, destino: c.destino, apostillar: c.apostillar });
   await historial(q, id, a, { diagnostico: c.diagnostico, observaciones: c.observaciones, apto: c.apto, medico_ref_id: c.medico_ref_id, reposo_dias: c.reposo, fecha_inicio: c.fi,
-    fecha_fin: c.ff, dias_vigencia: c.dias, texto_personalizado: c.texto, idioma_certificado: c.idioma, destino_pais: c.destino, apostillar: c.apostillar || a.apostilla_ruta != null } satisfies Record<(typeof HIST)[number], unknown>);
+    ...extra, fecha_fin: c.ff, dias_vigencia: c.dias, texto_personalizado: c.texto, idioma_certificado: c.idioma, destino_pais: c.destino, apostillar: c.apostillar || a.apostilla_ruta != null } satisfies Record<(typeof HIST)[number], unknown>);
   await log(q, 'editar_certificado', `Certificado ${a.numero_certificado ?? `#${id} (borrador)`} editado`, p, id);
   return { ok: true, msg: 'Certificado actualizado correctamente.', cert_id: id };
 }
@@ -138,9 +151,10 @@ export async function restaurar(q: Quien, i: I, p: Peticion) {
   exigir(puede(q, 'puede_restaurar_certificados') || puede(q, 'puede_eliminar_certificados'));
   const ids = (Array.isArray(i.ids) ? i.ids : String(i.ids ?? '').split(',')).map(Number).filter((x) => x > 0).slice(0, 200);
   const rows = await sel<{ id: number; n: string }>(`UPDATE documentos.certificados SET deleted_at = NULL, deleted_by = NULL, motivo_borrado = NULL WHERE id IN (:ids) AND deleted_at IS NOT NULL
-    AND deleted_at > now() - interval '60 days' AND legacy_tabla IS DISTINCT FROM 'papelera_certificados' RETURNING id::int, coalesce(numero_certificado, 'en borrador') AS n`, { ids: ids.length ? ids : [0] });
+    AND deleted_at > now() - interval '60 days' AND legacy_tabla IS DISTINCT FROM 'papelera_certificados'
+    AND (consulta_id IS NULL OR EXISTS (SELECT 1 FROM clinico.hc_consultas k WHERE k.id = consulta_id AND k.deleted_at IS NULL)) RETURNING id::int, coalesce(numero_certificado, 'en borrador') AS n`, { ids: ids.length ? ids : [0] });
   for (const r of rows) await log(q, 'restaurar_certificado', `Certificado ${r.n} restaurado de la papelera`, p, r.id);
-  return { ok: true, msg: rows.length ? `${rows.length} certificado(s) restaurado(s).` : 'No hay nada que restaurar.' };
+  return { ok: true, msg: rows.length ? `${rows.length} certificado(s) restaurado(s).` : 'No hay nada que restaurar: ya no está en la papelera o su consulta se descartó.' };
 }
 
 /** Traducir un certificado ya emitido: solo idioma + cuerpo (cambiar_idioma_certificado). */
@@ -150,8 +164,11 @@ export async function cambiarIdioma(q: Quien, i: I, p: Peticion) {
   if (!id) throw err('ID de certificado inválido.');
   if (!texto) throw err('El cuerpo del certificado no puede quedar vacío.');
   if (!(await idiomaExiste(idi))) throw err('Ese idioma ya no está disponible. Elige otro.');
-  const a = await uno<I>(`SELECT coalesce(numero_certificado, 'en borrador') AS numero_certificado, idioma_certificado, texto_personalizado FROM documentos.certificados WHERE id = :id AND estado IN ('activo', 'borrador') AND deleted_at IS NULL`, { id });
+  const a = await uno<I>(`SELECT coalesce(numero_certificado, 'en borrador') AS numero_certificado, idioma_certificado, texto_personalizado, tipo_certificado, consulta_id, paciente_id, medico_ref_id FROM documentos.certificados WHERE id = :id AND estado IN ('activo', 'borrador') AND deleted_at IS NULL`, { id });
   if (!a) throw err('Certificado no encontrado o ya anulado.');
+  // con-4: lo firmado en una consulta lo traduce solo quien lo firmó, y sin datos por llenar
+  await ligarEmitido(q, a.consulta_id, Number(a.paciente_id), a.medico_ref_id);
+  if (esDeConsulta(a.tipo_certificado)) sinPendientes(texto);
   if ((a.idioma_certificado ?? 'es') === idi && String(a.texto_personalizado ?? '').trim() === texto) throw err('No hay cambios que guardar.');
   await ej(`UPDATE documentos.certificados SET idioma_certificado = :i, texto_personalizado = :t, pdf_hash = NULL, pdf_ruta = NULL, pdf_generado_en = NULL, actualizado_en = now() WHERE id = :id`, { id, i: idi, t: texto });
   await historial(q, id, { idioma_certificado: a.idioma_certificado ?? 'es', texto_personalizado: a.texto_personalizado ?? '' }, { idioma_certificado: idi, texto_personalizado: texto });

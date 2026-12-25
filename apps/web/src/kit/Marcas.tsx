@@ -1,4 +1,4 @@
-import type { HTMLAttributes, ReactNode } from 'react';
+import type { CSSProperties, HTMLAttributes, ReactNode } from 'react';
 import { cn } from '@/lib/utils';
 import { nf } from './formato';
 
@@ -78,5 +78,22 @@ export function Cargando({ n = 3, clase }: { n?: 2 | 3; clase?: string }) {
       <i className={cn(pieza, 'h-30 w-full rounded-lg')} />
       {n === 3 && <i className={cn(pieza, 'h-55 w-full rounded-lg')} />}
     </div>
+  );
+}
+
+/**
+ * Anillo de tiempo restante (vigencia de una evaluación; Parte B, M1 de Evaluación médica, 25-dic-2026): cuánto queda
+ * (`pct`), el número al centro, y al lado el texto con su fecha. El tono dice si está bien, por vencer, vencido o en pausa.
+ */
+const ANILLO = { ok: ['', 'text-ok-texto'], aviso: ['is-warn', 'text-aviso-texto'], peligro: ['is-danger', 'text-destructive-texto'], neutro: ['is-off', 'text-muted-foreground'] } as const;
+export function Anillo({ pct, tono, centro, titulo, detalle, ayuda }: {
+  pct: number; tono: keyof typeof ANILLO; centro: ReactNode; titulo: ReactNode; detalle?: ReactNode; ayuda?: string;
+}) {
+  const [clase, letra] = ANILLO[tono];
+  return (
+    <span className={cn('ck-ringwrap', clase)} title={ayuda}>
+      <span className="ck-ring" style={{ '--ck-p': pct } as CSSProperties} aria-hidden="true"><b className={letra}>{centro}</b></span>
+      <span className="ck-ringwrap__t"><b className={letra}>{titulo}</b>{detalle && <small>{detalle}</small>}</span>
+    </span>
   );
 }

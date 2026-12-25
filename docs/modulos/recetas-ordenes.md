@@ -65,3 +65,7 @@ Fuentes: `includes/indicaciones_envio.php`, `indicaciones-recibo.php`, `indicaci
       (`plantilla_id`, migración 129); sin diseño guardado, con la hoja de siempre. Se edita en Plantillas › Diseño de la hoja.
 - [x] Las piezas son las mismas de la hoja de siempre (`pdf/cuerpo.ts` › `partesCuerpo`, `pdf/hoja.ts` › `partesPie`); el diseño
       decide dónde va cada una. Marca de agua y «ANULADA» en cada hoja como siempre (`docmed/diseno/receta.ts`).
+
+## con-4 · Emitir desde el Consultorio (Carlos, 25-dic-2026)
+- [x] La ventana de emitir se abre dentro de la consulta y el documento queda ligado a ella (`consulta_id`).
+- [x] Recetar un medicamento activo reemplaza al anterior en la ficha, con el motivo «Cambio de medicamento».

@@ -1,4 +1,5 @@
 import type { CSSProperties, ReactNode, Ref } from 'react';
+import { Link } from 'react-router-dom';
 import { cn } from '@/lib/utils';
 import { Icono } from './Icono';
 
@@ -20,17 +21,20 @@ export function BarraLista({ etiqueta = 'Buscar y filtrar', clase, children }: {
   );
 }
 
-/** Campo de búsqueda con su lupa. Con `atajo` muestra la tecla que lo enfoca (la pantalla la escucha y usa `refEntrada`). */
-export function Buscador({ valor, onCambiar, placeholder, etiqueta, clase, refEntrada, atajo, titulo }: {
+/** Campo de búsqueda con su lupa. `refEntrada` deja a la página enfocarlo. */
+export function Buscador({ valor, onCambiar, placeholder, etiqueta, clase, id, tecla, refEntrada, titulo }: {
   valor: string; onCambiar: (v: string) => void; placeholder: string; etiqueta: string; clase?: string;
-  refEntrada?: Ref<HTMLInputElement>; atajo?: string; titulo?: string;
+  id?: string;
+  /** Tecla que enfoca la búsqueda («/»): se muestra al final del campo; el atajo lo pone la página. */
+  tecla?: string;
+  refEntrada?: Ref<HTMLInputElement>; titulo?: string;
 }) {
   return (
     <label className={cn('ck-search min-w-0 flex-1 basis-56', clase)}>
       <Icono n="search" />
-      <input ref={refEntrada} type="search" className="ck-input" placeholder={placeholder} value={valor} onChange={(e) => onCambiar(e.target.value)}
-        aria-label={etiqueta} title={titulo} autoComplete="off" />
-      {atajo && <span className="ck-kbd max-sm:hidden" aria-hidden="true">{atajo}</span>}
+      <input ref={refEntrada} id={id} type="search" className="ck-input" placeholder={placeholder} value={valor} onChange={(e) => onCambiar(e.target.value)}
+        aria-label={etiqueta} aria-keyshortcuts={tecla} title={titulo} autoComplete="off" />
+      {tecla && <span className="ck-kbd max-sm:hidden" aria-hidden="true">{tecla}</span>}
     </label>
   );
 }
@@ -50,18 +54,32 @@ export function CeldaTitulo({ clase, children }: { clase?: string; children: Rea
   return <div className={cn('ck-fila__main ck-fila__t', clase)} role="cell">{children}</div>;
 }
 
-/** Fila de la `Tabla` (en el celular pasa a tarjeta). `elegida` la marca como seleccionada; `color` pinta su franja. */
-export function Fila({ clase, elegida, color, children }: { clase?: string; elegida?: boolean; color?: string; children: ReactNode }) {
-  return <div role="row" className={cn('ck-fila', elegida && 'is-sel', clase)} style={color ? ({ '--k': color } as CSSProperties) : undefined}>{children}</div>;
+export function Fila({ clase, marcada, color, onAbrir, children }: {
+  clase?: string;
+  /** Elegida en la selección múltiple. */
+  marcada?: boolean;
+  /** Color del estado: la franja fina del borde izquierdo. */
+  color?: string;
+  /** Clic en cualquier parte de la fila que no sea un control (para teclado, la misma acción va en un botón de la fila). */
+  onAbrir?: () => void;
+  children: ReactNode;
+}) {
+  return (
+    <div role="row" aria-selected={marcada} className={cn('ck-fila', onAbrir && 'is-click', marcada && 'is-sel', clase)}
+      style={color ? ({ '--k': color } as CSSProperties) : undefined}
+      onClick={onAbrir && ((e) => { if (!(e.target as HTMLElement).closest('a, button, input, label')) onAbrir(); })}>{children}</div>
+  );
 }
 
 /** Celda principal: iniciales o ícono, el nombre (botón que abre el registro) y una línea de datos debajo o al lado. */
-export function CeldaPrincipal({ inicio, nombre, onAbrir, detalle, junto }: {
+export function CeldaPrincipal({ inicio, nombre, onAbrir, href, detalle, junto }: {
   inicio?: ReactNode; nombre: ReactNode; onAbrir?: () => void; detalle?: ReactNode;
+  /** El nombre como enlace a la pantalla del registro (se puede abrir en otra pestaña). */
+  href?: string;
   /** Datos cortos que van en la misma línea del nombre (código, socio…), en gris pequeño. */
   junto?: ReactNode;
 }) {
-  const n = onAbrir
+  const n = href ? <Link className="ck-rec__name ck-link inline" to={href}>{nombre}</Link> : onAbrir
     ? <button type="button" className="ck-rec__name ck-link inline text-left" onClick={onAbrir}>{nombre}</button>
     : <span className="ck-rec__name inline">{nombre}</span>;
   return (

@@ -194,7 +194,7 @@
   --peligro-texto: color-mix(in oklab, var(--ck-danger) 82%, black); /* 4,5:1 sobre el tinte de peligro (25-dic-2026) */
   --ok-texto: color-mix(in oklab, var(--ck-ok) 80%, black);
   --aviso-texto: color-mix(in oklab, var(--ck-warn) 70%, black);
-  --info-texto: var(--ck-info);
+  --info-texto: color-mix(in oklab, var(--ck-info) 85%, black);
 }
 [data-theme='dark'] {
   color-scheme: dark;

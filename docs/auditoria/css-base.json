@@ -1,17 +1,17 @@
 {
   "fecha": "2026-12-25",
   "totales": {
-    "hojas": 151,
-    "lineas": 12257,
-    "hex": 1768,
-    "important": 229,
-    "medias": 504,
+    "hojas": 148,
+    "lineas": 11986,
+    "hex": 1738,
+    "important": 228,
+    "medias": 490,
     "lineasPhp": 2443,
-    "hojasEnModulos": 77,
+    "hojasEnModulos": 74,
     "variablesUnicas": 747,
-    "clasesPisadas": 152,
-    "estiloEnLinea": 475,
-    "hexEnTsxModulos": 340,
+    "clasesPisadas": 150,
+    "estiloEnLinea": 459,
+    "hexEnTsxModulos": 326,
     "claseArbitraria": 0
   },
   "porCapa": {
@@ -45,8 +45,8 @@
     },
     "ecovita": {
       "hojas": 20,
-      "lineas": 1425,
-      "hex": 242,
+      "lineas": 1411,
+      "hex": 235,
       "important": 33,
       "medias": 31
     },
@@ -58,11 +58,11 @@
       "medias": 7
     },
     "modulo": {
-      "hojas": 77,
-      "lineas": 6897,
-      "hex": 1201,
-      "important": 118,
-      "medias": 312
+      "hojas": 74,
+      "lineas": 6640,
+      "hex": 1178,
+      "important": 117,
+      "medias": 300
     },
     "otra": {
       "hojas": 2,
@@ -73,10 +73,10 @@
     },
     "nuevo": {
       "hojas": 43,
-      "lineas": 6257,
+      "lineas": 6251,
       "hex": 338,
       "important": 12,
-      "medias": 84
+      "medias": 82
     }
   },
   "hojasModulos": [
@@ -111,15 +111,12 @@
     "modulos/docmed/emitir/emitir.css",
     "modulos/docmed/envio/envio.css",
     "modulos/docmed/visor/visor.css",
-    "modulos/evaluaciones/envios/envios.css",
-    "modulos/evaluaciones/evaluaciones.css",
     "modulos/evaluaciones/form/form-2.css",
     "modulos/evaluaciones/form/form-3.css",
     "modulos/evaluaciones/form/form-4.css",
     "modulos/evaluaciones/form/form-5.css",
     "modulos/evaluaciones/form/form-6.css",
     "modulos/evaluaciones/form/form.css",
-    "modulos/evaluaciones/historia/historia.css",
     "modulos/gastoexpress/gastoexpress.css",
     "modulos/inventario/compras/compras.css",
     "modulos/inventario/inventario-2.css",
@@ -171,17 +168,17 @@
       "hex": 233,
       "important": 15
     },
-    "evaluaciones": {
-      "hojas": 9,
-      "lineasCss": 780,
-      "hex": 147,
-      "important": 2
-    },
     "certificados": {
       "hojas": 4,
       "lineasCss": 564,
       "hex": 164,
       "important": 4
+    },
+    "evaluaciones": {
+      "hojas": 6,
+      "lineasCss": 523,
+      "hex": 124,
+      "important": 1
     },
     "historia": {
       "hojas": 4,
@@ -309,12 +306,6 @@
       "hex": 7,
       "important": 0
     },
-    "migracion": {
-      "hojas": 2,
-      "lineasCss": 23,
-      "hex": 9,
-      "important": 0
-    },
     "pacientes": {
       "hojas": 2,
       "lineasCss": 21,
@@ -333,13 +324,13 @@
       "hex": 0,
       "important": 0
     },
-    "ayuda": {
-      "hojas": 1,
-      "lineasCss": 3,
-      "hex": 0,
+    "migracion": {
+      "hojas": 2,
+      "lineasCss": 9,
+      "hex": 2,
       "important": 0
     },
-    "basedatos": {
+    "ayuda": {
       "hojas": 1,
       "lineasCss": 3,
       "hex": 0,
@@ -352,6 +343,18 @@
       "important": 0
     },
     "apps": {
+      "hojas": 0,
+      "lineasCss": 0,
+      "hex": 0,
+      "important": 0
+    },
+    "basedatos": {
+      "hojas": 0,
+      "lineasCss": 0,
+      "hex": 0,
+      "important": 0
+    },
+    "consultorio": {
       "hojas": 0,
       "lineasCss": 0,
       "hex": 0,

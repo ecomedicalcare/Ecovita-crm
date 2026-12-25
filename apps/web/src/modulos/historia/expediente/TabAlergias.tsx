@@ -55,7 +55,7 @@ export function TabAlergias({ d, hoy }: { d: ExpedienteHc; hoy: string }) {
   );
 }
 
-function ModalAlergia({ a, hcId, hoy, onCerrar }: { a: AlergiaHc | 'nueva' | null; hcId: number; hoy: string; onCerrar: () => void }) {
+export function ModalAlergia({ a, hcId, hoy, onCerrar }: { a: AlergiaHc | 'nueva' | null; hcId: number; hoy: string; onCerrar: () => void }) {
   const x = a && a !== 'nueva' ? a : null;
   const [v, setV] = useState({ tipo: 'medicamento', agente: '', reaccion: '', severidad: 'leve', fecha_deteccion: '', confirmada: true, notas: '' });
   const [abierta, setAbierta] = useState<typeof a>(null);

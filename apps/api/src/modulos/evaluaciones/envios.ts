@@ -105,7 +105,7 @@ const periodoTxt = (f: I) => { const d = s((f as I).desde), h = s((f as I).hasta
   return d && h ? `del ${x(d)} al ${x(h)}` : d ? `desde el ${x(d)}` : h ? `hasta el ${x(h)}` : 'todo el historial'; };
 
 export async function previaEmpresas(q: Quien, i: I): Promise<PreviaEmpresasEval> {
-  exigir(puede(q, 'puede_ver_evaluaciones'));
+  exigir(puede(q, 'puede_ver_evaluaciones') && puede(q, 'puede_ver_empresas'), 'No tienes permiso para enviar a empresas.');
   const f = await filas(i), grupos = new Map<number, GrupoEmpresaEval>();
   let sin = 0, noFin = 0;
   const emps = new Map((await sel<I>(`SELECT id::int, nombre, nombre_comercial, coalesce(email, '') AS email, coalesce(contacto_email, '') AS rrhh, contacto_nombre, contacto_cargo FROM ocupacional.empresas WHERE deleted_at IS NULL`)).map((e) => [Number(e.id), e]));
@@ -129,7 +129,7 @@ export async function previaEmpresas(q: Quien, i: I): Promise<PreviaEmpresasEval
 
 /** Envía a UNA empresa (el navegador la llama una vez por empresa, con su barra de progreso). */
 export async function enviarEmpresa(q: Quien, i: I, p: Peticion) {
-  exigir(puede(q, 'puede_ver_evaluaciones'));
+  exigir(puede(q, 'puede_ver_evaluaciones') && puede(q, 'puede_ver_empresas'), 'No tienes permiso para enviar a empresas.');
   const empId = Number(i.empresa_id) || 0, confirmo = i.confirmo === true;
   const emp = await uno<I>(`SELECT id::int, nombre, nombre_comercial, email, contacto_nombre, contacto_cargo FROM ocupacional.empresas WHERE id = :id AND deleted_at IS NULL`, { id: empId });
   if (!emp) throw err('Empresa no encontrada.', 404, 'no_encontrado');

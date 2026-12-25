@@ -3,6 +3,18 @@
 > La IA lo lee para saber qué cambió desde la última vez. Una entrada por día de fusiones a `main` (el PR completo está
 > en GitHub). Empieza el 13-dic-2026; lo anterior está en `docs/traspaso.md` §6 y en el historial de git.
 
+## 25-dic-2026
+- Nuevo: en el Consultorio se emiten la receta, la orden, el referimiento y el certificado sin salir de la consulta, más dos
+  documentos nuevos: licencia médica y constancia de asistencia (con-4). Migración 150.
+- Cambio: al recetar de nuevo un medicamento que el paciente ya toma, el anterior pasa a su historia.
+- Nuevo: Consultorio (con-1 a con-3). El médico ve sus pacientes del día, las consultas abiertas, los controles que siguen
+  y las finalizadas; con «Atender» abre la consulta en una sola página, que se guarda sola, y al finalizar se completa la
+  cita y sigue el próximo de la sala. Cada médico ve solo lo suyo. Migración 149 (dos permisos).
+- Arreglo en Historia clínica: cerrar una consulta con medicamentos, o agregar un tratamiento, daba error si el número de
+  la ficha del médico no coincidía con el de un usuario.
+- Dos pestañas o equipos que escriben la misma consulta ya no se borran lo escrito, y un guardado tardío no reabre una
+  consulta finalizada.
+
 ## 23-dic-2026
 - Cierre de la base común del plan de interfaz (Parte A: ui-1 a ui-6). La pastilla con un número pasa a llamarse `Conteo` y la del menú `ConteoMenu`, para no confundirlas con `Contador` del kit (el número animado). Sin cambios a la vista. Sigue la Parte B, módulo por módulo, empezando por Nómina.
 

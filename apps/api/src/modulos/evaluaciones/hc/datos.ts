@@ -1,4 +1,4 @@
-import { APTITUD_EVAL, MOTIVOS_EVAL, limpiarExtraEval, type MotivoEval, textoCirugias, type ExtraEval } from '@ecovita/shared';
+import { APTITUD_EVAL, MOTIVOS_EVAL, limpiarExtraEval, type MotivoEval, textoCirugias, textoRestriccion, type ExtraEval } from '@ecovita/shared';
 
 /**
  * Lo que la evaluación firmada aporta a la historia clínica (evaluacion-4), ya traducido a las columnas de `clinico.hc_*`.
@@ -75,7 +75,7 @@ export function consulta(e: Fila, ex: ExtraEval, m: MotivoEval) {
     diagnosticos_otros: dx.length > 1 ? JSON.stringify(dx.slice(1)) : null, tipo_diagnostico: 'definitivo',
     plan_tratamiento: [...ex.post.recomendaciones, ...ex.post.estudios.map((x) => `Estudio: ${x}`)].join('\n') || null,
     indicaciones: [apt ? `Aptitud: ${apt[1]}` : '', s(e.aptitud_restricciones) ? `Restricciones: ${s(e.aptitud_restricciones)}` : '',
-      ...ex.aptitud_det.restricciones.map((x) => `Restricción: ${x}`), ...ex.aptitud_det.recomendaciones.map((x) => `Recomendación: ${x}`)].filter(Boolean).join('\n') || null,
+      ...ex.aptitud_det.restricciones.map((x) => `Restricción: ${textoRestriccion(x)}`), ...ex.aptitud_det.recomendaciones.map((x) => `Recomendación: ${x}`)].filter(Boolean).join('\n') || null,
     signos: { presion_sistolica: n(e.sv_presion_sistolica), presion_diastolica: n(e.sv_presion_diastolica), frecuencia_cardiaca: n(e.sv_fc), frecuencia_resp: n(e.sv_fr),
       temperatura: n(e.sv_temperatura), saturacion_o2: n(e.sv_spo2), peso: n(e.sv_peso), talla: n(e.sv_talla), imc: n(e.sv_imc) } as Record<string, number | null>,
   };

@@ -56,7 +56,7 @@ export async function estadisticas(desde0: string, hasta0: string) {
 }
 
 const NOMBRES: Record<string, string> = { escolar: 'Plantilla Escolar', academico: 'Plantilla Académico', laboral: 'Plantilla Laboral', viaje: 'Plantilla Viaje',
-  aptitud_fisica: 'Plantilla Aptitud Física', buena_salud: 'Plantilla Buena Salud' };
+  aptitud_fisica: 'Plantilla Aptitud Física', buena_salud: 'Plantilla Buena Salud', licencia: 'Plantilla Licencia médica', asistencia: 'Plantilla Constancia de asistencia' };
 export async function guardarPlantilla(q: Quien, i: Record<string, unknown>, p: Peticion) {
   exigir(puede(q, 'puede_editar_certificados'));
   const tipo = String(i.tipo ?? ''), contenido = String(i.contenido_base ?? '').trim(), idi = idioma(i.idioma);

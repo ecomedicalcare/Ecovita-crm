@@ -50,7 +50,8 @@ export function membrete(c: PdfCert, conEstado = true) {
 ${datosCentro(c)}${conEstado ? `<td style="width:140px; ${COL_ESTADO} padding-left:6px;">${estado(c)}</td>` : ''}${lg.der}</tr></table>`;
 }
 
-export const titulo = (c: PdfCert) => `<div class="cert-title"><h1>${h(etq('certificado_medico', c.idioma))}</h1></div>`;
+const TITULO: Partial<Record<PdfCert['tipo'], string>> = { licencia: 'licencia_medica', asistencia: 'constancia_asistencia' };
+export const titulo = (c: PdfCert) => `<div class="cert-title"><h1>${h(etq(TITULO[c.tipo] ?? 'certificado_medico', c.idioma))}</h1></div>`;
 
 /** El texto con borde azul, línea por línea: así un texto largo puede seguir en otra hoja. */
 export function textoPartes(c: PdfCert) {

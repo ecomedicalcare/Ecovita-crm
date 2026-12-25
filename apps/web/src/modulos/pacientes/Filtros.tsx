@@ -62,7 +62,7 @@ export function Filtros({ f, poner, conteo, op }: Props) {
   const opc = (xs: [string, string][]) => xs.map(([valor, etiqueta]) => ({ valor, etiqueta }));
   return (
     <Tarjeta clase="gap-4 p-4 sm:p-5">
-      <Buscador refEntrada={ref} valor={q} onCambiar={setQ} placeholder="Buscar paciente…" etiqueta="Buscar pacientes" atajo="/"
+      <Buscador refEntrada={ref} valor={q} onCambiar={setQ} placeholder="Buscar paciente…" etiqueta="Buscar pacientes" tecla="/"
         titulo="Nombre, cédula, teléfono, correo, código o expediente" clase="w-full flex-none" />
       <div className="flex flex-wrap gap-2" role="group" aria-label="Filtros inteligentes">
         {CHIPS.map(([v, t, i]) => (

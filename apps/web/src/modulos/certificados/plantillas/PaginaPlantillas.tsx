@@ -41,7 +41,7 @@ export default function PaginaPlantillas() {
     // doc-2b (Carlos, 18-dic-2026): vive en Plantillas › Certificados; el encabezado de la página lo pone Plantillas
     <div className="cx-page cxp-page flex flex-col gap-6">
       <header className="pl-sec__cab"><h2>Plantillas de certificados</h2>
-        <p>El diseño de la hoja y el texto de cada tipo de certificado. Cada idioma tiene su propio diseño y su juego de 6 textos.</p></header>
+        <p>El diseño de la hoja y el texto de cada tipo de certificado. Cada idioma tiene su propio diseño y un texto para cada tipo.</p></header>
       <section className="ck-card cxp-guide p-6 max-sm:p-4">
         <div className="cxp-guide__zonas"><span className="ck-lbl">Cómo se arma el texto del certificado</span><Zonas ejemplo /></div>
         <div className="cxp-guide__ph"><span className="ck-lbl">Marcadores</span>
@@ -62,7 +62,7 @@ export default function PaginaPlantillas() {
       {actual && !actual.fijo && <p className="cxp-idinota"><Bandera pais={actual.bandera} /> {actual.nombre_es}: {actual.certificados ? `${nf(actual.certificados)} certificado(s) emitidos en este idioma. ` : ''}Las plantillas se tradujeron al crearlo; edítalas aquí como cualquier otra.</p>}
       {actual && <div><Suspense fallback={<div className="eco-esqueleto" aria-busy="true"><i /><i /><i /></div>}><SeccionDiseno idioma={idi} nombre={actual.nombre_es} /></Suspense></div>}
       <section className="flex flex-col gap-4">{datos && <header className="flex flex-col gap-2"><h2 className="m-0 text-base font-semibold">Texto de cada tipo</h2>
-        <p className="m-0 text-sm text-muted-foreground">Lo que va en la pieza «Texto del documento». Cada tipo cambia solo su texto; el diseño de arriba es el mismo para los seis.</p></header>}
+        <p className="m-0 text-sm text-muted-foreground">Lo que va en la pieza «Texto del documento». Cada tipo cambia solo su texto; el diseño de arriba es el mismo para todos.</p></header>}
       {!datos ? <div className="eco-esqueleto" aria-busy="true"><i /><i /><i /></div> : <div className="cxp-grid grid gap-6" role="tabpanel">
         {LISTA_TIPOS.map((tipo, i) => {
           const t = TIPOS[tipo], txt = textoActual(filas, tipo, idi), def = esDefault(filas, tipo, idi), fila = filas.find((f) => f.tipo === tipo && f.idioma === idi);
@@ -70,7 +70,7 @@ export default function PaginaPlantillas() {
           return (
             <article key={`${idi}-${tipo}`} className="ck-card cxp-card p-6 max-sm:p-4" style={{ ['--k' as string]: t.color, ['--i' as string]: i }}>
               <header className="cxp-card__head"><span className="cxp-card__tile"><Icono n={t.ico} /></span>
-                <div className="cxp-card__t"><h2>{t.corto}</h2><small>Certificado {t.corto.toLowerCase()}</small></div>
+                <div className="cxp-card__t"><h2>{t.corto}</h2><small>{t.lbl}</small></div>
                 {actual?.fijo === false ? <span className="ck-tag"><Icono n="languages" /> {actual.nombre_es}</span>
                   : <span className={`ck-tag${def ? '' : ' ck-tag--info'}`}><Icono n={def ? 'shield-check' : 'sparkles'} /> {def ? 'Por defecto' : 'Personalizada'}</span>}</header>
               <div className="cxp-prev" dangerouslySetInnerHTML={{ __html: htmlSeguro(txt) }} />

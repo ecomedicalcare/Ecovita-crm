@@ -52,7 +52,7 @@ export function Cierre({ f, d }: { f: Fe; d: FormEval }) {
         <article className="ev-cc ev-cc--med">
           <header className="ev-cc__h"><span className="ev-cc__ico"><Icono n="user-round-check" /></span><div><label className="ev-cc__t" htmlFor="ev_med">Médico que firma</label><small>Su firma y sello salen al pie del PDF</small></div></header>
           <select id="ev_med" className="ck-select" value={f.medico ?? ''} disabled={f.ro} onChange={(e) => f.setMedico(Number(e.target.value) || null)}>
-            <option value="">— Usar médico del sistema —</option>
+            <option value="">— Elige el médico —</option>
             {d.medicos.map((m) => <option key={m.id} value={m.id}>{`${m.titulo} ${m.nombre}${m.especialidad ? ` — ${m.especialidad}` : ''}`}</option>)}
           </select>
           {med ? <div className="ev-medcard"><b>{med.titulo} {med.nombre}</b><small>{[med.especialidad, med.exequatur && `Exequátur ${med.exequatur}`].filter(Boolean).join(' · ')}</small>
@@ -60,7 +60,7 @@ export function Cierre({ f, d }: { f: Fe; d: FormEval }) {
               {img.firma && <figure><figcaption>Firma</figcaption><img src={img.firma} alt="Firma del médico" /></figure>}
               {img.sello ? <figure><figcaption>Sello</figcaption><img src={img.sello} alt="Sello del médico" /></figure> : <span className="ev-help"><Icono n="info" /> Sin sello registrado (Médicos → Firma y sello).</span>}
             </div> : <div className="ev-medfirma ev-medfirma--warn"><Icono n="triangle-alert" /> Este médico no tiene firma digital registrada (Médicos → Firma y sello).</div>}
-          </div> : <p className="ev-cc__vacio"><Icono n="info" /> Si no eliges, firma el médico asignado a tu usuario.</p>}
+          </div> : <p className="ev-cc__vacio"><Icono n="info" /> Hace falta para completar y firmar.</p>}
         </article>
         {d.empresas.length > 0 && <article className="ev-cc ev-cc--emp">
           <header className="ev-cc__h"><span className="ev-cc__ico"><Icono n="building-2" /></span><div><label className="ev-cc__t" htmlFor="ev_emp">Empresa <span className="ev-opt">opcional</span></label><small>Salud ocupacional · sale en el PDF solo si aplica</small></div></header>

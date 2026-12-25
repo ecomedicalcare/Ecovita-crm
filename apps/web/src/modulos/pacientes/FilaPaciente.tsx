@@ -31,7 +31,7 @@ export const Nuevo = () => <Insignia tono="info" className="px-1.5 text-2xs font
 export function FilaPaciente({ p, sel, alternar, puede, ...acc }: Props) {
   const doc = documento(p);
   return (
-    <Fila elegida={sel} color={p.sexo === 'F' ? '#db2777' : p.sexo === 'M' ? '#2563eb' : 'var(--ck-acc)'}>
+    <Fila marcada={sel} color={p.sexo === 'F' ? '#db2777' : p.sexo === 'M' ? '#2563eb' : 'var(--ck-acc)'}>
       <Marca marcada={sel} alternar={() => alternar(p.id)} etiqueta={`Seleccionar a ${p.nombreCompleto}`} />
       <CeldaPrincipal inicio={<Avatar p={p} />} nombre={p.nombreCompleto || 'Sin nombre'} onAbrir={() => acc.rapida(p)}
         junto={<>{p.nuevo && <Nuevo />}<Etiquetas p={p} mini /></>}

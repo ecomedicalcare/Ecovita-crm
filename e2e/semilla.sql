@@ -25,3 +25,13 @@ INSERT INTO sistema.configuracion (clave, valor, tipo, categoria) VALUES
 -- hon-4c2: médico FICTICIO 9001 vinculado al usuario e2e, para Honorarios y el portal «Mis honorarios» (e2e/flujos/15-honorarios)
 INSERT INTO clinico.medicos (id, nombre, apellido, sexo, usuario_id) OVERRIDING SYSTEM VALUE
 SELECT 9001, 'Marta', 'Prueba Ficticia', 'F', id FROM seguridad.usuarios WHERE usuario = 'e2e' ON CONFLICT (id) DO NOTHING;
+
+-- con-2: otro médico FICTICIO (9002) con su propio usuario, sin ser superadmin: el Consultorio no le deja ver lo del 9001 (e2e/flujos/48-consultorio)
+INSERT INTO seguridad.usuarios (usuario, email, nombre, rol, password_hash, password_cambiado_en)
+VALUES ('e2e-medico', 'e2e-medico@ejemplo.test', 'Médico de Prueba', 'editor', :'hash', now());
+INSERT INTO clinico.medicos (id, nombre, apellido, sexo, usuario_id) OVERRIDING SYSTEM VALUE
+SELECT 9002, 'Tomás', 'Prueba Ficticio', 'M', id FROM seguridad.usuarios WHERE usuario = 'e2e-medico' ON CONFLICT (id) DO NOTHING;
+INSERT INTO seguridad.usuario_permisos (usuario_id, permiso)
+SELECT u.id, x.permiso FROM seguridad.usuarios u CROSS JOIN (VALUES ('puede_ver_historia_clinica'), ('puede_crear_historia_clinica'), ('puede_editar_historia_clinica'),
+  ('puede_ver_consultorio'), ('puede_atender_consultorio'), ('puede_ver_indicaciones'), ('puede_crear_indicaciones'), ('puede_editar_indicaciones'), ('puede_imprimir_indicaciones'),
+  ('puede_ver_certificados'), ('puede_crear_certificados'), ('puede_editar_certificados')) AS x (permiso) WHERE u.usuario = 'e2e-medico' ON CONFLICT DO NOTHING;

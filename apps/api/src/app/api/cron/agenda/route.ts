@@ -6,6 +6,7 @@ import { correrRecordatorios } from '@/modulos/agenda/avisos/programados';
 import { escalarCriticos } from '@/modulos/pacs/informe/criticoEscalar';
 import { resumenDiario } from '@/modulos/agenda/avisos/resumenDiario';
 import { recordatorioPacs } from '@/modulos/pacs/retencion/recordatorio';
+import { respaldoSiToca } from '@/modulos/respaldos/programado';
 
 export const runtime = 'nodejs';
 
@@ -24,6 +25,8 @@ export async function POST(req: Request) {
     const resumen = await resumenDiario().catch((e: unknown) => ({ ok: false, msg: `Resumen diario: ${(e as Error).message}` }));
     const pacs = await recordatorioPacs().catch((e: unknown) => ({ ok: false, msg: `PACS: ${(e as Error).message}` }));
     const criticos = await escalarCriticos().catch((e: unknown) => ({ ok: false, msg: `PACS críticos: ${(e as Error).message}` }));
+    // res-1: también despierta el respaldo del día. No se espera: puede tardar más que la petición
+    void respaldoSiToca().catch((e: unknown) => console.error('[cron respaldos]', resumenError(e)));
     return NextResponse.json({ ...recordatorios, resumen, pacs, criticos }, { headers: { 'Cache-Control': 'no-store' } });
   } catch (e) {
     console.error('[cron agenda]', resumenError(e));

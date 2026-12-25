@@ -1,5 +1,5 @@
 {
- "total": 510,
+ "total": 509,
  "archivos": {
   "apps/web/src/estilos/referencia.css": 1,
   "apps/web/src/kit/Icono.tsx": 1,
@@ -103,7 +103,6 @@
   "apps/web/src/modulos/docmed/pdf/hoja.ts": 1,
   "apps/web/src/modulos/docmed/visor/ModalVisor.tsx": 1,
   "apps/web/src/modulos/evaluaciones/api.ts": 1,
-  "apps/web/src/modulos/evaluaciones/envios/ModalEmpresas.tsx": 1,
   "apps/web/src/modulos/evaluaciones/form/api.ts": 1,
   "apps/web/src/modulos/evaluaciones/pdf/piezas.ts": 2,
   "apps/web/src/modulos/gastoexpress/PaginaGastoExpress.tsx": 1,

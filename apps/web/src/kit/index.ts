@@ -88,6 +88,6 @@ export { useCambios } from './useCambios';
 // Parte B (M1 de Nómina, 23-dic-2026): página, cabecera y lista sin clases ck-* en los módulos
 export { Pagina, CabeceraPagina, Apilado } from './Pagina';
 export { Lista, BarraLista, Buscador, CajaBusqueda, Fila, CeldaPrincipal, CeldaAcciones, BarraHerramientas, CeldaTitulo } from './Lista';
-export { Tarjeta, Codigo, BotonNombre, ConteoElegidos, CajaGrafica, Resumen, CeldaResumen, Rotulo, Cargando } from './Marcas';
+export { Tarjeta, Codigo, BotonNombre, ConteoElegidos, CajaGrafica, Resumen, CeldaResumen, Rotulo, Cargando, Anillo } from './Marcas';
 export { useYaAbierto } from './useYaAbierto';
 export { Seccion, EnVivo } from './Seccion';

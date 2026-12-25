@@ -8,7 +8,7 @@ import '../modal/modal.css';
 
 /**
  * Agregar un idioma a los certificados (pedido de Carlos: «que me sea fácil hacerlo»): se elige de la lista (o se escribe
- * otro) y con un clic queda listo: el servidor traduce con Google TODO lo del PDF y las 6 plantillas. En modo edición se
+ * otro) y con un clic queda listo: el servidor traduce con Google TODO lo del PDF y todas las plantillas. En modo edición se
  * cambian el nombre, la bandera y cualquier texto del PDF, o se quita de la lista.
  */
 const SUGERIDOS: [string, string, string, string][] = [
@@ -84,7 +84,7 @@ export function ModalIdioma({ abierto, editar, existentes, onCerrar, onListo }:
           </div>
         </section>
         {!editar && <Interruptor checked={traducir} onChange={(e) => setTraducir(e.target.checked)}
-          etiqueta={<span className="sw3-opt"><b>Traducir todo con Google</b><small>Las 6 plantillas y todos los textos del PDF (encabezado, pie, etiquetas, nacionalidades y especialidades). Luego puedes corregir cualquiera.</small></span>} />}
+          etiqueta={<span className="sw3-opt"><b>Traducir todo con Google</b><small>Todas las plantillas y todos los textos del PDF (encabezado, pie, etiquetas, nacionalidades y especialidades). Luego puedes corregir cualquiera.</small></span>} />}
         {editar && textos && <TextosIdioma textos={textos} onCambiar={setTextos} />}
       </div>
     </Modal>

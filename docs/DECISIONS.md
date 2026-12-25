@@ -70,6 +70,17 @@
   original y manda a Ecognia la imagen ya en PNG, solo con conexiones de salida y una clave revocable (SmarterASP no
   escucha DICOM). Se une por número de estudio **e** ID del paciente; lo dudoso va a una bandeja (P0).
 
+## 019 · El médico atiende en Consultorio, en una sola página · 24-dic-2026
+- Elegimos: un módulo aparte, «Consultorio», con la consulta en una página: ficha, consulta e historial juntos.
+- Descartamos: la versión de 3 pasos, que oculta lo ya escrito al pasar de uno a otro.
+- Cuesta: una página más larga en el celular; las consultas siguen guardándose en Historia clínica.
+
+## 020 · Los documentos se emiten dentro de la consulta · 25-dic-2026
+- Elegimos: abrir las mismas ventanas de Recetas y Certificados sobre la consulta; licencia y constancia van incluidas, sin
+  cobro aparte; recetar de nuevo un medicamento reemplaza al anterior.
+- Descartamos: formularios propios del Consultorio, que habría que mantener dos veces.
+- Cuesta: el médico necesita también los permisos de Recetas y de Certificados.
+
 ## Qué falta por reforzar
 1. Las decisiones estaban repartidas en `CLAUDE.md`, el traspaso (más de 1 400 líneas) y 94 documentos: este archivo
    las junta, pero **las de cada módulo** siguen solo en su ficha. Agregar aquí cada decisión nueva al aprobarla.

@@ -27,11 +27,12 @@ Es una revisión estática del código: señala dónde mirar; la revisión final
 | agenda | ✓ | ✓ | — | ✓ | ✓ | — | — | ✓ | — | ✓ | ✓ | ✓ | ✓ | 100% |
 | apps | — | ✓ | — | — | — | — | — | ✓ | — | ⚠ | ✓ | ✓ | — | 80% |
 | ayuda | ✓ | ✓ | — | — | ✓ | ✓ | — | ✓ | — | ⚠ | ✓ | ✓ | — | 88% |
-| basedatos | — | ✓ | — | — | ✓ | ⚠ | — | ✓ | — | ✓ | ✓ | ✓ | — | 86% |
+| basedatos | — | ✓ | — | — | ✓ | — | — | ✓ | — | ✓ | ✓ | ✓ | — | 100% |
 | certificacion | — | ✓ | — | — | ✓ | ✓ | — | ✓ | ✓ | ✓ | ✓ | ✓ | — | 100% |
 | certificados | ✓ | ✓ | ✓ | ✓ | ✓ | ⚠ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | 92% |
 | compras | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | — | 100% |
 | configuracion | ✓ | ✓ | ⚠ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ⚠ | ⚠ | — | 75% |
+| consultorio | ✓ | ✓ | — | — | ✓ | — | — | ✓ | — | ✓ | ✓ | ✓ | — | 100% |
 | contabilidad | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | — | 100% |
 | contactos | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | — | ✓ | ✓ | ✓ | ✓ | ✓ | — | 100% |
 | docmed | ⚠ | ✓ | — | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ⚠ | — | 82% |
@@ -123,19 +124,19 @@ Es una revisión estática del código: señala dónde mirar; la revisión final
 - ✓ **Oscuro**: variables del kit
 - — **Gráficas 3D**
 
-### basedatos — 86%
+### basedatos — 100%
 
 - — **Pestañas**
-- ✓ **Botones**: 1 del kit · 0 <button> propios
+- ✓ **Botones**: 9 del kit · 0 <button> propios
 - — **Listas**
 - — **Paginación**
-- ✓ **Modales**: 3 usos
-- ⚠ **Apilado**: sin ck-apilado: basedatos/PaginaBaseDatos.tsx
+- ✓ **Modales**: 11 usos
+- — **Apilado**
 - — **Scroll**
-- ✓ **Colores**: 0 usos del acento · 0 colores fijos en TSX
+- ✓ **Colores**: 1 usos del acento · 0 colores fijos en TSX
 - — **Responsive**: usa solo el kit
-- ✓ **Estados**: 2
-- ✓ **Íconos**: 4 Icono · 0 <svg> propios
+- ✓ **Estados**: 1
+- ✓ **Íconos**: 2 Icono · 0 <svg> propios
 - ✓ **Oscuro**: variables del kit
 - — **Gráficas 3D**
 
@@ -158,13 +159,13 @@ Es una revisión estática del código: señala dónde mirar; la revisión final
 ### certificados — 92%
 
 - ✓ **Pestañas**: 3 PestanasGoo
-- ✓ **Botones**: 57 del kit · 20 <button> propios
+- ✓ **Botones**: 62 del kit · 20 <button> propios
 - ✓ **Listas**: 3 listas del kit
 - ✓ **Paginación**: 1 Paginacion
-- ✓ **Modales**: 80 usos
+- ✓ **Modales**: 86 usos
 - ⚠ **Apilado**: sin ck-apilado: certificados/detalle/PaginaDetalle.tsx
 - ✓ **Scroll**: 1 hoja(s) con scroll cuidado
-- ✓ **Colores**: 17 usos del acento · 66 colores fijos en TSX
+- ✓ **Colores**: 17 usos del acento · 68 colores fijos en TSX
 - ✓ **Responsive**: 3 @container · 36 @media
 - ✓ **Estados**: 19
 - ✓ **Íconos**: 100 Icono · 3 <svg> propios
@@ -203,6 +204,22 @@ Es una revisión estática del código: señala dónde mirar; la revisión final
 - ⚠ **Oscuro**: 233 colores fijos y sin reglas de oscuro
 - — **Gráficas 3D**
 
+### consultorio — 100%
+
+- ✓ **Pestañas**: 1 PestanasGoo
+- ✓ **Botones**: 27 del kit · 1 <button> propios
+- — **Listas**
+- — **Paginación**
+- ✓ **Modales**: 29 usos
+- — **Apilado**
+- — **Scroll**
+- ✓ **Colores**: 1 usos del acento · 0 colores fijos en TSX
+- — **Responsive**: usa solo el kit
+- ✓ **Estados**: 5
+- ✓ **Íconos**: 8 Icono · 0 <svg> propios
+- ✓ **Oscuro**: variables del kit
+- — **Gráficas 3D**
+
 ### contabilidad — 100%
 
 - ✓ **Pestañas**: 1 PestanasGoo
@@ -238,7 +255,7 @@ Es una revisión estática del código: señala dónde mirar; la revisión final
 ### docmed — 82%
 
 - ⚠ **Pestañas**: también hay pestañas propias: docmed/visor/ModalVisor.tsx
-- ✓ **Botones**: 35 del kit · 18 <button> propios
+- ✓ **Botones**: 36 del kit · 18 <button> propios
 - — **Listas**
 - ✓ **Paginación**: 1 Paginacion
 - ✓ **Modales**: 53 usos
@@ -270,17 +287,17 @@ Es una revisión estática del código: señala dónde mirar; la revisión final
 ### evaluaciones — 85%
 
 - ✓ **Pestañas**: 1 PestanasGoo
-- ✓ **Botones**: 121 del kit · 41 <button> propios
-- ⚠ **Listas**: 3 listas del kit y 1 <table> propia(s) (vista previa)
+- ✓ **Botones**: 110 del kit · 28 <button> propios
+- ⚠ **Listas**: 0 listas del kit y 1 <table> propia(s) (vista previa)
 - ✓ **Paginación**: 1 Paginacion
 - ✓ **Modales**: 75 usos
 - ⚠ **Apilado**: sin ck-apilado: evaluaciones/form/PaginaFormEval.tsx
-- ✓ **Scroll**: 3 hoja(s) con scroll cuidado
-- ✓ **Colores**: 90 usos del acento · 98 colores fijos en TSX
-- ✓ **Responsive**: 10 @container · 24 @media
-- ✓ **Estados**: 35
-- ✓ **Íconos**: 167 Icono · 1 <svg> propios
-- ✓ **Oscuro**: 378 variables del kit · 33 reglas de oscuro
+- ✓ **Scroll**: 2 hoja(s) con scroll cuidado
+- ✓ **Colores**: 59 usos del acento · 68 colores fijos en TSX
+- ✓ **Responsive**: 9 @container · 12 @media
+- ✓ **Estados**: 20
+- ✓ **Íconos**: 110 Icono · 1 <svg> propios
+- ✓ **Oscuro**: 256 variables del kit · 29 reglas de oscuro
 - ✓ **Gráficas 3D**: 1 con 2D · 3D
 
 ### gastoexpress — 100%
