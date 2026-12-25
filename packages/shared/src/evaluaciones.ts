@@ -30,7 +30,7 @@ export interface PulsoEval {
   tabs: Record<PestanaEval, number>;
 }
 export interface OpcionesEval {
-  perm: { crear: boolean; eliminar: boolean; empresas: boolean; papelera: boolean; legales: boolean; crearLegal: boolean; config: boolean };
+  perm: { crear: boolean; eliminar: boolean; empresas: boolean; papelera: boolean; legales: boolean; crearLegal: boolean; config: boolean; /** Enviar al paciente o a la empresa (fin-13). */ entregar: boolean; crearPaciente: boolean };
   medicos: { id: number; nombre: string; apellido: string; sexo: string | null }[];
   empresas: { id: number; nombre: string }[];
   /** Plantilla «Consentimiento informado» (slug consentimiento_informado) para firmar desde una evaluación. */

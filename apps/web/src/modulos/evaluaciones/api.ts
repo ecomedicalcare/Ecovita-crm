@@ -30,7 +30,7 @@ export async function enviar<T = { ok: boolean; msg?: string; eliminados?: numbe
   refrescar();
   return r;
 }
-export const refrescar = () => { invalidar(`${B}lista`); invalidar(`${B}pulso`); invalidar(`${B}linea_tiempo`); };
+export const refrescar = () => { invalidar(`${B}lista`); invalidar(`${B}pulso`); invalidar(`${B}linea_tiempo`); invalidar(`${B}form`); invalidar(`${B}historial`); };
 
 /**
  * Lo que todavía vive en el CRM: el formulario y el PDF (rondas evaluacion-2 y -3), el correo, el ZIP y el envío a

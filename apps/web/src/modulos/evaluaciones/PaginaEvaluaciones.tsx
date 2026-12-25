@@ -77,7 +77,7 @@ export default function PaginaEvaluaciones() {
   const zip = () => pedirEnvio({ tipo: 'zip', origen: todoFiltro });
   const masivas: ItemMenu[] = [
     { ico: 'package', txt: 'Descargar todo el filtro (ZIP)', fn: zip },
-    p.empresas && { ico: 'mail', txt: 'Enviar a empresas (todo el filtro)', fn: () => pedirEnvio({ tipo: 'empresas', origen: todoFiltro }) },
+    p.empresas && p.entregar && { ico: 'mail', txt: 'Enviar a empresas (todo el filtro)', fn: () => pedirEnvio({ tipo: 'empresas', origen: todoFiltro }) },
     { ico: 'calendar-plus', txt: 'Evaluaciones desde la Agenda…', fn: () => setAgenda(true) },
     p.eliminar && '-',
     p.eliminar && { ico: 'trash-2', txt: 'Eliminar todo el filtro…', danger: true, fn: () => void eliminarTodo(f, d?.total ?? 0).then((ok) => ok && poner({}, true)) },
@@ -102,7 +102,7 @@ export default function PaginaEvaluaciones() {
             {sel.length > 0 ? <div className="flex flex-wrap items-center gap-2" role="group" aria-label="Acciones de la selección">
               <ConteoElegidos n={sel.length} />
               <Boton variante="soft" tamano="sm" icono="download" onClick={() => (sel.length === 1 ? void bajarPdf(sel[0]!) : pedirEnvio({ tipo: 'zip', origen: { ids: sel } }))}>{sel.length > 1 ? `${nf(sel.length)} PDF (ZIP)` : 'PDF'}</Boton>
-              {p.empresas && <Boton variante="ghost" tamano="sm" icono="building-2" onClick={() => pedirEnvio({ tipo: 'empresas', origen: { ids: sel } })}>Enviar a empresas</Boton>}
+              {p.empresas && p.entregar && <Boton variante="ghost" tamano="sm" icono="building-2" onClick={() => pedirEnvio({ tipo: 'empresas', origen: { ids: sel } })}>Enviar a empresas</Boton>}
               {p.eliminar && <Boton variante="danger-ghost" tamano="sm" icono="trash-2" onClick={() => void eliminarSeleccion(sel).then((ok) => ok && setSel([]))}>Eliminar</Boton>}
               <Boton variante="ghost" tamano="sm" onClick={() => setSel([])}>Quitar selección</Boton>
             </div> : <span className="text-sm text-muted-foreground"><b className="font-semibold text-foreground tabular-nums">{d ? nf(d.total) : '…'}</b> {d?.total === 1 ? 'evaluación' : 'evaluaciones'}</span>}
@@ -116,7 +116,7 @@ export default function PaginaEvaluaciones() {
       </div>
       <Suspense fallback={null}>
         {yaHist && <PanelHistoria pedido={hist} op={op} onCerrar={() => setHist(null)} />}
-        {yaNueva && <ModalNueva abierto={nueva} onCerrar={() => setNueva(false)} />}
+        {yaNueva && <ModalNueva registrar={p.crearPaciente} abierto={nueva} onCerrar={() => setNueva(false)} />}
         {yaAgenda && <ModalAgenda abierto={agenda} cerrar={() => setAgenda(false)} />}
       </Suspense>
       <EnviosEval />

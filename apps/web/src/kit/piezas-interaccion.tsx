@@ -33,13 +33,14 @@ export function Dock({ accesos, etiqueta = 'Accesos rápidos' }: { accesos: Acce
 /** Pad de firma (signature_pad): con el dedo o el lápiz, «Borrar» y el nombre de quien firma debajo. Devuelve la imagen. */
 export function PadFirma({ titulo, nombre, activo = true, onCambio, alto = 130 }:
   { titulo: string; nombre?: string; activo?: boolean; onCambio?: (png: string) => void; alto?: number }) {
-  const pad = usePad(activo, { min: 0.7, max: 2.4, color: '#0f172a', alto: () => alto });
-  const avisar = () => onCambio?.(pad.imagen());
+  // Estable: si cambiara en cada pintado, el pad se rehacía a mitad del trazo y la firma se perdía
+  const altura = useCallback(() => alto, [alto]);
+  const pad = usePad(activo, { min: 0.7, max: 2.4, color: '#0f172a', alto: altura, alTerminar: onCambio });
   return (
     <div className="ck-firma">
       <div className="ck-firma__cab"><span><Icono n="signature" /> {titulo}</span>
         {!pad.vacio && <Boton variante="ghost" tamano="sm" icono="eraser" onClick={() => { pad.limpiar(); onCambio?.(''); }}>Borrar</Boton>}</div>
-      <div className="ck-firma__lienzo" onPointerUp={avisar}><canvas ref={pad.ref} aria-label={`Firma: ${titulo}`} />{pad.vacio && <span className="ck-firma__ph">Firme aquí</span>}</div>
+      <div className="ck-firma__lienzo"><canvas ref={pad.ref} aria-label={`Firma: ${titulo}`} />{pad.vacio && <span className="ck-firma__ph">Firme aquí</span>}</div>
       {nombre !== undefined && <small className="ck-firma__n">{nombre || '—'}</small>}
     </div>
   );

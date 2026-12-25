@@ -295,7 +295,6 @@ Al cerrar evaluacion-3: Historia clínica › Documentos y Pacientes abren las e
   mandar a un correo mal escrito.
 - El aviso de eliminar ya no promete restaurar desde una papelera que todavía no existe (plan pap-0 a pap-4).
 - Pruebas: `e2e/flujos/48-evaluacion-lista.spec.ts` y `apps/web/test/evaluacion-correos.test.ts`.
-- **Sigue la entrega 2:** el formulario y el cierre del módulo (rama `modulo/evaluacion_medica-form`).
 
 ## Parte B · fallas 2: datos clínicos (25-dic-2026, revisores del cierre)
 - **Lo descartado no tapa lo nuevo:** confirmar o descartar un hallazgo vale para el valor visto; si cambia, vuelve a «sin
@@ -307,3 +306,27 @@ Al cerrar evaluacion-3: Historia clínica › Documentos y Pacientes abren las e
 - **«Apto»** ya no arrastra restricciones marcadas antes, y la historia recibe su texto, no la clave.
 - **El motor** detecta también taquipnea, bradipnea, hipotermia y febrícula, como el semáforo.
 - Pruebas: `evaluacion-reglas.test.ts`, `evaluacion-guardar.test.ts` y `e2e/flujos/49-evaluacion-reglas.spec.ts`.
+
+## Parte B · M0 a M7, entrega 2: el formulario y el cierre (25-dic-2026)
+- **M0:** capturas «antes» en 1440 y 390 px, claro y oscuro.
+- **M1:** todas las secciones del formulario pasaron a Tailwind y al kit; se borró su CSS viejo. Piezas clínicas en `/kit`.
+- **M3 (flujo):** el índice muestra siempre al paciente; «Corrige esto antes de firmar» lista lo imposible y lleva al
+  campo; el modal de firma muestra paciente, hallazgos graves, aptitud sugerida y si falta la firma del paciente.
+- **M5 (textos):** el historial dice el nombre del campo como en pantalla; el avance dice cuántas secciones faltan.
+- **M6:** 240 a 1440 px sin ensanchar la página, botones de 48 px en táctil, claro y oscuro, axe sin fallas del módulo.
+- **Datos:**
+  - La audiometría guarda el valor escrito, ya no lo redondea a 5 dB.
+  - Peso: cambiar de kg a lb y volver no altera la cifra.
+  - «Ninguno» pregunta antes de borrar lo escrito.
+  - «20/20 ambos ojos» llena solo lo vacío y no pone sola la visión de color.
+  - El semáforo usa los umbrales configurados, que se validan: ni vacíos ni imposibles.
+  - A menores de 18 años se les avisa que los rangos son de adulto.
+- **Permisos:** sin permiso de entregar no se ven los botones de enviar; sin permiso de pacientes no sale «Registrar».
+- **Kit:** la firma ya no se pierde al empezar a trazar y se guarda aunque se suelte fuera del recuadro (sirve
+  también a Configuración); el rojo de texto en
+  claro es más oscuro en todo el CRM, por contraste.
+- **Revisores:** perfeccionador, guardian-espaciado, probador-botones y auditor-contratos; pase anti-slop con dos textos
+  corregidos. `auditar-kit` sin ✗.
+- **Pruebas:** `evaluacion-avance.test.ts` y `e2e/flujos/49-evaluacion-form.spec.ts`.
+- **Por decidir (Carlos):** rangos por edad para menores; si firmar una laboral sin aptitud, o sin firma del paciente,
+  avisa o no deja; y desde qué presión deja de salir «Sano».

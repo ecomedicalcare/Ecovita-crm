@@ -40,6 +40,8 @@ export { Ilustracion, GrupoGlow, hidratarIconos, useHidratarIconos } from './mod
 export { aplicarTemaChart, colores as coloresChart, conAlfa } from './temaChart';
 // Piezas sobre shadcn con el aspecto del kit (Carlos, 1-dic-2026). El calendario va aparte: @/components/ecognia/Calendario
 export { Campo, CampoArea, Seleccion, type OpcionSeleccion } from '@/components/ecognia/Campos';
+export { CampoNumero } from '@/components/ecognia/CampoNumero';
+export { Estados, type OpcionEstado } from '@/components/ecognia/Estados';
 export { Fecha, Hora } from '@/components/ecognia/CamposTiempo';
 export { TarjetaFlotante, Deslizador } from '@/components/ecognia/Flotantes';
 export { Alternar, type OpcionAlt } from './Alternar';
@@ -86,7 +88,7 @@ export { CampoControl, Filtro, TITULO_SECCION, ZonaArchivo } from './Formulario'
 export { useErrores } from './useErrores';
 export { useCambios } from './useCambios';
 // Parte B (M1 de Nómina, 23-dic-2026): página, cabecera y lista sin clases ck-* en los módulos
-export { Pagina, CabeceraPagina, Apilado } from './Pagina';
+export { Pagina, CabeceraPagina, Apilado, BarraFija } from './Pagina';
 export { Lista, BarraLista, Buscador, CajaBusqueda, Fila, CeldaPrincipal, CeldaAcciones, BarraHerramientas, CeldaTitulo } from './Lista';
 export { Tarjeta, Codigo, BotonNombre, ConteoElegidos, CajaGrafica, Resumen, CeldaResumen, Rotulo, Cargando, Anillo } from './Marcas';
 export { useYaAbierto } from './useYaAbierto';

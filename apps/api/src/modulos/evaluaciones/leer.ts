@@ -1,6 +1,7 @@
 import type { EvalFila, OpcionesEval, PaginaEval, PestanaEval, PulsoEval } from '@ecovita/shared';
 import { sel, uno } from '@/lib/pg';
 import { CLINICOS, DESDE, DIAS_REST, POR_V, TAB, clasificar, conTab, filtros, nOrNull, puede, s, type Quien } from './comun';
+import { sinPermisoEntrega } from '../clinico/barrera';
 import { ponerCobro } from '../clinico/cobroListas';
 import { buscarPaciente } from '../pacientes/buscar';
 
@@ -70,7 +71,8 @@ export async function opciones(q: Quien): Promise<OpcionesEval> {
     AND coalesce(activo, true) AND deleted_at IS NULL ORDER BY id LIMIT 1`).catch(() => null);
   return {
     perm: { crear: puede(q, 'puede_crear_evaluaciones'), eliminar: puede(q, 'puede_eliminar_evaluaciones'), empresas: puede(q, 'puede_ver_empresas'),
-      papelera: puede(q, 'puede_ver_papelera'), legales: puede(q, 'puede_ver_documentos_legales'), crearLegal: puede(q, 'puede_crear_documentos_legales'), config: puede(q, 'puede_configurar_sistema') },
+      papelera: puede(q, 'puede_ver_papelera'), legales: puede(q, 'puede_ver_documentos_legales'), crearLegal: puede(q, 'puede_crear_documentos_legales'), config: puede(q, 'puede_configurar_sistema'),
+      entregar: !(await sinPermisoEntrega(q)), crearPaciente: puede(q, 'puede_crear_pacientes') },
     medicos: await sel(`SELECT id::int, nombre, coalesce(apellido, '') AS apellido, sexo FROM clinico.medicos WHERE coalesce(activo, true) AND deleted_at IS NULL ORDER BY apellido, nombre`),
     empresas: await sel(`SELECT id::int, coalesce(nullif(nombre_comercial, ''), nombre) AS nombre FROM ocupacional.empresas WHERE coalesce(activo, true) AND deleted_at IS NULL ORDER BY 2`),
     plantillaConsentimiento: tpl?.id ?? null,

@@ -90,7 +90,7 @@ export async function validarEval(token: string): Promise<ValidarEval> {
   const estado: ValidarEval['estado'] = r.estado === 'anulado' ? 'anulada' : r.estado !== 'finalizado' ? 'sin_firmar' : dr !== null && dr < 0 ? 'vencida' : 'vigente';
   // H16: el QR de la evaluación vigente se retiene como el de PACS y Certificados mientras la entrega lo esté (envíos frenados = nunca salió)
   if (estado === 'vigente') await exigirEntregaPublica(Number(r.orden) || null, false);
-  const vale = estado === 'vigente', det = limpiarAptitudDet(r.aptitud_det), apt = APTITUD_EVAL.find(([k]) => k === r.aptitud);
+  const vale = estado === 'vigente', det = limpiarAptitudDet(r.aptitud === 'apto' ? null : r.aptitud_det), apt = APTITUD_EVAL.find(([k]) => k === r.aptitud);
   const c = await centroVal();
   return {
     estado, codigo: s(r.codigo), fecha: r.firmado ? dmy(s(r.firmado)) : '', vence: r.fv ? dmy(s(r.fv)) : null, dias_restantes: vale ? dr : null,
