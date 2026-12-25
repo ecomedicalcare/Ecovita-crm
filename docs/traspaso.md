@@ -208,7 +208,12 @@ tokens releídos) gasta mucho más que el trabajo nuevo. Reglas:
    `apps/api/.env.local` a `deploy/sitio/.env.production` y `PORT=4100 node deploy/sitio/server.js`.
 6. Pruebas visuales con Playwright (`tools/qa-responsive.cjs`, capturas a 240/280/320/375/768/1024/1440 px).
 
-## 6. Dónde quedamos (23-dic-2026)
+## 6. Dónde quedamos (25-dic-2026)
+
+> **Parte B · Agenda y Tareas M0–M7 (24/25-dic).** Nómina e Inicio ya estaban completos. Agenda y Tareas sin CSS viejo
+> escrito (8 hojas de Tareas borradas), regla única de la cita en shared (`citaSchema`, `esperaSchema`), error con
+> «Reintentar», modales perezosos (Agenda 89 → 64 KB gzip), textos y axe limpio. Ficha `docs/modulos/agenda.md`
+> §«Parte B · M1 a M7». Esperan a Carlos los cambios de aspecto y de términos de esa sección. Siguiente módulo: Pacientes.
 
 > **Parte A del plan de interfaz cerrada (23-dic, Carlos eligió «Terminar la base común»).** ui-2, ui-3 y ui-4 ya
 > estaban hechos; quedaba el nombre `Contador` repetido (ahora `Conteo` y `ConteoMenu`). `docs/plan-ui-por-modulo.md`

@@ -25,12 +25,12 @@ export const AVI = {
 
 export const ESP = {
   form: 'mb-2.5 flex flex-col gap-3 border-b border-border/80 pb-3.5',
-  acciones: 'flex justify-end gap-1.5',
+  acciones: 'flex justify-end gap-2',
   lista: 'm-0 flex list-none flex-col p-0',
   item: 'flex items-center gap-2.5 border-b border-border/80 py-3',
   texto: 'flex min-w-0 flex-1 flex-col gap-0.5 [&_small]:text-xs [&_small]:text-muted-foreground',
   contactado: 'text-xs font-semibold text-info',
-  botones: 'flex items-center gap-1',
+  botones: 'flex items-center gap-2',
 };
 
 /** Aviso ámbar bajo la cabecera (insumos que faltan, facturas por revisar). */

@@ -353,3 +353,30 @@ Lo que entra en las fases siguientes:
    qué se puede cargar después de pintar. En los dos módulos, el estado de error tiene que salir del esqueleto con
    «Reintentar».
 3. **M6.** Contraste de los textos pequeños (axe) y la región con scroll de Tareas en el celular.
+
+## Parte B · M1 a M7 de Agenda y Tareas (24/25-dic-2026)
+
+| Fase | Qué quedó |
+|---|---|
+| M1 | Tareas: las 8 hojas viejas (587 líneas) pasaron a utilidades en `estilos/tokens-tareas*.css` y se borraron; `Bandeja` con `PestanasGoo`; `ModalTarea` con las piezas del kit. Agenda: cero clases `ck-*`/`hc-*`/`eco-esqueleto` escritas y sin la hoja de Historia: `Pagina` y `CabeceraPagina`, `BotonEnlace`, `Insignia`, `NotaCampo`, `Tarjeta`, `Cargando`, `FalloLinea`, `Buscador` y `Seleccion` en los filtros (la lista no cierra el panel). Kit nuevo: `Cargando`, `hayCapaAbierta`, `CajaBusqueda`. Capturas iguales a M0. |
+| M2 | Barras y leyendas del cierre con la paleta de Personalizar (`usePaleta().series`, sin colores fijos); cifras del recibo, el PDF y la impresión en es-DO; la dona del resumen anual dice cuántas citas hay de cada estado. |
+| M3 | `citaSchema` y `esperaSchema` en shared, usados por la pantalla y por la API: teléfono de 10 a 15 dígitos, cédula con su dígito verificador, correo y estudio. Nueva cita y lista de espera muestran el error bajo cada campo y llevan el foco al primero; «Cancelar» pregunta si hay cambios; un solo envío. La API rechaza montos negativos con su motivo. `tareaSchema` para Tareas. Pruebas en `packages/shared/test/agenda-cita.test.ts`. |
+| M4 | Si las opciones de la Agenda o la bandeja de Tareas no cargan, se ve el error con «Reintentar». Modales y paneles se bajan al abrirlos. |
+| M5 | Errores que dicen qué falló y qué hacer; botones con su objeto («Ver factura», «Imprimir recibo», «Copiar enlace»); a. m./p. m., «No se presentó» y «Correo» en el PDF y el ticket; «sin conexión» en vez de offline. |
+| M6 | axe sin hallazgos en los dos módulos (390 y 1440 px, claro y oscuro); el calendario de Tareas se enfoca y se mueve con el teclado; 240 px sin desborde. |
+| M7 | `auditar-kit` 100 % en los dos; probador de botones y guardián de espaciado; `npm run verificar` en verde. |
+
+Medida final (`medir.cjs`, perfil modesto) frente a M0:
+
+| | Agenda M0 → M7 | Tareas M0 → M7 |
+|---|---|---|
+| Esqueleto / título / listo | 3 684 / 3 815 / 5 991 → 3 310 / 3 486 / 5 922 ms | 2 426 / 2 518 / 2 646 → medida del cierre en el PR |
+| Peso de la página (gzip) | 89 → 64 KB | 20,6 → 18,6 KB |
+| Segunda visita | 1 125 → 65 KB | 33 → 24 KB |
+| Cambio de vista | 917 → 733 ms | 653 → 620 ms |
+
+Para Carlos (cambian lo que ya aprobó o términos de todo el CRM; quedan como estaban hasta que diga): área apilada por
+canal y mapa de calor día × hora (GRA-003), barras del reporte sin conexión (GRA-004), dona del resumen anual con la pieza
+del kit (GRA-005), «Cancelar» → «Cerrar» en el pie de los modales (TXT-016), «Admin» → «Personal» en la cita (TXT-025),
+«Facturado» frente a «Cobrado» (TXT-026), «Zafacón» (TXT-027), «Turno» (TXT-028), «Completar» frente a «Marcar hecha»
+(TXT-029) y «hueco» → «horario libre» (TXT-030).

@@ -66,7 +66,7 @@
   & .sm-dia-n[hidden] {
     display: none;
   }
-  /* la franja «Sin hora»: siempre visible, como en el CRM */
+  /* la franja «Sin hora»: siempre visible */
   & .sm-sinhora {
     display: grid;
     grid-template-columns: repeat(var(--sm-n-dias, 7), 1fr);

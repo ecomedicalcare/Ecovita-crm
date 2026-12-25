@@ -9,7 +9,7 @@ export { PASTILLA as KPI, PASTILLA_CIFRA as KPI_CIFRA, FRANJA_CIFRAS } from '@/k
 
 /** Grupo de la barra de herramientas, con su rayita separadora (vertical; horizontal si la barra es angosta). */
 export const GRUPO =
-  'relative flex min-w-0 flex-wrap items-center justify-end gap-x-1.5 gap-y-1 px-3 max-sm:px-1.5 @max-2xl:basis-full @max-2xl:justify-start @max-2xl:px-0.5 @max-2xl:pt-2';
+  'relative flex min-w-0 flex-wrap items-center justify-end gap-2 px-3 max-sm:px-1.5 @max-2xl:basis-full @max-2xl:justify-start @max-2xl:px-0.5 @max-2xl:pt-2';
 export const SEPARADOR =
   'before:absolute before:inset-y-1.5 before:left-0 before:w-px before:bg-border @max-2xl:before:inset-x-0 @max-2xl:before:top-0 @max-2xl:before:bottom-auto @max-2xl:before:h-px @max-2xl:before:w-auto';
 

@@ -197,7 +197,7 @@ export function PaginaAgenda() {
       <section className="ag-cal leyenda relative z-1 overflow-hidden rounded-2xl border border-border bg-card print:overflow-visible print:border-border print:bg-white print:shadow-none" data-lg={foco ?? fijo ?? undefined} aria-busy={ev.actualizando}>
         <div className="flex flex-wrap items-center gap-x-3.5 gap-y-2 border-b border-border px-3.5 py-3">
           {vista !== 'sala' && (
-            <div className="flex items-center gap-1 print:hidden">
+            <div className="flex items-center gap-2 print:hidden">
               <BotonIcono icono="chevron-left" etiqueta="Período anterior (←)" onClick={() => setFecha(mover(vista, fe, -1))} />
               <Boton variante="ghost" tamano="sm" disabled={vista === 'list' ? rango[0] === hoy && rango[1] === hoy : fe === hoy} onClick={() => (vista === 'list' ? setRango([hoy, hoy]) : setFecha(hoy))}>Hoy</Boton>
               <BotonIcono icono="chevron-right" etiqueta="Período siguiente (→)" onClick={() => setFecha(mover(vista, fe, 1))} />

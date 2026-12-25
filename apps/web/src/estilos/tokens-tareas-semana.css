@@ -1,5 +1,5 @@
 /*
- * Calendario de Tareas, «Semana · Moxen» con la piel de tareas.php (Parte B, M1 de Agenda y Tareas, 24-dic-2026). El motor
+ * Calendario de Tareas, «Semana · Moxen» con la piel de Tareas (Parte B, M1 de Agenda y Tareas, 24-dic-2026). El motor
  * (modulos/tareas/semana/*.ts) arma el DOM y marca el estado con clases (is-hoy, is-alza, is-corto…): esas clases solo
  * marcan, el estilo vive en estas utilidades. Antes eran las cuatro hojas de modulos/tareas/semana (ya fundidas: aquí
  * queda lo que de verdad se ve). --sm-hora es el alto de una hora; --barra, el color de la categoría de cada tarea.

@@ -1,5 +1,5 @@
 {
-  "fecha": "2026-12-24",
+  "fecha": "2026-12-25",
   "totales": {
     "hojas": 163,
     "lineas": 13328,
@@ -11,7 +11,7 @@
     "variablesUnicas": 738,
     "clasesPisadas": 164,
     "estiloEnLinea": 487,
-    "hexEnTsxModulos": 347,
+    "hexEnTsxModulos": 340,
     "claseArbitraria": 0
   },
   "porCapa": {
@@ -38,7 +38,7 @@
     },
     "kit": {
       "hojas": 20,
-      "lineas": 1264,
+      "lineas": 1263,
       "hex": 142,
       "important": 18,
       "medias": 42
@@ -66,14 +66,14 @@
     },
     "otra": {
       "hojas": 2,
-      "lineas": 60,
+      "lineas": 61,
       "hex": 1,
       "important": 0,
       "medias": 1
     },
     "nuevo": {
       "hojas": 37,
-      "lineas": 5246,
+      "lineas": 5255,
       "hex": 260,
       "important": 12,
       "medias": 72
@@ -327,6 +327,12 @@
       "hex": 0,
       "important": 0
     },
+    "tareas": {
+      "hojas": 1,
+      "lineasCss": 16,
+      "hex": 0,
+      "important": 0
+    },
     "ayuda": {
       "hojas": 1,
       "lineasCss": 3,
@@ -406,12 +412,6 @@
       "important": 0
     },
     "reservar": {
-      "hojas": 0,
-      "lineasCss": 0,
-      "hex": 0,
-      "important": 0
-    },
-    "tareas": {
       "hojas": 0,
       "lineasCss": 0,
       "hex": 0,

@@ -66,7 +66,7 @@ export function Bandeja({ d, tab, setTab, abrir, motor, mover, error, reintentar
         <span className="grid size-8 flex-none place-items-center rounded-md bg-primary/12 text-primary"><Icono n="inbox" /></span>
         <div><h2 className="m-0 text-base font-bold">Bandeja</h2><p className="mt-0.5 text-xs text-muted-foreground">Arrástralas al calendario para darles día y hora.</p></div>
       </div>
-      <div className="border-b border-border px-3 pb-3">
+      <div className="border-b border-border px-4 pb-4">
         <PestanasGoo etiqueta="Filtro de la bandeja" controla="tareas-bandeja" activa={tab} onCambiar={(v) => setTab(v as EstadoBandeja)}
           pestanas={TABS.map(([k, l]) => ({ valor: k, etiqueta: l, contador: c?.[k] ?? 0, ...(k === 'vencidas' && c?.vencidas ? { aviso: 'danger' as const } : {}) }))} />
       </div>

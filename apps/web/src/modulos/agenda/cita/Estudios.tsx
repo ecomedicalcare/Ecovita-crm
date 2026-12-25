@@ -82,7 +82,7 @@ export function Estudios({ f, poner, op, para }: { f: FormCita; poner: Poner; op
               valor={String(e.medico_id ?? 0)}
               onCambiar={(v) => set(i, { medico_id: Number(v) || null })}
             />
-            <span className="flex flex-none items-center">
+            <span className="flex flex-none items-center gap-2">
               <BotonIcono
                 icono="percent"
                 etiqueta={
