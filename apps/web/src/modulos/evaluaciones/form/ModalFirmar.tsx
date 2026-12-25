@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { APTITUD_EVAL, SECCIONES_EVAL, aptitudSugerida, autoVigentes, decisionDe, type FormEval } from '@ecovita/shared';
+import { APTITUD_EVAL, SECCIONES_EVAL, aptitudSugerida, autoVigentes, decisionDe, faltaParaFirmar, type FormEval } from '@ecovita/shared';
 import { Boton, Modal } from '@/kit';
 import { Aviso } from '@/components/ecognia/Bloques';
 import { Casilla } from '@/components/ecognia/Chips';
@@ -32,6 +32,8 @@ export function ModalFirmar({ abierto, f, d, ocupado, cerrar, firmar }: { abiert
   const deMedico = f.ex.hallazgos.filter((h) => h.origen !== 'auto');
   const graves = [...new Set([...vig, ...deMedico].filter((h) => h.severidad === 'severa' || ('alerta' in h && h.alerta)).map((h) => h.texto))];
   const verApt = f.laboral || d.cfg.aptSiempre || !!apt, sug = aptitudSugerida(vig, deMedico).valor;
+  // Lo imposible, y lo que toda firma exige: la del paciente y, si es laboral, la aptitud (Carlos, 25-dic-2026)
+  const falta = [...f.malos, ...faltaParaFirmar({ laboral: f.laboral, aptitud: apt, firma: f.txt('firma_paciente_img') })];
   const p = d.paciente, sexo = p.sexo === 'F' ? 'Femenino' : p.sexo === 'M' ? 'Masculino' : '';
   const irA = (sec: string) => { salir(); window.setTimeout(() => irSeccion(sec), 250); }; // cuando el modal ya devolvió el scroll
   const salir = () => { setOk(false); cerrar(); };
@@ -39,12 +41,12 @@ export function ModalFirmar({ abierto, f, d, ocupado, cerrar, firmar }: { abiert
     <Modal abierto={abierto} onCerrar={salir} titulo="Completar y firmar esta evaluación" icono="signature"
       subtitulo={d.codigo || 'Evaluación nueva'}
       pie={<><Boton variante="ghost" onClick={salir}>Revisar antes</Boton>
-        <Boton variante="ok" icono="signature" ocupado={ocupado} disabled={!ok || !med || f.malos.length > 0} onClick={firmar}>Completar y firmar</Boton></>}>
+        <Boton variante="ok" icono="signature" ocupado={ocupado} disabled={!ok || !med || falta.length > 0} onClick={firmar}>Completar y firmar</Boton></>}>
       <div className="flex min-w-0 flex-col gap-6">
         <div className="grid gap-1 rounded-md bg-muted p-4"><b className="text-base font-semibold break-words">{`${p.nombre} ${p.apellido}`.trim()}</b>
           <span className="text-sm text-muted-foreground">{[p.edad != null ? `${p.edad} años` : 'Edad sin registrar', sexo, cedula(p.cedula) || p.pasaporte || 'Sin cédula'].filter(Boolean).join(' · ')}</span></div>
-        {f.malos.length > 0 && <Aviso tono="peligro" titulo="Corrige esto antes de firmar">
-          <ul className={LISTA}>{f.malos.map((m) => <li key={m.campo} className="flex min-w-0 flex-wrap items-center gap-2"><span className="min-w-0 flex-1 basis-48">{m.mensaje}</span>
+        {falta.length > 0 && <Aviso tono="peligro" titulo="Completa esto antes de firmar">
+          <ul className={LISTA}>{falta.map((m) => <li key={m.campo} className="flex min-w-0 flex-wrap items-center gap-2"><span className="min-w-0 flex-1 basis-48">{m.mensaje}</span>
             <Boton variante="ghost" tamano="sm" icono="corner-down-right" onClick={() => irA(m.seccion)}>Ir al campo</Boton></li>)}</ul></Aviso>}
         {graves.length > 0 && <Aviso tono="peligro" icono="siren" titulo={graves.length === 1 ? 'Hallazgo grave' : `${graves.length} hallazgos graves`}>
           <ul className={LISTA}>{graves.map((x) => <li key={x} className="break-words">{x}</li>)}</ul></Aviso>}
@@ -57,7 +59,7 @@ export function ModalFirmar({ abierto, f, d, ocupado, cerrar, firmar }: { abiert
           <Fila t="Médico que firma">{med ? `${med.titulo} ${med.nombre}` : <span className={APAGADO}>Sin elegir</span>}</Fila>
           <Fila t="Aptitud">{apt ? <Insignia tono={APT[apt]?.[1] ?? 'info'}>{CORTO[apt] ?? APT[apt]?.[0] ?? apt}</Insignia> : <span className={APAGADO}>Sin conclusión de aptitud</span>}
             {verApt && sug !== apt && <span className={APAGADO}> Sugerido por los hallazgos: {CORTO[sug]}</span>}</Fila>
-          <Fila t="Firma del paciente">{f.txt('firma_paciente_img') ? 'Firmada' : <span className="text-aviso-texto">Falta la firma del paciente</span>}</Fila>
+          <Fila t="Firma del paciente">{f.txt('firma_paciente_img') ? 'Firmada' : <span className="text-aviso-texto">Sin firmar</span>}</Fila>
           <Fila t="Diagnósticos CIE-10">{f.ex.diagnosticos.length ? f.ex.diagnosticos.map((x) => x.codigo || x.nombre).join(' · ') : <span className={APAGADO}>Ninguno</span>}</Fila>
           <Fila t="Hallazgos automáticos">{vig.length} vigente(s){sinVer.length > 0 && <span className="text-aviso-texto"> · {sinVer.length} sin verificar: se guardarán como están</span>}</Fila>
           <Fila t="Vigencia">{f.dias > 0 ? `${f.dias} días desde hoy` : <span className={APAGADO}>Sin vigencia</span>}</Fila>

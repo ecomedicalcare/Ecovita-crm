@@ -218,7 +218,7 @@ export async function tratamientoEstado(q: Quien, i: In, p: Peticion) {
   return { ok: true as const, msg: activo ? 'Tratamiento reactivado.' : 'Tratamiento finalizado.' };
 }
 
-export async function marcarNoAplica(q: Quien, i: In) {
+export async function marcarNoAplica(q: Quien, i: In, p: Peticion) {
   editar(q);
   const hc = await hcOError(i.hc_id);
   const sec = String(i.seccion ?? '');
@@ -226,5 +226,6 @@ export async function marcarNoAplica(q: Quien, i: In) {
   let na = noAplica(hc.secciones_no_aplica);
   na = bool(i.valor) ? [...new Set([...na, sec])] : na.filter((x) => x !== sec);
   await ej('UPDATE clinico.historias_clinicas SET secciones_no_aplica = :na::jsonb WHERE id = :id', { na: na.length ? JSON.stringify(na) : null, id: hc.id });
+  await log(q, 'no_aplica', `${bool(i.valor) ? 'Marcado' : 'Desmarcado'} «no aplica» en ${sec} · ${hc.numero_expediente}`, p, Number(hc.id));
   return { ok: true as const, no_aplica: na };
 }

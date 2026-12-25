@@ -35,11 +35,12 @@ export interface CitaPaciente { id: number; fecha: string; estado: string; estud
 export const citasPaciente = (pid: number) => api<{ rows: CitaPaciente[] }>(`${B}citas_paciente?${qs({ paciente_id: pid })}`).then((r) => r.rows);
 
 export interface Resp { ok: true; id?: number; msg?: string; [k: string]: unknown }
-/** Escritura: al terminar se refrescan las vistas de historia (lista, pulso y expediente). */
+/** Escritura: al terminar se refrescan la historia (lista, pulso y expediente), Pacientes y, si tocó una consulta, la bandeja del Consultorio y la Agenda. */
 export async function enviar<T extends Resp = Resp>(accion: string, datos: Record<string, unknown>): Promise<T> {
   const r = await api<T>(`${B}${accion}`, { method: 'POST', body: JSON.stringify(datos) });
   invalidar(B);
   invalidar('/api/pacientes');
+  if (accion.startsWith('consulta_')) for (const p of ['/api/consultorio/bandeja', '/api/agenda/']) invalidar(p);
   return r;
 }
 

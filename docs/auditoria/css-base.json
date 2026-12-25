@@ -1,17 +1,17 @@
 {
   "fecha": "2026-12-25",
   "totales": {
-    "hojas": 142,
-    "lineas": 11444,
-    "hex": 1614,
-    "important": 227,
-    "medias": 477,
+    "hojas": 138,
+    "lineas": 10932,
+    "hex": 1525,
+    "important": 206,
+    "medias": 471,
     "lineasPhp": 2443,
     "hojasEnModulos": 68,
-    "variablesUnicas": 748,
-    "clasesPisadas": 150,
-    "estiloEnLinea": 450,
-    "hexEnTsxModulos": 319,
+    "variablesUnicas": 753,
+    "clasesPisadas": 142,
+    "estiloEnLinea": 420,
+    "hexEnTsxModulos": 289,
     "claseArbitraria": 0
   },
   "porCapa": {
@@ -44,15 +44,15 @@
       "medias": 42
     },
     "ecovita": {
-      "hojas": 20,
-      "lineas": 1392,
-      "hex": 235,
-      "important": 33,
-      "medias": 30
+      "hojas": 17,
+      "lineas": 884,
+      "hex": 146,
+      "important": 12,
+      "medias": 23
     },
     "kit-modulos": {
-      "hojas": 5,
-      "lineas": 170,
+      "hojas": 4,
+      "lineas": 165,
       "hex": 28,
       "important": 1,
       "medias": 7
@@ -66,17 +66,17 @@
     },
     "otra": {
       "hojas": 2,
-      "lineas": 62,
+      "lineas": 63,
       "hex": 1,
       "important": 0,
       "medias": 1
     },
     "nuevo": {
-      "hojas": 44,
-      "lineas": 6270,
-      "hex": 338,
+      "hojas": 45,
+      "lineas": 6368,
+      "hex": 345,
       "important": 12,
-      "medias": 82
+      "medias": 83
     }
   },
   "hojasModulos": [
@@ -167,12 +167,6 @@
       "lineasCss": 564,
       "hex": 164,
       "important": 4
-    },
-    "historia": {
-      "hojas": 4,
-      "lineasCss": 513,
-      "hex": 89,
-      "important": 21
     },
     "docmed": {
       "hojas": 4,
@@ -294,13 +288,19 @@
       "hex": 7,
       "important": 0
     },
-    "pacientes": {
-      "hojas": 2,
-      "lineasCss": 21,
+    "agenda": {
+      "hojas": 1,
+      "lineasCss": 16,
       "hex": 0,
       "important": 0
     },
-    "agenda": {
+    "historia": {
+      "hojas": 1,
+      "lineasCss": 16,
+      "hex": 0,
+      "important": 0
+    },
+    "pacientes": {
       "hojas": 1,
       "lineasCss": 16,
       "hex": 0,

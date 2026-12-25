@@ -1,6 +1,8 @@
 import type { EvalFila, OpcionesEval, PaginaEval, PestanaEval, PulsoEval } from '@ecovita/shared';
 import { sel, uno } from '@/lib/pg';
-import { CLINICOS, DESDE, DIAS_REST, POR_V, TAB, clasificar, conTab, filtros, nOrNull, puede, s, type Quien } from './comun';
+import { CLINICOS, DESDE, DIAS_REST, POR_V, TAB, conTab, filtros, nOrNull, puede, s, type Quien } from './comun';
+import { clasificar } from './clasificar';
+import { umbrales } from './firma';
 import { sinPermisoEntrega } from '../clinico/barrera';
 import { ponerCobro } from '../clinico/cobroListas';
 import { buscarPaciente } from '../pacientes/buscar';
@@ -21,10 +23,11 @@ export async function lista(f0: Record<string, string | null>): Promise<PaginaEv
       EXISTS (SELECT 1 FROM clinico.notas_evolucion nt WHERE nt.evaluacion_id = e.id AND nt.deleted_at IS NULL) AS evol
     ${DESDE} LEFT JOIN clinico.medicos m ON m.id = e.medico_firma_id LEFT JOIN ocupacional.empresas emp ON emp.id = e.empresa_id
     WHERE ${where} ORDER BY e.creado_en DESC, e.id DESC LIMIT ${POR} OFFSET ${off}`, p);
+  const u = await umbrales();
   const items = rows.map((r): EvalFila => ({
     id: Number(r.id), codigo: s(r.codigo), estado: s(r.estado) as EvalFila['estado'], creado: s(r.creado), dias_vigencia: nOrNull(r.dias_vigencia),
     fecha_vencimiento: (r.fv as string) ?? null, dias_restantes: nOrNull(r.dr), empresa: (r.empresa as string) ?? null, empresa_id: nOrNull(r.empresa_id),
-    medico: (r.medico as string) ?? null, medico_sexo: (r.msexo as string) ?? null, clasificacion: clasificar(r), doc_id: nOrNull(r.doc_id), tiene_evolucion: !!r.evol,
+    medico: (r.medico as string) ?? null, medico_sexo: (r.msexo as string) ?? null, clasificacion: clasificar(r, u), doc_id: nOrNull(r.doc_id), tiene_evolucion: !!r.evol,
     paciente: { id: Number(r.pid), nombre: s(r.pn), apellido: s(r.pa), cedula: s(r.pc), pasaporte: s(r.pp), sexo: s(r.ps), email: s(r.pe) },
   }));
   await ponerCobro(items, 'evaluacion'); // fin-13g

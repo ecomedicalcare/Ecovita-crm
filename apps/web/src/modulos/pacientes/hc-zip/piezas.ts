@@ -1,7 +1,6 @@
 import type { Content, TableCell } from 'pdfmake/interfaces';
 import { logoEnPapel, PAPELES_LOGO, type CentroDoc } from '@ecovita/shared';
 import { identidad } from '@/lib/logoDoc';
-import '@/kit/estilos/modulos/historia.css';
 
 /** Piezas del PDF de la HC (iv_pdf_membrete / iv_pdf_css / hc-exportar-pdf.php del CRM), con pdfmake. */
 export const COLOR = '#0f766e';

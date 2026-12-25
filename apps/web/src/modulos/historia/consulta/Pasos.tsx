@@ -1,11 +1,15 @@
 import { SISTEMAS, TIPOS_CONSULTA, type ConsultaHistoria, type ExpedienteHc, type OpcionesHc } from '@ecovita/shared';
-import { Icono } from '@/kit';
+import { CajaBusqueda, Codigo, Icono } from '@/kit';
+import { Campo, CampoArea, Seleccion } from '@/components/ecognia/Campos';
+import { Chip } from '@/components/ecognia/Chips';
+import { cn } from '@/lib/utils';
+import { AYUDA, ENLACE, ETIQUETA, GRUPO, REJILLA, REJILLA_3, ROTULO, TITULO_GRUPO } from '../clases';
 import { cie10, type CitaPaciente, type Cie10 } from '../api';
 import { fechaLarga, hora, nombreDe } from '../util';
 import { Busca } from './Busca';
 import type { FormConsulta, Poner } from './estado';
 import { Signos } from './Signos';
-import '@/kit/estilos/modulos/historia.css';
+import { NARANJA, VERDE } from '../colores';
 
 /** Pasos 1 (motivo y signos) y 2 (examen y diagnóstico) del modal de consulta. */
 interface Base { f: FormConsulta; poner: Poner; err: { motivo: boolean; dx: boolean } }
@@ -13,45 +17,35 @@ interface Base { f: FormConsulta; poner: Poner; err: { motivo: boolean; dx: bool
 export function Paso1({ f, poner, err, op, citas, bloqueado, prev }: Base & { op: OpcionesHc; citas: CitaPaciente[]; bloqueado: boolean; prev: ConsultaHistoria | null }) {
   const t = (k: 'motivo' | 'ea' | 'te' | 'rs') => ({ value: f[k], onChange: (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => poner(k, e.target.value) });
   return (
-    <>
-      <div className="ck-grid ck-grid--3 hc-cons__meta">
-        <div className="ck-field"><label className="ck-label" htmlFor="hcFFecha">Fecha y hora</label>
-          <input type="datetime-local" className="ck-input" id="hcFFecha" value={f.fecha} onChange={(e) => poner('fecha', e.target.value)} /></div>
-        <div className={`ck-field${bloqueado ? ' is-locked' : ''}`}><label className="ck-label" htmlFor="hcFMedico">Médico que firma</label>
-          <select className="ck-select" id="hcFMedico" disabled={bloqueado} value={f.medico_id} onChange={(e) => poner('medico_id', e.target.value)}>
-            <option value="">Elegir médico…</option>
-            {op.medicos.map((m) => <option key={m.id} value={m.id}>{nombreDe(m)}{m.especialidad ? ` · ${m.especialidad}` : ''}</option>)}
-          </select></div>
-        <div className="ck-field"><label className="ck-label" htmlFor="hcFCita"><Icono n="calendar-check" /> Cita de la agenda</label>
-          <select className="ck-select" id="hcFCita" value={f.cita_id} onChange={(e) => poner('cita_id', e.target.value)}>
-            <option value="">Sin cita vinculada</option>
-            {citas.map((c) => <option key={c.id} value={c.id}>{fechaLarga(c.fecha)} · {hora(c.fecha)} · {c.estudio || 'Cita'}</option>)}
-          </select></div>
+    <div className="flex flex-col gap-6">
+      <div className={REJILLA_3}>
+        <Campo etiqueta="Fecha y hora" type="datetime-local" value={f.fecha} onChange={(e) => poner('fecha', e.target.value)} />
+        <Seleccion etiqueta="Médico que firma" deshabilitada={bloqueado} valor={f.medico_id} onCambiar={(v) => poner('medico_id', v)} placeholder="Elegir médico…"
+          opciones={op.medicos.map((m) => ({ valor: String(m.id), etiqueta: `${nombreDe(m)}${m.especialidad ? ` · ${m.especialidad}` : ''}` }))} />
+        <Seleccion etiqueta="Cita de la agenda" valor={f.cita_id} onCambiar={(v) => poner('cita_id', v)}
+          opciones={[{ valor: '', etiqueta: 'Sin cita vinculada' }, ...citas.map((c) => ({ valor: String(c.id), etiqueta: `${fechaLarga(c.fecha)} · ${hora(c.fecha)} · ${c.estudio || 'Cita'}` }))]} />
       </div>
-      <div className="ck-field"><span className="ck-label">Tipo de consulta</span>
-        <div className="ck-chips hc-tipos" role="radiogroup">
-          {Object.entries(TIPOS_CONSULTA).map(([k, [l, ic, c]]) => (
-            <button key={k} type="button" role="radio" aria-checked={f.tipo === k} className={`ck-chip${f.tipo === k ? ' is-active' : ''}`} style={{ ['--k' as string]: c }} onClick={() => poner('tipo', k)}><Icono n={ic} /> {l}</button>
-          ))}
+      <div role="group" aria-labelledby="hcFTipo" className="flex flex-col gap-2">
+        <span id="hcFTipo" className={ETIQUETA}>Tipo de consulta</span>
+        <div className="flex flex-wrap gap-2">
+          {Object.entries(TIPOS_CONSULTA).map(([k, [l, ic, c]]) => <Chip key={k} icono={ic} color={c} seleccionado={f.tipo === k} onClick={() => poner('tipo', k)}>{l}</Chip>)}
         </div>
       </div>
-      <div className={`ck-field hc-req${err.motivo ? ' is-err' : ''}`}><label className="ck-label" htmlFor="hcFMotivo">Motivo de consulta <span className="req">*</span></label>
-        <textarea className="ck-textarea hc-ta" id="hcFMotivo" rows={2} maxLength={5000} placeholder="En palabras del paciente: ¿qué lo trae hoy?" autoFocus {...t('motivo')} />
-        {err.motivo && <span className="hc-err">Escribe el motivo de consulta para poder cerrarla.</span>}</div>
-      <div className="ck-grid hc-grid-ea">
-        <div className="ck-field ck-span-2"><label className="ck-label" htmlFor="hcFEa">Enfermedad actual / anamnesis</label>
-          <textarea className="ck-textarea hc-ta" id="hcFEa" rows={4} maxLength={10000} placeholder="Inicio, evolución, características, síntomas asociados, tratamientos previos…" {...t('ea')} /></div>
-        <div className="ck-field"><label className="ck-label" htmlFor="hcFTe">Tiempo de evolución</label><input className="ck-input" id="hcFTe" maxLength={60} placeholder="3 días, 2 semanas…" list="hcTeList" {...t('te')} /></div>
-        <div className="ck-field"><label className="ck-label" htmlFor="hcFRs">Revisión por sistemas</label><input className="ck-input" id="hcFRs" maxLength={5000} placeholder="Niega fiebre, disnea, pérdida de peso…" {...t('rs')} /></div>
+      <CampoArea etiqueta="Motivo de consulta" obligatorio rows={2} maxLength={5000} contador="cerca" placeholder="En palabras del paciente: ¿qué lo trae hoy?" autoFocus
+        error={err.motivo ? 'Escribe el motivo de consulta para poder cerrarla.' : undefined} {...t('motivo')} />
+      <div className={REJILLA}>
+        <CampoArea etiqueta="Enfermedad actual o anamnesis" className="sm:col-span-2" rows={4} maxLength={10000} contador="cerca" placeholder="Inicio, evolución, características, síntomas asociados, tratamientos previos…" {...t('ea')} />
+        <Campo etiqueta="Tiempo de evolución" maxLength={60} placeholder="3 días, 2 semanas…" list="hcTeList" {...t('te')} />
+        <Campo etiqueta="Revisión por sistemas" maxLength={5000} placeholder="Niega fiebre, disnea, pérdida de peso…" {...t('rs')} />
       </div>
       <Signos f={f} poner={poner} prev={prev} />
-    </>
+    </div>
   );
 }
 
 const pintarDx = (x: Cie10) => (<>
-  <span className="ck-code hc-ac-code">{x.codigo || '—'}</span>
-  <div className="ck-ac__t"><b>{x.nombre}</b>{x.veces ? <small><Icono n="history" /> usado {x.veces} {x.veces === 1 ? 'vez' : 'veces'} en el centro</small> : <small>CIE-10</small>}</div>
+  <Codigo>{x.codigo || '—'}</Codigo>
+  <div className="flex min-w-0 flex-1 flex-col"><b className="truncate">{x.nombre}</b><small className={cn(AYUDA, 'flex items-center gap-1 [&>svg]:size-3')}>{x.veces ? <><Icono n="history" /> usado {x.veces} {x.veces === 1 ? 'vez' : 'veces'} en el centro</> : 'CIE-10'}</small></div>
 </>);
 const vacioDx = () => 'Sin coincidencias. Puedes escribir el diagnóstico a mano en «Descripción».';
 
@@ -61,60 +55,64 @@ export function Paso2({ f, poner, err, d }: Base & { d: ExpedienteHc }) {
   const todoNormal = () => poner('sis', (a) => Object.fromEntries(Object.entries(SISTEMAS).map(([k, [, , nl]]) => [k, a[k]?.trim() ? a[k]! : nl])));
   const agregarOtro = (x: { cie10: string | null; nombre: string }) => poner('otros', (a) => [...a, x]);
   return (
-    <>
-      <div className="ck-field"><label className="ck-label" htmlFor="hcFEx">Examen físico</label>
-        <textarea className="ck-textarea hc-ta" id="hcFEx" rows={3} maxLength={10000} placeholder="Hallazgos generales de la exploración…" value={f.ex} onChange={(e) => poner('ex', e.target.value)} /></div>
-      <details className="hc-sis" open={n > 0 || undefined}>
-        <summary><Icono n="list-tree" /> Examen por sistemas <small>{n ? `· ${n} de ${total} con datos` : ''}</small>
-          <button type="button" className="hc-mini" onClick={(e) => { e.preventDefault(); (e.currentTarget.closest('details') as HTMLDetailsElement).open = true; todoNormal(); }}>Todo normal</button></summary>
-        <div className="hc-sis__grid">
+    <div className="flex flex-col gap-6">
+      <CampoArea etiqueta="Examen físico" rows={3} maxLength={10000} contador="cerca" placeholder="Hallazgos generales de la exploración…" value={f.ex} onChange={(e) => poner('ex', e.target.value)} />
+      <details className="group rounded-xl border border-border bg-suave" open={n > 0 || undefined}>
+        <summary className="flex min-h-12 cursor-pointer list-none flex-wrap items-center gap-2 px-4 py-2 text-sm font-extrabold focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring [&::-webkit-details-marker]:hidden [&>svg]:size-4 [&>svg]:text-primary dark:[&>svg]:text-primary-claro">
+          <Icono n="list-tree" /> Examen por sistemas <small className={AYUDA}>{n ? `· ${n} de ${total} con datos` : ''}</small>
+          <button type="button" className={cn(ENLACE, 'ml-auto pointer-coarse:min-h-12')} onClick={(e) => { e.preventDefault(); (e.currentTarget.closest('details') as HTMLDetailsElement).open = true; todoNormal(); }}>Todo normal</button>
+          <Icono n="chevron-down" className="transition-transform group-open:rotate-180" /></summary>
+        <div className="grid grid-cols-1 gap-4 border-t border-border p-4 sm:grid-cols-2">
           {Object.entries(SISTEMAS).map(([k, [l, ic, nl]]) => (
-            <div key={k} className="hc-sis__f">
-              <label htmlFor={`hcSis-${k}`}><Icono n={ic} /> {l}
-                <button type="button" className="hc-mini" title={nl} onClick={() => { if (!f.sis[k]?.trim()) poner('sis', (a) => ({ ...a, [k]: nl })); }}>Normal</button></label>
-              <textarea className="ck-textarea" id={`hcSis-${k}`} rows={2} maxLength={2000} value={f.sis[k] ?? ''} onChange={(e) => poner('sis', (a) => ({ ...a, [k]: e.target.value }))} />
+            <div key={k} className="flex min-w-0 flex-col gap-1.5">
+              <div className="flex items-center gap-2">
+                <label htmlFor={`hcSis-${k}`} className={cn(ETIQUETA, '[&>svg]:size-3.5 [&>svg]:text-muted-foreground')}><Icono n={ic} /> {l}</label>
+                <button type="button" className={cn(ENLACE, 'ml-auto pointer-coarse:min-h-12')} title={nl} onClick={() => { if (!f.sis[k]?.trim()) poner('sis', (a) => ({ ...a, [k]: nl })); }}>Normal</button>
+              </div>
+              <CampoArea id={`hcSis-${k}`} rows={2} claseEntrada="min-h-16" maxLength={2000} contador="cerca" value={f.sis[k] ?? ''} onChange={(e) => poner('sis', (a) => ({ ...a, [k]: e.target.value }))} />
             </div>
           ))}
         </div>
       </details>
-      <fieldset className={`ck-fieldset hc-dx hc-req${err.dx ? ' is-err' : ''}`}>
-        <legend><Icono n="target" /> Diagnóstico principal <span className="req">*</span></legend>
-        <div className="hc-dx__row">
-          <div className="ck-field hc-dx__q"><div className="ck-search hc-acwrap"><Icono n="search" />
+      <fieldset className={GRUPO}>
+        <legend className={TITULO_GRUPO}><Icono n="target" /> Diagnóstico principal <span className="text-destructive-texto">*</span></legend>
+        <div className="flex flex-wrap items-center gap-3">
+          <CajaBusqueda clase="min-w-0 flex-1 basis-72">
             <Busca<Cie10> id="hcDxBuscar" etiqueta="Buscar diagnóstico" placeholder="Busca por nombre o código CIE-10 (ej.: hipertensión, I10)…" buscar={cie10} pintar={pintarDx} vacio={vacioDx}
-              elegir={(x) => { poner('cie', x.codigo || ''); poner('dx', x.nombre); }} /></div></div>
-          <div className="hc-dx__tipo ck-chips" role="radiogroup">
-            {([['presuntivo', 'Presuntivo', '#d97706'], ['definitivo', 'Definitivo', '#059669']] as const).map(([k, l, c]) => (
-              <button key={k} type="button" role="radio" aria-checked={f.tipoDx === k} className={`ck-chip${f.tipoDx === k ? ' is-active' : ''}`} style={{ ['--k' as string]: c }} onClick={() => poner('tipoDx', k)}>{l}</button>
+              elegir={(x) => { poner('cie', x.codigo || ''); poner('dx', x.nombre); }} />
+          </CajaBusqueda>
+          <div className="flex flex-wrap gap-2" role="group" aria-label="Tipo de diagnóstico">
+            {([['presuntivo', 'Presuntivo', NARANJA], ['definitivo', 'Definitivo', VERDE]] as const).map(([k, l, c]) => (
+              <Chip key={k} color={c} seleccionado={f.tipoDx === k} onClick={() => poner('tipoDx', k)}>{l}</Chip>
             ))}
           </div>
         </div>
-        <div className="ck-grid hc-dx__sel">
-          <div className="ck-field"><label className="ck-label" htmlFor="hcFCie">Código CIE-10</label><input className="ck-input hc-mono" id="hcFCie" maxLength={10} placeholder="I10" value={f.cie} onChange={(e) => poner('cie', e.target.value)} /></div>
-          <div className="ck-field"><label className="ck-label" htmlFor="hcFDx">Descripción</label><input className="ck-input" id="hcFDx" maxLength={200} placeholder="Hipertensión esencial (primaria)" value={f.dx} onChange={(e) => poner('dx', e.target.value)} /></div>
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-hc-dx">
+          <Campo etiqueta="Código CIE-10" maxLength={10} placeholder="I10" claseEntrada="font-mono" value={f.cie} onChange={(e) => poner('cie', e.target.value)} />
+          <Campo etiqueta="Descripción" maxLength={200} placeholder="Hipertensión esencial (primaria)" value={f.dx} onChange={(e) => poner('dx', e.target.value)}
+            error={err.dx ? 'El diagnóstico es obligatorio para cerrar la consulta.' : undefined} />
         </div>
         {d.problemas.length > 0 && (
-          <div className="hc-dx__prev"><span className="ck-hint">Diagnósticos previos:</span>
+          <div className="flex flex-wrap items-center gap-2"><span className={AYUDA}>Diagnósticos previos:</span>
             {d.problemas.slice(0, 4).map((x) => (
-              <button key={`${x.cie10}${x.nombre}`} type="button" className="ck-chip hc-dxq" onClick={() => { poner('cie', x.cie10 ?? ''); poner('dx', x.nombre); }}>
-                {x.cie10 && <span className="ck-code">{x.cie10}</span>} {x.nombre.length > 46 ? `${x.nombre.slice(0, 46)}…` : x.nombre}
-              </button>
+              <Chip key={`${x.cie10}${x.nombre}`} title={x.nombre} onClick={() => { poner('cie', x.cie10 ?? ''); poner('dx', x.nombre); }}>
+                {x.cie10 ? `${x.cie10} · ` : ''}{x.nombre.length > 46 ? `${x.nombre.slice(0, 46)}…` : x.nombre}
+              </Chip>
             ))}
           </div>
         )}
-        {err.dx && <span className="hc-err">El diagnóstico es obligatorio para cerrar la consulta.</span>}
-        <div className="hc-dx__otros"><span className="ck-label">Otros diagnósticos</span>
-          <div className="hc-dxchips">
+        <div className="flex flex-col gap-2"><span className={ROTULO}>Otros diagnósticos</span>
+          <div className="flex flex-wrap gap-2">
             {f.otros.length ? f.otros.map((x, i) => (
-              <span key={i} className="hc-dxchip">{x.cie10 && <span className="ck-code">{x.cie10}</span>} {x.nombre}
-                <button type="button" aria-label="Quitar" onClick={() => poner('otros', (a) => a.filter((_, j) => j !== i))}><Icono n="x" /></button></span>
-            )) : <span className="ck-muted hc-small">Ninguno</span>}
+              <Chip key={i} onQuitar={() => poner('otros', (a) => a.filter((_, j) => j !== i))}>{x.cie10 ? `${x.cie10} · ` : ''}{x.nombre}</Chip>
+            )) : <span className={AYUDA}>Ninguno</span>}
           </div>
-          <div className="ck-search hc-acwrap hc-dx__add"><Icono n="plus" />
+          <CajaBusqueda>
             <Busca<Cie10> etiqueta="Agregar diagnóstico secundario" placeholder="Agregar diagnóstico secundario… (Enter para escribirlo a mano)" buscar={cie10} pintar={pintarDx}
-              elegir={(x) => agregarOtro({ cie10: x.codigo || '', nombre: x.nombre })} alEnter={(t) => agregarOtro({ cie10: '', nombre: t })} /></div>
+              elegir={(x) => agregarOtro({ cie10: x.codigo || '', nombre: x.nombre })} alEnter={(t) => agregarOtro({ cie10: '', nombre: t })} />
+          </CajaBusqueda>
         </div>
       </fieldset>
-    </>
+    </div>
   );
 }

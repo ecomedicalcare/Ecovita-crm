@@ -1,10 +1,12 @@
 import { useCallback } from 'react';
 import type { ExpedienteHc } from '@ecovita/shared';
-import { Boton, Icono, Vacio, corta, fecha } from '@/kit';
+import { Boton, Codigo, Icono, Vacio, corta, fecha } from '@/kit';
+import { Insignia } from '@/components/ecognia/Insignias';
+import { CAJA, ITEM, LISTA, TITULO_CAJA, VACIO_CAJA } from '../clases';
 import { CabezaPane, fechaLarga, hora } from '../util';
 import { GraficaLinea } from './Grafica';
 import { Linea } from './Linea';
-import '@/kit/estilos/modulos/historia.css';
+import { NARANJA_CLARO, ROJO, TURQUESA } from '../colores';
 
 /**
  * Resumen: evolución del paciente (últimas 8 consultas en línea de tiempo) y, al lado, lista de problemas, medicación
@@ -29,62 +31,65 @@ export function TabResumen({ d, hoy, nueva, a }: Props) {
     data: {
       labels: conSv.map((c) => corta(c.fecha_consulta)),
       datasets: [
-        { label: 'Sistólica', data: conSv.map((c) => c.signos!.presion_sistolica), borderColor: '#dc2626', backgroundColor: '#dc2626', tension: 0.35, pointRadius: 3, yAxisID: 'y' },
-        { label: 'Diastólica', data: conSv.map((c) => c.signos!.presion_diastolica), borderColor: '#f97316', backgroundColor: '#f97316', tension: 0.35, pointRadius: 3, yAxisID: 'y' },
-        { label: 'Peso (kg)', data: conSv.map((c) => c.signos!.peso), borderColor: '#0d9488', backgroundColor: '#0d9488', borderDash: [5, 4], tension: 0.35, pointRadius: 3, yAxisID: 'y2' },
+        { label: 'Sistólica', data: conSv.map((c) => c.signos!.presion_sistolica), borderColor: ROJO, backgroundColor: ROJO, tension: 0.35, pointRadius: 3, yAxisID: 'y' },
+        { label: 'Diastólica', data: conSv.map((c) => c.signos!.presion_diastolica), borderColor: NARANJA_CLARO, backgroundColor: NARANJA_CLARO, tension: 0.35, pointRadius: 3, yAxisID: 'y' },
+        { label: 'Peso (kg)', data: conSv.map((c) => c.signos!.peso), borderColor: TURQUESA, backgroundColor: TURQUESA, borderDash: [5, 4], tension: 0.35, pointRadius: 3, yAxisID: 'y2' },
       ],
     },
     options: {
       plugins: { legend: { labels: { color: tc, boxWidth: 10, font: { size: 10 } } } },
       scales: {
-        x: { ticks: { color: tc, font: { size: 10 } }, grid: { display: false } }, y: { ticks: { color: tc, font: { size: 10 } }, grid: { color: 'rgba(100,116,139,.12)' } },
+        x: { ticks: { color: tc, font: { size: 10 } }, grid: { display: false } }, y: { ticks: { color: tc, font: { size: 10 } } },
         y2: { position: 'right' as const, ticks: { color: tc, font: { size: 10 } }, grid: { display: false } },
       },
     },
   }), [d]); // eslint-disable-line react-hooks/exhaustive-deps
+  const mini = (b: React.ReactNode, sm: string, k: string | number) => (
+    <li key={k} className={ITEM}><b className="block text-sm">{b}</b><small className="text-xs text-muted-foreground">{sm}</small></li>
+  );
   return (
-    <div className="hc-res">
-      <div className="hc-res__tl">
+    <div className="grid grid-cols-1 items-start gap-6 xl:grid-cols-hc-resumen">
+      <div className="min-w-0">
         <CabezaPane ico="git-commit-vertical" titulo="Evolución del paciente"
-          sub={cons.length ? `${cons.length} consulta${cons.length === 1 ? '' : 's'} · de la más reciente a la primera, con lo que cambió en cada visita` : 'Aquí se irá construyendo la historia con cada consulta'}
-          cta={d.puede.consultar && <Boton variante="primary" tamano="sm" icono="plus" onClick={nueva}>Nueva consulta</Boton>} />
-        <div className="hc-tlwrap">
+          sub={cons.length ? `${cons.length} consulta${cons.length === 1 ? '' : 's'} · de la más reciente a la primera, con lo que cambió en cada visita` : 'Aquí se irá construyendo la historia con cada consulta'} />
+        <div className="hc-hilo relative">
           {cons.length ? <Linea d={d} max={8} a={a} />
-            : <Vacio icono="stethoscope" titulo="Todavía no hay consultas" detalle="Registra la primera consulta: motivo, signos, diagnóstico y plan. Cada consulta nueva se suma a esta línea de tiempo." />}
+            : <Vacio icono="stethoscope" titulo="Todavía no hay consultas" detalle="Registra la primera consulta: motivo, signos, diagnóstico y plan. Cada consulta nueva se suma a esta línea de tiempo."
+              extra={d.puede.consultar && <Boton variante="primary" icono="plus" onClick={nueva}>Registrar la primera consulta</Boton>} />}
         </div>
-        {cons.length > 8 && <Boton variante="ghost" icono="list" className="hc-vermas" onClick={a.todas}>Ver las {cons.length} consultas</Boton>}
+        {cons.length > 8 && <Boton variante="ghost" icono="list" className="mt-2 ml-14 max-md:ml-0" onClick={a.todas}>Ver las {cons.length} consultas</Boton>}
       </div>
-      <div className="hc-res__side">
-        <section className="hc-box">
-          <h4><Icono n="list-checks" /> Lista de problemas</h4>
+      <div className="grid grid-cols-1 gap-4 md:grid-cols-2 xl:sticky xl:top-24 xl:flex xl:flex-col">
+        <section className={CAJA}>
+          <h4 className={TITULO_CAJA}><Icono n="list-checks" /> Lista de problemas</h4>
           {prob.length ? (
-            <ul className="hc-prob">
+            <ul className={LISTA}>
               {prob.slice(0, 8).map((x) => (
-                <li key={`${x.cie10}${x.nombre}`}>
-                  <span className="ck-code">{x.cie10 || '—'}</span>
-                  <div><b>{x.nombre}</b><small>{x.veces > 1 ? `${x.veces} consultas · ` : ''}desde {fecha(x.primera)}</small></div>
-                  {x.tipo === 'definitivo' && <span className="ck-tag ck-tag--ok" title="Diagnóstico definitivo"><Icono n="check" /></span>}
+                <li key={`${x.cie10}${x.nombre}`} className="flex min-w-0 items-center gap-2">
+                  <Codigo>{x.cie10 || '—'}</Codigo>
+                  <div className="min-w-0 flex-1"><b className="block text-sm leading-snug">{x.nombre}</b><small className="text-xs text-muted-foreground">{x.veces > 1 ? `${x.veces} consultas · ` : ''}desde {fecha(x.primera)}</small></div>
+                  {x.tipo === 'definitivo' && <Insignia tono="ok" icono="check">Definitivo</Insignia>}
                 </li>
               ))}
             </ul>
-          ) : <p className="hc-box__vacio">Sin diagnósticos todavía.</p>}
+          ) : <p className={VACIO_CAJA}>Sin diagnósticos todavía.</p>}
         </section>
-        <section className="hc-box">
-          <h4><Icono n="pill" /> Medicación activa</h4>
+        <section className={CAJA}>
+          <h4 className={TITULO_CAJA}><Icono n="pill" /> Medicación activa</h4>
           {act.length ? (
-            <ul className="hc-medmini">{act.map((t) => <li key={t.id}><b>{t.medicamento}</b><small>{[t.dosis, t.frecuencia, t.duracion].filter(Boolean).join(' · ')}</small></li>)}</ul>
-          ) : <p className="hc-box__vacio">{d.hc.no_aplica.includes('tratamientos') ? 'Sin medicación habitual.' : 'No hay medicamentos activos.'}</p>}
+            <ul className={LISTA}>{act.map((t) => mini(t.medicamento, [t.dosis, t.frecuencia, t.duracion].filter(Boolean).join(' · '), t.id))}</ul>
+          ) : <p className={VACIO_CAJA}>{d.hc.no_aplica.includes('tratamientos') ? 'Sin medicación habitual.' : 'No hay medicamentos activos.'}</p>}
         </section>
-        <section className="hc-box">
-          <h4><Icono n="chart-line" /> Tendencia · presión y peso</h4>
-          {conSv.length >= 2 ? <div className="hc-minichart"><GraficaLinea cfg={cfg} etiqueta="Presión arterial y peso por consulta" /></div>
-            : <p className="hc-box__vacio">{conSv.length ? 'Con la próxima toma de signos verás la tendencia.' : 'Sin signos vitales registrados.'}</p>}
+        <section className={CAJA}>
+          <h4 className={TITULO_CAJA}><Icono n="chart-line" /> Tendencia · presión y peso</h4>
+          {conSv.length >= 2 ? <div className="relative h-48"><GraficaLinea cfg={cfg} etiqueta="Presión arterial y peso por consulta" /></div>
+            : <p className={VACIO_CAJA}>{conSv.length ? 'Con la próxima toma de signos verás la tendencia.' : 'Sin signos vitales registrados.'}</p>}
         </section>
         {prox.length > 0 && (
-          <section className="hc-box">
-            <h4><Icono n="calendar-heart" /> Próximas citas</h4>
-            <ul className="hc-medmini">
-              {prox.slice(0, 3).map((c) => <li key={String(c.id)}><b>{fechaLarga(String(c.fecha))} · {hora(String(c.fecha))}</b><small>{String(c.estudio || 'Cita')}{c.medico ? ` · ${String(c.medico)}` : ''}</small></li>)}
+          <section className={CAJA}>
+            <h4 className={TITULO_CAJA}><Icono n="calendar-heart" /> Próximas citas</h4>
+            <ul className={LISTA}>
+              {prox.slice(0, 3).map((c) => mini(`${fechaLarga(String(c.fecha))} · ${hora(String(c.fecha))}`, `${String(c.estudio || 'Cita')}${c.medico ? ` · ${String(c.medico)}` : ''}`, String(c.id)))}
             </ul>
           </section>
         )}

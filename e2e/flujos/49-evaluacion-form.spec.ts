@@ -77,10 +77,10 @@ test('evaluación, formulario: lo imposible no se interpreta, bloquea la firma y
   await page.getByRole('button', { name: 'Completar y firmar' }).click();
   const modal = page.getByRole('dialog');
   await expect(modal.getByText(/Crisis hipertensiva \(195\/125/)).toBeVisible(); // lo grave se lee antes de firmar
-  await expect(modal.getByText('Falta la firma del paciente')).toBeVisible();
+  await expect(modal.getByText('Falta la firma del paciente.')).toBeVisible();
   await modal.getByRole('checkbox').click();
   await expect(modal.getByRole('button', { name: 'Completar y firmar' })).toBeDisabled();
-  await modal.getByRole('button', { name: 'Ir al campo' }).click();
+  await modal.getByRole('button', { name: 'Ir al campo' }).first().click();
   await expect(signos).toBeInViewport();
   await signos.getByRole('spinbutton', { name: 'Saturación O₂' }).fill('98');
   await expect(signos.getByText('Revisar', { exact: true })).toHaveCount(0);

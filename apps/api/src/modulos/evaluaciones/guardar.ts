@@ -1,6 +1,6 @@
 import { exigirCobro, exigirPuertaConOrden, ordenDe } from '../clinico/barrera';
 import { randomBytes } from 'node:crypto';
-import { COLS_EXTRA_EVAL, aptitudDetVacia, limpiarExtraEval, revisarEval, type GuardarEval, type RespGuardarEval } from '@ecovita/shared';
+import { COLS_EXTRA_EVAL, aptitudDetVacia, faltaParaFirmar, limpiarExtraEval, revisarEval, type GuardarEval, type RespGuardarEval } from '@ecovita/shared';
 import { cambiosPorSeccion, registrarHistorial } from './firma';
 import { tx, uno, type Cliente } from '@/lib/pg';
 import type { Peticion } from '../acceso/registro';
@@ -81,6 +81,8 @@ export async function guardar(q: Quien, g: GuardarEval, p: Peticion): Promise<Re
     // «Completar y firmar»: queda quién y cuándo (ya no se edita; para corregir se reabre con motivo)
     if (estado === 'finalizado') {
       if (!med) throw err('Elige el médico que firma la evaluación (sección «Médico, empresa y vigencia»).');
+      const falta = faltaParaFirmar({ laboral: !!g.motivo?.cat?.includes('laboral'), aptitud: v.aptitud, firma: v.firma_paciente_img });
+      if (falta.length) throw err(falta.map((x) => x.mensaje).join(' '), 400, falta[0]!.campo);
       Object.assign(datos, { firmado_en: new Date().toISOString(), firmado_por: q.uid });
       // doc-4a: la versión del diseño de la hoja con la que sale (null: la hoja de siempre)
       datos.diseno_id = (await disenoEnUso('evaluacion'))?.id ?? null;

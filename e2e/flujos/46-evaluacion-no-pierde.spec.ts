@@ -4,7 +4,7 @@
  * certificado sin conclusión de aptitud no sale. Datos ficticios.
  */
 import { expect, test, type Page } from '@playwright/test';
-import { entrar, sesion } from './api';
+import { FIRMA_PACIENTE, entrar, sesion } from './api';
 
 const MED = 9001, PAC = 1;
 const base = { paciente_id: PAC, medico_firma_id: MED, vigencia_dias: 90, valores: { impresion_clinica: 'Base (prueba).' }, extra: {},
@@ -73,7 +73,7 @@ test('evaluación: lo escrito no se pierde y la firma del paciente se guarda', a
 
 test('evaluación firmada: se adjunta un estudio sin reabrir, no se quita, y sin aptitud no hay certificado', async ({ page, request }) => {
   const s = await sesion(request);
-  const { id } = await s.enviar<{ id: number }>('evaluaciones/guardar', { ...base, estado: 'finalizado' });
+  const { id } = await s.enviar<{ id: number }>('evaluaciones/guardar', { ...base, estado: 'finalizado', valores: { ...base.valores, firma_paciente_img: FIRMA_PACIENTE } });
   await entrar(page);
   await page.goto(`/evaluacion_medica/${id}`);
   const png = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==', 'base64');
@@ -88,7 +88,7 @@ test('evaluación firmada: se adjunta un estudio sin reabrir, no se quita, y sin
 
 test('enviar: el correo escrito no se cambia solo al volver a la pestaña y no sale un certificado sin aptitud', async ({ page, request }) => {
   const s = await sesion(request);
-  const { id } = await s.enviar<{ id: number }>('evaluaciones/guardar', { ...base, estado: 'finalizado' });
+  const { id } = await s.enviar<{ id: number }>('evaluaciones/guardar', { ...base, estado: 'finalizado', valores: { ...base.valores, firma_paciente_img: FIRMA_PACIENTE } });
   await entrar(page);
   await page.goto(`/evaluacion_medica/${id}`);
   await page.getByRole('button', { name: 'Enviar', exact: true }).click();
@@ -110,7 +110,7 @@ test('enviar: el correo escrito no se cambia solo al volver a la pestaña y no s
 
 test('en el celular la barra va en una fila y una firmada no ofrece «Editar»', async ({ page, request }) => {
   const s = await sesion(request);
-  const { id } = await s.enviar<{ id: number }>('evaluaciones/guardar', { ...base, estado: 'finalizado' });
+  const { id } = await s.enviar<{ id: number }>('evaluaciones/guardar', { ...base, estado: 'finalizado', valores: { ...base.valores, firma_paciente_img: FIRMA_PACIENTE } });
   const { id: borrador } = await s.enviar<{ id: number }>('evaluaciones/guardar', { ...base, estado: 'borrador' });
   await entrar(page);
   await page.goto('/evaluacion_medica');

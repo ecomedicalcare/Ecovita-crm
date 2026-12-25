@@ -1,9 +1,15 @@
 import { useState } from 'react';
 import { SEVERIDADES, TIPOS_ALERGIA, type AlergiaHc, type ExpedienteHc } from '@ecovita/shared';
 import { Boton, BotonIcono, Icono, Interruptor, Modal, Vacio, confirmar, fecha, toast } from '@/kit';
+import { Campo, CampoArea } from '@/components/ecognia/Campos';
+import { Fecha } from '@/components/ecognia/CamposTiempo';
+import { Chip } from '@/components/ecognia/Chips';
+import { Insignia } from '@/components/ecognia/Insignias';
 import { enviar } from '../api';
-import { CabezaPane, errorDe, sevI } from '../util';
-import '@/kit/estilos/modulos/historia.css';
+import { GOTA, PIE_DER, REJILLA, ROTULO, TARJETA } from '../clases';
+import { CabezaPane, conK, errorDe, sevI } from '../util';
+// ModalAlergia también se abre desde el Consultorio, que no carga las utilidades de Historia (index.css las excluye)
+import '@/estilos/modulos-propios.css';
 
 /**
  * Alergias: tarjetas con el color de la severidad, «Niega alergias» (queda constancia), agregar / editar en un modal y
@@ -28,22 +34,22 @@ export function TabAlergias({ d, hoy }: { d: ExpedienteHc; hoy: string }) {
       <CabezaPane ico="shield-alert" titulo="Alergias" sub={d.alergias.length ? 'Se muestran en rojo en todo el expediente y al recetar' : ''}
         cta={ed && <>
           {!d.alergias.length && <Interruptor etiqueta="Niega alergias" checked={niega} onChange={(e) => void negar(e.target.checked)} />}
-          <Boton variante="primary" tamano="sm" icono="plus" onClick={() => setModal('nueva')}>Agregar alergia</Boton>
+          <Boton variante="soft" tamano="sm" icono="plus" onClick={() => setModal('nueva')}>Agregar alergia</Boton>
         </>} />
       {d.alergias.length ? (
-        <div className="hc-cards">
-          {d.alergias.map((a, i) => {
+        <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
+          {d.alergias.map((a) => {
             const s = sevI(a.severidad), t = TIPOS_ALERGIA[a.tipo] ?? ['Otra', 'circle-help'];
             return (
-              <article key={a.id} className="hc-algc" style={{ ['--k' as string]: s.c, ['--i' as string]: i }}>
-                <span className="hc-algc__ico"><Icono n={t[1]} /></span>
-                <div className="hc-algc__t">
-                  <b>{a.agente}</b>
-                  <small>{t[0]}{a.fecha_deteccion ? ` · desde ${fecha(a.fecha_deteccion)}` : ''}{a.confirmada ? '' : <> · <em>sin confirmar</em></>}</small>
-                  <p>{a.reaccion ?? ''}</p>{a.notas && <p className="ck-muted">{a.notas}</p>}
+              <article key={a.id} style={conK(s.c)} className={`${TARJETA} border-l-4 border-l-k`}>
+                <span className={GOTA}><Icono n={t[1]} /></span>
+                <div className="flex min-w-0 flex-1 flex-col gap-0.5">
+                  <b className="text-base wrap-anywhere">{a.agente}</b>
+                  <small className="text-xs text-muted-foreground">{t[0]}{a.fecha_deteccion ? ` · desde ${fecha(a.fecha_deteccion)}` : ''}{a.confirmada ? '' : <> · <em>sin confirmar</em></>}</small>
+                  {a.reaccion && <p className="m-0 text-sm">{a.reaccion}</p>}{a.notas && <p className="m-0 text-xs text-muted-foreground">{a.notas}</p>}
                 </div>
-                <span className="hc-sev" style={{ ['--k' as string]: s.c }}>{s.l}</span>
-                {ed && <div className="ck-acts"><BotonIcono icono="pencil" etiqueta="Editar" onClick={() => setModal(a)} /><BotonIcono icono="trash-2" tono="danger" etiqueta="Quitar" onClick={() => void quitar(a)} /></div>}
+                <Insignia color={s.c}>{s.l}</Insignia>
+                {ed && <div className="flex gap-2"><BotonIcono icono="pencil" etiqueta="Editar" onClick={() => setModal(a)} /><BotonIcono icono="trash-2" tono="danger" etiqueta="Quitar" onClick={() => void quitar(a)} /></div>}
               </article>
             );
           })}
@@ -60,12 +66,14 @@ export function ModalAlergia({ a, hcId, hoy, onCerrar }: { a: AlergiaHc | 'nueva
   const [v, setV] = useState({ tipo: 'medicamento', agente: '', reaccion: '', severidad: 'leve', fecha_deteccion: '', confirmada: true, notas: '' });
   const [abierta, setAbierta] = useState<typeof a>(null);
   const [ocupado, setOcupado] = useState(false);
+  const [falta, setFalta] = useState(false);
   if (a !== abierta) {
     setAbierta(a);
+    setFalta(false);
     if (a) setV({ tipo: x?.tipo ?? 'medicamento', agente: x?.agente ?? '', reaccion: x?.reaccion ?? '', severidad: x?.severidad ?? 'leve', fecha_deteccion: x?.fecha_deteccion ?? '', confirmada: x ? x.confirmada : true, notas: x?.notas ?? '' });
   }
   const guardar = async () => {
-    if (!v.agente.trim()) return toast('warn', 'Escribe el alérgeno.');
+    if (!v.agente.trim()) { setFalta(true); return; }
     setOcupado(true);
     try { await enviar('alergia_guardar', { hc_id: hcId, id: x?.id ?? '', ...v, confirmada: v.confirmada ? 1 : 0 }); toast('ok', 'Alergia guardada.'); onCerrar(); }
     catch (e) { toast('error', errorDe(e)); } finally { setOcupado(false); }
@@ -73,27 +81,31 @@ export function ModalAlergia({ a, hcId, hoy, onCerrar }: { a: AlergiaHc | 'nueva
   const p = <K extends keyof typeof v>(k: K) => (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => setV((o) => ({ ...o, [k]: e.target.value }));
   return (
     <Modal abierto={!!a} onCerrar={onCerrar} titulo="Alergia" icono="shield-alert" tamano="sm" onSubmit={(e) => { e.preventDefault(); void guardar(); }}
-      pie={<div className="ck-modal__foot-r"><Boton onClick={onCerrar}>Cancelar</Boton><Boton variante="primary" icono="save" ocupado={ocupado} onClick={() => void guardar()}>Guardar</Boton></div>}>
-      <div className="ck-field"><span className="ck-label">Tipo</span>
-        <div className="ck-chips hc-algtipo">
-          {Object.entries(TIPOS_ALERGIA).map(([k, [l, ic]]) => (
-            <button key={k} type="button" className={`ck-chip${v.tipo === k ? ' is-active' : ''}`} style={{ ['--k' as string]: '#dc2626' }} aria-pressed={v.tipo === k} onClick={() => setV((o) => ({ ...o, tipo: k }))}><Icono n={ic} /> {l}</button>
-          ))}
-        </div>
-      </div>
-      <div className="ck-grid">
-        <div className="ck-field ck-span-2"><label className="ck-label" htmlFor="hcAlgAgente">Alérgeno <span className="req">*</span></label><input className="ck-input" id="hcAlgAgente" maxLength={150} placeholder="Penicilina, mariscos, látex…" autoFocus value={v.agente} onChange={p('agente')} /></div>
-        <div className="ck-field ck-span-2"><label className="ck-label" htmlFor="hcAlgReac">Reacción</label><input className="ck-input" id="hcAlgReac" maxLength={200} placeholder="Urticaria, edema, broncoespasmo…" value={v.reaccion} onChange={p('reaccion')} /></div>
-        <div className="ck-field ck-span-2"><span className="ck-label">Severidad</span>
-          <div className="ck-chips">
-            {Object.entries(SEVERIDADES).map(([k, [l, c]]) => (
-              <button key={k} type="button" className={`ck-chip${v.severidad === k ? ' is-active' : ''}`} style={{ ['--k' as string]: c }} aria-pressed={v.severidad === k} onClick={() => setV((o) => ({ ...o, severidad: k }))}>{l}</button>
+      pie={<div className={PIE_DER}><Boton onClick={onCerrar}>Cancelar</Boton><Boton variante="primary" icono="save" ocupado={ocupado} onClick={() => void guardar()}>Guardar</Boton></div>}>
+      <div className="flex flex-col gap-4">
+        <div role="group" aria-labelledby="hcAlgTipo" className="flex flex-col gap-2">
+          <span id="hcAlgTipo" className={ROTULO}>Tipo</span>
+          <div className="flex flex-wrap gap-2">
+            {Object.entries(TIPOS_ALERGIA).map(([k, [l, ic]]) => (
+              <Chip key={k} icono={ic} seleccionado={v.tipo === k} onClick={() => setV((o) => ({ ...o, tipo: k }))}>{l}</Chip>
             ))}
           </div>
         </div>
-        <div className="ck-field"><label className="ck-label" htmlFor="hcAlgFecha">Detectada</label><input type="date" className="ck-input" id="hcAlgFecha" max={hoy} value={v.fecha_deteccion} onChange={p('fecha_deteccion')} /></div>
-        <div className="ck-field hc-switch-field"><Interruptor etiqueta="Confirmada" checked={v.confirmada} onChange={(e) => setV((o) => ({ ...o, confirmada: e.target.checked }))} /></div>
-        <div className="ck-field ck-span-2"><label className="ck-label" htmlFor="hcAlgNotas">Notas</label><textarea className="ck-textarea" id="hcAlgNotas" rows={2} maxLength={2000} value={v.notas} onChange={p('notas')} /></div>
+        <Campo etiqueta="Alérgeno" obligatorio error={falta && !v.agente.trim() ? 'Escribe el alérgeno.' : undefined} maxLength={150} placeholder="Penicilina, mariscos, látex…" autoFocus value={v.agente} onChange={p('agente')} />
+        <Campo etiqueta="Reacción" maxLength={200} placeholder="Urticaria, edema, broncoespasmo…" value={v.reaccion} onChange={p('reaccion')} />
+        <div role="group" aria-labelledby="hcAlgSev" className="flex flex-col gap-2">
+          <span id="hcAlgSev" className={ROTULO}>Severidad</span>
+          <div className="flex flex-wrap gap-2">
+            {Object.entries(SEVERIDADES).map(([k, [l, c]]) => (
+              <Chip key={k} color={c} seleccionado={v.severidad === k} onClick={() => setV((o) => ({ ...o, severidad: k }))}>{l}</Chip>
+            ))}
+          </div>
+        </div>
+        <div className={`${REJILLA} items-end`}>
+          <Fecha etiqueta="Detectada" max={hoy} valor={v.fecha_deteccion} onCambiar={(f) => setV((o) => ({ ...o, fecha_deteccion: f }))} />
+          <div className="flex min-h-12 items-center"><Interruptor etiqueta="Confirmada" checked={v.confirmada} onChange={(e) => setV((o) => ({ ...o, confirmada: e.target.checked }))} /></div>
+        </div>
+        <CampoArea etiqueta="Notas" rows={2} maxLength={2000} contador="cerca" value={v.notas} onChange={p('notas')} />
       </div>
     </Modal>
   );

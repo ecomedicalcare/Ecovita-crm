@@ -1,0 +1,48 @@
+/** Signos vitales con una sola tabla (fcu-1): la misma cifra se califica igual en todo Ecognia. Datos ficticios. */
+import { describe, expect, it } from 'vitest';
+import { bandaNormalSv, evaluarSv, fueraDeLoPosibleSv, imcSv, peorTaSv, svDe } from '../src/index';
+
+describe('signos vitales · clasificación única', () => {
+  it('presión según ACC/AHA 2017: 125 es «Elevada», no normal', () => {
+    expect(evaluarSv('ta_sistolica', 118)?.texto).toBe('Normal');
+    expect(evaluarSv('ta_sistolica', 125)?.texto).toBe('Elevada');
+    expect(evaluarSv('ta_sistolica', 135)?.texto).toBe('Hipertensión grado 1');
+    expect(evaluarSv('ta_sistolica', 180)?.texto).toBe('Hipertensión grado 2');
+    expect(evaluarSv('ta_sistolica', 181)?.estado).toBe('critico');
+  });
+  it('la peor de las dos da el chip de la presión', () => {
+    expect(peorTaSv(118, 92)?.texto).toBe('Hipertensión grado 2');
+    expect(peorTaSv(null, null)).toBeNull();
+  });
+  it('sin dato no se califica, y peso o talla no tienen reglas', () => {
+    expect(evaluarSv('fc', '')).toBeNull();
+    expect(evaluarSv('peso', 80)).toBeNull();
+  });
+  it('lo imposible se rechaza con el nombre; vacío no es error', () => {
+    expect(fueraDeLoPosibleSv('spo2', 980)).toMatch(/Saturación de oxígeno: 980/);
+    expect(fueraDeLoPosibleSv('spo2', '')).toBeNull();
+    expect(fueraDeLoPosibleSv('temperatura', '37,5')).toBeNull();
+  });
+  it('banda normal para las gráficas', () => {
+    expect(bandaNormalSv('fc')).toEqual([60, 101]);
+    expect(bandaNormalSv('spo2')).toEqual([95, 100]);
+    expect(bandaNormalSv('peso')).toBeNull();
+  });
+  it('IMC con un decimal', () => {
+    expect(imcSv(70, 175)).toBe(22.9);
+    expect(imcSv(70, null)).toBeNull();
+  });
+});
+
+describe('signos vitales · las cuatro tablas leen igual', () => {
+  it('Historia, Evaluación, Nota y Certificado dan las mismas claves', () => {
+    const esperado = { ta_sistolica: 130, ta_diastolica: 85, fc: 72 };
+    expect(svDe('historia', { presion_sistolica: 130, presion_diastolica: 85, frecuencia_cardiaca: 72 })).toMatchObject(esperado);
+    expect(svDe('evaluacion', { sv_presion_sistolica: 130, sv_presion_diastolica: 85, sv_fc: 72 })).toMatchObject(esperado);
+    expect(svDe('nota', { ta_sistolica: 130, ta_diastolica: 85, fc: 72 })).toMatchObject(esperado);
+    expect(svDe('certificado', { sv_ta_sistolica: 130, sv_ta_diastolica: 85, sv_fc: 72 })).toMatchObject(esperado);
+  });
+  it('el certificado en libras pasa a kg y el IMC se calcula si falta', () => {
+    expect(svDe('certificado', { sv_peso: 154.3, sv_peso_unidad: 'lbs', sv_talla: 175 })).toEqual({ peso: 70, talla: 175, imc: 22.9 });
+  });
+});
