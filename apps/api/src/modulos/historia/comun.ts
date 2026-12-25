@@ -16,6 +16,8 @@ export const esAdmin = (q: Pick<Quien, 'claims'>) => esSuperAdmin(q.claims.rol);
 export function exigir(ok: boolean, msg = 'No tienes permiso para esta acción.') {
   if (!ok) throw new HttpError(403, msg, 'sin_permiso');
 }
+/** Marca del último guardado de una consulta: dice si otra pestaña u otro equipo la guardó mientras se escribía. Recién abierta y sin guardar es «0». */
+export const VERSION_CONSULTA = `coalesce(to_char(actualizado_en AT TIME ZONE 'UTC', 'YYYYMMDDHH24MISSUS'), '0')`;
 export const falla = (msg: string, status = 400, extra: Record<string, unknown> = {}) => ({ ok: false as const, error: msg, msg, status, ...extra });
 
 const MED = `SELECT m.id, m.nombre, m.apellido, e.nombre AS especialidad FROM clinico.medicos m LEFT JOIN clinico.especialidades e ON e.id = m.especialidad_id`;

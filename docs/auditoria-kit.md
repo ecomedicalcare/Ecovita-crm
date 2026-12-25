@@ -32,6 +32,7 @@ Es una revisión estática del código: señala dónde mirar; la revisión final
 | certificados | ✓ | ✓ | ✓ | ✓ | ✓ | ⚠ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | 92% |
 | compras | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | — | 100% |
 | configuracion | ✓ | ✓ | ⚠ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ⚠ | ⚠ | — | 75% |
+| consultorio | ✓ | ✓ | — | — | ✓ | — | — | ✓ | — | ✓ | ✓ | ✓ | — | 100% |
 | contabilidad | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | — | 100% |
 | contactos | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | — | ✓ | ✓ | ✓ | ✓ | ✓ | — | 100% |
 | docmed | ⚠ | ✓ | — | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ⚠ | — | 82% |
@@ -201,6 +202,22 @@ Es una revisión estática del código: señala dónde mirar; la revisión final
 - ✓ **Estados**: 36
 - ⚠ **Íconos**: 231 Icono · 7 <svg> propios
 - ⚠ **Oscuro**: 233 colores fijos y sin reglas de oscuro
+- — **Gráficas 3D**
+
+### consultorio — 100%
+
+- ✓ **Pestañas**: 1 PestanasGoo
+- ✓ **Botones**: 25 del kit · 1 <button> propios
+- — **Listas**
+- — **Paginación**
+- ✓ **Modales**: 20 usos
+- — **Apilado**
+- — **Scroll**
+- ✓ **Colores**: 1 usos del acento · 0 colores fijos en TSX
+- — **Responsive**: usa solo el kit
+- ✓ **Estados**: 5
+- ✓ **Íconos**: 7 Icono · 0 <svg> propios
+- ✓ **Oscuro**: variables del kit
 - — **Gráficas 3D**
 
 ### contabilidad — 100%

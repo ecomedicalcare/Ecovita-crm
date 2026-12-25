@@ -20,8 +20,9 @@ async function historial(c: Cliente, citaId: number, uid: number, accion: string
             VALUES (:c, :u, :a, :e1, :e2, :t, now())`, { c: citaId, u: uid, a: accion, e1: antes, e2: despues, t: comentario }, c);
 }
 
-export async function cambiarEstado(q: Quien, i: In, p: Peticion) {
-  exigir(puede(q, 'puede_cambiar_estado'), 'No tienes permiso para cambiar el estado de las citas.');
+/** `desdeConsulta` (con-3): lo pide el Consultorio, que ya revisó su propio permiso y que la cita es de ese médico. */
+export async function cambiarEstado(q: Quien, i: In, p: Peticion, desdeConsulta = false) {
+  exigir(desdeConsulta || puede(q, 'puede_cambiar_estado'), 'No tienes permiso para cambiar el estado de las citas.');
   const id = Number(i.id) || 0;
   const estado = String(i.estado ?? '');
   if (!id || !ESTADOS.includes(estado)) throw err('Datos inválidos.');
@@ -93,8 +94,8 @@ async function llamar(c: Cliente, fecha: string, citaId: number, por: string) {
 }
 const porQuien = async (uid: number) => (await uno<{ n: string }>('SELECT nombre AS n FROM seguridad.usuarios WHERE id = :u', { u: uid }))?.n ?? '';
 
-export async function flujo(q: Quien, i: In, p: Peticion) {
-  exigir(puede(q, 'puede_cambiar_estado'), 'No tienes permiso para mover la sala de espera.');
+export async function flujo(q: Quien, i: In, p: Peticion, desdeConsulta = false) {
+  exigir(desdeConsulta || puede(q, 'puede_cambiar_estado'), 'No tienes permiso para mover la sala de espera.');
   const id = Number(i.id) || 0;
   const paso = String(i.paso ?? '');
   if (!id || !['llegada', 'atencion', 'deshacer'].includes(paso)) throw err('Datos inválidos.');

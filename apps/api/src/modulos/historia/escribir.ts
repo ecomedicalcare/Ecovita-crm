@@ -198,7 +198,7 @@ export async function tratamientoGuardar(q: Quien, i: In, p: Peticion) {
       throw err('Tratamiento no encontrado.', 404, 'no_encontrado');
   } else {
     id = Number((await uno<{ id: number }>(`INSERT INTO clinico.hc_tratamientos (historia_clinica_id, ${cols.join(', ')}, prescrito_por, activo)
-        VALUES (:hid, ${cols.map((k) => `:${k}`).join(', ')}, :pp, true) RETURNING id`, { ...v, hid: hc.id, pp: q.med?.id ?? null }))!.id);
+        VALUES (:hid, ${cols.map((k) => `:${k}`).join(', ')}, :pp, true) RETURNING id`, { ...v, hid: hc.id, pp: q.uid }))!.id);
     await quitarNoAplica(hc, 'tratamientos');
   }
   await tocar(Number(hc.id), q.uid);
