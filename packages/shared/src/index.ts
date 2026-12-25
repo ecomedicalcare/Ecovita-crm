@@ -159,3 +159,4 @@ export * from './correo-clinico.js';
 export * from './validacion.js';
 export * from './visitas.js';
 export * from './respaldos.js';
+export * from './signos-vitales.js';
