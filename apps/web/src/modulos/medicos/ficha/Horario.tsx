@@ -33,9 +33,9 @@ export function Horario({ m }: { m: Medico }) {
   return (
     <div className="flex flex-col gap-6">
       <Cabeza ico="clock" titulo="Horario de atención" sub={`Los días y horas en que atiende${horas ? ` · ${Math.round(horas * 10) / 10} h a la semana` : ''}. La Agenda lo usa como referencia al asignar citas.`}
-        extra={m.puedeEditar && !edit && <Boton tamano="sm" variante="primary" icono="pencil" onClick={() => setEdit(m.horarios)}>Editar horario</Boton>} />
+        extra={m.puedeEditar && !edit && <Boton tamano="sm" icono="pencil" onClick={() => setEdit(m.horarios)}>Editar horario</Boton>} />
       {edit ? (
-        <Tarjeta libre clase="flex flex-col gap-4 p-4">
+        <Tarjeta libre clase="flex flex-col gap-4 p-6 max-sm:p-4">
           <HorarioEditor valor={edit} onCambiar={setEdit} />
           <div className="flex flex-wrap justify-end gap-2"><Boton onClick={() => setEdit(null)}>Cancelar</Boton><Boton variante="primary" icono="save" ocupado={ocupado} onClick={() => void guardar()}>Guardar horario</Boton></div>
         </Tarjeta>
@@ -44,7 +44,7 @@ export function Horario({ m }: { m: Medico }) {
           {Object.entries(DIAS_SEMANA).map(([d, n]) => {
             const b = m.horarios.filter((h) => h.dia === Number(d));
             return (
-              <div key={d} className={cn('flex min-w-0 flex-col gap-1 rounded-lg border border-border bg-card p-3', b.length && 'bg-muted/60', Number(d) === hoy && 'ring-2 ring-primary/50')}>
+              <div key={d} className={cn('flex min-w-0 flex-col gap-2 rounded-lg border border-border bg-card p-4', b.length && 'bg-muted/60', Number(d) === hoy && 'ring-2 ring-primary/50')}>
                 <b className="text-sm">{n}{Number(d) === hoy && <span className="sr-only"> (hoy)</span>}</b>
                 {b.length ? b.map((x, i) => <span key={i} className="inline-flex items-center gap-1 text-sm tabular-nums [&>svg]:size-3.5 [&>svg]:text-muted-foreground"><Icono n="clock" /> {x.inicio} a {x.fin}</span>) : <small className="text-xs text-muted-foreground">No atiende</small>}
               </div>

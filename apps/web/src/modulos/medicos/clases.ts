@@ -10,11 +10,11 @@ export const REJILLA_CAJAS = 'grid grid-cols-1 gap-4 md:grid-cols-2 2xl:grid-col
 export const RENGLONES = 'm-0 grid list-none gap-2 p-0';
 
 /** Un renglón: fondo suave, relleno parejo y lo de adentro en fila. */
-export const RENGLON = 'flex min-w-0 flex-wrap items-center gap-2 rounded-lg bg-muted/60 px-3 py-2';
+export const RENGLON = 'flex min-w-0 flex-wrap items-center gap-2 rounded-md bg-muted/60 p-2';
 
 /** Renglón que es un enlace a otra pantalla (borrador, control, documento por firmar). */
 export const RENGLON_ENLACE =
-  'flex min-w-0 flex-1 flex-col rounded-lg bg-muted/60 px-3 py-2 text-foreground no-underline hover:bg-muted focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring';
+  'flex min-w-0 flex-1 flex-col rounded-md bg-muted/60 p-2 text-foreground no-underline hover:bg-muted focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring';
 
 /** Texto chico y gris de un renglón, en una línea con «…». */
 export const SUB = 'truncate text-xs text-muted-foreground';

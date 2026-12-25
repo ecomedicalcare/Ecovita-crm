@@ -32,7 +32,7 @@ export function Ausencias({ m }: { m: Medico }) {
       <Cabeza ico="calendar-x" titulo="Ausencias" sub="Vacaciones, congresos o licencias: esos días la Agenda no le asigna citas."
         extra={m.puedeEditar && !abierto && <Boton tamano="sm" icono="plus" onClick={() => setAbierto(true)}>Agregar ausencia</Boton>} />
       {abierto && (
-        <Tarjeta libre clase="grid grid-cols-1 items-end gap-4 p-4 sm:grid-cols-2 lg:grid-cols-4">
+        <Tarjeta libre clase="grid grid-cols-1 items-end gap-4 p-6 max-sm:p-4 sm:grid-cols-2 lg:grid-cols-4">
           <Fecha etiqueta="Desde" obligatorio min={hoy} valor={f.desde} onCambiar={(v) => setF({ ...f, desde: v })} />
           <Fecha etiqueta="Hasta" ayuda="Vacío: un solo día" min={f.desde || hoy} valor={f.hasta} onCambiar={(v) => setF({ ...f, hasta: v })} />
           <Campo etiqueta="Motivo" obligatorio className="sm:col-span-2" maxLength={120} placeholder="Vacaciones, congreso…" value={f.motivo} onChange={(e) => setF({ ...f, motivo: e.target.value })}

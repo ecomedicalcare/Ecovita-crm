@@ -14,7 +14,7 @@ export function Perfil({ m, op, editar }: { m: Medico; op: OpcionesMedicos; edit
   return (
     <div className="flex flex-col gap-6">
       <Cabeza ico="id-card" titulo="Perfil" sub={m.esMio ? 'Tus datos profesionales. Puedes editarlos cuando quieras.' : undefined}
-        extra={m.puedeEditar && <Boton tamano="sm" variante="primary" icono="pencil" onClick={editar}>Editar</Boton>} />
+        extra={m.puedeEditar && <Boton tamano="sm" icono="pencil" onClick={editar}>Editar perfil</Boton>} />
       <div className={REJILLA_CAJAS}>
         <Caja ico="user-round" titulo="Datos personales">
           <Pares items={[kv('Nombre', `${m.nombre} ${m.apellido}`), kv('Cédula', m.cedula), kv('Sexo', m.sexo === 'F' ? 'Femenino' : 'Masculino'), kv('Nacimiento', m.fechaNacimiento ? fecha(m.fechaNacimiento) : null)]} />

@@ -13,9 +13,9 @@ export function Tarjeta({ m, perm, editar, cambio }: { m: FilaMedico; perm: Perm
   const lic = [m.exequatur && `Exeq. ${m.exequatur}`, m.cmd && `CMD ${m.cmd}`].filter(Boolean).join(' · ');
   return (
     <Caja libre como="article" clase={cn('flex min-w-0 flex-col gap-4 p-4', !m.activo && 'opacity-75', m.esMio && 'ring-2 ring-primary/50')}>
-      <div className="flex items-start gap-3">
+      <div className="flex items-start gap-4">
         <Avatar foto={m.foto} nombre={m.nombreCompleto} sexo={m.sexo} />
-        <button type="button" className="flex min-w-0 flex-1 cursor-pointer flex-col gap-0.5 border-0 bg-transparent p-0 text-left text-foreground focus-visible:rounded-md focus-visible:outline-2 focus-visible:outline-ring"
+        <button type="button" className="flex min-w-0 flex-1 cursor-pointer flex-col gap-1 border-0 bg-transparent p-0 text-left text-foreground focus-visible:rounded-md focus-visible:outline-2 focus-visible:outline-ring"
           onClick={abrir}>
           <b className="text-base break-words">{m.nombreCompleto}</b>
           <small className="text-xs text-muted-foreground">{m.especialidad ?? 'Sin especialidad'}{m.subespecialidad ? ` · ${m.subespecialidad}` : ''}</small>
@@ -23,7 +23,7 @@ export function Tarjeta({ m, perm, editar, cambio }: { m: FilaMedico; perm: Perm
         </button>
         <BotonIcono icono="ellipsis-vertical" etiqueta="Más opciones" onClick={(e) => menuMedico(e.currentTarget, m, perm, { abrir, editar, cambio })} />
       </div>
-      <dl className="m-0 grid grid-cols-3 gap-2 rounded-lg bg-muted/60 p-3 text-center">
+      <dl className="m-0 grid grid-cols-3 gap-2 rounded-md bg-muted/60 p-2 text-center">
         {([['citas hoy', m.citasHoy], ['consultas 30 d', m.consultas30], ['pacientes', m.pacientes]] as const).map(([l, v]) => (
           <div key={l} className="flex min-w-0 flex-col"><dd className="m-0 text-lg font-bold tabular-nums">{nf(v)}</dd><dt className="order-2 truncate text-xs text-muted-foreground">{l}</dt></div>))}
       </dl>

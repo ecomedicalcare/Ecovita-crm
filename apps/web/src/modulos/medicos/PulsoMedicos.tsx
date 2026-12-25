@@ -1,6 +1,6 @@
 import { memo, useCallback } from 'react';
 import type { ResumenMedicos } from '@ecovita/shared';
-import { Cargando, CeldaResumen, Icono, Leyenda, ListaBarras, MiniMedidor, Resumen, type Cifra, nf, usePaleta } from '@/kit';
+import { Cargando, CeldaResumen, Tarjeta, Icono, Leyenda, ListaBarras, MiniMedidor, Resumen, type Cifra, nf, usePaleta } from '@/kit';
 import { Insignia } from '@/components/ecognia/Insignias';
 import { DIAS_SEMANA, MapaCalor, TarjetaGrafica, calendarioSemanas } from '@/kit/graficas';
 import { Grafica } from '@/kit/graficas/Grafica';
@@ -70,7 +70,7 @@ export function HoyEnConsulta({ d }: { d: ResumenMedicos | undefined }) {
   const k = d.kpi, hoy = d.actividad.filter((a) => a.hoy > 0);
   const datos: [string, string, number][] = [['stethoscope', 'activos', k.activos], ['layers', 'especialidades', k.especialidades], ['user-round-x', 'sin usuario', k.sinUsuario], ['signature', 'sin firma o sello', k.sinDocumentos]];
   return (
-    <section className="col-span-full flex flex-col gap-3 rounded-2xl border border-solid border-border/60 bg-linear-to-br from-marca/12 via-card to-card p-4 shadow-suave" aria-label="Hoy en consulta">
+    <Tarjeta libre como="section" clase="col-span-full flex flex-col gap-4 p-6 max-sm:p-4" aria-label="Hoy en consulta">
       <div className="flex flex-wrap items-center gap-3">
         <i className="grid size-10 flex-none place-items-center rounded-lg bg-marca text-white not-italic [&_svg]:size-5"><Icono n="stethoscope" /></i>
         <div className="min-w-0 flex-1">
@@ -83,15 +83,15 @@ export function HoyEnConsulta({ d }: { d: ResumenMedicos | undefined }) {
           {hoy.slice(0, 5).map((a) => <span key={a.id} className="rounded-full ring-2 ring-card" title={`${a.nombre}: ${a.hoy} hoy`}><Avatar foto={a.foto} nombre={a.nombre} sexo={a.sexo} tam="sm" /></span>)}
         </span>}
       </div>
-      <div className="flex flex-col gap-1">
+      <div className="flex flex-col gap-2">
         <span className="text-xs text-muted-foreground">Citas del día que ya pasaron a consulta</span>
         <MiniMedidor valor={Math.min(k.consultasHoy, k.citasHoy)} total={k.citasHoy} />
       </div>
       <dl className="m-0 grid grid-cols-2 gap-2 @xl:grid-cols-4">
-        {datos.map(([ico, l, v]) => <div key={l} className="flex min-w-0 items-center gap-2 rounded-lg bg-card/70 px-2.5 py-2">
+        {datos.map(([ico, l, v]) => <div key={l} className="flex min-w-0 items-center gap-2 rounded-md bg-muted/60 p-2">
           <Icono n={ico} /><dt className="order-2 truncate text-xs text-muted-foreground">{l}</dt><dd className="m-0 font-bold tabular-nums">{nf(v)}</dd></div>)}
       </dl>
-    </section>
+    </Tarjeta>
   );
 }
 

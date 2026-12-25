@@ -43,7 +43,7 @@ export function CatalogoEspecialidades() {
       <Celda etiqueta="Médicos"><span className="text-muted-foreground">{e.medicos}</span></Celda>
       <CeldaAcciones>
         <Boton tamano="sm" onClick={() => setEditando(null)}>Cancelar</Boton>
-        <Boton tamano="sm" variante="primary" onClick={() => void correr(guardarEspecialidad(e.id, { ...e, nombre: editando.nombre, orden: editando.orden }))}>Guardar</Boton>
+        <Boton tamano="sm" variante="soft" onClick={() => void correr(guardarEspecialidad(e.id, { ...e, nombre: editando.nombre, orden: editando.orden }))}>Guardar</Boton>
       </CeldaAcciones>
     </Fila>
   ) : (

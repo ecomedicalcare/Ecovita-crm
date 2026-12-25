@@ -24,15 +24,15 @@ export function Firma({ m }: { m: Medico }) {
     <div className="flex flex-col gap-6">
       <Cabeza ico="signature" titulo="Foto, firma y sello" sub="La firma y el sello se imprimen en certificados, recetas, indicaciones y notas de evolución." />
       <div className="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-3">
-        <Tarjeta libre clase="flex flex-col gap-4 p-4">
+        <Tarjeta libre clase="flex flex-col gap-4 p-6 max-sm:p-4">
           <SubirImagen forma="foto" ruta={m.foto} titulo="Foto" editable={m.puedeEditar} guardar={(b) => imagenMedico(m.id, 'foto', b)}
             ayuda="Se recorta cuadrada al centro. Sale en su ficha y en la Agenda." />
         </Tarjeta>
-        <Tarjeta libre clase="flex flex-col gap-4 p-4">
+        <Tarjeta libre clase="flex flex-col gap-4 p-6 max-sm:p-4">
           <SubirImagen forma="firma" ruta={m.firmaPath} titulo="Firma digital" editable={m.puedeEditar} guardar={(b) => imagenMedico(m.id, 'firma', b)}
             ayuda="PNG con fondo transparente, unos 400 × 120 px." />
         </Tarjeta>
-        <Tarjeta libre clase="flex flex-col gap-4 p-4">
+        <Tarjeta libre clase="flex flex-col gap-4 p-6 max-sm:p-4">
           <SubirImagen forma="sello" ruta={m.selloPath} titulo="Sello" circular={forma === 'circular'} editable={m.puedeEditar} guardar={(b) => imagenMedico(m.id, 'sello', b)}
             ayuda="PNG con fondo transparente, unos 200 × 200 px." />
           {m.puedeEditar && (

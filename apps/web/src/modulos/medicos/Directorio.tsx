@@ -63,7 +63,7 @@ export function Directorio({ op, abrirForm }: { op: OpcionesMedicos; abrirForm: 
         meta={<EnVivo desde={en || Date.now()} />}>
         {(cerrar) => <PulsoMedicos d={pulso} verSinFirma={() => { cerrar(); sinFirma(); }} />}
       </FranjaResumen>
-      <Caja libre clase="flex flex-wrap items-center gap-4 p-4" role="search" aria-label="Buscar médicos">
+      <Caja libre clase="flex flex-wrap items-center gap-2 p-4" role="search" aria-label="Buscar médicos">
         <Buscador valor={q} onCambiar={setQ} refEntrada={buscar} tecla="/" placeholder="Nombre, cédula, exequátur, CMD o especialidad…" etiqueta="Buscar médico" />
         <Seleccion aria-label="Especialidad" className="w-full sm:w-64" valor={String(f.esp || '')} onCambiar={(v) => setF((x) => ({ ...x, esp: Number(v) || 0 }))}
           opciones={[{ valor: '', etiqueta: 'Todas las especialidades' }, ...op.especialidades.map((e) => ({ valor: String(e.id), etiqueta: e.nombre }))]} />

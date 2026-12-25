@@ -43,9 +43,9 @@ export function Evolucion({ medicoId, p, onCerrar, hc }: { medicoId: number; p: 
                       const b = prev ? parseDT(prev.fecha) : null;
                       const dias = a && b ? Math.round((a.getTime() - b.getTime()) / 864e5) : null;
                       return (
-                        <li key={c.id} className="relative grid grid-cols-md-linea gap-3">
+                        <li key={c.id} className="relative grid grid-cols-md-linea gap-4">
                           <CajaIcono icono={t.ico} className="z-10 bg-card" />
-                          <article className="flex min-w-0 flex-col gap-2 rounded-lg border border-border bg-card px-3 py-2">
+                          <article className="flex min-w-0 flex-col gap-2 rounded-md border border-border bg-card p-4">
                             <header className="flex flex-wrap items-center gap-2"><b>{fechaLarga(c.fecha)}</b><Insignia color={t.c}>{t.l}</Insignia>{c.medicoId !== medicoId && c.medico && <span className="text-sm text-muted-foreground">{c.medico}</span>}</header>
                             <h4 className="m-0 text-sm font-semibold">{c.dx ?? c.motivo ?? 'Consulta'}{c.cie10 && <> <Codigo>{c.cie10}</Codigo></>}{nuevoDx && <> <Insignia tono="info">Nuevo dx</Insignia></>}</h4>
                             {c.motivo && c.dx && <p className="m-0 text-sm">{c.motivo}</p>}

@@ -11,7 +11,7 @@ import { Cabeza, fechaLarga, hora, tipoConsulta } from '../piezas';
 
 /** Consultas del médico en la Historia clínica, filtradas por período o borradores (accion=consultas). */
 /** Renglón de una consulta: tipo, paciente, diagnóstico, signos y estado; en el celular el diagnóstico baja de línea. */
-const FILA = 'grid grid-cols-md-consulta items-center gap-3 rounded-lg border border-border bg-card px-3 py-2 text-foreground no-underline hover:border-primary/40 focus-visible:outline-2 focus-visible:outline-ring md:grid-cols-md-consulta-ancha';
+const FILA = 'grid grid-cols-md-consulta items-center gap-4 rounded-md border border-border bg-card p-2 text-foreground no-underline hover:border-primary/40 focus-visible:outline-2 focus-visible:outline-ring md:grid-cols-md-consulta-ancha';
 const FILTROS: [string, string][] = [['', 'Todas'], ['hoy', 'Hoy'], ['semana', '7 días'], ['mes', '30 días'], ['borrador', 'Borradores']];
 
 export function Consultas({ m, activa, contar }: { m: Medico; activa: boolean; contar: (n: number) => void }) {

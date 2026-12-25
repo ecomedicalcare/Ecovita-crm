@@ -30,7 +30,7 @@ export const tipoConsulta = (k: string) => {
   return { l, ico, c };
 };
 
-const TAM = { sm: 'size-9 rounded-lg text-xs', md: 'size-13 rounded-xl text-base', lg: 'size-18 rounded-2xl text-2xl sm:size-24' } as const;
+const TAM = { sm: 'size-10 rounded-md text-xs', md: 'size-12 rounded-lg text-base', lg: 'size-16 rounded-xl text-2xl sm:size-24' } as const;
 
 /** Foto del médico o del paciente (carpeta propia de Ecognia) o sus iniciales, con el color del sexo. */
 export function Avatar({ foto, nombre, sexo, tam = 'md' }: { foto: string | null; nombre: string; sexo: string | null; tam?: keyof typeof TAM }) {
@@ -47,7 +47,7 @@ export function Avatar({ foto, nombre, sexo, tam = 'md' }: { foto: string | null
 export function Cabeza({ ico, titulo, sub, extra }: { ico: string; titulo: string; sub?: ReactNode; extra?: ReactNode }) {
   return (
     <div className="flex flex-wrap items-center justify-between gap-4">
-      <div className="flex min-w-0 items-center gap-3">
+      <div className="flex min-w-0 items-center gap-4">
         <CajaIcono icono={ico} tamano="lg" />
         <div className="min-w-0"><h2 className="m-0 text-lg font-semibold">{titulo}</h2>{sub && <p className="m-0 text-sm text-muted-foreground">{sub}</p>}</div>
       </div>
@@ -59,7 +59,7 @@ export function Cabeza({ ico, titulo, sub, extra }: { ico: string; titulo: strin
 /** Caja de la ficha con título, contador y contenido. */
 export function Caja({ ico, titulo, n, ancho, children }: { ico: string; titulo: string; n?: number; ancho?: boolean; children: ReactNode }) {
   return (
-    <Tarjeta libre clase={cn('flex min-w-0 flex-col gap-3 p-4', ancho && 'col-span-full')}>
+    <Tarjeta libre clase={cn('flex min-w-0 flex-col gap-4 p-6 max-sm:p-4', ancho && 'col-span-full')}>
       <h3 className="m-0 flex items-center gap-2 text-sm font-semibold [&>svg]:size-4 [&>svg]:text-muted-foreground"><Icono n={ico} /> {titulo}
         {n !== undefined && <Conteo className="ml-auto">{n}</Conteo>}</h3>
       {children}
