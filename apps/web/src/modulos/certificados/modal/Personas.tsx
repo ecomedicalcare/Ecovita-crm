@@ -8,18 +8,18 @@ import { cedulaRD, dr } from '../util';
 const SIN = () => <div className="sw3-ac-vacio">Sin resultados</div>;
 
 /** Médico emisor y paciente (_initMedAutocomplete / _initPacAutocomplete / _renderPaciente). En edición el paciente no cambia. */
-export function Medico({ med, poner }: { med: MedicoCert | null; poner: (m: MedicoCert) => void }) {
+export function Medico({ med, fijo, poner }: { med: MedicoCert | null; fijo?: boolean; poner: (m: MedicoCert) => void }) {
   const [t, setT] = useState(med ? `${med.nombre} ${med.apellido}` : '');
   return (
     <div className="sw3-campo">
       <span className="sw3-sublbl"><Icono n="stethoscope" /> Médico emisor</span>
-      <div className="sw3-buscar"><Icono n="search" />
+      {!fijo && <div className="sw3-buscar"><Icono n="search" />
         <Autocompletar<MedicoCert> texto={t} onTexto={setT} buscar={buscarMedicos} placeholder="Buscar médico por nombre o exequátur..." aria-label="Médico emisor"
           vacio={SIN}
           pintar={(m) => <div className="sw3-ac"><b>{`${dr(m.sexo)} ${m.nombre} ${m.apellido}`}</b>
             <small>{m.especialidad}{m.exequatur ? ` · Exq: ${m.exequatur}` : ''}{m.cmd ? ` · CMD: ${m.cmd}` : ''}</small></div>}
           elegir={(m) => { setT(`${m.nombre} ${m.apellido}`); poner(m); }} />
-      </div>
+      </div>}
       {med && <div className="sw3-medinfo"><strong>{`${dr(med.sexo)} ${med.nombre} ${med.apellido}`}</strong>{med.especialidad && <span>{med.especialidad}</span>}</div>}
     </div>
   );

@@ -3,6 +3,7 @@ import { HttpError, json } from '@/lib/http';
 import { peticionDe } from '@/modulos/acceso/peticion';
 import { abrir, atender, descartar, finalizar, guardar } from '@/modulos/consultorio/atender';
 import { bandeja } from '@/modulos/consultorio/bandeja';
+import { documentosConsulta } from '@/modulos/consultorio/documentos';
 import { quien } from '@/modulos/historia/comun';
 
 export const runtime = 'nodejs';
@@ -15,6 +16,7 @@ export const GET = conAuth<P>('puede_ver_consultorio', async (req, ctx, { accion
   const q = await quien(ctx);
   const r: Record<string, () => Promise<unknown>> = {
     bandeja: () => bandeja(q, s),
+    documentos: () => documentosConsulta(q, Number(s.get('consulta')) || 0),
     consulta: () => abrir(q, Number(s.get('id')) || 0, peticionDe(req)),
   };
   if (!r[accion]) throw new HttpError(404, 'Acción no reconocida.', 'accion');

@@ -50,7 +50,7 @@ export function Receta({ meds, setMeds, max, alertaCtrl, avisar, invalidos }: Pr
               <div className="dm-med__grid">
                 {(['dosis', 'via_administracion', 'frecuencia', 'duracion', 'cantidad_total', 'instrucciones_esp'] as const).map((f) => (
                   <label key={f} className={`ck-label${f === 'instrucciones_esp' ? ' is-ancho' : ''}`}>{({ dosis: 'Dosis *', via_administracion: 'Vía', frecuencia: 'Frecuencia *', duracion: 'Duración *', cantidad_total: 'Cantidad', instrucciones_esp: 'Indicaciones especiales' })[f]}
-                    {f === 'via_administracion' ? <select className="ck-select" value={m.via_administracion} onChange={(e) => poner(m._k, { via_administracion: e.target.value })}>{VIAS.map(([v, l]) => <option key={v} value={v}>{l}</option>)}</select>
+                    {f === 'via_administracion' ? <select className="ck-select" value={m.via_administracion} onChange={(e) => poner(m._k, { via_administracion: e.target.value })}>{!VIAS.some(([v]) => v === m.via_administracion) && <option value={m.via_administracion}>{m.via_administracion}</option>}{VIAS.map(([v, l]) => <option key={v} value={v}>{l}</option>)}</select>
                       : <input className={`ck-input${invalidos[m._k]?.includes(f) ? ' is-invalid' : ''}`} data-f={f} maxLength={f === 'instrucciones_esp' ? 255 : 100} value={m[f]} onChange={(e) => poner(m._k, { [f]: e.target.value })}
                         placeholder={({ dosis: 'Ej.: 1 tableta', frecuencia: 'Ej.: cada 8 horas', duracion: 'Ej.: 7 días', cantidad_total: 'Ej.: 21', instrucciones_esp: 'Ej.: tomar con alimentos' } as Record<string, string>)[f]} />}
                   </label>))}

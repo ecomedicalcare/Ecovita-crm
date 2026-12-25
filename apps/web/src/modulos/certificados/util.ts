@@ -1,4 +1,4 @@
-import type { EstadoCert, TipoCert } from '@ecovita/shared';
+import { esDeConsulta, type EstadoCert, type TipoCert } from '@ecovita/shared';
 
 /** Catálogos de certificados.php: tipos (color e ícono), estados efectivos, idiomas y formatos de fecha. */
 export const TIPOS: Record<TipoCert, { lbl: string; corto: string; ico: string; color: string }> = {
@@ -8,8 +8,12 @@ export const TIPOS: Record<TipoCert, { lbl: string; corto: string; ico: string; 
   viaje: { lbl: 'Certificado de Viaje', corto: 'Viaje', ico: 'plane', color: '#0284c7' },
   aptitud_fisica: { lbl: 'Certificado de Aptitud Física', corto: 'Aptitud Física', ico: 'activity', color: '#ea580c' },
   buena_salud: { lbl: 'Certificado de Buena Salud', corto: 'Buena Salud', ico: 'heart-pulse', color: '#16a34a' },
+  licencia: { lbl: 'Licencia médica', corto: 'Licencia médica', ico: 'bed', color: '#be185d' },
+  asistencia: { lbl: 'Constancia de asistencia', corto: 'Asistencia', ico: 'calendar-check', color: '#4f46e5' },
 };
 export const LISTA_TIPOS = Object.keys(TIPOS) as TipoCert[];
+/** Los que se emiten desde este módulo: la licencia y la constancia salen solo de la consulta (con-4). */
+export const LISTA_EMITIR = LISTA_TIPOS.filter((t) => !esDeConsulta(t));
 export const ESTADOS: Record<EstadoCert, { lbl: string; ico: string; tono: 'ok' | 'warn' | 'danger' }> = {
   borrador: { lbl: 'Borrador', ico: 'file-pen-line', tono: 'warn' },
   activo: { lbl: 'Activo', ico: 'circle-check', tono: 'ok' },

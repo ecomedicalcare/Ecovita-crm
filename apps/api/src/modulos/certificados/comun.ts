@@ -10,7 +10,7 @@ export const puede = (q: Quien, p: PermisoPedido) => tienePermiso(q.claims.permi
 export const exigir = (ok: boolean, msg = 'No tienes permiso para realizar esta acción.') => { if (!ok) throw new HttpError(403, msg, 'sin_permiso'); };
 export const err = (msg: string, st = 400, codigo = 'validacion') => new HttpError(st, msg, codigo);
 export const log = (q: Quien, accion: string, desc: string, p: Peticion, ref?: number) => registrarLog(q.uid, accion, 'certificados_medicos', desc, p, { referencia: ref });
-export const TIPOS = ['escolar', 'academico', 'laboral', 'viaje', 'aptitud_fisica', 'buena_salud'] as const;
+export const TIPOS = ['escolar', 'academico', 'laboral', 'viaje', 'aptitud_fisica', 'buena_salud', 'licencia', 'asistencia'] as const;
 export const DIAS_POR_VENCER = 15;
 /** Código de idioma del certificado: 'es', 'en' o uno creado en Plantillas → Idiomas (fr, pt, pt-br…). Lo desconocido es 'es'. */
 export const idioma = (v: unknown) => { const c = String(v ?? '').trim().toLowerCase(); return /^[a-z]{2,3}(-[a-z]{2})?$/.test(c) ? c : 'es'; };

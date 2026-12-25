@@ -146,7 +146,7 @@ permisos, como hoy.
 | con-1 ✅ (24-dic-2026: versión B, «Consultorio») | Maqueta en `/consultorio` (solo superadmin, fuera del menú, datos ficticios) para aprobar: capturas de la bandeja y de la pantalla de consulta, en celular, tablet y escritorio |
 | con-2 ✅ (PR #556) | Bandeja (4 pestañas, atender siguiente, estados de la Agenda) |
 | con-3 ✅ (PR #556) | Pantalla de consulta (ficha, consulta, historial, guardar y finalizar) |
-| con-4 | Documentos desde la consulta, más las plantillas Licencia médica y Constancia de asistencia |
+| con-4 🟨 (25-dic-2026, PR abierto) | Documentos desde la consulta, más las plantillas Licencia médica y Constancia de asistencia. El estilo viejo de las ventanas de Receta y Certificado queda para la ronda twm-docmed-emitir (exención escrita de Carlos, 25-dic-2026) |
 | con-5 | Panel del médico con «lo mío» siempre y sus tarjetas |
 | con-6 | Tarjetas otorgadas por el superadmin y Paneles por rol |
 | con-7 | Panel de Recepción (el triaje de Enfermería queda en duda, D5) |
@@ -166,5 +166,7 @@ permisos, como hoy.
   (signos incluidos). Se quita de con-7 el triaje; el panel de Enfermería queda como hoy.
 - [x] **D6.** Sí: el superadmin marca, por usuario, qué tarjetas ve en su panel (dentro de lo que sus permisos permiten),
   además de lo que trae el perfil de su rol (§4.1).
-- [ ] **D7 (para con-4).** Al recetar de nuevo un medicamento que el paciente ya toma, hoy quedan las dos filas activas en
-  su ficha. Propuesta: la nueva reemplaza a la anterior, que pasa al historial con el motivo «Cambio de medicamento».
+- [x] **D7.** Sí (25-dic-2026): se reemplaza. Al recetar de nuevo un medicamento que el paciente ya toma, la nueva reemplaza a la
+  anterior, que pasa al historial con el motivo «Cambio de medicamento».
+- [x] **D8.** La licencia médica y la constancia de asistencia **van incluidas en la consulta**: no generan cobro. El
+  certificado médico sigue como está (25-dic-2026).

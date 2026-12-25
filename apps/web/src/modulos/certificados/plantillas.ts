@@ -15,6 +15,8 @@ export const PLANTILLA_ES: Record<TipoCert, string> = {
 `se encuentra en buen estado de salud general al momento de la evaluación médica, sin hallazgos patológicos relevantes que comprometan su condición física ni mental, apt§S§ para desarrollar sus actividades cotidianas con normalidad.`,
   academico:
 `se encuentra en condiciones de reintegrarse a sus actividades académicas universitarias y de formación profesional, sin restricciones médicas ni impedimentos físicos o mentales que limiten su pleno desarrollo educativo y profesional. Se encuentran todos sus signos vitales dentro de los parámetros normales.`,
+  licencia: `Por su estado de salud se le indica licencia médica con reposo de [REPOSO_DIAS] días, desde el [FECHA_INICIO] hasta el [FECHA_FIN], por diagnóstico de [DIAGNÓSTICO].`,
+  asistencia: `Asistió a este centro el día [FECHA_INICIO], desde [HORA_LLEGADA] hasta [HORA_SALIDA], por motivo de [MOTIVO].`,
 };
 export const PLANTILLA_EN: Record<TipoCert, string> = {
   escolar:
@@ -29,6 +31,8 @@ export const PLANTILLA_EN: Record<TipoCert, string> = {
 `is in good general health as of this medical evaluation, with no relevant pathological findings affecting physical or mental condition, and is fit to carry out daily activities normally.`,
   academico:
 `is in suitable condition to return to university academic and professional training activities, with no medical restrictions or physical or mental impairments limiting full educational and professional development. All vital signs are within normal parameters.`,
+  licencia: `Due to their state of health, medical leave with [REPOSO_DIAS] days of rest is indicated, from [FECHA_INICIO] to [FECHA_FIN], due to a diagnosis of [DIAGNÓSTICO].`,
+  asistencia: `They attended this center on [FECHA_INICIO], from [HORA_LLEGADA] to [HORA_SALIDA], for [MOTIVO].`,
 };
 export const INCAPACIDAD_ES =
 `Tras realizar la anamnesis, el examen físico general por sistemas y la evaluación de los estudios de laboratorio e imágenes diagnósticas correspondientes, se determina que se encuentra imposibilitad§S§ de ejercer sus labores habituales desde el día [FECHA_INICIO] hasta el día [FECHA_FIN], por diagnóstico de [DIAGNÓSTICO].

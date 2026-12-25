@@ -1,4 +1,4 @@
-import type { BandejaConsultorio, ConsultaConsultorio, RespuestaAtender, RespuestaFinalizar } from '@ecovita/shared';
+import type { BandejaConsultorio, ConsultaConsultorio, DocumentosConsulta, RespuestaAtender, RespuestaFinalizar } from '@ecovita/shared';
 import { api } from '@/lib/api';
 import { invalidar } from '@/lib/consulta';
 
@@ -8,6 +8,8 @@ export const claveBandeja = (fecha: string, medico: string) => `${B}bandeja?${ne
 export const bandeja = (clave: string) => api<BandejaConsultorio>(clave);
 export const claveConsulta = (id: number) => `${B}consulta?id=${id}`;
 export const consulta = (id: number) => api<ConsultaConsultorio>(claveConsulta(id));
+export const claveDocumentos = (id: number) => `${B}documentos?consulta=${id}`;
+export const documentos = (clave: string) => api<DocumentosConsulta>(clave, { cache: 'no-store' });
 
 /** Escritura: refresca la bandeja, la Agenda y la Historia. La consulta abierta no se vuelve a pedir en cada autoguardado. */
 async function enviar<T>(accion: string, datos: Record<string, unknown>): Promise<T> {

@@ -78,7 +78,7 @@ export async function resumen(q: Quien): Promise<ResumenPlantillas> {
     const pl = await leerPlantillas();
     indicaciones = { tipos: pl.length, propias: pl.filter((x) => x.tipo === 'propia').length, apagadas: pl.filter((x) => !x.activo).length };
   }
-  const cert = puede(q, 'puede_editar_certificados') ? await n(`SELECT count(DISTINCT (tipo_certificado, coalesce(idioma, 'es')))::int AS a, 12 AS b
+  const cert = puede(q, 'puede_editar_certificados') ? await n(`SELECT count(DISTINCT (tipo_certificado, coalesce(idioma, 'es')))::int AS a, 16 AS b
       FROM documentos.certificado_plantillas WHERE coalesce(activo, true) AND deleted_at IS NULL`) : null;
   const leg = puede(q, 'puede_gestionar_plantillas_doc') ? await n(`SELECT count(*) FILTER (WHERE coalesce(activo, true))::int AS a, count(*)::int AS b
       FROM documentos.medico_legal_plantillas WHERE deleted_at IS NULL`) : null;

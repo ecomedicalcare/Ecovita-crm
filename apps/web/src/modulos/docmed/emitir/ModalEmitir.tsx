@@ -3,6 +3,7 @@ import type { DocEditar, OpcionesDocs } from '@ecovita/shared';
 import { Alternar, Boton, Icono, Modal, confirmar, toast } from '@/kit';
 import { documento, enviar, tipoDe, type Ambito } from '../api';
 import { verPdf } from '../envio/util';
+import { abrirEspera } from '@/lib/ventanaDoc';
 import { Base, type Pac } from './Base';
 import { Indicacion } from './Indicacion';
 import { Receta } from './Receta';
@@ -15,10 +16,14 @@ import { SIGNOS0, nuevoMed, signosLimpios, type Med, type Signos } from './estad
  * tenga contenido se emite junto (un PDF por documento). Pregunta antes de cerrar con cambios, si falta el diagnóstico
  * (cuando Configuraciones lo pide) y si la receta lleva controlados.
  */
-export interface PedidoEmitir { modo?: 'receta' | 'indicacion'; tipo?: string; pac?: Pac; editar?: number; dx?: string; meds?: Partial<Med>[] }
-interface Props { ambito: Ambito; op: OpcionesDocs; pedido: PedidoEmitir | null; onCerrar: () => void; alPapelera?: (d: DocEditar) => void }
+export interface PedidoEmitir { modo?: 'receta' | 'indicacion'; tipo?: string; pac?: Pac; editar?: number; dx?: string; meds?: Partial<Med>[];
+  /** con-4: se emite desde esta consulta; firma su médico y no se le cambia el paciente. */
+  consulta?: { id: number; medico: number } }
+interface Props { ambito: Ambito; op: OpcionesDocs; pedido: PedidoEmitir | null; onCerrar: () => void; alPapelera?: (d: DocEditar) => void;
+  /** Quien lo abre sigue por su cuenta al guardar. `ventana`: la que espera el PDF («Guardar e imprimir»). */
+  alEmitir?: (ids: number[], msg: string, ventana?: Window | null) => void }
 
-export function ModalEmitir({ ambito, op, pedido, onCerrar, alPapelera }: Props) {
+export function ModalEmitir({ ambito, op, pedido, onCerrar, alPapelera, alEmitir }: Props) {
   const tiposInd = useMemo(() => op.tipos.filter((t) => t.ambito === ambito && t.clave !== 'receta'), [op, ambito]);
   const [modo, setModo] = useState<'receta' | 'indicacion'>('indicacion');
   const [edit, setEdit] = useState<DocEditar | null>(null);
@@ -34,7 +39,7 @@ export function ModalEmitir({ ambito, op, pedido, onCerrar, alPapelera }: Props)
 
   useEffect(() => {
     if (!pedido) return;
-    setEdit(null); setPac(pedido.pac ?? null); setMed(op.medicoDef); setFecha(op.hoy); setDx(pedido.dx ?? ''); setSv(SIGNOS0); setVerSv(false); setTextos({}); setInvalidos({});
+    setEdit(null); setPac(pedido.pac ?? null); setMed(pedido.consulta?.medico ?? op.medicoDef); setFecha(op.hoy); setDx(pedido.dx ?? ''); setSv(SIGNOS0); setVerSv(false); setTextos({}); setInvalidos({});
     setMeds((pedido.meds ?? []).slice(0, op.opc.maxMeds).map((m) => nuevoMed(m)));
     setActual(pedido.tipo && tiposInd.some((t) => t.clave === pedido.tipo) ? pedido.tipo : tiposInd[0]?.clave ?? 'general');
     setModo(ambito === 'ordenes' ? 'indicacion' : pedido.modo ?? 'receta');
@@ -65,33 +70,39 @@ export function ModalEmitir({ ambito, op, pedido, onCerrar, alPapelera }: Props)
     return true;
   };
 
-  const guardar = async () => {
+  const guardar = async (imprimir = false) => {
     if (!validar()) return;
     if (op.opc.pideDx && !dx.trim() && !(await confirmar({ title: 'Sin diagnóstico', html: 'No escribiste el <b>diagnóstico</b>. ¿Emitir de todos modos?', confirmButtonText: 'Sí, emitir', cancelButtonText: 'Escribirlo' })).isConfirmed) return;
-    const base = { paciente_id: pac!.id, medico_id: med, fecha_emision: fecha, diagnostico: dx.trim(), signos: signosLimpios(sv) };
+    const base = { paciente_id: pac!.id, medico_id: med, fecha_emision: fecha, diagnostico: dx.trim(), signos: signosLimpios(sv), consulta_id: pedido?.consulta?.id };
     const medicamentos = meds.map(({ _k: _x, dosis_usual: _d, ...m }) => m);
+    let espera: Window | null | undefined;
     setOcupado(true);
     try {
       if (edit) {
         const cuerpo = (textos[edit.tipo] ?? '').trim();
         if (edit.tipo === 'receta' && !meds.length) return void toast('warn', 'Una receta necesita al menos un medicamento.');
         if (!['receta', 'general'].includes(edit.tipo) && cuerpo.length < 3) return void toast('warn', 'La indicación está vacía.');
+        if (imprimir) espera = abrirEspera();
         const r = await enviar('editar', { ...base, id: edit.id, cuerpo, medicamentos });
         setSucio(false); onCerrar();
+        if (alEmitir) return alEmitir([edit.id], r.msg, espera);
         toast('ok', r.msg, { accion: { txt: 'Ver PDF', fn: () => verPdf([edit.id]) } });
         return;
       }
       if (!sale.length) return void toast('warn', 'No hay nada que emitir: escribe una indicación o agrega un medicamento.');
       if (meds.some((m) => m.es_controlado) && !(await confirmar({ title: 'Incluye medicamentos controlados', html: 'La receta lleva uno o más <b>medicamentos controlados</b>. ¿Emitirla?', confirmButtonText: 'Sí, emitir', confirmButtonColor: '#e11d48' })).isConfirmed) return;
+      if (imprimir) espera = abrirEspera();
       const r = await enviar<{ msg: string; docs: { id: number; numero: string; tipo: string }[] }>('emitir', { ...base, docs: conTexto.map((k) => ({ tipo: k, cuerpo: textos[k]!.trim() })), medicamentos });
       setSucio(false); onCerrar();
+      if (alEmitir) return alEmitir(r.docs.map((d) => d.id), r.msg, espera);
       const lista = r.docs.map((d) => { const t = tipoDe(op.tipos, d.tipo); return `<div class="dm-ok" style="--k:${t.color}"><span class="dm-ok__sym">${t.simbolo}</span><div><b>${t.titulo}</b><small>${d.numero}</small></div></div>`; }).join('');
       const v = await confirmar({ icon: 'success', title: r.docs.length > 1 ? `${r.docs.length} documentos emitidos` : 'Documento emitido', html: `<div class="dm-ok-lista">${lista}</div>`,
         confirmButtonText: op.perm.imprimir ? 'Ver los PDF' : 'Listo', cancelButtonText: 'Listo', showCancelButton: op.perm.imprimir, confirmButtonColor: 'var(--ck-acc)' });
       if (v.isConfirmed && op.perm.imprimir) verPdf(r.docs.map((d) => d.id));
-    } catch (e) { toast('error', e instanceof Error ? e.message : 'No se pudo guardar.'); } finally { setOcupado(false); }
+    } catch (e) { espera?.close(); toast('error', e instanceof Error ? e.message : 'No se pudo guardar.'); } finally { setOcupado(false); }
   };
 
+  const conImprimir = !!alEmitir && op.perm.imprimir;
   const acc = modo === 'receta' ? '#e11d48' : ambito === 'ordenes' ? '#4f46e5' : '#2563eb';
   const titulo = edit ? `Editar ${tipoDe(op.tipos, edit.tipo).label.toLowerCase()} · ${edit.numero}` : ambito === 'ordenes' ? 'Nueva orden' : modo === 'receta' ? 'Nueva receta' : 'Nueva indicación';
   return (
@@ -103,13 +114,14 @@ export function ModalEmitir({ ambito, op, pedido, onCerrar, alPapelera }: Props)
         <div className="dm-pie__acts">
           {edit && op.perm.eliminar && alPapelera && <Boton variante="danger-ghost" icono="trash-2" onClick={() => alPapelera(edit)}>Papelera</Boton>}
           <Boton variante="ghost" onClick={() => void antesDeCerrar().then((ok) => ok && onCerrar())}>Cancelar</Boton>
-          <Boton variante="primary" icono="send" ocupado={ocupado} onClick={() => void guardar()}>{edit ? 'Guardar cambios' : sale.length > 1 ? `Emitir ${sale.length} documentos` : 'Emitir'}</Boton>
+          <Boton variante={conImprimir ? undefined : 'primary'} icono="send" ocupado={ocupado} onClick={() => void guardar()}>{edit ? 'Guardar cambios' : sale.length > 1 ? `Emitir ${sale.length} documentos` : 'Emitir'}</Boton>
+          {conImprimir && <Boton variante="primary" icono="printer" ocupado={ocupado} onClick={() => void guardar(true)}>{edit ? 'Guardar e imprimir' : 'Emitir e imprimir'}</Boton>}
         </div></div>}>
       {ambito === 'recetas' && (!edit || edit.tipo === 'general') && (
         <Alternar etiqueta="Qué vas a emitir" valor={modo} onCambiar={(v) => setModo(v as 'receta' | 'indicacion')}
           opciones={[{ valor: 'receta', etiqueta: `Receta (Tx)${meds.length ? ` · ${meds.length}` : ''}` }, { valor: 'indicacion', etiqueta: `Indicaciones${conTexto.length ? ` · ${conTexto.length}` : ''}` }]} />
       )}
-      <Base op={op} pac={pac} setPac={tocar(setPac)} med={med} setMed={tocar(setMed)} fecha={fecha} setFecha={tocar(setFecha)} dx={dx} setDx={tocar(setDx)} sv={sv} setSv={tocar(setSv)} verSv={verSv} setVerSv={setVerSv} />
+      <Base op={op} pac={pac} setPac={tocar(setPac)} med={med} setMed={tocar(setMed)} fecha={fecha} setFecha={tocar(setFecha)} dx={dx} setDx={tocar(setDx)} sv={sv} setSv={tocar(setSv)} verSv={verSv} setVerSv={setVerSv} fijos={!!pedido?.consulta} />
       {modo === 'receta' ? <Receta meds={meds} setMeds={tocar(setMeds)} max={op.opc.maxMeds} alertaCtrl={op.opc.alertaCtrl} avisar={(t, m) => toast(t, m)} invalidos={invalidos} />
         : <Indicacion tipos={edit ? tiposInd.filter((t) => t.clave === edit.tipo) : tiposInd} actual={actual} setActual={setActual} textos={textos} instr={op.opc.instr}
           setTexto={(k, t) => { setTextos((x) => ({ ...x, [k]: t })); setSucio(true); }} soloUno={!!edit} />}

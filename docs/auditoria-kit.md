@@ -159,13 +159,13 @@ Es una revisión estática del código: señala dónde mirar; la revisión final
 ### certificados — 92%
 
 - ✓ **Pestañas**: 3 PestanasGoo
-- ✓ **Botones**: 57 del kit · 20 <button> propios
+- ✓ **Botones**: 62 del kit · 20 <button> propios
 - ✓ **Listas**: 3 listas del kit
 - ✓ **Paginación**: 1 Paginacion
-- ✓ **Modales**: 80 usos
+- ✓ **Modales**: 86 usos
 - ⚠ **Apilado**: sin ck-apilado: certificados/detalle/PaginaDetalle.tsx
 - ✓ **Scroll**: 1 hoja(s) con scroll cuidado
-- ✓ **Colores**: 17 usos del acento · 66 colores fijos en TSX
+- ✓ **Colores**: 17 usos del acento · 68 colores fijos en TSX
 - ✓ **Responsive**: 3 @container · 36 @media
 - ✓ **Estados**: 19
 - ✓ **Íconos**: 100 Icono · 3 <svg> propios
@@ -207,16 +207,16 @@ Es una revisión estática del código: señala dónde mirar; la revisión final
 ### consultorio — 100%
 
 - ✓ **Pestañas**: 1 PestanasGoo
-- ✓ **Botones**: 25 del kit · 1 <button> propios
+- ✓ **Botones**: 27 del kit · 1 <button> propios
 - — **Listas**
 - — **Paginación**
-- ✓ **Modales**: 20 usos
+- ✓ **Modales**: 29 usos
 - — **Apilado**
 - — **Scroll**
 - ✓ **Colores**: 1 usos del acento · 0 colores fijos en TSX
 - — **Responsive**: usa solo el kit
 - ✓ **Estados**: 5
-- ✓ **Íconos**: 7 Icono · 0 <svg> propios
+- ✓ **Íconos**: 8 Icono · 0 <svg> propios
 - ✓ **Oscuro**: variables del kit
 - — **Gráficas 3D**
 
@@ -255,7 +255,7 @@ Es una revisión estática del código: señala dónde mirar; la revisión final
 ### docmed — 82%
 
 - ⚠ **Pestañas**: también hay pestañas propias: docmed/visor/ModalVisor.tsx
-- ✓ **Botones**: 35 del kit · 18 <button> propios
+- ✓ **Botones**: 36 del kit · 18 <button> propios
 - — **Listas**
 - ✓ **Paginación**: 1 Paginacion
 - ✓ **Modales**: 53 usos

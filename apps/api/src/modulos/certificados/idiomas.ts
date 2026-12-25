@@ -7,7 +7,7 @@ import { claveGoogle, traducirLote } from './google';
 /**
  * Idiomas de los certificados (pedido de Carlos, 22-nov-2026): Español e Inglés son fijos; los demás se crean desde
  * Plantillas → Idiomas. Al crear uno, la web manda la base en inglés (etiquetas del PDF, frases del encabezado y del pie,
- * nacionalidades, especialidades y las 6 plantillas) y aquí se traduce TODO con Google; si no hay clave, queda en inglés
+ * nacionalidades, especialidades y todas las plantillas) y aquí se traduce TODO con Google; si no hay clave, queda en inglés
  * para editarlo. Así el PDF sale completo en el idioma nuevo, igual que en inglés.
  */
 const FIJOS: IdiomaInfoCert[] = [
@@ -91,7 +91,7 @@ export async function crearIdioma(q: Quien, i: Record<string, unknown>, p: Petic
       { t: tipo, i: codigo, n: `Plantilla ${tipo} (${codigo})`, c: c.trim().slice(0, 5000) });
   }
   await log(q, 'crear_idioma_certificado', `Idioma '${codigo}' (${d.nombre_es}) creado${traducido ? ' y traducido con Google' : ''}`, p);
-  return { ok: true, traducido, aviso, msg: traducido ? `${d.nombre_es} listo: el PDF y las 6 plantillas quedaron traducidos. Revísalos.` : `${d.nombre_es} creado.` };
+  return { ok: true, traducido, aviso, msg: traducido ? `${d.nombre_es} listo: el PDF y todas las plantillas quedaron traducidos. Revísalos.` : `${d.nombre_es} creado.` };
 }
 
 export async function guardarIdioma(q: Quien, i: Record<string, unknown>, p: Peticion) {

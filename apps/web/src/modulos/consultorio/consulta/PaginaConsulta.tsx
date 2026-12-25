@@ -76,7 +76,7 @@ function Edicion({ d, recargar }: P) {
         <Boton variante="primary" icono="circle-check" disabled={e.ocupado} onClick={() => void e.finalizar()}>Finalizar consulta</Boton>
       </BarraAcciones>}>
       {secciones.map((s) => <Tarjeta key={s.titulo}><SeccionPanel titulo={s.titulo} icono={s.icono} extra={s.extra} className="gap-4">{s.ver}</SeccionPanel></Tarjeta>)}
-      <Documentos d={d} />
+      <Documentos id={d.detalle.consulta.id} dx={e.f.dx} cie={e.f.cie} meds={e.f.meds} alDia={e.alDia} />
       <Datalists />
     </Marco>
   );
@@ -98,7 +98,7 @@ function Finalizada({ d, recargar }: P) {
         {cerrada ? `La firmó ${c.medico_nombre || 'su médico'}${c.cerrada_en ? ` el ${fechaHora(c.cerrada_en).replace(/\.$/, '')}` : ''}. Para corregir algo, agrega una adenda.` : 'Tu usuario puede ver esta consulta, pero no escribir en ella.'}
       </Aviso>
       <Tarjeta><Lectura c={c} meds={cerrada ? d.detalle.tratamientos : c.tratamientos_borrador} adendas={d.detalle.adendas} /></Tarjeta>
-      {cerrada && <Documentos d={d} />}
+      {cerrada && <Documentos id={c.id} dx={c.diagnostico_nombre ?? ''} cie={c.diagnostico_cie10 ?? ''} meds={d.detalle.tratamientos} />}
     </Marco>
   );
 }

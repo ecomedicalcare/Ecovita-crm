@@ -37,6 +37,7 @@ export function useEdicion(d: ConsultaConsultorio) {
   const [sucio, setSucio] = useState(false);
   const fRef = useRef(f);
   fRef.current = f;
+  const guardado = useRef(f); // lo último que se guardó
   const version = useRef(d.version);
   const enVuelo = useRef<Promise<unknown> | null>(null);
   const choque = useRef(false);
@@ -86,11 +87,19 @@ export function useEdicion(d: ConsultaConsultorio) {
     const r = await enviar(() => pedirGuardar({ ...cuerpo(x, hc, id, false), version: version.current }), silencioso);
     if (!r) { if (choque.current && (await resolver())) await guardarRef.current(); return; }
     version.current = r.version;
+    guardado.current = x;
     if (fRef.current === x) { setSucio(false); setEstado(r.avisos.length ? { tono: 'warn', txt: `Guardado con avisos. ${r.avisos.join(' ')}` } : { tono: 'ok', txt: `Borrador guardado ${ahora()}` }); } else setEstado({ tono: 'warn', txt: 'Cambios sin guardar' });
     if (!silencioso) { r.avisos.forEach((a) => toast('warn', a)); toast('ok', 'Borrador guardado.'); }
   }, [enviar, resolver, hc, id]);
   const guardarRef = useRef(guardar);
   guardarRef.current = guardar;
+
+  /** Antes de emitir un documento: la consulta guardada con lo que se ve en pantalla (el médico que firma sale de ella). */
+  const alDia = useCallback(async () => {
+    while (enVuelo.current) await enVuelo.current.catch(() => undefined);
+    if (guardado.current !== fRef.current) await guardarRef.current(true);
+    return guardado.current === fRef.current;
+  }, []);
 
   /** Sale sin que el aviso de «cambios sin guardar» pregunte por lo que ya se guardó. */
   const salir = useCallback((ruta: string) => { flushSync(() => setSucio(false)); navegar(ruta); }, [navegar]);
@@ -150,5 +159,5 @@ export function useEdicion(d: ConsultaConsultorio) {
     return () => document.removeEventListener('keydown', k);
   }, [guardar, finalizar]);
 
-  return { f, poner, err, estado, ocupado, guardar, finalizar, descartar };
+  return { f, poner, err, estado, ocupado, alDia, guardar, finalizar, descartar };
 }
