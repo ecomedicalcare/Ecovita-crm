@@ -1,5 +1,6 @@
-import type { EstadoNota, EvolNota, NotaFila } from '@ecovita/shared';
+import { edadMenor, type EstadoNota, type EvolNota, type NotaFila } from '@ecovita/shared';
 import { Icono, fecha } from '@/kit';
+import { Aviso } from '@/components/ecognia/Bloques';
 import { Insignia } from '@/components/ecognia/Insignias';
 import { TEXTO } from '@/components/ecognia/tonos';
 import { cn } from '@/lib/utils';
@@ -15,7 +16,7 @@ export const fechaHoraNota = (f: string) => { const [d, h] = f.split(' '); retur
 /** Signos de la fila: lo normal en gris y lo que está fuera de rango con su color y su lectura. */
 export function SignosFila({ v }: { v: NotaFila['vitales'] }) {
   const s = signosFila(v);
-  if (!s.length) return <span className="text-muted-foreground">Sin registrar</span>;
+  if (!s.length) return <span className="text-muted-foreground">Sin TA, FC, SpO₂ ni T</span>;
   return (
     <span className="flex flex-wrap gap-x-4 gap-y-1 text-sm tabular-nums @4xl/ckfilas:gap-x-2">
       {s.map(([k, val, tono, lectura]) => <span key={k} className="whitespace-nowrap" title={lectura || undefined}>
@@ -26,15 +27,16 @@ export function SignosFila({ v }: { v: NotaFila['vitales'] }) {
 }
 
 /** Signos vitales de una nota para leerlos: cifra, unidad y lo que significa. */
-export function CifrasVitales({ signos }: { signos: SignoLeido[] }) {
-  return (
+export function CifrasVitales({ signos, edad }: { signos: SignoLeido[]; edad: string }) {
+  return (<>
+    {edadMenor(edad) && <Aviso tono="aviso">Paciente de {edad}: las lecturas usan rangos de adulto y no aplican a su edad.</Aviso>}
     <dl className="m-0 grid min-w-0 grid-cols-1 gap-2 @3xs:grid-cols-2 @xl:grid-cols-3 @3xl:grid-cols-4">
       {signos.map((s) => <div key={s.clave} className="flex min-w-0 flex-col gap-1 rounded-md bg-muted p-2">
         <dt className="text-xs text-muted-foreground">{s.etiqueta}</dt>
         <dd className="m-0 text-base font-semibold tabular-nums">{s.valor} <span className="text-xs font-normal text-muted-foreground">{s.unidad}</span></dd>
         {s.texto && <dd className={cn('m-0 text-xs font-medium', TEXTO[s.tono])}>{s.texto}</dd>}
       </div>)}
-    </dl>
+    </dl></>
   );
 }
 

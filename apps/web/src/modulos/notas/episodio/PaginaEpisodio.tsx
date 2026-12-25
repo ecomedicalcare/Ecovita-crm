@@ -19,7 +19,7 @@ import { TendenciaVitales } from './Tendencia';
  * Todas las notas de una evaluación o de una consulta de Historia clínica (F1): cifras, las notas con sus acciones, la
  * tendencia de los signos vitales y los estudios de la evaluación. /notas-evolucion/evaluacion/:id o /consulta/:id.
  */
-const COLS = 'minmax(14rem, 2fr) 5.5rem minmax(8rem, 1fr) minmax(7rem, 1fr) minmax(7rem, 1fr) 7rem';
+const COLS = 'minmax(14rem, 2fr) 6.25rem minmax(8rem, 1fr) minmax(7rem, 1fr) minmax(7rem, 1fr) 7rem';
 
 export default function PaginaEpisodio() {
   const { origen: op, id: idp } = useParams(), origen = op === 'consulta' ? 'consulta' : 'evaluacion', id = Number(idp) || 0, ev = origen === 'evaluacion';

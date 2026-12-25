@@ -43,6 +43,9 @@ test('notas: un borrador se reabre con lo último guardado y dos Ctrl+S crean un
   await page.keyboard.press('Control+s');
   await expect(page).toHaveURL(/\/notas-evolucion\/\d+$/);
   await expect(page.getByText(/Borrador guardado a las/)).toBeVisible();
+  // La cabecera dice lo mismo que la barra: ya tiene código y es un borrador
+  await expect(page.getByRole('navigation', { name: 'Ruta' })).toContainText(/-EV1/);
+  await expect(page.getByText('Sin guardar', { exact: true })).toHaveCount(0);
   const id = Number(page.url().split('/').pop());
   // Se abre desde el episodio, se cambia y se vuelve a abrir sin recargar
   await page.getByRole('navigation', { name: 'Ruta' }).getByRole('link', { name: /^EVAL/ }).click();
@@ -79,4 +82,10 @@ test('notas: salir con cambios pregunta, y al firmar se leen los signos anormale
   await expect(page.getByRole('heading', { name: 'Nota de evolución', exact: true })).toBeVisible();
   await expect(page.getByRole('button', { name: 'Agregar adenda' })).toBeVisible();
   await expect(page.getByText(/Marta Prueba Ficticia/).first()).toBeVisible();
+});
+
+test('notas: eliminar todo un filtro exige la cifra que se confirmó', async ({ request }) => {
+  const s = await sesion(request), ev = await nueva(s), n = await s.enviar<R & { codigo: string }>('notas/guardar', nota(ev)), filtros = { q: n.codigo };
+  expect((await s.enviar('notas/eliminar', { todo: true, filtros, total: 81 }, 409)).error).toContain('ahora tiene 1 nota,');
+  expect(await s.enviar('notas/eliminar', { todo: true, filtros, total: 1 })).toMatchObject({ n: 1 });
 });

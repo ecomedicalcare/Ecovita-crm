@@ -2,6 +2,7 @@ import type { MedicoNota } from '@ecovita/shared';
 import { Cargando, Seleccion, iniciales } from '@/kit';
 import { NotaCampo, Pares } from '@/components/ecognia/Bloques';
 import { useConsulta } from '@/lib/consulta';
+import { cn } from '@/lib/utils';
 import { INICIALES } from '../clases';
 import * as api from './api';
 
@@ -15,8 +16,9 @@ export function TarjetaMedico({ id }: { id: number }) {
   const falta = !m.firma && !m.sello ? 'firma ni sello cargados' : !m.firma ? 'firma cargada' : !m.sello ? 'sello cargado' : '';
   const Caja = ({ src, t }: { src: string | null; t: string }) => (
     <figure className="m-0 grid gap-1 text-center">
-      {/* Fondo blanco también en oscuro: la firma es tinta oscura y así sale en el papel */}
-      <div className="grid h-20 place-items-center overflow-hidden rounded-md border border-border bg-white p-2">{src ? <img className="max-h-full max-w-full object-contain" src={src} alt={`${t} de ${m.nombre}`} /> : <span className="text-xs text-neutral-600">Sin {t.toLowerCase()}</span>}</div>
+      {/* Con imagen, fondo blanco también en oscuro: la firma es tinta oscura y así sale en el papel */}
+      <div className={cn('grid h-20 place-items-center overflow-hidden rounded-md border border-border p-2', src ? 'bg-white' : 'bg-muted')}>
+        {src ? <img className="max-h-full max-w-full object-contain" src={src} alt={`${t} de ${m.nombre}`} /> : <span className="text-xs text-muted-foreground">Sin {t.toLowerCase()}</span>}</div>
       <figcaption className="text-xs text-muted-foreground">{t}</figcaption></figure>);
   return (
     <div className="grid min-w-0 grid-cols-1 gap-4">

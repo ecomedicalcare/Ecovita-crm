@@ -30,7 +30,7 @@ export function Estudios({ evalId, puedeSubir, max = 8 }: { evalId: number; pued
       {error && !datos ? <FalloLinea mensaje="No se pudieron cargar los estudios" onReintentar={recargar} />
         : !datos ? <Cargando n={2} /> : !lista.length ? <p className={APOYO}><Icono n="folder-open" /> Sin análisis ni imágenes cargados.</p>
         : <ul className="m-0 grid min-w-0 list-none grid-cols-1 gap-2 p-0 sm:grid-cols-2 xl:grid-cols-3">{vis.map((a) => (
-          <li key={a.id} className="min-w-0"><button type="button" className={cn(FILA_BOTON, 'p-2')} onClick={() => setVer(a)}>
+          <li key={a.id} className="min-w-0"><button type="button" className={cn(FILA_BOTON, 'rounded-md p-2')} onClick={() => setVer(a)}>
             <CajaIcono icono={nom(a.categoria)?.[2] ?? (a.ext === 'pdf' ? 'file-text' : 'image')} />
             <span className="grid min-w-0"><b className="font-medium break-words">{a.nombre}</b><small className="text-xs text-muted-foreground">{[nom(a.categoria)?.[1] ?? 'Estudio', a.fecha && fecha(a.fecha.slice(0, 10))].filter(Boolean).join(' · ')}</small></span></button></li>))}</ul>}
       {(lista.length > max || puedeSubir) && <div className="flex min-w-0 flex-wrap items-center gap-2">

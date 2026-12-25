@@ -12,7 +12,7 @@ import * as api from './api';
 const MIGA = 'inline-flex min-w-0 items-center gap-2 rounded-sm font-medium text-muted-foreground no-underline outline-none hover:text-foreground focus-visible:ring-3 focus-visible:ring-ring/50 pointer-coarse:min-h-12 [&>svg]:size-4 [&>svg]:flex-none';
 const DATO = 'inline-flex min-w-0 items-center gap-2 [&>svg]:size-4 [&>svg]:flex-none';
 
-export function Cabecera({ o, titulo, nota, acciones }: { o: OrigenNotaInfo; titulo: string; nota?: NotaCompleta | null; acciones?: ReactNode }) {
+export function Cabecera({ o, titulo, nota, acciones }: { o: OrigenNotaInfo; titulo: string; nota?: Pick<NotaCompleta, 'codigo' | 'estado'> | null; acciones?: ReactNode }) {
   const p = o.paciente, ev = o.origen === 'evaluacion', episodio = nota === undefined;
   return (
     <>

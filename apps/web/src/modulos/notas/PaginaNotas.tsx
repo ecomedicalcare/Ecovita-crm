@@ -79,10 +79,10 @@ export default function PaginaNotas() {
   const zip = () => api.zip({ todo: true, filtros: f });
   const masivas: ItemMenu[] = [
     { ico: 'file-down', txt: 'Exportar el filtro a CSV (Excel)', fn: csv },
-    { ico: 'package', txt: 'Descargar las firmadas del filtro (ZIP)', fn: zip },
+    (!f.estado || f.estado === 'finalizado') && { ico: 'package', txt: 'Descargar las firmadas del filtro (ZIP)', fn: zip },
     p.evaluaciones && { ico: 'stethoscope', txt: 'Ir a Evaluación médica', href: '/evaluacion_medica' },
     p.eliminar && '-',
-    p.eliminar && { ico: 'trash-2', txt: hayFiltro ? 'Eliminar todo el filtro…' : 'Enviar todas a la papelera…', danger: true, fn: () => void eliminarTodo(f, d?.total ?? 0, hayFiltro).then((ok) => ok && listo()) },
+    p.eliminar && { ico: 'trash-2', txt: hayFiltro ? 'Eliminar todo el filtro…' : 'Enviar todas a la papelera…', danger: true, fn: () => void eliminarTodo(f, hayFiltro).then((ok) => ok && listo()) },
   ];
   const cerrarNueva = () => { setNueva(false); if (pacNueva) url({ nueva_paciente: '' }); };
   return (
@@ -99,7 +99,7 @@ export default function PaginaNotas() {
       {stErr && !st && <FalloLinea mensaje="No se pudo cargar el resumen" onReintentar={stRe} />}
       <div id="ntLista" className="scroll-mt-20">
         <Lista etiqueta="Lista de notas de evolución">
-          <FiltrosNotasBar f={f} op={op} q={q} setQ={setQ} poner={poner} quitar={quitar} />
+          <FiltrosNotasBar f={f} op={op} conteo={d?.conteo_evol} q={q} setQ={setQ} poner={poner} quitar={quitar} />
           <BarraHerramientas clase="justify-between print:hidden">
             {sel.length > 0 ? <div className="flex flex-wrap items-center gap-2" role="group" aria-label="Acciones de la selección">
               <ConteoElegidos n={sel.length} />

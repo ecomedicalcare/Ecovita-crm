@@ -25,7 +25,7 @@ export function TendenciaVitales({ puntos }: { puntos: PuntoVitalNota[] }) {
   return (
     <div className="flex min-w-0 flex-col gap-4">
       <div className="flex min-w-0 flex-wrap gap-2" role="group" aria-label="Signo vital">
-        {M.map(([v, t]) => <Chip key={v} seleccionado={m === v} className="pointer-coarse:h-12" onClick={() => setM(v)}>{t}</Chip>)}</div>
+        {M.map(([v, t]) => <Chip key={v} seleccionado={m === v} className="pointer-coarse:h-12 pointer-coarse:min-w-12" onClick={() => setM(v)}>{t}</Chip>)}</div>
       <div className="flex h-64 min-w-0"><CajaGrafica vacia={sin} textoVacio="Ninguna nota lo registra"><Lienzo cfg={cfg} etiqueta={`Tendencia de ${M.find((x) => x[0] === m)![1]} en las notas`} /></CajaGrafica></div>
     </div>
   );

@@ -28,6 +28,12 @@ export function lineaVitales(v: TextoVitales): string {
 }
 
 type Campo = [ClaveVital, string];
+/** Cuánto cambió frente a la nota anterior: « (↑ 12)»; en la presión, « (↑ 12 / ↓ 4)». */
+function cambio(campos: Campo[], v: TextoVitales, a: VitalesValores | null): string {
+  const p = campos.map(([k]) => (a?.[k] == null || !v[k] ? null : Math.round((Number(v[k]) - Number(a[k])) * 10) / 10));
+  if (p.some((x) => x == null) || p.every((x) => x === 0)) return '';
+  return ` (${p.map((x) => (x === 0 ? '=' : `${x! > 0 ? '↑' : '↓'} ${Math.abs(x!)}`)).join(' / ')})`;
+}
 /** Los nueve signos en ocho casillas: la presión va junta. */
 const CASILLAS: [string, string, Campo[]][] = [
   ['Presión arterial', 'heart-pulse', [['ta_sistolica', 'TA sistólica'], ['ta_diastolica', 'TA diastólica']]],
@@ -35,12 +41,14 @@ const CASILLAS: [string, string, Campo[]][] = [
 ];
 
 export function Vitales({ n, v, set, anterior, normales, aObjetivo, edad }: { n: number; edad: string; v: TextoVitales; set: (k: ClaveVital, x: string) => void; anterior: VitalesValores | null; normales: () => void; aObjetivo: () => void }) {
-  const malos = revisarVitales(v);
+  const malos = revisarVitales(v), llenos = CASILLAS.filter(([, , cs]) => cs.some(([k]) => v[k])).length;
+  const raros = CASILLAS.filter(([, , cs]) => { const r = cs.length > 1 ? peorTa(num(v.ta_sistolica), num(v.ta_diastolica)) : evaluarVital(cs[0]![0], v[cs[0]![0]]); return r && r.estado !== 'ok'; }).length;
   return (
     <BloqueNota id="vitales" n={n} icono="heart-pulse" titulo="Signos vitales" hint="Rangos de referencia para adultos; el criterio del médico prevalece." extra={<>
       <Boton variante="ghost" tamano="sm" icono="activity" title="Rellena solo los campos vacíos: úsalo únicamente si los mediste y son normales" onClick={normales}>Valores normales</Boton>
       <Boton variante="ghost" tamano="sm" icono="arrow-down" title="Escribe los signos vitales en la sección Objetivo" onClick={aObjetivo}>Pasar a Objetivo</Boton></>}>
       {edadMenor(edad) && <Aviso tono="aviso">Paciente de {edad}: los rangos y avisos son de adulto y no aplican a su edad.</Aviso>}
+      <p className="m-0 text-sm text-muted-foreground tabular-nums">{llenos} de {CASILLAS.length} registrados{raros > 0 && <> · <b className="font-semibold text-foreground">{raros} fuera de lo normal</b></>}</p>
       <div className="grid min-w-0 grid-cols-1 gap-4 @2xs:grid-cols-2 @3xl:grid-cols-4">
         {CASILLAS.map(([t, ico, campos]) => {
           // Lo imposible no se interpreta: 380 °C no es «Fiebre alta»
@@ -57,7 +65,7 @@ export function Vitales({ n, v, set, anterior, normales, aObjetivo, edad }: { n:
               </div>
               <div className="grid min-h-9 content-start gap-1">
                 <div aria-live="polite">{r && <NotaCampo tono={TONO_VITAL[r.estado]}>{r.texto}</NotaCampo>}</div>
-                <span className="text-xs text-muted-foreground tabular-nums">{[ref && `Ref. ${ref}`, antes && `Antes ${antes}`].filter(Boolean).join(' · ')}</span>
+                <span className="text-xs text-muted-foreground tabular-nums">{[ref && `Ref. ${ref}`, antes && `Antes ${antes}${mal ? '' : cambio(campos, v, anterior)}`].filter(Boolean).join(' · ')}</span>
               </div>
             </div>);
         })}

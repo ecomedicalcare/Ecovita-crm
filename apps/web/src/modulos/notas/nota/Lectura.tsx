@@ -26,7 +26,7 @@ export function Lectura({ c, clave }: { c: ContextoNota; clave: string }) {
       <Cabecera o={o} nota={n} titulo="Nota de evolución" acciones={<>
         {conPdf(n) && <Boton variante="primary" icono="file-text" onClick={() => pdf(n.id)}>Ver PDF</Boton>}
         {c.perm.crear && firmada && <Boton variante="soft" icono="file-plus-2" onClick={() => setAdenda(true)}>Agregar adenda</Boton>}
-        {(conPdf(n) || c.perm.eliminar) && <Boton variante="ghost" icono="ellipsis-vertical" aria-haspopup="menu" onClick={(e) => menuFila(e.currentTarget, n, c.perm.eliminar, recargar, undefined,
+        {(conPdf(n) || c.perm.eliminar) && <Boton variante="ghost" icono="ellipsis-vertical" aria-haspopup="menu" onClick={(e) => menuFila(e.currentTarget, { ...n, paciente: o.paciente }, c.perm.eliminar, recargar, undefined,
           () => nav(api.rutas.episodio(o.origen, o.id), { replace: true }))}>Más</Boton>}
       </>} />
       {n.estado === 'anulado' && <Anulada motivo={n.motivo_anulacion} />}
@@ -38,7 +38,7 @@ export function Lectura({ c, clave }: { c: ContextoNota; clave: string }) {
               {n.proximo_control && <span>Próximo control: <b className="font-semibold text-foreground">{fecha(n.proximo_control)}</b></span>}
             </div>
             {SECCIONES_SOAP.map(([s, t]) => [
-              s === 'objetivo' && signos.length > 0 && <SeccionPanel key="vit" titulo="Signos vitales"><CifrasVitales signos={signos} /></SeccionPanel>,
+              s === 'objetivo' && signos.length > 0 && <SeccionPanel key="vit" titulo="Signos vitales"><CifrasVitales signos={signos} edad={o.paciente.edad} /></SeccionPanel>,
               <SeccionPanel key={s} titulo={t}><TextoSoap html={n[s]} /></SeccionPanel>])}
           </Tarjeta>
           {(firmada || n.adendas.length > 0) && <Tarjeta clase="gap-4"><h2 className={TITULO}><Icono n="file-plus-2" /> Adendas</h2>
@@ -50,12 +50,12 @@ export function Lectura({ c, clave }: { c: ContextoNota; clave: string }) {
           {n.firmado_en && <p className={APOYO}><Icono n="clock" /> Firmada el {fechaHoraNota(n.firmado_en)}</p>}
         </Tarjeta>
       </div>
-      <ModalAdenda abierto={adenda} id={n.id} codigo={n.codigo} cerrar={() => setAdenda(false)} listo={recargar} />
+      <ModalAdenda abierto={adenda} id={n.id} codigo={n.codigo} de={[o.paciente.nombre, o.paciente.edad].filter(Boolean).join(', ')} cerrar={() => setAdenda(false)} listo={recargar} />
     </>
   );
 }
 
-function ModalAdenda({ abierto, id, codigo, cerrar, listo }: { abierto: boolean; id: number; codigo: string; cerrar: () => void; listo: () => void }) {
+function ModalAdenda({ abierto, id, codigo, de, cerrar, listo }: { abierto: boolean; id: number; codigo: string; de: string; cerrar: () => void; listo: () => void }) {
   const [texto, setTexto] = useState(''), [motivo, setMotivo] = useState(''), [ocupado, setOcupado] = useState(false);
   const guardar = async () => {
     setOcupado(true);
@@ -63,7 +63,7 @@ function ModalAdenda({ abierto, id, codigo, cerrar, listo }: { abierto: boolean;
     catch (e) { toast('error', (e as Error).message); } finally { setOcupado(false); }
   };
   return (
-    <Modal abierto={abierto} onCerrar={cerrar} titulo={`Adenda a la nota ${codigo}`} icono="file-plus-2" subtitulo="Queda debajo de la nota con la fecha, la hora, tu nombre y el motivo. La nota firmada no cambia."
+    <Modal abierto={abierto} onCerrar={cerrar} titulo={`Adenda a la nota ${codigo}`} icono="file-plus-2" subtitulo={`Paciente: ${de}. Queda debajo de la nota con la fecha, la hora, tu nombre y el motivo, y no se puede borrar.`}
       pie={<><Boton onClick={cerrar}>Cancelar</Boton><Boton variante="primary" icono="save" ocupado={ocupado} disabled={!texto.trim() || !motivo.trim()} onClick={() => void guardar()}>Agregar adenda</Boton></>}>
       <div className="flex min-w-0 flex-col gap-4">
         <Campo etiqueta="Motivo" obligatorio maxLength={300} value={motivo} onChange={(e) => setMotivo(e.target.value)} placeholder="Ej. error de transcripción, resultado que llegó después…" />

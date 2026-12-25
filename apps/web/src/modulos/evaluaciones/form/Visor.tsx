@@ -23,7 +23,7 @@ export function ModalVisor({ archivo, cerrar }: { archivo: ArchivoEval | null; c
     <Modal abierto={!!archivo} onCerrar={cerrar} tamano="xl" icono="file-text" titulo={archivo?.nombre ?? 'Reporte'} subtitulo="Visor de estudios"
       pie={<><Boton variante="ghost" icono="download" disabled={!url} onClick={bajar}>Descargar</Boton><Boton variante="primary" onClick={cerrar}>Cerrar</Boton></>}>
       {!url ? <Cargando /> : archivo?.ext === 'pdf' ? <iframe className="h-visor-eval w-full rounded-md border border-border" src={url} title={archivo.nombre} />
-        : <img className="mx-auto block max-h-visor-eval max-w-full rounded-md object-contain" src={url} alt={archivo?.nombre ?? ''} />}
+        : archivo && <img className="mx-auto block max-h-visor-eval max-w-full rounded-md object-contain" src={url} alt={archivo.nombre} />}
     </Modal>
   );
 }

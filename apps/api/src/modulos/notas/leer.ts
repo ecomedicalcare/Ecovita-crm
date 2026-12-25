@@ -47,7 +47,7 @@ export async function buscarOrigenes(qs: string, paciente: number): Promise<Orig
     WHERE c.estado = 'cerrada' AND c.deleted_at IS NULL ${filtro('p')}${q ? " OR 'CONS-' || c.id ILIKE :qd)" : ''} ORDER BY coalesce(c.fecha_consulta, c.creado_en) DESC LIMIT 15`, p);
   return [
     ...ev.map((r): OrigenBusca => ({ origen: 'evaluacion', id: Number(r.id), codigo: s(r.codigo), paciente: s(r.pac), documento: s(r.doc), fecha: s(r.f),
-      detalle: Number(r.nn) ? `${r.nn} nota(s) de evolución` : 'Sin notas todavía' })),
+      detalle: Number(r.nn) ? `${r.nn} ${Number(r.nn) === 1 ? 'nota' : 'notas'} de evolución` : 'Sin notas todavía' })),
     ...co.map((r): OrigenBusca => ({ origen: 'consulta', id: Number(r.id), codigo: `CONS-${r.id}`, paciente: s(r.pac), documento: s(r.doc), fecha: s(r.f),
       detalle: [s(r.motivo), s(r.dx)].filter(Boolean).join(' · ').slice(0, 120) || 'Consulta de Historia clínica' })),
   ].sort((a, b) => b.fecha.localeCompare(a.fecha));

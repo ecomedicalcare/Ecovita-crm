@@ -31,7 +31,7 @@ export function Indice({ pasos, paciente }: { pasos: Paso[]; paciente: string })
         <Anillo pct={Math.round((hechos * 100) / pasos.length)} tono={faltan.length ? 'aviso' : 'ok'} centro={`${hechos}/${pasos.length}`} titulo={faltan.length ? 'Faltan datos' : 'Lista para firmar'}
           detalle={faltan.length ? `Para firmar: ${faltan.join(', ')}` : 'Tiene todo lo obligatorio'} />
       </div>
-      <ol ref={lista} className="scroll-sutil relative m-0 flex list-none gap-2 overflow-x-auto p-0 max-xl:snap-x xl:mt-4 xl:flex-col xl:gap-0">
+      <ol ref={lista} className="scroll-sutil relative m-0 flex list-none gap-2 overflow-x-auto p-0 max-xl:snap-x xl:mt-4 xl:flex-col xl:gap-0 xl:pointer-coarse:gap-2">
         {pasos.map((p, i) => { const on = activa === p.id; return (
           <li key={p.id} className="flex-none">
             <button type="button" aria-current={on || undefined} onClick={() => irSeccion(p.id)}

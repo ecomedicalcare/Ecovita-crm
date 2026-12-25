@@ -107,6 +107,9 @@
     text-align: right;
   }
   @media (pointer: coarse) {
+    & .ql-toolbar .ql-formats {
+      gap: 0.5rem;
+    }
     & .ql-toolbar button,
     & .ql-toolbar .ql-picker {
       height: 3rem;

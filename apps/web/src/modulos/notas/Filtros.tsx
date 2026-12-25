@@ -23,8 +23,8 @@ export function periodosNotas(): [string, string, string, string][] {
 const ORDENES: { valor: FiltrosNotas['orden']; etiqueta: string }[] = [{ valor: 'fecha_desc', etiqueta: 'Más recientes' }, { valor: 'fecha_asc', etiqueta: 'Más antiguas' },
   { valor: 'paciente_asc', etiqueta: 'Paciente (A a Z)' }, { valor: 'codigo_asc', etiqueta: 'Código' }];
 
-interface Props { f: FiltrosNotas; op: OpcionesNotas; q: string; setQ: (x: string) => void; poner: PonerNotas; quitar: () => void }
-export function FiltrosNotasBar({ f, op, q, setQ, poner, quitar }: Props) {
+interface Props { f: FiltrosNotas; op: OpcionesNotas; conteo?: Record<EvolNota, number>; q: string; setQ: (x: string) => void; poner: PonerNotas; quitar: () => void }
+export function FiltrosNotasBar({ f, op, conteo, q, setQ, poner, quitar }: Props) {
   const [abierto, setAbierto] = useState(false);
   const per = periodosNotas(), activo = per.find(([, , de, ha]) => f.desde === de && f.hasta === ha)?.[0];
   const med = op.medicos.find((m) => m.id === f.medico), aMano = !!(f.desde || f.hasta) && !activo;
@@ -51,7 +51,7 @@ export function FiltrosNotasBar({ f, op, q, setQ, poner, quitar }: Props) {
       </BarraLista>
       <div id="ntFilMas" className={cn('grid-cols-1 gap-4 p-4 print:hidden sm:grid-cols-2 lg:grid-cols-3', abierto ? 'grid' : 'hidden')}>
         <Seleccion etiqueta="Evolución clínica" valor={f.evol || TODOS} onCambiar={(v) => poner({ evol: v === TODOS ? '' : v as EvolNota })}
-          opciones={[{ valor: TODOS, etiqueta: 'Todas' }, ...(Object.keys(EVOL) as EvolNota[]).map((k) => ({ valor: k, etiqueta: EVOL[k][0] }))]} />
+          opciones={[{ valor: TODOS, etiqueta: 'Todas' }, ...(Object.keys(EVOL) as EvolNota[]).map((k) => ({ valor: k, etiqueta: conteo ? `${EVOL[k][0]} (${conteo[k]})` : EVOL[k][0] }))]} />
         <Seleccion etiqueta="Médico que firma" valor={f.medico ? String(f.medico) : TODOS} onCambiar={(v) => poner({ medico: v === TODOS ? 0 : Number(v) || 0 })}
           opciones={[{ valor: TODOS, etiqueta: 'Todos los médicos' }, ...op.medicos.map((m) => ({ valor: String(m.id), etiqueta: m.nombre }))]} />
         <Seleccion etiqueta="Ordenar por" valor={f.orden} onCambiar={(v) => poner({ orden: v as FiltrosNotas['orden'] })} opciones={ORDENES} />

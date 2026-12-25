@@ -28,7 +28,7 @@ export async function guardarNota(q: Quien, g: GuardarNota, p: Peticion): Promis
   const origen: OrigenNota = g.origen === 'consulta' ? 'consulta' : 'evaluacion';
   // Lo imposible se dice con su campo; nunca se borra en silencio
   const mal = revisarVitales(g.vitales ?? {});
-  if (mal.length) throw err(`${mal[0]!.mensaje}${mal.length > 1 ? ` Hay ${mal.length - 1} dato(s) más por revisar.` : ''}`);
+  if (mal.length) throw err(`${mal[0]!.mensaje}${mal.length > 1 ? ` ${mal.length === 2 ? 'Hay 1 dato más' : `Hay ${mal.length - 1} datos más`} por revisar.` : ''}`);
   const dia = fecha(g.fecha), prox = fecha(g.proximo_control);
   if (!dia) throw err('La fecha de la nota no es válida.');
   if (dia > s((await uno<{ h: string }>(`SELECT ${HOY}::text AS h`))?.h)) throw err('La fecha de la nota no puede ser futura.');

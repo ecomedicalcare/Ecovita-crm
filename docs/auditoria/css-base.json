@@ -1,17 +1,17 @@
 {
   "fecha": "2026-12-25",
   "totales": {
-    "hojas": 142,
-    "lineas": 11463,
-    "hex": 1614,
+    "hojas": 139,
+    "lineas": 11268,
+    "hex": 1564,
     "important": 227,
-    "medias": 478,
+    "medias": 461,
     "lineasPhp": 2443,
-    "hojasEnModulos": 68,
+    "hojasEnModulos": 65,
     "variablesUnicas": 748,
-    "clasesPisadas": 150,
-    "estiloEnLinea": 452,
-    "hexEnTsxModulos": 319,
+    "clasesPisadas": 158,
+    "estiloEnLinea": 438,
+    "hexEnTsxModulos": 315,
     "claseArbitraria": 0
   },
   "porCapa": {
@@ -58,11 +58,11 @@
       "medias": 7
     },
     "modulo": {
-      "hojas": 68,
-      "lineas": 6117,
-      "hex": 1054,
+      "hojas": 65,
+      "lineas": 5922,
+      "hex": 1004,
       "important": 116,
-      "medias": 288
+      "medias": 270
     },
     "otra": {
       "hojas": 2,
@@ -72,11 +72,11 @@
       "medias": 1
     },
     "nuevo": {
-      "hojas": 44,
-      "lineas": 6270,
+      "hojas": 45,
+      "lineas": 6391,
       "hex": 338,
       "important": 12,
-      "medias": 82
+      "medias": 83
     }
   },
   "hojasModulos": [
@@ -131,9 +131,6 @@
     "modulos/medicolegal/medicolegal.css",
     "modulos/medicolegal/plantillas/plantillas-1.css",
     "modulos/medicolegal/plantillas/plantillas-2.css",
-    "modulos/notas/nota/nota.css",
-    "modulos/notas/notas-2.css",
-    "modulos/notas/notas.css",
     "modulos/plantillas/plantillas-2.css",
     "modulos/plantillas/plantillas-3.css",
     "modulos/plantillas/plantillas.css",
@@ -197,12 +194,6 @@
       "lineasCss": 240,
       "hex": 29,
       "important": 1
-    },
-    "notas": {
-      "hojas": 4,
-      "lineasCss": 202,
-      "hex": 50,
-      "important": 0
     },
     "perfil": {
       "hojas": 3,
@@ -316,6 +307,12 @@
       "hojas": 2,
       "lineasCss": 9,
       "hex": 2,
+      "important": 0
+    },
+    "notas": {
+      "hojas": 1,
+      "lineasCss": 7,
+      "hex": 0,
       "important": 0
     },
     "ayuda": {

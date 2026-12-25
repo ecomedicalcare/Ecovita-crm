@@ -1,6 +1,6 @@
 /** Clases repetidas de Notas de evolución (Parte B, M1, 25-dic-2026; R1–R14). */
 // Las mismas de Evaluación médica: una sola definición de cada una.
-export { APOYO, INICIALES, MARCA_MINI } from '../evaluaciones/clases';
+export { APOYO, INICIALES } from '../evaluaciones/clases';
 export { LISTA } from '../evaluaciones/form/clases';
 
 /** Fila suave de una lista corta (estudios, adendas). */
@@ -13,3 +13,5 @@ export const TITULO = 'm-0 flex min-w-0 items-center gap-2 text-base font-semibo
 /** Formulario y lectura: índice al lado en escritorio, arriba en celular y tablet. */
 export const CON_INDICE = 'flex min-w-0 flex-col gap-6 xl:flex-row xl:items-start';
 export const COLUMNA = 'flex min-w-0 flex-1 flex-col gap-6';
+/** Cifra corta con su ícono (adendas, estudios) al lado del estado. */
+export const MARCA_MINI = 'inline-flex h-6 flex-none items-center gap-1 rounded-md bg-muted px-2 text-xs font-semibold text-muted-foreground tabular-nums [&_svg]:size-3.5';

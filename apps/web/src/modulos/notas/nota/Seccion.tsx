@@ -14,9 +14,9 @@ const Reconocimiento = (window as unknown as { SpeechRecognition?: SR; webkitSpe
 
 interface Props {
   n: number; id: string; icono: string; titulo: string; hint?: string; requerida?: boolean; inicial: string; normal: () => string; anterior?: { codigo: string; html: string };
-  frases: Record<string, string>; alCambiar: (usuario: boolean) => void; conteo: { palabras: number; pendientes: number };
+  frases: Record<string, string>; alCopiar?: () => void; alCambiar: (usuario: boolean) => void; conteo: { palabras: number; pendientes: number };
 }
-export const Seccion = forwardRef<EditorSoapRef, Props>(function Seccion({ n, id, icono, titulo, hint, requerida, inicial, normal, anterior, frases, alCambiar, conteo }, ref) {
+export const Seccion = forwardRef<EditorSoapRef, Props>(function Seccion({ n, id, icono, titulo, hint, requerida, inicial, normal, anterior, frases, alCopiar, alCambiar, conteo }, ref) {
   const ed = ref as React.RefObject<EditorSoapRef | null>;
   const [dictando, setDictando] = useState(false);
   const rec = useRef<InstanceType<SR> | null>(null);
@@ -36,7 +36,7 @@ export const Seccion = forwardRef<EditorSoapRef, Props>(function Seccion({ n, id
   };
   const tomar = (h: string) => () => ed.current?.cargar(h);
   const ponerNormal = () => void conConfirmar('¿Restaurar el texto normal?', 'Se reemplaza lo escrito en esta sección.', () => ed.current?.cargar(normal()));
-  const copiar = () => void conConfirmar('¿Copiar desde la nota anterior?', 'Se reemplaza lo escrito en esta sección.', tomar(anterior!.html));
+  const copiar = () => void conConfirmar('¿Copiar desde la nota anterior?', 'Se reemplaza lo escrito en esta sección.', () => { ed.current?.cargar(anterior!.html); alCopiar?.(); });
   const vaciar = () => void conConfirmar('¿Vaciar esta sección?', 'Puedes volver a ponerla con «Texto normal».', tomar(''));
   const menu: ItemMenu[] = [{ ico: 'rotate-ccw', txt: 'Texto normal', fn: ponerNormal }, !!anterior && { ico: 'copy', txt: 'De la nota anterior', fn: copiar }, { ico: 'eraser', txt: 'Vaciar', fn: vaciar }];
   const lf = Object.entries(frases);
@@ -52,6 +52,7 @@ export const Seccion = forwardRef<EditorSoapRef, Props>(function Seccion({ n, id
         {lf.map(([k, t]) => <Chip key={k} icono="plus" className="pointer-coarse:h-12" title={t} onClick={() => ed.current?.insertar(t)}>{k}</Chip>)}
       </div>}
       <EditorSoap ref={ref} inicial={inicial} alCambiar={alCambiar} etiqueta={titulo} />
+      <p className="m-0 text-xs text-muted-foreground tabular-nums">{conteo.palabras} {conteo.palabras === 1 ? 'palabra' : 'palabras'}</p>
       {conteo.pendientes > 0 && <NotaCampo tono="aviso">{conteo.pendientes === 1 ? 'Falta completar 1 campo «___».' : `Faltan completar ${conteo.pendientes} campos «___».`}</NotaCampo>}
     </BloqueNota>
   );

@@ -13,7 +13,7 @@ import { COLOR_TONO, ESTADO, adendasTxt, doctor } from './util';
  */
 interface Props { d: PaginaNotas; op: OpcionesNotas; sel: number[]; setSel: (v: number[]) => void; filtrado: boolean; limpiar: () => void; nueva: () => void; rapida: (n: NotaFila) => void; listo: () => void }
 /* La suma de los mínimos cabe en 56rem, donde la tabla deja de ser tarjetas: nunca se corta la columna «Acciones». */
-const COLS = 'minmax(13rem, 1.8fr) 5.5rem minmax(8rem, 1.2fr) minmax(7rem, 1fr) minmax(7rem, 1.3fr) 7rem';
+const COLS = 'minmax(13rem, 1.8fr) 6.25rem minmax(8rem, 1.2fr) minmax(7rem, 1fr) minmax(7rem, 1.3fr) 7rem';
 
 export function TablaNotas({ d, op, sel, setSel, filtrado, limpiar, nueva, rapida, listo }: Props) {
   const ids = d.items.map((n) => n.id), todos = ids.length > 0 && ids.every((x) => sel.includes(x));
@@ -49,8 +49,8 @@ function FilaNota({ n, op, marcada, alternar, rapida, listo }: { n: NotaFila; op
         <span className="flex flex-wrap items-center gap-2">
           <InsigniaEstado e={n.estado} /><InsigniaEvol e={n.evolucion} />
           {n.viejo && <Insignia tono="peligro" icono="clock-alert">Más de 3 días</Insignia>}
-          {n.adendas > 0 && <span className={MARCA_MINI} role="img" aria-label={`Tiene ${adendasTxt(n.adendas)}`} title={`Tiene ${adendasTxt(n.adendas)}`}><Icono n="file-plus-2" /></span>}
-          {n.estudios > 0 && <span className={MARCA_MINI} role="img" aria-label={`Con ${nf(n.estudios)} estudio(s)`} title={`Con ${nf(n.estudios)} estudio(s)`}><Icono n="paperclip" /></span>}
+          {n.adendas > 0 && <span className={MARCA_MINI} role="img" aria-label={`Tiene ${adendasTxt(n.adendas)}`} title={`Tiene ${adendasTxt(n.adendas)}`}><Icono n="file-plus-2" />{n.adendas}</span>}
+          {n.estudios > 0 && <span className={MARCA_MINI} role="img" aria-label={`Con ${nf(n.estudios)} ${n.estudios === 1 ? 'estudio' : 'estudios'}`} title={`Con ${nf(n.estudios)} ${n.estudios === 1 ? 'estudio' : 'estudios'}`}><Icono n="paperclip" />{nf(n.estudios)}</span>}
         </span>
       </Celda>
       <CeldaAcciones>

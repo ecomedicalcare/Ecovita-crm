@@ -84,7 +84,7 @@ no se edita: se corrige con adenda y «Reeditar» queda solo para borradores (F2
 - [x] Editor por sección (como PACS: título, formato, listas, tablas…), contador de palabras y pendientes «___»;
       herramientas: «Texto normal», «De la nota anterior», «Dictar» (voz, es-DO), «Vaciar»; frases rápidas configurables
       que se insertan en el cursor y seleccionan el primer «___».
-- [x] Barra «Hay una nota anterior… Copiar toda la nota anterior» (sin signos vitales).
+- [x] Barra «Hay una nota anterior… Copiar la nota» (sin signos vitales).
 - [x] Signos vitales (TA, FC, FR, temperatura, SpO₂, peso, glucemia, dolor EVA) con interpretación al escribir, referencia,
       flecha y diferencia contra la nota anterior, resumen «N de M · K fuera de lo normal», «Valores normales» (solo vacíos,
       con confirmación) y «Pasar a Objetivo».
@@ -208,3 +208,17 @@ Pruebas: `e2e/flujos/50-notas-evolucion.spec.ts` y `packages/shared/test/notas-v
 - **M4:** vista rápida y «Nueva nota» se bajan al abrirlas; «Actualizado hace…» y «Reintentar».
 - **M5:** textos cortos, sin mayúsculas sostenidas.
 - Los filtros leen la dirección actual: escribir en la búsqueda ya no borra un filtro recién tocado.
+- **M7 · fallas de la revisión de cierre, corregidas:**
+  - «Eliminar todo el filtro…» cuenta las notas en ese momento y la API rechaza (409) si la cifra confirmada ya no coincide.
+  - En una nota nueva, volver a la pestaña podía mostrar el propio borrador como «nota anterior»; la cabecera seguía en
+    «Sin guardar» después de guardar.
+  - Adenda, anular y papelera dicen de qué paciente son.
+  - En menores, la lectura y la vista rápida avisan que las lecturas usan rangos de adulto.
+  - En el celular se lee «No se pudo guardar» (antes, solo un punto rojo).
+  - «Médicos que más firman» contaba borradores; tocar una evolución del Resumen filtra con el mismo período.
+  - Al copiar la nota anterior, la frase «Control médico…» del Plan queda con el próximo control de la nota nueva.
+  - En el celular el PDF abre con la hoja completa y «Cerrar» a la vista (también en Evaluación médica y PACS).
+  - «Cancelar» en una nota nueva vuelve a las notas de esa evaluación o consulta; el ZIP de firmadas no sale en las pestañas
+    Borradores y Anuladas.
+- **Cambia de sitio:** la especialidad y el CMD del médico pasan de la tabla a la vista rápida.
+- **Pendiente (Carlos):** rangos propios para menores de 18, igual que en Evaluación médica.

@@ -49,6 +49,13 @@ const Apiladas = memo(function Apiladas({ titulo, clave, labels, series }: { tit
   );
 });
 
+/** Las fechas del período del resumen: la lista que se abre cuadra con la cifra tocada. */
+const rango = (p: PeriodoNotas) => {
+  const h = new Date(), ini = p === '30d' ? new Date(h.getFullYear(), h.getMonth(), h.getDate() - 29) : new Date(h.getFullYear(), h.getMonth() - (p === '6m' ? 5 : 11), 1);
+  const iso = (d: Date) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+  return { desde: iso(ini), hasta: iso(h) };
+};
+
 interface Props { s: StatsNotas | undefined; periodo: PeriodoNotas; setPeriodo: (p: PeriodoNotas) => void; filtrar: (c: Partial<FiltrosNotas>) => void }
 export function ResumenNotas({ s, periodo, setPeriodo, filtrar }: Props) {
   if (!s) return <Resumen ocupado><Cargando /></Resumen>;
@@ -61,7 +68,7 @@ export function ResumenNotas({ s, periodo, setPeriodo, filtrar }: Props) {
         <Actividad s={s} />
         <CeldaResumen titulo="Evolución clínica">
           <ListaBarras etiqueta="Notas por evolución clínica" vacio="Sin notas en este período."
-            filas={hay ? [...(Object.keys(EVOL) as EvolNota[]).map((k) => ({ clave: k as string, etiqueta: EVOL[k][0], n: ev[k], texto: nf(ev[k]), color: COLOR_TONO[EVOL[k][1]], titulo: `Ver las notas con evolución ${EVOL[k][0].toLowerCase()}`, onClick: ev[k] ? () => filtrar({ evol: k }) : undefined })),
+            filas={hay ? [...(Object.keys(EVOL) as EvolNota[]).map((k) => ({ clave: k as string, etiqueta: EVOL[k][0], n: ev[k], texto: nf(ev[k]), color: COLOR_TONO[EVOL[k][1]], titulo: `Ver las notas con evolución ${EVOL[k][0].toLowerCase()}`, onClick: ev[k] ? () => filtrar({ evol: k, ...rango(periodo) }) : undefined })),
               { clave: 'sin', etiqueta: 'Sin definir', n: ev.sin_dato, texto: nf(ev.sin_dato), color: COLOR_TONO.neutro }] : []} />
         </CeldaResumen>
         <CeldaResumen titulo="Médicos que más firman">

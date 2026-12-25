@@ -2,6 +2,17 @@ import { forwardRef, useEffect, useImperativeHandle, useRef } from 'react';
 import Quill from 'quill';
 import '@/estilos/quill.css';
 
+/** Quill deja los menús sin nombre y los botones en inglés: aquí se nombran en español para el lector de pantalla y la ayuda al pasar. */
+const HERRAMIENTAS: Record<string, string> = {
+  '.ql-header .ql-picker-label': 'Tamaño del texto', '.ql-color .ql-picker-label': 'Color del texto', '.ql-background .ql-picker-label': 'Resaltado',
+  'button.ql-bold': 'Negrita', 'button.ql-italic': 'Cursiva', 'button.ql-underline': 'Subrayado', 'button.ql-strike': 'Tachado',
+  'button.ql-list[value=ordered]': 'Lista numerada', 'button.ql-list[value=bullet]': 'Lista con viñetas', 'button.ql-indent[value="-1"]': 'Menos sangría',
+  'button.ql-indent[value="+1"]': 'Más sangría', 'button.ql-blockquote': 'Cita', 'button.ql-clean': 'Quitar formato',
+};
+const nombrarHerramientas = (caja: HTMLElement) => Object.entries(HERRAMIENTAS).forEach(([sel, t]) => {
+  const e = caja.querySelector(sel); e?.setAttribute('aria-label', t); e?.setAttribute('title', t);
+});
+
 /**
  * Editor de cada sección SOAP (Quill 2): título, negrita, cursiva, subrayado, color, listas, sangría,
  * cita y limpiar. Devuelve HTML (la API lo sanea con su lista blanca). `insertar` pone el texto en el cursor o al
@@ -39,6 +50,7 @@ export const EditorSoap = forwardRef<EditorSoapRef, { inicial: string; alCambiar
     const x = new Quill(div, { theme: 'snow', readOnly: !!soloLectura, modules: { history: { delay: 600, maxStack: 200 },
       toolbar: soloLectura ? false : [[{ header: [3, false] }], ['bold', 'italic', 'underline', 'strike'], [{ color: [] }, { background: [] }],
         [{ list: 'ordered' }, { list: 'bullet' }, { indent: '-1' }, { indent: '+1' }], ['blockquote', 'clean']] } });
+    nombrarHerramientas(caja.current);
     x.root.setAttribute('aria-label', etiqueta); x.root.setAttribute('role', 'textbox'); x.root.setAttribute('aria-multiline', 'true');
     q.current = x; cargar(inicial);
     x.on('text-change', (_d, _o, src) => cb.current(src === 'user'));
