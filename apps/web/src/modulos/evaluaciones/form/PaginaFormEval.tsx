@@ -67,6 +67,9 @@ export default function PaginaFormEval() {
     }
     finally { setOcupado(false); }
   };
+  // «Adjuntar estudios» y «Ver estudios» llegan con #sec-estudios: la sección existe cuando ya cargaron los datos (BTN-005)
+  const lista = !!d;
+  useEffect(() => { if (lista && location.hash.startsWith('#sec-')) document.getElementById(location.hash.slice(1))?.scrollIntoView({ block: 'start' }); }, [lista, id]);
   useEffect(() => { // Ctrl+S = guardar borrador
     const t = (e: KeyboardEvent) => { if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 's') { e.preventDefault(); void guardar('borrador'); } };
     document.addEventListener('keydown', t); return () => document.removeEventListener('keydown', t);
