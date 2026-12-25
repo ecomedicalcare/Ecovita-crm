@@ -1,4 +1,4 @@
-import { Suspense, lazy, useEffect, useState } from 'react';
+import { Suspense, lazy, useEffect, useRef, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import type { EvalFila } from '@ecovita/shared';
 import { AccionesCabecera, BarraHerramientas, Boton, CabeceraPagina, Cargando, ConteoElegidos, EstadoCarga, FalloLinea, FranjaResumen, Lista, Pagina, Paginacion, PestanasGoo, hayCapaAbierta, nf, useYaAbierto, type ItemMenu } from '@/kit';
@@ -46,7 +46,7 @@ export default function PaginaEvaluaciones() {
   const kl = api.claveLista(f, page);
   const lista = useConsulta(kl, () => api.lista(kl), { mantener: true, cadaMs: 60_000 });
   const poner = (c: Partial<Record<(typeof CLAVES)[number] | 'p', string | number>>, limpiarSel = true) => {
-    const n = new URLSearchParams(sp);
+    const n = new URLSearchParams(window.location.search); // lo que hay ahora: la búsqueda llega 0,3 s después y no borra el filtro recién tocado (BTN-001)
     n.delete('estado');
     for (const [k, v] of Object.entries({ p: '', ...c })) { if (v === '' || v === 0 || v == null || (k === 'tab' && v === 'todas')) n.delete(k); else n.set(k, String(v)); }
     setSp(n, { replace: true });
@@ -55,7 +55,10 @@ export default function PaginaEvaluaciones() {
   const quitar = () => { setQ(''); poner({ q: '', desde: '', hasta: '', medico: 0, empresa: 0, evolucion: '', consentimiento: '', tab: '' }); };
   const irLista = () => document.getElementById('emLista')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
 
-  useEffect(() => { const t = window.setTimeout(() => { if (q.trim() !== f.q) poner({ q: q.trim() }); }, 320); return () => window.clearTimeout(t); }, [q]); // eslint-disable-line react-hooks/exhaustive-deps
+  const pedida = useRef(f.q);
+  useEffect(() => { const t = window.setTimeout(() => { if (q.trim() !== f.q) { pedida.current = q.trim(); poner({ q: q.trim() }); } }, 320); return () => window.clearTimeout(t); }, [q]); // eslint-disable-line react-hooks/exhaustive-deps
+  // Si la búsqueda cambia desde fuera de la caja (menú lateral, «Atrás»), la caja dice lo mismo que la lista (BTN-002)
+  useEffect(() => { if (f.q !== pedida.current) { pedida.current = f.q; setQ(f.q); } }, [f.q]);
   useEffect(() => { // «/» enfoca la búsqueda (una casilla marcada no lo bloquea)
     const k = (e: KeyboardEvent) => {
       const ae = document.activeElement as HTMLInputElement | null;

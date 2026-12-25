@@ -6,6 +6,7 @@ import { useConsulta } from '@/lib/consulta';
 import { claveForm, leerForm } from '../form/api';
 import type { TipoPdf } from '../pdf/archivo';
 import { APOYO } from '../clases';
+import { correosOk } from '../util';
 import { claveTextoCorreo, enviarCorreo, enviarWhatsapp, leerTextoCorreo } from './api';
 
 /**
@@ -51,7 +52,7 @@ export function ModalEnviar({ id, cerrar }: { id: number; cerrar: () => void }) 
       cerrar();
     } catch (e) { w?.close(); toast('error', (e as Error).message || 'No se pudo enviar.'); } finally { setOcupado(false); }
   };
-  const listo = !!dest.trim() && (canal === 'whatsapp' || docs.length > 0);
+  const listo = canal === 'whatsapp' ? !!dest.trim() : correosOk(dest, 1) && docs.length > 0;
   return (
     <Modal abierto onCerrar={cerrar} titulo="Enviar la evaluación" icono="send" subtitulo={d ? `${d.codigo} · ${nombre}` : 'Cargando…'}
       pie={<><Boton variante="ghost" onClick={cerrar}>Cancelar</Boton>

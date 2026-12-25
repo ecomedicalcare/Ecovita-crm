@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { Insignia } from '@/components/ecognia/Insignias';
-import { BarraLista, BotonIcono, Buscador, Celda, CeldaAcciones, CeldaPrincipal, Cifras, Fila, Lista, Paginacion, Tabla, TarjetasCifra, Vacio, money, type Cifra } from '@/kit';
+import { Anillo, BarraLista, BotonIcono, Buscador, Celda, CeldaAcciones, CeldaPrincipal, Cifras, Fila, Lista, Paginacion, Tabla, TarjetasCifra, Vacio, money, type Cifra } from '@/kit';
 import { Bloque } from '../primitivas/Bloque';
 
 /** ui-3 D1 y D3: la tabla única y las dos piezas de cifras, con datos ficticios. */
@@ -30,7 +30,7 @@ export function Datos() {
         nueva={
           <Lista>
             <BarraLista>
-              <Buscador valor={q} onCambiar={setQ} placeholder="Paciente o estudio…" etiqueta="Buscar cita" />
+              <Buscador valor={q} onCambiar={setQ} placeholder="Paciente o estudio…" etiqueta="Buscar cita" tecla="/" />
               <BotonIcono icono={vacia ? 'list' : 'inbox'} etiqueta={vacia ? 'Ver filas' : 'Ver vacía'} onClick={() => setVacia(!vacia)} />
             </BarraLista>
             {vacia ? (
@@ -54,6 +54,18 @@ export function Datos() {
               </Tabla>
             )}
           </Lista>
+        }
+      />
+      <Bloque
+        origen="kit/Marcas"
+        titulo="Anillo"
+        nota="Lo que le queda a algo con fecha de vencimiento: el anillo se vacía, el número va al centro y el texto dice hasta cuándo. Lo usan Evaluación médica y las vigencias."
+        nueva={
+          <div className="flex flex-wrap gap-6">
+            <Anillo pct={80} tono="ok" centro={72} titulo="72 días" detalle="al 07/03/2027" />
+            <Anillo pct={10} tono="aviso" centro={9} titulo="9 días" detalle="al 03/01/2027" />
+            <Anillo pct={0} tono="peligro" centro={0} titulo="Vencida" detalle="hace 4 días" />
+          </div>
         }
       />
       <Bloque
