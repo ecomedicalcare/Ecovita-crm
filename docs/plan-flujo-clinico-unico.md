@@ -41,5 +41,14 @@ documentos salen de esa atención. Los demás módulos son vistas y listas de lo
 | fcu-5 | Signos en un solo lugar: primero una vista de PostgreSQL que une las 4 tablas para leer; después una tabla única para escribir (migración nueva) |
 | fcu-6 | Un solo motor de documentos clínicos: una página de validar QR y un envío, conservando el diseño de cada hoja |
 
+## Avance
+- **fcu-1a (25-dic-2026):** Historia, Consultorio, Notas y el PDF del expediente califican los signos con la tabla única
+  (`signos-vitales.ts`): `SIGNOS` de historia.ts y `VITALES` de notas-evolucion.ts quedan como etiquetas y sacan sus cifras
+  de ella, y la copia local del PDF (`pacientes/impresion/hc-catalogos.ts`) desaparece. Cambios que se ven: la presión de
+  120 a 139 ya no sale «normal» en Historia, la temperatura normal llega a 37.2 °C y la glucemia normal a 99 mg/dL (en
+  ayunas); los textos dicen «Hipertensión» sin abreviar (§6.1 del reglamento). Lo aceptado se amplía al rango más ancho de
+  las tablas viejas. Evaluación conserva sus umbrales editables, que ya coinciden con ACC/AHA en los grados.
+- Falta en fcu-1: la pieza del kit para mostrar los signos, el resumen clínico y la línea de tiempo.
+
 Los hilos de interfaz (Historia clínica y Médicos por las 8 fases) no pulen lo que retira fcu-2 y hacen genéricas las
 piezas de fcu-1.

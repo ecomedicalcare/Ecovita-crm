@@ -87,25 +87,27 @@ describe('categoriaImc: cortes de la OMS', () => {
 });
 
 describe('banderaSigno: alto / bajo / ok según el rango normal', () => {
-  it('presión arterial: los extremos del rango normal son «ok»', () => {
+  it('presión arterial con ACC/AHA 2017 (N5, Carlos 25-dic-2026): normal de 90 a 119 y de 60 a 79', () => {
     expect(banderaSigno('presion_sistolica', 90)).toBe('ok');
-    expect(banderaSigno('presion_sistolica', 139)).toBe('ok');
-    expect(banderaSigno('presion_sistolica', 140)).toBe('alto');
+    expect(banderaSigno('presion_sistolica', 119)).toBe('ok');
+    expect(banderaSigno('presion_sistolica', 120)).toBe('alto');
     expect(banderaSigno('presion_sistolica', 89)).toBe('bajo');
     expect(banderaSigno('presion_diastolica', 60)).toBe('ok');
-    expect(banderaSigno('presion_diastolica', 90)).toBe('alto');
+    expect(banderaSigno('presion_diastolica', 79)).toBe('ok');
+    expect(banderaSigno('presion_diastolica', 80)).toBe('alto');
     expect(banderaSigno('presion_diastolica', 59)).toBe('bajo');
   });
   it('temperatura con decimales', () => {
     expect(banderaSigno('temperatura', 36)).toBe('ok');
-    expect(banderaSigno('temperatura', 37.5)).toBe('ok');
-    expect(banderaSigno('temperatura', 37.6)).toBe('alto');
+    expect(banderaSigno('temperatura', 37.2)).toBe('ok');
+    expect(banderaSigno('temperatura', 37.3)).toBe('alto');
     expect(banderaSigno('temperatura', 35.9)).toBe('bajo');
   });
   it('saturación al 100 % es normal; glucosa y frecuencias', () => {
     expect(banderaSigno('saturacion_o2', 100)).toBe('ok');
     expect(banderaSigno('saturacion_o2', 94)).toBe('bajo');
-    expect(banderaSigno('glucosa', 141)).toBe('alto');
+    expect(banderaSigno('glucosa', 99)).toBe('ok');
+    expect(banderaSigno('glucosa', 100)).toBe('alto');
     expect(banderaSigno('frecuencia_cardiaca', 101)).toBe('alto');
     expect(banderaSigno('frecuencia_resp', 11)).toBe('bajo');
   });

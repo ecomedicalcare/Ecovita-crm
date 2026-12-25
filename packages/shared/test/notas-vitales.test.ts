@@ -15,7 +15,7 @@ describe('nota de evolución: signos vitales', () => {
     expect(revisarVitales({ ta_sistolica: 120, ta_diastolica: 80 }, true)).toEqual([]);
   });
   it('lo anormal se lee antes de firmar', () => {
-    expect(vitalesAnormales({ temperatura: '39.8', fc: 72, peso: 200, ta_sistolica: 145 })).toEqual(['TA sistólica 145 mmHg (HTA grado 2)', 'Temperatura 39.8 °C (fiebre alta)']);
+    expect(vitalesAnormales({ temperatura: '39.8', fc: 72, peso: 200, ta_sistolica: 145 })).toEqual(['TA sistólica 145 mmHg (hipertensión grado 2)', 'Temperatura 39.8 °C (fiebre alta)']);
   });
   it('reconoce a un menor por su edad escrita', () => {
     expect(['9 años', '1 año', '8 meses', '1 mes', '12 días', '17 años'].every(edadMenor)).toBe(true);

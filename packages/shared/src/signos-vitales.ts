@@ -70,6 +70,14 @@ export function bandaNormalSv(k: ClaveSv): [number, number] | null {
   return [d.reglas[i - 1]?.[0] ?? d.min, ok[0] ?? d.max];
 }
 
+/** Por debajo, dentro o por encima de lo normal ('' si no hay valor o el signo no tiene banda). */
+export function sentidoSv(k: ClaveSv, v: unknown): '' | 'bajo' | 'ok' | 'alto' {
+  const n = numero(v), r = SIGNOS_VITALES[k].reglas, ok = r.findIndex(([, e]) => e === 'ok');
+  if (n == null || ok < 0) return '';
+  const i = r.findIndex(([lim]) => lim === null || n < lim);
+  return i < ok ? 'bajo' : i > ok ? 'alto' : 'ok';
+}
+
 /** Mensaje si el valor está fuera de lo posible (vacío es «sin dato», no error). */
 export function fueraDeLoPosibleSv(k: ClaveSv, v: unknown): string | null {
   const n = numero(v), d = SIGNOS_VITALES[k];

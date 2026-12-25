@@ -1,6 +1,6 @@
 /** Signos vitales con una sola tabla (fcu-1): la misma cifra se califica igual en todo Ecognia. Datos ficticios. */
 import { describe, expect, it } from 'vitest';
-import { bandaNormalSv, evaluarSv, fueraDeLoPosibleSv, imcSv, peorTaSv, svDe } from '../src/index';
+import { bandaNormalSv, evaluarSv, fueraDeLoPosibleSv, imcSv, peorTaSv, sentidoSv, svDe } from '../src/index';
 
 describe('signos vitales · clasificación única', () => {
   it('presión según ACC/AHA 2017: 125 es «Elevada», no normal', () => {
@@ -27,6 +27,12 @@ describe('signos vitales · clasificación única', () => {
     expect(bandaNormalSv('fc')).toEqual([60, 101]);
     expect(bandaNormalSv('spo2')).toEqual([95, 100]);
     expect(bandaNormalSv('peso')).toBeNull();
+  });
+  it('sentido: la saturación al 100 % es normal y lo crítico bajo es «bajo»', () => {
+    expect(sentidoSv('spo2', 100)).toBe('ok');
+    expect(sentidoSv('ta_sistolica', 60)).toBe('bajo');
+    expect(sentidoSv('ta_sistolica', 200)).toBe('alto');
+    expect(sentidoSv('peso', 80)).toBe('');
   });
   it('IMC con un decimal', () => {
     expect(imcSv(70, 175)).toBe(22.9);
