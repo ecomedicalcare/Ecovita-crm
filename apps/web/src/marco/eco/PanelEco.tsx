@@ -21,7 +21,7 @@ export function PanelEco({ abierto, onCerrar }: { abierto: boolean; onCerrar: ()
   const [txt, setTxt] = useState('');
   const eco = useEco(pathname), lista = useRef<HTMLOListElement>(null);
   const clave = api.claveInicio(pathname);
-  const { datos: ini, cargando } = useConsulta(clave, () => api.inicio(clave), { activa: abierto });
+  const { datos: ini, error, recargar } = useConsulta(clave, () => api.inicio(clave), { activa: abierto });
   // En táctil el teclado taparía las sugerencias: ahí el foco va a «Cerrar» y el campo se toca cuando se necesita
   const [raton] = useState(() => matchMedia('(pointer: fine)').matches);
 
@@ -67,7 +67,8 @@ export function PanelEco({ abierto, onCerrar }: { abierto: boolean; onCerrar: ()
           <div className="flex flex-col gap-2">
             <p className="m-0 text-xs text-muted-foreground">Para empezar</p>
             {ini ? <Temas etiqueta="Preguntas para empezar" temas={ini.sugerencias} onTocar={(t) => eco.tocar(t)} />
-              : cargando && <div className="flex flex-wrap gap-2" aria-busy="true">{['w-40', 'w-32', 'w-48', 'w-32', 'w-40'].map((w, i) => <Skeleton key={i} className={`h-8 pointer-coarse:h-12 ${w}`} />)}</div>}
+              : error ? <div className="flex flex-wrap items-center gap-2 text-sm text-foreground" role="alert"><span>No se pudieron cargar las sugerencias. Puedes escribir tu pregunta.</span><Boton tamano="sm" className="pointer-coarse:min-h-12" onClick={() => void recargar()}>Reintentar</Boton></div>
+              : <div className="flex flex-wrap gap-2" aria-busy="true">{['w-40', 'w-32', 'w-48', 'w-32', 'w-40'].map((w, i) => <Skeleton key={i} className={`h-8 pointer-coarse:h-12 ${w}`} />)}</div>}
           </div>
         </div>
       ) : (

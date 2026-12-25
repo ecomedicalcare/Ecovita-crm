@@ -39,7 +39,7 @@ async function contestar(q: Quien, t: Tema, l: Pick<Lectura, 'periodo' | 'dudosa
   if (t.dato && l.dudosa) return { ...vacia, resultado: 'respuesta', titulo: t.titulo, texto: 'No entendí de qué fecha hablas. Dímela así: «mañana», «el viernes», «28 de diciembre», «este mes» o «del 1 al 5 de enero».' };
   if (t.dato) {
     try {
-      texto = await t.dato(q, periodo, l.mias);
+      texto = (await t.dato(q, periodo, l.mias)).replace(/([ap]\. m\.(?:\*\*)?)\./g, '$1');
       // Si preguntó por un día, el botón abre la Agenda en ese día
       if (periodo && t.modulo === 'agenda') acciones = acciones.map((a) => (a.tipo === 'ir' && a.ruta === '/agenda' ? { ...a, ruta: `/agenda?dia=${periodo.desde}` } : a));
     } catch (e) {

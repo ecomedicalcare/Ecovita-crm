@@ -1,5 +1,6 @@
 import { useCallback, useRef, useState } from 'react';
 import type { PreguntarEco, RespuestaEco, TemaEco } from '@ecovita/shared';
+import { toast } from '@/kit';
 import * as api from './api';
 
 /** Un turno de la conversación: lo que se preguntó y lo que contestó Eco (o el error, con su reintento). */
@@ -53,7 +54,7 @@ export function useEco(pagina: string) {
       if (!t.respuesta?.turno) return;
       poner(t.id, { opinion: sirvio });
       // Si no se pudo guardar, la opinión vuelve a quedar por dar
-      api.opinar(t.respuesta.turno, sirvio, sirvio ? '' : t.escrita).catch(() => poner(t.id, { opinion: null }));
+      api.opinar(t.respuesta.turno, sirvio, sirvio ? '' : t.escrita).catch(() => { poner(t.id, { opinion: null }); toast('error', 'No se guardó tu respuesta. Tócala otra vez.'); });
     },
     limpiar: () => setTurnos([]),
   };

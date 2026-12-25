@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import type { AdminEco, PendienteEco } from '@ecovita/shared';
 import { Alternar, Boton, BotonIcono, Celda, Paginacion, abrirMenu, TarjetasCifra, Tabla, confirmar, toast } from '@/kit';
 import { CeldaAcciones, CeldaPrincipal, Fila, Lista } from '@/kit/Lista';
@@ -78,6 +78,9 @@ function Ensenadas({ d }: { d: AdminEco }) {
 export function AsistenteEco() {
   const { datos: d, error, recargar } = useConsulta(api.CLAVE_PANEL, api.panel);
   const [ver, setVer] = useState('pendientes'), [p, setP] = useState<PendienteEco | null>(null);
+  const zona = useRef<HTMLDivElement>(null);
+  // La fila enseñada desaparece con su botón: el foco pasa a la lista
+  const cerrar = () => { setP(null); setTimeout(() => { if (document.activeElement === document.body) zona.current?.focus(); }, 350); };
   if (!d) return error ? <Vacio caso="error" titulo="No se pudo cargar lo de Eco" detalle={error} onReintentar={recargar} />
     : <div className="flex flex-col gap-6" aria-busy="true"><Skeleton className="h-24" /><Skeleton className="h-64" /></div>;
   const r = d.resumen, pct = (a: number, b: number) => (b ? `${Math.round((a / b) * 100)} %` : 'Sin datos');
@@ -87,11 +90,11 @@ export function AsistenteEco() {
         { icono: 'message-circle-question', etiqueta: 'Preguntas en 30 días', valor: r.preguntas }, { icono: 'circle-check', etiqueta: 'Contestadas', valor: pct(r.contestadas, r.preguntas) },
         { icono: 'smile', etiqueta: 'Dijeron que sirvió', valor: r.sirvio }, { icono: 'circle-x', etiqueta: 'Dijeron que no', valor: r.no_sirvio }]} />
       <Alternar className="self-start" etiqueta="Qué ver" valor={ver} onCambiar={setVer} opciones={[{ valor: 'pendientes', etiqueta: 'Pendientes' }, { valor: 'frases', etiqueta: 'Enseñadas' }]} />
-      <Lista etiqueta="Preguntas de Eco">
+      <div ref={zona} tabIndex={-1} role="group" aria-label="Preguntas de Eco"><Lista etiqueta="Preguntas de Eco">
         {ver === 'pendientes' ? <Pendientes d={d} onEnsenar={setP} /> : <Ensenadas d={d} />}
-      </Lista>
+      </Lista></div>
       <p className="m-0 text-xs text-muted-foreground">Eco no usa IA de pago: contesta con la guía de Ecognia. De lo que no supo contestar guarda la pregunta 90 días, sin nombres, cédulas ni teléfonos.</p>
-      {p && <ModalEnsenar p={p} temas={d.temas} onCerrar={() => setP(null)} />}
+      {p && <ModalEnsenar p={p} temas={d.temas} onCerrar={cerrar} />}
     </div>
   );
 }
