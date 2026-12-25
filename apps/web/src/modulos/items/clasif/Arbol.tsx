@@ -42,8 +42,8 @@ export function ArbolClasif({ op, editar }: { op: OpcionesItems; editar: boolean
                 <BotonIcono icono={c.activo ? 'eye-off' : 'eye'} etiqueta={c.activo ? 'Desactivar' : 'Activar'} onClick={() => void hacer('alternar', { tipo: 'categoria', id: c.id })} />
                 <BotonIcono icono="trash-2" etiqueta="Eliminar" onClick={() => void borrar('eliminar_categoria', c.id, c.nombre)} /></span>}</div>
             {sub && sub.categoria_id === c.id && !sub.id && <FormSub s={sub} setS={setSub} op={op} />}
-            {subs.length > 0 && <ul className="m-0 mt-1 grid list-none gap-1 p-0 pl-4">{subs.map((s) => sub?.id === s.id ? <li key={s.id}><FormSub s={sub} setS={setSub} op={op} /></li> : (
-              <li key={s.id} className={cn('flex flex-wrap items-center gap-2 py-0.5 text-sm [&>svg]:size-3.5 [&>svg]:text-muted-foreground', !s.activo && 'opacity-60')}><Icono n="corner-down-right" /><span>{s.nombre}</span>{s.pacs_modalidad && <Insignia>{s.pacs_modalidad}</Insignia>}
+            {subs.length > 0 && <ul className="m-0 mt-2 grid list-none gap-2 p-0 pl-4">{subs.map((s) => sub?.id === s.id ? <li key={s.id}><FormSub s={sub} setS={setSub} op={op} /></li> : (
+              <li key={s.id} className={cn('flex flex-wrap items-center gap-2 text-sm [&>svg]:size-3.5 [&>svg]:text-muted-foreground', !s.activo && 'opacity-60')}><Icono n="corner-down-right" /><span>{s.nombre}</span>{s.pacs_modalidad && <Insignia>{s.pacs_modalidad}</Insignia>}
                 <small className={SUB}>{s.items}</small>
                 {editar && <span className={ACC}><BotonIcono icono="pencil" etiqueta="Editar o mover" onClick={() => setSub({ ...s })} />
                   <BotonIcono icono={s.activo ? 'eye-off' : 'eye'} etiqueta={s.activo ? 'Desactivar' : 'Activar'} onClick={() => void hacer('alternar', { tipo: 'subcategoria', id: s.id })} />

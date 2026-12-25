@@ -82,7 +82,7 @@ export function Kardex({ id, op, onCerrar, mover, transferir, editar, comprobant
                     {(m.notas || m.referencia) && <small className={cn(SUB, 'italic')}>{[m.referencia, m.notas].filter(Boolean).join(' — ')}</small>}
                     {m.revertido && <small className={REVERSO}><Icono n="undo-2" /> Revertido</small>}</span>
                   <span className="grid text-right tabular-nums"><b className={ent ? MAS : MENOS}>{ent ? '+' : '−'}{cant(m.cantidad)}</b><small className={SUB}>Saldo {cant(m.saldo)}</small></span>
-                  <span className="col-span-2 flex justify-end gap-1 sm:col-span-1">{m.grupo && <BotonIcono icono="file-text" etiqueta={`Comprobante ${m.grupo} en PDF`} onClick={() => comprobante(m.grupo)} />}
+                  <span className="col-span-2 flex justify-end gap-2 sm:col-span-1">{m.grupo && <BotonIcono icono="file-text" etiqueta={`Comprobante ${m.grupo} en PDF`} onClick={() => comprobante(m.grupo)} />}
                     {puedeRev && <BotonIcono icono="undo-2" etiqueta="Revertir" onClick={() => revertir({ ...m, nombre: a.nombre })} />}</span>
                 </li>);
             })}</ol> : <p className={cn(SUB, 'm-0 text-sm')}>Sin movimientos todavía. La primera entrada o un conteo físico lo registran.</p>}

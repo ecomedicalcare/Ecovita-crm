@@ -89,7 +89,7 @@ export default function PaginaItems() {
     <Pagina>
       <CabeceraPagina icono="layers" titulo="Ítems" sub="Catálogo maestro de servicios médicos e inventario facturable: precios, ITBIS, duración en la agenda y stock."
         acciones={<AccionesCabecera mas={mas} etiquetaMas="Más opciones" celular={[{ ico: 'repeat', txt: 'Cambios masivos', fn: () => nav('/item/masivos') }]}>
-          {p?.editar && <Boton variante="ghost" icono="trash-2" onClick={() => setPap(true)}>Papelera{pul?.n.papelera ? <Conteo tono="acento" className="ml-1">{nf(pul.n.papelera)}</Conteo> : null}</Boton>}
+          {p?.editar && <Boton variante="ghost" icono="trash-2" onClick={() => setPap(true)}>Papelera{pul?.n.papelera ? <Conteo tono="acento">{nf(pul.n.papelera)}</Conteo> : null}</Boton>}
           <Boton variante="ghost" icono="repeat" onClick={() => nav('/item/masivos')}>Cambios masivos</Boton>
           {p?.crear && <Boton variante="primary" icono="plus" onClick={() => nav('/item/nuevo')}>Nuevo ítem</Boton>}
         </AccionesCabecera>} />

@@ -12,7 +12,7 @@ export function AplicarPagina({ op, n, aplicar }: { op: OpcionesItems; n: number
   const elegir = (xs: { valor: string; etiqueta: string }[]) => [{ valor: '', etiqueta: 'Elegir' }, ...xs];
   return (
     <Tarjeta libre clase="flex flex-wrap items-center gap-2 p-4">
-      <b className="mr-1 inline-flex max-sm:basis-full items-center gap-2 text-sm [&>svg]:size-4 [&>svg]:text-primary"><Icono n="wand-sparkles" /> Aplicar a las {n} filas de esta página</b>
+      <b className="inline-flex max-sm:basis-full items-center gap-2 text-sm [&>svg]:size-4 [&>svg]:text-primary"><Icono n="wand-sparkles" /> Aplicar a las {n} filas de esta página</b>
       <Seleccion className={S} aria-label="Qué cambiar" valor={campo} onCambiar={(v) => { setCampo(v as AccionMasiva['campo']); setValor(''); }}
         opciones={[{ valor: 'categoria_id', etiqueta: 'Categoría' }, { valor: 'unidad_id', etiqueta: 'Unidad' }, { valor: 'estatus', etiqueta: 'Estatus' }, { valor: 'precio', etiqueta: 'Precio' }]} />
       {campo === 'categoria_id' && <Seleccion className={S} aria-label="Categoría" valor={valor} onCambiar={setValor} opciones={elegir(op.categorias.filter((c) => c.activo).map((c) => ({ valor: String(c.id), etiqueta: c.nombre })))} />}

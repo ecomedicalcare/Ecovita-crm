@@ -15,7 +15,7 @@ import { achicarImagen, type FormItem, type PonerForm } from './estado';
 const Sec = ({ ico, t, children }: { ico: string; t: ReactNode; children: ReactNode }) => (
   <Tarjeta libre clase="flex min-w-0 flex-col gap-4 p-6 max-sm:p-4"><h2 className="m-0 flex items-center gap-2 text-base font-bold"><CajaIcono icono={ico} tono="info" /> {t}</h2>{children}</Tarjeta>);
 const Rapido = ({ vals, poner, act, fmt, etiqueta }: { vals: number[]; poner: (v: number) => void; act: number; fmt: (v: number) => string; etiqueta: string }) => (
-  <div className="flex flex-wrap gap-1" role="group" aria-label={etiqueta}>{vals.map((v) => <Chip key={v} seleccionado={act === v} aria-pressed={act === v} onClick={() => poner(v)}>{fmt(v)}</Chip>)}</div>);
+  <div className="flex flex-wrap gap-2" role="group" aria-label={etiqueta}>{vals.map((v) => <Chip key={v} seleccionado={act === v} aria-pressed={act === v} onClick={() => poner(v)}>{fmt(v)}</Chip>)}</div>);
 const G3 = 'grid grid-cols-it-campos-3 gap-4', G4 = 'grid grid-cols-it-campos-4 gap-4', ANCHO = 'sm:col-span-2', TODO = 'col-span-full';
 const opc = (vacio: string, xs: { valor: string; etiqueta: string }[]) => [{ valor: '', etiqueta: vacio }, ...xs];
 

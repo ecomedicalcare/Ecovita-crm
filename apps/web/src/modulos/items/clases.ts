@@ -22,16 +22,16 @@ export const ENLACE = 'cursor-pointer border-0 bg-transparent p-0 font-bold text
 export const NOTA = 'm-0 flex items-start gap-2 rounded-lg bg-muted px-4 py-2 text-sm text-muted-foreground [&>svg]:mt-0.5 [&>svg]:size-4 [&>svg]:flex-none [&>svg]:text-primary';
 
 /** Tarjeta clara con borde para una fila de lista (papelera, unidades). */
-export const RENGLON = 'flex min-w-0 items-center gap-2 rounded-lg border border-border px-4 py-2';
+export const RENGLON = 'flex min-w-0 items-center gap-2 rounded-lg border border-border p-2';
 
 /** Casilla nativa del tamaño táctil del kit. */
 export const CASILLA = 'size-5 flex-none cursor-pointer accent-primary';
 
 /** Tarjeta de datos en la ficha (precio, ITBIS, total): fondo suave, rótulo y cifra. */
-export const CIFRA = 'grid min-w-0 gap-0.5 rounded-lg bg-muted px-4 py-2 [&>b]:tabular-nums';
+export const CIFRA = 'grid min-w-0 gap-1 rounded-md bg-muted p-4 [&>b]:tabular-nums';
 
 /** Tarjeta que se elige (tipo de ítem, modo): borde, ícono y texto; elegida con su color (`--k`). */
-export const ELEGIBLE = 'flex min-w-0 cursor-pointer items-center gap-4 rounded-xl border-2 border-border bg-card p-4 text-left text-inherit transition-colors hover:border-k/60 focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:outline-none';
+export const ELEGIBLE = 'flex min-w-0 cursor-pointer items-center gap-4 rounded-md border-2 border-border bg-card p-4 text-left text-inherit transition-colors hover:border-k/60 focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:outline-none';
 
 /** La tarjeta elegida: borde y fondo suave con su color. */
 export const ELEGIDA = 'border-k bg-k/8';
@@ -43,7 +43,7 @@ export const FORM_LINEA = 'flex flex-wrap items-center gap-2 p-4 [&>*]:min-w-0';
 export const BARRA = 'flex flex-wrap items-center justify-between gap-2';
 
 /** Caja de un aviso o dato agrupado (nombres repetidos, numeración ITM): fondo suave. */
-export const CAJA = 'grid gap-2 rounded-xl bg-muted p-4 [&>b]:flex [&>b]:items-center [&>b]:gap-2 [&>b>svg]:size-4 [&_p]:m-0';
+export const CAJA = 'grid gap-2 rounded-md bg-muted p-4 [&>b]:flex [&>b]:items-center [&>b]:gap-2 [&>b>svg]:size-4 [&_p]:m-0';
 
 /** Acciones de una fila del árbol, a la derecha y que pasan de línea si no caben. */
-export const ACC = 'ml-auto inline-flex flex-wrap gap-1';
+export const ACC = 'ml-auto inline-flex flex-wrap gap-2';

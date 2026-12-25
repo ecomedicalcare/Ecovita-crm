@@ -50,7 +50,7 @@ export function ModalProveedores({ abierto, puede, onCerrar }: { abierto: boolea
           {!datos ? <Cargando n={2} /> : !lista.length ? (q.trim() ? <Vacio caso="sinResultados" titulo="Ningún proveedor coincide" detalle="Prueba con otro nombre o RNC." onLimpiar={() => setQ('')} />
             : <Vacio icono="truck" titulo="Todavía no hay proveedores" detalle="Se crean aquí o al escribirlos en un artículo." />)
             : <ul className="m-0 grid list-none gap-2 p-0">{lista.map((p) => (
-              <li key={p.id} className={cn('flex flex-wrap items-center gap-x-4 gap-y-2 rounded-lg border border-border bg-card px-4 py-2', !p.activo && 'opacity-60')}>
+              <li key={p.id} className={cn('flex flex-wrap items-center gap-x-4 gap-y-2 rounded-lg border border-border bg-card p-2', !p.activo && 'opacity-60')}>
                 <span className="flex min-w-0 flex-1 basis-56 flex-col"><b>{p.nombre}</b><small className={SUB}>{[p.rnc && `RNC ${p.rnc}`, p.telefono, p.correo].filter(Boolean).join(' · ') || 'Sin datos de contacto'}</small></span>
                 <small className={SUB}>{p.articulos} artículo(s) · {p.ordenes} orden(es)</small>
                 {puede && <Boton variante="ghost" tamano="sm" icono="pencil" onClick={() => setF(p)}>Editar</Boton>}

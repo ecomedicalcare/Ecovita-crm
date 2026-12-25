@@ -72,10 +72,10 @@ export function PulsoInv({ r, vista, ver, acc }: { r: ResumenInv | undefined; vi
         <Categorias cats={r.categorias} />
       </CeldaResumen>
       <CeldaResumen titulo={`Requiere atención${urgentes.length ? ` · ${nf(urgentes.length)}` : ''}`}>
-        {urgentes.length ? <ul className="m-0 grid max-h-96 list-none gap-1.5 overflow-y-auto p-0">{urgentes.map((a) => {
+        {urgentes.length ? <ul className="m-0 grid max-h-96 list-none gap-2 overflow-y-auto p-0">{urgentes.map((a) => {
           const [t, tono] = TONO[a.tipo] ?? TONO.critico!, v = vence(a.dias_vence), esVence = a.tipo === 'vencido' || a.tipo === 'vence';
-          return <li key={`${a.tipo}-${a.id}`} className="flex items-center gap-1.5"><button type="button" onClick={() => ver(a.id)} title="Ver kardex"
-            className="flex min-h-11 w-full min-w-0 cursor-pointer items-center gap-2 rounded-md border-0 bg-transparent p-1.5 text-left hover:bg-muted focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:outline-none">
+          return <li key={`${a.tipo}-${a.id}`} className="flex items-center gap-2"><button type="button" onClick={() => ver(a.id)} title="Ver kardex"
+            className="flex min-h-12 w-full min-w-0 cursor-pointer items-center gap-2 rounded-md border-0 bg-transparent p-2 text-left hover:bg-muted focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:outline-none">
             <span className="flex min-w-0 flex-1 flex-col"><b className="truncate text-sm">{a.nombre}</b>
               <small className="text-xs text-muted-foreground">{esVence && v ? v.t : `Hay ${cant(a.stock_actual)} de mín. ${cant(a.stock_minimo)} ${a.unidad}`}</small></span>
             <Insignia tono={tono} className="flex-none">{t}</Insignia></button>

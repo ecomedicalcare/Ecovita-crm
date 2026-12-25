@@ -104,21 +104,21 @@ function Tile({ it, op, acc, arr, marcada, alternar }: { it: ItemCat; op: Opcion
   const activo = it.estatus === 'activo', prod = it.tipo_item === 'producto', clasif = [it.categoria, it.subcategoria].filter(Boolean).join(' › ');
   return (
     <Tarjeta libre como="article" data-flip={it.id} data-arr={arr ? it.id : undefined} data-tile=""
-      clase={cn('relative flex cursor-pointer flex-col overflow-hidden transition-all duration-200 hover:-translate-y-0.5 hover:shadow-lg', marcada && 'outline-2 outline-primary -outline-offset-2', !activo && 'opacity-70', arr && ARRASTRABLE)}
+      clase={cn('relative flex cursor-pointer flex-col gap-4 overflow-hidden p-4 transition-all duration-200 hover:-translate-y-0.5 hover:shadow-lg', marcada && 'outline-2 outline-primary -outline-offset-2', !activo && 'opacity-70', arr && ARRASTRABLE)}
       onClick={(ev) => { if (!(ev.target as HTMLElement).closest('a, button, input, label')) acc.ver(it.id); }}>
-      <div className="flex min-w-0 items-start gap-2 p-4 pb-2">{arr && <Asa it={it} />}
+      <div className="flex min-w-0 items-start gap-2">{arr && <Asa it={it} />}
         <label className="grid h-12 w-5 flex-none place-items-center"><input type="checkbox" className={CASILLA} checked={marcada} onChange={alternar} aria-label={`Seleccionar ${it.codigo}`} /></label>
         <Ico it={it} grande />
         <div data-tile-t className="flex min-w-0 flex-1 flex-col gap-1"><b className="line-clamp-3 leading-tight wrap-anywhere">{it.nombre}</b>
           <span className={cn(SUB, 'flex flex-wrap items-center gap-x-2 gap-y-0.5')}><Codigo>{it.codigo}</Codigo>{[it.sku && `SKU ${it.sku}`, it.marca].filter(Boolean).map((x) => <span key={String(x)} className="whitespace-nowrap">{x}</span>)}</span></div></div>
-      <div className="flex min-w-0 flex-wrap gap-1 px-4 pb-2"><Insignia color={COLOR_TIPO[prod ? 'producto' : 'servicio']} icono={prod ? 'package' : 'stethoscope'}>{prod ? 'Producto' : 'Servicio'}</Insignia>
+      <div className="flex min-w-0 flex-wrap gap-1"><Insignia color={COLOR_TIPO[prod ? 'producto' : 'servicio']} icono={prod ? 'package' : 'stethoscope'}>{prod ? 'Producto' : 'Servicio'}</Insignia>
         <span className="max-w-full truncate" title={clasif}><Insignia>{clasif || 'Sin categoría'}</Insignia></span></div>
-      <div className="mx-4 grid grid-cols-2 gap-2 rounded-xl border border-dashed border-border bg-muted p-2 text-sm">
-        <div className="flex min-w-0 flex-col gap-0.5 items-start"><span className={ROTULO}>Precio</span>{it.precio > 0 ? <><b className="tabular-nums">{rd(totalItem(it.precio, it.itbis_pct))}</b><small className={SUB}>{it.itbis_pct > 0 ? `ITBIS ${num(it.itbis_pct)} % incl.` : 'Exento'}</small></> : <SinPrecio />}</div>
-        <div className="flex min-w-0 flex-col gap-0.5 border-l border-dashed border-border pl-2"><span className={ROTULO}>{prod ? 'Existencia' : 'Duración'}</span><NivelStock it={it} /></div></div>
-      <div className="mt-4 flex items-center justify-between gap-2 border-t border-dashed border-border px-4 py-2">
+      <div className="grid grid-cols-2 gap-2 rounded-md border border-dashed border-border bg-muted p-2 text-sm">
+        <div className="flex min-w-0 flex-col items-start"><span className={ROTULO}>Precio</span>{it.precio > 0 ? <><b className="tabular-nums">{rd(totalItem(it.precio, it.itbis_pct))}</b><small className={SUB}>{it.itbis_pct > 0 ? `ITBIS ${num(it.itbis_pct)} % incl.` : 'Exento'}</small></> : <SinPrecio />}</div>
+        <div className="flex min-w-0 flex-col border-l border-dashed border-border pl-2"><span className={ROTULO}>{prod ? 'Existencia' : 'Duración'}</span><NivelStock it={it} /></div></div>
+      <div className="mt-auto flex items-center justify-between gap-2 border-t border-dashed border-border pt-4">
         <Estatus it={it} op={op} acc={acc} />
-        <span className="flex items-center gap-1"><BotonIcono icono="eye" etiqueta={`Ver ficha de ${it.nombre}`} onClick={() => acc.ver(it.id)} />
+        <span className="flex items-center gap-2"><BotonIcono icono="eye" etiqueta={`Ver ficha de ${it.nombre}`} onClick={() => acc.ver(it.id)} />
           {op?.perm.editar && <BotonIcono icono="pencil" etiqueta={`Editar ${it.nombre}`} onClick={() => acc.editar(it.id)} />}
           <BotonIcono icono="ellipsis-vertical" etiqueta={`Más acciones de ${it.nombre}`} onClick={(ev) => menuDe(ev.currentTarget, it, op, acc)} /></span></div>
     </Tarjeta>

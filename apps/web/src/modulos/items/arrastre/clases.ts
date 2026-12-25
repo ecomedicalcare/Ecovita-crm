@@ -8,7 +8,7 @@ export const pon = (el: Element | null | undefined, clases: string) => el?.class
 export const quita = (el: Element | null | undefined, clases: string) => el?.classList.remove(...clases.split(' '));
 
 /** Asa ⠿ de cada fila o tarjeta: tenue con el mouse (se aviva al pasar por la fila) y siempre visible en táctil. */
-export const ASA = 'grid h-8 w-5 flex-none cursor-grab touch-none place-items-center rounded-md text-muted-foreground opacity-35 transition-opacity pointer-coarse:opacity-80 group-hover/arr:bg-primary/12 group-hover/arr:text-primary group-hover/arr:opacity-100 [&>svg]:size-4';
+export const ASA = 'grid h-8 w-5 flex-none cursor-grab touch-none place-items-center rounded-md text-muted-foreground opacity-35 transition-opacity pointer-coarse:size-12 pointer-coarse:opacity-80 group-hover/arr:bg-primary/12 group-hover/arr:text-primary group-hover/arr:opacity-100 [&>svg]:size-4';
 
 /** Fila o tarjeta que se puede arrastrar: invita con el borde del acento al pasar el mouse. */
 export const ARRASTRABLE = 'group/arr cursor-grab hover:bg-primary/6 hover:shadow-arr';
