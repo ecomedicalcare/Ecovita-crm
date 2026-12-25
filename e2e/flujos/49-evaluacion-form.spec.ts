@@ -13,19 +13,30 @@ const elegirEmpresa = async (p: Page, nombre: string) => {
   await p.getByRole('option', { name: nombre, exact: true }).click();
 };
 
-test('evaluación, formulario: la autorización sigue a la empresa elegida', async ({ page }) => {
+test.beforeEach(async ({ page }) => {
+  // Base recién creada: la aceptación de los términos puede aparecer encima en cualquier momento
+  const terminos = page.getByRole('button', { name: 'Acepto los términos' });
+  await page.addLocatorHandler(terminos, () => terminos.click());
+});
+
+test('evaluación, formulario: la autorización sigue a la empresa elegida', async ({ page, request }) => {
+  // Las empresas se crean aquí: la base de prueba no trae ninguna
+  const s = await sesion(request), con = `Con Correo Ficticia ${Date.now()}`, sin = `Sin Correo Ficticia ${Date.now()}`;
+  await s.enviar('empresas', { nombre: con, contacto_nombre: 'Rosa Prueba', contacto_email: 'rrhh@ficticia.test' });
+  await s.enviar('empresas', { nombre: sin });
   await page.setViewportSize({ width: 1440, height: 1000 });
   await entrar(page);
   await page.goto('/evaluacion_medica/nueva?paciente_id=1');
   await page.locator('#sec-motivo').getByRole('checkbox', { name: /^Laboral/ }).click();
-  await elegirEmpresa(page, 'Empresa Ficticia SRL');
-  await expect(page.locator('#ev_aut_destinatario')).toHaveValue(/^Empresa Ficticia SRL/);
-  await elegirEmpresa(page, 'Sin Autorizar Ficticia');
-  await expect(page.locator('#ev_aut_destinatario')).toHaveValue(/^Sin Autorizar Ficticia/);
+  await elegirEmpresa(page, con);
+  await expect(page.locator('#ev_aut_destinatario')).toHaveValue(new RegExp(`^${con}`));
+  await expect(page.locator('#ev_aut_correo')).toHaveValue('rrhh@ficticia.test');
+  await elegirEmpresa(page, sin);
+  await expect(page.locator('#ev_aut_destinatario')).toHaveValue(new RegExp(`^${sin}`));
   await expect(page.locator('#ev_aut_correo')).not.toHaveValue(/rrhh@ficticia/);
   // Lo escrito a mano no se toca al volver a cambiar
   await page.locator('#ev_aut_correo').fill('otro@ficticia.test');
-  await elegirEmpresa(page, 'Empresa Ficticia SRL');
+  await elegirEmpresa(page, con);
   await expect(page.locator('#ev_aut_correo')).toHaveValue('otro@ficticia.test');
 });
 
