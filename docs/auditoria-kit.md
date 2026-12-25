@@ -27,7 +27,7 @@ Es una revisión estática del código: señala dónde mirar; la revisión final
 | agenda | ✓ | ✓ | — | ✓ | ✓ | — | — | ✓ | — | ✓ | ✓ | ✓ | ✓ | 100% |
 | apps | — | ✓ | — | — | — | — | — | ✓ | — | ⚠ | ✓ | ✓ | — | 80% |
 | ayuda | ✓ | ✓ | — | — | ✓ | ✓ | — | ✓ | — | ⚠ | ✓ | ✓ | — | 88% |
-| basedatos | — | ✓ | — | — | ✓ | ⚠ | — | ✓ | — | ✓ | ✓ | ✓ | — | 86% |
+| basedatos | — | ✓ | — | — | ✓ | — | — | ✓ | — | ✓ | ✓ | ✓ | — | 100% |
 | certificacion | — | ✓ | — | — | ✓ | ✓ | — | ✓ | ✓ | ✓ | ✓ | ✓ | — | 100% |
 | certificados | ✓ | ✓ | ✓ | ✓ | ✓ | ⚠ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | 92% |
 | compras | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | — | 100% |
@@ -124,19 +124,19 @@ Es una revisión estática del código: señala dónde mirar; la revisión final
 - ✓ **Oscuro**: variables del kit
 - — **Gráficas 3D**
 
-### basedatos — 86%
+### basedatos — 100%
 
 - — **Pestañas**
-- ✓ **Botones**: 1 del kit · 0 <button> propios
+- ✓ **Botones**: 9 del kit · 0 <button> propios
 - — **Listas**
 - — **Paginación**
-- ✓ **Modales**: 3 usos
-- ⚠ **Apilado**: sin ck-apilado: basedatos/PaginaBaseDatos.tsx
+- ✓ **Modales**: 11 usos
+- — **Apilado**
 - — **Scroll**
-- ✓ **Colores**: 0 usos del acento · 0 colores fijos en TSX
+- ✓ **Colores**: 1 usos del acento · 0 colores fijos en TSX
 - — **Responsive**: usa solo el kit
-- ✓ **Estados**: 2
-- ✓ **Íconos**: 4 Icono · 0 <svg> propios
+- ✓ **Estados**: 1
+- ✓ **Íconos**: 2 Icono · 0 <svg> propios
 - ✓ **Oscuro**: variables del kit
 - — **Gráficas 3D**
 

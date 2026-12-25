@@ -28,3 +28,9 @@ export function iniciarColaEcf() {
   }, 60_000);
   t.unref?.();
 }
+
+/** res-1: el respaldo diario de la base (desde las 2 a. m.; si el servidor dormía, en cuanto despierte). */
+export async function iniciarRespaldosDiarios() {
+  const { iniciarRespaldos } = await import('./modulos/respaldos/programado');
+  iniciarRespaldos();
+}

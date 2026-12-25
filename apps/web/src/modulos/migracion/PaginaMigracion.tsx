@@ -35,7 +35,7 @@ export function PaginaMigracion() {
   if (error && !d) return <Vacio error icono="database" titulo={error} />;
   if (!d) return <div className="ck-page"><div className="eco-esqueleto" aria-busy="true"><i /><i /></div></div>;
   return (
-    <div className="ck-page mg-page">
+    <div className="ck-page">
       <header className="ck-header">
         <div>
           <h1 className="ck-title"><span className="ck-title__ico"><Icono n="users" /></span> Copia final de pacientes</h1>
