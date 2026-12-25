@@ -90,7 +90,7 @@ export function TabAntecedentes({ d, hoy }: { d: ExpedienteHc; hoy: string }) {
           <h4 className={TITULO_CAJA}><Icono n="users-round" /> Familiares</h4>
           <div className="grid grid-cols-1 gap-2 sm:grid-cols-2 lg:grid-cols-3">
             {Object.entries(CONDICIONES_FAMILIARES).map(([k, [l, ic]]) => (
-              <div key={k} className="flex min-w-0 flex-col gap-2">
+              <div key={k} className="flex min-w-0 flex-col items-start gap-2 [&>*:last-child:not(button)]:self-stretch">
                 {tog('f', k, l, ic)}
                 {!!v.f[k] && <Campo aria-label={`Quién tiene ${l.toLowerCase()}`} value={v.par[k] ?? ''} placeholder="¿Quién? (madre, padre…)" maxLength={80} readOnly={!ed} onChange={(e) => poner('par', k, e.target.value)} />}
               </div>

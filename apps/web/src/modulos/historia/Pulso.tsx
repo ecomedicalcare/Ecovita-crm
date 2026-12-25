@@ -1,7 +1,7 @@
 import { memo, useEffect, useRef, useCallback } from 'react';
 import type { ChartConfiguration } from 'chart.js';
 import type { CitaHoyHc, ResumenHc } from '@ecovita/shared';
-import { Boton, BotonEnlace, CajaGrafica, CeldaResumen, Codigo, Contador, Deslizable, Icono, Leyenda, REDUCIDO, Resumen, Vacio, chartTxt, corta, nf, parseDT, usePaleta } from '@/kit';
+import { Boton, BotonEnlace, CajaGrafica, CeldaResumen, Codigo, Contador, Deslizable, Icono, REDUCIDO, Resumen, Vacio, chartTxt, conAlfa, corta, nf, parseDT, usePaleta } from '@/kit';
 import { Insignia } from '@/components/ecognia/Insignias';
 import type { Tono } from '@/components/ecognia/tonos';
 import { cn } from '@/lib/utils';
@@ -17,16 +17,16 @@ const Grafica = memo(function Grafica({ serie, conMias }: { serie: ResumenHc['se
   // dash-7 (§1i): la misma configuración de antes, dibujada con 2D · 3D y burbuja
   const cfg = useCallback(() => {
     const ds: ChartConfiguration['data']['datasets'] = [
-      { type: 'bar', label: 'Consultas', data: serie.map((x) => x.t), backgroundColor: pal.tinte.replace(/[\d.]+\)$/, '.55)'), hoverBackgroundColor: pal.acc, borderRadius: 6, maxBarThickness: 16 },
+      { type: 'bar', label: conMias ? 'Todas' : 'Consultas', data: serie.map((x) => x.t), backgroundColor: pal.tinte.replace(/[\d.]+\)$/, '.55)'), hoverBackgroundColor: pal.acc, borderRadius: 6, maxBarThickness: 16 },
     ];
-    if (conMias) ds.push({ type: 'line', label: 'Tuyas', data: serie.map((x) => x.m), borderColor: INDIGO, backgroundColor: 'rgba(99,102,241,.12)', tension: 0.35, pointRadius: 0, pointHoverRadius: 4, borderWidth: 2, fill: true });
+    if (conMias) ds.push({ type: 'line', label: 'Tuyas', data: serie.map((x) => x.m), borderColor: INDIGO, backgroundColor: String(conAlfa(INDIGO, 0.12)), tension: 0.35, pointRadius: 0, pointHoverRadius: 4, borderWidth: 2, fill: true });
     const tc = chartTxt();
     return {
       type: 'bar', data: { labels: serie.map((x) => corta(x.d)), datasets: ds },
       options: {
         responsive: true, maintainAspectRatio: false, animation: REDUCIDO ? false : { duration: 700 },
         plugins: { legend: { display: false }, tooltip: { mode: 'index', intersect: false } },
-        scales: { x: { grid: { display: false }, ticks: { color: tc, maxTicksLimit: 8, font: { size: 10 } } }, y: { beginAtZero: true, ticks: { color: tc, precision: 0, font: { size: 10 } }, grid: { color: 'rgba(100,116,139,.12)' } } },
+        scales: { x: { grid: { display: false }, ticks: { color: tc, maxTicksLimit: 8, font: { size: 10 } } }, y: { beginAtZero: true, ticks: { color: tc, precision: 0, font: { size: 10 } } } },
       },
     };
   }, [serie, conMias, pal]);
@@ -63,7 +63,6 @@ export function Pulso({ d, medico }: { d: ResumenHc | undefined; medico: boolean
       </CeldaResumen>
       <CeldaResumen titulo="Consultas · últimos 30 días">
         <CajaGrafica vacia={!hay} textoVacio="Sin consultas en estos días"><Grafica serie={d.serie} conMias={medico} /></CajaGrafica>
-        <Leyenda items={[{ etiqueta: 'Todas', color: 'var(--ck-acc)' }, ...(medico ? [{ etiqueta: 'Tuyas', color: INDIGO }] : [])]} />
       </CeldaResumen>
       <CeldaResumen titulo="Diagnósticos frecuentes · 90 días">
         {d.dx.length ? (

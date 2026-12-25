@@ -39,7 +39,7 @@ export function TabResumen({ d, hoy, nueva, a }: Props) {
     options: {
       plugins: { legend: { labels: { color: tc, boxWidth: 10, font: { size: 10 } } } },
       scales: {
-        x: { ticks: { color: tc, font: { size: 10 } }, grid: { display: false } }, y: { ticks: { color: tc, font: { size: 10 } }, grid: { color: 'rgba(100,116,139,.12)' } },
+        x: { ticks: { color: tc, font: { size: 10 } }, grid: { display: false } }, y: { ticks: { color: tc, font: { size: 10 } } },
         y2: { position: 'right' as const, ticks: { color: tc, font: { size: 10 } }, grid: { display: false } },
       },
     },

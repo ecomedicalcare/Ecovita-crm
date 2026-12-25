@@ -49,7 +49,7 @@ export function TabConsultas({ d, foco, agenda, nueva, editar, comparar }: Props
         cta={d.puede.consultar && <Boton variante="primary" tamano="sm" icono="plus" onClick={nueva}>Nueva consulta</Boton>} />
       {!cons.length ? <Vacio icono="stethoscope" titulo="Sin consultas" detalle="Cuando registres una consulta, aparecerá aquí con todo su detalle." /> : (
         <>
-          <BarraLista etiqueta="Buscar en las consultas" clase="mb-4">
+          <BarraLista etiqueta="Buscar en las consultas">
             <Buscador valor={q} onCambiar={setQ} placeholder="Buscar en las consultas (motivo, diagnóstico, plan…)" etiqueta="Buscar en las consultas" />
             {medicos.length > 1 && (
               <Seleccion aria-label="Médico" className="sm:w-56" valor={med} onCambiar={setMed}
@@ -77,7 +77,7 @@ function Item({ d, c, destello, abierta, alternar, agenda, editar, comparar }: {
       <button type="button" aria-expanded={abierta} onClick={() => alternar(c.id)}
         className="flex min-h-14 w-full cursor-pointer items-center gap-3 border-0 bg-transparent p-4 text-left text-foreground hover:bg-suave focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring max-sm:flex-wrap">
         <span className={GOTA}><Icono n={t.ico} /></span>
-        <span className="flex min-w-0 flex-1 flex-col gap-0.5">
+        <span className="flex min-w-0 flex-1 flex-col gap-0.5 max-sm:basis-48">
           <b className="text-sm wrap-anywhere">{c.diagnostico_nombre || c.motivo_consulta || 'Consulta'}{c.diagnostico_cie10 && <> <Codigo>{c.diagnostico_cie10}</Codigo></>}</b>
           <small className="text-xs text-muted-foreground">{fechaLarga(c.fecha_consulta)} · {hora(c.fecha_consulta)} · {t.l} · {c.medico_nombre || 'Sin médico'}</small>
         </span>

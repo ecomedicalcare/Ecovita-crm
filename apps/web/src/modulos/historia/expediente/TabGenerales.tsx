@@ -29,7 +29,7 @@ export function TabGenerales({ d, op }: { d: ExpedienteHc; op: OpcionesHc | unde
     try { const r = await enviar('guardar_generales', { hc_id: hc.id, ...v }); toast('ok', r.msg ?? 'Datos generales guardados.'); setSucio(false); }
     catch (e) { toast('error', errorDe(e)); } finally { setOcupado(false); }
   };
-  const kv = (l: string, x: React.ReactNode, ancho = false) => <div className={cn('flex min-w-0 flex-col gap-0.5', ancho && 'sm:col-span-full')}><dt className={ROTULO}>{l}</dt><dd className="m-0 text-sm font-bold wrap-anywhere">{x || '—'}</dd></div>;
+  const kv = (l: string, x: React.ReactNode, ancho = false) => <div className={cn('flex min-w-0 flex-col gap-0.5', ancho && 'col-span-full')}><dt className={ROTULO}>{l}</dt><dd className="m-0 text-sm font-bold wrap-anywhere">{x || '—'}</dd></div>;
   return (
     <>
       <CabezaPane ico="id-card" titulo="Datos generales" sub="Datos clínicos y administrativos del expediente. Los datos personales se editan en Pacientes."
@@ -37,7 +37,7 @@ export function TabGenerales({ d, op }: { d: ExpedienteHc; op: OpcionesHc | unde
       <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
         <section className={CAJA}>
           <h4 className={TITULO_CAJA}><Icono n="user-round" /> Identificación <BotonEnlace variante="ghost" tamano="sm" icono="pencil" className="ml-auto tracking-normal normal-case" href={`/pacientes/${pac.id}/editar`}>Editar en Pacientes</BotonEnlace></h4>
-          <dl className="m-0 grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-3">
+          <dl className="m-0 grid grid-cols-2 gap-3 xl:grid-cols-3 xxs:grid-cols-1">
             {kv('Nombre', nombreDe(pac))}{kv('Código', pac.codigo)}{kv('Documento', pac.cedula || pac.pasaporte)}
             {kv('Nacimiento', pac.fecha_nacimiento ? `${fecha(pac.fecha_nacimiento)} · ${pac.edad}` : '')}{kv('Sexo', sexoTxt(pac.sexo))}{kv('Nacionalidad', pac.nacionalidad)}
             {kv('Teléfono', [pac.telefono, pac.telefono2].filter(Boolean).join(' · '))}{kv('Correo', pac.email)}{kv('Dirección', pac.direccion, true)}

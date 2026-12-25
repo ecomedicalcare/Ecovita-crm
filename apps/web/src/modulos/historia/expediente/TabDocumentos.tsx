@@ -60,7 +60,7 @@ export function TabDocumentos({ d, perm, verConsulta }: Props) {
     <>
       <CabezaPane ico="folder-open" titulo="Documentos del paciente" sub="Lo que se ha generado para este paciente en los demás módulos, y los atajos para crear uno nuevo." />
       {acciones.some(([ok]) => ok) && (
-        <nav className="mb-6 flex flex-wrap gap-2 print:hidden" aria-label="Crear un documento">
+        <nav className="flex flex-wrap gap-2 print:hidden" aria-label="Crear un documento">
           {acciones.filter(([ok]) => ok).map(([, to, i, t]) => <BotonEnlace key={t} variante="soft" tamano="sm" icono={i} href={to}>{t}</BotonEnlace>)}
         </nav>)}
       <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">

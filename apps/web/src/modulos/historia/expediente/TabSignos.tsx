@@ -7,7 +7,8 @@ import { cn } from '@/lib/utils';
 import { VACIO_CAJA } from '../clases';
 import { CabezaPane, banderaSigno, paTxt, svFmt } from '../util';
 import { GraficaLinea } from './Grafica';
-import { NARANJA_CLARO, ROJO, ROJO_CLARO, VIOLETA } from '../colores';
+import { NARANJA_CLARO, ROJO, ROJO_CLARO, VERDE, VIOLETA } from '../colores';
+import { conAlfa } from '@/kit/temaChart';
 
 /**
  * Signos vitales: elige la métrica (presión, FC, peso e IMC, glucosa, temperatura, saturación), su evolución con la banda
@@ -47,7 +48,7 @@ export function TabSignos({ d }: { d: ExpedienteHc }) {
         const { ctx, chartArea: a, scales: { y } } = ch;
         if (!a || !y) return;
         const t = y.getPixelForValue(b[1]), bo = y.getPixelForValue(b[0]);
-        ctx.save(); ctx.fillStyle = 'rgba(5,150,105,.07)';
+        ctx.save(); ctx.fillStyle = String(conAlfa(VERDE, 0.07));
         ctx.fillRect(a.left, Math.max(a.top, t), a.right - a.left, Math.min(a.bottom, bo) - Math.max(a.top, t)); ctx.restore();
       },
     }] : [];
@@ -55,7 +56,7 @@ export function TabSignos({ d }: { d: ExpedienteHc }) {
       type: 'line', data: { labels: ls.map((x) => corta(x.fecha_consulta)), datasets: sets(acc) },
       options: {
         plugins: { legend: { labels: { color: tc, boxWidth: 10 } } },
-        scales: { x: { ticks: { color: tc }, grid: { display: false } }, y: { ticks: { color: tc }, grid: { color: 'rgba(100,116,139,.12)' } },
+        scales: { x: { ticks: { color: tc }, grid: { display: false } }, y: { ticks: { color: tc } },
           ...(m === 'peso' ? { y2: { position: 'right' as const, ticks: { color: tc }, grid: { display: false } } } : {}) },
       },
     });
@@ -66,13 +67,11 @@ export function TabSignos({ d }: { d: ExpedienteHc }) {
   return (
     <>
       <CabezaPane ico="heart-pulse" titulo="Signos vitales" sub={`${cs.length} toma${cs.length === 1 ? '' : 's'} · se registran en cada consulta`} />
-      <div className="mb-4 flex flex-wrap gap-2" role="group" aria-label="Métrica">
+      <div className="flex flex-wrap gap-2" role="group" aria-label="Métrica">
         {Object.entries(M).map(([k, [l, ic]]) => <Chip key={k} icono={ic} seleccionado={k === m} onClick={() => setM(k)}>{l}</Chip>)}
       </div>
-      <div className="relative mb-6 h-72 max-md:h-60">
-        {cs.length >= 2 ? <GraficaLinea key={m} cfg={cfg} plugins={plugins} etiqueta="Evolución de signos vitales" />
-          : <p className={cn(VACIO_CAJA, 'p-4')}><Icono n="chart-line" /> Con dos o más tomas verás la evolución.</p>}
-      </div>
+      {cs.length >= 2 ? <div className="relative h-72 max-md:h-60"><GraficaLinea key={m} cfg={cfg} plugins={plugins} etiqueta="Evolución de signos vitales" /></div>
+        : <p className={VACIO_CAJA}><Icono n="chart-line" /> Con dos o más tomas verás la evolución.</p>}
       <Lista etiqueta="Tomas de signos vitales">
         <Tabla etiqueta="Tomas de signos vitales" acciones={false} cols={TABLA}
           cabeceras={['Fecha', 'PA', ...COLS.map(([, l]) => ({ texto: l, num: true })), { texto: 'IMC', num: true }, { texto: 'Glucosa', num: true }, { texto: 'P. abd.', num: true }]}>
