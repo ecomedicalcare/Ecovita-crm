@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState } from 'react';
 import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom';
-import type { ExpedienteHc, OpcionesHc } from '@ecovita/shared';
+import { resumenAlergias, type ExpedienteHc, type OpcionesHc } from '@ecovita/shared';
 import { BotonEnlace, Icono, Pagina, PestanasGoo, Vacio, confirmar, fechaHora, toast, type PestanaGoo } from '@/kit';
 import '@/estilos/modulos-propios.css';
 import { useSalirSinGuardar } from '@/components/ecognia/Formulario';
@@ -36,9 +36,9 @@ function pestanas(d: ExpedienteHc): PestanaGoo[] {
     consultas: d.consultas.length, alergias: d.alergias.length, medicacion: d.tratamientos.filter((t) => t.activo).length, vacunas: d.vacunas.length,
     signos: d.consultas.filter((c) => c.signos).length, documentos: docs,
   };
-  const sev = d.alergias.some((a) => ['severa', 'anafilaxia'].includes(a.severidad));
+  const ra = resumenAlergias(d.alergias, d.hc.no_aplica);
   const aviso: Record<string, 'warn' | 'danger' | undefined> = {
-    alergias: sev ? 'danger' : !d.alergias.length && !d.hc.no_aplica.includes('alergias') ? 'warn' : undefined,
+    alergias: ra.graves ? 'danger' : ra.estado === 'sin_registrar' ? 'warn' : undefined,
     consultas: d.consultas.some((c) => c.estado === 'borrador' && c.es_mia) ? 'warn' : undefined, antecedentes: d.antecedentes ? undefined : 'warn',
   };
   return TABS.map(([v, l, ico]) => ({ valor: v, etiqueta: l, icono: ico, contador: n[v] || undefined, aviso: aviso[v] }));

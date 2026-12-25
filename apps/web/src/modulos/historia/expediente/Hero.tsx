@@ -1,4 +1,4 @@
-import type { ExpedienteHc } from '@ecovita/shared';
+import { resumenAlergias, type ExpedienteHc } from '@ecovita/shared';
 import { useNavigate } from 'react-router-dom';
 import { Boton, BotonIcono, Codigo, Icono, abrirMenu, fecha, hace, nf, toast } from '@/kit';
 import { cn } from '@/lib/utils';
@@ -109,18 +109,18 @@ function Ficha({ k, aviso, titulo, onClick, children }: { k: string; aviso?: boo
 }
 
 export function Alertas({ d, ir }: { d: ExpedienteHc; ir: (tab: string) => void }) {
-  const act = d.tratamientos.filter((t) => t.activo).length;
+  const act = d.tratamientos.filter((t) => t.activo).length, ra = resumenAlergias(d.alergias, d.hc.no_aplica);
   const rot = cn(ROTULO, 'min-w-24 max-md:w-full max-md:min-w-0');
   return (
     <div className="flex flex-col gap-2">
       <div className="flex flex-wrap items-center gap-2">
         <span className={rot}>Alergias</span>
-        {d.alergias.length ? d.alergias.map((a) => {
+        {ra.estado === 'registradas' ? ra.ordenadas.map((a) => {
           const s = sevI(a.severidad);
           return <Ficha key={a.id} k={s.c} titulo={a.reaccion ?? ''} onClick={() => ir('alergias')}><Icono n="shield-alert" /> {a.agente} <small>{s.l}</small></Ficha>;
-        }) : d.hc.no_aplica.includes('alergias')
+        }) : ra.estado === 'niega'
           ? <Ficha k={VERDE} onClick={() => ir('alergias')}><Icono n="shield-check" /> Niega alergias</Ficha>
-          : <Ficha k={AMBAR} aviso onClick={() => ir('alergias')}><Icono n="shield-question" /> Alergias no registradas</Ficha>}
+          : <Ficha k={AMBAR} aviso onClick={() => ir('alergias')}><Icono n="shield-question" /> {ra.texto}</Ficha>}
       </div>
       {(d.cronicas.length > 0 || act > 0) && (
         <div className="flex flex-wrap items-center gap-2">
