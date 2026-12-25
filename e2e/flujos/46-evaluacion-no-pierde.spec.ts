@@ -85,3 +85,25 @@ test('evaluación firmada: se adjunta un estudio sin reabrir, no se quita, y sin
   await page.getByText('Descargar certificado de aptitud').click();
   await expect(page.getByText(/no tiene conclusión de aptitud/)).toBeVisible();
 });
+
+test('enviar: el correo escrito no se cambia solo al volver a la pestaña y no sale un certificado sin aptitud', async ({ page, request }) => {
+  const s = await sesion(request);
+  const { id } = await s.enviar<{ id: number }>('evaluaciones/guardar', { ...base, estado: 'finalizado' });
+  await entrar(page);
+  await page.goto(`/evaluacion_medica/${id}`);
+  await page.getByRole('button', { name: 'Enviar', exact: true }).click();
+  const m = page.getByRole('dialog');
+  await m.getByLabel('Correo del paciente').fill('otro@ejemplo.test');
+  await m.getByLabel('Asunto').fill('Asunto propio');
+  await page.waitForTimeout(16_000); // pasa la frescura de useConsulta (15 s)
+  const otra = page.waitForResponse((r) => r.url().includes(`evaluaciones/form?id=${id}`));
+  await page.evaluate(() => { window.dispatchEvent(new Event('focus')); document.dispatchEvent(new Event('visibilitychange')); });
+  await otra;
+  await page.waitForTimeout(500);
+  await expect(m.getByLabel('Correo del paciente')).toHaveValue('otro@ejemplo.test');
+  await expect(m.getByLabel('Asunto')).toHaveValue('Asunto propio');
+  await m.getByText('Expediente completo').click();
+  await m.getByText('Certificado de aptitud').click();
+  await m.getByRole('button', { name: 'Enviar correo' }).click();
+  await expect(page.getByText(/no tiene conclusión de aptitud/)).toBeVisible();
+});

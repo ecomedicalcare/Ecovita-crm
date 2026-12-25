@@ -1,9 +1,8 @@
 import type { GrupoEmpresaEval, PreviaEmpresasEval } from '@ecovita/shared';
 import { api } from '@/lib/api';
 import { aBase64, guardar, htmlABytes } from '../../docmed/pdf/bytes';
-import { documentoAptitud } from '../pdf/aptitud';
-import { cargarDoc, nombrePdf, type TipoPdf } from '../pdf/archivo';
-import { CARTA, documentoEval } from '../pdf/hoja';
+import { cargarDoc, htmlDoc, nombrePdf, type TipoPdf } from '../pdf/archivo';
+import { CARTA } from '../pdf/hoja';
 import { paginar } from '../pdf/paginar';
 import type { DocEval } from '../pdf/tipos';
 
@@ -15,7 +14,7 @@ const B = '/api/evaluaciones/';
 const post = <T,>(accion: string, datos: unknown) => api<T>(`${B}${accion}`, { method: 'POST', body: JSON.stringify(datos) });
 const LIGERO = { escala: 1.5, jpeg: 0.8 };
 
-export const pdfLigero = (d: DocEval, tipo: TipoPdf) => htmlABytes(tipo === 'aptitud' ? documentoAptitud(d) : documentoEval(d), ...CARTA, undefined, paginar, LIGERO);
+export const pdfLigero = (d: DocEval, tipo: TipoPdf) => htmlABytes(htmlDoc(d, tipo), ...CARTA, undefined, paginar, LIGERO);
 const adj = (nombre: string, b: Uint8Array) => ({ nombre, b64: aBase64(b) });
 
 export async function enviarCorreo(id: number, destino: string, docs: TipoPdf[], asunto: string, cuerpo: string) {

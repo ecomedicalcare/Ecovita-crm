@@ -271,6 +271,11 @@ Al cerrar evaluacion-3: Historia clínica › Documentos y Pacientes abren las e
 - [x] **Con fin-13 encendido**, «Factura primero» sale al abrir la evaluación nueva, no después de llenarla.
 - [x] Estudios: se adjuntan también a una firmada; quitarlos de una firmada pide reabrirla (también en la API).
 - [x] «Si no eliges, firma el médico asignado a tu usuario» era falso (firmar exige elegirlo): texto corregido.
+- [x] **Enviar al paciente:** al volver a la pestaña, el correo o teléfono escrito se cambiaba solo por el registrado (podía
+      irse a otra persona). Ahora se llena una sola vez. Si no carga, sale «Reintentar».
+- [x] **Certificado sin aptitud** tampoco sale por correo ni a empresas (una sola función, `htmlDoc`).
+- [x] **WhatsApp en el celular:** la ventana se abre con el toque; antes el navegador podía bloquearla y decía «abierto».
+- [x] **Enviar a empresas:** la vista previa cuenta solo las que van, y la API exige también `puede_ver_empresas`.
 - Prueba: `e2e/flujos/46-evaluacion-no-pierde.spec.ts` y `packages/shared/test/evaluacion-lectura.test.ts`.
 - **Esperan a Carlos:** el lápiz «Editar» de una firmada abre solo lectura; la barra de guardar tapa mucho en el celular;
   la leyenda repetida de «Últimos 30 días»; y la clasificación «Sano» con la presión en 150/95.
