@@ -1,18 +1,21 @@
 import { useState } from 'react';
-import { Link, useParams, useSearchParams } from 'react-router-dom';
+import { useParams, useSearchParams } from 'react-router-dom';
 import { MOV_BANCO, MOV_CAJA, type TipoCuentaTes } from '@ecovita/shared';
-import { AccionesCabecera, Boton, Icono, Paginacion } from '@/kit';
+import { AccionesCabecera, Boton, BotonEnlace, CabeceraPagina, Cargando, Celda, CeldaAcciones, CeldaTitulo, Codigo, Fila, Lista, Pagina, Paginacion, Tabla, TarjetasCifra } from '@/kit';
+import { Vacio } from '@/components/ecognia/Vacio';
+import { SUB } from './clases';
 import { useAuth } from '@/auth/AuthContext';
 import { useConsulta } from '@/lib/consulta';
 import * as api from './api';
 import { ModalContabilizar, ModalMov, ModalTransferir } from './Modales';
-import './tesoreria.css';
+import '@/estilos/modulos-propios.css';
 
 /**
  * Movimientos de una cuenta de Tesorería (fin-7a): saldo, registrar movimiento, transferir y la lista con su saldo
  * corrido, el asiento de cada uno (o «Contabilizar» si es manual y no lo tiene) y quién lo registró.
  */
 const fd = (f: string) => new Date(`${f}T12:00`).toLocaleDateString('es-DO', { day: '2-digit', month: 'short', year: 'numeric' });
+const COLS = '9rem minmax(14rem, 2fr) 9rem 9rem 8rem 8rem';
 const NOMBRE = Object.fromEntries([...MOV_CAJA, ...MOV_BANCO].map(([k, l]) => [k, l]));
 
 export default function PaginaCuenta() {
@@ -24,36 +27,32 @@ export default function PaginaCuenta() {
   const cerrar = (ok: boolean) => { setModal(''); setCont(0); if (ok) recargar(); };
   const c = d?.cuenta;
   return (
-    <div className="ck-page ck-apilado ts-page">
-      <header className="ck-header">
-        <div><h1 className="ck-title"><span className="ck-title__ico"><Icono n={tipo === 'banco' ? 'landmark' : 'coins'} /></span> {c?.nombre ?? 'Cuenta'}</h1>
-          <p className="ck-sub">{c ? `${tipo === 'banco' ? `${c.detalle} · ${c.tipo_cuenta} · ${c.numero}` : `Caja chica · fondo ${api.dinero(c.fondo)}`}${c.cuenta_contable ? ` · ${c.cuenta_contable}` : ' · sin cuenta contable'}` : ''}</p></div>
-        <AccionesCabecera celular={[{ ico: 'arrow-left', txt: 'Tesorería', href: '/tesoreria' },
-          editar && c?.estatus === 'activo' && { ico: 'arrow-left-right', txt: 'Transferir', fn: () => setModal('trf') }]}><Link className="ck-btn ck-btn--ghost" to="/tesoreria"><Icono n="arrow-left" /> Tesorería</Link>
+    <Pagina>
+      <CabeceraPagina icono={tipo === 'banco' ? 'landmark' : 'coins'} titulo={c?.nombre ?? 'Cuenta'}
+        sub={c ? `${tipo === 'banco' ? `${c.detalle} · ${c.tipo_cuenta} · ${c.numero}` : `Caja chica · fondo ${api.dinero(c.fondo)}`}${c.cuenta_contable ? ` · ${c.cuenta_contable}` : ' · sin cuenta contable'}` : ''}
+        acciones={<AccionesCabecera celular={[{ ico: 'arrow-left', txt: 'Tesorería', href: '/tesoreria' },
+          editar && c?.estatus === 'activo' && { ico: 'arrow-left-right', txt: 'Transferir', fn: () => setModal('trf') }]}><BotonEnlace href="/tesoreria" icono="arrow-left">Tesorería</BotonEnlace>
           {editar && c?.estatus === 'activo' && <><Boton variante="ghost" icono="arrow-left-right" onClick={() => setModal('trf')}>Transferir</Boton>
-            <Boton variante="primary" icono="plus" onClick={() => setModal('mov')}>Movimiento</Boton></>}</AccionesCabecera>
-      </header>
-      {c && <section className="ck-sec ts-pulso ts-pulso--2"><div className={`ck-card ts-kpi${c.saldo < 0 ? ' is-neg' : ''}`}><span><Icono n="wallet" /></span><small>Saldo actual</small><b>{api.dinero(c.saldo)}</b></div>
-        <div className="ck-card ts-kpi"><span><Icono n="list" /></span><small>Movimientos</small><b>{c.movimientos}</b></div></section>}
-      <section className="ck-card ck-lista" aria-busy={!d}>
-        {error && !d ? <div className="ck-empty ck-empty--err"><div className="ck-empty__t">{String(error)}</div></div> : !d ? <div className="eco-esqueleto"><i /><i /></div>
-          : !d.items.length ? <div className="ck-empty"><div className="ck-empty__ico"><Icono n="arrow-left-right" /></div><div className="ck-empty__t">Sin movimientos</div><div className="ck-empty__s">Registra el primero con «Movimiento».</div></div>
-            : <div className="ck-filas-cont"><div className="ck-filas is-sinchk ts-filas" role="table" aria-label="Movimientos">
-              <div className="ck-fila is-cab" role="row"><span>Fecha</span><span>Movimiento</span><span>Monto</span><span>Saldo</span><span>Asiento</span><span className="ck-fila__acts">Acciones</span></div>
-              {d.items.map((m) => <div key={m.id} className="ck-fila" role="row">
-                <div className="ck-fila__t"><b>{fd(m.fecha)}</b><small>{m.por}</small></div>
-                <div className="ck-fila__t"><span className="ck-fila__lbl">Movimiento</span><b>{NOMBRE[m.tipo] ?? m.tipo}</b><small>{[m.descripcion, m.referencia, m.concepto].filter(Boolean).join(' · ') || '—'}</small></div>
-                <div className="ck-fila__t"><span className="ck-fila__lbl">Monto</span><b className={`vt-num ${m.signo < 0 ? 'ts-sale' : 'ts-entra'}`}>{m.signo < 0 ? '−' : '+'}{api.dinero(m.monto)}</b></div>
-                <div className="ck-fila__t"><span className="ck-fila__lbl">Saldo</span><b className="vt-num">{api.dinero(m.saldo)}</b></div>
-                <div className="ck-fila__t"><span className="ck-fila__lbl">Asiento</span>{m.asiento ? <span className="ck-code">{m.asiento}</span> : <small>{m.auto ? 'Del sistema' : 'Sin asiento'}</small>}</div>
-                <div className="ck-fila__acts">{editar && !m.asiento_id && !m.auto && <Boton variante="ghost" tamano="sm" icono="book-open" onClick={() => setCont(m.id)}>Contabilizar</Boton>}</div>
-              </div>)}
-            </div></div>}
-        {d && d.total > 30 && <Paginacion pagina={d.page} paginas={d.pages} total={d.total} desde={(d.page - 1) * 30 + 1} hasta={(d.page - 1) * 30 + d.items.length} onIr={(p) => setSp(p > 1 ? { p: String(p) } : {})} />}
-      </section>
+            <Boton variante="primary" icono="plus" onClick={() => setModal('mov')}>Movimiento</Boton></>}</AccionesCabecera>} />
+      {c && <TarjetasCifra etiqueta="La cuenta" cifras={[{ icono: 'wallet', etiqueta: 'Saldo actual', valor: api.dinero(c.saldo), alerta: c.saldo < 0 }, { icono: 'list', etiqueta: 'Movimientos', valor: c.movimientos }]} />}
+      <Lista etiqueta="Movimientos">
+        {error && !d ? <Vacio caso="error" titulo="No se pudieron cargar los movimientos" detalle={String(error)} onReintentar={recargar} /> : !d ? <Cargando clase="p-4" />
+          : !d.items.length ? <Vacio icono="arrow-left-right" titulo="Sin movimientos" detalle="Registra el primero con «Movimiento»." />
+            : <Tabla etiqueta="Movimientos" cols={COLS} cabeceras={['Fecha', 'Movimiento', { texto: 'Monto', num: true }, { texto: 'Saldo', num: true }, 'Asiento']}
+              paginacion={d.total > 30 && <Paginacion pagina={d.page} paginas={d.pages} total={d.total} desde={(d.page - 1) * 30 + 1} hasta={(d.page - 1) * 30 + d.items.length} onIr={(p) => setSp(p > 1 ? { p: String(p) } : {})} />}>
+              {d.items.map((m) => <Fila key={m.id}>
+                <CeldaTitulo><b>{fd(m.fecha)}</b><small className={SUB}>{m.por}</small></CeldaTitulo>
+                <Celda etiqueta="Movimiento"><b>{NOMBRE[m.tipo] ?? m.tipo}</b><small className={SUB}>{[m.descripcion, m.referencia, m.concepto].filter(Boolean).join(' · ') || '—'}</small></Celda>
+                <Celda etiqueta="Monto" num><b className={m.signo < 0 ? 'text-destructive-texto' : 'text-ok-texto'}>{m.signo < 0 ? '−' : '+'}{api.dinero(m.monto)}</b></Celda>
+                <Celda etiqueta="Saldo" num><b>{api.dinero(m.saldo)}</b></Celda>
+                <Celda etiqueta="Asiento">{m.asiento ? <Codigo>{m.asiento}</Codigo> : <small className={SUB}>{m.auto ? 'Del sistema' : 'Sin asiento'}</small>}</Celda>
+                <CeldaAcciones>{editar && !m.asiento_id && !m.auto && <Boton variante="ghost" tamano="sm" icono="book-open" onClick={() => setCont(m.id)}>Contabilizar</Boton>}</CeldaAcciones>
+              </Fila>)}
+            </Tabla>}
+      </Lista>
       {modal === 'mov' && c && <ModalMov c={c} onCerrar={cerrar} />}
       {modal === 'trf' && c && <ModalTransferir cuentas={todas} desde={c} onCerrar={cerrar} />}
       {cont > 0 && <ModalContabilizar tipo={tipo} movId={cont} onCerrar={cerrar} />}
-    </div>
+    </Pagina>
   );
 }

@@ -1,0 +1,117 @@
+/*
+ * Contabilidad, Tesorería, Compras y Gasto Express (Parte B · M1, 25-dic-2026): lo que no tiene clase de Tailwind directa.
+ * Reemplaza las hojas viejas modulos/tesoreria/tesoreria.css, conciliacion.css, modulos/compras/compras.css,
+ * modulos/gastoexpress/gastoexpress.css y modulos/contabilidad/contabilidad.css, periodos.css y reportes.css.
+ * Lo genera modulos-propios.css (los cuatro módulos están fuera del CSS inicial).
+ */
+
+@theme {
+  /* Tarjetas de las cuentas de banco y cajas chicas: tantas como quepan, de 16 rem o más. */
+  --grid-template-columns-ts-cuentas: repeat(auto-fill, minmax(min(100%, 16rem), 1fr));
+}
+
+/* Enlace que cubre toda la tarjeta de una cuenta (abre sus movimientos); los botones quedan encima con z-2. */
+@utility ts-cubre {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  border-radius: inherit;
+}
+
+@theme {
+  /* Formulario de la tasa del día en escritorio: moneda, fecha, compra, venta, fuente y el botón. */
+  --grid-template-columns-ts-tasa: auto 10rem 9rem 9rem minmax(9rem, 1fr) auto;
+}
+
+@theme {
+  /* Conciliación: el extracto un poco más ancho que el libro, el mapa de columnas y la vista previa de las líneas. */
+  --grid-template-columns-ts-conc: minmax(0, 1.3fr) minmax(0, 1fr);
+  --grid-template-columns-ts-mapa: repeat(auto-fill, minmax(min(100%, 9rem), 1fr));
+  --grid-template-columns-ts-mini: 6.5rem minmax(0, 1fr) auto;
+}
+
+/* Gasto Express: la línea que barre el comprobante al leerlo, las ondas del micrófono al dictar y el paso que late.
+ * Se usan con la variante animable: (respetan el movimiento reducido). */
+@theme {
+  --animate-gx-barrer: gx-barrer 1.8s ease-in-out infinite alternate;
+  --animate-gx-onda: gx-onda 1.8s ease-out infinite;
+  --animate-gx-latir: gx-latir 1s ease-in-out infinite;
+  --grid-template-columns-gx-captura: minmax(0, 1.6fr) minmax(0, 1fr) minmax(0, 1fr);
+  --grid-template-columns-gx-regla: minmax(0, 1.2fr) minmax(0, 1fr) auto;
+  --grid-template-columns-gx-reglas: repeat(auto-fill, minmax(min(100%, 15rem), 1fr));
+
+  @keyframes gx-barrer {
+    from {
+      top: 0;
+    }
+    to {
+      top: calc(100% - 3px);
+    }
+  }
+  @keyframes gx-onda {
+    from {
+      transform: scale(1);
+      opacity: 0.6;
+    }
+    to {
+      transform: scale(1.7);
+      opacity: 0;
+    }
+  }
+  @keyframes gx-latir {
+    50% {
+      opacity: 0.35;
+    }
+  }
+}
+
+/* Brillo de la línea que barre y del botón principal (foto, micrófono): el acento con su halo. */
+@utility gx-halo {
+  box-shadow: 0 0 18px 4px color-mix(in srgb, var(--ck-acc) 55%, transparent);
+}
+@utility gx-boton-vivo {
+  color: #fff;
+  background: radial-gradient(circle at 35% 30%, color-mix(in srgb, var(--ck-acc) 55%, #fff), var(--ck-acc));
+  box-shadow: 0 16px 34px -14px var(--ck-acc);
+}
+/* La segunda onda del micrófono sale a mitad de la primera. */
+@utility gx-retraso {
+  animation-delay: 0.9s;
+}
+
+/* Contabilidad: columnas del libro diario abreviado, las líneas de un asiento, el editor de líneas, los estados
+ * financieros (sencillo y comparativo), la serie mensual y la lista de cierres propuestos. */
+@theme {
+  --grid-template-columns-ctb-ult: minmax(7rem, 0.8fr) minmax(0, 2fr) 9rem auto;
+  --grid-template-columns-ctb-lineas: minmax(12rem, 1.6fr) minmax(0, 1.2fr) 9rem 9rem;
+  --grid-template-columns-ctb-ed: minmax(12rem, 1.6fr) minmax(0, 1.1fr) 8.5rem 8.5rem 3rem;
+  --grid-template-columns-ctb-est: minmax(0, 1fr) 10rem;
+  --grid-template-columns-ctb-comp: minmax(0, 1fr) 10rem 10rem 5.5rem;
+  --grid-template-columns-ctb-serie: 6.5rem minmax(0, 1fr) 9rem;
+  --grid-template-columns-ctb-serie-chica: 5rem minmax(0, 1fr) auto;
+  --grid-template-columns-ctb-prop: auto minmax(0, 1fr) auto;
+  --grid-template-columns-ctb-tipos: repeat(auto-fill, minmax(min(100%, 9rem), 1fr));
+}
+
+/* Imprimir un reporte contable: solo sale la hoja del reporte, en blanco y negro, sin el marco del CRM. */
+@media print {
+  body:has(.ctb-hoja) * {
+    visibility: hidden;
+  }
+  .ctb-hoja,
+  .ctb-hoja * {
+    visibility: visible;
+    color: #0f172a;
+    print-color-adjust: exact;
+  }
+}
+@utility ctb-hoja {
+  @media print {
+    position: absolute;
+    inset: 0 auto auto 0;
+    width: 100%;
+    border: 0;
+    box-shadow: none;
+    background: #fff;
+  }
+}

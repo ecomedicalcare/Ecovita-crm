@@ -1,6 +1,8 @@
 import { useEffect, useState } from 'react';
 import type { Previa } from '@ecovita/shared';
-import { Boton, Icono, Modal, toast } from '@/kit';
+import { Apilado, Boton, Campo, CampoArea, Fecha, Icono, Modal, Seleccion, ZonaArchivo, toast } from '@/kit';
+import { cn } from '@/lib/utils';
+import { NOTA } from './clases';
 import * as api from './api';
 
 /**
@@ -19,8 +21,7 @@ export function ModalExtracto({ bancos, banco, onCerrar }: { bancos: { id: numbe
     const t = window.setTimeout(() => { api.previa(f.texto, mapa).then(setPv).catch((e: Error) => toast('error', e.message)); }, 250);
     return () => window.clearTimeout(t);
   }, [f.texto, mapa]);
-  const leer = (file: File | undefined) => {
-    if (!file) return;
+  const leer = (file: File) => {
     if (file.size > 2_000_000) { toast('warn', 'El archivo pasa de 2 MB.'); return; }
     if (/\.xlsx?$/i.test(file.name)) { toast('warn', 'Guarda el extracto como CSV (Archivo › Guardar como › CSV) e impórtalo de nuevo.'); return; }
     const r = new FileReader(); r.onload = () => setF((x) => ({ ...x, texto: String(r.result ?? ''), archivo: file.name })); r.readAsText(file);
@@ -34,26 +35,26 @@ export function ModalExtracto({ bancos, banco, onCerrar }: { bancos: { id: numbe
   return (
     <Modal abierto onCerrar={() => onCerrar(null)} titulo="Importar extracto bancario" subtitulo="CSV de tu banca en línea o el texto copiado" icono="upload" tamano="lg"
       pie={<><Boton variante="ghost" onClick={() => onCerrar(null)}>Cancelar</Boton><Boton variante="primary" icono="check" ocupado={oc} disabled={oc || !listo} onClick={() => void ir()}>Importar y emparejar</Boton></>}>
-      <div className="ck-apilado">
-        <div className="ck-grid ck-grid--3">
-          <label className="ck-field"><span className="ck-lbl">Cuenta de banco</span><select className="ck-select" value={f.banco_id} onChange={(e) => setF({ ...f, banco_id: Number(e.target.value) })}>
-            {bancos.map((b) => <option key={b.id} value={b.id}>{b.nombre}</option>)}</select></label>
-          <label className="ck-field"><span className="ck-lbl">Fecha de corte del extracto</span><input className="ck-input" type="date" max={hoy()} value={f.hasta} onChange={(e) => setF({ ...f, hasta: e.target.value })} /></label>
-          <label className="ck-field"><span className="ck-lbl">Saldo final según el banco</span><input className="ck-input vt-num" inputMode="decimal" placeholder="0.00" value={f.saldo} onChange={(e) => setF({ ...f, saldo: e.target.value.replace(/[^\d.,-]/g, '') })} /></label>
+      <Apilado>
+        <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
+          <Seleccion etiqueta="Cuenta de banco" valor={String(f.banco_id)} onCambiar={(v) => setF({ ...f, banco_id: Number(v) })} opciones={bancos.map((b) => ({ valor: String(b.id), etiqueta: b.nombre }))} />
+          <Fecha etiqueta="Fecha de corte del extracto" max={hoy()} valor={f.hasta} onCambiar={(v) => setF({ ...f, hasta: v })} />
+          <Campo etiqueta="Saldo final según el banco" obligatorio inputMode="decimal" claseEntrada="tabular-nums" placeholder="0.00" value={f.saldo} onChange={(e) => setF({ ...f, saldo: e.target.value.replace(/[^\d.,-]/g, '') })} />
         </div>
-        <label className="ck-field cc-archivo"><span className="ck-lbl">Archivo del extracto (CSV)</span>
-          <input className="ck-input" type="file" accept=".csv,.txt,text/csv,text/plain" onChange={(e) => leer(e.target.files?.[0])} />
-          <small className="ck-hint">{f.archivo ? `Leído: ${f.archivo}` : 'O pega abajo las líneas copiadas de la banca en línea (con su cabecera).'}</small></label>
-        <label className="ck-field"><span className="ck-lbl">Contenido</span><textarea className="ck-textarea cc-texto" rows={4} value={f.texto} placeholder={'Fecha;Descripción;Referencia;Débito;Crédito\n01/11/2026;Depósito;12345;;5,000.00'}
-          onChange={(e) => setF({ ...f, texto: e.target.value, archivo: '' })} /></label>
-        {pv && <section className="cc-previa" aria-live="polite">
-          {pv.columnas.length > 0 && <div className="cc-mapa">{CAMPOS.map(([k, l]) => <label key={k} className="ck-field"><span className="ck-lbl">{l}</span>
-            <select className="ck-select" value={pv.mapa[k]} onChange={(e) => setMapa({ ...pv.mapa, ...mapa, [k]: Number(e.target.value) })}><option value={-1}>—</option>{pv.columnas.map((c, i) => <option key={i} value={i}>{c || `Columna ${i + 1}`}</option>)}</select></label>)}</div>}
-          {pv.errores.map((x) => <p key={x} className="cc-err"><Icono n="triangle-alert" /> {x}</p>)}
-          {pv.total > 0 && <><p className="ck-hint"><Icono n="check" /> {pv.total} líneas leídas. Las primeras:</p>
-            <ul className="cc-mini">{pv.filas.map((x, i) => <li key={i}><span>{x.fecha}</span><span>{x.descripcion || '—'}</span><b className={x.monto < 0 ? 'ts-sale' : 'ts-entra'}>{api.dinero(x.monto)}</b></li>)}</ul></>}
+        <ZonaArchivo texto="Elegir el archivo del extracto (CSV)" icono="file-up" accept=".csv,.txt,text/csv,text/plain" onArchivo={leer}
+          elegido={f.archivo ? `Leído: ${f.archivo}` : undefined} />
+        {!f.archivo && <p className={NOTA}>O pega abajo las líneas copiadas de la banca en línea (con su cabecera).</p>}
+        <CampoArea etiqueta="Contenido" rows={4} claseEntrada="font-mono text-xs" value={f.texto} placeholder={'Fecha;Descripción;Referencia;Débito;Crédito\n01/11/2026;Depósito;12345;;5,000.00'}
+          onChange={(e) => setF({ ...f, texto: e.target.value, archivo: '' })} />
+        {pv && <section className="grid gap-2 rounded-lg border border-dashed border-border p-4" aria-live="polite">
+          {pv.columnas.length > 0 && <div className="grid grid-cols-ts-mapa gap-2">{CAMPOS.map(([k, l]) => <Seleccion key={k} etiqueta={l} valor={String(pv.mapa[k])}
+            onCambiar={(v) => setMapa({ ...pv.mapa, ...mapa, [k]: Number(v) })} opciones={[{ valor: '-1', etiqueta: '—' }, ...pv.columnas.map((c, i) => ({ valor: String(i), etiqueta: c || `Columna ${i + 1}` }))]} />)}</div>}
+          {pv.errores.map((x) => <p key={x} className="m-0 flex items-center gap-2 text-sm text-aviso-texto"><Icono n="triangle-alert" /> {x}</p>)}
+          {pv.total > 0 && <><p className={NOTA}><Icono n="check" /> {pv.total} líneas leídas. Las primeras:</p>
+            <ul className="m-0 grid list-none gap-1 p-0 text-xs">{pv.filas.map((x, i) => <li key={i} className="grid grid-cols-ts-mini gap-2"><span>{x.fecha}</span><span className="truncate text-muted-foreground">{x.descripcion || '—'}</span>
+              <b className={cn('tabular-nums', x.monto < 0 ? 'text-destructive-texto' : 'text-ok-texto')}>{api.dinero(x.monto)}</b></li>)}</ul></>}
         </section>}
-      </div>
+      </Apilado>
     </Modal>
   );
 }

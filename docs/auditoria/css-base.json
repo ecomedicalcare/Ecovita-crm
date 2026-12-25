@@ -1,16 +1,16 @@
 {
   "fecha": "2026-12-25",
   "totales": {
-    "hojas": 125,
-    "lineas": 9984,
-    "hex": 1313,
-    "important": 203,
-    "medias": 416,
+    "hojas": 118,
+    "lineas": 9611,
+    "hex": 1240,
+    "important": 183,
+    "medias": 387,
     "lineasPhp": 2443,
-    "hojasEnModulos": 58,
-    "variablesUnicas": 769,
-    "clasesPisadas": 147,
-    "estiloEnLinea": 394,
+    "hojasEnModulos": 51,
+    "variablesUnicas": 789,
+    "clasesPisadas": 146,
+    "estiloEnLinea": 383,
     "hexEnTsxModulos": 263,
     "claseArbitraria": 0
   },
@@ -58,25 +58,25 @@
       "medias": 6
     },
     "modulo": {
-      "hojas": 58,
-      "lineas": 5350,
-      "hex": 869,
-      "important": 113,
-      "medias": 237
+      "hojas": 51,
+      "lineas": 4973,
+      "hex": 796,
+      "important": 93,
+      "medias": 206
     },
     "otra": {
       "hojas": 2,
-      "lineas": 66,
+      "lineas": 70,
       "hex": 1,
       "important": 0,
       "medias": 1
     },
     "nuevo": {
-      "hojas": 49,
-      "lineas": 6651,
-      "hex": 347,
+      "hojas": 50,
+      "lineas": 6770,
+      "hex": 351,
       "important": 12,
-      "medias": 85
+      "medias": 87
     }
   },
   "hojasModulos": [
@@ -84,7 +84,6 @@
     "modulos/certificados/apostilla.css",
     "modulos/certificados/certificados.css",
     "modulos/certificados/plantillas/plantillas.css",
-    "modulos/compras/compras.css",
     "modulos/configuracion/bitacora/bitacora.css",
     "modulos/configuracion/configuracion.css",
     "modulos/configuracion/empresa/empresa.css",
@@ -102,14 +101,10 @@
     "modulos/configuracion/secciones/secciones.css",
     "modulos/configuracion/secciones/seguridad.css",
     "modulos/configuracion/turnos/turnos.css",
-    "modulos/contabilidad/contabilidad.css",
-    "modulos/contabilidad/periodos.css",
-    "modulos/contabilidad/reportes.css",
     "modulos/contactos/contactos.css",
     "modulos/docmed/docmed.css",
     "modulos/docmed/envio/envio.css",
     "modulos/docmed/visor/visor.css",
-    "modulos/gastoexpress/gastoexpress.css",
     "modulos/inventario/compras/compras.css",
     "modulos/inventario/inventario-2.css",
     "modulos/inventario/inventario.css",
@@ -134,8 +129,6 @@
     "modulos/plantillas/plantillas.css",
     "modulos/reporte-salud/reporte-salud.css",
     "modulos/seguros/seguros.css",
-    "modulos/tesoreria/conciliacion.css",
-    "modulos/tesoreria/tesoreria.css",
     "modulos/vademecum/vademecum-2.css",
     "modulos/vademecum/vademecum.css"
   ],
@@ -157,12 +150,6 @@
       "lineasCss": 373,
       "hex": 55,
       "important": 1
-    },
-    "contabilidad": {
-      "hojas": 5,
-      "lineasCss": 247,
-      "hex": 52,
-      "important": 17
     },
     "items": {
       "hojas": 4,
@@ -218,24 +205,6 @@
       "hex": 28,
       "important": 1
     },
-    "tesoreria": {
-      "hojas": 2,
-      "lineasCss": 92,
-      "hex": 18,
-      "important": 2
-    },
-    "compras": {
-      "hojas": 2,
-      "lineasCss": 91,
-      "hex": 11,
-      "important": 2
-    },
-    "gastoexpress": {
-      "hojas": 1,
-      "lineasCss": 91,
-      "hex": 12,
-      "important": 3
-    },
     "pos": {
       "hojas": 2,
       "lineasCss": 52,
@@ -272,6 +241,24 @@
       "hex": 0,
       "important": 0
     },
+    "compras": {
+      "hojas": 1,
+      "lineasCss": 17,
+      "hex": 0,
+      "important": 0
+    },
+    "contabilidad": {
+      "hojas": 1,
+      "lineasCss": 17,
+      "hex": 0,
+      "important": 0
+    },
+    "gastoexpress": {
+      "hojas": 1,
+      "lineasCss": 17,
+      "hex": 0,
+      "important": 0
+    },
     "historia": {
       "hojas": 1,
       "lineasCss": 17,
@@ -291,6 +278,12 @@
       "important": 0
     },
     "tareas": {
+      "hojas": 1,
+      "lineasCss": 17,
+      "hex": 0,
+      "important": 0
+    },
+    "tesoreria": {
       "hojas": 1,
       "lineasCss": 17,
       "hex": 0,

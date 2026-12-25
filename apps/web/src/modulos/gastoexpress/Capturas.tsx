@@ -1,5 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
-import { Boton, Icono, Modal } from '@/kit';
+import { Apilado, Boton, CampoArea, Icono, MiniMedidor, Modal } from '@/kit';
+import { cn } from '@/lib/utils';
+import { NOTA } from '../tesoreria/clases';
 import { escuchar } from './captura';
 
 /**
@@ -13,13 +15,15 @@ export function CapaEscaneo({ paso, miniatura, pdf, avance, onCancelar }: { paso
   const pasos = PASOS.filter(([k]) => (k !== 'ocr' || paso === 'ocr') && (miniatura || pdf || k === 'clasificar')), idx = pasos.findIndex(([k]) => k === paso);
   return (
     <Modal abierto onCerrar={onCancelar} titulo={miniatura || pdf ? 'Leyendo el comprobante' : 'Entendiendo el gasto'} icono="scan-line" pie={<Boton variante="ghost" icono="x" onClick={onCancelar}>Cancelar</Boton>}>
-      <div className="gx-scan" aria-live="polite">
-        <div className="gx-scan__marco">
-          {pdf ? <div className="gx-scan__pdf"><Icono n="file-text" /><span>PDF</span></div> : miniatura && <img src={miniatura} alt="" />}
-          <span className="gx-scan__linea" aria-hidden="true" />
+      <div className="grid justify-items-center gap-4" aria-live="polite">
+        <div className="relative aspect-3/4 w-full max-w-60 overflow-hidden rounded-lg border-2 border-primary/45 bg-primary/6">
+          {pdf ? <div className="absolute inset-0 grid place-content-center justify-items-center gap-1 font-extrabold text-primary dark:text-primary-claro [&>svg]:size-12"><Icono n="file-text" /><span>PDF</span></div>
+            : miniatura && <img src={miniatura} alt="" className="size-full object-cover" />}
+          <span className="absolute inset-x-0 top-0 h-0.75 bg-primary gx-halo animable:animate-gx-barrer" aria-hidden="true" />
         </div>
-        <ol className="gx-pasos">{pasos.map(([k, ic, t], i) => <li key={k} className={i < idx ? 'is-ok' : i === idx ? 'is-ahora' : ''}><Icono n={i < idx ? 'circle-check' : ic} /> {t}{k === 'ocr' && i === idx && avance > 0 && avance < 100 ? ` · preparando ${avance}%` : ''}</li>)}</ol>
-        <div className="gx-progreso" aria-hidden="true"><i style={{ width: `${Math.round(((idx + 1) / pasos.length) * 100)}%` }} /></div>
+        <ol className="m-0 grid w-full max-w-80 list-none gap-2 p-0">{pasos.map(([k, ic, t], i) => <li key={k} className={cn('flex items-center gap-2 text-sm', i === idx ? 'font-bold text-foreground' : 'text-muted-foreground')}>
+          <Icono n={i < idx ? 'circle-check' : ic} className={cn(i < idx && 'text-ok-texto', i === idx && 'text-primary animable:animate-gx-latir dark:text-primary-claro')} /> {t}{k === 'ocr' && i === idx && avance > 0 && avance < 100 ? ` · preparando ${avance}%` : ''}</li>)}</ol>
+        <MiniMedidor valor={idx + 1} total={pasos.length} className="flex w-full max-w-80 items-center gap-2 text-2xs text-muted-foreground" />
       </div>
     </Modal>
   );
@@ -37,11 +41,12 @@ export function ModalVoz({ onListo, onCerrar }: { onListo: (t: string) => void; 
   return (
     <Modal abierto onCerrar={onCerrar} titulo="Dictar el gasto" icono="mic"
       pie={<><Boton variante="ghost" icono="x" onClick={onCerrar}>Cancelar</Boton><Boton variante="primary" icono="check" disabled={estado === 'error' || (estado === 'fin' && texto.trim().length < 3)} onClick={listo}>Listo</Boton></>}>
-      <div className="gx-voz" aria-live="polite">
-        <button type="button" className={`gx-orbe${estado === 'escucha' ? ' is-vivo' : ''}`} aria-label="Terminar de dictar" onClick={listo}><span aria-hidden="true" /><span aria-hidden="true" /><Icono n="mic" /></button>
-        <p className="gx-voz__estado">{estado === 'escucha' ? 'Te escucho…' : estado === 'error' ? error : texto ? 'Entendido' : 'No se escuchó nada.'}</p>
-        <p className="gx-voz__texto">{texto || 'Di el monto, en qué fue y cómo pagaste.'}</p>
-        <p className="ck-hint">Ej.: «Pagué 2,300 de luz con la tarjeta del banco» · «Almuerzo del personal 850 en efectivo»</p>
+      <div className="grid justify-items-center gap-4 py-2 text-center" aria-live="polite">
+        <button type="button" className="relative grid size-24 cursor-pointer place-items-center rounded-full border-0 gx-boton-vivo focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring [&>svg]:relative [&>svg]:size-8" aria-label="Terminar de dictar" onClick={listo}>
+          {[false, true].map((tarde) => <span key={String(tarde)} aria-hidden="true" className={cn('absolute inset-0 rounded-full border-2 border-primary opacity-0', estado === 'escucha' && 'animable:animate-gx-onda', tarde && 'gx-retraso')} />)}<Icono n="mic" /></button>
+        <p className="m-0 font-extrabold">{estado === 'escucha' ? 'Te escucho…' : estado === 'error' ? error : texto ? 'Entendido' : 'No se escuchó nada.'}</p>
+        <p className="m-0 min-h-10 max-w-120 text-muted-foreground">{texto || 'Di el monto, en qué fue y cómo pagaste.'}</p>
+        <p className={NOTA}>Ej.: «Pagué 2,300 de luz con la tarjeta del banco» · «Almuerzo del personal 850 en efectivo»</p>
       </div>
     </Modal>
   );
@@ -52,11 +57,12 @@ export function ModalTexto({ onListo, onCerrar }: { onListo: (t: string) => void
   return (
     <Modal abierto onCerrar={onCerrar} titulo="Escribe el gasto" icono="keyboard" onSubmit={(e) => { e.preventDefault(); if (t.trim().length >= 3) onListo(t.trim()); }}
       pie={<><Boton variante="ghost" icono="x" onClick={onCerrar}>Cancelar</Boton><Boton variante="primary" icono="sparkles" disabled={t.trim().length < 3} onClick={() => onListo(t.trim())}>Entender</Boton></>}>
-      <label className="ck-field"><span className="ck-lbl">Una línea basta</span>
+      <Apilado>
         {/* eslint-disable-next-line jsx-a11y/no-autofocus */}
-        <textarea className="ck-textarea" rows={3} maxLength={600} autoFocus value={t} placeholder="Ej.: 1,250 de papelería en Office Depot, pagado con tarjeta" onChange={(e) => setT(e.target.value)}
-          onKeyDown={(e) => { if (e.key === 'Enter' && !e.shiftKey && t.trim().length >= 3) { e.preventDefault(); onListo(t.trim()); } }} /></label>
-      <p className="ck-hint">Consejo: el micrófono de tu teclado también sirve para dictar aquí.</p>
+        <CampoArea etiqueta="Una línea basta" rows={3} maxLength={600} contador="cerca" autoFocus value={t} placeholder="Ej.: 1,250 de papelería en Office Depot, pagado con tarjeta" onChange={(e) => setT(e.target.value)}
+          onKeyDown={(e) => { if (e.key === 'Enter' && !e.shiftKey && t.trim().length >= 3) { e.preventDefault(); onListo(t.trim()); } }} />
+        <p className={NOTA}>Consejo: el micrófono de tu teclado también sirve para dictar aquí.</p>
+      </Apilado>
     </Modal>
   );
 }

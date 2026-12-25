@@ -906,3 +906,35 @@ documento nuevo y emitido, equipos sin conexión, validar y aceptar cotización)
   `/mnt/project-files/ventas-cierre/`.
 - **Pendiente conocido:** la vista previa (iframe `srcdoc` con `sandbox`) deja en la consola «Failed to read localStorage»;
   no rompe nada y viene de antes.
+
+## Parte B · Contabilidad, Tesorería, Compras y Gasto Express M0 a M7 (25-dic-2026)
+
+Hilo «Pasar Contabilidad y Compras por las 8 fases», rama `claude/project-thread-uk9yv4`. Sin cambios en la lógica
+contable ni en los permisos.
+
+- **M0 · Línea base.** Capturas de antes en `/mnt/project-files/finanzas-m0/` (1440 y 390 px, claro y oscuro).
+  `tools/auditoria/sembrar-demo.mjs` siembra 2 bancos, gastos y compras con NCF inventados (ficticios).
+- **M1 · Estructura y piezas.** Borradas `tesoreria.css`, `conciliacion.css`, `compras.css`, `gastoexpress.css`,
+  `contabilidad.css`, `periodos.css` y `reportes.css` (CSS viejo 9 984 → 9 611). Lo propio va en
+  `estilos/tokens-finanzas.css` (rejillas `ts-*`, `gx-*`, `ctb-*`, animaciones de Gasto Express y la hoja imprimible
+  `ctb-hoja`), `tesoreria/clases.ts` (compartidas por los cuatro) y `contabilidad/clases.ts`. Piezas: `Pagina`,
+  `CabeceraPagina`, `PestanasGoo`, `Lista`/`Tabla`/`Fila`/`Celda`, `Tarjeta`, `TarjetasCifra`, `Insignia`, `CajaIcono`,
+  `Vacio`, `Aviso`, `Campo`, `CampoNumero`, `CampoArea`, `Seleccion`, `Fecha`, `Alternar`, `Chip`, `ZonaArchivo`,
+  `MiniMedidor`, `ListaBarras`, `Modal`. Los cuatro salen del CSS inicial (`@source not`) y cargan `modulos-propios.css`.
+- **M2 · Gráficas.** El mes a mes del Estado de resultados pasa a `BarrasSeries` con 2D · 3D y burbuja (ingresos,
+  costos y gastos, y la utilidad como línea).
+- **M3 · Formularios.** Campos del kit con etiqueta visible, obligatorios marcados y error en el campo (RNC, NCF, origen
+  del pago); las fechas a su ancho.
+- **M4 · Rendimiento.** Las pestañas de Contabilidad (menos Resumen), el detalle y el editor de asientos y los modales de
+  Períodos se cargan al abrirlos. Gasto Express sin saltos al cargar (0,32 → 0).
+- **M5 · Textos.** «CSV» pasa a «Exportar CSV»; sin menciones del sistema anterior en los comentarios tocados.
+- **M6 · Responsive y oscuro.** Sin desborde, errores de consola ni saltos en 1440 y 390 px, claro y oscuro.
+- **M7 · Cierre.** `guardian-espaciado`: relleno igual en los 4 lados, radios interiores menores, una sola acción
+  principal en el plan vacío y 8 px entre rótulo y dato. `probador-botones`: arreglado el cambio de reporte que tumbaba la
+  pantalla (BTN-001) y piden confirmación «Contabilizar» y «Desactivar cuenta»; doble clic manda un solo envío; CSV y TXT
+  del 606 bajan bien. De paso: GET `mayor` y `catalogo` de `/api/contabilidad` estaban dentro de un comentario (404 en el
+  Mayor, los Catálogos y los diarios del asiento manual), con prueba en `apps/api/test/contabilidad-get-acciones.test.ts`.
+  `npm run auditar-kit`: los cuatro al 100 %. Capturas de después en `/mnt/project-files/finanzas-cierre/`.
+- **Queda para el kit:** `Chip` y el nombre de `CeldaPrincipal` miden menos de 44 px en táctil, y `PestanasGoo` arranca
+  5 px a la derecha del título. Mejora: las tarjetas «Disponible hoy» y «Entradas del mes» de Tesorería llevan a la misma
+  pestaña.

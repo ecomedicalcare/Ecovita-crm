@@ -49,4 +49,4 @@ Ventas, Compras, Tesorería, Caja chica, Contabilidad ampliada, Fiscal (perfil t
 
 **Sin depender del CRM viejo** (Carlos, 29-nov) — des-0, des-1 y des-2 ✅ ([desvincular.md](desvincular.md)), sigue des-3: archivos propios en la carpeta `Ecognia`, imágenes sin `urlCrm()` y subir foto, firma y sello en Ecognia — `docs/plan-desvincular-crm.md` (des-0 … des-4). **Configuraciones › Inteligencia** (IA y APIs, sin Eco): `docs/plan-inteligencia.md` (int-1 … int-3).
 
-**Finanzas** (bloque nuevo, `docs/plan-finanzas.md`): fin-0 plan ✅ · fin-1 Perfil tributario e Impuestos ✅ · fin-2 Comprobantes NCF / e-NCF ✅ · fin-3 Contactos ✅ · siguiente fin-4 Ventas I (facturas, cobros y Caja) — [finanzas.md](finanzas.md). Ventas, POS y Caja: Parte B M0–M7 ✅ (25-dic, Tailwind y piezas del kit)
+**Finanzas** (bloque nuevo, `docs/plan-finanzas.md`): fin-0 plan ✅ · fin-1 Perfil tributario e Impuestos ✅ · fin-2 Comprobantes NCF / e-NCF ✅ · fin-3 Contactos ✅ · siguiente fin-4 Ventas I (facturas, cobros y Caja) — [finanzas.md](finanzas.md). Ventas, POS y Caja: Parte B M0–M7 ✅ (25-dic, Tailwind y piezas del kit) · Contabilidad, Tesorería, Compras y Gasto Express: Parte B M0–M7 ✅ (25-dic)
