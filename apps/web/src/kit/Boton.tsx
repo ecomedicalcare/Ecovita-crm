@@ -108,13 +108,22 @@ interface PropsBotonIcono extends ButtonHTMLAttributes<HTMLButtonElement> {
   /** Texto para lectores de pantalla y tooltip (obligatorio: el botón solo tiene ícono). */
   etiqueta: string;
   tono?: 'ok' | 'warn' | 'danger';
+  /** Si lleva a una pantalla de la app, es un enlace (se puede abrir en otra pestaña). */
+  href?: string;
 }
 
-export function BotonIcono({ icono, etiqueta, tono, className = '', type = 'button', ...resto }: PropsBotonIcono) {
+export function BotonIcono({ icono, etiqueta, tono, href, className = '', type = 'button', ...resto }: PropsBotonIcono) {
+  const clase = `ck-iconbtn ${tono ? `ck-iconbtn--${tono}` : ''} ${className}`;
+  if (href)
+    return (
+      <Link to={href} className={clase} aria-label={etiqueta} title={etiqueta}>
+        <Icono n={icono} />
+      </Link>
+    );
   return (
     <button
       type={type}
-      className={`ck-iconbtn ${tono ? `ck-iconbtn--${tono}` : ''} ${className}`}
+      className={clase}
       aria-label={etiqueta}
       title={etiqueta}
       {...resto}

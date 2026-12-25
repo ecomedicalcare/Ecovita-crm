@@ -1,10 +1,10 @@
 import { useEffect, useRef, useState } from 'react';
-import { Boton, Icono, Modal, toast } from '@/kit';
+import { Boton, Modal, toast } from '@/kit';
+import { Progress } from '@/components/ui/progress';
 import { zipLote, type AvanceLote, type OrigenLote } from './api';
 import { pedirEnvio, usePedidoEnvio } from './estado';
 import { ModalEmpresas } from './ModalEmpresas';
 import { ModalEnviar } from './ModalEnviar';
-import './envios.css';
 
 /** Los modales de envío de la evaluación (paciente, empresas y ZIP). Se monta en la lista y en la evaluación. */
 export function EnviosEval() {
@@ -15,7 +15,7 @@ export function EnviosEval() {
   return <ModalZip origen={p.origen} cerrar={cerrar} />;
 }
 
-/** ZIP de la selección o del filtro (generar_zip del CRM), con su avance y «Cancelar». */
+/** ZIP de la selección o del filtro , con su avance y «Cancelar». */
 function ModalZip({ origen, cerrar }: { origen: OrigenLote; cerrar: () => void }) {
   const [av, setAv] = useState<AvanceLote>({ hechos: 0, total: 0, actual: 'Buscando las evaluaciones firmadas…' });
   const [fin, setFin] = useState(false);
@@ -29,10 +29,11 @@ function ModalZip({ origen, cerrar }: { origen: OrigenLote; cerrar: () => void }
   const pct = av.total ? Math.round((av.hechos / av.total) * 100) : 0;
   return (
     <Modal abierto onCerrar={() => { corte.current = true; cerrar(); }} titulo="Preparando el ZIP" icono="package" tamano="sm" subtitulo="Cada evaluación firmada en su PDF"
-      pie={<div className="ck-modal__foot-r"><Boton variante="ghost" disabled={fin} onClick={() => { corte.current = true; cerrar(); }}>Cancelar</Boton></div>}>
-      <div className="ev-zip" role="status">
-        <div className="ev-zip__barra"><i style={{ width: `${pct}%` }} /></div>
-        <p><b>{av.total ? `${av.hechos} de ${av.total}` : '…'}</b> {av.actual && <span><Icono n="file-text" /> {av.actual}</span>}</p>
+      pie={<Boton variante="ghost" disabled={fin} onClick={() => { corte.current = true; cerrar(); }}>Cancelar</Boton>}>
+      <div className="grid gap-4">
+        <Progress value={pct} aria-label="Avance del ZIP" />
+        <p className="m-0 flex flex-wrap gap-x-2 gap-y-1 text-sm" role="status"><b className="font-semibold tabular-nums">{av.total ? `${av.hechos} de ${av.total}` : '…'}</b>
+          {av.actual && <span className="min-w-0 break-words text-muted-foreground">{av.actual}</span>}</p>
       </div>
     </Modal>
   );

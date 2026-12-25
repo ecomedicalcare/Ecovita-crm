@@ -123,7 +123,7 @@ export default function PaginaFormEval() {
           {fin && <a className="ck-btn ck-btn--ghost ck-btn--sm" href={crm.notas(id)}><Icono n="notebook-pen" /> Nota de evolución</a>}
           {id > 0 && f.ro && d.perm.crear && (d.estado === 'borrador' || d.estado === 'solicitada') && <Link className="ck-btn ck-btn--primary ck-btn--sm" to={`/evaluacion_medica/${id}/editar`}><Icono n="pencil" /> Editar evaluación</Link>}
           {id > 0 && fin && d.perm.crear && <Boton variante="ghost" tamano="sm" icono="lock-open" onClick={() => void reabrirla()}>Reabrir para corregir</Boton>}
-          {id > 0 && d.perm.eliminar && <Boton variante="danger-ghost" tamano="sm" icono="trash-2" onClick={() => void eliminarUno({ id, codigo: d.codigo }, false).then((ok) => ok && nav('/evaluacion_medica'))}>Eliminar</Boton>}
+          {id > 0 && d.perm.eliminar && <Boton variante="danger-ghost" tamano="sm" icono="trash-2" onClick={() => void eliminarUno({ id, codigo: d.codigo }).then((ok) => ok && nav('/evaluacion_medica'))}>Eliminar</Boton>}
         </div>
       </section>
       {f.ro && id > 0 && <div className="ev-banner"><Icono n="lock" /> {d.estado === 'anulado' ? 'Evaluación anulada: solo lectura.' : fin ? `Evaluación firmada${d.firmado ? ` el ${d.firmado.en} por ${d.firmado.por}` : ''}: no se edita. Para corregirla, «Reabrir para corregir» (con su motivo).` : d.perm.crear ? 'Solo lectura. Usa «Editar evaluación» para corregirla.' : 'Solo lectura: no tienes permiso para editar evaluaciones.'}</div>}
