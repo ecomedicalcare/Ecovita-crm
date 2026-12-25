@@ -3,6 +3,7 @@ import { tx, uno, type Cliente } from '@/lib/pg';
 import type { Peticion } from '../acceso/registro';
 import { exigirCobro, exigirEntregaPublica, puedeEntregar } from '../clinico/barrera';
 import { fin13Activo } from '../clinico/ordenes';
+import { ligarConsulta } from '../consultorio/ligar';
 import { err, exigir, log, puede, type Quien } from './comun';
 import { codigoCorto, siguienteNumero } from './numero';
 
@@ -28,8 +29,9 @@ export async function ordenCert(pac: number, pedida: number, c?: Cliente): Promi
 export async function emitir(q: Quien, i: I, p: Peticion) {
   exigir(puede(q, 'puede_crear_certificados'), 'No tienes permiso para emitir certificados.');
   const id = Number(i.cert_id) || 0;
-  const a = await uno<{ orden: number | null }>(`SELECT orden_id::int AS orden FROM documentos.certificados WHERE id = :id AND estado = 'borrador' AND deleted_at IS NULL`, { id });
+  const a = await uno<{ orden: number | null; consulta: number | null; paciente: number }>(`SELECT orden_id::int AS orden, consulta_id::int AS consulta, paciente_id::int AS paciente FROM documentos.certificados WHERE id = :id AND estado = 'borrador' AND deleted_at IS NULL`, { id });
   if (!a) throw err('El certificado no existe o ya se emitió.', 404, 'no_encontrado');
+  await ligarConsulta(q, a.consulta, a.paciente);
   await exigirCobro(q, a.orden, 'firmar', 'El certificado', p);
   const r = await tx(async (cx) => {
     await cx.query(`SELECT pg_advisory_xact_lock(hashtext('cert_numero'))`);

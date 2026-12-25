@@ -1,10 +1,11 @@
 import { useEffect, useState } from 'react';
-import type { CertDetalle, OpcionesCert } from '@ecovita/shared';
+import { esDeConsulta, textoPendiente, type CertDetalle, type OpcionesCert } from '@ecovita/shared';
 import { Boton, Icono, Modal, toast } from '@/kit';
 import { infoIdioma, listaIdiomas } from './pdf/otros';
 import { ElegirIdioma } from './modal/ElegirIdioma';
 import { claveDetalle, detalle, enviar } from './api';
 import { desarmar, letraSexo, cuerpoParaTipo } from './modal/texto';
+import { formDe, textoDe } from './deConsulta/texto';
 
 /**
  * Traducir un certificado ya emitido (_swalTraducirCert): solo idioma + cuerpo. «Cargar plantilla en …» con los datos del
@@ -27,7 +28,7 @@ export function ModalTraducir({ id, op, onCerrar }: { id: number | null; op: Opc
   const actual = d?.idioma ?? 'es';
   const nA = infoIdioma(actual).nombre_es, nD = infoIdioma(destino).nombre_es;
   const plantilla = () => { if (!d) return; const { tablaPac } = desarmar(d.texto_personalizado ?? '');
-    setTxt(`${tablaPac ? '' : '[NO_PAC_TABLE]\n'}${cuerpoParaTipo(d.tipo, letraSexo(d.paciente), destino, d.tipo === 'laboral' && !!(d.diagnostico || d.fecha_inicio), op.plantillas, d.paciente)}`); };
+    setTxt(`${tablaPac ? '' : '[NO_PAC_TABLE]\n'}${esDeConsulta(d.tipo) ? textoDe(d.tipo, formDe(d), op.plantillas, d.paciente, destino) : cuerpoParaTipo(d.tipo, letraSexo(d.paciente), destino, d.tipo === 'laboral' && !!(d.diagnostico || d.fecha_inicio), op.plantillas, d.paciente)}`); };
   const google = async () => {
     if (!txt.trim()) return;
     setTrad(true);
@@ -37,6 +38,8 @@ export function ModalTraducir({ id, op, onCerrar }: { id: number | null; op: Opc
   const guardar = async () => {
     if (!d) return;
     if (!txt.trim()) return toast('warn', 'El cuerpo no puede quedar vacío');
+    // con-4: una licencia firmada no queda con «[REPOSO_DIAS]» sin llenar
+    if (d.tipo && esDeConsulta(d.tipo) && textoPendiente(txt)) return toast('warn', 'Queda un dato entre corchetes sin completar.');
     setGuardando(true);
     try { await enviar('idioma', { cert_id: d.id, idioma_certificado: destino, texto_personalizado: txt.trim() }); toast('ok', 'Certificado traducido'); onCerrar(); }
     catch (e) { toast('error', (e as Error).message || 'Error al guardar'); } finally { setGuardando(false); }

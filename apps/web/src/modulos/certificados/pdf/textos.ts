@@ -38,6 +38,8 @@ export const diasRestantes = (venc: string | null) => {
 };
 const nl2br = (s: string) => s.replace(/\r\n|\r|\n/g, '<br />\n');
 
+const PIE_ES: Partial<Record<PdfCert['tipo'], string>> = { licencia: 'Esta licencia médica se expide a solicitud de la parte interesada', asistencia: 'Esta constancia se expide a solicitud de la parte interesada' };
+
 /** Texto completo del certificado (encabezado + cuerpo + pie + observaciones), ya en HTML. */
 export function textoCertificado(c: PdfCert): { html: string; tablaPac: boolean; docValor: string } {
   const i = c.idioma, p = c.paciente, m = c.medico;
@@ -56,7 +58,7 @@ export function textoCertificado(c: PdfCert): { html: string; tablaPac: boolean;
     const docLbl = p.cedula ? 'la cédula de identidad y electoral No.' : 'pasaporte No.';
     enc += `${tratamiento(p.sexo, edad)} <strong>${h(nombre)}</strong>${p.edad ? `, de ${p.edad} años de edad` : ''}${nac ? `, de Nacionalidad <strong>${h(nac)}</strong>` : ''}`
       + (docValor ? `, ${port} de ${docLbl} <strong>${h(docValor)}</strong>, ${fue} médicamente en esta consulta.` : `, ${fue} médicamente en esta consulta.`);
-    pie = `Este certificado médico se expide por la parte interesada, el día ${dos(e.d)} de ${MESES_ES[e.m]} del año ${e.a}. Santo Domingo, Distrito Nacional, Rep Dom.`;
+    pie = `${PIE_ES[c.tipo] ?? 'Este certificado médico se expide por la parte interesada'}, el día ${dos(e.d)} de ${MESES_ES[e.m]} del año ${e.a}. Santo Domingo, Distrito Nacional, Rep Dom.`;
   } else if (!esFijo(i)) { // idioma creado por el usuario: misma estructura que el inglés, con sus textos
     enc = `${encabezadoOtro(i, m, p, { valor: docValor, cedula: !!p.cedula }, h, true)} `;
     pie = pieOtro(i, e.a, e.m, e.d);
@@ -68,7 +70,7 @@ export function textoCertificado(c: PdfCert): { html: string; tablaPac: boolean;
     const nac = nacionalidadEn((p.nacionalidad ?? '').trim()), lbl = p.cedula ? 'National ID No.' : 'passport No.';
     enc += `${trat} <strong>${h(nombre)}</strong>${p.edad ? `, ${p.edad} years of age` : ''}${nac ? `, of ${h(nac)} nationality` : ''}`
       + (docValor ? `, holder of ${lbl} <strong>${h(docValor)}</strong>, was medically evaluated during this consultation.` : ', was medically evaluated during this consultation.');
-    pie = `This medical certificate is issued at the interested party's request, on ${MESES_EN[e.m]} ${e.d}, ${e.a}, in Santo Domingo, National District, Dominican Republic.`;
+    pie = `This ${c.tipo === 'licencia' ? 'medical leave certificate' : c.tipo === 'asistencia' ? 'certificate of attendance' : 'medical certificate'} is issued at the interested party's request, on ${MESES_EN[e.m]} ${e.d}, ${e.a}, in Santo Domingo, National District, Dominican Republic.`;
   }
   // Cuerpo guardado: sin marcadores viejos; [NO_PAC_TABLE] quita la tabla de datos del paciente
   let t = c.texto_personalizado ?? '';
@@ -80,7 +82,8 @@ export function textoCertificado(c: PdfCert): { html: string; tablaPac: boolean;
   if (t.includes('[NO_PAC_TABLE]')) { tablaPac = false; t = t.replace(/\[NO_PAC_TABLE\][\r\n]?/, ''); }
   t = t.replaceAll('[NOMBRE]', nombre).replaceAll('[ARTÍCULO]', articulo(p.sexo)).replaceAll('[TRATAMIENTO]', tratamiento(p.sexo, edad));
   const cuerpo = t.trim() || respaldo(c);
-  let html = `${enc}\n\n${h(cuerpo)}\n\n${h(pie)}`;
+  const para = c.dirigido_a?.trim() ? `<strong>${h(etq('dirigido_a', i))} ${h(c.dirigido_a.trim())}</strong>\n\n` : '';
+  let html = `${para}${enc}\n\n${h(cuerpo)}\n\n${h(pie)}`;
   if (c.observaciones) html += `\n\n${h(etq('observaciones', i))} ${h(c.observaciones)}`;
   return { html: nl2br(html), tablaPac, docValor };
 }

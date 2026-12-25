@@ -1,4 +1,4 @@
-import type { CertActividad, CertDetalle, PdfCert } from '@ecovita/shared';
+import { esDeConsulta, type CertActividad, type CertDetalle, type PdfCert } from '@ecovita/shared';
 import { sel, uno } from '@/lib/pg';
 import { cfgBool, cfgNum, cfgTexto } from '../acceso/config';
 import { DIAS_POR_VENCER, DIAS_REST, EDAD, EFECTIVO, err, idioma } from './comun';
@@ -42,8 +42,9 @@ const sv = (r: R) => ({ ta_s: num(r.sv_ta_sistolica), ta_d: num(r.sv_ta_diastoli
 const CAMPOS: Record<string, string> = { texto_personalizado: 'Texto del certificado', medico_ref_id: 'Médico emisor', idioma_certificado: 'Idioma', observaciones: 'Observaciones',
   diagnostico: 'Diagnóstico', tipo_certificado: 'Tipo', apto: 'Aptitud', dias_vigencia: 'Vigencia (días)', empresa_id: 'Empresa', medico_cofirmante_id: 'Co-firmante',
   reposo_dias: 'Días de reposo', fecha_inicio: 'Fecha de inicio', fecha_fin: 'Fecha de fin', destino_pais: 'País de destino', apostillar: 'Apostilla',
-  pdf_firma: 'Firma en el PDF', pdf_sello: 'Sello en el PDF' };
-export const TIPO: Record<string, string> = { escolar: 'Escolar', academico: 'Académico', laboral: 'Laboral', viaje: 'Viaje', aptitud_fisica: 'Aptitud Física', buena_salud: 'Buena Salud' };
+  dirigido_a: 'Dirigido a', hora_llegada: 'Hora de llegada', hora_salida: 'Hora de salida', pdf_firma: 'Firma en el PDF', pdf_sello: 'Sello en el PDF' };
+export const TIPO: Record<string, string> = { escolar: 'Escolar', academico: 'Académico', laboral: 'Laboral', viaje: 'Viaje', aptitud_fisica: 'Aptitud Física', buena_salud: 'Buena Salud',
+  licencia: 'Licencia médica', asistencia: 'Constancia de asistencia' };
 
 export async function detalle(id: number): Promise<CertDetalle> {
   const r = await fila(id);
@@ -75,7 +76,7 @@ export async function detalle(id: number): Promise<CertDetalle> {
   return {
     id, numero: String(r.numero_certificado ?? ''), tipo: r.tipo_certificado as CertDetalle['tipo'], estado: String(r.estado ?? 'activo'), efectivo: r.efectivo as CertDetalle['efectivo'],
     idioma: idioma(r.idioma_certificado), apto: r.apto !== false, justificacion_no_apto: s(r.justificacion_no_apto), fecha_emision: String(r.fe ?? ''), fecha_vencimiento: s(r.fv),
-    dias_vigencia: num(r.dias_vigencia), dias_restantes: dr, renovable: r.estado === 'activo' && dr !== null && dr <= DIAS_POR_VENCER,
+    dias_vigencia: num(r.dias_vigencia), dias_restantes: dr, renovable: !esDeConsulta(r.tipo_certificado) && r.estado === 'activo' && dr !== null && dr <= DIAS_POR_VENCER,
     diagnostico: s(r.diagnostico), reposo_dias: num(r.reposo_dias), fecha_inicio: s(r.fi), fecha_fin: s(r.ff), observaciones: s(r.observaciones), texto_personalizado: s(r.texto_personalizado),
     motivo_anulacion: s(r.motivo_anulacion), fecha_anulacion: s(r.fa), qr_token: String(r.qr_token ?? ''), codigo_corto: s(r.codigo_corto), pdf_hash: s(r.pdf_hash), pdf_generado_en: s(r.pg),
     sv: sv(r),
@@ -83,6 +84,7 @@ export async function detalle(id: number): Promise<CertDetalle> {
       edad: num(r.edad), email: s(r.pe), telefono: s(r.pt), fecha_nacimiento: s(r.pfn) },
     medico: r.mn ? medico(r) : null, cofirmante: r.cid ? { id: Number(r.cid), nombre: `${r.cn} ${r.ca}`.trim(), sexo: String(r.cs) } : null,
     empresa: r.eid ? { id: Number(r.eid), nombre: String(r.enc || r.en) } : null, evaluacion_id: evaluacion, evaluacion_vinculada: !!num(r.evaluacion_id), renovado_de_id: num(r.renovado_de_id),
+    consulta_id: num(r.consulta_id), dirigido_a: s(r.dirigido_a), hora_llegada: s(r.hora_llegada)?.slice(0, 5) ?? null, hora_salida: s(r.hora_salida)?.slice(0, 5) ?? null,
     destino: s(r.destino_pais) || null, apostilla: { pedir: !!r.apostillar, enviada_en: s(r.ape),
       archivo: r.apostilla_ruta ? { nombre: String(r.apostilla_nombre || `Apostilla_${r.numero_certificado}.${r.apostilla_ext}`), ext: String(r.apostilla_ext ?? ''), fecha: String(r.aps ?? '') } : null },
     pdf: { ...(await firmaSello(r)), propio: r.pdf_firma != null || r.pdf_sello != null, hay_firma: !!r.mfirma, hay_sello: !!r.msello },
@@ -100,13 +102,13 @@ export async function pdfDatos(r: R, q?: { uid: number; claims: import('@ecovita
   const n = (k: string, d: number) => cfgNum(k, d, 1, 400), fs = await firmaSello(r), idi = idioma(r.idioma_certificado);
   // fin-13d: el borrador y lo retenido por el cobro salen como vista previa (sin firma, sellos ni QR)
   const ret = (await retencionPdf(Number(r.id), String(r.estado ?? 'activo'), num(r.orden_id)))
-    ?? ((await sinPermisoEntrega(q)) ? 'Vista previa: para la versión final hace falta el permiso «Entregar informes y documentos».' : null), sin = !!ret;
+    ?? (!esDeConsulta(r.tipo_certificado) && (await sinPermisoEntrega(q)) ? 'Vista previa: para la versión final hace falta el permiso «Entregar informes y documentos».' : null), sin = !!ret;
   return {
     id: Number(r.id), numero: String(r.numero_certificado ?? ''), tipo: r.tipo_certificado as PdfCert['tipo'], estado: String(r.estado ?? 'activo'), idioma: idi, retenido: ret,
     trad: idi === 'es' || idi === 'en' ? null : await textosIdioma(idi),
     fecha_emision: String(r.fe ?? ''), fecha_vencimiento: s(r.fv), fecha_anulacion: s(r.fa), motivo_anulacion: s(r.motivo_anulacion), texto_personalizado: String(r.texto_personalizado ?? ''),
     observaciones: s(r.observaciones), diagnostico: s(r.diagnostico), reposo_dias: num(r.reposo_dias), fecha_inicio: s(r.fi), fecha_fin: s(r.ff), qr_token: sin ? '' : String(r.qr_token ?? ''),
-    codigo_corto: sin ? null : s(r.codigo_corto), sv: sv(r),
+    codigo_corto: sin ? null : s(r.codigo_corto), dirigido_a: s(r.dirigido_a), sv: sv(r),
     paciente: { nombre: String(r.pn ?? ''), apellido: String(r.pa ?? ''), cedula: s(r.pc), pasaporte: s(r.pp), sexo: s(r.ps), nacionalidad: s(r.pnac), edad: num(r.edad), fecha_nacimiento: s(r.pfn) },
     medico: { ...medico(r), firma: sin ? null : s(r.mfirma), sello: sin ? null : s(r.msello), sello_forma: String(r.mforma ?? 'circular') },
     cofirmante: r.cid ? { id: Number(r.cid), nombre: String(r.cn ?? ''), apellido: String(r.ca ?? ''), sexo: String(r.cs ?? 'M'), especialidad: String(r.cesp ?? ''), exequatur: String(r.cexe ?? ''),

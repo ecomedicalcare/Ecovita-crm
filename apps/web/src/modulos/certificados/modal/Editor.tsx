@@ -1,7 +1,7 @@
 import { useLayoutEffect, useRef } from 'react';
 import type { IdiomaCert, OpcionesCert, TipoCert } from '@ecovita/shared';
 import { Icono, Interruptor } from '@/kit';
-import { LISTA_TIPOS, TIPOS } from '../util';
+import { LISTA_EMITIR, TIPOS } from '../util';
 import { listaIdiomas } from '../pdf/otros';
 import { ElegirIdioma } from './ElegirIdioma';
 import type { FormCert } from './estado';
@@ -19,7 +19,7 @@ export function TipoIdioma({ f, edicion, cambiarTipo, cambiarIdioma }: Pick<Prop
     <div className="sw3-section">
       <div className="sw3-legend"><Icono n="clipboard-list" /> Tipo e idioma</div>
       <div className="sw3-tipos-grid" role="radiogroup" aria-label="Tipo de certificado">
-        {LISTA_TIPOS.map((k) => (
+        {LISTA_EMITIR.map((k) => (
           <button type="button" key={k} role="radio" aria-checked={f.tipo === k} disabled={edicion && f.tipo !== k} style={{ ['--k' as string]: TIPOS[k].color }}
             className={`cert-tipo-label${f.tipo === k ? ' is-on' : ''}${edicion ? ' is-fijo' : ''}`} onClick={() => !edicion && cambiarTipo(k)}>
             <span className="cert-tipo-emoji"><Icono n={TIPOS[k].ico} /></span>{TIPOS[k].corto}

@@ -1,3 +1,4 @@
+import type { MedicoCert, PacienteCert } from './certificados.js';
 import type { DetalleConsultaHistoria, ExpedienteHc, OpcionesHc } from './historia.js';
 
 /** Consultorio (docs/plan-consultorio.md): la bandeja del médico y su pantalla de consulta. Cada médico ve solo lo suyo. */
@@ -37,6 +38,14 @@ export interface ConsultaConsultorio {
   version: string;
   detalle: DetalleConsultaHistoria; expediente: ExpedienteHc; op: OpcionesHc;
   puede: { atender: boolean; editar: boolean };
+}
+/** con-4: un documento emitido desde la consulta. */
+export interface DocConsulta { clase: 'indicacion' | 'certificado'; tipo: string; id: number; numero: string; titulo: string; icono: string; fecha: string; estado: string; editar: boolean; imprimir: boolean }
+export interface DocumentosConsulta {
+  items: DocConsulta[];
+  /** Lo que ya trae puesto un documento nuevo. `llegada` sale de la Agenda. */
+  medico: MedicoCert | null; paciente: PacienteCert; fecha: string; llegada: string | null;
+  puede: { indicaciones: boolean; certificados: boolean };
 }
 export interface RespuestaAtender { ok: true; id: number; nueva: boolean; msg: string }
 export interface RespuestaFinalizar {

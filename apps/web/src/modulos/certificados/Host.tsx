@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { Suspense, lazy, useEffect, useRef, useState } from 'react';
 import { Boton, Icono, Modal, toast } from '@/kit';
 import { idsZip } from './api';
 import type { PedidoCert } from './eventos';
@@ -8,12 +8,15 @@ import { ModalDashboard } from './ModalDashboard';
 import { ModalTraducir } from './ModalTraducir';
 import { zipCerts, type AvanceZip } from './pdf/archivo';
 
+const ModalDeConsulta = lazy(() => import('./deConsulta/ModalDeConsulta').then((m) => ({ default: m.ModalDeConsulta })));
+
 /** Ventanas del módulo, montadas una vez (lista y detalle): emitir/editar/renovar, traducir, dashboard y descarga masiva ZIP. */
 type Zip = { paso: 'elegir' } | { paso: 'armando'; a: AvanceZip } | { paso: 'listo'; ok: number; errores: string[] } | { paso: 'error'; msg: string };
 const ESTADOS_ZIP = [['activo', 'Solo activos y vigentes', 'circle-check'], ['vencido', 'Solo vencidos', 'timer-off'], ['anulado', 'Solo anulados', 'ban'], ['todos', 'Todos (máx. 200)', 'layers']] as const;
 
 export function HostCert({ a }: { a: AccCert }) {
   const [pedido, setPedido] = useState<PedidoCert | null>(null);
+  const [deCons, setDeCons] = useState<number | null>(null);
   const [trad, setTrad] = useState<number | null>(null);
   const [dash, setDash] = useState(false);
   const [zip, setZip] = useState<Zip | null>(null);
@@ -41,7 +44,8 @@ export function HostCert({ a }: { a: AccCert }) {
   const pct = zip?.paso === 'armando' ? Math.round((zip.a.hechos / Math.max(1, zip.a.total)) * 100) : zip?.paso === 'listo' ? 100 : 0;
   return (
     <>
-      <ModalCert pedido={pedido} op={a.op} onCerrar={() => setPedido(null)} />
+      <ModalCert pedido={pedido} op={a.op} onCerrar={() => setPedido(null)} alDeConsulta={setDeCons} />
+      {deCons != null && <Suspense fallback={null}><ModalDeConsulta pedido={{ editar: deCons }} op={a.op} onCerrar={() => setDeCons(null)} /></Suspense>}
       <ModalTraducir id={trad} op={a.op} onCerrar={() => setTrad(null)} />
       <ModalDashboard abierto={dash} onCerrar={() => setDash(false)} />
       <Modal abierto={!!zip} onCerrar={cerrarZip} titulo="Descarga Masiva de Certificados" subtitulo="Un PDF por certificado, con el mismo diseño del impreso" icono="package" tamano="sm"

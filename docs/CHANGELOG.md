@@ -4,6 +4,9 @@
 > en GitHub). Empieza el 13-dic-2026; lo anterior está en `docs/traspaso.md` §6 y en el historial de git.
 
 ## 25-dic-2026
+- Nuevo: en el Consultorio se emiten la receta, la orden, el referimiento y el certificado sin salir de la consulta, más dos
+  documentos nuevos: licencia médica y constancia de asistencia (con-4). Migración 150.
+- Cambio: al recetar de nuevo un medicamento que el paciente ya toma, el anterior pasa a su historia.
 - Nuevo: Consultorio (con-1 a con-3). El médico ve sus pacientes del día, las consultas abiertas, los controles que siguen
   y las finalizadas; con «Atender» abre la consulta en una sola página, que se guarda sola, y al finalizar se completa la
   cita y sigue el próximo de la sala. Cada médico ve solo lo suyo. Migración 149 (dos permisos).
