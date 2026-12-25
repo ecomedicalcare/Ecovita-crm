@@ -63,13 +63,37 @@ export function peorTa(s: number | null, d: number | null) {
   const a = evaluarVital('ta_sistolica', s), b = evaluarVital('ta_diastolica', d);
   return PESO.map((e) => [a, b].find((x) => x?.estado === e)).find(Boolean) ?? null;
 }
-/** Valor dentro del rango permitido de la pantalla (nfRango del CRM); fuera de rango = null. */
+/** Valor posible, redondeado a la precisión de su signo; vacío o fuera de lo posible = null (antes de esto, `revisarVitales`). */
 export function vitalEnRango(k: ClaveVital, v: unknown): number | null {
   if (v == null || v === '' || !Number.isFinite(Number(v))) return null;
   const d = VITALES[k], n = Number(v);
   if (n < d.min || n > d.max) return null;
   return d.step < 1 ? Math.round(n * 10) / 10 : Math.round(n);
 }
+type Escritos = Partial<Record<ClaveVital, number | string | null>>;
+const hay = (v: unknown) => v != null && v !== '';
+/**
+ * Lo que no se puede guardar, con su campo (25-dic-2026): la pantalla y la API revisan igual. Antes, una temperatura de 380
+ * se interpretaba como «Fiebre alta» y al guardar desaparecía sin avisar. Con `completa` (al firmar) también se exige la
+ * presión entera: con una sola cifra no salía en el PDF.
+ */
+export function revisarVitales(v: Escritos, completa = false): { campo: ClaveVital; mensaje: string }[] {
+  const out: { campo: ClaveVital; mensaje: string }[] = [];
+  for (const k of CLAVES_VITALES) {
+    const d = VITALES[k], n = Number(v[k]);
+    if (hay(v[k]) && !(n >= d.min && n <= d.max)) out.push({ campo: k, mensaje: `${d.label}: ${v[k]} está fuera de lo posible (${d.min} a ${d.max}${d.unit.startsWith('/') ? '' : ` ${d.unit}`}).` });
+  }
+  const s = v.ta_sistolica, d = v.ta_diastolica;
+  if (completa && hay(s) !== hay(d)) out.push({ campo: hay(s) ? 'ta_diastolica' : 'ta_sistolica', mensaje: `Falta la presión ${hay(s) ? 'diastólica' : 'sistólica'}: complétala o borra la otra.` });
+  if (completa && hay(s) && hay(d) && Number(s) <= Number(d)) out.push({ campo: 'ta_sistolica', mensaje: `La presión sistólica (${s}) debe ser mayor que la diastólica (${d}).` });
+  return out;
+}
+/** Lo anormal para leerlo antes de firmar: «Temperatura 39.8 °C (Fiebre alta)». El peso no tiene rango. */
+export function vitalesAnormales(v: Escritos): string[] {
+  return CLAVES_VITALES.flatMap((k) => { const r = evaluarVital(k, v[k]); return r && r.estado !== 'ok' ? [`${VITALES[k].label} ${v[k]}${VITALES[k].unit.startsWith('/') ? '' : ' '}${VITALES[k].unit} (${r.texto.replace(/^[A-ZÁÉÍÓÚ](?![A-ZÁÉÍÓÚ])/, (x) => x.toLowerCase())})`] : []; });
+}
+/** ¿La edad escrita («9 años», «8 meses», «12 días») es de un menor? Los rangos son de adultos. */
+export const edadMenor = (edad: string) => /\b(mes|meses|día|días)\b/.test(edad) || (/\baños?\b/.test(edad) && parseInt(edad, 10) < 18);
 
 /** Filtros de la lista (en la URL). `adj` = solo con estudios. */
 export interface FiltrosNotas { q: string; estado: '' | EstadoNota; evol: '' | EvolNota; medico: number; desde: string; hasta: string; orden: OrdenNotas; adj: boolean; origen: '' | OrigenNota }

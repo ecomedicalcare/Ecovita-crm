@@ -16,6 +16,8 @@ export function periodosNotas(): [string, string, string, string][] {
 }
 const ORDENES: [FiltrosNotas['orden'], string][] = [['fecha_desc', 'Más recientes'], ['fecha_asc', 'Más antiguas'], ['paciente_asc', 'Paciente (A–Z)'], ['codigo_asc', 'Código']];
 
+const PLURAL: Record<EstadoNota, string> = { borrador: 'Borradores', finalizado: 'Firmadas', anulado: 'Anuladas' };
+
 interface Props { f: FiltrosNotas; op: OpcionesNotas; d: PaginaNotas | undefined; q: string; setQ: (x: string) => void; poner: PonerNotas; quitar: () => void }
 export function FiltrosNotasBar({ f, op, d, q, setQ, poner, quitar }: Props) {
   const [abierto, setAbierto] = useState(false);
@@ -46,7 +48,7 @@ export function FiltrosNotasBar({ f, op, d, q, setQ, poner, quitar }: Props) {
       <div className="nt-fil__fila" role="group" aria-label="Estado de la nota">
         <span className="nt-fil__lbl">Estado</span>
         {chip<EstadoNota>('estado', '', 'Todas', d?.conteo.todos)}
-        {(Object.keys(ESTADOS_NOTA) as EstadoNota[]).map((k) => chip('estado', k, k === 'finalizado' ? 'Firmadas' : `${ESTADOS_NOTA[k].t}s`, d?.conteo[k], ESTADOS_NOTA[k].color, ESTADOS_NOTA[k].ico))}
+        {(Object.keys(ESTADOS_NOTA) as EstadoNota[]).map((k) => chip('estado', k, PLURAL[k], d?.conteo[k], ESTADOS_NOTA[k].color, ESTADOS_NOTA[k].ico))}
       </div>
       <div className="nt-fil__fila" role="group" aria-label="Evolución clínica">
         <span className="nt-fil__lbl">Evolución</span>

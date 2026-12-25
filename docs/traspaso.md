@@ -1137,6 +1137,9 @@ Para retomar, decirle a la IA: «lee `docs/traspaso.md`, revisa `git log` de `ma
 abiertos, y continúa donde quedó». Con eso basta: la rama y el PR guardan el código; este archivo, el contexto.
 
 ### En curso
+- **Notas de evolución, Parte B M0-M7 (25-dic, esta cuenta):** rama `modulo/notas_evolucion`. Primero las fallas de datos
+  y guardado (lista en `docs/modulos/notas_evolucion.md`), con fusión automática; después el rediseño, que espera la
+  aprobación de Carlos. Historia clínica la lleva la otra cuenta (`modulo/historia-clinica`).
 - **Consultorio con-5 (25-dic, hilo aparte):** rama `claude/project-thread-40yeq9`. con-1 a con-4 publicadas (PR #556 y
   #562; la siguiente migración es la 151). con-5 = panel del médico con seis tarjetas de solo lo suyo. Espera que Carlos
   apruebe cómo se ve para fusionar. Sigue con-6 (tarjetas otorgadas y Paneles por rol). Evaluación médica va en otro hilo

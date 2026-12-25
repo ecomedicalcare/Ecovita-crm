@@ -1,4 +1,5 @@
-import { CLAVES_VITALES, VITALES, evaluarVital, peorTa, type ClaveVital, type VitalesValores } from '@ecovita/shared';
+import { CLAVES_VITALES, VITALES, edadMenor, evaluarVital, peorTa, revisarVitales, type ClaveVital, type VitalesValores } from '@ecovita/shared';
+import { Aviso } from '@/components/ecognia/Bloques';
 import { Icono } from '@/kit';
 
 /**
@@ -21,9 +22,9 @@ export function lineaVitales(v: TextoVitales): string {
   return p.length ? `${p.join(', ')}.` : '';
 }
 
-export function Vitales({ v, set, anterior, normales, aObjetivo, soloLectura }: { v: TextoVitales; set: (k: ClaveVital, x: string) => void; anterior: VitalesValores | null;
+export function Vitales({ v, set, anterior, normales, aObjetivo, soloLectura, edad }: { edad: string; v: TextoVitales; set: (k: ClaveVital, x: string) => void; anterior: VitalesValores | null;
   normales: () => void; aObjetivo: () => void; soloLectura?: boolean }) {
-  const llenos = CLAVES_VITALES.filter((k) => v[k]).length, fuera = CLAVES_VITALES.filter((k) => { const r = evaluarVital(k, v[k]); return r && r.estado !== 'ok'; }).length;
+  const malos = revisarVitales(v), llenos = CLAVES_VITALES.filter((k) => v[k]).length, fuera = CLAVES_VITALES.filter((k) => { if (malos.some((m) => m.campo === k)) return true; const r = evaluarVital(k, v[k]); return r && r.estado !== 'ok'; }).length;
   return (
     <article className="ck-card nt-sec" id="sec-vitales">
       <header className="nt-sec__head"><span className="nt-sec__num">2</span>
@@ -33,17 +34,19 @@ export function Vitales({ v, set, anterior, normales, aObjetivo, soloLectura }: 
           <button type="button" className="nt-tool" title="Escribe los signos vitales en la sección Objetivo" onClick={aObjetivo}><Icono n="arrow-down" /> Pasar a Objetivo</button>
         </div>}
       </header>
+      {edadMenor(edad) && <Aviso tono="aviso">Paciente de {edad}: los rangos y avisos son de adulto y no aplican a su edad.</Aviso>}
       <div className="nt-vitales">
         {CLAVES_VITALES.map((k) => {
-          const d = VITALES[k], r = evaluarVital(k, v[k]), prev = anterior?.[k];
+          // Lo imposible no se interpreta: 380 °C no es «Fiebre alta»
+          const d = VITALES[k], mal = malos.some((m) => m.campo === k), r = mal ? { estado: 'critico', texto: `De ${d.min} a ${d.max}` } : evaluarVital(k, v[k]), prev = anterior?.[k];
           const dif = v[k] && prev != null ? Math.round((Number(v[k]) - prev) * 10) / 10 : null;
           return (
             <div key={k} className={`nt-vital is-${r?.estado ?? 'vacio'}`}>
               <label htmlFor={`v_${k}`}>{d.label}{dif != null && <span className={`nt-trend${dif > 0 ? ' is-up' : dif < 0 ? ' is-down' : ''}`} title={`Nota anterior: ${prev}`}>
                 <Icono n={dif === 0 ? 'minus' : dif > 0 ? 'arrow-up' : 'arrow-down'} /> {dif === 0 ? 'igual' : Math.abs(dif)}</span>}</label>
               <div className="nt-vital__fila"><input id={`v_${k}`} type="number" inputMode="decimal" step={d.step} min={d.min} max={d.max} placeholder="—" value={v[k] ?? ''}
-                readOnly={soloLectura} onChange={(e) => set(k, e.target.value)} /><span>{d.unit}</span></div>
-              <div className="nt-vital__estado"><b>{r?.texto ?? ' '}</b><small>Ref. {d.ref}</small></div>
+                readOnly={soloLectura} aria-invalid={mal || undefined} aria-describedby={`v_${k}_e`} onChange={(e) => set(k, e.target.value)} /><span>{d.unit}</span></div>
+              <div className="nt-vital__estado" id={`v_${k}_e`}><b>{r?.texto ?? ' '}</b><small>Ref. {d.ref}</small></div>
             </div>);
         })}
       </div>

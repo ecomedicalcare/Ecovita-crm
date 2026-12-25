@@ -4,8 +4,9 @@ import type { FrasesNota } from './notas-textos.js';
 /** Tipos del episodio, el formulario SOAP y la lectura de una nota (notas-2). */
 export interface MedicoNota {
   id: number; titulo: string; nombre: string; especialidad: string; subespecialidad: string; exequatur: string; cmd: string; cedula: string;
-  firma: string | null; sello: string | null; sello_forma: string;
 }
+/** El médico elegido, con su firma y su sello: se piden aparte y de uno en uno (antes venían los de todos). */
+export interface MedicoFirmante extends MedicoNota { firma: string | null; sello: string | null; sello_forma: string }
 /** El origen de la nota (evaluación o consulta de Historia clínica) con su paciente. */
 export interface OrigenNotaInfo {
   origen: OrigenNota; id: number; codigo: string; estado: string; fecha: string; historia_id: number | null;
@@ -17,6 +18,8 @@ export interface NotaCompleta {
   id: number; codigo: string; estado: EstadoNota; evolucion: EvolNota | null; fecha: string; hora: string | null; proximo_control: string | null;
   subjetivo: string; objetivo: string; analisis: string; plan: string; vitales: VitalesValores; medico_firma_id: number | null;
   firmado_en: string | null; motivo_anulacion: string; redacto: string; adendas: AdendaNota[]; legacy_id: number | null;
+  /** Marca del último guardado: si cambió, otra persona guardó mientras tanto. */
+  version?: string;
 }
 export interface NotaAnterior { id: number; codigo: string; fecha: string; subjetivo: string; objetivo: string; analisis: string; plan: string; evolucion: EvolNota | null; vitales: VitalesValores }
 /** Lo que necesita el formulario o la lectura (GET /api/notas/nota). */
@@ -32,8 +35,9 @@ export interface EpisodioNotas {
 }
 export interface GuardarNota {
   id: number; origen: OrigenNota; origen_id: number; fecha: string; hora: string; evolucion: EvolNota | ''; proximo_control: string;
-  subjetivo: string; objetivo: string; analisis: string; plan: string; vitales: VitalesValores; medico_firma_id: number;
+  subjetivo: string; objetivo: string; analisis: string; plan: string; vitales: VitalesValores; medico_firma_id: number; version?: string;
 }
+export interface RespGuardarNota { id: number; codigo: string; guardado: string; version: string; msg: string }
 
 /** Datos del PDF de una nota: la nota, el paciente, el origen, los estudios y el médico firmante. */
 export interface DocNota {
