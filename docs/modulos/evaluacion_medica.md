@@ -279,7 +279,9 @@ Al cerrar evaluacion-3: Historia clínica › Documentos y Pacientes abren las e
 - Prueba: `e2e/flujos/46-evaluacion-no-pierde.spec.ts` y `packages/shared/test/evaluacion-lectura.test.ts`.
 - [x] **Aprobado por Carlos (24-dic, «Aplicar los tres»):** barra de guardar en una sola fila en el celular («Cancelar ·
       Guardar · Firmar»), una sola leyenda en «Últimos 30 días» y sin «Editar» en las firmadas (se corrigen con «Reabrir»).
-- **Espera a Carlos:** desde qué presión deja de salir «Sano» (hoy un 150/95 sale «Sano»).
+- [x] **Decidido por Carlos (25-dic):** desde 140/90 (el umbral «Hipertensión grado 2» del formulario) la lista dice
+      «Referido», no «Sano». Y no se firma sin la firma del paciente ni, en las laborales, sin la aptitud
+      (`faltaParaFirmar`, en pantalla y en la API). El borrador se guarda igual. Un expediente ya firmado no cambia.
 
 ## Parte B · M0 a M7, entrega 1: lista, resumen, historia y envíos (25-dic-2026)
 - **M0:** medido con `medir.cjs` y capturas «antes» en 1440 y 390 px, claro y oscuro.
@@ -328,5 +330,4 @@ Al cerrar evaluacion-3: Historia clínica › Documentos y Pacientes abren las e
 - **Revisores:** perfeccionador, guardian-espaciado, probador-botones y auditor-contratos; pase anti-slop con dos textos
   corregidos. `auditar-kit` sin ✗.
 - **Pruebas:** `evaluacion-avance.test.ts` y `e2e/flujos/49-evaluacion-form.spec.ts`.
-- **Por decidir (Carlos):** rangos por edad para menores; si firmar una laboral sin aptitud, o sin firma del paciente,
-  avisa o no deja; y desde qué presión deja de salir «Sano».
+- **Por decidir (Carlos):** rangos por edad para menores.

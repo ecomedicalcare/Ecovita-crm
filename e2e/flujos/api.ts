@@ -33,6 +33,9 @@ export async function asegurarCaja(s: Sesion) {
   return (await s.leer('ventas/caja')).mia;
 }
 
+/** Trazo ficticio (PNG de 1 px): toda evaluación se firma con la firma del paciente. */
+export const FIRMA_PACIENTE = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==';
+
 /** Entra por la pantalla de login, como una persona. */
 export async function entrar(page: Page, usuario = USUARIO) {
   await page.goto('/login');

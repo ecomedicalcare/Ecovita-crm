@@ -4,9 +4,9 @@
  */
 import { expect, test, type Page } from '@playwright/test';
 import { extraVacio } from '@ecovita/shared';
-import { entrar, hoy, sesion, type Sesion } from './api';
+import { FIRMA_PACIENTE, entrar, hoy, sesion, type Sesion } from './api';
 
-const evaluacion = { paciente_id: 1, medico_firma_id: 9001, vigencia_dias: 90, estado: 'finalizado', valores: { impresion_clinica: 'Notas (prueba).' }, extra: extraVacio(),
+const evaluacion = { paciente_id: 1, medico_firma_id: 9001, vigencia_dias: 90, estado: 'finalizado', valores: { impresion_clinica: 'Notas (prueba).', firma_paciente_img: FIRMA_PACIENTE }, extra: extraVacio(),
   motivo: { cat: [], op: [], txt: {} }, peso_unidad: 'kg', empresa_id: null, actividad_fisica: '', aptitud: '' };
 const nota = (origen_id: number) => ({ id: 0, origen: 'evaluacion', origen_id, fecha: hoy(), hora: '09:00', evolucion: 'estable', proximo_control: '', subjetivo: '<p>Uno</p>', objetivo: '<p>Dos</p>',
   analisis: '<p>Tres</p>', plan: '<p>Cuatro</p>', vitales: {}, medico_firma_id: 9001 });
