@@ -7,17 +7,18 @@ import { fileURLToPath } from 'node:url';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 const m = vi.hoisted(() => ({
-  consulta: null as Record<string, unknown> | null, cita: null as Record<string, unknown> | null, sala: [] as Record<string, unknown>[], sql: [] as { q: string; p: Record<string, unknown> }[],
+  consulta: null as Record<string, unknown> | null, cita: null as Record<string, unknown> | null, sala: [] as Record<string, unknown>[], borradores: [] as Record<string, unknown>[], sql: [] as { q: string; p: Record<string, unknown> }[],
   guardar: vi.fn(), eliminar: vi.fn(), estado: vi.fn(), flujo: vi.fn(),
 }));
 vi.mock('@/lib/pg', () => {
   const anota = (q: string, p: Record<string, unknown> = {}) => m.sql.push({ q, p });
   return {
-    sel: vi.fn(async (q: string, p?: Record<string, unknown>) => { anota(q, p); return q.includes('FROM agenda.citas') ? m.sala : []; }),
+    sel: vi.fn(async (q: string, p?: Record<string, unknown>) => { anota(q, p); return q.includes('FROM agenda.citas') ? m.sala : q.includes("estado = 'borrador'") ? m.borradores : []; }),
     uno: vi.fn(async (q: string, p?: Record<string, unknown>) => {
       anota(q, p);
       if (q.includes('JOIN clinico.historias_clinicas')) return m.consulta;
       if (q.includes('FROM agenda.citas')) return m.cita;
+      if (q.includes('INSERT INTO clinico.hc_consultas')) return { id: 50 };
       return null;
     }),
     ej: vi.fn(async () => 1), tx: vi.fn(async (f: (c: unknown) => unknown) => f({})),
@@ -44,7 +45,7 @@ const admin = medico(9001, [], 'superadmin');
 const borrador = { id: 5, historia_clinica_id: 3, cita_id: 11, medico_id: 9001, creado_por: 1, estado: 'borrador' };
 
 beforeEach(() => {
-  m.sql = []; m.sala = []; m.cita = null; m.consulta = { ...borrador };
+  m.sql = []; m.sala = []; m.borradores = []; m.cita = null; m.consulta = { ...borrador };
   for (const f of [m.guardar, m.eliminar, m.estado, m.flujo]) f.mockReset();
   m.guardar.mockResolvedValue({ ok: true, id: 5, avisos: [], cita: { id: 11, estado: 'pendiente' } });
 });
@@ -106,6 +107,28 @@ describe('la cita que se une a la consulta', () => {
     expect(m.guardar).toHaveBeenCalledTimes(1);
     for (const mala of [{ suya: false }, { usada: true }, { dia: '2999-01-01' }]) await expect(de(mala)).rejects.toMatchObject({ status: 409 });
     expect(m.guardar).toHaveBeenCalledTimes(1);
+  });
+});
+
+describe('atender sin cita (fcu-2)', () => {
+  const insertos = () => m.sql.filter((x) => x.q.includes('INSERT INTO clinico.hc_consultas'));
+  it('retoma mi borrador con el paciente; el de otro médico no cuenta', async () => {
+    m.borradores = [{ id: 31, medico_id: 9002, creado_por: 8 }, { id: 30, medico_id: 9001, creado_por: 1 }];
+    expect(await atender(medico(9001), { paciente_id: 4 }, P)).toMatchObject({ id: 30, nueva: false });
+    expect(insertos()).toHaveLength(0);
+  });
+  it('sin borrador mío (o con «otra») abre uno nuevo, sin cita y con mi médico', async () => {
+    m.borradores = [{ id: 31, medico_id: 9002, creado_por: 8 }];
+    expect(await atender(medico(9001), { paciente_id: 4 }, P)).toMatchObject({ id: 50, nueva: true });
+    m.borradores = [{ id: 30, medico_id: 9001, creado_por: 1 }];
+    expect(await atender(medico(9001), { paciente_id: 4, otra: true }, P)).toMatchObject({ id: 50, nueva: true });
+    expect(insertos()).toHaveLength(2);
+    expect(insertos()[0]!.p).toMatchObject({ hid: 1, med: 9001 });
+  });
+  it('sin paciente o sin permiso de atender no abre nada', async () => {
+    await expect(atender(medico(9001), {}, P)).rejects.toMatchObject({ status: 422 });
+    await expect(atender(medico(9001, PERM.filter((x) => x !== 'puede_atender_consultorio')), { paciente_id: 4 }, P)).rejects.toMatchObject({ status: 403 });
+    expect(insertos()).toHaveLength(0);
   });
 });
 

@@ -1,5 +1,5 @@
 import type {
-  CitaMedico, ConsultaMedico, DiaMedico, EntradaMedico, Especialidad, EvolucionPaciente, Horario, ListaMedicos, Medico, OpcionesMedicos, PacienteMedico, PaginaMedicos,
+  CitaMedico, ConsultaMedico, DiaMedico, EntradaMedico, Especialidad, Horario, ListaMedicos, Medico, OpcionesMedicos, PacienteMedico, PaginaMedicos,
   RespuestaMedicos, ResumenMedicos, UsuarioVinculable, VistaMedicos,
 } from '@ecovita/shared';
 import { api } from '@/lib/api';
@@ -21,7 +21,6 @@ export const claveDia = (id: number) => `/api/medicos/${id}/dia`;
 export const dia = (id: number) => api<DiaMedico>(claveDia(id));
 export const clavePacientes = (id: number, q: string, page: number) => `/api/medicos/${id}/pacientes?${new URLSearchParams({ q, page: String(page) })}`;
 export const pacientes = (id: number, q: string, page: number) => api<PaginaMedicos<PacienteMedico>>(clavePacientes(id, q, page));
-export const evolucion = (id: number, pid: number) => api<EvolucionPaciente>(`/api/medicos/${id}/pacientes/${pid}`);
 export const claveConsultas = (id: number, periodo: string, estado: string, page: number) => `/api/medicos/${id}/consultas?${new URLSearchParams({ periodo, estado, page: String(page) })}`;
 export const consultas = (id: number, periodo: string, estado: string, page: number) => api<PaginaMedicos<ConsultaMedico>>(claveConsultas(id, periodo, estado, page));
 export const claveAgenda = (id: number) => `/api/medicos/${id}/agenda`;

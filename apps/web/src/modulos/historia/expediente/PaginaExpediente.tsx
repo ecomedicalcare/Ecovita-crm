@@ -5,8 +5,8 @@ import { BotonEnlace, Icono, Pagina, PestanasGoo, Vacio, confirmar, fechaHora, t
 import '@/estilos/modulos-propios.css';
 import { useSalirSinGuardar } from '@/components/ecognia/Formulario';
 import { useConsulta } from '@/lib/consulta';
-import { CLAVE_OPCIONES, claveExp, enCrm, expediente, opciones } from '../api';
-import { ModalConsulta, type Cerrada, type PedidoConsulta } from '../consulta/ModalConsulta';
+import { CLAVE_OPCIONES, claveExp, expediente, opciones } from '../api';
+import { rutaAtender, rutaConsulta } from '../rutas';
 import { Datalists } from '../listas';
 import { nombreDe } from '../util';
 import { Comparar } from './Comparar';
@@ -23,7 +23,7 @@ import { TabVacunas } from './TabVacunas';
 
 /**
  * Expediente: cabecera, alertas y nueve pestañas con sus conteos y avisos. ?tab= abre una
- * pestaña, ?consulta=nueva|<id> abre la consulta (nueva o un borrador) y ?ver=<id> despliega una consulta.
+ * pestaña y ?ver=<id> despliega una consulta. La consulta nueva o un borrador se escriben en el Consultorio (fcu-2).
  */
 const TABS: [string, string, string][] = [
   ['resumen', 'Resumen', 'layout-dashboard'], ['consultas', 'Consultas', 'stethoscope'], ['antecedentes', 'Antecedentes', 'history'],
@@ -46,12 +46,11 @@ function pestanas(d: ExpedienteHc): PestanaGoo[] {
 
 export function PaginaExpediente() {
   const id = Number(useParams().id) || 0;
-  const [params, setParams] = useSearchParams();
+  const [params] = useSearchParams();
   const navegar = useNavigate();
   const { datos: d, error } = useConsulta(claveExp(id), () => expediente(id), { mantener: false });
   const { datos: op } = useConsulta<OpcionesHc>(CLAVE_OPCIONES, opciones, { frescoMs: 120_000 });
   const [tab, setTab] = useState(params.get('tab') ?? 'resumen');
-  const [cons, setCons] = useState<PedidoConsulta | null>(null);
   const [comp, setComp] = useState<number | null>(null);
   const [foco, setFoco] = useState<number | null>(Number(params.get('ver')) || null);
   // Antecedentes y Datos generales avisan si tienen cambios sin guardar: salir del expediente pregunta antes
@@ -62,39 +61,30 @@ export function PaginaExpediente() {
 
   const ir = useCallback((t: string) => { setTab(t); window.scrollTo({ top: 0, behavior: 'smooth' }); }, []);
   const ver = useCallback((cid: number) => { setTab('consultas'); setFoco(null); window.setTimeout(() => setFoco(cid), 0); }, []);
-  /** Nueva consulta: si ya hay un borrador mío, se ofrece continuarlo. */
-  const nueva = useCallback(async (cita?: number | null) => {
+  /** Nueva consulta (en el Consultorio): si ya hay un borrador mío, se ofrece continuarlo. */
+  const nueva = useCallback(async () => {
     if (!d) return;
     if (!d.puede.consultar) return toast('warn', 'Tu usuario no puede registrar consultas.');
     const br = d.consultas.find((c) => c.estado === 'borrador' && c.puede_editar);
     if (br) {
       const r = await confirmar({ title: 'Tienes un borrador sin cerrar', icon: 'info', showDenyButton: true, confirmButtonText: 'Continuar el borrador', denyButtonText: 'Empezar otra consulta',
         html: `Del ${fechaHora(br.fecha_consulta)}${br.motivo_consulta ? `: «${br.motivo_consulta.replace(/[<>&]/g, '')}»` : ''}.` });
-      if (r.isConfirmed) return setCons({ id: br.id });
+      if (r.isConfirmed) return navegar(rutaConsulta(br.id));
       if (!r.isDenied) return;
+      return navegar(rutaAtender({ hc: d.hc.id, otra: true }));
     }
-    setCons({ cita: cita ?? null });
-  }, [d]);
+    navegar(rutaAtender({ hc: d.hc.id }));
+  }, [d, navegar]);
 
-  // ?consulta=nueva|<id> (desde la lista o «Atención de hoy»): se abre una vez y se quita de la dirección
+  // Enlaces viejos ?consulta=nueva|<id>: la consulta ahora se escribe en el Consultorio
   useEffect(() => {
     const c = params.get('consulta');
-    if (!d || !op || !c) return;
-    const sig = new URLSearchParams(params);
-    sig.delete('consulta'); sig.delete('cita');
-    setParams(sig, { replace: true });
-    if (c === 'nueva') void nueva(Number(params.get('cita')) || null);
-    else if (Number(c)) setCons({ id: Number(c) });
-  }, [d, op]); // eslint-disable-line react-hooks/exhaustive-deps
+    if (!c) return;
+    if (c === 'nueva') navegar(rutaAtender({ cita: Number(params.get('cita')) || null, hc: id }), { replace: true });
+    else if (Number(c)) navegar(rutaConsulta(Number(c)), { replace: true });
+  }, []); // eslint-disable-line react-hooks/exhaustive-deps
   // Sin el nombre del paciente: el título queda en el historial del navegador y en la barra de pestañas
   useEffect(() => { if (d) document.title = `${d.hc.numero_expediente} · Historia clínica`; }, [d]);
-
-  const cerrada = (r: Cerrada) => {
-    toast('ok', r.msg, r.cita && r.cita.estado !== 'completada' && op?.perm.agenda
-      ? { accion: { txt: 'Completar la cita', fn: () => window.open(enCrm.cita(r.cita!.id), '_blank', 'noopener') }, ms: 9000 } : {});
-    setTab('resumen');
-    if (r.agendar && d) window.setTimeout(() => navegar(enCrm.agendar(d.paciente.id, r.agendar)), 400);
-  };
 
   if (error && !d) {
     return <Vacio error icono="folder-x" titulo="No se pudo abrir el expediente" detalle={error} extra={<BotonEnlace variante="ghost" icono="arrow-left" href="/historia-clinica">Volver a la lista</BotonEnlace>} />;
@@ -112,7 +102,7 @@ export function PaginaExpediente() {
   );
   const hoy = op.hoy;
   const perm = { agendar: op.perm.agendar, pacientes: op.perm.pacientes, indicar: op.perm.indicar, agenda: op.perm.agenda };
-  const a = { editar: (cid: number) => setCons({ id: cid }), ver, comparar: setComp, todas: () => ir('consultas') };
+  const a = { editar: (cid: number) => navegar(rutaConsulta(cid)), ver, comparar: setComp, todas: () => ir('consultas') };
   const panel = (k: string, el: React.ReactNode) => (
     <section className="flex min-h-64 flex-col gap-6 rounded-2xl border border-border bg-card p-6 shadow-card animable:animate-pac-entra max-md:p-4" aria-label={TABS.find((t) => t[0] === k)?.[1]}>{el}</section>
   );
@@ -137,7 +127,6 @@ export function PaginaExpediente() {
           generales: panel('generales', <TabGenerales d={d} op={op} onSucio={sucioGen} />),
         }}
       />
-      <ModalConsulta pedido={cons} d={d} op={op} onCerrar={() => setCons(null)} alCerrar={cerrada} />
       <Comparar id={comp} nombre={nombreDe(d.paciente)} onCerrar={() => setComp(null)} />
       <Datalists />
     </Pagina>
