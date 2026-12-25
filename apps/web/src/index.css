@@ -5,9 +5,10 @@
  */
 @layer theme, base, crm, components, utilities;
 @import 'tailwindcss';
-/* Agenda y Tareas llevan su propio CSS (estilos/modulo-agenda.css, se carga con su página): no se buscan aquí. */
+/* Agenda, Tareas y Pacientes llevan su propio CSS (estilos/modulos-propios.css, se carga con su página): no se buscan aquí. */
 @source not './modulos/agenda';
 @source not './modulos/tareas';
+@source not './modulos/pacientes';
 @import './kit/estilos/index.css' layer(crm);
 /* Puente del kit: clases ck-* rehechas con Tailwind (plan CSS propio §11, fase A). */
 @import './components/ecognia/puente-kit.css' layer(crm);

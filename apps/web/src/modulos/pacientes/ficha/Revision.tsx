@@ -1,10 +1,9 @@
 import { useState } from 'react';
 import type { FichaPaciente } from '@ecovita/shared';
-import { Icono, toast } from '@/kit';
+import { Boton, BotonIcono, Campo, Fecha, Icono, toast } from '@/kit';
 import { invalidar } from '@/lib/consulta';
 import { completar } from '../api';
 import { mascaraCedula, mascaraTel } from '../form/util';
-import '@/kit/estilos/modulos/pacientes-ficha.css';
 
 /**
  * «Completa el expediente» (pac_render_revision · completar_datos): si faltan datos de contacto o identificación se
@@ -44,24 +43,24 @@ export function Revision({ p }: { p: FichaPaciente }) {
   };
   const hoy = new Date(Date.now() - new Date().getTimezoneOffset() * 60000).toISOString().slice(0, 10);
   return (
-    <section className="pv-rev" aria-label="Datos que faltan">
-      <div className="pv-rev__head">
-        <span className="pv-rev__ico"><Icono n="sparkles" /></span>
-        <div><b>Completa el expediente</b><small>Faltan {f.length} dato{f.length === 1 ? '' : 's'}: escríbelos aquí y guarda, sin abrir el formulario.</small></div>
-        <button type="button" className="pv-rev__x" title="Ocultar por ahora" aria-label="Ocultar" onClick={ocultar}><Icono n="x" /></button>
+    <section className="bg-ficha-revision rounded-3xl border border-aviso/30 px-4 py-3.5 shadow-card animable:animate-pac-entra" aria-label="Datos que faltan">
+      <div className="mb-3 flex items-center gap-3">
+        <span className="bg-ficha-ambar grid size-9.5 flex-none place-items-center rounded-xl text-white"><Icono n="sparkles" /></span>
+        <div className="grid flex-1"><b className="text-base text-foreground">Completa el expediente</b><small className="text-xs text-muted-foreground">Faltan {f.length} dato{f.length === 1 ? '' : 's'}: escríbelos aquí y guarda, sin abrir el formulario.</small></div>
+        <BotonIcono icono="x" etiqueta="Ocultar por ahora" onClick={ocultar} />
       </div>
-      <form className="pv-rev__form" onSubmit={(e) => { e.preventDefault(); void guardar(); }}>
+      <form className="grid grid-cols-auto-revision items-end gap-2.5" onSubmit={(e) => { e.preventDefault(); void guardar(); }}>
         {f.map((x) => {
           const [ico, lbl, tipo, ph, k] = CAMPOS[x.k]!;
           const masc = x.k === 'telefono' ? mascaraTel : x.k === 'documento' ? mascaraCedula : (s: string) => s;
+          const etiqueta = <span className="inline-flex items-center gap-1.5"><Icono n={ico} /> {lbl}</span>;
+          if (tipo === 'date') return <Fecha key={x.k} etiqueta={etiqueta} nacimiento max={hoy} valor={v[k!] ?? ''} onCambiar={(f2) => setV((a) => ({ ...a, [k!]: f2 }))} />;
           return (
-            <label key={x.k} className="pv-rev__f"><span><Icono n={ico} /> {lbl}</span>
-              <input className="pv-rev__in" type={tipo} placeholder={ph} max={tipo === 'date' ? hoy : undefined} maxLength={x.k === 'direccion' ? 500 : 120}
-                value={v[k!] ?? ''} onChange={(e) => setV((a) => ({ ...a, [k!]: masc(e.target.value) }))} />
-            </label>
+            <Campo key={x.k} etiqueta={etiqueta} type={tipo} placeholder={ph} maxLength={x.k === 'direccion' ? 500 : 120}
+              value={v[k!] ?? ''} onChange={(e) => setV((a) => ({ ...a, [k!]: masc(e.target.value) }))} />
           );
         })}
-        <button type="submit" className="pv-hbtn pv-hbtn--solid pv-rev__ok" disabled={ocupado}><Icono n="check" /> Guardar</button>
+        <Boton type="submit" variante="primary" icono="check" ocupado={ocupado} className="justify-center">Guardar</Boton>
       </form>
     </section>
   );

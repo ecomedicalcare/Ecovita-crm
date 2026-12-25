@@ -90,3 +90,4 @@ export { Pagina, CabeceraPagina, Apilado } from './Pagina';
 export { Lista, BarraLista, Buscador, CajaBusqueda, Fila, CeldaPrincipal, CeldaAcciones, BarraHerramientas, CeldaTitulo } from './Lista';
 export { Tarjeta, Codigo, BotonNombre, ConteoElegidos, CajaGrafica, Resumen, CeldaResumen, Rotulo, Cargando } from './Marcas';
 export { useYaAbierto } from './useYaAbierto';
+export { Seccion, EnVivo } from './Seccion';

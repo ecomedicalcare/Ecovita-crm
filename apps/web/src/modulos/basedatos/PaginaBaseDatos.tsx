@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { Boton, Icono, Vacio, toast } from '@/kit';
 import { api } from '@/lib/api';
 import { useConsulta } from '@/lib/consulta';
-import { Seccion } from '../pacientes/Seccion';
+import { Seccion } from '@/kit/Seccion';
 import { Conexion } from './Conexion';
 import type { EstadoBase } from './tipos';
 

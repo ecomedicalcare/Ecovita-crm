@@ -1,0 +1,64 @@
+/* Pacientes · vista «Tarjetas» de la lista y vista rápida (sale de tokens-pacientes.css por el límite de 300 líneas). */
+/* Tarjeta de la vista «Tarjetas»: tinte arriba con el color del sexo (data-sexo) y la cara con su anillo de avance. */
+@utility pac-tarjeta {
+  --c1: color-mix(in srgb, var(--ck-acc) 72%, #fff);
+  --c2: var(--ck-acc);
+  background:
+    radial-gradient(120% 60% at 50% 0%, color-mix(in srgb, var(--c1) 14%, transparent), transparent 70%),
+    var(--ck-card);
+  &[data-sexo='f'] {
+    --c1: #f472b6;
+    --c2: #db2777;
+  }
+  &[data-sexo='m'] {
+    --c1: #60a5fa;
+    --c2: #2563eb;
+  }
+  @media (hover: hover) and (pointer: fine) {
+    &:hover {
+      border-color: color-mix(in srgb, var(--c2) 40%, var(--ck-line));
+    }
+  }
+}
+@utility pac-tarjeta-cara {
+  --p: 0;
+  background: conic-gradient(var(--c2) calc(var(--p) * 1%), var(--ck-line) 0);
+  & > img,
+  & > span {
+    display: grid;
+    place-items: center;
+    width: 100%;
+    height: 100%;
+    border: 3px solid var(--ck-card);
+    border-radius: 50%;
+    object-fit: cover;
+    background: linear-gradient(135deg, var(--c1), var(--c2));
+  }
+}
+/* Punto de la última visita: verde (< 90 días), ámbar (< 1 año), rojo (más) o gris (nunca). */
+@utility pac-reciente {
+  background: #94a3b8;
+  &[data-rec='reciente'] {
+    background: #22c55e;
+    box-shadow: 0 0 0 4px rgb(34 197 94 / 0.18);
+  }
+  &[data-rec='media'] {
+    background: #f59e0b;
+    box-shadow: 0 0 0 4px rgb(245 158 11 / 0.18);
+  }
+  &[data-rec='lejana'] {
+    background: #ef4444;
+    box-shadow: 0 0 0 4px rgb(239 68 68 / 0.15);
+  }
+}
+
+/* Vista rápida: ícono, nombre del dato y su valor; y los conteos por módulo, tantos de 5,6 rem como quepan. */
+@utility grid-cols-dato-rapido {
+  grid-template-columns: 1.2rem 5.5rem minmax(0, 1fr);
+  @media (width >= 40rem) {
+    grid-template-columns: 1.2rem 7rem minmax(0, 1fr);
+  }
+}
+@utility grid-cols-auto-conteo {
+  grid-template-columns: repeat(auto-fill, minmax(5.6rem, 1fr));
+}

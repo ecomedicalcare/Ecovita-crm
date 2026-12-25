@@ -1,4 +1,4 @@
-import type { ReactNode } from 'react';
+import type { CSSProperties, ReactNode, Ref } from 'react';
 import { cn } from '@/lib/utils';
 import { Icono } from './Icono';
 
@@ -20,15 +20,17 @@ export function BarraLista({ etiqueta = 'Buscar y filtrar', clase, children }: {
   );
 }
 
-/** Campo de búsqueda con su lupa. */
-export function Buscador({ valor, onCambiar, placeholder, etiqueta, clase }: {
+/** Campo de búsqueda con su lupa. Con `atajo` muestra la tecla que lo enfoca (la pantalla la escucha y usa `refEntrada`). */
+export function Buscador({ valor, onCambiar, placeholder, etiqueta, clase, refEntrada, atajo, titulo }: {
   valor: string; onCambiar: (v: string) => void; placeholder: string; etiqueta: string; clase?: string;
+  refEntrada?: Ref<HTMLInputElement>; atajo?: string; titulo?: string;
 }) {
   return (
     <label className={cn('ck-search min-w-0 flex-1 basis-56', clase)}>
       <Icono n="search" />
-      <input type="search" className="ck-input" placeholder={placeholder} value={valor} onChange={(e) => onCambiar(e.target.value)}
-        aria-label={etiqueta} autoComplete="off" />
+      <input ref={refEntrada} type="search" className="ck-input" placeholder={placeholder} value={valor} onChange={(e) => onCambiar(e.target.value)}
+        aria-label={etiqueta} title={titulo} autoComplete="off" />
+      {atajo && <span className="ck-kbd max-sm:hidden" aria-hidden="true">{atajo}</span>}
     </label>
   );
 }
@@ -38,7 +40,6 @@ export function CajaBusqueda({ clase, children }: { clase?: string; children: Re
   return <div className={cn('ck-search relative', clase)}><Icono n="search" />{children}</div>;
 }
 
-/** Fila de la `Tabla` (en el celular pasa a tarjeta). */
 /** Barra de la lista sin búsqueda: título y botones (Nuevo, Exportar…). */
 export function BarraHerramientas({ clase, children }: { clase?: string; children: ReactNode }) {
   return <div className={cn('ck-lista__tools', clase)}>{children}</div>;
@@ -49,8 +50,9 @@ export function CeldaTitulo({ clase, children }: { clase?: string; children: Rea
   return <div className={cn('ck-fila__main ck-fila__t', clase)} role="cell">{children}</div>;
 }
 
-export function Fila({ clase, children }: { clase?: string; children: ReactNode }) {
-  return <div role="row" className={cn('ck-fila', clase)}>{children}</div>;
+/** Fila de la `Tabla` (en el celular pasa a tarjeta). `elegida` la marca como seleccionada; `color` pinta su franja. */
+export function Fila({ clase, elegida, color, children }: { clase?: string; elegida?: boolean; color?: string; children: ReactNode }) {
+  return <div role="row" className={cn('ck-fila', elegida && 'is-sel', clase)} style={color ? ({ '--k': color } as CSSProperties) : undefined}>{children}</div>;
 }
 
 /** Celda principal: iniciales o ícono, el nombre (botón que abre el registro) y una línea de datos debajo o al lado. */

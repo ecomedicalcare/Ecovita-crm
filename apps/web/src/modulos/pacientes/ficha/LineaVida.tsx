@@ -1,12 +1,14 @@
-import { useMemo, useState } from 'react';
+import { useMemo, useState, type CSSProperties } from 'react';
 import { Link } from 'react-router-dom';
 import type { DatosFicha } from '@ecovita/shared';
 import { Icono, hace } from '@/kit';
 import { Cabecera, VacioPv, fechaLocal, fechaPv, mesAnio } from './piezas';
-import '@/kit/estilos/modulos/pacientes-ficha.css';
+import { Chip } from '@/components/ecognia/Chips';
+import { cn } from '@/lib/utils';
+import { FOCO } from '../clases';
 
 /**
- * «Línea de vida» (pac_render_tab_historial · RONDA 56): todo lo que pasó en el expediente. Cinta con los años y un punto
+ * «Línea de vida» : todo lo que pasó en el expediente. Cinta con los años y un punto
  * por evento (color por tipo), filtros por tipo y la lista agrupada por mes con el enlace a cada documento. Tocar un
  * punto de la cinta lleva a ese evento en la lista.
  */
@@ -52,52 +54,50 @@ export function LineaVida({ d }: { d: DatosFicha }) {
     window.setTimeout(() => setFlash(-1), 1500);
   };
   let mes = '';
+  const c = (v: string) => ({ ['--c' as string]: v }) as CSSProperties;
   return (
     <>
       {cab}
-      <div className="pv-life">
-        <div className="pv-life__chips" role="group" aria-label="Filtrar por tipo">
-          <button type="button" className={filtro === '' ? 'is-on' : ''} aria-pressed={filtro === ''} onClick={() => setFiltro('')}><Icono n="layers" /> Todo <b>{it.length}</b></button>
-          {Object.entries(T).filter(([k]) => cnt[k]).map(([k, [lbl, ic, c]]) => (
-            <button key={k} type="button" className={filtro === k ? 'is-on' : ''} aria-pressed={filtro === k} style={{ ['--c' as string]: c }} onClick={() => setFiltro(filtro === k ? '' : k)}>
-              <Icono n={ic} /> {lbl} <b>{cnt[k]}</b>
-            </button>
+      <div role="group" aria-label="Filtrar por tipo" className="mb-3.5 flex flex-wrap gap-2">
+        <Chip icono="layers" contador={it.length} seleccionado={filtro === ''} onClick={() => setFiltro('')}>Todo</Chip>
+        {Object.entries(T).filter(([k]) => cnt[k]).map(([k, [lbl, ic, col]]) => (
+          <Chip key={k} color={col} icono={ic} contador={cnt[k]} seleccionado={filtro === k} onClick={() => setFiltro(filtro === k ? '' : k)}>{lbl}</Chip>
+        ))}
+      </div>
+      <div className="relative mt-1.5 mb-6 overflow-hidden rounded-2xl border border-border bg-muted px-4.5 pt-6.5 pb-7.5 max-sm:px-2.5">
+        <div className="ficha-eje relative h-1 rounded-sm">
+          {anios.map((y) => <span key={y} className="ficha-marca absolute top-3 -translate-x-1/2 text-2xs font-extrabold whitespace-nowrap text-muted-foreground" style={{ left: pos(Math.max(t0, new Date(y, 0, 1).getTime())) }}>{y}</span>)}
+          {it.map((x, n) => (
+            <button key={n} type="button" style={{ left: pos(fechaLocal(x.f).getTime()), ...c(T[x.k]![2]) }}
+              className={cn('ficha-punto absolute top-1/2 size-3.5 cursor-pointer rounded-full p-0 transition-transform hover:z-2 animable:hover:scale-150', FOCO, filtro && filtro !== x.k && 'pointer-events-none opacity-10')}
+              title={`${x.t} · ${fechaPv(x.f)}`} aria-label={`${x.t} del ${fechaPv(x.f)}`} onClick={() => ir(n)} />
           ))}
+          <span className="ficha-hoy absolute -top-5.5 -translate-x-1/2 text-2xs font-extrabold text-primary" style={{ left: pos(Date.now()) }}>Hoy</span>
         </div>
-        <div className="pv-life__cinta">
-          <div className="pv-life__eje">
-            {anios.map((y) => <span key={y} className="pv-life__anio" style={{ left: pos(Math.max(t0, new Date(y, 0, 1).getTime())) }}>{y}</span>)}
-            {it.map((x, n) => (
-              <button key={n} type="button" className={`pv-life__pt${filtro && filtro !== x.k ? ' is-off' : ''}`} style={{ left: pos(fechaLocal(x.f).getTime()), ['--c' as string]: T[x.k]![2] }}
-                title={`${x.t} · ${fechaPv(x.f)}`} aria-label={`${x.t} del ${fechaPv(x.f)}`} onClick={() => ir(n)} />
-            ))}
-            <span className="pv-life__hoy" style={{ left: pos(Date.now()) }}>Hoy</span>
-          </div>
-        </div>
-        <div className="pv-timeline pv-life__lista">
-          {it.map((x, n) => {
-            if (filtro && filtro !== x.k) return null;
-            const [, ic, c] = T[x.k]!;
-            const m = mesAnio(x.f);
-            const cabMes = m !== mes ? <div className="pv-tl-mes">{m.charAt(0).toUpperCase() + m.slice(1)}</div> : null;
-            mes = m;
-            const cuerpo = (
-              <>
-                <span className="pv-tl__dot" style={{ ['--c' as string]: c }}><Icono n={ic} /></span>
-                <div className="pv-tl__b"><div className="pv-tl__t">{x.t}</div>{x.d && <div className="pv-tl__d">{x.d}</div>}</div>
-                <time className="pv-tl__f">{fechaPv(x.f)}<small>{hace(x.f)}</small></time>
-                {x.u && <Icono n="chevron-right" className="pv-tl__go" />}
-              </>
-            );
-            const cls = `pv-tl${x.u ? ' pv-tl--link' : ''}${flash === n ? ' is-flash' : ''}`;
-            return (
-              <div key={n} style={{ display: 'contents' }}>
-                {cabMes}
-                {x.u?.startsWith('/') ? <Link id={`pvLf${n}`} className={cls} to={x.u}>{cuerpo}</Link> : x.u ? <a id={`pvLf${n}`} className={cls} href={x.u} target="_blank" rel="noopener">{cuerpo}</a> : <div id={`pvLf${n}`} className={cls}>{cuerpo}</div>}
-              </div>
-            );
-          })}
-        </div>
+      </div>
+      <div className="relative pl-1">
+        {it.map((x, n) => {
+          if (filtro && filtro !== x.k) return null;
+          const [, ic, col] = T[x.k]!;
+          const m = mesAnio(x.f);
+          const cabMes = m !== mes ? <div className="mt-4 mb-2 ml-11.5 text-2xs font-extrabold tracking-widest text-muted-foreground uppercase first:mt-0 max-sm:ml-10">{m.charAt(0).toUpperCase() + m.slice(1)}</div> : null;
+          mes = m;
+          const cuerpo = (
+            <>
+              <span style={c(col)} className="ficha-color relative z-1 inline-grid size-9.5 flex-none place-items-center rounded-full border-2"><Icono n={ic} /></span>
+              <div className="min-w-0 flex-1 rounded-2xl border border-border bg-muted px-3.5 py-2"><div className="text-sm font-extrabold">{x.t}</div>{x.d && <div className="font-mono text-xs text-muted-foreground">{x.d}</div>}</div>
+              <time className="text-xs font-bold whitespace-nowrap text-muted-foreground max-sm:hidden">{fechaPv(x.f)}<small className="block text-2xs font-semibold">{hace(x.f)}</small></time>
+              {x.u && <Icono n="chevron-right" className="ml-1 text-muted-foreground" />}
+            </>
+          );
+          const cls = cn('ficha-hilo relative flex items-center gap-3.5 py-2 animable:animate-pac-entra max-sm:gap-2.5', x.u && `rounded-2xl text-inherit no-underline transition-all hover:bg-muted animable:hover:translate-x-1 ${FOCO}`, flash === n && 'animable:animate-ficha-destello');
+          return (
+            <div key={n} className="contents">
+              {cabMes}
+              {x.u?.startsWith('/') ? <Link id={`pvLf${n}`} className={cls} to={x.u}>{cuerpo}</Link> : x.u ? <a id={`pvLf${n}`} className={cls} href={x.u} target="_blank" rel="noopener">{cuerpo}</a> : <div id={`pvLf${n}`} className={cls}>{cuerpo}</div>}
+            </div>
+          );
+        })}
       </div>
     </>
   );

@@ -1,0 +1,204 @@
+/*
+ * Pacientes · ficha (Parte B, M1 de Pacientes, 25-dic-2026): lo que no tiene clase de Tailwind directa en el expediente
+ * (/pacientes/:id). Antes vivía en kit/estilos/ecovita/pacientes-ficha*.css (pv-* del CRM). El resto usa clases de
+ * Tailwind y piezas del kit; las genera modulos-propios.css.
+ */
+@keyframes ficha-alerta {
+  50% {
+    box-shadow: 0 0 0 6px rgb(220 38 38 / 0.1);
+  }
+}
+@keyframes ficha-destello {
+  25% {
+    background: color-mix(in srgb, var(--ck-acc) 18%, transparent);
+  }
+}
+@keyframes ficha-forma {
+  0% {
+    border-radius: 58% 42% 55% 45% / 48% 56% 44% 52%;
+    transform: rotate(0deg) scale(1);
+  }
+  50% {
+    border-radius: 42% 58% 46% 54% / 55% 44% 56% 45%;
+    transform: rotate(8deg) scale(1.05);
+  }
+  100% {
+    border-radius: 52% 48% 40% 60% / 44% 58% 42% 56%;
+    transform: rotate(-6deg) scale(0.97);
+  }
+}
+@theme {
+  --animate-ficha-alerta: ficha-alerta 2.4s ease-in-out infinite;
+  --animate-ficha-destello: ficha-destello 1.4s ease;
+  --animate-ficha-forma: ficha-forma 9s ease-in-out infinite alternate;
+}
+
+/* Cabecera del expediente: los colores del avatar siguen el sexo (data-sexo). */
+@utility ficha-cabecera {
+  --h1: color-mix(in srgb, var(--ck-acc) 72%, #fff);
+  --h2: var(--eco-acc2, #6366f1);
+  border-radius: 40px 28px 44px 28px / 30px 40px 28px 44px;
+  &[data-sexo='f'] {
+    --h1: #f472b6;
+    --h2: #a78bfa;
+  }
+  &[data-sexo='m'] {
+    --h1: #38bdf8;
+  }
+  @media (width < 44rem) {
+    border-radius: 30px 22px 32px 22px;
+  }
+}
+/* Avatar de la cabecera: anillo de completitud (--p) con los colores de la cabecera. */
+@utility ficha-avatar {
+  --p: 0;
+  background: conic-gradient(var(--h1), var(--h2) calc(var(--p) * 1%), rgb(100 116 139 / 0.2) 0);
+  filter: drop-shadow(0 12px 18px rgb(15 23 42 / 0.18));
+}
+@utility bg-ficha-cara {
+  background: linear-gradient(135deg, var(--h1), var(--h2));
+}
+
+/* Paneles y tarjetas del expediente: la misma forma orgánica del resto de la ficha. */
+@utility ficha-panel {
+  border-radius: 30px 22px 30px 22px;
+  @media (width < 44rem) {
+    border-radius: 24px 18px 24px 18px;
+  }
+}
+@utility ficha-tarjeta {
+  border-radius: 24px 18px 24px 18px;
+}
+@utility ficha-fila {
+  border-radius: 20px 14px 20px 14px;
+}
+@utility ficha-dato {
+  border-radius: 22px 16px 22px 16px;
+}
+/* Ícono de un dato con su tono (data-tono, ver pac-tono): forma de gota. */
+@utility ficha-gota {
+  border-radius: 50% 42% 50% 46%;
+}
+/* Ícono del título de cada panel: el degradado del acento al índigo. */
+@utility ficha-icono {
+  border-radius: 55% 45% 50% 50% / 50% 55% 45% 50%;
+  background: linear-gradient(135deg, color-mix(in srgb, var(--ck-acc) 72%, #fff), var(--eco-acc2, #6366f1));
+  box-shadow: 0 8px 16px -8px color-mix(in srgb, var(--ck-acc) 70%, transparent);
+}
+/* Fondo de la tarjeta de la próxima cita: tinte índigo que se apaga. */
+@utility bg-ficha-cita {
+  background: linear-gradient(135deg, rgb(99 102 241 / 0.1), var(--ck-soft) 70%);
+}
+/* Anillo de completitud del resumen: como pac-anillo, con el fondo gris de la tarjeta. */
+@utility ficha-anillo {
+  &::before {
+    inset: 9px;
+    background: var(--ck-soft);
+    box-shadow: none;
+  }
+}
+
+/* Aviso «Completa el expediente»: tinte ámbar sobre la tarjeta. */
+@utility bg-ficha-revision {
+  background:
+    linear-gradient(120deg, rgb(251 191 36 / 0.12), rgb(251 191 36 / 0.03) 60%),
+    var(--ck-card);
+}
+@utility bg-ficha-ambar {
+  background: linear-gradient(135deg, #fbbf24, #d97706);
+  box-shadow: 0 8px 18px -10px #d97706;
+}
+
+/* Línea de tiempo: el hilo vertical que une los puntos. */
+@utility ficha-hilo {
+  &::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    left: 1.2rem;
+    z-index: 0;
+    width: 2px;
+    background: var(--ck-line);
+  }
+}
+/* Color de un punto, una ficha o un filtro de la línea de vida: sale de --c (el tipo de evento). */
+@utility ficha-color {
+  color: var(--c);
+  background: color-mix(in srgb, var(--c) 14%, var(--ck-card));
+  border-color: color-mix(in srgb, var(--c) 35%, transparent);
+}
+@utility bg-c {
+  background: var(--c);
+}
+@utility borde-c {
+  border-color: var(--c);
+}
+@utility text-c {
+  color: var(--c);
+}
+@utility sombra-c {
+  box-shadow: 0 8px 16px -10px var(--c);
+}
+/* Cinta de años: el eje con el degradado hacia el acento, las marcas de cada año y la de «hoy». */
+@utility ficha-eje {
+  background: linear-gradient(90deg, var(--ck-line), color-mix(in srgb, var(--ck-acc) 45%, var(--ck-line)));
+}
+@utility ficha-marca {
+  &::before {
+    content: '';
+    position: absolute;
+    top: -14px;
+    left: 50%;
+    width: 1px;
+    height: 10px;
+    background: var(--ck-line);
+  }
+}
+@utility ficha-hoy {
+  &::after {
+    content: '';
+    position: absolute;
+    top: 14px;
+    left: 50%;
+    width: 2px;
+    height: 24px;
+    border-radius: 2px;
+    background: var(--ck-acc);
+  }
+}
+@utility ficha-punto {
+  margin: -7px 0 0 -7px;
+  border: 2.5px solid var(--ck-card);
+  background: var(--c);
+  box-shadow:
+    0 0 0 1px color-mix(in srgb, var(--c) 40%, transparent),
+    0 4px 10px -4px var(--c);
+}
+/* Sombra de color de la etiqueta del paciente. */
+@utility sombra-etiqueta {
+  box-shadow: 0 6px 14px -8px var(--c);
+}
+/* Tratamientos activos: tantos de 220 px como quepan. */
+@utility grid-cols-auto-tratamiento {
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 220px), 1fr));
+}
+/* «Completa el expediente»: tantos campos de 180 px como quepan. */
+@utility grid-cols-auto-revision {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 180px), 1fr));
+}
+/* Las cuatro cifras de la cabecera: tantas de 210 px como quepan. */
+@utility grid-cols-auto-dato {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 210px), 1fr));
+}
+/* Certificados: franja superior y barra de vigencia con el tono de su estado (--t de pac-tono). */
+@utility borde-arriba-tono {
+  border-top: 4px solid var(--t);
+}
+@utility bg-tono {
+  background: var(--t);
+}
+/* Tarjetas de certificados (290 px) y de tratamientos (220 px): tantas como quepan. */
+@utility grid-cols-auto-certificado {
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 290px), 1fr));
+}

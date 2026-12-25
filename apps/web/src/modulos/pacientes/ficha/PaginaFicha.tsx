@@ -1,7 +1,7 @@
 import { useState } from 'react';
-import { Link, useParams, useSearchParams } from 'react-router-dom';
+import { useParams, useSearchParams } from 'react-router-dom';
 import type { DatosFicha } from '@ecovita/shared';
-import { PestanasGoo, Vacio, type PestanaGoo } from '@/kit';
+import { Boton, BotonEnlace, Cargando, Pagina, PestanasGoo, Vacio, type PestanaGoo } from '@/kit';
 import { useAuth } from '@/auth/AuthContext';
 import { useConsulta } from '@/lib/consulta';
 import { claveFicha, ficha } from '../api';
@@ -12,7 +12,7 @@ import { Certificados, Facturacion, Hc } from './Otras';
 import { Resumen } from './Resumen';
 import { Revision } from './Revision';
 import { diasA } from './piezas';
-import '@/kit/estilos/modulos/pacientes-ficha.css';
+import '@/estilos/modulos-propios.css';
 
 /**
  * Ficha del paciente = pacientes.php?modo=ver: cabecera, «Completa el expediente» y las pestañas (?tab=) con sus conteos y
@@ -45,22 +45,25 @@ export function PaginaFicha() {
   const id = Number(useParams().id) || 0;
   const [params] = useSearchParams();
   const { puede: tiene } = useAuth();
-  const { datos: d, error } = useConsulta(claveFicha(id), () => ficha(id), { mantener: false });
+  const { datos: d, error, recargar } = useConsulta(claveFicha(id), () => ficha(id), { mantener: false });
   const [tab, setTab] = useState(params.get('tab') ?? 'resumen');
   const puede = {
     editar: tiene('puede_editar_pacientes'), eval: tiene('puede_crear_certificados'), cert: tiene('puede_ver_certificados'), editarCert: tiene('puede_editar_certificados'),
     hc: tiene('puede_ver_historia_clinica'), crearHc: tiene('puede_crear_historia_clinica'), pacs: tiene('puede_crear_pacs'), facturas: tiene('puede_crear_facturas'),
     crearDocs: tiene('puede_crear_documentos_legales'), crearEval: tiene('puede_crear_evaluaciones'), crearInd: tiene('puede_crear_indicaciones'),
   };
-  if (error && !d) return <Vacio error icono="user-x" titulo={error} extra={<Link className="ck-btn ck-btn--ghost" to="/pacientes">Volver a Pacientes</Link>} />;
-  if (!d || d.paciente.id !== id) return <div className="pv-page"><div className="eco-esqueleto" aria-busy="true"><i /><i /><i /></div></div>;
+  if (error && !d) return <Vacio error icono="user-x" titulo={error} extra={<div className="flex flex-wrap justify-center gap-2">
+    <Boton variante="soft" icono="refresh-cw" onClick={() => void recargar()}>Reintentar</Boton><BotonEnlace variante="ghost" href="/pacientes">Volver a Pacientes</BotonEnlace></div>} />;
+  if (!d || d.paciente.id !== id) return <Cargando />;
   const { n, aviso } = conteos(d);
   const visibles = TABS.filter(([k]) => !(k === 'notas_evolucion' && d.notas === null) && !(k === 'indicaciones' && d.inds === null) && !(k === 'documentos_legales' && d.docs === null));
   const pestanas: PestanaGoo[] = visibles.map(([k, ico, t]) => ({ valor: k, etiqueta: t, icono: ico, color: 'var(--ck-acc)', contador: k === 'resumen' ? undefined : n[k], aviso: aviso[k] }));
   const activa = visibles.some(([k]) => k === tab) ? tab : 'resumen';
-  const panel = (k: string, el: React.ReactNode) => <section className="pv-pane" role="tabpanel" aria-label={TABS.find((t) => t[0] === k)?.[2]}>{el}</section>;
+  const panel = (k: string, el: React.ReactNode) => (
+    <section className="ficha-panel relative min-h-60 min-w-0 border border-border bg-card px-3.5 pt-4 pb-5 shadow-card sm:px-5.5 sm:pt-5 sm:pb-6" role="tabpanel" aria-label={TABS.find((t) => t[0] === k)?.[2]}>{el}</section>
+  );
   return (
-    <div className="pv-page ck-page" style={{ padding: 0, minHeight: 0 }}>
+    <Pagina clase="min-h-0 p-0">
       <Hero d={d} puede={puede} />
       {puede.editar && <Revision p={d.paciente} />}
       <PestanasGoo pestanas={pestanas} activa={activa} onCambiar={setTab} url="tab" pegajosa etiqueta="Secciones del expediente"
@@ -78,6 +81,6 @@ export function PaginaFicha() {
           documentos_legales: panel('documentos_legales', <Documentos d={d} id={id} crear={puede.crearDocs} />),
         }}
       />
-    </div>
+    </Pagina>
   );
 }

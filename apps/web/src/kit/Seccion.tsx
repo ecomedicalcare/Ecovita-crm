@@ -1,10 +1,13 @@
 import { useEffect, useState, type ReactNode, type RefObject } from 'react';
-import { Icono } from '@/kit';
+import { Icono } from './Icono';
 
-/** Sección de la pantalla (pm-sec = ck-sec del kit): ícono verde, título en mayúsculas y, a la derecha o al lado, su extra. */
+/**
+ * Sección de la pantalla (ck-sec): ícono, título en mayúsculas y, a la derecha o al lado, su extra. Nació en Pacientes y la
+ * usan también Base de datos, Migración e Historia; pasó al kit en la Parte B de Pacientes (25-dic-2026).
+ */
 export function Seccion({ ico, titulo, extra, ancla, children }: { ico: string; titulo: string; extra?: ReactNode; ancla?: RefObject<HTMLElement | null>; children: ReactNode }) {
   return (
-    <section className="ck-sec eco-pac-sec" ref={ancla} aria-label={titulo}>
+    <section className="ck-sec" ref={ancla} aria-label={titulo}>
       <div className="ck-sec__head">
         <span className="ck-sec__ico"><Icono n={ico} /></span>
         <h2>{titulo}</h2>

@@ -1,12 +1,12 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import type { FilaPaciente, FiltrosPacientes } from '@ecovita/shared';
-import { Link, useNavigate } from 'react-router-dom';
-import { AccionesCabecera, Boton, confirmar, FranjaResumen, Icono, money, nf, toast } from '@/kit';
+import { useNavigate } from 'react-router-dom';
+import { AccionesCabecera, Boton, BotonEnlace, CabeceraPagina, confirmar, EnVivo, FranjaResumen, hayCapaAbierta, money, nf, Pagina, Seccion, toast } from '@/kit';
+import '@/estilos/modulos-propios.css';
 import { useAuth } from '@/auth/AuthContext';
 import { invalidar, useConsulta, useVista } from '@/lib/consulta';
 import * as api from './api';
 import { Analisis, Periodo } from './Analisis';
-import { EnVivo, Seccion } from './Seccion';
 import { Filtros } from './Filtros';
 import { ListaPacientes } from './ListaPacientes';
 import { Pulso } from './Pulso';
@@ -20,7 +20,6 @@ import { ModalNuevoPaciente } from './form/ModalNuevoPaciente';
  * Ficha del módulo: docs/modulos/pacientes.md.
  */
 const esc = (s: string) => s.replace(/[<>&"]/g, '');
-const hayCapas = () => !!document.querySelector('.ck-modal-ov.is-open, .ck-drawer-ov.is-open, .ck-menu:not([hidden]), .ck-modal-ov');
 
 export function PaginaPacientes() {
   const { puede: tiene } = useAuth();
@@ -53,7 +52,7 @@ export function PaginaPacientes() {
   const maxId = useRef(0);
   useEffect(() => {
     const revisar = async () => {
-      if (document.hidden || hayCapas()) return;
+      if (document.hidden || hayCapaAbierta()) return;
       try {
         const x = await api.pulso();
         if (maxId.current && x.maxId > maxId.current) {
@@ -91,17 +90,12 @@ export function PaginaPacientes() {
   }, []); // eslint-disable-line react-hooks/exhaustive-deps
 
   return (
-    <div className="ck-page eco-pac" style={{ padding: 0, minHeight: 0 }}>
-      <header className="ck-header">
-        <div>
-          <h1 className="ck-title"><span className="ck-title__ico"><Icono n="users-round" /></span> Pacientes</h1>
-          <p className="ck-sub">El corazón de la clínica: cada expediente, su historia y lo que necesita atención hoy.</p>
-        </div>
-        <AccionesCabecera celular={[puede.crear && { ico: 'file-plus-2', txt: 'Registrar con formulario completo', href: '/pacientes/nuevo' }]}>
-          {puede.crear && <Link to="/pacientes/nuevo" className="ck-btn ck-btn--ghost"><Icono n="file-plus-2" /> Registrar con formulario completo</Link>}
+    <Pagina clase="min-h-0 p-0">
+      <CabeceraPagina icono="users-round" titulo="Pacientes" sub="El corazón de la clínica: cada expediente, su historia y lo que necesita atención hoy."
+        acciones={<AccionesCabecera celular={[puede.crear && { ico: 'file-plus-2', txt: 'Registrar con formulario completo', href: '/pacientes/nuevo' }]}>
+          {puede.crear && <BotonEnlace variante="ghost" icono="file-plus-2" href="/pacientes/nuevo">Registrar con formulario completo</BotonEnlace>}
           {puede.crear && <Boton variante="primary" icono="zap" onClick={() => setNuevo(true)}>Nuevo paciente</Boton>}
-        </AccionesCabecera>
-      </header>
+        </AccionesCabecera>} />
 
       <FranjaResumen titulo="Pulso de los pacientes" meta={<EnVivo desde={sync} />} cifras={[
         { icono: 'users-round', etiqueta: 'Activos', valor: s ? nf(s.activos) : '—', serie: s?.serie.acumulado },
@@ -116,11 +110,11 @@ export function PaginaPacientes() {
         </>}
       </FranjaResumen>
 
-      <Seccion ico="sliders-horizontal" titulo="Filtros" extra={<span className="ck-hint">Se aplican a la tabla, al CSV y a las acciones masivas</span>} ancla={ancla}>
+      <Seccion ico="sliders-horizontal" titulo="Filtros" extra={<span className="text-xs text-muted-foreground">Se aplican a la tabla, al CSV y a las acciones masivas</span>} ancla={ancla}>
         <Filtros f={f} poner={poner} conteo={lista.datos?.conteo} op={op} />
       </Seccion>
 
-      <Seccion ico="table-2" titulo="Expedientes" extra={<span className="ck-hint">{lista.datos ? `${nf(lista.datos.total)} resultado${lista.datos.total === 1 ? '' : 's'}` : ''}</span>}>
+      <Seccion ico="table-2" titulo="Expedientes" extra={<span className="text-xs text-muted-foreground">{lista.datos ? `${nf(lista.datos.total)} resultado${lista.datos.total === 1 ? '' : 's'}` : ''}</span>}>
         <ListaPacientes
           d={lista.datos} error={lista.error} recargar={lista.recargar} f={f} puede={puede} limpiar={() => poner({ ...api.FILTROS_INICIO, orden: f.orden })}
           irPagina={(page) => { poner({ page }); ancla.current?.scrollIntoView({ behavior: 'smooth', block: 'start' }); }}
@@ -132,6 +126,6 @@ export function PaginaPacientes() {
       <VistaRapida p={rapida} onCerrar={() => setRapida(null)} puede={puede} />
       <ModalNuevoPaciente abierto={nuevo} onCerrar={() => setNuevo(false)} onCreado={(p) => { setNuevo(false); setRegistrado(p); }} />
       <AccionesRapidas p={registrado} onCerrar={() => setRegistrado(null)} />
-    </div>
+    </Pagina>
   );
 }

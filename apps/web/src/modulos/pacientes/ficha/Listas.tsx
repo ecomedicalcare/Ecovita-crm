@@ -1,10 +1,10 @@
 import { pdf as pdfNota } from '../../notas/api';
 import type { DatosFicha } from '@ecovita/shared';
 import { Icono, toast } from '@/kit';
+import { Insignia } from '@/components/ecognia/Insignias';
 import { verPdf } from '../../medicolegal/pdf/archivo';
 import { Act, Badge, Btn, Cabecera, Item, VacioPv, fechaPv, fechaLocal } from './piezas';
 import { pdfEval, pdfInd, pdfPacs } from './abrir';
-import '@/kit/estilos/modulos/pacientes-ficha.css';
 
 /**
  * Pestañas de listas (pac_render_tab_citas, _evals, _notas, _estudios, _indicaciones, _docs): cada una con su cabecera,
@@ -19,7 +19,7 @@ export function Citas({ d, id }: P) {
     <>
       <Cabecera ico="calendar" titulo="Historial de citas" cta={cta} />
       {!d.citas.length ? <VacioPv ico="calendar" txt="No hay citas registradas para este paciente." cta={cta} /> : (
-        <div className="pv-list">
+        <div className="flex flex-col gap-2">
           {d.citas.map((c, i) => {
             const futura = fechaLocal(c.fecha).getTime() > Date.now();
             return <Item key={c.id} i={i} ico={futura ? 'calendar-clock' : 'calendar-check'} t={c.estudio ?? 'Cita médica'} tono={futura ? 'info' : ''}
@@ -37,7 +37,7 @@ export function Evaluaciones({ d, id, crear }: P & { crear: boolean }) {
     <>
       <Cabecera ico="stethoscope" titulo="Evaluaciones médicas" cta={cta} />
       {!d.evals.length ? <VacioPv ico="stethoscope" txt="Sin evaluaciones médicas registradas." cta={cta} /> : (
-        <div className="pv-list">
+        <div className="flex flex-col gap-2">
           {d.evals.map((e, i) => (
             <Item key={e.id} i={i} ico="stethoscope" t={e.codigo} s={`${fechaPv(e.fecha, true)}${e.medico ? ` · ${e.medico}` : ''}`} badge={<Badge estado={e.estado} />}
               acts={<><Act onClick={() => pdfEval(e.id)} ico="eye" t="Ver PDF" /><Act to={`/evaluacion_medica/${e.id}/editar`} ico="pencil" t="Editar" /></>} />
@@ -55,7 +55,7 @@ export function Notas({ d, crear }: P & { crear: boolean }) {
     <>
       <Cabecera ico="file-pen-line" titulo="Notas de evolución" cta={<>{cta}<Btn to={`/notas-evolucion?q=${encodeURIComponent(`${d.paciente.nombre} ${d.paciente.apellido ?? ''}`.trim())}`} ico="files" txt="Ver todas" /></>} />
       {!notas.length ? <VacioPv ico="file-pen-line" txt="Sin notas de evolución registradas." cta={cta} /> : (
-        <div className="pv-list">
+        <div className="flex flex-col gap-2">
           {notas.map((n, i) => (
             <Item key={n.id} i={i} ico="file-pen-line" t={n.codigo} s={`Evaluación ${n.evalCodigo ?? ''} · ${fechaPv(n.fecha)}`}
               badge={<Badge estado={n.estado} texto={n.estado === 'finalizado' ? 'Finalizada' : undefined} />}
@@ -73,9 +73,9 @@ export function Estudios({ d, id, crear }: P & { crear: boolean }) {
     <>
       <Cabecera ico="microscope" titulo="Estudios · PACS Imágenes" cta={cta} />
       {!d.estudios.length ? <VacioPv ico="microscope" txt="Sin estudios de imagen registrados." cta={cta} /> : (
-        <div className="pv-list">
+        <div className="flex flex-col gap-2">
           {d.estudios.map((e, i) => (
-            <Item key={e.id} i={i} ico="microscope" t={<>{e.numero}{e.urgente && <> <span className="pv-chip pv-chip--danger"><Icono n="siren" /> Urgente</span></>}</>}
+            <Item key={e.id} i={i} ico="microscope" t={<>{e.numero}{e.urgente && <> <Insignia tono="peligro" icono="siren">Urgente</Insignia></>}</>}
               s={[e.tipo, e.modalidad, e.solicitud ? fechaPv(e.solicitud) : '—', e.interpreta].filter(Boolean).join(' · ')} badge={<Badge estado={e.estado} />}
               acts={<><Act to={`/pacs/${e.id}`} ico="eye" t="Ver" />{e.informeFinal && <Act onClick={() => pdfPacs(e.id)} ico="file-text" t="PDF" />}</>} />
           ))}
@@ -92,7 +92,7 @@ export function Indicaciones({ d, id, crear }: P & { crear: boolean }) {
     <>
       <Cabecera ico="notebook-pen" titulo="Indicaciones médicas" cta={cta} />
       {!inds.length ? <VacioPv ico="notebook-pen" txt="Sin indicaciones médicas registradas." cta={cta} /> : (
-        <div className="pv-list">
+        <div className="flex flex-col gap-2">
           {inds.map((x, i) => (
             <Item key={x.id} i={i} ico="notebook-pen" t={x.numero} badge={<Badge estado={x.estado} />}
               s={<>{fechaPv(x.emision)}{x.medico ? ` · ${x.medico}` : ''}{x.impresa > 0 && <> · <Icono n="printer" /> {x.impresa}x</>}</>}
@@ -111,7 +111,7 @@ export function Documentos({ d, id, crear }: P & { crear: boolean }) {
     <>
       <Cabecera ico="file-signature" titulo="Documentos médico-legales" cta={<>{cta}<Btn to="/medico-legales" ico="files" txt="Ver todos" /></>} />
       {!docs.length ? <VacioPv ico="file-signature" txt="Sin documentos legales registrados." cta={cta} /> : (
-        <div className="pv-list">
+        <div className="flex flex-col gap-2">
           {docs.map((x, i) => (
             <Item key={x.id} i={i} ico="file-signature" t={x.tipo ?? 'Documento'} s={`${fechaPv(x.fecha, true)}${x.medico ? ` · ${x.medico}` : ''}`} badge={<Badge estado={x.estado} />}
               acts={<><Act to={`/medico-legales/${x.id}`} ico="eye" t="Ver" />{x.estado !== 'pendiente' && <Act ico="file-text" t="PDF" onClick={() => void verPdf(x.id).catch((e: Error) => toast('error', e.message))} />}</>} />

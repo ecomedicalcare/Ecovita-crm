@@ -1,5 +1,5 @@
 import { Icono } from '@/kit';
-import { Seccion } from '../pacientes/Seccion';
+import { Seccion } from '@/kit/Seccion';
 import type { EstadoBase } from './tipos';
 import '@/kit/estilos/modulos/migracion.css';
 
