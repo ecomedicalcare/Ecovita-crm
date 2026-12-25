@@ -1,7 +1,8 @@
 import { useCallback, useEffect, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { FILTROS_INV0, ORDENES_INV, VISTAS_INV, type ArticuloInv, type FiltrosInv, type OrdenCompraDet, type VistaInv } from '@ecovita/shared';
-import { abrirMenu, AccionesCabecera, Boton, BotonIcono, FranjaResumen, Icono, nf, Paginacion, PestanasGoo, toast, type ItemMenu } from '@/kit';
+import { AccionesCabecera, Apilado, BarraHerramientas, Boton, CabeceraPagina, Cargando, ConteoElegidos, FranjaResumen, IndicadorVivo, Lista, nf, Pagina, Paginacion, PestanasGoo, hayCapaAbierta, toast, type ItemMenu } from '@/kit';
+import { Vacio } from '@/components/ecognia/Vacio';
 import { useConsulta } from '@/lib/consulta';
 import * as api from './api';
 import { eliminar, estatus, revertir } from './acciones';
@@ -25,9 +26,8 @@ import { ModalRecibir } from './compras/ModalRecibir';
 import { PanelOrden } from './compras/PanelOrden';
 import { ModalInsumos } from './estudios/ModalInsumos';
 import { err, rd } from './util';
-import './inventario.css';
-import './inventario-2.css';
-import './compras/compras.css';
+import { MAS, MENOS, SUB } from './clases';
+import '@/estilos/modulos-propios.css';
 
 /**
  * Inventario médico: cifras con su «Resumen», requiere atención, vistas con conteo, filtros en la URL, existencias
@@ -63,19 +63,19 @@ export default function PaginaInventario() {
   const ver = (id: number | null) => urlSet({ id });
   const irLista = () => document.getElementById('ivLista')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
   // Al elegir una vista desde las cifras o el pulso se baja hasta su barra, para ver cuál quedó activa (app-7 P1)
-  const irVista = () => document.querySelector('main .iv-vistas')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  const irVista = () => document.querySelector('main [data-iv-vistas]')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
 
   useEffect(() => { const t = window.setTimeout(() => { if (q.trim() !== f.q) poner({ q: q.trim() }); }, 300); return () => window.clearTimeout(t); }, [q]); // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => { if (sp.has('nuevo') || sp.has('mov')) urlSet({ nuevo: null, mov: null }); }, []); // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => {
     const k = (e: KeyboardEvent) => {
       const ae = document.activeElement as HTMLInputElement | null, escribiendo = ae?.isContentEditable || /TEXTAREA|SELECT/.test(ae?.tagName ?? '') || (ae?.tagName === 'INPUT' && !/checkbox|radio|button/.test(ae.type));
-      if (e.key === '/' && !escribiendo && !document.querySelector('.ck-modal-ov, .ck-modal-ov.is-open, .ck-drawer.is-open')) { e.preventDefault(); document.getElementById('ivBuscar')?.focus(); }
+      if (e.key === '/' && !escribiendo && !hayCapaAbierta()) { e.preventDefault(); document.getElementById('ivBuscar')?.focus(); }
     };
     document.addEventListener('keydown', k); return () => document.removeEventListener('keydown', k);
   }, []);
 
-  if (!op) return <div className="ck-page"><div className="eco-esqueleto" aria-busy="true"><i /><i /><i /></div></div>;
+  if (!op) return <Pagina><Cargando /></Pagina>;
   // mientras llega la otra vista se conservan los datos previos: solo sirven si son del mismo tipo (artículos o movimientos)
   const p = op.perm, d = lista.datos && ('entradas_valor' in lista.datos) === esMov ? lista.datos : undefined, hayFiltro = !!(f.q || f.categoria || f.area || f.almacen || f.tipo || f.desde || f.hasta);
   const moverA = (tipo: 'entrada' | 'salida', as: ArticuloInv[], sub?: string) => setMov({ tipo, subtipo: sub, articulos: as.map((a) => ({ a, cantidad: tipo === 'entrada' && a.sugerido > 0 ? a.sugerido : 1 })) });
@@ -100,58 +100,55 @@ export default function PaginaInventario() {
     aviso: (v === 'agotados' && cuenta?.agotados) || (v === 'vencer' && cuenta?.vencer) ? 'danger' as const : v === 'reponer' && cuenta?.reponer ? 'warn' as const : undefined }))
     .concat([{ valor: 'compras' as VistaInv, etiqueta: 'Órdenes de compra', icono: 'clipboard-list', color: '#0e7490', contador: undefined, aviso: undefined }]);
   return (
-    <div className="ck-page ck-apilado iv-page">
-      <header className="ck-header">
-        <div><h1 className="ck-title"><span className="ck-title__ico"><Icono n="warehouse" /></span> Inventario médico</h1>
-          <p className="ck-sub">Insumos, contrastes y materiales del centro: existencias, kardex, entradas y salidas con comprobante, conteo físico y reportes.</p></div>
-        <AccionesCabecera mas={mas} etiquetaMas="Más opciones" celular={[
+    <Pagina>
+      <CabeceraPagina icono="warehouse" titulo="Inventario médico"
+        sub="Insumos, contrastes y materiales del centro: existencias, kardex, entradas y salidas con comprobante, conteo físico y reportes."
+        acciones={<AccionesCabecera mas={mas} etiquetaMas="Más opciones" celular={[
           { ico: 'file-chart-column', txt: 'Reportes', fn: () => setRep({}) },
           p.mover && { ico: 'clipboard-check', txt: 'Conteo físico', fn: () => setConteo(true) },
           p.mover && { ico: 'package-minus', txt: 'Salida', fn: () => setMov({ tipo: 'salida' }) },
           p.mover && { ico: 'package-plus', txt: 'Entrada', fn: () => setMov({ tipo: 'entrada' }) }]}>
           <Boton variante="ghost" icono="file-chart-column" onClick={() => setRep({})}>Reportes</Boton>
           {p.mover && <Boton variante="ghost" icono="clipboard-check" onClick={() => setConteo(true)}>Conteo físico</Boton>}
-          {p.mover && <Boton variante="soft" icono="package-minus" className="iv-btn-salida" onClick={() => setMov({ tipo: 'salida' })}>Salida</Boton>}
-          {p.mover && <Boton variante="soft" icono="package-plus" className="iv-btn-entrada" onClick={() => setMov({ tipo: 'entrada' })}>Entrada</Boton>}
+          {p.mover && <Boton variante="soft" icono="package-minus" onClick={() => setMov({ tipo: 'salida' })}>Salida</Boton>}
+          {p.mover && <Boton variante="soft" icono="package-plus" onClick={() => setMov({ tipo: 'entrada' })}>Entrada</Boton>}
           {p.editar && <Boton variante="primary" icono="plus" onClick={() => setArt({})}>Nuevo artículo</Boton>}
-        </AccionesCabecera>
-      </header>
-      <PestanasGoo className="iv-vistas" controla="ivLista" etiqueta="Vista del inventario" activa={f.vista} onCambiar={(v) => poner({ vista: v as VistaInv })} pestanas={vistas} />
+        </AccionesCabecera>} />
+      <div data-iv-vistas><PestanasGoo controla="ivLista" etiqueta="Vista del inventario" activa={f.vista} onCambiar={(v) => poner({ vista: v as VistaInv })} pestanas={vistas} /></div>
       <FranjaResumen titulo="Pulso del inventario" cifras={cifrasInv(r, (v) => { poner({ vista: v }); irVista(); })}
-        meta={<span className="ck-live" title="Se actualiza solo cada 30 segundos"><span className="ck-live__dot" /><span>En vivo</span></span>}>
+        meta={<span title="Se actualiza solo cada 30 segundos"><IndicadorVivo /></span>}>
         {(cerrar) => <PulsoInv r={r} vista={(v) => { cerrar(); poner({ vista: v }); irVista(); }} ver={(id) => { cerrar(); ver(id); }}
           acc={{ mover: p.mover, reponer: (a) => { cerrar(); moverA('entrada', [a], 'compra'); }, salida: (a) => { cerrar(); moverA('salida', [a], 'vencido'); },
             compras: () => void import('./pdf/acciones').then((m) => m.verReporte('reposicion', {})).catch((e: Error) => toast('error', e.message)),
             orden: p.editar ? (as) => { cerrar(); setOc({ articulos: as }); } : undefined }} />}
       </FranjaResumen>
-      <section className="ck-apilado" id="ivLista">
+      <Apilado como="section" id="ivLista">
         {esOC ? <ListaOrdenes puede={p} ver={(id) => urlSet({ oc: id })} nueva={() => setOc({})} proveedores={() => setProvs(true)} /> : <>
         <FiltrosInvBar f={f} op={op} r={r} q={q} setQ={setQ} poner={poner} quitar={quitar} />
-        <div className="ck-card ck-lista iv-lista">
-          <div className="ck-lista__tools">
-            <div>{seleccion.length > 0 ? <div className="ck-bulk">
-              <span className="ck-bulk__count">{nf(seleccion.length)} seleccionado(s)</span>
+        <Lista etiqueta={esMov ? 'Movimientos' : 'Existencias'}>
+          <BarraHerramientas>
+            <div className="flex min-w-0 flex-wrap items-center gap-2">{seleccion.length > 0 ? <>
+              <ConteoElegidos n={seleccion.length} texto="seleccionado(s)" />
               {p.mover && <Boton variante="soft" tamano="sm" icono="package-plus" onClick={() => moverA('entrada', seleccion)}>Entrada</Boton>}
               {p.mover && <Boton variante="soft" tamano="sm" icono="package-minus" onClick={() => moverA('salida', seleccion.filter((a) => a.stock_actual > 0))}>Salida</Boton>}
               {p.editar && <Boton variante="soft" tamano="sm" icono="clipboard-list" onClick={() => setOc({ articulos: seleccion })}>Orden de compra</Boton>}
               {p.eliminar && <Boton variante="danger-ghost" tamano="sm" icono="trash-2" onClick={() => acc.eliminar(seleccion.map((a) => a.id))}>Eliminar</Boton>}
               <Boton variante="ghost" tamano="sm" onClick={() => setSel([])}>Quitar selección</Boton>
-            </div> : <span className="ck-count iv-hint">{esMov ? 'Cada movimiento tiene su comprobante · 20 por página' : 'Toca un artículo para ver su kardex · 15 por página'}</span>}</div>
-            <div className="ck-lista__der">
-              {lista.actualizando && <span className="iv-vivo" aria-label="Actualizando" />}
-              {d && (esMov ? <span className="ck-count"><b>{nf(d.total)}</b> movimiento(s) · <span className="iv-mas">+{rd((d as api.PaginaMov).entradas_valor)}</span> · <span className="iv-menos">−{rd((d as api.PaginaMov).salidas_valor)}</span></span>
-                : <span className="ck-count"><b>{nf(d.total)}</b> artículo(s) · {rd((d as api.PaginaArt).valor)}</span>)}
+            </> : <span className={SUB}>{esMov ? 'Cada movimiento tiene su comprobante · 20 por página' : 'Toca un artículo para ver su kardex · 15 por página'}</span>}</div>
+            <div className="ml-auto flex flex-wrap items-center gap-2 text-sm">
+              {lista.actualizando && <span className="size-2 rounded-full bg-primary animable:animate-pulse" role="status" aria-label="Actualizando" />}
+              {d && (esMov ? <span><b>{nf(d.total)}</b> movimiento(s) · <span className={MAS}>+{rd((d as api.PaginaMov).entradas_valor)}</span> · <span className={MENOS}>−{rd((d as api.PaginaMov).salidas_valor)}</span></span>
+                : <span><b>{nf(d.total)}</b> artículo(s) · {rd((d as api.PaginaArt).valor)}</span>)}
             </div>
-          </div>
-          {lista.error && !d ? <div className="ck-empty"><div className="ck-empty__ico"><Icono n="triangle-alert" /></div><div className="ck-empty__t">No se pudo cargar el inventario</div>
-              <div className="ck-empty__s">{lista.error}</div><Boton variante="ghost" tamano="sm" icono="rotate-ccw" onClick={() => void lista.recargar()}>Reintentar</Boton></div>
-            : !d ? <div className="eco-esqueleto" aria-busy="true"><i /><i /><i /></div>
-            : esMov ? <TablaMovs d={d as api.PaginaMov} op={op} filtrado={hayFiltro} limpiar={quitar} ver={ver} comprobante={comprobante} revertir={(m) => void revertir(m).then((ok) => ok && listo())} />
-            : <TablaArt d={d as api.PaginaArt} op={op} vista={f.vista} sel={sel} setSel={setSel} filtrado={hayFiltro} limpiar={quitar} acc={acc} nuevo={() => setArt({})} catalogo={() => setCat(true)} />}
-          {d && d.total > 0 && <Paginacion pagina={d.page} paginas={d.pages} total={d.total} desde={d.desde_n} hasta={d.hasta_n}
-            onIr={(n) => { urlSet({ p: n > 1 ? n : null }); irLista(); }} />}
-        </div></>}
-      </section>
+          </BarraHerramientas>
+          {lista.error && !d ? <Vacio caso="error" titulo="No se pudo cargar el inventario" detalle={lista.error} onReintentar={() => void lista.recargar()} />
+            : !d ? <Cargando n={2} clase="p-4" />
+            : esMov ? <TablaMovs d={d as api.PaginaMov} op={op} filtrado={hayFiltro} limpiar={quitar} ver={ver} comprobante={comprobante} revertir={(m) => void revertir(m).then((ok) => ok && listo())}
+              paginacion={<Paginacion pagina={d.page} paginas={d.pages} total={d.total} desde={d.desde_n} hasta={d.hasta_n} onIr={(n) => { urlSet({ p: n > 1 ? n : null }); irLista(); }} />} />
+            : <TablaArt d={d as api.PaginaArt} op={op} vista={f.vista} sel={sel} setSel={setSel} filtrado={hayFiltro} limpiar={quitar} acc={acc} nuevo={() => setArt({})} catalogo={() => setCat(true)}
+              paginacion={<Paginacion pagina={d.page} paginas={d.pages} total={d.total} desde={d.desde_n} hasta={d.hasta_n} onIr={(n) => { urlSet({ p: n > 1 ? n : null }); irLista(); }} />} />}
+        </Lista></>}
+      </Apilado>
       <Kardex id={kid} op={op} onCerrar={() => ver(null)} mover={(t, as) => moverA(t, as)} transferir={(a, almacen, lote) => setMov({ tipo: 'transferencia', almacen_id: almacen, articulos: [{ a, lote_id: lote }] })} editar={(a) => setArt({ a })} comprobante={comprobante}
         revertir={(m) => void revertir(m).then((ok) => ok && listo())} />
       <ModalArticulo pedido={art} op={op} onCerrar={() => setArt(null)} alGuardar={(id) => ver(id)} />
@@ -165,6 +162,6 @@ export default function PaginaInventario() {
       <ModalRecibir orden={rec} op={op} onCerrar={() => setRec(null)} listo={(n) => comprobante(n)} />
       <ModalProveedores abierto={provs} puede={p.editar} onCerrar={() => setProvs(false)} />
       <ModalInsumos abierto={ins} op={op} onCerrar={() => setIns(false)} />
-    </div>
+    </Pagina>
   );
 }
