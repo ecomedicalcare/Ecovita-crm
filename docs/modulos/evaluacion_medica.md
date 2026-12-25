@@ -46,7 +46,7 @@ Al cerrar evaluacion-3: Historia clínica › Documentos y Pacientes abren las e
 
 ### PDF, archivos y envíos → evaluacion-3
 - [x] PDF con los ajustes `eval_pdf_*` (confidencial, firma, sello y su posición) y el texto `eval_tox_normal_texto` (evaluacion-3 parte 1)
-- [ ] Estudios adjuntos: subir (también en modo ver, con permiso), listar, ver en el visor, eliminar, feed
+- [x] Estudios adjuntos: subir (también en modo ver y ya firmada, con permiso), listar, ver en el visor y eliminar (firmada no: se reabre)
 - [x] Correo con el PDF adjunto; envío a empresas (`empresa-correo-helpers.php`) — evaluacion-3 parte 2
 - [x] ZIP: generar y descargar (selección ≤ 50 o filtro ≤ 100) — evaluacion-3 parte 2
 
@@ -257,3 +257,20 @@ Al cerrar evaluacion-3: Historia clínica › Documentos y Pacientes abren las e
 ## Diseño de la hoja (doc-4a, Carlos, 19-dic-2026)
 - [x] El PDF sale con el diseño de Plantillas › Diseño de la hoja si «Usar el diseño nuevo» está encendido al firmar; el
       documento guarda ese diseño (`diseno_id`, migración 130) y lo firmado antes sale con la hoja de siempre. Prueba e2e 22.
+
+## Parte B · fallas corregidas (24-dic-2026, Carlos: «tiene varios inconvenientes»)
+- [x] **Se borraba lo escrito** al volver a la pestaña o a la app después de 15 s, al cambiar los umbrales y si se seguía
+      escribiendo mientras guardaba. Ahora manda lo escrito y queda como «Cambios sin guardar».
+- [x] **Salir por el menú, un enlace o «Atrás»** con cambios no preguntaba: ahora «¿Descartar los cambios?».
+- [x] **La firma del paciente no dibujaba:** el lienzo aparece después que el modal y el pad no se iniciaba. Corregido en
+      la pieza del kit (`kit/usePad.ts`), que usan también Médico-legales e Inventario.
+- [x] **Dos personas con la misma evaluación:** el segundo guardado borraba lo del primero sin decir nada. Ahora avisa
+      (409 `cambio_ajeno`) y se elige «Guardar encima» o «Seguir editando».
+- [x] **«Extraer datos» de laboratorio** tomaba el valor del análisis vecino, del rango de referencia o de la unidad (×10³).
+- [x] **Certificado de aptitud sin conclusión:** salía firmado con «—». Ahora explica que falta la aptitud.
+- [x] **Con fin-13 encendido**, «Factura primero» sale al abrir la evaluación nueva, no después de llenarla.
+- [x] Estudios: se adjuntan también a una firmada; quitarlos de una firmada pide reabrirla (también en la API).
+- [x] «Si no eliges, firma el médico asignado a tu usuario» era falso (firmar exige elegirlo): texto corregido.
+- Prueba: `e2e/flujos/46-evaluacion-no-pierde.spec.ts` y `packages/shared/test/evaluacion-lectura.test.ts`.
+- **Esperan a Carlos:** el lápiz «Editar» de una firmada abre solo lectura; la barra de guardar tapa mucho en el celular;
+  la leyenda repetida de «Últimos 30 días»; y la clasificación «Sano» con la presión en 150/95.

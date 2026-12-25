@@ -59,6 +59,7 @@ export async function ver(q: Quien, id: number, descargar: boolean, p: Peticion)
 
 export async function eliminar(q: Quien, id: number, p: Peticion): Promise<{ ok: true }> {
   exigir(puede(q, 'puede_crear_evaluaciones'), 'No tienes permiso para quitar estudios.');
+  if ((await evaluacion((await filaArchivo(id)).evalId)).estado === 'finalizado') throw err('La evaluación está firmada: reábrela con su motivo para quitar un estudio.', 409, 'firmada');
   const a = await uno<Fila>(`UPDATE clinico.evaluacion_archivos SET deleted_at = now(), deleted_by = :u, motivo_borrado = 'Quitado desde la evaluación'
     WHERE id = :id AND deleted_at IS NULL RETURNING evaluacion_id::int AS eid, coalesce(nombre_mostrar, 'archivo') AS nombre`, { id, u: q.uid });
   if (!a) throw err('Archivo no encontrado.', 404, 'no_encontrado');

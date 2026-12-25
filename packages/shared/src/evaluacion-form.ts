@@ -53,12 +53,16 @@ export interface FormEval {
   /** La cita de la Agenda que la pidió (evaluacion-4). */
   cita: { id: number; fecha: string; estudio: string } | null;
   doc_id: number | null; plantillaConsentimiento: number | null; notas: number;
+  /** Cuándo se guardó por última vez: vuelve en GuardarEval para no pisar lo que otra persona guardó mientras tanto. */
+  version?: string;
 }
 export interface GuardarEval {
   id?: number; paciente_id: number; estado: 'borrador' | 'finalizado'; valores: ValoresEval; extra: ExtraEval; motivo: MotivoEval; peso_unidad: 'kg' | 'lbs';
   medico_firma_id: number | null; empresa_id: number | null; vigencia_dias: number; actividad_fisica: string; aptitud: string; guardar_empresa?: boolean;
+  /** Sin versión no se comprueba (así «guardar encima» lo decide la persona). */
+  version?: string;
 }
-export interface RespGuardarEval { ok: true; id: number; codigo: string; estado: string; msg: string; empresa_completada: number;
+export interface RespGuardarEval { ok: true; version?: string; id: number; codigo: string; estado: string; msg: string; empresa_completada: number;
   /** Al firmar: la historia clínica que se prellenó (evaluacion-4). */
   historia?: { numero: string; nueva: boolean; datos: number; alergias: number; vacunas: number; medicamentos: number; consulta: boolean } | null }
 export interface FirmaMedicoEval { firma: string | null; sello: string | null; sello_forma: string }

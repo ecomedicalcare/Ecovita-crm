@@ -28,7 +28,12 @@ export async function docPantalla(d: FormEval, fe: Fe): Promise<DocEval> {
   const c = await ctx(d.id, fe.medico ?? 0);
   return { f: d, v: fe.v, ex: fe.ex, motivo: fe.motivo, unidad: fe.unidad, empresa: d.empresas.find((e) => e.id === fe.empresa) ?? null, dias: fe.dias, ctx: c, previa: true };
 }
-const html = (d: DocEval, tipo: TipoPdf, idioma: IdiomaApt) => (tipo === 'aptitud' ? documentoAptitud(d, idioma) : documentoEval(d));
+const html = (d: DocEval, tipo: TipoPdf, idioma: IdiomaApt) => {
+  if (tipo !== 'aptitud') return documentoEval(d);
+  // Sin conclusión, el certificado salía firmado con el resultado en blanco («—»)
+  if (!d.previa && !d.v.aptitud) throw new Error('Esta evaluación no tiene conclusión de aptitud: no hay certificado que emitir. Reábrela y elige la aptitud.');
+  return documentoAptitud(d, idioma);
+};
 
 /** Abre la ventana antes de pedir los datos (si no, el navegador la bloquea), escribe el documento y lo pagina. */
 export async function verPdf(obtener: () => Promise<DocEval>, tipo: TipoPdf = 'expediente', idioma: IdiomaApt = 'es') {
