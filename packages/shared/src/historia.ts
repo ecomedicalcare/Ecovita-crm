@@ -3,6 +3,7 @@
  * acumulativo por paciente, consultas en borrador o cerradas (firmadas), antecedentes, alergias, medicación, vacunas y
  * signos vitales. Catálogos iguales a los del CRM; los tipos viajan entre la API y la web.
  */
+import { SIGNOS_VITALES, bandaNormalSv, sentidoSv, type ClaveSv } from './signos-vitales.js';
 export const TIPOS_CONSULTA: Record<string, [string, string, string]> = {
   primera: ['Primera vez', 'user-plus', '#0d9488'], consulta: ['Consulta', 'stethoscope', '#2563eb'], seguimiento: ['Seguimiento', 'repeat', '#7c3aed'],
   control: ['Control', 'calendar-check', '#0891b2'], resultados: ['Lectura de resultados', 'file-search', '#d97706'], urgencia: ['Urgencia', 'siren', '#dc2626'],
@@ -31,14 +32,28 @@ export const SISTEMAS: Record<string, [string, string, string]> = {
   neuro: ['Neurológico', 'brain', 'Sin déficit motor ni sensitivo aparente. Marcha conservada.'],
   piel: ['Piel y faneras', 'hand', 'Normocoloreada, sin lesiones.'],
 };
-/** Signos vitales: [etiqueta, unidad, mínimo aceptado, máximo aceptado, normal bajo, normal alto, decimales]. */
-export const SIGNOS = {
-  presion_sistolica: ['PA sistólica', 'mmHg', 50, 260, 90, 139, 0], presion_diastolica: ['PA diastólica', 'mmHg', 30, 160, 60, 89, 0],
-  frecuencia_cardiaca: ['Frec. cardíaca', 'lpm', 25, 230, 60, 100, 0], frecuencia_resp: ['Frec. respiratoria', 'rpm', 5, 80, 12, 20, 0],
-  temperatura: ['Temperatura', '°C', 32, 43, 36.0, 37.5, 1], saturacion_o2: ['Saturación O₂', '%', 50, 100, 95, 100, 0],
-  peso: ['Peso', 'kg', 0.3, 400, null, null, 1], talla: ['Talla', 'cm', 30, 250, null, null, 1], glucosa: ['Glucosa', 'mg/dL', 20, 900, 70, 140, 0],
-  perimetro_abdominal: ['Perímetro abdominal', 'cm', 30, 250, null, null, 1],
-} as const satisfies Record<string, readonly [string, string, number, number, number | null, number | null, number]>;
+/**
+ * Signos vitales: [etiqueta, unidad, mínimo aceptado, máximo aceptado, normal bajo, normal alto, decimales].
+ * Las cifras salen de la tabla única (signos-vitales.ts, fcu-1; presión con ACC/AHA 2017, Carlos 25-dic-2026): aquí solo
+ * quedan las etiquetas cortas de Historia y la clave de cada columna de `clinico.hc_signos_vitales`.
+ */
+const ETIQUETAS_SIGNO = {
+  presion_sistolica: ['PA sistólica', 'ta_sistolica'], presion_diastolica: ['PA diastólica', 'ta_diastolica'],
+  frecuencia_cardiaca: ['Frec. cardíaca', 'fc'], frecuencia_resp: ['Frec. respiratoria', 'fr'], temperatura: ['Temperatura', 'temperatura'],
+  saturacion_o2: ['Saturación O₂', 'spo2'], peso: ['Peso', 'peso'], talla: ['Talla', 'talla'], glucosa: ['Glucosa', 'glucemia'],
+  perimetro_abdominal: ['Perímetro abdominal', 'perimetro_abdominal'],
+} as const satisfies Record<string, readonly [string, ClaveSv]>;
+type DefSigno = readonly [string, string, number, number, number | null, number | null, number];
+/** El normal alto es inclusivo aquí (139 → 119 con ACC/AHA): el límite exclusivo de la tabla única menos un paso. */
+function defSigno([etiqueta, clave]: readonly [string, ClaveSv]): DefSigno {
+  const d = SIGNOS_VITALES[clave], b = bandaNormalSv(clave), dec = d.paso < 1 ? 1 : 0;
+  const ultimo = d.reglas.find(([, e]) => e === 'ok')?.[0] == null;
+  const alto = b ? (ultimo ? d.max : Math.round((b[1] - d.paso) * 10) / 10) : null;
+  return [etiqueta, d.unidad, d.min, d.max, b ? b[0] : null, alto, dec];
+}
+export const SIGNOS = Object.fromEntries(Object.entries(ETIQUETAS_SIGNO).map(([k, e]) => [k, defSigno(e)])) as Record<keyof typeof ETIQUETAS_SIGNO, DefSigno>;
+/** Clave de la tabla única para cada signo de Historia. */
+export const CLAVE_SV_DE_SIGNO = Object.fromEntries(Object.entries(ETIQUETAS_SIGNO).map(([k, [, c]]) => [k, c])) as Record<keyof typeof ETIQUETAS_SIGNO, ClaveSv>;
 export type ClaveSigno = keyof typeof SIGNOS;
 export const CLAVES_SIGNOS = Object.keys(SIGNOS) as ClaveSigno[];
 export type Signos = Record<ClaveSigno, number | null> & { imc: number | null };
@@ -73,9 +88,7 @@ export function categoriaImc(v: number | null | undefined): [string, 'ok' | 'war
 }
 /** «alto» / «bajo» / «ok» según el rango normal del signo ('' si no tiene rango). */
 export function banderaSigno(k: ClaveSigno, v: number | null | undefined): '' | 'alto' | 'bajo' | 'ok' {
-  const d = SIGNOS[k];
-  if (v == null || d[4] == null || d[5] == null) return '';
-  return v > d[5] ? 'alto' : v < d[4] ? 'bajo' : 'ok';
+  return v == null ? '' : sentidoSv(CLAVE_SV_DE_SIGNO[k], v);
 }
 
 export interface MedConsulta {

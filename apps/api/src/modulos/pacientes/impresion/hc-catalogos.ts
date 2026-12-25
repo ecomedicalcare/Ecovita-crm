@@ -1,3 +1,4 @@
+import { SIGNOS as SIGNOS_HC } from '@ecovita/shared';
 /** Catálogos de la historia clínica que usa el PDF del expediente. */
 export const TIPOS_CONSULTA: Record<string, string> = {
   primera: 'Primera vez', consulta: 'Consulta', seguimiento: 'Seguimiento', control: 'Control',
@@ -24,19 +25,10 @@ export const VIAS: Record<string, string> = {
   oral: 'Oral', intravenosa: 'Intravenosa', intramuscular: 'Intramuscular', subcutanea: 'Subcutánea',
   topica: 'Tópica', inhalatoria: 'Inhalatoria', sublingual: 'Sublingual', otra: 'Otra',
 };
-/** Signos vitales: clave → [etiqueta, unidad, normal bajo, normal alto, decimales] (hc_signos_def). */
-export const SIGNOS: Record<string, [string, string, number | null, number | null, number]> = {
-  presion_sistolica: ['PA sistólica', 'mmHg', 90, 139, 0],
-  presion_diastolica: ['PA diastólica', 'mmHg', 60, 89, 0],
-  frecuencia_cardiaca: ['Frec. cardíaca', 'lpm', 60, 100, 0],
-  frecuencia_resp: ['Frec. respiratoria', 'rpm', 12, 20, 0],
-  temperatura: ['Temperatura', '°C', 36.0, 37.5, 1],
-  saturacion_o2: ['Saturación O2', '%', 95, 100, 0],
-  peso: ['Peso', 'kg', null, null, 1],
-  talla: ['Talla', 'cm', null, null, 1],
-  glucosa: ['Glucosa', 'mg/dL', 70, 140, 0],
-  perimetro_abdominal: ['Perímetro abdominal', 'cm', null, null, 1],
-};
+/** Signos vitales: clave → [etiqueta, unidad, normal bajo, normal alto, decimales], de la tabla única (fcu-1). */
+export const SIGNOS: Record<string, [string, string, number | null, number | null, number]> = Object.fromEntries(
+  Object.entries(SIGNOS_HC).map(([k, [l, u, , , nb, na, dec]]) => [k, [l, u, nb, na, dec]]),
+);
 /** Orden de severidad de las alergias (FIELD(severidad, 'anafilaxia','severa','moderada','leve')). */
 export const SEVERIDADES = ['anafilaxia', 'severa', 'moderada', 'leve'];
 

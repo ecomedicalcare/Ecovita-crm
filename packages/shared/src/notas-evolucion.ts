@@ -4,6 +4,8 @@
  * adenda (F2); guarda fecha y hora de la nota y de la firma (F4). Rangos de signos vitales: una sola tabla para la
  * pantalla, la API y el PDF (neRangosVitales del CRM, referencia de adultos).
  */
+import { SIGNOS_VITALES, type ReglaSv } from './signos-vitales.js';
+
 export type EstadoNota = 'borrador' | 'finalizado' | 'anulado';
 export type EvolNota = 'mejora' | 'estable' | 'empeora';
 export type OrigenNota = 'evaluacion' | 'consulta';
@@ -27,27 +29,18 @@ export const EVOLUCIONES: Record<EvolNota, { t: string; ico: string; color: stri
 };
 
 /** [límite superior EXCLUSIVO o null, estado, texto]; gana la primera regla que cumpla. */
-type Regla = [number | null, EstadoVital, string];
-export interface DefVital { label: string; corto: string; unit: string; step: number; min: number; max: number; ref: string; reglas: Regla[] }
-export const VITALES: Record<ClaveVital, DefVital> = {
-  ta_sistolica: { label: 'TA sistólica', corto: 'TA', unit: 'mmHg', step: 1, min: 40, max: 300, ref: '90–119',
-    reglas: [[70, 'critico', 'Hipotensión severa'], [90, 'bajo', 'Hipotensión'], [120, 'ok', 'Normal'], [130, 'aviso', 'Elevada'], [140, 'alto', 'HTA grado 1'], [180, 'alto', 'HTA grado 2'], [null, 'critico', 'Crisis hipertensiva']] },
-  ta_diastolica: { label: 'TA diastólica', corto: 'TAD', unit: 'mmHg', step: 1, min: 20, max: 200, ref: '60–79',
-    reglas: [[50, 'critico', 'Muy baja'], [60, 'bajo', 'Baja'], [80, 'ok', 'Normal'], [90, 'aviso', 'Elevada'], [120, 'alto', 'HTA'], [null, 'critico', 'Crisis hipertensiva']] },
-  fc: { label: 'Frecuencia cardíaca', corto: 'FC', unit: 'lpm', step: 1, min: 20, max: 300, ref: '60–100',
-    reglas: [[40, 'critico', 'Bradicardia severa'], [60, 'bajo', 'Bradicardia'], [101, 'ok', 'Normal'], [121, 'alto', 'Taquicardia'], [null, 'critico', 'Taquicardia marcada']] },
-  fr: { label: 'Frecuencia respiratoria', corto: 'FR', unit: 'rpm', step: 1, min: 4, max: 80, ref: '12–20',
-    reglas: [[8, 'critico', 'Bradipnea severa'], [12, 'bajo', 'Bradipnea'], [21, 'ok', 'Normal'], [30, 'alto', 'Taquipnea'], [null, 'critico', 'Taquipnea marcada']] },
-  temperatura: { label: 'Temperatura', corto: 'T', unit: '°C', step: 0.1, min: 30, max: 45, ref: '36.1–37.2',
-    reglas: [[35, 'critico', 'Hipotermia'], [36, 'bajo', 'Temperatura baja'], [37.3, 'ok', 'Normal'], [38, 'aviso', 'Febrícula'], [39.5, 'alto', 'Fiebre'], [null, 'critico', 'Fiebre alta']] },
-  spo2: { label: 'Saturación de O₂', corto: 'SpO₂', unit: '%', step: 1, min: 30, max: 100, ref: '≥ 95',
-    reglas: [[90, 'critico', 'Hipoxemia'], [95, 'bajo', 'Saturación baja'], [null, 'ok', 'Normal']] },
-  peso: { label: 'Peso', corto: 'Peso', unit: 'kg', step: 0.1, min: 0.5, max: 500, ref: '—', reglas: [] },
-  glucemia: { label: 'Glucemia', corto: 'Gluc.', unit: 'mg/dL', step: 0.1, min: 10, max: 1000, ref: '70–99 (ayunas)',
-    reglas: [[54, 'critico', 'Hipoglucemia severa'], [70, 'bajo', 'Hipoglucemia'], [100, 'ok', 'Normal'], [126, 'aviso', 'Elevada'], [250, 'alto', 'Hiperglucemia'], [null, 'critico', 'Hiperglucemia severa']] },
-  dolor_eva: { label: 'Dolor (EVA 0–10)', corto: 'EVA', unit: '/10', step: 1, min: 0, max: 10, ref: '0 = sin dolor',
-    reglas: [[1, 'ok', 'Sin dolor'], [4, 'aviso', 'Dolor leve'], [7, 'alto', 'Dolor moderado'], [null, 'critico', 'Dolor severo']] },
+type Regla = ReglaSv;
+export interface DefVital { label: string; corto: string; unit: string; step: number; min: number; max: number; ref: string; reglas: readonly Regla[] }
+/** Etiquetas de Notas; las cifras y las reglas salen de la tabla única (signos-vitales.ts, fcu-1; ACC/AHA 2017). */
+const ETIQUETAS_VITAL: Record<ClaveVital, [string, string]> = {
+  ta_sistolica: ['TA sistólica', 'TA'], ta_diastolica: ['TA diastólica', 'TAD'], fc: ['Frecuencia cardíaca', 'FC'],
+  fr: ['Frecuencia respiratoria', 'FR'], temperatura: ['Temperatura', 'T'], spo2: ['Saturación de O₂', 'SpO₂'], peso: ['Peso', 'Peso'],
+  glucemia: ['Glucemia', 'Gluc.'], dolor_eva: ['Dolor (EVA 0–10)', 'EVA'],
 };
+export const VITALES = Object.fromEntries(Object.entries(ETIQUETAS_VITAL).map(([k, [label, corto]]) => {
+  const d = SIGNOS_VITALES[k as ClaveVital];
+  return [k, { label, corto, unit: d.unidad, step: d.paso, min: d.min, max: d.max, ref: d.ref, reglas: d.reglas }];
+})) as Record<ClaveVital, DefVital>;
 export const CLAVES_VITALES = Object.keys(VITALES) as ClaveVital[];
 
 /** neEvaluarVital: estado y texto de un valor, o null si no hay valor o no tiene rangos. */
