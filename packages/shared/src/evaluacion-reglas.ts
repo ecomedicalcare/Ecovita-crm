@@ -57,3 +57,14 @@ function correosMalos(v: O): ErrorEval[] {
     .filter(([c]) => hay(v[c]) && !CORREO.test(String(v[c]).trim())).map(([campo, seccion, t]) => ({ campo, seccion, mensaje: `${t} no es válido: «${String(v[campo]).trim()}».` }));
 }
 export const revisarEval = (g: Pick<GuardarEval, 'valores' | 'extra' | 'peso_unidad'>): ErrorEval[] => [...fueraDeLoPosible(g), ...filasIncompletas(g.extra), ...correosMalos(obj(g.valores))];
+
+/**
+ * Lo que exige «Completar y firmar» además del médico (Carlos, 25-dic-2026): toda evaluación lleva la firma del paciente y
+ * las laborales, además, su conclusión de aptitud. Lo usan el modal de firmar y la API; el borrador se guarda sin eso.
+ */
+export function faltaParaFirmar(e: { laboral: boolean; aptitud: unknown; firma: unknown }): ErrorEval[] {
+  const out: ErrorEval[] = [];
+  if (e.laboral && !hay(e.aptitud)) out.push({ campo: 'aptitud', seccion: 'obs', mensaje: 'Falta la conclusión de aptitud: es una evaluación laboral.' });
+  if (!hay(e.firma)) out.push({ campo: 'firma_paciente_img', seccion: 'obs', mensaje: 'Falta la firma del paciente.' });
+  return out;
+}
