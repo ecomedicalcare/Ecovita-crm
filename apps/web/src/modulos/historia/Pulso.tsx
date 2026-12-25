@@ -1,17 +1,14 @@
 import { memo, useEffect, useRef, useCallback } from 'react';
 import type { ChartConfiguration } from 'chart.js';
-import type { CitaHoyHc, ResumenHc } from '@ecovita/shared';
-import { Boton, BotonEnlace, CajaGrafica, CeldaResumen, Codigo, Contador, Deslizable, Icono, REDUCIDO, Resumen, Vacio, chartTxt, conAlfa, corta, nf, parseDT, usePaleta } from '@/kit';
+import type { ResumenHc } from '@ecovita/shared';
+import { CajaGrafica, CeldaResumen, Codigo, Contador, Icono, REDUCIDO, Resumen, chartTxt, conAlfa, corta, nf, usePaleta } from '@/kit';
 import { Insignia } from '@/components/ecognia/Insignias';
 import type { Tono } from '@/components/ecognia/tonos';
-import { cn } from '@/lib/utils';
 import { GraficaBarras } from '@/kit/graficas';
-import { enCrm } from './api';
-import { hora } from './util';
 import { AZUL, INDIGO, VIOLETA } from './colores';
 
 
-/** Pulso clínico (consultas de hoy, hechos, 30 días, diagnósticos de 90 días) y «Atención de hoy» (citas de la Agenda). */
+/** Pulso clínico (consultas de hoy, hechos, 30 días, diagnósticos de 90 días). Las citas de hoy se atienden en el Consultorio (fcu-2). */
 const Grafica = memo(function Grafica({ serie, conMias }: { serie: ResumenHc['serie']; conMias: boolean }) {
   const pal = usePaleta();
   // dash-7 (§1i): la misma configuración de antes, dibujada con 2D · 3D y burbuja
@@ -87,42 +84,4 @@ export function Pulso({ d, medico }: { d: ResumenHc | undefined; medico: boolean
 /** Esqueleto del pulso: tres celdas con la forma final, para que nada salte al llegar los datos. */
 function Cargando3() {
   return <>{[0, 1, 2].map((i) => <div key={i} className="grid gap-3" aria-hidden="true"><i className="block h-4 w-1/2 rounded-md bg-foreground/7 animable:animate-pulse" /><i className="block h-30 rounded-lg bg-foreground/7 animable:animate-pulse" /></div>)}</>;
-}
-
-const EST: Record<string, [string, Tono]> = { pendiente: ['Pendiente', 'aviso'], confirmada: ['Confirmada', 'info'], completada: ['Completada', 'ok'] };
-export interface AccionesHoy { ver: (c: CitaHoyHc) => void; seguir: (c: CitaHoyHc) => void; abrir: (c: CitaHoyHc) => void; atender: (c: CitaHoyHc) => void }
-
-/** Tarjetas de las citas de hoy con su acción: atender, continuar el borrador, ver la consulta o vincular el paciente. */
-export function Hoy({ citas, solo, consultar, a }: { citas: CitaHoyHc[]; solo: boolean; consultar: boolean; a: AccionesHoy }) {
-  const ls = solo ? citas.filter((c) => c.mia) : citas;
-  if (!ls.length) return <Vacio icono="calendar-check" titulo="No tienes citas asignadas para hoy" detalle="Desactiva «Solo mis citas» para ver las del centro." />;
-  const ahora = Date.now();
-  return (
-    <Deslizable className="flex snap-x snap-proximity gap-3 overflow-x-auto px-0.5 pt-1 pb-2">
-      {ls.map((c) => {
-        const t = parseDT(c.fecha);
-        const tarde = !!t && t.getTime() < ahora - 30 * 60_000 && !c.consulta_id;
-        const hecha = c.consulta_estado === 'cerrada';
-        const est = EST[c.estado] ?? [c.estado, 'neutro' as Tono];
-        let btn: React.ReactNode = null;
-        const ancho = 'w-full justify-center whitespace-nowrap';
-        if (c.consulta_id && hecha) btn = <Boton variante="ghost" tamano="sm" icono="file-check-2" className={ancho} onClick={() => a.ver(c)}>Ver consulta</Boton>;
-        else if (c.consulta_id) btn = <Boton variante="soft" tamano="sm" icono="file-pen-line" className={ancho} onClick={() => a.seguir(c)}>Continuar</Boton>;
-        else if (!c.paciente_id) btn = <BotonEnlace variante="ghost" tamano="sm" icono="link" className={ancho} href={enCrm.cita(c.id)}>Vincular paciente</BotonEnlace>;
-        else if (!consultar) btn = c.hc_id ? <Boton variante="ghost" tamano="sm" icono="folder-open" className={ancho} onClick={() => a.abrir(c)}>Expediente</Boton> : null;
-        else btn = <Boton variante="primary" tamano="sm" icono="stethoscope" className={ancho} onClick={() => a.atender(c)}>{c.hc_id ? 'Atender' : 'Crear historia y atender'}</Boton>;
-        return (
-          <article key={c.id} className={cn('relative flex w-60 flex-none snap-start flex-col gap-1 overflow-hidden rounded-xl border border-border bg-card p-4 pl-5 shadow-suave animable:animate-pac-entra',
-            hecha && 'opacity-75')}>
-            {/* Franja del estado: azul por atender, verde atendida, ámbar si va tarde */}
-            <i aria-hidden="true" className={cn('absolute inset-y-3.5 left-0 w-1 rounded-r-sm', hecha ? 'bg-ok' : tarde ? 'bg-aviso' : 'bg-info')} />
-            <div className="flex items-center justify-between gap-2"><b className="tabular-nums">{hora(c.fecha)}</b><Insignia tono={est[1]}>{est[0]}</Insignia></div>
-            <div className="text-sm leading-snug font-extrabold wrap-anywhere">{c.nombre || 'Paciente'}</div>
-            <div className="flex-1 text-xs text-muted-foreground">{c.estudio || 'Consulta'}{c.medico_nombre ? ` · ${c.medico_nombre}` : ''}</div>
-            <div className="mt-1 flex">{btn}</div>
-          </article>
-        );
-      })}
-    </Deslizable>
-  );
 }

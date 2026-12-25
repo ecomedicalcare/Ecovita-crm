@@ -8,12 +8,7 @@ export interface ResumenHc {
   };
   serie: { d: string; t: number; m: number }[];
   dx: { c: string | null; n: string; v: number }[];
-  citas: CitaHoyHc[];
   medico: { id: number; nombre: string } | null;
-}
-export interface CitaHoyHc {
-  id: number; paciente_id: number | null; nombre: string | null; fecha: string; estado: string; estudio: string | null; medico_id: number | null;
-  medico_nombre: string; hc_id: number | null; consulta_id: number | null; consulta_estado: string | null; mia: boolean;
 }
 export interface FilaHc {
   hc_id: number; pid: number; expediente: string; codigo: string | null; nombre: string; apellido: string; sexo: string | null; edad: string;

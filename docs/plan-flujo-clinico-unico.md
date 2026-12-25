@@ -55,6 +55,14 @@ documentos salen de esa atención. Los demás módulos son vistas y listas de lo
   registradas, negadas o sin preguntar, cuáles son graves y en qué orden se muestran; lo usan el expediente de Historia
   (cabecera y aviso de la pestaña) y el Consultorio. La línea de vida del paciente (Pacientes) suma las consultas de la
   Historia, que no salían, y la fecha de la consulta toma `fecha_consulta` (las copiadas no traen `creado_en`).
+- **fcu-2a (25-dic-2026):** se atiende solo en el Consultorio. `/consultorio/atender` es la única puerta: con `?cita=` la
+  consulta de la cita y con `?hc=` o `?paciente=` la del paciente sin cita (retoma mi borrador; `?otra=1` abre otro).
+  Agenda › Atender, Médicos, Pacientes, el expediente («Nueva consulta», «Continuar») y «Atender paciente» de Historia
+  llegan ahí (`rutaAtender` en `historia/rutas.ts`). Se retiraron el modal de 3 pasos y «Atención de hoy». La migración
+  152 da los permisos del Consultorio a quien ya registraba consultas en Historia, para que nadie pierda lo que podía hacer.
+- **fcu-2b (25-dic-2026):** Médicos › «Mi día» es el resumen del día con «Abrir consultorio»; sus citas y borradores
+  llevan a la consulta en el Consultorio. El panel «Evolución del paciente» de Médicos (una línea de tiempo más) se retira:
+  cada paciente abre sus consultas en el expediente de Historia clínica. Sale también su ruta de la API.
 - La línea de tiempo del expediente de Historia (consulta a consulta, con cambios de signos) sigue siendo su propia vista;
   la de Evaluación y la «Evolución» de Médicos se resuelven con fcu-2 y fcu-3, cuando esas pantallas cambien.
 

@@ -1,6 +1,6 @@
 import type { ConsultaConsultorio, RespuestaAtender, RespuestaFinalizar } from '@ecovita/shared';
 import { HttpError } from '@/lib/http';
-import { ej, tx, uno } from '@/lib/pg';
+import { ej, sel, tx, uno } from '@/lib/pg';
 import type { Peticion } from '../acceso/registro';
 import { cambiarEstado, flujo } from '../agenda/escribir';
 import { consulta } from '../historia/buscar';
@@ -30,10 +30,11 @@ export async function abrir(q: Quien, id: number, p: Peticion): Promise<Consulta
   return { detalle, version: c.version, expediente: exp, op, puede: { atender: puedeAtender(q), editar: puedeAtender(q) && detalle.consulta.puede_editar } };
 }
 
-/** «Atender»: abre (o retoma) la consulta de la cita y pasa al paciente a atención en la sala. */
+/** «Atender»: abre (o retoma) la consulta de la cita y pasa al paciente a atención en la sala. Sin cita, la del paciente. */
 export async function atender(q: Quien, i: In, p: Peticion): Promise<RespuestaAtender> {
   exigirAtender(q);
   const id = Number(i.cita_id) || 0;
+  if (!id) return atenderSinCita(q, i, p);
   const ci = await uno<{ paciente_id: number | null; medico_id: number | null; estado: string; dia: string; hora_inicio_atencion: unknown }>(
     'SELECT paciente_id, medico_id, estado, fecha::date::text AS dia, hora_inicio_atencion FROM agenda.citas WHERE id = :id AND deleted_at IS NULL', { id });
   if (!ci) throw err('La cita ya no existe.', 404, 'no_encontrada');
@@ -65,6 +66,41 @@ export async function atender(q: Quien, i: In, p: Peticion): Promise<RespuestaAt
   if (r.nueva) await log(q, 'atender', `Consulta #${r.id} abierta desde la cita #${id}`, p, r.id);
   await pasar();
   return { ok: true, ...r, msg: r.nueva ? 'Consulta abierta.' : 'Continúas la consulta de esta cita.' };
+}
+
+/**
+ * Sin cita (fcu-2: el paciente que llega sin turno, o «Nueva consulta» desde su expediente): retoma el borrador que ya
+ * tengo con ese paciente o, con `otra`, abre uno nuevo. Si el paciente no tiene historia, se le crea.
+ */
+async function atenderSinCita(q: Quien, i: In, p: Peticion): Promise<RespuestaAtender> {
+  let hid = Number(i.hc_id) || 0;
+  if (hid) {
+    if (!(await uno('SELECT 1 FROM clinico.historias_clinicas WHERE id = :hid AND deleted_at IS NULL', { hid }))) throw err('El expediente ya no existe.', 404, 'no_encontrada');
+  } else {
+    if (!Number(i.paciente_id)) throw err('Elige el paciente que vas a atender.', 422, 'sin_paciente');
+    hid = (await crearHc(q, { paciente_id: Number(i.paciente_id) }, p)).id;
+  }
+  const med = q.med?.id ? Number(q.med.id) : null;
+  const esp = med ? ((await medicoPorId(med))?.especialidad ?? null) : null;
+  const r = await tx(async (c) => {
+    // El candado es la historia: dos clics no abren dos borradores
+    await uno('SELECT id FROM clinico.historias_clinicas WHERE id = :hid FOR UPDATE', { hid }, c);
+    if (!i.otra) {
+      const bs = await sel<{ id: number; medico_id: number | null; creado_por: number | null }>(
+        `SELECT id, medico_id, creado_por FROM clinico.hc_consultas WHERE historia_clinica_id = :hid AND estado = 'borrador' AND deleted_at IS NULL ORDER BY id DESC`, { hid }, c);
+      const mio = bs.find((b) => (med ? Number(b.medico_id) === med : false) || (!Number(b.medico_id) && Number(b.creado_por) === q.uid));
+      if (mio) return { id: Number(mio.id), nueva: false };
+    }
+    const previas = await uno(`SELECT 1 FROM clinico.hc_consultas WHERE historia_clinica_id = :hid AND estado = 'cerrada' AND deleted_at IS NULL LIMIT 1`, { hid }, c);
+    const f = await uno<{ id: number }>(
+      `INSERT INTO clinico.hc_consultas (historia_clinica_id, creado_por, cita_id, medico_id, especialidad, fecha_consulta, tipo_consulta, motivo_consulta, estado)
+       VALUES (:hid, :uid, NULL, :med, :esp, :f, :tipo, '', 'borrador') RETURNING id`,
+      { hid, uid: q.uid, med, esp, f: ahoraRd(), tipo: previas ? 'control' : 'primera' }, c);
+    await ej('UPDATE clinico.historias_clinicas SET actualizado_en = now(), actualizado_por = :uid WHERE id = :hid', { uid: q.uid, hid }, c);
+    return { id: Number(f!.id), nueva: true };
+  });
+  if (r.nueva) await log(q, 'atender', `Consulta #${r.id} abierta sin cita`, p, r.id);
+  return { ok: true, ...r, msg: r.nueva ? 'Consulta abierta.' : 'Continúas tu borrador con este paciente.' };
 }
 
 /** Lo que manda la pantalla, con la historia y el médico que dicta la base (no el navegador). */
