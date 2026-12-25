@@ -869,3 +869,40 @@ Migración **095** (`public_id uuid` con índice único en `ventas.documentos`, 
 - **Probado:** 11 pruebas unitarias (`apps/api/test/id-publico.test.ts`, con el inventario de rutas) y el flujo e2e 10
   (`e2e/flujos/10-idor.spec.ts`).
 - **Siguen:** 14d (pruebas del libro mayor y concurrencia) y el cierre.
+
+## Parte B · Ventas, POS y Caja M0 a M7 (25-dic-2026)
+
+Hilo «Pasar Ventas, POS y Caja por las 8 fases», rama `claude/project-thread-gdtdf2`. Cubierto por la aprobación
+permanente de Carlos (25-dic): los cambios de aspecto se aplican y se informan. Alcance: `modulos/ventas` (lista, Caja,
+documento nuevo y emitido, equipos sin conexión, validar y aceptar cotización) y `modulos/pos` (POS y modo sin conexión).
+
+- **M0 · Línea base.** Capturas de antes en `/mnt/project-files/ventas-m0/` (1440 y 390 px, claro y oscuro). Sin
+  desbordes; axe: `aria-required-children` (lista y factura), `definition-list` (nueva y factura) y contraste en el POS.
+  Perfil modesto: lista 2,9 s al título; Caja 2,8 / 4,8 s; factura 3,3 / 5,1 s; POS 1,5 s. CSS viejo 10 554 líneas.
+  `tools/auditoria/sembrar-demo.mjs` siembra turno de caja, 7 ventas, una cotización y 7 servicios del catálogo (ficticios).
+- **M1 · Estructura y piezas.** Borradas `ventas.css`, `ecf.css`, `caja/caja.css`, `pos/pos.css` y
+  `pos/offline/offline.css` (CSS viejo 10 554 → 10 233). Cero clases viejas en los dos módulos: lo propio va en
+  `estilos/tokens-ventas.css` (columnas `vt-*`, `vt-pegado`, `vt-hoja-grande`, `vt-crece`) y `estilos/tokens-pos.css`
+  (rejillas `pos-*`, entrada con resorte, cifras que ruedan, deslizar para quitar), más `ventas/clases.ts` y `pos/piezas.tsx`
+  (`Paso`, `Saldo`). Piezas: `Pagina`, `CabeceraPagina`, `Lista`/`Tabla`/`Fila` (lista, Caja y detalle de la factura),
+  `Tarjeta`, `TarjetasCifra`, `Insignia`, `CajaIcono`, `Vacio`, `Aviso`, `Campo`, `CampoNumero`, `CampoArea`, `Seleccion`,
+  `Fecha`, `Alternar`, `PestanasGoo`, `Modal`, `CajaBusqueda`, `Kbd`. Ventas y POS salen del CSS inicial
+  (`@source not`); sus páginas cargan `estilos/modulos-propios.css`. eslint `no-unknown-classes` vigila los dos.
+- **M2 · Gráficas.** El módulo no tiene; el pulso de dinero de la lista es del kit.
+- **M3 · Formularios.** Campos con etiqueta visible (también el PIN sin conexión, que avisa si los dos no coinciden).
+- **M4 · Rendimiento.** El editor y la vista del documento se cargan por separado; los modales de la factura, el cierre
+  de caja y el modo sin conexión, al abrirlos. Factura 3,3 → 2,6 s al título. La lista y Caja cargan además
+  `modulos-propios.css` (≈ 70 KB), igual que los otros módulos de la Parte B.
+- **M5 · Textos.** Revisados con los términos del CRM (Cobrar, Anular, Factura, Cotización).
+- **M6 · Responsive y accesibilidad.** Sin desborde ni saltos de 280 a 1440 px en claro y oscuro (el detalle de la factura
+  pasa a tarjetas; el esqueleto del POS tiene la forma del catálogo, saltos 0,16 → 0,01); axe limpio en todo.
+- **M7 · Cierre.** `guardian-espaciado`: 15 hallazgos aplicados (una sola acción llena en las apartadas, relleno igual,
+  radios interiores menores, márgenes de 16 px). `probador-botones` (clic en todo; sin errores de consola ni 4xx/5xx,
+  doble clic manda un solo envío): arreglados el recibo que se podía cambiar después de emitir (BTN-001), salir del editor
+  sin preguntar con cambios sin guardar (BTN-002), el botón «Descartar borrador» que faltaba (BTN-003), las opciones del
+  menú ⋯ que no avisaban con el recibo vacío (BTN-004), los billetes sugeridos con total redondo, el foco en «Recibido»
+  y el texto de cada pestaña vacía. Quedan como mejora: los indicadores «Facturado» y «Vencido» (pieza `Kpis` de Apps) y
+  la pestaña de Equipos en la URL. `npm run auditar-kit`: ventas y pos sin ✗. Capturas de después en
+  `/mnt/project-files/ventas-cierre/`.
+- **Pendiente conocido:** la vista previa (iframe `srcdoc` con `sandbox`) deja en la consola «Failed to read localStorage»;
+  no rompe nada y viene de antes.

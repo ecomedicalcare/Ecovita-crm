@@ -1,66 +1,78 @@
 import { useEffect, useState } from 'react';
-import { Link, useNavigate, useSearchParams } from 'react-router-dom';
+import { useNavigate, useSearchParams } from 'react-router-dom';
 import { estadoVenta, VISTAS_VENTAS, type VistaVentas } from '@ecovita/shared';
-import { AccionesCabecera, Icono, Paginacion, PestanasGoo, PulsoDinero } from '@/kit';
+import { AccionesCabecera, BarraLista, BotonEnlace, Buscador, CabeceraPagina, Cargando, Celda, CeldaAcciones, CeldaPrincipal, Codigo, Fila, Lista, Pagina, Paginacion, PestanasGoo, PulsoDinero, Tabla } from '@/kit';
+import { CajaIcono, Insignia } from '@/components/ecognia/Insignias';
+import { Vacio } from '@/components/ecognia/Vacio';
 import { useAuth } from '@/auth/AuthContext';
 import { useConsulta } from '@/lib/consulta';
 import * as api from './api';
-import './ventas.css';
+import { SUB, tono } from './clases';
+import '@/estilos/modulos-propios.css';
 
 /**
  * Ventas y facturación (fin-4a, docs/plan-finanzas.md), hecho desde cero (Carlos, 24-nov-2026: la Facturación del CRM no
  * se migra). Pulso del mes (facturado, cobrado, por cobrar, vencido), buscador por cliente, número, NCF o RNC, vistas con su
  * número y la lista del kit; cada fila abre el documento. URL: ?vista ?q ?p.
  */
+/** Columnas de la tabla en escritorio: documento, cliente, fecha, total, estado y acciones. */
+const COLS = 'minmax(14rem, 1.6fr) minmax(12rem, 1.6fr) minmax(8rem, 1fr) minmax(9rem, 1fr) 7.5rem 7rem';
 const fd = (f: string) => new Date(`${f}T12:00`).toLocaleDateString('es-DO', { day: '2-digit', month: 'short', year: 'numeric' });
+
+/** Qué dice cada pestaña vacía (BTN-008): solo «Facturas» invita a crear la primera. */
+const VACIO: Record<VistaVentas, string> = {
+  facturas: 'Crea la primera factura: elige el cliente, agrega los servicios y emítela con su NCF.',
+  por_cobrar: 'Ninguna factura tiene saldo pendiente.',
+  cotizaciones: 'Prepara una cotización y conviértela en factura cuando el cliente acepte.',
+  notas: 'No hay notas de crédito: se hacen desde una factura emitida.',
+  borradores: 'No hay facturas en borrador.',
+  anuladas: 'No hay documentos anulados.',
+};
 
 export default function PaginaVentas() {
   const { puede } = useAuth(), ir = useNavigate();
   const [sp, setSp] = useSearchParams(), vista = (VISTAS_VENTAS.some(([k]) => k === sp.get('vista')) ? sp.get('vista') : 'facturas') as VistaVentas;
   const page = Number(sp.get('p')) || 1, [q, setQ] = useState(sp.get('q') ?? '');
-  const k = api.claveLista(vista, sp.get('q') ?? '', page), { datos: d, error } = useConsulta(k, () => api.lista(k), { mantener: true, cadaMs: 60_000 });
+  const k = api.claveLista(vista, sp.get('q') ?? '', page), { datos: d, error, recargar } = useConsulta(k, () => api.lista(k), { mantener: true, cadaMs: 60_000 });
   const urlSet = (c: Record<string, string | number | null>) => { const n = new URLSearchParams(sp); for (const [a, v] of Object.entries(c)) { if (!v || (a === 'vista' && v === 'facturas')) n.delete(a); else n.set(a, String(v)); } setSp(n, { replace: true }); };
   useEffect(() => { const t = window.setTimeout(() => { if (q !== (sp.get('q') ?? '')) urlSet({ q, p: null }); }, 300); return () => window.clearTimeout(t); }, [q]); // eslint-disable-line react-hooks/exhaustive-deps
   return (
-    <div className="ck-page vt-page ck-apilado">
-      <header className="ck-header">
-        <div><h1 className="ck-title"><span className="ck-title__ico"><Icono n="receipt-text" /></span> Ventas y facturación</h1>
-          <p className="ck-sub">Facturas con su comprobante fiscal, cotizaciones y cobros, en un solo lugar.</p></div>
-        {puede('puede_crear_facturas') && <AccionesCabecera celular={[
+    <Pagina>
+      <CabeceraPagina icono="receipt-text" titulo="Ventas y facturación" sub="Facturas con su comprobante fiscal, cotizaciones y cobros, en un solo lugar."
+        acciones={puede('puede_crear_facturas') && <AccionesCabecera celular={[
           { ico: 'shopping-cart', txt: 'POS', href: '/pos' }, { ico: 'cloud-off', txt: 'Equipos', href: '/ventas/equipos' },
           { ico: 'banknote', txt: 'Caja', href: '/ventas/caja' }, { ico: 'file-pen-line', txt: 'Cotización', href: '/ventas/nueva?tipo=cotizacion' }]}>
-          <Link className="ck-btn ck-btn--ghost" to="/pos"><Icono n="shopping-cart" /> POS</Link>
-          <Link className="ck-btn ck-btn--ghost" to="/ventas/equipos"><Icono n="cloud-off" /> Equipos</Link>
-          <Link className="ck-btn ck-btn--ghost" to="/ventas/caja"><Icono n="banknote" /> Caja</Link>
-          <Link className="ck-btn ck-btn--ghost" to="/ventas/nueva?tipo=cotizacion"><Icono n="file-pen-line" /> Cotización</Link>
-          <Link className="ck-btn ck-btn--primary" to="/ventas/nueva"><Icono n="plus" /> Nueva factura</Link></AccionesCabecera>}
-      </header>
+          <BotonEnlace href="/pos" icono="shopping-cart">POS</BotonEnlace>
+          <BotonEnlace href="/ventas/equipos" icono="cloud-off">Equipos</BotonEnlace>
+          <BotonEnlace href="/ventas/caja" icono="banknote">Caja</BotonEnlace>
+          <BotonEnlace href="/ventas/nueva?tipo=cotizacion" icono="file-pen-line">Cotización</BotonEnlace>
+          <BotonEnlace href="/ventas/nueva" variante="primary" icono="plus">Nueva factura</BotonEnlace></AccionesCabecera>} />
       <PestanasGoo etiqueta="Vistas de ventas" activa={vista} onCambiar={(x) => urlSet({ vista: x, p: null })} pestanas={VISTAS_VENTAS.map(([v, t, ic]) => ({ valor: v, etiqueta: t, icono: ic, contador: d?.vistas[v] }))} />
       <PulsoDinero celdas={d?.celdas} etiqueta="Ventas de este mes" error={error} />
-      <section className="ck-sec"><div className="ck-search"><Icono n="search" /><input className="ck-input" value={q} placeholder="Buscar por cliente, número, NCF o RNC" aria-label="Buscar documentos" onChange={(e) => setQ(e.target.value)} /></div></section>
-      <section className="ck-card ck-lista" aria-busy={!d}>
-        {error && !d ? <div className="ck-empty ck-empty--err"><div className="ck-empty__ico"><Icono n="circle-x" /></div><div className="ck-empty__t">No se pudo cargar</div><div className="ck-empty__s">{String(error)}</div></div>
-          : !d ? <div className="eco-esqueleto" aria-busy="true"><i /><i /><i /></div>
-            : !d.items.length ? <div className="ck-empty"><div className="ck-empty__ico"><Icono n="receipt-text" /></div><div className="ck-empty__t">{sp.get('q') ? 'Nada coincide con la búsqueda' : 'Todavía no hay documentos aquí'}</div>
-              <div className="ck-empty__s">{vista === 'cotizaciones' ? 'Prepara una cotización y conviértela en factura cuando el cliente acepte.' : 'Crea la primera factura: elige el cliente, agrega los servicios y emítela con su NCF.'}</div></div>
-              : <div className="ck-filas-cont"><div className="ck-filas is-sinchk vt-filas" role="table" aria-label="Documentos de venta">
-                <div className="ck-fila is-cab" role="row"><span role="columnheader">Documento</span><span role="columnheader">Cliente</span><span role="columnheader">Fecha</span><span role="columnheader">Total</span><span role="columnheader">Estado</span><span role="columnheader" className="ck-fila__acts">Acciones</span></div>
-                {d.items.map((x, i) => {
-                  const [et, tono] = estadoVenta(x.tipo, x.estado);
+      <Lista etiqueta="Documentos de venta">
+        <BarraLista><Buscador valor={q} onCambiar={setQ} placeholder="Buscar por cliente, número, NCF o RNC" etiqueta="Buscar documentos" /></BarraLista>
+        {error && !d ? <Vacio caso="error" titulo="No se pudieron cargar las ventas" detalle={String(error)} onReintentar={recargar} />
+          : !d ? <Cargando clase="p-4" />
+            : !d.items.length ? <Vacio caso={sp.get('q') ? 'sinResultados' : 'vacio'} icono={sp.get('q') ? undefined : 'receipt-text'}
+              titulo={sp.get('q') ? 'Nada coincide con la búsqueda' : 'Todavía no hay documentos aquí'} onLimpiar={sp.get('q') ? () => setQ('') : undefined}
+              detalle={sp.get('q') ? 'Prueba con otro cliente, número, NCF o RNC.' : VACIO[vista]} />
+              : <Tabla etiqueta="Documentos de venta" cols={COLS} cabeceras={['Documento', 'Cliente', 'Fecha', { texto: 'Total', num: true }, 'Estado']}
+                paginacion={d.total > 0 && <Paginacion pagina={d.page} paginas={d.pages} total={d.total} desde={(d.page - 1) * 25 + 1} hasta={(d.page - 1) * 25 + d.items.length} onIr={(p) => urlSet({ p })} />}>
+                {d.items.map((x) => {
+                  const [et, t] = estadoVenta(x.tipo, x.estado), url = `/ventas/${x.publicId ?? x.id}`;
                   return (
-                    <div key={x.id} role="row" className="ck-fila is-click" style={{ ['--i' as string]: Math.min(i, 12) }} onClick={() => ir(`/ventas/${x.publicId ?? x.id}`)}>
-                      <div className="ck-fila__main ck-rec"><span className="ck-rec__ico"><Icono n={x.tipo === 'cotizacion' ? 'file-pen-line' : 'receipt-text'} /></span>
-                        <div className="ck-rec__t"><b className="ck-rec__name">{x.numero}</b><span className="ck-rec__sub">{x.ncf ? <span className="ck-code">{x.ncf}</span> : <small>{x.tipo === 'cotizacion' ? 'Cotización' : 'Sin NCF todavía'}</small>}<small>{x.items} línea{x.items === 1 ? '' : 's'}</small></span></div></div>
-                      <div className="ck-fila__t"><span className="ck-fila__lbl">Cliente</span><b>{x.cliente_nombre}</b>{x.cliente_rnc && <small>{x.cliente_rnc}</small>}</div>
-                      <div className="ck-fila__t"><span className="ck-fila__lbl">Fecha</span><b>{fd(x.fecha)}</b>{x.vence && x.tipo === 'factura' && <small className={x.estado === 'vencida' ? 'vt-mal' : ''}>Vence {fd(x.vence)}</small>}</div>
-                      <div className="ck-fila__t"><span className="ck-fila__lbl">Total</span><b className="vt-monto">{api.dinero(x.total, x.moneda)}</b>{x.saldo > 0 && x.pagado > 0 && <small>Saldo {api.dinero(x.saldo, x.moneda)}</small>}</div>
-                      <div className="ck-fila__t"><span className="ck-fila__lbl">Estado</span><span className={`ck-tag${tono ? ` ck-tag--${tono}` : ''}`}>{et}</span></div>
-                      <div className="ck-fila__acts"><Link className="ck-btn ck-btn--ghost ck-btn--sm" to={`/ventas/${x.publicId ?? x.id}`} onClick={(e) => e.stopPropagation()}><Icono n="eye" /> Abrir</Link></div>
-                    </div>);
+                    <Fila key={x.id} onAbrir={() => ir(url)}>
+                      <CeldaPrincipal inicio={<CajaIcono icono={x.tipo === 'cotizacion' ? 'file-pen-line' : 'receipt-text'} tamano="lg" />} nombre={x.numero} href={url}
+                        detalle={<span className="flex flex-wrap items-center gap-2">{x.ncf ? <Codigo>{x.ncf}</Codigo> : <small className={SUB}>{x.tipo === 'cotizacion' ? 'Cotización' : 'Sin NCF todavía'}</small>}<small className={SUB}>{x.items} línea{x.items === 1 ? '' : 's'}</small></span>} />
+                      <Celda etiqueta="Cliente"><b>{x.cliente_nombre}</b>{x.cliente_rnc && <small className={SUB}>{x.cliente_rnc}</small>}</Celda>
+                      <Celda etiqueta="Fecha"><b>{fd(x.fecha)}</b>{x.vence && x.tipo === 'factura' && <small className={x.estado === 'vencida' ? 'text-xs text-destructive-texto' : SUB}>Vence {fd(x.vence)}</small>}</Celda>
+                      <Celda etiqueta="Total" num><b>{api.dinero(x.total, x.moneda)}</b>{x.saldo > 0 && x.pagado > 0 && <small className={SUB}>Saldo {api.dinero(x.saldo, x.moneda)}</small>}</Celda>
+                      <Celda etiqueta="Estado"><Insignia tono={tono(t)}>{et}</Insignia></Celda>
+                      <CeldaAcciones><BotonEnlace href={url} tamano="sm" icono="eye">Abrir</BotonEnlace></CeldaAcciones>
+                    </Fila>);
                 })}
-              </div></div>}
-        {d && d.total > 0 && <Paginacion pagina={d.page} paginas={d.pages} total={d.total} desde={(d.page - 1) * 25 + 1} hasta={(d.page - 1) * 25 + d.items.length} onIr={(p) => urlSet({ p })} />}
-      </section>
-    </div>
+              </Tabla>}
+      </Lista>
+    </Pagina>
   );
 }

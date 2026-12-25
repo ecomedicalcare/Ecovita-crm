@@ -122,7 +122,7 @@ mayor a menor CSS viejo. Medido el 9-dic (usos de clases `ck-*` en el TSX · lí
 | 3 | Agenda (y Tareas) | 104 / 41 | 0 / 351 | Ya en Tailwind en gran parte (C-ag1…6) |
 | 4 | Pacientes | 146 | 1053 | La hoja más grande de `kit/estilos/modulos` |
 | 5 | Historia clínica | 459 | 509 | |
-| 6 | Ventas, POS y Caja | 396 / 69 | 149 / 169 | Ventas, cobro y caja juntos |
+| 6 | Ventas, POS y Caja | 396 / 69 | 149 / 169 | ✅ Completo M0–M7 (25-dic-2026, hilo «Pasar Ventas, POS y Caja por las 8 fases») |
 | 7 | Contabilidad, Tesorería, Compras y Gasto Express | 388 / 364 / 160 / 86 | 153 / 90 / 37 / 90 | Finanzas |
 | 8 | Inventario e Ítems | 358 / 273 | 237 / 241 | |
 | 9 | Documentos clínicos: Recetas y Órdenes, Certificados, Notas, Médico-legales, Plantillas, Vademécum | 46 … 227 | hasta 2355 | Médico-legales tiene la hoja más grande |

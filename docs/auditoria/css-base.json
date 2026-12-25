@@ -1,17 +1,17 @@
 {
   "fecha": "2026-12-25",
   "totales": {
-    "hojas": 130,
-    "lineas": 10305,
-    "hex": 1330,
+    "hojas": 125,
+    "lineas": 9984,
+    "hex": 1313,
     "important": 203,
-    "medias": 432,
+    "medias": 416,
     "lineasPhp": 2443,
-    "hojasEnModulos": 63,
-    "variablesUnicas": 752,
-    "clasesPisadas": 148,
-    "estiloEnLinea": 395,
-    "hexEnTsxModulos": 272,
+    "hojasEnModulos": 58,
+    "variablesUnicas": 769,
+    "clasesPisadas": 147,
+    "estiloEnLinea": 394,
+    "hexEnTsxModulos": 263,
     "claseArbitraria": 0
   },
   "porCapa": {
@@ -58,25 +58,25 @@
       "medias": 6
     },
     "modulo": {
-      "hojas": 63,
-      "lineas": 5673,
-      "hex": 886,
+      "hojas": 58,
+      "lineas": 5350,
+      "hex": 869,
       "important": 113,
-      "medias": 254
+      "medias": 237
     },
     "otra": {
       "hojas": 2,
-      "lineas": 64,
+      "lineas": 66,
       "hex": 1,
       "important": 0,
       "medias": 1
     },
     "nuevo": {
-      "hojas": 47,
-      "lineas": 6531,
+      "hojas": 49,
+      "lineas": 6651,
       "hex": 347,
       "important": 12,
-      "medias": 84
+      "medias": 85
     }
   },
   "hojasModulos": [
@@ -132,17 +132,12 @@
     "modulos/plantillas/plantillas-2.css",
     "modulos/plantillas/plantillas-3.css",
     "modulos/plantillas/plantillas.css",
-    "modulos/pos/offline/offline.css",
-    "modulos/pos/pos.css",
     "modulos/reporte-salud/reporte-salud.css",
     "modulos/seguros/seguros.css",
     "modulos/tesoreria/conciliacion.css",
     "modulos/tesoreria/tesoreria.css",
     "modulos/vademecum/vademecum-2.css",
-    "modulos/vademecum/vademecum.css",
-    "modulos/ventas/caja/caja.css",
-    "modulos/ventas/ecf.css",
-    "modulos/ventas/ventas.css"
+    "modulos/vademecum/vademecum.css"
   ],
   "porModulo": {
     "medicolegal": {
@@ -199,22 +194,10 @@
       "hex": 30,
       "important": 3
     },
-    "ventas": {
-      "hojas": 4,
-      "lineasCss": 187,
-      "hex": 27,
-      "important": 7
-    },
     "usuarios": {
       "hojas": 3,
       "lineasCss": 173,
       "hex": 23,
-      "important": 0
-    },
-    "pos": {
-      "hojas": 2,
-      "lineasCss": 171,
-      "hex": 3,
       "important": 0
     },
     "vademecum": {
@@ -253,6 +236,18 @@
       "hex": 12,
       "important": 3
     },
+    "pos": {
+      "hojas": 2,
+      "lineasCss": 52,
+      "hex": 13,
+      "important": 7
+    },
+    "ventas": {
+      "hojas": 2,
+      "lineasCss": 52,
+      "hex": 13,
+      "important": 7
+    },
     "seguros": {
       "hojas": 1,
       "lineasCss": 43,
@@ -273,31 +268,31 @@
     },
     "agenda": {
       "hojas": 1,
-      "lineasCss": 16,
+      "lineasCss": 17,
       "hex": 0,
       "important": 0
     },
     "historia": {
       "hojas": 1,
-      "lineasCss": 16,
+      "lineasCss": 17,
       "hex": 0,
       "important": 0
     },
     "medicos": {
       "hojas": 1,
-      "lineasCss": 16,
+      "lineasCss": 17,
       "hex": 0,
       "important": 0
     },
     "pacientes": {
       "hojas": 1,
-      "lineasCss": 16,
+      "lineasCss": 17,
       "hex": 0,
       "important": 0
     },
     "tareas": {
       "hojas": 1,
-      "lineasCss": 16,
+      "lineasCss": 17,
       "hex": 0,
       "important": 0
     },

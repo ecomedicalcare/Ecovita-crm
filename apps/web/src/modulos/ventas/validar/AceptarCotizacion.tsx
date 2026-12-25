@@ -26,8 +26,8 @@ export function AceptarCotizacion({ token, alAceptar }: { token: string; alAcept
   };
   return (
     <SeccionValidacion icono="file-check" titulo="Aceptar la cotización">
-      <form className="grid gap-3" noValidate onSubmit={(e) => { e.preventDefault(); void enviar(); }}>
-        <div className="grid gap-3 sm:grid-cols-2">
+      <form className="grid gap-6" noValidate onSubmit={(e) => { e.preventDefault(); void enviar(); }}>
+        <div className="grid gap-2 sm:grid-cols-2">
           <Field><FieldLabel htmlFor="acep-nombre">Nombre completo</FieldLabel>
             <Input id="acep-nombre" autoComplete="name" maxLength={120} value={f.nombre} onChange={(e) => setF({ ...f, nombre: e.target.value })} /></Field>
           <Field><FieldLabel htmlFor="acep-doc">Cédula o pasaporte</FieldLabel>

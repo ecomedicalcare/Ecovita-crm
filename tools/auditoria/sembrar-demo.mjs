@@ -97,3 +97,44 @@ for (const [i, p] of candidatos.slice(0, 8).entries()) {
     proximo_refuerzo: dia(265), lote: 'L-0001', administrada_en: '', notas: '' });
 }
 console.log(`✓ ${hcs} historias clínicas ficticias y ${consultas} consultas nuevas`);
+
+// Ventas y caja ficticias (Parte B de Ventas, POS y Caja, 25-dic-2026): turno abierto, ventas del POS con varios métodos
+// y una cotización. Clientes «Consumidor final» o los contactos ficticios de arriba; montos inventados.
+const caja = await get('ventas/caja');
+if (!caja.mia) await post('ventas/caja_abrir', { fondo: 2000, caja_chica_id: caja.cajas?.[0]?.id ?? 1 });
+const yaVentas = (await get('ventas/lista')).items?.length ?? 0;
+let ventas = 0;
+if (yaVentas < 6) {
+  const SERV = [['Consulta general', 1500], ['Sonografía abdominal', 3500], ['Certificado médico', 500], ['Hemograma completo', 850], ['Electrocardiograma', 2200]];
+  for (let i = 0; i < 8; i++) {
+    const [d1, p1] = SERV[i % SERV.length], [d2, p2] = SERV[(i + 2) % SERV.length], total = p1 + (i % 2 ? p2 : 0);
+    const metodo = ['efectivo', 'tarjeta', 'transferencia', 'efectivo'][i % 4];
+    const [st, r] = await post('ventas/pos_vender', { uuid: crypto.randomUUID(), cliente: { tipo: 'final', nombre: 'Consumidor final' },
+      lineas: [{ descripcion: d1, cantidad: 1, precio: p1, impuesto_tasa: 0 }, ...(i % 2 ? [{ descripcion: d2, cantidad: 1, precio: p2, impuesto_tasa: 0 }] : [])],
+      pagos: [{ metodo, monto: total }] });
+    if (st === 200) ventas++; else console.warn(`· venta ${i + 1}: ${r.error}`);
+  }
+  const [sc, rc] = await post('ventas/guardar', { id: 0, uuid: crypto.randomUUID(), tipo: 'cotizacion', cliente: { tipo: 'final', nombre: 'Consumidor final' },
+    fecha: dia(0), vence: dia(15), moneda: 'DOP', notas: 'Cotización ficticia', lineas: [{ descripcion: 'Chequeo ejecutivo', cantidad: 1, precio: 9500, impuesto_tasa: 0 }] });
+  if (sc !== 200) console.warn(`· cotización: ${rc.error}`);
+}
+console.log(`✓ ${ventas} ventas ficticias nuevas`);
+
+// Catálogo ficticio del POS: dos familias (Consultas, Estudios) con unos servicios, si no hay ítems.
+let itemsNuevos = 0;
+if (!(await get('ventas/pos_catalogo')).items?.length) {
+  const CAT = [['Consultas', [['Consulta general', 1500], ['Consulta de seguimiento', 900], ['Certificado médico', 500]]],
+    ['Estudios', [['Sonografía abdominal', 3500], ['Electrocardiograma', 2200], ['Hemograma completo', 850], ['Radiografía de tórax', 1800]]]];
+  let opc = await get('items/opciones');
+  for (const [familia] of CAT) if (!opc.categorias?.some((c) => c.nombre === familia)) await post('items/guardar_categoria', { id: 0, nombre: familia, tipo_item: 'servicio' });
+  if (!opc.unidades?.length) await post('items/guardar_unidad', { id: 0, nombre: 'Unidad', abreviatura: 'ud' });
+  opc = await get('items/opciones');
+  for (const [familia, servicios] of CAT) {
+    const categoria_id = opc.categorias.find((c) => c.nombre === familia)?.id, unidad_id = opc.unidades[0]?.id;
+    for (const [nombre, precio] of servicios) {
+      const [st, r] = await post('items/guardar', { id: 0, nombre, tipo_item: 'servicio', categoria_id, unidad_id, precio, itbis_pct: 0, estatus: 'activo' });
+      if (st === 200) itemsNuevos++; else console.warn(`· ítem ${nombre}: ${r.error}`);
+    }
+  }
+}
+console.log(`✓ ${itemsNuevos} servicios ficticios nuevos en el catálogo`);

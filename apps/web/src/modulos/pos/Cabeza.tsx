@@ -1,9 +1,13 @@
 import { useState } from 'react';
 import type { ClienteVenta } from '@ecovita/shared';
-import { Alternar, Autocompletar, Boton, Icono, Modal } from '@/kit';
+import { Alternar, Apilado, Autocompletar, Boton, CajaBusqueda, Campo, Icono, Modal, Seleccion } from '@/kit';
+import { Input } from '@/components/ui/input';
+import { cn } from '@/lib/utils';
+import { FOCO } from '@/components/ecognia/tonos';
 import { DatoPadron } from '../contactos/DatoPadron';
 import { clientes } from '../ventas/api';
-import { FINAL } from '../ventas/doc/Cliente';
+import { FINAL, Opcion } from '../ventas/doc/Cliente';
+import '../contactos/contactos.css';
 import { CamposVendedor, useOpcionesVenta } from '../ventas/doc/Vendedor';
 
 /**
@@ -19,17 +23,17 @@ function ModalCliente({ valor, onElegir, onCerrar }: { valor: ClienteVenta; onEl
     <Modal abierto onCerrar={onCerrar} titulo="Cliente de la venta" subtitulo="Busca un paciente o una empresa, o factura a consumidor final." icono="user-round"
       pie={<><Boton variante="ghost" onClick={onCerrar}>Cancelar</Boton>
         <Boton variante="primary" icono="user-round" onClick={() => onElegir({ ...FINAL, nombre: nombre.trim() || FINAL.nombre, rnc: rnc.trim() })}>Usar consumidor final</Boton></>}>
-      <div className="ck-apilado">
-        <Autocompletar<ClienteVenta> className="ck-input" placeholder="Nombre, RNC o cédula" aria-label="Buscar cliente" buscar={clientes} autoFocus
-          pintar={(c) => <div className="ck-ac__t"><b>{c.nombre}</b><small>{[ORIGEN[c.tipo], c.rnc, c.telefono].filter(Boolean).join(' · ')}</small></div>}
-          vacio={() => 'Nadie coincide (tampoco en el padrón): usa consumidor final o créalo en Contactos.'} elegir={(c) => c && onElegir(c)} />
-        <p className="pos-o" aria-hidden="true"><span>o consumidor final</span></p>
-        <div className="ck-grid ck-grid--2">
-          <label className="ck-field"><span className="ck-lbl">Nombre (opcional)</span><input className="ck-input" maxLength={200} value={nombre} placeholder="Consumidor final" onChange={(e) => setNombre(e.target.value)} /></label>
-          <label className="ck-field"><span className="ck-lbl">RNC o cédula (opcional)</span><input className="ck-input" maxLength={20} inputMode="numeric" value={rnc} onChange={(e) => setRnc(e.target.value)} />
-            <DatoPadron rnc={rnc} onUsar={(x) => setNombre(x.nombre)} /></label>
+      <Apilado>
+        <CajaBusqueda><Autocompletar<ClienteVenta> type="search" placeholder="Nombre, RNC o cédula" aria-label="Buscar cliente" buscar={clientes} autoFocus
+          pintar={(c) => <Opcion nombre={c.nombre} detalle={[ORIGEN[c.tipo], c.rnc, c.telefono].filter(Boolean).join(' · ')} />}
+          vacio={() => 'Nadie coincide (tampoco en el padrón): usa consumidor final o créalo en Contactos.'} elegir={(c) => c && onElegir(c)} /></CajaBusqueda>
+        <p className="m-0 flex items-center gap-2 text-sm text-muted-foreground before:flex-1 before:border-t before:border-border after:flex-1 after:border-t after:border-border" aria-hidden="true">o consumidor final</p>
+        <div className="grid gap-4 sm:grid-cols-2">
+          <Campo etiqueta="Nombre (opcional)" maxLength={200} value={nombre} placeholder="Consumidor final" onChange={(e) => setNombre(e.target.value)} />
+          <div className="grid gap-2"><Campo etiqueta="RNC o cédula (opcional)" maxLength={20} inputMode="numeric" value={rnc} onChange={(e) => setRnc(e.target.value)} />
+            <DatoPadron rnc={rnc} onUsar={(x) => setNombre(x.nombre)} /></div>
         </div>
-      </div>
+      </Apilado>
     </Modal>
   );
 }
@@ -37,21 +41,21 @@ function ModalCliente({ valor, onElegir, onCerrar }: { valor: ClienteVenta; onEl
 export function Cabeza({ cab, tipos, onCambiar }: { cab: Cab; tipos: { id: number; codigo: string; nombre: string }[]; onCambiar: (c: Partial<Cab>) => void }) {
   const [modal, setModal] = useState(false), [nota, setNota] = useState(!!cab.notas), c = cab.cliente, opc = useOpcionesVenta();
   return (
-    <div className="pos-cab">
-      <button type="button" className="pos-cli" onClick={() => setModal(true)} aria-label={`Cliente: ${c.nombre}. Cambiar`}>
-        <span className="pos-cli__av" aria-hidden="true"><Icono n={c.tipo === 'paciente' ? 'heart-pulse' : c.tipo === 'final' ? 'user-round' : 'building-2'} /></span>
-        <span className="pos-cli__t"><b>{c.nombre}</b><small>{[ORIGEN[c.tipo], c.rnc].filter(Boolean).join(' · ')}</small></span>
+    <div className="grid gap-2 pb-4">
+      <button type="button" className={cn('flex w-full cursor-pointer items-center gap-2 rounded-lg border border-border bg-muted p-2 text-left text-inherit hover:border-primary/40', FOCO)} onClick={() => setModal(true)} aria-label={`Cliente: ${c.nombre}. Cambiar`}>
+        <span className="grid size-10 flex-none place-items-center rounded-full bg-primary/15 text-primary" aria-hidden="true"><Icono n={c.tipo === 'paciente' ? 'heart-pulse' : c.tipo === 'final' ? 'user-round' : 'building-2'} /></span>
+        <span className="flex min-w-0 flex-1 flex-col"><b className="wrap-anywhere">{c.nombre}</b><small className="text-muted-foreground">{[ORIGEN[c.tipo], c.rnc].filter(Boolean).join(' · ')}</small></span>
         <Icono n="chevron-right" />
       </button>
-      <div className="pos-cab__f">
+      <div className="flex flex-wrap items-center gap-2">
         <Alternar etiqueta="Tipo de venta" valor={cab.condicion} onCambiar={(v) => onCambiar({ condicion: v as Cab['condicion'] })}
           opciones={[{ valor: 'contado', etiqueta: 'Contado', icono: 'banknote' }, { valor: 'credito', etiqueta: 'Crédito', icono: 'calendar-clock' }]} />
-        <select className="ck-select pos-ncf" aria-label="Comprobante" value={cab.ncf_tipo_id} onChange={(e) => onCambiar({ ncf_tipo_id: Number(e.target.value) })}>
-          <option value={0}>Comprobante automático</option>{tipos.map((t) => <option key={t.id} value={t.id}>{t.codigo} · {t.nombre}</option>)}</select>
+        <Seleccion aria-label="Comprobante" className="order-3 min-w-0 basis-full" valor={String(cab.ncf_tipo_id)} onCambiar={(x) => onCambiar({ ncf_tipo_id: Number(x) })}
+          opciones={[{ valor: '0', etiqueta: 'Comprobante automático' }, ...tipos.map((t) => ({ valor: String(t.id), etiqueta: `${t.codigo} · ${t.nombre}` }))]} />
         <CamposVendedor o={opc} compacto ids="pos" valor={{ vendedor_id: cab.vendedor_id, sucursal_id: cab.sucursal_id }} onCambiar={(x) => onCambiar(x)} />
         {!nota && <Boton variante="ghost" icono="sticky-note" onClick={() => setNota(true)}>Nota</Boton>}
       </div>
-      {nota && <input className="ck-input" maxLength={300} value={cab.notas} autoFocus={!cab.notas} placeholder="Nota para el cliente (sale en la factura)" aria-label="Nota"
+      {nota && <Input maxLength={300} value={cab.notas} autoFocus={!cab.notas} placeholder="Nota para el cliente (sale en la factura)" aria-label="Nota"
         onChange={(e) => onCambiar({ notas: e.target.value })} />}
       {modal && <ModalCliente valor={c} onCerrar={() => setModal(false)} onElegir={(x) => { onCambiar({ cliente: x }); setModal(false); }} />}
     </div>

@@ -1,9 +1,10 @@
 import { useState } from 'react';
 import { METODOS_COBRO } from '@ecovita/shared';
-import { Alternar, Boton, Icono, Modal } from '@/kit';
+import { Alternar, Apilado, Boton, Campo, CampoNumero, Icono, Modal } from '@/kit';
 import { Billetes } from './Billetes';
 import { Cifras, fmt } from './Cifras';
 import { Mixto, r2 } from './Mixto';
+import { NUM, Paso, Saldo } from './piezas';
 import type { Pago } from './api';
 
 /**
@@ -29,25 +30,22 @@ export function Cobro({ total, ocupado, onCobrar, onCerrar }: { total: number; o
     <Modal abierto onCerrar={onCerrar} titulo="Cobrar" subtitulo="La factura se emite con su NCF al confirmar." icono="hand-coins" onSubmit={cobrar}
       pie={<><Boton variante="ghost" onClick={onCerrar} disabled={ocupado}>Volver</Boton>
         <Boton variante="primary" icono="check" ocupado={ocupado} disabled={mal || ocupado} onClick={() => cobrar()}>Cobrar RD$ {fmt(total)}</Boton></>}>
-      <div className="ck-apilado pos-cobro">
-        <div className="pos-cobro__total"><span>Total a cobrar</span><Cifras valor={total} /></div>
+      <Apilado>
+        <div className="flex items-baseline justify-between gap-4 text-3xl font-extrabold"><span className="text-base font-semibold text-muted-foreground">Total a cobrar</span><Cifras valor={total} /></div>
         <Alternar etiqueta="Forma de pago" valor={modo} onCambiar={(v) => setModo(v as 'uno' | 'mixto')}
           opciones={[{ valor: 'uno', etiqueta: 'Un método', icono: 'wallet' }, { valor: 'mixto', etiqueta: 'Pago mixto', icono: 'layers' }]} />
         {modo === 'mixto' ? <Mixto total={total} pagos={partes} onCambiar={setPartes} /> : <>
-          <div className="pos-metodos" role="group" aria-label="Método de pago">
-            {METODOS.map(([v, e, i]) => <button key={v} type="button" className={`pos-paso${metodo === v ? ' is-on' : ''}`} aria-pressed={metodo === v} onClick={() => setMetodo(v)}><Icono n={i} /> {e}</button>)}
+          <div className="grid grid-cols-pos-metodos gap-2" role="group" aria-label="Método de pago">
+            {METODOS.map(([v, e, i]) => <Paso key={v} on={metodo === v} onClick={() => setMetodo(v)}><Icono n={i} /> {e}</Paso>)}
           </div>
           {efe ? <>
             <Billetes total={total} recibido={rec} onCambiar={setRec} />
-            <label className="ck-field"><span className="ck-lbl">Recibido (RD$)</span>
-              <input className="ck-input pos-num" type="number" min="0" step="0.01" inputMode="decimal" value={rec ?? ''} placeholder={`${fmt(total)} (exacto)`}
-                onChange={(e) => setRec(e.target.value === '' ? null : r2(Number(e.target.value)))} /></label>
-            <p className={`pos-cambio${recibido < total ? ' is-falta' : ''}`} aria-live="polite">
-              <span>{recibido < total ? 'Falta' : 'Cambio'}</span><Cifras valor={recibido < total ? r2(total - recibido) : cambio} /></p>
-          </> : <label className="ck-field"><span className="ck-lbl">Referencia (opcional)</span>
-            <input className="ck-input" maxLength={80} value={ref} autoFocus placeholder={metodo === 'tarjeta' ? 'Últimos 4 dígitos o aprobación' : 'Número de la transacción'} onChange={(e) => setRef(e.target.value)} /></label>}
+            <CampoNumero etiqueta="Recibido" unidad="RD$" decimales min={0} autoFocus claseEntrada={NUM} valor={rec ?? ''} placeholder={`${fmt(total)} (exacto)`}
+              onCambiar={(t) => setRec(t === '' ? null : r2(Number(t)))} />
+            <Saldo texto={recibido < total ? 'Falta' : 'Cambio'} valor={recibido < total ? r2(total - recibido) : cambio} falta={recibido < total} />
+          </> : <Campo etiqueta="Referencia (opcional)" maxLength={80} value={ref} autoFocus placeholder={metodo === 'tarjeta' ? 'Últimos 4 dígitos o aprobación' : 'Número de la transacción'} onChange={(e) => setRef(e.target.value)} />}
         </>}
-      </div>
+      </Apilado>
     </Modal>
   );
 }
