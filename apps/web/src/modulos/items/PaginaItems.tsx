@@ -110,7 +110,7 @@ export default function PaginaItems() {
               <Boton variante="ghost" tamano="sm" onClick={() => setSel([])}>Quitar selección</Boton></>
               : <span className="text-sm">{d ? <><b>{nf(d.total)}</b> ítem(s)</> : 'Cargando…'}{arr.activo && d?.items.length ? <span className="ml-2 inline-flex items-center gap-1 text-xs text-muted-foreground [&>svg]:size-3.5"><Icono n="grip-vertical" />
                 {f.orden === 'codigo' ? `Arrastra para ${op?.prefs.modo === 'correr' ? 'mover' : 'intercambiar'} el código o clasificar` : 'Arrastra para clasificar · ordena por Código para cambiar la numeración'}</span> : null}</span>}</div>
-            <div className="ml-auto flex flex-wrap items-center gap-2 max-sm:w-full max-sm:*:flex-1">
+            <div className="ml-auto flex flex-wrap items-center gap-2 max-sm:w-full max-sm:*:flex-1 lg:flex-nowrap">
               <Seleccion aria-label="Ordenar" className="min-w-0 basis-44" valor={f.orden} onCambiar={(x) => poner({ orden: x as FiltrosItem['orden'] })} opciones={ORDENES_ITEM.map(([val, l]) => ({ valor: val, etiqueta: l }))} />
               <Seleccion aria-label="Ítems por página" className="min-w-0 basis-36" valor={String(f.per)} onCambiar={(x) => poner({ per: Number(x) })} opciones={[12, 24, 48, 96].map((x) => ({ valor: String(x), etiqueta: `${x} por página` }))} />
               <Alternar etiqueta="Forma de ver la lista" valor={modo} onCambiar={(m) => { setModo(m as typeof modo); guardar('itemModoVista', m); }}

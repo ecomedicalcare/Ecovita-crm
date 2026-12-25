@@ -79,7 +79,8 @@ export function Chip({
         forma,
         'cursor-pointer px-3 [&>svg]:size-3.5',
         seleccionado ? ELEGIDO : 'border-border bg-card text-muted-foreground hover:bg-muted hover:text-foreground',
-        amplio && 'h-auto min-h-8 py-1 text-left',
+        // en táctil, 48 px como los demás botones (Carlos, 25-dic-2026: los chips quedaban chicos para el dedo)
+        amplio ? 'h-auto min-h-8 py-1 text-left pointer-coarse:min-h-12' : 'pointer-coarse:h-12',
         FOCO,
         APAGADO,
         className,
