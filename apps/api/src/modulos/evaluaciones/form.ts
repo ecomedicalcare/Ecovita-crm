@@ -3,7 +3,8 @@ import { umbrales } from './firma';
 import { sel, uno } from '@/lib/pg';
 import { cfgBool, cfgNum, cfgTexto } from '../acceso/config';
 import { comoDataUri } from '../docmed/archivo';
-import { err, nOrNull, puede, s, type Quien } from './comun';
+import { exigirPuertaConOrden } from '../clinico/barrera';
+import { VERSION, err, nOrNull, puede, s, type Quien } from './comun';
 import { motivoLeer, valoresLeer } from './valores';
 
 /**
@@ -21,7 +22,7 @@ export const textoCfg = (t: string, vars: Record<string, string>) => t.replace(/
 export async function leerForm(q: Quien, id: number, pacienteId: number, editar: boolean): Promise<FormEval> {
   let e: Fila | undefined;
   if (id > 0) {
-    e = await uno<Fila>(`SELECT e.*, ${PAC}, e.id::int AS eid, (e.fecha_vencimiento - current_date)::int AS dr, e.fecha_vencimiento::text AS fv,
+    e = await uno<Fila>(`SELECT e.*, ${PAC}, e.id::int AS eid, (e.fecha_vencimiento - current_date)::int AS dr, e.fecha_vencimiento::text AS fv, ${VERSION} AS version,
         (SELECT ld.id::int FROM documentos.medico_legales ld WHERE ld.evaluacion_id = e.id AND ld.deleted_at IS NULL ORDER BY ld.id DESC LIMIT 1) AS doc_id,
         (SELECT count(*)::int FROM clinico.notas_evolucion n WHERE n.evaluacion_id = e.id AND n.deleted_at IS NULL) AS notas,
         to_char(e.firmado_en AT TIME ZONE 'America/Santo_Domingo', 'YYYY-MM-DD HH24:MI') AS firm_en, (SELECT coalesce(u.nombre, u.usuario) FROM seguridad.usuarios u WHERE u.id = e.firmado_por) AS firm_por,
@@ -30,6 +31,7 @@ export async function leerForm(q: Quien, id: number, pacienteId: number, editar:
     if (!e) throw err('Evaluación no encontrada.', 404, 'no_encontrado');
     if (e.deleted_at) throw err('Esa evaluación está en la papelera. Restáurala desde Papelera para abrirla.', 410, 'papelera');
   } else {
+    await exigirPuertaConOrden('la evaluación'); // fin-13 (H2): se avisa al abrir, no después de llenarla
     e = await uno<Fila>(`SELECT ${PAC} FROM clinico.pacientes p WHERE p.id = :id AND coalesce(p.activo, true) AND p.deleted_at IS NULL`, { id: pacienteId });
     if (!e) throw err('Paciente no encontrado. Elige un paciente con «Nueva evaluación».', 404, 'no_encontrado');
   }
@@ -84,7 +86,7 @@ export async function leerForm(q: Quien, id: number, pacienteId: number, editar:
       legales: puede(q, 'puede_ver_documentos_legales'), crearLegal: puede(q, 'puede_crear_documentos_legales'), config: puede(q, 'puede_configurar_sistema') },
     cita: id && e.cita && typeof e.cita === 'object' ? (e.cita as FormEval['cita']) : null,
     firmado: id && e.firm_en ? { en: s(e.firm_en), por: s(e.firm_por) || '—' } : null,
-    doc_id: nOrNull(e.doc_id), plantillaConsentimiento: tpl?.id ?? null, notas: Number(e.notas) || 0,
+    doc_id: nOrNull(e.doc_id), plantillaConsentimiento: tpl?.id ?? null, notas: Number(e.notas) || 0, version: id ? s(e.version) : undefined,
   };
 }
 

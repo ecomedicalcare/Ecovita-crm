@@ -12,6 +12,8 @@ export const err = (msg: string, st = 400, codigo = 'validacion') => new HttpErr
 export const log = (q: Quien, accion: string, desc: string, p: Peticion, ref?: number) => registrarLog(q.uid, accion, 'evaluacion_medica', desc, p, { referencia: ref });
 export const POR_V = DIAS_POR_VENCER_EVAL;
 export const s = (v: unknown) => (v == null ? '' : String(v));
+/** Marca del último guardado de una evaluación (para saber si otra persona la guardó mientras se editaba). */
+export const VERSION = `coalesce(to_char(e.actualizado_en AT TIME ZONE 'UTC', 'YYYYMMDDHH24MISSUS'), '')`;
 export const nOrNull = (v: unknown) => (v == null || v === '' ? null : Number(v));
 /** Igual que sistema.sin_tildes: minúsculas y sin tildes (para comparar con LIKE). */
 export const sinTildes = (t: string) => t.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();

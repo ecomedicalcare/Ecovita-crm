@@ -59,6 +59,6 @@
 - **Aviso:** si el último falló o pasaron 26 horas, un correo al día a `ALERTA_ERRORES_A` (o al correo del administrador)
   y un aviso rojo en la pantalla. Un respaldo cuyo archivo falta o no mide lo que debe no cuenta como hecho.
 - **Medido** con datos ficticios: 400 000 filas en 4 segundos y 18 MB; restaurarlas, 30 segundos.
-- **Prueba automática en cada PR** (`e2e/flujos/46-respaldos.spec.ts`): crear, descargar, restaurar en una base vacía y
+- **Prueba automática en cada PR** (`e2e/flujos/47-respaldos.spec.ts`): crear, descargar, restaurar en una base vacía y
   comparar todas las tablas fila por fila.
 - **Falta:** archivos subidos y copia en OneDrive (res-2); prueba mensual sola en producción (res-3).

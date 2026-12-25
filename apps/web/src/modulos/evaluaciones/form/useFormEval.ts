@@ -11,6 +11,10 @@ export const listaNeg = (c: string): CampoNeg => (Object.entries(NEGABLES_EVAL).
 const lista = (x: unknown) => String(x ?? '').split(',').filter(Boolean);
 const LBS = 2.20462;
 
+interface Foto { v: ValoresEval; ex: ExtraEval; motivo: MotivoEval; unidad: 'kg' | 'lbs'; medico: number | null; empresa: number | null; dias: number; guardarEmp: boolean }
+/** Lo escrito entre «Guardar» y la respuesta de una evaluación nueva: pasa a su pantalla de edición (solo en memoria). */
+let enCurso: (Foto & { id: number }) | null = null;
+
 export function useFormEval(d: FormEval | undefined) {
   const [v, setV] = useState<ValoresEval>({});
   const [ex, setEx] = useState<ExtraEval>(extraVacio);
@@ -20,18 +24,28 @@ export function useFormEval(d: FormEval | undefined) {
   const [empresa, setEmpresa] = useState<number | null>(null);
   const [dias, setDias] = useState(0);
   const [guardarEmp, setGuardarEmp] = useState(false);
-  const [sucio, setSucio] = useState(false);
-  const base = useRef('');
+  const [sucio, ponerSucio] = useState(false);
+  const sucioRef = useRef(false), cargado = useRef<number | null>(null), cambios = useRef(0), version = useRef<string | undefined>(undefined);
+  const setSucio = useCallback((x: boolean) => { sucioRef.current = x; if (x) cambios.current++; ponerSucio(x); }, []);
 
   useEffect(() => {
     if (!d) return;
+    // Los datos se vuelven a pedir solos (al volver a la pestaña, al guardar o al cambiar los umbrales): si hay cambios
+    // sin guardar de esta misma evaluación, manda lo escrito.
+    if (sucioRef.current && cargado.current === d.id) return;
+    cargado.current = d.id;
+    version.current = d.version;
+    if (enCurso?.id === d.id) { // se siguió escribiendo mientras se creaba: continúa donde iba
+      const x = enCurso; enCurso = null;
+      setV(x.v); setEx(x.ex); setMotivo(x.motivo); setUnidad(x.unidad); setMedico(x.medico); setEmpresa(x.empresa); setDias(x.dias); setGuardarEmp(x.guardarEmp); setSucio(true);
+      return;
+    }
     const val = { ...d.valores };
     if (d.peso_unidad === 'lbs' && val.sv_peso != null) val.sv_peso = Math.round(Number(val.sv_peso) * LBS * 10) / 10; // se muestra en lbs, se guarda en kg
     setV(val); setEx(d.extra); setMotivo(d.motivo); setUnidad(d.peso_unidad); setMedico(d.medico_firma_id); setEmpresa(d.empresa_id); setDias(d.dias_vigencia); setGuardarEmp(false); setSucio(false);
-    base.current = '';
-  }, [d]);
+  }, [d, setSucio]);
 
-  const tocar = useCallback(() => { if (!d?.soloLectura) setSucio(true); }, [d]);
+  const tocar = useCallback(() => { if (!d?.soloLectura) setSucio(true); }, [d, setSucio]);
   const poner = useCallback((cambio: ValoresEval) => { setV((a) => ({ ...a, ...cambio })); tocar(); }, [tocar]);
   /** Datos ampliados (listas): se reemplaza una parte entera. */
   const ponerEx = useCallback(<K extends keyof ExtraEval>(k: K, x: ExtraEval[K]) => { setEx((a) => ({ ...a, [k]: x })); tocar(); }, [tocar]);
@@ -84,24 +98,27 @@ export function useFormEval(d: FormEval | undefined) {
   const ro = !!d?.soloLectura;
   const auto = useMemo(() => (ro ? [] : hallazgosAuto(v, ex, sexo, imc, umb)), [ro, v, ex, sexo, imc, umb]);
 
-  useEffect(() => { // Al salir con cambios, el navegador pregunta
-    if (!sucio) return;
-    const aviso = (e: BeforeUnloadEvent) => { e.preventDefault(); e.returnValue = ''; };
-    window.addEventListener('beforeunload', aviso);
-    return () => window.removeEventListener('beforeunload', aviso);
-  }, [sucio]);
-
   /** Al firmar, los hallazgos automáticos vigentes quedan guardados con la evaluación (copia fija para el PDF). */
   const conCopia = (estado: 'borrador' | 'finalizado'): ExtraEval => estado === 'finalizado'
     ? { ...ex, hallazgos: [...ex.hallazgos.filter((h) => h.origen !== 'auto'), ...autoVigentes(auto, ex.decisiones).filter((h) => !ex.hallazgos.some((m) => m.origen !== 'auto' && m.texto === h.texto)).map((h) => ({ seccion: h.seccion, texto: h.texto, severidad: h.severidad, origen: 'auto' as const }))].slice(0, 60) }
     : { ...ex, hallazgos: ex.hallazgos.filter((h) => h.origen !== 'auto') };
   const pedido = (estado: 'borrador' | 'finalizado'): GuardarEval => ({
     id: d?.id || undefined, paciente_id: d?.paciente.id ?? 0, estado, valores: v, extra: conCopia(estado), motivo, peso_unidad: unidad, medico_firma_id: medico, empresa_id: empresa,
-    vigencia_dias: dias, actividad_fisica: txt('epi_actividad_fisica'), aptitud: txt('aptitud'), guardar_empresa: guardarEmp,
+    version: version.current, vigencia_dias: dias, actividad_fisica: txt('epi_actividad_fisica'), aptitud: txt('aptitud'), guardar_empresa: guardarEmp,
   });
+  const foto = useRef<Foto>(null!);
+  foto.current = { v, ex, motivo, unidad, medico, empresa, dias, guardarEmp };
+  /** Tras guardar: si se escribió algo mientras tanto, queda como cambio sin guardar (nunca se pisa). Devuelve si quedó limpio. */
+  const guardado = (id: number, desde: number, v2?: string) => {
+    version.current = v2;
+    const limpio = cambios.current === desde;
+    if (!limpio && !d?.id) enCurso = { id, ...foto.current };
+    if (limpio || !d?.id) setSucio(false);
+    return limpio;
+  };
   return {
     v, txt, si, poner, ex, ponerEx, motivo, setMotivo: conTocar(setMotivo), unidad, cambiarUnidad, medico, setMedico: conTocar(setMedico), empresa, setEmpresa: conTocar(setEmpresa),
-    dias, setDias: conTocar(setDias), auto, guardarEmp, setGuardarEmp, sucio, setSucio, ant, ponerAnt, negarResto, vac, ponerVac, laboral, imc, prog, pedido,
+    dias, setDias: conTocar(setDias), auto, guardarEmp, setGuardarEmp, sucio, setSucio, marca: () => cambios.current, guardado, ant, ponerAnt, negarResto, vac, ponerVac, laboral, imc, prog, pedido,
     ro: !!d?.soloLectura, evalId: d?.id ?? 0, puedeConfig: !!d?.perm.config, umb,
   };
 }

@@ -28,6 +28,9 @@ export function ModalEmpresas({ origen, cerrar }: { origen: OrigenLote; cerrar: 
   }, [origen]);
   const plantilla = d?.plantillas.find((x) => x.id === pl);
   const docDe = (doc: 'expediente' | 'aptitud' | null) => doc ?? (confirmo ? 'expediente' : null);
+  // La vista previa cuenta lo que de verdad va (como el correo que sale), no todas las de la empresa
+  const primero = d?.grupos[0], van0 = String(primero?.evaluaciones.filter((x) => docDe(x.doc)).length ?? 0);
+  const vars0 = { ...primero?.vars, total_evaluaciones: van0, total_evaluados: van0 };
   const enviar = async () => {
     if (!d) return;
     let bien = 0;
@@ -54,7 +57,7 @@ export function ModalEmpresas({ origen, cerrar }: { origen: OrigenLote; cerrar: 
           {(d.sin_empresa > 0 || d.no_finalizadas > 0) && <p className="ck-hint"><Icono n="info" /> Fuera del envío: {d.sin_empresa} sin empresa asignada y {d.no_finalizadas} sin firmar.</p>}
           <label className="ck-field"><span className="ck-label">Plantilla</span>
             <select className="ck-select" value={pl} onChange={(e) => setPl(Number(e.target.value))}>{d.plantillas.map((x) => <option key={x.id} value={x.id}>{x.nombre}</option>)}</select></label>
-          {plantilla && <div className="ev-emp__prev"><b>{rellenarVars(plantilla.asunto, d.grupos[0]!.vars)}</b><p>{rellenarVars(plantilla.cuerpo, d.grupos[0]!.vars)}</p>
+          {plantilla && <div className="ev-emp__prev"><b>{rellenarVars(plantilla.asunto, vars0)}</b><p>{rellenarVars(plantilla.cuerpo, vars0)}</p>
             <small className="ck-hint">Vista previa con los datos de {d.grupos[0]!.nombre}; cada empresa recibe los suyos.</small></div>}
           <ul className="ev-emp__l">
             {d.grupos.map((g) => { const e = est[g.empresa_id] ?? { para: '', on: false }, van = g.evaluaciones.filter((x) => docDe(x.doc)), nada = !van.length;

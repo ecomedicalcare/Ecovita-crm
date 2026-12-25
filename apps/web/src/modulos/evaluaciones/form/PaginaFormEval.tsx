@@ -1,6 +1,9 @@
 import { useEffect, useState } from 'react';
+import { flushSync } from 'react-dom';
 import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import { Boton, Icono, abrirMenu, confirmar, fecha, iniciales, toast } from '@/kit';
+import { useSalirSinGuardar } from '@/components/ecognia/Formulario';
+import { ErrorApi } from '@/lib/api';
 import { useConsulta } from '@/lib/consulta';
 import { crm } from '../api';
 import { eliminarUno } from '../acciones';
@@ -45,19 +48,32 @@ export default function PaginaFormEval() {
   const k = claveForm(id, pid, editar);
   const { datos: d, error, recargar } = useConsulta(k, () => leerForm(k));
   const f = useFormEval(d);
+  useSalirSinGuardar(f.sucio); // menú, enlaces, «Atrás», recargar o cerrar con cambios: pregunta antes
   const [ocupado, setOcupado] = useState(false);
 
   const [firmar, setFirmar] = useState(false);
-  const guardar = async (estado: 'borrador' | 'finalizado', firmando = false) => {
+  const guardar = async (estado: 'borrador' | 'finalizado', firmando = false, encima = false): Promise<void> => {
     if (!d || f.ro || ocupado) return;
     // «Completar y firmar» abre su modal (resumen + confirmación); desde ahí se llama con firmado = true
     if (estado === 'finalizado' && !firmando) { setFirmar(true); return; }
     setOcupado(true);
     try {
-      const r = await guardarApi(f.pedido(estado));
-      f.setSucio(false); setFirmar(false); toast('ok', r.msg);
-      if (!id || estado === 'finalizado') nav(`/evaluacion_medica/${r.id}${estado === 'borrador' ? '/editar' : ''}`, { replace: true }); else void recargar();
-    } catch (e) { toast('error', (e as Error).message || 'No se pudo guardar.'); }
+      const desde = f.marca(), pedido = f.pedido(estado);
+      const r = await guardarApi(encima ? { ...pedido, version: undefined } : pedido);
+      let limpio = true;
+      flushSync(() => { limpio = f.guardado(r.id, desde, r.version); setFirmar(false); }); // antes de navegar: ya no hay nada que preguntar
+      toast('ok', r.msg);
+      if (!id || estado === 'finalizado') nav(`/evaluacion_medica/${r.id}${estado === 'borrador' ? '/editar' : ''}`, { replace: true }); else if (limpio) void recargar();
+    } catch (e) {
+      if (e instanceof ErrorApi && e.codigo === 'cambio_ajeno') {
+        setOcupado(false);
+        const c = await confirmar({ title: 'Otra persona guardó esta evaluación', icon: 'warning', text: 'Cambió mientras la editabas. Si guardas encima, lo tuyo reemplaza lo suyo (queda en el historial de cada sección).',
+          confirmButtonText: 'Guardar encima', cancelButtonText: 'Seguir editando' });
+        if (c.isConfirmed) await guardar(estado, firmando, true);
+        return;
+      }
+      toast('error', (e as Error).message || 'No se pudo guardar.');
+    }
     finally { setOcupado(false); }
   };
   useEffect(() => { // Ctrl+S = guardar borrador
@@ -82,7 +98,6 @@ export default function PaginaFormEval() {
   const previa = (tipo: 'expediente' | 'aptitud') => verPdf(() => docPantalla(d, f), tipo).catch((e: Error) => toast('error', e.message));
   const menuPrevia = (b: HTMLElement) => abrirMenu(b, [{ ico: 'file-text', txt: 'Expediente completo', fn: () => void previa('expediente') },
     { ico: 'badge-check', txt: 'Certificado de aptitud', fn: () => void previa('aptitud') }]);
-  const cancelar = async () => { if (f.sucio && !(await confirmar({ title: '¿Salir sin guardar?', text: 'Los cambios se perderán.', icon: 'warning', confirmButtonText: 'Salir' })).isConfirmed) return; f.setSucio(false); nav('/evaluacion_medica'); };
   return (
     <div className={`ck-page ev-page${f.ro ? ' is-ro' : ''}`}>
       <nav className="ev-crumb" aria-label="Ubicación"><Link to="/evaluacion_medica"><Icono n="arrow-left" /> Evaluaciones</Link><span>/</span>
@@ -121,7 +136,7 @@ export default function PaginaFormEval() {
           <Diagnostico f={f} /><Conclusion f={f} d={d} /><Cierre f={f} d={d} />
         </div>
       </div>
-      {!f.ro && <Barra f={f} nuevo={!id} ocupado={ocupado} guardar={(e) => void guardar(e)} cancelar={() => void cancelar()} />}
+      {!f.ro && <Barra f={f} nuevo={!id} ocupado={ocupado} guardar={(e) => void guardar(e)} cancelar={() => nav('/evaluacion_medica')} />}
       <ModalFirmar abierto={firmar} f={f} d={d} ocupado={ocupado} cerrar={() => setFirmar(false)} firmar={() => void guardar('finalizado', true)} />
       <EnviosEval />
     </div>

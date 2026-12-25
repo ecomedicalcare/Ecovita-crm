@@ -1,5 +1,5 @@
-import { useEffect, useState } from 'react';
-import { Alternar, Boton, Icono, Modal, toast } from '@/kit';
+import { useEffect, useRef, useState } from 'react';
+import { Alternar, Boton, Icono, Modal, Vacio, toast } from '@/kit';
 import { useConsulta } from '@/lib/consulta';
 import { claveForm, leerForm } from '../form/api';
 import type { TipoPdf } from '../pdf/archivo';
@@ -12,7 +12,7 @@ import { claveTextoCorreo, enviarCorreo, enviarWhatsapp, leerTextoCorreo } from 
  */
 export function ModalEnviar({ id, cerrar }: { id: number; cerrar: () => void }) {
   const k = claveForm(id, 0, false);
-  const { datos: d } = useConsulta(k, () => leerForm(k));
+  const { datos: d, error, recargar } = useConsulta(k, () => leerForm(k));
   const kt = claveTextoCorreo(id), { datos: texto } = useConsulta(kt, () => leerTextoCorreo(kt));
   const [canal, setCanal] = useState<'correo' | 'whatsapp'>('correo');
   const [dest, setDest] = useState('');
@@ -21,27 +21,39 @@ export function ModalEnviar({ id, cerrar }: { id: number; cerrar: () => void }) 
   const [cuerpo, setCuerpo] = useState('');
   const [ocupado, setOcupado] = useState(false);
   const p = d?.paciente, nombre = p ? `${p.nombre} ${p.apellido}`.trim() : '';
+  // Se llena una vez por canal: al volver a la pestaña los datos se piden de nuevo y no deben cambiar el destino escrito
+  const lleno = useRef('');
   useEffect(() => {
-    if (!d || !p) return;
+    if (!p || lleno.current === canal) return;
+    lleno.current = canal;
     setDest(canal === 'correo' ? p.email : p.telefono);
-  }, [d, canal]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [p, canal]);
   // doc-5c (C2): abre con el texto de Plantillas › Correos ya lleno; se puede cambiar en este envío
-  useEffect(() => { if (texto) { setAsunto(texto.asunto); setCuerpo(texto.cuerpo); } }, [texto]);
+  const conTexto = useRef(false);
+  useEffect(() => {
+    if (!texto || conTexto.current) return;
+    conTexto.current = true; setAsunto(texto.asunto); setCuerpo(texto.cuerpo);
+  }, [texto]);
   const alternar = (t: TipoPdf) => setDocs((a) => (a.includes(t) ? a.filter((x) => x !== t) : [...a, t]));
   const enviar = async () => {
+    // La ventana se abre con el toque: si se espera la respuesta, el celular la bloquea y no abre nada
+    const w = canal === 'whatsapp' ? window.open('', '_blank') : null;
     setOcupado(true);
     try {
       if (canal === 'correo') { toast('info', 'Preparando el PDF…'); toast('ok', (await enviarCorreo(id, dest.trim(), docs, asunto, cuerpo)).msg); }
-      else { const r = await enviarWhatsapp(id, dest.trim()); if (r.abrir) window.open(r.abrir, '_blank', 'noopener'); toast('ok', r.msg); }
+      else { const r = await enviarWhatsapp(id, dest.trim()); 
+        if (r.abrir && !w) throw new Error('El navegador bloqueó la ventana. Permite las ventanas emergentes para este sitio.');
+        if (r.abrir && w) { w.opener = null; w.location.href = r.abrir; } else w?.close();
+        toast('ok', r.msg); }
       cerrar();
-    } catch (e) { toast('error', (e as Error).message || 'No se pudo enviar.'); } finally { setOcupado(false); }
+    } catch (e) { w?.close(); toast('error', (e as Error).message || 'No se pudo enviar.'); } finally { setOcupado(false); }
   };
   const listo = !!dest.trim() && (canal === 'whatsapp' || docs.length > 0);
   return (
     <Modal abierto onCerrar={cerrar} titulo="Enviar la evaluación" icono="send" subtitulo={d ? `${d.codigo} · ${nombre}` : 'Cargando…'}
       pie={<div className="ck-modal__foot-r"><Boton variante="ghost" onClick={cerrar}>Cancelar</Boton>
         <Boton variante="primary" icono={canal === 'correo' ? 'mail' : 'message-circle'} ocupado={ocupado} disabled={!listo || !d} onClick={() => void enviar()}>{canal === 'correo' ? 'Enviar correo' : 'Enviar por WhatsApp'}</Boton></div>}>
-      {!d ? <div className="eco-esqueleto" aria-busy="true"><i /><i /></div> : d.estado !== 'finalizado' ? (
+      {!d && error ? <Vacio icono="triangle-alert" error titulo="No se pudo abrir la evaluación" detalle={error} extra={<Boton variante="soft" onClick={recargar}>Reintentar</Boton>} /> : !d ? <div className="eco-esqueleto" aria-busy="true"><i /><i /></div> : d.estado !== 'finalizado' ? (
         <p className="ev-env__aviso"><Icono n="lock" /> Solo se envían evaluaciones firmadas («Completar y firmar»).</p>) : (
         <div className="ev-env ck-apilado">
           <Alternar etiqueta="Canal" valor={canal} onCambiar={(v) => setCanal(v as 'correo' | 'whatsapp')}

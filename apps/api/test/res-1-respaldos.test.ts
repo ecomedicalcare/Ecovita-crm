@@ -1,7 +1,7 @@
 /**
  * res-1 · El respaldo se cifra con la clave pública y solo lo abre la clave de recuperación (tools/respaldos/sobre.mjs,
  * escrito aparte). Un byte cambiado, un archivo cortado u otra clave: no abre. Datos ficticios. El viaje completo con la
- * base (crear, descargar, restaurar y comparar) está en e2e/flujos/46-respaldos.spec.ts.
+ * base (crear, descargar, restaurar y comparar) está en e2e/flujos/47-respaldos.spec.ts.
  */
 import { createWriteStream, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
