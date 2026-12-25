@@ -10,15 +10,19 @@ import { ANIO, FILA_SUAVE, LINEA, LISTA, MAPA, MAPA_EJE, MAPA_FECHA, NODO, SEPAR
 
 const color = (e: EvalLinea, mas?: CSSProperties) => ({ '--k': colorEval(e), ...mas }) as CSSProperties;
 
-/** Franja con el tiempo real entre evaluaciones (un punto por evaluación). */
+/** Cuántos días distintos tienen evaluación (con uno solo, la franja no dice nada). */
+export const diasDistintos = (L: EvalLinea[]) => new Set(L.map((e) => e.creado.slice(0, 10))).size;
+
+/** Franja con el tiempo real entre evaluaciones: un punto por día; toca la elegida o la más reciente de ese día. */
 export function Mapa({ L, sel, elegir }: { L: EvalLinea[]; sel: number; elegir: (id: number) => void }) {
   const t = (e: EvalLinea) => new Date(`${e.creado.slice(0, 10)}T12:00:00`).getTime();
+  const dias = [...new Set(L.map((e) => e.creado.slice(0, 10)))].reverse().map((dia) => { const de = L.filter((e) => e.creado.startsWith(dia)); return { n: de.length, e: de.find((e) => e.id === sel) ?? de[0]! }; });
   const min = t(L[L.length - 1]!), rango = Math.max(1, t(L[0]!) - min);
   return (
     <div className={MAPA} role="group" aria-label="Evaluaciones en el tiempo"><span className={MAPA_EJE} />
-      {[...L].reverse().map((e) => <button type="button" key={e.id} className={mapaPunto(e.id === sel, e.estado === 'anulado')} aria-pressed={e.id === sel}
-        style={color(e, { left: `${(3 + ((t(e) - min) / rango) * 94).toFixed(2)}%` })} title={`${e.codigo} · ${fecha(e.creado)}`}
-        aria-label={`Evaluación ${e.codigo} del ${fecha(e.creado)}`} onClick={() => elegir(e.id)} />)}
+      {dias.map(({ e, n }) => <button type="button" key={e.id} className={mapaPunto(e.id === sel, e.estado === 'anulado')} aria-pressed={e.id === sel}
+        style={color(e, { left: `${(3 + ((t(e) - min) / rango) * 94).toFixed(2)}%` })} title={n > 1 ? `${n} evaluaciones · ${fecha(e.creado)}` : `${e.codigo} · ${fecha(e.creado)}`}
+        aria-label={`Evaluación ${e.codigo} del ${fecha(e.creado)}${n > 1 ? ` (${n} ese día)` : ''}`} onClick={() => elegir(e.id)} />)}
       <small className={`${MAPA_FECHA} left-0`}>{mesAnio(L[L.length - 1]!.creado)}</small><small className={`${MAPA_FECHA} right-0`}>{mesAnio(L[0]!.creado)}</small>
     </div>
   );
@@ -35,7 +39,7 @@ export function Linea({ L, sel, elegir }: { L: EvalLinea[]; sel: number; elegir:
     if (s) { ev.preventDefault(); s.focus(); }
   };
   return (
-    <Bloque titulo="Línea de tiempo" icono="git-commit-vertical"><div data-linea="">
+    <Bloque titulo="Línea de tiempo" icono="git-commit-vertical"><div data-linea="" className="grid grid-cols-1 gap-6">
       {anios.map((a) => { const de = L.filter((e) => e.creado.startsWith(a)); return (
         <div key={a}><h4 className={ANIO}>{a}</h4>
           <ol className={LINEA} aria-label={`Evaluaciones de ${a}`}>

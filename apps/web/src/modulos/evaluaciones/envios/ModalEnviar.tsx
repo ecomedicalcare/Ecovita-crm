@@ -58,7 +58,7 @@ export function ModalEnviar({ id, cerrar }: { id: number; cerrar: () => void }) 
         <Boton variante="primary" icono={canal === 'correo' ? 'mail' : 'message-circle'} ocupado={ocupado} disabled={!listo || !d} onClick={() => void enviar()}>{canal === 'correo' ? 'Enviar correo' : 'Enviar por WhatsApp'}</Boton></>}>
       {!d && error ? <Vacio icono="triangle-alert" error titulo="No se pudo abrir la evaluación" detalle={error} extra={<Boton variante="soft" onClick={recargar}>Reintentar</Boton>} /> : !d ? <Cargando n={2} /> : d.estado !== 'finalizado' ? (
         <Aviso tono="aviso" icono="lock">Solo se envían evaluaciones firmadas («Completar y firmar»).</Aviso>) : (
-        <div className="flex flex-col gap-4">
+        <div className="flex flex-col gap-6">
           <Alternar className="self-start" etiqueta="Canal" valor={canal} onCambiar={(v) => setCanal(v as 'correo' | 'whatsapp')}
             opciones={[{ valor: 'correo', etiqueta: 'Correo', icono: 'mail' }, { valor: 'whatsapp', etiqueta: 'WhatsApp', icono: 'message-circle' }]} />
           <Campo key={canal} etiqueta={canal === 'correo' ? 'Correo del paciente' : 'Teléfono del paciente'} type={canal === 'correo' ? 'email' : 'tel'} obligatorio
@@ -69,8 +69,8 @@ export function ModalEnviar({ id, cerrar }: { id: number; cerrar: () => void }) 
                 {([['expediente', 'Expediente completo', 'file-text'], ['aptitud', 'Certificado de aptitud', 'badge-check']] as const).map(([t, l, ico]) => (
                   <Opcion key={t} multiple icono={ico} seleccionado={docs.includes(t)} onClick={() => alternar(t)}>{l}</Opcion>))}
               </GrupoOpciones></div>
-            <Campo etiqueta="Asunto" value={asunto} maxLength={200} onChange={(e) => setAsunto(e.target.value)} />
-            <CampoArea etiqueta="Mensaje" rows={6} value={cuerpo} maxLength={8000} onChange={(e) => setCuerpo(e.target.value)} />
+            <div className="grid gap-4"><Campo etiqueta="Asunto" value={asunto} maxLength={200} onChange={(e) => setAsunto(e.target.value)} />
+            <CampoArea etiqueta="Mensaje" rows={6} value={cuerpo} maxLength={8000} onChange={(e) => setCuerpo(e.target.value)} /></div>
           </> : <p className={APOYO}><Icono n="shield-check" /> Va el enlace de verificación del QR: confirma la evaluación y su aptitud, sin datos clínicos.</p>}
         </div>)}
     </Modal>

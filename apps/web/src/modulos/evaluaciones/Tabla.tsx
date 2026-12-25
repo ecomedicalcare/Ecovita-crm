@@ -40,7 +40,7 @@ function FilaEval({ e, op, marcada, alternar, historia, borrado }: { e: EvalFila
   const pac = nombre(e.paciente), doc = documento(e.paciente), codigo = e.codigo || `#${e.id}`;
   const est = ESTADO[e.estado] ?? [e.estado, 'neutro', 'circle'], cl = e.clasificacion ? CLASIF[e.clasificacion] : null;
   return (
-    <Fila clase="py-1" marcada={marcada} color={COLOR_TONO[est[1]]} onAbrir={historia}>
+    <Fila clase="@4xl/ckfilas:py-1" marcada={marcada} color={COLOR_TONO[est[1]]} onAbrir={historia}>
       <Marca marcada={marcada} alternar={alternar} etiqueta={`Seleccionar ${codigo}`} />
       <CeldaPrincipal inicio={<span className={INICIALES} aria-hidden="true">{iniciales(pac)}</span>} nombre={pac} href={crm.ver(e.id)}
         detalle={[codigo, doc].filter(Boolean).join(' · ')} />

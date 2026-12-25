@@ -17,7 +17,7 @@ import { DATO_T, FILA_SUAVE, LISTA } from './clases';
 function Nota({ n }: { n: NotaLinea }) {
   const ev = EVOL[n.evolucion], st = NOTA_EST[n.estado] ?? [n.estado, 'aviso' as const];
   return (
-    <li className="flex min-w-0 flex-wrap items-center justify-between gap-2 rounded-lg bg-muted px-3 py-2">
+    <li className="flex min-w-0 flex-wrap items-center justify-between gap-2 rounded-md bg-muted p-2">
       <span className="grid min-w-0 flex-1 basis-48 gap-1 text-sm">
         <span className="flex flex-wrap items-center gap-x-2"><a className="font-semibold text-foreground underline underline-offset-3" href={crm.notas(n.evaluacion_id, n.id)}>{n.codigo || 'Nota'}</a>
           <small className="text-xs text-muted-foreground">{fecha(n.fecha)}{n.medico ? ` · ${drTxt(n.medico, n.medico_sexo)}` : ''}</small></span>
@@ -36,7 +36,7 @@ const ICO_EXT: Record<string, string> = { pdf: 'file-text', jpg: 'image', jpeg: 
 export function Actual({ e, reciente, volver }: { e: EvalLinea; reciente: EvalLinea | null; volver: () => void }) {
   const esRec = !reciente || reciente.id === e.id, est = ESTADO[e.estado] ?? [e.estado, 'neutro', 'circle'], cl = e.clasificacion ? CLASIF[e.clasificacion] : null;
   return (
-    <Tarjeta clase="gap-4 p-4">
+    <Tarjeta>
       <div className="flex flex-wrap items-center justify-between gap-2">
         <h3 className="m-0 text-base font-semibold">{esRec ? 'Evaluación más reciente' : 'Evaluación elegida'}</h3>
         {!esRec && <Boton variante="ghost" tamano="sm" icono="undo-2" onClick={volver}>Volver a la más reciente</Boton>}

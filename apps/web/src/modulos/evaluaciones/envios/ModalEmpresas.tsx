@@ -59,19 +59,19 @@ export function ModalEmpresas({ origen, cerrar }: { origen: OrigenLote; cerrar: 
         <Boton variante="primary" icono="send" ocupado={!!avance} disabled={!marcadas.length} onClick={() => void enviar()}>Enviar a {marcadas.length} empresa(s)</Boton></>}>
       {error ? <Vacio icono="triangle-alert" error titulo="No se pudo preparar el envío" detalle={error} /> : !d ? <Cargando /> : !d.grupos.length ?
         <Vacio icono="building-2" titulo="No hay evaluaciones firmadas con empresa" detalle={`${d.sin_empresa} sin empresa · ${d.no_finalizadas} sin firmar.`} /> : (
-        <div className="flex flex-col gap-4">
+        <div className="flex flex-col gap-6">
           {(d.sin_empresa > 0 || d.no_finalizadas > 0) && <Aviso tono="info">Fuera del envío: {d.sin_empresa} sin empresa asignada y {d.no_finalizadas} sin firmar.</Aviso>}
-          <Seleccion etiqueta="Plantilla" valor={String(pl)} onCambiar={(v) => setPl(Number(v))} opciones={d.plantillas.map((x) => ({ valor: String(x.id), etiqueta: x.nombre }))} />
+          <div className="grid gap-2"><Seleccion etiqueta="Plantilla" valor={String(pl)} onCambiar={(v) => setPl(Number(v))} opciones={d.plantillas.map((x) => ({ valor: String(x.id), etiqueta: x.nombre }))} />
           {plantilla && <div className="grid min-w-0 gap-2 rounded-lg bg-muted p-4 text-sm"><b className="font-semibold break-words">{rellenarVars(plantilla.asunto, vars0)}</b>
             <p className="m-0 max-h-36 overflow-auto break-words whitespace-pre-line" tabIndex={0} role="group" aria-label="Mensaje del correo">{rellenarVars(plantilla.cuerpo, vars0)}</p>
-            <small className="text-xs text-muted-foreground">Vista previa con los datos de {d.grupos[0]!.nombre}; cada empresa recibe los suyos.</small></div>}
+            <small className="text-xs text-muted-foreground">Vista previa con los datos de {d.grupos[0]!.nombre}; cada empresa recibe los suyos.</small></div>}</div>
           <ul className="m-0 grid list-none grid-cols-1 gap-2 p-0">
             {d.grupos.map((g) => { const e = est[g.empresa_id] ?? { para: '', on: false }, van = g.evaluaciones.filter((x) => docDe(x.doc)), nada = !van.length, quieto = !!avance || e.res === 'ok';
               const poner = (c: Partial<Estado[number]>) => setEst((a) => ({ ...a, [g.empresa_id]: { ...e, ...c } }));
               return (
                 <li key={g.empresa_id} className={cn('grid min-w-0 grid-cols-1 gap-4 rounded-lg border border-border bg-card p-4', nada && 'border-dashed', e.res === 'ok' && 'border-ok/50', e.res === 'error' && 'border-destructive/50')}>
                   <div className="flex min-w-0 flex-wrap items-center justify-between gap-2">
-                    <Casilla etiqueta={g.nombre} checked={e.on && !nada} disabled={quieto || nada} onCheckedChange={(x) => poner({ on: x === true })} />
+                    <Casilla className="pointer-coarse:items-center pointer-coarse:[&_label]:min-h-12" etiqueta={g.nombre} checked={e.on && !nada} disabled={quieto || nada} onCheckedChange={(x) => poner({ on: x === true })} />
                     <span className="flex flex-wrap gap-2">
                       <Insignia tono="info">{van.length} de {g.evaluaciones.length}</Insignia>
                       {nada && <Insignia tono="aviso">Nada autorizado</Insignia>}
@@ -89,7 +89,7 @@ export function ModalEmpresas({ origen, cerrar }: { origen: OrigenLote; cerrar: 
                 </li>);
             })}
           </ul>
-          <div className="grid gap-2">
+          <div className="grid gap-2 pointer-coarse:gap-6">
             <Interruptor etiqueta="Incluir también las que no tienen autorización (confirmo que está autorizado)" checked={confirmo} onChange={(x) => setConfirmo(x.target.checked)} />
             <Interruptor etiqueta={`Copia a la clínica${d.admin_email ? ` (${d.admin_email})` : ''}`} checked={copia} disabled={!d.admin_email} onChange={(x) => setCopia(x.target.checked)} />
             <Interruptor etiqueta="Guardar el correo en la empresa si no tenía" checked={guardar} onChange={(x) => setGuardar(x.target.checked)} />

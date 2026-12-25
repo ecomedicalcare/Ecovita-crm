@@ -7,7 +7,7 @@ import * as api from '../api';
 import { APOYO } from '../clases';
 import { documento, lapso, nombre, urlConsentimiento } from '../util';
 import { Actual, Pie } from './Actual';
-import { Linea, Mapa } from './Linea';
+import { Linea, Mapa, diasDistintos } from './Linea';
 
 /**
  * Panel lateral «Historia de evaluaciones» (como «Historia de imágenes» de PACS): la evaluación elegida arriba, cifras del
@@ -40,7 +40,7 @@ export function PanelHistoria({ pedido, op, onCerrar }: { pedido: PedidoHistoria
         : !L.length ? <Vacio icono="stethoscope" titulo="Sin evaluaciones activas" detalle="Las de este paciente están en la papelera." />
         : <div ref={arriba} className="flex min-w-0 flex-col gap-6">
           <Cifras L={L} />
-          {L.length > 1 && <Mapa L={L} sel={actual?.id ?? 0} elegir={elegir} />}
+          {diasDistintos(L) > 1 && <Mapa L={L} sel={actual?.id ?? 0} elegir={elegir} />}
           {actual && <Actual e={actual} reciente={reciente} volver={() => reciente && elegir(reciente.id)} />}
           {L.length === 1 ? <p className={APOYO}><Icono n="info" /> Esta es su primera evaluación en este centro.</p> : <Linea L={L} sel={actual?.id ?? 0} elegir={elegir} />}
         </div>}
