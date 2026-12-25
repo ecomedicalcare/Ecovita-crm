@@ -1,0 +1,159 @@
+/**
+ * La esfera de Eco (eco-1b, la muestra que aprobó Carlos el 25-dic-2026): un núcleo que ondula, como en el Eco anterior,
+ * dentro de una red neuronal en 3D con pulsos, que es el símbolo de Ecognia. Solo dibuja; escena.ts decide dónde va.
+ */
+type Color = readonly [number, number, number];
+type Ctx = CanvasRenderingContext2D;
+export type ModoEsfera = 'reposo' | 'habla' | 'piensa';
+export interface Lugar { x: number; y: number; r: number }
+/** Hilo de luz de la esfera a un resultado. `borde`: en el celular baja por el lado para no cruzar el texto. */
+export interface Hilo { x: number; y: number; borde: boolean }
+
+const MENTA: Color = [94, 234, 212], INDIGO: Color = [129, 140, 248], CIELO: Color = [125, 211, 252];
+const HONDO_1: Color = [13, 148, 136], HONDO_2: Color = [79, 70, 229];
+const mezclar = (p: Color, q: Color, k: number): Color => [p[0] + (q[0] - p[0]) * k, p[1] + (q[1] - p[1]) * k, p[2] + (q[2] - p[2]) * k];
+const tinta = (c: Color, a: number) => `rgba(${c.map(Math.round).join(',')},${Math.max(0, Math.min(1, a)).toFixed(3)})`;
+const NODOS = 96;
+
+function armarRed() {
+  const pts = Array.from({ length: NODOS }, (_, i) => {
+    const y = 1 - (i / (NODOS - 1)) * 2, r = Math.sqrt(1 - y * y), f = i * 2.39996323;
+    return { x: Math.cos(f) * r, y, z: Math.sin(f) * r, brillo: 0 };
+  });
+  const uniones: [number, number][] = [];
+  pts.forEach((a, i) => pts.map((b, j) => [j, (a.x - b.x) ** 2 + (a.y - b.y) ** 2 + (a.z - b.z) ** 2] as const)
+    .filter(([j]) => j > i).sort((p, q) => p[1] - q[1]).slice(0, 3).forEach(([j, d]) => { if (d < 0.2) uniones.push([i, j]); }));
+  return { pts, uniones };
+}
+
+export class Esfera {
+  x = 0; y = 0; r = 0;
+  /** Hacia dónde mira: de −1 a 1, según el cursor. */
+  mx = 0; my = 0;
+  modo: ModoEsfera = 'reposo';
+  private meta: Lugar = { x: 0, y: 0, r: 0 };
+  private v: Lugar = { x: 0, y: 0, r: 0 };
+  private amp = 0; private giro = 0; private antes = 0; private ultOnda = 0;
+  private red = armarRed();
+  private pulsos: { u: number; t: number }[] = [];
+  private ondas: { r: number; a: number }[] = [];
+  private hilos = new Map<string, Hilo & { k: number; p: number }>();
+
+  constructor(private ctx: Ctx, private quieto: () => boolean) {}
+
+  /** Va a un sitio con resorte; `ya` o sin movimiento, de una vez. */
+  ir(meta: Lugar, ya = false) {
+    this.meta = meta;
+    if (ya || this.quieto()) { Object.assign(this, meta); this.v = { x: 0, y: 0, r: 0 }; }
+  }
+  /** Los resultados unidos a la esfera ahora; los que ya estaban siguen encendidos. */
+  unir(nuevos: Map<string, Hilo>) {
+    for (const k of this.hilos.keys()) if (!nuevos.has(k)) this.hilos.delete(k);
+    for (const [k, h] of nuevos) this.hilos.set(k, { ...h, k: this.hilos.get(k)?.k ?? (this.quieto() ? 1 : 0), p: this.hilos.get(k)?.p ?? Math.random() });
+  }
+  destello() {
+    if (this.quieto()) return;
+    this.red.pts.forEach((p) => { p.brillo = 1; });
+    this.ondas.push({ r: this.r, a: 0.5 });
+  }
+
+  cuadro(t: number) {
+    const dt = Math.min(0.05, (t - this.antes) / 1000 || 0.016), quieto = this.quieto(), seg = quieto ? 0 : t / 1000;
+    this.antes = t;
+    if (quieto) Object.assign(this, this.meta);
+    else for (const k of ['x', 'y', 'r'] as const) { this.v[k] += ((this.meta[k] - this[k]) * 46 - this.v[k] * 11.5) * dt; this[k] += this.v[k] * dt; }
+    if (this.r < 1) return;
+    const meta = quieto || this.modo === 'reposo' ? 0 : this.modo === 'piensa' ? 0.3 : 0.45 + 0.45 * Math.abs(Math.sin(seg * 9.3) * Math.sin(seg * 3.1 + 1));
+    this.amp += (meta - this.amp) * 0.15;
+    if (!quieto) this.giro += dt * (this.modo === 'piensa' ? 2.4 : 0.28 + this.amp * 0.5);
+    this.pintarHilos(dt, quieto);
+    this.pintarOndas(t, dt, quieto);
+    this.pintarNucleo(seg);
+    this.pintarRed(seg, dt, quieto);
+  }
+
+  private luz(x: number, y: number, r: number, c: Color, a: number) {
+    const g = this.ctx.createRadialGradient(x, y, 0, x, y, r);
+    g.addColorStop(0, tinta(c, a)); g.addColorStop(1, tinta(c, 0));
+    this.disco(x, y, r, g);
+  }
+  private disco(x: number, y: number, r: number, f: string | CanvasGradient) {
+    this.ctx.fillStyle = f; this.ctx.beginPath(); this.ctx.arc(x, y, r, 0, 7); this.ctx.fill();
+  }
+
+  private pintarHilos(dt: number, quieto: boolean) {
+    const { ctx, x: cx, y: cy } = this;
+    for (const h of this.hilos.values()) {
+      h.k += (1 - h.k) * 0.09; h.p = (h.p + dt * 0.45) % 1;
+      const mx = h.borde ? h.x : (cx + h.x) / 2, my = h.borde ? cy : cy + (h.y - cy) * 0.12;
+      const en = (u: number) => [(1 - u) ** 2 * cx + 2 * (1 - u) * u * mx + u * u * h.x, (1 - u) ** 2 * cy + 2 * (1 - u) * u * my + u * u * h.y] as const;
+      const l = ctx.createLinearGradient(cx, cy, h.x, h.y);
+      l.addColorStop(0, tinta(MENTA, 0.1)); l.addColorStop(1, tinta(INDIGO, 0.6));
+      ctx.strokeStyle = l; ctx.lineWidth = 1.2; ctx.beginPath();
+      for (let i = 0; i <= 24; i++) ctx.lineTo(...en((i / 24) * h.k));
+      ctx.stroke();
+      if (!quieto) this.luz(...en(h.p * h.k), 9, MENTA, 0.9);
+      if (h.k > 0.9) this.disco(h.x, h.y, 2.5, tinta(MENTA, 0.9));
+    }
+  }
+
+  private pintarOndas(t: number, dt: number, quieto: boolean) {
+    if (this.modo === 'habla' && !quieto && t - this.ultOnda > 420 && this.amp > 0.5) { this.ondas.push({ r: this.r, a: 0.4 * this.amp }); this.ultOnda = t; }
+    this.ondas = this.ondas.filter((o) => o.a >= 0.01);
+    for (const o of this.ondas) {
+      o.r += 130 * dt * (1 + o.r / 400); o.a *= 0.972;
+      this.ctx.strokeStyle = tinta(MENTA, o.a); this.ctx.lineWidth = 1.5;
+      this.ctx.beginPath(); this.ctx.arc(this.x, this.y, o.r, 0, 7); this.ctx.stroke();
+    }
+  }
+
+  private pintarNucleo(seg: number) {
+    const { ctx, x: cx, y: cy, r: R, amp: a } = this, resp = 1 + Math.sin(seg * 1.5) * 0.025;
+    const halo = ctx.createRadialGradient(cx, cy, R * 0.2, cx, cy, R * 1.9);
+    halo.addColorStop(0, tinta(MENTA, 0.26 + a * 0.22)); halo.addColorStop(0.5, tinta(INDIGO, 0.11 + a * 0.1)); halo.addColorStop(1, tinta(INDIGO, 0));
+    this.disco(cx, cy, R * 1.9, halo);
+    for (let l = 0; l < (R < 30 ? 2 : 4); l++) {
+      ctx.beginPath();
+      for (let i = 0; i <= 80; i++) {
+        const q = (i / 80) * Math.PI * 2;
+        const o = Math.sin(q * 3 + seg * (1.2 + l * 0.3) + l) * 0.045 + Math.sin(q * 5 - seg * (1.7 + l * 0.2)) * 0.03 * (1 + a * 3) + Math.sin(q * 8 + seg * 6 + l * 2) * 0.035 * a;
+        const rr = R * 0.74 * (resp + o - l * 0.07);
+        ctx.lineTo(cx + Math.cos(q) * rr, cy + Math.sin(q) * rr);
+      }
+      ctx.closePath();
+      const g = ctx.createLinearGradient(cx - R, cy - R, cx + R, cy + R), al = 0.27 + l * 0.05 + a * 0.1;
+      g.addColorStop(0, tinta(HONDO_1, al)); g.addColorStop(1, tinta(HONDO_2, al));
+      ctx.fillStyle = g; ctx.fill(); ctx.strokeStyle = tinta(MENTA, 0.16 + a * 0.3); ctx.lineWidth = 1; ctx.stroke();
+    }
+    const c = ctx.createRadialGradient(cx - R * 0.16 + this.mx * R * 0.2, cy - R * 0.2 + this.my * R * 0.2, 1, cx, cy, R * 0.62);
+    c.addColorStop(0, tinta([255, 255, 255], 0.85 + a * 0.15)); c.addColorStop(0.25, tinta(MENTA, 0.5)); c.addColorStop(1, tinta(INDIGO, 0));
+    this.disco(cx, cy, R * 0.62, c);
+  }
+
+  private pintarRed(seg: number, dt: number, quieto: boolean) {
+    const { ctx, r: R, amp: a, pulsos } = this, { pts, uniones } = this.red, chica = R < 30;
+    const g = this.giro + this.mx * 0.6, cg = Math.cos(g), sg = Math.sin(g), inc = 0.35 + this.my * 0.4, ci = Math.cos(inc), si = Math.sin(inc);
+    const P = pts.map((p, i) => {
+      const x1 = p.x * cg + p.z * sg, z1 = p.z * cg - p.x * sg, y1 = p.y * ci - z1 * si, z = p.y * si + z1 * ci;
+      const k = R * (1 + Math.sin(seg * 1.5) * 0.025 + Math.sin(seg * 5 + i) * 0.05 * a) * (1 + z * 0.16);
+      p.brillo *= 0.95;
+      return { x: this.x + x1 * k, y: this.y + y1 * k, z, c: mezclar(MENTA, INDIGO, (x1 + 1) / 2) };
+    });
+    for (const [i, j] of uniones) {
+      const p = P[i]!, q = P[j]!, z = (p.z + q.z) / 2, e = Math.max(pts[i]!.brillo, pts[j]!.brillo);
+      if (chica && z < 0) continue;
+      ctx.strokeStyle = tinta(p.c, 0.1 + (z + 1) * 0.17 + e * 0.5); ctx.lineWidth = chica ? 0.7 : 1 + e;
+      ctx.beginPath(); ctx.moveTo(p.x, p.y); ctx.lineTo(q.x, q.y); ctx.stroke();
+    }
+    if (!chica) P.forEach((p, i) => this.disco(p.x, p.y, Math.max(0.6, R * 0.012 * (1.3 + p.z * 0.6)) + pts[i]!.brillo * 2, tinta(p.c, 0.25 + (p.z + 1) * 0.35 + pts[i]!.brillo)));
+    const piensa = this.modo === 'piensa', tope = piensa ? 26 : this.modo === 'habla' ? 14 : 6;
+    if (!quieto && pulsos.length < tope && Math.random() < (piensa ? 0.7 : 0.2)) pulsos.push({ u: Math.floor(Math.random() * uniones.length), t: 0 });
+    this.pulsos = pulsos.filter((u) => {
+      const [i, j] = uniones[u.u]!, p = P[i]!, q = P[j]!;
+      u.t += dt * 2.6;
+      if (u.t >= 1) { pts[j]!.brillo = 1; return false; }
+      if (!chica) this.luz(p.x + (q.x - p.x) * u.t, p.y + (q.y - p.y) * u.t, 6, CIELO, 0.95);
+      return true;
+    });
+  }
+}

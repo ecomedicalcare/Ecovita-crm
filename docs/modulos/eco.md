@@ -11,12 +11,18 @@ Plan: `docs/plan-eco-gratis.md`. Sin IA de pago ni servicios externos.
 | Respuesta y permisos | `responder.ts` |
 | Lo que se guarda | `registro.ts`, tablas `sistema.eco_preguntas` y `sistema.eco_frases` (migración 153) |
 | Administración | `admin.ts`; pantalla Configuraciones › Inteligencia › Asistente IA (solo superadministrador) |
-| Rutas | `/api/eco/{inicio,preguntar,opinar}` (cualquier sesión) y `/api/eco/admin/{panel,ensenar,descartar,quitar}` |
-| Chat | `apps/web/src/marco/eco/`; se baja al abrirlo |
-| Pruebas | `apps/api/test/eco-1-motor.test.ts`, `e2e/flujos/55-eco.spec.ts` |
+| Esfera: resultados | `resumen.ts` (qué ve cada quien) y `tarjetas.ts` (la cuenta de cada módulo) |
+| Rutas | `/api/eco/{inicio,resumen,preguntar,opinar}` (cualquier sesión) y `/api/eco/admin/{panel,ensenar,descartar,quitar}` |
+| Pantalla | `apps/web/src/marco/eco/`; se baja al abrirla. `PantallaEco` (vistas), `escena.ts` (dónde va la esfera), `esfera.ts` (el dibujo), `useGuion.ts` y `voz.ts` (lo que dice). Colores en `estilos/tokens-eco.css` |
+| Pruebas | `apps/api/test/eco-1-motor.test.ts`, `eco-1b-resumen.test.ts`, `e2e/flujos/55-eco.spec.ts` |
 
 ## Qué hace
 - **Dónde se abre:** botón de la cabecera, menú de la cuenta (en el celular, dentro de un módulo) y Ctrl+K.
+- **Esfera (eco-1b, Carlos 25-dic-2026):** pantalla completa que nace del botón. Dice cómo va el día y enseña el resultado de
+  cada módulo; tocar uno lo abre de cerca, con su botón. «Esfera · Chat» cambia de modo. Siempre en la noche de Ecognia.
+- **Qué ve cada quien:** su permiso y las tarjetas que le otorgaron en el panel. El médico, lo suyo; Recepción, su mostrador.
+- **Voz:** apagada al abrir. Usa solo voces instaladas en el equipo, sin costo y sin mandar nada fuera, y nunca dice nombres:
+  un tema cuya respuesta nombra a un paciente lleva `reservado: true`.
 - **Contesta** con pasos, un botón que lleva a la pantalla y preguntas parecidas. Entiende faltas, sinónimos y fechas.
 - **Datos en vivo:** cuántas citas hay, quién sigue, primer espacio libre y cuántos pacientes, según el permiso.
 - **Aprende:** el superadministrador une una pregunta pendiente con su respuesta y Eco la contesta para todos.

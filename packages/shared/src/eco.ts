@@ -28,6 +28,8 @@ export interface RespuestaEco {
   titulo: string;
   /** Texto simple; lo que va entre **dobles asteriscos** se ve en negrita. */
   texto: string;
+  /** Lo que Eco puede leer en voz alta: nunca lleva nombres de pacientes, porque lo oye quien esté cerca. */
+  voz: string;
   pasos: string[];
   acciones: AccionEco[];
   opciones: TemaEco[];
@@ -35,6 +37,29 @@ export interface RespuestaEco {
 }
 
 export interface InicioEco { sugerencias: TemaEco[]; modulo: string | null }
+
+/** eco-1b · El resultado de un módulo alrededor de la esfera, y lo que se abre al tocarlo. */
+export interface TarjetaEco {
+  clave: string;
+  /** Nombre del módulo, como se llama en el menú. */
+  titulo: string;
+  valor: number;
+  /** El valor es dinero (pesos). */
+  dinero: boolean;
+  /** Qué cuenta el valor: «citas hoy». */
+  texto: string;
+  /** Lo que conviene saber además: «3 por confirmar». */
+  detalle: string;
+  /** Hay algo por atender. */
+  aviso: boolean;
+  /** Lo que Eco dice en voz alta: nunca lleva nombres de pacientes ni títulos escritos por personas. */
+  frase: string;
+  filas: { txt: string; valor: string }[];
+  pregunta: TemaEco | null;
+  accion: AccionEco;
+}
+/** Solo trae los módulos que esta persona puede ver. `fallas` = los que no se pudieron leer ahora. */
+export interface ResumenEco { frase: string; tarjetas: TarjetaEco[]; fallas: string[] }
 
 const pagina = z.string().max(200).default('');
 /** Una pregunta escrita, o un tema tocado (`turno` = la pregunta de la que salió esa opción). */

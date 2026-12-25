@@ -1,14 +1,16 @@
 import { conAuth } from '@/lib/auth/guard';
 import { HttpError, json } from '@/lib/http';
 import { permitir } from '@/lib/limites';
+import { resumenEco } from '@/modulos/eco/resumen';
 import { inicio, opinar, preguntar } from '@/modulos/eco/responder';
 
 export const runtime = 'nodejs';
 const SIN_CACHE = { headers: { 'Cache-Control': 'no-store, private' } };
 type P = { accion: string };
 
-/** GET /api/eco/inicio?pagina=… — lo que Eco ofrece al abrir. Cualquier usuario con sesión; cada tema revisa su permiso. */
+/** GET /api/eco/inicio?pagina=… — lo que Eco ofrece al abrir; GET /api/eco/resumen — el resultado de cada módulo que puede ver. Cualquier usuario con sesión; cada tema revisa su permiso. */
 export const GET = conAuth<P>(null, async (req, ctx, { accion }) => {
+  if (accion === 'resumen') return json(await resumenEco({ uid: ctx.usuarioId, claims: ctx.claims }), SIN_CACHE);
   if (accion !== 'inicio') throw new HttpError(404, 'Acción no reconocida.', 'accion');
   return json(inicio({ uid: ctx.usuarioId, claims: ctx.claims }, (new URL(req.url).searchParams.get('pagina') ?? '').slice(0, 200)), SIN_CACHE);
 });

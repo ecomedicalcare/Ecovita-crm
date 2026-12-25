@@ -42,7 +42,7 @@ export function Alternar({ opciones, valor, onCambiar, etiqueta, className = '',
         <button key={o.valor} type="button" role="radio" aria-checked={o.valor === valor} disabled={deshabilitado}
           // Sin nada elegido, Tab llega a la primera (si no, el teclado no podía entrar)
           tabIndex={i === Math.max(0, elegida) ? 0 : -1}
-          className={`pointer-coarse:min-h-12 pointer-coarse:min-w-12 ${o.valor === valor ? 'is-active' : ''}`} onClick={() => onCambiar(o.valor)}>
+          className={`pointer-coarse:min-h-12 pointer-coarse:min-w-12 xxs:px-2 ${o.valor === valor ? 'is-active' : ''}`} onClick={() => onCambiar(o.valor)}>
           {o.icono && <Icono n={o.icono} />} {o.etiqueta}
         </button>
       ))}

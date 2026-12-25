@@ -98,7 +98,7 @@ export const AGENDA: Tema[] = [
     texto: '', dato: citasDe, acciones: [IR], relacionadas: ['agenda.dato_proxima', 'agenda.hueco'] },
   { ...base, id: 'agenda.dato_proxima', titulo: 'La próxima cita',
     frases: ['cual es la proxima cita', 'quien sigue', 'proximo paciente', 'siguiente cita de hoy', 'a quien le toca'],
-    texto: '', dato: proximaCita, acciones: [IR], relacionadas: ['agenda.dato_citas'] },
+    texto: '', dato: proximaCita, reservado: true, acciones: [IR], relacionadas: ['agenda.dato_citas'] },
   { ...base, id: 'agenda.hueco', titulo: 'El primer espacio libre',
     frases: ['primer espacio libre', 'primer hueco libre', 'cuando hay disponibilidad', 'hay espacio hoy', 'hay hueco manana', 'proximo cupo disponible', 'horas libres', 'que hora hay libre'],
     texto: '', dato: huecoLibre, acciones: [IR], relacionadas: ['agenda.crear', 'agenda.lista_espera'] },

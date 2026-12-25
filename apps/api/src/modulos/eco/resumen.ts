@@ -1,0 +1,56 @@
+import { PERMISOS_BLOQUE_DASH, esSuperAdmin, otorgadasDe, type ModuloDashId, type PerfilDash, type ResumenEco, type TarjetaEco, type TarjetaPanel } from '@ecovita/shared';
+import { ahoraRd, puede, type Quien } from '../agenda/comun';
+import { medicoDeUsuario } from '../medicos/vinculo';
+import { bloque } from '../tablero/cache';
+import { panelDe, panelDelPerfil } from '../tablero/panel';
+import { visibles } from './responder';
+import * as t from './tarjetas';
+
+/**
+ * eco-1b (Carlos, 25-dic-2026) · Lo que sale alrededor de la esfera: el resultado de cada módulo. Manda lo mismo que en el
+ * panel principal: el permiso de cada quien y las tarjetas que le otorgaron. El médico ve lo suyo y Recepción lo de su
+ * mostrador, sin cifras del centro (con-5 a con-7). Un módulo que falla no tumba a los demás.
+ */
+type Pedida = [nombre: string, hacer: () => Promise<t.SinPregunta | null>, pregunta: string | null];
+
+const saludo = () => { const h = Number(ahoraRd().slice(11, 13)); return h < 12 ? 'Buenos días.' : h < 19 ? 'Buenas tardes.' : 'Buenas noches.'; };
+
+/** Qué tarjetas le tocan a esta persona, en el orden en que salen. */
+async function pedidas(q: Quien): Promise<Pedida[]> {
+  const superadmin = esSuperAdmin(q.claims.rol), { propio, otorgadas: suyas } = await panelDe(q.uid, q.claims.rol);
+  const perfil: PerfilDash = superadmin ? 'general' : propio;
+  const otorgadas = otorgadasDe(perfil, superadmin ? null : suyas, superadmin ? null : await panelDelPerfil(perfil));
+  const tiene = (b: keyof typeof PERMISOS_BLOQUE_DASH) => PERMISOS_BLOQUE_DASH[b].some((p) => puede(q, p));
+  const dada = (x: TarjetaPanel) => otorgadas.includes(x), centro = (m: ModuloDashId) => dada(m) && tiene(m);
+  const r: (Pedida | false)[] = [];
+  if (perfil === 'medico') {
+    const med = (await medicoDeUsuario(q.uid))?.id ?? 0;
+    r.push(!!med && tiene('agenda') && ['Agenda', () => t.agenda(Number(med)), 'agenda.dato_proxima'],
+      !!med && dada('med_consulta') && ['Consultorio', () => t.consultas(q), null],
+      !!med && dada('med_firmar') && ['Por firmar', () => t.firmar(q), null]);
+  } else if (perfil === 'recepcion') {
+    r.push(tiene('agenda') && ['Agenda', () => t.agenda(null), 'agenda.dato_proxima'],
+      dada('rec_cobrar') && ['Cobros', () => t.cobrar(q), 'agenda.cobrar'],
+      dada('rec_confirmar') && ['Citas de mañana', () => t.confirmar(q), 'agenda.confirmar']);
+  } else {
+    r.push(tiene('agenda') && ['Agenda', () => t.agenda(null), 'agenda.dato_proxima'],
+      centro('ventas') && ['Ventas', t.ventas, 'ventas.cerrar_caja'],
+      centro('pacs') && ['PACS', t.pacs, null],
+      centro('pacientes') && ['Pacientes', t.pacientes, 'pacientes.crear']);
+  }
+  // Las tareas son siempre las de cada quien
+  r.push(tiene('tareas') && ['Tareas', () => t.tareas(q), null]);
+  if (perfil !== 'medico' && perfil !== 'recepcion') r.push(centro('inventario') && ['Inventario', t.inventario, null]);
+  return r.filter((x) => x !== false);
+}
+
+export async function resumenEco(q: Quien): Promise<ResumenEco> {
+  const lista = await pedidas(q), fallas: string[] = [];
+  const hechas = await Promise.all(lista.map(async ([nombre, hacer, pregunta]): Promise<TarjetaEco[]> => {
+    const b = await bloque(hacer);
+    if (!b.ok) { fallas.push(nombre); return []; }
+    return b.d ? [{ ...b.d, pregunta: pregunta ? visibles(q, [pregunta])[0] ?? null : null }] : [];
+  }));
+  const tarjetas = hechas.flat(), dichas = tarjetas.slice(0, 3).map((x) => x.frase);
+  return { frase: [saludo(), ...(dichas.length ? dichas : ['¿En qué te ayudo?'])].join(' '), tarjetas, fallas };
+}
