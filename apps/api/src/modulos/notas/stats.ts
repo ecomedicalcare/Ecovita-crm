@@ -38,7 +38,7 @@ export async function statsNotas(periodo0: string): Promise<StatsNotas> {
     ${N} AND n.estado <> 'anulado' AND n.fecha_nota >= (${ini})::date`);
   const med = await sel<{ nombre: string; c: number }>(`SELECT trim(mf.nombre || ' ' || coalesce(mf.apellido, '')) AS nombre, count(*)::int AS c
     FROM clinico.notas_evolucion n JOIN clinico.medicos mf ON mf.id = n.medico_firma_id
-    WHERE n.deleted_at IS NULL AND n.estado <> 'anulado' AND n.fecha_nota >= (${ini})::date GROUP BY mf.id, 1 ORDER BY c DESC LIMIT 7`);
+    WHERE n.deleted_at IS NULL AND n.estado = 'finalizado' AND n.fecha_nota >= (${ini})::date GROUP BY mf.id, 1 ORDER BY c DESC LIMIT 7`);
   return {
     periodo, total: estados.borrador + estados.finalizado + estados.anulado, estados,
     kpi: { hoy: k?.hoy ?? 0, ayer: k?.ayer ?? 0, mes: k?.mes ?? 0, mes_ant: k?.mes_ant ?? 0, pacientes: k?.pacientes ?? 0, con_adj: adj?.c ?? 0, viejos: viejos?.c ?? 0 },

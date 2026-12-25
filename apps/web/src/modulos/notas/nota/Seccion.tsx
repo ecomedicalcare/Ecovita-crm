@@ -1,19 +1,22 @@
 import { forwardRef, useEffect, useRef, useState } from 'react';
-import { Icono, confirmar, toast } from '@/kit';
+import { Boton, BotonIcono, abrirMenu, confirmar, toast, type ItemMenu } from '@/kit';
+import { Chip } from '@/components/ecognia/Chips';
+import { NotaCampo } from '@/components/ecognia/Bloques';
+import { BloqueNota } from './Bloque';
 import { EditorSoap, type EditorSoapRef } from './EditorSoap';
 
 /**
- * Una sección SOAP (nex-sec-card del CRM): número, título, herramientas («Texto normal», «De la nota anterior», «Dictar»,
- * «Vaciar»), frases rápidas que se insertan en el cursor, el editor y el pie con palabras y campos «___» por completar.
+ * Una sección SOAP: herramientas («Texto normal», «De la nota anterior», «Dictar», «Vaciar»; en el celular, «Dictar» y lo
+ * demás en «⋯»), frases rápidas que se insertan en el cursor, el editor y cuántos campos «___» faltan por completar.
  */
 type SR = { new (): { lang: string; continuous: boolean; interimResults: boolean; start: () => void; stop: () => void; onresult: (e: { resultIndex: number; results: ArrayLike<{ isFinal: boolean; 0: { transcript: string } }> }) => void; onend: () => void; onerror: (e: { error: string }) => void } };
 const Reconocimiento = (window as unknown as { SpeechRecognition?: SR; webkitSpeechRecognition?: SR }).SpeechRecognition ?? (window as unknown as { webkitSpeechRecognition?: SR }).webkitSpeechRecognition;
 
 interface Props {
-  n: number; id: string; titulo: string; hint: string; requerida?: boolean; inicial: string; normal: () => string; anterior?: { codigo: string; html: string };
-  frases: Record<string, string>; alCambiar: (usuario: boolean) => void; conteo: { palabras: number; pendientes: number };
+  n: number; id: string; icono: string; titulo: string; hint?: string; requerida?: boolean; inicial: string; normal: () => string; anterior?: { codigo: string; html: string };
+  frases: Record<string, string>; alCopiar?: () => void; alCambiar: (usuario: boolean) => void; conteo: { palabras: number; pendientes: number };
 }
-export const Seccion = forwardRef<EditorSoapRef, Props>(function Seccion({ n, id, titulo, hint, requerida, inicial, normal, anterior, frases, alCambiar, conteo }, ref) {
+export const Seccion = forwardRef<EditorSoapRef, Props>(function Seccion({ n, id, icono, titulo, hint, requerida, inicial, normal, anterior, frases, alCopiar, alCambiar, conteo }, ref) {
   const ed = ref as React.RefObject<EditorSoapRef | null>;
   const [dictando, setDictando] = useState(false);
   const rec = useRef<InstanceType<SR> | null>(null);
@@ -31,24 +34,26 @@ export const Seccion = forwardRef<EditorSoapRef, Props>(function Seccion({ n, id
     r.onerror = (e) => { if (e.error === 'not-allowed') toast('error', 'El navegador no tiene permiso para usar el micrófono.'); };
     try { r.start(); rec.current = r; setDictando(true); toast('ok', 'Dictando… habla con claridad; vuelve a pulsar para detener.'); } catch { rec.current = null; }
   };
+  const tomar = (h: string) => () => ed.current?.cargar(h);
+  const ponerNormal = () => void conConfirmar('¿Restaurar el texto normal?', 'Se reemplaza lo escrito en esta sección.', () => ed.current?.cargar(normal()));
+  const copiar = () => void conConfirmar('¿Copiar desde la nota anterior?', 'Se reemplaza lo escrito en esta sección.', () => { ed.current?.cargar(anterior!.html); alCopiar?.(); });
+  const vaciar = () => void conConfirmar('¿Vaciar esta sección?', 'Puedes volver a ponerla con «Texto normal».', tomar(''));
+  const menu: ItemMenu[] = [{ ico: 'rotate-ccw', txt: 'Texto normal', fn: ponerNormal }, !!anterior && { ico: 'copy', txt: 'De la nota anterior', fn: copiar }, { ico: 'eraser', txt: 'Vaciar', fn: vaciar }];
+  const lf = Object.entries(frases);
   return (
-    <article className="ck-card nt-sec" id={id}>
-      <header className="nt-sec__head"><span className="nt-sec__num">{n}</span>
-        <h3 className="nt-sec__t"><span>{titulo}{requerida && <span className="nt-req" aria-label="obligatorio">*</span>}</span><small>{hint}</small></h3>
-        <div className="nt-sec__tools">
-          <button type="button" className="nt-tool" title="Poner el texto normal redactado de esta sección" onClick={() => void conConfirmar('¿Restaurar el texto normal?', 'Se reemplaza lo escrito en esta sección.', () => ed.current?.cargar(normal()))}><Icono n="rotate-ccw" /> Texto normal</button>
-          {anterior && <button type="button" className="nt-tool" title={`Copiar desde la nota anterior (${anterior.codigo})`} onClick={() => void conConfirmar('¿Copiar desde la nota anterior?', 'Se reemplaza lo escrito en esta sección.', () => ed.current?.cargar(anterior.html))}><Icono n="copy" /> De la nota anterior</button>}
-          {Reconocimiento && <button type="button" className={`nt-tool${dictando ? ' is-rec' : ''}`} aria-pressed={dictando} onClick={dictar}><Icono n="mic" /> {dictando ? 'Detener' : 'Dictar'}</button>}
-          <button type="button" className="nt-tool" title="Vaciar esta sección" onClick={() => void conConfirmar('¿Vaciar esta sección?', 'Podrás volver a ponerla con «Texto normal».', () => ed.current?.cargar(''))}><Icono n="eraser" /> Vaciar</button>
-        </div>
-      </header>
-      {Object.keys(frases).length > 0 && <div className="nt-frases" role="group" aria-label={`Frases rápidas de ${titulo}`}>
-        <span className="nt-frases__lbl"><Icono n="sparkles" /> Frases rápidas</span>
-        {Object.entries(frases).map(([k, t]) => <button key={k} type="button" className="nt-frase" title={t} onClick={() => ed.current?.insertar(t)}>{k}</button>)}
+    <BloqueNota id={id} n={n} icono={icono} titulo={titulo} hint={hint} obligatorio={requerida} extra={<>
+      <Boton variante="ghost" tamano="sm" icono="rotate-ccw" className="max-sm:hidden" title="Poner el texto normal redactado de esta sección" onClick={ponerNormal}>Texto normal</Boton>
+      {anterior && <Boton variante="ghost" tamano="sm" icono="copy" className="max-sm:hidden" title={`Copiar de ${anterior.codigo}`} onClick={copiar}>De la nota anterior</Boton>}
+      {Reconocimiento && <Boton variante={dictando ? 'danger-ghost' : 'ghost'} tamano="sm" icono="mic" aria-pressed={dictando} onClick={dictar}>{dictando ? 'Detener' : 'Dictar'}</Boton>}
+      <Boton variante="ghost" tamano="sm" icono="eraser" className="max-sm:hidden" onClick={vaciar}>Vaciar</Boton>
+      <BotonIcono icono="ellipsis-vertical" etiqueta={`Más herramientas de ${titulo}`} className="sm:hidden" onClick={(e) => abrirMenu(e.currentTarget, menu)} />
+    </>}>
+      {lf.length > 0 && <div className="scroll-sutil flex min-w-0 gap-2 max-sm:overflow-x-auto max-sm:pb-1 sm:flex-wrap" role="group" aria-label={`Frases rápidas de ${titulo}`}>
+        {lf.map(([k, t]) => <Chip key={k} icono="plus" className="pointer-coarse:h-12" title={t} onClick={() => ed.current?.insertar(t)}>{k}</Chip>)}
       </div>}
       <EditorSoap ref={ref} inicial={inicial} alCambiar={alCambiar} etiqueta={titulo} />
-      <footer className="nt-sec__pie"><span><b>{conteo.palabras}</b> palabras</span>
-        {conteo.pendientes > 0 && <span className="nt-pend"><Icono n="pencil-line" /> {conteo.pendientes} «___» por completar</span>}</footer>
-    </article>
+      <p className="m-0 text-xs text-muted-foreground tabular-nums">{conteo.palabras} {conteo.palabras === 1 ? 'palabra' : 'palabras'}</p>
+      {conteo.pendientes > 0 && <NotaCampo tono="aviso">{conteo.pendientes === 1 ? 'Falta completar 1 campo «___».' : `Faltan completar ${conteo.pendientes} campos «___».`}</NotaCampo>}
+    </BloqueNota>
   );
 });

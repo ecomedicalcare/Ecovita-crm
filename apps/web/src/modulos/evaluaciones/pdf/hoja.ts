@@ -50,9 +50,15 @@ table { border-collapse:collapse; } .ev-tb { width:100%; border-collapse:collaps
 @media print { html,body { background:#fff; } .bar { display:none; } .hoja { margin:0; box-shadow:none; page-break-after:always; break-after:page; } .hoja:last-of-type { page-break-after:auto; break-after:auto; } }
 `;
 
+/** En el celular la hoja entra completa, con «Cerrar» a la vista; sin esto se abría cortada. No cambia lo impreso. */
+const vista = () => {
+  const w = typeof screen === 'undefined' ? 880 : screen.width;
+  return `<meta name="viewport" content="width=880${w < 880 ? `, initial-scale=${(w / 880).toFixed(3)}` : ''}">`;
+};
+
 /** El esqueleto común: barra (Imprimir / Cerrar, conectada por activarDoc: sin JS en línea por la CSP), flujo y pie. */
 export function envolver(titulo: string, cuerpo: string, pie: [string, string], marca: string, css = '') {
-  return `<!DOCTYPE html><html lang="es"><head><meta charset="utf-8"><title>${h(titulo)}</title><style>${CSS_EVAL}${css}</style></head><body>
+  return `<!DOCTYPE html><html lang="es"><head><meta charset="utf-8">${vista()}<title>${h(titulo)}</title><style>${CSS_EVAL}${css}</style></head><body>
 <div class="bar"><button type="button" data-accion="imprimir">Imprimir o guardar como PDF</button><button type="button" data-accion="cerrar">Cerrar</button></div>
 <div class="flujo"${marca ? ` data-marca="${h(marca)}"` : ''}><template><span>${pie[0]}</span><span>${pie[1]}</span><span class="pg"></span></template>
 ${cuerpo}</div></body></html>`;
@@ -60,7 +66,7 @@ ${cuerpo}</div></body></html>`;
 
 /** doc-4a: la hoja con el diseño de bloques: el encabezado y el pie se repiten en cada hoja que arme `paginar`. */
 export function envolverDz(titulo: string, z: Zonas, marca: string, css = '') {
-  return `<!DOCTYPE html><html lang="es"><head><meta charset="utf-8"><title>${h(titulo)}</title><style>${CSS_EVAL}${css}${z.css}</style></head><body>
+  return `<!DOCTYPE html><html lang="es"><head><meta charset="utf-8">${vista()}<title>${h(titulo)}</title><style>${CSS_EVAL}${css}${z.css}</style></head><body>
 <div class="bar"><button type="button" data-accion="imprimir">Imprimir o guardar como PDF</button><button type="button" data-accion="cerrar">Cerrar</button></div>
 <div class="flujo dz"${marca ? ` data-marca="${h(marca)}"` : ''}><template data-enc>${z.enc}</template><template data-pie>${z.pie}</template>
 ${z.cuerpo}</div></body></html>`;

@@ -67,7 +67,7 @@ export async function pdfNotas(q: Quien, i: { ids?: unknown; todo?: unknown; fil
       retenido: ret.has(id) ? 'Vista previa: la entrega está retenida hasta que se pague la factura.' : null,
     };
   });
-  await log(q, i.zip ? 'descargar_zip' : 'descargar_pdf', i.zip ? `ZIP de ${docs.length} nota(s) de evolución` : `PDF de la nota ${docs[0]!.nota.codigo}`, p, i.zip ? undefined : docs[0]!.nota.id);
+  await log(q, i.zip ? 'descargar_zip' : 'descargar_pdf', i.zip ? `ZIP de ${docs.length} ${docs.length === 1 ? 'nota' : 'notas'} de evolución` : `PDF de la nota ${docs[0]!.nota.codigo}`, p, i.zip ? undefined : docs[0]!.nota.id);
   return { docs, centro: base.centro, cfg: { firma: await cfgBool('notaevol_pdf_firma', true), sello: await cfgBool('notaevol_pdf_sello_medico', true), sello_pos: base.cfg.sello_pos,
     firma_w: base.cfg.firma_w, firma_h: base.cfg.firma_h, sello_mm: base.cfg.sello_mm, sello_w: base.cfg.sello_w, sello_h: base.cfg.sello_h } };
 }
