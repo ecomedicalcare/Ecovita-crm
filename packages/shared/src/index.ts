@@ -40,6 +40,8 @@ export * from './evaluacion-pdf.js';
 export * from './evaluacion-envios.js';
 export * from './evaluacion-pruebas.js';
 export * from './evaluacion-lectura.js';
+export * from './evaluacion-texto.js';
+export * from './evaluacion-reglas.js';
 export * from './lector-documento.js';
 export * from './lector-mrz.js';
 export * from './lector-cedula.js';

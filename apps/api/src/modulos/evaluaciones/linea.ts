@@ -1,4 +1,4 @@
-import type { ArchivoLinea, EvalLinea, LineaTiempoEval, NotaLinea } from '@ecovita/shared';
+import { quitarEtiquetas, type ArchivoLinea, type EvalLinea, type LineaTiempoEval, type NotaLinea } from '@ecovita/shared';
 import { sel, uno } from '@/lib/pg';
 import { CLINICOS, DIAS_REST, clasificar, err, nOrNull, s } from './comun';
 
@@ -7,7 +7,7 @@ import { CLINICOS, DIAS_REST, clasificar, err, nOrNull, s } from './comun';
  * evolución y sus estudios. De los estudios solo viaja el nombre, el tipo y la fecha: el archivo se abre por su ruta con sesión.
  */
 const corto = (t: unknown, n = 220) => {
-  const x = s(t).replace(/<[^>]*>/g, ' ').replace(/&nbsp;/g, ' ').replace(/\s+/g, ' ').trim();
+  const x = quitarEtiquetas(s(t), ' ').replace(/&nbsp;/g, ' ').replace(/\s+/g, ' ').trim();
   return x.length > n ? `${x.slice(0, n - 1).trimEnd()}…` : x;
 };
 

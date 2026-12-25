@@ -6,6 +6,7 @@
  */
 import type { HallazgoAuto } from './evaluacion-motor.js';
 import type { SeveridadEval } from './evaluacion-extra.js';
+import { quitarEtiquetas } from './evaluacion-texto.js';
 
 export interface AptitudDet { tipo: '' | 'temporal' | 'permanente'; revision: string; restricciones: string[]; recomendaciones: string[] }
 export const aptitudDetVacia = (): AptitudDet => ({ tipo: '', revision: '', restricciones: [], recomendaciones: [] });
@@ -50,7 +51,7 @@ export function aptitudSugerida(auto: HallazgoAuto[], medico: { severidad: Sever
 }
 
 type O = Record<string, unknown>;
-const t = (x: unknown, max: number) => (typeof x === 'string' ? x : '').replace(/<[^>]*>/g, '').replace(/\s+/g, ' ').trim().slice(0, max);
+const t = (x: unknown, max: number) => quitarEtiquetas(typeof x === 'string' ? x : '').replace(/\s+/g, ' ').trim().slice(0, max);
 export function limpiarAptitudDet(x: unknown): AptitudDet {
   const o: O = x && typeof x === 'object' && !Array.isArray(x) ? (x as O) : {};
   const claves = RESTRICCIONES_EVAL.map(([k]) => k);

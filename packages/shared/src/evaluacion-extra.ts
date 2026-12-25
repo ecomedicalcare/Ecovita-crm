@@ -51,6 +51,7 @@ export const extraVacio = (): ExtraEval => ({
   diagnosticos: [], post: postVacio(), decisiones: {}, aptitud_det: aptitudDetVacia(),
 });
 
+import { quitarEtiquetas } from './evaluacion-texto.js';
 import { SEVERIDADES, TIPOS_ALERGIA } from './historia.js';
 import { limpiarPruebasEval, pruebasVacias, type PruebasEval } from './evaluacion-pruebas.js';
 import { aptitudDetVacia, limpiarAptitudDet, type AptitudDet } from './evaluacion-aptitud.js';
@@ -59,7 +60,7 @@ import { limpiarDiagEval, postVacio, type DecisionesEval, type DiagnosticoEval, 
 type O = Record<string, unknown>;
 const obj = (x: unknown): O => (x && typeof x === 'object' && !Array.isArray(x) ? (x as O) : {});
 const arr = (x: unknown): O[] => (Array.isArray(x) ? x.map(obj) : []);
-const t = (x: unknown, max = 200) => (typeof x === 'string' || typeof x === 'number' ? String(x) : '').replace(/<[^>]*>/g, '').trim().slice(0, max);
+const t = (x: unknown, max = 200) => quitarEtiquetas(typeof x === 'string' || typeof x === 'number' ? String(x) : '').trim().slice(0, max);
 const de = <T extends string>(x: unknown, ok: readonly T[], def: T): T => (ok.includes(x as T) ? (x as T) : def);
 const SEV = SEVERIDADES_EVAL.map(([k]) => k);
 const SECS: readonly string[] = SECCIONES_HALLAZGO;

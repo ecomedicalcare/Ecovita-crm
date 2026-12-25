@@ -1,4 +1,4 @@
-import { SEVERIDADES_EVAL, type HallazgoAuto, type SeveridadEval } from '@ecovita/shared';
+import { SEVERIDADES_EVAL, claveHallazgo, type HallazgoAuto, type SeveridadEval } from '@ecovita/shared';
 import { Boton, Codigo, Icono } from '@/kit';
 import type { Tono } from '@/components/ecognia/tonos';
 import { APOYO } from '../clases';
@@ -24,15 +24,15 @@ export const IrASeccion = ({ sec }: { sec: string }) => <Boton variante="ghost" 
 
 /** Una fila de hallazgo automático: severidad, texto, CIE-10 y Confirmar / Descartar (o deshacer la decisión). */
 export function FilaAuto({ f, h, conSeccion }: { f: Fe; h: HallazgoAuto; conSeccion?: boolean }) {
-  const k = `h:${h.clave}`, d = f.ex.decisiones[k];
+  const k = claveHallazgo(h), d = f.ex.decisiones[k];
   return (
     <FilaHallazgo tono={SEV[h.severidad][1]} insignia={SEV[h.severidad][0]} icono={h.alerta ? 'siren' : undefined} apagada={d === 'descartado'}
       nota={d === 'confirmado' ? 'Confirmado por el médico' : d === 'descartado' ? 'Descartado por el médico' : 'Detectado automáticamente · sin verificar'}
       acciones={(conSeccion || !f.ro) && <>
         {conSeccion && <IrASeccion sec={h.seccion} />}
-        {!f.ro && (d ? <Boton variante="ghost" tamano="sm" icono="undo-2" onClick={() => decidir(f, k, null)}>Deshacer</Boton> : <>
+        {!f.ro && (d ? <Boton variante="ghost" tamano="sm" icono="undo-2" onClick={() => decidir(f, k, null)}>Deshacer</Boton> : <span className="flex flex-wrap items-center gap-2">
           <Boton variante="soft" tamano="sm" icono="check" onClick={() => decidir(f, k, 'confirmado')}>Confirmar</Boton>
-          <Boton variante="ghost" tamano="sm" icono="x" onClick={() => decidir(f, k, 'descartado')}>Descartar</Boton></>)}</>}>
+          <Boton variante="ghost" tamano="sm" icono="x" onClick={() => decidir(f, k, 'descartado')}>Descartar</Boton></span>)}</>}>
       {h.texto} {h.cie10 && <Codigo>{h.cie10}</Codigo>}
     </FilaHallazgo>
   );
