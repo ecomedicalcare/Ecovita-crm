@@ -39,6 +39,9 @@ export async function cambiarEstado(q: Quien, i: In, p: Peticion, desdeConsulta 
     if (yaPagada && prev.estado === 'completada' && estado !== 'completada')
       throw err('Esta cita ya está cobrada: primero anula el cobro en el detalle de la cita (o en Ventas, si tiene factura).', 409, 'cobrada');
     if (prev.estado === estado) return { prev, yaPagada, ars: null };
+    // con-7: quien confirma desde el panel manda el estado que vio; si otra persona lo cambió, no se pisa (no revive una cancelada)
+    if (i.desde !== undefined && prev.estado !== i.desde) throw err(`Esta cita ya está ${String(prev.estado).replace('no_show', 'marcada como «no se presentó»')}. Actualiza el panel para ver cómo quedó.`, 409, 'estado');
+    if (i.desde === 'confirmada' && estado === 'pendiente' && prev.hora_llegada) throw err('El paciente ya llegó: su cita sigue confirmada.', 409, 'estado');
     // fin-13b / D2: el servicio clínico se completa con su factura; 13e: o «sin factura» con permiso y motivo («Por facturar»)
     if (estado === 'completada') await exigirFacturaPrimero(id, c).catch(async (e: unknown) => {
       if (!sf || !(e instanceof HttpError && e.codigo === 'factura_primero')) throw e;
@@ -105,6 +108,8 @@ export async function flujo(q: Quien, i: In, p: Peticion, desdeConsulta = false)
     const x = await uno<Record<string, unknown>>(`SELECT id, coalesce(nullif(trim(nombre), ''), nullif(trim(concat_ws(' ', paciente_nombre, paciente_apellido)), ''), 'El paciente') AS nombre, estado, fecha::date::text AS dia, hora_llegada, hora_inicio_atencion FROM agenda.citas WHERE id = :id AND deleted_at IS NULL FOR UPDATE`, { id }, c);
     if (!x) throw err('Cita no encontrada.', 404, 'no_encontrado');
     if (['completada', 'cancelada', 'no_show'].includes(String(x.estado)) && paso !== 'deshacer') throw err(`La cita ya está ${String(x.estado).replace('_', '-')}.`, 409, 'estado');
+    // con-7: la llegada es de hoy; un panel que quedó abierto de ayer no marca la cita de otro día
+    if (paso === 'llegada' && !desdeConsulta && x.dia !== hoy) throw err('Solo se marca la llegada de las citas de hoy.', 409, 'dia');
     let msg: string;
     if (paso === 'llegada') {
       await ej(`UPDATE agenda.citas SET hora_llegada = coalesce(hora_llegada, now()), estado = CASE WHEN estado = 'pendiente' THEN 'confirmada' ELSE estado END WHERE id = :id`, { id }, c);
@@ -113,6 +118,11 @@ export async function flujo(q: Quien, i: In, p: Peticion, desdeConsulta = false)
       await ej(`UPDATE agenda.citas SET hora_llegada = coalesce(hora_llegada, now()), hora_inicio_atencion = coalesce(hora_inicio_atencion, now()),
                   estado = CASE WHEN estado = 'pendiente' THEN 'confirmada' ELSE estado END WHERE id = :id`, { id }, c);
       msg = `${x.nombre} pasó a atención`;
+    } else if (i.quita === 'llegada') {
+      // con-7: el «Deshacer» del panel quita justo la llegada que marcó; si ya pasó a atención, no la toca
+      if (x.hora_inicio_atencion) throw err(`${x.nombre} ya pasó a atención: la llegada no se puede deshacer.`, 409, 'estado');
+      await ej(`UPDATE agenda.citas SET hora_llegada = NULL${i.volver === 'pendiente' && x.estado === 'confirmada' ? ", estado = 'pendiente'" : ''} WHERE id = :id`, { id }, c);
+      msg = 'Se quitó la llegada';
     } else {
       await ej(x.hora_inicio_atencion ? 'UPDATE agenda.citas SET hora_inicio_atencion = NULL WHERE id = :id' : 'UPDATE agenda.citas SET hora_llegada = NULL WHERE id = :id', { id }, c);
       msg = 'Se deshizo el último paso';

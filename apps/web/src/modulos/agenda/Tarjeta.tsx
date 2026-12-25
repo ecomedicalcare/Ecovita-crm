@@ -7,6 +7,7 @@ import { Boton, BotonEnlace, BotonIcono, Icono, hayCapaAbierta, useCapa } from '
 import { rutaHcPaciente } from '../historia/rutas';
 import type { AccionCita } from './Detalle';
 import { colorDe, diaLargo, dinero, h12, nombreEstado } from './util';
+import { enlaceWa } from '@/lib/whatsapp';
 
 /**
  * Tarjeta flotante de la cita (la del CRM, al estilo de Google Calendar): aparece junto a la cita al hacer clic y trae
@@ -17,7 +18,6 @@ import { colorDe, diaLargo, dinero, h12, nombreEstado } from './util';
 export interface Rapida { c: CitaAgenda; el: HTMLElement | null }
 interface Props { r: Rapida | null; op: OpcionesAgenda; hoy: string; onCerrar: () => void; accion: (c: CitaAgenda, a: AccionCita) => void; detalle: (c: CitaAgenda) => void }
 const ANCHO = 360;
-const wa = (t: string) => `https://wa.me/${(t.replace(/\D/g, '').length === 10 ? '1' : '') + t.replace(/\D/g, '')}`;
 
 export function Tarjeta({ r, op, hoy, onCerrar, accion, detalle }: Props) {
   const caja = useRef<HTMLDivElement>(null);
@@ -106,7 +106,7 @@ export function Tarjeta({ r, op, hoy, onCerrar, accion, detalle }: Props) {
         {c.telefono && (
           <div className={TAR.contacto}>
             <BotonEnlace variante="ghost" tamano="sm" icono="phone" href={`tel:${c.telefono}`}>{c.telefono}</BotonEnlace>
-            <BotonEnlace variante="ghost" tamano="sm" icono="message-circle" href={wa(c.telefono)} target="_blank" rel="noopener" className={TAR.whatsapp}>WhatsApp</BotonEnlace>
+            <BotonEnlace variante="ghost" tamano="sm" icono="message-circle" href={enlaceWa(c.telefono)} target="_blank" rel="noopener" className={TAR.whatsapp}>WhatsApp</BotonEnlace>
           </div>
         )}
         {c.notas && <p className={TAR.nota}><Icono n="sticky-note" /> {c.notas}</p>}

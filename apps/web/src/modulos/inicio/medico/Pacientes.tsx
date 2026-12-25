@@ -5,7 +5,7 @@ import { Insignia } from '@/components/ecognia/Insignias';
 import { ESTADOS, momento } from '../../consultorio/textos';
 import { rutaHc } from '../../historia/rutas';
 import { oculto } from '../usePanel';
-import { FilaMia, Filas, SinFilas, TarjetaMia } from './piezas';
+import { FilaMia, Filas, SinFilas, TarjetaMia } from '../piezas';
 
 /** Las tres listas de pacientes del médico: por atender, en consulta y seguimientos. Mismos textos que el Consultorio. */
 interface P { l: ListaMedicoDash; privado: boolean; todos: boolean }

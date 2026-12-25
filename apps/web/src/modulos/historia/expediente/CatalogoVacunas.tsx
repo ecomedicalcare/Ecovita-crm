@@ -3,11 +3,14 @@ import type { VacunaCatalogo } from '@ecovita/shared';
 import { Boton, BotonIcono, Icono, Interruptor, Modal, confirmar, toast } from '@/kit';
 import { invalidar, useConsulta } from '@/lib/consulta';
 import { claveVacunas, enviar, vacunasCatalogo } from '../api';
-import { errorDe } from '../util';
-import '@/kit/estilos/modulos/historia.css';
+import { Campo } from '@/components/ecognia/Campos';
+import { cn } from '@/lib/utils';
+import { AYUDA, GOTA, LISTA, PIE_DER, REJILLA, VACIO_CAJA } from '../clases';
+import { conK, errorDe } from '../util';
+import { TURQUESA } from '../colores';
 
 /**
- * Catálogo de vacunas (paso 6 del plan de Documentos médicos): las que se sugieren al registrar una vacuna, con lo que
+ * Catálogo de vacunas: las que se sugieren al registrar una vacuna, con lo que
  * previenen, las dosis de referencia y, si el centro lo define según el esquema del MSP, cada cuántos meses va el refuerzo
  * (con eso se sugiere la fecha del próximo). Lo edita quien configura la Historia clínica.
  */
@@ -33,31 +36,29 @@ export function CatalogoVacunas({ abierto, onCerrar }: { abierto: boolean; onCer
   const p = (c: 'nombre' | 'previene' | 'dosis' | 'notas') => ({ value: ed?.[c] ?? '', onChange: (e: React.ChangeEvent<HTMLInputElement>) => setEd((o) => o && { ...o, [c]: e.target.value }) });
   return (
     <Modal abierto={abierto} onCerrar={onCerrar} titulo="Catálogo de vacunas" icono="syringe" tamano="lg"
-      pie={<div className="ck-modal__foot-r"><Boton onClick={onCerrar}>Cerrar</Boton>{!ed && <Boton variante="primary" icono="plus" onClick={() => setEd({ ...NUEVA })}>Agregar vacuna</Boton>}</div>}>
+      pie={<div className={PIE_DER}><Boton onClick={onCerrar}>Cerrar</Boton>{!ed && <Boton variante="primary" icono="plus" onClick={() => setEd({ ...NUEVA })}>Agregar vacuna</Boton>}</div>}>
       {ed ? (
-        <div className="ck-grid">
-          <div className="ck-field ck-span-2"><label className="ck-label" htmlFor="vcNom">Vacuna <span className="req">*</span></label><input className="ck-input" id="vcNom" maxLength={100} autoFocus {...p('nombre')} /></div>
-          <div className="ck-field ck-span-2"><label className="ck-label" htmlFor="vcPrev">Previene</label><input className="ck-input" id="vcPrev" maxLength={160} placeholder="Enfermedad o enfermedades" {...p('previene')} /></div>
-          <div className="ck-field"><label className="ck-label" htmlFor="vcDosis">Dosis de referencia</label><input className="ck-input" id="vcDosis" maxLength={120} placeholder="1.ª, 2.ª, refuerzo…" {...p('dosis')} /></div>
-          <div className="ck-field"><label className="ck-label" htmlFor="vcRef">Refuerzo cada (meses)</label>
-            <input type="number" className="ck-input" id="vcRef" min={1} max={600} value={ed.refuerzo_meses ?? ''} placeholder="Según el esquema del MSP"
-              onChange={(e) => setEd((o) => o && { ...o, refuerzo_meses: e.target.value === '' ? null : Number(e.target.value) })} /></div>
-          <div className="ck-field ck-span-2"><label className="ck-label" htmlFor="vcNotas">Notas</label><input className="ck-input" id="vcNotas" maxLength={500} {...p('notas')} /></div>
-          <div className="ck-field"><label className="ck-label" htmlFor="vcOrden">Orden</label><input type="number" className="ck-input" id="vcOrden" min={0} max={999} value={ed.orden}
-            onChange={(e) => setEd((o) => o && { ...o, orden: Number(e.target.value) || 0 })} /></div>
-          <div className="ck-field"><span className="ck-label">Estado</span><Interruptor etiqueta="Se sugiere al registrar" checked={ed.activo} onChange={(e) => setEd((o) => o && { ...o, activo: e.target.checked })} /></div>
-          <div className="ck-span-2 hc-vcat__acc"><Boton onClick={() => setEd(null)}>Cancelar</Boton><Boton variante="primary" icono="save" ocupado={ocupado} onClick={() => void guardar()}>Guardar</Boton></div>
+        <div className={REJILLA}>
+          <Campo etiqueta="Vacuna" obligatorio className="sm:col-span-2" maxLength={100} autoFocus {...p('nombre')} />
+          <Campo etiqueta="Previene" className="sm:col-span-2" maxLength={160} placeholder="Enfermedad o enfermedades" {...p('previene')} />
+          <Campo etiqueta="Dosis de referencia" maxLength={120} placeholder="1.ª, 2.ª, refuerzo…" {...p('dosis')} />
+          <Campo etiqueta="Refuerzo cada (meses)" type="number" inputMode="numeric" min={1} max={600} value={ed.refuerzo_meses ?? ''} placeholder="Según el esquema del MSP"
+            onChange={(e) => setEd((o) => o && { ...o, refuerzo_meses: e.target.value === '' ? null : Number(e.target.value) })} />
+          <Campo etiqueta="Notas" className="sm:col-span-2" maxLength={500} {...p('notas')} />
+          <Campo etiqueta="Orden" type="number" inputMode="numeric" min={0} max={999} value={ed.orden} onChange={(e) => setEd((o) => o && { ...o, orden: Number(e.target.value) || 0 })} />
+          <div className="flex min-h-12 items-end"><Interruptor etiqueta="Se sugiere al registrar" checked={ed.activo} onChange={(e) => setEd((o) => o && { ...o, activo: e.target.checked })} /></div>
+          <div className="flex flex-wrap justify-end gap-2 sm:col-span-2"><Boton onClick={() => setEd(null)}>Cancelar</Boton><Boton variante="primary" icono="save" ocupado={ocupado} onClick={() => void guardar()}>Guardar</Boton></div>
         </div>
       ) : (
-        <ul className="hc-vcat scroll-sutil">
+        <ul className={LISTA}>
           {(datos?.rows ?? []).map((v) => (
-            <li key={v.id} className={v.activo ? '' : 'is-off'}>
-              <span className="hc-vacc__ico"><Icono n="syringe" /></span>
-              <div><b>{v.nombre}</b><small>{[v.previene, v.dosis, v.refuerzo_meses ? `refuerzo cada ${v.refuerzo_meses} ${v.refuerzo_meses === 1 ? 'mes' : 'meses'}` : '', v.activo ? '' : 'no se sugiere'].filter(Boolean).join(' · ') || 'Sin detalles'}</small></div>
-              <span className="ck-acts"><BotonIcono icono="pencil" etiqueta={`Editar ${v.nombre}`} onClick={() => setEd({ ...v })} />
+            <li key={v.id} style={conK(TURQUESA)} className={cn('flex min-w-0 items-center gap-4 rounded-md border border-border bg-suave p-4', !v.activo && 'opacity-70')}>
+              <span className={GOTA}><Icono n="syringe" /></span>
+              <div className="flex min-w-0 flex-1 flex-col"><b className="text-sm wrap-anywhere">{v.nombre}</b><small className={AYUDA}>{[v.previene, v.dosis, v.refuerzo_meses ? `refuerzo cada ${v.refuerzo_meses} ${v.refuerzo_meses === 1 ? 'mes' : 'meses'}` : '', v.activo ? '' : 'no se sugiere'].filter(Boolean).join(' · ') || 'Sin detalles'}</small></div>
+              <span className="flex gap-2"><BotonIcono icono="pencil" etiqueta={`Editar ${v.nombre}`} onClick={() => setEd({ ...v })} />
                 <BotonIcono icono="trash-2" tono="danger" etiqueta={`Quitar ${v.nombre}`} onClick={() => void quitar(v)} /></span>
             </li>))}
-          {datos && !datos.rows.length && <li className="hc-box__vacio">El catálogo está vacío.</li>}
+          {datos && !datos.rows.length && <li className={VACIO_CAJA}>El catálogo está vacío.</li>}
         </ul>
       )}
     </Modal>

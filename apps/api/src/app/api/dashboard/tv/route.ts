@@ -1,9 +1,9 @@
-import { esSuperAdmin } from '@ecovita/shared';
+import { esSuperAdmin, otorgadasDe } from '@ecovita/shared';
 import { conAuth } from '@/lib/auth/guard';
 import { HttpError, json, responderError } from '@/lib/http';
 import { peticionDe } from '@/modulos/acceso/peticion';
 import { crearEnlace, datosTv, enlaceValido, estadoEnlace, quitarEnlace } from '@/modulos/tablero/tv';
-import { perfilPropio } from '@/modulos/tablero/panel';
+import { panelDe, panelDelPerfil } from '@/modulos/tablero/panel';
 
 export const runtime = 'nodejs';
 const SIN_CACHE = { headers: { 'Cache-Control': 'no-store, private', 'X-Robots-Tag': 'noindex, nofollow' } };
@@ -14,9 +14,11 @@ const SIN_CACHE = { headers: { 'Cache-Control': 'no-store, private', 'X-Robots-T
  * Con ?enlace=1 y sesión con «Configurar sistema»: el enlace vigente (o null).
  */
 const conSesion = conAuth('puede_ver_dashboard', async (_req, ctx) => {
-  // con-5: el médico solo ve lo suyo, y estas son las cifras de todo el centro
-  if (!esSuperAdmin(ctx.claims.rol) && (await perfilPropio(ctx.usuarioId, ctx.claims.rol)) === 'medico') throw new HttpError(403, 'Tu panel enseña solo lo tuyo. Para el modo reunión, pide otra vista del panel.', 'sin_permiso');
-  return json(await datosTv(), SIN_CACHE);
+  // con-5 y con-7: el médico y Recepción tienen sus propias tarjetas, y estas son las cifras de todo el centro
+  if (esSuperAdmin(ctx.claims.rol)) return json(await datosTv(), SIN_CACHE);
+  const { propio, otorgadas } = await panelDe(ctx.usuarioId, ctx.claims.rol);
+  if (propio === 'medico' || propio === 'recepcion') throw new HttpError(403, 'Tu panel no tiene modo reunión. Para usarlo, pide otra vista del panel.', 'sin_permiso');
+  return json(await datosTv(otorgadasDe(propio, otorgadas, await panelDelPerfil(propio)), { uid: ctx.usuarioId, claims: ctx.claims }), SIN_CACHE);
 });
 const enlace = conAuth('puede_configurar_sistema', async () => json({ enlace: await estadoEnlace() }, SIN_CACHE));
 

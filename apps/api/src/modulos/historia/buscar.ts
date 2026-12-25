@@ -2,7 +2,7 @@ import type { DetalleConsultaHistoria, MedConsulta } from '@ecovita/shared';
 import { HttpError } from '@/lib/http';
 import { sel, uno } from '@/lib/pg';
 import { CIE10 } from './cie10';
-import type { Quien } from './comun';
+import { VERSION_CONSULTA, type Quien } from './comun';
 import { SQL_CONS, consultaDe } from './consultas';
 import { fechaSql } from './util';
 
@@ -12,7 +12,7 @@ export async function consulta(q: Quien, id: number): Promise<DetalleConsultaHis
   const row = await uno<Record<string, unknown>>(`${SQL_CONS} WHERE c.id = :id AND c.${V}`, { id });
   if (!row) throw new HttpError(404, 'Consulta no encontrada.', 'no_encontrada');
   const c = consultaDe(row, q);
-  const [prev, tr, ad, cita] = await Promise.all([
+  const [prev, tr, ad, cita, ver] = await Promise.all([
     uno<Record<string, unknown>>(`${SQL_CONS} WHERE c.historia_clinica_id = :hid AND c.${V} AND c.estado = 'cerrada' AND c.id <> :id
        AND (c.fecha_consulta < :f::timestamp OR (c.fecha_consulta = :f::timestamp AND c.id < :id)) ORDER BY c.fecha_consulta DESC, c.id DESC LIMIT 1`,
       { hid: c.historia_clinica_id, id, f: c.fecha_consulta }),
@@ -22,11 +22,12 @@ export async function consulta(q: Quien, id: number): Promise<DetalleConsultaHis
       `SELECT id, texto, autor_nombre, ${fechaSql('creado_en')} AS created_at FROM clinico.hc_adendas WHERE consulta_id = :id AND ${V} ORDER BY creado_en`, { id }),
     c.cita_id ? uno<{ id: number; fecha: string; estado: string; estudio: string | null }>(
       `SELECT id, ${fechaSql('fecha')} AS fecha, estado, estudio FROM agenda.citas WHERE id = :ci`, { ci: c.cita_id }) : null,
+    uno<{ v: string }>(`SELECT ${VERSION_CONSULTA} AS v FROM clinico.hc_consultas WHERE id = :id`, { id }),
   ]);
   return {
     consulta: c, anterior: prev ? consultaDe(prev, q) : null,
     tratamientos: tr.map((t) => ({ ...t, id: Number(t.id), medicamento_id: t.medicamento_id ? Number(t.medicamento_id) : null })),
-    adendas: ad.map((a) => ({ ...a, id: Number(a.id) })), cita: cita ? { ...cita, id: Number(cita.id) } : null,
+    adendas: ad.map((a) => ({ ...a, id: Number(a.id) })), cita: cita ? { ...cita, id: Number(cita.id) } : null, version: ver?.v ?? '',
   };
 }
 

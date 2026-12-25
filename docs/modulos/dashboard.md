@@ -334,3 +334,36 @@ Plan `docs/plan-consultorio.md` §4.2 y §4.3. El perfil «Mi consulta» deja de
 - «Mías / Todas» solo le sale al superadmin que también es médico. El superadmin sin ficha ve lo de todos.
 - El modo reunión sin clave responde 403 a quien tiene este panel, porque son cifras del centro. El enlace con clave sigue.
 - Un médico que necesite números del centro recibe otra vista en Gestionar usuario › Panel principal.
+
+## con-6 · Tarjetas otorgadas (25-dic-2026)
+Plan `docs/plan-consultorio.md` §4.1 (D6). La regla está en `packages/shared/src/dashboard-tarjetas.ts`, migración 151.
+- [x] Tres capas: permisos → tarjetas otorgadas (las del usuario o, si no tiene, las de su perfil; sin marcar nada, todas) →
+  «Mi panel», que solo ordena y oculta lo otorgado.
+- [x] Gestionar usuario › «Panel principal»: «Las de su perfil» o «Elegirlas»; la que sus permisos no dejan ver sale
+  bloqueada con el permiso que falta. Gestión de usuarios › «Paneles por perfil»: las de cada perfil. Mínimo una tarjeta.
+- [x] Lo no otorgado ni se consulta ni viaja: sin «Gráfica principal y Hoy» no salen nombres de pacientes; sin ella y sin
+  «Pulso», tampoco los indicadores; sin «Explorar», no van las cuentas. El modo reunión respeta lo mismo.
+- [x] El superadmin siempre ve todas y con «Ver como» comprueba lo que trae cada perfil. «Ver como» no da tarjetas de más.
+- [x] Quien está unido a la ficha de un médico activo cae solo en «Mi consulta» (menos administrador y superadmin).
+- Lo marcado para otro perfil no cuenta: si a un médico se le cambia la vista, hereda las del perfil nuevo.
+- Si no se puede leer lo otorgado, el panel falla con «Reintentar»: nunca lo enseña todo. Cada cambio va a la bitácora.
+
+## con-7 · Panel de Recepción (25-dic-2026)
+Plan `docs/plan-consultorio.md` §4.3. El perfil «Recepción» deja de traer las secciones del centro (pulso, e-CF, módulos).
+- [x] Cinco tarjetas, que el superadmin otorga como en con-6:
+  - **Llegadas y sala de espera**: quién espera (por orden de llegada, con los minutos) y quién falta por llegar. «Llegó»
+    marca la llegada y ofrece «Deshacer», que quita solo esa llegada. Quien pasó 30 minutos de su hora va al final.
+  - **Por cobrar antes de atender**: citas de hoy con costo y sin pagar, con el monto y el total. «Cobrar» abre la cita en
+    la Agenda; si ya tiene factura con saldo, «Ver factura» abre Ventas. No salen las que cubre completas la ARS ni las
+    facturas a crédito que vencen después de hoy.
+  - **Confirmar las citas de mañana**: WhatsApp con el mensaje escrito (lo envía la persona) y «Confirmar». Avisa si es feriado.
+  - **Riesgo de no venir**: solo con motivo (faltas anteriores, o primera vez por la web), con «Llamar» y WhatsApp.
+  - **Mis tareas**: las de hoy y las atrasadas, con «Hecha».
+- [x] Modo privado: oculta nombres, montos, teléfonos y el título de las tareas. El CSV lleva solo totales; la instantánea dice «Recepción».
+- **La API** (`tablero/recepcion.ts`) solo consulta lo otorgado y con permiso; nunca manda cédula, alergias ni notas. Sin
+  `puede_cambiar_estado` la fila se ve y el botón no.
+- El modo reunión sin clave responde 403 a quien tiene este panel, como con el del médico.
+- **Agenda:** `estado` acepta `desde` (el estado que se vio) y responde 409 si otra persona lo cambió: así no se revive una
+  cita cancelada. Marcar la llegada solo vale para las citas de hoy.
+- Cae solo en este panel el rol «asistente»; a los demás se les fija la vista en Gestionar usuario › Panel principal. Lo
+  marcado antes para Recepción con tarjetas del centro ya no cuenta: ve las cinco.

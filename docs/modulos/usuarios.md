@@ -106,3 +106,9 @@ Propio del módulo (acento `#4338ca`): tarjetas del pulso, etiqueta del rol, se�
 - **Se quitó la pestaña Papelera**: lo que se borra va a la **Papelera general** (módulo `papelera`, que en el CRM ya incluye
   usuarios). «Mover a la papelera» sigue en el menú de cada fila; la API de la papelera de usuarios queda para cuando se
   migre el módulo Papelera.
+
+## con-6 · Paneles por perfil (25-dic-2026)
+- Pestaña nueva «Paneles por perfil»: qué tarjetas del panel trae cada perfil (detalle en `dashboard.md`, con-6). Las de
+  una persona se eligen en su fila › «Panel principal».
+- Una cuenta sin `origen` anotado ya sale en la lista.
+- «Permisos por defecto», la cabecera y «Panel principal» pasaron a Tailwind; el resto de la pantalla sigue en su ronda.

@@ -45,7 +45,7 @@ export function Chip({
   );
   if (onQuitar)
     return (
-      <span className={cn(forma, 'border-border bg-muted pr-1 pl-3 text-foreground', className)}>
+      <span className={cn(forma, 'border-border bg-muted pr-1 pl-3 text-foreground pointer-coarse:h-12', className)}>
         {punto}
         <span className="truncate">{children}</span>
         <button
@@ -53,7 +53,7 @@ export function Chip({
           aria-label={`Quitar filtro: ${typeof children === 'string' ? children : ''}`.trim()}
           onClick={onQuitar}
           className={cn(
-            'grid size-6 cursor-pointer place-items-center rounded-full text-muted-foreground hover:bg-card hover:text-foreground [&_svg]:size-3.5',
+            'grid size-6 cursor-pointer place-items-center rounded-full text-muted-foreground hover:bg-card hover:text-foreground pointer-coarse:size-11 [&_svg]:size-3.5',
             FOCO,
           )}
         >
@@ -167,15 +167,25 @@ export function Casilla({
   ayuda,
   className,
   id,
+  amplia,
   ...resto
-}: { etiqueta: ReactNode; ayuda?: ReactNode } & ComponentProps<typeof Checkbox>) {
+}: {
+  etiqueta: ReactNode;
+  ayuda?: ReactNode;
+  /** Toda la fila marca, no solo el texto (listas en táctil). */ amplia?: boolean;
+} & ComponentProps<typeof Checkbox>) {
   const auto = useId();
   const i = id ?? auto;
   return (
-    <div className={cn('flex items-start gap-2.5', className)}>
-      <Checkbox id={i} className="mt-0.5" aria-describedby={ayuda ? `${i}-ayuda` : undefined} {...resto} />
+    <div className={cn('flex items-start gap-2.5', amplia && 'relative', className)}>
+      <Checkbox
+        id={i}
+        className={cn('mt-0.5', amplia && 'relative z-10')}
+        aria-describedby={ayuda ? `${i}-ayuda` : undefined}
+        {...resto}
+      />
       <div className="grid gap-0.5">
-        <Label htmlFor={i} className="text-sm font-medium">
+        <Label htmlFor={i} className={cn('text-sm font-medium', amplia && 'after:absolute after:inset-0')}>
           {etiqueta}
         </Label>
         {ayuda && (

@@ -1,4 +1,4 @@
-import type { DatosDash, MedicoDash } from '@ecovita/shared';
+import type { DatosDash, MedicoDash, RecepcionDash } from '@ecovita/shared';
 import { api } from '@/lib/api';
 
 /**
@@ -10,8 +10,8 @@ const NOMBRE_KPI: Record<string, string> = { citas: 'Citas', completadas: 'Compl
 /** Fechas en dd/mm/aaaa, como se leen en RD (TXT-014, Carlos aprobó, 24-dic-2026). */
 const dma = (iso: string) => iso.slice(0, 10).split('-').reverse().join('/');
 
-/** Lo que cubre el archivo: el período elegido o, en el panel del médico, el día de hoy. */
-export const periodoDe = (d: DatosDash) => (d.medico ? { desde: d.rango.hoy, hasta: d.rango.hoy } : { desde: d.rango.desde, hasta: d.rango.hasta });
+/** Lo que cubre el archivo: el período elegido o, en los paneles del médico y de Recepción, el día de hoy. */
+export const periodoDe = (d: DatosDash) => (d.medico || d.recepcion ? { desde: d.rango.hoy, hasta: d.rango.hoy } : { desde: d.rango.desde, hasta: d.rango.hasta });
 
 /** El panel del médico (con-5): totales, agenda y diagnósticos. Los nombres de los pacientes no salen en el archivo. */
 export function filasMedico(m: MedicoDash): (string | number | null)[][] {
@@ -27,8 +27,17 @@ export function filasMedico(m: MedicoDash): (string | number | null)[][] {
   return f;
 }
 
+/** El panel de Recepción (con-7): solo los totales; ni nombres ni teléfonos. */
+export function filasRecepcion(r: RecepcionDash, privado: boolean): (string | number | null)[][] {
+  const v = <T,>(b: { ok: true; d: T } | { ok: false } | null, de: (x: T) => string | number) => (b?.ok ? de(b.d) : '');
+  return [['HOY', 'Valor'], ['En la sala', v(r.sala, (x) => x.total_sala)], ['Por llegar', v(r.sala, (x) => x.total_por_llegar)], ['En atención', v(r.sala, (x) => x.en_atencion)],
+    ['Citas por cobrar', v(r.cobrar, (x) => x.total)], ['Monto por cobrar', v(r.cobrar, (x) => (privado ? '••••' : x.monto))], ['Tareas pendientes', v(r.tareas, (x) => x.total)], [],
+    ['MAÑANA', 'Valor'], ['Citas', v(r.confirmar, (x) => x.citas)], ['Sin confirmar', v(r.confirmar, (x) => x.total)], ['Con riesgo de no venir', v(r.riesgo, (x) => x.total)], []];
+}
+
 export async function exportarCsv(d: DatosDash, privado: boolean) {
   const f: (string | number | null)[][] = d.medico ? [['Mi consulta · Ecognia', dma(d.rango.hoy)], [], ...filasMedico(d.medico)]
+    : d.recepcion ? [['Recepción · Ecognia', dma(d.rango.hoy)], [], ...filasRecepcion(d.recepcion, privado)]
     : [['Panel principal · Ecognia', `${dma(d.rango.desde)} a ${dma(d.rango.hasta)}`], []];
   const kp = Object.entries(d.kpis);
   if (kp.length) { f.push(['INDICADORES', 'Valor', 'Período anterior', 'Variación %']); for (const [k, x] of kp) f.push([NOMBRE_KPI[k] ?? k, privado && x.fmt === 'money' ? '••••' : x.v, privado && x.fmt === 'money' ? '••••' : x.prev, x.delta]); f.push([]); }

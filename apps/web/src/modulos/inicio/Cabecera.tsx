@@ -33,8 +33,8 @@ export function Cabecera({ d, f, setF, privado, onPrivado, auto, onAuto, actuali
   // En el celular el encabezado ya no lleva la clínica: sale aquí, en el saludo (vista app, Carlos 12-dic-2026)
   const clinica = useMarco()?.pie.marca ?? '';
   const perfil = PERFILES_DASH[d?.perfil.id ?? 'general'];
-  // El panel del médico siempre es de hoy y de los días que siguen: el período no cambia nada ahí (con-5)
-  const medico = !!d?.medico;
+  // Los paneles del médico (con-5) y de Recepción (con-7) son de hoy y de los días que siguen: el período no cambia nada ahí
+  const propio = !!d?.medico || !!d?.recepcion;
   const activa = PRINCIPALES.includes(f.rango) ? f.rango : 'mas';
   const etqRango = (id: RangoRep) => RANGOS_REP.find(([k]) => k === id)?.[1] ?? id;
 
@@ -50,7 +50,7 @@ export function Cabecera({ d, f, setF, privado, onPrivado, auto, onAuto, actuali
     { txt: 'Imprimir', ico: 'printer', fn: () => window.print() },
     '-',
     puede('puede_usar_kiosco_ponche') && { txt: 'Abrir el kiosco de ponche', ico: 'tablet', fn: () => ir('/kiosco-ponche') },
-    !medico && { txt: 'Modo reunión (pantalla completa)', ico: 'maximize-2', fn: () => window.open('/panel-tv', '_blank', 'noopener') },
+    !propio && !['medico', 'recepcion'].includes(d?.perfil.propio ?? '') && { txt: 'Modo reunión (pantalla completa)', ico: 'maximize-2', fn: () => window.open('/panel-tv', '_blank', 'noopener') },
     puede('puede_configurar_sistema') && { txt: 'Enlace para TV…', ico: 'monitor', fn: onTv },
     d?.mi_panel.puede && '-',
     d?.mi_panel.puede && { txt: 'Personalizar mi panel', ico: 'sliders-horizontal', fn: onPersonalizar },
@@ -65,17 +65,17 @@ export function Cabecera({ d, f, setF, privado, onPrivado, auto, onAuto, actuali
             <span className={PERFIL}><Icono n={perfil.icono} />{perfil.nombre}</span><span>{perfil.lema}</span>
             {/* Mientras carga ya muestra el período y «Actualizando…»: si aparecían al llegar los datos, la línea crecía y
                 empujaba todo el panel (plan de rendimiento, 8-dic-2026) */}
-            <span>{DIAS[ahora.getDay()]}, {ahora.getDate()} de {MESES[ahora.getMonth()]} {!medico && ` · ${d ? d.rango.etiqueta : etqRango(f.rango)}`}</span>
+            <span>{DIAS[ahora.getDay()]}, {ahora.getDate()} de {MESES[ahora.getMonth()]} {!propio && ` · ${d ? d.rango.etiqueta : etqRango(f.rango)}`}</span>
             <IndicadorVivo apagado={actualizando || !d}>{actualizando || !d ? 'Actualizando…' : <Hace en={new Date(d.generado).getTime()} />}</IndicadorVivo>
           </>}
         acciones={<>
           <BotonIcono icono={privado ? 'eye' : 'eye-off'} etiqueta={privado ? 'Mostrar montos y nombres' : 'Modo privado: ocultar montos y nombres'}
             onClick={onPrivado} aria-pressed={privado} />
           <Boton variante="ghost" icono="fingerprint" onClick={() => ir('/ponchar')}>Ponchar</Boton>
-          {puede('puede_crear_citas') && <Boton variante={medico ? 'ghost' : 'primary'} icono="calendar-plus" onClick={() => ir('/agenda?nueva=1')}>Nueva cita</Boton>}
+          {puede('puede_crear_citas') && <Boton variante={d?.medico ? 'ghost' : 'primary'} icono="calendar-plus" onClick={() => ir('/agenda?nueva=1')}>Nueva cita</Boton>}
           <BotonIcono icono="ellipsis" etiqueta="Más acciones" onClick={menu} />
         </>} />
-      {!medico && <div data-rangos-dash className={cn(CAB_FILA, 'justify-between gap-y-2')}>
+      {!propio && <div data-rangos-dash className={cn(CAB_FILA, 'justify-between gap-y-2')}>
         <div className="flex max-w-full min-w-0 flex-wrap items-center gap-2 print:hidden">
           <PestanasGoo etiqueta="Período del panel" activa={activa} className="max-w-full min-w-0 flex-initial" onCambiar={(v) => setF({ ...f, rango: v as RangoRep })}
             pestanas={PRINCIPALES.map((r) => ({ valor: r, etiqueta: r === 'mes' ? 'Mes' : etqRango(r) }))} />
@@ -90,7 +90,7 @@ export function Cabecera({ d, f, setF, privado, onPrivado, auto, onAuto, actuali
           <span className={VER_COMO_ETQ}><Icono n="eye" />Ver como</span>
           <PestanasGoo etiqueta="Ver el panel como" activa={d.perfil.id} className="max-w-full min-w-0" onCambiar={(k) => setF({ ...f, vista: k === d.perfil.propio ? '' : k as PerfilDash })}
             pestanas={(Object.keys(PERFILES_DASH) as PerfilDash[]).map((k) => ({ valor: k, etiqueta: PERFILES_DASH[k].nombre, icono: PERFILES_DASH[k].icono }))} />
-          <small className="basis-full text-xs text-muted-foreground">{medico ? 'Este panel enseña solo lo del médico; para los números del centro, vuelve a otra vista.' : 'Solo cambia el orden y el foco; los datos siguen siendo los tuyos.'}</small>
+          <small className="basis-full text-xs text-muted-foreground">{propio ? `Este panel enseña solo lo de ${d.medico ? 'cada médico' : 'Recepción'}; para los números del centro, vuelve a otra vista.` : 'Solo cambia el orden y el foco; los datos siguen siendo los tuyos.'}</small>
         </nav>
       )}
     </div>

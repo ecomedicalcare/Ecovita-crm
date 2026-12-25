@@ -1,17 +1,17 @@
 {
   "fecha": "2026-12-25",
   "totales": {
-    "hojas": 139,
-    "lineas": 11280,
-    "hex": 1587,
-    "important": 227,
-    "medias": 472,
+    "hojas": 132,
+    "lineas": 10554,
+    "hex": 1448,
+    "important": 206,
+    "medias": 448,
     "lineasPhp": 2443,
-    "hojasEnModulos": 68,
-    "variablesUnicas": 751,
-    "clasesPisadas": 150,
-    "estiloEnLinea": 446,
-    "hexEnTsxModulos": 314,
+    "hojasEnModulos": 65,
+    "variablesUnicas": 756,
+    "clasesPisadas": 149,
+    "estiloEnLinea": 400,
+    "hexEnTsxModulos": 280,
     "claseArbitraria": 0
   },
   "porCapa": {
@@ -44,39 +44,39 @@
       "medias": 42
     },
     "ecovita": {
-      "hojas": 18,
-      "lineas": 1241,
-      "hex": 208,
-      "important": 33,
-      "medias": 26
+      "hojas": 15,
+      "lineas": 714,
+      "hex": 119,
+      "important": 12,
+      "medias": 18
     },
     "kit-modulos": {
-      "hojas": 4,
-      "lineas": 157,
+      "hojas": 3,
+      "lineas": 152,
       "hex": 28,
       "important": 1,
       "medias": 6
     },
     "modulo": {
-      "hojas": 68,
-      "lineas": 6117,
-      "hex": 1054,
+      "hojas": 65,
+      "lineas": 5922,
+      "hex": 1004,
       "important": 116,
-      "medias": 288
+      "medias": 270
     },
     "otra": {
       "hojas": 2,
-      "lineas": 63,
+      "lineas": 64,
       "hex": 1,
       "important": 0,
       "medias": 1
     },
     "nuevo": {
-      "hojas": 45,
-      "lineas": 6309,
-      "hex": 340,
+      "hojas": 47,
+      "lineas": 6531,
+      "hex": 347,
       "important": 12,
-      "medias": 82
+      "medias": 84
     }
   },
   "hojasModulos": [
@@ -131,9 +131,6 @@
     "modulos/medicolegal/medicolegal.css",
     "modulos/medicolegal/plantillas/plantillas-1.css",
     "modulos/medicolegal/plantillas/plantillas-2.css",
-    "modulos/notas/nota/nota.css",
-    "modulos/notas/notas-2.css",
-    "modulos/notas/notas.css",
     "modulos/plantillas/plantillas-2.css",
     "modulos/plantillas/plantillas-3.css",
     "modulos/plantillas/plantillas.css",
@@ -168,12 +165,6 @@
       "hex": 164,
       "important": 4
     },
-    "historia": {
-      "hojas": 4,
-      "lineasCss": 513,
-      "hex": 89,
-      "important": 21
-    },
     "docmed": {
       "hojas": 4,
       "lineasCss": 264,
@@ -198,22 +189,10 @@
       "hex": 29,
       "important": 1
     },
-    "notas": {
-      "hojas": 4,
-      "lineasCss": 202,
-      "hex": 50,
-      "important": 0
-    },
     "perfil": {
       "hojas": 3,
       "lineasCss": 202,
       "hex": 24,
-      "important": 0
-    },
-    "usuarios": {
-      "hojas": 3,
-      "lineasCss": 192,
-      "hex": 23,
       "important": 0
     },
     "plantillas": {
@@ -227,6 +206,12 @@
       "lineasCss": 187,
       "hex": 27,
       "important": 7
+    },
+    "usuarios": {
+      "hojas": 3,
+      "lineasCss": 173,
+      "hex": 23,
+      "important": 0
     },
     "pos": {
       "hojas": 2,
@@ -288,19 +273,25 @@
       "hex": 7,
       "important": 0
     },
-    "pacientes": {
-      "hojas": 2,
-      "lineasCss": 21,
-      "hex": 0,
-      "important": 0
-    },
     "agenda": {
       "hojas": 1,
       "lineasCss": 16,
       "hex": 0,
       "important": 0
     },
+    "historia": {
+      "hojas": 1,
+      "lineasCss": 16,
+      "hex": 0,
+      "important": 0
+    },
     "medicos": {
+      "hojas": 1,
+      "lineasCss": 16,
+      "hex": 0,
+      "important": 0
+    },
+    "pacientes": {
       "hojas": 1,
       "lineasCss": 16,
       "hex": 0,
@@ -316,6 +307,12 @@
       "hojas": 2,
       "lineasCss": 9,
       "hex": 2,
+      "important": 0
+    },
+    "notas": {
+      "hojas": 1,
+      "lineasCss": 7,
+      "hex": 0,
       "important": 0
     },
     "ayuda": {

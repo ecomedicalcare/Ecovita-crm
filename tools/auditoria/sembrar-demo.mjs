@@ -65,3 +65,35 @@ for (const [i, [nombre, apellido, sexo]] of MED.entries()) {
   if (st === 200 && r.success) meds++; else if (!/exequ/i.test(r.error ?? '')) console.warn(`· ${nombre}: ${r.error}`);
 }
 console.log(`✓ ${meds} médicos ficticios nuevos`);
+// Historia clínica ficticia (Parte B de Historia clínica, 25-dic-2026): expedientes, consultas cerradas con signos,
+// alergias, medicación y vacunas inventadas para medir la lista y el expediente. Se repite sin duplicar (crear_hc reconoce
+// el expediente que ya existe y las consultas solo se agregan si el expediente no tiene ninguna).
+const get = async (ruta) => (await fetch(`${base}/api/${ruta}`, { headers: H })).json();
+const MOTIVOS = [['Control de presión', 'I10', 'Hipertensión esencial (primaria)'], ['Dolor de garganta y fiebre', 'J02.9', 'Faringitis aguda, no especificada'],
+  ['Control de azúcar', 'E11.9', 'Diabetes mellitus tipo 2 sin complicaciones'], ['Dolor de cabeza frecuente', 'G43.9', 'Migraña, no especificada']];
+let hcs = 0, consultas = 0;
+const candidatos = [];
+for (const a of ['Prueba', 'Ficticio', 'Demo']) candidatos.push(...((await get(`historia/pacientes?q=${a}`)).rows ?? []).slice(0, 3));
+for (const [i, p] of candidatos.slice(0, 8).entries()) {
+  const [st, r] = await post('historia/crear_hc', { paciente_id: p.id, tipo_sangre: ['O+', 'A+', 'B-', 'Desconocido'][i % 4], medico_ref_id: 9001,
+    contacto_nombre: i % 2 ? 'Contacto Ficticio' : '', contacto_telefono: i % 2 ? '809-555-0000' : '', seguro_medico: i % 3 ? 'ARS Ficticia' : '' });
+  if (st !== 200) { console.warn(`· historia de ${p.nombre}: ${r.error}`); continue; }
+  hcs++;
+  const exp = await get(`historia/expediente?id=${r.id}`);
+  if (exp.consultas?.length) continue;
+  for (let k = 0; k < 1 + (i % 3); k++) {
+    const [motivo, cie, dx] = MOTIVOS[(i + k) % MOTIVOS.length];
+    const [sc] = await post('historia/consulta_guardar', { hc_id: r.id, cerrar: 1, fecha_consulta: `${dia(-40 * (k + 1))}T${9 + k}:00`, medico_id: 9001,
+      tipo_consulta: k ? 'control' : 'primera', motivo_consulta: motivo, diagnostico_cie10: cie, diagnostico_nombre: dx, tipo_diagnostico: 'definitivo',
+      plan_tratamiento: 'Dieta, ejercicio y control en un mes.', proximo_control: dia(10 - 20 * k), examen_sistemas: {}, diagnosticos_otros: [], tratamientos: [],
+      signos: { presion_sistolica: 120 + 8 * k + i, presion_diastolica: 80 + 3 * k, frecuencia_cardiaca: 72 + k, peso: 70 + i - k, talla: 165, glucosa: 95 + 15 * k } });
+    if (sc === 200) consultas++;
+  }
+  if (i % 2 === 0) await post('historia/alergia_guardar', { hc_id: r.id, id: '', tipo: 'medicamento', agente: i % 4 ? 'Penicilina' : 'Ibuprofeno', reaccion: 'Urticaria',
+    severidad: ['leve', 'moderada', 'severa'][i % 3], fecha_deteccion: '', confirmada: 1, notas: '' });
+  if (i % 3 === 0) await post('historia/tratamiento_guardar', { hc_id: r.id, id: '', medicamento: 'Losartán 50 mg', principio_activo: 'Losartán', dosis: '1 tableta',
+    via: 'oral', frecuencia: 'cada 24 horas', duracion: 'Indefinido', fecha_inicio: dia(-60), fecha_fin: '', indicaciones: '', medicamento_id: '' });
+  if (i % 3 === 1) await post('historia/vacuna_guardar', { hc_id: r.id, id: '', nombre_vacuna: 'Influenza estacional', dosis: 'Anual', fecha_aplicacion: dia(-100),
+    proximo_refuerzo: dia(265), lote: 'L-0001', administrada_en: '', notas: '' });
+}
+console.log(`✓ ${hcs} historias clínicas ficticias y ${consultas} consultas nuevas`);

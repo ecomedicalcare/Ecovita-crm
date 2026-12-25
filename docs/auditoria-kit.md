@@ -39,7 +39,7 @@ Es una revisión estática del código: señala dónde mirar; la revisión final
 | empresas | ✓ | ✓ | — | ✓ | ✓ | ✓ | — | ✓ | — | ✓ | ✓ | ✓ | ✓ | 100% |
 | evaluaciones | ✓ | ✓ | ⚠ | ✓ | ✓ | — | — | ✓ | — | ✓ | ✓ | ✓ | ✓ | 90% |
 | gastoexpress | — | ✓ | — | — | ✓ | ✓ | — | ✓ | ✓ | ✓ | ✓ | ✓ | — | 100% |
-| historia | ⚠ | ✓ | ✓ | ✓ | ✓ | ⚠ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | 85% |
+| historia | ✓ | ✓ | — | ✓ | ✓ | — | — | ✓ | — | ✓ | ✓ | ✓ | ✓ | 100% |
 | inicio | ✓ | ✓ | — | — | ✓ | — | — | ✓ | — | ✓ | ✓ | ✓ | ✓ | 100% |
 | inventario | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | 100% |
 | items | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | — | 100% |
@@ -48,7 +48,7 @@ Es una revisión estática del código: señala dónde mirar; la revisión final
 | medicos | ✓ | ✓ | — | ✓ | ✓ | — | — | ✓ | — | ✓ | ✓ | ✓ | ✓ | 100% |
 | mis-honorarios | ✓ | ✓ | — | ✓ | ✓ | ✓ | — | ✓ | — | ✓ | ✓ | ✓ | — | 100% |
 | nomina | ✓ | ✓ | ⚠ | ✓ | ✓ | — | — | ✓ | — | ✓ | ✓ | ✓ | ✓ | 90% |
-| notas | — | ✓ | ⚠ | ✓ | ✓ | ✓ | ⚠ | ✓ | ✓ | ✓ | ✓ | ⚠ | ✓ | 75% |
+| notas | ✓ | ✓ | ⚠ | ✓ | ✓ | — | — | ✓ | — | ✓ | ✓ | ✓ | ✓ | 90% |
 | pacientes | ✓ | ✓ | ✓ | ✓ | ✓ | — | — | ✓ | — | ✓ | ✓ | ✓ | ✓ | 100% |
 | pacs | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | — | ✓ | — | ✓ | ⚠ | ✓ | ✓ | 91% |
 | perfil | ✓ | ✓ | — | — | ✓ | ⚠ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | — | 90% |
@@ -62,7 +62,7 @@ Es una revisión estática del código: señala dónde mirar; la revisión final
 | seguros | ✓ | ✓ | ✓ | — | ✓ | ✓ | — | ✓ | ✓ | ✓ | ✓ | ✓ | — | 100% |
 | tareas | ✓ | ✓ | — | — | ✓ | — | — | ✓ | — | ✓ | ✓ | ✓ | — | 100% |
 | tesoreria | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | — | ✓ | ✓ | ✓ | ✓ | ✓ | — | 100% |
-| usuarios | ⚠ | ✓ | ✓ | — | ✓ | ✓ | — | ✓ | ✓ | ✓ | ✓ | ✓ | — | 90% |
+| usuarios | ⚠ | ✓ | ✓ | — | ✓ | — | — | ✓ | ✓ | ✓ | ✓ | ✓ | — | 89% |
 | vademecum | ✓ | ✓ | ⚠ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | — | 92% |
 | validar | — | — | — | — | — | — | — | ✓ | — | ⚠ | ✓ | ✓ | — | 75% |
 | ventas | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | — | 100% |
@@ -316,35 +316,35 @@ Es una revisión estática del código: señala dónde mirar; la revisión final
 - ✓ **Oscuro**: 52 variables del kit · 2 reglas de oscuro
 - — **Gráficas 3D**
 
-### historia — 85%
+### historia — 100%
 
-- ⚠ **Pestañas**: también hay pestañas propias: historia/PaginaHistoria.tsx
-- ✓ **Botones**: 80 del kit · 20 <button> propios
-- ✓ **Listas**: 4 listas del kit
+- ✓ **Pestañas**: 2 PestanasGoo
+- ✓ **Botones**: 78 del kit · 7 <button> propios
+- — **Listas**
 - ✓ **Paginación**: 1 Paginacion
-- ✓ **Modales**: 68 usos
-- ⚠ **Apilado**: sin ck-apilado: historia/expediente/PaginaExpediente.tsx
-- ✓ **Scroll**: 3 hoja(s) con scroll cuidado
-- ✓ **Colores**: 51 usos del acento · 30 colores fijos en TSX
-- ✓ **Responsive**: 1 @container · 7 @media
-- ✓ **Estados**: 11
-- ✓ **Íconos**: 126 Icono · 0 <svg> propios
-- ✓ **Oscuro**: 195 variables del kit · 13 reglas de oscuro
+- ✓ **Modales**: 65 usos
+- — **Apilado**
+- — **Scroll**
+- ✓ **Colores**: 32 usos del acento · 16 colores fijos en TSX
+- — **Responsive**: usa solo el kit
+- ✓ **Estados**: 10
+- ✓ **Íconos**: 84 Icono · 0 <svg> propios
+- ✓ **Oscuro**: variables del kit
 - ✓ **Gráficas 3D**: 1 con 2D · 3D
 
 ### inicio — 100%
 
 - ✓ **Pestañas**: 3 PestanasGoo
-- ✓ **Botones**: 27 del kit · 3 <button> propios
+- ✓ **Botones**: 33 del kit · 3 <button> propios
 - — **Listas**
 - — **Paginación**
-- ✓ **Modales**: 15 usos
+- ✓ **Modales**: 19 usos
 - — **Apilado**
 - — **Scroll**
 - ✓ **Colores**: 13 usos del acento · 1 colores fijos en TSX
 - — **Responsive**: usa solo el kit
 - ✓ **Estados**: 4
-- ✓ **Íconos**: 35 Icono · 4 <svg> propios
+- ✓ **Íconos**: 36 Icono · 4 <svg> propios
 - ✓ **Oscuro**: variables del kit
 - ✓ **Gráficas 3D**: 9 con 2D · 3D
 
@@ -460,20 +460,20 @@ Es una revisión estática del código: señala dónde mirar; la revisión final
 - ✓ **Oscuro**: variables del kit
 - ✓ **Gráficas 3D**: 3 con 2D · 3D
 
-### notas — 75%
+### notas — 90%
 
-- — **Pestañas**
-- ✓ **Botones**: 49 del kit · 20 <button> propios
-- ⚠ **Listas**: 3 listas del kit y 1 <table> propia(s) (vista previa)
+- ✓ **Pestañas**: 1 PestanasGoo
+- ✓ **Botones**: 47 del kit · 3 <button> propios
+- ⚠ **Listas**: 0 listas del kit y 1 <table> propia(s) (vista previa)
 - ✓ **Paginación**: 2 Paginacion
-- ✓ **Modales**: 40 usos
-- ✓ **Apilado**: 3 página(s)
-- ⚠ **Scroll**: barra nativa posible en notas-2.css
-- ✓ **Colores**: 32 usos del acento · 24 colores fijos en TSX
-- ✓ **Responsive**: 1 @container · 18 @media
-- ✓ **Estados**: 26
-- ✓ **Íconos**: 77 Icono · 1 <svg> propios
-- ⚠ **Oscuro**: 50 colores fijos y sin reglas de oscuro
+- ✓ **Modales**: 42 usos
+- — **Apilado**
+- — **Scroll**
+- ✓ **Colores**: 4 usos del acento · 20 colores fijos en TSX
+- — **Responsive**: usa solo el kit
+- ✓ **Estados**: 11
+- ✓ **Íconos**: 19 Icono · 0 <svg> propios
+- ✓ **Oscuro**: variables del kit
 - ✓ **Gráficas 3D**: 1 con 2D · 3D
 
 ### pacientes — 100%
@@ -684,20 +684,20 @@ Es una revisión estática del código: señala dónde mirar; la revisión final
 - ✓ **Oscuro**: 36 variables del kit · 2 reglas de oscuro
 - — **Gráficas 3D**
 
-### usuarios — 90%
+### usuarios — 89%
 
 - ⚠ **Pestañas**: también hay pestañas propias: usuarios/Plantillas.tsx
-- ✓ **Botones**: 25 del kit · 3 <button> propios
+- ✓ **Botones**: 28 del kit · 3 <button> propios
 - ✓ **Listas**: 2 listas del kit
 - — **Paginación**
-- ✓ **Modales**: 42 usos
-- ✓ **Apilado**: 1 página(s)
+- ✓ **Modales**: 46 usos
+- — **Apilado**
 - — **Scroll**
-- ✓ **Colores**: 13 usos del acento · 12 colores fijos en TSX
-- ✓ **Responsive**: 0 @container · 6 @media
-- ✓ **Estados**: 12
-- ✓ **Íconos**: 30 Icono · 1 <svg> propios
-- ✓ **Oscuro**: 53 variables del kit · 4 reglas de oscuro
+- ✓ **Colores**: 12 usos del acento · 12 colores fijos en TSX
+- ✓ **Responsive**: 0 @container · 5 @media
+- ✓ **Estados**: 10
+- ✓ **Íconos**: 29 Icono · 1 <svg> propios
+- ✓ **Oscuro**: 44 variables del kit · 4 reglas de oscuro
 - — **Gráficas 3D**
 
 ### vademecum — 92%

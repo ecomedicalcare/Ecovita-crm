@@ -9,6 +9,7 @@
 @source not './modulos/agenda';
 @source not './modulos/tareas';
 @source not './modulos/pacientes';
+@source not './modulos/historia';
 @source not './modulos/medicos';
 @import './kit/estilos/index.css' layer(crm);
 /* Puente del kit: clases ck-* rehechas con Tailwind (plan CSS propio §11, fase A). */

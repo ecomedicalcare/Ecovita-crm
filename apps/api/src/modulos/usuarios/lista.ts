@@ -33,7 +33,8 @@ const ventana = async () => ({ desde: new Date(Date.now() - (await politica()).i
 
 /** Filtro de la vista: usuarios (sin solicitudes pendientes ni papelera) o solo las solicitudes. */
 function filtroVista(vista: 'usuarios' | 'solicitudes', a = 'u.') {
-  const pend = `(${a}origen = 'registro' AND ${a}aprobado_en IS NULL)`;
+  // coalesce: sin «origen» anotado, NOT (NULL) escondía a la persona de la lista (con-6)
+  const pend = `(coalesce(${a}origen, '') = 'registro' AND ${a}aprobado_en IS NULL)`;
   return ` AND ${a}deleted_at IS NULL AND ${vista === 'solicitudes' ? '' : 'NOT '}${pend}`;
 }
 

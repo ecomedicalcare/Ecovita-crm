@@ -210,6 +210,11 @@ tokens releídos) gasta mucho más que el trabajo nuevo. Reglas:
 
 ## 6. Dónde quedamos (25-dic-2026)
 
+> **Parte B · Historia clínica M0–M7 (25-dic).** Cero CSS viejo (4 hojas borradas, `estilos/tokens-historia.css`), piezas
+> del kit, axe limpio, 5 fallas del probador arregladas (atajos, Escape, 404, cambios sin guardar), botones repetidos
+> quitados, la consulta manda su versión al guardar y la firma solo sale de consultas cerradas. Detalle y lo que queda
+> (Zod de escrituras, colores como tokens, `Chip` táctil) en `docs/modulos/historia_clinica.md` §«Parte B · M1–M7».
+
 > **Respaldos · res-1 (25-dic, Carlos eligió este plan).** Respaldo diario cifrado de toda la base, regla 7/4/12, pantalla
 > en `/base-datos` › Respaldos y herramienta para restaurar en una base vacía (`docs/restaurar-respaldo.md`). Migración
 > **148** (la 149 es del Consultorio; la siguiente es la 150). Detalle en `docs/plan-respaldos.md` §7. **Falta que Carlos** cree la clave de
@@ -1140,13 +1145,14 @@ abiertos, y continúa donde quedó». Con eso basta: la rama y el PR guardan el 
 - **Parte B · Médicos (25-dic, hilo «Pasar Médico por las 8 fases»):** rama `claude/project-thread-dv3zxc`. M0 a M7 del
   directorio de médicos, la ficha y Mi consultorio (`modulos/medicos`). Coordina con Historia clínica (otro hilo) en
   `index.css`; no toca `inicio/medico` ni la lógica de `medicos/api.ts` (con-5, PR #564). M0–M7 hechas (ficha
-  `docs/modulos/medicos.md` §«Parte B»); PR con fusión automática. Pendientes del kit: Enter en modales y Escape por fila.
-- **Notas de evolución, Parte B M0-M7 (25-dic, esta cuenta):** rama `modulo/notas_evolucion`. Primero las fallas de datos
-  y guardado (lista en `docs/modulos/notas_evolucion.md`), con fusión automática; después el rediseño, que espera la
-  aprobación de Carlos. Historia clínica la lleva la otra cuenta (`modulo/historia-clinica`).
-- **Consultorio con-5 (25-dic, hilo aparte):** rama `claude/project-thread-40yeq9`. con-1 a con-4 publicadas (PR #556 y
-  #562; la siguiente migración es la 151). con-5 = panel del médico con seis tarjetas de solo lo suyo. Espera que Carlos
-  apruebe cómo se ve para fusionar. Sigue con-6 (tarjetas otorgadas y Paneles por rol). Evaluación médica va en otro hilo
+  `docs/modulos/medicos.md` §«Parte B»); PR con fusión automática. Pendiente del kit: Enter no envía en los modales.
+- **Notas de evolución, Parte B M0-M7 (25-dic):** fallas de datos y guardado en el PR #566; el rediseño es el PR #569
+  (rama `modulo/notas-evolucion-ui`) y espera la aprobación de Carlos (detalle en `docs/modulos/notas_evolucion.md`).
+- **Historia clínica, Parte B M0-M7 (25-dic, otra cuenta):** publicada en el PR #568. Sigue fcu-1 sobre Historia, en el
+  hilo de flujo clínico.
+- **Consultorio con-7 (25-dic, hilo aparte):** rama `claude/project-thread-40yeq9`. con-1 a con-6 publicadas (PR #556,
+  #562, #564 y #570). con-7 = panel de Recepción con cinco tarjetas (sin migración; la siguiente es la 152), aprobada por
+  Carlos; PR con fusión automática. Sigue `twm-docmed-emitir`; con-8 la lleva fcu-2. Evaluación médica va en otro hilo
   y Pacientes en la otra cuenta: este hilo no los toca.
 - **Skills externas (20-dic, esta cuenta):** rama `modulo/skills-externas`: ponytail, obsidian-skills y ui-ux-pro-max
   como marketplaces en `.claude/settings.json`; spec-kit con `specify init` (skills `speckit-*` y `.specify/`). Notas y

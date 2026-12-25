@@ -1,6 +1,6 @@
 /* ═══════════════════════════════════════════════════════════════
    Gestión de usuarios · editor de permisos y plantillas (usuarios-2). Port de gestionar-usuarios.css (gu-perm, gu-area,
-   gu-pmod, gu-pitem, gu-tpl) con el kit de Ecognia, en tres capas separadas: filtros, pestañas por área (PestanasGoo) y
+   gu-pmod, gu-pitem) con el kit de Ecognia, en tres capas separadas: filtros, pestañas por área (PestanasGoo) y
    el área elegida (cabecera plana + tarjetas de módulos). Cada módulo usa su color (--mc), cada área el suyo (--ac).
    ═══════════════════════════════════════════════════════════════ */
 .eco-gu-perm { display: grid; grid-template-columns: minmax(0, 1fr); gap: 1.1rem; min-width: 0; }
@@ -68,31 +68,12 @@
 .eco-gu-pitem__t em { display: inline-flex; align-items: center; gap: .2rem; font-style: normal; font-size: .66rem; color: #94a3b8; margin-top: .1rem; }
 .eco-gu-pmod__list li:not(.is-on) .eco-gu-pitem__t b { color: var(--ck-muted); font-weight: 600; }
 
-/* Plantillas por rol */
-.eco-gu-roles { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .7rem; }
-.eco-gu-roles__btn { --rc: var(--ck-acc); display: flex; align-items: center; gap: .7rem; text-align: left; padding: .85rem 1rem; border-radius: 18px; cursor: pointer; font: inherit; color: var(--ck-text);
-  border: 1.5px solid var(--ck-line); background: var(--ck-card); transition: transform .18s, border-color .18s, box-shadow .18s, background .18s; min-width: 0; }
-.eco-gu-roles__ico { width: 2.2rem; height: 2.2rem; flex-shrink: 0; display: grid; place-items: center; border-radius: 12px; color: var(--rc); background: color-mix(in srgb, var(--rc) 13%, transparent); }
-.eco-gu-roles__t { min-width: 0; flex: 1; }
-.eco-gu-roles__t b { display: block; font-size: .88rem; }
-.eco-gu-roles__t small { display: block; font-size: .7rem; color: var(--ck-muted); line-height: 1.35; }
-.eco-gu-roles__btn em { font-style: normal; font-size: .7rem; font-weight: 800; color: var(--ck-muted); align-self: flex-start; }
-@media (hover: hover) and (pointer: fine) { .eco-gu-roles__btn:hover { transform: translateY(-2px); } }
-.eco-gu-roles__btn:focus-visible { outline: 2px solid var(--rc); outline-offset: 2px; }
-.eco-gu-roles__btn.is-active { border-color: var(--rc); background: color-mix(in srgb, var(--rc) 7%, var(--ck-card)); box-shadow: 0 0 0 3px color-mix(in srgb, var(--rc) 14%, transparent); }
-.eco-gu-roles__btn.is-active em { color: var(--rc); }
-.eco-gu-tpl__foot { position: sticky; bottom: .75rem; z-index: 6; display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: .8rem; padding: .8rem 1rem; border-radius: 20px;
-  background: color-mix(in srgb, var(--ck-card) 90%, transparent); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); }
-.eco-gu-tpl__foot .ck-switch { font-weight: 600; font-size: .8rem; color: var(--ck-muted); }
-.eco-gu-tpl__btns { display: flex; gap: .5rem; flex-wrap: wrap; }
-
 /* Modal de permisos: fondo suave para que resalten las tarjetas */
 .ck-modal:has(.eco-gu-perm) .ck-modal__body { background: var(--ck-soft, color-mix(in srgb, var(--ck-line) 30%, transparent)); }
 
 @media (max-width: 700px) {
   .ck-modal .eco-gu-perm__tools { top: -1rem; margin: -1rem -1rem 0; padding: .75rem 1rem; }
   .eco-gu-area__avance { min-width: 5rem; }
-  .eco-gu-roles { grid-template-columns: 1fr; }
   .eco-gu-perm__grid { columns: 1; }
   .eco-gu-perm__all { margin-left: auto; }
 }

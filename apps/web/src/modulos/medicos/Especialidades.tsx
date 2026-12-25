@@ -36,10 +36,12 @@ export function CatalogoEspecialidades() {
       toast('error', (e as Error).message);
     }
   };
+  // BTN-004: Escape mientras se renombra cancela solo la fila (el modal no se cierra: data-escape-propio)
+  const cancelaFila = (e: React.KeyboardEvent) => e.key === 'Escape' && setEditando(null);
   const fila = (e: Especialidad) => editando?.id === e.id ? (
     <Fila key={e.id} marcada>
-      <CeldaTitulo><Campo aria-label="Nombre" value={editando.nombre} maxLength={100} autoFocus onChange={(x) => setEditando({ ...editando, nombre: x.target.value })} /></CeldaTitulo>
-      <Celda etiqueta="Orden"><Campo aria-label="Orden" type="number" className="w-20" min={0} max={999} value={editando.orden} onChange={(x) => setEditando({ ...editando, orden: Number(x.target.value) })} /></Celda>
+      <CeldaTitulo><Campo aria-label="Nombre" data-escape-propio onKeyDown={cancelaFila} value={editando.nombre} maxLength={100} autoFocus onChange={(x) => setEditando({ ...editando, nombre: x.target.value })} /></CeldaTitulo>
+      <Celda etiqueta="Orden"><Campo aria-label="Orden" data-escape-propio onKeyDown={cancelaFila} type="number" className="w-20" min={0} max={999} value={editando.orden} onChange={(x) => setEditando({ ...editando, orden: Number(x.target.value) })} /></Celda>
       <Celda etiqueta="Médicos"><span className="text-muted-foreground">{e.medicos}</span></Celda>
       <CeldaAcciones>
         <Boton tamano="sm" onClick={() => setEditando(null)}>Cancelar</Boton>
