@@ -1,0 +1,31 @@
+/*
+ * Contabilidad, Tesorería, Compras y Gasto Express (Parte B · M1, 25-dic-2026): lo que no tiene clase de Tailwind directa.
+ * Reemplaza las hojas viejas modulos/tesoreria/tesoreria.css, conciliacion.css, modulos/compras/compras.css,
+ * modulos/gastoexpress/gastoexpress.css y modulos/contabilidad/contabilidad.css, periodos.css y reportes.css.
+ * Lo genera modulos-propios.css (los cuatro módulos están fuera del CSS inicial).
+ */
+
+@theme {
+  /* Tarjetas de las cuentas de banco y cajas chicas: tantas como quepan, de 16 rem o más. */
+  --grid-template-columns-ts-cuentas: repeat(auto-fill, minmax(min(100%, 16rem), 1fr));
+}
+
+/* Enlace que cubre toda la tarjeta de una cuenta (abre sus movimientos); los botones quedan encima con z-2. */
+@utility ts-cubre {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  border-radius: inherit;
+}
+
+@theme {
+  /* Formulario de la tasa del día en escritorio: moneda, fecha, compra, venta, fuente y el botón. */
+  --grid-template-columns-ts-tasa: auto 10rem 9rem 9rem minmax(9rem, 1fr) auto;
+}
+
+@theme {
+  /* Conciliación: el extracto un poco más ancho que el libro, el mapa de columnas y la vista previa de las líneas. */
+  --grid-template-columns-ts-conc: minmax(0, 1.3fr) minmax(0, 1fr);
+  --grid-template-columns-ts-mapa: repeat(auto-fill, minmax(min(100%, 9rem), 1fr));
+  --grid-template-columns-ts-mini: 6.5rem minmax(0, 1fr) auto;
+}

@@ -1,7 +1,11 @@
 import { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import type { LineaExtracto } from '@ecovita/shared';
-import { Boton, BotonIcono, Icono, Modal, confirmar, toast } from '@/kit';
+import { Apilado, Boton, BotonIcono, Cargando, Icono, Modal, Seleccion, Tarjeta, confirmar, toast } from '@/kit';
+import { Insignia } from '@/components/ecognia/Insignias';
+import { Vacio } from '@/components/ecognia/Vacio';
+import { cn } from '@/lib/utils';
+import { NOTA, RENGLONES, SUB, TITULO, tono } from './clases';
 import { useAuth } from '@/auth/AuthContext';
 import { useConsulta } from '@/lib/consulta';
 import * as api from './api';
@@ -14,14 +18,19 @@ import * as api from './api';
 const fd = (f: string) => new Date(`${f}T12:00`).toLocaleDateString('es-DO', { day: '2-digit', month: 'short' });
 const EST = { pendiente: ['Pendiente', 'warn'], emparejada: ['Emparejada', 'ok'], creada: ['Registrada', 'info'], ignorada: ['Ignorada', ''] } as const;
 
+/** Columna del cuadre: rótulo, la cifra grande, el detalle y el resultado con su raya arriba. */
+const CUADRE = 'grid min-w-0 content-start gap-1 rounded-lg border border-border px-4 py-2 [&>small]:text-xs [&>small]:font-bold [&>small]:tracking-wide [&>small]:text-muted-foreground [&>small]:uppercase [&>b]:text-xl [&>b]:tabular-nums [&>span]:text-sm [&>span]:text-muted-foreground [&>em]:mt-1 [&>em]:border-t [&>em]:border-border [&>em]:pt-1 [&>em]:font-extrabold [&>em]:not-italic [&>em]:tabular-nums';
+/** Renglón de una línea del extracto o del libro. */
+const LINEA = 'flex min-w-0 flex-wrap items-center gap-2 rounded-lg border border-border px-2 py-2';
+
 export function TrabajoConc({ id }: { id: number }) {
   const { puede } = useAuth(), editar = puede('puede_editar_contabilidad'), ir = useNavigate();
   const { datos: d, error, recargar } = useConsulta(`/api/tesoreria/conciliacion?id=${id}`, () => api.conciliacion(id), { mantener: true });
   const cat = useConsulta('/api/tesoreria/catalogo', api.catalogo, { activa: editar }).datos;
   const [eleg, setEleg] = useState(0), [reg, setReg] = useState<LineaExtracto | null>(null), [contra, setContra] = useState(0), [oc, setOc] = useState(false);
   const hacer = async (fn: () => Promise<{ mensaje: string }>) => { setOc(true); try { toast('ok', (await fn()).mensaje); setEleg(0); await recargar(); } catch (e) { toast('error', (e as Error).message); } finally { setOc(false); } };
-  if (error && !d) return <div className="ck-card ck-empty ck-empty--err"><div className="ck-empty__t">No se pudo cargar</div><div className="ck-empty__s">{String(error)}</div></div>;
-  if (!d) return <div className="eco-esqueleto" aria-busy="true"><i /><i /><i /></div>;
+  if (error && !d) return <Tarjeta><Vacio caso="error" titulo="No se pudo cargar la conciliación" detalle={String(error)} onReintentar={recargar} /></Tarjeta>;
+  if (!d) return <Cargando />;
   const k = d.conciliacion, r = d.resumen, abierta = k.estado === 'abierta' && editar, cuadra = Math.abs(r.diferencia) < 0.005;
   const libres = d.libro.filter((m) => !m.emparejado);
   const acc = async (a: 'cerrar' | 'reabrir' | 'eliminar') => {
@@ -29,54 +38,57 @@ export function TrabajoConc({ id }: { id: number }) {
     await hacer(() => api.concAccion(id, a));
     if (a === 'eliminar') ir('/tesoreria?tab=conciliacion');
   };
+  const linea = (monto: number) => <b className={cn('tabular-nums', monto < 0 ? 'text-destructive-texto' : 'text-ok-texto')}>{api.dinero(monto)}</b>;
   return (
-    <div className="ck-apilado">
-      <section className="ck-card cc-cuadre" aria-label="Cuadre">
-        <div><small>Saldo según el banco</small><b>{api.dinero(r.saldo_extracto)}</b>
+    <>
+      <Tarjeta aria-label="Cuadre" clase="grid grid-cols-1 gap-4 lg:grid-cols-3">
+        <div className={CUADRE}><small>Saldo según el banco</small><b>{api.dinero(r.saldo_extracto)}</b>
           <span>+ depósitos en tránsito {api.dinero(r.transito_entradas)}</span><span>− retiros/cheques en tránsito {api.dinero(r.transito_salidas)}</span>
           <em>= {api.dinero(r.banco_ajustado)}</em></div>
-        <div><small>Saldo según el libro</small><b>{api.dinero(r.saldo_libros)}</b>
-          <span>± lo que el banco registró y el libro no {api.dinero(r.banco_sin_libro)}</span><span>&nbsp;</span>
+        <div className={CUADRE}><small>Saldo según el libro</small><b>{api.dinero(r.saldo_libros)}</b>
+          <span>± lo que el banco registró y el libro no {api.dinero(r.banco_sin_libro)}</span>
           <em>= {api.dinero(r.libros_ajustado)}</em></div>
-        <div className={`cc-dif${cuadra ? ' is-ok' : ' is-mal'}`}><small>Diferencia</small><b>{cuadra ? 'Cuadra' : api.dinero(r.diferencia)}</b>
+        <div className={cn(CUADRE, cuadra ? 'border-ok bg-ok/8 [&>b]:text-ok-texto' : 'border-destructive bg-destructive/6 [&>b]:text-destructive-texto')}><small>Diferencia</small><b>{cuadra ? 'Cuadra' : api.dinero(r.diferencia)}</b>
           <span>{k.pendientes ? `${k.pendientes} línea(s) pendientes` : 'Todas las líneas resueltas'}</span>
-          {abierta && <div className="cc-dif__acc"><Boton variante="ghost" tamano="sm" icono="wand-sparkles" disabled={oc} onClick={() => void hacer(() => api.concAuto(id))}>Emparejar solas</Boton>
+          {abierta && <div className="mt-2 flex flex-wrap gap-2"><Boton variante="ghost" tamano="sm" icono="wand-sparkles" disabled={oc} onClick={() => void hacer(() => api.concAuto(id))}>Emparejar solas</Boton>
             <Boton variante="primary" tamano="sm" icono="lock" disabled={oc || !cuadra || k.pendientes > 0} onClick={() => void acc('cerrar')}>Cerrar conciliación</Boton></div>}
-          {k.estado === 'cerrada' && editar && <div className="cc-dif__acc"><Boton variante="ghost" tamano="sm" icono="lock-open" onClick={() => void acc('reabrir')}>Reabrir</Boton></div>}</div>
-      </section>
-      <div className="cc-dos">
-        <section className="ck-card cc-col" aria-label="Extracto del banco">
-          <h2 className="ts-h2"><Icono n="file-text" /> Extracto del banco <small>{d.lineas.length} líneas</small></h2>
-          <ul className="cc-lineas">{d.lineas.map((l) => { const [t, tono] = EST[l.estado], cand = libres.filter((m) => Math.abs(m.monto - l.monto) < 0.005); return (
-            <li key={l.id} className={`is-${l.estado}`}>
-              <div className="cc-l__t"><b>{fd(l.fecha)} · {l.descripcion || 'Sin descripción'}</b><small>{l.referencia && `Ref. ${l.referencia} · `}{l.mov ? `↔ ${l.mov}` : ''}</small></div>
-              <b className={`vt-num ${l.monto < 0 ? 'ts-sale' : 'ts-entra'}`}>{api.dinero(l.monto)}</b>
-              <span className={`ck-tag${tono ? ` ck-tag--${tono}` : ''}`}>{t}{l.auto ? ' · sola' : ''}</span>
-              {abierta && <span className="cc-l__acc">{l.estado === 'pendiente' ? <>
+          {k.estado === 'cerrada' && editar && <div className="mt-2 flex flex-wrap gap-2"><Boton variante="ghost" tamano="sm" icono="lock-open" onClick={() => void acc('reabrir')}>Reabrir</Boton></div>}</div>
+      </Tarjeta>
+      <div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-ts-conc">
+        <Tarjeta aria-label="Extracto del banco" apilada>
+          <h2 className={TITULO}><Icono n="file-text" /> Extracto del banco <small className={SUB}>{d.lineas.length} líneas</small></h2>
+          <ul className={RENGLONES}>{d.lineas.map((l) => { const [t, tn] = EST[l.estado], cand = libres.filter((m) => Math.abs(m.monto - l.monto) < 0.005); return (
+            <li key={l.id} className={cn(LINEA, l.estado === 'pendiente' && 'border-aviso/55', l.estado === 'ignorada' && 'opacity-55')}>
+              <div className="grid min-w-0 flex-1 basis-48"><b className="truncate text-sm">{fd(l.fecha)} · {l.descripcion || 'Sin descripción'}</b><small className={cn(SUB, 'truncate')}>{l.referencia && `Ref. ${l.referencia} · `}{l.mov ? `↔ ${l.mov}` : ''}</small></div>
+              {linea(l.monto)}
+              <Insignia tono={tono(tn)}>{t}{l.auto ? ' · sola' : ''}</Insignia>
+              {abierta && <span className="ml-auto flex gap-1">{l.estado === 'pendiente' ? <>
                 <BotonIcono icono="link" etiqueta="Emparejar con un movimiento" onClick={() => setEleg(eleg === l.id ? 0 : l.id)} />
                 <BotonIcono icono="plus" etiqueta="Registrar en el libro" onClick={() => { setReg(l); setContra(0); }} />
                 <BotonIcono icono="eye-off" etiqueta="Ignorar" onClick={() => void hacer(() => api.concLinea({ linea_id: l.id, accion: 'ignorar' }))} /></>
                 : l.estado === 'ignorada' ? <BotonIcono icono="undo-2" etiqueta="Volver a pendiente" onClick={() => void hacer(() => api.concLinea({ linea_id: l.id, accion: 'volver' }))} />
                   : <BotonIcono icono="x" etiqueta="Soltar" onClick={() => void hacer(() => api.concLinea({ linea_id: l.id, accion: 'soltar' }))} />}</span>}
-              {eleg === l.id && <div className="cc-elegir">{cand.length ? cand.map((m) => <button key={m.id} type="button" className="ck-chip" onClick={() => void hacer(() => api.concLinea({ linea_id: l.id, accion: 'emparejar', movimiento_id: m.id }))}>
-                {fd(m.fecha)} · {m.descripcion || m.tipo} · {api.dinero(m.monto)}</button>) : <small>No hay movimientos libres de {api.dinero(l.monto)}: regístralo con «+».</small>}</div>}
+              {eleg === l.id && <div className="flex basis-full flex-wrap gap-2 pt-1">{cand.length ? cand.map((m) => <Boton key={m.id} variante="ghost" tamano="sm" onClick={() => void hacer(() => api.concLinea({ linea_id: l.id, accion: 'emparejar', movimiento_id: m.id }))}>
+                {fd(m.fecha)} · {m.descripcion || m.tipo} · {api.dinero(m.monto)}</Boton>) : <small className={SUB}>No hay movimientos libres de {api.dinero(l.monto)}: regístralo con «+».</small>}</div>}
             </li>); })}</ul>
-        </section>
-        <section className="ck-card cc-col" aria-label="Libro sin emparejar">
-          <h2 className="ts-h2"><Icono n="book-open" /> En el libro y no en el extracto <small>{libres.length}</small></h2>
-          {!libres.length ? <p className="ck-hint">Todo el libro hasta el corte está en el extracto.</p> : <ul className="cc-lineas">{libres.map((m) => (
-            <li key={m.id}><div className="cc-l__t"><b>{fd(m.fecha)} · {m.descripcion || m.tipo}</b><small>{m.referencia && `Ref. ${m.referencia}`}</small></div>
-              <b className={`vt-num ${m.monto < 0 ? 'ts-sale' : 'ts-entra'}`}>{api.dinero(m.monto)}</b><span className="ck-tag">En tránsito</span></li>))}</ul>}
-          <p className="ck-hint">Normal: cheques que el beneficiario no ha cobrado o depósitos que el banco acredita al día siguiente. Si es un error del libro, corrígelo en la <Link to={`/tesoreria/banco/${k.banco_id}`}>cuenta</Link>.</p>
-        </section>
+        </Tarjeta>
+        <Tarjeta aria-label="Libro sin emparejar" apilada>
+          <h2 className={TITULO}><Icono n="book-open" /> En el libro y no en el extracto <small className={SUB}>{libres.length}</small></h2>
+          {!libres.length ? <p className={NOTA}>Todo el libro hasta el corte está en el extracto.</p> : <ul className={RENGLONES}>{libres.map((m) => (
+            <li key={m.id} className={LINEA}><div className="grid min-w-0 flex-1 basis-40"><b className="truncate text-sm">{fd(m.fecha)} · {m.descripcion || m.tipo}</b><small className={SUB}>{m.referencia && `Ref. ${m.referencia}`}</small></div>
+              {linea(m.monto)}<Insignia>En tránsito</Insignia></li>))}</ul>}
+          <p className={NOTA}>Normal: cheques que el beneficiario no ha cobrado o depósitos que el banco acredita al día siguiente. Si es un error del libro, corrígelo en la <Link className="font-semibold text-primary dark:text-primary-claro" to={`/tesoreria/banco/${k.banco_id}`}>cuenta</Link>.</p>
+        </Tarjeta>
       </div>
-      {abierta && <p className="cc-pie"><Boton variante="ghost" tamano="sm" icono="trash-2" onClick={() => void acc('eliminar')}>Eliminar esta conciliación</Boton></p>}
+      {abierta && <div className="flex justify-end"><Boton variante="ghost" tamano="sm" icono="trash-2" onClick={() => void acc('eliminar')}>Eliminar esta conciliación</Boton></div>}
       {reg && <Modal abierto onCerrar={() => setReg(null)} titulo="Registrar en el libro" subtitulo={`${fd(reg.fecha)} · ${reg.descripcion} · ${api.dinero(reg.monto)}`} icono="plus"
         pie={<><Boton variante="ghost" onClick={() => setReg(null)}>Cancelar</Boton><Boton variante="primary" icono="check" ocupado={oc} onClick={() => void hacer(() => api.concLinea({ linea_id: reg.id, accion: 'registrar', contrapartida_id: contra })).then(() => setReg(null))}>Registrar</Boton></>}>
-        <p className="ck-hint">Se crea un {reg.monto < 0 ? 'cargo' : 'crédito'} en la cuenta con la fecha del extracto. Elige la contrapartida (p. ej. «Gastos bancarios» o «Intereses ganados») para crear también su asiento.</p>
-        <label className="ck-field"><span className="ck-lbl">Contrapartida</span><select className="ck-select" value={contra} onChange={(e) => setContra(Number(e.target.value))}>
-          <option value={0}>Sin asiento por ahora</option>{cat?.cuentas.map((c) => <option key={c.id} value={c.id}>{c.codigo} · {c.nombre}</option>)}</select></label>
+        <Apilado>
+          <p className={NOTA}>Se crea un {reg.monto < 0 ? 'cargo' : 'crédito'} en la cuenta con la fecha del extracto. Elige la contrapartida (p. ej. «Gastos bancarios» o «Intereses ganados») para crear también su asiento.</p>
+          <Seleccion etiqueta="Contrapartida" valor={String(contra || '')} onCambiar={(v) => setContra(Number(v) || 0)}
+            opciones={[{ valor: '', etiqueta: 'Sin asiento por ahora' }, ...(cat?.cuentas ?? []).map((c) => ({ valor: String(c.id), etiqueta: `${c.codigo} · ${c.nombre}` }))]} />
+        </Apilado>
       </Modal>}
-    </div>
+    </>
   );
 }
