@@ -55,6 +55,16 @@ for (let i = 0; i < 24; i++) {
 }
 console.log(`✓ ${pacs} pacientes ficticios nuevos`);
 
+// Médicos ficticios (Parte B de Médicos, 25-dic-2026): nombres, exequátur y teléfonos inventados, sin cédula
+const MED = [['Laura', 'Ficticia Gómez', 'F'], ['Andrés', 'Demo Peña', 'M'], ['Sofía', 'Ejemplo Ruiz', 'F'], ['Daniel', 'Prueba Díaz', 'M'],
+  ['Valeria', 'Muestra Castillo', 'F'], ['Héctor', 'Inventado Mora', 'M']];
+let meds = 0;
+for (const [i, [nombre, apellido, sexo]] of MED.entries()) {
+  const [st, r] = await post('medicos', { nombre, apellido, sexo, exequatur: `FIC-${900 + i}`, consultorio: `Consultorio ${i + 1}`,
+    telefono: `809-555-${String(3000 + i).padStart(4, '0')}`, email: `medico${i + 1}@ejemplo.test`, subespecialidad: ['Cardiología', 'Pediatría', 'Ginecología'][i % 3] });
+  if (st === 200 && r.success) meds++; else if (!/exequ/i.test(r.error ?? '')) console.warn(`· ${nombre}: ${r.error}`);
+}
+console.log(`✓ ${meds} médicos ficticios nuevos`);
 // Historia clínica ficticia (Parte B de Historia clínica, 25-dic-2026): expedientes, consultas cerradas con signos,
 // alergias, medicación y vacunas inventadas para medir la lista y el expediente. Se repite sin duplicar (crear_hc reconoce
 // el expediente que ya existe y las consultas solo se agregan si el expediente no tiene ninguna).

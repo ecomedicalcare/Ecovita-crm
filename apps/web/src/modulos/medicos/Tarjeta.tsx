@@ -1,40 +1,39 @@
 import { useNavigate } from 'react-router-dom';
 import type { FilaMedico, PermisosMedicos } from '@ecovita/shared';
-import { BotonIcono, Icono, nf } from '@/kit';
+import { Boton, BotonIcono, Tarjeta as Caja, nf } from '@/kit';
+import { Insignia } from '@/components/ecognia/Insignias';
+import { cn } from '@/lib/utils';
 import { menuMedico } from './acciones';
 import { Avatar } from './piezas';
-import '@/kit/estilos/modulos/medicos.css';
 
-/** Tarjeta del directorio (md-card): foto, especialidad, licencias, números y estado de firma, sello y usuario. */
-export function Tarjeta({ m, i, perm, editar, cambio }: { m: FilaMedico; i: number; perm: PermisosMedicos; editar: () => void; cambio: () => void }) {
+/** Tarjeta del directorio: foto, especialidad, licencias, números y estado de firma, sello y usuario. */
+export function Tarjeta({ m, perm, editar, cambio }: { m: FilaMedico; perm: PermisosMedicos; editar: () => void; cambio: () => void }) {
   const ir = useNavigate();
   const abrir = () => ir(`/medicos/${m.id}`);
+  const lic = [m.exequatur && `Exeq. ${m.exequatur}`, m.cmd && `CMD ${m.cmd}`].filter(Boolean).join(' · ');
   return (
-    <article className={`md-card ck-card${m.activo ? '' : ' is-off'}${m.esMio ? ' is-mio' : ''}`} style={{ ['--i' as string]: i }}>
-      <div className="md-card__top">
+    <Caja libre como="article" clase={cn('flex min-w-0 flex-col gap-4 p-4', !m.activo && 'opacity-75', m.esMio && 'ring-2 ring-primary/50')}>
+      <div className="flex items-start gap-4">
         <Avatar foto={m.foto} nombre={m.nombreCompleto} sexo={m.sexo} />
-        <button type="button" className="md-card__id" onClick={abrir}>
-          <b>{m.nombreCompleto}</b>
-          <small>{m.especialidad ?? 'Sin especialidad'}{m.subespecialidad ? ` · ${m.subespecialidad}` : ''}</small>
-          {(m.exequatur || m.cmd) && <span className="md-card__lic">{[m.exequatur && `Exeq. ${m.exequatur}`, m.cmd && `CMD ${m.cmd}`].filter(Boolean).join(' · ')}</span>}
+        <button type="button" className="flex min-w-0 flex-1 cursor-pointer flex-col gap-1 border-0 bg-transparent p-0 text-left text-foreground focus-visible:rounded-md focus-visible:outline-2 focus-visible:outline-ring"
+          onClick={abrir}>
+          <b className="text-base break-words">{m.nombreCompleto}</b>
+          <small className="text-xs text-muted-foreground">{[m.especialidad, m.subespecialidad].filter(Boolean).join(' · ') || 'Sin especialidad'}</small>
+          {lic && <span className="text-xs font-semibold text-muted-foreground">{lic}</span>}
         </button>
         <BotonIcono icono="ellipsis-vertical" etiqueta="Más opciones" onClick={(e) => menuMedico(e.currentTarget, m, perm, { abrir, editar, cambio })} />
       </div>
-      <div className="md-card__stats">
-        <div><b>{nf(m.citasHoy)}</b><small>citas hoy</small></div>
-        <div><b>{nf(m.consultas30)}</b><small>consultas 30 d</small></div>
-        <div><b>{nf(m.pacientes)}</b><small>pacientes</small></div>
+      <dl className="m-0 grid grid-cols-3 gap-2 rounded-md bg-muted/60 p-2 text-center">
+        {([['citas hoy', m.citasHoy], ['consultas 30 d', m.consultas30], ['pacientes', m.pacientes]] as const).map(([l, v]) => (
+          <div key={l} className="flex min-w-0 flex-col"><dd className="m-0 text-lg font-bold tabular-nums">{nf(v)}</dd><dt className="order-2 truncate text-xs text-muted-foreground">{l}</dt></div>))}
+      </dl>
+      <div className="flex flex-wrap gap-2">
+        <Insignia tono={m.firma ? 'ok' : 'aviso'} icono="signature">{m.firma ? 'Firma' : 'Sin firma'}</Insignia>
+        <Insignia tono={m.sello ? 'ok' : 'aviso'} icono="stamp">{m.sello ? 'Sello' : 'Sin sello'}</Insignia>
+        <Insignia tono={m.usuario ? 'ok' : 'aviso'} icono={m.usuario ? 'user-round-check' : 'user-round-x'}>{m.esMio ? 'Tú' : m.usuario ? 'Con usuario' : 'Sin usuario'}</Insignia>
+        {!m.activo && <Insignia tono="neutro">Inactivo</Insignia>}
       </div>
-      <div className="md-card__tags">
-        <span className={`md-doc ${m.firma ? 'is-ok' : 'is-no'}`}><Icono n="signature" /> {m.firma ? 'Firma' : 'Sin firma'}</span>
-        <span className={`md-doc ${m.sello ? 'is-ok' : 'is-no'}`}><Icono n="stamp" /> {m.sello ? 'Sello' : 'Sin sello'}</span>
-        <span className={`md-doc ${m.usuario ? 'is-ok' : 'is-no'}`} title={m.usuario ?? 'Sin usuario de acceso'}>
-          <Icono n={m.usuario ? 'user-round-check' : 'user-round-x'} /> {m.esMio ? 'Tú' : m.usuario ? 'Con usuario' : 'Sin usuario'}</span>
-        {!m.activo && <span className="md-doc is-no">Inactivo</span>}
-      </div>
-      <button type="button" className="ck-btn ck-btn--soft ck-btn--sm md-card__go" onClick={abrir}>
-        <Icono n={m.esMio ? 'sun' : 'arrow-right'} /> {m.esMio ? 'Mi consultorio' : 'Ver consultorio'}
-      </button>
-    </article>
+      <Boton variante="soft" tamano="sm" icono={m.esMio ? 'sun' : 'stethoscope'} className="mt-auto self-start" onClick={abrir}>{m.esMio ? 'Mi consultorio' : 'Ver consultorio'}</Boton>
+    </Caja>
   );
 }

@@ -1,9 +1,9 @@
 import { useState } from 'react';
 import type { Especialidad } from '@ecovita/shared';
-import { Boton, BotonIcono, Icono, Interruptor, Modal, Vacio, confirmar, toast } from '@/kit';
+import { Apilado, Boton, BotonIcono, Buscador, Campo, Celda, CeldaAcciones, CeldaTitulo, Fila, Interruptor, Modal, Tabla, Vacio, confirmar, toast } from '@/kit';
 import { useConsulta } from '@/lib/consulta';
+import '@/estilos/modulos-propios.css';
 import { eliminarEspecialidad, especialidades, guardarEspecialidad, refrescar } from './api';
-import '@/kit/estilos/modulos/medicos.css';
 
 /**
  * Especialidades del cuerpo médico (antes solo en Configuraciones › Médicos y especialidades): crear, renombrar, ordenar,
@@ -36,44 +36,47 @@ export function CatalogoEspecialidades() {
       toast('error', (e as Error).message);
     }
   };
+  // BTN-004: Escape mientras se renombra cancela solo la fila (el modal no se cierra: data-escape-propio)
+  const cancelaFila = (e: React.KeyboardEvent) => e.key === 'Escape' && setEditando(null);
   const fila = (e: Especialidad) => editando?.id === e.id ? (
-    <div key={e.id} role="row" className="ck-fila is-sel">
-      <div className="ck-fila__main"><input className="ck-input" value={editando.nombre} maxLength={100} autoFocus aria-label="Nombre" onChange={(x) => setEditando({ ...editando, nombre: x.target.value })} /></div>
-      <div><input className="ck-input md-esp__orden" type="number" min={0} max={999} value={editando.orden} aria-label="Orden" onChange={(x) => setEditando({ ...editando, orden: Number(x.target.value) })} /></div>
-      <div className="ck-fila__acts md-esp__guardar">
+    <Fila key={e.id} marcada>
+      <CeldaTitulo><Campo aria-label="Nombre" data-escape-propio onKeyDown={cancelaFila} value={editando.nombre} maxLength={100} autoFocus onChange={(x) => setEditando({ ...editando, nombre: x.target.value })} /></CeldaTitulo>
+      <Celda etiqueta="Orden"><Campo aria-label="Orden" data-escape-propio onKeyDown={cancelaFila} type="number" className="w-20" min={0} max={999} value={editando.orden} onChange={(x) => setEditando({ ...editando, orden: Number(x.target.value) })} /></Celda>
+      <Celda etiqueta="Médicos"><span className="text-muted-foreground">{e.medicos}</span></Celda>
+      <CeldaAcciones>
         <Boton tamano="sm" onClick={() => setEditando(null)}>Cancelar</Boton>
-        <Boton tamano="sm" variante="primary" onClick={() => void correr(guardarEspecialidad(e.id, { ...e, nombre: editando.nombre, orden: editando.orden }))}>Guardar</Boton>
-      </div>
-    </div>
+        <Boton tamano="sm" variante="soft" onClick={() => void correr(guardarEspecialidad(e.id, { ...e, nombre: editando.nombre, orden: editando.orden }))}>Guardar</Boton>
+      </CeldaAcciones>
+    </Fila>
   ) : (
-    <div key={e.id} role="row" className={`ck-fila${e.activo ? '' : ' is-off'}`} style={{ ['--k' as string]: e.activo ? 'var(--ck-acc)' : '#94a3b8' }}>
-      <div className="ck-fila__main"><b>{e.nombre}</b></div>
-      <div><span className="ck-fila__lbl">Orden</span>{e.orden}</div>
-      <div><span className="ck-fila__lbl">Médicos</span><span className="ck-muted">{e.medicos} activo{e.medicos === 1 ? '' : 's'}{e.total > e.medicos ? ` · ${e.total} en total` : ''}</span></div>
-      <div className="ck-fila__acts">
-        <Interruptor aria-label={e.activo ? 'Desactivar' : 'Activar'} checked={e.activo} onChange={() => void correr(guardarEspecialidad(e.id, { ...e, activo: !e.activo }))} />
-        <BotonIcono icono="pencil" etiqueta="Renombrar" onClick={() => setEditando({ id: e.id, nombre: e.nombre, orden: e.orden })} />
-        <BotonIcono icono="trash-2" etiqueta={e.total ? 'En uso: desactívala en su lugar' : 'Eliminar'} tono="danger" disabled={e.total > 0}
+    <Fila key={e.id} color={e.activo ? undefined : 'var(--color-muted-foreground)'}>
+      <CeldaTitulo><b className={e.activo ? '' : 'text-muted-foreground line-through'}>{e.nombre}</b></CeldaTitulo>
+      <Celda etiqueta="Orden" num>{e.orden}</Celda>
+      <Celda etiqueta="Médicos"><span className="text-muted-foreground">{e.medicos} activo{e.medicos === 1 ? '' : 's'}{e.total > e.medicos ? ` · ${e.total} en total` : ''}</span></Celda>
+      <CeldaAcciones>
+        <Interruptor aria-label={`${e.activo ? 'Desactivar' : 'Activar'} ${e.nombre}`} checked={e.activo} onChange={() => void correr(guardarEspecialidad(e.id, { ...e, activo: !e.activo }))} />
+        <BotonIcono icono="pencil" etiqueta={`Renombrar ${e.nombre}`} onClick={() => setEditando({ id: e.id, nombre: e.nombre, orden: e.orden })} />
+        <BotonIcono icono="trash-2" etiqueta={e.total ? 'En uso: desactívala en su lugar' : `Eliminar ${e.nombre}`} tono="danger" disabled={e.total > 0}
           onClick={async () => { if ((await confirmar({ title: `¿Eliminar «${e.nombre}»?`, confirmButtonText: 'Eliminar', confirmButtonColor: '#dc2626' })).isConfirmed) await correr(eliminarEspecialidad(e.id)); }} />
-      </div>
-    </div>
+      </CeldaAcciones>
+    </Fila>
   );
   const act = todas?.filter((e) => e.activo).length ?? 0, uso = todas?.filter((e) => e.total > 0).length ?? 0;
   return (
-    <div className="ck-apilado">
-      <form className="md-esp__nueva" onSubmit={(e) => { e.preventDefault(); if (nueva.trim()) void correr(guardarEspecialidad(0, { nombre: nueva.trim(), activo: true, orden: (todas?.length ?? 0) + 1 })).then(() => setNueva('')); }}>
-        <input className="ck-input" value={nueva} maxLength={100} placeholder="Nueva especialidad…" aria-label="Nueva especialidad" onChange={(e) => setNueva(e.target.value)} />
-        <Boton type="submit" variante="primary" icono="plus" disabled={!nueva.trim()}>Agregar</Boton>
+    <Apilado>
+      <form className="flex flex-wrap items-start gap-2" onSubmit={(e) => { e.preventDefault(); if (nueva.trim()) void correr(guardarEspecialidad(0, { nombre: nueva.trim(), activo: true, orden: (todas?.length ?? 0) + 1 })).then(() => setNueva('')); }}>
+        <Campo aria-label="Nueva especialidad" className="min-w-0 flex-1 basis-56" value={nueva} maxLength={100} placeholder="Nueva especialidad…" onChange={(e) => setNueva(e.target.value)} />
+        <Boton type="submit" variante="primary" icono="plus" disabled={!nueva.trim()}>Agregar especialidad</Boton>
       </form>
-      <div className="md-esp__tools"><div className="ck-search"><Icono n="search" /><input className="ck-input" type="search" value={q} placeholder="Buscar especialidad…" aria-label="Buscar especialidad" onChange={(e) => setQ(e.target.value)} /></div>
-        {todas && <small className="ck-muted">{todas.length} especialidades · {act} activas · {uso} en uso</small>}</div>
+      <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
+        <Buscador valor={q} onCambiar={setQ} placeholder="Buscar especialidad…" etiqueta="Buscar especialidad" />
+        {todas && <small className="text-xs text-muted-foreground">{todas.length} especialidades · {act} activas · {uso} en uso</small>}
+      </div>
       {datos?.length ? (
-        <div className="ck-filas-cont"><div className="ck-filas is-sinchk md-esp" role="table" aria-label="Especialidades">
-          <div className="ck-fila is-cab" role="row"><span role="columnheader">Especialidad</span><span role="columnheader">Orden</span>
-            <span role="columnheader">Médicos</span><span role="columnheader" className="ck-fila__acts">Acciones</span></div>
+        <Tabla etiqueta="Especialidades" cols="minmax(10rem, 1.6fr) 5.5rem minmax(0, 1fr) 9.5rem" cabeceras={['Especialidad', { texto: 'Orden', num: true }, 'Médicos']}>
           {datos.map(fila)}
-        </div></div>
+        </Tabla>
       ) : <Vacio icono={q ? 'search-x' : 'layers'} titulo={q ? 'Ninguna coincide' : 'Sin especialidades'} detalle={q ? 'Cambia la búsqueda.' : 'Agrega la primera arriba.'} />}
-    </div>
+    </Apilado>
   );
 }

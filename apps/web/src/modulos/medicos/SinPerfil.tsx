@@ -1,29 +1,29 @@
 import type { OpcionesMedicos } from '@ecovita/shared';
-import { Boton, Icono } from '@/kit';
-import '@/kit/estilos/modulos/medicos.css';
+import { Boton, Icono, Pagina, Tarjeta } from '@/kit';
+import { CajaIcono } from '@/components/ecognia/Insignias';
 
-/** «Crea tu perfil de médico» (md-onb): para quien no tiene perfil ni puede ver el directorio. */
+/** «Crea tu perfil de médico»: para quien no tiene perfil ni puede ver el directorio. */
+const LISTA: [string, string][] = [['calendar-heart', 'Tus citas de hoy, listas para atender'], ['git-commit-vertical', 'La línea de tiempo de cada paciente'], ['signature', 'Firma y sello en certificados y recetas']];
+
 export function SinPerfil({ op, crear }: { op: OpcionesMedicos; crear: () => void }) {
   return (
-    <div className="ck-page md-page">
-      <section className="md-onb ck-card">
-        <span className="md-onb__ico"><Icono n="stethoscope" /></span>
-        <h1>Crea tu perfil de médico</h1>
-        <p>Con tu perfil verás tus citas del día, los pacientes que has atendido con la evolución de cada consulta, tus borradores y controles pendientes, y podrás registrar tu firma y sello para los documentos.</p>
-        <ul className="md-onb__list">
-          <li><Icono n="calendar-heart" /> Tus citas de hoy, listas para atender</li>
-          <li><Icono n="git-commit-vertical" /> La línea de tiempo de cada paciente</li>
-          <li><Icono n="signature" /> Firma y sello en certificados y recetas</li>
+    <Pagina>
+      <Tarjeta clase="mx-auto my-8 w-full max-w-xl items-center text-center">
+        <CajaIcono icono="stethoscope" tamano="lg" />
+        <h1 className="m-0 text-2xl font-semibold">Crea tu perfil de médico</h1>
+        <p className="m-0 text-muted-foreground">Con tu perfil verás tus citas del día, los pacientes que has atendido con la evolución de cada consulta, tus borradores y controles pendientes, y podrás registrar tu firma y sello para los documentos.</p>
+        <ul className="m-0 grid list-none gap-2 p-0 text-left">
+          {LISTA.map(([i, t]) => <li key={i} className="flex items-center gap-2 [&>svg]:text-muted-foreground"><Icono n={i} /> {t}</li>)}
         </ul>
         {op.autoperfil ? (
           <>
             <Boton variante="primary" tamano="lg" icono="user-round-plus" onClick={crear}>Crear mi perfil</Boton>
-            <p className="ck-hint">Queda vinculado a tu usuario. El superadministrador puede revisarlo y editarlo.</p>
+            <p className="m-0 text-xs text-muted-foreground">Queda vinculado a tu usuario. El superadministrador puede revisarlo y editarlo.</p>
           </>
         ) : (
-          <p className="ck-hint"><Icono n="shield-check" /> En este centro los perfiles de médico los crea el superadministrador. Pídele que vincule tu perfil a tu usuario.</p>
+          <p className="m-0 flex items-center gap-2 text-xs text-muted-foreground"><Icono n="shield-check" /> En este centro los perfiles de médico los crea el superadministrador. Pídele que vincule tu perfil a tu usuario.</p>
         )}
-      </section>
-    </div>
+      </Tarjeta>
+    </Pagina>
   );
 }

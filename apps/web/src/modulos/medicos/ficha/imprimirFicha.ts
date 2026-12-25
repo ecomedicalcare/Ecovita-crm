@@ -9,7 +9,7 @@ import { h } from '../../evaluaciones/pdf/piezas';
 import { CSS_INV, fh, membrete, pieInv } from '../../inventario/pdf/membrete';
 
 /**
- * Ficha del médico en PDF (medico-ficha-pdf.php del CRM): membrete del centro, el médico con foto o iniciales,
+ * Ficha del médico en PDF: membrete del centro, el médico con foto o iniciales,
  * datos personales y profesionales, contacto, horario, notas, firma y sello «en archivo» y el pie que certifica el
  * director médico con el sello del centro. Lo que lleva lo deciden Configuraciones › Médicos y especialidades.
  */

@@ -1,12 +1,11 @@
 import { useEffect, useState } from 'react';
-import { Link } from 'react-router-dom';
 import type { Medico, OpcionesMedicos, PacienteMedico } from '@ecovita/shared';
-import { Boton, BotonIcono, Icono, Paginacion, Vacio, fecha, hace, nf } from '@/kit';
+import { BarraLista, Boton, BotonIcono, Buscador, Cargando, Celda, CeldaAcciones, CeldaPrincipal, Codigo, Fila, Lista, Paginacion, Tabla, Vacio, fecha, hace, nf } from '@/kit';
+import { Insignia } from '@/components/ecognia/Insignias';
 import { useConsulta } from '@/lib/consulta';
 import { clavePacientes, pacientes } from '../api';
 import { Avatar, Cabeza, hoyIso } from '../piezas';
 import { Evolucion } from './Evolucion';
-import '@/kit/estilos/modulos/medicos.css';
 
 /** Pacientes atendidos (en consulta o con cita) con su último diagnóstico, próximo control y la evolución en un panel. */
 export function Pacientes({ m, op, activa, contar }: { m: Medico; op: OpcionesMedicos; activa: boolean; contar: (n: number) => void }) {
@@ -21,42 +20,38 @@ export function Pacientes({ m, op, activa, contar }: { m: Medico; op: OpcionesMe
   const { datos: d, error, recargar } = useConsulta(clavePacientes(m.id, busca, page), () => pacientes(m.id, busca, page), { activa, mantener: true });
   useEffect(() => { if (d && !busca) contar(d.total); }, [d, busca, contar]);
   const hoy = hoyIso();
+  const vacioGris = <span className="text-muted-foreground">Sin dato</span>;
   return (
-    <>
+    <div className="flex flex-col gap-6">
       <Cabeza ico="users-round" titulo={m.esMio ? 'Mis pacientes' : 'Pacientes atendidos'} sub="Los que ha visto en consulta o tuvieron cita. Toca uno para ver su evolución consulta a consulta." />
-      <label className="ck-search md-ptools"><Icono n="search" />
-        <input type="search" className="ck-input" value={q} onChange={(e) => setQ(e.target.value)} placeholder="Buscar paciente por nombre, cédula o código…" aria-label="Buscar paciente" autoComplete="off" /></label>
-      <div className="ck-card ck-lista md-ptable">
+      <Lista etiqueta="Pacientes del médico">
+        <BarraLista etiqueta="Buscar paciente"><Buscador valor={q} onCambiar={setQ} placeholder="Buscar paciente por nombre, cédula o código…" etiqueta="Buscar paciente" /></BarraLista>
         {error && !d ? <Vacio error icono="wifi-off" titulo="No se pudieron cargar los pacientes" detalle={error} extra={<Boton tamano="sm" variante="soft" icono="refresh-cw" onClick={() => void recargar()}>Reintentar</Boton>} />
-          : !d ? <div className="eco-esqueleto" aria-busy="true"><i /><i /><i /></div>
+          : !d ? <Cargando clase="p-4" />
             : !d.rows.length ? <Vacio icono="users-round" titulo={busca ? 'Sin resultados' : 'Todavía no hay pacientes'} detalle={busca ? undefined : 'Aparecerán cuando atienda consultas o tenga citas asignadas en la Agenda.'} />
               : (
-                <div className="ck-filas-cont"><div className="ck-filas is-sinchk md-pfilas" role="table" aria-label="Pacientes del médico">
-                  <div className="ck-fila is-cab" role="row">
-                    <span role="columnheader">Paciente</span><span role="columnheader">Último diagnóstico</span><span role="columnheader">Última atención</span>
-                    <span role="columnheader">Próximo control</span><span role="columnheader">Consultas</span><span role="columnheader" className="ck-fila__acts">Acciones</span>
-                  </div>
-                  {d.rows.map((r, i) => (
-                    <div key={r.id} role="row" className="ck-fila is-click" style={{ ['--i' as string]: i, ['--k' as string]: r.alergia ? '#ef4444' : 'var(--ck-acc)' }}
-                      onClick={(e) => { if (!(e.target as HTMLElement).closest('a, button')) setVer(r); }}>
-                      <div className="ck-fila__main ck-rec"><Avatar foto={r.foto} nombre={r.nombre} sexo={r.sexo} tam="sm" />
-                        <div className="ck-rec__t"><span className="ck-rec__name">{r.nombre}{r.alergia && <span className="ck-tag ck-tag--danger" title="Alergia severa"><Icono n="shield-alert" /></span>}</span>
-                          <span className="ck-rec__meta">{[r.edad, r.documento, r.expediente].filter(Boolean).join(' · ')}</span></div></div>
-                      <div><span className="ck-fila__lbl">Último diagnóstico</span>{r.dx ? <><b className="md-dx">{r.dx.nombre}</b>{r.dx.cie10 && <> <span className="ck-code">{r.dx.cie10}</span></>}</> : <span className="ck-muted">—</span>}</div>
-                      <div><span className="ck-fila__lbl">Última atención</span><div className="ck-when"><b>{fecha(r.ultima)}</b><small>{hace(r.ultima)}</small></div></div>
-                      <div><span className="ck-fila__lbl">Próximo control</span>{r.proximoControl ? <span className={`ck-tag ck-tag--${r.proximoControl < hoy ? 'danger' : 'info'}`}>{fecha(r.proximoControl)}</span> : <span className="ck-muted">—</span>}</div>
-                      <div><span className="ck-fila__lbl">Consultas</span><b>{nf(r.consultas)}</b>{r.citas > 0 && <small className="ck-muted"> · {r.citas} cita{r.citas === 1 ? '' : 's'}</small>}</div>
-                      <div className="ck-fila__acts">
+                <Tabla etiqueta="Pacientes del médico" cols="minmax(14rem, 1.6fr) minmax(0, 1.3fr) minmax(7rem, .8fr) minmax(7rem, .8fr) minmax(5rem, .6fr) 6rem"
+                  cabeceras={['Paciente', 'Último diagnóstico', 'Última atención', 'Próximo control', { texto: 'Consultas', num: true }]}
+                  paginacion={<Paginacion pagina={d.page} paginas={d.pages} total={d.total} desde={d.desde} hasta={d.hasta} onIr={setPage} />}>
+                  {d.rows.map((r) => (
+                    <Fila key={r.id} color={r.alergia ? 'var(--color-destructive)' : undefined} onAbrir={() => setVer(r)}>
+                      <CeldaPrincipal inicio={<Avatar foto={r.foto} nombre={r.nombre} sexo={r.sexo} tam="sm" />} nombre={r.nombre} onAbrir={() => setVer(r)}
+                        junto={r.alergia && <Insignia tono="peligro" icono="shield-alert">Alergia severa</Insignia>}
+                        detalle={[r.edad, r.documento, r.expediente].filter(Boolean).join(' · ')} />
+                      <Celda etiqueta="Último diagnóstico">{r.dx ? <span><b className="font-semibold">{r.dx.nombre}</b>{r.dx.cie10 && <> <Codigo>{r.dx.cie10}</Codigo></>}</span> : vacioGris}</Celda>
+                      <Celda etiqueta="Última atención"><b className="font-semibold">{fecha(r.ultima)}</b><small className="text-xs text-muted-foreground">{hace(r.ultima)}</small></Celda>
+                      <Celda etiqueta="Próximo control">{r.proximoControl ? <Insignia tono={r.proximoControl < hoy ? 'peligro' : 'info'}>{fecha(r.proximoControl)}</Insignia> : vacioGris}</Celda>
+                      <Celda etiqueta="Consultas" num><b>{nf(r.consultas)}</b>{r.citas > 0 && <small className="text-xs text-muted-foreground">{r.citas} cita{r.citas === 1 ? '' : 's'}</small>}</Celda>
+                      <CeldaAcciones>
                         <BotonIcono icono="git-commit-vertical" etiqueta="Evolución" onClick={() => setVer(r)} />
-                        <Link className="ck-iconbtn" to={`/pacientes/${r.id}`} aria-label="Abrir expediente" title="Abrir expediente"><Icono n="folder-open" /></Link>
-                      </div>
-                    </div>
+                        <BotonIcono icono="folder-open" etiqueta="Abrir expediente" href={`/pacientes/${r.id}`} />
+                      </CeldaAcciones>
+                    </Fila>
                   ))}
-                </div></div>
+                </Tabla>
               )}
-        {d && !!d.total && <Paginacion pagina={d.page} paginas={d.pages} total={d.total} desde={d.desde} hasta={d.hasta} onIr={setPage} />}
-      </div>
+      </Lista>
       <Evolucion medicoId={m.id} p={ver} onCerrar={() => setVer(null)} hc={op.perm.hc} />
-    </>
+    </div>
   );
 }
