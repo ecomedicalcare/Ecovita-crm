@@ -50,3 +50,6 @@ export function urlConsentimiento(e: { id: number; doc_id: number | null }, pid:
   if (!op.perm.crearLegal) return null;
   return op.plantillaConsentimiento ? `/medico-legales/firmar?paciente=${pid}&eval=${e.id}&plantilla=${op.plantillaConsentimiento}` : `/medico-legales?nuevo=1&patient_id=${pid}`;
 }
+
+/** «Editar» solo donde de verdad se edita: la firmada se corrige con «Reabrir para corregir» (Carlos, 24-dic-2026). */
+export const seEdita = (estado: string) => estado !== 'finalizado' && estado !== 'anulado';

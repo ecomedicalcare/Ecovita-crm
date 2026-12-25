@@ -1,7 +1,7 @@
 import type { EvalFila, OpcionesEval } from '@ecovita/shared';
 import { abrirMenu, confirmar, nf, toast } from '@/kit';
 import { abrir, crm, enviar, type FiltrosEval } from './api';
-import { urlConsentimiento } from './util';
+import { seEdita, urlConsentimiento } from './util';
 import { itemsPdf } from './pdf/acciones';
 import { pedirEnvio } from './envios/estado';
 
@@ -44,7 +44,7 @@ export function menuFila(btn: HTMLElement, e: EvalFila, op: OpcionesEval, histor
   abrirMenu(btn, [
     { ico: 'history', txt: 'Historia del paciente', fn: historia },
     { ico: 'eye', txt: 'Ver evaluación', href: crm.ver(e.id) },
-    op.perm.crear && e.estado !== 'anulado' && { ico: 'pencil', txt: 'Editar', href: crm.editar(e.id) },
+    op.perm.crear && seEdita(e.estado) && { ico: 'pencil', txt: 'Editar', href: crm.editar(e.id) },
     fin && '-',
     ...(fin ? itemsPdf(e.id) : []),
     fin && { ico: 'send', txt: 'Enviar (correo o WhatsApp)', fn: () => pedirEnvio({ tipo: 'paciente', id: e.id }) },

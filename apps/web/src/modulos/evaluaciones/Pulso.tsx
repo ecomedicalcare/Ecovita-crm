@@ -56,7 +56,6 @@ export function Pulso({ d, hayEmpresas, irTab, irEmpresa }: Props) {
       <div className="ck-pulse__cell">
         <span className="ck-lbl">Últimos 30 días</span>
         <div className={`ck-chartbox em-chartbox${hay ? '' : ' is-empty'}`}><Grafica serie={d.serie} /><div className="ck-chartbox__empty">Sin evaluaciones en estos días</div></div>
-        <div className="ck-legend"><span style={{ ['--k' as string]: 'var(--ck-acc)' }}>Finalizadas</span><span style={{ ['--k' as string]: AMBAR }}>Borradores</span></div>
       </div>
       <div className="ck-pulse__cell">
         <span className="ck-lbl">Vigencia de las finalizadas</span>

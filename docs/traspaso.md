@@ -219,7 +219,10 @@ tokens releídos) gasta mucho más que el trabajo nuevo. Reglas:
 > **Parte B · Evaluación médica, fallas primero (24-dic, Carlos: «tiene varios inconvenientes»).** Lo lleva esta cuenta;
 > **Pacientes lo lleva la otra** (aquí quedó un avance sin PR en la rama `claude/project-thread-xmkxsy`). Corregidas 9
 > fallas (se borraba lo escrito, la firma del paciente no dibujaba, laboratorio mal leído…): ficha
-> `docs/modulos/evaluacion_medica.md` §«Parte B · fallas corregidas». Sigue M0 a M7 del módulo.
+> `docs/modulos/evaluacion_medica.md` §«Parte B · fallas corregidas». Aplicados los 3 cambios visibles
+> que Carlos aprobó (barra del celular en una fila, una leyenda, sin «Editar» en firmadas). Sigue M0 a M7 del módulo.
+> Pendiente de Carlos: desde qué presión deja de salir «Sano». Misma falla de «se borra al volver a la pestaña» por
+> revisar en Nómina (BancoNomina, CfgHonorarios, ReglasPonche, FormatosDecl) y Agenda (PanelAvisos).
 
 > **PACS · visor avanzado en la nube (pacs-d6), plan listo (24-dic, Carlos eligió la opción A).** Carlos lo trabaja
 > desde su otra cuenta. Plan completo (Claude Doc): https://claude.ai/artifact/JbgMWFmwP4gmNh8GZjNaP1; costos y opciones:

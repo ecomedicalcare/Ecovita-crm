@@ -2,15 +2,15 @@
   "fecha": "2026-12-25",
   "totales": {
     "hojas": 163,
-    "lineas": 13314,
-    "hex": 2009,
+    "lineas": 13306,
+    "hex": 2007,
     "important": 240,
     "medias": 545,
     "lineasPhp": 2444,
     "hojasEnModulos": 77,
     "variablesUnicas": 738,
     "clasesPisadas": 164,
-    "estiloEnLinea": 486,
+    "estiloEnLinea": 484,
     "hexEnTsxModulos": 340,
     "claseArbitraria": 0
   },
@@ -59,8 +59,8 @@
     },
     "modulo": {
       "hojas": 77,
-      "lineas": 6897,
-      "hex": 1201,
+      "lineas": 6889,
+      "hex": 1199,
       "important": 118,
       "medias": 312
     },
@@ -179,8 +179,8 @@
     },
     "evaluaciones": {
       "hojas": 9,
-      "lineasCss": 780,
-      "hex": 147,
+      "lineasCss": 772,
+      "hex": 145,
       "important": 2
     },
     "certificados": {
