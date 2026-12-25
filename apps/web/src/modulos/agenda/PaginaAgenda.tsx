@@ -63,7 +63,11 @@ export function PaginaAgenda() {
   const { puede } = useAuth();
   const { datos: op, error: errOp, recargar: recargarOp } = useConsulta(api.CLAVE_OPCIONES, api.opciones, { frescoMs: 120_000 });
   const hoy = op?.hoy ?? new Date(Date.now() - 4 * 3600_000).toISOString().slice(0, 10);
-  const [vista, setVista] = useVista('agenda:vista', 'day');
+  // ?vista= de la URL manda al cargar o al abrir un enlace (PestanasGoo la escribe al cambiar)
+  const vUrl = new URLSearchParams(location.search).get('vista');
+  const deUrl = VISTAS.some((x) => x[0] === vUrl) ? vUrl! : null;
+  const [vista, setVista] = useVista('agenda:vista', deUrl ?? 'day');
+  useEffect(() => { if (deUrl && deUrl !== vista) setVista(deUrl); }, []); // eslint-disable-line react-hooks/exhaustive-deps
   const [fecha, setFecha] = useVista('agenda:fecha', '');
   const [f, setF] = useVista('agenda:filtros', api.FILTROS_INICIO);
   const [rango, setRango] = useVista<[string, string]>('agenda:lista', ['', '']);
@@ -132,8 +136,8 @@ export function PaginaAgenda() {
       if (e.ctrlKey || e.metaKey || e.altKey || /input|textarea|select/i.test(t.tagName) || t.isContentEditable || hayCapaAbierta()) return;
       const n = Number(e.key);
       if (n >= 1 && n <= 7) cambiarVista(VISTAS[n - 1]![0]);
-      else if (e.key === 'ArrowLeft' && vista !== 'sala') setFecha(mover(vista, fe, -1));
-      else if (e.key === 'ArrowRight' && vista !== 'sala') setFecha(mover(vista, fe, 1));
+      else if (e.key === 'ArrowLeft' && vista !== 'sala' && vista !== 'list') setFecha(mover(vista, fe, -1));
+      else if (e.key === 'ArrowRight' && vista !== 'sala' && vista !== 'list') setFecha(mover(vista, fe, 1));
       else if (e.key.toLowerCase() === 't') setFecha(hoy);
       else if (e.key === '/') { e.preventDefault(); document.querySelector<HTMLInputElement>('.ag-busca input')?.focus(); }
       else return;
@@ -196,10 +200,11 @@ export function PaginaAgenda() {
       </div>
       <section className="ag-cal leyenda relative z-1 overflow-hidden rounded-2xl border border-border bg-card print:overflow-visible print:border-border print:bg-white print:shadow-none" data-lg={foco ?? fijo ?? undefined} aria-busy={ev.actualizando}>
         <div className="flex flex-wrap items-center gap-x-3.5 gap-y-2 border-b border-border px-3.5 py-3">
-          {vista !== 'sala' && (
+          {/* La Lista tiene su propio rango con su «Hoy»: las flechas movían la fecha a escondidas (BTN-002) */}
+          {vista !== 'sala' && vista !== 'list' && (
             <div className="flex items-center gap-2 print:hidden">
               <BotonIcono icono="chevron-left" etiqueta="Período anterior (←)" onClick={() => setFecha(mover(vista, fe, -1))} />
-              <Boton variante="ghost" tamano="sm" disabled={vista === 'list' ? rango[0] === hoy && rango[1] === hoy : fe === hoy} onClick={() => (vista === 'list' ? setRango([hoy, hoy]) : setFecha(hoy))}>Hoy</Boton>
+              <Boton variante="ghost" tamano="sm" disabled={fe === hoy} onClick={() => setFecha(hoy)}>Hoy</Boton>
               <BotonIcono icono="chevron-right" etiqueta="Período siguiente (→)" onClick={() => setFecha(mover(vista, fe, 1))} />
             </div>
           )}

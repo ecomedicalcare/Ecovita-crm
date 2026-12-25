@@ -76,8 +76,7 @@ export async function pdfCitas(d: DatosExport, cols: ColExport[], horizontal: bo
     footer: () => ({ text: `Documento elaborado para: ${d.clinica.nombre}${d.clinica.especialidad ? ` – ${d.clinica.especialidad}` : ''}\n${d.clinica.direccion}\n${[d.clinica.email, d.clinica.telefono].filter(Boolean).join(' | ')}`,
       italics: true, fontSize: 8, alignment: 'center', margin: [pt(15), 0, pt(15), 0] }),
   };
-  const hoy = new Date(Date.now() - 4 * 3600_000).toISOString().slice(0, 10);
-  pdfMake.createPdf(doc, undefined, undefined, vfs).download(`listado-citas-${hoy}.pdf`);
+  pdfMake.createPdf(doc, undefined, undefined, vfs).download(`listado-citas-${d.desde}_${d.hasta}.pdf`);
 }
 
 /** «Exportar a Excel (CSV)»: las mismas columnas, separadas por coma y con BOM (abre bien en Excel con tildes). */

@@ -57,7 +57,7 @@ export function Filtros({ f, poner, op }: { f: FiltrosAgenda; poner: (c: Partial
     // La lista de cada Seleccion se abre fuera del panel (Radix la lleva al body): tocarla no cierra los filtros
     const lista = (t: Node) => t instanceof Element && !!t.closest('[data-radix-popper-content-wrapper], [data-slot=select-content], [role=listbox]');
     const fuera = (e: MouseEvent) => { const t = e.target as Node; if (!caja.current?.contains(t) && !panel.current?.contains(t) && !lista(t)) setAbierto(false); };
-    const esc = (e: KeyboardEvent) => { if (e.key === 'Escape' && !document.querySelector('[role=listbox]')) setAbierto(false); };
+    const esc = (e: KeyboardEvent) => { if (e.key === 'Escape' && !document.querySelector('[data-slot=select-content]')) setAbierto(false); };
     document.addEventListener('mousedown', fuera);
     document.addEventListener('keydown', esc);
     return () => { document.removeEventListener('mousedown', fuera); document.removeEventListener('keydown', esc); };
