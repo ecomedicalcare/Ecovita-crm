@@ -2,7 +2,7 @@ import { randomBytes } from 'node:crypto';
 import { ej, sel, tx, uno } from '@/lib/pg';
 import { cfgBool, cfgNum } from '../acceso/config';
 import type { Peticion } from '../acceso/registro';
-import { afirmaApto, esDeConsulta, limpiarDestino, motivoCert, porLlenarCert } from '@ecovita/shared';
+import { esDeConsulta, limpiarDestino, motivoCert } from '@ecovita/shared';
 import { TIPOS, err, exigir, fecha, idioma, log, puede, type Quien } from './comun';
 import { idiomaExiste } from './idiomas';
 import { codigoCorto, siguienteNumero } from './numero';
@@ -177,8 +177,11 @@ export async function cambiarIdioma(q: Quien, i: I, p: Peticion) {
   // con-4: lo firmado en una consulta lo traduce solo quien lo firmó, y sin datos por llenar
   await ligarEmitido(q, a.consulta_id, Number(a.paciente_id), a.medico_ref_id);
   if (esDeConsulta(a.tipo_certificado)) sinPendientes(texto);
-  else if (porLlenarCert(texto).length) throw err(`Falta completar en el texto: ${porLlenarCert(texto).join(', ')}.`);
-  if (a.tipo_certificado === 'viaje' && a.apto === false && afirmaApto(texto)) throw err('El certificado está marcado «No apto», pero este texto dice que puede viajar.');
+  else {
+    // El médico y los signos ya se revisaron al emitir: aquí solo cambia el texto
+    const m = motivoCert({ tipo: String(a.tipo_certificado), medico: 1, apto: a.apto !== false, texto, signos: {} });
+    if (m) throw err(m);
+  }
   if ((a.idioma_certificado ?? 'es') === idi && String(a.texto_personalizado ?? '').trim() === texto) throw err('No hay cambios que guardar.');
   await ej(`UPDATE documentos.certificados SET idioma_certificado = :i, texto_personalizado = :t, pdf_hash = NULL, pdf_ruta = NULL, pdf_generado_en = NULL, actualizado_en = now() WHERE id = :id`, { id, i: idi, t: texto });
   await historial(q, id, { idioma_certificado: a.idioma_certificado ?? 'es', texto_personalizado: a.texto_personalizado ?? '' }, { idioma_certificado: idi, texto_personalizado: texto });
