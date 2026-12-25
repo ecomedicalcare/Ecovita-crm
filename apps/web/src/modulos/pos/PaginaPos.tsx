@@ -13,7 +13,7 @@ import * as vt from '../ventas/api';
 import { FINAL } from '../ventas/doc/Cliente';
 import * as api from './api';
 import { Cabeza, type Cab } from './Cabeza';
-import { Catalogo } from './Catalogo';
+import { Catalogo, GRILLA } from './Catalogo';
 import { Cifras, fmt } from './Cifras';
 import { Cobro } from './Cobro';
 import { ModalLinea } from './ModalLinea';
@@ -142,7 +142,7 @@ export default function PaginaPos({ sinSesion }: { sinSesion?: { id: number; nom
           ? <span className={cn(ESTADO, CERRADA, 'ml-auto')} role="status"><Icono n="wifi" /> Volvió la conexión{off.pendientes ? ` · ${off.pendientes} por subir` : ''}. <Link to="/login" state={{ desde: '/pos' }}>Entrar para subir</Link></span>
           : <span className={cn(ESTADO, CERRADA, 'ml-auto')}><Icono n="cloud-off" /> Sin conexión{off.pendientes ? ` · ${off.pendientes} por subir` : ''}</span>) : <>
           <span className={cn(ESTADO, sinCaja ? CERRADA : ABIERTA, 'ml-auto')}>
-            <Icono n={sinCaja ? 'lock' : 'lock-open'} /> {!caja.datos ? 'Caja…' : sinCaja ? 'Caja cerrada' : `Caja ${caja.datos.mia!.numero}`}
+            <Icono n={sinCaja ? 'lock' : 'lock-open'} /> {!caja.datos ? 'Caja…' : sinCaja ? 'Caja cerrada' : <>Caja <span className="xxs:hidden">{caja.datos.mia!.numero}</span></>}
             {sinCaja && <button type="button" className="cursor-pointer border-0 bg-transparent p-0 font-bold text-inherit underline underline-offset-2" onClick={menu.abrirCaja}>Abrir</button>}
           </span>
           {off.pendientes > 0 && <span className={cn(ESTADO, CERRADA)}><Icono n="cloud-off" /> {off.pendientes} por subir</span>}</>}
@@ -151,7 +151,8 @@ export default function PaginaPos({ sinSesion }: { sinSesion?: { id: number; nom
       </header>
       <main className="grid min-h-0 flex-1 gap-4 p-4 max-md:pb-24 md:grid-cols-pos-cuerpo lg:gap-6 lg:p-6">
         {!catDatos ? <div className={cn('grid content-start gap-4', recibo && 'max-md:hidden')} aria-busy="true" aria-label="Cargando el catálogo">
-          <i className="h-12 animate-pulse rounded-lg bg-muted" /><i className="h-60 animate-pulse rounded-2xl bg-muted" /></div>
+          <i className="h-12 animate-pulse rounded-lg bg-muted" /><i className="h-12 w-64 max-w-full animate-pulse rounded-full bg-muted" />
+          <span className={GRILLA}>{[0, 1, 2, 3, 4, 5].map((k) => <i key={k} className="aspect-4/5 animate-pulse xxs:aspect-square rounded-2xl bg-muted" />)}</span></div>
           : <Catalogo oculto={recibo} items={catDatos.items} categorias={catDatos.categorias} enRecibo={v.enRecibo} onAgregar={(it) => !hecha && v.agregar(it)}
             onMantener={(it) => !hecha && setEdita({ item: it, k: v.lineas.find((l) => l.item.id === it.id)?.k })} />}
         <Recibo ver={recibo} lineas={v.lineas} totales={v.totales} totalDe={v.totalDe} pie={pie}

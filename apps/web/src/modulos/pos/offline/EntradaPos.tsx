@@ -1,7 +1,6 @@
 import { useEffect, useState } from 'react';
 import { Link, Navigate } from 'react-router-dom';
-import { Boton, Icono, Tarjeta } from '@/kit';
-import { Input } from '@/components/ui/input';
+import { Boton, Campo, Icono, Tarjeta } from '@/kit';
 import { useAuth } from '@/auth/AuthContext';
 import { refrescoFalloPorRed } from '@/lib/api';
 import { telonAbrir } from '@/lib/telon';
@@ -31,7 +30,7 @@ function PinPos({ lista, onEntrar }: { lista: CajeroLocal[]; onEntrar: (c: { id:
         <div className={PASOS} role="radiogroup" aria-label="Cajero">
           {lista.map((c) => <Paso key={c.id} role="radio" aria-checked={sel === c.id} on={sel === c.id} onClick={() => { setSel(c.id); setMsg(''); }}>{c.nombre}</Paso>)}
         </div>
-        <Input className="pos-pin min-h-14 text-center text-2xl" type="password" inputMode="numeric" autoComplete="off" maxLength={8} autoFocus placeholder="PIN" aria-label="PIN"
+        <Campo etiqueta="Tu PIN" claseEntrada="pos-pin min-h-14 text-center text-2xl" type="password" inputMode="numeric" autoComplete="off" maxLength={8} autoFocus
           value={pin} onChange={(e) => { setPin(e.target.value.replace(/\D/g, '')); setMsg(''); }} />
         {msg && <p className={AVISO} role="alert">{msg}</p>}
         <Boton variante="primary" icono="log-in" ocupado={oc} disabled={!sel || pin.length < 4 || oc} onClick={() => void entrar()}>Entrar</Boton>

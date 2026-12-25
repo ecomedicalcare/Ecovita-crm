@@ -1,6 +1,5 @@
 import { useEffect, useState } from 'react';
 import { Apilado, Boton, Campo, Icono, Modal, confirmar, toast } from '@/kit';
-import { Input } from '@/components/ui/input';
 import { PARES } from '../../ventas/clases';
 import { AVISO, QUITAR } from '../piezas';
 import { useAuth } from '@/auth/AuthContext';
@@ -61,8 +60,9 @@ export function ModalOffline({ equipo, onCambio, onSubir, onCerrar }: { equipo: 
           {usuario && <section className="grid gap-2 rounded-lg border border-dashed border-border p-4" aria-label="PIN para entrar sin conexión">
             <b className="flex items-center gap-2"><Icono n="key-round" /> {est?.conPin ? 'Cambiar mi PIN' : 'Crear mi PIN'} para entrar sin internet</b>
             <div className="grid gap-2 sm:grid-cols-2">
-              <Input type="password" inputMode="numeric" autoComplete="new-password" maxLength={8} placeholder="PIN (4 a 8 números)" aria-label="PIN" value={pin} onChange={(e) => setPin(e.target.value.replace(/\D/g, ''))} />
-              <Input type="password" inputMode="numeric" autoComplete="new-password" maxLength={8} placeholder="Repítelo" aria-label="Repetir PIN" value={pin2} onChange={(e) => setPin2(e.target.value.replace(/\D/g, ''))} />
+              <Campo etiqueta="PIN nuevo" ayuda="De 4 a 8 números." type="password" inputMode="numeric" autoComplete="new-password" maxLength={8} value={pin} onChange={(e) => setPin(e.target.value.replace(/\D/g, ''))} />
+              <Campo etiqueta="Repite el PIN" type="password" inputMode="numeric" autoComplete="new-password" maxLength={8} value={pin2}
+                error={pin2.length >= pin.length && pin2 && pin !== pin2 ? 'Los dos PIN no coinciden.' : null} onChange={(e) => setPin2(e.target.value.replace(/\D/g, ''))} />
             </div>
             <Boton variante="primary" icono="check" ocupado={oc === 'pin'} disabled={!!oc || !pinValido(pin) || pin !== pin2}
               onClick={() => void hacer('pin', async () => { await ponerPin(usuario.id, usuario.nombreCompleto, pin); setPin(''); setPin2(''); return 'PIN guardado en este equipo.'; })}>Guardar PIN</Boton>

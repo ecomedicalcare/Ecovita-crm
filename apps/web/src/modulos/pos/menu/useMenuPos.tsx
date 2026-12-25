@@ -1,14 +1,12 @@
-import { useEffect, useRef, useState } from 'react';
+import { Suspense, lazy, useEffect, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import type { EstadoCaja } from '@ecovita/shared';
 import { abrirMenu, confirmar, toast } from '@/kit';
 import { useAuth } from '@/auth/AuthContext';
 import * as vt from '../../ventas/api';
-import { ModalCierre } from '../../ventas/caja/ModalCierre';
 import type { Cab } from '../Cabeza';
 import type { useVenta } from '../useVenta';
 import { ModalAbrirCaja, ModalApartadas, ModalAtajos, ModalDescuento, type Apartada } from './Modales';
-import { ModalOffline } from '../offline/ModalOffline';
 import type { useOffline } from '../offline/useOffline';
 
 /**
@@ -16,6 +14,8 @@ import type { useOffline } from '../offline/useOffline';
  * limpiar, abrir o cerrar la caja del turno, cambiar de cajero y los atajos del teclado (F2 buscar, F4 cobrar, F6
  * descuento, F7 apartar, F8 nueva venta). Las ventas apartadas viven solo en memoria: no quedan datos del cliente en el equipo.
  */
+const ModalCierre = lazy(() => import('../../ventas/caja/ModalCierre').then((x) => ({ default: x.ModalCierre })));
+const ModalOffline = lazy(() => import('../offline/ModalOffline').then((x) => ({ default: x.ModalOffline })));
 type Venta = ReturnType<typeof useVenta>;
 type Modal = '' | 'descuento' | 'abrir' | 'cerrar' | 'apartadas' | 'atajos' | 'offline';
 interface Ctx { v: Venta; cab: Cab; setCab: (c: Cab) => void; cab0: Cab; caja: { datos?: EstadoCaja; recargar: () => void }; hecha: boolean; nueva: () => void; cobrar: () => void;
@@ -79,13 +79,13 @@ export function useMenuPos({ v, cab, setCab, cab0, caja, hecha, nueva, cobrar, o
   useEffect(() => { const h = (e: KeyboardEvent) => atajo.current(e); window.addEventListener('keydown', h); return () => window.removeEventListener('keydown', h); }, []);
 
   const cerrarCaja = (ok: boolean) => { setModal(''); if (ok) caja.recargar(); };
-  const modales = <>
+  const modales = <Suspense fallback={null}>
     {modal === 'descuento' && <ModalDescuento actual={pct} onCerrar={() => setModal('')} onAplicar={(p) => { v.descuento(p); setModal(''); }} />}
     {modal === 'abrir' && <ModalAbrirCaja sugerido={caja.datos?.ajustes.fondo_sugerido ?? 0} onCerrar={cerrarCaja} />}
     {modal === 'cerrar' && mia && caja.datos && <ModalCierre c={mia} ajustes={caja.datos.ajustes} onCerrar={cerrarCaja} />}
     {modal === 'apartadas' && <ModalApartadas lista={apartadas} onCerrar={() => setModal('')} onRetomar={(a) => void retomar(a)} onBorrar={(id) => setApartadas((l) => l.filter((x) => x.id !== id))} />}
     {modal === 'atajos' && <ModalAtajos onCerrar={() => setModal('')} />}
     {modal === 'offline' && <ModalOffline equipo={off.equipo} onCambio={off.recargar} onSubir={off.subir} onCerrar={() => setModal('')} />}
-  </>;
+  </Suspense>;
   return { abrir, modales, apartadas: apartadas.length, abrirCaja: () => setModal('abrir') };
 }

@@ -13,6 +13,8 @@ import type { ItemPos } from './api';
  */
 const sinTildes = (t: string) => t.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
 const MANTENER_MS = 480;
+/** Rejilla de tarjetas (también la del esqueleto mientras carga, para que nada salte). */
+export const GRILLA = 'm-0 grid list-none grid-cols-pos-catalogo gap-4 p-0 max-md:grid-cols-pos-catalogo-movil max-md:gap-2 max-xs:grid-cols-2 xxs:grid-cols-1';
 /** Tarjeta para el dedo: se hunde al tocarla y, con mouse, sube un poco al pasar (sin hover en táctil). */
 const TARJETA = cn('pos-tactil relative flex size-full cursor-pointer flex-col gap-1.5 rounded-2xl border bg-card p-2 pb-3 text-left text-foreground shadow-elev-1 transition duration-200 ease-suave active:scale-97 motion-reduce:transition-none',
   'pointer-fine:hover:shadow-elev-2 pointer-fine:hover:border-primary/40 animable:pointer-fine:hover:-translate-y-1', FOCO);
@@ -40,7 +42,7 @@ export function Catalogo({ items, categorias, enRecibo, oculto, onAgregar, onMan
       </CajaBusqueda>
       {categorias.length > 0 && <PestanasGoo pestanas={pestanas} activa={fam} onCambiar={setFam} etiqueta="Familias del catálogo" />}
       {!vistos.length ? <Vacio icono="search-x" titulo="Nada coincide" detalle={q ? `No hay servicios con «${q}» en esta familia.` : 'Esta familia no tiene servicios activos.'} /> : (
-        <ul className="m-0 grid list-none grid-cols-pos-catalogo gap-4 p-0 max-md:grid-cols-pos-catalogo-movil max-md:gap-2 max-xs:grid-cols-2 xxs:grid-cols-1">
+        <ul className={GRILLA}>
           {vistos.map((it) => {
             const img = urlArchivo(it.imagen), n = enRecibo.get(it.id) ?? 0;
             return (

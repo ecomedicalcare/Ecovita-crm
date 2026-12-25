@@ -1,4 +1,4 @@
-import { useState, type ReactNode } from 'react';
+import { Suspense, lazy, useState, type ReactNode } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { estadoVenta, METODOS_COBRO, type DocVenta } from '@ecovita/shared';
 import { Boton, BotonEnlace, BotonIcono, Codigo, Icono, Tarjeta, confirmar, toast } from '@/kit';
@@ -7,10 +7,6 @@ import { CajaIcono, Insignia } from '@/components/ecognia/Insignias';
 import { cn } from '@/lib/utils';
 import { useAuth } from '@/auth/AuthContext';
 import * as api from '../api';
-import { ModalAnular } from './ModalAnular';
-import { ModalCobro } from './ModalCobro';
-import { ModalEnviar } from './ModalEnviar';
-import { ModalNotaCredito } from './ModalNotaCredito';
 import { Resumen } from './Resumen';
 import { VistaVivo } from './VistaVivo';
 import { EcfEstado } from './EcfEstado';
@@ -22,6 +18,12 @@ import { ENLACE, RENGLON, RENGLON_ENLACE, SUB, TITULO, tono } from '../clases';
  * anular un cobro, anular, convertir una cotización, editarla), el PDF y el envío por correo o WhatsApp (fin-4b); con e-CF, su estado en la DGII (fin-5c1).
  */
 const fd = (f: string) => new Date(f.length > 10 ? f : `${f}T12:00`).toLocaleDateString('es-DO', { day: '2-digit', month: 'short', year: 'numeric' });
+
+// Parte B · M4: los modales se cargan al abrirlos
+const ModalAnular = lazy(() => import('./ModalAnular').then((x) => ({ default: x.ModalAnular })));
+const ModalCobro = lazy(() => import('./ModalCobro').then((x) => ({ default: x.ModalCobro })));
+const ModalEnviar = lazy(() => import('./ModalEnviar').then((x) => ({ default: x.ModalEnviar })));
+const ModalNotaCredito = lazy(() => import('./ModalNotaCredito').then((x) => ({ default: x.ModalNotaCredito })));
 
 export function Vista({ d, recargar }: { d: DocVenta; recargar: () => void }) {
   const { puede } = useAuth(), ir = useNavigate(), [modal, setModal] = useState<'' | 'cobro' | 'anular' | 'enviar' | 'nota'>(''), [oc, setOc] = useState(false);
@@ -111,10 +113,12 @@ export function Vista({ d, recargar }: { d: DocVenta; recargar: () => void }) {
         </Tarjeta>}
         {d.ecf && <EcfEstado docId={d.publicId ?? d.id} e={d.ecf} recargar={recargar} cliente={{ rnc: d.cliente_rnc, nombre: d.cliente_nombre }} />}
     </Rejilla>
+      <Suspense fallback={null}>
       {modal === 'cobro' && <ModalCobro id={d.id} saldo={d.saldo} moneda={d.moneda} onCerrar={cerrar} />}
       {modal === 'enviar' && <ModalEnviar d={d} onCerrar={cerrar} />}
       {modal === 'nota' && <ModalNotaCredito d={d} onCerrar={cerrar} />}
       {modal === 'anular' && <ModalAnular id={d.id} numero={d.numero} ncf={d.ncf} moneda={d.moneda} cobros={d.cobros.filter((c) => !c.anulado)} onCerrar={cerrar} />}
+      </Suspense>
     </>
   );
 }
@@ -130,11 +134,11 @@ function Detalle({ d }: { d: DocVenta }) {
   return (
     <table className="w-full border-collapse text-sm">
       <thead><tr className="border-b border-border">
-        <th scope="col" className={cn(CAB, 'text-left')}>Descripción</th><th scope="col" className={cn(CAB, 'pl-2 text-right')}>Cant.</th>
+        <th scope="col" className={cn(CAB, 'text-left')}>Descripción</th><th scope="col" className={cn(CAB, 'pl-2 text-right max-xs:hidden')}>Cant.</th>
         <th scope="col" className={cn(CAB, 'pl-2 text-right max-sm:hidden')}>Precio</th><th scope="col" className={cn(CAB, 'pl-2 text-right')}>Total</th></tr></thead>
       <tbody>{d.lineas.map((l, i) => <tr key={i} className="border-b border-border align-top">
-        <td className="py-2">{l.descripcion}<small className={`${SUB} block`}>{[l.descuento_pct ? `Descuento ${l.descuento_pct}%` : '', l.impuesto_tasa ? `ITBIS ${l.impuesto_tasa}%` : 'Exento'].filter(Boolean).join(' · ')}</small></td>
-        <td className="py-2 pl-2 text-right tabular-nums">{l.cantidad}</td><td className="py-2 pl-2 text-right tabular-nums max-sm:hidden">{api.dinero(l.precio, d.moneda)}</td>
+        <td className="py-2 wrap-anywhere">{l.descripcion}<small className={`${SUB} block`}><span className="xs:hidden">Cantidad {l.cantidad} · </span>{[l.descuento_pct ? `Descuento ${l.descuento_pct}%` : '', l.impuesto_tasa ? `ITBIS ${l.impuesto_tasa}%` : 'Exento'].filter(Boolean).join(' · ')}</small></td>
+        <td className="py-2 pl-2 text-right tabular-nums max-xs:hidden">{l.cantidad}</td><td className="py-2 pl-2 text-right tabular-nums max-sm:hidden">{api.dinero(l.precio, d.moneda)}</td>
         <td className="py-2 pl-2 text-right tabular-nums">{api.dinero(l.total, d.moneda)}</td></tr>)}</tbody>
     </table>
   );

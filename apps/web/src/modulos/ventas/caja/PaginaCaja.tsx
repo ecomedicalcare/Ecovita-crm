@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { Suspense, lazy, useState } from 'react';
 import { AccionesCabecera, BarraHerramientas, Boton, BotonEnlace, BotonIcono, CabeceraPagina, Campo, CampoNumero, Cargando, Celda, CeldaAcciones, CeldaTitulo, confirmar, Fila, Icono, Lista, Pagina, Seleccion, Tabla, Tarjeta, toast } from '@/kit';
 import { Insignia } from '@/components/ecognia/Insignias';
 import { Vacio } from '@/components/ecognia/Vacio';
@@ -6,7 +6,6 @@ import { imprimirCierreCaja } from './ticketCierre';
 import { useAuth } from '@/auth/AuthContext';
 import { useConsulta } from '@/lib/consulta';
 import * as api from '../api';
-import { ModalCierre } from './ModalCierre';
 import { Pendientes } from './Pendientes';
 import { PorFacturar } from './PorFacturar';
 import { TurnoVivo } from './TurnoVivo';
@@ -19,6 +18,9 @@ import '@/estilos/modulos-propios.css';
  * cerrar con el arqueo (billetes y monedas) y el historial de turnos cerrados; quien puede anular facturas los reabre.
  */
 const fh = (f: string) => new Date(f).toLocaleString('es-DO', { dateStyle: 'medium', timeStyle: 'short' });
+
+// Parte B · M4: el cierre (con su conteo de billetes) se carga al abrirlo
+const ModalCierre = lazy(() => import('./ModalCierre').then((x) => ({ default: x.ModalCierre })));
 
 export default function PaginaCaja() {
   const { puede } = useAuth(), { datos: d, recargar } = useConsulta(api.claveCaja, api.caja, { mantener: true, cadaMs: 30_000 });
@@ -63,8 +65,10 @@ export default function PaginaCaja() {
             </Tabla>}
         </Lista>
       </>}
+      <Suspense fallback={null}>
       {cerrar && c && d && <ModalCierre c={c} ajustes={d.ajustes} onCerrar={(ok) => { setCerrar(false); if (ok) recargar(); }} />}
       {contar && d && <ModalCierre c={contar} ajeno ajustes={d.ajustes} onCerrar={(ok) => { setContar(null); if (ok) recargar(); }} />}
+      </Suspense>
     </Pagina>
   );
 }
