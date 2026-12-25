@@ -6,7 +6,7 @@ const ALTO = 'h-auto min-h-10 whitespace-normal py-2 pointer-coarse:min-h-12';
 /** Un módulo de cerca: la frase, lo que hay detrás de la cifra y a dónde ir. */
 export function Detalle({ t, onAccion, onTocar, onVolver }: { t: TarjetaEco; onAccion: (a: AccionEco) => void; onTocar: (x: TemaEco) => void; onVolver: () => void }) {
   return (
-    <section aria-label={t.titulo} className="mx-auto flex min-h-0 w-full max-w-xl flex-col gap-6 overflow-y-auto scroll-oculto max-xs:flex-none max-xs:overflow-visible apaisado:flex-none apaisado:overflow-visible py-2">
+    <section aria-label={t.titulo} className="mx-auto flex min-h-0 w-full max-w-xl flex-col gap-6 overflow-y-auto scroll-oculto max-xs:flex-none max-xs:overflow-visible apaisado:flex-none apaisado:overflow-visible pt-2 pb-6">
       <h3 tabIndex={-1} data-eco-foco className="m-0 text-center text-2xl font-semibold text-balance text-foreground outline-none max-md:text-xl">{t.frase}</h3>
       {t.filas.length > 0 && (
         <dl className="m-0 flex flex-col divide-y divide-border border-y border-border">
