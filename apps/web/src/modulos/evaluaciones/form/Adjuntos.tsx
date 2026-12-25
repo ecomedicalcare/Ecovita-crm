@@ -21,6 +21,8 @@ export function Adjuntos({ d, categoria, ro, aplicar }: { d: FormEval; categoria
   const [ver, setVer] = useState<ArchivoEval | null>(null), [res, setRes] = useState<Extraido | null>(null);
   const lista = (datos ?? []).filter((a) => a.categoria === categoria || (categoria === 'laboratorio' && a.categoria === 'analitica') || (categoria === 'otro' && a.categoria === 'diagnostico'));
 
+  // También en modo ver, con permiso (ficha, evaluacion-3): un resultado que llega después de firmar se adjunta sin reabrir
+  const puedeSubir = !ro || (d.perm.crear && d.estado !== 'anulado');
   if (!d.id) return <p className="ev-adj__nota"><Icono n="paperclip" /> Guarda el borrador para adjuntar el reporte.</p>;
   const subir = async (fl: FileList | null) => {
     const a = fl?.[0]; if (!a) return;
@@ -50,7 +52,7 @@ export function Adjuntos({ d, categoria, ro, aplicar }: { d: FormEval; categoria
     <div className="ev-adj">
       <div className="ev-adj__h"><span><Icono n="paperclip" /> {categoria === 'otro' ? 'Otros estudios (ECG, ecografía…)' : 'Reporte del estudio'}</span>
         {ia?.puedeConfigurar && <BotonIcono icono="settings-2" etiqueta={ia.permitida ? 'Apagar la lectura con IA externa' : 'Permitir la lectura con IA externa'} onClick={() => void iaConfig()} />}
-        {!ro && <><input ref={inp} type="file" hidden accept="application/pdf,image/png,image/jpeg,image/webp" onChange={(e) => void subir(e.target.files)} />
+        {puedeSubir && <><input ref={inp} type="file" hidden accept="application/pdf,image/png,image/jpeg,image/webp" onChange={(e) => void subir(e.target.files)} />
           <Boton variante="soft" tamano="sm" icono="upload" ocupado={ocupado === 'subir'} onClick={() => inp.current?.click()}>Adjuntar PDF o foto</Boton></>}</div>
       {lista.length > 0 && <ul className="ev-adj__l">{lista.map((a) => (
         <li key={a.id} className="ev-adj__i">
