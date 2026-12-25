@@ -71,7 +71,7 @@ export function Pulso({ s, irChip }: Props) {
         </div>
         <Curva v={s.serie.acumulado} />
         <span className="flex min-h-4 flex-wrap items-center gap-1 text-xs text-muted-foreground">
-          {s.ultimo ? <><Icono n="user-round-plus" /> Último ingreso: <Link to={`/pacientes/${s.ultimo.id}`} className={cn('font-bold text-primary no-underline hover:underline', FOCO)}>{s.ultimo.nombre}</Link> · {hace(s.ultimo.alta)}</> : 'Aún no hay pacientes'}
+          {s.ultimo ? <><Icono n="user-round-plus" /> Último ingreso: <Link to={`/pacientes/${s.ultimo.id}`} className={cn('font-bold text-primary dark:text-primary-claro no-underline hover:underline', FOCO)}>{s.ultimo.nombre}</Link> · {hace(s.ultimo.alta)}</> : 'Aún no hay pacientes'}
         </span>
       </article>
 

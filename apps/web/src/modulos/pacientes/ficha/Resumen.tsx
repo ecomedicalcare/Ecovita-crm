@@ -1,11 +1,9 @@
-import { memo, useCallback } from 'react';
+import { Suspense, lazy } from 'react';
 import { pdfHc } from './abrir';
-import type { Chart, ChartConfiguration } from 'chart.js';
 import type { DatosFicha } from '@ecovita/shared';
-import { BotonEnlace, Icono, usePaleta } from '@/kit';
+import { BotonEnlace, Icono } from '@/kit';
 import { cn } from '@/lib/utils';
 import { Insignia } from '@/components/ecognia/Insignias';
-import { Lienzo } from '@/kit/graficas/Lienzo';
 import { enCrm, rutaHistoria } from '../api';
 import { Btn, GRANDE, TARJETA, TEXTO, Titulo, cuando, diasA, fechaPv } from './piezas';
 
@@ -14,35 +12,10 @@ import { Btn, GRANDE, TARJETA, TEXTO, Titulo, cuando, diasA, fechaPv } from './p
  * última evaluación con signos vitales, tendencia de signos vitales (Chart.js), último certificado, empresa,
  * tratamientos activos y acciones rápidas.
  */
+// M4: la tendencia (Chart.js) baja aparte, solo si hay al menos dos evaluaciones
+const Vitales = lazy(() => import('./Vitales').then((m) => ({ default: m.Vitales })));
 const TIPOS: Record<string, string> = { escolar: 'Escolar', laboral: 'Laboral', viaje: 'Viaje', aptitud_fisica: 'Aptitud física', buena_salud: 'Buena salud', reposo: 'Reposo' };
 
-/** Relleno de la sistólica: rojo suave que se desvanece hacia abajo (el crmGradient del CRM). */
-const degradado = (c: { chart: Chart }) => {
-  const a = c.chart.chartArea;
-  if (!a) return 'rgba(220,38,38,.12)';
-  const g = c.chart.ctx.createLinearGradient(0, a.top, 0, a.bottom);
-  g.addColorStop(0, 'rgba(220,38,38,.28)');
-  g.addColorStop(1, 'rgba(220,38,38,0)');
-  return g;
-};
-
-const Vitales = memo(function Vitales({ v }: { v: DatosFicha['vitales'] }) {
-  const P = usePaleta();
-  // arq-1: el Lienzo del kit la crea una vez y la actualiza en su lugar
-  const cfg = useCallback((): ChartConfiguration => ({
-      type: 'line',
-      data: { labels: v.map((x) => x.f), datasets: [
-        { label: 'Sistólica (mmHg)', data: v.map((x) => x.sis), borderColor: '#dc2626', backgroundColor: degradado, pointBackgroundColor: '#dc2626', fill: 'start', tension: 0.4, pointRadius: 4, pointHoverRadius: 6, borderWidth: 2.5 } as never,
-        { label: 'Diastólica (mmHg)', data: v.map((x) => x.dia), borderColor: '#2563eb', backgroundColor: '#2563eb', tension: 0.4, pointRadius: 3, pointHoverRadius: 5, borderWidth: 2.5, fill: false },
-        { label: 'Peso (kg)', data: v.map((x) => x.peso), yAxisID: 'y1', borderColor: P.acc, backgroundColor: P.acc, borderDash: [6, 4], tension: 0.4, pointRadius: 3, borderWidth: 2, fill: false, spanGaps: true },
-        { label: 'FC (lpm)', data: v.map((x) => x.fc), borderColor: '#d97706', backgroundColor: '#d97706', tension: 0.4, pointRadius: 3, borderWidth: 2, fill: false, hidden: true, spanGaps: true },
-      ] },
-      options: { responsive: true, maintainAspectRatio: false, interaction: { mode: 'index', intersect: false },
-        scales: { y: { grid: { drawOnChartArea: true } }, y1: { position: 'right', grid: { display: false } }, x: { grid: { display: false } } },
-        plugins: { legend: { position: 'bottom', labels: { usePointStyle: true, boxWidth: 8 } } } },
-    }), [v, P]);
-  return <div className="relative h-70"><Lienzo cfg={cfg} etiqueta="Presión arterial y peso por evaluación" /></div>;
-});
 
 /** Tarjeta del resumen: fondo gris, forma orgánica y su título pequeño con el ícono del tono (data-tono). */
 const ANCHA = 'col-span-full';
@@ -65,7 +38,7 @@ export function Resumen({ d, puede }: { d: DatosFicha; puede: { editar: boolean;
             {!p.faltan.length ? <><strong className="text-sm text-foreground">Expediente completo</strong><span>Todos los datos de identificación, contacto e historia clínica están registrados.</span></> : (
               <>
                 <strong className="text-sm text-foreground">Faltan {p.faltan.length} dato{p.faltan.length === 1 ? '' : 's'}</strong>
-                <ul className="m-0 flex list-none flex-col gap-1 p-0">{p.faltan.map((f) => <li key={f.k} className="flex items-center gap-1.5 text-xs"><Icono n="circle-dot" className="text-aviso" /> {f.txt} <em className="ml-auto font-extrabold text-primary not-italic">+{f.peso}%</em></li>)}</ul>
+                <ul className="m-0 flex list-none flex-col gap-1 p-0">{p.faltan.map((f) => <li key={f.k} className="flex items-center gap-1.5 text-xs"><Icono n="circle-dot" className="text-aviso" /> {f.txt} <em className="ml-auto font-extrabold text-primary not-italic dark:text-primary-claro">+{f.peso}%</em></li>)}</ul>
                 {puede.editar && <Btn to={`/pacientes/${p.id}/editar`} ico="arrow-right" txt="Completar datos" />}
               </>
             )}
@@ -104,7 +77,7 @@ export function Resumen({ d, puede }: { d: DatosFicha; puede: { editar: boolean;
 
       <article className={cn(TARJETA, ANCHA)} data-tono="acc">
         <Titulo ico="activity" nota="últimas evaluaciones">Tendencia de signos vitales</Titulo>
-        {d.vitales.length >= 2 ? <Vitales v={d.vitales} />
+        {d.vitales.length >= 2 ? <Suspense fallback={<div className="h-70" />}><Vitales v={d.vitales} /></Suspense>
           : <div className={cn(TEXTO, 'flex items-center justify-center gap-2 px-2 py-6 text-center')}><Icono n="activity" /> Hacen falta al menos dos evaluaciones con signos vitales para dibujar la tendencia.</div>}
       </article>
 

@@ -92,7 +92,7 @@ export function Carnet({ f, codigo, foto, pct, texto, hecho, pasos, extra }: Pro
       <nav aria-label="Pasos del formulario" className="grid gap-1 rounded-2xl border border-border bg-card p-2 shadow-card max-lg:hidden">
         {pasos.map(([id, t, n]) => (
           <a key={id} href={`#pf-${id}`} aria-current={activo === id ? 'step' : undefined} onClick={(ev) => { ev.preventDefault(); ir(id); }}
-            className={cn('flex min-h-11 items-center gap-2.5 rounded-xl px-2.5 py-2 text-sm font-bold text-muted-foreground no-underline transition-all hover:bg-muted hover:text-foreground', FOCO, activo === id && 'bg-primary/8 text-primary')}>
+            className={cn('flex min-h-11 items-center gap-2.5 rounded-xl px-2.5 py-2 text-sm font-bold text-muted-foreground no-underline transition-all hover:bg-muted hover:text-foreground', FOCO, activo === id && 'bg-primary/8 text-primary dark:text-primary-claro')}>
             <span className={cn('grid size-6.5 place-items-center rounded-lg border text-xs font-extrabold transition-all', hecho[id] ? 'border-transparent bg-ok text-white' : 'border-border bg-muted', id === 'menor' && !hecho[id] && 'text-aviso-texto')}>
               {typeof n === 'number' ? n : <Icono n={n} />}
             </span> {t}

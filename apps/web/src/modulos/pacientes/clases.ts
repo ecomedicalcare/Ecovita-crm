@@ -16,4 +16,4 @@ export const APAGADO = 'text-xs text-muted-foreground italic';
 export const FOCO = 'focus-visible:rounded-md focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring';
 
 /** Botón de texto con el acento (Quitar selección, Agendar ahora…). */
-export const ENLACE = `inline-flex cursor-pointer items-center gap-1.5 border-0 bg-transparent p-1 text-xs leading-none font-bold text-primary hover:underline ${FOCO}`;
+export const ENLACE = `inline-flex cursor-pointer items-center gap-1.5 border-0 bg-transparent p-1 text-xs leading-none font-bold text-primary dark:text-primary-claro hover:underline ${FOCO}`;

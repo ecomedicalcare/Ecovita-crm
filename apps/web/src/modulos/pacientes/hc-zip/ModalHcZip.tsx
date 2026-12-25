@@ -78,7 +78,7 @@ export function ModalHcZip({ pedido, onCerrar }: { pedido: PedidoHcMasivo | null
             {e.paso === 'armando' && e.a.actual && <p className="m-0 text-sm text-muted-foreground wrap-anywhere">{e.a.actual}</p>}
             {e.paso === 'listo' && (
               <ul className="m-0 mt-1 grid list-none gap-2 p-0 text-sm *:flex *:items-center *:gap-2">
-                <li><Icono n="file-check-2" className="text-primary" /> {e.ok} historia{e.ok === 1 ? '' : 's'} clínica{e.ok === 1 ? '' : 's'} en PDF</li>
+                <li><Icono n="file-check-2" className="text-primary dark:text-primary-claro" /> {e.ok} historia{e.ok === 1 ? '' : 's'} clínica{e.ok === 1 ? '' : 's'} en PDF</li>
                 {e.sinHc > 0 && <li><Icono n="clipboard-x" className="text-aviso-texto" /> {e.sinHc} sin historia clínica (anotados en el manifiesto)</li>}
                 {e.errores.length > 0 && <li><Icono n="triangle-alert" className="text-destructive-texto" /> {e.errores.length} con error (ver _errores.txt)</li>}
               </ul>

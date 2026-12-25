@@ -40,7 +40,7 @@ export function PasosIdentidad({ f, poner, hecho, aviso, onLeer }: PropsPasos) {
               opciones={[['F', 'venus', 'Femenino'], ['M', 'mars', 'Masculino'], ['Otro', 'user-round', 'Otro']]} />
           </div>
           <Campo id="f_fn" label="Fecha de nacimiento" tipo="date" valor={f.fechaNacimiento} poner={(v) => poner('fechaNacimiento', v)} maxFecha={hoy()}
-            extra={e ? <output aria-live="polite" className={cn('font-bold', e.y < 18 ? 'text-aviso-texto' : 'text-primary')}>{e.txt}</output> : undefined} />
+            extra={e ? <output aria-live="polite" className={cn('font-bold', e.y < 18 ? 'text-aviso-texto' : 'text-primary dark:text-primary-claro')}>{e.txt}</output> : undefined} />
           <Campo id="f_nac" label="Nacionalidad" valor={f.nacionalidad} poner={(v) => poner('nacionalidad', v)} max={60} lista="pfNacList" />
           <datalist id="pfNacList">{NACIONALIDADES.map((n) => <option key={n} value={n} />)}</datalist>
         </div>
@@ -59,7 +59,7 @@ export function PasosIdentidad({ f, poner, hecho, aviso, onLeer }: PropsPasos) {
         )}
         {f.docTipo === 'pasaporte' && <div className="max-w-sm"><Campo id="f_pas" label="Número de pasaporte" valor={f.pasaporte} poner={(v) => poner('pasaporte', v)} max={20} mono /></div>}
         {f.docTipo === 'ninguno' && (
-          <div className="flex items-center gap-2 rounded-2xl border border-border bg-muted px-3.5 py-2.5 text-sm"><Icono n="info" className="text-primary" /><span>El paciente queda registrado <b>sin documento</b>. Lo puedes agregar después desde «Editar».</span></div>
+          <div className="flex items-center gap-2 rounded-2xl border border-border bg-muted px-3.5 py-2.5 text-sm"><Icono n="info" className="text-primary dark:text-primary-claro" /><span>El paciente queda registrado <b>sin documento</b>. Lo puedes agregar después desde «Editar».</span></div>
         )}
         {aviso}
       </Paso>

@@ -1,18 +1,21 @@
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { Suspense, lazy, useCallback, useEffect, useRef, useState } from 'react';
 import type { FilaPaciente, FiltrosPacientes } from '@ecovita/shared';
 import { useNavigate } from 'react-router-dom';
-import { AccionesCabecera, Boton, BotonEnlace, CabeceraPagina, confirmar, EnVivo, FranjaResumen, hayCapaAbierta, money, nf, Pagina, Seccion, toast } from '@/kit';
+import { AccionesCabecera, Boton, BotonEnlace, CabeceraPagina, Cargando, confirmar, EnVivo, FranjaResumen, hayCapaAbierta, money, nf, Pagina, Seccion, toast, useYaAbierto } from '@/kit';
 import '@/estilos/modulos-propios.css';
 import { useAuth } from '@/auth/AuthContext';
 import { invalidar, useConsulta, useVista } from '@/lib/consulta';
 import * as api from './api';
-import { Analisis, Periodo } from './Analisis';
+import { Periodo } from './Periodo';
 import { Filtros } from './Filtros';
 import { ListaPacientes } from './ListaPacientes';
 import { Pulso } from './Pulso';
 import { VistaRapida } from './VistaRapida';
 import { AccionesRapidas, type Registrado } from './form/AccionesRapidas';
-import { ModalNuevoPaciente } from './form/ModalNuevoPaciente';
+
+// M4: las gráficas (Chart.js) y el alta bajan aparte, solo cuando se abren
+const Analisis = lazy(() => import('./Analisis').then((m) => ({ default: m.Analisis })));
+const ModalNuevoPaciente = lazy(() => import('./form/ModalNuevoPaciente').then((m) => ({ default: m.ModalNuevoPaciente })));
 
 /**
  * Pacientes: cifras con su «Resumen» (pulso y gráficas en el panel lateral), filtros y la lista con sus acciones (vista
@@ -37,6 +40,7 @@ export function PaginaPacientes() {
   const { datos: op } = useConsulta(api.CLAVE_OPCIONES, api.opciones, { frescoMs: 120_000 });
   const [rapida, setRapida] = useState<FilaPaciente | null>(null);
   const [nuevo, setNuevo] = useState(false);
+  const nuevoYa = useYaAbierto(nuevo);
   const [registrado, setRegistrado] = useState<Registrado | null>(null);
   const navegar = useNavigate();
   const ancla = useRef<HTMLElement>(null);
@@ -106,7 +110,7 @@ export function PaginaPacientes() {
       ]}>
         {(cerrar) => <>
           <Pulso s={s} irChip={(c) => { cerrar(); irChip(c); }} />
-          <Analisis s={s} periodo={<Periodo valor={periodo} poner={setPeriodo} />} />
+          <Suspense fallback={<Cargando />}><Analisis s={s} periodo={<Periodo valor={periodo} poner={setPeriodo} />} /></Suspense>
         </>}
       </FranjaResumen>
 
@@ -124,7 +128,7 @@ export function PaginaPacientes() {
       </Seccion>
 
       <VistaRapida p={rapida} onCerrar={() => setRapida(null)} puede={puede} />
-      <ModalNuevoPaciente abierto={nuevo} onCerrar={() => setNuevo(false)} onCreado={(p) => { setNuevo(false); setRegistrado(p); }} />
+      {nuevoYa && <Suspense fallback={null}><ModalNuevoPaciente abierto={nuevo} onCerrar={() => setNuevo(false)} onCreado={(p) => { setNuevo(false); setRegistrado(p); }} /></Suspense>}
       <AccionesRapidas p={registrado} onCerrar={() => setRegistrado(null)} />
     </Pagina>
   );

@@ -57,7 +57,7 @@ export function Hero({ d, puede }: Props) {
           <b className="absolute -right-0.5 bottom-0.5 rounded-full border border-border bg-card px-2 py-0.5 text-2xs font-extrabold text-foreground shadow-md">{p.completitud}%</b>
         </div>
         <div className="min-w-0 flex-auto basis-70">
-          {p.codigo && <div className="inline-block rounded-full bg-marca-suave px-2.5 py-0.5 font-mono text-xs font-extrabold tracking-wide text-primary">{p.codigo}</div>}
+          {p.codigo && <div className="inline-block rounded-full bg-marca-suave px-2.5 py-0.5 font-mono text-xs font-extrabold tracking-wide text-primary dark:text-primary-claro">{p.codigo}</div>}
           <h1 className="mt-1.5 mb-2 text-3xl leading-tight font-extrabold tracking-tight sm:text-4xl">{`${p.nombre} ${p.apellido}`.trim()}</h1>
           <div className="flex flex-wrap gap-1.5">
             {e && <Insignia icono="calendar-days">{e.txt}</Insignia>}

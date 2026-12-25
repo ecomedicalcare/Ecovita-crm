@@ -49,7 +49,7 @@ export const Rotulo = ({ children }: { children: string }) => <span className="t
 
 /** 2 o 3 opciones (sexo, tipo de documento): el Alternar del kit, con su ícono. */
 export function Segmento({ nombre, valor, poner, opciones }: { nombre: string; valor: string; poner: (v: string) => void; opciones: [string, string, string][] }) {
-  return <Alternar etiqueta={nombre} valor={valor} onCambiar={poner} opciones={opciones.map(([v, icono, etiqueta]) => ({ valor: v, icono, etiqueta }))} />;
+  return <Alternar etiqueta={nombre} valor={valor} onCambiar={poner} opciones={opciones.map(([v, icono, etiqueta]) => ({ valor: v, icono, etiqueta }))} className="max-w-full self-start" />;
 }
 
 /** Más de 3 opciones (parentesco, tipo de sangre): chips del kit, uno elegido. */

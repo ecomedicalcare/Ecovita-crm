@@ -1,7 +1,7 @@
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import type { CoincidenciaDup, LecturaDoc, TipoDocLector } from '@ecovita/shared';
-import { Boton, BotonEnlace, CabeceraPagina, Cargando, Codigo, Icono, Pagina, Vacio, confirmar, toast } from '@/kit';
+import { Boton, BotonEnlace, CabeceraPagina, Cargando, Codigo, Icono, Pagina, Vacio, confirmar, toast, useCambios } from '@/kit';
 import { invalidar, useConsulta } from '@/lib/consulta';
 import * as api from '../api';
 import { ModalLector } from '../lector/ModalLector';
@@ -42,6 +42,9 @@ export function PaginaFormPaciente() {
   }, [guardado, listo]);
   const poner = useCallback(<K extends keyof Form>(k: K, v: Form[K]) => setF((a) => ({ ...a, [k]: v })), []);
   const dup = useDuplicados(f, id);
+  // M3: Cancelar y Volver preguntan si hay cambios sin guardar; al guardar, el foco va al primer obligatorio vacío
+  const cambios = useCambios(f, listo, listo);
+  const formRef = useRef<HTMLFormElement>(null);
   const { pct, texto, hecho } = useMemo(() => progreso(f, !!guardado?.foto), [f, guardado?.foto]);
   // Editar vuelve a su ficha (como el CRM); el alta vuelve a la lista
   const volver = id ? `/pacientes/${id}` : '/pacientes';
@@ -55,7 +58,11 @@ export function PaginaFormPaciente() {
     navegar(`/pacientes/${c.id}`);
   };
   const guardar = async () => {
-    if (!f.nombre.trim() || !f.apellido.trim()) return toast('error', 'Nombre y apellido son obligatorios.');
+    if (!f.nombre.trim() || !f.apellido.trim()) {
+      if (formRef.current) formRef.current.dataset.intento = '1';
+      document.getElementById(f.nombre.trim() ? 'f_apellido' : 'f_nombre')?.focus();
+      return toast('error', 'Escribe el nombre y el apellido del paciente.');
+    }
     if (dup.bloquea) return toast('error', 'Ese documento ya lo tiene otro paciente. Usa ese expediente o corrige el documento.');
     if (!id && dup.coincidencias.length) {
       const c = dup.coincidencias[0]!;
@@ -102,19 +109,19 @@ export function PaginaFormPaciente() {
   return (
     <Pagina clase="min-h-0 p-0">
       <div className="contents" onKeyDown={(e) => { if ((e.ctrlKey || e.metaKey) && e.key === 'Enter') (e.preventDefault(), void guardar()); }}>
-        <Link to={volver} className={`inline-flex w-fit items-center gap-1.5 text-sm font-bold text-muted-foreground no-underline hover:text-primary ${FOCO}`}>
+        <Link to={volver} onClick={(e) => { if (cambios.sucio) (e.preventDefault(), void cambios.cerrarCon(() => navegar(volver))); }} className={`inline-flex w-fit items-center gap-1.5 text-sm font-bold text-muted-foreground no-underline hover:text-primary ${FOCO}`}>
           <Icono n="arrow-left" /> {id ? 'Volver al expediente' : 'Volver a Pacientes'}
         </Link>
         <CabeceraPagina icono={id ? 'user-round-pen' : 'user-round-plus'} titulo={id ? 'Editar paciente' : 'Nuevo paciente'}
           sub={id ? <><Codigo>{guardado?.codigo}</Codigo> · {`${guardado?.nombre ?? ''} ${guardado?.apellido ?? ''}`}</>
             : 'Solo el nombre y el apellido son obligatorios. A la derecha ves el carnet del paciente completarse mientras escribes.'} />
-        <form className="grid grid-cols-form-carnet items-start gap-6" onSubmit={(e) => { e.preventDefault(); void guardar(); }} noValidate>
+        <form ref={formRef} className="grid grid-cols-form-carnet items-start gap-6" onSubmit={(e) => { e.preventDefault(); void guardar(); }} noValidate>
           <div className="grid min-w-0 gap-4">
             <PasosIdentidad {...props} />
             <PasosResto {...props} />
             <div className="sticky bottom-2 z-5 flex flex-wrap items-center justify-end gap-2 rounded-2xl border border-border bg-card p-3 shadow-card">
               <span className="mr-auto inline-flex items-center gap-1.5 text-xs text-muted-foreground max-sm:hidden"><Icono n="keyboard" /> <Kbd>Ctrl</Kbd> + <Kbd>Enter</Kbd> para guardar</span>
-              <BotonEnlace variante="ghost" href={volver}>Cancelar</BotonEnlace>
+              <Boton variante="ghost" onClick={() => void cambios.cerrarCon(() => navegar(volver))}>Cancelar</Boton>
               <Boton type="submit" variante="primary" icono={id ? 'save' : 'user-round-plus'} ocupado={ocupado}>{id ? 'Guardar cambios' : 'Registrar paciente'}</Boton>
             </div>
           </div>

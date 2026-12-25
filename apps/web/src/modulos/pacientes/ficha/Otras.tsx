@@ -98,7 +98,7 @@ export function Certificados({ d, id, crear, editar }: P & { crear: boolean; edi
               {c.vence && <Barra pct={pct} />}
               <div className="text-xs leading-normal text-muted-foreground">{fechaPv(c.emision)}{c.medico ? ` · ${c.medico}` : ''}
                 {c.vence && <><br />Vence: {fechaPv(c.vence)}{dias !== null && (dias < 0 ? <> · <strong>vencido</strong></> : ` · ${dias} d`)}</>}</div>
-              {(c.destino || c.apostilla) && <div className={`flex w-fit max-w-full items-center gap-1 truncate text-xs font-bold ${c.apostilla === 'pendiente' ? 'text-muted-foreground' : 'text-primary'}`}
+              {(c.destino || c.apostilla) && <div className={`flex w-fit max-w-full items-center gap-1 truncate text-xs font-bold ${c.apostilla === 'pendiente' ? 'text-muted-foreground' : 'text-primary dark:text-primary-claro'}`}
                 title={c.apostilla === 'listo' ? 'Apostillado por el MIREX' : c.apostilla ? 'Para apostillar: esperando el MIREX' : undefined}>
                 {c.destino ? <><Icono n="plane" /> {c.destino}</> : 'Apostilla'}
                 {c.apostilla && <SelloApostilla estado={c.apostilla} tam={24} animar={false} />}</div>}

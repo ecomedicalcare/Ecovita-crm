@@ -72,7 +72,7 @@ export function LineaVida({ d }: { d: DatosFicha }) {
               className={cn('ficha-punto absolute top-1/2 size-3.5 cursor-pointer rounded-full p-0 transition-transform hover:z-2 animable:hover:scale-150', FOCO, filtro && filtro !== x.k && 'pointer-events-none opacity-10')}
               title={`${x.t} · ${fechaPv(x.f)}`} aria-label={`${x.t} del ${fechaPv(x.f)}`} onClick={() => ir(n)} />
           ))}
-          <span className="ficha-hoy absolute -top-5.5 -translate-x-1/2 text-2xs font-extrabold text-primary" style={{ left: pos(Date.now()) }}>Hoy</span>
+          <span className="ficha-hoy absolute -top-5.5 -translate-x-1/2 text-2xs font-extrabold text-primary dark:text-primary-claro" style={{ left: pos(Date.now()) }}>Hoy</span>
         </div>
       </div>
       <div className="relative pl-1">

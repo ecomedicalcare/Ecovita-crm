@@ -35,7 +35,8 @@ function configs(s: StatsPacientes, P: Paleta) {
   const sg = s.seguros;
   const totS = suma(sg.map((x) => x.c));
   const conSeg = suma(sg.filter((x) => x.nombre !== 'Sin seguro registrado').map((x) => x.c));
-  const pal = [P.acc, C.azul, C.morado, C.ambar, C.rosa, C.verde, C.gris];
+  // M2: las series siguen Personalizar › Gráficos (usePaleta); «Sin seguro registrado» va en gris neutro
+  const pal = P.series.length ? P.series : [P.acc, C.azul, C.morado, C.ambar, C.rosa, C.verde];
   const altas: ChartConfiguration = {
     type: 'bar',
     data: { labels: sr.labels, datasets: [
@@ -60,7 +61,7 @@ function configs(s: StatsPacientes, P: Paleta) {
     type: 'doughnut',
     data: { labels: sg.map((x) => x.nombre), datasets: [{ data: sg.map((x) => x.c), backgroundColor: sg.map((x, i) => (x.nombre === 'Sin seguro registrado' ? '#cbd5e1' : pal[i % pal.length]!)), borderWidth: 0, hoverOffset: 8 }] },
     options: { responsive: true, maintainAspectRatio: false, cutout: '68%',
-      plugins: { legend: { position: 'bottom', labels: { usePointStyle: true, boxWidth: 8 } }, tooltip: { callbacks: { label: (c) => ` ${c.label}: ${c.parsed} (${totS ? Math.round((Number(c.parsed) / totS) * 100) : 0}%)` } } } },
+      plugins: { legend: { position: 'bottom', labels: { usePointStyle: true, boxWidth: 8 } }, tooltip: { callbacks: { label: (c) => ` ${c.label}: ${c.parsed} (${totS ? Math.round((Number(c.parsed) / totS) * 100) : 0} %)` } } } },
  } as ChartConfiguration<'doughnut'>;
   return { sr, es, totS, conSeg, altas, edad, seguro };
 }
@@ -70,18 +71,12 @@ interface Props {
   /** Selector de periodo de la gráfica de altas. */
   periodo?: ReactNode;
 }
-const PERIODOS: [string, string][] = [['12s', '12 semanas'], ['6m', '6 meses'], ['12m', '12 meses']];
-
-/** Periodo de la gráfica de altas: va en la cabecera de esa misma gráfica. */
-export function Periodo({ valor, poner }: { valor: string; poner: (p: string) => void }) {
-  return <Alternar etiqueta="Periodo de la gráfica de altas" valor={valor} onCambiar={poner} opciones={PERIODOS.map(([v, t]) => ({ valor: v, etiqueta: t }))} />;
-}
 
 function Cabeza({ ico, t, hint, extra }: { ico: string; t: string; hint: string; extra?: ReactNode }) {
   return (
     <header className="mb-2 flex flex-col items-start gap-0.5">
       <h3 className="m-0 inline-flex items-center gap-2 text-sm font-extrabold text-foreground">
-        <span className="inline-grid size-6.5 place-items-center rounded-full bg-marca-suave text-sm text-primary"><Icono n={ico} /></span> {t}
+        <span className="inline-grid size-6.5 place-items-center rounded-full bg-marca-suave text-sm text-primary dark:text-primary-claro"><Icono n={ico} /></span> {t}
       </h3>
       <span className="text-xs text-muted-foreground">{hint}</span>{extra}
     </header>

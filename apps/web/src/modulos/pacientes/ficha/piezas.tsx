@@ -40,7 +40,7 @@ export function Badge({ estado, texto }: { estado: string; texto?: string }) {
 }
 export const VacioPv = ({ ico, txt, cta }: { ico: string; txt: string; cta?: ReactNode }) => (
   <div className="flex flex-col items-center gap-3 px-4 py-10 text-center text-muted-foreground">
-    <div className="grid size-17 place-items-center rounded-full bg-marca-suave text-3xl text-primary animable:animate-ficha-forma"><Icono n={ico} /></div>
+    <div className="grid size-17 place-items-center rounded-full bg-marca-suave text-3xl text-primary dark:text-primary-claro animable:animate-ficha-forma"><Icono n={ico} /></div>
     <div className="font-bold text-foreground">{txt}</div>{cta}
   </div>
 );

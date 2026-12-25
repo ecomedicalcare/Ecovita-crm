@@ -191,7 +191,7 @@
 /* S8 (OSC-001): controles nativos (select, fecha, autocompletado) en el tema de Ecognia */
 :root {
   color-scheme: light;
-  --peligro-texto: var(--ck-danger);
+  --peligro-texto: color-mix(in oklab, var(--ck-danger) 82%, black); /* 4,5:1 sobre el tinte de peligro (25-dic-2026) */
   --ok-texto: color-mix(in oklab, var(--ck-ok) 80%, black);
   --aviso-texto: color-mix(in oklab, var(--ck-warn) 70%, black);
   --info-texto: var(--ck-info);

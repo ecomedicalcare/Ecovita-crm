@@ -27,7 +27,7 @@ const CAJA = 'grid gap-0.5 rounded-xl bg-muted px-3 py-2.5';
 function Cuerpo({ r }: { r: RapidoPaciente }) {
   const dato = (i: string, t: string, v: string | null) => (
     <li className="grid grid-cols-dato-rapido items-center gap-2 border-b border-dashed border-border py-1.5 text-xs text-muted-foreground">
-      <Icono n={i} className="text-primary" /><span>{t}</span><b className="font-semibold wrap-anywhere text-foreground">{v || '—'}</b>
+      <Icono n={i} className="text-primary dark:text-primary-claro" /><span>{t}</span><b className="font-semibold wrap-anywhere text-foreground">{v || '—'}</b>
     </li>
   );
   return (
@@ -64,7 +64,7 @@ function Cuerpo({ r }: { r: RapidoPaciente }) {
       </ul>
       <div className="grid grid-cols-auto-conteo gap-2">
         {CONTEOS.map(([k, t, i]) => (
-          <div key={k} className={cn('grid justify-items-center gap-0.5 rounded-xl px-1 py-2', r.conteos[k] ? 'bg-marca-suave text-primary' : 'bg-muted text-muted-foreground')}>
+          <div key={k} className={cn('grid justify-items-center gap-0.5 rounded-xl px-1 py-2', r.conteos[k] ? 'bg-marca-suave text-primary dark:text-primary-claro' : 'bg-muted text-muted-foreground')}>
             <Icono n={i} /><b className="text-base text-foreground">{nf(r.conteos[k])}</b><small className="text-2xs text-muted-foreground">{t}</small>
           </div>
         ))}

@@ -34,7 +34,7 @@ export function Etiquetas({ id, lista, editar }: { id: number; lista: string[]; 
       })}
       {editar && (
         <Popover>
-          <PopoverTrigger className={`inline-flex min-h-8 cursor-pointer items-center gap-1.5 rounded-full border border-white/40 bg-white/15 px-2.5 py-1 text-xs font-bold text-white opacity-90 hover:bg-white/25 hover:opacity-100 ${FOCO}`}>
+          <PopoverTrigger className={`inline-flex min-h-8 cursor-pointer items-center gap-1.5 rounded-full border border-dashed border-foreground/45 bg-transparent px-2.5 py-1 text-xs font-bold text-foreground hover:border-primary hover:text-primary ${FOCO}`}>
             <Icono n={sel.length ? 'pencil' : 'tag'} /> {sel.length ? 'Etiquetas' : 'Agregar etiqueta'}
           </PopoverTrigger>
           <PopoverContent align="start" aria-label="Etiquetas del paciente" collisionPadding={8} className="w-screen max-w-sm rounded-2xl border-border bg-card p-4 text-foreground">

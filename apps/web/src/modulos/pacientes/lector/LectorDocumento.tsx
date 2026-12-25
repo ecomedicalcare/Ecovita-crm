@@ -11,7 +11,7 @@ import '@/estilos/modulos-propios.css';
 
 /**
  * Paso «Documento» del alta (pacientes-5): Cédula / Pasaporte; subir foto o PDF (o cámara en el celular) o «Ingresar
- * datos manualmente» → «Ajusta el recorte del documento» → lectura local → los datos pasan a verificar.
+ * datos a mano» → «Ajusta el recorte del documento» → lectura local → los datos pasan a verificar.
  */
 interface Props {
   tipo: TipoDocLector;
@@ -99,13 +99,13 @@ export function LectorDocumento({ tipo, onTipo, onLeido, onManual, onSubvista }:
       <label className={cn('relative grid w-full cursor-pointer justify-items-center gap-1.5 rounded-2xl border-2 border-dashed border-primary/40 bg-primary/4 px-4 py-5 text-center transition-all hover:border-primary focus-within:outline-2 focus-within:outline-offset-3 focus-within:outline-ring active:scale-99 xxs:px-2.5', sobre && 'scale-99 border-primary bg-primary/9', cargando && 'pointer-events-none opacity-70')} onDragOver={(e) => (e.preventDefault(), setSobre(true))}
         onDragLeave={() => setSobre(false)} onDrop={soltar}>
         <input ref={archivoRef} type="file" accept="image/*,application/pdf" className="absolute inset-0 size-full cursor-pointer opacity-0" onChange={(e) => void abrir(e.target.files?.[0])} />
-        <span className="grid size-12 place-items-center rounded-2xl bg-primary/12 text-2xl text-primary"><Icono n={cargando ? 'scan' : 'file-up'} /></span>
+        <span className="grid size-12 place-items-center rounded-2xl bg-primary/12 text-2xl text-primary dark:text-primary-claro"><Icono n={cargando ? 'scan' : 'file-up'} /></span>
         <b className="wrap-anywhere">{cargando ? 'Cargando imagen…' : `Sube una foto o PDF de ${ETIQ[tipo]}`}</b>
         <small className="max-w-prose text-xs text-muted-foreground wrap-anywhere">{tipo === 'pasaporte' ? 'Que se vean completas las 2 líneas de abajo (las de «<<<»).' : 'El frente con el número; si la tiene, también sirve el reverso con el código de barras.'}</small>
       </label>
       <div className="flex flex-wrap justify-center gap-2">
         {hayCamara() && <Boton icono="camera" onClick={() => setVista({ v: 'camara' })}>Usar la cámara</Boton>}
-        <Boton icono="keyboard" onClick={onManual}>Ingresar datos manualmente</Boton>
+        <Boton icono="keyboard" onClick={onManual}>Escribir los datos a mano</Boton>
       </div>
       <p className="m-0 flex items-center gap-1.5 text-center text-xs text-muted-foreground"><Icono n="shield-check" className="flex-none text-ok-texto" /> La imagen se lee en este equipo: no se sube ni se guarda.</p>
     </div>
