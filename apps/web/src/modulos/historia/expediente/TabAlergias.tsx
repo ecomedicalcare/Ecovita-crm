@@ -3,6 +3,7 @@ import { SEVERIDADES, TIPOS_ALERGIA, type AlergiaHc, type ExpedienteHc } from '@
 import { Boton, BotonIcono, Icono, Interruptor, Modal, Vacio, confirmar, fecha, toast } from '@/kit';
 import { Campo, CampoArea } from '@/components/ecognia/Campos';
 import { Fecha } from '@/components/ecognia/CamposTiempo';
+import { useSalirSinGuardar } from '@/components/ecognia/Formulario';
 import { Chip } from '@/components/ecognia/Chips';
 import { Insignia } from '@/components/ecognia/Insignias';
 import { enviar } from '../api';
@@ -67,10 +68,14 @@ export function ModalAlergia({ a, hcId, hoy, onCerrar }: { a: AlergiaHc | 'nueva
   const [abierta, setAbierta] = useState<typeof a>(null);
   const [ocupado, setOcupado] = useState(false);
   const [falta, setFalta] = useState(false);
+  const [base, setBase] = useState(v);
+  const preguntar = useSalirSinGuardar(!!a && !ocupado && JSON.stringify(v) !== JSON.stringify(base));
+  const cerrar = () => void preguntar().then((si) => si && onCerrar());
   if (a !== abierta) {
     setAbierta(a);
     setFalta(false);
-    if (a) setV({ tipo: x?.tipo ?? 'medicamento', agente: x?.agente ?? '', reaccion: x?.reaccion ?? '', severidad: x?.severidad ?? 'leve', fecha_deteccion: x?.fecha_deteccion ?? '', confirmada: x ? x.confirmada : true, notas: x?.notas ?? '' });
+    const ini = { tipo: x?.tipo ?? 'medicamento', agente: x?.agente ?? '', reaccion: x?.reaccion ?? '', severidad: x?.severidad ?? 'leve', fecha_deteccion: x?.fecha_deteccion ?? '', confirmada: x ? x.confirmada : true, notas: x?.notas ?? '' };
+    if (a) { setV(ini); setBase(ini); }
   }
   const guardar = async () => {
     if (!v.agente.trim()) { setFalta(true); return; }
@@ -80,8 +85,8 @@ export function ModalAlergia({ a, hcId, hoy, onCerrar }: { a: AlergiaHc | 'nueva
   };
   const p = <K extends keyof typeof v>(k: K) => (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => setV((o) => ({ ...o, [k]: e.target.value }));
   return (
-    <Modal abierto={!!a} onCerrar={onCerrar} titulo="Alergia" icono="shield-alert" tamano="sm" onSubmit={(e) => { e.preventDefault(); void guardar(); }}
-      pie={<div className={PIE_DER}><Boton onClick={onCerrar}>Cancelar</Boton><Boton variante="primary" icono="save" ocupado={ocupado} onClick={() => void guardar()}>Guardar</Boton></div>}>
+    <Modal abierto={!!a} onCerrar={onCerrar} antesDeCerrar={preguntar} titulo="Alergia" icono="shield-alert" tamano="sm" onSubmit={(e) => { e.preventDefault(); void guardar(); }}
+      pie={<div className={PIE_DER}><Boton onClick={cerrar}>Cancelar</Boton><Boton variante="primary" icono="save" ocupado={ocupado} onClick={() => void guardar()}>Guardar</Boton></div>}>
       <div className="flex flex-col gap-4">
         <div role="group" aria-labelledby="hcAlgTipo" className="flex flex-col gap-2">
           <span id="hcAlgTipo" className={ROTULO}>Tipo</span>

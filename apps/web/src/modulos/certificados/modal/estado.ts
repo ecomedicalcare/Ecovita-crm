@@ -1,3 +1,4 @@
+import { afirmaApto, porLlenarCert, rangoCert } from '@ecovita/shared';
 import type { CertDetalle, IdiomaCert, MedicoCert, OpcionesCert, PacienteCert, TipoCert } from '@ecovita/shared';
 import { cuerpoParaTipo, desarmar, letraSexo } from './texto';
 
@@ -47,9 +48,9 @@ export function esGenerico(f: FormCert, bd: OpcionesCert['plantillas'], idioma =
 }
 export const plantillaDe = (f: FormCert, bd: OpcionesCert['plantillas']) => cuerpoParaTipo(f.tipo, letraSexo(f.pac), f.idioma, f.incap, bd, f.pac);
 
-/** Lo que admite cada dato: fuera de esto la API lo recortaba sin avisar (una tensión de 500 quedaba en 300). */
-export const RANGOS = { ta_s: [50, 300], ta_d: [30, 200], fc: [20, 250], resp: [5, 60], peso: [1, 700], talla: [30, 250] } as const;
-export type ErroresCert = Partial<Record<keyof typeof RANGOS | 'pac' | 'med' | 'cofirmante' | 'vigCustom' | 'cuerpo' | 'diasRep', string>>;
+/** Los límites salen de la tabla única de signos (los mismos de la API). */
+export const SIGNO = { ta_s: 'ta_sistolica', ta_d: 'ta_diastolica', fc: 'fc', resp: 'fr', peso: 'peso', talla: 'talla' } as const;
+export type ErroresCert = Partial<Record<keyof typeof SIGNO | 'pac' | 'med' | 'cofirmante' | 'vigCustom' | 'cuerpo' | 'diasRep', string>>;
 /** «Otra» vigencia vacía o fuera de rango (antes salía con 90 días sin decirlo). */
 export const vigenciaMala = (f: FormCert) => { const n = Number(f.vigCustom); return f.vig === 'custom' && !(f.vigCustom.trim() && n >= 1 && n <= 3650); };
 /** Las plantillas de viaje dicen «apto para viajar»: con «No apto» el certificado impreso decía lo contrario (seguridad del paciente). */
@@ -57,17 +58,13 @@ const NO_APTO = 'Marcaste «No apto», pero este texto dice que está apto para 
 function diceApto(f: FormCert, bd: OpcionesCert['plantillas']) {
   if (f.tipo !== 'viaje' || f.aptoViaje) return false;
   if (esGenerico(f, bd)) return true;
-  // También si le agregaron algo a la plantilla: «apto para viajar» sin un «no» delante en la misma frase
-  const afirma = f.cuerpo.split(/[.;\n]/).some((x) => { const m = /\b(apt[oa]s? para viajar|fit to travel)/i.exec(x); return !!m && !/\b(no|not|sin estar|ni)\b/i.test(x.slice(0, m.index)); });
-  return afirma || (!['es', 'en'].includes(f.idioma) && f.cuerpo.includes(plantillaDe(f, bd).split(/[.,。、]/)[0]!.trim()));
+  return afirmaApto(f.cuerpo) || (!['es', 'en'].includes(f.idioma) && f.cuerpo.includes(plantillaDe(f, bd).split(/[.,。、]/)[0]!.trim()));
 }
-/** Datos de la plantilla que el médico tiene que escribir: el PDF los imprimía tal cual, con sus corchetes. */
-const porLlenar = (t: string) => [...new Set(t.match(/\[(FECHA_INICIO|FECHA_FIN|DIAGNÓSTICO|REPOSO_DIAS|HORA_LLEGADA|HORA_SALIDA|MOTIVO)\]/g) ?? [])];
-const reposoMalo = (f: FormCert) => { const n = Number(f.diasRep); return f.tipo === 'laboral' && f.incap && !!f.diasRep.trim() && !(n >= 1 && n <= 365); };
+const reposoMalo = (f: FormCert) => { const n = Number(f.diasRep); return f.tipo === 'laboral' && f.incap && !!f.diasRep.trim() && !(Number.isInteger(n) && n >= 1 && n <= 365); };
 /** Lo que falta o no vale antes de guardar, por campo. Solo se revisan los signos que van en el certificado. */
 export function erroresCert(f: FormCert, edicion: boolean, bd: OpcionesCert['plantillas']): ErroresCert {
   const e: ErroresCert = {};
-  const faltan = porLlenar(f.cuerpo);
+  const faltan = porLlenarCert(f.cuerpo);
   if (diceApto(f, bd)) e.cuerpo = f.cuerpo.trim() ? NO_APTO : 'Escribe por qué no puede viajar.';
   else if (faltan.length) e.cuerpo = `Falta completar en el texto: ${faltan.join(', ')}.`;
   if (reposoMalo(f)) e.diasRep = 'Debe estar entre 1 y 365.';
@@ -77,7 +74,7 @@ export function erroresCert(f: FormCert, edicion: boolean, bd: OpcionesCert['pla
   else if (!edicion && f.cofirma && f.cofirmante === f.med?.id) e.cofirmante = 'Tiene que ser otro médico.';
   if (vigenciaMala(f)) e.vigCustom = 'Escribe entre 1 y 3650 días.';
   const revisar = (['ta_s', 'ta_d', 'fc', 'resp', 'peso', 'talla'] as const).filter((k) => (k === 'peso' || k === 'talla' ? f.antroIncluir : f.svIncluir));
-  for (const k of revisar) { const [min, max] = RANGOS[k], n = Number(f[k]); if (f[k].trim() && !(n >= min && n <= max)) e[k] = `Debe estar entre ${min} y ${max}.`; }
+  for (const k of revisar) { const [min, max] = rangoCert(SIGNO[k], f.unidad), n = Number(f[k]); if (f[k].trim() && !(n >= min && n <= max)) e[k] = `Debe estar entre ${min} y ${max}.`; }
   return e;
 }
 

@@ -2,7 +2,7 @@ import { randomBytes } from 'node:crypto';
 import { ej, sel, tx, uno } from '@/lib/pg';
 import { cfgBool, cfgNum } from '../acceso/config';
 import type { Peticion } from '../acceso/registro';
-import { esDeConsulta, limpiarDestino } from '@ecovita/shared';
+import { afirmaApto, esDeConsulta, limpiarDestino, motivoCert, porLlenarCert } from '@ecovita/shared';
 import { TIPOS, err, exigir, fecha, idioma, log, puede, type Quien } from './comun';
 import { idiomaExiste } from './idiomas';
 import { codigoCorto, siguienteNumero } from './numero';
@@ -25,10 +25,16 @@ async function comunes(i: I) {
     medico_ref_id: Number(i.medico_ref_id) || null, texto: String(i.texto_personalizado ?? '').trim().slice(0, 20000), idioma: idioma(i.idioma_certificado),
     reposo: ent(i.reposo_dias, 1, 365), fi: fecha(i.fecha_inicio) || null, ff: fecha(i.fecha_fin) || null,
     dias: Math.max(1, Number(i.dias_vigencia) || (await cfgNum('cert_vigencia_default_dias', 90, 1, 3650))),
-    ta_s: ent(i.sv_ta_sistolica, 50, 300), ta_d: ent(i.sv_ta_diastolica, 30, 200), fc: ent(i.sv_fc, 20, 250), resp: ent(i.sv_resp, 5, 60),
+    ta_s: ent(i.sv_ta_sistolica, 0, 999), ta_d: ent(i.sv_ta_diastolica, 0, 999), fc: ent(i.sv_fc, 0, 999), resp: ent(i.sv_resp, 0, 999),
     peso: dec(i.sv_peso, 999.9), talla: dec(i.sv_talla, 999.9), unidad: i.sv_peso_unidad === 'kg' ? 'kg' : 'lbs', incluir: !(i.sv_incluir_en_pdf === '0' || i.sv_incluir_en_pdf === false),
     destino: limpiarDestino(i.destino_pais) || null, apostillar: i.apostillar === true || i.apostillar === '1',
   };
+}
+
+/** Las reglas de la ventana, también aquí. La licencia y la constancia tienen las suyas (`camposDeConsulta`). */
+function revisar(tipo: string, i: I, c: { medico_ref_id: number | null; texto: string; apto: boolean }) {
+  const m = motivoCert({ tipo, medico: c.medico_ref_id, apto: c.apto, texto: c.texto, reposo: i.reposo_dias, signos: i });
+  if (m) throw err(m);
 }
 
 export async function crear(q: Quien, i: I, p: Peticion) {
@@ -42,6 +48,7 @@ export async function crear(q: Quien, i: I, p: Peticion) {
   if (dc && !cons) throw err('La licencia médica y la constancia de asistencia se emiten desde la consulta, en Consultorio.', 409, 'sin_consulta');
   // La licencia y la constancia dan fe de algo que ya pasó: no vencen
   const c = { ...(await comunes(i)), ...(cons && { medico_ref_id: cons.medico }), ...(dc && { reposo: dc.reposo, fi: dc.fi, ff: dc.ff, dias: null }) };
+  revisar(tipo, i, c);
   // Evaluación vinculada: la enviada (si es del paciente) o la última finalizada
   let ev = Number(i.evaluacion_id) || 0;
   if (ev && !(await uno(`SELECT 1 FROM clinico.evaluaciones WHERE id = :e AND paciente_id = :p AND deleted_at IS NULL`, { e: ev, p: pac }))) ev = 0;
@@ -108,6 +115,7 @@ export async function editar(q: Quien, i: I, p: Peticion) {
   if (!a) throw err('Certificado no encontrado o ya anulado.');
   const cons = await ligarEmitido(q, a.consulta_id, Number(a.paciente_id), a.estado === 'activo' && a.medico_ref_id), dc = camposDeConsulta(String(a.tipo_certificado), i);
   const c = { ...(await comunes(i)), ...(cons && { medico_ref_id: cons.medico }), ...(dc && { reposo: dc.reposo, fi: dc.fi, ff: dc.ff, dias: null }) };
+  revisar(String(a.tipo_certificado), i, c);
   const extra = { dirigido_a: dc?.dirigido ?? null, hora_llegada: dc?.llegada ?? null, hora_salida: dc?.salida ?? null };
   // Corrección: el CRM recalculaba «vence» desde HOY al editar; aquí se cuenta desde la emisión
   await ej(`UPDATE documentos.certificados SET diagnostico = :dx, reposo_dias = :reposo, fecha_inicio = :fi, fecha_fin = :ff, observaciones = :obs, apto = :apto,
@@ -164,11 +172,13 @@ export async function cambiarIdioma(q: Quien, i: I, p: Peticion) {
   if (!id) throw err('ID de certificado inválido.');
   if (!texto) throw err('El cuerpo del certificado no puede quedar vacío.');
   if (!(await idiomaExiste(idi))) throw err('Ese idioma ya no está disponible. Elige otro.');
-  const a = await uno<I>(`SELECT coalesce(numero_certificado, 'en borrador') AS numero_certificado, idioma_certificado, texto_personalizado, tipo_certificado, consulta_id, paciente_id, medico_ref_id FROM documentos.certificados WHERE id = :id AND estado IN ('activo', 'borrador') AND deleted_at IS NULL`, { id });
+  const a = await uno<I>(`SELECT coalesce(numero_certificado, 'en borrador') AS numero_certificado, idioma_certificado, texto_personalizado, tipo_certificado, apto, consulta_id, paciente_id, medico_ref_id FROM documentos.certificados WHERE id = :id AND estado IN ('activo', 'borrador') AND deleted_at IS NULL`, { id });
   if (!a) throw err('Certificado no encontrado o ya anulado.');
   // con-4: lo firmado en una consulta lo traduce solo quien lo firmó, y sin datos por llenar
   await ligarEmitido(q, a.consulta_id, Number(a.paciente_id), a.medico_ref_id);
   if (esDeConsulta(a.tipo_certificado)) sinPendientes(texto);
+  else if (porLlenarCert(texto).length) throw err(`Falta completar en el texto: ${porLlenarCert(texto).join(', ')}.`);
+  if (a.tipo_certificado === 'viaje' && a.apto === false && afirmaApto(texto)) throw err('El certificado está marcado «No apto», pero este texto dice que puede viajar.');
   if ((a.idioma_certificado ?? 'es') === idi && String(a.texto_personalizado ?? '').trim() === texto) throw err('No hay cambios que guardar.');
   await ej(`UPDATE documentos.certificados SET idioma_certificado = :i, texto_personalizado = :t, pdf_hash = NULL, pdf_ruta = NULL, pdf_generado_en = NULL, actualizado_en = now() WHERE id = :id`, { id, i: idi, t: texto });
   await historial(q, id, { idioma_certificado: a.idioma_certificado ?? 'es', texto_personalizado: a.texto_personalizado ?? '' }, { idioma_certificado: idi, texto_personalizado: texto });

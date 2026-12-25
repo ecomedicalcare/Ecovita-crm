@@ -15,11 +15,15 @@ import { FOCO } from './tonos';
 const DISPARADOR =
   'flex h-9 w-full min-w-0 pointer-coarse:min-h-12 cursor-pointer items-center justify-between gap-2 rounded-md border border-input bg-card font-medium px-3 text-left text-sm shadow-xs transition aria-invalid:border-destructive [&>svg]:size-4 [&>svg]:flex-none [&>svg]:text-muted-foreground';
 
-const aFecha = (v: string) => (v ? new Date(`${v}T12:00:00`) : undefined);
+/** Una fecha a medias o mal escrita cuenta como vacía: antes tumbaba la pantalla entera. */
+const aFecha = (v: string) => {
+  const d = v ? new Date(`${v}T12:00:00`) : undefined;
+  return d && !Number.isNaN(d.getTime()) ? d : undefined;
+};
 const aTexto = (d: Date) =>
   `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
 export const fechaLegible = (v: string) =>
-  v
+  aFecha(v)
     ? new Intl.DateTimeFormat('es-DO', { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric' }).format(
         aFecha(v),
       )
@@ -94,8 +98,8 @@ export function Fecha({
             endMonth={nacimiento ? hoy : undefined}
             disabled={fuera.length ? (fuera as never) : undefined}
           />
-          <div className="flex justify-between border-t border-border px-3 py-2">
-            <BotonTexto onClick={() => poner('')}>Borrar</BotonTexto>
+          <div className="flex justify-between border-t border-border px-3 py-2 empty:hidden">
+            {!obligatorio && <BotonTexto onClick={() => poner('')}>Borrar</BotonTexto>}
             {!nacimiento && (!max || aTexto(hoy) <= max) && (!min || aTexto(hoy) >= min) && (
               <BotonTexto onClick={() => poner(aTexto(hoy))}>Hoy</BotonTexto>
             )}

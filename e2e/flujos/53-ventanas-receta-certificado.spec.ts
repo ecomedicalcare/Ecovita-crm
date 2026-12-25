@@ -85,7 +85,7 @@ test('certificado: cambiar de tipo no borra lo escrito, los signos se revisan y 
   await v.getByLabel(/TA sistólica/).fill('500');
   await v.getByRole('button', { name: 'Emitir certificado' }).click();
   await expect(v.getByText('Elige el paciente.')).toBeVisible();
-  await expect(v.getByText('Debe estar entre 50 y 300.')).toBeVisible();
+  await expect(v.getByText('Debe estar entre 40 y 300.')).toBeVisible();
   await v.getByLabel(/TA sistólica/).fill('120');
   await v.getByRole('combobox', { name: /Paciente/ }).pressSequentially(apellido, { delay: 20 });
   await v.getByRole('option', { name: new RegExp(apellido) }).click();

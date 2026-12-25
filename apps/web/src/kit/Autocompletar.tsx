@@ -29,9 +29,16 @@ export function Autocompletar<T>({ buscar, pintar, elegir, vacio, minimo = 2, es
   const fn = useRef({ buscar, vacio });
   fn.current = { buscar, vacio };
 
+  // El formulario vació el campo (ya agregó lo escrito): la búsqueda pendiente no debe abrir la lista ni dejar una opción
+  // marcada, o el siguiente Enter agrega algo que nadie eligió (un diagnóstico, por ejemplo).
+  useEffect(() => {
+    if (texto === '') setQ('');
+  }, [texto]);
+
   useEffect(() => {
     const t = q.trim();
     if (t.length < minimo) {
+      req.current++;
       setItems([]);
       setAbierto(false);
       return;
