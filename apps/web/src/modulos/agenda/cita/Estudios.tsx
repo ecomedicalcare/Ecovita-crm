@@ -50,7 +50,7 @@ export function Estudios({ f, poner, op, para }: { f: FormCita; poner: Poner; op
       </datalist>
       <ul className="m-0 flex list-none flex-col divide-y divide-border rounded-lg border border-border p-0">
         {f.estudios.map((e, i) => (
-          <li key={i} className="flex min-w-0 flex-wrap items-center gap-2 p-2.5">
+          <li key={i} className="flex min-w-0 flex-wrap items-center gap-2 p-2">
             <Campo
               className="min-w-0 flex-1 basis-48"
               list="agEstudiosList"
@@ -114,7 +114,7 @@ export function Estudios({ f, poner, op, para }: { f: FormCita; poner: Poner; op
               />
             </span>
             {e.descuento_tipo !== 'ninguno' && (
-              <div className="flex w-full flex-wrap items-center gap-2 rounded-md bg-muted/60 px-2.5 py-2 text-xs">
+              <div className="flex w-full flex-wrap items-center gap-2 rounded-md bg-muted/60 p-2 text-xs">
                 <span className="text-muted-foreground">Descuento de este estudio</span>
                 <Alternar
                   etiqueta="Tipo de descuento"

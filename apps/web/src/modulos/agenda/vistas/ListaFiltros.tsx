@@ -153,7 +153,7 @@ export function ListaFiltros({ citas, f, poner, hoy, desde, hasta, rango, imprim
         {sel('Origen', f.origen, (v) => poner({ origen: v as FiltroLista['origen'] }), [
           ['', 'Web y personal'],
           ['web', 'Web (página)'],
-          ['admin', 'Personal (Ecognia)'],
+          ['admin', 'Personal'],
         ])}
         {sel('Estudio', f.estudio, (v) => poner({ estudio: v }), [
           ['', 'Todos los estudios'],

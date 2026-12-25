@@ -143,7 +143,7 @@ export function Paciente({
           />
         </CajaBusqueda>
       )}
-      <div className="grid gap-3 sm:grid-cols-2 md:grid-cols-3">
+      <div className="grid gap-4 sm:grid-cols-2 md:grid-cols-3">
         <Campo
           etiqueta="Nombre"
           obligatorio
@@ -202,7 +202,7 @@ export function Paciente({
         {mas ? 'Menos datos' : 'Sexo, nacionalidad y dirección'}
       </button>
       {mas && (
-        <div className="grid gap-3 sm:grid-cols-2 md:grid-cols-3">
+        <div className="grid gap-4 sm:grid-cols-2 md:grid-cols-3">
           <Seleccion
             etiqueta="Sexo"
             opciones={SEXOS}

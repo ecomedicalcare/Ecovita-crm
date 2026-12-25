@@ -71,7 +71,7 @@ export function ModalTarea({ pedido, onCerrar }: Props) {
           {t.puede_completar && <Boton variante={t.completada ? 'ghost' : 'soft'} icono={t.completada ? 'rotate-ccw' : 'check'} onClick={() => void completar()}>{t.completada ? 'Reabrir tarea' : 'Marcar hecha'}</Boton>}
           {t.puede_editar && <BotonIcono icono="trash-2" etiqueta="Mandar a la papelera" onClick={() => void papelera()} />}
         </div>}
-        <Boton onClick={cambios.cerrarCon(onCerrar)}>{puede ? 'Cancelar' : 'Cerrar'}</Boton>
+        <Boton onClick={cambios.cerrarCon(onCerrar)}>Cerrar</Boton>
         {puede && <Boton variante="primary" icono="check" ocupado={ocupado} onClick={() => void guardar()}>{edita ? 'Guardar cambios' : 'Crear tarea'}</Boton>}
       </>}>
       <Apilado como="form" noValidate onSubmit={(x) => { x.preventDefault(); void guardar(); }}>

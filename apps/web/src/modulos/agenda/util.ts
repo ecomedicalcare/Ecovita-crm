@@ -97,7 +97,7 @@ export const porDia = (citas: CitaAgenda[]) => {
 
 /** Origen de la cita como el CRM (origenBadge): «Web» si se agendó desde la página, «Admin» si la creó el personal. */
 export const esWeb = (c: { origen: string | null }) => c.origen === 'web';
-export const origenTxt = (c: { origen: string | null }) => (esWeb(c) ? 'Web' : 'Admin');
+export const origenTxt = (c: { origen: string | null }) => (esWeb(c) ? 'Web' : 'Personal');
 export const origenIco = (c: { origen: string | null }) => (esWeb(c) ? 'globe' : 'wrench');
 
 /** «Lunes, 16 de noviembre de 2026» (la fecha del encabezado de agenda.php). */

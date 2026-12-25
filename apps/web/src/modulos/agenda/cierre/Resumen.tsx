@@ -83,7 +83,7 @@ export function Serie({ d, entrar }: { d: Cierre; entrar: (k: string) => void })
   if (d.serie.length < 2) return null;
   const max = Math.max(1, ...d.serie.map((s) => s.total));
   return (
-    <div className={SERIE.raiz(d.serie.length > 14)} aria-label="Facturado por día o por mes">
+    <div className={SERIE.raiz(d.serie.length > 14)} aria-label="Cobrado por día o por mes">
       {d.serie.map((s, i) => {
         const f = new Date(`${s.k.length === 7 ? `${s.k}-01` : s.k}T00:00:00Z`);
         const etq = d.porMes ? MES[f.getUTCMonth()] : d.serie.length <= 7 ? `${DIA[f.getUTCDay()]} ${f.getUTCDate()}` : String(f.getUTCDate());

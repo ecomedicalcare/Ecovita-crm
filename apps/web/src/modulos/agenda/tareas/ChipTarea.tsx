@@ -17,7 +17,7 @@ export function ChipTarea({ t, ta, conFecha }: { t: Tarea; ta: TareasAgenda; con
   return (
     <div role="button" tabIndex={0} className={cn('ag-tchip chip-tarea flex min-w-0 cursor-pointer items-center gap-1 rounded-md py-0.5 pr-1.5 pl-1 text-chip text-foreground focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-primary', `p-${t.prioridad}`, t.completada && 'is-hecha border-solid! opacity-62')} title={tip} data-tarea={t.id}
       onClick={ta.abrir} onKeyDown={(e) => { if (e.key === 'Enter') ta.abrir(); else if (e.key === ' ') { e.preventDefault(); ta.completar(t); } }}>
-      <button type="button" className="casilla-tarea inline-grid size-4 flex-none cursor-pointer place-items-center rounded-full bg-card p-0 text-white active:scale-82 disabled:cursor-not-allowed disabled:opacity-50" role="checkbox" aria-checked={t.completada} aria-label={`${t.completada ? 'Reabrir' : 'Completar'}: ${t.titulo}`}
+      <button type="button" className="casilla-tarea inline-grid size-4 flex-none cursor-pointer place-items-center rounded-full bg-card p-0 text-white active:scale-82 disabled:cursor-not-allowed disabled:opacity-50" role="checkbox" aria-checked={t.completada} aria-label={`${t.completada ? 'Reabrir' : 'Marcar hecha'}: ${t.titulo}`}
         disabled={!t.puede_completar} onClick={(e) => { e.stopPropagation(); ta.completar(t); }}>
         <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 8.4 6.8 11 12 5.4" /></svg>
       </button>

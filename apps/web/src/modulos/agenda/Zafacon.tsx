@@ -60,7 +60,7 @@ export function Zafacon({ lista, onLista }: { lista: boolean; onLista: (v: boole
         </Tarjeta>
       )}
       <button type="button" className="ag-zafa group/zafa relative grid size-11 cursor-pointer place-items-center rounded-full border-2 border-destructive/55 bg-card p-0 text-destructive zafacon hover:scale-106 focus-visible:outline-2 focus-visible:outline-offset-3 focus-visible:outline-primary active:scale-94 [&.is-blanco]:scale-115 [&.is-blanco]:bg-destructive [&.is-blanco]:text-white [&_svg]:size-11/20 [&_svg]:overflow-visible" aria-expanded={ab} onClick={() => setAb(!ab)}
-        aria-label={`Zafacón: ${n} cita${n === 1 ? '' : 's'} borrada${n === 1 ? '' : 's'} hoy`} title="Suelta aquí una cita para eliminarla · toca para ver las borradas hoy">
+        aria-label={`Papelera: ${n} cita${n === 1 ? '' : 's'} borrada${n === 1 ? '' : 's'} hoy`} title="Suelta aquí una cita para eliminarla · toca para ver las borradas hoy">
         <svg viewBox="0 0 24 24" aria-hidden="true">
           <path className="fill-current" d="M6 8h12l-1 12.5c-.05.85-.75 1.5-1.6 1.5H8.6c-.85 0-1.55-.65-1.6-1.5L6 8Z" />
           <rect x="9" y="11" width="1.6" height="7" rx=".8" className="fill-white/55" /><rect x="13.4" y="11" width="1.6" height="7" rx=".8" className="fill-white/55" />

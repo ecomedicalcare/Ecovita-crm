@@ -54,7 +54,7 @@ export function ResumenVista({ vista, fecha, desde, hasta, medico }: Props) {
           </header>
           {!r && error ? <FalloLinea mensaje="No se pudo cargar el resumen" onReintentar={recargar} /> : !r ? <Cargando /> : (
             <div className={RV.mazo}>
-              <Tarjeta i={0} ico="coins" titulo="Facturado"
+              <Tarjeta i={0} ico="coins" titulo="Agendado"
                 frente={<><strong className={RV.numero()}>{dinero(r.facturado)}</strong><small>{r.citas_con_costo} cita{r.citas_con_costo === 1 ? '' : 's'} confirmadas o completadas</small>
                   <ul className={RV.lista}>{r.por_metodo.map((m) => <li key={m.metodo}><span>{m.metodo} <em>({m.n})</em></span><b>{dinero(m.total)}</b></li>)}
                     {!r.por_metodo.length && <li><span>Sin cobros todavía</span></li>}

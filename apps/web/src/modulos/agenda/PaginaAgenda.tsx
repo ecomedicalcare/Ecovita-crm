@@ -172,8 +172,8 @@ export function PaginaAgenda() {
   return (
     <Pagina clase="ag-page min-h-0 p-0 [&_b]:tabular-nums [&_small]:tabular-nums print:overflow-visible print:border-border print:bg-white print:shadow-none print:color-exacto">
       {/* Título, fecha de hoy y «Nueva cita» siempre en la misma línea; los KPIs debajo. Encabezado del kit (S7, HOM-015, RES-006) */}
-      <header className="flex flex-col gap-1">
-        <CabeceraPagina icono="calendar" titulo="Agenda" sub={fechaLargaHoy(hoy)} clase="mb-0 gap-x-3.5 gap-y-2" claseTexto="min-w-0" claseSub="mt-1"
+      <header className="flex flex-col gap-2">
+        <CabeceraPagina icono="calendar" titulo="Agenda" sub={fechaLargaHoy(hoy)} clase="mb-0 gap-x-4 gap-y-2" claseTexto="min-w-0" claseSub="mt-2"
           claseAcciones="flex-none print:hidden max-sm:w-full max-sm:*:flex-auto max-sm:*:justify-center"
           acciones={op?.perm.crear && <Boton variante="primary" icono="calendar-plus" onClick={() => setNueva({ fecha: vista === 'sala' ? hoy : fe })}>Nueva cita</Boton>} />
         <Franja k={k} sigue={k?.sigue ?? null} />
@@ -185,8 +185,8 @@ export function PaginaAgenda() {
         activa={vista} onCambiar={cambiarVista} etiqueta="Vista del calendario" url="vista" />
       {/* Revisión impecable (Carlos, 2-dic): el buscador va primero y ocupa el espacio libre (su fila
           en pantallas medianas; una sola fila en las grandes); en el celular, herramientas → resumen → buscador. Las vistas van a todo el ancho debajo. */}
-      <div className="ag-herr @container relative z-45 flex flex-wrap items-center justify-between gap-y-2 rounded-2xl border border-border bg-card px-2.5 py-2 shadow-sm print:hidden" ref={barra}>
-        <nav className={cn(GRUPO, 'flex-initial @2xl:pl-0 @7xl:pl-3 @7xl:before:absolute @7xl:before:inset-y-1.5 @7xl:before:left-0 @7xl:before:w-px @7xl:before:bg-border @max-2xl:grid @max-2xl:grid-cols-2 @max-2xl:pt-0 @max-3xs:grid-cols-1 [&_[data-slot=button]]:font-semibold max-sm:[&_[data-slot=button]]:text-xs @max-2xl:[&_[data-slot=button]]:min-w-0 @max-2xl:[&_[data-slot=button]]:justify-center @max-2xl:[&_[data-slot=button]]:h-auto @max-2xl:[&_[data-slot=button]]:min-h-9 @max-2xl:[&_[data-slot=button]]:whitespace-normal @max-2xl:[&_[data-slot=button]]:text-center @max-2xl:[&_[data-slot=button]]:leading-tight')} aria-label="Herramientas de la agenda">
+      <div className="ag-herr @container relative z-45 flex flex-wrap items-center justify-between gap-y-2 rounded-2xl border border-border bg-card p-2 shadow-sm print:hidden" ref={barra}>
+        <nav className={cn(GRUPO, 'flex-initial @2xl:pl-0 @7xl:pl-3 @7xl:before:absolute @7xl:before:inset-y-1.5 @7xl:before:left-0 @7xl:before:w-px @7xl:before:bg-border @max-2xl:grid @max-2xl:grid-cols-2 @max-2xl:pt-0 @max-3xs:grid-cols-1 [&_[data-slot=button]]:font-semibold max-sm:[&_[data-slot=button]]:text-xs @max-2xl:[&_[data-slot=button]]:min-w-0 @max-2xl:[&_[data-slot=button]]:justify-center @max-2xl:[&_[data-slot=button]]:h-auto @max-2xl:[&_[data-slot=button]]:min-h-9 pointer-coarse:[&_[data-slot=button]]:min-h-12 @max-2xl:[&_[data-slot=button]]:whitespace-normal @max-2xl:[&_[data-slot=button]]:text-center @max-2xl:[&_[data-slot=button]]:leading-tight')} aria-label="Herramientas de la agenda">
           <Boton variante="ghost" tamano="sm" icono="hourglass" onClick={() => setEspera(true)}>Lista de espera</Boton>
           <Boton variante="ghost" tamano="sm" icono="receipt" onClick={() => abrirCierre(periodoDe(vista), vista === 'sala' ? hoy : fe)}>Cierre de caja</Boton>
           <Boton variante="ghost" tamano="sm" icono="send" onClick={() => setAvisosAb(true)}>Avisos y recordatorios</Boton>
@@ -199,7 +199,7 @@ export function PaginaAgenda() {
         <div className={cn(GRUPO, SEPARADOR, 'flex-1 basis-72 @2xl:order-first @2xl:basis-full @2xl:pl-0 @2xl:before:hidden @7xl:basis-72 @max-2xl:max-w-none')}><Filtros f={f} poner={poner} op={op} /></div>
       </div>
       <section className="ag-cal leyenda relative z-1 overflow-hidden rounded-2xl border border-border bg-card print:overflow-visible print:border-border print:bg-white print:shadow-none" data-lg={foco ?? fijo ?? undefined} aria-busy={ev.actualizando}>
-        <div className="flex flex-wrap items-center gap-x-3.5 gap-y-2 border-b border-border px-3.5 py-3">
+        <div className="flex flex-wrap items-center gap-x-4 gap-y-2 border-b border-border p-4">
           {/* La Lista tiene su propio rango con su «Hoy»: las flechas movían la fecha a escondidas (BTN-002) */}
           {vista !== 'sala' && vista !== 'list' && (
             <div className="flex items-center gap-2 print:hidden">

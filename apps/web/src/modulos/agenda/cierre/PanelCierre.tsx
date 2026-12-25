@@ -1,7 +1,7 @@
 import { Cargando, FalloLinea } from '@/kit';
 import { CZ } from './clases';
 import { Fecha } from '@/components/ecognia/CamposTiempo';
-import { useEffect, useMemo, useState } from 'react';
+import { lazy, Suspense, useEffect, useMemo, useState } from 'react';
 import type { OpcionesAgenda } from '@ecovita/shared';
 import { Boton, BotonIcono, Icono, Modal, PestanasGoo, Vacio, toast } from '@/kit';
 import { useConsulta } from '@/lib/consulta';
@@ -13,6 +13,8 @@ import { dinero, sumar, sumarMes } from '../util';
 import { Automatico, Filtros, type Formato } from './Opciones';
 import { Elegir, Kpis, Metodos, Serie } from './Resumen';
 import { Produccion } from './Produccion';
+
+const GraficasCierre = lazy(() => import('./GraficasCierre'));
 import { useAuth } from '@/auth/AuthContext';
 import { escribirDoc } from '@/lib/ventanaDoc';
 import { copiarTexto } from '@/lib/portapapeles';
@@ -237,6 +239,7 @@ export function PanelCierre({ abierto, op, onCerrar, inicio }: Props) {
                 <>
                   <Metodos d={datos} montos={fmt.montos} metodo={f.metodo} filtrar={(id) => poner({ metodo: id })} />
                   <Serie d={datos} entrar={entrar} />
+                  <Suspense fallback={null}><GraficasCierre d={datos} montos /></Suspense>
                 </>
               )}
               {verMontos && <Produccion f={f} filtrar={(medico) => poner({ medico })} />}
