@@ -1,28 +1,26 @@
 import type { FiltrosItem, OpcionesItems } from '@ecovita/shared';
-import { BotonIcono, Icono } from '@/kit';
+import { BotonIcono, Buscador, Seleccion, Tarjeta } from '@/kit';
 
-/** Filtros (itWorklist del CRM): búsqueda con «/», categoría, subcategoría (según la categoría), unidad y estatus. Todo vive en la URL. */
+/** Filtros: búsqueda con «/», categoría, subcategoría (según la categoría), unidad y estatus. Todo vive en la URL. */
 export type PonerItem = (c: Partial<FiltrosItem>) => void;
 interface Props { f: FiltrosItem; op: OpcionesItems | undefined; q: string; setQ: (v: string) => void; poner: PonerItem; quitar: () => void }
 
 export function FiltrosItems({ f, op, q, setQ, poner, quitar }: Props) {
   const hay = !!(f.q || f.categoria || f.subcategoria || f.unidad || f.estado);
   const subs = (op?.subcategorias ?? []).filter((s) => !f.categoria || s.categoria_id === f.categoria);
+  const SEL = 'min-w-0 flex-1 basis-40';
   return (
-    <section className="ck-card it-fil" role="search">
-      <div className="ck-search"><Icono n="search" /><input id="itBuscar" type="search" className="ck-input" value={q} onChange={(e) => setQ(e.target.value)} autoComplete="off"
-        aria-label="Buscar ítems" placeholder="Buscar por nombre, código, SKU, referencia o código de barra…" /><span className="ck-kbd">/</span></div>
-      <div className="it-fil__mas">
-        <select className="ck-select" value={f.categoria || ''} onChange={(e) => poner({ categoria: Number(e.target.value) || 0, subcategoria: 0 })} aria-label="Categoría">
-          <option value="">Todas las categorías</option>{op?.categorias.map((c) => <option key={c.id} value={c.id}>{c.nombre}{c.activo ? '' : ' (inactiva)'}</option>)}</select>
-        <select className="ck-select" value={f.subcategoria || ''} onChange={(e) => poner({ subcategoria: Number(e.target.value) || 0 })} aria-label="Subcategoría" disabled={!subs.length}>
-          <option value="">Todas las subcategorías</option>{subs.map((s) => <option key={s.id} value={s.id}>{f.categoria ? s.nombre : `${s.categoria} › ${s.nombre}`}</option>)}</select>
-        <select className="ck-select" value={f.unidad || ''} onChange={(e) => poner({ unidad: Number(e.target.value) || 0 })} aria-label="Item Unidad">
-          <option value="">Todas las unidades</option>{op?.unidades.map((u) => <option key={u.id} value={u.id}>{u.nombre}</option>)}</select>
-        <select className="ck-select" value={f.estado} onChange={(e) => poner({ estado: e.target.value as FiltrosItem['estado'] })} aria-label="Estatus">
-          <option value="">Todos los estatus</option><option value="activo">Activos</option><option value="inactivo">Inactivos</option></select>
-        <BotonIcono icono="filter-x" etiqueta="Quitar filtros" disabled={!hay} onClick={quitar} />
-      </div>
-    </section>
+    <Tarjeta como="section" libre clase="flex flex-wrap items-center gap-2 p-4 max-sm:*:basis-full" role="search" aria-label="Buscar y filtrar el catálogo">
+      <Buscador id="itBuscar" valor={q} onCambiar={setQ} tecla="/" etiqueta="Buscar ítems" clase="basis-72" placeholder="Nombre, código, SKU, referencia o código de barra…" />
+      <Seleccion aria-label="Categoría" className={SEL} valor={f.categoria ? String(f.categoria) : ''} onCambiar={(v) => poner({ categoria: Number(v) || 0, subcategoria: 0 })}
+        opciones={[{ valor: '', etiqueta: 'Todas las categorías' }, ...(op?.categorias ?? []).map((c) => ({ valor: String(c.id), etiqueta: `${c.nombre}${c.activo ? '' : ' (inactiva)'}` }))]} />
+      <Seleccion aria-label="Subcategoría" className={SEL} deshabilitada={!subs.length} valor={f.subcategoria ? String(f.subcategoria) : ''} onCambiar={(v) => poner({ subcategoria: Number(v) || 0 })}
+        opciones={[{ valor: '', etiqueta: 'Todas las subcategorías' }, ...subs.map((s) => ({ valor: String(s.id), etiqueta: f.categoria ? s.nombre : `${s.categoria} › ${s.nombre}` }))]} />
+      <Seleccion aria-label="Unidad" className={SEL} valor={f.unidad ? String(f.unidad) : ''} onCambiar={(v) => poner({ unidad: Number(v) || 0 })}
+        opciones={[{ valor: '', etiqueta: 'Todas las unidades' }, ...(op?.unidades ?? []).map((u) => ({ valor: String(u.id), etiqueta: u.nombre }))]} />
+      <Seleccion aria-label="Estatus" className={SEL} valor={f.estado} onCambiar={(v) => poner({ estado: v as FiltrosItem['estado'] })}
+        opciones={[{ valor: '', etiqueta: 'Todos los estatus' }, { valor: 'activo', etiqueta: 'Activos' }, { valor: 'inactivo', etiqueta: 'Inactivos' }]} />
+      <BotonIcono icono="filter-x" etiqueta="Quitar filtros" disabled={!hay} onClick={quitar} />
+    </Tarjeta>
   );
 }

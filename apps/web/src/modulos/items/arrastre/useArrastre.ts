@@ -3,6 +3,7 @@ import type { ItemCat, OpcionesItems, PaginaItems } from '@ecovita/shared';
 import { confirmar, toast } from '@/kit';
 import { enviar } from '../api';
 import { err } from '../util';
+import { CAMBIO, pon, quita } from './clases';
 import { destello, engancharArrastre } from './controlador';
 import type { EstadoDock } from './Dock';
 
@@ -19,7 +20,7 @@ export function useArrastre(ref: RefObject<HTMLElement | null>, d: PaginaItems |
   const destellar = (ids: number[], cod?: boolean) => window.setTimeout(() => ids.forEach((id) => {
     const el = ref.current?.querySelector(`[data-arr="${id}"]`);
     destello(el ?? null);
-    if (cod) el?.querySelectorAll('.ck-code').forEach((c) => { c.classList.remove('is-cambio'); void (c as HTMLElement).offsetWidth; c.classList.add('is-cambio'); });
+    if (cod) el?.querySelectorAll('.ck-code').forEach((c) => { quita(c, CAMBIO); void (c as HTMLElement).offsetWidth; pon(c, CAMBIO); });
   }), 450);
   const codigo = async (datos: Record<string, unknown>, deshacer = true) => {
     try {

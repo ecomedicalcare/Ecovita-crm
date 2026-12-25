@@ -3,6 +3,9 @@ import { Boton, Icono, Modal, toast } from '@/kit';
 import { enviar } from '../api';
 import { err } from '../util';
 import { leerImport } from './excel';
+import { TEXTO } from '@/components/ecognia/tonos';
+import { CAJA } from '../clases';
+import { ZonaArchivo } from '../ZonaArchivo';
 
 /** Importar cambios desde Excel o CSV: lee el archivo aquí, muestra cuántas filas trae y aplica con un resumen de errores. */
 interface Res { actualizados: number; errores: number; detalle_errores: string[]; msg: string }
@@ -19,13 +22,11 @@ export function ModalImportar({ abierto, onCerrar }: { abierto: boolean; onCerra
     <Modal abierto={abierto} onCerrar={cerrar} icono="file-up" titulo="Importar cambios desde Excel" subtitulo="Sube el archivo que exportaste (editado). Cada fila se identifica por su id o su código ITM."
       pie={res ? <Boton variante="primary" onClick={cerrar}>Listo</Boton> : <><Boton onClick={cerrar}>Cancelar</Boton>
         <Boton variante="primary" icono="upload" ocupado={ocupado} disabled={!filas?.length} onClick={() => void aplicar()}>Aplicar {filas?.length ? `${filas.length} fila(s)` : ''}</Boton></>}>
-      <div className="ck-apilado">
-        {!res && <label className="it-drop" onDragOver={(e) => e.preventDefault()} onDrop={(e) => { e.preventDefault(); void elegir(e.dataTransfer.files[0]); }}>
-          <input type="file" accept=".xlsx,.csv" onChange={(e) => void elegir(e.target.files?.[0])} />
-          <span className="it-drop__ico"><Icono n="file-spreadsheet" /></span><span className="it-drop__t"><b>{nombre || 'Arrastra el .xlsx o .csv o toca para elegirlo'}</b>
-            <small>{filas ? `${filas.length} fila(s) con datos` : 'Máx. 5 MB · columnas: id, codigo, nombre, categoria, subcategoria, unidad, precio, estatus'}</small></span></label>}
-        {res && <div className="it-cl__caja"><b><Icono n={res.errores ? 'triangle-alert' : 'circle-check'} /> {res.msg}</b>
-          {res.detalle_errores.length > 0 && <ul className="it-cl__rep">{res.detalle_errores.map((d) => <li key={d}>{d}</li>)}</ul>}</div>}
+      <div className="flex min-w-0 flex-col gap-4">
+        {!res && <ZonaArchivo icono="file-spreadsheet" acepta=".xlsx,.csv" elegir={(f) => void elegir(f)} titulo={nombre || 'Arrastra el .xlsx o .csv o toca para elegirlo'}
+          detalle={filas ? `${filas.length} fila(s) con datos` : 'Máx. 5 MB · columnas: id, codigo, nombre, categoria, subcategoria, unidad, precio, estatus'} />}
+        {res && <div className={CAJA}><b><Icono n={res.errores ? 'triangle-alert' : 'circle-check'} className={res.errores ? TEXTO.aviso : TEXTO.ok} /> {res.msg}</b>
+          {res.detalle_errores.length > 0 && <ul className="m-0 pl-4 text-sm">{res.detalle_errores.map((d) => <li key={d}>{d}</li>)}</ul>}</div>}
       </div>
     </Modal>
   );

@@ -1,9 +1,9 @@
 import { useEffect, useState } from 'react';
 import type { ItemCat } from '@ecovita/shared';
 import { codigoItm } from '@ecovita/shared';
-import { Alternar, Boton, Modal, toast } from '@/kit';
+import { Alternar, Boton, Campo, Modal, toast } from '@/kit';
 
-/** Menú ⋯ › «Cambiar código…» (pedirCodigo de item.js): el número nuevo y si intercambia o corre a los del medio. */
+/** Menú ⋯ › «Cambiar código…»: el número nuevo y si intercambia o corre a los del medio. */
 interface Props { it: ItemCat | null; max: number; modo0: 'intercambiar' | 'correr'; onCerrar: () => void; cambiar: (d: Record<string, unknown>) => Promise<void> }
 
 export function ModalCodigo({ it, max, modo0, onCerrar, cambiar }: Props) {
@@ -20,13 +20,12 @@ export function ModalCodigo({ it, max, modo0, onCerrar, cambiar }: Props) {
     <Modal abierto={!!it} onCerrar={onCerrar} tamano="sm" icono="list-ordered" titulo="Cambiar código" onSubmit={(e) => { e.preventDefault(); void ir(); }}
       subtitulo={it ? `«${it.nombre}» es ${it.codigo}. Escribe el número que quieres darle (1 a ${max}).` : undefined}
       pie={<><Boton onClick={onCerrar}>Cancelar</Boton><Boton type="submit" variante="primary" icono="check" ocupado={ocupado} disabled={!ok}>Cambiar</Boton></>}>
-      <div className="ck-apilado">
-        <div className="ck-field"><label className="ck-label" htmlFor="itNumCod">Número</label>
-          <input id="itNumCod" className="ck-input" type="number" min={1} max={max} value={num} onChange={(e) => setNum(e.target.value)} data-autofocus />
-          <span className="ck-hint">Quedará como <b>{codigoItm(ok ? n : it?.numero ?? 1)}</b></span></div>
+      <div className="flex min-w-0 flex-col gap-4">
+        <Campo id="itNumCod" etiqueta="Número" type="number" inputMode="numeric" min={1} max={max} value={num} onChange={(e) => setNum(e.target.value)} data-autofocus
+          error={num && !ok ? `Escribe un número del 1 al ${max}.` : undefined} ayuda={<>Quedará como <b>{codigoItm(ok ? n : it?.numero ?? 1)}</b></>} />
         <Alternar etiqueta="Qué pasa con el que tenía ese número" valor={modo} onCambiar={(v) => setModo(v as typeof modo)}
           opciones={[{ valor: 'intercambiar', etiqueta: 'Intercambiar', icono: 'arrow-right-left' }, { valor: 'correr', etiqueta: 'Correr', icono: 'arrow-down-up' }]} />
-        <p className="ck-hint">{modo === 'intercambiar' ? `El que tenía ese número se queda con ${it?.codigo ?? ''}.` : 'Los del medio se corren un lugar.'}</p>
+        <p className="m-0 text-sm text-muted-foreground">{modo === 'intercambiar' ? `El que tenía ese número se queda con ${it?.codigo ?? ''}.` : 'Los del medio se corren un lugar.'}</p>
       </div>
     </Modal>
   );

@@ -20,7 +20,7 @@ export function documentoFicha(c: CentroInv, it: ItemDet) {
   const html = `${membrete(c, `<span class="lbl">Ficha de ítem</span><br><strong style="font-size:11pt;color:#0e7490">${h(it.codigo)}</strong><br><span style="font-size:7pt;color:#64748b">${fh(new Date().toISOString())}</span>`)}
 <div class="iv-tit" style="color:#0e7490">${h(it.nombre)}</div><div class="iv-tit2">${prod ? 'Producto con inventario' : 'Servicio médico'} &middot; ${it.estatus === 'activo' ? 'Activo' : 'Inactivo'}</div>
 <h5 class="ev-t iv-t">DATOS DEL ÍTEM</h5>${kv([['Código', it.codigo], ['Tipo', prod ? 'Producto con inventario' : 'Servicio médico'], ['Categoría', it.categoria || '—'], ['Subcategoría', it.subcategoria || '—'],
-  ['Item Unidad', it.unidad || '—'], ['Marca', it.marca || '—'], ['SKU', it.sku || '—'], ['Código de barra', it.codigo_barra || '—'], ['Referencia', it.referencia || '—'], ['Estatus', it.estatus === 'activo' ? 'Activo' : 'Inactivo']])}
+  ['Unidad', it.unidad || '—'], ['Marca', it.marca || '—'], ['SKU', it.sku || '—'], ['Código de barra', it.codigo_barra || '—'], ['Referencia', it.referencia || '—'], ['Estatus', it.estatus === 'activo' ? 'Activo' : 'Inactivo']])}
 <h5 class="ev-t iv-t">PRECIO</h5>${kv([['Precio', dop(it.precio)], ['ITBIS', it.itbis_pct > 0 ? `${num(it.itbis_pct)} %` : 'Exento'], ['Total al paciente', dop(totalItem(it.precio, it.itbis_pct))],
   ...(prod ? [] : [['Duración en la agenda', `${it.duracion_minutos} min`] as [string, string]])])}
 ${prod ? `<h5 class="ev-t iv-t">INVENTARIO</h5>${kv([['Stock actual', num(it.stock_actual)], ['Stock mínimo', num(it.stock_minimo)], ['Costo promedio', dop(it.costo_promedio)], ['Valor en existencia', dop(it.stock_actual * it.costo_promedio)]])}` : ''}

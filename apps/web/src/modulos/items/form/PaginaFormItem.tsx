@@ -1,18 +1,18 @@
 import { useEffect, useState, type FormEvent } from 'react';
-import { Link, useNavigate, useParams } from 'react-router-dom';
+import { useNavigate, useParams } from 'react-router-dom';
 import type { OpcionesItems } from '@ecovita/shared';
-import { Icono, confirmar, toast } from '@/kit';
+import { Boton, CabeceraPagina, Cargando, Pagina, Tarjeta, confirmar, toast } from '@/kit';
 import { useConsulta } from '@/lib/consulta';
 import { CLAVE_OPC, enviar, item, opciones } from '../api';
 import { err } from '../util';
 import { desdeItem, nuevoForm, type FormItem, type PonerForm } from './estado';
 import { SeccionesItem } from './Secciones';
 import { VistaItem } from './Vista';
-import '../items.css';
+import '@/estilos/modulos-propios.css';
 
 /**
- * Formulario de un ítem (item.php?modo=form del CRM): nuevo o editar, con vista previa en vivo, aviso de cambios sin
- * guardar, Ctrl + S y «Guardar y crear otro». Las reglas son las de guardar_item (también se revisan en la API).
+ * Formulario de un ítem: nuevo o editar, con vista previa en vivo, aviso de cambios sin
+ * guardar, Ctrl + S y «Guardar y crear otro». Las reglas también se revisan en la API.
  */
 export default function PaginaFormItem() {
   const { id: idTxt } = useParams(), id = Number(idTxt) || 0, nav = useNavigate();
@@ -34,7 +34,7 @@ export default function PaginaFormItem() {
     const e: Record<string, string> = {};
     if (x.nombre.trim().length < 2) e.nombre = 'El nombre debe tener al menos 2 caracteres.';
     if (!x.categoria_id) e.categoria_id = 'La categoría es obligatoria.';
-    if (!x.unidad_id) e.unidad_id = 'El Item Unidad es obligatorio.';
+    if (!x.unidad_id) e.unidad_id = 'La unidad es obligatoria.';
     if ((Number(x.precio) || 0) < 0) e.precio = 'El precio no puede ser negativo.';
     return e;
   };
@@ -61,17 +61,14 @@ export default function PaginaFormItem() {
   };
   const enviarForm = (e: FormEvent) => { e.preventDefault(); void guardar(false); };
   return (
-    <div className="ck-page ck-apilado it-page">
-      <header className="ck-header">
-        <div><h1 className="ck-title"><span className="ck-title__ico"><Icono n={id ? 'pencil' : 'plus'} /></span> {id ? 'Editar ítem' : 'Nuevo ítem'}</h1>
-          <p className="ck-sub">{id ? f?.nombre || 'Cargando…' : 'Registrar un servicio médico o un producto de inventario'}</p></div>
-        <div className="ck-actions"><Link to="/item" className="ck-btn ck-btn--ghost" onClick={(e) => { if (sucio) { e.preventDefault(); void cancelar(); } }}><Icono n="arrow-left" /> Volver al catálogo</Link></div>
-      </header>
-      {!f || !op ? <div className="ck-card"><div className="eco-esqueleto" aria-busy="true"><i /><i /><i /></div></div> : (
-        <form className="it-form" onSubmit={enviarForm} noValidate>
+    <Pagina>
+      <CabeceraPagina icono={id ? 'pencil' : 'plus'} titulo={id ? 'Editar ítem' : 'Nuevo ítem'} sub={id ? f?.nombre || 'Cargando…' : 'Registrar un servicio médico o un producto de inventario'}
+        acciones={<Boton variante="ghost" icono="arrow-left" onClick={() => (sucio ? void cancelar() : nav('/item'))}>Volver al catálogo</Boton>} />
+      {!f || !op ? <Tarjeta><Cargando /></Tarjeta> : (
+        <form className="grid items-start gap-6 lg:grid-cols-it-form" onSubmit={enviarForm} noValidate>
           <SeccionesItem f={f} op={op as OpcionesItems} poner={poner} errores={errores} />
           <VistaItem f={f} op={op} numero={numero} sucio={sucio} ocupado={ocupado} cancelar={() => void cancelar()} otro={() => void guardar(true)} />
         </form>)}
-    </div>
+    </Pagina>
   );
 }

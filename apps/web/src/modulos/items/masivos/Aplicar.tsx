@@ -1,29 +1,28 @@
 import { useState } from 'react';
 import type { OpcionesItems } from '@ecovita/shared';
-import { Boton, Icono } from '@/kit';
+import { Boton, Campo, Icono, Seleccion, Tarjeta } from '@/kit';
 
-/** «Aplicar a las filas de esta página» (Ronda 12 del CRM): categoría, unidad, estatus o precio (fijar, subir o bajar un %) de una vez. */
+/** «Aplicar a las filas de esta página»: categoría, unidad, estatus o precio (fijar, subir o bajar un %) de una vez. */
 export interface AccionMasiva { campo: 'categoria_id' | 'unidad_id' | 'estatus' | 'precio'; valor: string; modo?: 'fijar' | 'subir' | 'bajar' }
 
 export function AplicarPagina({ op, n, aplicar }: { op: OpcionesItems; n: number; aplicar: (a: AccionMasiva) => void }) {
   const [campo, setCampo] = useState<AccionMasiva['campo']>('categoria_id'), [valor, setValor] = useState(''), [modo, setModo] = useState<'fijar' | 'subir' | 'bajar'>('fijar');
   const ok = valor !== '' && (campo !== 'precio' || Number(valor) >= 0);
+  const S = 'min-w-0 flex-none basis-48 max-sm:flex-1';
+  const elegir = (xs: { valor: string; etiqueta: string }[]) => [{ valor: '', etiqueta: 'Elegir' }, ...xs];
   return (
-    <div className="ck-card it-ma__apl">
-      <b className="it-ma__apl-t"><Icono n="wand-sparkles" /> Aplicar a las {n} filas de esta página</b>
-      <select className="ck-select" value={campo} onChange={(e) => { setCampo(e.target.value as AccionMasiva['campo']); setValor(''); }} aria-label="Qué cambiar">
-        <option value="categoria_id">Categoría</option><option value="unidad_id">Item Unidad</option><option value="estatus">Estatus</option><option value="precio">Precio</option></select>
-      {campo === 'categoria_id' && <select className="ck-select" value={valor} onChange={(e) => setValor(e.target.value)} aria-label="Categoría"><option value="">— Elegir —</option>
-        {op.categorias.filter((c) => c.activo).map((c) => <option key={c.id} value={c.id}>{c.nombre}</option>)}</select>}
-      {campo === 'unidad_id' && <select className="ck-select" value={valor} onChange={(e) => setValor(e.target.value)} aria-label="Unidad"><option value="">— Elegir —</option>
-        {op.unidades.filter((u) => u.activo).map((u) => <option key={u.id} value={u.id}>{u.nombre}</option>)}</select>}
-      {campo === 'estatus' && <select className="ck-select" value={valor} onChange={(e) => setValor(e.target.value)} aria-label="Estatus"><option value="">— Elegir —</option>
-        <option value="activo">Activo</option><option value="inactivo">Inactivo</option></select>}
-      {campo === 'precio' && <><select className="ck-select" value={modo} onChange={(e) => setModo(e.target.value as typeof modo)} aria-label="Cómo cambiar el precio">
-        <option value="fijar">Fijar en RD$</option><option value="subir">Subir un %</option><option value="bajar">Bajar un %</option></select>
-        <input className="ck-input it-ma__num" type="number" min={0} step="0.01" value={valor} onChange={(e) => setValor(e.target.value)} placeholder={modo === 'fijar' ? '0.00' : '%'} aria-label="Valor" /></>}
+    <Tarjeta libre clase="flex flex-wrap items-center gap-2 p-4">
+      <b className="mr-1 inline-flex items-center gap-2 text-sm [&>svg]:size-4 [&>svg]:text-primary"><Icono n="wand-sparkles" /> Aplicar a las {n} filas de esta página</b>
+      <Seleccion className={S} aria-label="Qué cambiar" valor={campo} onCambiar={(v) => { setCampo(v as AccionMasiva['campo']); setValor(''); }}
+        opciones={[{ valor: 'categoria_id', etiqueta: 'Categoría' }, { valor: 'unidad_id', etiqueta: 'Unidad' }, { valor: 'estatus', etiqueta: 'Estatus' }, { valor: 'precio', etiqueta: 'Precio' }]} />
+      {campo === 'categoria_id' && <Seleccion className={S} aria-label="Categoría" valor={valor} onCambiar={setValor} opciones={elegir(op.categorias.filter((c) => c.activo).map((c) => ({ valor: String(c.id), etiqueta: c.nombre })))} />}
+      {campo === 'unidad_id' && <Seleccion className={S} aria-label="Unidad" valor={valor} onCambiar={setValor} opciones={elegir(op.unidades.filter((u) => u.activo).map((u) => ({ valor: String(u.id), etiqueta: u.nombre })))} />}
+      {campo === 'estatus' && <Seleccion className={S} aria-label="Estatus" valor={valor} onCambiar={setValor} opciones={elegir([{ valor: 'activo', etiqueta: 'Activo' }, { valor: 'inactivo', etiqueta: 'Inactivo' }])} />}
+      {campo === 'precio' && <><Seleccion className={S} aria-label="Cómo cambiar el precio" valor={modo} onCambiar={(v) => setModo(v as typeof modo)}
+        opciones={[{ valor: 'fijar', etiqueta: 'Fijar en RD$' }, { valor: 'subir', etiqueta: 'Subir un %' }, { valor: 'bajar', etiqueta: 'Bajar un %' }]} />
+        <Campo className="min-w-0 flex-none basis-28" claseEntrada="text-right" type="number" inputMode="decimal" min={0} step="0.01" value={valor} onChange={(e) => setValor(e.target.value)} placeholder={modo === 'fijar' ? '0.00' : '%'} aria-label="Valor" /></>}
       <Boton variante="soft" icono="check" disabled={!ok} onClick={() => aplicar({ campo, valor, modo })}>Aplicar</Boton>
-      <small className="ck-muted">Quedan marcadas y se guardan con «Guardar cambios».</small>
-    </div>
+      <small className="text-xs text-muted-foreground">Quedan marcadas y se guardan con «Guardar cambios».</small>
+    </Tarjeta>
   );
 }

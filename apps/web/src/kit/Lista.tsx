@@ -55,8 +55,12 @@ export function CeldaTitulo({ clase, children }: { clase?: string; children: Rea
   return <div className={cn('ck-fila__main ck-fila__t', clase)} role="cell">{children}</div>;
 }
 
-export function Fila({ clase, marcada, color, onAbrir, children }: {
+export function Fila({ clase, marcada, color, onAbrir, titulo, datos, children }: {
   clase?: string;
+  /** Ayuda al pasar el mouse (p. ej. «arrastra para cambiar el código»). */
+  titulo?: string;
+  /** Atributos `data-*` que usa la página (arrastre, animación FLIP). */
+  datos?: Record<`data-${string}`, string | number | undefined>;
   /** Elegida en la selección múltiple. */
   marcada?: boolean;
   /** Color del estado: la franja fina del borde izquierdo. */
@@ -66,7 +70,7 @@ export function Fila({ clase, marcada, color, onAbrir, children }: {
   children: ReactNode;
 }) {
   return (
-    <div role="row" aria-selected={marcada} className={cn('ck-fila', onAbrir && 'is-click', marcada && 'is-sel', clase)}
+    <div role="row" aria-selected={marcada} title={titulo} {...datos} className={cn('ck-fila', onAbrir && 'is-click', marcada && 'is-sel', clase)}
       style={color ? ({ '--k': color } as CSSProperties) : undefined}
       onClick={onAbrir && ((e) => { if (!(e.target as HTMLElement).closest('a, button, input, label')) onAbrir(); })}>{children}</div>
   );
