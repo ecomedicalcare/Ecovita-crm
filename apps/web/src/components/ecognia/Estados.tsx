@@ -32,7 +32,8 @@ export function Estados<T extends string>({
   return (
     <div role="group" aria-label={etiqueta} className={cn('flex max-w-full min-w-0 flex-wrap gap-2', className)}>
       {opciones.map((o) => {
-        const on = o.valor === valor, tono: Tono = o.tono ?? 'neutro';
+        const on = o.valor === valor,
+          tono: Tono = o.tono ?? 'neutro';
         return (
           <button
             key={o.valor}

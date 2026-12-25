@@ -37,7 +37,7 @@ Es una revisión estática del código: señala dónde mirar; la revisión final
 | contactos | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | — | ✓ | ✓ | ✓ | ✓ | ✓ | — | 100% |
 | docmed | ⚠ | ✓ | — | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ⚠ | — | 82% |
 | empresas | ✓ | ✓ | — | ✓ | ✓ | ✓ | — | ✓ | — | ✓ | ✓ | ✓ | ✓ | 100% |
-| evaluaciones | ✓ | ✓ | ⚠ | ✓ | ✓ | ⚠ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | 85% |
+| evaluaciones | ✓ | ✓ | ⚠ | ✓ | ✓ | — | — | ✓ | — | ✓ | ✓ | ✓ | ✓ | 90% |
 | gastoexpress | — | ✓ | — | — | ✓ | ✓ | — | ✓ | ✓ | ✓ | ✓ | ✓ | — | 100% |
 | historia | ⚠ | ✓ | ✓ | ✓ | ✓ | ⚠ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | 85% |
 | inicio | ✓ | ✓ | — | — | ✓ | — | — | ✓ | — | ✓ | ✓ | ✓ | ✓ | 100% |
@@ -284,20 +284,20 @@ Es una revisión estática del código: señala dónde mirar; la revisión final
 - ✓ **Oscuro**: variables del kit
 - ✓ **Gráficas 3D**: 1 con 2D · 3D
 
-### evaluaciones — 85%
+### evaluaciones — 90%
 
 - ✓ **Pestañas**: 1 PestanasGoo
-- ✓ **Botones**: 110 del kit · 28 <button> propios
-- ⚠ **Listas**: 0 listas del kit y 1 <table> propia(s) (vista previa)
+- ✓ **Botones**: 108 del kit · 6 <button> propios
+- ⚠ **Listas**: 0 listas del kit y 2 <table> propia(s) (vista previa)
 - ✓ **Paginación**: 1 Paginacion
-- ✓ **Modales**: 75 usos
-- ⚠ **Apilado**: sin ck-apilado: evaluaciones/form/PaginaFormEval.tsx
-- ✓ **Scroll**: 2 hoja(s) con scroll cuidado
-- ✓ **Colores**: 59 usos del acento · 68 colores fijos en TSX
-- ✓ **Responsive**: 9 @container · 12 @media
-- ✓ **Estados**: 20
-- ✓ **Íconos**: 110 Icono · 1 <svg> propios
-- ✓ **Oscuro**: 256 variables del kit · 29 reglas de oscuro
+- ✓ **Modales**: 73 usos
+- — **Apilado**
+- — **Scroll**
+- ✓ **Colores**: 6 usos del acento · 61 colores fijos en TSX
+- — **Responsive**: usa solo el kit
+- ✓ **Estados**: 12
+- ✓ **Íconos**: 39 Icono · 2 <svg> propios
+- ✓ **Oscuro**: variables del kit
 - ✓ **Gráficas 3D**: 1 con 2D · 3D
 
 ### gastoexpress — 100%
