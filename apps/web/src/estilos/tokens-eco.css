@@ -1,0 +1,81 @@
+/*
+ * Eco a pantalla completa (eco-1b, Carlos 25-dic-2026) y su esfera chica en la cabecera. Es de la plataforma: siempre la
+ * noche y los colores de Ecognia (docs/marca-ecognia.md §2 y §4.1), en claro, en oscuro y con cualquier paleta.
+ */
+@theme {
+  --animate-eco-abre: eco-abre 0.9s cubic-bezier(0.4, 0, 0.2, 1) both;
+  --animate-eco-cierra: eco-cierra 0.45s cubic-bezier(0.5, 0, 0.15, 1) both;
+  --animate-eco-orbe: spin 9s linear infinite;
+  /* El fondo nace del botón que lo abrió: escena.ts le da el punto */
+  @keyframes eco-abre {
+    from {
+      clip-path: circle(0 at var(--eco-x, 50%) var(--eco-y, 50%));
+    }
+    to {
+      clip-path: circle(150vmax at var(--eco-x, 50%) var(--eco-y, 50%));
+    }
+  }
+  @keyframes eco-cierra {
+    from {
+      clip-path: circle(150vmax at var(--eco-x, 50%) var(--eco-y, 50%));
+    }
+    to {
+      clip-path: circle(0 at var(--eco-x, 50%) var(--eco-y, 50%));
+    }
+  }
+}
+/* Capa de Eco: tapa toda la pantalla, debajo de las ventanas del kit (9700) y de los avisos. Dentro, las piezas del kit
+   toman la noche de Ecognia aunque la persona tenga otra paleta. */
+@utility eco-noche {
+  z-index: 9690;
+  --ck-acc: #5eead4;
+  --ck-acc2: #a5b4fc;
+  --eco-acc: #0d8f86;
+  --eco-acc2: #4338ca;
+  --eco-grad-boton: linear-gradient(135deg, #0d8f86, #2a62a8 50%, #4338ca);
+  --ck-text: #e8f6ff;
+  --ck-muted: #a9c6dc;
+  --ck-card: #121f42;
+  --ck-soft: #1a2a50;
+  --ck-line: #33496b;
+  background:
+    radial-gradient(circle at 15% 0, rgb(13 148 136 / 0.26), transparent 46%),
+    radial-gradient(circle at 90% 105%, rgb(79 70 229 / 0.3), transparent 50%), var(--color-noche-2);
+}
+/* La cifra de cada módulo, con el brillo de la esfera; la que pide atención, en ámbar */
+@utility eco-cifra {
+  color: #fff;
+  text-shadow: 0 0 22px rgb(94 234 212 / 0.55);
+}
+@utility eco-cifra-aviso {
+  color: #ffd88a;
+  text-shadow: 0 0 22px rgb(255 184 77 / 0.45);
+}
+/* Celular: la esfera toma el alto que sobra y los resultados van debajo en dos columnas */
+@utility grid-rows-eco {
+  grid-template-rows: minmax(8rem, 1fr);
+}
+/* El hueco donde se dibuja la esfera, y la parte que se toca: un círculo de su mismo tamaño */
+@utility eco-hueco {
+  container-type: size;
+}
+@utility eco-hueco-toque {
+  width: min(80cqw, 80cqh);
+  aspect-ratio: 1;
+}
+/* Esfera chica de la cabecera: el núcleo con la luz arriba y un reflejo que gira */
+@utility eco-orbe {
+  border-radius: 9999px;
+  background: radial-gradient(circle at 36% 30%, #fff 0 6%, #5eead4 24%, #0d9488 52%, #4f46e5 100%);
+  box-shadow:
+    0 0 0 3px rgb(13 148 136 / 0.16),
+    0 0 12px rgb(79 70 229 / 0.45);
+}
+@utility eco-orbe-luz {
+  border-radius: 9999px;
+  background: conic-gradient(transparent 0 55%, rgb(255 255 255 / 0.55) 78%, transparent 92%);
+}
+/* El carril de la barra de scroll queda fuera de cualquier capa: mientras Eco está abierto se pinta de noche */
+html:has(.eco-noche) {
+  background: var(--color-noche-2);
+}

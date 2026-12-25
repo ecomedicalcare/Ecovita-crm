@@ -25,6 +25,8 @@ export interface Tema {
   relacionadas?: readonly string[];
   /** Consulta de solo lectura: contesta con una cifra del momento. */
   dato?: (q: Quien, p: Periodo | null, mias: boolean) => Promise<string>;
+  /** La respuesta nombra a un paciente: se ve en la pantalla, pero nunca se lee en voz alta. */
+  reservado?: boolean;
   /** Cuánto pesa frente a los demás (los «dónde está…» automáticos pesan menos que una explicación). */
   peso?: number;
   /** Palabras sueltas que llevan a él (las del menú). */

@@ -1,5 +1,5 @@
 /**
- * Flujo 55 · eco-1: Eco contesta con su guía y con datos reales según el permiso, pregunta cuando duda, dice cuando no
+ * Flujo 55 · eco-1 y eco-1b (la esfera): Eco contesta con su guía y con datos reales según el permiso, pregunta cuando duda, dice cuando no
  * sabe, y el superadmin le enseña lo que faltaba. Sin IA ni servicios externos. Datos FICTICIOS; deja todo como estaba.
  */
 import { expect, test, type Page } from '@playwright/test';
@@ -26,6 +26,27 @@ test('la API: datos con permiso, administración solo del superadmin', async ({ 
   expect((await request.get('/api/eco/admin/panel', { headers: medico.headers })).status()).toBe(403);
   expect((await request.post('/api/eco/preguntar', { data: { texto: 'hola' } })).status()).toBe(401);
   await s.enviar('eco/preguntar', { texto: '' }, 422);
+});
+
+test('la esfera: enseña cada módulo, lo abre de cerca, pasa al chat y devuelve el foco', async ({ page, request }) => {
+  const s = await sesion(request), r = await s.leer('eco/resumen');
+  expect(r.fallas).toEqual([]);
+  expect(r.tarjetas.map((t: { clave: string }) => t.clave)).toEqual(['agenda', 'ventas', 'pacs', 'pacientes', 'tareas', 'inventario']);
+  const medico = await (await sesion(request, 'e2e-medico')).leer('eco/resumen');
+  expect(medico.tarjetas.map((t: { clave: string }) => t.clave)).not.toContain('ventas');
+  await entrar(page);
+  await pasarTerminos(page);
+  await page.goto('/agenda');
+  const eco = await abrir(page);
+  await eco.getByRole('button', { name: /^Pacientes: / }).click();
+  await expect(eco.getByRole('region', { name: 'Pacientes' }).getByText('Pacientes activos')).toBeVisible();
+  await eco.getByRole('button', { name: 'Ver todo' }).click();
+  await expect(eco.getByRole('button', { name: /^Inventario: / })).toBeVisible();
+  await eco.getByRole('radio', { name: 'Chat' }).click();
+  await expect(eco.getByText('Pregúntame cómo se hace algo')).toBeVisible();
+  await page.keyboard.press('Escape');
+  await expect(eco).toBeHidden();
+  await expect(page.getByRole('button', { name: 'Preguntarle a Eco' })).toBeFocused();
 });
 
 test('el chat: contesta, lleva a la pantalla, y aprende lo que no sabía', async ({ page }) => {
