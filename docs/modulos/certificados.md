@@ -227,3 +227,8 @@ Permisos: `puede_ver/crear/editar/anular/eliminar_certificados`. Acento del mód
   instante. `pdf_firma`/`pdf_sello` en null = lo de Configuraciones («Usar lo de Configuraciones» lo restablece). Queda en el
   historial del certificado y en la bitácora; la página pública de validación también respeta la firma apagada.
 - Pestañas de idioma en Plantillas más pequeñas, con bandera y separadas de la guía y de las tarjetas.
+
+## con-4 · Licencia médica y constancia de asistencia (Carlos, 25-dic-2026)
+- [x] Dos tipos nuevos (migración 150) que nacen de una consulta del Consultorio: comparten número, firma, QR, validación,
+      anulación, correo y listado con los demás. No llevan vigencia ni cobro.
+- [x] Sus textos se editan en Plantillas, con los datos del reposo o de la hora de entrada y salida.

@@ -13,7 +13,8 @@ import { exigirQrCert } from './emision';
  * pase del paciente (fecha de nacimiento, Q3) y si sigue vigente.
  */
 const TIPOS: Record<string, string> = { escolar: 'Certificado Escolar', academico: 'Certificado Académico', laboral: 'Certificado Laboral', viaje: 'Certificado de Viaje',
-  aptitud_fisica: 'Certificado de Aptitud Física', buena_salud: 'Certificado de Buena Salud' };
+  aptitud_fisica: 'Certificado de Aptitud Física', buena_salud: 'Certificado de Buena Salud',
+  licencia: 'Licencia médica', asistencia: 'Constancia de asistencia' };
 
 /** Encabezado de la página pública (logo blanco, RNC, teléfono, WhatsApp, dirección). */
 export async function centroVal() {

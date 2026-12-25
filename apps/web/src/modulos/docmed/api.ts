@@ -2,7 +2,7 @@ import type { PrellenarDocs, DocEditar, DocFila, ExpedienteDocs, MedVademecum, O
 import { api } from '@/lib/api';
 import { invalidar } from '@/lib/consulta';
 import { toast } from '@/kit';
-import { escribirDoc } from '@/lib/ventanaDoc';
+import { abrirEspera, escribirDoc } from '@/lib/ventanaDoc';
 
 /** Recetas y Órdenes (indicaciones-actions.php → /api/docmed/:accion). */
 const B = '/api/docmed/';
@@ -36,10 +36,9 @@ export async function enviar<T = { ok: true; msg: string }>(accion: string, dato
 }
 
 /** Abre el documento (o varios) en una pestaña con el mismo diseño del PDF del CRM, listo para imprimir o guardar. */
-export async function abrirPdf(ids: number[], contar = true) {
-  const v = window.open('', '_blank');
+export async function abrirPdf(ids: number[], contar = true, abierta?: Window | null) {
+  const v = abierta === undefined ? abrirEspera() : abierta;
   if (!v) return toast('warn', 'El navegador bloqueó la ventana: permite las ventanas emergentes para ver el PDF.');
-  v.document.write('<p style="font:14px system-ui;padding:2rem;color:#475569">Preparando el documento…</p>');
   try {
     const [{ docReceta }, ...docs] = await Promise.all([import('./diseno/documento'), ...ids.map((id) => api<PdfDoc>(`${B}pdf?id=${id}${contar ? '' : '&contar=0'}`, { cache: 'no-store' }))]);
     escribirDoc(v, await docReceta(docs as PdfDoc[]));

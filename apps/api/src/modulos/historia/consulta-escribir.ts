@@ -7,6 +7,7 @@ import { CIE10 } from './cie10';
 import { VERSION_CONSULTA, esAdmin, esAutor, exigir, log, medicoPorId, nombreUsuario, puede, puedeConsultar, puedeEditarConsulta, type Quien } from './comun';
 import { hcOError, quitarNoAplica, tocar } from './escribir';
 import { ahoraRd, bool, fecha, fechaHora, hoyRd, signosLimpiar, signosVacios, txt, viaNorm } from './util';
+import { devolver, MOTIVO_CAMBIO, reemplazar } from './reemplazo';
 
 /** Consulta: guardar borrador o cerrar (con signos y medicación), descartar borrador, reabrir (superadmin) y adendas. */
 type In = Record<string, unknown>;
@@ -124,10 +125,14 @@ export async function consultaGuardar(q: Quien, i: In, p: Peticion) {
     }
     // Al cerrar: los medicamentos pasan a la medicación del paciente (prescrito_por es el usuario; el médico está en la consulta)
     if (cerrar && meds.length) {
-      for (const m of meds)
+      for (const m of meds) {
+        const luego = await reemplazar(c, { hid, cid, fecha: fechaC }, m);
+        if (luego) avisos.push(`«${m.medicamento}» queda en el historial: una consulta posterior ya lo cambió.`);
         await ej(`INSERT INTO clinico.hc_tratamientos (historia_clinica_id, consulta_id, medicamento, medicamento_id, principio_activo, dosis, via, frecuencia, duracion,
-                    fecha_inicio, activo, indicaciones, prescrito_por) VALUES (:hid, :cid, :medicamento, :medicamento_id, :principio_activo, :dosis, :via, :frecuencia,
-                    :duracion, :fi, true, :indicaciones, :pp)`, { ...m, hid, cid, fi: fechaC.slice(0, 10), pp: q.uid }, c);
+                    fecha_inicio, activo, indicaciones, prescrito_por, fecha_fin, finalizado_en, motivo_fin, reemplazado_en_consulta) VALUES (:hid, :cid, :medicamento, :medicamento_id, :principio_activo, :dosis, :via,
+                    :frecuencia, :duracion, :fi, :act, :indicaciones, :pp, :ffin, CASE WHEN :act THEN NULL ELSE now() END, :mot, :por)`,
+          { ...m, hid, cid, fi: fechaC.slice(0, 10), pp: q.uid, act: !luego, ffin: luego?.desde ?? null, mot: luego ? MOTIVO_CAMBIO : null, por: luego?.consulta ?? null }, c);
+      }
       await quitarNoAplica(hc, 'tratamientos', c);
     }
     await tocar(hid, q.uid, c);
@@ -145,6 +150,10 @@ export async function consultaEliminar(q: Quien, i: In, p: Peticion) {
   if (!c) throw err('Consulta no encontrada.', 404, 'no_encontrado');
   if (c.estado !== 'borrador') throw err('Una consulta cerrada no se elimina: forma parte del expediente.', 403, 'sin_permiso');
   if (!esAdmin(q) && !esAutor(c, q)) throw err('Solo el autor puede descartar este borrador.', 403, 'sin_permiso');
+  // con-4: lo que el paciente ya se llevó firmado no puede quedar sin su consulta
+  if (await uno(`SELECT 1 FROM documentos.indicaciones WHERE consulta_id = :id AND ${V} AND estado <> 'anulada'
+                 UNION ALL SELECT 1 FROM documentos.certificados WHERE consulta_id = :id AND ${V} AND estado <> 'anulado' LIMIT 1`, { id: c.id }))
+    throw err('Esta consulta ya tiene documentos emitidos: anúlalos antes de descartarla.', 409, 'con_documentos');
   await ej(`UPDATE clinico.hc_consultas SET deleted_at = now(), deleted_by = :uid, motivo_borrado = 'Borrador descartado' WHERE id = :id`, { uid: q.uid, id: c.id });
   await log(q, 'consulta_descartar', `Borrador #${c.id} descartado`, p, Number(c.historia_clinica_id));
   return { ok: true as const, msg: 'Borrador descartado.' };
@@ -162,6 +171,7 @@ export async function consultaReabrir(q: Quien, i: In, p: Peticion) {
     // los medicamentos que generó vuelven al borrador (y salen de la medicación del paciente)
     const tr = await sel(`SELECT medicamento, medicamento_id, principio_activo, dosis, via, frecuencia, duracion, indicaciones FROM clinico.hc_tratamientos
                            WHERE consulta_id = :id AND ${V} ORDER BY id`, { id: c.id }, x);
+    await devolver(x, Number(c.id));
     await ej(`UPDATE clinico.hc_tratamientos SET deleted_at = now(), deleted_by = :uid, motivo_borrado = 'Consulta reabierta' WHERE consulta_id = :id AND ${V}`, { id: c.id, uid: q.uid }, x);
     await ej(`UPDATE clinico.hc_consultas SET estado = 'borrador', cerrada_en = NULL, cerrada_por = NULL, tratamientos_borrador = :tb, actualizado_en = now() WHERE id = :id`,
       { tb: tr.length ? JSON.stringify(tr) : null, id: c.id }, x);

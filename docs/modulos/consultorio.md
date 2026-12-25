@@ -34,7 +34,11 @@ servicios de Historia, y la sala y el estado de la cita son los de la Agenda.
 - [x] Finalizar: cierra la consulta, completa la cita y ofrece al siguiente. Si la cita necesita su factura, la consulta
   queda finalizada, la cita sigue abierta y se avisa.
 - [x] Finalizada: solo lectura, imprimir y agregar adenda.
-- [ ] Documentos dentro de la consulta, más Licencia y Constancia (con-4). Hoy se abren en otra pestaña con el paciente puesto.
+- [x] Documentos dentro de la consulta (con-4): receta, orden, referimiento, certificado médico, licencia médica y
+  constancia de asistencia se emiten sin salir, con el paciente, el médico y el diagnóstico puestos. Cada uno se guarda o
+  se guarda e imprime, y queda en la lista «Documentos emitidos», con ver e imprimir.
+- [x] Licencia médica (reposo desde, días y hasta) y Constancia de asistencia (entrada y salida, a quién se dirige): se
+  numeran, firman, validan y anulan como los certificados. No vencen y no se cobran aparte.
 
 ## Reglas
 - Cada médico ve solo lo suyo y lo decide la API: pedir la bandeja, la cita o la consulta de otro responde 403. Solo el
@@ -43,6 +47,12 @@ servicios de Historia, y la sala y el estado de la cita son los de la Agenda.
 - Las notas privadas de otros médicos no llegan a la pantalla.
 - Bitácora: abrir (una vez cada 30 minutos por consulta), atender, guardar, finalizar y descartar.
 
+- Al recetar de nuevo un medicamento que el paciente ya toma, el anterior pasa a su historia con «Cambio de medicamento».
+- Reabrir o cerrar tarde una consulta vieja nunca deja dos dosis activas: manda la consulta más reciente.
+- Si el texto de la licencia no coincide con los campos (días, fechas, diagnóstico), se avisa antes de firmar.
+- Lo emitido lo corrige y lo traduce solo quien lo firmó (o el superadmin).
+- Los botones de documentos salen según los permisos de Recetas y de Certificados: el médico necesita también esos.
+- Una consulta con documentos emitidos no se descarta: primero se anulan.
 - Un signo fuera de lo que acepta la base se marca al escribirlo y no deja finalizar.
 - Descartar devuelve al paciente a la sala si la cita sigue abierta.
 

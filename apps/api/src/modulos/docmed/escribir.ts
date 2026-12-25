@@ -3,6 +3,7 @@ import type { MedDoc } from '@ecovita/shared';
 import { ej, sel, tx, uno, type Cliente } from '@/lib/pg';
 import type { Peticion } from '../acceso/registro';
 import { cfgBool } from '../acceso/config';
+import { ligarConsulta, ligarEmitido } from '../consultorio/ligar';
 import { err, exigir, log, puede, vigDefecto, type Quien } from './comun';
 import { tipoDoc, tiposDoc } from './tipos';
 import { clasificar, signosLimpiar, sumar, txt } from './util';
@@ -57,7 +58,7 @@ async function insertarMeds(c: Cliente, id: number, meds: MedDoc[]) {
       d: m.dosis, via: m.via_administracion || 'oral', f: m.frecuencia, du: m.duracion, ct: m.cantidad_total || null, ie: m.instrucciones_esp || null }, c);
 }
 
-interface Nuevo { tipo: string; grupo: string | null; pac: number; med: number | null; usuario: number | null; fecha: string; cuerpo: string; dx: string | null; signos: string | null }
+interface Nuevo { tipo: string; grupo: string | null; pac: number; med: number | null; usuario: number | null; fecha: string; cuerpo: string; dx: string | null; signos: string | null; cons?: number | null }
 async function insertar(c: Cliente, d: Nuevo, uid: number) {
   const t = await tipoDoc(d.tipo), dias = await vigDefecto(), pre = `${t.prefijo}-${d.fecha.slice(0, 4)}-`;
   await ej('SELECT pg_advisory_xact_lock(hashtext(:k))', { k: `docmed_${pre}` }, c);
@@ -65,16 +66,18 @@ async function insertar(c: Cliente, d: Nuevo, uid: number) {
       FROM documentos.indicaciones WHERE numero_indicacion LIKE :p`, { l: pre.length + 1, p: `${pre}%` }, c))?.n ?? 1);
   const numero = `${pre}${String(n).padStart(4, '0')}`;
   const id = Number((await uno<{ id: number }>(`INSERT INTO documentos.indicaciones (numero_indicacion, tipo, grupo, paciente_id, medico_usuario_id, medico_ref_id, fecha_emision, cuerpo, diagnostico, signos,
-      qr_token, estado, veces_impresa, creado_por, creado_en, actualizado_en, fecha_vencimiento, dias_vigencia, plantilla_id)
-    VALUES (:numero, :tipo, :grupo, :pac, :usuario, :med, :fecha, :cuerpo, :dx, :signos, :qr, 'activa', 0, :uid, now(), now(), :vence, :dias,
+      qr_token, estado, veces_impresa, creado_por, creado_en, actualizado_en, fecha_vencimiento, dias_vigencia, consulta_id, plantilla_id)
+    VALUES (:numero, :tipo, :grupo, :pac, :usuario, :med, :fecha, :cuerpo, :dx, :signos, :qr, 'activa', 0, :uid, now(), now(), :vence, :dias, :cons,
       (SELECT pl.id FROM documentos.plantillas pl WHERE :nuevo AND pl.tipo = 'receta' AND pl.idioma = 'es' AND pl.estado = 'publicada' AND pl.deleted_at IS NULL LIMIT 1)) RETURNING id`,
-  { ...d, numero, qr: randomBytes(16).toString('hex'), uid, vence: sumar(d.fecha, dias), dias, nuevo: await cfgBool('indicacion_diseno_nuevo', false) }, c))!.id);
+  { ...d, cons: d.cons ?? null, numero, qr: randomBytes(16).toString('hex'), uid, vence: sumar(d.fecha, dias), dias, nuevo: await cfgBool('indicacion_diseno_nuevo', false) }, c))!.id);
   return { id, numero, tipo: d.tipo, label: t.label };
 }
 
 export async function emitir(q: Quien, i: In, p: Peticion) {
   exigir(puede(q, 'puede_crear_indicaciones'), 'No tienes permiso para emitir documentos.');
-  const b = await base(i);
+  // con-4: desde la consulta firma siempre su médico
+  const cons = await ligarConsulta(q, i.consulta_id, Number(i.paciente_id) || 0);
+  const b = await base(cons ? { ...i, medico_id: cons.medico } : i);
   const tipos = new Map((await tiposDoc()).map((t) => [t.clave, t]));
   const meds = medsLimpiar(i.medicamentos);
   const docs: { tipo: string; cuerpo: string }[] = [];
@@ -90,13 +93,13 @@ export async function emitir(q: Quien, i: In, p: Peticion) {
   const creados = await tx(async (c) => {
     const out = [];
     for (const d of docs) {
-      const x = await insertar(c, { ...d, grupo, pac: b.pac, med: b.med, usuario: b.usuario, fecha: b.fecha, dx: b.dx, signos: b.signos }, q.uid);
+      const x = await insertar(c, { ...d, grupo, pac: b.pac, med: b.med, usuario: b.usuario, fecha: b.fecha, dx: b.dx, signos: b.signos, cons: cons?.id }, q.uid);
       if (d.tipo === 'receta') await insertarMeds(c, x.id, meds);
       out.push(x);
     }
     return out;
   });
-  for (const x of creados) await log(q, 'crear', `${x.label} ${x.numero} emitida`, p, x.id);
+  for (const x of creados) await log(q, 'crear', `${x.label} ${x.numero} emitida${cons ? ` en la consulta #${cons.id}` : ''}`, p, x.id);
   return { ok: true as const, msg: creados.length === 1 ? `${creados[0]!.label} ${creados[0]!.numero} emitida.` : `${creados.length} documentos emitidos.`, docs: creados, paciente_id: b.pac, grupo };
 }
 
@@ -106,7 +109,9 @@ export async function editar(q: Quien, i: In, p: Peticion) {
   const a = await uno<Record<string, unknown>>('SELECT * FROM documentos.indicaciones WHERE id = :id AND deleted_at IS NULL', { id });
   if (!a) throw err('Documento no encontrado.', 404, 'no_encontrado');
   if (a.estado === 'anulada') throw err('No se puede editar un documento anulado.');
-  const b = await base(i), tipo = String(a.tipo ?? 'general');
+  // con-4: lo emitido desde una consulta lo corrige su médico, sin cambiarle el paciente ni la firma
+  const cons = await ligarEmitido(q, a.consulta_id, Number(a.paciente_id), a.medico_ref_id);
+  const b = await base(cons ? { ...i, paciente_id: a.paciente_id, medico_id: cons.medico } : i), tipo = String(a.tipo ?? 'general');
   let cuerpo = String(i.cuerpo ?? '').trim().slice(0, 20000), meds = medsLimpiar(i.medicamentos);
   exigirPosologia(meds);
   if (tipo === 'receta') { if (!meds.length) throw err('Una receta necesita al menos un medicamento.'); cuerpo = ''; }
@@ -168,7 +173,9 @@ export async function restaurar(q: Quien, i: In, p: Peticion) {
   exigir(puede(q, 'puede_restaurar_indicaciones'), 'No tienes permiso para restaurar documentos.');
   const ids = [...new Set((Array.isArray(i.ids) ? i.ids : [i.id]).map(Number).filter((x) => x > 0))].slice(0, 200);
   const r = await sel<{ id: number; numero_indicacion: string }>(`UPDATE documentos.indicaciones SET deleted_at = NULL, deleted_by = NULL, motivo_borrado = NULL
-      WHERE id IN (:ids) AND deleted_at IS NOT NULL RETURNING id::int, numero_indicacion`, { ids: ids.length ? ids : [0] });
+      WHERE id IN (:ids) AND deleted_at IS NOT NULL
+    AND (consulta_id IS NULL OR EXISTS (SELECT 1 FROM clinico.hc_consultas k WHERE k.id = consulta_id AND k.deleted_at IS NULL)) RETURNING id::int, numero_indicacion`, { ids: ids.length ? ids : [0] });
   for (const x of r) await log(q, 'restaurar', `Documento ${x.numero_indicacion} restaurado de la papelera`, p, x.id);
+  if (!r.length) throw err('No se puede restaurar: ya no está en la papelera o su consulta se descartó.', 409, 'sin_consulta');
   return { ok: true as const, msg: r.length === 1 ? `${r[0]!.numero_indicacion} restaurado.` : `${r.length} documentos restaurados.` };
 }

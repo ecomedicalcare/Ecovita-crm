@@ -2,6 +2,9 @@
 // Generado desde el CRM: si allá cambia una etiqueta, se vuelve a copiar aquí.
 export const ETIQUETAS: Record<string, { es: string; en: string }> = {
   certificado_medico: { es: 'CERTIFICADO MÉDICO', en: 'MEDICAL CERTIFICATE' },
+  licencia_medica: { es: 'LICENCIA MÉDICA', en: 'MEDICAL LEAVE' },
+  constancia_asistencia: { es: 'CONSTANCIA DE ASISTENCIA', en: 'CERTIFICATE OF ATTENDANCE' },
+  dirigido_a: { es: 'Dirigido a:', en: 'To:' },
   fecha_emision: { es: 'Fecha emisión:', en: 'Issue date:' },
   estado: { es: 'Estado:', en: 'Status:' },
   activo: { es: 'Activo', en: 'Active' },

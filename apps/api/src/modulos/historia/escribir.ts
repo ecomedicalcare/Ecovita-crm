@@ -212,7 +212,7 @@ export async function tratamientoEstado(q: Quien, i: In, p: Peticion) {
   if (!t) throw err('Tratamiento no encontrado.', 404, 'no_encontrado');
   const activo = bool(i.activo);
   await ej(`UPDATE clinico.hc_tratamientos SET activo = :a, fecha_fin = CASE WHEN :a THEN NULL ELSE current_date END,
-              finalizado_en = CASE WHEN :a THEN NULL ELSE now() END, motivo_fin = :m WHERE id = :id`, { a: activo, m: activo ? null : txt(i.motivo, 150), id: t.id });
+              finalizado_en = CASE WHEN :a THEN NULL ELSE now() END, motivo_fin = :m, reemplazado_en_consulta = NULL WHERE id = :id`, { a: activo, m: activo ? null : txt(i.motivo, 150), id: t.id });
   await tocar(Number(t.historia_clinica_id), q.uid);
   await log(q, 'tratamiento_estado', `${activo ? 'Reactivado' : 'Finalizado'} «${t.medicamento}»`, p, Number(t.historia_clinica_id));
   return { ok: true as const, msg: activo ? 'Tratamiento reactivado.' : 'Tratamiento finalizado.' };
