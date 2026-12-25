@@ -14,8 +14,12 @@ const base = { modulo: 'general' } as const;
 export const GENERAL: Tema[] = [
   { ...base, id: 'general.eco', titulo: 'Qué puede hacer Eco',
     frases: ['que puedes hacer', 'que sabes hacer', 'quien eres', 'que eres', 'como funcionas', 'para que sirves', 'ayuda', 'en que me ayudas', 'que preguntas contestas', 'eres una ia'],
-    texto: 'Soy Eco. Te digo cómo se hace cada cosa y dónde está, y te doy algunas cifras del día. Hoy conozco a fondo **Agenda**, **Pacientes** y **Ventas**; de los demás módulos te digo para qué sirven y te llevo. Solo consulto: no guardo, no borro ni cobro nada por ti.',
+    texto: 'Soy Eco. Te digo cómo se hace cada cosa y dónde está, y te doy algunas cifras del día. Hoy conozco a fondo **Agenda**, **Pacientes** y **Ventas**; de los demás módulos te digo para qué sirven y te llevo. También te enseño cualquier módulo con un **recorrido** en su propia pantalla. Solo consulto: no guardo, no borro ni cobro nada por ti.',
     relacionadas: ['agenda.crear', 'pacientes.crear', 'ventas.crear', 'general.buscar'] },
+  { ...base, id: 'general.recorrido', titulo: 'Ver un recorrido',
+    frases: ['ver un recorrido', 'recorrido del sistema', 'recorrido guiado', 'hacer un tour', 'ensename a usar el sistema', 'soy nuevo aqui', 'como empiezo a usar el sistema'],
+    texto: 'Elige un módulo y te lo enseño en su propia pantalla: ilumino cada parte y te digo para qué sirve. No cambia nada, y puedes salir cuando quieras.',
+    acciones: [{ tipo: 'recorrido', clave: null, txt: 'Elegir un recorrido' }, { tipo: 'recorrido', clave: 'general', txt: 'Conocer Ecognia' }], relacionadas: ['general.buscar', 'general.eco'] },
   { ...base, id: 'general.saludo', titulo: 'Hola',
     frases: [], texto: '¡Hola! Pregúntame cómo se hace algo o dónde está, con tus palabras. Por ejemplo: «cómo muevo una cita» o «cuántas citas hay mañana».',
     relacionadas: ['general.eco'] },

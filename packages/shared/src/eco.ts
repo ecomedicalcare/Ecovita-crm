@@ -6,11 +6,23 @@ import { z } from 'zod';
  * que viaja entre la web y la API. Plan: docs/plan-eco-gratis.md.
  */
 
-/** Lo que se puede tocar en una respuesta: abrir una ruta, un módulo del menú o el formulario de la cita. */
+/** Lo que se puede tocar en una respuesta: abrir una ruta, un módulo del menú, el formulario de la cita o un recorrido (`clave` null = elegir cuál). */
 export type AccionEco =
   | { tipo: 'ir'; ruta: string; txt: string }
   | { tipo: 'modulo'; clave: string; txt: string }
-  | { tipo: 'cita'; txt: string };
+  | { tipo: 'cita'; txt: string }
+  | { tipo: 'recorrido'; clave: ClaveRecorrido | null; txt: string };
+
+/** eco-3 · Los módulos con recorrido; los pasos viven en la web (marco/eco/recorridos), donde está lo que señalan. */
+export const CLAVES_RECORRIDO = [
+  'general', 'dashboard', 'agenda', 'tareas', 'apps',
+  'consultorio', 'pacientes', 'medicos', 'mis_honorarios', 'historia_clinica', 'evaluacion_medica', 'notas_evolucion', 'pacs', 'empresas', 'reporte_salud',
+  'recetas', 'ordenes', 'certificados', 'documentos_legales', 'plantillas', 'vademecum',
+  'facturacion', 'certificacion_ecf', 'compras', 'gasto_express', 'nomina', 'tesoreria', 'contabilidad', 'reportes', 'ars', 'contactos', 'item', 'inventario',
+  'configuracion', 'usuarios', 'perfil', 'ayuda',
+] as const;
+export type ClaveRecorrido = (typeof CLAVES_RECORRIDO)[number];
+export const tieneRecorrido = (k: string): k is ClaveRecorrido => (CLAVES_RECORRIDO as readonly string[]).includes(k);
 
 /** Un tema de la guía, para ofrecerlo como botón. */
 export interface TemaEco { id: string; titulo: string }

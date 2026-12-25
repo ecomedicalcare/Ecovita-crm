@@ -75,7 +75,27 @@
   border-radius: 9999px;
   background: conic-gradient(transparent 0 55%, rgb(255 255 255 / 0.55) 78%, transparent 92%);
 }
+/* Recorridos (eco-3): la pantalla se atenúa y queda iluminado lo que Eco explica. Recorrido.tsx le da sitio y medida. */
+@utility eco-capa {
+  z-index: 9690;
+}
+@utility eco-foco {
+  border-radius: 12px;
+  outline: 2px solid #5eead4;
+  outline-offset: 2px;
+  box-shadow:
+    0 0 0 4px rgb(11 18 48 / 0.35),
+    0 0 28px 6px rgb(94 234 212 / 0.45),
+    0 0 0 200vmax rgb(11 18 48 / 0.62);
+}
+@utility eco-foco-nada {
+  box-shadow: 0 0 0 200vmax rgb(11 18 48 / 0.62);
+}
 /* El carril de la barra de scroll queda fuera de cualquier capa: mientras Eco está abierto se pinta de noche */
-html:has(.eco-noche) {
+html:has(.eco-noche[role='dialog']) {
   background: var(--color-noche-2);
+}
+/* El aviso de tareas flota sobre lo que Eco señala: se aparta mientras dura el recorrido */
+html:has(.eco-capa) .esquina-tareas {
+  visibility: hidden;
 }

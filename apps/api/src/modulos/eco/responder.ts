@@ -36,7 +36,7 @@ async function contestar(q: Quien, t: Tema, l: Pick<Lectura, 'periodo' | 'dudosa
   }
   const periodo: Periodo | null = l.periodo;
   // Un botón a un módulo que la persona no ve sería un «no tienes permiso»
-  let texto = t.texto, acciones = (t.acciones ?? []).filter((a) => { const m = a.tipo === 'modulo' && temaPorId.get(`modulo.${a.clave}`); return !m || puedeTema(q, m); });
+  let texto = t.texto, acciones = (t.acciones ?? []).filter((a) => { const m = (a.tipo === 'modulo' || (a.tipo === 'recorrido' && a.clave)) && temaPorId.get(`modulo.${a.clave}`); return !m || puedeTema(q, m); });
   // Nunca la cifra de hoy si preguntaron por otro día
   if (t.dato && l.dudosa) return { ...vacia, resultado: 'respuesta', titulo: t.titulo, texto: 'No entendí de qué fecha hablas. Dímela así: «mañana», «el viernes», «28 de diciembre», «este mes» o «del 1 al 5 de enero».' };
   if (t.dato) {
