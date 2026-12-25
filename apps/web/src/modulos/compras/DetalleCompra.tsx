@@ -52,7 +52,7 @@ export function DetalleCompra({ id, onEditar, onCerrar }: { id: number | string;
         </div>
         <ul className={DESGLOSE}>
           {fila('Servicios', f.servicios)}{fila('Bienes', f.bienes)}{fila(`ITBIS${f.itbis_costo ? ' (al costo)' : ' (adelantable)'}`, f.itbis)}{fila('ISC', f.isc)}{fila('Otros impuestos', f.otros)}{fila('Propina legal', f.propina)}
-          <li className="mt-1 border-t border-border pt-2 font-bold"><span>Total facturado</span><b>{api.dinero(f.total)}</b></li>
+          <li className="mt-2 border-t border-border pt-2 font-bold"><span>Total facturado</span><b>{api.dinero(f.total)}</b></li>
           {fila(`Retención ITBIS ${f.ret_itbis_pct} %`, -f.itbis_retenido, 'text-muted-foreground')}{fila(`Retención ISR ${f.ret_isr_pct} %${f.isr_tipo ? ` · ${nombreDe(TIPOS_RET_ISR, f.isr_tipo)}` : ''}`, -f.isr_retenido, 'text-muted-foreground')}
           <li className="text-base font-extrabold text-primary dark:text-primary-claro"><span>A pagar al proveedor</span><b>{api.dinero(f.a_pagar)}</b></li>
           {f.pagado > 0 && <li><span>Pagado</span><b>{api.dinero(f.pagado)}</b></li>}

@@ -58,8 +58,8 @@ export function HojaGasto({ r, lectura, via, miniatura, onOtraFoto, onCerrar }: 
         <div className="flex items-stretch gap-4">
           {miniatura && <button type="button" className="w-18 flex-none cursor-zoom-in overflow-hidden rounded-lg border border-border bg-card p-0" aria-label="Ver la foto completa" onClick={() => window.open(miniatura, '_blank', 'noopener')}>
             <img src={miniatura} alt="Comprobante" className="block size-full object-cover" /></button>}
-          <label className="grid min-w-0 flex-1 gap-1"><span className="text-sm font-medium">Total pagado</span>
-            <span className="flex items-baseline gap-2 rounded-lg border border-border bg-primary/5 px-4 py-1 focus-within:border-primary focus-within:ring-3 focus-within:ring-ring/50">
+          <label className="grid min-w-0 flex-1 gap-2"><span className="text-sm font-medium">Total pagado</span>
+            <span className="flex items-baseline gap-2 rounded-md border border-border bg-primary/5 px-4 py-2 focus-within:border-primary focus-within:ring-3 focus-within:ring-ring/50">
               <b className="text-base text-muted-foreground">RD$</b>
               <input ref={totalRef} inputMode="decimal" placeholder="0.00" aria-label="Total del gasto" value={f.total} onChange={(e) => p('total', e.target.value.replace(/[^\d.,]/g, ''))}
                 className="min-w-0 flex-1 border-0 bg-transparent text-3xl font-extrabold text-foreground tabular-nums outline-none" /></span></label>

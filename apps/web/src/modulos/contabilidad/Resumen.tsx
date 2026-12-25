@@ -19,8 +19,8 @@ import { CUENTA, IR } from './clases';
 const varia = (a: number, b: number) => (b ? Math.round(((a - b) / Math.abs(b)) * 100) : null);
 /** Cambio contra el mes pasado: verde si mejora (más ingresos, menos gastos). */
 const cambio = (p: number | null, inv: boolean) => (p === null ? undefined : { texto: `${p > 0 ? '▲' : '▼'} ${Math.abs(p)} % vs. el mes pasado`, tono: (p > 0) !== inv ? 'sube' as const : 'baja' as const });
-const SALDO = 'flex min-h-12 min-w-0 items-center gap-2 rounded-lg border border-border px-4 py-2 text-sm text-foreground no-underline transition-colors hover:border-primary [&>svg]:size-4 [&>svg]:flex-none [&>svg]:text-primary [&>span]:min-w-0 [&>span]:flex-1 [&>b]:tabular-nums';
-const ULTIMO = 'grid w-full min-w-0 grid-cols-1 items-center gap-2 rounded-lg border border-border px-4 py-2 text-left text-sm transition-colors hover:border-primary sm:grid-cols-ctb-ult';
+const SALDO = 'flex min-h-12 min-w-0 items-center gap-2 rounded-md border border-border p-4 text-sm text-foreground no-underline transition-colors hover:border-primary [&>svg]:size-4 [&>svg]:flex-none [&>svg]:text-primary [&>span]:min-w-0 [&>span]:flex-1 [&>b]:tabular-nums';
+const ULTIMO = 'grid w-full min-w-0 grid-cols-1 items-center gap-2 rounded-md border border-border p-4 text-left text-sm transition-colors hover:border-primary sm:grid-cols-ctb-ult';
 
 export function Resumen() {
   const { puede } = useAuth(), ir = useNavigate();
@@ -33,7 +33,7 @@ export function Resumen() {
     <Apilado>
       {!d.cuentas && <Tarjeta clase="sm:flex-row sm:items-center">
         <CajaIcono icono="list-tree" />
-        <div className="grid min-w-0 flex-1 gap-1"><h2 className={TITULO}>Empieza por el plan de cuentas</h2>
+        <div className="grid min-w-0 flex-1 gap-2"><h2 className={TITULO}>Empieza por el plan de cuentas</h2>
           <p className="m-0 text-sm text-muted-foreground">Carga el catálogo base para clínicas dominicanas: crea las cuentas, los diarios y elige las cuentas de los asientos automáticos. Luego lo ajustas con tu contador.</p></div>
         {puede('puede_crear_contabilidad') && <Boton variante="primary" icono="sparkles" onClick={() => void base()}>Cargar catálogo base</Boton>}</Tarjeta>}
       <TarjetasCifra etiqueta="Este mes" cifras={[

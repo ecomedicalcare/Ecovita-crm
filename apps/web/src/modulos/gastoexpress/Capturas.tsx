@@ -16,7 +16,7 @@ export function CapaEscaneo({ paso, miniatura, pdf, avance, onCancelar }: { paso
   return (
     <Modal abierto onCerrar={onCancelar} titulo={miniatura || pdf ? 'Leyendo el comprobante' : 'Entendiendo el gasto'} icono="scan-line" pie={<Boton variante="ghost" icono="x" onClick={onCancelar}>Cancelar</Boton>}>
       <div className="grid justify-items-center gap-4" aria-live="polite">
-        <div className="relative aspect-3/4 w-full max-w-60 overflow-hidden rounded-xl border-2 border-primary/45 bg-primary/6">
+        <div className="relative aspect-3/4 w-full max-w-60 overflow-hidden rounded-lg border-2 border-primary/45 bg-primary/6">
           {pdf ? <div className="absolute inset-0 grid place-content-center justify-items-center gap-1 font-extrabold text-primary dark:text-primary-claro [&>svg]:size-12"><Icono n="file-text" /><span>PDF</span></div>
             : miniatura && <img src={miniatura} alt="" className="size-full object-cover" />}
           <span className="absolute inset-x-0 top-0 h-0.75 bg-primary gx-halo animable:animate-gx-barrer" aria-hidden="true" />

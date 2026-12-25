@@ -64,7 +64,7 @@ export function ModalGenerar({ f, onCerrar }: { f: FiscalCtb; onCerrar: () => vo
       <Apilado>
         <Alternar etiqueta="Tipo" valor={tipo} onCambiar={setTipo} opciones={[{ valor: 'mensual', etiqueta: '12 meses', icono: 'calendar-days' }, { valor: 'trimestral', etiqueta: '4 trimestres', icono: 'calendar-range' }]} />
         {!p ? <Cargando /> : <ul className={RENGLONES}>{p.map((x) => (
-          <li key={x.numero} className={cn('grid grid-cols-ctb-prop items-center gap-x-4 gap-y-1 rounded-lg border border-border px-4 py-2 text-sm [&>svg]:row-span-2 [&>svg]:size-4',
+          <li key={x.numero} className={cn('grid grid-cols-ctb-prop items-center gap-x-4 gap-y-1 rounded-md border border-border p-4 text-sm [&>svg]:row-span-2 [&>svg]:size-4',
             x.existe ? 'opacity-60 [&>svg]:text-muted-foreground' : x.choca ? '[&>em]:text-aviso-texto [&>svg]:text-aviso-texto' : '[&>em]:text-primary [&>svg]:text-primary')}><Icono n={x.existe ? 'circle-check' : x.choca ? 'circle-alert' : 'plus'} />
             <b>{x.nombre}</b><em className="col-start-3 row-span-2 row-start-1 text-xs font-bold not-italic">{x.existe ? 'Ya existe' : x.choca ? `Choca con «${x.choca}»` : 'Se creará'}</em><small className="col-start-2 text-xs text-muted-foreground">{api.fd(x.fecha_inicio)} – {api.fd(x.fecha_fin)}</small></li>))}</ul>}
       </Apilado>

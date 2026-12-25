@@ -19,9 +19,9 @@ const fd = (f: string) => new Date(`${f}T12:00`).toLocaleDateString('es-DO', { d
 const EST = { pendiente: ['Pendiente', 'warn'], emparejada: ['Emparejada', 'ok'], creada: ['Registrada', 'info'], ignorada: ['Ignorada', ''] } as const;
 
 /** Columna del cuadre: rótulo, la cifra grande, el detalle y el resultado con su raya arriba. */
-const CUADRE = 'grid min-w-0 content-start gap-1 rounded-lg border border-border px-4 py-2 [&>small]:text-xs [&>small]:font-bold [&>small]:tracking-wide [&>small]:text-muted-foreground [&>small]:uppercase [&>b]:text-xl [&>b]:tabular-nums [&>span]:text-sm [&>span]:text-muted-foreground [&>em]:mt-1 [&>em]:border-t [&>em]:border-border [&>em]:pt-1 [&>em]:font-extrabold [&>em]:not-italic [&>em]:tabular-nums';
+const CUADRE = 'grid min-w-0 content-start gap-2 rounded-md border border-border p-4 [&>small]:text-xs [&>small]:font-bold [&>small]:tracking-wide [&>small]:text-muted-foreground [&>small]:uppercase [&>b]:text-xl [&>b]:tabular-nums [&>span]:text-sm [&>span]:text-muted-foreground  [&>em]:border-t [&>em]:border-border [&>em]:pt-1 [&>em]:font-extrabold [&>em]:not-italic [&>em]:tabular-nums';
 /** Renglón de una línea del extracto o del libro. */
-const LINEA = 'flex min-w-0 flex-wrap items-center gap-2 rounded-lg border border-border px-2 py-2';
+const LINEA = 'flex min-w-0 flex-wrap items-center gap-2 rounded-md border border-border p-2';
 
 export function TrabajoConc({ id }: { id: number }) {
   const { puede } = useAuth(), editar = puede('puede_editar_contabilidad'), ir = useNavigate();
@@ -68,7 +68,7 @@ export function TrabajoConc({ id }: { id: number }) {
                 <BotonIcono icono="eye-off" etiqueta="Ignorar" onClick={() => void hacer(() => api.concLinea({ linea_id: l.id, accion: 'ignorar' }))} /></>
                 : l.estado === 'ignorada' ? <BotonIcono icono="undo-2" etiqueta="Volver a pendiente" onClick={() => void hacer(() => api.concLinea({ linea_id: l.id, accion: 'volver' }))} />
                   : <BotonIcono icono="x" etiqueta="Soltar" onClick={() => void hacer(() => api.concLinea({ linea_id: l.id, accion: 'soltar' }))} />}</span>}
-              {eleg === l.id && <div className="flex basis-full flex-wrap gap-2 pt-1">{cand.length ? cand.map((m) => <Boton key={m.id} variante="ghost" tamano="sm" onClick={() => void hacer(() => api.concLinea({ linea_id: l.id, accion: 'emparejar', movimiento_id: m.id }))}>
+              {eleg === l.id && <div className="flex basis-full flex-wrap gap-2 pt-2">{cand.length ? cand.map((m) => <Boton key={m.id} variante="ghost" tamano="sm" onClick={() => void hacer(() => api.concLinea({ linea_id: l.id, accion: 'emparejar', movimiento_id: m.id }))}>
                 {fd(m.fecha)} · {m.descripcion || m.tipo} · {api.dinero(m.monto)}</Boton>) : <small className={SUB}>No hay movimientos libres de {api.dinero(l.monto)}: regístralo con «+».</small>}</div>}
             </li>); })}</ul>
         </Tarjeta>

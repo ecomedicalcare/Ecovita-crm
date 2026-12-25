@@ -27,7 +27,7 @@ export function ModalCierre({ id, onCerrar }: { id: number; onCerrar: () => void
     <Modal abierto onCerrar={onCerrar} titulo={r ? `Cerrar ${r.periodo.nombre}` : 'Revisar el período'} subtitulo="Cerrado, nadie puede registrar ni cambiar asientos con esas fechas" icono="lock" tamano="lg"
       pie={<><Boton variante="ghost" onClick={onCerrar}>Cancelar</Boton><Boton variante="primary" icono="lock" ocupado={oc} disabled={oc || !r || (r.advertencias > 0 && !forzar)} onClick={() => void ir()}>Cerrar período</Boton></>}>
       {!r ? <Cargando /> : <Apilado>
-        <ul className={RENGLONES}>{r.checks.map((c) => <li key={c.clave} className={cn('flex min-w-0 items-start gap-2 rounded-lg border px-4 py-2 [&>svg]:mt-0.5 [&>svg]:size-4 [&>svg]:flex-none', TONO_CHECK[c.estado])}><Icono n={ICO[c.estado]} />
+        <ul className={RENGLONES}>{r.checks.map((c) => <li key={c.clave} className={cn('flex min-w-0 items-start gap-2 rounded-md border p-4 [&>svg]:mt-0.5 [&>svg]:size-4 [&>svg]:flex-none', TONO_CHECK[c.estado])}><Icono n={ICO[c.estado]} />
           <span className="grid min-w-0 flex-1 gap-1 text-sm"><b>{c.titulo}</b>{c.detalle && <small className={SUB}>{c.detalle}</small>}{c.monto > 0 && c.estado !== 'ok' && <small className={SUB}>{api.dinero(c.monto)}</small>}</span>
           {c.ruta && c.estado !== 'ok' && <Link className={IR} to={c.ruta} onClick={onCerrar}>Ver <Icono n="arrow-right" /></Link>}</li>)}</ul>
         <Campo etiqueta="Nota del cierre (opcional)" maxLength={500} placeholder="Ej.: revisado con el contador" value={motivo} onChange={(e) => setMotivo(e.target.value)} />

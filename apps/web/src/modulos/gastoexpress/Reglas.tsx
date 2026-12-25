@@ -32,7 +32,7 @@ export function Reglas({ conceptos, puede }: { conceptos: GxConcepto[]; puede: b
       </form>}
       {!datos ? <Cargando n={2} />
         : !datos.reglas.length ? <p className={NOTA}>Todavía no hay reglas. Con el uso, el historial aprende solo; las reglas sirven para lo nuevo.</p>
-          : <ul className="m-0 grid list-none grid-cols-gx-reglas gap-2 p-0">{datos.reglas.map((x) => <li key={x.id} className="flex min-w-0 items-center gap-2 rounded-lg border border-border py-1 pr-1 pl-2">
+          : <ul className="m-0 grid list-none grid-cols-gx-reglas gap-2 p-0">{datos.reglas.map((x) => <li key={x.id} className="flex min-w-0 items-center gap-2 rounded-md border border-border p-2">
             <Codigo>{x.palabra}</Codigo><Icono n="arrow-right" className="flex-none text-muted-foreground" /><b className="min-w-0 flex-1 truncate text-sm">{x.concepto || '(concepto borrado)'}</b>
             {puede && <BotonIcono icono="trash-2" etiqueta={`Borrar la regla ${x.palabra}`} tono="danger" onClick={() => void borrar(x.id, x.palabra)} />}</li>)}</ul>}
     </Tarjeta>

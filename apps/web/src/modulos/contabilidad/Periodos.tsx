@@ -77,7 +77,7 @@ export function Periodos() {
       <div className="flex flex-wrap items-center gap-4">
         <Tarjeta clase={cn('flex min-w-0 flex-1 basis-72 items-center gap-4 p-4', !hoyOk && 'border-aviso/60')} libre>
           <CajaIcono icono={hoyOk ? 'calendar-check' : d.hoy.estado === 'cerrado' ? 'lock' : 'calendar-x'} tono={hoyOk ? 'neutro' : 'aviso'} />
-          <span className="grid min-w-0 gap-1"><b>{d.hoy.estado === 'sin_definir' ? 'Todavía no hay períodos' : d.hoy.nombre ? `Hoy: ${d.hoy.nombre}` : 'Hoy no tiene período'}</b>
+          <span className="grid min-w-0 gap-2"><b>{d.hoy.estado === 'sin_definir' ? 'Todavía no hay períodos' : d.hoy.nombre ? `Hoy: ${d.hoy.nombre}` : 'Hoy no tiene período'}</b>
             <small className={SUB}>{d.hoy.estado === 'abierto' ? 'Abierto: se registra con normalidad.' : d.hoy.estado === 'cerrado' ? 'Cerrado: no se puede registrar con la fecha de hoy.'
               : d.exigir ? '«Exigir período» está activo: no se registra nada sin período.' : 'Se puede registrar igual, pero conviene crear los meses del año.'}</small></span></Tarjeta>
         {editar && <Boton variante="primary" icono="calendar-plus" onClick={() => setM({ t: 'fiscal', x: {} })}>Nuevo año fiscal</Boton>}
@@ -87,7 +87,7 @@ export function Periodos() {
         <Lista key={f.id} etiqueta={f.nombre}>
           <BarraHerramientas>
             <CajaIcono icono={ab ? 'calendar-range' : 'lock'} />
-            <div className="grid min-w-0 flex-1 basis-64 gap-1">
+            <div className="grid min-w-0 flex-1 basis-64 gap-2">
               <h2 className={cn(TITULO, 'flex-wrap')}>{f.nombre} {f.es_hoy && <Insignia tono="info">en curso</Insignia>} <Insignia tono={ab ? 'ok' : 'neutro'}>{ab ? 'Abierto' : 'Cerrado'}</Insignia></h2>
               <small className={SUB}>{rango(f.fecha_inicio, f.fecha_fin)} · {f.n_cerrados} de {f.n} período(s) cerrados{f.cierre ? ` · cierre ${f.cierre.numero}${f.cierre.estado !== 'confirmado' ? ' (cancelado)' : ''}` : ''}</small>
               <span className="block max-w-88" aria-label={`Avance del año ${f.avance} %`}><MiniMedidor valor={f.avance} total={100} /></span></div>
@@ -105,7 +105,7 @@ export function Periodos() {
           {filas(f.contables, ab)}
         </Lista>); })}
       {d.sueltos.length > 0 && <Lista etiqueta="Períodos sin año fiscal"><BarraHerramientas><CajaIcono icono="calendar-clock" />
-        <div className="grid min-w-0 flex-1 gap-1"><h2 className={TITULO}>Períodos sin año fiscal</h2><small className={SUB}>Sin año o de un año borrado: edítalos para asignarles su año.</small></div></BarraHerramientas>{filas(d.sueltos, true)}</Lista>}
+        <div className="grid min-w-0 flex-1 gap-2"><h2 className={TITULO}>Períodos sin año fiscal</h2><small className={SUB}>Sin año o de un año borrado: edítalos para asignarles su año.</small></div></BarraHerramientas>{filas(d.sueltos, true)}</Lista>}
       <Suspense fallback={null}>
       {m?.t === 'fiscal' && <ModalFiscal x={m.x} onCerrar={() => setM(null)} />}
       {m?.t === 'periodo' && <ModalPeriodo x={m.x} fiscales={d.fiscales} onCerrar={() => setM(null)} />}

@@ -31,7 +31,7 @@ export function Alertas() {
   const fila = (a: AlertaCtb) => {
     const [ic, t, cls] = SEV[a.severidad];
     return (
-      <li key={a.clave} className={cn('flex min-w-0 flex-wrap items-center gap-2 rounded-lg border px-4 py-2 text-sm [&>svg]:size-5 [&>svg]:flex-none', cls, a.descartada && 'opacity-60')}>
+      <li key={a.clave} className={cn('flex min-w-0 flex-wrap items-center gap-2 rounded-md border p-4 text-sm [&>svg]:size-5 [&>svg]:flex-none', cls, a.descartada && 'opacity-60')}>
         <Icono n={ic} /><span className="sr-only">{t}:</span>
         <span className="min-w-0 flex-1">{a.mensaje}</span>
         <span className={ACCIONES}>

@@ -51,7 +51,7 @@ export function PlanCuentas() {
         <BarraLista>
           <Buscador valor={q} onCambiar={setQ} placeholder="Buscar por código o nombre" etiqueta="Buscar cuentas" />
           {items.length > 0 && !filtrando && <Alternar etiqueta="Abrir" valor="" onCambiar={(v) => setAbiertos(v === 'todo' ? new Set(items.map((c) => c.id)) : new Set())} opciones={[{ valor: 'todo', etiqueta: 'Abrir todo', icono: 'chevron-down' }, { valor: 'nada', etiqueta: 'Cerrar', icono: 'chevron-right' }]} />}
-          {crear && <Boton variante="primary" icono="plus" onClick={() => setForm({})}>Nueva cuenta</Boton>}
+          {crear && <Boton variante={items.length ? 'primary' : 'ghost'} icono="plus" onClick={() => setForm({})}>Nueva cuenta</Boton>}
         </BarraLista>
         {!d ? <Cargando clase="p-4" /> : !items.length ? <Vacio icono="list-tree" titulo="El plan de cuentas está vacío"
           detalle="Carga el catálogo base para clínicas dominicanas (≈ 140 cuentas, diarios y las cuentas automáticas) y ajústalo con tu contador, o crea las cuentas una por una."

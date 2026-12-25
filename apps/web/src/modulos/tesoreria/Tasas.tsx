@@ -38,7 +38,7 @@ export function Tasas() {
       <section className="grid grid-cols-1 gap-4 md:grid-cols-2" aria-label="Tasas vigentes">
         {(['USD', 'EUR'] as MonedaExt[]).map((m) => { const a = d?.actual[m], dif = a && a.anterior ? a.venta - a.anterior : 0; return (
           <Tarjeta key={m} clase="flex items-center gap-4"><span className="grid size-12 flex-none place-items-center rounded-lg bg-primary/12 font-extrabold text-primary dark:text-primary-claro">{m === 'USD' ? 'US$' : '€'}</span>
-            <div className="grid min-w-0 gap-1"><small className={SUB}>{m === 'USD' ? 'Dólar estadounidense' : 'Euro'}</small>
+            <div className="grid min-w-0 gap-2"><small className={SUB}>{m === 'USD' ? 'Dólar estadounidense' : 'Euro'}</small>
               {a ? <><b className="text-xl tabular-nums">RD$ {t4(a.venta)} <em className="text-xs font-semibold text-muted-foreground not-italic">venta</em></b>
                 <span className="text-sm text-muted-foreground">Compra RD$ {t4(a.compra)} · {a.dias === 0 ? 'de hoy' : `del ${fd(a.fecha)}`}{dif ? <b className={dif > 0 ? 'text-destructive-texto' : 'text-ok-texto'}> {dif > 0 ? '▲' : '▼'} {t4(Math.abs(dif))}</b> : null}</span>
                 {a.dias > 0 && <span className="inline-flex items-center gap-1 text-sm text-aviso-texto"><Icono n="triangle-alert" /> No hay tasa de hoy: se usa la del {fd(a.fecha)}.</span>}</>

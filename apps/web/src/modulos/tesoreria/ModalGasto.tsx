@@ -41,7 +41,7 @@ export function ModalGasto({ inicial, onCerrar }: { inicial: Partial<Gasto>; onC
           {sel('centro_costo_id', 'Centro de costo', cat?.centros)}
           <CampoNumero etiqueta="Monto (sin ITBIS)" unidad="RD$" decimales min={0} valor={f.monto || ''} onCambiar={(v) => p('monto', Number(v))} />
           <CampoNumero etiqueta="ITBIS" unidad="RD$" decimales min={0} valor={f.itbis || ''} onCambiar={(v) => p('itbis', Number(v))} />
-          <div className="grid content-end gap-1"><span className="text-sm font-medium">Total</span><b className="text-xl text-primary tabular-nums dark:text-primary-claro" aria-live="polite">{api.dinero(total)}</b></div>
+          <div className="grid content-end gap-2"><span className="text-sm font-medium">Total</span><b className="text-xl text-primary tabular-nums dark:text-primary-claro" aria-live="polite">{api.dinero(total)}</b></div>
           {sel('cuenta_id', 'Cuenta contable del gasto', cat?.cuentas, 'La del concepto')}
         </div>
         <CampoControl etiqueta="Estado"><Alternar etiqueta="Estado del gasto" valor={f.estado} onCambiar={(v) => p('estado', v as typeof f.estado)}

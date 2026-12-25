@@ -60,7 +60,7 @@ export function ModalCompra({ inicial, onCerrar }: { inicial: Partial<FacturaCom
           {monto('servicios', 'Monto en servicios')}
           {monto('bienes', 'Monto en bienes')}
           {monto('itbis', 'ITBIS facturado', <Boton variante="ghost" title={`Calcular el ${tasaItbis} %`} aria-label={`Calcular el ITBIS al ${tasaItbis} %`} onClick={() => p('itbis', String(Math.round((m.servicios + m.bienes) * tasaItbis) / 100))}>{tasaItbis} %</Boton>)}
-          <div className="grid content-end gap-1"><Interruptor etiqueta="ITBIS al costo" checked={f.itbis_costo} onChange={(e) => p('itbis_costo', e.target.checked)} /><small className={SUB}>{f.itbis_costo ? 'No se adelanta (exento)' : 'Se adelanta en el IT-1'}</small></div>
+          <div className="grid content-end gap-2"><Interruptor etiqueta="ITBIS al costo" checked={f.itbis_costo} onChange={(e) => p('itbis_costo', e.target.checked)} /><small className={SUB}>{f.itbis_costo ? 'No se adelanta (exento)' : 'Se adelanta en el IT-1'}</small></div>
           {pct('ret_itbis_pct', 'Retención de ITBIS', 'ret_itbis', 'del ITBIS')}
           {pct('ret_isr_pct', 'Retención de ISR', 'ret_isr', 'del monto')}
           {f.ret_isr_pct > 0 && <Seleccion etiqueta="Tipo de retención ISR (606)" className={ANCHO} valor={f.isr_tipo} placeholder="Elegir…" onCambiar={(v) => p('isr_tipo', v)} opciones={TIPOS_RET_ISR.map(([k, x]) => ({ valor: k, etiqueta: `${k} · ${x}` }))} />}
