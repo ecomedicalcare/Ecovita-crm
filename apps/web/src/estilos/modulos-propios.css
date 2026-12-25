@@ -1,5 +1,6 @@
 /*
- * CSS propio de los módulos grandes (plan CSS propio, C-ag6; Carlos, 2-dic-2026): Agenda, Tareas y Pacientes (Parte B,
+ * CSS propio de los módulos grandes (plan CSS propio, C-ag6; Carlos, 2-dic-2026): Agenda, Tareas, Pacientes, Historia,
+ * Médicos, Ventas y POS (Parte B,
  * 25-dic-2026). index.css no busca clases en sus carpetas (`@source not`), así que el CSS inicial no carga sus utilidades;
  * este archivo se carga con sus páginas (y la pantalla TV). Antes se llamaba modulo-agenda.css.
  *

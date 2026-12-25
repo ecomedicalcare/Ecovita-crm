@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
-import { Icono } from '@/kit';
+import { Icono, Seleccion } from '@/kit';
+import { Paso } from './piezas';
 import { api } from '@/lib/api';
 
 /**
@@ -20,15 +21,15 @@ export function CitaMedico({ medicos, medicoId, citaId, cliente, enLinea, falta,
   }, [cliente.tipo, cliente.id, enLinea]);
   if (!medicos.length && !hoy.length) return null;
   return (
-    <div className="pos-citamed">
-      {hoy.length > 0 && <div className="pos-citamed__hoy" role="group" aria-label="Citas pendientes de hoy">
-        <small><Icono n="calendar-check" /> Tiene cita hoy: ¿cobrar esa?</small>
-        {hoy.map((c) => <button key={c.id} type="button" className={`pos-paso${citaId === c.id ? ' is-on' : ''}`} aria-pressed={citaId === c.id}
+    <div className="grid gap-2 pb-4">
+      {hoy.length > 0 && <div className="flex flex-wrap items-center gap-2" role="group" aria-label="Citas pendientes de hoy">
+        <small className="flex basis-full items-center gap-1.5 font-semibold text-primary dark:text-primary-claro"><Icono n="calendar-check" /> Tiene cita hoy: ¿cobrar esa?</small>
+        {hoy.map((c) => <Paso key={c.id} on={citaId === c.id} className="min-h-10 text-left text-sm font-semibold pointer-coarse:min-h-12"
           onClick={() => onCambiar(citaId === c.id ? { cita_id: 0 } : { cita_id: c.id, ...(c.medico_id ? { medico_id: c.medico_id } : {}) })}>
-          {c.hora} · {c.estudio || 'Cita'}{c.medico ? ` · ${c.medico}` : ''}</button>)}
+          {c.hora} · {c.estudio || 'Cita'}{c.medico ? ` · ${c.medico}` : ''}</Paso>)}
       </div>}
-      {medicos.length > 0 && <select className={`ck-select${falta ? ' is-falta' : ''}`} aria-label="Médico de la cita" aria-invalid={falta} value={medicoId} onChange={(e) => onCambiar({ medico_id: Number(e.target.value) })}>
-        <option value={0}>Médico de la cita…</option>{medicos.map((m) => <option key={m.id} value={m.id}>{m.nombre}</option>)}</select>}
+      {medicos.length > 0 && <Seleccion aria-label="Médico de la cita" aria-invalid={falta} valor={medicoId ? String(medicoId) : ''} placeholder="Médico de la cita…"
+        error={falta ? 'Elige el médico de la cita.' : null} onCambiar={(x) => onCambiar({ medico_id: Number(x) })} opciones={medicos.map((m) => ({ valor: String(m.id), etiqueta: m.nombre }))} />}
     </div>
   );
 }

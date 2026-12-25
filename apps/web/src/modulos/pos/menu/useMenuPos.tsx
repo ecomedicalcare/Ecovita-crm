@@ -71,7 +71,7 @@ export function useMenuPos({ v, cab, setCab, cab0, caja, hecha, nueva, cobrar, o
   atajo.current = (e) => {
     if (modal || document.querySelector('.ck-modal')) return;
     const escribiendo = /^(INPUT|TEXTAREA|SELECT)$/.test((e.target as HTMLElement)?.tagName ?? '');
-    const buscar = () => document.querySelector<HTMLInputElement>('.pos-busca input')?.focus();
+    const buscar = () => document.querySelector<HTMLInputElement>('[data-pos-busca]')?.focus();
     const acc: Record<string, () => void> = { F2: buscar, F4: cobrar, F6: () => !vacia && !hecha && setModal('descuento'), F7: apartar, F8: () => (hecha ? nueva() : void limpiar()) };
     const f = e.key === '/' && !escribiendo ? buscar : acc[e.key];
     if (f) { e.preventDefault(); f(); }

@@ -1,7 +1,9 @@
 import { useState } from 'react';
 import { MOTIVOS_608 } from '@ecovita/shared';
-import { Boton, Modal, toast } from '@/kit';
+import { Apilado, Boton, Campo, Modal, Rotulo, Seleccion, toast } from '@/kit';
+import { cn } from '@/lib/utils';
 import * as api from '../api';
+import { RENGLON, SUB } from '../clases';
 
 type CobroVivo = { id: number; numero: string; monto: number };
 
@@ -23,20 +25,20 @@ export function ModalAnular({ id, numero, ncf, moneda, cobros, onCerrar }: { id:
   };
   const sub = [ncf ? `El NCF ${ncf} pasa a los anulados del formato 608.` : '', 'No se puede deshacer.'].filter(Boolean).join(' ');
   return (
-    <Modal abierto onCerrar={() => onCerrar(false)} titulo={conCobros ? `Anular la venta ${numero}` : `Anular ${numero}`} subtitulo={sub} icono="ban" acento="#dc2626" onSubmit={enviar}
+    <Modal abierto onCerrar={() => onCerrar(false)} titulo={conCobros ? `Anular la venta ${numero}` : `Anular ${numero}`} subtitulo={sub} icono="ban" acento="var(--ck-danger)" onSubmit={enviar}
       pie={<><Boton variante="ghost" onClick={() => onCerrar(false)}>Cancelar</Boton><Boton variante="danger" onClick={() => enviar()} icono="ban" ocupado={oc} disabled={!listo || oc}>
         {conCobros ? 'Anular venta y cobros' : 'Anular'}</Boton></>}>
-      <div className="ck-apilado">
-        {conCobros && <div className="ck-field">
-          <span className="ck-lbl">{cobros.length === 1 ? 'También se anula su cobro' : `También se anulan sus ${cobros.length} cobros`}</span>
-          <ul className="vt-anular-cobros">{cobros.map((c) => <li key={c.id}><span>{c.numero}</span><b className="vt-num">{api.dinero(c.monto, moneda)}</b></li>)}</ul>
-          <span className="ck-hint">Salen {api.dinero(total, moneda)} de la caja o del banco donde entraron. Si el turno ya se cerró, la devolución queda en tu turno abierto.</span>
+      <Apilado>
+        {conCobros && <div className="grid gap-2">
+          <Rotulo>{cobros.length === 1 ? 'También se anula su cobro' : `También se anulan sus ${cobros.length} cobros`}</Rotulo>
+          <ul className="m-0 grid list-none p-0">{cobros.map((c) => <li key={c.id} className={cn(RENGLON, 'justify-between gap-4')}><span className="wrap-anywhere">{c.numero}</span><b className="tabular-nums">{api.dinero(c.monto, moneda)}</b></li>)}</ul>
+          <span className={SUB}>Salen {api.dinero(total, moneda)} de la caja o del banco donde entraron. Si el turno ya se cerró, la devolución queda en tu turno abierto.</span>
         </div>}
-        {ncf && <label className="ck-field"><span className="ck-lbl">Motivo (formato 608)</span><select className="ck-select" value={motivo} autoFocus onChange={(e) => setMotivo(e.target.value)}>
-          <option value="">Elige el motivo…</option>{MOTIVOS_608.map(([k, t]) => <option key={k} value={k}>{k} · {t}</option>)}</select></label>}
-        <label className="ck-field"><span className="ck-lbl">{conCobros && !ncf ? 'Motivo' : 'Nota (opcional)'}</span><input className="ck-input" maxLength={200} value={nota}
-          autoFocus={!ncf} placeholder="Qué pasó, para la bitácora" onChange={(e) => setNota(e.target.value)} /></label>
-      </div>
+        {ncf && <Seleccion etiqueta="Motivo (formato 608)" obligatorio valor={motivo} placeholder="Elige el motivo…" onCambiar={setMotivo}
+          opciones={MOTIVOS_608.map(([k, t]) => ({ valor: k, etiqueta: `${k} · ${t}` }))} />}
+        <Campo etiqueta={conCobros && !ncf ? 'Motivo' : 'Nota (opcional)'} obligatorio={conCobros && !ncf} maxLength={200} value={nota}
+          autoFocus={!ncf} placeholder="Qué pasó, para la bitácora" onChange={(e) => setNota(e.target.value)} />
+      </Apilado>
     </Modal>
   );
 }

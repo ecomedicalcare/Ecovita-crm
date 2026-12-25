@@ -1,5 +1,7 @@
 import { useState } from 'react';
-import { Boton, Modal } from '@/kit';
+import { Apilado, Boton, CampoNumero, Modal } from '@/kit';
+import { Input } from '@/components/ui/input';
+import { NUM, PASOS, Paso, QUITAR } from './piezas';
 import { fmt } from './Cifras';
 import type { ItemPos } from './api';
 
@@ -13,20 +15,19 @@ export function ModalLinea({ item, cantidad, precio, enRecibo, onGuardar, onQuit
   const guardar = (e?: React.FormEvent) => { e?.preventDefault(); if (!mal) onGuardar(nc, np); };
   return (
     <Modal abierto onCerrar={onCerrar} titulo={item.nombre} subtitulo={`Precio del catálogo: RD$ ${fmt(item.precio)}${item.itbis ? ` + ITBIS ${item.itbis}%` : ' · exento'}`} icono="pencil" tamano="sm" onSubmit={guardar}
-      pie={<>{enRecibo && <Boton variante="ghost" icono="trash-2" className="pos-quitar" onClick={onQuitar}>Quitar</Boton>}
+      pie={<>{enRecibo && <Boton variante="ghost" icono="trash-2" className={QUITAR} onClick={onQuitar}>Quitar</Boton>}
         <Boton variante="ghost" onClick={onCerrar}>Cancelar</Boton>
         <Boton variante="primary" icono="check" disabled={mal} onClick={() => guardar()}>{enRecibo ? 'Aplicar' : 'Agregar'}</Boton></>}>
-      <div className="ck-apilado">
-        <div className="ck-field"><span className="ck-lbl" id="pos-cant">Cantidad</span>
-          <div className="pos-pasos" role="group" aria-labelledby="pos-cant">
-            {[1, 2, 3, 5, 10].map((n) => <button key={n} type="button" className={`pos-paso${nc === n ? ' is-on' : ''}`} aria-pressed={nc === n} onClick={() => setC(String(n))}>{n}</button>)}
-            <input className="ck-input pos-num" type="number" min="0.01" step="any" inputMode="decimal" value={c} aria-label="Otra cantidad" onChange={(e) => setC(e.target.value)} />
+      <Apilado>
+        <div className="grid gap-2"><span className="text-xs font-bold tracking-wide" id="pos-cant">Cantidad</span>
+          <div className={PASOS} role="group" aria-labelledby="pos-cant">
+            {[1, 2, 3, 5, 10].map((n) => <Paso key={n} on={nc === n} onClick={() => setC(String(n))}>{n}</Paso>)}
+            <Input className={`${NUM} min-h-12 flex-1 basis-28`} type="number" min="0.01" step="any" inputMode="decimal" value={c} aria-label="Otra cantidad" onChange={(e) => setC(e.target.value)} />
           </div>
         </div>
-        <label className="ck-field"><span className="ck-lbl">Precio unitario (RD$)</span>
-          <input className="ck-input pos-num" type="number" min="0" step="0.01" inputMode="decimal" value={p} onChange={(e) => setP(e.target.value)} /></label>
-        {np !== item.precio && p !== '' && <p className="ck-hint">Precio cambiado para esta venta (el catálogo no cambia).</p>}
-      </div>
+        <CampoNumero etiqueta="Precio unitario" unidad="RD$" decimales min={0} claseEntrada={NUM} valor={p} onCambiar={setP}
+          ayuda={np !== item.precio && p !== '' ? 'Precio cambiado para esta venta (el catálogo no cambia).' : undefined} />
+      </Apilado>
     </Modal>
   );
 }

@@ -58,12 +58,13 @@ export default [
   // eco-*, is-*). En clases.ts también se revisan las constantes en MAYÚSCULAS (ahí solo hay clases).
   {
     files: ['apps/web/src/modulos/inicio/**/*.{ts,tsx}', 'apps/web/src/modulos/usuarios/ModalPanel.tsx', 'apps/web/src/modulos/pacientes/**/*.{ts,tsx}',
-      'apps/web/src/modulos/historia/**/*.{ts,tsx}', 'apps/web/src/modulos/medicos/**/*.{ts,tsx}'],
+      'apps/web/src/modulos/historia/**/*.{ts,tsx}', 'apps/web/src/modulos/medicos/**/*.{ts,tsx}', 'apps/web/src/modulos/ventas/**/*.{ts,tsx}',
+      'apps/web/src/modulos/pos/**/*.{ts,tsx}'],
     rules: { 'better-tailwindcss/no-unknown-classes': ['error', { ignore: ['^ck-', '^crm-', '^eco-', '^is-'] }] },
   },
   {
     files: ['apps/web/src/modulos/inicio/clases.ts', 'apps/web/src/modulos/pacientes/clases.ts', 'apps/web/src/modulos/historia/clases.ts',
-      'apps/web/src/modulos/medicos/clases.ts'],
+      'apps/web/src/modulos/medicos/clases.ts', 'apps/web/src/modulos/ventas/**/clases.ts', 'apps/web/src/modulos/pos/piezas.tsx'],
     settings: {
       'better-tailwindcss': {
         ...ajustes['better-tailwindcss'],

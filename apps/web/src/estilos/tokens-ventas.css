@@ -1,0 +1,36 @@
+/*
+ * Ventas, POS y Caja (Parte B · M1, 25-dic-2026): lo que no tiene clase de Tailwind directa. Reemplaza las hojas viejas
+ * modulos/ventas/ventas.css, ecf.css, caja/caja.css, modulos/pos/pos.css y pos/offline/offline.css. Lo generan
+ * modulos-propios.css (el módulo) y el CSS inicial (ChipCobro lo usan otros módulos).
+ */
+
+/* Columnas de las rejillas propias: pares dato/valor, líneas del documento, detalle, billetes del cierre. */
+@theme {
+  --grid-template-columns-vt-par: minmax(0, 1fr) auto;
+  --grid-template-columns-vt-doc: minmax(0, 1fr) 20rem;
+  --grid-template-columns-vt-cierre: minmax(0, 1.4fr) minmax(0, 1fr);
+  --grid-template-columns-vt-billete: minmax(0, 1fr) 4.5rem;
+  --grid-template-columns-vt-botones: repeat(auto-fit, minmax(min(100%, 6.5rem), 1fr));
+  --grid-template-columns-vt-linea: minmax(12rem, 1fr) 5rem 7.5rem 5rem 8.5rem 7.5rem 2.5rem;
+  --grid-template-columns-vt-datos: repeat(auto-fit, minmax(min(100%, 11rem), 1fr));
+  --grid-template-columns-vt-abrir: repeat(auto-fit, minmax(12rem, 1fr));
+}
+
+/* Columna lateral del documento: el total y la vista previa quedan a la vista al bajar, sin barra (Carlos, 25-nov-2026). */
+@utility vt-pegado {
+  position: sticky;
+  top: calc(var(--ck-top, 4.5rem) + 0.5rem);
+  max-height: calc(100vh - var(--ck-top, 4.5rem) - 1rem);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+/* La hoja a tamaño real en «Ver en grande»: tres cuartos del alto de la pantalla, con su propio scroll. */
+@utility vt-hoja-grande {
+  max-height: 75vh;
+}
+
+/* La vista previa del documento cambia de alto con suavidad al cambiar de papel o de escala. */
+@utility vt-crece {
+  transition: height 0.3s var(--ck-ease);
+}

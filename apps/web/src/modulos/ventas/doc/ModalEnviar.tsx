@@ -1,7 +1,8 @@
 import { useState } from 'react';
 import type { DocVenta } from '@ecovita/shared';
-import { Alternar, Boton, Modal, toast } from '@/kit';
+import { Alternar, Apilado, Boton, Campo, Modal, Rotulo, toast } from '@/kit';
 import * as api from '../api';
+import { SUB } from '../clases';
 
 /** Enviar la factura o la cotización al cliente: correo (con el PDF adjunto) o WhatsApp; los últimos envíos abajo. */
 export function ModalEnviar({ d, onCerrar }: { d: DocVenta; onCerrar: (ok: boolean) => void }) {
@@ -21,15 +22,15 @@ export function ModalEnviar({ d, onCerrar }: { d: DocVenta; onCerrar: (ok: boole
   return (
     <Modal abierto onCerrar={() => onCerrar(false)} titulo={`Enviar ${d.numero}`} subtitulo={d.cliente_nombre} icono="send" onSubmit={(e) => { e.preventDefault(); void enviar(); }}
       pie={<><Boton variante="ghost" onClick={() => onCerrar(false)}>Cancelar</Boton><Boton variante="primary" icono="send" ocupado={oc} disabled={oc || !destino.trim()} onClick={() => void enviar()}>Enviar</Boton></>}>
-      <div className="ck-apilado">
-        <div className="ck-field"><span className="ck-lbl">Por</span><Alternar etiqueta="Canal de envío" valor={canal} onCambiar={cambiar}
+      <Apilado>
+        <div className="grid gap-2"><Rotulo>Por</Rotulo><Alternar etiqueta="Canal de envío" valor={canal} onCambiar={cambiar}
           opciones={[{ valor: 'email', etiqueta: 'Correo', icono: 'mail' }, { valor: 'whatsapp', etiqueta: 'WhatsApp', icono: 'message-circle' }]} /></div>
-        <label className="ck-field"><span className="ck-lbl">{canal === 'email' ? 'Correo del cliente' : 'Teléfono del cliente'}</span>
-          <input className="ck-input" type={canal === 'email' ? 'email' : 'tel'} maxLength={150} value={destino} autoFocus placeholder={canal === 'email' ? 'cliente@correo.com' : '809 000 0000'} onChange={(e) => setDestino(e.target.value)} /></label>
-        <p className="ck-hint">{canal === 'email' ? 'Va con el PDF adjunto y el enlace para verlo y validarlo.' : 'Si WhatsApp no está conectado en el Communication Hub, se abre con el mensaje listo.'}</p>
-        {d.envios.length > 0 && <div className="vt-envios"><span className="ck-lbl">Últimos envíos</span>
-          {d.envios.slice(0, 4).map((x, i) => <small key={i} className={x.ok ? '' : 'vt-mal'}>{x.canal === 'email' ? 'Correo' : 'WhatsApp'} · {x.destino} · {new Date(x.fecha).toLocaleString('es-DO', { dateStyle: 'short', timeStyle: 'short' })} · {x.detalle}{x.por ? ` · ${x.por}` : ''}</small>)}</div>}
-      </div>
+        <Campo etiqueta={canal === 'email' ? 'Correo del cliente' : 'Teléfono del cliente'} obligatorio type={canal === 'email' ? 'email' : 'tel'} maxLength={150} value={destino} autoFocus
+          placeholder={canal === 'email' ? 'cliente@correo.com' : '809 000 0000'} onChange={(e) => setDestino(e.target.value)}
+          ayuda={canal === 'email' ? 'Va con el PDF adjunto y el enlace para verlo y validarlo.' : 'Si WhatsApp no está conectado en el Communication Hub, se abre con el mensaje listo.'} />
+        {d.envios.length > 0 && <div className="grid gap-1"><Rotulo>Últimos envíos</Rotulo>
+          {d.envios.slice(0, 4).map((x, i) => <small key={i} className={x.ok ? SUB : 'text-xs text-destructive-texto'}>{x.canal === 'email' ? 'Correo' : 'WhatsApp'} · {x.destino} · {new Date(x.fecha).toLocaleString('es-DO', { dateStyle: 'short', timeStyle: 'short' })} · {x.detalle}{x.por ? ` · ${x.por}` : ''}</small>)}</div>}
+      </Apilado>
     </Modal>
   );
 }

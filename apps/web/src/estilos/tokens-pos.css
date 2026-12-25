@@ -1,0 +1,79 @@
+/*
+ * Punto de venta (Parte B · M1, 25-dic-2026): lo que no tiene clase de Tailwind directa. Reemplaza las hojas viejas
+ * modulos/pos/pos.css y pos/offline/offline.css. El POS es solo claro y para el dedo; lo genera modulos-propios.css.
+ */
+
+@theme {
+  /* Catálogo y recibo; en el celular una sola columna (la barra de abajo alterna). */
+  --grid-template-columns-pos-cuerpo: minmax(0, 1fr) minmax(20rem, 27rem);
+  --grid-template-columns-pos-catalogo: repeat(auto-fill, minmax(10.5rem, 1fr));
+  --grid-template-columns-pos-catalogo-movil: repeat(auto-fill, minmax(8.5rem, 1fr));
+  /* Línea del recibo: servicio, cantidad y total. */
+  --grid-template-columns-pos-linea: minmax(0, 1fr) auto auto;
+  /* Pago mixto: método, monto y quitar. */
+  --grid-template-columns-pos-mixto: minmax(7rem, 1fr) minmax(6rem, 1fr) auto;
+  --grid-template-columns-pos-billetes: repeat(auto-fill, minmax(4.4rem, 1fr));
+  --grid-template-columns-pos-metodos: repeat(auto-fit, minmax(7.5rem, 1fr));
+
+  /* Cada servicio entra al recibo con un resorte; el contador de la tarjeta salta. */
+  --animate-pos-entra: pos-entra 0.5s var(--ck-spring, cubic-bezier(0.34, 1.56, 0.64, 1)) both;
+  --animate-pos-pop: pos-pop 0.35s var(--ck-spring, cubic-bezier(0.34, 1.56, 0.64, 1));
+  @keyframes pos-entra {
+    from {
+      opacity: 0;
+      transform: translateY(-0.6rem) scale(0.96);
+    }
+  }
+  @keyframes pos-pop {
+    from {
+      transform: scale(0.4);
+    }
+  }
+}
+
+/* Línea del recibo que se desliza a la izquierda para quitarla: el dedo pone --dx (estado de React). */
+@utility pos-deslizar {
+  transform: translateX(var(--dx, 0));
+}
+
+/* El recibo pegado a la derecha: cabe en la pantalla con su propio scroll. */
+@utility pos-recibo-alto {
+  max-height: calc(100dvh - 6rem);
+}
+
+/* Cifra que rueda: la tira 0–9 se desliza con un resorte (sin animación con movimiento reducido). */
+@utility pos-tira {
+  transition: transform 0.55s var(--ck-spring, cubic-bezier(0.34, 1.56, 0.64, 1));
+  @media (prefers-reduced-motion: reduce) {
+    transition: none;
+  }
+}
+
+/* Tarjeta del catálogo: sin selección ni menú del sistema al mantenerla pulsada. */
+@utility pos-tactil {
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-touch-callout: none;
+  touch-action: manipulation;
+}
+
+/* Barra del celular: sobre el borde seguro de abajo. */
+@utility pos-abajo {
+  bottom: max(0.75rem, env(safe-area-inset-bottom));
+}
+
+/* PIN: los puntos separados para leerlos de un vistazo. */
+@utility pos-pin {
+  letter-spacing: 0.4em;
+}
+
+/* Alto de cada cifra que rueda: la tira 0–9 se mueve de 10 % en 10 %, así que cada dígito mide lo mismo que su caja. */
+@utility pos-cifra {
+  height: 1.2em;
+  line-height: 1.2em;
+}
+
+/* «RD$» delante del importe: un poco más chico que la cifra, sea cual sea su tamaño. */
+@utility pos-prefijo {
+  font-size: 0.7em;
+}

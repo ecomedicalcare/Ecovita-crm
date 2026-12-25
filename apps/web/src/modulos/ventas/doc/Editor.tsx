@@ -1,7 +1,8 @@
 import { useEffect, useMemo, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { calcularTotales, type ClienteVenta, type DocVenta, type LineaVenta } from '@ecovita/shared';
-import { Boton, Icono, confirmar, toast } from '@/kit';
+import { Boton, CampoArea, Fecha, Icono, Seleccion, Tarjeta, confirmar, toast } from '@/kit';
+import { cn } from '@/lib/utils';
 import { useConsulta } from '@/lib/consulta';
 import * as api from '../api';
 import { Cliente, type Atendido } from './Cliente';
@@ -10,6 +11,8 @@ import { Lineas, lineaDeItem, lineaVacia } from './Lineas';
 import { Resumen } from './Resumen';
 import { VistaVivo } from './VistaVivo';
 import { CamposVendedor, nombresVendedor, useOpcionesVenta, type ValVendedor } from './Vendedor';
+import { Rejilla } from './Rejilla';
+import { SUB, TITULO } from '../clases';
 
 /**
  * Editor de una factura en borrador o de una cotización: cliente, líneas, fecha, tipo de comprobante y notas, con el
@@ -70,40 +73,36 @@ export function Editor({ doc, tipo, paciente = 0, item }: { doc?: DocVenta; tipo
   };
 
   return (
-    <div className="vt-doc">
-      <div className="vt-doc__main">
-        <Cliente valor={f.cliente} onCambiar={(c) => { poner('cliente', c); poner('atendido', null); }} atendido={f.atendido} onAtendido={cot ? undefined : (a) => poner('atendido', a)} />
-        <section className="ck-card ck-sec vt-sec" aria-label="Datos del documento">
-          <h2><Icono n="calendar" /> Datos {cot ? 'de la cotización' : 'de la factura'}</h2>
-          <div className="ck-grid ck-grid--4 vt-datos">
-            <label className="ck-field"><span className="ck-lbl">Fecha</span><input className="ck-input" type="date" value={f.fecha} onChange={(e) => poner('fecha', e.target.value)} /></label>
-            <label className="ck-field"><span className="ck-lbl">{cot ? 'Válida hasta' : 'Vence'}</span><input className="ck-input" type="date" value={f.vence} min={f.fecha} onChange={(e) => poner('vence', e.target.value)} /></label>
-            {!cot && <label className="ck-field"><span className="ck-lbl">Comprobante</span><select className="ck-select" value={f.ncf_tipo_id} onChange={(e) => poner('ncf_tipo_id', Number(e.target.value))}>
-              <option value={0}>Automático (según el cliente)</option>{cat.datos?.tipos.map((t) => <option key={t.id} value={t.id}>{t.codigo} · {t.nombre}</option>)}</select></label>}
-            <label className="ck-field"><span className="ck-lbl">Moneda</span><select className="ck-select" value={f.moneda} onChange={(e) => poner('moneda', e.target.value)}>
-              <option value="DOP">Peso dominicano (RD$)</option><option value="USD">Dólar (USD)</option><option value="EUR">Euro (EUR)</option></select></label>
-            <CamposVendedor o={opc} valor={f.vend} onCambiar={(v) => setF((x) => ({ ...x, vend: v }))} />
-          </div>
-          {f.moneda !== 'DOP' && <p className={`ck-hint${tc.datos && !tc.datos.tasa ? ' vt-mal' : ''}`}><Icono n="trending-up" /> {!tc.datos ? 'Buscando la tasa…' : tc.datos.tasa
-            ? `Tasa ${f.moneda} ${tc.datos.tasa.venta.toLocaleString('es-DO', { maximumFractionDigits: 4 })} (del ${tc.datos.tasa.fecha}): el total equivale a ${api.dinero(totales.total * tc.datos.tasa.venta)}.`
-            : `No hay tasa del ${f.moneda} para esa fecha: regístrala en Tesorería › Tasas de cambio antes de guardar.`}</p>}
-          {!cot && !f.vence && <p className="ck-hint">Si no pones vencimiento, se calcula al emitir con los días de crédito del cliente (de contado si no tiene).</p>}
-        </section>
-        <Lineas lineas={f.lineas} impuestos={imps} moneda={f.moneda} onCambiar={(l) => poner('lineas', l)} medicos={cat.datos?.medicos} conPaciente={f.cliente?.tipo === 'paciente' || !!f.cliente?.paciente_id || !!f.atendido} />
-        <section className="ck-card ck-sec vt-sec" aria-label="Notas">
-          <h2><Icono n="sticky-note" /> Notas para el cliente</h2>
-          <textarea className="ck-textarea" rows={3} maxLength={1000} value={f.notas} placeholder="Condiciones de pago, cuenta para transferencia, aclaraciones… (salen en el documento)" aria-label="Notas" onChange={(e) => poner('notas', e.target.value)} />
-        </section>
-      </div>
-      <div className="vt-lateral">
+    <Rejilla lateral={<>
       <Resumen t={totales} moneda={f.moneda} titulo={cot ? 'Cotización' : 'Factura'}>
         {cot ? <Boton variante="primary" icono="save" ocupado={ocupado === 'guardar'} disabled={!!ocupado} onClick={() => guardar(false)}>Guardar cotización</Boton> : <>
           <Boton variante="primary" icono="send" ocupado={ocupado === 'emitir'} disabled={!!ocupado || !(totales.total > 0)} onClick={() => guardar(true)}>Emitir factura</Boton>
           <Boton variante="ghost" icono="save" ocupado={ocupado === 'guardar'} disabled={!!ocupado} onClick={() => guardar(false)}>Guardar borrador</Boton></>}
-        {sucio && <p className="ck-hint vt-sucio"><Icono n="circle-dot" /> Cambios sin guardar</p>}
+        {sucio && <p className={cn(SUB, 'm-0 flex items-center justify-center gap-1 [&>svg]:size-3 [&>svg]:text-aviso-texto')}><Icono n="circle-dot" /> Cambios sin guardar</p>}
       </Resumen>
-      <VistaVivo doc={vivo} />
-      </div>
-    </div>
+      <VistaVivo doc={vivo} /></>}>
+      <Cliente valor={f.cliente} onCambiar={(c) => { poner('cliente', c); poner('atendido', null); }} atendido={f.atendido} onAtendido={cot ? undefined : (a) => poner('atendido', a)} />
+      <Tarjeta aria-label="Datos del documento" clase="gap-4">
+        <h2 className={TITULO}><Icono n="calendar" /> Datos {cot ? 'de la cotización' : 'de la factura'}</h2>
+        <div className="grid grid-cols-1 gap-4 xs:grid-cols-2 lg:grid-cols-4">
+          <Fecha etiqueta="Fecha" valor={f.fecha} onCambiar={(v) => poner('fecha', v)} />
+          <Fecha etiqueta={cot ? 'Válida hasta' : 'Vence'} valor={f.vence} min={f.fecha} placeholder="Sin vencimiento" onCambiar={(v) => poner('vence', v)} />
+          {!cot && <Seleccion etiqueta="Comprobante" valor={String(f.ncf_tipo_id)} onCambiar={(v) => poner('ncf_tipo_id', Number(v))}
+            opciones={[{ valor: '0', etiqueta: 'Automático (según el cliente)' }, ...(cat.datos?.tipos ?? []).map((t) => ({ valor: String(t.id), etiqueta: `${t.codigo} · ${t.nombre}` }))]} />}
+          <Seleccion etiqueta="Moneda" valor={f.moneda} onCambiar={(v) => poner('moneda', v)}
+            opciones={[{ valor: 'DOP', etiqueta: 'Peso dominicano (RD$)' }, { valor: 'USD', etiqueta: 'Dólar (USD)' }, { valor: 'EUR', etiqueta: 'Euro (EUR)' }]} />
+          <CamposVendedor o={opc} valor={f.vend} onCambiar={(v) => setF((x) => ({ ...x, vend: v }))} />
+        </div>
+        {f.moneda !== 'DOP' && <p className={cn('m-0 flex items-center gap-1 text-xs', tc.datos && !tc.datos.tasa ? 'text-destructive-texto' : 'text-muted-foreground')}><Icono n="trending-up" /> {!tc.datos ? 'Buscando la tasa…' : tc.datos.tasa
+          ? `Tasa ${f.moneda} ${tc.datos.tasa.venta.toLocaleString('es-DO', { maximumFractionDigits: 4 })} (del ${tc.datos.tasa.fecha}): el total equivale a ${api.dinero(totales.total * tc.datos.tasa.venta)}.`
+          : `No hay tasa del ${f.moneda} para esa fecha: regístrala en Tesorería › Tasas de cambio antes de guardar.`}</p>}
+        {!cot && !f.vence && <p className={cn(SUB, 'm-0')}>Si no pones vencimiento, se calcula al emitir con los días de crédito del cliente (de contado si no tiene).</p>}
+      </Tarjeta>
+      <Lineas lineas={f.lineas} impuestos={imps} moneda={f.moneda} onCambiar={(l) => poner('lineas', l)} medicos={cat.datos?.medicos} conPaciente={f.cliente?.tipo === 'paciente' || !!f.cliente?.paciente_id || !!f.atendido} />
+      <Tarjeta aria-label="Notas" clase="gap-4">
+        <h2 className={TITULO}><Icono n="sticky-note" /> Notas para el cliente</h2>
+        <CampoArea rows={3} maxLength={1000} value={f.notas} placeholder="Condiciones de pago, cuenta para transferencia, aclaraciones… (salen en el documento)" aria-label="Notas para el cliente" onChange={(e) => poner('notas', e.target.value)} />
+      </Tarjeta>
+    </Rejilla>
   );
 }

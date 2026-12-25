@@ -1,6 +1,7 @@
 import { useState } from 'react';
-import { Link } from 'react-router-dom';
-import { AccionesCabecera, Boton, BotonIcono, confirmar, Icono, toast } from '@/kit';
+import { AccionesCabecera, BarraHerramientas, Boton, BotonEnlace, BotonIcono, CabeceraPagina, Campo, CampoNumero, Cargando, Celda, CeldaAcciones, CeldaTitulo, confirmar, Fila, Icono, Lista, Pagina, Seleccion, Tabla, Tarjeta, toast } from '@/kit';
+import { Insignia } from '@/components/ecognia/Insignias';
+import { Vacio } from '@/components/ecognia/Vacio';
 import { imprimirCierreCaja } from './ticketCierre';
 import { useAuth } from '@/auth/AuthContext';
 import { useConsulta } from '@/lib/consulta';
@@ -9,8 +10,9 @@ import { ModalCierre } from './ModalCierre';
 import { Pendientes } from './Pendientes';
 import { PorFacturar } from './PorFacturar';
 import { TurnoVivo } from './TurnoVivo';
-import '../ventas.css';
-import './caja.css';
+import { SUB, TITULO } from '../clases';
+import { colsCaja } from './columnas';
+import '@/estilos/modulos-propios.css';
 
 /**
  * Ventas › Caja (fin-4c): abrir el turno con el fondo, ver en vivo lo cobrado por método y los cobros del turno,
@@ -29,44 +31,40 @@ export default function PaginaCaja() {
   };
   const c = d?.mia, opera = puede('puede_crear_facturas');
   return (
-    <div className="ck-page vt-page ck-apilado">
-      <header className="ck-header">
-        <div><h1 className="ck-title"><span className="ck-title__ico"><Icono n="banknote" /></span> Caja</h1>
-          <p className="ck-sub">{c ? `Turno ${c.numero}${c.caja ? ` · ${c.caja}` : ''} abierto desde ${fh(c.abierta_en)}` : 'Abre tu turno para cobrar y ciérralo con el arqueo del efectivo.'}</p></div>
-        <AccionesCabecera celular={[{ ico: 'arrow-left', txt: 'Ventas', href: '/ventas' }]}><Link className="ck-btn ck-btn--ghost" to="/ventas"><Icono n="arrow-left" /> Ventas</Link>
-          {c && opera && <Boton variante="primary" icono="lock" onClick={() => setCerrar(true)}>Cerrar turno</Boton>}</AccionesCabecera>
-      </header>
-      {!d ? <div className="eco-esqueleto" aria-busy="true"><i /><i /></div> : <>
-        {!c ? <section className="ck-card ck-sec vt-sec cj-abrir" aria-label="Abrir turno">
-          <h2><Icono n="lock-open" /> Abrir turno de caja</h2>
-          {d.ajustes.obligatoria && <p className="ck-hint">En esta clínica hay que abrir caja para poder cobrar.</p>}
-          <div className="cj-abrir__f">
-            {(d.cajas?.length ?? 0) > 1 && <label className="ck-field"><span className="ck-lbl">Caja física</span><select className="ck-select" value={cajaF} onChange={(e) => setCajaF(Number(e.target.value))}>
-              <option value={0}>Elegir la caja…</option>{d.cajas!.map((k) => <option key={k.id} value={k.id}>{k.nombre}</option>)}</select></label>}
-            <label className="ck-field"><span className="ck-lbl">Fondo inicial (efectivo)</span><input className="ck-input vt-num" type="number" min={0} step="0.01" value={fondo} placeholder={String(d.ajustes.fondo_sugerido || 0)} onChange={(e) => setFondo(e.target.value)} /></label>
-            <label className="ck-field"><span className="ck-lbl">Notas (opcional)</span><input className="ck-input" maxLength={500} value={notas} onChange={(e) => setNotas(e.target.value)} /></label>
-            {opera && <Boton variante="primary" icono="lock-open" ocupado={oc} disabled={oc} onClick={() => void abrir()}>Abrir caja</Boton>}
+    <Pagina>
+      <CabeceraPagina icono="banknote" titulo="Caja" sub={c ? `Turno ${c.numero}${c.caja ? ` · ${c.caja}` : ''} abierto desde ${fh(c.abierta_en)}` : 'Abre tu turno para cobrar y ciérralo con el arqueo del efectivo.'}
+        acciones={<AccionesCabecera celular={[{ ico: 'arrow-left', txt: 'Ventas', href: '/ventas' }]}><BotonEnlace href="/ventas" icono="arrow-left">Ventas</BotonEnlace>
+          {c && opera && <Boton variante="primary" icono="lock" onClick={() => setCerrar(true)}>Cerrar turno</Boton>}</AccionesCabecera>} />
+      {!d ? <Cargando n={2} /> : <>
+        {!c ? <Tarjeta aria-label="Abrir turno">
+          <h2 className={TITULO}><Icono n="lock-open" /> Abrir turno de caja</h2>
+          {d.ajustes.obligatoria && <p className={SUB}>En esta clínica hay que abrir caja para poder cobrar.</p>}
+          <div className="grid grid-cols-1 items-end gap-4 sm:grid-cols-vt-abrir">
+            {(d.cajas?.length ?? 0) > 1 && <Seleccion etiqueta="Caja física" valor={cajaF ? String(cajaF) : ''} placeholder="Elegir la caja…" onCambiar={(v) => setCajaF(Number(v))}
+              opciones={d.cajas!.map((k) => ({ valor: String(k.id), etiqueta: k.nombre }))} />}
+            <CampoNumero etiqueta="Fondo inicial (efectivo)" unidad="RD$" decimales min={0} valor={fondo} placeholder={String(d.ajustes.fondo_sugerido || 0)} onCambiar={setFondo} />
+            <Campo etiqueta="Notas (opcional)" maxLength={500} value={notas} onChange={(e) => setNotas(e.target.value)} />
+            {opera && <Boton variante="primary" icono="lock-open" ocupado={oc} onClick={() => void abrir()}>Abrir caja</Boton>}
           </div>
-        </section> : <TurnoVivo c={c} />}
+        </Tarjeta> : <TurnoVivo c={c} />}
         <Pendientes d={d} contar={setContar} recargar={recargar} />
         <PorFacturar />
-        <section className="ck-card ck-lista" aria-label="Turnos cerrados">
-          <div className="cj-hist__t"><Icono n="history" /> Turnos cerrados</div>
-          {!d.historial.length ? <div className="ck-empty"><div className="ck-empty__t">Sin turnos cerrados todavía</div></div>
-            : <div className="ck-filas-cont"><div className="ck-filas is-sinchk cj-filas" role="table" aria-label="Turnos cerrados">
-              <div className="ck-fila is-cab" role="row"><span role="columnheader">Turno</span><span role="columnheader">Cobrado</span><span role="columnheader">Efectivo esperado / contado</span><span role="columnheader">Diferencia</span><span role="columnheader" className="ck-fila__acts">Acciones</span></div>
-              {d.historial.map((h) => <div key={h.id} className="ck-fila" role="row">
-                <div className="ck-fila__t"><b>{h.numero}</b><small>{h.usuario} · {fh(h.abierta_en)} → {h.cerrada_en ? fh(h.cerrada_en) : ''}{h.caja ? ` · ${h.caja}` : ''}{h.recibido_por ? ` · recibió ${h.recibido_por}` : ''}{h.reabierta ? ' · reabierta' : ''}</small></div>
-                <div className="ck-fila__t"><span className="ck-fila__lbl">Cobrado</span><b className="vt-num">{api.dinero(h.totales?.total ?? 0)}</b><small>{h.totales?.cobros ?? 0} cobros</small></div>
-                <div className="ck-fila__t"><span className="ck-fila__lbl">Efectivo</span><b className="vt-num">{api.dinero(h.esperado_efectivo ?? 0)} / {api.dinero(h.contado_efectivo ?? 0)}</b>{h.notas_cierre && <small>{h.notas_cierre}</small>}</div>
-                <div className="ck-fila__t"><span className="ck-fila__lbl">Diferencia</span><span className={`ck-tag ${!h.diferencia ? 'ck-tag--ok' : Math.abs(h.diferencia) > d.ajustes.tolerada ? 'ck-tag--danger' : 'ck-tag--warn'}`}>{!h.diferencia ? 'Cuadró' : `${h.diferencia > 0 ? '+' : '−'}${api.dinero(Math.abs(h.diferencia))}`}</span></div>
-                <div className="ck-fila__acts"><BotonIcono icono="printer" etiqueta={`Imprimir el cierre ${h.numero} (ticket)`} onClick={() => void imprimirCierreCaja(h)} /><BotonIcono icono="file-text" etiqueta={`Imprimir el cierre ${h.numero} en carta`} onClick={() => void imprimirCierreCaja(h, true)} />{d.puede_reabrir && <Boton variante="ghost" tamano="sm" icono="lock-open" onClick={() => void reabrir(h.id, h.numero)}>Reabrir</Boton>}</div>
-              </div>)}
-            </div></div>}
-        </section>
+        <Lista etiqueta="Turnos cerrados">
+          <BarraHerramientas><h2 className={TITULO}><Icono n="history" /> Turnos cerrados</h2></BarraHerramientas>
+          {!d.historial.length ? <Vacio icono="history" titulo="Sin turnos cerrados todavía" detalle="Cada turno que cierres queda aquí con su arqueo." />
+            : <Tabla etiqueta="Turnos cerrados" cols={colsCaja} cabeceras={['Turno', { texto: 'Cobrado', num: true }, { texto: 'Efectivo esperado / contado', num: true }, 'Diferencia']}>
+              {d.historial.map((h) => <Fila key={h.id}>
+                <CeldaTitulo><b>{h.numero}</b><small className="whitespace-normal wrap-anywhere">{h.usuario} · {fh(h.abierta_en)} → {h.cerrada_en ? fh(h.cerrada_en) : ''}{h.caja ? ` · ${h.caja}` : ''}{h.recibido_por ? ` · recibió ${h.recibido_por}` : ''}{h.reabierta ? ' · reabierta' : ''}</small></CeldaTitulo>
+                <Celda etiqueta="Cobrado" num><b>{api.dinero(h.totales?.total ?? 0)}</b><small className={SUB}>{h.totales?.cobros ?? 0} cobros</small></Celda>
+                <Celda etiqueta="Efectivo" num><b>{api.dinero(h.esperado_efectivo ?? 0)} / {api.dinero(h.contado_efectivo ?? 0)}</b>{h.notas_cierre && <small className={`${SUB} whitespace-normal`}>{h.notas_cierre}</small>}</Celda>
+                <Celda etiqueta="Diferencia"><Insignia tono={!h.diferencia ? 'ok' : Math.abs(h.diferencia) > d.ajustes.tolerada ? 'peligro' : 'aviso'}>{!h.diferencia ? 'Cuadró' : `${h.diferencia > 0 ? '+' : '−'}${api.dinero(Math.abs(h.diferencia))}`}</Insignia></Celda>
+                <CeldaAcciones><BotonIcono icono="printer" etiqueta={`Imprimir el cierre ${h.numero} (ticket)`} onClick={() => void imprimirCierreCaja(h)} /><BotonIcono icono="file-text" etiqueta={`Imprimir el cierre ${h.numero} en carta`} onClick={() => void imprimirCierreCaja(h, true)} />{d.puede_reabrir && <Boton variante="ghost" tamano="sm" icono="lock-open" onClick={() => void reabrir(h.id, h.numero)}>Reabrir</Boton>}</CeldaAcciones>
+              </Fila>)}
+            </Tabla>}
+        </Lista>
       </>}
       {cerrar && c && d && <ModalCierre c={c} ajustes={d.ajustes} onCerrar={(ok) => { setCerrar(false); if (ok) recargar(); }} />}
       {contar && d && <ModalCierre c={contar} ajeno ajustes={d.ajustes} onCerrar={(ok) => { setContar(null); if (ok) recargar(); }} />}
-    </div>
+    </Pagina>
   );
 }

@@ -13,6 +13,7 @@ import { escribirDoc } from '@/lib/ventanaDoc';
 import { dinero } from '../pdf/cuerpo';
 import { documentoFactura } from '../pdf/hoja';
 import { AceptarCotizacion } from './AceptarCotizacion';
+import '@/estilos/modulos-propios.css';
 
 /**
  * Validación pública del QR de una factura o cotización (fin-4b), sin iniciar sesión: auténtica o anulada, con el
