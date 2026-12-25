@@ -118,12 +118,6 @@ export interface ConsultaMedico {
   id: number; fecha: string | null; tipo: string; estado: string; motivo: string | null; cie10: string | null; dx: string | null; proximoControl: string | null; hcId: number;
   pacienteId: number; paciente: string; edad: string; pa: string | null; imc: number | null;
 }
-export interface EvolucionPaciente {
-  alergias: string[];
-  consultas: { id: number; fecha: string | null; tipo: string; medicoId: number | null; medico: string | null; motivo: string | null; cie10: string | null; dx: string | null;
-    plan: string | null; signos: { pas: number | null; pad: number | null; peso: number | null; imc: number | null; glucosa: number | null } }[];
-}
-
 const txt = (max: number) => z.string().trim().max(max).default('');
 const horarioSchema = z.object({ dia: z.number().int().min(1).max(7), inicio: z.string().regex(/^\d{2}:\d{2}$/), fin: z.string().regex(/^\d{2}:\d{2}$/) })
   .refine((h) => h.fin > h.inicio, 'La hora de salida debe ser después de la de entrada.');

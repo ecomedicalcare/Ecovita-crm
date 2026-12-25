@@ -18,6 +18,8 @@ async function enviar<T>(accion: string, datos: Record<string, unknown>): Promis
   return r;
 }
 export const atender = (cita_id: number) => enviar<RespuestaAtender>('atender', { cita_id });
+/** Sin cita: la consulta del paciente (por su historia o su ficha); `otra` abre un borrador nuevo aunque ya tenga uno. */
+export const abrirConsulta = (d: { cita_id?: number; hc_id?: number; paciente_id?: number; otra?: boolean }) => enviar<RespuestaAtender>('atender', d);
 export const guardar = (datos: Record<string, unknown>) => enviar<{ ok: true; id: number; version: string; avisos: string[]; msg: string }>('guardar', datos);
 export const finalizar = (datos: Record<string, unknown>) => enviar<RespuestaFinalizar>('finalizar', datos);
 export const descartar = (id: number) => enviar<{ ok: true; msg: string }>('descartar', { id });
