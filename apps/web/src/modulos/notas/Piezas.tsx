@@ -1,10 +1,9 @@
-import { edadMenor, type EstadoNota, type EvolNota, type NotaFila } from '@ecovita/shared';
+import { type EstadoNota, type EvolNota, type NotaFila } from '@ecovita/shared';
 import { Icono, fecha } from '@/kit';
-import { Aviso } from '@/components/ecognia/Bloques';
 import { Insignia } from '@/components/ecognia/Insignias';
 import { TEXTO } from '@/components/ecognia/tonos';
 import { cn } from '@/lib/utils';
-import { ESTADO, EVOL, signosFila, type SignoLeido } from './util';
+import { ESTADO, EVOL, signosFila } from './util';
 
 /** Piezas que comparten la lista, el historial, la vista rápida y la lectura de una nota. */
 export const InsigniaEstado = ({ e }: { e: EstadoNota }) => <Insignia tono={ESTADO[e][1]} icono={ESTADO[e][2]}>{ESTADO[e][0]}</Insignia>;
@@ -27,19 +26,6 @@ export function SignosFila({ v }: { v: NotaFila['vitales'] }) {
 }
 
 /** Signos vitales de una nota para leerlos: cifra, unidad y lo que significa. */
-export function CifrasVitales({ signos, edad }: { signos: SignoLeido[]; edad: string }) {
-  return (<>
-    {edadMenor(edad) && <Aviso tono="aviso">Paciente de {edad}: las lecturas usan rangos de adulto y no aplican a su edad.</Aviso>}
-    <dl className="m-0 grid min-w-0 grid-cols-1 gap-2 @3xs:grid-cols-2 @xl:grid-cols-3 @3xl:grid-cols-4">
-      {signos.map((s) => <div key={s.clave} className="flex min-w-0 flex-col gap-1 rounded-md bg-muted p-2">
-        <dt className="text-xs text-muted-foreground">{s.etiqueta}</dt>
-        <dd className="m-0 text-base font-semibold tabular-nums">{s.valor} <span className="text-xs font-normal text-muted-foreground">{s.unidad}</span></dd>
-        {s.texto && <dd className={cn('m-0 text-xs font-medium', TEXTO[s.tono])}>{s.texto}</dd>}
-      </div>)}
-    </dl></>
-  );
-}
-
 /** Texto de una sección SOAP. El HTML viene saneado por la API (lista blanca), por eso se puede pintar. */
 export const TextoSoap = ({ html }: { html: string }) => (html
   ? <div className="html-informe max-w-prose" dangerouslySetInnerHTML={{ __html: html }} />

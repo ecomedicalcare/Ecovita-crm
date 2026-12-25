@@ -1,4 +1,4 @@
-import { CLAVES_VITALES, VITALES, evaluarVital, peorTa, type EstadoNota, type EstadoVital, type EvolNota, type NotaFila, type VitalesValores } from '@ecovita/shared';
+import { evaluarVital, peorTa, type EstadoNota, type EstadoVital, type EvolNota, type NotaFila } from '@ecovita/shared';
 import type { Tono } from '@/components/ecognia/tonos';
 
 /** Catálogos de Notas de evolución: pestañas, y texto, tono e ícono de cada estado y evolución (los mismos de Evaluación). */
@@ -34,17 +34,3 @@ export function signosFila(v: NotaFila['vitales']): [string, string, Tono, strin
 }
 
 /** Signos para leer completos; la presión, junta en una sola cifra. */
-export interface SignoLeido { clave: string; etiqueta: string; valor: string; unidad: string; tono: Tono; texto: string }
-export function signosLeidos(v: VitalesValores): SignoLeido[] {
-  const s = v.ta_sistolica, d = v.ta_diastolica, out: SignoLeido[] = [];
-  if (s != null || d != null) {
-    const r = peorTa(s ?? null, d ?? null);
-    out.push({ clave: 'ta', etiqueta: 'Presión arterial', valor: `${s ?? '?'}/${d ?? '?'}`, unidad: 'mmHg', tono: r ? TONO_VITAL[r.estado] : 'neutro', texto: r?.texto ?? '' });
-  }
-  for (const k of CLAVES_VITALES) {
-    if (k === 'ta_sistolica' || k === 'ta_diastolica' || v[k] == null) continue;
-    const r = evaluarVital(k, v[k]);
-    out.push({ clave: k, etiqueta: VITALES[k].label, valor: String(v[k]), unidad: VITALES[k].unit, tono: r ? TONO_VITAL[r.estado] : 'neutro', texto: r?.texto ?? '' });
-  }
-  return out;
-}

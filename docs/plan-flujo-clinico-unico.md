@@ -48,7 +48,10 @@ documentos salen de esa atención. Los demás módulos son vistas y listas de lo
   120 a 139 ya no sale «normal» en Historia, la temperatura normal llega a 37.2 °C y la glucemia normal a 99 mg/dL (en
   ayunas); los textos dicen «Hipertensión» sin abreviar (§6.1 del reglamento). Lo aceptado se amplía al rango más ancho de
   las tablas viejas. Evaluación conserva sus umbrales editables, que ya coinciden con ACC/AHA en los grados.
-- Falta en fcu-1: la pieza del kit para mostrar los signos, el resumen clínico y la línea de tiempo.
+- **fcu-1b (25-dic-2026):** pieza del kit `kit/SignosVitales.tsx` (lee con `leerSv()` de shared: presión junta, calificación
+  en texto y cambio desde la atención anterior). La usan el detalle de consulta de Historia, la consulta leída del
+  Consultorio (antes no marcaba nada fuera de lo normal) y la lectura y la vista rápida de Notas (`CifrasVitales` se quita).
+- Falta en fcu-1: el resumen clínico y la línea de tiempo comunes.
 
 Los hilos de interfaz (Historia clínica y Médicos por las 8 fases) no pulen lo que retira fcu-2 y hacen genéricas las
 piezas de fcu-1.

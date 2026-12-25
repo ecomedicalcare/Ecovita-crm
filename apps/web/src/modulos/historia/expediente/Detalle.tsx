@@ -1,10 +1,10 @@
-import { CLAVES_SIGNOS, SIGNOS, SISTEMAS, VIAS, categoriaImc, type DetalleConsultaHistoria } from '@ecovita/shared';
-import { Codigo, Icono, fecha, fechaHora, hace, nf } from '@/kit';
+import { SISTEMAS, VIAS, svDe, type DetalleConsultaHistoria } from '@ecovita/shared';
+import { Codigo, Icono, SignosVitales, fecha, fechaHora, hace } from '@/kit';
 import { Insignia } from '@/components/ecognia/Insignias';
 import { cn } from '@/lib/utils';
 import { enCrm } from '../api';
 import { ENLACE, ITEM, LISTA, PRE, ROTULO } from '../clases';
-import { Flecha, banderaSigno, fechaLarga, hora, svFmt } from '../util';
+import { fechaLarga, hora } from '../util';
 
 /** Detalle de una consulta: todas sus secciones, signos comparados, adendas y su cita. */
 const Txt = ({ t }: { t: string | null | undefined }) => <p className={cn(PRE, 'text-sm leading-relaxed')}>{t || '—'}</p>;
@@ -18,13 +18,11 @@ function Sec({ ico, t, children, ancho, tono }: { ico: string; t: React.ReactNod
     </section>
   );
 }
-const TONO_SV: Record<string, string> = { alto: 'border-destructive/35 bg-destructive/5', bajo: 'border-info/35 bg-info/5', danger: 'border-destructive/35 bg-destructive/5', warn: 'border-aviso/35 bg-aviso/5', ok: 'border-ok/30 bg-ok/5' };
 
 export function Detalle({ r, agenda }: { r: DetalleConsultaHistoria; agenda: boolean }) {
   const c = r.consulta, prev = r.anterior, s = c.signos, q = prev?.signos;
   const meds = c.estado === 'borrador' ? c.tratamientos_borrador : r.tratamientos;
   const ex = Object.entries(c.examen_sistemas ?? {});
-  const [imcT, imcC] = categoriaImc(s?.imc);
   return (
     <div className="grid grid-cols-1 gap-x-6 gap-y-4 md:grid-cols-2">
       <Sec ico="message-square-heart" t="Motivo de consulta"><Txt t={c.motivo_consulta} /></Sec>
@@ -32,19 +30,7 @@ export function Detalle({ r, agenda }: { r: DetalleConsultaHistoria; agenda: boo
       {c.revision_sistemas && <Sec ico="list-checks" t="Revisión por sistemas"><Txt t={c.revision_sistemas} /></Sec>}
       {s && (
         <Sec ico="heart-pulse" ancho t={<>Signos vitales {q && prev && <small>· comparados con el {fecha(prev.fecha_consulta)}</small>}</>}>
-          <div className="grid grid-cols-2 gap-2 sm:grid-cols-3 lg:grid-cols-4">
-            {CLAVES_SIGNOS.filter((k) => s[k] != null).map((k) => {
-              const f = banderaSigno(k, s[k]);
-              return (
-                <div key={k} className={cn('flex min-w-0 flex-col gap-0.5 rounded-lg border px-3 py-2', f && f !== 'ok' ? TONO_SV[f] : 'border-border bg-card')}>
-                  <small className={ROTULO}>{SIGNOS[k][0]}</small><b className="text-base tabular-nums">{svFmt(k, s[k])} <i className="text-xs font-semibold not-italic text-muted-foreground">{SIGNOS[k][1]}</i></b>{q && q[k] != null && <Flecha a={s[k]} b={q[k]} dec={SIGNOS[k][6]} />}
-                </div>
-              );
-            })}
-            {s.imc != null && (
-              <div className={cn('flex min-w-0 flex-col gap-0.5 rounded-lg border px-3 py-2', TONO_SV[imcC] ?? 'border-border bg-card')}><small className={ROTULO}>IMC</small><b className="text-base tabular-nums">{nf(s.imc, 1)}</b><em className="text-xs not-italic text-muted-foreground">{imcT}</em>{q?.imc != null && <Flecha a={s.imc} b={q.imc} dec={1} />}</div>
-            )}
-          </div>
+          <SignosVitales signos={svDe('historia', s)} antes={q ? svDe('historia', q) : null} />
         </Sec>
       )}
       {(c.examen_fisico || ex.length > 0) && (
