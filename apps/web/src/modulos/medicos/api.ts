@@ -48,6 +48,13 @@ export function refrescar(id?: number) {
   if (id) invalidar(claveMedico(id));
 }
 
+/** Tras mandar a la papelera: todo menos la ficha borrada (pedirla otra vez daría 404 antes de salir). */
+export function refrescarSinFicha(id: number) {
+  invalidar('/api/medicos', claveMedico(id));
+  invalidar('/api/perfil');
+  invalidar('/api/usuarios');
+}
+
 /** Rutas de Ecognia que abre la ficha del médico (agenda, evaluaciones, notas e Historia clínica). */
 export const enCrm = {
   // Historia clínica ya migrada: rutas de la app

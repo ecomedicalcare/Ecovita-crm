@@ -69,4 +69,11 @@ a Tailwind sin pulido extra.
 - **M6 · Responsive, oscuro y accesibilidad.** axe limpio en claro y oscuro (el texto del avatar en oscuro no llegaba a
   4,5:1: se arregló). Capturas de 240 a 1440 px sin desbordes.
 - **M7 · Cierre.** `npm run auditar-kit`: Médicos 100 %. Capturas de cierre en `/mnt/project-files/medicos-cierre/`
-  (mismos nombres que las de M0).
+  (mismos nombres que las de M0). Estados vacío y error probados de 240 a 1024 px en claro y oscuro.
+  - Guardián de espaciado: aplicados ESP-001 a 020 (escala 8/16/24, relleno p-6 / p-4 en celular, una acción
+    principal por pantalla, radios del kit). Quedan para el kit: Chip táctil de 48 px y el relleno de PestanasGoo.
+  - Probador de botones (≈ 120 controles, sin 5xx ni dobles envíos). Arreglados: BTN-001 (la papelera pedía la ficha
+    borrada y daba 404), BTN-003 (el formulario vacío marca y enfoca el campo), BTN-005 («Sin especialidad ·
+    Pediatría») y BTN-006 (Subir foto / firma / sello con nombre propio). Pendientes del kit: BTN-002 (Enter no envía
+    en los modales con `onSubmit`, `kit/Modal.tsx`) y BTN-004 (Escape al renombrar una especialidad cierra el modal;
+    se arregla cuando el kit acepte `onEscapeKeyDown`, que trae el PR de Historia clínica).

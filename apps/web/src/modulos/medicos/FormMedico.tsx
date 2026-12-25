@@ -25,6 +25,7 @@ export function FormMedico({ pedido, op, onCerrar }: { pedido: PedidoForm | null
   const [usrs, setUsrs] = useState<UsuarioVinculable[]>([]);
   const [ocupado, setOcupado] = useState(false);
   const [cedTocada, setCedTocada] = useState(false);
+  const [faltan, setFaltan] = useState(false);
   const errCedula = cedTocada && d.cedula && cedulaValida(d.cedula) === false ? 'La cédula no es válida: revisa el dígito verificador.' : null;
   const vincula = op.perm.admin && !pedido?.propio;
   const set = <K extends keyof typeof VACIO>(k: K, v: (typeof VACIO)[K]) => setD((x) => ({ ...x, [k]: v }));
@@ -33,6 +34,7 @@ export function FormMedico({ pedido, op, onCerrar }: { pedido: PedidoForm | null
     if (!pedido) return;
     setD({ ...VACIO, usuarioId: pedido.usuario ?? null });
     setCedTocada(false);
+    setFaltan(false);
     if (pedido.id)
       void medico(pedido.id).then((m) => setD({
         nombre: m.nombre, apellido: m.apellido, cedula: m.cedula ?? '', sexo: m.sexo === 'F' ? 'F' : 'M', fechaNacimiento: m.fechaNacimiento ?? '', exequatur: m.exequatur ?? '',
@@ -53,7 +55,12 @@ export function FormMedico({ pedido, op, onCerrar }: { pedido: PedidoForm | null
 
   const guardar = async (e?: React.FormEvent) => {
     e?.preventDefault();
-    if (!d.nombre.trim() || !d.apellido.trim()) return toast('warn', 'Nombre y apellido son obligatorios.');
+    if (!d.nombre.trim() || !d.apellido.trim()) {
+      // BTN-003: marca el campo vacío y lleva el foco al primero, además del aviso
+      setFaltan(true);
+      document.getElementById(d.nombre.trim() ? 'md-apellido' : 'md-nombre')?.focus();
+      return toast('warn', 'Nombre y apellido son obligatorios.');
+    }
     if (d.cedula && cedulaValida(d.cedula) === false) return (setCedTocada(true), toast('warn', 'La cédula no es válida: revisa el dígito verificador.'));
     if (cruces(d.horarios)) return toast('warn', 'Revisa el horario: hay bloques que se cruzan o terminan antes de empezar.');
     setOcupado(true);
@@ -84,8 +91,8 @@ export function FormMedico({ pedido, op, onCerrar }: { pedido: PedidoForm | null
       <div className="flex flex-col gap-6">
         <fieldset className={GRUPO}><legend className={LEYENDA}>Datos personales</legend>
           <div className={CAMPOS}>
-            {campo('nombre', 'Nombre', { required: true, maxLength: 80, autoFocus: true })}
-            {campo('apellido', 'Apellido', { required: true, maxLength: 80 })}
+            {campo('nombre', 'Nombre', { required: true, maxLength: 80, autoFocus: true, id: 'md-nombre', error: faltan && !d.nombre.trim() ? 'Escribe el nombre.' : null })}
+            {campo('apellido', 'Apellido', { required: true, maxLength: 80, id: 'md-apellido', error: faltan && !d.apellido.trim() ? 'Escribe el apellido.' : null })}
             {campo('cedula', 'Cédula', { maxLength: 20, inputMode: 'numeric', placeholder: '001-0000000-0', error: errCedula, onBlur: () => setCedTocada(true) })}
             <div className="flex min-w-0 flex-col gap-2"><Rotulo>Sexo</Rotulo>
               <Alternar etiqueta="Sexo" valor={d.sexo === 'F' ? 'F' : 'M'} onCambiar={(v) => set('sexo', v === 'F' ? 'F' : 'M')}

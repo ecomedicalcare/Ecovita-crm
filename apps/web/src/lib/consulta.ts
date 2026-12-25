@@ -69,10 +69,11 @@ export function precargar<T>(clave: string, pedir: Pedir<T>, frescoMs = FRESCO_M
 }
 
 const revalidadores = new Map<string, Set<() => void>>();
-/** Marca como viejas las claves que empiezan por el prefijo; las que están en pantalla se vuelven a pedir. */
-export function invalidar(prefijo: string) {
+/** Marca como viejas las claves que empiezan por el prefijo; las que están en pantalla se vuelven a pedir.
+ *  `excepto` deja fuera un prefijo (p. ej. la ficha de un registro recién borrado, que daría 404). */
+export function invalidar(prefijo: string, excepto?: string) {
   for (const [k, e] of cache) {
-    if (!k.startsWith(prefijo)) continue;
+    if (!k.startsWith(prefijo) || (excepto && (k === excepto || k.startsWith(`${excepto}/`) || k.startsWith(`${excepto}?`)))) continue;
     e.en = 0;
     revalidadores.get(k)?.forEach((f) => f());
   }

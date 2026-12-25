@@ -34,7 +34,7 @@ export function Hero({ m, op, editar, cambio, salir }: { m: Medico; op: Opciones
           <div className="flex min-w-0 items-center gap-4 max-sm:items-start">
             <Avatar foto={m.foto} nombre={m.nombreCompleto} sexo={m.sexo} tam="lg" />
             <div className="flex min-w-0 flex-col gap-2">
-              <span className="text-xs font-semibold text-muted-foreground">{m.especialidad ?? 'Médico'}{m.subespecialidad ? ` · ${m.subespecialidad}` : ''}</span>
+              <span className="text-xs font-semibold text-muted-foreground">{[m.especialidad, m.subespecialidad].filter(Boolean).join(' · ') || 'Médico'}</span>
               <h1 className="m-0 text-2xl leading-tight font-semibold break-words sm:text-3xl">{m.nombreCompleto}</h1>
               <div className="flex flex-wrap gap-2">
                 {m.exequatur && <Insignia icono="award">Exequátur {m.exequatur}</Insignia>}

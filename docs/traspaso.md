@@ -1139,8 +1139,8 @@ abiertos, y continúa donde quedó». Con eso basta: la rama y el PR guardan el 
 ### En curso
 - **Parte B · Médicos (25-dic, hilo «Pasar Médico por las 8 fases»):** rama `claude/project-thread-dv3zxc`. M0 a M7 del
   directorio de médicos, la ficha y Mi consultorio (`modulos/medicos`). Coordina con Historia clínica (otro hilo) en
-  `index.css`; no toca `inicio/medico` ni la lógica de `medicos/api.ts` (con-5, PR #564). M0–M6 hechas (ficha
-  `docs/modulos/medicos.md` §«Parte B»); falta el cierre (probador de botones y guardián de espaciado) y el PR.
+  `index.css`; no toca `inicio/medico` ni la lógica de `medicos/api.ts` (con-5, PR #564). M0–M7 hechas (ficha
+  `docs/modulos/medicos.md` §«Parte B»); PR con fusión automática. Pendientes del kit: Enter en modales y Escape por fila.
 - **Notas de evolución, Parte B M0-M7 (25-dic, esta cuenta):** rama `modulo/notas_evolucion`. Primero las fallas de datos
   y guardado (lista en `docs/modulos/notas_evolucion.md`), con fusión automática; después el rediseño, que espera la
   aprobación de Carlos. Historia clínica la lleva la otra cuenta (`modulo/historia-clinica`).

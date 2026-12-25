@@ -1,5 +1,5 @@
 {
- "total": 509,
+ "total": 508,
  "archivos": {
   "apps/web/src/estilos/referencia.css": 1,
   "apps/web/src/kit/Icono.tsx": 1,
@@ -139,7 +139,6 @@
   "apps/web/src/modulos/medicolegal/plantillas/plantillas-2.css": 1,
   "apps/web/src/modulos/medicos/Directorio.tsx": 1,
   "apps/web/src/modulos/medicos/PaginaMedicos.tsx": 1,
-  "apps/web/src/modulos/medicos/ficha/pdf.ts": 1,
   "apps/web/src/modulos/notas/api.ts": 2,
   "apps/web/src/modulos/notas/episodio/PaginaEpisodio.tsx": 1,
   "apps/web/src/modulos/notas/nota/Formulario.tsx": 1,

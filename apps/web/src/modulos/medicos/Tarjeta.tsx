@@ -18,7 +18,7 @@ export function Tarjeta({ m, perm, editar, cambio }: { m: FilaMedico; perm: Perm
         <button type="button" className="flex min-w-0 flex-1 cursor-pointer flex-col gap-1 border-0 bg-transparent p-0 text-left text-foreground focus-visible:rounded-md focus-visible:outline-2 focus-visible:outline-ring"
           onClick={abrir}>
           <b className="text-base break-words">{m.nombreCompleto}</b>
-          <small className="text-xs text-muted-foreground">{m.especialidad ?? 'Sin especialidad'}{m.subespecialidad ? ` · ${m.subespecialidad}` : ''}</small>
+          <small className="text-xs text-muted-foreground">{[m.especialidad, m.subespecialidad].filter(Boolean).join(' · ') || 'Sin especialidad'}</small>
           {lic && <span className="text-xs font-semibold text-muted-foreground">{lic}</span>}
         </button>
         <BotonIcono icono="ellipsis-vertical" etiqueta="Más opciones" onClick={(e) => menuMedico(e.currentTarget, m, perm, { abrir, editar, cambio })} />
