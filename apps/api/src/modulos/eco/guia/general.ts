@@ -1,0 +1,58 @@
+import { PREGUNTAS_AYUDA } from '@ecovita/shared';
+import type { Tema } from '../motor';
+
+/** El texto sale del Centro de ayuda, para que los dos digan siempre lo mismo. */
+const ayuda = (pregunta: string) => {
+  const p = PREGUNTAS_AYUDA.find(([t]) => t === pregunta);
+  if (!p) throw new Error(`Eco: falta en PREGUNTAS_AYUDA «${pregunta}»`);
+  return p[1];
+};
+const PERFIL = { tipo: 'ir', ruta: '/perfil', txt: 'Abrir mi perfil' } as const;
+const base = { modulo: 'general' } as const;
+
+/** eco-1 · Lo que vale para todo el sistema. */
+export const GENERAL: Tema[] = [
+  { ...base, id: 'general.eco', titulo: 'Qué puede hacer Eco',
+    frases: ['que puedes hacer', 'que sabes hacer', 'quien eres', 'que eres', 'como funcionas', 'para que sirves', 'ayuda', 'en que me ayudas', 'que preguntas contestas', 'eres una ia'],
+    texto: 'Soy Eco. Te digo cómo se hace cada cosa y dónde está, y te doy algunas cifras del día. Hoy conozco a fondo **Agenda**, **Pacientes** y **Ventas**; de los demás módulos te digo para qué sirven y te llevo. Solo consulto: no guardo, no borro ni cobro nada por ti.',
+    relacionadas: ['agenda.crear', 'pacientes.crear', 'ventas.crear', 'general.buscar'] },
+  { ...base, id: 'general.saludo', titulo: 'Hola',
+    frases: [], texto: '¡Hola! Pregúntame cómo se hace algo o dónde está, con tus palabras. Por ejemplo: «cómo muevo una cita» o «cuántas citas hay mañana».',
+    relacionadas: ['general.eco'] },
+  { ...base, id: 'general.gracias', titulo: 'Gracias',
+    frases: [], texto: 'A la orden. Aquí estoy si necesitas algo más.' },
+  { ...base, id: 'general.buscar', titulo: 'Encontrar un módulo',
+    frases: ['buscar un modulo', 'donde estan los modulos', 'no encuentro un modulo', 'abrir el menu', 'donde esta el menu', 'fijar el menu lateral'],
+    texto: 'Todos están en el menú de la izquierda; en el celular, en la barra de abajo. Lo más rápido es **Ctrl + K** (o la lupa): escribe el nombre del módulo o de lo que quieres hacer.',
+    relacionadas: ['general.permiso', 'general.atajos'] },
+  { ...base, id: 'general.permiso', titulo: 'No veo un módulo', texto: ayuda('No veo un módulo en el menú'),
+    frases: ['no veo un modulo en el menu', 'no tengo permiso', 'no me deja entrar a un modulo', 'me falta una opcion', 'pedir acceso a un modulo', 'dar permisos a un usuario'], relacionadas: ['general.buscar'] },
+  { ...base, id: 'general.atajos', titulo: 'Atajos de teclado',
+    frases: ['atajos de teclado', 'teclas rapidas', 'usar el teclado'],
+    texto: '**Ctrl + K** abre el buscador y **/** va al buscador de la pantalla. Con **G** y una letra saltas a un módulo: **G** y **A** abre la Agenda, **G** y **P** abre Pacientes. La lista completa está en Ayuda › Atajos.',
+    acciones: [{ tipo: 'ir', ruta: '/ayuda#atajos', txt: 'Ver los atajos' }] },
+  { ...base, id: 'general.clave', titulo: 'Cambiar mi contraseña',
+    frases: ['cambiar mi contrasena', 'cambiar mi clave', 'poner una clave nueva'],
+    texto: 'En **Mi perfil › Seguridad** escribes la contraseña actual y la nueva. Si no recuerdas la actual, sal y usa **«¿Olvidaste tu contraseña?»** en la pantalla de inicio.',
+    acciones: [PERFIL], relacionadas: ['general.olvide', 'general.2fa'] },
+  { ...base, id: 'general.olvide', titulo: 'Olvidé mi contraseña', texto: ayuda('Olvidé mi contraseña, ¿cómo entro?'),
+    frases: ['olvide mi contrasena', 'olvide la clave', 'no puedo entrar', 'mi cuenta esta bloqueada', 'recuperar mi contrasena'], relacionadas: ['general.clave'] },
+  { ...base, id: 'general.2fa', titulo: 'Verificación en dos pasos', texto: ayuda('¿Cómo activo la verificación en dos pasos?'),
+    frases: ['activar la verificacion en dos pasos', 'no me llega el codigo', 'codigos de respaldo', 'activar 2fa', 'google authenticator'], acciones: [PERFIL], relacionadas: ['general.clave'] },
+  { ...base, id: 'general.tema', titulo: 'Cambiar el tema o los colores', texto: ayuda('¿Cómo cambio el tema o los colores?'),
+    frases: ['poner modo oscuro', 'cambiar los colores', 'cambiar el tema', 'personalizar la apariencia', 'letra mas grande'] },
+  { ...base, id: 'general.sesion', titulo: 'La sesión se cerró sola', texto: ayuda('La sesión se cerró sola'),
+    frases: ['la sesion se cerro sola', 'el sistema me saca solo', 'se cierra la sesion', 'me desconecta'] },
+  { ...base, id: 'general.recuperar', titulo: 'Recuperar algo eliminado', texto: ayuda('Eliminé algo por error, ¿se puede recuperar?'),
+    frases: ['recuperar algo eliminado', 'elimine algo por error', 'donde esta la papelera', 'borre algo sin querer'], relacionadas: ['agenda.eliminar', 'pacientes.eliminar'] },
+  { ...base, id: 'general.qr', titulo: 'Verificar un documento con su QR', texto: ayuda('¿Cómo verifica un tercero un documento?'),
+    frases: ['verificar un documento', 'para que es el qr', 'validar un certificado', 'codigo qr del documento', 'saber si un certificado es valido'] },
+  { ...base, id: 'general.canales', titulo: 'El WhatsApp o el correo no salen', texto: ayuda('El WhatsApp o el correo no salen'),
+    frases: ['no sale el whatsapp', 'no llegan los correos', 'el correo no se envia', 'error al enviar un correo', 'configurar el whatsapp'], relacionadas: ['agenda.recordar'] },
+  { ...base, id: 'general.imprimir', titulo: 'No me sale la impresión',
+    frases: ['la impresora no imprime', 'no imprime', 'no me deja imprimir', 'el ticket sale cortado', 'no se abre el pdf', 'la impresion sale mal'],
+    texto: 'Los documentos se abren en una ventana aparte, lista para imprimir.',
+    pasos: ['Si no se abre nada, el navegador bloqueó la ventana: permite las ventanas emergentes de este sitio.', 'En la ventana de imprimir revisa que esté elegida la impresora correcta.', 'Si sale cortado, revisa que el tamaño del papel sea el de esa impresora.'] },
+  { ...base, id: 'general.pdf', titulo: 'Un PDF no muestra mis cambios', texto: ayuda('¿Por qué un PDF no muestra mis cambios?'),
+    frases: ['el pdf no muestra mis cambios', 'el documento impreso sale viejo', 'el pdf sale sin los cambios'] },
+];

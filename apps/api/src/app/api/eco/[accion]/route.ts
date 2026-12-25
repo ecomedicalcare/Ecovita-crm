@@ -1,0 +1,21 @@
+import { conAuth } from '@/lib/auth/guard';
+import { HttpError, json } from '@/lib/http';
+import { inicio, opinar, preguntar } from '@/modulos/eco/responder';
+
+export const runtime = 'nodejs';
+const SIN_CACHE = { headers: { 'Cache-Control': 'no-store, private' } };
+type P = { accion: string };
+
+/** GET /api/eco/inicio?pagina=… — lo que Eco ofrece al abrir. Cualquier usuario con sesión; cada tema revisa su permiso. */
+export const GET = conAuth<P>(null, async (req, ctx, { accion }) => {
+  if (accion !== 'inicio') throw new HttpError(404, 'Acción no reconocida.', 'accion');
+  return json(inicio({ uid: ctx.usuarioId, claims: ctx.claims }, (new URL(req.url).searchParams.get('pagina') ?? '').slice(0, 200)), SIN_CACHE);
+});
+
+/** POST /api/eco/{preguntar|opinar} — una pregunta (o un tema tocado) y si la respuesta sirvió. */
+export const POST = conAuth<P>(null, async (req, ctx, { accion }) => {
+  const i = (await req.json().catch(() => ({}))) as unknown, q = { uid: ctx.usuarioId, claims: ctx.claims };
+  const w: Record<string, () => Promise<unknown>> = { preguntar: () => preguntar(q, i), opinar: () => opinar(q, i) };
+  if (!w[accion]) throw new HttpError(404, 'Acción no reconocida.', 'accion');
+  return json(await w[accion](), SIN_CACHE);
+});
