@@ -62,7 +62,7 @@ Es una revisión estática del código: señala dónde mirar; la revisión final
 | seguros | ✓ | ✓ | ✓ | — | ✓ | ✓ | — | ✓ | ✓ | ✓ | ✓ | ✓ | — | 100% |
 | tareas | ✓ | ✓ | — | — | ✓ | — | — | ✓ | — | ✓ | ✓ | ✓ | — | 100% |
 | tesoreria | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | — | ✓ | ✓ | ✓ | ✓ | ✓ | — | 100% |
-| usuarios | ⚠ | ✓ | ✓ | — | ✓ | ✓ | — | ✓ | ✓ | ✓ | ✓ | ✓ | — | 90% |
+| usuarios | ⚠ | ✓ | ✓ | — | ✓ | — | — | ✓ | ✓ | ✓ | ✓ | ✓ | — | 89% |
 | vademecum | ✓ | ✓ | ⚠ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | — | 92% |
 | validar | — | — | — | — | — | — | — | ✓ | — | ⚠ | ✓ | ✓ | — | 75% |
 | ventas | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | — | 100% |
@@ -344,7 +344,7 @@ Es una revisión estática del código: señala dónde mirar; la revisión final
 - ✓ **Colores**: 13 usos del acento · 1 colores fijos en TSX
 - — **Responsive**: usa solo el kit
 - ✓ **Estados**: 4
-- ✓ **Íconos**: 35 Icono · 4 <svg> propios
+- ✓ **Íconos**: 36 Icono · 4 <svg> propios
 - ✓ **Oscuro**: variables del kit
 - ✓ **Gráficas 3D**: 9 con 2D · 3D
 
@@ -684,20 +684,20 @@ Es una revisión estática del código: señala dónde mirar; la revisión final
 - ✓ **Oscuro**: 36 variables del kit · 2 reglas de oscuro
 - — **Gráficas 3D**
 
-### usuarios — 90%
+### usuarios — 89%
 
 - ⚠ **Pestañas**: también hay pestañas propias: usuarios/Plantillas.tsx
-- ✓ **Botones**: 25 del kit · 3 <button> propios
+- ✓ **Botones**: 28 del kit · 3 <button> propios
 - ✓ **Listas**: 2 listas del kit
 - — **Paginación**
-- ✓ **Modales**: 42 usos
-- ✓ **Apilado**: 1 página(s)
+- ✓ **Modales**: 46 usos
+- — **Apilado**
 - — **Scroll**
-- ✓ **Colores**: 13 usos del acento · 12 colores fijos en TSX
-- ✓ **Responsive**: 0 @container · 6 @media
-- ✓ **Estados**: 12
-- ✓ **Íconos**: 30 Icono · 1 <svg> propios
-- ✓ **Oscuro**: 53 variables del kit · 4 reglas de oscuro
+- ✓ **Colores**: 12 usos del acento · 12 colores fijos en TSX
+- ✓ **Responsive**: 0 @container · 5 @media
+- ✓ **Estados**: 10
+- ✓ **Íconos**: 29 Icono · 1 <svg> propios
+- ✓ **Oscuro**: 44 variables del kit · 4 reglas de oscuro
 - — **Gráficas 3D**
 
 ### vademecum — 92%

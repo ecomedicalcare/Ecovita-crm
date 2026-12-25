@@ -1,4 +1,4 @@
-import { PERMISOS_TARJETA_MEDICO, type BloqueDash, type CifrasMedicoDash, type ClasePorFirmar, type DiaMedicoDash, type FilaConsultorio, type ListaMedicoDash, type MedicoDash, type TarjetaMedico } from '@ecovita/shared';
+import { PERMISOS_TARJETA_MEDICO, type BloqueDash, type CifrasMedicoDash, type ClasePorFirmar, type DiaMedicoDash, type FilaConsultorio, type ListaMedicoDash, type MedicoDash, type TarjetaMedico, type TarjetaPanel } from '@ecovita/shared';
 import { sel, uno } from '@/lib/pg';
 import { medicoPedido, puedeAtender } from '../consultorio/comun';
 import { enConsulta, porAtender, seguimiento, siguienteDe } from '../consultorio/bandeja';
@@ -19,7 +19,7 @@ type Q = Pick<Quien, 'uid' | 'claims'>;
 const lista = (filas: FilaConsultorio[], destaca: (f: FilaConsultorio) => boolean): ListaMedicoDash =>
   ({ total: filas.length, destacadas: filas.filter(destaca).length, filas: filas.slice(0, FILAS) });
 
-export async function panelMedico(q0: Q, todos: boolean): Promise<MedicoDash> {
+export async function panelMedico(q0: Q, todos: boolean, otorgadas: readonly TarjetaPanel[]): Promise<MedicoDash> {
   const q = await quien({ usuarioId: q0.uid, claims: q0.claims } as Parameters<typeof quien>[0]);
   // «Todas» solo lo oye quien es superadmin: a los demás se les ignora y ven lo suyo
   const med = medicoPedido(q, todos && q.claims.rol === 'superadmin' ? 'todos' : null);
@@ -27,7 +27,7 @@ export async function panelMedico(q0: Q, todos: boolean): Promise<MedicoDash> {
   if (med === 0) return { ...base, atender: null, consulta: null, seguimiento: null, firmar: null, agenda: null, cifras: null };
 
   const hoy = hoyRd();
-  const si = <T>(t: TarjetaMedico, fn: () => Promise<T>): Promise<BloqueDash<T>> | null => (PERMISOS_TARJETA_MEDICO[t].some((p) => puede(q, p)) ? bloque(fn) : null);
+  const si = <T>(t: TarjetaMedico, fn: () => Promise<T>): Promise<BloqueDash<T>> | null => (otorgadas.includes(t) && PERMISOS_TARJETA_MEDICO[t].some((p) => puede(q, p)) ? bloque(fn) : null);
   let siguiente: MedicoDash['siguiente'] = null;
   const [atender, consulta, sigue, firmar, agenda, cifras] = await Promise.all([
     si('med_atender', async () => {

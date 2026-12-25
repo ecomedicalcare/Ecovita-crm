@@ -2,6 +2,7 @@
  * con-5 · el panel del médico trae SIEMPRE solo lo suyo (docs/plan-consultorio.md §4.2): el médico sale de la sesión,
  * «Todas» solo la oye el superadmin y con este perfil no se consulta ningún bloque del centro. Médicos FICTICIOS.
  */
+import { TARJETAS_MEDICO } from '@ecovita/shared';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 const m = vi.hoisted(() => ({ ficha: null as Record<string, unknown> | null, sql: [] as { q: string; p: Record<string, unknown> }[], falla: '' }));
@@ -23,10 +24,11 @@ vi.mock('../src/modulos/tablero/modulos', () => ({ modulosDash: centro }));
 vi.mock('../src/modulos/tablero/conectados', () => ({ CONECTADOS: {}, POR_USUARIO: [], conectadosDash: centro }));
 vi.mock('../src/modulos/tablero/ecf', () => ({ bloqueEcf: centro }));
 vi.mock('../src/modulos/tablero/alertas', () => ({ alertasDash: centro, alertasEcf: centro }));
-vi.mock('../src/modulos/tablero/panel', () => ({ perfilPropio: vi.fn(async () => 'medico'), miPanel: vi.fn(async () => ({ orden: [], ocultas: [], fijados: [], puede: false })) }));
+vi.mock('../src/modulos/tablero/panel', () => ({ panelDe: vi.fn(async () => ({ propio: 'medico', otorgadas: null })), panelDelPerfil: vi.fn(async () => null), miPanel: vi.fn(async () => ({ orden: [], ocultas: [], fijados: [], puede: false })) }));
 
 const { panelMedico, clasesDe } = await import('../src/modulos/tablero/medico');
 const { datosDash } = await import('../src/modulos/tablero/datos');
+const SEIS = TARJETAS_MEDICO.map(([k]) => k);
 const TODOS = ['puede_ver_consultorio', 'puede_ver_citas', 'puede_ver_evaluaciones', 'puede_ver_historia_clinica', 'puede_ver_pacs'];
 const q = (permisos: string[] = TODOS, rol = 'medico') => ({ uid: 7, claims: { rol, permisos } }) as never;
 /** Médicos con los que se consultó, sin contar la búsqueda de la ficha. */
@@ -37,28 +39,28 @@ describe('de quién son los datos', () => {
   it('cada tarjeta se filtra por el médico de la sesión, aunque pida «Todas»', async () => {
     for (const todas of [false, true]) {
       m.sql = [];
-      const r = await panelMedico(q(), todas);
+      const r = await panelMedico(q(), todas, SEIS);
       expect(r).toMatchObject({ id: 9002, ficha: true, sin_ficha: false });
       expect(consultados()).toEqual([9002]);
     }
   });
   it('sin ficha de médico no se consulta nada: un médico nulo significaría todos', async () => {
     m.ficha = null;
-    const r = await panelMedico(q(), true);
+    const r = await panelMedico(q(), true, SEIS);
     expect(r).toMatchObject({ id: null, ficha: false, sin_ficha: true, atender: null, consulta: null, seguimiento: null, firmar: null, agenda: null, cifras: null });
     expect(consultados()).toEqual([]);
   });
   it('el superadmin ve lo suyo y puede pasar a todas', async () => {
-    expect((await panelMedico(q([], 'superadmin'), false)).id).toBe(9002);
+    expect((await panelMedico(q([], 'superadmin'), false, SEIS)).id).toBe(9002);
     m.sql = [];
-    expect((await panelMedico(q([], 'superadmin'), true)).id).toBeNull();
+    expect((await panelMedico(q([], 'superadmin'), true, SEIS)).id).toBeNull();
     expect(consultados()).toEqual([null]);
   });
 });
 
 describe('permisos y fallas', () => {
   it('sin el permiso de una tarjeta, esa no viene ni se consulta', async () => {
-    const r = await panelMedico(q(['puede_ver_citas']), false);
+    const r = await panelMedico(q(['puede_ver_citas']), false, SEIS);
     expect([r.atender, r.consulta, r.seguimiento, r.firmar, r.cifras]).toEqual([null, null, null, null, null]);
     expect(r.agenda?.ok).toBe(true);
     expect(m.sql.some((x) => x.q.includes('hc_consultas'))).toBe(false);
@@ -71,7 +73,7 @@ describe('permisos y fallas', () => {
   it('si una tarjeta falla, sale con su error y las demás se ven', async () => {
     const log = vi.spyOn(console, 'error').mockImplementation(() => undefined);
     m.falla = 'medico_ausencias';
-    const r = await panelMedico(q(), false);
+    const r = await panelMedico(q(), false, SEIS);
     expect(r.agenda).toMatchObject({ ok: false });
     expect(r.atender).toMatchObject({ ok: true, d: { total: 0 } });
     log.mockRestore();

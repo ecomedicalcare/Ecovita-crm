@@ -1,8 +1,9 @@
 import { useEffect, useState } from 'react';
-import { PERFILES_DASH, SECCIONES_DASH, type DatosDash, type MiPanelDash } from '@ecovita/shared';
+import { SECCIONES_DASH, type DatosDash, type MiPanelDash } from '@ecovita/shared';
 import { Boton, BotonIcono, Icono, Interruptor, Modal, toast, Apilado, Rotulo, confirmar, useCambios } from '@/kit';
 import { api } from '@/lib/api';
 import { ACC_PANEL, filaPanel, LISTA_PANEL } from './clases';
+import { seccionesDe } from './usePanel';
 
 /**
  * «Mi panel» (dash-6, plan §1): ordenar las secciones, ocultar secciones o módulos y fijar módulos al principio. Con
@@ -14,10 +15,10 @@ export function ModalMiPanel({ d, abierto, onCerrar, onGuardado }: { d: DatosDas
   // Solo al abrir: el refresco de cada 2 min no borra lo que se está ordenando sin guardar
   // eslint-disable-next-line react-hooks/exhaustive-deps
   useEffect(() => { if (abierto) setM(d.mi_panel); }, [abierto]);
-  const base = PERFILES_DASH[d.perfil.id].secciones, orden = [...m.orden.filter((s) => base.includes(s)), ...base.filter((s) => !m.orden.includes(s))];
+  const base = seccionesDe(d), orden = [...m.orden.filter((s) => base.includes(s)), ...base.filter((s) => !m.orden.includes(s))];
   const [aviso, setAviso] = useState('');
   const nombre = (s: string) => SECCIONES_DASH.find(([k]) => k === s)?.[1] ?? s;
-  // Lo que ordenó en otro perfil se conserva: el médico y el centro no comparten secciones (con-5)
+  // Lo que ordenó en otro perfil se conserva: el médico y el centro no comparten secciones (con-5), y también lo de tarjetas que ya no tiene (con-6)
   const deOtros = m.orden.filter((s) => !base.includes(s));
   const mover = (i: number, a: number) => {
     const o = [...orden], s = o[i]!; [o[i], o[i + a]] = [o[i + a]!, o[i]!]; setM({ ...m, orden: [...o, ...deOtros] });

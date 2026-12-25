@@ -7,6 +7,7 @@
 import type { CitasRep, FinanzasRep, Hallazgo, KpiClave, KpiRep, RangoInfo } from './reportes.js';
 import type { PermisoPedido } from './permisos.js';
 import { TARJETAS_MEDICO, type MedicoDash, type TarjetaMedico } from './dashboard-medico.js';
+import type { PanelesPorRol, TarjetaPanel } from './dashboard-tarjetas.js';
 import { z } from 'zod';
 
 export type PerfilDash = 'general' | 'medico' | 'contabilidad' | 'recepcion' | 'enfermeria';
@@ -39,6 +40,12 @@ export const PERFILES_DASH: Record<PerfilDash, PerfilDef> = {
 export const perfilDeRol = (rol: string | null | undefined): PerfilDash =>
   (({ superadmin: 'general', admin: 'general', medico: 'medico', contabilidad: 'contabilidad', asistente: 'recepcion', enfermera: 'enfermeria' } as
     Record<string, PerfilDash>)[String(rol ?? '').trim().toLowerCase()] ?? 'general');
+/**
+ * El perfil sin vista fijada (con-6): quien está unido a la ficha de un médico activo ve «Mi consulta», porque las cuentas
+ * se crean como Personal o Solo lectura y su rol no lo dice. El superadmin y el administrador siguen con el centro.
+ */
+export const perfilAutomatico = (rol: string | null | undefined, fichaMedico: boolean): PerfilDash =>
+  fichaMedico && !['superadmin', 'admin'].includes(String(rol ?? '').trim().toLowerCase()) ? 'medico' : perfilDeRol(rol);
 export const esPerfilDash = (v: unknown): v is PerfilDash => typeof v === 'string' && v in PERFILES_DASH;
 
 /**
@@ -109,6 +116,8 @@ export interface DatosDash {
   rango: RangoInfo;
   keys: string[];
   perfil: { id: PerfilDash; propio: PerfilDash; ver_como: boolean };
+  /** Tarjetas que el superadmin le otorgó (con-6): solo estas salen, aunque sus permisos den para más. */
+  otorgadas: TarjetaPanel[];
   permisos: { agenda: boolean; finanzas: boolean; ecf: boolean; graficos: boolean; estadisticas: boolean; modulos: ModuloDashId[] };
   kpis: Partial<Record<KpiClave, KpiRep>>;
   hallazgos: Hallazgo[];
@@ -131,7 +140,9 @@ export interface DatosDash {
 }
 
 /** Gestionar usuario › «Panel principal» (dash-5): vista fijada (null = automática por el rol) y sus permisos para la vista previa. */
-export interface PanelUsuarioDash { rol: string; automatica: PerfilDash; vista: PerfilDash | null; personalizar: boolean; permisos: string[] }
+export interface PanelUsuarioDash { rol: string; automatica: PerfilDash; vista: PerfilDash | null; personalizar: boolean; permisos: string[];
+  /** Las marcadas para él (null = las de su perfil) y las de cada perfil (Paneles por rol). */
+  otorgadas: TarjetaPanel[] | null; por_rol: PanelesPorRol }
 
 /** «Mi panel» (dash-6): orden de las secciones, lo que se oculta (secciones o módulos) y los módulos fijados primero. */
 export interface MiPanelDash { orden: SeccionDash[]; ocultas: string[]; fijados: ModuloDashId[] }

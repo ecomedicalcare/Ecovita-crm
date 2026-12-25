@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
-import type { DatosDash } from '@ecovita/shared';
+import type { DatosDash, TarjetaPanel } from '@ecovita/shared';
 import { Boton, Icono, nf, horaCorta, Tarjeta, Pagina } from '@/kit';
 import { BarrasEstado, MapaCalor } from '@/kit/graficas';
 import { api } from '@/lib/api';
@@ -59,7 +59,7 @@ export default function PaginaPanelTv() {
         <span className="inline-flex items-center gap-1.5 rounded-full bg-aviso/14 px-3 py-1 font-bold text-aviso-texto empty:bg-transparent empty:p-0" role="status">{pausa && <><Icono n="pause" />En pausa</>}</span>
         {tarjetas.length > 1 && <Boton variante="ghost" icono={pausa ? 'play' : 'pause'} aria-pressed={pausa} onClick={() => setPausa((p) => !p)}>{pausa ? 'Reanudar' : 'Pausar'}</Boton>}
       </header>
-      {error && !d ? <p className="flex items-center gap-2.5 text-2xl text-muted-foreground"><Icono n="triangle-alert" />{error}</p> : !actual ? <p className="flex items-center gap-2.5 text-2xl text-muted-foreground">Cargando…</p> : (
+      {error && !d ? <p className="flex items-center gap-2.5 text-2xl text-muted-foreground"><Icono n="triangle-alert" />{error}</p> : !actual ? <p className="flex items-center gap-2.5 text-2xl text-muted-foreground">{d ? <><Icono n="layout-dashboard" />Las tarjetas de tu panel no tienen vista para el modo reunión.</> : 'Cargando…'}</p> : (
         <Tarjeta libre como="main" clase="panel-tv-tarjeta grid min-w-0 content-start gap-5 rounded-3xl" key={actual.k}>
           <h2 className="m-0 flex items-center gap-3 letra-panel-tv-subtitulo font-extrabold [&_svg]:icono-panel-tv [&_svg]:text-muted-foreground"><Icono n={actual.icono} />{actual.titulo}</h2>
           {actual.cuerpo}
@@ -72,8 +72,9 @@ export default function PaginaPanelTv() {
 
 function tarjetasDe(d: DatosDash) {
   const out: { k: string; titulo: string; icono: string; cuerpo: React.ReactNode }[] = [];
-  const ag = d.agenda?.ok ? d.agenda.d : null;
-  if (ag) {
+  const ag = d.agenda?.ok ? d.agenda.d : null, dada = (t: TarjetaPanel) => d.otorgadas.includes(t);
+  // Solo las tarjetas que esa persona tiene en su panel (con-6)
+  if (ag && dada('principal')) {
     out.push({ k: 'hoy', titulo: 'Hoy', icono: 'sun', cuerpo: (
       <div className="grid grid-cols-panel-tv gap-4 [&>div]:grid [&>div]:gap-1 [&>div]:border-s-3 [&>div]:border-border [&>div]:px-5.5 [&>div]:py-1.5 [&_b]:letra-panel-tv-cifra [&_b]:leading-none [&_b]:font-extrabold [&_b]:tabular-nums [&_b]:text-foreground [&_span]:letra-panel-tv-texto [&_span]:text-muted-foreground">
         <div><b>{nf(ag.hoy.total)}</b><span>citas hoy</span></div>
@@ -83,6 +84,8 @@ function tarjetasDe(d: DatosDash) {
     out.push({ k: 'citas', titulo: 'Citas de los últimos 30 días', icono: 'chart-column', cuerpo: (
       <BarrasEstado vista="2d" alto={Math.round(Math.min(window.innerHeight * 0.5, 520))} etiqueta="Citas por día" etiquetaPico="Día pico" meta={d.metas.citas_dia ?? undefined} formato={(v) => `${nf(v)} citas`}
         datos={ag.puntos.map((p) => ({ clave: p.k, etiqueta: String(+p.k.slice(8, 10)), valor: p.v, previo: p.previo ?? undefined, nota: p.fuera ?? undefined, anotacion: p.anotaciones.join(' · ') || undefined }))} />) });
+  }
+  if (ag && dada('calor') && d.permisos.graficos) {
     const { m, hmin, hmax } = ag.citas.heat, horas = Array.from({ length: hmax - hmin + 1 }, (_, j) => hmin + j);
     out.push({ k: 'calor', titulo: 'Cuándo se llena la agenda', icono: 'flame', cuerpo: (
       <MapaCalor vista="2d" etiqueta="Citas por día y hora" etiquetaPico="Hora pico" formato={(v) => `${nf(v)} citas`} filas={DIAS} columnas={horas.map(HORA)}

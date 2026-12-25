@@ -1,8 +1,9 @@
 import { randomBytes, timingSafeEqual } from 'node:crypto';
-import { PERMISOS, type DatosDash } from '@ecovita/shared';
+import { PERMISOS, tarjetasDe, type DatosDash, type TarjetaPanel } from '@ecovita/shared';
 import { ej } from '@/lib/pg';
 import { cfgTexto, recargarConfig } from '../acceso/config';
 import type { Peticion } from '../acceso/registro';
+import { puede, type Quien } from '../agenda/comun';
 import { registrarLog } from '../perfil/registro';
 import { datosDash } from './datos';
 
@@ -44,11 +45,12 @@ export async function quitarEnlace(uid: number, p: Peticion) {
   return { ok: true };
 }
 
-/** Datos para la pantalla: los del panel general del 30 días, sin nombres ni montos. */
-export async function datosTv(): Promise<DatosDash> {
+/** Datos para la pantalla: los del panel general del 30 días, sin nombres ni montos. El enlace de TV enseña todas las
+ * tarjetas; el modo reunión, solo las otorgadas a quien lo abre y dentro de sus permisos (con-6). */
+export async function datosTv(solo: readonly TarjetaPanel[] = tarjetasDe('general').map((t) => t.id), quien?: Quien): Promise<DatosDash> {
   const permisos = PERMISOS.filter((x) => ['puede_ver_dashboard', 'puede_ver_citas', 'puede_ver_graficos', 'puede_ver_pacs', 'puede_ver_certificados',
-    'puede_ver_evaluaciones', 'puede_ver_historia_clinica', 'puede_ver_inventario', 'puede_ver_pacientes'].includes(x));
-  const { datos: d } = await datosDash({ uid: 0, claims: { rol: 'tv', permisos } } as never, new URLSearchParams('rango=30d&vista=general'));
+    'puede_ver_evaluaciones', 'puede_ver_historia_clinica', 'puede_ver_inventario', 'puede_ver_pacientes'].includes(x) && (!quien || puede(quien, x)));
+  const { datos: d } = await datosDash({ uid: 0, claims: { rol: 'tv', permisos } } as never, new URLSearchParams('rango=30d&vista=general'), solo);
   if (d.agenda?.ok) d.agenda = { ...d.agenda, d: { ...d.agenda.d, proximas: [], riesgo: [] } };
   d.finanzas = null; d.ecf = null;
   if (d.modulos?.ok) d.modulos = { ...d.modulos, d: d.modulos.d.filter((m) => MODULOS_TV.includes(m.id)).map((m) => ({ ...m, kpis: m.kpis.filter((k) => k.fmt !== 'money') })) };

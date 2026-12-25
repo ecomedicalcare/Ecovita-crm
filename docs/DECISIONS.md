@@ -86,6 +86,12 @@
 - Descartamos: esconder en la pantalla los bloques del centro, porque sus datos seguirían llegando al equipo.
 - Cuesta: el médico que también administra necesita otra vista fijada en Gestionar usuario.
 
+## 022 · El superadmin otorga las tarjetas del panel · 25-dic-2026
+- Elegimos: tres capas (permisos, tarjetas otorgadas, «Mi panel»). Lo marcado en un usuario pisa lo de su perfil, y lo que no
+  está otorgado no se consulta ni viaja al equipo.
+- Descartamos: un permiso `puede_*` por tarjeta, que duplicaría los que ya deciden los datos.
+- Cuesta: para dar una tarjeta a alguien pueden hacer falta dos pasos, el permiso y la tarjeta.
+
 ## Qué falta por reforzar
 1. Las decisiones estaban repartidas en `CLAUDE.md`, el traspaso (más de 1 400 líneas) y 94 documentos: este archivo
    las junta, pero **las de cada módulo** siguen solo en su ficha. Agregar aquí cada decisión nueva al aprobarla.
