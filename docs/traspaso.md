@@ -1142,11 +1142,10 @@ Para retomar, decirle a la IA: «lee `docs/traspaso.md`, revisa `git log` de `ma
 abiertos, y continúa donde quedó». Con eso basta: la rama y el PR guardan el código; este archivo, el contexto.
 
 ### En curso
-- **Parte B · Historia clínica (25-dic, esta cuenta):** rama `claude/project-thread-cbbkfz`, M0 a M7 hechas; PR con
-  fusión automática. Cuando entre en `main`, el hilo de flujo clínico hace fcu-1 sobre Historia.
-- **Notas de evolución, Parte B M0-M7 (25-dic, esta cuenta):** rama `modulo/notas_evolucion`. Primero las fallas de datos
-  y guardado (lista en `docs/modulos/notas_evolucion.md`), con fusión automática; después el rediseño, que espera la
-  aprobación de Carlos. Historia clínica va en `claude/project-thread-cbbkfz` (la rama `modulo/historia-clinica` es vieja, de nov.).
+- **Notas de evolución, Parte B M0-M7 (25-dic):** fallas de datos y guardado en el PR #566; el rediseño es el PR #569
+  (rama `modulo/notas-evolucion-ui`) y espera la aprobación de Carlos (detalle en `docs/modulos/notas_evolucion.md`).
+- **Historia clínica, Parte B M0-M7 (25-dic, otra cuenta):** publicada en el PR #568. Sigue fcu-1 sobre Historia, en el
+  hilo de flujo clínico.
 - **Consultorio con-6 (25-dic, hilo aparte):** rama `claude/project-thread-40yeq9`. con-1 a con-5 publicadas (PR #556,
   #562 y #564). con-6 = el superadmin otorga las tarjetas del panel por usuario y por perfil (migración 151; la siguiente
   es la 152). Espera que Carlos apruebe cómo se ve para fusionar. Sigue con-7 (panel de Recepción). Evaluación médica va en otro hilo

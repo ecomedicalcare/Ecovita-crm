@@ -45,7 +45,7 @@ export function Chip({
   );
   if (onQuitar)
     return (
-      <span className={cn(forma, 'border-border bg-muted pr-1 pl-3 text-foreground', className)}>
+      <span className={cn(forma, 'border-border bg-muted pr-1 pl-3 text-foreground pointer-coarse:h-12', className)}>
         {punto}
         <span className="truncate">{children}</span>
         <button
@@ -53,7 +53,7 @@ export function Chip({
           aria-label={`Quitar filtro: ${typeof children === 'string' ? children : ''}`.trim()}
           onClick={onQuitar}
           className={cn(
-            'grid size-6 cursor-pointer place-items-center rounded-full text-muted-foreground hover:bg-card hover:text-foreground [&_svg]:size-3.5',
+            'grid size-6 cursor-pointer place-items-center rounded-full text-muted-foreground hover:bg-card hover:text-foreground pointer-coarse:size-11 [&_svg]:size-3.5',
             FOCO,
           )}
         >

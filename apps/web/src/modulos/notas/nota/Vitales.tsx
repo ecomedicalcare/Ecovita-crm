@@ -1,13 +1,18 @@
 import { CLAVES_VITALES, VITALES, edadMenor, evaluarVital, peorTa, revisarVitales, type ClaveVital, type VitalesValores } from '@ecovita/shared';
-import { Aviso } from '@/components/ecognia/Bloques';
-import { Icono } from '@/kit';
+import { Aviso, NotaCampo } from '@/components/ecognia/Bloques';
+import { Boton, CampoNumero, Icono, Rotulo } from '@/kit';
+import { cn } from '@/lib/utils';
+import { TONO_VITAL } from '../util';
+import { BloqueNota } from './Bloque';
 
 /**
- * Signos vitales (sec-vitales del CRM): se interpretan al escribir con los rangos de adultos, muestran la referencia y la
- * diferencia contra la nota anterior; «Valores normales» solo rellena vacíos y «Pasar a Objetivo» escribe la línea.
+ * Signos vitales: se interpretan al escribir con los rangos de adultos, muestran la referencia y lo
+ * de la nota anterior; «Valores normales» solo rellena vacíos y «Pasar a Objetivo» escribe la línea.
  */
 export type TextoVitales = Partial<Record<ClaveVital, string>>;
 const UNI: Partial<Record<ClaveVital, string>> = { fc: ' lpm', fr: ' rpm', temperatura: ' °C', spo2: '%', peso: ' kg', glucemia: ' mg/dL', dolor_eva: '/10' };
+const ICONO: Partial<Record<ClaveVital, string>> = { fc: 'activity', fr: 'wind', temperatura: 'thermometer', spo2: 'droplet', peso: 'scale', glucemia: 'test-tube', dolor_eva: 'gauge' };
+const num = (x?: string) => (x ? Number(x) : null);
 const minus = (t: string) => (/^[A-ZÁÉÍÓÚ]{2,}/.test(t) ? t : t.charAt(0).toLowerCase() + t.slice(1));
 
 /** La línea «Signos vitales: …» para el Objetivo (neVitAObjetivo). */
@@ -22,36 +27,49 @@ export function lineaVitales(v: TextoVitales): string {
   return p.length ? `${p.join(', ')}.` : '';
 }
 
-export function Vitales({ v, set, anterior, normales, aObjetivo, soloLectura, edad }: { edad: string; v: TextoVitales; set: (k: ClaveVital, x: string) => void; anterior: VitalesValores | null;
-  normales: () => void; aObjetivo: () => void; soloLectura?: boolean }) {
-  const malos = revisarVitales(v), llenos = CLAVES_VITALES.filter((k) => v[k]).length, fuera = CLAVES_VITALES.filter((k) => { if (malos.some((m) => m.campo === k)) return true; const r = evaluarVital(k, v[k]); return r && r.estado !== 'ok'; }).length;
+type Campo = [ClaveVital, string];
+/** Cuánto cambió frente a la nota anterior: « (↑ 12)»; en la presión, « (↑ 12 / ↓ 4)». */
+function cambio(campos: Campo[], v: TextoVitales, a: VitalesValores | null): string {
+  const p = campos.map(([k]) => (a?.[k] == null || !v[k] ? null : Math.round((Number(v[k]) - Number(a[k])) * 10) / 10));
+  if (p.some((x) => x == null) || p.every((x) => x === 0)) return '';
+  return ` (${p.map((x) => (x === 0 ? '=' : `${x! > 0 ? '↑' : '↓'}\u00a0${Math.abs(x!)}`)).join('\u00a0/\u00a0')})`;
+}
+/** Los nueve signos en ocho casillas: la presión va junta. */
+const CASILLAS: [string, string, Campo[]][] = [
+  ['Presión arterial', 'heart-pulse', [['ta_sistolica', 'TA sistólica'], ['ta_diastolica', 'TA diastólica']]],
+  ...(CLAVES_VITALES.filter((k) => !k.startsWith('ta_')).map((k): [string, string, Campo[]] => [VITALES[k].label, ICONO[k] ?? 'activity', [[k, VITALES[k].label]]])),
+];
+
+export function Vitales({ n, v, set, anterior, normales, aObjetivo, edad }: { n: number; edad: string; v: TextoVitales; set: (k: ClaveVital, x: string) => void; anterior: VitalesValores | null; normales: () => void; aObjetivo: () => void }) {
+  const malos = revisarVitales(v), llenos = CASILLAS.filter(([, , cs]) => cs.some(([k]) => v[k])).length;
+  const raros = CASILLAS.filter(([, , cs]) => { const r = cs.length > 1 ? peorTa(num(v.ta_sistolica), num(v.ta_diastolica)) : evaluarVital(cs[0]![0], v[cs[0]![0]]); return r && r.estado !== 'ok'; }).length;
   return (
-    <article className="ck-card nt-sec" id="sec-vitales">
-      <header className="nt-sec__head"><span className="nt-sec__num">2</span>
-        <h3 className="nt-sec__t">Signos vitales<small>Se interpretan al escribir (referencia de adultos) y se comparan con la nota anterior</small></h3>
-        {!soloLectura && <div className="nt-sec__tools">
-          <button type="button" className="nt-tool" title="Rellena SOLO los campos vacíos con valores normales: úsalo únicamente si los midió y son normales" onClick={normales}><Icono n="activity" /> Valores normales</button>
-          <button type="button" className="nt-tool" title="Escribe los signos vitales en la sección Objetivo" onClick={aObjetivo}><Icono n="arrow-down" /> Pasar a Objetivo</button>
-        </div>}
-      </header>
+    <BloqueNota id="vitales" n={n} icono="heart-pulse" titulo="Signos vitales" hint="Rangos de referencia para adultos; el criterio del médico prevalece." extra={<>
+      <Boton variante="ghost" tamano="sm" icono="activity" title="Rellena solo los campos vacíos: úsalo únicamente si los mediste y son normales" onClick={normales}>Valores normales</Boton>
+      <Boton variante="ghost" tamano="sm" icono="arrow-down" title="Escribe los signos vitales en la sección Objetivo" onClick={aObjetivo}>Pasar a Objetivo</Boton></>}>
       {edadMenor(edad) && <Aviso tono="aviso">Paciente de {edad}: los rangos y avisos son de adulto y no aplican a su edad.</Aviso>}
-      <div className="nt-vitales">
-        {CLAVES_VITALES.map((k) => {
+      <p className="m-0 text-sm text-muted-foreground tabular-nums">{llenos} de {CASILLAS.length} registrados{raros > 0 && <> · <b className="font-semibold text-foreground">{raros} fuera de lo normal</b></>}</p>
+      <div className="grid min-w-0 grid-cols-1 gap-4 @2xs:grid-cols-2 @3xl:grid-cols-4">
+        {CASILLAS.map(([t, ico, campos]) => {
           // Lo imposible no se interpreta: 380 °C no es «Fiebre alta»
-          const d = VITALES[k], mal = malos.some((m) => m.campo === k), r = mal ? { estado: 'critico', texto: `De ${d.min} a ${d.max}` } : evaluarVital(k, v[k]), prev = anterior?.[k];
-          const dif = v[k] && prev != null ? Math.round((Number(v[k]) - prev) * 10) / 10 : null;
+          const mal = campos.some(([k]) => malos.some((m) => m.campo === k)), ult = campos[campos.length - 1]![0];
+          const r = mal ? null : campos.length > 1 ? peorTa(num(v.ta_sistolica), num(v.ta_diastolica)) : evaluarVital(ult, v[ult]);
+          const antes = campos.map(([k]) => anterior?.[k]).filter((x) => x != null).join('/'), ref = campos.map(([k]) => VITALES[k].ref).filter((x) => x !== '—').join(' / ');
           return (
-            <div key={k} className={`nt-vital is-${r?.estado ?? 'vacio'}`}>
-              <label htmlFor={`v_${k}`}>{d.label}{dif != null && <span className={`nt-trend${dif > 0 ? ' is-up' : dif < 0 ? ' is-down' : ''}`} title={`Nota anterior: ${prev}`}>
-                <Icono n={dif === 0 ? 'minus' : dif > 0 ? 'arrow-up' : 'arrow-down'} /> {dif === 0 ? 'igual' : Math.abs(dif)}</span>}</label>
-              <div className="nt-vital__fila"><input id={`v_${k}`} type="number" inputMode="decimal" step={d.step} min={d.min} max={d.max} placeholder="—" value={v[k] ?? ''}
-                readOnly={soloLectura} aria-invalid={mal || undefined} aria-describedby={`v_${k}_e`} onChange={(e) => set(k, e.target.value)} /><span>{d.unit}</span></div>
-              <div className="nt-vital__estado" id={`v_${k}_e`}><b>{r?.texto ?? ' '}</b><small>Ref. {d.ref}</small></div>
+            <div key={t} className={cn('grid min-w-0 grid-cols-1 content-start gap-2', campos.length > 1 && '@2xs:col-span-2 @3xl:col-span-1')} role={campos.length > 1 ? 'group' : undefined} aria-label={campos.length > 1 ? t : undefined}>
+              <Rotulo clase="[&>svg]:size-4 [&>svg]:text-muted-foreground"><Icono n={ico} /> {t}</Rotulo>
+              <div className="flex min-w-0 items-start gap-2">
+                {campos.map(([k, nombre]) => { const d = VITALES[k], mk = malos.some((m) => m.campo === k); return (
+                  <CampoNumero key={k} id={`v_${k}`} className="flex-1" aria-label={nombre} min={d.min} max={d.max} decimales={d.step < 1} unidad={k === ult ? d.unit : undefined} valor={v[k] ?? ''}
+                    error={mk ? `De ${d.min} a ${d.max}` : undefined} onCambiar={(x) => set(k, x)} />); })}
+              </div>
+              <div className="grid min-h-9 content-start gap-1">
+                <div aria-live="polite">{r && <NotaCampo tono={TONO_VITAL[r.estado]}>{r.texto}</NotaCampo>}</div>
+                <span className="text-xs text-muted-foreground tabular-nums">{[ref && `Ref. ${ref}`, antes && `Antes ${antes}${mal ? '' : cambio(campos, v, anterior)}`].filter(Boolean).join(' · ')}</span>
+              </div>
             </div>);
         })}
       </div>
-      <p className="ck-hint nt-vit-pie"><Icono n="info" /> Rangos de referencia para adultos; en pediatría o condiciones especiales prevalece el criterio clínico.
-        {llenos > 0 && ` · ${llenos} de ${CLAVES_VITALES.length} registrados${fuera ? ` · ${fuera} fuera de lo normal` : ''}`}</p>
-    </article>
+    </BloqueNota>
   );
 }

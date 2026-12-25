@@ -48,7 +48,7 @@ Es una revisión estática del código: señala dónde mirar; la revisión final
 | medicos | ✓ | ✓ | ⚠ | ✓ | ✓ | ⚠ | — | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | 83% |
 | mis-honorarios | ✓ | ✓ | — | ✓ | ✓ | ✓ | — | ✓ | — | ✓ | ✓ | ✓ | — | 100% |
 | nomina | ✓ | ✓ | ⚠ | ✓ | ✓ | — | — | ✓ | — | ✓ | ✓ | ✓ | ✓ | 90% |
-| notas | — | ✓ | ⚠ | ✓ | ✓ | ✓ | ⚠ | ✓ | ✓ | ✓ | ✓ | ⚠ | ✓ | 75% |
+| notas | ✓ | ✓ | ⚠ | ✓ | ✓ | — | — | ✓ | — | ✓ | ✓ | ✓ | ✓ | 90% |
 | pacientes | ✓ | ✓ | ✓ | ✓ | ✓ | — | — | ✓ | — | ✓ | ✓ | ✓ | ✓ | 100% |
 | pacs | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | — | ✓ | — | ✓ | ⚠ | ✓ | ✓ | 91% |
 | perfil | ✓ | ✓ | — | — | ✓ | ⚠ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | — | 90% |
@@ -460,20 +460,20 @@ Es una revisión estática del código: señala dónde mirar; la revisión final
 - ✓ **Oscuro**: variables del kit
 - ✓ **Gráficas 3D**: 3 con 2D · 3D
 
-### notas — 75%
+### notas — 90%
 
-- — **Pestañas**
-- ✓ **Botones**: 49 del kit · 20 <button> propios
-- ⚠ **Listas**: 3 listas del kit y 1 <table> propia(s) (vista previa)
+- ✓ **Pestañas**: 1 PestanasGoo
+- ✓ **Botones**: 47 del kit · 3 <button> propios
+- ⚠ **Listas**: 0 listas del kit y 1 <table> propia(s) (vista previa)
 - ✓ **Paginación**: 2 Paginacion
 - ✓ **Modales**: 42 usos
-- ✓ **Apilado**: 3 página(s)
-- ⚠ **Scroll**: barra nativa posible en notas-2.css
-- ✓ **Colores**: 32 usos del acento · 24 colores fijos en TSX
-- ✓ **Responsive**: 1 @container · 18 @media
-- ✓ **Estados**: 27
-- ✓ **Íconos**: 77 Icono · 1 <svg> propios
-- ⚠ **Oscuro**: 50 colores fijos y sin reglas de oscuro
+- — **Apilado**
+- — **Scroll**
+- ✓ **Colores**: 4 usos del acento · 20 colores fijos en TSX
+- — **Responsive**: usa solo el kit
+- ✓ **Estados**: 11
+- ✓ **Íconos**: 19 Icono · 0 <svg> propios
+- ✓ **Oscuro**: variables del kit
 - ✓ **Gráficas 3D**: 1 con 2D · 3D
 
 ### pacientes — 100%

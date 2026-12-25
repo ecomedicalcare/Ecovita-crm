@@ -43,5 +43,5 @@ export const pdf = (id: number, bajar = false) =>
   void import('./pdf/acciones').then((m) => (bajar ? m.descargarPdfNota(id) : m.verPdfNota(id))).catch((e: Error) => toast('error', e.message));
 /** ZIP con los PDF de las firmadas: la selección (ids) o todo el filtro. */
 export const zip = (c: { ids?: number[]; todo?: boolean; filtros?: FiltrosNotas }) =>
-  void import('./pdf/acciones').then((m) => m.zipNotas(c)).then((n) => toast('ok', `ZIP con ${n} nota(s) descargado.`)).catch((e: Error) => toast('error', e.message));
+  void import('./pdf/acciones').then((m) => m.zipNotas(c)).then((n) => toast('ok', `ZIP con ${n} ${n === 1 ? 'nota' : 'notas'} descargado.`)).catch((e: Error) => toast('error', e.message));
 export const abrir = (url: string) => void window.open(url, '_blank', 'noopener');

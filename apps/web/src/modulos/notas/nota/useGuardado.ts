@@ -15,11 +15,11 @@ export type EstadoGuardado = 'nueva' | 'guardado' | 'sucio' | 'guardando' | 'err
 const ahora = () => new Date().toTimeString().slice(0, 5);
 const AUTO_MS = 45_000;
 
-export function useGuardado(inicial: { id: number; version?: string }, pedido: () => Omit<GuardarNota, 'id' | 'version'>, revisar: () => string | null) {
+export function useGuardado(inicial: { id: number; version?: string }, pedido: () => Omit<GuardarNota, 'id' | 'version'>, revisar: () => string | null, creada: (codigo: string) => void) {
   const [id, setId] = useState(inicial.id), [estado, setEstado] = useState<EstadoGuardado>(inicial.id ? 'guardado' : 'nueva'), [hora, setHora] = useState(''), [manual, setManual] = useState(false);
   const [pendiente, setPendiente] = useState(false); // hay algo escrito que no está en la base
   const idRef = useRef(inicial.id), version = useRef(inicial.version), cambios = useRef(0), guardados = useRef(0), vuelo = useRef<Promise<number | null> | null>(null), ultimoError = useRef('');
-  const fn = useRef({ pedido, revisar }); fn.current = { pedido, revisar };
+  const fn = useRef({ pedido, revisar, creada }); fn.current = { pedido, revisar, creada };
   useSalirSinGuardar(pendiente);
 
   const tocar = useCallback(() => { cambios.current++; setPendiente(true); setEstado((e) => (e === 'guardando' ? e : 'sucio')); }, []);
@@ -32,7 +32,7 @@ export function useGuardado(inicial: { id: number; version?: string }, pedido: (
       if (mal) throw new Error(mal);
       const r = await api.guardar({ ...fn.current.pedido(), id: idRef.current, version: encima ? undefined : version.current });
       version.current = r.version; guardados.current = desde; ultimoError.current = '';
-      if (!idRef.current) { idRef.current = r.id; setId(r.id); window.history.replaceState(window.history.state, '', api.rutas.nota(r.id)); }
+      if (!idRef.current) { idRef.current = r.id; setId(r.id); fn.current.creada(r.codigo); window.history.replaceState(window.history.state, '', api.rutas.nota(r.id)); }
       const limpio = cambios.current === desde;
       setHora(ahora()); setPendiente(!limpio); setEstado(limpio ? 'guardado' : 'sucio');
       if (!auto) toast('ok', r.msg);
