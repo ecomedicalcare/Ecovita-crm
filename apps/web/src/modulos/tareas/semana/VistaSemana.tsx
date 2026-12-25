@@ -44,7 +44,8 @@ export function VistaSemana({ ndias, inicio, tareas, cats, manos, alPeriodo, alM
   return (
     <div ref={raiz} className="sm-raiz sm-cal sm-semana sm-tarjetas sm-efectos" data-n={ndias}>
       <div ref={horas} className="sm-horas" aria-hidden="true" />
-      <div ref={vp} className="sm-viewport" />
+      {/* M6: el calendario se desplaza con el teclado (flechas) al enfocarlo */}
+      <div ref={vp} className="sm-viewport" tabIndex={0} role="region" aria-label="Calendario de tareas" />
       <p ref={vivo} className="sm-oculto" aria-live="polite" />
     </div>
   );

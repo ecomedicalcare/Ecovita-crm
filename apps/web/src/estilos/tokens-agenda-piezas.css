@@ -35,3 +35,10 @@
 @utility c-nolab {
   --c: #94a3b8;
 }
+
+/* Texto gris dentro de una cita teñida (M6): en oscuro, el gris normal no llega al contraste AA sobre el tinte. */
+@utility gris-cita {
+  &:where([data-theme='dark'] *) {
+    --ck-muted: color-mix(in srgb, var(--ck-muted) 70%, var(--ck-text));
+  }
+}

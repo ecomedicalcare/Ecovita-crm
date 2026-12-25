@@ -97,7 +97,8 @@
   background: color-mix(in srgb, var(--k) 14%, var(--ck-card));
 }
 @utility text-k-tinta {
-  color: color-mix(in srgb, var(--k) 70%, var(--ck-text));
+  /* 55 % (M6): con 70 % el nombre no llegaba al contraste AA sobre su fondo teñido */
+  color: color-mix(in srgb, var(--k) 55%, var(--ck-text));
 }
 @utility shadow-cita {
   box-shadow: 0 1px 2px rgb(15 23 42 / 0.08);
