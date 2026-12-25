@@ -86,7 +86,8 @@ export function PaginaExpediente() {
     if (c === 'nueva') void nueva(Number(params.get('cita')) || null);
     else if (Number(c)) setCons({ id: Number(c) });
   }, [d, op]); // eslint-disable-line react-hooks/exhaustive-deps
-  useEffect(() => { if (d) document.title = `${nombreDe(d.paciente)} · Historia clínica`; }, [d]);
+  // Sin el nombre del paciente: el título queda en el historial del navegador y en la barra de pestañas
+  useEffect(() => { if (d) document.title = `${d.hc.numero_expediente} · Historia clínica`; }, [d]);
 
   const cerrada = (r: Cerrada) => {
     toast('ok', r.msg, r.cita && r.cita.estado !== 'completada' && op?.perm.agenda

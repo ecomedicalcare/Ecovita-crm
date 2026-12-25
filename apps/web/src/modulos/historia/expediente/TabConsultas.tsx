@@ -72,7 +72,7 @@ function Item({ d, c, destello, abierta, alternar, agenda, editar, comparar }: {
   const t = tipoI(c.tipo_consulta);
   const borr = c.estado === 'borrador';
   return (
-    <article id={`hc-consulta-${c.id}`} style={conK(t.c)} className={cn('scroll-mt-24 overflow-hidden rounded-xl border bg-card animable:animate-pac-entra',
+    <article id={`hc-consulta-${c.id}`} style={conK(t.c)} className={cn('scroll-mt-24 overflow-hidden rounded-md border bg-card animable:animate-pac-entra',
       borr ? 'border-dashed border-aviso/45' : 'border-border', abierta && 'shadow-suave', destello && 'animable:animate-hc-destello')}>
       <button type="button" aria-expanded={abierta} onClick={() => alternar(c.id)}
         className="flex min-h-14 w-full cursor-pointer items-center gap-3 border-0 bg-transparent p-4 text-left text-foreground hover:bg-suave focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring max-sm:flex-wrap">
@@ -127,12 +127,12 @@ function Cuerpo({ d, c, agenda, editar, comparar }: { d: ExpedienteHc; c: Consul
       <div className="p-4">
         {r ? <Detalle r={r} agenda={agenda} /> : error ? <p className="m-0 text-sm text-destructive-texto">{error}</p> : <div className="h-24 animate-pulse rounded-lg bg-muted" aria-busy="true" />}
       </div>
-      <div className="flex flex-wrap items-center justify-between gap-2 border-t border-dashed border-border bg-suave px-4 py-3">
+      <div className="flex flex-wrap items-center justify-between gap-2 border-t border-dashed border-border bg-suave p-4">
         <span className="inline-flex items-center gap-1.5 text-xs text-muted-foreground [&>svg]:size-3.5">
           {cerrada ? <><Icono n="lock" /> Cerrada{c.cerrada_en ? ` el ${fechaHora(c.cerrada_en)}` : ''}</> : <><Icono n="file-pen-line" /> Borrador · {c.es_mia ? 'tuyo' : 'de otro usuario'}</>}
         </span>
         <div className="flex flex-wrap gap-2 print:hidden">
-          {c.puede_editar && <Boton variante="primary" tamano="sm" icono="pencil" onClick={() => editar(c.id)}>Continuar</Boton>}
+          {c.puede_editar && <Boton variante="soft" tamano="sm" icono="pencil" onClick={() => editar(c.id)}>Continuar</Boton>}
           {c.puede_editar && <Boton variante="danger-ghost" tamano="sm" icono="trash-2" onClick={() => void descartar()}>Descartar</Boton>}
           {cerrada && <Boton variante="ghost" tamano="sm" icono="file-text" onClick={() => void pdf(pid, c.id).catch((e) => toast('error', errorDe(e)))}>PDF</Boton>}
           {cerrada && r?.anterior && <Boton variante="ghost" tamano="sm" icono="git-compare-arrows" onClick={() => comparar(c.id)}>Cambios</Boton>}

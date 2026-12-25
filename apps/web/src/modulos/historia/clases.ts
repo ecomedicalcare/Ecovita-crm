@@ -4,7 +4,7 @@
  */
 
 /** Caja gris de un grupo dentro de una pestaña (Lista de problemas, Antecedentes…): 16 px de relleno parejo. */
-export const CAJA = 'relative flex min-w-0 flex-col gap-3 rounded-xl border border-border bg-suave p-4';
+export const CAJA = 'relative flex min-w-0 flex-col gap-4 rounded-md border border-border bg-suave p-4';
 
 /** Título de la caja: ícono del acento y texto pequeño en mayúsculas. */
 export const TITULO_CAJA = 'm-0 flex flex-wrap items-center gap-2 text-2xs font-extrabold tracking-wider text-muted-foreground uppercase [&>svg]:text-primary dark:[&>svg]:text-primary-claro';
@@ -13,7 +13,7 @@ export const TITULO_CAJA = 'm-0 flex flex-wrap items-center gap-2 text-2xs font-
 export const VACIO_CAJA = 'm-0 flex flex-wrap items-center gap-2 text-xs text-muted-foreground';
 
 /** Tarjeta blanca de un elemento dentro de una caja gris (medicamento, documento, cita). */
-export const ITEM = 'rounded-lg border border-border bg-card px-3 py-2';
+export const ITEM = 'rounded-sm border border-border bg-card p-4';
 
 /** Rótulo pequeño en mayúsculas (dato de una cifra, columna de comparar). */
 export const ROTULO = 'text-2xs font-extrabold tracking-wider text-muted-foreground uppercase';
@@ -22,7 +22,7 @@ export const ROTULO = 'text-2xs font-extrabold tracking-wider text-muted-foregro
 export const PRE = 'm-0 whitespace-pre-wrap wrap-anywhere';
 
 /** Tarjeta de la lista de una pestaña (alergia, vacuna, medicamento) con el color de la pieza en --k. */
-export const TARJETA = 'relative flex min-w-0 items-start gap-3 rounded-xl border border-border bg-suave p-4 animable:animate-pac-entra';
+export const TARJETA = 'relative flex min-w-0 items-start gap-4 rounded-md border border-border bg-suave p-4 animable:animate-pac-entra';
 
 /** Ícono en gota con el tinte del color de la pieza (--k). */
 export const GOTA = 'hc-gota grid size-10 flex-none place-items-center bg-k/12 text-k';

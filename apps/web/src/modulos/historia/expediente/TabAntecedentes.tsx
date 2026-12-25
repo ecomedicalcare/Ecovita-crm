@@ -56,7 +56,7 @@ export function TabAntecedentes({ d, hoy, onSucio }: { d: ExpedienteHc; hoy: str
     <>
       <CabezaPane ico="history" titulo="Antecedentes"
         sub={d.antecedentes ? `Actualizados ${hace(String(d.antecedentes.updated_at ?? ''))}` : 'Aún no se han registrado: complétalos en la primera consulta.'}
-        cta={ed && <>{sucio && <Insignia tono="aviso" icono="circle-dot">Sin guardar</Insignia>}<Boton variante="primary" tamano="sm" icono="save" ocupado={ocupado} disabled={!sucio} onClick={() => void guardar()}>Guardar</Boton></>} />
+        cta={ed && <>{sucio && <Insignia tono="aviso" icono="circle-dot">Sin guardar</Insignia>}<Boton variante={sucio ? 'primary' : 'soft'} tamano="sm" icono="save" ocupado={ocupado} disabled={!sucio} onClick={() => void guardar()}>Guardar</Boton></>} />
       <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
         <section className={cn(CAJA, 'md:col-span-2')}>
           <h4 className={TITULO_CAJA}><Icono n="heart-pulse" /> Personales patológicos</h4>
@@ -76,8 +76,8 @@ export function TabAntecedentes({ d, hoy, onSucio }: { d: ExpedienteHc; hoy: str
         {F && (
           <section className={CAJA}>
             <h4 className={TITULO_CAJA}><Icono n="baby" /> Gineco-obstétricos</h4>
-            <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">{num('num_embarazos', 'Gestas')}{num('num_partos', 'Partos')}{num('num_cesareas', 'Cesáreas')}{num('num_abortos', 'Abortos')}</div>
-            <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+            <div className="grid grid-cols-2 gap-4 sm:grid-cols-4">{num('num_embarazos', 'Gestas')}{num('num_partos', 'Partos')}{num('num_cesareas', 'Cesáreas')}{num('num_abortos', 'Abortos')}</div>
+            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
               <Fecha etiqueta="Fecha de última regla" max={hoy} deshabilitado={!ed} valor={String(v.p.fecha_ultima_regla ?? '')} onCambiar={(x) => poner('p', 'fecha_ultima_regla', x)} />
               <Campo etiqueta="Método anticonceptivo" maxLength={80} readOnly={!ed} value={String(v.p.metodo_anticonceptivo ?? '')} onChange={(e) => poner('p', 'metodo_anticonceptivo', e.target.value)} />
             </div>

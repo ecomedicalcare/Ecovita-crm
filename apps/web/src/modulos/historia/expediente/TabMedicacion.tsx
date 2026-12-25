@@ -36,7 +36,7 @@ export function TabMedicacion({ d, hoy, alerta }: { d: ExpedienteHc; hoy: string
         {t.indicaciones && <small className={AYUDA}>{t.indicaciones}</small>}
       </div>
       {ed && (
-        <div className="flex flex-wrap items-center gap-1">
+        <div className="flex flex-wrap items-center gap-2">
           {t.activo ? <Boton variante="ghost" tamano="sm" icono="circle-stop" onClick={() => void finalizar(t)}>Finalizar</Boton>
             : <Boton variante="ghost" tamano="sm" icono="rotate-ccw" onClick={() => void ejecutar('tratamiento_estado', { id: t.id, activo: 1 })}>Reactivar</Boton>}
           <BotonIcono icono="pencil" etiqueta="Editar" onClick={() => setModal(t)} />
@@ -49,7 +49,7 @@ export function TabMedicacion({ d, hoy, alerta }: { d: ExpedienteHc; hoy: string
       <CabezaPane ico="pill" titulo="Medicación" sub="Lo indicado en las consultas se agrega solo; aquí también puedes registrar la medicación habitual."
         cta={<>
           {act.length > 0 && <BotonEnlace variante="ghost" tamano="sm" icono="file-plus-2" href={enCrm.receta(d.paciente.id, { hc: d.hc.id })}>Receta con la activa</BotonEnlace>}
-          {ed && <Boton variante="primary" tamano="sm" icono="plus" onClick={() => setModal('nueva')}>Agregar</Boton>}
+          {ed && <Boton variante="soft" tamano="sm" icono="plus" onClick={() => setModal('nueva')}>Agregar</Boton>}
         </>} />
       <div className="flex flex-col gap-4">
       <h4 className={SUBTITULO}><Icono n="circle-play" /> Activos <Conteo>{act.length}</Conteo></h4>

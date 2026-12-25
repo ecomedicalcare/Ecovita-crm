@@ -34,10 +34,10 @@ export function TabAlergias({ d, hoy }: { d: ExpedienteHc; hoy: string }) {
       <CabezaPane ico="shield-alert" titulo="Alergias" sub={d.alergias.length ? 'Se muestran en rojo en todo el expediente y al recetar' : ''}
         cta={ed && <>
           {!d.alergias.length && <Interruptor etiqueta="Niega alergias" checked={niega} onChange={(e) => void negar(e.target.checked)} />}
-          <Boton variante="primary" tamano="sm" icono="plus" onClick={() => setModal('nueva')}>Agregar alergia</Boton>
+          <Boton variante="soft" tamano="sm" icono="plus" onClick={() => setModal('nueva')}>Agregar alergia</Boton>
         </>} />
       {d.alergias.length ? (
-        <div className="grid grid-cols-1 gap-3 lg:grid-cols-2">
+        <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
           {d.alergias.map((a) => {
             const s = sevI(a.severidad), t = TIPOS_ALERGIA[a.tipo] ?? ['Otra', 'circle-help'];
             return (
@@ -49,7 +49,7 @@ export function TabAlergias({ d, hoy }: { d: ExpedienteHc; hoy: string }) {
                   {a.reaccion && <p className="m-0 text-sm">{a.reaccion}</p>}{a.notas && <p className="m-0 text-xs text-muted-foreground">{a.notas}</p>}
                 </div>
                 <Insignia color={s.c}>{s.l}</Insignia>
-                {ed && <div className="flex gap-1"><BotonIcono icono="pencil" etiqueta="Editar" onClick={() => setModal(a)} /><BotonIcono icono="trash-2" tono="danger" etiqueta="Quitar" onClick={() => void quitar(a)} /></div>}
+                {ed && <div className="flex gap-2"><BotonIcono icono="pencil" etiqueta="Editar" onClick={() => setModal(a)} /><BotonIcono icono="trash-2" tono="danger" etiqueta="Quitar" onClick={() => void quitar(a)} /></div>}
               </article>
             );
           })}

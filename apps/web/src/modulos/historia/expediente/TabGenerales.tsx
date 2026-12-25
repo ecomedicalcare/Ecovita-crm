@@ -35,11 +35,11 @@ export function TabGenerales({ d, op, onSucio }: { d: ExpedienteHc; op: Opciones
   return (
     <>
       <CabezaPane ico="id-card" titulo="Datos generales" sub="Datos clínicos y administrativos del expediente. Los datos personales se editan en Pacientes."
-        cta={ed && <>{sucio && <Insignia tono="aviso" icono="circle-dot">Sin guardar</Insignia>}<Boton variante="primary" tamano="sm" icono="save" ocupado={ocupado} disabled={!sucio} onClick={() => void guardar()}>Guardar</Boton></>} />
+        cta={ed && <>{sucio && <Insignia tono="aviso" icono="circle-dot">Sin guardar</Insignia>}<Boton variante={sucio ? 'primary' : 'soft'} tamano="sm" icono="save" ocupado={ocupado} disabled={!sucio} onClick={() => void guardar()}>Guardar</Boton></>} />
       <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
         <section className={CAJA}>
           <h4 className={TITULO_CAJA}><Icono n="user-round" /> Identificación <BotonEnlace variante="ghost" tamano="sm" icono="pencil" className="ml-auto tracking-normal normal-case" href={`/pacientes/${pac.id}/editar`}>Editar en Pacientes</BotonEnlace></h4>
-          <dl className="m-0 grid grid-cols-2 gap-3 xl:grid-cols-3 xxs:grid-cols-1">
+          <dl className="m-0 grid grid-cols-2 gap-4 xl:grid-cols-3 xxs:grid-cols-1">
             {kv('Nombre', nombreDe(pac))}{kv('Código', pac.codigo)}{kv('Documento', pac.cedula || pac.pasaporte)}
             {kv('Nacimiento', pac.fecha_nacimiento ? `${fecha(pac.fecha_nacimiento)} · ${pac.edad}` : '')}{kv('Sexo', sexoTxt(pac.sexo))}{kv('Nacionalidad', pac.nacionalidad)}
             {kv('Teléfono', [pac.telefono, pac.telefono2].filter(Boolean).join(' · '))}{kv('Correo', pac.email)}{kv('Dirección', pac.direccion, true)}

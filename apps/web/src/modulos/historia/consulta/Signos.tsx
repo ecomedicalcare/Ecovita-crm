@@ -30,7 +30,7 @@ export function Signos({ f, poner, prev }: { f: FormConsulta; poner: Poner; prev
           const fl = banderaSigno(k, s[k]);
           return (
             <div key={k} className="flex min-w-0 flex-col gap-1">
-              <CampoNumero etiqueta={l} unidad={k === 'peso' ? f.pesoU : u} decimales={!!dec} min={mn} max={k === 'peso' ? 900 : mx}
+              <CampoNumero etiqueta={l} unidad={k === 'peso' ? f.pesoU : u} decimales={!!dec} min={mn} max={k === 'peso' && f.pesoU === 'lb' ? Math.floor(mx / 0.45359237) : mx}
                 claseEntrada={cn('font-bold', fl === 'alto' && 'border-destructive bg-destructive/5 text-destructive-texto', fl === 'bajo' && 'border-info bg-info/5 text-info-texto')}
                 valor={f.sv[k]} onCambiar={(x) => poner('sv', (a) => ({ ...a, [k]: x }))} />
               <small className={cn(AYUDA, 'flex min-h-4 flex-wrap items-center gap-1')}>

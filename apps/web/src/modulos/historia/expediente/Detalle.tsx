@@ -11,8 +11,8 @@ const Txt = ({ t }: { t: string | null | undefined }) => <p className={cn(PRE, '
 function Sec({ ico, t, children, ancho, tono }: { ico: string; t: React.ReactNode; children: React.ReactNode; ancho?: boolean; tono?: 'privado' | 'adenda' }) {
   return (
     <section className={cn('flex min-w-0 flex-col gap-2', ancho && 'md:col-span-2',
-      tono === 'privado' && 'bg-hc-privado rounded-lg border border-dashed border-border p-3',
-      tono === 'adenda' && 'rounded-lg border border-info/25 bg-info/5 p-3')}>
+      tono === 'privado' && 'bg-hc-privado rounded-sm border border-dashed border-border p-4',
+      tono === 'adenda' && 'rounded-sm border border-info/25 bg-info/5 p-4')}>
       <h5 className="m-0 flex items-center gap-2 text-xs font-extrabold text-foreground [&>svg]:size-4 [&>svg]:text-primary dark:[&>svg]:text-primary-claro [&_small]:font-semibold [&_small]:text-muted-foreground"><Icono n={ico} /> {t}</h5>
       {children}
     </section>

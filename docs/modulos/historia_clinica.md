@@ -75,3 +75,36 @@ accesibilidad (las exportaciones que usa el Consultorio, `consulta/estado.ts` y 
 | `/historia-clinica/:id` | 3 362 ms | 602 KB | 0,001 | `color-contrast` (1, oscuro) |
 
 Sin desborde horizontal, sin errores de consola ni peticiones fallidas.
+
+## Parte B · M1–M7 · Cero CSS viejo, kit y rapidez (25-dic-2026)
+
+Cubierto por la aprobación permanente de Carlos (25-dic, «las 8 fases de cada módulo restante»).
+
+- **M1 CSS:** borradas `kit/estilos/ecovita/historia.css`, `historia-2.css`, `historia-3.css` y
+  `kit/estilos/modulos/historia.css` (CSS viejo del repo 11 463 → 10 951 líneas; hex 1 614 → 1 525). Lo que Tailwind no
+  da directo vive en `estilos/tokens-historia.css` (columnas `grid-cols-hc-*`, `hc-avatar`, `hc-gota`, `hc-punto`,
+  `hc-hilo`, fondos `bg-hc-*`, animaciones `hc-destello` y `hc-gira`). El módulo sale del CSS inicial (`@source not`) y
+  sus páginas cargan `modulos-propios.css`; `clases.ts` y `colores.ts` juntan las clases y colores repetidos. eslint
+  `no-unknown-classes` vigila el módulo.
+- **M2 piezas:** lista con `Tabla` del kit; filtros con `BarraLista`, `Buscador` y `Seleccion`; formularios con `Campo`,
+  `CampoArea`, `Fecha`, `CampoNumero`, `Chip` e `Insignia`; documentos con `BotonEnlace`. Errores de validación en línea.
+- **M3 rapidez:** esqueleto con la altura de la lista (saltos a 390 px 0,105 → 0,004); el pulso sin leyenda repetida.
+- **M4 accesibilidad:** axe limpio en lista, expediente y pestañas (390 y 1440 px, claro y oscuro).
+- **M5 textos:** «Abrir o cerrar todas», «Receta u orden», «No sabe o sin dato», «Crear historia y atender»…
+- **M6 probador de botones:** arreglados Ctrl+S y Ctrl+Enter en la consulta; Escape con un buscador abierto solo cierra
+  la lista (`kit/Modal`); descartar o reabrir una consulta desplegada ya no da 404; Antecedentes y Datos generales
+  activan «Guardar» solo con cambios y preguntan antes de salir sin guardar. Duplicados quitados: «Nueva consulta» queda
+  en la cabecera (en las pestañas solo cuando no hay consultas) y el menú ⋯ ya no repite «PDF de la última consulta»,
+  «Editar datos personales», «Datos generales» ni «Abrir expediente». Receta, orden y certificado repetidos con otros
+  módulos los junta `docs/plan-flujo-clinico-unico.md` (fcu-*).
+- **M7 cierre:** `auditar-kit` 100 %; capturas de después en `/mnt/project-files/historia-cierre/` (sin desborde, sin
+  errores de consola ni peticiones fallidas, axe limpio, saltos ≤ 0,015).
+  - Contratos: la consulta manda su `version` al guardar (otra pestaña o el Consultorio ya no se pisan: 409 y pregunta
+    «Quedarme con la mía»); guardar, descartar o reabrir una consulta refresca la bandeja del Consultorio y la Agenda;
+    el peso en libras se topa en 881 lb (400 kg) y el refuerzo de una vacuna empieza el día siguiente a la aplicación.
+  - Seguridad: la firma del médico solo se entrega de consultas cerradas; «no aplica» queda en la bitácora; el título de
+    la pestaña lleva el n.º de expediente, no el nombre del paciente.
+  - Espaciado (guardian-espaciado): radios interiores menores que el panel, separaciones de 16 px, relleno igual en los 4
+    lados, 8 px entre botones táctiles y una sola acción principal (los botones de las pestañas pasan a `soft`).
+  - Quedan para rondas siguientes: esquemas Zod de las escrituras (CON-002), colores del módulo como tokens en lugar de
+    `--k` (SIS-8, también en Agenda), `Chip` táctil de 48 px (kit) y el pie de la consulta cerrada con menos botones.

@@ -54,7 +54,7 @@ export function Linea({ d, max, a }: { d: ExpedienteHc; max?: number; a: Accione
             <article style={conK(t.c)} className="relative mb-1 grid grid-cols-hc-linea gap-3 animable:animate-pac-entra max-md:grid-cols-hc-linea-chica max-md:gap-2">
               <span className={cn('hc-gota hc-punto relative z-1 mt-2 grid size-10 place-items-center max-md:size-9',
                 borr ? 'border-2 border-dashed border-aviso bg-card text-aviso-texto' : 'hc-lleno')}><Icono n={t.ico} /></span>
-              <div className={cn('min-w-0 rounded-xl border px-4 pt-3 pb-3 transition-shadow hover:shadow-suave',
+              <div className={cn('min-w-0 rounded-md border p-4 transition-shadow hover:shadow-suave',
                 borr ? 'border-dashed border-aviso/45 bg-aviso/5' : 'border-border bg-suave')}>
                 <header className="flex flex-wrap items-center gap-2 text-xs">
                   <b className="text-sm">{fechaLarga(c.fecha_consulta)}</b><span className="text-muted-foreground">{hora(c.fecha_consulta)} · {hace(c.fecha_consulta)}</span>

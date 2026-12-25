@@ -3,6 +3,7 @@ import type { ExpedienteHc, OpcionesHc } from '@ecovita/shared';
 import { Boton, Icono, Modal, Segmentado, confirmar, toast } from '@/kit';
 import { citasPaciente, consulta, enviar, type CitaPaciente } from '../api';
 import { Insignia } from '@/components/ecognia/Insignias';
+import { ErrorApi } from '@/lib/api';
 import { cn } from '@/lib/utils';
 import { PIE_DER } from '../clases';
 import { Avatar, ahoraLocal, errorDe, nombreDe, sevI, sexoTxt } from '../util';
@@ -31,6 +32,8 @@ export function ModalConsulta({ pedido, d, op, onCerrar, alCerrar }: Props) {
   const [g, setG] = useState<Guardado>(['Sin guardar', 'cloud']);
   const [ocupado, setOcupado] = useState(false);
   const sucio = useRef(false);
+  // Versión del último guardado: si otra pestaña o el Consultorio guardan después, la API responde 409 en vez de pisarlo
+  const version = useRef('');
   const fRef = useRef(f);
   fRef.current = f;
   const prev = d.consultas.find((c) => c.estado === 'cerrada' && c.id !== id) ?? null;
@@ -55,7 +58,7 @@ export function ModalConsulta({ pedido, d, op, onCerrar, alCerrar }: Props) {
     void (async () => {
       let x = base;
       if (pedido.id) {
-        try { x = formDe((await consulta(pedido.id)).consulta, base); } catch (e) { toast('error', errorDe(e)); onCerrar(); return; }
+        try { const dc = await consulta(pedido.id); version.current = dc.version; x = formDe(dc.consulta, base); } catch (e) { toast('error', errorDe(e)); onCerrar(); return; }
       }
       if (op.opc.peso_unidad === 'lb') x = { ...x, pesoU: 'lb', sv: { ...x.sv, peso: x.sv.peso ? (Number(x.sv.peso) / 0.45359237).toFixed(1) : '' } };
       const cs = await citasPaciente(d.paciente.id).catch(() => [] as CitaPaciente[]);
@@ -84,8 +87,9 @@ export function ModalConsulta({ pedido, d, op, onCerrar, alCerrar }: Props) {
     setOcupado(true);
     setG(['Guardando…', 'loader']);
     try {
-      const r = await enviar<{ ok: true; id: number; avisos: string[]; cita: Cerrada['cita']; msg: string }>('consulta_guardar', cuerpo(x, d.hc.id, id, cerrar));
+      const r = await enviar<{ ok: true; id: number; avisos: string[]; cita: Cerrada['cita']; msg: string; version: string }>('consulta_guardar', { ...cuerpo(x, d.hc.id, id, cerrar), version: version.current });
       setId(r.id);
+      version.current = r.version;
       if (fRef.current === x) sucio.current = false;
       r.avisos.forEach((a) => toast('warn', a));
       if (!cerrar) {
@@ -98,6 +102,14 @@ export function ModalConsulta({ pedido, d, op, onCerrar, alCerrar }: Props) {
       alCerrar({ id: r.id, cita: r.cita, msg: r.msg, agendar: x.agendar && x.prox ? x.prox : null });
       return true;
     } catch (e) {
+      if (e instanceof ErrorApi && e.codigo === 'cambio_ajeno') {
+        setG(['Cambió en otra pestaña: pulsa Guardar', 'cloud-off']);
+        if (silencioso) return false;
+        const r = await confirmar({ title: 'Esta consulta cambió en otra pestaña', icon: 'warning', confirmButtonText: 'Quedarme con la mía', cancelButtonText: 'Cerrar sin guardar',
+          text: 'Se guardó desde otra pestaña u otro equipo mientras la escribías aquí. Solo puede quedar una.' });
+        if (r.isConfirmed) version.current = ''; else { sucio.current = false; onCerrar(); }
+        return false;
+      }
       setG(['No se pudo guardar', 'cloud-off']);
       if (!silencioso) toast('error', errorDe(e));
       return false;

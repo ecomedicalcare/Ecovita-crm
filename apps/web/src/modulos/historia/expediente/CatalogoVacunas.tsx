@@ -52,10 +52,10 @@ export function CatalogoVacunas({ abierto, onCerrar }: { abierto: boolean; onCer
       ) : (
         <ul className={LISTA}>
           {(datos?.rows ?? []).map((v) => (
-            <li key={v.id} style={conK(TURQUESA)} className={cn('flex min-w-0 items-center gap-3 rounded-lg border border-border bg-suave px-3 py-2', !v.activo && 'opacity-70')}>
+            <li key={v.id} style={conK(TURQUESA)} className={cn('flex min-w-0 items-center gap-4 rounded-md border border-border bg-suave p-4', !v.activo && 'opacity-70')}>
               <span className={GOTA}><Icono n="syringe" /></span>
               <div className="flex min-w-0 flex-1 flex-col"><b className="text-sm wrap-anywhere">{v.nombre}</b><small className={AYUDA}>{[v.previene, v.dosis, v.refuerzo_meses ? `refuerzo cada ${v.refuerzo_meses} ${v.refuerzo_meses === 1 ? 'mes' : 'meses'}` : '', v.activo ? '' : 'no se sugiere'].filter(Boolean).join(' · ') || 'Sin detalles'}</small></div>
-              <span className="flex gap-1"><BotonIcono icono="pencil" etiqueta={`Editar ${v.nombre}`} onClick={() => setEd({ ...v })} />
+              <span className="flex gap-2"><BotonIcono icono="pencil" etiqueta={`Editar ${v.nombre}`} onClick={() => setEd({ ...v })} />
                 <BotonIcono icono="trash-2" tono="danger" etiqueta={`Quitar ${v.nombre}`} onClick={() => void quitar(v)} /></span>
             </li>))}
           {datos && !datos.rows.length && <li className={VACIO_CAJA}>El catálogo está vacío.</li>}

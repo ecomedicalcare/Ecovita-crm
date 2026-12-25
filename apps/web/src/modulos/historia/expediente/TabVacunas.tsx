@@ -18,6 +18,14 @@ const masMeses = (f: string, m: number) => { const d = new Date(`${f}T12:00:00`)
 
 
 /** Vacunas: esquema con el próximo refuerzo (vencido / en 30 días), registrar, editar y quitar (con «Deshacer»). */
+/** El refuerzo va al menos un día después de la aplicación (la API rechaza el mismo día). */
+const diaDespues = (iso: string) => {
+  if (!iso) return undefined;
+  const d = new Date(`${iso}T12:00:00`);
+  d.setDate(d.getDate() + 1);
+  return d.toISOString().slice(0, 10);
+};
+
 export function TabVacunas({ d, hoy }: { d: ExpedienteHc; hoy: string }) {
   const ed = d.puede.editar;
   const [modal, setModal] = useState<VacunaHc | 'nueva' | null>(null);
@@ -36,9 +44,9 @@ export function TabVacunas({ d, hoy }: { d: ExpedienteHc; hoy: string }) {
     <>
       <CabezaPane ico="syringe" titulo="Vacunas" sub="Esquema de vacunación y próximos refuerzos"
         cta={<>{catalogo?.editar && <Boton variante="ghost" tamano="sm" icono="list" onClick={() => setCat(true)}>Catálogo</Boton>}
-          {ed && <Boton variante="primary" tamano="sm" icono="plus" onClick={() => setModal('nueva')}>Registrar vacuna</Boton>}</>} />
+          {ed && <Boton variante="soft" tamano="sm" icono="plus" onClick={() => setModal('nueva')}>Registrar vacuna</Boton>}</>} />
       {d.vacunas.length ? (
-        <div className="grid grid-cols-1 gap-3 lg:grid-cols-2">
+        <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
           {d.vacunas.map((v) => {
             const pr = v.proximo_refuerzo, venc = !!pr && pr < hoy, pronto = !!pr && !venc && pr <= en30;
             return (
@@ -50,7 +58,7 @@ export function TabVacunas({ d, hoy }: { d: ExpedienteHc; hoy: string }) {
                   {v.notas && <p className={cn(AYUDA, 'm-0')}>{v.notas}</p>}
                 </div>
                 {pr && <Insignia tono={venc ? 'peligro' : pronto ? 'aviso' : 'info'} icono="calendar-clock">Refuerzo {venc ? 'vencido' : fecha(pr)}</Insignia>}
-                {ed && <div className="flex gap-1"><BotonIcono icono="pencil" etiqueta="Editar" onClick={() => setModal(v)} /><BotonIcono icono="trash-2" tono="danger" etiqueta="Quitar" onClick={() => void quitar(v)} /></div>}
+                {ed && <div className="flex gap-2"><BotonIcono icono="pencil" etiqueta="Editar" onClick={() => setModal(v)} /><BotonIcono icono="trash-2" tono="danger" etiqueta="Quitar" onClick={() => void quitar(v)} /></div>}
               </article>
             );
           })}
@@ -97,7 +105,7 @@ function ModalVacuna({ v, hcId, hoy, catalogo, onCerrar }: { v: VacunaHc | 'nuev
         <Campo etiqueta="Dosis" maxLength={30} placeholder={delCat?.dosis || '1.ª, refuerzo, anual…'} {...p('dosis')} />
         <Fecha etiqueta="Aplicada" obligatorio error={falta && !f.fecha_aplicacion ? 'Elige la fecha de aplicación.' : undefined} max={hoy} valor={f.fecha_aplicacion} onCambiar={(x) => setF((o) => ({ ...o, fecha_aplicacion: x }))} />
         <div className="flex min-w-0 flex-col gap-1.5">
-          <Fecha etiqueta="Próximo refuerzo" min={f.fecha_aplicacion || undefined} valor={f.proximo_refuerzo} onCambiar={(x) => setF((o) => ({ ...o, proximo_refuerzo: x }))} />
+          <Fecha etiqueta="Próximo refuerzo" min={diaDespues(f.fecha_aplicacion)} valor={f.proximo_refuerzo} onCambiar={(x) => setF((o) => ({ ...o, proximo_refuerzo: x }))} />
           {sugerido && sugerido !== f.proximo_refuerzo && <button type="button" className={cn(ENLACE, 'pointer-coarse:min-h-12')} onClick={() => setF((o) => ({ ...o, proximo_refuerzo: sugerido }))}>Usar {fecha(sugerido)} (cada {delCat!.refuerzo_meses} meses)</button>}
         </div>
         <Campo etiqueta="Lote" maxLength={60} {...p('lote')} />
