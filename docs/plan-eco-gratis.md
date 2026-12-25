@@ -13,7 +13,7 @@ permiso y con tope. Donde choque con `plan-asistente-ia.md` o `plan-eco-jarvis.m
 | Ronda | Qué trae | Estado |
 |---|---|---|
 | eco-1 | Chat, buscador, guía de Agenda, Pacientes y Ventas, y panel de preguntas pendientes | Hecha y aprobada por Carlos (PR #582) |
-| eco-1b | Pantalla completa con la esfera, el resultado de cada módulo y la voz del equipo; el chat queda como modo | Construida; espera las capturas aprobadas por Carlos |
+| eco-1b | Pantalla completa con la esfera, el resultado de cada módulo y la voz del equipo; el chat queda como modo | Aprobada por Carlos con capturas (25-dic-2026); PR #584 |
 | eco-2 | Finanzas y e-CF: ventas, por cobrar, ITBIS, NCF, estado de los e-CF | Pendiente |
 | eco-3 | Recorridos: Eco señala en la pantalla dónde tocar | Pendiente |
 | eco-4 | Guía del resto de los módulos | Pendiente |
