@@ -36,11 +36,11 @@ const t = (x: unknown, max = 200) => quitarEtiquetas(typeof x === 'string' ? x :
 const num = (x: unknown, min: number, max: number) => { const v = Number(typeof x === 'string' ? x.replace(',', '.') : x); return x !== '' && x != null && Number.isFinite(v) && v >= min && v <= max ? v : null; };
 const fecha = (x: unknown) => (/^\d{4}-\d{2}-\d{2}$/.test(t(x, 10)) ? t(x, 10) : '');
 
-/** Deja solo lo conocido y dentro de rango (umbrales de -10 a 120 dB en pasos de 5). */
+/** Deja solo lo conocido y dentro de rango (umbrales de -10 a 120 dB, tal como se escribieron). */
 export function limpiarPruebasEval(x: unknown): PruebasEval {
   const e = obj(x), a = obj(e.audio), s = obj(e.espiro), l = obj(e.lab), r = obj(e.rx), lv = obj(l.valores);
   const esp = (k: keyof typeof ESPIRO_RANGO) => num(s[k], ESPIRO_RANGO[k][1], ESPIRO_RANGO[k][2]);
-  const umb = (u: unknown) => { const o = obj(u); return Object.fromEntries(FRECUENCIAS.map((f) => { const v = num(o[String(f)], -10, 120); return [String(f), v == null ? null : Math.round(v / 5) * 5]; })); };
+  const umb = (u: unknown) => { const o = obj(u); return Object.fromEntries(FRECUENCIAS.map((f) => { const v = num(o[String(f)], -10, 120); return [String(f), v == null ? null : Math.round(v)]; })); };
   return {
     audio: { hecha: a.hecha === true, od: umb(a.od), oi: umb(a.oi), equipo: t(a.equipo, 120), fecha: fecha(a.fecha), obs: t(a.obs, 500) },
     espiro: { hecha: s.hecha === true, fvc: esp('fvc'), fvc_pct: esp('fvc_pct'), fev1: esp('fev1'), fev1_pct: esp('fev1_pct'),

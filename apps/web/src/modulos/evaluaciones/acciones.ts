@@ -44,7 +44,7 @@ export function menuFila(btn: HTMLElement, e: EvalFila, op: OpcionesEval, histor
     op.perm.crear && seEdita(e.estado) && { ico: 'pencil', txt: 'Editar', href: crm.editar(e.id) },
     fin && '-',
     ...(fin ? itemsPdf(e.id) : []),
-    fin && { ico: 'send', txt: 'Enviar (correo o WhatsApp)', fn: () => pedirEnvio({ tipo: 'paciente', id: e.id }) },
+    fin && op.perm.entregar && { ico: 'send', txt: 'Enviar (correo o WhatsApp)', fn: () => pedirEnvio({ tipo: 'paciente', id: e.id }) },
     // qr-2a (V5): el ticket de acceso al portal con los documentos de la visita
     e.estado !== 'anulado' && { ico: 'qr-code', txt: 'Ticket de acceso al portal', fn: () => void import('../docmed/pdf/recibo').then((m) => m.abrirTicket('evaluacion', e.id)) },
     fin && '-',

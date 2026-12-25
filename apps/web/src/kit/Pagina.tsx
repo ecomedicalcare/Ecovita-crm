@@ -36,3 +36,8 @@ export function Apilado({ clase, como = 'div', children, ...resto }: { clase?: s
   const r = resto as ComponentProps<'div'>;
   return como === 'section' ? <section {...(r as ComponentProps<'section'>)} {...p} /> : <div {...r} {...p} />;
 }
+
+/** Barra de guardar pegada abajo (formularios largos): estado a la izquierda y acciones a la derecha. */
+export function BarraFija({ etiqueta, clase, children }: { etiqueta: string; clase?: string; children: ReactNode }) {
+  return <div className={cn('ck-barra-fija', clase)} role="region" aria-label={etiqueta}>{children}</div>;
+}

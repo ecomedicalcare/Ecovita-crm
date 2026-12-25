@@ -3,7 +3,7 @@ import { umbrales } from './firma';
 import { sel, uno } from '@/lib/pg';
 import { cfgBool, cfgNum, cfgTexto } from '../acceso/config';
 import { comoDataUri } from '../docmed/archivo';
-import { exigirPuertaConOrden } from '../clinico/barrera';
+import { exigirPuertaConOrden, sinPermisoEntrega } from '../clinico/barrera';
 import { VERSION, err, nOrNull, puede, s, type Quien } from './comun';
 import { motivoLeer, valoresLeer } from './valores';
 
@@ -83,7 +83,7 @@ export async function leerForm(q: Quien, id: number, pacienteId: number, editar:
         autorizacion: textoCfg(await t('eval_texto_autorizacion'), { paciente: nombre, clinica, empresa: s(e.lab_empresa_nombre) || 'la empresa solicitante' }),
         confidencial: await t('eval_texto_confidencial') }, umbrales: await umbrales() },
     perm: { crear, eliminar: puede(q, 'puede_eliminar_evaluaciones'), empresas: puede(q, 'puede_ver_empresas'),
-      legales: puede(q, 'puede_ver_documentos_legales'), crearLegal: puede(q, 'puede_crear_documentos_legales'), config: puede(q, 'puede_configurar_sistema') },
+      legales: puede(q, 'puede_ver_documentos_legales'), crearLegal: puede(q, 'puede_crear_documentos_legales'), config: puede(q, 'puede_configurar_sistema'), entregar: !(await sinPermisoEntrega(q)) },
     cita: id && e.cita && typeof e.cita === 'object' ? (e.cita as FormEval['cita']) : null,
     firmado: id && e.firm_en ? { en: s(e.firm_en), por: s(e.firm_por) || '—' } : null,
     doc_id: nOrNull(e.doc_id), plantillaConsentimiento: tpl?.id ?? null, notas: Number(e.notas) || 0, version: id ? s(e.version) : undefined,

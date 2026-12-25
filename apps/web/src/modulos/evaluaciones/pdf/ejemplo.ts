@@ -21,7 +21,7 @@ export async function evalEjemplo(): Promise<DocEval> {
     extra: extraVacio(), motivo: { cat: [], op: [], txt: {} }, peso_unidad: 'kg', medico_firma_id: null, empresa_id: null, dias_vigencia: 365,
     fecha_vencimiento: null, dias_restantes: null, medicos: [], empresas: [],
     cfg: { aptSiempre: false, toxNormal: '', clinica: c.centro.nombre, textos: { declaracion: TEXTO, autorizacion: TEXTO, confidencial: TEXTO }, vigDefecto: 365, umbrales: {} as FormEval['cfg']['umbrales'] },
-    perm: { crear: false, eliminar: false, empresas: false, legales: false, crearLegal: false, config: false },
+    perm: { crear: false, eliminar: false, empresas: false, legales: false, crearLegal: false, config: false, entregar: false },
     firmado: null, cita: null, doc_id: null, plantillaConsentimiento: null, notas: 0,
   };
   return { f, v: f.valores, ex: f.extra, motivo: f.motivo, unidad: 'kg', empresa: null, dias: 365, ctx: { ...c, diseno: null }, previa: true };

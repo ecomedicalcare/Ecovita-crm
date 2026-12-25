@@ -1,0 +1,17 @@
+/* Utilidades de los campos del kit (Parte B, Evaluación médica, 25-dic-2026). */
+
+/* Campo de número sin las flechas del navegador: en táctil estorban y con la rueda del mouse cambian el valor solas. */
+@utility sin-flechas {
+  appearance: textfield;
+  &::-webkit-inner-spin-button,
+  &::-webkit-outer-spin-button {
+    appearance: none;
+    margin: 0;
+  }
+}
+
+/* Alto del índice del formulario de evaluación: lo que queda de pantalla bajo la cabecera, el avance y la barra de guardar. */
+@theme inline {
+  --spacing-indice-eval: calc(100dvh - 16rem);
+  --spacing-visor-eval: 70dvh; /* PDF o foto de un reporte adjunto dentro de su modal */
+}

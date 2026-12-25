@@ -25,6 +25,9 @@ export const CAMPOS_EVAL = {
 /** Largo máximo de cada texto (los maxlength del formulario). */
 export const LARGO_EVAL: Record<string, number> = {
   medicamentos_actuales: 1000, observaciones_medicas: 2000, ant_otros: 500, antfam_otros: 500, epi_observaciones: 500, gineco_observaciones: 500,
+  gineco_metodo_planificacion: 255, vac_otras: 255, firma_paciente: 255, aut_correo: 150,
+  ...Object.fromEntries(['empresa_nombre', 'puesto', 'departamento', 'contacto', 'contacto_cargo', 'correo', 'telefono'].map((c) => [`lab_${c}`, 150])),
+  ...Object.fromEntries(ANTS.map((c) => [`${c}_desc`, 255])),
   est_obs: 1000, aptitud_restricciones: 1000, impresion_clinica: 500, aut_destinatario: 200,
 };
 export const NEGABLES_EVAL = {
@@ -47,7 +50,7 @@ export interface FormEval {
   medico_firma_id: number | null; empresa_id: number | null; dias_vigencia: number; fecha_vencimiento: string | null; dias_restantes: number | null;
   medicos: MedicoEval[]; empresas: EmpresaEval[];
   cfg: { aptSiempre: boolean; toxNormal: string; clinica: string; textos: { declaracion: string; autorizacion: string; confidencial: string }; vigDefecto: number; umbrales: UmbralesEval };
-  perm: { crear: boolean; eliminar: boolean; empresas: boolean; legales: boolean; crearLegal: boolean; config: boolean };
+  perm: { crear: boolean; eliminar: boolean; empresas: boolean; legales: boolean; crearLegal: boolean; config: boolean; /** Enviar al paciente o a la empresa (fin-13). */ entregar: boolean };
   /** «Completar y firmar» (evaluacion-2c): quién y cuándo la firmó. */
   firmado: { en: string; por: string } | null;
   /** La cita de la Agenda que la pidió (evaluacion-4). */

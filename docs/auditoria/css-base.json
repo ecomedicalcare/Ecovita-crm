@@ -1,17 +1,17 @@
 {
   "fecha": "2026-12-25",
   "totales": {
-    "hojas": 160,
-    "lineas": 13057,
-    "hex": 1986,
-    "important": 239,
-    "medias": 533,
+    "hojas": 154,
+    "lineas": 12534,
+    "hex": 1862,
+    "important": 238,
+    "medias": 521,
     "lineasPhp": 2444,
-    "hojasEnModulos": 74,
-    "variablesUnicas": 738,
+    "hojasEnModulos": 68,
+    "variablesUnicas": 739,
     "clasesPisadas": 161,
-    "estiloEnLinea": 470,
-    "hexEnTsxModulos": 326,
+    "estiloEnLinea": 463,
+    "hexEnTsxModulos": 319,
     "claseArbitraria": 0
   },
   "porCapa": {
@@ -58,11 +58,11 @@
       "medias": 7
     },
     "modulo": {
-      "hojas": 74,
-      "lineas": 6640,
-      "hex": 1178,
-      "important": 117,
-      "medias": 300
+      "hojas": 68,
+      "lineas": 6117,
+      "hex": 1054,
+      "important": 116,
+      "medias": 288
     },
     "otra": {
       "hojas": 2,
@@ -72,8 +72,8 @@
       "medias": 1
     },
     "nuevo": {
-      "hojas": 37,
-      "lineas": 5246,
+      "hojas": 38,
+      "lineas": 5265,
       "hex": 260,
       "important": 12,
       "medias": 72
@@ -111,12 +111,6 @@
     "modulos/docmed/emitir/emitir.css",
     "modulos/docmed/envio/envio.css",
     "modulos/docmed/visor/visor.css",
-    "modulos/evaluaciones/form/form-2.css",
-    "modulos/evaluaciones/form/form-3.css",
-    "modulos/evaluaciones/form/form-4.css",
-    "modulos/evaluaciones/form/form-5.css",
-    "modulos/evaluaciones/form/form-6.css",
-    "modulos/evaluaciones/form/form.css",
     "modulos/gastoexpress/gastoexpress.css",
     "modulos/inventario/compras/compras.css",
     "modulos/inventario/inventario-2.css",
@@ -179,12 +173,6 @@
       "lineasCss": 564,
       "hex": 164,
       "important": 4
-    },
-    "evaluaciones": {
-      "hojas": 6,
-      "lineasCss": 523,
-      "hex": 124,
-      "important": 1
     },
     "historia": {
       "hojas": 4,
@@ -354,7 +342,19 @@
       "hex": 0,
       "important": 0
     },
+    "consultorio": {
+      "hojas": 0,
+      "lineasCss": 0,
+      "hex": 0,
+      "important": 0
+    },
     "empresas": {
+      "hojas": 0,
+      "lineasCss": 0,
+      "hex": 0,
+      "important": 0
+    },
+    "evaluaciones": {
       "hojas": 0,
       "lineasCss": 0,
       "hex": 0,

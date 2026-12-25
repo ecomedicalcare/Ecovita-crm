@@ -1,13 +1,16 @@
 import { useEffect, useRef } from 'react';
 import { MOTIVOS_EVAL, type EmpresaEval, type FormEval } from '@ecovita/shared';
-import { Icono } from '@/kit';
+import { Campo, Interruptor, Seleccion, toast } from '@/kit';
+import { GrupoOpciones, Opcion } from '@/components/ecognia/Chips';
+import { Bloque } from '../../historia/Bloque';
+import { AYUDA, ENTERA, LEER, LEER_LISTA, OPCIONES, REJA3 } from '../clases';
 import { Seccion } from '../Seccion';
 import type { Fe } from '../useFormEval';
 
 /**
  * Sección 2: motivo por categorías (Laboral, Estudios, Migración, Viajes, Salud, Otro) que despliegan sus opciones y un
  * espacio para el motivo real. Laboral agrega los datos de la empresa solicitante: se llenan con la empresa elegida
- * (la misma del paso 15) sin pisar lo escrito a mano, y se puede guardar el contacto en la ficha de la empresa.
+ * (la misma de «Médico, empresa y vigencia») sin pisar lo escrito a mano, y se puede guardar el contacto en la ficha de la empresa.
  */
 const LAB: [string, string, string, (keyof EmpresaEval)[]][] = [
   ['lab_empresa_nombre', 'Nombre de la empresa', '', ['nombre']], ['lab_puesto', 'Puesto al que aplica o que desempeña', '', []],
@@ -19,7 +22,7 @@ const dato = (e: EmpresaEval | undefined, ks: (keyof EmpresaEval)[]) => { for (c
 
 export function Motivo({ f, d }: { f: Fe; d: FormEval }) {
   const m = f.motivo, emp = d.empresas.find((x) => x.id === f.empresa);
-  const auto = useRef<Record<string, string>>({});
+  const antes = useRef<EmpresaEval | undefined>(undefined); // la empresa de antes: sus datos se reemplazan, lo escrito a mano no
   const alternarCat = (c: string) => f.setMotivo({ ...m, cat: m.cat.includes(c) ? m.cat.filter((x) => x !== c) : [...m.cat, c] });
   const alternarOp = (o: string) => f.setMotivo({ ...m, op: m.op.includes(o) ? m.op.filter((x) => x !== o) : [...m.op, o] });
   const ponerTxt = (c: string, t: string) => f.setMotivo({ ...m, txt: { ...m.txt, [c]: t } });
@@ -27,15 +30,21 @@ export function Motivo({ f, d }: { f: Fe; d: FormEval }) {
   // Al cambiar de empresa se completan sus datos (solo lo vacío o lo que había puesto la empresa anterior)
   useEffect(() => {
     if (f.ro || !f.laboral) return;
-    const cambio: Record<string, string> = {};
+    const cambio: Record<string, string> = {}, de = antes.current;
+    antes.current = emp;
+    const destino = (n: string, c: string) => (n ? n + (c ? ` (${c})` : '') : '');
     for (const [c, , , ks] of LAB) {
       if (!ks.length) continue;
       const v = dato(emp, ks), actual = f.txt(c);
-      if (!actual.trim() || actual === auto.current[c]) { cambio[c] = v; auto.current[c] = v; }
+      if (!actual.trim() || (de && actual === dato(de, ks))) cambio[c] = v;
     }
     const nombre = cambio.lab_empresa_nombre ?? f.txt('lab_empresa_nombre'), contacto = cambio.lab_contacto ?? f.txt('lab_contacto');
-    if (!f.txt('aut_destinatario').trim() && nombre) cambio.aut_destinatario = nombre + (contacto ? ` (${contacto})` : '');
-    if (!f.txt('aut_correo').trim() && (cambio.lab_correo ?? f.txt('lab_correo'))) cambio.aut_correo = cambio.lab_correo ?? f.txt('lab_correo');
+    // La autorización sigue a la empresa: si quedaba la anterior, el paciente firmaba para otra (BTN-001)
+    const dest = f.txt('aut_destinatario'), correo = f.txt('aut_correo'), lab = (c: string) => cambio[c] ?? f.txt(c);
+    if (!dest.trim() || (de && (dest === destino(f.txt('lab_empresa_nombre'), f.txt('lab_contacto')) || dest === destino(dato(de, ['nombre']), dato(de, ['contacto_nombre']))))) cambio.aut_destinatario = destino(nombre, contacto);
+    if (!correo.trim() || (de && (correo === f.txt('lab_correo') || correo === dato(de, ['contacto_email', 'email'])))) cambio.aut_correo = lab('lab_correo');
+    if (de && f.txt('firma_paciente_img') && (lab('aut_destinatario') !== dest || lab('aut_correo') !== correo))
+      toast('warn', 'Cambió a quién se envían los resultados y el paciente ya había firmado: pídele que firme de nuevo.');
     if (Object.keys(cambio).some((k) => cambio[k] !== f.txt(k))) f.poner(cambio);
   }, [f.empresa, f.laboral]); // eslint-disable-line react-hooks/exhaustive-deps
 
@@ -43,36 +52,28 @@ export function Motivo({ f, d }: { f: Fe; d: FormEval }) {
   const falta = emp && pares.some(([c, col]) => f.txt(c) && !emp[col] && !(col === 'contacto_email' && f.txt(c) === emp.email));
   return (
     <Seccion id="motivo" f={f}>
-      <p className="ev-help">Elige el tipo de certificado y luego marca el motivo exacto. Puedes escribir el motivo real si no está en la lista.</p>
-      <div className="ev-mcats" role="group" aria-label="Tipo de certificado">
+      {!f.ro && <p className={AYUDA}>Elige el tipo de certificado y luego el motivo exacto. Si no está en la lista, escríbelo.</p>}
+      <GrupoOpciones etiqueta="Tipo de certificado" multiple columnas={3} className="xxs:grid-cols-1">
         {MOTIVOS_EVAL.map(([c, t, ic, ops]) => { const on = m.cat.includes(c), n = m.op.filter((o) => ops.some(([k]) => k === o)).length; return (
-          <button key={c} type="button" className={`ev-mcat${on ? ' is-on' : ''}`} aria-pressed={on} disabled={f.ro} onClick={() => alternarCat(c)}>
-            <span className="ev-mcat__ico"><Icono n={ic} /></span><span className="ev-mcat__t">{t}</span>
-            {on && (n > 0 || (m.txt[c] ?? '').trim()) && <span className="ev-mcat__n">{n || '✓'}</span>}
-          </button>); })}
-      </div>
+          <Opcion key={c} multiple icono={ic} className={LEER} seleccionado={on} disabled={f.ro} detalle={on && n > 0 ? `${n} motivo${n === 1 ? '' : 's'}` : undefined} onClick={() => alternarCat(c)}>{t}</Opcion>); })}
+      </GrupoOpciones>
       {MOTIVOS_EVAL.filter(([c]) => m.cat.includes(c)).map(([c, t, ic, ops]) => (
-        <div key={c} className="ev-mpanel">
-          <div className="ev-mpanel__h"><Icono n={ic} /> <b>{t}</b>{ops.length > 0 && <small>Marca uno o varios</small>}</div>
-          {ops.length > 0 && <div className="ev-mops">{ops.map(([k, l]) => (
-            <label key={k} className="ev-mop"><input type="checkbox" checked={m.op.includes(k)} disabled={f.ro} onChange={() => alternarOp(k)} /><span>{l}</span></label>))}</div>}
-          <input className="ck-input" maxLength={c === 'otro' ? 120 : 300} readOnly={f.ro} value={m.txt[c] ?? ''} aria-label={`Detalle de ${t}`}
-            placeholder={c === 'otro' ? 'Escribe el motivo real de la solicitud…' : 'Otro motivo o detalle (ej.: país, institución, tipo de residencia)…'}
+        <Bloque key={c} titulo={t} icono={ic}>
+          {ops.length > 0 && <GrupoOpciones etiqueta={`Motivos de ${t}`} multiple columnas={2} className={OPCIONES}>{ops.map(([k, l]) => (
+            <Opcion key={k} multiple className={LEER} seleccionado={m.op.includes(k)} disabled={f.ro} onClick={() => alternarOp(k)}>{l}</Opcion>))}</GrupoOpciones>}
+          <Campo maxLength={c === 'otro' ? 120 : 300} readOnly={f.ro} value={m.txt[c] ?? ''} aria-label={`Detalle de ${t}`}
+            placeholder={f.ro ? undefined : c === 'otro' ? 'Escribe el motivo real de la solicitud…' : 'Otro motivo o detalle (país, institución, tipo de residencia…)'}
             onChange={(e) => ponerTxt(c, e.target.value)} />
-          {c === 'laboral' && <div className="ev-lab">
-            <div className="ev-lab__h"><Icono n="building-2" /> <b>Datos de la empresa solicitante</b></div>
-            <div className="ck-grid ck-grid--3">
-              {d.empresas.length > 0 && <div className="ck-field ck-span-all"><label className="ck-label" htmlFor="ev_lab_emp">Empresa registrada</label>
-                <select id="ev_lab_emp" className="ck-select" value={f.empresa ?? ''} disabled={f.ro} onChange={(e) => f.setEmpresa(Number(e.target.value) || null)}>
-                  <option value="">— Otra empresa (escribe el nombre) —</option>{d.empresas.map((x) => <option key={x.id} value={x.id}>{x.nombre}</option>)}</select>
-                <span className="ck-hint">Al elegirla se completan sus datos. Es la misma empresa del paso 15.</span></div>}
-              {LAB.map(([c, l, tipo]) => <div key={c} className="ck-field"><label className="ck-label" htmlFor={`ev_${c}`}>{l}</label>
-                <input id={`ev_${c}`} className="ck-input" type={tipo || 'text'} maxLength={150} value={f.txt(c)} readOnly={f.ro} onChange={(e) => f.poner({ [c]: e.target.value })} /></div>)}
-            </div>
-            {falta && d.perm.empresas && !f.ro && <label className="ck-switch ev-switch ev-lab__guardar"><input type="checkbox" checked={f.guardarEmp} onChange={(e) => f.setGuardarEmp(e.target.checked)} />
-              <span className="ck-switch__track" /> Guardar el contacto en la ficha de la empresa (solo los datos que le falten)</label>}
-          </div>}
-        </div>))}
+        </Bloque>))}
+      {f.laboral && <Bloque titulo="Empresa solicitante" icono="building-2">
+        <div className={REJA3}>
+          {d.empresas.length > 0 && <Seleccion className={`${ENTERA} ${LEER_LISTA}`} etiqueta="Empresa registrada" ayuda="Al elegirla se completan sus datos. Es la misma de «Médico, empresa y vigencia»."
+            valor={String(f.empresa ?? '')} deshabilitada={f.ro} onCambiar={(v) => f.setEmpresa(Number(v) || null)}
+            opciones={[{ valor: '', etiqueta: 'Otra empresa (escribe el nombre)' }, ...d.empresas.map((x) => ({ valor: String(x.id), etiqueta: x.nombre }))]} />}
+          {LAB.map(([c, l, tipo]) => <Campo key={c} id={`ev_${c}`} etiqueta={l} type={tipo || 'text'} maxLength={150} value={f.txt(c)} readOnly={f.ro} onChange={(e) => f.poner({ [c]: e.target.value })} />)}
+        </div>
+        {falta && d.perm.empresas && !f.ro && <div className="mt-2"><Interruptor etiqueta="Guardar el contacto en la ficha de la empresa (solo los datos que le falten)" checked={f.guardarEmp} onChange={(e) => f.setGuardarEmp(e.target.checked)} /></div>}
+      </Bloque>}
     </Seccion>
   );
 }

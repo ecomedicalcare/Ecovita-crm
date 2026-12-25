@@ -6,6 +6,7 @@
 @import './tokens.css';
 /* Línea gráfica de Ecognia (ui-1): radios, elevación, bordes, tiempos y estilos de texto. */
 @import './tokens-linea.css';
+@import './tokens-campos.css';
 /* Gráficas (ui-5): ejes, cuadrícula, globo y series de apoyo que lee Chart.js. */
 @import './tokens-graficas.css';
 @import './tokens-agenda.css';

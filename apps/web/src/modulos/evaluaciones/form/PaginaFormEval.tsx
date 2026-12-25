@@ -1,15 +1,16 @@
 import { useEffect, useState } from 'react';
 import { flushSync } from 'react-dom';
-import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom';
-import { Boton, Icono, abrirMenu, confirmar, fecha, iniciales, toast } from '@/kit';
+import { useNavigate, useParams, useSearchParams } from 'react-router-dom';
+import { Boton, BotonEnlace, Cargando, Pagina, Vacio, confirmar, toast } from '@/kit';
 import { useSalirSinGuardar } from '@/components/ecognia/Formulario';
 import { ErrorApi } from '@/lib/api';
 import { useConsulta } from '@/lib/consulta';
-import { crm } from '../api';
 import { eliminarUno } from '../acciones';
 import { claveForm, guardar as guardarApi, leerForm, reabrir as reabrirApi } from './api';
+import { AvisosEstado, Cabecera, Migas } from './Cabecera';
 import { ModalFirmar } from './ModalFirmar';
 import { Barra, Indice } from './Indice';
+import { irSeccion } from './navegar';
 import { Personales, Familiares, Medicamentos, Habitos, Epidemiologicos } from './secciones/Antecedentes';
 import { Cierre } from './secciones/Cierre';
 import { Estudios, Examen } from './secciones/Clinica';
@@ -25,15 +26,6 @@ import { Audio } from './secciones/Audio';
 import { Espiro } from './secciones/Espiro';
 import { Signos } from './secciones/Vitales';
 import { useFormEval } from './useFormEval';
-import './form.css';
-import './form-2.css';
-import './form-3.css';
-import './form-4.css';
-import './form-5.css';
-import './form-6.css';
-import { docPantalla, verPdf } from '../pdf/archivo';
-import { menuPdf } from '../pdf/acciones';
-import { pedirEnvio } from '../envios/estado';
 import { EnviosEval } from '../envios/Envios';
 
 /**
@@ -54,6 +46,8 @@ export default function PaginaFormEval() {
   const [firmar, setFirmar] = useState(false);
   const guardar = async (estado: 'borrador' | 'finalizado', firmando = false, encima = false): Promise<void> => {
     if (!d || f.ro || ocupado) return;
+    // Lo imposible o a medias se dice con su campo y lleva a su sección (la API también lo rechaza)
+    if (f.malos.length && (estado === 'borrador' || firmando)) { f.revisar(); toast('error', f.malos.length > 1 ? `${f.malos[0]!.mensaje} Y ${f.malos.length - 1} más por revisar.` : f.malos[0]!.mensaje); irSeccion(f.malos[0]!.seccion); return; }
     // «Completar y firmar» abre su modal (resumen + confirmación); desde ahí se llama con firmado = true
     if (estado === 'finalizado' && !firmando) { setFirmar(true); return; }
     setOcupado(true);
@@ -84,11 +78,11 @@ export default function PaginaFormEval() {
     document.addEventListener('keydown', t); return () => document.removeEventListener('keydown', t);
   });
 
-  if (error) return <div className="ck-page"><div className="ck-empty ck-empty--err"><div className="ck-empty__ico"><Icono n="circle-x" /></div><div className="ck-empty__t">No se pudo abrir la evaluación</div>
-    <div className="ck-empty__s">{String(error)}</div><Link className="ck-btn ck-btn--ghost" to="/evaluacion_medica">Volver a evaluaciones</Link></div></div>;
-  if (!d) return <div className="ck-page"><div className="eco-esqueleto" aria-busy="true"><i /><i /><i /></div></div>;
-  const p = d.paciente, nombre = `${p.nombre} ${p.apellido}`.trim(), fin = d.estado === 'finalizado';
-  const est = d.estado === 'finalizado' ? ['ok', 'circle-check', 'Finalizada'] : d.estado === 'borrador' ? ['warn', 'hourglass', 'Borrador'] : d.estado === 'anulado' ? ['danger', 'ban', 'Anulada'] : d.estado === 'solicitada' ? ['info', 'calendar-plus', 'Solicitada'] : ['info', 'file-plus-2', 'Nueva'];
+  if (error && !d) return <Pagina><Vacio error icono="circle-x" titulo="No se pudo abrir la evaluación" detalle={String(error)}
+    extra={<div className="flex flex-wrap justify-center gap-2"><Boton variante="ghost" icono="rotate-ccw" onClick={() => void recargar()}>Reintentar</Boton>
+      <BotonEnlace variante="ghost" href="/evaluacion_medica">Volver a evaluaciones</BotonEnlace></div>} /></Pagina>;
+  if (!d) return <Pagina><Cargando /></Pagina>;
+  const p = d.paciente, nombre = `${p.nombre} ${p.apellido}`.trim();
   const reabrirla = async () => {
     const r = await confirmar({ title: '¿Reabrir la evaluación firmada?', icon: 'warning', input: 'textarea', inputPlaceholder: 'Motivo de la corrección (queda en el historial)',
       html: 'Vuelve a borrador para corregirla; la firma se anula y habrá que firmarla otra vez.', confirmButtonText: 'Reabrir',
@@ -97,51 +91,23 @@ export default function PaginaFormEval() {
     try { toast('ok', (await reabrirApi(id, String(r.value))).msg); nav(`/evaluacion_medica/${id}/editar`, { replace: true }); void recargar(); }
     catch (e) { toast('error', (e as Error).message); }
   };
-  /** Vista previa (POST vista_previa del CRM): lo que hay en pantalla, sin guardar, con la marca «VISTA PREVIA». */
-  const previa = (tipo: 'expediente' | 'aptitud') => verPdf(() => docPantalla(d, f), tipo).catch((e: Error) => toast('error', e.message));
-  const menuPrevia = (b: HTMLElement) => abrirMenu(b, [{ ico: 'file-text', txt: 'Expediente completo', fn: () => void previa('expediente') },
-    { ico: 'badge-check', txt: 'Certificado de aptitud', fn: () => void previa('aptitud') }]);
+  const eliminar = () => void eliminarUno({ id, codigo: d.codigo }).then((ok) => ok && nav('/evaluacion_medica'));
   return (
-    <div className={`ck-page ev-page${f.ro ? ' is-ro' : ''}`}>
-      <nav className="ev-crumb" aria-label="Ubicación"><Link to="/evaluacion_medica"><Icono n="arrow-left" /> Evaluaciones</Link><span>/</span>
-        <Link to={`/pacientes/${p.id}`}>{nombre}</Link><span>/</span><span>{d.codigo || 'Nueva evaluación'}</span></nav>
-      <section className={`ev-hero ev-hero--${p.sexo === 'F' ? 'f' : p.sexo === 'M' ? 'm' : 'o'}${recien ? ' is-recien' : ''}`}>
-        <div className="ev-hero__main">
-          <div className="ev-hero__avatar">{iniciales(nombre)}</div>
-          <div className="ev-hero__t"><div className="ev-hero__kicker"><Icono n="stethoscope" /> Evaluación médica general {d.codigo && <span className="ck-code">{d.codigo}</span>}
-              {recien && <span className="ck-tag ck-tag--ok ev-recien"><Icono n="user-check" /> Recién registrado · datos cargados</span>}</div>
-            <h1 className="ev-hero__name">{nombre}</h1>
-            <div className="ev-hero__chips">
-              <span><Icono n="cake" /> {p.fecha_nacimiento ? fecha(p.fecha_nacimiento) : '—'} · {p.edad ?? '—'} años</span>
-              {(p.cedula || p.pasaporte) && <span><Icono n="id-card" /> {p.cedula || p.pasaporte}</span>}
-              {p.telefono && <span><Icono n="phone" /> {p.telefono}</span>}
-            </div></div>
-          <div className="ev-hero__status"><span className={`ck-tag ck-tag--${est[0]} ev-tag-lg`}><Icono n={est[1]!} /> {est[2]}</span>
-            {fin && d.fecha_vencimiento && <span className={`ev-vig ev-vig--${(d.dias_restantes ?? 0) < 0 ? 'vencida' : (d.dias_restantes ?? 0) <= 15 ? 'porvencer' : 'vigente'}`}><Icono n="timer" /> vence {fecha(d.fecha_vencimiento)}</span>}</div>
-        </div>
-        <div className="ev-hero__acts">
-          {id > 0 && f.ro && <Boton variante="soft" tamano="sm" icono="file-text" onClick={(ev) => menuPdf(ev.currentTarget, id)}>PDF</Boton>}
-          {!f.ro && <Boton variante="ghost" tamano="sm" icono="eye" title="El PDF con lo que hay en pantalla, sin guardar" onClick={(ev) => menuPrevia(ev.currentTarget)}>Vista previa PDF</Boton>}
-          {fin && <Boton variante="soft" tamano="sm" icono="send" onClick={() => pedirEnvio({ tipo: 'paciente', id })}>Enviar</Boton>}
-          {fin && <a className="ck-btn ck-btn--ghost ck-btn--sm" href={crm.notas(id)}><Icono n="notebook-pen" /> Nota de evolución</a>}
-          {id > 0 && f.ro && d.perm.crear && (d.estado === 'borrador' || d.estado === 'solicitada') && <Link className="ck-btn ck-btn--primary ck-btn--sm" to={`/evaluacion_medica/${id}/editar`}><Icono n="pencil" /> Editar evaluación</Link>}
-          {id > 0 && fin && d.perm.crear && <Boton variante="ghost" tamano="sm" icono="lock-open" onClick={() => void reabrirla()}>Reabrir para corregir</Boton>}
-          {id > 0 && d.perm.eliminar && <Boton variante="danger-ghost" tamano="sm" icono="trash-2" onClick={() => void eliminarUno({ id, codigo: d.codigo }).then((ok) => ok && nav('/evaluacion_medica'))}>Eliminar</Boton>}
-        </div>
-      </section>
-      {f.ro && id > 0 && <div className="ev-banner"><Icono n="lock" /> {d.estado === 'anulado' ? 'Evaluación anulada: solo lectura.' : fin ? `Evaluación firmada${d.firmado ? ` el ${d.firmado.en} por ${d.firmado.por}` : ''}: no se edita. Para corregirla, «Reabrir para corregir» (con su motivo).` : d.perm.crear ? 'Solo lectura. Usa «Editar evaluación» para corregirla.' : 'Solo lectura: no tienes permiso para editar evaluaciones.'}</div>}
-      {d.estado === 'solicitada' && <div className="ev-banner is-info"><Icono n="calendar-plus" /> Solicitada desde la Agenda{d.cita ? ` (cita #${d.cita.id} del ${d.cita.fecha}${d.cita.estudio ? ` · ${d.cita.estudio}` : ''})` : ''}: llénala y, al terminar, «Completar y firmar».</div>}
-      <div className="ev-layout">
-        <Indice f={f} />
-        <div className="ev-form">
+    <Pagina>
+      <Migas d={d} nombre={nombre} />
+      <Cabecera d={d} f={f} nombre={nombre} recien={recien} reabrir={() => void reabrirla()} eliminar={eliminar} />
+      <AvisosEstado d={d} ro={f.ro} />
+      <div className="flex min-w-0 flex-col gap-6 xl:flex-row xl:items-start">
+        <Indice f={f} paciente={`${nombre}${p.edad != null ? ` · ${p.edad} años` : ''}`} />
+        <div className="flex min-w-0 flex-1 flex-col gap-6">
           <Datos f={f} d={d} /><Motivo f={f} d={d} /><Personales f={f} /><Quirurgicos f={f} /><Gineco f={f} /><Familiares f={f} /><Medicamentos f={f} /><Habitos f={f} />
-          <Epidemiologicos f={f} /><Laborales f={f} /><Vacunas f={f} /><Signos f={f} /><Antropo f={f} edad={p.edad} /><Examen f={f} /><Vision f={f} /><Audio f={f} d={d} /><Espiro f={f} d={d} /><Estudios f={f} d={d} />
+          <Epidemiologicos f={f} /><Laborales f={f} /><Vacunas f={f} /><Signos f={f} /><Antropo f={f} /><Examen f={f} /><Vision f={f} /><Audio f={f} d={d} /><Espiro f={f} d={d} /><Estudios f={f} d={d} />
           <Diagnostico f={f} /><Conclusion f={f} d={d} /><Cierre f={f} d={d} />
         </div>
       </div>
       {!f.ro && <Barra f={f} nuevo={!id} ocupado={ocupado} guardar={(e) => void guardar(e)} cancelar={() => nav('/evaluacion_medica')} />}
       <ModalFirmar abierto={firmar} f={f} d={d} ocupado={ocupado} cerrar={() => setFirmar(false)} firmar={() => void guardar('finalizado', true)} />
       <EnviosEval />
-    </div>
+    </Pagina>
   );
 }

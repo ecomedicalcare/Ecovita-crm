@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { NEGABLES_EVAL, UMBRALES_EVAL, autoVigentes, extraVacio, hallazgosAuto, type ExtraEval, type FormEval, type GuardarEval, type MotivoEval, type ValoresEval } from '@ecovita/shared';
-import { avance } from './avance';
+import { NEGABLES_EVAL, UMBRALES_EVAL, autoVigentes, extraVacio, hallazgosAuto, revisarEval, type ExtraEval, type FormEval, type GuardarEval, type MotivoEval, type ValoresEval } from '@ecovita/shared';
+import { avance, estadoSec, type EstadoSec } from './avance';
 
 /**
  * Estado del formulario (lo que en el CRM eran los campos del <form> y evaluacion-medica-form.js): valores por columna,
@@ -80,23 +80,35 @@ export function useFormEval(d: FormEval | undefined) {
     if (nuevo === 'pendiente') pen.push(c);
     poner({ [c]: nuevo === 'aplicada', vac_negados: neg.join(','), vac_pendientes: pen.join(',') });
   };
+  /** El peso tal como se escribió: al volver a su unidad se repone ese, no la conversión redondeada (70.25 kg volvía 70.3). */
+  const pesoDe = useRef<{ u: 'kg' | 'lbs'; escrito: number; otro: number } | null>(null);
   const cambiarUnidad = (u: 'kg' | 'lbs') => {
     if (u === unidad) return;
-    const p = Number(v.sv_peso) || 0;
-    if (p > 0) poner({ sv_peso: Math.round((u === 'lbs' ? p * LBS : p / LBS) * 10) / 10 }); else tocar();
+    const p = Number(v.sv_peso) || 0, a = pesoDe.current;
+    if (a && a.u === u && a.otro === p) poner({ sv_peso: a.escrito });
+    else if (p > 0) {
+      const otro = Math.round((u === 'lbs' ? p * LBS : p / LBS) * 10) / 10;
+      pesoDe.current = { u: unidad, escrito: p, otro };
+      poner({ sv_peso: otro });
+    } else tocar();
     setUnidad(u);
   };
   const conTocar = <T,>(f: (x: T) => void) => (x: T) => { f(x); tocar(); };
   const laboral = motivo.cat.includes('laboral');
-  const pesoKg = (Number(v.sv_peso) || 0) / (unidad === 'lbs' ? LBS : 1);
-  const imc = pesoKg > 0 && Number(v.sv_talla) > 0 ? pesoKg / (Number(v.sv_talla) / 100) ** 2 : null;
-  const prog = useMemo(() => avance(v, ex, motivo, laboral, medico, dias), [v, ex, motivo, laboral, medico, dias]);
+  /** Lo que la API rechazaría (imposible o a medias): no se interpreta, la sección queda «Revisar» y no se puede firmar. */
+  const malos = useMemo(() => (d && !d.soloLectura ? revisarEval({ valores: v, extra: ex, peso_unidad: unidad }) : []), [d, v, ex, unidad]);
+  const vLeer = useMemo(() => (malos.length ? { ...v, ...Object.fromEntries(malos.map((m) => [m.campo, null])) } : v), [v, malos]);
+  const [revisado, setRevisado] = useState(false);
+  const pesoKg = (Number(vLeer.sv_peso) || 0) / (unidad === 'lbs' ? LBS : 1);
+  const imc = pesoKg > 0 && Number(vLeer.sv_talla) > 0 ? pesoKg / (Number(vLeer.sv_talla) / 100) ** 2 : null;
+  const prog = useMemo(() => avance(v, ex, motivo, laboral, medico, dias, d?.paciente.sexo ?? ''), [v, ex, motivo, laboral, medico, dias, d]);
+  const estado = (sec: string): [EstadoSec, string] => (malos.some((m) => m.seccion === sec) ? ['medio', 'Revisar'] : estadoSec(prog.sec[sec], sec, !!d?.soloLectura));
   // Hallazgos automáticos (evaluacion-2c): se recalculan en vivo; el médico los confirma o descarta
   const sexo = d?.paciente.sexo ?? '';
   const umb = d?.cfg.umbrales ?? UMBRALES_EVAL;
   // Firmada (solo lectura): se muestra la copia guardada al firmar, no se recalcula
   const ro = !!d?.soloLectura;
-  const auto = useMemo(() => (ro ? [] : hallazgosAuto(v, ex, sexo, imc, umb)), [ro, v, ex, sexo, imc, umb]);
+  const auto = useMemo(() => (ro ? [] : hallazgosAuto(vLeer, ex, sexo, imc, umb)), [ro, vLeer, ex, sexo, imc, umb]);
 
   /** Al firmar, los hallazgos automáticos vigentes quedan guardados con la evaluación (copia fija para el PDF). */
   const conCopia = (estado: 'borrador' | 'finalizado'): ExtraEval => estado === 'finalizado'
@@ -118,8 +130,10 @@ export function useFormEval(d: FormEval | undefined) {
   };
   return {
     v, txt, si, poner, ex, ponerEx, motivo, setMotivo: conTocar(setMotivo), unidad, cambiarUnidad, medico, setMedico: conTocar(setMedico), empresa, setEmpresa: conTocar(setEmpresa),
-    dias, setDias: conTocar(setDias), auto, guardarEmp, setGuardarEmp, sucio, setSucio, marca: () => cambios.current, guardado, ant, ponerAnt, negarResto, vac, ponerVac, laboral, imc, prog, pedido,
-    ro: !!d?.soloLectura, evalId: d?.id ?? 0, puedeConfig: !!d?.perm.config, umb,
+    dias, setDias: conTocar(setDias), auto, guardarEmp, setGuardarEmp: conTocar(setGuardarEmp), sucio, setSucio, marca: () => cambios.current, guardado, ant, ponerAnt, negarResto, vac, ponerVac, laboral, imc, prog, pedido,
+    ro: !!d?.soloLectura, evalId: d?.id ?? 0, edad: d?.paciente.edad ?? null, malos, vLeer, estado,
+    /** Mensaje de un campo a medias; solo después de intentar guardar (mientras se escribe la fila es normal). */
+    errorDe: (campo: string) => (revisado ? malos.find((m) => m.campo === campo)?.mensaje : undefined), revisar: () => setRevisado(true), puedeConfig: !!d?.perm.config, umb,
   };
 }
 export type Fe = ReturnType<typeof useFormEval>;

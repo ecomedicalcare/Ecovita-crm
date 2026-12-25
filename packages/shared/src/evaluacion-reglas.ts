@@ -50,4 +50,10 @@ export function filasIncompletas(extra: unknown): ErrorEval[] {
   lista(obj(e.laborales).puestos).forEach((p, i) => { if (!hay(p.puesto) && !hay(p.empresa) && (hay(p.anios) || (Array.isArray(p.riesgos) && p.riesgos.length))) out.push({ campo: `puesto.${i}`, seccion: 'laborales', mensaje: `Escribe el puesto o la empresa del trabajo anterior ${i + 1} o quítalo.` }); });
   return out;
 }
-export const revisarEval = (g: GuardarEval): ErrorEval[] => [...fueraDeLoPosible(g), ...filasIncompletas(g.extra)];
+/** Correos a los que se mandan resultados: uno mal escrito se guardaba y el envío fallaba después. */
+const CORREO = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
+function correosMalos(v: O): ErrorEval[] {
+  return ([['lab_correo', 'motivo', 'El correo de Recursos Humanos'], ['aut_correo', 'obs', 'El correo autorizado']] as const)
+    .filter(([c]) => hay(v[c]) && !CORREO.test(String(v[c]).trim())).map(([campo, seccion, t]) => ({ campo, seccion, mensaje: `${t} no es válido: «${String(v[campo]).trim()}».` }));
+}
+export const revisarEval = (g: Pick<GuardarEval, 'valores' | 'extra' | 'peso_unidad'>): ErrorEval[] => [...fueraDeLoPosible(g), ...filasIncompletas(g.extra), ...correosMalos(obj(g.valores))];
