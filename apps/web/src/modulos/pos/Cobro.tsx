@@ -40,7 +40,7 @@ export function Cobro({ total, ocupado, onCobrar, onCerrar }: { total: number; o
           </div>
           {efe ? <>
             <Billetes total={total} recibido={rec} onCambiar={setRec} />
-            <CampoNumero etiqueta="Recibido" unidad="RD$" decimales min={0} claseEntrada={NUM} valor={rec ?? ''} placeholder={`${fmt(total)} (exacto)`}
+            <CampoNumero etiqueta="Recibido" unidad="RD$" decimales min={0} autoFocus claseEntrada={NUM} valor={rec ?? ''} placeholder={`${fmt(total)} (exacto)`}
               onCambiar={(t) => setRec(t === '' ? null : r2(Number(t)))} />
             <Saldo texto={recibido < total ? 'Falta' : 'Cambio'} valor={recibido < total ? r2(total - recibido) : cambio} falta={recibido < total} />
           </> : <Campo etiqueta="Referencia (opcional)" maxLength={80} value={ref} autoFocus placeholder={metodo === 'tarjeta' ? 'Últimos 4 dígitos o aprobación' : 'Número de la transacción'} onChange={(e) => setRef(e.target.value)} />}

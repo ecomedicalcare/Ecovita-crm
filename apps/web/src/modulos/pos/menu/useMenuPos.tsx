@@ -27,11 +27,13 @@ export function useMenuPos({ v, cab, setCab, cab0, caja, hecha, nueva, cobrar, o
   const [modal, setModal] = useState<Modal>(''), [apartadas, setApartadas] = useState<Apartada[]>([]), sec = useRef(0);
   const vacia = !v.lineas.length, mia = caja.datos?.mia ?? null, pct = v.lineas[0]?.descuento_pct ?? 0;
 
-  const apartar = () => {
-    if (vacia || hecha) return;
+  /** BTN-004: lo que necesita una venta en curso avisa por qué no responde (recibo vacío o venta ya emitida). */
+  const conVenta = (f: () => void) => () => (hecha ? toast('info', 'Esta venta ya se emitió: toca «Nueva venta» para empezar otra.') : vacia ? toast('info', 'Agrega un servicio al recibo primero.') : f());
+  const apartar = conVenta(() => {
     setApartadas((a) => [...a, { id: ++sec.current, cuando: new Date(), cab, lineas: v.lineas, total: v.totales.total }]);
     v.limpiar(); setCab(cab0); toast('info', 'Venta apartada: la retomas desde ⋯ › Ventas apartadas.');
-  };
+  });
+
   const retomar = async (a: Apartada) => {
     if (!vacia && !(await confirmar({ title: '¿Reemplazar la venta actual?', text: 'La venta en pantalla se pierde (apártala antes si la necesitas).', confirmButtonText: 'Reemplazar', icon: 'warning' })).isConfirmed) return;
     v.cargar(a.lineas); setCab(a.cab); setApartadas((l) => l.filter((x) => x.id !== a.id)); setModal('');
@@ -53,12 +55,12 @@ export function useMenuPos({ v, cab, setCab, cab0, caja, hecha, nueva, cobrar, o
   };
 
   const abrir = (btn: HTMLElement) => abrirMenu(btn, [
-    { txt: pct ? `Descuento (${pct}%)` : 'Descuento a la venta', ico: 'percent', fn: () => !vacia && !hecha && setModal('descuento') },
-    !sinSesion && { txt: 'Guardar como cotización', ico: 'file-pen-line', fn: () => !vacia && !hecha && void guardarComo('cotizacion') },
-    !sinSesion && { txt: 'Pre-factura (borrador)', ico: 'clipboard-list', fn: () => !vacia && !hecha && void guardarComo('factura') },
+    { txt: pct ? `Descuento (${pct}%)` : 'Descuento a la venta', ico: 'percent', fn: conVenta(() => setModal('descuento')) },
+    !sinSesion && { txt: 'Guardar como cotización', ico: 'file-pen-line', fn: conVenta(() => void guardarComo('cotizacion')) },
+    !sinSesion && { txt: 'Pre-factura (borrador)', ico: 'clipboard-list', fn: conVenta(() => void guardarComo('factura')) },
     { txt: 'Apartar la venta', ico: 'circle-pause', fn: apartar },
     { txt: `Ventas apartadas${apartadas.length ? ` (${apartadas.length})` : ''}`, ico: 'rotate-ccw', fn: () => setModal('apartadas') },
-    { txt: 'Limpiar la venta', ico: 'eraser', fn: () => void limpiar(), danger: true },
+    { txt: 'Limpiar la venta', ico: 'eraser', fn: vacia ? () => toast('info', 'El recibo ya está vacío.') : () => void limpiar(), danger: true },
     '-',
     !sinSesion && (mia ? { txt: `Cerrar caja ${mia.numero}`, ico: 'lock', fn: () => setModal('cerrar') } : { txt: 'Abrir caja', ico: 'lock-open', fn: () => setModal('abrir') }),
     !sinSesion && { txt: off.pendientes ? `Sin conexión (${off.pendientes} por subir)` : 'Sin conexión…', ico: 'cloud-off', fn: () => setModal('offline') },

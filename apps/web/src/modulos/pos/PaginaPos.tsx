@@ -153,13 +153,13 @@ export default function PaginaPos({ sinSesion }: { sinSesion?: { id: number; nom
         {!catDatos ? <div className={cn('grid content-start gap-4', recibo && 'max-md:hidden')} aria-busy="true" aria-label="Cargando el catálogo">
           <i className="h-12 animate-pulse rounded-lg bg-muted" /><i className="h-12 w-64 max-w-full animate-pulse rounded-full bg-muted" />
           <span className={GRILLA}>{[0, 1, 2, 3, 4, 5].map((k) => <i key={k} className="aspect-4/5 animate-pulse xxs:aspect-square rounded-2xl bg-muted" />)}</span></div>
-          : <Catalogo oculto={recibo} items={catDatos.items} categorias={catDatos.categorias} enRecibo={v.enRecibo} onAgregar={(it) => !hecha && v.agregar(it)}
+          : <Catalogo oculto={recibo} items={catDatos.items} categorias={catDatos.categorias} enRecibo={v.enRecibo} onAgregar={(it) => (hecha ? toast('info', 'Esta venta ya se emitió: toca «Nueva venta» para empezar otra.') : v.agregar(it))}
             onMantener={(it) => !hecha && setEdita({ item: it, k: v.lineas.find((l) => l.item.id === it.id)?.k })} />}
         <Recibo ver={recibo} lineas={v.lineas} totales={v.totales} totalDe={v.totalDe} pie={pie}
-          cabeza={<><Cabeza cab={cab} tipos={baseDatos?.tipos ?? []} onCambiar={(c) => setCab((x) => ({ ...x, ...c, ...(c.cliente ? { cita_id: 0 } : {}) }))} />
+          cabeza={<fieldset disabled={!!hecha} className="m-0 min-w-0 border-0 p-0"><Cabeza cab={cab} tipos={baseDatos?.tipos ?? []} onCambiar={(c) => setCab((x) => ({ ...x, ...c, ...(c.cliente ? { cita_id: 0 } : {}) }))} />
             <CitaMedico medicos={medicos} medicoId={cab.medico_id} citaId={cab.cita_id} cliente={{ tipo: cab.cliente.tipo, id: cab.cliente.id }} enLinea={!sinSesion}
-              falta={marcarMedico && faltaMedico} onCambiar={(c) => setCab((x) => ({ ...x, ...c }))} /></>}
-          onCantidad={(k, n) => v.poner(k, { cantidad: n })} onQuitar={v.quitar} onEditar={(k) => { const l = v.lineas.find((x) => x.k === k); if (l && !hecha) setEdita({ item: l.item, k }); }} />
+              falta={marcarMedico && faltaMedico} onCambiar={(c) => setCab((x) => ({ ...x, ...c }))} /></fieldset>}
+          bloqueado={!!hecha} onCantidad={(k, n) => !hecha && v.poner(k, { cantidad: n })} onQuitar={(k) => !hecha && v.quitar(k)} onEditar={(k) => { const l = v.lineas.find((x) => x.k === k); if (l && !hecha) setEdita({ item: l.item, k }); }} />
       </main>
       {!hecha && v.lineas.length > 0 && <button type="button" className="pos-abajo fixed inset-x-4 z-20 flex min-h-14 cursor-pointer flex-wrap items-center justify-center gap-2 rounded-2xl border-0 bg-primary px-4 py-2 text-base font-bold text-primary-foreground shadow-elev-3 md:hidden" onClick={() => setVerRecibo((x) => !x)} aria-expanded={verRecibo}>
         <Icono n={verRecibo ? 'layout-grid' : 'receipt'} /> {verRecibo ? 'Catálogo' : `Recibo · ${v.lineas.length}`} <Cifras valor={v.totales.total} /></button>}

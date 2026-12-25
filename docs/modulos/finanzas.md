@@ -897,7 +897,12 @@ documento nuevo y emitido, equipos sin conexión, validar y aceptar cotización)
 - **M6 · Responsive y accesibilidad.** Sin desborde ni saltos de 280 a 1440 px en claro y oscuro (el detalle de la factura
   pasa a tarjetas; el esqueleto del POS tiene la forma del catálogo, saltos 0,16 → 0,01); axe limpio en todo.
 - **M7 · Cierre.** `guardian-espaciado`: 15 hallazgos aplicados (una sola acción llena en las apartadas, relleno igual,
-  radios interiores menores, márgenes de 16 px). `npm run auditar-kit`: ventas y pos sin ✗. Capturas de después en
+  radios interiores menores, márgenes de 16 px). `probador-botones` (clic en todo; sin errores de consola ni 4xx/5xx,
+  doble clic manda un solo envío): arreglados el recibo que se podía cambiar después de emitir (BTN-001), salir del editor
+  sin preguntar con cambios sin guardar (BTN-002), el botón «Descartar borrador» que faltaba (BTN-003), las opciones del
+  menú ⋯ que no avisaban con el recibo vacío (BTN-004), los billetes sugeridos con total redondo, el foco en «Recibido»
+  y el texto de cada pestaña vacía. Quedan como mejora: los indicadores «Facturado» y «Vencido» (pieza `Kpis` de Apps) y
+  la pestaña de Equipos en la URL. `npm run auditar-kit`: ventas y pos sin ✗. Capturas de después en
   `/mnt/project-files/ventas-cierre/`.
 - **Pendiente conocido:** la vista previa (iframe `srcdoc` con `sandbox`) deja en la consola «Failed to read localStorage»;
   no rompe nada y viene de antes.

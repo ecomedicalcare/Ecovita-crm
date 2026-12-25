@@ -19,6 +19,16 @@ import '@/estilos/modulos-propios.css';
 const COLS = 'minmax(14rem, 1.6fr) minmax(12rem, 1.6fr) minmax(8rem, 1fr) minmax(9rem, 1fr) 7.5rem 7rem';
 const fd = (f: string) => new Date(`${f}T12:00`).toLocaleDateString('es-DO', { day: '2-digit', month: 'short', year: 'numeric' });
 
+/** Qué dice cada pestaña vacía (BTN-008): solo «Facturas» invita a crear la primera. */
+const VACIO: Record<VistaVentas, string> = {
+  facturas: 'Crea la primera factura: elige el cliente, agrega los servicios y emítela con su NCF.',
+  por_cobrar: 'Ninguna factura tiene saldo pendiente.',
+  cotizaciones: 'Prepara una cotización y conviértela en factura cuando el cliente acepte.',
+  notas: 'No hay notas de crédito: se hacen desde una factura emitida.',
+  borradores: 'No hay facturas en borrador.',
+  anuladas: 'No hay documentos anulados.',
+};
+
 export default function PaginaVentas() {
   const { puede } = useAuth(), ir = useNavigate();
   const [sp, setSp] = useSearchParams(), vista = (VISTAS_VENTAS.some(([k]) => k === sp.get('vista')) ? sp.get('vista') : 'facturas') as VistaVentas;
@@ -45,7 +55,7 @@ export default function PaginaVentas() {
           : !d ? <Cargando clase="p-4" />
             : !d.items.length ? <Vacio caso={sp.get('q') ? 'sinResultados' : 'vacio'} icono={sp.get('q') ? undefined : 'receipt-text'}
               titulo={sp.get('q') ? 'Nada coincide con la búsqueda' : 'Todavía no hay documentos aquí'} onLimpiar={sp.get('q') ? () => setQ('') : undefined}
-              detalle={sp.get('q') ? 'Prueba con otro cliente, número, NCF o RNC.' : vista === 'cotizaciones' ? 'Prepara una cotización y conviértela en factura cuando el cliente acepte.' : 'Crea la primera factura: elige el cliente, agrega los servicios y emítela con su NCF.'} />
+              detalle={sp.get('q') ? 'Prueba con otro cliente, número, NCF o RNC.' : VACIO[vista]} />
               : <Tabla etiqueta="Documentos de venta" cols={COLS} cabeceras={['Documento', 'Cliente', 'Fecha', { texto: 'Total', num: true }, 'Estado']}
                 paginacion={d.total > 0 && <Paginacion pagina={d.page} paginas={d.pages} total={d.total} desde={(d.page - 1) * 25 + 1} hasta={(d.page - 1) * 25 + d.items.length} onIr={(p) => urlSet({ p })} />}>
                 {d.items.map((x) => {

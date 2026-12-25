@@ -1,4 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
+import { flushSync } from 'react-dom';
+import { useSalirSinGuardar } from '@/components/ecognia/Formulario';
 import { useNavigate } from 'react-router-dom';
 import { calcularTotales, type ClienteVenta, type DocVenta, type LineaVenta } from '@ecovita/shared';
 import { Boton, CampoArea, Fecha, Icono, Seleccion, Tarjeta, confirmar, toast } from '@/kit';
@@ -47,7 +49,8 @@ export function Editor({ doc, tipo, paciente = 0, item }: { doc?: DocVenta; tipo
     void api.catalogo(item.q).then((r) => { const it = r.items.find((x) => x.id === item.id); if (it) setF((x) => ({ ...x, lineas: [{ ...lineaVacia(cat.datos!.impuestos), ...lineaDeItem(it, cat.datos!.impuestos) }] })); });
   }, [cat.datos]); // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => { if (paciente && !doc) void api.clientePaciente(paciente).then((c) => c && setF((x) => (x.cliente ? x : { ...x, cliente: c }))); }, [paciente]); // eslint-disable-line react-hooks/exhaustive-deps
-  useEffect(() => { if (!sucio) return; const h = (e: BeforeUnloadEvent) => e.preventDefault(); window.addEventListener('beforeunload', h); return () => window.removeEventListener('beforeunload', h); }, [sucio]);
+  // Cambios sin guardar: pregunta al recargar, al cerrar y al ir a otra pantalla del CRM (BTN-002)
+  useSalirSinGuardar(sucio);
   const poner = <K extends keyof F>(k: K, v: F[K]) => { setF((x) => ({ ...x, [k]: v })); setSucio(true); };
   const { totales, lineas: calc } = useMemo(() => calcularTotales(f.lineas), [f.lineas]);
   const cot = f.tipo === 'cotizacion';
@@ -66,10 +69,16 @@ export function Editor({ doc, tipo, paciente = 0, item }: { doc?: DocVenta; tipo
       const r = await api.guardar({ id: doc?.id ?? 0, uuid, tipo: f.tipo, cliente: f.cliente, fecha: f.fecha, vence: f.vence, ncf_tipo_id: f.ncf_tipo_id || null, moneda: f.moneda, notas: f.notas,
         paciente_atendido_id: f.atendido?.id ?? null, vendedor_id: f.vend.vendedor_id || null, sucursal_id: f.vend.sucursal_id || null,
         lineas: f.lineas.filter((l) => l.descripcion.trim() || l.precio) });
-      setSucio(false);
+      flushSync(() => setSucio(false)); // ya guardado: la navegación de abajo no pregunta
       if (emitir) { const e = await api.emitir(r.id); toast('ok', e.cita ? `${e.mensaje} Su cita quedó en la Agenda.` : e.mensaje); } else toast('ok', r.mensaje);
       ir(`/ventas/${r.id}`, { replace: true });
     } catch (e) { toast('error', e instanceof Error ? e.message : String(e)); } finally { setOcupado(''); }
+  };
+
+  /** BTN-003: un borrador sin número ni NCF se descarta (la API lo borra con deleted_at). */
+  const descartar = async () => {
+    if (!doc || !(await confirmar({ title: '¿Descartar el borrador?', text: 'Se quita de Ventas. No tiene número ni comprobante fiscal.', confirmButtonText: 'Descartar', icon: 'warning' })).isConfirmed) return;
+    try { toast('ok', (await api.anular(doc.id, '', '')).mensaje); flushSync(() => setSucio(false)); ir('/ventas?vista=borradores', { replace: true }); } catch (e) { toast('error', e instanceof Error ? e.message : String(e)); }
   };
 
   return (
@@ -77,7 +86,8 @@ export function Editor({ doc, tipo, paciente = 0, item }: { doc?: DocVenta; tipo
       <Resumen t={totales} moneda={f.moneda} titulo={cot ? 'Cotización' : 'Factura'}>
         {cot ? <Boton variante="primary" icono="save" ocupado={ocupado === 'guardar'} disabled={!!ocupado} onClick={() => guardar(false)}>Guardar cotización</Boton> : <>
           <Boton variante="primary" icono="send" ocupado={ocupado === 'emitir'} disabled={!!ocupado || !(totales.total > 0)} onClick={() => guardar(true)}>Emitir factura</Boton>
-          <Boton variante="ghost" icono="save" ocupado={ocupado === 'guardar'} disabled={!!ocupado} onClick={() => guardar(false)}>Guardar borrador</Boton></>}
+          <Boton variante="ghost" icono="save" ocupado={ocupado === 'guardar'} disabled={!!ocupado} onClick={() => guardar(false)}>Guardar borrador</Boton>
+          {doc?.estado === 'borrador' && <Boton variante="danger-ghost" icono="trash-2" disabled={!!ocupado} onClick={() => void descartar()}>Descartar borrador</Boton>}</>}
         {sucio && <p className={cn(SUB, 'm-0 flex items-center justify-center gap-1 [&>svg]:size-3 [&>svg]:text-aviso-texto')}><Icono n="circle-dot" /> Cambios sin guardar</p>}
       </Resumen>
       <VistaVivo doc={vivo} /></>}>

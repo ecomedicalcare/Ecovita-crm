@@ -14,7 +14,7 @@ const TECLA = cn('min-h-12 cursor-pointer touch-manipulation rounded-lg border b
 const sinCeros = (n: number) => fmt(n).replace(/\.00$/, '');
 
 export function Billetes({ total, recibido, onCambiar }: { total: number; recibido: number | null; onCambiar: (v: number | null) => void }) {
-  const sugeridos = [...new Set([100, 200, 500, 1000, 2000].map((b) => Math.ceil(total / b) * b).filter((v) => v > total))].sort((a, b) => a - b).slice(0, 3);
+  const sugeridos = [...new Set([100, 200, 500, 1000, 2000].map((b) => Math.floor(total / b) * b + b))].sort((a, b) => a - b).slice(0, 3);
   const sumar = (b: number) => onCambiar(Math.round(((recibido ?? 0) + b) * 100) / 100);
   return (
     <div className="grid gap-2">
