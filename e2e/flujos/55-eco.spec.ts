@@ -1,5 +1,5 @@
 /**
- * Flujo 54 · eco-1: Eco contesta con su guía y con datos reales según el permiso, pregunta cuando duda, dice cuando no
+ * Flujo 55 · eco-1: Eco contesta con su guía y con datos reales según el permiso, pregunta cuando duda, dice cuando no
  * sabe, y el superadmin le enseña lo que faltaba. Sin IA ni servicios externos. Datos FICTICIOS; deja todo como estaba.
  */
 import { expect, test, type Page } from '@playwright/test';

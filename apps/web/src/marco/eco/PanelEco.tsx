@@ -15,7 +15,9 @@ import { useEco } from './useEco';
  * permiso de cada quien deja ver; si duda, pregunta cuál, y si no lo sabe, lo dice y lo anota. Nada sale de Ecognia.
  */
 export function PanelEco({ abierto, onCerrar }: { abierto: boolean; onCerrar: () => void }) {
-  const { pathname } = useLocation(), navegar = useNavigate();
+  const ruta = useLocation().pathname, navegar = useNavigate();
+  // Solo la pantalla, nunca el número del registro abierto
+  const pathname = ruta.replace(/\/(?=[^/]*\d).*$/, '') || '/';
   const [txt, setTxt] = useState('');
   const eco = useEco(pathname), lista = useRef<HTMLOListElement>(null);
   const clave = api.claveInicio(pathname);

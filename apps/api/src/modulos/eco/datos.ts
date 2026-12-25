@@ -1,5 +1,6 @@
 import { sel, uno } from '@/lib/pg';
 import { hoyRd, sumarDias, type Quien } from '../agenda/comun';
+import { medicoDeUsuario } from '../medicos/vinculo';
 import { primerHueco } from '../agenda/disponibilidad';
 import { decirDia, type Periodo } from './fechas';
 
@@ -13,29 +14,38 @@ const mayuscula = (t: string) => t.charAt(0).toUpperCase() + t.slice(1);
 const hora12 = (hm: string) => { const [h, m] = hm.split(':').map(Number) as [number, number]; return `${h % 12 || 12}:${String(m).padStart(2, '0')} ${h < 12 ? 'a. m.' : 'p. m.'}`; };
 const hoyPeriodo = (): Periodo => ({ desde: hoyRd(), hasta: hoyRd(), dicho: 'hoy' });
 
+/** «¿Cuántas citas tengo?»: si quien pregunta es médico, solo las suyas; si no, se dice que son de toda la clínica. */
+async function soloMias(q: Quien, mias: boolean): Promise<{ w: string; m: number; dice: string }> {
+  const med = mias ? await medicoDeUsuario(q.uid) : null;
+  return med ? { w: ' AND (c.medico_id = :m OR EXISTS (SELECT 1 FROM agenda.cita_estudios x WHERE x.cita_id = c.id AND x.medico_id = :m AND x.deleted_at IS NULL))', m: med.id, dice: ' contigo' }
+    : { w: '', m: 0, dice: mias ? ' en toda la clínica' : '' };
+}
+
 /** «¿Cuántas citas hay mañana?»: el total del período y cómo va cada estado. */
-export async function citasDe(_q: Quien, p: Periodo | null): Promise<string> {
-  const { desde, hasta, dicho } = p ?? hoyPeriodo();
+export async function citasDe(q: Quien, p: Periodo | null, mias = false): Promise<string> {
+  const { desde, hasta, dicho } = p ?? hoyPeriodo(), f = await soloMias(q, mias);
   const filas = await sel<{ estado: string; n: number }>(
-    `SELECT estado, count(*) AS n FROM agenda.citas WHERE deleted_at IS NULL AND fecha >= :d::date AND fecha < :h::date + 1 GROUP BY estado`, { d: desde, h: hasta });
-  const de = (e: string) => n(filas.find((f) => f.estado === e)?.n), total = filas.reduce((s, f) => s + n(f.n), 0);
-  if (!total) return `No hay citas ${dicho === 'hoy' ? 'para hoy' : `para ${dicho}`}.`;
+    `SELECT estado, count(*) AS n FROM agenda.citas c WHERE c.deleted_at IS NULL AND c.fecha >= :d::date AND c.fecha < :h::date + 1${f.w} GROUP BY estado`, { d: desde, h: hasta, m: f.m });
+  const de = (e: string) => n(filas.find((x) => x.estado === e)?.n), total = filas.reduce((s, x) => s + n(x.n), 0);
+  if (!total) return `No hay citas${f.dice} ${dicho === 'hoy' ? 'para hoy' : `para ${dicho}`}.`;
   const partes = ([['pendiente', 'pendiente', 'pendientes'], ['confirmada', 'confirmada', 'confirmadas'], ['completada', 'completada', 'completadas'],
     ['cancelada', 'cancelada', 'canceladas'], ['no_show', 'no se presentó', 'no se presentaron']] as const)
     .flatMap(([e, s, v]) => (de(e) ? [`${de(e)} ${de(e) === 1 ? s : v}`] : []));
-  return `${mayuscula(dicho)}: ${cuantas(total, 'cita', 'citas')} (${partes.join(', ')}).`;
+  return `${mayuscula(dicho)}: ${cuantas(total, 'cita', 'citas')}${f.dice} (${partes.join(', ')}).`;
 }
 
-/** «¿Quién sigue?»: la próxima cita activa de hoy que todavía no ha entrado; si no hay, la del próximo día. */
-export async function proximaCita(): Promise<string> {
-  const hoy = hoyRd();
+/** «¿Quién sigue?»: primero quien ya llegó y espera, por orden de llegada; después, la próxima cita por venir. */
+export async function proximaCita(q: Quien, p: Periodo | null, mias = false): Promise<string> {
+  const hoy = hoyRd(), f = await soloMias(q, mias);
+  if (p && p.hasta < hoy) return `Eso ya pasó: ${p.dicho} no quedan citas por atender.`;
   const c = await uno<{ nombre: string; dia: string; hora: string; estudio: string | null; llego: boolean }>(
-    `SELECT nombre, to_char(fecha, 'YYYY-MM-DD') AS dia, to_char(fecha, 'HH24:MI') AS hora, estudio, hora_llegada IS NOT NULL AS llego FROM agenda.citas
-      WHERE deleted_at IS NULL AND estado IN ('pendiente','confirmada') AND hora_inicio_atencion IS NULL AND fecha >= :hoy::date
-      ORDER BY (fecha::date = :hoy::date AND fecha < now() - interval '30 minutes'), fecha, id LIMIT 1`, { hoy });
-  if (!c) return 'No hay más citas por atender.';
+    `SELECT c.nombre, to_char(c.fecha, 'YYYY-MM-DD') AS dia, to_char(c.fecha, 'HH24:MI') AS hora, c.estudio, (c.fecha::date = :hoy::date AND c.hora_llegada IS NOT NULL) AS llego FROM agenda.citas c
+      WHERE c.deleted_at IS NULL AND c.estado IN ('pendiente','confirmada') AND c.hora_inicio_atencion IS NULL AND c.fecha >= :d::date AND (:h::date IS NULL OR c.fecha < :h::date + 1)${f.w}
+      ORDER BY llego DESC, CASE WHEN c.fecha::date = :hoy::date THEN c.hora_llegada END NULLS LAST, (c.fecha::date = :hoy::date AND c.fecha < now() - interval '30 minutes'), c.fecha, c.id LIMIT 1`,
+    { hoy, d: p && p.desde > hoy ? p.desde : hoy, h: p?.hasta ?? null, m: f.m });
+  if (!c) return `No hay más citas por atender${f.dice}${p ? ` ${p.dicho === 'hoy' ? 'hoy' : `para ${p.dicho}`}` : ''}.`;
   const cuando = c.dia === hoy ? 'hoy' : c.dia === sumarDias(hoy, 1) ? 'mañana' : `el ${decirDia(c.dia)}`;
-  return `La próxima es **${c.nombre}**, ${cuando} a las ${hora12(c.hora)}${c.estudio ? `, para ${c.estudio}` : ''}.${c.llego ? ' Ya llegó.' : ''}`;
+  return `Sigue **${c.nombre}**, ${cuando} a las ${hora12(c.hora)}${c.estudio ? `, para ${c.estudio}` : ''}.${c.llego ? ' Ya llegó y está esperando.' : ''}`;
 }
 
 /** «¿Cuándo hay espacio?»: con los horarios, feriados y citas de verdad (el mismo cálculo de «Nueva cita»). */

@@ -12,7 +12,7 @@ const GRUPO: Record<string, string> = { general: 'General', agenda: 'Agenda', pa
 
 export async function leerAdmin(): Promise<AdminEco> {
   const [r, pend, frases] = await Promise.all([
-    uno<Record<string, number>>(`SELECT count(*) AS preguntas, count(*) FILTER (WHERE resultado IN ('respuesta', 'sin_permiso') OR elegido IS NOT NULL) AS contestadas,
+    uno<Record<string, number>>(`SELECT count(*) AS preguntas, count(*) FILTER (WHERE resultado = 'respuesta' OR elegido IS NOT NULL) AS contestadas,
         count(*) FILTER (WHERE sirvio) AS sirvio, count(*) FILTER (WHERE sirvio = false) AS no_sirvio
       FROM sistema.eco_preguntas WHERE creado_en >= now() - interval '30 days'`),
     sel<Record<string, unknown>>(`SELECT clave, (array_agg(pregunta ORDER BY id DESC))[1] AS pregunta, count(*) AS veces, to_char(max(creado_en), 'YYYY-MM-DD HH24:MI') AS ultima,
@@ -41,12 +41,12 @@ export async function ensenar(q: Quien, cuerpo: unknown, p: Peticion) {
     const f = await uno<{ pregunta: string }>('SELECT pregunta FROM sistema.eco_preguntas WHERE clave = :k AND atendida_en IS NULL AND pregunta IS NOT NULL ORDER BY id DESC LIMIT 1', { k: i.clave }, c);
     if (!f) throw new HttpError(404, 'Esa pregunta ya se atendió. Actualiza la lista.', 'clave');
     await ej('UPDATE sistema.eco_frases SET deleted_at = now() WHERE clave = :k AND deleted_at IS NULL', { k: claveDe(f.pregunta) }, c);
-    await ej('INSERT INTO sistema.eco_frases (tema, frase, clave, creado_por) VALUES (:t, :f, :k, :u)', { t: tema.id, f: f.pregunta, k: claveDe(f.pregunta), u: q.uid }, c);
+    const n = await uno<{ id: number }>('INSERT INTO sistema.eco_frases (tema, frase, clave, creado_por) VALUES (:t, :f, :k, :u) RETURNING id', { t: tema.id, f: f.pregunta, k: claveDe(f.pregunta), u: q.uid }, c);
     await ej('UPDATE sistema.eco_preguntas SET atendida_en = now() WHERE clave = :k AND atendida_en IS NULL', { k: i.clave }, c);
-    return f.pregunta;
+    return { id: Number(n?.id) };
   });
   olvidarFrases();
-  await registrarLog(q.uid, 'editar', 'configuracion', `Eco aprendió «${frase}» → ${tema.titulo}`, p, { nuevos: { tema: tema.id, frase } });
+  await registrarLog(q.uid, 'editar', 'configuracion', `Eco aprendió una pregunta → ${tema.titulo}`, p, { nuevos: { tema: tema.id, frase: frase.id }, referencia: frase.id });
   return { ok: true, mensaje: `Listo: ahora contesto eso con «${tema.titulo}».` };
 }
 
@@ -54,15 +54,15 @@ export async function descartar(q: Quien, cuerpo: unknown, p: Peticion) {
   const i = descartarEcoSchema.parse(cuerpo);
   const n = await ej('UPDATE sistema.eco_preguntas SET atendida_en = now() WHERE clave = :k AND atendida_en IS NULL', { k: i.clave });
   if (!n) throw new HttpError(404, 'Esa pregunta ya se atendió. Actualiza la lista.', 'clave');
-  await registrarLog(q.uid, 'editar', 'configuracion', 'Eco: se descartó una pregunta sin respuesta', p, { nuevos: { clave: i.clave } });
+  await registrarLog(q.uid, 'editar', 'configuracion', 'Eco: se descartó una pregunta sin respuesta', p);
   return { ok: true, mensaje: 'Pregunta descartada.' };
 }
 
 export async function quitarFrase(q: Quien, cuerpo: unknown, p: Peticion) {
   const i = quitarFraseEcoSchema.parse(cuerpo);
-  const f = await uno<{ frase: string; tema: string }>('UPDATE sistema.eco_frases SET deleted_at = now() WHERE id = :id AND deleted_at IS NULL RETURNING frase, tema', { id: i.id });
+  const f = await uno<{ tema: string }>('UPDATE sistema.eco_frases SET deleted_at = now() WHERE id = :id AND deleted_at IS NULL RETURNING tema', { id: i.id });
   if (!f) throw new HttpError(404, 'Esa frase ya no está.', 'id');
   olvidarFrases();
-  await registrarLog(q.uid, 'eliminar', 'configuracion', `Eco olvidó «${f.frase}»`, p, { antes: f, referencia: i.id });
+  await registrarLog(q.uid, 'eliminar', 'configuracion', `Eco olvidó una pregunta de ${temaPorId.get(f.tema)?.titulo ?? f.tema}`, p, { referencia: i.id });
   return { ok: true, mensaje: 'Frase quitada.' };
 }

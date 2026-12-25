@@ -34,7 +34,7 @@ describe('entiende lo que la gente escribe', () => {
     ['tengo que mover una cita para el viernes', 'agenda.mover'], ['como cambio la hora de la cita de hoy', 'agenda.mover'], ['reprogramar cita', 'agenda.mover'],
     ['el pasiente no vino hoy', 'agenda.falto'], ['no me deja cancelar la cita', 'agenda.cancelar'], ['ya llego el paciente que hago', 'agenda.llegada'],
     ['cuantas citas tenemos mañana', 'agenda.dato_citas'], ['¿cuántas citas hay el lunes?', 'agenda.dato_citas'], ['quien es el proximo paciente', 'agenda.dato_proxima'],
-    ['hay algun hueco libre mañana', 'agenda.hueco'], ['mandarle un recordatorio por whatsapp', 'agenda.recordar'], ['cobre mal, era con tarjeta, cambiar metodo de pago', 'agenda.anular_cobro'],
+    ['hay algun hueco libre mañana', 'agenda.hueco'], ['mandarle un recordatorio por whatsapp', 'agenda.recordar'], ['cobre mal, era con tarjeta, cambiar metodo de pago', 'agenda.corregir_cobro'],
     ['como registro a un paciente nuevo', 'pacientes.crear'], ['me sale que el paciente ya existe', 'pacientes.duplicado'], ['corregir cedula del paciente', 'pacientes.editar'],
     ['como paso los pacientes a excel', 'pacientes.exportar'], ['leer la cedula con camara', 'pacientes.escanear'], ['cuantos pacientes nuevos hubo este mes', 'pacientes.dato_nuevos'],
     ['como hago una factura', 'ventas.crear'], ['anular factura', 'ventas.anular'], ['como hago el cuadre de caja', 'ventas.cerrar_caja'], ['cuadrar caja', 'ventas.cerrar_caja'],
@@ -68,7 +68,33 @@ describe('fechas', () => {
   it('«por la mañana» no es mañana, y 31/02 no es una fecha', () => { expect(sacarFecha('por la manana', HOY).periodo).toBeNull(); expect(sacarFecha(normalizar('31/02'), HOY).periodo).toBeNull(); });
 });
 
+describe('fechas dichas de otra forma', () => {
+  const f = (t: string) => sacarFecha(normalizar(t), HOY);
+  it.each([['el 28 de diciembre', '2026-12-28', '2026-12-28'], ['el día 28', '2026-12-28', '2026-12-28'], ['el 28', '2026-12-28', '2026-12-28'], ['el 3 de enero', '2027-01-03', '2027-01-03'],
+    ['3/1', '2027-01-03', '2027-01-03'], ['28/12', '2026-12-28', '2026-12-28'], ['enero de 2027', '2027-01-01', '2027-01-31'], ['en noviembre', '2026-11-01', '2026-11-30'], ['el mes que viene', '2027-01-01', '2027-01-31'],
+    ['el próximo mes', '2027-01-01', '2027-01-31'], ['este año', '2026-01-01', '2026-12-31'], ['el año pasado', '2025-01-01', '2025-12-31'], ['el fin de semana', '2026-12-26', '2026-12-27'],
+    ['del 1 al 5 de enero', '2027-01-01', '2027-01-05'], ['del 28 al 30', '2026-12-28', '2026-12-30'], ['primero de enero', '2027-01-01', '2027-01-01']])('«%s»', (t, d, h) => expect(f(t)).toMatchObject({ dudosa: false, periodo: { desde: d, hasta: h } }));
+  it.each(['a las 8:10', 'a las 3 pm', 'hoy a las 8:10'])('la hora no es una fecha: «%s»', (t) => { const r = f(t); expect(r.dudosa).toBe(false); expect(r.periodo?.desde ?? HOY).toBe(HOY); });
+  it.each(['este trimestre', 'la quincena', '31/02', 'el 31 de febrero', 'en 2024'])('si no la entiende lo dice: «%s»', (t) => expect(f(t)).toMatchObject({ periodo: null, dudosa: true }));
+  it('nunca contesta con hoy si no entendió el día', async () => {
+    const r = await preguntar(q(['puede_ver_citas']), { texto: 'cuantas citas hay este trimestre' });
+    expect(r.texto).toContain('No entendí de qué fecha'); expect(m.sel.some((x) => x.includes('agenda.citas'))).toBe(false);
+  });
+});
+
 describe('permisos', () => {
+  it('cada tema pide el permiso de su acción', () => {
+    const p = (id: string) => temaPorId.get(id)?.permiso;
+    expect(['agenda.cobrar', 'agenda.lista_espera', 'agenda.anular_cobro', 'agenda.corregir_cobro', 'ventas.abrir_caja', 'ventas.cerrar_caja', 'ventas.anular'].map(p)).toEqual(
+      ['puede_cambiar_estado', 'puede_crear_citas', 'puede_anular_facturas', 'puede_corregir_cobros', 'puede_crear_facturas', 'puede_crear_facturas', 'puede_anular_facturas']);
+    expect(p('agenda.tv')).toEqual(['puede_cambiar_estado', 'puede_configurar_sistema']);
+  });
+  it('no pone un botón a un módulo que la persona no ve', async () => {
+    const t = temaPorId.get('ventas.cifras')!;
+    const permisos = [t.permiso].flat() as string[], botones = async (p: string[]) => (await preguntar(q(p), { tema: t.id })).acciones.filter((a) => a.tipo === 'modulo');
+    expect(await botones(permisos)).toEqual([]);
+    expect(await botones([...permisos, ...([temaPorId.get('modulo.reportes')!.permiso].flat() as string[])])).toHaveLength(1);
+  });
   it('sin permiso no consulta la cifra ni cuenta los pasos', async () => {
     const r = await preguntar(q([]), { texto: 'cuantas citas hay hoy' });
     expect(r).toMatchObject({ resultado: 'sin_permiso', pasos: [], acciones: [] });
@@ -95,6 +121,10 @@ describe('lo que guarda', () => {
     expect(m.ins[0]!.pregunta).toBe('enviarle a [nombre] al [número] o [correo] su plan dental');
     expect(limpiarPregunta('cédula 001-0000000-1 de Pedro de la Cruz')).toBe('cédula [número] de [nombre]');
   });
+  it.each([['la cita de juana perez martinez', 'la cita de [nombre]'], ['JUANA PEREZ no aparece', '[nombre] no aparece'], ['busco a María José Clara Ficticia', 'busco a [nombre]'],
+    ['Juana Perez tiene diabetes', '[nombre] tiene diabetes'], ['exp 12345', 'exp [número]'], ['ZUTANITA FICTIZKI no sale', '[nombre] no sale']])('quita los nombres: «%s»', (t, r) => expect(limpiarPregunta(t)).toBe(r));
+  it('quita el nombre de un paciente registrado aunque sea raro y vaya en minúscula', () => expect(limpiarPregunta('la cita de zutanita fictizki', new Set(['zutanita']))).toBe('la cita de [nombre]'));
+  it('no guarda saludos', async () => { expect((await preguntar(q([], 'superadmin'), { texto: 'hola' })).turno).toBeNull(); expect(m.ins).toHaveLength(0); });
   it('contesta con lo que se le enseñó', async () => {
     const raro = 'donde veo el zafacon verde';
     expect((await preguntar(q([], 'superadmin'), { texto: raro })).resultado).not.toBe('respuesta');

@@ -15,6 +15,8 @@ export interface Tema {
   modulo: string;
   titulo: string;
   /** Sin él (o sin alguno de la lista) se contesta «no tienes permiso», nunca el contenido. */
+  /** Roles que pueden aunque no tengan el permiso (la misma excepción de su acción en la API). */
+  roles?: readonly string[];
   permiso?: PermisoPedido | readonly PermisoPedido[];
   frases: readonly string[];
   texto: string;
@@ -22,7 +24,7 @@ export interface Tema {
   acciones?: readonly AccionEco[];
   relacionadas?: readonly string[];
   /** Consulta de solo lectura: contesta con una cifra del momento. */
-  dato?: (q: Quien, p: Periodo | null) => Promise<string>;
+  dato?: (q: Quien, p: Periodo | null, mias: boolean) => Promise<string>;
   /** Cuánto pesa frente a los demás (los «dónde está…» automáticos pesan menos que una explicación). */
   peso?: number;
   /** Palabras sueltas que llevan a él (las del menú). */
@@ -31,7 +33,7 @@ export interface Tema {
 export interface Punto { tema: Tema; puntos: number }
 export interface Indice { temas: readonly Tema[]; frases: { tema: Tema; palabras: string[]; literal: string[]; peso: number }[]; pesoDe: (p: string) => number; vocabulario: Set<string> }
 
-const PESO_FECHA = 0.6, PESO_DESCONOCIDA = 2, PESO_LITERAL = 0.15;
+const PESO_FECHA = 0.6, PESO_DESCONOCIDA = 2.4, PESO_LITERAL = 0.15;
 /** «Crear, registrar…» y «cuántos» acompañan a todo: por sí solas no dicen de qué se habla. */
 const GENERICAS = new Set(['nuevo', 'cuanto'].map(raiz));
 /** Las palabras tal como se dicen (con «sin», «por», «no»…): separa «facturas por cobrar» de «cobrar una factura». */
@@ -61,10 +63,10 @@ function corregir(p: string, ix: Indice): string {
   return c.size === 1 ? [...c][0]! : p;
 }
 
-export interface Lectura { palabras: string[]; literal: string[]; periodo: Periodo | null }
+export interface Lectura { palabras: string[]; literal: string[]; periodo: Periodo | null; /** Trae una fecha que no se pudo leer. */ dudosa: boolean; /** «Mis citas», «tengo». */ mias: boolean }
 export function leer(texto: string, ix: Indice, hoy: string): Lectura {
-  const { texto: t, periodo } = sacarFecha(normalizar(texto), hoy);
-  return { palabras: [...new Set(palabrasDe(t).map((p) => corregir(p, ix)))], literal: literales(t), periodo };
+  const norm = normalizar(texto), { texto: t, periodo, dudosa } = sacarFecha(norm, hoy);
+  return { palabras: [...new Set(palabrasDe(t).map((p) => corregir(p, ix)))], literal: literales(t), periodo, dudosa, mias: /\b(mis?|mias?|tengo|me toca)\b/.test(norm) };
 }
 
 /** Temas de mayor a menor parecido (0 a 1). El módulo abierto desempata, sin pasar por encima de un parecido mejor. */

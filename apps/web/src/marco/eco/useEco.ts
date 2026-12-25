@@ -42,7 +42,7 @@ export function useEco(pagina: string) {
     escribir: (texto: string) => agregar(texto, texto, { texto, pagina }),
     /** Tocar un tema. `de` = el turno que lo ofreció al dudar: así se sabe qué quería decir esa pregunta. */
     tocar: (tema: TemaEco, de?: Turno) => {
-      const eligio = de?.respuesta && de.respuesta.resultado !== 'respuesta' ? de : undefined;
+      const eligio = de?.respuesta && de.respuesta.resultado === 'opciones' ? de : undefined;
       agregar(tema.titulo, eligio?.escrita ?? '', { tema: tema.id, turno: eligio?.respuesta?.turno ?? null, pagina });
     },
     reintentar: (t: Turno) => {

@@ -1,5 +1,6 @@
 import { conAuth } from '@/lib/auth/guard';
 import { HttpError, json } from '@/lib/http';
+import { permitir } from '@/lib/limites';
 import { inicio, opinar, preguntar } from '@/modulos/eco/responder';
 
 export const runtime = 'nodejs';
@@ -17,5 +18,6 @@ export const POST = conAuth<P>(null, async (req, ctx, { accion }) => {
   const i = (await req.json().catch(() => ({}))) as unknown, q = { uid: ctx.usuarioId, claims: ctx.claims };
   const w: Record<string, () => Promise<unknown>> = { preguntar: () => preguntar(q, i), opinar: () => opinar(q, i) };
   if (!w[accion]) throw new HttpError(404, 'Acción no reconocida.', 'accion');
+  if (!(await permitir(`eco:${ctx.usuarioId}`, 30, 60))) throw new HttpError(429, 'Vas muy rápido. Espera un momento y pregunta otra vez.', 'limite');
   return json(await w[accion](), SIN_CACHE);
 });

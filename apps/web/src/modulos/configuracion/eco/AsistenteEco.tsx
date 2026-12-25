@@ -90,7 +90,7 @@ export function AsistenteEco() {
       <Lista etiqueta="Preguntas de Eco">
         {ver === 'pendientes' ? <Pendientes d={d} onEnsenar={setP} /> : <Ensenadas d={d} />}
       </Lista>
-      <p className="m-0 text-xs text-muted-foreground">Eco no usa IA de pago: contesta con la guía de Ecognia. Las preguntas se guardan sin cédulas ni teléfonos y se borran a los 90 días.</p>
+      <p className="m-0 text-xs text-muted-foreground">Eco no usa IA de pago: contesta con la guía de Ecognia. De lo que no supo contestar guarda la pregunta 90 días, sin nombres, cédulas ni teléfonos.</p>
       {p && <ModalEnsenar p={p} temas={d.temas} onCerrar={() => setP(null)} />}
     </div>
   );

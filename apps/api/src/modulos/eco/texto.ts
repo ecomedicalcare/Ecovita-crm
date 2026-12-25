@@ -1,3 +1,4 @@
+import { NOMBRES_COMUNES } from './nombres';
 import { GRUPOS, VACIAS } from './palabras';
 
 /**
@@ -5,7 +6,7 @@ import { GRUPOS, VACIAS } from './palabras';
  * los sinónimos de la clínica («cuadre» = «cierre»). Todo local: no sale nada a ningún servicio.
  */
 export const normalizar = (t: string) =>
-  t.normalize('NFD').replace(/\p{Diacritic}/gu, '').toLowerCase().replace(/[^a-z0-9#]+/g, ' ').trim();
+  t.replace(/\[(?:nombre|número|correo)\]/g, ' ').normalize('NFD').replace(/\p{Diacritic}/gu, '').toLowerCase().replace(/[^a-z0-9#]+/g, ' ').trim();
 
 const FINALES = ['iendo', 'ando', 'aron', 'ieron', 'adas', 'ados', 'idas', 'idos', 'ada', 'ado', 'ida', 'ido', 'amos', 'emos', 'ar', 'er', 'ir', 'an', 'en', 'as', 'es', 'os', 'a', 'e', 'o', 's'];
 
@@ -52,15 +53,28 @@ export function parecidas(a: string, b: string): boolean {
 }
 
 /**
- * Lo que se guarda de una pregunta sin respuesta: sin correos, sin números largos (cédulas, teléfonos) y sin los nombres
- * propios que se escriben con mayúscula en medio de la frase o después de «paciente».
+ * Lo que se guarda de una pregunta sin respuesta: sin correos, sin números largos (cédulas, teléfonos, expedientes) y sin
+ * nombres. Es nombre lo que coincide con un paciente registrado (`pacientes`, lo busca registro.ts), un nombre común, lo
+ * desconocido con mayúscula en medio de la frase o en mayúsculas, y lo desconocido que sigue a un nombre.
  */
-export function limpiarPregunta(t: string): string {
-  return t
-    .replace(/[\p{C}\s]+/gu, ' ')
+const UNEN = new Set(['de', 'del', 'la', 'las', 'los', 'y']);
+export const desconocida = (p: string) => p.length > 2 && !/\d/.test(p) && !VACIAS.has(p) && !CANON.has(raiz(p));
+export function limpiarPregunta(t: string, pacientes: ReadonlySet<string> = new Set()): string {
+  const s = t.replace(/[\p{C}\s]+/gu, ' ').trim()
     .replace(/[\w.+-]+@[\w-]+\.[\w.]+/gu, '[correo]')
-    .replace(/\+?\d[\d\s().-]{5,}\d/gu, '[número]')
-    .replace(/(?<=[\p{L}\d,] )(\p{Lu}\p{Ll}+)(?: (?:de |del |la |los )*\p{Lu}\p{Ll}+)*/gu, (m) => (palabrasDe(m).some((p) => RAICES_CONOCIDAS.has(p)) ? m : '[nombre]'))
-    .trim()
-    .slice(0, 200);
+    .replace(/\+?\d[\d\s().-]{3,}\d/gu, '[número]');
+  const todoMayus = s === s.toUpperCase();
+  let previo = false;
+  const out: string[] = [], pal = s.split(' ');
+  pal.forEach((w, i) => {
+    const p = normalizar(w), nueva = desconocida(p), letras = w.replace(/[^\p{L}]/gu, '');
+    const inicial = /^\p{Lu}/u.test(letras), mayus = !todoMayus && letras.length > 2 && letras === letras.toUpperCase();
+    const nombre = !/^\[/.test(w) && p !== '' && (pacientes.has(p) || (NOMBRES_COMUNES.has(p) && (nueva || inicial)) || (nueva && (mayus || (inicial && !todoMayus && i > 0)))
+      || (previo && (nueva || (inicial && !todoMayus && !VACIAS.has(p)))));
+    // «de la Cruz»: las palabras que unen se van con el nombre si lo que sigue también es nombre
+    const une = previo && UNEN.has(p) && pal.slice(i + 1, i + 3).some((x) => { const n = normalizar(x); return pacientes.has(n) || NOMBRES_COMUNES.has(n) || (/^\p{Lu}/u.test(x) && desconocida(n)); });
+    if (nombre || une) { if (!previo) out.push('[nombre]'); previo = true; return; }
+    out.push(w); previo = false;
+  });
+  return out.join(' ').slice(0, 200);
 }

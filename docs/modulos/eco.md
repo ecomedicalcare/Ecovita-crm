@@ -13,7 +13,7 @@ Plan: `docs/plan-eco-gratis.md`. Sin IA de pago ni servicios externos.
 | Administración | `admin.ts`; pantalla Configuraciones › Inteligencia › Asistente IA (solo superadministrador) |
 | Rutas | `/api/eco/{inicio,preguntar,opinar}` (cualquier sesión) y `/api/eco/admin/{panel,ensenar,descartar,quitar}` |
 | Chat | `apps/web/src/marco/eco/`; se baja al abrirlo |
-| Pruebas | `apps/api/test/eco-1-motor.test.ts`, `e2e/flujos/54-eco.spec.ts` |
+| Pruebas | `apps/api/test/eco-1-motor.test.ts`, `e2e/flujos/55-eco.spec.ts` |
 
 ## Qué hace
 - **Dónde se abre:** botón de la cabecera, menú de la cuenta (en el celular, dentro de un módulo) y Ctrl+K.
