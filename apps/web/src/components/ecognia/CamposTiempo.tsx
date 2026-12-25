@@ -83,8 +83,8 @@ export function Fecha({
           aria-label={nombre && `${nombre}: ${valor ? fechaLegible(valor) : placeholder}`}
           className={cn(DISPARADOR, !deshabilitado && BORDE, FOCO, 'disabled:cursor-default')}
         >
-          <span className={cn('truncate first-letter:uppercase', !valor && 'text-muted-foreground')}>
-            {valor ? fechaLegible(valor) : placeholder}
+          <span className={cn('truncate first-letter:uppercase', !fechaLegible(valor) && 'text-muted-foreground')}>
+            {fechaLegible(valor) || placeholder}
           </span>
           <Icono n="calendar" />
         </PopoverTrigger>

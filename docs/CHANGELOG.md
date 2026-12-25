@@ -7,6 +7,9 @@
 - Arreglo en Consultorio (cierre del módulo): borrar la fecha ya no tumba la consulta ni pierde lo escrito, un segundo Enter no
   agrega un diagnóstico que nadie eligió, «Atender siguiente» salta a quien no está registrado y el próximo control se aparta
   con el médico de la consulta.
+- Arreglo en todo Ecognia: salir de una pantalla con algo sin guardar siempre pregunta, también con una ventana encima, y un
+  buscador ya no cambia solo lo que se eligió.
+- Arreglo en Certificados: «no presenta síntomas y está apto para viajar» ya no pasa en un certificado «No apto».
 - Cambio en todo Ecognia: una fecha obligatoria ya no ofrece «Borrar» en su calendario.
 - Arreglo en Certificados: la API rechaza lo mismo que la ventana (sin médico, datos sin llenar, signos imposibles).
 - Cambio: las ventanas de Receta, Órdenes y Certificado usan el diseño del resto de Ecognia (twm-docmed-emitir). Preguntan

@@ -33,8 +33,6 @@ export function useEdicion(d: ConsultaConsultorio) {
   const [f, setF] = useState(() => inicial(d));
   const [err, setErr] = useState(SIN_ERRORES);
   const [estado, setEstado] = useState<{ tono: TonoBarra; txt: string }>({ tono: 'ok', txt: 'Borrador guardado' });
-  const estadoRef = useRef(estado);
-  estadoRef.current = estado;
   const [ocupado, setOcupado] = useState(false);
   const [sucio, setSucio] = useState(false);
   const fRef = useRef(f);
@@ -60,13 +58,14 @@ export function useEdicion(d: ConsultaConsultorio) {
   const enviar = useCallback(async <T,>(pedir: () => Promise<T>, silencioso = false, guarda = true): Promise<T | null> => {
     if (enVuelo.current && silencioso) return null;
     while (enVuelo.current) await enVuelo.current.catch(() => undefined);
-    const antes = estadoRef.current, va = pedir();
+    const va = pedir();
     enVuelo.current = va;
     setOcupado(true);
     setEstado({ tono: 'busy', txt: 'Guardando…' });
     try { return await va; } catch (e) {
       const ajeno = e instanceof ErrorApi && e.codigo === 'cambio_ajeno';
-      if (!guarda && !ajeno) setEstado(antes); // descartar no guarda nada: la barra sigue diciendo la verdad
+      // Descartar no guarda nada: la barra dice cómo está el borrador, no «No se guardó»
+      if (!guarda && !ajeno) setEstado(guardado.current === fRef.current ? { tono: 'ok', txt: 'Borrador guardado' } : { tono: 'warn', txt: 'Cambios sin guardar' });
       else setEstado({ tono: 'danger', txt: ajeno ? 'Cambió en otra pestaña: pulsa Guardar' : `No se guardó. ${errorDe(e)}` });
       if (ajeno && !silencioso) choque.current = true;
       else if (!silencioso) toast('error', errorDe(e));

@@ -3,6 +3,7 @@ import {
   createContext,
   useContext,
   useEffect,
+  useLayoutEffect,
   useRef,
   useState,
   type ComponentProps,
@@ -170,6 +171,22 @@ export function AccionesFormulario({ className, children }: { className?: string
 }
 
 /**
+ * Los formularios con cambios sin guardar. React Router solo atiende un `useBlocker`, el último en montarse: una ventana
+ * limpia tapaba el aviso de la página de abajo. Con la lista compartida, el que atienda pregunta por todos.
+ */
+const SUCIOS = new Set<object>();
+const descartar = async () =>
+  (
+    await confirmar({
+      title: '¿Descartar los cambios?',
+      text: 'Lo que escribiste no se ha guardado.',
+      confirmButtonText: 'Descartar',
+      cancelButtonText: 'Seguir editando',
+      confirmButtonColor: 'danger',
+    })
+  ).isConfirmed;
+
+/**
  * Cambios sin guardar: con `sucio`, el navegador avisa al recargar o cerrar la pestaña. `preguntar()` abre «¿Descartar los
  * cambios?» y resuelve true si se puede salir (va directo al `antesDeCerrar` del Modal o del Panel).
  */
@@ -183,25 +200,21 @@ export function useSalirSinGuardar(sucio: boolean) {
     window.addEventListener('beforeunload', aviso);
     return () => window.removeEventListener('beforeunload', aviso);
   }, [sucio]);
-  const preguntar = async () => {
-    if (!sucio) return true;
-    const r = await confirmar({
-      title: '¿Descartar los cambios?',
-      text: 'Lo que escribiste no se ha guardado.',
-      confirmButtonText: 'Descartar',
-      cancelButtonText: 'Seguir editando',
-      confirmButtonColor: 'danger',
-    });
-    return r.isConfirmed;
-  };
+  const yo = useRef({}).current;
+  useLayoutEffect(() => {
+    if (!sucio) return;
+    SUCIOS.add(yo);
+    return () => void SUCIOS.delete(yo);
+  }, [sucio, yo]);
+  const preguntar = async () => !sucio || descartar();
   // Navegar dentro del CRM (menú, enlace o «Atrás») a otra pantalla también pregunta; cambiar ?tab= no
   const bloqueo = useBlocker(
-    ({ currentLocation, nextLocation }) => sucio && currentLocation.pathname !== nextLocation.pathname,
+    ({ currentLocation, nextLocation }) => SUCIOS.size > 0 && currentLocation.pathname !== nextLocation.pathname,
   );
   const estado = bloqueo.state;
   useEffect(() => {
     if (estado !== 'blocked') return;
-    void preguntar().then((ok) => (ok ? bloqueo.proceed?.() : bloqueo.reset?.()));
+    void descartar().then((ok) => (ok ? bloqueo.proceed?.() : bloqueo.reset?.()));
     // eslint-disable-next-line react-hooks/exhaustive-deps -- solo al quedar bloqueado
   }, [estado]);
   return preguntar;

@@ -2,7 +2,7 @@ import { randomBytes } from 'node:crypto';
 import { ej, sel, tx, uno } from '@/lib/pg';
 import { cfgBool, cfgNum } from '../acceso/config';
 import type { Peticion } from '../acceso/registro';
-import { esDeConsulta, limpiarDestino, motivoCert } from '@ecovita/shared';
+import { cifraCert, esDeConsulta, limpiarDestino, motivoCert } from '@ecovita/shared';
 import { TIPOS, err, exigir, fecha, idioma, log, puede, type Quien } from './comun';
 import { idiomaExiste } from './idiomas';
 import { codigoCorto, siguienteNumero } from './numero';
@@ -14,8 +14,8 @@ import { camposDeConsulta, sinPendientes } from './deConsulta';
 /** Escrituras: crear, editar, anular, papelera, restaurar y cambiar idioma. Todo en la bitácora. */
 type I = Record<string, unknown>;
 const txt = (v: unknown, max = 5000) => String(v ?? '').replace(/<[^>]*>/g, '').trim().slice(0, max);
-const ent = (v: unknown, min: number, max: number) => { const n = Number(v); return v === '' || v == null || !Number.isFinite(n) ? null : Math.min(max, Math.max(min, Math.round(n))); };
-const dec = (v: unknown, max: number) => { const n = Number(v); return v === '' || v == null || !Number.isFinite(n) || n <= 0 ? null : Math.min(max, Math.round(n * 100) / 100); };
+const ent = (v: unknown, min: number, max: number) => { const n = cifraCert(v); return v === '' || v == null || !Number.isFinite(n) ? null : Math.min(max, Math.max(min, Math.round(n))); };
+const dec = (v: unknown, max: number) => { const n = cifraCert(v); return v === '' || v == null || !Number.isFinite(n) || n <= 0 ? null : Math.min(max, Math.round(n * 100) / 100); };
 
 /** Campos comunes del formulario (signos vitales y fechas validados). */
 async function comunes(i: I) {

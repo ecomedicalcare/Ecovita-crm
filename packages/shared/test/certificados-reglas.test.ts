@@ -24,7 +24,8 @@ describe('motivoCert', () => {
     for (const reposo of ['0', '366', '2.5', 'x']) expect(motivoCert(c({ reposo }))).toBe('Los días de reposo van de 1 a 365.');
     for (const reposo of ['', null, undefined, '1', 365]) expect(motivoCert(c({ reposo }))).toBeNull();
     expect(motivoCert(c({ signos: { sv_ta_sistolica: '500' } }))).toMatch(/fuera de lo posible/);
-    expect(motivoCert(c({ signos: { sv_ta_sistolica: '120', sv_fc: '', sv_peso: 70 } }))).toBeNull();
+    expect(motivoCert(c({ signos: { sv_ta_sistolica: '120', sv_fc: '', sv_peso: '70,5' } }))).toBeNull();
+    expect(motivoCert(c({ signos: { sv_ta_sistolica: 'abc' } }))).toMatch(/solo el número/);
   });
 });
 
@@ -32,6 +33,8 @@ it('afirmaApto entiende la negación en español y en inglés', () => {
   expect(afirmaApto('is fit to travel under current conditions')).toBe(true);
   expect(afirmaApto('is not fit to travel')).toBe(false);
   expect(afirmaApto('is unfit to travel')).toBe(false);
+  for (const t of ['El paciente no presenta síntomas y está apto para viajar.', 'The patient shows no symptoms and is fit to travel.', 'No está apto para volar, pero está apto para viajar.']) expect(afirmaApto(t), t).toBe(true);
+  for (const t of ['La paciente no se encuentra médicamente apta para viajar', 'No apto para viajar', 'is not yet medically fit to travel', 'Debe guardar reposo; estará apto para viajar después del 10 de enero.']) expect(afirmaApto(t), t).toBe(false);
 });
 it('el límite del peso va en la unidad elegida', () => {
   expect(rangoCert('peso')).toEqual([0.3, 500]);
