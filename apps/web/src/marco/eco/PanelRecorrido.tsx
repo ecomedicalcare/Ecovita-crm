@@ -17,16 +17,16 @@ const CON_GUIA = ['agenda', 'pacientes', 'facturacion'];
  * eco-3 (Carlos, 25-dic-2026: «un panel emergente lateral en pantallas grandes, con desglose de cada cosa del módulo») · Va
  * a la derecha y la pantalla se corre para dejarle sitio. Lista todas las partes con su explicación; tocar una la ilumina.
  */
-export function PanelRecorrido({ v, lista, onLista, onElegir, onPreguntar }: { v: VistaRecorrido; lista: boolean; onLista: (x: boolean) => void; onElegir: (clave: string) => void; onPreguntar: (t: TemaEco) => void }) {
+export function PanelRecorrido({ v, lista, quieto, onLista, onElegir, onPreguntar }: { v: VistaRecorrido; lista: boolean; quieto: boolean; onLista: (x: boolean) => void; onElegir: (clave: string) => void; onPreguntar: (t: TemaEco) => void }) {
   const { r, pasos, n, total, fin, dice } = v, activa = useRef<HTMLLIElement>(null), cuerpo = useRef<HTMLDivElement>(null);
   const url = api.claveInicio(r.ruta ?? '/'), guia = CON_GUIA.includes(r.clave), { datos: ini } = useConsulta(url, () => api.inicio(url), { activa: guia });
   useEffect(() => {
-    if (n === 0) cuerpo.current?.scrollTo({ top: 0 });
+    if (n === 0 || fin) cuerpo.current?.scrollTo({ top: 0 });
     else activa.current?.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
-  }, [n, lista]);
+  }, [n, lista, fin]);
   const ALTO = 'min-h-10 pointer-coarse:min-h-12';
   return (
-    <aside data-theme="dark" data-eco-panel="" aria-label="Recorridos" className="eco-noche eco-panel fixed inset-y-0 right-0 flex flex-col border-l border-menta/40 text-foreground shadow-2xl animable:animate-in animable:slide-in-from-right animable:duration-300">
+    <aside data-theme="dark" data-eco-panel="" aria-label="Recorridos" className={cn('eco-noche eco-panel fixed inset-y-0 right-0 flex flex-col border-l border-menta/40 text-foreground shadow-2xl', !quieto && 'animable:animate-in animable:slide-in-from-right animable:duration-300')}>
       <div className="flex items-center gap-2 border-b border-border p-4">
         <OrbeEco modo={v.modo} />
         <p className="m-0 mr-auto min-w-0 text-sm font-semibold break-words">Recorridos</p>
@@ -34,9 +34,10 @@ export function PanelRecorrido({ v, lista, onLista, onElegir, onPreguntar }: { v
         <BotonIcono icono="x" etiqueta="Salir del recorrido" className="pointer-coarse:size-12" onClick={v.salir} />
       </div>
       {lista ? (
-        <div className="flex min-h-0 flex-1 flex-col p-4">
+        <div className="flex min-h-0 flex-1 flex-col gap-4 p-4">
           <D.Title className="sr-only">Elegir otro recorrido</D.Title>
           <p id="eco-paso" className="sr-only">Elige un módulo para ver sus partes.</p>
+          <Boton tamano="sm" icono="arrow-left" className={cn('h-auto self-start py-2 whitespace-normal', ALTO)} onClick={() => onLista(false)}>Volver a {r.titulo}</Boton>
           <Recorridos enPanel onElegir={(k) => { onLista(false); if (k === r.clave) v.irA(0); else onElegir(k); }} />
         </div>
       ) : (

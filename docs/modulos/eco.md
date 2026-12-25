@@ -24,6 +24,10 @@ Plan: `docs/plan-eco-gratis.md`. Sin IA de pago ni servicios externos.
   `marco/eco/recorridos/*.ts` y se buscan por el nombre accesible del botón o la zona: **si un módulo cambia ese nombre, se
   actualiza el paso** (el flujo 56 falla solo si se queda con menos de dos pasos; con uno perdido, el paso se salta). Un módulo nuevo agrega su clave en
   `CLAVES_RECORRIDO` (`packages/shared/src/eco.ts`) y sus pasos. Lo ya visto se guarda en el equipo (solo claves de módulo).
+- **Panel lateral (Carlos, 25-dic-2026: «parecido al CRM anterior… con desglose de cada cosa del módulo seleccionado»):** desde
+  1024 px de ancho (y más de 500 de alto) el recorrido abre un panel a la derecha (`PanelRecorrido.tsx`) con todas las partes del
+  módulo y su explicación; tocar una la ilumina, la pantalla se corre para que nada quede debajo y «Todos los recorridos» cambia de
+  módulo sin salir. En celular y tablet es una tarjeta (`TarjetaRecorrido.tsx`) que lista las partes y va paso a paso.
 - **Esfera (eco-1b, Carlos 25-dic-2026):** pantalla completa que nace del botón. Dice cómo va el día y enseña el resultado de
   cada módulo; tocar uno lo abre de cerca, con su botón. «Esfera · Chat» cambia de modo. Siempre en la noche de Ecognia.
 - **Qué ve cada quien:** su permiso y las tarjetas que le otorgaron en el panel. El médico, lo suyo; Recepción, su mostrador.

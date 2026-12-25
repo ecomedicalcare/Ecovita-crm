@@ -108,3 +108,21 @@ html:has(.eco-capa) .esquina-tareas {
     padding-right: 26.25rem;
   }
 }
+/* Con el panel abierto queda menos sitio: las cifras de dinero pasan a dos por fila, como en una pantalla de ese ancho */
+@media (width >= 64rem) and (width <= 95rem) {
+  html:has(.eco-panel) .ck-pulsod {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  html:has(.eco-panel) .ck-pulsod .ck-pulse__cell:nth-child(n + 3 of .ck-pulse__cell) {
+    border-top: 1px dashed var(--ck-line);
+  }
+  html:has(.eco-panel) .ck-pulsod .ck-pulse__cell:nth-child(3 of .ck-pulse__cell) {
+    border-left: 0;
+  }
+  html:has(.eco-panel) .ck-pulsod.is-4 .ck-pulse__cell {
+    grid-column: auto;
+  }
+  html:has(.eco-panel) .ck-pulsod.is-3 .ck-pulse__cell:nth-child(3 of .ck-pulse__cell) {
+    grid-column: 1 / -1;
+  }
+}

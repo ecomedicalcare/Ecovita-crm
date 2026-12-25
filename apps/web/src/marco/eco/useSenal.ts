@@ -3,6 +3,8 @@ import { buscar } from './recorridos/buscar';
 
 const AIRE = 16, orilla = (W: number) => (W < 360 ? 8 : 16);
 const cabecera = () => document.getElementById('crmHeader');
+/** Hasta dónde tapa la cabecera; en pantallas bajas se va con la página y no tapa nada. */
+const techoDe = (el: Element) => (cabecera()?.contains(el) ? 0 : Math.max(0, cabecera()?.getBoundingClientRect().bottom ?? 0));
 const entre = (v: number, a: number, b: number) => Math.max(a, Math.min(b, v));
 
 /**
@@ -11,24 +13,28 @@ const entre = (v: number, a: number, b: number) => Math.max(a, Math.min(b, v));
  */
 export function useSenal(busca: string | null, enMarco: boolean, foco: RefObject<HTMLDivElement | null>, tarjeta: RefObject<HTMLDivElement | null>) {
   useEffect(() => {
-    let raf = 0, antes = '', el = busca ? buscar(busca, enMarco) : null;
-    if (el) {
+    let raf = 0, luego = 0, antes = '', medida = '', el = busca ? buscar(busca, enMarco) : null;
+    const ver = () => {
+      if (!el?.isConnected) return;
       // Primero que se vea; después se acomoda, porque lo muy alto quedaría detrás de la cabecera
       el.scrollIntoView({ block: 'nearest', inline: 'nearest', behavior: 'instant' });
-      const r = el.getBoundingClientRect(), alto = cabecera()?.contains(el) ? 0 : cabecera()?.getBoundingClientRect().bottom ?? 0;
+      const r = el.getBoundingClientRect(), alto = techoDe(el);
       if (r.top < alto + 8 || r.bottom > innerHeight - (tarjeta.current?.offsetHeight ?? 0) - 32) {
         // Arriba, sin quedar detrás de la cabecera, si no cabe con la tarjeta debajo; si caben los dos, más al centro
         const cabe = (innerHeight - r.height) / 3 + r.height + (tarjeta.current?.offsetHeight ?? 0) + 32 < innerHeight;
         const y = r.top - (cabe ? Math.max(alto + 16, (innerHeight - r.height) / 3) : alto + 16);
         window.scrollBy({ top: y, behavior: 'instant' });
       }
-    }
+    };
     const cuadro = () => {
       raf = requestAnimationFrame(cuadro);
       const f = foco.current, t = tarjeta.current;
       if (!f) return;
       if (busca && !el?.isConnected) el = buscar(busca, enMarco);
-      const W = document.documentElement.clientWidth, H = window.innerHeight, w = t?.offsetWidth ?? 0, h = t?.offsetHeight ?? 0, r = el?.getBoundingClientRect();
+      const W = document.documentElement.clientWidth, H = window.innerHeight, w = t?.offsetWidth ?? 0, h = t?.offsetHeight ?? 0;
+      // Al empezar, al girar la tablet o al pasar de panel a tarjeta; otra vez cuando la pantalla termina de acomodarse
+      if (medida !== `${W},${H},${!!t}`) { medida = `${W},${H},${!!t}`; ver(); clearTimeout(luego); luego = window.setTimeout(ver, 300); }
+      const r = el?.getBoundingClientRect();
       const clave = [W, H, w, h, r?.left, r?.top, r?.width, r?.height].map((n) => Math.round(n ?? -1)).join();
       if (clave === antes) return;
       antes = clave;
@@ -37,7 +43,7 @@ export function useSenal(busca: string | null, enMarco: boolean, foco: RefObject
         if (t) t.style.transform = `translate(${Math.round((W - w) / 2)}px, ${Math.round((H - h) / 2)}px)`;
         return;
       }
-      const x0 = Math.max(4, r.left - 4), techo = cabecera()?.contains(el!) ? 0 : cabecera()?.getBoundingClientRect().bottom ?? 0, y0 = Math.max(4, r.top - 4, Math.min(techo + 4, r.bottom)), x1 = Math.min(W - 4, r.right + 4), y1 = Math.min(H - 4, r.bottom + 4);
+      const x0 = Math.max(4, r.left - 4), techo = techoDe(el!), y0 = Math.max(4, r.top - 4, Math.min(techo + 4, r.bottom)), x1 = Math.min(W - 4, r.right + 4), y1 = Math.min(H - 4, r.bottom + 4);
       Object.assign(f.style, { left: `${x0}px`, top: `${y0}px`, width: `${Math.max(0, x1 - x0)}px`, height: `${Math.max(0, y1 - y0)}px` });
       // Con el panel a la derecha no hay tarjeta que acomodar
       if (!t) return;
@@ -49,9 +55,9 @@ export function useSenal(busca: string | null, enMarco: boolean, foco: RefObject
         : W - x1 >= w + AIRE + ORILLA ? [x1 + AIRE, cy]
         : x0 >= w + AIRE + ORILLA ? [x0 - w - AIRE, cy]
         : [W - w < 64 ? cx : W - w - ORILLA, H - h - ORILLA];
-      t.style.transform = `translate(${Math.round(Math.max(8, x))}px, ${Math.round(Math.max(8, y))}px)`;
+      t.style.transform = `translate(${Math.round(Math.max(8, x))}px, ${Math.round(Math.max(8, Math.min(y, H - h - 8)))}px)`;
     };
     cuadro();
-    return () => cancelAnimationFrame(raf);
+    return () => { cancelAnimationFrame(raf); clearTimeout(luego); };
   }, [busca, enMarco, foco, tarjeta]);
 }

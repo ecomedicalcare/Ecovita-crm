@@ -1152,7 +1152,7 @@ abiertos, y continúa donde quedó». Con eso basta: la rama y el PR guardan el 
 
 ### En curso
 - **Eco, eco-1 (25-dic, hilo «Estructurar asistente de IA Eco Jarvis»):** rama `claude/project-thread-ecibxi`, migración 153.
-  PR #582, fusionada. En la misma rama, eco-1b (esfera a pantalla completa) publicada el 25-dic, PR #584. eco-3 (recorridos por módulo, pedida por Carlos antes que eco-2) construida; espera su visto bueno con capturas. Sigue eco-2 (finanzas y e-CF). Plan `docs/plan-eco-gratis.md`.
+  PR #582, fusionada. En la misma rama, eco-1b (esfera a pantalla completa) publicada el 25-dic, PR #584. eco-3 (recorridos por módulo, pedida por Carlos antes que eco-2) construida en el PR #586, con el panel lateral que pidió; espera su visto bueno con capturas. Sigue eco-2 (finanzas y e-CF). Plan `docs/plan-eco-gratis.md`.
 - **Parte B · Ventas, POS y Caja (25-dic, hilo «Pasar Ventas, POS y Caja por las 8 fases»):** rama
   `claude/project-thread-gdtdf2`. M0 a M7 de `modulos/ventas` (lista, documento, caja, equipos, validar) y `modulos/pos`.
   No toca la lógica de cobro ni la API; coordina en `index.css` y `estilos/modulos-propios.css`. M0–M7 hechas; PR con

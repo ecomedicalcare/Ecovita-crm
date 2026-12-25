@@ -52,6 +52,39 @@ test('en pantalla grande: el panel con el desglose, tocar una parte y pasar a ot
   await expect(page.getByRole('button', { name: 'Preguntarle a Eco' })).toBeFocused();
 });
 
+test('girar la tablet, la lista abierta y las cifras: nada queda fuera ni cortado', async ({ page }) => {
+  test.setTimeout(90_000);
+  await preparar(page);
+  await page.setViewportSize({ width: 1180, height: 820 });
+  await (await elegir(page)).locator('[data-recorrido="contabilidad"]').click();
+  const capa = page.locator('[data-eco-recorrido="contabilidad"]'), luz = capa.locator('.eco-foco');
+  await capa.getByRole('list', { name: 'Partes de Contabilidad' }).getByRole('button', { name: /Últimos asientos/ }).click();
+  const seVe = (alto: number) => expect.poll(async () => { const c = await luz.boundingBox(); return !!c && c.height > 20 && c.y >= 0 && c.y + c.height <= alto; }).toBe(true);
+  await seVe(820);
+  // De panel a tarjeta con la lista abierta: vuelve al paso, con luz, botones a la vista y flechas
+  await capa.getByRole('button', { name: 'Todos los recorridos' }).click();
+  await expect(capa.locator('[data-eco-foco]')).toBeFocused();
+  await page.setViewportSize({ width: 820, height: 1180 });
+  await expect(capa.getByRole('button', { name: 'Listo' })).toBeInViewport({ ratio: 1 });
+  await seVe(1180);
+  await page.keyboard.press('ArrowLeft');
+  await expect(capa.getByText('Paso 4 de 5')).toBeVisible();
+  // Celular acostado: la cabecera se va con la página y la luz no se corta
+  await page.setViewportSize({ width: 844, height: 390 });
+  await seVe(390);
+  await page.setViewportSize({ width: 1280, height: 768 });
+  await expect(capa.locator('[data-eco-panel]')).toBeVisible();
+  // Escape en la lista vuelve al módulo, no cierra
+  await capa.getByRole('button', { name: 'Todos los recorridos' }).click();
+  await capa.getByRole('searchbox').fill('zzz');
+  await page.keyboard.press('Escape');
+  await expect(capa.getByText('Paso 4 de 5', { exact: true })).toBeVisible();
+  await capa.getByRole('button', { name: 'Todos los recorridos' }).click();
+  await capa.locator('[data-recorrido="facturacion"]').click();
+  await expect(page.locator('[data-eco-recorrido="facturacion"] ol')).toBeVisible();
+  await expect.poll(() => page.locator('.ck-pulsod__big').evaluateAll((l) => l.length > 0 && l.every((e) => e.scrollWidth <= e.clientWidth))).toBe(true);
+});
+
 test('las preguntas del módulo, al pie del desglose, siguen en el chat', async ({ page }) => {
   await preparar(page);
   await (await elegir(page)).locator('[data-recorrido="agenda"]').click();
@@ -79,25 +112,29 @@ test('en el celular: la tarjeta con las partes, paso a paso', async ({ page }) =
   await expect(eco.getByRole('button', { name: /^Agenda.*Ya lo viste/ })).toBeVisible();
 });
 
-test('cada recorrido abre su pantalla y encuentra qué enseñar', async ({ page }) => {
-  test.setTimeout(240_000);
-  await preparar(page);
-  const mal: string[] = [];
-  for (const clave of CLAVES_RECORRIDO) {
-    const eco = await elegir(page), boton = eco.locator(`[data-recorrido="${clave}"]`);
-    if (!(await boton.count())) { mal.push(`${clave}: no sale en la lista`); await page.keyboard.press('Escape'); continue; }
-    await boton.click();
-    const paso = page.locator(`[data-eco-recorrido="${clave}"]`);
-    await expect(paso.getByRole('button', { name: /^(Empezar|Terminar)$/ }), clave).toBeVisible({ timeout: 15_000 });
-    if (await paso.getByRole('button', { name: 'Empezar', exact: true }).count()) {
-      await paso.getByRole('button', { name: 'Empezar', exact: true }).click();
-      if (!/Paso 1 de ([2-9]|\d\d)/.test(await paso.innerText())) mal.push(`${clave}: ${await paso.innerText()}`);
-    } else mal.push(`${clave}: no encontró nada`);
-    await page.keyboard.press('Escape');
-    await expect(paso).toHaveCount(0);
-  }
-  expect(mal).toEqual([]);
-});
+// Los 37 en grupos independientes, para poder correrlos a la vez
+const GRUPOS = 4;
+for (let g = 1; g <= GRUPOS; g++) {
+  test(`cada recorrido abre su pantalla y encuentra qué enseñar (grupo ${g} de ${GRUPOS})`, async ({ page }) => {
+    test.setTimeout(150_000);
+    await preparar(page);
+    const mal: string[] = [];
+    for (const clave of CLAVES_RECORRIDO.filter((_, i) => i % GRUPOS === g - 1)) {
+      const eco = await elegir(page), boton = eco.locator(`[data-recorrido="${clave}"]`);
+      if (!(await boton.count())) { mal.push(`${clave}: no sale en la lista`); await page.keyboard.press('Escape'); continue; }
+      await boton.click();
+      const paso = page.locator(`[data-eco-recorrido="${clave}"]`);
+      await expect(paso.getByRole('button', { name: /^(Empezar|Terminar)$/ }), clave).toBeVisible({ timeout: 15_000 });
+      if (await paso.getByRole('button', { name: 'Empezar', exact: true }).count()) {
+        await paso.getByRole('button', { name: 'Empezar', exact: true }).click();
+        if (!/Paso 1 de ([2-9]|\d\d)/.test(await paso.innerText())) mal.push(`${clave}: ${await paso.innerText()}`);
+      } else mal.push(`${clave}: no encontró nada`);
+      await page.keyboard.press('Escape');
+      await expect(paso).toHaveCount(0);
+    }
+    expect(mal).toEqual([]);
+  });
+}
 
 test('sin permiso no sale el recorrido, ni en la lista ni en la respuesta', async ({ page, request }) => {
   const s = await sesion(request, 'e2e-medico'), admin = await sesion(request);
