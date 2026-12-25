@@ -56,7 +56,7 @@ export function TabConsultas({ d, foco, agenda, nueva, editar, comparar }: Props
                 opciones={[{ valor: '', etiqueta: 'Todos los médicos' }, ...medicos.map(([id, n]) => ({ valor: String(id), etiqueta: n ?? `Médico ${id}` }))]} />
             )}
             <Boton variante="ghost" tamano="sm" icono="chevrons-up-down"
-              onClick={() => setAbiertas(cons.every((c) => abiertas.has(c.id)) ? new Set() : new Set(cons.map((c) => c.id)))}>Abrir / cerrar todas</Boton>
+              onClick={() => setAbiertas(cons.every((c) => abiertas.has(c.id)) ? new Set() : new Set(cons.map((c) => c.id)))}>Abrir o cerrar todas</Boton>
           </BarraLista>
           <div className="flex flex-col gap-2">
             {ls.length ? ls.map((c) => <Item key={c.id} d={d} c={c} destello={destello === c.id} abierta={abiertas.has(c.id)} alternar={alternar} agenda={agenda} editar={editar} comparar={comparar} />)
@@ -116,7 +116,7 @@ function Cuerpo({ d, c, agenda, editar, comparar }: { d: ExpedienteHc; c: Consul
   };
   const docs = (b: HTMLElement) => abrirMenu(b, [
     { ico: 'pill', txt: 'Receta con los medicamentos de esta consulta', href: enCrm.receta(pid, { consulta: c.id }) },
-    { ico: 'flask-conical', txt: 'Orden de laboratorio / imágenes', href: enCrm.orden(pid, c.id) },
+    { ico: 'flask-conical', txt: 'Orden de laboratorio o imágenes', href: enCrm.orden(pid, c.id) },
     { ico: 'award', txt: 'Certificado médico', href: enCrm.certificadoNuevo(pid) },
   ]);
   const cerrada = c.estado === 'cerrada';
@@ -134,7 +134,7 @@ function Cuerpo({ d, c, agenda, editar, comparar }: { d: ExpedienteHc; c: Consul
           {c.puede_editar && <Boton variante="danger-ghost" tamano="sm" icono="trash-2" onClick={() => void descartar()}>Descartar</Boton>}
           {cerrada && <Boton variante="ghost" tamano="sm" icono="file-text" onClick={() => void pdf(pid, c.id).catch((e) => toast('error', errorDe(e)))}>PDF</Boton>}
           {cerrada && r?.anterior && <Boton variante="ghost" tamano="sm" icono="git-compare-arrows" onClick={() => comparar(c.id)}>Cambios</Boton>}
-          {cerrada && <Boton variante="ghost" tamano="sm" icono="file-plus-2" onClick={(e) => docs(e.currentTarget)}>Receta / orden</Boton>}
+          {cerrada && <Boton variante="ghost" tamano="sm" icono="file-plus-2" onClick={(e) => docs(e.currentTarget)}>Receta u orden</Boton>}
           {cerrada && <BotonEnlace variante="ghost" tamano="sm" icono="notebook-pen" href={`/notas-evolucion/consulta/${c.id}`}>Notas de evolución</BotonEnlace>}
           {cerrada && d.puede.editar && <Boton variante="ghost" tamano="sm" icono="message-square-plus" onClick={() => void adenda()}>Adenda</Boton>}
           {cerrada && d.puede.admin && <Boton variante="ghost" tamano="sm" icono="lock-open" onClick={() => void reabrir()}>Reabrir</Boton>}

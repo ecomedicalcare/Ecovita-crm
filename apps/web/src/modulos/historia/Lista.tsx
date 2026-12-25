@@ -74,7 +74,7 @@ export function Lista({ f, poner, d, cargando, error, recargar, medicos, perm, a
         </BarraLista>
         <div className={cargando ? 'opacity-60 transition-opacity' : undefined} aria-busy={!d || cargando}>
           {error && !d ? <Vacio icono="triangle-alert" error titulo="No se pudieron cargar los expedientes" detalle={error} extra={<Boton variante="soft" tamano="sm" icono="refresh-cw" onClick={recargar}>Reintentar</Boton>} />
-            : !d ? <Cargando n={2} />
+            : !d ? <div className="min-h-svh"><Cargando n={3} /></div>
             : !d.rows.length ? (
               <Vacio icono="folder-search" titulo={f.q ? 'Sin resultados' : 'No hay expedientes en esta vista'}
                 detalle={f.q ? 'Prueba con otro nombre, cédula o diagnóstico.' : f.filtro === 'mios' ? 'Aquí aparecen los pacientes que has atendido o que tienen citas contigo.' : 'Cambia de pestaña o crea una historia nueva.'}

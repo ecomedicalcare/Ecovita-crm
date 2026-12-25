@@ -46,7 +46,7 @@ export function TabGenerales({ d, op }: { d: ExpedienteHc; op: OpcionesHc | unde
         <section className={CAJA}>
           <h4 className={TITULO_CAJA}><Icono n="stethoscope" /> Datos clínicos y seguro</h4>
           <div className={REJILLA}>
-            <Seleccion etiqueta="Grupo sanguíneo" {...lista('tipo_sangre')} opciones={(op?.sangre ?? ['Desconocido']).map((t) => ({ valor: t, etiqueta: t === 'Desconocido' ? 'No sabe / sin dato' : t }))} />
+            <Seleccion etiqueta="Grupo sanguíneo" {...lista('tipo_sangre')} opciones={(op?.sangre ?? ['Desconocido']).map((t) => ({ valor: t, etiqueta: t === 'Desconocido' ? 'No sabe o sin dato' : t }))} />
             <Seleccion etiqueta="Estado civil" {...lista('estado_civil')} opciones={[{ valor: '', etiqueta: 'Sin indicar' }, ...Object.entries(ESTADOS_CIVILES).map(([k, l]) => ({ valor: k, etiqueta: l }))]} />
             {inp('ocupacion', 'Ocupación', 100)}{inp('nivel_educativo', 'Nivel educativo', 60)}{inp('religion', 'Religión', 60)}
             <Seleccion etiqueta="Médico de cabecera" {...lista('medico_ref_id')} opciones={[{ valor: '', etiqueta: 'Sin asignar' }, ...(op?.medicos ?? []).map((m) => ({ valor: String(m.id), etiqueta: nombreDe(m) }))]} />

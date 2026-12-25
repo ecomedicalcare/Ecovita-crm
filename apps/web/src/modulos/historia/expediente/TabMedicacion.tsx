@@ -78,8 +78,10 @@ function ModalTratamiento({ t, d, hoy, alerta, onCerrar }: { t: TratamientoHc | 
   const [v, setV] = useState(VACIO);
   const [abierto, setAbierto] = useState<typeof t>(null);
   const [ocupado, setOcupado] = useState(false);
+  const [falta, setFalta] = useState(false);
   if (t !== abierto) {
     setAbierto(t);
+    setFalta(false);
     if (t) setV({ medicamento: x?.medicamento ?? '', medicamento_id: x?.medicamento_id ?? 0, principio_activo: x?.principio_activo ?? '', dosis: x?.dosis ?? '', via: x?.via ?? 'oral',
       frecuencia: x?.frecuencia ?? '', duracion: x?.duracion ?? '', fecha_inicio: x?.fecha_inicio ?? hoy, fecha_fin: x?.fecha_fin ?? '', indicaciones: x?.indicaciones ?? '' });
   }
@@ -89,7 +91,7 @@ function ModalTratamiento({ t, d, hoy, alerta, onCerrar }: { t: TratamientoHc | 
     dosis: o.dosis || m.dosis_usual || '', via: m.via_usual && VIAS[m.via_usual] ? m.via_usual : o.via, frecuencia: o.frecuencia || m.frecuencia_usual || '', duracion: o.duracion || m.duracion_usual || '',
   }));
   const guardar = async () => {
-    if (!v.medicamento.trim()) return toast('warn', 'Escribe el medicamento.');
+    if (!v.medicamento.trim()) { setFalta(true); document.getElementById('hcTrMed')?.focus(); return; }
     setOcupado(true);
     try { await enviar('tratamiento_guardar', { hc_id: d.hc.id, id: x?.id ?? '', ...v, medicamento_id: v.medicamento_id || '' }); toast('ok', 'Medicación guardada.'); onCerrar(); }
     catch (e) { toast('error', errorDe(e)); } finally { setOcupado(false); }
@@ -106,6 +108,7 @@ function ModalTratamiento({ t, d, hoy, alerta, onCerrar }: { t: TratamientoHc | 
               texto={v.medicamento} onTexto={(s) => setV((o) => ({ ...o, medicamento: s, medicamento_id: 0 }))}
               pintar={(m) => <><span style={conK(ROSA)} className={cn(GOTA, 'size-8')}><Icono n="pill" /></span><div className="flex min-w-0 flex-1 flex-col"><b className="truncate">{m.nombre_comercial}{m.concentracion ? ` ${m.concentracion}` : ''}</b><small className={AYUDA}>{[m.principio_activo, m.forma_farmaceutica].filter(Boolean).join(' · ')}</small></div></>} />
           </CajaBusqueda>
+          {falta && !v.medicamento.trim() && <span className="text-xs font-semibold text-destructive-texto" role="alert">Escribe el medicamento.</span>}
           {alg && <span className={AVISO_ALERGIA} role="alert"><Icono n="shield-alert" /> El paciente es alérgico a {alg.agente}</span>}
         </div>
         <Campo etiqueta="Principio activo" maxLength={120} {...p('principio_activo')} />

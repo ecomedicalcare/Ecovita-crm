@@ -35,7 +35,7 @@ export function Hero({ d, hoy, perm, nueva, editar, ir, irPaciente }: Props) {
   const docs = (b: HTMLElement) => abrirMenu(b, [
     { ico: 'pill', txt: `Receta${ult ? ' (de la última consulta)' : ''}`, href: enCrm.receta(p.id, { consulta: ult?.id }) },
     { ico: 'pill-bottle', txt: 'Receta con la medicación activa', href: enCrm.receta(p.id, { hc: hc.id }) },
-    { ico: 'flask-conical', txt: 'Orden de laboratorio / imágenes', href: enCrm.orden(p.id, ult?.id) },
+    { ico: 'flask-conical', txt: 'Orden de laboratorio o imágenes', href: enCrm.orden(p.id, ult?.id) },
     { ico: 'award', txt: 'Certificado médico', href: enCrm.certificadoNuevo(p.id) },
   ]);
   const mas = (b: HTMLElement) => abrirMenu(b, [

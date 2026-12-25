@@ -62,8 +62,7 @@ export function PaginaHistoria() {
   return (
     <Pagina clase="min-h-0 p-0">
       <CabeceraPagina icono="folder-heart" titulo="Historia clínica"
-        sub={<>El expediente acumulativo de cada paciente: consultas con su evolución, antecedentes, alergias, medicación, signos vitales y documentos.
-          {op?.medico && <> Atiendes como <b>{op.medico.nombre}</b>.</>}</>}
+        sub={<>El expediente acumulativo de cada paciente: consultas con su evolución, antecedentes, alergias, medicación, signos vitales y documentos.</>}
         acciones={<AccionesCabecera celular={[perm?.crear && { ico: 'folder-plus', txt: 'Nueva historia', fn: () => setCrear({}) }]}>
           {perm?.crear && <Boton icono="folder-plus" onClick={() => setCrear({})}>Nueva historia</Boton>}
           {perm?.consultar && <Boton variante="primary" icono="stethoscope" onClick={() => setCrear({ atender: true })}>Atender paciente</Boton>}
@@ -78,6 +77,7 @@ export function PaginaHistoria() {
         <Seccion ico="calendar-heart" titulo="Atención de hoy" extra={<>
           <Conteo tono="acento">{nHoy}</Conteo>
           <span className="ml-auto flex flex-wrap items-center gap-2">
+            {op?.medico && <span className="text-xs text-muted-foreground">Atiendes como <b className="text-foreground">{op.medico.nombre}</b></span>}
             {medico && <Interruptor etiqueta="Solo mis citas" checked={solo} onChange={(e) => setSolo(e.target.checked)} />}
             {perm?.agenda && <BotonEnlace variante="ghost" tamano="sm" href={api.enCrm.agenda()} icono="arrow-right">Abrir la agenda</BotonEnlace>}
           </span>

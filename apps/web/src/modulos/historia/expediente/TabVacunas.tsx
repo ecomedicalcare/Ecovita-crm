@@ -68,13 +68,15 @@ function ModalVacuna({ v, hcId, hoy, catalogo, onCerrar }: { v: VacunaHc | 'nuev
   const [f, setF] = useState(VACIO);
   const [abierto, setAbierto] = useState<typeof v>(null);
   const [ocupado, setOcupado] = useState(false);
+  const [falta, setFalta] = useState(false);
   if (v !== abierto) {
     setAbierto(v);
+    setFalta(false);
     if (v) setF({ nombre_vacuna: x?.nombre_vacuna ?? '', dosis: x?.dosis ?? '', fecha_aplicacion: x?.fecha_aplicacion ?? hoy, proximo_refuerzo: x?.proximo_refuerzo ?? '',
       lote: x?.lote ?? '', administrada_en: x?.administrada_en ?? '', notas: x?.notas ?? '' });
   }
   const guardar = async () => {
-    if (!f.nombre_vacuna.trim() || !f.fecha_aplicacion) return toast('warn', 'La vacuna necesita nombre y fecha de aplicación.');
+    if (!f.nombre_vacuna.trim() || !f.fecha_aplicacion) { setFalta(true); return; }
     setOcupado(true);
     try { await enviar('vacuna_guardar', { hc_id: hcId, id: x?.id ?? '', ...f }); toast('ok', 'Vacuna registrada.'); onCerrar(); }
     catch (e) { toast('error', errorDe(e)); } finally { setOcupado(false); }
@@ -89,11 +91,11 @@ function ModalVacuna({ v, hcId, hoy, catalogo, onCerrar }: { v: VacunaHc | 'nuev
       pie={<div className={PIE_DER}><Boton onClick={onCerrar}>Cancelar</Boton><Boton variante="primary" icono="save" ocupado={ocupado} onClick={() => void guardar()}>Guardar</Boton></div>}>
       <div className={REJILLA}>
         <div className="flex min-w-0 flex-col gap-1.5 sm:col-span-2">
-          <Campo etiqueta="Vacuna" obligatorio maxLength={100} list="hcVacCat" autoFocus ayuda={delCat?.previene ? `Previene: ${delCat.previene}` : undefined} {...p('nombre_vacuna')} />
+          <Campo etiqueta="Vacuna" obligatorio error={falta && !f.nombre_vacuna.trim() ? 'Escribe el nombre de la vacuna.' : undefined} maxLength={100} list="hcVacCat" autoFocus ayuda={delCat?.previene ? `Previene: ${delCat.previene}` : undefined} {...p('nombre_vacuna')} />
           <datalist id="hcVacCat">{nombres.map((n) => <option key={n} value={n} />)}</datalist>
         </div>
         <Campo etiqueta="Dosis" maxLength={30} placeholder={delCat?.dosis || '1.ª, refuerzo, anual…'} {...p('dosis')} />
-        <Fecha etiqueta="Aplicada" obligatorio max={hoy} valor={f.fecha_aplicacion} onCambiar={(x) => setF((o) => ({ ...o, fecha_aplicacion: x }))} />
+        <Fecha etiqueta="Aplicada" obligatorio error={falta && !f.fecha_aplicacion ? 'Elige la fecha de aplicación.' : undefined} max={hoy} valor={f.fecha_aplicacion} onCambiar={(x) => setF((o) => ({ ...o, fecha_aplicacion: x }))} />
         <div className="flex min-w-0 flex-col gap-1.5">
           <Fecha etiqueta="Próximo refuerzo" min={f.fecha_aplicacion || undefined} valor={f.proximo_refuerzo} onCambiar={(x) => setF((o) => ({ ...o, proximo_refuerzo: x }))} />
           {sugerido && sugerido !== f.proximo_refuerzo && <button type="button" className={cn(ENLACE, 'pointer-coarse:min-h-12')} onClick={() => setF((o) => ({ ...o, proximo_refuerzo: sugerido }))}>Usar {fecha(sugerido)} (cada {delCat!.refuerzo_meses} meses)</button>}

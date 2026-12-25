@@ -99,7 +99,7 @@ export function ModalCrear({ pedido, op, onCerrar, abrir }: Props) {
             {(!o.paciente || o.atender) && <BotonIcono icono="x" etiqueta="Elegir otro paciente" onClick={() => setPac(null)} />}
           </div>
           <div className={REJILLA_3}>
-            <Seleccion etiqueta="Grupo sanguíneo" {...lista('tipo_sangre')} opciones={(op?.sangre ?? ['Desconocido']).map((t) => ({ valor: t, etiqueta: t === 'Desconocido' ? 'No sabe / sin dato' : t }))} />
+            <Seleccion etiqueta="Grupo sanguíneo" {...lista('tipo_sangre')} opciones={(op?.sangre ?? ['Desconocido']).map((t) => ({ valor: t, etiqueta: t === 'Desconocido' ? 'No sabe o sin dato' : t }))} />
             <Seleccion etiqueta="Estado civil" {...lista('estado_civil')} opciones={[{ valor: '', etiqueta: 'Sin indicar' }, ...Object.entries(ESTADOS_CIVILES).map(([k, l]) => ({ valor: k, etiqueta: l }))]} />
             <Campo etiqueta="Ocupación" maxLength={100} {...campo('ocupacion')} />
             <Campo etiqueta="Aseguradora (ARS)" maxLength={100} list="hcArsList" placeholder="ARS Humano, SENASA…" {...campo('seguro_medico')} />

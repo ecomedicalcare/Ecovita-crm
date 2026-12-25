@@ -66,12 +66,14 @@ export function ModalAlergia({ a, hcId, hoy, onCerrar }: { a: AlergiaHc | 'nueva
   const [v, setV] = useState({ tipo: 'medicamento', agente: '', reaccion: '', severidad: 'leve', fecha_deteccion: '', confirmada: true, notas: '' });
   const [abierta, setAbierta] = useState<typeof a>(null);
   const [ocupado, setOcupado] = useState(false);
+  const [falta, setFalta] = useState(false);
   if (a !== abierta) {
     setAbierta(a);
+    setFalta(false);
     if (a) setV({ tipo: x?.tipo ?? 'medicamento', agente: x?.agente ?? '', reaccion: x?.reaccion ?? '', severidad: x?.severidad ?? 'leve', fecha_deteccion: x?.fecha_deteccion ?? '', confirmada: x ? x.confirmada : true, notas: x?.notas ?? '' });
   }
   const guardar = async () => {
-    if (!v.agente.trim()) return toast('warn', 'Escribe el alérgeno.');
+    if (!v.agente.trim()) { setFalta(true); return; }
     setOcupado(true);
     try { await enviar('alergia_guardar', { hc_id: hcId, id: x?.id ?? '', ...v, confirmada: v.confirmada ? 1 : 0 }); toast('ok', 'Alergia guardada.'); onCerrar(); }
     catch (e) { toast('error', errorDe(e)); } finally { setOcupado(false); }
@@ -89,7 +91,7 @@ export function ModalAlergia({ a, hcId, hoy, onCerrar }: { a: AlergiaHc | 'nueva
             ))}
           </div>
         </div>
-        <Campo etiqueta="Alérgeno" obligatorio maxLength={150} placeholder="Penicilina, mariscos, látex…" autoFocus value={v.agente} onChange={p('agente')} />
+        <Campo etiqueta="Alérgeno" obligatorio error={falta && !v.agente.trim() ? 'Escribe el alérgeno.' : undefined} maxLength={150} placeholder="Penicilina, mariscos, látex…" autoFocus value={v.agente} onChange={p('agente')} />
         <Campo etiqueta="Reacción" maxLength={200} placeholder="Urticaria, edema, broncoespasmo…" value={v.reaccion} onChange={p('reaccion')} />
         <div role="group" aria-labelledby="hcAlgSev" className="flex flex-col gap-2">
           <span id="hcAlgSev" className={ROTULO}>Severidad</span>
