@@ -5,7 +5,7 @@
  * siempre. Datos ficticios.
  */
 import { expect, test, type Page } from '@playwright/test';
-import { entrar, sesion } from './api';
+import { FIRMA_PACIENTE, entrar, sesion } from './api';
 
 const MED = 9001, PAC = 1;
 
@@ -54,7 +54,7 @@ test('doc-4a: el diseño del informe de PACS y de la evaluación se publica y lo
   // Evaluación: lo mismo
   const firmarEval = async () => {
     const r = await s.enviar<{ id: number }>('evaluaciones/guardar', { paciente_id: PAC, estado: 'finalizado', medico_firma_id: MED, vigencia_dias: 365,
-      valores: { impresion_clinica: 'Paciente sano (prueba).' }, extra: {}, motivo: { cat: [], op: [], txt: {} }, peso_unidad: 'kg', empresa_id: null, actividad_fisica: '', aptitud: '' });
+      valores: { impresion_clinica: 'Paciente sano (prueba).', firma_paciente_img: FIRMA_PACIENTE }, extra: {}, motivo: { cat: [], op: [], txt: {} }, peso_unidad: 'kg', empresa_id: null, actividad_fisica: '', aptitud: '' });
     return (await s.leer<{ diseno: unknown }>(`evaluaciones/pdf_ctx?id=${r.id}`)).diseno;
   };
   expect(JSON.stringify(await firmarEval())).toContain('"pieza":"firmas"');
