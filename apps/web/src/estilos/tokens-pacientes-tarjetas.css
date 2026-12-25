@@ -4,8 +4,7 @@
   --c1: color-mix(in srgb, var(--ck-acc) 72%, #fff);
   --c2: var(--ck-acc);
   background:
-    radial-gradient(120% 60% at 50% 0%, color-mix(in srgb, var(--c1) 14%, transparent), transparent 70%),
-    var(--ck-card);
+    radial-gradient(120% 60% at 50% 0%, color-mix(in srgb, var(--c1) 14%, transparent), transparent 70%), var(--ck-card);
   &[data-sexo='f'] {
     --c1: #f472b6;
     --c2: #db2777;

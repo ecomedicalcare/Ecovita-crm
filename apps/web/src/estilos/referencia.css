@@ -27,6 +27,9 @@
 @import './tokens-pacientes.css';
 @import './tokens-pacientes-ficha.css';
 @import './tokens-pacientes-tarjetas.css';
+@import './tokens-pacientes-form.css';
+@import './tokens-pacientes-carnet.css';
+@import './tokens-pacientes-lector.css';
 @import './tokens-dashboard.css';
 @import './tokens-paletas.css';
 @import './tokens-acceso.css';

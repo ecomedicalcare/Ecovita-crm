@@ -9,7 +9,7 @@ import { AvisoDup, useDuplicados } from './Duplicados';
 import { VACIO, type Form } from './util';
 import type { Registrado } from './AccionesRapidas';
 import { useAsistenteAlta } from './alta/useAsistenteAlta';
-import '@/kit/estilos/modulos/pacientes-lector.css';
+import '@/estilos/modulos-propios.css';
 
 /**
  * «Nuevo paciente» (crear_paciente_ajax): Buscar existente o Crear nuevo. Crear
@@ -69,7 +69,7 @@ export function ModalNuevoPaciente({ abierto, onCerrar, onCreado, onElegir, titu
     aviso: <AvisoDup lista={dup.coincidencias} usar={(c: CoincidenciaDup) => elegir(c.id)} descartar={dup.descartar} /> });
   return (
     <Modal abierto={abierto} onCerrar={cerrar} titulo={titulo ?? 'Nuevo paciente'} subtitulo={subtitulo ?? 'Busca si ya existe o regístralo leyendo su cédula o pasaporte.'} icono="user-plus" tamano="lg" pie={tab === 'crear' ? alta.pie ?? undefined : undefined}>
-      <div className="eco-pac-modal-sel">
+      <div className="mb-4 flex justify-center">
         <Alternar etiqueta="Buscar o crear paciente" valor={tab} onCambiar={setTab}
           opciones={[{ valor: 'buscar', etiqueta: 'Buscar existente', icono: 'search' }, { valor: 'crear', etiqueta: 'Crear nuevo', icono: 'user-plus' }]} />
       </div>

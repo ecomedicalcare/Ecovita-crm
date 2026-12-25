@@ -125,3 +125,23 @@ Lo que entra en las fases siguientes:
 2. **M4.** La ficha y el formulario, si la API falla, deben salir con «Reintentar».
 3. **M6.** `aria-required-children` de la lista (filas sin el rol que pide su contenedor) y el contraste de los textos
    pequeños.
+
+## Parte B · M1 · Piezas del kit y cero CSS viejo (25-dic-2026)
+
+- **Las 12 hojas de Pacientes se borraron** (`kit/estilos/ecovita/pacientes*.css` y `kit/estilos/modulos/pacientes-*.css`).
+  El CSS viejo del CRM bajó de 13 328 a 12 257 líneas (`npm run css-tope`, base al día). Ningún archivo de
+  `modulos/pacientes` escribe clases `ck-*`, `eco-pac-*`, `pv-*`, `pf-*`, `cnt-*`, `lec-*` ni `alta-*`; eslint
+  (`no-unknown-classes`) lo vigila.
+- **Lo visual complejo** (anillos, cabecera de la ficha, línea de vida, carnet impreso en mm, visor del lector) quedó como
+  `@utility` en `estilos/tokens-pacientes{,-ficha,-tarjetas,-form,-carnet,-lector}.css`. Pacientes sale del CSS
+  inicial (`@source not './modulos/pacientes'`) y sus páginas cargan `estilos/modulos-propios.css`.
+- **Una sola pieza para cada cosa** (aprobación permanente de Carlos, 25-dic): pastillas y estados → `Insignia`; chips de
+  filtro, etiquetas y línea de vida → `Chip`; botones → `Boton`/`BotonEnlace`; sexo y tipo de documento → `Alternar`;
+  campos → `Campo`, `Seleccion` y `Fecha` del kit (etiqueta arriba, ya no flotante); pasos del alta → `Pasos`; lectura,
+  duplicados y avisos → `Aviso`; selector de etiquetas → `Popover`; barra del ZIP → `Progress`; tarjetas → `Tarjeta`.
+- **Kit:** `Seccion` y `EnVivo` pasaron de Pacientes a `kit/Seccion.tsx` (los usan Base de datos, Migración e Historia);
+  `Buscador` admite `refEntrada`, `atajo` y `titulo`; `Fila` admite `clase`, `elegida` y `color`.
+- **Carnet impreso:** el tamaño CR80 va en una página con nombre (`@page carnet` + `page: carnet`), así las demás
+  impresiones del CRM no cambian de tamaño.
+- **Estados:** la ficha y el formulario de editar, si la API falla, salen con «Reintentar» y «Volver a Pacientes»; la
+  carga usa `Cargando` del kit.

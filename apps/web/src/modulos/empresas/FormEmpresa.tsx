@@ -39,7 +39,7 @@ export function FormEmpresa({ abierto, id, sectores, onCerrar, onGuardado }: {
   };
   const campo = (k: keyof EntradaEmpresa, label: string, o: { ph?: string; max?: number; tipo?: string; ancho?: boolean; lista?: string; req?: boolean; modo?: 'numeric' | 'email' | 'tel' } = {}) => (
     <label className={`ck-field${o.ancho ? ' ck-span-all' : ''}`}>
-      <span className="ck-label">{label}{o.req && <em className="eco-pac-req"> *</em>}</span>
+      <span className="ck-label">{label}{o.req && <em className="text-destructive-texto not-italic"> *</em>}</span>
       <input className="ck-input" type={o.tipo ?? 'text'} value={String(f[k] ?? '')} maxLength={o.max} placeholder={o.ph} list={o.lista} inputMode={o.modo}
         min={o.tipo === 'number' ? 0 : undefined} onChange={(e) => poner(k, e.target.value)} />
     </label>

@@ -1,3 +1,4 @@
+import { Tarjeta } from '@/kit';
 import { SubirImagen } from '@/components/ecognia/SubirImagen';
 import { useAuth } from '@/auth/AuthContext';
 import { api } from '@/lib/api';
@@ -15,9 +16,9 @@ export function FotoPaciente({ id, ruta }: { id: number; ruta: string | null }) 
     return r;
   };
   return (
-    <div className="ck-card p-4">
+    <Tarjeta como="div" clase="p-4">
       <SubirImagen forma="foto" ruta={ruta} titulo="Foto del paciente" editable={puede('puede_editar_pacientes')} guardar={guardar}
         ayuda="Se recorta cuadrada al centro." />
-    </div>
+    </Tarjeta>
   );
 }

@@ -100,9 +100,7 @@
 
 /* Aviso «Completa el expediente»: tinte ámbar sobre la tarjeta. */
 @utility bg-ficha-revision {
-  background:
-    linear-gradient(120deg, rgb(251 191 36 / 0.12), rgb(251 191 36 / 0.03) 60%),
-    var(--ck-card);
+  background: linear-gradient(120deg, rgb(251 191 36 / 0.12), rgb(251 191 36 / 0.03) 60%), var(--ck-card);
 }
 @utility bg-ficha-ambar {
   background: linear-gradient(135deg, #fbbf24, #d97706);
