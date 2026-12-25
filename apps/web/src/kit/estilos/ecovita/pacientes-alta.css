@@ -2,6 +2,13 @@
    Pacientes · alta rápida, duplicados y acciones rápidas — réplica de .pm-dup, .pm-quick-dlg y del modal
    «Nuevo paciente» del CRM, con las variables del kit.
    ═══════════════════════════════════════════════════════════════ */
+.eco-pac { gap: 0; --pac-acc2: color-mix(in srgb, var(--ck-acc) 72%, #fff); --pac-indigo: var(--eco-acc2, #6366f1); }
+/* Animaciones que siguen usando el alta y la ficha hasta su fase (antes en pacientes.css) */
+@keyframes ecoPacRise { from { opacity: 0; transform: translateY(14px) scale(.985); } to { opacity: 1; transform: none; } }
+@keyframes ecoPacPop { from { opacity: 0; transform: scale(.88); } to { opacity: 1; transform: scale(1); } }
+@keyframes ecoPacMorph { 0% { border-radius: 58% 42% 55% 45% / 48% 56% 44% 52%; transform: rotate(0deg) scale(1); }
+  50% { border-radius: 42% 58% 46% 54% / 55% 44% 56% 45%; transform: rotate(8deg) scale(1.05); }
+  100% { border-radius: 52% 48% 40% 60% / 44% 58% 42% 56%; transform: rotate(-6deg) scale(.97); } }
 .eco-pac-back { display: inline-flex; align-items: center; gap: .4rem; margin-bottom: 1rem; font-size: .84rem; font-weight: 700; color: var(--ck-muted); text-decoration: none; }
 .eco-pac-back:focus-visible { outline: 2px solid var(--ck-acc); outline-offset: 2px; border-radius: 6px; }
 @media (hover: hover) and (pointer: fine) { .eco-pac-back:hover { color: var(--ck-acc); } }
@@ -31,7 +38,6 @@
 .eco-pac-res button:focus-visible { outline: 2px solid var(--ck-acc); outline-offset: 2px; }
 .eco-pac-res button:active { transform: scale(.99); }
 @media (hover: hover) and (pointer: fine) { .eco-pac-res button:hover { border-color: var(--ck-acc); background: color-mix(in srgb, var(--ck-acc) 6%, var(--ck-card)); } }
-.eco-pac-res .eco-pac-av { width: 40px; height: 40px; } .eco-pac-res .eco-pac-av > span { width: 32px; height: 32px; font-size: .72rem; }
 .eco-pac-res__t { display: grid; flex: 1; min-width: 0; }
 .eco-pac-res__t b { font-size: .88rem; color: var(--ck-text); overflow-wrap: anywhere; }
 .eco-pac-res__t small { font-size: .74rem; color: var(--ck-muted); overflow-wrap: anywhere; }
@@ -56,14 +62,6 @@
 .eco-pac-rap-form, .eco-pac-buscar-ex { margin-top: 1.1rem; }
 
 /* ── ZIP de historias clínicas (pacientes-4) ── */
-.eco-pac-zip { display: grid; gap: .6rem; }
-.eco-pac-zip__fila { display: flex; align-items: baseline; justify-content: space-between; gap: 1rem; }
-.eco-pac-zip__fila span { font-variant-numeric: tabular-nums; color: var(--ck-muted); }
-.eco-pac-zip__bar { height: 10px; }
-.eco-pac-zip__msg { margin: 0; font-size: .85rem; color: var(--ck-muted); overflow-wrap: anywhere; }
-.eco-pac-zip__msg.is-error { display: flex; gap: .5rem; align-items: flex-start; color: #b91c1c; }
-[data-theme="dark"] .eco-pac-zip__msg.is-error { color: #fca5a5; }
-.eco-pac-zip__res { display: grid; gap: .4rem; margin: .2rem 0 0; padding: 0; list-style: none; font-size: .9rem; }
-.eco-pac-zip__res li { display: flex; align-items: center; gap: .5rem; }
-.eco-pac-zip__res .ck-ico, .eco-pac-zip__res svg { color: var(--ck-acc); }
-.eco-pac-zip__res .is-warn svg { color: #d97706; } .eco-pac-zip__res .is-error svg { color: #dc2626; }
+[data-theme="dark"] /* Sin movimiento (sistema o Personalizar) en el alta y la edición, hasta su fase */
+html[data-motion="off"] .eco-pac *, html[data-motion="off"] .eco-pac *::before { animation: none !important; }
+@media (prefers-reduced-motion: reduce) { .eco-pac *, .eco-pac *::before { animation: none !important; transition: none !important; } }

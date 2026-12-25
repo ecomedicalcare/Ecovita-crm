@@ -2,17 +2,26 @@ import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import type { FilaPaciente } from '@ecovita/shared';
 import { ETIQUETAS_PACIENTE } from '@ecovita/shared';
-import { Icono, abrirMenu, money } from '@/kit';
+import { Icono, abrirMenu, money, plural } from '@/kit';
+import { Anillo, Barra } from '@/components/ecognia/Avance';
+import { Insignia, PuntoIcono } from '@/components/ecognia/Insignias';
+import type { Tono } from '@/components/ecognia/tonos';
+import { cn } from '@/lib/utils';
 import { urlArchivo } from '@/lib/archivos';
 import { enCrm, rutaCarnet, rutaHistoria } from './api';
+import { APAGADO, HC_ABIERTA, HC_CREAR, HC_SIN } from './clases';
 
-/** Piezas compartidas por la fila y la tarjeta (pacientes_lista.js: avatar, alertas, HC, progreso, menú). */
+/** Piezas que comparten la fila, la tarjeta, la vista rápida y el buscador: cara, etiquetas, historia clínica y avance. */
 export const sexoClase = (s: string | null) => (s === 'F' ? 'f' : s === 'M' ? 'm' : 'o');
 export const sexoTxt = (s: string | null) => (s === 'M' ? 'Masculino' : s === 'F' ? 'Femenino' : 'Otro');
 export const sexoIco = (s: string | null) => (s === 'M' ? 'mars' : s === 'F' ? 'venus' : 'user-round');
-export const tonoComp = (c: number) => (c >= 90 ? 'ok' : c >= 70 ? 'mid' : 'low');
-export const edadSexo = (p: FilaPaciente) => <>{p.edad !== null ? `${p.edad} años` : 'Edad N/D'} · <Icono n={sexoIco(p.sexo)} /> {sexoTxt(p.sexo)}</>;
+export const tonoComp = (c: number): Tono => (c >= 90 ? 'ok' : c >= 70 ? 'aviso' : 'peligro');
 export const documento = (p: FilaPaciente) => (p.cedula ? p.cedula : p.pasaporte ? `Pas. ${p.pasaporte}` : '');
+export const EdadSexo = ({ p }: { p: FilaPaciente }) => (
+  <span className={cn(APAGADO, 'inline-flex items-center gap-1 [&>svg]:size-3.5')}>
+    {p.edad !== null ? `${p.edad} años` : 'Sin edad'} · <Icono n={sexoIco(p.sexo)} /> {sexoTxt(p.sexo)}
+  </span>
+);
 
 export interface Permisos { editar: boolean; eliminar: boolean; hc: boolean; crearHc: boolean; citas: boolean }
 export interface AccionesFila {
@@ -23,23 +32,35 @@ export interface AccionesFila {
   papelera: (p: FilaPaciente) => void;
 }
 
-/** Foto o iniciales; si la foto no carga, quedan las iniciales. */
-export function Cara({ p }: { p: FilaPaciente }) {
-  const [rota, setRota] = useState(false);
-  return p.foto && !rota ? <img src={urlArchivo(p.foto) ?? undefined} alt="" loading="lazy" onError={() => setRota(true)} /> : <span>{p.iniciales || '?'}</span>;
-}
+const TAMANO = { sm: 'size-10 p-0.5 text-xs', md: 'size-11 p-0.5 text-xs', lg: 'size-20 p-1 text-2xl' } as const;
 
-/** pm-av: avatar con el color del sexo y el anillo de completitud del expediente. */
-export const Avatar = ({ p }: { p: FilaPaciente }) => (
-  <span className={`eco-pac-av is-${sexoClase(p.sexo)}`} style={{ ['--p' as string]: p.completitud }} title={`Expediente completo al ${p.completitud} %`}><Cara p={p} /></span>
-);
+/** Foto o iniciales con el color del sexo; con `valor`, el anillo dice cuánto del expediente está completo. */
+export function Avatar({ sexo, iniciales, foto, valor = 100, tamano = 'md' }: {
+  sexo: string | null; iniciales: string; foto?: string | null; valor?: number; tamano?: keyof typeof TAMANO;
+}) {
+  const [rota, setRota] = useState(false);
+  const cara = 'size-full min-h-0 rounded-full border-2 border-card object-cover';
+  return (
+    <span className="color-sexo flex-none" data-sexo={sexoClase(sexo)}>
+      <Anillo valor={valor} clase={TAMANO[tamano]}>
+        {foto && !rota ? <img src={urlArchivo(foto) ?? undefined} alt="" loading="lazy" className={cara} onError={() => setRota(true)} />
+          : <span className={cn(cara, 'grid place-items-center bg-linear-135 from-sexo to-sexo-2 font-extrabold text-white')} aria-hidden="true">{iniciales || '?'}</span>}
+      </Anillo>
+    </span>
+  );
+}
+export const AvatarPaciente = ({ p, tamano }: { p: FilaPaciente; tamano?: keyof typeof TAMANO }) =>
+  <Avatar sexo={p.sexo} iniciales={p.iniciales} foto={p.foto} valor={p.completitud} tamano={tamano} />;
+
+export const Nuevo = () => <Insignia tono="info">Nuevo</Insignia>;
 
 export function Etiquetas({ p, mini }: { p: FilaPaciente; mini?: boolean }) {
   return (
     <>
       {p.etiquetas.map((e) => {
         const x = ETIQUETAS_PACIENTE[e];
-        return x ? <span key={e} className={`eco-pac-etq${mini ? ' is-mini' : ''}`} style={{ ['--c' as string]: x[2] }} title={x[0]}><Icono n={x[1]} />{!mini && <em>{x[0]}</em>}</span> : null;
+        if (!x) return null;
+        return mini ? <PuntoIcono key={e} icono={x[1]} color={x[2]} etiqueta={x[0]} /> : <Insignia key={e} icono={x[1]} color={x[2]}>{x[0]}</Insignia>;
       })}
     </>
   );
@@ -47,25 +68,29 @@ export function Etiquetas({ p, mini }: { p: FilaPaciente; mini?: boolean }) {
 
 export function Seguimiento({ p }: { p: FilaPaciente }) {
   const a = p.alertas;
-  const t: [string, string, string, string][] = [];
-  if (a.alergia) t.push(['danger', 'siren', 'Alergia grave', 'Alergia grave registrada']);
-  if (a.saldo > 0) t.push(['danger', 'wallet', money(a.saldo), 'Saldo pendiente de pago']);
-  if (a.estudios) t.push(['warn', 'microscope', `${a.estudios} estudio${a.estudios === 1 ? '' : 's'}`, 'Estudios solicitados o en proceso']);
+  const t: [Tono, string, string, string][] = [];
+  if (a.alergia) t.push(['peligro', 'siren', 'Alergia grave', 'Alergia grave registrada']);
+  if (a.saldo > 0) t.push(['peligro', 'wallet', money(a.saldo), 'Saldo pendiente de pago']);
+  if (a.estudios) t.push(['aviso', 'microscope', plural(a.estudios, 'estudio'), 'Estudios solicitados o en proceso']);
   if (a.cert) t.push(['ok', 'scroll-text', 'Certificado', 'Tiene un certificado médico vigente']);
-  if (p.seguro) t.push(['', 'shield-check', p.seguro, 'Seguro médico']);
-  if (p.empresa) t.push(['', 'building-2', p.empresa, 'Empresa']);
-  if (!t.length) return <span className="eco-pac-muted">Sin novedades</span>;
-  return <div className="eco-pac-tags">{t.map(([c, i, x, tt]) => <span key={i + x} className={`eco-pac-tag${c ? ` is-${c}` : ''}`} title={tt}><Icono n={i} /> {x}</span>)}</div>;
+  if (p.seguro) t.push(['neutro', 'shield-check', p.seguro, `Seguro médico: ${p.seguro}`]);
+  if (p.empresa) t.push(['neutro', 'building-2', p.empresa, `Empresa: ${p.empresa}`]);
+  if (!t.length) return <span className={APAGADO}>Sin novedades</span>;
+  return <div className="flex max-w-full flex-wrap gap-1">{t.map(([tono, i, x, tt]) => <Insignia key={i + x} tono={tono} icono={i} title={tt}>{x}</Insignia>)}</div>;
 }
 
 export function Hc({ p, puede }: { p: FilaPaciente; puede: Permisos }) {
-  if (p.hcId) return <Link to={rutaHistoria(p.id)} className="eco-pac-hc is-ok" title="Abrir historia clínica"><Icono n="clipboard-check" /> {p.expediente ?? 'Con HC'}</Link>;
-  if (puede.crearHc) return <Link to={rutaHistoria(p.id, true)} className="eco-pac-hc is-new" title="Crear historia clínica"><Icono n="plus" /> Crear HC</Link>;
-  return <span className="eco-pac-hc is-none">Sin HC</span>;
+  if (p.hcId) return <Link to={rutaHistoria(p.id)} className={cn(HC_ABIERTA, 'hover:bg-ok/20')} title="Abrir historia clínica"><Icono n="clipboard-check" /><span className="truncate">{p.expediente ?? 'Con HC'}</span></Link>;
+  if (puede.crearHc) return <Link to={rutaHistoria(p.id, true)} className={HC_CREAR} title="Crear historia clínica"><Icono n="plus" /> Crear HC</Link>;
+  return <span className={HC_SIN}>Sin HC</span>;
 }
 
+/** Barra del expediente con su porcentaje al lado; al pasar, dice qué falta. */
 export const Progreso = ({ p }: { p: FilaPaciente }) => (
-  <div className={`eco-pac-prog is-${tonoComp(p.completitud)}`} title={p.faltan.length ? `Falta: ${p.faltan.join(', ')}` : 'Expediente completo'}><i style={{ width: `${p.completitud}%` }} /></div>
+  <span className={cn(APAGADO, 'flex w-full min-w-0 items-center gap-2')} title={p.faltan.length ? `Falta: ${p.faltan.join(', ')}` : 'Expediente completo'}>
+    <Barra valor={p.completitud} tono={tonoComp(p.completitud)} clase="flex-1" />
+    <span className="flex-none tabular-nums">{p.completitud} %<span className="sr-only"> completo</span></span>
+  </span>
 );
 
 export function menuPaciente(btn: HTMLElement, p: FilaPaciente, puede: Permisos, acc: AccionesFila) {

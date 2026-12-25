@@ -1,0 +1,48 @@
+/*
+ * Tokens de Pacientes (Parte B, M1, 25-dic-2026): el color por sexo de la ficha (rosa F, azul M, acento sin dato), que
+ * sale de `data-sexo`, y el anillo de avance del expediente. Antes vivían en kit/estilos/ecovita/pacientes*.css.
+ */
+:root {
+  --sexo-f: #db2777;
+  --sexo-f-2: #7c3aed;
+  --sexo-m: #2563eb;
+  --sexo-m-2: #4f46e5;
+}
+
+@theme inline {
+  /* bg-sexo/10, from-sexo, to-sexo-2… (los pone `color-sexo` en el mismo elemento o en uno de arriba) */
+  --color-sexo: var(--sx);
+  --color-sexo-2: var(--sx-2);
+}
+
+@utility color-sexo {
+  --sx: oklch(from var(--ck-acc) min(l, 0.5) c h);
+  --sx-2: #0e7490;
+  --anillo: var(--sx);
+  &[data-sexo='f'] {
+    --sx: var(--sexo-f);
+    --sx-2: var(--sexo-f-2);
+  }
+  &[data-sexo='m'] {
+    --sx: var(--sexo-m);
+    --sx-2: var(--sexo-m-2);
+  }
+}
+
+/* Anillo que se llena según --p (0 a 100). */
+@utility anillo-avance {
+  background: conic-gradient(
+    var(--anillo, var(--ck-acc)) calc(var(--p, 0) * 1%),
+    color-mix(in srgb, var(--ck-muted) 22%, transparent) 0
+  );
+}
+
+/* Filtros: tantas columnas como quepan de unos 150 px; en el celular, dos. */
+@utility grid-cols-filtros-pac {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 8.75rem), 1fr));
+}
+
+/* Tarjetas de paciente: tantas columnas como quepan de 250 px. */
+@utility grid-cols-tarjetas-pac {
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 15.625rem), 1fr));
+}

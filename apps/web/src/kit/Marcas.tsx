@@ -52,9 +52,9 @@ export function Resumen({ ocupado, children }: { ocupado?: boolean; children?: R
   return <div className="ck-card ck-pulse" aria-busy={ocupado || undefined}>{children}</div>;
 }
 
-export function CeldaResumen({ titulo, ancha, children }: { titulo: ReactNode; ancha?: boolean; children: ReactNode }) {
+export function CeldaResumen({ titulo, ancha, clase, children }: { titulo: ReactNode; ancha?: boolean; clase?: string; children: ReactNode }) {
   return (
-    <div className={cn('ck-pulse__cell', ancha && 'ck-resumen__ancha')}>
+    <div className={cn('ck-pulse__cell', ancha && 'ck-resumen__ancha', clase)}>
       <span className="ck-lbl">{titulo}</span>
       {children}
     </div>

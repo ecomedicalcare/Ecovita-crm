@@ -25,6 +25,8 @@
 @import './tokens-tareas-mes.css';
 @import './tokens-tareas-anio.css';
 @import './tokens-dashboard.css';
+/* Pacientes (Parte B): color por sexo y anillo del expediente. */
+@import './tokens-pacientes.css';
 @import './tokens-paletas.css';
 @import './tokens-acceso.css';
 /* Vista previa de Identidad en documentos (logo-2). */

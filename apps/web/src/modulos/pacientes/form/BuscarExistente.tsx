@@ -1,6 +1,8 @@
 import { useEffect, useRef, useState } from 'react';
 import type { PacienteBusqueda } from '@ecovita/shared';
 import { Icono, Vacio } from '@/kit';
+import { HC_ABIERTA, HC_SIN } from '../clases';
+import { Avatar } from '../piezas';
 import { buscar } from '../api';
 
 /** Pestaña «Buscar existente» del modal (buscar_paciente_ajax): nombre, apellido, cédula, código o teléfono. */
@@ -35,12 +37,12 @@ export function BuscarExistente({ elegir }: { elegir: (p: PacienteBusqueda) => v
               {res.map((p) => (
                 <li key={p.id}>
                   <button type="button" onClick={() => elegir(p)}>
-                    <span className={`eco-pac-av is-${p.sexo === 'F' ? 'f' : p.sexo === 'M' ? 'm' : 'o'}`} style={{ ['--p' as string]: 100 }}><span>{p.iniciales || '?'}</span></span>
+                    <Avatar sexo={p.sexo} iniciales={p.iniciales} />
                     <span className="eco-pac-res__t">
                       <b>{p.nombreCompleto}</b>
                       <small>{[p.codigo, p.edad !== null ? `${p.edad} años` : null, p.cedula || p.pasaporte, p.telefono].filter(Boolean).join(' · ')}</small>
                     </span>
-                    <span className={`eco-pac-hc ${p.hcId ? 'is-ok' : 'is-none'}`}>{p.expediente ?? (p.hcId ? 'Con HC' : 'Sin HC')}</span>
+                    <span className={p.hcId ? HC_ABIERTA : HC_SIN}>{p.expediente ?? (p.hcId ? 'Con HC' : 'Sin HC')}</span>
                   </button>
                 </li>
               ))}

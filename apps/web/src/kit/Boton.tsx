@@ -103,6 +103,14 @@ export function BotonEnlace({
   );
 }
 
+/** Enlace con aspecto de `BotonIcono`: navega con el enrutador, o abre `target` en una pestaña nueva. */
+export function EnlaceIcono({ href, icono, etiqueta, nueva, className = '' }: { href: string; icono: string; etiqueta: string; nueva?: boolean; className?: string }) {
+  const p = { className: `ck-iconbtn ${className}`, 'aria-label': etiqueta, title: etiqueta };
+  return nueva
+    ? <a {...p} href={href} target="_blank" rel="noopener"><Icono n={icono} /></a>
+    : <Link {...p} to={href}><Icono n={icono} /></Link>;
+}
+
 interface PropsBotonIcono extends ButtonHTMLAttributes<HTMLButtonElement> {
   icono: string;
   /** Texto para lectores de pantalla y tooltip (obligatorio: el botón solo tiene ícono). */

@@ -22,6 +22,7 @@ export function Insignia({
   punto = false,
   icono,
   className,
+  title,
   children,
 }: {
   tono?: Tono;
@@ -29,10 +30,12 @@ export function Insignia({
   punto?: boolean;
   icono?: string;
   className?: string;
+  title?: string;
   children: ReactNode;
 }) {
   return (
     <span
+      title={title}
       style={conColor(color)}
       className={cn(
         'inline-flex max-w-full min-w-0 items-center gap-1.5 rounded-full border px-2 py-0.5 text-xs font-semibold whitespace-nowrap',
@@ -46,6 +49,21 @@ export function Insignia({
         punto && <i aria-hidden className={cn('size-1.5 flex-none rounded-full', color ? 'bg-k' : PUNTO[tono])} />
       )}
       <span className="truncate">{children}</span>
+    </span>
+  );
+}
+
+/** Etiqueta reducida a su ícono sobre su color (donde el nombre no cabe). El nombre se lee al pasar y con el lector. */
+export function PuntoIcono({ icono, color, etiqueta }: { icono: string; color: string; etiqueta: string }) {
+  return (
+    <span
+      role="img"
+      aria-label={etiqueta}
+      title={etiqueta}
+      style={conColor(color)}
+      className="grid size-5 flex-none place-items-center rounded-full bg-k-relleno text-white [&_svg]:size-3"
+    >
+      <Icono n={icono} />
     </span>
   );
 }

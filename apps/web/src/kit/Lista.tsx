@@ -1,6 +1,7 @@
-import type { ReactNode } from 'react';
+import { useEffect, useRef, type CSSProperties, type ReactNode } from 'react';
 import { cn } from '@/lib/utils';
 import { Icono } from './Icono';
+import { hayCapaAbierta } from './Modal';
 
 /**
  * Piezas de la lista de Órdenes (Parte B, M1 de Nómina, 23-dic-2026): para que los módulos no escriban las clases `ck-*`
@@ -20,15 +21,29 @@ export function BarraLista({ etiqueta = 'Buscar y filtrar', clase, children }: {
   );
 }
 
-/** Campo de búsqueda con su lupa. */
-export function Buscador({ valor, onCambiar, placeholder, etiqueta, clase }: {
-  valor: string; onCambiar: (v: string) => void; placeholder: string; etiqueta: string; clase?: string;
+/** Campo de búsqueda con su lupa. Con `atajo`, la tecla «/» lleva el foco al campo y se muestra a la derecha. */
+export function Buscador({ valor, onCambiar, placeholder, etiqueta, clase, atajo }: {
+  valor: string; onCambiar: (v: string) => void; placeholder: string; etiqueta: string; clase?: string; atajo?: boolean;
 }) {
+  const ref = useRef<HTMLInputElement>(null);
+  useEffect(() => {
+    if (!atajo) return;
+    const alPulsar = (e: KeyboardEvent) => {
+      const a = document.activeElement as HTMLElement | null;
+      // Escribiendo en otro campo o con una ventana abierta, «/» es solo una letra
+      if (e.key !== '/' || e.ctrlKey || e.metaKey || a?.isContentEditable || /input|textarea|select/i.test(a?.tagName ?? '') || hayCapaAbierta()) return;
+      e.preventDefault();
+      ref.current?.focus();
+    };
+    document.addEventListener('keydown', alPulsar);
+    return () => document.removeEventListener('keydown', alPulsar);
+  }, [atajo]);
   return (
     <label className={cn('ck-search min-w-0 flex-1 basis-56', clase)}>
       <Icono n="search" />
-      <input type="search" className="ck-input" placeholder={placeholder} value={valor} onChange={(e) => onCambiar(e.target.value)}
-        aria-label={etiqueta} autoComplete="off" />
+      <input ref={ref} type="search" className="ck-input" placeholder={placeholder} value={valor} onChange={(e) => onCambiar(e.target.value)}
+        aria-label={etiqueta} aria-keyshortcuts={atajo ? '/' : undefined} autoComplete="off" />
+      {atajo && <span className="ck-kbd max-md:hidden" aria-hidden="true">/</span>}
     </label>
   );
 }
@@ -38,7 +53,6 @@ export function CajaBusqueda({ clase, children }: { clase?: string; children: Re
   return <div className={cn('ck-search relative', clase)}><Icono n="search" />{children}</div>;
 }
 
-/** Fila de la `Tabla` (en el celular pasa a tarjeta). */
 /** Barra de la lista sin búsqueda: título y botones (Nuevo, Exportar…). */
 export function BarraHerramientas({ clase, children }: { clase?: string; children: ReactNode }) {
   return <div className={cn('ck-lista__tools', clase)}>{children}</div>;
@@ -49,8 +63,12 @@ export function CeldaTitulo({ clase, children }: { clase?: string; children: Rea
   return <div className={cn('ck-fila__main ck-fila__t', clase)} role="cell">{children}</div>;
 }
 
-export function Fila({ clase, children }: { clase?: string; children: ReactNode }) {
-  return <div role="row" className={cn('ck-fila', clase)}>{children}</div>;
+/** Fila de la `Tabla` (en el celular pasa a tarjeta). `color` pinta la marca de la izquierda; `elegida`, su fondo. */
+export function Fila({ clase, color, elegida, indice, children }: {
+  clase?: string; color?: string; elegida?: boolean; /** Lugar en la lista: escalona la entrada. */ indice?: number; children: ReactNode;
+}) {
+  const estilo = color || indice !== undefined ? ({ '--k': color, '--i': indice } as CSSProperties) : undefined;
+  return <div role="row" className={cn('ck-fila', elegida && 'is-sel', clase)} style={estilo}>{children}</div>;
 }
 
 /** Celda principal: iniciales o ícono, el nombre (botón que abre el registro) y una línea de datos debajo o al lado. */

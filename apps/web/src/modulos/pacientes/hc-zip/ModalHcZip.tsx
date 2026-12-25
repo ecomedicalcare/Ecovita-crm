@@ -1,13 +1,18 @@
 import { useEffect, useRef, useState } from 'react';
 import type { PedidoHcMasivo, RespuestaHcMasivo } from '@ecovita/shared';
-import { Boton, Icono, Modal } from '@/kit';
+import { Boton, Icono, Modal, nf, plural } from '@/kit';
+import { Barra } from '@/components/ecognia/Avance';
+import { Aviso } from '@/components/ecognia/Bloques';
+import { cn } from '@/lib/utils';
 import { api } from '@/lib/api';
 import { armarZip, type Avance } from './zip';
 
 /**
  * «Exportar HC» de la lista: pide las historias (hasta 100), arma un PDF por paciente y el
- * ZIP aquí mismo, con barra de avance y opción de cancelar. Antes el CRM dejaba la pestaña en blanco hasta terminar.
+ * ZIP aquí mismo, con barra de avance y opción de cancelar.
  */
+const LINEA = 'flex items-start gap-2';
+
 type Estado =
   | { paso: 'leyendo' }
   | { paso: 'armando'; a: Avance }
@@ -64,22 +69,22 @@ export function ModalHcZip({ pedido, onCerrar }: { pedido: PedidoHcMasivo | null
         </>
       }
     >
-      <div className="eco-pac-zip" aria-live="polite">
-        {e.paso === 'error' ? (
-          <p className="eco-pac-zip__msg is-error"><Icono n="circle-alert" /> {e.msg}</p>
-        ) : (
+      <div className="grid gap-4 text-sm" aria-live="polite">
+        {e.paso === 'error' ? <Aviso tono="peligro" titulo="No se pudo preparar el ZIP">{e.msg}</Aviso> : (
           <>
-            <div className="eco-pac-zip__fila">
-              <b>{e.paso === 'leyendo' ? 'Leyendo las historias clínicas…' : e.paso === 'armando' ? `Generando PDF ${Math.min(e.a.hechos + 1, e.a.total)} de ${e.a.total}` : 'ZIP listo'}</b>
-              <span>{pct}%</span>
+            <div className="grid gap-2">
+              <div className="flex items-baseline justify-between gap-2">
+                <b>{e.paso === 'leyendo' ? 'Leyendo las historias clínicas…' : e.paso === 'armando' ? `Generando PDF ${Math.min(e.a.hechos + 1, e.a.total)} de ${e.a.total}` : 'ZIP listo'}</b>
+                <span className="text-muted-foreground tabular-nums">{pct} %</span>
+              </div>
+              <Barra valor={e.paso === 'leyendo' ? 4 : pct} clase="h-2" />
+              {e.paso === 'armando' && e.a.actual && <span className="break-words text-muted-foreground">{e.a.actual}</span>}
             </div>
-            <div className="ck-bar eco-pac-zip__bar"><i style={{ width: `${e.paso === 'leyendo' ? 4 : pct}%` }} /></div>
-            {e.paso === 'armando' && e.a.actual && <p className="eco-pac-zip__msg">{e.a.actual}</p>}
             {e.paso === 'listo' && (
-              <ul className="eco-pac-zip__res">
-                <li><Icono n="file-check-2" /> {e.ok} historia{e.ok === 1 ? '' : 's'} clínica{e.ok === 1 ? '' : 's'} en PDF</li>
-                {e.sinHc > 0 && <li className="is-warn"><Icono n="clipboard-x" /> {e.sinHc} sin historia clínica (anotados en el manifiesto)</li>}
-                {e.errores.length > 0 && <li className="is-error"><Icono n="triangle-alert" /> {e.errores.length} con error (ver _errores.txt)</li>}
+              <ul className="m-0 grid list-none gap-2 p-0 [&_svg]:size-4 [&_svg]:flex-none">
+                <li className={cn(LINEA, 'text-ok-texto')}><Icono n="file-check-2" /> {plural(e.ok, 'historia clínica', 'historias clínicas')} en PDF</li>
+                {e.sinHc > 0 && <li className={cn(LINEA, 'text-aviso-texto')}><Icono n="clipboard-x" /> {nf(e.sinHc)} sin historia clínica (la lista va dentro del ZIP)</li>}
+                {e.errores.length > 0 && <li className={cn(LINEA, 'text-destructive-texto')}><Icono n="triangle-alert" /> {nf(e.errores.length)} con error (detalle en _errores.txt, dentro del ZIP)</li>}
               </ul>
             )}
           </>

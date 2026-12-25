@@ -3,7 +3,7 @@ import { useNavigate, useSearchParams } from 'react-router-dom';
 import type { CitaHoyHc, FilaHc } from '@ecovita/shared';
 import { AccionesCabecera, Boton, BotonEnlace, Icono, Interruptor, toast } from '@/kit';
 import { useConsulta, useVista } from '@/lib/consulta';
-import { EnVivo } from '../pacientes/Seccion';
+import { EnVivo } from '@/kit/SeccionPagina';
 import * as api from './api';
 import { Lista, SeccionesHc } from './Lista';
 import { Datalists } from './listas';

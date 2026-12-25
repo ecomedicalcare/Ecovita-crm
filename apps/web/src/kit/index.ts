@@ -5,7 +5,7 @@
 export * from './formato';
 export * from './tema';
 export { Icono } from './Icono';
-export { Boton, BotonEnlace, BotonIcono, clasesBoton, type VarianteBoton } from './Boton';
+export { Boton, BotonEnlace, BotonIcono, EnlaceIcono, clasesBoton, type VarianteBoton } from './Boton';
 export { Modal, hayCapaAbierta } from './Modal';
 export { Panel } from './Panel';
 export { MiniSerie, MiniBarras, MiniMedidor } from './MiniSerie';
@@ -89,4 +89,5 @@ export { useCambios } from './useCambios';
 export { Pagina, CabeceraPagina, Apilado } from './Pagina';
 export { Lista, BarraLista, Buscador, CajaBusqueda, Fila, CeldaPrincipal, CeldaAcciones, BarraHerramientas, CeldaTitulo } from './Lista';
 export { Tarjeta, Codigo, BotonNombre, ConteoElegidos, CajaGrafica, Resumen, CeldaResumen, Rotulo, Cargando } from './Marcas';
+export { Seccion, EnVivo } from './SeccionPagina';
 export { useYaAbierto } from './useYaAbierto';

@@ -1,98 +1,76 @@
 import type { StatsPacientes } from '@ecovita/shared';
-import { Contador, Icono, hace, money, nf } from '@/kit';
 import { Link } from 'react-router-dom';
+import { Cargando, CeldaResumen, Contador, hace, Icono, MiniSerie, money, nf, plural } from '@/kit';
+import { Anillo, Barra } from '@/components/ecognia/Avance';
+import { CajaIcono, Insignia } from '@/components/ecognia/Insignias';
+import { SUAVE, type Tono } from '@/components/ecognia/tonos';
+import { cn } from '@/lib/utils';
+import { APAGADO, ENLACE, PENDIENTE, PENDIENTE_BOTON } from './clases';
 
 /**
- * Pulso de pacientes en el panel «Resumen»: tres indicadores (receta común: activos y salud en la primera fila; lo que
- * requiere atención; la curva de crecimiento junto a la dona de seguros; las altas son la gráfica principal).
- * Pacientes activos (número, «+N este mes», «N hoy», «mes pasado», curva suave del acumulado y último ingreso) ·
- * Salud de los expedientes (anillo de completitud, con HC, incompletos → filtro) · Requieren atención (alergias graves,
- * saldos, estudios por informar, certificados por vencer, sin HC; lo que tiene filtro lleva a él).
+ * Indicadores del panel «Resumen»: pacientes activos (cifra, altas del mes, de hoy y del mes pasado, curva del acumulado
+ * y último ingreso), salud de los expedientes (completitud, con historia clínica, incompletos → filtro) y lo que requiere
+ * atención (alergias graves, saldos, estudios por informar, certificados por vencer, sin historia). Lo que tiene filtro
+ * lleva a él. El orden del panel lo dan las clases `order-*`, junto con Analisis.
  */
 interface Props {
   s: StatsPacientes | undefined;
   irChip: (chip: string) => void;
 }
 
-/** Curva Catmull-Rom → Bézier (como pmSparkline): orgánica, con área en degradado y punto que late al final. */
-function Curva({ v }: { v: number[] }) {
-  if (v.length < 2) return <svg className="eco-pac-spark" viewBox="0 0 220 56" aria-hidden="true" />;
-  const W = 220, H = 56, n = v.length;
-  const min = Math.min(...v), rango = Math.max(1, Math.max(...v) - min);
-  const pts = v.map((x, i) => [i * (W / (n - 1)), H - 6 - ((x - min) / rango) * (H - 16)] as const);
-  let d = `M${pts[0]![0].toFixed(1)} ${pts[0]![1].toFixed(1)}`;
-  for (let i = 0; i < n - 1; i++) {
-    const p0 = pts[i - 1] ?? pts[i]!, p1 = pts[i]!, p2 = pts[i + 1]!, p3 = pts[i + 2] ?? p2;
-    d += ` C${(p1[0] + (p2[0] - p0[0]) / 6).toFixed(1)} ${(p1[1] + (p2[1] - p0[1]) / 6).toFixed(1)} ${(p2[0] - (p3[0] - p1[0]) / 6).toFixed(1)} ${(p2[1] - (p3[1] - p1[1]) / 6).toFixed(1)} ${p2[0].toFixed(1)} ${p2[1].toFixed(1)}`;
-  }
-  const [lx, ly] = pts[n - 1]!;
-  return (
-    <svg className="eco-pac-spark" viewBox="0 0 220 56" preserveAspectRatio="none" aria-hidden="true">
-      <defs><linearGradient id="ecoPacSpG" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="var(--ck-acc)" stopOpacity=".32" /><stop offset="1" stopColor="var(--ck-acc)" stopOpacity="0" /></linearGradient></defs>
-      <path className="eco-pac-spark__area" d={`${d} L${W} ${H} L0 ${H} Z`} fill="url(#ecoPacSpG)" />
-      <path className="eco-pac-spark__line" pathLength={1} d={d} />
-      <circle className="eco-pac-spark__ping" cx={lx} cy={ly} r="3" />
-      <circle className="eco-pac-spark__dot" cx={lx} cy={ly} r="3.4" />
-    </svg>
-  );
+function pendientes({ atencion: a, sinHc }: StatsPacientes) {
+  const p: { tono: Tono; icono: string; texto: string; detalle: string; chip?: string }[] = [];
+  if (a.alergiasCriticas) p.push({ tono: 'peligro', icono: 'siren', texto: `${nf(a.alergiasCriticas)} con alergia grave`, detalle: 'Revisar antes de indicar tratamientos' });
+  if (a.saldoN) p.push({ tono: 'peligro', icono: 'wallet', texto: `${nf(a.saldoN)} con saldo pendiente`, detalle: `${money(a.saldoMonto)} por cobrar`, chip: 'saldo' });
+  if (a.estudiosN) p.push({ tono: 'aviso', icono: 'microscope', texto: `${nf(a.estudiosN)} con estudio por informar`, detalle: 'Solicitados o en proceso', chip: 'estudio' });
+  if (a.certPorVencer) p.push({ tono: 'aviso', icono: 'scroll-text', texto: `${plural(a.certPorVencer, 'certificado')} por vencer`, detalle: 'En los próximos 15 días' });
+  if (sinHc) p.push({ tono: 'info', icono: 'clipboard-x', texto: `${nf(sinHc)} sin historia clínica`, detalle: 'Aún no tienen expediente clínico', chip: 'sin_hc' });
+  return p.length ? p : [{ tono: 'ok' as Tono, icono: 'circle-check', texto: 'Todo al día', detalle: 'No hay pendientes que requieran atención.' }];
 }
 
 export function Pulso({ s, irChip }: Props) {
-  if (!s) return <div className="eco-pac-pulso" aria-busy="true">{[0, 1, 2].map((i) => <article key={i} className="eco-pac-blob is-cargando" />)}</div>;
-  const a = s.atencion;
-  const care: [string, string, string, string, string][] = [];
-  if (a.alergiasCriticas) care.push(['danger', 'siren', `${nf(a.alergiasCriticas)} con alergia grave`, 'Revisar antes de indicar tratamientos', '']);
-  if (a.saldoN) care.push(['danger', 'wallet', `${nf(a.saldoN)} con saldo pendiente`, `${money(a.saldoMonto)} por cobrar`, 'saldo']);
-  if (a.estudiosN) care.push(['warn', 'microscope', `${nf(a.estudiosN)} con estudio por informar`, 'Solicitados o en proceso', 'estudio']);
-  if (a.certPorVencer) care.push(['warn', 'scroll-text', `${nf(a.certPorVencer)} certificado${a.certPorVencer === 1 ? '' : 's'} por vencer`, 'En los próximos 15 días', '']);
-  if (s.sinHc) care.push(['info', 'clipboard-x', `${nf(s.sinHc)} sin historia clínica`, 'Aún no tienen expediente clínico', 'sin_hc']);
+  if (!s) return <>{['Pacientes activos', 'Salud de los expedientes', 'Requieren atención'].map((t) => <CeldaResumen key={t} titulo={t}><Cargando n={2} /></CeldaResumen>)}</>;
   return (
-    <div className="eco-pac-pulso">
-      <article className="eco-pac-blob eco-pac-blob--main order-5">
-        <span className="eco-pac-blob__lbl">Pacientes activos</span>
-        <b className="eco-pac-big"><Contador valor={s.activos} /></b>
-        <div className="eco-pac-delta">
-          <span className={`eco-pac-pill ${s.nuevosMes > 0 ? 'is-up' : 'is-eq'}`}><Icono n={s.nuevosMes > 0 ? 'trending-up' : 'minus'} /> +{nf(s.nuevosMes)} este mes</span>
-          {s.nuevosHoy > 0 && <span className="eco-pac-pill is-hoy"><Icono n="sparkles" /> {nf(s.nuevosHoy)} hoy</span>}
-          <small>mes pasado: {nf(s.nuevosMesAnt)}</small>
+    <>
+      <CeldaResumen titulo="Pacientes activos" clase="order-5 gap-2">
+        <b className="text-4xl leading-none font-extrabold tracking-tight text-foreground tabular-nums"><Contador valor={s.activos} /></b>
+        <div className="flex flex-wrap items-center gap-2">
+          <Insignia tono={s.nuevosMes > 0 ? 'ok' : 'neutro'} icono={s.nuevosMes > 0 ? 'trending-up' : 'minus'}>+{nf(s.nuevosMes)} este mes</Insignia>
+          {s.nuevosHoy > 0 && <Insignia tono="info" icono="sparkles">{nf(s.nuevosHoy)} hoy</Insignia>}
+          <span className={APAGADO}>Mes pasado: {nf(s.nuevosMesAnt)}</span>
         </div>
-        <Curva v={s.serie.acumulado} />
-        <span className="eco-pac-ult">
-          {s.ultimo ? <><Icono n="user-round-plus" /> Último ingreso: <Link to={`/pacientes/${s.ultimo.id}`}>{s.ultimo.nombre}</Link> · {hace(s.ultimo.alta)}</> : 'Aún no hay pacientes'}
+        <MiniSerie v={s.serie.acumulado} punto={false} className="mt-auto h-16 w-full text-marca" />
+        <span className={APAGADO}>
+          {s.ultimo ? <>Último ingreso: <Link to={`/pacientes/${s.ultimo.id}`} className={cn(ENLACE, 'font-semibold text-foreground')}>{s.ultimo.nombre}</Link> · {hace(s.ultimo.alta)}</> : 'Aún no hay pacientes'}
         </span>
-      </article>
+      </CeldaResumen>
 
-      <article className="eco-pac-blob eco-pac-blob--ring order-2">
-        <span className="eco-pac-blob__lbl">Salud de los expedientes</span>
-        <div className="eco-pac-ringwrap">
-          <div className="eco-pac-ring" style={{ ['--p' as string]: s.compProm }} role="img" aria-label={`Completitud promedio ${s.compProm} %`}>
-            <b>{s.compProm} %</b><small>completo</small>
+      <CeldaResumen titulo="Salud de los expedientes" clase="order-2 gap-4">
+        <div className="flex flex-1 flex-wrap items-center gap-4">
+          <Anillo valor={s.compProm} etiqueta={`Completitud promedio: ${s.compProm} %`} clase="size-28 p-2.5">
+            <span className="grid content-center justify-items-center rounded-full bg-card" aria-hidden="true"><b className="text-2xl leading-none font-extrabold tabular-nums">{s.compProm} %</b><small className={APAGADO}>completo</small></span>
+          </Anillo>
+          <div className="grid min-w-0 flex-1 basis-40 gap-4">
+            <div className="grid gap-1">
+              <span className={APAGADO}>Con historia clínica</span>
+              <b className="text-sm tabular-nums">{nf(s.conHc)} de {nf(s.activos)} · {s.pctHc} %</b>
+              <Barra valor={s.pctHc} />
+            </div>
+            <button type="button" className={cn(PENDIENTE_BOTON, 'border-border bg-transparent')} onClick={() => irChip('incompletos')}>
+              <span className="grid min-w-0 flex-1"><span className={APAGADO}>Expedientes incompletos</span><b className="tabular-nums">{nf(s.incompletos)}</b></span><Icono n="arrow-right" />
+            </button>
           </div>
-          <ul className="eco-pac-mini">
-            <li>
-              <span className="eco-pac-mini__k">Con historia clínica</span><span className="eco-pac-mini__v">{nf(s.conHc)} de {nf(s.activos)} · {s.pctHc} %</span>
-              <span className="eco-pac-hcbar"><i style={{ width: `${s.pctHc}%` }} /></span>
-            </li>
-            <li>
-              <button type="button" className="eco-pac-mini__btn" onClick={() => irChip('incompletos')}>
-                <span className="eco-pac-mini__k">Expedientes incompletos</span><span className="eco-pac-mini__v">{nf(s.incompletos)}</span><Icono n="arrow-right" />
-              </button>
-            </li>
-          </ul>
         </div>
-      </article>
+      </CeldaResumen>
 
-      <article className="eco-pac-blob eco-pac-blob--care order-3">
-        <span className="eco-pac-blob__lbl">Requieren atención</span>
-        <ul className="eco-pac-care">
-          {care.length ? care.map(([t, i, txt, sub, chip]) => {
-            const dentro = <><span className="eco-pac-care__ico"><Icono n={i} /></span><span className="eco-pac-care__t"><b>{txt}</b><small>{sub}</small></span>{chip && <Icono n="arrow-right" />}</>;
-            return <li key={txt} className={`is-${t}`}>{chip ? <button type="button" onClick={() => irChip(chip)}>{dentro}</button> : <div>{dentro}</div>}</li>;
-          }) : (
-            <li className="is-ok"><div><span className="eco-pac-care__ico"><Icono n="circle-check" /></span><span className="eco-pac-care__t"><b>Todo al día</b><small>No hay pendientes que requieran atención.</small></span></div></li>
-          )}
+      <CeldaResumen titulo="Requieren atención" clase="order-3 gap-2">
+        <ul className="m-0 grid list-none gap-2 p-0">
+          {pendientes(s).map(({ tono, icono, texto, detalle, chip }) => {
+            const dentro = <><CajaIcono icono={icono} tono={tono} /><span className="grid min-w-0 flex-1"><b className="font-semibold">{texto}</b><span className={APAGADO}>{detalle}</span></span>{chip && <Icono n="arrow-right" />}</>;
+            return <li key={texto}>{chip ? <button type="button" className={cn(PENDIENTE_BOTON, SUAVE[tono])} onClick={() => irChip(chip)}>{dentro}</button> : <div className={cn(PENDIENTE, SUAVE[tono])}>{dentro}</div>}</li>;
+          })}
         </ul>
-      </article>
-    </div>
+      </CeldaResumen>
+    </>
   );
 }

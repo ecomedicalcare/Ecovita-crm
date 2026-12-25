@@ -32,9 +32,9 @@ export function Tabla({ etiqueta, cols, cabeceras, acciones = true, clase, selec
         <div className={cn('ck-filas is-cols', !s && 'is-sinchk', clase)} role="table" aria-label={etiqueta}
           style={{ '--filas-cols': s ? `var(--filas-chk, 2rem) ${cols}` : cols } as CSSProperties}>
           <div className="ck-fila is-cab" role="row">
-            {s && <><label className="ck-fila__chk"><input type="checkbox" aria-label="Elegir toda la página" checked={s.todos}
+            {s && <><label className="ck-fila__chk" role="columnheader"><input type="checkbox" aria-label="Elegir toda la página" checked={s.todos}
               ref={(el) => { if (el) el.indeterminate = s.parcial; }} onChange={s.alternar} /></label>
-              <span className="ck-fila__cab-tarj">Elegir toda la página</span></>}
+              <span className="ck-fila__cab-tarj" aria-hidden="true">Elegir toda la página</span></>}
             {cabeceras.map((c, i) => {
               const t = typeof c === 'string' ? c : c.texto, num = typeof c !== 'string' && c.num;
               return <span key={`${i}-${t}`} role="columnheader" className={cn(num && 'text-right')}>{t}</span>;
@@ -50,8 +50,8 @@ export function Tabla({ etiqueta, cols, cabeceras, acciones = true, clase, selec
 }
 
 /** Casilla de una fila (primera celda cuando la tabla lleva `seleccion`). */
-export function Marca({ marcada, alternar, etiqueta }: { marcada: boolean; alternar: () => void; etiqueta: string }) {
-  return <label className="ck-fila__chk" role="cell"><input type="checkbox" checked={marcada} onChange={alternar} aria-label={etiqueta} /></label>;
+export function Marca({ marcada, alternar, etiqueta, suelta }: { marcada: boolean; alternar: () => void; etiqueta: string; /** Fuera de una tabla (en una tarjeta). */ suelta?: boolean }) {
+  return <label className="ck-fila__chk" role={suelta ? undefined : 'cell'}><input type="checkbox" checked={marcada} onChange={alternar} aria-label={etiqueta} /></label>;
 }
 
 /** Celda con su etiqueta (visible solo cuando la fila es tarjeta, en el celular). Con `num`, cifra a la derecha. */

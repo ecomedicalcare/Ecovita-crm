@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import type { CoincidenciaDup, LecturaDoc, TipoDocLector } from '@ecovita/shared';
-import { Boton, Icono, Vacio, confirmar, toast } from '@/kit';
+import { Boton, Codigo, Icono, Vacio, confirmar, toast } from '@/kit';
 import { invalidar, useConsulta } from '@/lib/consulta';
 import * as api from '../api';
 import { ModalLector } from '../lector/ModalLector';
@@ -103,7 +103,7 @@ export function PaginaFormPaciente() {
       <header className="ck-header">
         <div>
           <h1 className="ck-title"><span className="ck-title__ico"><Icono n={id ? 'user-round-pen' : 'user-round-plus'} /></span> {id ? 'Editar paciente' : 'Nuevo paciente'}</h1>
-          <p className="ck-sub">{id ? <><span className="eco-pac-code">{guardado?.codigo}</span> · {`${guardado?.nombre ?? ''} ${guardado?.apellido ?? ''}`}</>
+          <p className="ck-sub">{id ? <><Codigo>{guardado?.codigo}</Codigo> · {`${guardado?.nombre ?? ''} ${guardado?.apellido ?? ''}`}</>
             : 'Solo el nombre y el apellido son obligatorios. A la derecha ves el carnet del paciente completarse mientras escribes.'}</p>
         </div>
       </header>

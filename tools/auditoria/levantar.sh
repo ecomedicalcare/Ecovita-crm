@@ -30,5 +30,5 @@ export DB_HOST=127.0.0.1 DB_NAME=no_se_usa DB_USER=no_se_usa DB_PASSWORD='' COOK
 (cd apps/web && LOG="$LOG" setsid sh -c 'echo $$ > "$LOG/web.pid"; exec npx vite preview --port 5173 --strictPort' < /dev/null > "$LOG/web.log" 2>&1 &)
 for i in $(seq 60); do curl -sf localhost:4000/api/health >/dev/null && curl -sf localhost:5173/login >/dev/null && break; sleep 1; done
 curl -sf localhost:4000/api/health >/dev/null || { echo "✗ La API no arrancó: $LOG/api.log"; exit 1; }
-[ "${SIN_BASE:-}" = "1" ] || node tools/auditoria/sembrar-demo.mjs
+[ "${SIN_BASE:-}" = "1" ] || { node tools/auditoria/sembrar-demo.mjs; psql -q -v ON_ERROR_STOP=1 -f tools/auditoria/sembrar-pacientes.sql; }
 echo "✓ Ecognia en http://localhost:5173 · usuario $E2E_USUARIO (ficticio) · registros en $LOG"
