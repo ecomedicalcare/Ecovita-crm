@@ -26,15 +26,22 @@ interface Props {
 export function Panel({ abierto, onCerrar, antetitulo, iconoAntetitulo, nombre, meta, ancho, acento, pie, className = '', children }: Props) {
   const [montado, visible] = useTransicionCapa(abierto);
   const ref = useRef<HTMLElement>(null);
+  // BTN-003 (25-dic-2026): quién tenía el foco al abrir, para devolvérselo al cerrar (igual que en Modal)
+  const previo = useRef<HTMLElement | null>(null);
+  if (abierto && !previo.current && typeof document !== 'undefined') previo.current = document.activeElement as HTMLElement | null;
   // hon-4c2b (BTN-hon4c2-003): al montarse el aside todavía es «invisible» y el navegador no enfoca nada dentro; el foco
-  // entra cuando ya está visible (si quien lo abrió no lo puso ya en otro control del panel).
+  // entra cuando ya está visible (si quien lo abrió no lo puso ya en otro control del panel). Con «reducir movimiento» el
+  // botón tarda un cuadro más que el aside en verse: se reintenta unos cuadros (BTN-004).
   useEffect(() => {
     if (!visible) return;
-    const id = requestAnimationFrame(() => {
+    let intentos = 0;
+    const enfocar = () => {
       const el = ref.current;
       if (!el || el.contains(document.activeElement)) return;
       (el.querySelector<HTMLElement>('[data-autofocus]') ?? el.querySelector<HTMLElement>('.ck-iconbtn'))?.focus({ preventScroll: true });
-    });
+      if (!el.contains(document.activeElement) && ++intentos < 20) id = requestAnimationFrame(enfocar);
+    };
+    let id = requestAnimationFrame(enfocar);
     return () => cancelAnimationFrame(id);
   }, [visible]);
 
@@ -51,6 +58,14 @@ export function Panel({ abierto, onCerrar, antetitulo, iconoAntetitulo, nombre, 
           onPointerDownOutside={(e) => e.preventDefault()}
           onInteractOutside={(e) => e.preventDefault()}
           onOpenAutoFocus={(e) => e.preventDefault()}
+          onCloseAutoFocus={(e) => {
+            e.preventDefault();
+            const p = previo.current, a = document.activeElement;
+            previo.current = null;
+            // Si el usuario ya pasó a otro control mientras se cerraba, se queda ahí
+            if (a && a !== document.body && !ref.current?.contains(a)) return;
+            if (p?.isConnected) p.focus({ preventScroll: true });
+          }}
         >
           <aside ref={ref} className={`ck-drawer ${ancho ? 'ck-drawer--wide' : ''} ${visible ? 'is-open' : ''} ${className}`} style={estilo}>
             <div className="ck-drawer__head">

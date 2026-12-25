@@ -1,4 +1,5 @@
-import type { ReactNode } from 'react';
+import type { CSSProperties, ReactNode } from 'react';
+import { Link } from 'react-router-dom';
 import { cn } from '@/lib/utils';
 import { Icono } from './Icono';
 
@@ -21,14 +22,18 @@ export function BarraLista({ etiqueta = 'Buscar y filtrar', clase, children }: {
 }
 
 /** Campo de búsqueda con su lupa. */
-export function Buscador({ valor, onCambiar, placeholder, etiqueta, clase }: {
+export function Buscador({ valor, onCambiar, placeholder, etiqueta, clase, id, tecla }: {
   valor: string; onCambiar: (v: string) => void; placeholder: string; etiqueta: string; clase?: string;
+  id?: string;
+  /** Tecla que enfoca la búsqueda («/»): se muestra al final del campo; el atajo lo pone la página. */
+  tecla?: string;
 }) {
   return (
     <label className={cn('ck-search min-w-0 flex-1 basis-56', clase)}>
       <Icono n="search" />
-      <input type="search" className="ck-input" placeholder={placeholder} value={valor} onChange={(e) => onCambiar(e.target.value)}
-        aria-label={etiqueta} autoComplete="off" />
+      <input id={id} type="search" className="ck-input" placeholder={placeholder} value={valor} onChange={(e) => onCambiar(e.target.value)}
+        aria-label={etiqueta} aria-keyshortcuts={tecla} autoComplete="off" />
+      {tecla && <span className="ck-kbd" aria-hidden="true">{tecla}</span>}
     </label>
   );
 }
@@ -49,17 +54,32 @@ export function CeldaTitulo({ clase, children }: { clase?: string; children: Rea
   return <div className={cn('ck-fila__main ck-fila__t', clase)} role="cell">{children}</div>;
 }
 
-export function Fila({ clase, children }: { clase?: string; children: ReactNode }) {
-  return <div role="row" className={cn('ck-fila', clase)}>{children}</div>;
+export function Fila({ clase, marcada, color, onAbrir, children }: {
+  clase?: string;
+  /** Elegida en la selección múltiple. */
+  marcada?: boolean;
+  /** Color del estado: la franja fina del borde izquierdo. */
+  color?: string;
+  /** Clic en cualquier parte de la fila que no sea un control (para teclado, la misma acción va en un botón de la fila). */
+  onAbrir?: () => void;
+  children: ReactNode;
+}) {
+  return (
+    <div role="row" aria-selected={marcada} className={cn('ck-fila', onAbrir && 'is-click', marcada && 'is-sel', clase)}
+      style={color ? ({ '--k': color } as CSSProperties) : undefined}
+      onClick={onAbrir && ((e) => { if (!(e.target as HTMLElement).closest('a, button, input, label')) onAbrir(); })}>{children}</div>
+  );
 }
 
 /** Celda principal: iniciales o ícono, el nombre (botón que abre el registro) y una línea de datos debajo o al lado. */
-export function CeldaPrincipal({ inicio, nombre, onAbrir, detalle, junto }: {
+export function CeldaPrincipal({ inicio, nombre, onAbrir, href, detalle, junto }: {
   inicio?: ReactNode; nombre: ReactNode; onAbrir?: () => void; detalle?: ReactNode;
+  /** El nombre como enlace a la pantalla del registro (se puede abrir en otra pestaña). */
+  href?: string;
   /** Datos cortos que van en la misma línea del nombre (código, socio…), en gris pequeño. */
   junto?: ReactNode;
 }) {
-  const n = onAbrir
+  const n = href ? <Link className="ck-rec__name ck-link inline" to={href}>{nombre}</Link> : onAbrir
     ? <button type="button" className="ck-rec__name ck-link inline text-left" onClick={onAbrir}>{nombre}</button>
     : <span className="ck-rec__name inline">{nombre}</span>;
   return (
