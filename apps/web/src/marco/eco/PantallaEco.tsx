@@ -27,6 +27,8 @@ const ESTADO = { reposo: 'Listo', habla: 'Hablando', piensa: 'Buscando' } as con
 export function PantallaEco({ abierto, onCerrar }: { abierto: boolean; onCerrar: () => void }) {
   // Solo la pantalla, nunca el número del registro abierto
   const pagina = useLocation().pathname.replace(/\/(?=[^/]*\d).*$/, '') || '/', eco = useEco(pagina);
+  // La voz empieza apagada; si la enciende, sigue así al volver a abrir (hasta recargar)
+  const [voz, setVoz] = useState(false);
   const volver = useRef<() => void>(() => undefined);
   // Primero la esfera regresa a su botón y luego se cierra el fondo
   const cerrar = () => { volver.current(); setTimeout(onCerrar, sinMovimiento() ? 0 : 240); };
@@ -35,7 +37,7 @@ export function PantallaEco({ abierto, onCerrar }: { abierto: boolean; onCerrar:
       <D.Portal>
         <D.Content data-theme="dark" aria-describedby={undefined} onOpenAutoFocus={(e) => e.preventDefault()} onCloseAutoFocus={alCerrar}
           className="eco-noche fixed inset-0 text-foreground outline-none animable:data-[state=closed]:animate-eco-cierra animable:data-[state=open]:animate-eco-abre">
-          <Interior eco={eco} pagina={pagina} onCerrar={cerrar} onIrse={onCerrar} volver={volver} />
+          <Interior eco={eco} pagina={pagina} onCerrar={cerrar} onIrse={onCerrar} volver={volver} abierto={abierto} voz={voz} setVoz={setVoz} />
         </D.Content>
       </D.Portal>
     </D.Root>
@@ -49,13 +51,13 @@ function alCerrar(e: Event) {
   b?.focus({ preventScroll: true });
 }
 
-interface P { eco: ReturnType<typeof useEco>; pagina: string; onCerrar: () => void; onIrse: () => void; volver: { current: () => void } }
+interface P { eco: ReturnType<typeof useEco>; pagina: string; onCerrar: () => void; onIrse: () => void; volver: { current: () => void }; abierto: boolean; voz: boolean; setVoz: (v: boolean) => void }
 
-function Interior({ eco, pagina, onCerrar, onIrse, volver }: P) {
+function Interior({ eco, pagina, onCerrar, onIrse, volver, abierto, voz, setVoz }: P) {
   const navegar = useNavigate(), raiz = useRef<HTMLDivElement>(null), lienzo = useRef<HTMLCanvasElement>(null), escena = useRef<Escena | null>(null);
   const [vista, setVista] = useState<Vista>('esfera'), [elegida, setElegida] = useState<string | null>(null), [salidas, setSalidas] = useState(0), [txt, setTxt] = useState('');
   const [raton] = useState(() => matchMedia('(pointer: fine)').matches);
-  const guion = useGuion(useCallback((m) => { if (escena.current) escena.current.esfera.modo = m; }, []));
+  const guion = useGuion(useCallback((m) => { if (escena.current) escena.current.esfera.modo = m; }, []), voz, setVoz);
   const { decir, pensar, reposar } = guion;
   const { datos: res, error, recargar } = useConsulta(api.CLAVE_RESUMEN, api.resumen, { frescoMs: 20_000 });
   const clave = api.claveInicio(pagina), { datos: ini } = useConsulta(clave, () => api.inicio(clave));
@@ -71,17 +73,25 @@ function Interior({ eco, pagina, onCerrar, onIrse, volver }: P) {
     return () => { clearTimeout(id); e?.fin(); escena.current = null; };
   }, []); // eslint-disable-line react-hooks/exhaustive-deps
 
+  // Si se vuelve a abrir mientras se estaba cerrando, la esfera regresa a su sitio
+  useEffect(() => { if (abierto) escena.current?.quedarse(); }, [abierto]);
+
   // Las tarjetas salen una a una; al volver a la esfera o tocarla, otra vez
-  const [vuelta, setVuelta] = useState(0), hay = !!res, total = tarjetas.length;
+  const [vuelta, setVuelta] = useState(0), hay = !!res, total = tarjetas.length, frase = useRef('');
+  frase.current = res?.frase ?? '';
   useEffect(() => {
-    if (!hay) { pensar(); return; }
     if (vista !== 'esfera') return;
-    if (sinMovimiento()) { setSalidas(total); decir(res.frase, guion.voz); return; }
+    if (!hay) { if (error) reposar(); else pensar(); return; }
+    if (sinMovimiento()) { setSalidas(total); decir(frase.current, voz); return; }
     setSalidas(0);
-    const t = setTimeout(() => decir(res.frase, guion.voz), vuelta ? 0 : 500);
+    const t = setTimeout(() => decir(frase.current, voz), vuelta ? 0 : 500);
     const ids = Array.from({ length: total }, (_, i) => setTimeout(() => { setSalidas(i + 1); escena.current?.esfera.destello(); }, (vuelta ? 200 : 800) + i * 240));
     return () => { clearTimeout(t); ids.forEach(clearTimeout); };
-  }, [hay, total, vista, vuelta]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [hay, total, vista, vuelta, !!error]); // eslint-disable-line react-hooks/exhaustive-deps
+  // Los datos cambiaron con la frase ya dicha: se escribe la nueva, para que nunca contradiga las cifras
+  useEffect(() => {
+    if (vista === 'esfera' && res && guion.frase && guion.frase !== res.frase) decir(res.frase, false);
+  }, [res?.frase, guion.frase]); // eslint-disable-line react-hooks/exhaustive-deps
   // Cada cambio de vista mueve la esfera a su hueco y los hilos a lo que ya salió (otra vez cuando termina la entrada)
   useEffect(() => {
     if (!vuelta && !salidas && vista === 'esfera') return;
@@ -95,17 +105,19 @@ function Interior({ eco, pagina, onCerrar, onIrse, volver }: P) {
   const visto = useRef(ultimo?.respuesta ? ultimo.id : 0);
   useEffect(() => {
     if (!ultimo || visto.current === ultimo.id) return;
+    if (resp) visto.current = ultimo.id;
+    // Fuera del chat no interrumpe lo que Eco está diciendo
+    if (vista !== 'chat') return;
     if (ultimo.error) return reposar();
     if (!resp) return pensar();
-    visto.current = ultimo.id;
     escena.current?.esfera.destello();
-    decir(resp.voz, guion.voz, false);
+    decir(resp.voz, voz, false);
   }, [ultimo?.id, resp, ultimo?.error]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const esfera = () => { setElegida(null); setVista('esfera'); setVuelta((v) => v + 1); };
-  const chat = () => { reposar(); setVista('chat'); };
+  const chat = () => { if (eco.pensando) pensar(); else reposar(); setVista('chat'); };
   const abrir = (t: TarjetaEco) => {
-    setElegida(t.clave); setVista('detalle'); decir(t.frase, guion.voz, false); escena.current?.esfera.destello();
+    setElegida(t.clave); setVista('detalle'); decir(t.frase, voz, false); escena.current?.esfera.destello();
     requestAnimationFrame(() => raiz.current?.querySelector<HTMLElement>('[data-eco-foco]')?.focus({ preventScroll: true }));
   };
   const tocar = (t: TemaEco, de?: (typeof eco.turnos)[number]) => { setVista('chat'); eco.tocar(t, de); };
@@ -124,20 +136,20 @@ function Interior({ eco, pagina, onCerrar, onIrse, volver }: P) {
   );
   const palabras = guion.frase.split(' ');
   return (
-    <div ref={raiz} className="absolute inset-0 flex flex-col gap-2 p-4 max-xs:p-2">
+    <div ref={raiz} className="absolute inset-0 flex flex-col gap-4 p-4 max-xs:gap-2 max-xs:p-2 md:gap-6 md:p-6 apaisado:gap-2 apaisado:p-2">
       <canvas ref={lienzo} aria-hidden="true" className="pointer-events-none absolute inset-0 size-full" />
-      <header className="relative flex items-center gap-2 xxs:gap-1">
+      <header className="relative flex items-center gap-2">
         <div className="mr-auto min-w-0 xxs:sr-only">
           <D.Title className="m-0 text-lg leading-tight font-semibold">Eco</D.Title>
           <p role="status" className="m-0 text-xs text-muted-foreground">{ESTADO[guion.modo]}</p>
         </div>
         <Alternar etiqueta="Cómo ver a Eco" valor={vista === 'chat' ? 'chat' : 'esfera'} opciones={[{ valor: 'esfera', etiqueta: 'Esfera' }, { valor: 'chat', etiqueta: 'Chat' }]} onCambiar={(v) => (v === 'chat' ? chat() : esfera())} />
-        <BotonIcono icono="volume-2" etiqueta="Leer en voz alta" aria-pressed={guion.voz} className={cn('pointer-coarse:size-12', guion.voz && 'border-menta text-menta')} onClick={conVoz} />
+        <BotonIcono icono="volume-2" etiqueta="Leer en voz alta" aria-pressed={voz} className={cn('pointer-coarse:size-12', voz && 'border-menta text-menta')} onClick={conVoz} />
         <BotonIcono icono="x" etiqueta="Cerrar" data-eco-cerrar="" className="pointer-coarse:size-12" onClick={onCerrar} />
       </header>
 
       {/* En pantallas muy chicas todo se desliza junto: la esfera, los resultados y la frase */}
-      <main data-eco-ventana className="relative flex min-h-0 flex-1 flex-col gap-2 scroll-oculto max-xs:overflow-y-auto">
+      <main data-eco-ventana className="relative flex min-h-0 flex-1 flex-col gap-4 scroll-oculto max-xs:gap-2 max-xs:overflow-y-auto md:gap-6 apaisado:gap-2 apaisado:overflow-y-auto">
         {vista === 'esfera' && (
           <>
             <Resultados tarjetas={tarjetas} salidas={salidas} onAbrir={abrir}>{hueco('absolute inset-0', 'Repetir el resumen')}</Resultados>
@@ -157,11 +169,12 @@ function Interior({ eco, pagina, onCerrar, onIrse, volver }: P) {
       </main>
 
       <footer className="relative mx-auto flex w-full max-w-3xl flex-col gap-2">
-        {vista !== 'detalle' && !(vista === 'chat' && eco.turnos.length) && !!ini?.sugerencias.length && <Temas enLinea etiqueta="Preguntas para empezar" temas={ini.sugerencias.slice(0, 4)} onTocar={(t) => tocar(t)} />}
+        {/* Con el celular acostado no hay alto para las sugerencias: quedan en el chat */}
+        {vista !== 'detalle' && !(vista === 'chat' && eco.turnos.length) && !!ini?.sugerencias.length && <div className={cn(vista === 'esfera' && 'apaisado:hidden')}><Temas enLinea etiqueta="Preguntas para empezar" temas={ini.sugerencias.slice(0, 4)} onTocar={(t) => tocar(t)} /></div>}
         <form className="flex w-full items-end gap-2 max-xs:flex-col max-xs:items-stretch" onSubmit={(e) => { e.preventDefault(); mandar(); }}>
           <Campo className="flex-1" aria-label="Escribe tu pregunta" placeholder="Pregúntale a Eco" maxLength={300} autoComplete="off" enterKeyHint="send" value={txt}
             claseEntrada="min-h-12" aria-describedby="eco-nota" onChange={(e) => setTxt(e.target.value)} />
-          <Boton type="submit" variante="primary" icono="send" className="min-h-12 max-xs:w-full" disabled={eco.pensando}>Preguntar</Boton>
+          <Boton type="submit" variante={vista === 'detalle' ? 'soft' : 'primary'} icono="send" className="min-h-12 max-xs:w-full" disabled={eco.pensando}>Preguntar</Boton>
         </form>
         <p id="eco-nota" className="m-0 text-center text-xs text-muted-foreground">No escribas nombres ni datos de pacientes.</p>
       </footer>

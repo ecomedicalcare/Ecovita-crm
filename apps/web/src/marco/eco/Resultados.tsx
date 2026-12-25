@@ -29,16 +29,16 @@ export function Resultados({ tarjetas, salidas, onAbrir, children }: { tarjetas:
   // Con pocos módulos (médico, recepción) las filas se reparten para que queden a la altura de la esfera
   const filas = Math.min(3, Math.max(1, Math.ceil(tarjetas.length / 2))), alto = ['', 'md:grid-rows-1', 'md:grid-rows-2', 'md:grid-rows-3'][filas], cubre = ['', 'md:row-span-1', 'md:row-span-2', 'md:row-span-3'][filas];
   return (
-    <div className={cn('grid min-h-0 flex-1 grid-cols-2 gap-x-2 gap-y-2 overflow-y-auto scroll-oculto max-xs:flex-none max-xs:overflow-visible grid-rows-eco md:grid-cols-3 xxs:grid-cols-1', alto)}>
+    <div className={cn('grid min-h-0 flex-1 grid-cols-2 gap-x-2 gap-y-2 overflow-y-auto scroll-oculto max-xs:flex-none max-xs:overflow-visible apaisado:flex-none apaisado:overflow-visible grid-rows-eco md:grid-cols-3 xxs:grid-cols-1', alto)}>
       <div className={cn('relative col-span-2 min-h-32 md:col-span-1 md:col-start-2 md:row-start-1 xxs:col-span-1', cubre)}>{children}</div>
       {tarjetas.map((t, i) => {
         const izq = i % 2 === 0, medio = filas === 3 && (i === 2 || i === 3), visible = i < salidas;
         return (
           <button key={t.clave} type="button" data-clave={t.clave} data-eco-hilo={visible ? (izq ? 'izq' : 'der') : undefined} tabIndex={visible ? 0 : -1}
             aria-label={`${t.titulo}: ${escribir(t, t.valor)} ${t.texto}. ${t.detalle}`} onClick={() => onAbrir(t)}
-            className={cn('min-h-12 min-w-0 cursor-pointer self-center rounded-lg px-4 py-2 transition duration-500 hover:bg-foreground/8 focus-visible:outline-2 focus-visible:outline-ring',
+            className={cn('min-h-12 min-w-0 cursor-pointer self-start rounded-lg p-2 transition duration-500 md:self-center hover:bg-foreground/8 focus-visible:outline-2 focus-visible:outline-ring',
               izq ? 'text-left md:col-start-1 md:justify-self-end md:text-right' : 'text-right md:col-start-3 md:justify-self-start md:text-left xxs:text-left',
-              medio && (izq ? 'lg:mr-12' : 'lg:ml-12'), visible ? 'opacity-100' : 'translate-y-2 scale-95 opacity-0')}>
+              medio && (izq ? 'lg:mr-12' : 'lg:ml-12'), visible ? 'opacity-100' : 'pointer-events-none translate-y-2 scale-95 opacity-0')}>
             <Cifra t={t} visible={visible} />
             <span className="block text-sm font-semibold break-words text-foreground">{t.texto}</span>
             <span className="block text-xs break-words text-muted-foreground">{t.titulo}. {t.detalle}</span>

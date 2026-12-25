@@ -4,7 +4,7 @@ import type { Turno } from './useEco';
 
 const BURBUJA = 'min-w-0 rounded-lg text-sm break-words';
 /** Botón de tema: puede ocupar varias líneas (nada se corta) y crece a 48 px en táctil. */
-const TEMA = 'h-auto min-h-8 max-w-full py-2 text-left whitespace-normal pointer-coarse:min-h-12';
+const TEMA = 'h-auto min-h-10 max-w-full py-2 text-left whitespace-normal pointer-coarse:min-h-12';
 
 /** Texto de la guía: solo entiende **negrita**; lo demás se escribe tal cual (nunca HTML). */
 function Texto({ t }: { t: string }) {

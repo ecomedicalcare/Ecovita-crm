@@ -70,6 +70,7 @@ test('el chat: contesta, lleva a la pantalla, y aprende lo que no sabía', async
   await expect(page).toHaveURL(/\/pacientes/);
   await expect(eco).toBeHidden();
   eco = await abrir(page);
+  await eco.getByRole('radio', { name: 'Chat' }).click();
   await expect(eco.getByRole('heading', { name: 'Eso todavía no me lo sé' })).toBeVisible();
   await eco.getByRole('button', { name: 'Cerrar' }).click();
 

@@ -18,7 +18,7 @@ export function origenEco(): Lugar {
   return { x: innerWidth / 2, y: innerHeight / 2, r: CHICA };
 }
 
-export interface Escena { esfera: Esfera; colocar: () => void; volver: () => void; fin: () => void }
+export interface Escena { esfera: Esfera; colocar: () => void; volver: () => void; quedarse: () => void; fin: () => void }
 
 export function montarEscena(cv: HTMLCanvasElement, raiz: HTMLElement): Escena | null {
   const ctx = cv.getContext('2d');
@@ -29,10 +29,13 @@ export function montarEscena(cv: HTMLCanvasElement, raiz: HTMLElement): Escena |
   fondo.style.setProperty('--eco-x', `${origen.x}px`);
   fondo.style.setProperty('--eco-y', `${origen.y}px`);
 
+  let W = 0, H = 0;
   const medir = () => {
+    // El ancho que se ve: el carril de la barra de scroll queda fuera
+    W = raiz.clientWidth; H = raiz.clientHeight;
     // Una pantalla enorme no necesita el doble de puntos: se ve igual y cuesta la mitad
-    const d = innerWidth * innerHeight > 2_400_000 ? 1 : Math.min(2, devicePixelRatio || 1);
-    cv.width = innerWidth * d; cv.height = innerHeight * d;
+    const d = W * H > 2_400_000 ? 1 : Math.min(2, devicePixelRatio || 1);
+    cv.width = W * d; cv.height = H * d;
     ctx.setTransform(d, 0, 0, d, 0, 0);
   };
   const colocar = () => {
@@ -54,7 +57,7 @@ export function montarEscena(cv: HTMLCanvasElement, raiz: HTMLElement): Escena |
     const quieta = sinMovimiento();
     if (document.hidden || (quieta && !sucia)) return;
     sucia = false;
-    ctx.clearRect(0, 0, innerWidth, innerHeight);
+    ctx.clearRect(0, 0, W, H);
     esfera.cuadro(t);
   };
   const mirar = (e: PointerEvent) => {
@@ -74,6 +77,7 @@ export function montarEscena(cv: HTMLCanvasElement, raiz: HTMLElement): Escena |
   return {
     esfera, colocar,
     volver: () => { yendose = true; esfera.unir(new Map()); esfera.modo = 'reposo'; esfera.ir(origenEco()); sucia = true; },
+    quedarse: () => { if (yendose) { yendose = false; colocar(); } },
     fin: () => { cancelAnimationFrame(raf); ro.disconnect(); window.removeEventListener('pointermove', mirar); raiz.removeEventListener('scroll', colocar, { capture: true }); },
   };
 }

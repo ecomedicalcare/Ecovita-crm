@@ -9,8 +9,8 @@ const PASO = 110;
  * Lo que Eco dice: la frase aparece palabra por palabra mientras la esfera habla y, si la persona encendió la voz, se lee
  * con la del equipo. `modo` mueve la esfera y da el estado escrito («Hablando», «Buscando», «Listo»).
  */
-export function useGuion(alCambiar: (m: ModoEsfera) => void) {
-  const [frase, setFrase] = useState(''), [dichas, setDichas] = useState(0), [modo, setModo] = useState<ModoEsfera>('reposo'), [voz, setVoz] = useState(false);
+export function useGuion(alCambiar: (m: ModoEsfera) => void, voz: boolean, setVoz: (v: boolean) => void) {
+  const [frase, setFrase] = useState(''), [dichas, setDichas] = useState(0), [modo, setModo] = useState<ModoEsfera>('reposo');
   const turno = useRef(0), reloj = useRef(0), avisar = useRef(alCambiar);
   avisar.current = alCambiar;
   const poner = useCallback((m: ModoEsfera) => { setModo(m); avisar.current(m); }, []);
@@ -34,7 +34,7 @@ export function useGuion(alCambiar: (m: ModoEsfera) => void) {
   }, [parar, poner]);
 
   return {
-    frase, dichas, modo, voz, decir,
+    frase, dichas, modo, decir,
     pensar: useCallback(() => { parar(); poner('piensa'); }, [parar, poner]),
     reposar: useCallback(() => { parar(); poner('reposo'); setDichas(Infinity); }, [parar, poner]),
     /** Enciende o apaga la voz; devuelve si quedó encendida. */
