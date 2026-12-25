@@ -47,8 +47,8 @@ function Marco({ d, recargar, acciones, children, pie }: P & { acciones?: ReactN
     <Pagina>
       <CabeceraPagina icono="user-round" titulo={nombreDe(p)} sub={datos} acciones={<>{acciones}<Volver /></>} />
       <div className="grid items-start gap-6 md:grid-cols-3 xl:grid-cols-4">
-        <div className="min-w-0 md:max-xl:col-span-3 xl:sticky xl:top-20"><Ficha d={d} recargar={recargar} /></div>
-        <div className="grid min-w-0 gap-6 md:col-span-2">{children}</div>
+        <div className="min-w-0 md:max-xl:col-span-3 xl:sticky xl:top-20"><h2 className="sr-only">Ficha del paciente</h2><Ficha d={d} recargar={recargar} /></div>
+        <div className="grid min-w-0 gap-6 md:col-span-2"><h2 className="sr-only">Consulta</h2>{children}</div>
         <div className="min-w-0 md:sticky md:top-20"><Historial d={d} /></div>
       </div>
       {pie}
@@ -95,7 +95,7 @@ function Finalizada({ d, recargar }: P) {
       <BotonEnlace icono="message-square-plus" href={rutaExp(c.historia_clinica_id, { consulta: c.id })}>Agregar adenda</BotonEnlace>
     </>}>
       <Aviso tono={cerrada ? 'ok' : 'info'} titulo={cerrada ? 'Consulta finalizada' : 'Solo lectura'}>
-        {cerrada ? `La firmó ${c.medico_nombre || 'su médico'}${c.cerrada_en ? ` el ${fechaHora(c.cerrada_en)}` : ''}. Para corregir algo, agrega una adenda.` : 'Tu usuario puede ver esta consulta, pero no escribir en ella.'}
+        {cerrada ? `La firmó ${c.medico_nombre || 'su médico'}${c.cerrada_en ? ` el ${fechaHora(c.cerrada_en).replace(/\.$/, '')}` : ''}. Para corregir algo, agrega una adenda.` : 'Tu usuario puede ver esta consulta, pero no escribir en ella.'}
       </Aviso>
       <Tarjeta><Lectura c={c} meds={cerrada ? d.detalle.tratamientos : c.tratamientos_borrador} adendas={d.detalle.adendas} /></Tarjeta>
       {cerrada && <Documentos d={d} />}

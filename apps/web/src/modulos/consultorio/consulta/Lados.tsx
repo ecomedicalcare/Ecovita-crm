@@ -63,7 +63,7 @@ function DatosFicha({ d, recargar }: P) {
   return (
     <div className="grid gap-6">
       <Alergias d={d} recargar={recargar} />
-      <SeccionPanel titulo="Condiciones crónicas" icono="heart-pulse" extra={e.hc.tipo_sangre && <Insignia>Sangre {e.hc.tipo_sangre}</Insignia>}>
+      <SeccionPanel titulo="Condiciones crónicas" icono="heart-pulse" extra={e.hc.tipo_sangre && e.hc.tipo_sangre !== 'Desconocido' && <Insignia>Sangre {e.hc.tipo_sangre}</Insignia>}>
         {e.cronicas.length ? <Lineas>{e.cronicas.map((x) => <li key={x}>{x}</li>)}</Lineas> : <Nada>Ninguna registrada.</Nada>}
       </SeccionPanel>
       <SeccionPanel titulo="Medicación activa" icono="pill" extra={editar('medicacion', 'la medicación')}>

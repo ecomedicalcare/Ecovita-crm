@@ -35,7 +35,7 @@ export function useEdicion(d: ConsultaConsultorio) {
   const [sucio, setSucio] = useState(false);
   const fRef = useRef(f);
   fRef.current = f;
-  const enVuelo = useRef(false);
+  const enVuelo = useRef<Promise<unknown> | null>(null);
   useSalirSinGuardar(sucio);
 
   const poner: Poner = useCallback((k, v) => {
@@ -48,17 +48,19 @@ export function useEdicion(d: ConsultaConsultorio) {
     if (k === 'medico_id') setErr((e) => ({ ...e, medico: false }));
   }, []);
 
-  /** Una sola petición a la vez: el autoguardado nunca se cruza con «Finalizar». */
+  /** Una sola petición a la vez: el autoguardado cede el turno; lo que pidió la persona espera a que termine lo que va en camino. */
   const enviar = useCallback(async <T,>(pedir: () => Promise<T>, silencioso = false): Promise<T | null> => {
-    if (enVuelo.current) return null;
-    enVuelo.current = true;
+    if (enVuelo.current && silencioso) return null;
+    while (enVuelo.current) await enVuelo.current.catch(() => undefined);
+    const va = pedir();
+    enVuelo.current = va;
     setOcupado(true);
     setEstado({ tono: 'busy', txt: 'Guardando…' });
-    try { return await pedir(); } catch (e) {
+    try { return await va; } catch (e) {
       setEstado({ tono: 'danger', txt: 'No se pudo guardar' });
       if (!silencioso) toast('error', errorDe(e));
       return null;
-    } finally { enVuelo.current = false; setOcupado(false); }
+    } finally { enVuelo.current = null; setOcupado(false); }
   }, []);
 
   const guardar = useCallback(async (silencioso = false) => {

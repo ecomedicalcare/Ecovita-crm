@@ -13,8 +13,8 @@ import type { Errores } from './useEdicion';
 /** Los campos de la consulta, los mismos de Historia clínica (D2: no se pierde ninguno), por secciones. El plan va en `Plan.tsx`. */
 export interface P { f: FormConsulta; poner: Poner; err: Errores; d: ConsultaConsultorio }
 export const DOS = 'grid gap-4 sm:grid-cols-2';
-/** En tablet la columna es angosta: el campo ocupa las dos para que su texto no se corte. */
-const ANCHO = 'md:max-xl:col-span-2';
+/** El médico y la cita llevan textos largos: ocupan las dos columnas para que no se corten. */
+const ANCHO = 'sm:col-span-2';
 export const ATAJO = 'h-auto min-h-8 max-w-full whitespace-normal pointer-coarse:min-h-12';
 
 /** Fila de atajos de un toque, con su rótulo. */
