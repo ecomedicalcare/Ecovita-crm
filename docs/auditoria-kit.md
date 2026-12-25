@@ -24,7 +24,7 @@ Es una revisión estática del código: señala dónde mirar; la revisión final
 
 | Módulo | Pestañas | Botones | Listas | Paginación | Modales | Apilado | Scroll | Colores | Responsive | Estados | Íconos | Oscuro | Gráficas 3D | Cumple |
 |---|:-:|:-:|:-:|:-:|:-:|:-:|:-:|:-:|:-:|:-:|:-:|:-:|:-:|:-:|
-| agenda | ✓ | ✓ | — | ✓ | ✓ | — | — | ✓ | — | ✓ | ✓ | ✓ | — | 100% |
+| agenda | ✓ | ✓ | — | ✓ | ✓ | — | — | ✓ | — | ✓ | ✓ | ✓ | ✓ | 100% |
 | apps | — | ✓ | — | — | — | — | — | ✓ | — | ⚠ | ✓ | ✓ | — | 80% |
 | ayuda | ✓ | ✓ | — | — | ✓ | ✓ | — | ✓ | — | ⚠ | ✓ | ✓ | — | 88% |
 | basedatos | — | ✓ | — | — | ✓ | ⚠ | — | ✓ | — | ✓ | ✓ | ✓ | — | 86% |
@@ -32,6 +32,7 @@ Es una revisión estática del código: señala dónde mirar; la revisión final
 | certificados | ✓ | ✓ | ✓ | ✓ | ✓ | ⚠ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | 92% |
 | compras | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | — | 100% |
 | configuracion | ✓ | ✓ | ⚠ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ⚠ | ⚠ | — | 75% |
+| consultorio | ✓ | ✓ | — | — | — | — | — | ✓ | — | ✓ | ✓ | ✓ | — | 100% |
 | contabilidad | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | — | 100% |
 | contactos | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | — | ✓ | ✓ | ✓ | ✓ | ✓ | — | 100% |
 | docmed | ⚠ | ✓ | — | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ⚠ | — | 82% |
@@ -84,12 +85,12 @@ Es una revisión estática del código: señala dónde mirar; la revisión final
 - ✓ **Modales**: 87 usos
 - — **Apilado**
 - — **Scroll**
-- ✓ **Colores**: 46 usos del acento · 14 colores fijos en TSX
+- ✓ **Colores**: 48 usos del acento · 14 colores fijos en TSX
 - — **Responsive**: usa solo el kit
 - ✓ **Estados**: 4
-- ✓ **Íconos**: 96 Icono · 3 <svg> propios
+- ✓ **Íconos**: 96 Icono · 2 <svg> propios
 - ✓ **Oscuro**: variables del kit
-- — **Gráficas 3D**
+- ✓ **Gráficas 3D**: 1 con 2D · 3D
 
 ### apps — 80%
 
@@ -201,6 +202,22 @@ Es una revisión estática del código: señala dónde mirar; la revisión final
 - ✓ **Estados**: 36
 - ⚠ **Íconos**: 231 Icono · 7 <svg> propios
 - ⚠ **Oscuro**: 233 colores fijos y sin reglas de oscuro
+- — **Gráficas 3D**
+
+### consultorio — 100%
+
+- ✓ **Pestañas**: 1 PestanasGoo
+- ✓ **Botones**: 13 del kit · 0 <button> propios
+- — **Listas**
+- — **Paginación**
+- — **Modales**
+- — **Apilado**
+- — **Scroll**
+- ✓ **Colores**: 0 usos del acento · 0 colores fijos en TSX
+- — **Responsive**: usa solo el kit
+- ✓ **Estados**: 2
+- ✓ **Íconos**: 6 Icono · 0 <svg> propios
+- ✓ **Oscuro**: variables del kit
 - — **Gráficas 3D**
 
 ### contabilidad — 100%

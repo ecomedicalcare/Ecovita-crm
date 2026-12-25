@@ -265,6 +265,9 @@ export const MODULOS: Modulo[] = [
     soloSuperadmin: true,
     Pagina: cargar(() => import('./basedatos/PaginaBaseDatos'), 'PaginaBaseDatos'),
   },
+  // con-1: maqueta del Consultorio con datos ficticios, fuera del menú y solo para superadmin, hasta que Carlos la apruebe
+  { clave: 'consultorio', ruta: '/consultorio', soloSuperadmin: true, Pagina: cargar(() => import('./consultorio/PaginaConsultorio'), 'PaginaConsultorio') },
+  { clave: 'consultorio', ruta: '/consultorio/:id', soloSuperadmin: true, Pagina: cargar(() => import('./consultorio/consulta/PaginaConsulta'), 'PaginaConsulta') },
   {
     clave: 'kit',
     ruta: '/kit',
