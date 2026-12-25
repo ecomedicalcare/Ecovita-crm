@@ -119,7 +119,7 @@ export function PaginaFormPaciente() {
           <div className="grid min-w-0 gap-4">
             <PasosIdentidad {...props} />
             <PasosResto {...props} />
-            <div className="sticky bottom-2 z-5 flex flex-wrap items-center justify-end gap-2 rounded-2xl border border-border bg-card p-3 shadow-card">
+            <div className="sticky bottom-2 z-5 flex flex-wrap items-center justify-end gap-2 rounded-xl border border-border bg-card p-4 shadow-card">
               <span className="mr-auto inline-flex items-center gap-1.5 text-xs text-muted-foreground max-sm:hidden"><Icono n="keyboard" /> <Kbd>Ctrl</Kbd> + <Kbd>Enter</Kbd> para guardar</span>
               <Boton variante="ghost" onClick={() => void cambios.cerrarCon(() => navegar(volver))}>Cancelar</Boton>
               <Boton type="submit" variante="primary" icono={id ? 'save' : 'user-round-plus'} ocupado={ocupado}>{id ? 'Guardar cambios' : 'Registrar paciente'}</Boton>

@@ -60,7 +60,7 @@ export function PaginaFicha() {
   const pestanas: PestanaGoo[] = visibles.map(([k, ico, t]) => ({ valor: k, etiqueta: t, icono: ico, color: 'var(--ck-acc)', contador: k === 'resumen' ? undefined : n[k], aviso: aviso[k] }));
   const activa = visibles.some(([k]) => k === tab) ? tab : 'resumen';
   const panel = (k: string, el: React.ReactNode) => (
-    <section className="ficha-panel relative min-h-60 min-w-0 border border-border bg-card px-3.5 pt-4 pb-5 shadow-card sm:px-5.5 sm:pt-5 sm:pb-6" role="tabpanel" aria-label={TABS.find((t) => t[0] === k)?.[2]}>{el}</section>
+    <section className="ficha-panel relative min-h-60 min-w-0 border border-border bg-card p-4 shadow-card sm:p-6" role="tabpanel" aria-label={TABS.find((t) => t[0] === k)?.[2]}>{el}</section>
   );
   return (
     <Pagina clase="min-h-0 p-0">

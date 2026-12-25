@@ -145,3 +145,24 @@ Lo que entra en las fases siguientes:
   impresiones del CRM no cambian de tamaño.
 - **Estados:** la ficha y el formulario de editar, si la API falla, salen con «Reintentar» y «Volver a Pacientes»; la
   carga usa `Cargando` del kit.
+
+## Parte B · M2 a M7 (25-dic-2026)
+
+- **M2 · Gráficas.** La dona de Análisis toma los colores de la paleta de Personalizar (`usePaleta().series`); el
+  selector de periodo pasó a `Periodo.tsx`. La gráfica de signos vitales de la ficha va con `Lienzo` en `ficha/Vitales.tsx`.
+- **M3 · Formularios.** Nuevo y editar avisan de los cambios sin guardar (`useCambios`) al cancelar o volver. Al guardar
+  sin nombre o apellido, el foco va al campo que falta y se marcan los obligatorios.
+- **M4 · Rendimiento.** Análisis, el modal de alta y los signos vitales se cargan solo al usarse. CSS inicial 88 → 83 KB
+  de 90; JS inicial 297 de 300 KB. La medida de `/pacientes` en este equipo salió más lenta que en M0 tanto con Pacientes
+  dentro como fuera del CSS inicial (mismo título a los ~3,0 s), así que la diferencia es del equipo de prueba, no del
+  cambio.
+- **M5 · Textos.** «Escribir los datos a mano», «Escribe el nombre y el apellido del paciente.», espacio fijo antes de «%».
+- **M6 · Oscuro y accesibilidad.** axe limpio en lista, ficha, nuevo, editar y carnet, claro y oscuro. Arreglos en el kit:
+  la casilla «elegir todos» de `Tabla` va con `role="columnheader"`, y `--peligro-texto` es más oscuro (4,5:1 sobre su
+  tinte). Los textos con el acento llevan `dark:text-primary-claro`.
+- **M7 · Cierre.** `npm run auditar-kit`: Pacientes 100 % (antes 85 %). Capturas de cierre en
+  `/mnt/project-files/pacientes-cierre/` (mismos nombres que las de M0). `guardian-espaciado`: rellenos y huecos a la
+  escala 8/16/24 en ficha, formulario y lista; una sola acción principal en la ficha («Certificado» de la cabecera pasa a
+  secundario y «Nuevo certificado» del Resumen a fantasma); los radios orgánicos de la ficha pasan a los del kit (24 en
+  cabecera y panel, 16 en tarjetas, 8 en filas); «Agregar etiqueta» mide 48 px en táctil.
+- **Queda para el kit (todos los módulos):** los `Chip` miden 32 px en táctil; subirlos a 48 se propone aparte.

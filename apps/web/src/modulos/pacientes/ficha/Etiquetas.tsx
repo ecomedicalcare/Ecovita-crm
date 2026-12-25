@@ -24,7 +24,7 @@ export function Etiquetas({ id, lista, editar }: { id: number; lista: string[]; 
     }
   };
   return (
-    <div className="mt-2 flex flex-wrap items-center gap-1.5">
+    <div className="mt-2 flex flex-wrap items-center gap-2">
       {sel.map((k) => {
         const e = ETIQUETAS_PACIENTE[k];
         return e ? (
@@ -34,12 +34,12 @@ export function Etiquetas({ id, lista, editar }: { id: number; lista: string[]; 
       })}
       {editar && (
         <Popover>
-          <PopoverTrigger className={`inline-flex min-h-8 cursor-pointer items-center gap-1.5 rounded-full border border-dashed border-foreground/45 bg-transparent px-2.5 py-1 text-xs font-bold text-foreground hover:border-primary hover:text-primary ${FOCO}`}>
+          <PopoverTrigger className={`inline-flex min-h-8 pointer-coarse:min-h-12 cursor-pointer items-center gap-2 rounded-full border border-dashed border-foreground/45 bg-transparent px-4 py-2 text-xs font-bold text-foreground hover:border-primary hover:text-primary ${FOCO}`}>
             <Icono n={sel.length ? 'pencil' : 'tag'} /> {sel.length ? 'Etiquetas' : 'Agregar etiqueta'}
           </PopoverTrigger>
           <PopoverContent align="start" aria-label="Etiquetas del paciente" collisionPadding={8} className="w-screen max-w-sm rounded-2xl border-border bg-card p-4 text-foreground">
             <b className="block">Etiquetas del paciente</b>
-            <small className="mt-0.5 mb-2.5 block text-xs text-muted-foreground">Se ven en la lista y en su ficha. Toca para poner o quitar.</small>
+            <small className="mt-0.5 mb-2 block text-xs text-muted-foreground">Se ven en la lista y en su ficha. Toca para poner o quitar.</small>
             <div className="flex flex-wrap gap-2">
               {Object.entries(ETIQUETAS_PACIENTE).map(([k, [t, ico, c]]) => (
                 <Chip key={k} color={c} icono={ico} seleccionado={sel.includes(k)} onClick={() => void alternar(k)}>{t}</Chip>

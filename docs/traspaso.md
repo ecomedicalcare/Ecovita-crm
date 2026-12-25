@@ -220,6 +220,11 @@ tokens releídos) gasta mucho más que el trabajo nuevo. Reglas:
 > También quedaron fusionados: guía del puente Windows/Mac `/pacs/guia-puente` (#540) y el ticket del portal que sale
 > solo al cobrar (qr-3, #541).
 
+> **Parte B · Pacientes M0–M7 (25-dic).** Las 12 hojas viejas de Pacientes borradas (CSS viejo 13 328 → 12 257
+> líneas), todo con piezas del kit, «Reintentar» en ficha y editar, cambios sin guardar en el formulario, Análisis y el
+> alta perezosos (CSS inicial 88 → 83 KB), axe limpio y espaciado a la escala. Ficha `docs/modulos/pacientes.md`
+> §«Parte B · M2 a M7». Siguiente módulo: lo abre el coordinador al fusionarse el PR.
+
 > **Parte B · Agenda y Tareas M0–M7 (24/25-dic).** Nómina e Inicio ya estaban completos. Agenda y Tareas sin CSS viejo
 > escrito (8 hojas de Tareas borradas), regla única de la cita en shared (`citaSchema`, `esperaSchema`), error con
 > «Reintentar», modales perezosos (Agenda 89 → 64 KB gzip), textos y axe limpio. Ficha `docs/modulos/agenda.md`

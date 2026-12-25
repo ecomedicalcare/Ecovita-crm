@@ -118,7 +118,7 @@ export function Resumen({ d, puede }: { d: DatosFicha; puede: { editar: boolean;
       <article className={cn(TARJETA, ANCHA)} data-tono="acc">
         <Titulo ico="zap">Acciones rápidas</Titulo>
         <div className="flex flex-wrap gap-2">
-          {puede.cert && <Btn to={`/certificados?nuevo=1&pid=${p.id}`} ico="scroll-text" txt="Nuevo certificado" v="primary" />}
+          {puede.cert && <Btn to={`/certificados?nuevo=1&pid=${p.id}`} ico="scroll-text" txt="Nuevo certificado" />}
           {puede.eval && <Btn to={`/evaluacion_medica/nueva?paciente_id=${p.id}`} ico="stethoscope" txt="Nueva evaluación" />}
           <Btn to={`/agenda?paciente_id=${p.id}`} ico="calendar-plus" txt="Agendar cita" />
           {puede.hc && p.hc && <BotonEnlace icono="clipboard-list" href={rutaHistoria(p.id)}>Historia clínica</BotonEnlace>}

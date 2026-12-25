@@ -34,7 +34,7 @@ export function PasosIdentidad({ f, poner, hecho, aviso, onLeer }: PropsPasos) {
         <div className={REJILLA}>
           <Campo id="f_nombre" label="Nombre(s)" obligatorio valor={f.nombre} poner={(v) => poner('nombre', v)} max={80} autoFocus />
           <Campo id="f_apellido" label="Apellido(s)" obligatorio valor={f.apellido} poner={(v) => poner('apellido', v)} max={80} />
-          <div className="col-span-full flex flex-col gap-1.5">
+          <div className="col-span-full flex flex-col gap-2">
             <Rotulo>Sexo</Rotulo>
             <Segmento nombre="Sexo" valor={f.sexo} poner={(v) => poner('sexo', v as Form['sexo'])}
               opciones={[['F', 'venus', 'Femenino'], ['M', 'mars', 'Masculino'], ['Otro', 'user-round', 'Otro']]} />
@@ -59,7 +59,7 @@ export function PasosIdentidad({ f, poner, hecho, aviso, onLeer }: PropsPasos) {
         )}
         {f.docTipo === 'pasaporte' && <div className="max-w-sm"><Campo id="f_pas" label="Número de pasaporte" valor={f.pasaporte} poner={(v) => poner('pasaporte', v)} max={20} mono /></div>}
         {f.docTipo === 'ninguno' && (
-          <div className="flex items-center gap-2 rounded-2xl border border-border bg-muted px-3.5 py-2.5 text-sm"><Icono n="info" className="text-primary dark:text-primary-claro" /><span>El paciente queda registrado <b>sin documento</b>. Lo puedes agregar después desde «Editar».</span></div>
+          <div className="flex items-center gap-2 rounded-lg border border-border bg-muted p-4 text-sm"><Icono n="info" className="text-primary dark:text-primary-claro" /><span>El paciente queda registrado <b>sin documento</b>. Lo puedes agregar después desde «Editar».</span></div>
         )}
         {aviso}
       </Paso>
@@ -75,7 +75,7 @@ export function PasosIdentidad({ f, poner, hecho, aviso, onLeer }: PropsPasos) {
         {menor && (
           <div className={REJILLA}>
             <Campo id="f_tnom" label="Nombre del tutor o responsable" valor={f.tutorNombre} poner={(v) => poner('tutorNombre', v)} max={120} completo />
-            <div className="col-span-full flex flex-col gap-1.5"><Rotulo>Parentesco</Rotulo>
+            <div className="col-span-full flex flex-col gap-2"><Rotulo>Parentesco</Rotulo>
               <Fichas nombre="Parentesco" valor={f.tutorParentesco} poner={(v) => poner('tutorParentesco', v)} opciones={PARENTESCOS.map((x) => [x, x])} /></div>
             <Campo id="f_tced" label="Cédula del tutor" valor={f.tutorCedula} poner={(v) => poner('tutorCedula', mascaraCedula(v))} max={20} mono modo="numeric" />
             <Campo id="f_ttel" label="Teléfono del tutor" tipo="tel" valor={f.tutorTelefono} poner={(v) => poner('tutorTelefono', mascaraTel(v))} max={20} mono />
@@ -111,7 +111,7 @@ export function PasosResto({ f, poner, hecho, empresas, seguros, conHc, nuevo }:
 
       {conHc || nuevo ? (
         <Paso id="clinico" n={4} titulo="Datos clínicos generales" sub={conHc ? 'Se guardan en su historia clínica.' : 'Se guardan en su historia clínica: si llenas alguno, se crea al registrar.'} hecho={hecho.clinico}>
-          <div className="flex flex-col gap-1.5"><Rotulo>Tipo de sangre</Rotulo>
+          <div className="flex flex-col gap-2"><Rotulo>Tipo de sangre</Rotulo>
           <Fichas nombre="Tipo de sangre" valor={f.tipoSangre} poner={(v) => poner('tipoSangre', v as Form['tipoSangre'])}
             opciones={TIPOS_SANGRE.map((t) => [t, t === 'Desconocido' ? 'No sé' : t])} ico={(v) => (v === 'Desconocido' ? null : 'droplet')} /></div>
           <div className={REJILLA}>

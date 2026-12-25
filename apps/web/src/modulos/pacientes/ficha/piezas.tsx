@@ -67,18 +67,18 @@ export const Act = ({ to, ico, t, onClick }: { to?: string; ico: string; t: stri
 
 export function Item({ ico, t, s, badge, acts, tono }: { ico: string; t: ReactNode; s?: ReactNode; badge?: ReactNode; acts?: ReactNode; tono?: string; i: number }) {
   return (
-    <div data-tono={tono === 'info' ? 'indigo' : 'acc'} className="pac-tono ficha-fila flex items-center gap-3.5 border border-border bg-muted px-4 py-3 transition-all animable:animate-pac-entra hover:border-primary/45 animable:hover:translate-x-1 max-sm:flex-wrap">
+    <div data-tono={tono === 'info' ? 'indigo' : 'acc'} className="pac-tono ficha-fila flex items-center gap-4 border border-border bg-muted p-4 transition-all animable:animate-pac-entra hover:border-primary/45 animable:hover:translate-x-1 max-sm:flex-wrap">
       <span className="ficha-gota inline-grid size-9 flex-none place-items-center bg-tono-medio text-tono"><Icono n={ico} /></span>
       <div className="min-w-0 flex-1"><div className="text-sm font-extrabold break-words">{t}</div>{s && <div className="mt-0.5 text-xs leading-snug text-muted-foreground">{s}</div>}</div>
-      <div className="flex flex-wrap items-center justify-end gap-2.5 max-sm:w-full max-sm:justify-between">{badge}{acts && <div className="inline-flex gap-1">{acts}</div>}</div>
+      <div className="flex flex-wrap items-center justify-end gap-2 max-sm:w-full max-sm:justify-between">{badge}{acts && <div className="inline-flex gap-1">{acts}</div>}</div>
     </div>
   );
 }
 
 /** Tarjeta de la ficha: fondo suave, borde y el tono de `data-tono`. */
-export const TARJETA = 'pac-tono ficha-tarjeta relative min-w-0 border border-border bg-muted px-4.5 pt-4 pb-4.5 transition-all animable:animate-pac-sube hover:shadow-card animable:hover:-translate-y-0.5';
+export const TARJETA = 'pac-tono ficha-tarjeta relative min-w-0 border border-border bg-muted p-4 transition-all animable:animate-pac-sube hover:shadow-card animable:hover:-translate-y-0.5';
 export const Titulo = ({ ico, children, nota }: { ico: string; children: string; nota?: string }) => (
-  <div className="mb-2.5 flex items-center gap-2 text-xs font-extrabold tracking-wider text-muted-foreground uppercase">
+  <div className="mb-2 flex items-center gap-2 text-xs font-extrabold tracking-wider text-muted-foreground uppercase">
     <Icono n={ico} className="text-tono" /> {children}{nota && <small className="ml-auto font-semibold tracking-normal normal-case">{nota}</small>}
   </div>
 );

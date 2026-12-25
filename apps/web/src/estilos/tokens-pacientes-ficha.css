@@ -37,16 +37,13 @@
 @utility ficha-cabecera {
   --h1: color-mix(in srgb, var(--ck-acc) 72%, #fff);
   --h2: var(--eco-acc2, #6366f1);
-  border-radius: 40px 28px 44px 28px / 30px 40px 28px 44px;
+  border-radius: var(--radius-xl);
   &[data-sexo='f'] {
     --h1: #f472b6;
     --h2: #a78bfa;
   }
   &[data-sexo='m'] {
     --h1: #38bdf8;
-  }
-  @media (width < 44rem) {
-    border-radius: 30px 22px 32px 22px;
   }
 }
 /* Avatar de la cabecera: anillo de completitud (--p) con los colores de la cabecera. */
@@ -59,21 +56,18 @@
   background: linear-gradient(135deg, var(--h1), var(--h2));
 }
 
-/* Paneles y tarjetas del expediente: la misma forma orgánica del resto de la ficha. */
+/* Paneles y tarjetas del expediente con los radios del kit: exterior = interior + relleno (ESP-4, 25-dic-2026). */
 @utility ficha-panel {
-  border-radius: 30px 22px 30px 22px;
-  @media (width < 44rem) {
-    border-radius: 24px 18px 24px 18px;
-  }
+  border-radius: var(--radius-xl);
 }
 @utility ficha-tarjeta {
-  border-radius: 24px 18px 24px 18px;
+  border-radius: var(--radius-lg);
 }
 @utility ficha-fila {
-  border-radius: 20px 14px 20px 14px;
+  border-radius: var(--radius-md);
 }
 @utility ficha-dato {
-  border-radius: 22px 16px 22px 16px;
+  border-radius: var(--radius-lg);
 }
 /* Ícono de un dato con su tono (data-tono, ver pac-tono): forma de gota. */
 @utility ficha-gota {

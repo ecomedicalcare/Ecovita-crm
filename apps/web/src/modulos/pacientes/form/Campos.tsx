@@ -69,7 +69,7 @@ export function Paso({ id, n, ico, titulo, sub, hecho, apagado, extra, children 
   return (
     <Tarjeta id={`pf-${id}`} data-step={id}
       clase={cn('scroll-mt-24 transition-shadow animable:animate-pac-sube focus-within:border-primary/55 focus-within:shadow-card', apagado && 'border-dashed bg-transparent shadow-none')}>
-      <header className="flex items-center gap-3.5">
+      <header className="flex items-center gap-4">
         <span className={cn('grid size-10 flex-none place-items-center rounded-xl border text-sm font-extrabold transition-colors',
           hecho ? 'border-transparent bg-primary text-primary-foreground' : 'border-border bg-muted text-muted-foreground')}>
           {ico ? <Icono n={ico} /> : n}

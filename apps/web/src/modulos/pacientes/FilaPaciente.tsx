@@ -43,14 +43,14 @@ export function FilaPaciente({ p, sel, alternar, puede, ...acc }: Props) {
       <Celda etiqueta="Contacto">
         {p.telefono || p.email ? (
           <>
-            {p.telefono && <a href={`tel:${p.telefono}`} className={cn('flex items-center gap-1.5 text-xs leading-normal text-foreground no-underline hover:text-primary', FOCO)}><Icono n="phone" /> {p.telefono}</a>}
-            {p.email && <span className="flex max-w-52 items-center gap-1.5 text-xs leading-normal text-muted-foreground @4xl/ckfilas:max-w-none" title={p.email}><Icono n="mail" /> <span className="truncate">{p.email}</span></span>}
+            {p.telefono && <a href={`tel:${p.telefono}`} className={cn('flex items-center gap-2 text-xs leading-normal text-foreground no-underline hover:text-primary', FOCO)}><Icono n="phone" /> {p.telefono}</a>}
+            {p.email && <span className="flex max-w-52 items-center gap-2 text-xs leading-normal text-muted-foreground @4xl/ckfilas:max-w-none" title={p.email}><Icono n="mail" /> <span className="truncate">{p.email}</span></span>}
           </>
         ) : <span className={APAGADO}>Sin contacto</span>}
       </Celda>
       <Celda etiqueta="Seguimiento"><Seguimiento p={p} /></Celda>
       <Celda etiqueta="Expediente">
-        <div className="flex min-w-32 flex-col gap-1.5"><Hc p={p} puede={puede} /><Progreso p={p} /><small className="text-2xs font-semibold text-muted-foreground">{p.completitud} % completo</small></div>
+        <div className="flex min-w-32 flex-col gap-2"><Hc p={p} puede={puede} /><Progreso p={p} /><small className="text-2xs font-semibold text-muted-foreground">{p.completitud} % completo</small></div>
       </Celda>
       <CeldaAcciones>
         <BotonIcono icono="eye" etiqueta="Abrir expediente" onClick={() => acc.abrir(p)} />
@@ -70,27 +70,27 @@ export function TarjetaPaciente({ p, sel, alternar, puede, ...acc }: Props) {
     <div className="min-w-0"><dt className="text-2xs font-extrabold tracking-wider text-muted-foreground uppercase">{t}</dt><dd className="m-0 mt-px truncate text-xs font-bold text-foreground">{v}</dd></div>
   );
   return (
-    <article data-sexo={sexoClase(p.sexo)} className={cn('pac-tarjeta relative grid min-w-0 content-start justify-items-center gap-1 rounded-3xl border border-border px-3.5 pt-4.5 pb-3 text-center shadow-card transition-all animable:animate-pac-entra animable:hover:-translate-y-1 hover:shadow-card-hover',
+    <article data-sexo={sexoClase(p.sexo)} className={cn('pac-tarjeta relative grid min-w-0 content-start justify-items-center gap-2 rounded-lg border border-border p-4 text-center shadow-card transition-all animable:animate-pac-entra animable:hover:-translate-y-1 hover:shadow-card-hover',
       sel && 'border-primary ring-3 ring-primary/20')}>
       <label className="absolute top-1 left-1 grid size-11 place-items-center"><Check p={p} sel={sel} alternar={alternar} /></label>
       <span data-rec={rec} className="pac-reciente absolute top-3 right-3 size-2.5 rounded-full" title={recTxt} />
       <button type="button" className={cn('pac-tarjeta-cara grid size-18.5 cursor-pointer place-items-center rounded-full border-0 p-1 text-2xl font-extrabold text-white transition-transform active:scale-96', FOCO)} style={{ ['--p' as string]: p.completitud }}
         onClick={() => acc.rapida(p)} title={`Expediente completo al ${p.completitud} %`}><Cara p={p} /></button>
-      <button type="button" className={cn('mt-1.5 cursor-pointer border-0 bg-transparent p-0 text-base leading-tight font-extrabold wrap-anywhere text-foreground hover:text-primary', FOCO)} onClick={() => acc.rapida(p)}>{p.nombreCompleto || 'Sin nombre'}</button>
+      <button type="button" className={cn('mt-2 cursor-pointer border-0 bg-transparent p-0 text-base leading-tight font-extrabold wrap-anywhere text-foreground hover:text-primary', FOCO)} onClick={() => acc.rapida(p)}>{p.nombreCompleto || 'Sin nombre'}</button>
       {p.nuevo && <Nuevo />}
       <div className="inline-flex flex-wrap items-center justify-center gap-1 text-xs text-muted-foreground">
         {edadSexo(p)}
         {p.tipoSangre && p.tipoSangre !== 'Desconocido' && <> · <b className="text-destructive-texto">{p.tipoSangre}</b></>}
       </div>
       {!!p.etiquetas.length && <div className="mt-1 flex flex-wrap justify-center gap-1"><Etiquetas p={p} /></div>}
-      <dl className="mt-2 mb-0.5 grid w-full grid-cols-2 gap-1.5 rounded-xl bg-muted p-2.5 text-left">
+      <dl className="mt-2 grid w-full grid-cols-2 gap-2 rounded-md bg-muted p-2 text-left">
         {dato('Código', p.codigo ?? '—')}
         {dato('Documento', documento(p) || 'Sin documento')}
         {dato('Teléfono', p.telefono ? <a className="text-inherit no-underline" href={`tel:${p.telefono}`}>{p.telefono}</a> : '—')}
         {dato('Seguro', p.seguro ?? '—')}
       </dl>
       <div className="inline-flex items-center gap-1 text-xs text-muted-foreground"><Icono n="calendar-check" /> {recTxt}</div>
-      <div className="mt-1.5 flex w-full items-center gap-2.5">
+      <div className="mt-2 flex w-full items-center gap-2">
         <div className="flex-1"><Progreso p={p} /></div>
         <div className="flex items-center gap-2">
           <BotonIcono icono="panel-right" etiqueta="Vista rápida" onClick={() => acc.rapida(p)} />

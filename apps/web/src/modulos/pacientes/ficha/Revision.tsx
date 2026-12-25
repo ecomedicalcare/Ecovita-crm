@@ -43,13 +43,13 @@ export function Revision({ p }: { p: FichaPaciente }) {
   };
   const hoy = new Date(Date.now() - new Date().getTimezoneOffset() * 60000).toISOString().slice(0, 10);
   return (
-    <section className="bg-ficha-revision rounded-3xl border border-aviso/30 px-4 py-3.5 shadow-card animable:animate-pac-entra" aria-label="Datos que faltan">
-      <div className="mb-3 flex items-center gap-3">
+    <section className="bg-ficha-revision rounded-xl border border-aviso/30 p-4 sm:p-6 shadow-card animable:animate-pac-entra" aria-label="Datos que faltan">
+      <div className="mb-4 flex items-center gap-4">
         <span className="bg-ficha-ambar grid size-9.5 flex-none place-items-center rounded-xl text-white"><Icono n="sparkles" /></span>
         <div className="grid flex-1"><b className="text-base text-foreground">Completa el expediente</b><small className="text-xs text-muted-foreground">Faltan {f.length} dato{f.length === 1 ? '' : 's'}: escríbelos aquí y guarda, sin abrir el formulario.</small></div>
         <BotonIcono icono="x" etiqueta="Ocultar por ahora" onClick={ocultar} />
       </div>
-      <form className="grid grid-cols-auto-revision items-end gap-2.5" onSubmit={(e) => { e.preventDefault(); void guardar(); }}>
+      <form className="grid grid-cols-auto-revision items-end gap-4" onSubmit={(e) => { e.preventDefault(); void guardar(); }}>
         {f.map((x) => {
           const [ico, lbl, tipo, ph, k] = CAMPOS[x.k]!;
           const masc = x.k === 'telefono' ? mascaraTel : x.k === 'documento' ? mascaraCedula : (s: string) => s;

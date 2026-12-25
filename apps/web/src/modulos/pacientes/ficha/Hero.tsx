@@ -33,7 +33,7 @@ export function Hero({ d, puede }: Props) {
   const sinDoc = p.sinDocumento && !p.cedula && !p.pasaporte;
   const enlace = cn('font-bold text-tono no-underline hover:underline', FOCO);
   const dato = (tono: string, ico: string, rotulo: string, valor: ReactNode, pie: ReactNode) => (
-    <div data-tono={tono} className="pac-tono ficha-dato flex items-center gap-3 border border-border bg-card/80 px-3.5 py-3 backdrop-blur-md transition-all hover:shadow-card-hover animable:hover:-translate-y-0.5">
+    <div data-tono={tono} className="pac-tono ficha-dato flex items-center gap-4 border border-border bg-card/80 p-4 backdrop-blur-md transition-all hover:shadow-card-hover animable:hover:-translate-y-0.5">
       <span className="ficha-gota inline-grid size-10 flex-none place-items-center bg-tono-medio text-lg text-tono"><Icono n={ico} /></span>
       <div className="flex min-w-0 flex-col leading-tight">
         <small className="text-2xs font-extrabold tracking-wider text-muted-foreground uppercase">{rotulo}</small>
@@ -42,14 +42,14 @@ export function Hero({ d, puede }: Props) {
     </div>
   );
   return (
-    <section data-sexo={sx} className="ficha-cabecera relative isolate min-w-0 overflow-hidden border border-border bg-card px-4 pt-5 pb-4 shadow-card animable:animate-pac-sube sm:px-6.5 sm:pt-6 sm:pb-5" aria-label="Expediente del paciente">
+    <section data-sexo={sx} className="ficha-cabecera relative isolate min-w-0 overflow-hidden border border-border bg-card p-4 shadow-card animable:animate-pac-sube sm:p-6" aria-label="Expediente del paciente">
       {!!criticas.length && (
         <div className="-mt-1 mb-4 flex flex-wrap items-center gap-2 rounded-2xl border border-destructive/25 bg-destructive/10 px-3.5 py-2 text-sm text-destructive-texto animable:animate-ficha-alerta" role="alert">
           <Icono n="siren" /> <strong>Alergias críticas</strong>
           {criticas.map((a) => <Insignia key={a.agente} tono="peligro">{a.agente} · {a.severidad}</Insignia>)}
         </div>
       )}
-      <div className="flex flex-wrap items-center gap-4 sm:gap-5.5">
+      <div className="flex flex-wrap items-center gap-4 sm:gap-6">
         <div className="ficha-avatar relative size-25 flex-none rounded-full animable:animate-pac-aparece sm:size-31" style={{ ['--p' as string]: p.completitud }} title={`Expediente completo al ${p.completitud}%`}>
           <span className="bg-ficha-cara absolute inset-1.5 grid place-items-center overflow-hidden rounded-full text-3xl font-extrabold text-white sm:inset-1.75">
             {p.foto && !rota ? <img className="size-full object-cover" src={urlArchivo(p.foto) ?? undefined} alt={`Foto de ${p.nombre}`} onError={() => setRota(true)} /> : <span>{ini}</span>}
@@ -58,7 +58,7 @@ export function Hero({ d, puede }: Props) {
         </div>
         <div className="min-w-0 flex-auto basis-70">
           {p.codigo && <div className="inline-block rounded-full bg-marca-suave px-2.5 py-0.5 font-mono text-xs font-extrabold tracking-wide text-primary dark:text-primary-claro">{p.codigo}</div>}
-          <h1 className="mt-1.5 mb-2 text-3xl leading-tight font-extrabold tracking-tight sm:text-4xl">{`${p.nombre} ${p.apellido}`.trim()}</h1>
+          <h1 className="mt-2 mb-2 text-3xl leading-tight font-extrabold tracking-tight sm:text-4xl">{`${p.nombre} ${p.apellido}`.trim()}</h1>
           <div className="flex flex-wrap gap-1.5">
             {e && <Insignia icono="calendar-days">{e.txt}</Insignia>}
             {p.esMenor && <Insignia tono="aviso" icono="baby">Menor de edad</Insignia>}
@@ -70,7 +70,7 @@ export function Hero({ d, puede }: Props) {
             {p.hc?.seguro && <Insignia tono="ok" icono="shield-check">{p.hc.seguro}</Insignia>}
           </div>
           <Etiquetas id={p.id} lista={p.etiquetas} editar={puede.editar} />
-          <div className="mt-3 flex flex-wrap gap-x-4.5 gap-y-1.5 text-sm text-muted-foreground *:inline-flex *:items-center *:gap-1.5 *:text-inherit *:no-underline">
+          <div className="mt-3 flex flex-wrap gap-x-4 gap-y-2 text-sm text-muted-foreground *:inline-flex *:items-center *:gap-2 *:text-inherit *:no-underline">
             {p.telefono && <a className="hover:text-primary" href={`tel:${p.telefono}`}><Icono n="phone" /> {p.telefono}</a>}
             {p.email && <a className="hover:text-primary" href={`mailto:${p.email}`}><Icono n="mail" /> {p.email}</a>}
             {p.cedula ? <span><Icono n="id-card" /> {p.cedula}</span> : p.pasaporte ? <span><Icono n="id-card" /> Pasaporte {p.pasaporte}</span> : null}
@@ -86,10 +86,10 @@ export function Hero({ d, puede }: Props) {
           {puede.editar && <BotonEnlace variante="ghost" icono="pencil" href={`/pacientes/${p.id}/editar`}>Editar</BotonEnlace>}
           <BotonEnlace variante="ghost" icono="id-card" href={rutaCarnet(p.id)} target="_blank" rel="noopener" title="Carnet del paciente con QR para imprimir">Carnet</BotonEnlace>
           {puede.eval && <BotonEnlace variante="ghost" icono="stethoscope" href={enCrm.evaluacion(p.id)}>Evaluación</BotonEnlace>}
-          {puede.cert && <BotonEnlace variante="primary" icono="scroll-text" href={enCrm.certificado(p.id)}>Certificado</BotonEnlace>}
+          {puede.cert && <BotonEnlace variante="soft" icono="scroll-text" href={enCrm.certificado(p.id)}>Certificado</BotonEnlace>}
         </div>
       </div>
-      <div className="mt-5 grid grid-cols-auto-dato gap-3">
+      <div className="mt-6 grid grid-cols-auto-dato gap-4">
         {prox ? dato('indigo', 'calendar-clock', 'Próxima cita', <>{fechaPv(prox.fecha, true).slice(0, 5)}{fechaPv(prox.fecha, true).slice(10)}</>, <>{cuando(dProx)} · {prox.estudio ?? 'Cita médica'}</>)
           : dato('acc', 'calendar-plus', 'Próxima cita', 'Sin programar', <Link className={enlace} to={enCrm.agendar(p.id)}>Agendar ahora</Link>)}
         {dato('acc', 'calendar-check', 'Citas registradas', d.citas.length, d.ultimaEval ? `Última evaluación ${fechaPv(d.ultimaEval.fecha)}` : 'Sin evaluaciones')}

@@ -52,13 +52,13 @@ export function Carnet({ f, codigo, foto, pct, texto, hecho, pasos, extra }: Pro
   const sexo = f.sexo === 'F' ? 'f' : f.sexo === 'M' ? 'm' : 'o';
   return (
     <aside aria-label="Vista previa del paciente" className="sticky top-24 grid gap-4 max-lg:static max-lg:-order-1 max-lg:grid-cols-2 max-md:grid-cols-1">
-      <div data-sexo={sexo} className="pac-credencial relative overflow-hidden rounded-3xl px-4.5 pt-4.5 pb-4 text-white transition-all duration-500">
+      <div data-sexo={sexo} className="pac-credencial relative overflow-hidden rounded-xl p-4 text-white transition-all duration-500">
         <div aria-hidden="true" className="pac-reflejo pointer-events-none absolute -inset-x-3/5 -inset-y-2/5 animable:animate-pac-brillo" />
         <div className="relative z-1 flex items-center justify-between text-xs font-extrabold tracking-widest uppercase opacity-90">
           <span className="inline-flex items-center gap-1.5"><Icono n="heart-pulse" /> Expediente</span>
           <span className="rounded-lg bg-white/15 px-2 py-0.5 font-mono">{codigo ?? 'PAC-NUEVO'}</span>
         </div>
-        <div className="relative z-1 my-4 flex items-center gap-3.5">
+        <div className="relative z-1 my-4 flex items-center gap-4">
           <div className="grid size-18 flex-none place-items-center overflow-hidden rounded-3xl border-2 border-white/45 bg-white/20 text-2xl font-extrabold">
             {foto && !rota ? <img src={urlArchivo(foto) ?? undefined} alt="" className="size-full object-cover" onError={() => setRota(true)} /> : <span>{ini}</span>}
           </div>
@@ -71,7 +71,7 @@ export function Carnet({ f, codigo, foto, pct, texto, hecho, pasos, extra }: Pro
             </span>
           </div>
         </div>
-        <dl className="relative z-1 m-0 grid grid-cols-2 gap-x-3 gap-y-2 rounded-2xl bg-black/15 px-3.5 py-3 backdrop-blur-sm">
+        <dl className="relative z-1 m-0 grid grid-cols-2 gap-x-4 gap-y-2 rounded-lg bg-black/15 p-4 backdrop-blur-sm">
           {([['Documento', doc], ['Teléfono', f.telefono || '—'], ['Sangre', f.tipoSangre !== 'Desconocido' ? f.tipoSangre : '—'], ['Seguro', f.seguroMedico || '—']] as const).map(([t, v]) => (
             <div key={t} className="min-w-0"><dt className="text-2xs font-extrabold tracking-wider uppercase opacity-75">{t}</dt><dd className="m-0 mt-0.5 truncate font-mono text-sm font-bold">{v}</dd></div>
           ))}

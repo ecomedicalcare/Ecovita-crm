@@ -58,13 +58,13 @@ export function LineaVida({ d }: { d: DatosFicha }) {
   return (
     <>
       {cab}
-      <div role="group" aria-label="Filtrar por tipo" className="mb-3.5 flex flex-wrap gap-2">
+      <div role="group" aria-label="Filtrar por tipo" className="mb-4 flex flex-wrap gap-2">
         <Chip icono="layers" contador={it.length} seleccionado={filtro === ''} onClick={() => setFiltro('')}>Todo</Chip>
         {Object.entries(T).filter(([k]) => cnt[k]).map(([k, [lbl, ic, col]]) => (
           <Chip key={k} color={col} icono={ic} contador={cnt[k]} seleccionado={filtro === k} onClick={() => setFiltro(filtro === k ? '' : k)}>{lbl}</Chip>
         ))}
       </div>
-      <div className="relative mt-1.5 mb-6 overflow-hidden rounded-2xl border border-border bg-muted px-4.5 pt-6.5 pb-7.5 max-sm:px-2.5">
+      <div className="relative mt-2 mb-6 overflow-hidden rounded-xl border border-border bg-muted p-6 max-sm:p-4">
         <div className="ficha-eje relative h-1 rounded-sm">
           {anios.map((y) => <span key={y} className="ficha-marca absolute top-3 -translate-x-1/2 text-2xs font-extrabold whitespace-nowrap text-muted-foreground" style={{ left: pos(Math.max(t0, new Date(y, 0, 1).getTime())) }}>{y}</span>)}
           {it.map((x, n) => (
@@ -85,12 +85,12 @@ export function LineaVida({ d }: { d: DatosFicha }) {
           const cuerpo = (
             <>
               <span style={c(col)} className="ficha-color relative z-1 inline-grid size-9.5 flex-none place-items-center rounded-full border-2"><Icono n={ic} /></span>
-              <div className="min-w-0 flex-1 rounded-2xl border border-border bg-muted px-3.5 py-2"><div className="text-sm font-extrabold">{x.t}</div>{x.d && <div className="font-mono text-xs text-muted-foreground">{x.d}</div>}</div>
+              <div className="min-w-0 flex-1 rounded-lg border border-border bg-muted p-2"><div className="text-sm font-extrabold">{x.t}</div>{x.d && <div className="font-mono text-xs text-muted-foreground">{x.d}</div>}</div>
               <time className="text-xs font-bold whitespace-nowrap text-muted-foreground max-sm:hidden">{fechaPv(x.f)}<small className="block text-2xs font-semibold">{hace(x.f)}</small></time>
               {x.u && <Icono n="chevron-right" className="ml-1 text-muted-foreground" />}
             </>
           );
-          const cls = cn('ficha-hilo relative flex items-center gap-3.5 py-2 animable:animate-pac-entra max-sm:gap-2.5', x.u && `rounded-2xl text-inherit no-underline transition-all hover:bg-muted animable:hover:translate-x-1 ${FOCO}`, flash === n && 'animable:animate-ficha-destello');
+          const cls = cn('ficha-hilo relative flex items-center gap-4 py-2 animable:animate-pac-entra max-sm:gap-2', x.u && `rounded-2xl text-inherit no-underline transition-all hover:bg-muted animable:hover:translate-x-1 ${FOCO}`, flash === n && 'animable:animate-ficha-destello');
           return (
             <div key={n} className="contents">
               {cabMes}

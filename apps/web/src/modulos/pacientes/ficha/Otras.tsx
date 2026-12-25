@@ -18,7 +18,7 @@ const TIPOS: Record<string, [string, string]> = {
   buena_salud: ['heart-pulse', 'Buena salud'], reposo: ['bed', 'Reposo'],
 };
 /** Cifras de Facturación: rótulo pequeño y la cifra grande con números tabulares. */
-const DINERO = 'ficha-tarjeta flex flex-col gap-1 border border-border bg-muted px-4 py-3.5 animable:animate-pac-sube';
+const DINERO = 'ficha-tarjeta flex flex-col gap-1 border border-border bg-muted p-4 animable:animate-pac-sube';
 const DINERO_ROT = 'text-2xs font-extrabold tracking-wider text-muted-foreground uppercase';
 const DINERO_CIFRA = 'text-xl font-extrabold tabular-nums';
 /** La barra se llena al mostrarse, con el tono de su tarjeta. */
@@ -46,7 +46,7 @@ export function Hc({ d, id, crear }: P & { crear: boolean }) {
           <div className={TEXTO}>Actualizado: {fechaPv(p.hc.actualizada)}</div>
           {c && (
             <>
-              <div className="mt-3 mb-1 h-px bg-border" />
+              <div className="mt-4 mb-1 h-px bg-border" />
               <div className="mt-2 mb-1 text-xs font-extrabold tracking-wider text-muted-foreground uppercase">Última consulta</div>
               <div className={TEXTO}><strong>{fechaPv(c.fecha)}</strong> — {c.motivo ?? ''}</div>
               {c.dx && <Insignia tono="info" className="mt-2">Dx {c.dx}</Insignia>}
@@ -63,7 +63,7 @@ export function Hc({ d, id, crear }: P & { crear: boolean }) {
           <article data-tono="rosa" className={`${TARJETA} col-span-full`}>
             <Titulo ico="pill">Tratamientos activos</Titulo>
             <div className="grid grid-cols-auto-tratamiento gap-2">{d.tratamientos.map((t, k) => (
-              <div key={k} className="flex items-center gap-3 rounded-2xl border border-border bg-card px-3 py-2"><span className="inline-grid size-8 flex-none place-items-center rounded-full bg-tono-medio text-tono"><Icono n="pill" /></span><div className="flex min-w-0 flex-col"><b>{t.medicamento}</b><small className="text-muted-foreground">{t.dosis} · {t.frecuencia}</small></div></div>
+              <div key={k} className="flex items-center gap-2 rounded-lg border border-border bg-card p-2"><span className="inline-grid size-8 flex-none place-items-center rounded-full bg-tono-medio text-tono"><Icono n="pill" /></span><div className="flex min-w-0 flex-col"><b>{t.medicamento}</b><small className="text-muted-foreground">{t.dosis} · {t.frecuencia}</small></div></div>
             ))}</div>
           </article>
         )}
@@ -130,7 +130,7 @@ export function Facturacion({ d, id, crear }: P & { crear: boolean }) {
         <div data-tono="ok" className={`pac-tono ${DINERO}`}><small className={DINERO_ROT}>Total pagado</small><b className={`${DINERO_CIFRA} text-ok-texto`}>{rd(totalP)}</b><Barra pct={totalF > 0 ? Math.round((totalP / totalF) * 100) : 0} /></div>
         <div className={cn(DINERO, d.saldo > 0 && 'border-destructive/35 bg-destructive/5')}><small className={DINERO_ROT}>Saldo pendiente</small><b className={cn(DINERO_CIFRA, d.saldo > 0 && 'text-destructive-texto')}>{rd(d.saldo)}</b></div>
       </div>
-      {hc?.seguro && <div className="mb-4 flex items-center gap-2 rounded-2xl border border-primary/20 bg-primary/8 px-3.5 py-2.5 text-sm"><Icono n="shield-check" /> <strong>Seguro:</strong> {hc.seguro}{hc.poliza && ` · Póliza ${hc.poliza}`}</div>}
+      {hc?.seguro && <div className="mb-4 flex items-center gap-2 rounded-lg border border-primary/20 bg-primary/8 p-4 text-sm"><Icono n="shield-check" /> <strong>Seguro:</strong> {hc.seguro}{hc.poliza && ` · Póliza ${hc.poliza}`}</div>}
       {!!d.sin_informe?.length && <>{/* fin-13g: lo que ya tiene orden y aún no tiene su informe */}
         <Cabecera ico="file-clock" titulo="Servicios facturados sin informe" sub="Con su orden (facturados, cubiertos o por facturar) y todavía sin informe firmado o documento emitido." />
         <div className="flex flex-col gap-2">

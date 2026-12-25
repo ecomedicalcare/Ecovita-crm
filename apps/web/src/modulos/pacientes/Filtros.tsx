@@ -70,7 +70,7 @@ export function Filtros({ f, poner, conteo, op }: Props) {
             onClick={() => poner({ chip: v as FiltrosPacientes['chip'] })}>{t}</Chip>
         ))}
       </div>
-      <div className="grid grid-cols-auto-filtro gap-3">
+      <div className="grid grid-cols-auto-filtro gap-4">
         <Seleccion etiqueta="Sexo" valor={f.sexo} onCambiar={(v) => poner({ sexo: v as FiltrosPacientes['sexo'] })} opciones={opc([['', 'Todos'], ['F', 'Femenino'], ['M', 'Masculino'], ['Otro', 'Otro']])} />
         <Seleccion etiqueta="Edad" valor={f.edad} onCambiar={(v) => poner({ edad: v as FiltrosPacientes['edad'] })} opciones={opc([['', 'Todas'], ...EDADES])} />
         <Seleccion etiqueta="Seguro médico" valor={f.seguro} onCambiar={(v) => poner({ seguro: v })}
@@ -83,7 +83,7 @@ export function Filtros({ f, poner, conteo, op }: Props) {
         <Fecha etiqueta="Alta hasta" valor={f.hasta} onCambiar={(v) => poner({ hasta: v })} min={f.desde || undefined} />
         <Seleccion etiqueta="Ordenar por" valor={f.orden} onCambiar={(v) => poner({ orden: v as FiltrosPacientes['orden'] })} opciones={opc(ORDENES)} />
       </div>
-      <div className="flex flex-wrap items-center gap-3">
+      <div className="flex flex-wrap items-center gap-4">
         <div className="inline-flex flex-wrap items-center gap-2 text-xs text-muted-foreground" role="group" aria-label="Fechas rápidas">
           <span>Alta:</span>
           {([['hoy', 'Hoy'], ['7d', '7 días'], ['mes', 'Este mes'], ['mes_ant', 'Mes pasado']] as const).map(([r, t]) => (

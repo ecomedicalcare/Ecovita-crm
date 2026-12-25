@@ -24,7 +24,7 @@ Es una revisión estática del código: señala dónde mirar; la revisión final
 
 | Módulo | Pestañas | Botones | Listas | Paginación | Modales | Apilado | Scroll | Colores | Responsive | Estados | Íconos | Oscuro | Gráficas 3D | Cumple |
 |---|:-:|:-:|:-:|:-:|:-:|:-:|:-:|:-:|:-:|:-:|:-:|:-:|:-:|:-:|
-| agenda | ✓ | ✓ | — | ✓ | ✓ | — | — | ✓ | — | ✓ | ✓ | ✓ | — | 100% |
+| agenda | ✓ | ✓ | — | ✓ | ✓ | — | — | ✓ | — | ✓ | ✓ | ✓ | ✓ | 100% |
 | apps | — | ✓ | — | — | — | — | — | ✓ | — | ⚠ | ✓ | ✓ | — | 80% |
 | ayuda | ✓ | ✓ | — | — | ✓ | ✓ | — | ✓ | — | ⚠ | ✓ | ✓ | — | 88% |
 | basedatos | — | ✓ | — | — | ✓ | ⚠ | — | ✓ | — | ✓ | ✓ | ✓ | — | 86% |
@@ -48,7 +48,7 @@ Es una revisión estática del código: señala dónde mirar; la revisión final
 | mis-honorarios | ✓ | ✓ | — | ✓ | ✓ | ✓ | — | ✓ | — | ✓ | ✓ | ✓ | — | 100% |
 | nomina | ✓ | ✓ | ⚠ | ✓ | ✓ | — | — | ✓ | — | ✓ | ✓ | ✓ | ✓ | 90% |
 | notas | — | ✓ | ⚠ | ✓ | ✓ | ✓ | ⚠ | ✓ | ✓ | ✓ | ✓ | ⚠ | ✓ | 75% |
-| pacientes | ✓ | ✓ | ✓ | ✓ | ✓ | ⚠ | ⚠ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | 85% |
+| pacientes | ✓ | ✓ | ✓ | ✓ | ✓ | — | — | ✓ | — | ✓ | ✓ | ✓ | ✓ | 100% |
 | pacs | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | — | ✓ | — | ✓ | ⚠ | ✓ | ✓ | 91% |
 | perfil | ✓ | ✓ | — | — | ✓ | ⚠ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | — | 90% |
 | plantillas | ✓ | ✓ | — | — | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | — | 100% |
@@ -84,12 +84,12 @@ Es una revisión estática del código: señala dónde mirar; la revisión final
 - ✓ **Modales**: 87 usos
 - — **Apilado**
 - — **Scroll**
-- ✓ **Colores**: 46 usos del acento · 14 colores fijos en TSX
+- ✓ **Colores**: 48 usos del acento · 14 colores fijos en TSX
 - — **Responsive**: usa solo el kit
 - ✓ **Estados**: 4
-- ✓ **Íconos**: 96 Icono · 3 <svg> propios
+- ✓ **Íconos**: 96 Icono · 2 <svg> propios
 - ✓ **Oscuro**: variables del kit
-- — **Gráficas 3D**
+- ✓ **Gráficas 3D**: 1 con 2D · 3D
 
 ### apps — 80%
 
@@ -459,20 +459,20 @@ Es una revisión estática del código: señala dónde mirar; la revisión final
 - ⚠ **Oscuro**: 50 colores fijos y sin reglas de oscuro
 - ✓ **Gráficas 3D**: 1 con 2D · 3D
 
-### pacientes — 85%
+### pacientes — 100%
 
 - ✓ **Pestañas**: 1 PestanasGoo
-- ✓ **Botones**: 65 del kit · 25 <button> propios
-- ✓ **Listas**: 3 listas del kit
+- ✓ **Botones**: 63 del kit · 8 <button> propios
+- ✓ **Listas**: 1 listas del kit
 - ✓ **Paginación**: 1 Paginacion
 - ✓ **Modales**: 40 usos
-- ⚠ **Apilado**: sin ck-apilado: pacientes/PaginaPacientes.tsx, pacientes/form/PaginaFormPaciente.tsx
-- ⚠ **Scroll**: barra nativa posible en pacientes-alta.css
-- ✓ **Colores**: 152 usos del acento · 60 colores fijos en TSX
-- ✓ **Responsive**: 1 @container · 53 @media
-- ✓ **Estados**: 13
-- ✓ **Íconos**: 149 Icono · 2 <svg> propios
-- ✓ **Oscuro**: 456 variables del kit · 38 reglas de oscuro
+- — **Apilado**
+- — **Scroll**
+- ✓ **Colores**: 75 usos del acento · 60 colores fijos en TSX
+- — **Responsive**: usa solo el kit
+- ✓ **Estados**: 7
+- ✓ **Íconos**: 71 Icono · 2 <svg> propios
+- ✓ **Oscuro**: variables del kit
 - ✓ **Gráficas 3D**: 1 con 2D · 3D
 
 ### pacs — 91%
