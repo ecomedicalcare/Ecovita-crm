@@ -70,6 +70,14 @@ export function bandaNormalSv(k: ClaveSv): [number, number] | null {
   return [d.reglas[i - 1]?.[0] ?? d.min, ok[0] ?? d.max];
 }
 
+/** Por debajo, dentro o por encima de lo normal ('' si no hay valor o el signo no tiene banda). */
+export function sentidoSv(k: ClaveSv, v: unknown): '' | 'bajo' | 'ok' | 'alto' {
+  const n = numero(v), r = SIGNOS_VITALES[k].reglas, ok = r.findIndex(([, e]) => e === 'ok');
+  if (n == null || ok < 0) return '';
+  const i = r.findIndex(([lim]) => lim === null || n < lim);
+  return i < ok ? 'bajo' : i > ok ? 'alto' : 'ok';
+}
+
 /** Mensaje si el valor está fuera de lo posible (vacío es «sin dato», no error). */
 export function fueraDeLoPosibleSv(k: ClaveSv, v: unknown): string | null {
   const n = numero(v), d = SIGNOS_VITALES[k];
@@ -117,5 +125,26 @@ export function svDe(fuente: FuenteSv, fila: Record<string, unknown>): SignosVit
   }
   if (fuente === 'certificado' && fila.sv_peso_unidad === 'lbs' && out.peso != null) out.peso = kgDeLbs(out.peso);
   if (out.imc == null) { const i = imcSv(out.peso, out.talla); if (i != null) out.imc = i; }
+  return out;
+}
+
+/** Un signo listo para mostrarse: la presión va junta («120/80»). `n` es la cifra para comparar con la consulta anterior. */
+export interface LecturaSv { clave: ClaveSv | 'ta'; etiqueta: string; valor: string; unidad: string; estado: EstadoSv | null; texto: string; n: number | null; decimales: number }
+const ORDEN_LECTURA: ClaveSv[] = ['fc', 'fr', 'temperatura', 'spo2', 'peso', 'talla', 'imc', 'glucemia', 'perimetro_abdominal', 'dolor_eva'];
+const cifraEs = (n: number, dec: number) => n.toLocaleString('es-DO', { maximumFractionDigits: dec });
+
+/** Lo que muestran la pieza del kit, la lectura de la nota, la consulta y el expediente: un solo orden y un solo texto. */
+export function leerSv(s: SignosVitales): LecturaSv[] {
+  const out: LecturaSv[] = [], sis = s.ta_sistolica ?? null, dia = s.ta_diastolica ?? null;
+  if (sis != null || dia != null) {
+    const r = peorTaSv(sis, dia);
+    out.push({ clave: 'ta', etiqueta: 'Presión arterial', valor: `${sis ?? '?'}/${dia ?? '?'}`, unidad: 'mmHg', estado: r?.estado ?? null, texto: r?.texto ?? '', n: sis, decimales: 0 });
+  }
+  for (const k of ORDEN_LECTURA) {
+    const v = s[k];
+    if (v == null) continue;
+    const d = SIGNOS_VITALES[k], dec = d.paso < 1 ? 1 : 0, r = evaluarSv(k, v);
+    out.push({ clave: k, etiqueta: d.nombre, valor: cifraEs(v, dec), unidad: d.unidad, estado: r?.estado ?? null, texto: r?.texto ?? '', n: v, decimales: dec });
+  }
   return out;
 }
