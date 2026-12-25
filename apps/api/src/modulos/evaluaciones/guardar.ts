@@ -1,11 +1,12 @@
 import { exigirCobro, exigirPuertaConOrden, ordenDe } from '../clinico/barrera';
 import { randomBytes } from 'node:crypto';
-import { COLS_EXTRA_EVAL, limpiarExtraEval, textoAlergias, textoCirugias, type GuardarEval, type RespGuardarEval } from '@ecovita/shared';
+import { COLS_EXTRA_EVAL, aptitudDetVacia, limpiarExtraEval, revisarEval, type GuardarEval, type RespGuardarEval } from '@ecovita/shared';
 import { cambiosPorSeccion, registrarHistorial } from './firma';
 import { tx, uno, type Cliente } from '@/lib/pg';
 import type { Peticion } from '../acceso/registro';
 import { cfgBool } from '../acceso/config';
 import { VERSION, err, exigir, log, puede, s, type Quien } from './comun';
+import { casillasDeListas } from './casillas';
 import { valoresGuardar } from './valores';
 import { disenoEnUso } from '../docmed/diseno';
 import { prellenarHistoria } from './hc/prellenar';
@@ -45,18 +46,14 @@ export async function guardar(q: Quien, g: GuardarEval, p: Peticion): Promise<Re
   exigir(puede(q, 'puede_crear_evaluaciones'), 'No tienes permiso para crear o editar evaluaciones.');
   const id = Number(g.id) || 0, estado = g.estado === 'finalizado' ? 'finalizado' : 'borrador';
   const dias = Math.min(3650, Math.max(0, Math.trunc(Number(g.vigencia_dias) || 0)));
+  const mal = revisarEval(g); // fuera de lo posible o a medias: se dice cuál es, nunca se recorta ni se borra en silencio
+  if (mal.length) throw err(`${mal[0]!.mensaje}${mal.length > 1 ? ` Hay ${mal.length - 1} dato(s) más por revisar.` : ''}`);
   const v = valoresGuardar(g, await cfgBool('eval_aptitud_siempre', false));
   const ex = limpiarExtraEval(g.extra); // datos ampliados (jsonb): quirúrgicos, alergias, laborales, visión, hallazgos y referidos
+  // «Apto» o sin conclusión no lleva restricciones: las marcadas antes salían en el certificado
+  if (!v.aptitud || v.aptitud === 'apto') ex.aptitud_det = aptitudDetVacia();
   for (const c of COLS_EXTRA_EVAL) v[c] = JSON.stringify(ex[c]);
   v.sv_talla_unidad = ex.talla_unidad;
-  // Las casillas de siempre (PDF, reportes) se llenan desde las listas; sin lista ni «Ninguno» se deja lo de antes
-  const neg = new Set(s(v.ant_negados).split(',').filter(Boolean));
-  for (const [col, lista, nada, texto] of [['ant_cirugias', ex.quirurgicos.lista, ex.quirurgicos.ninguno, textoCirugias(ex.quirurgicos.lista)],
-    ['ant_alergias_med', ex.alergias.lista.filter((a) => a.tipo === 'medicamento'), ex.alergias.ninguna, textoAlergias(ex.alergias.lista.filter((a) => a.tipo === 'medicamento'))]] as const) {
-    if (lista.length) { v[col] = true; v[`${col}_desc`] = texto; neg.delete(col); }
-    else if (nada || (col === 'ant_alergias_med' && ex.alergias.lista.length)) { v[col] = false; v[`${col}_desc`] = ''; neg.add(col); }
-  }
-  v.ant_negados = [...neg].join(',');
   const med = Number(g.medico_firma_id) || null, emp = Number(g.empresa_id) || null;
 
   // fin-13d (D1): firmar respeta el cobro de su orden (lo atendido sin factura no se firma, salvo urgente o crítico)
@@ -77,6 +74,7 @@ export async function guardar(q: Quien, g: GuardarEval, p: Peticion): Promise<Re
     } else if (!(await uno(`SELECT 1 FROM clinico.pacientes WHERE id = :id AND coalesce(activo, true) AND deleted_at IS NULL`, { id: pid }, c))) {
       throw err('Paciente no especificado.', 400);
     }
+    casillasDeListas(v, ex, previa);
     const mantiene = previa && previa.estado === 'finalizado' && Number(previa.dias_vigencia) === dias && previa.fv;
     const fv = !dias || estado !== 'finalizado' ? null : mantiene ? s(previa!.fv) : s((await uno<{ f: string }>(`SELECT (current_date + :d::int)::text AS f`, { d: dias }, c))?.f);
     const datos: Fila = { ...v, estado, medico_firma_id: med, empresa_id: emp, dias_vigencia: dias || null, fecha_vencimiento: fv };

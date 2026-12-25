@@ -3,6 +3,8 @@
  * Van en la columna jsonb clinico.evaluaciones.pruebas (sql/pg/023). Las interpretaciones viven aquí para que la
  * pantalla, el PDF y luego el motor de hallazgos (2c) digan lo mismo. Orientativas: el médico decide.
  */
+import { quitarEtiquetas } from './evaluacion-texto.js';
+
 export const FRECUENCIAS = [250, 500, 1000, 2000, 3000, 4000, 6000, 8000] as const;
 export type Umbrales = Record<string, number | null>;
 export interface AudioEval { hecha: boolean; od: Umbrales; oi: Umbrales; equipo: string; fecha: string; obs: string }
@@ -12,6 +14,10 @@ export const LAB_VALORES: readonly [string, string, string, number, number][] = 
   ['ldl', 'LDL', 'mg/dL', 10, 400], ['hdl', 'HDL', 'mg/dL', 5, 200], ['trigliceridos', 'Triglicéridos', 'mg/dL', 20, 3000],
   ['hemoglobina', 'Hemoglobina', 'g/dL', 3, 25], ['leucocitos', 'Leucocitos', '/µL', 500, 100000], ['creatinina', 'Creatinina', 'mg/dL', 0.1, 20],
 ];
+/** Rango posible de cada índice de la espirometría: [nombre, mínimo, máximo, unidad]. */
+export const ESPIRO_RANGO = {
+  fvc: ['FVC', 0.2, 10, 'L'], fvc_pct: ['FVC (% del predicho)', 10, 200, '%'], fev1: ['FEV1', 0.1, 10, 'L'], fev1_pct: ['FEV1 (% del predicho)', 10, 200, '%'], ratio: ['FEV1/FVC', 20, 120, '%'],
+} as const;
 export interface LabEval { valores: Record<string, number | null>; estado: '' | 'normal' | 'alterado'; resumen: string }
 export interface RxEval { hecha: boolean; tipo: string; fecha: string; radiologo: string; resultado: '' | 'normal' | 'anormal'; hallazgos: string }
 export interface PruebasEval { audio: AudioEval; espiro: EspiroEval; lab: LabEval; rx: RxEval }
@@ -26,18 +32,19 @@ export const pruebasVacias = (): PruebasEval => ({
 
 type O = Record<string, unknown>;
 const obj = (x: unknown): O => (x && typeof x === 'object' && !Array.isArray(x) ? (x as O) : {});
-const t = (x: unknown, max = 200) => (typeof x === 'string' ? x : '').replace(/<[^>]*>/g, '').trim().slice(0, max);
+const t = (x: unknown, max = 200) => quitarEtiquetas(typeof x === 'string' ? x : '').trim().slice(0, max);
 const num = (x: unknown, min: number, max: number) => { const v = Number(typeof x === 'string' ? x.replace(',', '.') : x); return x !== '' && x != null && Number.isFinite(v) && v >= min && v <= max ? v : null; };
 const fecha = (x: unknown) => (/^\d{4}-\d{2}-\d{2}$/.test(t(x, 10)) ? t(x, 10) : '');
 
 /** Deja solo lo conocido y dentro de rango (umbrales de -10 a 120 dB en pasos de 5). */
 export function limpiarPruebasEval(x: unknown): PruebasEval {
   const e = obj(x), a = obj(e.audio), s = obj(e.espiro), l = obj(e.lab), r = obj(e.rx), lv = obj(l.valores);
+  const esp = (k: keyof typeof ESPIRO_RANGO) => num(s[k], ESPIRO_RANGO[k][1], ESPIRO_RANGO[k][2]);
   const umb = (u: unknown) => { const o = obj(u); return Object.fromEntries(FRECUENCIAS.map((f) => { const v = num(o[String(f)], -10, 120); return [String(f), v == null ? null : Math.round(v / 5) * 5]; })); };
   return {
     audio: { hecha: a.hecha === true, od: umb(a.od), oi: umb(a.oi), equipo: t(a.equipo, 120), fecha: fecha(a.fecha), obs: t(a.obs, 500) },
-    espiro: { hecha: s.hecha === true, fvc: num(s.fvc, 0.2, 10), fvc_pct: num(s.fvc_pct, 10, 200), fev1: num(s.fev1, 0.1, 10), fev1_pct: num(s.fev1_pct, 10, 200),
-      ratio: num(s.ratio, 20, 120), calidad: ['', 'A', 'B', 'C', 'D', 'E', 'F'].includes(t(s.calidad, 1)) ? t(s.calidad, 1) : '', obs: t(s.obs, 500) },
+    espiro: { hecha: s.hecha === true, fvc: esp('fvc'), fvc_pct: esp('fvc_pct'), fev1: esp('fev1'), fev1_pct: esp('fev1_pct'),
+      ratio: esp('ratio'), calidad: ['', 'A', 'B', 'C', 'D', 'E', 'F'].includes(t(s.calidad, 1)) ? t(s.calidad, 1) : '', obs: t(s.obs, 500) },
     lab: { valores: Object.fromEntries(LAB_VALORES.map(([k, , , mn, mx]) => [k, num(lv[k], mn, mx)])), estado: l.estado === 'normal' || l.estado === 'alterado' ? l.estado : '', resumen: t(l.resumen, 1000) },
     rx: { hecha: r.hecha === true, tipo: t(r.tipo, 80) || 'Tórax PA', fecha: fecha(r.fecha), radiologo: t(r.radiologo, 120),
       resultado: r.resultado === 'normal' || r.resultado === 'anormal' ? r.resultado : '', hallazgos: t(r.hallazgos, 1000) },

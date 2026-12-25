@@ -1,4 +1,4 @@
-import { SECCIONES_EVAL, SEVERIDADES_EVAL, type HallazgoAuto, type SeveridadEval } from '@ecovita/shared';
+import { SECCIONES_EVAL, SEVERIDADES_EVAL, claveHallazgo, type HallazgoAuto, type SeveridadEval } from '@ecovita/shared';
 import { Boton, Icono } from '@/kit';
 import type { Fe } from './useFormEval';
 
@@ -17,7 +17,7 @@ export function decidir(f: Fe, clave: string, d: 'confirmado' | 'descartado' | n
 
 /** Una fila de hallazgo automático: severidad, texto, CIE-10 y Confirmar / Descartar (o deshacer la decisión). */
 export function FilaAuto({ f, h, irSeccion }: { f: Fe; h: HallazgoAuto; irSeccion?: boolean }) {
-  const k = `h:${h.clave}`, d = f.ex.decisiones[k];
+  const k = claveHallazgo(h), d = f.ex.decisiones[k];
   const ir = () => document.getElementById(`sec-${h.seccion}`)?.scrollIntoView({ behavior: 'smooth', block: 'start' });
   return (
     <li className={`ev-hz__i is-${h.severidad} ev-auto${d ? ` is-${d}` : ''}`}>
