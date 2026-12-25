@@ -191,3 +191,20 @@ Pruebas: `e2e/flujos/50-notas-evolucion.spec.ts` y `packages/shared/test/notas-v
 - La firma y el sello viajan solo para el médico elegido (`GET /api/notas/medico`), no los de todos.
 - CSV sin fórmulas, «Borradores» bien escrito, aviso en menores de 18, micrófono apagado al salir y «+3 días» con la fecha
   de Santo Domingo.
+
+## Parte B · M0 a M7: rediseño con el kit (25-dic-2026)
+- **M0:** capturas «antes» en 1440 y 390 px, claro y oscuro.
+- **M1:** todo con piezas del kit y Tailwind; se borraron `notas.css`, `notas-2.css` y `nota/nota.css`. El editor queda en
+  `estilos/tokens-notas.css` (sus piezas las crea Quill).
+- **Lista:** el estado pasa a pestañas con conteo; 4 cifras que filtran (hoy, este mes, borradores, con estudios); el
+  análisis va en «Resumen», con su período; filtros como los de Evaluación médica. En los signos solo lleva color lo que
+  está fuera de rango.
+- **Todas sus notas** (evaluación o consulta): cifras, historial en tabla del kit con sus acciones, tendencia y estudios.
+- **Formulario:** índice con el paciente siempre a la vista y lo que falta para firmar; presión arterial en una sola casilla
+  doble; cada signo con su lectura, su referencia y el valor anterior; barra fija con Cancelar, Guardar y Firmar. En el
+  celular, «Dictar» queda a la vista y las demás herramientas en «⋯».
+- **Lectura:** «Ver PDF» y «Agregar adenda» a la vista; Descargar, Anular y Papelera en «Más».
+- **M2:** barras con 2D · 3D y «Ver datos»; la tendencia sigue en línea.
+- **M4:** vista rápida y «Nueva nota» se bajan al abrirlas; «Actualizado hace…» y «Reintentar».
+- **M5:** textos cortos, sin mayúsculas sostenidas.
+- Los filtros leen la dirección actual: escribir en la búsqueda ya no borra un filtro recién tocado.

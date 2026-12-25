@@ -46,14 +46,14 @@ test('notas: un borrador se reabre con lo último guardado y dos Ctrl+S crean un
   const id = Number(page.url().split('/').pop());
   // Se abre desde el episodio, se cambia y se vuelve a abrir sin recargar
   await page.getByRole('navigation', { name: 'Ruta' }).getByRole('link', { name: /^EVAL/ }).click();
-  await expect(page.getByRole('link', { name: 'Continuar' })).toHaveCount(1);
+  await expect(page.getByRole('link', { name: /^Continuar EVAL/ })).toHaveCount(1);
   for (const texto of ['Segundo plan', 'Tercer plan']) {
-    await page.getByRole('link', { name: 'Continuar' }).click();
+    await page.getByRole('link', { name: /^Continuar EVAL/ }).click();
     await plan(page).fill(texto);
     await page.keyboard.press('Control+s');
     await expect(page.getByText(/Borrador guardado a las/)).toBeVisible();
     await page.getByRole('navigation', { name: 'Ruta' }).getByRole('link', { name: /^EVAL/ }).click();
-    await page.getByRole('link', { name: 'Continuar' }).click();
+    await page.getByRole('link', { name: /^Continuar EVAL/ }).click();
     await expect(plan(page)).toHaveText(texto);
     await page.getByRole('navigation', { name: 'Ruta' }).getByRole('link', { name: /^EVAL/ }).click();
   }
@@ -71,7 +71,8 @@ test('notas: salir con cambios pregunta, y al firmar se leen los signos anormale
   await expect(page.getByText('¿Descartar los cambios?')).toBeVisible();
   await page.getByRole('button', { name: 'Seguir editando' }).click();
   await page.getByLabel('Temperatura').fill('39.8');
-  await page.getByLabel('Seleccionar médico').selectOption('9001');
+  await page.getByRole('combobox', { name: 'Seleccionar médico' }).click();
+  await page.getByRole('option', { name: /Marta Prueba Ficticia/ }).click();
   await page.getByRole('button', { name: 'Firmar la nota' }).click();
   await expect(page.getByText(/Temperatura 39\.8 °C \(fiebre alta\)/)).toBeVisible();
   await page.getByRole('button', { name: 'Firmar la nota' }).last().click();

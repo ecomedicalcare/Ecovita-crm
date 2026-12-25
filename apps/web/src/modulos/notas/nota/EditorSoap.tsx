@@ -3,8 +3,8 @@ import Quill from 'quill';
 import '@/estilos/quill.css';
 
 /**
- * Editor de cada sección SOAP (Quill 2 como PACS en el CRM): título, negrita, cursiva, subrayado, color, listas, sangría,
- * cita y limpiar. Devuelve HTML (la API lo sanea con la lista blanca del CRM). `insertar` pone el texto en el cursor o al
+ * Editor de cada sección SOAP (Quill 2): título, negrita, cursiva, subrayado, color, listas, sangría,
+ * cita y limpiar. Devuelve HTML (la API lo sanea con su lista blanca). `insertar` pone el texto en el cursor o al
  * final y selecciona el primer «___» para completarlo.
  */
 export interface EditorSoapRef { html: () => string; texto: () => string; cargar: (h: string) => void; insertar: (t: string) => void; reemplazar: (re: RegExp, nuevo: string) => boolean; foco: () => void }
@@ -43,5 +43,5 @@ export const EditorSoap = forwardRef<EditorSoapRef, { inicial: string; alCambiar
     q.current = x; cargar(inicial);
     x.on('text-change', (_d, _o, src) => cb.current(src === 'user'));
   }, []); // eslint-disable-line react-hooks/exhaustive-deps
-  return <div className="nt-quill" ref={caja} />;
+  return <div className="editor-soap" ref={caja} />;
 });

@@ -1,0 +1,119 @@
+/*
+ * Notas de evolución (Parte B, M1, 25-dic-2026): el editor Quill de cada sección SOAP. Sus piezas las crea la librería, así
+ * que Tailwind no las alcanza desde el JSX. Colores del kit en claro y oscuro; barra deslizable y de 48 px con el dedo.
+ */
+@utility editor-soap {
+  min-width: 0;
+  overflow: hidden;
+  border: 1px solid var(--ck-line);
+  border-radius: var(--radius-md);
+  background: var(--ck-card);
+  &:focus-within {
+    border-color: var(--ck-acc);
+  }
+  & .ql-toolbar.ql-snow {
+    display: flex;
+    gap: 0.5rem;
+    overflow-x: auto;
+    padding: 0.25rem 0.5rem;
+    border: 0;
+    border-bottom: 1px solid var(--ck-line);
+    background: var(--ck-soft);
+    font: inherit;
+    scrollbar-width: none;
+  }
+  & .ql-toolbar .ql-formats {
+    display: flex;
+    flex: none;
+    align-items: center;
+    margin: 0;
+  }
+  & .ql-toolbar button {
+    display: grid;
+    place-items: center;
+    width: 2rem;
+    height: 2rem;
+    padding: 0.375rem;
+    border-radius: var(--radius-sm);
+  }
+  & .ql-toolbar button.ql-active {
+    background: var(--ck-card);
+  }
+  & .ql-toolbar button svg {
+    float: none;
+    width: 1.125rem;
+    height: 1.125rem;
+  }
+  & .ql-toolbar .ql-picker {
+    height: 2rem;
+    color: var(--ck-text);
+    font-size: 0.875rem;
+  }
+  & .ql-toolbar .ql-picker-label {
+    display: flex;
+    align-items: center;
+    padding: 0 0.375rem;
+  }
+  & .ql-toolbar .ql-header .ql-picker-label svg {
+    position: static;
+    margin: 0 0 0 auto;
+  }
+  & .ql-toolbar .ql-header {
+    width: 6rem;
+  }
+  & .ql-toolbar .ql-color-picker {
+    width: 2rem;
+  }
+  & .ql-toolbar .ql-color-picker svg {
+    width: 1.125rem;
+    height: 1.125rem;
+  }
+  & .ql-toolbar .ql-stroke {
+    stroke: var(--ck-text);
+  }
+  & .ql-toolbar .ql-fill {
+    fill: var(--ck-text);
+  }
+  & .ql-toolbar .ql-picker-options {
+    border-color: var(--ck-line);
+    background: var(--ck-card);
+  }
+  & .ql-container.ql-snow {
+    border: 0;
+    font: inherit;
+  }
+  & .ql-editor {
+    min-height: 7rem;
+    padding: 1rem;
+    color: var(--ck-text);
+    font-size: 1rem;
+    line-height: 1.6;
+  }
+  & .ql-editor p,
+  & .ql-editor li {
+    margin-bottom: 0.25rem;
+  }
+  & .ql-editor ol {
+    margin: 0;
+    padding-left: 0;
+  }
+  & .ql-editor li {
+    padding-left: 1.75rem;
+  }
+  & .ql-editor li > .ql-ui::before {
+    width: 1.25rem;
+    margin-left: -1.75rem;
+    margin-right: 0.5rem;
+    text-align: right;
+  }
+  @media (pointer: coarse) {
+    & .ql-toolbar button,
+    & .ql-toolbar .ql-picker {
+      height: 3rem;
+    }
+    & .ql-toolbar button,
+    & .ql-toolbar .ql-color-picker {
+      width: 3rem;
+    }
+  }
+}

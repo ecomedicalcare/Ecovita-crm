@@ -1,38 +1,40 @@
 import type { MedicoNota } from '@ecovita/shared';
-import { Icono, iniciales } from '@/kit';
+import { Cargando, Seleccion, iniciales } from '@/kit';
+import { NotaCampo, Pares } from '@/components/ecognia/Bloques';
 import { useConsulta } from '@/lib/consulta';
+import { INICIALES } from '../clases';
 import * as api from './api';
 
-/** Médico que firma (riel del CRM): selector de los activos y su tarjeta con datos, firma y sello; avisa si faltan (F3). */
+/** El médico que firma: sus datos, su firma y su sello, como saldrán en el PDF; avisa si faltan (F3). */
 export function TarjetaMedico({ id }: { id: number }) {
   const k = api.claveMedico(id), { datos: m, error } = useConsulta(k, () => api.medico(k), { activa: id > 0, frescoMs: 60_000 });
-  if (id && error) return <p className="ck-hint">{error}</p>;
-  if (id && !m) return <div className="eco-esqueleto" aria-busy="true"><i /><i /></div>;
-  if (!m) return <p className="ck-hint">Elige el médico que firma: sus datos, firma y sello salen en el PDF.</p>;
-  const kv = [['Exequátur', m.exequatur], ['CMD', m.cmd], ['Cédula', m.cedula]].filter((x) => x[1]);
+  if (id && error) return <NotaCampo tono="peligro">{error}</NotaCampo>;
+  if (id && !m) return <Cargando n={2} />;
+  if (!m) return null;
+  const kv = [['Exequátur', m.exequatur], ['CMD', m.cmd], ['Cédula', m.cedula]].filter((x) => x[1]).map(([clave, valor]) => ({ clave, valor }));
+  const falta = !m.firma && !m.sello ? 'firma ni sello cargados' : !m.firma ? 'firma cargada' : !m.sello ? 'sello cargado' : '';
+  const Caja = ({ src, t }: { src: string | null; t: string }) => (
+    <figure className="m-0 grid gap-1 text-center">
+      {/* Fondo blanco también en oscuro: la firma es tinta oscura y así sale en el papel */}
+      <div className="grid h-20 place-items-center overflow-hidden rounded-md border border-border bg-white p-2">{src ? <img className="max-h-full max-w-full object-contain" src={src} alt={`${t} de ${m.nombre}`} /> : <span className="text-xs text-neutral-600">Sin {t.toLowerCase()}</span>}</div>
+      <figcaption className="text-xs text-muted-foreground">{t}</figcaption></figure>);
   return (
-    <div className="nt-med">
-      <div className="nt-med__top"><span className="ck-rec__ico ck-rec__ico--av">{iniciales(m.nombre)}</span>
-        <div><b>{m.titulo} {m.nombre}</b><small>{[m.especialidad, m.subespecialidad].filter(Boolean).join(' · ')}</small></div></div>
-      {kv.length > 0 && <dl className="nt-med__kv">{kv.map(([k, v]) => <div key={k}><dt>{k}</dt><dd>{v}</dd></div>)}</dl>}
-      <div className="nt-med__sig">
-        <figure><div className="nt-med__caja">{m.firma ? <img src={m.firma} alt={`Firma de ${m.nombre}`} /> : <span className="ck-muted">Sin firma</span>}</div><figcaption>Firma</figcaption></figure>
-        <figure><div className="nt-med__caja">{m.sello ? <img src={m.sello} alt={`Sello de ${m.nombre}`} /> : <span className="ck-muted">—</span>}</div><figcaption>Sello</figcaption></figure>
-      </div>
-      {(!m.firma || !m.sello) && <p className="nt-med__aviso"><Icono n="triangle-alert" /> {!m.firma && !m.sello ? 'Este médico no tiene firma ni sello cargados.' : !m.firma ? 'Este médico no tiene firma cargada.' : 'Este médico no tiene sello cargado.'} Se cargan en Médicos.</p>}
+    <div className="grid min-w-0 grid-cols-1 gap-4">
+      <div className="flex min-w-0 items-center gap-2"><span className={INICIALES} aria-hidden="true">{iniciales(m.nombre)}</span>
+        <div className="grid min-w-0"><b className="font-semibold break-words">{m.titulo} {m.nombre}</b><small className="text-xs text-muted-foreground">{[m.especialidad, m.subespecialidad].filter(Boolean).join(' · ')}</small></div></div>
+      {kv.length > 0 && <Pares items={kv} />}
+      <div className="grid grid-cols-2 gap-4"><Caja src={m.firma} t="Firma" /><Caja src={m.sello} t="Sello" /></div>
+      {falta && <NotaCampo tono="aviso">No tiene {falta}. Se cargan en Médicos.</NotaCampo>}
     </div>
   );
 }
 
-export function Medico({ medicos, valor, set, soloLectura }: { medicos: MedicoNota[]; valor: number; set: (id: number) => void; soloLectura?: boolean }) {
+export function Medico({ medicos, valor, set }: { medicos: MedicoNota[]; valor: number; set: (id: number) => void }) {
   return (
-    <section className="ck-card nt-rail__c" id="ntMedico">
-      <h3><Icono n="stethoscope" /> Médico que firma la nota</h3>
-      {!soloLectura && <label className="ck-field"><span className="ck-label">Seleccionar médico</span>
-        <select className="ck-select" value={valor || ''} onChange={(e) => set(Number(e.target.value) || 0)}>
-          <option value="">— Elige el médico —</option>
-          {medicos.map((x) => <option key={x.id} value={x.id}>{x.titulo} {x.nombre}{x.especialidad ? ` — ${x.especialidad}` : ''}</option>)}</select></label>}
+    <div className="grid min-w-0 grid-cols-1 gap-4 @2xl:grid-cols-2 @2xl:gap-8">
+      <Seleccion etiqueta="Seleccionar médico" obligatorio ayuda="Sus datos, su firma y su sello salen en el PDF." valor={valor ? String(valor) : undefined} placeholder="Elige el médico" onCambiar={(v) => set(Number(v) || 0)}
+        opciones={medicos.map((x) => ({ valor: String(x.id), etiqueta: `${x.titulo} ${x.nombre}${x.especialidad ? ` · ${x.especialidad}` : ''}` }))} />
       <TarjetaMedico id={valor} />
-    </section>
+    </div>
   );
 }
