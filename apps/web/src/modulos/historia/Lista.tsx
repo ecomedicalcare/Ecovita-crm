@@ -56,7 +56,6 @@ export function Lista({ f, poner, d, cargando, error, recargar, medicos, perm, a
     return () => document.removeEventListener('keydown', k);
   }, []);
   const mas = (btn: HTMLElement, r: FilaHc) => abrirMenu(btn, [
-    { ico: 'folder-open', txt: 'Abrir expediente', fn: () => abrir(r) },
     { ico: 'file-text', txt: 'PDF del expediente', fn: () => void pdf(r.pid).catch((e) => toast('error', errorDe(e))) },
     perm.pacientes && { ico: 'user-round', txt: 'Ver en Pacientes', fn: () => irPaciente(r.pid) },
     perm.agendar && { ico: 'calendar-plus', txt: 'Agendar cita', fn: () => agendar(r.pid) },

@@ -45,9 +45,9 @@ export function TabConsultas({ d, foco, agenda, nueva, editar, comparar }: Props
   const alternar = (id: number) => setAbiertas((a) => { const n = new Set(a); if (n.has(id)) n.delete(id); else n.add(id); return n; });
   return (
     <>
-      <CabezaPane ico="stethoscope" titulo="Consultas" sub="Cada consulta queda cerrada y firmada; para corregir se agrega una adenda."
-        cta={d.puede.consultar && <Boton variante="primary" tamano="sm" icono="plus" onClick={nueva}>Nueva consulta</Boton>} />
-      {!cons.length ? <Vacio icono="stethoscope" titulo="Sin consultas" detalle="Cuando registres una consulta, aparecerá aquí con todo su detalle." /> : (
+      <CabezaPane ico="stethoscope" titulo="Consultas" sub="Cada consulta queda cerrada y firmada; para corregir se agrega una adenda." />
+      {!cons.length ? <Vacio icono="stethoscope" titulo="Sin consultas" detalle="Cuando registres una consulta, aparecerá aquí con todo su detalle."
+        extra={d.puede.consultar && <Boton variante="primary" icono="plus" onClick={nueva}>Registrar la primera consulta</Boton>} /> : (
         <>
           <BarraLista etiqueta="Buscar en las consultas">
             <Buscador valor={q} onCambiar={setQ} placeholder="Buscar en las consultas (motivo, diagnóstico, plan…)" etiqueta="Buscar en las consultas" />
@@ -95,14 +95,16 @@ function Item({ d, c, destello, abierta, alternar, agenda, editar, comparar }: {
 }
 
 function Cuerpo({ d, c, agenda, editar, comparar }: { d: ExpedienteHc; c: ConsultaHistoria } & Pick<Props, 'agenda' | 'editar' | 'comparar'>) {
-  const { datos: r, error, recargar } = useConsulta(claveConsulta(c.id), () => consulta(c.id), { frescoMs: 5_000 });
+  // Al descartar o reabrir, el detalle deja de pedirse: la consulta ya no existe como cerrada y daría 404
+  const [fuera, setFuera] = useState(false);
+  const { datos: r, error, recargar } = useConsulta(claveConsulta(c.id), () => consulta(c.id), { frescoMs: 5_000, activa: !fuera });
   const pid = d.paciente.id;
   const accion = async (fn: () => Promise<{ msg?: string }>, despues?: () => void) => {
     try { const x = await fn(); toast('ok', x.msg ?? 'Listo.'); despues?.(); } catch (e) { toast('error', errorDe(e)); }
   };
   const descartar = async () => {
     if ((await confirmar({ title: '¿Descartar este borrador?', text: 'La consulta no se guardó como cerrada. Se quitará del expediente.', icon: 'warning', confirmButtonText: 'Descartar' })).isConfirmed)
-      void accion(() => enviar('consulta_eliminar', { id: c.id }));
+      { setFuera(true); void accion(() => enviar('consulta_eliminar', { id: c.id }).catch((e) => { setFuera(false); throw e; })); }
   };
   const adenda = async () => {
     const x = await confirmar({ title: 'Agregar adenda', input: 'textarea', inputLabel: 'La consulta cerrada no se modifica: la adenda queda registrada con tu nombre, fecha y hora.',
@@ -112,7 +114,7 @@ function Cuerpo({ d, c, agenda, editar, comparar }: { d: ExpedienteHc; c: Consul
   const reabrir = async () => {
     const x = await confirmar({ title: '¿Reabrir la consulta?', icon: 'warning', input: 'text', inputLabel: 'Queda registrado en el expediente como adenda. Los medicamentos que generó vuelven al borrador.',
       inputPlaceholder: 'Motivo de la corrección', confirmButtonText: 'Reabrir', inputValidator: (v: string) => (!v.trim() ? 'Indica el motivo' : null) });
-    if (x.isConfirmed) void accion(() => enviar('consulta_reabrir', { id: c.id, motivo: x.value }), () => editar(c.id));
+    if (x.isConfirmed) { setFuera(true); void accion(() => enviar('consulta_reabrir', { id: c.id, motivo: x.value }).catch((e) => { setFuera(false); throw e; }), () => editar(c.id)); }
   };
   const docs = (b: HTMLElement) => abrirMenu(b, [
     { ico: 'pill', txt: 'Receta con los medicamentos de esta consulta', href: enCrm.receta(pid, { consulta: c.id }) },

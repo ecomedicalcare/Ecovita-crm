@@ -20,7 +20,7 @@ const desde = (r: Record<string, unknown> | null, claves: string[]): Val =>
 const P_TXT = ['otras_enfermedades', 'cirugias_previas', 'hospitalizaciones', 'traumaticos', 'transfusiones', 'habitos_detalle', 'num_embarazos', 'num_partos',
   'num_cesareas', 'num_abortos', 'fecha_ultima_regla', 'metodo_anticonceptivo'];
 
-export function TabAntecedentes({ d, hoy }: { d: ExpedienteHc; hoy: string }) {
+export function TabAntecedentes({ d, hoy, onSucio }: { d: ExpedienteHc; hoy: string; onSucio?: (s: boolean) => void }) {
   const ed = d.puede.editar;
   const ini = () => ({
     p: { ...desde(d.antecedentes, [...Object.keys(CONDICIONES_PERSONALES), ...Object.keys(HABITOS)]), ...desde(d.antecedentes, P_TXT) },
@@ -30,6 +30,8 @@ export function TabAntecedentes({ d, hoy }: { d: ExpedienteHc; hoy: string }) {
   const [v, setV] = useState(ini);
   const [sucio, setSucio] = useState(false);
   const [ocupado, setOcupado] = useState(false);
+  // El expediente pregunta antes de salir con cambios sin guardar (un solo aviso para todas las pestañas)
+  useEffect(() => onSucio?.(sucio), [sucio, onSucio]);
   useEffect(() => { setV(ini()); setSucio(false); }, [d]); // eslint-disable-line react-hooks/exhaustive-deps
   const poner = (g: 'p' | 'f' | 'par', k: string, x: string | boolean) => { setV((a) => ({ ...a, [g]: { ...a[g], [k]: x } })); setSucio(true); };
   const F = (d.paciente.sexo ?? '').toUpperCase() === 'F';
@@ -54,7 +56,7 @@ export function TabAntecedentes({ d, hoy }: { d: ExpedienteHc; hoy: string }) {
     <>
       <CabezaPane ico="history" titulo="Antecedentes"
         sub={d.antecedentes ? `Actualizados ${hace(String(d.antecedentes.updated_at ?? ''))}` : 'Aún no se han registrado: complétalos en la primera consulta.'}
-        cta={ed && <>{sucio && <Insignia tono="aviso" icono="circle-dot">Sin guardar</Insignia>}<Boton variante="primary" tamano="sm" icono="save" ocupado={ocupado} onClick={() => void guardar()}>Guardar</Boton></>} />
+        cta={ed && <>{sucio && <Insignia tono="aviso" icono="circle-dot">Sin guardar</Insignia>}<Boton variante="primary" tamano="sm" icono="save" ocupado={ocupado} disabled={!sucio} onClick={() => void guardar()}>Guardar</Boton></>} />
       <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
         <section className={cn(CAJA, 'md:col-span-2')}>
           <h4 className={TITULO_CAJA}><Icono n="heart-pulse" /> Personales patológicos</h4>

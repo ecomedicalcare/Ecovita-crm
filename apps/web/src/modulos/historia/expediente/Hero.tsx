@@ -40,11 +40,8 @@ export function Hero({ d, hoy, perm, nueva, editar, ir, irPaciente }: Props) {
   ]);
   const mas = (b: HTMLElement) => abrirMenu(b, [
     { ico: 'file-text', txt: 'PDF del expediente completo', fn: () => void pdf(p.id).catch((e) => toast('error', errorDe(e))) },
-    ult && { ico: 'file-check-2', txt: 'PDF de la última consulta', fn: () => void pdf(p.id, ult.id).catch((e) => toast('error', errorDe(e))) },
     '-',
     perm.pacientes && { ico: 'user-round', txt: 'Ver ficha en Pacientes', fn: () => irPaciente() },
-    perm.pacientes && { ico: 'user-round-pen', txt: 'Editar datos personales', fn: () => irPaciente(true) },
-    d.puede.editar && { ico: 'id-card', txt: 'Datos generales del expediente', fn: () => ir('generales') },
   ]);
   const dato = 'inline-flex items-center gap-1 rounded-full border border-border bg-card/70 px-2.5 py-1 text-xs font-bold [&>svg]:size-3.5';
   const apagado = 'italic font-semibold text-muted-foreground';

@@ -3,6 +3,7 @@ import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom'
 import type { ExpedienteHc, OpcionesHc } from '@ecovita/shared';
 import { BotonEnlace, Icono, Pagina, PestanasGoo, Vacio, confirmar, fechaHora, toast, type PestanaGoo } from '@/kit';
 import '@/estilos/modulos-propios.css';
+import { useSalirSinGuardar } from '@/components/ecognia/Formulario';
 import { useConsulta } from '@/lib/consulta';
 import { CLAVE_OPCIONES, claveExp, enCrm, expediente, opciones } from '../api';
 import { ModalConsulta, type Cerrada, type PedidoConsulta } from '../consulta/ModalConsulta';
@@ -53,6 +54,11 @@ export function PaginaExpediente() {
   const [cons, setCons] = useState<PedidoConsulta | null>(null);
   const [comp, setComp] = useState<number | null>(null);
   const [foco, setFoco] = useState<number | null>(Number(params.get('ver')) || null);
+  // Antecedentes y Datos generales avisan si tienen cambios sin guardar: salir del expediente pregunta antes
+  const [sucios, setSucios] = useState({ ant: false, gen: false });
+  const sucioAnt = useCallback((s: boolean) => setSucios((x) => (x.ant === s ? x : { ...x, ant: s })), []);
+  const sucioGen = useCallback((s: boolean) => setSucios((x) => (x.gen === s ? x : { ...x, gen: s })), []);
+  useSalirSinGuardar(sucios.ant || sucios.gen);
 
   const ir = useCallback((t: string) => { setTab(t); window.scrollTo({ top: 0, behavior: 'smooth' }); }, []);
   const ver = useCallback((cid: number) => { setTab('consultas'); setFoco(null); window.setTimeout(() => setFoco(cid), 0); }, []);
@@ -121,13 +127,13 @@ export function PaginaExpediente() {
         paneles={{
           resumen: panel('resumen', <TabResumen d={d} hoy={hoy} nueva={() => void nueva()} a={a} />),
           consultas: panel('consultas', <TabConsultas d={d} foco={foco} agenda={perm.agenda} nueva={() => void nueva()} editar={a.editar} comparar={setComp} />),
-          antecedentes: panel('antecedentes', <TabAntecedentes d={d} hoy={hoy} />),
+          antecedentes: panel('antecedentes', <TabAntecedentes d={d} hoy={hoy} onSucio={sucioAnt} />),
           alergias: panel('alergias', <TabAlergias d={d} hoy={hoy} />),
           medicacion: panel('medicacion', <TabMedicacion d={d} hoy={hoy} alerta={op.opc.alerta_alergias} />),
           vacunas: panel('vacunas', <TabVacunas d={d} hoy={hoy} />),
           signos: panel('signos', <TabSignos d={d} />),
           documentos: panel('documentos', <TabDocumentos d={d} perm={perm} verConsulta={ver} />),
-          generales: panel('generales', <TabGenerales d={d} op={op} />),
+          generales: panel('generales', <TabGenerales d={d} op={op} onSucio={sucioGen} />),
         }}
       />
       <ModalConsulta pedido={cons} d={d} op={op} onCerrar={() => setCons(null)} alCerrar={cerrada} />

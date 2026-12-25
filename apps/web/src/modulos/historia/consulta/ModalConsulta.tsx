@@ -112,7 +112,8 @@ export function ModalConsulta({ pedido, d, op, onCerrar, alCerrar }: Props) {
       if (sucio.current && (x.motivo.trim() || x.dx.trim())) void guardar(false, true);
     }, op.opc.autosave_seg * 1000);
     const k = (e: KeyboardEvent) => {
-      if (document.querySelector('.ck-modal-ov') || !(e.ctrlKey || e.metaKey)) return;
+      // Solo si no hay otra ventana encima de la consulta (una confirmación, el modal de una alergia)
+      if (document.querySelectorAll('.ck-modal-ov').length > 1 || !(e.ctrlKey || e.metaKey)) return;
       if (e.key.toLowerCase() === 's') { e.preventDefault(); void guardar(false); }
       if (e.key === 'Enter') { e.preventDefault(); void guardar(true); }
     };

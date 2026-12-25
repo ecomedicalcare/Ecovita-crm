@@ -51,11 +51,11 @@ export function TabResumen({ d, hoy, nueva, a }: Props) {
     <div className="grid grid-cols-1 items-start gap-6 xl:grid-cols-hc-resumen">
       <div className="min-w-0">
         <CabezaPane ico="git-commit-vertical" titulo="Evolución del paciente"
-          sub={cons.length ? `${cons.length} consulta${cons.length === 1 ? '' : 's'} · de la más reciente a la primera, con lo que cambió en cada visita` : 'Aquí se irá construyendo la historia con cada consulta'}
-          cta={d.puede.consultar && <Boton variante="primary" tamano="sm" icono="plus" onClick={nueva}>Nueva consulta</Boton>} />
+          sub={cons.length ? `${cons.length} consulta${cons.length === 1 ? '' : 's'} · de la más reciente a la primera, con lo que cambió en cada visita` : 'Aquí se irá construyendo la historia con cada consulta'} />
         <div className="hc-hilo relative">
           {cons.length ? <Linea d={d} max={8} a={a} />
-            : <Vacio icono="stethoscope" titulo="Todavía no hay consultas" detalle="Registra la primera consulta: motivo, signos, diagnóstico y plan. Cada consulta nueva se suma a esta línea de tiempo." />}
+            : <Vacio icono="stethoscope" titulo="Todavía no hay consultas" detalle="Registra la primera consulta: motivo, signos, diagnóstico y plan. Cada consulta nueva se suma a esta línea de tiempo."
+              extra={d.puede.consultar && <Boton variante="primary" icono="plus" onClick={nueva}>Registrar la primera consulta</Boton>} />}
         </div>
         {cons.length > 8 && <Boton variante="ghost" icono="list" className="mt-2 ml-14 max-md:ml-0" onClick={a.todas}>Ver las {cons.length} consultas</Boton>}
       </div>
