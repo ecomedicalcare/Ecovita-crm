@@ -84,7 +84,7 @@ test('atender, escribir, finalizar y pasar al siguiente', async ({ page, request
   await page.getByLabel(/Diagnóstico principal/).fill('Cefalea tensional');
   // Una temperatura imposible se marca y no deja finalizar
   await page.getByLabel('Temperatura').fill('380');
-  await expect(page.getByText('Revisa: de 32 a 43 °C.')).toBeVisible();
+  await expect(page.getByText('Revisa: de 30 a 45 °C.')).toBeVisible();
   await page.getByRole('button', { name: 'Finalizar consulta' }).click();
   await expect(page.getByRole('alertdialog')).toHaveCount(0);
   await page.getByLabel('Temperatura').fill('38');
