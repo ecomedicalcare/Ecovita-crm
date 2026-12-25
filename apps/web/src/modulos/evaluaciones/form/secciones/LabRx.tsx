@@ -3,7 +3,7 @@ import { Alternar, Campo, CampoArea, CampoNumero, Fecha, Icono, Rotulo } from '@
 import { Insignia } from '@/components/ecognia/Insignias';
 import { APOYO } from '../../clases';
 import { Bloque } from '../../historia/Bloque';
-import { AREA, REJA2, REJA4, TONO } from '../clases';
+import { AREA, REJA2, REJA_CIFRAS, TONO } from '../clases';
 import { SeRealizo } from '../Prueba';
 import { Adjuntos } from '../Adjuntos';
 import type { Sugerencia } from '../Hallazgos';
@@ -32,7 +32,7 @@ export function LabRx({ f, d }: { f: Fe; d: FormEval }) {
       extra={<Alternar etiqueta="Estado general" valor={l.estado} deshabilitado={f.ro} onCambiar={(v) => setL({ estado: v as LabEval['estado'] })}
         opciones={[{ valor: '', etiqueta: 'Sin dato' }, { valor: 'normal', etiqueta: 'Normal' }, { valor: 'alterado', etiqueta: 'Alterado' }]} />}>
       <div className="grid min-w-0 grid-cols-1 gap-4">
-        <div className={REJA4}>
+        <div className={REJA_CIFRAS}>
           {LAB_VALORES.map(([k, t, u, mn, mx]) => <CampoNumero key={k} etiqueta={t} unidad={u} decimales min={mn} max={mx} valor={l.valores[k] ?? ''} readOnly={f.ro}
             onCambiar={(v) => setL({ valores: { ...l.valores, [k]: v === '' ? null : Number(v) } })} />)}
         </div>

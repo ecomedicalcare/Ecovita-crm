@@ -11,6 +11,8 @@ export const TONO: Record<TonoShared, Tono> = { ok: 'ok', warn: 'aviso', danger:
 export const REJA2 = 'grid min-w-0 grid-cols-1 gap-4 @xl:grid-cols-2';
 export const REJA3 = 'grid min-w-0 grid-cols-1 gap-4 @md:grid-cols-2 @3xl:grid-cols-3';
 export const REJA4 = 'grid min-w-0 grid-cols-1 gap-4 @md:grid-cols-2 @3xl:grid-cols-4';
+/** Cifras cortas con su unidad: de dos en dos ya en el celular. */
+export const REJA_CIFRAS = 'grid min-w-0 grid-cols-1 gap-4 @3xs:grid-cols-2 @3xl:grid-cols-4';
 /** Ancho completo dentro de una rejilla. */
 export const ENTERA = 'col-span-full';
 /** Opciones elegibles con texto largo: una columna, dos cuando caben. */
@@ -19,7 +21,7 @@ export const OPCIONES = 'grid-cols-1 @xl:grid-cols-2';
 export const RENGLONES = 'grid min-w-0 grid-cols-1 gap-x-8 @4xl:grid-cols-2';
 export const RENGLON = 'grid min-w-0 grid-cols-1 content-start gap-2 border-b border-border py-2';
 export const RENGLON_FILA = 'flex min-w-0 flex-wrap items-center justify-between gap-2';
-export const RENGLON_T = 'min-w-0 flex-1 basis-40 text-sm font-medium break-words';
+export const RENGLON_T = 'min-w-0 flex-1 basis-28 text-sm font-medium break-words';
 /** Lista de filas suaves (hallazgos, archivos, puestos). */
 export const LISTA = 'm-0 grid min-w-0 list-none grid-cols-1 gap-2 p-0';
 /** Grupo de campos que se repite (un puesto, una cirugía, una alergia). */

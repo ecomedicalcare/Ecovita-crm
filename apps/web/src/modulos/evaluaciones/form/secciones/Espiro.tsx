@@ -1,7 +1,8 @@
 import { leerEspiro, type EspiroEval, type Extraido, type FormEval } from '@ecovita/shared';
 import { CampoArea, CampoNumero, Seleccion } from '@/kit';
 import { NotaCampo } from '@/components/ecognia/Bloques';
-import { AREA, AYUDA, LEER_LISTA, REJA3, TONO } from '../clases';
+import { AREA, AYUDA, LEER_LISTA, REJA_CIFRAS, TONO } from '../clases';
+import { cn } from '@/lib/utils';
 import { SeRealizo, SinPrueba } from '../Prueba';
 import { Adjuntos } from '../Adjuntos';
 import type { Sugerencia } from '../Hallazgos';
@@ -28,12 +29,12 @@ export function Espiro({ f, d }: { f: Fe; d: FormEval }) {
     <Seccion id="espiro" f={f} sugerencias={sug}
       extra={<SeRealizo hecha={s.hecha} ro={f.ro} poner={(hecha) => set({ hecha })} />}>
       {!s.hecha ? <SinPrueba que="espirometría" ro={f.ro} registrar={() => set({ hecha: true })} /> : <>
-        <div className={REJA3}>
+        <div className={cn(REJA_CIFRAS, '@3xl:grid-cols-3')}>
           {CAMPOS.map(([k, t, u, mn, mx]) => <CampoNumero key={k} etiqueta={t} unidad={u} decimales min={mn} max={mx} valor={s[k] ?? ''} readOnly={f.ro} onCambiar={(v) => set({ [k]: v === '' ? null : Number(v) })} />)}
           <Seleccion className={LEER_LISTA} etiqueta="Calidad de la prueba" valor={s.calidad} deshabilitada={f.ro} onCambiar={(v) => set({ calidad: v })}
             opciones={[{ valor: '', etiqueta: 'Sin dato' }, ...['A', 'B', 'C', 'D', 'E', 'F'].map((c) => ({ valor: c, etiqueta: c }))]} />
         </div>
-        {l && <NotaCampo tono={l[1] === 'info' ? 'ok' : TONO[l[1]]} className="text-sm">{l[0]}{s.ratio != null && ` · FEV1/FVC ${s.ratio} %`}</NotaCampo>}
+        {l && <NotaCampo tono={l[1] === 'info' ? 'ok' : TONO[l[1]]} className="text-sm [&_svg]:mt-0.5">{l[0]}{s.ratio != null && ` · FEV1/FVC ${s.ratio} %`}</NotaCampo>}
         <p className={AYUDA}>FEV1/FVC menor de 70 % es obstructivo; FVC menor de 80 % del predicho, restrictivo; los dos, mixto. La gravedad sale del FEV1 %.</p>
         <CampoArea etiqueta="Observaciones" rows={2} maxLength={500} contador="cerca" claseEntrada={AREA} value={s.obs} readOnly={f.ro}
           placeholder={f.ro ? undefined : 'Broncodilatador, colaboración del paciente, tabaquismo…'} onChange={(e) => set({ obs: e.target.value })} />

@@ -32,7 +32,7 @@ function Vital({ f, nivel, ico, label, unidad, campos }: { f: Fe; nivel: Nivel; 
       <Rotulo clase="[&>svg]:size-4 [&>svg]:text-muted-foreground"><Icono n={ico} /> {label}</Rotulo>
       <div className="flex min-w-0 items-start gap-2">
         {campos.map(([c, ph, min, max, dec], i) => <CampoNumero key={c} className="flex-1" min={min} max={max} decimales={dec} unidad={i === campos.length - 1 ? unidad : undefined}
-          placeholder={f.ro ? undefined : ph} aria-label={campos.length > 1 ? `${label} ${i ? 'diastólica' : 'sistólica'}` : label} valor={f.txt(c)} readOnly={f.ro} onCambiar={(v) => f.poner({ [c]: v })} />)}
+          placeholder={f.ro ? undefined : `Ej. ${ph}`} aria-label={campos.length > 1 ? `${label} ${i ? 'diastólica' : 'sistólica'}` : label} valor={f.txt(c)} readOnly={f.ro} onCambiar={(v) => f.poner({ [c]: v })} />)}
       </div>
       <div className="min-h-4" aria-live="polite">{nivel && <NotaCampo tono={TONO[nivel[1]]} className="[&_svg]:size-3.5">{nivel[0]}</NotaCampo>}</div>
     </div>

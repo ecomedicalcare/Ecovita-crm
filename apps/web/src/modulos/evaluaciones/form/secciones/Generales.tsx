@@ -54,7 +54,7 @@ export function Vacunas({ f }: { f: Fe }) {
       <div className={RENGLONES}>
         {VACUNAS_EVAL.map(([c, label]) => { const e = f.vac(c) as 'aplicada' | 'pendiente' | 'negado' | ''; return (
           <div key={c} className={RENGLON}><div className={RENGLON_FILA}><span className={RENGLON_T}>{label}</span>
-            <Estados etiqueta={label} opciones={EST_VAC} valor={e} deshabilitado={f.ro} onCambiar={(v) => f.ponerVac(c, v || e)} /></div></div>); })}
+            <Estados className="max-sm:[&_svg]:hidden" etiqueta={label} opciones={EST_VAC} valor={e} deshabilitado={f.ro} onCambiar={(v) => f.ponerVac(c, v || e)} /></div></div>); })}
       </div>
       <Texto f={f} c="vac_otras" label="Otras vacunas" ph="Ej.: influenza, VPH, varicela…" />
     </Seccion>

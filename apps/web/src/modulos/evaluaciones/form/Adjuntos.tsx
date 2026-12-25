@@ -15,6 +15,7 @@ import { ModalExtraido, ModalVisor } from './Visor';
  * Lo extraído se muestra para confirmar; solo entonces pasa al formulario.
  */
 const ICO: Record<string, string> = { pdf: 'file-text', png: 'image', jpg: 'image', jpeg: 'image', webp: 'image' };
+const TITULO: Record<string, string> = { audiometria: 'Reporte de audiometría', espirometria: 'Reporte de espirometría', laboratorio: 'Reporte de laboratorio', rayos_x: 'Reporte de rayos X', otro: 'Otros estudios (ECG, ecografía…)' };
 const kb = (n: number) => (n >= 1024 ? `${(n / 1024).toFixed(1)} MB` : `${n} KB`);
 
 export function Adjuntos({ d, categoria, ro, aplicar }: { d: FormEval; categoria: string; ro: boolean; aplicar: (r: Extraido) => void }) {
@@ -53,7 +54,7 @@ export function Adjuntos({ d, categoria, ro, aplicar }: { d: FormEval; categoria
     try { await api.ponerIa(on); invalidar(api.CLAVE_IA); toast('ok', on ? 'Lectura con IA permitida' : 'Lectura con IA apagada'); } catch (e) { toast('error', (e as Error).message); }
   };
   return (
-    <Bloque icono="paperclip" titulo={categoria === 'otro' ? 'Otros estudios (ECG, ecografía…)' : 'Reporte del estudio'} extra={<div className="flex flex-wrap items-center gap-2">
+    <Bloque icono="paperclip" titulo={TITULO[categoria] ?? 'Reporte del estudio'} extra={<div className="flex flex-wrap items-center gap-2">
       {ia?.puedeConfigurar && categoria !== 'otro' && <BotonIcono icono="settings-2" etiqueta={ia.permitida ? 'Apagar la lectura con IA externa' : 'Permitir la lectura con IA externa'} onClick={() => void iaConfig()} />}
       {puedeSubir && <><input ref={inp} type="file" hidden accept="application/pdf,image/png,image/jpeg,image/webp" onChange={(e) => void subir(e.target.files)} />
         <Boton variante="soft" tamano="sm" icono="upload" ocupado={ocupado === 'subir'} onClick={() => inp.current?.click()}>Adjuntar PDF o foto</Boton></>}</div>}>

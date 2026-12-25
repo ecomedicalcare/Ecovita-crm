@@ -28,7 +28,7 @@ export function Examen({ f }: { f: Fe }) {
 const ICO_GRUPO: Record<string, string> = { A: 'flask-conical', B: 'scan-line', C: 'test-tube', D: 'activity' };
 /** Un estudio: marcarlo (solicitarlo), ponerlo normal con un toque y su resultado; en angosto, en dos líneas. */
 const FILA = 'flex min-w-0 flex-wrap items-center justify-between gap-2 border-b border-border py-2 last:border-b-0 @2xl:grid @2xl:grid-cols-12 @max-2xl:*:last:w-full';
-const CASILLA = 'min-w-0 items-center @2xl:col-span-4 pointer-coarse:[&_label]:min-h-12 [&_button]:mt-0 [&_button]:disabled:opacity-100';
+const CASILLA = 'min-w-0 flex-1 basis-40 items-center @2xl:col-span-4 pointer-coarse:[&_label]:min-h-12 [&_button]:mt-0 [&_button]:disabled:opacity-100';
 const OTROS_PH: Record<string, string> = { est_otros: 'Ej: Espirometría, Audiometría, Prueba de embarazo…', est_img_otros: 'Ej: Radiografía de columna, Ecocardiograma…', est_tox_otro: 'Ej: Panel de 10 sustancias, Alcohol en aliento…' };
 
 export function Estudios({ f, d }: { f: Fe; d: FormEval }) {

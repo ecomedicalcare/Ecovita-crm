@@ -52,13 +52,13 @@ export function Antropo({ f, edad }: { f: Fe; edad: number | null }) {
       <div className={REJA4}>
         <Columna titulo="Peso" ayuda={pesoKg > 0 ? `= ${f.unidad === 'lbs' ? `${pesoKg.toFixed(1)} kg` : `${(pesoKg * LBS).toFixed(1)} lbs`}` : 'Se guarda en kg'}
           fin={<Alternar etiqueta="Unidad de peso" valor={f.unidad} deshabilitado={f.ro} onCambiar={(u) => f.cambiarUnidad(u as 'kg' | 'lbs')} opciones={[{ valor: 'kg', etiqueta: 'kg' }, { valor: 'lbs', etiqueta: 'lbs' }]} />}>
-          <CampoNumero id="ev_peso" aria-label="Peso" unidad={f.unidad} decimales min={1} max={700} placeholder={f.ro ? undefined : f.unidad === 'kg' ? '70.0' : '154.3'} valor={f.txt('sv_peso')} readOnly={f.ro} onCambiar={(v) => f.poner({ sv_peso: v })} />
+          <CampoNumero id="ev_peso" aria-label="Peso" unidad={f.unidad} decimales min={1} max={700} placeholder={f.ro ? undefined : f.unidad === 'kg' ? 'Ej. 70' : 'Ej. 154'} valor={f.txt('sv_peso')} readOnly={f.ro} onCambiar={(v) => f.poner({ sv_peso: v })} />
         </Columna>
         <Columna titulo="Talla" ayuda={cm ? (ft ? `= ${cm} cm` : `= ${pies} ft ${pulg} in`) : 'Se guarda en cm'}
           fin={<Alternar etiqueta="Unidad de talla" valor={f.ex.talla_unidad} deshabilitado={f.ro} onCambiar={(u) => f.ponerEx('talla_unidad', u as 'cm' | 'ft')} opciones={[{ valor: 'cm', etiqueta: 'cm' }, { valor: 'ft', etiqueta: 'ft·in' }]} />}>
-          {ft ? <><CampoNumero id="ev_talla" aria-label="Pies" unidad="ft" min={1} max={8} placeholder={f.ro ? undefined : '5'} valor={pies} readOnly={f.ro} onCambiar={(v) => deFt(Number(v) || 0, Number(pulg) || 0)} />
-            <CampoNumero aria-label="Pulgadas" unidad="in" decimales min={0} max={11.9} placeholder={f.ro ? undefined : '7'} valor={pulg} readOnly={f.ro} onCambiar={(v) => deFt(Number(pies) || 0, Number(v) || 0)} /></>
-            : <CampoNumero id="ev_talla" aria-label="Talla" unidad="cm" decimales min={40} max={250} placeholder={f.ro ? undefined : '170'} valor={f.txt('sv_talla')} readOnly={f.ro} onCambiar={(v) => f.poner({ sv_talla: v })} />}
+          {ft ? <><CampoNumero id="ev_talla" aria-label="Pies" unidad="ft" min={1} max={8} placeholder={f.ro ? undefined : 'Ej. 5'} valor={pies} readOnly={f.ro} onCambiar={(v) => deFt(Number(v) || 0, Number(pulg) || 0)} />
+            <CampoNumero aria-label="Pulgadas" unidad="in" decimales min={0} max={11.9} placeholder={f.ro ? undefined : 'Ej. 7'} valor={pulg} readOnly={f.ro} onCambiar={(v) => deFt(Number(pies) || 0, Number(v) || 0)} /></>
+            : <CampoNumero id="ev_talla" aria-label="Talla" unidad="cm" decimales min={40} max={250} placeholder={f.ro ? undefined : 'Ej. 170'} valor={f.txt('sv_talla')} readOnly={f.ro} onCambiar={(v) => f.poner({ sv_talla: v })} />}
         </Columna>
         <Columna titulo="IMC" fin={<span className="text-xs text-muted-foreground">kg/m²</span>} ayuda="Se calcula con el peso y la talla">
           <b className="text-2xl font-semibold tabular-nums" aria-live="polite">{imc ? imc.toFixed(1) : '—'}</b>

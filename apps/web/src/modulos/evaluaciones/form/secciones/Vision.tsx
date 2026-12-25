@@ -45,7 +45,7 @@ export function Vision({ f }: { f: Fe }) {
             <thead><tr className="text-xs text-muted-foreground"><td /><th scope="col" className="p-1 text-left font-medium">Ojo derecho (OD)</th><th scope="col" className="p-1 text-left font-medium">Ojo izquierdo (OI)</th></tr></thead>
             <tbody>{fila('Sin corrección', 'od_sc', 'oi_sc', false)}{fila('Con corrección', 'od_cc', 'oi_cc', v.lentes !== 'si')}</tbody>
           </table>
-          {i && <NotaCampo tono={TONO[i[1]]} className="text-sm">{i[0]}</NotaCampo>}
+          {i && <NotaCampo tono={TONO[i[1]]} className="text-sm [&_svg]:mt-0.5">{i[0]}</NotaCampo>}
         </div>
         <div className="grid min-w-0 content-start gap-4">
           <div className="grid gap-2"><Rotulo>¿Usa lentes o contactos?</Rotulo>

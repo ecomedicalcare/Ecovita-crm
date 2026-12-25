@@ -32,7 +32,7 @@ export function Estados<T extends string>({
   return (
     <div role="group" aria-label={etiqueta} className={cn('flex max-w-full min-w-0 flex-wrap gap-2', className)}>
       {opciones.map((o) => {
-        const on = o.valor === valor;
+        const on = o.valor === valor, tono: Tono = o.tono ?? 'neutro';
         return (
           <button
             key={o.valor}
@@ -43,7 +43,7 @@ export function Estados<T extends string>({
             className={cn(
               'inline-flex h-8 cursor-pointer items-center justify-center gap-1.5 rounded-md border px-3 text-sm font-medium transition-colors disabled:cursor-default pointer-coarse:min-h-12 [&>svg]:size-3.5 [&>svg]:flex-none',
               on
-                ? cn(SUAVE[o.tono ?? 'neutro'], TEXTO[o.tono ?? 'neutro'], 'border-current font-semibold')
+                ? cn(SUAVE[tono], TEXTO[tono], 'border-current font-semibold')
                 : 'border-border bg-card text-muted-foreground enabled:hover:bg-muted enabled:hover:text-foreground',
               FOCO,
             )}
