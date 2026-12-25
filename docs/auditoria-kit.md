@@ -466,7 +466,7 @@ Es una revisión estática del código: señala dónde mirar; la revisión final
 - ✓ **Botones**: 47 del kit · 3 <button> propios
 - ⚠ **Listas**: 0 listas del kit y 1 <table> propia(s) (vista previa)
 - ✓ **Paginación**: 2 Paginacion
-- ✓ **Modales**: 41 usos
+- ✓ **Modales**: 42 usos
 - — **Apilado**
 - — **Scroll**
 - ✓ **Colores**: 4 usos del acento · 20 colores fijos en TSX
