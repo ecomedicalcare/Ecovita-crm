@@ -3,7 +3,8 @@ import { api } from '@/lib/api';
 import { invalidar } from '@/lib/consulta';
 
 /** Llamadas de Ventas (fin-4a). */
-export const claveLista = (vista: VistaVentas, q: string, p: number) => `/api/ventas/lista?${new URLSearchParams({ vista, ...(q ? { q } : {}), ...(p > 1 ? { p: String(p) } : {}) })}`;
+/** filtro: 'mes' (facturado este mes) o 'vencidas' (pasaron su fecha); lo ponen las cifras del pulso. */
+export const claveLista = (vista: VistaVentas, q: string, p: number, filtro = '') => `/api/ventas/lista?${new URLSearchParams({ vista, ...(q ? { q } : {}), ...(p > 1 ? { p: String(p) } : {}), ...(filtro ? { filtro } : {}) })}`;
 export const lista = (k: string) => api<PaginaVentas>(k, { cache: 'no-store' });
 /** fin-14c: `id` es el id público (UUID); el número solo en la transición. */
 export type IdDoc = number | string;
