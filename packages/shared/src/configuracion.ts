@@ -89,7 +89,7 @@ export const AREAS_CFG: readonly AreaCfg[] = [
   ] },
   { clave: 'inteligencia', k: 'cfg_inteligencia', titulo: 'Inteligencia', icono: 'sparkles', color: '#7c3aed', desc: 'IA y APIs + Asistente Eco', secciones: [
     S('ia', 'ia', 'IA y APIs', 'sparkles', '#7c3aed', 'Proveedor de IA, claves y qué módulos la usan', { migrada: true }),
-    S('asistente', 'asistente', 'Asistente IA', 'radio', '#0ea5e9', 'Eco: personalidad, voz, recorridos, lo que no entendió y quién la usa'),
+    S('asistente', 'asistente', 'Asistente IA', 'radio', '#0ea5e9', 'Eco: lo que le preguntan, lo que no supo contestar y lo que le has enseñado', { migrada: true }),
   ] },
 ];
 
@@ -110,7 +110,7 @@ export function rutaDeTabCrm(tab: string): string {
 }
 
 /** Secciones que solo configura el superadministrador (perm_cfg_puede del CRM). */
-export const CFG_SOLO_SUPER = ['smtp', 'seguridad', 'permisos', 'ia'] as const;
+export const CFG_SOLO_SUPER = ['smtp', 'seguridad', 'permisos', 'ia', 'asistente'] as const;
 
 // ── Mi empresa › Clínica (guardar_clinica de configuracion-actions.php) ──
 export const TEXTOS_CLINICA = [

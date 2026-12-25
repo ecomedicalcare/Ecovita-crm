@@ -17,6 +17,7 @@ import { ItemsCfg } from './secciones/ItemsCfg';
 import { Medicos } from './secciones/Medicos';
 import { Pacs } from './secciones/Pacs';
 import { IaApis } from './secciones/IaApis';
+import { AsistenteEco } from './eco/AsistenteEco';
 import { Seguridad } from './secciones/Seguridad';
 import { Permisos } from './secciones/Permisos';
 import { Bitacora } from './bitacora/Bitacora';
@@ -84,6 +85,7 @@ export default function PaginaArea() {
                       : s.tab === 'legales' ? <Legales />
                         : s.tab === 'pacs' ? <Pacs />
                           : s.tab === 'ia' ? <IaApis />
+                          : s.tab === 'asistente' ? <AsistenteEco />
                           : s.tab === 'inventario' ? <Inventario />
                           : s.tab === 'metas' ? <Metas />
                           : s.tab === 'contactos' ? <Contactos />

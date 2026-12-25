@@ -70,7 +70,7 @@ export async function pdf(pid: number, consultaId?: number) {
 /** Accesos a otros módulos desde la Historia clínica: todos ya están en Ecognia (auditoría etapa 0 H4). */
 export const enCrm = {
   // La Agenda ya está en Ecognia (agenda-6c): enlaces directos a la cita o a «Nueva cita» con el paciente puesto
-  agendar: (pid: number, fecha?: string | null) => `/agenda?paciente_id=${pid}${fecha ? `&fecha=${fecha}` : ''}`,
+  agendar: (pid: number, fecha?: string | null, medico?: number | null) => `/agenda?paciente_id=${pid}${fecha ? `&fecha=${fecha}` : ''}${medico ? `&medico=${medico}` : ''}`,
   cita: (id: number) => `/agenda?cita=${id}`,
   agenda: () => '/agenda',
   // Recetas y Órdenes ya están en Ecognia (docmed-1b): mismos enlaces que indicaciones.php

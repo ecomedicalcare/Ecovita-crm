@@ -8,7 +8,7 @@ import { BOTON_CAB } from './clases';
 import { cn } from '@/lib/utils';
 
 /** Pestañas de la barra inferior: llevan la E de Ecognia y su título; lo demás lleva Atrás (plan-vista-app §app-1). */
-const PRINCIPALES = new Set(['/', '/inicio', '/apps', rutaDeClave('agenda'), rutaDeClave('pacientes')]);
+export const PRINCIPALES: ReadonlySet<string> = new Set(['/', '/inicio', '/apps', rutaDeClave('agenda'), rutaDeClave('pacientes')]);
 
 /**
  * Lado izquierdo del encabezado en el celular (app-1, Carlos 12-dic-2026). En las pestañas de la barra: la E sola, sin

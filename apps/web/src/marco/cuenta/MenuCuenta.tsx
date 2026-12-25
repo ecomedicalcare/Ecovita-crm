@@ -7,6 +7,7 @@ import { alternarTemaGota, Icono, useTema } from '@/kit';
 import { etiquetaRol, rutaDeClave } from '../catalogo';
 import { useMarco } from '../useDatosMarco';
 import { Burbuja } from './Burbuja';
+import { abrirEco } from '../eco/abrir';
 import { abrirAtajos } from '../barra/Atajos';
 import { abrirAvisoPrivacidad } from '../legal/AvisoPrivacidad';
 import { abrirPersonalizar } from '../encabezado/Personalizar';
@@ -121,6 +122,10 @@ export function MenuCuenta({ ancla, lado, cerrar }: Props) {
         <kbd className="ml-auto rounded-md border border-current/25 px-1.5 py-0.75 font-mono text-2xs font-semibold opacity-70">?</kbd>
       </button>
       <hr />
+      <button type="button" className={ITEM_CUENTA} role="menuitem" onClick={() => { cerrar(false); abrirEco(); }}>
+        <Icono n="message-circle-question" />
+        <span>Preguntarle a Eco</span>
+      </button>
       {item('/ayuda', 'life-buoy', 'Centro de ayuda')}
       {item('/privacidad', 'shield-check', 'Privacidad y legal')}
       <button type="button" className={ITEM_CUENTA} role="menuitem" onClick={() => { cerrar(false); abrirAvisoPrivacidad(); }}>

@@ -243,4 +243,9 @@ Permisos: `puede_ver/crear/editar/anular/eliminar_certificados`. Acento del mód
 - [x] Laboral: no se emite con [FECHA_INICIO], [FECHA_FIN] o [DIAGNÓSTICO] sin llenar; al quitar el reposo, sus datos no se guardan.
 - [x] Plantillas: «condiciones» (decía «condicionos») e «imposibilitado / imposibilitada» según el paciente.
 - [x] «Agregar idioma» y los textos del PDF por idioma, también con el kit.
-- [ ] Para el cierre: exigir el médico y las mismas reglas en la API, y rellenar solos los datos del reposo (lo decide Carlos).
+- [x] La API exige lo mismo que la ventana al crear, editar y traducir (`packages/shared/src/certificados-reglas.ts`): médico,
+      marcas sin llenar, viaje «No apto», reposo de 1 a 365 y signos posibles. Antes los recortaba sin avisar.
+- [x] Reposo laboral (Carlos, 25-dic-2026): las fechas y el diagnóstico pasan solos de los campos al texto (`modal/reposo.ts`).
+      Lo corregido a mano se respeta y, si ya no coincide con los campos, se avisa antes de firmar. La fecha final siempre
+      sale de la de inicio y los días.
+- Carlos decidió no imprimir «NO APTO PARA VIAJAR» aparte (25-dic-2026): el impreso de viaje queda como estaba.

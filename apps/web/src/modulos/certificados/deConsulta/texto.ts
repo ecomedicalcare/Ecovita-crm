@@ -67,8 +67,9 @@ export function redactar(t: TipoDeConsulta, f: FormDeConsulta, bd: OpcionesCert[
 export const textoDe = (...x: Parameters<typeof redactar>) => redactar(...x).s;
 
 /** Pone en el texto los datos de los campos, cada uno en su parte. */
-export function actualizar(r: Redaccion, t: TipoDeConsulta, f: FormDeConsulta): Redaccion {
-  const v = valores(t, f);
+export const actualizar = (r: Redaccion, t: TipoDeConsulta, f: FormDeConsulta) => ponerDatos(r, valores(t, f));
+/** Cada dato en su parte; sin dato vuelve su marca. También lo usa el reposo laboral (`modal/reposo.ts`). */
+export function ponerDatos(r: Redaccion, v: Partial<Record<Dato, string>>): Redaccion {
   let s = '', desde = 0;
   const tramos = r.tramos.map((x) => {
     s += r.s.slice(desde, x.a);

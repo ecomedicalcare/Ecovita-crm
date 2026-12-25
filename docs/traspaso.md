@@ -210,6 +210,10 @@ tokens releídos) gasta mucho más que el trabajo nuevo. Reglas:
 
 ## 6. Dónde quedamos (25-dic-2026)
 
+> **Eco gratis · eco-1 (25-dic, aprobada por Carlos para construir).** Asistente propio sin IA de pago: chat en el marco,
+> buscador y guía de Agenda, Pacientes y Ventas, y panel en Configuraciones › Inteligencia › Asistente IA. Migración **153**.
+> No se fusiona hasta que Carlos vea las capturas. Plan `docs/plan-eco-gratis.md`, ficha `docs/modulos/eco.md`.
+
 > **Parte B · Ventas, POS y Caja M0–M7 (25-dic).** Cero CSS viejo en `modulos/ventas` y `modulos/pos` (5 hojas borradas;
 > `estilos/tokens-ventas.css` y `tokens-pos.css`), piezas del kit, axe limpio, sin saltos de 280 a 1440 px, editor, vista
 > y modales perezosos, espaciado revisado. Detalle en `docs/modulos/finanzas.md` §«Parte B · Ventas, POS y Caja».
@@ -1151,6 +1155,8 @@ abiertos, y continúa donde quedó». Con eso basta: la rama y el PR guardan el 
   fases»):** rama `claude/project-thread-uk9yv4`. M0 a M7 de `modulos/contabilidad`, `tesoreria`, `compras` y
   `gastoexpress` (módulo 7 del plan). No toca la API ni la lógica contable; coordina en `index.css` y
   `estilos/modulos-propios.css`. PR con fusión automática.
+- **Eco, eco-1 (25-dic, hilo «Estructurar asistente de IA Eco Jarvis»):** rama `claude/project-thread-ecibxi`, migración 153.
+  PR #582, aprobada por Carlos con capturas. Sigue eco-2 (finanzas y e-CF). Plan `docs/plan-eco-gratis.md`.
 - **Parte B · Ventas, POS y Caja (25-dic, hilo «Pasar Ventas, POS y Caja por las 8 fases»):** rama
   `claude/project-thread-gdtdf2`. M0 a M7 de `modulos/ventas` (lista, documento, caja, equipos, validar) y `modulos/pos`.
   No toca la lógica de cobro ni la API; coordina en `index.css` y `estilos/modulos-propios.css`. M0–M7 hechas; PR con
@@ -1159,9 +1165,9 @@ abiertos, y continúa donde quedó». Con eso basta: la rama y el PR guardan el 
   (rama `modulo/notas-evolucion-ui`) y espera la aprobación de Carlos (detalle en `docs/modulos/notas_evolucion.md`).
 - **Historia clínica, Parte B M0-M7 (25-dic, otra cuenta):** publicada en el PR #568. Sigue fcu-1 sobre Historia, en el
   hilo de flujo clínico.
-- **Consultorio, twm-docmed-emitir (25-dic, hilo aparte):** rama `claude/project-thread-40yeq9`. con-1 a con-7 publicadas
-  (PR #556, #562, #564, #570 y #571). La ronda pasa las ventanas de Receta, Órdenes y Certificado al kit (sin migración; la
-  siguiente es la 152) y espera la aprobación de Carlos con capturas. Sigue el cierre del módulo; con-8 la lleva fcu-2. Evaluación médica va en otro hilo
+- **Consultorio, cierre del módulo (25-dic, hilo aparte):** rama `claude/project-thread-40yeq9`. con-1 a con-7 publicadas
+  (PR #556, #562, #564, #570 y #571) y las ventanas de documentos con el kit (#572). El cierre corrige siete fallas de botones,
+  lleva las reglas del certificado a la API y completa las pruebas (#580, sin migración; la siguiente es la 153). Sigue, en la misma rama, el reposo laboral que se llena solo. con-8 la lleva fcu-2. Evaluación médica va en otro hilo
   y Pacientes en la otra cuenta: este hilo no los toca.
 - **Skills externas (20-dic, esta cuenta):** rama `modulo/skills-externas`: ponytail, obsidian-skills y ui-ux-pro-max
   como marketplaces en `.claude/settings.json`; spec-kit con `specify init` (skills `speckit-*` y `.specify/`). Notas y

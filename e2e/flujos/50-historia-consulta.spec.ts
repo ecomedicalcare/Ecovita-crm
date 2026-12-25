@@ -1,6 +1,6 @@
 /**
- * Flujo 50 · Historia clínica (docs/modulos/historia_clinica.md): desde la lista se abre un expediente, se escribe una
- * consulta (motivo y diagnóstico), se guarda en borrador, se cierra y queda en la pestaña Consultas. Por la API, las
+ * Flujo 50 · Historia clínica (docs/modulos/historia_clinica.md): desde la lista se abre un expediente, «Nueva consulta»
+ * la abre en el Consultorio (fcu-2), se guarda en borrador, se finaliza y queda en la pestaña Consultas. Por la API, las
  * reglas de la ficha: el borrador solo lo toca su autor, las notas privadas solo las ve él y una cerrada no se edita.
  * Pacientes y textos FICTICIOS, creados aquí con un apellido único (no dependen del orden ni de otros flujos).
  */
@@ -28,6 +28,8 @@ test('el médico abre el expediente, escribe la consulta, la guarda en borrador 
   const dx = `Lumbalgia ficticia ${letras()}`;
 
   await entrar(page);
+  const terminos = page.getByRole('button', { name: 'Acepto los términos' });
+  await page.addLocatorHandler(terminos, () => terminos.click());
   await page.goto('/historia-clinica');
   // Buscar el expediente en la lista y abrirlo
   await page.getByRole('searchbox', { name: 'Buscar expedientes' }).or(page.getByLabel('Buscar expedientes')).first().fill(e.apellido);
@@ -36,38 +38,32 @@ test('el médico abre el expediente, escribe la consulta, la guarda en borrador 
   await expect(page).toHaveURL(new RegExp(`/historia-clinica/${e.hc}`));
   await expect(page.getByText(e.numero).first()).toBeVisible();
 
-  // Nueva consulta: paso 1 el motivo
+  // Nueva consulta (fcu-2): se escribe en el Consultorio, ya no en un modal de 3 pasos
   await page.getByRole('button', { name: 'Nueva consulta' }).first().click();
-  const modal = page.getByRole('dialog').filter({ hasText: 'Nueva consulta' });
-  await expect(modal).toBeVisible();
-  await modal.getByLabel(/Motivo de consulta/).fill(motivo);
+  await expect(page).toHaveURL(/\/consultorio\/\d+$/, { timeout: 20_000 });
+  await page.getByLabel(/Motivo de consulta/).fill(motivo);
+  await page.getByLabel(/Diagnóstico principal/).fill(dx);
 
-  // Paso 2 el diagnóstico (escrito a mano)
-  await modal.getByRole('button', { name: 'Siguiente' }).click();
-  await modal.getByLabel('Código CIE-10').fill('M54.5');
-  await modal.getByLabel('Descripción', { exact: true }).fill(dx);
-
-  // Guardar en borrador: queda guardado y se puede seguir
-  await modal.getByRole('button', { name: 'Guardar borrador' }).click();
-  await expect(page.getByText('Borrador guardado. Puedes cerrarlo cuando termines.')).toBeVisible();
-  const abierta = page.getByRole('dialog').filter({ hasText: 'Continuar consulta' });
-  await expect(abierta.getByRole('status')).toContainText('Borrador guardado');
-  await expect(abierta.getByRole('button', { name: 'Descartar borrador' })).toBeVisible();
+  // Ctrl+S guarda el borrador: queda en el expediente como borrador mío
+  await page.keyboard.press('Control+s');
+  await expect(page.getByText(/Borrador guardado/).first()).toBeVisible();
   const borrador = await s.leer(`historia/expediente?id=${e.hc}`);
   expect(borrador.consultas).toHaveLength(1);
-  expect(borrador.consultas[0]).toMatchObject({ estado: 'borrador', motivo_consulta: motivo, diagnostico_nombre: dx, diagnostico_cie10: 'M54.5', es_mia: true, puede_editar: true });
+  expect(borrador.consultas[0]).toMatchObject({ estado: 'borrador', motivo_consulta: motivo, diagnostico_nombre: dx, es_mia: true, puede_editar: true });
 
-  // Cerrar: pide confirmación y la firma
-  await abierta.getByRole('button', { name: 'Cerrar consulta' }).click();
-  const confirma = page.getByRole('alertdialog').filter({ hasText: '¿Cerrar la consulta?' });
-  await confirma.getByRole('button', { name: 'Cerrar consulta' }).click();
-  await expect(page.getByRole('dialog').filter({ hasText: 'Continuar consulta' })).toBeHidden();
+  // «Nueva consulta» otra vez retoma el mismo borrador (no abre otro)
+  expect(await s.enviar('consultorio/atender', { hc_id: e.hc })).toMatchObject({ id: borrador.consultas[0].id, nueva: false });
+
+  // Finalizar: pide confirmación y la firma
+  await page.getByRole('button', { name: 'Finalizar consulta' }).click();
+  await page.getByRole('dialog').or(page.getByRole('alertdialog')).getByRole('button', { name: 'Finalizar consulta' }).click();
+  await expect(page.getByText('Consulta finalizada').first()).toBeVisible({ timeout: 20_000 });
+  await page.goto(`/historia-clinica/${e.hc}`);
 
   // Pestaña Consultas: aparece cerrada, con su diagnóstico y su código
   await page.getByRole('tab', { name: /^Consultas/ }).click();
   const panel = page.getByRole('tabpanel');
   await expect(panel.getByText(dx).first()).toBeVisible();
-  await expect(panel.getByText('M54.5').first()).toBeVisible();
   await expect(panel.getByText('Cerrada', { exact: true }).first()).toBeVisible();
   await expect(panel.getByText('Borrador', { exact: true })).toHaveCount(0);
   const cerrada = await s.leer(`historia/expediente?id=${e.hc}`);

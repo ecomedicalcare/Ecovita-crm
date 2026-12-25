@@ -16,7 +16,7 @@ const FILTROS: [string, string, string][] = [
   ['todos', 'Todos', 'folder-heart'], ['mios', 'Mis pacientes', 'user-round-check'], ['borradores', 'Borradores', 'file-pen-line'],
   ['control', 'Control pendiente', 'calendar-clock'], ['alergias', 'Con alergias', 'shield-alert'], ['sin_consulta', 'Sin consultas', 'circle-dashed'],
 ];
-/** Secciones de la lista (app-7 P1): la página las pone justo bajo su encabezado, antes del pulso y de «Atención de hoy». */
+/** Secciones de la lista (app-7 P1): la página las pone justo bajo su encabezado, antes del pulso. */
 export function SeccionesHc({ f, poner, d }: Pick<Props, 'f' | 'poner' | 'd'>) {
   const n = d?.conteos ?? {};
   return (

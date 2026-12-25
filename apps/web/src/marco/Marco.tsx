@@ -7,6 +7,7 @@ import { Aparicion } from './Aparicion';
 import { BarraLateral } from './barra/BarraLateral';
 import { BarraInferior } from './BarraInferior';
 import { HojaCrear } from './apps/HojaCrear';
+import { Eco } from './eco/Eco';
 import { Encabezado } from './encabezado/Encabezado';
 import { RedPantalla } from './Fallo';
 import { ProveedorBarra } from './estado';
@@ -73,6 +74,7 @@ export function Marco() {
         </div>
         <BarraInferior />
         <HojaCrear />
+        <Eco />
         <SinConexion />
         <AvisoPrivacidad />
       </ProveedorBarra>

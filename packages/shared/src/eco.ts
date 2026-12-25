@@ -1,0 +1,71 @@
+import { z } from 'zod';
+
+/**
+ * eco-1 (Carlos, 25-dic-2026): Eco gratis. Contesta preguntas sobre Ecognia con su propia guía y un buscador propio, sin
+ * ningún modelo de IA ni servicio de pago. El motor y la guía viven en la API (apps/api/src/modulos/eco); aquí va solo lo
+ * que viaja entre la web y la API. Plan: docs/plan-eco-gratis.md.
+ */
+
+/** Lo que se puede tocar en una respuesta: abrir una ruta, un módulo del menú o el formulario de la cita. */
+export type AccionEco =
+  | { tipo: 'ir'; ruta: string; txt: string }
+  | { tipo: 'modulo'; clave: string; txt: string }
+  | { tipo: 'cita'; txt: string };
+
+/** Un tema de la guía, para ofrecerlo como botón. */
+export interface TemaEco { id: string; titulo: string }
+
+/**
+ * respuesta = la encontró · opciones = varias se parecen y pregunta cuál (no adivina) · sin_permiso = existe, pero esta
+ * persona no puede verlo · no_entendida = no la tiene (queda anotada para enseñársela).
+ */
+export type ResultadoEco = 'respuesta' | 'opciones' | 'sin_permiso' | 'no_entendida';
+
+export interface RespuestaEco {
+  /** Para opinar sobre ella o elegir una opción; null si no se pudo anotar. */
+  turno: number | null;
+  resultado: ResultadoEco;
+  titulo: string;
+  /** Texto simple; lo que va entre **dobles asteriscos** se ve en negrita. */
+  texto: string;
+  pasos: string[];
+  acciones: AccionEco[];
+  opciones: TemaEco[];
+  relacionadas: TemaEco[];
+}
+
+export interface InicioEco { sugerencias: TemaEco[]; modulo: string | null }
+
+const pagina = z.string().max(200).default('');
+/** Una pregunta escrita, o un tema tocado (`turno` = la pregunta de la que salió esa opción). */
+export const preguntarEcoSchema = z.union([
+  z.object({ tema: z.string().min(1).max(80), turno: z.number().int().positive().nullish(), pagina }),
+  z.object({ texto: z.string().trim().min(1, 'Escribe tu pregunta.').max(300, 'Escribe la pregunta en menos de 300 letras.'), pagina }),
+]);
+export type PreguntarEco = z.input<typeof preguntarEcoSchema>;
+export const opinarEcoSchema = z.object({ turno: z.number().int().positive(), sirvio: z.boolean(),
+  /** Lo que preguntó: solo se guarda (limpio) si no le sirvió. */
+  pregunta: z.string().max(300).default('') });
+
+// ── Configuraciones › Inteligencia › Asistente IA (solo superadministrador) ──
+export interface PendienteEco {
+  /** Preguntas iguales se juntan en una sola fila. */
+  clave: string;
+  pregunta: string;
+  veces: number;
+  ultima: string;
+  /** no_entendida, opciones (dudó) o no_sirvio (contestó y dijeron que no servía). */
+  motivo: 'no_entendida' | 'opciones' | 'no_sirvio';
+  /** Lo que la gente eligió después de la duda, o lo que contestó: la sugerencia para enseñarla. */
+  sugerido: string | null;
+}
+export interface FraseEco { id: number; frase: string; tema: string; titulo: string; creada: string; por: string | null }
+export interface AdminEco {
+  resumen: { preguntas: number; contestadas: number; sirvio: number; no_sirvio: number };
+  pendientes: PendienteEco[];
+  frases: FraseEco[];
+  temas: (TemaEco & { grupo: string })[];
+}
+export const ensenarEcoSchema = z.object({ clave: z.string().min(1).max(200), tema: z.string().min(1).max(80) });
+export const descartarEcoSchema = z.object({ clave: z.string().min(1).max(200) });
+export const quitarFraseEcoSchema = z.object({ id: z.number().int().positive() });

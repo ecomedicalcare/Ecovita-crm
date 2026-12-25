@@ -4,6 +4,7 @@ import type { OpcionesCert } from '@ecovita/shared';
 
 vi.mock('@/lib/api', () => ({ api: vi.fn(), ErrorApi: class extends Error {} }));
 const c = await import('../src/modulos/certificados/modal/estado');
+const rep = await import('../src/modulos/certificados/modal/reposo');
 const r = await import('../src/modulos/docmed/emitir/estado');
 const op = { vigDefecto: 90, medicoPropio: { id: 9001 }, plantillas: {} } as unknown as OpcionesCert;
 const pac = { id: 1, sexo: 'F' } as never;
@@ -22,7 +23,7 @@ describe('certificado: lo que falta o no vale', () => {
   });
   it('los signos solo cuentan si van en el PDF, y vacío vale', () => {
     expect(c.erroresCert(f({ ta_s: '500' }), false, op.plantillas)).toEqual({});
-    expect(c.erroresCert(f({ svIncluir: true, ta_s: '500', fc: '20' }), false, op.plantillas)).toEqual({ ta_s: 'Debe estar entre 50 y 300.' });
+    expect(c.erroresCert(f({ svIncluir: true, ta_s: '500', fc: '20' }), false, op.plantillas)).toEqual({ ta_s: 'Debe estar entre 40 y 300.' });
     expect(c.erroresCert(f({ antroIncluir: true, talla: '1.65', peso: '' }), false, op.plantillas)).toEqual({ talla: 'Debe estar entre 30 y 250.' });
   });
   it('la vigencia propia va de 1 a 3650 días', () => {
@@ -49,6 +50,39 @@ describe('certificado: lo que falta o no vale', () => {
     expect(e.cuerpo).toBe('Falta completar en el texto: [DIAGNÓSTICO], [FECHA_INICIO].');
     expect(e.diasRep).toBeTruthy();
     expect(c.cuerpoPeticion({ ...v, incap: false }, 'x')).toMatchObject({ diagnostico: '', fecha_inicio: '', reposo_dias: '' });
+  });
+  it('los datos del reposo pasan solos al texto y lo escrito a mano se respeta', () => {
+    const bd = op.plantillas;
+    let v = c.conPlantilla(f({ tipo: 'laboral', incap: true }), bd);
+    expect(v.cuerpo).toContain('desde el día [FECHA_INICIO] hasta el día [FECHA_FIN], por diagnóstico de [DIAGNÓSTICO].');
+    // Letra por letra, como al teclear
+    for (const dx of ['d', 'de', 'des', 'Lumbalgia.']) v = rep.cambiar(v, { dx });
+    v = rep.cambiar(v, { fi: '2026-12-30', diasRep: '3', ff: '2027-01-01' });
+    expect(v.cuerpo).toContain('desde el día 30/12/2026 hasta el día 01/01/2027, por diagnóstico de Lumbalgia.\n');
+    expect(c.erroresCert(v, false, bd)).toEqual({});
+    expect(c.esGenerico(v, bd)).toBe(true);
+    // Un solo día: las dos fechas son iguales y cada una cambia en su lugar
+    v = rep.cambiar(v, { diasRep: '1', ff: '2026-12-30' });
+    expect(rep.cambiar(v, { ff: '2026-12-31' }).cuerpo).toContain('desde el día 30/12/2026 hasta el día 31/12/2026');
+    // Escribe alrededor: el dato se sigue llenando. Corrige el dato: queda como lo escribió
+    v = rep.cambiar(v, { cuerpo: `Nota a mano. ${v.cuerpo}` });
+    expect(rep.cambiar(v, { dx: 'Ciática' }).cuerpo).toMatch(/^Nota a mano\. .*diagnóstico de Ciática\./s);
+    v = rep.cambiar(v, { cuerpo: v.cuerpo.replace('Lumbalgia', 'Lumbalgia aguda') });
+    expect(rep.cambiar(v, { dx: 'Ciática' }).cuerpo).toContain('Ciática aguda');
+    expect(c.esGenerico(v, bd)).toBe(false);
+    // Lo corregido a mano que ya no coincide con el campo se avisa antes de firmar
+    expect(rep.diferencias(v)).toEqual([]);
+    const aMano = rep.cambiar(rep.cambiar(v, { cuerpo: v.cuerpo.replace('Lumbalgia', 'Dolor') }), { dx: 'Ciática' });
+    expect(rep.diferencias(aMano)).toEqual(['El texto no dice «Ciática».']);
+    // Vacío otra vez: vuelve la marca y no deja emitir
+    expect(c.erroresCert(rep.cambiar(v, { fi: '', ff: '' }), false, bd).cuerpo).toBe('Falta completar en el texto: [FECHA_INICIO], [FECHA_FIN].');
+  });
+  it('en inglés la fecha va mes/día/año, y al editar uno guardado se encuentran sus datos', () => {
+    const datos = { tipo: 'laboral' as const, incap: true, dx: 'Low back pain', fi: '2026-12-30', ff: '2027-01-01' };
+    const en = c.conPlantilla(f({ ...datos, idioma: 'en' }), op.plantillas);
+    expect(en.cuerpo).toContain('from 12/30/2026 to 01/01/2027, due to a diagnosis of Low back pain.');
+    const guardado = rep.ubicar({ ...en, tramos: [] });
+    expect(rep.cambiar(guardado, { dx: 'Sciatica', fi: '2026-12-31' }).cuerpo).toContain('from 12/31/2026 to 01/01/2027, due to a diagnosis of Sciatica.');
   });
   it('los signos apagados no se envían', () => {
     expect(c.cuerpoPeticion(f({ ta_s: '500' }), 'x').sv_ta_sistolica).toBe('');
