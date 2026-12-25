@@ -48,7 +48,7 @@ export async function porAtender(med: number | null, fecha: string): Promise<Fil
     { sin_pagar: Number(x.costo_final) > 0 && !pagada(x) }));
 }
 
-async function enConsulta(med: number | null): Promise<FilaConsultorio[]> {
+export async function enConsulta(med: number | null): Promise<FilaConsultorio[]> {
   const pideDx = await cfgBool('hc_cerrar_requiere_diagnostico', true);
   const r = await sel<F>(
     `SELECT c.id AS consulta_id, c.cita_id, ${fechaSql('c.fecha_consulta')} AS fecha, c.motivo_consulta AS motivo, c.tipo_consulta AS tipo, ${fechaSql('c.actualizado_en')} AS guardada,
@@ -58,7 +58,7 @@ async function enConsulta(med: number | null): Promise<FilaConsultorio[]> {
 }
 
 /** Controles de los próximos 14 días y los vencidos de los últimos 60, si el paciente no volvió después con el mismo médico. */
-async function seguimiento(med: number | null): Promise<FilaConsultorio[]> {
+export async function seguimiento(med: number | null): Promise<FilaConsultorio[]> {
   const r = await sel<F>(
     `SELECT c.id AS consulta_id, NULL AS cita_id, to_char(c.proximo_control, 'YYYY-MM-DD') AS fecha, coalesce(nullif(c.diagnostico_nombre, ''), c.motivo_consulta) AS motivo,
             (c.proximo_control - current_date)::int AS dias, ${PACIENTE} ${DE_CONSULTA}

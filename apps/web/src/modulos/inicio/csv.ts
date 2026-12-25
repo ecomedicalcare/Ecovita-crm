@@ -1,4 +1,4 @@
-import type { DatosDash } from '@ecovita/shared';
+import type { DatosDash, MedicoDash } from '@ecovita/shared';
 import { api } from '@/lib/api';
 
 /**
@@ -10,8 +10,26 @@ const NOMBRE_KPI: Record<string, string> = { citas: 'Citas', completadas: 'Compl
 /** Fechas en dd/mm/aaaa, como se leen en RD (TXT-014, Carlos aprobó, 24-dic-2026). */
 const dma = (iso: string) => iso.slice(0, 10).split('-').reverse().join('/');
 
+/** Lo que cubre el archivo: el período elegido o, en el panel del médico, el día de hoy. */
+export const periodoDe = (d: DatosDash) => (d.medico ? { desde: d.rango.hoy, hasta: d.rango.hoy } : { desde: d.rango.desde, hasta: d.rango.hasta });
+
+/** El panel del médico (con-5): totales, agenda y diagnósticos. Los nombres de los pacientes no salen en el archivo. */
+export function filasMedico(m: MedicoDash): (string | number | null)[][] {
+  const t = (b: { ok: true; d: { total: number } } | { ok: false } | null) => (b?.ok ? b.d.total : '');
+  const f: (string | number | null)[][] = [['AHORA', 'Valor'], ['Por atender hoy', t(m.atender)], ['En consulta', t(m.consulta)], ['Seguimientos', t(m.seguimiento)],
+    ['Seguimientos vencidos', m.seguimiento?.ok ? m.seguimiento.d.destacadas : ''], ['Documentos por firmar', t(m.firmar)], []];
+  if (m.agenda?.ok) f.push(['PRÓXIMOS 7 DÍAS', 'Citas', 'Sin confirmar', 'Nota'], ...m.agenda.d.map((x) => [dma(x.dia), x.citas, x.sin_confirmar, x.nota]), []);
+  if (m.cifras?.ok) {
+    const c = m.cifras.d;
+    f.push(['CONSULTAS FINALIZADAS', 'Valor', 'Período anterior'], ['Esta semana', c.semana, c.semana_prev], ['Este mes', c.mes, c.mes_prev], []);
+    f.push(['DIAGNÓSTICOS (90 DÍAS)', 'Código', 'Consultas'], ...c.dx.map((x) => [x.nombre, x.codigo, x.n]), []);
+  }
+  return f;
+}
+
 export async function exportarCsv(d: DatosDash, privado: boolean) {
-  const f: (string | number | null)[][] = [['Panel principal · Ecognia', `${dma(d.rango.desde)} a ${dma(d.rango.hasta)}`], []];
+  const f: (string | number | null)[][] = d.medico ? [['Mi consulta · Ecognia', dma(d.rango.hoy)], [], ...filasMedico(d.medico)]
+    : [['Panel principal · Ecognia', `${dma(d.rango.desde)} a ${dma(d.rango.hasta)}`], []];
   const kp = Object.entries(d.kpis);
   if (kp.length) { f.push(['INDICADORES', 'Valor', 'Período anterior', 'Variación %']); for (const [k, x] of kp) f.push([NOMBRE_KPI[k] ?? k, privado && x.fmt === 'money' ? '••••' : x.v, privado && x.fmt === 'money' ? '••••' : x.prev, x.delta]); f.push([]); }
   // Bloque FINANZAS y AGENDA con nombres legibles (más la serie)
@@ -38,8 +56,9 @@ export async function exportarCsv(d: DatosDash, privado: boolean) {
   const csv = '﻿' + f.map((r) => r.map(celda).join(',')).join('\n');
   const a = document.createElement('a');
   a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8' }));
-  a.download = `panel-${d.rango.desde}_${d.rango.hasta}.csv`;
+  const { desde, hasta } = periodoDe(d);
+  a.download = `panel-${desde}_${hasta}.csv`;
   a.click();
   setTimeout(() => URL.revokeObjectURL(a.href), 2000);
-  await api('/api/dashboard/exportar', { method: 'POST', body: JSON.stringify({ desde: d.rango.desde, hasta: d.rango.hasta }) }).catch(() => undefined);
+  await api('/api/dashboard/exportar', { method: 'POST', body: JSON.stringify({ desde, hasta }) }).catch(() => undefined);
 }

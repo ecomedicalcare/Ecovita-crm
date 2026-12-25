@@ -1,9 +1,9 @@
 import type { DiaMedico } from '@ecovita/shared';
 import { F } from '../pacientes/ficha';
 import { hayColumna, hayTabla, sel } from '../pacientes/filtros';
-import { colMedico } from './acceso';
 import { nombreDe, nulo, txt, vivo } from './comun';
 import { stats } from './ficha';
+import { porFirmar } from './por-firmar';
 
 /** «Mi día» de un médico (accion=consultorio): citas de hoy con su consulta, borradores, controles, documentos por firmar, 12 meses y diagnósticos. */
 const n = (v: unknown) => Number(v) || 0;
@@ -37,19 +37,7 @@ export async function dia(id: number): Promise<DiaMedico> {
             AND NOT EXISTS (SELECT 1 FROM clinico.hc_consultas c2 WHERE c2.historia_clinica_id = c.historia_clinica_id AND c2.fecha_consulta > c.fecha_consulta${v.replace(/c\./g, 'c2.')})
           ORDER BY c.proximo_control LIMIT 12`, r)
     : [];
-  const documentos: DiaMedico['documentos'] = [];
-  const ce = await colMedico('clinico.evaluaciones', ['medico_firma_id', 'medico_id']);
-  if (ce)
-    (await sel<Record<string, unknown>>(
-      `SELECT e.id, e.codigo, ${F('e.creado_en')} AS f, p.nombre, p.apellido FROM clinico.evaluaciones e LEFT JOIN clinico.pacientes p ON p.id = e.paciente_id
-        WHERE e.${ce} = :id AND e.estado = 'borrador'${await vivo('clinico.evaluaciones', 'e')} ORDER BY e.creado_en DESC LIMIT 8`, r))
-      .forEach((x) => documentos.push({ tipo: 'evaluacion', id: n(x.id), codigo: nulo(x.codigo), fecha: nulo(x.f), paciente: nombreDe(x) }));
-  const cn = await colMedico('clinico.notas_evolucion', ['medico_firma_id', 'medico_id']);
-  if (cn)
-    (await sel<Record<string, unknown>>(
-      `SELECT x.id, x.codigo, x.evaluacion_id, ${(await hayColumna('clinico.notas_evolucion', 'creado_en')) ? F('x.creado_en') : 'NULL'} AS f, p.nombre, p.apellido
-         FROM clinico.notas_evolucion x LEFT JOIN clinico.pacientes p ON p.id = x.paciente_id WHERE x.${cn} = :id AND x.estado = 'borrador'${await vivo('clinico.notas_evolucion', 'x')} ORDER BY x.id DESC LIMIT 8`, r))
-      .forEach((x) => documentos.push({ tipo: 'nota', id: n(x.id), codigo: nulo(x.codigo), fecha: nulo(x.f), paciente: nombreDe(x), evaluacionId: n(x.evaluacion_id) || null }));
+  const documentos = (await Promise.all((['evaluacion', 'nota'] as const).map((c) => porFirmar(id, [c], 8)))).flatMap((x) => x.filas);
   // Consultas por mes (12 meses) y diagnósticos más frecuentes
   const meses: string[] = [];
   const h = new Date();

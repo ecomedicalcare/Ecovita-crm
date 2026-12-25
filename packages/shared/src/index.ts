@@ -101,6 +101,7 @@ export * from './reportes-inventario.js';
 export * from './reportes-produccion.js';
 export * from './reportes-contables.js';
 export * from './dashboard.js';
+export * from './dashboard-medico.js';
 export * from './legal.js';
 export * from './ayuda.js';
 export * from './nomina.js';

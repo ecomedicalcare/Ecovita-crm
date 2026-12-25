@@ -81,6 +81,11 @@
 - Descartamos: formularios propios del Consultorio, que habría que mantener dos veces.
 - Cuesta: el médico necesita también los permisos de Recetas y de Certificados.
 
+## 021 · El panel del médico solo trae lo suyo · 25-dic-2026
+- Elegimos: seis tarjetas propias filtradas en la API por el médico de la sesión; nada del centro, ni en el modo reunión.
+- Descartamos: esconder en la pantalla los bloques del centro, porque sus datos seguirían llegando al equipo.
+- Cuesta: el médico que también administra necesita otra vista fijada en Gestionar usuario.
+
 ## Qué falta por reforzar
 1. Las decisiones estaban repartidas en `CLAUDE.md`, el traspaso (más de 1 400 líneas) y 94 documentos: este archivo
    las junta, pero **las de cada módulo** siguen solo en su ficha. Agregar aquí cada decisión nueva al aprobarla.

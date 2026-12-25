@@ -35,3 +35,6 @@ INSERT INTO seguridad.usuario_permisos (usuario_id, permiso)
 SELECT u.id, x.permiso FROM seguridad.usuarios u CROSS JOIN (VALUES ('puede_ver_historia_clinica'), ('puede_crear_historia_clinica'), ('puede_editar_historia_clinica'),
   ('puede_ver_consultorio'), ('puede_atender_consultorio'), ('puede_ver_indicaciones'), ('puede_crear_indicaciones'), ('puede_editar_indicaciones'), ('puede_imprimir_indicaciones'),
   ('puede_ver_certificados'), ('puede_crear_certificados'), ('puede_editar_certificados')) AS x (permiso) WHERE u.usuario = 'e2e-medico' ON CONFLICT DO NOTHING;
+-- con-5: su panel principal es el del médico (e2e/flujos/50-panel-medico)
+INSERT INTO seguridad.usuario_permisos (usuario_id, permiso) SELECT u.id, p FROM seguridad.usuarios u, unnest(ARRAY['puede_ver_dashboard', 'puede_ver_evaluaciones']) p WHERE u.usuario = 'e2e-medico' ON CONFLICT DO NOTHING;
+INSERT INTO seguridad.usuario_panel (usuario_id, vista) SELECT id, 'medico' FROM seguridad.usuarios WHERE usuario = 'e2e-medico' ON CONFLICT (usuario_id) DO NOTHING;
