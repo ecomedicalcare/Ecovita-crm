@@ -210,6 +210,16 @@ tokens releídos) gasta mucho más que el trabajo nuevo. Reglas:
 
 ## 6. Dónde quedamos (25-dic-2026)
 
+> **PACS · visor avanzado en la nube (pacs-d6), plan listo (24-dic, Carlos eligió la opción A).** Carlos lo trabaja
+> desde su otra cuenta. Plan completo (Claude Doc): https://claude.ai/artifact/JbgMWFmwP4gmNh8GZjNaP1; costos y opciones:
+> https://claude.ai/artifact/XpkPXjkXfQou3797V3m68V. Servidor Hetzner CX33 con Orthanc (plugin S3 con cifrado AES-256,
+> plugin de autorización que valida contra Ecognia) y OHIF (MIT) adaptado a Ecognia; originales en Cloudflare R2;
+> túnel de Cloudflare sin puertos abiertos. Rondas: d6-0 preparación (cuentas, subdominio `visor.`, **HTTPS en Ecognia**,
+> revisión legal), d6a servidor, d6b puente → nube, d6c botón «Abrir en visor avanzado» (clave de 30 min por estudio,
+> `puede_ver_pacs`, bitácora), d6d avisos al administrador, d6e retención (propuesto 5 años). Falta que Carlos haga d6-0.
+> También quedaron fusionados: guía del puente Windows/Mac `/pacs/guia-puente` (#540) y el ticket del portal que sale
+> solo al cobrar (qr-3, #541).
+
 > **Parte B · Agenda y Tareas M0–M7 (24/25-dic).** Nómina e Inicio ya estaban completos. Agenda y Tareas sin CSS viejo
 > escrito (8 hojas de Tareas borradas), regla única de la cita en shared (`citaSchema`, `esperaSchema`), error con
 > «Reintentar», modales perezosos (Agenda 89 → 64 KB gzip), textos y axe limpio. Ficha `docs/modulos/agenda.md`
