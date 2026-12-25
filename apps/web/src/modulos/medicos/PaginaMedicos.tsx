@@ -1,12 +1,12 @@
 import { useEffect, useState } from 'react';
 import { Navigate, useSearchParams } from 'react-router-dom';
-import { Vacio } from '@/kit';
+import { Cargando, Pagina, Vacio } from '@/kit';
+import '@/estilos/modulos-propios.css';
 import { useConsulta } from '@/lib/consulta';
 import { CLAVE_OPCIONES, opciones } from './api';
 import { Directorio } from './Directorio';
 import { FormMedico, type PedidoForm } from './FormMedico';
 import { SinPerfil } from './SinPerfil';
-import '@/kit/estilos/modulos/medicos.css';
 
 /**
  * /medicos (medicos.php sin parámetros): el consultorio del médico vinculado a mi usuario; si no tengo y puedo ver a todos,
@@ -30,7 +30,7 @@ export function PaginaMedicos() {
   }, [op, sp, setSp]);
 
   if (error && !op) return <Vacio error icono="stethoscope" titulo={error} />;
-  if (!op) return <div className="ck-page md-page"><div className="eco-esqueleto" aria-busy="true"><i /><i /><i /></div></div>;
+  if (!op) return <Pagina><Cargando /></Pagina>;
   const directorio = sp.get('vista') === 'directorio' && op.perm.todos;
   if (op.mio && !directorio && !form) return <Navigate to={`/medicos/${op.mio.id}`} replace />;
   return (

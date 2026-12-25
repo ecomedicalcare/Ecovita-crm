@@ -1,6 +1,7 @@
 import { useCallback, useState } from 'react';
-import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom';
-import { PestanasGoo, Vacio, type PestanaGoo } from '@/kit';
+import { useNavigate, useParams, useSearchParams } from 'react-router-dom';
+import { BotonEnlace, Cargando, Pagina, PestanasGoo, Vacio, type PestanaGoo } from '@/kit';
+import '@/estilos/modulos-propios.css';
 import { useConsulta } from '@/lib/consulta';
 import { CLAVE_OPCIONES, claveMedico, medico, opciones } from '../api';
 import { FormMedico, type PedidoForm } from '../FormMedico';
@@ -12,7 +13,6 @@ import { Horario } from './Horario';
 import { Hoy } from './Hoy';
 import { Pacientes } from './Pacientes';
 import { Perfil } from './Perfil';
-import '@/kit/estilos/modulos/medicos.css';
 
 /**
  * /medicos/:id: ficha de cualquier médico o «Mi consultorio» si es el mío. Cada pestaña carga sus
@@ -36,8 +36,8 @@ export function PaginaMedico() {
   const cPac = useCallback((n: number) => contar('pacientes')(n), [contar]);
   const cCons = useCallback((n: number) => contar('consultas')(n), [contar]);
 
-  if (error && !m) return <Vacio error icono="stethoscope" titulo={error} extra={<Link className="ck-btn ck-btn--ghost" to="/medicos?vista=directorio">Volver a Médicos</Link>} />;
-  if (!m || !op || m.id !== id) return <div className="ck-page md-page"><div className="eco-esqueleto" aria-busy="true"><i /><i /><i /></div></div>;
+  if (error && !m) return <Vacio error icono="stethoscope" titulo={error} extra={<BotonEnlace icono="arrow-left" href="/medicos?vista=directorio">Volver a Médicos</BotonEnlace>} />;
+  if (!m || !op || m.id !== id) return <Pagina><Cargando /></Pagina>;
   const s = m.stats;
   const pestanas: PestanaGoo[] = TABS.map(([k, ico, t]) => ({
     valor: k, etiqueta: k === 'hoy' && m.esMio ? 'Mi día' : t, icono: ico, color: 'var(--ck-acc)',
@@ -45,10 +45,10 @@ export function PaginaMedico() {
     aviso: k === 'firma' && (!m.firma || !m.sello) ? 'warn' : k === 'hoy' && s.borradores + s.evaluacionesPend + s.notasPend > 0 ? 'warn' : undefined,
   }));
   const activa = TABS.some(([k]) => k === tab) ? tab : 'hoy';
-  const panel = (k: string, el: React.ReactNode) => <section className="md-pane" role="tabpanel" aria-label={TABS.find((t) => t[0] === k)?.[2]}>{el}</section>;
+  const panel = (k: string, el: React.ReactNode) => <section className="pt-4" role="tabpanel" aria-label={TABS.find((t) => t[0] === k)?.[2]}>{el}</section>;
   const editar = () => setForm({ id: m.id });
   return (
-    <div className="ck-page md-page">
+    <Pagina>
       <Hero m={m} op={op} editar={editar} cambio={() => void recargar()} salir={() => ir('/medicos?vista=directorio')} />
       <PestanasGoo pestanas={pestanas} activa={activa} onCambiar={setTab} url="tab" pegajosa etiqueta="Secciones del médico"
         paneles={{
@@ -61,6 +61,6 @@ export function PaginaMedico() {
           perfil: panel('perfil', <Perfil m={m} op={op} editar={editar} />),
         }} />
       <FormMedico pedido={form} op={op} onCerrar={() => setForm(null)} />
-    </div>
+    </Pagina>
   );
 }

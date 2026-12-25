@@ -5,7 +5,8 @@ import { useAuth } from '@/auth/AuthContext';
 import { useConsulta } from '@/lib/consulta';
 import { CLAVE_HONORARIOS, honorarios } from '../../nomina/honorarios/api';
 import { ModalMedicoArs, type ArsAbierta } from '../../nomina/honorarios/ModalMedicoArs';
-import { Caja } from '../piezas';
+import { Caja, Vacia } from '../piezas';
+import { RENGLON, RENGLONES } from '../clases';
 
 /**
  * ARS y códigos del médico en su ficha (hon-2a, A1): por ARS, su código de prestador y quién le factura. Sin fila, le
@@ -20,14 +21,14 @@ export function ArsMedico({ id, nombre }: { id: number; nombre: string }) {
   const filas = d.medico_ars.filter((x) => x.medico_id === id);
   return (
     <Caja ico="landmark" titulo="ARS y códigos">
-      {filas.length ? <ul className="md-mini" aria-label={`ARS de ${nombre}`}>
-        {filas.map((x) => <li key={x.ars_id} className="flex min-w-0 items-center gap-2">
+      {filas.length ? <ul className={RENGLONES} aria-label={`ARS de ${nombre}`}>
+        {filas.map((x) => <li key={x.ars_id} className={RENGLON}>
           <span className="min-w-0 flex-1"><b>{x.ars}</b><small className="block text-muted-foreground">Le factura {NOMBRE_QUIEN[x.factura].toLowerCase()}
             {x.codigo ? ` · código ${x.codigo}` : ' · sin código anotado'}</small></span>
           {d.editar && <BotonIcono icono="pencil" etiqueta={`Cambiar ${x.ars}`}
             onClick={() => setAbierta({ medico_id: id, ars_id: x.ars_id, codigo: x.codigo, factura: x.factura, existe: true })} />}
         </li>)}
-      </ul> : <p className="md-box__vacio">Sin ARS anotadas: a todas les factura la clínica.</p>}
+      </ul> : <Vacia ico="landmark" txt="Sin ARS anotadas: a todas les factura la clínica." />}
       {d.editar && <Boton tamano="sm" icono="plus" className="justify-self-start" onClick={() => setAbierta({ medico_id: id, ars_id: null, codigo: null, factura: 'medico', existe: false })}>Anotar una ARS</Boton>}
       <ModalMedicoArs abierta={abierta} medicos={[{ id, nombre }]} ars={d.ars.filter((a) => !filas.some((x) => x.ars_id === a.id) || a.id === abierta?.ars_id)} onCerrar={() => setAbierta(null)} />
     </Caja>

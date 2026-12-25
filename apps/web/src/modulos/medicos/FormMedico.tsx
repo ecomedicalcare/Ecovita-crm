@@ -2,7 +2,8 @@ import { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import type { EntradaMedico, Horario, OpcionesMedicos, UsuarioVinculable } from '@ecovita/shared';
 import { cedulaValida } from '@ecovita/shared';
-import { Boton, Interruptor, Modal, toast } from '@/kit';
+import { Alternar, Boton, Campo, CampoArea, Fecha, Interruptor, Modal, Rotulo, Seleccion, toast } from '@/kit';
+import { CAMPOS, GRUPO, LEYENDA } from './clases';
 import { ErrorApi } from '@/lib/api';
 import { crear, editar, medico, refrescar, usuarios } from './api';
 import { HorarioEditor, cruces } from './HorarioEditor';
@@ -23,12 +24,15 @@ export function FormMedico({ pedido, op, onCerrar }: { pedido: PedidoForm | null
   const [d, setD] = useState(VACIO);
   const [usrs, setUsrs] = useState<UsuarioVinculable[]>([]);
   const [ocupado, setOcupado] = useState(false);
+  const [cedTocada, setCedTocada] = useState(false);
+  const errCedula = cedTocada && d.cedula && cedulaValida(d.cedula) === false ? 'La cédula no es válida: revisa el dígito verificador.' : null;
   const vincula = op.perm.admin && !pedido?.propio;
   const set = <K extends keyof typeof VACIO>(k: K, v: (typeof VACIO)[K]) => setD((x) => ({ ...x, [k]: v }));
 
   useEffect(() => {
     if (!pedido) return;
     setD({ ...VACIO, usuarioId: pedido.usuario ?? null });
+    setCedTocada(false);
     if (pedido.id)
       void medico(pedido.id).then((m) => setD({
         nombre: m.nombre, apellido: m.apellido, cedula: m.cedula ?? '', sexo: m.sexo === 'F' ? 'F' : 'M', fechaNacimiento: m.fechaNacimiento ?? '', exequatur: m.exequatur ?? '',
@@ -50,7 +54,7 @@ export function FormMedico({ pedido, op, onCerrar }: { pedido: PedidoForm | null
   const guardar = async (e?: React.FormEvent) => {
     e?.preventDefault();
     if (!d.nombre.trim() || !d.apellido.trim()) return toast('warn', 'Nombre y apellido son obligatorios.');
-    if (d.cedula && cedulaValida(d.cedula) === false) return toast('warn', 'La cédula no es válida (revisa el dígito verificador).');
+    if (d.cedula && cedulaValida(d.cedula) === false) return (setCedTocada(true), toast('warn', 'La cédula no es válida: revisa el dígito verificador.'));
     if (cruces(d.horarios)) return toast('warn', 'Revisa el horario: hay bloques que se cruzan o terminan antes de empezar.');
     setOcupado(true);
     try {
@@ -69,65 +73,55 @@ export function FormMedico({ pedido, op, onCerrar }: { pedido: PedidoForm | null
   };
 
   const titulo = pedido?.id ? 'Editar perfil' : pedido?.propio ? 'Crear mi perfil de médico' : 'Nuevo médico';
-  const campo = (k: keyof typeof VACIO, l: string, o: React.InputHTMLAttributes<HTMLInputElement> = {}) => (
-    <div className="ck-field"><label className="ck-label" htmlFor={`mdF-${k}`}>{l}{o.required && <span className="req"> *</span>}</label>
-      <input id={`mdF-${k}`} className="ck-input" value={String(d[k] ?? "")} onChange={(e) => set(k, e.target.value as never)} {...o} /></div>
-  );
+  const campo = (k: keyof typeof VACIO, l: string, o: React.InputHTMLAttributes<HTMLInputElement> & { error?: string | null; ayuda?: string; className?: string } = {}) => {
+    const { required, ...resto } = o;
+    return <Campo etiqueta={l} obligatorio={required} value={String(d[k] ?? '')} onChange={(e) => set(k, e.target.value as never)} {...resto} />;
+  };
   return (
     <Modal abierto={!!pedido} onCerrar={onCerrar} titulo={titulo} icono="stethoscope" tamano="lg" onSubmit={guardar}
       subtitulo={pedido?.propio ? 'Quedará vinculado a tu usuario.' : pedido?.id ? undefined : 'Registra un médico del centro y, si tiene cuenta, vincúlalo a su usuario.'}
       pie={<><Boton onClick={onCerrar}>Cancelar</Boton><Boton variante="primary" icono="save" ocupado={ocupado} onClick={() => void guardar()}>{pedido?.id ? 'Guardar cambios' : pedido?.propio ? 'Crear mi perfil' : 'Registrar médico'}</Boton></>}>
-      <fieldset className="ck-fieldset"><legend>Datos personales</legend>
-        <div className="ck-grid ck-grid--3">
-          {campo('nombre', 'Nombre', { required: true, maxLength: 80, autoFocus: true })}
-          {campo('apellido', 'Apellido', { required: true, maxLength: 80 })}
-          {campo('cedula', 'Cédula', { maxLength: 20, inputMode: 'numeric', placeholder: '001-0000000-0' })}
-          <div className="ck-field"><span className="ck-label">Sexo</span>
-            <div className="ck-chips" role="radiogroup" aria-label="Sexo">
-              {([['F', 'Femenino', 'venus'], ['M', 'Masculino', 'mars']] as const).map(([v, l]) => (
-                <button key={v} type="button" role="radio" aria-checked={d.sexo === v} className={`ck-chip${d.sexo === v ? ' is-active' : ''}`} onClick={() => set('sexo', v)}>{l}</button>
-              ))}
-            </div></div>
-          {campo('fechaNacimiento', 'Fecha de nacimiento', { type: 'date', max: new Date().toISOString().slice(0, 10) })}
-        </div>
-      </fieldset>
-      <fieldset className="ck-fieldset"><legend>Datos profesionales</legend>
-        <div className="ck-grid ck-grid--3">
-          <div className="ck-field"><label className="ck-label" htmlFor="mdF-esp">Especialidad</label>
-            <select id="mdF-esp" className="ck-select" value={String(d.especialidadId ?? '')} onChange={(e) => set('especialidadId', Number(e.target.value) || null)}>
-              <option value="">Sin especialidad</option>
-              {op.especialidades.filter((x) => x.activo || x.id === d.especialidadId).map((x) => <option key={x.id} value={x.id}>{x.nombre}</option>)}
-            </select></div>
-          {campo('subespecialidad', 'Subespecialidad', { maxLength: 100 })}
-          {campo('consultorio', 'Consultorio', { maxLength: 80, placeholder: 'Consultorio 2' })}
-          {campo('exequatur', 'Exequátur', { maxLength: 30 })}
-          {campo('cmd', 'CMD', { maxLength: 30 })}
-        </div>
-      </fieldset>
-      <fieldset className="ck-fieldset"><legend>Contacto</legend>
-        <div className="ck-grid ck-grid--3">
-          {campo('email', 'Correo', { type: 'email', maxLength: 100 })}
-          {campo('telefono', 'Teléfono', { maxLength: 30, inputMode: 'tel' })}
-          {campo('telefonoAlt', 'Teléfono alterno', { maxLength: 30, inputMode: 'tel' })}
-          <div className="ck-span-all">{campo('direccion', 'Dirección', { maxLength: 255 })}</div>
-        </div>
-      </fieldset>
-      {vincula && (
-        <fieldset className="ck-fieldset"><legend>Usuario de acceso</legend>
-          <div className="ck-grid">
-            <div className="ck-field"><label className="ck-label" htmlFor="mdF-usr">Vincular con el usuario</label>
-              <select id="mdF-usr" className="ck-select" value={d.usuarioId ?? ''} onChange={(e) => elegirUsuario(Number(e.target.value) || null)}>
-                <option value="">Sin usuario</option>
-                {usrs.map((u) => <option key={u.id} value={u.id}>{u.nombre}{u.rol ? ` · ${u.rol}` : ''}</option>)}
-              </select>
-              <span className="ck-hint">El médico vinculado ve su consultorio, sus pacientes y sus honorarios (Mis honorarios), y firma con su usuario. Se ve en Usuarios y en su perfil.</span></div>
-            {!pedido?.id && !op.mio && <Interruptor etiqueta="Este perfil soy yo (vincular a mi usuario)" checked={d.soyYo} onChange={(e) => set('soyYo', e.target.checked)} />}
+      <div className="flex flex-col gap-6">
+        <fieldset className={GRUPO}><legend className={LEYENDA}>Datos personales</legend>
+          <div className={CAMPOS}>
+            {campo('nombre', 'Nombre', { required: true, maxLength: 80, autoFocus: true })}
+            {campo('apellido', 'Apellido', { required: true, maxLength: 80 })}
+            {campo('cedula', 'Cédula', { maxLength: 20, inputMode: 'numeric', placeholder: '001-0000000-0', error: errCedula, onBlur: () => setCedTocada(true) })}
+            <div className="flex min-w-0 flex-col gap-2"><Rotulo>Sexo</Rotulo>
+              <Alternar etiqueta="Sexo" valor={d.sexo === 'F' ? 'F' : 'M'} onCambiar={(v) => set('sexo', v === 'F' ? 'F' : 'M')}
+                opciones={[{ valor: 'F', etiqueta: 'Femenino', icono: 'venus' }, { valor: 'M', etiqueta: 'Masculino', icono: 'mars' }]} /></div>
+            <Fecha etiqueta="Fecha de nacimiento" nacimiento max={new Date().toISOString().slice(0, 10)} valor={d.fechaNacimiento ?? ''} onCambiar={(v) => set('fechaNacimiento', v)} />
           </div>
         </fieldset>
-      )}
-      <fieldset className="ck-fieldset"><legend>Horario de atención</legend><HorarioEditor valor={d.horarios} onCambiar={(h) => set('horarios', h)} /></fieldset>
-      <div className="ck-field"><label className="ck-label" htmlFor="mdF-notas">Notas internas</label>
-        <textarea id="mdF-notas" className="ck-textarea" rows={2} maxLength={3000} value={d.notas} onChange={(e) => set('notas', e.target.value)} /></div>
+        <fieldset className={GRUPO}><legend className={LEYENDA}>Datos profesionales</legend>
+          <div className={CAMPOS}>
+            <Seleccion etiqueta="Especialidad" valor={String(d.especialidadId ?? '')} onCambiar={(v) => set('especialidadId', Number(v) || null)}
+              opciones={[{ valor: '', etiqueta: 'Sin especialidad' }, ...op.especialidades.filter((x) => x.activo || x.id === d.especialidadId).map((x) => ({ valor: String(x.id), etiqueta: x.nombre }))]} />
+            {campo('subespecialidad', 'Subespecialidad', { maxLength: 100 })}
+            {campo('consultorio', 'Consultorio', { maxLength: 80, placeholder: 'Consultorio 2' })}
+            {campo('exequatur', 'Exequátur', { maxLength: 30, ayuda: 'No se puede repetir entre médicos.' })}
+            {campo('cmd', 'CMD', { maxLength: 30 })}
+          </div>
+        </fieldset>
+        <fieldset className={GRUPO}><legend className={LEYENDA}>Contacto</legend>
+          <div className={CAMPOS}>
+            {campo('email', 'Correo', { type: 'email', name: 'email', maxLength: 100 })}
+            {campo('telefono', 'Teléfono', { type: 'tel', name: 'telefono', maxLength: 30, inputMode: 'tel' })}
+            {campo('telefonoAlt', 'Teléfono alterno', { maxLength: 30, inputMode: 'tel' })}
+            {campo('direccion', 'Dirección', { maxLength: 255, className: 'col-span-full' })}
+          </div>
+        </fieldset>
+        {vincula && (
+          <fieldset className={GRUPO}><legend className={LEYENDA}>Usuario de acceso</legend>
+            <Seleccion etiqueta="Vincular con el usuario" valor={String(d.usuarioId ?? '')} onCambiar={(v) => elegirUsuario(Number(v) || null)}
+              ayuda="El médico vinculado ve su consultorio, sus pacientes y sus honorarios (Mis honorarios), y firma con su usuario. Se ve en Usuarios y en su perfil."
+              opciones={[{ valor: '', etiqueta: 'Sin usuario' }, ...usrs.map((u) => ({ valor: String(u.id), etiqueta: `${u.nombre}${u.rol ? ` · ${u.rol}` : ''}` }))]} />
+            {!pedido?.id && !op.mio && <Interruptor etiqueta="Este perfil soy yo (vincular a mi usuario)" checked={d.soyYo} onChange={(e) => set('soyYo', e.target.checked)} />}
+          </fieldset>
+        )}
+        <fieldset className={GRUPO}><legend className={LEYENDA}>Horario de atención</legend><HorarioEditor valor={d.horarios} onCambiar={(h) => set('horarios', h)} /></fieldset>
+        <CampoArea etiqueta="Notas internas" rows={2} maxLength={3000} contador="cerca" value={d.notas} onChange={(e) => set('notas', e.target.value)} />
+      </div>
     </Modal>
   );
 }

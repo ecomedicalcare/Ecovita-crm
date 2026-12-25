@@ -1,6 +1,9 @@
 import { useState } from 'react';
 import type { Medico } from '@ecovita/shared';
-import { Boton, BotonIcono, Icono, confirmar, toast } from '@/kit';
+import { Boton, BotonIcono, Campo, Fecha, Icono, Tarjeta, confirmar, toast } from '@/kit';
+import { CajaIcono } from '@/components/ecognia/Insignias';
+import { cn } from '@/lib/utils';
+import { RENGLON, RENGLONES, SUB } from '../clases';
 import { useConsulta } from '@/lib/consulta';
 import { agregarAusencia, ausencias, claveAusencias, quitarAusencia } from '../api';
 import { Cabeza } from '../piezas';
@@ -25,23 +28,24 @@ export function Ausencias({ m }: { m: Medico }) {
     try { toast('ok', (await quitarAusencia(m.id, id)).mensaje); recargar(); } catch (e) { toast('error', (e as Error).message); }
   };
   return (
-    <div className="md-aus">
+    <div className="flex flex-col gap-4">
       <Cabeza ico="calendar-x" titulo="Ausencias" sub="Vacaciones, congresos o licencias: esos días la Agenda no le asigna citas."
         extra={m.puedeEditar && !abierto && <Boton tamano="sm" icono="plus" onClick={() => setAbierto(true)}>Agregar ausencia</Boton>} />
       {abierto && (
-        <div className="ck-card md-aus__form">
-          <label className="ck-field"><span className="ck-label">Desde</span><input type="date" className="ck-input" min={hoy} value={f.desde} onChange={(e) => setF({ ...f, desde: e.target.value })} /></label>
-          <label className="ck-field"><span className="ck-label">Hasta</span><input type="date" className="ck-input" min={f.desde || hoy} value={f.hasta} placeholder={f.desde} onChange={(e) => setF({ ...f, hasta: e.target.value })} /></label>
-          <label className="ck-field md-aus__motivo"><span className="ck-label">Motivo</span><input className="ck-input" maxLength={120} placeholder="Vacaciones, congreso…" value={f.motivo} onChange={(e) => setF({ ...f, motivo: e.target.value })} /></label>
-          <div className="md-aus__acc"><Boton onClick={() => setAbierto(false)}>Cancelar</Boton>
-            <Boton variante="primary" icono="save" ocupado={ocupado} disabled={!f.desde || f.motivo.trim().length < 3} onClick={() => void guardar()}>Guardar</Boton></div>
-        </div>)}
-      {!datos?.length ? <p className="ck-hint"><Icono n="info" /> Sin ausencias próximas.</p> : (
-        <ul className="md-aus__lista">
+        <Tarjeta libre clase="grid grid-cols-1 items-end gap-4 p-4 sm:grid-cols-2 lg:grid-cols-4">
+          <Fecha etiqueta="Desde" obligatorio min={hoy} valor={f.desde} onCambiar={(v) => setF({ ...f, desde: v })} />
+          <Fecha etiqueta="Hasta" ayuda="Vacío: un solo día" min={f.desde || hoy} valor={f.hasta} onCambiar={(v) => setF({ ...f, hasta: v })} />
+          <Campo etiqueta="Motivo" obligatorio className="sm:col-span-2" maxLength={120} placeholder="Vacaciones, congreso…" value={f.motivo} onChange={(e) => setF({ ...f, motivo: e.target.value })}
+            ayuda="Al menos 3 letras." />
+          <div className="col-span-full flex flex-wrap justify-end gap-2"><Boton onClick={() => setAbierto(false)}>Cancelar</Boton>
+            <Boton variante="primary" icono="save" ocupado={ocupado} disabled={!f.desde || f.motivo.trim().length < 3} onClick={() => void guardar()}>Guardar ausencia</Boton></div>
+        </Tarjeta>)}
+      {!datos?.length ? <p className="m-0 flex items-center gap-2 text-sm text-muted-foreground"><Icono n="info" /> Sin ausencias próximas.</p> : (
+        <ul className={RENGLONES}>
           {datos.map((a) => (
-            <li key={a.id} className={a.hasta < hoy ? 'is-pasada' : ''}>
-              <span className="md-aus__ico"><Icono n="calendar-x" /></span>
-              <span className="md-aus__t"><b>{a.desde === a.hasta ? larga(a.desde) : `${larga(a.desde)} – ${larga(a.hasta)}`}</b><small>{a.motivo}</small></span>
+            <li key={a.id} className={cn(RENGLON, 'flex-nowrap', a.hasta < hoy && 'opacity-60')}>
+              <CajaIcono icono="calendar-x" />
+              <span className="flex min-w-0 flex-1 flex-col"><b className="break-words">{a.desde === a.hasta ? larga(a.desde) : `${larga(a.desde)} al ${larga(a.hasta)}`}</b><small className={SUB}>{a.motivo}</small></span>
               {m.puedeEditar && <BotonIcono icono="trash-2" etiqueta="Quitar la ausencia" tono="danger" onClick={() => void quitar(a.id)} />}
             </li>))}
         </ul>)}

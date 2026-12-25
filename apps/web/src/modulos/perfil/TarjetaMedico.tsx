@@ -10,7 +10,7 @@ import { Icono } from '@/kit';
 export function TarjetaMedico({ d, deOtro }: { d: DatosPerfil; deOtro?: boolean }) {
   const m = d.medico;
   return (
-    <section className="ck-card eco-pf-caja eco-pf-medico">
+    <section className="ck-card eco-pf-caja [&_h3]:flex [&_h3]:items-center [&_h3]:gap-2">
       <div className="eco-pf-caja__head">
         <h3><Icono n="stethoscope" /> {deOtro ? 'Perfil de médico' : 'Mi perfil de médico'}</h3>
         {m ? (
@@ -21,10 +21,10 @@ export function TarjetaMedico({ d, deOtro }: { d: DatosPerfil; deOtro?: boolean 
         )}
       </div>
       {m ? (
-        <div className="eco-pf-medico__body">
+        <div className="grid gap-1.5">
           <b>{m.nombre}</b>
           <span className="ck-muted">{[m.especialidad ?? 'Sin especialidad', m.exequatur && `Exequátur ${m.exequatur}`, m.consultorio].filter(Boolean).join(' · ')}</span>
-          <div className="eco-pf-medico__tags">
+          <div className="mt-1 flex flex-wrap gap-1.5">
             <span className={`ck-tag ck-tag--${m.activo ? 'ok' : 'danger'}`}>{m.activo ? 'Activo' : 'Inactivo'}</span>
             <span className={`ck-tag ck-tag--${m.firma ? 'ok' : 'warn'}`}><Icono n="signature" /> {m.firma ? 'Firma registrada' : 'Sin firma'}</span>
             <span className={`ck-tag ck-tag--${m.sello ? 'ok' : 'warn'}`}><Icono n="stamp" /> {m.sello ? 'Sello registrado' : 'Sin sello'}</span>
