@@ -136,7 +136,7 @@ internet de la clínica (para clips pesados).
 | **pacs-d5a** ✅ (22-dic) | «Capturar desde el equipo» en el estudio para equipos sin DICOM: capturadora USB en la salida de video (el navegador la ve como cámara), imagen en PNG (o barra espaciadora) y clip MP4 de hasta 60 s con su primer cuadro, subidos al momento. Sin migración. Carlos: «sigue con otra fase» |
 | **pacs-d4** | Piloto con el ecógrafo en la clínica (una semana, con la subida manual como respaldo) |
 | **pacs-d5** | Resto de equipos; capturadora para los que no tienen DICOM |
-| **pacs-d6** | (Con D1-B) Orthanc en la nube y visor OHIF; medidas del ecógrafo (DICOM SR) al informe |
+| **pacs-d6** | Orthanc en la nube y visor OHIF. Carlos eligió la opción A (24-dic): Hetzner + Cloudflare R2. Plan: https://claude.ai/artifact/JbgMWFmwP4gmNh8GZjNaP1 (rondas d6-0 a d6e). Las medidas por DICOM SR ya se hicieron en pacs-d3c |
 
 ## Fuentes
 - Orthanc Book: [plugin de Worklists](https://orthanc.uclouvain.be/book/faq/worklist.html),
