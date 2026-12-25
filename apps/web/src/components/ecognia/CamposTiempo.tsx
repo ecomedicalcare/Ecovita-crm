@@ -39,8 +39,11 @@ export function Fecha({
   nacimiento,
   min,
   max,
+  deshabilitado,
   'aria-label': nombre,
 }: Marco & {
+  /** Solo lectura: se ve la fecha, sin abrir el calendario. */
+  deshabilitado?: boolean;
   /** Nombre para el lector de pantalla cuando no lleva etiqueta visible. */
   'aria-label'?: string;
   valor: string;
@@ -70,10 +73,11 @@ export function Fecha({
       <Popover open={abierto} onOpenChange={setAbierto}>
         <PopoverTrigger
           id={i}
+          disabled={deshabilitado}
           aria-invalid={error ? true : undefined}
           aria-describedby={descrita(i, m)}
           aria-label={nombre && `${nombre}: ${valor ? fechaLegible(valor) : placeholder}`}
-          className={cn(DISPARADOR, BORDE, FOCO)}
+          className={cn(DISPARADOR, !deshabilitado && BORDE, FOCO, 'disabled:cursor-default')}
         >
           <span className={cn('truncate first-letter:uppercase', !valor && 'text-muted-foreground')}>
             {valor ? fechaLegible(valor) : placeholder}

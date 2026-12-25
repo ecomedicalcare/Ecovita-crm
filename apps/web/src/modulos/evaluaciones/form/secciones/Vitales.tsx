@@ -1,4 +1,7 @@
-import { Icono } from '@/kit';
+import { CampoNumero, Icono, Rotulo } from '@/kit';
+import { NotaCampo } from '@/components/ecognia/Bloques';
+import { APOYO } from '../../clases';
+import { REJA3, TONO } from '../clases';
 import type { Sugerencia } from '../Hallazgos';
 import { Seccion } from '../Seccion';
 import type { Fe } from '../useFormEval';
@@ -22,17 +25,16 @@ export function semaforo(f: Fe): Record<string, Nivel> {
   };
 }
 
-function Vital({ f, nivel, ico, label, unidad, campos }: { f: Fe; nivel: Nivel; ico: string; label: string; unidad: string; campos: [string, string, number, number, number?][] }) {
+/** Un signo vital: su campo (dos en la presión) y debajo lo que dice el semáforo, siempre en el mismo lugar. */
+function Vital({ f, nivel, ico, label, unidad, campos }: { f: Fe; nivel: Nivel; ico: string; label: string; unidad: string; campos: [string, string, number, number, boolean?][] }) {
   return (
-    <div className={`ev-vital${nivel ? ` is-${nivel[1]}` : ''}`}>
-      <span className="ev-vital__ico"><Icono n={ico} /></span>
-      <span className="ck-label">{label} <small>{unidad}</small></span>
-      <div className={campos.length > 1 ? 'ev-pa' : ''}>
-        {campos.map(([c, ph, min, max, paso], i) => [i > 0 && <span key={`s${c}`}>/</span>,
-          <input key={c} className="ck-input" type="number" inputMode="decimal" min={min} max={max} step={paso ?? 1} placeholder={ph} aria-label={`${label} ${i ? 'diastólica' : ''}`.trim()}
-            value={f.txt(c)} readOnly={f.ro} onChange={(e) => f.poner({ [c]: e.target.value })} />])}
+    <div className="grid min-w-0 grid-cols-1 content-start gap-2" role="group" aria-label={label}>
+      <Rotulo clase="[&>svg]:size-4 [&>svg]:text-muted-foreground"><Icono n={ico} /> {label}</Rotulo>
+      <div className="flex min-w-0 items-start gap-2">
+        {campos.map(([c, ph, min, max, dec], i) => <CampoNumero key={c} className="flex-1" min={min} max={max} decimales={dec} unidad={i === campos.length - 1 ? unidad : undefined}
+          placeholder={f.ro ? undefined : ph} aria-label={campos.length > 1 ? `${label} ${i ? 'diastólica' : 'sistólica'}` : label} valor={f.txt(c)} readOnly={f.ro} onCambiar={(v) => f.poner({ [c]: v })} />)}
       </div>
-      <span className={`ev-vital__lvl${nivel ? ` is-${nivel[1]}` : ''}`}>{nivel?.[0] ?? ''}</span>
+      <div className="min-h-4" aria-live="polite">{nivel && <NotaCampo tono={TONO[nivel[1]]} className="[&_svg]:size-3.5">{nivel[0]}</NotaCampo>}</div>
     </div>
   );
 }
@@ -50,14 +52,14 @@ export function Signos({ f }: { f: Fe }) {
   const s = semaforo(f);
   return (
     <Seccion id="signos" f={f} sugerencias={sugerenciasSignos(f, s)}>
-      <div className="ev-vitals">
+      <div className={REJA3}>
         <Vital f={f} nivel={s.pa ?? null} ico="heart-pulse" label="Presión arterial" unidad="mmHg" campos={[['sv_presion_sistolica', '120', 50, 300], ['sv_presion_diastolica', '80', 30, 200]]} />
-        <Vital f={f} nivel={s.fc ?? null} ico="activity" label="Frec. cardíaca" unidad="lpm" campos={[['sv_fc', '72', 20, 300]]} />
-        <Vital f={f} nivel={s.fr ?? null} ico="wind" label="Frec. respiratoria" unidad="rpm" campos={[['sv_fr', '16', 5, 60]]} />
-        <Vital f={f} nivel={s.temp ?? null} ico="thermometer" label="Temperatura" unidad="°C" campos={[['sv_temperatura', '36.5', 30, 45, 0.1]]} />
+        <Vital f={f} nivel={s.fc ?? null} ico="activity" label="Frecuencia cardíaca" unidad="lpm" campos={[['sv_fc', '72', 20, 300]]} />
+        <Vital f={f} nivel={s.fr ?? null} ico="wind" label="Frecuencia respiratoria" unidad="rpm" campos={[['sv_fr', '16', 5, 60]]} />
+        <Vital f={f} nivel={s.temp ?? null} ico="thermometer" label="Temperatura" unidad="°C" campos={[['sv_temperatura', '36.5', 30, 45, true]]} />
         <Vital f={f} nivel={s.spo2 ?? null} ico="droplet" label="Saturación O₂" unidad="%" campos={[['sv_spo2', '98', 50, 100]]} />
       </div>
-      <p className="ev-help ev-help--sm"><Icono n="info" /> Interpretación orientativa con rangos de referencia para adultos; el criterio del médico prevalece.</p>
+      <p className={APOYO}><Icono n="info" /> Interpretación orientativa con rangos de referencia para adultos; el criterio del médico prevalece.</p>
     </Seccion>
   );
 }

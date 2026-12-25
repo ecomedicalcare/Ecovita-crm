@@ -1,13 +1,13 @@
 import { useEffect, useState } from 'react';
 import { CAMPOS_UMBRAL, SNELLEN, UMBRALES_EVAL, type UmbralesEval } from '@ecovita/shared';
-import { Boton, Modal, toast } from '@/kit';
+import { Boton, CampoNumero, Modal, Rotulo, Seleccion, toast } from '@/kit';
 import { invalidar } from '@/lib/consulta';
 import { guardarUmbrales } from './api';
 
 /**
  * Umbrales del motor de hallazgos (evaluacion-2c parte 2, «reglas de catálogo editables»): presión, IMC, frecuencia
  * cardíaca, temperatura, saturación y agudeza visual. Solo quien configura el sistema; se aplican al abrir cada
- * evaluación. Mientras no exista el módulo Configuraciones en Ecognia, se editan aquí.
+ * evaluación.
  */
 export function ModalUmbrales({ abierto, actual, cerrar }: { abierto: boolean; actual: UmbralesEval; cerrar: () => void }) {
   const [u, setU] = useState<UmbralesEval>(actual);
@@ -27,20 +27,19 @@ export function ModalUmbrales({ abierto, actual, cerrar }: { abierto: boolean; a
     <Modal abierto={abierto} onCerrar={cerrar} titulo="Umbrales del motor de hallazgos" icono="sliders-horizontal" tamano="lg"
       subtitulo="Desde qué valor cada dato se vuelve un hallazgo. Se aplican al abrir cada evaluación."
       pie={<><Boton variante="ghost" icono="rotate-ccw" onClick={() => setU(UMBRALES_EVAL)}>Valores de fábrica</Boton>
-        <div className="ck-modal__foot-r"><Boton variante="ghost" onClick={cerrar}>Cancelar</Boton><Boton variante="primary" icono="save" ocupado={ocupado} onClick={() => void guardar()}>Guardar</Boton></div></>}>
-      <div className="ev-umb">
+        <span className="flex-1 max-sm:hidden" /><Boton variante="ghost" onClick={cerrar}>Cancelar</Boton><Boton variante="primary" icono="save" ocupado={ocupado} onClick={() => void guardar()}>Guardar</Boton></>}>
+      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
         {CAMPOS_UMBRAL.map(([k, t, un, mn, mx]) => {
           const v = u[k];
-          return (
-            <div key={k} className="ev-umb__f">
-              <span className="ck-label">{t} <small>{un}</small></span>
-              {Array.isArray(v) ? <div className="ev-umb__par">
-                <input type="number" className="ck-input" min={mn} max={mx} value={v[0]} aria-label={`${t}: sistólica`} onChange={(e) => poner(k, 0, e.target.value)} /><span>/</span>
-                <input type="number" className="ck-input" min={40} max={200} value={v[1]} aria-label={`${t}: diastólica`} onChange={(e) => poner(k, 1, e.target.value)} /></div>
-                : typeof v === 'string' ? <select className="ck-select" value={v} onChange={(e) => poner(k, null, e.target.value)} aria-label={t}>
-                  {SNELLEN.slice(2, 9).map((x) => <option key={x} value={x}>{x}</option>)}</select>
-                  : <input type="number" className="ck-input" min={mn} max={mx} step={0.1} value={v} aria-label={t} onChange={(e) => poner(k, null, e.target.value)} />}
+          if (Array.isArray(v)) return (
+            <div key={k} className="grid min-w-0 content-start gap-2" role="group" aria-label={t}><Rotulo>{t}</Rotulo>
+              <div className="grid grid-cols-2 gap-2">
+                <CampoNumero aria-label={`${t}: sistólica`} min={mn} max={mx} valor={v[0]} onCambiar={(x) => poner(k, 0, x)} />
+                <CampoNumero aria-label={`${t}: diastólica`} unidad={un} min={40} max={200} valor={v[1]} onCambiar={(x) => poner(k, 1, x)} /></div>
             </div>);
+          return typeof v === 'string'
+            ? <Seleccion key={k} etiqueta={t} valor={v} onCambiar={(x) => poner(k, null, x)} opciones={SNELLEN.slice(2, 9).map((x) => ({ valor: x, etiqueta: x }))} />
+            : <CampoNumero key={k} etiqueta={t} unidad={un} decimales min={mn} max={mx} valor={v} onCambiar={(x) => poner(k, null, x)} />;
         })}
       </div>
     </Modal>

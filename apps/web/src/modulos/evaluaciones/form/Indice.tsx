@@ -1,44 +1,54 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { SECCIONES_EVAL } from '@ecovita/shared';
-import { Boton, Icono, REDUCIDO, useMedia } from '@/kit';
+import { Anillo, BarraFija, Boton, REDUCIDO, useMedia } from '@/kit';
 import { cn } from '@/lib/utils';
-import { estadoSec } from './avance';
+import { estadoSec, type EstadoSec } from './avance';
+import { irSeccion } from './navegar';
 import type { Fe } from './useFormEval';
 
 /**
- * Índice «Avance del formulario»: anillo con el total, cada sección con su punto de estado y la
- * sección en la que se está (en celular, barra de chips que se desplaza sola). Al tocar una sección se va a ella.
+ * Índice «Avance del formulario»: anillo con el total, cada sección con su punto de estado y la sección en la que se está
+ * (en celular y tablet, barra que se desplaza sola). Al tocar una sección se va a ella.
  */
+const PUNTO: Record<EstadoSec, string> = { ok: 'bg-ok', medio: 'bg-aviso', vacio: 'bg-border', na: 'border border-dashed border-muted-foreground' };
+const DICE: Record<EstadoSec, string> = { ok: 'completa', medio: 'a medias', vacio: 'pendiente', na: 'no aplica' };
+
 export function Indice({ f }: { f: Fe }) {
   const [activa, setActiva] = useState('datos');
+  const lista = useRef<HTMLOListElement>(null);
   useEffect(() => {
     const io = new IntersectionObserver((ents) => {
       const vis = ents.filter((e) => e.isIntersecting).sort((a, b) => Math.abs(a.boundingClientRect.top) - Math.abs(b.boundingClientRect.top));
       if (vis[0]) setActiva((vis[0].target as HTMLElement).dataset.sec ?? 'datos');
     }, { rootMargin: '-90px 0px -55% 0px' });
-    document.querySelectorAll('.ev-sec[data-sec]').forEach((s) => io.observe(s));
+    document.querySelectorAll('section[data-sec]').forEach((s) => io.observe(s));
     return () => io.disconnect();
   }, []);
-  useEffect(() => { document.querySelector(`.ev-nav__item[data-sec="${activa}"]`)?.scrollIntoView({ block: 'nearest', inline: 'center', behavior: REDUCIDO ? 'auto' : 'smooth' }); }, [activa]);
-  const ir = (id: string) => {
-    const s = document.getElementById(`sec-${id}`);
-    if (s) window.scrollTo({ top: s.getBoundingClientRect().top + window.scrollY - (window.innerWidth <= 1100 ? 130 : 84), behavior: REDUCIDO ? 'auto' : 'smooth' });
-  };
+  // La lista se desplaza sola (solo ella: con scrollIntoView se movía también la página y peleaba con el dedo)
+  useEffect(() => {
+    const l = lista.current, b = l?.querySelector<HTMLElement>('[aria-current]');
+    if (!l || !b) return;
+    l.scrollTo({ left: b.offsetLeft - (l.clientWidth - b.offsetWidth) / 2, top: b.offsetTop - (l.clientHeight - b.offsetHeight) / 2, behavior: REDUCIDO ? 'auto' : 'smooth' });
+  }, [activa]);
   const pct = f.prog.pct;
   return (
-    <aside className="ev-nav" aria-label="Secciones del formulario">
-      <div className="ev-nav__card">
-        <div className="ev-nav__prog">
-          <span className="ck-ring ev-nav__ring" style={{ ['--ck-p' as string]: pct }}><b>{pct}%</b></span>
-          <div><b>Avance del formulario</b><small>{pct >= 100 ? 'Todo listo para finalizar' : pct >= 70 ? 'Casi completo' : 'Completa las secciones'}</small></div>
-        </div>
-        <ol className="ev-nav__list scroll-sutil">
-          {SECCIONES_EVAL.map(([id, t], i) => { const [cls] = estadoSec(f.prog.sec[id], id); return (
-            <li key={id}><button type="button" className={`ev-nav__item${activa === id ? ' is-active' : ''}`} data-sec={id} aria-current={activa === id} onClick={() => ir(id)}>
-              <span className={`ev-nav__dot ${cls}`} /><span className="ev-nav__n">{i + 1}</span><span className="ev-nav__t">{t}</span>
-            </button></li>); })}
-        </ol>
+    <aside className="sticky top-16 z-5 min-w-0 rounded-lg border border-border bg-card p-2 shadow-elev-1 xl:top-20 xl:w-72 xl:flex-none xl:p-4" aria-label="Secciones del formulario">
+      <div className="border-b border-border pb-4 max-xl:hidden">
+        <Anillo pct={pct} tono={pct >= 70 ? 'ok' : 'aviso'} centro={`${pct}%`} titulo="Avance del formulario"
+          detalle={pct >= 100 ? 'Todo listo para finalizar' : pct >= 70 ? 'Casi completo' : 'Completa las secciones'} />
       </div>
+      <ol ref={lista} className="scroll-sutil relative m-0 flex list-none gap-2 overflow-x-auto p-0 max-xl:snap-x xl:mt-4 xl:max-h-indice-eval xl:flex-col xl:gap-0 xl:overflow-x-hidden xl:overflow-y-auto">
+        {SECCIONES_EVAL.map(([id, t], i) => { const [est] = estadoSec(f.prog.sec[id], id), on = activa === id; return (
+          <li key={id} className="flex-none">
+            <button type="button" aria-current={on || undefined} onClick={() => irSeccion(id)}
+              className={cn('flex min-h-8 w-full cursor-pointer items-center gap-2 rounded-md border-0 bg-transparent px-2 text-left text-sm whitespace-nowrap outline-none transition-colors focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:ring-inset pointer-coarse:min-h-12',
+                on ? 'bg-muted font-semibold text-foreground' : 'text-muted-foreground hover:bg-muted hover:text-foreground')}>
+              <span className="w-5 flex-none text-right text-xs tabular-nums">{i + 1}</span>
+              <span className="min-w-0 flex-1 xl:truncate" title={t}>{t}</span>
+              <span className={cn('size-2 flex-none rounded-full', PUNTO[est])} aria-hidden="true" /><span className="sr-only">, {DICE[est]}</span>
+            </button>
+          </li>); })}
+      </ol>
     </aside>
   );
 }
@@ -50,7 +60,7 @@ const TECLA = 'rounded-sm border border-border px-1 font-sans text-xs';
 export function Barra({ f, nuevo, ocupado, guardar, cancelar }: { f: Fe; nuevo: boolean; ocupado: boolean; guardar: (e: 'borrador' | 'finalizado') => void; cancelar: () => void }) {
   const cel = useMedia('(width < 48rem)'); // en el celular, textos cortos y sin ícono: las tres acciones caben en una fila
   return (
-    <div className="ck-barra-fija max-md:flex-nowrap max-md:gap-2" role="region" aria-label="Acciones de la evaluación">
+    <BarraFija etiqueta="Acciones de la evaluación" clase="max-md:flex-nowrap max-md:gap-2">
       <div className="inline-flex min-w-0 items-center gap-2 text-sm font-semibold text-muted-foreground max-md:flex-none xxs:hidden" aria-live="polite">
         <span className={cn('size-2 flex-none rounded-full', f.sucio ? 'bg-aviso' : 'bg-ok')} aria-hidden="true" />
         <span className="max-md:sr-only">{f.sucio ? 'Cambios sin guardar' : nuevo ? 'Evaluación nueva' : 'Sin cambios'}</span>
@@ -60,6 +70,6 @@ export function Barra({ f, nuevo, ocupado, guardar, cancelar }: { f: Fe; nuevo: 
         <Boton variante="warn" icono={cel ? undefined : 'save'} className={CORTO} disabled={ocupado} onClick={() => guardar('borrador')}>{cel ? 'Guardar' : 'Guardar borrador'}</Boton>
         <Boton variante="ok" icono={cel ? undefined : 'signature'} className={CORTO} disabled={ocupado} onClick={() => guardar('finalizado')}>{cel ? 'Firmar' : 'Completar y firmar'}</Boton>
       </div>
-    </div>
+    </BarraFija>
   );
 }

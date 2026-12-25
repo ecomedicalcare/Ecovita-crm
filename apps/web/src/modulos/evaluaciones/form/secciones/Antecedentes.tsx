@@ -1,6 +1,9 @@
 import { ACTIVIDAD_FISICA, ANT_EPI, ANT_FAMILIARES, ANT_HABITOS } from '@ecovita/shared';
-import { Boton, Icono, confirmar, toast } from '@/kit';
+import { Boton, Campo, Estados, Rotulo, confirmar, toast } from '@/kit';
+import { GrupoOpciones, Opcion } from '@/components/ecognia/Chips';
 import { ANT_PERSONALES_VISTA } from '../avance';
+import { AYUDA, LEER, RENGLON, RENGLONES, RENGLON_FILA, RENGLON_T } from '../clases';
+import { SI_NIEGA } from '../Prueba';
 import { Seccion, Texto } from '../Seccion';
 import type { Fe } from '../useFormEval';
 
@@ -12,22 +15,19 @@ type Ant = readonly (readonly [string, string, string])[];
 
 function Item({ f, c, label, ph }: { f: Fe; c: string; label: string; ph: string }) {
   const a = f.ant(c);
+  const v = a.si ? 'si' : a.no ? 'no' : '';
   return (
-    <div className={`ev-ant${a.si ? ' is-si' : ''}${a.no ? ' is-no' : ''}`}>
-      <div className="ev-ant__row"><span className="ev-ant__lbl">{label}</span>
-        <div className="ev-tri" role="group" aria-label={label}>
-          <button type="button" className="ev-tri__opt ev-tri__opt--si" aria-pressed={a.si} disabled={f.ro} onClick={() => f.ponerAnt(c, 'si', !a.si)}><Icono n="check" /> Sí</button>
-          <button type="button" className="ev-tri__opt ev-tri__opt--no" aria-pressed={a.no} disabled={f.ro} onClick={() => f.ponerAnt(c, 'no', !a.no)}><Icono n="x" /> Niega</button>
-        </div>
-      </div>
-      {a.si && <input className="ck-input ev-ant__desc" maxLength={255} placeholder={ph} aria-label={`Detalle de ${label}`} value={f.txt(`${c}_desc`)} readOnly={f.ro}
-        autoFocus={!f.txt(`${c}_desc`)} onChange={(e) => f.poner({ [`${c}_desc`]: e.target.value })} />}
+    <div className={RENGLON}>
+      <div className={RENGLON_FILA}><span className={RENGLON_T}>{label}</span>
+        <Estados etiqueta={label} opciones={SI_NIEGA} valor={v} deshabilitado={f.ro} onCambiar={(x) => (x ? f.ponerAnt(c, x, true) : v && f.ponerAnt(c, v, false))} /></div>
+      {a.si && <Campo maxLength={255} placeholder={f.ro ? undefined : ph} aria-label={`Detalle de ${label}`} value={f.txt(`${c}_desc`)} readOnly={f.ro}
+        autoFocus={!f.ro && !f.txt(`${c}_desc`)} onChange={(e) => f.poner({ [`${c}_desc`]: e.target.value })} />}
     </div>
   );
 }
 
 function Grupo({ f, l }: { f: Fe; l: Ant }) {
-  return <div className="ev-ants">{l.map(([c, label, ph]) => <Item key={c} f={f} c={c} label={label} ph={ph} />)}</div>;
+  return <div className={RENGLONES}>{l.map(([c, label, ph]) => <Item key={c} f={f} c={c} label={label} ph={ph} />)}</div>;
 }
 const negar = (f: Fe, l: Ant) => () => {
   const n = f.negarResto(l.map(([c]) => c));
@@ -49,7 +49,7 @@ async function ninguno(f: Fe) {
 export function Personales({ f }: { f: Fe }) {
   return (
     <Seccion id="personales" f={f} extra={!f.ro && <><Boton variante="ghost" tamano="sm" icono="circle-slash" onClick={() => void ninguno(f)}>Ninguno</Boton><BotonNegar f={f} l={ANT_PERSONALES_VISTA} /></>}>
-      <p className="ev-help">Marca <b>Sí</b> (y describe) o <b>Niega</b>. Lo que quede sin marcar se imprime como «sin dato». Cirugías y alergias van en su propia sección.</p>
+      <p className={AYUDA}>Marca <b>Sí</b> (y describe) o <b>Niega</b>. Lo que quede sin marcar se imprime como «sin dato». Cirugías y alergias van en su propia sección.</p>
       <Grupo f={f} l={ANT_PERSONALES_VISTA} />
       <Texto f={f} c="ant_otros" label="Otros antecedentes relevantes" ph="Describa otros antecedentes no listados..." max={500} area />
     </Seccion>
@@ -78,13 +78,10 @@ export function Habitos({ f }: { f: Fe }) {
   return (
     <Seccion id="habitos" f={f} extra={<BotonNegar f={f} l={ANT_HABITOS} />}>
       <Grupo f={f} l={ANT_HABITOS} />
-      <div className="ck-field ev-mt"><span className="ck-label">Actividad física</span>
-        <div className="ev-chips" role="radiogroup" aria-label="Actividad física">
-          {ACTIVIDAD_FISICA.map(([v, l, ic, c]) => (
-            <button key={v || 'nada'} type="button" role="radio" aria-checked={af === v} className={`ev-chip${af === v ? ' is-on' : ''}`} style={{ ['--k' as string]: c }}
-              disabled={f.ro} onClick={() => f.poner({ epi_actividad_fisica: v })}><Icono n={ic} /> {l}</button>))}
-        </div>
-      </div>
+      <div className="grid min-w-0 gap-2"><Rotulo>Actividad física</Rotulo>
+        <GrupoOpciones etiqueta="Actividad física" columnas={4}>
+          {ACTIVIDAD_FISICA.map(([v, l, ic]) => <Opcion key={v || 'nada'} icono={ic} className={LEER} seleccionado={af === v} disabled={f.ro} onClick={() => f.poner({ epi_actividad_fisica: v })}>{l}</Opcion>)}
+        </GrupoOpciones></div>
     </Seccion>
   );
 }

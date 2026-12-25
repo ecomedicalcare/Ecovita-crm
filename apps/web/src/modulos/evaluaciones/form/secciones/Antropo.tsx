@@ -1,67 +1,76 @@
-import { Alternar, Icono } from '@/kit';
+import type { ReactNode } from 'react';
+import { Acordeon, Alternar, CampoNumero, Rotulo } from '@/kit';
+import { Insignia } from '@/components/ecognia/Insignias';
+import { TONO, REJA4 } from '../clases';
 import type { Sugerencia } from '../Hallazgos';
 import { Seccion } from '../Seccion';
 import type { Fe } from '../useFormEval';
 import { n } from './Vitales';
 
 /**
- * Antropometría e IMC (rehecha a pedido de Carlos): cuatro columnas (peso, talla, IMC y clasificación OMS) que comparten
- * tres filas: 1) etiqueta con su selector de unidad, 2) el valor, 3) la ayuda. Como las filas son de la cuadrícula
- * (subgrid) y no de cada columna, todo queda alineado en su fila en cualquier ancho; en angosto pasa a 2 y 1 columna.
+ * Antropometría e IMC: peso y talla con su unidad, el IMC calculado y la clasificación OMS con su escala. Cada columna
+ * tiene las mismas tres filas (nombre y unidad, valor, ayuda), así quedan alineadas en cualquier ancho.
  */
-const clasIMC = (imc: number, edad: number | null): [string, string] => {
+const clasIMC = (imc: number, edad: number | null): [string, 'info' | 'ok' | 'warn' | 'danger'] => {
   if (edad != null && edad > 0 && edad < 18) return imc < 16 ? ['Bajo peso severo', 'info'] : imc < 18.5 ? ['Bajo peso', 'info'] : imc < 25 ? ['Normal', 'ok'] : imc < 30 ? ['Sobrepeso', 'warn'] : ['Obesidad', 'danger'];
   return imc < 18.5 ? ['Bajo peso', 'info'] : imc < 25 ? ['Normal', 'ok'] : imc < 30 ? ['Sobrepeso', 'warn'] : imc < 35 ? ['Obesidad grado I', 'danger'] : imc < 40 ? ['Obesidad grado II', 'danger'] : ['Obesidad grado III', 'danger'];
 };
 const LBS = 2.20462;
 
+/** Escala del IMC de 12 a 42 con sus cuatro tramos y la marca del paciente. */
+const px = (imc: number) => Math.max(0, Math.min(300, (imc - 12) * 10));
+function Escala({ imc }: { imc: number | null }) {
+  const tramos: [number, number, string][] = [[12, 18.5, 'fill-info'], [18.5, 25, 'fill-ok'], [25, 30, 'fill-aviso'], [30, 42, 'fill-destructive']];
+  return (
+    <svg viewBox="-6 0 312 36" className="block w-full" aria-hidden="true">
+      {tramos.map(([a, b, c]) => <rect key={a} x={px(a) + 1} y="10" width={px(b) - px(a) - 2} height="8" rx="2" className={c} />)}
+      {[18.5, 25, 30].map((v) => <text key={v} x={px(v)} y="33" textAnchor="middle" fontSize="11" className="fill-muted-foreground">{v}</text>)}
+      {imc && <path d={`M${px(imc) - 6} 0h12l-6 9z`} className="fill-foreground" />}
+    </svg>
+  );
+}
+
+function Columna({ titulo, fin, ayuda, children }: { titulo: string; fin?: ReactNode; ayuda: ReactNode; children: ReactNode }) {
+  return (
+    <div className="grid min-w-0 grid-cols-1 content-start gap-2" role="group" aria-label={titulo}>
+      <div className="flex min-h-9 min-w-0 flex-wrap items-center justify-between gap-2"><Rotulo>{titulo}</Rotulo>{fin}</div>
+      <div className="flex min-h-9 min-w-0 items-center gap-2 *:flex-1">{children}</div>
+      <p className="m-0 text-xs text-muted-foreground">{ayuda}</p>
+    </div>
+  );
+}
+
 export function Antropo({ f, edad }: { f: Fe; edad: number | null }) {
   const cm = n(f, 'sv_talla'), k = f.unidad === 'lbs' ? LBS : 1, imc = f.imc, ft = f.ex.talla_unidad === 'ft';
-  const [cls, tono] = imc ? clasIMC(imc, edad) : ['Sin datos', ''];
+  const [cls, tono] = imc ? clasIMC(imc, edad) : ['Sin datos', null];
   const sug: Sugerencia[] = imc && tono !== 'ok' ? [[`IMC ${imc.toFixed(1)}: ${cls.toLowerCase()}`, tono === 'danger' ? 'moderada' : 'leve']] : [];
   const tot = cm ? cm / 2.54 : 0, pies = cm ? Math.floor(tot / 12) : '', pulg = cm ? Math.round((tot - Math.floor(tot / 12) * 12) * 10) / 10 : '';
   const deFt = (p: number, i: number) => f.poner({ sv_talla: p || i ? String(Math.round((p * 12 + i) * 2.54 * 10) / 10) : '' });
   const pesoKg = (Number(f.txt('sv_peso')) || 0) / k;
   return (
     <Seccion id="antropo" f={f} sugerencias={sug}>
-      <div className="ev-am">
-        <div className="ev-am__c">
-          <div className="ev-am__h"><label className="ck-label" htmlFor="ev_peso">Peso</label>
-            <Alternar etiqueta="Unidad de peso" valor={f.unidad} onCambiar={(u) => !f.ro && f.cambiarUnidad(u as 'kg' | 'lbs')} opciones={[{ valor: 'kg', etiqueta: 'kg' }, { valor: 'lbs', etiqueta: 'lbs' }]} /></div>
-          <div className="ev-am__v ev-am__u"><input id="ev_peso" className="ck-input" type="number" inputMode="decimal" min={1} max={700} step={0.1} placeholder={f.unidad === 'kg' ? '70.0' : '154.3'}
-            value={f.txt('sv_peso')} readOnly={f.ro} onChange={(e) => f.poner({ sv_peso: e.target.value })} /><span>{f.unidad}</span></div>
-          <small className="ev-am__a">{pesoKg > 0 && f.unidad === 'lbs' ? `= ${pesoKg.toFixed(1)} kg` : pesoKg > 0 ? `= ${(pesoKg * LBS).toFixed(1)} lbs` : 'Se guarda en kg'}</small>
-        </div>
-        <div className="ev-am__c">
-          <div className="ev-am__h"><label className="ck-label" htmlFor="ev_talla">Talla</label>
-            <Alternar etiqueta="Unidad de talla" valor={f.ex.talla_unidad} onCambiar={(u) => !f.ro && f.ponerEx('talla_unidad', u as 'cm' | 'ft')} opciones={[{ valor: 'cm', etiqueta: 'cm' }, { valor: 'ft', etiqueta: 'ft·in' }]} /></div>
-          {ft ? <div className="ev-am__v ev-am__ft">
-            <span className="ev-am__u"><input id="ev_talla" className="ck-input" type="number" inputMode="numeric" min={1} max={8} placeholder="5" aria-label="Pies" value={pies} readOnly={f.ro}
-              onChange={(e) => deFt(Number(e.target.value) || 0, Number(pulg) || 0)} /><span>ft</span></span>
-            <span className="ev-am__u"><input className="ck-input" type="number" inputMode="decimal" min={0} max={11.9} step={0.5} placeholder="7" aria-label="Pulgadas" value={pulg} readOnly={f.ro}
-              onChange={(e) => deFt(Number(pies) || 0, Number(e.target.value) || 0)} /><span>in</span></span></div>
-            : <div className="ev-am__v ev-am__u"><input id="ev_talla" className="ck-input" type="number" inputMode="decimal" min={40} max={250} placeholder="170" value={f.txt('sv_talla')} readOnly={f.ro}
-              onChange={(e) => f.poner({ sv_talla: e.target.value })} /><span>cm</span></div>}
-          <small className="ev-am__a">{cm ? (ft ? `= ${cm} cm` : `= ${pies} ft ${pulg} in`) : 'Se guarda en cm'}</small>
-        </div>
-        <div className="ev-am__c">
-          <div className="ev-am__h"><span className="ck-label">IMC</span><small className="ev-am__m">kg/m²</small></div>
-          <div className={`ev-am__v ev-am__imc${tono ? ` is-${tono}` : ''}`} aria-live="polite"><b>{imc ? imc.toFixed(1) : '—'}</b></div>
-          <small className="ev-am__a">Automático (peso y talla)</small>
-        </div>
-        <div className="ev-am__c ev-am__c--oms">
-          <div className="ev-am__h"><span className="ck-label">Clasificación OMS</span><b className={`ev-imc__cls${tono ? ` is-${tono}` : ''}`}>{cls}</b></div>
-          <div className="ev-am__v ev-am__barra" aria-hidden="true">
-            <div className="ev-imc__bar"><i className="b1" /><i className="b2" /><i className="b3" /><i className="b4" />
-              {imc && <span className="ev-imc__mk" style={{ left: `${Math.max(0, Math.min(100, ((imc - 12) / 30) * 100))}%` }}>{imc.toFixed(1)}</span>}</div>
-            <div className="ev-imc__esc"><span>18.5</span><span>25</span><span>30</span></div>
-          </div>
-          <small className="ev-am__a">{cm ? <><Icono n="target" /> Peso saludable: <b>{((cm / 100) ** 2 * 18.5 * k).toFixed(1)} – {((cm / 100) ** 2 * 25 * k).toFixed(1)} {f.unidad}</b></> : 'Con la talla se calcula el peso saludable'}</small>
-        </div>
+      <div className={REJA4}>
+        <Columna titulo="Peso" ayuda={pesoKg > 0 ? `= ${f.unidad === 'lbs' ? `${pesoKg.toFixed(1)} kg` : `${(pesoKg * LBS).toFixed(1)} lbs`}` : 'Se guarda en kg'}
+          fin={<Alternar etiqueta="Unidad de peso" valor={f.unidad} deshabilitado={f.ro} onCambiar={(u) => f.cambiarUnidad(u as 'kg' | 'lbs')} opciones={[{ valor: 'kg', etiqueta: 'kg' }, { valor: 'lbs', etiqueta: 'lbs' }]} />}>
+          <CampoNumero id="ev_peso" aria-label="Peso" unidad={f.unidad} decimales min={1} max={700} placeholder={f.ro ? undefined : f.unidad === 'kg' ? '70.0' : '154.3'} valor={f.txt('sv_peso')} readOnly={f.ro} onCambiar={(v) => f.poner({ sv_peso: v })} />
+        </Columna>
+        <Columna titulo="Talla" ayuda={cm ? (ft ? `= ${cm} cm` : `= ${pies} ft ${pulg} in`) : 'Se guarda en cm'}
+          fin={<Alternar etiqueta="Unidad de talla" valor={f.ex.talla_unidad} deshabilitado={f.ro} onCambiar={(u) => f.ponerEx('talla_unidad', u as 'cm' | 'ft')} opciones={[{ valor: 'cm', etiqueta: 'cm' }, { valor: 'ft', etiqueta: 'ft·in' }]} />}>
+          {ft ? <><CampoNumero id="ev_talla" aria-label="Pies" unidad="ft" min={1} max={8} placeholder={f.ro ? undefined : '5'} valor={pies} readOnly={f.ro} onCambiar={(v) => deFt(Number(v) || 0, Number(pulg) || 0)} />
+            <CampoNumero aria-label="Pulgadas" unidad="in" decimales min={0} max={11.9} placeholder={f.ro ? undefined : '7'} valor={pulg} readOnly={f.ro} onCambiar={(v) => deFt(Number(pies) || 0, Number(v) || 0)} /></>
+            : <CampoNumero id="ev_talla" aria-label="Talla" unidad="cm" decimales min={40} max={250} placeholder={f.ro ? undefined : '170'} valor={f.txt('sv_talla')} readOnly={f.ro} onCambiar={(v) => f.poner({ sv_talla: v })} />}
+        </Columna>
+        <Columna titulo="IMC" fin={<span className="text-xs text-muted-foreground">kg/m²</span>} ayuda="Se calcula con el peso y la talla">
+          <b className="text-2xl font-semibold tabular-nums" aria-live="polite">{imc ? imc.toFixed(1) : '—'}</b>
+        </Columna>
+        <Columna titulo="Clasificación OMS" fin={<Insignia tono={tono ? TONO[tono] : 'neutro'}>{cls}</Insignia>}
+          ayuda={cm ? <>Peso saludable: <b className="font-semibold text-foreground">{((cm / 100) ** 2 * 18.5 * k).toFixed(1)} – {((cm / 100) ** 2 * 25 * k).toFixed(1)} {f.unidad}</b></> : 'Con la talla se calcula el peso saludable'}>
+          <Escala imc={imc} />
+        </Columna>
       </div>
-      <details className="ev-details"><summary><Icono n="ruler" /> Fórmulas antropométricas de referencia</summary>
-        <div className="ev-details__b"><b>Fórmulas IMC</b><br />IMC = Peso(kg) / Talla(m)² · P máx = Talla(m)² × 25 · P mín = Talla(m)² × 18.5<br /><br />
-          <b>Clasificación OMS (adultos)</b><br />&lt;18.5 Bajo peso · 18.5–24.9 Normal · 25–29.9 Sobrepeso · 30–34.9 Obesidad I · 35–39.9 Obesidad II · ≥40 Obesidad III</div></details>
+      <Acordeon secciones={[{ id: 'formulas', icono: 'ruler', titulo: 'Fórmulas de referencia', contenido: <div className="grid gap-2 text-sm">
+        <p className="m-0"><b className="font-semibold">IMC</b> = peso (kg) / talla (m)². Peso máximo = talla² × 25. Peso mínimo = talla² × 18.5.</p>
+        <p className="m-0"><b className="font-semibold">Clasificación OMS (adultos):</b> menos de 18.5 bajo peso; 18.5 a 24.9 normal; 25 a 29.9 sobrepeso; 30 a 34.9 obesidad I; 35 a 39.9 obesidad II; 40 o más obesidad III.</p></div> }]} />
     </Seccion>
   );
 }

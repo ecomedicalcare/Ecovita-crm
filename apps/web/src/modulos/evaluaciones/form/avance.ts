@@ -46,10 +46,11 @@ export function avance(v: ValoresEval, x: ExtraEval, m: MotivoEval, laboral: boo
   for (const r of Object.values(sec)) if (r) { h += Math.min(r[0], r[1]); tot += r[1]; }
   return { sec, pct: tot ? Math.round((h / tot) * 100) : 0 };
 }
-/** Estado de una sección para el índice y su encabezado. */
-export function estadoSec(r: [number, number] | null | undefined, id: string): [string, string] {
-  if (!r) return ['is-na', id === 'datos' ? 'De la ficha del paciente' : id === 'audio' || id === 'espiro' ? 'No se realizó' : 'Sin estudios solicitados'];
-  if (r[0] >= r[1]) return ['is-ok', 'Completa'];
-  if (r[0] > 0) return ['is-half', `${r[0]} de ${r[1]}`];
-  return ['is-empty', 'Pendiente'];
+/** Estado de una sección para el índice y su encabezado: completa, a medias, vacía o no aplica. */
+export type EstadoSec = 'ok' | 'medio' | 'vacio' | 'na';
+export function estadoSec(r: [number, number] | null | undefined, id: string): [EstadoSec, string] {
+  if (!r) return ['na', id === 'datos' ? 'De la ficha del paciente' : id === 'audio' || id === 'espiro' ? 'No se realizó' : 'Sin estudios solicitados'];
+  if (r[0] >= r[1]) return ['ok', 'Completa'];
+  if (r[0] > 0) return ['medio', `${r[0]} de ${r[1]}`];
+  return ['vacio', 'Pendiente'];
 }

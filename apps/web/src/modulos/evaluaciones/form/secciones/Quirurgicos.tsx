@@ -1,5 +1,9 @@
 import { SEVERIDADES, TIPOS_ALERGIA, type AlergiaEval, type CirugiaEval } from '@ecovita/shared';
-import { Boton, BotonIcono, Icono } from '@/kit';
+import { Boton, Campo, CampoNumero, Icono, Seleccion } from '@/kit';
+import { Chip } from '@/components/ecognia/Chips';
+import { APOYO } from '../../clases';
+import { Bloque } from '../../historia/Bloque';
+import { FICHA, LEER, LEER_LISTA, REJA2, REJA3 } from '../clases';
 import { Seccion } from '../Seccion';
 import type { Fe } from '../useFormEval';
 
@@ -10,11 +14,12 @@ import type { Fe } from '../useFormEval';
  */
 const ANIO = new Date().getFullYear();
 
-function Ninguna({ on, f, texto, cambiar }: { on: boolean; f: Fe; texto: string; cambiar: (x: boolean) => void }) {
-  return <button type="button" className={`ev-chip${on ? ' is-on' : ''}`} style={{ ['--k' as string]: '#64748b' }} aria-pressed={on} disabled={f.ro} onClick={() => cambiar(!on)}>
-    <Icono n="circle-slash" /> {texto}</button>;
-}
-const Antes = ({ f, c, n }: { f: Fe; c: string; n: number }) => (!n && f.si(c) && f.txt(`${c}_desc`) ? <p className="ev-help ev-help--sm"><Icono n="history" /> Anotado antes: <b>{f.txt(`${c}_desc`)}</b></p> : null);
+const Ninguna = ({ on, f, texto, cambiar }: { on: boolean; f: Fe; texto: string; cambiar: (x: boolean) => void }) =>
+  <Chip icono="circle-slash" className={LEER} seleccionado={on} disabled={f.ro} onClick={() => cambiar(!on)}>{texto}</Chip>;
+/** Lo anotado como texto antes de que existieran las filas. */
+const Antes = ({ f, c, n }: { f: Fe; c: string; n: number }) => (!n && f.si(c) && f.txt(`${c}_desc`) ? <p className={APOYO}><Icono n="history" /><span>Anotado antes: <b className="font-semibold text-foreground">{f.txt(`${c}_desc`)}</b></span></p> : null);
+const Quitar = ({ texto, quitar }: { texto: string; quitar: () => void }) => <Boton variante="danger-ghost" tamano="sm" icono="trash-2" className="justify-self-start" onClick={quitar}>{texto}</Boton>;
+const COLUMNA = 'grid min-w-0 grid-cols-1 gap-4';
 
 export function Quirurgicos({ f }: { f: Fe }) {
   const q = f.ex.quirurgicos, a = f.ex.alergias;
@@ -24,35 +29,41 @@ export function Quirurgicos({ f }: { f: Fe }) {
   const setAle = (i: number, x: Partial<AlergiaEval>) => ale(a.lista.map((c, j) => (j === i ? { ...c, ...x } : c)));
   return (
     <Seccion id="quirurgicos" f={f}>
-      <div className="ev-sub"><h3 className="ev-sub__t"><Icono n="scissors" /> Antecedentes quirúrgicos</h3>
-        {!q.lista.length && <Ninguna f={f} on={q.ninguno} texto="Sin cirugías" cambiar={(x) => f.ponerEx('quirurgicos', { ninguno: x, lista: [] })} />}</div>
-      <Antes f={f} c="ant_cirugias" n={q.lista.length} />
-      {q.lista.length > 0 && <div className="ev-filas">{q.lista.map((c, i) => (
-        <div className="ev-fila ev-fila--cir" key={i}>
-          <input className="ck-input" maxLength={160} placeholder="Procedimiento (ej. apendicectomía)" aria-label="Procedimiento" value={c.procedimiento} readOnly={f.ro}
-            autoFocus={!c.procedimiento} onChange={(e) => setCir(i, { procedimiento: e.target.value })} />
-          <input className="ck-input" type="number" inputMode="numeric" min={1930} max={ANIO} placeholder="Año" aria-label="Año" value={c.anio} readOnly={f.ro}
-            onChange={(e) => setCir(i, { anio: e.target.value.slice(0, 4) })} />
-          <input className="ck-input" maxLength={300} placeholder="Complicaciones o notas" aria-label="Notas" value={c.obs} readOnly={f.ro} onChange={(e) => setCir(i, { obs: e.target.value })} />
-          {!f.ro && <BotonIcono icono="trash-2" etiqueta="Quitar cirugía" onClick={() => cir(q.lista.filter((_, j) => j !== i))} />}
-        </div>))}</div>}
-      {!f.ro && <Boton variante="soft" tamano="sm" icono="plus" onClick={() => cir([...q.lista, { procedimiento: '', anio: '', obs: '' }])}>Agregar cirugía</Boton>}
-
-      <div className="ev-sub ev-sub--sep"><h3 className="ev-sub__t"><Icono n="shield-alert" /> Alergias</h3>
-        {!a.lista.length && <Ninguna f={f} on={a.ninguna} texto="Niega alergias" cambiar={(x) => f.ponerEx('alergias', { ninguna: x, lista: [] })} />}</div>
-      <Antes f={f} c="ant_alergias_med" n={a.lista.length} />
-      {a.lista.length > 0 && <div className="ev-filas">{a.lista.map((c, i) => (
-        <div className={`ev-fila ev-fila--ale${c.severidad ? ` is-${c.severidad}` : ''}`} key={i}>
-          <select className="ck-select" aria-label="Tipo de alergia" value={c.tipo} disabled={f.ro} onChange={(e) => setAle(i, { tipo: e.target.value })}>
-            {Object.entries(TIPOS_ALERGIA).map(([k, [l]]) => <option key={k} value={k}>{l}</option>)}</select>
-          <input className="ck-input" maxLength={160} placeholder="Agente (ej. penicilina, maní, polen)" aria-label="Agente" value={c.agente} readOnly={f.ro}
-            autoFocus={!c.agente} onChange={(e) => setAle(i, { agente: e.target.value })} />
-          <input className="ck-input" maxLength={300} placeholder="Reacción (ej. urticaria, anafilaxia)" aria-label="Reacción" value={c.reaccion} readOnly={f.ro} onChange={(e) => setAle(i, { reaccion: e.target.value })} />
-          <select className="ck-select" aria-label="Severidad" value={c.severidad} disabled={f.ro} onChange={(e) => setAle(i, { severidad: e.target.value })}>
-            <option value="">Severidad…</option>{Object.entries(SEVERIDADES).map(([k, [l]]) => <option key={k} value={k}>{l}</option>)}</select>
-          {!f.ro && <BotonIcono icono="trash-2" etiqueta="Quitar alergia" onClick={() => ale(a.lista.filter((_, j) => j !== i))} />}
-        </div>))}</div>}
-      {!f.ro && <Boton variante="soft" tamano="sm" icono="plus" onClick={() => ale([...a.lista, { tipo: 'medicamento', agente: '', reaccion: '', severidad: '' }])}>Agregar alergia</Boton>}
+      <Bloque titulo="Antecedentes quirúrgicos" icono="scissors" extra={!q.lista.length && <Ninguna f={f} on={q.ninguno} texto="Sin cirugías" cambiar={(x) => f.ponerEx('quirurgicos', { ninguno: x, lista: [] })} />}>
+        <div className={COLUMNA}>
+          <Antes f={f} c="ant_cirugias" n={q.lista.length} />
+          {q.lista.map((c, i) => (
+            <div className={FICHA} key={i} role="group" aria-label={`Cirugía ${i + 1}`}>
+              <div className={REJA3}>
+                <Campo etiqueta="Procedimiento" maxLength={160} placeholder={f.ro ? undefined : 'Ej. apendicectomía'} value={c.procedimiento} readOnly={f.ro}
+                  autoFocus={!f.ro && !c.procedimiento} onChange={(e) => setCir(i, { procedimiento: e.target.value })} />
+                <CampoNumero etiqueta="Año" min={1930} max={ANIO} valor={c.anio} readOnly={f.ro} onCambiar={(v) => setCir(i, { anio: v.slice(0, 4) })} />
+                <Campo etiqueta="Complicaciones o notas" maxLength={300} value={c.obs} readOnly={f.ro} onChange={(e) => setCir(i, { obs: e.target.value })} />
+              </div>
+              {!f.ro && <Quitar texto="Quitar cirugía" quitar={() => cir(q.lista.filter((_, j) => j !== i))} />}
+            </div>))}
+          {!f.ro && <div><Boton variante="soft" tamano="sm" icono="plus" onClick={() => cir([...q.lista, { procedimiento: '', anio: '', obs: '' }])}>Agregar cirugía</Boton></div>}
+        </div>
+      </Bloque>
+      <Bloque titulo="Alergias" icono="shield-alert" extra={!a.lista.length && <Ninguna f={f} on={a.ninguna} texto="Niega alergias" cambiar={(x) => f.ponerEx('alergias', { ninguna: x, lista: [] })} />}>
+        <div className={COLUMNA}>
+          <Antes f={f} c="ant_alergias_med" n={a.lista.length} />
+          {a.lista.map((c, i) => (
+            <div className={FICHA} key={i} role="group" aria-label={`Alergia ${i + 1}`}>
+              <div className={REJA2}>
+                <Campo etiqueta="Agente" maxLength={160} placeholder={f.ro ? undefined : 'Ej. penicilina, maní, polen'} value={c.agente} readOnly={f.ro}
+                  autoFocus={!f.ro && !c.agente} onChange={(e) => setAle(i, { agente: e.target.value })} />
+                <Seleccion className={LEER_LISTA} etiqueta="Tipo de alergia" valor={c.tipo} deshabilitada={f.ro} onCambiar={(v) => setAle(i, { tipo: v })}
+                  opciones={Object.entries(TIPOS_ALERGIA).map(([k, [l]]) => ({ valor: k, etiqueta: l }))} />
+                <Campo etiqueta="Reacción" maxLength={300} placeholder={f.ro ? undefined : 'Ej. urticaria, anafilaxia'} value={c.reaccion} readOnly={f.ro} onChange={(e) => setAle(i, { reaccion: e.target.value })} />
+                <Seleccion className={LEER_LISTA} etiqueta="Severidad" valor={c.severidad} deshabilitada={f.ro} onCambiar={(v) => setAle(i, { severidad: v })}
+                  opciones={[{ valor: '', etiqueta: 'Sin dato' }, ...Object.entries(SEVERIDADES).map(([k, [l]]) => ({ valor: k, etiqueta: l }))]} />
+              </div>
+              {!f.ro && <Quitar texto="Quitar alergia" quitar={() => ale(a.lista.filter((_, j) => j !== i))} />}
+            </div>))}
+          {!f.ro && <div><Boton variante="soft" tamano="sm" icono="plus" onClick={() => ale([...a.lista, { tipo: 'medicamento', agente: '', reaccion: '', severidad: '' }])}>Agregar alergia</Boton></div>}
+        </div>
+      </Bloque>
     </Seccion>
   );
 }
