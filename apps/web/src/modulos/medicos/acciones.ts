@@ -1,7 +1,7 @@
-import { descargarFichaMedico, verFichaMedico } from './ficha/pdf';
+import { descargarFichaMedico, verFichaMedico } from './ficha/imprimirFicha';
 import type { FilaMedico, PermisosMedicos } from '@ecovita/shared';
 import { abrirMenu, confirmar, toast } from '@/kit';
-import { aPapelera, alternarActivo, refrescar } from './api';
+import { aPapelera, alternarActivo, refrescar, refrescarSinFicha } from './api';
 
 /** Activar / desactivar, mover a la papelera y menú «Más opciones» de un médico (Acc de medicos.js). */
 export async function alternar(m: Pick<FilaMedico, 'id' | 'nombreCompleto' | 'activo'>, listo?: () => void) {
@@ -32,8 +32,8 @@ export async function papelera(m: Pick<FilaMedico, 'id' | 'nombreCompleto'>, lis
     const x = await aPapelera(m.id, String(r.value ?? ''));
     if (!x.success) return toast('error', x.error);
     toast('ok', x.mensaje);
-    refrescar(m.id);
     listo?.();
+    refrescarSinFicha(m.id);
   } catch (e) {
     toast('error', (e as Error).message);
   }

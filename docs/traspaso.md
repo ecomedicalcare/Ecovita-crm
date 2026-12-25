@@ -1142,6 +1142,10 @@ Para retomar, decirle a la IA: «lee `docs/traspaso.md`, revisa `git log` de `ma
 abiertos, y continúa donde quedó». Con eso basta: la rama y el PR guardan el código; este archivo, el contexto.
 
 ### En curso
+- **Parte B · Médicos (25-dic, hilo «Pasar Médico por las 8 fases»):** rama `claude/project-thread-dv3zxc`. M0 a M7 del
+  directorio de médicos, la ficha y Mi consultorio (`modulos/medicos`). Coordina con Historia clínica (otro hilo) en
+  `index.css`; no toca `inicio/medico` ni la lógica de `medicos/api.ts` (con-5, PR #564). M0–M7 hechas (ficha
+  `docs/modulos/medicos.md` §«Parte B»); PR con fusión automática. Pendiente del kit: Enter no envía en los modales.
 - **Notas de evolución, Parte B M0-M7 (25-dic):** fallas de datos y guardado en el PR #566; el rediseño es el PR #569
   (rama `modulo/notas-evolucion-ui`) y espera la aprobación de Carlos (detalle en `docs/modulos/notas_evolucion.md`).
 - **Historia clínica, Parte B M0-M7 (25-dic, otra cuenta):** publicada en el PR #568. Sigue fcu-1 sobre Historia, en el

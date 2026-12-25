@@ -52,7 +52,8 @@ export function Modal({
   const fuera = useRef(false);
   // Al cerrar, el foco vuelve a lo que lo tenía al abrir (WCAG 2.4.3); el botón ⋯ de un menú incluido
   const previo = useRef<HTMLElement | null>(null);
-  if (abierto && !previo.current && typeof document !== 'undefined') previo.current = document.activeElement as HTMLElement | null;
+  if (abierto && !previo.current && typeof document !== 'undefined')
+    previo.current = document.activeElement as HTMLElement | null;
   const hoja = useRef<HTMLDivElement>(null),
     arrastre = useRef<{ y: number; dy: number } | null>(null);
   // Los desplegables de Radix se dibujan dentro del diálogo (ver contenedorFlotante.ts)
@@ -127,9 +128,14 @@ export function Modal({
               const campo = hoja.current?.querySelector<HTMLElement>('[autofocus], [data-autofocus]');
               (campo ?? hoja.current)?.focus({ preventScroll: true });
             }}
-            // Escape con la lista de un buscador abierta (CIE-10, Vademécum, paciente) solo cierra la lista, no la ventana
+            // Escape con la lista de un buscador abierta (CIE-10, Vademécum, paciente) solo cierra la lista, no la ventana;
+            // tampoco la cierra en un campo con data-escape-propio (p. ej. renombrar una fila: Escape cancela solo la fila)
             onEscapeKeyDown={(e) => {
-              if (hoja.current?.querySelector('.ck-ac:not([hidden])')) e.preventDefault();
+              if (
+                hoja.current?.querySelector('.ck-ac:not([hidden])') ||
+                (document.activeElement as HTMLElement | null)?.closest('[data-escape-propio]')
+              )
+                e.preventDefault();
             }}
             onCloseAutoFocus={(e) => {
               e.preventDefault();
@@ -142,7 +148,13 @@ export function Modal({
             }}
           >
             <span className="ck-modal__asa" aria-hidden="true" />
-            <div className="ck-modal__head" onPointerDown={bajar} onPointerMove={mover} onPointerUp={soltar} onPointerCancel={soltar}>
+            <div
+              className="ck-modal__head"
+              onPointerDown={bajar}
+              onPointerMove={mover}
+              onPointerUp={soltar}
+              onPointerCancel={soltar}
+            >
               <div className="ck-modal__title">
                 {icono && (
                   <span className="ck-title__ico">
