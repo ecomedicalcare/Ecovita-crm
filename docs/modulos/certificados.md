@@ -245,4 +245,7 @@ Permisos: `puede_ver/crear/editar/anular/eliminar_certificados`. Acento del mód
 - [x] «Agregar idioma» y los textos del PDF por idioma, también con el kit.
 - [x] La API exige lo mismo que la ventana al crear, editar y traducir (`packages/shared/src/certificados-reglas.ts`): médico,
       marcas sin llenar, viaje «No apto», reposo de 1 a 365 y signos posibles. Antes los recortaba sin avisar.
-- [ ] Rellenar solos en el texto las fechas y el diagnóstico del reposo laboral (lo decide Carlos).
+- [x] Reposo laboral (Carlos, 25-dic-2026): las fechas y el diagnóstico pasan solos de los campos al texto (`modal/reposo.ts`).
+      Lo corregido a mano se respeta y, si ya no coincide con los campos, se avisa antes de firmar. La fecha final siempre
+      sale de la de inicio y los días.
+- Carlos decidió no imprimir «NO APTO PARA VIAJAR» aparte (25-dic-2026): el impreso de viaje queda como estaba.

@@ -1,10 +1,14 @@
 import { afirmaApto, porLlenarCert, rangoCert } from '@ecovita/shared';
 import type { CertDetalle, IdiomaCert, MedicoCert, OpcionesCert, PacienteCert, TipoCert } from '@ecovita/shared';
 import { cuerpoParaTipo, desarmar, letraSexo } from './texto';
+import { llenar, ubicar } from './reposo';
+import type { Redaccion } from '../deConsulta/texto';
 
 /** Estado del modal de emisión (_swalCert / _poblarEdicion / preConfirm de certificados-funciones.js). */
 export interface FormCert {
   tipo: TipoCert; idioma: IdiomaCert; med: MedicoCert | null; pac: PacienteCert | null; cuerpo: string; tablaPac: boolean;
+  /** En qué parte del cuerpo está cada dato del reposo (`reposo.ts`). */
+  tramos: Redaccion['tramos'];
   empresa: number; cofirma: boolean; cofirmante: number; autoCorreo: boolean; autoWa: boolean;
   incap: boolean; dx: string; fi: string; ff: string; diasRep: string; aptoViaje: boolean;
   svIncluir: boolean; ta_s: string; ta_d: string; fc: string; resp: string;
@@ -18,7 +22,7 @@ const s = (v: unknown) => (v == null ? '' : String(v));
 export function nuevo(op: OpcionesCert): FormCert {
   const def = op.vigDefecto > 0 ? op.vigDefecto : 90, std = VIGS.includes(def);
   return {
-    tipo: 'escolar', idioma: 'es', med: op.medicoPropio, pac: null, cuerpo: '', tablaPac: false, empresa: 0, cofirma: false, cofirmante: 0, autoCorreo: false, autoWa: false,
+    tipo: 'escolar', idioma: 'es', med: op.medicoPropio, pac: null, cuerpo: '', tramos: [], tablaPac: false, empresa: 0, cofirma: false, cofirmante: 0, autoCorreo: false, autoWa: false,
     incap: false, dx: '', fi: '', ff: '', diasRep: '', aptoViaje: true, svIncluir: false, ta_s: '', ta_d: '', fc: '', resp: '',
     antroIncluir: false, peso: '', unidad: 'lbs', talla: '', vig: std ? String(def) : 'custom', vigCustom: std ? '' : String(def), obs: '',
     destino: '', apostillar: false,
@@ -29,7 +33,7 @@ export function nuevo(op: OpcionesCert): FormCert {
 export function desdeDetalle(op: OpcionesCert, d: CertDetalle, renovar: boolean): FormCert {
   const f = nuevo(op), sv = d.sv, dias = d.dias_vigencia || 90, { cuerpo, tablaPac } = desarmar(d.texto_personalizado ?? '');
   const antro = !!(sv.peso || sv.talla);
-  return {
+  return ubicar({
     ...f, tipo: d.tipo, idioma: d.idioma, med: renovar ? f.med : d.medico, pac: d.paciente,
     cuerpo: d.texto_personalizado ? cuerpo : '', tablaPac: d.texto_personalizado ? tablaPac : f.tablaPac,
     svIncluir: !!(sv.ta_s || sv.fc || sv.resp), ta_s: s(sv.ta_s), ta_d: s(sv.ta_d), fc: s(sv.fc), resp: s(sv.resp),
@@ -37,16 +41,19 @@ export function desdeDetalle(op: OpcionesCert, d: CertDetalle, renovar: boolean)
     vig: VIGS.includes(+dias) ? String(dias) : 'custom', vigCustom: VIGS.includes(+dias) ? '' : String(dias), obs: d.observaciones ?? '',
     incap: d.tipo === 'laboral' && !!(d.diagnostico || d.fecha_inicio), dx: d.diagnostico ?? '', fi: d.fecha_inicio?.slice(0, 10) ?? '', ff: d.fecha_fin?.slice(0, 10) ?? '',
     diasRep: s(d.reposo_dias), aptoViaje: d.apto, destino: d.destino ?? '', apostillar: d.apostilla.pedir,
-  };
+  });
 }
 
 export const diasVigencia = (f: FormCert) => (f.vig === 'custom' ? parseInt(f.vigCustom, 10) || 90 : parseInt(f.vig, 10) || 90);
 /** ¿El cuerpo sigue siendo la plantilla genérica (M o F) del tipo e idioma? Entonces se puede reemplazar sin preguntar. */
 export function esGenerico(f: FormCert, bd: OpcionesCert['plantillas'], idioma = f.idioma) {
   const t = f.cuerpo.trim();
-  return !t || t === cuerpoParaTipo(f.tipo, 'o', idioma, f.incap, bd, f.pac) || t === cuerpoParaTipo(f.tipo, 'a', idioma, f.incap, bd, f.pac);
+  // Con los datos del reposo ya puestos sigue siendo la plantilla: nadie escribió nada a mano
+  return !t || (['o', 'a'] as const).some((x) => t === llenar({ ...f, idioma, tramos: [], cuerpo: cuerpoParaTipo(f.tipo, x, idioma, f.incap, bd, f.pac) }).cuerpo.trim());
 }
 export const plantillaDe = (f: FormCert, bd: OpcionesCert['plantillas']) => cuerpoParaTipo(f.tipo, letraSexo(f.pac), f.idioma, f.incap, bd, f.pac);
+/** El formulario con la plantilla de su tipo e idioma en el cuerpo, y los datos del reposo ya puestos. */
+export const conPlantilla = (f: FormCert, bd: OpcionesCert['plantillas']) => llenar({ ...f, tramos: [], cuerpo: plantillaDe(f, bd) });
 
 /** Los límites salen de la tabla única de signos (los mismos de la API). */
 export const SIGNO = { ta_s: 'ta_sistolica', ta_d: 'ta_diastolica', fc: 'fc', resp: 'fr', peso: 'peso', talla: 'talla' } as const;
