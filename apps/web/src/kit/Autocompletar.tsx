@@ -5,7 +5,7 @@ import { useEffect, useRef, useState, type InputHTMLAttributes, type ReactNode }
  * busca desde 2 letras con 250 ms de espera, descarta respuestas viejas, ↑ ↓ Enter Esc, clic,
  * se cierra al hacer clic fuera y puede mostrar un mensaje cuando no hay resultados.
  */
-interface Props<T> extends Omit<InputHTMLAttributes<HTMLInputElement>, 'onSelect'> {
+export interface PropsAutocompletar<T> extends Omit<InputHTMLAttributes<HTMLInputElement>, 'onSelect'> {
   buscar: (q: string) => Promise<T[]>;
   pintar: (item: T) => ReactNode;
   elegir: (item: T) => void;
@@ -17,7 +17,7 @@ interface Props<T> extends Omit<InputHTMLAttributes<HTMLInputElement>, 'onSelect
   onTexto?: (s: string) => void;
 }
 
-export function Autocompletar<T>({ buscar, pintar, elegir, vacio, minimo = 2, espera = 250, className = 'ck-input', texto, onTexto, ...input }: Props<T>) {
+export function Autocompletar<T>({ buscar, pintar, elegir, vacio, minimo = 2, espera = 250, className = 'ck-input', texto, onTexto, ...input }: PropsAutocompletar<T>) {
   const [q, setQ] = useState('');
   const [items, setItems] = useState<T[]>([]);
   const [hl, setHl] = useState(-1);

@@ -47,6 +47,28 @@ export function esGenerico(f: FormCert, bd: OpcionesCert['plantillas'], idioma =
 }
 export const plantillaDe = (f: FormCert, bd: OpcionesCert['plantillas']) => cuerpoParaTipo(f.tipo, letraSexo(f.pac), f.idioma, f.incap, bd, f.pac);
 
+/** Lo que admite cada dato: fuera de esto la API lo recortaba sin avisar (una tensión de 500 quedaba en 300). */
+export const RANGOS = { ta_s: [50, 300], ta_d: [30, 200], fc: [20, 250], resp: [5, 60], peso: [1, 700], talla: [30, 250] } as const;
+export type ErroresCert = Partial<Record<keyof typeof RANGOS | 'pac' | 'med' | 'cofirmante' | 'vigCustom' | 'cuerpo', string>>;
+/** «Otra» vigencia vacía o fuera de rango (antes salía con 90 días sin decirlo). */
+export const vigenciaMala = (f: FormCert) => { const n = Number(f.vigCustom); return f.vig === 'custom' && !(f.vigCustom.trim() && n >= 1 && n <= 3650); };
+/** Las plantillas de viaje dicen «apto para viajar»: con «No apto» el certificado impreso decía lo contrario (seguridad del paciente). */
+const NO_APTO = 'Marcaste «No apto», pero este texto dice que está apto para viajar. Escribe por qué no puede viajar.';
+const diceApto = (f: FormCert, bd: OpcionesCert['plantillas']) => f.tipo === 'viaje' && !f.aptoViaje && esGenerico(f, bd);
+/** Lo que falta o no vale antes de guardar, por campo. Solo se revisan los signos que van en el certificado. */
+export function erroresCert(f: FormCert, edicion: boolean, bd: OpcionesCert['plantillas']): ErroresCert {
+  const e: ErroresCert = {};
+  if (diceApto(f, bd)) e.cuerpo = NO_APTO;
+  if (!edicion && !f.pac) e.pac = 'Elige el paciente.';
+  if (!f.med) e.med = 'Elige el médico emisor.';
+  if (!edicion && f.cofirma && !f.cofirmante) e.cofirmante = 'Elige el co-firmante o apaga la co-firma.';
+  else if (!edicion && f.cofirma && f.cofirmante === f.med?.id) e.cofirmante = 'Tiene que ser otro médico.';
+  if (vigenciaMala(f)) e.vigCustom = 'Escribe entre 1 y 3650 días.';
+  const revisar = (['ta_s', 'ta_d', 'fc', 'resp', 'peso', 'talla'] as const).filter((k) => (k === 'peso' || k === 'talla' ? f.antroIncluir : f.svIncluir));
+  for (const k of revisar) { const [min, max] = RANGOS[k], n = Number(f[k]); if (f[k].trim() && !(n >= min && n <= max)) e[k] = `Debe estar entre ${min} y ${max}.`; }
+  return e;
+}
+
 /** Laboral: fecha fin = inicio + días − 1. */
 export function fechaFin(ini: string, dias: string) {
   const n = parseInt(dias, 10);

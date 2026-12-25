@@ -1,10 +1,10 @@
 import { useEffect, useState } from 'react';
 import type { IdiomaInfoCert } from '@ecovita/shared';
-import { Autocompletar, Bandera, Boton, CODIGOS_BANDERA, Icono, Interruptor, Modal, confirmar, nombrePais, toast } from '@/kit';
+import { Bandera, Boton, Campo, CampoBuscar, CODIGOS_BANDERA, Icono, Interruptor, Modal, confirmar, nombrePais, toast } from '@/kit';
 import { enviar } from '../api';
 import { baseParaTraducir } from '../pdf/otros';
+import { ConDetalle } from '../modal/piezas';
 import { TextosIdioma } from './TextosIdioma';
-import '../modal/modal.css';
 
 /**
  * Agregar un idioma a los certificados (pedido de Carlos: «que me sea fácil hacerlo»): se elige de la lista (o se escribe
@@ -71,20 +71,15 @@ export function ModalIdioma({ abierto, editar, existentes, onCerrar, onListo }:
         <section>
           <h3 className="cxi__t"><Icono n="pencil" /> {editar ? 'Nombre y bandera' : '2 · O escribe otro'}</h3>
           <div className="cxi__campos">
-            <div className="sw3-fgroup"><label htmlFor="cxi-cod" title="Código ISO del idioma: fr, pt, it…">Código</label>
-              <input id="cxi-cod" className="ck-input" value={f.codigo} disabled={!!editar} maxLength={5} placeholder="fr" onChange={(e) => poner({ codigo: e.target.value.toLowerCase().replace(/[^a-z-]/g, '') })} /></div>
-            <div className="sw3-fgroup"><label htmlFor="cxi-nom">Nombre en ese idioma</label>
-              <input id="cxi-nom" className="ck-input" value={f.nombre} maxLength={40} placeholder="Français" onChange={(e) => poner({ nombre: e.target.value })} /></div>
-            <div className="sw3-fgroup"><label htmlFor="cxi-nes">Nombre en español</label>
-              <input id="cxi-nes" className="ck-input" value={f.nombre_es} maxLength={40} placeholder="Francés" onChange={(e) => poner({ nombre_es: e.target.value })} /></div>
-            <div className="sw3-fgroup"><label htmlFor="cxi-pais">Bandera</label>
-              <div className="sw3-buscar">{f.bandera ? <Bandera pais={f.bandera} /> : <Icono n="flag" />}
-                <Autocompletar<{ c: string; n: string }> id="cxi-pais" texto={paisTxt} onTexto={setPaisTxt} buscar={buscarPais} minimo={1} espera={60} placeholder="País de la bandera"
-                  pintar={(x) => <span className="sw3-pais"><Bandera pais={x.c} /> {x.n}</span>} elegir={(x) => { poner({ bandera: x.c }); setPaisTxt(x.n); }} /></div></div>
+            <Campo etiqueta="Código" title="Código ISO del idioma: fr, pt, it…" value={f.codigo} disabled={!!editar} maxLength={5} placeholder="fr" onChange={(e) => poner({ codigo: e.target.value.toLowerCase().replace(/[^a-z-]/g, '') })} />
+            <Campo etiqueta="Nombre en ese idioma" value={f.nombre} maxLength={40} placeholder="Français" onChange={(e) => poner({ nombre: e.target.value })} />
+            <Campo etiqueta="Nombre en español" value={f.nombre_es} maxLength={40} placeholder="Francés" onChange={(e) => poner({ nombre_es: e.target.value })} />
+            <CampoBuscar<{ c: string; n: string }> etiqueta="Bandera" icono={f.bandera ? <Bandera pais={f.bandera} /> : 'flag'} texto={paisTxt} onTexto={setPaisTxt} buscar={buscarPais} minimo={1} espera={60} placeholder="País de la bandera"
+              pintar={(x) => <span className="flex items-center gap-2"><Bandera pais={x.c} /> {x.n}</span>} elegir={(x) => { poner({ bandera: x.c }); setPaisTxt(x.n); }} />
           </div>
         </section>
         {!editar && <Interruptor checked={traducir} onChange={(e) => setTraducir(e.target.checked)}
-          etiqueta={<span className="sw3-opt"><b>Traducir todo con Google</b><small>Todas las plantillas y todos los textos del PDF (encabezado, pie, etiquetas, nacionalidades y especialidades). Luego puedes corregir cualquiera.</small></span>} />}
+          etiqueta={<ConDetalle titulo="Traducir todo con Google">Todas las plantillas y todos los textos del PDF (encabezado, pie, etiquetas, nacionalidades y especialidades). Luego puedes corregir cualquiera.</ConDetalle>} />}
         {editar && textos && <TextosIdioma textos={textos} onCambiar={setTextos} />}
       </div>
     </Modal>
