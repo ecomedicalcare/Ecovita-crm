@@ -87,7 +87,8 @@ export function Filtros({ f, poner, conteo, op }: Props) {
         <div className="inline-flex flex-wrap items-center gap-2 text-xs text-muted-foreground" role="group" aria-label="Fechas rápidas">
           <span>Alta:</span>
           {([['hoy', 'Hoy'], ['7d', '7 días'], ['mes', 'Este mes'], ['mes_ant', 'Mes pasado']] as const).map(([r, t]) => (
-            <Chip key={r} onClick={() => { const [d, h] = rango(r); poner({ desde: d, hasta: h }); }}>{t}</Chip>
+            (() => { const [d, h] = rango(r); const activo = f.desde === d && f.hasta === h;
+              return <Chip key={r} seleccionado={activo} aria-pressed={activo} onClick={() => poner({ desde: d, hasta: h })}>{t}</Chip>; })()
           ))}
         </div>
         <div className="flex min-w-0 flex-1 flex-wrap gap-2" aria-live="polite">

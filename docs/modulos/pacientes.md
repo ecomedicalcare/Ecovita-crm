@@ -165,4 +165,9 @@ Lo que entra en las fases siguientes:
   escala 8/16/24 en ficha, formulario y lista; una sola acción principal en la ficha («Certificado» de la cabecera pasa a
   secundario y «Nuevo certificado» del Resumen a fantasma); los radios orgánicos de la ficha pasan a los del kit (24 en
   cabecera y panel, 16 en tarjetas, 8 en filas); «Agregar etiqueta» mide 48 px en táctil.
+- **probador-botones:** arreglados «Cancelar» y «Volver» del formulario (no hacían nada o salían sin preguntar), «Subir» y
+  «Quitar» foto de `SubirImagen` (enviaban el formulario: ahora `type="button"`), el modal de alta pregunta antes de
+  cerrarse con datos, «Cerrar» del carnet vuelve atrás si la pestaña no se abrió desde Ecognia y las fechas rápidas
+  marcan cuál está activa. Quedan anotados: el logo por defecto `images/logoadmin.png` del marco y los PDF (da 404 si no
+  existe el archivo) y que el PDF de una sola historia se registra en la bitácora como «exportación masiva».
 - **Queda para el kit (todos los módulos):** los `Chip` miden 32 px en táctil; subirlos a 48 se propone aparte.

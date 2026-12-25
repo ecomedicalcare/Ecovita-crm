@@ -109,7 +109,7 @@ export function PaginaFormPaciente() {
   return (
     <Pagina clase="min-h-0 p-0">
       <div className="contents" onKeyDown={(e) => { if ((e.ctrlKey || e.metaKey) && e.key === 'Enter') (e.preventDefault(), void guardar()); }}>
-        <Link to={volver} onClick={(e) => { if (cambios.sucio) (e.preventDefault(), void cambios.cerrarCon(() => navegar(volver))); }} className={`inline-flex w-fit items-center gap-1.5 text-sm font-bold text-muted-foreground no-underline hover:text-primary ${FOCO}`}>
+        <Link to={volver} onClick={(e) => { if (cambios.sucio) (e.preventDefault(), cambios.cerrarCon(() => navegar(volver))()); }} className={`inline-flex w-fit items-center gap-1.5 text-sm font-bold text-muted-foreground no-underline hover:text-primary ${FOCO}`}>
           <Icono n="arrow-left" /> {id ? 'Volver al expediente' : 'Volver a Pacientes'}
         </Link>
         <CabeceraPagina icono={id ? 'user-round-pen' : 'user-round-plus'} titulo={id ? 'Editar paciente' : 'Nuevo paciente'}
@@ -121,7 +121,7 @@ export function PaginaFormPaciente() {
             <PasosResto {...props} />
             <div className="sticky bottom-2 z-5 flex flex-wrap items-center justify-end gap-2 rounded-xl border border-border bg-card p-4 shadow-card">
               <span className="mr-auto inline-flex items-center gap-1.5 text-xs text-muted-foreground max-sm:hidden"><Icono n="keyboard" /> <Kbd>Ctrl</Kbd> + <Kbd>Enter</Kbd> para guardar</span>
-              <Boton variante="ghost" onClick={() => void cambios.cerrarCon(() => navegar(volver))}>Cancelar</Boton>
+              <Boton variante="ghost" onClick={cambios.cerrarCon(() => navegar(volver))}>Cancelar</Boton>
               <Boton type="submit" variante="primary" icono={id ? 'save' : 'user-round-plus'} ocupado={ocupado}>{id ? 'Guardar cambios' : 'Registrar paciente'}</Boton>
             </div>
           </div>

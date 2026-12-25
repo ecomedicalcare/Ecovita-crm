@@ -100,11 +100,12 @@ export function SubirImagen({
         {editable && (
           <div className="grid min-w-0 flex-1 basis-40 gap-1.5">
             <div className="flex flex-wrap gap-2">
-              <Button variant="outline" onClick={() => input.current?.click()} disabled={ocupado}>
+              <Button type="button" variant="outline" onClick={() => input.current?.click()} disabled={ocupado}>
                 <Icono n="upload" /> {ruta ? 'Cambiar' : 'Subir'}
               </Button>
               {ruta && (
                 <Button
+                  type="button"
                   variant="ghost"
                   onClick={() => void quitar()}
                   disabled={ocupado}

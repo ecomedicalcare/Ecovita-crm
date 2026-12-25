@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { useSearchParams } from 'react-router-dom';
+import { useNavigate, useSearchParams } from 'react-router-dom';
 import type { RespuestaCarnets } from '@ecovita/shared';
 import { Boton, Icono } from '@/kit';
 import { api } from '@/lib/api';
@@ -16,6 +16,13 @@ const HOJA = 'min-h-screen bg-muted pb-8 text-foreground print:min-h-0 print:bg-
 const NOTA = 'px-4 py-12 text-center text-muted-foreground';
 
 export function PaginaCarnet() {
+  const navegar = useNavigate();
+  // Abierta en otra pestaña se cierra; si llegó por enlace o se recargó, el navegador no deja cerrarla: vuelve (BTN-5)
+  const cerrarHoja = () => {
+    if (window.opener) window.close();
+    else if (window.history.length > 1) navegar(-1);
+    else navegar('/pacientes');
+  };
   const [sp] = useSearchParams();
   const ids = sp.get('ids') ?? sp.get('id') ?? '';
   const auto = sp.get('print') === '1';
@@ -52,7 +59,7 @@ export function PaginaCarnet() {
         </div>
         <div className="flex gap-2">
           <Boton variante="primary" icono="printer" onClick={() => window.print()}>Imprimir</Boton>
-          <Boton icono="x" onClick={() => window.close()}>Cerrar</Boton>
+          <Boton icono="x" onClick={cerrarHoja}>Cerrar</Boton>
         </div>
       </header>
       <div className="grid justify-items-center gap-8 px-4 py-8 print:block print:p-0">{d.pacientes.map((p) => <Carnet key={p.id} p={p} c={d.centro} hoy={hoy} />)}</div>
