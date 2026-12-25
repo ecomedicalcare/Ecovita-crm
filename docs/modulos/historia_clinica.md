@@ -54,3 +54,24 @@
   - editar el catálogo y la sugerencia de refuerzo a 12 meses;
   - registrar la vacuna;
   - celular a 390 px sin ancho de más y sin errores de CSP.
+
+## Parte B · M0 · Línea base de Historia clínica (25-dic-2026, `docs/plan-ui-por-modulo.md`)
+
+Historia clínica es el módulo 5 del orden. El plan del Consultorio (`docs/plan-consultorio.md` §4.5, con-8) deja aquí el
+**archivo** (buscar, expediente, PDF, comparar, adendas y vacunas) y lleva la consulta nueva al Consultorio; el modal de
+3 pasos se retira en con-8. Esta pasada no cambia lo que hace ninguna pantalla: solo su CSS, piezas, rapidez, textos y
+accesibilidad (las exportaciones que usa el Consultorio, `consulta/estado.ts` y `consulta/signos`, siguen iguales).
+
+- **Datos ficticios:** `tools/auditoria/sembrar-demo.mjs` crea 8 expedientes con consultas cerradas, signos, alergias,
+  medicación y vacunas inventadas.
+- **CSS viejo:** 3 hojas en `kit/estilos/ecovita/historia*.css` (505 líneas) y 292 usos de clases `ck-*` en 31 archivos
+  TSX (2 774 líneas).
+- **Capturas de antes:** 1440 y 390 px, claro y oscuro, lista y expediente (`/mnt/project-files/historia-m0/`).
+- **Medición** (`tools/auditoria/capturas.cjs`, `tools/rendimiento/medir.cjs`, perfil modesto):
+
+| Ruta | Listo | JS+CSS | Saltos 390 px | Axe |
+|---|---|---|---|---|
+| `/historia-clinica` | 2 386 ms | 467 KB | 0,105 | `aria-required-children` (12: botones sueltos dentro de `role=row`); `color-contrast` en oscuro |
+| `/historia-clinica/:id` | 3 362 ms | 602 KB | 0,001 | `color-contrast` (1, oscuro) |
+
+Sin desborde horizontal, sin errores de consola ni peticiones fallidas.
