@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useSearchParams } from 'react-router-dom';
 import { AccionesCabecera, Boton, BotonEnlace, CabeceraPagina, Celda, CeldaAcciones, CeldaTitulo, confirmar, EstadoCarga, Fila, Icono, Lista, Pagina, PestanasGoo, Tabla, toast } from '@/kit';
 import { Insignia } from '@/components/ecognia/Insignias';
 import { Vacio } from '@/components/ecognia/Vacio';
@@ -25,7 +25,9 @@ const fh = (f: string | null) => (f ? new Date(f).toLocaleString('es-DO', { date
 
 export default function PaginaEquipos() {
   const c = useConsulta(CLAVE, () => api<Monitor>(CLAVE, { cache: 'no-store' }), { mantener: true, cadaMs: 10_000 });
-  const [tab, setTab] = useState('subidas'), d = c.datos;
+  // La pestaña va en la dirección (?tab=): sobrevive al recargar y se puede compartir, como ?vista= en Ventas
+  const [sp, setSp] = useSearchParams(), tab = ['subidas', 'equipos', 'revisar'].includes(sp.get('tab') ?? '') ? sp.get('tab')! : 'subidas', d = c.datos;
+  const setTab = (t: string) => setSp((x) => { const n = new URLSearchParams(x); if (t === 'subidas') n.delete('tab'); else n.set('tab', t); return n; }, { replace: true });
   const revocar = async (e: Equipo) => {
     if (!(await confirmar({ title: `¿Revocar «${e.nombre}»?`, text: 'Ya no podrá cobrar sin conexión ni subir ventas con sus números. Lo que tenga sin subir habrá que revisarlo.', confirmButtonText: 'Revocar', icon: 'warning' })).isConfirmed) return;
     try { toast('ok', (await api<{ mensaje: string }>('/api/ventas/pos_equipo_revocar', { method: 'POST', body: JSON.stringify({ id: e.id }) })).mensaje); invalidar(CLAVE); c.recargar(); }
