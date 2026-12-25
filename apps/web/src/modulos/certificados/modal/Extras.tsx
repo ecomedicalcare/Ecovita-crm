@@ -11,9 +11,9 @@ import { imcOms } from './texto';
 type Poner = (c: Partial<FormCert>) => void;
 interface Props { f: FormCert; poner: Poner; errores: ErroresCert }
 
-export function PorTipo({ f, poner, incap }: Omit<Props, 'errores'> & { incap: (v: boolean) => void }) {
+export function PorTipo({ f, poner, errores, incap }: Props & { incap: (v: boolean) => void }) {
   if (f.tipo === 'academico') return (
-    <SeccionPanel titulo="Datos del certificado académico" icono="graduation-cap">
+    <SeccionPanel className="gap-4" titulo="Datos del certificado académico" icono="graduation-cap">
       <CampoArea etiqueta="Diagnóstico o motivo (opcional)" rows={2} claseEntrada="min-h-16" value={f.dx} onChange={(e) => poner({ dx: e.target.value })} placeholder="Motivo del certificado académico…" />
       <div className="grid items-start gap-4 sm:grid-cols-2">
         <Fecha etiqueta="Fecha de inicio (opcional)" valor={f.fi} onCambiar={(fi) => poner({ fi })} />
@@ -21,18 +21,18 @@ export function PorTipo({ f, poner, incap }: Omit<Props, 'errores'> & { incap: (
       </div>
     </SeccionPanel>);
   if (f.tipo === 'laboral') return (
-    <SeccionPanel titulo="Datos laborales" icono="briefcase">
-      <Casilla etiqueta="Es un certificado de incapacidad / reposo médico" checked={f.incap} onCheckedChange={(v) => incap(v === true)} />
+    <SeccionPanel className="gap-4" titulo="Datos laborales" icono="briefcase">
+      <Casilla amplia className="pointer-coarse:min-h-12 pointer-coarse:items-center" etiqueta="Es un certificado de incapacidad / reposo médico" checked={f.incap} onCheckedChange={(v) => incap(v === true)} />
       {f.incap && <>
         <CampoArea etiqueta="Diagnóstico" rows={2} claseEntrada="min-h-16" value={f.dx} onChange={(e) => poner({ dx: e.target.value })} />
         <div className="grid items-start gap-4 sm:grid-cols-3">
           <Fecha etiqueta="Fecha de inicio" valor={f.fi} onCambiar={(fi) => poner({ fi, ff: fechaFin(fi, f.diasRep) || f.ff })} />
-          <CampoNumero etiqueta="Días de reposo" unidad="días" min={1} max={365} valor={f.diasRep} onCambiar={(diasRep) => poner({ diasRep, ff: fechaFin(f.fi, diasRep) || f.ff })} />
+          <CampoNumero etiqueta="Días de reposo" unidad="días" min={1} max={365} error={errores.diasRep} valor={f.diasRep} onCambiar={(diasRep) => poner({ diasRep, ff: fechaFin(f.fi, diasRep) || f.ff })} />
           <Fecha etiqueta="Fecha final (automática)" deshabilitado placeholder="Sale sola" valor={f.ff} onCambiar={() => undefined} />
         </div></>}
     </SeccionPanel>);
   if (f.tipo === 'viaje') return (
-    <SeccionPanel titulo="Aptitud para viajar" icono="plane">
+    <SeccionPanel className="gap-4" titulo="Aptitud para viajar" icono="plane">
       <GrupoOpciones etiqueta="Aptitud para viajar" columnas={2}>
         <Opcion icono="circle-check" seleccionado={f.aptoViaje} onClick={() => poner({ aptoViaje: true })}>Apto para viajar</Opcion>
         <Opcion icono="circle-x" seleccionado={!f.aptoViaje} onClick={() => poner({ aptoViaje: false })}>No apto</Opcion>
@@ -54,10 +54,10 @@ export function Signos({ f, poner, errores }: Props) {
     <CampoNumero etiqueta={EJ[k][0]} unidad={EJ[k][1]} placeholder={EJ[k][2]} {...extra} decimales={k === 'peso' || k === 'talla'} min={RANGOS[k][0]} max={RANGOS[k][1]} error={errores[k]} valor={f[k]} onCambiar={(v) => poner({ [k]: v })} />);
   return (
     <div className={PAR}>
-      <div><SeccionPanel titulo="Signos vitales" icono="heart-pulse" extra={<Interruptor checked={f.svIncluir} onChange={(e) => poner({ svIncluir: e.target.checked })} aria-label="Incluir los signos vitales en el PDF" etiqueta="En el PDF" />}>
+      <div><SeccionPanel className="gap-4" titulo="Signos vitales" icono="heart-pulse" extra={<Interruptor checked={f.svIncluir} onChange={(e) => poner({ svIncluir: e.target.checked })} aria-label="Incluir los signos vitales en el PDF" etiqueta="En el PDF" />}>
         {f.svIncluir && <div className="grid grid-cols-2 items-start gap-4">{num('ta_s')}{num('ta_d')}{num('fc')}{num('resp')}</div>}
       </SeccionPanel></div>
-      <div><SeccionPanel titulo="Peso, talla e IMC" icono="scale" extra={<Interruptor checked={f.antroIncluir} onChange={(e) => poner({ antroIncluir: e.target.checked })} aria-label="Incluir la antropometría en el PDF" etiqueta="En el PDF" />}>
+      <div><SeccionPanel className="gap-4" titulo="Peso, talla e IMC" icono="scale" extra={<Interruptor checked={f.antroIncluir} onChange={(e) => poner({ antroIncluir: e.target.checked })} aria-label="Incluir la antropometría en el PDF" etiqueta="En el PDF" />}>
         {f.antroIncluir && <>
           <div className="grid grid-cols-2 items-start gap-4">
             {num('peso', { unidad: f.unidad, placeholder: f.unidad === 'kg' ? '70.0' : '154.3' })}{num('talla')}
@@ -75,7 +75,7 @@ export function Vigencia({ f, poner, errores }: Props) {
   const dias = diasVigencia(f), v = new Date(); v.setDate(v.getDate() + dias);
   return (
     <div className={PAR}>
-      <div><SeccionPanel titulo="Vigencia del QR" icono="timer">
+      <div><SeccionPanel className="gap-4" titulo="Vigencia del QR" icono="timer">
         <GrupoOpciones etiqueta="Vigencia" className="flex flex-wrap">
           {['30', '60', '90', '180'].map((d) => <Opcion key={d} seleccionado={f.vig === d} onClick={() => poner({ vig: d })}>{d} días</Opcion>)}
           <Opcion seleccionado={f.vig === 'custom'} onClick={() => poner({ vig: 'custom' })}>Otra</Opcion>

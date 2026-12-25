@@ -27,7 +27,7 @@ export function plantilla(tipo: TipoCert, s: 'a' | 'o', idioma: IdiomaCert, bd: 
   const nombre = `${pac?.nombre ?? ''} ${pac?.apellido ?? ''}`.trim();
   return base.replace(/§S§/g, s).replace(/\[N\]/g, s).replace(/\[NOMBRE\]/g, nombre || '[NOMBRE]').replace(/\[ARTÍCULO\]/g, s === 'a' ? 'la' : 'el')
     .replace(/\[TRATAMIENTO\]/g, clasificacionEdad(pac?.edad, pac?.sexo)).replace(/apto\/a/g, `apt${s}`).replace(/apta\/o/g, `apt${s}`)
-    .replace(/orientado\/a/gi, `orientad${s}`).replace(/portador\/a/gi, s === 'a' ? 'portadora' : 'portador').replace(/apta/g, `apt${s}`);
+    .replace(/(orientad|imposibilitad)o\/a/gi, `$1${s}`).replace(/portador\/a/gi, s === 'a' ? 'portadora' : 'portador').replace(/apta/g, `apt${s}`);
 }
 /** Laboral con «incapacidad / reposo» usa su cuerpo propio. */
 export function cuerpoParaTipo(tipo: TipoCert, s: 'a' | 'o', idioma: IdiomaCert, incap: boolean, bd: OpcionesCert['plantillas'], pac: Pac) {

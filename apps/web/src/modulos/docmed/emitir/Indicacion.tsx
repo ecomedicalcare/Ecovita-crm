@@ -9,6 +9,7 @@ import { alternarInstr, alternarLinea, lineasPlantilla, lineasTexto } from './es
  * texto sale como un documento con su PDF. Las fichas de la plantilla agregan o quitan la línea; «Plantilla completa»,
  * «Limpiar» e «Instrucciones de siempre». El número de cada pestaña cuenta sus líneas.
  */
+const EJEMPLO: Record<string, string> = { imagen: '- Radiografía de tórax\n- Sonografía abdominal', laboratorio: '- Hemograma completo (BHC)\n- Glicemia en ayunas', interconsulta: 'Referir a Cardiología por…', reposo: '- Reposo en casa por 3 días\n- Evitar cargar peso', dieta: '- Dieta blanda por 3 días\n- Tomar abundante agua' };
 interface Props { tipos: TipoDoc[]; actual: string; setActual: (k: string) => void; textos: Record<string, string>; setTexto: (k: string, t: string) => void; instr: string; soloUno?: boolean }
 
 export function Indicacion({ tipos, actual, setActual, textos, setTexto, instr, soloUno }: Props) {
@@ -16,7 +17,7 @@ export function Indicacion({ tipos, actual, setActual, textos, setTexto, instr, 
   const txt = textos[t.clave] ?? '';
   const fichas = lineasPlantilla(t.texto), act = lineasTexto(txt), conInstr = !!instr && txt.includes(instr);
   return (
-    <div className="grid min-w-0 grid-cols-1 gap-4">
+    <div className="grid min-w-0 grid-cols-1 gap-6">
       {!soloUno && tipos.length > 1 && (
         <PestanasGoo className="ck-goo--centro" etiqueta="Tipo de documento" activa={t.clave} onCambiar={setActual}
           pestanas={tipos.map((x) => ({ valor: x.clave, etiqueta: x.label, icono: x.ico, color: x.color, contador: lineasTexto(textos[x.clave] ?? '').length || undefined }))} />
@@ -34,7 +35,7 @@ export function Indicacion({ tipos, actual, setActual, textos, setTexto, instr, 
           </div>
         )}
         <CampoArea etiqueta="Texto del documento" rows={7} claseEntrada="min-h-40" value={txt} onChange={(e) => setTexto(t.clave, e.target.value)}
-          placeholder={'- Hemograma completo (BHC)\n- Glicemia en ayunas'}
+          placeholder={EJEMPLO[t.clave] ?? '- Primera indicación\n- Segunda indicación'}
           ayuda={`${fichas.length ? 'Toca una ficha para agregarla o quitarla, o escribe libremente.' : t.texto ? 'Usa «Plantilla completa» y llena los espacios, o escribe libremente.' : 'Escribe una indicación por línea.'} Las líneas que empiezan con «-» salen como viñetas.`} />
       </SeccionPanel>
     </div>

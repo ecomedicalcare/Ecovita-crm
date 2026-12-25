@@ -31,7 +31,7 @@ export function Destino({ f, poner, numero }: { f: FormCert; poner: (c: Partial<
   return (
     <SeccionPanel titulo={viaje ? 'Destino del viaje y apostilla' : 'Uso en el extranjero'} icono={viaje ? 'plane' : 'globe'}>
       <div className="grid items-start gap-4 sm:grid-cols-2">
-        <CampoBuscar<Pais> etiqueta="País de destino (opcional)" icono={cod ? <Bandera pais={cod} /> : 'map-pin'} texto={f.destino} onTexto={(t) => poner({ destino: t.slice(0, 80) })} buscar={buscar} minimo={1} espera={60}
+        <CampoBuscar<Pais> etiqueta="País de destino (opcional)" icono={cod ? <Bandera pais={cod} tamano="sm" /> : 'map-pin'} texto={f.destino} onTexto={(t) => poner({ destino: t.slice(0, 80) })} buscar={buscar} minimo={1} espera={60}
           maxLength={80} placeholder="Ej.: España" pintar={pintar} vacio={VACIO} elegir={(p) => poner({ destino: p.nombre })} />
         <div className="grid min-w-0 gap-4">
           <Interruptor checked={f.apostillar} onChange={(e) => poner({ apostillar: e.target.checked })}

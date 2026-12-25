@@ -4,9 +4,9 @@ import type { TipoCert } from '@ecovita/shared';
 
 export const PLANTILLA_ES: Record<TipoCert, string> = {
   escolar:
-`se encuentra en condicion§S§s de reintegrarse a sus actividades escolares y académicas, sin restricciones médicas que limiten su pleno desarrollo en el entorno educativo.`,
+`se encuentra en condiciones de reintegrarse a sus actividades escolares y académicas, sin restricciones médicas que limiten su pleno desarrollo en el entorno educativo.`,
   laboral:
-`se encuentra imposibilitado/a de ejercer sus labores habituales desde el día [FECHA_INICIO] hasta el día [FECHA_FIN], por diagnóstico de [DIAGNÓSTICO]. Se indica seguimiento médico y cumplimiento del tratamiento indicado durante este período.`,
+`se encuentra imposibilitad§S§ de ejercer sus labores habituales desde el día [FECHA_INICIO] hasta el día [FECHA_FIN], por diagnóstico de [DIAGNÓSTICO]. Se indica seguimiento médico y cumplimiento del tratamiento indicado durante este período.`,
   viaje:
 `se encuentra apt§S§ para viajar en las condiciones actuales de salud, sin restricciones médicas ni condición de riesgo que impida su movilización nacional o internacional.`,
   aptitud_fisica:

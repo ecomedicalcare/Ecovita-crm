@@ -25,7 +25,7 @@ export function Receta({ meds, setMeds, max, alertaCtrl, avisar, invalidos }: Pr
     if (meds.length >= max) return avisar('warn', `Máximo ${max} medicamento${max === 1 ? '' : 's'} por receta (Configuraciones › Indicación médica).`);
     if (m.es_controlado && alertaCtrl) avisar('warn', `«${m.nombre_medicamento}» es un medicamento controlado.`);
     setMeds([...meds, nuevoMed(m)]);
-    setTimeout(() => lista.current?.querySelector<HTMLInputElement>('li:last-child [data-f="dosis"]')?.focus(), 60);
+    setTimeout(() => lista.current?.querySelector<HTMLInputElement>('li:last-child [data-f="dosis"]')?.focus(), 350); // después de que se cierre «Escribir a mano»
   };
   const poner = (k: string, c: Partial<Med>) => setMeds(meds.map((m) => (m._k === k ? { ...m, ...c } : m)));
   const mover = (i: number, d: number) => { const j = i + d; if (j < 0 || j >= meds.length) return; const n = [...meds]; [n[i], n[j]] = [n[j]!, n[i]!]; setMeds(n); };
@@ -42,7 +42,7 @@ export function Receta({ meds, setMeds, max, alertaCtrl, avisar, invalidos }: Pr
     <div className="flex min-w-0 items-center gap-2">
       <Rotulo clase="w-20 flex-none">{CAMPOS[f][0]}</Rotulo>
       <Deslizable className="flex min-w-0 gap-2 overflow-x-auto p-1" role="group" aria-label={`${CAMPOS[f][0]}: atajos`}>
-        {opciones.map((o) => <Chip key={o} amplio className="flex-none whitespace-nowrap pointer-coarse:min-h-12" seleccionado={m[f] === o} aria-label={o} onClick={() => poner(m._k, { [f]: o })}>{corto(o)}</Chip>)}
+        {opciones.map((o) => <Chip key={o} amplio className="flex-none whitespace-nowrap pointer-coarse:min-h-12" seleccionado={m[f] === o} onClick={() => poner(m._k, { [f]: o })}>{corto(o) === o ? o : <><span aria-hidden>{corto(o)}</span><span className="sr-only">{o}</span></>}</Chip>)}
       </Deslizable>
     </div>
   );

@@ -42,7 +42,7 @@ export function ModalCert({ pedido, op, onCerrar, alDeConsulta, alEmitir }: Prop
   const poner = (c: Partial<FormCert>) => { setSucio(true); setF((x) => (x ? { ...x, ...c } : x)); };
   const todos = f ? erroresCert(f, edicion, bd) : {};
   // «No apto» con el texto de apto se avisa enseguida; lo demás, al intentar guardar
-  const errores: ErroresCert = intento ? todos : { cuerpo: todos.cuerpo };
+  const errores: ErroresCert = intento ? todos : { cuerpo: f?.tipo === 'viaje' ? todos.cuerpo : undefined };
 
   useEffect(() => {
     setSucio(false); setIntento(false);
@@ -122,7 +122,7 @@ export function ModalCert({ pedido, op, onCerrar, alDeConsulta, alEmitir }: Prop
       catch (e) {
         if (!(e instanceof ErrorApi && e.codigo === 'no_apto')) throw e;
         const j = await confirmar({ icon: 'warning', title: 'Paciente marcado como NO APTO', text: e.message, input: 'textarea',
-          inputPlaceholder: 'Justificación para emitir de todas formas...', confirmButtonText: 'Emitir con justificación', confirmButtonColor: '#b45309',
+          inputPlaceholder: 'Justificación para emitir de todas formas...', confirmButtonText: 'Emitir con justificación',
           inputValidator: (v: string) => (!v ? 'La justificación es obligatoria para continuar' : null) });
         if (!j.isConfirmed) { toast('info', 'Emisión cancelada.'); return; }
         r = await mandar(accion, { ...body, justificacion_no_apto: j.value });
@@ -157,7 +157,7 @@ export function ModalCert({ pedido, op, onCerrar, alDeConsulta, alEmitir }: Prop
         </SeccionPanel>
         <TipoIdioma f={f} edicion={edicion} cambiarTipo={cambiarTipo} cambiarIdioma={(i) => void cambiarIdioma(i)} />
         <Editor f={f} poner={poner} op={op} edicion={edicion} errores={errores} restaurar={() => void reemplazar('Restaurar', {})} />
-        <PorTipo f={f} poner={poner} incap={(v) => void reemplazar(v ? 'Marcar el reposo' : 'Quitar el reposo', { incap: v, ...(consulta && { dx: v ? f.dx || consulta.dx : '' }) })} />
+        <PorTipo f={f} poner={poner} errores={errores} incap={(v) => void reemplazar(v ? 'Marcar el reposo' : 'Quitar el reposo', { incap: v, ...(consulta && { dx: v ? f.dx || consulta.dx : '' }) })} />
         <Destino f={f} poner={poner} numero={edicion ? num : undefined} />
         <Signos f={f} poner={poner} errores={errores} />
         <Vigencia f={f} poner={poner} errores={errores} />

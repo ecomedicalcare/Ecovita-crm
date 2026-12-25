@@ -19,7 +19,7 @@ interface Props { f: FormCert; poner: Poner; op: OpcionesCert; edicion: boolean;
 
 export function TipoIdioma({ f, edicion, cambiarTipo, cambiarIdioma }: Pick<Props, 'f' | 'edicion' | 'cambiarTipo' | 'cambiarIdioma'>) {
   return (
-    <SeccionPanel titulo="Tipo e idioma" icono="clipboard-list">
+    <SeccionPanel className="gap-4" titulo="Tipo e idioma" icono="clipboard-list">
       <GrupoOpciones etiqueta="Tipo de certificado">
         {LISTA_EMITIR.map((k) => <Opcion key={k} icono={TIPOS[k].ico} seleccionado={f.tipo === k} disabled={edicion && f.tipo !== k} onClick={() => !edicion && f.tipo !== k && cambiarTipo(k)}>{TIPOS[k].corto}</Opcion>)}
       </GrupoOpciones>
@@ -38,14 +38,14 @@ export function Editor({ f, poner, op, edicion, errores, restaurar }: Omit<Props
     <Interruptor checked={f[k]} onChange={(e) => poner({ [k]: e.target.checked })} etiqueta={<ConDetalle titulo={titulo}>{detalle}</ConDetalle>} />);
   return (
     <>
-      <SeccionPanel titulo="Texto del certificado" icono="file-text" extra={<Boton variante="ghost" tamano="sm" className="pointer-coarse:min-h-12" icono="rotate-ccw" onClick={restaurar} title="Volver a la plantilla del tipo e idioma">Restaurar</Boton>}>
+      <SeccionPanel className="gap-4" titulo="Texto del certificado" icono="file-text" extra={<Boton variante="ghost" tamano="sm" className="pointer-coarse:min-h-12" icono="rotate-ccw" onClick={restaurar} title="Volver a la plantilla del tipo e idioma">Restaurar</Boton>}>
         <Automatico titulo="Encabezado (automático)">
           {f.med || f.pac ? <span dangerouslySetInnerHTML={{ __html: encabezado(f.med, f.pac, f.tipo, f.idioma) }} /> : 'Elige el médico y el paciente para armar el encabezado…'}
         </Automatico>
         <CampoArea etiqueta="Cuerpo del certificado" rows={6} error={errores.cuerpo} claseEntrada="min-h-32 leading-relaxed" value={f.cuerpo} onChange={(e) => poner({ cuerpo: e.target.value })} placeholder="El texto del certificado aparecerá aquí…" />
         <Automatico titulo="Cierre (automático)">{pie(f.idioma)}</Automatico>
       </SeccionPanel>
-      <SeccionPanel titulo="Opciones del PDF y del envío" icono="sliders-horizontal">
+      <SeccionPanel className="gap-4" titulo="Opciones del PDF y del envío" icono="sliders-horizontal">
         <div className="grid gap-4 sm:grid-cols-2">
           {interruptor('tablaPac', 'Tabla de datos del paciente', 'Los datos ya van en el encabezado')}
           {!edicion && <>{interruptor('cofirma', 'Co-firma', 'Ej.: evaluador y supervisor')}

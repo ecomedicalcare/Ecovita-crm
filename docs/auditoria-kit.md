@@ -159,17 +159,17 @@ Es una revisión estática del código: señala dónde mirar; la revisión final
 ### certificados — 92%
 
 - ✓ **Pestañas**: 3 PestanasGoo
-- ✓ **Botones**: 63 del kit · 15 <button> propios
+- ✓ **Botones**: 63 del kit · 14 <button> propios
 - ✓ **Listas**: 3 listas del kit
 - ✓ **Paginación**: 1 Paginacion
-- ✓ **Modales**: 88 usos
+- ✓ **Modales**: 89 usos
 - ⚠ **Apilado**: sin ck-apilado: certificados/detalle/PaginaDetalle.tsx
 - ✓ **Scroll**: 1 hoja(s) con scroll cuidado
-- ✓ **Colores**: 16 usos del acento · 63 colores fijos en TSX
-- ✓ **Responsive**: 2 @container · 28 @media
+- ✓ **Colores**: 16 usos del acento · 60 colores fijos en TSX
+- ✓ **Responsive**: 2 @container · 25 @media
 - ✓ **Estados**: 18
-- ✓ **Íconos**: 70 Icono · 3 <svg> propios
-- ✓ **Oscuro**: 136 variables del kit · 16 reglas de oscuro
+- ✓ **Íconos**: 68 Icono · 3 <svg> propios
+- ✓ **Oscuro**: 128 variables del kit · 15 reglas de oscuro
 - ✓ **Gráficas 3D**: 1 con 2D · 3D
 
 ### compras — 100%
@@ -261,7 +261,7 @@ Es una revisión estática del código: señala dónde mirar; la revisión final
 - ✓ **Modales**: 51 usos
 - ✓ **Apilado**: 1 página(s)
 - ✓ **Scroll**: 2 hoja(s) con scroll cuidado
-- ✓ **Colores**: 26 usos del acento · 27 colores fijos en TSX
+- ✓ **Colores**: 26 usos del acento · 26 colores fijos en TSX
 - ✓ **Responsive**: 2 @container · 10 @media
 - ✓ **Estados**: 9
 - ✓ **Íconos**: 30 Icono · 2 <svg> propios

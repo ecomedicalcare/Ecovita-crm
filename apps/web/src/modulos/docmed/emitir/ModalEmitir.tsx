@@ -62,7 +62,7 @@ export function ModalEmitir({ ambito, op, pedido, onCerrar, alPapelera, alEmitir
   const sale = edit ? [edit.tipo] : [...conTexto, ...(meds.length ? ['receta'] : [])];
   const tocar = <T,>(f: (v: T) => void) => (v: T) => { f(v); setSucio(true); };
 
-  const antesDeCerrar = async () => (!sucio || (!sale.length && !edit) ? true : (await confirmar({ title: '¿Cerrar sin guardar?', text: 'Se perderá lo que escribiste en este formulario.', confirmButtonText: 'Cerrar sin guardar', cancelButtonText: 'Seguir editando', confirmButtonColor: 'danger' })).isConfirmed);
+  const antesDeCerrar = async () => (!sucio ? true : (await confirmar({ title: '¿Cerrar sin guardar?', text: 'Se perderá lo que escribiste en este formulario.', confirmButtonText: 'Cerrar sin guardar', cancelButtonText: 'Seguir editando', confirmButtonColor: 'danger' })).isConfirmed);
 
   const validar = () => {
     const malos: Record<string, string[]> = {};
@@ -96,7 +96,7 @@ export function ModalEmitir({ ambito, op, pedido, onCerrar, alPapelera, alEmitir
         return;
       }
       if (!sale.length) return void toast('warn', 'No hay nada que emitir: escribe una indicación o agrega un medicamento.');
-      if (meds.some((m) => m.es_controlado) && !(await confirmar({ title: 'Incluye medicamentos controlados', html: 'La receta lleva uno o más <b>medicamentos controlados</b>. ¿Emitirla?', confirmButtonText: 'Sí, emitir', confirmButtonColor: '#e11d48' })).isConfirmed) return;
+      if (meds.some((m) => m.es_controlado) && !(await confirmar({ title: 'Incluye medicamentos controlados', html: 'La receta lleva uno o más <b>medicamentos controlados</b>. ¿Emitirla?', confirmButtonText: 'Sí, emitir', confirmButtonColor: 'danger' })).isConfirmed) return;
       if (imprimir) espera = abrirEspera();
       const r = await enviar<{ msg: string; docs: { id: number; numero: string; tipo: string }[] }>('emitir', { ...base, docs: conTexto.map((k) => ({ tipo: k, cuerpo: textos[k]!.trim() })), medicamentos });
       setSucio(false); onCerrar();
@@ -126,7 +126,7 @@ export function ModalEmitir({ ambito, op, pedido, onCerrar, alPapelera, alEmitir
         </div></>}>
       {cargando ? <Cargando /> : <div ref={caja} className="grid min-w-0 grid-cols-1 gap-6">
       {ambito === 'recetas' && (!edit || edit.tipo === 'general') && (
-        <Alternar etiqueta="Qué vas a emitir" valor={modo} onCambiar={(v) => setModo(v as 'receta' | 'indicacion')}
+        <Alternar className="justify-self-start" etiqueta="Qué vas a emitir" valor={modo} onCambiar={(v) => setModo(v as 'receta' | 'indicacion')}
           opciones={[{ valor: 'receta', etiqueta: `Receta (Tx)${meds.length ? ` · ${meds.length}` : ''}` }, { valor: 'indicacion', etiqueta: `Indicaciones${conTexto.length ? ` · ${conTexto.length}` : ''}` }]} />
       )}
       <Base op={op} pac={pac} setPac={tocar(setPac)} med={med} setMed={tocar(setMed)} fecha={fecha} setFecha={tocar(setFecha)} dx={dx} setDx={tocar(setDx)} sv={sv} setSv={tocar(setSv)} verSv={verSv} setVerSv={setVerSv} fijos={!!pedido?.consulta} intento={intento} />

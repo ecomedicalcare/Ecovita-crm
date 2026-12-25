@@ -240,3 +240,7 @@ Permisos: `puede_ver/crear/editar/anular/eliminar_certificados`. Acento del mód
 - [x] Marca en rojo lo que falta o no vale: paciente, médico, co-firmante, vigencia propia (1 a 3650) y signos fuera de rango
       (la API los recortaba sin avisar).
 - [x] Viaje «No apto»: no se emite con la plantilla que dice «apto para viajar»; hay que escribir por qué.
+- [x] Laboral: no se emite con [FECHA_INICIO], [FECHA_FIN] o [DIAGNÓSTICO] sin llenar; al quitar el reposo, sus datos no se guardan.
+- [x] Plantillas: «condiciones» (decía «condicionos») e «imposibilitado / imposibilitada» según el paciente.
+- [x] «Agregar idioma» y los textos del PDF por idioma, también con el kit.
+- [ ] Para el cierre: exigir el médico y las mismas reglas en la API, y rellenar solos los datos del reposo (lo decide Carlos).

@@ -2,16 +2,16 @@
   "fecha": "2026-12-25",
   "totales": {
     "hojas": 133,
-    "lineas": 10511,
-    "hex": 1363,
+    "lineas": 10488,
+    "hex": 1357,
     "important": 203,
-    "medias": 441,
+    "medias": 438,
     "lineasPhp": 2443,
     "hojasEnModulos": 63,
     "variablesUnicas": 749,
     "clasesPisadas": 149,
     "estiloEnLinea": 401,
-    "hexEnTsxModulos": 281,
+    "hexEnTsxModulos": 279,
     "claseArbitraria": 0
   },
   "porCapa": {
@@ -59,10 +59,10 @@
     },
     "modulo": {
       "hojas": 63,
-      "lineas": 5696,
-      "hex": 892,
+      "lineas": 5673,
+      "hex": 886,
       "important": 113,
-      "medias": 257
+      "medias": 254
     },
     "otra": {
       "hojas": 2,
@@ -159,8 +159,8 @@
     },
     "certificados": {
       "hojas": 3,
-      "lineasCss": 396,
-      "hex": 61,
+      "lineasCss": 373,
+      "hex": 55,
       "important": 1
     },
     "contabilidad": {

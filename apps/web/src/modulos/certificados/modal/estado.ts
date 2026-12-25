@@ -49,16 +49,28 @@ export const plantillaDe = (f: FormCert, bd: OpcionesCert['plantillas']) => cuer
 
 /** Lo que admite cada dato: fuera de esto la API lo recortaba sin avisar (una tensión de 500 quedaba en 300). */
 export const RANGOS = { ta_s: [50, 300], ta_d: [30, 200], fc: [20, 250], resp: [5, 60], peso: [1, 700], talla: [30, 250] } as const;
-export type ErroresCert = Partial<Record<keyof typeof RANGOS | 'pac' | 'med' | 'cofirmante' | 'vigCustom' | 'cuerpo', string>>;
+export type ErroresCert = Partial<Record<keyof typeof RANGOS | 'pac' | 'med' | 'cofirmante' | 'vigCustom' | 'cuerpo' | 'diasRep', string>>;
 /** «Otra» vigencia vacía o fuera de rango (antes salía con 90 días sin decirlo). */
 export const vigenciaMala = (f: FormCert) => { const n = Number(f.vigCustom); return f.vig === 'custom' && !(f.vigCustom.trim() && n >= 1 && n <= 3650); };
 /** Las plantillas de viaje dicen «apto para viajar»: con «No apto» el certificado impreso decía lo contrario (seguridad del paciente). */
 const NO_APTO = 'Marcaste «No apto», pero este texto dice que está apto para viajar. Escribe por qué no puede viajar.';
-const diceApto = (f: FormCert, bd: OpcionesCert['plantillas']) => f.tipo === 'viaje' && !f.aptoViaje && esGenerico(f, bd);
+function diceApto(f: FormCert, bd: OpcionesCert['plantillas']) {
+  if (f.tipo !== 'viaje' || f.aptoViaje) return false;
+  if (esGenerico(f, bd)) return true;
+  // También si le agregaron algo a la plantilla: «apto para viajar» sin un «no» delante en la misma frase
+  const afirma = f.cuerpo.split(/[.;\n]/).some((x) => { const m = /\b(apt[oa]s? para viajar|fit to travel)/i.exec(x); return !!m && !/\b(no|not|sin estar|ni)\b/i.test(x.slice(0, m.index)); });
+  return afirma || (!['es', 'en'].includes(f.idioma) && f.cuerpo.includes(plantillaDe(f, bd).split(/[.,。、]/)[0]!.trim()));
+}
+/** Datos de la plantilla que el médico tiene que escribir: el PDF los imprimía tal cual, con sus corchetes. */
+const porLlenar = (t: string) => [...new Set(t.match(/\[(FECHA_INICIO|FECHA_FIN|DIAGNÓSTICO|REPOSO_DIAS|HORA_LLEGADA|HORA_SALIDA|MOTIVO)\]/g) ?? [])];
+const reposoMalo = (f: FormCert) => { const n = Number(f.diasRep); return f.tipo === 'laboral' && f.incap && !!f.diasRep.trim() && !(n >= 1 && n <= 365); };
 /** Lo que falta o no vale antes de guardar, por campo. Solo se revisan los signos que van en el certificado. */
 export function erroresCert(f: FormCert, edicion: boolean, bd: OpcionesCert['plantillas']): ErroresCert {
   const e: ErroresCert = {};
-  if (diceApto(f, bd)) e.cuerpo = NO_APTO;
+  const faltan = porLlenar(f.cuerpo);
+  if (diceApto(f, bd)) e.cuerpo = f.cuerpo.trim() ? NO_APTO : 'Escribe por qué no puede viajar.';
+  else if (faltan.length) e.cuerpo = `Falta completar en el texto: ${faltan.join(', ')}.`;
+  if (reposoMalo(f)) e.diasRep = 'Debe estar entre 1 y 365.';
   if (!edicion && !f.pac) e.pac = 'Elige el paciente.';
   if (!f.med) e.med = 'Elige el médico emisor.';
   if (!edicion && f.cofirma && !f.cofirmante) e.cofirmante = 'Elige el co-firmante o apaga la co-firma.';
@@ -83,13 +95,14 @@ export function cuerpoPeticion(f: FormCert, texto: string) {
     tipo_certificado: f.tipo, idioma_certificado: f.idioma, medico_ref_id: f.med?.id ?? '', observaciones: f.obs.trim(), texto_personalizado: texto,
     mostrar_datos_pac: f.tablaPac ? '1' : '0', dias_vigencia: diasVigencia(f), sv_incluir_en_pdf: f.svIncluir ? '1' : '0',
     destino_pais: f.destino.trim(), apostillar: f.apostillar ? '1' : '0',
-    sv_ta_sistolica: f.ta_s, sv_ta_diastolica: f.ta_d, sv_fc: f.fc, sv_resp: f.resp,
+    // Apagados no van: guardados, volvían marcados al editar y salían en el PDF
+    ...(f.svIncluir ? { sv_ta_sistolica: f.ta_s, sv_ta_diastolica: f.ta_d, sv_fc: f.fc, sv_resp: f.resp } : { sv_ta_sistolica: '', sv_ta_diastolica: '', sv_fc: '', sv_resp: '' }),
   };
   if (f.antroIncluir) {
     const raw = parseFloat(f.peso) || 0;
     p.sv_peso = (f.unidad === 'lbs' && raw > 0 ? +(raw * 0.453592).toFixed(2) : raw) || ''; p.sv_peso_unidad = f.unidad; p.sv_talla = f.talla;
   } else { p.sv_peso = ''; p.sv_peso_unidad = 'lbs'; p.sv_talla = ''; }
-  if (f.tipo === 'laboral') Object.assign(p, { diagnostico: f.dx, fecha_inicio: f.fi, fecha_fin: f.ff, reposo_dias: f.incap ? f.diasRep : '', apto: '1' });
+  if (f.tipo === 'laboral') Object.assign(p, { ...(f.incap ? { diagnostico: f.dx, fecha_inicio: f.fi, fecha_fin: f.ff, reposo_dias: f.diasRep } : { diagnostico: '', fecha_inicio: '', fecha_fin: '', reposo_dias: '' }), apto: '1' });
   else if (f.tipo === 'viaje') p.apto = f.aptoViaje ? '1' : '0';
   else if (f.tipo === 'academico') Object.assign(p, { diagnostico: f.dx, fecha_inicio: f.fi, fecha_fin: f.ff, apto: '1' });
   else p.apto = '1';

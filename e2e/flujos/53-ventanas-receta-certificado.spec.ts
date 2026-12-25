@@ -22,6 +22,10 @@ test('receta: agregar, ordenar y quitar medicamentos, marcar lo que falta y emit
   await v.getByRole('radio', { name: /Receta/ }).click();
   await v.getByPlaceholder(/Nombre, apellido o cédula/).pressSequentially(apellido, { delay: 20 });
   await v.getByRole('option', { name: new RegExp(apellido) }).click();
+  // Cerrar pregunta aunque todavía no haya nada que emitir
+  await v.getByLabel(/^Diagnóstico/).fill('Prueba ficticia');
+  await v.getByRole('button', { name: 'Cancelar' }).click();
+  await q.getByRole('button', { name: 'Seguir editando' }).click();
   for (const m of ['Ficticina 5 mg', 'Pruebol 10 mg']) {
     await v.getByRole('button', { name: 'Escribir a mano' }).click();
     await q.locator('input').fill(m);
@@ -46,7 +50,6 @@ test('receta: agregar, ordenar y quitar medicamentos, marcar lo que falta y emit
   await meds.first().getByRole('button', { name: 'cada 8 horas' }).click();
   await meds.first().getByRole('button', { name: '7 días' }).click();
   await v.getByRole('button', { name: 'Emitir', exact: true }).click();
-  await q.getByRole('button', { name: 'Sí, emitir' }).click(); // sin diagnóstico
   await expect(q.getByText('Documento emitido')).toBeVisible({ timeout: 20_000 });
 });
 

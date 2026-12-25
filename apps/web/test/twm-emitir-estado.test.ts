@@ -37,6 +37,30 @@ describe('certificado: lo que falta o no vale', () => {
     expect(c.erroresCert({ ...generico, aptoViaje: true }, false, op.plantillas)).toEqual({});
     expect(c.erroresCert({ ...generico, cuerpo: 'No puede volar por ahora.' }, false, op.plantillas)).toEqual({});
   });
+  it('«No apto» tampoco se salta agregando algo, y sí deja negarlo', () => {
+    const con = (cuerpo: string) => c.erroresCert(f({ tipo: 'viaje', aptoViaje: false, cuerpo }), false, op.plantillas).cuerpo;
+    expect(con('Se encuentra apto para viajar en buenas condiciones. Buen viaje.')).toMatch(/No apto/);
+    expect(con('No está apto para viajar en avión por ahora.')).toBeUndefined();
+    expect(con('')).toBe('Escribe por qué no puede viajar.');
+  });
+  it('el reposo no sale con corchetes ni con más de 365 días, y al quitarlo no se envía', () => {
+    const v = f({ tipo: 'laboral', incap: true, diasRep: '400', fi: '2026-12-30', dx: 'Ficticio', cuerpo: 'Reposo por [DIAGNÓSTICO] desde [FECHA_INICIO].' });
+    const e = c.erroresCert(v, false, op.plantillas);
+    expect(e.cuerpo).toBe('Falta completar en el texto: [DIAGNÓSTICO], [FECHA_INICIO].');
+    expect(e.diasRep).toBeTruthy();
+    expect(c.cuerpoPeticion({ ...v, incap: false }, 'x')).toMatchObject({ diagnostico: '', fecha_inicio: '', reposo_dias: '' });
+  });
+  it('los signos apagados no se envían', () => {
+    expect(c.cuerpoPeticion(f({ ta_s: '500' }), 'x').sv_ta_sistolica).toBe('');
+    expect(c.cuerpoPeticion(f({ ta_s: '120', svIncluir: true }), 'x').sv_ta_sistolica).toBe('120');
+  });
+  it('las plantillas salen bien escritas en los dos géneros', () => {
+    for (const sexo of ['M', 'F']) {
+      const t = (tipo: 'escolar' | 'laboral') => c.plantillaDe(f({ tipo, pac: { id: 1, sexo } as never }), op.plantillas);
+      expect(t('escolar')).toContain('en condiciones de');
+      expect(t('laboral')).toContain(sexo === 'F' ? 'imposibilitada de' : 'imposibilitado de');
+    }
+  });
   it('los días de reposo incluyen el primero', () => {
     expect(c.fechaFin('2026-12-30', '3')).toBe('2027-01-01');
   });
