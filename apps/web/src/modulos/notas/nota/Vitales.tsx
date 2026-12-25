@@ -32,7 +32,7 @@ type Campo = [ClaveVital, string];
 function cambio(campos: Campo[], v: TextoVitales, a: VitalesValores | null): string {
   const p = campos.map(([k]) => (a?.[k] == null || !v[k] ? null : Math.round((Number(v[k]) - Number(a[k])) * 10) / 10));
   if (p.some((x) => x == null) || p.every((x) => x === 0)) return '';
-  return ` (${p.map((x) => (x === 0 ? '=' : `${x! > 0 ? '↑' : '↓'} ${Math.abs(x!)}`)).join(' / ')})`;
+  return ` (${p.map((x) => (x === 0 ? '=' : `${x! > 0 ? '↑' : '↓'}\u00a0${Math.abs(x!)}`)).join('\u00a0/\u00a0')})`;
 }
 /** Los nueve signos en ocho casillas: la presión va junta. */
 const CASILLAS: [string, string, Campo[]][] = [
