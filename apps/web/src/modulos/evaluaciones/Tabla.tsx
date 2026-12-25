@@ -3,7 +3,7 @@ import type { EvalFila, OpcionesEval, PaginaEval } from '@ecovita/shared';
 import { Boton, BotonIcono, Icono, fecha, hace, iniciales, nf } from '@/kit';
 import { crm } from './api';
 import { menuFila } from './acciones';
-import { CLASIF, ESTADO, POR_VENCER, colorSexo, documento, nombre } from './util';
+import { CLASIF, ESTADO, POR_VENCER, colorSexo, documento, nombre, seEdita } from './util';
 import { menuPdf } from './pdf/acciones';
 import { ChipCobro } from '../ventas/ChipCobro';
 
@@ -93,7 +93,7 @@ function Fila({ e, i, op, marcada, alternar, historia, borrado }: { e: EvalFila;
       <div className="ck-fila__acts">
         <Link className="ck-iconbtn" to={crm.ver(e.id)} title="Ver evaluación" aria-label="Ver evaluación"><Icono n="eye" /></Link>
         {fin && <BotonIcono icono="file-text" etiqueta="PDF" title="PDF de la evaluación" onClick={(ev) => menuPdf(ev.currentTarget, e.id)} />}
-        {op.perm.crear && e.estado !== 'anulado' && <Link className="ck-iconbtn" to={crm.editar(e.id)} title="Editar" aria-label="Editar"><Icono n="pencil" /></Link>}
+        {op.perm.crear && seEdita(e.estado) && <Link className="ck-iconbtn" to={crm.editar(e.id)} title="Editar" aria-label="Editar"><Icono n="pencil" /></Link>}
         <BotonIcono icono="ellipsis-vertical" etiqueta="Más acciones" onClick={(ev) => menuFila(ev.currentTarget, e, op, historia, borrado)} />
       </div>
     </div>

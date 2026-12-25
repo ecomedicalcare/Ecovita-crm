@@ -107,3 +107,25 @@ test('enviar: el correo escrito no se cambia solo al volver a la pestaña y no s
   await m.getByRole('button', { name: 'Enviar correo' }).click();
   await expect(page.getByText(/no tiene conclusión de aptitud/)).toBeVisible();
 });
+
+test('en el celular la barra va en una fila y una firmada no ofrece «Editar»', async ({ page, request }) => {
+  const s = await sesion(request);
+  const { id } = await s.enviar<{ id: number }>('evaluaciones/guardar', { ...base, estado: 'finalizado' });
+  const { id: borrador } = await s.enviar<{ id: number }>('evaluaciones/guardar', { ...base, estado: 'borrador' });
+  await entrar(page);
+  await page.goto('/evaluacion_medica');
+  await expect(page.locator(`a[href$="/evaluacion_medica/${borrador}/editar"]`).first()).toBeAttached();
+  await expect(page.locator(`a[href$="/evaluacion_medica/${id}/editar"]`)).toHaveCount(0);
+  for (const width of [240, 390]) {
+    await page.setViewportSize({ width, height: 800 });
+    await page.goto(`/evaluacion_medica/${borrador}/editar`);
+    const barra = page.getByRole('region', { name: 'Acciones de la evaluación' });
+    // Con reintento: la pantalla entra con animación y al principio la barra todavía se mueve
+    await expect(async () => {
+      const cajas = [];
+      for (const name of ['Cancelar', 'Guardar', 'Firmar']) cajas.push((await barra.getByRole('button', { name, exact: true }).boundingBox())!);
+      expect(new Set(cajas.map((b) => Math.round(b.y))).size).toBe(1);
+      for (const b of cajas) { expect(b.height).toBeLessThan(50); expect(b.x + b.width).toBeLessThanOrEqual(width); }
+    }).toPass({ timeout: 10_000 });
+  }
+});

@@ -277,5 +277,6 @@ Al cerrar evaluacion-3: Historia clínica › Documentos y Pacientes abren las e
 - [x] **WhatsApp en el celular:** la ventana se abre con el toque; antes el navegador podía bloquearla y decía «abierto».
 - [x] **Enviar a empresas:** la vista previa cuenta solo las que van, y la API exige también `puede_ver_empresas`.
 - Prueba: `e2e/flujos/46-evaluacion-no-pierde.spec.ts` y `packages/shared/test/evaluacion-lectura.test.ts`.
-- **Esperan a Carlos:** el lápiz «Editar» de una firmada abre solo lectura; la barra de guardar tapa mucho en el celular;
-  la leyenda repetida de «Últimos 30 días»; y la clasificación «Sano» con la presión en 150/95.
+- [x] **Aprobado por Carlos (24-dic, «Aplicar los tres»):** barra de guardar en una sola fila en el celular («Cancelar ·
+      Guardar · Firmar»), una sola leyenda en «Últimos 30 días» y sin «Editar» en las firmadas (se corrigen con «Reabrir»).
+- **Espera a Carlos:** desde qué presión deja de salir «Sano» (hoy un 150/95 sale «Sano»).

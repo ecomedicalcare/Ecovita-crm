@@ -3,7 +3,7 @@ import { Link } from 'react-router-dom';
 import { Icono, fecha, hace, nf } from '@/kit';
 import { crm } from '../api';
 import { Vigencia } from '../Tabla';
-import { CLASIF, ESTADO, EVOL, NOTA_EST, drTxt } from '../util';
+import { CLASIF, ESTADO, EVOL, NOTA_EST, drTxt, seEdita } from '../util';
 import { menuPdf } from '../pdf/acciones';
 
 /**
@@ -67,7 +67,7 @@ export function Pie({ e, cons, crear }: { e: EvalLinea; cons: string | null; cre
   const fin = e.estado === 'finalizado';
   return <>
     <Link className="ck-btn ck-btn--primary" to={crm.ver(e.id)}><Icono n="eye" /> Abrir</Link>
-    {crear && e.estado !== 'anulado' && <Link className="ck-btn ck-btn--ghost" to={crm.editar(e.id)}><Icono n="pencil" /> Editar</Link>}
+    {crear && seEdita(e.estado) && <Link className="ck-btn ck-btn--ghost" to={crm.editar(e.id)}><Icono n="pencil" /> Editar</Link>}
     {fin && <button type="button" className="ck-btn ck-btn--ghost" onClick={(ev) => menuPdf(ev.currentTarget, e.id)}><Icono n="file-text" /> PDF</button>}
     {fin && <a className="ck-btn ck-btn--ghost" href={crm.notas(e.id)}><Icono n="notebook-pen" /> {e.notas.length ? 'Notas' : 'Nota de evolución'}</a>}
     {fin && cons && <Link className="ck-btn ck-btn--ghost" to={cons}><Icono n="clipboard-list" /> Consentimiento</Link>}
