@@ -1157,7 +1157,7 @@ abiertos, y continúa donde quedó». Con eso basta: la rama y el PR guardan el 
   hilo de flujo clínico.
 - **Consultorio, cierre del módulo (25-dic, hilo aparte):** rama `claude/project-thread-40yeq9`. con-1 a con-7 publicadas
   (PR #556, #562, #564, #570 y #571) y las ventanas de documentos con el kit (#572). El cierre corrige siete fallas de botones,
-  lleva las reglas del certificado a la API y completa las pruebas (sin migración; la siguiente es la 152). con-8 la lleva fcu-2. Evaluación médica va en otro hilo
+  lleva las reglas del certificado a la API y completa las pruebas (sin migración; la siguiente es la 153). con-8 la lleva fcu-2. Evaluación médica va en otro hilo
   y Pacientes en la otra cuenta: este hilo no los toca.
 - **Skills externas (20-dic, esta cuenta):** rama `modulo/skills-externas`: ponytail, obsidian-skills y ui-ux-pro-max
   como marketplaces en `.claude/settings.json`; spec-kit con `specify init` (skills `speckit-*` y `.specify/`). Notas y
