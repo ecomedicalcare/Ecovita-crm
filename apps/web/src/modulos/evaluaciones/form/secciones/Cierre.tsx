@@ -60,8 +60,8 @@ export function Cierre({ f, d }: { f: Fe; d: FormEval }) {
             {med.exequatur && <p className={APOYO}>Exequátur {med.exequatur}</p>}
             {!img ? <Cargando n={2} /> : img.firma || img.sello ? <div className="flex min-w-0 flex-wrap items-start gap-4">
               {img.firma && <figure className={FIRMA}><figcaption>Firma</figcaption><img src={img.firma} alt="Firma del médico" /></figure>}
-              {img.sello ? <figure className={FIRMA}><figcaption>Sello</figcaption><img src={img.sello} alt="Sello del médico" /></figure> : <p className={APOYO}><Icono n="info" /> Sin sello registrado (Médicos → Firma y sello).</p>}
-            </div> : <NotaCampo tono="aviso">Este médico no tiene firma digital registrada (Médicos → Firma y sello).</NotaCampo>}</>}
+              {img.sello ? <figure className={FIRMA}><figcaption>Sello</figcaption><img src={img.sello} alt="Sello del médico" /></figure> : <p className={APOYO}><Icono n="info" /> Sin sello registrado (Médicos › Firma y sello).</p>}
+            </div> : <NotaCampo tono="aviso">Este médico no tiene firma digital registrada (Médicos › Firma y sello).</NotaCampo>}</>}
         </Bloque>
         {d.empresas.length > 0 && <Bloque titulo="Empresa (opcional)" icono="building-2">
           <Seleccion id="ev_emp" className={LEER_LISTA} aria-label="Empresa" ayuda="Salud ocupacional: sale en el PDF solo si aplica." valor={String(f.empresa ?? '')} deshabilitada={f.ro} onCambiar={(v) => f.setEmpresa(Number(v) || null)}

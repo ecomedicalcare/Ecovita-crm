@@ -290,13 +290,13 @@ Es una revisión estática del código: señala dónde mirar; la revisión final
 - ✓ **Botones**: 108 del kit · 6 <button> propios
 - ⚠ **Listas**: 0 listas del kit y 2 <table> propia(s) (vista previa)
 - ✓ **Paginación**: 1 Paginacion
-- ✓ **Modales**: 73 usos
+- ✓ **Modales**: 76 usos
 - — **Apilado**
 - — **Scroll**
 - ✓ **Colores**: 6 usos del acento · 61 colores fijos en TSX
 - — **Responsive**: usa solo el kit
 - ✓ **Estados**: 12
-- ✓ **Íconos**: 39 Icono · 2 <svg> propios
+- ✓ **Íconos**: 38 Icono · 2 <svg> propios
 - ✓ **Oscuro**: variables del kit
 - ✓ **Gráficas 3D**: 1 con 2D · 3D
 

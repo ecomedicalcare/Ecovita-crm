@@ -30,14 +30,14 @@ export function Indice({ f, paciente }: { f: Fe; paciente: string }) {
     if (!l || !b) return;
     l.scrollTo({ left: b.offsetLeft - (l.clientWidth - b.offsetWidth) / 2, top: b.offsetTop - (l.clientHeight - b.offsetHeight) / 2, behavior: REDUCIDO ? 'auto' : 'smooth' });
   }, [activa]);
-  const pct = f.prog.pct;
+  const pct = f.prog.pct, faltan = SECCIONES_EVAL.filter(([id]) => ['vacio', 'medio'].includes(f.estado(id)[0])).length;
   return (
     <aside className="sticky top-16 z-5 min-w-0 rounded-lg border border-border bg-card p-2 shadow-elev-1 xl:top-20 xl:w-72 xl:flex-none xl:p-4" aria-label="Secciones del formulario">
       {/* De quién es, siempre a la vista: con la página bajada ya no se ve la cabecera (seguridad del paciente) */}
       <p className="m-0 px-2 pb-1 text-sm font-semibold break-words text-foreground xl:px-0 xl:pb-4">{paciente}</p>
       {!f.ro && <div className="border-b border-border pb-4 max-xl:hidden">
         <Anillo pct={pct} tono={pct >= 70 ? 'ok' : 'aviso'} centro={`${pct}%`} titulo="Avance del formulario"
-          detalle={pct >= 100 ? 'Todo listo para finalizar' : pct >= 70 ? 'Casi completo' : 'Completa las secciones'} />
+          detalle={faltan > 1 ? `Faltan ${faltan} secciones` : faltan ? 'Falta 1 sección' : 'Lista para firmar'} />
       </div>}
       <ol ref={lista} className="scroll-sutil relative m-0 flex list-none gap-2 overflow-x-auto p-0 max-xl:snap-x xl:mt-4 xl:max-h-indice-eval xl:flex-col xl:gap-0 xl:overflow-x-hidden xl:overflow-y-auto">
         {SECCIONES_EVAL.map(([id, t], i) => { const [est] = f.estado(id), on = activa === id; return (
