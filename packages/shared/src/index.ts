@@ -154,3 +154,4 @@ export * from './correo-agenda.js';
 export * from './correo-clinico.js';
 export * from './validacion.js';
 export * from './visitas.js';
+export * from './respaldos.js';

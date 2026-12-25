@@ -210,6 +210,12 @@ tokens releídos) gasta mucho más que el trabajo nuevo. Reglas:
 
 ## 6. Dónde quedamos (25-dic-2026)
 
+> **Respaldos · res-1 (25-dic, Carlos eligió este plan).** Respaldo diario cifrado de toda la base, regla 7/4/12, pantalla
+> en `/base-datos` › Respaldos y herramienta para restaurar en una base vacía (`docs/restaurar-respaldo.md`). Migración
+> **148** (la siguiente es la 149). Detalle en `docs/plan-respaldos.md` §7. **Falta que Carlos** cree la clave de
+> recuperación en producción y descargue un respaldo antes de lim-2 (30-dic), más la copia por FTP de la carpeta privada.
+> Sigue res-2: copia en OneDrive, archivos incluidos (necesita la app de Microsoft con permisos de Graph).
+
 > **Parte B · Evaluación médica, fallas primero (24-dic, Carlos: «tiene varios inconvenientes»).** Lo lleva esta cuenta;
 > **Pacientes lo lleva la otra** (aquí quedó un avance sin PR en la rama `claude/project-thread-xmkxsy`). Corregidas 9
 > fallas (se borraba lo escrito, la firma del paciente no dibujaba, laboratorio mal leído…): ficha

@@ -134,6 +134,9 @@ Falta hacer en el servidor (solo Carlos):
 - [ ] **Plan de SmarterASP:** anotar aquí el nombre del plan, sus límites (CPU, memoria, conexiones a PostgreSQL) y la
       política de respaldos (cada cuánto y cuántos días). Con eso se ajustan `PG_POOL_MAX` y los procesos de iisnode
       (`nodeProcessCountPerApplication`, hoy 1) para muchos usuarios a la vez.
+- [ ] **Respaldos automáticos (res-1):** entrar a `/base-datos` › Respaldos, crear la clave de recuperación y guardarla
+      fuera de Ecognia (sin ella no se hace ningún respaldo). Crear uno, descargarlo y comprobar que abre. Poner
+      `ALERTA_ERRORES_A` en `.env.production` para recibir el aviso si falla. Cuando el sitio tenga HTTPS, cambiar la clave.
 - [ ] **Respaldo propio y prueba de restauración** (en la Mac de Carlos, nunca en el repo ni en el chat; la copia tiene
       datos de pacientes, guardarla cifrada):
       `brew install postgresql@18`, luego

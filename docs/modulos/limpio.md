@@ -83,7 +83,10 @@ el default de la derecha hasta que Carlos diga otra cosa:
 
 ### 4c. El 30 de diciembre, paso a paso (lim-2)
 
-1. Carlos hace el **respaldo completo** de la base (`pg_dump -Fc`) y lo guarda fuera del servidor y del repositorio.
+1. Carlos hace el **respaldo completo** de la base (`/base-datos` › Respaldos › «Crear respaldo ahora» y «Descargar», o
+   `pg_dump -Fc`) y lo guarda fuera del servidor y del repositorio. Se comprueba que abre con
+   `node tools/restaurar-respaldo.mjs ARCHIVO.eco`. **También copia por FTP la carpeta privada de archivos:** el respaldo
+   de la base no trae las imágenes y el paso 4 borra las carpetas clínicas.
 2. Copia final de pacientes desde `/migracion` (D4) y revisión de la ficha de algunos pacientes.
 3. **Plan sin cambios:** `node tools/limpiar-datos.mjs`. Muestra qué se borra, qué se queda, qué se reinicia, las carpetas
    de archivos y los puntos de §4b. Se detiene si hay una tabla sin clasificar o una referencia que se rompería.
