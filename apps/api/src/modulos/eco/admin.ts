@@ -20,7 +20,7 @@ export async function leerAdmin(): Promise<AdminEco> {
         mode() WITHIN GROUP (ORDER BY coalesce(elegido, CASE WHEN sirvio = false THEN NULL ELSE tema END)) AS sugerido
       FROM sistema.eco_preguntas WHERE clave IS NOT NULL AND atendida_en IS NULL AND creado_en >= now() - interval '90 days'
       GROUP BY clave ORDER BY veces DESC, max(id) DESC LIMIT 100`),
-    sel<Record<string, unknown>>(`SELECT f.id, f.frase, f.tema, to_char(f.creado_en, 'YYYY-MM-DD') AS creada, nullif(trim(coalesce(u.nombre, '') || ' ' || coalesce(u.apellido, '')), '') AS por
+    sel<Record<string, unknown>>(`SELECT f.id, f.frase, f.tema, to_char(f.creado_en, 'YYYY-MM-DD') AS creada, u.nombre AS por
       FROM sistema.eco_frases f LEFT JOIN seguridad.usuarios u ON u.id = f.creado_por WHERE f.deleted_at IS NULL ORDER BY f.id DESC LIMIT 200`),
   ]);
   const n = (v: unknown) => Number(v ?? 0);
