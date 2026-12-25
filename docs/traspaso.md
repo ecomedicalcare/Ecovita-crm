@@ -1140,10 +1140,10 @@ abiertos, y continúa donde quedó». Con eso basta: la rama y el PR guardan el 
 - **Notas de evolución, Parte B M0-M7 (25-dic, esta cuenta):** rama `modulo/notas_evolucion`. Primero las fallas de datos
   y guardado (lista en `docs/modulos/notas_evolucion.md`), con fusión automática; después el rediseño, que espera la
   aprobación de Carlos. Historia clínica la lleva la otra cuenta (`modulo/historia-clinica`).
-- **Consultorio con-4 (25-dic, hilo aparte):** rama `claude/project-thread-40yeq9`. con-1 a con-3 publicadas (PR #556). con-4
-  = documentos dentro de la consulta, licencia médica y constancia de asistencia (migración **150**; la siguiente es la
-  151). Decisiones D7 y D8 en `docs/plan-consultorio.md`. Espera que Carlos apruebe cómo se ve para fusionar. Sigue con-5
-  (panel del médico). Evaluación médica va en otro hilo y Pacientes en la otra cuenta: este hilo no los toca.
+- **Consultorio con-5 (25-dic, hilo aparte):** rama `claude/project-thread-40yeq9`. con-1 a con-4 publicadas (PR #556 y
+  #562; la siguiente migración es la 151). con-5 = panel del médico con seis tarjetas de solo lo suyo. Espera que Carlos
+  apruebe cómo se ve para fusionar. Sigue con-6 (tarjetas otorgadas y Paneles por rol). Evaluación médica va en otro hilo
+  y Pacientes en la otra cuenta: este hilo no los toca.
 - **Skills externas (20-dic, esta cuenta):** rama `modulo/skills-externas`: ponytail, obsidian-skills y ui-ux-pro-max
   como marketplaces en `.claude/settings.json`; spec-kit con `specify init` (skills `speckit-*` y `.specify/`). Notas y
   commits en `.claude/skills/FUENTES-EXTERNAS.md`. Los 14 documentos de base de la otra cuenta están en el PR #495 (abierto).

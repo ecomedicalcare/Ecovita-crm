@@ -1,6 +1,6 @@
 import { useNavigate } from 'react-router-dom';
 import type { AgendaDash, DatosDash, KpiRep } from '@ecovita/shared';
-import { Alternar, Boton, Icono, TarjetaCifra, cambioCifra, nf, moneyCorto, Tarjeta } from '@/kit';
+import { Boton, Icono, TarjetaCifra, cambioCifra, nf, moneyCorto, Tarjeta } from '@/kit';
 import { useAuth } from '@/auth/AuthContext';
 import { cn } from '@/lib/utils';
 import { FalloBloque } from './Estados';
@@ -59,28 +59,26 @@ export function Pulso({ d, privado }: { d: DatosDash; privado: boolean }) {
   );
 }
 
-export function Principal({ d, privado, uid, onMios }: { d: DatosDash; privado: boolean; uid: number; onMios: (mias: boolean) => void }) {
+export function Principal({ d, privado, uid }: { d: DatosDash; privado: boolean; uid: number }) {
   const ag = d.agenda;
   if (!ag && !d.finanzas) return null;
   return (
     <div className={PRINCIPAL}>
       {ag && !ag.ok ? <FalloBloque titulo="Citas por día" error={ag.error} /> : d.permisos.graficos && <GraficaPrincipal d={d} uid={uid} privado={privado} />}
-      {ag?.ok && <Hoy a={ag.d} d={d} privado={privado} onMios={onMios} junto={d.permisos.graficos} />}
+      {ag?.ok && <Hoy a={ag.d} d={d} privado={privado} junto={d.permisos.graficos} />}
     </div>
   );
 }
 
 /** `junto`: va al lado de la gráfica principal, que fija el alto de la fila. */
-function Hoy({ a, d, privado, onMios, junto }: { a: AgendaDash; d: DatosDash; privado: boolean; onMios: (mias: boolean) => void; junto: boolean }) {
+function Hoy({ a, d, privado, junto }: { a: AgendaDash; d: DatosDash; privado: boolean; junto: boolean }) {
   const ir = useNavigate(), { puede } = useAuth();
   const fi = d.finanzas?.ok ? d.finanzas.d : null;
   return (
     <Tarjeta libre como="article" clase={cn(TARJETA, junto && 'alto-fila scroll-fino')}>
       <header className={TARJETA_CAB}>
         <span className={TARJETA_ICO}><Icono n="sun" /></span>
-        <div className={TARJETA_TIT}><h3>{d.mios.activo ? 'Mi día' : 'Hoy'}</h3><p>{d.mios.activo ? 'Tus citas' : 'Próximas citas'} · toca una para abrirla</p></div>
-        {d.mios.disponible && <Alternar etiqueta="De quién son las citas" valor={d.mios.activo ? 'mias' : 'todas'} onCambiar={(v) => onMios(v === 'mias')}
-          opciones={[{ valor: 'mias', etiqueta: 'Mías' }, { valor: 'todas', etiqueta: 'Todas' }]} />}
+        <div className={TARJETA_TIT}><h3>Hoy</h3><p>Próximas citas · toca una para abrirla</p></div>
         {puede('puede_ver_citas') && <Boton variante="ghost" tamano="sm" icono="arrow-right" onClick={() => ir('/agenda')}>Abrir la agenda</Boton>}
       </header>
       <div className={HOY_CIFRAS}>

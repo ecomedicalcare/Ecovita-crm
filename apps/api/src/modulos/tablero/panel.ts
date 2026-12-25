@@ -20,6 +20,9 @@ export async function vistaDe(uid: number): Promise<PerfilDash | null> {
   return f && esPerfilDash(f.vista) ? f.vista : null;
 }
 
+/** El perfil que le toca: el que le fijaron o, si no, el de su rol. */
+export const perfilPropio = async (uid: number, rol: string): Promise<PerfilDash> => (await vistaDe(uid)) ?? perfilDeRol(rol);
+
 export async function leerPanelDe(id: number): Promise<PanelUsuarioDash> {
   const u = await uno<{ rol: string }>('SELECT rol FROM seguridad.usuarios WHERE id = :id AND deleted_at IS NULL', { id });
   const f = await filaPanel(id), v = await permisosDe(id).catch(() => ({} as Record<string, number>));

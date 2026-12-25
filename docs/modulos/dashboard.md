@@ -320,3 +320,17 @@ revisión del 3-dic: va aparte porque toca a todos los módulos).
   «Ticket promedio»), «Actualizar solo: sí/no»; el CSV se llama `panel-<desde>_<hasta>.csv`, se titula «Panel
   principal · Ecognia» y lleva las fechas en dd/mm/aaaa.
 - Capturas de antes y después en `/mnt/project-files/inicio-cierre/`. axe sin fallas; sin página más ancha.
+
+## con-5 · Panel del médico (25-dic-2026)
+Plan `docs/plan-consultorio.md` §4.2 y §4.3. El perfil «Mi consulta» deja de traer las secciones del centro.
+- [x] Seis tarjetas: Por atender hoy, En consulta, Seguimientos (14 días y vencidos), Por firmar (evaluaciones, notas e
+  informes de PACS en borrador), Mi agenda (7 días, con feriados y ausencias) y Mis cifras (semana, mes y diagnósticos de 90
+  días). Cada una muestra 6 filas y el total, y falla sola con su «Reintentar».
+- [x] «Atender siguiente» pasa a consulta al primero que espera en la sala.
+- [x] Mi panel ordena y oculta estas tarjetas; lo ordenado en otro perfil se conserva.
+- [x] CSV sin nombres de pacientes; la instantánea dice «Mi consulta» y respeta el modo privado.
+- **De quién son los datos lo decide la API** (`tablero/medico.ts`): el médico sale de la sesión y no se consulta ningún
+  bloque del centro. Pedir `vista` o `mios` por la URL no cambia nada. Sin ficha de médico no se consulta nada.
+- «Mías / Todas» solo le sale al superadmin que también es médico. El superadmin sin ficha ve lo de todos.
+- El modo reunión sin clave responde 403 a quien tiene este panel, porque son cifras del centro. El enlace con clave sigue.
+- Un médico que necesite números del centro recibe otra vista en Gestionar usuario › Panel principal.

@@ -40,6 +40,14 @@ export const VACIO = 'm-0 flex items-center gap-1.5 text-sm text-muted-foregroun
 
 /** Pulso: KPIs que se acomodan solos. */
 export const PULSO = 'grid grid-cols-pulso gap-4';
+/** Tarjetas del médico (con-5): dos por fila desde 1024 px, con el mismo alto; una sola en lo demás. */
+export const REJILLA_MEDICO = 'grid min-w-0 grid-cols-1 gap-6 lg:grid-cols-2';
+/** Fila del panel del médico: nada se corta; si no cabe, el nombre va en varias líneas y el estado baja alineado con él. */
+export const FILA_MIA =
+  'flex min-h-12 min-w-0 flex-1 basis-56 flex-wrap items-center gap-2 rounded-md px-2 py-2 text-left text-foreground focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-ring [&>b]:grid [&>b]:w-24 [&>b]:flex-none [&>b]:text-sm [&>b]:leading-tight [&>b]:whitespace-nowrap [&>b]:tabular-nums [&>b_small]:text-xs [&>b_small]:font-semibold [&>b_small]:text-muted-foreground';
+export const FILA_MIA_T = 'grid min-w-0 flex-1 basis-40 wrap-anywhere [&_strong]:text-sm [&_small]:text-xs [&_small]:text-muted-foreground';
+export const FILA_MIA_D = 'flex min-w-0 flex-1 basis-40 flex-wrap items-center gap-2';
+export const FILA_MIA_E = 'flex min-w-0 flex-wrap gap-2';
 /** Gráfica principal + Hoy. */
 export const PRINCIPAL = 'grid grid-cols-principal items-stretch gap-4';
 

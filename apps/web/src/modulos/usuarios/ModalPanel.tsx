@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { PERFILES_DASH, PERMISOS_BLOQUE_DASH, tienePermiso, type ModuloDashId, type PanelUsuarioDash, type PerfilDash, type PermisoPedido } from '@ecovita/shared';
+import { PERFILES_DASH, PERMISOS_BLOQUE_DASH, PERMISOS_TARJETA_MEDICO, TARJETAS_MEDICO, tienePermiso, type ModuloDashId, type PanelUsuarioDash, type PerfilDash, type PermisoPedido } from '@ecovita/shared';
 import { Boton, Icono, Interruptor, Modal, toast } from '@/kit';
 import * as api from './api';
 import { filaPanel, LISTA_PANEL, NOTA_PANEL, PIE_PANEL } from '../inicio/clases';
@@ -34,7 +34,10 @@ export function ModalPanel({ u, onCerrar }: { u: { id: number; nombre: string } 
     return () => { vivo = false; };
   }, [u]);
   const tiene = (ps: readonly PermisoPedido[]) => !!d && ps.some((p) => tienePermiso(d.permisos, d.rol, p));
-  const ven = TARJETAS.filter(([, , b]) => tiene(PERMISOS_BLOQUE_DASH[b])).length;
+  // El panel del médico trae sus propias seis tarjetas (con-5)
+  const lista: [string, string, string, readonly PermisoPedido[]][] = (vista || d?.automatica) === 'medico'
+    ? TARJETAS_MEDICO.map(([k, t, ico]) => [t, ico, k, PERMISOS_TARJETA_MEDICO[k]]) : TARJETAS.map(([t, ico, b]) => [t, ico, b, PERMISOS_BLOQUE_DASH[b]]);
+  const ven = lista.filter(([, , , ps]) => tiene(ps)).length;
   const guardar = async (cuerpo: Parameters<typeof api.guardarPanel>[1], msg: string) => {
     if (!u) return;
     setOcupado(true);
@@ -53,10 +56,10 @@ export function ModalPanel({ u, onCerrar }: { u: { id: number; nombre: string } 
             </select>
           </label>
           <div>
-            <span className="ck-label">Qué verá · {d.rol === 'superadmin' ? 'todas las tarjetas (superadministrador)' : `${ven} de ${TARJETAS.length} tarjetas`}</span>
+            <span className="ck-label">Qué verá · {d.rol === 'superadmin' ? 'todas las tarjetas (superadministrador)' : `${ven} de ${lista.length} tarjetas`}</span>
             <ul className={LISTA_PANEL}>
-              {TARJETAS.map(([t, ico, b]) => {
-                const ps = PERMISOS_BLOQUE_DASH[b], si = tiene(ps);
+              {lista.map(([t, ico, b, ps]) => {
+                const si = tiene(ps);
                 return (
                   <li key={b} className={filaPanel(si)}>
                     <Icono n={ico} /><span>{t}</span>
