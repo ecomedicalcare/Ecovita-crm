@@ -5,6 +5,7 @@ import { useAuth } from '@/auth/AuthContext';
 import { alternarTemaGota, Boton, Icono, IconoLucide, useTema } from '@/kit';
 import { moduloDeRuta, tituloDeRuta, MODULOS_MENU, puedeVer } from '../catalogo';
 import { useBarra } from '../estado';
+import { abrirEco } from '../eco/abrir';
 import { abrirCrear, accionesCrear, ejecutarCrear } from '../crear';
 import { useMarco } from '../useDatosMarco';
 import { avisoHeader } from './avisoHeader';
@@ -99,6 +100,7 @@ export function Encabezado() {
         kw: `crear nuevo nueva ${x.kw}`,
         run: () => ejecutarCrear(x, navegar),
       })),
+      { key: 'a-eco', label: 'Preguntarle a Eco', icon: 'message-circle-question', kw: 'ayuda asistente chat como se hace donde esta', run: abrirEco },
       {
         key: 'a-tema',
         label: 'Cambiar a modo claro u oscuro',
@@ -203,6 +205,9 @@ export function Encabezado() {
           }}
         >
           <Icono n="search" />
+        </button>
+        <button className={BOTON_CAB} type="button" title="Preguntarle a Eco" aria-label="Preguntarle a Eco" aria-haspopup="dialog" onClick={abrirEco}>
+          <Icono n="message-circle-question" />
         </button>
         <Notificaciones
           contadores={datos?.contadores ?? null}
