@@ -25,7 +25,7 @@ function Audiograma({ od, oi }: { od: Umbrales; oi: Umbrales }) {
   const pts = (u: Umbrales) => FRECUENCIAS.map((f, i) => [i, u[String(f)]] as const).filter(([, v]) => v != null) as [number, number][];
   const linea = (u: Umbrales) => pts(u).map(([i, v]) => `${x(i)},${y(v)}`).join(' ');
   return (
-    <svg className="block h-auto w-full max-w-2xl" viewBox="0 0 610 300" role="img" aria-label="Audiograma: umbrales del oído derecho (círculos rojos) y del izquierdo (cruces azules)">
+    <svg className="block h-auto w-full max-w-2xl min-w-xl" viewBox="0 0 610 300" role="img" aria-label="Audiograma: umbrales del oído derecho (círculos rojos) y del izquierdo (cruces azules)">
       {ZONAS_AUDIO.map(([a, b, , c]) => <rect key={a} x={X0} y={y(Math.max(a, DB0))} width={X1 - X0} height={y(Math.min(b + 1, DB1)) - y(Math.max(a, DB0))} fill={c} opacity=".1" />)}
       {Array.from({ length: 14 }, (_, k) => DB0 + k * 10).map((db) => <g key={db}><line x1={X0} x2={X1} y1={y(db)} y2={y(db)} className="stroke-border" />
         <text x={X0 - 8} y={y(db) + 3} textAnchor="end" fontSize="10" className="fill-muted-foreground">{db}</text></g>)}
@@ -59,7 +59,7 @@ export function Audio({ f, d }: { f: Fe; d: FormEval }) {
                 <td className="min-w-12 text-center"><b className={cn('font-semibold tabular-nums', l && TEXTO[TONO[l[1]]])} title={l?.[0]}>{pta(a[o]) ?? '—'}</b></td></tr>); })}</tbody></table>
         </div>
         <div className="grid min-w-0 grid-cols-1 gap-4 @3xl:grid-cols-3">
-          <div className="min-w-0 @3xl:col-span-2"><Audiograma od={a.od} oi={a.oi} /></div>
+          <div className="scroll-sutil min-w-0 overflow-x-auto @3xl:col-span-2" role="group" aria-label="Audiograma" tabIndex={0}><Audiograma od={a.od} oi={a.oi} /></div>
           <div className="grid min-w-0 content-start gap-4">
             {OIDOS.map(([o, corta, largo]) => { const l = leerOido(a[o]); return <div key={o} className="grid gap-1 text-sm">
               <span className="flex items-center gap-2 font-semibold"><span aria-hidden="true" className={o === 'od' ? 'text-destructive-texto' : 'text-info-texto'}>{o === 'od' ? '○' : '✕'}</span> {largo} ({corta})</span>

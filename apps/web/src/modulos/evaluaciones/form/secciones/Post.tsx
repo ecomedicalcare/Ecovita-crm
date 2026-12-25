@@ -41,7 +41,7 @@ function Lista({ f, k, titulo, ico, ph, max }: { f: Fe; k: keyof PostEval; titul
   const agregar = () => { const x = txt.trim(); if (!x) return; if (!l.includes(x)) poner([...l, x]); setTxt(''); };
   return (
     <div className="grid min-w-0 grid-cols-1 content-start gap-2">
-      <h4 className="m-0 flex min-h-6 items-center gap-2 text-sm font-medium [&>svg]:size-4 [&>svg]:text-muted-foreground"><Icono n={ico} /> {titulo} {l.length > 0 && <Conteo>{l.length}</Conteo>}</h4>
+      <h4 className="m-0 flex min-h-6 min-w-0 flex-wrap items-center gap-2 text-sm font-medium [&>svg]:size-4 [&>svg]:text-muted-foreground"><Icono n={ico} /> {titulo} {l.length > 0 && <Conteo>{l.length}</Conteo>}</h4>
       {l.length ? <ul className={LISTA}>{l.map((x, i) => <li key={`${i}${x}`} className="flex min-w-0 items-center gap-2 rounded-md bg-muted p-2 text-sm"><span className="min-w-0 flex-1 break-words">{x}</span>
         {!f.ro && <BotonIcono icono="x" etiqueta={`Quitar: ${x}`} onClick={() => poner(l.filter((_, j) => j !== i))} />}</li>)}</ul>
         : <p className={AYUDA}>{f.ro ? 'Sin registros.' : 'Vacío: escribe uno o usa «Generar automáticamente».'}</p>}

@@ -15,7 +15,7 @@ export function Datos({ f, d }: { f: Fe; d: FormEval }) {
     ['Teléfono', p.telefono || '—'], ['Correo', p.email || '—'], ['Dirección', p.direccion || '—']];
   return (
     <Seccion id="datos" f={f} extra={<BotonEnlace variante="ghost" tamano="sm" icono="external-link" href={`/pacientes/${p.id}`}>Ficha del paciente</BotonEnlace>}>
-      <dl className={`${REJA4} m-0`}>{kv.map(([k, v]) => <div key={k} className="grid min-w-0 content-start gap-1"><dt className="text-xs text-muted-foreground">{k}</dt><dd className="m-0 text-sm font-medium break-words">{v}</dd></div>)}</dl>
+      <dl className={`${REJA4} m-0`}>{kv.map(([k, v]) => <div key={k} className="grid min-w-0 content-start gap-1"><dt className="text-xs text-muted-foreground">{k}</dt><dd className="m-0 text-sm font-medium wrap-anywhere">{v}</dd></div>)}</dl>
     </Seccion>
   );
 }

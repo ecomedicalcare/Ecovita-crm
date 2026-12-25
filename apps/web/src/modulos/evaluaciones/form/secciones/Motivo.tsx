@@ -47,7 +47,7 @@ export function Motivo({ f, d }: { f: Fe; d: FormEval }) {
   return (
     <Seccion id="motivo" f={f}>
       {!f.ro && <p className={AYUDA}>Elige el tipo de certificado y luego el motivo exacto. Si no está en la lista, escríbelo.</p>}
-      <GrupoOpciones etiqueta="Tipo de certificado" multiple columnas={3}>
+      <GrupoOpciones etiqueta="Tipo de certificado" multiple columnas={3} className="xxs:grid-cols-1">
         {MOTIVOS_EVAL.map(([c, t, ic, ops]) => { const on = m.cat.includes(c), n = m.op.filter((o) => ops.some(([k]) => k === o)).length; return (
           <Opcion key={c} multiple icono={ic} className={LEER} seleccionado={on} disabled={f.ro} detalle={on && n > 0 ? `${n} motivo${n === 1 ? '' : 's'}` : undefined} onClick={() => alternarCat(c)}>{t}</Opcion>); })}
       </GrupoOpciones>

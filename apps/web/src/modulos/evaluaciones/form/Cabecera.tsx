@@ -1,6 +1,6 @@
 import { Link } from 'react-router-dom';
 import type { FormEval } from '@ecovita/shared';
-import { Codigo, Icono, Tarjeta, abrirMenu, Boton, BotonEnlace, fecha, iniciales, toast } from '@/kit';
+import { Codigo, Icono, Tarjeta, abrirMenu, Boton, BotonEnlace, fecha, fechaHora, iniciales, toast } from '@/kit';
 import { Aviso } from '@/components/ecognia/Bloques';
 import { Insignia } from '@/components/ecognia/Insignias';
 import type { Tono } from '@/components/ecognia/tonos';
@@ -73,7 +73,7 @@ export function Cabecera({ d, f, nombre, recien, reabrir, eliminar }: { d: FormE
 export function AvisosEstado({ d, ro }: { d: FormEval; ro: boolean }) {
   return <>
     {ro && d.id > 0 && <Aviso tono="aviso" icono="lock">{d.estado === 'anulado' ? 'Evaluación anulada: solo lectura.'
-      : d.estado === 'finalizado' ? `Evaluación firmada${d.firmado ? ` el ${d.firmado.en} por ${d.firmado.por}` : ''}: no se edita. Para corregirla, «Reabrir para corregir» (con su motivo).`
+      : d.estado === 'finalizado' ? `Evaluación firmada${d.firmado ? ` el ${fechaHora(d.firmado.en)} por ${d.firmado.por}` : ''}: no se edita. Para corregirla, «Reabrir para corregir» (con su motivo).`
         : d.perm.crear ? 'Solo lectura. Usa «Editar evaluación» para corregirla.' : 'Solo lectura: no tienes permiso para editar evaluaciones.'}</Aviso>}
     {d.estado === 'solicitada' && <Aviso tono="info" icono="calendar-plus">Solicitada desde la Agenda{d.cita ? ` (cita #${d.cita.id} del ${d.cita.fecha}${d.cita.estudio ? ` · ${d.cita.estudio}` : ''})` : ''}: llénala y, al terminar, «Completar y firmar».</Aviso>}
   </>;

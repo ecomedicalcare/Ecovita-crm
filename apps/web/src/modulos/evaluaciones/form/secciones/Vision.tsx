@@ -1,5 +1,6 @@
 import { SNELLEN, VISION_COLORES, type VisionEval } from '@ecovita/shared';
 import { Boton, CampoArea, Estados, Rotulo, Seleccion, type OpcionEstado } from '@/kit';
+import { cn } from '@/lib/utils';
 import { NotaCampo } from '@/components/ecognia/Bloques';
 import { AREA, LEER_LISTA, REJA2, TONO } from '../clases';
 import { SI_NO } from '../Prueba';
@@ -33,16 +34,16 @@ export function sugerenciasVision(v: VisionEval): Sugerencia[] {
 export function Vision({ f }: { f: Fe }) {
   const v = f.ex.vision, set = (x: Partial<VisionEval>) => f.ponerEx('vision', { ...v, ...x }), i = interpretar(v);
   const fila = (titulo: string, od: Ojo, oi: Ojo, apagada: boolean) => (
-    <tr><th scope="row" className="py-1 pr-2 text-left font-medium">{titulo}</th>
-      {([[od, 'OD'], [oi, 'OI']] as const).map(([c, ojo]) => <td key={c} className="p-1"><Seleccion className={f.ro ? LEER_LISTA : undefined} aria-label={`${ojo} ${titulo.toLowerCase()}`} valor={v[c]} deshabilitada={f.ro || apagada}
+    <tr className="xxs:grid xxs:grid-cols-2 xxs:gap-x-2"><th scope="row" className="py-1 pr-2 text-left font-medium xxs:col-span-2">{titulo}</th>
+      {([[od, 'OD'], [oi, 'OI']] as const).map(([c, ojo]) => <td key={c} className="p-1 xxs:px-0"><Seleccion className={cn('xxs:[&_button]:gap-0 xxs:[&_button]:px-1', f.ro && LEER_LISTA)} aria-label={`${ojo} ${titulo.toLowerCase()}`} valor={v[c]} deshabilitada={f.ro || apagada}
         onCambiar={(x) => set({ [c]: x })} opciones={[{ valor: '', etiqueta: '—' }, ...SNELLEN.map((x) => ({ valor: x, etiqueta: x }))]} /></td>)}</tr>);
   return (
     <Seccion id="vision" f={f} sugerencias={sugerenciasVision(v)}
       extra={!f.ro && <Boton variante="ghost" tamano="sm" icono="check-check" onClick={() => set({ od_sc: '20/20', oi_sc: '20/20', colores: v.colores || 'normal' })}>20/20 ambos ojos</Boton>}>
       <div className={REJA2}>
         <div className="grid min-w-0 content-start gap-2">
-          <table className="w-full table-fixed text-sm" aria-label="Agudeza visual (Snellen)">
-            <thead><tr className="text-xs text-muted-foreground"><td /><th scope="col" className="p-1 text-left font-medium">Ojo derecho (OD)</th><th scope="col" className="p-1 text-left font-medium">Ojo izquierdo (OI)</th></tr></thead>
+          <table className="w-full table-fixed text-sm xxs:block [&>*]:xxs:block" aria-label="Agudeza visual (Snellen)">
+            <thead><tr className="text-xs text-muted-foreground xxs:grid xxs:grid-cols-2 xxs:gap-x-2"><td className="xxs:hidden" /><th scope="col" className="p-1 text-left font-medium xxs:px-0">Ojo derecho (OD)</th><th scope="col" className="p-1 text-left font-medium xxs:px-0">Ojo izquierdo (OI)</th></tr></thead>
             <tbody>{fila('Sin corrección', 'od_sc', 'oi_sc', false)}{fila('Con corrección', 'od_cc', 'oi_cc', v.lentes !== 'si')}</tbody>
           </table>
           {i && <NotaCampo tono={TONO[i[1]]} className="text-sm [&_svg]:mt-0.5">{i[0]}</NotaCampo>}

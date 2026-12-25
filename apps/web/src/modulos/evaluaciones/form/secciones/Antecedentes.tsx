@@ -79,7 +79,7 @@ export function Habitos({ f }: { f: Fe }) {
     <Seccion id="habitos" f={f} extra={<BotonNegar f={f} l={ANT_HABITOS} />}>
       <Grupo f={f} l={ANT_HABITOS} />
       <div className="grid min-w-0 gap-2"><Rotulo>Actividad física</Rotulo>
-        <GrupoOpciones etiqueta="Actividad física" columnas={4}>
+        <GrupoOpciones etiqueta="Actividad física" columnas={4} className="xxs:grid-cols-1">
           {ACTIVIDAD_FISICA.map(([v, l, ic]) => <Opcion key={v || 'nada'} icono={ic} className={LEER} seleccionado={af === v} disabled={f.ro} onClick={() => f.poner({ epi_actividad_fisica: v })}>{l}</Opcion>)}
         </GrupoOpciones></div>
     </Seccion>

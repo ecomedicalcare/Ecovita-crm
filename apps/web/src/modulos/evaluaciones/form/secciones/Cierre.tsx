@@ -29,7 +29,7 @@ function Vigencia({ f, d }: { f: Fe; d: FormEval }) {
     <Bloque titulo="Vigencia" icono="timer">
       <p className={APOYO}>Empieza a contar el día que se firma la evaluación.</p>
       <div className="grid min-w-0 grid-cols-1 items-start gap-4 @3xl:grid-cols-3">
-        <GrupoOpciones etiqueta="Tiempo de vigencia" columnas={2} className="@xl:grid-cols-4 @3xl:col-span-2">
+        <GrupoOpciones etiqueta="Tiempo de vigencia" columnas={2} className="xxs:grid-cols-1 @xl:grid-cols-4 @3xl:col-span-2">
           {OPCIONES.map((o) => <Opcion key={o} className={LEER} seleccionado={!otro && dias === o} disabled={f.ro} onClick={() => { setOtro(false); f.setDias(o); }}>{o} días</Opcion>)}
         </GrupoOpciones>
         <CampoNumero aria-label="Otra vigencia, en días" unidad="días" min={1} max={3650} placeholder={f.ro ? undefined : 'Otra cantidad'} valor={otro && dias ? dias : ''} readOnly={f.ro}
