@@ -160,6 +160,12 @@ export function PestanasGoo({ pestanas, activa, onCambiar, paneles, entre, contr
     // doc-2b: también cuando llegan las pestañas (las de idioma se arman al cargar los datos)
   }, [activa, paneles, url, controla, pestanas.length > 0]); // eslint-disable-line react-hooks/exhaustive-deps
 
+  // La pestaña activa cambia de ancho cuando le sale o le crece el número: la pastilla la sigue (la barra mide igual)
+  const medidas = pestanas.map((p) => `${p.etiqueta}·${p.contador ?? ''}`).join('|');
+  useLayoutEffect(() => {
+    if (bar.current?.classList.contains('is-ready') && !mov.current?.animando()) mov.current?.posicionar(tabDe(previa.current));
+  }, [medidas]); // eslint-disable-line react-hooks/exhaustive-deps
+
   const elegir = (v: string) => {
     if (v === activa) return;
     onCambiar(v);

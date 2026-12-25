@@ -1,6 +1,6 @@
 /** Signos vitales con una sola tabla (fcu-1): la misma cifra se califica igual en todo Ecognia. Datos ficticios. */
 import { describe, expect, it } from 'vitest';
-import { bandaNormalSv, evaluarSv, fueraDeLoPosibleSv, imcSv, leerSv, peorTaSv, sentidoSv, svDe } from '../src/index';
+import { resumenAlergias, bandaNormalSv, evaluarSv, fueraDeLoPosibleSv, imcSv, leerSv, peorTaSv, sentidoSv, svDe } from '../src/index';
 
 describe('signos vitales · clasificación única', () => {
   it('presión según ACC/AHA 2017: 125 es «Elevada», no normal', () => {
@@ -62,5 +62,16 @@ describe('signos vitales · lectura para mostrar', () => {
   });
   it('sin signos no hay nada que mostrar', () => {
     expect(leerSv({})).toEqual([]);
+  });
+});
+
+describe('resumen clínico · alergias', () => {
+  it('registradas, negadas o sin preguntar; las graves primero', () => {
+    const r = resumenAlergias([{ agente: 'Polen', severidad: 'leve' }, { agente: 'Penicilina', severidad: 'anafilaxia' }]);
+    expect(r.estado).toBe('registradas');
+    expect(r.graves).toBe(true);
+    expect(r.ordenadas.map((a) => a.agente)).toEqual(['Penicilina', 'Polen']);
+    expect(resumenAlergias([], ['alergias'])).toMatchObject({ estado: 'niega', texto: 'Niega alergias', graves: false });
+    expect(resumenAlergias([])).toMatchObject({ estado: 'sin_registrar', texto: 'Alergias sin registrar' });
   });
 });

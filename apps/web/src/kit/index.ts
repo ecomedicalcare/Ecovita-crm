@@ -40,6 +40,7 @@ export { Ilustracion, GrupoGlow, hidratarIconos, useHidratarIconos } from './mod
 export { aplicarTemaChart, colores as coloresChart, conAlfa } from './temaChart';
 // Piezas sobre shadcn con el aspecto del kit (Carlos, 1-dic-2026). El calendario va aparte: @/components/ecognia/Calendario
 export { Campo, CampoArea, Seleccion, type OpcionSeleccion } from '@/components/ecognia/Campos';
+export { CampoBuscar } from '@/components/ecognia/CampoBuscar';
 export { CampoNumero } from '@/components/ecognia/CampoNumero';
 export { Estados, type OpcionEstado } from '@/components/ecognia/Estados';
 export { Fecha, Hora } from '@/components/ecognia/CamposTiempo';

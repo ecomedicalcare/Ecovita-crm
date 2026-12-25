@@ -1,4 +1,11 @@
-import { useId, type ButtonHTMLAttributes, type ComponentProps, type CSSProperties, type ReactNode } from 'react';
+import {
+  useId,
+  type ButtonHTMLAttributes,
+  type ComponentProps,
+  type CSSProperties,
+  type KeyboardEvent,
+  type ReactNode,
+} from 'react';
 import { cn } from '@/lib/utils';
 import { Icono } from '@/kit/Icono';
 import { Checkbox } from '@/components/ui/checkbox';
@@ -21,6 +28,7 @@ export function Chip({
   color,
   icono,
   onQuitar,
+  amplio,
   className,
   children,
   ...resto
@@ -32,6 +40,8 @@ export function Chip({
   icono?: string;
   /** Si se da, el chip es una ficha de filtro aplicado con su botón para quitarla. */
   onQuitar?: () => void;
+  /** Texto largo (una línea de plantilla): pasa a varias líneas en vez de cortarse. */
+  amplio?: boolean;
   children: ReactNode;
 } & ButtonHTMLAttributes<HTMLButtonElement>) {
   const forma =
@@ -69,6 +79,7 @@ export function Chip({
         forma,
         'cursor-pointer px-3 [&>svg]:size-3.5',
         seleccionado ? ELEGIDO : 'border-border bg-card text-muted-foreground hover:bg-muted hover:text-foreground',
+        amplio && 'h-auto min-h-8 py-1 text-left',
         FOCO,
         APAGADO,
         className,
@@ -77,13 +88,26 @@ export function Chip({
     >
       {punto}
       {icono && <Icono n={icono} />}
-      <span className="truncate">{children}</span>
+      <span className={amplio ? 'min-w-0 break-words' : 'truncate'}>{children}</span>
       {contador != null && <Conteo>{contador}</Conteo>}
     </button>
   );
 }
 
 const COLUMNAS = { 2: 'grid-cols-2', 3: 'grid-cols-2 sm:grid-cols-3', 4: 'grid-cols-2 sm:grid-cols-3 lg:grid-cols-4' };
+
+/** Flechas, Inicio y Fin mueven el foco entre las opciones de una sola elección; Espacio o Enter elige (así, moverse no
+ * dispara una acción que pregunte o cambie el formulario). */
+function moverFoco(e: KeyboardEvent<HTMLDivElement>) {
+  const l = [...e.currentTarget.querySelectorAll<HTMLElement>('[role="radio"]:not(:disabled)')];
+  const i = l.indexOf(document.activeElement as HTMLElement);
+  const a = { ArrowRight: i + 1, ArrowDown: i + 1, ArrowLeft: i - 1, ArrowUp: i - 1, Home: 0, End: l.length - 1 }[
+    e.key
+  ];
+  if (i < 0 || a === undefined) return;
+  e.preventDefault();
+  l[(a + l.length) % l.length]?.focus();
+}
 
 export function GrupoOpciones({
   etiqueta,
@@ -103,6 +127,7 @@ export function GrupoOpciones({
     <div
       role={multiple ? 'group' : 'radiogroup'}
       aria-label={etiqueta}
+      onKeyDown={multiple ? undefined : moverFoco}
       className={cn('grid gap-2', COLUMNAS[columnas], className)}
     >
       {children}

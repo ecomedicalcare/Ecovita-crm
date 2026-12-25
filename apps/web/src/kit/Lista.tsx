@@ -40,8 +40,9 @@ export function Buscador({ valor, onCambiar, placeholder, etiqueta, clase, id, t
 }
 
 /** Caja de búsqueda con la lupa para un campo propio (un Autocompletar): el mismo aspecto que `Buscador`. */
-export function CajaBusqueda({ clase, children }: { clase?: string; children: ReactNode }) {
-  return <div className={cn('ck-search relative', clase)}><Icono n="search" />{children}</div>;
+export function CajaBusqueda({ clase, icono = 'search', children }: { clase?: string; /** Otro ícono, o una bandera. */ icono?: ReactNode; children: ReactNode }) {
+  return <div className={cn('ck-search relative', clase)}>
+    {typeof icono === 'string' ? <Icono n={icono} /> : <span className="pointer-events-none absolute top-1/2 left-3 z-1 flex -translate-y-1/2">{icono}</span>}{children}</div>;
 }
 
 /** Barra de la lista sin búsqueda: título y botones (Nuevo, Exportar…). */

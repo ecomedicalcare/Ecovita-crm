@@ -1,6 +1,7 @@
 import { useMemo, useState } from 'react';
 import type { TextosIdiomaCert } from '@ecovita/shared';
-import { PestanasGoo } from '@/kit';
+import { Campo, CampoArea, PestanasGoo } from '@/kit';
+import { SeccionPanel } from '@/components/ecognia/Bloques';
 import { ESPECIALIDAD_EN, ETIQUETAS, NACIONALIDAD_EN } from '../pdf/diccionario';
 import { FRASES_EN } from '../pdf/otros';
 
@@ -38,20 +39,13 @@ export function TextosIdioma({ textos, onCambiar }: { textos: TextosIdiomaCert; 
     onCambiar({ ...textos, [g]: { ...textos[g], ...Object.fromEntries(claves.map((x) => [x, v])) } });
   };
   return (
-    <section className="cxi__textos">
-      <h3 className="cxi__t">Textos del PDF en este idioma</h3>
-      <PestanasGoo className="cxi__tabs" etiqueta="Grupo de textos" activa={g} onCambiar={(v) => setG(v as Grupo)} pestanas={PEST.map((p) => ({ ...p, color: '#0284c7' }))} />
-      <div className="cxi__filas" role="tabpanel">
-        {filas.map(([k, es, en]) => {
-          const largo = en.length > 70, id = `cxi-${g}-${k.replace(/\W+/g, '_')}`;
-          return (
-            <div key={k} className={`cxi__fila${largo ? ' is-largo' : ''}`}>
-              <label htmlFor={id}><b>{es}</b><small>{en}</small></label>
-              {largo ? <textarea id={id} className="ck-input" rows={en.length > 300 ? 6 : 2} value={textos[g][k] ?? ''} placeholder={en} onChange={(e) => poner(k, e.target.value)} />
-                : <input id={id} className="ck-input" value={textos[g][k] ?? ''} placeholder={en} onChange={(e) => poner(k, e.target.value)} />}
-            </div>);
-        })}
+    <SeccionPanel titulo="Textos del PDF en este idioma" icono="text-quote" className="gap-4">
+      <PestanasGoo etiqueta="Grupo de textos" activa={g} onCambiar={(v) => setG(v as Grupo)} pestanas={PEST} />
+      <div className="scroll-fino grid max-h-96 items-start gap-4 overflow-y-auto p-1 sm:grid-cols-2" role="tabpanel" aria-label={PEST.find((p) => p.valor === g)?.etiqueta}>
+        {filas.map(([k, es, en]) => (en.length > 70
+          ? <CampoArea key={k} className="sm:col-span-2" etiqueta={es} ayuda={en} rows={en.length > 300 ? 6 : 2} value={textos[g][k] ?? ''} onChange={(e) => poner(k, e.target.value)} />
+          : <Campo key={k} etiqueta={es} ayuda={en} value={textos[g][k] ?? ''} onChange={(e) => poner(k, e.target.value)} />))}
       </div>
-    </section>
+    </SeccionPanel>
   );
 }

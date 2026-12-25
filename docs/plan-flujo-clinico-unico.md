@@ -51,7 +51,12 @@ documentos salen de esa atención. Los demás módulos son vistas y listas de lo
 - **fcu-1b (25-dic-2026):** pieza del kit `kit/SignosVitales.tsx` (lee con `leerSv()` de shared: presión junta, calificación
   en texto y cambio desde la atención anterior). La usan el detalle de consulta de Historia, la consulta leída del
   Consultorio (antes no marcaba nada fuera de lo normal) y la lectura y la vista rápida de Notas (`CifrasVitales` se quita).
-- Falta en fcu-1: el resumen clínico y la línea de tiempo comunes.
+- **fcu-1c (25-dic-2026):** `resumenAlergias()` (shared/resumen-clinico.ts) decide una vez si las alergias están
+  registradas, negadas o sin preguntar, cuáles son graves y en qué orden se muestran; lo usan el expediente de Historia
+  (cabecera y aviso de la pestaña) y el Consultorio. La línea de vida del paciente (Pacientes) suma las consultas de la
+  Historia, que no salían, y la fecha de la consulta toma `fecha_consulta` (las copiadas no traen `creado_en`).
+- La línea de tiempo del expediente de Historia (consulta a consulta, con cambios de signos) sigue siendo su propia vista;
+  la de Evaluación y la «Evolución» de Médicos se resuelven con fcu-2 y fcu-3, cuando esas pantallas cambien.
 
 Los hilos de interfaz (Historia clínica y Médicos por las 8 fases) no pulen lo que retira fcu-2 y hacen genéricas las
 piezas de fcu-1.

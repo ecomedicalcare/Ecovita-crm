@@ -111,4 +111,4 @@ Importantes se arreglan en la ronda; las Mejoras se le muestran a Carlos agrupad
 |---|---|---|---|
 | twm-pacs-a | ✅ Fusionada | 367 (14 992 → 14 625); 6 hojas borradas | #494 |
 | twm-pacs-b | 🔄 PR abierto | 647 (14 625 → 13 978); 12 hojas borradas | #497 |
-| twm-docmed-emitir | ⏳ Pendiente (Carlos la separó de con-4 el 25-dic-2026) | `docmed/emitir/emitir.css` y `certificados/modal/modal.css`, con capturas antes y después | — |
+| twm-docmed-emitir | 🟨 Hecha, espera la aprobación de Carlos (25-dic-2026) | Ventanas de Receta, Órdenes y Certificado con el kit: borradas `docmed/emitir/emitir.css` y `certificados/modal/modal.css`, y «Agregar idioma»; pieza nueva `CampoBuscar` | −249 líneas de CSS |
