@@ -1137,9 +1137,9 @@ Para retomar, decirle a la IA: «lee `docs/traspaso.md`, revisa `git log` de `ma
 abiertos, y continúa donde quedó». Con eso basta: la rama y el PR guardan el código; este archivo, el contexto.
 
 ### En curso
-- **Consultorio con-5 (25-dic, hilo aparte):** rama `claude/project-thread-40yeq9`. con-1 a con-4 publicadas (PR #556 y
-  #562; la siguiente migración es la 151). con-5 = panel del médico con seis tarjetas de solo lo suyo. Espera que Carlos
-  apruebe cómo se ve para fusionar. Sigue con-6 (tarjetas otorgadas y Paneles por rol). Evaluación médica va en otro hilo
+- **Consultorio con-6 (25-dic, hilo aparte):** rama `claude/project-thread-40yeq9`. con-1 a con-5 publicadas (PR #556,
+  #562 y #564). con-6 = el superadmin otorga las tarjetas del panel por usuario y por perfil (migración 151; la siguiente
+  es la 152). Espera que Carlos apruebe cómo se ve para fusionar. Sigue con-7 (panel de Recepción). Evaluación médica va en otro hilo
   y Pacientes en la otra cuenta: este hilo no los toca.
 - **Skills externas (20-dic, esta cuenta):** rama `modulo/skills-externas`: ponytail, obsidian-skills y ui-ux-pro-max
   como marketplaces en `.claude/settings.json`; spec-kit con `specify init` (skills `speckit-*` y `.specify/`). Notas y

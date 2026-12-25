@@ -1,4 +1,4 @@
-import type { AccionUsuario, PanelUsuarioDash, PerfilDash, ListaUsuarios, NuevoUsuario, PermisosResumen, PlantillasRoles, RespuestaAlta, RespuestaPerfil, RespuestaPlantilla } from '@ecovita/shared';
+import type { AccionUsuario, PanelesPorRol, PanelUsuarioDash, PanelUsuarioEntrada, PerfilDash, ListaUsuarios, NuevoUsuario, PermisosResumen, PlantillasRoles, RespuestaAlta, RespuestaPerfil, RespuestaPlantilla, TarjetaPanel } from '@ecovita/shared';
 import { api } from '@/lib/api';
 
 /** Llamadas de Gestión de usuarios (/api/usuarios…, solo superadministrador). */
@@ -37,7 +37,11 @@ export const FILTROS_SOLICITUDES: FiltrosLista & { vista: string } = { q: '', ro
 export const solicitud = (id: number, d: { accion: 'aprobar'; rol: string } | { accion: 'rechazar'; avisar: boolean }) =>
   api<RespuestaPerfil>(`/api/usuarios/${id}/solicitud`, { method: 'POST', body: JSON.stringify(d) });
 export const moverPapelera = (id: number, motivo: string) => api<RespuestaPerfil>(`/api/usuarios/${id}/papelera`, { method: 'POST', body: JSON.stringify({ motivo }) });
-/** Gestionar usuario › «Panel principal» (Dashboard dash-5). */
-export const panel = (id: number) => api<PanelUsuarioDash>(`/api/usuarios/${id}/panel`, { cache: 'no-store' });
-export const guardarPanel = (id: number, d: { vista: PerfilDash | null; personalizar: boolean } | { restablecer: true }) =>
-  api<PanelUsuarioDash>(`/api/usuarios/${id}/panel`, { method: 'PUT', body: JSON.stringify(d) });
+/** Gestionar usuario › «Panel principal» (dash-5) y «Paneles por perfil» (con-6). */
+export const clavePanel = (id: number) => `/api/usuarios/${id}/panel`;
+export const panel = (id: number) => api<PanelUsuarioDash>(clavePanel(id), { cache: 'no-store' });
+export const guardarPanel = (id: number, d: PanelUsuarioEntrada) => api<PanelUsuarioDash>(clavePanel(id), { method: 'PUT', body: JSON.stringify(d) });
+export const CLAVE_PANELES = '/api/usuarios/paneles';
+export const leerPaneles = () => api<PanelesPorRol>(CLAVE_PANELES, { cache: 'no-store' });
+export const guardarPaneles = (perfil: PerfilDash, otorgadas: TarjetaPanel[] | null) =>
+  api<PanelesPorRol>(CLAVE_PANELES, { method: 'PUT', body: JSON.stringify({ perfil, otorgadas }) });

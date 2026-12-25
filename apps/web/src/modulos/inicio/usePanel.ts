@@ -1,5 +1,5 @@
 import { useCallback, useState } from 'react';
-import { PERFILES_DASH, type DatosDash, type PerfilDash, type RangoRep, type SeccionDash } from '@ecovita/shared';
+import { PERFILES_DASH, seccionOtorgada, type DatosDash, type PerfilDash, type RangoRep, type SeccionDash } from '@ecovita/shared';
 import { api } from '@/lib/api';
 import { useConsulta, useVista } from '@/lib/consulta';
 
@@ -38,8 +38,11 @@ export function usePanel() {
 /** Montos y nombres ocultos con el modo privado (para la pantalla de recepción con pacientes cerca). */
 export const oculto = (privado: boolean, txt: string, tipo: 'monto' | 'nombre' = 'monto') => (privado ? (tipo === 'monto' ? 'RD$ ••••' : '••••') : txt);
 
+/** Las secciones del perfil que el superadmin le otorgó (con-6): lo demás ni se enseña ni se puede agregar. */
+export const seccionesDe = (d: DatosDash): SeccionDash[] => PERFILES_DASH[d.perfil.id].secciones.filter((s) => seccionOtorgada(s, d.otorgadas));
+
 /** Orden de las secciones: lo que el usuario fijó en «Mi panel» y luego el resto del perfil, sin las ocultas. */
 export const ordenDe = (d: DatosDash): SeccionDash[] => {
-  const base = PERFILES_DASH[d.perfil.id].secciones, o = d.mi_panel.orden.filter((s) => base.includes(s));
+  const base = seccionesDe(d), o = d.mi_panel.orden.filter((s) => base.includes(s));
   return [...o, ...base.filter((s) => !o.includes(s))].filter((s) => !d.mi_panel.ocultas.includes(s));
 };

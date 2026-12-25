@@ -14,7 +14,7 @@ export const ReintentarCtx = createContext<(() => void) | null>(null);
  * Estados del panel (auditoría final: nada de carga infinita ni saltos):
  * - Esqueleto con la misma forma que el contenido (cabecera, frase, 4 KPIs, gráfica + Hoy).
  * - FalloBloque: solo el bloque que falló, con «Reintentar»; los demás se ven.
- * - SinInformacion: el usuario no tiene permiso para ningún bloque.
+ * - SinInformacion: el usuario no tiene tarjetas otorgadas, o le falta el permiso para verlas.
  */
 export function Esqueleto() {
   return (
@@ -41,7 +41,7 @@ export function SinInformacion() {
   return (
     <Tarjeta libre como="div" clase="grid justify-items-center gap-2 px-4 py-8 text-center text-muted-foreground">
       <Vacio icono="lock" titulo="No hay información para mostrar"
-        detalle="Tu usuario no tiene permiso para ver ningún bloque del panel. Pídele al administrador los permisos que necesites en Gestionar usuario." />
+        detalle="Tu usuario no tiene tarjetas del panel, o le falta el permiso para verlas. Pídeselas a tu administrador." />
     </Tarjeta>
   );
 }

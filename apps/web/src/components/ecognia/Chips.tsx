@@ -167,15 +167,25 @@ export function Casilla({
   ayuda,
   className,
   id,
+  amplia,
   ...resto
-}: { etiqueta: ReactNode; ayuda?: ReactNode } & ComponentProps<typeof Checkbox>) {
+}: {
+  etiqueta: ReactNode;
+  ayuda?: ReactNode;
+  /** Toda la fila marca, no solo el texto (listas en táctil). */ amplia?: boolean;
+} & ComponentProps<typeof Checkbox>) {
   const auto = useId();
   const i = id ?? auto;
   return (
-    <div className={cn('flex items-start gap-2.5', className)}>
-      <Checkbox id={i} className="mt-0.5" aria-describedby={ayuda ? `${i}-ayuda` : undefined} {...resto} />
+    <div className={cn('flex items-start gap-2.5', amplia && 'relative', className)}>
+      <Checkbox
+        id={i}
+        className={cn('mt-0.5', amplia && 'relative z-10')}
+        aria-describedby={ayuda ? `${i}-ayuda` : undefined}
+        {...resto}
+      />
       <div className="grid gap-0.5">
-        <Label htmlFor={i} className="text-sm font-medium">
+        <Label htmlFor={i} className={cn('text-sm font-medium', amplia && 'after:absolute after:inset-0')}>
           {etiqueta}
         </Label>
         {ayuda && (

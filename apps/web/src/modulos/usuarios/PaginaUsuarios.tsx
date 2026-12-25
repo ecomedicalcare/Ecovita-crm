@@ -1,7 +1,7 @@
 import { useCallback, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import type { AccionUsuario, FilaUsuario, ListaUsuarios as Datos } from '@ecovita/shared';
-import { AccionesCabecera, Boton, BotonEnlace, confirmar, Icono, PestanasGoo, toast, type PestanaGoo } from '@/kit';
+import { AccionesCabecera, Boton, BotonEnlace, CabeceraPagina, Cargando, confirmar, Pagina, PestanasGoo, toast, type PestanaGoo } from '@/kit';
 import { invalidar, useConsulta, useVista } from '@/lib/consulta';
 import * as api from './api';
 import { ACENTO } from './formato';
@@ -11,15 +11,16 @@ import { ModalTemporal } from './ModalTemporal';
 import { ModalPermisos } from './ModalPermisos';
 import { ModalPanel } from './ModalPanel';
 import { ModalUsuario } from './ModalUsuario';
+import { PanelesPerfil } from './PanelesPerfil';
 import { Plantillas } from './Plantillas';
 import { Solicitudes } from './Solicitudes';
 
 /**
  * Gestión de usuarios = gestionar-usuarios.php (solo superadministrador): pulso, pestañas y la lista con sus acciones.
- * Usuarios (lista en vivo, nuevo/editar, menú de acciones, permisos de cada persona) · Solicitudes · Permisos por defecto ·
- * (lo borrado va a la Papelera general del CRM, módulo «usuarios»). ?tab=usuarios|solicitudes|plantillas · ?permisos=ID abre el editor de permisos de esa persona. Ficha: docs/modulos/usuarios.md.
+ * Usuarios (lista en vivo, nuevo/editar, menú de acciones, permisos de cada persona) · Solicitudes · Permisos por defecto · Paneles por perfil
+ * (lo borrado va a la Papelera general del CRM, módulo «usuarios»). ?tab=usuarios|solicitudes|plantillas|paneles · ?permisos=ID abre el editor de permisos de esa persona. Ficha: docs/modulos/usuarios.md.
  */
-const TABS = ['usuarios', 'solicitudes', 'plantillas'];
+const TABS = ['usuarios', 'solicitudes', 'plantillas', 'paneles'];
 
 export function PaginaUsuarios() {
   const [params] = useSearchParams();
@@ -82,27 +83,23 @@ export function PaginaUsuarios() {
     { valor: 'usuarios', etiqueta: 'Usuarios', icono: 'users-round', color: ACENTO, contador: s?.total },
     { valor: 'solicitudes', etiqueta: 'Solicitudes', icono: 'inbox', color: '#d97706', contador: s?.pendientes, aviso: s?.pendientes ? 'warn' : undefined },
     { valor: 'plantillas', etiqueta: 'Permisos por defecto', icono: 'sliders-horizontal', color: '#0d9488' },
+    { valor: 'paneles', etiqueta: 'Paneles por perfil', icono: 'layout-dashboard', color: ACENTO },
   ];
 
   return (
-    <div className="ck-page ck-apilado eco-pf eco-gu" style={{ padding: 0, minHeight: 0 }}>
-      <header className="ck-header">
-        <div>
-          <h1 className="ck-title"><span className="ck-title__ico"><Icono n="users-round" /></span> Gestión de usuarios</h1>
-          <p className="ck-sub">Quién tiene acceso, con qué rol y qué tan protegida está cada cuenta. Solo el superadministrador ve esta pantalla.</p>
-        </div>
-        <AccionesCabecera celular={[{ ico: 'shield-half', txt: 'Reglas de seguridad', href: '/configuracion/seguridad?s=seguridad' }]}>
+    <Pagina clase="eco-gu min-h-0 p-0">
+      <CabeceraPagina icono="users-round" titulo="Gestión de usuarios" sub="Quién tiene acceso, con qué rol y qué tan protegida está cada cuenta. Solo el superadministrador ve esta pantalla."
+        acciones={<AccionesCabecera celular={[{ ico: 'shield-half', txt: 'Reglas de seguridad', href: '/configuracion/seguridad?s=seguridad' }]}>
           <BotonEnlace icono="shield-half" href="/configuracion/seguridad?s=seguridad">Reglas de seguridad</BotonEnlace>
           <Boton variante="primary" icono="user-plus" onClick={() => setModal({ abierto: true, editando: null })}>Nuevo usuario</Boton>
-        </AccionesCabecera>
-      </header>
+        </AccionesCabecera>} />
       <PestanasGoo
         pestanas={pestanas}
         activa={tab}
         onCambiar={setTab}
         url="tab"
         etiqueta="Secciones de Gestión de usuarios"
-        entre={s ? <Kpis s={s} registroPublico={d.registroPublico} irSolicitudes={() => setTab('solicitudes')} /> : <div className="eco-esqueleto" aria-busy="true"><i /><i /></div>}
+        entre={s ? <Kpis s={s} registroPublico={d.registroPublico} irSolicitudes={() => setTab('solicitudes')} /> : <Cargando n={2} />}
         paneles={{
           usuarios: (
             <ListaUsuarios d={d} error={error} f={f} setF={setF} recargar={recargar} hacer={(u, a) => void hacer(u, a)}
@@ -110,6 +107,7 @@ export function PaginaUsuarios() {
           ),
           solicitudes: <Solicitudes registroPublico={d?.registroPublico ?? true} />,
           plantillas: <Plantillas porRol={s?.porRol ?? {}} />,
+          paneles: <PanelesPerfil />,
         }}
       />
 
@@ -118,6 +116,6 @@ export function PaginaUsuarios() {
       <ModalPanel u={panel} onCerrar={() => setPanel(null)} />
       <ModalTemporal u={temporal} requisitos={d?.requisitos ?? {}} onCerrar={() => setTemporal(null)}
         onListo={(m) => { setTemporal(null); toast('ok', m); refrescar(); }} />
-    </div>
+    </Pagina>
   );
 }

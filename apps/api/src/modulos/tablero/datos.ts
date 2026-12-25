@@ -1,9 +1,9 @@
-import { PERFILES_DASH, PERMISOS_BLOQUE_DASH, esPerfilDash, esSuperAdmin, type BloqueDash, type DatosDash, type DatosRep, type Hallazgo, type ModuloDash, type ModuloDashId } from '@ecovita/shared';
+import { PERFILES_DASH, PERMISOS_BLOQUE_DASH, esPerfilDash, otorgadasDe, sanearOtorgadas, esSuperAdmin, type BloqueDash, type DatosDash, type DatosRep, type Hallazgo, type ModuloDash, type ModuloDashId, type PerfilDash, type TarjetaPanel } from '@ecovita/shared';
 import { puede, type Quien } from '../agenda/comun';
 import { clavesSerie, rangoRep } from '../reportes/rango';
 import { bloqueAgendaDash } from './agenda';
 import { panelMedico } from './medico';
-import { miPanel, perfilPropio } from './panel';
+import { miPanel, panelDe, panelDelPerfil } from './panel';
 import { cfgNum } from '../acceso/config';
 import { alertasDash } from './alertas';
 import { bloque, enCache, ttl } from './cache';
@@ -22,27 +22,39 @@ const GRAV = { danger: 0, warning: 1, info: 2 } as const;
  * se ve (la pantalla ofrece «Reintentar» solo en ese);
  * - el perfil (orden y foco) sale del rol o de «Ver como» (`puede_dashboard_ver_como`); nunca suma datos. El del médico los
  *   recorta (con-5): solo sus seis tarjetas, sin consultar ningún bloque del centro;
+ * - de esos bloques, solo se consultan los de las tarjetas que el superadmin otorgó (con-6);
  * - devuelve los tiempos de cada bloque para el encabezado Server-Timing (auditoría final D5).
  */
 const MODULOS: ModuloDashId[] = ['pacientes', 'medicos', 'empresas', 'evaluacion', 'notas', 'documentos', 'items', 'certificados', 'pacs', 'recetas',
   'ars', 'ventas', 'compras', 'inventario', 'contabilidad', 'historia', 'tareas'];
 
-export async function datosDash(q: Quien, g: URLSearchParams): Promise<{ datos: DatosDash; tiempos: Record<string, number> }> {
+export async function datosDash(q: Quien, g: URLSearchParams, solo?: readonly TarjetaPanel[]): Promise<{ datos: DatosDash; tiempos: Record<string, number> }> {
   const tiene = (ps: readonly string[]) => ps.some((p) => puede(q, p as never));
   const R = rangoRep(g.get('rango'), g.get('desde'), g.get('hasta')), keys = clavesSerie(R.desde, R.hasta, R.agrupar);
   // La gráfica de citas muestra todo el período (como el PHP); el dinero y las tendencias de módulos llegan hasta hoy.
   const keysHoy = clavesSerie(R.desde, R.hasta_calc, R.agrupar);
   // La vista que Gestionar usuario le fijó manda sobre la de su rol (dash-5)
-  const propio = await perfilPropio(q.uid, q.claims.rol), verComo = puede(q, 'puede_dashboard_ver_como');
+  const { propio, otorgadas: suyas } = await panelDe(q.uid, q.claims.rol), verComo = puede(q, 'puede_dashboard_ver_como');
   const pedido = g.get('vista');
-  const perfil = verComo && esPerfilDash(pedido) ? pedido : propio;
+  // El superadmin ve su panel entero; en «Ver como», lo que ve ese perfil. A los demás, «Ver como» no les da tarjetas que
+  // no tengan (con-6), propias o heredadas: sin ninguna en común, se queda en su panel. La TV pone las suyas (tv.ts)
+  const esSuper = esSuperAdmin(q.claims.rol), delPropio = esSuper || solo ? null : await panelDelPerfil(propio);
+  const limite = esSuper ? null : sanearOtorgadas(propio, suyas) ?? sanearOtorgadas(propio, delPropio);
+  let perfil: PerfilDash = propio, otorgadas = solo ? [...solo] : otorgadasDe(propio, esSuper ? null : suyas, delPropio);
+  if (!solo && verComo && esPerfilDash(pedido) && pedido !== propio) {
+    const suyasAhi = otorgadasDe(pedido, esSuper ? null : suyas, await panelDelPerfil(pedido)).filter((t) => !limite || limite.includes(t));
+    if (suyasAhi.length) { perfil = pedido; otorgadas = suyasAhi; }
+  }
+  const dadas = (...t: TarjetaPanel[]) => t.some((x) => otorgadas.includes(x));
 
   const centro = perfil !== 'medico';
   const P = {
-    agenda: centro && tiene(PERMISOS_BLOQUE_DASH.agenda), finanzas: centro && tiene(PERMISOS_BLOQUE_DASH.finanzas), ecf: centro && tiene(PERMISOS_BLOQUE_DASH.ecf),
+    agenda: centro && dadas('pulso', 'principal', 'calor', 'explora') && tiene(PERMISOS_BLOQUE_DASH.agenda), finanzas: centro && dadas('pulso', 'principal', 'explora') && tiene(PERMISOS_BLOQUE_DASH.finanzas), ecf: centro && dadas('ecf') && tiene(PERMISOS_BLOQUE_DASH.ecf),
     graficos: puede(q, 'puede_ver_graficos'), estadisticas: puede(q, 'puede_ver_estadisticas'),
-    modulos: MODULOS.filter((m) => centro && tiene(PERMISOS_BLOQUE_DASH[m])),
+    modulos: MODULOS.filter((m) => centro && dadas(m) && tiene(PERMISOS_BLOQUE_DASH[m])),
   };
+  // Las citas dentro de los módulos (Médicos) las decide el permiso, no la tarjeta de la agenda
+  const verCitas = centro && tiene(PERMISOS_BLOQUE_DASH.agenda);
   // Los del perfil primero, el resto en su orden (como renderModulos del PHP)
   const pri = PERFILES_DASH[perfil].modulos;
   P.modulos.sort((a, b) => (pri.indexOf(a) + 1 || 99) - (pri.indexOf(b) + 1 || 99));
@@ -69,7 +81,7 @@ export async function datosDash(q: Quien, g: URLSearchParams): Promise<{ datos: 
         return v;
       };
       const [a, b, c] = await Promise.all([
-        php.length ? sinFallas(`modulos:${base}:${P.agenda ? 'a' : 'x'}:${php.join(',')}`, (f) => modulosDash(R, php, f, P.agenda, keysHoy)) : [],
+        php.length ? sinFallas(`modulos:${base}:${verCitas ? 'a' : 'x'}:${php.join(',')}`, (f) => modulosDash(R, php, f, verCitas, keysHoy)) : [],
         comp.length ? sinFallas(`conectados:${base}:${comp.join(',')}`, (f) => conectadosDash(R, q, comp, f)) : [],
         suyos.length ? conectadosDash(R, q, suyos, fallas) : [],
       ]);
@@ -77,10 +89,16 @@ export async function datosDash(q: Quien, g: URLSearchParams): Promise<{ datos: 
       return P.modulos.map((id) => todos.find((m) => m.id === id)!).filter(Boolean);
     }) : null,
     P.ecf ? bloque(() => enCache(`ecf:${base}`, 60_000, () => bloqueEcf(R))) : null,
-    centro ? null : panelMedico(q, g.get('mios') === '0'),
+    centro ? null : panelMedico(q, g.get('mios') === '0', otorgadas),
   ]);
-  const solo = <T>(b: BloqueDash<{ d: T }> | null): BloqueDash<T> | null => (b === null ? null : b.ok ? { ok: true, d: b.d.d, ms: b.ms } : b);
-  const ag = solo(agenda), fi = solo(finanzas);
+  const sinKpis = <T>(b: BloqueDash<{ d: T }> | null): BloqueDash<T> | null => (b === null ? null : b.ok ? { ok: true, d: b.d.d, ms: b.ms } : b);
+  const ag = sinKpis(agenda), fi = sinKpis(finanzas), cifras = dadas('pulso', 'principal');
+  // Sin «Explorar» otorgada, sus cuentas y movimientos tampoco viajan
+  if (fi?.ok && !dadas('explora')) fi.d = { ...fi.d, explora: null };
+  // Lo que hay en cajas y bancos sale solo en «Pulso»
+  if (fi?.ok && !dadas('pulso')) fi.d = { ...fi.d, disponible: null };
+  // Las próximas citas y a quién llamar llevan nombres de pacientes: solo con la tarjeta «Hoy»
+  if (ag?.ok && !dadas('principal')) ag.d = { ...ag.d, proximas: [], riesgo: [], puntos: [], pico: null };
   const [alertas, miP, metas] = await Promise.all([
     !centro ? [] : alertasDash(ag?.ok ? ag.d : null, modulos?.ok ? modulos.d : [], P.finanzas).then((a) => [...alertasEcf(ecf?.ok ? ecf.d : null), ...a].sort((x, y) => GRAV[x.nivel] - GRAV[y.nivel])).catch(() => []),
     miPanel(q.uid, puede(q, 'puede_personalizar_dashboard')), metasDash(),
@@ -88,11 +106,12 @@ export async function datosDash(q: Quien, g: URLSearchParams): Promise<{ datos: 
   const datos: DatosDash = {
     generado: new Date().toISOString(), rango: R, keys,
     perfil: { id: perfil, propio, ver_como: verComo },
+    otorgadas,
     permisos: P,
-    kpis: { ...(agenda?.ok ? agenda.d.k : {}), ...(finanzas?.ok ? finanzas.d.k : {}) },
-    hallazgos: [...(agenda?.ok ? agenda.d.h : []), ...(finanzas?.ok ? finanzas.d.h : [])],
+    kpis: !cifras ? {} : { ...(agenda?.ok ? agenda.d.k : {}), ...(finanzas?.ok ? finanzas.d.k : {}) },
+    hallazgos: !cifras ? [] : [...(agenda?.ok ? agenda.d.h : []), ...(finanzas?.ok ? finanzas.d.h : [])],
     agenda: ag, finanzas: fi, modulos, ecf, alertas, medico, mios: { disponible: !!medico && esSuperAdmin(q.claims.rol) && medico.ficha, activo: !!medico?.id },
-    mi_panel: miP, metas,
+    mi_panel: miP, metas: P.finanzas && cifras ? metas : { ...metas, ingreso_mes: null },
   };
   if (esSuperAdmin(q.claims.rol)) {
     const diag = [...fallas];
