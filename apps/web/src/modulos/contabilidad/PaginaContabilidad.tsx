@@ -11,7 +11,6 @@ import { PlanCuentas } from './PlanCuentas';
 import { Reportes } from './Reportes';
 import { Resumen } from './Resumen';
 import '../tesoreria/tesoreria.css';
-import '../compras/compras.css';
 import './contabilidad.css';
 import './periodos.css';
 import './reportes.css';
