@@ -6,10 +6,11 @@
  */
 import type { CitasRep, FinanzasRep, Hallazgo, KpiClave, KpiRep, RangoInfo } from './reportes.js';
 import type { PermisoPedido } from './permisos.js';
+import { TARJETAS_MEDICO, type MedicoDash, type TarjetaMedico } from './dashboard-medico.js';
 import { z } from 'zod';
 
 export type PerfilDash = 'general' | 'medico' | 'contabilidad' | 'recepcion' | 'enfermeria';
-export type SeccionDash = 'pulso' | 'ecf' | 'principal' | 'calor' | 'explora' | 'modulos';
+export type SeccionDash = 'pulso' | 'ecf' | 'principal' | 'calor' | 'explora' | 'modulos' | TarjetaMedico;
 /** Los 10 del PHP más los módulos propios de Ecognia (Carlos, 28-nov: el panel conectado a todos los módulos). */
 export type ModuloDashId = 'pacientes' | 'medicos' | 'empresas' | 'evaluacion' | 'notas' | 'documentos' | 'items' | 'certificados' | 'pacs' | 'recetas'
   | 'ars' | 'ventas' | 'compras' | 'inventario' | 'contabilidad' | 'historia' | 'tareas';
@@ -19,9 +20,10 @@ export const PERFILES_DASH: Record<PerfilDash, PerfilDef> = {
   general: { nombre: 'Vista general', lema: 'Todo el centro de un vistazo', icono: 'layout-dashboard',
     accesos: ['agenda', 'pacientes', 'pacs', 'certificados', 'finanzas', 'reportes', 'usuarios', 'configuracion'],
     secciones: ['pulso', 'ecf', 'principal', 'calor', 'explora', 'modulos'], modulos: [] },
-  medico: { nombre: 'Mi consulta', lema: 'Tus pacientes, estudios e informes del día', icono: 'stethoscope',
-    accesos: ['agenda', 'pacientes', 'historia_clinica', 'notas_evolucion', 'pacs', 'indicaciones', 'certificados', 'evaluacion_medica'],
-    secciones: ['principal', 'modulos', 'calor', 'pulso', 'explora', 'ecf'], modulos: ['pacs', 'historia', 'notas', 'evaluacion', 'certificados', 'recetas', 'tareas', 'pacientes'] },
+  medico: { nombre: 'Mi consulta', lema: 'Solo tus pacientes, tus consultas y tus documentos', icono: 'stethoscope',
+    accesos: ['consultorio', 'agenda', 'pacientes', 'historia_clinica', 'notas_evolucion', 'pacs', 'indicaciones', 'certificados', 'evaluacion_medica'],
+    // con-5 (docs/plan-consultorio.md §4.2): solo lo suyo; nada del centro ni módulos
+    secciones: TARJETAS_MEDICO.map(([k]) => k), modulos: [] },
   contabilidad: { nombre: 'Finanzas', lema: 'Cobros, gastos y flujo de efectivo', icono: 'chart-pie',
     accesos: ['finanzas', 'contabilidad', 'gasto_express', 'facturacion', 'reportes', 'item', 'inventario', 'agenda'],
     secciones: ['pulso', 'ecf', 'principal', 'explora', 'modulos', 'calor'], modulos: ['contabilidad', 'ventas', 'ars', 'compras', 'inventario', 'items', 'empresas', 'medicos'] },
@@ -116,7 +118,9 @@ export interface DatosDash {
   /** e-CF ante la DGII (con «Ver facturas»). */
   ecf: BloqueDash<EcfDash> | null;
   alertas: AlertaDash[];
-  /** «Mi consulta»: si el usuario es médico, Hoy y las próximas citas pueden ser solo las suyas (dash-4). */
+  /** Panel del médico: sus seis tarjetas (con-5). Con este perfil los bloques del centro vienen en null. */
+  medico: MedicoDash | null;
+  /** «Mías/Todas» del panel del médico: solo para el superadmin que también es médico (con-5). */
   mios: { disponible: boolean; activo: boolean };
   /** «Mi panel» del usuario y si puede cambiarlo (permiso + lo que fijó Gestionar usuario). */
   mi_panel: MiPanelDash & { puede: boolean };
@@ -132,7 +136,7 @@ export interface PanelUsuarioDash { rol: string; automatica: PerfilDash; vista: 
 /** «Mi panel» (dash-6): orden de las secciones, lo que se oculta (secciones o módulos) y los módulos fijados primero. */
 export interface MiPanelDash { orden: SeccionDash[]; ocultas: string[]; fijados: ModuloDashId[] }
 export const SECCIONES_DASH: [SeccionDash, string][] = [['pulso', 'Pulso (indicadores)'], ['ecf', 'Facturación electrónica (e-CF)'], ['principal', 'Gráfica principal y Hoy'], ['calor', 'Mapa de calor'],
-  ['explora', 'Explorar'], ['modulos', 'Tus módulos']];
+  ['explora', 'Explorar'], ['modulos', 'Tus módulos'], ...TARJETAS_MEDICO.map(([k, n]): [SeccionDash, string] => [k, n])];
 export function sanearMiPanel(x: unknown): MiPanelDash {
   const o = (x && typeof x === 'object' ? x : {}) as Record<string, unknown>, lista = (v: unknown) => (Array.isArray(v) ? v.filter((s) => typeof s === 'string').slice(0, 40) as string[] : []);
   const secs = SECCIONES_DASH.map(([k]) => k), orden = lista(o.orden).filter((s): s is SeccionDash => secs.includes(s as SeccionDash));

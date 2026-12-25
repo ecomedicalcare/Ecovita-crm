@@ -1,15 +1,14 @@
-import { useCallback, useEffect, useState } from 'react';
-import { useNavigate, useSearchParams } from 'react-router-dom';
+import { useEffect, useState } from 'react';
+import { useSearchParams } from 'react-router-dom';
 import type { PestanaConsultorio } from '@ecovita/shared';
-import { Boton, Buscador, CabeceraPagina, Fecha, Lista, BarraLista, Pagina, PestanasGoo, Seleccion, hayCapaAbierta, toast } from '@/kit';
+import { Boton, Buscador, CabeceraPagina, Fecha, Lista, BarraLista, Pagina, PestanasGoo, Seleccion, hayCapaAbierta } from '@/kit';
 import { Vacio } from '@/components/ecognia/Vacio';
 import { EsqueletoModulo } from '@/kit/EsqueletoModulo';
-import { ErrorApi } from '@/lib/api';
 import { useConsulta, useVista } from '@/lib/consulta';
-import { errorDe } from '../historia/util';
-import { atender as pedirAtender, bandeja, claveBandeja } from './api';
+import { bandeja, claveBandeja } from './api';
 import { Filas } from './Filas';
 import { PESTANAS, coincide, esPestana } from './textos';
+import { useAtender } from './useAtender';
 
 /**
  * Consultorio · bandeja del médico (con-2, docs/plan-consultorio.md §4.4 A). La pestaña elige el conjunto y los filtros
@@ -17,26 +16,16 @@ import { PESTANAS, coincide, esPestana } from './textos';
  * al primero que espera en la sala.
  */
 export function PaginaConsultorio() {
-  const navegar = useNavigate();
   const [params] = useSearchParams();
   const [v, setV] = useVista('consultorio', { tab: 'atender' as PestanaConsultorio, fecha: '', medico: '' });
   const pedida = params.get('tab');
   const [tab, setTab] = useState<PestanaConsultorio>(esPestana(pedida) ? pedida : v.tab);
   const [q, setQ] = useState('');
-  const [ocupada, setOcupada] = useState<number | null>(null);
+  const { ocupada, atender } = useAtender();
   const clave = claveBandeja(v.fecha, v.medico);
   const { datos: d, error, recargar } = useConsulta(clave, () => bandeja(clave), { cadaMs: 30_000, mantener: true });
   const p = PESTANAS.find((x) => x.valor === tab)!;
   const siguiente = d?.puede.atender ? d.siguiente : null;
-
-  const atender = useCallback(async (cita: number) => {
-    setOcupada(cita);
-    try { navegar(`/consultorio/${(await pedirAtender(cita)).id}`); } catch (e) {
-      setOcupada(null);
-      const sinPaciente = e instanceof ErrorApi && e.codigo === 'sin_paciente';
-      toast('error', errorDe(e), sinPaciente ? { accion: { txt: 'Abrir la cita', fn: () => navegar(`/agenda?cita=${cita}`) }, ms: 9000 } : {});
-    }
-  }, [navegar]);
 
   // Enter atiende al siguiente en «Por atender», salvo que el foco esté en un control (ahí Enter ya hace lo suyo)
   const cita = tab === 'atender' && ocupada === null ? siguiente?.cita_id : undefined;

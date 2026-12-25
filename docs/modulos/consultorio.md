@@ -40,6 +40,9 @@ servicios de Historia, y la sala y el estado de la cita son los de la Agenda.
 - [x] Licencia médica (reposo desde, días y hasta) y Constancia de asistencia (entrada y salida, a quién se dirige): se
   numeran, firman, validan y anulan como los certificados. No vencen y no se cobran aparte.
 
+- [x] Panel del médico en Inicio (con-5): Por atender hoy, En consulta, Seguimientos, Por firmar, Mi agenda y Mis cifras, con
+  «Atender siguiente». Su ficha está en `docs/modulos/dashboard.md`.
+
 ## Reglas
 - Cada médico ve solo lo suyo y lo decide la API: pedir la bandeja, la cita o la consulta de otro responde 403. Solo el
   superadmin elige otro médico o «Todos».

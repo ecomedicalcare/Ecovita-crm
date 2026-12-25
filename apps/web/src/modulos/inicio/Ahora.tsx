@@ -33,7 +33,6 @@ export function fraseEstado(d: DatosDash, privado: boolean): { cambio: string; p
     if (ag.inasistencia.delta > 0) accion = 'Revisar los recordatorios';
   } else if (d.alertas[0]) porque = `${d.alertas[0].titulo}: ${d.alertas[0].valor}.`;
   if (d.alertas[0] && !fuera) { accion = `Ver ${minusculaInicial(d.alertas[0].titulo)}`; url = d.alertas[0].url; }
-  if (d.perfil.id === 'medico' && sinInforme) { accion = 'Ir a los informes de PACS'; url = '/pacs'; }
   return { cambio: partes.join(' '), porque, accion, url };
 }
 

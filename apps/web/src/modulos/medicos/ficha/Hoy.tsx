@@ -73,8 +73,8 @@ export function Hoy({ m, op, activa }: { m: Medico; op: OpcionesMedicos; activa:
         </Caja>
         <Caja ico="signature" titulo="Documentos por firmar" n={d.documentos.length}>
           {d.documentos.length ? <ul className="md-mini">{d.documentos.map((x) => (
-            <li key={`${x.tipo}${x.id}`}><Link to={x.tipo === 'nota' ? enCrm.nota(x.evaluacionId ?? 0) : enCrm.evaluacion(x.id)}>
-              <b>{x.tipo === 'nota' ? 'Nota de evolución' : 'Evaluación'} · {x.paciente || 'Paciente'}</b><small>{x.codigo ?? ''}{x.fecha ? ` · ${hace(x.fecha)}` : ''}</small></Link></li>
+            <li key={`${x.clase}${x.id}`}><Link to={x.clase === 'nota' ? enCrm.nota(x.id) : enCrm.evaluacion(x.id)}>
+              <b>{x.clase === 'nota' ? 'Nota de evolución' : 'Evaluación'} · {x.paciente || 'Paciente'}</b><small>{x.codigo ?? ''}{x.fecha ? ` · ${hace(x.fecha)}` : ''}</small></Link></li>
           ))}</ul> : <Vacia ico="badge-check" txt="Nada pendiente de firma." />}
         </Caja>
         <Caja ico="chart-column" titulo="Consultas por mes · 12 meses" ancho>

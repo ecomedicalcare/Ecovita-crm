@@ -17,8 +17,10 @@ export function ModalMiPanel({ d, abierto, onCerrar, onGuardado }: { d: DatosDas
   const base = PERFILES_DASH[d.perfil.id].secciones, orden = [...m.orden.filter((s) => base.includes(s)), ...base.filter((s) => !m.orden.includes(s))];
   const [aviso, setAviso] = useState('');
   const nombre = (s: string) => SECCIONES_DASH.find(([k]) => k === s)?.[1] ?? s;
+  // Lo que ordenó en otro perfil se conserva: el médico y el centro no comparten secciones (con-5)
+  const deOtros = m.orden.filter((s) => !base.includes(s));
   const mover = (i: number, a: number) => {
-    const o = [...orden], s = o[i]!; [o[i], o[i + a]] = [o[i + a]!, o[i]!]; setM({ ...m, orden: o });
+    const o = [...orden], s = o[i]!; [o[i], o[i + a]] = [o[i + a]!, o[i]!]; setM({ ...m, orden: [...o, ...deOtros] });
     // Se anuncia la nueva posición y, si el botón usado queda deshabilitado (primero o último), el foco pasa al otro
     setAviso(`${nombre(s)}, posición ${i + a + 1} de ${o.length}`);
     const j = i + a, dir = j === 0 ? 'bajar' : j === o.length - 1 ? 'subir' : a < 0 ? 'subir' : 'bajar';
@@ -43,7 +45,7 @@ export function ModalMiPanel({ d, abierto, onCerrar, onGuardado }: { d: DatosDas
       pie={<>
         <Boton variante="ghost" icono="rotate-ccw" ocupado={ocupado === 'restablecer'} disabled={!!ocupado} onClick={() => void restablecer()}>Restablecer el panel</Boton>
         <Boton variante="ghost" disabled={!!ocupado} onClick={cerrarCon(onCerrar)}>Cancelar</Boton>
-        <Boton variante="primary" icono="check" ocupado={ocupado === 'guardar'} disabled={!!ocupado} onClick={() => void guardar({ ...m, orden }, 'Panel guardado.', 'guardar')}>Guardar el panel</Boton>
+        <Boton variante="primary" icono="check" ocupado={ocupado === 'guardar'} disabled={!!ocupado} onClick={() => void guardar({ ...m, orden: [...orden, ...deOtros] }, 'Panel guardado.', 'guardar')}>Guardar el panel</Boton>
       </>}>
       <Apilado>
         <Rotulo>Secciones</Rotulo>
