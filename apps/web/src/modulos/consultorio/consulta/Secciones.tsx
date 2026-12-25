@@ -8,6 +8,7 @@ import { cie10, citasPaciente, type Cie10 } from '../../historia/api';
 import { Busca } from '../../historia/consulta/Busca';
 import { imcDe, leerSignos, type FormConsulta, type Poner } from '../../historia/consulta/estado';
 import { fechaLarga, hora, nombreDe } from '../../historia/util';
+import { limites, signosMalos } from './signos';
 import type { Errores } from './useEdicion';
 
 /** Los campos de la consulta, los mismos de Historia clínica (D2: no se pierde ninguno), por secciones. El plan va en `Plan.tsx`. */
@@ -15,7 +16,7 @@ export interface P { f: FormConsulta; poner: Poner; err: Errores; d: ConsultaCon
 export const DOS = 'grid gap-4 sm:grid-cols-2';
 /** El médico y la cita llevan textos largos: ocupan las dos columnas para que no se corten. */
 const ANCHO = 'sm:col-span-2';
-export const ATAJO = 'h-auto min-h-8 max-w-full whitespace-normal pointer-coarse:min-h-12';
+export const ATAJO = 'h-auto min-h-8 py-1 max-w-full whitespace-normal pointer-coarse:min-h-12';
 
 /** Fila de atajos de un toque, con su rótulo. */
 export const Atajos = ({ titulo, children }: { titulo: string; children: ReactNode }) => (
@@ -31,7 +32,7 @@ export function Motivo({ f, poner, err, d }: P) {
   const { op, expediente: e, detalle } = d;
   const { datos: citas = [] } = useConsulta(`/api/historia/citas_paciente?paciente_id=${e.paciente.id}`, () => citasPaciente(e.paciente.id));
   // Solo las citas libres (o la de esta consulta), y la suya siempre, aunque ya no esté cerca
-  const libres = citas.filter((c) => !c.consulta_id || c.consulta_id === detalle.consulta.id).map((c) => ({ id: c.id, fecha: c.fecha, estudio: c.estudio }));
+  const libres = citas.filter((c) => (!c.consulta_id || c.consulta_id === detalle.consulta.id) && c.fecha.slice(0, 10) <= op.hoy).map((c) => ({ id: c.id, fecha: c.fecha, estudio: c.estudio }));
   const lista = detalle.cita && !libres.some((c) => c.id === detalle.cita!.id) ? [detalle.cita, ...libres] : libres;
   return (
     <div className="grid gap-4">
@@ -71,13 +72,13 @@ function Antes({ k, hoy, antes, lb }: { k: ClaveSigno; hoy: number | null; antes
     {(sube || baja) && <><Icono n={sube ? 'trending-up' : 'trending-down'} className="size-3.5" /><span className="sr-only">{sube ? 'subió' : 'bajó'}</span></>}</span>;
 }
 export function SignosVitales({ f, poner, d }: P) {
-  const s = leerSignos(f), v = imcDe(f), [cat] = categoriaImc(v), antes = d.detalle.anterior?.signos;
+  const s = leerSignos(f), v = imcDe(f), [cat] = categoriaImc(v), antes = d.detalle.anterior?.signos, malos = signosMalos(f);
   return (
     <div className="grid grid-cols-2 gap-4 max-xs:grid-cols-1 md:grid-cols-3">
       {CLAVES_SIGNOS.map((k) => {
         const fuera = AVISO[banderaSigno(k, s[k]) ?? ''], [, , min, max, , , dec] = SIGNOS[k];
         return (
-          <Campo key={k} etiqueta={SIGNOS[k][0]} type="number" inputMode="decimal" step={dec ? '0.1' : '1'} min={min} max={k === 'peso' ? 900 : max} value={f.sv[k]}
+          <Campo key={k} id={`con-${k}`} error={malos.includes(k) ? limites(k) : null} etiqueta={SIGNOS[k][0]} type="number" inputMode="decimal" step={dec ? '0.1' : '1'} min={min} max={k === 'peso' ? 900 : max} value={f.sv[k]}
             claseEntrada={fuera ? 'border-aviso tabular-nums' : 'tabular-nums'} onChange={(e) => poner('sv', (a) => ({ ...a, [k]: e.target.value }))}
             ayuda={<span className="text-xs">{k === 'peso' ? f.pesoU : SIGNOS[k][1]} <Antes k={k} hoy={s[k]} antes={antes?.[k]} lb={f.pesoU === 'lb'} />{fuera && <> · <b className="text-aviso-texto">{fuera}</b></>}</span>} />
         );
@@ -99,7 +100,7 @@ export function Examen({ f, poner }: P) {
           <span className="text-xs font-normal text-muted-foreground">{n ? `${n} de ${Object.keys(SISTEMAS).length} con datos` : 'Opcional'}</span>
           <Icono n="chevron-down" className="ml-auto size-4 transition-transform group-open:rotate-180" />
         </summary>
-        <div className="grid gap-4 p-4">
+        <div className="grid gap-4 p-4 pt-0">
           <Boton tamano="sm" icono="check-check" className="justify-self-start" onClick={normal}>Marcar todo normal</Boton>
           <div className={DOS}>
             {Object.entries(SISTEMAS).map(([k, x]) => (

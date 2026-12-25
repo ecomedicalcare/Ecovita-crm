@@ -33,6 +33,8 @@ export interface BandejaConsultorio {
   puede: { atender: boolean; agendar: boolean };
 }
 export interface ConsultaConsultorio {
+  /** Marca del último guardado: vuelve con cada escritura para no pisar lo que se guardó en otra pestaña. */
+  version: string;
   detalle: DetalleConsultaHistoria; expediente: ExpedienteHc; op: OpcionesHc;
   puede: { atender: boolean; editar: boolean };
 }

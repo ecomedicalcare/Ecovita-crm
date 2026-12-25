@@ -43,7 +43,14 @@ servicios de Historia, y la sala y el estado de la cita son los de la Agenda.
 - Las notas privadas de otros médicos no llegan a la pantalla.
 - Bitácora: abrir (una vez cada 30 minutos por consulta), atender, guardar, finalizar y descartar.
 
+- Un signo fuera de lo que acepta la base se marca al escribirlo y no deja finalizar.
+- Descartar devuelve al paciente a la sala si la cita sigue abierta.
+
 ## Notas para soporte
+- Cada guardado lleva la `version` que leyó la pantalla; si otra pestaña guardó antes, la API responde 409 `cambio_ajeno` y
+  la persona elige cuál queda. El autoguardado nunca elige solo.
+- Pendiente del kit (afecta a todos los módulos): el texto rojo de las insignias y del botón «Descartar» no llega al
+  contraste AA en claro.
 - Los dos permisos se dan solos al unir un usuario a la ficha de un médico si ya puede ver historias clínicas; quitar la
   unión no los retira. No se dan por el rol Administrador.
 - «Atender» dos veces abre la misma consulta: el candado es la fila de la cita.

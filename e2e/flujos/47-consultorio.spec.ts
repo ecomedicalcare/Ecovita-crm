@@ -40,7 +40,30 @@ test('cada médico ve y toca solo lo suyo', async ({ request }) => {
   expect(await admin.enviar('consultorio/atender', { cita_id: mia.id })).toMatchObject({ id, nueva: false });
   // Descartar devuelve al paciente a «Por atender»
   await admin.enviar('consultorio/descartar', { id });
-  expect((await admin.leer('consultorio/bandeja')).filas.atender.map((f: { cita_id: number }) => f.cita_id)).toContain(mia.id);
+  expect((await admin.leer('consultorio/bandeja')).filas.atender.find((f: { cita_id: number }) => f.cita_id === mia.id)?.estado).toBe('sala');
+});
+
+test('nada de lo escrito se pisa ni se pierde en silencio', async ({ request }) => {
+  const s = await sesion(request);
+  const c = await cita(s, 9001, '10:00');
+  const { id } = await s.enviar('consultorio/atender', { cita_id: c.id });
+  const { version } = await s.leer(`consultorio/consulta?id=${id}`);
+  const guardar = (data: object) => request.post('/api/consultorio/guardar', { headers: s.headers, data: { id, cita_id: c.id, medico_id: 9001, ...data } });
+  // Dos pestañas con la misma versión: la segunda no borra lo que guardó la primera
+  const uno = await guardar({ version, motivo_consulta: 'Lo que escribió la primera' });
+  const nueva = (await uno.json()).version;
+  const dos = await guardar({ version, motivo_consulta: 'Vieja' });
+  expect(dos.status()).toBe(409);
+  expect((await s.leer(`consultorio/consulta?id=${id}`)).detalle.consulta.motivo_consulta).toBe('Lo que escribió la primera');
+  // Un borrador retomado con el control ya vencido se sigue guardando
+  expect((await guardar({ version: nueva, motivo_consulta: 'Sigue', proximo_control: '2026-01-05' })).status()).toBe(200);
+  // Autoguardado y «Finalizar» a la vez: la consulta queda firmada, nunca vuelve a borrador
+  const fin = { id, cita_id: c.id, medico_id: 9001, tipo_consulta: 'primera', motivo_consulta: 'Final', diagnostico_nombre: 'Cefalea', tratamientos: [{ medicamento: 'Ficticina' }] };
+  const rs = await Promise.all([request.post('/api/consultorio/finalizar', { headers: s.headers, data: fin }), request.post('/api/consultorio/finalizar', { headers: s.headers, data: fin }), guardar({ motivo_consulta: 'Tarde' })]);
+  expect(rs.slice(0, 2).filter((r) => r.status() === 200)).toHaveLength(1);
+  const d = (await s.leer(`consultorio/consulta?id=${id}`)).detalle;
+  expect(d.consulta).toMatchObject({ estado: 'cerrada', motivo_consulta: 'Final' });
+  expect(d.tratamientos).toHaveLength(1);
 });
 
 test('atender, escribir, finalizar y pasar al siguiente', async ({ page, request }) => {
@@ -59,6 +82,12 @@ test('atender, escribir, finalizar y pasar al siguiente', async ({ page, request
   await expect(page.getByText(/Para finalizar falta/)).toBeVisible();
   await page.getByLabel(/Motivo de consulta/).fill('Dolor de cabeza de tres días');
   await page.getByLabel(/Diagnóstico principal/).fill('Cefalea tensional');
+  // Una temperatura imposible se marca y no deja finalizar
+  await page.getByLabel('Temperatura').fill('380');
+  await expect(page.getByText('Revisa: de 32 a 43 °C.')).toBeVisible();
+  await page.getByRole('button', { name: 'Finalizar consulta' }).click();
+  await expect(page.getByRole('alertdialog')).toHaveCount(0);
+  await page.getByLabel('Temperatura').fill('38');
   // Ctrl+S guarda el borrador y al volver a abrir sigue ahí
   await page.keyboard.press('Control+s');
   await expect(page.getByText(/Borrador guardado/).first()).toBeVisible();

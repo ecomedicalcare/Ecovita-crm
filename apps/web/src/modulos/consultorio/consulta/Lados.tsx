@@ -14,7 +14,9 @@ import { Lectura } from './Lectura';
 interface P { d: ConsultaConsultorio; recargar: () => unknown }
 const Lineas = ({ children }: { children: ReactNode }) => <ul className="m-0 grid list-none gap-2 p-0 text-sm">{children}</ul>;
 const Nada = ({ children }: { children: ReactNode }) => <p className="m-0 text-sm text-muted-foreground">{children}</p>;
-const ENLACE = 'text-sm font-semibold text-primary-texto underline-offset-4 hover:underline pointer-coarse:py-3';
+const ENLACE = 'text-sm font-semibold text-primary-texto underline-offset-4 hover:underline pointer-coarse:inline-flex pointer-coarse:min-h-12 pointer-coarse:items-center';
+/** Va en la cabecera de su sección: el margen negativo da los 48 px al dedo sin que la cabecera crezca. */
+const EDITAR = `${ENLACE} pointer-coarse:-my-4 pointer-coarse:min-w-12 pointer-coarse:justify-end`;
 
 function antecedentes({ antecedentes: a, familiares: f }: ConsultaConsultorio['expediente']): string[] {
   const t = (k: string, titulo: string) => (String(a?.[k] ?? '').trim() ? [`${titulo}: ${String(a![k]).trim()}`] : []);
@@ -36,13 +38,13 @@ function Alergias({ d, recargar }: P) {
     <>
       {alergias.length ? (
         <Aviso tono="peligro" icono="shield-alert" titulo="Alergias">
-          <Lineas>{alergias.map((a) => (
+          <div className="grid gap-2"><Lineas>{alergias.map((a) => (
             <li key={a.id} className="flex items-start gap-2">
               <span className="min-w-0 flex-1 break-words"><b>{a.agente}</b><br /><span className="text-xs">{[sevI(a.severidad).l, a.reaccion].filter(Boolean).join(' · ')}</span></span>
               {puede.editar && <BotonIcono icono="pencil" etiqueta={`Editar la alergia a ${a.agente}`} onClick={() => setModal(a)} />}
             </li>))}
           </Lineas>
-          {agregar && <div className="mt-2">{agregar}</div>}
+          {agregar && <div>{agregar}</div>}</div>
         </Aviso>
       ) : (
         <Aviso tono={niega ? 'ok' : 'aviso'} icono={niega ? 'shield-check' : 'shield-question'} titulo={niega ? 'Niega alergias' : 'Alergias sin registrar'}>
@@ -59,20 +61,20 @@ function Alergias({ d, recargar }: P) {
 
 function DatosFicha({ d, recargar }: P) {
   const e = d.expediente, activa = e.tratamientos.filter((t) => t.activo), ant = antecedentes(e);
-  const editar = (tab: string, txt: string) => e.puede.editar && <a className={ENLACE} href={rutaExp(e.hc.id, { tab })} target="_blank" rel="noopener" aria-label={`Editar ${txt}, en otra pestaña`}>Editar</a>;
+  const editar = (tab: string, txt: string) => e.puede.editar && <a className={EDITAR} href={rutaExp(e.hc.id, { tab })} target="_blank" rel="noopener" aria-label={`Editar ${txt}, en otra pestaña`}>Editar</a>;
   return (
     <div className="grid gap-6">
       <Alergias d={d} recargar={recargar} />
-      <SeccionPanel titulo="Condiciones crónicas" icono="heart-pulse" extra={e.hc.tipo_sangre && e.hc.tipo_sangre !== 'Desconocido' && <Insignia>Sangre {e.hc.tipo_sangre}</Insignia>}>
+      <SeccionPanel className="gap-4" titulo="Condiciones crónicas" icono="heart-pulse" extra={e.hc.tipo_sangre && e.hc.tipo_sangre !== 'Desconocido' && <Insignia>Sangre {e.hc.tipo_sangre}</Insignia>}>
         {e.cronicas.length ? <Lineas>{e.cronicas.map((x) => <li key={x}>{x}</li>)}</Lineas> : <Nada>Ninguna registrada.</Nada>}
       </SeccionPanel>
-      <SeccionPanel titulo="Medicación activa" icono="pill" extra={editar('medicacion', 'la medicación')}>
+      <SeccionPanel className="gap-4" titulo="Medicación activa" icono="pill" extra={editar('medicacion', 'la medicación')}>
         {activa.length ? <Lineas>{activa.map((m) => <li key={m.id}><b className="font-semibold">{m.medicamento}</b><br /><span className="text-xs text-muted-foreground">{[m.dosis, m.frecuencia].filter(Boolean).join(' · ')}</span></li>)}</Lineas> : <Nada>Ninguna registrada.</Nada>}
       </SeccionPanel>
-      <SeccionPanel titulo="Antecedentes" icono="history" extra={editar('antecedentes', 'los antecedentes')}>
+      <SeccionPanel className="gap-4" titulo="Antecedentes" icono="history" extra={editar('antecedentes', 'los antecedentes')}>
         {ant.length ? <Lineas>{ant.map((x) => <li key={x} className="break-words">{x}</li>)}</Lineas> : <Nada>Sin registrar.</Nada>}
       </SeccionPanel>
-      <SeccionPanel titulo="Notas clínicas" icono="sticky-note" extra={editar('generales', 'las notas')}>
+      <SeccionPanel className="gap-4" titulo="Notas clínicas" icono="sticky-note" extra={editar('generales', 'las notas')}>
         {e.hc.observaciones ? <p className="m-0 text-sm break-words whitespace-pre-line">{e.hc.observaciones}</p> : <Nada>Sin notas.</Nada>}
       </SeccionPanel>
     </div>
@@ -88,13 +90,13 @@ export function Ficha(p: P) {
       <Tarjeta como="aside" clase="max-xl:hidden" aria-label="Ficha del paciente"><DatosFicha {...p} /></Tarjeta>
       <Tarjeta libre como="aside" clase="xl:hidden" aria-label="Ficha del paciente">
         <details className="group">
-          <summary className="flex min-h-12 cursor-pointer list-none flex-wrap items-center gap-2 p-4 text-sm font-semibold">
+          <summary className="flex min-h-12 cursor-pointer list-none flex-wrap items-center gap-2 p-6 text-sm font-semibold max-sm:p-4">
             <Icono n="contact-round" className="size-4" /> Ficha del paciente
             {alergias.length ? <Insignia tono="peligro" icono="shield-alert">{alergias.map((a) => a.agente).join(' y ')}</Insignia>
               : <Insignia tono={niega ? 'ok' : 'aviso'}>{niega ? 'Niega alergias' : 'Alergias sin registrar'}</Insignia>}
             <Icono n="chevron-down" className="ml-auto size-4 transition-transform group-open:rotate-180" />
           </summary>
-          <div className="p-4 pt-0"><DatosFicha {...p} /></div>
+          <div className="p-6 pt-0 max-sm:p-4 max-sm:pt-0"><DatosFicha {...p} /></div>
         </details>
       </Tarjeta>
     </>
@@ -116,7 +118,7 @@ export function Historial({ d }: { d: ConsultaConsultorio }) {
   ].sort((a, b) => b.fecha.localeCompare(a.fecha)).map((x) => ({ ...x, fecha: corta(x.fecha) }));
   return (
     <Tarjeta como="aside" aria-label="Historial del paciente">
-      <SeccionPanel titulo="Historial" icono="folder-heart">
+      <SeccionPanel className="gap-4" titulo="Historial" icono="folder-heart">
         <Alternar className="justify-self-start" etiqueta="Qué ver del historial" valor={ver} onCambiar={setVer} opciones={[{ valor: 'consultas', etiqueta: 'Consultas' }, { valor: 'estudios', etiqueta: 'Estudios' }]} />
         {ver === 'consultas' ? (
           <LineaTiempo vacio="Es su primera consulta." eventos={previas.map((c) => ({

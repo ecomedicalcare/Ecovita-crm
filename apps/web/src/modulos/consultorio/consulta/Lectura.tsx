@@ -6,7 +6,7 @@ import { paTxt, svFmt, tipoI } from '../../historia/util';
 
 /** Una consulta para leer (finalizada o de otra fecha): solo lo que tiene algo escrito. */
 const Texto = ({ titulo, children }: { titulo: string; children: ReactNode }) => (
-  <div className="grid gap-1 text-sm"><b className="text-xs font-semibold text-muted-foreground">{titulo}</b><div className="break-words whitespace-pre-line">{children}</div></div>
+  <div className="grid gap-2 text-sm"><b className="text-xs font-semibold text-muted-foreground">{titulo}</b><div className="break-words whitespace-pre-line">{children}</div></div>
 );
 
 export function Lectura({ c, meds, adendas = [] }: { c: ConsultaHistoria; meds?: MedConsulta[]; adendas?: { id: number; texto: string; autor_nombre: string | null; created_at: string }[] }) {

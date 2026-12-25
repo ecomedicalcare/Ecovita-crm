@@ -99,7 +99,33 @@ describe('lo mío', () => {
   });
 });
 
+describe('la cita que se une a la consulta', () => {
+  const de = (x: Record<string, unknown>) => { m.cita = { medico_id: 9001, dia: '2020-01-01', suya: true, usada: false, ...x }; return guardar(medico(9001), { id: 5, cita_id: 99 }, P); };
+  it('tiene que ser del mismo paciente, sin consulta y no de un día futuro', async () => {
+    await de({});
+    expect(m.guardar).toHaveBeenCalledTimes(1);
+    for (const mala of [{ suya: false }, { usada: true }, { dia: '2999-01-01' }]) await expect(de(mala)).rejects.toMatchObject({ status: 409 });
+    expect(m.guardar).toHaveBeenCalledTimes(1);
+  });
+});
+
+describe('descartar', () => {
+  it('devuelve al paciente a la sala solo si ya había pasado a atención y la cita sigue abierta', async () => {
+    m.cita = { estado: 'confirmada', en_atencion: true };
+    await descartar(medico(9001), { id: 5 }, P);
+    expect(m.flujo.mock.calls[0]![1]).toEqual({ id: 11, paso: 'deshacer' });
+    m.flujo.mockReset();
+    for (const c of [{ estado: 'confirmada', en_atencion: false }, { estado: 'completada', en_atencion: true }]) { m.cita = c; await descartar(medico(9001), { id: 5 }, P); }
+    expect(m.flujo).not.toHaveBeenCalled(); // sin atención, «deshacer» borraría la llegada
+  });
+});
+
 describe('finalizar', () => {
+  it('con un signo fuera de rango no firma: lo dice y no se pierde en silencio', async () => {
+    await expect(finalizar(medico(9001), { id: 5, signos: { temperatura: 380 } }, P)).rejects.toMatchObject({ status: 422, codigo: 'signos' });
+    expect(m.guardar).not.toHaveBeenCalled();
+  });
+
   it('cierra la consulta, completa su cita y dice quién sigue: el que llegó, no el que falta por llegar', async () => {
     m.sala = [{ cita_id: 20, nombre: 'Aún no llega', estado: 'confirmada' }, { cita_id: 21, nombre: 'Ya espera', estado: 'pendiente', hora_llegada: 'x' }];
     const r = await finalizar(medico(9001), { id: 5 }, P);

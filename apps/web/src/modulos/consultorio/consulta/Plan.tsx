@@ -56,6 +56,7 @@ function Medicamentos({ f, poner, d }: P) {
         {activos.map((t) => (
           <Boton key={t.id} tamano="sm" icono="plus" className={ATAJO} onClick={() => void sumar({ medicamento: t.medicamento, medicamento_id: t.medicamento_id ?? null, principio_activo: t.principio_activo, dosis: t.dosis, via: t.via, frecuencia: t.frecuencia, duracion: t.duracion, indicaciones: t.indicaciones })}>{t.medicamento}</Boton>
         ))}
+        <span className="w-full text-xs text-muted-foreground">Ya la toma y se mantiene: repítela solo si la vas a recetar de nuevo.</span>
       </Atajos>}
     </div>
   );

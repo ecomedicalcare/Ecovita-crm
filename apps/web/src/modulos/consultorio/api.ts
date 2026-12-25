@@ -16,6 +16,6 @@ async function enviar<T>(accion: string, datos: Record<string, unknown>): Promis
   return r;
 }
 export const atender = (cita_id: number) => enviar<RespuestaAtender>('atender', { cita_id });
-export const guardar = (datos: Record<string, unknown>) => enviar<{ ok: true; id: number; avisos: string[]; msg: string }>('guardar', datos);
+export const guardar = (datos: Record<string, unknown>) => enviar<{ ok: true; id: number; version: string; avisos: string[]; msg: string }>('guardar', datos);
 export const finalizar = (datos: Record<string, unknown>) => enviar<RespuestaFinalizar>('finalizar', datos);
 export const descartar = (id: number) => enviar<{ ok: true; msg: string }>('descartar', { id });

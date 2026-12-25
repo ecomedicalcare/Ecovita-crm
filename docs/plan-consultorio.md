@@ -166,3 +166,5 @@ permisos, como hoy.
   (signos incluidos). Se quita de con-7 el triaje; el panel de Enfermería queda como hoy.
 - [x] **D6.** Sí: el superadmin marca, por usuario, qué tarjetas ve en su panel (dentro de lo que sus permisos permiten),
   además de lo que trae el perfil de su rol (§4.1).
+- [ ] **D7 (para con-4).** Al recetar de nuevo un medicamento que el paciente ya toma, hoy quedan las dos filas activas en
+  su ficha. Propuesta: la nueva reemplaza a la anterior, que pasa al historial con el motivo «Cambio de medicamento».

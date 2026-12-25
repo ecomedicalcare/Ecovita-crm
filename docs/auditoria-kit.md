@@ -210,7 +210,7 @@ Es una revisión estática del código: señala dónde mirar; la revisión final
 - ✓ **Botones**: 25 del kit · 1 <button> propios
 - — **Listas**
 - — **Paginación**
-- ✓ **Modales**: 18 usos
+- ✓ **Modales**: 20 usos
 - — **Apilado**
 - — **Scroll**
 - ✓ **Colores**: 1 usos del acento · 0 colores fijos en TSX

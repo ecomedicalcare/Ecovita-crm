@@ -57,13 +57,13 @@ async function enConsulta(med: number | null): Promise<FilaConsultorio[]> {
   return r.map((x) => fila(x, 'borrador', { guardada: t(x.guardada), falta: [...(t(x.motivo) ? [] : ['motivo']), ...(pideDx && !t(x.dx) ? ['diagnóstico'] : [])] }));
 }
 
-/** Controles de los próximos 14 días y los vencidos de los últimos 60, si el paciente no volvió después. */
+/** Controles de los próximos 14 días y los vencidos de los últimos 60, si el paciente no volvió después con el mismo médico. */
 async function seguimiento(med: number | null): Promise<FilaConsultorio[]> {
   const r = await sel<F>(
     `SELECT c.id AS consulta_id, NULL AS cita_id, to_char(c.proximo_control, 'YYYY-MM-DD') AS fecha, coalesce(nullif(c.diagnostico_nombre, ''), c.motivo_consulta) AS motivo,
             (c.proximo_control - current_date)::int AS dias, ${PACIENTE} ${DE_CONSULTA}
       WHERE ${VC} AND ${DEL_MEDICO} AND c.estado = 'cerrada' AND c.proximo_control BETWEEN current_date - 60 AND current_date + 14
-        AND NOT EXISTS (SELECT 1 FROM clinico.hc_consultas y WHERE y.historia_clinica_id = c.historia_clinica_id AND y.deleted_at IS NULL
+        AND NOT EXISTS (SELECT 1 FROM clinico.hc_consultas y WHERE y.historia_clinica_id = c.historia_clinica_id AND y.medico_id = c.medico_id AND y.deleted_at IS NULL
                           AND (y.fecha_consulta, y.id) > (c.fecha_consulta, c.id))
       ORDER BY c.proximo_control, c.id LIMIT 200`, { med });
   return r.map((x) => fila(x, Number(x.dias) < 0 ? 'vencido' : 'proximo', { dias: Number(x.dias) }));
