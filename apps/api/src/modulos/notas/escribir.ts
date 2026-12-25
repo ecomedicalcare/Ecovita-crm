@@ -16,7 +16,8 @@ export async function anularNota(q: Quien, i: In, p: Peticion) {
   const n = await uno<{ codigo: string; estado: string }>('SELECT codigo, estado FROM clinico.notas_evolucion WHERE id = :id AND deleted_at IS NULL', { id });
   if (!n) throw err('Nota no encontrada.', 404, 'no_encontrado');
   if (n.estado !== 'finalizado') throw err(n.estado === 'anulado' ? 'La nota ya está anulada.' : 'Solo se anulan notas firmadas; un borrador se envía a la papelera.', 409, 'estado');
-  await uno(`UPDATE clinico.notas_evolucion SET estado = 'anulado', motivo_anulacion = :m, anulado_en = now(), anulado_por = :u WHERE id = :id RETURNING id`, { id, m: motivo, u: q.uid });
+  const r = await uno(`UPDATE clinico.notas_evolucion SET estado = 'anulado', motivo_anulacion = :m, anulado_en = now(), anulado_por = :u WHERE id = :id AND estado = 'finalizado' AND deleted_at IS NULL RETURNING id`, { id, m: motivo, u: q.uid });
+  if (!r) throw err('La nota cambió mientras la anulabas. Ábrela otra vez.', 409, 'estado');
   await log(q, 'anular_nota', `Nota ${n.codigo} anulada: ${motivo}`, p, id);
   return { ok: true, msg: `Nota ${n.codigo} anulada.` };
 }

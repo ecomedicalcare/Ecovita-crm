@@ -28,7 +28,7 @@ export async function enviar<T = { ok: boolean; msg: string; n?: number }>(accio
   refrescar();
   return r;
 }
-export const refrescar = () => { invalidar(`${B}lista`); invalidar(`${B}stats`); invalidar(CLAVE_OPC); };
+export const refrescar = () => { invalidar(`${B}lista`); invalidar(`${B}stats`); invalidar(CLAVE_OPC); invalidar(`${B}detalle`); invalidar(`${B}episodio`); };
 
 /** Rutas de Ecognia del módulo (notas-2). */
 export const rutasNotas = {

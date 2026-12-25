@@ -1,4 +1,4 @@
-import { forwardRef, useRef, useState } from 'react';
+import { forwardRef, useEffect, useRef, useState } from 'react';
 import { Icono, confirmar, toast } from '@/kit';
 import { EditorSoap, type EditorSoapRef } from './EditorSoap';
 
@@ -17,6 +17,7 @@ export const Seccion = forwardRef<EditorSoapRef, Props>(function Seccion({ n, id
   const ed = ref as React.RefObject<EditorSoapRef | null>;
   const [dictando, setDictando] = useState(false);
   const rec = useRef<InstanceType<SR> | null>(null);
+  useEffect(() => () => rec.current?.stop(), []); // al salir de la nota el micrófono se apaga
   const conConfirmar = async (titulo2: string, texto: string, fn: () => void) => {
     if (ed.current?.texto() && !(await confirmar({ title: titulo2, text: texto, icon: 'question', confirmButtonText: 'Sí, continuar' })).isConfirmed) return;
     fn();

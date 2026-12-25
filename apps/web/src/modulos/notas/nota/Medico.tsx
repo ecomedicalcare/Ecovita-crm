@@ -1,8 +1,13 @@
 import type { MedicoNota } from '@ecovita/shared';
 import { Icono, iniciales } from '@/kit';
+import { useConsulta } from '@/lib/consulta';
+import * as api from './api';
 
 /** Médico que firma (riel del CRM): selector de los activos y su tarjeta con datos, firma y sello; avisa si faltan (F3). */
-export function TarjetaMedico({ m }: { m: MedicoNota | undefined }) {
+export function TarjetaMedico({ id }: { id: number }) {
+  const k = api.claveMedico(id), { datos: m, error } = useConsulta(k, () => api.medico(k), { activa: id > 0, frescoMs: 60_000 });
+  if (id && error) return <p className="ck-hint">{error}</p>;
+  if (id && !m) return <div className="eco-esqueleto" aria-busy="true"><i /><i /></div>;
   if (!m) return <p className="ck-hint">Elige el médico que firma: sus datos, firma y sello salen en el PDF.</p>;
   const kv = [['Exequátur', m.exequatur], ['CMD', m.cmd], ['Cédula', m.cedula]].filter((x) => x[1]);
   return (
@@ -20,7 +25,6 @@ export function TarjetaMedico({ m }: { m: MedicoNota | undefined }) {
 }
 
 export function Medico({ medicos, valor, set, soloLectura }: { medicos: MedicoNota[]; valor: number; set: (id: number) => void; soloLectura?: boolean }) {
-  const m = medicos.find((x) => x.id === valor);
   return (
     <section className="ck-card nt-rail__c" id="ntMedico">
       <h3><Icono n="stethoscope" /> Médico que firma la nota</h3>
@@ -28,7 +32,7 @@ export function Medico({ medicos, valor, set, soloLectura }: { medicos: MedicoNo
         <select className="ck-select" value={valor || ''} onChange={(e) => set(Number(e.target.value) || 0)}>
           <option value="">— Elige el médico —</option>
           {medicos.map((x) => <option key={x.id} value={x.id}>{x.titulo} {x.nombre}{x.especialidad ? ` — ${x.especialidad}` : ''}</option>)}</select></label>}
-      <TarjetaMedico m={m} />
+      <TarjetaMedico id={valor} />
     </section>
   );
 }
