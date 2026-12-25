@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import { CLAVES_VITALES, VITALES, evaluarVital, type ContextoNota } from '@ecovita/shared';
 import { Boton, Icono, Modal, fecha, toast } from '@/kit';
 import { invalidar } from '@/lib/consulta';
@@ -15,7 +15,7 @@ import { TarjetaMedico } from './Medico';
 const fh = (f: string) => { const [d, h] = f.split(' '); return `${fecha(d!)}${h ? ` a las ${h}` : ''}`; };
 
 export function Lectura({ c, clave }: { c: ContextoNota; clave: string }) {
-  const n = c.nota!, o = c.origen, med = c.medicos.find((m) => m.id === n.medico_firma_id);
+  const n = c.nota!, o = c.origen, nav = useNavigate();
   const [adenda, setAdenda] = useState(false);
   const recargar = () => invalidar(clave);
   const vit = CLAVES_VITALES.filter((k) => n.vitales[k] != null).map((k) => ({ k, v: n.vitales[k]!, r: evaluarVital(k, n.vitales[k]) }));
@@ -44,13 +44,13 @@ export function Lectura({ c, clave }: { c: ContextoNota; clave: string }) {
               <Boton variante="ghost" icono="download" onClick={() => pdf(n.id, true)}>Descargar</Boton></>}
             {c.perm.crear && n.estado === 'finalizado' && <Boton variante="soft" icono="file-plus-2" onClick={() => setAdenda(true)}>Agregar adenda</Boton>}
             {c.perm.eliminar && n.estado === 'finalizado' && <Boton variante="ghost" icono="ban" onClick={() => void anular(n).then((ok) => ok && recargar())}>Anular</Boton>}
-            {c.perm.eliminar && <Boton variante="danger-ghost" icono="trash-2" onClick={() => void eliminar([n.id], n.codigo).then((ok) => ok && history.back())}>Papelera</Boton>}
+            {c.perm.eliminar && <Boton variante="danger-ghost" icono="trash-2" onClick={() => void eliminar([n.id], n.codigo).then((ok) => ok && nav(api.rutas.episodio(o.origen, o.id), { replace: true }))}>Papelera</Boton>}
             <Link className="ck-btn ck-btn--ghost" to={api.rutas.episodio(o.origen, o.id)}><Icono n="files" /> Todas las notas de {o.origen === 'evaluacion' ? 'la evaluación' : 'la consulta'}</Link>
           </div>
         </article>
       </div>
       <aside className="nt-rail"><section className="ck-card nt-rail__c"><h3><Icono n="stethoscope" /> Médico firmante</h3>
-        {med ? <TarjetaMedico m={med} /> : <p className="ck-muted">Sin médico firmante. Redactó: {n.redacto || '—'}</p>}</section></aside>
+        {n.medico_firma_id ? <TarjetaMedico id={n.medico_firma_id} /> : <p className="ck-muted">Sin médico firmante. Redactó: {n.redacto || '—'}</p>}</section></aside>
       <ModalAdenda abierto={adenda} id={n.id} codigo={n.codigo} cerrar={() => setAdenda(false)} listo={recargar} />
     </div>
   );

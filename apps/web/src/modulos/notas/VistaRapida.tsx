@@ -1,4 +1,4 @@
-import { useNavigate } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import { ESTADOS_NOTA, EVOLUCIONES, VITALES, type NotaFila, type OpcionesNotas } from '@ecovita/shared';
 import { Boton, Icono, Panel, fecha } from '@/kit';
 import { useConsulta } from '@/lib/consulta';
@@ -45,7 +45,7 @@ export function VistaRapida({ nota, op, cerrar, listo }: { nota: NotaFila | null
           <section className="nt-rap__b"><h4>Médico firmante</h4>{d.fila.medico
             ? <p><b>{d.fila.medico.sexo === 'F' ? 'Dra.' : 'Dr.'} {d.fila.medico.nombre}</b><br /><small>{[d.fila.medico.especialidad, d.exequatur && `Exequátur ${d.exequatur}`, d.fila.medico.cmd && `CMD ${d.fila.medico.cmd}`].filter(Boolean).join(' · ')}</small></p>
             : <p className="ck-muted">Sin médico firmante{d.fila.redacto ? ` · Redactó: ${d.fila.redacto}` : ''}</p>}</section>
-          {d.fila.estudios > 0 && <p className="ck-hint"><Icono n="paperclip" /> {d.fila.estudios} estudio(s): se ven en <a href={api.rutasNotas.episodio(d.fila)}>el episodio</a>.</p>}
+          {d.fila.estudios > 0 && <p className="ck-hint"><Icono n="paperclip" /> {d.fila.estudios} estudio(s): se ven en <Link to={api.rutasNotas.episodio(d.fila)}>el episodio</Link>.</p>}
         </div>)}
     </Panel>
   );
