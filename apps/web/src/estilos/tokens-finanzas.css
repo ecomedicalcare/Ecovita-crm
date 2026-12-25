@@ -29,3 +29,52 @@
   --grid-template-columns-ts-mapa: repeat(auto-fill, minmax(min(100%, 9rem), 1fr));
   --grid-template-columns-ts-mini: 6.5rem minmax(0, 1fr) auto;
 }
+
+/* Gasto Express: la línea que barre el comprobante al leerlo, las ondas del micrófono al dictar y el paso que late.
+ * Se usan con la variante animable: (respetan el movimiento reducido). */
+@theme {
+  --animate-gx-barrer: gx-barrer 1.8s ease-in-out infinite alternate;
+  --animate-gx-onda: gx-onda 1.8s ease-out infinite;
+  --animate-gx-latir: gx-latir 1s ease-in-out infinite;
+  --grid-template-columns-gx-captura: minmax(0, 1.6fr) minmax(0, 1fr) minmax(0, 1fr);
+  --grid-template-columns-gx-regla: minmax(0, 1.2fr) minmax(0, 1fr) auto;
+  --grid-template-columns-gx-reglas: repeat(auto-fill, minmax(min(100%, 15rem), 1fr));
+
+  @keyframes gx-barrer {
+    from {
+      top: 0;
+    }
+    to {
+      top: calc(100% - 3px);
+    }
+  }
+  @keyframes gx-onda {
+    from {
+      transform: scale(1);
+      opacity: 0.6;
+    }
+    to {
+      transform: scale(1.7);
+      opacity: 0;
+    }
+  }
+  @keyframes gx-latir {
+    50% {
+      opacity: 0.35;
+    }
+  }
+}
+
+/* Brillo de la línea que barre y del botón principal (foto, micrófono): el acento con su halo. */
+@utility gx-halo {
+  box-shadow: 0 0 18px 4px color-mix(in srgb, var(--ck-acc) 55%, transparent);
+}
+@utility gx-boton-vivo {
+  color: #fff;
+  background: radial-gradient(circle at 35% 30%, color-mix(in srgb, var(--ck-acc) 55%, #fff), var(--ck-acc));
+  box-shadow: 0 16px 34px -14px var(--ck-acc);
+}
+/* La segunda onda del micrófono sale a mitad de la primera. */
+@utility gx-retraso {
+  animation-delay: 0.9s;
+}

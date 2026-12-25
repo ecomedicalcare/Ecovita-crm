@@ -1,6 +1,10 @@
 import { useEffect, useRef, useState } from 'react';
 import { GX_CAPA, GX_METODOS, ncfGastoValido, type GxClasificacion, type GxLectura, type GxResumen, type GxVia } from '@ecovita/shared';
-import { Alternar, Boton, Icono, Interruptor, Modal, toast } from '@/kit';
+import { Alternar, Apilado, Boton, Campo, CampoControl, Codigo, Fecha, Icono, Interruptor, Modal, Seleccion, toast } from '@/kit';
+import { Aviso } from '@/components/ecognia/Bloques';
+import { Chip } from '@/components/ecognia/Chips';
+import { cn } from '@/lib/utils';
+import { ACCIONES, PLEGABLE, SUB } from '../tesoreria/clases';
 import * as api from './api';
 
 /**
@@ -9,6 +13,8 @@ import * as api from './api';
  * fecha; RNC, NCF, ITBIS, centro y nota en «Datos fiscales». Al cambiar el proveedor se vuelve a clasificar.
  */
 const hoy = () => new Date(Date.now() - 4 * 3600_000).toISOString().slice(0, 10);
+/** Dos columnas desde la tableta. */
+const DOS = 'grid grid-cols-1 gap-4 sm:grid-cols-2';
 interface Props { r: GxResumen; lectura: GxLectura; via: GxVia; miniatura: string | null; onOtraFoto?: () => void; onCerrar: (guardado: { numero: string; mensaje: string } | null) => void }
 
 export function HojaGasto({ r, lectura, via, miniatura, onOtraFoto, onCerrar }: Props) {
@@ -43,55 +49,62 @@ export function HojaGasto({ r, lectura, via, miniatura, onOtraFoto, onCerrar }: 
   const motivo = cl && cl.concepto_id === f.concepto_id && cl.capa !== 'ninguna' ? cl : null;
   return (
     <Modal abierto onCerrar={() => onCerrar(null)} titulo="Confirma el gasto" icono="zap" tamano="lg"
-      subtitulo={motivo ? <span className="gx-motivo"><Icono n="sparkles" /> {GX_CAPA[motivo.capa]} · {motivo.motivo}</span> : lectura.fuente === 'ia' ? 'Leído con IA: revisa los montos antes de guardar.' : 'Revisa los datos y guarda.'}
+      subtitulo={motivo ? <span className="inline-flex items-center gap-1 font-bold text-primary dark:text-primary-claro"><Icono n="sparkles" /> {GX_CAPA[motivo.capa]} · {motivo.motivo}</span> : lectura.fuente === 'ia' ? 'Leído con IA: revisa los montos antes de guardar.' : 'Revisa los datos y guarda.'}
       onSubmit={(e) => { e.preventDefault(); void ir(); }}
-      pie={<>{onOtraFoto && <Boton variante="ghost" icono="camera" onClick={onOtraFoto}>Otra foto</Boton>}<span className="gx-pie"><Boton variante="ghost" onClick={() => onCerrar(null)}>Cancelar</Boton>
+      pie={<>{onOtraFoto && <Boton variante="ghost" icono="camera" onClick={onOtraFoto}>Otra foto</Boton>}<span className={ACCIONES}><Boton variante="ghost" onClick={() => onCerrar(null)}>Cancelar</Boton>
         <Boton variante="primary" icono="check" ocupado={oc} disabled={oc || ncfMal || rncMal} onClick={() => void ir()}>Guardar gasto</Boton></span></>}>
-      <div className="ck-apilado">
-        {(lectura.aviso || lectura.duplicado) && <div className="gx-aviso" role="status"><Icono n="triangle-alert" /><span>{[lectura.aviso, lectura.duplicado].filter(Boolean).join(' ')}</span></div>}
-        <div className="gx-total-fila">
-          {miniatura && <button type="button" className="gx-thumb" aria-label="Ver la foto completa" onClick={() => window.open(miniatura, '_blank', 'noopener')}><img src={miniatura} alt="Comprobante" /></button>}
-          <label className="gx-total"><span className="ck-lbl">Total pagado</span>
-            <span className="gx-total__in"><b>RD$</b><input ref={totalRef} inputMode="decimal" placeholder="0.00" aria-label="Total del gasto" value={f.total} onChange={(e) => p('total', e.target.value.replace(/[^\d.,]/g, ''))} /></span></label>
+      <Apilado>
+        {(lectura.aviso || lectura.duplicado) && <Aviso tono="aviso">{[lectura.aviso, lectura.duplicado].filter(Boolean).join(' ')}</Aviso>}
+        <div className="flex items-stretch gap-4">
+          {miniatura && <button type="button" className="w-18 flex-none cursor-zoom-in overflow-hidden rounded-lg border border-border bg-card p-0" aria-label="Ver la foto completa" onClick={() => window.open(miniatura, '_blank', 'noopener')}>
+            <img src={miniatura} alt="Comprobante" className="block size-full object-cover" /></button>}
+          <label className="grid min-w-0 flex-1 gap-1"><span className="text-sm font-medium">Total pagado</span>
+            <span className="flex items-baseline gap-2 rounded-lg border border-border bg-primary/5 px-4 py-1 focus-within:border-primary focus-within:ring-3 focus-within:ring-ring/50">
+              <b className="text-base text-muted-foreground">RD$</b>
+              <input ref={totalRef} inputMode="decimal" placeholder="0.00" aria-label="Total del gasto" value={f.total} onChange={(e) => p('total', e.target.value.replace(/[^\d.,]/g, ''))}
+                className="min-w-0 flex-1 border-0 bg-transparent text-3xl font-extrabold text-foreground tabular-nums outline-none" /></span></label>
         </div>
-        <div className="ck-field"><span className="ck-lbl">Concepto</span>
-          <div className="ck-chips gx-chips" role="radiogroup" aria-label="Concepto">
-            {r.conceptos.slice(0, 14).map((c) => <button key={c.id} type="button" role="radio" aria-checked={f.concepto_id === c.id} className={`ck-chip${f.concepto_id === c.id ? ' is-active' : ''}`} onClick={() => p('concepto_id', c.id)}>{c.nombre}</button>)}
-            {r.conceptos.length > 14 && <select className="ck-select gx-mas-con" aria-label="Otro concepto" value={r.conceptos.slice(0, 14).some((c) => c.id === f.concepto_id) ? 0 : f.concepto_id} onChange={(e) => p('concepto_id', Number(e.target.value))}>
-              <option value={0}>Otro…</option>{r.conceptos.slice(14).map((c) => <option key={c.id} value={c.id}>{c.nombre}</option>)}</select>}
-            {!r.conceptos.length && <small className="ck-hint">No hay conceptos de gasto: créalos en Contabilidad.</small>}
-          </div></div>
-        <div className="ck-field"><span className="ck-lbl">¿Ya se pagó?</span>
-          <Alternar etiqueta="Estado del gasto" valor={f.estado} onCambiar={(v) => p('estado', v)} opciones={[{ valor: 'pagado', etiqueta: 'Pagado', icono: 'circle-check' }, { valor: 'pendiente', etiqueta: 'Por pagar', icono: 'clock' }]} /></div>
-        {f.estado === 'pagado' && <div className="ck-field"><span className="ck-lbl">Salió de</span>
-          <div className="ck-chips gx-chips" role="radiogroup" aria-label="Caja o banco">
-            {r.origenes.map((o) => { const falta = o.tipo === 'caja' && o.saldo + 0.004 < total; return (
-              <button key={o.valor} type="button" role="radio" aria-checked={f.origen === o.valor} className={`ck-chip${f.origen === o.valor ? ' is-active' : ''}`} onClick={() => p('origen', o.valor)} title={falta ? 'El saldo de esta caja no alcanza' : undefined}>
-                <Icono n={o.tipo === 'caja' ? 'wallet' : 'landmark'} /> {o.nombre} <b className={falta ? 'gx-falta' : ''}>{api.dinero(o.saldo)}</b></button>); })}
-            {!r.origenes.length && <small className="ck-hint">No hay cajas ni bancos activos: créalos en Tesorería.</small>}
-          </div>
-          <div className="ck-chips gx-metodos" role="radiogroup" aria-label="Cómo se pagó">{GX_METODOS.map(([v, t, ic]) => <button key={v} type="button" role="radio" aria-checked={f.metodo_pago === v} className={`ck-chip${f.metodo_pago === v ? ' is-active' : ''}`} onClick={() => p('metodo_pago', f.metodo_pago === v ? 'desconocido' : v)}><Icono n={ic} /> {t}</button>)}</div>
-          <small className="ck-hint">Se descuenta de esa caja o cuenta y se crea el asiento contable.</small></div>}
-        {pideCuenta && <label className="ck-field"><span className="ck-lbl">Cuenta contable</span><select className="ck-select" value={f.cuenta_id} onChange={(e) => p('cuenta_id', Number(e.target.value))}>
-          <option value={0}>Elegir…</option>{r.cuentas.map((x) => <option key={x.id} value={x.id}>{x.lbl}</option>)}</select>
-          <small className="ck-hint">Este concepto no tiene cuenta. Puedes ponérsela en Contabilidad, o una general en Configuraciones.</small></label>}
-        <div className="ck-grid gx-2col">
-          <label className="ck-field"><span className="ck-lbl">Proveedor</span><input className="ck-input" maxLength={100} placeholder="¿A quién se le pagó?" value={f.proveedor} onChange={(e) => p('proveedor', e.target.value)} onBlur={() => void reclasificar()} /></label>
-          <label className="ck-field"><span className="ck-lbl">Fecha</span><input className="ck-input" type="date" max={hoy()} value={f.fecha} onChange={(e) => p('fecha', e.target.value)} /></label>
+        <CampoControl etiqueta="Concepto">
+          <div className="flex flex-wrap gap-2" role="radiogroup" aria-label="Concepto">
+            {r.conceptos.slice(0, 14).map((c) => <Chip key={c.id} role="radio" aria-checked={f.concepto_id === c.id} seleccionado={f.concepto_id === c.id} onClick={() => p('concepto_id', c.id)}>{c.nombre}</Chip>)}
+            {r.conceptos.length > 14 && <Seleccion aria-label="Otro concepto" className="min-w-36" placeholder="Otro…" valor={r.conceptos.slice(0, 14).some((c) => c.id === f.concepto_id) ? '' : String(f.concepto_id || '')}
+              onCambiar={(v) => p('concepto_id', Number(v) || 0)} opciones={r.conceptos.slice(14).map((c) => ({ valor: String(c.id), etiqueta: c.nombre }))} />}
+            {!r.conceptos.length && <small className={SUB}>No hay conceptos de gasto: créalos en Contabilidad.</small>}
+          </div></CampoControl>
+        <CampoControl etiqueta="¿Ya se pagó?">
+          <Alternar etiqueta="Estado del gasto" valor={f.estado} onCambiar={(v) => p('estado', v)} opciones={[{ valor: 'pagado', etiqueta: 'Pagado', icono: 'circle-check' }, { valor: 'pendiente', etiqueta: 'Por pagar', icono: 'clock' }]} /></CampoControl>
+        {f.estado === 'pagado' && <CampoControl etiqueta="Salió de" ayuda="Se descuenta de esa caja o cuenta y se crea el asiento contable.">
+          <div className="grid gap-2">
+            <div className="flex flex-wrap gap-2" role="radiogroup" aria-label="Caja o banco">
+              {r.origenes.map((o) => { const falta = o.tipo === 'caja' && o.saldo + 0.004 < total; return (
+                <Chip key={o.valor} role="radio" aria-checked={f.origen === o.valor} seleccionado={f.origen === o.valor} icono={o.tipo === 'caja' ? 'wallet' : 'landmark'} onClick={() => p('origen', o.valor)} title={falta ? 'El saldo de esta caja no alcanza' : undefined}>
+                  {o.nombre} <b className={cn('tabular-nums', falta && 'text-destructive-texto')}>{api.dinero(o.saldo)}</b></Chip>); })}
+              {!r.origenes.length && <small className={SUB}>No hay cajas ni bancos activos: créalos en Tesorería.</small>}
+            </div>
+            <div className="flex flex-wrap gap-2" role="radiogroup" aria-label="Cómo se pagó">{GX_METODOS.map(([v, t, ic]) => <Chip key={v} role="radio" aria-checked={f.metodo_pago === v} seleccionado={f.metodo_pago === v} icono={ic}
+              onClick={() => p('metodo_pago', f.metodo_pago === v ? 'desconocido' : v)}>{t}</Chip>)}</div>
+          </div></CampoControl>}
+        {pideCuenta && <Seleccion etiqueta="Cuenta contable" valor={String(f.cuenta_id || '')} placeholder="Elegir…" onCambiar={(v) => p('cuenta_id', Number(v) || 0)}
+          ayuda="Este concepto no tiene cuenta. Puedes ponérsela en Contabilidad, o una general en Configuraciones." opciones={r.cuentas.map((x) => ({ valor: String(x.id), etiqueta: x.lbl }))} />}
+        <div className={DOS}>
+          <Campo etiqueta="Proveedor" maxLength={100} placeholder="¿A quién se le pagó?" value={f.proveedor} onChange={(e) => p('proveedor', e.target.value)} onBlur={() => void reclasificar()} />
+          <Fecha etiqueta="Fecha" max={hoy()} valor={f.fecha} onCambiar={(v) => p('fecha', v)} />
         </div>
-        <details className="gx-masdatos" open={mas} onToggle={(e) => setMas((e.target as HTMLDetailsElement).open)}>
-          <summary><Icono n="receipt-text" /> Datos fiscales y nota {f.ncf && <span className="ck-code">{f.ncf}</span>}</summary>
-          <div className="ck-grid gx-2col">
-            <label className="ck-field"><span className="ck-lbl">RNC / cédula</span><input className="ck-input" inputMode="numeric" maxLength={13} placeholder="9 u 11 dígitos" value={f.rnc} onChange={(e) => p('rnc', e.target.value)} />{rncMal && <small className="vt-mal">9 u 11 dígitos</small>}</label>
-            <label className="ck-field"><span className="ck-lbl">NCF / e-CF</span><input className="ck-input" maxLength={13} placeholder="B0100000000" value={f.ncf} onChange={(e) => p('ncf', e.target.value.replace(/\s+/g, '').toUpperCase())} />{ncfMal && <small className="vt-mal">B + 10 dígitos o E + 12</small>}</label>
-            <label className="ck-field"><span className="ck-lbl">ITBIS incluido</span><input className="ck-input" inputMode="decimal" placeholder="0.00" value={f.itbis} onChange={(e) => p('itbis', e.target.value.replace(/[^\d.,]/g, ''))} /></label>
-            <label className="ck-field"><span className="ck-lbl">Centro de costo</span><select className="ck-select" value={f.centro_costo_id} onChange={(e) => p('centro_costo_id', Number(e.target.value))}>
-              <option value={0}>—</option>{r.centros.map((x) => <option key={x.id} value={x.id}>{x.nombre}</option>)}</select></label>
-          </div>
-          <label className="ck-field"><span className="ck-lbl">Nota</span><input className="ck-input" maxLength={250} placeholder="Opcional" value={f.descripcion} onChange={(e) => p('descripcion', e.target.value)} /></label>
-          <Interruptor etiqueta="Guardar aunque el NCF se repita" checked={dup} onChange={(e) => setDup(e.target.checked)} />
+        <details className={PLEGABLE} open={mas} onToggle={(e) => setMas((e.target as HTMLDetailsElement).open)}>
+          <summary><Icono n="receipt-text" /> Datos fiscales y nota {f.ncf && <Codigo>{f.ncf}</Codigo>}</summary>
+          <Apilado>
+            <div className={DOS}>
+              <Campo etiqueta="RNC / cédula" inputMode="numeric" maxLength={13} placeholder="9 u 11 dígitos" value={f.rnc} onChange={(e) => p('rnc', e.target.value)} error={rncMal ? 'El RNC lleva 9 dígitos y la cédula 11.' : null} />
+              <Campo etiqueta="NCF / e-CF" maxLength={13} placeholder="B0100000000" value={f.ncf} onChange={(e) => p('ncf', e.target.value.replace(/\s+/g, '').toUpperCase())} error={ncfMal ? 'Escribe B + 10 dígitos, o E + 12 si es e-CF.' : null} />
+              <Campo etiqueta="ITBIS incluido" inputMode="decimal" claseEntrada="tabular-nums" placeholder="0.00" value={f.itbis} onChange={(e) => p('itbis', e.target.value.replace(/[^\d.,]/g, ''))} />
+              <Seleccion etiqueta="Centro de costo" valor={String(f.centro_costo_id || '')} onCambiar={(v) => p('centro_costo_id', Number(v) || 0)}
+                opciones={[{ valor: '', etiqueta: '—' }, ...r.centros.map((x) => ({ valor: String(x.id), etiqueta: x.nombre }))]} />
+            </div>
+            <Campo etiqueta="Nota" maxLength={250} placeholder="Opcional" value={f.descripcion} onChange={(e) => p('descripcion', e.target.value)} />
+            <Interruptor etiqueta="Guardar aunque el NCF se repita" checked={dup} onChange={(e) => setDup(e.target.checked)} />
+          </Apilado>
         </details>
-      </div>
+      </Apilado>
     </Modal>
   );
 }
