@@ -93,3 +93,4 @@ export { Lista, BarraLista, Buscador, CajaBusqueda, Fila, CeldaPrincipal, CeldaA
 export { Tarjeta, Codigo, BotonNombre, ConteoElegidos, CajaGrafica, Resumen, CeldaResumen, Rotulo, Cargando, Anillo } from './Marcas';
 export { useYaAbierto } from './useYaAbierto';
 export { Seccion, EnVivo } from './Seccion';
+export { SignosVitales } from './SignosVitales';

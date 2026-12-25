@@ -1,14 +1,13 @@
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { SECCIONES_SOAP, type ContextoNota } from '@ecovita/shared';
-import { Boton, Campo, CampoArea, Icono, Modal, Tarjeta, fecha, toast } from '@/kit';
+import { SECCIONES_SOAP, svDe, type ContextoNota } from '@ecovita/shared';
+import { Boton, Campo, CampoArea, Icono, Modal, SignosVitales, Tarjeta, fecha, toast } from '@/kit';
 import { SeccionPanel } from '@/components/ecognia/Bloques';
 import { invalidar } from '@/lib/consulta';
 import { conPdf, pdf } from '../api';
 import { menuFila } from '../acciones';
 import { APOYO, COLUMNA, CON_INDICE, TITULO } from '../clases';
-import { Adendas, Anulada, CifrasVitales, InsigniaEvol, TextoSoap, fechaHoraNota } from '../Piezas';
-import { signosLeidos } from '../util';
+import { Adendas, Anulada, InsigniaEvol, TextoSoap, fechaHoraNota } from '../Piezas';
 import * as api from './api';
 import { Cabecera } from './Cabecera';
 import { TarjetaMedico } from './Medico';
@@ -20,7 +19,7 @@ import { TarjetaMedico } from './Medico';
 export function Lectura({ c, clave }: { c: ContextoNota; clave: string }) {
   const n = c.nota!, o = c.origen, nav = useNavigate();
   const [adenda, setAdenda] = useState(false);
-  const recargar = () => invalidar(clave), signos = signosLeidos(n.vitales), firmada = n.estado === 'finalizado';
+  const recargar = () => invalidar(clave), signos = svDe('nota', n.vitales), firmada = n.estado === 'finalizado';
   return (
     <>
       <Cabecera o={o} nota={n} titulo="Nota de evolución" acciones={<>
@@ -38,7 +37,7 @@ export function Lectura({ c, clave }: { c: ContextoNota; clave: string }) {
               {n.proximo_control && <span>Próximo control: <b className="font-semibold text-foreground">{fecha(n.proximo_control)}</b></span>}
             </div>
             {SECCIONES_SOAP.map(([s, t]) => [
-              s === 'objetivo' && signos.length > 0 && <SeccionPanel key="vit" titulo="Signos vitales"><CifrasVitales signos={signos} edad={o.paciente.edad} /></SeccionPanel>,
+              s === 'objetivo' && Object.keys(signos).length > 0 && <SeccionPanel key="vit" titulo="Signos vitales"><SignosVitales signos={signos} edad={o.paciente.edad} /></SeccionPanel>,
               <SeccionPanel key={s} titulo={t}><TextoSoap html={n[s]} /></SeccionPanel>])}
           </Tarjeta>
           {(firmada || n.adendas.length > 0) && <Tarjeta clase="gap-4"><h2 className={TITULO}><Icono n="file-plus-2" /> Adendas</h2>

@@ -1,6 +1,6 @@
 /** Signos vitales con una sola tabla (fcu-1): la misma cifra se califica igual en todo Ecognia. Datos ficticios. */
 import { describe, expect, it } from 'vitest';
-import { bandaNormalSv, evaluarSv, fueraDeLoPosibleSv, imcSv, peorTaSv, sentidoSv, svDe } from '../src/index';
+import { bandaNormalSv, evaluarSv, fueraDeLoPosibleSv, imcSv, leerSv, peorTaSv, sentidoSv, svDe } from '../src/index';
 
 describe('signos vitales · clasificación única', () => {
   it('presión según ACC/AHA 2017: 125 es «Elevada», no normal', () => {
@@ -50,5 +50,17 @@ describe('signos vitales · las cuatro tablas leen igual', () => {
   });
   it('el certificado en libras pasa a kg y el IMC se calcula si falta', () => {
     expect(svDe('certificado', { sv_peso: 154.3, sv_peso_unidad: 'lbs', sv_talla: 175 })).toEqual({ peso: 70, talla: 175, imc: 22.9 });
+  });
+});
+
+describe('signos vitales · lectura para mostrar', () => {
+  it('la presión va junta y calificada; luego el resto en un solo orden', () => {
+    const l = leerSv({ fc: 72, ta_sistolica: 150, ta_diastolica: 85, temperatura: 37.25 });
+    expect(l.map((x) => x.clave)).toEqual(['ta', 'fc', 'temperatura']);
+    expect(l[0]).toMatchObject({ valor: '150/85', texto: 'Hipertensión grado 2', estado: 'alto' });
+    expect(l[2]?.decimales).toBe(1);
+  });
+  it('sin signos no hay nada que mostrar', () => {
+    expect(leerSv({})).toEqual([]);
   });
 });
