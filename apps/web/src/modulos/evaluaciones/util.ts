@@ -39,7 +39,9 @@ export const colorEval = (e: { estado: EstadoEval; dias_restantes: number | null
 
 /** Tiempo entre dos fechas como lo dice el CRM («3 meses», «el mismo día»). */
 export function lapso(a: string, b: string) {
-  const d = Math.abs(new Date(b.replace(' ', 'T')).getTime() - new Date(a.replace(' ', 'T')).getTime()) / 864e5;
+  // Días de calendario: de ayer por la noche a hoy por la mañana es «1 día», no «el mismo día»
+  const dia = (x: string) => Date.parse(`${x.slice(0, 10)}T00:00:00Z`);
+  const d = Math.abs(dia(b) - dia(a)) / 864e5;
   if (d < 1) return 'el mismo día';
   if (d < 45) { const n = Math.round(d); return `${n} día${n === 1 ? '' : 's'}`; }
   if (d < 540) { const n = Math.round(d / 30.4); return `${n} mes${n === 1 ? '' : 'es'}`; }
@@ -56,3 +58,9 @@ export function urlConsentimiento(e: { id: number; doc_id: number | null }, pid:
 
 /** «Editar» solo donde de verdad se edita: la firmada se corrige con «Reabrir para corregir» (Carlos, 24-dic-2026). */
 export const seEdita = (estado: string) => estado !== 'finalizado' && estado !== 'anulado';
+
+/** Correos separados por coma, punto y coma o espacio: hay entre 1 y `max`, y todos con forma de correo (la misma regla de la API). */
+export function correosOk(texto: string, max: number): boolean {
+  const l = texto.split(/[,;\s]+/).filter(Boolean);
+  return l.length > 0 && l.length <= max && l.every((x) => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(x));
+}

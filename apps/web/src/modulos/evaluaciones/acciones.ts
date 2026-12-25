@@ -9,7 +9,7 @@ import { pedirEnvio } from './envios/estado';
 const esc = (s: string) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
 
 export async function eliminarUno(e: { id: number; codigo: string }) {
-  const r = await confirmar({ title: '¿Eliminar evaluación?', html: `La evaluación <b>${esc(e.codigo || `#${e.id}`)}</b> se enviará a la papelera. Podrás restaurarla desde allí.`,
+  const r = await confirmar({ title: '¿Eliminar evaluación?', html: `La evaluación <b>${esc(e.codigo || `#${e.id}`)}</b> se enviará a la papelera y saldrá del listado.`,
     icon: 'warning', confirmButtonText: 'Sí, eliminar', confirmButtonColor: 'danger' });
   if (!r.isConfirmed) return false;
   try { await enviar('eliminar', { id: e.id }); toast('ok', 'Evaluación enviada a la papelera'); return true; }

@@ -7,6 +7,7 @@ import { Insignia } from '@/components/ecognia/Insignias';
 import { Spinner } from '@/components/ui/spinner';
 import { cn } from '@/lib/utils';
 import { APOYO } from '../clases';
+import { correosOk } from '../util';
 import { enviarEmpresa, previaEmpresas, type OrigenLote } from './api';
 
 /**
@@ -52,11 +53,12 @@ export function ModalEmpresas({ origen, cerrar }: { origen: OrigenLote; cerrar: 
     setAvance(null);
     toast(bien ? 'ok' : 'warn', bien ? `Enviado a ${bien} empresa(s).` : 'No se envió a ninguna empresa.');
   };
+  const malo = (g: { empresa_id: number }) => { const e = est[g.empresa_id]; return !!e?.on && !correosOk(e.para, 10); };
   const marcadas = d?.grupos.filter((g) => est[g.empresa_id]?.on && est[g.empresa_id]?.res !== 'ok' && g.evaluaciones.some((e) => docDe(e.doc))) ?? [];
   return (
     <Modal abierto onCerrar={() => !avance && cerrar()} titulo="Enviar a empresas" icono="building-2" tamano="lg" subtitulo="Las evaluaciones firmadas, agrupadas por empresa"
       pie={<><Boton variante="ghost" disabled={!!avance} onClick={cerrar}>Cerrar</Boton>
-        <Boton variante="primary" icono="send" ocupado={!!avance} disabled={!marcadas.length} onClick={() => void enviar()}>Enviar a {marcadas.length} empresa(s)</Boton></>}>
+        <Boton variante="primary" icono="send" ocupado={!!avance} disabled={!marcadas.length || marcadas.some(malo)} onClick={() => void enviar()}>Enviar a {marcadas.length} empresa(s)</Boton></>}>
       {error ? <Vacio icono="triangle-alert" error titulo="No se pudo preparar el envío" detalle={error} /> : !d ? <Cargando /> : !d.grupos.length ?
         <Vacio icono="building-2" titulo="No hay evaluaciones firmadas con empresa" detalle={`${d.sin_empresa} sin empresa · ${d.no_finalizadas} sin firmar.`} /> : (
         <div className="flex flex-col gap-6">
@@ -79,7 +81,7 @@ export function ModalEmpresas({ origen, cerrar }: { origen: OrigenLote; cerrar: 
                     </span>
                   </div>
                   <Campo etiqueta="Correos" ayuda="Varios separados por coma." value={e.para} placeholder="correo@empresa.com" aria-label={`Correos de ${g.nombre}`} disabled={quieto}
-                    error={e.res === 'error' ? e.msg : undefined} onChange={(x) => poner({ para: x.target.value, on: !!x.target.value.trim() })} />
+                    error={e.res === 'error' ? e.msg : e.para.trim() && malo(g) ? 'Revisa los correos: hay uno que no es válido (máximo 10).' : undefined} onChange={(x) => poner({ para: x.target.value, on: !!x.target.value.trim() })} />
                   {g.email_rrhh && !e.para.includes(g.email_rrhh) && <Boton variante="ghost" tamano="sm" icono="plus" className="h-auto min-h-8 max-w-full justify-self-start break-all whitespace-normal" disabled={quieto}
                     onClick={() => poner({ para: [e.para, g.email_rrhh].filter(Boolean).join(', '), on: true })}>Agregar Recursos Humanos ({g.email_rrhh})</Boton>}
                   <ul className="m-0 grid list-none grid-cols-1 gap-2 p-0">{g.evaluaciones.map((x) => { const doc = docDe(x.doc);

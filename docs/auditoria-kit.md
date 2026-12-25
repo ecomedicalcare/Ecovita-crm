@@ -270,17 +270,17 @@ Es una revisión estática del código: señala dónde mirar; la revisión final
 ### evaluaciones — 85%
 
 - ✓ **Pestañas**: 1 PestanasGoo
-- ✓ **Botones**: 122 del kit · 41 <button> propios
-- ⚠ **Listas**: 3 listas del kit y 1 <table> propia(s) (vista previa)
+- ✓ **Botones**: 110 del kit · 28 <button> propios
+- ⚠ **Listas**: 0 listas del kit y 1 <table> propia(s) (vista previa)
 - ✓ **Paginación**: 1 Paginacion
 - ✓ **Modales**: 75 usos
 - ⚠ **Apilado**: sin ck-apilado: evaluaciones/form/PaginaFormEval.tsx
-- ✓ **Scroll**: 3 hoja(s) con scroll cuidado
-- ✓ **Colores**: 89 usos del acento · 98 colores fijos en TSX
-- ✓ **Responsive**: 10 @container · 24 @media
-- ✓ **Estados**: 36
-- ✓ **Íconos**: 167 Icono · 1 <svg> propios
-- ✓ **Oscuro**: 375 variables del kit · 33 reglas de oscuro
+- ✓ **Scroll**: 2 hoja(s) con scroll cuidado
+- ✓ **Colores**: 59 usos del acento · 68 colores fijos en TSX
+- ✓ **Responsive**: 9 @container · 12 @media
+- ✓ **Estados**: 20
+- ✓ **Íconos**: 110 Icono · 1 <svg> propios
+- ✓ **Oscuro**: 256 variables del kit · 29 reglas de oscuro
 - ✓ **Gráficas 3D**: 1 con 2D · 3D
 
 ### gastoexpress — 100%
