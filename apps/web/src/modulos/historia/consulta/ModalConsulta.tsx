@@ -2,21 +2,25 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import type { ExpedienteHc, OpcionesHc } from '@ecovita/shared';
 import { Boton, Icono, Modal, Segmentado, confirmar, toast } from '@/kit';
 import { citasPaciente, consulta, enviar, type CitaPaciente } from '../api';
+import { Insignia } from '@/components/ecognia/Insignias';
+import { cn } from '@/lib/utils';
+import { PIE_DER } from '../clases';
 import { Avatar, ahoraLocal, errorDe, nombreDe, sevI, sexoTxt } from '../util';
 import { cuerpo, formDe, formVacio, type FormConsulta, type Poner } from './estado';
 import { Paso1, Paso2 } from './Pasos';
 import { Paso3 } from './Paso3';
 import { Referencia } from './Referencia';
-import '@/kit/estilos/modulos/historia.css';
 
 /**
- * Consulta en 3 pasos (Cons del CRM): motivo y signos · examen y diagnóstico · plan y receta, con la consulta anterior al
+ * Consulta en 3 pasos: motivo y signos · examen y diagnóstico · plan y receta, con la consulta anterior al
  * lado. Autoguardado cada N s (Configuraciones), Ctrl+S borrador, Ctrl+Enter cerrar; al salir con cambios pregunta.
  */
 export interface PedidoConsulta { id?: number; cita?: number | null }
 export interface Cerrada { id: number; cita: { id: number; estado: string } | null; msg: string; agendar: string | null }
 interface Props { pedido: PedidoConsulta | null; d: ExpedienteHc; op: OpcionesHc; onCerrar: () => void; alCerrar: (r: Cerrada) => void }
 type Guardado = [string, string];
+/** Color del aviso de guardado según su ícono: guardado en verde, cambios pendientes en ámbar, error en rojo. */
+const ESTADO_GUARDADO: Record<string, string> = { 'cloud-check': 'text-ok-texto', 'cloud-alert': 'text-aviso-texto', 'cloud-off': 'text-destructive-texto' };
 
 export function ModalConsulta({ pedido, d, op, onCerrar, alCerrar }: Props) {
   const [f, setF] = useState<FormConsulta>(formVacio);
@@ -132,13 +136,14 @@ export function ModalConsulta({ pedido, d, op, onCerrar, alCerrar }: Props) {
   const bloqueado = !!op.medico && !op.perm.admin;
   return (
     <Modal abierto={!!pedido} onCerrar={onCerrar} antesDeCerrar={antesDeCerrar} tamano="xl"
-      titulo={<span className="hc-cons__who"><Avatar p={p} /> {id ? 'Continuar consulta' : 'Nueva consulta'}</span>}
+      titulo={<span className="inline-flex items-center gap-2"><Avatar p={p} chico /> {id ? 'Continuar consulta' : 'Nueva consulta'}</span>}
       subtitulo={<>{nombreDe(p)} · {[p.edad, sexoTxt(p.sexo), d.hc.numero_expediente].filter(Boolean).join(' · ')}
-        {d.alergias.length > 0 && <span className="hc-cons__alerts">{d.alergias.slice(0, 3).map((a) => <span key={a.id} className="hc-alert-chip hc-alert-chip--sm" style={{ ['--k' as string]: sevI(a.severidad).c }}><Icono n="shield-alert" /> {a.agente}</span>)}
-          {d.alergias.length > 3 && <span className="hc-alert-chip hc-alert-chip--sm">+{d.alergias.length - 3}</span>}</span>}</>}
+        {d.alergias.length > 0 && <span className="ml-2 inline-flex flex-wrap gap-1 align-middle">{d.alergias.slice(0, 3).map((a) => <Insignia key={a.id} color={sevI(a.severidad).c} icono="shield-alert">{a.agente}</Insignia>)}
+          {d.alergias.length > 3 && <Insignia>+{d.alergias.length - 3}</Insignia>}</span>}</>}
       pie={<>
-        <span className="hc-autosave" data-k={g[1]}><Icono n={g[1]} /> <span>{g[0]}</span></span>
-        <div className="ck-modal__foot-r">
+        <span role="status" className={cn('inline-flex items-center gap-1.5 text-xs font-semibold [&>svg]:size-3.5', ESTADO_GUARDADO[g[1]] ?? 'text-muted-foreground')}>
+          <Icono n={g[1]} className={g[1] === 'loader' ? 'animable:animate-hc-gira' : ''} /> <span>{g[0]}</span></span>
+        <div className={PIE_DER}>
           {id && <Boton variante="danger-ghost" icono="trash-2" onClick={() => void descartar()}>Descartar borrador</Boton>}
           {paso > 1 && <Boton icono="arrow-left" onClick={() => setPaso(paso - 1)}>Anterior</Boton>}
           <Boton variante="soft" icono="save" disabled={ocupado} onClick={() => void guardar(false)}>Guardar borrador</Boton>
@@ -146,17 +151,17 @@ export function ModalConsulta({ pedido, d, op, onCerrar, alCerrar }: Props) {
           <Boton variante="primary" icono="lock" disabled={ocupado} onClick={() => void guardar(true)}>Cerrar consulta</Boton>
         </div>
       </>}>
-      <div className="hc-cons">
-        <div className="hc-cons__steps">
+      <div className="flex flex-col gap-4">
+        <div className="min-w-0">
           <Segmentado valor={String(paso)} onCambiar={(v) => setPaso(Number(v))} opciones={[
             { valor: '1', titulo: '1 · Motivo y signos', detalle: 'Anamnesis y signos vitales', icono: 'message-square-heart', insignia: err.motivo ? '!' : undefined },
             { valor: '2', titulo: '2 · Examen y diagnóstico', detalle: 'Exploración y CIE-10', icono: 'scan-heart', insignia: err.dx ? '!' : undefined },
             { valor: '3', titulo: '3 · Plan y receta', detalle: 'Tratamiento y próximo control', icono: 'clipboard-pen-line', insignia: f.meds.length || undefined },
           ]} />
         </div>
-        <div className="hc-cons__body">
-          <div className="hc-cons__main">
-            <div className="hc-step is-active" key={paso}>
+        <div className="grid grid-cols-1 items-start gap-6 xl:grid-cols-hc-resumen">
+          <div className="min-w-0">
+            <div className="animable:animate-pac-entra" key={paso}>
               {paso === 1 && <Paso1 f={f} poner={poner} err={err} op={op} citas={citas} bloqueado={bloqueado} prev={prev} />}
               {paso === 2 && <Paso2 f={f} poner={poner} err={err} d={d} />}
               {paso === 3 && <Paso3 f={f} poner={poner} d={d} op={op} />}

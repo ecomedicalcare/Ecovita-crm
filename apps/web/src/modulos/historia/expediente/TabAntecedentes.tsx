@@ -1,9 +1,14 @@
 import { useEffect, useState } from 'react';
 import { CONDICIONES_FAMILIARES, CONDICIONES_PERSONALES, HABITOS, type ExpedienteHc } from '@ecovita/shared';
 import { Boton, Icono, hace, toast } from '@/kit';
+import { Campo, CampoArea } from '@/components/ecognia/Campos';
+import { Fecha } from '@/components/ecognia/CamposTiempo';
+import { Chip } from '@/components/ecognia/Chips';
+import { Insignia } from '@/components/ecognia/Insignias';
+import { cn } from '@/lib/utils';
+import { CAJA, TITULO_CAJA } from '../clases';
 import { enviar } from '../api';
 import { CabezaPane, errorDe } from '../util';
-import '@/kit/estilos/modulos/historia.css';
 
 /**
  * Antecedentes: personales patológicos, quirúrgicos y hospitalizaciones, traumáticos y transfusionales, gineco-obstétricos
@@ -29,13 +34,13 @@ export function TabAntecedentes({ d, hoy }: { d: ExpedienteHc; hoy: string }) {
   const poner = (g: 'p' | 'f' | 'par', k: string, x: string | boolean) => { setV((a) => ({ ...a, [g]: { ...a[g], [k]: x } })); setSucio(true); };
   const F = (d.paciente.sexo ?? '').toUpperCase() === 'F';
   const tog = (g: 'p' | 'f', k: string, l: string, ico: string) => (
-    <label key={k} className="hc-tog"><input type="checkbox" checked={!!v[g][k]} disabled={!ed} onChange={(e) => poner(g, k, e.target.checked)} /><span><Icono n={ico} /> {l}</span></label>
+    <Chip key={k} icono={ico} seleccionado={!!v[g][k]} disabled={!ed} onClick={() => poner(g, k, !v[g][k])}>{l}</Chip>
   );
   const ta = (k: string, l: string, ph: string) => (
-    <div className="ck-field"><label className="ck-label">{l}</label><textarea className="ck-textarea" rows={2} placeholder={ph} readOnly={!ed} value={String(v.p[k] ?? '')} onChange={(e) => poner('p', k, e.target.value)} /></div>
+    <CampoArea etiqueta={l} rows={2} claseEntrada="min-h-16" placeholder={ph} readOnly={!ed} value={String(v.p[k] ?? '')} onChange={(e) => poner('p', k, e.target.value)} />
   );
   const num = (k: string, l: string) => (
-    <div className="ck-field"><label className="ck-label">{l}</label><input type="number" min={0} max={30} className="ck-input" readOnly={!ed} value={String(v.p[k] ?? '')} onChange={(e) => poner('p', k, e.target.value)} /></div>
+    <Campo etiqueta={l} type="number" inputMode="numeric" min={0} max={30} claseEntrada="tabular-nums" readOnly={!ed} value={String(v.p[k] ?? '')} onChange={(e) => poner('p', k, e.target.value)} />
   );
   const guardar = async () => {
     setOcupado(true);
@@ -49,52 +54,49 @@ export function TabAntecedentes({ d, hoy }: { d: ExpedienteHc; hoy: string }) {
     <>
       <CabezaPane ico="history" titulo="Antecedentes"
         sub={d.antecedentes ? `Actualizados ${hace(String(d.antecedentes.updated_at ?? ''))}` : 'Aún no se han registrado: complétalos en la primera consulta.'}
-        cta={ed && <>{sucio && <span className="hc-dirty"><Icono n="circle-dot" /> Sin guardar</span>}<Boton variante="primary" tamano="sm" icono="save" ocupado={ocupado} onClick={() => void guardar()}>Guardar</Boton></>} />
-      <div className="hc-ant">
-        <section className="hc-box hc-box--wide">
-          <h4><Icono n="heart-pulse" /> Personales patológicos</h4>
-          <div className="hc-togs">{Object.entries(CONDICIONES_PERSONALES).map(([k, [l, ic]]) => tog('p', k, l, ic))}</div>
+        cta={ed && <>{sucio && <Insignia tono="aviso" icono="circle-dot">Sin guardar</Insignia>}<Boton variante="primary" tamano="sm" icono="save" ocupado={ocupado} onClick={() => void guardar()}>Guardar</Boton></>} />
+      <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
+        <section className={cn(CAJA, 'md:col-span-2')}>
+          <h4 className={TITULO_CAJA}><Icono n="heart-pulse" /> Personales patológicos</h4>
+          <div className="flex flex-wrap gap-2">{Object.entries(CONDICIONES_PERSONALES).map(([k, [l, ic]]) => tog('p', k, l, ic))}</div>
           {ta('otras_enfermedades', 'Otras enfermedades', 'Dislipidemia, gastritis crónica, migraña…')}
         </section>
-        <section className="hc-box">
-          <h4><Icono n="scissors" /> Quirúrgicos y hospitalizaciones</h4>
+        <section className={CAJA}>
+          <h4 className={TITULO_CAJA}><Icono n="scissors" /> Quirúrgicos y hospitalizaciones</h4>
           {ta('cirugias_previas', 'Cirugías previas', 'Procedimiento y año')}
           {ta('hospitalizaciones', 'Hospitalizaciones', 'Motivo, año, duración')}
         </section>
-        <section className="hc-box">
-          <h4><Icono n="bandage" /> Traumáticos y transfusionales</h4>
+        <section className={CAJA}>
+          <h4 className={TITULO_CAJA}><Icono n="bandage" /> Traumáticos y transfusionales</h4>
           {ta('traumaticos', 'Traumáticos', 'Fracturas, accidentes…')}
           {ta('transfusiones', 'Transfusiones', 'Fecha y motivo; reacciones')}
         </section>
         {F && (
-          <section className="hc-box">
-            <h4><Icono n="baby" /> Gineco-obstétricos</h4>
-            <div className="ck-grid ck-grid--4 hc-gpca">{num('num_embarazos', 'Gestas')}{num('num_partos', 'Partos')}{num('num_cesareas', 'Cesáreas')}{num('num_abortos', 'Abortos')}</div>
-            <div className="ck-grid">
-              <div className="ck-field"><label className="ck-label">Fecha de última regla</label>
-                <input type="date" className="ck-input" max={hoy} readOnly={!ed} value={String(v.p.fecha_ultima_regla ?? '')} onChange={(e) => poner('p', 'fecha_ultima_regla', e.target.value)} /></div>
-              <div className="ck-field"><label className="ck-label">Método anticonceptivo</label>
-                <input className="ck-input" maxLength={80} readOnly={!ed} value={String(v.p.metodo_anticonceptivo ?? '')} onChange={(e) => poner('p', 'metodo_anticonceptivo', e.target.value)} /></div>
+          <section className={CAJA}>
+            <h4 className={TITULO_CAJA}><Icono n="baby" /> Gineco-obstétricos</h4>
+            <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">{num('num_embarazos', 'Gestas')}{num('num_partos', 'Partos')}{num('num_cesareas', 'Cesáreas')}{num('num_abortos', 'Abortos')}</div>
+            <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+              <Fecha etiqueta="Fecha de última regla" max={hoy} deshabilitado={!ed} valor={String(v.p.fecha_ultima_regla ?? '')} onCambiar={(x) => poner('p', 'fecha_ultima_regla', x)} />
+              <Campo etiqueta="Método anticonceptivo" maxLength={80} readOnly={!ed} value={String(v.p.metodo_anticonceptivo ?? '')} onChange={(e) => poner('p', 'metodo_anticonceptivo', e.target.value)} />
             </div>
           </section>
         )}
-        <section className="hc-box">
-          <h4><Icono n="coffee" /> Hábitos</h4>
-          <div className="hc-togs">{Object.entries(HABITOS).map(([k, [l, ic]]) => tog('p', k, l, ic))}</div>
+        <section className={CAJA}>
+          <h4 className={TITULO_CAJA}><Icono n="coffee" /> Hábitos</h4>
+          <div className="flex flex-wrap gap-2">{Object.entries(HABITOS).map(([k, [l, ic]]) => tog('p', k, l, ic))}</div>
           {ta('habitos_detalle', 'Detalle', 'Cantidad y tiempo de consumo, actividad física, dieta, sueño…')}
         </section>
-        <section className="hc-box hc-box--wide">
-          <h4><Icono n="users-round" /> Familiares</h4>
-          <div className="hc-fams">
+        <section className={cn(CAJA, 'md:col-span-2')}>
+          <h4 className={TITULO_CAJA}><Icono n="users-round" /> Familiares</h4>
+          <div className="grid grid-cols-1 gap-2 sm:grid-cols-2 lg:grid-cols-3">
             {Object.entries(CONDICIONES_FAMILIARES).map(([k, [l, ic]]) => (
-              <div key={k} className="hc-fam">
+              <div key={k} className="flex min-w-0 flex-col gap-2">
                 {tog('f', k, l, ic)}
-                {!!v.f[k] && <input className="ck-input hc-fam__q" value={v.par[k] ?? ''} placeholder="¿Quién? (madre, padre…)" maxLength={80} readOnly={!ed} onChange={(e) => poner('par', k, e.target.value)} />}
+                {!!v.f[k] && <Campo aria-label={`Quién tiene ${l.toLowerCase()}`} value={v.par[k] ?? ''} placeholder="¿Quién? (madre, padre…)" maxLength={80} readOnly={!ed} onChange={(e) => poner('par', k, e.target.value)} />}
               </div>
             ))}
           </div>
-          <div className="ck-field"><label className="ck-label">Otros antecedentes familiares</label>
-            <textarea className="ck-textarea" rows={2} readOnly={!ed} value={String(v.f.otras ?? '')} onChange={(e) => poner('f', 'otras', e.target.value)} /></div>
+          <CampoArea etiqueta="Otros antecedentes familiares" rows={2} claseEntrada="min-h-16" readOnly={!ed} value={String(v.f.otras ?? '')} onChange={(e) => poner('f', 'otras', e.target.value)} />
         </section>
       </div>
     </>

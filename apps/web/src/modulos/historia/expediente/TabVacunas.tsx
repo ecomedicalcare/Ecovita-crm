@@ -1,15 +1,21 @@
 import { useState } from 'react';
 import type { ExpedienteHc, VacunaCatalogo, VacunaHc } from '@ecovita/shared';
 import { Boton, BotonIcono, Icono, Modal, Vacio, confirmar, fecha, toast } from '@/kit';
+import { Campo, CampoArea } from '@/components/ecognia/Campos';
+import { Fecha } from '@/components/ecognia/CamposTiempo';
+import { Insignia } from '@/components/ecognia/Insignias';
+import { cn } from '@/lib/utils';
+import { AYUDA, ENLACE, GOTA, PIE_DER, REJILLA, TARJETA } from '../clases';
 import { useConsulta } from '@/lib/consulta';
 import { claveVacunas, enviar, vacunasCatalogo } from '../api';
 import { LISTAS } from '../listas';
-import { CabezaPane, errorDe, sumarDias } from '../util';
+import { CabezaPane, conK, errorDe, sumarDias } from '../util';
 import { CatalogoVacunas } from './CatalogoVacunas';
-import '@/kit/estilos/modulos/historia.css';
+import { TURQUESA } from '../colores';
 
 /** Fecha + N meses (AAAA-MM-DD), para sugerir el próximo refuerzo según el catálogo. */
 const masMeses = (f: string, m: number) => { const d = new Date(`${f}T12:00:00`); d.setMonth(d.getMonth() + m); return d.toISOString().slice(0, 10); };
+
 
 /** Vacunas: esquema con el próximo refuerzo (vencido / en 30 días), registrar, editar y quitar (con «Deshacer»). */
 export function TabVacunas({ d, hoy }: { d: ExpedienteHc; hoy: string }) {
@@ -32,19 +38,19 @@ export function TabVacunas({ d, hoy }: { d: ExpedienteHc; hoy: string }) {
         cta={<>{catalogo?.editar && <Boton variante="ghost" tamano="sm" icono="list" onClick={() => setCat(true)}>Catálogo</Boton>}
           {ed && <Boton variante="primary" tamano="sm" icono="plus" onClick={() => setModal('nueva')}>Registrar vacuna</Boton>}</>} />
       {d.vacunas.length ? (
-        <div className="hc-cards">
-          {d.vacunas.map((v, i) => {
+        <div className="grid grid-cols-1 gap-3 lg:grid-cols-2">
+          {d.vacunas.map((v) => {
             const pr = v.proximo_refuerzo, venc = !!pr && pr < hoy, pronto = !!pr && !venc && pr <= en30;
             return (
-              <article key={v.id} className="hc-vacc" style={{ ['--i' as string]: i }}>
-                <span className="hc-vacc__ico"><Icono n="syringe" /></span>
-                <div className="hc-algc__t">
-                  <b>{v.nombre_vacuna}</b>
-                  <small>{[v.dosis, `aplicada el ${fecha(v.fecha_aplicacion)}`, v.lote ? `lote ${v.lote}` : '', v.administrada_en].filter(Boolean).join(' · ')}</small>
-                  {v.notas && <p className="ck-muted">{v.notas}</p>}
+              <article key={v.id} style={conK(TURQUESA)} className={cn(TARJETA, 'flex-wrap')}>
+                <span className={GOTA}><Icono n="syringe" /></span>
+                <div className="flex min-w-0 flex-1 basis-48 flex-col gap-0.5">
+                  <b className="text-base wrap-anywhere">{v.nombre_vacuna}</b>
+                  <small className={AYUDA}>{[v.dosis, `aplicada el ${fecha(v.fecha_aplicacion)}`, v.lote ? `lote ${v.lote}` : '', v.administrada_en].filter(Boolean).join(' · ')}</small>
+                  {v.notas && <p className={cn(AYUDA, 'm-0')}>{v.notas}</p>}
                 </div>
-                {pr && <span className={`ck-tag ck-tag--${venc ? 'danger' : pronto ? 'warn' : 'info'}`}><Icono n="calendar-clock" /> Refuerzo {venc ? 'vencido' : fecha(pr)}</span>}
-                {ed && <div className="ck-acts"><BotonIcono icono="pencil" etiqueta="Editar" onClick={() => setModal(v)} /><BotonIcono icono="trash-2" tono="danger" etiqueta="Quitar" onClick={() => void quitar(v)} /></div>}
+                {pr && <Insignia tono={venc ? 'peligro' : pronto ? 'aviso' : 'info'} icono="calendar-clock">Refuerzo {venc ? 'vencido' : fecha(pr)}</Insignia>}
+                {ed && <div className="flex gap-1"><BotonIcono icono="pencil" etiqueta="Editar" onClick={() => setModal(v)} /><BotonIcono icono="trash-2" tono="danger" etiqueta="Quitar" onClick={() => void quitar(v)} /></div>}
               </article>
             );
           })}
@@ -80,17 +86,21 @@ function ModalVacuna({ v, hcId, hoy, catalogo, onCerrar }: { v: VacunaHc | 'nuev
   const nombres = catalogo.length ? catalogo.map((c) => c.nombre) : LISTAS.hcVacList!;
   return (
     <Modal abierto={!!v} onCerrar={onCerrar} titulo="Vacuna" icono="syringe" tamano="sm" onSubmit={(e) => { e.preventDefault(); void guardar(); }}
-      pie={<div className="ck-modal__foot-r"><Boton onClick={onCerrar}>Cancelar</Boton><Boton variante="primary" icono="save" ocupado={ocupado} onClick={() => void guardar()}>Guardar</Boton></div>}>
-      <div className="ck-grid">
-        <div className="ck-field ck-span-2"><label className="ck-label" htmlFor="hcVacNom">Vacuna <span className="req">*</span></label><input className="ck-input" id="hcVacNom" maxLength={100} list="hcVacCat" autoFocus {...p('nombre_vacuna')} />
-          <datalist id="hcVacCat">{nombres.map((n) => <option key={n} value={n} />)}</datalist>{delCat?.previene && <small className="ck-muted">Previene: {delCat.previene}</small>}</div>
-        <div className="ck-field"><label className="ck-label" htmlFor="hcVacDosis">Dosis</label><input className="ck-input" id="hcVacDosis" maxLength={30} placeholder={delCat?.dosis || '1.ª, refuerzo, anual…'} {...p('dosis')} /></div>
-        <div className="ck-field"><label className="ck-label" htmlFor="hcVacFecha">Aplicada <span className="req">*</span></label><input type="date" className="ck-input" id="hcVacFecha" max={hoy} {...p('fecha_aplicacion')} /></div>
-        <div className="ck-field"><label className="ck-label" htmlFor="hcVacProx">Próximo refuerzo</label><input type="date" className="ck-input" id="hcVacProx" min={f.fecha_aplicacion || undefined} {...p('proximo_refuerzo')} />
-          {sugerido && sugerido !== f.proximo_refuerzo && <button type="button" className="hc-a hc-vac__sug" onClick={() => setF((o) => ({ ...o, proximo_refuerzo: sugerido }))}>Usar {fecha(sugerido)} (cada {delCat!.refuerzo_meses} meses)</button>}</div>
-        <div className="ck-field"><label className="ck-label" htmlFor="hcVacLote">Lote</label><input className="ck-input" id="hcVacLote" maxLength={60} {...p('lote')} /></div>
-        <div className="ck-field ck-span-2"><label className="ck-label" htmlFor="hcVacLugar">Aplicada en</label><input className="ck-input" id="hcVacLugar" maxLength={120} placeholder="Centro o lugar de aplicación" {...p('administrada_en')} /></div>
-        <div className="ck-field ck-span-2"><label className="ck-label" htmlFor="hcVacNotas">Notas</label><textarea className="ck-textarea" id="hcVacNotas" rows={2} maxLength={2000} {...p('notas')} /></div>
+      pie={<div className={PIE_DER}><Boton onClick={onCerrar}>Cancelar</Boton><Boton variante="primary" icono="save" ocupado={ocupado} onClick={() => void guardar()}>Guardar</Boton></div>}>
+      <div className={REJILLA}>
+        <div className="flex min-w-0 flex-col gap-1.5 sm:col-span-2">
+          <Campo etiqueta="Vacuna" obligatorio maxLength={100} list="hcVacCat" autoFocus ayuda={delCat?.previene ? `Previene: ${delCat.previene}` : undefined} {...p('nombre_vacuna')} />
+          <datalist id="hcVacCat">{nombres.map((n) => <option key={n} value={n} />)}</datalist>
+        </div>
+        <Campo etiqueta="Dosis" maxLength={30} placeholder={delCat?.dosis || '1.ª, refuerzo, anual…'} {...p('dosis')} />
+        <Fecha etiqueta="Aplicada" obligatorio max={hoy} valor={f.fecha_aplicacion} onCambiar={(x) => setF((o) => ({ ...o, fecha_aplicacion: x }))} />
+        <div className="flex min-w-0 flex-col gap-1.5">
+          <Fecha etiqueta="Próximo refuerzo" min={f.fecha_aplicacion || undefined} valor={f.proximo_refuerzo} onCambiar={(x) => setF((o) => ({ ...o, proximo_refuerzo: x }))} />
+          {sugerido && sugerido !== f.proximo_refuerzo && <button type="button" className={cn(ENLACE, 'pointer-coarse:min-h-12')} onClick={() => setF((o) => ({ ...o, proximo_refuerzo: sugerido }))}>Usar {fecha(sugerido)} (cada {delCat!.refuerzo_meses} meses)</button>}
+        </div>
+        <Campo etiqueta="Lote" maxLength={60} {...p('lote')} />
+        <Campo etiqueta="Aplicada en" className="sm:col-span-2" maxLength={120} placeholder="Centro o lugar de aplicación" {...p('administrada_en')} />
+        <CampoArea etiqueta="Notas" className="sm:col-span-2" rows={2} maxLength={2000} contador="cerca" {...p('notas')} />
       </div>
     </Modal>
   );

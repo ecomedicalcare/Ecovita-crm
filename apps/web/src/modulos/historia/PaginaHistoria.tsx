@@ -1,16 +1,17 @@
 import { useCallback, useEffect, useState } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import type { CitaHoyHc, FilaHc } from '@ecovita/shared';
-import { AccionesCabecera, Boton, BotonEnlace, Icono, Interruptor, toast } from '@/kit';
+import { AccionesCabecera, Boton, BotonEnlace, CabeceraPagina, Interruptor, Pagina, Seccion, toast } from '@/kit';
+import { Conteo } from '@/components/ecognia/Insignias';
 import { useConsulta, useVista } from '@/lib/consulta';
 import { EnVivo } from '@/kit/Seccion';
+import '@/estilos/modulos-propios.css';
 import * as api from './api';
 import { Lista, SeccionesHc } from './Lista';
 import { Datalists } from './listas';
 import { ModalCrear, type PedidoCrear } from './ModalCrear';
 import { Hoy, Pulso } from './Pulso';
 import { rutaExp } from './rutas';
-import '@/kit/estilos/modulos/historia.css';
 
 
 /**
@@ -59,41 +60,30 @@ export function PaginaHistoria() {
       : setCrear({ paciente: { id: c.paciente_id!, nombre: c.nombre ?? 'Paciente' }, cita: c.id, consultar: true, porId: true }),
   };
   return (
-    <div className="ck-page ck-apilado hc-page" style={{ padding: 0, minHeight: 0 }}>
-      <header className="ck-header">
-        <div>
-          <h1 className="ck-title"><span className="ck-title__ico"><Icono n="folder-heart" /></span> Historia clínica</h1>
-          <p className="ck-sub">
-            El expediente acumulativo de cada paciente: consultas con su evolución, antecedentes, alergias, medicación, signos vitales y documentos.
-            {op?.medico && <> Atiendes como <b>{op.medico.nombre}</b>.</>}
-          </p>
-        </div>
-        <AccionesCabecera celular={[perm?.crear && { ico: 'folder-plus', txt: 'Nueva historia', fn: () => setCrear({}) }]}>
+    <Pagina clase="min-h-0 p-0">
+      <CabeceraPagina icono="folder-heart" titulo="Historia clínica"
+        sub={<>El expediente acumulativo de cada paciente: consultas con su evolución, antecedentes, alergias, medicación, signos vitales y documentos.
+          {op?.medico && <> Atiendes como <b>{op.medico.nombre}</b>.</>}</>}
+        acciones={<AccionesCabecera celular={[perm?.crear && { ico: 'folder-plus', txt: 'Nueva historia', fn: () => setCrear({}) }]}>
           {perm?.crear && <Boton icono="folder-plus" onClick={() => setCrear({})}>Nueva historia</Boton>}
           {perm?.consultar && <Boton variante="primary" icono="stethoscope" onClick={() => setCrear({ atender: true })}>Atender paciente</Boton>}
-        </AccionesCabecera>
-      </header>
+        </AccionesCabecera>} />
       <SeccionesHc f={f} poner={poner} d={lista.datos} />
 
-      <section className="ck-sec">
-        <div className="ck-sec__head">
-          <span className="ck-sec__ico"><Icono n="activity" /></span><h2>Pulso clínico</h2>
-          <EnVivo desde={sync} />
-        </div>
+      <Seccion ico="activity" titulo="Pulso clínico" extra={<EnVivo desde={sync} />}>
         <Pulso d={res.datos} medico={medico} />
-      </section>
+      </Seccion>
 
       {citas.length > 0 && (
-        <section className="ck-sec">
-          <div className="ck-sec__head">
-            <span className="ck-sec__ico hc-ico-hoy"><Icono n="calendar-heart" /></span><h2>Atención de hoy</h2><span className="hc-count">{nHoy}</span>
-            {medico && <span className="ck-sec__end hc-solomias"><Interruptor etiqueta="Solo mis citas" checked={solo} onChange={(e) => setSolo(e.target.checked)} /></span>}
-            {perm?.agenda && <BotonEnlace variante="ghost" tamano="sm" className={medico ? '' : 'ck-sec__end'} href={api.enCrm.agenda()} icono="arrow-right">Abrir la agenda</BotonEnlace>}
-          </div>
-          <div className="ck-tabs-wrap hc-hoy-wrap">
-            <Hoy citas={citas} solo={solo && medico} consultar={!!perm?.consultar} a={hoy} />
-          </div>
-        </section>
+        <Seccion ico="calendar-heart" titulo="Atención de hoy" extra={<>
+          <Conteo tono="acento">{nHoy}</Conteo>
+          <span className="ml-auto flex flex-wrap items-center gap-2">
+            {medico && <Interruptor etiqueta="Solo mis citas" checked={solo} onChange={(e) => setSolo(e.target.checked)} />}
+            {perm?.agenda && <BotonEnlace variante="ghost" tamano="sm" href={api.enCrm.agenda()} icono="arrow-right">Abrir la agenda</BotonEnlace>}
+          </span>
+        </>}>
+          <Hoy citas={citas} solo={solo && medico} consultar={!!perm?.consultar} a={hoy} />
+        </Seccion>
       )}
 
       <Lista
@@ -103,6 +93,6 @@ export function PaginaHistoria() {
       />
       <ModalCrear pedido={crear} op={op} onCerrar={() => setCrear(null)} abrir={abrir} />
       <Datalists />
-    </div>
+    </Pagina>
   );
 }

@@ -1,9 +1,14 @@
 import { useState } from 'react';
 import { MOTIVOS_FIN, VIAS, type ExpedienteHc, type TratamientoHc } from '@ecovita/shared';
-import { Autocompletar, Boton, BotonEnlace, BotonIcono, Icono, Modal, confirmar, fecha, toast } from '@/kit';
+import { Autocompletar, Boton, BotonEnlace, BotonIcono, CajaBusqueda, Icono, Modal, confirmar, fecha, toast } from '@/kit';
+import { Campo, CampoArea, Seleccion } from '@/components/ecognia/Campos';
+import { Fecha } from '@/components/ecognia/CamposTiempo';
+import { Conteo } from '@/components/ecognia/Insignias';
+import { cn } from '@/lib/utils';
+import { AVISO_ALERGIA, AYUDA, ENLACE, ETIQUETA, GOTA, PIE_DER, SUBTITULO, TARJETA, VACIO_CAJA } from '../clases';
 import { enCrm, enviar, meds, type MedCatalogo } from '../api';
-import { CabezaPane, alergiaDe, errorDe } from '../util';
-import '@/kit/estilos/modulos/historia.css';
+import { CabezaPane, alergiaDe, conK, errorDe } from '../util';
+import { GRIS, ROSA } from '../colores';
 
 /**
  * Medicación: activos y finalizados (plegados), finalizar con motivo, reactivar, «sin medicación habitual», receta con
@@ -21,17 +26,17 @@ export function TabMedicacion({ d, hoy, alerta }: { d: ExpedienteHc; hoy: string
     const r = await confirmar({ title: `Finalizar ${t.medicamento}`, input: 'select', inputOptions: Object.fromEntries(MOTIVOS_FIN.map((m) => [m, m])), confirmButtonText: 'Finalizar' });
     if (r.isConfirmed) void ejecutar('tratamiento_estado', { id: t.id, activo: 0, motivo: r.value });
   };
-  const fila = (t: TratamientoHc, i: number) => (
-    <article key={t.id} className={`hc-trc${t.activo ? '' : ' is-off'}`} style={{ ['--i' as string]: i }}>
-      <span className="hc-trc__ico"><Icono n="pill" /></span>
-      <div className="hc-trc__t">
-        <b>{t.medicamento}</b>{t.principio_activo && <> <small>{t.principio_activo}</small></>}
-        <p>{[t.dosis, VIAS[t.via ?? ''] ?? t.via, t.frecuencia, t.duracion].filter(Boolean).join(' · ')}</p>
-        <small className="ck-muted">Desde {fecha(t.fecha_inicio)}{t.fecha_fin ? ` hasta ${fecha(t.fecha_fin)}` : ''}{t.c_dx ? ` · por ${t.c_dx}` : ''}{t.motivo_fin ? ` · ${t.motivo_fin}` : ''}</small>
-        {t.indicaciones && <small>{t.indicaciones}</small>}
+  const fila = (t: TratamientoHc) => (
+    <article key={t.id} style={conK(t.activo ? ROSA : GRIS)} className={cn(TARJETA, 'max-sm:flex-wrap', !t.activo && 'opacity-80')}>
+      <span className={GOTA}><Icono n="pill" /></span>
+      <div className="flex min-w-0 flex-1 flex-col gap-0.5">
+        <b className="text-base wrap-anywhere">{t.medicamento}{t.principio_activo && <> <small className="text-xs font-semibold text-muted-foreground">{t.principio_activo}</small></>}</b>
+        <p className="m-0 text-sm">{[t.dosis, VIAS[t.via ?? ''] ?? t.via, t.frecuencia, t.duracion].filter(Boolean).join(' · ')}</p>
+        <small className={AYUDA}>Desde {fecha(t.fecha_inicio)}{t.fecha_fin ? ` hasta ${fecha(t.fecha_fin)}` : ''}{t.c_dx ? ` · por ${t.c_dx}` : ''}{t.motivo_fin ? ` · ${t.motivo_fin}` : ''}</small>
+        {t.indicaciones && <small className={AYUDA}>{t.indicaciones}</small>}
       </div>
       {ed && (
-        <div className="ck-acts">
+        <div className="flex flex-wrap items-center gap-1">
           {t.activo ? <Boton variante="ghost" tamano="sm" icono="circle-stop" onClick={() => void finalizar(t)}>Finalizar</Boton>
             : <Boton variante="ghost" tamano="sm" icono="rotate-ccw" onClick={() => void ejecutar('tratamiento_estado', { id: t.id, activo: 1 })}>Reactivar</Boton>}
           <BotonIcono icono="pencil" etiqueta="Editar" onClick={() => setModal(t)} />
@@ -46,19 +51,22 @@ export function TabMedicacion({ d, hoy, alerta }: { d: ExpedienteHc; hoy: string
           {act.length > 0 && <BotonEnlace variante="ghost" tamano="sm" icono="file-plus-2" href={enCrm.receta(d.paciente.id, { hc: d.hc.id })}>Receta con la activa</BotonEnlace>}
           {ed && <Boton variante="primary" tamano="sm" icono="plus" onClick={() => setModal('nueva')}>Agregar</Boton>}
         </>} />
-      <h4 className="hc-sub"><Icono n="circle-play" /> Activos <span className="hc-count">{act.length}</span></h4>
-      {act.length ? <div className="hc-trlist">{act.map(fila)}</div> : (
-        <div className="hc-box__vacio hc-pad">
+      <div className="flex flex-col gap-4">
+      <h4 className={SUBTITULO}><Icono n="circle-play" /> Activos <Conteo>{act.length}</Conteo></h4>
+      {act.length ? <div className="flex flex-col gap-2">{act.map(fila)}</div> : (
+        <div className={VACIO_CAJA}>
           {sinMed ? 'Sin medicación habitual.' : 'Ningún medicamento activo.'}
-          {ed && !sinMed && <> <button type="button" className="hc-a" onClick={() => void ejecutar('no_aplica', { hc_id: d.hc.id, seccion: 'tratamientos', valor: 1 }, 'Registrado: sin medicación habitual.')}>Marcar «sin medicación habitual»</button></>}
+          {ed && !sinMed && <> <button type="button" className={cn(ENLACE, 'pointer-coarse:min-h-12')} onClick={() => void ejecutar('no_aplica', { hc_id: d.hc.id, seccion: 'tratamientos', valor: 1 }, 'Registrado: sin medicación habitual.')}>Marcar «sin medicación habitual»</button></>}
         </div>
       )}
       {fin.length > 0 && (
-        <details className="hc-fin">
-          <summary><Icono n="archive" /> Finalizados <span className="hc-count">{fin.length}</span></summary>
-          <div className="hc-trlist">{fin.map(fila)}</div>
+        <details className="group">
+          <summary className={cn(SUBTITULO, 'min-h-12 cursor-pointer list-none rounded-lg focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring [&::-webkit-details-marker]:hidden')}>
+            <Icono n="archive" /> Finalizados <Conteo>{fin.length}</Conteo><Icono n="chevron-down" className="ml-auto transition-transform group-open:rotate-180" /></summary>
+          <div className="mt-2 flex flex-col gap-2">{fin.map(fila)}</div>
         </details>
       )}
+      </div>
       <ModalTratamiento t={modal} d={d} hoy={hoy} alerta={alerta} onCerrar={() => setModal(null)} />
     </>
   );
@@ -86,27 +94,28 @@ function ModalTratamiento({ t, d, hoy, alerta, onCerrar }: { t: TratamientoHc | 
     try { await enviar('tratamiento_guardar', { hc_id: d.hc.id, id: x?.id ?? '', ...v, medicamento_id: v.medicamento_id || '' }); toast('ok', 'Medicación guardada.'); onCerrar(); }
     catch (e) { toast('error', errorDe(e)); } finally { setOcupado(false); }
   };
-  const p = (k: keyof typeof VACIO) => ({ value: String(v[k] ?? ''), onChange: (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement>) => setV((o) => ({ ...o, [k]: e.target.value })) });
+  const p = (k: keyof typeof VACIO) => ({ value: String(v[k] ?? ''), onChange: (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => setV((o) => ({ ...o, [k]: e.target.value })) });
   return (
     <Modal abierto={!!t} onCerrar={onCerrar} titulo="Medicación" icono="pill" onSubmit={(e) => { e.preventDefault(); void guardar(); }}
-      pie={<div className="ck-modal__foot-r"><Boton onClick={onCerrar}>Cancelar</Boton><Boton variante="primary" icono="save" ocupado={ocupado} onClick={() => void guardar()}>Guardar</Boton></div>}>
-      <div className="ck-grid ck-grid--3">
-        <div className="ck-field ck-span-2"><label className="ck-label" htmlFor="hcTrMed">Medicamento <span className="req">*</span></label>
-          <div className="hc-acwrap">
+      pie={<div className={PIE_DER}><Boton onClick={onCerrar}>Cancelar</Boton><Boton variante="primary" icono="save" ocupado={ocupado} onClick={() => void guardar()}>Guardar</Boton></div>}>
+      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
+        <div className="flex min-w-0 flex-col gap-1.5 sm:col-span-2">
+          <label className={ETIQUETA} htmlFor="hcTrMed">Medicamento <span className="text-destructive-texto">*</span></label>
+          <CajaBusqueda>
             <Autocompletar<MedCatalogo> id="hcTrMed" maxLength={150} placeholder="Busca en el Vademécum…" autoFocus buscar={meds} elegir={elegir}
               texto={v.medicamento} onTexto={(s) => setV((o) => ({ ...o, medicamento: s, medicamento_id: 0 }))}
-              pintar={(m) => <><span className="ck-rec__ico hc-ac-pill"><Icono n="pill" /></span><div className="ck-ac__t"><b>{m.nombre_comercial}{m.concentracion ? ` ${m.concentracion}` : ''}</b><small>{[m.principio_activo, m.forma_farmaceutica].filter(Boolean).join(' · ')}</small></div></>} />
-          </div>
-          {alg && <span className="hc-allergy-warn"><Icono n="shield-alert" /> El paciente es alérgico a {alg.agente}</span>}
+              pintar={(m) => <><span style={conK(ROSA)} className={cn(GOTA, 'size-8')}><Icono n="pill" /></span><div className="flex min-w-0 flex-1 flex-col"><b className="truncate">{m.nombre_comercial}{m.concentracion ? ` ${m.concentracion}` : ''}</b><small className={AYUDA}>{[m.principio_activo, m.forma_farmaceutica].filter(Boolean).join(' · ')}</small></div></>} />
+          </CajaBusqueda>
+          {alg && <span className={AVISO_ALERGIA} role="alert"><Icono n="shield-alert" /> El paciente es alérgico a {alg.agente}</span>}
         </div>
-        <div className="ck-field"><label className="ck-label" htmlFor="hcTrPa">Principio activo</label><input className="ck-input" id="hcTrPa" maxLength={120} {...p('principio_activo')} /></div>
-        <div className="ck-field"><label className="ck-label" htmlFor="hcTrDosis">Dosis</label><input className="ck-input" id="hcTrDosis" maxLength={60} placeholder="1 tableta" {...p('dosis')} /></div>
-        <div className="ck-field"><label className="ck-label" htmlFor="hcTrVia">Vía</label><select className="ck-select" id="hcTrVia" {...p('via')}>{Object.entries(VIAS).map(([k, l]) => <option key={k} value={k}>{l}</option>)}</select></div>
-        <div className="ck-field"><label className="ck-label" htmlFor="hcTrFrec">Frecuencia</label><input className="ck-input" id="hcTrFrec" maxLength={60} placeholder="cada 8 horas" list="hcFrecList" {...p('frecuencia')} /></div>
-        <div className="ck-field"><label className="ck-label" htmlFor="hcTrDur">Duración</label><input className="ck-input" id="hcTrDur" maxLength={60} placeholder="7 días, indefinido…" list="hcDurList" {...p('duracion')} /></div>
-        <div className="ck-field"><label className="ck-label" htmlFor="hcTrIni">Desde</label><input type="date" className="ck-input" id="hcTrIni" {...p('fecha_inicio')} /></div>
-        <div className="ck-field"><label className="ck-label" htmlFor="hcTrFin">Hasta</label><input type="date" className="ck-input" id="hcTrFin" min={v.fecha_inicio || undefined} {...p('fecha_fin')} /></div>
-        <div className="ck-field ck-span-all"><label className="ck-label" htmlFor="hcTrInd">Indicaciones</label><textarea className="ck-textarea" id="hcTrInd" rows={2} maxLength={2000} {...p('indicaciones')} /></div>
+        <Campo etiqueta="Principio activo" maxLength={120} {...p('principio_activo')} />
+        <Campo etiqueta="Dosis" maxLength={60} placeholder="1 tableta" {...p('dosis')} />
+        <Seleccion etiqueta="Vía" valor={v.via} onCambiar={(x) => setV((o) => ({ ...o, via: x }))} opciones={Object.entries(VIAS).map(([k, l]) => ({ valor: k, etiqueta: l }))} />
+        <Campo etiqueta="Frecuencia" maxLength={60} placeholder="cada 8 horas" list="hcFrecList" {...p('frecuencia')} />
+        <Campo etiqueta="Duración" maxLength={60} placeholder="7 días, indefinido…" list="hcDurList" {...p('duracion')} />
+        <Fecha etiqueta="Desde" valor={v.fecha_inicio} onCambiar={(x) => setV((o) => ({ ...o, fecha_inicio: x }))} />
+        <Fecha etiqueta="Hasta" min={v.fecha_inicio || undefined} valor={v.fecha_fin} onCambiar={(x) => setV((o) => ({ ...o, fecha_fin: x }))} />
+        <CampoArea etiqueta="Indicaciones" className="sm:col-span-2 lg:col-span-3" rows={2} maxLength={2000} contador="cerca" {...p('indicaciones')} />
       </div>
     </Modal>
   );

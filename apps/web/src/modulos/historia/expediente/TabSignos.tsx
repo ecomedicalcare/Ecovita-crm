@@ -1,10 +1,13 @@
 import { useMemo, useState } from 'react';
 import type { ChartConfiguration, Plugin } from 'chart.js';
 import { SIGNOS, categoriaImc, type ClaveSigno, type ExpedienteHc } from '@ecovita/shared';
-import { Icono, Vacio, corta, fecha, nf } from '@/kit';
+import { Celda, CeldaTitulo, Fila, Icono, Lista, Tabla, Vacio, corta, fecha, nf } from '@/kit';
+import { Chip } from '@/components/ecognia/Chips';
+import { cn } from '@/lib/utils';
+import { VACIO_CAJA } from '../clases';
 import { CabezaPane, banderaSigno, paTxt, svFmt } from '../util';
 import { GraficaLinea } from './Grafica';
-import '@/kit/estilos/modulos/historia.css';
+import { NARANJA_CLARO, ROJO, ROJO_CLARO, VIOLETA } from '../colores';
 
 /**
  * Signos vitales: elige la métrica (presión, FC, peso e IMC, glucosa, temperatura, saturación), su evolución con la banda
@@ -14,7 +17,12 @@ const M: Record<string, [string, string]> = {
   pa: ['Presión arterial', 'heart-pulse'], frecuencia_cardiaca: ['Frecuencia cardíaca', 'activity'], peso: ['Peso e IMC', 'scale'],
   glucosa: ['Glucosa', 'droplet'], temperatura: ['Temperatura', 'thermometer'], saturacion_o2: ['Saturación', 'wind'],
 };
+/** Valor fuera de rango en la tabla: rojo si es alto, azul si es bajo. */
+const FUERA: Record<string, string> = { alto: 'font-extrabold text-destructive-texto', bajo: 'font-extrabold text-info-texto' };
 const COLS: [ClaveSigno, string][] = [['frecuencia_cardiaca', 'FC'], ['frecuencia_resp', 'FR'], ['temperatura', 'Temp.'], ['saturacion_o2', 'SatO₂'], ['peso', 'Peso'], ['talla', 'Talla']];
+
+/** Columnas de la tabla de tomas: fecha y médico, presión y una columna pareja por cada signo. */
+const TABLA = `minmax(9rem, 1.4fr) minmax(5.5rem, .9fr) repeat(${COLS.length + 3}, minmax(4rem, .7fr))`;
 
 export function TabSignos({ d }: { d: ExpedienteHc }) {
   const [m, setM] = useState('pa');
@@ -25,8 +33,8 @@ export function TabSignos({ d }: { d: ExpedienteHc }) {
     const ds = (label: string, k: ClaveSigno | 'imc', color: string, eje = 'y', dash: number[] = []) =>
       ({ label, data: ls.map((c) => c.signos![k]), borderColor: color, backgroundColor: color, tension: 0.35, pointRadius: 4, pointHoverRadius: 6, spanGaps: true, yAxisID: eje, borderDash: dash });
     const sets = (acc: string) => {
-      if (m === 'pa') return [ds('Sistólica', 'presion_sistolica', '#dc2626'), ds('Diastólica', 'presion_diastolica', '#f97316')];
-      if (m === 'peso') return [ds('Peso (kg)', 'peso', acc), ds('IMC', 'imc', '#7c3aed', 'y2', [5, 4])];
+      if (m === 'pa') return [ds('Sistólica', 'presion_sistolica', ROJO), ds('Diastólica', 'presion_diastolica', NARANJA_CLARO)];
+      if (m === 'peso') return [ds('Peso (kg)', 'peso', acc), ds('IMC', 'imc', VIOLETA, 'y2', [5, 4])];
       const s = SIGNOS[m as ClaveSigno];
       return [ds(`${s[0]} (${s[1]})`, m as ClaveSigno, acc)];
     };
@@ -58,37 +66,34 @@ export function TabSignos({ d }: { d: ExpedienteHc }) {
   return (
     <>
       <CabezaPane ico="heart-pulse" titulo="Signos vitales" sub={`${cs.length} toma${cs.length === 1 ? '' : 's'} · se registran en cada consulta`} />
-      <div className="ck-chips hc-metr">
-        {Object.entries(M).map(([k, [l, ic]]) => (
-          <button key={k} type="button" className={`ck-chip${k === m ? ' is-active' : ''}`} aria-pressed={k === m} style={{ ['--k' as string]: 'var(--ck-acc)' }} onClick={() => setM(k)}><Icono n={ic} /> {l}</button>
-        ))}
+      <div className="mb-4 flex flex-wrap gap-2" role="group" aria-label="Métrica">
+        {Object.entries(M).map(([k, [l, ic]]) => <Chip key={k} icono={ic} seleccionado={k === m} onClick={() => setM(k)}>{l}</Chip>)}
       </div>
-      <div className="hc-svchart">
+      <div className="relative mb-6 h-72 max-md:h-60">
         {cs.length >= 2 ? <GraficaLinea key={m} cfg={cfg} plugins={plugins} etiqueta="Evolución de signos vitales" />
-          : <p className="hc-box__vacio hc-pad"><Icono n="chart-line" /> Con dos o más tomas verás la evolución.</p>}
+          : <p className={cn(VACIO_CAJA, 'p-4')}><Icono n="chart-line" /> Con dos o más tomas verás la evolución.</p>}
       </div>
-      <div className="ck-card ck-lista hc-svtable">
-        <div className="ck-filas-cont"><div className="ck-filas is-sinchk hc-svfilas" role="table" aria-label="Tomas de signos vitales" style={{ ['--n' as string]: COLS.length }}>
-          <div className="ck-fila is-cab" role="row"><span role="columnheader">Fecha</span><span role="columnheader">PA</span>{COLS.map(([, l]) => <span key={l} role="columnheader">{l}</span>)}
-            <span role="columnheader">IMC</span><span role="columnheader">Glucosa</span><span role="columnheader">P. abd.</span></div>
-              {cs.map((c, i) => {
-                const s = c.signos!;
-                const cel = (k: ClaveSigno, l: string) => { const f = banderaSigno(k, s[k]); return <div key={k} className={f && f !== 'ok' ? `hc-f-${f}` : ''}><span className="ck-fila__lbl">{l}</span>{s[k] != null ? svFmt(k, s[k]) : '—'}</div>; };
-                const fs = banderaSigno('presion_sistolica', s.presion_sistolica);
-                const fpa = fs === 'alto' || banderaSigno('presion_diastolica', s.presion_diastolica) === 'alto' ? 'alto' : fs === 'bajo' ? 'bajo' : '';
-                const [imcT, imcC] = categoriaImc(s.imc);
-                return (
-                  <div key={c.id} role="row" className="ck-fila" style={{ ['--i' as string]: i, ['--k' as string]: fpa ? '#ef4444' : 'var(--ck-acc)' }}>
-                    <div className="ck-fila__main"><div className="ck-when"><b>{fecha(c.fecha_consulta)}</b><small>{c.medico_nombre}</small></div></div>
-                    <div className={fpa ? `hc-f-${fpa}` : ''}><span className="ck-fila__lbl">PA</span>{paTxt(s)}</div>
-                    {COLS.map(([k, l]) => cel(k, l))}
-                    <div className={s.imc != null && imcC !== 'ok' ? 'hc-f-alto' : ''}><span className="ck-fila__lbl">IMC</span>{s.imc != null ? <>{nf(s.imc, 1)} <small>{imcT}</small></> : '—'}</div>
-                    {cel('glucosa', 'Glucosa')}{cel('perimetro_abdominal', 'P. abd.')}
-                  </div>
-                );
-              })}
-        </div></div>
-      </div>
+      <Lista etiqueta="Tomas de signos vitales">
+        <Tabla etiqueta="Tomas de signos vitales" acciones={false} cols={TABLA}
+          cabeceras={['Fecha', 'PA', ...COLS.map(([, l]) => ({ texto: l, num: true })), { texto: 'IMC', num: true }, { texto: 'Glucosa', num: true }, { texto: 'P. abd.', num: true }]}>
+          {cs.map((c) => {
+            const s = c.signos!;
+            const cel = (k: ClaveSigno, l: string) => { const f = banderaSigno(k, s[k]); return <Celda key={k} etiqueta={l} num clase={FUERA[f ?? '']}>{s[k] != null ? svFmt(k, s[k]) : '—'}</Celda>; };
+            const fs = banderaSigno('presion_sistolica', s.presion_sistolica);
+            const fpa = fs === 'alto' || banderaSigno('presion_diastolica', s.presion_diastolica) === 'alto' ? 'alto' : fs === 'bajo' ? 'bajo' : '';
+            const [imcT, imcC] = categoriaImc(s.imc);
+            return (
+              <Fila key={c.id} color={fpa ? ROJO_CLARO : 'var(--ck-acc)'}>
+                <CeldaTitulo><b>{fecha(c.fecha_consulta)}</b><small>{c.medico_nombre}</small></CeldaTitulo>
+                <Celda etiqueta="PA" clase={cn('tabular-nums', FUERA[fpa])}>{paTxt(s)}</Celda>
+                {COLS.map(([k, l]) => cel(k, l))}
+                <Celda etiqueta="IMC" num clase={s.imc != null && imcC !== 'ok' ? FUERA.alto : ''}>{s.imc != null ? <span>{nf(s.imc, 1)} <small className="font-semibold text-muted-foreground">{imcT}</small></span> : '—'}</Celda>
+                {cel('glucosa', 'Glucosa')}{cel('perimetro_abdominal', 'P. abd.')}
+              </Fila>
+            );
+          })}
+        </Tabla>
+      </Lista>
     </>
   );
 }

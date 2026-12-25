@@ -1,10 +1,12 @@
 import { useEffect, useState } from 'react';
 import { ESTADOS_CIVILES, type OpcionesHc, type PacienteHcBusqueda } from '@ecovita/shared';
 import { Link } from 'react-router-dom';
-import { Autocompletar, Boton, BotonIcono, Icono, Interruptor, Modal, toast } from '@/kit';
+import { Autocompletar, Boton, BotonIcono, CajaBusqueda, Icono, Interruptor, Modal, toast } from '@/kit';
+import { Campo, Seleccion } from '@/components/ecognia/Campos';
+import { Insignia } from '@/components/ecognia/Insignias';
+import { AYUDA, ENLACE, GRUPO, PIE_DER, REJILLA_3, TITULO_GRUPO } from './clases';
 import { enviar, pacientes } from './api';
 import { Avatar, errorDe, nombreDe, sexoTxt } from './util';
-import '@/kit/estilos/modulos/historia.css';
 
 /**
  * «Nueva historia» y «Atender paciente» (Crear del CRM): se busca al paciente; si ya tiene expediente se abre (y, al
@@ -62,61 +64,57 @@ export function ModalCrear({ pedido, op, onCerrar, abrir }: Props) {
       setOcupado(false);
     }
   };
-  const campo = (k: keyof typeof VACIO) => ({ value: v[k], onChange: (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement>) => setV((a) => ({ ...a, [k]: e.target.value })) });
+  const campo = (k: keyof typeof VACIO) => ({ value: v[k], onChange: (e: React.ChangeEvent<HTMLInputElement>) => setV((a) => ({ ...a, [k]: e.target.value })) });
+  const lista = (k: keyof typeof VACIO) => ({ valor: v[k], onCambiar: (x: string) => setV((a) => ({ ...a, [k]: x })) });
   const titulo = o.atender ? 'Atender paciente' : o.consultar && o.paciente ? 'Crear historia y atender' : 'Nueva historia clínica';
   return (
     <Modal abierto={!!pedido} onCerrar={onCerrar} titulo={titulo} icono="folder-plus" tamano="lg"
       subtitulo={o.atender ? 'Busca al paciente: si ya tiene expediente se abre la consulta; si no, se crea primero.' : 'Busca al paciente. Si ya tiene expediente, se abre directamente.'}
       pie={<>
-        <span className="ck-hint">{pac && !puedeCrear ? 'Tu usuario no puede crear historias clínicas.' : `El número de expediente se asigna solo.`}</span>
-        <div className="ck-modal__foot-r">
+        <span className={AYUDA}>{pac && !puedeCrear ? 'Tu usuario no puede crear historias clínicas.' : 'El número de expediente se asigna solo.'}</span>
+        <div className={PIE_DER}>
           <Boton onClick={onCerrar}>Cancelar</Boton>
           <Boton variante="primary" icono="folder-plus" disabled={!pac || !puedeCrear} ocupado={ocupado} onClick={() => void guardar()}>{consultar ? 'Crear e iniciar consulta' : 'Crear historia'}</Boton>
         </div>
       </>}>
       {!pac ? (
-        <div className="ck-field">
-          <label className="ck-label" htmlFor="hcCrearBuscar">Paciente <span className="req">*</span></label>
-          <div className="ck-search hc-acwrap">
-            <Icono n="search" />
+        <div className="flex flex-col gap-1.5">
+          <label className="text-xs font-bold tracking-wide" htmlFor="hcCrearBuscar">Paciente <span className="text-destructive-texto">*</span></label>
+          <CajaBusqueda>
             <Autocompletar<PacienteHcBusqueda> id="hcCrearBuscar" type="search" placeholder="Nombre, cédula, pasaporte o código…" autoFocus
               buscar={pacientes} elegir={elegir} vacio={(q) => `Ningún paciente coincide con «${q}».`}
               pintar={(p) => (<>
-                <Avatar p={p} />
-                <div className="ck-ac__t"><b>{nombreDe(p)}</b><small>{[p.codigo, p.documento, p.edad].filter(Boolean).join(' · ')}</small></div>
-                {p.hc_id ? <span className="ck-tag ck-tag--ok"><Icono n="folder-heart" /> {p.expediente}</span> : <span className="ck-tag">Sin historia</span>}
+                <Avatar p={p} chico />
+                <div className="flex min-w-0 flex-1 flex-col"><b className="truncate">{nombreDe(p)}</b><small className={AYUDA}>{[p.codigo, p.documento, p.edad].filter(Boolean).join(' · ')}</small></div>
+                {p.hc_id ? <Insignia tono="ok" icono="folder-heart">{p.expediente}</Insignia> : <Insignia>Sin historia</Insignia>}
               </>)} />
-          </div>
-          <span className="ck-hint">¿No está registrado? <Link to="/pacientes/nuevo" className="hc-a">Agrégalo en Pacientes</Link> y vuelve aquí.</span>
+          </CajaBusqueda>
+          <span className={AYUDA}>¿No está registrado? <Link to="/pacientes/nuevo" className={ENLACE}>Agrégalo en Pacientes</Link> y vuelve aquí.</span>
         </div>
       ) : (
-        <>
-          <div className="ck-selected hc-crear-sel">
+        <div className="flex flex-col gap-6">
+          <div className="flex items-center gap-3 rounded-xl border border-border bg-suave p-3">
             <Avatar p={pac} />
-            <div className="ck-selected__t"><b>{nombreDe(pac)}</b><small>{[pac.codigo, pac.documento, pac.edad, sexoTxt(pac.sexo)].filter(Boolean).join(' · ') || 'Paciente registrado'}</small></div>
+            <div className="flex min-w-0 flex-1 flex-col"><b className="truncate">{nombreDe(pac)}</b><small className={AYUDA}>{[pac.codigo, pac.documento, pac.edad, sexoTxt(pac.sexo)].filter(Boolean).join(' · ') || 'Paciente registrado'}</small></div>
             {(!o.paciente || o.atender) && <BotonIcono icono="x" etiqueta="Elegir otro paciente" onClick={() => setPac(null)} />}
           </div>
-          <hr className="ck-divider" />
-          <div className="ck-grid ck-grid--3">
-            <div className="ck-field"><label className="ck-label" htmlFor="hcCTs">Grupo sanguíneo</label>
-              <select className="ck-select" id="hcCTs" {...campo('tipo_sangre')}>{(op?.sangre ?? ['Desconocido']).map((t) => <option key={t} value={t}>{t === 'Desconocido' ? 'No sabe / sin dato' : t}</option>)}</select></div>
-            <div className="ck-field"><label className="ck-label" htmlFor="hcCEc">Estado civil</label>
-              <select className="ck-select" id="hcCEc" {...campo('estado_civil')}><option value="">Sin indicar</option>{Object.entries(ESTADOS_CIVILES).map(([k, l]) => <option key={k} value={k}>{l}</option>)}</select></div>
-            <div className="ck-field"><label className="ck-label" htmlFor="hcCOc">Ocupación</label><input className="ck-input" id="hcCOc" maxLength={100} {...campo('ocupacion')} /></div>
-            <div className="ck-field"><label className="ck-label" htmlFor="hcCSeg">Aseguradora (ARS)</label><input className="ck-input" id="hcCSeg" maxLength={100} list="hcArsList" placeholder="ARS Humano, SENASA…" {...campo('seguro_medico')} /></div>
-            <div className="ck-field"><label className="ck-label" htmlFor="hcCPol">N.º de afiliado / póliza</label><input className="ck-input" id="hcCPol" maxLength={60} {...campo('numero_poliza')} /></div>
-            <div className="ck-field"><label className="ck-label" htmlFor="hcCMed">Médico de cabecera</label>
-              <select className="ck-select" id="hcCMed" {...campo('medico_ref_id')}><option value="">Sin asignar</option>{(op?.medicos ?? []).map((m) => <option key={m.id} value={m.id}>{nombreDe(m)}</option>)}</select></div>
+          <div className={REJILLA_3}>
+            <Seleccion etiqueta="Grupo sanguíneo" {...lista('tipo_sangre')} opciones={(op?.sangre ?? ['Desconocido']).map((t) => ({ valor: t, etiqueta: t === 'Desconocido' ? 'No sabe / sin dato' : t }))} />
+            <Seleccion etiqueta="Estado civil" {...lista('estado_civil')} opciones={[{ valor: '', etiqueta: 'Sin indicar' }, ...Object.entries(ESTADOS_CIVILES).map(([k, l]) => ({ valor: k, etiqueta: l }))]} />
+            <Campo etiqueta="Ocupación" maxLength={100} {...campo('ocupacion')} />
+            <Campo etiqueta="Aseguradora (ARS)" maxLength={100} list="hcArsList" placeholder="ARS Humano, SENASA…" {...campo('seguro_medico')} />
+            <Campo etiqueta="N.º de afiliado o póliza" maxLength={60} {...campo('numero_poliza')} />
+            <Seleccion etiqueta="Médico de cabecera" {...lista('medico_ref_id')} opciones={[{ valor: '', etiqueta: 'Sin asignar' }, ...(op?.medicos ?? []).map((m) => ({ valor: String(m.id), etiqueta: nombreDe(m) }))]} />
           </div>
-          <fieldset className="ck-fieldset hc-fs-mt"><legend>Contacto de emergencia</legend>
-            <div className="ck-grid ck-grid--3">
-              <div className="ck-field"><label className="ck-label" htmlFor="hcCCn">Nombre</label><input className="ck-input" id="hcCCn" maxLength={120} {...campo('contacto_nombre')} /></div>
-              <div className="ck-field"><label className="ck-label" htmlFor="hcCCt">Teléfono</label><input className="ck-input" id="hcCCt" maxLength={30} inputMode="tel" {...campo('contacto_telefono')} /></div>
-              <div className="ck-field"><label className="ck-label" htmlFor="hcCCp">Parentesco</label><input className="ck-input" id="hcCCp" maxLength={40} list="hcParList" {...campo('contacto_parentesco')} /></div>
+          <fieldset className={GRUPO}><legend className={TITULO_GRUPO}><Icono n="siren" /> Contacto de emergencia</legend>
+            <div className={REJILLA_3}>
+              <Campo etiqueta="Nombre" maxLength={120} autoComplete="off" {...campo('contacto_nombre')} />
+              <Campo etiqueta="Teléfono" type="tel" maxLength={30} inputMode="tel" {...campo('contacto_telefono')} />
+              <Campo etiqueta="Parentesco" maxLength={40} list="hcParList" {...campo('contacto_parentesco')} />
             </div>
           </fieldset>
           {op?.perm.consultar && <Interruptor etiqueta="Iniciar la primera consulta al crear el expediente" checked={consultar} onChange={(e) => setConsultar(e.target.checked)} />}
-        </>
+        </div>
       )}
     </Modal>
   );
