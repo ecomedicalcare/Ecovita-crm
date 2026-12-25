@@ -24,8 +24,10 @@ export async function listarVentas(q: Quien, sp: URLSearchParams): Promise<Pagin
   const busca = t ? `AND (sistema.sin_tildes(d.cliente_nombre || ' ' || coalesce(d.numero, '') || ' ' || coalesce(d.ncf, '')) ILIKE '%' || sistema.sin_tildes(:t) || '%'
     OR regexp_replace(coalesce(d.cliente_rnc, ''), '\\D', '', 'g') LIKE '%' || nullif(regexp_replace(:t, '\\D', '', 'g'), '') || '%')` : '';
   const base = `FROM ventas.documentos d WHERE d.deleted_at IS NULL`;
-  const total = await num(`SELECT count(*) ${base} AND ${VISTA[v]} ${busca}`, { t });
-  const items = await sel<DocVentaFila>(`SELECT ${FILA} ${base} AND ${VISTA[v]} ${busca} ORDER BY d.fecha DESC, d.id DESC LIMIT ${POR_PAG} OFFSET :o`, { t, o: (page - 1) * POR_PAG });
+  // Filtro de las cifras del pulso: «Facturado este mes» (?filtro=mes) y «Vencido» (?filtro=vencidas). Las pestañas siguen contando todo.
+  const filtro = sp.get('filtro') === 'mes' ? `AND d.fecha >= date_trunc('month', ${HOY})` : sp.get('filtro') === 'vencidas' ? `AND d.vence < ${HOY}` : '';
+  const total = await num(`SELECT count(*) ${base} AND ${VISTA[v]} ${filtro} ${busca}`, { t });
+  const items = await sel<DocVentaFila>(`SELECT ${FILA} ${base} AND ${VISTA[v]} ${filtro} ${busca} ORDER BY d.fecha DESC, d.id DESC LIMIT ${POR_PAG} OFFSET :o`, { t, o: (page - 1) * POR_PAG });
   const cuenta = await sel<{ k: VistaVentas; n: number }>((Object.entries(VISTA) as [VistaVentas, string][]).map(([k, w]) => `SELECT '${k}' AS k, count(*)::int AS n ${base} AND ${w}`).join(' UNION ALL '));
   const mes = `date_trunc('month', ${HOY})`;
   const p = await uno<PaginaVentas['pulso']>(`SELECT
@@ -50,12 +52,12 @@ async function celdasVentas(p: PaginaVentas['pulso']): Promise<CeldaPulso[]> {
     FROM ventas.documentos WHERE deleted_at IS NULL`))!;
   const n = (k: number, a: string, b: string) => `${k} ${k === 1 ? a : b}`, rd = (v: number) => `RD$ ${v.toLocaleString('es-DO', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
   return [
-    { clave: 'facturado', etiqueta: 'Facturado este mes', icono: 'trending-up', valor: p.facturadoMes, ruta: '/ventas',
+    { clave: 'facturado', etiqueta: 'Facturado este mes', icono: 'trending-up', valor: p.facturadoMes, ruta: '/ventas?filtro=mes',
       datos: [{ texto: n(p.facturasMes, 'factura', 'facturas'), icono: 'receipt-text' }, ...(x.hoy ? [{ texto: `Hoy ${rd(x.hoy)}`, tono: 'ok' as const }] : [])] },
     { clave: 'cobrado', etiqueta: 'Cobrado este mes', icono: 'hand-coins', valor: p.cobradoMes, ruta: '/ventas/caja', datos: [{ texto: n(x.recibos, 'recibo', 'recibos'), icono: 'receipt' }] },
     { clave: 'por_cobrar', etiqueta: 'Por cobrar', icono: 'hourglass', valor: p.porCobrar, ruta: '/ventas?vista=por_cobrar',
       datos: [{ texto: x.pc_n ? n(x.pc_n, 'factura abierta', 'facturas abiertas') : 'Todo cobrado', tono: x.pc_n ? '' : 'ok' }, ...(x.cot_n ? [{ texto: `${n(x.cot_n, 'cotización', 'cotizaciones')} · ${rd(x.cot)}`, icono: 'file-pen-line' }] : [])] },
-    { clave: 'vencido', etiqueta: 'Vencido', icono: 'triangle-alert', valor: p.vencido, ruta: '/ventas?vista=por_cobrar',
+    { clave: 'vencido', etiqueta: 'Vencido', icono: 'triangle-alert', valor: p.vencido, ruta: '/ventas?vista=por_cobrar&filtro=vencidas',
       datos: [{ texto: x.venc_n ? `${n(x.venc_n, 'factura', 'facturas')} pasó su fecha` : 'Nada vencido', tono: x.venc_n ? 'danger' : 'ok' }] }];
 }
 
