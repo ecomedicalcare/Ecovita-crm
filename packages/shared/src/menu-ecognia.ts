@@ -82,6 +82,11 @@ const NUEVOS: ModuloMenu[] = [
     kw: 'nomina empleados salarios sueldos quincena tss afp sfs isr retencion honorarios medicos ponche asistencia volantes regalia',
   },
   {
+    // con-2 (Carlos, 24-dic-2026): el lugar de trabajo del médico; cada uno ve solo lo suyo
+    k: 'consultorio', l: 'Consultorio', i: 'briefcase-medical', u: 'consultorio', g: 'Módulos clínicos', p: 'puede_ver_consultorio',
+    kw: 'consultorio atender consulta sala espera seguimiento controles finalizar paciente medico bandeja',
+  },
+  {
     // hon-4b (P7, Carlos 17-dic-2026): el portal del médico vinculado a su usuario; solo ve lo suyo
     k: 'mis_honorarios', l: 'Mis honorarios', i: 'hand-coins', u: 'mis-honorarios', g: 'Módulos clínicos', p: 'puede_ver_mis_honorarios',
     kw: 'mis honorarios liquidacion pago comprobante constancia retencion medico produccion objetar conforme',
@@ -120,9 +125,9 @@ export const MODULOS_MENU_ECOGNIA: readonly ModuloMenu[] = [
 ];
 
 /** Orden de Módulos clínicos y Documentos médicos (el resto del menú queda como en el CRM). */
-const CLINICOS = ['pacientes', 'medicos', 'mis_honorarios', 'historia_clinica', 'evaluacion_medica', 'notas_evolucion', 'pacs', 'laboratorio', 'hospitalizacion', 'salud-ocupacional-menu'];
+const CLINICOS = ['consultorio', 'pacientes', 'medicos', 'mis_honorarios', 'historia_clinica', 'evaluacion_medica', 'notas_evolucion', 'pacs', 'laboratorio', 'hospitalizacion', 'salud-ocupacional-menu'];
 /** Módulos nuevos de Ecognia que van en Módulos clínicos (no vienen del CRM). */
-const NUEVOS_CLINICOS = ['mis_honorarios'];
+const NUEVOS_CLINICOS = ['consultorio', 'mis_honorarios'];
 const DOCUMENTOS = ['recetas', 'ordenes', 'certificados', 'documentos_legales', 'plantillas', 'vademecum'];
 
 const clave = (it: string | SubmenuMenu) => (typeof it === 'string' ? it : it.sub);

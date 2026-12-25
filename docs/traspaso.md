@@ -212,7 +212,7 @@ tokens releídos) gasta mucho más que el trabajo nuevo. Reglas:
 
 > **Respaldos · res-1 (25-dic, Carlos eligió este plan).** Respaldo diario cifrado de toda la base, regla 7/4/12, pantalla
 > en `/base-datos` › Respaldos y herramienta para restaurar en una base vacía (`docs/restaurar-respaldo.md`). Migración
-> **148** (la siguiente es la 149). Detalle en `docs/plan-respaldos.md` §7. **Falta que Carlos** cree la clave de
+> **148** (la 149 es del Consultorio; la siguiente es la 150). Detalle en `docs/plan-respaldos.md` §7. **Falta que Carlos** cree la clave de
 > recuperación en producción y descargue un respaldo antes de lim-2 (30-dic), más la copia por FTP de la carpeta privada.
 > Sigue res-2: copia en OneDrive, archivos incluidos (necesita la app de Microsoft con permisos de Graph).
 
@@ -1132,6 +1132,11 @@ Para retomar, decirle a la IA: «lee `docs/traspaso.md`, revisa `git log` de `ma
 abiertos, y continúa donde quedó». Con eso basta: la rama y el PR guardan el código; este archivo, el contexto.
 
 ### En curso
+- **Consultorio con-2 y con-3 (25-dic, hilo aparte):** rama `claude/project-thread-40yeq9`, PR #556. Carlos eligió la
+  versión B (una sola página) y el nombre «Consultorio». Bandeja y consulta con datos reales, permisos propios (migración
+  **149**), cada médico ve solo lo suyo. Ficha: `docs/modulos/consultorio.md`. Espera que Carlos apruebe cómo se ve para
+  fusionar. Sigue con-4 (documentos dentro de la consulta). Evaluación médica va en otro hilo y Pacientes en la otra
+  cuenta: este hilo no los toca.
 - **Skills externas (20-dic, esta cuenta):** rama `modulo/skills-externas`: ponytail, obsidian-skills y ui-ux-pro-max
   como marketplaces en `.claude/settings.json`; spec-kit con `specify init` (skills `speckit-*` y `.specify/`). Notas y
   commits en `.claude/skills/FUENTES-EXTERNAS.md`. Los 14 documentos de base de la otra cuenta están en el PR #495 (abierto).
