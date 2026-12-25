@@ -1,17 +1,17 @@
 {
   "fecha": "2026-12-25",
   "totales": {
-    "hojas": 132,
-    "lineas": 10554,
-    "hex": 1448,
-    "important": 206,
-    "medias": 448,
+    "hojas": 130,
+    "lineas": 10305,
+    "hex": 1330,
+    "important": 203,
+    "medias": 432,
     "lineasPhp": 2443,
-    "hojasEnModulos": 65,
-    "variablesUnicas": 756,
-    "clasesPisadas": 149,
-    "estiloEnLinea": 400,
-    "hexEnTsxModulos": 280,
+    "hojasEnModulos": 63,
+    "variablesUnicas": 752,
+    "clasesPisadas": 148,
+    "estiloEnLinea": 395,
+    "hexEnTsxModulos": 272,
     "claseArbitraria": 0
   },
   "porCapa": {
@@ -58,11 +58,11 @@
       "medias": 6
     },
     "modulo": {
-      "hojas": 65,
-      "lineas": 5922,
-      "hex": 1004,
-      "important": 116,
-      "medias": 270
+      "hojas": 63,
+      "lineas": 5673,
+      "hex": 886,
+      "important": 113,
+      "medias": 254
     },
     "otra": {
       "hojas": 2,
@@ -83,7 +83,6 @@
     "modulos/certificacion/certificacion.css",
     "modulos/certificados/apostilla.css",
     "modulos/certificados/certificados.css",
-    "modulos/certificados/modal/modal.css",
     "modulos/certificados/plantillas/plantillas.css",
     "modulos/compras/compras.css",
     "modulos/configuracion/bitacora/bitacora.css",
@@ -108,7 +107,6 @@
     "modulos/contabilidad/reportes.css",
     "modulos/contactos/contactos.css",
     "modulos/docmed/docmed.css",
-    "modulos/docmed/emitir/emitir.css",
     "modulos/docmed/envio/envio.css",
     "modulos/docmed/visor/visor.css",
     "modulos/gastoexpress/gastoexpress.css",
@@ -160,16 +158,10 @@
       "important": 15
     },
     "certificados": {
-      "hojas": 4,
-      "lineasCss": 564,
-      "hex": 164,
-      "important": 4
-    },
-    "docmed": {
-      "hojas": 4,
-      "lineasCss": 264,
-      "hex": 57,
-      "important": 2
+      "hojas": 3,
+      "lineasCss": 373,
+      "hex": 55,
+      "important": 1
     },
     "contabilidad": {
       "hojas": 5,
@@ -188,6 +180,12 @@
       "lineasCss": 240,
       "hex": 29,
       "important": 1
+    },
+    "docmed": {
+      "hojas": 3,
+      "lineasCss": 206,
+      "hex": 48,
+      "important": 2
     },
     "perfil": {
       "hojas": 3,

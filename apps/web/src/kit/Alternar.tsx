@@ -21,7 +21,8 @@ export function Alternar({ opciones, valor, onCambiar, etiqueta, className = '',
     const ro = new ResizeObserver(medir);
     if (ref.current) ro.observe(ref.current);
     return () => ro.disconnect();
-  }, [valor, opciones.length]);
+  // También al cambiar un nombre: «Receta (Tx) · 2» crece y el indicador se quedaba corto
+  }, [valor, opciones.map((o) => o.etiqueta).join('|')]); // eslint-disable-line react-hooks/exhaustive-deps
   const ir = (j: number) => {
     const o = opciones[j];
     if (!o) return;

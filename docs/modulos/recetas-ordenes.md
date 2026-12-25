@@ -69,3 +69,9 @@ Fuentes: `includes/indicaciones_envio.php`, `indicaciones-recibo.php`, `indicaci
 ## con-4 · Emitir desde el Consultorio (Carlos, 25-dic-2026)
 - [x] La ventana de emitir se abre dentro de la consulta y el documento queda ligado a ella (`consulta_id`).
 - [x] Recetar un medicamento activo reemplaza al anterior en la ficha, con el motivo «Cambio de medicamento».
+
+## twm-docmed-emitir · La ventana con el kit (25-dic-2026)
+- [x] Mismas funciones: paciente, médico, fecha, diagnóstico, signos, Vademécum o escrito a mano, atajos, orden, fichas de
+      la plantilla y emitir (e imprimir desde la consulta).
+- [x] Cada dato que falta se marca en su campo y el foco va al primero; tocar la caja del paciente ya no lo quita.
+- [x] Pruebas: `e2e/flujos/53-ventanas-receta-certificado.spec.ts` y `apps/web/test/twm-emitir-estado.test.ts`.
