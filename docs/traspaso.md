@@ -210,12 +210,13 @@ tokens releídos) gasta mucho más que el trabajo nuevo. Reglas:
 
 ## 6. Dónde quedamos (26-dic-2026)
 
-> **Parte B · PACS (módulo 11) M0–M7 salvo el visor (26-dic).** Cero clases `ck-*` fuera de `estudio/visor/`; kit nuevo
+> **Parte B · PACS (módulo 11) M0–M7 completo, visor incluido (26-dic).** Cero clases `ck-*` fuera de `estudio/visor/`; kit nuevo
 > `EnVivoFijo`, `Celda libre/principal`, `Tarjeta` con `ref`. Pulso compara el mismo tramo del mes pasado. Salir sin
 > guardar en el editor de plantilla y el nuevo estudio. Textos con tuteo y plurales reales. El probador de botones encontró
 > 4 fallos (editor de plantilla roto al entrar por el menú, descarga del instalador, doble guardado, 404 tras la
-> papelera), arreglados. Con esto la Parte B está completa salvo el visor de PACS: lo que le falta, en
-> `docs/modulos/pacs.md` §Parte B; Carlos decide cuándo.
+> papelera), arreglados. El visor también pasó (Carlos: «Hazlo procede»):
+> `hayCapaAbierta()`, textos, comparar sin doble pedido, espaciado. `MINUTOS_CRITICO` pasó a `shared/pacs/plazo.ts`
+> para que la carga inicial vuelva bajo el tope de 300 KB. **La Parte B está completa.**
 
 > **Parte B · Los chicos (módulo 13) M0–M7 (26-dic).** Cero CSS viejo en Gestión de usuarios, Mi perfil (y el de otro
 > usuario), Contactos con su estado de cuenta, Seguros (ARS), Reportes, Ayuda, Centro legal, Certificación e-CF y la copia

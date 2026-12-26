@@ -860,6 +860,16 @@ cuenta; lo que le falta está al final. Sin migraciones.
 fila de `Tabla` (`Marca`) es angosta; en `/pacs/nuevo` a 390 px «Paciente nuevo» puede quedar bajo la barra inferior
 hasta desplazar.
 
-**Lo que le falta al visor (`estudio/visor/`, para cuando Carlos diga):** la pasada M0–M7 completa; `Visor.tsx:50` busca
-capas abiertas con `document.querySelector('.ck-modal, .ck-drawer, .ck-modal-ov')` y debe usar `hayCapaAbierta()` del
-kit; el texto de confirmar «Eliminar» → «Eliminar imagen»; y el peso de `/pacs/1` (967 KB), que es casi todo del visor.
+**Visor (`estudio/visor/`), 26-dic tarde, Carlos: «Hazlo procede»:** ya estaba en Tailwind con sus tokens `visor-*` (fondo
+negro fijo) y sin clases `ck-*` salvo la búsqueda de capas abiertas, que ahora usa `hayCapaAbierta()` del kit. Textos:
+«Eliminar imagen», «Imagen enviada a la papelera», medir dice «toca o haz clic» (táctil) y la lista de comparar usa
+plurales reales. Comparar no pide dos veces y su carga es un spinner. Espaciado: cabecera con 16 px a los lados (alineada
+con brillo, contraste y zoom), etiquetas de los deslizadores con ancho fijo y 16 px al pie. Clic en todas las
+herramientas a 1440 y 390 táctil: acercar, alejar, ajustar, 1:1, restablecer, invertir, medir, anterior/siguiente,
+flechas (quietas con un modal abierto), miniaturas, comparar, abrir el original y eliminar; herramientas de 48 px en
+táctil y sin desborde. El peso de `/pacs/1` no es del visor (376 líneas): es la carga común y lo que se precarga de otros
+módulos. La medida en línea del zoom (`Escenario.tsx`) sigue siendo la excepción aprobada (decisión 9).
+
+**Presupuesto de peso:** `main` quedó en 299,96 KB de 300. Las pantallas de PACS ahora usan piezas del kit (más entradas
+de precarga en el índice), así que `MINUTOS_CRITICO` pasó a `shared/src/pacs/plazo.ts`: la campana ya no arrastra los
+esquemas de zod del aviso crítico a la carga inicial (−0,4 KB).
