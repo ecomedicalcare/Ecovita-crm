@@ -7,6 +7,7 @@ import { rutaDeClave } from '../catalogo';
 import { abrirEco } from './abrir';
 import * as api from './api';
 import { encender } from './Campana';
+import { useNombreEco } from './identidad';
 
 const CADA_MS = 10 * 60_000;
 const TACTIL = 'pointer-coarse:min-h-12';
@@ -16,7 +17,7 @@ const TACTIL = 'pointer-coarse:min-h-12';
  * a la vez, abajo en una esquina, sin tapar la pantalla ni mover el foco; el que se cierra no vuelve. Lo decide la API.
  */
 export function AvisosEco() {
-  const navegar = useNavigate();
+  const navegar = useNavigate(), nombre = useNombreEco();
   const { datos } = useConsulta(api.CLAVE_NOVEDADES, api.novedades, { cadaMs: CADA_MS });
   const [destapada, setDestapada] = useState(false);
   const n = datos?.novedades[0], actual = useRef(n);
@@ -46,7 +47,7 @@ export function AvisosEco() {
   return (
     <div role="status">
       {n && (
-        <aside className="eco-aviso fixed flex flex-col gap-4 overflow-y-auto scroll-oculto rounded-lg border border-border bg-popover p-4 md:gap-6 md:p-6 text-popover-foreground shadow-lg animable:animate-tarea-aviso" aria-label="Aviso de Eco">
+        <aside className="eco-aviso fixed flex flex-col gap-4 overflow-y-auto scroll-oculto rounded-lg border border-border bg-popover p-4 md:gap-6 md:p-6 text-popover-foreground shadow-lg animable:animate-tarea-aviso" aria-label={`Aviso de ${nombre}`}>
           <header className="flex items-center gap-2">
             <span aria-hidden="true" className="eco-orbe block size-6 flex-none" />
             <b className="min-w-0 flex-1 text-base">{n.titulo}</b>
@@ -69,7 +70,7 @@ export function AvisosEco() {
             <Boton variante="ghost" tamano="sm" className={TACTIL} onClick={() => void encender(false)}>Apagar avisos</Boton>
             {tapada ? <Boton variante="soft" tamano="sm" icono="eye" className={TACTIL} onClick={() => setDestapada(true)}>Ver el resumen</Boton>
               : n.accion ? <Boton variante="soft" tamano="sm" icono="arrow-right" className={TACTIL} onClick={() => ir(n, n.accion!)}>{n.accion.txt}</Boton>
-              : <Boton variante="soft" tamano="sm" icono="arrow-right" className={TACTIL} onClick={() => { visto(n); abrirEco(); }}>Ver todo con Eco</Boton>}
+              : <Boton variante="soft" tamano="sm" icono="arrow-right" className={TACTIL} onClick={() => { visto(n); abrirEco(); }}>Ver todo con {nombre}</Boton>}
           </footer>
         </aside>
       )}

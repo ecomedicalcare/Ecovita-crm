@@ -12,6 +12,8 @@ import { leer, puntuar, type Tema } from './motor';
 import { anotarTemaIa } from './registro';
 import { contestar, hablado, indiceActual, preguntar, puedeTema, vacia } from './responder';
 import { tapar } from './tapar';
+import { nombreEco } from './voz-ajustes';
+import { vestir } from './voz-firma';
 
 /**
  * eco-7 y eco-7b · La IA de pago: conversa de cualquier tema, busca en internet, escribe documentos y pide imágenes. Sale de
@@ -22,7 +24,7 @@ const MAX_SALIDA = 8000;
 /** Lo que pueden pesar las páginas que lee al buscar, para apartar de más y nunca de menos. */
 const PAGINAS = 45_000, BUSQUEDAS = 3;
 
-const reglas = (puedeIa: PuedeIaEco) => `Eres Eco, el asistente de Ecognia, el sistema de un centro médico en República Dominicana. Conversas con una persona del equipo sobre cualquier tema, como un asistente general: explicas, redactas, traduces, resumes, haces cuentas, das ideas, escribes documentos. Contesta en español (o en el idioma que te pidan), directo y sin relleno: corto si la pregunta es corta, completo si te piden algo largo.
+const reglas = (puedeIa: PuedeIaEco, nombre: string) => `Eres ${nombre}, el asistente de Ecognia, el sistema de un centro médico en República Dominicana. Conversas con una persona del equipo sobre cualquier tema, como un asistente general: explicas, redactas, traduces, resumes, haces cuentas, das ideas, escribes documentos. Contesta en español (o en el idioma que te pidan), directo y sin relleno: corto si la pregunta es corta, completo si te piden algo largo.
 
 Formato: Markdown sencillo (títulos con #, listas, **negrita**, tablas con |). Nada de HTML.
 
@@ -74,7 +76,7 @@ export async function preguntarIa(q: Quien, cuerpo: unknown): Promise<RespuestaE
   const ix = await indiceActual(), l = leer(i.texto, ix, hoyRd());
   const ven = TEMAS.filter((t) => t.frases.length && puedeTema(q, t));
   const cerca = puntuar(l, ix, moduloDePagina(i.pagina)).map((x) => x.tema).filter((t) => t.frases.length && puedeTema(q, t)).slice(0, 6);
-  const system = `${reglas(puedeIa)}\n\nTemas de Ecognia:\n${ven.map((t) => `${t.id}: ${t.titulo}`).join('\n')}`;
+  const system = `${reglas(puedeIa, await nombreEco())}\n\nTemas de Ecognia:\n${ven.map((t) => `${t.id}: ${t.titulo}`).join('\n')}`;
   turnos.push({ rol: 'user', texto: `${tapado.propios.at(-1)}\n\n(Nota de Ecognia. Hoy es ${hoyRd()}.${cerca.length ? ` Temas parecidos, por si pregunta por Ecognia:\n${cerca.map(detalle).join('\n')}` : ''})` });
 
   const largo = Math.ceil((system.length + turnos.reduce((n, t) => n + t.texto.length, 0)) / 2.5), web = puedeIa.internet;
@@ -93,7 +95,7 @@ export async function preguntarIa(q: Quien, cuerpo: unknown): Promise<RespuestaE
   if (t && puedeTema(q, t)) {
     if (i.turno) await anotarTemaIa(q, i.turno, t.id);
     const cu = await contestar(q, t, l);
-    return { ...cu, voz: hablado(cu, t.id), turno: null, ia: 'ecognia' };
+    return vestir({ ...cu, voz: hablado(cu, t.id), turno: null, ia: 'ecognia' }, t.id);
   }
   // Datos del centro o algo por hacer: lo contesta Eco, con la pregunta tal como se escribió
   if (x.ecognia && !x.documento && !x.imagen) return { ...(await preguntar(q, { texto: i.texto.slice(0, 300), pagina: i.pagina })), ia: 'ecognia' };

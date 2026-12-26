@@ -23,6 +23,10 @@ permiso y con tope. Donde choque con `plan-asistente-ia.md` o `plan-eco-jarvis.m
 | eco-7b | La IA de pago como una IA completa (Carlos, 26-dic-2026: «como cualquier IA de pago, como Claude o ChatGPT»): conversa de cualquier tema con memoria del hilo, busca en internet, escribe documentos que se descargan en PDF con el membrete y crea imágenes con la clave de Gemini o de ChatGPT | Publicada (26-dic-2026), PR #603 |
 | eco-8 | Recepcionista en la página de reservas: contesta con reglas propias y sin gasto, busca turnos reales, manda al 911 si hay una alarma y ofrece «Que me llamen» (ficha en `modulos/eco.md`) | Construida (26-dic-2026), espera la aprobación de Carlos |
 | eco-8b | La misma recepcionista por WhatsApp (`plan-recepcionista-ia.md`): pide número y cuenta de WhatsApp Business | Pendiente de que Carlos la pida |
+| eco-9 | Voces y nombre (Carlos, 26-dic-2026): ElevenLabs, 13 voces gratuitas (Kokoro y Supertonic 3) o la del equipo, con respaldo automático; personalidades y nombre a gusto | Aprobada por Carlos (26-dic-2026), PR #607 |
+| eco-10 | Globito que siempre enseña mensajes y dónde se ve Eco en cada equipo | Aprobada la propuesta, pendiente |
+| eco-11 | Recorridos: quién los terminó, obligatorios por rol y textos editables | Aprobada la propuesta, pendiente |
+| eco-12 | Esfera y saludo a gusto | Aprobada la propuesta, pendiente |
 
 ## Reglas
 1. **No adivina.** Si dos temas se parecen, pregunta cuál; si no lo sabe, lo dice y lo anota.
@@ -31,6 +35,8 @@ permiso y con tope. Donde choque con `plan-asistente-ia.md` o `plan-eco-jarvis.m
    escribió, lo hablado antes con la IA y los temas de la guía que puede ver. Los nombres, correos, cédulas, teléfonos y
    expedientes se tapan ([nombre 1]) y Ecognia los vuelve a poner en la respuesta. Nunca sale una cifra ni un dato del centro:
    si los pide, contesta Eco con el permiso de la persona, y eso no vuelve a la IA. Si no se pueden tapar los nombres, no sale nada.
+   **Y con ElevenLabs (eco-9):** si se elige como voz, solo salen los recorridos y lo que Eco firmó como apto: la guía y los
+   saludos. Nunca nombres, cédulas ni teléfonos; el dinero, solo si se enciende. Lo demás lo lee la voz gratuita.
 4. **Privacidad.** Solo se guarda el texto de lo que no supo, dudó o no sirvió; se le quitan correos, números largos y los
    nombres que reconoce (con mayúscula). Se borra a los 90 días. La conversación vive solo en la memoria de la pestaña.
 5. **La guía dice lo que la pantalla dice.** Quien cambie un botón o un flujo de Agenda, Pacientes o Ventas actualiza su

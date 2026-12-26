@@ -1,0 +1,93 @@
+import type { Paso } from './tipos.js';
+
+/** Finanzas y maestros. */
+export const FINANZAS = {
+  facturacion: [
+    ['a:Nueva factura', 'Nueva factura', 'Factura a un paciente o a un cliente.'],
+    ['a:POS', 'Punto de venta', 'La pantalla táctil para cobrar rápido en el mostrador.'],
+    ['a:Cotización', 'Cotización', 'Prepara un precio sin facturar todavía.'],
+    ['a:Caja', 'Caja', 'Abre y cierra tu caja, y revisa el cuadre.'],
+    ['section:Ventas de', 'Tus cifras', 'Lo facturado, lo cobrado, lo que falta por cobrar y lo vencido.'],
+    ['tablist:Vistas de ventas', 'Los documentos', 'Separa las facturas, lo que está por cobrar, las cotizaciones, las notas de crédito y las anuladas.'],
+    ['input:Buscar documentos', 'Buscar', 'Encuentra una factura.'],
+    ['section:Documentos de venta', 'La lista', 'Toca un número para ver la factura, imprimirla o registrar un cobro.'],
+  ],
+  certificacion_ecf: [
+    ['button:Requisitos previos', 'Los pasos', 'Son 12, en el orden de la DGII. Toca uno para ver qué pide.'],
+    ['h3:Qué hacer', 'El paso abierto', 'Dice qué hacer y qué debes tener a mano.'],
+    ['radiogroup:Estado del paso', 'Tu avance', 'Marca si está pendiente, en curso o listo.'],
+    ['button:Guardar y seguir', 'Guardar', 'Guarda este paso y pasa al siguiente.'],
+  ],
+  compras: [
+    ['button:Registrar factura', 'Registrar factura', 'Anota la factura de un proveedor.'],
+    ['tablist:Secciones de Compras', 'Las secciones', 'Las facturas de proveedores y el Formato 606 para la DGII.'],
+    ['section:Compras de un vistazo', 'De un vistazo', 'Lo comprado y lo que falta por pagar.'],
+    ['radiogroup:Vistas de compras', 'Qué ver', 'Separa las que están por pagar, las pagadas y las anuladas.'],
+    ['input:Buscar compras', 'Buscar', 'Encuentra una factura de proveedor.'],
+  ],
+  gasto_express: [
+    ['button:Foto del comprobante', 'Con una foto', 'Tómale una foto a la factura o al recibo.'],
+    ['button:Dictar', 'Dictando', 'Di cuánto gastaste y en qué.'],
+    ['button:Escribir', 'Escribiendo', 'Una línea basta, por ejemplo: gasté 1,500 en gasolina.'],
+    ['section:Últimos gastos', 'Últimos gastos', 'Lo que has registrado hace poco.'],
+    ['section:Reglas de clasificación', 'Las reglas', 'Enséñale en qué concepto va cada proveedor, para que se clasifique solo.'],
+  ],
+  nomina: [
+    ['tablist:Secciones de Nómina', 'Las secciones', 'Empleados, quincenas, declaraciones, novedades, ausencias, préstamos, ponche, honorarios y reportes.'],
+    ['section:De un vistazo', 'De un vistazo', 'Los empleados activos y lo que falta por revisar.'],
+    ['button:Nuevo empleado', 'Nuevo empleado', 'Registra a una persona del equipo.'],
+    ['button:Importar', 'Importar', 'Trae a todo el equipo desde un archivo.'],
+    ['input:Buscar empleado', 'Buscar', 'Encuentra a un empleado.'],
+    ['button:Configurar|a:Configurar', 'Configurar', 'Las reglas de ley y los conceptos de la nómina.'],
+  ],
+  tesoreria: [
+    ['section:Pulso financiero', 'El pulso', 'Lo disponible hoy, lo que entró, lo que salió y lo que está por pagar.'],
+    ['tablist:Secciones de Tesorería', 'Las secciones', 'Cuentas, gastos, lo que está por pagar y por cobrar, la conciliación y las tasas de cambio.'],
+    ['button:Nueva cuenta', 'Nueva cuenta', 'Agrega un banco o una caja chica.'],
+    ['section:Cajas chicas', 'Tus cajas', 'Toca una para ver sus movimientos.'],
+  ],
+  contabilidad: [
+    ['tablist:Secciones de Contabilidad', 'Las secciones', 'Asientos, plan de cuentas, mayor, períodos, reportes y catálogos.'],
+    ['section:Pulso financiero', 'El pulso', 'Lo disponible, lo cobrado, los gastos y lo que está por pagar.'],
+    ['section:Salud contable', 'Salud contable', 'Lo que falta por revisar. Cada punto tiene su botón para arreglarlo.'],
+    ['section:Alertas contables', 'Alertas', 'Lo que necesita tu atención.'],
+    ['section:Últimos asientos', 'Últimos asientos', 'Lo más reciente del libro diario.'],
+  ],
+  reportes: [
+    ['tablist:Secciones del reporte', 'Las secciones', 'Citas, pacientes, médicos, finanzas, inventario y más.'],
+    ['button:Este mes', 'El período', 'Elige las fechas. Con Personalizado pones las que quieras.'],
+    ['section:Pulso del período', 'El pulso', 'Las cifras principales de ese período.'],
+    ['button:Excel', 'Excel', 'Descarga los datos en una hoja de cálculo.'],
+    ['button:Exportar PDF', 'PDF', 'Descarga el reporte listo para imprimir.'],
+  ],
+  ars: [
+    ['tablist:Vistas de ARS', 'Las aseguradoras', 'Separa las activas, las privadas, las públicas y las inactivas.'],
+    ['input:Buscar ARS', 'Buscar', 'Encuentra una aseguradora.'],
+    ['button:Tarifario', 'El tarifario', 'Los precios acordados con esa aseguradora.'],
+    ['button:Reclamaciones', 'Reclamaciones', 'Lo que se les reclama a las aseguradoras.'],
+    ['button:Antigüedad', 'Antigüedad', 'Cuánto debe cada una y desde cuándo.'],
+    ['button:Nueva ARS', 'Nueva ARS', 'Agrega una aseguradora.'],
+  ],
+  contactos: [
+    ['button:Nuevo contacto', 'Nuevo contacto', 'Registra un cliente o un proveedor.'],
+    ['tablist:Vistas de contactos', 'Quiénes son', 'Separa los clientes, los proveedores y los inactivos.'],
+    ['input:Buscar contactos', 'Buscar', 'Encuentra un contacto.'],
+    ['button:Estado de cuenta', 'Estado de cuenta', 'Lo que ese contacto te debe o le debes.'],
+  ],
+  item: [
+    ['button:Nuevo ítem', 'Nuevo ítem', 'Agrega un estudio, un servicio o un producto con su precio.'],
+    ['button:Cambios masivos', 'Cambios masivos', 'Cambia muchos precios de una vez.'],
+    ['tablist:Vista del catálogo', 'El catálogo', 'Separa los servicios, los productos, los de stock bajo y los que no tienen precio.'],
+    ['h2:Pulso del catálogo', 'El pulso', 'Cuántos hay de cada categoría.'],
+    ['input:Buscar ítems', 'Buscar', 'Encuentra un ítem. Al lado filtras por categoría y estatus.'],
+  ],
+  inventario: [
+    ['button:Entrada', 'Entrada', 'Anota lo que llega al almacén.'],
+    ['button:Salida', 'Salida', 'Anota lo que se usa o se va.'],
+    ['button:Nuevo artículo', 'Nuevo artículo', 'Agrega un artículo que todavía no está.'],
+    ['tablist:Vista del inventario', 'Las vistas', 'Lo que hay que reponer, lo agotado, lo que está por vencer, los movimientos y las órdenes de compra.'],
+    ['section:De un vistazo', 'De un vistazo', 'Las alertas de existencias. Toca una para ver cuáles son.'],
+    ['input:Buscar', 'Buscar', 'Encuentra un artículo. Al lado filtras por almacén y área.'],
+    ['button:Conteo físico', 'Conteo físico', 'Compara lo que dice el sistema con lo que hay de verdad.'],
+  ],
+} satisfies Record<string, readonly Paso[]>;

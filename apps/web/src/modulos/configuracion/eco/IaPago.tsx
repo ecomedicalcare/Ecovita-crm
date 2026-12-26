@@ -5,6 +5,7 @@ import { Vacio } from '@/components/ecognia/Vacio';
 import { Card } from '@/components/ui/card';
 import { Skeleton } from '@/components/ui/skeleton';
 import { useConsulta } from '@/lib/consulta';
+import { nombreEco } from '@/marco/eco/identidad';
 import * as api from './api';
 
 /** eco-7 · Configuraciones › Asistente IA › IA de pago: encenderla, el modelo, los topes y lo gastado en el mes. */
@@ -32,12 +33,12 @@ function Formulario({ d }: { d: PanelIaEco }) {
       <form className="flex flex-col gap-6" noValidate onSubmit={(e) => { e.preventDefault(); void guardar(); }}>
         <div className="flex flex-col gap-2 pointer-coarse:*:first:min-h-12">
           <Interruptor checked={activa} onChange={(e) => setActiva(e.target.checked)} etiqueta="Permitir la IA de pago" />
-          <p className="m-0 text-sm text-muted-foreground">Quien tenga el permiso «Puede preguntarle a la IA de pago» puede conversar con {d.proveedor} de cualquier tema y pedir documentos en PDF. Eco sigue contestando sin costo.</p>
+          <p className="m-0 text-sm text-muted-foreground">Quien tenga el permiso «Puede preguntarle a la IA de pago» puede conversar con {d.proveedor} de cualquier tema y pedir documentos en PDF. {nombreEco()} sigue contestando sin costo.</p>
           {!d.con_clave && <p className="m-0 text-sm">Falta la clave de {d.proveedor}. Ponla en Configuraciones › IA y APIs.</p>}
         </div>
         <div className="grid grid-cols-2 gap-6 max-sm:grid-cols-1">
           <CampoNumero etiqueta="Tope al mes, entre todos" unidad="US$" decimales valor={mes} onCambiar={setMes} min={M.min} max={M.max} error={eMes} ayuda="Al llegar, la IA se apaga hasta el mes siguiente." />
-          <CampoNumero etiqueta="Preguntas por persona al día" valor={dia} onCambiar={setDia} min={D.min} max={D.max} error={eDia} ayuda="Lo que Eco sabe no cuenta." />
+          <CampoNumero etiqueta="Preguntas por persona al día" valor={dia} onCambiar={setDia} min={D.min} max={D.max} error={eDia} ayuda={`Lo que ${nombreEco()} sabe no cuenta.`} />
           <Seleccion className="col-span-full" etiqueta="Modelo" valor={modelo || d.modelo_general} onCambiar={(v) => setModelo(v === d.modelo_general ? '' : v)}
             ayuda={costo ? `Cada pregunta cuesta ${costo < 0.01 ? '' : 'unos '}${precio(costo)}. El tope alcanza para unas ${alcanza(costo, nMes || M.def)} al mes.` : 'Ecognia no conoce el precio de este modelo y lo cuenta como el más caro.'}
             opciones={d.modelos.map((m) => ({ valor: m.id, etiqueta: m.costo ? `${nombre(m.id)} · ${m.costo < 0.01 ? 'menos de 1' : Math.round(m.costo * 100)} ¢` : nombre(m.id) }))} />

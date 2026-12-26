@@ -1,6 +1,7 @@
-import type { AdminEco, AjustesIaEco, AjustesRecepcion, PanelIaEco, PanelRecepcion } from '@ecovita/shared';
-import { api } from '@/lib/api';
+import type { AdminEco, AjustesIaEco, AjustesRecepcion, GuardarVozEco, PanelIaEco, PanelRecepcion, PanelVozEco, ProbarVozEco, VozEleven } from '@ecovita/shared';
+import { api, apiBlob } from '@/lib/api';
 import { invalidar } from '@/lib/consulta';
+import { olvidarOidos } from '@/marco/eco/voz';
 
 const B = '/api/eco/admin/';
 export const CLAVE_PANEL = `${B}panel`;
@@ -16,6 +17,13 @@ export const ensenar = (clave: string, tema: string) => enviar('ensenar', { clav
 export const descartar = (clave: string) => enviar('descartar', { clave });
 export const quitar = (id: number) => enviar('quitar', { id });
 export const guardarIa = (a: AjustesIaEco) => enviar('ia', a);
+
+/** eco-9 · Nombre y voz. La identidad la usan el botón, la pantalla de Eco y los recorridos: se refresca al guardar. */
+export const CLAVE_VOZ = `${B}voz`;
+export const panelVoz = () => api<PanelVozEco>(CLAVE_VOZ);
+export const guardarVoz = async (a: GuardarVozEco) => { const m = await enviar('voz', a); invalidar('/api/eco/'); olvidarOidos(); return m; };
+export const voces = (clave: string) => api<VozEleven[]>(`${B}voces`, { method: 'POST', body: JSON.stringify({ clave }) });
+export const probarVoz = (p: ProbarVozEco) => apiBlob(`${B}probar_voz`, true, p);
 
 /** eco-8: la recepcionista de la página de reservas. */
 export const CLAVE_RECEPCION = `${B}recepcion`;

@@ -1,9 +1,11 @@
 import type { CentroDoc, HacerEco, HechoEco, ImagenEco, InicioEco, NovedadesEco, PedirImagenEco, PreguntarEco, PreguntarIaEco, RespuestaEco, ResumenEco, VistoEco } from '@ecovita/shared';
-import { api } from '@/lib/api';
+import { api, apiBlob } from '@/lib/api';
 import { invalidar } from '@/lib/consulta';
 
 const B = '/api/eco/';
 const enviar = <T>(accion: string, datos: unknown) => api<T>(`${B}${accion}`, { method: 'POST', body: JSON.stringify(datos) });
+/** eco-9 · El audio de ElevenLabs. */
+export const bajarAudio = (accion: string, datos: unknown) => apiBlob(`${B}${accion}`, true, datos);
 export const claveInicio = (pagina: string) => `${B}inicio?pagina=${encodeURIComponent(pagina)}`;
 export const inicio = (clave: string) => api<InicioEco>(clave);
 export const CLAVE_RESUMEN = `${B}resumen`;

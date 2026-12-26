@@ -18,7 +18,7 @@ const USOS: { k: keyof Omit<Usos, 'servidor'>; t: string; d: string; ruta: strin
   { k: 'pacs', t: 'Asistente del informe (PACS)', d: '«Sugerir con IA» y «Chat con IA» al redactar', ruta: '/configuracion/servicios?s=pacs', icono: 'monitor' },
   { k: 'evaluaciones', t: 'Evaluación médica', d: '«Extraer con IA» lee audiometrías, espirometrías y análisis', ruta: '/configuracion/documentos?s=evaluaciones', icono: 'heart-pulse' },
   { k: 'gasto', t: 'Gasto Express', d: 'Lee la foto o el texto del comprobante', ruta: '/configuracion/finanzas?s=contabilidad', icono: 'zap' },
-  { k: 'eco', t: 'Eco', d: 'Contesta lo que Eco no sabe, con permiso y tope', ruta: '/configuracion/inteligencia?s=asistente', icono: 'message-circle' },
+  { k: 'eco', t: 'Asistente IA', d: 'Contesta lo que el asistente no sabe, con permiso y tope', ruta: '/configuracion/inteligencia?s=asistente', icono: 'message-circle' },
 ];
 
 function TarjetaProveedor({ s, p, elegido, servidor }: { s: Seccion; p: DefProveedorIa; elegido: boolean; servidor: boolean }) {

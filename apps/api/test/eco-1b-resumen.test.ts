@@ -12,6 +12,8 @@ vi.mock('@/lib/pg', () => ({
   sel: vi.fn(async (q: string, p: Record<string, unknown>) => { m.sql.push({ q, p }); return q.includes('pacs.informes') ? [{ estudio: 'Mamografía', dia: null, total: 1, viejo: null }] : []; }),
   ej: vi.fn(), num: vi.fn(), tx: vi.fn(),
 }));
+vi.mock('@/lib/cifrado', () => ({ cifrar: (b: Buffer) => b, descifrar: (b: Buffer) => b }));
+vi.mock('@/lib/env', () => ({ env: () => ({ JWT_ACCESS_SECRET: 'x'.repeat(32) }) }));
 vi.mock('@/lib/http', () => ({ HttpError: class extends Error {} }));
 vi.mock('../src/modulos/acceso/config', () => ({ cfgNum: vi.fn(async (_k: string, d: number) => d), cfgTexto: vi.fn(async () => ''), cfg: vi.fn(async () => ''), cfgBool: vi.fn(async () => true) }));
 vi.mock('../src/modulos/perfil/registro', () => ({ registrarLog: vi.fn() }));
