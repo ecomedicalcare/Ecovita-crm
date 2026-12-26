@@ -49,7 +49,7 @@ export function HostDocs({ puedeEnviar }: { puedeEnviar: boolean }) {
             <div className="flex justify-between gap-2 text-sm"><b>{e.paso === 'armando' ? `Generando PDF ${Math.min(e.a.hechos + 1, e.a.total)} de ${e.a.total}` : 'ZIP listo y descargado'}</b><span className="tabular-nums">{pct}%</span></div>
             <div className="h-2 overflow-hidden rounded-full bg-muted" role="progressbar" aria-valuenow={pct} aria-valuemin={0} aria-valuemax={100} aria-label="Avance del ZIP"><i className="block h-full rounded-full bg-primary animable:transition-all" style={{ width: `${Math.max(pct, 3)}%` }} /></div>
             {e.paso === 'armando' && e.a.actual && <p className="m-0 truncate text-xs text-muted-foreground">{e.a.actual}</p>}
-            {e.paso === 'listo' && <ul className="m-0 grid list-none gap-1 p-0 text-sm [&_li]:flex [&_li]:items-center [&_li]:gap-2 [&_svg]:size-4"><li className="[&>svg]:text-ok-texto"><Icono n="file-check-2" /> {e.ok} documento{e.ok === 1 ? '' : 's'} en PDF</li>
+            {e.paso === 'listo' && <ul className="m-0 grid list-none gap-2 p-0 text-sm [&_li]:flex [&_li]:items-center [&_li]:gap-2 [&_svg]:size-4"><li className="[&>svg]:text-ok-texto"><Icono n="file-check-2" /> {e.ok} documento{e.ok === 1 ? '' : 's'} en PDF</li>
               {e.errores.length > 0 && <li className="text-destructive-texto"><Icono n="circle-alert" /> {e.errores.length} con error (ver _errores.txt)</li>}
               {zip && zip.length > 200 && <li><Icono n="info" /> Solo los primeros 200 (límite por descarga).</li>}</ul>}
           </>}

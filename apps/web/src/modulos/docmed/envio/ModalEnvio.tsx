@@ -92,7 +92,7 @@ export function ModalEnvio({ id, onCerrar }: { id: number | null; onCerrar: () =
             <Boton variante="ghost" tamano="sm" icono="qr-code" onClick={() => void abrirTicket('indicacion', d.id)}>Ticket de acceso</Boton>
           </div>
           {j.historial.length > 0 && <details><summary className="flex min-h-12 cursor-pointer list-none items-center gap-2 text-sm font-semibold text-muted-foreground [&::-webkit-details-marker]:hidden [&>svg]:size-4"><Icono n="history" /> Envíos anteriores ({j.historial.length})</summary>
-            <ul className="mt-2 grid list-none gap-1 p-0">{j.historial.map((h, i) => <li key={i} className={cn('flex flex-wrap items-center gap-1 rounded-md bg-muted p-2 text-sm [&>svg]:size-3.5', h.estado === 'ok' ? '[&>svg]:text-primary' : 'text-destructive-texto')}><Icono n={CANAL[h.canal]?.ico ?? 'send'} /> <b>{h.destino}</b>
+            <ul className="mt-2 grid list-none gap-2 p-0">{j.historial.map((h, i) => <li key={i} className={cn('flex flex-wrap items-center gap-2 rounded-md bg-muted p-2 text-sm [&>svg]:size-3.5', h.estado === 'ok' ? '[&>svg]:text-primary' : 'text-destructive-texto')}><Icono n={CANAL[h.canal]?.ico ?? 'send'} /> <b>{h.destino}</b>
               <small className={SUB}>{hace(h.creado_en)}{h.por ? ` · ${h.por}` : ''}{h.estado === 'ok' ? '' : ` · ${h.detalle ?? 'error'}`}</small></li>)}</ul></details>}
         </div>
       )}
@@ -111,17 +111,17 @@ function Panel({ j, canal, valor, onValor }: { j: DatosEnvio; canal: CanalEnvio;
   const hora = new Date().toLocaleTimeString('es-DO', { hour: '2-digit', minute: '2-digit' });
   return (
     <section className="grid gap-2" style={conK(C.col)}>
-      <label className="flex items-center gap-2 rounded-md border border-border bg-muted pl-3 focus-within:border-k focus-within:ring-3 focus-within:ring-k/20 [&>svg]:size-4 [&>svg]:flex-none [&>svg]:text-k"><Icono n={C.ico} /><input className="min-h-11 min-w-0 flex-1 border-0 bg-transparent px-2 text-sm text-foreground outline-none" type={canal === 'email' ? 'email' : 'tel'} value={valor} onChange={(e) => onValor(e.target.value)}
+      <label className="flex items-center gap-2 rounded-md border border-border bg-muted pl-4 focus-within:border-k focus-within:ring-3 focus-within:ring-k/20 [&>svg]:size-4 [&>svg]:flex-none [&>svg]:text-k"><Icono n={C.ico} /><input className="min-h-12 min-w-0 flex-1 border-0 bg-transparent px-2 text-sm text-foreground outline-none" type={canal === 'email' ? 'email' : 'tel'} value={valor} onChange={(e) => onValor(e.target.value)}
         placeholder={canal === 'email' ? 'correo@ejemplo.com' : '809-000-0000'} autoComplete="off" aria-label={canal === 'email' ? 'Correo del paciente' : 'Teléfono del paciente'} /></label>
       <p className={cn(AVISO, 'p-0', listo ? 'text-muted-foreground' : 'text-aviso-texto')}><Icono n={listo ? 'info' : 'triangle-alert'} /> {nota}</p>
       {canal === 'email' ? (
-        <div className="overflow-hidden rounded-lg border border-border bg-card"><div className="grid border-b border-border bg-muted px-4 py-2"><small className="text-xs tracking-wider text-muted-foreground uppercase">Asunto</small><b>{m.asunto}</b></div>
+        <div className="overflow-hidden rounded-lg border border-border bg-card"><div className="grid border-b border-border bg-muted p-4"><small className="text-xs tracking-wider text-muted-foreground uppercase">Asunto</small><b>{m.asunto}</b></div>
           <div className="scroll-oculto max-h-60 overflow-auto border-l-3 border-k p-4 text-sm leading-relaxed wrap-anywhere whitespace-pre-line" style={conK(j.doc.color)}>{m.email}</div>
-          {j.pdf_adjunto && <div className="mx-4 mb-4 flex w-fit items-center gap-2 rounded-md border border-dashed border-border px-2 py-1 text-xs font-semibold [&>svg]:size-4 [&>svg]:text-destructive"><Icono n="file-text" /> {j.doc.numero}.pdf</div>}</div>
+          {j.pdf_adjunto && <div className="mx-4 mb-4 flex w-fit items-center gap-2 rounded-md border border-dashed border-border p-2 text-xs font-semibold [&>svg]:size-4 [&>svg]:text-destructive"><Icono n="file-text" /> {j.doc.numero}.pdf</div>}</div>
       ) : (
-        <div className={cn('rounded-lg p-4', canal === 'whatsapp' ? 'bg-chat-whatsapp dark:bg-chat-whatsapp-oscuro' : 'bg-muted')}><div className={cn('relative max-w-11/12 max-sm:max-w-full rounded-lg px-3 pt-2 pb-5 text-sm leading-snug wrap-anywhere whitespace-pre-line shadow-xs', canal === 'whatsapp' ? 'ml-auto rounded-br-xs bg-burbuja-whatsapp text-burbuja-texto dark:bg-burbuja-whatsapp-oscuro dark:text-burbuja-texto-oscuro' : 'rounded-bl-xs bg-card text-foreground')}>
+        <div className={cn('rounded-lg p-4', canal === 'whatsapp' ? 'bg-chat-whatsapp dark:bg-chat-whatsapp-oscuro' : 'bg-muted')}><div className={cn('relative max-w-11/12 max-sm:max-w-full rounded-lg p-4 text-sm leading-snug wrap-anywhere whitespace-pre-line shadow-xs', canal === 'whatsapp' ? 'ml-auto rounded-br-xs bg-burbuja-whatsapp text-burbuja-texto dark:bg-burbuja-whatsapp-oscuro dark:text-burbuja-texto-oscuro' : 'rounded-bl-xs bg-card text-foreground')}>
           {canal === 'whatsapp' ? m.whatsapp.split(/(\*[^*]+\*)/g).map((t, i) => (/^\*[^*]+\*$/.test(t) ? <b key={i}>{t.slice(1, -1)}</b> : t)) : m.sms}
-          <small className="absolute right-2 bottom-1 text-xs text-burbuja-hora">{hora}{canal === 'whatsapp' ? ' ✓✓' : ''}</small></div></div>
+          <small className="mt-2 block text-right text-xs text-burbuja-hora">{hora}{canal === 'whatsapp' ? ' ✓✓' : ''}</small></div></div>
       )}
     </section>
   );

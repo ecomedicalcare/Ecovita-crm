@@ -16,7 +16,7 @@ import { CONTROLADO, INICIALES, SEXO, SIMBOLO_MINI, SUB, conK } from './clases';
  */
 const ESTADO: Record<string, string> = { vigente: 'Vigente', pronto: 'Vence pronto', vencida: 'Vencida', anulada: 'Anulada' };
 const Anillo = ({ pct, est }: { pct: number; est: string }) => (
-  <span className="dm-anillo block size-5 flex-none" data-estado={est} style={{ ['--p' as string]: `${est === 'vencida' || est === 'anulada' ? 100 : pct}%` }} title={ESTADO[est]} />
+  <span className="dm-anillo block size-6 flex-none" data-estado={est} style={{ ['--p' as string]: `${est === 'vencida' || est === 'anulada' ? 100 : pct}%` }} title={ESTADO[est]} />
 );
 export const ini = (n: string | null | undefined) => (n ?? '').split(/\s+/).filter(Boolean).slice(0, 2).map((x) => x[0]!.toUpperCase()).join('');
 const COLS = 'minmax(11rem, 1.1fr) minmax(12rem, 1.3fr) minmax(0, 1.6fr) 6rem 6rem';
@@ -74,8 +74,8 @@ export function TablaPacientes({ d, op, verPac, paginacion }: { d: PaginaDocs<Pa
               <span className="flex min-w-0 flex-col"><b className="truncate">{p.nombre}</b><small className={SUB}>{[p.cedula, p.edad != null ? `${p.edad} años` : ''].filter(Boolean).join(' · ')}</small></span>
             </span>
             <span className="flex flex-col items-end"><b className="text-lg tabular-nums">{p.total}</b><small className={SUB}>{p.vigentes} vigente{p.vigentes === 1 ? '' : 's'}</small></span>
-            <span className="col-span-full flex flex-wrap gap-1">{Object.entries(p.conteos).map(([k, n]) => { const t = tipoDe(op.tipos, k); return <Insignia key={k} color={t.color}>{t.label} {n}</Insignia>; })}</span>
-            <span className={cn(SUB, 'col-span-full flex items-center gap-1 [&>svg]:size-3.5')}><Icono n="clock" /> {fmtFecha(p.ultima)} · {p.ultimo.numero}{p.ultimo.medico ? ` · ${p.ultimo.medico}` : ''}</span>
+            <span className="col-span-full flex flex-wrap gap-2">{Object.entries(p.conteos).map(([k, n]) => { const t = tipoDe(op.tipos, k); return <Insignia key={k} color={t.color}>{t.label} {n}</Insignia>; })}</span>
+            <span className={cn(SUB, 'col-span-full flex items-center gap-2 [&>svg]:size-3.5')}><Icono n="clock" /> {fmtFecha(p.ultima)} · {p.ultimo.numero}{p.ultimo.medico ? ` · ${p.ultimo.medico}` : ''}</span>
           </Tarjeta>
         ))}
       </div>

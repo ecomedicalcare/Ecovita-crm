@@ -15,7 +15,7 @@ export function Papelera({ abierto, onCerrar, ambito, op }: { abierto: boolean; 
       {!rows ? <Cargando n={2} /> : !rows.length ? <Vacio icono="trash-2" titulo="La papelera está vacía" /> : (
         <ul className={PILA}>
           {rows.map((r) => { const t = tipoDe(op.tipos, r.tipo); return (
-            <li key={r.id} className="flex items-center gap-2 rounded-md border border-border p-2" style={conK(t.color)}>
+            <li key={r.id} className="flex flex-wrap items-center gap-4 rounded-lg border border-border p-4" style={conK(t.color)}>
               <span className={SIMBOLO_MINI} aria-hidden="true">{t.simbolo}</span>
               <span className="flex min-w-0 flex-1 flex-col"><b>{r.numero} · {r.paciente}</b><small className={SUB}>Borrado {r.borrado}{r.por ? ` por ${r.por}` : ''}{r.motivo ? ` · ${r.motivo}` : ''}</small></span>
               {op.perm.restaurar && <Boton variante="soft" tamano="sm" icono="rotate-ccw" onClick={() => void restaurar(r.id)}>Restaurar</Boton>}
