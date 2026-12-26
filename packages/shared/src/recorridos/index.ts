@@ -20,9 +20,10 @@ export const FIN_RECORRIDO = 'Eso es todo. Puedes repetirlo cuando quieras.';
 
 /** Lo que se lee en un paso (su lugar en `PASOS_RECORRIDO`), al empezar o al terminar; null si no existe. */
 export type PasoDicho = number | 'intro' | 'fin';
-export function dichoRecorrido(k: ClaveRecorrido, paso: PasoDicho): string | null {
-  if (paso === 'intro') return introRecorrido(k);
+/** `textos` = las explicaciones que cambió la clínica (eco-11), por título. */
+export function dichoRecorrido(k: ClaveRecorrido, paso: PasoDicho, textos: Readonly<Record<string, string>> = {}): string | null {
+  if (paso === 'intro') return textos.intro ?? introRecorrido(k);
   if (paso === 'fin') return FIN_RECORRIDO;
   const p = PASOS_RECORRIDO[k][paso];
-  return p ? `${p[1]}. ${p[2]}` : null;
+  return p ? `${p[1]}. ${textos[p[1]] ?? p[2]}` : null;
 }

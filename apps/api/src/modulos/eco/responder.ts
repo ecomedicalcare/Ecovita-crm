@@ -5,6 +5,7 @@ import type { Periodo } from './fechas';
 import { SUGERIDOS, TEMAS, moduloDePagina, temaPorId } from './guia';
 import { decidir, indexar, leer, puntuar, type Indice, type Lectura, type Tema } from './motor';
 import { leerOrden, type Orden } from './ordenes';
+import { ajustesRecorridos } from './recorridos-ajustes';
 import { anotar, anotarElegido, anotarOpinion, claveDe, frasesEnsenadas } from './registro';
 import { normalizar } from './texto';
 import { nombreEco } from './voz-ajustes';
@@ -43,8 +44,9 @@ export async function contestar(q: Quien, t: Tema, l: Pick<Lectura, 'periodo' | 
   }
   const periodo: Periodo | null = l.periodo;
   // Un botón a un módulo que la persona no ve sería un «no tienes permiso»
-  const nombre = await nombreEco();
-  let texto = conNombre(t.texto, nombre), acciones = (t.acciones ?? []).filter((a) => { const m = (a.tipo === 'modulo' || (a.tipo === 'recorrido' && a.clave)) && temaPorId.get(`modulo.${a.clave}`); return !m || puedeTema(q, m); });
+  const nombre = await nombreEco(), { apagados } = await ajustesRecorridos();
+  let texto = conNombre(t.texto, nombre), acciones = (t.acciones ?? []).filter((a) => { const m = (a.tipo === 'modulo' || (a.tipo === 'recorrido' && a.clave)) && temaPorId.get(`modulo.${a.clave}`); return !(a.tipo === 'recorrido' && a.clave && apagados.includes(a.clave)) && (!m || puedeTema(q, m)); });
+  if (t.id.startsWith('recorrido.') && !acciones.length) return { ...vacia, resultado: 'respuesta', titulo: t.titulo, texto: 'Ese recorrido está apagado. Pregúntame lo que necesites del módulo.' };
   // Nunca la cifra de hoy si preguntaron por otro día
   if (t.dato && l.dudosa) return { ...vacia, resultado: 'respuesta', titulo: t.titulo, texto: 'No entendí de qué fecha hablas. Dímela así: «mañana», «el viernes», «28 de diciembre», «este mes» o «del 1 al 5 de enero».' };
   if (t.dato) {

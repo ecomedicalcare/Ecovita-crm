@@ -5,17 +5,21 @@ import { Progress } from '@/components/ui/progress';
 import { useAuth } from '@/auth/AuthContext';
 import { cn } from '@/lib/utils';
 import { moduloDeRuta } from '../catalogo';
-import { gruposDe, hechos, type Recorrido } from './recorridos';
+import { gruposDe, type Recorrido } from './recorridos';
+import { useMisRecorridos } from './recorridos/mios';
 
 const llano = (t: string) => t.normalize('NFD').replace(/\p{Diacritic}/gu, '').toLowerCase();
 
 /** eco-3 · Elegir qué módulo recorrer: primero el de la pantalla abierta y luego los grupos del menú. */
 export function Recorridos({ onElegir, enPanel }: { onElegir: (clave: string) => void; /** Dentro del panel lateral: una columna, sin el título grande. */ enPanel?: boolean }) {
-  const { usuario } = useAuth(), { pathname } = useLocation(), [listos] = useState(hechos), [q, setQ] = useState('');
-  const grupos = useMemo(() => gruposDe({ permisos: usuario?.permisos ?? [], rol: usuario?.rol }), [usuario]);
+  const { usuario } = useAuth(), { pathname } = useLocation(), { datos: mios } = useMisRecorridos(), [q, setQ] = useState('');
+  const listos = useMemo(() => new Set<string>(mios?.hechos), [mios]), pendientes = useMemo(() => new Set<string>(mios?.pendientes), [mios]);
+  const grupos = useMemo(() => gruposDe({ permisos: usuario?.permisos ?? [], rol: usuario?.rol }, mios), [usuario, mios]);
   const actual = moduloDeRuta(pathname)?.k, aqui = grupos.flatMap((g) => g.items).find((r) => r.clave === actual);
   const todos = grupos.flatMap((g) => g.items), vistos = todos.filter((r) => listos.has(r.clave)).length, busca = llano(q.trim());
-  const salen = grupos.map((g, i) => ({ ...g, items: [...(aqui && i === 0 ? [aqui] : []), ...g.items.filter((r) => r !== aqui)].filter((r) => llano(`${r.titulo} ${r.intro}`).includes(busca)) })).filter((g) => g.items.length);
+  // Los que la clínica pidió hacer y le faltan, arriba y en un solo sitio
+  const conPedidos = pendientes.size ? [{ titulo: 'Tu clínica te pide ver', items: todos.filter((r) => pendientes.has(r.clave)) }, ...grupos.map((g) => ({ ...g, items: g.items.filter((r) => !pendientes.has(r.clave)) }))] : grupos;
+  const salen = conPedidos.map((g, i) => ({ ...g, items: [...(aqui && !pendientes.has(aqui.clave) && i === (pendientes.size ? 1 : 0) ? [aqui] : []), ...g.items.filter((r) => r !== aqui || pendientes.has(r.clave))].filter((r) => llano(`${r.titulo} ${r.intro}`).includes(busca)) })).filter((g) => g.items.length);
   const boton = (r: Recorrido, marcado = false) => {
     const hecho = listos.has(r.clave);
     return (
@@ -40,7 +44,7 @@ export function Recorridos({ onElegir, enPanel }: { onElegir: (clave: string) =>
         <div className="flex flex-col gap-2">
           <Buscador clase="w-full flex-none basis-auto" valor={q} onCambiar={setQ} placeholder="Buscar un módulo" etiqueta="Buscar un recorrido" />
           <p className="m-0 text-xs text-muted-foreground">{vistos} de {todos.length} vistos</p>
-          <Progress aria-hidden="true" className="h-1" value={(vistos / todos.length) * 100} />
+          <Progress aria-hidden="true" className="h-1" value={(vistos / Math.max(1, todos.length)) * 100} />
         </div>
         {!salen.length && <p role="status" className="m-0 text-center text-sm text-muted-foreground">No hay recorridos con «{q.trim()}».</p>}
         {salen.map((g) => (

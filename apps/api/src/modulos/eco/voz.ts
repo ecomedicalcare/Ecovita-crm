@@ -6,6 +6,7 @@ import { carpetaArchivos } from '@/lib/archivos';
 import { env } from '@/lib/env';
 import { HttpError } from '@/lib/http';
 import type { Quien } from '../agenda/comun';
+import { ajustesRecorridos } from './recorridos-ajustes';
 import { ajustesVoz, claveEleven, elevenLista } from './voz-ajustes';
 import { firmaValida } from './voz-firma';
 import { anotarGuardado, apartarLetras, cerrarLetras, fallarLetras } from './voz-uso';
@@ -86,7 +87,7 @@ export async function leerEnVoz(q: Quien, cuerpo: unknown): Promise<Buffer> {
   const i = pedirVozSchema.parse(cuerpo), e = await elevenLista();
   if (!e) throw new HttpError(409, 'La voz de ElevenLabs está apagada.', 'voz_apagada');
   let crudo: string | null;
-  if ('recorrido' in i) { const d = dichoRecorrido(i.recorrido, i.paso); crudo = d && conNombre(d, e.a.nombre); }
+  if ('recorrido' in i) { const d = dichoRecorrido(i.recorrido, i.paso, (await ajustesRecorridos()).textos[i.recorrido]); crudo = d && conNombre(d, e.a.nombre); }
   else crudo = firmaValida(i.texto, i.firma, e.a.montos) ? i.texto : null;
   if (!crudo) throw new HttpError(403, 'Ese texto no se puede leer con ElevenLabs.', 'voz_texto');
   const texto = paraDecir(crudo, e.a.pronunciacion);
