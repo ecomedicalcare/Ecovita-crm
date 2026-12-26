@@ -12,11 +12,18 @@ const ids: number[] = [];
 let uid = 0;
 const ajustes = async (request: Parameters<typeof sesion>[0], d: object) => (await sesion(request)).enviar('eco/admin/recepcion', { activa: true, saludo: '', usuario_id: uid, ...d });
 
+/** Quita lo que esta prueba le enseñó: si queda de otra corrida, ya sabe la respuesta y no hay nada pendiente que contestar. */
+const olvidar = async (s: Awaited<ReturnType<typeof sesion>>) => {
+  const { respuestas } = await s.leer('eco/admin/recepcion') as { respuestas: { id: number; pregunta: string }[] };
+  for (const r of respuestas.filter((x) => x.pregunta.startsWith('¿Tienen parqueo techado'))) await s.enviar('eco/admin/recepcion_quitar', { id: r.id });
+};
+
 // Una IP ficticia por corrida: el límite por IP no se arrastra de una a otra
 test.use({ extraHTTPHeaders: { 'x-forwarded-for': `10.63.${Number(sufijo) % 250}.${Math.floor(Number(sufijo) / 250) % 250}` } });
 test.describe.configure({ mode: 'serial' });
 test.beforeAll(async ({ request }) => {
   const s = await sesion(request);
+  await olvidar(s);
   const cat = await s.enviar('items/guardar_categoria', { nombre: `Recepción E2E ${sufijo}`, tipo_item: 'servicio' }), uni = await s.enviar('items/guardar_unidad', { nombre: `Estudio recepción ${sufijo}`, abreviatura: 'est' });
   for (const nombre of NOMBRES) {
     const r = await s.enviar('items/guardar', { nombre, tipo_item: 'servicio', categoria_id: cat.id, unidad_id: uni.id, precio: 2500, duracion_minutos: 30, web_visible: true, web_categoria: 'Recepción E2E', web_preparacion: 'Venga con ropa cómoda.' });
@@ -25,6 +32,7 @@ test.beforeAll(async ({ request }) => {
   uid = (await s.leer('eco/admin/recepcion')).usuarios[0].id;
 });
 test.afterAll(async ({ request }) => {
+  await olvidar(await sesion(request));
   await ajustes(request, { activa: false, usuario_id: 0 });
   if (ids.length) await (await sesion(request)).enviar('items/eliminar', { ids, motivo: 'Limpieza de la prueba e2e de la recepcionista' });
 });
@@ -83,7 +91,7 @@ test('«Que me llamen» exige los datos, el consentimiento y la verificación', 
 });
 
 test('lo que no supo se contesta en Configuraciones y ya lo sabe', async ({ page, request }) => {
-  const raro = `¿Tienen parqueo techado ${'abcdef'[Number(sufijo) % 6]}?`;
+  const raro = `¿Tienen parqueo techado ${'bcdfgh'[Number(sufijo) % 6]}?`;
   expect((await request.post('/api/publico/recepcion', { data: { texto: raro } })).status()).toBe(200);
   await entrar(page);
   const t = page.getByRole('button', { name: 'Acepto los términos' });
