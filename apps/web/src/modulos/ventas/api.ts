@@ -15,7 +15,8 @@ export interface ItemCat { id: number; codigo: string; nombre: string; precio: n
 export interface Catalogo { items: ItemCat[]; impuestos: { id: number; nombre: string; tasa: number; pred: boolean }[]; tipos: { id: number; codigo: string; nombre: string; uso: string }[];
   /** ag-4: médicos para el estudio de cada línea */ medicos?: { id: number; nombre: string }[] }
 export const catalogo = (q = '') => api<Catalogo>(`/api/ventas/catalogo?q=${encodeURIComponent(q)}`);
-const post = async <T,>(a: string, b: unknown) => { const r = await api<T>(`/api/ventas/${a}`, { method: 'POST', body: JSON.stringify(b) }); invalidar('/api/ventas'); return r; };
+/** `excepto`: una clave que NO se vuelve a pedir (el documento recién descartado ya no existe y daría 404). */
+const post = async <T,>(a: string, b: unknown, excepto?: string) => { const r = await api<T>(`/api/ventas/${a}`, { method: 'POST', body: JSON.stringify(b) }); invalidar('/api/ventas', excepto); return r; };
 export const guardar = (f: Record<string, unknown>) => post<{ id: number; mensaje: string }>('guardar', f);
 export const emitir = (id: number) => post<{ mensaje: string; numero: string; ncf: string; cita: number | null }>('emitir', { id });
 export const convertir = (id: number) => post<{ id: number; mensaje: string }>('convertir', { id });
@@ -27,6 +28,8 @@ export const notaCredito = (i: { factura_id: number; motivo: string; metodo: str
 export const reemitirEcf = (id: IdDoc, rnc: string, nombre: string) => post<{ mensaje: string; ncf: string }>('ecf_reemitir', { id, rnc, nombre });
 export const anularCobro = (cobro_id: IdDoc, motivo: string) => post<{ mensaje: string }>('anular_cobro', { cobro_id, motivo });
 export const anular = (id: number, motivo: string, nota: string, conCobros = false) => post<{ mensaje: string }>('anular', { id, motivo, nota, con_cobros: conCobros });
+/** Descartar un borrador: lo borra la API y la pantalla sale; su documento no se vuelve a pedir. */
+export const descartarBorrador = (id: number) => post<{ mensaje: string }>('anular', { id, motivo: '', nota: '', con_cobros: false }, claveDoc(id));
 export const dinero = (n: number, moneda = 'DOP') => `${moneda === 'DOP' ? 'RD$' : moneda} ${n.toLocaleString('es-DO', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
 
 /** PDF (fin-4b): abre la factura lista para imprimir o guardar; y los bytes para adjuntarla al correo. */
