@@ -18,7 +18,8 @@ Plan: `docs/plan-eco-gratis.md`. Sin IA de pago ni servicios externos.
 | Voces gratuitas | `tools/copiar-voz.mjs` (los modelos, de npm a `public/voz/`, no van al repo) y `tools/grabar-voz.mjs` (los recorridos, a `public/dichos/`); licencias en `tools/voz/LEEME.md` |
 | Rutas | `/api/eco/{identidad,voz}`, `/api/eco/admin/{voz,voces,probar_voz}`, `/api/eco/{inicio,resumen,novedades,preguntar,hacer,opinar,visto,ajustar}` (cualquier sesión) y `/api/eco/admin/{panel,ensenar,descartar,quitar}` |
 | Pantalla | `apps/web/src/marco/eco/`; se baja al abrirla. `PantallaEco` (vistas), `escena.ts` (dónde va la esfera), `esfera.ts` (el dibujo), `useGuion.ts` y `voz/` (lo que dice). Colores en `estilos/tokens-eco.css` |
-| Pruebas | `apps/api/test/eco-1-motor.test.ts`, `eco-1b-resumen.test.ts`, `eco-2-finanzas.test.ts`, `eco-4-guia.test.ts`, `eco-5-novedades.test.ts`, `eco-6-ordenes.test.ts`, `eco-6-acciones.test.ts`, `e2e/flujos/55-eco.spec.ts`, `56-recorridos.spec.ts`, `61-eco-acciones.spec.ts`, `eco-9-habla.test.ts`, `eco-9-voz.test.ts`, `64-eco-voz.spec.ts` |
+| Globito y ubicación | Tipos, turnos y ajustes en `shared/eco-globo.ts`. API: `globo.ts` (qué le dice a cada quien) y `globo-ajustes.ts` (`eco_globo` en configuración y tabla `sistema.eco_mensajes`, migración 163). Web: `marco/eco/{Flotante,Globo,useGlobo}`; panel en `configuracion/eco/{Globito,UbicacionEco,ModalMensaje}.tsx` |
+| Pruebas | `apps/api/test/eco-1-motor.test.ts`, `eco-1b-resumen.test.ts`, `eco-2-finanzas.test.ts`, `eco-4-guia.test.ts`, `eco-5-novedades.test.ts`, `eco-6-ordenes.test.ts`, `eco-6-acciones.test.ts`, `e2e/flujos/55-eco.spec.ts`, `56-recorridos.spec.ts`, `61-eco-acciones.spec.ts`, `eco-9-habla.test.ts`, `eco-9-voz.test.ts`, `64-eco-voz.spec.ts`, `eco-10-globo.test.ts`, `65-eco-globo.spec.ts` |
 
 ## Qué hace
 - **Dónde se abre:** botón de la cabecera, menú de la cuenta (en el celular, dentro de un módulo) y Ctrl+K.
@@ -51,6 +52,14 @@ Plan: `docs/plan-eco-gratis.md`. Sin IA de pago ni servicios externos.
   - Tema o dato de Ecognia: contesta Eco, con sus permisos, y esa respuesta no vuelve a la IA.
   - Internet: con Claude o Gemini, y enseña las páginas que consultó. Internet e imágenes se apagan por separado en el panel.
   Lo que se tapa y cómo vuelve está en `eco/tapar.ts`. No escribe recetas, certificados, órdenes ni facturas: van en su módulo.
+- **Globito y ubicación (eco-10, Carlos, 26-dic-2026):** en Configuraciones › Inteligencia › Asistente IA › «Globito».
+  - La esfera va abajo a la derecha (de fábrica), en la cabecera, en los dos lados u oculta, por separado en computadora (desde
+    1280 px), tablet y celular (también acostado). Abajo, la página deja sitio al final y los avisos suben (`--eco-piso`), así no tapa el último botón.
+  - El globito sale a ratos (cada 5 a 300 s), siempre o nunca. Turna los mensajes de la clínica, lo pendiente de cada quien (sin
+    dinero ni nombres) y preguntas y recorridos según sus permisos; al tocarlo, Eco contesta o empieza el recorrido.
+  - Se calla si alguien escribe, hay una ventana, un recorrido u otro aviso; la X lo calla 15 minutos y la campana de Eco, siempre.
+  - Los mensajes propios llevan fechas y para quién (el panel principal de cada persona en Usuarios). Cada cambio va a la bitácora.
+  - **Una invitación nueva** va en `INVITACIONES` (`globo.ts`); la prueba falla si Eco no entiende su pregunta como ese tema.
 - **Voces y nombre (eco-9, Carlos, 26-dic-2026):** en Configuraciones › Inteligencia › Asistente IA › «Voz y nombre». Se elige la
   personalidad (Eco, Aura, Nova, Atlas, Vita o una propia) y el nombre, que cambia en todo Ecognia. La voz sale de ElevenLabs,
   de una de las 13 gratuitas o del equipo; si una falla, sigue la próxima sola.

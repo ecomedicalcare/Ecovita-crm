@@ -60,6 +60,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const salir = useCallback(async () => {
     // El telón se cierra sobre el logo del menú mientras el servidor cierra la sesión
     await Promise.all([telonCerrar('.crm-sidebar-logo', true), api('/api/auth/logout', { method: 'POST' }).catch(() => undefined)]);
+    // El silencio del globito de Eco es de quien lo cerró, no de la próxima persona en este equipo
+    try { localStorage.removeItem('eco-globo-callado'); } catch { /* sin almacenamiento */ }
     aplicar(null, 'logout');
   }, [aplicar]);
 

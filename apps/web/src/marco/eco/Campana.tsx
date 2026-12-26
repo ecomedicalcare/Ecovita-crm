@@ -11,6 +11,8 @@ export async function encender(encendidos: boolean) {
     await api.ajustar(encendidos);
     ponerConsulta<NovedadesEco>(api.CLAVE_NOVEDADES, { encendidos, novedades: [] });
     if (encendidos) invalidar(api.CLAVE_NOVEDADES);
+    // Quien apaga los avisos tampoco quiere el globito
+    invalidar(api.CLAVE_GLOBO);
     toast('ok', encendidos ? `${nombreEco()} te avisará cuando haya algo que decirte.` : `${nombreEco()} no te avisará. Puedes volver a encenderlo con la campana de su pantalla.`);
   } catch (e) {
     toast('error', e instanceof Error ? e.message : 'No se pudo guardar. Vuelve a intentarlo.');

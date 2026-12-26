@@ -11,7 +11,8 @@ permissions:
 jobs:
   revisar:
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    # Los flujos de punta a punta ya tardan de 21 a 25 min según el equipo: con 30 se cancelaba con todo en verde
+    timeout-minutes: 45
     # A1 (docs/plan-pruebas.md): base PostgreSQL vacía para las pruebas de punta a punta, con datos FICTICIOS
     services:
       postgres:
