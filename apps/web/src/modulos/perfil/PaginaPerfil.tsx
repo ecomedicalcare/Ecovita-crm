@@ -1,4 +1,4 @@
-import { useCallback, useState } from 'react';
+import { lazy, Suspense, useCallback, useState } from 'react';
 import { Navigate, useLocation, useSearchParams } from 'react-router-dom';
 import type { DatosPerfil } from '@ecovita/shared';
 import { useAuth } from '@/auth/AuthContext';
@@ -8,8 +8,6 @@ import { leerPerfil } from './api';
 import { Cabecera } from './Cabecera';
 import { MisDatos } from './MisDatos';
 import { Resumen } from './Resumen';
-import { Actividad } from './actividad/Actividad';
-import { Seguridad } from './seguridad/Seguridad';
 import { useAccion } from './useAccion';
 
 /**
@@ -17,6 +15,10 @@ import { useAccion } from './useAccion';
  * Actividad. El perfil de otra persona (superadmin, con Permisos) es admin/PaginaUsuario (/perfil/:id). Ficha: docs/modulos/perfil.md.
  * Si el rol exige la verificación en dos pasos y falta, el login trae aquí (?configurar_2fa=1#security).
  */
+// Seguridad y Actividad (gráficas, llaves, historial) son trozos aparte: el resumen abre sin cargarlos (M4, 26-dic-2026)
+const Seguridad = lazy(() => import('./seguridad/Seguridad').then((m) => ({ default: m.Seguridad })));
+const Actividad = lazy(() => import('./actividad/Actividad').then((m) => ({ default: m.Actividad })));
+const precargarResto = () => { void import('./seguridad/Seguridad'); void import('./actividad/Actividad'); };
 const ACENTO = 'var(--ck-acc)';
 const PESTANAS: PestanaGoo[] = [
   { valor: 'resumen', etiqueta: 'Resumen', icono: 'layout-dashboard', color: ACENTO },
@@ -46,6 +48,7 @@ export function PaginaPerfil() {
   return (
     <Pagina clase="min-h-0 p-0">
       <Cabecera d={d} />
+      <div onPointerEnter={precargarResto} onFocus={precargarResto}>
       <PestanasGoo
         pestanas={PESTANAS}
         activa={tab}
@@ -55,10 +58,11 @@ export function PaginaPerfil() {
         paneles={{
           resumen: <Resumen d={d} irA={setTab} />,
           datos: <MisDatos d={d} accion={accion} />,
-          seguridad: <Seguridad d={d} accion={accion} recargar={recargar} forzar2fa={forzar2fa} />,
-          actividad: <Actividad />,
+          seguridad: <Suspense fallback={<Cargando />}><Seguridad d={d} accion={accion} recargar={recargar} forzar2fa={forzar2fa} /></Suspense>,
+          actividad: <Suspense fallback={<Cargando />}><Actividad /></Suspense>,
         }}
       />
+      </div>
     </Pagina>
   );
 }
