@@ -27,7 +27,7 @@ permiso y con tope. Donde choque con `plan-asistente-ia.md` o `plan-eco-jarvis.m
 | eco-10 | Globito que siempre enseña mensajes, con los de la clínica, y dónde se ve Eco en cada equipo | Aprobada por Carlos con capturas el 26-dic, PR #608 |
 | eco-11 | Recorridos: quién los terminó, obligatorios por rol, textos editables, bienvenida y lectura en voz alta | Aprobada por Carlos con capturas el 26-dic, PR #610 |
 | eco-12 | Esfera a gusto (color, estilo, tamaño, brillo, movimiento), saludo con horario y ajustes de cada persona | Aprobada por Carlos con capturas el 26-dic, PR #611 |
-| eco-13 | Hablarle por voz, sin costo y sin que el audio salga del equipo, y más acciones con «Sí, hazlo»: crear, mover y cancelar citas y registrar pacientes. Cobrar, facturar y lo clínico quedan fuera | Construida, espera el visto bueno de Carlos con capturas |
+| eco-13 | Hablarle por voz, sin costo y sin que el audio salga del equipo, y más acciones con «Sí, hazlo»: crear, mover y cancelar citas y registrar pacientes. Cobrar, facturar y lo clínico quedan fuera | Aprobada por Carlos con capturas el 26-dic, PR #612; falta probar el micrófono en un celular real |
 
 ## Reglas
 1. **No adivina.** Si dos temas se parecen, pregunta cuál; si no lo sabe, lo dice y lo anota.
