@@ -10,7 +10,7 @@ Plan: `docs/plan-eco-gratis.md`. Sin IA de pago ni servicios externos.
 | Datos | `datos.ts`: citas por día, próxima cita, primer espacio libre, pacientes |
 | Respuesta y permisos | `responder.ts` |
 | Lo que se guarda | `registro.ts`, tablas `sistema.eco_preguntas` y `sistema.eco_frases` (migración 153) |
-| Lo que dice por su cuenta | `novedades.ts` (qué, cuándo y a quién), `semana.ts` y tabla `sistema.eco_avisos` (migración 155); en la web, `AvisosEco.tsx` y `Campana.tsx` |
+| Lo que dice por su cuenta | `novedades.ts` (qué, cuándo y a quién), `semana.ts` y tabla `sistema.eco_avisos` (migración 156); en la web, `AvisosEco.tsx` y `Campana.tsx` |
 | Administración | `admin.ts`; pantalla Configuraciones › Inteligencia › Asistente IA (solo superadministrador) |
 | Esfera: resultados | `resumen.ts` (qué ve cada quien) y `tarjetas.ts` (la cuenta de cada módulo) |
 | Rutas | `/api/eco/{inicio,resumen,novedades,preguntar,opinar,visto,ajustar}` (cualquier sesión) y `/api/eco/admin/{panel,ensenar,descartar,quitar}` |

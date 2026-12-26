@@ -7,6 +7,7 @@ import { ModalCert } from './modal/ModalCert';
 import { ModalDashboard } from './ModalDashboard';
 import { ModalTraducir } from './ModalTraducir';
 import { zipCerts, type AvanceZip } from './pdf/archivo';
+import { cn } from '@/lib/utils';
 
 const ModalDeConsulta = lazy(() => import('./deConsulta/ModalDeConsulta').then((m) => ({ default: m.ModalDeConsulta })));
 
@@ -51,19 +52,19 @@ export function HostCert({ a }: { a: AccCert }) {
       <Modal abierto={!!zip} onCerrar={cerrarZip} titulo="Descarga Masiva de Certificados" subtitulo="Un PDF por certificado, con el mismo diseño del impreso" icono="package" tamano="sm"
         pie={zip?.paso === 'elegir' ? <><Boton onClick={cerrarZip}>Cancelar</Boton><Boton variante="primary" icono="package" onClick={() => void idsZip(est).then(armar).catch((e: Error) => toast('error', e.message))}>Generar y Descargar ZIP</Boton></>
           : <Boton onClick={cerrarZip}>{zip?.paso === 'armando' ? 'Cancelar' : 'Cerrar'}</Boton>}>
-        {zip?.paso === 'elegir' ? <div className="cx-zip">
+        {zip?.paso === 'elegir' ? <div className="flex flex-col gap-4 text-sm">
           <p>Se generará un archivo <strong>ZIP</strong> con los PDFs de los certificados.</p>
-          <span className="cx-zip__l">¿Qué certificados incluir?</span>
-          <div className="cx-zip__ops" role="radiogroup">{ESTADOS_ZIP.map(([v, l, ic]) => (
-            <button type="button" key={v} role="radio" aria-checked={est === v} className={est === v ? 'is-on' : ''} onClick={() => setEst(v)}><Icono n={ic} /> {l}</button>))}</div>
-          <p className="cx-zip__nota"><Icono n="triangle-alert" /> La generación puede tomar varios segundos dependiendo de la cantidad de certificados.</p>
-        </div> : <div className="cx-zip" aria-live="polite">
-          {zip?.paso === 'error' ? <p className="cx-zip__msg is-error"><Icono n="circle-alert" /> {zip.msg}</p> : <>
-            <div className="cx-zip__fila"><b>{zip?.paso === 'armando' ? `Generando PDF ${Math.min(zip.a.hechos + 1, zip.a.total)} de ${zip.a.total}` : '¡ZIP descargado!'}</b><span>{pct}%</span></div>
-            <div className="ck-bar"><i style={{ width: `${Math.max(pct, 3)}%` }} /></div>
-            {zip?.paso === 'armando' && zip.a.actual && <p className="cx-zip__msg">{zip.a.actual}</p>}
-            {zip?.paso === 'listo' && <ul className="cx-zip__res"><li><Icono n="file-check-2" /> {zip.ok} certificado{zip.ok === 1 ? '' : 's'} en PDF — el archivo comprimido está listo.</li>
-              {zip.errores.length > 0 && <li className="is-error"><Icono n="circle-alert" /> {zip.errores.length} con error (ver _errores.txt)</li>}</ul>}
+          <span className="font-bold">¿Qué certificados incluir?</span>
+          <div className="grid grid-cols-1 gap-2 sm:grid-cols-2" role="radiogroup">{ESTADOS_ZIP.map(([v, l, ic]) => (
+            <button type="button" key={v} role="radio" aria-checked={est === v} className={cn('flex min-h-12 cursor-pointer items-center gap-2 rounded-lg border p-2 text-left text-sm text-foreground transition-colors [&>svg]:size-4', est === v ? 'border-primary bg-primary/8 font-bold' : 'border-border bg-card hover:border-primary')} onClick={() => setEst(v)}><Icono n={ic} /> {l}</button>))}</div>
+          <p className="m-0 flex gap-2 text-xs text-muted-foreground [&>svg]:size-4 [&>svg]:flex-none"><Icono n="triangle-alert" /> La generación puede tomar varios segundos dependiendo de la cantidad de certificados.</p>
+        </div> : <div className="flex flex-col gap-4 text-sm" aria-live="polite">
+          {zip?.paso === 'error' ? <p className="m-0 flex items-center gap-2 text-destructive-texto [&>svg]:size-4"><Icono n="circle-alert" /> {zip.msg}</p> : <>
+            <div className="flex justify-between gap-2"><b>{zip?.paso === 'armando' ? `Generando PDF ${Math.min(zip.a.hechos + 1, zip.a.total)} de ${zip.a.total}` : '¡ZIP descargado!'}</b><span>{pct}%</span></div>
+            <div className="h-2 overflow-hidden rounded-full bg-muted" role="progressbar" aria-valuenow={pct} aria-valuemin={0} aria-valuemax={100} aria-label="Avance del ZIP"><i className="block h-full rounded-full bg-primary animable:transition-all" style={{ width: `${Math.max(pct, 3)}%` }} /></div>
+            {zip?.paso === 'armando' && zip.a.actual && <p className="m-0 truncate text-xs text-muted-foreground">{zip.a.actual}</p>}
+            {zip?.paso === 'listo' && <ul className="m-0 grid list-none gap-2 p-0 [&_li]:flex [&_li]:items-center [&_li]:gap-2 [&_svg]:size-4"><li><Icono n="file-check-2" /> {zip.ok} certificado{zip.ok === 1 ? '' : 's'} en PDF — el archivo comprimido está listo.</li>
+              {zip.errores.length > 0 && <li className="text-destructive-texto"><Icono n="circle-alert" /> {zip.errores.length} con error (ver _errores.txt)</li>}</ul>}
           </>}
         </div>}
       </Modal>

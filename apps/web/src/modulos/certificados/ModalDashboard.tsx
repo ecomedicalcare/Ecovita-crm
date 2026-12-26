@@ -1,6 +1,7 @@
 import { useEffect, useState, useCallback } from 'react';
 import type { ChartConfiguration } from 'chart.js';
-import { Bandera, Boton, Icono, Modal, REDUCIDO, chartTxt, nf } from '@/kit';
+import { Bandera, Boton, Cargando, Fecha, Icono, Modal, REDUCIDO, chartTxt, nf } from '@/kit';
+import { conK } from './clases';
 import { GraficaBarras } from '@/kit/graficas';
 import { Lienzo } from '@/kit/graficas/Lienzo';
 import { api } from '@/lib/api';
@@ -15,6 +16,14 @@ interface Stats {
   por_idioma: { idioma: string; n: number }[]; por_tipo: { tipo: string; n: number }[]; por_mes: { ym: string; n: number }[]; top_medicos: { medico: string; n: number }[];
 }
 const iso = (d: Date) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+
+/** Color de cada cifra según su tono. */
+const KPI: Record<string, string> = { ok: '#059669', warn: '#d97706', danger: '#dc2626', info: '#0284c7' };
+const KPI_CAJA = 'flex flex-col gap-1 rounded-lg border border-k/18 bg-k/7 p-4 [&>b]:text-2xl [&>b]:leading-tight [&>b]:font-extrabold [&>b]:text-k [&>b]:tabular-nums [&_b_small]:text-xs [&_b_small]:font-semibold [&_b_small]:text-muted-foreground [&>span]:flex [&>span]:items-center [&>span]:gap-1 [&>span]:text-xs [&>span]:text-muted-foreground [&_svg]:size-3.5';
+const CARTA = 'rounded-lg border border-border bg-card p-4 [&>h4]:m-0 [&>h4]:mb-2 [&>h4]:flex [&>h4]:items-center [&>h4]:gap-2 [&>h4]:text-sm [&>h4_svg]:size-4 [&>h4_svg]:text-primary';
+const GRAF = 'relative h-56';
+const FILA = 'flex items-center gap-2 border-b border-border py-2 text-sm last:border-b-0 [&>b]:min-w-0 [&>b]:flex-1 [&>b]:truncate [&>small]:text-muted-foreground';
+const VACIO = 'm-0 py-4 text-center text-sm text-muted-foreground';
 
 export function ModalDashboard({ abierto, onCerrar }: { abierto: boolean; onCerrar: () => void }) {
   const hoy = new Date();
@@ -35,25 +44,25 @@ export function ModalDashboard({ abierto, onCerrar }: { abierto: boolean; onCerr
   ] : [];
   return (
     <Modal abierto={abierto} onCerrar={onCerrar} titulo="Dashboard de certificados" icono="chart-column" tamano="xl" pie={<Boton onClick={onCerrar}>Cerrar</Boton>}>
-      <div className="cx-dash">
-        <div className="cx-dash__rango">
-          <label className="cx-date"><span>Desde</span><input type="date" className="ck-input" value={desde} onChange={(e) => setDesde(e.target.value)} /></label>
-          <label className="cx-date"><span>Hasta</span><input type="date" className="ck-input" value={hasta} onChange={(e) => setHasta(e.target.value)} /></label>
+      <div className="flex flex-col gap-4">
+        <div className="flex flex-wrap items-center gap-2 *:w-40 max-sm:*:flex-1">
+          <Fecha aria-label="Desde" placeholder="Desde" valor={desde} max={hasta || undefined} onCambiar={setDesde} />
+          <Fecha aria-label="Hasta" placeholder="Hasta" valor={hasta} min={desde || undefined} onCambiar={setHasta} />
           <Boton variante="soft" tamano="sm" icono="refresh-cw" onClick={cargar}>Aplicar</Boton>
         </div>
-        {error ? <p className="cx-dash__err">No se pudieron cargar las estadísticas.</p> : !d ? <div className="eco-esqueleto" aria-busy="true"><i /><i /><i /></div> : <>
-          <div className="cx-dash__kpis">{kpis.map(([t, n, l, ic], i) => <div key={i} className={`cx-dash__kpi${t ? ` is-${t}` : ''}`}><b>{n}</b><span>{ic && <Icono n={ic} />} {l}</span></div>)}</div>
-          <div className="cx-dash__grid">
-            <div className="cx-dash__card"><h4>Emitidos por mes</h4><div className="cx-dash__chart"><Barras d={d} /></div></div>
-            <div className="cx-dash__card"><h4>Por tipo</h4><div className="cx-dash__chart">{d.por_tipo.length ? <Dona d={d} /> : <p className="cx-dash__vacio">Sin datos en este rango.</p>}</div></div>
+        {error ? <p className="m-0 py-4 text-center text-sm text-destructive-texto">No se pudieron cargar las estadísticas.</p> : !d ? <Cargando /> : <>
+          <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">{kpis.map(([t, n, l, ic], i) => <div key={i} style={conK(KPI[t] ?? 'var(--ck-acc)')} className={KPI_CAJA}><b>{n}</b><span>{ic && <Icono n={ic} />} {l}</span></div>)}</div>
+          <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
+            <div className={CARTA}><h4>Emitidos por mes</h4><div className={GRAF}><Barras d={d} /></div></div>
+            <div className={CARTA}><h4>Por tipo</h4><div className={GRAF}>{d.por_tipo.length ? <Dona d={d} /> : <p className={VACIO}>Sin datos en este rango.</p>}</div></div>
           </div>
-          <div className="cx-dash__card"><h4><Icono n="globe" /> Certificados por idioma</h4>
+          <div className={CARTA}><h4><Icono n="globe" /> Certificados por idioma</h4>
             {d.por_idioma.length ? d.por_idioma.map((r) => { const i = infoIdioma(r.idioma); return (
-              <div key={r.idioma} className="cx-dash__fila"><span><Bandera pais={i.bandera} /></span><b>{i.nombre_es}</b><small>{r.n} certificado(s) · {d.kpi_total ? Math.round((r.n / d.kpi_total) * 100) : 0}%</small></div>); })
-              : <p className="cx-dash__vacio">Sin datos en este rango.</p>}</div>
-          <div className="cx-dash__card"><h4><Icono n="medal" /> Top 3 médicos — más certificados emitidos</h4>
-            {d.top_medicos.length ? d.top_medicos.map((m, i) => <div key={i} className="cx-dash__fila"><span>{['🥇', '🥈', '🥉'][i]}</span><b>{m.medico || '—'}</b><small>{m.n} certificado(s)</small></div>)
-              : <p className="cx-dash__vacio">Sin datos en este rango.</p>}</div>
+              <div key={r.idioma} className={FILA}><span><Bandera pais={i.bandera} /></span><b>{i.nombre_es}</b><small>{r.n} certificado(s) · {d.kpi_total ? Math.round((r.n / d.kpi_total) * 100) : 0}%</small></div>); })
+              : <p className={VACIO}>Sin datos en este rango.</p>}</div>
+          <div className={CARTA}><h4><Icono n="medal" /> Top 3 médicos — más certificados emitidos</h4>
+            {d.top_medicos.length ? d.top_medicos.map((m, i) => <div key={i} className={FILA}><span>{['🥇', '🥈', '🥉'][i]}</span><b>{m.medico || '—'}</b><small>{m.n} certificado(s)</small></div>)
+              : <p className={VACIO}>Sin datos en este rango.</p>}</div>
         </>}
       </div>
     </Modal>

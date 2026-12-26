@@ -1,64 +1,54 @@
+import { memo, useCallback } from 'react';
 import type { ResumenDocs, TipoDoc } from '@ecovita/shared';
-import { Skeleton } from '@/components/ui/skeleton';
-import { Icono, nf } from '@/kit';
+import { CajaGrafica, Cargando, CeldaResumen, Icono, ListaBarras, Resumen, type Cifra, corta, nf } from '@/kit';
+import { GraficaBarras } from '@/kit/graficas';
+import { VIGENCIA } from './clases';
 
 /**
- * Pulso: emitidos este mes con su reparto por tipo, la serie de los últimos 30 días (barras
- * apiladas por tipo) y la vigencia de los últimos 120 días. Se actualiza solo cada 30 segundos.
+ * Pulso de Recetas y Órdenes en el panel «Resumen» (plantilla de página, Carlos 9-dic-2026): documentos por día y tipo
+ * de los últimos 30 días a lo ancho (barras apiladas con 2D · 3D y burbuja, §1i); debajo, la vigencia de los últimos
+ * 120 días (filtra la lista) y lo que más se emite. Arriba de la página quedan solo las cifras clave.
  */
-export function Pulso({ r, tipos }: { r: ResumenDocs | undefined; tipos: TipoDoc[] }) {
-  if (!r) return <PulsoCargando />;
+const docs = (n: number) => `${nf(n)} ${n === 1 ? 'documento' : 'documentos'}`;
+
+const SerieDias = memo(function SerieDias({ r, ts }: { r: ResumenDocs; ts: TipoDoc[] }) {
+  const cfg = useCallback(() => ({ type: 'bar', data: { labels: r.serie.labels.map(corta),
+    datasets: ts.map((t) => ({ label: t.label, data: r.serie.series[t.clave] ?? [], backgroundColor: t.color })) },
+    options: { scales: { x: { stacked: true }, y: { stacked: true } } } }), [r, ts]);
+  return <GraficaBarras cfg={cfg} clave="docmed:serie" etiqueta="Documentos emitidos por día y tipo, últimos 30 días" formato={docs} etiquetaPico="Día pico" />;
+});
+
+export function PulsoDocs({ r, tipos, vigencia }: { r: ResumenDocs | undefined; tipos: TipoDoc[]; vigencia: (v: string) => void }) {
+  if (!r) return <Resumen ocupado><Cargando /></Resumen>;
   const ts = tipos.filter((t) => r.serie.series[t.clave]);
-  const tot = r.serie.labels.map((_, i) => ts.reduce((a, t) => a + (r.serie.series[t.clave]![i] ?? 0), 0));
-  const max = Math.max(1, ...tot);
-  const v = r.vigencia, vt = Math.max(1, v.vigentes + v.pronto + v.vencidas + v.anuladas);
+  const hay = ts.some((t) => r.serie.series[t.clave]!.some(Boolean));
+  const v = r.vigencia;
   return (
-    <section className="dm-pulso ck-card" aria-label="Pulso">
-      <div className="dm-pulso__c">
-        <span className="dm-lbl">Emitidos este mes</span>
-        <b className="dm-big">{nf(r.mes)}</b>
-        <div className="dm-facts">{ts.filter((t) => r.mes_por_tipo[t.clave]).map((t) => <span key={t.clave} style={{ ['--k' as string]: t.color }}><i />{t.label} <b>{r.mes_por_tipo[t.clave]}</b></span>)}</div>
-        <p className="dm-nota"><Icono n="calendar-days" /> Hoy {r.hoy} · 7 días {r.semana} · {r.pacientes_mes} paciente{r.pacientes_mes === 1 ? '' : 's'}{r.controlados_mes ? ` · ${r.controlados_mes} controlado${r.controlados_mes === 1 ? '' : 's'}` : ''}</p>
-      </div>
-      <div className="dm-pulso__c">
-        <span className="dm-lbl">Últimos 30 días</span>
-        {tot.some(Boolean) ? (
-          <div className="dm-serie" role="img" aria-label="Documentos emitidos por día y tipo">
-            {r.serie.labels.map((d, i) => (
-              <span key={d} className="dm-serie__b" title={`${d.split('-').reverse().join('/')} · ${tot[i]} documento${tot[i] === 1 ? '' : 's'}`} style={{ ['--h' as string]: `${(tot[i]! / max) * 100}%`, ['--i' as string]: i }}>
-                {ts.map((t) => r.serie.series[t.clave]![i] ? <i key={t.clave} style={{ flexGrow: r.serie.series[t.clave]![i], background: t.color }} /> : null)}
-              </span>))}
-          </div>) : <p className="dm-vacio">Sin documentos en los últimos 30 días.</p>}
-        {r.top_meds.length > 0 && <p className="dm-nota"><Icono n="pill" /> Más recetados: {r.top_meds.map((m) => `${m.n} (${m.c})`).join(' · ')}</p>}
-      </div>
-      <div className="dm-pulso__c">
-        <span className="dm-lbl">Vigencia · últimos 120 días</span>
-        <div className="dm-meter" role="img" aria-label="Documentos por vigencia">
-          {([['vigentes', '#0d9488'], ['pronto', '#d97706'], ['vencidas', '#94a3b8'], ['anuladas', '#dc2626']] as const).map(([k, c]) => <i key={k} style={{ width: `${(v[k] / vt) * 100}%`, background: c }} />)}
-        </div>
-        <div className="dm-leyenda">
-          <span style={{ ['--k' as string]: '#0d9488' }}>Vigentes <b>{v.vigentes}</b></span><span style={{ ['--k' as string]: '#d97706' }}>Vencen ≤ 5 d <b>{v.pronto}</b></span>
-          <span style={{ ['--k' as string]: '#94a3b8' }}>Vencidas <b>{v.vencidas}</b></span><span style={{ ['--k' as string]: '#dc2626' }}>Anuladas <b>{v.anuladas}</b></span>
-        </div>
-      </div>
-    </section>
+    <Resumen>
+      <CeldaResumen titulo="Últimos 30 días" ancha>
+        <CajaGrafica vacia={!hay} textoVacio="Sin documentos en los últimos 30 días"><SerieDias r={r} ts={ts} /></CajaGrafica>
+      </CeldaResumen>
+      <CeldaResumen titulo="Vigencia · últimos 120 días">
+        <ListaBarras etiqueta="Documentos por vigencia" vacio="" filas={VIGENCIA.map(([k, l, c]) => ({ clave: k, etiqueta: l, n: v[k], texto: nf(v[k]), color: c,
+          onClick: v[k] ? () => vigencia(k) : undefined }))} />
+      </CeldaResumen>
+      <CeldaResumen titulo="Este mes">
+        <p className="m-0 flex items-center gap-2 text-sm text-muted-foreground [&>svg]:size-4"><Icono n="users" /> {nf(r.pacientes_mes)} paciente{r.pacientes_mes === 1 ? '' : 's'}
+          {r.controlados_mes ? ` · ${nf(r.controlados_mes)} con medicamento controlado` : ''}</p>
+        <ListaBarras etiqueta="Medicamentos más recetados" vacio="Todavía no hay recetas este mes." filas={r.top_meds.map((m) => ({ clave: m.n, etiqueta: m.n, n: m.c, texto: nf(m.c) }))} />
+      </CeldaResumen>
+    </Resumen>
   );
 }
 
-/** Mientras llega el resumen: las mismas tres columnas con el alto del pulso real, para que lo de abajo no salte
- * al llegar los datos (plan de rendimiento, fase 2). */
-const BARRA = 'animate-none animable:animate-pulse bg-foreground/8 dark:bg-foreground/12';
-function PulsoCargando() {
-  return (
-    <section className="dm-pulso ck-card" aria-label="Pulso" aria-busy="true">
-      {[0, 1, 2].map((i) => (
-        <div key={i} className="dm-pulso__c">
-          <Skeleton className={`${BARRA} h-3 w-1/2`} />
-          <Skeleton className={`${BARRA} mt-2 h-10 w-1/3`} />
-          <Skeleton className={`${BARRA} mt-2 h-4 w-3/4`} />
-        </div>
-      ))}
-    </section>
-  );
+/** Cifras clave de la franja de arriba; «Vencen pronto» filtra la lista. */
+export function cifrasDocs(r: ResumenDocs | undefined, vigencia: (v: string) => void): Cifra[] {
+  const n = (x: number | undefined) => (x === undefined ? '—' : nf(x));
+  const serie = r ? r.serie.labels.map((_, i) => Object.values(r.serie.series).reduce((a, s) => a + (s[i] ?? 0), 0)) : undefined;
+  return [
+    { icono: 'file-text', etiqueta: 'Emitidos este mes', valor: n(r?.mes), serie },
+    { icono: 'calendar-days', etiqueta: 'Hoy', valor: n(r?.hoy) },
+    { icono: 'calendar-range', etiqueta: '7 días', valor: n(r?.semana) },
+    { icono: 'hourglass', etiqueta: 'Vencen pronto', valor: n(r?.vigencia.pronto), onClick: () => vigencia('pronto') },
+  ];
 }
-

@@ -17,6 +17,7 @@ import { Destino } from './Destino';
 import { textoFinal } from './texto';
 import { infoIdioma } from '../pdf/otros';
 import { abrirEspera } from '@/lib/ventanaDoc';
+import '@/estilos/modulos-propios.css';
 
 /**
  * Nuevo / Editar / Renovar certificado (_swalCert): mismas secciones y validaciones; si la evaluación dice NO APTO pide la
@@ -147,7 +148,7 @@ export function ModalCert({ pedido, op, onCerrar, alDeConsulta, alEmitir }: Prop
   return (
     <Modal abierto={!!pedido} onCerrar={onCerrar} antesDeCerrar={antesDeCerrar} titulo={titulo} icono={modo === 'renovar' ? 'refresh-cw' : edicion ? 'pencil' : 'scroll-text'} tamano="xl"
       subtitulo={edicion && num ? num : undefined}
-      pie={<div className="ck-modal__foot-r max-md:w-full"><Boton onClick={() => void antesDeCerrar().then((si) => si && onCerrar())}>Cancelar</Boton><Boton variante={alEmitir ? undefined : 'primary'} icono={edicion ? 'save' : 'scroll-text'} ocupado={ocupado} disabled={!f} onClick={() => void guardar()}>
+      pie={<div className="ml-auto flex flex-wrap gap-2 max-md:w-full"><Boton onClick={() => void antesDeCerrar().then((si) => si && onCerrar())}>Cancelar</Boton><Boton variante={alEmitir ? undefined : 'primary'} icono={edicion ? 'save' : 'scroll-text'} ocupado={ocupado} disabled={!f} onClick={() => void guardar()}>
         {modo === 'renovar' ? 'Emitir renovación' : edicion ? 'Guardar cambios' : 'Emitir certificado'}</Boton>
         {alEmitir && <Boton variante="primary" icono="printer" ocupado={ocupado} disabled={!f} onClick={() => void guardar(true)}>{edicion ? 'Guardar e imprimir' : 'Emitir e imprimir'}</Boton>}</div>}>
       {!f ? <Cargando /> : <div ref={caja} className="grid min-w-0 grid-cols-1 gap-6">

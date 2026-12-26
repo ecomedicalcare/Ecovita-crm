@@ -7,7 +7,8 @@ import { invalidar } from '@/lib/consulta';
 import { abrirPdf } from '../api';
 import { abrirEnvio } from '../envio/util';
 import { docReceta } from '../diseno/documento';
-import './visor.css';
+import { cn } from '@/lib/utils';
+import { SIMBOLO_LLENO, conK } from '../clases';
 
 /**
  * Visor del PDF (Visor de indicaciones.js): el documento dentro de un modal grande, con chips para pasar entre los
@@ -47,20 +48,20 @@ export function ModalVisor({ ids, inicio, onCerrar, puedeEnviar }: { ids: number
   };
   return (
     <Modal abierto={!!ids} onCerrar={onCerrar} tamano="xl" acento={d?.T.color}
-      titulo={d ? <span className="dm-vis__tit"><span className="dm-vis__sym" style={{ ['--k' as string]: d.T.color }}>{d.T.simbolo}</span>{d.T.titulo}</span> : 'Documento'}
+      titulo={d ? <span className="inline-flex items-center gap-2"><span className={SIMBOLO_LLENO} style={conK(d.T.color)} aria-hidden="true">{d.T.simbolo}</span>{d.T.titulo}</span> : 'Documento'}
       subtitulo={d ? `${d.numero} · ${d.paciente.nombre}` : 'Cargando…'}
-      pie={<div className="dm-vis__pie">
+      pie={<div className="flex w-full flex-wrap items-center gap-2 max-sm:*:flex-1">
         {d && <BotonIcono icono="external-link" etiqueta="Abrir en otra pestaña" onClick={() => void abrirPdf([d.id], false)} />}
         {d && puedeEnviar && d.estado !== 'anulada' && <Boton variante="ghost" icono="send" onClick={() => { onCerrar(); abrirEnvio(d.id); }}>Enviar</Boton>}
-        <span className="dm-vis__esp" />
+        <span className="flex-1 max-sm:hidden" />
         <Boton variante="soft" icono="download" ocupado={ocupado} disabled={!d} onClick={() => void descargar()}>Descargar</Boton>
         <Boton variante="primary" icono="printer" disabled={!d} onClick={imprimir}>Imprimir</Boton></div>}>
-      {docs.length > 1 && <div className="dm-vis__docs" role="tablist" aria-label="Documentos">{docs.map((x, j) => (
-        <button key={x.id} type="button" role="tab" aria-selected={j === i} className={`dm-vis__chip${j === i ? ' is-on' : ''}`} style={{ ['--k' as string]: x.T.color }} onClick={() => setI(j)}>
+      {docs.length > 1 && <div className="scroll-oculto flex gap-2 overflow-x-auto pb-2" role="tablist" aria-label="Documentos">{docs.map((x, j) => (
+        <button key={x.id} type="button" role="tab" aria-selected={j === i} className={cn('inline-flex min-h-10 flex-none cursor-pointer items-center gap-2 rounded-full border px-4 text-sm text-foreground outline-none focus-visible:ring-3 focus-visible:ring-k/40 active:scale-97 pointer-coarse:min-h-12 [&>svg]:size-4 [&>svg]:text-k', j === i ? 'border-k bg-k/12' : 'border-border bg-card')} style={conK(x.T.color)} onClick={() => setI(j)}>
           <Icono n={x.T.ico} /> {x.T.label} <b>{x.numero}</b></button>))}</div>}
-      <div className="dm-vis__marco">
-        {d && html ? <iframe ref={fr} key={d.id} title={`Vista de ${d.numero}`} srcDoc={html} onLoad={(e) => { const doc = e.currentTarget.contentDocument; if (doc) activarDoc(doc, { escalar: true }); }} />
-          : <div className="dm-vis__carga"><span className="dm-vis__spin" /></div>}
+      <div className="relative h-visor overflow-hidden rounded-lg border border-border bg-muted">
+        {d && html ? <iframe ref={fr} key={d.id} title={`Vista de ${d.numero}`} className="block size-full border-0 bg-muted" srcDoc={html} onLoad={(e) => { const doc = e.currentTarget.contentDocument; if (doc) activarDoc(doc, { escalar: true }); }} />
+          : <div className="absolute inset-0 grid place-items-center" role="status" aria-label="Cargando el documento"><span className="size-8 rounded-full border-3 border-primary/25 border-t-primary animable:animate-spin" /></div>}
       </div>
     </Modal>
   );

@@ -1,10 +1,13 @@
 import { useEffect, useState } from 'react';
 import type { OpcionesDlBandeja } from '@ecovita/shared';
-import { Boton, Icono } from '@/kit';
+import { Boton, Buscador, Fecha, Icono, Seleccion, Tarjeta } from '@/kit';
 import type { FiltrosDl } from './api';
 import { dmy } from './util';
 
-/** DocFiltros (documentos_legales.js): búsqueda («/» y 320 ms), chips que se quitan, atajos sin filtros y panel de filtros. */
+/**
+ * Filtros de Médico-legales: búsqueda («/» y 320 ms), chips que se quitan, atajos cuando no hay filtros y el panel de
+ * filtros (tipo, estudio, médico, fechas, firmante, rangos rápidos, orden y por página). El estado lo eligen las pestañas.
+ */
 type Poner = (c: Partial<FiltrosDl>) => void;
 const iso = (d: Date) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
 function rango(r: string) {
@@ -28,10 +31,6 @@ export function Filtros({ f, poner, op }: { f: FiltrosDl; poner: Poner; op: Opci
   const [abierto, setAbierto] = useState(() => !!(f.tipo || f.proc || f.medico || f.desde || f.hasta || f.firmante));
   useEffect(() => { setQ(f.q); }, [f.q]);
   useEffect(() => { const t = window.setTimeout(() => { if (q.trim() !== f.q) poner({ q: q.trim() }); }, 320); return () => window.clearTimeout(t); }, [q]); // eslint-disable-line react-hooks/exhaustive-deps
-  useEffect(() => {
-    const k = (e: KeyboardEvent) => { if (e.key === '/' && !/INPUT|TEXTAREA|SELECT/.test((document.activeElement as HTMLElement)?.tagName ?? '') && !document.querySelector('.ck-drawer.is-open, .ck-modal-ov, .ck-modal')) { e.preventDefault(); document.getElementById('dlgQ')?.focus(); } };
-    document.addEventListener('keydown', k); return () => document.removeEventListener('keydown', k);
-  }, []);
   const tipoN = op.plantillasFiltro.find((t) => String(t.id) === f.tipo)?.nombre ?? f.tipo;
   const medN = op.medicos.find((m) => String(m.id) === f.medico)?.nombre ?? f.medico;
   const chips: [string, string, string, Partial<FiltrosDl>][] = [];
@@ -41,41 +40,39 @@ export function Filtros({ f, poner, op }: { f: FiltrosDl; poner: Poner; op: Opci
   if (f.desde || f.hasta) chips.push(['fechas', 'calendar-days', `${f.desde ? dmy(f.desde) : '…'} – ${f.hasta ? dmy(f.hasta) : 'hoy'}`, { desde: '', hasta: '' }]);
   if (f.firmante) chips.push(['firmante', 'users', 'Representante o tutor', { firmante: '' }]);
   if (f.modo) chips.push(['modo', 'tablet', 'Firmado en modo paciente', { modo: '' }]);
-  const sel = (k: keyof FiltrosDl) => ({ value: f[k], onChange: (e: React.ChangeEvent<HTMLSelectElement | HTMLInputElement>) => poner({ [k]: e.target.value }) });
+  const sel = (k: keyof FiltrosDl) => ({ valor: f[k], onCambiar: (v: string) => poner({ [k]: v }) });
+  const CHIP = 'inline-flex min-h-8 flex-none items-center gap-1 rounded-full px-3 text-xs font-semibold whitespace-nowrap [&>svg]:size-3.5';
   return (
-    <section className="ck-card dlg-filtros">
-      <div className="dlg-filtros__fila">
-        <label className="ck-search dlg-search"><Icono n="search" />
-          <input type="search" id="dlgQ" className="ck-input" value={q} onChange={(e) => setQ(e.target.value)} placeholder="Paciente, cédula, DL-2026-…, estudio o médico" autoComplete="off" aria-label="Buscar documentos" />
-          <span className="ck-kbd">/</span></label>
-        <div className="dlg-chips-host"><div className="dlg-chips dlg-sx" aria-live="polite">
-          {chips.length ? chips.map(([k, ico, t, c]) => <span key={k} className="dlg-chip"><Icono n={ico} />{t}<button type="button" aria-label="Quitar filtro" onClick={() => poner(c)}><Icono n="x" /></button></span>)
-            : SUG.map(([k, ico, t, c]) => <button key={k} type="button" className="dlg-chip dlg-chip--sug" onClick={() => poner(c)}><Icono n={ico} />{t}</button>)}
-        </div></div>
-        <Boton variante="ghost" tamano="sm" icono="sliders-horizontal" className="dlg-btn-filtros" aria-expanded={abierto} onClick={() => setAbierto(!abierto)}>
-          Filtros {chips.length > 0 && <span className="dlg-badge">{chips.length}</span>}</Boton>
-      </div>
-      {abierto && <div className="dlg-filtros__panel">
-        <div className="dlg-fgrid">
-          <label className="ck-field"><span className="ck-label">Tipo de documento</span><select className="ck-select" {...sel('tipo')}><option value="">Todos los tipos</option>
-            {op.plantillasFiltro.map((t) => <option key={t.id} value={t.id}>{t.nombre}</option>)}</select></label>
-          <label className="ck-field"><span className="ck-label">Procedimiento / estudio</span><select className="ck-select" {...sel('proc')}><option value="">Todos</option>
-            <option value="__ninguno__">Sin procedimiento</option>{f.proc === '__con__' && <option value="__con__">Con procedimiento</option>}{op.procUsados.map((p) => <option key={p} value={p}>{p}</option>)}</select></label>
-          <label className="ck-field"><span className="ck-label">Médico que realiza</span><select className="ck-select" {...sel('medico')}><option value="">Todos los médicos</option>
-            {op.medicos.map((m) => <option key={m.id} value={m.id}>{m.nombre}</option>)}</select></label>
-          <label className="ck-field"><span className="ck-label">Desde</span><input type="date" className="ck-input ck-date" {...sel('desde')} /></label>
-          <label className="ck-field"><span className="ck-label">Hasta</span><input type="date" className="ck-input ck-date" {...sel('hasta')} /></label>
-          <label className="ck-field"><span className="ck-label">Quién firmó</span><select className="ck-select" {...sel('firmante')}><option value="">Cualquiera</option><option value="representante">Representante o tutor</option></select></label>
+    <Tarjeta como="section" libre clase="flex flex-col gap-4 p-4" role="search" aria-label="Buscar y filtrar documentos">
+      <div className="flex flex-wrap items-center gap-2">
+        <Buscador id="dlgQ" valor={q} onCambiar={setQ} tecla="/" etiqueta="Buscar documentos" clase="min-w-0 grow basis-72 max-sm:basis-full" placeholder="Paciente, cédula, DL-2026-…, estudio o médico" />
+        <div className="flex min-w-0 grow basis-48 gap-2 overflow-x-auto py-1" aria-live="polite">
+          {chips.length ? chips.map(([k, ico, t, c]) => <span key={k} className={`${CHIP} border border-primary/22 bg-primary/9 pr-1 text-primary`}><Icono n={ico} />{t}
+            <button type="button" className="grid size-6 place-items-center rounded-full hover:bg-primary/18 focus-visible:bg-primary/18 [&>svg]:size-3.5" aria-label="Quitar filtro" onClick={() => poner(c)}><Icono n="x" /></button></span>)
+            : SUG.map(([k, ico, t, c]) => <button key={k} type="button" className={`${CHIP} border border-dashed border-border text-muted-foreground hover:border-solid hover:border-primary/40 hover:text-primary`} onClick={() => poner(c)}><Icono n={ico} />{t}</button>)}
         </div>
-        <div className="dlg-filtros__pie">
-          <div className="dlg-rangos-host"><div className="dlg-rangos dlg-sx" role="group" aria-label="Rangos rápidos">
-            {RANGOS.map(([k, t]) => <button key={k} type="button" onClick={() => poner(rango(k!))}>{t}</button>)}</div></div>
-          <label className="dlg-inline"><span>Orden</span><select className="ck-select" {...sel('orden')}><option value="fecha_desc">Más recientes</option><option value="fecha_asc">Más antiguos</option>
-            <option value="paciente_asc">Paciente (A–Z)</option><option value="tipo_asc">Tipo de documento</option></select></label>
-          <label className="dlg-inline"><span>Por página</span><select className="ck-select" {...sel('per')}><option>10</option><option>20</option><option>50</option></select></label>
+        <Boton variante="ghost" tamano="sm" icono="sliders-horizontal" className="ml-auto max-sm:ml-0" aria-expanded={abierto} onClick={() => setAbierto(!abierto)}>
+          Filtros {chips.length > 0 && <span className="inline-grid h-5 min-w-5 place-items-center rounded-full bg-primary px-1 text-xs font-extrabold text-primary-foreground">{chips.length}</span>}</Boton>
+      </div>
+      {abierto && <div className="flex flex-col gap-4 border-t border-dashed border-border pt-4">
+        <div className="grid grid-cols-filtros-dl gap-2">
+          <Seleccion etiqueta="Tipo de documento" {...sel('tipo')} opciones={[{ valor: '', etiqueta: 'Todos los tipos' }, ...op.plantillasFiltro.map((t) => ({ valor: String(t.id), etiqueta: t.nombre }))]} />
+          <Seleccion etiqueta="Procedimiento / estudio" {...sel('proc')} opciones={[{ valor: '', etiqueta: 'Todos' }, { valor: '__ninguno__', etiqueta: 'Sin procedimiento' },
+            ...(f.proc === '__con__' ? [{ valor: '__con__', etiqueta: 'Con procedimiento' }] : []), ...op.procUsados.map((p) => ({ valor: p, etiqueta: p }))]} />
+          <Seleccion etiqueta="Médico que realiza" {...sel('medico')} opciones={[{ valor: '', etiqueta: 'Todos los médicos' }, ...op.medicos.map((m) => ({ valor: String(m.id), etiqueta: m.nombre }))]} />
+          <Fecha etiqueta="Desde" valor={f.desde} max={f.hasta || undefined} onCambiar={(v) => poner({ desde: v })} />
+          <Fecha etiqueta="Hasta" valor={f.hasta} min={f.desde || undefined} onCambiar={(v) => poner({ hasta: v })} />
+          <Seleccion etiqueta="Quién firmó" {...sel('firmante')} opciones={[{ valor: '', etiqueta: 'Cualquiera' }, { valor: 'representante', etiqueta: 'Representante o tutor' }]} />
+        </div>
+        <div className="flex flex-wrap items-center gap-2">
+          <div className="flex min-w-0 grow basis-64 gap-2 overflow-x-auto py-1" role="group" aria-label="Rangos rápidos">
+            {RANGOS.map(([k, t]) => <button key={k} type="button" className="min-h-8 flex-none rounded-full border border-border bg-muted px-3 text-xs font-semibold whitespace-nowrap text-muted-foreground hover:border-primary/40 hover:text-primary" onClick={() => poner(rango(k!))}>{t}</button>)}</div>
+          <Seleccion aria-label="Orden" className="w-auto" {...sel('orden')} opciones={[{ valor: 'fecha_desc', etiqueta: 'Más recientes' }, { valor: 'fecha_asc', etiqueta: 'Más antiguos' },
+            { valor: 'paciente_asc', etiqueta: 'Paciente (A–Z)' }, { valor: 'tipo_asc', etiqueta: 'Tipo de documento' }]} />
+          <Seleccion aria-label="Por página" className="w-auto" {...sel('per')} opciones={['10', '20', '50'].map((v) => ({ valor: v, etiqueta: `${v} por página` }))} />
           <Boton variante="ghost" tamano="sm" icono="filter-x" onClick={() => { setQ(''); poner(LIMPIO); }}>Quitar filtros</Boton>
         </div>
       </div>}
-    </section>
+    </Tarjeta>
   );
 }

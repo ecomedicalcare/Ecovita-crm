@@ -172,3 +172,66 @@ if (!(await get('inventario/movimientos')).total) {
   if (ss === 200) inv++;
 }
 console.log(`✓ ${inv} comprobantes de inventario ficticios`);
+
+// Recetas y Órdenes (Parte B de Documentos clínicos, 26-dic): recetas con medicamentos inventados, órdenes de imagen y
+// laboratorio y un referimiento, de varios días, para medir el pulso, la lista y el expediente. Solo si no hay ninguno.
+let docs = 0;
+if (!(await get('docmed/documentos?ambito=recetas')).total) {
+  const opd = await get('docmed/opciones'), medId = opd.medicos?.[0]?.id, pacs = candidatos.slice(0, 6);
+  const MEDS = [['Amoxicilina', '500 mg', 'cápsula', '1 cápsula', 'cada 8 horas', '7 días'], ['Losartán', '50 mg', 'tableta', '1 tableta', 'cada 24 horas', '30 días'],
+    ['Paracetamol', '500 mg', 'tableta', '1 tableta', 'cada 6 horas si hay dolor', '5 días']];
+  const ORD = [['imagen', 'Sonografía abdominal completa. Ayuno de 8 horas.'], ['laboratorio', 'Hemograma completo, glucosa en ayunas y perfil lipídico.'],
+    ['interconsulta', 'Referimiento a cardiología para evaluación de presión arterial.']];
+  for (const [k, p] of pacs.entries()) {
+    if (!medId) break;
+    const [m1, c1, f1, d1, fr1, du1] = MEDS[k % MEDS.length];
+    const [s1] = await post('docmed/emitir', { paciente_id: p.id, medico_id: medId, fecha_emision: dia(-3 * k), diagnostico: MOTIVOS[k % MOTIVOS.length][2],
+      medicamentos: [{ nombre_medicamento: m1, concentracion: c1, forma_farmaceutica: f1, dosis: d1, frecuencia: fr1, duracion: du1, cantidad_total: '1 caja' }],
+      docs: k % 2 ? [{ tipo: 'reposo', cuerpo: 'Reposo relativo por tres días.' }] : [] });
+    if (s1 === 200) docs++;
+    const [t, cuerpo] = ORD[k % ORD.length];
+    const [s2] = await post('docmed/emitir', { paciente_id: p.id, medico_id: medId, fecha_emision: dia(-5 * k - 1), docs: [{ tipo: t, cuerpo }] });
+    if (s2 === 200) docs++;
+  }
+}
+console.log(`✓ ${docs} recetas y órdenes ficticias`);
+
+// Certificados (Parte B de Documentos clínicos, 26-dic): de varios tipos y días, uno para apostillar con destino, para
+// medir el pulso, la lista y el detalle. Solo si no hay ninguno.
+let certs = 0;
+if (!(await get('certificados/lista?page=1')).total) {
+  const opc = await get('certificados/opciones'), medC = opc.medicos?.[0]?.id;
+  const TIPOS_C = [['escolar', 'Ha sido evaluado y se encuentra en condiciones de asistir a clases.'], ['laboral', 'Se encuentra apto para desempeñar sus labores habituales.'],
+    ['viaje', 'Se encuentra en buen estado de salud y apto para viajar.'], ['buena_salud', 'Goza de buena salud física al momento de la evaluación.']];
+  for (const [k, p] of candidatos.slice(0, 6).entries()) {
+    if (!medC) break;
+    const [tipo, texto] = TIPOS_C[k % TIPOS_C.length];
+    const [s, r] = await post('certificados/crear', { paciente_id: p.id, tipo_certificado: tipo, medico_ref_id: medC, idioma_certificado: 'es', texto_personalizado: texto,
+      sv_ta_sistolica: 118, sv_ta_diastolica: 76, sv_fc: 72, ...(tipo === 'viaje' && { destino_pais: 'España', apostillar: true }) });
+    if (s !== 200) continue;
+    if (k < 5 && r.cert_id) await post('certificados/emitir', { cert_id: r.cert_id });
+    certs++;
+  }
+}
+console.log(`✓ ${certs} certificados ficticios`);
+
+// Médico-legales (Parte B de Documentos clínicos, 26-dic): documentos «por firmar» de varias plantillas para medir el
+// pulso, la lista y el panel. Solo si no hay ninguno.
+let dls = 0;
+if (!(await get('medico-legales/lista?per=10')).total) {
+  let opl = await get('medico-legales/opciones');
+  if (!opl.plantillas?.length) {
+    for (const [n, slug] of [['Consentimiento informado', 'consentimiento-demo'], ['Autorización de procedimiento', 'autorizacion-demo']])
+      await post('medico-legales/guardar_plantilla', { nombre: n, slug, descripcion: 'Plantilla ficticia de demostración.', palabras_clave: 'sonografia',
+        contenido_html: '<p>Yo, {{paciente_nombre}}, autorizo el procedimiento indicado después de recibir la explicación del médico.</p>' });
+    opl = await get('medico-legales/opciones');
+  }
+  const tpls = opl.plantillas ?? [], medL = opl.medicos?.[0]?.id ?? '';
+  for (const [k, p] of candidatos.slice(0, 5).entries()) {
+    const t = tpls[k % Math.max(1, tpls.length)];
+    if (!t) break;
+    const [s] = await post('medico-legales/crear_pendiente', { patient_id: p.id, template_id: t.id, procedimiento: k % 2 ? 'Sonografía abdominal' : '', medico_id: medL });
+    if (s === 200) dls++;
+  }
+}
+console.log(`✓ ${dls} documentos médico-legales ficticios`);

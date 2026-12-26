@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react';
-import { CLAVES_SIGNOS, SIGNOS, SISTEMAS, TIPOS_CONSULTA, banderaSigno, categoriaImc, type ClaveSigno, type ConsultaConsultorio } from '@ecovita/shared';
+import { CLAVES_SIGNOS, SIGNOS, SISTEMAS, TIPOS_CONSULTA, TIPOS_CONSULTA_ELEGIBLES, banderaSigno, categoriaImc, type ClaveSigno, type ConsultaConsultorio } from '@ecovita/shared';
 import { Alternar, Boton, BotonIcono, Campo, CampoArea, Fecha, Hora, Icono, Seleccion } from '@/kit';
 import { CajaBusqueda } from '@/kit/Lista';
 import { Dato } from '@/components/ecognia/Bloques';
@@ -42,7 +42,7 @@ export function Motivo({ f, poner, err, d }: P) {
         <Seleccion id="con-medico" className={ANCHO} etiqueta="Médico que firma" obligatorio deshabilitada={!!op.medico && !op.perm.admin} error={err.medico ? 'Elige el médico que firma.' : null}
           valor={f.medico_id} onCambiar={(v) => poner('medico_id', v)} opciones={op.medicos.map((m) => ({ valor: String(m.id), etiqueta: [nombreDe(m), m.especialidad].filter(Boolean).join(' · ') }))} />
         <Seleccion className={ANCHO} etiqueta="Cita de la agenda" valor={f.cita_id} onCambiar={(v) => poner('cita_id', v)} opciones={[{ valor: '', etiqueta: 'Sin cita vinculada' }, ...lista.map((c) => ({ valor: String(c.id), etiqueta: `${fechaLarga(c.fecha)} · ${hora(c.fecha)} · ${c.estudio || 'Cita'}` }))]} />
-        <Seleccion etiqueta="Tipo de consulta" valor={f.tipo} onCambiar={(v) => poner('tipo', v)} opciones={Object.entries(TIPOS_CONSULTA).map(([valor, [etiqueta]]) => ({ valor, etiqueta }))} />
+        <Seleccion etiqueta="Tipo de consulta" valor={f.tipo} onCambiar={(v) => poner('tipo', v)} opciones={TIPOS_CONSULTA_ELEGIBLES.concat(f.tipo === 'seguimiento' ? ['seguimiento'] : []).map((valor) => ({ valor, etiqueta: TIPOS_CONSULTA[valor]![0] }))} />
         <Campo etiqueta="Tiempo de evolución" maxLength={60} list="hcTeList" placeholder="3 días, 2 semanas…" value={f.te} onChange={(e) => poner('te', e.target.value)} />
       </div>
       <CampoArea id="con-motivo" etiqueta="Motivo de consulta" obligatorio error={err.motivo ? 'Escribe el motivo de consulta para finalizar.' : null} rows={2} claseEntrada="min-h-16" placeholder="En palabras del paciente: ¿qué lo trae hoy?" value={f.motivo} onChange={(e) => poner('motivo', e.target.value)} />
@@ -119,10 +119,13 @@ export function Examen({ f, poner }: P) {
 const pintarDx = (x: Cie10) => (<><span className="ck-code">{x.codigo || '—'}</span><div className="ck-ac__t"><b>{x.nombre}</b><small>{x.veces ? `Usado ${x.veces} ${x.veces === 1 ? 'vez' : 'veces'} en el centro` : 'CIE-10'}</small></div></>);
 const sinDx = () => 'Sin coincidencias. Escríbelo a mano en «Diagnóstico principal».';
 
+/** fcu-4: en un control, cómo va el paciente (sale en su nota de evolución). */
+const EVOLUCION = [{ valor: 'mejora', etiqueta: 'Mejora' }, { valor: 'estable', etiqueta: 'Estable' }, { valor: 'empeora', etiqueta: 'Empeora' }];
 export function Diagnostico({ f, poner, err, d }: P) {
   const previos = d.expediente.problemas.slice(0, 4);
   return (
     <div className="grid gap-4">
+      {f.tipo === 'control' && <Alternar className="justify-self-start" etiqueta="Evolución desde la consulta anterior" valor={f.evol} onCambiar={(v) => poner('evol', v)} opciones={EVOLUCION} />}
       <Alternar className="justify-self-start" etiqueta="Tipo de diagnóstico" valor={f.tipoDx} onCambiar={(v) => poner('tipoDx', v as FormConsulta['tipoDx'])} opciones={[{ valor: 'presuntivo', etiqueta: 'Presuntivo' }, { valor: 'definitivo', etiqueta: 'Definitivo' }]} />
       <Buscar etiqueta="Buscar en el CIE-10">
         <Busca<Cie10> etiqueta="Buscar en el CIE-10" placeholder="Hipertensión, I10…" buscar={cie10} pintar={pintarDx} vacio={sinDx} elegir={(x) => { poner('cie', x.codigo || ''); poner('dx', x.nombre); }} />

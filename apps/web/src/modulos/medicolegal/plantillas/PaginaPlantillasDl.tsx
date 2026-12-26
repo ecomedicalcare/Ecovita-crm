@@ -1,15 +1,17 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
+import { SEC_CAB } from '../../plantillas/clases';
 import { useSearchParams } from 'react-router-dom';
-import { Boton, confirmar, Icono, Modal, toast } from '@/kit';
+import { Boton, BotonIcono, Cargando, confirmar, Icono, Interruptor, Lista, Modal, toast } from '@/kit';
+import { Vacio } from '@/components/ecognia/Vacio';
+import { cn } from '@/lib/utils';
+import { ETIQUETA } from '../clases';
 import { useConsulta } from '@/lib/consulta';
 import { enviar } from '../api';
 import { Formulario, type Previa } from './Formulario';
 import { hojaHtml, probar } from './hoja';
 import { CLAVE_PL, listaPl, unaPl, type PlCompleta, type PlDl } from './tipos';
-import '../firma/css/editor.css';
-import '../firma/css/sello.css';
-import './plantillas-1.css';
-import './plantillas-2.css';
+import { SELLO } from '../firma/clases';
+import '@/estilos/modulos-propios.css';
 
 /**
  * Plantillas de documentos legales: tarjetas que se ordenan arrastrando el asa (o con ↑ ↓),
@@ -62,33 +64,33 @@ export default function PaginaPlantillasDl() {
   const verPl = (id: number) => void unaPl(id).then((p) => setPrev({ contenido: p.html, nombre: p.nombre, desc: p.descripcion, puntos: p.puntos })).catch((e: Error) => toast('error', e.message));
   return (
     // doc-2b (Carlos, 18-dic-2026): vive en Plantillas › Médico-legales; el encabezado de la página lo pone Plantillas
-    <div className="dlpl flex flex-col gap-6">
+    <div className="flex flex-col gap-6">
       <header className="flex flex-wrap items-end justify-between gap-4">
-        <div className="pl-sec__cab min-w-0"><h2>Plantillas médico-legales</h2>
+        <div className={`${SEC_CAB} min-w-0`}><h2>Plantillas médico-legales</h2>
           <p>El contenido de cada documento que el paciente lee y firma. Usa los tags <code>{'{{nombre}}'}</code>, <code>{'{{cedula}}'}</code>, etc. para variables dinámicas.</p></div>
         <Boton variante="primary" icono="plus" onClick={() => { setForm({ p: null }); window.scrollTo({ top: 0, behavior: 'smooth' }); }}>Nueva plantilla</Boton></header>
       {form && datos && <Formulario key={form.p?.id ?? 'nueva'} p={form.p} cfg={datos.cfg} cerrar={cerrarForm} guardado={() => { cerrarForm(); recargar(); }} previsualizar={setPrev} />}
-      <section className="ck-card dlpl-lista"><div className="ck-tools"><span className="ck-count"><b>{lista.length}</b> plantilla(s) registrada(s)</span></div>
-        {error && !datos ? <div className="ck-empty ck-empty--err"><div className="ck-empty__t">{String(error)}</div></div> : !datos ? <div className="eco-esqueleto" aria-busy="true"><i /><i /><i /></div>
-          : !lista.length ? <div className="ck-empty"><div className="ck-empty__ico"><Icono n="file-text" /></div><div className="ck-empty__t">No hay plantillas registradas. Crea una nueva.</div></div>
-          : <div className="tpl-cards" ref={caja} onPointerMove={move} onPointerUp={up} onPointerCancel={up}>{lista.map((x, i) => (
-            <div key={x.id} className={`tpl-card${x.activo ? ' tpl-card--activo' : ''}`} data-id={x.id}>
-              <button type="button" className="tplg-asa" title="Arrastra para ordenar" aria-label={`Mover ${x.nombre} (flechas arriba/abajo)`} onPointerDown={(e) => down(e, x.id)}
+      <Lista etiqueta="Plantillas médico-legales"><div className="ck-tools"><span className="text-sm text-muted-foreground"><b className="text-foreground tabular-nums">{lista.length}</b> plantilla(s) registrada(s)</span></div>
+        {error && !datos ? <Vacio caso="error" titulo="No se pudieron cargar las plantillas" detalle={String(error)} /> : !datos ? <Cargando n={3} clase="p-4" />
+          : !lista.length ? <Vacio icono="file-text" titulo="No hay plantillas registradas" detalle="Crea la primera con «Nueva plantilla»." />
+          : <div className="flex flex-col gap-2 p-4 pt-1 [&.is-ordenando]:cursor-grabbing [&.is-ordenando]:select-none" ref={caja} onPointerMove={move} onPointerUp={up} onPointerCancel={up}>{lista.map((x, i) => (
+            <div key={x.id} className={cn('tpl-card flex items-center gap-4 rounded-lg border border-border bg-card p-4 transition-shadow max-sm:flex-wrap [&.is-arrastre]:relative [&.is-arrastre]:z-5 [&.is-arrastre]:scale-101 [&.is-arrastre]:border-primary/45 [&.is-arrastre]:shadow-lg', !x.activo && 'opacity-70')} data-id={x.id}>
+              <button type="button" className="-my-1 -ml-2 grid h-10 w-8 flex-none cursor-grab touch-none place-items-center rounded-md text-muted-foreground hover:bg-primary/10 hover:text-primary focus-visible:bg-primary/10 focus-visible:text-primary [&>svg]:size-4" title="Arrastra para ordenar" aria-label={`Mover ${x.nombre} (flechas arriba/abajo)`} onPointerDown={(e) => down(e, x.id)}
                 onKeyDown={(e) => { if (e.key === 'ArrowUp' || e.key === 'ArrowDown') { e.preventDefault(); mover(x.id, e.key === 'ArrowUp' ? -1 : 1); } }}><Icono n="grip-vertical" /></button>
-              <label className="tpl-toggle" title={x.activo ? 'Activo — clic para desactivar' : 'Inactivo — clic para activar'}><input type="checkbox" checked={x.activo} onChange={(e) => void activar(x, e.target.checked)} /><span className="tpl-toggle-slider" /></label>
-              <div className="tpl-card__info"><div className="tpl-card__name">{x.nombre}</div><div className="tpl-card__slug">{x.slug}</div>{x.descripcion && <div className="tplg-desc">{x.descripcion}</div>}
-                <div className="tplg-badges">{x.puntos.length > 0 && <span className="tplg-b tplg-b--ok"><Icono n="list-checks" /> {x.puntos.length} punto{x.puntos.length === 1 ? '' : 's'}</span>}
-                  {x.lectura && <span className="tplg-b tplg-b--acc"><Icono n="book-open" /> Lectura completa</span>}{x.claves && <span className="tplg-b" title={x.claves}><Icono n="sparkles" /> Sugerida</span>}</div></div>
-              <span className="tpl-card__order" title="Orden de aparición">#{i + 1}</span>
-              <div className="tpl-card__actions">
-                <button type="button" className="tpl-icon-btn tpl-icon-btn--view" title="Previsualizar" aria-label="Previsualizar" onClick={() => verPl(x.id)}><Icono n="eye" /></button>
-                <button type="button" className="tpl-icon-btn tpl-icon-btn--edit" title="Editar" aria-label="Editar" onClick={() => editar(x.id)}><Icono n="pencil" /></button>
-                <button type="button" className="tpl-icon-btn tpl-icon-btn--delete" title="Eliminar" aria-label="Eliminar" onClick={() => void eliminar(x)}><Icono n="trash-2" /></button></div>
+              <span title={x.activo ? 'Activo — clic para desactivar' : 'Inactivo — clic para activar'}><Interruptor aria-label={`${x.activo ? 'Desactivar' : 'Activar'} ${x.nombre}`} checked={x.activo} onChange={(e) => void activar(x, e.target.checked)} /></span>
+              <div className="flex min-w-0 flex-1 flex-col gap-1"><b className="text-sm">{x.nombre}</b><span className="font-mono text-xs text-muted-foreground">{x.slug}</span>{x.descripcion && <span className="text-xs leading-snug text-muted-foreground">{x.descripcion}</span>}
+                <div className="flex flex-wrap gap-1 empty:hidden">{x.puntos.length > 0 && <span className={cn(ETIQUETA, 'border-ok/30 bg-ok/10 text-ok-texto')}><Icono n="list-checks" /> {x.puntos.length} punto{x.puntos.length === 1 ? '' : 's'}</span>}
+                  {x.lectura && <span className={cn(ETIQUETA, 'border-primary/30 bg-primary/8 text-primary')}><Icono n="book-open" /> Lectura completa</span>}{x.claves && <span className={ETIQUETA} title={x.claves}><Icono n="sparkles" /> Sugerida</span>}</div></div>
+              <span className="font-mono text-xs font-bold text-muted-foreground" title="Orden de aparición">#{i + 1}</span>
+              <div className="flex gap-2 max-sm:ml-auto">
+                <BotonIcono icono="eye" etiqueta={`Previsualizar ${x.nombre}`} onClick={() => verPl(x.id)} />
+                <BotonIcono icono="pencil" etiqueta={`Editar ${x.nombre}`} onClick={() => editar(x.id)} />
+                <BotonIcono icono="trash-2" tono="danger" etiqueta={`Eliminar ${x.nombre}`} onClick={() => void eliminar(x)} /></div>
             </div>))}</div>}
-      </section>
+      </Lista>
       <Modal abierto={!!prev} onCerrar={() => setPrev(null)} titulo={prev?.nombre || 'Previsualizar'} icono="eye" tamano="xl"
         pie={<><Boton variante="soft" icono="stamp" onClick={() => datos && void probar(cuerpo.current, datos.cfg)}>Probar el sellado</Boton><Boton variante="ghost" onClick={() => setPrev(null)}>Cerrar</Boton></>}>
-        <article className="tplg-papel tplg-papel--grande dls-host" ref={cuerpo} dangerouslySetInnerHTML={{ __html: htmlPrev }} />
+        <article className={`hoja-dl-papel hoja-dl-firmas hoja-dl-grande dls-host ${SELLO}`} ref={cuerpo} dangerouslySetInnerHTML={{ __html: htmlPrev }} />
       </Modal>
     </div>
   );

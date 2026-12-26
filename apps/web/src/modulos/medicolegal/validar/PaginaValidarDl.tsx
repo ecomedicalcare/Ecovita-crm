@@ -5,6 +5,7 @@ import {
   PaginaValidacion, SeccionValidacion, TarjetaValidacion, type TonoValidacion,
 } from '@/components/ecognia/Validacion';
 import { api } from '@/lib/api';
+import '@/estilos/modulos-propios.css';
 
 /**
  * Verificación pública del QR del PDF médico-legal, sin sesión: auténtico / anulado / revocado / alterado / no

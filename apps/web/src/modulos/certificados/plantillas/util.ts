@@ -19,7 +19,7 @@ export const MARCADORES: [string, string, boolean][] = [
 const esc = (s: string) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#039;');
 /** Escapa todo y deja pasar solo <strong> <em> <u> <b> <i> <br>; resalta los marcadores. */
 export const htmlSeguro = (t: string) => esc(t).replace(/&lt;(\/?)(strong|em|u|b|i)&gt;/gi, '<$1$2>').replace(/&lt;br\s*\/?&gt;/gi, '<br>')
-  .replace(/\[([A-ZÁÉÍÓÚÑ_]+)\]/g, '<mark class="cxp-ph">[$1]</mark>');
+  .replace(/\[([A-ZÁÉÍÓÚÑ_]+)\]/g, '<mark class="rounded-xs bg-info/15 px-1 font-mono text-xs font-bold text-info-texto">[$1]</mark>');
 export const textoActual = (filas: FilaPla[], tipo: TipoCert, idioma: IdiomaCert) => {
   const c = filas.find((f) => f.tipo === tipo && f.idioma === idioma)?.contenido;
   return c && c.trim().length > 5 ? c : (DEFAULTS_ADMIN[idioma] ?? DEFAULTS_ADMIN.en!)[tipo];

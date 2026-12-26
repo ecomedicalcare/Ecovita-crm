@@ -26,9 +26,11 @@ export function icoForma(f: string | null | undefined) {
   if (/parche/.test(s)) return 'bandage';
   return 'pill';
 }
-type Tipo = { k: string; t: string; c: string; i: string };
-export const tipoMed = (m: Pick<MedFila, 'es_controlado' | 'requiere_receta'>): Tipo => (m.es_controlado ? { k: '#dc2626', t: 'Controlado', c: 'ck-tag--danger', i: 'shield-alert' }
-  : m.requiere_receta ? { k: '#2563eb', t: 'Con receta', c: 'ck-tag--info', i: 'file-text' } : { k: '#0d9488', t: 'Venta libre', c: 'ck-tag--ok', i: 'shopping-cart' });
+import type { Tono } from '@/components/ecognia/tonos';
+/** Tipo de medicamento: color de la fila (k), texto, tono de su insignia e ícono. */
+type Tipo = { k: string; t: string; tono: Tono; i: string };
+export const tipoMed = (m: Pick<MedFila, 'es_controlado' | 'requiere_receta'>): Tipo => (m.es_controlado ? { k: '#dc2626', t: 'Controlado', tono: 'peligro', i: 'shield-alert' }
+  : m.requiere_receta ? { k: '#2563eb', t: 'Con receta', tono: 'info', i: 'file-text' } : { k: '#0d9488', t: 'Venta libre', tono: 'ok', i: 'shopping-cart' });
 
 /** Pauta tal como saldrá en la receta: «1 tableta · vía oral · cada 8 horas · por 7 días». */
 export function sig(m: { dosis_usual?: string | null; via_usual?: string | null; frecuencia_usual?: string | null; duracion_usual?: string | null }, conDosis = false) {

@@ -5,11 +5,13 @@ import { AccionesCabecera, BarraHerramientas, Boton, CabeceraPagina, Cargando, C
 import { Actualizado } from '@/components/ecognia/Actualizado';
 import { useConsulta } from '@/lib/consulta';
 import * as api from './api';
+import { rutaAtender } from '../historia/rutas';
 import { eliminar, eliminarTodo } from './acciones';
 import { FiltrosNotasBar, periodosNotas, type PonerNotas } from './Filtros';
 import { ResumenNotas, cifrasNotas, type FiltrarKpi } from './Resumen';
 import { TablaNotas } from './Tabla';
 import { PESTANAS } from './util';
+import '@/estilos/modulos-propios.css';
 
 // M4: el panel y el modal se bajan la primera vez que se abren
 const VistaRapida = lazy(() => import('./VistaRapida').then((m) => ({ default: m.VistaRapida })));
@@ -116,7 +118,7 @@ export default function PaginaNotas() {
       </div>
       <Suspense fallback={null}>
         {yaRapida && <VistaRapida nota={rapida} op={op} cerrar={() => setRapida(null)} listo={listo} />}
-        {yaNueva && <ModalNueva abierto={nueva} paciente={pacNueva} onCerrar={cerrarNueva} elegir={(o: OrigenBusca) => { setNueva(false); nav(api.rutasNotas.nueva(o.origen, o.id)); }} />}
+        {yaNueva && <ModalNueva abierto={nueva} paciente={pacNueva} onCerrar={cerrarNueva} elegir={(o: OrigenBusca) => { setNueva(false); nav(o.origen === 'consulta' ? rutaAtender({ paciente: o.paciente_id }) : api.rutasNotas.nueva(o.origen, o.id)); }} />}
       </Suspense>
     </Pagina>
   );

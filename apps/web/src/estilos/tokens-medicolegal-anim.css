@@ -1,0 +1,217 @@
+/*
+ * Médico-legales (Parte B, 26-dic-2026): las animaciones del papel, el modo paciente y el sello (antes en firma/css/*.css).
+ * Cada utilidad las nombra con var(--animate-*) para que Tailwind emita solo las que se usan.
+ */
+@theme {
+  --animate-dlfAbre: dlfAbre 1s;
+  @keyframes dlfAbre {
+    from {
+      opacity: 0;
+      transform: translateY(-6px) scaleY(0.96);
+    }
+    to {
+      opacity: 1;
+      transform: none;
+    }
+  }
+  --animate-dlfLate: dlfLate 1s;
+  @keyframes dlfLate {
+    0%,
+    100% {
+      opacity: 0.45;
+    }
+    50% {
+      opacity: 0.85;
+    }
+  }
+  --animate-dlfTinta: dlfTinta 1s;
+  @keyframes dlfTinta {
+    from {
+      opacity: 0;
+      clip-path: inset(0 100% 0 0);
+    }
+    to {
+      opacity: 1;
+      clip-path: inset(0 0 0 0);
+    }
+  }
+  --animate-dlfOnda: dlfOnda 1s;
+  @keyframes dlfOnda {
+    0% {
+      box-shadow: 0 0 0 0 color-mix(in srgb, var(--ck-acc) 45%, transparent);
+    }
+    100% {
+      box-shadow: 0 0 0 12px transparent;
+    }
+  }
+  --animate-dlfAnillo: dlfAnillo 1s;
+  @keyframes dlfAnillo {
+    from {
+      stroke-dashoffset: 106.8;
+    }
+    to {
+      stroke-dashoffset: 0;
+    }
+  }
+  --animate-dlfTiembla: dlfTiembla 1s;
+  @keyframes dlfTiembla {
+    20%,
+    60% {
+      transform: translateX(-4px);
+    }
+    40%,
+    80% {
+      transform: translateX(4px);
+    }
+  }
+  --animate-dlfPaso: dlfPaso 1s;
+  @keyframes dlfPaso {
+    from {
+      opacity: 0;
+      transform: translateY(14px);
+    }
+    to {
+      opacity: 1;
+      transform: none;
+    }
+  }
+  --animate-dlfFlota: dlfFlota 1s;
+  @keyframes dlfFlota {
+    0%,
+    100% {
+      transform: translateY(0) rotate(0);
+    }
+    50% {
+      transform: translateY(-3px) rotate(-3deg);
+    }
+  }
+  --animate-dlfListoBtn: dlfListoBtn 1s;
+  @keyframes dlfListoBtn {
+    40% {
+      transform: scale(1.06);
+    }
+  }
+  --animate-dlfGira: dlfGira 1s;
+  @keyframes dlfGira {
+    to {
+      transform: rotate(360deg);
+    }
+  }
+  --animate-dlfSube: dlfSube 1s;
+  @keyframes dlfSube {
+    from {
+      opacity: 0;
+      transform: translateY(10px);
+    }
+    to {
+      opacity: 1;
+      transform: none;
+    }
+  }
+  --animate-dlsDibuja: dlsDibuja 1s;
+  @keyframes dlsDibuja {
+    to {
+      clip-path: inset(0 0 0 0);
+    }
+  }
+  --animate-dlfTrazo: dlfTrazo 1s;
+  @keyframes dlfTrazo {
+    to {
+      stroke-dashoffset: 0;
+    }
+  }
+  --animate-dlfSello: dlfSello 1s;
+  @keyframes dlfSello {
+    from {
+      opacity: 0;
+      transform: scale(0.4) rotate(-20deg);
+    }
+    to {
+      opacity: 1;
+      transform: none;
+    }
+  }
+  --animate-dlsLate: dlsLate 1s;
+  @keyframes dlsLate {
+    0%,
+    100% {
+      opacity: 0.55;
+    }
+    50% {
+      opacity: 1;
+    }
+  }
+  --animate-dlsSella: dlsSella 1s;
+  @keyframes dlsSella {
+    0% {
+      opacity: 0;
+      transform: translateY(-26px) scale(1.75) rotate(-20deg);
+      filter: blur(2px);
+    }
+    45% {
+      opacity: 1;
+      filter: blur(0);
+    }
+    62% {
+      transform: translateY(0) scale(0.94) rotate(-4deg);
+    }
+    80% {
+      transform: scale(1.03) rotate(-1deg);
+    }
+    100% {
+      opacity: 1;
+      transform: none;
+    }
+  }
+  --animate-dlsOnda: dlsOnda 1s;
+  @keyframes dlsOnda {
+    to {
+      box-shadow: 0 0 0 18px transparent;
+    }
+  }
+  --animate-dlsQuita: dlsQuita 1s;
+  @keyframes dlsQuita {
+    from {
+      opacity: 1;
+      transform: none;
+    }
+    to {
+      opacity: 0;
+      transform: translateY(-10px) scale(1.12) rotate(-10deg);
+    }
+  }
+  --animate-dlsTag: dlsTag 1s;
+  @keyframes dlsTag {
+    0% {
+      opacity: 0;
+      transform: rotate(-12deg) scale(1.55);
+    }
+    50% {
+      opacity: 1;
+    }
+    100% {
+      opacity: 1;
+      transform: rotate(-6deg) scale(1);
+    }
+  }
+  --animate-dlsTraza: dlsTraza 1s;
+  @keyframes dlsTraza {
+    to {
+      stroke-dashoffset: 0;
+    }
+  }
+  --animate-dlsTimbre: dlsTimbre 1s;
+  @keyframes dlsTimbre {
+    0% {
+      opacity: 0;
+      transform: rotate(-15deg) scale(1.6);
+    }
+    45% {
+      opacity: 1;
+    }
+    100% {
+      opacity: 1;
+      transform: rotate(-8deg) scale(1);
+    }
+  }
+}

@@ -1,0 +1,42 @@
+/*
+ * Recetas y Órdenes (Parte B, M1 de Documentos clínicos, 26-dic-2026): lo que no tiene una clase de Tailwind directa.
+ * Antes vivía en modulos/docmed/docmed.css, envio/envio.css y visor/visor.css. El color de cada tipo de documento
+ * llega en --k (bg-k, text-k, border-k), como en la Agenda.
+ */
+@theme {
+  /* El símbolo del documento (Tx, Rp, Lx…) se escribe con letra de imprenta en cursiva, como en el papel. */
+  --font-receta: Georgia, 'DejaVu Serif', serif;
+  /* Burbujas de la vista previa del mensaje: los colores de cada aplicación, en claro y oscuro. */
+  --color-chat-whatsapp: #e5ddd5;
+  --color-chat-whatsapp-oscuro: #0b141a;
+  --color-burbuja-whatsapp: #d9fdd3;
+  --color-burbuja-whatsapp-oscuro: #005c4b;
+  --color-burbuja-texto: #111b21;
+  --color-burbuja-texto-oscuro: #e9edef;
+  --color-burbuja-hora: #667781;
+}
+
+/* Anillo de vigencia: cuánto le queda al documento (--p) en el color de su estado (data-estado). Vencida y anulada llegan llenas (100 %). */
+@utility dm-anillo {
+  --c: #0d9488;
+  border-radius: 9999px;
+  background: conic-gradient(var(--c) var(--p), color-mix(in srgb, var(--c) 16%, transparent) 0);
+  mask: radial-gradient(circle, transparent 52%, #000 54%);
+  &[data-estado='pronto'] {
+    --c: #d97706;
+  }
+  &[data-estado='vencida'] {
+    --c: #94a3b8;
+  }
+  &[data-estado='anulada'] {
+    --c: #dc2626;
+  }
+}
+
+/* Marco del visor del PDF: alto de la pantalla sin pasar de 900 px; en el celular, un poco menos para ver el pie. */
+@utility h-visor {
+  height: min(72vh, 900px);
+  @media (max-width: 600px) {
+    height: 62vh;
+  }
+}

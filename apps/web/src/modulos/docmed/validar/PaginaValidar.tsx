@@ -12,6 +12,7 @@ import { api, ErrorApi } from '@/lib/api';
 import { urlArchivo } from '@/lib/archivos';
 import { docReceta } from '../diseno/documento';
 import { escribirDoc } from '@/lib/ventanaDoc';
+import '@/estilos/modulos-propios.css';
 
 /**
  * Validación pública del QR de una receta u orden, sin iniciar sesión (qr-1, Carlos 18-dic-2026): válido / anulado /

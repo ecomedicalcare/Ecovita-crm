@@ -1,9 +1,12 @@
 import { useEffect, useState } from 'react';
 import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import type { PrepFirmaDl } from '@ecovita/shared';
-import { Boton, Icono } from '@/kit';
+import { Vacio } from '@/components/ecognia/Vacio';
+import { Boton, Cargando, Icono, Pagina } from '@/kit';
 import { ErrorApi } from '@/lib/api';
 import { preparar, refrescar } from '../api';
+import { CODIGO } from '../clases';
+import { PildoraDl } from '../Estado';
 import { useSelloVista, useSellado } from './efectos';
 import { useFirma } from './estado';
 import { desdePanel } from './guardar';
@@ -12,15 +15,7 @@ import { LadoVista } from './LadoVista';
 import { PadModal } from './PadModal';
 import { EST_LBL, Papel } from './Papel';
 import { Panel } from './Panel';
-import '../medicolegal.css';
-import './css/ci-1.css';
-import './css/ci-2.css';
-import './css/ci-3.css';
-import './css/editor.css';
-import './css/firma-1.css';
-import './css/firma-2.css';
-import './css/firma-3.css';
-import './css/sello.css';
+import '@/estilos/modulos-propios.css';
 
 /**
  * Ver y firmar: /medico-legales/:id (firmado → lectura; por firmar → se firma) o
@@ -37,30 +32,37 @@ export default function PaginaFirma() {
       setErr(e.message);
     });
   }, [id, sp.toString()]); // eslint-disable-line react-hooks/exhaustive-deps
-  if (err) return <div className="ck-page"><div className="ck-empty ck-empty--err"><div className="ck-empty__ico"><Icono n="circle-x" /></div><div className="ck-empty__t">{err}</div>
-    <Link to="/medico-legales" className="ck-btn ck-btn--ghost"><Icono n="arrow-left" /> Documentos</Link></div></div>;
-  if (!d) return <div className="ck-page"><div className="eco-esqueleto" aria-busy="true"><i /><i /><i /></div></div>;
+  if (err) return <Pagina><Vacio caso="error" titulo={err} accion={<Link to="/medico-legales" className="ck-btn ck-btn--ghost"><Icono n="arrow-left" /> Documentos</Link>} /></Pagina>;
+  if (!d) return <Pagina><Cargando n={3} /></Pagina>;
   return d.modo === 'ver' ? <Vista d={d} /> : <Firmar d={d} kiosco={sp.get('modo') === 'paciente'} />;
 }
 
 function Arriba({ d }: { d: PrepFirmaDl }) {
   const L = EST_LBL[d.doc ? (d.doc.estado_ef as keyof typeof EST_LBL) : 'nuevo'];
   return (
-    <div className="dlf-top">
+    <div className="flex flex-wrap items-center gap-4 print:hidden">
       <Link to={`/medico-legales${d.doc ? `?doc=${d.doc.id}` : ''}`} className="ck-btn ck-btn--ghost ck-btn--sm"><Icono n="arrow-left" /> Documentos</Link>
-      <div className="dlf-top__t"><h1><Icono n="file-signature" /> {d.plantilla.nombre}</h1>
-        <p>{d.paciente.nombre}{d.doc && <> · <span className="dlg-code">{d.doc.codigo}</span></>} <span className={`dlg-pill dlg-pill--${L[2]}`}><Icono n={L[1]} /> {L[0]}</span></p></div>
+      <div className="flex min-w-0 flex-1 basis-64 flex-col gap-1">
+        <h1 className="flex items-center gap-2 text-xl font-extrabold tracking-tight max-sm:text-lg [&>svg]:flex-none [&>svg]:text-primary"><Icono n="file-signature" /> {d.plantilla.nombre}</h1>
+        <p className="flex flex-wrap items-center gap-2 text-sm text-muted-foreground">{d.paciente.nombre}{d.doc && <span className={CODIGO}>{d.doc.codigo}</span>} <PildoraDl c={L[2]} ico={L[1]} t={L[0]} /></p></div>
     </div>
   );
 }
 
+/** Papel a la izquierda y panel fijo a la derecha (desde xl); debajo, las tarjetas del panel pasan a filas de la página. */
+const REJILLA = 'grid items-start gap-6 xl:grid-cols-firma-dl';
+const LADO = 'flex flex-col gap-4 xl:sticky xl:top-4 xl:max-h-vivo-dl xl:overflow-y-auto xl:overscroll-contain max-xl:contents print:hidden';
+
 function Vista({ d }: { d: PrepFirmaDl }) {
   useSelloVista(d);
   useEffect(() => { document.title = `${d.plantilla.nombre} — ${d.paciente.nombre}`; }, [d]);
-  return <div className="consent-page dlf-page" style={{ ['--ck-acc' as string]: '#4f46e5', ['--ck-acc2' as string]: '#818cf8' }}><div className="dlf-wrap">
-    <Arriba d={d} /><div className="dlf-layout"><div className="dlf-docwrap"><Papel d={d} e={null} /></div><aside className="dlf-side" aria-label="Estado del documento"><LadoVista d={d} /></aside></div>
-  </div></div>;
+  return <Pagina><div className="mx-auto flex w-full max-w-330 flex-col gap-6">
+    <Arriba d={d} /><div className={REJILLA}><div className="min-w-0"><Papel d={d} e={null} /></div><aside className={LADO} aria-label="Estado del documento"><LadoVista d={d} /></aside></div>
+  </div></Pagina>;
 }
+
+/** «Ir a firmar» (celular y tableta): flota abajo mientras el panel no está a la vista. */
+const IR = 'fixed inset-x-4 bottom-4 z-40 flex justify-center gap-2 rounded-xl border border-border bg-card/85 p-2 shadow-lg backdrop-blur-md sm:inset-x-auto sm:left-1/2 sm:-translate-x-1/2 xl:hidden print:hidden max-sm:[&>*]:flex-1 [&>*]:justify-center [&>*]:whitespace-nowrap';
 
 function Firmar({ d, kiosco }: { d: PrepFirmaDl; kiosco: boolean }) {
   const e = useFirma(d), nav = useNavigate();
@@ -81,15 +83,15 @@ function Firmar({ d, kiosco }: { d: PrepFirmaDl; kiosco: boolean }) {
     const pend = sec?.querySelector('.dlf-paso[data-paso]:not(.is-ok):not(.is-opcional)');
     if (pend) window.setTimeout(() => { pend.classList.remove('is-pulso'); void (pend as HTMLElement).offsetWidth; pend.classList.add('is-pulso'); }, 450);
   };
-  return <div className="consent-page dlf-page" style={{ ['--ck-acc' as string]: '#4f46e5', ['--ck-acc2' as string]: '#818cf8' }}><div className="dlf-wrap">
+  return <Pagina><div className="mx-auto flex w-full max-w-330 flex-col gap-6 max-xl:pb-20">
     <Arriba d={d} />
-    <div className="dlf-layout"><div className="dlf-docwrap"><Papel d={d} e={e} /></div>
-      <aside className="dlf-side" aria-label="Firma"><Panel d={d} e={e} abrirKiosco={() => setK(true)} abrirPad={setPad} guardar={() => void desdePanel(d, e, ir)} /></aside></div>
-    <div className="dlf-ir dlf-ir--movil" hidden={panelVisto || k}>
+    <div className={REJILLA}><div className="min-w-0"><Papel d={d} e={e} /></div>
+      <aside className={LADO} aria-label="Firma"><Panel d={d} e={e} abrirKiosco={() => setK(true)} abrirPad={setPad} guardar={() => void desdePanel(d, e, ir)} /></aside></div>
+    {!(panelVisto || k) && <div className={IR}>
       <Boton variante="ghost" icono="tablet" onClick={() => setK(true)}>Modo paciente</Boton>
-      <Boton variante="primary" icono="signature" onClick={irPanel}>Ir a firmar <span>{e.todo ? '✓' : `${e.hechos}/${e.total}`}</span></Boton></div>
+      <Boton variante="primary" icono="signature" onClick={irPanel}>Ir a firmar <span className="rounded-full bg-white/20 px-1.5 text-xs tabular-nums">{e.todo ? '✓' : `${e.hechos}/${e.total}`}</span></Boton></div>}
     <PadModal titulo={pad === 'testigo' ? 'Firma del testigo' : pad ? (e.esRep ? 'Firma del representante legal' : 'Firma digital del paciente') : null}
       cerrar={() => setPad(null)} guardar={(u) => (pad === 'testigo' ? e.setTes({ ...e.tes, firma: u }) : e.setFirmaPac(u))} />
     {k && <Kiosco d={d} e={e} cerrar={() => setK(false)} alFirmar={(r) => ir(r.doc_id)} />}
-  </div></div>;
+  </div></Pagina>;
 }

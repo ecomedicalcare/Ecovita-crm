@@ -249,3 +249,19 @@ Permisos: `puede_ver/crear/editar/anular/eliminar_certificados`. Acento del mód
       Lo corregido a mano se respeta y, si ya no coincide con los campos, se avisa antes de firmar. La fecha final siempre
       sale de la de inicio y los días.
 - Carlos decidió no imprimir «NO APTO PARA VIAJAR» aparte (25-dic-2026): el impreso de viaje queda como estaba.
+
+## Parte B · Certificados M0 a M7 (26-dic-2026)
+- **M0 · Inventario.** 370 líneas de CSS propio en tres hojas (`certificados.css`, `apostilla.css`, `plantillas/plantillas.css`).
+- **M1 · Tokens.** `estilos/tokens-certificados.css`: tinta del sello de la apostilla (claro y oscuro), hoja carta, rejilla del
+  detalle y la animación del sello. Clases repetidas en `certificados/clases.ts` (estados, sexo, vigencias, cajas, marcadores).
+- **M2 · Piezas del kit.** Lista con `Pagina`, `CabeceraPagina`, `FranjaResumen`, `Cifras`, filtros (`Buscador` con «/»,
+  `Seleccion`, `Fecha`) y la `Tabla` única con columna «Acciones» y paginación dentro. Detalle con `Tarjeta`, insignias y la
+  rejilla de dos columnas; Resumen, Traducir, el dashboard y el ZIP con el kit.
+- **M3 · Funciones.** Las mismas: emitir, editar, renovar, enviar, anular, apostilla, firma y sello, QR y ZIP.
+- **M4 · Responsive.** 1440 y 390 sin ensanchar la página; la tabla pasa a tarjetas; los botones del detalle ocupan la fila y
+  el ⋯ queda de su tamaño.
+- **M5 · Claro y oscuro.** Colores por token (`text-tinta`, `dark:`), sin hex en las pantallas.
+- **M6 · CSS viejo fuera.** Las tres hojas borradas y `@source not './modulos/certificados'`; las piezas que abren el
+  Consultorio y Validar cargan `modulos-propios.css`. CSS del repo 8 571 → 8 199 líneas.
+- **M7 · Cierre.** Capturas revisadas (lista, detalle y Plantillas › Certificados, 1440 y 390). Arreglado: faltaba la
+  columna de Acciones en la tabla. La semilla de demostración crea 6 certificados ficticios para medir.

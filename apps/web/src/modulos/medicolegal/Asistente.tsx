@@ -1,20 +1,23 @@
 import { useEffect, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import type { OpcionesDlBandeja, PacienteDl } from '@ecovita/shared';
-import { Boton, Icono, Panel, toast } from '@/kit';
+import { Boton, Buscador, Cargando, Icono, Panel, Seleccion, toast } from '@/kit';
+import { cn } from '@/lib/utils';
+import { AVATAR, ELEGIBLE, ELEGIDA, ETIQUETA, ICONO_ACC, ROTULO, SUAVE } from './clases';
 import { enviar, pacientes, qs } from './api';
 import { urlDoc } from './eventos';
 import { iniciales, sinTildes } from './util';
 
-/** DocNuevo (documentos_legales.js): paciente (solo registrados) → procedimiento, plantilla y médico → cómo se firma. */
+/** Asistente «Nuevo documento»: paciente (solo registrados) → procedimiento, plantilla y médico → cómo se firma. */
 type Pac = Pick<PacienteDl, 'id' | 'nombre_completo'> & Partial<PacienteDl>;
 const TITULOS = ['¿Para quién es?', '¿Qué documento?', '¿Cómo se firma?'];
 const MODOS = [['pad', 'signature', 'Firmar aquí con el pad', 'Abres el documento, el paciente firma en esta pantalla o en la tableta de recepción.'],
   ['paciente', 'tablet', 'Entregar al paciente', 'Pantalla completa: lee a su ritmo, letra grande o voz, confirma cada punto y firma. Sale solo manteniendo presionado.'],
   ['pendiente', 'hourglass', 'Dejar por firmar', 'Queda en la pestaña «Por firmar» para cuando llegue el paciente.']];
+const VACIO = 'flex items-center gap-2 rounded-lg border border-dashed border-border p-4 text-sm text-muted-foreground [&>svg]:size-4 [&>svg]:flex-none';
 function Marca({ t, q }: { t: string; q: string }) {
   const i = q ? sinTildes(t).indexOf(sinTildes(q)) : -1;
-  return i < 0 ? <>{t}</> : <>{t.slice(0, i)}<mark>{t.slice(i, i + q.length)}</mark>{t.slice(i + q.length)}</>;
+  return i < 0 ? <>{t}</> : <>{t.slice(0, i)}<mark className="rounded-sm bg-primary/22 px-0.5 text-inherit">{t.slice(i, i + q.length)}</mark>{t.slice(i + q.length)}</>;
 }
 
 export function Asistente({ inicial, op, cerrar, alPendiente }: { inicial: Pac | null; op: OpcionesDlBandeja; cerrar: () => void; alPendiente: () => void }) {
@@ -23,7 +26,7 @@ export function Asistente({ inicial, op, cerrar, alPendiente }: { inicial: Pac |
   const [pac, setPac] = useState<Pac | null>(inicial);
   const [q, setQ] = useState(''), [res, setRes] = useState<{ l: PacienteDl[]; rec: boolean; q: string } | null>(null), [foco, setFoco] = useState(-1);
   const [proc, setProc] = useState(''), [med, setMed] = useState(''), [tpl, setTpl] = useState<number | null>(null), [modo, setModo] = useState(''), [enviando, setEnviando] = useState(false);
-  const req = useRef(0), dir = useRef(1);
+  const req = useRef(0);
   useEffect(() => {
     if (paso !== 1) return;
     const n = ++req.current, t = window.setTimeout(() => {
@@ -38,7 +41,7 @@ export function Asistente({ inicial, op, cerrar, alPendiente }: { inicial: Pac |
   const tpls = [...op.plantillas].sort((a, b) => Number(sug.has(b.id)) - Number(sug.has(a.id)));
   useEffect(() => { if (paso === 2 && tpl === null && (sug.size === 1 || tpls.length === 1)) setTpl(tpls[0]?.id ?? null); }, [paso, proc]); // eslint-disable-line react-hooks/exhaustive-deps
   const plantilla = op.plantillas.find((t) => t.id === tpl) ?? null;
-  const ir = (n: number) => { dir.current = n > paso ? 1 : -1; setPaso(n); };
+  const ir = (n: number) => setPaso(n);
   const elegir = (p: Pac) => { setPac(p); ir(2); };
   const ok = paso === 1 ? !!pac : paso === 2 ? !!plantilla : !!modo;
   const siguiente = async () => {
@@ -61,51 +64,50 @@ export function Asistente({ inicial, op, cerrar, alPendiente }: { inicial: Pac |
   };
   const pista = ok ? '' : ['Elige un paciente', 'Elige el tipo de documento', 'Elige cómo se firma'][paso - 1];
   return (
-    <Panel abierto onCerrar={cerrar} ancho className="dlg-nv" iconoAntetitulo="wand-sparkles" antetitulo="Nuevo documento"
-      nombre={<>{TITULOS[paso - 1]}<ol className="dlg-steps" aria-label="Pasos">{['Paciente', 'Documento', 'Firma'].map((t, i) =>
-        <li key={t} className={i + 1 === paso ? 'is-on' : i + 1 < paso ? 'is-done' : ''}><span>{i + 1}</span> {t}</li>)}</ol></>}
-      pie={<div className="dlg-nv__foot">{paso > 1 && <Boton variante="ghost" icono="arrow-left" onClick={() => ir(paso - 1)}>Atrás</Boton>}
-        <span className="dlg-nv__hint">{pista}</span>
+    <Panel abierto onCerrar={cerrar} ancho iconoAntetitulo="wand-sparkles" antetitulo="Nuevo documento"
+      nombre={<>{TITULOS[paso - 1]}<ol className="m-0 mt-2 flex list-none flex-wrap gap-1 p-0 text-base" aria-label="Pasos">{['Paciente', 'Documento', 'Firma'].map((t, i) =>
+        <li key={t} className={cn('inline-flex items-center gap-1 rounded-full py-1 pr-2 pl-1 text-xs font-semibold', i + 1 === paso ? 'bg-primary/10 text-primary' : 'bg-muted text-muted-foreground')}>
+          <span className={cn('grid size-5 place-items-center rounded-full text-xs', i + 1 === paso ? 'bg-primary text-primary-foreground' : i + 1 < paso ? 'bg-ok text-white' : 'bg-border text-muted-foreground')}>{i + 1}</span> {t}</li>)}</ol></>}
+      pie={<div className="flex w-full items-center gap-2">{paso > 1 && <Boton variante="ghost" icono="arrow-left" onClick={() => ir(paso - 1)}>Atrás</Boton>}
+        <span className="flex-1 text-right text-sm text-muted-foreground">{pista}</span>
         <Boton variante="primary" disabled={!ok || enviando} ocupado={enviando} icono={paso === 3 ? MODOS.find((m) => m[0] === modo)?.[1] : undefined} onClick={() => void siguiente()}>
           {paso < 3 ? <>Siguiente <Icono n="arrow-right" /></> : modo === 'pendiente' ? 'Dejar por firmar' : modo === 'paciente' ? 'Entregar al paciente' : 'Abrir para firmar'}</Boton></div>}>
-      <div className="dlg-nv__body"><section className="dlg-nv__paso is-on" key={paso} style={{ ['--dir' as string]: dir.current }}>
+      <div className="flex flex-col"><section className="flex flex-col gap-4 animable:animate-in animable:fade-in" key={paso}>
         {paso === 1 && <>
-          <label className="ck-search dlg-nv__buscar"><Icono n="search" /><input type="search" className="ck-input" data-autofocus value={q} onChange={(e) => setQ(e.target.value)} onKeyDown={teclas}
-            placeholder="Nombre o cédula del paciente" autoComplete="off" aria-label="Buscar paciente" /></label>
-          <div className="dlg-nv__res" role="listbox" aria-label="Pacientes">
-            {!res ? <div className="dlg-nv__cargando"><i /><i /><i /></div>
-              : !res.l.length ? <div className="dlg-nv__vacio"><Icono n={res.q ? 'user-round' : 'search'} /><span>{res.q ? <>No hay pacientes registrados con «{res.q}». Revisa el nombre o la cédula; si es nuevo, regístralo primero en <a href="/pacientes">Pacientes</a>.</> : 'Escribe al menos 2 letras del nombre o de la cédula del paciente registrado.'}</span></div>
-              : <>{res.rec && <span className="dlg-nv__grupo"><Icono n="history" /> Recientes</span>}
-                {res.l.map((p, i) => <button key={p.id} type="button" className={`dlg-pac${i === foco ? ' is-foco' : ''}`} role="option" aria-selected={i === foco} style={{ ['--i' as string]: i }} onClick={() => elegir(p)}>
-                  <span className="dlg-av">{iniciales(p.nombre_completo)}</span>
-                  <div><b><Marca t={p.nombre_completo} q={res.q} /></b><small>{[p.cedula, p.edad != null ? `${p.edad} años` : '', p.sexo].filter(Boolean).join(' · ')}</small></div>
-                  {p.docs > 0 && <span className="dlg-tag"><Icono n="file-text" /> {p.docs}</span>}</button>)}</>}
+          <div onKeyDown={teclas}><Buscador id="dlgPac" valor={q} onCambiar={setQ} etiqueta="Buscar paciente" placeholder="Nombre o cédula del paciente" clase="basis-auto" refEntrada={(el) => el?.setAttribute("data-autofocus", "")} /></div>
+          <div className="grid min-h-30 gap-2" role="listbox" aria-label="Pacientes">
+            {!res ? <Cargando n={3} />
+              : !res.l.length ? <div className={VACIO}><Icono n={res.q ? 'user-round' : 'search'} /><span>{res.q ? <>No hay pacientes registrados con «{res.q}». Revisa el nombre o la cédula; si es nuevo, regístralo primero en <a className="font-bold text-primary" href="/pacientes">Pacientes</a>.</> : 'Escribe al menos 2 letras del nombre o de la cédula del paciente registrado.'}</span></div>
+              : <>{res.rec && <span className={cn(ROTULO, 'inline-flex items-center gap-1 [&>svg]:size-3.5')}><Icono n="history" /> Recientes</span>}
+                {res.l.map((p, i) => <button key={p.id} type="button" className={cn('flex w-full items-center gap-4 rounded-lg border border-border bg-card px-4 py-2 text-left transition-colors hover:border-primary/45 focus-visible:outline-2 focus-visible:outline-ring', i === foco && 'border-primary ring-2 ring-primary/18')} role="option" aria-selected={i === foco} onClick={() => elegir(p)}>
+                  <span className={AVATAR}>{iniciales(p.nombre_completo)}</span>
+                  <div className="flex min-w-0 flex-1 flex-col"><b><Marca t={p.nombre_completo} q={res.q} /></b><small className="text-xs text-muted-foreground">{[p.cedula, p.edad != null ? `${p.edad} años` : '', p.sexo].filter(Boolean).join(' · ')}</small></div>
+                  {p.docs > 0 && <span className={ETIQUETA}><Icono n="file-text" /> {p.docs}</span>}</button>)}</>}
           </div>
-          <p className="dlg-nv__ayuda"><Icono n="info" /> Solo pacientes ya registrados. Usa ↑ ↓ y Enter para elegir.</p></>}
+          <p className="m-0 flex items-center gap-2 text-xs text-muted-foreground [&>svg]:size-3.5 [&>svg]:flex-none"><Icono n="info" /> Solo pacientes ya registrados. Usa ↑ ↓ y Enter para elegir.</p></>}
         {paso === 2 && pac && <>
-          <div className="dlg-nv__pac"><span className="dlg-av">{iniciales(pac.nombre_completo)}</span><div><b>{pac.nombre_completo}</b><small>Paciente elegido</small></div>
+          <div className={cn(SUAVE, 'flex items-center gap-4 py-2')}><span className={AVATAR}>{iniciales(pac.nombre_completo)}</span><div className="flex min-w-0 flex-1 flex-col"><b className="truncate">{pac.nombre_completo}</b><small className="text-xs text-muted-foreground">Paciente elegido</small></div>
             <Boton variante="ghost" tamano="sm" icono="refresh-cw" onClick={() => { setPac(null); ir(1); }}>Cambiar</Boton></div>
-          <label className="ck-field"><span className="ck-label">Procedimiento a realizar <small>(solo si aplica)</small></span>
-            <select className="ck-select" value={proc} onChange={(e) => { setProc(e.target.value); setTpl(null); }}><option value="">— No aplica —</option>
-              {op.procedimientos.map((x) => <option key={x.id} value={x.id}>{x.nombre}</option>)}</select></label>
-          <p className="ck-label dlg-nv__lbl">Tipo de documento</p>
-          <div className="dlg-tpls" role="radiogroup" aria-label="Tipo de documento">
-            {tpls.length ? tpls.map((t) => <button key={t.id} type="button" className={`dlg-tpl${tpl === t.id ? ' is-on' : ''}`} role="radio" aria-checked={tpl === t.id} onClick={() => setTpl(t.id)}>
-              <span className="dlg-tpl__ico"><Icono n="file-signature" /></span><b>{t.nombre}</b><small>{t.desc}</small>
-              <span className="dlg-tpl__tags">{sug.has(t.id) && <em className="dlg-tag dlg-tag--sug"><Icono n="sparkles" /> Sugerido</em>}
-                {t.lectura && <em className="dlg-tag"><Icono n="book-open" /> Lectura guiada</em>}{t.puntos > 0 && <em className="dlg-tag"><Icono n="list-checks" /> {t.puntos} {t.puntos === 1 ? 'punto' : 'puntos'}</em>}</span></button>)
-              : <div className="dlg-nv__vacio"><Icono n="file-text" /><span>No hay plantillas activas.{op.perm.plantillas && <> <a href="/plantillas?pestana=legales">Crear una</a></>}</span></div>}
+          <Seleccion etiqueta="Procedimiento a realizar (solo si aplica)" valor={proc} onCambiar={(v) => { setProc(v); setTpl(null); }}
+            opciones={[{ valor: '', etiqueta: '— No aplica —' }, ...op.procedimientos.map((x) => ({ valor: String(x.id), etiqueta: x.nombre }))]} />
+          <p className={cn(ROTULO, 'm-0')}>Tipo de documento</p>
+          <div className="grid grid-cols-tpls-dl gap-2" role="radiogroup" aria-label="Tipo de documento">
+            {tpls.length ? tpls.map((t) => <button key={t.id} type="button" className={cn(ELEGIBLE, tpl === t.id && ELEGIDA)} role="radio" aria-checked={tpl === t.id} onClick={() => setTpl(t.id)}>
+              <span className={ICONO_ACC}><Icono n="file-signature" /></span>{tpl === t.id && <span className="absolute top-2 right-2 grid size-5 place-items-center rounded-full bg-primary text-primary-foreground [&>svg]:size-3"><Icono n="check" /></span>}<b className="pr-6 text-sm">{t.nombre}</b><small className="text-xs text-muted-foreground">{t.desc}</small>
+              <span className="mt-1 flex flex-wrap gap-1">{sug.has(t.id) && <em className={cn(ETIQUETA, 'border-primary/30 bg-primary/8 text-primary not-italic')}><Icono n="sparkles" /> Sugerido</em>}
+                {t.lectura && <em className={cn(ETIQUETA, 'not-italic')}><Icono n="book-open" /> Lectura guiada</em>}{t.puntos > 0 && <em className={cn(ETIQUETA, 'not-italic')}><Icono n="list-checks" /> {t.puntos} {t.puntos === 1 ? 'punto' : 'puntos'}</em>}</span></button>)
+              : <div className={VACIO}><Icono n="file-text" /><span>No hay plantillas activas.{op.perm.plantillas && <> <a className="font-bold text-primary" href="/plantillas?pestana=legales">Crear una</a></>}</span></div>}
           </div>
-          <label className="ck-field"><span className="ck-label">Médico que realiza el procedimiento</span>
-            <select className="ck-select" value={med} onChange={(e) => setMed(e.target.value)}><option value="">— Seleccionar médico —</option>
-              {op.medicos.map((m) => <option key={m.id} value={m.id}>{m.nombre}</option>)}</select></label></>}
+          <Seleccion etiqueta="Médico que realiza el procedimiento" valor={med} onCambiar={setMed}
+            opciones={[{ valor: '', etiqueta: '— Seleccionar médico —' }, ...op.medicos.map((m) => ({ valor: String(m.id), etiqueta: m.nombre }))]} /></>}
         {paso === 3 && pac && plantilla && <>
-          <div className="dlg-nv__resumen"><div><span className="ck-label">Paciente</span><b>{pac.nombre_completo}</b></div><div><span className="ck-label">Documento</span><b>{plantilla.nombre}</b></div>
-            <div><span className="ck-label">Procedimiento</span><b>{procNom || <span className="is-muted">No aplica</span>}</b></div>
-            <div><span className="ck-label">Médico</span><b>{op.medicos.find((m) => String(m.id) === med)?.nombre || <span className="is-muted">Sin elegir</span>}</b></div></div>
-          <div className="dlg-modos" role="radiogroup" aria-label="Cómo se firma">
-            {MODOS.map(([k, ico, t, s]) => <button key={k} type="button" className={`dlg-modo${k === 'paciente' ? ' dlg-modo--star' : ''}${modo === k ? ' is-on' : ''}`} role="radio" aria-checked={modo === k} onClick={() => setModo(k!)}>
-              <span className="dlg-modo__ico"><Icono n={ico!} /></span><b>{t}</b><small>{s}</small></button>)}
+          <div className={cn(SUAVE, 'grid gap-4 sm:grid-cols-2 [&>div]:flex [&>div]:min-w-0 [&>div]:flex-col [&>div]:gap-1 [&_b]:text-sm [&>div>span]:text-xs [&>div>span]:font-bold [&>div>span]:tracking-wider [&>div>span]:text-muted-foreground [&>div>span]:uppercase')}><div><span>Paciente</span><b>{pac.nombre_completo}</b></div><div><span>Documento</span><b>{plantilla.nombre}</b></div>
+            <div><span>Procedimiento</span><b>{procNom || <span className="font-medium text-muted-foreground">No aplica</span>}</b></div>
+            <div><span>Médico</span><b>{op.medicos.find((m) => String(m.id) === med)?.nombre || <span className="font-medium text-muted-foreground">Sin elegir</span>}</b></div></div>
+          <div className="grid gap-2" role="radiogroup" aria-label="Cómo se firma">
+            {MODOS.map(([k, ico, t, s]) => <button key={k} type="button" className={cn(ELEGIBLE, 'grid grid-cols-modo-dl grid-rows-2 gap-x-4 gap-y-0', modo === k && ELEGIDA)} role="radio" aria-checked={modo === k} onClick={() => setModo(k!)}>
+              <span className={cn('row-span-2 grid size-12 place-items-center rounded-lg [&>svg]:size-5', modo === k ? 'bg-primary text-primary-foreground' : 'bg-primary/10 text-primary')}><Icono n={ico!} /></span>
+              <b className="flex flex-wrap items-center gap-2 self-end text-sm">{t}{k === 'paciente' && <span className="rounded-md bg-primary/10 px-2 py-0.5 text-xs font-bold text-primary">Recomendado</span>}</b><small className="text-sm leading-snug text-muted-foreground">{s}</small></button>)}
           </div></>}
       </section></div>
     </Panel>

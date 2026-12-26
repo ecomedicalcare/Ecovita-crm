@@ -1,4 +1,5 @@
 import { REDUCIDO, htmlIcono } from '@/kit';
+import { SELLO } from './clases';
 
 /**
  * El sello de la clínica y las marcas de firma (documentos_legales_sello.js · ronda 40c): preparar, estampar, quitar,
@@ -122,7 +123,7 @@ export const grupos = (h: string, n = 5, l = 4) => String(h || '').toUpperCase()
 export function listo(o: { codigo: string; huella: string; sello: string; clinica: string; firmas: string[]; sub: string; aviso?: string; pdf?: () => void; titulo?: string; ir?: string }) {
   const previo = document.activeElement as HTMLElement | null, g = grupos(o.huella);
   const ov = document.createElement('div');
-  ov.className = 'dls-listo'; ov.setAttribute('role', 'dialog'); ov.setAttribute('aria-modal', 'true'); ov.setAttribute('aria-labelledby', 'dlsListoT');
+  ov.className = `dls-listo ${SELLO}`; ov.setAttribute('role', 'dialog'); ov.setAttribute('aria-modal', 'true'); ov.setAttribute('aria-labelledby', 'dlsListoT');
   const sello = o.sello ? `<img src="${esc(o.sello)}" alt="Sello de la clínica">` : `<div class="dls-sello__svg">${selloSvg(o.clinica)}</div>`;
   ov.innerHTML = `<div class="dls-listo__card dls-host"><div class="dls-listo__hoja" aria-hidden="true">
       <i class="dls-listo__l is-t"></i><i class="dls-listo__l"></i><i class="dls-listo__l"></i><i class="dls-listo__l is-c"></i>

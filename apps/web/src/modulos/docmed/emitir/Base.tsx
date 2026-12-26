@@ -25,9 +25,9 @@ export function Base({ op, pac, setPac, med, setMed, fecha, setFecha, dx, setDx,
       <div className="grid items-start gap-4 sm:grid-cols-2">
         {pac ? (
           // Fuera de un <label>: tocar el nombre no puede quitar al paciente (SIS-1)
-          <div className="grid min-w-0 grid-cols-1 gap-1.5">
+          <div className="grid min-w-0 grid-cols-1 gap-2">
             <Rotulo>Paciente</Rotulo>
-            <div className="flex min-h-9 min-w-0 items-center gap-2 rounded-md border border-primary bg-muted px-2 py-1">
+            <div className="flex min-h-10 min-w-0 items-center gap-2 rounded-md border border-primary bg-muted p-2">
               <span className={INICIALES} aria-hidden="true">{ini(pac.nombre)}</span>
               <span className="grid min-w-0 flex-1"><b className="text-sm font-semibold break-words">{pac.nombre}</b>
                 {(pac.cedula || pac.edad != null) && <span className="text-xs text-muted-foreground">{datos(pac.cedula, pac.edad != null && `${pac.edad} años`)}</span>}</span>

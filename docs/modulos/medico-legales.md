@@ -84,3 +84,49 @@ representante, testigo, sello estampado) · **3** plantillas (editor, puntos, le
 - Eliminar una plantilla la marca como borrada (`deleted_at`) en vez de borrarla, y sigue bloqueado si tiene documentos.
 - El editor de plantillas usa Quill 2 con la barra completa (título, fuente, tamaño, formato, color, alineación, listas, sangría,
   cita y tablas); el resto de herramientas «tipo Word» del editor de PACS queda para cuando se migre PACS.
+
+## Parte B · Bandeja M0 a M7 (26-dic-2026)
+- **M0 · Inventario.** La bandeja traía 360 líneas propias (`medicolegal.css`, `medicolegal-2.css`); la firma, el kiosco, el
+  sello y las plantillas tienen las suyas y van en la ronda siguiente.
+- **M1 · Tokens.** `estilos/tokens-medicolegal.css`: el violeta de «revocado», la hoja en miniatura (papel blanco también en
+  oscuro), rejillas de filtros, línea de tiempo y asistente, y las animaciones del reloj de arena, la espera y el sello.
+  Clases en `medicolegal/clases.ts`; la pastilla del estado es `Estado.tsx` (Insignia del kit).
+- **M2 · Piezas del kit.** `Pagina`, `CabeceraPagina` con su menú, `FranjaResumen` (pestañas, cifras y el Resumen con
+  estados, tipos y estudios que filtran), filtros con `Buscador` («/»), `Seleccion` y `Fecha`, y la `Tabla` única.
+- **M3 · Funciones.** Las mismas: chips y atajos, rangos rápidos, orden y por página en la URL, selección con ZIP y papelera
+  (ahora en la barra de la lista en vez de una barra flotante), panel con hoja, huella, línea de tiempo y vista previa,
+  asistente de tres pasos, análisis, exportaciones y «en vivo».
+- **M4 · Responsive.** 1440 y 390 sin ensanchar la página; la tabla pasa a tarjetas.
+- **M5 · Claro y oscuro.** Colores por token; la hoja en miniatura sigue siendo papel.
+- **M6 · CSS viejo fuera.** Las dos hojas borradas y `@source not './modulos/medicolegal'`; firma, plantillas y validar
+  cargan `modulos-propios.css`. CSS del repo 8 199 → 7 838 líneas.
+- **M7 · Cierre.** Capturas revisadas (lista, filtros, panel y asistente, 1440 y 390). La semilla crea 2 plantillas y 5
+  documentos ficticios por firmar.
+
+## Parte B · Plantillas médico-legales (26-dic-2026)
+- Lista de plantillas con `Lista`, `Interruptor`, `BotonIcono` y `Vacio`; se siguen ordenando arrastrando el asa o con ↑ ↓.
+- Formulario con Tailwind: lectura guiada, puntos como fichas, «Exigir leer hasta el final» con el `Interruptor` del kit,
+  tags, editor y la vista en vivo fija al lado.
+- La hoja de ejemplo (su HTML lo arma `plantillas/hoja.ts`) se estiliza con las utilidades `hoja-dl-papel` y
+  `hoja-dl-grande` de `estilos/tokens-medicolegal-hoja.css`, como la hoja del informe de PACS; el editor lleva
+  `editor-dl-plantilla`. «Probar el sellado» funciona igual.
+- `plantillas-1.css` y `plantillas-2.css` borrados. CSS del repo 7 838 → 7 515 líneas. Siguen la firma, el kiosco y el
+  sello (`firma/css/*`), que también usan el editor y el sello de esta pantalla.
+
+## Parte B · Ver y firmar, modo paciente y sello (26-dic-2026)
+- **Página y panel con el kit.** `Pagina`, `Vacio` y `Cargando`; el panel lateral usa `Seleccion` (médico), `Alternar`
+  (quién firma), `Campo`, `Casilla` (puntos a confirmar), `Aviso` y `Boton`, con Tailwind. Los pasos se marcan solos igual
+  (círculo → ✓). El pad de firma va en el `Modal` del kit, con lienzo blanco también en oscuro. «Ir a firmar» flota en
+  celular y tableta. Se quitó el acento índigo fijo: la página sigue la paleta de Personalizar.
+- **Documento firmado.** El lado con el estado (franja y sello del color del estado, huella con «Íntegro», quién firmó y
+  PDF, imprimir e historia) con Tailwind y la `Insignia` del kit.
+- **Papel, modo paciente y sello como utilidades.** Son documento y animación armados en parte desde JS (`sello.ts`), así que
+  se estilizan por dentro con utilidades en `estilos/tokens-medicolegal-*.css`, como la hoja del informe de PACS:
+  `papel-dl` (3 partes), `kiosco-dl` (4), `sello-dl` (3, también en la tarjeta «Firmado y sellado» y en la hoja de las
+  plantillas), `cuerpo-dl` (formatos de Quill en el documento terminado) y `editor-dl-quill` (el editor de las
+  plantillas). Las clases van juntas en `firma/clases.ts`. Animaciones en `tokens-medicolegal-anim.css`.
+- **Borrado.** `firma/css/` completo (8 hojas, 1 674 líneas), con el CSS que ya no usaba nadie (`consent-*`, `docleg-*`,
+  `dl-firma-*`, `doc-paper`, vista previa vieja). CSS del repo 7 515 → 5 833 líneas.
+- **Comprobado.** Firmar con el pad de punta a punta (médico, firma, «Firmar y guardar», tarjeta con el sello y el timbre),
+  ver el documento firmado (1440 y 390), el modo paciente en claro y oscuro y la pantalla de plantillas con su editor y
+  vista previa. La página no se ensancha (scrollWidth − innerWidth = −10).

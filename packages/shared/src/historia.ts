@@ -11,6 +11,8 @@ export const TIPOS_CONSULTA: Record<string, [string, string, string]> = {
   // fcu-3b (N2): la evaluación ocupacional se atiende en el Consultorio; su formulario se abre en «Documentos de esta consulta»
   ocupacional: ['Evaluación ocupacional', 'clipboard-check', '#4f46e5'],
 };
+/** Los tipos que se eligen al escribir una consulta: «Seguimiento» se unió a «Control» (fcu-4); las viejas lo conservan. */
+export const TIPOS_CONSULTA_ELEGIBLES = Object.keys(TIPOS_CONSULTA).filter((k) => k !== 'seguimiento');
 export const CONDICIONES_PERSONALES: Record<string, [string, string]> = {
   hipertension: ['Hipertensión arterial', 'heart-pulse'], diabetes: ['Diabetes', 'droplet'], asma: ['Asma', 'wind'], cardiopatia: ['Cardiopatía', 'heart'],
   epilepsia: ['Epilepsia', 'zap'], enf_renal: ['Enfermedad renal', 'bean'], enf_hepatica: ['Enfermedad hepática', 'flask-conical'],
@@ -104,6 +106,8 @@ export interface ConsultaHistoria {
   tiempo_evolucion: string | null; revision_sistemas: string | null; examen_fisico: string | null; examen_sistemas: Record<string, string>;
   diagnostico_cie10: string | null; diagnostico_nombre: string | null; diagnosticos_otros: DxHc[]; tipo_diagnostico: string | null;
   plan_tratamiento: string | null; indicaciones: string | null; proximo_control: string | null; notas_privadas: string | null;
+  /** fcu-4: en un control, cómo evolucionó desde la consulta anterior. */
+  estado_evolucion?: string | null;
   tratamientos_borrador: MedConsulta[]; cerrada_en: string | null; n_adendas: number; es_mia: boolean; puede_editar: boolean;
   /** Notas de evolución que siguen a esta consulta (docs/plan-flujo-clinico.md, F1), en orden cronológico. */
   notas_evolucion: { id: number; codigo: string; fecha: string; estado: string; evolucion: string | null }[];
