@@ -8,7 +8,7 @@ export const VACIAS: ReadonlySet<string> = new Set((
   + 'es son esta este esto estos estas eso esa ese hay quiero quisiera necesito puedo puede pueden podria podemos favor porfa porfavor hola buenas buenos dias tardes noches '
   + 'hago hacer hace haces hacen hacerle tengo tiene tienen tenemos ver veo saber decir dime ayudame ayudar oye ok pa estan queda quedan ubica vale gracias algo aqui alli ahi ya si no pero '
   + 'tambien muy mas menos nos hacia sobre entre otra otro vez forma manera modo paso pasos cosa cosas eco ecognia sistema programa explica explicame ensename muestrame muestra mostrar '
-  + 'debo tener ir voy lleva llevame unico sale salen dice dicen quede todo toda todos todas doy dar dale darle deseo sirve significa').split(/\s+/));
+  + 'debo tener ir voy lleva llevame unico sale salen dice dicen quede todo toda todos todas doy dar dale darle deseo sirve significa alguien').split(/\s+/));
 
 export const GRUPOS: readonly (readonly string[])[] = [
   ['cita', 'sita', 'reserva', 'agendar', 'agendo', 'cupo', 'reservar'],
@@ -53,7 +53,8 @@ export const GRUPOS: readonly (readonly string[])[] = [
   ['2fa', 'verificacion', 'autenticacion', 'autenticador', 'authenticator'],
   ['tema', 'oscuro', 'claro', 'oscura', 'colores', 'color', 'paleta', 'apariencia'],
   ['menu', 'modulo', 'modulos', 'lateral', 'opcion'],
-  ['permiso', 'permisos', 'acceso', 'accesos', 'candado', 'autorizacion'],
+  ['permiso', 'permisos', 'candado', 'autorizacion'],
+  ['acceso', 'accesos'],
   ['tv', 'television', 'tele', 'pantalla', 'monitor'],
   ['turno', 'turnos', 'numero'],
   ['caja', 'cajas'],
@@ -83,5 +84,15 @@ export const GRUPOS: readonly (readonly string[])[] = [
   ['resumen', 'estadistica', 'estadisticas', 'reporte', 'reportes', 'informe_mes'],
   ['cumpleanos', 'cumple'],
   ['error', 'errores', 'falla', 'fallo'],
+  ['receta', 'recetar', 'recetarle', 'prescripcion', 'prescribir'],
+  ['medicamento', 'medicina', 'medicinas', 'pastilla', 'pastillas', 'farmaco', 'farmacos'],
+  ['vencer', 'vence', 'vencio', 'vencido', 'vencida', 'vencidos', 'vencidas', 'caduco'],
+  ['renovar', 'renuevo', 'renovacion'],
+  ['viajar', 'viaje', 'viajes'],
+  ['subir', 'subo', 'cargar', 'subirle'],
+  ['escribir', 'escribo', 'redactar', 'redacto'],
+  ['prestamo', 'prestar', 'prestarle', 'presto'],
+  ['asignar', 'asigno', 'asignarle'],
+  ['recepcionista', 'secretaria', 'recepcionistas'],
   ['configurar', 'configuracion', 'configuraciones', 'ajuste', 'ajustes'],
 ];

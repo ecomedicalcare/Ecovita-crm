@@ -18,6 +18,8 @@ export interface Tema {
   /** Roles que pueden aunque no tengan el permiso (la misma excepción de su acción en la API). */
   roles?: readonly string[];
   permiso?: PermisoPedido | readonly PermisoPedido[];
+  /** Lo que en su pantalla solo hace el superadministrador (usuarios, registrar empresas…). */
+  soloSuper?: boolean;
   frases: readonly string[];
   texto: string;
   pasos?: readonly string[];
@@ -37,9 +39,11 @@ export interface Tema {
 export interface Punto { tema: Tema; puntos: number }
 export interface Indice { temas: readonly Tema[]; frases: { tema: Tema; palabras: string[]; literal: string[]; peso: number }[]; pesoDe: (p: string) => number; vocabulario: Set<string> }
 
-const PESO_FECHA = 0.6, PESO_DESCONOCIDA = 2.4, PESO_LITERAL = 0.15;
+const PESO_FECHA = 0.6, PESO_DESCONOCIDA = 3.2, PESO_LITERAL = 0.15;
 /** «Crear, registrar…» y «cuántos» acompañan a todo: por sí solas no dicen de qué se habla. */
 const GENERICAS = new Set(['nuevo', 'cuanto'].map(raiz));
+/** «¿Cómo hago una receta?» pide el paso a paso, no solo abrir el módulo. */
+const PIDE_HACER = /\b(hacer|hago|haces|hacen)\b/, PESO_ABRIR = 0.9;
 /** Las palabras tal como se dicen (con «sin», «por», «no»…): separa «facturas por cobrar» de «cobrar una factura». */
 const RELLENO = new Set('el la los las un una unos unas de del al a me le se lo que como mi'.split(' '));
 const literales = (t: string) => [...new Set(t.split(' ').filter((p) => p && !RELLENO.has(p)).map(raiz))];
@@ -67,10 +71,10 @@ function corregir(p: string, ix: Indice): string {
   return c.size === 1 ? [...c][0]! : p;
 }
 
-export interface Lectura { palabras: string[]; literal: string[]; periodo: Periodo | null; /** Trae una fecha que no se pudo leer. */ dudosa: boolean; /** «Mis citas», «tengo». */ mias: boolean }
+export interface Lectura { hacer: boolean; palabras: string[]; literal: string[]; periodo: Periodo | null; /** Trae una fecha que no se pudo leer. */ dudosa: boolean; /** «Mis citas», «tengo». */ mias: boolean }
 export function leer(texto: string, ix: Indice, hoy: string): Lectura {
   const norm = normalizar(texto), { texto: t, periodo, dudosa } = sacarFecha(norm, hoy);
-  return { palabras: [...new Set(palabrasDe(t).map((p) => corregir(p, ix)))], literal: literales(t), periodo, dudosa, mias: /\b(mis?|mias?|tengo|me toca)\b/.test(norm) };
+  return { hacer: PIDE_HACER.test(norm), palabras: [...new Set(palabrasDe(t).map((p) => corregir(p, ix)))], literal: literales(t), periodo, dudosa, mias: /\b(mis?|mias?|tengo|me toca)\b/.test(norm) };
 }
 
 /** Temas de mayor a menor parecido (0 a 1). El módulo abierto desempata, sin pasar por encima de un parecido mejor. */
@@ -85,7 +89,7 @@ export function puntuar(l: Lectura, ix: Indice, modulo: string | null = null): P
     if (comun <= PESO_FECHA) continue;
     const largo = f.palabras.reduce((s, p) => s + ix.pesoDe(p), 0);
     const iguales = f.literal.filter((p) => l.literal.includes(p)).length / Math.max(1, (f.literal.length + l.literal.length) / 2);
-    const puntos = ((1 - PESO_LITERAL) * ((2 * comun) / (total + largo)) + PESO_LITERAL * iguales) * f.peso + (modulo && f.tema.modulo === modulo ? 0.06 : 0);
+    const puntos = ((1 - PESO_LITERAL) * ((2 * comun) / (total + largo)) + PESO_LITERAL * iguales) * f.peso * (l.hacer && f.tema.id.startsWith('modulo.') ? PESO_ABRIR : 1) + (modulo && f.tema.modulo === modulo ? 0.06 : 0);
     if (puntos > (mejor.get(f.tema.id)?.puntos ?? 0)) mejor.set(f.tema.id, { tema: f.tema, puntos });
   }
   return [...mejor.values()].sort((a, b) => b.puntos - a.puntos);

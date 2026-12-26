@@ -1,4 +1,4 @@
-import { preguntarEcoSchema, opinarEcoSchema, tieneAlgunPermiso, type InicioEco, type PermisoPedido, type RespuestaEco, type TemaEco } from '@ecovita/shared';
+import { preguntarEcoSchema, opinarEcoSchema, esSuperAdmin, tieneAlgunPermiso, type InicioEco, type PermisoPedido, type RespuestaEco, type TemaEco } from '@ecovita/shared';
 import { HttpError } from '@/lib/http';
 import { hoyRd, type Quien } from '../agenda/comun';
 import type { Periodo } from './fechas';
@@ -9,7 +9,7 @@ import { normalizar } from './texto';
 
 /** eco-1 · De la pregunta a la respuesta: entender → revisar el permiso → contestar (o preguntar cuál, o decir que no sabe). */
 export const puedeTema = (q: Quien, t: Tema) =>
-  !t.permiso || tieneAlgunPermiso(q.claims.permisos, q.claims.rol, (Array.isArray(t.permiso) ? t.permiso : [t.permiso]) as PermisoPedido[]) || !!t.roles?.includes(q.claims.rol ?? '');
+  t.soloSuper ? esSuperAdmin(q.claims.rol) : !t.permiso || tieneAlgunPermiso(q.claims.permisos, q.claims.rol, (Array.isArray(t.permiso) ? t.permiso : [t.permiso]) as PermisoPedido[]) || !!t.roles?.includes(q.claims.rol ?? '');
 const boton = (t: Tema): TemaEco => ({ id: t.id, titulo: t.titulo });
 export const visibles = (q: Quien, ids: readonly string[] = []) => ids.flatMap((id) => { const t = temaPorId.get(id); return t && puedeTema(q, t) ? [boton(t)] : []; });
 

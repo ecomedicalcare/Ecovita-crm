@@ -14,9 +14,9 @@ permiso y con tope. Donde choque con `plan-asistente-ia.md` o `plan-eco-jarvis.m
 |---|---|---|
 | eco-1 | Chat, buscador, guía de Agenda, Pacientes y Ventas, y panel de preguntas pendientes | Hecha y aprobada por Carlos (PR #582) |
 | eco-1b | Pantalla completa con la esfera, el resultado de cada módulo y la voz del equipo; el chat queda como modo | Publicada (25-dic-2026, PR #584) |
-| eco-2 | Finanzas y e-CF: ventas, por cobrar, ITBIS, NCF, estado de los e-CF. Las cifras salen de la misma cuenta que su pantalla o reporte | Construida (26-dic-2026); espera su visto bueno con capturas |
+| eco-2 | Finanzas y e-CF: ventas, por cobrar, ITBIS, NCF, estado de los e-CF. Las cifras salen de la misma cuenta que su pantalla o reporte | Publicada (26-dic-2026), PR #587 |
 | eco-3 | Recorridos: se elige un módulo y Eco lo enseña en su propia pantalla, paso a paso. Carlos la pidió antes que eco-2 (25-dic-2026) | Construida; Carlos pidió el desglose del módulo en un panel lateral en pantallas grandes (hecho). Publicada, PR #586 |
-| eco-4 | Guía del resto de los módulos | Pendiente |
+| eco-4 | Guía del resto de los módulos | Construida (26-dic-2026); espera su visto bueno con capturas |
 | eco-5 | Autonomía: avisos y resúmenes por su cuenta | Pendiente |
 | eco-6 | Acciones, siempre con confirmación «Sí, hazlo» | Pendiente |
 | eco-7 | IA de pago opcional, con permiso y tope | Pendiente |
