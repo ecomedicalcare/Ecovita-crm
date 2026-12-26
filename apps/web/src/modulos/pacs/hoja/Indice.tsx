@@ -44,7 +44,7 @@ export function Indice({ editor }: { editor: Editor }) {
           const sec = SECCIONES_INFORME.find((s) => s.k === f.k);
           return (
             <li key={f.k} className="flex-none">
-              <button type="button" onClick={() => ir(f.k)} className={cn('flex w-full items-center gap-2 rounded-lg px-3 py-2 text-left text-sm whitespace-nowrap text-foreground hover:bg-muted focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:outline-none pointer-coarse:min-h-12',
+              <button type="button" onClick={() => ir(f.k)} className={cn('flex w-full items-center gap-2 rounded-lg px-4 py-2 text-left text-sm whitespace-nowrap text-foreground hover:bg-muted focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:outline-none pointer-coarse:min-h-12',
                 'max-xl:border max-xl:border-border max-xl:bg-card')}>
                 <span className="tabular-nums text-muted-foreground">{i + 1}</span>{sec?.t.replace(' empleada', '').replace(' diagnóstica', '')}
                 {f.faltan > 0 ? <span className="ml-auto rounded-full bg-aviso/15 px-2 text-xs font-semibold text-aviso-texto" aria-label={`faltan ${f.faltan}`}>{f.faltan}</span>

@@ -22,8 +22,8 @@ export function Resumen({ f }: { f: FormNuevo }) {
           {f.urgente && f.prioridad === 'normal' && <Insignia tono="peligro" icono="siren">Urgente</Insignia>}
           {f.vigencia && <Insignia tono="info" icono="hourglass">Imágenes {f.vigencia} días</Insignia>}
         </div>
-        <ol className="m-0 mt-2 grid list-none grid-cols-4 gap-1 p-0">
-          {PASOS.map((t, i) => <li key={t} className={cn('grid justify-items-center gap-1 text-center text-2xs text-muted-foreground', i === 0 && 'font-bold text-foreground')}>
+        <ol className="m-0 mt-2 grid list-none grid-cols-4 gap-2 p-0">
+          {PASOS.map((t, i) => <li key={t} className={cn('grid justify-items-center gap-2 text-center text-2xs text-muted-foreground', i === 0 && 'font-bold text-foreground')}>
             <span className={cn('grid size-6 place-items-center rounded-full border border-border bg-muted font-bold', i === 0 && 'border-primary bg-primary text-primary-foreground')}>{i + 1}</span>{t}</li>)}
         </ol>
       </Tarjeta>

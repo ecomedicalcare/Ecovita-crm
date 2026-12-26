@@ -35,7 +35,7 @@ export function Paso({ n, id, titulo, icono, listo, onListo, children }: {
             {listo ? <Icono n="check" /> : n}</span>
           <span className="min-w-0 break-words"><Icono n={icono} className="mr-2 inline size-4 text-muted-foreground" />{titulo}</span>
         </h2>
-        <Casilla etiqueta="Listo" checked={listo} onCheckedChange={(v) => onListo(v === true)} className="print:hidden" />
+        <Casilla amplia etiqueta="Listo" checked={listo} onCheckedChange={(v) => onListo(v === true)} className="items-center pointer-coarse:min-h-12 print:hidden" />
       </header>
       <div className="grid min-w-0 gap-4 text-sm">{children}</div>
     </Tarjeta>

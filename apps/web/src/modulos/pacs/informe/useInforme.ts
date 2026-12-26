@@ -14,7 +14,7 @@ export type Aviso = { txt: string; tono: 'ok' | 'warn' | 'busy' | 'danger' | 'id
 const esc = (t: string) => t.replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
 const MOTIVO = { obligatorio: 'obligatorio, vacío', vacio: 'vacío', rango: 'fuera de rango' } as const;
 /** Lista del aviso antes de firmar: sección, campo y por qué; los vacíos salen como «___» en el informe firmado. */
-const htmlAviso = (av: ReturnType<typeof avisoFirma>) => `<ul class="grid list-disc gap-1 pl-5 text-left">${av.slice(0, 8).map((x) => `<li><b>${esc(x.nombre)}</b> · ${esc(x.titulo)} · ${
+const htmlAviso = (av: ReturnType<typeof avisoFirma>) => `<ul class="grid list-disc gap-1 pl-4 text-left">${av.slice(0, 8).map((x) => `<li><b>${esc(x.nombre)}</b> · ${esc(x.titulo)} · ${
   MOTIVO[x.motivo]}${x.valor ? ` (${esc(x.valor)})` : ''}</li>`).join('')}</ul>${av.length > 8 ? `<small>Y ${av.length - 8} más.</small><br>` : ''}<small>Los campos vacíos saldrán como «___» en el informe firmado.</small>`;
 const vacio = (h: string) => h.replace(/<br\s*\/?>/gi, ' ').replace(/<[^>]*>/g, '').replace(/&nbsp;/g, ' ').trim() === '';
 

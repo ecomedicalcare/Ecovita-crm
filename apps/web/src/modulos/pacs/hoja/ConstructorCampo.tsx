@@ -12,7 +12,7 @@ import { cn } from '@/lib/utils';
  */
 interface P { campo: CampoPacs; onCambiar: (c: CampoPacs) => void; onQuitar: () => void; onListo: () => void }
 const AYUDA = 'text-xs text-muted-foreground';
-const FICHA = 'inline-flex min-h-9 min-w-10 items-center justify-center rounded-full border border-border px-3 text-xs font-semibold text-muted-foreground aria-pressed:border-primary aria-pressed:bg-primary/10 aria-pressed:text-foreground pointer-coarse:min-h-12';
+const FICHA = 'inline-flex min-h-9 min-w-10 items-center justify-center rounded-full border border-border px-4 text-xs font-semibold text-muted-foreground aria-pressed:border-primary aria-pressed:bg-primary/10 aria-pressed:text-foreground pointer-coarse:min-h-12';
 const numero = (t: string) => { const v = Number.parseFloat(t.replace(',', '.')); return Number.isFinite(v) ? v : null; };
 
 export function ConstructorCampo({ campo, onCambiar, onQuitar, onListo }: P) {

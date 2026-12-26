@@ -825,3 +825,24 @@ Con el ejemplo de otro sistema que Carlos mostró (bandeja por estudio, código 
   `/descargas/puente-pacs.zip`), estado del puente en vivo, menú DICOM del equipo (AE Title propio, Storage y Worklist,
   Verify), alta del equipo y prueba de punta a punta; al final «Si algo falla». Cada paso se marca «Listo» (se recuerda en
   el navegador) e «Imprimir» la guarda en PDF.
+
+## Parte B · interfaz por módulo M0–M7 (26-dic-2026, hilo «Pasar PACS por las 8 fases»)
+
+Aprobación permanente de Carlos (25-dic). **El visor (`estudio/visor/`) no se tocó**: lo lleva Carlos desde su otra
+cuenta; lo que le falta está al final. Sin migraciones.
+
+- **M0 (partida):** 9 rutas a 1440/390 en claro y oscuro, sin desbordes, sin errores de consola ni peticiones fallidas.
+  Peso y carga: `/pacs` 532 KB (listo 3,2 s), `/pacs/1` 963 KB (5,2 s, casi todo el visor), `/pacs/plantillas` 462 KB.
+- **M1 (kit):** cero clases `ck-*` fuera del visor. `Pagina`, `CabeceraPagina`, `EnVivoFijo` (nuevo en el kit), `Lista`,
+  `Tabla`/`Fila`/`Celda` (la `Celda` gana `libre` y `principal`), `Tarjeta` (acepta `ref`), `Buscador`, `CajaBusqueda`,
+  `Chip`, `Seleccion`, `CampoNumero`, `BotonIcono`, `Anillo` (cobertura de plantillas) y `BarraFija`. Las columnas de las
+  tablas van por variable (`--cols-pacs`, `--cols-pl`). CSS viejo: 4030 → 4022 líneas.
+- **M2 (cifras):** «frente al mes pasado» compara el mismo tramo del mes anterior (antes el mes entero); completado y
+  entregado con colores propios (no repiten el de otro estado); la tendencia muestra su vacío.
+- **M3 (formularios):** el editor de plantilla y el nuevo estudio preguntan «¿Descartar los cambios?» al salir con datos
+  escritos (pieza `useSalirSinGuardar`), sin doble guardado; el correo del envío se valida con la regla de shared.
+- **M4 (carga):** sin saltos medibles (> 0,0005) en lista, plantillas y mapa.
+- **M5 (textos):** tuteo; «Corregir informe firmado», «Enviar a la papelera», «Eliminar collage/categoría/frase»,
+  «Diseño libre», «Ver PDF», «Enviar informe», «Abrir visor», «Volver a PACS», «Descargar PDF/ZIP», plurales reales en vez
+  de «(s)» y avisos concretos en lugar de «Listo».
+- **M6 (pruebas):** 167 pruebas unitarias de PACS y 9 de punta a punta en verde; nueva `63-pacs-salir-sin-guardar`.

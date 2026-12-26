@@ -25,7 +25,7 @@ export function FiltrosPacsUI({ f, op, q, setQ, poner, quitar }: { f: FiltrosPac
   if (f.vigencia) fichas.push([VIG.find(([k]) => k === f.vigencia)?.[1] ?? f.vigencia, () => poner({ vigencia: '' })]);
   const masN = [f.medico, f.vigencia, f.desde || f.hasta].filter(Boolean).length;
   return (
-    <Tarjeta libre clase="grid gap-4 p-4" role="search" aria-label="Filtros de estudios">
+    <Tarjeta libre clase="grid gap-4 p-6 max-sm:p-4" role="search" aria-label="Filtros de estudios">
       <div className="flex flex-wrap items-center gap-2">
         <Buscador id="pxBuscar" clase="basis-60" valor={q} onCambiar={setQ} placeholder="Buscar estudio…" tecla="/"
           titulo="Paciente, cédula, número o tipo de estudio" etiqueta="Buscar por paciente, cédula, número o tipo de estudio" />
