@@ -1,17 +1,17 @@
 {
   "fecha": "2026-12-26",
   "totales": {
-    "hojas": 103,
-    "lineas": 8571,
-    "hex": 1085,
-    "important": 159,
-    "medias": 337,
+    "hojas": 100,
+    "lineas": 8199,
+    "hex": 1030,
+    "important": 158,
+    "medias": 312,
     "lineasPhp": 2443,
-    "hojasEnModulos": 36,
-    "variablesUnicas": 834,
-    "clasesPisadas": 130,
-    "estiloEnLinea": 312,
-    "hexEnTsxModulos": 231,
+    "hojasEnModulos": 33,
+    "variablesUnicas": 837,
+    "clasesPisadas": 120,
+    "estiloEnLinea": 300,
+    "hexEnTsxModulos": 221,
     "claseArbitraria": 0
   },
   "porCapa": {
@@ -58,32 +58,29 @@
       "medias": 6
     },
     "modulo": {
-      "hojas": 36,
-      "lineas": 3927,
-      "hex": 641,
-      "important": 69,
-      "medias": 153
+      "hojas": 33,
+      "lineas": 3554,
+      "hex": 586,
+      "important": 68,
+      "medias": 128
     },
     "otra": {
       "hojas": 2,
-      "lineas": 76,
+      "lineas": 77,
       "hex": 1,
       "important": 0,
       "medias": 1
     },
     "nuevo": {
-      "hojas": 54,
-      "lineas": 7081,
-      "hex": 391,
+      "hojas": 55,
+      "lineas": 7117,
+      "hex": 393,
       "important": 12,
       "medias": 90
     }
   },
   "hojasModulos": [
     "modulos/certificacion/certificacion.css",
-    "modulos/certificados/apostilla.css",
-    "modulos/certificados/certificados.css",
-    "modulos/certificados/plantillas/plantillas.css",
     "modulos/configuracion/bitacora/bitacora.css",
     "modulos/configuracion/configuracion.css",
     "modulos/configuracion/empresa/empresa.css",
@@ -129,12 +126,6 @@
       "lineasCss": 917,
       "hex": 233,
       "important": 15
-    },
-    "certificados": {
-      "hojas": 3,
-      "lineasCss": 373,
-      "hex": 55,
-      "important": 1
     },
     "perfil": {
       "hojas": 3,
@@ -197,6 +188,12 @@
       "important": 0
     },
     "agenda": {
+      "hojas": 1,
+      "lineasCss": 17,
+      "hex": 0,
+      "important": 0
+    },
+    "certificados": {
       "hojas": 1,
       "lineasCss": 17,
       "hex": 0,

@@ -1,6 +1,8 @@
 import { useRef, useState } from 'react';
 import type { CertDetalle } from '@ecovita/shared';
-import { Boton, Icono, confirmar, toast } from '@/kit';
+import { Boton, Icono, Tarjeta, confirmar, toast } from '@/kit';
+import { cn } from '@/lib/utils';
+import { CAJA, CAJA_TIT } from '../clases';
 import { apiBlob, descargarArchivo } from '@/lib/api';
 import { enviar, subirApostilla, urlApostilla } from '../api';
 import { HojaSellada } from '../SelloApostilla';
@@ -48,16 +50,16 @@ export function TarjetaApostilla({ c, editar }: { c: CertDetalle; editar: boolea
   };
 
   return (
-    <section className="ck-card cx-box ap-box" aria-labelledby="ap-t">
-      <h2 className="cx-box__t" id="ap-t"><Icono n="stamp" /> Apostilla</h2>
-      <div className="ap-card">
+    <Tarjeta como="section" clase={cn(CAJA, '@container')} aria-labelledby="ap-t">
+      <h2 className={CAJA_TIT} id="ap-t"><Icono n="stamp" /> Apostilla</h2>
+      <div className="grid grid-cols-1 items-center gap-4 text-center @md:grid-cols-carta-texto @md:text-left [&>div:first-child]:mx-auto">
         <HojaSellada estado={listo ? 'listo' : 'pendiente'} numero={c.numero} destino={c.destino} fecha={listo ? dmy(ap.archivo!.fecha) : undefined} />
-        <div className="ap-card__t">
+        <div className="flex min-w-0 flex-col gap-2 [&>h3]:m-0 [&>h3]:text-base [&>p]:m-0 [&>p]:text-sm [&>p]:leading-normal [&>p]:text-muted-foreground">
           <h3>{listo ? 'Apostillado' : 'Esperando el MIREX'}</h3>
           <p>{listo ? `Documento apostillado subido el ${dmyHm(ap.archivo!.fecha)}.${ap.enviada_en ? ` Enviado al paciente el ${dmyHm(ap.enviada_en)}.` : ' Aún no se ha enviado al paciente.'}`
             : `Marcado para apostillar${c.destino ? ` (destino: ${c.destino})` : ''}. Cuando vuelva del MIREX, sube aquí el documento apostillado.`}</p>
-          {listo && <div className="ap-card__arch"><Icono n={ap.archivo!.ext === 'pdf' ? 'file-text' : 'image'} /><span title={nombre}>{nombre}</span></div>}
-          <div className="ap-card__acts">
+          {listo && <div className="flex min-w-0 items-center gap-2 rounded-lg bg-muted p-2 text-sm [&>span]:truncate [&>svg]:size-4 [&>svg]:flex-none"><Icono n={ap.archivo!.ext === 'pdf' ? 'file-text' : 'image'} /><span title={nombre}>{nombre}</span></div>}
+          <div className="flex flex-wrap justify-center gap-2 @md:justify-start">
             {listo && <Boton variante="soft" tamano="sm" icono="eye" onClick={() => void ver()}>Ver</Boton>}
             {listo && <Boton variante="ghost" tamano="sm" icono="download" onClick={() => void descargarArchivo(urlApostilla(c.id, true), nombre).catch((e: Error) => toast('error', e.message))}>Descargar</Boton>}
             {listo && activo && <Boton variante="primary" tamano="sm" icono="mail" ocupado={ocupado === 'enviar'} onClick={() => void mandar()}>Enviar al paciente</Boton>}
@@ -69,6 +71,6 @@ export function TarjetaApostilla({ c, editar }: { c: CertDetalle; editar: boolea
           </div>
         </div>
       </div>
-    </section>
+    </Tarjeta>
   );
 }

@@ -7,6 +7,7 @@ import { claveDetalle, detalle, enviar } from '../api';
 import { desarmar, textoFinal } from '../modal/texto';
 import { TIPOS, dmy, dr } from '../util';
 import { VACIO, actualizar, diferencias, escribir, formDe, hastaReposo, leer, redactar, revisar, type FormDeConsulta, type Redaccion } from './texto';
+import '@/estilos/modulos-propios.css';
 
 /**
  * Licencia médica y constancia de asistencia (con-4): salen de la consulta con el paciente, el médico, el diagnóstico y la
@@ -141,7 +142,7 @@ export function ModalDeConsulta({ pedido, op, onCerrar, alGuardar }: Props) {
       titulo={tipo ? `${editar ? 'Editar: ' : ''}${tipo.lbl}` : 'Documento'}
       subtitulo={h ? `${h.paciente.nombre} ${h.paciente.apellido}${h.medico ? ` · Firma ${dr(h.medico.sexo)} ${h.medico.nombre} ${h.medico.apellido}` : ''}` : undefined}
       pie={
-        <div className="ck-modal__foot-r">
+        <div className="ml-auto flex flex-wrap gap-2 max-md:w-full">
           <Boton onClick={() => void preguntar().then((si) => si && onCerrar())}>Cancelar</Boton>
           <Boton variante={alGuardar ? undefined : 'primary'} icono="save" ocupado={ocupado === 'guardar'} disabled={!h || !!ocupado} onClick={() => void guardar(false)}>
             Guardar

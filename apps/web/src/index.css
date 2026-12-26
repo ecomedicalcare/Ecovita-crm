@@ -5,7 +5,7 @@
  */
 @layer theme, base, crm, components, utilities;
 @import 'tailwindcss';
-/* Agenda, Tareas, Pacientes, Historia, Médicos, Ventas, POS, Contabilidad, Tesorería, Compras, Gasto Express, Inventario, Ítems, Recetas y Órdenes, Vademécum, Plantillas y Notas llevan su propio CSS (estilos/modulos-propios.css, se carga con su página): no se buscan aquí. */
+/* Agenda, Tareas, Pacientes, Historia, Médicos, Ventas, POS, Contabilidad, Tesorería, Compras, Gasto Express, Inventario, Ítems, Recetas y Órdenes, Vademécum, Plantillas, Notas y Certificados llevan su propio CSS (estilos/modulos-propios.css, se carga con su página): no se buscan aquí. */
 @source not './modulos/agenda';
 @source not './modulos/tareas';
 @source not './modulos/pacientes';
@@ -23,6 +23,7 @@
 @source not './modulos/vademecum';
 @source not './modulos/plantillas';
 @source not './modulos/notas';
+@source not './modulos/certificados';
 @import './kit/estilos/index.css' layer(crm);
 /* Puente del kit: clases ck-* rehechas con Tailwind (plan CSS propio §11, fase A). */
 @import './components/ecognia/puente-kit.css' layer(crm);

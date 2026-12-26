@@ -195,3 +195,22 @@ if (!(await get('docmed/documentos?ambito=recetas')).total) {
   }
 }
 console.log(`✓ ${docs} recetas y órdenes ficticias`);
+
+// Certificados (Parte B de Documentos clínicos, 26-dic): de varios tipos y días, uno para apostillar con destino, para
+// medir el pulso, la lista y el detalle. Solo si no hay ninguno.
+let certs = 0;
+if (!(await get('certificados/lista?page=1')).total) {
+  const opc = await get('certificados/opciones'), medC = opc.medicos?.[0]?.id;
+  const TIPOS_C = [['escolar', 'Ha sido evaluado y se encuentra en condiciones de asistir a clases.'], ['laboral', 'Se encuentra apto para desempeñar sus labores habituales.'],
+    ['viaje', 'Se encuentra en buen estado de salud y apto para viajar.'], ['buena_salud', 'Goza de buena salud física al momento de la evaluación.']];
+  for (const [k, p] of candidatos.slice(0, 6).entries()) {
+    if (!medC) break;
+    const [tipo, texto] = TIPOS_C[k % TIPOS_C.length];
+    const [s, r] = await post('certificados/crear', { paciente_id: p.id, tipo_certificado: tipo, medico_ref_id: medC, idioma_certificado: 'es', texto_personalizado: texto,
+      sv_ta_sistolica: 118, sv_ta_diastolica: 76, sv_fc: 72, ...(tipo === 'viaje' && { destino_pais: 'España', apostillar: true }) });
+    if (s !== 200) continue;
+    if (k < 5 && r.cert_id) await post('certificados/emitir', { cert_id: r.cert_id });
+    certs++;
+  }
+}
+console.log(`✓ ${certs} certificados ficticios`);

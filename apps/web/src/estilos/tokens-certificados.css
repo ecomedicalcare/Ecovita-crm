@@ -1,0 +1,45 @@
+/*
+ * Certificados (Parte B, Documentos clínicos, 26-dic-2026): lo que no tiene una clase de Tailwind directa. Antes vivía en
+ * modulos/certificados/certificados.css, apostilla.css y plantillas/plantillas.css.
+ */
+@theme {
+  /* La tinta del sello de la apostilla es un color semántico (sello oficial): igual en todas las paletas. */
+  --color-tinta: #4338ca;
+  --color-tinta-oscuro: #a5b4fc;
+  /* La miniatura del certificado tiene la proporción del papel carta. */
+  --aspect-carta: 8.5 / 11;
+  /* Detalle: datos a la izquierda y la columna de firma, apostilla, vigencia y verificación a la derecha. */
+  --grid-template-columns-detalle-cert: minmax(0, 1fr) 21rem;
+  /* Tarjeta de la apostilla: la hoja sellada y el texto al lado. */
+  --grid-template-columns-carta-texto: auto minmax(0, 1fr);
+  /* El sello cae (el giro de -14° lo da -rotate-14; aquí solo el rebote) sobre la hoja como un sello de tinta (pendiente: más suave y tenue). */
+  --animate-sellar: sellar 0.85s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+  --animate-sellar-suave: sellar-suave 0.85s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+  @keyframes sellar {
+    0% {
+      opacity: 0;
+      transform: scale(2.3) rotate(-18deg);
+    }
+    55% {
+      opacity: 1;
+      transform: scale(0.9) rotate(3deg);
+    }
+    72% {
+      transform: scale(1.04) rotate(-1deg);
+    }
+    100% {
+      opacity: 1;
+      transform: scale(1) rotate(0deg);
+    }
+  }
+  @keyframes sellar-suave {
+    from {
+      opacity: 0;
+      transform: scale(1.3) rotate(-10deg);
+    }
+    to {
+      opacity: 0.55;
+      transform: scale(1) rotate(0deg);
+    }
+  }
+}
