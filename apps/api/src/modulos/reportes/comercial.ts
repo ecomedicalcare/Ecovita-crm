@@ -16,7 +16,7 @@ const COSTO = `(SELECT coalesce(sum(l.cantidad * coalesce(i.costo_promedio, 0)),
 const r2 = (v: number) => Math.round(v * 100) / 100;
 
 interface Tot { facturas: number; neto: number; total: number; itbis: number; notas: number; saldo: number; costo: number }
-async function totales(d: string, h: string): Promise<Tot> {
+export async function totales(d: string, h: string): Promise<Tot> {
   return (await uno<Tot>(`SELECT count(*) FILTER (WHERE d.tipo = 'factura')::int AS facturas, coalesce(sum(${S} * (d.subtotal - d.descuento) * ${T}), 0)::float AS neto,
       coalesce(sum(${S} * d.total * ${T}), 0)::float AS total, coalesce(sum(${S} * d.impuestos * ${T}), 0)::float AS itbis,
       coalesce(sum(d.total * ${T}) FILTER (WHERE d.tipo = 'nota_credito'), 0)::float AS notas,

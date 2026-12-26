@@ -14,7 +14,7 @@ const n = (x: number, uno_: string, varios: string) => `${x} ${x === 1 ? uno_ : 
 const pct = (a: number, b: number) => (b > 0 ? Math.round(((a - b) / b) * 100) : null);
 
 type Base = { efectivo: number; bancos: number; cajas_n: number; bancos_n: number; por_pagar: number; pp_n: number; pp_venc: number; por_cobrar: number; pc_n: number; pc_venc: number };
-async function base(): Promise<Base> {
+export async function base(): Promise<Base> {
   return (await uno<Base>(`SELECT (SELECT coalesce(sum(saldo_actual), 0) FROM contabilidad.caja_chica WHERE ${VIVA})::float AS efectivo,
     (SELECT coalesce(sum(saldo_actual), 0) FROM contabilidad.bancos WHERE ${VIVA})::float AS bancos,
     (SELECT count(*)::int FROM contabilidad.caja_chica WHERE ${VIVA}) AS cajas_n, (SELECT count(*)::int FROM contabilidad.bancos WHERE ${VIVA}) AS bancos_n,

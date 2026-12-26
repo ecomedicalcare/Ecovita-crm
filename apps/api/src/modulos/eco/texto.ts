@@ -25,7 +25,8 @@ export const RAICES_CONOCIDAS: ReadonlySet<string> = new Set(CANON.keys());
 /** Palabras con peso de una frase, ya en su forma común y sin repetir. */
 export function palabrasDe(texto: string): string[] {
   const out = new Set<string>();
-  for (const p of normalizar(texto).split(' ')) {
+  // «Cuánto debo» y «a quién le debo» hablan de deudas de la clínica; «qué debo hacer», no
+  for (const p of normalizar(texto).replace(/\b(cuanto|quien)( les?)? (?:debo|debemos)\b(?! \w+[aei]r\b)/g, '$1 pordeber').split(' ')) {
     if (!p || VACIAS.has(p)) continue;
     const r = raiz(p);
     out.add(CANON.get(r) ?? r);

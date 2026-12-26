@@ -5,6 +5,7 @@ import { bloque } from '../tablero/cache';
 import { panelDe, panelDelPerfil } from '../tablero/panel';
 import { visibles } from './responder';
 import * as t from './tarjetas';
+import * as f from './tarjetas-finanzas';
 
 /**
  * eco-1b (Carlos, 25-dic-2026) · Lo que sale alrededor de la esfera: el resultado de cada módulo. Manda lo mismo que en el
@@ -34,7 +35,9 @@ async function pedidas(q: Quien): Promise<Pedida[]> {
       dada('rec_confirmar') && ['Citas de mañana', () => t.confirmar(q), 'agenda.confirmar']);
   } else {
     r.push(tiene('agenda') && ['Agenda', () => t.agenda(null), 'agenda.dato_proxima'],
-      centro('ventas') && ['Ventas', t.ventas, 'ventas.cerrar_caja'],
+      centro('ventas') && ['Ventas', t.ventas, 'ventas.cobrado'],
+      centro('ventas') && ['Por cobrar', () => f.porCobrar(q), 'ventas.por_cobrar'],
+      dada('ecf') && tiene('ecf') && ['Facturación electrónica', f.facturaElectronica, 'ecf.estado'],
       centro('pacs') && ['PACS', t.pacs, null],
       centro('pacientes') && ['Pacientes', t.pacientes, 'pacientes.crear']);
   }

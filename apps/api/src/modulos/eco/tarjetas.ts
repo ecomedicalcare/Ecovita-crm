@@ -67,7 +67,7 @@ export async function pacs(): Promise<SinPregunta> {
   const total = n(f[0]?.total), viejo = f[0]?.viejo ? cuando(f[0].viejo) : null;
   return {
     clave: 'pacs', titulo: 'PACS', valor: total, dinero: false, texto: total === 1 ? 'informe por firmar' : 'informes por firmar', aviso: total > 0,
-    detalle: !total ? 'Todo firmado' : viejo ? `El más antiguo, ${viejo === 'hoy' || viejo === 'ayer' ? `de ${viejo}` : `del ${viejo}`}` : 'Sin fecha',
+    detalle: !total ? 'Todo firmado' : viejo ? `Desde ${viejo === 'hoy' || viejo === 'ayer' ? viejo : `el ${viejo}`}` : 'Sin fecha',
     frase: total ? `${total === 1 ? 'Queda' : 'Quedan'} ${de(total, 'informe', 'informes')} por firmar.` : 'No quedan informes por firmar.',
     filas: f.map((x) => ({ txt: x.estudio, valor: x.dia ? cuando(x.dia) : 'sin fecha' })),
     accion: abrir('pacs', 'PACS'),
@@ -80,7 +80,7 @@ export async function pacientes(): Promise<SinPregunta> {
       count(*) FILTER (WHERE ${DIA} >= date_trunc('month', :hoy::date)) AS mes, count(*) AS act FROM clinico.pacientes WHERE deleted_at IS NULL AND activo`, { hoy: hoyRd() });
   const sem = n(f?.sem), act = n(f?.act);
   return {
-    clave: 'pacientes', titulo: 'Pacientes', valor: sem, dinero: false, texto: sem === 1 ? 'paciente nuevo' : 'pacientes nuevos', aviso: false, detalle: 'En los últimos 7 días',
+    clave: 'pacientes', titulo: 'Pacientes', valor: sem, dinero: false, texto: sem === 1 ? 'paciente nuevo' : 'pacientes nuevos', aviso: false, detalle: 'En 7 días',
     frase: sem ? `En los últimos 7 días ${sem === 1 ? 'entró 1 paciente nuevo' : `entraron ${num(sem)} pacientes nuevos`}.` : 'En los últimos 7 días no entraron pacientes nuevos.',
     filas: [{ txt: 'Nuevos hoy', valor: num(n(f?.hoy)) }, { txt: 'Nuevos este mes', valor: num(n(f?.mes)) }, { txt: 'Pacientes activos', valor: num(act) }],
     accion: abrir('pacientes', 'Pacientes'),
@@ -102,7 +102,7 @@ export async function inventario(): Promise<SinPregunta> {
   const r = await enCache('eco:inventario', 60_000, resumenInv), c = n(r.kpi.reponer), agotados = n(r.kpi.agotados), vencer = n(r.kpi.por_vencer);
   return {
     clave: 'inventario', titulo: 'Inventario', valor: c, dinero: false, texto: c === 1 ? 'artículo por reponer' : 'artículos por reponer', aviso: c > 0,
-    detalle: agotados ? de(agotados, 'agotado', 'agotados') : vencer ? `${num(vencer)} por vencer` : c ? 'Ninguno agotado' : 'Todo en orden',
+    detalle: agotados ? de(agotados, 'agotado', 'agotados') : vencer ? `${num(vencer)} por vencer` : c ? 'Sin agotados' : 'Todo en orden',
     frase: c ? `En el inventario hay ${de(c, 'artículo', 'artículos')} por reponer${agotados ? `, ${agotados === 1 ? 'uno agotado' : `${num(agotados)} agotados`}` : ''}.` : 'El inventario está en orden.',
     filas: r.alertas.slice(0, FILAS).map((x) => ({ txt: x.nombre, valor: x.tipo === 'vencido' ? 'vencido' : x.tipo === 'vence' ? 'por vencer' : `${num(x.stock_actual)} de ${num(x.stock_minimo)}` })),
     accion: abrir('inventario', 'Inventario'),

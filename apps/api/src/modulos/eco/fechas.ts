@@ -46,7 +46,12 @@ export function sacarFecha(t: string, hoy: string): { texto: string; periodo: Pe
   // «en enero», «diciembre de 2025»
   const sm = new RegExp(`\\b(?:en |el mes de |mes de )?${RE_MES}(?: (?:de |del )?(\\d{4}))?\\b`).exec(s);
   if (sm) { const f = cercana(hoy, nMes(sm[1]!), 1, sm[2])!; return con(new RegExp(sm[0]), f, finMes(f), `${sm[1]} de ${f.slice(0, 4)}`); }
+  const trim = `${hoy.slice(0, 5)}${String(Math.floor((Number(hoy.slice(5, 7)) - 1) / 3) * 3 + 1).padStart(2, '0')}-01`, trimAnt = `${sumarDias(`${sumarDias(`${sumarDias(trim, -1).slice(0, 8)}01`, -1).slice(0, 8)}01`, -1).slice(0, 8)}01`;
+  const ult = /\b(?:en )?(?:los )?ultimos (\d{1,3}) dias\b/.exec(s), dias = Number(ult?.[1] ?? 0);
+  if (ult && dias > 0) return con(new RegExp(ult[0]), sumarDias(hoy, 1 - dias), hoy, `en los últimos ${dias} días`);
   const fijos: [RegExp, string, string, string][] = [
+    [/\b(?:el )?trimestre pasado\b/, trimAnt, sumarDias(trim, -1), 'el trimestre pasado'],
+    [/\b(?:en )?este trimestre\b/, trim, finMes(sumarDias(trim, 62)), 'este trimestre'],
     [/\b(?:la )?(?:semana que viene|proxima semana|semana proxima)\b/, sumarDias(lunes, 7), sumarDias(lunes, 13), 'la semana que viene'],
     [/\b(?:la )?semana pasada\b/, sumarDias(lunes, -7), sumarDias(lunes, -1), 'la semana pasada'],
     [/\b(?:en )?esta semana\b/, lunes, sumarDias(lunes, 6), 'esta semana'],
