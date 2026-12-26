@@ -16,3 +16,15 @@
   /* Certificación e-CF: los pasos a la izquierda (15–18rem) y el paso abierto a la derecha, desde escritorio. */
   --grid-template-columns-cert-dos: minmax(15rem, 18rem) minmax(0, 1fr);
 }
+
+@theme {
+  /* Mi perfil: puntos del chequeo de seguridad, en columnas de 220px como mínimo. */
+  --grid-template-columns-perfil-checks: repeat(auto-fill, minmax(min(100%, 13.75rem), 1fr));
+  /* Mi perfil: permisos por módulo de otra persona, en tarjetas de 15rem como mínimo. */
+  --grid-template-columns-perfil-permisos: repeat(auto-fill, minmax(min(100%, 15rem), 1fr));
+}
+
+@theme {
+  /* Código de 6 dígitos de la verificación en dos pasos: cifras separadas para leerlas de un vistazo. */
+  --tracking-otp: 0.4em;
+}

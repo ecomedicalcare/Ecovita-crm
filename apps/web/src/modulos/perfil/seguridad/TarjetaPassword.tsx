@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import type { DatosPerfil } from '@ecovita/shared';
-import { Boton, Icono } from '@/kit';
+import { Boton } from '@/kit';
+import { AYUDA, Caja } from '../piezas';
 import { cambiarPassword } from '../api';
 import { fecha } from '../formato';
 import type { useAccion } from '../useAccion';
@@ -31,29 +32,18 @@ export function TarjetaPassword({ d, accion }: { d: DatosPerfil; accion: ReturnT
   };
 
   return (
-    <form className="ck-card eco-pf-caja" onSubmit={enviar} noValidate>
-      <div className="eco-pf-caja__head">
-        <span className="eco-pf-caja__ico" style={{ ['--k' as string]: '#2563eb' }}>
-          <Icono n="key-round" />
-        </span>
-        <div>
-          <h3>Contraseña</h3>
-          <p className="ck-hint">
-            Último cambio: {fecha(s.pwdCambio)}
-            {s.pwdVenceDias > 0 ? ` · vence cada ${s.pwdVenceDias} días` : ''}
-          </p>
-        </div>
-      </div>
+    <Caja onSubmit={enviar} icono="key-round" color="#2563eb" titulo="Contraseña"
+      ayuda={<>Último cambio: {fecha(s.pwdCambio)}{s.pwdVenceDias > 0 ? ` · vence cada ${s.pwdVenceDias} días` : ''}</>}>
       <input type="text" name="username" value={u.username} autoComplete="username" hidden readOnly />
-      <div className="eco-pf-form">
+      <div className="grid gap-4">
         <CampoPassword etiqueta="Contraseña actual" valor={actual} onCambiar={setActual} autoComplete="current-password" />
         <CampoPassword etiqueta="Nueva contraseña" valor={nueva} onCambiar={setNueva} autoComplete="new-password" requisitos={d.requisitos} ctx={ctx} />
         <CampoPassword etiqueta="Confirmar nueva contraseña" valor={conf} onCambiar={setConf} autoComplete="new-password" error={conf.length > 0 && conf !== nueva && conf.length >= nueva.length} />
       </div>
-      <Boton variante="primary" icono="lock" ocupado={ocupado} disabled={!listo} onClick={() => void enviar()} className="eco-pf-ancho">
+      <Boton variante="primary" icono="lock" ocupado={ocupado} disabled={!listo} onClick={() => void enviar()} className="w-full">
         Cambiar contraseña
       </Boton>
-      <p className="ck-hint">Al cambiarla se cierran tus sesiones en otros dispositivos. ¿La olvidaste? Cierra sesión y usa «¿Olvidaste tu contraseña?».</p>
-    </form>
+      <p className={AYUDA}>Al cambiarla se cierran tus sesiones en otros dispositivos. ¿La olvidaste? Cierra sesión y usa «¿Olvidaste tu contraseña?».</p>
+    </Caja>
   );
 }

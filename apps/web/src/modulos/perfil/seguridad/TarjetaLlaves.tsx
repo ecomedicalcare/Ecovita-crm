@@ -1,6 +1,8 @@
 import { useState } from 'react';
 import { browserSupportsWebAuthn, startRegistration } from '@simplewebauthn/browser';
-import { Boton, BotonIcono, Icono, Modal, confirmar, toast } from '@/kit';
+import { Insignia } from '@/components/ecognia/Insignias';
+import { Boton, BotonIcono, Campo, Icono, Modal, confirmar, toast } from '@/kit';
+import { AYUDA, Caja, FILA_TXT, ICONO_FILA, LISTA, PIE } from '../piezas';
 import { useConsulta } from '@/lib/consulta';
 import { leerLlaves, opcionesLlave, quitarLlave, registrarLlave, renombrarLlave } from '../api';
 import { fecha } from '../formato';
@@ -53,27 +55,18 @@ export function TarjetaLlaves({ accion }: { accion: ReturnType<typeof useAccion>
   };
 
   return (
-    <section className="ck-card eco-pf-caja" id="pfLlaves" data-llaves>
-      <div className="eco-pf-caja__head">
-        <span className="eco-pf-caja__ico">
-          <Icono n="fingerprint" />
-        </span>
-        <div>
-          <h3>Llaves de acceso</h3>
-          <p className="ck-hint">Entra con tu huella, tu rostro o el PIN de tu equipo, sin escribir la contraseña.</p>
-        </div>
-        <span className={`ck-fact eco-pf-estado${llaves.length ? ' ck-fact--ok' : ''}`}>{llaves.length}</span>
-      </div>
+    <Caja datos={{ 'data-llaves': '' }} icono="fingerprint" color="var(--ck-acc)" titulo="Llaves de acceso" ayuda="Entra con tu huella, tu rostro o el PIN de tu equipo, sin escribir la contraseña."
+      extra={<Insignia tono={llaves.length ? 'ok' : 'neutro'}>{llaves.length}</Insignia>}>
       {llaves.length === 0 ? (
-        <p className="ck-hint">
+        <p className={AYUDA}>
           {soporta ? 'Aún no tienes llaves. Son más seguras que la contraseña: solo funcionan en Ecognia, así que una página falsa no puede robarlas.' : 'Este navegador no admite llaves de acceso.'}
         </p>
       ) : (
-        <ul className="eco-pf-lista">
+        <ul className={LISTA}>
           {llaves.map((l) => (
             <li key={l.id}>
-              <span className="eco-pf-lista__ico"><Icono n={l.respaldada ? 'cloud' : 'key-round'} /></span>
-              <span className="eco-pf-lista__txt">
+              <span className={ICONO_FILA}><Icono n={l.respaldada ? 'cloud' : 'key-round'} /></span>
+              <span className={FILA_TXT}>
                 <b>{l.nombre}</b>
                 <small>
                   Creada el {fecha(l.creadoEn)} · {l.ultimoUso ? `usada ${diaHora(l.ultimoUso)}` : 'sin usar'}
@@ -86,7 +79,7 @@ export function TarjetaLlaves({ accion }: { accion: ReturnType<typeof useAccion>
         </ul>
       )}
       {soporta && (
-        <div className="eco-pf-pie">
+        <div className={PIE}>
           <Boton variante={llaves.length ? undefined : 'primary'} icono="plus" onClick={() => setPedir(true)}>
             Agregar llave de acceso
           </Boton>
@@ -123,17 +116,14 @@ export function TarjetaLlaves({ accion }: { accion: ReturnType<typeof useAccion>
           </>
         }
       >
-        <label className="ck-field">
-          <span className="ck-label">Nombre</span>
-          <input
-            className="ck-input"
+        <Campo
+            etiqueta="Nombre"
             maxLength={60}
             value={renombrar?.nombre ?? ''}
             placeholder="Ej.: iPhone de trabajo"
             onChange={(e) => setRenombrar((r) => (r ? { ...r, nombre: e.target.value } : r))}
           />
-        </label>
       </Modal>
-    </section>
+    </Caja>
   );
 }

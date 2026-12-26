@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { Boton, Modal } from '@/kit';
+import { Boton, Campo, Modal } from '@/kit';
 
 /**
  * Confirmación con tu contraseña actual (reestructurado: en el CRM cada formulario traía su propio campo). Una sola
@@ -51,11 +51,10 @@ export function PedirPassword({ abierto, titulo, detalle, boton, peligro, onCerr
         </>
       }
     >
-      <p className="ck-hint" style={{ marginTop: 0 }}>{detalle}</p>
-      <label className="ck-field">
-        <span className="ck-label">Tu contraseña actual</span>
-        <input ref={campo} type="password" className="ck-input" autoComplete="current-password" maxLength={200} value={pwd} onChange={(e) => setPwd(e.target.value)} />
-      </label>
+      <div className="grid gap-4">
+        <p className="m-0 text-sm text-muted-foreground">{detalle}</p>
+        <Campo ref={campo} etiqueta="Tu contraseña actual" type="password" autoComplete="current-password" maxLength={200} value={pwd} onChange={(e) => setPwd(e.target.value)} />
+      </div>
     </Modal>
   );
 }

@@ -1,6 +1,10 @@
 import { useState } from 'react';
 import type { SesionPerfil } from '@ecovita/shared';
+import { Insignia } from '@/components/ecognia/Insignias';
+import { Input } from '@/components/ui/input';
 import { BotonIcono, Icono, Modal, confirmar } from '@/kit';
+import { cn } from '@/lib/utils';
+import { ACCIONES_FILA, AYUDA, FILA_TXT, ICONO_FILA, LISTA, TENUE } from '../piezas';
 import { cerrarSesion, renombrarSesion } from '../api';
 import { fechaHora } from '../formato';
 import type { useAccion } from '../useAccion';
@@ -22,26 +26,26 @@ export function GestionarSesiones({ sesiones, abierto, onCerrar, accion }: { ses
   return (
     <Modal abierto={abierto} onCerrar={onCerrar} titulo={`Gestionar sesiones (${sesiones.length})`} icono="smartphone" tamano="lg">
       {sesiones.length === 0 ? (
-        <p className="ck-hint">No hay sesiones activas registradas.</p>
+        <p className={AYUDA}>No hay sesiones activas registradas.</p>
       ) : (
-        <ul className="eco-pf-lista eco-pf-lista--grande">
+        <ul className={cn(LISTA, '*:py-3')}>
           {sesiones.map((s) => (
             <li key={s.id}>
-              <span className="eco-pf-lista__ico">
+              <span className={ICONO_FILA}>
                 <Icono n={iconoDispositivo(s.userAgent)} />
               </span>
-              <span className="eco-pf-lista__txt">
+              <span className={FILA_TXT}>
                 {editando === s.id ? (
-                  <form className="eco-pf-renombrar" onSubmit={(e) => { e.preventDefault(); void guardarNombre(s.id); }}>
-                    <input className="ck-input" value={nombre} maxLength={80} placeholder={nombreDispositivo(s.userAgent)} autoFocus onChange={(e) => setNombre(e.target.value)} aria-label="Nombre de la sesión" />
+                  <form className="flex items-center gap-1" onSubmit={(e) => { e.preventDefault(); void guardarNombre(s.id); }}>
+                    <Input className="min-w-0 flex-1" value={nombre} maxLength={80} placeholder={nombreDispositivo(s.userAgent)} autoFocus onChange={(e) => setNombre(e.target.value)} aria-label="Nombre de la sesión" />
                     <BotonIcono icono="check" etiqueta="Guardar nombre" onClick={() => void guardarNombre(s.id)} />
                     <BotonIcono icono="x" etiqueta="Cancelar" onClick={() => setEditando(null)} />
                   </form>
                 ) : (
-                  <b>
+                  <b className="flex flex-wrap items-center gap-x-2 gap-y-1">
                     {s.nombre || nombreDispositivo(s.userAgent)}
-                    {s.nombre && <small className="eco-pf-tenue"> ({nombreDispositivo(s.userAgent)})</small>}
-                    {s.actual && <em className="eco-pf-ahora">Esta sesión</em>}
+                    {s.nombre && <small className={TENUE}>({nombreDispositivo(s.userAgent)})</small>}
+                    {s.actual && <Insignia tono="ok" punto>Esta sesión</Insignia>}
                   </b>
                 )}
                 <small>
@@ -50,7 +54,7 @@ export function GestionarSesiones({ sesiones, abierto, onCerrar, accion }: { ses
                 </small>
               </span>
               {editando !== s.id && (
-                <span className="eco-pf-lista__acc">
+                <span className={ACCIONES_FILA}>
                   <BotonIcono icono="pencil" etiqueta="Ponerle un nombre" onClick={() => { setEditando(s.id); setNombre(s.nombre ?? ''); }} />
                   {!s.actual && <BotonIcono icono="log-out" etiqueta="Cerrar esta sesión" tono="danger" onClick={() => void cerrar(s)} />}
                 </span>

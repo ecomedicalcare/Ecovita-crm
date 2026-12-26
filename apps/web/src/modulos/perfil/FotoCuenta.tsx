@@ -1,4 +1,5 @@
 import { SubirImagen } from '@/components/ecognia/SubirImagen';
+import { Tarjeta } from '@/kit';
 import { api } from '@/lib/api';
 import { invalidar } from '@/lib/consulta';
 
@@ -14,9 +15,9 @@ export function FotoCuenta({ ruta, usuarioId }: { ruta: string; usuarioId?: numb
     return r;
   };
   return (
-    <section className="ck-card eco-pf-caja">
+    <Tarjeta>
       <SubirImagen forma="foto" ruta={ruta || null} titulo="Foto de perfil" guardar={guardar}
         ayuda="Se recorta cuadrada al centro. Sale en el menú, la lista de usuarios y la Agenda." />
-    </section>
+    </Tarjeta>
   );
 }

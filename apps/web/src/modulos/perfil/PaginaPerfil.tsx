@@ -2,7 +2,7 @@ import { useCallback, useState } from 'react';
 import { Navigate, useLocation, useSearchParams } from 'react-router-dom';
 import type { DatosPerfil } from '@ecovita/shared';
 import { useAuth } from '@/auth/AuthContext';
-import { PestanasGoo, Vacio, type PestanaGoo } from '@/kit';
+import { Cargando, Pagina, PestanasGoo, Vacio, type PestanaGoo } from '@/kit';
 import { invalidar, useConsulta } from '@/lib/consulta';
 import { leerPerfil } from './api';
 import { Cabecera } from './Cabecera';
@@ -41,10 +41,10 @@ export function PaginaPerfil() {
   const ajeno = params.get('id');
   if (ajeno && Number(ajeno) !== usuario?.id && usuario?.rol === 'superadmin') return <Navigate to={`/perfil/${ajeno}`} replace />;
   if (error && !d) return <Vacio icono="user-x" titulo="No se pudo cargar tu perfil" detalle={error} error />;
-  if (!d) return <div className="eco-esqueleto" aria-busy="true"><i /><i /><i /></div>;
+  if (!d) return <Pagina clase="min-h-0 p-0"><Cargando /></Pagina>;
 
   return (
-    <div className="ck-page eco-pf" style={{ padding: 0, minHeight: 0 }}>
+    <Pagina clase="min-h-0 p-0">
       <Cabecera d={d} />
       <PestanasGoo
         pestanas={PESTANAS}
@@ -59,6 +59,6 @@ export function PaginaPerfil() {
           actividad: <Actividad />,
         }}
       />
-    </div>
+    </Pagina>
   );
 }

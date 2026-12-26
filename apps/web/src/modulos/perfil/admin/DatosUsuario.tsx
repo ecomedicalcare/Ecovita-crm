@@ -1,10 +1,11 @@
 import { useEffect, useState } from 'react';
 import { ROLES_USUARIO, type DatosPerfil } from '@ecovita/shared';
-import { Boton, Campo, confirmar } from '@/kit';
+import { Apilado, Boton, Campo, Seleccion, confirmar } from '@/kit';
 import { etiquetaRol } from '@/marco/catalogo';
 import type { useAccion } from '../useAccion';
 import { guardarUsuario } from './api';
 import { FotoCuenta } from '../FotoCuenta';
+import { Caja, PIE } from '../piezas';
 
 /**
  * Pestaña Datos del perfil de otra persona (actualizarUsuario): nombre, correo, teléfono y rol. No pide contraseña; si
@@ -40,49 +41,26 @@ export function DatosUsuario({ d, accion }: { d: DatosPerfil; accion: Accion }) 
   };
 
   return (
-    <div className="eco-pf-pila">
-    <FotoCuenta ruta={u.foto} usuarioId={u.id} />
-    <form className="ck-card eco-pf-caja" onSubmit={(e) => void guardar(e)} noValidate>
-      <div className="eco-pf-caja__head">
-        <h3>Información de la cuenta</h3>
-      </div>
-      <div className="ck-grid">
-        <label className="ck-field" style={{ gridColumn: '1 / -1' }}>
-          <span className="ck-label">Nombre completo <span className="req">*</span></span>
-          <Campo name="nombre" value={f.nombre} maxLength={120} required onChange={(e) => setF({ ...f, nombre: e.target.value })} />
-        </label>
-        <label className="ck-field">
-          <span className="ck-label">Correo electrónico <span className="req">*</span></span>
-          <Campo type="email" name="email" value={f.email} maxLength={190} required onChange={(e) => setF({ ...f, email: e.target.value })} />
-          {cambiaCorreo && <span className="ck-hint">Se avisará a su correo anterior. Los enlaces de recuperación llegarán al nuevo.</span>}
-        </label>
-        <label className="ck-field">
-          <span className="ck-label">Teléfono</span>
-          <Campo type="tel" name="telefono" value={f.telefono} maxLength={20} onChange={(e) => setF({ ...f, telefono: e.target.value })} />
-        </label>
-        <label className="ck-field">
-          <span className="ck-label">Rol</span>
-          <select className="ck-input" name="rol" value={f.rol} onChange={(e) => setF({ ...f, rol: e.target.value })}>
-            {!(u.rol in ROLES_USUARIO) && <option value={u.rol}>{etiquetaRol(u.rol)}</option>}
-            {Object.entries(ROLES_USUARIO).map(([v, t]) => (
-              <option key={v} value={v}>{t}</option>
-            ))}
-          </select>
-          <span className="ck-hint">{cambiaRol ? 'Al guardar se aplicará la plantilla de permisos de este rol.' : 'Debe quedar al menos un superadministrador activo.'}</span>
-        </label>
-        <label className="ck-field">
-          <span className="ck-label">Usuario</span>
-          <input className="ck-input" value={`@${u.username}`} disabled />
-          <span className="ck-hint">El usuario no se puede cambiar.</span>
-        </label>
-      </div>
-      <div className="eco-pf-pie">
-        <Boton onClick={() => setF(original)} disabled={sinCambios || ocupado}>Deshacer</Boton>
-        <Boton variante="primary" icono="save" ocupado={ocupado} disabled={sinCambios || !f.nombre.trim()} onClick={() => void guardar()}>
-          Guardar cambios
-        </Boton>
-      </div>
-    </form>
-    </div>
+    <Apilado>
+      <FotoCuenta ruta={u.foto} usuarioId={u.id} />
+      <Caja titulo="Información de la cuenta" onSubmit={(e) => void guardar(e)}>
+        <div className="grid gap-4 sm:grid-cols-2">
+          <Campo className="sm:col-span-2" etiqueta="Nombre completo" obligatorio name="nombre" value={f.nombre} maxLength={120} onChange={(e) => setF({ ...f, nombre: e.target.value })} />
+          <Campo etiqueta="Correo electrónico" obligatorio type="email" name="email" value={f.email} maxLength={190} onChange={(e) => setF({ ...f, email: e.target.value })}
+            ayuda={cambiaCorreo ? 'Se avisará a su correo anterior. Los enlaces de recuperación llegarán al nuevo.' : undefined} />
+          <Campo etiqueta="Teléfono" type="tel" name="telefono" value={f.telefono} maxLength={20} onChange={(e) => setF({ ...f, telefono: e.target.value })} />
+          <Seleccion etiqueta="Rol" name="rol" valor={f.rol} onCambiar={(v) => setF({ ...f, rol: v })}
+            ayuda={cambiaRol ? 'Al guardar se aplicará la plantilla de permisos de este rol.' : 'Debe quedar al menos un superadministrador activo.'}
+            opciones={[...(!(u.rol in ROLES_USUARIO) ? [{ valor: u.rol, etiqueta: etiquetaRol(u.rol) }] : []), ...Object.entries(ROLES_USUARIO).map(([v, t]) => ({ valor: v, etiqueta: t }))]} />
+          <Campo etiqueta="Usuario" value={`@${u.username}`} disabled ayuda="El usuario no se puede cambiar." />
+        </div>
+        <div className={PIE}>
+          <Boton onClick={() => setF(original)} disabled={sinCambios || ocupado}>Deshacer</Boton>
+          <Boton variante="primary" icono="save" ocupado={ocupado} disabled={sinCambios || !f.nombre.trim()} onClick={() => void guardar()}>
+            Guardar cambios
+          </Boton>
+        </div>
+      </Caja>
+    </Apilado>
   );
 }

@@ -1,6 +1,10 @@
 import { useState } from 'react';
 import type { PermisosResumen } from '@ecovita/shared';
-import { Boton, Icono, Vacio } from '@/kit';
+import { Aviso } from '@/components/ecognia/Bloques';
+import { Insignia } from '@/components/ecognia/Insignias';
+import { Apilado, Boton, Cargando, Icono, Tarjeta, Vacio } from '@/kit';
+import { cn } from '@/lib/utils';
+import { AYUDA } from '../piezas';
 import { useConsulta } from '@/lib/consulta';
 import { ModalPermisos } from '../../usuarios/ModalPermisos';
 import { baseUsuario, leerPermisos } from './api';
@@ -13,36 +17,35 @@ export function PermisosUsuario({ id, nombre }: { id: number; nombre: string }) 
   const [editar, setEditar] = useState(false);
   const { datos: p, error } = useConsulta<PermisosResumen>(`${baseUsuario(id)}/permisos`, () => leerPermisos(id));
   if (error) return <Vacio icono="shield-alert" titulo="No se pudieron cargar sus permisos" error />;
-  if (!p) return <div className="eco-esqueleto" aria-busy="true"><i /><i /><i /></div>;
+  if (!p) return <Cargando n={3} />;
   const pct = p.total ? Math.round((p.activos / p.total) * 100) : 0;
   return (
-    <div className="eco-pf-pila">
-      <p className={`eco-pf-aviso ${p.rol === 'superadmin' ? 'is-ok' : ''}`}>
-        <Icono n="shield-check" />
-        <span>
-          {p.rol === 'superadmin'
-            ? 'El superadministrador tiene todos los permisos.'
-            : `Tiene ${p.activos} de ${p.total} permisos (${pct} %)${p.difiere ? ` · ${p.difiere} distinto(s) de la plantilla de su rol` : ' · igual a la plantilla de su rol'}.`}
-        </span>
-        {!p.superadmin && <Boton variante="primary" tamano="sm" icono="key-round" onClick={() => setEditar(true)}>Editar permisos</Boton>}
-      </p>
+    <Apilado>
+      <Aviso tono={p.rol === 'superadmin' ? 'ok' : 'info'} icono="shield-check"
+        accion={!p.superadmin && <Boton variante="primary" tamano="sm" icono="key-round" onClick={() => setEditar(true)}>Editar permisos</Boton>}>
+        {p.rol === 'superadmin'
+          ? 'El superadministrador tiene todos los permisos.'
+          : `Tiene ${p.activos} de ${p.total} permisos (${pct} %)${p.difiere ? ` · ${p.difiere} distinto(s) de la plantilla de su rol` : ' · igual a la plantilla de su rol'}.`}
+      </Aviso>
       <ModalPermisos u={editar ? { id, nombre } : null} onCerrar={() => setEditar(false)} />
-      <div className="eco-pf-permisos">
+      <div className="grid grid-cols-perfil-permisos items-start gap-4">
         {p.secciones.map((s) => (
-          <section key={s.clave} className={`ck-card eco-pf-perm${s.activos.length ? '' : ' is-vacia'}`} style={{ ['--k' as string]: s.color }}>
-            <header>
-              <b>{s.nombre}</b>
-              <span className={`ck-fact ${s.activos.length === s.total ? 'ck-fact--ok' : ''}`}>{s.activos.length}/{s.total}</span>
+          <Tarjeta key={s.clave} como="section" clase={cn('gap-2 border-t-4 border-t-k', !s.activos.length && 'opacity-70')} style={{ ['--k' as string]: s.color }}>
+            <header className="flex min-w-0 items-center justify-between gap-2">
+              <b className="min-w-0 text-sm text-foreground wrap-anywhere">{s.nombre}</b>
+              <Insignia tono={s.activos.length === s.total ? 'ok' : 'neutro'}>{s.activos.length}/{s.total}</Insignia>
             </header>
-            <small className="ck-hint">{s.grupo}</small>
+            <small className={AYUDA}>{s.grupo}</small>
             {s.activos.length ? (
-              <ul>{s.activos.map((a) => <li key={a}><Icono n="check" /> {a}</li>)}</ul>
+              <ul className="m-0 grid list-none gap-1 p-0 text-sm text-foreground">
+                {s.activos.map((a) => <li key={a} className="flex items-start gap-2"><Icono n="check" className="mt-0.5 size-4 flex-none text-k" /> {a}</li>)}
+              </ul>
             ) : (
-              <p className="ck-hint">Sin acceso.</p>
+              <p className={AYUDA}>Sin acceso.</p>
             )}
-          </section>
+          </Tarjeta>
         ))}
       </div>
-    </div>
+    </Apilado>
   );
 }

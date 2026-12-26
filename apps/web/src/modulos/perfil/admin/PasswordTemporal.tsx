@@ -49,12 +49,12 @@ export function PasswordTemporal({ d, abierto, onCerrar, accion }: Props) {
         </>
       }
     >
-      <p className="ck-hint" style={{ marginTop: 0 }}>
+      <p className="m-0 text-sm text-muted-foreground">
         Se cerrarán sus sesiones y, al entrar con esta contraseña, el sistema le pedirá elegir una nueva. Comunícasela en persona.
       </p>
       <CampoPassword etiqueta="Contraseña temporal" valor={pwd} onCambiar={setPwd} autoComplete="new-password" requisitos={d.requisitos} ctx={[u.username, u.email, u.nombre]} />
       <CampoPassword etiqueta="Confírmala" valor={pwd2} onCambiar={setPwd2} autoComplete="new-password" error={distintas} />
-      {distintas && <span className="ck-hint" style={{ color: 'var(--danger, #dc2626)' }}>Las contraseñas no coinciden.</span>}
+      {distintas && <p className="m-0 text-xs font-semibold text-destructive-texto" role="alert">Las contraseñas no coinciden.</p>}
     </Modal>
   );
 }

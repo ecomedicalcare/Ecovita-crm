@@ -1,5 +1,6 @@
 import type { DatosPerfil } from '@ecovita/shared';
-import { Contador, Icono } from '@/kit';
+import { Apilado, Boton, TarjetaCifra, nf } from '@/kit';
+import { Caja } from './piezas';
 import { etiquetaRol } from '@/marco/catalogo';
 import { fecha, fechaHora } from './formato';
 import { TarjetaMedico } from './TarjetaMedico';
@@ -24,37 +25,21 @@ export function Resumen({ d, irA, deOtro }: { d: DatosPerfil; irA: (tab: string)
     ['Cuenta de Google', u.google ? 'Vinculada' : 'No vinculada'],
   ];
   return (
-    <div className="eco-pf-pila">
-      <div className="ck-grid ck-grid--3 eco-pf-kpis">
-        {tarjetas.map(([ico, titulo, n, nota]) => (
-          <div className="ck-card eco-pf-kpi" key={titulo}>
-            <span className="ck-lbl">
-              <Icono n={ico} /> {titulo}
-            </span>
-            <b className="eco-pf-kpi__n">
-              <Contador valor={n} />
-            </b>
-            <span className="ck-hint">{nota}</span>
-          </div>
-        ))}
-      </div>
-      <section className="ck-card eco-pf-caja">
-        <div className="eco-pf-caja__head">
-          <h3>Datos de la cuenta</h3>
-          <button type="button" className="ck-btn ck-btn--soft ck-btn--sm" onClick={() => irA('datos')}>
-            <Icono n="pencil" /> Editar
-          </button>
-        </div>
-        <dl className="eco-pf-dl">
+    <Apilado>
+      <section className="grid gap-4 sm:grid-cols-3" aria-label="Tu actividad">
+        {tarjetas.map(([ico, titulo, n, nota]) => <TarjetaCifra key={titulo} c={{ icono: ico, etiqueta: titulo, valor: nf(n), nota }} />)}
+      </section>
+      <Caja titulo="Datos de la cuenta" extra={<Boton variante="soft" tamano="sm" icono="pencil" onClick={() => irA('datos')}>Editar</Boton>}>
+        <dl className="m-0 grid gap-x-6 gap-y-0.5 md:grid-cols-2">
           {datos.map(([k, v]) => (
-            <div key={k}>
-              <dt>{k}</dt>
-              <dd>{v}</dd>
+            <div key={k} className="flex min-w-0 justify-between gap-4 border-b border-dashed border-border py-2">
+              <dt className="text-xs font-bold tracking-wide text-muted-foreground uppercase">{k}</dt>
+              <dd className="m-0 text-right text-sm font-semibold text-foreground wrap-anywhere">{v}</dd>
             </div>
           ))}
         </dl>
-      </section>
+      </Caja>
       {d.medico !== undefined && <TarjetaMedico d={d} deOtro={deOtro} />}
-    </div>
+    </Apilado>
   );
 }

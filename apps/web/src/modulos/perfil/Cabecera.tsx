@@ -1,6 +1,7 @@
 import type { DatosPerfil } from '@ecovita/shared';
 import { useAuth } from '@/auth/AuthContext';
-import { Icono } from '@/kit';
+import { Insignia } from '@/components/ecognia/Insignias';
+import { Tarjeta } from '@/kit';
 import { etiquetaRol } from '@/marco/catalogo';
 import { Burbuja } from '@/marco/cuenta/Burbuja';
 import { fechaHora } from './formato';
@@ -14,31 +15,21 @@ export function Cabecera({ d, children }: { d: DatosPerfil; children?: React.Rea
   const u = d.usuario;
   const eco = d.admin ? d.admin.eco : puede('puede_usar_eco'); // perfil ajeno: sus permisos, no los tuyos
   return (
-    <header className="ck-card eco-pf-hero">
-      <div className="eco-pf-hero__foto">
-        <Burbuja nombre={u.nombre || u.username} foto={u.foto} punto />
-      </div>
-      <div className="eco-pf-hero__txt">
-        <h1>{u.nombre || u.username}</h1>
-        <p>
+    <Tarjeta libre como="header" clase="flex flex-wrap items-center gap-4 p-6 max-sm:p-4">
+      <Burbuja nombre={u.nombre || u.username} foto={u.foto} punto tamano="size-16 text-xl" />
+      <div className="min-w-0 flex-1 basis-56">
+        <h1 className="m-0 text-2xl font-extrabold text-foreground wrap-anywhere">{u.nombre || u.username}</h1>
+        <p className="mt-0.5 mb-2 text-sm text-muted-foreground wrap-anywhere">
           @{u.username} · {u.email}
         </p>
-        <div className="ck-facts">
-          <span className="ck-fact">
-            <Icono n="shield" /> {etiquetaRol(u.rol)}
-          </span>
-          <span className={`ck-fact ${u.activo ? 'ck-fact--ok' : 'ck-fact--danger'}`}>
-            <Icono n={u.activo ? 'circle-check' : 'circle-x'} /> {u.activo ? 'Activo' : 'Inactivo'}
-          </span>
-          <span className="ck-fact" title={u.ipUltimoAcceso ? `Desde la red ${u.ipUltimoAcceso}` : undefined}>
-            <Icono n="clock" /> Último acceso: {fechaHora(u.ultimoAcceso)}
-          </span>
-          <span className={`ck-fact ${eco ? 'ck-fact--ok' : ''}`} title={eco ? 'Puede usar el asistente Eco' : 'No tiene acceso al asistente Eco'}>
-            <Icono n="radio" /> {eco ? 'Eco IA' : 'Sin Eco IA'}
-          </span>
+        <div className="flex flex-wrap gap-2">
+          <Insignia icono="shield">{etiquetaRol(u.rol)}</Insignia>
+          <Insignia tono={u.activo ? 'ok' : 'peligro'} icono={u.activo ? 'circle-check' : 'circle-x'}>{u.activo ? 'Activo' : 'Inactivo'}</Insignia>
+          <span title={u.ipUltimoAcceso ? `Desde la red ${u.ipUltimoAcceso}` : undefined}><Insignia icono="clock">Último acceso: {fechaHora(u.ultimoAcceso)}</Insignia></span>
+          <span title={eco ? 'Puede usar el asistente Eco' : 'No tiene acceso al asistente Eco'}><Insignia tono={eco ? 'ok' : 'neutro'} icono="radio">{eco ? 'Eco IA' : 'Sin Eco IA'}</Insignia></span>
         </div>
       </div>
       {children}
-    </header>
+    </Tarjeta>
   );
 }

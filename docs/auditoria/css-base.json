@@ -1,17 +1,17 @@
 {
   "fecha": "2026-12-26",
   "totales": {
-    "hojas": 62,
-    "lineas": 4459,
-    "hex": 432,
+    "hojas": 59,
+    "lineas": 4254,
+    "hex": 408,
     "important": 116,
-    "medias": 199,
+    "medias": 189,
     "lineasPhp": 2443,
     "hojasEnModulos": 2,
-    "variablesUnicas": 878,
-    "clasesPisadas": 86,
-    "estiloEnLinea": 223,
-    "hexEnTsxModulos": 178,
+    "variablesUnicas": 880,
+    "clasesPisadas": 81,
+    "estiloEnLinea": 207,
+    "hexEnTsxModulos": 177,
     "claseArbitraria": 0
   },
   "porCapa": {
@@ -38,17 +38,17 @@
     },
     "kit": {
       "hojas": 20,
-      "lineas": 1256,
+      "lineas": 1253,
       "hex": 142,
       "important": 18,
       "medias": 42
     },
     "ecovita": {
-      "hojas": 10,
-      "lineas": 457,
-      "hex": 94,
+      "hojas": 7,
+      "lineas": 255,
+      "hex": 70,
       "important": 12,
-      "medias": 12
+      "medias": 2
     },
     "kit-modulos": {
       "hojas": 1,
@@ -73,7 +73,7 @@
     },
     "nuevo": {
       "hojas": 74,
-      "lineas": 10915,
+      "lineas": 10927,
       "hex": 601,
       "important": 31,
       "medias": 107
@@ -84,12 +84,6 @@
     "modulos/seguros/seguros.css"
   ],
   "porModulo": {
-    "perfil": {
-      "hojas": 3,
-      "lineasCss": 202,
-      "hex": 24,
-      "important": 0
-    },
     "reportes": {
       "hojas": 1,
       "lineasCss": 146,
@@ -319,6 +313,12 @@
       "important": 0
     },
     "pacs": {
+      "hojas": 0,
+      "lineasCss": 0,
+      "hex": 0,
+      "important": 0
+    },
+    "perfil": {
       "hojas": 0,
       "lineasCss": 0,
       "hex": 0,

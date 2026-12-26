@@ -1,4 +1,5 @@
 import type { ActividadPerfil } from '@ecovita/shared';
+import { Apilado, Cargando } from '@/kit';
 import { useConsulta } from '@/lib/consulta';
 import { leerActividad } from '../api';
 import { useBasePerfil } from '../base';
@@ -10,9 +11,9 @@ export function Actividad() {
   const base = useBasePerfil();
   const a = useConsulta<ActividadPerfil>(`${base}/actividad`, () => leerActividad(base), { frescoMs: 60_000 }).datos;
   return (
-    <div className="eco-pf-pila">
-      {a ? <Rendimiento a={a} /> : <div className="eco-esqueleto" aria-busy="true"><i /><i /><i /></div>}
+    <Apilado>
+      {a ? <Rendimiento a={a} /> : <Cargando n={3} />}
       <Historial />
-    </div>
+    </Apilado>
   );
 }

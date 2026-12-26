@@ -1,10 +1,11 @@
 import { useEffect, useState } from 'react';
 import type { DatosPerfil, DatosPerfilEntrada } from '@ecovita/shared';
-import { Boton, Campo, Icono } from '@/kit';
+import { Apilado, Boton, Campo } from '@/kit';
 import { guardarDatos } from './api';
 import { CuentasExternas } from './CuentasExternas';
 import { FotoCuenta } from './FotoCuenta';
 import { PedirPassword } from './PedirPassword';
+import { Caja, PIE } from './piezas';
 import type { useAccion } from './useAccion';
 
 /**
@@ -38,33 +39,17 @@ export function MisDatos({ d, accion }: { d: DatosPerfil; accion: Accion }) {
   };
 
   return (
-    <div className="eco-pf-pila">
+    <Apilado>
       <FotoCuenta ruta={u.foto} />
-      <form className="ck-card eco-pf-caja" onSubmit={enviar} noValidate>
-        <div className="eco-pf-caja__head">
-          <h3>Información personal</h3>
+      <Caja titulo="Información personal" onSubmit={enviar}>
+        <div className="grid gap-4 sm:grid-cols-2">
+          <Campo className="sm:col-span-2" etiqueta="Nombre completo" obligatorio name="nombre" value={f.nombre} maxLength={120} onChange={(e) => setF({ ...f, nombre: e.target.value })} />
+          <Campo etiqueta="Correo electrónico" obligatorio type="email" name="email" value={f.email} maxLength={190} onChange={(e) => setF({ ...f, email: e.target.value })}
+            ayuda={cambiaCorreo ? 'Al guardar se te pedirá tu contraseña y se avisará a tu correo anterior.' : undefined} />
+          <Campo etiqueta="Teléfono" type="tel" name="telefono" value={f.telefono} maxLength={20} onChange={(e) => setF({ ...f, telefono: e.target.value })} />
+          <Campo etiqueta="Usuario" value={`@${u.username}`} disabled ayuda="El usuario no se puede cambiar." />
         </div>
-        <div className="ck-grid">
-          <label className="ck-field" style={{ gridColumn: '1 / -1' }}>
-            <span className="ck-label">Nombre completo <span className="req">*</span></span>
-            <Campo name="nombre" value={f.nombre} maxLength={120} required onChange={(e) => setF({ ...f, nombre: e.target.value })} />
-          </label>
-          <label className="ck-field">
-            <span className="ck-label">Correo electrónico <span className="req">*</span></span>
-            <Campo type="email" name="email" value={f.email} maxLength={190} required onChange={(e) => setF({ ...f, email: e.target.value })} />
-            {cambiaCorreo && <span className="ck-hint">Al guardar se te pedirá tu contraseña y se avisará a tu correo anterior.</span>}
-          </label>
-          <label className="ck-field">
-            <span className="ck-label">Teléfono</span>
-            <Campo type="tel" name="telefono" value={f.telefono} maxLength={20} onChange={(e) => setF({ ...f, telefono: e.target.value })} />
-          </label>
-          <label className="ck-field">
-            <span className="ck-label">Usuario</span>
-            <input className="ck-input" value={`@${u.username}`} disabled />
-            <span className="ck-hint">El usuario no se puede cambiar.</span>
-          </label>
-        </div>
-        <div className="eco-pf-pie">
+        <div className={PIE}>
           <Boton onClick={() => setF({ nombre: u.nombre, email: u.email, telefono: u.telefono })} disabled={sinCambios || ocupado}>
             Deshacer
           </Boton>
@@ -72,7 +57,7 @@ export function MisDatos({ d, accion }: { d: DatosPerfil; accion: Accion }) {
             Guardar cambios
           </Boton>
         </div>
-      </form>
+      </Caja>
 
       <CuentasExternas d={d} accion={accion} />
 
@@ -84,6 +69,6 @@ export function MisDatos({ d, accion }: { d: DatosPerfil; accion: Accion }) {
         onCerrar={() => setPedir(null)}
         onConfirmar={(pwd) => guardar(pwd)}
       />
-    </div>
+    </Apilado>
   );
 }
