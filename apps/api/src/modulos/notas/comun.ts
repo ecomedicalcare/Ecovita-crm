@@ -15,6 +15,8 @@ export const exigir = (ok: boolean, msg = 'No tienes permiso para esta acción.'
 export const HOY = `(now() AT TIME ZONE 'America/Santo_Domingo')::date`;
 /** Marca del último guardado (la misma idea que en Evaluación médica). */
 export const VERSION = `coalesce(to_char(n.actualizado_en AT TIME ZONE 'UTC', 'YYYYMMDDHH24MISSUS'), '')`;
+/** fcu-4: la nota de un control es la consulta misma; se corrige o se descarta desde ella. */
+export const CONTROL = 'Esta nota es un control del Consultorio: se corrige desde su consulta.';
 export const err = (msg: string, st = 400, codigo = 'validacion') => new HttpError(st, msg, codigo);
 export const log = (q: Quien, accion: string, desc: string, p: Peticion, ref?: number) => registrarLog(q.uid, accion, 'notas_evolucion', desc, p, { referencia: ref });
 export const s = (v: unknown) => (v == null ? '' : String(v));
@@ -75,7 +77,7 @@ export const COLS = `n.id::int, n.codigo, n.origen, n.evaluacion_id::int, n.cons
   coalesce(esp.nombre, '') AS mesp, coalesce(mf.cmd, '') AS mcmd,
   coalesce((SELECT coalesce(nullif(u.nombre, ''), u.usuario) FROM seguridad.usuarios u WHERE u.id = n.medico_usuario_id), '') AS redacto,
   ${ESTUDIOS}::int AS estudios, (SELECT count(*)::int FROM clinico.notas_evolucion_adendas ad WHERE ad.nota_id = n.id AND ad.deleted_at IS NULL) AS adendas,
-  (n.estado = 'borrador' AND n.fecha_nota < ${HOY} - ${DIAS_BORRADOR_VIEJO}) AS viejo, n.legacy_id::int AS legacy_id`;
+  (n.estado = 'borrador' AND n.fecha_nota < ${HOY} - ${DIAS_BORRADOR_VIEJO}) AS viejo, n.legacy_id::int AS legacy_id, n.de_control`;
 
 /** Edad a una fecha (neEdadTexto): «35 años», «8 meses», «12 días». */
 export function edadTexto(fnac: string | null, ref: string | null): string {
@@ -104,6 +106,6 @@ export function aFila(r: Record<string, unknown>): NotaFila {
     paciente: { id: Number(r.pid), nombre: `${s(r.pn)} ${s(r.pa)}`.trim(), edad: edadTexto((r.pfn as string) ?? null, s(r.fecha)), sexo: s(r.ps), documento: s(r.pdoc) },
     medico: r.mn ? { nombre: s(r.mn), sexo: s(r.ms), especialidad: s(r.mesp), cmd: s(r.mcmd) } : null, redacto: s(r.redacto),
     vitales: { ta: ts != null && td != null ? `${ts}/${td}` : '', ta_s: ts, ta_d: td, fc: nn(r.fc), spo2: nn(r.spo2), temperatura: nn(r.temperatura) },
-    estudios: Number(r.estudios) || 0, extracto: plano(s(r.analisis) || s(r.subjetivo), 240), motivo_anulacion: s(r.motivo), adendas: Number(r.adendas) || 0, viejo: !!r.viejo, legacy_id: nn(r.legacy_id),
+    estudios: Number(r.estudios) || 0, extracto: plano(s(r.analisis) || s(r.subjetivo), 240), motivo_anulacion: s(r.motivo), adendas: Number(r.adendas) || 0, viejo: !!r.viejo, legacy_id: nn(r.legacy_id), de_control: r.de_control === true,
   };
 }

@@ -100,6 +100,8 @@ export interface NotaFila {
   paciente: { id: number; nombre: string; edad: string; sexo: string; documento: string };
   medico: { nombre: string; sexo: string; especialidad: string; cmd: string } | null; redacto: string;
   vitales: VitalesNota; estudios: number; extracto: string; motivo_anulacion: string; adendas: number; viejo: boolean;
+  /** fcu-4: la nota es un control del Consultorio; se corrige desde su consulta. */
+  de_control?: boolean;
   /** Id de la nota en el CRM (las migradas); las creadas en Ecognia no tienen, y su PDF llega en notas-3. */
   legacy_id: number | null;
 }
@@ -120,4 +122,4 @@ export interface OpcionesNotas {
   perm: { crear: boolean; eliminar: boolean; evaluaciones: boolean; historia: boolean; pacientes: boolean };
 }
 /** Resultado del buscador de «Nueva nota»: evaluaciones finalizadas y consultas de Historia clínica (F1). */
-export interface OrigenBusca { origen: OrigenNota; id: number; codigo: string; paciente: string; documento: string; fecha: string; detalle: string }
+export interface OrigenBusca { origen: OrigenNota; id: number; codigo: string; /** fcu-4: la consulta abre un control en el Consultorio. */ paciente_id: number; paciente: string; documento: string; fecha: string; detalle: string }

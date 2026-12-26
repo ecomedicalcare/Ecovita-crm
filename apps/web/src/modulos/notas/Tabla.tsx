@@ -32,7 +32,7 @@ export function TablaNotas({ d, op, sel, setSel, filtrado, limpiar, nueva, rapid
 }
 
 function FilaNota({ n, op, marcada, alternar, rapida, listo }: { n: NotaFila; op: OpcionesNotas; marcada: boolean; alternar: () => void; rapida: () => void; listo: () => void }) {
-  const continuar = n.estado === 'borrador' && op.perm.crear;
+  const continuar = n.estado === 'borrador' && op.perm.crear && !n.de_control;
   return (
     <Fila clase="@4xl/ckfilas:py-2" marcada={marcada} color={COLOR_TONO[ESTADO[n.estado][1]]} onAbrir={rapida}>
       <Marca marcada={marcada} alternar={alternar} etiqueta={`Seleccionar ${n.codigo}`} />
@@ -42,7 +42,7 @@ function FilaNota({ n, op, marcada, alternar, rapida, listo }: { n: NotaFila; op
       <Celda etiqueta="Fecha"><span className="flex flex-wrap gap-x-2 @4xl/ckfilas:grid"><b>{fecha(n.fecha)}</b>{n.hora && <small>{n.hora}</small>}</span></Celda>
       <Celda etiqueta="Origen y médico">
         <Codigo>{n.codigo}</Codigo>
-        <span className="text-xs text-muted-foreground">{n.origen === 'consulta' ? 'Consulta' : 'Evaluación'}{' · '}{n.medico ? doctor(n.medico) : n.redacto ? `redactó ${n.redacto}` : 'sin médico'}</span>
+        <span className="text-xs text-muted-foreground">{n.de_control ? 'Control' : n.origen === 'consulta' ? 'Consulta' : 'Evaluación'}{' · '}{n.medico ? doctor(n.medico) : n.redacto ? `redactó ${n.redacto}` : 'sin médico'}</span>
       </Celda>
       <Celda etiqueta="Signos vitales"><SignosFila v={n.vitales} /></Celda>
       <Celda etiqueta="Estado">

@@ -60,12 +60,14 @@ function Edicion({ d, recargar }: P) {
   const e = useEdicion(d);
   const p = { f: e.f, poner: e.poner, err: e.err, d };
   const nombre = nombreDe(d.expediente.paciente);
+  // fcu-4 (N1): el control es la nota de evolución, en formato SOAP; al finalizarlo sale en Notas de evolución
+  const soap = p.f.tipo === 'control';
   const secciones: { titulo: string; icono: string; extra?: ReactNode; ver: ReactNode }[] = [
-    { titulo: 'Motivo y enfermedad actual', icono: 'message-square-heart', ver: <Motivo {...p} /> },
-    { titulo: 'Signos vitales', icono: 'heart-pulse', extra: <UnidadPeso {...p} />, ver: <SignosVitales {...p} /> },
-    { titulo: 'Examen físico', icono: 'scan-heart', ver: <Examen {...p} /> },
-    { titulo: 'Diagnóstico', icono: 'target', ver: <Diagnostico {...p} /> },
-    { titulo: 'Plan y medicamentos', icono: 'clipboard-pen-line', ver: <Plan {...p} /> },
+    { titulo: soap ? 'S · Subjetivo: motivo y evolución' : 'Motivo y enfermedad actual', icono: 'message-square-heart', ver: <Motivo {...p} /> },
+    { titulo: soap ? 'O · Objetivo: signos vitales' : 'Signos vitales', icono: 'heart-pulse', extra: <UnidadPeso {...p} />, ver: <SignosVitales {...p} /> },
+    { titulo: soap ? 'O · Objetivo: examen físico' : 'Examen físico', icono: 'scan-heart', ver: <Examen {...p} /> },
+    { titulo: soap ? 'A · Análisis: diagnóstico y evolución' : 'Diagnóstico', icono: 'target', ver: <Diagnostico {...p} /> },
+    { titulo: soap ? 'P · Plan y medicamentos' : 'Plan y medicamentos', icono: 'clipboard-pen-line', ver: <Plan {...p} /> },
   ];
   return (
     <Marco d={d} recargar={recargar} pie={

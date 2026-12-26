@@ -75,6 +75,14 @@ documentos salen de esa atención. Los demás módulos son vistas y listas de lo
   retoma, y la «solicitada» por la Agenda para esa cita se liga en vez de crear otra. Queda en la lista de documentos de la
   consulta (migración 154, `clinico.evaluaciones.consulta_id`). El módulo Evaluación médica sigue para empresas, vigencias,
   envíos y ZIP. Médicos usa la misma lista de tipos de consulta (`TIPOS_CONSULTA_HC` deja de ser una copia).
+- **fcu-4 (26-dic-2026):** la nota de evolución es la consulta tipo «Control» del Consultorio. Con ese tipo, la consulta
+  se escribe en SOAP (S motivo y evolución, O signos y examen, A diagnóstico y evolución, P plan y medicamentos) y pide
+  cómo va el paciente: mejora, estable o empeora. Al finalizarla, su nota sale sola en Notas de evolución (lista, PDF, ZIP,
+  CSV y episodio), con el código `CONS-<consulta>-EV<n>` y marcada como control (`notas_evolucion.de_control`, migración
+  155): no se escribe dos veces. Se corrige desde la consulta: Notas no la edita, no la anula ni la manda a la papelera;
+  reabrir la consulta la deja en borrador y finalizarla otra vez la reescribe. «Nueva nota» en Notas: la evaluación abre su
+  nota como siempre; el paciente de una consulta abre su control en el Consultorio. «Seguimiento» se une a «Control»: ya no
+  se elige y lo nuevo se guarda como control; las consultas viejas conservan su tipo. Las notas que ya existen no cambian.
 - La línea de tiempo del expediente de Historia (consulta a consulta, con cambios de signos) sigue siendo su propia vista;
   la de Evaluación y la «Evolución» de Médicos se resuelven con fcu-2 y fcu-3, cuando esas pantallas cambien.
 

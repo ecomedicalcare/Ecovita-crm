@@ -5,7 +5,7 @@ import { fechaSql, json, signosVacios } from './util';
 /** Consulta con su médico y sus signos vitales, y su forma para el navegador (hcA_consulta). */
 export const SQL_CONS = `SELECT c.id, c.historia_clinica_id, c.cita_id, c.medico_id, c.especialidad, ${fechaSql('c.fecha_consulta')} AS fecha_consulta,
     c.tipo_consulta, c.estado, c.motivo_consulta, c.enfermedad_actual, c.tiempo_evolucion, c.revision_sistemas, c.examen_fisico, c.examen_sistemas,
-    c.diagnostico_cie10, c.diagnostico_nombre, c.diagnosticos_otros, c.tipo_diagnostico, c.plan_tratamiento, c.indicaciones, c.proximo_control,
+    c.diagnostico_cie10, c.diagnostico_nombre, c.diagnosticos_otros, c.tipo_diagnostico, c.plan_tratamiento, c.indicaciones, c.proximo_control, c.estado_evolucion,
     c.notas_privadas, c.tratamientos_borrador, c.creado_por, ${fechaSql('c.cerrada_en')} AS cerrada_en,
     m.nombre AS m_nombre, m.apellido AS m_apellido,
     ${CLAVES_SIGNOS.map((k) => `sv.${k} AS sv_${k}`).join(', ')}, sv.imc AS sv_imc,
@@ -33,7 +33,7 @@ export function consultaDe(c: Record<string, unknown>, q: Quien): ConsultaHistor
     diagnostico_cie10: (c.diagnostico_cie10 as string) || null, diagnostico_nombre: (c.diagnostico_nombre as string) || null,
     diagnosticos_otros: json<DxHc[]>(c.diagnosticos_otros, []), tipo_diagnostico: (c.tipo_diagnostico as string) ?? null,
     plan_tratamiento: (c.plan_tratamiento as string) ?? null, indicaciones: (c.indicaciones as string) ?? null,
-    proximo_control: (c.proximo_control as string) ?? null, notas_privadas: ve ? ((c.notas_privadas as string) ?? null) : null,
+    proximo_control: (c.proximo_control as string) ?? null, estado_evolucion: (c.estado_evolucion as string) || null, notas_privadas: ve ? ((c.notas_privadas as string) ?? null) : null,
     tratamientos_borrador: json<MedConsulta[]>(c.tratamientos_borrador, []), cerrada_en: (c.cerrada_en as string) ?? null,
     n_adendas: Number(c.n_adendas ?? 0), notas_evolucion: json<ConsultaHistoria['notas_evolucion']>(c.notas_evol, []).map((x) => ({ ...x, id: Number(x.id), fecha: String(x.fecha).slice(0, 10) })), es_mia: esAutor(c, q), puede_editar: puedeEditarConsulta(c, q), ve_privadas: ve,
     tiene_privadas: String(c.notas_privadas ?? '').trim() !== '', signos: signosVacios(sv) ? null : sv,

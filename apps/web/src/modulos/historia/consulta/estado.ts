@@ -8,12 +8,13 @@ export interface FormConsulta {
   ex: string; sis: Record<string, string>;
   cie: string; dx: string; tipoDx: 'presuntivo' | 'definitivo'; otros: DxHc[];
   plan: string; meds: MedConsulta[]; ind: string; prox: string; priv: string; agendar: boolean;
+  /** Control (fcu-4): mejora, estable o empeora. */ evol: string;
 }
 const vacioSv = () => Object.fromEntries(CLAVES_SIGNOS.map((k) => [k, ''])) as Record<ClaveSigno, string>;
 export const formVacio = (o: Partial<FormConsulta> = {}): FormConsulta => ({
   fecha: '', medico_id: '', cita_id: '', tipo: 'consulta', motivo: '', ea: '', te: '', rs: '', sv: vacioSv(), pesoU: 'kg', ex: '',
   sis: Object.fromEntries(Object.keys(SISTEMAS).map((k) => [k, ''])), cie: '', dx: '', tipoDx: 'presuntivo', otros: [], plan: '', meds: [], ind: '', prox: '', priv: '',
-  agendar: false, ...o,
+  agendar: false, evol: '', ...o,
 });
 
 /** Una consulta guardada (borrador) → formulario. */
@@ -26,7 +27,7 @@ export function formDe(c: ConsultaHistoria, base: FormConsulta): FormConsulta {
     te: c.tiempo_evolucion ?? '', rs: c.revision_sistemas ?? '', sv, pesoU: 'kg', ex: c.examen_fisico ?? '', sis: { ...base.sis, ...c.examen_sistemas },
     cie: c.diagnostico_cie10 ?? '', dx: c.diagnostico_nombre ?? '', tipoDx: c.tipo_diagnostico === 'definitivo' ? 'definitivo' : 'presuntivo',
     otros: c.diagnosticos_otros.map((x) => ({ cie10: x.cie10 ?? '', nombre: x.nombre })), plan: c.plan_tratamiento ?? '', meds: c.tratamientos_borrador.map((m) => ({ ...m })),
-    ind: c.indicaciones ?? '', prox: c.proximo_control ?? '', priv: c.notas_privadas ?? '',
+    ind: c.indicaciones ?? '', prox: c.proximo_control ?? '', priv: c.notas_privadas ?? '', evol: c.estado_evolucion ?? '',
   };
 }
 
@@ -51,7 +52,7 @@ export function cuerpo(f: FormConsulta, hcId: number, id: number | null, cerrar:
     hc_id: hcId, id: id ?? '', cerrar: cerrar ? 1 : 0, fecha_consulta: f.fecha, medico_id: f.medico_id, cita_id: f.cita_id, tipo_consulta: f.tipo,
     motivo_consulta: f.motivo.trim(), enfermedad_actual: f.ea.trim(), tiempo_evolucion: f.te.trim(), revision_sistemas: f.rs.trim(), signos: leerSignos(f),
     examen_fisico: f.ex.trim(), examen_sistemas: sis, diagnostico_cie10: f.cie.trim(), diagnostico_nombre: f.dx.trim(), tipo_diagnostico: f.tipoDx,
-    diagnosticos_otros: f.otros, plan_tratamiento: f.plan.trim(), indicaciones: f.ind.trim(), proximo_control: f.prox, notas_privadas: f.priv.trim(), tratamientos: f.meds,
+    diagnosticos_otros: f.otros, plan_tratamiento: f.plan.trim(), indicaciones: f.ind.trim(), proximo_control: f.prox, notas_privadas: f.priv.trim(), tratamientos: f.meds, estado_evolucion: f.tipo === 'control' ? f.evol : '',
   };
 }
 export type Poner = <K extends keyof FormConsulta>(k: K, v: FormConsulta[K] | ((a: FormConsulta[K]) => FormConsulta[K])) => void;

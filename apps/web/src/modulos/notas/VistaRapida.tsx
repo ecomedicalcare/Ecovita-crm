@@ -13,7 +13,7 @@ import { doctor } from './util';
 export function VistaRapida({ nota, op, cerrar, listo }: { nota: NotaFila | null; op: OpcionesNotas; cerrar: () => void; listo: () => void }) {
   const k = nota ? `/api/notas/detalle?id=${nota.id}` : '';
   const { datos: d, error, recargar } = useConsulta(k, () => api.detalle(nota!.id), { activa: !!nota });
-  const n = d?.fila ?? nota, hecho = () => { listo(); cerrar(); }, continuar = n?.estado === 'borrador' && op.perm.crear;
+  const n = d?.fila ?? nota, hecho = () => { listo(); cerrar(); }, continuar = n?.estado === 'borrador' && op.perm.crear && !n?.de_control;
   const pie = n && <>
     <BotonEnlace variante="primary" icono={continuar ? 'pencil' : 'eye'} href={api.rutasNotas.nota(n.id)}>{continuar ? 'Continuar' : 'Abrir la nota'}</BotonEnlace>
     {api.conPdf(n) && <Boton variante="ghost" icono="file-text" onClick={() => api.pdf(n.id)}>PDF</Boton>}

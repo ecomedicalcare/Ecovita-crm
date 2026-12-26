@@ -36,19 +36,19 @@ export async function listaNotas(f: FiltrosNotas, page0: number): Promise<Pagina
 export async function buscarOrigenes(qs: string, paciente: number): Promise<OrigenBusca[]> {
   const q = qs.trim().slice(0, 80), p: Record<string, unknown> = { q: `%${q.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase()}%`, qd: `%${q}%`, pac: paciente };
   const filtro = (alias: string) => `${paciente ? `AND ${alias}.id = :pac` : ''} ${q ? `AND (sistema.sin_tildes(${alias}.nombre || ' ' || coalesce(${alias}.apellido, '')) LIKE :q OR ${alias}.cedula ILIKE :qd OR ${alias}.pasaporte ILIKE :qd` : ''}`;
-  const ev = await sel<Record<string, unknown>>(`SELECT e.id::int, e.codigo, trim(p.nombre || ' ' || coalesce(p.apellido, '')) AS pac, coalesce(nullif(p.cedula, ''), p.pasaporte, '') AS doc,
+  const ev = await sel<Record<string, unknown>>(`SELECT e.id::int, e.codigo, p.id::int AS pid, trim(p.nombre || ' ' || coalesce(p.apellido, '')) AS pac, coalesce(nullif(p.cedula, ''), p.pasaporte, '') AS doc,
       to_char(coalesce(e.firmado_en, e.creado_en) AT TIME ZONE 'America/Santo_Domingo', 'YYYY-MM-DD') AS f, (SELECT count(*)::int FROM clinico.notas_evolucion n WHERE n.evaluacion_id = e.id AND n.deleted_at IS NULL) AS nn
     FROM clinico.evaluaciones e JOIN clinico.pacientes p ON p.id = e.paciente_id AND p.deleted_at IS NULL
     WHERE e.deleted_at IS NULL AND e.estado = 'finalizado' ${filtro('p')}${q ? ' OR e.codigo ILIKE :qd)' : ''} ORDER BY coalesce(e.firmado_en, e.creado_en) DESC LIMIT 15`, p);
-  const co = await sel<Record<string, unknown>>(`SELECT c.id::int, trim(p.nombre || ' ' || coalesce(p.apellido, '')) AS pac, coalesce(nullif(p.cedula, ''), p.pasaporte, '') AS doc,
+  const co = await sel<Record<string, unknown>>(`SELECT c.id::int, p.id::int AS pid, trim(p.nombre || ' ' || coalesce(p.apellido, '')) AS pac, coalesce(nullif(p.cedula, ''), p.pasaporte, '') AS doc,
       to_char(coalesce(c.fecha_consulta, c.creado_en) AT TIME ZONE 'America/Santo_Domingo', 'YYYY-MM-DD') AS f, coalesce(c.motivo_consulta, '') AS motivo, coalesce(c.diagnostico_nombre, '') AS dx
     FROM clinico.hc_consultas c JOIN clinico.historias_clinicas h ON h.id = c.historia_clinica_id AND h.deleted_at IS NULL
     JOIN clinico.pacientes p ON p.id = h.paciente_id AND p.deleted_at IS NULL
     WHERE c.estado = 'cerrada' AND c.deleted_at IS NULL ${filtro('p')}${q ? " OR 'CONS-' || c.id ILIKE :qd)" : ''} ORDER BY coalesce(c.fecha_consulta, c.creado_en) DESC LIMIT 15`, p);
   return [
-    ...ev.map((r): OrigenBusca => ({ origen: 'evaluacion', id: Number(r.id), codigo: s(r.codigo), paciente: s(r.pac), documento: s(r.doc), fecha: s(r.f),
+    ...ev.map((r): OrigenBusca => ({ origen: 'evaluacion', id: Number(r.id), codigo: s(r.codigo), paciente_id: Number(r.pid), paciente: s(r.pac), documento: s(r.doc), fecha: s(r.f),
       detalle: Number(r.nn) ? `${r.nn} ${Number(r.nn) === 1 ? 'nota' : 'notas'} de evolución` : 'Sin notas todavía' })),
-    ...co.map((r): OrigenBusca => ({ origen: 'consulta', id: Number(r.id), codigo: `CONS-${r.id}`, paciente: s(r.pac), documento: s(r.doc), fecha: s(r.f),
+    ...co.map((r): OrigenBusca => ({ origen: 'consulta', id: Number(r.id), codigo: `CONS-${r.id}`, paciente_id: Number(r.pid), paciente: s(r.pac), documento: s(r.doc), fecha: s(r.f),
       detalle: [s(r.motivo), s(r.dx)].filter(Boolean).join(' · ').slice(0, 120) || 'Consulta de Historia clínica' })),
   ].sort((a, b) => b.fecha.localeCompare(a.fecha));
 }
