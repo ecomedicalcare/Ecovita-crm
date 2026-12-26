@@ -1,6 +1,8 @@
 import { useState } from 'react';
 import { MOMENTOS } from '@ecovita/shared';
-import { Icono, Interruptor, nf, Deslizable } from '@/kit';
+import { Deslizable, Icono, Interruptor, ListaBarras, nf } from '@/kit';
+import { Insignia } from '@/components/ecognia/Insignias';
+import { cn } from '@/lib/utils';
 import { Fila, Tarjeta } from '../empresa/piezas';
 import { MarcoSeccion, useSeccion } from '../secciones/useSeccion';
 import { Correos } from './Correos';
@@ -11,9 +13,7 @@ import { Resumen } from './Resumen';
 import { Sms } from './Sms';
 import { Viaje } from './Viaje';
 import { Whatsapp } from './Whatsapp';
-import '../secciones/pacs.css';
-import './hub.css';
-import './hub2.css';
+import { CELDA, NAV_SECCIONES, VISTAZO } from '../clases';
 
 /**
  * Communication Hub › Notificaciones = pestaña «notificaciones» del CRM (RONDA 46): pulso de canales (tocar = prender o
@@ -33,17 +33,17 @@ export function Notificaciones() {
   const ver = (k: string) => { setCorreo(k); document.getElementById('cfgNtCorreos')?.scrollIntoView({ behavior: 'smooth', block: 'start' }); };
   return (
     <MarcoSeccion s={s} titulo="notificaciones">{() => {
-      const e = s.d!.extra as Info, tot = Object.values(e.mes).reduce((a, x) => a + x.n, 0), max = Math.max(1, ...Object.values(e.mes).map((x) => x.n));
+      const e = s.d!.extra as Info, tot = Object.values(e.mes).reduce((a, x) => a + x.n, 0);
       return <>
-        <section className="cfg-hero" aria-label="De un vistazo">
-          <div className="cfg-nt-canales"><small>Canales · toca para prender o apagar</small><div className="cfg-nt-canales__fila">{CANALES.map(([k, c, ic, t]) => { const on = s.b<boolean>(k); return (
-            <button key={k} type="button" className={`cfg-nt-canal${on ? ' is-on' : ''}${on && !e.listo[c] ? ' is-falta' : ''}`} aria-pressed={on} onClick={() => s.poner(k, !on)}
-              title={!e.listo[c] ? 'Falta configurar sus credenciales' : ''}><Icono n={ic} /><b>{t}</b><em>{!on ? 'Apagado' : e.listo[c] ? 'Listo' : 'Sin configurar'}</em></button>); })}</div></div>
-          <div><small>Enviados este mes</small><b>{nf(tot)}</b><div className="cfg-nt-barras">{CANALES.map(([, c, , t]) => (
-            <span key={c}><i style={{ width: `${(e.mes[c].n / max) * 100}%` }} /><em>{t} · {nf(e.mes[c].n)}{e.mes[c].e ? ` · ${e.mes[c].e} con error` : ''}</em></span>))}</div></div>
-          <div><small>Viaje del paciente</small><b>{MOMENTOS.filter((m) => s.b<boolean>(m.k)).length} de {MOMENTOS.length}</b><span>momentos que avisan al paciente</span></div>
+        <section className={VISTAZO} aria-label="De un vistazo">
+          <div className={cn(CELDA, 'gap-2')}><small>Canales · toca para activar o desactivar</small><div className="flex flex-wrap gap-2">{CANALES.map(([k, c, ic, t]) => { const on = s.b<boolean>(k); return (
+            <button key={k} type="button" className={cn('flex min-w-0 flex-1 basis-20 flex-col items-center gap-0.5 rounded-xl border px-1.5 py-2 transition-colors [&_b]:text-xs [&_em]:text-2xs [&_em]:not-italic [&_svg]:size-4', !on ? 'border-border bg-muted/60 text-muted-foreground' : e.listo[c] ? 'border-transparent bg-primary text-primary-foreground' : 'border-transparent bg-aviso text-white')} aria-pressed={on} onClick={() => s.poner(k, !on)}
+              title={!e.listo[c] ? 'Falta configurar sus credenciales' : ''}><Icono n={ic} /><b>{t}</b><em>{!on ? 'Inactivo' : e.listo[c] ? 'Listo' : 'Sin configurar'}</em></button>); })}</div></div>
+          <div className={CELDA}><small>Enviados este mes</small><b>{nf(tot)}</b><ListaBarras etiqueta="Enviados este mes por canal" vacio="Sin envíos este mes" filas={CANALES.map(([, c, , t]) => ({ clave: c, etiqueta: t, n: e.mes[c].n, texto: nf(e.mes[c].n),
+            extra: e.mes[c].e ? <Insignia tono="peligro">{e.mes[c].e} con error</Insignia> : undefined }))} /></div>
+          <div className={CELDA}><small>Viaje del paciente</small><b>{MOMENTOS.filter((m) => s.b<boolean>(m.k)).length} de {MOMENTOS.length}</b><span>momentos que avisan al paciente</span></div>
         </section>
-        <Deslizable como="nav" className="cfg-hor-nav" aria-label="Secciones de Notificaciones">
+        <Deslizable como="nav" className={NAV_SECCIONES} aria-label="Secciones de Notificaciones">
           <a href="#cfgNtViaje"><Icono n="route" /> Viaje del paciente</a><a href="#cfgNtCanales"><Icono n="bell" /> Canales</a><a href="#cfgNtAdmin"><Icono n="user-round" /> Administrador</a>
           <a href="#cfgNtRec"><Icono n="alarm-clock" /> Recordatorios</a><a href="#cfgNtCorreos"><Icono n="mail-check" /> Estudio de correos</a>
           <a href="#cfgNtSms"><Icono n="smartphone" /> SMS</a><a href="#cfgNtWa"><Icono n="message-circle" /> WhatsApp</a><a href="#cfgNtResumen"><Icono n="clipboard-list" /> Resumen diario</a>
@@ -51,10 +51,10 @@ export function Notificaciones() {
         </Deslizable>
         <Viaje s={s} ver={ver} />
         <Tarjeta id="cfgNtCanales" icono="bell" tinte="teal" titulo="Canales de notificación" desc="Activa cada canal y pruébalo. Configura sus credenciales antes de activarlo.">
-          {CANALES.map(([k, c, ic, t]) => <Fila key={k} titulo={<><Icono n={ic} /> {t} {!e.listo[c] && <span className="ck-tag ck-tag--warn">Sin configurar</span>}</>}
+          {CANALES.map(([k, c, ic, t]) => <Fila key={k} titulo={<><Icono n={ic} /> {t} {!e.listo[c] && <Insignia tono="aviso">Sin configurar</Insignia>}</>}
             desc={c === 'email' ? 'Confirmación, recordatorios, cancelación y demás momentos' : c === 'whatsapp' ? 'Mensajes automáticos por la API de WhatsApp Business (WATI)' : 'Mensajes de texto con Twilio'}>
             <Interruptor checked={s.b<boolean>(k)} onChange={(x) => s.poner(k, x.target.checked)} aria-label={t} /></Fila>)}
-          <div className="cfg-hub-pruebas"><Probar canal="email" pide="correo" /><Probar canal="whatsapp" pide="telefono" para0={e.whatsappClinica} /><Probar canal="sms" pide="telefono" /></div>
+          <div className="mt-4 grid min-w-0 grid-cols-1 gap-3 lg:grid-cols-3"><Probar canal="email" pide="correo" /><Probar canal="whatsapp" pide="telefono" para0={e.whatsappClinica} /><Probar canal="sms" pide="telefono" /></div>
         </Tarjeta>
         <Tarjeta id="cfgNtAdmin" icono="user-round" tinte="blue" titulo="Avisos al administrador" desc={<>Van a <b>{e.admin || 'el correo del administrador (Correo SMTP)'}</b> o al WhatsApp de la clínica</>}>
           {ADMIN.map(([k, t, d]) => <Fila key={k} titulo={t} desc={d}><Interruptor checked={s.b<boolean>(k)} onChange={(x) => s.poner(k, x.target.checked)} aria-label={t} /></Fila>)}

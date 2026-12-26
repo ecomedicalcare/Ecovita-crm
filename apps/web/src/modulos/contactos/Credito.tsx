@@ -21,7 +21,7 @@ export function Credito({ id, nombre, aprobado, por, en, limite, saldo, puede, o
   };
   const pasa = aprobado && limite > 0 && saldo > limite;
   return (
-    <div className="ck-field cfg-full">
+    <div className="ck-field sm:col-span-full">
       <span className="ck-lbl">Crédito aprobado</span>
       <span><span className={`ck-tag ${aprobado ? (pasa ? 'ck-tag--danger' : 'ck-tag--ok') : 'ck-tag--info'}`}><Icono n={aprobado ? 'badge-check' : 'circle-dashed'} /> {aprobado ? (pasa ? 'Aprobado · pasó el límite' : 'Aprobado') : 'Sin aprobar'}</span></span>
       <small className="ck-hint">{aprobado ? `Por ${por ?? '—'}${en ? ` el ${fd(en)}` : ''} · debe ${rd(saldo)}${limite ? ` de ${rd(limite)}` : ' (sin límite)'}` : 'Con saldo pendiente, sus informes se retienen hasta el pago.'}</small>

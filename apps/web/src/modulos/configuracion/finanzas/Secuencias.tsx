@@ -1,5 +1,8 @@
 import { ESTADO_SEC, formatoNcf, type NcfSecuencia } from '@ecovita/shared';
-import { BotonIcono, Icono, confirmar, nf, toast } from '@/kit';
+import { BotonIcono, Celda, CeldaAcciones, CeldaPrincipal, Codigo, Fila, Tabla, Vacio, confirmar, nf, toast } from '@/kit';
+import { Insignia } from '@/components/ecognia/Insignias';
+import { cn } from '@/lib/utils';
+import { BARRA_USO, SERIE, TONO, tonoUso } from '../clases';
 import * as api from '../api';
 
 /** Lista de secuencias (tab «NCF» del CRM): rango, emitidos, disponibles con barra, próximo número, vence, estado y acciones. */
@@ -7,35 +10,35 @@ const fd = (f: string | null) => (f ? new Date(`${f}T12:00`).toLocaleDateString(
 
 export function Secuencias({ lista, editar, anular, recargar }: { lista: NcfSecuencia[]; editar: (x: NcfSecuencia) => void; anular: (x: NcfSecuencia) => void; recargar: () => void }) {
   const accion = async (x: NcfSecuencia, a: 'alternar' | 'eliminar') => {
+    // Pausar se pide confirmar: guarda al instante y la serie deja de emitir (BTN-03)
+    if (a === 'alternar' && x.activo && !(await confirmar({ title: `¿Pausar la secuencia ${x.serie}?`, text: 'No se emiten comprobantes de esta serie hasta que la actives otra vez.', icon: 'warning', confirmButtonText: 'Pausar' })).isConfirmed) return;
     if (a === 'eliminar' && !(await confirmar({ title: `¿Eliminar la secuencia ${x.serie}?`, text: 'Solo se puede porque nunca se usó.', icon: 'warning', confirmButtonText: 'Eliminar' })).isConfirmed) return;
     try { toast('ok', (await api.accionNcf(x.id, a)).mensaje); recargar(); } catch (e) { toast('error', (e as Error).message); }
   };
-  if (!lista.length) return <div className="ck-empty"><div className="ck-empty__ico"><Icono n="receipt-text" /></div><div className="ck-empty__t">Sin secuencias</div>
-    <div className="ck-empty__s">Agrega la primera con el rango que te autorizó la DGII (Oficina Virtual › Solicitud de comprobantes).</div></div>;
+  if (!lista.length) return <Vacio icono="receipt-text" titulo="Sin secuencias" detalle="Agrega la primera con el rango que te autorizó la DGII (Oficina Virtual › Solicitud de comprobantes)." />;
   return (
-    <div className="ck-filas-cont"><div className="ck-filas is-sinchk cfg-ncf-filas" role="table" aria-label="Secuencias de comprobantes">
-      <div className="ck-fila is-cab" role="row"><span role="columnheader">Secuencia</span><span role="columnheader">Uso</span><span role="columnheader">Próximo</span><span role="columnheader">Vence</span><span role="columnheader">Estado</span><span role="columnheader" className="ck-fila__acts">Acciones</span></div>
-      {lista.map((x, i) => {
+    <Tabla etiqueta="Secuencias de comprobantes" cols="minmax(15rem, 2.3fr) minmax(9rem, 1.2fr) minmax(8rem, .9fr) minmax(7rem, .8fr) minmax(6rem, .6fr) 9.5rem"
+      cabeceras={['Secuencia', 'Uso', 'Próximo', 'Vence', 'Estado']}>
+      {lista.map((x) => {
         const total = x.hasta - x.desde + 1, pct = Math.min(100, (x.emitidos / total) * 100), [et, tono] = ESTADO_SEC[x.estado];
         return (
-          <div key={x.id} role="row" className={`ck-fila${x.activo ? '' : ' is-off'}`} style={{ ['--i' as string]: Math.min(i, 12) }}>
-            <div className="ck-fila__main ck-rec"><span className="ck-rec__ico cfg-ncf-serie">{x.serie}</span>
-              <div className="ck-rec__t"><b className="ck-rec__name">{x.tipo_nombre}</b>
-                <span className="ck-rec__sub"><span className="ck-code">{formatoNcf(x.serie, x.desde)}</span> → <span className="ck-code">{formatoNcf(x.serie, x.hasta)}</span>
-                  {x.autorizacion && <small>Aut. {x.autorizacion}</small>}</span></div></div>
-            <div className="ck-fila__t"><span className="ck-fila__lbl">Uso</span><b>{nf(x.emitidos)} de {nf(total)}</b>
-              <span className={`cfg-ncf-barra${pct >= 90 ? ' is-mal' : pct >= 75 ? ' is-medio' : ''}`}><i style={{ width: `${pct}%` }} /></span><small>{nf(x.disponibles)} disponibles</small></div>
-            <div className="ck-fila__t"><span className="ck-fila__lbl">Próximo</span>{x.proximo ? <span className="ck-code">{x.proximo}</span> : <small>—</small>}</div>
-            <div className="ck-fila__t"><span className="ck-fila__lbl">Vence</span><b className={x.estado === 'vencida' ? 'is-mal' : ''}>{fd(x.vence_el)}</b></div>
-            <div className="ck-fila__t"><span className="ck-fila__lbl">Estado</span><span className={`ck-tag${tono ? ` ck-tag--${tono}` : ''}`}>{et}</span></div>
-            <div className="ck-fila__acts">
+          <Fila key={x.id} clase={cn(!x.activo && 'opacity-60')}>
+            <CeldaPrincipal inicio={<span className={SERIE}>{x.serie}</span>} nombre={x.tipo_nombre}
+              detalle={<span className="flex flex-wrap items-center gap-1"><Codigo clase="wrap-anywhere">{formatoNcf(x.serie, x.desde)}</Codigo> → <Codigo clase="wrap-anywhere">{formatoNcf(x.serie, x.hasta)}</Codigo>
+                {x.autorizacion && <small className="text-xs text-muted-foreground">Aut. {x.autorizacion}</small>}</span>} />
+            <Celda etiqueta="Uso"><b>{nf(x.emitidos)} de {nf(total)}</b>
+              <span className={BARRA_USO}><i className={cn('block h-full rounded-full', tonoUso(pct))} style={{ width: `${pct}%` }} /></span><small className="text-xs text-muted-foreground">{nf(x.disponibles)} disponibles</small></Celda>
+            <Celda etiqueta="Próximo">{x.proximo ? <Codigo clase="wrap-anywhere">{x.proximo}</Codigo> : <small>—</small>}</Celda>
+            <Celda etiqueta="Vence"><b className={cn(x.estado === 'vencida' && 'text-destructive-texto')}>{fd(x.vence_el)}</b></Celda>
+            <Celda etiqueta="Estado"><Insignia tono={TONO[tono] ?? 'neutro'}>{et}</Insignia></Celda>
+            <CeldaAcciones>
               <BotonIcono icono={x.activo ? 'pause' : 'play'} etiqueta={x.activo ? 'Pausar' : 'Activar'} onClick={() => void accion(x, 'alternar')} />
               <BotonIcono icono="ban" etiqueta="Anular comprobantes" onClick={() => anular(x)} />
               <BotonIcono icono="pencil" etiqueta="Editar" onClick={() => editar(x)} />
               <BotonIcono icono="trash-2" etiqueta="Eliminar" tono="danger" disabled={x.emitidos > 0} onClick={() => void accion(x, 'eliminar')} />
-            </div>
-          </div>);
+            </CeldaAcciones>
+          </Fila>);
       })}
-    </div></div>
+    </Tabla>
   );
 }

@@ -1,13 +1,13 @@
 import { useState } from 'react';
 import type { Sucursal, TipoVendedor, Vendedor } from '@ecovita/shared';
-import { Boton, Icono, Interruptor, nf, toast } from '@/kit';
+import { Boton, Cargando, Icono, Interruptor, nf, toast } from '@/kit';
 import { invalidar, useConsulta } from '@/lib/consulta';
 import { Tarjeta } from '../../empresa/piezas';
 import { MarcoSeccion, useSeccion } from '../../secciones/useSeccion';
 import * as api from '../../api';
 import { ListaSucursales, ListaVendedores, TiposVendedor } from './Listas';
 import { FormSucursal, FormTipo, FormVendedor } from './Formularios';
-import '../finanzas.css';
+import { CELDA, CELDA_PRINCIPAL, LOGO_CELDA, VISTAZO } from '../../clases';
 
 /**
  * Configuraciones › Finanzas › Sucursales y vendedores (fac-1, docs/plan-facturacion-sucursales.md): dónde se factura,
@@ -23,22 +23,22 @@ export function Sucursales() {
     try { toast('ok', (await api.accionSuc(que, id, a)).mensaje); recargar(); } catch (e) { toast('error', (e as Error).message); }
   };
   return (
-    <MarcoSeccion s={s} titulo="Sucursales y vendedores">{() => {
-      if (!d) return <div className="eco-esqueleto" aria-busy="true"><i /><i /></div>;
+    <MarcoSeccion s={s} titulo="sucursales y vendedores">{() => {
+      if (!d) return <Cargando />;
       const act = d.sucursales.filter((x) => x.activo), vact = d.vendedores.filter((x) => x.activo);
       return <>
-        <section className="cfg-hero" aria-label="De un vistazo">
-          <div className="cfg-hero__main"><span className="cfg-hero__logo"><Icono n="building-2" /></span><div><small>Sucursales</small><b>{nf(act.length)} activa{act.length === 1 ? '' : 's'}</b>
+        <section className={VISTAZO} aria-label="De un vistazo">
+          <div className={CELDA_PRINCIPAL}><span className={LOGO_CELDA}><Icono n="building-2" /></span><div><small>Sucursales</small><b>{nf(act.length)} activa{act.length === 1 ? '' : 's'}</b>
             <span>Principal: {d.sucursales.find((x) => x.principal)?.nombre ?? '—'}</span></div></div>
-          <div><small>Vendedores</small><b>{nf(vact.length)} activo{vact.length === 1 ? '' : 's'}</b><span>{d.tipos.filter((t) => t.activo).length} tipos de vendedor</span></div>
-          <div><small>Comprobantes</small><b>Una secuencia NCF</b><span>para toda la empresa</span></div>
+          <div className={CELDA}><small>Vendedores</small><b>{nf(vact.length)} activo{vact.length === 1 ? '' : 's'}</b><span>{d.tipos.filter((t) => t.activo).length} tipos de vendedor</span></div>
+          <div className={CELDA}><small>Comprobantes</small><b>Una secuencia NCF</b><span>para toda la empresa</span></div>
         </section>
         <Tarjeta id="cfgSuc" icono="building-2" tinte="teal" titulo="Sucursales" desc="Dónde se emite cada factura; sale como «Tienda» en el impreso B01/B02 y filtra los reportes"
-          extra={<Boton variante="primary" icono="plus" onClick={() => setSuc({})}>Nueva sucursal</Boton>}>
+          extra={<Boton variante="soft" icono="plus" onClick={() => setSuc({})}>Nueva sucursal</Boton>}>
           <ListaSucursales lista={d.sucursales} editar={setSuc} accion={(id, a) => void accion('sucursal', id, a)} />
         </Tarjeta>
         <Tarjeta id="cfgVen" icono="user-check" tinte="blue" titulo="Vendedores" desc="Quién vende: un usuario con acceso o una persona sin acceso (promotor, vendedor externo). Quien factura sin estar aquí se registra solo como «Cajero»"
-          extra={<Boton variante="primary" icono="plus" onClick={() => setVen({})}>Nuevo vendedor</Boton>}>
+          extra={<Boton variante="soft" icono="plus" onClick={() => setVen({})}>Nuevo vendedor</Boton>}>
           <ListaVendedores lista={d.vendedores} editar={setVen} accion={(id, a) => void accion('vendedor', id, a)} />
         </Tarjeta>
         <Tarjeta id="cfgTipoVen" icono="tags" tinte="violet" titulo="Tipos de vendedor" desc="Catálogo editable: se elige en cada vendedor y sale junto a su nombre"
@@ -46,7 +46,7 @@ export function Sucursales() {
           <TiposVendedor lista={d.tipos} editar={setTipo} accion={(id, a) => void accion('tipo', id, a)} />
         </Tarjeta>
         <Tarjeta id="cfgVenAj" icono="settings" tinte="amber" titulo="Al facturar" desc="Por defecto el vendedor es quien emite, con su sucursal o la principal">
-          <div className="ck-apilado cfg-suc-aj">
+          <div className="flex min-w-0 flex-col gap-2">
             <Interruptor etiqueta="Se puede elegir otro vendedor al facturar (Ventas, POS y Agenda)" checked={!!s.b<boolean>('fac_vendedor_cambiar')} onChange={(e) => s.poner('fac_vendedor_cambiar', e.target.checked)} />
             <Interruptor etiqueta="El vendedor sale en la factura impresa" checked={!!s.b<boolean>('fac_vendedor_imprimir')} onChange={(e) => s.poner('fac_vendedor_imprimir', e.target.checked)} />
           </div>

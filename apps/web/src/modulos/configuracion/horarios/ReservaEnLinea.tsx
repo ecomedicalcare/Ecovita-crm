@@ -32,7 +32,7 @@ export function ReservaEnLinea() {
         </div>
         <div className="flex min-w-0 flex-wrap items-center gap-2">
           <code className="min-w-0 flex-1 basis-56 rounded-lg border border-border bg-muted px-3 py-2 text-xs break-all">{script}</code>
-          <Button variant="outline" onClick={() => copiar(script, 'Script')}><Icono n="copy" /> Copiar script</Button>
+          <Button variant="outline" onClick={() => copiar(script, 'Script')}><Icono n="copy" /> Copiar código para tu web</Button>
         </div>
       <p className="m-0 text-xs text-muted-foreground">
           En la página web, un botón con <code>data-ecognia-reservar</code> abre la reserva; un formulario con <code>data-ecognia-cita</code> se

@@ -4,7 +4,7 @@ import { Icono, PestanasGoo } from '@/kit';
 import { Pantalla, Voz } from './PantallaVoz';
 import { Conexion, Ticket } from './TicketConexion';
 import type { BorradorTv } from './useBorradorTv';
-import './turnos.css';
+import { Insignia } from '@/components/ecognia/Insignias';
 
 /**
  * Pantalla de turnos (TV o tablet de la sala de espera) dentro de Horarios, como en el CRM: el estado de un vistazo
@@ -18,10 +18,10 @@ export function Turnos({ t, d }: { t: BorradorTv; d: DatosTurnos }) {
   const dd = { ...d, token };
   return (
     <>
-      <div className="cfg-tv-estado">
-        <span className={token ? 'is-on' : ''}><Icono n="link" /> {token ? 'Enlace activo' : 'Sin enlace'}</span>
-        <span className={t.aj.tv_voz ? 'is-on' : ''}><Icono n="volume-2" /> Voz {t.aj.tv_voz ? 'activa' : 'apagada'}</span>
-        <span className={t.aj.tv_ticket_auto ? 'is-on' : ''}><Icono n="printer" /> Ticket {t.aj.tv_ticket_auto ? 'automático' : 'manual'}</span>
+      <div className="flex flex-wrap gap-2">
+        <Insignia tono={token ? 'ok' : 'neutro'} icono="link">{token ? 'Enlace activo' : 'Sin enlace'}</Insignia>
+        <Insignia tono={t.aj.tv_voz ? 'ok' : 'neutro'} icono="volume-2">Voz {t.aj.tv_voz ? 'activa' : 'apagada'}</Insignia>
+        <Insignia tono={t.aj.tv_ticket_auto ? 'ok' : 'neutro'} icono="printer">Ticket {t.aj.tv_ticket_auto ? 'automático' : 'manual'}</Insignia>
       </div>
       <PestanasGoo etiqueta="Pantalla de turnos" activa={pest} onCambiar={setPest} pestanas={[
         { valor: 'pantalla', etiqueta: 'Pantalla', icono: 'monitor' }, { valor: 'voz', etiqueta: 'Llamado y voz', icono: 'megaphone' },

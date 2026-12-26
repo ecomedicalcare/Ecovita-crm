@@ -1,8 +1,7 @@
-import { Link } from 'react-router-dom';
-import { Icono } from '@/kit';
+import { BotonEnlace, CampoNumero, Icono } from '@/kit';
 import { Tarjeta } from '../empresa/piezas';
 import { MarcoSeccion, useSeccion } from './useSeccion';
-import './pacs.css';
+import { CAMPOS as REJILLA } from '../clases';
 
 /**
  * Mi empresa › Metas del panel (Dashboard dash-6, decisión 8 de Carlos): la meta de cada indicador. 0 = sin meta.
@@ -20,17 +19,13 @@ const CAMPOS: [string, string, string, string, number, string][] = [
 export function Metas() {
   const s = useSeccion('metas');
   return (
-    <MarcoSeccion s={s} titulo="Metas del panel">{() => (
+    <MarcoSeccion s={s} titulo="metas del panel">{() => (
       <Tarjeta id="cfgMetas" icono="target" tinte="indigo" titulo="Metas de los indicadores" desc="0 = sin meta. Se ven en el panel principal de cada usuario según sus permisos"
-        extra={<Link className="ck-btn ck-btn--ghost ck-btn--sm" to="/"><Icono n="layout-dashboard" /> Abrir el panel</Link>}>
-        <div className="cfg-inv-grid">
-          {CAMPOS.map(([k, t, ico, suf, paso, hint]) => (
-            <label key={k} className="ck-field">
-              <span className="ck-lbl"><Icono n={ico} /> {t}</span>
-              <span className="cfg-sufijo"><input type="number" className="ck-input" min={0} step={paso} value={s.b<number>(k)}
-                onChange={(x) => s.poner(k, Math.max(0, Math.round(Number(x.target.value)) || 0))} /><em>{suf}</em></span>
-              <small className="cfg-hint">{hint}</small>
-            </label>
+        extra={<BotonEnlace variante="ghost" tamano="sm" icono="layout-dashboard" href="/">Abrir el panel</BotonEnlace>}>
+        <div className={REJILLA}>
+          {CAMPOS.map(([k, t, ico, suf, , hint]) => (
+            <CampoNumero key={k} etiqueta={<><Icono n={ico} /> {t}</>} unidad={suf} min={0} ayuda={hint} valor={s.b<number>(k)}
+              onCambiar={(v) => s.poner(k, Math.max(0, Math.round(Number(v)) || 0))} />
           ))}
         </div>
       </Tarjeta>

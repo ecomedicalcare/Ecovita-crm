@@ -1,42 +1,41 @@
-import { Suspense, lazy, useEffect } from 'react';
-import { Link, useLocation, useSearchParams } from 'react-router-dom';
+import { Suspense, lazy, useEffect, type ComponentType, type LazyExoticComponent } from 'react';
+import { useLocation, useSearchParams } from 'react-router-dom';
 import { AREAS_CFG, AREA_HUB } from '@ecovita/shared';
-import { Alternar, Icono, PestanasGoo, Vacio, confirmar, type PestanaGoo } from '@/kit';
+import { Alternar, BotonEnlace, CabeceraPagina, Cargando, Pagina, PestanasGoo, Vacio, confirmar, type PestanaGoo } from '@/kit';
 import { useConsulta } from '@/lib/consulta';
 import { tituloPestana } from '@/marco/marca';
 import * as api from './api';
-import { Empresa } from './empresa/Empresa';
-import { Certificados } from './secciones/Certificados';
-import { Evaluaciones } from './secciones/Evaluaciones';
-import { Legales } from './secciones/Legales';
-import { HistoriaClinica } from './secciones/HistoriaClinica';
-import { Inventario } from './secciones/Inventario';
-import { Metas } from './secciones/Metas';
-import { Contactos } from './secciones/Contactos';
-import { ItemsCfg } from './secciones/ItemsCfg';
-import { Medicos } from './secciones/Medicos';
-import { Pacs } from './secciones/Pacs';
-import { IaApis } from './secciones/IaApis';
-import { AsistenteEco } from './eco/AsistenteEco';
-import { Seguridad } from './secciones/Seguridad';
-import { Permisos } from './secciones/Permisos';
-import { Bitacora } from './bitacora/Bitacora';
-import { Notificaciones } from './hub/Notificaciones';
-import { Smtp } from './hub/Smtp';
-import { Comprobantes } from './finanzas/Comprobantes';
-import { ComprasCfg } from './finanzas/ComprasCfg';
-import { Sucursales } from './finanzas/sucursales/Sucursales';
-import { ContabilidadCfg } from './finanzas/ContabilidadCfg';
-import { FacturacionElectronica } from './finanzas/ecf/FacturacionElectronica';
-import { Caja, Facturacion } from './finanzas/FacturacionCaja';
-import { Impuestos } from './finanzas/Impuestos';
-import { PerfilTributario } from './finanzas/PerfilTributario';
-import { NotaEvolucion } from './secciones/NotaEvolucion';
 import { EnEspera, Pendiente, SinPermiso } from './Paneles';
-import './configuracion.css';
 
 // cfg-nom: los ajustes de Nómina son sus mismas pantallas; llegan solo al abrir el área
 const ConfigNomina = lazy(() => import('../nomina/ConfigNomina'));
+
+/**
+ * Cada sección llega sola al abrirla (M4 de Configuración, 26-dic-2026): el área abre con lo mínimo y la sección se
+ * carga en su propio trozo. Al pasar o enfocar una pestaña (también al tocarla) se baja su sección, así cambiar de
+ * pestaña no espera y no se gastan datos en lo que no se abre. La clave es la `tab` de la sección (o `items`, que comparte tab con Inventario).
+ */
+type Cargador = () => Promise<Record<string, unknown>>;
+const CARGAS: Record<string, [Cargador, string]> = {
+  hc: [() => import('./secciones/HistoriaClinica'), 'HistoriaClinica'], notaevolucion: [() => import('./secciones/NotaEvolucion'), 'NotaEvolucion'],
+  certificados: [() => import('./secciones/Certificados'), 'Certificados'], evaluaciones: [() => import('./secciones/Evaluaciones'), 'Evaluaciones'],
+  legales: [() => import('./secciones/Legales'), 'Legales'], pacs: [() => import('./secciones/Pacs'), 'Pacs'], ia: [() => import('./secciones/IaApis'), 'IaApis'],
+  asistente: [() => import('./eco/AsistenteEco'), 'AsistenteEco'], inventario: [() => import('./secciones/Inventario'), 'Inventario'],
+  metas: [() => import('./secciones/Metas'), 'Metas'], contactos: [() => import('./secciones/Contactos'), 'Contactos'], items: [() => import('./secciones/ItemsCfg'), 'ItemsCfg'],
+  especialidades: [() => import('./secciones/Medicos'), 'Medicos'], seguridad: [() => import('./secciones/Seguridad'), 'Seguridad'],
+  permisos: [() => import('./secciones/Permisos'), 'Permisos'], bitacora: [() => import('./bitacora/Bitacora'), 'Bitacora'],
+  notificaciones: [() => import('./hub/Notificaciones'), 'Notificaciones'], smtp: [() => import('./hub/Smtp'), 'Smtp'],
+  perfil_tributario: [() => import('./finanzas/PerfilTributario'), 'PerfilTributario'], impuestos: [() => import('./finanzas/Impuestos'), 'Impuestos'],
+  comprobantes: [() => import('./finanzas/Comprobantes'), 'Comprobantes'], facturacion_electronica: [() => import('./finanzas/ecf/FacturacionElectronica'), 'FacturacionElectronica'],
+  facturacion: [() => import('./finanzas/FacturacionCaja'), 'Facturacion'], caja: [() => import('./finanzas/FacturacionCaja'), 'Caja'],
+  sucursales: [() => import('./finanzas/sucursales/Sucursales'), 'Sucursales'], compras: [() => import('./finanzas/ComprasCfg'), 'ComprasCfg'],
+  contabilidad: [() => import('./finanzas/ContabilidadCfg'), 'ContabilidadCfg'],
+};
+const SECCION: Record<string, LazyExoticComponent<ComponentType>> = Object.fromEntries(Object.entries(CARGAS).map(([k, [f, n]]) =>
+  [k, lazy(() => f().then((m) => ({ default: m[n] as ComponentType })))]));
+const Empresa = lazy(() => import('./empresa/Empresa').then((m) => ({ default: m.Empresa })));
+const claveDe = (x: { clave: string; tab: string }) => (x.clave === 'items' ? 'items' : x.tab);
+const precargados = new Set<string>();
 
 /**
  * Un área de Configuraciones (/configuracion/<area>?s=<seccion>): el encabezado del CRM «Configuraciones / sección» con
@@ -50,60 +49,43 @@ export default function PaginaArea() {
   const [sp, setSp] = useSearchParams();
   const s = a?.secciones.find((x) => x.clave === sp.get('s')) ?? a?.secciones[0];
   useEffect(() => { document.title = tituloPestana(a ? `${s?.titulo ?? a.titulo} · Configuración` : 'Configuración'); }, [a, s]);
-  if (!a || !s) return <div className="ck-page"><Vacio icono="settings" titulo="Área no encontrada" detalle="Vuelve al centro de configuración desde el menú." /></div>;
+  if (!a || !s) return <Pagina><Vacio icono="settings" titulo="Área no encontrada" detalle="Vuelve al centro de configuración desde el menú." /></Pagina>;
 
   const permitidas = c?.permitidas ?? [];
   const pest: PestanaGoo[] = a.secciones.map((x) => ({ valor: x.clave, etiqueta: x.titulo, icono: c && !permitidas.includes(x.tab) ? 'lock' : x.icono, color: x.color }));
   const cambiar = async (v: string) => {
-    if (document.querySelector('.cfg-guardar') && !(await confirmar({ title: 'Tienes cambios sin guardar', html: 'Si cambias de sección se pierden. ¿Cambiar igual?', confirmButtonText: 'Cambiar' })).isConfirmed) return;
+    if (document.querySelector('[data-cfg-sucio]') && !(await confirmar({ title: 'Tienes cambios sin guardar', html: 'Si sales de esta sección, los cambios se pierden.', confirmButtonText: 'Salir sin guardar' })).isConfirmed) return;
     setSp((q) => { q.set('s', v); return q; }, { replace: true });
   };
   const puede = !c || permitidas.includes(s.tab);
+  // Intención de abrir una pestaña (pasar, enfocar o tocar): se baja su sección antes del clic
+  const intencion = (e: { target: EventTarget }) => {
+    const v = (e.target as HTMLElement).closest<HTMLElement>('[data-v]')?.dataset.v, x = a.secciones.find((y) => y.clave === v);
+    const k = x && claveDe(x);
+    if (k && !precargados.has(k)) { precargados.add(k); void CARGAS[k]?.[0](); }
+  };
   // Datos y logos / Firma y sello comparten borrador: cambiar entre ellas no pierde nada
   const elegir = (v: string) => (mismaForma(v) ? setSp((q) => { q.set('s', v); return q; }, { replace: true }) : void cambiar(v));
   const mismaForma = (v: string) => a.clave === 'empresa' && ['datos', 'identidad', 'firma'].includes(v) && ['datos', 'identidad', 'firma'].includes(s.clave);
   return (
-    <div className="ck-page ck-apilado cfg-page" style={{ ['--cfg-tc' as string]: s.color }}>
-      <header className="ck-header cfg-header">
-        <span className="cfg-header__ico" aria-hidden="true"><Icono n={a.espera ? 'hourglass' : s.icono} /></span>
-        <div><h1 className="ck-title">{a.titulo} <span className="cfg-header__sep" aria-hidden="true">/</span> <span className="cfg-header__sec">{a.espera ? 'En espera' : s.titulo}</span></h1>
-          <p className="ck-sub">{a.espera ? a.desc : s.desc}</p></div>
-        <Link className="ck-btn ck-btn--ghost ck-btn--sm cfg-header__volver" to="/configuracion"><Icono n="layout-grid" /> Centro</Link>
-      </header>
+    <Pagina>
+      <CabeceraPagina icono={a.espera ? 'hourglass' : s.icono} sub={a.espera ? a.desc : s.desc}
+        titulo={<>{a.titulo} <span className="mx-0.5 font-semibold text-muted-foreground" aria-hidden="true">/</span> <span className="text-muted-foreground">{a.espera ? 'En espera' : s.titulo}</span></>}
+        acciones={<BotonEnlace variante="ghost" tamano="sm" icono="layout-grid" href="/configuracion">Centro</BotonEnlace>} />
       {a.espera ? <EnEspera a={a} /> : <>
         {/* PestanasGoo para 3 secciones o más; con 2, Alternar (reglas del kit) */}
-        {a.secciones.length > 2 ? <PestanasGoo etiqueta={`Secciones de ${a.titulo}`} pestanas={pest} activa={s.clave} onCambiar={elegir} />
+        {a.secciones.length > 2 ? <div className="min-w-0" onPointerOver={intencion} onFocus={intencion}><PestanasGoo etiqueta={`Secciones de ${a.titulo}`} pestanas={pest} activa={s.clave} onCambiar={elegir} /></div>
           : a.secciones.length === 2 && <Alternar className="self-start" etiqueta={`Secciones de ${a.titulo}`} valor={s.clave} onCambiar={elegir} opciones={pest.map((p) => ({ valor: p.valor, etiqueta: p.etiqueta }))} />}
-        <div role="tabpanel" className="cfg-panel">
+        <div role="tabpanel" className="flex min-w-0 flex-col gap-4">
           {!puede ? <SinPermiso s={s} permitidas={permitidas} />
-            : a.clave === 'nomina' ? <Suspense fallback={<div className="eco-esqueleto" aria-busy="true"><i /><i /><i /></div>}><ConfigNomina tab={s.tab} /></Suspense>
-            : a.clave === 'empresa' ? <Empresa s={s} />
-              : s.tab === 'hc' ? <HistoriaClinica />
-                : s.tab === 'notaevolucion' ? <NotaEvolucion />
-                  : s.tab === 'certificados' ? <Certificados />
-                    : s.tab === 'evaluaciones' ? <Evaluaciones />
-                      : s.tab === 'legales' ? <Legales />
-                        : s.tab === 'pacs' ? <Pacs />
-                          : s.tab === 'ia' ? <IaApis />
-                          : s.tab === 'asistente' ? <AsistenteEco />
-                          : s.tab === 'inventario' ? <Inventario />
-                          : s.tab === 'metas' ? <Metas />
-                          : s.tab === 'contactos' ? <Contactos />
-                          : s.clave === 'items' ? <ItemsCfg />
-                            : s.tab === 'especialidades' ? <Medicos />
-                              : s.tab === 'seguridad' ? <Seguridad />
-                                : s.tab === 'permisos' ? <Permisos />
-                                  : s.tab === 'bitacora' ? <Bitacora />
-                                    : s.tab === 'notificaciones' ? <Notificaciones />
-                                      : s.tab === 'smtp' ? <Smtp />
-                                        : s.tab === 'perfil_tributario' ? <PerfilTributario />
-                                          : s.tab === 'impuestos' ? <Impuestos />
-                                            : s.tab === 'comprobantes' ? <Comprobantes />
-                                              : s.tab === 'facturacion_electronica' ? <FacturacionElectronica />
-                                                : s.tab === 'facturacion' ? <Facturacion /> : s.tab === 'sucursales' ? <Sucursales /> : s.tab === 'caja' ? <Caja /> : s.tab === 'compras' ? <ComprasCfg /> : s.tab === 'contabilidad' ? <ContabilidadCfg />
+            : a.clave === 'nomina' ? <Suspense fallback={<Cargando />}><ConfigNomina tab={s.tab} /></Suspense>
+            : a.clave === 'empresa' ? <Suspense fallback={<Cargando />}><Empresa s={s} /></Suspense>
+              : SECCION[claveDe(s)] ? <Suspense fallback={<Cargando />}><Vista c={SECCION[claveDe(s)]!} /></Suspense>
                   : <Pendiente s={s} />}
         </div>
       </>}
-    </div>
+    </Pagina>
   );
 }
+
+function Vista({ c: C }: { c: ComponentType }) { return <C />; }

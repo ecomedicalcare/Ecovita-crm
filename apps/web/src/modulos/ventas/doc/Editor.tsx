@@ -78,7 +78,7 @@ export function Editor({ doc, tipo, paciente = 0, item }: { doc?: DocVenta; tipo
   /** BTN-003: un borrador sin número ni NCF se descarta (la API lo borra con deleted_at). */
   const descartar = async () => {
     if (!doc || !(await confirmar({ title: '¿Descartar el borrador?', text: 'Se quita de Ventas. No tiene número ni comprobante fiscal.', confirmButtonText: 'Descartar', icon: 'warning' })).isConfirmed) return;
-    try { toast('ok', (await api.anular(doc.id, '', '')).mensaje); flushSync(() => setSucio(false)); ir('/ventas?vista=borradores', { replace: true }); } catch (e) { toast('error', e instanceof Error ? e.message : String(e)); }
+    try { toast('ok', (await api.descartarBorrador(doc.id)).mensaje); flushSync(() => setSucio(false)); ir('/ventas?vista=borradores', { replace: true }); } catch (e) { toast('error', e instanceof Error ? e.message : String(e)); }
   };
 
   return (
@@ -94,7 +94,7 @@ export function Editor({ doc, tipo, paciente = 0, item }: { doc?: DocVenta; tipo
       <Cliente valor={f.cliente} onCambiar={(c) => { poner('cliente', c); poner('atendido', null); }} atendido={f.atendido} onAtendido={cot ? undefined : (a) => poner('atendido', a)} />
       <Tarjeta aria-label="Datos del documento" clase="gap-4">
         <h2 className={TITULO}><Icono n="calendar" /> Datos {cot ? 'de la cotización' : 'de la factura'}</h2>
-        <div className="grid grid-cols-1 gap-4 xs:grid-cols-2 lg:grid-cols-4">
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
           <Fecha etiqueta="Fecha" valor={f.fecha} onCambiar={(v) => poner('fecha', v)} />
           <Fecha etiqueta={cot ? 'Válida hasta' : 'Vence'} valor={f.vence} min={f.fecha} placeholder="Sin vencimiento" onCambiar={(v) => poner('vence', v)} />
           {!cot && <Seleccion etiqueta="Comprobante" valor={String(f.ncf_tipo_id)} onCambiar={(v) => poner('ncf_tipo_id', Number(v))}

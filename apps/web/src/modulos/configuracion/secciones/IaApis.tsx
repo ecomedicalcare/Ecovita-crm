@@ -1,7 +1,7 @@
 import { useState } from 'react';
-import { Link } from 'react-router-dom';
 import { PROVEEDORES_IA, proveedorIa, type DefProveedorIa } from '@ecovita/shared';
-import { Alternar, Boton, Campo, Icono, toast } from '@/kit';
+import { Alternar, Boton, BotonEnlace, Campo, Icono, toast } from '@/kit';
+import { Insignia } from '@/components/ecognia/Insignias';
 import { api } from '@/lib/api';
 import { cn } from '@/lib/utils';
 import { Tarjeta } from '../empresa/piezas';
@@ -24,7 +24,7 @@ function TarjetaProveedor({ s, p, elegido, servidor }: { s: Seccion; p: DefProve
   const guardada = !!(s.d?.extra as { secretos?: Record<string, boolean> } | undefined)?.secretos?.[p.clave] || (p.k === 'claude' && servidor);
   return (
     <Tarjeta icono="key-round" tinte={elegido ? 'violet' : 'blue'} titulo={`${p.t} · ${p.empresa}`} desc={p.nota}
-      extra={<span className={cn('ck-tag', guardada ? 'ck-tag--ok' : '')}>{elegido ? 'En uso · ' : ''}{guardada ? 'Clave guardada' : 'Sin clave'}</span>}>
+      extra={<Insignia tono={guardada ? 'ok' : 'neutro'}>{elegido ? 'En uso · ' : ''}{guardada ? 'Clave guardada' : 'Sin clave'}</Insignia>}>
       <div className="grid gap-4 md:grid-cols-2">
         <Campo etiqueta="Clave de la API" type="password" autoComplete="new-password" spellCheck={false} value={s.b<string>(p.clave) ?? ''}
           placeholder={guardada ? '•••••••• (vacío = no cambiarla)' : 'Pégala aquí'} onChange={(e) => s.poner(p.clave, e.target.value)}
@@ -45,7 +45,7 @@ export function IaApis() {
     try { setPrueba(await api<{ ok: boolean; msg: string }>('/api/pacs/ia_verificar', { method: 'POST', body: '{}' })); } catch (e) { toast('error', (e as Error).message); } finally { setOcupado(false); }
   };
   return (
-    <MarcoSeccion s={s} titulo="IA y APIs">{() => {
+    <MarcoSeccion s={s} titulo="IA y API">{() => {
       const usos = (s.d!.extra as { usos?: Usos }).usos, elegido = proveedorIa(s.b<string>('ia_proveedor'));
       const orden = [elegido, ...PROVEEDORES_IA.filter((p) => p.k !== elegido.k)];
       return <>
@@ -68,8 +68,8 @@ export function IaApis() {
             {USOS.map((u) => (
               <li key={u.k} className="flex flex-wrap items-center gap-2 rounded-xl border border-border p-2 text-sm [&>svg]:size-4 [&>svg]:text-muted-foreground">
                 <Icono n={u.icono} /><span className="min-w-0 flex-1"><b>{u.t}</b><small className="block text-muted-foreground">{u.d}</small></span>
-                <span className={cn('ck-tag', usos?.[u.k] ? 'ck-tag--ok' : '')}>{usos?.[u.k] ? 'Encendido' : 'Apagado'}</span>
-                <Link className="ck-btn ck-btn--ghost ck-btn--sm" to={u.ruta}>Abrir</Link>
+                <Insignia tono={usos?.[u.k] ? 'ok' : 'neutro'}>{usos?.[u.k] ? 'Activo' : 'Inactivo'}</Insignia>
+                <BotonEnlace variante="ghost" tamano="sm" href={u.ruta}>Abrir</BotonEnlace>
               </li>))}
           </ul>
         </Tarjeta>

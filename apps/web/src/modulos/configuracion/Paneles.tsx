@@ -1,52 +1,69 @@
+import type { ReactNode } from 'react';
 import { Link } from 'react-router-dom';
 import { AREAS_CFG, CFG_SOLO_SUPER, type AreaCfg, type SeccionCfg } from '@ecovita/shared';
-import { Icono } from '@/kit';
+import { BotonEnlace, Icono, Tarjeta } from '@/kit';
+import { AYUDA, CHIPS, ICONO_TONO, SUBTITULO } from './clases';
 
 /**
  * Paneles de una sección que no se dibuja: sin permiso (tarjeta «No tienes permiso…» del CRM, RONDA 37, con lo que sí
- * puede configurar), área en espera (decisión de Carlos) y sección todavía no migrada (se abre en el CRM o en la
- * pantalla de Ecognia donde ya vive).
+ * puede configurar), área en espera (decisión de Carlos) y sección todavía no migrada (se abre en la pantalla de Ecognia
+ * donde ya vive). El color de la sección viaja en --k.
  */
+const tono = (color: string) => ({ ['--k' as string]: color });
+const TEXTO = 'm-0 leading-relaxed text-muted-foreground';
+const TITULO = 'm-0 text-lg font-bold';
+
 export function SinPermiso({ s, permitidas }: { s: SeccionCfg; permitidas: string[] }) {
   const solo = (CFG_SOLO_SUPER as readonly string[]).includes(s.tab);
   const suyas = AREAS_CFG.flatMap((a) => a.secciones.filter((x) => permitidas.includes(x.tab)).map((x) => ({ a, x })));
   return (
-    <div className="cfg-bloq" style={{ ['--tc' as string]: s.color }}>
-      <div className="ck-card cfg-bloq__card" role="alert">
-        <div className="cfg-bloq__arte" aria-hidden="true"><span className="cfg-bloq__halo" /><span className="cfg-bloq__sec"><Icono n={s.icono} /></span><span className="cfg-bloq__candado"><Icono n="lock" /></span></div>
-        <div><small>Configuraciones · {s.titulo}</small><h2>No tienes permiso para configurar esta sección</h2>
-          <p>{solo ? <>«{s.titulo}» la configura únicamente el superadministrador, porque protege el acceso de todos.</>
+    <div className="grid gap-6" style={tono(s.color)}>
+      <Tarjeta clase="flex-row items-center max-sm:flex-col max-sm:items-start" role="alert">
+        <div className="relative grid size-22 flex-none place-items-center" aria-hidden="true">
+          <span className="absolute inset-0 rounded-full bg-k/12" />
+          <span className="relative grid size-14 place-items-center rounded-2xl bg-k text-white [&_svg]:size-6"><Icono n={s.icono} /></span>
+          <span className="absolute right-1 bottom-1 grid size-8 place-items-center rounded-full bg-card text-destructive-texto shadow-md"><Icono n="lock" /></span>
+        </div>
+        <div className="flex min-w-0 flex-col gap-2"><small className={SUBTITULO}>Configuraciones · {s.titulo}</small><h2 className={TITULO}>No tienes permiso para configurar esta sección</h2>
+          <p className={TEXTO}>{solo ? <>«{s.titulo}» la configura únicamente el superadministrador, porque protege el acceso de todos.</>
             : <>Para cambiar algo en «{s.titulo}», contacta al superadministrador: puede darte el permiso en <b>Usuarios › Permisos › Configuraciones por sección</b>.</>}</p></div>
-      </div>
+      </Tarjeta>
       {suyas.length > 0 && (
-        <div className="cfg-bloq__suyas"><span><Icono n="key-round" /> Lo que sí puedes configurar</span>
-          <div>{suyas.map(({ a, x }) => <Link key={a.clave + x.clave} className="cfg-chip" style={{ ['--tc' as string]: x.color }} to={`/configuracion/${a.clave}?s=${x.clave}`}><Icono n={x.icono} /> {x.titulo}</Link>)}</div>
+        <div className="flex flex-col gap-2"><span className="flex items-center gap-2 text-sm font-bold text-muted-foreground"><Icono n="key-round" /> Lo que sí puedes configurar</span>
+          <div className={CHIPS}>{suyas.map(({ a, x }) => (
+            <Link key={a.clave + x.clave} style={tono(x.color)} to={`/configuracion/${a.clave}?s=${x.clave}`}
+              className="inline-flex min-h-10 items-center gap-1.5 rounded-full border border-k/30 bg-k/12 px-4 text-sm font-bold text-foreground no-underline pointer-coarse:min-h-12 [&_svg]:text-k">
+              <Icono n={x.icono} /> {x.titulo}</Link>))}</div>
         </div>)}
     </div>
   );
 }
 
+/** Tarjeta con el ícono de la sección o del área, para lo que todavía no se configura aquí. */
+function Aviso({ color, icono, rotulo, titulo, children }: { color: string; icono: string; rotulo: string; titulo: string; children: ReactNode }) {
+  return (
+    <Tarjeta clase="flex-row items-start max-sm:flex-col" style={tono(color)}>
+      <span className={ICONO_TONO}><Icono n={icono} /></span>
+      <div className="flex min-w-0 flex-col gap-2"><small className={SUBTITULO}>{rotulo}</small><h2 className={TITULO}>{titulo}</h2>{children}</div>
+    </Tarjeta>
+  );
+}
+
 export function EnEspera({ a }: { a: AreaCfg }) {
   return (
-    <div className="ck-card cfg-espera" style={{ ['--tc' as string]: a.color }}>
-      <span className="cfg-espera__ico"><Icono n="hourglass" /></span>
-      <div><small>{a.titulo} · en espera</small><h2>Esta área se define más adelante</h2><p>{a.espera}</p>
-        <p className="cfg-hint">Se construye en Ecognia en una próxima ronda.</p>
-      </div>
-    </div>
+    <Aviso color={a.color} icono="hourglass" rotulo={`${a.titulo} · en espera`} titulo="Esta área todavía no está disponible">
+      <p className={TEXTO}>{a.espera}</p><p className={AYUDA}>Aparecerá aquí cuando esté lista.</p>
+    </Aviso>
   );
 }
 
 export function Pendiente({ s }: { s: SeccionCfg }) {
-  return (
-    <div className="ck-card cfg-espera" style={{ ['--tc' as string]: s.color }}>
-      <span className="cfg-espera__ico"><Icono n={s.icono} /></span>
-      <div><small>{s.titulo}</small>
-        {s.enlace
-          ? <><h2>Se configura en su propia pantalla</h2><p>{s.desc}. Ya está en Ecognia: ábrela desde aquí.</p>
-            <div className="cfg-espera__btns"><Link className="ck-btn ck-btn--primary ck-btn--sm" to={s.enlace.ruta}><Icono n="arrow-right" /> {s.enlace.texto}</Link></div></>
-          : <><h2>Esta sección llega en una próxima ronda</h2><p>{s.desc}. Se construye en Ecognia; todavía no se puede configurar.</p></>}
-      </div>
-    </div>
-  );
+  return s.enlace
+    ? <Aviso color={s.color} icono={s.icono} rotulo={s.titulo} titulo="Se configura en su propia pantalla">
+      <p className={TEXTO}>{s.desc}. Ya está en Ecognia: ábrela desde aquí.</p>
+      <div><BotonEnlace variante="primary" tamano="sm" icono="arrow-right" href={s.enlace.ruta}>{s.enlace.texto}</BotonEnlace></div>
+    </Aviso>
+    : <Aviso color={s.color} icono={s.icono} rotulo={s.titulo} titulo="Esta sección todavía no está disponible">
+      <p className={TEXTO}>{s.desc}. Se construye en Ecognia; todavía no se puede configurar.</p>
+    </Aviso>;
 }

@@ -1,5 +1,5 @@
-import { Link } from 'react-router-dom';
-import { Boton, Deslizable, Icono, Interruptor, MiniMedidor, nf, toast } from '@/kit';
+import { Boton, BotonEnlace, CampoNumero, Deslizable, Icono, Interruptor, MiniMedidor, Rotulo, nf, toast } from '@/kit';
+import { Chip } from '@/components/ecognia/Chips';
 import { api } from '@/lib/api';
 import { cn } from '@/lib/utils';
 import { AjustesIa } from '../../pacs/retencion/AjustesIa';
@@ -10,7 +10,7 @@ import { PacsCorreo, PacsRetencion } from './PacsPartes';
 import { PacsEquipos } from './PacsEquipos';
 import { PacsPuente } from './PacsPuente';
 import { MarcoSeccion, useSeccion, type Seccion } from './useSeccion';
-import './legales.css';
+import { AYUDA, CELDA, CELDA_PRINCIPAL, LOGO_CELDA, NAV_SECCIONES, VISTAZO } from '../clases';
 
 /**
  * Servicios y operación › PACS = pestaña «pacs» del CRM (RONDA 34): de un vistazo, Flujo de trabajo, Vigencia, Correo al
@@ -39,7 +39,7 @@ function Flujo({ s }: { s: Seccion }) {
   };
   return (
     <Tarjeta id="cfgPxFlujo" icono="list-checks" tinte="blue" titulo="Flujo de trabajo" desc="Cómo abre la lista de PACS y cuándo un estudio sin informe se considera atrasado">
-      <span className="ck-lbl">La lista de PACS abre</span>
+      <Rotulo>La lista de PACS abre</Rotulo>
       <div className="grid grid-cols-1 gap-2 md:grid-cols-2" role="radiogroup" aria-label="Vista por defecto de la lista">
         {([['paciente', 'users-round', 'Por paciente', 'Cada paciente una sola vez, con su estudio más reciente y su historial. Recomendado.'],
           ['estudio', 'list', 'Por estudio', 'Una fila por estudio, como antes. Útil para trabajo masivo.']] as const).map(([v, ic, t, d]) => (
@@ -47,8 +47,8 @@ function Flujo({ s }: { s: Seccion }) {
             <Demo v={v} />
             <span className="flex min-w-0 flex-col gap-2"><b className="inline-flex items-center gap-2 text-sm"><Icono n={ic} /> {t}</b><small className="text-xs text-muted-foreground">{d}</small></span></button>))}
       </div>
-      <small className="cfg-hint">Es la vista con que abre para todos. Cada persona puede cambiarla en la lista y PACS le recuerda su elección.</small>
-      <span className="ck-lbl"><Icono n="bell" /> Un estudio sin informe firmado está atrasado a los</span>
+      <small className={AYUDA}>Es la vista con que abre para todos. Cada persona puede cambiarla en la lista y PACS le recuerda su elección.</small>
+      <Rotulo><Icono n="bell" /> Un estudio sin informe firmado está atrasado a los</Rotulo>
       <Rango s={s} k="pacs_recordatorio_dias" min={1} max={30} paso={1} unidad="días" etiqueta="Días para considerarlo atrasado" />
       <Fila titulo="Correo-resumen diario de estudios atrasados" desc={<>Llega a <b>{(s.d!.extra.admin as string) || 'la dirección de Correo SMTP (sin configurar)'}</b>, urgentes primero</>}>
         <Interruptor checked={s.b<boolean>('pacs_recordatorio_activo')} onChange={(e) => s.poner('pacs_recordatorio_activo', e.target.checked)} aria-label="Correo-resumen diario" /></Fila>
@@ -65,9 +65,9 @@ function Vigencia({ s }: { s: Seccion }) {
   return (
     <Tarjeta id="cfgPxVig" icono="calendar-clock" tinte="emerald" titulo="Vigencia del informe firmado" desc="Hasta cuándo el informe se considera válido en la lista, en el PDF y en la página «Verificar PACS» del QR">
       <div className="flex flex-wrap items-center gap-2" role="radiogroup" aria-label="Meses de vigencia">
-        {[3, 6, 12, 24].map((x) => <button key={x} type="button" role="radio" aria-checked={m === x} className={cn('ck-chip', m === x && 'is-active')} onClick={() => s.poner('pacs_vigencia_meses', x)}>{x} meses</button>)}
-        <button type="button" role="radio" aria-checked={otra} className={cn('ck-chip', otra && 'is-active')} onClick={() => !otra && s.poner('pacs_vigencia_meses', 9)}>Otra</button>
-        {otra && <input type="number" className="ck-input w-20" min={1} max={24} value={m} aria-label="Meses (1 a 24)" onChange={(e) => s.poner('pacs_vigencia_meses', Math.max(1, Math.min(24, Math.round(Number(e.target.value)) || 1)))} />}
+        {[3, 6, 12, 24].map((x) => <Chip key={x} role="radio" aria-checked={m === x} seleccionado={m === x} onClick={() => s.poner('pacs_vigencia_meses', x)}>{x} meses</Chip>)}
+        <Chip role="radio" aria-checked={otra} seleccionado={otra} onClick={() => !otra && s.poner('pacs_vigencia_meses', 9)}>Otra</Chip>
+        {otra && <CampoNumero className="w-24" min={1} max={24} valor={m} aria-label="Meses (1 a 24)" onCambiar={(v) => s.poner('pacs_vigencia_meses', Math.max(1, Math.min(24, Math.round(Number(v)) || 1)))} />}
       </div>
       <div className="flex flex-wrap items-center gap-4 rounded-md bg-muted p-4" aria-live="polite">
         {punto('signature', 'Se firma', 'hoy')}
@@ -77,7 +77,7 @@ function Vigencia({ s }: { s: Seccion }) {
         </span>
         {punto('alarm-clock', 'Vence', fechaLarga(vence))}
       </div>
-      <small className="cfg-hint">La vigencia se cuenta desde la firma, así que el cambio aplica también a los informes ya firmados. Recomendado: 6 meses.</small>
+      <small className={AYUDA}>La vigencia se cuenta desde la firma, así que el cambio aplica también a los informes ya firmados. Recomendado: 6 meses.</small>
     </Tarjeta>
   );
 }
@@ -91,7 +91,7 @@ function Plantillas({ pl }: { pl: Record<string, number> }) {
         <div className="flex flex-1 flex-wrap gap-2">{MOD.filter(([k]) => k !== 'OTR' || pl[k]).map(([k, l, c]) => (
           <span key={k} className={cn('grid grid-cols-2 items-baseline gap-x-2 rounded-md p-2 font-extrabold', c, !pl[k] && 'opacity-50')}>
             <b>{k}</b>{pl[k] ?? 0}<small className="col-span-2 text-2xs font-semibold text-muted-foreground">{l}</small></span>))}</div>
-        <Link className="ck-btn ck-btn--soft" to="/pacs/plantillas"><Icono n="layout-template" /> Abrir Plantillas de informe</Link>
+        <BotonEnlace variante="soft" icono="layout-template" href="/pacs/plantillas">Abrir Plantillas de informe</BotonEnlace>
       </div>
     </Tarjeta>
   );
@@ -100,19 +100,19 @@ function Plantillas({ pl }: { pl: Record<string, number> }) {
 export function Pacs() {
   const s = useSeccion('pacs');
   return (
-    <MarcoSeccion s={s} titulo="configuración PACS">{() => {
+    <MarcoSeccion s={s} titulo="PACS">{() => {
       const e = s.d!.extra as Record<string, number> & { plantillas: Record<string, number>; ultimo: { fecha: string; movidos: number } | null }, vig = s.b<number>('pacs_vigencia_meses');
       const on = s.b<boolean>('pacs_purga_activa');
       return <>
-        <section className="cfg-hero" aria-label="De un vistazo">
-          <div className="cfg-hero__main"><span className="cfg-hero__logo"><Icono n="monitor" /></span>
-            <div><small>PACS Imágenes Médicas</small><b>{nf(e.est ?? 0)} estudios activos</b><span>de {nf(e.pac ?? 0)} paciente{e.pac === 1 ? '' : 's'} · {nf(e.pap ?? 0)} en la papelera</span></div></div>
-          <div><small>Informes firmados vigentes</small><MiniMedidor valor={e.vig ?? 0} total={e.firm ?? 0} />
+        <section className={VISTAZO} aria-label="De un vistazo">
+          <div className={CELDA_PRINCIPAL}><span className={LOGO_CELDA}><Icono n="monitor" /></span>
+            <div className={CELDA}><small>PACS Imágenes Médicas</small><b>{nf(e.est ?? 0)} estudios activos</b><span>de {nf(e.pac ?? 0)} paciente{e.pac === 1 ? '' : 's'} · {nf(e.pap ?? 0)} en la papelera</span></div></div>
+          <div className={CELDA}><small>Informes firmados vigentes</small><MiniMedidor valor={e.vig ?? 0} total={e.firm ?? 0} />
             <span><b>{nf(e.vig ?? 0)}</b> de {nf(e.firm ?? 0)} · vigencia de <b>{vig} {vig === 1 ? 'mes' : 'meses'}</b></span></div>
-          <div><small>Retención automática</small><b className={cn(on && 'text-ok-texto')}><Icono n={on ? 'shield-check' : 'shield'} /> {on ? `Activa · ${anios(s.b<number>('pacs_purga_meses'))}` : 'Apagada'}</b>
+          <div className={CELDA}><small>Retención automática</small><b className={cn(on && 'text-ok-texto')}><Icono n={on ? 'shield-check' : 'shield'} /> {on ? `Activa · ${anios(s.b<number>('pacs_purga_meses'))}` : 'Apagada'}</b>
             <span>{e.ultimo?.fecha ? `Última: ${new Date(e.ultimo.fecha).toLocaleString('es-DO')} · ${e.ultimo.movidos} a la papelera` : 'Todavía no se ha ejecutado'}</span></div>
         </section>
-        <Deslizable como="nav" className="cfg-hor-nav" aria-label="Secciones de PACS">
+        <Deslizable como="nav" className={NAV_SECCIONES} aria-label="Secciones de PACS">
           <a href="#cfgPxFlujo"><Icono n="list-checks" /> Flujo de trabajo</a><a href="#cfgPxVig"><Icono n="calendar-clock" /> Vigencia</a><a href="#cfgPxCorreo"><Icono n="mail" /> Correo al paciente</a>
           <a href="#cfgPxPdf"><Icono n="stamp" /> Firma y sello</a><a href="#cfgPxRet"><Icono n="archive" /> Retención</a><a href="#cfgPxPuente"><Icono n="server-cog" /> Equipos</a>
           <a href="#cfgPxPlant"><Icono n="layout-template" /> Plantillas</a><a href="#cfgPxIa"><Icono n="sparkles" /> IA</a>
