@@ -1,3 +1,5 @@
+import { Casilla } from '@/components/ecognia/Chips';
+import { Slider } from '@/components/ui/slider';
 import { useEffect, useState } from 'react';
 import { Alternar, Boton, CampoNumero, Codigo, Icono, Interruptor, ListaBarras, Rotulo, Seleccion, confirmar, nf, toast } from '@/kit';
 import { api } from '@/lib/api';
@@ -42,8 +44,7 @@ export function PacsRetencion({ s }: { s: Seccion }) {
     catch (e) { toast('error', (e as Error).message); } finally { setOcupado(false); }
   };
   const chk = (k: string, t: string, d: string) => (
-    <label className="flex cursor-pointer items-start gap-2 rounded-md bg-muted p-2"><input type="checkbox" className="mt-1 accent-primary" checked={s.b<boolean>(k)} onChange={(e) => s.poner(k, e.target.checked)} />
-      <span className="flex flex-col"><b className="text-sm">{t}</b><small className="text-xs text-muted-foreground">{d}</small></span></label>);
+    <Casilla amplia className="rounded-md bg-muted p-2" etiqueta={<b className="text-sm">{t}</b>} ayuda={d} checked={s.b<boolean>(k)} onCheckedChange={(v) => s.poner(k, v === true)} />);
   return (
     <Tarjeta id="cfgPxRet" icono="archive" tinte="amber" titulo="Retención de estudios e informes"
       desc="Envía a la Papelera PACS, solos, los estudios con informe viejo. Se pueden restaurar"
@@ -52,7 +53,7 @@ export function PacsRetencion({ s }: { s: Seccion }) {
         <div className="flex min-w-0 flex-col gap-4">
           <Rotulo>Enviar a la papelera los estudios con más de</Rotulo>
           <div className="flex flex-col gap-2">
-            <input type="range" className="accent-primary" min={12} max={240} step={12} value={meses - (meses % 12) || 12} onChange={(e) => s.poner('pacs_purga_meses', Number(e.target.value))} aria-label="Antigüedad" />
+            <Slider min={12} max={240} step={12} value={[meses - (meses % 12) || 12]} onValueChange={([v]) => s.poner('pacs_purga_meses', v ?? 12)} etiquetaThumb="Antigüedad" />
             <div className="flex justify-between text-2xs text-muted-foreground" aria-hidden="true"><span>1 año</span><span>5 años</span><span>10 años</span><span>20</span></div>
             <div className="flex items-center justify-between gap-2"><b className="text-lg text-primary">{anios(meses)}</b><span className="inline-flex items-center gap-2 text-sm"><CampoNumero className="w-28" unidad="meses" min={12} max={240} valor={meses} aria-label="Meses"
               onCambiar={(v) => s.poner('pacs_purga_meses', Math.max(12, Math.min(240, Math.round(Number(v)) || 12)))} /></span></div>

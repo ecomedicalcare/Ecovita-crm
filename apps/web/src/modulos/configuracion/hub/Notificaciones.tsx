@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { MOMENTOS } from '@ecovita/shared';
-import { Icono, Interruptor, nf, Deslizable } from '@/kit';
+import { Deslizable, Icono, Interruptor, ListaBarras, nf } from '@/kit';
 import { Insignia } from '@/components/ecognia/Insignias';
 import { cn } from '@/lib/utils';
 import { Fila, Tarjeta } from '../empresa/piezas';
@@ -33,14 +33,14 @@ export function Notificaciones() {
   const ver = (k: string) => { setCorreo(k); document.getElementById('cfgNtCorreos')?.scrollIntoView({ behavior: 'smooth', block: 'start' }); };
   return (
     <MarcoSeccion s={s} titulo="notificaciones">{() => {
-      const e = s.d!.extra as Info, tot = Object.values(e.mes).reduce((a, x) => a + x.n, 0), max = Math.max(1, ...Object.values(e.mes).map((x) => x.n));
+      const e = s.d!.extra as Info, tot = Object.values(e.mes).reduce((a, x) => a + x.n, 0);
       return <>
         <section className={VISTAZO} aria-label="De un vistazo">
           <div className={cn(CELDA, 'gap-2')}><small>Canales · toca para prender o apagar</small><div className="flex flex-wrap gap-2">{CANALES.map(([k, c, ic, t]) => { const on = s.b<boolean>(k); return (
             <button key={k} type="button" className={cn('flex min-w-0 flex-1 basis-20 flex-col items-center gap-0.5 rounded-xl border px-1.5 py-2 transition-colors [&_b]:text-xs [&_em]:text-2xs [&_em]:not-italic [&_svg]:size-4', !on ? 'border-border bg-muted/60 text-muted-foreground' : e.listo[c] ? 'border-transparent bg-primary text-primary-foreground' : 'border-transparent bg-aviso text-white')} aria-pressed={on} onClick={() => s.poner(k, !on)}
               title={!e.listo[c] ? 'Falta configurar sus credenciales' : ''}><Icono n={ic} /><b>{t}</b><em>{!on ? 'Apagado' : e.listo[c] ? 'Listo' : 'Sin configurar'}</em></button>); })}</div></div>
-          <div className={CELDA}><small>Enviados este mes</small><b>{nf(tot)}</b><div className="mt-1 grid gap-1">{CANALES.map(([, c, , t]) => (
-            <span key={c} className="grid gap-0.5"><i className="block h-1.5 min-w-1 rounded-full bg-primary" style={{ width: `${(e.mes[c].n / max) * 100}%` }} /><em className="text-2xs text-muted-foreground not-italic">{t} · {nf(e.mes[c].n)}{e.mes[c].e ? ` · ${e.mes[c].e} con error` : ''}</em></span>))}</div></div>
+          <div className={CELDA}><small>Enviados este mes</small><b>{nf(tot)}</b><ListaBarras etiqueta="Enviados este mes por canal" vacio="Sin envíos este mes" filas={CANALES.map(([, c, , t]) => ({ clave: c, etiqueta: t, n: e.mes[c].n, texto: nf(e.mes[c].n),
+            extra: e.mes[c].e ? <Insignia tono="peligro">{e.mes[c].e} con error</Insignia> : undefined }))} /></div>
           <div className={CELDA}><small>Viaje del paciente</small><b>{MOMENTOS.filter((m) => s.b<boolean>(m.k)).length} de {MOMENTOS.length}</b><span>momentos que avisan al paciente</span></div>
         </section>
         <Deslizable como="nav" className={NAV_SECCIONES} aria-label="Secciones de Notificaciones">

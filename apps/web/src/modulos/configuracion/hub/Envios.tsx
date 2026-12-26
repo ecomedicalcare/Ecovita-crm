@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Boton, BotonIcono, Cargando, Celda, CeldaPrincipal, Fila, Icono, Rotulo, Tabla, Vacio, nf } from '@/kit';
+import { Boton, BotonIcono, Cargando, Celda, CeldaPrincipal, Fila, Icono, Rotulo, Tabla, TarjetasCifra, Vacio, nf } from '@/kit';
 import { Chip } from '@/components/ecognia/Chips';
 import { Insignia } from '@/components/ecognia/Insignias';
 import { cn } from '@/lib/utils';
@@ -10,8 +10,6 @@ import * as api from '../api';
 import { AYUDA, CHIPS, ICONO_FILA, ITEM, ITEM_TEXTO, RES_MAL } from '../clases';
 
 const COLS = 'minmax(14rem, 2.4fr) minmax(8rem, 1.2fr) minmax(7rem, 1fr) minmax(7rem, .8fr)';
-/** Cifra del mes (enviados, exitosos, fallidos): tres en fila también en el celular. */
-const CIFRA = 'flex min-w-0 flex-col gap-0.5 rounded-2xl bg-muted/60 p-3 sm:p-4 [&_b]:text-lg [&_b]:leading-tight [&_b]:font-extrabold [&_b]:tabular-nums sm:[&_b]:text-2xl [&_small]:text-xs [&_small]:text-muted-foreground';
 
 /**
  * Panel de envíos = «Dashboard de envíos WhatsApp» del CRM, ahora de todos los canales (correo, WhatsApp y SMS): enviados,
@@ -30,11 +28,10 @@ export function Envios() {
       extra={<BotonIcono icono="refresh-cw" etiqueta="Actualizar" onClick={recargar} />}>
       <div className={cn(CHIPS, 'mb-4')} role="group" aria-label="Canal">{CAN.map(([v, ic, t]) => <Chip key={v} icono={ic} seleccionado={canal === v} aria-pressed={canal === v} onClick={() => setCanal(v)}>{t}</Chip>)}</div>
       {error ? <p className={RES_MAL}><Icono n="circle-x" /><span>{error}</span></p> : !d ? <Cargando /> : <>
-        <div className="mb-4 grid grid-cols-3 gap-2 sm:gap-4">
-          <div className={CIFRA}><b>{nf(d.stats.total)}</b><small>Enviados este mes</small></div>
-          <div className={CIFRA}><b className="text-ok-texto">{nf(d.stats.ok)}</b><small>Exitosos</small></div>
-          <div className={CIFRA}><b className="text-destructive-texto">{nf(d.stats.fallidos)}</b><small>Fallidos</small></div>
-        </div>
+        <TarjetasCifra className="mb-4" etiqueta="Envíos de este mes" cifras={[
+          { icono: 'send', etiqueta: 'Enviados este mes', valor: nf(d.stats.total) },
+          { icono: 'circle-check', etiqueta: 'Exitosos', valor: nf(d.stats.ok) },
+          { icono: 'circle-x', etiqueta: 'Fallidos', valor: nf(d.stats.fallidos), alerta: d.stats.fallidos > 0 }]} />
         {!d.filas.length ? <Vacio icono="inbox" titulo="Aún no hay envíos" detalle="Aquí aparecerá cada mensaje que salga por este canal." />
           : <div aria-busy={actualizando}><Tabla etiqueta="Últimos envíos" cols={COLS} cabeceras={['Mensaje', 'Para', 'Estado', 'Cuándo']} acciones={false}>
             {d.filas.map((x) => (
