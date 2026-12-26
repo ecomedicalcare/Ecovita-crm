@@ -6,7 +6,7 @@ import { sinMovimiento } from './escena';
 import type { useEco } from './useEco';
 
 /** El chat de siempre (eco-1), dentro de la noche de Eco. Las sugerencias van abajo, junto al campo. */
-export function Conversacion({ eco, onAccion, onTocar }: { eco: ReturnType<typeof useEco>; onAccion: (a: AccionEco) => void; onTocar: (t: TemaEco, de?: (typeof eco.turnos)[number]) => void }) {
+export function Conversacion({ eco, ia, onAccion, onTocar }: { eco: ReturnType<typeof useEco>; ia: boolean; onAccion: (a: AccionEco) => void; onTocar: (t: TemaEco, de?: (typeof eco.turnos)[number]) => void }) {
   const lista = useRef<HTMLOListElement>(null), ultimo = eco.turnos.at(-1);
   // La pregunta nueva queda arriba, con su respuesta debajo: así una respuesta larga se lee desde el principio
   useEffect(() => {
@@ -24,7 +24,7 @@ export function Conversacion({ eco, onAccion, onTocar }: { eco: ReturnType<typeo
       <div className="mx-auto flex min-h-full w-full max-w-3xl flex-col justify-end gap-6 py-2">
         {!eco.turnos.length && <p className="m-0 text-center text-base text-foreground">Pregúntame cómo se hace algo, dónde está o qué hay para hoy. También anoto tareas y confirmo citas: «recuérdame llamar al laboratorio mañana a las 9».</p>}
         <ol ref={lista} role="log" aria-label="Conversación con Eco" className="m-0 flex list-none flex-col gap-6 p-0">
-          {eco.turnos.map((t) => <Mensaje key={t.id} t={t} eco={eco} onTocar={(x) => onTocar(x, t)} onAccion={onAccion} onOpinar={(s) => eco.opinar(t, s)} onReintentar={() => eco.reintentar(t)} />)}
+          {eco.turnos.map((t) => <Mensaje key={t.id} t={t} eco={eco} ia={ia} onTocar={(x) => onTocar(x, t)} onAccion={onAccion} onOpinar={(s) => eco.opinar(t, s)} onReintentar={() => eco.reintentar(t)} />)}
         </ol>
         {puedeLimpiar && <Boton variante="ghost" tamano="sm" icono="rotate-ccw" className="self-start pointer-coarse:min-h-12" onClick={eco.limpiar}>Empezar de nuevo</Boton>}
       </div>

@@ -1,12 +1,13 @@
 import { useRef, useState } from 'react';
 import type { AdminEco, PendienteEco } from '@ecovita/shared';
-import { Alternar, Boton, BotonIcono, Celda, Paginacion, abrirMenu, TarjetasCifra, Tabla, confirmar, toast } from '@/kit';
+import { PestanasGoo, Boton, BotonIcono, Celda, Paginacion, abrirMenu, TarjetasCifra, Tabla, confirmar, toast } from '@/kit';
 import { CeldaAcciones, CeldaPrincipal, Fila, Lista } from '@/kit/Lista';
 import { Insignia } from '@/components/ecognia/Insignias';
 import { Vacio } from '@/components/ecognia/Vacio';
 import { Skeleton } from '@/components/ui/skeleton';
 import { useConsulta } from '@/lib/consulta';
 import * as api from './api';
+import { IaPago } from './IaPago';
 import { ModalEnsenar } from './ModalEnsenar';
 
 /**
@@ -86,14 +87,14 @@ export function AsistenteEco() {
   const r = d.resumen, pct = (a: number, b: number) => (b ? `${Math.round((a / b) * 100)} %` : 'Sin datos');
   return (
     <div className="flex flex-col gap-6">
-      <TarjetasCifra etiqueta="Últimos 30 días" className="max-sm:grid max-sm:grid-cols-2 xxs:grid-cols-1" cifras={[
+      <TarjetasCifra etiqueta="Últimos 30 días" className="max-lg:grid max-lg:grid-cols-2 xxs:grid-cols-1" cifras={[
         { icono: 'message-circle-question', etiqueta: 'Preguntas en 30 días', valor: r.preguntas }, { icono: 'circle-check', etiqueta: 'Contestadas', valor: pct(r.contestadas, r.preguntas) },
         { icono: 'smile', etiqueta: 'Dijeron que sirvió', valor: r.sirvio }, { icono: 'circle-x', etiqueta: 'Dijeron que no', valor: r.no_sirvio }]} />
-      <Alternar className="self-start" etiqueta="Qué ver" valor={ver} onCambiar={setVer} opciones={[{ valor: 'pendientes', etiqueta: 'Pendientes' }, { valor: 'frases', etiqueta: 'Enseñadas' }]} />
-      <div ref={zona} tabIndex={-1} role="group" aria-label="Preguntas de Eco"><Lista etiqueta="Preguntas de Eco">
+      <PestanasGoo etiqueta="Qué ver de Eco" controla="eco-admin" activa={ver} onCambiar={setVer} pestanas={[{ valor: 'pendientes', etiqueta: 'Pendientes' }, { valor: 'frases', etiqueta: 'Enseñadas' }, { valor: 'ia', etiqueta: 'IA de pago' }]} />
+      <div id="eco-admin" className="flex flex-col gap-6">{ver === 'ia' ? <IaPago /> : <><div ref={zona} tabIndex={-1} role="group" aria-label="Preguntas de Eco"><Lista etiqueta="Preguntas de Eco">
         {ver === 'pendientes' ? <Pendientes d={d} onEnsenar={setP} /> : <Ensenadas d={d} />}
       </Lista></div>
-      <p className="m-0 text-xs text-muted-foreground">Eco no usa IA de pago: contesta con la guía de Ecognia. De lo que no supo contestar guarda la pregunta 90 días, sin nombres, cédulas ni teléfonos.</p>
+      <p className="m-0 text-xs text-muted-foreground">Eco contesta con la guía de Ecognia, sin gastar nada. De lo que no supo contestar guarda la pregunta 90 días, sin nombres, cédulas ni teléfonos.</p></>}</div>
       {p && <ModalEnsenar p={p} temas={d.temas} onCerrar={cerrar} />}
     </div>
   );

@@ -44,11 +44,11 @@ function Opinion({ t, onOpinar }: { t: Turno; onOpinar: (s: boolean) => void }) 
   );
 }
 
-interface P { t: Turno; eco: ReturnType<typeof useEco>; onTocar: (x: TemaEco) => void; onAccion: (a: AccionEco) => void; onOpinar: (s: boolean) => void; onReintentar: () => void }
+interface P { t: Turno; eco: ReturnType<typeof useEco>; onTocar: (x: TemaEco) => void; onAccion: (a: AccionEco) => void; onOpinar: (s: boolean) => void; onReintentar: () => void; /** Esta persona puede usar la IA de pago. */ ia: boolean }
 
 /** Un turno: la pregunta a la derecha y la respuesta a lo ancho, con sus pasos, a dónde ir y lo que se parece. */
-export function Mensaje({ t, eco, onTocar, onAccion, onOpinar, onReintentar }: P) {
-  const r = t.respuesta;
+export function Mensaje({ t, eco, ia, onTocar, onAccion, onOpinar, onReintentar }: P) {
+  const r = t.respuesta, ofrecerIa = ia && !!r && !r.ia && !t.aIa && !!t.escrita && !r.propuesta && !r.elegir?.length && (r.resultado === 'no_entendida' || r.resultado === 'opciones' || t.opinion === false);
   return (
     <li className="flex min-w-0 scroll-mt-4 flex-col gap-4" data-turno={t.id}>
       <p className={`${BURBUJA} m-0 max-w-11/12 self-end bg-primary px-4 py-2 text-primary-foreground`}><span className="sr-only">Preguntaste: </span>{t.pregunta}</p>
@@ -89,6 +89,13 @@ export function Mensaje({ t, eco, onTocar, onAccion, onOpinar, onReintentar }: P
               <Temas etiqueta="Preguntas parecidas" temas={r.relacionadas} onTocar={onTocar} />
             </div>
           )}
+          {ofrecerIa && (
+            <div className="flex flex-col items-start gap-2">
+              <Boton variante="soft" tamano="sm" icono="sparkles" className="pointer-coarse:min-h-12" disabled={eco.pensando} onClick={() => eco.aLaIa(t)}>Preguntarle a la IA</Boton>
+              <p className="m-0 text-xs text-muted-foreground">Sale de Ecognia solo tu pregunta, sin nombres ni cédulas.</p>
+            </div>
+          )}
+          {r.ia && <p className="m-0 text-xs text-muted-foreground">{r.pasos.length || r.acciones.length ? 'La IA encontró el tema; la respuesta es de Ecognia.' : 'Lo contestó la IA. Puede equivocarse: revísalo antes de usarlo.'}</p>}
           {r.resultado === 'respuesta' && r.turno && <Opinion t={t} onOpinar={onOpinar} />}
         </div>
       )}

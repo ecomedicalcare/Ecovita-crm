@@ -17,7 +17,9 @@ const env = {
   E2E_RESERVA_PASOS: '1',
 };
 for (const [k, v] of Object.entries(env)) process.env[k] ??= v;
-const deEnv = Object.fromEntries(Object.keys(env).map((k) => [k, process.env[k]!]));
+// eco-7: la IA de pago habla SIEMPRE con el proveedor de mentira que abre el flujo 62, aunque el equipo traiga otra dirección
+process.env.ANTHROPIC_BASE_URL = 'http://127.0.0.1:4600';
+const deEnv = Object.fromEntries([...Object.keys(env), 'ANTHROPIC_BASE_URL'].map((k) => [k, process.env[k]!]));
 
 export default defineConfig({
   testDir: './flujos',

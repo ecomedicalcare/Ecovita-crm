@@ -51,9 +51,12 @@ export interface RespuestaEco {
   propuesta?: PropuestaEco;
   /** eco-6 · Hay varias (tareas o citas) y pregunta cuál. */
   elegir?: ElegirEco[];
+  /** eco-7 · La contestó, o la entendió, la IA de pago. */
+  ia?: boolean;
 }
 
-export interface InicioEco { sugerencias: TemaEco[]; modulo: string | null }
+/** `ia` = esta persona puede preguntarle a la IA de pago (eco-7). */
+export interface InicioEco { sugerencias: TemaEco[]; modulo: string | null; ia?: boolean }
 
 /** eco-1b · El resultado de un módulo alrededor de la esfera, y lo que se abre al tocarlo. */
 export interface TarjetaEco {

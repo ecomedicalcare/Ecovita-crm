@@ -1,5 +1,5 @@
 import { useCallback, useRef, useState } from 'react';
-import type { ElegirEco, HacerEco, HechoEco, PreguntarEco, RespuestaEco, TemaEco } from '@ecovita/shared';
+import type { ElegirEco, HacerEco, HechoEco, PreguntarEco, PreguntarIaEco, RespuestaEco, TemaEco } from '@ecovita/shared';
 import { toast } from '@/kit';
 import * as api from './api';
 
@@ -9,7 +9,7 @@ export interface Turno {
   pregunta: string;
   /** Lo que escribió la persona (si tocó un botón, la pregunta de la que salió): se manda si dice que no le sirvió. */
   escrita: string;
-  pedido: PreguntarEco;
+  pedido: PreguntarEco | { ia: PreguntarIaEco };
   respuesta: RespuestaEco | null;
   error: string | null;
   opinion: boolean | null;
@@ -17,6 +17,8 @@ export interface Turno {
   haciendo?: boolean;
   hecho?: HechoEco | null;
   falla?: string;
+  /** eco-7 · Ya se le preguntó a la IA de pago. */
+  aIa?: boolean;
 }
 
 /** «Sí, hazlo» y «no» también se pueden escribir, pero solo contestan a una propuesta que está esperando. */
@@ -30,16 +32,16 @@ export function useEco(pagina: string) {
   const poner = useCallback((id: number, c: Partial<Turno>) => setTurnos((x) => x.map((t) => (t.id === id ? { ...t, ...c } : t))), []);
 
   const pedir = useCallback(
-    async (id: number, pedido: PreguntarEco) => {
+    async (id: number, pedido: Turno['pedido']) => {
       try {
-        poner(id, { respuesta: await api.preguntar(pedido) });
+        poner(id, { respuesta: await ('ia' in pedido ? api.preguntarIa(pedido.ia) : api.preguntar(pedido)) });
       } catch (e) {
         poner(id, { error: (e as Error).message || 'No se pudo preguntar.' });
       }
     },
     [poner],
   );
-  const agregar = (pregunta: string, escrita: string, pedido: PreguntarEco) => {
+  const agregar = (pregunta: string, escrita: string, pedido: Turno['pedido']) => {
     const id = ++sig.current;
     setTurnos((x) => [...x, { id, pregunta, escrita, pedido, respuesta: null, error: null, opinion: null }]);
     void pedir(id, pedido);
@@ -65,6 +67,8 @@ export function useEco(pagina: string) {
     escribir, hazlo, dejalo,
     deshacer: (t: Turno) => { if (t.hecho?.deshacer) void correr(t, { deshacer: t.hecho.deshacer }); },
     elegir: (e: ElegirEco) => agregar(e.txt, '', { pedido: e.pedido, pagina }),
+    /** eco-7 · Lo que Eco no supo, a la IA de pago. */
+    aLaIa: (t: Turno) => { poner(t.id, { aIa: true }); agregar(t.escrita, '', { ia: { texto: t.escrita, pagina, turno: t.respuesta?.turno ?? null } }); },
     /** Tocar un tema. `de` = el turno que lo ofreció al dudar: así se sabe qué quería decir esa pregunta. */
     tocar: (tema: TemaEco, de?: Turno) => {
       const eligio = de?.respuesta && de.respuesta.resultado === 'opciones' ? de : undefined;

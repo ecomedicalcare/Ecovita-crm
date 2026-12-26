@@ -1,4 +1,4 @@
-import type { HacerEco, HechoEco, InicioEco, NovedadesEco, PreguntarEco, RespuestaEco, ResumenEco, VistoEco } from '@ecovita/shared';
+import type { HacerEco, HechoEco, InicioEco, NovedadesEco, PreguntarEco, PreguntarIaEco, RespuestaEco, ResumenEco, VistoEco } from '@ecovita/shared';
 import { api } from '@/lib/api';
 import { invalidar } from '@/lib/consulta';
 
@@ -9,6 +9,8 @@ export const inicio = (clave: string) => api<InicioEco>(clave);
 export const CLAVE_RESUMEN = `${B}resumen`;
 export const resumen = () => api<ResumenEco>(CLAVE_RESUMEN);
 export const preguntar = (p: PreguntarEco) => enviar<RespuestaEco>('preguntar', p);
+/** eco-7 · La misma pregunta, a la IA de pago (permiso y tope en la API). */
+export const preguntarIa = (p: PreguntarIaEco) => enviar<RespuestaEco>('ia', p);
 export const opinar = (turno: number, sirvio: boolean, pregunta: string) => enviar<{ ok: true }>('opinar', { turno, sirvio, pregunta });
 /** eco-6 · Hace lo que la persona aprobó (o lo deshace) y refresca lo que lo enseña. */
 export const hacer = async (h: HacerEco) => {

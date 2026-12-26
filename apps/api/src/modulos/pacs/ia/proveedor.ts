@@ -10,8 +10,9 @@ import { conOpenAi } from './openai';
  * errores se traducen a mensajes claros.
  */
 export interface Turno { rol: 'user' | 'assistant'; texto: string }
-export interface Pedido { system: string; turnos: Turno[]; esquema?: Record<string, unknown>; web?: boolean; maxTokens?: number }
-export interface Respuesta { texto: string; tokens: number }
+export interface Pedido { system: string; turnos: Turno[]; esquema?: Record<string, unknown>; web?: boolean; maxTokens?: number; esfuerzo?: 'low' | 'medium' }
+/** `entrada` y `salida`: los tokens que se cobran (lo guardado en caché ya viene pesado), para calcular el costo (eco-7). */
+export interface Respuesta { texto: string; tokens: number; entrada: number; salida: number }
 
 const nombre = (p: string) => proveedorIa(p).t;
 const otro = (p: string) => (p === 'claude' ? 'otro proveedor' : 'Claude');
@@ -35,7 +36,7 @@ async function conClaude(c: ConfigIa, x: Pedido): Promise<Respuesta> {
       model: c.modelo, max_tokens: x.maxTokens ?? 8000,
       system: [{ type: 'text', text: x.system, cache_control: { type: 'ephemeral' } }],
       messages: x.turnos.map((t) => ({ role: t.rol, content: t.texto })),
-      output_config: { effort: 'medium', ...(x.esquema ? { format: { type: 'json_schema' as const, schema: x.esquema } } : {}) },
+      output_config: { effort: x.esfuerzo ?? 'medium', ...(x.esquema ? { format: { type: 'json_schema' as const, schema: x.esquema } } : {}) },
       ...(x.web ? { tools: [{ type: 'web_search_20260318' as const, name: 'web_search' as const, max_uses: 3 }] } : {}),
     });
     // Con esquema, el modelo puede no lograr cumplirlo: se descarta y se pide intentar de nuevo
@@ -43,7 +44,8 @@ async function conClaude(c: ConfigIa, x: Pedido): Promise<Respuesta> {
     if (m.stop_reason === 'refusal') throw err('La IA no quiso responder esta consulta. Reformúlala o escribe el informe a mano.', 422, 'ia_rechazo');
     const texto = m.content.flatMap((b) => (b.type === 'text' && b.text ? [b.text] : [])).join('\n').trim();
     if (!texto) throw err('La IA no devolvió texto en su respuesta.', 502, 'ia_vacia');
-    return { texto, tokens: (m.usage.input_tokens ?? 0) + (m.usage.output_tokens ?? 0) };
+    const u = m.usage, salida = u.output_tokens ?? 0;
+    return { texto, tokens: (u.input_tokens ?? 0) + salida, entrada: Math.ceil((u.input_tokens ?? 0) + (u.cache_creation_input_tokens ?? 0) * 1.25 + (u.cache_read_input_tokens ?? 0) * 0.1), salida };
   } catch (e) {
     if (e instanceof Anthropic.APIError) throw traducir('claude', e.message, e.status ?? 0);
     if (e instanceof Anthropic.APIConnectionError) throw err('No hubo conexión con Anthropic. Intenta de nuevo.', 502, 'ia_conexion');
@@ -62,13 +64,14 @@ async function conGemini(c: ConfigIa, x: Pedido): Promise<Respuesta> {
     method: 'POST', signal: AbortSignal.timeout(90_000), headers: { 'Content-Type': 'application/json', 'x-goog-api-key': c.clave }, body: JSON.stringify(cuerpo),
   }).catch(() => null);
   if (!res) throw err('No hubo conexión con Gemini. Intenta de nuevo.', 502, 'ia_conexion');
-  const j = (await res.json().catch(() => ({}))) as { error?: { message?: string }; usageMetadata?: { totalTokenCount?: number };
+  const j = (await res.json().catch(() => ({}))) as { error?: { message?: string }; usageMetadata?: { totalTokenCount?: number; promptTokenCount?: number };
     candidates?: { finishReason?: string; content?: { parts?: { text?: string }[] } }[] };
   const partes = j.candidates?.[0]?.content?.parts ?? [];
   if (!res.ok || !partes.length) throw traducir('gemini', j.error?.message ?? j.candidates?.[0]?.finishReason ?? `HTTP ${res.status}`, res.ok ? 0 : res.status);
   const texto = partes.map((p) => p.text ?? '').join('\n').trim();
   if (!texto) throw err('La IA no devolvió texto en su respuesta.', 502, 'ia_vacia');
-  return { texto, tokens: j.usageMetadata?.totalTokenCount ?? 0 };
+  const tokens = j.usageMetadata?.totalTokenCount ?? 0, entrada = j.usageMetadata?.promptTokenCount ?? 0;
+  return { texto, tokens, entrada, salida: Math.max(0, tokens - entrada) };
 }
 
 export const preguntar = (c: ConfigIa, x: Pedido) => (c.proveedor === 'gemini' ? conGemini(c, x) : c.proveedor === 'openai' ? conOpenAi(c, x) : conClaude(c, x));

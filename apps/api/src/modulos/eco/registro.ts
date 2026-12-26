@@ -39,6 +39,10 @@ export async function anotar(q: Quien, r: { resultado: ResultadoEco; tema: strin
 export const anotarElegido = (q: Quien, turno: number, tema: string) =>
   ej(`UPDATE sistema.eco_preguntas SET elegido = :tema WHERE id = :turno AND usuario_id = :uid AND resultado = 'opciones'`, { tema, turno, uid: q.uid }).catch(() => 0);
 
+/** eco-7: la IA halló el tema de una pregunta que Eco no supo. Queda de sugerencia para enseñársela y que la próxima salga gratis. */
+export const anotarTemaIa = (q: Quien, turno: number, tema: string) =>
+  ej('UPDATE sistema.eco_preguntas SET elegido = :tema WHERE id = :turno AND usuario_id = :uid AND elegido IS NULL', { tema, turno, uid: q.uid }).catch(() => 0);
+
 /** 👍 / 👎 de quien preguntó. Con «no sirvió» se guarda la pregunta (limpia) para poder corregirla. */
 export const anotarOpinion = async (q: Quien, turno: number, sirvio: boolean, texto: string) => {
   const limpia = !sirvio && texto ? await limpiar(texto) : null;

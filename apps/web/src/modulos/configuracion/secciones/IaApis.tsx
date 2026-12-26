@@ -13,11 +13,12 @@ import { MedicionBanco } from './MedicionBanco';
  * asistente (Claude, ChatGPT o Gemini), la clave de cada uno (nunca se muestra; vacío = se conserva), el modelo, la
  * prueba de conexión con lo guardado y qué módulos usan la IA (cada uno se enciende en su propia sección).
  */
-interface Usos { pacs: boolean; evaluaciones: boolean; gasto: boolean; servidor: boolean }
+interface Usos { pacs: boolean; evaluaciones: boolean; gasto: boolean; eco: boolean; servidor: boolean }
 const USOS: { k: keyof Omit<Usos, 'servidor'>; t: string; d: string; ruta: string; icono: string }[] = [
   { k: 'pacs', t: 'Asistente del informe (PACS)', d: '«Sugerir con IA» y «Chat con IA» al redactar', ruta: '/configuracion/servicios?s=pacs', icono: 'monitor' },
   { k: 'evaluaciones', t: 'Evaluación médica', d: '«Extraer con IA» lee audiometrías, espirometrías y análisis', ruta: '/configuracion/documentos?s=evaluaciones', icono: 'heart-pulse' },
   { k: 'gasto', t: 'Gasto Express', d: 'Lee la foto o el texto del comprobante', ruta: '/configuracion/finanzas?s=contabilidad', icono: 'zap' },
+  { k: 'eco', t: 'Eco', d: 'Contesta lo que Eco no sabe, con permiso y tope', ruta: '/configuracion/inteligencia?s=asistente', icono: 'message-circle' },
 ];
 
 function TarjetaProveedor({ s, p, elegido, servidor }: { s: Seccion; p: DefProveedorIa; elegido: boolean; servidor: boolean }) {
