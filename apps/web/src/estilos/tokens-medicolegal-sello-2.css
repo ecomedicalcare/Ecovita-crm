@@ -1,0 +1,268 @@
+/*
+ * Médico-legales (Parte B, 26-dic-2026): sigue de tokens-medicolegal-sello (parte 2). Va con una clase más para ganar a las anteriores.
+ */
+@utility sello-dl-2 {
+  & {
+    --kf-sello-dl-2: var(--animate-dlsTraza), var(--animate-dlsTimbre), var(--animate-dlsDibuja);
+  }
+  &.sello-dl .dls-timbre__cod {
+    font:
+      700 0.66rem/1 ui-monospace,
+      SFMono-Regular,
+      Menlo,
+      Consolas,
+      monospace;
+    letter-spacing: 0.16em;
+  }
+  &.sello-dl .dls-timbre.is-puesto {
+    animation: dlsTimbre 0.55s var(--dls-spring) forwards;
+  }
+  &.sello-dl .dls-timbre.is-puesto .dls-timbre__sup svg {
+    animation: dlsTraza 0.4s 0.3s var(--dls-out) forwards;
+  }
+  &.sello-dl .dls-huella {
+    display: grid;
+    gap: 0.45rem;
+    justify-items: center;
+  }
+  &.sello-dl .dls-huella small {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    font-size: 0.7rem;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--dls-muted);
+  }
+  &.sello-dl .dls-huella__ico {
+    display: inline-grid;
+    place-items: center;
+    width: 16px;
+    height: 16px;
+    border-radius: 50%;
+    color: #fff;
+    background: var(--dls-ok);
+  }
+  &.sello-dl .dls-huella__ico svg {
+    width: 10px;
+    height: 10px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 3.4;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+  &.sello-dl .dls-huella__g {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 0.35rem;
+  }
+  &.sello-dl .dls-huella__g b {
+    min-width: 3.6em;
+    padding: 0.32rem 0.45rem;
+    border-radius: 8px;
+    text-align: center;
+    border: 1px solid var(--dls-line);
+    background: var(--dls-soft);
+    font:
+      700 0.86rem/1 ui-monospace,
+      SFMono-Regular,
+      Menlo,
+      Consolas,
+      monospace;
+    letter-spacing: 0.1em;
+    color: var(--dls-txt);
+    font-variant-numeric: tabular-nums;
+  }
+  &.sello-dl.dls-listo {
+    position: fixed;
+    inset: 0;
+    z-index: 1070;
+    display: grid;
+    place-items: center;
+    padding: 1rem;
+    background: rgba(15, 23, 42, 0.55);
+    -webkit-backdrop-filter: blur(6px);
+    backdrop-filter: blur(6px);
+    opacity: 0;
+    transition: opacity 0.25s ease;
+  }
+  &.sello-dl.dls-listo.is-on {
+    opacity: 1;
+  }
+  &.sello-dl .dls-listo__card {
+    width: min(460px, 100%);
+    max-height: calc(100dvh - 2rem);
+    overflow: auto;
+    padding: 1.4rem 1.4rem 1.2rem;
+    border-radius: 22px;
+    text-align: center;
+    color: var(--dls-txt);
+    background: var(--dls-card);
+    border: 1px solid var(--dls-line);
+    box-shadow: 0 30px 70px -30px rgba(2, 6, 23, 0.55);
+    transform: translateY(14px) scale(0.98);
+    transition: transform 0.4s var(--dls-out);
+  }
+  &.sello-dl.dls-listo.is-on .dls-listo__card {
+    transform: none;
+  }
+  &.sello-dl .dls-listo__card h2 {
+    margin: 0.9rem 0 0.25rem;
+    font-size: 1.2rem;
+    font-weight: 800;
+    letter-spacing: -0.01em;
+  }
+  &.sello-dl .dls-listo__card > p {
+    margin: 0 0 1rem;
+    font-size: 0.86rem;
+    line-height: 1.5;
+    color: var(--dls-muted);
+  }
+  &.sello-dl .dls-listo__aviso {
+    margin: 0.9rem 0 0 !important;
+    padding: 0.55rem 0.75rem;
+    border-radius: 10px;
+    font-size: 0.78rem !important;
+    color: var(--dls-pend) !important;
+    background: var(--dls-pend-bg);
+  }
+  &.sello-dl .dls-listo__hoja {
+    position: relative;
+    width: min(300px, 86%);
+    aspect-ratio: 1 / 0.78;
+    margin: 0 auto;
+    padding: 1rem 1.1rem;
+    border-radius: 12px;
+    text-align: left;
+    background: #fff;
+    border: 1px solid #e2e8f0;
+    box-shadow: 0 16px 30px -18px rgba(15, 23, 42, 0.35);
+  }
+  &.sello-dl .dls-listo__l {
+    display: block;
+    height: 6px;
+    margin-bottom: 7px;
+    border-radius: 4px;
+    background: #e2e8f0;
+  }
+  &.sello-dl .dls-listo__l.is-t {
+    width: 55%;
+    height: 9px;
+    margin-bottom: 11px;
+    background: #cbd5e1;
+  }
+  &.sello-dl .dls-listo__l.is-c {
+    width: 70%;
+  }
+  &.sello-dl .dls-listo__firmas {
+    position: absolute;
+    left: 1rem;
+    right: 1rem;
+    bottom: 0.9rem;
+    display: flex;
+    justify-content: space-around;
+    gap: 0.5rem;
+  }
+  &.sello-dl .dls-listo__firmas > span {
+    flex: 0 1 30%;
+  }
+  &.sello-dl .dls-listo__firmas span {
+    display: grid;
+    gap: 3px;
+    justify-items: center;
+  }
+  &.sello-dl .dls-listo__firmas i {
+    display: block;
+    width: 100%;
+    height: 18px;
+    border-bottom: 1.5px solid #334155;
+    background: no-repeat center bottom 2px / 80% 14px
+      url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 80 14'%3E%3Cpath d='M2 10c6-9 9-9 11-2s4 6 8-2 6-6 8 1 5 5 9-3 6-5 9 1 6 4 10-2 6-3 9 2' fill='none' stroke='%231e293b' stroke-width='1.6' stroke-linecap='round'/%3E%3C/svg%3E");
+    clip-path: inset(0 100% 0 0);
+  }
+  &.sello-dl .dls-listo__firmas small {
+    font-size: 0.52rem;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: #64748b;
+  }
+  &.sello-dl .dls-listo__hoja.is-firmas .dls-listo__firmas i {
+    animation: dlsDibuja 0.5s var(--dls-out) forwards;
+  }
+  &.sello-dl .dls-listo__hoja.is-firmas .dls-listo__firmas span:nth-child(2) i {
+    animation-delay: 0.15s;
+  }
+  &.sello-dl .dls-listo__hoja.is-firmas .dls-listo__firmas span:nth-child(3) i {
+    animation-delay: 0.3s;
+  }
+  &.sello-dl .dls-sello--hoja {
+    position: absolute;
+    right: 8%;
+    top: 18%;
+    width: 38%;
+    aspect-ratio: 1;
+    display: grid;
+    place-items: center;
+  }
+  &.sello-dl .dls-sello--hoja img {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+    mix-blend-mode: multiply;
+    rotate: -9deg;
+  }
+  &.sello-dl .dls-sello--hoja .dls-sello__svg {
+    --dls-tinta: #1d4ed8;
+    rotate: -9deg;
+  }
+  &.sello-dl .dls-sello--hoja .dls-sello__hint {
+    display: none !important;
+  }
+  &.sello-dl .dls-listo__timbre {
+    position: absolute;
+    left: 7%;
+    top: 36%;
+    --dls-card: #fff;
+  }
+  &.sello-dl .dls-listo__timbre .dls-timbre {
+    --dls-ok: #059669;
+  }
+  &.sello-dl .dls-listo__acts {
+    display: flex;
+    gap: 0.55rem;
+    justify-content: center;
+    flex-wrap: wrap;
+    margin-top: 1.1rem;
+  }
+  &.sello-dl .dls-btn {
+    min-height: 42px;
+  }
+  [data-theme='dark'] &.sello-dl.dls-listo .ck-btn--ghost {
+    color: #e2e8f0;
+    border-color: rgba(148, 163, 184, 0.3);
+    background: rgba(148, 163, 184, 0.08);
+  }
+  @media (hover: hover) {
+    [data-theme='dark'] &.sello-dl.dls-listo .ck-btn--ghost:hover {
+      background: rgba(148, 163, 184, 0.16);
+    }
+  }
+  @media (max-width: 480px) {
+    &.sello-dl.dls-listo {
+      align-items: end;
+      padding: 0.6rem;
+    }
+    &.sello-dl .dls-listo__card {
+      border-radius: 20px 20px 16px 16px;
+      padding: 1.1rem 1rem 1rem;
+    }
+    &.sello-dl .dls-listo__acts .ck-btn {
+      flex: 1;
+      justify-content: center;
+    }
+  }
+}

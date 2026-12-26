@@ -210,10 +210,12 @@ tokens releídos) gasta mucho más que el trabajo nuevo. Reglas:
 
 ## 6. Dónde quedamos (26-dic-2026)
 
-> **Parte B · Documentos clínicos (módulo 9), en curso (26-dic).** Va por secciones, un PR cada una con fusión automática:
-> Recetas y Órdenes (hecha: 3 hojas borradas, CSS viejo 9 128 → 8 923, `estilos/tokens-docmed.css`) → Vademécum, Plantillas y
-> Notas → Certificados → Médico-legales. Certificados y Notas no pulen lo que retiran las rondas fcu-3…fcu-6. Detalle en cada
-> ficha (`docs/modulos/recetas-ordenes.md` §«Parte B»).
+> **Parte B · Documentos clínicos (módulo 9) M0–M7 (26-dic).** Cero CSS viejo en las seis partes: Recetas y Órdenes,
+> Vademécum, Plantillas, Notas, Certificados y Médico-legales (bandeja, plantillas, ver y firmar, modo paciente y sello).
+> CSS viejo 9 128 → 5 833. Tokens por parte (`estilos/tokens-docmed.css`, `-plantillas`, `-certificados`, `-medicolegal*`);
+> el papel, el modo paciente y el sello de Médico-legales van como utilidades (`papel-dl`, `kiosco-dl`, `sello-dl`,
+> `cuerpo-dl`, `editor-dl-quill`; clases en `medicolegal/firma/clases.ts`). Certificados y Notas no pulen lo que retiran
+> fcu-3…fcu-6. Detalle en cada ficha (`docs/modulos/recetas-ordenes.md`, `certificados.md`, `medico-legales.md` §«Parte B»).
 
 > **Parte B · Inventario e Ítems M0–M7 (25-dic).** Cero CSS viejo en los dos módulos (7 hojas borradas; CSS viejo
 > 9 611 → 9 128; `estilos/tokens-inventario.css` y un `clases.ts` por módulo), piezas del kit, espaciado revisado. Kit:

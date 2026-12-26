@@ -23,6 +23,10 @@
   --grid-template-columns-meta-dl: 1fr 1fr auto;
   --grid-template-columns-tpls-dl: repeat(auto-fill, minmax(min(100%, 12.5rem), 1fr));
   --grid-template-columns-modo-dl: 3rem minmax(0, 1fr);
+  /* Ver y firmar: el papel y el panel de 360 px al lado (desde xl; debajo, el panel pasa a filas de la página). */
+  --grid-template-columns-firma-dl: minmax(0, 1fr) 22.5rem;
+  /* Cada paso del panel: el número en su círculo y el contenido. */
+  --grid-template-columns-paso-dl: 1.75rem minmax(0, 1fr);
   /* El reloj de arena de «Por firmar» se voltea despacio; la etiqueta de «espera» late; el sello cae sobre la hoja. */
   --animate-arena: arena 2.4s ease-in-out infinite;
   --animate-latido: latido 2.4s ease-in-out infinite;

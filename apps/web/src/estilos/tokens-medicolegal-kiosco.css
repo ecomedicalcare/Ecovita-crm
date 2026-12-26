@@ -1,0 +1,289 @@
+/*
+ * Médico-legales (Parte B, 26-dic-2026): el MODO PACIENTE (firma/Kiosco.tsx y KPasos.tsx), a pantalla completa. La letra crece
+ * con A−/A+ (--dlf-k-fs), el texto se desvanece arriba y abajo con máscaras y el sello cae con animación: se estiliza por
+ * dentro con utilidades en la raíz (kiosco-dl y sus partes). Antes, firma/css/firma-3.css.
+ */
+@utility kiosco-dl {
+  & {
+    --kf-kiosco-dl: var(--animate-dlfTiembla), var(--animate-dlfOnda), var(--animate-dlfAnillo);
+  }
+  &.dlf-k {
+    --dlf-ok: #059669;
+    --dlf-ok-bg: #ecfdf5;
+    --dlf-pend: #b45309;
+    --dlf-pend-bg: #fffbeb;
+    --dlf-rev: #6d28d9;
+    --dlf-rev-bg: #f5f3ff;
+    --dlf-anu: #b91c1c;
+    --dlf-anu-bg: #fef2f2;
+    --dlf-out: cubic-bezier(0.22, 1, 0.36, 1);
+    --dlf-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+    --dlf-acc: var(--ck-acc, #4f46e5);
+    --dlf-acc2: var(--ck-acc2, #818cf8);
+  }
+  &.dlf-k {
+    --ck-acc: #4f46e5;
+    --ck-acc2: #818cf8;
+  }
+  [data-theme='dark'] &.dlf-k {
+    --dlf-ok: #34d399;
+    --dlf-ok-bg: rgba(16, 185, 129, 0.14);
+    --dlf-pend: #fbbf24;
+    --dlf-pend-bg: rgba(245, 158, 11, 0.14);
+    --dlf-rev: #c4b5fd;
+    --dlf-rev-bg: rgba(139, 92, 246, 0.16);
+    --dlf-anu: #fca5a5;
+    --dlf-anu-bg: rgba(239, 68, 68, 0.14);
+  }
+  [data-theme='dark'] &.dlf-k {
+    --ck-acc: #818cf8;
+    --ck-acc2: #a5b4fc;
+  }
+  &.dlf-k {
+    --k-bg: #f6f7fb;
+    --k-card: #ffffff;
+    --k-text: var(--ck-text);
+    --k-muted: var(--ck-muted);
+    --k-line: var(--ck-line);
+    --k-soft: #eef2ff;
+    --dlf-k-fs: 1.1;
+    position: fixed;
+    inset: 0;
+    z-index: 1055;
+    display: flex;
+    flex-direction: column;
+    color: var(--k-text);
+    background:
+      radial-gradient(70% 50% at 0% 0%, color-mix(in srgb, var(--ck-acc) 10%, transparent), transparent 70%),
+      radial-gradient(60% 50% at 100% 100%, color-mix(in srgb, var(--ck-acc2) 12%, transparent), transparent 70%),
+      var(--k-bg);
+    font-family:
+      system-ui,
+      -apple-system,
+      'Segoe UI',
+      Roboto,
+      sans-serif;
+    padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
+    opacity: 0;
+    transform: scale(0.985);
+    transition:
+      opacity 0.25s var(--dlf-out),
+      transform 0.3s var(--dlf-out);
+    -webkit-user-select: none;
+    user-select: none;
+    touch-action: manipulation;
+  }
+  &.dlf-k[hidden] {
+    display: none;
+  }
+  &.dlf-k.is-in {
+    opacity: 1;
+    transform: none;
+  }
+  [data-theme='dark'] &.dlf-k {
+    --k-bg: #0b1020;
+    --k-card: #121a2e;
+    --k-text: #e2e8f0;
+    --k-muted: #94a3b8;
+    --k-line: #24304a;
+    --k-soft: rgba(129, 140, 248, 0.12);
+  }
+  &.dlf-k input {
+    -webkit-user-select: text;
+    user-select: text;
+  }
+  & .dlf-k__top {
+    position: relative;
+    display: grid;
+    grid-template-columns: auto 1fr auto;
+    align-items: center;
+    gap: 1rem;
+    padding: 0.7rem 1.1rem;
+    background: color-mix(in srgb, var(--k-card) 85%, transparent);
+    backdrop-filter: blur(10px);
+    border-bottom: 1px solid var(--k-line);
+  }
+  & .dlf-k__marca {
+    display: flex;
+    align-items: center;
+    gap: 0.55rem;
+    font-weight: 800;
+    font-size: 0.9rem;
+  }
+  & .dlf-k__marca img {
+    height: 34px;
+    width: auto;
+    max-width: 110px;
+    object-fit: contain;
+  }
+  & .dlf-k__tit {
+    min-width: 0;
+    text-align: center;
+  }
+  & .dlf-k__tit b {
+    display: block;
+    font-size: 1rem;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  & .dlf-k__tit small {
+    display: block;
+    font-size: 0.8rem;
+    color: var(--k-muted);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  & .dlf-k__tools {
+    display: flex;
+    align-items: center;
+    gap: 0.4rem;
+  }
+  & .dlf-k__tool,
+  & .dlf-k__fs {
+    min-width: 44px;
+    height: 44px;
+    padding: 0 0.7rem;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.35rem;
+    border-radius: 12px;
+    border: 1px solid var(--k-line);
+    background: var(--k-card);
+    color: var(--k-text);
+    font: 800 0.95rem/1 inherit;
+    cursor: pointer;
+    transition:
+      background 0.2s,
+      border-color 0.2s,
+      transform 0.12s;
+  }
+  & .dlf-k__fs {
+    font-size: 0.8rem;
+    font-weight: 700;
+    color: var(--ck-acc);
+  }
+  @media (hover: hover) {
+    & .dlf-k__tool:hover,
+    & .dlf-k__fs:hover {
+      border-color: var(--ck-acc);
+    }
+  }
+  & .dlf-k__tool:active {
+    transform: scale(0.94);
+  }
+  & .dlf-k__tool:disabled {
+    opacity: 0.4;
+    cursor: default;
+  }
+  & .dlf-k__tool.is-on {
+    color: #fff;
+    background: var(--ck-acc);
+    border-color: var(--ck-acc);
+    animation: dlfOnda 1.6s ease-out infinite;
+  }
+  & .dlf-k__salir {
+    position: relative;
+    width: 44px;
+    height: 44px;
+    margin-left: 0.3rem;
+    display: grid;
+    place-items: center;
+    border-radius: 50%;
+    border: 0;
+    background: transparent;
+    color: var(--k-muted);
+    cursor: pointer;
+    -webkit-touch-callout: none;
+  }
+  & .dlf-k__salir svg {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    transform: rotate(-90deg);
+  }
+  & .dlf-k__salir circle {
+    fill: none;
+    stroke: var(--k-line);
+    stroke-width: 2.5;
+    stroke-dasharray: 106.8;
+    stroke-dashoffset: 0;
+  }
+  & .dlf-k__salir .crm-ico {
+    width: 18px;
+    height: 18px;
+    position: relative;
+  }
+  & .dlf-k__salir.is-hold {
+    color: var(--dlf-anu);
+  }
+  & .dlf-k__salir.is-hold circle {
+    stroke: var(--dlf-anu);
+    stroke-dashoffset: 106.8;
+    animation: dlfAnillo 2s linear forwards;
+  }
+  & .dlf-k__salir.is-pista {
+    animation: dlfTiembla 0.4s;
+  }
+  & .dlf-k__prog {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: -1px;
+    height: 3px;
+    background: transparent;
+    overflow: hidden;
+  }
+  & .dlf-k__prog i {
+    display: block;
+    height: 100%;
+    transform-origin: left;
+    transform: scaleX(0);
+    transition: transform 0.25s var(--dlf-out);
+    background: linear-gradient(90deg, var(--ck-acc2), var(--ck-acc));
+    border-radius: 0 3px 3px 0;
+  }
+  & .dlf-k__pasos {
+    display: flex;
+    justify-content: center;
+    gap: 0.4rem;
+    margin: 0.9rem auto 0;
+    padding: 0 1rem;
+    list-style: none;
+    transition: opacity 0.25s;
+  }
+  & .dlf-k__pasos.is-oculto {
+    opacity: 0;
+    pointer-events: none;
+    height: 0;
+    margin: 0;
+    overflow: hidden;
+  }
+  & .dlf-k__pasos li {
+    display: flex;
+    align-items: center;
+    gap: 0.4rem;
+    padding: 0.35rem 0.8rem 0.35rem 0.4rem;
+    border-radius: 999px;
+    font-size: 0.85rem;
+    font-weight: 700;
+    color: var(--k-muted);
+    background: color-mix(in srgb, var(--k-card) 70%, transparent);
+    border: 1px solid var(--k-line);
+    transition: all 0.3s var(--dlf-out);
+  }
+  & .dlf-k__pasos li span {
+    display: grid;
+    place-items: center;
+    width: 1.5rem;
+    height: 1.5rem;
+    border-radius: 50%;
+    font-size: 0.78rem;
+    background: var(--k-line);
+    color: var(--k-text);
+    transition: all 0.3s;
+  }
+}

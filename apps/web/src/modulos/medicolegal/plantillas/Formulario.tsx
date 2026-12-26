@@ -6,6 +6,7 @@ import { enviar } from '../api';
 import { Editor, type EditorRef } from './Editor';
 import { hojaHtml, quieta } from './hoja';
 import { DEFAULT_HTML, TAGS, slugDe, type CfgPl, type PlCompleta } from './tipos';
+import { SELLO } from '../firma/clases';
 
 /** Crear / editar plantilla (tplForm): datos, lectura guiada (descripción, palabras clave, puntos como fichas, exigir lectura), tags, editor y vista en vivo. */
 /** Muestra de un título numerado con su barra de color, en la ayuda del editor. */
@@ -71,7 +72,7 @@ export function Formulario({ p, cfg, cerrar, guardado, previsualizar }: { p: PlC
         </form>
         <aside className="flex min-w-0 flex-col gap-2 xl:sticky xl:top-4 xl:max-h-vivo-dl" aria-label="Vista previa en vivo"><div className={cn(ROTULO, 'flex items-center justify-between gap-2 [&>span]:flex [&>span]:items-center [&>span]:gap-1 [&_svg]:size-3.5')}><span><Icono n="eye" /> Vista previa · paciente de ejemplo</span>
           <BotonIcono icono="maximize" etiqueta="Ver en grande y probar el sellado" onClick={() => previsualizar(previa())} /></div>
-          <article className="hoja-dl-papel hoja-dl-firmas dls-host" ref={vivo} aria-live="off" /></aside>
+          <article className={`hoja-dl-papel hoja-dl-firmas dls-host ${SELLO}`} ref={vivo} aria-live="off" /></aside>
       </div>
     </Tarjeta>
   );

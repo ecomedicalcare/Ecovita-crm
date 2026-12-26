@@ -112,3 +112,21 @@ representante, testigo, sello estampado) · **3** plantillas (editor, puntos, le
   `editor-dl-plantilla`. «Probar el sellado» funciona igual.
 - `plantillas-1.css` y `plantillas-2.css` borrados. CSS del repo 7 838 → 7 515 líneas. Siguen la firma, el kiosco y el
   sello (`firma/css/*`), que también usan el editor y el sello de esta pantalla.
+
+## Parte B · Ver y firmar, modo paciente y sello (26-dic-2026)
+- **Página y panel con el kit.** `Pagina`, `Vacio` y `Cargando`; el panel lateral usa `Seleccion` (médico), `Alternar`
+  (quién firma), `Campo`, `Casilla` (puntos a confirmar), `Aviso` y `Boton`, con Tailwind. Los pasos se marcan solos igual
+  (círculo → ✓). El pad de firma va en el `Modal` del kit, con lienzo blanco también en oscuro. «Ir a firmar» flota en
+  celular y tableta. Se quitó el acento índigo fijo: la página sigue la paleta de Personalizar.
+- **Documento firmado.** El lado con el estado (franja y sello del color del estado, huella con «Íntegro», quién firmó y
+  PDF, imprimir e historia) con Tailwind y la `Insignia` del kit.
+- **Papel, modo paciente y sello como utilidades.** Son documento y animación armados en parte desde JS (`sello.ts`), así que
+  se estilizan por dentro con utilidades en `estilos/tokens-medicolegal-*.css`, como la hoja del informe de PACS:
+  `papel-dl` (3 partes), `kiosco-dl` (4), `sello-dl` (3, también en la tarjeta «Firmado y sellado» y en la hoja de las
+  plantillas), `cuerpo-dl` (formatos de Quill en el documento terminado) y `editor-dl-quill` (el editor de las
+  plantillas). Las clases van juntas en `firma/clases.ts`. Animaciones en `tokens-medicolegal-anim.css`.
+- **Borrado.** `firma/css/` completo (8 hojas, 1 674 líneas), con el CSS que ya no usaba nadie (`consent-*`, `docleg-*`,
+  `dl-firma-*`, `doc-paper`, vista previa vieja). CSS del repo 7 515 → 5 833 líneas.
+- **Comprobado.** Firmar con el pad de punta a punta (médico, firma, «Firmar y guardar», tarjeta con el sello y el timbre),
+  ver el documento firmado (1440 y 390), el modo paciente en claro y oscuro y la pantalla de plantillas con su editor y
+  vista previa. La página no se ensancha (scrollWidth − innerWidth = −10).

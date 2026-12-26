@@ -1,0 +1,233 @@
+/*
+ * Médico-legales (Parte B, 26-dic-2026): el editor Quill completo de las plantillas (barra fija, selectores en español, AA/aa y
+ * tabla, y su versión oscura). Antes, firma/css/editor.css.
+ */
+@utility editor-dl-quill {
+  &.tpl-quill-wrap .ql-editor h1.doc-num,
+  &.tpl-quill-wrap .ql-editor h2.doc-num,
+  &.tpl-quill-wrap .ql-editor h3.doc-num,
+  &.tpl-quill-wrap .ql-editor h4.doc-num {
+    border-left: var(--doc-num-bar-w) solid var(--doc-num-bar);
+    padding-left: 0.6rem;
+    line-height: 1.25;
+  }
+  & .ql-editor .ql-font-arial {
+    font-family: Arial, Helvetica, sans-serif;
+  }
+  & .ql-editor .ql-font-calibri {
+    font-family: Calibri, Carlito, 'Segoe UI', sans-serif;
+  }
+  & .ql-editor .ql-font-times-new-roman {
+    font-family: 'Times New Roman', Times, serif;
+  }
+  &.tpl-quill-wrap {
+    border: 1.5px solid var(--docleg-border, var(--ck-line));
+    border-radius: 12px;
+    overflow: hidden;
+    background: var(--docleg-card, #fff);
+  }
+  &.tpl-quill-wrap .ql-toolbar.ql-snow {
+    border: 0;
+    border-bottom: 1px solid var(--docleg-border, var(--ck-line));
+    background: var(--docleg-bg, var(--ck-soft));
+    padding: 8px 10px;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 2px 4px;
+    position: sticky;
+    top: 0;
+    z-index: 5;
+  }
+  &.tpl-quill-wrap .ql-toolbar.ql-snow .ql-formats {
+    margin-right: 8px;
+    display: inline-flex;
+    align-items: center;
+  }
+  &.tpl-quill-wrap .ql-container.ql-snow {
+    border: 0;
+    background: #fff;
+    color: var(--ck-text);
+  }
+  &.tpl-quill-wrap .ql-editor {
+    min-height: 380px;
+    max-height: 70vh;
+    overflow-y: auto;
+    padding: 22px 28px;
+    font:
+      14px/1.6 Georgia,
+      'Times New Roman',
+      serif;
+    color: var(--ck-text);
+  }
+  &.tpl-quill-wrap .ql-editor.ql-blank::before {
+    color: var(--ck-muted);
+    font-style: italic;
+    left: 28px;
+  }
+  &.tpl-quill-wrap .ql-editor h3 {
+    font-size: 1.05rem;
+    font-weight: 700;
+    margin: 1rem 0 0.4rem;
+    color: var(--ck-text);
+  }
+  &.tpl-quill-wrap .ql-editor p {
+    margin: 0 0 0.45rem;
+  }
+  &.tpl-quill-wrap .ql-editor ul,
+  &.tpl-quill-wrap .ql-editor ol {
+    padding-left: 0;
+  }
+  &.tpl-quill-wrap .ql-editor table {
+    border-collapse: collapse;
+    width: 100%;
+    margin: 0.5rem 0;
+  }
+  &.tpl-quill-wrap .ql-editor td {
+    border: 1px solid var(--ck-muted);
+    padding: 5px 8px;
+    min-width: 40px;
+  }
+  &.tpl-quill-wrap .ql-snow .ql-picker.ql-header {
+    width: 92px;
+  }
+  &.tpl-quill-wrap .ql-snow .ql-picker.ql-font {
+    width: 150px;
+  }
+  &.tpl-quill-wrap .ql-snow .ql-picker.ql-size {
+    width: 66px;
+  }
+  & .ql-snow .ql-picker.ql-header .ql-picker-label::before,
+  & .ql-snow .ql-picker.ql-header .ql-picker-item::before {
+    content: 'Normal';
+  }
+  & .ql-snow .ql-picker.ql-header .ql-picker-label[data-value='3']::before,
+  & .ql-snow .ql-picker.ql-header .ql-picker-item[data-value='3']::before {
+    content: 'Título';
+    font-weight: 700;
+  }
+  & .ql-snow .ql-picker.ql-font .ql-picker-label::before,
+  & .ql-snow .ql-picker.ql-font .ql-picker-item::before {
+    content: 'Sans Serif';
+  }
+  & .ql-snow .ql-picker.ql-font .ql-picker-label[data-value='serif']::before,
+  & .ql-snow .ql-picker.ql-font .ql-picker-item[data-value='serif']::before {
+    content: 'Serif';
+    font-family: Georgia, serif;
+  }
+  & .ql-snow .ql-picker.ql-font .ql-picker-label[data-value='monospace']::before,
+  & .ql-snow .ql-picker.ql-font .ql-picker-item[data-value='monospace']::before {
+    content: 'Monospace';
+    font-family: Monaco, Consolas, monospace;
+  }
+  & .ql-snow .ql-picker.ql-font .ql-picker-label[data-value='arial']::before,
+  & .ql-snow .ql-picker.ql-font .ql-picker-item[data-value='arial']::before {
+    content: 'Arial';
+    font-family: Arial, sans-serif;
+  }
+  & .ql-snow .ql-picker.ql-font .ql-picker-label[data-value='calibri']::before,
+  & .ql-snow .ql-picker.ql-font .ql-picker-item[data-value='calibri']::before {
+    content: 'Calibri';
+    font-family: Calibri, Carlito, sans-serif;
+  }
+  & .ql-snow .ql-picker.ql-font .ql-picker-label[data-value='times-new-roman']::before,
+  & .ql-snow .ql-picker.ql-font .ql-picker-item[data-value='times-new-roman']::before {
+    content: 'Times New Roman';
+    font-family: 'Times New Roman', serif;
+  }
+  & .ql-snow .ql-picker.ql-size .ql-picker-label::before,
+  & .ql-snow .ql-picker.ql-size .ql-picker-item::before {
+    content: '14';
+  }
+  & .ql-snow .ql-picker.ql-size .ql-picker-label[data-value='10px']::before,
+  & .ql-snow .ql-picker.ql-size .ql-picker-item[data-value='10px']::before {
+    content: '10';
+  }
+  & .ql-snow .ql-picker.ql-size .ql-picker-label[data-value='12px']::before,
+  & .ql-snow .ql-picker.ql-size .ql-picker-item[data-value='12px']::before {
+    content: '12';
+  }
+  & .ql-snow .ql-picker.ql-size .ql-picker-label[data-value='14px']::before,
+  & .ql-snow .ql-picker.ql-size .ql-picker-item[data-value='14px']::before {
+    content: '14';
+  }
+  & .ql-snow .ql-picker.ql-size .ql-picker-label[data-value='16px']::before,
+  & .ql-snow .ql-picker.ql-size .ql-picker-item[data-value='16px']::before {
+    content: '16';
+  }
+  & .ql-snow .ql-picker.ql-size .ql-picker-label[data-value='18px']::before,
+  & .ql-snow .ql-picker.ql-size .ql-picker-item[data-value='18px']::before {
+    content: '18';
+  }
+  & .ql-snow .ql-picker.ql-size .ql-picker-label[data-value='20px']::before,
+  & .ql-snow .ql-picker.ql-size .ql-picker-item[data-value='20px']::before {
+    content: '20';
+  }
+  & .ql-snow .ql-picker.ql-size .ql-picker-label[data-value='24px']::before,
+  & .ql-snow .ql-picker.ql-size .ql-picker-item[data-value='24px']::before {
+    content: '24';
+  }
+  & .ql-snow .ql-picker.ql-size .ql-picker-label[data-value='28px']::before,
+  & .ql-snow .ql-picker.ql-size .ql-picker-item[data-value='28px']::before {
+    content: '28';
+  }
+  & .ql-snow .ql-picker.ql-size .ql-picker-label[data-value='32px']::before,
+  & .ql-snow .ql-picker.ql-size .ql-picker-item[data-value='32px']::before {
+    content: '32';
+  }
+  &.tpl-quill-wrap .ql-toolbar button.ql-uppercase,
+  &.tpl-quill-wrap .ql-toolbar button.ql-lowercase {
+    width: auto;
+    padding: 3px 6px;
+    font:
+      700 12px/1 system-ui,
+      sans-serif;
+    color: #444;
+  }
+  &.tpl-quill-wrap .ql-toolbar button.ql-uppercase::before {
+    content: 'AA';
+  }
+  &.tpl-quill-wrap .ql-toolbar button.ql-lowercase::before {
+    content: 'aa';
+  }
+  &.tpl-quill-wrap .ql-toolbar button.ql-table {
+    background: no-repeat center / 18px 18px
+      url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23444' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'><rect x='3' y='4' width='18' height='16' rx='2'/><path d='M3 10h18M3 15h18M9 4v16M15 4v16'/></svg>");
+  }
+  @media (hover: hover) {
+    &.tpl-quill-wrap .ql-toolbar button.ql-table:hover {
+      background-color: rgba(56, 189, 248, 0.14);
+    }
+  }
+  [data-theme='dark'] &.tpl-quill-wrap .ql-toolbar.ql-snow {
+    background: #0f1a2c;
+    border-color: #1e3a5f;
+  }
+  [data-theme='dark'] &.tpl-quill-wrap .ql-snow .ql-stroke {
+    stroke: #cbd5e1;
+  }
+  [data-theme='dark'] &.tpl-quill-wrap .ql-snow .ql-fill {
+    fill: #cbd5e1;
+  }
+  [data-theme='dark'] &.tpl-quill-wrap .ql-snow .ql-picker {
+    color: #cbd5e1;
+  }
+  [data-theme='dark'] &.tpl-quill-wrap .ql-snow .ql-picker-options {
+    background: #14223a;
+    border-color: #1e3a5f;
+  }
+  [data-theme='dark'] &.tpl-quill-wrap .ql-toolbar button.ql-uppercase,
+  [data-theme='dark'] &.tpl-quill-wrap .ql-toolbar button.ql-lowercase {
+    color: #cbd5e1;
+  }
+  [data-theme='dark'] &.tpl-quill-wrap .ql-toolbar button.ql-table {
+    background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23cbd5e1' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'><rect x='3' y='4' width='18' height='16' rx='2'/><path d='M3 10h18M3 15h18M9 4v16M15 4v16'/></svg>");
+  }
+  @media (hover: hover) {
+    [data-theme='dark'] &.tpl-quill-wrap .ql-snow.ql-toolbar button:hover .ql-stroke,
+    [data-theme='dark'] &.tpl-quill-wrap .ql-snow.ql-toolbar .ql-picker-label:hover {
+      color: #38bdf8;
+      stroke: #38bdf8;
+    }
+  }
+}

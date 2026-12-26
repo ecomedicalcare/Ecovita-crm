@@ -10,8 +10,7 @@ import { enviar } from '../api';
 import { Formulario, type Previa } from './Formulario';
 import { hojaHtml, probar } from './hoja';
 import { CLAVE_PL, listaPl, unaPl, type PlCompleta, type PlDl } from './tipos';
-import '../firma/css/editor.css';
-import '../firma/css/sello.css';
+import { SELLO } from '../firma/clases';
 import '@/estilos/modulos-propios.css';
 
 /**
@@ -91,7 +90,7 @@ export default function PaginaPlantillasDl() {
       </Lista>
       <Modal abierto={!!prev} onCerrar={() => setPrev(null)} titulo={prev?.nombre || 'Previsualizar'} icono="eye" tamano="xl"
         pie={<><Boton variante="soft" icono="stamp" onClick={() => datos && void probar(cuerpo.current, datos.cfg)}>Probar el sellado</Boton><Boton variante="ghost" onClick={() => setPrev(null)}>Cerrar</Boton></>}>
-        <article className="hoja-dl-papel hoja-dl-firmas hoja-dl-grande dls-host" ref={cuerpo} dangerouslySetInnerHTML={{ __html: htmlPrev }} />
+        <article className={`hoja-dl-papel hoja-dl-firmas hoja-dl-grande dls-host ${SELLO}`} ref={cuerpo} dangerouslySetInnerHTML={{ __html: htmlPrev }} />
       </Modal>
     </div>
   );
