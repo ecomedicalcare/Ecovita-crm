@@ -1,5 +1,6 @@
 import { CLAVES_RECORRIDO, conNombre, estadoMensaje, leToca, type AccionGlobo, type AjustesRecorridos, type ClaveRecorrido, type DichoGlobo, type GloboEco, type MensajeGlobo, type PanelGlobo } from '@ecovita/shared';
 import { hoyRd, type Quien } from '../agenda/comun';
+import { personalDe } from './aspecto-ajustes';
 import { ajustesGlobo, mensajesGlobo } from './globo-ajustes';
 import { TEMAS, temaPorId } from './guia';
 import { avisosEncendidos, resumenReciente } from './novedades';
@@ -45,8 +46,8 @@ const accionDe = (q: Quien, m: MensajeGlobo, rec: AjustesRecorridos): AccionGlob
 
 export async function globo(q: Quien): Promise<GloboEco> {
   const a = await ajustesGlobo();
-  // Quien apagó los avisos de Eco tampoco ve el globito
-  if (a.modo === 'apagado' || !(await avisosEncendidos(q.uid))) return { modo: 'apagado', cada: a.cada, dichos: [] };
+  // Quien apagó los avisos de Eco tampoco ve el globito; y cada quien puede ocultar solo el globito
+  if (a.modo === 'apagado' || !(await avisosEncendidos(q.uid)) || (await personalDe(q.uid)).sin_globo) return { modo: 'apagado', cada: a.cada, dichos: [] };
   const [mensajes, suyos, nombre, rec, hechos, r] = await Promise.all([mensajesGlobo(), publicosDe(q.uid, q.claims.rol), nombreEco(), ajustesRecorridos(), hechosDe(q.uid), a.pendientes ? resumenReciente(q).catch(() => null) : null]);
   const hoy = hoyRd(), dichos: DichoGlobo[] = [];
   for (const m of mensajes)
@@ -72,6 +73,6 @@ export async function globo(q: Quien): Promise<GloboEco> {
 
 /** Lo que ve quien lo configura. */
 export async function leerGlobo(uid: number): Promise<PanelGlobo> {
-  const [ajustes, mensajes, misAvisos] = await Promise.all([ajustesGlobo(), mensajesGlobo(), avisosEncendidos(uid)]);
-  return { ajustes, mensajes, misAvisos };
+  const [ajustes, mensajes, misAvisos, mio] = await Promise.all([ajustesGlobo(), mensajesGlobo(), avisosEncendidos(uid), personalDe(uid)]);
+  return { ajustes, mensajes, misAvisos, oculto: mio.sin_globo };
 }

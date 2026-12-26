@@ -64,8 +64,8 @@ export const estadoMensaje = (m: Pick<MensajeGlobo, 'activo' | 'desde' | 'hasta'
 /** Lo que baja a cada pantalla. `modulo` = el del menú al que pertenece: el de la pantalla abierta sale primero. */
 export interface DichoGlobo { id: string; de: 'clinica' | 'pendiente' | 'guia'; texto: string; modulo: string | null; accion: AccionGlobo }
 export interface GloboEco { modo: ModoGlobo; cada: number; dichos: DichoGlobo[] }
-/** `misAvisos`: si quien configura tiene encendidos los suyos; apagados, tampoco ve el globito. */
-export interface PanelGlobo { ajustes: AjustesGlobo; mensajes: MensajeGlobo[]; misAvisos: boolean }
+/** `misAvisos`: si quien configura tiene encendidos los suyos; apagados, tampoco ve el globito. `oculto`: lo ocultó solo para sí. */
+export interface PanelGlobo { ajustes: AjustesGlobo; mensajes: MensajeGlobo[]; misAvisos: boolean; oculto: boolean }
 
 /** Los turnos: uno de la clínica, uno pendiente y dos de la guía, y otra vez, para que ninguno acapare. */
 const TURNOS: readonly DichoGlobo['de'][] = ['clinica', 'pendiente', 'guia', 'guia'];

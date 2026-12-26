@@ -2,6 +2,7 @@ import { useEffect } from 'react';
 import { abrirEco } from './abrir';
 import { Globo } from './Globo';
 import { useNombreEco, useViveEn } from './identidad';
+import { useTraje } from './traje';
 
 /**
  * eco-10 (Carlos, 26-dic-2026) · La esfera abajo a la derecha, en los equipos que se eligieron en Configuraciones, y su
@@ -9,6 +10,7 @@ import { useNombreEco, useViveEn } from './identidad';
  */
 export function Flotante({ conGlobo }: { conGlobo: boolean }) {
   const nombre = useNombreEco(), abajo = useViveEn('abajo');
+  useTraje();
   useEffect(() => {
     if (!abajo) return;
     const h = document.documentElement;
@@ -19,8 +21,8 @@ export function Flotante({ conGlobo }: { conGlobo: boolean }) {
     <>
       {abajo && (
         <button type="button" title={`Preguntarle a ${nombre}`} aria-label={`Preguntarle a ${nombre}`} aria-haspopup="dialog" onClick={abrirEco}
-          className="eco-boton eco-flotante fixed grid size-14 cursor-pointer place-items-center rounded-full bg-transparent p-0 outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring print:hidden">
-          <span aria-hidden="true" className="eco-orbe relative block size-12"><i className="eco-orbe-luz absolute inset-0 animable:animate-eco-orbe" /></span>
+          className="eco-boton eco-flotante eco-lado fixed grid cursor-pointer place-items-center rounded-full bg-transparent p-0 outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring print:hidden">
+          <span aria-hidden="true" className="eco-orbe eco-lado-orbe relative block"><i className="eco-orbe-luz absolute inset-0 animable:animate-eco-orbe" /></span>
         </button>
       )}
       {conGlobo && <Globo />}

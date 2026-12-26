@@ -66,6 +66,7 @@ function Formulario({ d, nombre }: { d: PanelGlobo; nombre: string }) {
               <Interruptor checked={a.pendientes} onChange={(e) => poner({ pendientes: e.target.checked })} etiqueta="Lo que a cada quien le queda por atender" />
             </div>
             <p className={APAGADO}>Cada persona ve solo lo de sus permisos, sin dinero ni nombres de pacientes. Se calla mientras alguien escribe o tiene una ventana abierta, y la X lo calla 15 minutos. Quien apagó los avisos de {nombre} no ve el globito ni los mensajes de la clínica.</p>
+            {d.misAvisos && d.oculto && <Aviso icono="bell-off">Ocultaste el globito para ti, así que no lo verás. Lo vuelves a mostrar en los ajustes de {nombre}, al abrirlo.</Aviso>}
             {!d.misAvisos && (
               <Aviso icono="bell-off" accion={<Boton tamano="sm" className="pointer-coarse:min-h-12" onClick={() => void encender()}>Encender mis avisos</Boton>}>Tienes apagados los avisos de {nombre}, así que tú no verás el globito.</Aviso>
             )}

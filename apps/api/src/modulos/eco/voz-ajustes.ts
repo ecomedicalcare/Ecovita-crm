@@ -1,5 +1,5 @@
 import { createHash } from 'node:crypto';
-import { VOZ_DE_FABRICA, ajustesVozSchema, esSuperAdmin, guardarVozSchema, type AjustesVozEco, type IdentidadEco, type PanelVozEco } from '@ecovita/shared';
+import { VOZ_DE_FABRICA, ajustesVozSchema, esSuperAdmin, esferaDe, guardarVozSchema, type AjustesVozEco, type IdentidadEco, type PanelAspecto, type PanelVozEco } from '@ecovita/shared';
 import { cifrar, descifrar } from '@/lib/cifrado';
 import { HttpError } from '@/lib/http';
 import { ej, tx, uno } from '@/lib/pg';
@@ -7,6 +7,7 @@ import { cfgTexto, recargarConfig } from '../acceso/config';
 import type { Peticion } from '../acceso/registro';
 import type { Quien } from '../agenda/comun';
 import { registrarLog } from '../perfil/registro';
+import { ajustesAspecto, personalDe } from './aspecto-ajustes';
 import { ajustesGlobo } from './globo-ajustes';
 import { INICIO_MES } from './ia-ajustes';
 
@@ -27,6 +28,8 @@ export async function claveEleven(): Promise<string> {
   try { return descifrar(Buffer.from(v, 'base64')).toString('utf8'); } catch { return ''; }
 }
 
+/** eco-12 · Lo que ve quien configura la esfera. */
+export const leerAspecto = async (): Promise<PanelAspecto> => ({ ajustes: await ajustesAspecto(), personaje: (await ajustesVoz()).personaje });
 export const nombreEco = async () => (await ajustesVoz()).nombre;
 
 /** La voz de ElevenLabs lista para usarse, o null: apagada, sin clave o sin voz elegida para esta personalidad. */
@@ -37,10 +40,11 @@ export async function elevenLista(): Promise<{ a: AjustesVozEco; clave: string; 
   return clave ? { a, clave, voz } : null;
 }
 
-export async function identidad(): Promise<IdentidadEco> {
-  const a = await ajustesVoz();
+/** Con `uid`, lo que esa persona cambió para sí misma manda sobre lo de la clínica. */
+export async function identidad(uid?: number): Promise<IdentidadEco> {
+  const [a, { esfera, personal }, { sitio }, mio] = await Promise.all([ajustesVoz(), ajustesAspecto(), ajustesGlobo(), uid ? personalDe(uid) : null]);
   const serie = createHash('sha256').update(JSON.stringify([a.eleven[a.personaje]?.id, a.modelo, a.nombre, a.pronunciacion])).digest('base64url').slice(0, 12);
-  return { serie, nombre: a.nombre, motor: a.motor === 'elevenlabs' && !(await elevenLista()) ? 'gratis' : a.motor, gratis: a.gratis, velocidad: a.velocidad, pronunciacion: a.pronunciacion, sitio: (await ajustesGlobo()).sitio };
+  return { serie, nombre: a.nombre, motor: a.motor === 'elevenlabs' && !(await elevenLista()) ? 'gratis' : a.motor, gratis: a.gratis, velocidad: a.velocidad, pronunciacion: a.pronunciacion, sitio: { ...sitio, ...mio?.sitio }, esfera: esferaDe(esfera, a.personaje), callada: !!mio?.sin_voz, personal };
 }
 
 export async function leerVoz(): Promise<PanelVozEco> {

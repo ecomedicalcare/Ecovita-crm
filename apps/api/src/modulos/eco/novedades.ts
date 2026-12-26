@@ -1,5 +1,7 @@
-import { ajustarEcoSchema, vistoEcoSchema, type NovedadEco, type NovedadesEco, type TarjetaEco } from '@ecovita/shared';
+import { ajustarEcoSchema, saludoToca, vistoEcoSchema, type NovedadEco, type NovedadesEco, type TarjetaEco } from '@ecovita/shared';
 import { ej, num, uno } from '@/lib/pg';
+import { ajustesAspecto } from './aspecto-ajustes';
+import { publicosDe } from './recorridos';
 import { ajustesRecorridos } from './recorridos-ajustes';
 import { nombreEco } from './voz-ajustes';
 import { ahoraRd, hoyRd, type Quien } from '../agenda/comun';
@@ -10,9 +12,10 @@ import { lunesDe, resumenSemana } from './semana';
 /**
  * eco-5 (Carlos, 26-dic-2026) · Eco habla primero, sin que le pregunten y sin mandar nada fuera de Ecognia. Dice lo mismo que
  * la esfera y con sus mismos permisos; lo que ya dijo no lo repite. Pocos avisos a propósito: uno al empezar el día, uno por
- * la tarde si queda algo, el de la semana y lo que de verdad es nuevo.
+ * la tarde si queda algo, el de la semana y lo que de verdad es nuevo. Las horas, los días y a quién se saluda los pone la
+ * clínica (eco-12); lo nuevo y la semana avisan siempre.
  */
-const HORA_CIERRE = 17;
+const horaRd = () => Number(ahoraRd().slice(11, 13));
 /** Lo que avisa al subir. Quedan fuera lo que ya tiene su aviso (tareas) y lo que sube con cada paso del trabajo normal (cobros, consultas abiertas, borradores propios). */
 const AVISA_AL_SUBIR = new Set(['ecf', 'pacs', 'inventario']);
 /** Una deuda vieja no es un pendiente de esta tarde. */
@@ -49,6 +52,7 @@ export async function novedades(q: Quien): Promise<NovedadesEco> {
   const e = await estadoDe(q.uid);
   if (!e.encendidos) return { encendidos: false, novedades: [] };
   const hoy = hoyRd(), lunes = lunesDe(hoy), r = await resumenReciente(q), lista: NovedadEco[] = [];
+  const { saludo } = await ajustesAspecto(), toca = saludoToca(saludo, hoy, horaRd(), saludo.publico.length ? await publicosDe(q.uid, q.claims.rol) : new Set()), saludado = e.dia === hoy, saluda = !saludado && toca.dia;
   const pendientes = r.tarjetas.filter((t) => t.aviso && !t.dinero);
   // eco-11 · Se presenta una sola vez, antes que nada, y no a quien ya hizo ese recorrido
   if (e.bienvenida === false && !(await num("SELECT count(*) FROM sistema.eco_recorridos WHERE usuario_id = :uid AND clave = 'general' AND terminado_en IS NOT NULL", { uid: q.uid }))) {
@@ -56,16 +60,17 @@ export async function novedades(q: Quien): Promise<NovedadesEco> {
     if (a.bienvenida && !a.apagados.includes('general'))
       lista.push({ ...base, tipo: 'bienvenida', titulo: `Hola, soy ${await nombreEco()}`, frase: 'Contesto tus preguntas sobre Ecognia y te enseño cada módulo. ¿Empezamos por dónde está cada cosa? Toma un minuto.', accion: { tipo: 'recorrido', clave: 'general', txt: 'Enséñame' } });
   }
-  if (e.dia !== hoy) {
+  if (saluda) {
     // El dinero no se enseña sin pedirlo: está en la esfera
     const dichas = r.tarjetas.filter((t) => !t.dinero).slice(0, 3);
     if (dichas.length) lista.push({ ...base, tipo: 'dia', titulo: 'Así va tu día', frase: dichas.map((t) => t.frase).join(' '), filas: pendientes.filter((t) => !dichas.includes(t)).map(fila) });
   } else {
     const quedan = pendientes.filter((t) => !FUERA_DEL_CIERRE.has(t.clave));
-    if (e.cierre !== hoy && Number(ahoraRd().slice(11, 13)) >= HORA_CIERRE && quedan.length)
+    if (e.cierre !== hoy && toca.cierre && quedan.length)
       lista.push({ ...base, tipo: 'cierre', titulo: 'Antes de terminar el día', frase: 'Esto queda por atender.', filas: quedan.map(fila) });
     for (const t of r.tarjetas) {
-      const antes = e.vistos[t.clave] ?? (r.fallas.length ? undefined : 0);
+      // Sin saludo no se le ha contado nada todavía: lo que encuentra hoy es la medida, no algo nuevo
+      const antes = e.vistos[t.clave] ?? (r.fallas.length || !saludado ? undefined : 0);
       if (!AVISA_AL_SUBIR.has(t.clave) || !t.aviso || antes === undefined || t.valor <= antes) continue;
       lista.push({ ...base, tipo: 'nuevo', clave: t.clave, valor: t.valor, titulo: `${t.titulo}: ${numero(t.valor - antes)} más`, frase: t.frase, accion: t.accion });
     }
@@ -75,7 +80,7 @@ export async function novedades(q: Quien): Promise<NovedadesEco> {
     if (s) lista.push({ ...base, ...s, tipo: 'semana', tapada: true, accion: { tipo: 'modulo', clave: 'reportes', txt: 'Abrir Reportes' } });
   }
   // El saludo del día ya cuenta todo lo pendiente: desde ahí se mide lo nuevo. Si otra pestaña lo cambió entretanto, manda ella
-  const vistos = alDia(e.dia === hoy ? e.vistos : {}, r.tarjetas, !r.fallas.length);
+  const vistos = alDia(saluda ? {} : e.vistos, r.tarjetas, !r.fallas.length);
   if ([...AVISA_AL_SUBIR].some((k) => vistos[k] !== undefined && vistos[k] !== e.vistos[k]))
     await guardar(q.uid, 'vistos = vistos || :v::jsonb', { v: JSON.stringify(vistos), antes: JSON.stringify(e.vistos) }, 'AND vistos = :antes::jsonb');
   return { encendidos: true, novedades: lista };
@@ -88,12 +93,12 @@ async function guardar(uid: number, cambio: string, p: Record<string, unknown>, 
 
 /** La persona ya lo vio: no se le repite. Solo sobre lo suyo. */
 export async function marcarVisto(q: Quien, cuerpo: unknown) {
-  const i = vistoEcoSchema.parse(cuerpo), hoy = hoyRd();
+  const i = vistoEcoSchema.parse(cuerpo), hoy = hoyRd(), { saludo } = await ajustesAspecto();
   if (i.tipo === 'nuevo') { if (AVISA_AL_SUBIR.has(i.clave)) await guardar(q.uid, 'vistos = vistos || jsonb_build_object(:k::text, :n::int)', { k: i.clave, n: i.valor }); }
   else if (i.tipo === 'bienvenida') await guardar(q.uid, 'bienvenida = now()', {});
   else if (i.tipo === 'semana') await guardar(q.uid, 'semana = :f::date', { f: lunesDe(hoy) });
   // Quien entra por primera vez ya de tarde acaba de oír sus pendientes: el cierre sobra
-  else if (i.tipo === 'dia') await guardar(q.uid, `dia = :f::date${Number(ahoraRd().slice(11, 13)) >= HORA_CIERRE ? ', cierre = :f::date' : ''}`, { f: hoy });
+  else if (i.tipo === 'dia') await guardar(q.uid, `dia = :f::date${horaRd() >= saludo.hora_cierre ? ', cierre = :f::date' : ''}`, { f: hoy });
   else await guardar(q.uid, 'cierre = :f::date', { f: hoy });
   return { ok: true };
 }

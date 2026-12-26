@@ -31,7 +31,7 @@ export function PanelRecorrido({ v, lista, quieto, onLista, onElegir, onPregunta
       <div className="flex items-center gap-2 border-b border-border p-4">
         <OrbeEco modo={v.modo} />
         <p className="m-0 mr-auto min-w-0 text-sm font-semibold break-words">Recorridos</p>
-        <BotonIcono icono="volume-2" etiqueta="Leer en voz alta" aria-pressed={v.voz} className={cn('pointer-coarse:size-12', v.voz && 'border-menta text-menta')} onClick={v.alternarVoz} />
+        {v.alternarVoz && <BotonIcono icono="volume-2" etiqueta="Leer en voz alta" aria-pressed={v.voz} className={cn('pointer-coarse:size-12', v.voz && 'border-menta text-menta')} onClick={v.alternarVoz} />}
         <BotonIcono icono="x" etiqueta="Salir del recorrido" className="pointer-coarse:size-12" onClick={v.salir} />
       </div>
       {lista ? (

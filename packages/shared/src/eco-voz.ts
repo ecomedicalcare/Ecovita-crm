@@ -1,6 +1,7 @@
 import { z } from 'zod';
 import { PRONUNCIACION, type Pronunciacion } from './eco-habla.js';
 import { SITIOS_DE_FABRICA, type SitiosEco } from './eco-globo.js';
+import { ASPECTO_DE_FABRICA, esferaDe, type EsferaEco } from './eco-esfera.js';
 import { CLAVES_RECORRIDO } from './eco.js';
 
 /**
@@ -87,8 +88,8 @@ export interface PanelVozEco {
 }
 
 /** Lo que cada pantalla necesita saber de Eco. Nada secreto: lo recibe cualquiera con sesión. */
-export interface IdentidadEco { nombre: string; motor: MotorVoz; gratis: VozGratis; velocidad: number; pronunciacion: Pronunciacion[]; /** Cambia si ElevenLabs sonaría distinto: lo ya oído deja de servir. */ serie: string; /** eco-10 · Dónde vive su esfera en cada equipo. */ sitio: SitiosEco }
-export const IDENTIDAD_DE_FABRICA: IdentidadEco = { nombre: 'Eco', motor: 'gratis', gratis: 'em_alex', velocidad: 1, pronunciacion: VOZ_DE_FABRICA.pronunciacion, serie: '', sitio: SITIOS_DE_FABRICA };
+export interface IdentidadEco { nombre: string; motor: MotorVoz; gratis: VozGratis; velocidad: number; pronunciacion: Pronunciacion[]; /** Cambia si ElevenLabs sonaría distinto: lo ya oído deja de servir. */ serie: string; /** eco-10 · Dónde vive su esfera en cada equipo. */ sitio: SitiosEco; /** eco-12 · Cómo se ve. */ esfera: EsferaEco; /** Esta persona la silenció. */ callada: boolean; /** La clínica deja que cada quien ajuste lo suyo. */ personal: boolean }
+export const IDENTIDAD_DE_FABRICA: IdentidadEco = { nombre: 'Eco', motor: 'gratis', gratis: 'em_alex', velocidad: 1, pronunciacion: VOZ_DE_FABRICA.pronunciacion, serie: '', sitio: SITIOS_DE_FABRICA, esfera: esferaDe(ASPECTO_DE_FABRICA.esfera, 'eco'), callada: false, personal: true };
 
 /**
  * Pone el nombre elegido donde los textos propios de Ecognia dicen «Eco». Solo para textos escritos por nosotros: en los datos

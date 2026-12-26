@@ -1,4 +1,4 @@
-import type { AdminEco, AjustarRecorrido, AjustesGlobo, AjustesIaEco, AjustesRecepcion, GeneralRecorridos, GuardarCanal, GuardarVozEco, MensajeGlobo, PanelCanales, PanelGlobo, PanelIaEco, PanelRecepcion, PanelRecorridos, PanelVozEco, ProbarVozEco, VozEleven } from '@ecovita/shared';
+import type { AdminEco, AjustarRecorrido, AjustesAspecto, AjustesGlobo, AjustesIaEco, AjustesRecepcion, GeneralRecorridos, GuardarCanal, GuardarVozEco, MensajeGlobo, PanelAspecto, PanelCanales, PanelGlobo, PanelIaEco, PanelRecepcion, PanelRecorridos, PanelVozEco, ProbarVozEco, VozEleven } from '@ecovita/shared';
 import { api, apiBlob } from '@/lib/api';
 import { invalidar } from '@/lib/consulta';
 import { olvidarOidos } from '@/marco/eco/voz';
@@ -32,6 +32,11 @@ const enviarGlobo = async (accion: string, datos: unknown) => { const m = await 
 export const guardarGlobo = (a: AjustesGlobo) => enviarGlobo('globo', a);
 export const guardarMensaje = (m: MensajeGlobo) => enviarGlobo('globo_mensaje', m);
 export const quitarMensaje = (id: number) => enviarGlobo('globo_quitar', { id });
+
+/** eco-12 · La esfera y el saludo. */
+export const CLAVE_ASPECTO = `${B}aspecto`;
+export const panelAspecto = () => api<PanelAspecto>(CLAVE_ASPECTO);
+export const guardarAspecto = (a: AjustesAspecto) => enviarGlobo('aspecto', a);
 
 /** eco-11 · Quién hizo cada recorrido, los obligatorios y sus textos. */
 export const CLAVE_RECORRIDOS = `${B}recorridos`;
