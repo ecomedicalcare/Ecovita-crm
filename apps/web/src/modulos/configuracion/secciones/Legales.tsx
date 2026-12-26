@@ -5,7 +5,7 @@ import { LegalesCorreo, LegalesPdf } from './LegalesVistas';
 import { MarcoSeccion, useSeccion, type Seccion } from './useSeccion';
 import './certificados.css';
 import './legales.css';
-import { AYUDA, CELDA, CELDA_PRINCIPAL, LOGO_CELDA, VISTAZO } from '../clases';
+import { AYUDA, CELDA, CELDA_PRINCIPAL, LOGO_CELDA, NAV_SECCIONES, VISTAZO } from '../clases';
 
 /**
  * Documentos clínicos › Documentos legales = pestaña «legales» del CRM (RONDA 40b): de un vistazo, Quién firma (con el
@@ -92,7 +92,7 @@ export function Legales() {
             <span>{e.atr ? `${nf(e.atr)} con más de ${pd} días` : `Ninguno atrasado (más de ${pd} días)`}</span></div>
           <div className={CELDA}><small>Firmados por el propio paciente</small><span className="cfg-hp-meter"><i style={{ width: `${pct}%` }} /></span><span><b>{pct} %</b> en modo paciente · últimos 90 días</span></div>
         </section>
-        <Deslizable como="nav" className="cfg-hor-nav" aria-label="Secciones de Documentos legales">
+        <Deslizable como="nav" className={NAV_SECCIONES} aria-label="Secciones de Documentos legales">
           <a href="#cfgDlFirmantes"><Icono n="users-round" /> Firmantes</a><a href="#cfgDlKiosco"><Icono n="tablet" /> Modo paciente</a><a href="#cfgDlPdf"><Icono n="file-text" /> PDF</a>
           <a href="#cfgDlCorreo"><Icono n="mail" /> Correo</a><a href="#cfgDlBandeja"><Icono n="inbox" /> Bandeja</a>
         </Deslizable>

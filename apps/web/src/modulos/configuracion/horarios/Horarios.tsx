@@ -13,7 +13,7 @@ import { Feriados } from './Feriados';
 import { Recursos } from './Recursos';
 import { Semana } from './Semana';
 import { fmtH, leerDia, minutosDia, useBorradorHor } from './useBorradorHor';
-import { AYUDA, CELDA, CELDA_PRINCIPAL, VISTAZO_4 } from '../clases';
+import { AYUDA, CELDA, CELDA_PRINCIPAL, NAV_SECCIONES, VISTAZO_4 } from '../clases';
 
 /**
  * Mi empresa › Horarios y feriados = pestaña Horarios del CRM (RONDA 12c/33/44): de un vistazo (abierto ahora,
@@ -58,7 +58,7 @@ export function Horarios() {
         <div className={CELDA}><small>Próximo feriado</small>{prox ? <><b>{Number(prox.fecha.slice(8))} {MESES[Number(prox.fecha.slice(5, 7)) - 1]}</b>
           <span>{prox.nombre} · {enDias === 0 ? 'hoy' : enDias === 1 ? 'mañana' : `en ${enDias} días`}</span></> : <><b>—</b><span>No hay feriados próximos registrados</span></>}</div>
       </section>
-      <Deslizable como="nav" className="sticky top-18 z-20 flex gap-1 overflow-x-auto rounded-2xl border border-border bg-card/88 p-1 backdrop-blur-md [&>a]:inline-flex [&>a]:flex-none [&>a]:items-center [&>a]:gap-1.5 [&>a]:rounded-lg [&>a]:px-3 [&>a]:py-2 [&>a]:text-sm [&>a]:font-bold [&>a]:text-muted-foreground [&>a]:no-underline [&>a:hover]:bg-primary/10 [&>a:hover]:text-foreground [&>a:focus-visible]:bg-primary/10" aria-label="Secciones de Horarios">
+      <Deslizable como="nav" className={NAV_SECCIONES} aria-label="Secciones de Horarios">
         <a href="#cfgHorDias"><Icono n="calendar" /> Horario semanal</a><a href="#cfgHorParam"><Icono n="timer" /> Agendamiento</a><a href="#cfgHorWeb"><Icono n="globe" /> Reserva en línea</a>
         <a href="#cfgHorTv"><Icono n="monitor" /> Pantalla de turnos</a><a href="#cfgHorFeriados"><Icono n="calendar-range" /> Feriados</a>
         <a href="#cfgHorRecursos"><Icono n="monitor" /> Salas y equipos</a>

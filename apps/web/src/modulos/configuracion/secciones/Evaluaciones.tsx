@@ -5,7 +5,7 @@ import { Tarjeta } from '../empresa/piezas';
 import { MarcoSeccion, useSeccion, type Seccion } from './useSeccion';
 import './certificados.css';
 import './evaluaciones.css';
-import { AYUDA, CELDA, VISTAZO } from '../clases';
+import { AYUDA, CELDA, NAV_SECCIONES, VISTAZO } from '../clases';
 
 /**
  * Documentos clínicos › Evaluación Médica = pestaña «evaluaciones» del CRM (RONDA 48, la vista que le gusta a Carlos):
@@ -73,7 +73,7 @@ export function Evaluaciones() {
           <div className={CELDA}><small>Vigencia por defecto</small><b>{v ? `${v} días` : 'Sin vigencia'}</b><span>se cambia en cada evaluación</span></div>
           <div className={CELDA}><small>Aptitud laboral</small><b>{s.b<boolean>('eval_aptitud_siempre') ? 'Siempre' : 'Solo laboral'}</b><span>cuándo aparece en el formulario</span></div>
         </section>
-        <Deslizable como="nav" className="cfg-hor-nav" aria-label="Secciones de Evaluación médica">
+        <Deslizable como="nav" className={NAV_SECCIONES} aria-label="Secciones de Evaluación médica">
           <a href="#cfgEvForm1"><Icono n="clipboard-list" /> Formulario</a><a href="#cfgEvPdf"><Icono n="pen-line" /> Firma y PDF</a><a href="#cfgEvTextos"><Icono n="signature" /> Declaración</a>
         </Deslizable>
         <div className="cfg-ct-lay">

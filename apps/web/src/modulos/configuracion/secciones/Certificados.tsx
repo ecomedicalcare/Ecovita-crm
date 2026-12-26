@@ -3,7 +3,7 @@ import { Fila, Tarjeta, srcImg } from '../empresa/piezas';
 import { Numeracion, Vigencia, numeroCert } from './CertNumero';
 import { MarcoSeccion, useSeccion, type Seccion } from './useSeccion';
 import './certificados.css';
-import { AYUDA, CELDA, CELDA_PRINCIPAL, VISTAZO } from '../clases';
+import { AYUDA, CELDA, CELDA_PRINCIPAL, NAV_SECCIONES, VISTAZO } from '../clases';
 
 /**
  * Documentos clínicos › Certificados = pestaña «certificados» del CRM (RONDA 45, la vista que le gusta a Carlos): pulso
@@ -62,7 +62,7 @@ export function Certificados() {
           <div className="cfg-hero__perfil"><span className="cfg-anillo" style={{ ['--p' as string]: escudo * 25 }}><i>{escudo}/4</i></span>
             <div className={CELDA}><small>Escudo de autenticidad</small><b>{escudo} de 4</b><span>{escudo === 4 ? 'protección completa' : escudo === 0 ? 'sin sellos, firmas ni QR' : 'sello, firmas y QR en el PDF'}</span></div></div>
         </section>
-        <Deslizable como="nav" className="cfg-hor-nav" aria-label="Secciones de Certificados">
+        <Deslizable como="nav" className={NAV_SECCIONES} aria-label="Secciones de Certificados">
           <a href="#cfgCtNum"><Icono n="hash" /> Numeración</a><a href="#cfgCtVig"><Icono n="timer" /> Vigencia</a>
           <a href="#cfgCtAuth"><Icono n="shield-check" /> Autenticidad</a><a href="#cfgCtTxt"><Icono n="file-text" /> Textos</a>
         </Deslizable>

@@ -1,7 +1,10 @@
 import { useState } from 'react';
-import { Boton, Icono } from '@/kit';
+import { Boton, Campo, Icono } from '@/kit';
 import * as api from '../api';
-import { AYUDA } from '../clases';
+import { AYUDA, RES_MAL, RES_OK } from '../clases';
+import { PROBAR, PROBAR_FILA, PROBAR_TITULO } from './clases';
+
+const NOMBRE = { email: 'correo', whatsapp: 'WhatsApp', sms: 'SMS' } as const;
 
 /** «Probar el canal» (mejora de Carlos): envía una prueba real y explica en palabras por qué falló, si falla. */
 export function Probar({ canal, para0 = '', pide, aviso }: { canal: 'email' | 'whatsapp' | 'sms'; para0?: string; pide: 'correo' | 'telefono' | 'nada'; aviso?: string }) {
@@ -12,15 +15,15 @@ export function Probar({ canal, para0 = '', pide, aviso }: { canal: 'email' | 'w
     catch (e) { setR({ ok: false, txt: (e as Error).message }); } finally { setOcupado(false); }
   };
   return (
-    <div className="cfg-hub-probar">
-      <span className="cfg-hub-probar__t"><Icono n="flask-conical" /> Probar el canal</span>
-      <div className="cfg-hub-probar__f">
-        {pide !== 'nada' && <input className="ck-input" type={pide === 'correo' ? 'email' : 'tel'} value={para} placeholder={pide === 'correo' ? 'correo@ejemplo.com (vacío = el del administrador)' : '+1 809 000 0000'}
+    <div className={PROBAR}>
+      <span className={PROBAR_TITULO}><Icono n="flask-conical" /> Probar el canal <em>· {NOMBRE[canal]}</em></span>
+      <div className={PROBAR_FILA}>
+        {pide !== 'nada' && <Campo type={pide === 'correo' ? 'email' : 'tel'} value={para} placeholder={pide === 'correo' ? 'correo@ejemplo.com (vacío = el del administrador)' : '+1 809 000 0000'}
           aria-label={pide === 'correo' ? 'Correo para la prueba' : 'Número para la prueba'} onChange={(e) => setPara(e.target.value)} />}
         <Boton variante="soft" icono="send" ocupado={ocupado} onClick={() => void probar()}>Enviar prueba</Boton>
       </div>
       {aviso && <small className={AYUDA}>{aviso}</small>}
-      {r && <p className={`cfg-hub-res${r.ok ? ' is-ok' : ' is-mal'}`} role="status"><Icono n={r.ok ? 'circle-check' : 'circle-x'} /><span>{r.ok ? <><b>¡Funciona!</b> {r.txt}</> : r.txt}</span></p>}
+      {r && <p className={r.ok ? RES_OK : RES_MAL} role="status"><Icono n={r.ok ? 'circle-check' : 'circle-x'} /><span>{r.ok ? <><b>¡Funciona!</b> {r.txt}</> : r.txt}</span></p>}
     </div>
   );
 }

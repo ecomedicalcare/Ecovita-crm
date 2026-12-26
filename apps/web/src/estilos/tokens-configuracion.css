@@ -10,6 +10,11 @@
   --color-whatsapp: #25d366;
   --color-cfg-oscuro-borde: #334155;
   --color-cfg-oscuro-texto: #94a3b8;
+  /* Vista previa del correo de aviso: los colores del correo que de verdad recibe el paciente (no cambian con el tema). */
+  --color-correo: #0073e6;
+  --color-correo-fin: #005cc5;
+  --color-correo-hoja: #f8f9fa;
+  --color-correo-texto: #555;
   /* Áreas del centro: tantas como quepan, de 15.5 rem o más. */
   --grid-template-columns-cfg-areas: repeat(auto-fill, minmax(min(100%, 15.5rem), 1fr));
   /* «De un vistazo»: la celda principal un poco más ancha (3 o 4 celdas). */
@@ -17,6 +22,8 @@
   --grid-template-columns-cfg-vistazo-4: 1.2fr 1fr 1fr 1fr;
   /* Formulario con su vista previa en vivo al lado (19 rem). */
   --grid-template-columns-cfg-previa: minmax(0, 1fr) 19rem;
+  /* Estudio de correos: el correo de ejemplo necesita más ancho (24 rem). */
+  --grid-template-columns-cfg-correo: minmax(0, 1fr) 24rem;
 }
 
 /* Fondo a cuadros detrás de una imagen con transparencia (logo, sello). */
@@ -109,14 +116,13 @@
   background: repeating-linear-gradient(45deg, var(--ck-soft) 0 2px, var(--ck-line) 2px 4px);
 }
 
-/* Finanzas: tarjetas de tipos (vendedor, comprobante), de régimen y de obligaciones. */
+/* Finanzas y Comunicación: tarjetas de tipos (vendedor, comprobante), obligaciones y cabeceras con ícono. */
 @theme {
   --grid-template-columns-cfg-tipos: repeat(auto-fill, minmax(min(100%, 16rem), 1fr));
   --grid-template-columns-cfg-tipos-ancho: repeat(auto-fill, minmax(min(100%, 19rem), 1fr));
-  --grid-template-columns-cfg-opciones: repeat(auto-fit, minmax(min(100%, 13rem), 1fr));
   /* Obligación: clave, texto y vencimiento (el vencimiento baja en el celular). */
   --grid-template-columns-cfg-obligacion: 4.2rem minmax(0, 1fr) auto;
   --grid-template-columns-cfg-obligacion-movil: 3.6rem minmax(0, 1fr);
-  /* Facturación: el formulario y la vista previa al lado (de 18 a 25 rem). */
-  --grid-template-columns-cfg-factura: minmax(0, 1fr) minmax(18rem, 25rem);
+  /* Ícono y texto, con el detalle debajo del texto (cabecera de los proveedores). */
+  --grid-template-columns-cfg-icono: auto minmax(0, 1fr);
 }

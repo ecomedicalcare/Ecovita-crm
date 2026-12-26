@@ -7,7 +7,8 @@ import { EnlaceCorreos } from '@/modulos/plantillas/correos/EnlaceCorreos';
 import { Campo } from './Campos';
 import { Probar } from './Probar';
 import { Proveedores } from './Proveedores';
-import { CAMPOS } from '../clases';
+import { CAMPOS, RES_MAL, RES_OK } from '../clases';
+import { SUBBLOQUE } from './clases';
 
 /**
  * WhatsApp Business API (Wati) = tarjeta del CRM: Tenant ID, Bearer Token (secreto) y plantilla aprobada (doc-5b: el
@@ -29,12 +30,12 @@ export function Whatsapp({ s, telefono }: { s: Seccion; telefono: string; clinic
         <Campo s={s} k="whatsapp_template_name" l="Plantilla aprobada en Wati" ph="recordatorio_cita"
           h="Obligatoria para escribir primero al paciente. Sus variables: nombre, fecha, hora, medico y estudio. Vacía = texto libre (solo dentro de las 24 h de conversación)." />
       </div>
-      <div className="cfg-hub-sub">
+      <div className={SUBBLOQUE}>
         <EnlaceCorreos correo="recordatorio" texto="El texto del WhatsApp de la confirmación, el recordatorio y el cambio de cita se edita con su aviso." />
       </div>
-      <div className="cfg-hub-verif">
+      <div className="mt-2 mb-4 flex flex-col items-start gap-2">
         <Boton variante="soft" icono="search" ocupado={ocupado} onClick={() => void verificar()}>Verificar token</Boton>
-        {r && <p className={`cfg-hub-res${r.ok ? ' is-ok' : ' is-mal'}`} role="status"><Icono n={r.ok ? 'circle-check' : 'circle-x'} /><span>{r.txt}</span></p>}
+        {r && <p className={r.ok ? RES_OK : RES_MAL} role="status"><Icono n={r.ok ? 'circle-check' : 'circle-x'} /><span>{r.txt}</span></p>}
       </div>
       <Proveedores s={s} canal="whatsapp" />
       <Probar canal="whatsapp" pide="telefono" para0={telefono} aviso="Usa lo guardado: guarda primero si cambiaste las credenciales." />

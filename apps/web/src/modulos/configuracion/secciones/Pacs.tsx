@@ -11,7 +11,7 @@ import { PacsEquipos } from './PacsEquipos';
 import { PacsPuente } from './PacsPuente';
 import { MarcoSeccion, useSeccion, type Seccion } from './useSeccion';
 import './legales.css';
-import { AYUDA, CELDA, CELDA_PRINCIPAL, LOGO_CELDA, VISTAZO } from '../clases';
+import { AYUDA, CELDA, CELDA_PRINCIPAL, LOGO_CELDA, NAV_SECCIONES, VISTAZO } from '../clases';
 
 /**
  * Servicios y operación › PACS = pestaña «pacs» del CRM (RONDA 34): de un vistazo, Flujo de trabajo, Vigencia, Correo al
@@ -113,7 +113,7 @@ export function Pacs() {
           <div className={CELDA}><small>Retención automática</small><b className={cn(on && 'text-ok-texto')}><Icono n={on ? 'shield-check' : 'shield'} /> {on ? `Activa · ${anios(s.b<number>('pacs_purga_meses'))}` : 'Apagada'}</b>
             <span>{e.ultimo?.fecha ? `Última: ${new Date(e.ultimo.fecha).toLocaleString('es-DO')} · ${e.ultimo.movidos} a la papelera` : 'Todavía no se ha ejecutado'}</span></div>
         </section>
-        <Deslizable como="nav" className="cfg-hor-nav" aria-label="Secciones de PACS">
+        <Deslizable como="nav" className={NAV_SECCIONES} aria-label="Secciones de PACS">
           <a href="#cfgPxFlujo"><Icono n="list-checks" /> Flujo de trabajo</a><a href="#cfgPxVig"><Icono n="calendar-clock" /> Vigencia</a><a href="#cfgPxCorreo"><Icono n="mail" /> Correo al paciente</a>
           <a href="#cfgPxPdf"><Icono n="stamp" /> Firma y sello</a><a href="#cfgPxRet"><Icono n="archive" /> Retención</a><a href="#cfgPxPuente"><Icono n="server-cog" /> Equipos</a>
           <a href="#cfgPxPlant"><Icono n="layout-template" /> Plantillas</a><a href="#cfgPxIa"><Icono n="sparkles" /> IA</a>

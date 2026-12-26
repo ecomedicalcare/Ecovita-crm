@@ -78,9 +78,6 @@ export const BARRA_USO = 'my-1 block h-1.5 w-full max-w-40 overflow-hidden round
 export const tonoUso = (pct: number) => (pct >= 90 ? 'bg-destructive' : pct >= 75 ? 'bg-aviso' : 'bg-ok');
 /** Serie de un comprobante (B01, E31…) en su pastilla del acento. */
 export const SERIE = 'inline-grid h-9 min-w-11 flex-none place-items-center rounded-xl bg-primary px-1.5 text-xs font-extrabold text-primary-foreground';
-/** Tarjeta elegible de un grupo de opciones (role="radio"): título (b) y detalle (small); la elegida lleva el acento. */
-export const OPCION =
-  'flex min-w-0 flex-col gap-1 rounded-2xl border border-border bg-card px-3 py-3 text-left text-foreground transition-colors hover:border-primary/40 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary [&_b]:text-sm [&_b]:wrap-anywhere [&_small]:text-xs [&_small]:leading-snug [&_small]:text-muted-foreground';
-export const OPCION_ACTIVA = 'border-primary ring-3 ring-primary/15 [&_b]:text-primary';
-/** Rejilla de opciones elegibles que se reparte sola (era .cfg-fin-tipos). */
-export const OPCIONES = 'grid min-w-0 grid-cols-cfg-opciones gap-2';
+/** Índice de una sección larga (Horarios, Notificaciones, PACS…): fila pegada arriba con un enlace por tarjeta. */
+export const NAV_SECCIONES =
+  'sticky top-18 z-20 flex gap-1 overflow-x-auto rounded-2xl border border-border bg-card/88 p-1 backdrop-blur-md [&>a]:inline-flex [&>a]:flex-none [&>a]:items-center [&>a]:gap-1.5 [&>a]:rounded-lg [&>a]:px-3 [&>a]:py-2 [&>a]:text-sm [&>a]:font-bold [&>a]:text-muted-foreground [&>a]:no-underline [&>a:hover]:bg-primary/10 [&>a:hover]:text-foreground [&>a:focus-visible]:bg-primary/10';
