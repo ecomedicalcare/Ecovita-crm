@@ -1,12 +1,14 @@
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import type { JornadaFila } from '@ecovita/shared';
-import { Boton, BotonIcono, Celda, Tabla, MiniMedidor, Vacio, abrirMenu, confirmar, fecha, nf, toast } from '@/kit';
+import { Boton, BotonIcono, Cargando, Celda, CeldaAcciones, CeldaPrincipal, Fila, Lista, MiniMedidor, Tabla, Vacio, abrirMenu, confirmar, fecha, nf, toast } from '@/kit';
+import { Insignia } from '@/components/ecognia/Insignias';
 import { useAuth } from '@/auth/AuthContext';
 import { useConsulta } from '@/lib/consulta';
 import { pedirEnvio } from '../../evaluaciones/envios/estado';
 import { anularJornada, cerrarJornada, claveJornadas, listarJornadas } from './api-jornadas';
 import { ModalDetalleJornada } from './ModalDetalleJornada';
+import { BARRA, TONO as TONO_INS } from '../clases';
 
 const TONO: Record<string, [string, string]> = { programada: ['info', 'Programada'], cerrada: ['ok', 'Cerrada'], anulada: ['danger', 'Anulada'] };
 
@@ -36,35 +38,33 @@ export function Jornadas({ id, correo, irEmpleados }: { id: number; correo: bool
     j.estado === 'programada' && puede('puede_cancelar_citas') && { ico: 'ban', txt: 'Anular jornada', danger: true, fn: () => void anular(j) },
   ]);
   return (
-    <section className="ck-card ck-lista">
-      <div className="ck-lista__tools">
+    <Lista etiqueta="Lista">
+      <div className={BARRA}>
         <p className="m-0 min-w-0 flex-1 basis-56 text-sm text-muted-foreground">Operativos de evaluación en la clínica o en la empresa. Para agendar uno, elige los empleados.</p>
         {puede('puede_crear_citas') && <Boton variante="primary" icono="calendar-plus" onClick={irEmpleados}>Agendar jornada</Boton>}
       </div>
       {error ? <Vacio error icono="circle-x" titulo="No se pudieron cargar las jornadas" detalle={String(error)} />
-        : !datos ? <div className="eco-esqueleto" aria-busy="true"><i /><i /><i /></div>
+        : !datos ? <Cargando />
         : !datos.filas.length ? <Vacio icono="calendar-range" titulo="Sin jornadas todavía" detalle="En Empleados, elige a quiénes evaluar y pulsa «Agendar jornada»."
-            extra={puede('puede_crear_citas') ? <Boton variante="primary" tamano="sm" icono="hard-hat" onClick={irEmpleados}>Elegir empleados</Boton> : undefined} />
+            extra={puede('puede_crear_citas') ? <Boton variante="ghost" tamano="sm" icono="hard-hat" onClick={irEmpleados}>Elegir empleados</Boton> : undefined} />
         : <Tabla etiqueta="Jornadas" cols="minmax(14rem, 2fr) minmax(9rem, 1.1fr) minmax(10rem, 1.2fr) minmax(9rem, 1fr) minmax(6rem, .7fr) 5.5rem"
             cabeceras={['Jornada', 'Lugar', 'Servicio y médico', 'Avance', 'Estado']}>
             {datos.filas.map((j) => { const t = TONO[j.estado] ?? ['', j.estado];
               return (
-                <div key={j.id} role="row" className="ck-fila">
-                  <div className="ck-fila__main ck-rec" role="cell"><span className="ck-rec__t">
-                    <button type="button" className="ck-rec__name ck-link text-left" onClick={() => setVer(j.id)}>{j.nombre}</button>
-                    <span className="ck-rec__sub tabular-nums">{fecha(j.fecha)} · {j.hora} · {j.minutos} min por turno</span></span></div>
+                <Fila key={j.id}>
+                  <CeldaPrincipal nombre={j.nombre} onAbrir={() => setVer(j.id)} detalle={<span className="tabular-nums">{fecha(j.fecha)} · {j.hora} · {j.minutos} min por turno</span>} />
                   <Celda etiqueta="Lugar"><b className="font-semibold">{j.lugar === 'sitio' ? 'En la empresa' : 'En la clínica'}</b>{j.lugar === 'sitio' && j.direccion && <small>{j.direccion}</small>}</Celda>
                   <Celda etiqueta="Servicio y médico"><b className="font-semibold">{j.servicio || '—'}</b><small>{[j.medico, j.tipo_examen].filter(Boolean).join(' · ')}</small></Celda>
                   <Celda etiqueta="Avance"><span className="tabular-nums"><b>{nf(j.atendidos)}</b> de {nf(j.citados)} atendidos · {nf(j.firmadas)} firmadas</span>
                     <MiniMedidor valor={j.firmadas} total={j.citados} /></Celda>
-                  <Celda etiqueta="Estado"><span className={`ck-tag ck-tag--${t[0]}`}>{t[1]}</span></Celda>
-                  <div className="ck-fila__acts" role="cell">
+                  <Celda etiqueta="Estado"><Insignia tono={TONO_INS[t[0]] ?? 'neutro'}>{t[1]}</Insignia></Celda>
+                  <CeldaAcciones>
                     <BotonIcono icono="eye" etiqueta={`Ver los empleados de ${j.nombre}`} onClick={() => setVer(j.id)} />
                     <BotonIcono icono="ellipsis-vertical" etiqueta="Más acciones" onClick={(x) => menu(x.currentTarget, j)} />
-                  </div>
-                </div>); })}
+                  </CeldaAcciones>
+                </Fila>); })}
           </Tabla>}
       <ModalDetalleJornada empresa={id} jornada={ver} onCerrar={() => setVer(null)} />
-    </section>
+    </Lista>
   );
 }

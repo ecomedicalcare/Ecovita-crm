@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { precioPorVolumen, type FinanzasEmpresa, type PendienteFacturar } from '@ecovita/shared';
-import { Alternar, Boton, Modal, fecha, money, nf, toast } from '@/kit';
+import { Alternar, Apilado, Boton, Campo, CampoArea, Cargando, Modal, Seleccion, fecha, money, nf, toast } from '@/kit';
 import { useConsulta } from '@/lib/consulta';
 import { clavePendientes, facturar, pendientes } from './api-finanzas';
 import { CAMPOS, ERROR } from '../clases';
@@ -51,38 +51,33 @@ export function ModalFacturar({ empresa, d, abierto, onCerrar }: { empresa: numb
   return (
     <Modal abierto={abierto} onCerrar={onCerrar} icono="receipt" titulo="Facturar a la empresa" tamano="lg" subtitulo="Junta a los empleados atendidos que aún no se facturaron."
       pie={<><Boton onClick={onCerrar}>Cancelar</Boton><Boton variante="primary" icono="file-plus" ocupado={ocupado} disabled={!elegidas.length || sinServicio} onClick={() => void crear()}>Crear factura en borrador</Boton></>}>
-      <form className="ck-apilado" noValidate onSubmit={(x) => { x.preventDefault(); void crear(); }}>
-        {!datos ? <div className="eco-esqueleto" aria-busy="true"><i /><i /></div> : !filas.length ? <p className="m-0 text-sm text-muted-foreground">No hay empleados atendidos por facturar.</p> : <>
+      <Apilado como="form" noValidate onSubmit={(x) => { x.preventDefault(); void crear(); }}>
+        {!datos ? <Cargando n={2} /> : !filas.length ? <p className="m-0 text-sm text-muted-foreground">No hay empleados atendidos por facturar.</p> : <>
           <Alternar etiqueta="Qué facturar" valor={modo} onCambiar={(v) => setModo(v as 'jornada' | 'mes')}
             opciones={[{ valor: 'jornada', etiqueta: 'Una jornada', icono: 'calendar-check' }, { valor: 'mes', etiqueta: 'Un mes', icono: 'calendar-range' }]} />
           <div className={CAMPOS}>
             {modo === 'jornada'
-              ? <label className="ck-field"><span className="ck-label">Jornada</span>
-                  <select className="ck-select" value={jornada} onChange={(x) => setJornada(Number(x.target.value))}>
-                    {filas.map((f) => <option key={f.jornada_id} value={f.jornada_id}>{f.nombre} · {fecha(f.fecha)} · {nf(f.atendidos)} {f.atendidos === 1 ? 'atendido' : 'atendidos'}</option>)}</select></label>
-              : <label className="ck-field"><span className="ck-label">Mes</span>
-                  <select className="ck-select" value={mes} onChange={(x) => setMes(x.target.value)}>
-                    {meses.map((m) => <option key={m} value={m}>{nombreMes(m)}</option>)}</select></label>}
-            <label className="ck-field"><span className="ck-label">Orden de compra del cliente</span>
-              <input className="ck-input" maxLength={60} value={oc} onChange={(x) => setOc(x.target.value)} placeholder="Opcional" /></label>
+              ? <Seleccion etiqueta="Jornada" valor={String(jornada)} onCambiar={(v) => setJornada(Number(v))}
+                  opciones={filas.map((f) => ({ valor: String(f.jornada_id), etiqueta: `${f.nombre} · ${fecha(f.fecha)} · ${nf(f.atendidos)} ${f.atendidos === 1 ? 'atendido' : 'atendidos'}` }))} />
+              : <Seleccion etiqueta="Mes" valor={mes} onCambiar={setMes} opciones={meses.map((m) => ({ valor: m, etiqueta: nombreMes(m) }))} />}
+            <Campo etiqueta="Orden de compra del cliente" maxLength={60} value={oc} onChange={(x) => setOc(x.target.value)} placeholder="Opcional" />
           </div>
           <ul className="m-0 grid list-none gap-1.5 p-0" aria-label="Líneas de la factura">
             {lineas.map((l) => (
-              <li key={`${l.item}|${l.tipo}`} className="flex min-w-0 flex-wrap items-center gap-3 rounded-lg border border-solid border-border px-3 py-2.5">
+              <li key={`${l.item}|${l.tipo}`} className="flex min-w-0 flex-wrap items-center gap-3 rounded-lg border border-solid border-border p-4">
                 <span className="min-w-0 flex-1 basis-52 text-sm font-semibold">{l.nombre}</span>
                 <span className="text-sm text-muted-foreground tabular-nums">{nf(l.n)} × {l.precio === null ? 'precio del catálogo' : money(l.precio)}</span>
                 {l.precio !== null && <b className="ml-auto text-sm tabular-nums">{money(l.precio * l.n)}</b>}
               </li>))}
           </ul>
           {sinServicio && <p className={ERROR} role="alert">Alguna jornada no tiene servicio del catálogo: ábrela en Jornadas y elige qué se cobra.</p>}
-          <label className="ck-field m-0"><span className="ck-label">Notas para el cliente</span>
-            <textarea className="ck-textarea w-full" rows={2} maxLength={800} value={notas} onChange={(x) => setNotas(x.target.value)} placeholder="Condiciones o forma de pago" /></label>
+          <CampoArea etiqueta="Notas para el cliente" rows={2} maxLength={800} contador="cerca" value={notas} onChange={(x) => setNotas(x.target.value)} placeholder="Condiciones o forma de pago" />
           <p className="m-0 flex flex-wrap items-baseline justify-between gap-2 text-sm text-muted-foreground">
             <span>{nf(empleados)} {empleados === 1 ? 'empleado' : 'empleados'} · antes de impuestos; el comprobante se elige al emitir.</span>
             <span>Subtotal <b className="text-lg text-foreground tabular-nums">{money(total)}</b></span></p>
         </>}
         {error && <p className={ERROR} role="alert">{error}</p>}
-      </form>
+      </Apilado>
     </Modal>
   );
 }

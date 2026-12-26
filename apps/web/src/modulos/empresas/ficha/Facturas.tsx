@@ -1,12 +1,13 @@
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import type { FacturaEmpresa, FinanzasEmpresa } from '@ecovita/shared';
-import { Boton, BotonIcono, Celda, Tabla, Icono, Vacio, abrirMenu, fecha, money, nf, toast } from '@/kit';
+import { Boton, BotonIcono, Celda, CeldaAcciones, CeldaPrincipal, Fila, Icono, Lista, Tabla, Vacio, abrirMenu, fecha, money, nf, toast } from '@/kit';
+import { Insignia } from '@/components/ecognia/Insignias';
 import { useAuth } from '@/auth/AuthContext';
 import { bajarAnexo } from './api-finanzas';
 import { ModalFacturar } from './ModalFacturar';
 import { ModalRecordatorio } from './ModalRecordatorio';
-import { SECCION_TITULO } from '../clases';
+import { BARRA, SECCION_TITULO, TONO } from '../clases';
 
 const EST: Record<FacturaEmpresa['estado'], [string, string]> = {
   borrador: ['', 'Borrador'], por_cobrar: ['info', 'Por cobrar'], parcial: ['warn', 'Pago parcial'], pagada: ['ok', 'Pagada'], vencida: ['danger', 'Vencida'], anulada: ['danger', 'Anulada'],
@@ -26,8 +27,8 @@ export function Facturas({ id, d }: { id: number; d: FinanzasEmpresa }) {
     try { await bajarAnexo(id, f.id, f.ncf || f.numero); toast('ok', 'Anexo descargado.'); } catch (x) { toast('error', (x as Error).message); }
   };
   return (
-    <section className="ck-card ck-lista" aria-label="Facturas">
-      <div className="ck-lista__tools">
+    <Lista etiqueta="Facturas">
+      <div className={BARRA}>
         <h2 className={`${SECCION_TITULO} min-w-0 flex-1 basis-56`}><Icono n="receipt-text" /> Facturas</h2>
         {verEstado && <Boton icono="file-text" onClick={() => nav(`/contactos/${d.contacto!.id}/estado`)}>Estado de cuenta</Boton>}
         {d.perm.recordar && saldo > 0.004 && <Boton icono="bell-ring" onClick={() => setRecordar(true)}>Recordar el cobro</Boton>}
@@ -40,26 +41,24 @@ export function Facturas({ id, d }: { id: number; d: FinanzasEmpresa }) {
             cabeceras={['Factura', 'Vence', { texto: 'Total', num: true }, { texto: 'Saldo', num: true }, 'Estado']}>
             {d.facturas.map((f) => { const e = EST[f.estado], nombre = f.ncf || f.numero || 'Borrador';
               return (
-                <div key={f.id} role="row" className="ck-fila">
-                  <div className="ck-fila__main ck-rec" role="cell"><span className="ck-rec__t">
-                    <button type="button" className="ck-rec__name ck-link text-left" onClick={() => nav(`/ventas/${f.id}`)}>{nombre}</button>
-                    <span className="ck-rec__sub">{fecha(f.fecha)}{f.ncf && f.numero ? ` · ${f.numero}` : ''}{f.empleados ? ` · ${nf(f.empleados)} ${f.empleados === 1 ? 'empleado' : 'empleados'}` : ''}</span></span></div>
+                <Fila key={f.id}>
+                  <CeldaPrincipal nombre={nombre} onAbrir={() => nav(`/ventas/${f.id}`)} detalle={<span className="tabular-nums">{fecha(f.fecha)}{f.ncf && f.numero ? ` · ${f.numero}` : ''}{f.empleados ? ` · ${nf(f.empleados)} ${f.empleados === 1 ? 'empleado' : 'empleados'}` : ''}</span>} />
                   <Celda etiqueta="Vence"><span className="tabular-nums">{f.vence ? fecha(f.vence) : '—'}</span></Celda>
                   <Celda etiqueta="Total" num><span className="tabular-nums">{money(f.total)}</span></Celda>
                   <Celda etiqueta="Saldo" num><b className="font-semibold tabular-nums">{f.estado === 'borrador' || f.estado === 'anulada' ? '—' : money(f.saldo)}</b></Celda>
-                  <Celda etiqueta="Estado"><span className={`ck-tag${e[0] ? ` ck-tag--${e[0]}` : ''}`}>{e[1]}</span></Celda>
-                  <div className="ck-fila__acts" role="cell">
+                  <Celda etiqueta="Estado"><Insignia tono={TONO[e[0]] ?? 'neutro'}>{e[1]}</Insignia></Celda>
+                  <CeldaAcciones>
                     <BotonIcono icono="eye" etiqueta={`Abrir la factura ${nombre}`} onClick={() => nav(`/ventas/${f.id}`)} />
                     <BotonIcono icono="ellipsis-vertical" etiqueta="Más acciones" onClick={(x) => abrirMenu(x.currentTarget, [
                       { ico: 'file-text', txt: f.estado === 'borrador' ? 'Revisar y emitir' : 'Abrir (PDF, enviar, recibos)', fn: () => nav(`/ventas/${f.id}`) },
                       f.saldo > 0.004 && { ico: 'hand-coins', txt: 'Cobrar en Ventas', fn: () => nav(`/ventas/${f.id}`) },
                       f.empleados > 0 && { ico: 'file-spreadsheet', txt: 'Anexo por empleado (Excel)', fn: () => void anexo(f) },
                     ])} />
-                  </div>
-                </div>); })}
+                  </CeldaAcciones>
+                </Fila>); })}
           </Tabla>}
       <ModalFacturar empresa={id} d={d} abierto={facturar} onCerrar={() => setFacturar(false)} />
       <ModalRecordatorio empresa={id} d={d} abierto={recordar} onCerrar={() => setRecordar(false)} />
-    </section>
+    </Lista>
   );
 }

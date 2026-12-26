@@ -1,17 +1,17 @@
 {
   "fecha": "2026-12-26",
   "totales": {
-    "hojas": 88,
-    "lineas": 5833,
-    "hex": 705,
-    "important": 132,
-    "medias": 248,
+    "hojas": 87,
+    "lineas": 5670,
+    "hex": 697,
+    "important": 131,
+    "medias": 238,
     "lineasPhp": 2443,
-    "hojasEnModulos": 21,
-    "variablesUnicas": 833,
-    "clasesPisadas": 96,
-    "estiloEnLinea": 286,
-    "hexEnTsxModulos": 211,
+    "hojasEnModulos": 20,
+    "variablesUnicas": 832,
+    "clasesPisadas": 95,
+    "estiloEnLinea": 269,
+    "hexEnTsxModulos": 198,
     "claseArbitraria": 0
   },
   "porCapa": {
@@ -58,15 +58,15 @@
       "medias": 6
     },
     "modulo": {
-      "hojas": 21,
-      "lineas": 1187,
-      "hex": 261,
-      "important": 23,
-      "medias": 47
+      "hojas": 20,
+      "lineas": 1023,
+      "hex": 253,
+      "important": 22,
+      "medias": 37
     },
     "otra": {
       "hojas": 2,
-      "lineas": 78,
+      "lineas": 79,
       "hex": 1,
       "important": 0,
       "medias": 1
@@ -99,7 +99,6 @@
     "modulos/configuracion/secciones/seguridad.css",
     "modulos/configuracion/turnos/turnos.css",
     "modulos/contactos/contactos.css",
-    "modulos/reporte-salud/reporte-salud.css",
     "modulos/seguros/seguros.css"
   ],
   "porModulo": {
@@ -120,12 +119,6 @@
       "lineasCss": 173,
       "hex": 23,
       "important": 0
-    },
-    "reporte-salud": {
-      "hojas": 1,
-      "lineasCss": 164,
-      "hex": 8,
-      "important": 1
     },
     "reportes": {
       "hojas": 1,
@@ -242,6 +235,12 @@
       "important": 0
     },
     "plantillas": {
+      "hojas": 1,
+      "lineasCss": 17,
+      "hex": 0,
+      "important": 0
+    },
+    "reporte-salud": {
       "hojas": 1,
       "lineasCss": 17,
       "hex": 0,

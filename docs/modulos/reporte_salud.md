@@ -150,3 +150,15 @@ PDF de 6 hojas, sin scroll horizontal a 280 y 375 px, claro y oscuro; `auditar-k
 - **M13 hábitos con su detalle**: sección «Hábitos y actividad física» con lo que cada persona declaró (cigarrillos al día,
   frecuencia…) agrupado y contado, y la actividad física; en modo empresa, los detalles de menos del mínimo no salen.
 - Pendiente para Eco: M14 (resumen narrativo). El PDF no lleva la tendencia ni la comparación (son de análisis interno).
+
+## Parte B · M0 a M7 (26-dic-2026, hilo «Pasar Evaluaciones, Reporte de salud y Empresas por las 8 fases»)
+- **M0:** capturas «antes» (390 y 1440, claro y oscuro) y `medir.cjs`: listo en 14 552 ms y 2 289 KB.
+- **M1:** todo con piezas del kit y Tailwind (`clases.ts`); se borró `reporte-salud.css`. Filtros en `BarraLista` con
+  chips, pulso con `Resumen`, tablas con `Tabla` y su columna «Acciones», modales con `Campo`, `Seleccion`, `CampoNumero`
+  y `CampoArea`. Se arreglaron las clases rotas `ev-emp__*` del modal de envío. Carpeta fuera del CSS inicial
+  (`@source not`); `Emitidos`, `ModalEnviarRs` y la validación pública cargan `modulos-propios.css` porque también se
+  abren desde la ficha de la empresa.
+- **M2:** las gráficas son las del kit (2D · 3D y burbuja); «Ver datos» abre la tabla accesible.
+- **M4:** gráficas y los 4 modales se bajan al abrirlos; refresco cada 2 min con «Actualizado hace…». Medido de nuevo:
+  **listo en 4 338 ms y 738 KB** (antes 14 552 ms y 2 289 KB), sin saltos.
+- **M6:** 390 y 1440 px en claro y oscuro sin desborde ni errores de consola; espaciado revisado por `guardian-espaciado`.

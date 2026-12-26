@@ -1,6 +1,6 @@
 import { memo, useCallback } from 'react';
 import { colorEmp, inicialesEmp, type FiltrosEmp, type PulsoEmp } from '@ecovita/shared';
-import { Icono, Leyenda, ListaBarras, MiniMedidor, type Cifra, corta, nf, usePaleta } from '@/kit';
+import { CajaGrafica, Cargando, CeldaResumen, Icono, Leyenda, ListaBarras, MiniMedidor, Resumen, type Cifra, corta, nf, usePaleta } from '@/kit';
 import { GraficaBarras } from '@/kit/graficas';
 import { Grafica } from '@/kit/graficas/Grafica';
 
@@ -40,28 +40,24 @@ const Sectores = memo(function Sectores({ d, colores }: { d: PulsoEmp['porSector
 
 export function Pulso({ d, filtrar }: { d: PulsoEmp | undefined; filtrar: Filtrar }) {
   const pal = usePaleta();
-  if (!d) return <div className="ck-card ck-pulse" aria-busy="true"><div className="eco-esqueleto"><i /><i /><i /></div></div>;
+  if (!d) return <Resumen ocupado><Cargando /></Resumen>;
   const pendientes = Math.max(0, d.eval_90 - d.fin_90);
   return (
-    <div className="ck-card ck-pulse">
-      <div className="ck-pulse__cell ck-resumen__ancha">
-        <span className="ck-lbl">Evaluaciones por semana · 12 semanas · {nf(pendientes)} por terminar</span>
-        <div className={`ck-chartbox${d.semanas.some(Boolean) ? '' : ' is-empty'}`}><Semanas d={d} colores={pal.series} />
-          <div className="ck-chartbox__empty">Sin evaluaciones a empresas en estas semanas</div></div>
-      </div>
-      <div className="ck-pulse__cell">
-        <span className="ck-lbl">Más evaluadas · 90 días</span>
+    <Resumen>
+      <CeldaResumen ancha titulo={`Evaluaciones por semana · 12 semanas · ${nf(pendientes)} por terminar`}>
+        <CajaGrafica vacia={!d.semanas.some(Boolean)} textoVacio="Sin evaluaciones a empresas en estas semanas"><Semanas d={d} colores={pal.series} /></CajaGrafica>
+      </CeldaResumen>
+      <CeldaResumen titulo="Más evaluadas · 90 días">
         <ListaBarras etiqueta="Empresas más evaluadas" vacio="Sin evaluaciones a empresas en los últimos 90 días."
           filas={d.top.map((t) => ({ clave: t.id, n: t.n, texto: nf(t.n), a: `/empresas/${t.id}`, titulo: `${t.nombre}: ${nf(t.vinc)} empleados vinculados`,
             etiqueta: <span className="flex min-w-0 items-center gap-2"><LogoEmp id={t.id} nombre={t.nombre} />
               <span className="flex min-w-0 flex-col leading-tight"><span className="truncate">{t.nombre}</span>
                 <small className="text-2xs text-muted-foreground">{nf(t.vinc)} empleados</small></span></span> }))} />
-      </div>
-      <div className="ck-pulse__cell">
-        <span className="ck-lbl">Empresas activas por sector</span>
+      </CeldaResumen>
+      <CeldaResumen titulo="Empresas activas por sector">
         <Sectores d={d.porSector} colores={pal.series} />
-      </div>
-    </div>
+      </CeldaResumen>
+    </Resumen>
   );
 }
 
@@ -76,8 +72,8 @@ export function Jornadas({ d, filtrar, cerrar }: { d: PulsoEmp | undefined; filt
     ['file-text', 'sin firmar', d.borradores, undefined],
   ];
   return (
-    <section className="col-span-full flex flex-col gap-3 rounded-2xl border border-solid border-border/60 bg-linear-to-br from-marca/12 via-card to-card p-4 shadow-suave" aria-label="Jornadas de evaluación">
-      <div className="flex flex-wrap items-center gap-3">
+    <section className="col-span-full flex flex-col gap-4 rounded-2xl border border-solid border-border/60 bg-linear-to-br from-marca/12 via-card to-card p-4 shadow-suave" aria-label="Jornadas de evaluación">
+      <div className="flex flex-wrap items-center gap-4">
         <i className="grid size-10 flex-none place-items-center rounded-lg bg-marca text-white not-italic [&_svg]:size-5"><Icono n="hard-hat" /></i>
         <div className="min-w-0 flex-1">
           <h3 className="m-0 text-base font-semibold">Jornadas de evaluación</h3>
@@ -95,8 +91,8 @@ export function Jornadas({ d, filtrar, cerrar }: { d: PulsoEmp | undefined; filt
       <dl className="m-0 grid grid-cols-2 gap-2 @xl:grid-cols-4">
         {datos.map(([ico, l, v, fn]) => {
           const cuerpo = <><Icono n={ico} /><dt className="order-2 truncate text-xs text-muted-foreground">{l}</dt><dd className="m-0 font-bold tabular-nums">{nf(v)}</dd></>;
-          return fn ? <button key={l} type="button" onClick={fn} className="flex min-w-0 cursor-pointer items-center gap-2 rounded-lg border-0 bg-card/70 px-2.5 py-2 text-left text-inherit hover:bg-muted focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:outline-none">{cuerpo}</button>
-            : <div key={l} className="flex min-w-0 items-center gap-2 rounded-lg bg-card/70 px-2.5 py-2">{cuerpo}</div>;
+          return fn ? <button key={l} type="button" onClick={fn} className="flex min-w-0 cursor-pointer items-center gap-2 rounded-lg border-0 bg-card/70 p-2 text-left text-inherit hover:bg-muted focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:outline-none">{cuerpo}</button>
+            : <div key={l} className="flex min-w-0 items-center gap-2 rounded-lg bg-card/70 p-2">{cuerpo}</div>;
         })}
       </dl>
     </section>

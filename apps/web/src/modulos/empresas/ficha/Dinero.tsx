@@ -15,10 +15,10 @@ export function Dinero({ d, ir }: { d: FinanzasEmpresa; ir?: () => void }) {
   const tasa = tasaAceptacion(d.cotizaciones.map((c) => c.estado));
   if (!d.facturas.length && !d.cotizaciones.length && !d.por_facturar) return null;
   return (
-    <div className="grid grid-cols-1 gap-3 lg:grid-cols-3">
+    <div className="grid grid-cols-1 gap-4 lg:grid-cols-3">
       <section className={SECCION}>
         <h2 className={SECCION_TITULO}><Icono n="receipt-text" /> Facturación</h2>
-        <div className="grid grid-cols-2 gap-3">
+        <div className="grid grid-cols-2 gap-4">
           <Dato n={money(k.facturado_anio)} t="Facturado este año" />
           <Dato n={money(k.facturado_mes)} t="Facturado este mes" />
           <Dato n={money(k.cobrado_anio)} t="Cobrado este año" />
@@ -37,7 +37,7 @@ export function Dinero({ d, ir }: { d: FinanzasEmpresa; ir?: () => void }) {
       </section>
       <section className={SECCION}>
         <h2 className={SECCION_TITULO}><Icono n="file-text" /> Cotizaciones</h2>
-        <div className="grid grid-cols-2 gap-3">
+        <div className="grid grid-cols-2 gap-4">
           <Dato n={abiertas} t={abiertas === 1 ? 'Abierta' : 'Abiertas'} />
           <Dato n={tasa === null ? '—' : `${tasa}%`} t="Aceptadas (de las decididas)" />
         </div>
