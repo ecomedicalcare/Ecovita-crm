@@ -79,7 +79,7 @@ test('pacs-e1: collages, todas las imágenes, tope sin cortes y WhatsApp confirm
   await page.setViewportSize({ width: 1440, height: 1000 });
   await entrar(page);
   await page.goto(`/pacs/${a.id}`);
-  await page.getByRole('button', { name: 'Enviar', exact: true }).click();
+  await page.getByRole('button', { name: 'Enviar informe', exact: true }).click();
   const modal = page.getByRole('dialog');
   await modal.getByRole('radio', { name: 'Correo' }).click();
   // Solo este estudio (las corridas anteriores dejan otros del mismo paciente y día)

@@ -44,7 +44,7 @@ test('map-4: mapeo para fístula del brazo, al informe y a la hoja', async ({ pa
   expect(inf.conclusion).not.toContain('Mapeo para fístula: fístula radiocefálica (muñeca)');
 
   await page.goto(`/pacs/${e.id}`);
-  const [w] = await Promise.all([page.waitForEvent('popup'), page.getByRole('button', { name: 'PDF', exact: true }).first().click()]);
+  const [w] = await Promise.all([page.waitForEvent('popup'), page.getByRole('button', { name: 'Ver PDF', exact: true }).first().click()]);
   const pieza = w.locator('table.px-mapa');
   await expect(pieza).toBeVisible({ timeout: 20000 });
   await expect(pieza.locator('svg[role="img"]')).toHaveAttribute('aria-label', /Miembros superiores/);

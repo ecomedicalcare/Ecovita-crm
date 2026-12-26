@@ -36,7 +36,7 @@ test('map-2b: el mapeo agregado queda por facturar y el mapa sale en la hoja imp
   // La ficha del estudio dice que el mapeo falta cobrar, y el PDF lleva la pieza «Mapa vascular»
   await page.goto(`/pacs/${e.id}`);
   await expect(page.getByText(/Pendiente de cobro|Mapeo por facturar/).first()).toBeVisible();
-  const [w] = await Promise.all([page.waitForEvent('popup'), page.getByRole('button', { name: 'PDF', exact: true }).first().click()]);
+  const [w] = await Promise.all([page.waitForEvent('popup'), page.getByRole('button', { name: 'Ver PDF', exact: true }).first().click()]);
   await expect(w.getByText('MAPA VASCULAR')).toBeVisible({ timeout: 20000 });
   const pieza = w.locator('table.px-mapa');
   await expect(pieza.locator('svg[role="img"]')).toHaveCount(1);
