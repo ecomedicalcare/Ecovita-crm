@@ -31,7 +31,9 @@ export function useInforme(e: EstudioPacs, d: DatosInformePacs, nombreFirmante: 
   const est = useRef({ firmante, plantilla, soloLectura, critico, criticoTxt }); est.current = { firmante, plantilla, soloLectura, critico, criticoTxt };
 
   const textos = (): TextosInforme => Object.fromEntries(SECCIONES_INFORME.map((s) => [s.k, editores.current[s.k]?.html() ?? ''])) as TextosInforme;
+  const manual = useRef<Promise<Awaited<ReturnType<typeof api.guardarInforme>> | null> | null>(null); // BTN-003: un doble clic en «Guardar borrador» manda un solo guardado
   const guardar = useCallback((fin: boolean, auto = false, motivo = '') => {
+    if (!fin && !auto && manual.current) return manual.current;
     const correr = async () => {
       window.clearTimeout(timer.current);
       if (est.current.soloLectura || bloqueado.current) return null;
@@ -51,6 +53,7 @@ export function useInforme(e: EstudioPacs, d: DatosInformePacs, nombreFirmante: 
       }
     };
     const p = cola.current.then(correr, correr); cola.current = p.catch(() => null);
+    if (!fin && !auto) { manual.current = p; void p.catch(() => null).then(() => { manual.current = null; }); }
     return p;
   }, [e.id]); // eslint-disable-line react-hooks/exhaustive-deps
 
