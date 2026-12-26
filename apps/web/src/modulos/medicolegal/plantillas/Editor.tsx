@@ -33,5 +33,5 @@ export const Editor = forwardRef<EditorRef, { inicial: string; alCambiar: () => 
     q.current = x; cargar(inicial);
     x.on('text-change', () => { marcar(); cb.current(); });
   }, []); // eslint-disable-line react-hooks/exhaustive-deps
-  return <div className="tpl-quill-wrap" ref={caja} />;
+  return <div className="tpl-quill-wrap editor-dl-plantilla" ref={caja} />;
 });

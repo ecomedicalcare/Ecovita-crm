@@ -18,6 +18,9 @@
   --grid-template-columns-linea-dl: 2rem minmax(0, 1fr) auto;
   --height-previa-dl: 62vh;
   /* Asistente: plantillas en rejilla que se acomoda y el modo de firma con su ícono a la izquierda. */
+  /* Plantillas: el formulario y la vista en vivo al lado; nombre, identificador y orden en una fila. */
+  --grid-template-columns-form-vivo-dl: minmax(0, 1fr) minmax(18.75rem, 25rem);
+  --grid-template-columns-meta-dl: 1fr 1fr auto;
   --grid-template-columns-tpls-dl: repeat(auto-fill, minmax(min(100%, 12.5rem), 1fr));
   --grid-template-columns-modo-dl: 3rem minmax(0, 1fr);
   /* El reloj de arena de «Por firmar» se voltea despacio; la etiqueta de «espera» late; el sello cae sobre la hoja. */
@@ -49,4 +52,9 @@
       scale: 1.6;
     }
   }
+}
+
+/* La vista en vivo de la plantilla queda fija al bajar y no pasa del alto de la pantalla. */
+@utility max-h-vivo-dl {
+  max-height: calc(100dvh - 2rem);
 }

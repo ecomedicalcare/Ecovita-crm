@@ -102,3 +102,13 @@ representante, testigo, sello estampado) · **3** plantillas (editor, puntos, le
   cargan `modulos-propios.css`. CSS del repo 8 199 → 7 838 líneas.
 - **M7 · Cierre.** Capturas revisadas (lista, filtros, panel y asistente, 1440 y 390). La semilla crea 2 plantillas y 5
   documentos ficticios por firmar.
+
+## Parte B · Plantillas médico-legales (26-dic-2026)
+- Lista de plantillas con `Lista`, `Interruptor`, `BotonIcono` y `Vacio`; se siguen ordenando arrastrando el asa o con ↑ ↓.
+- Formulario con Tailwind: lectura guiada, puntos como fichas, «Exigir leer hasta el final» con el `Interruptor` del kit,
+  tags, editor y la vista en vivo fija al lado.
+- La hoja de ejemplo (su HTML lo arma `plantillas/hoja.ts`) se estiliza con las utilidades `hoja-dl-papel` y
+  `hoja-dl-grande` de `estilos/tokens-medicolegal-hoja.css`, como la hoja del informe de PACS; el editor lleva
+  `editor-dl-plantilla`. «Probar el sellado» funciona igual.
+- `plantillas-1.css` y `plantillas-2.css` borrados. CSS del repo 7 838 → 7 515 líneas. Siguen la firma, el kiosco y el
+  sello (`firma/css/*`), que también usan el editor y el sello de esta pantalla.

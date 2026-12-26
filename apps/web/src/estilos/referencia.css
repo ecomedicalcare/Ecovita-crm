@@ -56,6 +56,9 @@
 @import './tokens-plantillas.css';
 @import './tokens-certificados.css';
 @import './tokens-medicolegal.css';
+@import './tokens-medicolegal-hoja.css';
+@import './tokens-medicolegal-firmas.css';
+@import './tokens-medicolegal-grande.css';
 
 /* Modo oscuro igual que el CRM PHP: <html data-theme="dark"> (lo maneja kit/tema.ts). */
 @custom-variant dark (&:where([data-theme='dark'], [data-theme='dark'] *));
