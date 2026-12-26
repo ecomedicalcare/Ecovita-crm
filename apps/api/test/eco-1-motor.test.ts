@@ -41,6 +41,7 @@ describe('entiende lo que la gente escribe', () => {
     ['¿quién me debe dinero?', 'ventas.por_cobrar'], ['abrir caja', 'ventas.abrir_caja'], ['hacerle una cotizacion a un cliente', 'ventas.cotizacion'], ['devolverle el dinero a un cliente', 'ventas.nota_credito'],
     ['mandar factura por wasap', 'ventas.enviar'], ['cambiar contraseña', 'general.clave'], ['se me olvido la clave', 'general.olvide'], ['modo oscuro', 'general.tema'], ['que sabes hacer', 'general.eco'],
     ['donde está inventario', 'modulo.inventario'], ['nomina', 'modulo.nomina'], ['llévame a recetas', 'modulo.recetas'], ['registrar un gasto', 'modulo.gasto_express'],
+    ['quiero un recorrido', 'general.recorrido'], ['soy nueva, como empiezo', 'general.recorrido'], ['recorrido de pacientes', 'recorrido.pacientes'], ['hazme un tour de inventario', 'recorrido.inventario'], ['enséñame el módulo de nómina', 'recorrido.nomina'],
   ])('«%s»', (t, id) => expect(responde(t)).toBe(id));
 
   it('cada tema se encuentra con todas sus frases', () => {
@@ -111,7 +112,7 @@ describe('permisos', () => {
     expect([...r.opciones, ...r.relacionadas].map((x) => x.id).filter((x) => x.startsWith('agenda.'))).toEqual([]);
     expect(inicio(q([]), '/').sugerencias.map((x) => x.id)).toEqual(['general.eco']);
   });
-  it('todo tema de un módulo tiene permiso', () => expect(TEMAS.filter((t) => !t.permiso && !t.id.startsWith('general.') && !t.id.startsWith('modulo.')).map((t) => t.id)).toEqual([]));
+  it('todo tema de un módulo tiene permiso', () => expect(TEMAS.filter((t) => !t.permiso && !t.id.startsWith('general.') && !t.id.startsWith('modulo.') && !(t.id.startsWith('recorrido.') && !temaPorId.get(`modulo.${t.modulo}`)?.permiso)).map((t) => t.id)).toEqual([]));
 });
 
 describe('lo que guarda', () => {

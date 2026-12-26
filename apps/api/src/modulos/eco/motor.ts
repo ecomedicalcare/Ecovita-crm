@@ -29,6 +29,8 @@ export interface Tema {
   reservado?: boolean;
   /** Cuánto pesa frente a los demás (los «dónde está…» automáticos pesan menos que una explicación). */
   peso?: number;
+  /** Solo cuenta si la persona escribió algo así: «recorrido» no compite con quien solo nombra el módulo. */
+  exige?: RegExp;
   /** Palabras sueltas que llevan a él (las del menú). */
   sueltas?: readonly string[];
 }
@@ -75,8 +77,9 @@ export function leer(texto: string, ix: Indice, hoy: string): Lectura {
 export function puntuar(l: Lectura, ix: Indice, modulo: string | null = null): Punto[] {
   const total = l.palabras.reduce((s, p) => s + ix.pesoDe(p), 0);
   if (!total) return [];
-  const mejor = new Map<string, Punto>();
+  const mejor = new Map<string, Punto>(), dicho = l.literal.join(' ');
   for (const f of ix.frases) {
+    if (f.tema.exige && !f.tema.exige.test(dicho)) continue;
     const comun = f.palabras.filter((p) => l.palabras.includes(p)).reduce((s, p) => s + ix.pesoDe(p), 0);
     // Coincidir solo en la fecha no dice nada
     if (comun <= PESO_FECHA) continue;

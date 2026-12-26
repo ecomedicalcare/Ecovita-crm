@@ -1,0 +1,82 @@
+import { useEffect, useMemo, useRef, useState, type RefObject } from 'react';
+import { Dialog as D } from 'radix-ui';
+import type { TemaEco } from '@ecovita/shared';
+import { useMedia } from '@/kit';
+import { cn } from '@/lib/utils';
+import type { ModoEsfera } from './esfera';
+import { PanelRecorrido } from './PanelRecorrido';
+import { marcarHecho, recorridoDe, type Recorrido as Datos } from './recorridos';
+import type { Paso } from './recorridos/tipos';
+import { usePasos } from './recorridos/usePasos';
+import { TarjetaRecorrido } from './TarjetaRecorrido';
+import { useGuion } from './useGuion';
+import { useSenal } from './useSenal';
+
+interface P { clave: string; voz: boolean; setVoz: (v: boolean) => void; onSalir: () => void; onOtro: () => void; onElegir: (clave: string) => void; onPreguntar: (t: TemaEco) => void; alCerrar: (e: Event) => void }
+/** Lo que pintan el panel (pantallas grandes) y la tarjeta (celular y tablet). */
+export interface VistaRecorrido {
+  r: Datos; pasos: readonly Paso[] | null; n: number; total: number; fin: boolean; dice: { titulo: string; texto: string }; modo: ModoEsfera;
+  voz: boolean; alternarVoz: () => void; irA: (n: number) => void; salir: () => void; titulo: RefObject<HTMLHeadingElement | null>;
+}
+
+/**
+ * eco-3 (Carlos, 25-dic-2026) · Eco enseña un módulo en su propia pantalla: lo abre, atenúa todo e ilumina cada parte con
+ * su explicación. En pantallas grandes el desglose completo va en un panel a la derecha; en el celular, en una tarjeta.
+ * Solo enseña: mientras dura, lo de atrás no se puede tocar, así que no cambia nada.
+ */
+export function Recorrido(p: P) {
+  const r = useMemo(() => recorridoDe(p.clave), [p.clave]), [lista, setLista] = useState(false), [quieto, setQuieto] = useState(false);
+  // Al pasar de un módulo a otro el panel se queda quieto: solo entra deslizándose la primera vez
+  return r ? <Andar key={r.clave} r={r} lista={lista} setLista={setLista} quieto={quieto} {...p} onElegir={(k) => { setQuieto(true); p.onElegir(k); }} /> : null;
+}
+
+function Andar({ r, voz, setVoz, onSalir, onOtro, onElegir, onPreguntar, alCerrar, lista, setLista, quieto }: P & { r: Datos; lista: boolean; quieto: boolean; setLista: (x: boolean) => void }) {
+  const grande = useMedia('(width >= 64rem) and (height > 31.25rem)'), enLista = grande && lista;
+  const hallado = usePasos(r, onSalir), pasos = hallado?.pasos ?? null, aMedias = !!hallado?.aMedias, [n, setN] = useState(0), [modo, setModo] = useState<ModoEsfera>('piensa');
+  const foco = useRef<HTMLDivElement>(null), tarjeta = useRef<HTMLDivElement>(null), titulo = useRef<HTMLHeadingElement>(null);
+  const guion = useGuion(setModo, voz, setVoz), { decir, reposar: callar } = guion;
+  // 0 = presentación, 1…N = los pasos, N + 1 = el final
+  const total = pasos?.length ?? 0, paso = n > 0 && n <= total ? pasos![n - 1]! : null, fin = !!pasos && n > total;
+  const dice = useMemo(() => {
+    if (!pasos) return { titulo: r.titulo, texto: 'Abriendo la pantalla…' };
+    if (paso) return { titulo: paso[1], texto: paso[2] };
+    if (fin && aMedias) return { titulo: 'Vimos una parte', texto: 'La pantalla no terminó de cargar. Repite el recorrido en un momento para verla completa.' };
+    if (fin) return { titulo: 'Eso es todo', texto: `Ya conoces ${r.clave === 'general' ? 'Ecognia' : r.titulo}. Puedes repetirlo cuando quieras.` };
+    return total ? { titulo: r.titulo, texto: r.intro } : { titulo: r.titulo, texto: 'No pude ver esta pantalla ahora. Prueba otra vez en un momento.' };
+  }, [pasos, paso, fin, aMedias, total, r]);
+  useSenal(paso && !enLista ? paso[0] : null, r.clave === 'general', foco, tarjeta);
+  useEffect(() => {
+    if (enLista) callar();
+    if (enLista || !pasos) return;
+    decir(`${dice.titulo}. ${dice.texto}`, voz, false);
+    if (fin && !aMedias) marcarHecho(r.clave);
+    // En el panel el foco se queda en lo que se tocó; la tarjeta cambia de sitio, así que va a su título
+    if (!grande || !n) titulo.current?.focus({ preventScroll: true });
+  }, [n, pasos, enLista]); // eslint-disable-line react-hooks/exhaustive-deps
+  // Al abrir o cerrar la lista, o al girar la tablet, lo que tenía el foco desaparece: va al título de lo que queda
+  const antes = useRef({ enLista, grande });
+  useEffect(() => {
+    if (!grande) setLista(false);
+    if (antes.current.enLista === enLista && antes.current.grande === grande) return;
+    antes.current = { enLista, grande };
+    (enLista ? document.querySelector<HTMLElement>('[data-eco-panel] [data-eco-foco]') : titulo.current)?.focus({ preventScroll: true });
+  }, [enLista, grande, setLista]);
+  const irA = (x: number) => setN(Math.max(0, Math.min(total + 1, x)));
+  const v: VistaRecorrido = { r, pasos, n, total, fin, dice, modo, voz, irA, salir: onSalir, titulo,
+    alternarVoz: () => { if (guion.alternarVoz()) decir(enLista ? 'Elige un módulo para ver sus partes.' : `${dice.titulo}. ${dice.texto}`, true, false); } };
+  return (
+    <D.Root open onOpenChange={(o) => !o && onSalir()}>
+      <D.Portal>
+        {/* Deja quieto lo de atrás: sin esto la rueda o el dedo se llevan lo que Eco señala */}
+        <D.Overlay className="fixed inset-0" />
+        <D.Content data-eco-recorrido={r.clave} aria-describedby="eco-paso" onOpenAutoFocus={(e) => { e.preventDefault(); titulo.current?.focus({ preventScroll: true }); }} onCloseAutoFocus={alCerrar}
+          onEscapeKeyDown={(e) => { if (enLista) { e.preventDefault(); setLista(false); } }}
+          onKeyDown={(e) => { if (!total || enLista) return; if (e.key === 'ArrowRight' && !fin) irA(n + 1); if (e.key === 'ArrowLeft') irA(n - 1); }}
+          className={cn('eco-capa fixed inset-0 overflow-hidden outline-none', !quieto && 'animable:animate-in animable:fade-in')}>
+          <div ref={foco} key={n} aria-hidden="true" className={cn('pointer-events-none fixed', paso && !enLista ? 'eco-foco animable:animate-in animable:fade-in' : 'eco-foco-nada')} />
+          {grande ? <PanelRecorrido v={v} lista={lista} quieto={quieto} onLista={setLista} onElegir={onElegir} onPreguntar={onPreguntar} /> : <TarjetaRecorrido v={v} caja={tarjeta} onOtro={onOtro} />}
+        </D.Content>
+      </D.Portal>
+    </D.Root>
+  );
+}

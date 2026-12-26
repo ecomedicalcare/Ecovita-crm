@@ -1,4 +1,4 @@
-import { DESCRIPCION_MODULO, MODULOS_MENU_ECOGNIA, type PermisoPedido } from '@ecovita/shared';
+import { DESCRIPCION_MODULO, MODULOS_MENU_ECOGNIA, tieneRecorrido, type AccionEco, type ClaveRecorrido, type PermisoPedido } from '@ecovita/shared';
 import type { Tema } from '../motor';
 import { normalizar, palabrasDe } from '../texto';
 import { AGENDA } from './agenda';
@@ -15,6 +15,16 @@ const veces = new Map<string, number>();
 for (const t of GUIA) for (const p of new Set(t.frases.flatMap(palabrasDe))) veces.set(p, (veces.get(p) ?? 0) + 1);
 const EXPLICADAS: ReadonlySet<string> = new Set([...veces].filter(([, n]) => n >= 3).map(([p]) => p));
 
+const verRecorrido = (k: string): AccionEco[] => (tieneRecorrido(k) ? [{ tipo: 'recorrido', clave: k, txt: 'Ver el recorrido' }] : []);
+
+/** eco-3 · «Enséñame la Agenda», «recorrido de Pacientes»: el recorrido de ese módulo, con su mismo permiso. */
+const RECORRIDOS: Tema[] = MODULOS_MENU_ECOGNIA.filter((m) => !m.oculto && !m.soon && tieneRecorrido(m.k)).map((m) => ({
+  id: `recorrido.${m.k}`, modulo: m.k, titulo: `Recorrido de ${m.l}`, permiso: (m.p ?? undefined) as PermisoPedido | PermisoPedido[] | undefined,
+  frases: [`recorrido de ${m.l}`, `ensename el modulo ${m.l}`, `tour de ${m.l}`, `como funciona el modulo ${m.l}`], peso: 1.12, exige: /recorr|tour|ensen|funcion|explic/,
+  texto: 'Te enseño la pantalla paso a paso: ilumino cada parte y te digo para qué sirve. No cambia nada.',
+  acciones: [{ tipo: 'recorrido', clave: m.k as ClaveRecorrido, txt: 'Empezar el recorrido' }],
+}));
+
 /**
  * De cada módulo del menú, un tema automático: para qué sirve y el botón que lo abre, con el mismo permiso del menú. Así
  * Eco lleva a cualquiera a cualquier parte aunque la guía de ese módulo llegue en otra ronda.
@@ -27,12 +37,12 @@ const MODULOS: Tema[] = MODULOS_MENU_ECOGNIA.filter((m) => !m.oculto && !m.soon 
   return {
     id: `modulo.${m.k}`, modulo: m.k, titulo: m.l, permiso: (m.p ?? undefined) as PermisoPedido | PermisoPedido[] | undefined,
     frases: area ? [`configurar ${m.l}`, `configuracion de ${m.l}`] : [m.l, `abrir ${m.l}`], sueltas, peso: 0.98,
-    texto: CON_GUIA.has(m.k) ? desc : `${desc}\nTodavía no me sé los pasos de este módulo, pero te puedo llevar.`,
-    acciones: [{ tipo: 'modulo', clave: m.k, txt: `Abrir ${m.l}` }],
+    texto: CON_GUIA.has(m.k) ? desc : `${desc}\n${tieneRecorrido(m.k) ? 'Te lo puedo enseñar paso a paso en su pantalla.' : 'Todavía no me sé los pasos de este módulo, pero te puedo llevar.'}`,
+    acciones: [{ tipo: 'modulo', clave: m.k, txt: `Abrir ${m.l}` }, ...verRecorrido(m.k)],
   };
 });
 
-export const TEMAS: readonly Tema[] = [...GUIA, ...MODULOS];
+export const TEMAS: readonly Tema[] = [...GUIA, ...MODULOS, ...RECORRIDOS];
 export const temaPorId: ReadonlyMap<string, Tema> = new Map(TEMAS.map((t) => [t.id, t]));
 
 /** Lo que se ofrece al abrir, según la pantalla en la que está la persona. */

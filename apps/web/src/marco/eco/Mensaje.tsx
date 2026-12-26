@@ -76,7 +76,7 @@ export function Mensaje({ t, onTocar, onAccion, onOpinar, onReintentar }: P) {
           )}
           {r.acciones.length > 0 && (
             <div className="flex flex-wrap gap-2">
-              {r.acciones.map((a, i) => <Boton key={a.txt} variante={i ? 'ghost' : 'soft'} tamano="sm" icono={a.tipo === 'cita' ? 'calendar-plus' : 'arrow-right'} className="pointer-coarse:min-h-12" onClick={() => onAccion(a)}>{a.txt}</Boton>)}
+              {r.acciones.map((a, i) => <Boton key={a.txt} variante={i ? 'ghost' : 'soft'} tamano="sm" icono={a.tipo === 'cita' ? 'calendar-plus' : a.tipo === 'recorrido' ? 'route' : 'arrow-right'} className="pointer-coarse:min-h-12" onClick={() => onAccion(a)}>{a.txt}</Boton>)}
             </div>
           )}
           {r.opciones.length > 0 && <Temas etiqueta="Elige una" temas={r.opciones} onTocar={onTocar} />}
