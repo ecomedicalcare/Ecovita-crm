@@ -142,7 +142,7 @@ function Interior({ eco, pagina, onCerrar, onIrse, volver, abierto, voz, setVoz,
   useEffect(() => {
     if (!ultimo?.hecho || vista !== 'chat') return;
     escena.current?.esfera.destello();
-    decir(ultimo.hecho.texto, voz, false);
+    decir(ultimo.hecho.voz ?? ultimo.hecho.texto, voz, false);
   }, [ultimo?.hecho]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const esfera = () => { setElegida(null); setVista('esfera'); setVuelta((v) => v + 1); };

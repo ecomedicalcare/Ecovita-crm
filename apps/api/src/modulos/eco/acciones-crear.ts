@@ -137,5 +137,5 @@ export async function hacerCrear(q: Quien, x: Crear, p: Peticion): Promise<Hecho
   if (`${x.fecha} ${x.hora}` < ahoraRd().slice(0, 16)) throw err('Ese momento ya pasó. Dime otro.');
   const r = sinChoque(await guardarCita(q, { uuid: x.uuid, paciente_id: pac.id, nombre: pac.nombre, apellido: pac.apellido, telefono: pac.telefono, email: pac.email ?? '', cedula_pasaporte: pac.doc ?? '', fecha: x.fecha, hora: x.hora, medico_id: x.medico || null,
     estudios: [{ estudio: item.nombre, item_id: item.id, costo: item.precio, medico_id: x.medico || null }], enviar_email: false, enviar_whatsapp: false }, p)) as { ok: true; id: number };
-  return { texto: `Listo, agendé a ${nombrePac(pac)}. ${cuando(x.fecha, x.hora)}.`, accion: irAgenda(x.fecha), deshacer: puedeQuitar(q) ? { que: 'cita_quitar', id: r.id } : null, contexto: { cita: r.id, paciente: pac.id } };
+  return { texto: `Listo, agendé a ${nombrePac(pac)}. ${cuando(x.fecha, x.hora)}.`, accion: irAgenda(x.fecha), deshacer: puedeQuitar(q) ? { que: 'cita_quitar', id: r.id } : null, contexto: { cita: r.id, paciente: pac.id }, voz: `Listo, la agendé. ${cuando(x.fecha, x.hora)}` };
 }

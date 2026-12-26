@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { calentarOido, entender, faltaBajar, preparar, useCarga } from './index';
+import { calentarOido, dejarDeBajar, entender, faltaBajar, preparar, useCarga } from './index';
 import { grabar, type Grabacion } from './microfono';
 
 /** `bajar`: la primera vez en este equipo, se pregunta antes de gastar los datos de la persona. */
@@ -21,6 +21,13 @@ export function useOido({ alOir, alCambiar, alNivel }: { alOir: (texto: string) 
   const soltar = useCallback(() => { turno.current++; graba.current?.cancelar(); graba.current = null; }, []);
   // Al cerrar a Eco, el micrófono se apaga
   useEffect(() => soltar, [soltar]);
+  // Y también al usar cualquier otra cosa: cambiar de vista, tocar una pregunta, «Sí, hazlo»…
+  useEffect(() => {
+    if (fase === 'reposo' || fase === 'bajar') return;
+    const otro = (e: Event) => { const b = (e.target as Element).closest?.('button, a, label, [role=radio]'); if (b && !b.closest('[data-oido]')) { soltar(); poner('reposo'); } };
+    document.addEventListener('click', otro, true);
+    return () => document.removeEventListener('click', otro, true);
+  }, [fase, soltar, poner]);
 
   const escuchar = async () => {
     const id = ++turno.current, vale = () => id === turno.current;
@@ -51,7 +58,9 @@ export function useOido({ alOir, alCambiar, alNivel }: { alOir: (texto: string) 
     cancelar: () => { soltar(); setAviso(''); if (fase !== 'reposo') poner('reposo'); },
     bajar: async () => {
       poner('reposo');
-      try { await preparar(); setAviso('Listo. Toca el micrófono y háblame.'); } catch { setAviso('No se pudo descargar. Revisa tu internet e inténtalo otra vez.'); }
+      try { setAviso((await preparar()) ? 'Listo. Toca el micrófono y háblame.' : 'Listo, háblame. Este navegador no pudo guardarlo: habrá que descargarlo otra vez al recargar.'); }
+      catch (e) { setAviso((e as Error).message === 'cancelado' ? '' : 'No se pudo descargar. Revisa tu internet e inténtalo otra vez.'); }
     },
+    dejarDeBajar,
   };
 }

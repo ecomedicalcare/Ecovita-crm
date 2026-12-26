@@ -115,13 +115,16 @@ export async function preguntar(q: Quien, cuerpo: unknown): Promise<RespuestaEco
     });
     if (r) {
       await anotar(q, { resultado: r.cuerpo.resultado, tema: r.tema, modulo, texto: null });
-      return { ...r.cuerpo, voz: hablado(r.cuerpo, null), turno: null };
+      const solo = !r.cuerpo.propuesta && !r.cuerpo.pendiente && !r.cuerpo.elegir;
+      // El texto de una orden puede nombrar a alguien; el título, no
+      return { ...r.cuerpo, voz: solo ? `${r.cuerpo.titulo}. Mira la pantalla.` : hablado(r.cuerpo, null), turno: null };
     }
   }
   if ('pedido' in i) throw new HttpError(400, 'Escribe tu pregunta.', 'texto');
   const { cuerpo: c, tema } = await entender(q, i.texto, modulo);
+  // Lo que se contesta a medio registro puede ser un nombre que todavía no está en Pacientes: no se guarda
   if (tema && CORTESIAS.has(tema)) return vestir({ ...c, voz: hablado(c, tema), turno: null }, tema);
-  return vestir({ ...c, voz: hablado(c, tema), turno: await anotar(q, { resultado: c.resultado, tema, modulo, texto: i.texto }) }, tema);
+  return vestir({ ...c, voz: hablado(c, tema), turno: ctx?.pedido && !tema ? null : await anotar(q, { resultado: c.resultado, tema, modulo, texto: i.texto }) }, tema);
 }
 
 export async function opinar(q: Quien, cuerpo: unknown) {

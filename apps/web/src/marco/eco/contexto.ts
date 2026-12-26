@@ -12,6 +12,8 @@ export function contextoDe(turnos: readonly Turno[]): ContextoEco | undefined {
     const p = t.respuesta?.propuesta?.pedido ?? t.respuesta?.pendiente, h = t.hecho?.contexto;
     c.cita ??= h?.cita ?? (p && 'id' in p && p.que.startsWith('cita_') ? p.id : undefined);
     c.paciente ??= h?.paciente ?? (p?.que === 'cita_crear' && p.paciente ? p.paciente : undefined);
+    // Lo más reciente manda: después de mover la cita de Rosa, «agéndale» no es el paciente de antes
+    if (c.cita || c.paciente) break;
   }
   return Object.values(c).some((x) => x !== undefined) ? c : undefined;
 }
@@ -22,6 +24,8 @@ const SI = /^(si|si hazlo|hazlo|dale|ok|confirmo|adelante)( por favor)?$/, HAZLO
  * decir «hazlo», porque un «sí» o un «dale» puede ser para otra persona (`casi`).
  */
 export function contesta(texto: string, hablado = false): 'si' | 'no' | 'casi' | null {
+  // «Dale, 3:30» corrige la hora: es otra orden, no un sí
+  if (/\d/.test(texto)) return null;
   const n = texto.normalize('NFD').replace(/\p{Diacritic}/gu, '').toLowerCase().replace(/[^a-z ]+/g, ' ').replace(/ +/g, ' ').trim();
   return NO.test(n) ? 'no' : !SI.test(n) ? null : !hablado || HAZLO.test(n) ? 'si' : 'casi';
 }

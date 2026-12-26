@@ -8,7 +8,7 @@ describe('eco-13 · qué contesta a una propuesta', () => {
   it.each(['Sí, hazlo.', 'Hazlo.', '¡Sí! Hazlo, por favor.'])('dicho, «%s» la hace', (t) => expect(contesta(t, true)).toBe('si'));
   it.each(['Sí.', 'Dale', 'Ok', 'Adelante'])('dicho, «%s» no basta', (t) => expect(contesta(t, true)).toBe('casi'));
   it.each(['No.', 'No, déjalo.'])('«%s» la deja', (t) => expect(contesta(t, true)).toBe('no'));
-  it.each(['Así lo hizo ella', 'No lo sé', 'Sí, hazlo mañana', 'cancela la cita de las 4'])('«%s» es otra cosa', (t) => { expect(contesta(t)).toBeNull(); expect(contesta(t, true)).toBeNull(); });
+  it.each(['Así lo hizo ella', 'No lo sé', 'Sí, hazlo mañana', 'cancela la cita de las 4', 'Dale, 3:30', 'ok 4:00', 'hazlo a las 4'])('«%s» es otra cosa', (t) => { expect(contesta(t)).toBeNull(); expect(contesta(t, true)).toBeNull(); });
 });
 
 describe('eco-13 · lo que oye', () => {

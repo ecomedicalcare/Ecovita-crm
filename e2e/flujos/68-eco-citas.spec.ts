@@ -40,6 +40,10 @@ test('la API: registra, agenda, mueve y cancela; pregunta lo que falta y respeta
     const c2 = await pide('sin médico', { pedido: c1.pendiente, falta: true });
     expect(c2.propuesta).toMatchObject({ titulo: 'Agendar esta cita', pedido: { que: 'cita_crear', paciente, estudio: item, medico: 0, fecha: dia.iso, hora: '15:00' } });
     const hecha = await hace(c2);
+    expect(hecha.texto).toContain('Berilo');
+    for (const h of [reg, hecha]) expect(h.voz, 'en voz alta no se dice quién es').not.toMatch(/Berilo|Ficticio/);
+    // Un nombre que todavía no es de nadie no queda guardado como pregunta
+    expect((await pide('se llama yubelkis', { pedido: r2.pendiente, falta: true })).turno).toBeNull();
     cita = hecha.contexto.cita;
     expect((await hace(c2)).contexto.cita, 'un segundo toque no crea otra').toBe(cita);
     expect((await s.leer(`agenda/cita?id=${cita}`)).cita).toMatchObject({ estado: 'pendiente', paciente_id: paciente });

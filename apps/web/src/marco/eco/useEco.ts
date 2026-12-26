@@ -81,6 +81,7 @@ export function useEco(pagina: string) {
   /** `hablado`: lo dijo con el micrófono. */
   const escribir = (texto: string, hablado = false) => {
     const u = turnos.at(-1);
+    if (u?.haciendo) return void toast('info', 'Un momento, lo estoy haciendo.');
     if (u?.respuesta?.propuesta && !u.hecho) {
       const c = contesta(texto, hablado);
       if (c === 'casi') return void toast('info', 'Di «sí, hazlo» o toca el botón.');

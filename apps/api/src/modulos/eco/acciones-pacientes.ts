@@ -26,7 +26,7 @@ export async function proponerPaciente(p: Nuevo): Promise<Cuerpo> {
 
 export async function hacerPaciente(q: Quien, x: Nuevo, p: Peticion): Promise<HechoEco> {
   if (!x.sexo || !telefonoValido(x.telefono) || !cedulaBuena(x.cedula)) throw err('A ese registro todavía le falta un dato.');
-  const listo = (id: number, codigo: string | null): HechoEco => ({ texto: `Listo, registré a ${x.nombre} ${x.apellido}${codigo ? ` (${codigo})` : ''}. Si quieres, dime «agéndale una cita».`, accion: ficha(id), deshacer: permite(q, 'paciente_quitar') ? { que: 'paciente_quitar', id } : null, contexto: { paciente: id } });
+  const listo = (id: number, codigo: string | null): HechoEco => ({ texto: `Listo, registré a ${x.nombre} ${x.apellido}${codigo ? ` (${codigo})` : ''}. Si quieres, dime «agéndale una cita».`, accion: ficha(id), deshacer: permite(q, 'paciente_quitar') ? { que: 'paciente_quitar', id } : null, contexto: { paciente: id }, voz: 'Listo, ya está registrado. Si quieres, dime «agéndale una cita».' });
   // Un segundo toque o un reintento de la red no crea otro igual
   const ya = await uno<{ id: number; codigo: string | null }>(`SELECT id, codigo FROM clinico.pacientes WHERE creado_por = :u AND nombre = :n AND apellido = :a AND telefono = :t AND deleted_at IS NULL AND creado_en > now() - interval '1 minute' LIMIT 1`, { u: q.uid, n: x.nombre, a: x.apellido, t: x.telefono });
   if (ya) return listo(Number(ya.id), ya.codigo);

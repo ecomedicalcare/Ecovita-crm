@@ -19,6 +19,7 @@ export function Redactar({ eco, ia, suave, onMandar, onOido, onNivel }: { eco: R
   const [oye] = useState(puedeOir), conOido = useConOido() && oye, limite = conIa ? ECO_IA_LARGO : 300;
   // A la IA de pago no se le manda solo: la persona lee primero lo que va a salir
   const oido = useOido({ alOir: (t) => { if (conIa) setTxt((x) => `${x} ${t}`.trim().slice(0, limite)); else onMandar(t.slice(0, limite), true); }, alCambiar: onOido, alNivel: onNivel });
+  const espera = eco.pensando || oido.carga.bajando || oido.fase === 'permiso' || oido.fase === 'entiende';
   const dice = conOido ? DICE[oido.fase] ?? oido.aviso : '';
   const escucha = oido.fase === 'escucha', escribir = (t: string) => { if (escucha) oido.cancelar(); setTxt(t); };
   const enfocar = () => document.getElementById('eco-pregunta')?.focus();
@@ -41,8 +42,9 @@ export function Redactar({ eco, ia, suave, onMandar, onOido, onNivel }: { eco: R
           <Campo {...comun} className="flex-1" placeholder={`Pregúntale a ${nombre}`} maxLength={limite} claseEntrada="min-h-12" onChange={(e) => escribir(e.target.value)} />
         )}
         <div className="flex gap-2">
-          {conOido && <BotonIcono icono={escucha ? 'square' : 'mic'} etiqueta={escucha ? 'Terminar de hablar' : `Hablarle a ${nombre}`} aria-pressed={escucha} className={cn('size-12 flex-none', escucha && 'border-menta text-menta')}
-            disabled={eco.pensando || oido.carga.bajando || oido.fase === 'permiso' || oido.fase === 'entiende'} onClick={oido.tocar} />}
+          {conOido && <BotonIcono icono={escucha ? 'square' : 'mic'} etiqueta={escucha ? 'Terminar de hablar' : `Hablarle a ${nombre}`} aria-pressed={escucha} data-oido="" className={cn('size-12 flex-none aria-disabled:cursor-default aria-disabled:opacity-50', escucha && 'border-menta text-menta')}
+            // Con `disabled` el teclado perdería el foco al empezar a escuchar
+            aria-disabled={espera} onClick={() => { if (!espera) oido.tocar(); }} />}
           <Boton type="submit" variante={suave ? 'soft' : 'primary'} icono="send" className="min-h-12 flex-1" disabled={eco.pensando}>Preguntar</Boton>
         </div>
       </form>

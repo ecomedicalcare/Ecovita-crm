@@ -7,7 +7,10 @@ export function BarraOido({ oido }: { oido: ReturnType<typeof useOido> }) {
   if (oido.carga.bajando) return (
     <div className="flex w-full flex-col gap-2">
       <p className="m-0 text-center text-sm">Descargando lo que entiende tu voz: {Math.round(oido.carga.van * 100)} %. Puedes seguir escribiendo.</p>
-      <Progress aria-label="Descarga" value={oido.carga.van * 100} />
+      <div className="flex items-center gap-2">
+        <Progress aria-label="Descarga" value={oido.carga.van * 100} />
+        <Boton tamano="sm" variante="ghost" className="flex-none pointer-coarse:min-h-12" onClick={oido.dejarDeBajar}>Cancelar</Boton>
+      </div>
     </div>
   );
   if (oido.fase !== 'bajar') return null;

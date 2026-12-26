@@ -51,7 +51,7 @@ export type HacerEco = z.infer<typeof hacerEcoSchema>;
 export interface PropuestaEco { pedido: PedidoEco; titulo: string; filas: { txt: string; valor: string }[] }
 /** Varias se parecen: la persona elige cuál y Eco la propone. */
 export interface ElegirEco { txt: string; pedido: PedidoEco }
-export interface HechoEco { texto: string; accion: AccionEco | null; deshacer: DeshacerEco | null; /** eco-13 · De qué cita o paciente se habla ahora. */ contexto?: ContextoEco }
+export interface HechoEco { texto: string; /** Lo que se dice en voz alta si el texto nombra a un paciente: en la recepción se oye. */ voz?: string; accion: AccionEco | null; deshacer: DeshacerEco | null; /** eco-13 · De qué cita o paciente se habla ahora. */ contexto?: ContextoEco }
 
 /** eco-13 · De qué se viene hablando, para entender «muévela para el jueves a las 3» o contestar «a las 3» a lo que Eco preguntó. */
 export const contextoEcoSchema = z.object({ pedido: pedidoEcoSchema.optional(), /** Eco preguntó un dato (si no, ya lo había propuesto y esto lo corrige). */ falta: z.boolean().optional(), cita: id.optional(), paciente: id.optional() });

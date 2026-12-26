@@ -15,12 +15,22 @@ export async function grabar(alNivel: (n: number) => void): Promise<Grabacion> {
   let flujo: MediaStream;
   try { flujo = await navigator.mediaDevices.getUserMedia({ audio: { channelCount: 1, echoCancellation: true, noiseSuppression: true, autoGainControl: true } }); }
   catch (e) { void ctx.close(); throw e; }
-  await ctx.resume().catch(() => undefined);
+  // Pase lo que pase, el micrófono no se queda abierto
+  const soltar = () => { flujo.getTracks().forEach((p) => p.stop()); void ctx.close().catch(() => undefined); };
+  try {
+    // Algunos navegadores nunca contestan: no se espera más de un segundo
+    await Promise.race([ctx.resume().catch(() => undefined), new Promise((r) => setTimeout(r, 1000))]);
+    return escuchar(ctx, flujo, soltar, alNivel);
+  } catch (e) { soltar(); throw e; }
+}
+
+function escuchar(ctx: AudioContext, flujo: MediaStream, soltar: () => void, alNivel: (n: number) => void): Grabacion {
   const oye = ctx.createAnalyser(), onda = new Float32Array(new ArrayBuffer(4 * 1024)), cinta = new MediaRecorder(flujo), partes: Blob[] = [];
   oye.fftSize = 1024;
   ctx.createMediaStreamSource(flujo).connect(oye);
   const t0 = performance.now();
   let piso = 0.02, hablo = 0, ultima = t0, vale = true;
+  cinta.start();
   const parar = () => { if (cinta.state !== 'inactive') cinta.stop(); };
   const reloj = setInterval(() => {
     oye.getFloatTimeDomainData(onda);
@@ -37,8 +47,7 @@ export async function grabar(alNivel: (n: number) => void): Promise<Grabacion> {
     cinta.onerror = () => parar();
     cinta.onstop = () => {
       clearInterval(reloj); alNivel(0);
-      flujo.getTracks().forEach((p) => p.stop());
-      void ctx.close();
+      soltar();
       if (!vale || hablo < HABLO_MS || !partes.length) return bien(null);
       // Con `OfflineAudioContext` a 16 kHz el navegador lo convierte solo
       new Blob(partes, { type: cinta.mimeType }).arrayBuffer().then((b) => new OfflineAudioContext(1, 1, HZ).decodeAudioData(b)).then((a) => bien(a.getChannelData(0).slice()), mal);
@@ -46,6 +55,5 @@ export async function grabar(alNivel: (n: number) => void): Promise<Grabacion> {
   });
   // Desconectaron el micrófono o le quitaron el permiso
   flujo.getTracks().forEach((p) => { p.onended = parar; });
-  cinta.start();
   return { fin, terminar: parar, cancelar: () => { vale = false; parar(); } };
 }

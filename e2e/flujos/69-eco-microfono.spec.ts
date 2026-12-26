@@ -65,6 +65,12 @@ test('se le pregunta, pide lo que cambia algo con «sí, hazlo», y con «no» n
     await di('');
     await eco.getByRole('textbox', { name: 'Escribe tu pregunta' }).fill('hola');
     await expect(eco.getByText('Te escucho.')).toHaveCount(0);
+    // Tocar otra cosa también apaga el micrófono
+    await di('');
+    await eco.getByRole('radio', { name: 'Recorridos' }).click();
+    await expect(eco.getByText('Te escucho.')).toHaveCount(0);
+    await expect(eco.getByRole('button', { name: 'Terminar de hablar' })).toHaveCount(0);
+    await eco.getByRole('radio', { name: 'Chat' }).click();
     expect(salio.filter((x) => /audio|octet|multipart/.test(x) || Number(x.split(' ').at(-2)) > 5000), 'nada con audio sale del equipo').toEqual([]);
   } finally {
     for (const h of hechas) if (h.deshacer) await s.enviar('eco/hacer', { deshacer: h.deshacer });

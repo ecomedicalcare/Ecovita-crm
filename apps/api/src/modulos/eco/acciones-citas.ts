@@ -106,12 +106,12 @@ export async function hacerCita(q: Quien, x: Mover | Cancelar, p: Peticion): Pro
     if (!x.fecha || !x.hora) throw err('Falta el día o la hora.');
     if (`${x.fecha} ${x.hora}` < ahoraRd().slice(0, 16)) throw err('Ese momento ya pasó. Dime otro.');
     sinChoque(await moverCita(q, { id: x.id, fecha: `${x.fecha} ${x.hora}`, avisar: false }, p));
-    return { texto: `Listo, moví la cita de ${c.nombre}. ${cuando(x.fecha, x.hora)}.`, accion: irAgenda(x.fecha), deshacer: { que: 'cita_devolver', id: x.id, fecha: c.dia, hora: c.hora }, contexto };
+    return { texto: `Listo, moví la cita de ${c.nombre}. ${cuando(x.fecha, x.hora)}.`, accion: irAgenda(x.fecha), deshacer: { que: 'cita_devolver', id: x.id, fecha: c.dia, hora: c.hora }, contexto, voz: `Listo, la moví. ${cuando(x.fecha, x.hora)}` };
   }
   if (c.estado !== 'pendiente' && c.estado !== 'confirmada') throw err('Esa cita ya cambió de estado. Ábrela en la Agenda para ver cómo quedó.', 409, 'estado');
   const aviso = await avisoCancelar(x.id);
   await cambiarEstado(q, { id: x.id, estado: 'cancelada', desde: c.estado }, p);
-  return { texto: `Listo, cancelé la cita de ${c.nombre}.${aviso ? ` Al paciente se le avisa por ${aviso}.` : ''}`, accion: irAgenda(c.dia), deshacer: { que: 'cita_reabrir', id: x.id, estado: c.estado, avisado: !!aviso }, contexto };
+  return { texto: `Listo, cancelé la cita de ${c.nombre}.${aviso ? ` Al paciente se le avisa por ${aviso}.` : ''}`, accion: irAgenda(c.dia), deshacer: { que: 'cita_reabrir', id: x.id, estado: c.estado, avisado: !!aviso }, contexto, voz: 'Listo, la cancelé.' };
 }
 
 export async function deshacerCita(q: Quien, d: { que: 'cita_quitar'; id: number } | { que: 'cita_devolver'; id: number; fecha: string; hora: string } | { que: 'cita_reabrir'; id: number; estado: string; avisado: boolean }, p: Peticion): Promise<string> {
