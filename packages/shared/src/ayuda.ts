@@ -6,6 +6,7 @@
 export const DESCRIPCION_MODULO: Readonly<Record<string, string>> = {
   dashboard: 'Resumen del día: citas, pacientes, cobros y alertas según tu función.',
   agenda: 'Citas por día, semana o mes; crear, confirmar, cobrar y enviar recordatorios.',
+  conversaciones: 'Lo que los pacientes escriben por WhatsApp e Instagram; la recepcionista contesta y tú sigues cuando haga falta.',
   tareas: 'Tus tareas, las que te asignan y las del equipo, con aviso en la Agenda.',
   pacientes: 'Ficha del paciente con su historial, documentos, estudios y carnet.',
   medicos: 'Médicos, especialidades, horarios, firma y sello.',

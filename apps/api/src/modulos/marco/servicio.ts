@@ -40,5 +40,7 @@ export async function datosMarco(usuarioId: number, claims?: AccessClaims): Prom
     // hon-4b: también las objeciones que hizo el médico desde «Mis honorarios»
     veHon ? Promise.all([avisosHonorarios(), avisosObjeciones()]).then((x) => x.flat()).catch((e: unknown) => { console.error('[marco] avisos de honorarios', (e as Error).message); return []; })
       : Promise.resolve([])]);
+  // eco-8b: quién espera respuesta solo lo sabe quien puede contestarle
+  if (!claims || !tienePermiso(claims.permisos, claims.rol, 'puede_atender_conversaciones')) contadores.conversaciones_pendientes = 0;
   return { clinica, pie, contadores, foto, avisosCuota: avisos, avisosNcf: ncf, avisosPos: pos, avisosPonche: ponche, avisosHonorarios: hon };
 }

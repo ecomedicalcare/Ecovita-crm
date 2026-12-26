@@ -14,6 +14,12 @@ export type { Datos, Errores } from './datos';
 /** res-2: el paso que se puede abrir es el primero que falta; uno más adelante pedido por la URL no se abre. */
 export const pasoPermitido = (servicio: boolean, hora: boolean) => (!servicio ? 0 : !hora ? 1 : 2);
 
+/** `?item=12&fecha=2026-12-28&hora=09:30`; null si falta algo o no tiene forma de turno (el servidor lo revisa al guardar). */
+export function turnoDe(sp: URLSearchParams) {
+  const item = Number(sp.get('item')), fecha = sp.get('fecha') ?? '', hora = sp.get('hora') ?? '';
+  return Number.isInteger(item) && item > 0 && /^\d{4}-\d{2}-\d{2}$/.test(fecha) && /^\d{2}:\d{2}$/.test(hora) ? { item, fecha, hora } : null;
+}
+
 /**
  * Estado de /reservar: el paso abierto (en la URL, `?paso=1…3`, para que «Atrás» del navegador funcione), lo elegido y el
  * envío. En la URL va solo el número del paso, nunca datos del paciente. Las reglas de los campos son las de
@@ -37,10 +43,12 @@ export function useReserva(cfg: ConfigReserva | undefined) {
   const pedido = Math.min(Math.max((Number(sp.get('paso')) || 1) - 1, 0), PASOS.length - 1);
   const tope = pasoPermitido(elegido, !!fecha && !!hora);
   const paso = Math.min(pedido, tope);
+  /** eco-8b: el turno que la recepcionista dio por WhatsApp o Instagram llega en el enlace. */
+  const turno = turnoDe(sp);
   const irA = (n: number, reemplazar = false) => setSp(n ? { paso: String(n + 1) } : {}, { replace: reemplazar });
   // Entrar directo a un paso que todavía no se puede abrir (o recargar a mitad) devuelve al que falta.
   useEffect(() => {
-    if (cfg && pedido > tope) irA(tope, true);
+    if (cfg && !turno && pedido > tope) irA(tope, true);
   }, [cfg, pedido, tope]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const eleccion = () => ({ item, estudio: servicio?.nombre ?? estudio, fecha, hora });
@@ -104,6 +112,15 @@ export function useReserva(cfg: ConfigReserva | undefined) {
     setErrores({});
     irA(2);
   };
+  // Se toma una sola vez y se quita de la dirección; si el servicio ya no se reserva en línea, se empieza desde el principio.
+  useEffect(() => {
+    if (!cfg || !turno) return;
+    if (!cfg.servicios.some((s) => s.id === turno.item)) return irA(0, true);
+    setItem(turno.item);
+    elegirFecha(turno.fecha, turno.hora);
+    setRecepcion(true);
+    irA(2, true);
+  }, [cfg]); // eslint-disable-line react-hooks/exhaustive-deps
   const cambiar = <K extends CampoDatos>(k: K, v: Datos[K]) => {
     setDatos((d) => ({ ...d, [k]: v }));
     // Se limpia al corregir (el error vuelve, si sigue, al salir del campo)

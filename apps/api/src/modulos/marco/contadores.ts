@@ -36,6 +36,8 @@ const CONSULTAS: Partial<Record<keyof ContadoresMenu, string>> = {
   docs_legales_hoy: "SELECT count(*) FROM documentos.medico_legales WHERE creado_en::date = current_date AND estado = 'firmado' AND deleted_at IS NULL",
   notas_evol_hoy: 'SELECT count(*) FROM clinico.notas_evolucion WHERE creado_en::date = current_date AND deleted_at IS NULL',
   gastos_pendientes: "SELECT count(*) FROM contabilidad.gastos WHERE estatus = 'activo' AND deleted_at IS NULL AND estado = 'pendiente'",
+  // eco-8b: esperan que les conteste alguien de la clínica
+  conversaciones_pendientes: 'SELECT count(*) FROM sistema.conversaciones WHERE pendiente',
   citas_sin_cobrar_hoy:
     "SELECT count(*) FROM agenda.citas WHERE fecha::date = current_date AND estado = 'completada' AND costo_final > 0 AND pagado_at IS NULL AND asiento_id IS NULL AND metodo_pago_id IS NULL AND deleted_at IS NULL",
   // Papelera unificada: en PostgreSQL lo borrado queda en su tabla con deleted_at

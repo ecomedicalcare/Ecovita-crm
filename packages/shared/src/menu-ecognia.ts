@@ -45,6 +45,11 @@ const NUEVOS: ModuloMenu[] = [
     kw: 'apps aplicaciones vista iconos lanzador modulos inicio celular',
   },
   {
+    // eco-8b (Carlos, 26-dic-2026): lo que escriben los pacientes por WhatsApp e Instagram
+    k: 'conversaciones', l: 'Conversaciones', i: 'messages-square', u: 'conversaciones', g: 'Operaciones', p: 'puede_atender_conversaciones',
+    kw: 'conversaciones mensajes chat whatsapp instagram recepcionista contestar bandeja pacientes',
+  },
+  {
     k: 'recetas', l: 'Recetas', i: 'pill', u: 'recetas', g: GRUPO_DOCUMENTOS, p: PERM_IND,
     kw: 'receta recetas medicamentos prescripcion indicaciones reposo dieta cuidados',
   },
@@ -147,6 +152,7 @@ export const SECCIONES_MENU_ECOGNIA: readonly SeccionMenu[] = (SECCIONES_MENU as
     const dentro = new Set([...FINANZAS.map(clave), ...SUBS_FIN.flatMap((x) => x.items), 'contabilidad-menu', 'cxc', 'cxp']);
     return [{ ...s, items: [...FINANZAS, ...s.items.filter((it) => !dentro.has(clave(it)))] }, { t: 'Maestros', ocultar: s.ocultar, items: MAESTROS }];
   }
+  if (s.t === 'Operaciones') return [{ ...s, items: [...s.items, 'conversaciones'] }];
   if (s.t !== 'Módulos clínicos') return [s];
   const porClave = new Map(s.items.map((it) => [clave(it), it]));
   // Lo que el CRM agregue a Módulos clínicos y no esté en la lista sigue apareciendo al final

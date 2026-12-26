@@ -174,3 +174,4 @@ export * from './recorridos/index.js';
 export * from './eco-voz.js';
 export * from './eco-globo.js';
 export * from './recepcion.js';
+export * from './conversaciones.js';

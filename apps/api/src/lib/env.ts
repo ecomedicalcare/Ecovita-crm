@@ -21,6 +21,9 @@ const esquema = z.object({
   ANTHROPIC_API_KEY: z.string().default(''),
   /** eco-9: dirección de ElevenLabs; solo las pruebas la cambian, para hablar con un proveedor de mentira. */
   ELEVENLABS_BASE_URL: z.string().url().default('https://api.elevenlabs.io'),
+  /** eco-8b: direcciones de Meta (WhatsApp e Instagram); solo las pruebas las cambian. */
+  META_GRAPH_URL: z.string().url().default('https://graph.facebook.com'),
+  META_INSTAGRAM_URL: z.string().url().default('https://graph.instagram.com'),
   /** Verificación humana del login (config.php del CRM): Turnstile si tiene sus dos claves; si no, reCAPTCHA; si no, ninguna. */
   TURNSTILE_SITE_KEY: z.string().default(''),
   TURNSTILE_SECRET_KEY: z.string().default(''),
