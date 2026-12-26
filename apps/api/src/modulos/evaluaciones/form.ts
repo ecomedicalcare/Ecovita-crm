@@ -6,7 +6,7 @@ import { comoDataUri } from '../docmed/archivo';
 import { exigirPuertaConOrden, sinPermisoEntrega } from '../clinico/barrera';
 import { VERSION, err, nOrNull, puede, s, type Quien } from './comun';
 import { motivoLeer, valoresLeer } from './valores';
-import { leerHistoria } from './hc/desde-historia';
+import { leerHistoria, signosDeConsulta } from './hc/desde-historia';
 
 /**
  * Datos del formulario: ?id= (ver/editar) o ?paciente_id= (nueva). Solo lectura de verdad si
@@ -63,6 +63,10 @@ export async function leerForm(q: Quien, id: number, pacienteId: number, editar:
   // (también la solicitada desde la Agenda, que nace vacía); solo donde el formulario no tiene dato
   const hc = !id || estado === 'solicitada' ? await leerHistoria(Number(id ? e.paciente_id : e.id), s(e.sexo)) : null;
   if (hc) for (const [k, x] of Object.entries(hc.valores)) if (valores[k] == null || valores[k] === '' || valores[k] === false) valores[k] = x;
+  // Abierta desde el Consultorio (fcu-3b): los signos de esa consulta, si la evaluación aún no los tiene
+  if (hc && id && Number(e.consulta_id) && e.sv_peso_unidad !== 'lbs' && e.sv_talla_unidad !== 'ft') {
+    for (const [k, x] of Object.entries(await signosDeConsulta(Number(e.consulta_id)))) if (valores[k] == null || valores[k] === '') { valores[k] = x; hc.campos++; }
+  }
   const extra = id ? limpiarExtraEval({ ...e, talla_unidad: e.sv_talla_unidad }) : extraVacio();
   if (hc && !extra.alergias.lista.length && !extra.alergias.ninguna) extra.alergias = { ninguna: hc.niegaAlergias, lista: hc.alergias };
 

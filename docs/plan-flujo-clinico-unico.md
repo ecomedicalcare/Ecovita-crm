@@ -69,6 +69,12 @@ documentos salen de esa atención. Los demás módulos son vistas y listas de lo
   El certificado de aptitud física y el de buena salud toman la aptitud de la evaluación vinculada: «No apto» sale «No apto»
   (con su justificación) aunque el formulario mande apto. Con «Pendiente» o «Apto con restricciones» el certificado sale
   apto, sin mencionarlo (Carlos, 25-dic-2026). El tipo «Evaluación ocupacional» dentro del Consultorio queda para fcu-3b.
+- **fcu-3b (26-dic-2026):** la evaluación ocupacional se atiende desde el Consultorio. La consulta suma el tipo «Evaluación
+  ocupacional» y, en «Documentos de esta consulta», el botón «Evaluación ocupacional»: abre su formulario ya lleno con la
+  historia y con los signos vitales de esa consulta (kg y cm), sin teclearlos de nuevo. Una sola por consulta: si existe se
+  retoma, y la «solicitada» por la Agenda para esa cita se liga en vez de crear otra. Queda en la lista de documentos de la
+  consulta (migración 154, `clinico.evaluaciones.consulta_id`). El módulo Evaluación médica sigue para empresas, vigencias,
+  envíos y ZIP. Médicos usa la misma lista de tipos de consulta (`TIPOS_CONSULTA_HC` deja de ser una copia).
 - La línea de tiempo del expediente de Historia (consulta a consulta, con cambios de signos) sigue siendo su propia vista;
   la de Evaluación y la «Evolución» de Médicos se resuelven con fcu-2 y fcu-3, cuando esas pantallas cambien.
 

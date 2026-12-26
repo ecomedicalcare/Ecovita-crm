@@ -8,6 +8,8 @@ export const TIPOS_CONSULTA: Record<string, [string, string, string]> = {
   primera: ['Primera vez', 'user-plus', '#0d9488'], consulta: ['Consulta', 'stethoscope', '#2563eb'], seguimiento: ['Seguimiento', 'repeat', '#7c3aed'],
   control: ['Control', 'calendar-check', '#0891b2'], resultados: ['Lectura de resultados', 'file-search', '#d97706'], urgencia: ['Urgencia', 'siren', '#dc2626'],
   preventiva: ['Chequeo preventivo', 'shield-check', '#059669'],
+  // fcu-3b (N2): la evaluación ocupacional se atiende en el Consultorio; su formulario se abre en «Documentos de esta consulta»
+  ocupacional: ['Evaluación ocupacional', 'clipboard-check', '#4f46e5'],
 };
 export const CONDICIONES_PERSONALES: Record<string, [string, string]> = {
   hipertension: ['Hipertensión arterial', 'heart-pulse'], diabetes: ['Diabetes', 'droplet'], asma: ['Asma', 'wind'], cardiopatia: ['Cardiopatía', 'heart'],

@@ -10,11 +10,8 @@ import { z } from 'zod';
 export const VISTAS_MEDICOS = ['activos', 'sin_firma', 'inactivos', 'todos'] as const;
 export type VistaMedicos = (typeof VISTAS_MEDICOS)[number];
 export const DIAS_SEMANA: Record<number, string> = { 1: 'Lunes', 2: 'Martes', 3: 'Miércoles', 4: 'Jueves', 5: 'Viernes', 6: 'Sábado', 7: 'Domingo' };
-export const TIPOS_CONSULTA_HC: Record<string, [string, string, string]> = {
-  primera: ['Primera vez', 'user-plus', '#0d9488'], consulta: ['Consulta', 'stethoscope', '#2563eb'], seguimiento: ['Seguimiento', 'repeat', '#7c3aed'],
-  control: ['Control', 'calendar-check', '#0891b2'], resultados: ['Lectura de resultados', 'file-search', '#d97706'], urgencia: ['Urgencia', 'siren', '#dc2626'],
-  preventiva: ['Chequeo preventivo', 'shield-check', '#059669'],
-};
+/** Los mismos tipos de consulta de Historia clínica y el Consultorio (una sola lista). */
+export { TIPOS_CONSULTA as TIPOS_CONSULTA_HC } from './historia.js';
 
 /** Qué puede hacer quien mira (md_perm del CRM). */
 export interface PermisosMedicos {

@@ -31,6 +31,8 @@ vi.mock('@/modulos/historia/comun', async () => await import('../src/modulos/his
 vi.mock('@/modulos/consultorio/atender', async () => await import('../src/modulos/consultorio/atender'));
 vi.mock('@/modulos/consultorio/bandeja', async () => await import('../src/modulos/consultorio/bandeja'));
 vi.mock('@/modulos/consultorio/documentos', async () => await import('../src/modulos/consultorio/documentos'));
+vi.mock('@/modulos/consultorio/evaluacion', async () => await import('../src/modulos/consultorio/evaluacion'));
+vi.mock('../src/modulos/evaluaciones/guardar', () => ({ codigoNuevo: vi.fn() }));
 const { GET, POST } = await import('../src/app/api/consultorio/[accion]/route');
 
 const VER = 'puede_ver_consultorio', ATENDER = 'puede_atender_consultorio', CREAR = 'puede_crear_historia_clinica', EDITAR = 'puede_editar_historia_clinica';
