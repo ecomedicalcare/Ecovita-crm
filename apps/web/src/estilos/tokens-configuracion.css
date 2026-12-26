@@ -51,7 +51,10 @@
 
 /* Anillo de avance (puesta a punto): --p es el porcentaje y --k su color. */
 @utility anillo-cfg {
-  background: conic-gradient(var(--k, var(--ck-acc)) calc(var(--p) * 1%), color-mix(in srgb, var(--ck-line) 80%, transparent) 0);
+  background: conic-gradient(
+    var(--k, var(--ck-acc)) calc(var(--p) * 1%),
+    color-mix(in srgb, var(--ck-line) 80%, transparent) 0
+  );
 }
 
 /* Membrete de muestra («Así se ve en el PDF»): la raya del encabezado del PDF. */
@@ -105,7 +108,11 @@
 
 /* Carril de un día: rayas finas cada hora entre las 6 a. m. y las 10 p. m. (16 tramos). */
 @utility carril-cfg {
-  background: repeating-linear-gradient(90deg, var(--ck-soft) 0 calc(100% / 16 - 1px), var(--ck-line) 0 calc(100% / 16));
+  background: repeating-linear-gradient(
+    90deg,
+    var(--ck-soft) 0 calc(100% / 16 - 1px),
+    var(--ck-line) 0 calc(100% / 16)
+  );
 }
 /* La pausa (almuerzo): rayas ámbar. */
 @utility pausa-cfg {

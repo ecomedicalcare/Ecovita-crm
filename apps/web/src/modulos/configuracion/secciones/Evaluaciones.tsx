@@ -41,7 +41,7 @@ function Texto({ s, k, titulo, filas, hint }: { s: Seccion; k: K; titulo: string
 
 /** Fila de la hoja de ejemplo: el rótulo a la izquierda y el texto a la derecha. */
 const FILA_HOJA = 'grid grid-cols-cfg-hoja gap-2 [&>span]:text-ficha-sm [&>span]:font-bold [&>span]:text-ficha-sello [&>span]:uppercase [&_p]:m-0';
-const apagado = (on: boolean) => cn('transition-[opacity,filter] duration-200', !on && 'opacity-15 grayscale');
+const apagado = (on: boolean) => cn('transition duration-200', !on && 'opacity-15 grayscale');
 
 function Hoja({ s }: { s: Seccion }) {
   const [motivo, setMotivo] = useState('general'), lab = motivo === 'laboral', e = s.d!.extra as Record<string, string>;

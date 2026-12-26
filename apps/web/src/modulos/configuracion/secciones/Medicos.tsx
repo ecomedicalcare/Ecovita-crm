@@ -32,7 +32,7 @@ function Mm({ s, k, l, min, max }: { s: Seccion; k: string; l: string; min: numb
 function Hoja({ s }: { s: Seccion }) {
   const on = (k: string) => s.b<boolean>(k), a4 = s.b<string>('ficha_medica_formato_papel') === 'A4';
   return (
-    <figure className={cn('m-0 flex w-full max-w-80 flex-col gap-2 rounded-md bg-papel p-4 text-ficha text-papel-texto shadow-hoja transition-[aspect-ratio] duration-300 xl:sticky xl:top-20 xl:max-w-none', a4 ? 'aspect-a4' : 'aspect-carta')} aria-label="Vista previa de la ficha">
+    <figure className={cn('m-0 flex w-full max-w-80 flex-col gap-2 rounded-md bg-papel p-4 text-ficha text-papel-texto shadow-hoja transition-all duration-300 xl:sticky xl:top-20 xl:max-w-none', a4 ? 'aspect-a4' : 'aspect-carta')} aria-label="Vista previa de la ficha">
       <div className="flex items-center gap-2 border-b-2 border-ficha pb-1.5"><i className="size-6 rounded-sm bg-ficha-borde" /><span className="flex flex-1 flex-col gap-0.5"><b className={RAYA} /><u className={cn(RAYA, 'w-3/5')} /></span><em className="font-extrabold text-cfg-oscuro not-italic">Ficha Médica Oficial</em></div>
       <div className="flex items-center gap-2 rounded-sm border border-ficha-borde bg-ficha-fondo p-1.5"><span className="grid size-6.5 place-items-center rounded-full bg-ficha font-extrabold text-white">DR</span><div className="flex flex-col"><b className="text-cfg-oscuro">Dr. Médico Ejemplo</b><small className="text-ficha-sm text-ficha">Radiología · Exeq. 000-00</small></div></div>
       <div className="flex flex-col gap-0.75"><u className={RAYA} /><u className={RAYA} /><u className={cn(RAYA, 'w-11/20')} /></div>
@@ -59,8 +59,8 @@ function Tamanos({ s }: { s: Seccion }) {
           <Mm s={s} k="sello_medico_ancho_mm" l="Sello rectangular — ancho" min={10} max={60} /><Mm s={s} k="sello_medico_alto_mm" l="Sello rectangular — alto" min={10} max={60} />
         </div>
         <figure className="m-0 flex flex-col items-center gap-4 rounded-2xl bg-papel p-4 text-ficha-tinta shadow-hoja" aria-label="Tamaños a escala">
-          <span className="block border-b border-papel-tenue transition-[width,height] duration-200 [&_svg]:size-full" style={{ width: px(b('firma_medico_width_mm')), height: px(b('firma_medico_height_mm')) }}><svg viewBox="0 0 120 40" preserveAspectRatio="none" aria-hidden="true"><path d="M5 30 C 20 5, 30 35, 45 18 S 70 30, 80 12 S 105 28, 115 15" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" /></svg></span>
-          <span className="flex items-center gap-4 [&_i]:grid [&_i]:place-items-center [&_i]:border-2 [&_i]:border-double [&_i]:border-ficha-tinta [&_i]:text-ficha-sm [&_i]:font-extrabold [&_i]:not-italic [&_i]:transition-[width,height] [&_i]:duration-200">
+          <span className="block border-b border-papel-tenue transition-all duration-200 [&_svg]:size-full" style={{ width: px(b('firma_medico_width_mm')), height: px(b('firma_medico_height_mm')) }}><svg viewBox="0 0 120 40" preserveAspectRatio="none" aria-hidden="true"><path d="M5 30 C 20 5, 30 35, 45 18 S 70 30, 80 12 S 105 28, 115 15" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" /></svg></span>
+          <span className="flex items-center gap-4 [&_i]:grid [&_i]:place-items-center [&_i]:border-2 [&_i]:border-double [&_i]:border-ficha-tinta [&_i]:text-ficha-sm [&_i]:font-extrabold [&_i]:not-italic [&_i]:transition-all [&_i]:duration-200">
             <i className="rounded-full" style={{ width: px(b('sello_medico_size_mm')), height: px(b('sello_medico_size_mm')) }}>Circular</i>
             <i className="rounded-sm" style={{ width: px(b('sello_medico_ancho_mm')), height: px(b('sello_medico_alto_mm')) }}>Rectangular</i></span>
           <figcaption className="text-center text-2xs text-papel-tenue">A escala de la hoja · la forma de cada sello se elige en la ficha del médico</figcaption>

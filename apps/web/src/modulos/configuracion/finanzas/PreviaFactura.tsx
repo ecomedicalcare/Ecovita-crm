@@ -88,7 +88,7 @@ export function PreviaFactura({ base, cfg }: { base: Pick<PdfVenta, 'centro' | '
       <div className="flex min-w-0 flex-wrap items-center justify-between gap-2"><span className="inline-flex items-center gap-1.5 text-sm font-bold [&_small]:font-normal [&_small]:text-muted-foreground [&_svg]:size-4"><Icono n="eye" /> Así se ve <small>· datos de ejemplo, {vista === 'ticket' ? `ticket de ${p?.cfg.ticket_ancho ?? 80} mm` : PAPELES.find(([k]) => k === f)?.[1]}</small></span>
         <div className="flex min-w-0 flex-wrap gap-2"><Alternar etiqueta="Formato" valor={vista} onCambiar={(v) => setVista(v as 'hoja' | 'ticket')} opciones={[{ valor: 'hoja', etiqueta: 'Hoja' }, { valor: 'ticket', etiqueta: 'Ticket' }]} />
         <Alternar etiqueta="Documento" valor={ej} onCambiar={(v) => setEj(v as Ej)} opciones={[{ valor: 'b', etiqueta: 'B01/B02' }, { valor: 'ecf', etiqueta: 'e-CF' }, { valor: 'cotizacion', etiqueta: 'Cotización' }]} /></div></div>
-      {vista === 'ticket' ? (tk ? <PreviaTicket html={tk} mm={p?.cfg.ticket_ancho ?? 80} /> : null) : <div ref={caja} className="relative overflow-hidden rounded-2xl bg-muted/60 transition-[height] duration-300" style={{ height: esc ? h * esc : 320 }}>
+      {vista === 'ticket' ? (tk ? <PreviaTicket html={tk} mm={p?.cfg.ticket_ancho ?? 80} /> : null) : <div ref={caja} className="relative overflow-hidden rounded-2xl bg-muted/60 transition-all duration-300" style={{ height: esc ? h * esc : 320 }}>
         {html && esc > 0 && <iframe title="Vista previa de la factura" sandbox="" srcDoc={html} className="pointer-events-none absolute top-0 left-1/2 origin-top border-0 bg-transparent" style={{ width: w, height: h, transform: `translateX(-50%) scale(${esc})` }} />}
       </div>}
     </aside>

@@ -45,7 +45,7 @@ export function ProvRanura({ s, canal, e, slot, pos, total, mover, recargar }: P
         <button type="button" className="flex min-w-0 flex-1 basis-48 flex-col gap-0.5 border-0 bg-transparent py-1 text-left text-foreground sm:basis-auto [&_b]:truncate [&_b]:text-sm [&_small]:text-xs [&_small]:text-muted-foreground" aria-expanded={abierta} onClick={() => setAbierta(!abierta)}>
           <b>{slot === 1 ? e?.nombre ?? 'Principal' : (s.b<string>(k('nombre')) || '').trim() || `${def.t} (${slot})`}</b>
           <small>{slot === 1 ? 'Principal · sus datos están arriba' : def.t}{limite ? ` · ${nf(usado)} de ${nf(limite)} ${periodo === 'mes' ? 'este mes' : 'hoy'}` : e ? ` · ${nf(e.usoHoy)} hoy` : ''}</small>
-          {limite > 0 && <span className={cn(BARRA, 'mt-1 max-w-72')}><i className={cn('block h-full rounded-full transition-[width] duration-400', tonoBarra(pct))} style={{ width: `${pct}%` }} /></span>}
+          {limite > 0 && <span className={cn(BARRA, 'mt-1 max-w-72')}><i className={cn('block h-full rounded-full transition-all duration-400', tonoBarra(pct))} style={{ width: `${pct}%` }} /></span>}
         </button>
         <Insignia tono={estado[1]} className="ml-11 sm:ml-0">{estado[0]}</Insignia>
         <span className="ml-auto inline-flex flex-none gap-0.5">
