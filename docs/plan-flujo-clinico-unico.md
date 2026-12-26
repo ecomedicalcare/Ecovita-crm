@@ -83,6 +83,11 @@ documentos salen de esa atención. Los demás módulos son vistas y listas de lo
   reabrir la consulta la deja en borrador y finalizarla otra vez la reescribe. «Nueva nota» en Notas: la evaluación abre su
   nota como siempre; el paciente de una consulta abre su control en el Consultorio. «Seguimiento» se une a «Control»: ya no
   se elige y lo nuevo se guarda como control; las consultas viejas conservan su tipo. Las notas que ya existen no cambian.
+- **fcu-5a (26-dic-2026):** la vista `clinico.v_signos_vitales` (migración 156) junta para leer las tomas de las 4 tablas
+  con los nombres de la tabla única, el peso en kg y la talla en cm, sin repetir lo que ya está en otra (la nota que es un
+  control, la evaluación que pasó a la historia o salió de una consulta, el certificado emitido desde una consulta). No
+  mueve datos. La tendencia de presión y peso del expediente la usa: suma notas, evaluaciones y certificados firmados.
+  Falta fcu-5b, la tabla única para escribir: pide copiar los datos existentes, y eso lo confirma Carlos antes.
 - La línea de tiempo del expediente de Historia (consulta a consulta, con cambios de signos) sigue siendo su propia vista;
   la de Evaluación y la «Evolución» de Médicos se resuelven con fcu-2 y fcu-3, cuando esas pantallas cambien.
 
