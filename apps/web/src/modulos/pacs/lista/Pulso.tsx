@@ -10,7 +10,7 @@ import { sigla } from '../comun/piezas';
  * radiólogo y por informar, que filtran la lista); en el panel «Resumen», 30 días por modalidad (2D · 3D), la semana,
  * el flujo por estado, la vigencia de los informes firmados y los radiólogos de 90 días. Cada fila filtra la lista.
  */
-const FLUJO = [['solicitado', 'Solicitados', 'var(--ck-info)'], ['en_proceso', 'En proceso', 'var(--ck-warn)'], ['completado', 'Por informar', 'var(--ck-warn)'],
+const FLUJO = [['solicitado', 'Solicitados', 'var(--ck-info)'], ['en_proceso', 'En proceso', 'var(--ck-warn)'], ['completado', 'Por informar', 'var(--graf-serie-6)'],
   ['informado', 'Informados', 'var(--ck-ok)'], ['entregado', 'Entregados', 'var(--ck-muted)']] as const;
 const VIG = [['vigente', 'Vigentes', 'var(--ck-ok)'], ['por_vencer', 'Vencen en 30 días', 'var(--ck-warn)'], ['vencido', 'Vencidos', 'var(--ck-danger)']] as const;
 const DIAS = ['Domingo', 'Lunes', 'Martes', 'Miércoles', 'Jueves', 'Viernes', 'Sábado'];
@@ -49,8 +49,8 @@ export function PanelPulso({ d, ir }: { d: PulsoPacs | undefined; ir: IrPulso })
   const hay = d.serie.some((x) => MODALIDADES_PACS.some((m) => x[m]));
   return (
     <>
-      <TarjetaGrafica clave="px:pulso" className="@xl:col-span-full" icono="chart-column" titulo="Últimos 30 días por modalidad"
-        sub={`Este mes: ${plural(k.mes, 'estudio')}${tend !== null ? ` (${tend >= 0 ? '+' : ''}${tend} % frente al mes pasado)` : ''} · solicitud → firma: ${prom}`}>
+      <TarjetaGrafica clave="px:pulso" sinVista={!hay} className="@xl:col-span-full" icono="chart-column" titulo="Últimos 30 días por modalidad"
+        sub={`Este mes: ${plural(k.mes, 'estudio')}${tend !== null ? ` (${tend >= 0 ? '+' : ''}${tend} % frente al mes pasado a esta fecha)` : ''} · solicitud → firma: ${prom}`}>
         {(vista, giro) => hay
           ? <BarrasSeries vista={vista} giro={giro} apilado etiqueta="Estudios por día y modalidad, últimos 30 días" etiquetas={d.serie.map((x) => corta(x.d))}
             series={MODALIDADES_PACS.map((m) => ({ nombre: sigla(m), valores: d.serie.map((x) => x[m]), color: MODALIDAD_PACS[m].color }))} />
