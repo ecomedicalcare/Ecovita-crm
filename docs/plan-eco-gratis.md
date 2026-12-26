@@ -20,8 +20,9 @@ permiso y con tope. Donde choque con `plan-asistente-ia.md` o `plan-eco-jarvis.m
 | eco-5 | Autonomía: el resumen del día, lo que queda por la tarde, la semana del negocio (con permiso) y lo nuevo, dentro de Ecognia | Publicada (26-dic-2026), PR #594 |
 | eco-6 | Acciones, siempre con confirmación «Sí, hazlo»: tareas propias y citas (confirmar, llegada) | Aprobada por Carlos (26-dic-2026), PR #600 |
 | eco-7 | IA de pago opcional, con permiso por persona y tope. Apagada de fábrica | Aprobada por Carlos (26-dic-2026), PR #602 |
-| eco-7b | La IA de pago como una IA completa (Carlos, 26-dic-2026: «como cualquier IA de pago, como Claude o ChatGPT»): conversa de cualquier tema con memoria del hilo, busca en internet, escribe documentos que se descargan en PDF con el membrete y crea imágenes con la clave de Gemini o de ChatGPT | Construida (26-dic-2026), espera la aprobación de Carlos |
-| eco-8 | Recepcionista (`plan-recepcionista-ia.md`) | Pendiente |
+| eco-7b | La IA de pago como una IA completa (Carlos, 26-dic-2026: «como cualquier IA de pago, como Claude o ChatGPT»): conversa de cualquier tema con memoria del hilo, busca en internet, escribe documentos que se descargan en PDF con el membrete y crea imágenes con la clave de Gemini o de ChatGPT | Publicada (26-dic-2026), PR #603 |
+| eco-8 | Recepcionista en la página de reservas: contesta con reglas propias y sin gasto, busca turnos reales, manda al 911 si hay una alarma y ofrece «Que me llamen» (ficha en `modulos/eco.md`) | Construida (26-dic-2026), espera la aprobación de Carlos |
+| eco-8b | La misma recepcionista por WhatsApp (`plan-recepcionista-ia.md`): pide número y cuenta de WhatsApp Business | Pendiente de que Carlos la pida |
 
 ## Reglas
 1. **No adivina.** Si dos temas se parecen, pregunta cuál; si no lo sabe, lo dice y lo anota.

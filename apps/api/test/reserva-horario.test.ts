@@ -12,6 +12,8 @@ const CFG: Record<string, string> = { clinic_nombre_com: 'Clínica Ficticia', cl
 vi.mock('../src/modulos/acceso/config', () => ({
   cfgTexto: vi.fn(async (k: string, d: string) => CFG[k] ?? d),
   cfgNum: vi.fn(async (_k: string, d: number) => d),
+  cfgBool: vi.fn(async (_k: string, d: boolean) => d),
+  recargarConfig: vi.fn(),
 }));
 vi.mock('../src/modulos/acceso/peticion', () => ({ hostDe: () => 'clinica.example' }));
 vi.mock('../src/modulos/acceso/captcha', () => ({
@@ -38,6 +40,8 @@ describe('res-5: horario en la configuración pública de la reserva', () => {
   it('la consulta solo lee días activos, no borrados y con horas, en HH24:MI', async () => {
     await configReserva();
     const sql = consultas.find((q) => q.includes('horarios_atencion')) ?? '';
+    // La tabla guarda el domingo como 7 y la página lo espera como 0 (eco-8)
+    expect(sql).toContain('dia_semana % 7');
     expect(sql).toMatch(/\bWHERE activo\b/);
     expect(sql).toContain('deleted_at IS NULL');
     expect(sql).toContain('hora_inicio IS NOT NULL');

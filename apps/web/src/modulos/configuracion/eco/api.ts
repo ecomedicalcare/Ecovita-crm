@@ -1,4 +1,4 @@
-import type { AdminEco, AjustesIaEco, PanelIaEco } from '@ecovita/shared';
+import type { AdminEco, AjustesIaEco, AjustesRecepcion, PanelIaEco, PanelRecepcion } from '@ecovita/shared';
 import { api } from '@/lib/api';
 import { invalidar } from '@/lib/consulta';
 
@@ -16,3 +16,11 @@ export const ensenar = (clave: string, tema: string) => enviar('ensenar', { clav
 export const descartar = (clave: string) => enviar('descartar', { clave });
 export const quitar = (id: number) => enviar('quitar', { id });
 export const guardarIa = (a: AjustesIaEco) => enviar('ia', a);
+
+/** eco-8: la recepcionista de la página de reservas. */
+export const CLAVE_RECEPCION = `${B}recepcion`;
+export const panelRecepcion = () => api<PanelRecepcion>(CLAVE_RECEPCION);
+export const guardarRecepcion = (a: AjustesRecepcion) => enviar('recepcion', a);
+export const guardarRespuesta = (r: { id: number; clave: string; pregunta: string; respuesta: string }) => enviar('recepcion_respuesta', r);
+export const quitarRespuesta = (id: number) => enviar('recepcion_quitar', { id });
+export const descartarRecepcion = (clave: string) => enviar('recepcion_descartar', { clave });

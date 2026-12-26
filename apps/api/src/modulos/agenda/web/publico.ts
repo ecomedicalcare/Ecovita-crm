@@ -8,6 +8,7 @@ import { cfgNum, cfgTexto } from '../../acceso/config';
 import { claveSitio, mensajeCaptcha, revisarCaptcha, tipoCaptcha } from '../../acceso/captcha';
 import { hostDe } from '../../acceso/peticion';
 import { disponibilidad } from '../disponibilidad';
+import { paraReserva } from '../../recepcion/ajustes';
 import { normalizarFecha, revisarDia, serviciosWeb } from './reserva';
 
 /**
@@ -94,12 +95,14 @@ export async function configReserva(): Promise<ConfigReserva> {
     },
     // res-5 (V3): solo los días activos y sus horas; nada de citas ni de médicos
     horario:
-      await sel<HorarioReserva>(`SELECT dia_semana AS dia, to_char(hora_inicio, 'HH24:MI') AS abre, to_char(hora_fin, 'HH24:MI') AS cierra
+      await sel<HorarioReserva>(`SELECT (dia_semana % 7)::int AS dia, to_char(hora_inicio, 'HH24:MI') AS abre, to_char(hora_fin, 'HH24:MI') AS cierra
       FROM sistema.horarios_atencion WHERE activo AND deleted_at IS NULL AND hora_inicio IS NOT NULL AND hora_fin IS NOT NULL ORDER BY dia_semana, id`),
     // res-6 (R3): las ARS para «¿Usará seguro médico?»; solo id y nombre
     ars: await sel<{ id: number; nombre: string }>(
       `SELECT id::int, nombre FROM finanzas.ars WHERE activa AND deleted_at IS NULL ORDER BY nombre LIMIT 200`,
     ),
+    // eco-8: «Que me llamen» necesita la verificación humana, igual que la reserva
+    recepcion: await paraReserva(reservaDisponible() || process.env.E2E_RESERVA_PASOS === '1'),
   };
 }
 

@@ -73,6 +73,8 @@ export interface ConfigReserva {
   horario: HorarioReserva[];
   /** res-6 (R3): ARS activas para el seguro (opcional) de la reserva. */
   ars: { id: number; nombre: string }[];
+  /** eco-8: la recepcionista en línea, si está encendida: su saludo y si ofrece «Que me llamen». */
+  recepcion: { saludo: string; llamada: boolean } | null;
 }
 
 /** Un día de atención de la clínica: abre y cierra en HH:MM. */
