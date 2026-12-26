@@ -71,7 +71,7 @@ function PantallaDocs({ ambito }: { ambito: api.Ambito }) {
   const pag = d && d.total > 0 ? <Paginacion pagina={d.page} paginas={d.pages} total={d.total} desde={d.desde_n} hasta={d.hasta_n} onIr={setPage} /> : null;
   const pestanas = <PestanasGoo etiqueta="Filtrar por tipo" activa={f.tipo || 'todos'} onCambiar={(v) => cambiarTipo(v === 'todos' ? '' : v)}
     pestanas={[{ valor: 'todos', etiqueta: 'Todos', icono: 'layers', contador: r?.total || undefined },
-      ...tipos.map((t) => ({ valor: t.clave, etiqueta: t.label, icono: t.ico, color: t.color, contador: r?.mes_por_tipo[t.clave] || undefined }))]} />;
+      ...tipos.map((t) => ({ valor: t.clave, etiqueta: t.label, icono: t.ico, color: t.color, contador: r?.total_por_tipo?.[t.clave] || undefined }))]} />;
   return (
     <Pagina>
       <CabeceraPagina icono={ord ? 'flask-conical' : 'pill'} titulo={ord ? 'Órdenes y referimientos' : 'Recetas'}

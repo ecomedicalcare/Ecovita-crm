@@ -95,3 +95,8 @@ cambios en la API ni en los permisos.
   con filtros ofrece «Quitar filtros».
 - **M6 · Responsive y oscuro.** Sin desborde ni errores de consola en 1440 y 390 px, claro y oscuro; saltos ≤ 0,023.
   Capturas en `/mnt/project-files/docmed-cierre/`.
+- **M7 · Cierre.** `guardian-espaciado`: 10 ajustes (campo del envío y pestañas del visor a 48 px en táctil, relleno igual
+  en los 4 lados, franja de color sin descuadrar la tarjeta, grupos a 8 px, insignia de vigencia que baja en celular).
+  `probador-botones`: 108 controles probados en /recetas y /ordenes, 0 fallas; se corrigieron sus 3 mejoras: los
+  contadores de cada tipo cuentan lo mismo que «Todos» (total, no solo el mes), «Vigentes» filtra igual que su barra del
+  Resumen (vence después de 5 días) y el ZIP se llama `Recetas_…` u `Ordenes_…`.

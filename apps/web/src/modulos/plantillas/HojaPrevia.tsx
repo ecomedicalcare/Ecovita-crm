@@ -2,6 +2,7 @@ import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import type { MedDoc, PdfDoc } from '@ecovita/shared';
 import { PAPEL } from '../docmed/pdf/cuerpo';
 import { documentoHtml } from '../docmed/pdf/hoja';
+import { cn } from '@/lib/utils';
 
 /**
  * Vista previa «Así se ve» con el MISMO HTML del PDF de Recetas y Órdenes (no un dibujo aparte como en el CRM): la hoja
@@ -9,6 +10,10 @@ import { documentoHtml } from '../docmed/pdf/hoja';
  * cambia en el borrador (papel, logo de agua, firma, sello, color, símbolo, título, texto) se ve al instante.
  */
 const PX_MM = 96 / 25.4;
+/** El marco de la hoja: papel blanco con su sombra; el iframe va arriba a la izquierda y se escala desde esa esquina. */
+const MARCO = 'relative overflow-hidden rounded-md bg-papel shadow-hoja dark:shadow-hoja-oscuro [&>iframe]:pointer-events-none [&>iframe]:absolute [&>iframe]:top-0 [&>iframe]:left-0 [&>iframe]:origin-top-left [&>iframe]:border-0 [&>iframe]:bg-papel';
+/** El ticket térmico: sin hoja detrás, centrado y angosto. */
+export const MARCO_TICKET = 'mx-auto w-full max-w-xs bg-transparent shadow-none dark:shadow-none [&>iframe]:bg-transparent';
 const SIN_BARRA = '<style>.bar{display:none!important} body{background:transparent!important;overflow:hidden} .hoja{margin:0 auto!important;border-radius:0!important;box-shadow:none!important}</style>';
 
 export function MarcoEscalado({ html, ancho, alto, etiqueta, clase = '', autoAlto = false }: { html: string; ancho: number; alto: number; etiqueta: string; clase?: string; autoAlto?: boolean }) {
@@ -28,7 +33,7 @@ export function MarcoEscalado({ html, ancho, alto, etiqueta, clase = '', autoAlt
     return () => ro.disconnect();
   }, [w]);
   return (
-    <div ref={caja} className={`pl-marco ${clase}`} style={{ height: Math.ceil(h * esc) }}>
+    <div ref={caja} className={cn(MARCO, clase)} style={{ height: Math.ceil(h * esc) }}>
       <iframe title={etiqueta} srcDoc={html} tabIndex={-1} aria-hidden="true" onLoad={medir} style={{ width: w, height: h, transform: `scale(${esc})` }} />
     </div>
   );
@@ -52,5 +57,5 @@ export function HojaPrevia({ doc, etiqueta }: { doc: PdfDoc; etiqueta: string })
     return () => { vivo = false; };
   }, [doc]);
   const html = (doc.diseno ? conDiseno : documentoHtml([doc])).replace('</head>', `${SIN_BARRA}</head>`);
-  return <MarcoEscalado html={html} ancho={ancho} alto={alto} etiqueta={etiqueta} clase="pl-marco--hoja" />;
+  return <MarcoEscalado html={html} ancho={ancho} alto={alto} etiqueta={etiqueta} />;
 }

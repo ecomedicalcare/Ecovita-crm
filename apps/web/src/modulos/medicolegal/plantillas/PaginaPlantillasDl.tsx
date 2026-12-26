@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
+import { SEC_CAB } from '../../plantillas/clases';
 import { useSearchParams } from 'react-router-dom';
 import { Boton, confirmar, Icono, Modal, toast } from '@/kit';
 import { useConsulta } from '@/lib/consulta';
@@ -64,7 +65,7 @@ export default function PaginaPlantillasDl() {
     // doc-2b (Carlos, 18-dic-2026): vive en Plantillas › Médico-legales; el encabezado de la página lo pone Plantillas
     <div className="dlpl flex flex-col gap-6">
       <header className="flex flex-wrap items-end justify-between gap-4">
-        <div className="pl-sec__cab min-w-0"><h2>Plantillas médico-legales</h2>
+        <div className={`${SEC_CAB} min-w-0`}><h2>Plantillas médico-legales</h2>
           <p>El contenido de cada documento que el paciente lee y firma. Usa los tags <code>{'{{nombre}}'}</code>, <code>{'{{cedula}}'}</code>, etc. para variables dinámicas.</p></div>
         <Boton variante="primary" icono="plus" onClick={() => { setForm({ p: null }); window.scrollTo({ top: 0, behavior: 'smooth' }); }}>Nueva plantilla</Boton></header>
       {form && datos && <Formulario key={form.p?.id ?? 'nueva'} p={form.p} cfg={datos.cfg} cerrar={cerrarForm} guardado={() => { cerrarForm(); recargar(); }} previsualizar={setPrev} />}

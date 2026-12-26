@@ -14,6 +14,7 @@ import * as api from '../nota/api';
 import { Cabecera } from '../nota/Cabecera';
 import { Estudios } from './Estudios';
 import { TendenciaVitales } from './Tendencia';
+import '@/estilos/modulos-propios.css';
 
 /**
  * Todas las notas de una evaluación o de una consulta de Historia clínica (F1): cifras, las notas con sus acciones, la

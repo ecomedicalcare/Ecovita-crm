@@ -1,16 +1,16 @@
 {
   "fecha": "2026-12-26",
   "totales": {
-    "hojas": 106,
-    "lineas": 8757,
-    "hex": 1115,
-    "important": 162,
-    "medias": 345,
+    "hojas": 103,
+    "lineas": 8571,
+    "hex": 1085,
+    "important": 159,
+    "medias": 337,
     "lineasPhp": 2443,
-    "hojasEnModulos": 39,
-    "variablesUnicas": 823,
-    "clasesPisadas": 137,
-    "estiloEnLinea": 318,
+    "hojasEnModulos": 36,
+    "variablesUnicas": 834,
+    "clasesPisadas": 130,
+    "estiloEnLinea": 312,
     "hexEnTsxModulos": 231,
     "claseArbitraria": 0
   },
@@ -58,23 +58,23 @@
       "medias": 6
     },
     "modulo": {
-      "hojas": 39,
-      "lineas": 4115,
-      "hex": 671,
-      "important": 72,
-      "medias": 161
+      "hojas": 36,
+      "lineas": 3927,
+      "hex": 641,
+      "important": 69,
+      "medias": 153
     },
     "otra": {
       "hojas": 2,
-      "lineas": 74,
+      "lineas": 76,
       "hex": 1,
       "important": 0,
       "medias": 1
     },
     "nuevo": {
-      "hojas": 53,
-      "lineas": 7057,
-      "hex": 383,
+      "hojas": 54,
+      "lineas": 7081,
+      "hex": 391,
       "important": 12,
       "medias": 90
     }
@@ -114,9 +114,6 @@
     "modulos/medicolegal/medicolegal.css",
     "modulos/medicolegal/plantillas/plantillas-1.css",
     "modulos/medicolegal/plantillas/plantillas-2.css",
-    "modulos/plantillas/plantillas-2.css",
-    "modulos/plantillas/plantillas-3.css",
-    "modulos/plantillas/plantillas.css",
     "modulos/reporte-salud/reporte-salud.css",
     "modulos/seguros/seguros.css"
   ],
@@ -144,12 +141,6 @@
       "lineasCss": 202,
       "hex": 24,
       "important": 0
-    },
-    "plantillas": {
-      "hojas": 3,
-      "lineasCss": 188,
-      "hex": 30,
-      "important": 3
     },
     "usuarios": {
       "hojas": 3,
@@ -197,6 +188,12 @@
       "hojas": 1,
       "lineasCss": 28,
       "hex": 7,
+      "important": 0
+    },
+    "notas": {
+      "hojas": 2,
+      "lineasCss": 24,
+      "hex": 0,
       "important": 0
     },
     "agenda": {
@@ -259,6 +256,12 @@
       "hex": 0,
       "important": 0
     },
+    "plantillas": {
+      "hojas": 1,
+      "lineasCss": 17,
+      "hex": 0,
+      "important": 0
+    },
     "tareas": {
       "hojas": 1,
       "lineasCss": 17,
@@ -281,12 +284,6 @@
       "hojas": 2,
       "lineasCss": 9,
       "hex": 2,
-      "important": 0
-    },
-    "notas": {
-      "hojas": 1,
-      "lineasCss": 7,
-      "hex": 0,
       "important": 0
     },
     "ayuda": {

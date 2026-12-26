@@ -1,4 +1,5 @@
 import { Suspense, lazy, useState } from 'react';
+import { SEC_CAB } from '../../plantillas/clases';
 import type { IdiomaCert, IdiomaInfoCert, TipoCert } from '@ecovita/shared';
 import { Bandera, Boton, Icono, PestanasGoo, confirmar, nf, toast } from '@/kit';
 import { api } from '@/lib/api';
@@ -40,7 +41,7 @@ export default function PaginaPlantillas() {
   return (
     // doc-2b (Carlos, 18-dic-2026): vive en Plantillas › Certificados; el encabezado de la página lo pone Plantillas
     <div className="cx-page cxp-page flex flex-col gap-6">
-      <header className="pl-sec__cab"><h2>Plantillas de certificados</h2>
+      <header className={SEC_CAB}><h2>Plantillas de certificados</h2>
         <p>El diseño de la hoja y el texto de cada tipo de certificado. Cada idioma tiene su propio diseño y un texto para cada tipo.</p></header>
       <section className="ck-card cxp-guide p-6 max-sm:p-4">
         <div className="cxp-guide__zonas"><span className="ck-lbl">Cómo se arma el texto del certificado</span><Zonas ejemplo /></div>

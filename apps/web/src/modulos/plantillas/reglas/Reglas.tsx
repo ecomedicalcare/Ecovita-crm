@@ -1,5 +1,7 @@
 import type { AjustesIm, ClaveAjusteIm, DatosPlantillasIm } from '@ecovita/shared';
-import { CampoArea, Icono, Interruptor } from '@/kit';
+import { CampoArea, Icono, Interruptor, Tarjeta } from '@/kit';
+import { cn } from '@/lib/utils';
+import { BLOQUE, COLUMNA, DOS, PISTA, PREVIA, PREVIA_TIT, REGLAS as LISTA_REGLAS, SEC, SEC_CAB } from '../clases';
 import { HojaPrevia, MEDS_EJEMPLO } from '../HojaPrevia';
 import { docEjemplo, sumarDias } from '../tipos/Previa';
 import type { Borrador } from '../useBorrador';
@@ -16,18 +18,20 @@ const REGLAS: [ClaveAjusteIm, string, string, string][] = [
   ['indicacion_pdf_sello_medico', 'badge-check', 'Sello del médico en el PDF', 'El sello personal, si el médico lo cargó'],
   ['indicacion_validar_firma_sello', 'scan-eye', 'Firma y sello al validar', 'La página pública del QR los muestra. Quien tenga el enlace los verá.'],
 ];
-const PAPELES: [string, string, string, number][] = [['carta', 'Carta', '8½ × 11 in', 1.294], ['media', 'Media carta', '5½ × 8½ in', 1.545], ['a5', 'A5', '148 × 210 mm', 1.419]];
+/** Cada papel con su hoja en miniatura, en su proporción real (carta 1,29 · media 1,55 · A5 1,42). */
+const PAPELES: [string, string, string, string][] = [['carta', 'Carta', '8½ × 11 in', 'h-12 w-9'], ['media', 'Media carta', '5½ × 8½ in', 'h-11 w-7'], ['a5', 'A5', '148 × 210 mm', 'h-10 w-7']];
+const BOTON_NUM = 'size-10 cursor-pointer border-0 bg-primary/8 text-xl font-bold text-primary transition-colors active:bg-primary/18 pointer-coarse:size-12';
 export const NOMBRE_PAPEL: Record<string, string> = { carta: 'Carta', media: 'Media carta', a5: 'A5' };
 const dmy = (f: string) => f.split('-').reverse().join('/');
 
 function Numero({ etiqueta, valor, min, max, paso, onCambiar, pie }: { etiqueta: string; valor: number; min: number; max: number; paso: number; onCambiar: (n: number) => void; pie: React.ReactNode }) {
   const poner = (n: number) => onCambiar(Math.max(min, Math.min(max, Math.round(n) || min)));
   return (
-    <label className="pl-num"><span className="ck-lbl">{etiqueta}</span>
-      <span className="pl-num__ctl">
-        <button type="button" aria-label="Menos" onClick={() => poner(valor - paso)}>−</button>
-        <input type="number" min={min} max={max} value={valor} onChange={(e) => poner(Number(e.target.value))} />
-        <button type="button" aria-label="Más" onClick={() => poner(valor + paso)}>+</button>
+    <label className="flex flex-col gap-2 [&>small]:text-xs [&>small]:text-muted-foreground"><span className="text-xs font-bold tracking-wide">{etiqueta}</span>
+      <span className="inline-flex items-center self-start overflow-hidden rounded-lg border border-border bg-card">
+        <button type="button" className={BOTON_NUM} aria-label="Menos" onClick={() => poner(valor - paso)}>−</button>
+        <input className="h-10 w-16 appearance-none border-0 bg-transparent text-center text-base font-bold text-foreground tabular-nums outline-none focus-visible:ring-2 focus-visible:ring-primary pointer-coarse:h-12 [&::-webkit-inner-spin-button]:appearance-none" type="number" min={min} max={max} value={valor} onChange={(e) => poner(Number(e.target.value))} />
+        <button type="button" className={BOTON_NUM} aria-label="Más" onClick={() => poner(valor + paso)}>+</button>
       </span><small>{pie}</small></label>
   );
 }
@@ -35,9 +39,9 @@ function Numero({ etiqueta, valor, min, max, paso, onCambiar, pie }: { etiqueta:
 export function Interr({ aj, b, k, ico, t, d }: { aj: AjustesIm; b: Borrador; k: ClaveAjusteIm; ico: string; t: string; d: string }) {
   const on = aj[k] === true;
   return (
-    <label className={`pl-regla${on ? ' is-on' : ''}`}>
-      <span className="pl-regla__ico"><Icono n={ico} /></span>
-      <span className="pl-regla__t"><b>{t}</b><small>{d}</small></span>
+    <label className={cn('flex cursor-pointer items-center gap-4 rounded-lg border p-2 transition-colors', on ? 'border-primary/35 bg-primary/6' : 'border-border bg-card')}>
+      <span className="grid size-8 flex-none place-items-center rounded-md bg-primary/12 text-primary [&>svg]:size-4"><Icono n={ico} /></span>
+      <span className="flex min-w-0 flex-1 flex-col [&>b]:text-sm [&>small]:text-xs [&>small]:text-muted-foreground [&>small]:text-pretty"><b>{t}</b><small>{d}</small></span>
       <Interruptor checked={on} onChange={(e) => b.poner(k, e.target.checked as never)} aria-label={t} />
     </label>
   );
@@ -50,43 +54,44 @@ export function SeccionReglas({ d, b }: { d: DatosPlantillasIm; b: Borrador }) {
   const doc = docEjemplo(d, aj, { clave: 'general', color: d.plantillas.find((p) => p.clave === 'receta')?.color ?? '#e11d48', simbolo: '℞', titulo: 'Receta Médica',
     texto: '', prefijo: 'REC', nombre: 'Receta' }, { cuerpo: ins, medicamentos: MEDS_EJEMPLO });
   return (
-    <section className="pl-sec">
-      <header className="pl-sec__cab"><h2>Reglas al emitir y papel</h2><p>Lo que el formulario de Nueva receta / orden revisa por ti y cómo se imprime el PDF.</p></header>
-      <div className="pl-dos">
-        <div className="pl-columna">
-          <div className="ck-card pl-bloque">
+    <section className={SEC}>
+      <header className={SEC_CAB}><h2>Reglas al emitir y papel</h2><p>Lo que el formulario de Nueva receta / orden revisa por ti y cómo se imprime el PDF.</p></header>
+      <div className={DOS}>
+        <div className={COLUMNA}>
+          <Tarjeta clase={BLOQUE}>
             <h3><Icono n="list-checks" /> Reglas al emitir</h3>
-            <div className="pl-nums">
+            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
               <Numero etiqueta="Vigencia" valor={aj.indicacion_vigencia_dias} min={1} max={365} paso={5} onCambiar={(n) => b.poner('indicacion_vigencia_dias', n)}
                 pie={<>días · vence el <b>{dmy(vence)}</b></>} />
               <Numero etiqueta="Medicamentos por receta" valor={aj.indicacion_max_medicamentos} min={1} max={30} paso={1} onCambiar={(n) => b.poner('indicacion_max_medicamentos', n)} pie="como máximo (1 a 30)" />
             </div>
-            <div className="pl-reglas">{REGLAS.map(([k, ico, t, x]) => <Interr key={k} aj={aj} b={b} k={k} ico={ico} t={t} d={x} />)}</div>
-            <label className="ck-field"><span className="ck-lbl">Instrucciones por defecto</span>
-              <CampoArea claseEntrada="ck-textarea" rows={3} maxLength={1000} value={aj.indicacion_instrucciones_default} placeholder="Ej: Presentarse en ayunas para las pruebas de laboratorio."
+            <div className={LISTA_REGLAS}>{REGLAS.map(([k, ico, t, x]) => <Interr key={k} aj={aj} b={b} k={k} ico={ico} t={t} d={x} />)}</div>
+            <CampoArea etiqueta="Instrucciones por defecto" ayuda="Aparece como una ficha «Instrucciones de siempre» al emitir: un toque y se agrega a la indicación." rows={3} maxLength={1000} value={aj.indicacion_instrucciones_default} placeholder="Ej: Presentarse en ayunas para las pruebas de laboratorio."
                 onChange={(e) => b.poner('indicacion_instrucciones_default', e.target.value)} />
-              <span className="pl-hint">Aparece como una ficha «Instrucciones de siempre» al emitir: un toque y se agrega a la indicación.</span></label>
-          </div>
-          <div className="ck-card pl-bloque">
+          </Tarjeta>
+          <Tarjeta clase={BLOQUE}>
             <h3><Icono n="file" /> Papel y PDF</h3>
-            <div className="pl-papeles" role="radiogroup" aria-label="Papel">
-              {PAPELES.map(([v, t, x, prop]) => (
-                <button key={v} type="button" role="radio" aria-checked={aj.indicacion_pdf_formato === v} className={`pl-papel${aj.indicacion_pdf_formato === v ? ' is-on' : ''}`}
+            <div className="grid grid-cols-3 gap-2" role="radiogroup" aria-label="Papel">
+              {PAPELES.map(([v, t, x, tam]) => {
+                const on = aj.indicacion_pdf_formato === v;
+                return (
+                <button key={v} type="button" role="radio" aria-checked={on} className={cn('flex cursor-pointer flex-col items-center gap-1 rounded-lg border p-2 text-foreground transition active:scale-97 [&>small]:text-xs [&>small]:text-muted-foreground', on ? 'border-primary bg-primary/8' : 'border-border bg-card')}
                   onClick={() => b.poner('indicacion_pdf_formato', v)}>
-                  <span className="pl-papel__hoja" style={{ ['--prop' as string]: prop, ['--esc' as string]: v === 'carta' ? 1 : 0.78 }}><i /><i /><i /></span>
-                  <b>{t}</b><small>{x}</small></button>))}
+                  <span className={cn('mb-1 flex flex-col justify-center gap-1 rounded-xs bg-papel px-1 shadow-xs ring-1 ring-border *:block *:h-0.5 *:rounded-full *:bg-papel-linea', on && '*:first:bg-primary', tam)}><i /><i /><i /></span>
+                  <b>{t}</b><small>{x}</small></button>);
+              })}
             </div>
-            <div className="pl-agua">
+            <div className="flex flex-wrap items-center gap-4">
               <Interruptor etiqueta="Logo de agua de fondo" checked={aj.indicacion_pdf_marca_agua} onChange={(e) => b.poner('indicacion_pdf_marca_agua', e.target.checked)} />
-              <input type="range" min={0.03} max={0.2} step={0.01} value={aj.indicacion_pdf_marca_agua_alpha} disabled={!aj.indicacion_pdf_marca_agua} aria-label="Intensidad del logo de agua"
+              <input className="flex-1 basis-32 accent-primary" type="range" min={0.03} max={0.2} step={0.01} value={aj.indicacion_pdf_marca_agua_alpha} disabled={!aj.indicacion_pdf_marca_agua} aria-label="Intensidad del logo de agua"
                 onChange={(e) => b.poner('indicacion_pdf_marca_agua_alpha', Number(e.target.value))} />
-              <span className="pl-agua__v">{aj.indicacion_pdf_marca_agua ? `${Math.round(aj.indicacion_pdf_marca_agua_alpha * 100)} %` : 'apagado'}</span>
+              <span className="min-w-16 text-sm font-bold tabular-nums">{aj.indicacion_pdf_marca_agua ? `${Math.round(aj.indicacion_pdf_marca_agua_alpha * 100)} %` : 'apagado'}</span>
             </div>
-            <p className="pl-hint"><Icono n="qr-code" /> El QR de verificación va siempre en el PDF. Los tamaños de firma y sello son los de Médicos y especialidades.</p>
-          </div>
+            <p className={PISTA}><Icono n="qr-code" /> El QR de verificación va siempre en el PDF. Los tamaños de firma y sello son los de Médicos y especialidades.</p>
+          </Tarjeta>
         </div>
-        <aside className="pl-prev" aria-label="Vista previa de la indicación">
-          <div className="pl-prev__tit"><Icono n="eye" /> Así se ve <small>datos de ejemplo · {NOMBRE_PAPEL[aj.indicacion_pdf_formato]}</small></div>
+        <aside className={PREVIA} aria-label="Vista previa de la indicación">
+          <div className={PREVIA_TIT}><Icono n="eye" /> Así se ve <small>datos de ejemplo · {NOMBRE_PAPEL[aj.indicacion_pdf_formato]}</small></div>
           <HojaPrevia doc={doc} etiqueta="Vista previa de la receta" />
         </aside>
       </div>

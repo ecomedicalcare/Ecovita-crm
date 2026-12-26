@@ -1,7 +1,7 @@
 import { Suspense, lazy, useEffect } from 'react';
 import { SECCIONES_CORREO } from '@ecovita/shared';
 import { useSearchParams } from 'react-router-dom';
-import { Boton, Icono, PestanasGoo, Vacio, confirmar, nf, type PestanaGoo } from '@/kit';
+import { Boton, CabeceraPagina, Cargando, Cifras, Pagina, PestanasGoo, Vacio, confirmar, nf, type Cifra, type PestanaGoo } from '@/kit';
 import { useAuth } from '@/auth/AuthContext';
 import { useConsulta } from '@/lib/consulta';
 import * as api from './api';
@@ -18,8 +18,7 @@ const SeccionHoja = lazy(() => import('./hoja/SeccionHoja').then((m) => ({ defau
 // doc-2b (Carlos, 18-dic-2026): los editores de certificados y médico-legales viven aquí (antes, en su módulo)
 const PlantillasCert = lazy(() => import('../certificados/plantillas/PaginaPlantillas'));
 const PlantillasLegales = lazy(() => import('../medicolegal/plantillas/PaginaPlantillasDl'));
-import './plantillas.css';
-import './plantillas-2.css';
+import '@/estilos/modulos-propios.css';
 
 /**
  * Documentos médicos › Plantillas. Reemplaza Configuraciones › Indicación médica del CRM (configuracion.php?tab=
@@ -66,33 +65,32 @@ export default function PaginaPlantillas() {
     return () => window.removeEventListener('keydown', k);
   }, [b]);
 
-  if (!pest.length) return <div className="ck-page"><Vacio icono="lock" titulo="Sin acceso a plantillas" detalle="Pide al superadministrador el permiso de Indicación médica, Certificados, Médico-legales o de configurar PACS o Evaluaciones." /></div>;
+  if (!pest.length) return <Pagina><Vacio icono="lock" titulo="Sin acceso a plantillas" detalle="Pide al superadministrador el permiso de Indicación médica, Certificados, Médico-legales o de configurar PACS o Evaluaciones." /></Pagina>;
   const enIm = ['tipos', 'reglas', 'envio', 'recibo'].includes(activa);
+  const tipos = b.pls.filter((p) => !p.borrar);
+  // doc-2b: las cifras de recetas solo en sus pestañas (no en Certificados, Médico-legales ni Correos)
+  const cifras: Cifra[] = d && b.aj ? [
+    { icono: 'pill', etiqueta: `este mes · ${nf(d.pulso.recetas)} receta${d.pulso.recetas === 1 ? '' : 's'}, ${nf(d.pulso.vigentes)} vigentes`, valor: nf(d.pulso.mes) },
+    { icono: 'calendar-clock', etiqueta: 'Vigencia', valor: `${b.aj.indicacion_vigencia_dias} días`, dato: true, titulo: 'Desde la fecha de emisión' },
+    { icono: 'file', etiqueta: 'Papel', valor: NOMBRE_PAPEL[b.aj.indicacion_pdf_formato], dato: true, titulo: 'Para imprimir y descargar' },
+    { icono: 'layers', etiqueta: `tipos · ${tipos.filter((p) => !p.activo).length} apagado(s)`, valor: tipos.length },
+  ] : [];
   return (
-    <div className="ck-page ck-apilado pl-page">
-      <header className="ck-header">
-        <div><h1 className="ck-title"><span className="ck-title__ico"><Icono n="layout-template" /></span> Plantillas</h1>
-          <p className="ck-sub">Los tipos de receta y orden con su color y sus fichas, las reglas al emitir, el papel del PDF, los mensajes al paciente y el ticket de acceso al portal. También las plantillas de certificados y médico-legales, y los correos al paciente.</p></div>
-      </header>
-      <PestanasGoo className="pl-tabs" etiqueta="Secciones de Plantillas" pestanas={pest} activa={activa} onCambiar={(v) => void cambiar(v)} />
-      {/* doc-2b: las cifras de recetas solo en sus pestañas (no en Certificados, Médico-legales ni Correos) */}
-      {enIm && d && b.aj && (
-        <section className="pl-hero" aria-label="Este mes">
-          <div className="pl-hero__rx"><span aria-hidden="true">℞</span><div><small>Este mes</small><b>{nf(d.pulso.mes)}</b><em>{nf(d.pulso.recetas)} receta{d.pulso.recetas === 1 ? '' : 's'} · {nf(d.pulso.vigentes)} vigentes</em></div></div>
-          <div><small>Vigencia</small><b>{b.aj.indicacion_vigencia_dias} días</b><em>desde la fecha de emisión</em></div>
-          <div><small>Papel</small><b>{NOMBRE_PAPEL[b.aj.indicacion_pdf_formato]}</b><em>para imprimir y descargar</em></div>
-          <div><small>Tipos</small><b>{b.pls.filter((p) => !p.borrar).length}</b><em>{b.pls.filter((p) => !p.borrar && !p.activo).length} apagado(s)</em></div>
-        </section>)}
-      <div role="tabpanel" className="pl-panel">
+    <Pagina clase="pb-24">
+      <CabeceraPagina icono="layout-template" titulo="Plantillas"
+        sub="Los tipos de receta y orden con su color y sus fichas, las reglas al emitir, el papel del PDF, los mensajes al paciente y el ticket de acceso al portal. También las plantillas de certificados y médico-legales, y los correos al paciente." />
+      <PestanasGoo etiqueta="Secciones de Plantillas" pestanas={pest} activa={activa} onCambiar={(v) => void cambiar(v)} />
+      {enIm && cifras.length > 0 && <Cifras cifras={cifras} etiqueta="Este mes" />}
+      <div role="tabpanel" className="min-w-0">
         {enIm && error && !d && <Vacio icono="triangle-alert" error titulo="No se pudo cargar" detalle={String(error)} />}
-        {enIm && !error && (!d || !b.aj) && <div className="eco-esqueleto" aria-busy="true"><i /><i /><i /></div>}
+        {enIm && !error && (!d || !b.aj) && <Cargando />}
         {enIm && d && b.aj && <>
           {activa === 'tipos' && <SeccionTipos d={d} b={b} />}
           {activa === 'reglas' && <SeccionReglas d={d} b={b} />}
           {activa === 'envio' && <SeccionEnvio d={d} b={b} />}
           {activa === 'recibo' && <SeccionRecibo d={d} b={b} />}
         </>}
-        <Suspense fallback={<div className="eco-esqueleto" aria-busy="true"><i /><i /></div>}>
+        <Suspense fallback={<Cargando n={2} />}>
           {activa === 'hoja' && (!im || d) && <SeccionHoja d={d ?? null} />}
           {activa === 'certificados' && <div className="flex flex-col gap-6"><PlantillasCert /><CorreoCert /></div>}
           {activa === 'legales' && <PlantillasLegales />}
@@ -100,11 +98,11 @@ export default function PaginaPlantillas() {
         </Suspense>
       </div>
       {im && b.cambios > 0 && (
-        <div className="pl-guardar" role="region" aria-label="Cambios sin guardar">
-          <span><i className="pl-guardar__punto" /> {b.cambios === 1 ? '1 cambio sin guardar' : `${b.cambios} cambios sin guardar`}</span>
+        <div className="fixed bottom-4 left-1/2 z-40 flex max-w-11/12 -translate-x-1/2 items-center gap-2 rounded-full border border-border bg-card/90 py-2 pr-2 pl-4 text-sm font-semibold shadow-lg backdrop-blur-md animable:animate-sube" role="region" aria-label="Cambios sin guardar">
+          <span className="flex items-center gap-2 whitespace-nowrap max-sm:hidden"><i className="size-2 rounded-full bg-aviso" /> {b.cambios === 1 ? '1 cambio sin guardar' : `${b.cambios} cambios sin guardar`}</span>
           <Boton variante="ghost" tamano="sm" icono="undo-2" onClick={b.descartar} disabled={b.guardando}>Descartar</Boton>
           <Boton variante="primary" tamano="sm" icono="save" ocupado={b.guardando} onClick={() => void b.guardar(api.datos)}>Guardar</Boton>
         </div>)}
-    </div>
+    </Pagina>
   );
 }

@@ -40,7 +40,8 @@ async function filtros(f: F) {
   if (/^\d{4}-\d{2}-\d{2}$/.test(f.desde ?? '')) { w.push('i.fecha_emision >= :desde'); p.desde = f.desde; }
   if (/^\d{4}-\d{2}-\d{2}$/.test(f.hasta ?? '')) { w.push('i.fecha_emision <= :hasta'); p.hasta = f.hasta; }
   const v = VENCE(dias), hoy = `(:hoy)::date`; p.hoy = hoyRd();
-  if (f.vig === 'vigentes') w.push(`i.estado <> 'anulada' AND ${v} >= ${hoy}`);
+  // BTN-002: «Vigentes» es lo que vence después de 5 días, igual que la barra del Resumen (las de antes son «Vencen pronto»)
+  if (f.vig === 'vigentes') w.push(`i.estado <> 'anulada' AND ${v} > ${hoy} + 5`);
   else if (f.vig === 'pronto') w.push(`i.estado <> 'anulada' AND ${v} BETWEEN ${hoy} AND ${hoy} + 5`);
   else if (f.vig === 'vencidas') w.push(`i.estado <> 'anulada' AND ${v} < ${hoy}`);
   else if (f.vig === 'anuladas') w.push(`i.estado = 'anulada'`);

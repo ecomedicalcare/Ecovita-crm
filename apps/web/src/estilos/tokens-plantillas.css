@@ -1,0 +1,22 @@
+/*
+ * Plantillas (Parte B, Documentos clínicos, 26-dic-2026): lo que no tiene una clase de Tailwind directa. Antes vivía en
+ * modulos/plantillas/plantillas.css, plantillas-2.css y plantillas-3.css. El color de cada tipo llega en --k.
+ */
+@theme {
+  /* La hoja de papel de la vista previa: blanca en claro y en oscuro, con su sombra de papel. */
+  --color-papel: #ffffff;
+  --color-papel-linea: #cbd5e1;
+  --shadow-hoja: 0 24px 48px -28px rgb(15 23 42 / 0.55), 0 0 0 1px rgb(15 23 42 / 0.08);
+  --shadow-hoja-oscuro: 0 24px 48px -28px rgb(0 0 0 / 0.8), 0 0 0 1px rgb(255 255 255 / 0.1);
+  /* El teléfono de la vista previa del mensaje: marco oscuro y pantalla clara, como el aparato real. */
+  --color-telefono: #0f172a;
+  --color-telefono-texto: #e2e8f0;
+  --color-pantalla: #f8fafc;
+  --color-pantalla-texto: #0f172a;
+  --color-pantalla-suave: #e2e8f0;
+  --color-pantalla-gris: #64748b;
+  --shadow-telefono: 0 30px 50px -30px rgb(15 23 42 / 0.7);
+  /* Tipos: lista · editor · vista previa; en tablet, la vista previa baja a todo el ancho. */
+  --grid-template-columns-tipos: minmax(13rem, 0.8fr) minmax(0, 1.25fr) minmax(15rem, 1fr);
+  --grid-template-columns-tipos-medio: minmax(12rem, 0.8fr) minmax(0, 1.4fr);
+}

@@ -31,7 +31,8 @@ export async function pulso(ambito: string): Promise<ResumenDocs> {
   const top = await sel<{ n: string; c: number }>(`SELECT m.nombre_medicamento AS n, count(*)::int AS c FROM documentos.indicacion_medicamentos m JOIN documentos.indicaciones i ON i.id = m.indicacion_id
       WHERE m.deleted_at IS NULL AND i.fecha_emision >= :d90 AND ${W} GROUP BY 1 ORDER BY 2 DESC LIMIT 3`, p);
   return {
-    mes: porTipo.reduce((a, x) => a + x.mes, 0), mes_por_tipo: Object.fromEntries(porTipo.map((x) => [x.tipo, x.mes])), total: porTipo.reduce((a, x) => a + x.total, 0),
+    mes: porTipo.reduce((a, x) => a + x.mes, 0), mes_por_tipo: Object.fromEntries(porTipo.map((x) => [x.tipo, x.mes])),
+    total_por_tipo: Object.fromEntries(porTipo.map((x) => [x.tipo, x.total])), total: porTipo.reduce((a, x) => a + x.total, 0),
     hoy: Number(c.hoy ?? 0), semana: Number(c.semana ?? 0), pacientes_mes: Number(c.pacientes_mes ?? 0), controlados_mes: ctrl,
     vigencia: { vigentes: Number(c.vigentes ?? 0), pronto: Number(c.pronto ?? 0), vencidas: Number(c.vencidas ?? 0), anuladas: Number(c.anuladas ?? 0) },
     serie: { labels, series }, top_meds: top,

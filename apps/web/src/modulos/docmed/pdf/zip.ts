@@ -35,7 +35,7 @@ export async function zipDocs(ids: number[], centro: string, avance: (a: AvanceZ
     `Generado: ${dos(n.getDate())}/${dos(n.getMonth() + 1)}/${n.getFullYear()} ${dos(n.getHours())}:${dos(n.getMinutes())}:${dos(n.getSeconds())}`,
     `Total indicaciones: ${ok}`, '-'.repeat(40), ...man].join('\n'));
   if (errores.length) archivos['_errores.txt'] = strToU8(errores.join('\n'));
-  guardar(new Blob([zipSync(archivos, { level: 6 }) as Uint8Array<ArrayBuffer>], { type: 'application/zip' }), `Indicaciones_Masivo_${ymd}_${dos(n.getHours())}${dos(n.getMinutes())}.zip`);
+  guardar(new Blob([zipSync(archivos, { level: 6 }) as Uint8Array<ArrayBuffer>], { type: 'application/zip' }), `${location.pathname.startsWith('/ordenes') ? 'Ordenes' : 'Recetas'}_Masivo_${ymd}_${dos(n.getHours())}${dos(n.getMinutes())}.zip`);
   void api('/api/docmed/zip', { method: 'POST', body: JSON.stringify({ n: ok }) }).catch(() => undefined);
   return { ok, errores };
 }
