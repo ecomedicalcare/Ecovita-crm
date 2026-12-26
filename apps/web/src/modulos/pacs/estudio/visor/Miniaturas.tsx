@@ -25,5 +25,5 @@ function Mini({ a, on, i, elegir }: { a: ArchivoPacs; on: boolean; i: number; el
 
 export function Miniaturas({ lista, idx, elegir }: { lista: ArchivoPacs[]; idx: number; elegir: (i: number) => void }) {
   if (!lista.length) return null;
-  return <Deslizable className="scroll-oculto flex gap-2 overflow-x-auto px-4 pt-2 pb-4" role="listbox" aria-label="Miniaturas">{lista.map((a, i) => <Mini key={a.id} a={a} i={i} on={i === idx} elegir={() => elegir(i)} />)}</Deslizable>;
+  return <Deslizable className="scroll-oculto flex gap-2 overflow-x-auto px-4 pt-2 pb-2" role="listbox" aria-label="Miniaturas">{lista.map((a, i) => <Mini key={a.id} a={a} i={i} on={i === idx} elegir={() => elegir(i)} />)}</Deslizable>;
 }

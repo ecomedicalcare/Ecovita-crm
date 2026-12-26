@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { MODALIDADES_PACS, MODALIDAD_PACS, type ModalidadPacs, type PlantillaAdminPacs } from '@ecovita/shared';
-import { AccionesCabecera, Alternar, Boton, BotonEnlace, Icono, PestanasGoo, Vacio, confirmar, nf, toast } from '@/kit';
+import { AccionesCabecera, Alternar, Boton, BotonEnlace, CabeceraPagina, confirmar, Icono, nf, Pagina, PestanasGoo, toast, Vacio } from '@/kit';
 import { Skeleton } from '@/components/ui/skeleton';
 import { cn } from '@/lib/utils';
 import { Migas } from '../comun/Bloques';
@@ -44,12 +44,12 @@ export default function PaginaPlantillas() {
       const r = await confirmar(p.activa ? { title: '¿Desactivar la plantilla?', text: `«${p.nombre}» dejará de aparecer al redactar informes. Podrás reactivarla cuando quieras.`, confirmButtonText: 'Desactivar' }
         : { icon: 'question', title: '¿Reactivar la plantilla?', text: `«${p.nombre}» volverá a aparecer en Plantillas rápidas.`, confirmButtonText: 'Reactivar' });
       if (!r.isConfirmed) return;
-      try { const x = await api.enviar('activar_plantilla', { plantilla_id: p.id, activa: !p.activa }); toast('ok', x.msg ?? 'Listo'); cambio(); } catch (e) { error(e); }
+      try { const x = await api.enviar('activar_plantilla', { plantilla_id: p.id, activa: !p.activa }); toast('ok', x.msg ?? (p.activa ? 'Plantilla desactivada' : 'Plantilla reactivada')); cambio(); } catch (e) { error(e); }
     },
     papelera: async (p) => {
       const r = await confirmar({ title: '¿Enviar a la papelera?', text: `«${p.nombre}». Los informes ya escritos con ella no cambian. Podrás restaurarla desde Papelera.`, confirmButtonText: 'Enviar a la papelera', confirmButtonColor: 'danger' });
       if (!r.isConfirmed) return;
-      try { const x = await api.enviar('papelera_plantilla', { plantilla_id: p.id }); toast('ok', x.msg ?? 'Listo'); cambio(); } catch (e) { error(e); }
+      try { const x = await api.enviar('papelera_plantilla', { plantilla_id: p.id }); toast('ok', x.msg ?? 'Plantilla enviada a la papelera'); cambio(); } catch (e) { error(e); }
     },
     mover: async (p, paso) => {
       if (!d) return; const ids = moverEnTipo(d, f.modalidad, p.id, paso); if (!ids) return;
@@ -60,24 +60,21 @@ export default function PaginaPlantillas() {
       const ids = todas.map((id) => (set.has(id) ? vis[k++]! : id));
       await api.enviar('reordenar_plantillas', { modalidad: f.modalidad, ids }); cambio();
     },
-    clasificar: async (tipo, cat) => { try { const x = await api.enviar('clasificar_estudio', { modalidad: f.modalidad, tipo_estudio: tipo, categoria_id: cat }); toast('ok', x.msg ?? 'Listo'); cambio(); } catch (e) { error(e); } },
+    clasificar: async (tipo, cat) => { try { const x = await api.enviar('clasificar_estudio', { modalidad: f.modalidad, tipo_estudio: tipo, categoria_id: cat }); toast('ok', x.msg ?? 'Estudio clasificado'); cambio(); } catch (e) { error(e); } },
   };
 
   const nueva = () => ir(api.rutas.plantilla('nueva', { modalidad: f.modalidad }));
-  if (err) return <div className="ck-page"><Vacio error icono="circle-x" titulo="No se pudieron cargar las plantillas" detalle={String(err)}
-    extra={<BotonEnlace variante="ghost" icono="arrow-left" href={api.rutas.lista}>Volver a PACS</BotonEnlace>} /></div>;
+  if (err) return <Pagina><Vacio error icono="circle-x" titulo="No se pudieron cargar las plantillas" detalle={String(err)}
+    extra={<BotonEnlace variante="ghost" icono="arrow-left" href={api.rutas.lista}>Volver a PACS</BotonEnlace>} /></Pagina>;
   const tabla = vista === 'tabla';
   return (
-    <div className="ck-page ck-apilado">
+    <Pagina>
       <Migas tramos={[{ t: 'PACS', a: api.rutas.lista, icono: 'monitor' }, { t: 'Plantillas de informe' }]} />
-      <header className="ck-header">
-        <div><h1 className="ck-title"><span className="ck-title__ico"><Icono n="layout-template" /></span> Plantillas de informe</h1>
-          <p className="ck-sub">Textos base por tipo de estudio. Salen en «Plantillas rápidas» al redactar el informe, separadas en Normal y Patológica.</p></div>
-        <AccionesCabecera celular={[]} mas={[d && { ico: 'folder-tree', txt: 'Clasificar estudios', fn: () => setCatsAbierto(true) }]}>
+      <CabeceraPagina icono="layout-template" titulo="Plantillas de informe" sub="Textos base por tipo de estudio. Salen en «Plantillas rápidas» al redactar el informe, separadas en Normal y Patológica."
+        acciones={<AccionesCabecera celular={[]} mas={[d && { ico: 'folder-tree', txt: 'Clasificar estudios', fn: () => setCatsAbierto(true) }]}>
           <BotonEnlace variante="ghost" icono="zap" href={api.rutas.frases}>Frases rápidas</BotonEnlace>
           <Boton variante="primary" icono="plus" onClick={nueva}>Nueva plantilla</Boton>
-        </AccionesCabecera>
-      </header>
+        </AccionesCabecera>} />
       <PestanasGoo etiqueta="Modalidad" activa={f.modalidad} onCambiar={(v) => poner({ modalidad: v as ModalidadPacs, cat: '' })}
         pestanas={MODALIDADES_PACS.map((m) => ({ valor: m, etiqueta: m, icono: MODALIDAD_PACS[m].ico, contador: conteo[m] ? nf(conteo[m]!) : undefined }))} />
       {d && <BarraCategorias cats={cats} n={l.nCat} base={l.baseCat} valor={f.cat} onCambiar={(v) => poner({ cat: v })} />}
@@ -104,6 +101,6 @@ export default function PaginaPlantillas() {
         obtener={() => import('../pdf/ejemplo').then((m) => m.docPlantilla(ver, ver.modalidad, ver.tipo))} onCerrar={() => setVer(null)}
         acciones={<BotonEnlace variante="soft" icono="pencil" href={api.rutas.plantilla(ver.id)}>Editar</BotonEnlace>} />}
       {catsAbierto && d && <Clasificar d={d} modalidad={f.modalidad} tipos={tiposCat} onCerrar={() => setCatsAbierto(false)} cambio={cambio} />}
-    </div>
+    </Pagina>
   );
 }

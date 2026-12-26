@@ -1,12 +1,12 @@
 import { useState, type MutableRefObject } from 'react';
 import { SECCIONES_INFORME, conservarCampos, type PlantillaInformePacs, type SeccionInforme, type TextosInforme } from '@ecovita/shared';
 import { Alternar, Boton, BotonEnlace, Icono, confirmar, toast } from '@/kit';
-import { cn } from '@/lib/utils';
 import { SeccionPacs } from '../comun/Bloques';
 import * as api from '../api';
 import type { SeccionRef } from '../hoja/tipos';
 import { GuardarPlantilla } from './GuardarPlantilla';
 import { VistaPrevia } from './VistaPrevia';
+import { Chip } from '@/components/ecognia/Chips';
 
 /**
  * Plantillas rápidas (PacsInforme.renderBarra del CRM): las del tipo de estudio (o las de la modalidad si no hay),
@@ -53,8 +53,8 @@ export function Plantillas({ estudioId, firmante, aplicada, lista, deModalidad, 
       {!lista.length ? <p className="m-0 text-sm text-muted-foreground">No hay plantillas para {modalidad}{tipo ? ` · ${tipo}` : ''}.{puedeEditar && ' Puedes guardar este informe como plantilla cuando lo termines.'}</p> : <>
         <Alternar etiqueta="Clasificación" valor={clase} onCambiar={(v) => setClase(v as 'normal' | 'patologica')} className="justify-self-start"
           opciones={[{ valor: 'normal', etiqueta: `Normal · ${norm.length}`, icono: 'circle-check' }, { valor: 'patologica', etiqueta: `Patológica · ${pat.length}`, icono: 'triangle-alert' }]} />
-        <div className="ck-chips">{actual.length ? actual.map((p) =>
-          <button key={p.id} type="button" className={cn('ck-chip', marcada === p.id && 'ring-4 ring-primary/35')} title={p.tipo || p.nombre} onClick={() => setVer(p)}><Icono n="file-text" /> {p.nombre}</button>)
+        <div className="flex flex-wrap gap-2">{actual.length ? actual.map((p) =>
+          <Chip key={p.id} icono="file-text" seleccionado={marcada === p.id} className="pointer-coarse:h-12" title={p.tipo || p.nombre} onClick={() => setVer(p)}>{p.nombre}</Chip>)
           : <span className="text-sm text-muted-foreground">No hay plantillas {clase === 'patologica' ? 'patológicas' : 'normales'} para este estudio.</span>}</div>
         {par && <div className="flex flex-wrap items-center gap-2 text-sm"><span className="text-muted-foreground">Aplicada: <b className="text-foreground">{ap?.nombre}</b></span>
           <Boton variante="soft" tamano="sm" icono="arrow-left-right" onClick={() => void aVariante(par)}>Pasar a {par.clasificacion === 'patologica' ? 'patológica' : 'normal'}: {par.nombre}</Boton></div>}

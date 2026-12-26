@@ -31,7 +31,7 @@ export const IMAGENES: Tema[] = [
     acciones: [PAC], relacionadas: ['pacs.informe'] },
   { ...pac, id: 'pacs.corregir', titulo: 'Corregir un informe firmado', permiso: 'puede_informar_pacs',
     frases: ['corregir un informe firmado', 'agregar una adenda al informe', 'me equivoque en el informe de un estudio', 'cambiar un informe ya firmado'],
-    texto: 'Abre el estudio y usa **Agregar adenda** para añadir algo, o **Re-editar informe firmado** si hay que rehacerlo. La versión anterior queda guardada en **Versiones firmadas**.',
+    texto: 'Abre el estudio y usa **Agregar adenda** para añadir algo, o **Corregir informe firmado** si hay que rehacerlo. La versión anterior queda guardada en **Versiones firmadas**.',
     acciones: [PAC], relacionadas: ['pacs.informe'] },
   { ...pac, id: 'pacs.collage', titulo: 'Hacer un collage de imágenes', permiso: ['puede_crear_pacs', 'puede_editar_pacs'],
     frases: ['hacer un collage', 'crear collage de imagenes', 'poner varias imagenes en una hoja', 'juntar varias imagenes en una pagina', 'imprimir las fotos de la sonografia', 'hoja con las imagenes del estudio'],

@@ -19,7 +19,8 @@ export async function pulso(f: FiltrosCrudos): Promise<PulsoPacs> {
       count(*) FILTER (WHERE pe.fecha_solicitud::date = current_date)::int AS hoy,
       count(*) FILTER (WHERE pe.fecha_solicitud::date = current_date AND pe.urgente)::int AS hoy_urgentes,
       count(*) FILTER (WHERE pe.fecha_solicitud >= date_trunc('month', current_date))::int AS mes,
-      count(*) FILTER (WHERE pe.fecha_solicitud >= date_trunc('month', current_date) - interval '1 month' AND pe.fecha_solicitud < date_trunc('month', current_date))::int AS mes_ant,
+      -- mismo tramo del mes pasado (del día 1 al de hoy): comparar el mes a medias con el mes entero siempre daba −80 % al empezar
+      count(*) FILTER (WHERE pe.fecha_solicitud >= date_trunc('month', current_date) - interval '1 month' AND pe.fecha_solicitud < current_date - interval '1 month' + interval '1 day')::int AS mes_ant,
       count(*) FILTER (WHERE pe.urgente AND pe.estado NOT IN ('entregado','cancelado'))::int AS urgentes,
       count(*) FILTER (WHERE pe.estado = 'completado' AND ${sinFinal})::int AS por_informar,
       count(*) FILTER (WHERE pe.medico_interpreta_id IS NULL AND pe.estado NOT IN ('entregado','cancelado'))::int AS sin_asignar,

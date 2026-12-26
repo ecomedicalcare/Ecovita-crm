@@ -51,7 +51,8 @@ export function MenuFrases({ editor, frases, modalidad }: { editor: Editor; fras
     else elegir(lista[i]);
     return true;
   };
-  useEffect(() => { editor.storage.frases.teclas = (k) => teclas.current(k); return () => { editor.storage.frases.teclas = null; }; }, [editor]);
+  // BTN-001: TipTap puede dar un instante un editor ya destruido (sin storage) al montar por navegación interna
+  useEffect(() => { const s = editor.isDestroyed ? undefined : editor.storage.frases; if (!s) return; s.teclas = (k) => teclas.current(k); return () => { s.teclas = null; }; }, [editor]);
   const ancla = useMemo(() => ({ current: { getBoundingClientRect: () => {
     try { const c = editor.view.coordsAtPos(a?.desde ?? 0); return new DOMRect(c.left, c.top, 1, c.bottom - c.top); } catch { return new DOMRect(); }
   } } }), [editor, a?.desde]);

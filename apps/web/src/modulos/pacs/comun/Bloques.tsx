@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react';
 import { Link } from 'react-router-dom';
-import { Icono } from '@/kit';
+import { Codigo, Icono, Tarjeta } from '@/kit';
 import { Breadcrumb, BreadcrumbItem, BreadcrumbLink, BreadcrumbList, BreadcrumbPage, BreadcrumbSeparator } from '@/components/ui/breadcrumb';
 import { cn } from '@/lib/utils';
 import { SECCION, SECCION_T } from './clases';
@@ -34,10 +34,10 @@ export function Migas({ tramos }: { tramos: { t: string; a?: string; icono?: str
 /** Sección (tarjeta) de una pantalla de PACS: título con ícono gris, extra a la derecha y el contenido debajo. */
 export function SeccionPacs({ titulo, icono, extra, className, children, id }: { titulo: ReactNode; icono: string; extra?: ReactNode; className?: string; children: ReactNode; id?: string }) {
   return (
-    <section className={cn(SECCION, className)} id={id}>
+    <Tarjeta libre clase={cn(SECCION, className)} id={id}>
       <h2 className={SECCION_T}><Icono n={icono} /><span className="min-w-0">{titulo}</span>{extra && <span className="ml-auto flex flex-wrap items-center gap-2">{extra}</span>}</h2>
       {children}
-    </section>
+    </Tarjeta>
   );
 }
 
@@ -49,18 +49,18 @@ export function CabeceraEstudio({ icono, sigla, numero, titulo, datos, etiquetas
   icono: string; sigla: string; numero: string; titulo: string; datos: ReactNode; etiquetas?: ReactNode; acciones?: ReactNode;
 }) {
   return (
-    <header className="ck-card flex flex-wrap items-start gap-4 p-4 sm:p-6">
+    <Tarjeta libre como="header" clase="flex flex-wrap items-start gap-4 p-4 sm:p-6">
       <span className="grid size-14 flex-none place-content-center justify-items-center gap-1 rounded-md bg-muted text-muted-foreground max-sm:size-12 [&>svg]:size-5" aria-hidden="true">
         <Icono n={icono} /><b className="text-2xs font-bold tracking-wide text-foreground">{sigla}</b>
       </span>
       <div className="grid min-w-0 flex-1 basis-64 gap-2">
-        <span className="ck-code justify-self-start">{numero}</span>
+        <Codigo clase="justify-self-start">{numero}</Codigo>
         <h1 className="m-0 text-xl leading-tight font-bold tracking-tight break-words sm:text-2xl">{titulo}</h1>
         <div className="flex flex-wrap items-center gap-x-4 gap-y-2 text-sm text-muted-foreground">{datos}</div>
         {etiquetas && <div className="flex flex-wrap items-center gap-2">{etiquetas}</div>}
       </div>
       {acciones && <div className="flex flex-wrap items-center gap-2 max-sm:w-full">{acciones}</div>}
-    </header>
+    </Tarjeta>
   );
 }
 

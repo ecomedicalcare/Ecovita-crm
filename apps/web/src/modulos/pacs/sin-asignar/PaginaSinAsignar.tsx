@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { MOTIVO_SIN_ASIGNAR, type GrupoSinAsignar } from '@ecovita/shared';
-import { Boton, Icono, Vacio, confirmar, nf, toast } from '@/kit';
+import { Boton, CabeceraPagina, confirmar, nf, Pagina, Tarjeta, toast, Vacio } from '@/kit';
 import { Skeleton } from '@/components/ui/skeleton';
 import { useConsulta } from '@/lib/consulta';
 import { Migas } from '../comun/Bloques';
@@ -24,7 +24,7 @@ function Grupo({ g, asignar }: { g: GrupoSinAsignar; asignar: () => void }) {
     try { toast('ok', (await api.descartarImagenes(g.clave, String(r.value ?? ''))).msg); } catch (e) { toast('error', (e as Error).message); }
   };
   return (
-    <article className="ck-card grid gap-4 p-4 sm:p-6">
+    <Tarjeta libre como="article" clase="grid gap-4 p-4 sm:p-6">
       <div className="flex flex-wrap items-start justify-between gap-4">
         <div className="grid min-w-0 gap-2">
           <h2 className="m-0 text-base font-semibold break-words">{g.paciente_nombre?.replace(/\^/g, ' ') || 'Sin nombre en el equipo'}</h2>
@@ -43,7 +43,7 @@ function Grupo({ g, asignar }: { g: GrupoSinAsignar; asignar: () => void }) {
         {g.miniaturas.map((id) => <Miniatura key={id} id={id} />)}
         {g.imagenes > g.miniaturas.length && <span className="grid h-24 w-32 place-items-center rounded-md border border-border text-sm text-muted-foreground">+{nf(g.imagenes - g.miniaturas.length)}</span>}
       </div>
-    </article>
+    </Tarjeta>
   );
 }
 
@@ -51,12 +51,9 @@ export default function PaginaSinAsignar() {
   const { datos, error } = useConsulta(api.CLAVE_SIN_ASIGNAR, api.sinAsignar, { cadaMs: 60_000 });
   const [grupo, setGrupo] = useState<GrupoSinAsignar | null>(null);
   return (
-    <div className="ck-page ck-apilado">
+    <Pagina>
       <Migas tramos={[{ t: 'PACS', a: api.rutas.lista, icono: 'monitor' }, { t: 'Imágenes sin asignar' }]} />
-      <header className="ck-header">
-        <div><h1 className="ck-title"><span className="ck-title__ico"><Icono n="inbox" /></span> Imágenes sin asignar</h1>
-          <p className="ck-sub">Lo que llegó de los equipos y no se pudo unir solo a un estudio. Para que lleguen solas, el técnico elige al paciente en la lista de trabajo del equipo.</p></div>
-      </header>
+      <CabeceraPagina icono="inbox" titulo="Imágenes sin asignar" sub="Lo que llegó de los equipos y no se pudo unir solo a un estudio. Para que lleguen solas, el técnico elige al paciente en la lista de trabajo del equipo." />
       <section className="grid min-w-0 gap-6" aria-live="polite">
         {error ? <Vacio error icono="circle-x" titulo="No se pudieron cargar las imágenes sin asignar" detalle={String(error)} />
           : !datos ? <div className="grid gap-6" aria-busy="true"><Skeleton className="h-40" /><Skeleton className="h-40" /></div>
@@ -67,6 +64,6 @@ export default function PaginaSinAsignar() {
           </>}
       </section>
       {grupo && <ModalAsignar key={grupo.clave} g={grupo} onCerrar={() => setGrupo(null)} />}
-    </div>
+    </Pagina>
   );
 }

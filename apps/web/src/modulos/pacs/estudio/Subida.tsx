@@ -48,7 +48,7 @@ export function Subida({ e, alTerminar }: { e: EstudioPacs; alTerminar: () => vo
     for (const f of Array.from(lista)) {
       const it: Item = { k: ++sec, nombre: f.name, bytes: f.size, p: 0, estado: 'cola', ctl: new AbortController() };
       if (!OK.test(f.name)) { it.estado = 'error'; it.error = 'Tipo no permitido (JPG, PNG, GIF, WEBP o PDF).'; }
-      else if (f.size > MAX) { it.estado = 'error'; it.error = 'Pasa de 25 MB.'; }
+      else if (f.size > MAX) { it.estado = 'error'; it.error = 'Pesa más de 25 MB: redúcela o expórtala más liviana desde el equipo.'; }
       else cola.current.push({ it, f });
       nuevos.push(it);
     }
@@ -58,7 +58,7 @@ export function Subida({ e, alTerminar }: { e: EstudioPacs; alTerminar: () => vo
   return (
     <SeccionPacs titulo="Cargar imágenes del estudio" icono="image-up"
       extra={<Boton variante="ghost" tamano="sm" icono="monitor" onClick={() => setCaptura(true)} title="Con una capturadora USB conectada a la salida de video del equipo">Capturar desde el equipo</Boton>}>
-      <ZonaDrop alSoltar={agregar} titulo="Arrastra aquí las imágenes del estudio" sub="JPG, PNG, GIF, WEBP o PDF hasta 25 MB c/u" />
+      <ZonaDrop alSoltar={agregar} titulo="Arrastra aquí las imágenes del estudio" sub="JPG, PNG, GIF, WEBP o PDF hasta 25 MB cada una" />
       {items.length > 0 && <ul className="ckfx-fl">{items.map((it) => { const ext = (it.nombre.split('.').pop() ?? '').toLowerCase(), va = it.estado === 'sube' || it.estado === 'cola'; return (
         <li key={it.k} className={cn('ckfx-fr', it.estado === 'ok' && 'is-ok', it.estado === 'error' && 'is-err')}>
           <span className={cn('ckfx-ft', TIPO_ARCHIVO[ext])}>{ext.toUpperCase().slice(0, 4) || '—'}</span>

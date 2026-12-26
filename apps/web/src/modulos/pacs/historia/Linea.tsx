@@ -41,8 +41,8 @@ export function Linea({ L, sel, elegir, meses, marcadas, marcar }: Props) {
             <label className="inline-grid size-8 cursor-pointer place-items-center rounded-md border border-border bg-card pointer-coarse:size-12" title="Seleccionar para descargar, enviar o exportar"><input type="checkbox" checked={marcadas.includes(e.id)}
               onChange={(ev) => marcar(e.id, ev.target.checked)} aria-label={`Seleccionar ${e.numero}`} /></label>
             {!on && <Boton variante="soft" tamano="sm" icono="eye" className={BOTON_XS} onClick={() => elegir(e.id)}>Ver</Boton>}
-            <BotonEnlace variante="ghost" tamano="sm" icono="monitor" className={BOTON_XS} href={api.rutas.ver(e.id)}>Visor</BotonEnlace>
-            {e.informe && <Boton variante="ghost" tamano="sm" icono="file-text" className={BOTON_XS} onClick={() => pdf.verPdf(e.id)}>PDF</Boton>}
+            <BotonEnlace variante="ghost" tamano="sm" icono="monitor" className={BOTON_XS} href={api.rutas.ver(e.id)}>Abrir visor</BotonEnlace>
+            {e.informe && <Boton variante="ghost" tamano="sm" icono="file-text" className={BOTON_XS} onClick={() => pdf.verPdf(e.id)}>Ver PDF</Boton>}
           </div>
         </div>
       </li>);

@@ -1,5 +1,5 @@
 import type { CategoriaPacs, PlantillaAdminPacs } from '@ecovita/shared';
-import { BotonEnlace, BotonIcono, Icono, Paginacion, abrirMenu, fecha, hace, toast, type ItemMenu } from '@/kit';
+import { abrirMenu, BotonEnlace, BotonIcono, fecha, hace, Icono, Paginacion, Tarjeta as TarjetaKit, toast, type ItemMenu } from '@/kit';
 import { Insignia } from '@/components/ecognia/Insignias';
 import { cn } from '@/lib/utils';
 import { conVar } from '../comun/clases';
@@ -22,10 +22,10 @@ interface P { lista: PlantillaAdminPacs[]; pagina: number; irPagina: (n: number)
 function Tarjeta({ p, i, cat, a, modalidad, hueco, menu }: { p: PlantillaAdminPacs; i: number; cat: CategoriaPacs | null; a: AccionesPl; modalidad: string; hueco: boolean; menu: (b: HTMLElement) => void }) {
   const pat = p.clasificacion === 'patologica', hall = textoPlano(p.hallazgos), conc = textoPlano(p.conclusion);
   return (
-    <article data-id={p.id} tabIndex={0} aria-label={`${p.nombre}. Alt más flechas para moverla`} ref={conVar('--i', i)}
-      className={cn(TARJETA, 'group cursor-grab touch-pan-y select-none', !p.activa && 'is-off bg-muted', pat && 'is-pat', hueco && 'arrastre-hueco')}>
-      <header className="flex flex-wrap items-center gap-2 px-4 pt-4">
-        <span className="-ml-2 inline-flex h-7 w-5 items-center justify-center text-muted-foreground opacity-45 group-hover:opacity-100" title="Arrastra para cambiar el orden (o Alt + flechas)" aria-hidden="true"><Icono n="grip-vertical" className="size-4" /></span>
+    <TarjetaKit libre como="article" data-id={p.id} tabIndex={0} aria-label={`${p.nombre}. Alt más flechas para moverla`} ref={conVar('--i', i)}
+      clase={cn(TARJETA, 'group cursor-grab touch-pan-y select-none', !p.activa && 'is-off bg-muted', pat && 'is-pat', hueco && 'arrastre-hueco')}>
+      <header className="flex flex-wrap items-center gap-2">
+        <span className="inline-flex size-6 items-center justify-center text-muted-foreground opacity-45 group-hover:opacity-100" title="Arrastra para cambiar el orden (o Alt + flechas)" aria-hidden="true"><Icono n="grip-vertical" className="size-4" /></span>
         <EtiquetaClase pat={pat} />
         {!p.activa && <Insignia tono="neutro" icono="pause">Inactiva</Insignia>}
         <BotonIcono icono="ellipsis-vertical" etiqueta={`Más acciones de ${p.nombre}`} className="ml-auto" onClick={(e) => menu(e.currentTarget)} />
@@ -39,16 +39,16 @@ function Tarjeta({ p, i, cat, a, modalidad, hueco, menu }: { p: PlantillaAdminPa
         <p className={cn('m-0 line-clamp-4 text-sm leading-relaxed text-muted-foreground', !p.activa && 'opacity-60')}>{hall ? corto(hall, 190) : 'Sin hallazgos.'}</p>
         {conc && <p className="m-0 flex items-start gap-2 rounded-md bg-muted p-2 text-xs leading-snug font-semibold text-foreground [&>svg]:mt-0.5 [&>svg]:size-3.5 [&>svg]:flex-none"><Icono n="stethoscope" /> {corto(conc, 110)}</p>}
       </button>
-      <Secciones p={p} className="px-4" />
-      <footer className="mt-2 flex items-center justify-between gap-2 border-t border-dashed border-border px-4 py-2">
+      <Secciones p={p} />
+      <footer className="flex items-center justify-between gap-2 border-t border-dashed border-border pt-4">
         <small className="inline-flex min-w-0 items-center gap-2 truncate text-2xs text-muted-foreground @max-xs:hidden [&>svg]:size-3.5" title={p.actualizado ? fecha(p.actualizado) : ''}>{p.actualizado ? <><Icono n="history" /> {hace(p.actualizado)}</> : null}</small>
-        <span className="ml-auto inline-flex flex-none gap-1">
+        <span className="ml-auto inline-flex flex-none gap-2">
           <BotonEnlace variante="ghost" tamano="sm" icono="copy" href={api.rutas.plantilla('nueva', { dup: p.id, modalidad })} title="Duplicar" aria-label="Duplicar" />
           <BotonIcono icono="eye" etiqueta="Vista previa del documento" onClick={() => a.ver(p)} />
           <BotonEnlace variante="soft" tamano="sm" icono="pencil" href={api.rutas.plantilla(p.id)}>Editar</BotonEnlace>
         </span>
       </footer>
-    </article>
+    </TarjetaKit>
   );
 }
 
@@ -76,7 +76,7 @@ export function Tarjetas({ lista, pagina, irPagina, catDe, a, modalidad, reorden
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-3" ref={dr.ref} {...dr.props}>
         {dr.orden.map((id, i) => { const p = porId.get(id); return p ? <Tarjeta key={id} p={p} i={i} cat={catDe(p)} a={a} modalidad={modalidad} hueco={dr.agarre === id} menu={(b) => menu(b, p)} /> : null; })}
       </div>
-      {paginas > 1 && <div className="ck-card"><Paginacion pagina={pg} paginas={paginas} total={total} desde={desde + 1} hasta={desde + pag.length} onIr={irPagina} /></div>}
+      {paginas > 1 && <TarjetaKit libre como="div"><Paginacion pagina={pg} paginas={paginas} total={total} desde={desde + 1} hasta={desde + pag.length} onIr={irPagina} /></TarjetaKit>}
     </>
   );
 }

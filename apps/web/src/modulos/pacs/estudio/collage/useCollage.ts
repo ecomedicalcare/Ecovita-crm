@@ -45,7 +45,7 @@ export function useCollage(e: EstudioPacs, inicial: { receta: Partial<Receta> | 
   const ar = (id: number) => { const i = imgs.get(id), rot = (r.celdas[String(id)] ?? CELDA0).rot, a = i && i.width && i.height ? i.width / i.height : 4 / 3; return rot % 180 ? 1 / a : a; };
   const entrarLibre = () => {
     if (r.estilo === 'libre') return;
-    if (pags.length > 1) { toast('warn', `El Layout libre usa una sola hoja: deja 16 imágenes o menos (hay ${r.imagenes.length}).`); return; }
+    if (pags.length > 1) { toast('warn', `El diseño libre usa una sola hoja: deja 16 imágenes o menos (hay ${r.imagenes.length}).`); return; }
     const { W, H } = dims(r), d = disposicion(r, r.imagenes, imgs, W, H, info, 0);
     setR((x) => ({ ...x, estilo: 'libre', estiloPrevio: x.estilo === 'libre' ? x.estiloPrevio : x.estilo, libre: completar(desdeDisposicion(d, W, H, x.ajuste === 'rellenar'), x.imagenes, ar, W, H) }));
   };
