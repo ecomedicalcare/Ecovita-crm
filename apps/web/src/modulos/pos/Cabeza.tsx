@@ -7,7 +7,6 @@ import { FOCO } from '@/components/ecognia/tonos';
 import { DatoPadron } from '../contactos/DatoPadron';
 import { clientes } from '../ventas/api';
 import { FINAL, Opcion } from '../ventas/doc/Cliente';
-import '../contactos/contactos.css';
 import { CamposVendedor, useOpcionesVenta } from '../ventas/doc/Vendedor';
 
 /**

@@ -115,3 +115,13 @@
     background: #fff;
   }
 }
+
+/* Seguros (ARS) · Parte B M1 (26-dic-2026): rejillas que reemplazan seguros.css. */
+@theme {
+  /* Filtros del lote nuevo (ARS, desde, hasta): de 144px como mínimo, uno debajo del otro si no caben. */
+  --grid-template-columns-sg-lote: repeat(auto-fit, minmax(min(100%, 9rem), 1fr));
+  /* Cifras de la antigüedad (total y cada tramo): de 136px como mínimo. */
+  --grid-template-columns-sg-cifras: repeat(auto-fit, minmax(min(100%, 8.5rem), 1fr));
+  /* Tramos de una ARS dentro de la antigüedad: de 112px como mínimo. */
+  --grid-template-columns-sg-tramos: repeat(auto-fit, minmax(min(100%, 7rem), 1fr));
+}

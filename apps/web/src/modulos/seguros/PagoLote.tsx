@@ -1,6 +1,8 @@
 import { useState } from 'react';
 import type { LoteArs } from '@ecovita/shared';
-import { Boton, Icono, nf, toast } from '@/kit';
+import { Input } from '@/components/ui/input';
+import { Boton, Campo, Icono, Seleccion, nf, toast } from '@/kit';
+import { MONTO, NOTA, RENGLON, RENGLONES, TEXTO } from './clases';
 import * as api from './api';
 
 /**
@@ -20,24 +22,25 @@ export function PagoLote({ lote, filas, onListo, onCancelar }: { lote: LoteArs; 
     try { toast('ok', (await api.pagarLote(lote.publicId ?? lote.id, metodo, ref, glosas)).mensaje, { ms: 9000 }); onListo(); } catch (e) { toast('error', (e as Error).message); } finally { setOcupado(false); }
   };
   return (
-    <div className="sg-lote">
-      <h4>Pago de {lote.ars} · {lote.numero}</h4>
-      <p className="ck-hint">Escribe lo que la ARS no pagó de cada paciente (la glosa) y su motivo. Lo demás se cobra a la factura {lote.factura}.</p>
-      <ul className="sg-rel">{filas.map((f) => (
-        <li key={f.id}><span><b>{f.paciente}</b><small>{f.fecha} · {f.estudio} · reclamado RD$ {nf(f.monto, 2)}</small></span>
-          <span className="sg-glosa">
-            <input className="ck-input" inputMode="decimal" placeholder="Glosa 0.00" aria-label={`Glosa de ${f.paciente}`} value={gl[f.id]?.monto ?? ''}
+    <div className="grid gap-4">
+      <h4 className="m-0 text-base font-bold text-foreground">Pago de {lote.ars} · {lote.numero}</h4>
+      <p className={NOTA}>Escribe lo que la ARS no pagó de cada paciente (la glosa) y su motivo. Lo demás se cobra a la factura {lote.factura}.</p>
+      <ul className={RENGLONES}>{filas.map((f) => (
+        <li key={f.id} className={RENGLON}><span className={TEXTO}><b>{f.paciente}</b><small>{f.fecha} · {f.estudio} · reclamado RD$ {nf(f.monto, 2)}</small></span>
+          <span className="flex min-w-0 flex-1 basis-48 flex-wrap gap-2 *:min-w-0 *:flex-1 *:basis-28">
+            <Input inputMode="decimal" className="tabular-nums" placeholder="Glosa 0.00" aria-label={`Glosa de ${f.paciente}`} value={gl[f.id]?.monto ?? ''}
               onChange={(e) => set(f.id, { monto: e.target.value.replace(/[^\d.]/g, '') })} />
-            {Number(gl[f.id]?.monto) > 0 && <input className="ck-input" maxLength={200} placeholder="Motivo de la glosa" aria-label={`Motivo de la glosa de ${f.paciente}`}
+            {Number(gl[f.id]?.monto) > 0 && <Input maxLength={200} placeholder="Motivo de la glosa" aria-label={`Motivo de la glosa de ${f.paciente}`}
               value={gl[f.id]?.motivo ?? ''} onChange={(e) => set(f.id, { motivo: e.target.value })} />}
           </span></li>))}</ul>
-      <div className="sg-lote__f">
-        <label className="ck-field"><span className="ck-label">Cómo pagó</span><select className="ck-select" value={metodo} onChange={(e) => setMetodo(e.target.value)}>
-          <option value="transferencia">Transferencia</option><option value="cheque">Cheque</option><option value="otro">Otro</option></select></label>
-        <label className="ck-field"><span className="ck-label">Referencia</span><input className="ck-input" maxLength={80} placeholder="Número de transferencia o cheque" value={ref} onChange={(e) => setRef(e.target.value)} /></label>
+      <div className="grid grid-cols-sg-lote gap-2">
+        <Seleccion etiqueta="Cómo pagó" valor={metodo} onCambiar={setMetodo}
+          opciones={[{ valor: 'transferencia', etiqueta: 'Transferencia' }, { valor: 'cheque', etiqueta: 'Cheque' }, { valor: 'otro', etiqueta: 'Otro' }]} />
+        <Campo etiqueta="Referencia" maxLength={80} placeholder="Número de transferencia o cheque" value={ref} onChange={(e) => setRef(e.target.value)} />
       </div>
-      <p className="sg-pago__tot"><Icono n="hand-coins" /> Paga la ARS <b>RD$ {nf(paga, 2)}</b>{glosado > 0 && <> · glosado <b>RD$ {nf(glosado, 2)}</b> (nota de crédito)</>}</p>
-      <div className="sg-pago__acc"><Boton onClick={onCancelar}>Cancelar</Boton><Boton variante="primary" icono="check" ocupado={ocupado} onClick={() => void guardar()}>Registrar pago</Boton></div>
+      <p className="m-0 flex flex-wrap items-center gap-1 text-sm text-foreground [&_svg]:size-4 [&_svg]:text-primary"><Icono n="hand-coins" /> Paga la ARS <b className={MONTO}>RD$ {nf(paga, 2)}</b>
+        {glosado > 0 && <> · glosado <b className={MONTO}>RD$ {nf(glosado, 2)}</b> (nota de crédito)</>}</p>
+      <div className="flex flex-wrap justify-end gap-2"><Boton onClick={onCancelar}>Cancelar</Boton><Boton variante="primary" icono="check" ocupado={ocupado} onClick={() => void guardar()}>Registrar pago</Boton></div>
     </div>
   );
 }

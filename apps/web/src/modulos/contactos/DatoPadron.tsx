@@ -1,6 +1,16 @@
 import { useEffect, useState } from 'react';
 import { Boton, Icono } from '@/kit';
 import { api } from '@/lib/api';
+import { cn } from '@/lib/utils';
+
+/** Si el RNC o la cédula pasa su dígito verificador (verde) o por qué no (ámbar); lo usan Contactos y Seguros. */
+export function EstadoDocumento({ doc, rnc }: { doc: { ok: boolean; tipo?: string | null; motivo?: string }; rnc?: boolean }) {
+  return (
+    <span className={cn('inline-flex items-center gap-1 font-semibold [&_svg]:size-3.5', doc.ok ? 'text-ok-texto' : 'text-aviso-texto')}>
+      <Icono n={doc.ok ? 'circle-check' : 'triangle-alert'} />{doc.ok ? (doc.tipo === 'cedula' && !rnc ? 'Cédula válida' : 'RNC válido') : doc.motivo}
+    </span>
+  );
+}
 
 /**
  * Lo que dice el padrón de la DGII de un RNC o cédula (fin-5a): razón social, estado y régimen, con «Usar estos datos».
@@ -21,9 +31,11 @@ export function DatoPadron({ rnc, onUsar }: { rnc: string; onUsar?: (f: FilaPadr
   if (!f) return null;
   const activo = !f.estado || f.estado === 'ACTIVO';
   return (
-    <div className={`ct-padron${activo ? '' : ' is-mal'}`} role="status">
+    <div className={cn('flex flex-wrap items-center gap-2 rounded-lg border px-3 py-2 text-xs text-foreground [&>svg]:size-4 [&>svg]:flex-none',
+      activo ? 'border-ok/25 bg-ok/8 [&>svg]:text-ok-texto' : 'border-aviso/30 bg-aviso/9 [&>svg]:text-aviso-texto')} role="status">
       <Icono n={activo ? 'badge-check' : 'triangle-alert'} />
-      <span><b>{f.nombre}</b><small>Padrón DGII · {[f.estado || 'Sin estado', f.regimen, f.actividad].filter(Boolean).join(' · ')}</small></span>
+      <span className="grid min-w-0 flex-1 basis-48"><b className="wrap-anywhere">{f.nombre}</b>
+        <small className="text-muted-foreground">Padrón DGII · {[f.estado || 'Sin estado', f.regimen, f.actividad].filter(Boolean).join(' · ')}</small></span>
       {onUsar && <Boton variante="ghost" tamano="sm" onClick={() => onUsar(f)}>Usar estos datos</Boton>}
     </div>
   );

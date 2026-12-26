@@ -1,13 +1,12 @@
 import { useEffect, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { VISTAS_CONTACTOS, type Contacto, type VistaContactos } from '@ecovita/shared';
-import { AccionesCabecera, Boton, Cifras, confirmar, Icono, nf, Paginacion, PestanasGoo, toast } from '@/kit';
+import { AccionesCabecera, BarraLista, Boton, Buscador, CabeceraPagina, Cargando, Cifras, confirmar, Lista, nf, Pagina, Paginacion, PestanasGoo, toast, Vacio } from '@/kit';
 import { useAuth } from '@/auth/AuthContext';
 import { useConsulta } from '@/lib/consulta';
 import * as api from './api';
 import { FormContacto } from './FormContacto';
 import { ListaContactos } from './Lista';
-import './contactos.css';
 
 /**
  * Maestros › Contactos (fin-3, docs/plan-finanzas.md): clientes y proveedores en un solo maestro. Pestañas Todos / Clientes /
@@ -37,32 +36,29 @@ export default function PaginaContactos() {
     try { toast('ok', (await api.importarEmpresas()).mensaje); recargar(); } catch (e) { toast('error', (e as Error).message); }
   };
   const v = d?.vistas;
+  const pag = d && d.total > 0 ? <Paginacion pagina={d.page} paginas={d.pages} total={d.total} desde={(d.page - 1) * 25 + 1} hasta={(d.page - 1) * 25 + d.items.length} onIr={(p) => urlSet({ p })} /> : undefined;
   return (
-    <div className="ck-page ct-page ck-apilado">
-      <header className="ck-header">
-        <div><h1 className="ck-title"><span className="ck-title__ico"><Icono n="contact" /></span> Contactos</h1>
-          <p className="ck-sub">Clientes y proveedores en un solo lugar: los usan Ventas, Compras, Inventario y Tesorería.</p></div>
-        <AccionesCabecera celular={[editable && !!d?.empresasSinVincular && { ico: 'building-2', txt: `Traer ${nf(d.empresasSinVincular)} empresa${d.empresasSinVincular === 1 ? '' : 's'}`, fn: () => void importar() }]}>
+    <Pagina>
+      <CabeceraPagina icono="contact" titulo="Contactos" sub="Clientes y proveedores en un solo lugar: los usan Ventas, Compras, Inventario y Tesorería."
+        acciones={<AccionesCabecera celular={[editable && !!d?.empresasSinVincular && { ico: 'building-2', txt: `Traer ${nf(d.empresasSinVincular)} empresa${d.empresasSinVincular === 1 ? '' : 's'}`, fn: () => void importar() }]}>
           {editable && !!d?.empresasSinVincular && <Boton icono="building-2" onClick={() => void importar()}>Traer {nf(d.empresasSinVincular)} empresa{d.empresasSinVincular === 1 ? '' : 's'}</Boton>}
           {editable && <Boton variante="primary" icono="plus" onClick={() => { setForm({}); urlSet({ nuevo: 1 }); }}>Nuevo contacto</Boton>}
-        </AccionesCabecera>
-      </header>
+        </AccionesCabecera>} />
       <PestanasGoo etiqueta="Vistas de contactos" activa={vista} onCambiar={(x) => urlSet({ vista: x, p: null })}
         pestanas={VISTAS_CONTACTOS.map(([k2, t, ic]) => ({ valor: k2, etiqueta: t, icono: ic, contador: v?.[k2] }))} />
       <Cifras cifras={([['contact', 'Activos', v?.todos], ['user-check', 'Clientes', v?.clientes], ['truck', 'Proveedores', v?.proveedores], ['archive', 'Inactivos', v?.inactivos]] as const)
         .map(([icono, etiqueta, n]) => ({ icono, etiqueta, valor: n === undefined ? '—' : nf(n) }))} />
-      <section className="ck-sec">
-        <div className="ck-search"><Icono n="search" /><input className="ck-input" value={q} placeholder="Buscar por nombre, RNC, cédula, teléfono o correo" aria-label="Buscar contactos" onChange={(e) => setQ(e.target.value)} /></div>
-      </section>
-      <section className="ck-card ck-lista" aria-busy={!d}>
-        {error && !d ? <div className="ck-empty ck-empty--err"><div className="ck-empty__ico"><Icono n="circle-x" /></div><div className="ck-empty__t">No se pudo cargar</div><div className="ck-empty__s">{String(error)}</div></div>
-          : !d ? <div className="eco-esqueleto" aria-busy="true"><i /><i /><i /></div>
-            : !d.items.length ? <div className="ck-empty"><div className="ck-empty__ico"><Icono n="contact" /></div><div className="ck-empty__t">{sp.get('q') ? 'Nada coincide con la búsqueda' : 'Todavía no hay contactos aquí'}</div>
-              <div className="ck-empty__s">{sp.get('q') ? 'Prueba con otra palabra o con el RNC sin guiones.' : 'Agrega un cliente o un proveedor, o trae las empresas de Salud ocupacional.'}</div></div>
-              : <ListaContactos items={d.items} editable={editable} abrir={(c) => { setForm(c); urlSet({ id: c.id }); }} accion={(c, a) => void accion(c, a)} />}
-        {d && d.total > 0 && <Paginacion pagina={d.page} paginas={d.pages} total={d.total} desde={(d.page - 1) * 25 + 1} hasta={(d.page - 1) * 25 + d.items.length} onIr={(p) => urlSet({ p })} />}
-      </section>
+      <Lista etiqueta="Contactos">
+        <BarraLista etiqueta="Buscar contactos">
+          <Buscador id="ctBuscar" valor={q} onCambiar={setQ} placeholder="Buscar por nombre, RNC, cédula, teléfono o correo" etiqueta="Buscar contactos" tecla="/" />
+        </BarraLista>
+        {error && !d ? <Vacio error icono="circle-x" titulo="No se pudo cargar" detalle={String(error)} extra={<Boton tamano="sm" variante="soft" icono="refresh-cw" onClick={() => void recargar()}>Reintentar</Boton>} />
+          : !d ? <Cargando clase="p-4" />
+            : !d.items.length ? <Vacio icono="contact" titulo={sp.get('q') ? 'Nada coincide con la búsqueda' : 'Todavía no hay contactos aquí'}
+              detalle={sp.get('q') ? 'Prueba con otra palabra o con el RNC sin guiones.' : 'Agrega un cliente o un proveedor, o trae las empresas de Salud ocupacional.'} />
+              : <ListaContactos items={d.items} editable={editable} paginacion={pag} abrir={(c) => { setForm(c); urlSet({ id: c.id }); }} accion={(c, a) => void accion(c, a)} />}
+      </Lista>
       <FormContacto inicial={form} cfg={d?.cfg} editable={editable} onCerrar={cerrar} onGuardado={() => { cerrar(); recargar(); }} />
-    </div>
+    </Pagina>
   );
 }

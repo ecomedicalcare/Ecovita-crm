@@ -1,7 +1,11 @@
 import { useEffect, useState } from 'react';
-import { Link } from 'react-router-dom';
 import type { Ars, LoteArs } from '@ecovita/shared';
-import { Boton, Icono, Panel, confirmar, nf, toast } from '@/kit';
+import { Aviso } from '@/components/ecognia/Bloques';
+import { Insignia } from '@/components/ecognia/Insignias';
+import type { Tono } from '@/components/ecognia/tonos';
+import { Boton, BotonEnlace, Cargando, Fecha, Panel, Seleccion, Vacio, confirmar, nf, toast } from '@/kit';
+import { cn } from '@/lib/utils';
+import { MONTO, NOTA, RENGLON, RENGLONES, TEXTO } from './clases';
 import { useConsulta } from '@/lib/consulta';
 import * as api from './api';
 import { PagoLote } from './PagoLote';
@@ -11,7 +15,7 @@ import { PagoLote } from './PagoLote';
  * la relación por paciente de lo que entra (vista previa) y «Emitir el lote», que hace UNA factura a la ARS con su NCF.
  * Anular esa factura (en Ventas) devuelve los reclamos a «por reclamar».
  */
-const ESTADO: Record<LoteArs['estado'], [string, string]> = { emitido: ['Emitido', 'info'], enviado: ['Enviado', 'warn'], pagado: ['Pagado', 'ok'], anulado: ['Anulado', ''] };
+const ESTADO: Record<LoteArs['estado'], [string, Tono]> = { emitido: ['Emitido', 'info'], enviado: ['Enviado', 'aviso'], pagado: ['Pagado', 'ok'], anulado: ['Anulado', 'neutro'] };
 const mes = () => { const h = new Date(), y = h.getFullYear(), m = h.getMonth(); return [new Date(y, m - 1, 1), new Date(y, m, 0)].map((d) => d.toISOString().slice(0, 10)); };
 
 export function Lotes({ abierto, ars, editable, onCerrar }: { abierto: boolean; ars: Ars[]; editable: boolean; onCerrar: () => void }) {
@@ -40,8 +44,8 @@ export function Lotes({ abierto, ars, editable, onCerrar }: { abierto: boolean; 
   };
   const total = (prev ?? []).reduce((s, f) => s + f.monto, 0);
   const tabla = (fs: api.FilaLote[]) => (
-    <ul className="sg-rel">{fs.map((f) => <li key={f.id}><span><b>{f.paciente}</b><small>{f.fecha} · {f.estudio}{f.autorizacion ? ` · aut. ${f.autorizacion}` : ''}{f.afiliado ? ` · afiliado ${f.afiliado}` : ''}</small></span>
-      <b className="sg-monto">RD$ {nf(f.monto, 2)}{f.glosa > 0 && <small> · glosa RD$ {nf(f.glosa, 2)} ({f.glosa_motivo})</small>}</b></li>)}</ul>);
+    <ul className={RENGLONES}>{fs.map((f) => <li key={f.id} className={RENGLON}><span className={TEXTO}><b>{f.paciente}</b><small>{f.fecha} · {f.estudio}{f.autorizacion ? ` · aut. ${f.autorizacion}` : ''}{f.afiliado ? ` · afiliado ${f.afiliado}` : ''}</small></span>
+      <b className={MONTO}>RD$ {nf(f.monto, 2)}{f.glosa > 0 && <small className="font-normal text-muted-foreground"> · glosa RD$ {nf(f.glosa, 2)} ({f.glosa_motivo})</small>}</b></li>)}</ul>);
   return (
     <Panel abierto={abierto} onCerrar={() => { setN(null); setVer(null); onCerrar(); }} antetitulo="Seguros (ARS)" iconoAntetitulo="shield-plus" nombre="Reclamaciones"
       meta={<small>Una factura con NCF por ARS y período, con la relación de cada paciente.</small>}
@@ -49,30 +53,30 @@ export function Lotes({ abierto, ars, editable, onCerrar }: { abierto: boolean; 
         : n ? <><Boton onClick={() => setN(null)}>Cancelar</Boton><Boton variante="primary" icono="file-text" ocupado={ocupado} disabled={!prev?.length} onClick={() => void emitir()}>Emitir el lote{prev?.length ? ` (RD$ ${nf(total, 2)})` : ''}</Boton></>
           : ver && !ver.pagar ? <Boton onClick={() => setVer(null)}>Volver</Boton> : undefined}>
       {n ? (
-        <div className="sg-lote">
-          <div className="sg-lote__f">
-            <label className="ck-field"><span className="ck-label">ARS</span><select className="ck-select" value={n.ars} onChange={(e) => setN({ ...n, ars: Number(e.target.value) })}>
-              {ars.filter((a) => a.activa).map((a) => <option key={a.id} value={a.id}>{a.nombre}{a.rnc ? '' : ' (falta el RNC)'}</option>)}</select></label>
-            <label className="ck-field"><span className="ck-label">Desde</span><input type="date" className="ck-input" value={n.desde} onChange={(e) => setN({ ...n, desde: e.target.value })} /></label>
-            <label className="ck-field"><span className="ck-label">Hasta</span><input type="date" className="ck-input" value={n.hasta} onChange={(e) => setN({ ...n, hasta: e.target.value })} /></label>
+        <div className="grid gap-4">
+          <div className="grid grid-cols-sg-lote gap-2">
+            <Seleccion etiqueta="ARS" valor={String(n.ars)} onCambiar={(v) => setN({ ...n, ars: Number(v) })}
+              opciones={ars.filter((a) => a.activa).map((a) => ({ valor: String(a.id), etiqueta: `${a.nombre}${a.rnc ? '' : ' (falta el RNC)'}` }))} />
+            <Fecha etiqueta="Desde" valor={n.desde} max={n.hasta} onCambiar={(v) => setN({ ...n, desde: v })} />
+            <Fecha etiqueta="Hasta" valor={n.hasta} min={n.desde} onCambiar={(v) => setN({ ...n, hasta: v })} />
           </div>
-          <Boton tamano="sm" icono="list" onClick={() => void previa()}>Ver lo que entra</Boton>
-          {prev && (prev.length ? <><p className="ck-hint">{prev.length} reclamo(s) por reclamar · RD$ {nf(total, 2)}</p>{tabla(prev)}</>
-            : <p className="ck-hint"><Icono n="info" /> No hay reclamos por reclamar de esa ARS en esas fechas.</p>)}
+          <div><Boton icono="list" onClick={() => void previa()}>Ver lo que entra</Boton></div>
+          {prev && (prev.length ? <><p className={NOTA}>{prev.length} reclamo(s) por reclamar · RD$ {nf(total, 2)}</p>{tabla(prev)}</>
+            : <Aviso tono="info">No hay reclamos por reclamar de esa ARS en esas fechas.</Aviso>)}
         </div>
       ) : ver?.pagar ? <PagoLote lote={ver.lote} filas={ver.filas} onCancelar={() => setVer(null)} onListo={() => { setVer(null); recargar(); }} />
       : ver ? (
-        <div className="sg-lote"><h4>{ver.lote.numero} · {ver.lote.ars}</h4>
-          <p className="ck-hint">Del {ver.lote.desde} al {ver.lote.hasta} · factura {ver.lote.factura} · NCF {ver.lote.ncf || '—'}{ver.lote.estado === 'pagado' ? ` · pagado RD$ ${nf(ver.lote.pagado, 2)}${ver.lote.glosado ? ` · glosado RD$ ${nf(ver.lote.glosado, 2)}` : ''}` : ''}</p>{tabla(ver.filas)}</div>
-      ) : !datos?.length ? <p className="ck-hint"><Icono n="info" /> Todavía no hay lotes. Con «Nuevo lote» se le factura a la ARS lo que cubrió.</p> : (
-        <ul className="sg-docs">{datos.map((l) => (
-          <li key={l.id} className={l.estado === 'anulado' ? 'is-off' : ''}>
-            <span><b>{l.numero} · {l.ars}</b><small>{l.desde} — {l.hasta} · {l.reclamos} reclamo(s) · {l.factura}{l.ncf ? ` · NCF ${l.ncf}` : ''}</small></span>
-            <b className="sg-monto">RD$ {nf(l.monto, 2)}</b><span className={`ck-tag ck-tag--${ESTADO[l.estado][1]}`}>{ESTADO[l.estado][0]}</span>
+        <div className="grid gap-4"><h4 className="m-0 text-base font-bold text-foreground">{ver.lote.numero} · {ver.lote.ars}</h4>
+          <p className={NOTA}>Del {ver.lote.desde} al {ver.lote.hasta} · factura {ver.lote.factura} · NCF {ver.lote.ncf || '—'}{ver.lote.estado === 'pagado' ? ` · pagado RD$ ${nf(ver.lote.pagado, 2)}${ver.lote.glosado ? ` · glosado RD$ ${nf(ver.lote.glosado, 2)}` : ''}` : ''}</p>{tabla(ver.filas)}</div>
+      ) : !datos ? <Cargando n={3} /> : !datos.length ? <Vacio icono="files" titulo="Todavía no hay lotes" detalle="Con «Nuevo lote» se le factura a la ARS lo que cubrió." /> : (
+        <ul className={RENGLONES}>{datos.map((l) => (
+          <li key={l.id} className={cn(RENGLON, l.estado === 'anulado' && 'opacity-55')}>
+            <span className={TEXTO}><b>{l.numero} · {l.ars}</b><small>{l.desde} — {l.hasta} · {l.reclamos} reclamo(s) · {l.factura}{l.ncf ? ` · NCF ${l.ncf}` : ''}</small></span>
+            <b className={MONTO}>RD$ {nf(l.monto, 2)}</b><Insignia tono={ESTADO[l.estado][1]}>{ESTADO[l.estado][0]}</Insignia>
             <Boton tamano="sm" icono="list" onClick={() => void abrirLote(l)}>Relación</Boton>
             {editable && ['emitido', 'enviado'].includes(l.estado) && <Boton tamano="sm" icono="send" disabled={ocupado} onClick={() => void enviar(l)}>{l.estado === 'enviado' ? 'Reenviar' : 'Enviar'}</Boton>}
             {editable && ['emitido', 'enviado'].includes(l.estado) && <Boton tamano="sm" variante="soft" icono="hand-coins" onClick={() => void abrirLote(l, true)}>Registrar pago</Boton>}
-            {l.documento_id && <Link className="ck-btn ck-btn--ghost ck-btn--sm" to={`/ventas/${l.documentoPublicId ?? l.documento_id}`}>Factura</Link>}
+            {l.documento_id && <BotonEnlace tamano="sm" variante="ghost" icono="receipt" href={`/ventas/${l.documentoPublicId ?? l.documento_id}`}>Factura</BotonEnlace>}
           </li>))}</ul>)}
     </Panel>
   );

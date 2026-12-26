@@ -3,7 +3,6 @@ import type { ClienteVenta } from '@ecovita/shared';
 import { Autocompletar, Boton, BotonIcono, CajaBusqueda, Campo, Icono, Tarjeta } from '@/kit';
 import { CajaIcono } from '@/components/ecognia/Insignias';
 import { DatoPadron } from '../../contactos/DatoPadron';
-import '../../contactos/contactos.css';
 import * as api from '../api';
 import { SUB, TITULO } from '../clases';
 

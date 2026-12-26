@@ -1,4 +1,5 @@
-import { Boton, Icono, confirmar, toast } from '@/kit';
+import { Insignia } from '@/components/ecognia/Insignias';
+import { Boton, confirmar, toast } from '@/kit';
 import * as api from './api';
 
 /**
@@ -21,11 +22,11 @@ export function Credito({ id, nombre, aprobado, por, en, limite, saldo, puede, o
   };
   const pasa = aprobado && limite > 0 && saldo > limite;
   return (
-    <div className="ck-field sm:col-span-full">
-      <span className="ck-lbl">Crédito aprobado</span>
-      <span><span className={`ck-tag ${aprobado ? (pasa ? 'ck-tag--danger' : 'ck-tag--ok') : 'ck-tag--info'}`}><Icono n={aprobado ? 'badge-check' : 'circle-dashed'} /> {aprobado ? (pasa ? 'Aprobado · pasó el límite' : 'Aprobado') : 'Sin aprobar'}</span></span>
-      <small className="ck-hint">{aprobado ? `Por ${por ?? '—'}${en ? ` el ${fd(en)}` : ''} · debe ${rd(saldo)}${limite ? ` de ${rd(limite)}` : ' (sin límite)'}` : 'Con saldo pendiente, sus informes se retienen hasta el pago.'}</small>
-      {puede && <div className="ck-actions"><Boton tamano="sm" icono={aprobado ? 'pencil' : 'badge-check'} onClick={() => void pedir(true)}>{aprobado ? 'Cambiar límite' : 'Aprobar crédito'}</Boton>
+    <div className="grid min-w-0 gap-2 sm:col-span-full">
+      <span className="text-sm font-semibold text-foreground">Crédito aprobado</span>
+      <span><Insignia tono={aprobado ? (pasa ? 'peligro' : 'ok') : 'info'} icono={aprobado ? 'badge-check' : 'circle-dashed'}>{aprobado ? (pasa ? 'Aprobado · pasó el límite' : 'Aprobado') : 'Sin aprobar'}</Insignia></span>
+      <small className="text-xs text-muted-foreground">{aprobado ? `Por ${por ?? '—'}${en ? ` el ${fd(en)}` : ''} · debe ${rd(saldo)}${limite ? ` de ${rd(limite)}` : ' (sin límite)'}` : 'Con saldo pendiente, sus informes se retienen hasta el pago.'}</small>
+      {puede && <div className="flex flex-wrap gap-2"><Boton tamano="sm" icono={aprobado ? 'pencil' : 'badge-check'} onClick={() => void pedir(true)}>{aprobado ? 'Cambiar límite' : 'Aprobar crédito'}</Boton>
         {aprobado && <Boton tamano="sm" variante="ghost" icono="x" onClick={() => void pedir(false)}>Quitar</Boton>}</div>}
     </div>
   );
