@@ -61,21 +61,21 @@
   --eco-pulso: #ffffff;
 }
 [data-eco-tamano='chica'] {
-  --eco-lado: 3rem;
+  --eco-lado: max(3rem, 48px);
   --eco-tam: 0.75;
 }
 [data-eco-tamano='grande'] {
-  --eco-lado: 4.5rem;
+  --eco-lado: max(4.5rem, 72px);
   --eco-tam: 1.2;
 }
 /* La de abajo a la derecha: el botón nunca baja de 48 px */
 @utility eco-lado {
-  width: var(--eco-lado, 3.5rem);
-  height: var(--eco-lado, 3.5rem);
+  width: var(--eco-lado, max(3.5rem, 56px));
+  height: var(--eco-lado, max(3.5rem, 56px));
 }
 @utility eco-lado-orbe {
-  width: calc(var(--eco-lado, 3.5rem) - 0.5rem);
-  height: calc(var(--eco-lado, 3.5rem) - 0.5rem);
+  width: calc(var(--eco-lado, max(3.5rem, 56px)) - 0.5rem);
+  height: calc(var(--eco-lado, max(3.5rem, 56px)) - 0.5rem);
 }
 /* Esfera chica (cabecera, abajo a la derecha, avisos): el núcleo con la luz arriba y un reflejo que gira */
 @utility eco-orbe {

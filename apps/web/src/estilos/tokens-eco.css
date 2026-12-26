@@ -136,7 +136,7 @@ html:has(.eco-capa, .eco-panel) .eco-aviso {
   }
 }
 html[data-eco-abajo] {
-  --eco-piso: calc(var(--eco-lado, 3.5rem) + 0.5rem);
+  --eco-piso: calc(var(--eco-lado, max(3.5rem, 56px)) + 0.5rem);
 }
 @media (width < 48rem) {
   /* La barra de guardar puede ir en 2 filas: la esfera queda encima (kit/estilos/16-barra-fija.css). Acostado va en una */

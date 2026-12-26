@@ -4,7 +4,7 @@ import { Casilla, GrupoOpciones, Opcion } from '@/components/ecognia/Chips';
 import { Card } from '@/components/ui/card';
 
 const DIAS = [[1, 'Lunes'], [2, 'Martes'], [3, 'Miércoles'], [4, 'Jueves'], [5, 'Viernes'], [6, 'Sábado'], [0, 'Domingo']] as const;
-const hora = (h: number) => (h === 24 ? 'Medianoche' : `${h % 12 || 12}:00 ${h < 12 ? 'a. m.' : 'p. m.'}`);
+const hora = (h: number) => (h === 24 ? 'Fin del día' : `${h % 12 || 12}:00 ${h < 12 ? 'a. m.' : 'p. m.'}`);
 const horas = (de: number, a: number) => Array.from({ length: a - de + 1 }, (_, i) => ({ valor: String(de + i), etiqueta: hora(de + i) }));
 
 /** eco-12 · Cuándo habla Eco sin que le pregunten: al empezar el día y antes de terminarlo. */
