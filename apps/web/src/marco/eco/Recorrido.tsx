@@ -1,12 +1,11 @@
 import { useEffect, useMemo, useRef, useState, type RefObject } from 'react';
 import { Dialog as D } from 'radix-ui';
-import type { TemaEco } from '@ecovita/shared';
+import { FIN_RECORRIDO, type Paso, type PasoDicho, type TemaEco } from '@ecovita/shared';
 import { useMedia } from '@/kit';
 import { cn } from '@/lib/utils';
 import type { ModoEsfera } from './esfera';
 import { PanelRecorrido } from './PanelRecorrido';
 import { marcarHecho, recorridoDe, type Recorrido as Datos } from './recorridos';
-import type { Paso } from './recorridos/tipos';
 import { usePasos } from './recorridos/usePasos';
 import { TarjetaRecorrido } from './TarjetaRecorrido';
 import { useGuion } from './useGuion';
@@ -44,11 +43,14 @@ function Andar({ r, voz, setVoz, onSalir, onOtro, onElegir, onPreguntar, alCerra
     if (fin) return { titulo: 'Eso es todo', texto: `Ya conoces ${r.clave === 'general' ? 'Ecognia' : r.titulo}. Puedes repetirlo cuando quieras.` };
     return total ? { titulo: r.titulo, texto: r.intro } : { titulo: r.titulo, texto: 'No pude ver esta pantalla ahora. Prueba otra vez en un momento.' };
   }, [pasos, paso, fin, aMedias, total, r]);
+  // Lo mismo que está grabado con cada voz (tools/grabar-voz.mjs) y que ElevenLabs puede leer
+  const lugar: PasoDicho | null = aMedias || !total ? null : fin ? 'fin' : paso ? r.pasos.indexOf(paso) : 'intro';
+  const dicho = lugar === null ? `${dice.titulo}. ${dice.texto}` : { texto: lugar === 'intro' ? r.intro : lugar === 'fin' ? FIN_RECORRIDO : `${dice.titulo}. ${dice.texto}`, recorrido: { clave: r.clave, paso: lugar } };
   useSenal(paso && !enLista ? paso[0] : null, r.clave === 'general', foco, tarjeta);
   useEffect(() => {
     if (enLista) callar();
     if (enLista || !pasos) return;
-    decir(`${dice.titulo}. ${dice.texto}`, voz, false);
+    decir(dicho, voz, false);
     if (fin && !aMedias) marcarHecho(r.clave);
     // En el panel el foco se queda en lo que se tocó; la tarjeta cambia de sitio, así que va a su título
     if (!grande || !n) titulo.current?.focus({ preventScroll: true });
@@ -63,7 +65,7 @@ function Andar({ r, voz, setVoz, onSalir, onOtro, onElegir, onPreguntar, alCerra
   }, [enLista, grande, setLista]);
   const irA = (x: number) => setN(Math.max(0, Math.min(total + 1, x)));
   const v: VistaRecorrido = { r, pasos, n, total, fin, dice, modo, voz, irA, salir: onSalir, titulo,
-    alternarVoz: () => { if (guion.alternarVoz()) decir(enLista ? 'Elige un módulo para ver sus partes.' : `${dice.titulo}. ${dice.texto}`, true, false); } };
+    alternarVoz: () => { if (guion.alternarVoz()) decir(enLista ? 'Elige un módulo para ver sus partes.' : dicho, true, false); } };
   return (
     <D.Root open onOpenChange={(o) => !o && onSalir()}>
       <D.Portal>

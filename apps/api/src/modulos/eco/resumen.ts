@@ -6,6 +6,7 @@ import { panelDe, panelDelPerfil } from '../tablero/panel';
 import { visibles } from './responder';
 import * as t from './tarjetas';
 import * as f from './tarjetas-finanzas';
+import { firmar } from './voz-firma';
 
 /**
  * eco-1b (Carlos, 25-dic-2026) · Lo que sale alrededor de la esfera: el resultado de cada módulo. Manda lo mismo que en el
@@ -61,8 +62,11 @@ export async function resumenEco(q: Quien): Promise<ResumenEco> {
   const hechas = await Promise.all(lista.map(async ([nombre, hacer, pregunta]): Promise<TarjetaEco[]> => {
     const b = await bloque(hacer);
     if (!b.ok) { fallas.push(nombre); return []; }
-    return b.d ? [{ ...b.d, pregunta: pregunta ? visibles(q, [pregunta])[0] ?? null : null }] : [];
+    if (!b.d) return [];
+    const firma = await firmar(b.d.frase, b.d.dinero);
+    return [{ ...b.d, pregunta: pregunta ? visibles(q, [pregunta])[0] ?? null : null, ...(firma ? { firma } : {}) }];
   }));
-  const tarjetas = hechas.flat(), dichas = tarjetas.slice(0, 3).map((x) => x.frase);
-  return { frase: [saludo(), ...(dichas.length ? dichas : ['¿En qué te ayudo?'])].join(' '), tarjetas, fallas };
+  const tarjetas = hechas.flat(), dichas = tarjetas.slice(0, 3);
+  const frase = [saludo(), ...(dichas.length ? dichas.map((x) => x.frase) : ['¿En qué te ayudo?'])].join(' '), firma = await firmar(frase, dichas.some((x) => x.dinero));
+  return { frase, ...(firma ? { firma } : {}), tarjetas, fallas };
 }

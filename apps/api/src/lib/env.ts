@@ -19,6 +19,8 @@ const esquema = z.object({
   ARCHIVOS_DIR: z.string().default(''),
   // Clave de la IA externa opcional; si está, manda sobre la guardada en Configuraciones (como ANTHROPIC_API_KEY del CRM)
   ANTHROPIC_API_KEY: z.string().default(''),
+  /** eco-9: dirección de ElevenLabs; solo las pruebas la cambian, para hablar con un proveedor de mentira. */
+  ELEVENLABS_BASE_URL: z.string().url().default('https://api.elevenlabs.io'),
   /** Verificación humana del login (config.php del CRM): Turnstile si tiene sus dos claves; si no, reCAPTCHA; si no, ninguna. */
   TURNSTILE_SITE_KEY: z.string().default(''),
   TURNSTILE_SECRET_KEY: z.string().default(''),

@@ -3,6 +3,8 @@ import { bloquesDe, sinMarcas, trozosDe } from '@ecovita/shared';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 const m = vi.hoisted(() => ({ pacientes: [] as string[], cfg: {} as Record<string, string>, sql: [] as [string, Record<string, unknown>][], mes: 0, caeBase: false }));
+vi.mock('@/lib/cifrado', () => ({ cifrar: (b: Buffer) => b, descifrar: (b: Buffer) => b }));
+vi.mock('@/lib/env', () => ({ env: () => ({ JWT_ACCESS_SECRET: 'x'.repeat(32) }) }));
 vi.mock('@/lib/pg', () => ({
   sel: vi.fn(async (_: string, p: { p: string[] }) => { if (m.caeBase) throw new Error('sin base'); const t = new Set(m.pacientes.flatMap((x) => x.split(' '))); return p.p.filter((x) => t.has(x)).map((x) => ({ p: x })); }),
   uno: vi.fn(async (q: string, p: Record<string, unknown>) => { m.sql.push([q, p]);

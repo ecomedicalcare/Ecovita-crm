@@ -1,13 +1,12 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { toast } from '@/kit';
 import { sinMovimiento } from './escena';
 import type { ModoEsfera } from './esfera';
-import { callar, leer, vozLocal } from './voz';
+import { callar, leer, prepararVoz, type Dicho } from './voz';
 
 const PASO = 110;
 /**
  * Lo que Eco dice: la frase aparece palabra por palabra mientras la esfera habla y, si la persona encendió la voz, se lee
- * con la del equipo. `modo` mueve la esfera y da el estado escrito («Hablando», «Buscando», «Listo»).
+ * con la elegida en Configuraciones. `modo` mueve la esfera y da el estado escrito («Hablando», «Buscando», «Listo»).
  */
 export function useGuion(alCambiar: (m: ModoEsfera) => void, voz: boolean, setVoz: (v: boolean) => void) {
   const [frase, setFrase] = useState(''), [dichas, setDichas] = useState(0), [modo, setModo] = useState<ModoEsfera>('reposo');
@@ -17,13 +16,13 @@ export function useGuion(alCambiar: (m: ModoEsfera) => void, voz: boolean, setVo
   const parar = useCallback(() => { turno.current++; clearInterval(reloj.current); callar(); }, []);
   useEffect(() => parar, [parar]);
 
-  const decir = useCallback((texto: string, conVoz: boolean, enPantalla = true) => {
+  const decir = useCallback((que: string | Dicho, conVoz: boolean, enPantalla = true) => {
     parar();
-    const id = turno.current, palabras = texto.split(' ').length;
+    const d = typeof que === 'string' ? { texto: que } : que, { texto } = d, id = turno.current, palabras = texto.split(' ').length;
     const acabar = () => { if (id === turno.current) poner('reposo'); };
     poner('habla');
     if (enPantalla) { setFrase(texto); setDichas(sinMovimiento() ? palabras : 0); }
-    if (conVoz) leer(texto, acabar);
+    if (conVoz) void leer(d, acabar);
     let van = 0;
     reloj.current = window.setInterval(() => {
       if (enPantalla) setDichas((x) => Math.max(x, van + 1));
@@ -40,7 +39,7 @@ export function useGuion(alCambiar: (m: ModoEsfera) => void, voz: boolean, setVo
     /** Enciende o apaga la voz; devuelve si quedó encendida. */
     alternarVoz: () => {
       if (voz) { callar(); setVoz(false); poner('reposo'); return false; }
-      if (!vozLocal()) { toast('error', 'Este equipo no tiene una voz en español instalada. Eco sigue por escrito.'); return false; }
+      prepararVoz();
       setVoz(true);
       return true;
     },

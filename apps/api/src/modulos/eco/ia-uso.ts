@@ -1,5 +1,6 @@
 import { HttpError } from '@/lib/http';
 import { ej, tx, uno } from '@/lib/pg';
+import { nombreEco } from './voz-ajustes';
 import type { Quien } from '../agenda/comun';
 import { INICIO_DIA, INICIO_MES } from './ia-ajustes';
 
@@ -13,8 +14,8 @@ export async function apartar(q: Quien, x: Pedido, tope: { tope_mes: number; top
     const u = await uno<{ mes: string; hoy: string }>(`SELECT coalesce(sum(costo_usd), 0) AS mes,
         count(*) FILTER (WHERE usuario_id = :uid AND imagenes = 0 AND creado_en >= ${INICIO_DIA} AND (estado <> 'fallo' OR costo_usd > 0)) AS hoy
       FROM sistema.eco_ia_uso WHERE creado_en >= ${INICIO_MES}`, { uid: q.uid }, t);
-    if (!x.imagenes && Number(u?.hoy ?? 0) >= tope.tope_dia) throw new HttpError(429, `Ya hiciste tus ${tope.tope_dia} preguntas a la IA de hoy. Mañana puedes seguir; lo que Eco sabe no tiene límite.`, 'ia_tope_dia');
-    if (Number(u?.mes ?? 0) + x.costo > tope.tope_mes) throw new HttpError(429, 'La IA llegó a su tope de este mes. Lo que Eco sabe sigue sin límite.', 'ia_tope_mes');
+    if (!x.imagenes && Number(u?.hoy ?? 0) >= tope.tope_dia) throw new HttpError(429, `Ya hiciste tus ${tope.tope_dia} preguntas a la IA de hoy. Mañana puedes seguir; lo que ${await nombreEco()} sabe no tiene límite.`, 'ia_tope_dia');
+    if (Number(u?.mes ?? 0) + x.costo > tope.tope_mes) throw new HttpError(429, `La IA llegó a su tope de este mes. Lo que ${await nombreEco()} sabe sigue sin límite.`, 'ia_tope_mes');
     const f = await uno<{ id: number }>('INSERT INTO sistema.eco_ia_uso (usuario_id, proveedor, modelo, costo_usd, imagenes) VALUES (:uid, :proveedor, :modelo, :costo, :imagenes) RETURNING id',
       { uid: q.uid, proveedor: x.proveedor, modelo: x.modelo, costo: x.costo, imagenes: x.imagenes ?? 0 }, t);
     return Number(f?.id);
