@@ -12,8 +12,8 @@ export const HORAS_VENTANA = 24;
 export const MAX_MENSAJE_CHAT = 900;
 
 export type AutorMensaje = 'paciente' | 'recepcionista' | 'persona';
-export type EstadoMensaje = 'recibido' | 'enviando' | 'enviado' | 'entregado' | 'leido' | 'fallido';
-export interface MensajeChat { id: number; autor: AutorMensaje; quien: string | null; texto: string; estado: EstadoMensaje; error: string | null; en: string }
+export type EstadoMensajeChat = 'recibido' | 'enviando' | 'enviado' | 'entregado' | 'leido' | 'fallido';
+export interface MensajeChat { id: number; autor: AutorMensaje; quien: string | null; texto: string; estado: EstadoMensajeChat; error: string | null; en: string }
 export interface FilaConversacion {
   id: number; canal: CanalChat; nombre: string; telefono: string | null; estado: 'auto' | 'persona'; pendiente: boolean;
   ultimo: string; ultimo_autor: AutorMensaje; en: string;

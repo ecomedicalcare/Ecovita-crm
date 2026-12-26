@@ -1,4 +1,4 @@
-import type { CentroDoc, HacerEco, HechoEco, ImagenEco, InicioEco, NovedadesEco, PedirImagenEco, PreguntarEco, PreguntarIaEco, RespuestaEco, ResumenEco, VistoEco } from '@ecovita/shared';
+import type { CentroDoc, GloboEco, HacerEco, HechoEco, ImagenEco, InicioEco, NovedadesEco, PedirImagenEco, PreguntarEco, PreguntarIaEco, RespuestaEco, ResumenEco, VistoEco } from '@ecovita/shared';
 import { api, apiBlob } from '@/lib/api';
 import { invalidar } from '@/lib/consulta';
 
@@ -27,5 +27,8 @@ export const hacer = async (h: HacerEco) => {
 /** eco-5 · Lo que Eco dice por su cuenta. */
 export const CLAVE_NOVEDADES = `${B}novedades`;
 export const novedades = () => api<NovedadesEco>(CLAVE_NOVEDADES);
+/** eco-10 · Los mensajes del globito, ya con sus permisos. */
+export const CLAVE_GLOBO = `${B}globo`;
+export const globo = () => api<GloboEco>(CLAVE_GLOBO);
 export const marcarVisto = (v: VistoEco) => enviar<{ ok: true }>('visto', v);
 export const ajustar = (encendidos: boolean) => enviar<{ encendidos: boolean }>('ajustar', { encendidos });

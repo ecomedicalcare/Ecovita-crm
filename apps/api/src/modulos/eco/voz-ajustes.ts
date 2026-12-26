@@ -7,6 +7,7 @@ import { cfgTexto, recargarConfig } from '../acceso/config';
 import type { Peticion } from '../acceso/registro';
 import type { Quien } from '../agenda/comun';
 import { registrarLog } from '../perfil/registro';
+import { ajustesGlobo } from './globo-ajustes';
 import { INICIO_MES } from './ia-ajustes';
 
 /** eco-9 · El nombre, la personalidad y la voz de Eco. La clave de ElevenLabs se guarda cifrada y nunca sale de la API. */
@@ -39,7 +40,7 @@ export async function elevenLista(): Promise<{ a: AjustesVozEco; clave: string; 
 export async function identidad(): Promise<IdentidadEco> {
   const a = await ajustesVoz();
   const serie = createHash('sha256').update(JSON.stringify([a.eleven[a.personaje]?.id, a.modelo, a.nombre, a.pronunciacion])).digest('base64url').slice(0, 12);
-  return { serie, nombre: a.nombre, motor: a.motor === 'elevenlabs' && !(await elevenLista()) ? 'gratis' : a.motor, gratis: a.gratis, velocidad: a.velocidad, pronunciacion: a.pronunciacion };
+  return { serie, nombre: a.nombre, motor: a.motor === 'elevenlabs' && !(await elevenLista()) ? 'gratis' : a.motor, gratis: a.gratis, velocidad: a.velocidad, pronunciacion: a.pronunciacion, sitio: (await ajustesGlobo()).sitio };
 }
 
 export async function leerVoz(): Promise<PanelVozEco> {

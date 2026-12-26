@@ -90,6 +90,8 @@ export function useEco(pagina: string) {
     turnos, modo, setModo,
     pensando: turnos.some((t) => !t.respuesta && !t.error),
     escribir, hazlo, dejalo,
+    /** eco-10 · La pregunta que trae el globito: siempre a Eco, nunca a la IA de pago. */
+    consultar: (texto: string) => { setModo('eco'); agregar(texto, texto, { texto, pagina }); },
     deshacer: (t: Turno) => { if (t.hecho?.deshacer) void correr(t, { deshacer: t.hecho.deshacer }); },
     elegir: (e: ElegirEco) => agregar(e.txt, '', { pedido: e.pedido, pagina }),
     /** eco-7 · Lo que Eco no supo, a la IA de pago. */

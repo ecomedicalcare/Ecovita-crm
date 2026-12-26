@@ -24,7 +24,7 @@ permiso y con tope. Donde choque con `plan-asistente-ia.md` o `plan-eco-jarvis.m
 | eco-8 | Recepcionista en la página de reservas: contesta con reglas propias y sin gasto, busca turnos reales, manda al 911 si hay una alarma y ofrece «Que me llamen» (ficha en `modulos/eco.md`) | Publicada (26-dic-2026), PR #605 |
 | eco-8b | La misma recepcionista por WhatsApp e Instagram, directo con Meta (lo eligió Carlos el 26-dic-2026), y la bandeja Conversaciones (ficha en `modulos/conversaciones.md`) | Aprobada por Carlos (26-dic-2026), PR #609; falta probarla con cuentas reales |
 | eco-9 | Voces y nombre (Carlos, 26-dic-2026): ElevenLabs, 13 voces gratuitas (Kokoro y Supertonic 3) o la del equipo, con respaldo automático; personalidades y nombre a gusto | Aprobada por Carlos (26-dic-2026), PR #607 |
-| eco-10 | Globito que siempre enseña mensajes y dónde se ve Eco en cada equipo | Aprobada la propuesta, pendiente |
+| eco-10 | Globito que siempre enseña mensajes, con los de la clínica, y dónde se ve Eco en cada equipo | Construida, espera el visto bueno de Carlos con capturas |
 | eco-11 | Recorridos: quién los terminó, obligatorios por rol y textos editables | Aprobada la propuesta, pendiente |
 | eco-12 | Esfera y saludo a gusto | Aprobada la propuesta, pendiente |
 

@@ -7,6 +7,7 @@ import { Vacio } from '@/components/ecognia/Vacio';
 import { Skeleton } from '@/components/ui/skeleton';
 import { useConsulta } from '@/lib/consulta';
 import * as api from './api';
+import { Globito } from './Globito';
 import { IaPago } from './IaPago';
 import { useNombreEco } from '@/marco/eco/identidad';
 import { Recepcionista } from './Recepcionista';
@@ -75,6 +76,11 @@ export function AsistenteEco() {
   const zona = useRef<HTMLDivElement>(null);
   // La fila enseñada desaparece con su botón: el foco pasa a la lista
   const cerrar = () => { setP(null); setTimeout(() => { if (document.activeElement === document.body) zona.current?.focus(); }, 350); };
+  // Con el globito a medio cambiar, pregunta antes de soltar la pestaña (igual que al salir de la sección)
+  const cambiar = async (v: string) => {
+    if (document.querySelector('[data-cfg-sucio]') && !(await confirmar({ title: 'Tienes cambios sin guardar', html: 'Si cambias de pestaña, los cambios se pierden.', confirmButtonText: 'Salir sin guardar' })).isConfirmed) return;
+    setVer(v);
+  };
   if (!d) return error ? <Vacio caso="error" titulo="No se pudo cargar el asistente" detalle={error} onReintentar={recargar} />
     : <div className="flex flex-col gap-6" aria-busy="true"><Skeleton className="h-24" /><Skeleton className="h-64" /></div>;
   const r = d.resumen, pct = (a: number, b: number) => (b ? `${Math.round((a / b) * 100)} %` : 'Sin datos');
@@ -83,8 +89,8 @@ export function AsistenteEco() {
       <TarjetasCifra etiqueta="Últimos 30 días" className="max-lg:grid max-lg:grid-cols-2 xxs:grid-cols-1" cifras={[
         { icono: 'message-circle-question', etiqueta: 'Preguntas en 30 días', valor: r.preguntas }, { icono: 'circle-check', etiqueta: 'Contestadas', valor: pct(r.contestadas, r.preguntas) },
         { icono: 'smile', etiqueta: 'Dijeron que sirvió', valor: r.sirvio }, { icono: 'circle-x', etiqueta: 'Dijeron que no', valor: r.no_sirvio }]} />
-      <PestanasGoo etiqueta={`Qué ver de ${nombre}`} controla="eco-admin" activa={ver} onCambiar={setVer} pestanas={[{ valor: 'pendientes', etiqueta: 'Pendientes' }, { valor: 'frases', etiqueta: 'Enseñadas' }, { valor: 'voz', etiqueta: 'Voz y nombre' }, { valor: 'ia', etiqueta: 'IA de pago' }, { valor: 'recepcion', etiqueta: 'Recepcionista' }]} />
-      <div id="eco-admin" className="flex flex-col gap-6">{ver === 'ia' ? <IaPago /> : ver === 'voz' ? <VozNombre /> : ver === 'recepcion' ? <Recepcionista /> : <><div ref={zona} tabIndex={-1} role="group" aria-label={`Preguntas de ${nombre}`}><Lista etiqueta={`Preguntas de ${nombre}`}>
+      <PestanasGoo etiqueta={`Qué ver de ${nombre}`} controla="eco-admin" activa={ver} onCambiar={(v) => void cambiar(v)} pestanas={[{ valor: 'pendientes', etiqueta: 'Pendientes' }, { valor: 'frases', etiqueta: 'Enseñadas' }, { valor: 'voz', etiqueta: 'Voz y nombre' }, { valor: 'globo', etiqueta: 'Globito' }, { valor: 'ia', etiqueta: 'IA de pago' }, { valor: 'recepcion', etiqueta: 'Recepcionista' }]} />
+      <div id="eco-admin" className="flex flex-col gap-6">{ver === 'ia' ? <IaPago /> : ver === 'voz' ? <VozNombre /> : ver === 'globo' ? <Globito /> : ver === 'recepcion' ? <Recepcionista /> : <><div ref={zona} tabIndex={-1} role="group" aria-label={`Preguntas de ${nombre}`}><Lista etiqueta={`Preguntas de ${nombre}`}>
         {ver === 'pendientes' ? <Pendientes d={d} onEnsenar={setP} /> : <Ensenadas d={d} />}
       </Lista></div>
       <p className="m-0 text-xs text-muted-foreground">{nombre} contesta con la guía de Ecognia, sin gastar nada. De lo que no supo contestar guarda la pregunta 90 días, sin nombres, cédulas ni teléfonos.</p></>}</div>

@@ -1,5 +1,5 @@
 import { createHmac, timingSafeEqual } from 'node:crypto';
-import type { CanalChat, EstadoMensaje } from '@ecovita/shared';
+import type { CanalChat, EstadoMensajeChat } from '@ecovita/shared';
 
 /** eco-8b · Lo que manda Meta: revisar la firma y sacar los mensajes. Puro. */
 export function firmaValida(crudo: string, firma: string | null, secretos: readonly string[]): boolean {
@@ -16,7 +16,7 @@ export interface Entrante {
   /** Nota de voz, foto, archivo…: no se descarga ni se entiende. */
   adjunto: boolean; en: Date;
 }
-export interface Aviso { externo: string; estado: EstadoMensaje; error: string | null }
+export interface Aviso { externo: string; estado: EstadoMensajeChat; error: string | null }
 export interface Eco { contacto: string; externo: string; texto: string }
 export interface Lote { entrantes: Entrante[]; avisos: Aviso[]; ecos: Eco[]; borrados: string[] }
 
@@ -27,7 +27,7 @@ const t = (x: unknown) => (typeof x === 'string' ? x : typeof x === 'number' ? S
 const MAX = 4000;
 const ADJUNTO: Record<string, string> = { audio: 'Nota de voz', voice: 'Nota de voz', image: 'Foto', video: 'Video', document: 'Documento', file: 'Documento', sticker: 'Sticker', location: 'Ubicación', contacts: 'Contacto', share: 'Publicación compartida', story_mention: 'Mención en una historia', ig_reel: 'Reel', reel: 'Reel' };
 const fecha = (n: number) => (Number.isFinite(n) && n > 0 ? new Date(n) : new Date());
-const ESTADO: Record<string, EstadoMensaje> = { sent: 'enviado', delivered: 'entregado', read: 'leido', failed: 'fallido' };
+const ESTADO: Record<string, EstadoMensajeChat> = { sent: 'enviado', delivered: 'entregado', read: 'leido', failed: 'fallido' };
 
 function whatsapp(cuerpo: O, numero: string, r: Lote) {
   for (const e of l(cuerpo.entry)) for (const c of l(e.changes)) {

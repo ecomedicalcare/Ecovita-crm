@@ -7,6 +7,13 @@
   --animate-eco-abre: eco-abre 0.9s cubic-bezier(0.4, 0, 0.2, 1) backwards;
   --animate-eco-cierra: eco-cierra 0.45s cubic-bezier(0.5, 0, 0.15, 1) both;
   --animate-eco-orbe: spin 9s linear infinite;
+  --animate-eco-globo: eco-globo 0.32s cubic-bezier(0.34, 1.4, 0.64, 1) both;
+  @keyframes eco-globo {
+    from {
+      opacity: 0;
+      transform: translateY(var(--eco-sale, 8px)) scale(0.94);
+    }
+  }
   /* El fondo nace del botón que lo abrió: escena.ts le da el punto */
   @keyframes eco-abre {
     from {
@@ -110,16 +117,16 @@ html:has(.eco-capa) .esquina-tareas {
 @utility eco-aviso {
   z-index: 901;
   right: 1.5rem;
-  bottom: 1.5rem;
+  bottom: calc(1.5rem + var(--eco-piso, 0rem));
   width: 22rem;
-  max-height: calc(100dvh - 7rem);
+  max-height: calc(100dvh - 7rem - var(--eco-piso, 0rem));
   @media (width < 48rem) {
     left: 1rem;
     right: 1rem;
-    bottom: calc(6.5rem + env(safe-area-inset-bottom));
+    bottom: calc(6.5rem + var(--eco-piso, 0rem) + env(safe-area-inset-bottom));
     width: auto;
     max-width: 26rem;
-    max-height: calc(100dvh - 12rem);
+    max-height: calc(100dvh - 12rem - var(--eco-piso, 0rem));
     margin-left: auto;
   }
 }
@@ -127,6 +134,92 @@ html:has(.eco-aviso) .esquina-tareas {
   visibility: hidden;
 }
 html:has(.eco-capa, .eco-panel) .eco-aviso {
+  visibility: hidden;
+}
+/* eco-10 (Carlos, 26-dic-2026): la esfera abajo a la derecha, por equipo (Configuraciones › Asistente IA › Globito). `--eco-piso`
+   es lo que ocupa: los avisos de esa esquina suben y la página deja sitio al final, así no tapa el último botón. */
+@utility eco-flotante {
+  z-index: 900;
+  right: 1.5rem;
+  bottom: 1.5rem;
+  @media (width < 48rem) {
+    right: 1rem;
+    bottom: calc(6rem + env(safe-area-inset-bottom));
+  }
+}
+html[data-eco-abajo] {
+  --eco-piso: 4rem;
+}
+@media (width < 48rem) {
+  /* La barra de guardar puede ir en 2 filas: la esfera queda encima (kit/estilos/16-barra-fija.css). Acostado va en una */
+  html:has(.ck-barra-fija) .eco-flotante {
+    bottom: 16rem;
+    @media (max-height: 500px) and (orientation: landscape) {
+      bottom: 11.5rem;
+    }
+  }
+}
+html[data-eco-abajo] main[data-marco] {
+  margin-bottom: var(--eco-piso, 0rem);
+}
+html[data-eco-abajo] .esquina-tareas {
+  bottom: calc(1.25rem + var(--eco-piso, 0rem));
+  @media (width < 48rem) {
+    bottom: calc(6rem + var(--eco-piso, 0rem) + env(safe-area-inset-bottom));
+  }
+}
+/* El panel de un recorrido ocupa la derecha: la esfera se corre con la página */
+@media (width >= 64rem) {
+  html:has(.eco-panel) .eco-flotante {
+    right: 27.75rem;
+  }
+}
+/* El globito: Globo.tsx mide su esfera y le da la orilla (--eco-der), la altura (--eco-alto) y dónde va el pico */
+@utility eco-globo {
+  z-index: 902;
+  right: var(--eco-der, 1.5rem);
+  width: max-content;
+  max-width: min(18rem, calc(100vw - 2rem));
+  &::after {
+    content: '';
+    position: absolute;
+    right: calc(var(--eco-pico, 1.75rem) - 6px);
+    width: 12px;
+    height: 12px;
+    background: inherit;
+    border: inherit;
+    transform: rotate(45deg);
+    clip-path: polygon(100% 0, 100% 100%, 0 100%);
+  }
+  &[data-ancla='abajo'] {
+    bottom: var(--eco-alto, 6rem);
+    &::after {
+      bottom: -7px;
+    }
+  }
+  &[data-lado]::after {
+    display: none;
+  }
+  &[data-ancla='cabecera'] {
+    --eco-sale: -8px;
+    top: var(--eco-alto, 4rem);
+    &::after {
+      top: -7px;
+      transform: rotate(225deg);
+    }
+  }
+}
+/* Nunca sobre una ventana, un recorrido ni otro aviso */
+html:has(
+    .eco-noche[role='dialog'],
+    .eco-capa,
+    .eco-panel,
+    .eco-aviso,
+    .ck-modal-ov,
+    .ck-drawer.is-open,
+    #crmHeader [aria-expanded='true']
+  )
+  .eco-globo {
   visibility: hidden;
 }
 /* El panel de los recorridos (Carlos, 25-dic-2026): la pantalla se corre y le deja sitio, así nada queda debajo */
