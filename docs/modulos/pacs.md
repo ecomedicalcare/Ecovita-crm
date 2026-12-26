@@ -846,3 +846,20 @@ cuenta; lo que le falta está al final. Sin migraciones.
   «Diseño libre», «Ver PDF», «Enviar informe», «Abrir visor», «Volver a PACS», «Descargar PDF/ZIP», plurales reales en vez
   de «(s)» y avisos concretos en lugar de «Listo».
 - **M6 (pruebas):** 167 pruebas unitarias de PACS y 9 de punta a punta en verde; nueva `63-pacs-salir-sin-guardar`.
+  El probador de botones pulsó todo (≈ 270 controles, sin el visor) y encontró 4 fallos, ya arreglados: el editor de
+  plantilla se rompía al entrar desde el menú ⋯ o «Nueva plantilla» (TipTap daba un editor sin `storage` un instante);
+  «Descargar el instalador» navegaba al inicio (`BotonEnlace` con `download` ahora es un enlace normal); el doble clic en
+  «Guardar borrador» mandaba dos guardados; mandar a la papelera desde el detalle volvía a pedir el estudio borrado (404).
+- **M7 (cierre):** espaciado de las tarjetas de plantillas (relleno parejo 24/16, botones a 8 px), casilla «Listo» de la
+  guía a 48 px en táctil, filtros con relleno 24 en escritorio y clases fuera de la escala corregidas. Capturas de cierre
+  en `/mnt/project-files/pacs-cierre/`: sin desbordes, sin errores de consola ni peticiones fallidas. Peso igual que en M0
+  (`/pacs` 538 KB, `/pacs/1` 967 KB, `/pacs/plantillas` 468 KB). El salto que marca `capturas.cjs` en el mapa a 390 px
+  (0,07–0,22, variable) sale de la captura de página completa: medido sin ella da 0.
+
+**Quedan fuera (del kit, cambian todos los módulos):** el `Interruptor` mide 24 px de alto en táctil y la casilla de cada
+fila de `Tabla` (`Marca`) es angosta; en `/pacs/nuevo` a 390 px «Paciente nuevo» puede quedar bajo la barra inferior
+hasta desplazar.
+
+**Lo que le falta al visor (`estudio/visor/`, para cuando Carlos diga):** la pasada M0–M7 completa; `Visor.tsx:50` busca
+capas abiertas con `document.querySelector('.ck-modal, .ck-drawer, .ck-modal-ov')` y debe usar `hayCapaAbierta()` del
+kit; el texto de confirmar «Eliminar» → «Eliminar imagen»; y el peso de `/pacs/1` (967 KB), que es casi todo del visor.

@@ -12,7 +12,7 @@ import { err, exigir, id, log, puede, s, type Entrada, type Quien } from '../com
  */
 export async function exigirSinFirma(estudioId: number, que: string, c?: Cliente) {
   const f = await uno(`SELECT 1 FROM pacs.informes WHERE estudio_id = :e AND deleted_at IS NULL AND estado_informe = 'final' LIMIT 1`, { e: estudioId }, c);
-  if (f) throw err(`El informe de este estudio está firmado: ${que} cambiaría lo que el médico firmó. Usa «Re-editar informe firmado» y vuelve a firmar (queda una versión nueva con su motivo).`, 409, 'firmado');
+  if (f) throw err(`El informe de este estudio está firmado: ${que} cambiaría lo que el médico firmó. Usa «Corregir informe firmado» y vuelve a firmar (queda una versión nueva con su motivo).`, 409, 'firmado');
 }
 
 /**

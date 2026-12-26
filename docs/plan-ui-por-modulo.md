@@ -127,7 +127,7 @@ mayor a menor CSS viejo. Medido el 9-dic (usos de clases `ck-*` en el TSX · lí
 | 8 | Inventario e Ítems | 358 / 273 | 237 / 241 | ✅ Completo M0–M7 (25-dic-2026, hilo «Pasar Inventario e Ítems por las 8 fases») |
 | 9 | Documentos clínicos: Recetas y Órdenes, Certificados, Notas, Médico-legales, Plantillas, Vademécum | 46 … 227 | hasta 2355 | Médico-legales tiene la hoja más grande |
 | 10 | Evaluaciones, Reporte de salud y Empresas | 434 / 209 / 320 | 771 / 163 / 0 | ✅ Completo M0–M7 (26-dic-2026, hilo «Pasar Evaluaciones, Reporte de salud y Empresas por las 8 fases»; Evaluación médica el 25-dic) |
-| 11 | PACS | 652 | 970 | |
+| 11 | PACS | 652 | 970 | ✅ M0–M7 salvo el visor (26-dic-2026, hilo «Pasar PACS por las 8 fases»); el visor espera a Carlos |
 | 12 | Configuración | 700 | 970 | ✅ Completo M0–M7 (26-dic-2026, hilo «Pasar Configuración por las 8 fases»; PACS solo en su aspecto) |
 | 13 | Médicos, Usuarios, Perfil, Contactos, Seguros, Reportes, Ayuda, Certificación y Migración | ≤ 176 | ≤ 199 | ✅ Completo M0–M7 (26-dic-2026, hilo «Pasar Usuarios, Contactos, Seguros, Reportes y otros chicos por las 8 fases»; Médicos antes) |
 
