@@ -35,6 +35,10 @@ test('la consulta no se cae ni agrega lo que nadie eligió', async ({ page, requ
   await expect(page.getByRole('button', { name: 'Hoy', exact: true })).toBeVisible();
   await expect(page.getByRole('button', { name: 'Borrar', exact: true })).toHaveCount(0);
   await page.keyboard.press('Escape');
+  // Mientras el calendario se cierra ya se puede escribir en otro campo: el foco no regresa solo a la fecha
+  await motivo.focus();
+  await page.waitForTimeout(500);
+  await expect(motivo).toBeFocused();
   await expect(motivo).toHaveValue('Texto que no se puede perder');
 
   // BTN-2: con la caja ya vacía, un segundo Enter no agrega una sugerencia
