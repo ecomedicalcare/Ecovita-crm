@@ -19,7 +19,7 @@ const boton = (t: Tema): TemaEco => ({ id: t.id, titulo: t.titulo });
 export const visibles = (q: Quien, ids: readonly string[] = []) => ids.flatMap((id) => { const t = temaPorId.get(id); return t && puedeTema(q, t) ? [boton(t)] : []; });
 
 let indice: { clave: string; ix: Indice } | null = null;
-async function indiceActual(): Promise<Indice> {
+export async function indiceActual(): Promise<Indice> {
   const extra = await frasesEnsenadas(), clave = JSON.stringify(extra);
   if (indice?.clave !== clave) indice = { clave, ix: indexar(TEMAS, extra) };
   return indice.ix;
@@ -30,12 +30,12 @@ const GRACIAS = /^(muchas |mil )?(gracias|ok|okey|listo|perfecto|entendido|excel
 
 const CORTESIAS = new Set(['general.saludo', 'general.gracias']);
 
-type Cuerpo = Omit<RespuestaEco, 'turno' | 'voz'>;
+export type Cuerpo = Omit<RespuestaEco, 'turno' | 'voz'>;
 /** Lo que se lee en voz alta: el título y el texto, o solo un aviso si la respuesta nombra a un paciente. */
-const hablado = (c: Cuerpo, tema: string | null) => (c.propuesta ? 'Lo tengo listo. Revísalo en la pantalla y dime si lo hago.' : c.elegir ? 'Hay varias. Elige una en la pantalla.' : c.resultado === 'respuesta' && tema && temaPorId.get(tema)?.reservado ? 'La respuesta está en la pantalla.' : `${c.titulo}. ${c.texto.replaceAll('**', '')}${c.pasos.length ? ' Los pasos están en la pantalla.' : ''}`);
-const vacia: Omit<Cuerpo, 'resultado' | 'titulo' | 'texto'> = { pasos: [], acciones: [], opciones: [], relacionadas: [] };
+export const hablado = (c: Cuerpo, tema: string | null) => (c.propuesta ? 'Lo tengo listo. Revísalo en la pantalla y dime si lo hago.' : c.elegir ? 'Hay varias. Elige una en la pantalla.' : c.resultado === 'respuesta' && tema && temaPorId.get(tema)?.reservado ? 'La respuesta está en la pantalla.' : `${c.titulo}. ${c.texto.replaceAll('**', '')}${c.pasos.length ? ' Los pasos están en la pantalla.' : ''}`);
+export const vacia: Omit<Cuerpo, 'resultado' | 'titulo' | 'texto'> = { pasos: [], acciones: [], opciones: [], relacionadas: [] };
 
-async function contestar(q: Quien, t: Tema, l: Pick<Lectura, 'periodo' | 'dudosa' | 'mias'> = { periodo: null, dudosa: false, mias: false }): Promise<Cuerpo> {
+export async function contestar(q: Quien, t: Tema, l: Pick<Lectura, 'periodo' | 'dudosa' | 'mias'> = { periodo: null, dudosa: false, mias: false }): Promise<Cuerpo> {
   if (!puedeTema(q, t)) {
     return { ...vacia, resultado: 'sin_permiso', titulo: t.titulo, texto: t.cifra ? SIN_CIFRAS : SIN_PERMISO };
   }

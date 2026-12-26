@@ -102,7 +102,7 @@ test('el chat: contesta, lleva a la pantalla, y aprende lo que no sabía', async
   await expect(eco.getByRole('heading', { name: 'Registrar un paciente' })).toBeVisible();
   await eco.getByRole('button', { name: 'Cerrar' }).click();
   // Quitarla la olvida
-  await page.getByRole('radio', { name: /Enseñadas/ }).click();
+  await page.getByRole('tab', { name: /Enseñadas/ }).click();
   await page.getByRole('button', { name: `Quitar «${NUEVA}»` }).click();
   await page.getByRole('button', { name: 'Quitar', exact: true }).last().click();
   await expect(page.getByRole('button', { name: `Quitar «${NUEVA}»` })).toHaveCount(0);

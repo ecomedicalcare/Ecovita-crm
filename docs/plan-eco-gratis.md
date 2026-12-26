@@ -18,14 +18,16 @@ permiso y con tope. Donde choque con `plan-asistente-ia.md` o `plan-eco-jarvis.m
 | eco-3 | Recorridos: se elige un módulo y Eco lo enseña en su propia pantalla, paso a paso. Carlos la pidió antes que eco-2 (25-dic-2026) | Construida; Carlos pidió el desglose del módulo en un panel lateral en pantallas grandes (hecho). Publicada, PR #586 |
 | eco-4 | Guía del resto de los módulos | Publicada (26-dic-2026), PR #589, con las cifras del negocio solo para quien tenga el permiso |
 | eco-5 | Autonomía: el resumen del día, lo que queda por la tarde, la semana del negocio (con permiso) y lo nuevo, dentro de Ecognia | Publicada (26-dic-2026), PR #594 |
-| eco-6 | Acciones, siempre con confirmación «Sí, hazlo»: tareas propias y citas (confirmar, llegada) | Construida (26-dic-2026), espera la aprobación de Carlos |
-| eco-7 | IA de pago opcional, con permiso y tope | Pendiente |
+| eco-6 | Acciones, siempre con confirmación «Sí, hazlo»: tareas propias y citas (confirmar, llegada) | Aprobada por Carlos (26-dic-2026), PR #600 |
+| eco-7 | IA de pago opcional, con permiso por persona y tope. Apagada de fábrica | Construida (26-dic-2026), espera la aprobación de Carlos |
 | eco-8 | Recepcionista (`plan-recepcionista-ia.md`) | Pendiente |
 
 ## Reglas
 1. **No adivina.** Si dos temas se parecen, pregunta cuál; si no lo sabe, lo dice y lo anota.
 2. **Permisos.** Cada tema lleva su permiso `puede_*`, revisado en la API antes de leer un dato o contar los pasos.
-3. **Nada sale de Ecognia.** Sin servicios externos en eco-1 a eco-6.
+3. **Nada sale de Ecognia, salvo con la IA de pago.** Si está encendida y la persona toca «Preguntarle a la IA», sale su
+   pregunta sin nombres, correos ni números largos, y los temas de la guía que ella puede ver. Nunca una cifra ni un dato del
+   centro. Si no se pueden quitar los nombres, no sale nada.
 4. **Privacidad.** Solo se guarda el texto de lo que no supo, dudó o no sirvió; se le quitan correos, números largos y los
    nombres que reconoce (con mayúscula). Se borra a los 90 días. La conversación vive solo en la memoria de la pestaña.
 5. **La guía dice lo que la pantalla dice.** Quien cambie un botón o un flujo de Agenda, Pacientes o Ventas actualiza su

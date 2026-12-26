@@ -55,7 +55,7 @@ export async function leerSeccion(q: Quien, tab: string): Promise<DatosSeccionCf
     diarios: await sel(`SELECT id::int AS id, coalesce(codigo, '') || ' — ' || nombre AS lbl FROM contabilidad.diarios WHERE deleted_at IS NULL AND coalesce(estatus, 'activo') = 'activo' ORDER BY nombre`) });
   if (tab === 'facturacion') extra.pdf = await ajustesPdf();
   // ia-inf-1: qué módulos usan la IA (cada uno se enciende en su propia sección)
-  if (tab === 'ia') extra.usos = { pacs: await cfgBool('pacs_ia_activa', true), evaluaciones: await cfgBool('eval_ia_activa', false), gasto: (await cfgTexto('gx_ia_activa', '1')) === '1', servidor: !!env().ANTHROPIC_API_KEY };
+  if (tab === 'ia') extra.usos = { pacs: await cfgBool('pacs_ia_activa', true), evaluaciones: await cfgBool('eval_ia_activa', false), gasto: (await cfgTexto('gx_ia_activa', '1')) === '1', eco: await cfgBool('eco_ia_activa', false), servidor: !!env().ANTHROPIC_API_KEY };
   if (tab === 'perfil_tributario') Object.assign(extra, { rnc: await cfgTexto('clinic_rnc', ''), razon: (await cfgTexto('clinic_name', '')) || (await cfgTexto('clinic_nombre_com', '')) });
   const ultimo = await uno<{ fecha: string; por: string }>(`SELECT to_char(a.creado_en AT TIME ZONE 'America/Santo_Domingo', 'DD/MM/YYYY HH24:MI') AS fecha,
       coalesce((SELECT coalesce(nullif(x.nombre, ''), x.usuario) FROM seguridad.usuarios x WHERE x.id = a.usuario_id), '') AS por

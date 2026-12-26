@@ -8,7 +8,7 @@ import { traducir, type Pedido, type Respuesta } from './proveedor';
  */
 interface RespOpenAi {
   error?: { message?: string };
-  usage?: { total_tokens?: number };
+  usage?: { total_tokens?: number; prompt_tokens?: number };
   choices?: { finish_reason?: string; message?: { content?: string | null; refusal?: string | null } }[];
 }
 
@@ -28,5 +28,6 @@ export async function conOpenAi(c: ConfigIa, x: Pedido): Promise<Respuesta> {
   if (m?.refusal) throw err('La IA no quiso responder esta consulta. Reformúlala o escribe el informe a mano.', 422, 'ia_rechazo');
   const texto = (m?.content ?? '').trim();
   if (!texto) throw err(j.choices?.[0]?.finish_reason === 'length' ? 'La respuesta de la IA quedó cortada. Intenta de nuevo.' : 'La IA no devolvió texto en su respuesta.', 502, 'ia_vacia');
-  return { texto, tokens: j.usage?.total_tokens ?? 0 };
+  const tokens = j.usage?.total_tokens ?? 0, entrada = j.usage?.prompt_tokens ?? 0;
+  return { texto, tokens, entrada, salida: Math.max(0, tokens - entrada) };
 }

@@ -199,7 +199,7 @@ function Interior({ eco, pagina, onCerrar, onIrse, volver, abierto, voz, setVoz,
             <div className="flex min-h-0 flex-1 flex-col max-xs:flex-none lg:w-sm lg:flex-none lg:rounded-xl lg:border lg:border-menta/40 lg:bg-noche-2/80 lg:p-4 apaisado:flex-none"><Recorridos onElegir={onRecorrer} /></div>
           </div>
         )}
-        {vista === 'chat' && <>{hueco('h-16 flex-none', 'Volver a la esfera')}<Conversacion eco={eco} onAccion={ir} onTocar={tocar} /></>}
+        {vista === 'chat' && <>{hueco('h-16 flex-none', 'Volver a la esfera')}<Conversacion eco={eco} ia={!!ini?.ia} onAccion={ir} onTocar={tocar} /></>}
       </main>
 
       <footer className={cn('relative mx-auto flex w-full max-w-3xl flex-col gap-2', vista === 'recorridos' && 'max-xs:hidden lg:max-w-none lg:pr-102 apaisado:hidden')}>
