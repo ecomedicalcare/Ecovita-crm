@@ -18,7 +18,7 @@ export const QUEDA = {
   pacs: ['plantillas_categorias', 'plantillas_informe', 'tipo_categoria', 'equipos', 'frases', 'ia_memoria', 'plantillas_versiones', 'puentes'],
   seguridad: ['aceptaciones_legales', 'cambios_password', 'dispositivos_confianza', 'llaves_acceso', 'rol_permisos', 'sesion_nombres', 'sesiones',
     'panel_perfil', 'usuario_panel', 'usuario_permisos', 'usuario_preferencias', 'usuarios'],
-  sistema: ['configuracion', 'dias_festivos', 'eco_avisos', 'eco_frases', 'eco_ia_uso', 'feriados', 'horarios_atencion', 'migraciones', 'recepcion_respuestas', 'respaldo_claves', 'respaldos'],
+  sistema: ['configuracion', 'dias_festivos', 'eco_avisos', 'eco_frases', 'eco_ia_uso', 'eco_voz_uso', 'feriados', 'horarios_atencion', 'migraciones', 'recepcion_respuestas', 'respaldo_claves', 'respaldos'],
   ventas: ['numeracion', 'pos_bloques', 'pos_equipos'],
 };
 
@@ -81,5 +81,6 @@ export const DUDOSAS = {
   'sistema.eco_frases': 'Se queda lo que se le enseñó a Eco (frases, sin datos de pacientes); se borran las preguntas anotadas.',
   'sistema.recepcion_respuestas': 'Se queda lo que se le enseñó a la recepcionista en línea; se borran las preguntas de los pacientes.',
   'sistema.eco_ia_uso': 'Se queda lo gastado en la IA de pago de Eco (sin el texto ni pacientes), para que el tope del mes siga contando.',
+  'sistema.eco_voz_uso': 'Se queda lo gastado en la voz de ElevenLabs (cuántas letras, sin el texto ni pacientes), para que el tope del mes siga contando.',
   'documentos.plantillas': 'Se quedan los diseños de hoja y las paletas; se borran las visitas del portal y los registros de validación del QR.',
 };
