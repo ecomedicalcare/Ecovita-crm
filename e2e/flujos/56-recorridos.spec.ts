@@ -1,6 +1,6 @@
 /**
  * Flujo 56 · eco-3: elegir un módulo y Eco lo enseña en su propia pantalla. Comprueba que cada recorrido encuentra lo que
- * señala (si un módulo cambia de nombre un botón, aquí se ve), que respeta los permisos y que no toca nada. Datos FICTICIOS.
+ * señala (si un módulo cambia de nombre un botón, aquí se ve), que respeta los permisos y que no toca nada (solo anota por dónde va, eco-11). Datos FICTICIOS.
  */
 import { expect, test, type Page } from '@playwright/test';
 import { CLAVES_RECORRIDO } from '@ecovita/shared';
@@ -23,7 +23,7 @@ test('en pantalla grande: el panel con el desglose, tocar una parte y pasar a ot
   const escrituras: string[] = [];
   await preparar(page);
   const eco = await elegir(page);
-  page.on('request', (r) => { if (r.method() !== 'GET' && !/\/auth\//.test(r.url())) escrituras.push(r.url()); });
+  page.on('request', (r) => { if (r.method() !== 'GET' && !/\/auth\/|\/eco\/recorrido$/.test(r.url())) escrituras.push(r.url()); });
   await eco.getByRole('searchbox', { name: 'Buscar un recorrido' }).fill('agen');
   await eco.getByRole('button', { name: 'Agenda', exact: true }).click();
   const panel = page.locator('[data-eco-recorrido="agenda"] [data-eco-panel]'), partes = panel.getByRole('list', { name: 'Partes de Agenda' });

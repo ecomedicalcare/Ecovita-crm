@@ -3,6 +3,7 @@ import { Dialog as D } from 'radix-ui';
 import { Boton, BotonIcono } from '@/kit';
 import { Progress } from '@/components/ui/progress';
 import { cn } from '@/lib/utils';
+import { OpinionRecorrido } from './OpinionRecorrido';
 import { OrbeEco } from './OrbeEco';
 import type { VistaRecorrido } from './Recorrido';
 
@@ -28,6 +29,7 @@ export function TarjetaRecorrido({ v, caja, onOtro }: { v: VistaRecorrido; caja:
         </ol>
       )}
       {paso && <Progress aria-hidden="true" className="h-1 flex-none" value={(n / total) * 100} />}
+      {v.opinar && <OpinionRecorrido valor={v.opinion} onOpinar={v.opinar} />}
       {pasos && (
         <div className="flex flex-none flex-wrap justify-end gap-2">
           {fin || !total ? <><Boton className={ALTO} onClick={v.salir}>Terminar</Boton><Boton variante="primary" icono="compass" className={ALTO} onClick={onOtro}>Otro recorrido</Boton></>

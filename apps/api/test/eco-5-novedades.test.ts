@@ -2,7 +2,7 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 type Fila = { encendidos: boolean; dia: string | null; cierre: string | null; semana: string | null; vistos: Record<string, number> };
-const m = vi.hoisted(() => ({ ahora: '2026-12-22 09:00:00', fila: null as unknown, puedeSemana: false, tarjetas: [] as unknown[], fallas: [] as string[], total: 1000, ej: [] as { q: string; p: Record<string, unknown> }[] }));
+const m = vi.hoisted(() => ({ ahora: '2026-12-22 09:00:00', fila: null as unknown, puedeSemana: false, tarjetas: [] as unknown[], fallas: [] as string[], bienvenida: true, apagados: [] as string[], total: 1000, ej: [] as { q: string; p: Record<string, unknown> }[] }));
 vi.mock('@/lib/pg', () => ({
   uno: vi.fn(async (q: string) => (q.includes('eco_avisos') ? m.fila : { atendidas: 12, nuevos: 3 })),
   ej: vi.fn(async (q: string, p: Record<string, unknown>) => { m.ej.push({ q, p }); return 1; }), sel: vi.fn(async () => []),
@@ -16,6 +16,8 @@ vi.mock('../src/modulos/tablero/cache', () => ({ enCache: (_c: string, _t: numbe
 vi.mock('../src/modulos/agenda/dinero', () => ({ movimientos: async () => [{ monto: 800 }, { monto: -100 }] }));
 vi.mock('../src/modulos/reportes/comercial', () => ({ totales: async (d: string) => ({ total: d === '2026-12-14' ? m.total : m.total && 800 }) }));
 vi.mock('../src/modulos/tesoreria/comun', () => ({ dinero: (v: number) => `RD$ ${v.toFixed(2)}` }));
+vi.mock('../src/modulos/eco/recorridos-ajustes', () => ({ ajustesRecorridos: async () => ({ bienvenida: m.bienvenida, apagados: m.apagados }) }));
+vi.mock('../src/modulos/eco/voz-ajustes', () => ({ nombreEco: async () => 'Luna' }));
 vi.mock('../src/modulos/eco/resumen', () => ({ veSemana: async () => m.puedeSemana, resumenEco: async () => ({ frase: '', tarjetas: m.tarjetas, fallas: m.fallas }) }));
 
 const { novedades, marcarVisto, ajustar } = await import('../src/modulos/eco/novedades');
@@ -25,11 +27,29 @@ const t = (clave: string, valor: number, aviso = true, dinero = false) => ({ cla
 const HOY = '2026-12-22', LUNES = '2026-12-21';
 const fila = (x: Partial<Fila> = {}): Fila => ({ encendidos: true, dia: HOY, cierre: null, semana: LUNES, vistos: {}, ...x });
 const tipos = async () => (await novedades(q)).novedades.map((x) => x.tipo);
-beforeEach(() => { Object.assign(m, { ahora: `${HOY} 09:00:00`, fila: fila(), puedeSemana: false, tarjetas: [], fallas: [], total: 1000, ej: [] }); });
+beforeEach(() => { Object.assign(m, { ahora: `${HOY} 09:00:00`, fila: fila(), puedeSemana: false, tarjetas: [], fallas: [], bienvenida: true, apagados: [], total: 1000, ej: [] }); });
+
+describe('la bienvenida (eco-11)', () => {
+  it('sale una sola vez, antes que lo demás y con el nombre de la clínica; al cerrarla queda anotada', async () => {
+    m.fila = { ...fila(), bienvenida: false };
+    const r = (await novedades(q)).novedades;
+    expect(r[0]).toMatchObject({ tipo: 'bienvenida', titulo: 'Hola, soy Luna', accion: { tipo: 'recorrido', clave: 'general' } });
+    await marcarVisto(q, { tipo: 'bienvenida' });
+    expect(m.ej.at(-1)!.q).toContain('bienvenida = now()');
+    m.fila = { ...fila(), bienvenida: true };
+    expect(await tipos()).toEqual([]);
+  });
+  it('apagada, o con ese recorrido apagado, no sale', async () => {
+    m.fila = { ...fila(), bienvenida: false }; m.bienvenida = false;
+    expect(await tipos()).toEqual([]);
+    m.bienvenida = true; m.apagados = ['general'];
+    expect(await tipos()).toEqual([]);
+  });
+});
 
 describe('el día', () => {
   it('sale la primera vez del día, también a quien nunca lo ha visto, y sin dinero', async () => {
-    m.fila = null;
+    m.fila = null; m.bienvenida = false;
     m.tarjetas = [t('agenda', 4, false), t('ventas', 9000, false, true), t('por_cobrar', 5000, true, true), t('pacs', 2), t('pacientes', 1, false), t('inventario', 3)];
     const r = (await novedades(q)).novedades;
     expect(r).toHaveLength(1);
@@ -38,7 +58,7 @@ describe('el día', () => {
     // Lo que acaba de contar es la medida para lo nuevo
     expect(JSON.parse(m.ej.at(-1)!.p.v as string)).toEqual({ ecf: 0, pacs: 2, inventario: 3 });
   });
-  it('sin nada que pueda ver, no dice nada', async () => { m.fila = null; expect(await tipos()).toEqual([]); });
+  it('sin nada que pueda ver, no dice nada', async () => { m.fila = null; m.bienvenida = false; expect(await tipos()).toEqual([]); });
   it('apagados: ni cuenta ni consulta nada', async () => {
     m.fila = fila({ encendidos: false, dia: null }); m.tarjetas = [t('pacs', 2)];
     expect(await novedades(q)).toEqual({ encendidos: false, novedades: [] });

@@ -6,6 +6,7 @@ import { useConsulta } from '@/lib/consulta';
 import { cn } from '@/lib/utils';
 import * as api from './api';
 import { Temas } from './Mensaje';
+import { OpinionRecorrido } from './OpinionRecorrido';
 import { OrbeEco } from './OrbeEco';
 import { Recorridos } from './Recorridos';
 import type { VistaRecorrido } from './Recorrido';
@@ -54,6 +55,7 @@ export function PanelRecorrido({ v, lista, quieto, onLista, onElegir, onPregunta
               </div>
               <p id="eco-paso" className="m-0 text-sm text-foreground">{pasos && total ? r.intro : dice.texto}</p>
               {fin && <p role="status" className="m-0 rounded-lg border border-menta/40 bg-card p-2 text-sm"><b className="block">{dice.titulo}</b>{dice.texto}</p>}
+              {v.opinar && <OpinionRecorrido valor={v.opinion} onOpinar={v.opinar} />}
             </div>
             <p className="sr-only" aria-live="polite">{n > 0 && !fin ? `Paso ${n} de ${total}. ${dice.titulo}. ${dice.texto}` : ''}</p>
             {!!total && (

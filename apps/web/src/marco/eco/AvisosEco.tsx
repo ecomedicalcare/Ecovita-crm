@@ -4,10 +4,11 @@ import type { AccionEco, NovedadEco, NovedadesEco } from '@ecovita/shared';
 import { Boton, BotonIcono } from '@/kit';
 import { ponerConsulta, useConsulta } from '@/lib/consulta';
 import { rutaDeClave } from '../catalogo';
-import { abrirEco } from './abrir';
+import { abrirEco, pedirEco } from './abrir';
 import * as api from './api';
 import { encender } from './Campana';
 import { useNombreEco } from './identidad';
+import { sumarDeEquipo } from './recorridos/mios';
 
 const CADA_MS = 10 * 60_000;
 const TACTIL = 'pointer-coarse:min-h-12';
@@ -31,9 +32,10 @@ export function AvisosEco() {
   };
   const alVer = useRef(visto);
   alVer.current = visto;
+  useEffect(() => void sumarDeEquipo(), []);
   // Al abrir a Eco se oye el resumen: el del aviso ya no hace falta
   useEffect(() => {
-    const al = () => { const x = actual.current; if (x?.tipo === 'dia' || x?.tipo === 'cierre') alVer.current(x); };
+    const al = () => { const x = actual.current; if (x && ['bienvenida', 'dia', 'cierre'].includes(x.tipo)) alVer.current(x); };
     window.addEventListener('eco:asistente', al);
     return () => window.removeEventListener('eco:asistente', al);
   }, []);
@@ -42,6 +44,7 @@ export function AvisosEco() {
     visto(x);
     if (a.tipo === 'modulo') navegar(rutaDeClave(a.clave));
     else if (a.tipo === 'ir') navegar(a.ruta);
+    else if (a.tipo === 'recorrido' && a.clave) pedirEco({ recorrido: a.clave });
   };
   const tapada = !!n?.tapada && !destapada;
   return (

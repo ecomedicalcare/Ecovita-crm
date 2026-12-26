@@ -1,4 +1,4 @@
-import type { CentroDoc, GloboEco, HacerEco, HechoEco, ImagenEco, InicioEco, NovedadesEco, PedirImagenEco, PreguntarEco, PreguntarIaEco, RespuestaEco, ResumenEco, VistoEco } from '@ecovita/shared';
+import type { AnotarRecorrido, CentroDoc, GloboEco, HacerEco, HechoEco, ImagenEco, InicioEco, MisRecorridos, NovedadesEco, PedirImagenEco, PreguntarEco, PreguntarIaEco, RespuestaEco, ResumenEco, VistoEco } from '@ecovita/shared';
 import { api, apiBlob } from '@/lib/api';
 import { invalidar } from '@/lib/consulta';
 
@@ -30,5 +30,9 @@ export const novedades = () => api<NovedadesEco>(CLAVE_NOVEDADES);
 /** eco-10 · Los mensajes del globito, ya con sus permisos. */
 export const CLAVE_GLOBO = `${B}globo`;
 export const globo = () => api<GloboEco>(CLAVE_GLOBO);
+/** eco-11 · Los recorridos de esta persona. */
+export const CLAVE_RECORRIDOS = `${B}recorridos`;
+export const misRecorridos = () => api<MisRecorridos>(CLAVE_RECORRIDOS);
+export const anotarRecorrido = (r: AnotarRecorrido) => enviar<{ ok: true }>('recorrido', r);
 export const marcarVisto = (v: VistoEco) => enviar<{ ok: true }>('visto', v);
 export const ajustar = (encendidos: boolean) => enviar<{ encendidos: boolean }>('ajustar', { encendidos });

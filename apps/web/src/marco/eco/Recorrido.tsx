@@ -1,21 +1,23 @@
 import { useEffect, useMemo, useRef, useState, type RefObject } from 'react';
 import { Dialog as D } from 'radix-ui';
-import { FIN_RECORRIDO, type Paso, type PasoDicho, type TemaEco } from '@ecovita/shared';
+import { FIN_RECORRIDO, type MisRecorridos, type Paso, type PasoDicho, type TemaEco } from '@ecovita/shared';
 import { useMedia } from '@/kit';
 import { cn } from '@/lib/utils';
 import type { ModoEsfera } from './esfera';
 import { PanelRecorrido } from './PanelRecorrido';
-import { marcarHecho, recorridoDe, type Recorrido as Datos } from './recorridos';
+import { recorridoDe, type Recorrido as Datos } from './recorridos';
+import { anotar, opinar, useMisRecorridos } from './recorridos/mios';
 import { usePasos } from './recorridos/usePasos';
 import { TarjetaRecorrido } from './TarjetaRecorrido';
 import { useGuion } from './useGuion';
 import { useSenal } from './useSenal';
+import { prepararVoz } from './voz';
 
 interface P { clave: string; voz: boolean; setVoz: (v: boolean) => void; onSalir: () => void; onOtro: () => void; onElegir: (clave: string) => void; onPreguntar: (t: TemaEco) => void; alCerrar: (e: Event) => void }
 /** Lo que pintan el panel (pantallas grandes) y la tarjeta (celular y tablet). */
 export interface VistaRecorrido {
   r: Datos; pasos: readonly Paso[] | null; n: number; total: number; fin: boolean; dice: { titulo: string; texto: string }; modo: ModoEsfera;
-  voz: boolean; alternarVoz: () => void; irA: (n: number) => void; salir: () => void; titulo: RefObject<HTMLHeadingElement | null>;
+  voz: boolean; alternarVoz: () => void; irA: (n: number) => void; salir: () => void; opinion: boolean | null; opinar: ((si: boolean) => void) | null; titulo: RefObject<HTMLHeadingElement | null>;
 }
 
 /**
@@ -24,7 +26,22 @@ export interface VistaRecorrido {
  * Solo enseña: mientras dura, lo de atrás no se puede tocar, así que no cambia nada.
  */
 export function Recorrido(p: P) {
-  const r = useMemo(() => recorridoDe(p.clave), [p.clave]), [lista, setLista] = useState(false), [quieto, setQuieto] = useState(false);
+  // Espera sus textos y ajustes; sin conexión sigue con los de fábrica
+  const { datos, error } = useMisRecorridos();
+  return datos || error ? <Guia {...p} mios={datos ?? null} /> : null;
+}
+
+function Guia({ mios, ...p }: P & { mios: MisRecorridos | null }) {
+  // Lo que llegue a medio recorrido no cambia lo que se está diciendo
+  const [textos] = useState(mios?.textos), r = useMemo(() => recorridoDe(p.clave, textos), [p.clave, textos]), [lista, setLista] = useState(false), [quieto, setQuieto] = useState(false);
+  // «Leer los recorridos en voz alta»: la enciende al empezar y, si fue ella, la apaga al salir
+  const ponVoz = useRef(p.setVoz), conVoz = useRef(!!mios?.narrar && !p.voz);
+  ponVoz.current = p.setVoz;
+  useEffect(() => {
+    if (!conVoz.current) return;
+    prepararVoz(); ponVoz.current(true);
+    return () => ponVoz.current(false);
+  }, []);
   // Al pasar de un módulo a otro el panel se queda quieto: solo entra deslizándose la primera vez
   return r ? <Andar key={r.clave} r={r} lista={lista} setLista={setLista} quieto={quieto} {...p} onElegir={(k) => { setQuieto(true); p.onElegir(k); }} /> : null;
 }
@@ -51,10 +68,18 @@ function Andar({ r, voz, setVoz, onSalir, onOtro, onElegir, onPreguntar, alCerra
     if (enLista) callar();
     if (enLista || !pasos) return;
     decir(dicho, voz, false);
-    if (fin && !aMedias) marcarHecho(r.clave);
     // En el panel el foco se queda en lo que se tocó; la tarjeta cambia de sitio, así que va a su título
     if (!grande || !n) titulo.current?.focus({ preventScroll: true });
   }, [n, pasos, enLista]); // eslint-disable-line react-hooks/exhaustive-deps
+  // Queda en su cuenta por dónde va y si lo terminó; pasar rápido de paso en paso cuenta una vez
+  const [opinion, setOpinion] = useState<boolean | null>(null), anotado = useRef<Promise<void>>(Promise.resolve());
+  useEffect(() => {
+    if (!total || !n) return;
+    if (fin) { if (!aMedias) anotado.current = anotar(r.clave, total, total, true); return; }
+    const id = setTimeout(() => void anotar(r.clave, n, total, false), 800);
+    return () => clearTimeout(id);
+  }, [n, total, fin, aMedias, r.clave]);
+  const decirOpinion = (sirvio: boolean) => { setOpinion(sirvio); void anotado.current.then(() => opinar({ clave: r.clave, sirvio })).catch(() => undefined); };
   // Al abrir o cerrar la lista, o al girar la tablet, lo que tenía el foco desaparece: va al título de lo que queda
   const antes = useRef({ enLista, grande });
   useEffect(() => {
@@ -64,7 +89,7 @@ function Andar({ r, voz, setVoz, onSalir, onOtro, onElegir, onPreguntar, alCerra
     (enLista ? document.querySelector<HTMLElement>('[data-eco-panel] [data-eco-foco]') : titulo.current)?.focus({ preventScroll: true });
   }, [enLista, grande, setLista]);
   const irA = (x: number) => setN(Math.max(0, Math.min(total + 1, x)));
-  const v: VistaRecorrido = { r, pasos, n, total, fin, dice, modo, voz, irA, salir: onSalir, titulo,
+  const v: VistaRecorrido = { r, pasos, n, total, fin, dice, modo, voz, irA, salir: onSalir, titulo, opinion, opinar: fin && !aMedias ? decirOpinion : null,
     alternarVoz: () => { if (guion.alternarVoz()) decir(enLista ? 'Elige un módulo para ver sus partes.' : dicho, true, false); } };
   return (
     <D.Root open onOpenChange={(o) => !o && onSalir()}>

@@ -1,0 +1,40 @@
+import { useState } from 'react';
+import type { ClaveRecorrido, GeneralRecorridos } from '@ecovita/shared';
+import { Interruptor } from '@/kit';
+import { Vacio } from '@/components/ecognia/Vacio';
+import { Card } from '@/components/ui/card';
+import { Skeleton } from '@/components/ui/skeleton';
+import { useConsulta } from '@/lib/consulta';
+import { useNombreEco } from '@/marco/eco/identidad';
+import * as api from '../api';
+import { hacer } from '../comun';
+import { ListaRecorridos } from './ListaRecorridos';
+import { ModalPersona } from './ModalPersona';
+import { ModalRecorrido } from './ModalRecorrido';
+import { Personas } from './Personas';
+
+/** eco-11 (Carlos, 26-dic-2026: «que usuario culmino su recorrido») · Configuraciones › Asistente IA › Recorridos. */
+export function TableroRecorridos() {
+  const nombre = useNombreEco(), { datos: d, error, recargar } = useConsulta(api.CLAVE_RECORRIDOS, api.panelRecorridos);
+  const [persona, setPersona] = useState<number | null>(null), [edita, setEdita] = useState<ClaveRecorrido | null>(null), [ocupado, setOcupado] = useState(false);
+  if (!d) return error ? <Vacio caso="error" titulo="No se pudieron cargar los recorridos" detalle={error} onReintentar={recargar} /> : <div className="flex flex-col gap-6" aria-busy="true"><Skeleton className="h-64" /><Skeleton className="h-64" /></div>;
+  const { bienvenida, narrar, sugerir } = d.ajustes, quien = d.personas.find((p) => p.id === persona);
+  const poner = async (x: Partial<GeneralRecorridos>) => { setOcupado(true); await hacer(api.guardarGeneral({ bienvenida, narrar, sugerir, ...x })); setOcupado(false); };
+  return (
+    <div className="flex flex-col gap-6">
+      <Personas d={d} onVer={setPersona} />
+      <ListaRecorridos d={d} onEditar={setEdita} />
+      <Card className="gap-4 p-6 max-sm:p-4">
+        <h3 className="m-0 text-base font-semibold">Cómo los ofrece {nombre}</h3>
+        <div className="flex flex-col gap-2 pointer-coarse:*:min-h-12">
+          <Interruptor checked={bienvenida} disabled={ocupado} onChange={(e) => void poner({ bienvenida: e.target.checked })} etiqueta="Dar la bienvenida la primera vez que alguien entra" />
+          <Interruptor checked={sugerir} disabled={ocupado} onChange={(e) => void poner({ sugerir: e.target.checked })} etiqueta="Sugerir en el globito los que cada quien no ha visto" />
+          <Interruptor checked={narrar} disabled={ocupado} onChange={(e) => void poner({ narrar: e.target.checked })} etiqueta="Leer los recorridos en voz alta" />
+        </div>
+        <p className="m-0 text-sm text-muted-foreground">Los obligatorios se recuerdan en el globito hasta que la persona los termina, aunque apagues las sugerencias. Quien apagó los avisos de {nombre} no ve la bienvenida ni los recordatorios.</p>
+      </Card>
+      {quien && <ModalPersona p={quien} onCerrar={() => setPersona(null)} />}
+      {edita && <ModalRecorrido clave={edita} ajustes={d.ajustes} onCerrar={() => setEdita(null)} />}
+    </div>
+  );
+}
