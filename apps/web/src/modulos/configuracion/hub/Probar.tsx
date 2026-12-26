@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { Boton, Icono } from '@/kit';
 import * as api from '../api';
+import { AYUDA } from '../clases';
 
 /** «Probar el canal» (mejora de Carlos): envía una prueba real y explica en palabras por qué falló, si falla. */
 export function Probar({ canal, para0 = '', pide, aviso }: { canal: 'email' | 'whatsapp' | 'sms'; para0?: string; pide: 'correo' | 'telefono' | 'nada'; aviso?: string }) {
@@ -18,7 +19,7 @@ export function Probar({ canal, para0 = '', pide, aviso }: { canal: 'email' | 'w
           aria-label={pide === 'correo' ? 'Correo para la prueba' : 'Número para la prueba'} onChange={(e) => setPara(e.target.value)} />}
         <Boton variante="soft" icono="send" ocupado={ocupado} onClick={() => void probar()}>Enviar prueba</Boton>
       </div>
-      {aviso && <small className="cfg-hint">{aviso}</small>}
+      {aviso && <small className={AYUDA}>{aviso}</small>}
       {r && <p className={`cfg-hub-res${r.ok ? ' is-ok' : ' is-mal'}`} role="status"><Icono n={r.ok ? 'circle-check' : 'circle-x'} /><span>{r.ok ? <><b>¡Funciona!</b> {r.txt}</> : r.txt}</span></p>}
     </div>
   );

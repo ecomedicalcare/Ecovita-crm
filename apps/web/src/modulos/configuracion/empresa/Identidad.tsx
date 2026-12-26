@@ -1,10 +1,11 @@
 import { Fragment } from 'react';
 import { GRUPOS_LOGO, PAPELES_LOGO, type AjustesClinica, type ImagenClinica } from '@ecovita/shared';
-import { Alternar, Interruptor } from '@/kit';
+import { Alternar, Apilado, Interruptor, Rotulo } from '@/kit';
 import { VistaLogo, type AlinearLogo } from '@/components/ecognia/VistaLogo';
 import { nombreDe, type Imgs } from './Datos';
 import { Fila, Imagen, Medida, Tarjeta, srcImg } from './piezas';
 import type { BorradorCl } from './useBorradorCl';
+import { AYUDA, MEDIDAS } from '../clases';
 
 /**
  * Mi empresa › Identidad en documentos (logo-2, docs/propuesta-logo-clinica.md §2.2, puntos 1–4; Carlos 13-dic-2026).
@@ -24,7 +25,7 @@ export function SeccionIdentidad({ b, img, setImg }: P) {
   const a = b.aj!;
   const subir = (k: ImagenClinica) => (v: string | null) => setImg(k, v);
   return (
-    <div className="ck-apilado">
+    <Apilado>
       <Tarjeta id="cfgLogos" icono="image" titulo="Logos de la clínica" desc="Salen en recetas, certificados, facturas, tickets, correos, la reserva en línea y la pantalla de turnos. El menú de Ecognia no los usa.">
         <Imagen clave="clinic_logo_path" titulo="Logo principal" src={img.clinic_logo_path} onCambio={subir('clinic_logo_path')}
           hint="PNG con fondo transparente · Máx 2 MB · Es el que se imprime. Sin él, los documentos salen solo con el nombre." />
@@ -35,13 +36,13 @@ export function SeccionIdentidad({ b, img, setImg }: P) {
       </Tarjeta>
 
       <Tarjeta id="cfgLogoPapel" icono="ruler" tinte="teal" titulo="Tamaño y posición en el papel" desc="Una sola medida para todos los papeles: cada uno la respeta hasta su tope.">
-        <div className="cfg-dims">
+        <div className={MEDIDAS}>
           <Medida b={b} k="clinic_logo_width_mm" etiqueta="Ancho (mm)" min={8} max={60} />
           <Medida b={b} k="clinic_logo_height_mm" etiqueta="Alto máximo (mm, 0 = automático)" min={0} max={40} />
-          <small className="cfg-hint">Recomendado: 22 mm de ancho y alto automático. Tope por papel (ancho × alto): {TOPES}.</small>
+          <small className={AYUDA}>Recomendado: 22 mm de ancho y alto automático. Tope por papel (ancho × alto): {TOPES}.</small>
         </div>
         <div className="grid justify-items-start gap-2">
-          <span className="ck-lbl">Posición del logo</span>
+          <Rotulo>Posición del logo</Rotulo>
           <Alternar etiqueta="Posición del logo" opciones={ALINEAR} valor={a.clinic_logo_alinear} onCambiar={(v) => b.poner('clinic_logo_alinear', v as AjustesClinica['clinic_logo_alinear'])} />
         </div>
       </Tarjeta>
@@ -68,6 +69,6 @@ export function SeccionIdentidad({ b, img, setImg }: P) {
           anchoMm: a.clinic_logo_width_mm, altoMm: a.clinic_logo_height_mm, alinear: a.clinic_logo_alinear as AlinearLogo, mostrar: a.clinic_logo_mostrar,
         }} />
       </Tarjeta>
-    </div>
+    </Apilado>
   );
 }

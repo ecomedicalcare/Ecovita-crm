@@ -1,11 +1,12 @@
 import { Link } from 'react-router-dom';
-import { Icono, Interruptor } from '@/kit';
+import { Icono, Interruptor, Rotulo } from '@/kit';
 import { Fila, Tarjeta } from '../empresa/piezas';
 import { MonitorSeg } from './MonitorSeg';
 import { MarcoSeccion, useSeccion, type Seccion } from './useSeccion';
 import './pacs.css';
 import './legales.css';
 import './seguridad.css';
+import { AYUDA } from '../clases';
 
 /**
  * Seguridad y accesos › Seguridad = pestaña «seguridad» del CRM (RONDA 12, solo superadministrador): el monitor en vivo y
@@ -15,9 +16,9 @@ import './seguridad.css';
 function Num({ s, k, l, min, max, h, div = 1, suf }: { s: Seccion; k: string; l: string; min: number; max: number; h: string; div?: number; suf: string }) {
   const v = Math.round(s.b<number>(k) / div);
   return (
-    <label className="ck-field"><span className="ck-lbl">{l}</span>
+    <label className="ck-field"><Rotulo>{l}</Rotulo>
       <span className="cfg-sufijo"><input type="number" className="ck-input" min={min} max={max} value={v} onChange={(e) => s.poner(k, Math.max(min, Math.min(max, Math.round(Number(e.target.value)) || min)) * div)} /><em>{suf}</em></span>
-      <small className="cfg-hint">{h}</small></label>
+      <small className={AYUDA}>{h}</small></label>
   );
 }
 const sw = (s: Seccion, k: string, t: string, d: string) => <Fila key={k} titulo={t} desc={d}><Interruptor checked={s.b<boolean>(k)} onChange={(e) => s.poner(k, e.target.checked)} aria-label={t} /></Fila>;
@@ -68,10 +69,10 @@ export function Seguridad() {
               <PwdEjemplo s={s} />
             </Tarjeta>
             <Tarjeta id="cfgSeg2fa" icono="smartphone" tinte="violet" titulo="Verificación en dos pasos" desc="Código de una app del teléfono además de la contraseña">
-              <span className="ck-lbl">Obligatoria para</span>
+              <Rotulo>Obligatoria para</Rotulo>
               <div className="cfg-dl-opts cfg-seg-2fa" role="radiogroup" aria-label="Verificación en dos pasos obligatoria para">{DOSFA.map(([v, t, d]) => (
                 <button key={v} type="button" role="radio" aria-checked={df === v} className={`cfg-dl-opt${df === v ? ' is-on' : ''}`} onClick={() => s.poner('seg_2fa_obligatorio', v)}><b>{t}</b><small>{d}</small></button>))}</div>
-              <small className="cfg-hint">Quien la necesite y no la tenga deberá configurarla al entrar: Ecognia no le deja seguir hasta hacerlo.</small>
+              <small className={AYUDA}>Quien la necesite y no la tenga deberá configurarla al entrar: Ecognia no le deja seguir hasta hacerlo.</small>
               <Num s={s} k="seg_confianza_dias" l="«Confiar en este dispositivo» durante" min={0} max={90} suf="días" h="En ese equipo no se vuelve a pedir el código. 0 = pedirlo siempre." />
             </Tarjeta>
           </div>

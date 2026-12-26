@@ -4,6 +4,7 @@ import type { Seccion } from '../secciones/useSeccion';
 import { Campo } from './Campos';
 import { Probar } from './Probar';
 import { Proveedores } from './Proveedores';
+import { CAMPOS } from '../clases';
 
 /**
  * SMS (Twilio) = tarjeta «SMS (Twilio)» de la pestaña Notificaciones del CRM: Account SID, Auth Token (ahora secreto:
@@ -13,7 +14,7 @@ import { Proveedores } from './Proveedores';
 export function Sms({ s }: { s: Seccion; clinica: string }) {
   return (
     <Tarjeta id="cfgNtSms" icono="smartphone" tinte="teal" titulo="SMS" desc="Proveedor principal (Twilio) y hasta dos proveedores más de respaldo">
-      <div className="cfg-hub-grid">
+      <div className={CAMPOS}>
         <Campo s={s} k="twilio_account_sid" l="Account SID *" ph="ACxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx" />
         <Campo s={s} k="twilio_auth_token" l="Auth Token *" secreto />
         <Campo s={s} k="twilio_from_number" l="Número de origen" ph="+18095551234" h="Un número comprado o verificado en tu cuenta Twilio." />

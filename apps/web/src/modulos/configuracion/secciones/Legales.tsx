@@ -1,10 +1,11 @@
 import { Link } from 'react-router-dom';
-import { Alternar, Icono, Interruptor, nf, Deslizable } from '@/kit';
+import { Alternar, Campo, CampoArea, Deslizable, Icono, Interruptor, Rotulo, nf } from '@/kit';
 import { Fila, Tarjeta } from '../empresa/piezas';
 import { LegalesCorreo, LegalesPdf } from './LegalesVistas';
 import { MarcoSeccion, useSeccion, type Seccion } from './useSeccion';
 import './certificados.css';
 import './legales.css';
+import { AYUDA, CELDA, CELDA_PRINCIPAL, LOGO_CELDA, VISTAZO } from '../clases';
 
 /**
  * Documentos clínicos › Documentos legales = pestaña «legales» del CRM (RONDA 40b): de un vistazo, Quién firma (con el
@@ -25,14 +26,14 @@ function Firmantes({ s }: { s: Seccion }) {
     <Tarjeta id="cfgDlFirmantes" icono="users-round" tinte="violet" titulo="Quién firma" desc="Paciente o representante, testigo y médico. La hoja de la derecha muestra cómo quedan las firmas.">
       <div className="cfg-split">
         <div className="ck-apilado">
-          <span className="ck-lbl"><Icono n="baby" /> Mayoría de edad</span>
+          <Rotulo><Icono n="baby" /> Mayoría de edad</Rotulo>
           <Rango s={s} k="dl_mayoria_edad" min={14} max={21} paso={1} unidad="años" etiqueta="Mayoría de edad" />
-          <small className="cfg-hint">Un paciente de menos de {edad} años lo firma su madre, padre o tutor.</small>
+          <small className={AYUDA}>Un paciente de menos de {edad} años lo firma su madre, padre o tutor.</small>
           {([['dl_rep_menor', 'Con un menor, firma el representante', '«Representante legal» viene elegido; el personal puede cambiarlo'],
             ['dl_rep_cedula_req', 'Cédula del representante obligatoria', 'No se guarda la firma si falta'],
             ['dl_medico_req', 'Médico que realiza obligatorio', 'No se firma sin elegir el médico; su firma y CMD salen en «Por la institución»']] as const).map(([k, t, d]) => (
             <Fila key={k} titulo={t} desc={d}><Interruptor checked={on(k)} onChange={(e) => s.poner(k, e.target.checked)} aria-label={t} /></Fila>))}
-          <span className="ck-lbl">Testigo</span>
+          <Rotulo>Testigo</Rotulo>
           <div className="cfg-dl-opts" role="radiogroup" aria-label="Testigo">{([['opcional', 'eye', 'Opcional', 'El personal lo agrega si hace falta.'], ['obligatorio', 'badge-check', 'Obligatorio', 'Cada documento pide nombre y firma del testigo, también en modo paciente.'],
             ['oculto', 'eye-off', 'No se usa', 'No aparece en la pantalla ni en el PDF.']] as const).map(([v, ic, t, d]) => (
             <button key={v} type="button" role="radio" aria-checked={tes === v} className={`cfg-dl-opt${tes === v ? ' is-on' : ''}`} onClick={() => s.poner('dl_testigo', v)}><b><Icono n={ic} /> {t}</b><small>{d}</small></button>))}</div>
@@ -56,14 +57,14 @@ function Kiosco({ s }: { s: Seccion }) {
     <Tarjeta id="cfgDlKiosco" icono="tablet" tinte="teal" titulo="Modo paciente" desc="La pantalla completa que recibe el paciente en la tableta para leer, confirmar y firmar">
       <div className="cfg-split">
         <div className="ck-apilado">
-          <label className="ck-field"><span className="ck-lbl">Mensaje de bienvenida</span><textarea className="ck-textarea" rows={2} maxLength={300} value={s.b<string>('dl_k_bienvenida')} onChange={(e) => s.poner('dl_k_bienvenida', e.target.value)} /></label>
-          <label className="ck-field"><span className="ck-lbl">Mensaje al terminar</span><input className="ck-input" maxLength={160} value={s.b<string>('dl_k_despedida')} onChange={(e) => s.poner('dl_k_despedida', e.target.value)} /></label>
-          <span className="ck-lbl">Tamaño de letra al empezar</span>
+          <CampoArea etiqueta="Mensaje de bienvenida" rows={2} maxLength={300} value={s.b<string>('dl_k_bienvenida')} onChange={(e) => s.poner('dl_k_bienvenida', e.target.value)} />
+          <Campo etiqueta="Mensaje al terminar" maxLength={160} value={s.b<string>('dl_k_despedida')} onChange={(e) => s.poner('dl_k_despedida', e.target.value)} />
+          <Rotulo>Tamaño de letra al empezar</Rotulo>
           <Alternar etiqueta="Tamaño de letra" valor={String(s.b<number>('dl_k_letra'))} onCambiar={(v) => s.poner('dl_k_letra', Number(v))} opciones={[{ valor: '100', etiqueta: 'Normal' }, { valor: '115', etiqueta: 'Grande' }, { valor: '130', etiqueta: 'Muy grande' }]} />
-          <span className="ck-lbl"><Icono n="timer" /> Tiempo mínimo de lectura</span>
+          <Rotulo><Icono n="timer" /> Tiempo mínimo de lectura</Rotulo>
           <Rango s={s} k="dl_k_lectura_min" min={0} max={600} paso={15} unidad="s" etiqueta="Tiempo mínimo de lectura" />
-          <small className="cfg-hint">0 = sin mínimo. «Ya lo leí» se activa al llegar al final y, si pones un mínimo, cuando pasa ese tiempo.</small>
-          <span className="ck-lbl"><Icono n="lock-keyhole" /> El personal sale manteniendo el candado</span>
+          <small className={AYUDA}>0 = sin mínimo. «Ya lo leí» se activa al llegar al final y, si pones un mínimo, cuando pasa ese tiempo.</small>
+          <Rotulo><Icono n="lock-keyhole" /> El personal sale manteniendo el candado</Rotulo>
           <Rango s={s} k="dl_k_salida_seg" min={1} max={5} paso={1} unidad="s" etiqueta="Segundos del candado" />
           <Fila titulo="Botón «Leer en voz alta»" desc="Usa la voz en español de la tableta; si no tiene, se esconde solo"><Interruptor checked={s.b<boolean>('dl_k_voz')} onChange={(e) => s.poner('dl_k_voz', e.target.checked)} aria-label="Leer en voz alta" /></Fila>
         </div>
@@ -84,12 +85,12 @@ export function Legales() {
     <MarcoSeccion s={s} titulo="documentos legales">{() => {
       const e = s.d!.extra as Record<string, number>, pd = s.b<number>('dl_pend_dias'), pct = e.f90 ? Math.round(((e.k90 ?? 0) / e.f90) * 100) : 0;
       return <>
-        <section className="cfg-hero" aria-label="De un vistazo">
-          <div className="cfg-hero__main"><span className="cfg-hero__logo"><Icono n="file-signature" /></span>
-            <div><small>Documentos legales</small><b>{nf(e.mes ?? 0)} firmado{e.mes === 1 ? '' : 's'} este mes</b><span>{nf(e.tpl ?? 0)} plantillas activas · {nf(e.rev ?? 0)} revocados este año</span></div></div>
+        <section className={VISTAZO} aria-label="De un vistazo">
+          <div className={CELDA_PRINCIPAL}><span className={LOGO_CELDA}><Icono n="file-signature" /></span>
+            <div className={CELDA}><small>Documentos legales</small><b>{nf(e.mes ?? 0)} firmado{e.mes === 1 ? '' : 's'} este mes</b><span>{nf(e.tpl ?? 0)} plantillas activas · {nf(e.rev ?? 0)} revocados este año</span></div></div>
           <div className={e.atr ? 'cfg-dl-alerta' : ''}><small>Por firmar</small><b><Icono n="hourglass" /> {nf(e.pend ?? 0)}</b>
             <span>{e.atr ? `${nf(e.atr)} con más de ${pd} días` : `Ninguno atrasado (más de ${pd} días)`}</span></div>
-          <div><small>Firmados por el propio paciente</small><span className="cfg-hp-meter"><i style={{ width: `${pct}%` }} /></span><span><b>{pct} %</b> en modo paciente · últimos 90 días</span></div>
+          <div className={CELDA}><small>Firmados por el propio paciente</small><span className="cfg-hp-meter"><i style={{ width: `${pct}%` }} /></span><span><b>{pct} %</b> en modo paciente · últimos 90 días</span></div>
         </section>
         <Deslizable como="nav" className="cfg-hor-nav" aria-label="Secciones de Documentos legales">
           <a href="#cfgDlFirmantes"><Icono n="users-round" /> Firmantes</a><a href="#cfgDlKiosco"><Icono n="tablet" /> Modo paciente</a><a href="#cfgDlPdf"><Icono n="file-text" /> PDF</a>
@@ -100,7 +101,7 @@ export function Legales() {
         <LegalesPdf s={s} />
         <LegalesCorreo s={s} />
         <Tarjeta id="cfgDlBandeja" icono="inbox" tinte="amber" titulo="Bandeja" desc="Cuándo un documento «por firmar» se marca como atrasado">
-          <span className="ck-lbl"><Icono n="alarm-clock" /> Marcar en ámbar a los</span>
+          <Rotulo><Icono n="alarm-clock" /> Marcar en ámbar a los</Rotulo>
           <Rango s={s} k="dl_pend_dias" min={1} max={60} paso={1} unidad="días" etiqueta="Días para marcar atrasado" />
           <div className="cfg-dl-fila" aria-hidden="true"><span><Icono n="file-pen-line" /><b>Consentimiento informado</b><small>DL-2026-000124</small></span><span><b>Ana Ejemplo</b><small>34 años · F</small></span>
             <span className="cfg-dl-fila__tags"><em className="is-pend"><Icono n="hourglass" /> Por firmar</em><em className="is-espera"><Icono n="alarm-clock" /> {pd} días esperando</em></span></div>

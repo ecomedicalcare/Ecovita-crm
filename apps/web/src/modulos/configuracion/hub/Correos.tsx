@@ -1,9 +1,10 @@
 import { useRef } from 'react';
 import { AVISO_DEF, EJEMPLO_AVISO, MOMENTOS, type ClaveCorreo } from '@ecovita/shared';
-import { Boton, Icono, PestanasGoo } from '@/kit';
+import { Boton, Campo, CampoArea, Icono, PestanasGoo, Rotulo } from '@/kit';
 import { Tarjeta } from '../empresa/piezas';
 import type { Seccion } from '../secciones/useSeccion';
 import { EnlaceCorreos } from '@/modulos/plantillas/correos/EnlaceCorreos';
+import { CAMPOS } from '../clases';
 
 /**
  * Estudio de correos (cfg-nt-correos del CRM, RONDA 46) con la «vista previa real» de Carlos: el correo tal como le llega
@@ -35,13 +36,13 @@ export function Correos({ s, activo, setActivo, info }: { s: Seccion; activo: st
       ) : (
       <div className="cfg-split cfg-nt-estudio">
         <div className="ck-apilado">
-          <label className="ck-field"><span className="ck-lbl">Asunto</span><input className="ck-input" maxLength={200} value={asunto} placeholder={AVISO_DEF[m.asunto]}
-            onFocus={(e) => { ref.current = e.currentTarget; }} onChange={(e) => s.poner(m.asunto, e.target.value)} /></label>
-          <label className="ck-field"><span className="ck-lbl">Mensaje</span><textarea className="ck-textarea" rows={9} maxLength={4000} value={cuerpo} placeholder={AVISO_DEF[m.cuerpo]}
-            onFocus={(e) => { ref.current = e.currentTarget; }} onChange={(e) => s.poner(m.cuerpo, e.target.value)} /></label>
-          {m.k === 'send_encuesta' && <div className="cfg-hub-grid">
-            <label className="ck-field"><span className="ck-lbl">Enlace de la encuesta</span><input className="ck-input" type="url" maxLength={300} value={s.b<string>('encuesta_url') ?? ''} placeholder="https://forms.gle/…" onChange={(e) => s.poner('encuesta_url', e.target.value)} /><small className="cfg-hint">Va en {'{enlace}'}.</small></label>
-            <label className="ck-field"><span className="ck-lbl">Enviar a las</span><span className="cfg-sufijo"><input className="ck-input" type="number" min={1} max={168} value={s.b<number>('encuesta_horas')} onChange={(e) => s.poner('encuesta_horas', Math.max(1, Math.min(168, Math.round(Number(e.target.value)) || 1)))} /><em>horas de completar la cita</em></span></label>
+          <Campo etiqueta="Asunto" maxLength={200} value={asunto} placeholder={AVISO_DEF[m.asunto]}
+            onFocus={(e) => { ref.current = e.currentTarget; }} onChange={(e) => s.poner(m.asunto, e.target.value)} />
+          <CampoArea etiqueta="Mensaje" rows={9} maxLength={4000} value={cuerpo} placeholder={AVISO_DEF[m.cuerpo]}
+            onFocus={(e) => { ref.current = e.currentTarget; }} onChange={(e) => s.poner(m.cuerpo, e.target.value)} />
+          {m.k === 'send_encuesta' && <div className={CAMPOS}>
+            <Campo etiqueta="Enlace de la encuesta" ayuda={<>Va en {'{enlace}'}.</>} type="url" maxLength={300} value={s.b<string>('encuesta_url') ?? ''} placeholder="https://forms.gle/…" onChange={(e) => s.poner('encuesta_url', e.target.value)} />
+            <label className="ck-field"><Rotulo>Enviar a las</Rotulo><span className="cfg-sufijo"><input className="ck-input" type="number" min={1} max={168} value={s.b<number>('encuesta_horas')} onChange={(e) => s.poner('encuesta_horas', Math.max(1, Math.min(168, Math.round(Number(e.target.value)) || 1)))} /><em>horas de completar la cita</em></span></label>
           </div>}
           <div className="flex flex-wrap items-center gap-2 text-xs text-muted-foreground"><span>Insertar:</span>{m.vars.map((v) => <button key={v} type="button" className="ck-chip font-mono text-xs" onMouseDown={(e) => e.preventDefault()} onClick={() => insertar(v)}>{`{${v}}`}</button>)}</div>
           <div className="cfg-nt-acc">{(asunto || cuerpo) && <Boton variante="ghost" tamano="sm" icono="rotate-ccw" onClick={() => { s.poner(m.asunto, ''); s.poner(m.cuerpo, ''); }}>Volver al de siempre</Boton>}

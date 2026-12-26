@@ -1,9 +1,10 @@
 import { Link } from 'react-router-dom';
-import { Icono, Interruptor } from '@/kit';
+import { Icono, Interruptor, Rotulo } from '@/kit';
 import { Fila, Tarjeta } from '../empresa/piezas';
 import { MarcoSeccion, useSeccion } from './useSeccion';
 import { Campo } from '../hub/Campos';
 import './pacs.css';
+import { AYUDA } from '../clases';
 
 /**
  * Configuración › Maestros › Contactos (cfg-maestros, Carlos 28-nov-2026): lo que se propone al crear un cliente o
@@ -29,21 +30,21 @@ export function Contactos() {
         <Tarjeta id="cfgCtoNcf" icono="receipt-text" tinte="blue" titulo="Comprobante por defecto" desc="El NCF que se le emite a un cliente nuevo si no se elige otro en su ficha"
           extra={<Link className="ck-btn ck-btn--ghost ck-btn--sm" to="/contactos"><Icono n="contact" /> Abrir Contactos</Link>}>
           <div className="cfg-inv-grid">
-            <label className="ck-field"><span className="ck-lbl"><Icono n="building-2" /> Cliente con RNC</span>{sel('cto_ncf_con_rnc', NCF_RNC, 'Comprobante para clientes con RNC')}
-              <small className="cfg-hint">Empresas y personas que deducen el ITBIS: lo usual es crédito fiscal.</small></label>
-            <label className="ck-field"><span className="ck-lbl"><Icono n="user" /> Cliente sin RNC</span>{sel('cto_ncf_sin_rnc', NCF_SIN, 'Comprobante para clientes sin RNC')}
-              <small className="cfg-hint">Consumidor final (con cédula o sin documento).</small></label>
+            <label className="ck-field"><Rotulo><Icono n="building-2" /> Cliente con RNC</Rotulo>{sel('cto_ncf_con_rnc', NCF_RNC, 'Comprobante para clientes con RNC')}
+              <small className={AYUDA}>Empresas y personas que deducen el ITBIS: lo usual es crédito fiscal.</small></label>
+            <label className="ck-field"><Rotulo><Icono n="user" /> Cliente sin RNC</Rotulo>{sel('cto_ncf_sin_rnc', NCF_SIN, 'Comprobante para clientes sin RNC')}
+              <small className={AYUDA}>Consumidor final (con cédula o sin documento).</small></label>
           </div>
         </Tarjeta>
         <Tarjeta id="cfgCtoCredito" icono="hand-coins" tinte="green" titulo="Condiciones por defecto" desc="Se proponen al crear un contacto; en cada ficha se pueden cambiar">
           <div className="cfg-inv-grid">
-            <label className="ck-field"><span className="ck-lbl"><Icono n="calendar-days" /> Días de crédito</span>
+            <label className="ck-field"><Rotulo><Icono n="calendar-days" /> Días de crédito</Rotulo>
               <span className="cfg-sufijo"><input type="number" className="ck-input" min={0} max={365} value={s.b<number>('cto_dias_credito')}
                 onChange={(e) => s.poner('cto_dias_credito', Math.max(0, Math.min(365, Math.round(Number(e.target.value)) || 0)))} /><em>{s.b<number>('cto_dias_credito') ? 'días' : '= contado'}</em></span></label>
-            <label className="ck-field"><span className="ck-lbl"><Icono n="gauge" /> Límite de crédito</span>
+            <label className="ck-field"><Rotulo><Icono n="gauge" /> Límite de crédito</Rotulo>
               <span className="cfg-sufijo"><input type="number" className="ck-input" min={0} step={1000} value={s.b<number>('cto_limite_credito')}
                 onChange={(e) => s.poner('cto_limite_credito', Math.max(0, Math.round(Number(e.target.value)) || 0))} /><em>{s.b<number>('cto_limite_credito') ? s.b<string>('cto_moneda') : 'sin límite'}</em></span></label>
-            <label className="ck-field"><span className="ck-lbl"><Icono n="coins" /> Moneda</span>
+            <label className="ck-field"><Rotulo><Icono n="coins" /> Moneda</Rotulo>
               {sel('cto_moneda', [['DOP', 'Pesos dominicanos (DOP)'], ['USD', 'Dólares (USD)'], ['EUR', 'Euros (EUR)']], 'Moneda por defecto')}</label>
           </div>
         </Tarjeta>
@@ -51,7 +52,7 @@ export function Contactos() {
           {sw('cto_rnc_proveedor', 'RNC obligatorio a proveedores', 'Sin RNC o cédula, la compra no puede ir al reporte 606 de la DGII.')}
           {sw('cto_padron', 'Buscar en el padrón de la DGII', 'Al escribir un RNC muestra su razón social y si está activo, para usarla con un toque.')}
           {sw('cto_cedula_dudosa', 'Aceptar cédulas antiguas que no cuadran', 'Algunas cédulas viejas no pasan el dígito verificador: se aceptan si se confirman. Apagado, no se guardan.')}
-          <p className="cfg-hint">Nunca se repiten el nombre ni el RNC o la cédula de otro contacto.</p>
+          <p className={AYUDA}>Nunca se repiten el nombre ni el RNC o la cédula de otro contacto.</p>
         </Tarjeta>
         <Tarjeta id="cfgCtoJce" icono="id-card" tinte="teal" titulo="Junta Central Electoral (JCE)" desc="Cargar los datos de un paciente con su cédula. La JCE no tiene una API pública: se conecta con el convenio que la clínica firme con ella">
           {sw('jce_activo', 'Consultar cédulas en la JCE', 'Encendido, al registrar un paciente se podrán traer sus datos desde la JCE con su cédula. Cada consulta queda en la bitácora.')}
@@ -60,7 +61,7 @@ export function Contactos() {
             <Campo s={s} k="jce_usuario" l="Usuario" ph="Usuario del convenio" />
             <Campo s={s} k="jce_clave" l="Clave o token" secreto />
           </div>
-          <p className="cfg-hint">Ley 172-13: solo se piden los datos para registrar al paciente y con su consentimiento. No se usan servicios de terceros que vendan consultas de cédula.</p>
+          <p className={AYUDA}>Ley 172-13: solo se piden los datos para registrar al paciente y con su consentimiento. No se usan servicios de terceros que vendan consultas de cédula.</p>
         </Tarjeta>
       </div>
     )}</MarcoSeccion>

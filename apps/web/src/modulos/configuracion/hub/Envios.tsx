@@ -1,9 +1,10 @@
 import { useState } from 'react';
-import { Boton, BotonIcono, Icono, nf } from '@/kit';
+import { Boton, BotonIcono, Icono, Rotulo, nf } from '@/kit';
 import { useConsulta } from '@/lib/consulta';
 import { ModalPlantillas } from '@/modulos/empresas/ModalPlantillas';
 import { Tarjeta } from '../empresa/piezas';
 import * as api from '../api';
+import { AYUDA } from '../clases';
 
 /**
  * Panel de envíos = «Dashboard de envíos WhatsApp» del CRM, ahora de todos los canales (correo, WhatsApp y SMS): enviados,
@@ -46,8 +47,8 @@ export function Envios() {
     <Tarjeta id="cfgNtEmpresas" icono="building-2" tinte="teal" titulo="Correo a empresas"
       desc={<>Plantillas para enviar a cada empresa su Reporte de salud y/o sus evaluaciones. Se usan desde <b>Empresas</b>, <b>Reporte de salud</b> y <b>Evaluación médica</b>.</>}
       extra={<Boton variante="primary" icono="mail" onClick={() => setPlantillas(true)}>Plantillas</Boton>}>
-      <span className="ck-lbl"><Icono n="send" /> Últimos envíos a empresas</span>
-      {!d ? null : !d.empresas.length ? <p className="cfg-hint">Todavía no se ha enviado ningún correo a empresas.</p>
+      <Rotulo><Icono n="send" /> Últimos envíos a empresas</Rotulo>
+      {!d ? null : !d.empresas.length ? <p className={AYUDA}>Todavía no se ha enviado ningún correo a empresas.</p>
         : <ul className="cfg-hub-emp">{d.empresas.map((x, i) => <li key={i}><Icono n={x.ok ? 'circle-check' : 'circle-x'} className={x.ok ? 'is-ok' : 'is-mal'} />
           <span><b>{x.empresa}</b><small>{x.asunto} · {x.destinatarios}</small></span><em>{fh(x.fecha)}</em></li>)}</ul>}
     </Tarjeta>

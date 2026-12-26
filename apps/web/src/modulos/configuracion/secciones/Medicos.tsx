@@ -1,10 +1,11 @@
 import { Link } from 'react-router-dom';
-import { Alternar, Icono, Interruptor } from '@/kit';
+import { Alternar, CampoArea, Icono, Interruptor, Rotulo } from '@/kit';
 import { CatalogoEspecialidades } from '../../medicos/Especialidades';
 import { Fila, Tarjeta } from '../empresa/piezas';
 import { MarcoSeccion, useSeccion, type Seccion } from './useSeccion';
 import './pacs.css';
 import './medicos.css';
+import { AYUDA } from '../clases';
 
 /**
  * Servicios y operación › Médicos y especialidades = pestaña «especialidades» del CRM (RONDA 12): el catálogo de
@@ -21,7 +22,7 @@ const FICHA: [string, string, string, string][] = [
 
 function Mm({ s, k, l, min, max }: { s: Seccion; k: string; l: string; min: number; max: number }) {
   return (
-    <label className="ck-field"><span className="ck-lbl">{l}</span>
+    <label className="ck-field"><Rotulo>{l}</Rotulo>
       <span className="cfg-sufijo"><input type="number" className="ck-input" min={min} max={max} value={s.b<number>(k)} onChange={(e) => s.poner(k, Math.max(min, Math.min(max, Math.round(Number(e.target.value)) || min)))} /><em>mm · {min}–{max}</em></span></label>
   );
 }
@@ -63,7 +64,7 @@ function Tamanos({ s }: { s: Seccion }) {
           <figcaption>A escala de la hoja · la forma de cada sello se elige en la ficha del médico</figcaption>
         </figure>
       </div>
-      <small className="cfg-hint"><Icono n="lightbulb" /> Lo usan la evaluación médica, la nota de evolución, los certificados, recetas e indicaciones, PACS y la ficha médica.</small>
+      <small className={AYUDA}><Icono n="lightbulb" /> Lo usan la evaluación médica, la nota de evolución, los certificados, recetas e indicaciones, PACS y la ficha médica.</small>
     </Tarjeta>
   );
 }
@@ -84,10 +85,9 @@ export function Medicos() {
         <div className="cfg-split">
           <div className="ck-apilado">
             {FICHA.map(([k, ic, t, d]) => <Fila key={k} titulo={<><Icono n={ic} /> {t}</>} desc={d}><Interruptor checked={s.b<boolean>(k)} onChange={(e) => s.poner(k, e.target.checked)} aria-label={t} /></Fila>)}
-            <span className="ck-lbl">Formato de papel</span>
+            <Rotulo>Formato de papel</Rotulo>
             <Alternar etiqueta="Formato de papel" valor={s.b<string>('ficha_medica_formato_papel')} onCambiar={(v) => s.poner('ficha_medica_formato_papel', v)} opciones={[{ valor: 'Letter', etiqueta: 'Carta (Letter)' }, { valor: 'A4', etiqueta: 'A4' }]} />
-            <label className="ck-field"><span className="ck-lbl">Texto del pie de página</span><textarea className="ck-textarea" rows={2} maxLength={500} value={s.b<string>('ficha_medica_pie_texto')} onChange={(e) => s.poner('ficha_medica_pie_texto', e.target.value)} />
-              <small className="cfg-hint">Aparece al final de la ficha, debajo de la certificación del director médico.</small></label>
+            <CampoArea etiqueta="Texto del pie de página" ayuda="Aparece al final de la ficha, debajo de la certificación del director médico." rows={2} maxLength={500} value={s.b<string>('ficha_medica_pie_texto')} onChange={(e) => s.poner('ficha_medica_pie_texto', e.target.value)} />
           </div>
           <Hoja s={s} />
         </div>

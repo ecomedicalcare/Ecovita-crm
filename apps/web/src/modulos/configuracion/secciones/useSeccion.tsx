@@ -1,6 +1,8 @@
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import type { DatosSeccionCfg } from '@ecovita/shared';
-import { Boton, Vacio, toast } from '@/kit';
+import { Boton, Cargando, Vacio, toast } from '@/kit';
+import { AYUDA } from '../clases';
+import { BarraCambios, textoCambios } from '../BarraCambios';
 import { useConsulta } from '@/lib/consulta';
 import * as api from '../api';
 
@@ -44,17 +46,16 @@ export type Seccion = ReturnType<typeof useSeccion>;
 /** Carga, error y la barra fija de guardar alrededor de la vista de la sección. */
 export function MarcoSeccion({ s, titulo, children }: { s: Seccion; titulo: string; children: () => ReactNode }) {
   if (s.error && !s.d) return <Vacio icono="triangle-alert" error titulo="No se pudo cargar" detalle={String(s.error)} />;
-  if (!s.d || !s.aj) return <div className="eco-esqueleto" aria-busy="true"><i /><i /><i /></div>;
+  if (!s.d || !s.aj) return <Cargando />;
   return (
     <>
       {children()}
-      <small className="cfg-hint">{s.d.ultimo ? `Último cambio: ${s.d.ultimo.fecha}${s.d.ultimo.por ? ` · ${s.d.ultimo.por}` : ''}` : 'Sin cambios registrados desde Ecognia'}</small>
+      <small className={AYUDA}>{s.d.ultimo ? `Último cambio: ${s.d.ultimo.fecha}${s.d.ultimo.por ? ` · ${s.d.ultimo.por}` : ''}` : 'Sin cambios registrados desde Ecognia'}</small>
       {s.cambios.length > 0 && (
-        <div className="ck-barra-fija cfg-guardar" role="region" aria-label="Cambios sin guardar">
-          <span><i className="cfg-guardar__punto" /> {s.cambios.length === 1 ? '1 cambio sin guardar' : `${s.cambios.length} cambios sin guardar`}</span>
+        <BarraCambios texto={textoCambios(s.cambios.length)}>
           <Boton variante="ghost" tamano="sm" icono="undo-2" onClick={s.descartar} disabled={s.guardando}>Descartar</Boton>
           <Boton variante="primary" tamano="sm" icono="save" ocupado={s.guardando} onClick={() => void s.guardar()}>Guardar {titulo}</Boton>
-        </div>)}
+        </BarraCambios>)}
     </>
   );
 }

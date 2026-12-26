@@ -7,6 +7,7 @@ import { EnlaceCorreos } from '@/modulos/plantillas/correos/EnlaceCorreos';
 import { Campo } from './Campos';
 import { Probar } from './Probar';
 import { Proveedores } from './Proveedores';
+import { CAMPOS } from '../clases';
 
 /**
  * WhatsApp Business API (Wati) = tarjeta del CRM: Tenant ID, Bearer Token (secreto) y plantilla aprobada (doc-5b: el
@@ -22,7 +23,7 @@ export function Whatsapp({ s, telefono }: { s: Seccion; telefono: string; clinic
   return (
     <Tarjeta id="cfgNtWa" icono="message-circle" tinte="emerald" titulo="WhatsApp Business"
       desc={<>Proveedor principal (Wati: credenciales en Wati › <b>API Docs</b>) y hasta dos proveedores más de respaldo.</>}>
-      <div className="cfg-hub-grid">
+      <div className={CAMPOS}>
         <Campo s={s} k="whatsapp_phone_number_id" l="Tenant ID de Wati *" ph="1234567890" h="El número que aparece en la URL del endpoint de Wati, solo dígitos." />
         <Campo s={s} k="whatsapp_api_token" l="Bearer Token *" secreto h="Pégalo sin la palabra «Bearer»." />
         <Campo s={s} k="whatsapp_template_name" l="Plantilla aprobada en Wati" ph="recordatorio_cita"

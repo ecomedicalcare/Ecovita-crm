@@ -1,9 +1,10 @@
 import { useState } from 'react';
 import { PRESETS_SMTP, TIPOS_PROV, k2, type CampoProv, type CanalProv, type EstadoProv } from '@ecovita/shared';
-import { Alternar, Boton, BotonIcono, Icono, Interruptor, nf } from '@/kit';
+import { Alternar, Boton, BotonIcono, Campo as CampoKit, Icono, Interruptor, Rotulo, nf } from '@/kit';
 import type { Seccion } from '../secciones/useSeccion';
 import * as api from '../api';
 import { Campo } from './Campos';
+import { AYUDA, CAMPOS } from '../clases';
 
 /**
  * Una ranura de proveedor (hub-3): su estado (listo, agotado, uso de hoy frente a su límite), subir / bajar en el orden y,
@@ -29,7 +30,7 @@ export function ProvRanura({ s, canal, e, slot, pos, total, mover, recargar }: P
   const campo = (c: CampoProv) => {
     const [l, ph] = def.campos[c] ?? [];
     if (!l) return null;
-    if (c === 'cifrado') return <div key={c} className="ck-field"><span className="ck-lbl">{l}</span><Alternar etiqueta={l} valor={s.b<string>(k(c))} onCambiar={(v) => s.poner(k(c), v)}
+    if (c === 'cifrado') return <div key={c} className="ck-field"><Rotulo>{l}</Rotulo><Alternar etiqueta={l} valor={s.b<string>(k(c))} onCambiar={(v) => s.poner(k(c), v)}
       opciones={[{ valor: 'tls', etiqueta: 'TLS' }, { valor: 'ssl', etiqueta: 'SSL' }, { valor: 'none', etiqueta: 'Ninguno' }]} /></div>;
     return <Campo key={c} s={s} k={k(c)} l={`${l}${c === 'plantilla' ? '' : ' *'}`} ph={ph} tipo={c === 'puerto' ? 'number' : 'text'} secreto={c === 'clave'} />;
   };
@@ -57,20 +58,19 @@ export function ProvRanura({ s, canal, e, slot, pos, total, mover, recargar }: P
           <div className="cfg-hub-chips" role="group" aria-label="Proveedor">{TIPOS_PROV[canal].map((t) => <button key={t.k} type="button" className={`ck-chip${tipo === t.k ? ' is-active' : ''}`} aria-pressed={tipo === t.k} title={t.d} onClick={() => s.poner(k('tipo'), t.k)}>{t.t}</button>)}</div>
           {canal === 'correo' && <div className="cfg-hub-presets">{PRESETS_SMTP.map(([n, h, pto, c]) => <button key={n} type="button" className={`ck-chip${s.b<string>(k('host')) === h ? ' is-active' : ''}`}
             onClick={() => { s.poner(k('host'), h); s.poner(k('puerto'), pto); s.poner(k('cifrado'), c); if (!s.b<string>(k('nombre'))) s.poner(k('nombre'), n); }}>{n}</button>)}</div>}
-          <div className="cfg-hub-grid">
+          <div className={CAMPOS}>
             <Campo s={s} k={k('nombre')} l="Nombre para reconocerlo" ph={`${def.t} (${slot})`} />
             {(['host', 'puerto', 'cifrado', 'cuenta', 'clave', 'origen', 'plantilla'] as CampoProv[]).map(campo)}
           </div>
         </>}
-        <div className="cfg-hub-grid">
-          <label className="ck-field"><span className="ck-lbl">Límite de envíos</span><input className="ck-input" type="number" min={0} value={limite} onChange={(x) => s.poner(k('limite'), Math.max(0, Number(x.target.value) || 0))} />
-            <small className="cfg-hint">0 = sin límite propio (cambia solo cuando el proveedor avise que no hay cuota). Ej.: Brevo gratis = 300 al día.</small></label>
-          <div className="ck-field"><span className="ck-lbl">Por</span><Alternar etiqueta="Periodo del límite" valor={periodo} onCambiar={(v) => s.poner(k('periodo'), v)} opciones={[{ valor: 'dia', etiqueta: 'Día' }, { valor: 'mes', etiqueta: 'Mes' }]} /></div>
+        <div className={CAMPOS}>
+          <CampoKit etiqueta="Límite de envíos" ayuda="0 = sin límite propio (cambia solo cuando el proveedor avise que no hay cuota). Ej.: Brevo gratis = 300 al día." type="number" min={0} value={limite} onChange={(x) => s.poner(k('limite'), Math.max(0, Number(x.target.value) || 0))} />
+          <div className="ck-field"><Rotulo>Por</Rotulo><Alternar etiqueta="Periodo del límite" valor={periodo} onCambiar={(v) => s.poner(k('periodo'), v)} opciones={[{ valor: 'dia', etiqueta: 'Día' }, { valor: 'mes', etiqueta: 'Mes' }]} /></div>
         </div>
         <div className="cfg-hub-probar"><span className="cfg-hub-probar__t"><Icono n="flask-conical" /> Probar este proveedor</span>
           <div className="cfg-hub-probar__f"><input className="ck-input" type={canal === 'correo' ? 'email' : 'tel'} value={para} placeholder={canal === 'correo' ? 'correo@ejemplo.com' : '+1 809 000 0000'} aria-label="Enviar la prueba a" onChange={(x) => setPara(x.target.value)} />
             <Boton variante="soft" icono="send" ocupado={ocupado} disabled={!para.trim()} onClick={() => void probar()}>Enviar prueba</Boton></div>
-          <small className="cfg-hint">Usa lo GUARDADO y solo este proveedor (sin cambio automático).</small>
+          <small className={AYUDA}>Usa lo GUARDADO y solo este proveedor (sin cambio automático).</small>
           {r && <p className={`cfg-hub-res${r.ok ? ' is-ok' : ' is-mal'}`} role="status"><Icono n={r.ok ? 'circle-check' : 'circle-x'} /><span>{r.txt}</span></p>}
         </div>
       </div>}

@@ -45,7 +45,7 @@ export function FormContacto({ inicial, cfg, editable, onCerrar, onGuardado }: {
         <div className="ck-field"><span className="ck-lbl">Persona</span><Alternar etiqueta="Persona" valor={f.persona} onCambiar={(v) => editable && poner('persona', v as F['persona'])}
           opciones={[{ valor: 'juridica', etiqueta: 'Jurídica (empresa)' }, { valor: 'fisica', etiqueta: 'Física' }]} /></div>
       </div>
-      <div className="cfg-hub-grid">
+      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
         {campo('nombre', f.persona === 'fisica' ? 'Nombre completo *' : 'Razón social *', f.persona === 'fisica' ? 'Ana Pérez' : 'Clínica Ejemplo, SRL')}
         {campo('nombre_comercial', 'Nombre comercial')}
         <label className="ck-field"><span className="ck-lbl">{f.persona === 'fisica' ? 'Cédula o RNC' : 'RNC'}</span>
@@ -57,23 +57,23 @@ export function FormContacto({ inicial, cfg, editable, onCerrar, onGuardado }: {
         {campo('persona_contacto', 'Persona de contacto')}
         {campo('telefono', 'Teléfono', '809-000-0000', 'tel')}
         {campo('correo', 'Correo', 'facturas@empresa.com', 'email')}
-        <label className="ck-field cfg-full"><span className="ck-lbl">Dirección</span><input className="ck-input" value={f.direccion} disabled={!editable} onChange={(e) => poner('direccion', e.target.value)} /></label>
+        <label className="ck-field sm:col-span-full"><span className="ck-lbl">Dirección</span><input className="ck-input" value={f.direccion} disabled={!editable} onChange={(e) => poner('direccion', e.target.value)} /></label>
       </div>
       <h4 className="ct-sub"><Icono n="hand-coins" /> Condiciones</h4>
-      <div className="cfg-hub-grid">
+      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
         <label className="ck-field"><span className="ck-lbl">Comprobante que se le emite</span><select className="ck-select" value={f.tipo_ncf} disabled={!editable} onChange={(e) => poner('tipo_ncf', e.target.value)}>
           {opNcf.map(([k, t]) => <option key={k} value={k}>{t}</option>)}</select></label>
         <label className="ck-field"><span className="ck-lbl">Moneda</span><select className="ck-select" value={f.moneda} disabled={!editable} onChange={(e) => poner('moneda', e.target.value)}>
           {['DOP', 'USD', 'EUR'].map((m) => <option key={m}>{m}</option>)}</select></label>
-        <label className="ck-field"><span className="ck-lbl">Días de crédito</span><span className="cfg-sufijo"><input className="ck-input" type="number" min={0} max={365} value={f.dias_credito} disabled={!editable}
+        <label className="ck-field"><span className="ck-lbl">Días de crédito</span><span className="flex items-center gap-2 [&_em]:text-sm [&_em]:text-muted-foreground [&_em]:not-italic [&_input]:max-w-28"><input className="ck-input" type="number" min={0} max={365} value={f.dias_credito} disabled={!editable}
           onChange={(e) => poner('dias_credito', Math.max(0, Math.min(365, Number(e.target.value) || 0)))} /><em>{f.dias_credito ? 'días' : '= contado'}</em></span></label>
-        <label className="ck-field"><span className="ck-lbl">Límite de crédito</span><span className="cfg-sufijo"><input className="ck-input" type="number" min={0} value={f.limite_credito} disabled={!editable || limFijo}
+        <label className="ck-field"><span className="ck-lbl">Límite de crédito</span><span className="flex items-center gap-2 [&_em]:text-sm [&_em]:text-muted-foreground [&_em]:not-italic [&_input]:max-w-28"><input className="ck-input" type="number" min={0} value={f.limite_credito} disabled={!editable || limFijo}
           onChange={(e) => poner('limite_credito', Math.max(0, Number(e.target.value) || 0))} /><em>{f.moneda}{f.limite_credito ? '' : ' · sin límite'}</em></span></label>
         {f.id && f.tipo !== 'proveedor' && <Credito id={f.id} nombre={f.nombre} aprobado={!!inicial.credito_aprobado} por={inicial.credito_por ?? null} en={inicial.credito_en ?? null}
           limite={f.limite_credito} saldo={inicial.saldo_vivo ?? 0} puede={aprueba} onCambio={onGuardado} />}
-        <label className="ck-field cfg-full"><span className="ck-lbl">Notas</span><textarea className="ck-input" rows={2} value={f.notas} disabled={!editable} onChange={(e) => poner('notas', e.target.value)} /></label>
+        <label className="ck-field sm:col-span-full"><span className="ck-lbl">Notas</span><textarea className="ck-input" rows={2} value={f.notas} disabled={!editable} onChange={(e) => poner('notas', e.target.value)} /></label>
       </div>
-      {dudosa && <p className="cfg-hub-res is-mal" role="status"><Icono n="triangle-alert" /><span>La cédula no cuadra con su dígito verificador. Algunas cédulas antiguas son así: si la copiaste bien, pulsa «Guardar de todos modos».</span></p>}
+      {dudosa && <p className="m-0 mt-1 flex items-start gap-2 rounded-xl px-3 py-2 text-xs [&>svg]:mt-px [&>svg]:flex-none bg-aviso/12 [&>svg]:text-aviso-texto" role="status"><Icono n="triangle-alert" /><span>La cédula no cuadra con su dígito verificador. Algunas cédulas antiguas son así: si la copiaste bien, pulsa «Guardar de todos modos».</span></p>}
     </Modal>
   );
 }

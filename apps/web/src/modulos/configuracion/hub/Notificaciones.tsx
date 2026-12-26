@@ -14,6 +14,7 @@ import { Whatsapp } from './Whatsapp';
 import '../secciones/pacs.css';
 import './hub.css';
 import './hub2.css';
+import { CELDA, VISTAZO } from '../clases';
 
 /**
  * Communication Hub › Notificaciones = pestaña «notificaciones» del CRM (RONDA 46): pulso de canales (tocar = prender o
@@ -35,13 +36,13 @@ export function Notificaciones() {
     <MarcoSeccion s={s} titulo="notificaciones">{() => {
       const e = s.d!.extra as Info, tot = Object.values(e.mes).reduce((a, x) => a + x.n, 0), max = Math.max(1, ...Object.values(e.mes).map((x) => x.n));
       return <>
-        <section className="cfg-hero" aria-label="De un vistazo">
+        <section className={VISTAZO} aria-label="De un vistazo">
           <div className="cfg-nt-canales"><small>Canales · toca para prender o apagar</small><div className="cfg-nt-canales__fila">{CANALES.map(([k, c, ic, t]) => { const on = s.b<boolean>(k); return (
             <button key={k} type="button" className={`cfg-nt-canal${on ? ' is-on' : ''}${on && !e.listo[c] ? ' is-falta' : ''}`} aria-pressed={on} onClick={() => s.poner(k, !on)}
               title={!e.listo[c] ? 'Falta configurar sus credenciales' : ''}><Icono n={ic} /><b>{t}</b><em>{!on ? 'Apagado' : e.listo[c] ? 'Listo' : 'Sin configurar'}</em></button>); })}</div></div>
-          <div><small>Enviados este mes</small><b>{nf(tot)}</b><div className="cfg-nt-barras">{CANALES.map(([, c, , t]) => (
+          <div className={CELDA}><small>Enviados este mes</small><b>{nf(tot)}</b><div className="cfg-nt-barras">{CANALES.map(([, c, , t]) => (
             <span key={c}><i style={{ width: `${(e.mes[c].n / max) * 100}%` }} /><em>{t} · {nf(e.mes[c].n)}{e.mes[c].e ? ` · ${e.mes[c].e} con error` : ''}</em></span>))}</div></div>
-          <div><small>Viaje del paciente</small><b>{MOMENTOS.filter((m) => s.b<boolean>(m.k)).length} de {MOMENTOS.length}</b><span>momentos que avisan al paciente</span></div>
+          <div className={CELDA}><small>Viaje del paciente</small><b>{MOMENTOS.filter((m) => s.b<boolean>(m.k)).length} de {MOMENTOS.length}</b><span>momentos que avisan al paciente</span></div>
         </section>
         <Deslizable como="nav" className="cfg-hor-nav" aria-label="Secciones de Notificaciones">
           <a href="#cfgNtViaje"><Icono n="route" /> Viaje del paciente</a><a href="#cfgNtCanales"><Icono n="bell" /> Canales</a><a href="#cfgNtAdmin"><Icono n="user-round" /> Administrador</a>

@@ -1,8 +1,10 @@
 import { useState } from 'react';
 import type { RecursoAgenda } from '@ecovita/shared';
-import { Alternar, Boton, BotonIcono, Icono, Interruptor, toast } from '@/kit';
+import { Alternar, Boton, BotonIcono, Campo, Icono, Interruptor, Rotulo, toast } from '@/kit';
 import { useConsulta } from '@/lib/consulta';
 import * as api from '../api';
+import { cn } from '@/lib/utils';
+import { AYUDA } from '../clases';
 
 /**
  * ag-1c parte 2 · salas y equipos (sonógrafo, rayos X, consultorio 2…). Cada ítem de Finanzas › Ítems elige el que usa;
@@ -21,23 +23,23 @@ export function Recursos() {
   };
   return (
     <>
-      <div className="cfg-rec-nuevo">
-        <div className="ck-field"><span className="ck-lbl">Es</span><Alternar etiqueta="Sala o equipo" valor={ed.tipo} onCambiar={(v) => setEd({ ...ed, tipo: v as Edicion['tipo'] })}
+      <div className="grid grid-cols-cfg-recurso items-end gap-4">
+        <div className="flex flex-col gap-1.5"><Rotulo>Es</Rotulo><Alternar className="w-fit max-w-full" etiqueta="Sala o equipo" valor={ed.tipo} onCambiar={(v) => setEd({ ...ed, tipo: v as Edicion['tipo'] })}
           opciones={[{ valor: 'equipo', etiqueta: 'Equipo' }, { valor: 'sala', etiqueta: 'Sala' }]} /></div>
-        <label className="ck-field"><span className="ck-lbl">Nombre</span><input className="ck-input" maxLength={80} placeholder={ed.tipo === 'sala' ? 'Ej: Consultorio 2' : 'Ej: Sonógrafo 1'}
-          value={ed.nombre} onChange={(e) => setEd({ ...ed, nombre: e.target.value })} /></label>
-        <label className="ck-field"><span className="ck-lbl">Nota</span><input className="ck-input" maxLength={300} placeholder="Opcional" value={ed.notas} onChange={(e) => setEd({ ...ed, notas: e.target.value })} /></label>
-        <div className="cfg-rec-acc">
+        <Campo etiqueta="Nombre" maxLength={80} placeholder={ed.tipo === 'sala' ? 'Ej: Consultorio 2' : 'Ej: Sonógrafo 1'}
+          value={ed.nombre} onChange={(e) => setEd({ ...ed, nombre: e.target.value })} />
+        <Campo etiqueta="Nota" maxLength={300} placeholder="Opcional" value={ed.notas} onChange={(e) => setEd({ ...ed, notas: e.target.value })} />
+        <div className="flex flex-wrap justify-end gap-2">
           {ed.id && <Boton onClick={() => setEd(VACIO)}>Cancelar</Boton>}
           <Boton variante="primary" icono={ed.id ? 'save' : 'plus'} ocupado={ocupado} disabled={ed.nombre.trim().length < 2} onClick={() => void guardar({ ...ed, activo: true })}>{ed.id ? 'Guardar' : 'Agregar'}</Boton>
         </div>
       </div>
-      {!datos?.length ? <p className="cfg-hint"><Icono n="info" /> Todavía no hay salas ni equipos. Agrega uno y elígelo en el ítem que lo usa (Finanzas › Ítems).</p> : (
-        <ul className="cfg-rec-lista">
+      {!datos?.length ? <p className={AYUDA}><Icono n="info" /> Todavía no hay salas ni equipos. Agrega uno y elígelo en el ítem que lo usa (Finanzas › Ítems).</p> : (
+        <ul className="m-0 mt-4 grid list-none gap-2 p-0">
           {datos.map((r) => (
-            <li key={r.id} className={r.activo ? '' : 'is-off'}>
-              <span className="cfg-rec-ico"><Icono n={r.tipo === 'sala' ? 'door-open' : 'monitor'} /></span>
-              <span className="cfg-rec-t"><b>{r.nombre}</b><small>{r.tipo === 'sala' ? 'Sala' : 'Equipo'} · {r.items ? `${r.items} ítem${r.items === 1 ? '' : 's'} lo usa${r.items === 1 ? '' : 'n'}` : 'Ningún ítem lo usa todavía'}{r.notas ? ` · ${r.notas}` : ''}</small></span>
+            <li key={r.id} className={cn('flex flex-wrap items-center gap-2.5 rounded-2xl bg-primary/6 px-3 py-2', !r.activo && 'opacity-60')}>
+              <span className="grid size-8 flex-none place-items-center rounded-xl bg-primary/12 text-primary"><Icono n={r.tipo === 'sala' ? 'door-open' : 'monitor'} /></span>
+              <span className="grid min-w-0 flex-1 basis-40"><b className="wrap-anywhere">{r.nombre}</b><small className="text-xs text-muted-foreground wrap-anywhere">{r.tipo === 'sala' ? 'Sala' : 'Equipo'} · {r.items ? `${r.items} ítem${r.items === 1 ? '' : 's'} lo usa${r.items === 1 ? '' : 'n'}` : 'Ningún ítem lo usa todavía'}{r.notas ? ` · ${r.notas}` : ''}</small></span>
               <Interruptor etiqueta={r.activo ? 'Activo' : 'Inactivo'} checked={r.activo} onChange={(e) => void guardar({ ...r, activo: e.target.checked })} />
               <BotonIcono icono="pencil" etiqueta="Editar" onClick={() => setEd({ id: r.id, nombre: r.nombre, tipo: r.tipo, notas: r.notas })} />
             </li>))}

@@ -2,6 +2,7 @@ import { MOMENTOS } from '@ecovita/shared';
 import { Icono, Interruptor } from '@/kit';
 import { Tarjeta } from '../empresa/piezas';
 import type { Seccion } from '../secciones/useSeccion';
+import { AYUDA } from '../clases';
 
 /**
  * Viaje del paciente (cfg-nt-viaje del CRM, RONDA 46): cada momento, desde que agenda hasta después de su cita, con su
@@ -18,7 +19,7 @@ export function Viaje({ s, ver }: { s: Seccion; ver: (k: string) => void }) {
             <button type="button" className="cfg-link" onClick={() => ver(m.k)}>Ver correo <Icono n="arrow-right" /></button></div>
           <Interruptor checked={a} onChange={(e) => s.poner(m.k, e.target.checked)} aria-label={`${a ? 'Apagar' : 'Prender'}: ${m.t}`} />
         </li>); })}</ol>
-      <small className="cfg-hint"><Icono n="info" /> Los envíos automáticos de Ecognia se encienden el día del corte (30 de diciembre); desde entonces salen todos desde aquí.</small>
+      <small className={AYUDA}><Icono n="info" /> Los envíos automáticos de Ecognia se encienden el día del corte (30 de diciembre); desde entonces salen todos desde aquí.</small>
     </Tarjeta>
   );
 }

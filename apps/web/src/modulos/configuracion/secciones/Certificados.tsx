@@ -1,8 +1,9 @@
-import { Icono, Interruptor, nf, Deslizable } from '@/kit';
+import { CampoArea, Deslizable, Icono, Interruptor, nf } from '@/kit';
 import { Fila, Tarjeta, srcImg } from '../empresa/piezas';
 import { Numeracion, Vigencia, numeroCert } from './CertNumero';
 import { MarcoSeccion, useSeccion, type Seccion } from './useSeccion';
 import './certificados.css';
+import { AYUDA, CELDA, CELDA_PRINCIPAL, VISTAZO } from '../clases';
 
 /**
  * Documentos clínicos › Certificados = pestaña «certificados» del CRM (RONDA 45, la vista que le gusta a Carlos): pulso
@@ -42,7 +43,7 @@ function Hoja({ s }: { s: Seccion }) {
         <div className="cfg-ct-hoja__vig">Vigente hasta el {d.toLocaleDateString('es-DO', { day: '2-digit', month: '2-digit', year: 'numeric' })}</div>
         <footer className="cfg-ct-hoja__footer">{s.b<string>('cert_texto_pie').trim() || `${e.clinica} — ${e.direccion}`}</footer>
       </div>
-      <p className="cfg-hint"><Icono n="info" /> La firma y los sellos salen solo si el médico o la clínica los cargaron.</p>
+      <p className={AYUDA}><Icono n="info" /> La firma y los sellos salen solo si el médico o la clínica los cargaron.</p>
     </aside>
   );
 }
@@ -54,12 +55,12 @@ export function Certificados() {
       const x = numeroCert(s), e = s.d!.extra as Record<string, number>;
       const escudo = ['cert_pdf_sello', 'cert_pdf_firma_medico', 'cert_pdf_sello_medico', 'cert_pdf_qr_verificacion'].filter((k) => s.b<boolean>(k)).length;
       return <>
-        <section className="cfg-hero" aria-label="De un vistazo">
-          <div className="cfg-hero__main"><div><small>Próximo certificado</small><b className="cfg-mono">{x.num(x.n)}</b>
+        <section className={VISTAZO} aria-label="De un vistazo">
+          <div className={CELDA_PRINCIPAL}><div><small>Próximo certificado</small><b className="font-mono">{x.num(x.n)}</b>
             <span>{x.mismo ? 'Así saldrá el siguiente que se emita' : `Con el formato nuevo la cuenta empieza en ${x.n}`}</span></div></div>
-          <div><small>Este año</small><b>{nf(e.emitidos ?? 0)}</b><span>{nf(e.vigentes ?? 0)} vigentes{e.porVencer ? ` · ${nf(e.porVencer)} vencen en 15 días` : ''}</span></div>
+          <div className={CELDA}><small>Este año</small><b>{nf(e.emitidos ?? 0)}</b><span>{nf(e.vigentes ?? 0)} vigentes{e.porVencer ? ` · ${nf(e.porVencer)} vencen en 15 días` : ''}</span></div>
           <div className="cfg-hero__perfil"><span className="cfg-anillo" style={{ ['--p' as string]: escudo * 25 }}><i>{escudo}/4</i></span>
-            <div><small>Escudo de autenticidad</small><b>{escudo} de 4</b><span>{escudo === 4 ? 'protección completa' : escudo === 0 ? 'sin sellos, firmas ni QR' : 'sello, firmas y QR en el PDF'}</span></div></div>
+            <div className={CELDA}><small>Escudo de autenticidad</small><b>{escudo} de 4</b><span>{escudo === 4 ? 'protección completa' : escudo === 0 ? 'sin sellos, firmas ni QR' : 'sello, firmas y QR en el PDF'}</span></div></div>
         </section>
         <Deslizable como="nav" className="cfg-hor-nav" aria-label="Secciones de Certificados">
           <a href="#cfgCtNum"><Icono n="hash" /> Numeración</a><a href="#cfgCtVig"><Icono n="timer" /> Vigencia</a>
@@ -79,10 +80,8 @@ export function Certificados() {
               <Fila titulo="Declaración legal" desc="Imprimirla en el PDF, en letra pequeña debajo del texto del certificado">
                 <Interruptor checked={s.b<boolean>('cert_pdf_texto_legal')} onChange={(ev) => s.poner('cert_pdf_texto_legal', ev.target.checked)} aria-label="Imprimir la declaración legal" /></Fila>
               <label className="ck-field"><textarea className="ck-textarea" rows={3} maxLength={1000} value={s.b<string>('cert_texto_legal')} onChange={(ev) => s.poner('cert_texto_legal', ev.target.value)} aria-label="Declaración legal" />
-                <small className="cfg-hint">{s.b<string>('cert_texto_legal').length}/1000</small></label>
-              <label className="ck-field"><span className="ck-lbl">Pie de página</span>
-                <textarea className="ck-textarea" rows={2} maxLength={500} placeholder="Vacío: el de siempre (nombre y dirección de la clínica)" value={s.b<string>('cert_texto_pie')} onChange={(ev) => s.poner('cert_texto_pie', ev.target.value)} />
-                <small className="cfg-hint">{s.b<string>('cert_texto_pie').length}/500 · Vacío: el de siempre (nombre y dirección de la clínica)</small></label>
+                <small className={AYUDA}>{s.b<string>('cert_texto_legal').length}/1000</small></label>
+              <CampoArea etiqueta="Pie de página" ayuda={<>{s.b<string>('cert_texto_pie').length}/500 · Vacío: el de siempre (nombre y dirección de la clínica)</>} rows={2} maxLength={500} placeholder="Vacío: el de siempre (nombre y dirección de la clínica)" value={s.b<string>('cert_texto_pie')} onChange={(ev) => s.poner('cert_texto_pie', ev.target.value)} />
             </Tarjeta>
             <p className="cfg-hp-nota"><Icono n="info" /> <span>En Ecognia el PDF del certificado se arma en el navegador con un solo motor: la opción «Motor PDF» (mPDF / TCPDF) del CRM ya no hace falta.
               La clave de Google Translate se configura en Inteligencia (en espera); mientras tanto sigue la del CRM.</span></p>

@@ -1,7 +1,9 @@
+import { Campo, Rotulo } from '@/kit';
 import { useRef } from 'react';
 import { CERT_FMT, formatoCertValido, partesCert, prefijoCert } from '@ecovita/shared';
 import { Tarjeta } from '../empresa/piezas';
 import type { Seccion } from './useSeccion';
+import { AYUDA, CAMPOS } from '../clases';
 
 /**
  * Certificados › Numeración y Vigencia (RONDA 45, configuracion-certificados.js): fichas para armar el número, ± dígito,
@@ -37,15 +39,11 @@ export function Numeracion({ s }: { s: Seccion }) {
   };
   return (
     <Tarjeta id="cfgCtNum" icono="hash" titulo="Numeración" desc="Arma el número con fichas. El correlativo nunca repite un número que ya existe.">
-      <div className="cfg-ct-numvivo" aria-live="polite"><span className="cfg-mono">{x.num(x.n)}</span><small>Se reinicia {x.reinicio}</small></div>
-      <div className="ck-grid">
-        <label className="ck-field"><span className="ck-lbl">Prefijo</span>
-          <input className="ck-input cfg-mono" style={{ textTransform: 'uppercase' }} maxLength={10} placeholder="CERT" value={s.b<string>('cert_prefijo')} onChange={(e) => s.poner('cert_prefijo', e.target.value)} />
-          <small className="cfg-hint">Letras, números y guiones (máx. 10)</small></label>
-        <label className="ck-field"><span className="ck-lbl">Empezar desde</span>
-          <input type="number" className="ck-input" min={1} value={s.b<number>('cert_numero_inicio')} onChange={(e) => s.poner('cert_numero_inicio', Number(e.target.value) || 1)} />
-          <small className="cfg-hint">Solo cuenta si es mayor que el último emitido</small></label>
-        <label className="ck-field cfg-full"><span className="ck-lbl">Formato</span>
+      <div className="cfg-ct-numvivo" aria-live="polite"><span className="font-mono">{x.num(x.n)}</span><small>Se reinicia {x.reinicio}</small></div>
+      <div className={CAMPOS}>
+        <Campo etiqueta="Prefijo" ayuda="Letras, números y guiones (máx. 10)" claseEntrada="font-mono" style={{ textTransform: 'uppercase' }} maxLength={10} placeholder="CERT" value={s.b<string>('cert_prefijo')} onChange={(e) => s.poner('cert_prefijo', e.target.value)} />
+        <Campo etiqueta="Empezar desde" ayuda="Solo cuenta si es mayor que el último emitido" type="number" min={1} value={s.b<number>('cert_numero_inicio')} onChange={(e) => s.poner('cert_numero_inicio', Number(e.target.value) || 1)} />
+        <label className="ck-field cfg-full"><Rotulo>Formato</Rotulo>
           <input ref={ref} className={`ck-input cfg-mono${x.valido ? '' : ' cfg-mal'}`} maxLength={60} spellCheck={false} value={fmt} onChange={(e) => poner(e.target.value)} />
           <div className="cfg-ct-fichas" role="group" aria-label="Insertar en el formato">
             {FICHAS.map(([v, l, ej]) => <button key={v} type="button" onClick={() => insertar(v)}>{l}{ej && <em>{ej}</em>}</button>)}
@@ -54,8 +52,8 @@ export function Numeracion({ s }: { s: Seccion }) {
             <button type="button" onClick={() => digitos(1)} title="Un dígito más">+ dígito</button>
             <button type="button" className="is-alt" onClick={() => poner(CERT_FMT)} title="Volver al de siempre">El de siempre</button>
           </div>
-          <small className="cfg-hint">{x.valido
-            ? <>Los próximos: <span className="cfg-mono">{[x.num(x.n), x.num(x.n + 1), x.num(x.n + 2)].join(' · ')}</span>{x.guardar && <> (se guardará como {x.guardar})</>}
+          <small className={AYUDA}>{x.valido
+            ? <>Los próximos: <span className="font-mono">{[x.num(x.n), x.num(x.n + 1), x.num(x.n + 2)].join(' · ')}</span>{x.guardar && <> (se guardará como {x.guardar})</>}
               {!x.mismo && <> · Con el formato nuevo la cuenta empieza en {x.n}</>}</>
             : <><b className="cfg-ct-mal">Ese formato no sirve</b>: lleva un solo correlativo {'{NNN…}'} y solo {'{PREFIJO}'}, {'{YYYY}'}, {'{YY}'} o {'{MM}'}. Si lo guardas así se usará el de siempre.</>}</small>
         </label>

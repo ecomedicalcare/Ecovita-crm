@@ -1,0 +1,122 @@
+/*
+ * Configuraciones (Parte B · M1, 26-dic-2026): lo que no tiene clase de Tailwind directa. Reemplaza las hojas viejas de
+ * modulos/configuracion (configuracion.css, empresa.css, horarios.css, finanzas.css, hub*.css, secciones/*.css…).
+ */
+
+@theme {
+  /* Vista previa de un logo sobre el menú oscuro (siempre oscuro, aunque la página esté en claro). */
+  --color-cfg-oscuro: #0f172a;
+  /* Verde de WhatsApp (marca del servicio, no del CRM). */
+  --color-whatsapp: #25d366;
+  --color-cfg-oscuro-borde: #334155;
+  --color-cfg-oscuro-texto: #94a3b8;
+  /* Áreas del centro: tantas como quepan, de 15.5 rem o más. */
+  --grid-template-columns-cfg-areas: repeat(auto-fill, minmax(min(100%, 15.5rem), 1fr));
+  /* «De un vistazo»: la celda principal un poco más ancha (3 o 4 celdas). */
+  --grid-template-columns-cfg-vistazo: 1.2fr 1fr 1fr;
+  --grid-template-columns-cfg-vistazo-4: 1.2fr 1fr 1fr 1fr;
+  /* Formulario con su vista previa en vivo al lado (19 rem). */
+  --grid-template-columns-cfg-previa: minmax(0, 1fr) 19rem;
+}
+
+/* Fondo a cuadros detrás de una imagen con transparencia (logo, sello). */
+@utility bg-cuadros {
+  background: repeating-conic-gradient(var(--ck-soft) 0 25%, var(--ck-card) 0 50%) 0 0 / 14px 14px;
+}
+
+/* Anillo de avance (puesta a punto): --p es el porcentaje y --k su color. */
+@utility anillo-cfg {
+  background: conic-gradient(var(--k, var(--ck-acc)) calc(var(--p) * 1%), color-mix(in srgb, var(--ck-line) 80%, transparent) 0);
+}
+
+/* Membrete de muestra («Así se ve en el PDF»): la raya del encabezado del PDF. */
+@theme {
+  --color-cfg-membrete: #0e7490;
+}
+
+/* Sello a tamaño real: --mm milímetros. */
+@utility sello-real {
+  width: calc(var(--mm) * 1mm);
+  height: calc(var(--mm) * 1mm);
+}
+
+/* Logo y sello en la hoja de muestra, a escala: --w y --mm son los milímetros configurados. */
+@utility logo-hoja {
+  width: calc(var(--w) * 0.28rem);
+  max-width: 6rem;
+}
+@utility sello-hoja {
+  width: calc(var(--mm) * 0.13rem);
+  height: calc(var(--mm) * 0.13rem);
+}
+
+/* Mi empresa › Horarios y feriados: semana en barras, año de feriados, salas y equipos. */
+@theme {
+  /* Tipos de feriado: nacional, interno y medio día (mismos colores en el año, la lista y la leyenda). */
+  --color-feriado-nacional: #dc2626;
+  --color-feriado-interno: #7c3aed;
+  --color-feriado-medio: #f59e0b;
+  /* Fila de un día: nombre, carril y horas · cupos (sin la última columna en el celular). */
+  --grid-template-columns-cfg-dia: 7.5rem minmax(0, 1fr) 6.5rem;
+  --grid-template-columns-cfg-dia-movil: 5.2rem minmax(0, 1fr);
+  /* Alta de un feriado: fecha, descripción, medio día, tipo y Agregar. */
+  --grid-template-columns-cfg-feriado: 1fr 2fr 1fr 1fr auto;
+  /* Los doce meses (tantos como quepan) y los próximos feriados. */
+  --grid-template-columns-cfg-meses: repeat(auto-fill, minmax(10.5rem, 1fr));
+  --grid-template-columns-cfg-prox: repeat(auto-fill, minmax(min(100%, 14rem), 1fr));
+  /* Alta de una sala o equipo: tantas columnas como quepan, de 11 rem o más. */
+  --grid-template-columns-cfg-recurso: repeat(auto-fit, minmax(min(100%, 11rem), 1fr));
+  /* Punto «Abierto» que late. */
+  --animate-latido: latido-cfg 2s infinite;
+  @keyframes latido-cfg {
+    0% {
+      box-shadow: 0 0 0 0 color-mix(in srgb, var(--ck-ok) 60%, transparent);
+    }
+    70% {
+      box-shadow: 0 0 0 0.6rem transparent;
+    }
+  }
+}
+
+/* Carril de un día: rayas finas cada hora entre las 6 a. m. y las 10 p. m. (16 tramos). */
+@utility carril-cfg {
+  background: repeating-linear-gradient(90deg, var(--ck-soft) 0 calc(100% / 16 - 1px), var(--ck-line) 0 calc(100% / 16));
+}
+/* La pausa (almuerzo): rayas ámbar. */
+@utility pausa-cfg {
+  background: repeating-linear-gradient(45deg, #f59e0b 0 6px, #fbbf24 6px 12px);
+}
+/* Asa para arrastrar un borde: una raya en el centro (blanca sobre la barra, oscura sobre la pausa). */
+@utility asa-cfg {
+  &::after {
+    content: '';
+    position: absolute;
+    top: 25%;
+    bottom: 25%;
+    left: 45%;
+    width: 2px;
+    border-radius: 2px;
+    background: rgb(255 255 255 / 0.85);
+  }
+}
+@utility asa-cfg-oscura {
+  &::after {
+    background: rgb(0 0 0 / 0.35);
+  }
+}
+/* Día de feriado apagado en el año: rayado. */
+@utility feriado-apagado {
+  background: repeating-linear-gradient(45deg, var(--ck-soft) 0 2px, var(--ck-line) 2px 4px);
+}
+
+/* Finanzas: tarjetas de tipos (vendedor, comprobante), de régimen y de obligaciones. */
+@theme {
+  --grid-template-columns-cfg-tipos: repeat(auto-fill, minmax(min(100%, 16rem), 1fr));
+  --grid-template-columns-cfg-tipos-ancho: repeat(auto-fill, minmax(min(100%, 19rem), 1fr));
+  --grid-template-columns-cfg-opciones: repeat(auto-fit, minmax(min(100%, 13rem), 1fr));
+  /* Obligación: clave, texto y vencimiento (el vencimiento baja en el celular). */
+  --grid-template-columns-cfg-obligacion: 4.2rem minmax(0, 1fr) auto;
+  --grid-template-columns-cfg-obligacion-movil: 3.6rem minmax(0, 1fr);
+  /* Facturación: el formulario y la vista previa al lado (de 18 a 25 rem). */
+  --grid-template-columns-cfg-factura: minmax(0, 1fr) minmax(18rem, 25rem);
+}

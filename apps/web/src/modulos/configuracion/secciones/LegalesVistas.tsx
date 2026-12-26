@@ -1,4 +1,4 @@
-import { Icono, Interruptor } from '@/kit';
+import { CampoArea, Icono, Interruptor, Rotulo } from '@/kit';
 import { Fila, Tarjeta } from '../empresa/piezas';
 import type { Seccion } from './useSeccion';
 import { EnlaceCorreos } from '@/modulos/plantillas/correos/EnlaceCorreos';
@@ -16,19 +16,17 @@ export function LegalesPdf({ s }: { s: Seccion }) {
     <Tarjeta id="cfgDlPdf" icono="file-text" titulo="PDF firmado" desc="Color, papel y lo que lleva el recuadro de verificación">
       <div className="cfg-split">
         <div className="ck-apilado">
-          <span className="ck-lbl">Color del documento</span>
+          <Rotulo>Color del documento</Rotulo>
           <div className="cfg-dl-colores" role="radiogroup" aria-label="Color del PDF">
             {COLORES.map(([h, nom]) => <button key={h} type="button" role="radio" aria-checked={c === h} aria-label={nom} title={nom} className={`cfg-dl-color${c === h ? ' is-on' : ''}`} style={{ ['--c' as string]: h }} onClick={() => s.poner('dl_pdf_color', h)} />)}
             <label className={`cfg-dl-color is-otro${otro ? ' is-on' : ''}`} title="Otro color"><Icono n="droplet" /><input type="color" value={c} onChange={(e) => s.poner('dl_pdf_color', e.target.value)} aria-label="Elegir otro color" /></label>
           </div>
-          <span className="ck-lbl">Papel</span>
+          <Rotulo>Papel</Rotulo>
           <div className="cfg-ct-chips" style={{ marginLeft: 0 }}>{Object.entries(PAPEL).map(([k, [t]]) => <button key={k} type="button" className={papel === k ? 'is-on' : ''} onClick={() => s.poner('dl_pdf_papel', k)}>{t}</button>)}</div>
           {([['dl_pdf_qr', 'Código QR de verificación', 'Lleva a la página pública que confirma el documento'], ['dl_pdf_huella', 'Huella SHA-256 completa', 'Los 64 caracteres; si lo apagas, sale solo el código corto'],
             ['dl_pdf_ip', 'Dirección IP de la firma', 'Desde dónde se firmó'], ['dl_pdf_lectura', 'Tiempo de lectura', '«Leído en modo paciente · 2 min 40 s»']] as const).map(([k, t, d]) => (
             <Fila key={k} titulo={t} desc={d}><Interruptor checked={on(k)} onChange={(e) => s.poner(k, e.target.checked)} aria-label={t} /></Fila>))}
-          <label className="ck-field"><span className="ck-lbl">Nota legal al pie</span>
-            <textarea className="ck-textarea" rows={3} maxLength={600} value={s.b<string>('dl_pdf_pie')} onChange={(e) => s.poner('dl_pdf_pie', e.target.value)} />
-            <small className="cfg-hint">Vacía = sin nota. Te sugiero que tu asesor legal revise este texto.</small></label>
+          <CampoArea etiqueta="Nota legal al pie" ayuda="Vacía = sin nota. Te sugiero que tu asesor legal revise este texto." rows={3} maxLength={600} value={s.b<string>('dl_pdf_pie')} onChange={(e) => s.poner('dl_pdf_pie', e.target.value)} />
         </div>
         <figure className="cfg-dl-pdf" style={{ ['--c' as string]: c }} aria-label="Vista previa del PDF">
           <div className="cfg-dl-pdf__hoja" style={{ aspectRatio: `1 / ${PAPEL[papel]?.[2] ?? 1.294}` }}>

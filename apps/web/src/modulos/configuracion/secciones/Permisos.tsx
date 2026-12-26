@@ -6,6 +6,7 @@ import * as uapi from '../../usuarios/api';
 import { AREAS, TOTAL } from '../../usuarios/permisos/catalogo';
 import { Tarjeta } from '../empresa/piezas';
 import './seguridad.css';
+import { AYUDA } from '../clases';
 
 /**
  * Seguridad y accesos › Permisos = pestaña «permisos» del CRM (RONDA 12, solo superadministrador): el resumen de la
@@ -31,7 +32,7 @@ export function Permisos() {
           <span className="cfg-perm-rol__pct" title={`${on} de ${TOTAL} permisos`}><svg viewBox="0 0 36 36" aria-hidden="true"><circle cx="18" cy="18" r="15.9" /><circle cx="18" cy="18" r="15.9" style={{ strokeDasharray: `${pct} 100` }} /></svg><b>{on}/{TOTAL}</b></span></header>
         <small className="cfg-perm-rol__n"><Icono n="users-round" /> {nf(por[rol] ?? 0)} cuenta{por[rol] === 1 ? '' : 's'} con este rol</small>
         {mods.length ? <ul className="cfg-perm-rol__mods">{mods.map((m) => <li key={m.m} style={{ ['--mc' as string]: m.c }}><Icono n={m.ico} /><span>{m.l}</span><b>{m.on}/{m.p.length}</b></li>)}</ul>
-          : <p className="cfg-hint">Sin permisos: solo podrá entrar a su perfil.</p>}
+          : <p className={AYUDA}>Sin permisos: solo podrá entrar a su perfil.</p>}
       </article>);
   };
   return <>

@@ -1,10 +1,11 @@
 import { useRef, useState } from 'react';
 import type { AjustesTurnos, DatosTurnos, LlamadoTv, OpcionesTv } from '@ecovita/shared';
-import { Boton, BotonEnlace, Interruptor, toast } from '@/kit';
+import { Boton, BotonEnlace, Campo, Interruptor, Rotulo, toast } from '@/kit';
 import { activar, ding, decir, textoAnuncio } from '@/modulos/agenda/tv/audio';
 import * as api from '../api';
 import { Fila, srcImg } from '../empresa/piezas';
 import type { BorradorTv } from './useBorradorTv';
+import { AYUDA, CAMPOS_3 } from '../clases';
 
 /**
  * Pantalla de turnos › Pantalla y › Llamado y voz (RONDA 12b/12c/44): encabezado, título, cómo se muestra el paciente,
@@ -22,25 +23,23 @@ export function Pantalla({ t, d, logo }: P) {
     <div className="cfg-tv-panel">
       <Fila titulo={<>Fuera de horario <span className="cfg-nuevo">Nuevo</span></>} desc={<>Si no hay nadie en la sala y la clínica está cerrada, la pantalla muestra «Cerrado · abrimos {d.abre ?? '…'}» y baja el brillo.</>}>
         <Interruptor checked={a.tv_fuera_horario} onChange={(e) => t.poner('tv_fuera_horario', e.target.checked)} aria-label="Fuera de horario" /></Fila>
-      <div className="ck-grid ck-grid--3">
-        <label className="ck-field"><span className="ck-lbl">Encabezado</span>
+      <div className={CAMPOS_3}>
+        <label className="ck-field"><Rotulo>Encabezado</Rotulo>
           <select className="ck-select" value={a.tv_cabecera} onChange={(e) => t.poner('tv_cabecera', e.target.value as AjustesTurnos['tv_cabecera'])}>
             <option value="logo">Solo el logo</option><option value="nombre">Solo el nombre del centro</option><option value="ambos">Logo y nombre</option></select>
-          <small className="cfg-hint">Si eliges logo y no hay ninguno cargado, se muestra el nombre</small></label>
-        <label className="ck-field"><span className="ck-lbl">Título de la pantalla</span>{txt('tv_titulo', 60, 'Turnos')}<small className="cfg-hint">Ej.: Turnos, Turnos pendientes, Sala de espera</small></label>
-        <label className="ck-field"><span className="ck-lbl">Cómo se muestra el paciente</span>
+          <small className={AYUDA}>Si eliges logo y no hay ninguno cargado, se muestra el nombre</small></label>
+        <label className="ck-field"><Rotulo>Título de la pantalla</Rotulo>{txt('tv_titulo', 60, 'Turnos')}<small className={AYUDA}>Ej.: Turnos, Turnos pendientes, Sala de espera</small></label>
+        <label className="ck-field"><Rotulo>Cómo se muestra el paciente</Rotulo>
           <select className="ck-select" value={a.tv_nombre_modo} onChange={(e) => t.poner('tv_nombre_modo', e.target.value as AjustesTurnos['tv_nombre_modo'])}>
             <option value="nombre_apellido">Nombre y apellido (María Pérez)</option><option value="completo">Nombre completo</option><option value="iniciales">Solo iniciales (M. P.)</option></select>
-          <small className="cfg-hint">La pantalla se ve desde toda la sala. Con «Solo iniciales» la voz dice solo el turno</small></label>
-        <label className="ck-field"><span className="ck-lbl">Mensaje bajo el título</span>{txt('tv_mensaje', 160, '')}<small className="cfg-hint">Déjalo vacío para no mostrar mensaje</small></label>
-        <label className="ck-field"><span className="ck-lbl">Actualizar cada (segundos)</span>
-          <input type="number" className="ck-input" min={3} max={60} value={a.tv_refresco} onChange={(e) => t.poner('tv_refresco', Number(e.target.value))} />
-          <small className="cfg-hint">Entre 3 y 60. Con 3–5 s el llamado sale casi al instante</small></label>
+          <small className={AYUDA}>La pantalla se ve desde toda la sala. Con «Solo iniciales» la voz dice solo el turno</small></label>
+        <label className="ck-field"><Rotulo>Mensaje bajo el título</Rotulo>{txt('tv_mensaje', 160, '')}<small className={AYUDA}>Déjalo vacío para no mostrar mensaje</small></label>
+        <Campo etiqueta="Actualizar cada (segundos)" ayuda="Entre 3 y 60. Con 3–5 s el llamado sale casi al instante" type="number" min={3} max={60} value={a.tv_refresco} onChange={(e) => t.poner('tv_refresco', Number(e.target.value))} />
         {/* logo-2 (Carlos 13-dic-2026): la TV usa el «logo para fondos oscuros» de Mi empresa; aquí solo se ve. */}
-        <div className="cfg-img"><span className="ck-lbl">Logo de la pantalla</span>
-          <div className="cfg-img__fila"><div className="cfg-img__prev is-oscuro">{logo ? <img src={srcImg(logo)!} alt="Logo de la pantalla" /> : <span className="cfg-hint">—</span>}</div>
+        <div className="cfg-img"><Rotulo>Logo de la pantalla</Rotulo>
+          <div className="cfg-img__fila"><div className="cfg-img__prev is-oscuro">{logo ? <img src={srcImg(logo)!} alt="Logo de la pantalla" /> : <span className={AYUDA}>—</span>}</div>
             <div className="cfg-img__acc">{d.puedeLogo && <div className="cfg-img__btns"><BotonEnlace variante="ghost" tamano="sm" icono="image" href="/configuracion/empresa?s=identidad">Cambiar en Mi empresa</BotonEnlace></div>}
-              <small className="cfg-hint">Es el «logo para fondos oscuros» de Mi empresa › Identidad en documentos; sin él, el principal. Para no mostrarlo, elige «Solo el nombre» en Encabezado.{!d.puedeLogo && ' Lo cambia quien administra Mi empresa.'}</small></div></div></div>
+              <small className={AYUDA}>Es el «logo para fondos oscuros» de Mi empresa › Identidad en documentos; sin él, el principal. Para no mostrarlo, elige «Solo el nombre» en Encabezado.{!d.puedeLogo && ' Lo cambia quien administra Mi empresa.'}</small></div></div></div>
       </div>
       <Fila titulo="Mostrar el estudio" desc="Debajo del nombre, el estudio que se va a realizar"><Interruptor checked={a.tv_mostrar_estudio} onChange={(e) => t.poner('tv_mostrar_estudio', e.target.checked)} aria-label="Mostrar el estudio" /></Fila>
       <Fila titulo="Mostrar el médico" desc="Con quién pasa el paciente (Dr./Dra.). También lo dice la voz"><Interruptor checked={a.tv_mostrar_medico} onChange={(e) => t.poner('tv_mostrar_medico', e.target.checked)} aria-label="Mostrar el médico" /></Fila>
@@ -67,27 +66,25 @@ export function Voz({ t, d }: P) {
       <Fila titulo="Timbre al llamar" desc="Tres notas que se oyen en toda la sala, antes de la voz"><Interruptor checked={a.tv_sonido} onChange={(e) => t.poner('tv_sonido', e.target.checked)} aria-label="Timbre al llamar" /></Fila>
       <Fila titulo="Anunciar por voz" desc="Lee en voz alta el texto de abajo. Al abrir la pantalla hay que tocarla una vez (u OK en el control del TV) para permitir el sonido">
         <Interruptor checked={a.tv_voz} onChange={(e) => t.poner('tv_voz', e.target.checked)} aria-label="Anunciar por voz" /></Fila>
-      <label className="ck-field"><span className="ck-lbl">Lo que dice la voz</span>
+      <label className="ck-field"><Rotulo>Lo que dice la voz</Rotulo>
         <input ref={ref} className={`ck-input${t.cambios.includes('tv_voz_texto') ? ' cfg-cambio' : ''}`} maxLength={200} value={a.tv_voz_texto} onChange={(e) => t.poner('tv_voz_texto', e.target.value)} /></label>
       <div className="cfg-tv-vars">{VARS.map(([v, l]) => <button key={v} type="button" onClick={() => insertar(v)}>{l}</button>)}</div>
       <p className="cfg-tv-dice">Dirá: «{dice}»</p>
-      <div className="ck-grid ck-grid--3">
-        <label className="ck-field"><span className="ck-lbl">Repetir el anuncio</span>
+      <div className={CAMPOS_3}>
+        <label className="ck-field"><Rotulo>Repetir el anuncio</Rotulo>
           <select className="ck-select" value={a.tv_voz_repetir} onChange={(e) => t.poner('tv_voz_repetir', Number(e.target.value))}><option value={1}>1 vez</option><option value={2}>2 veces (recomendado)</option><option value={3}>3 veces</option></select>
-          <small className="cfg-hint">En cada llamado. Repetir ayuda a quien estaba distraído</small></label>
-        <label className="ck-field"><span className="ck-lbl">Velocidad de la voz: <b>{a.tv_voz_velocidad.toFixed(2)}×</b></span>
+          <small className={AYUDA}>En cada llamado. Repetir ayuda a quien estaba distraído</small></label>
+        <label className="ck-field"><Rotulo>Velocidad de la voz: <b>{a.tv_voz_velocidad.toFixed(2)}×</b></Rotulo>
           <input type="range" min={0.7} max={1.3} step={0.05} value={a.tv_voz_velocidad} onChange={(e) => t.poner('tv_voz_velocidad', Number(e.target.value))} aria-label="Velocidad de la voz" />
-          <small className="cfg-hint">0.9× se entiende bien en una sala con ruido</small></label>
-        <label className="ck-field"><span className="ck-lbl">Aviso grande en pantalla (segundos)</span>
-          <input type="number" className="ck-input" min={5} max={30} value={a.tv_aviso_segundos} onChange={(e) => t.poner('tv_aviso_segundos', Number(e.target.value))} />
-          <small className="cfg-hint">Cuánto se queda el turno a pantalla completa (5–30)</small></label>
+          <small className={AYUDA}>0.9× se entiende bien en una sala con ruido</small></label>
+        <Campo etiqueta="Aviso grande en pantalla (segundos)" ayuda="Cuánto se queda el turno a pantalla completa (5–30)" type="number" min={5} max={30} value={a.tv_aviso_segundos} onChange={(e) => t.poner('tv_aviso_segundos', Number(e.target.value))} />
       </div>
       <div className="cfg-tv-acc">
         <Boton variante="ghost" icono="volume-2" onClick={() => void escuchar()}>Escuchar aquí</Boton>
         <Boton variante="ghost" icono="megaphone" disabled={!d.token} title={d.token ? undefined : 'Primero genera el enlace de la pantalla (pestaña Conexión)'} onClick={() => void prueba()}>Llamado de prueba a la pantalla</Boton>
-        {msg && <small className="cfg-hint" role="status">{msg}</small>}
+        {msg && <small className={AYUDA} role="status">{msg}</small>}
       </div>
-      <p className="cfg-hint">La voz la pone el navegador del TV: Chrome y Edge traen voces en español. Algunos navegadores de Smart TV no tienen voz; ahí suena solo el timbre y se ve el aviso grande.</p>
+      <p className={AYUDA}>La voz la pone el navegador del TV: Chrome y Edge traen voces en español. Algunos navegadores de Smart TV no tienen voz; ahí suena solo el timbre y se ve el aviso grande.</p>
     </div>
   );
 }

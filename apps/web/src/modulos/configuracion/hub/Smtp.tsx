@@ -1,4 +1,4 @@
-import { Alternar, Icono } from '@/kit';
+import { Alternar, Icono, Rotulo } from '@/kit';
 import { Tarjeta } from '../empresa/piezas';
 import { MarcoSeccion, useSeccion } from '../secciones/useSeccion';
 import { Brevo } from './Brevo';
@@ -7,6 +7,7 @@ import { Probar } from './Probar';
 import { Proveedores } from './Proveedores';
 import './hub.css';
 import './hub2.css';
+import { AYUDA, CAMPOS, CELDA, CELDA_PRINCIPAL, LOGO_CELDA, VISTAZO } from '../clases';
 
 /**
  * Communication Hub › Correo SMTP = pestaña «smtp» del CRM (solo superadministrador): servidor, puerto con su cifrado,
@@ -22,19 +23,19 @@ export function Smtp() {
     <MarcoSeccion s={s} titulo="configuración SMTP">{() => {
       const e = s.d!.extra as { listo: boolean; admin: string }, host = s.b<string>('smtp_host');
       return <>
-        <section className="cfg-hero" aria-label="De un vistazo">
-          <div className="cfg-hero__main"><span className="cfg-hero__logo"><Icono n="mail" /></span><div><small>Correo SMTP</small><b>{e.listo ? host : 'Sin configurar'}</b>
+        <section className={VISTAZO} aria-label="De un vistazo">
+          <div className={CELDA_PRINCIPAL}><span className={LOGO_CELDA}><Icono n="mail" /></span><div><small>Correo SMTP</small><b>{e.listo ? host : 'Sin configurar'}</b>
             <span>{e.listo ? `${s.b<number>('smtp_port')} · ${String(s.b<string>('smtp_encryption')).toUpperCase()} · ${s.b<string>('smtp_username')}` : 'Los correos a pacientes no salen hasta configurarlo'}</span></div></div>
-          <div><small>Remitente</small><b>{s.b<string>('smtp_from_name') || '—'}</b><span>{s.b<string>('smtp_from_email') || 'sin correo'}</span></div>
-          <div><small>Alertas y pruebas van a</small><b>{e.admin || 'Sin correo del administrador'}</b><span>Resumen diario, copias y avisos del sistema</span></div>
+          <div className={CELDA}><small>Remitente</small><b>{s.b<string>('smtp_from_name') || '—'}</b><span>{s.b<string>('smtp_from_email') || 'sin correo'}</span></div>
+          <div className={CELDA}><small>Alertas y pruebas van a</small><b>{e.admin || 'Sin correo del administrador'}</b><span>Resumen diario, copias y avisos del sistema</span></div>
         </section>
         <Tarjeta id="cfgSmtpSrv" icono="mail" tinte="violet" titulo="Servidor de correo SMTP" desc="Con el que salen todos los correos del sistema">
-          <span className="ck-lbl">Atajos</span>
+          <Rotulo>Atajos</Rotulo>
           <div className="cfg-hub-presets">{PRESETS.map(([n, h, p, c]) => <button key={n} type="button" className={`ck-chip${host === h ? ' is-active' : ''}`} onClick={() => { s.poner('smtp_host', h); s.poner('smtp_port', p); s.poner('smtp_encryption', c); }}>{n}</button>)}</div>
-          <div className="cfg-hub-grid">
+          <div className={CAMPOS}>
             <Campo s={s} k="smtp_host" l="Host SMTP *" ph="mail.dominio.com" />
             <Campo s={s} k="smtp_port" l="Puerto" tipo="number" h="587 (TLS, recomendado) · 465 (SSL) · 25 (sin cifrado)" />
-            <div className="ck-field"><span className="ck-lbl">Cifrado</span><Alternar etiqueta="Cifrado" valor={s.b<string>('smtp_encryption')} onCambiar={(v) => s.poner('smtp_encryption', v)}
+            <div className="ck-field"><Rotulo>Cifrado</Rotulo><Alternar etiqueta="Cifrado" valor={s.b<string>('smtp_encryption')} onCambiar={(v) => s.poner('smtp_encryption', v)}
               opciones={[{ valor: 'tls', etiqueta: 'TLS' }, { valor: 'ssl', etiqueta: 'SSL' }, { valor: 'none', etiqueta: 'Sin cifrado' }]} /></div>
             <Campo s={s} k="smtp_username" l="Usuario SMTP" />
             <Campo s={s} k="smtp_password" l="Contraseña SMTP" ph="Escríbela" secreto />
@@ -48,7 +49,7 @@ export function Smtp() {
         </Tarjeta>
         <Brevo />
         <Tarjeta id="cfgSmtpPrueba" icono="flask-conical" tinte="emerald" titulo="Prueba de correo" desc="Se conecta con lo GUARDADO y envía un correo real">
-          {s.cambios.length > 0 && <p className="cfg-hint"><Icono n="info" /> Guarda primero los cambios: la prueba usa la configuración guardada.</p>}
+          {s.cambios.length > 0 && <p className={AYUDA}><Icono n="info" /> Guarda primero los cambios: la prueba usa la configuración guardada.</p>}
           <Probar canal="email" pide="correo" />
         </Tarjeta>
       </>;

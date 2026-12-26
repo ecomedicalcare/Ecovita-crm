@@ -1,8 +1,9 @@
 import { Link } from 'react-router-dom';
-import { Icono } from '@/kit';
+import { Icono, Rotulo } from '@/kit';
 import { Tarjeta } from '../empresa/piezas';
 import { MarcoSeccion, useSeccion } from './useSeccion';
 import './pacs.css';
+import { AYUDA } from '../clases';
 
 /**
  * Mi empresa › Metas del panel (Dashboard dash-6, decisión 8 de Carlos): la meta de cada indicador. 0 = sin meta.
@@ -26,10 +27,10 @@ export function Metas() {
         <div className="cfg-inv-grid">
           {CAMPOS.map(([k, t, ico, suf, paso, hint]) => (
             <label key={k} className="ck-field">
-              <span className="ck-lbl"><Icono n={ico} /> {t}</span>
+              <Rotulo><Icono n={ico} /> {t}</Rotulo>
               <span className="cfg-sufijo"><input type="number" className="ck-input" min={0} step={paso} value={s.b<number>(k)}
                 onChange={(x) => s.poner(k, Math.max(0, Math.round(Number(x.target.value)) || 0))} /><em>{suf}</em></span>
-              <small className="cfg-hint">{hint}</small>
+              <small className={AYUDA}>{hint}</small>
             </label>
           ))}
         </div>

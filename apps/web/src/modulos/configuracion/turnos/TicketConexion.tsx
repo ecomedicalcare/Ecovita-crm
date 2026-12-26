@@ -1,10 +1,11 @@
 import { useState } from 'react';
 import type { DatosTurnos } from '@ecovita/shared';
-import { Boton, BotonEnlace, Interruptor, confirmar, toast } from '@/kit';
+import { Boton, BotonEnlace, Campo, Interruptor, Rotulo, confirmar, toast } from '@/kit';
 import { cuerpoTicket, documento } from '@/modulos/agenda/imprimir';
 import * as api from '../api';
 import { Fila } from '../empresa/piezas';
 import type { BorradorTv } from './useBorradorTv';
+import { AYUDA } from '../clases';
 
 /**
  * Pantalla de turnos › Ticket de turno y › Conexión (RONDA 12c): el ticket para la impresora térmica con su vista previa
@@ -24,14 +25,14 @@ export function Ticket({ t, d }: { t: BorradorTv; d: DatosTurnos }) {
       <div className="cfg-tv-panel">
         <Fila titulo="Imprimir el ticket al marcar la llegada" desc="Sale solo en la impresora térmica. Apagado: se imprime con el botón de impresora de la tarjeta del paciente en «Sala de espera»">
           <Interruptor checked={a.tv_ticket_auto} onChange={(e) => t.poner('tv_ticket_auto', e.target.checked)} aria-label="Ticket automático" /></Fila>
-        <div className="ck-field"><span className="ck-lbl">Ancho del papel</span>
+        <div className="ck-field"><Rotulo>Ancho del papel</Rotulo>
           <div className="cfg-tk-papel" role="radiogroup" aria-label="Ancho del papel">
             {([[80, '80 mm', 'La más común (TM-T20, Xprinter 80)'], [58, '58 mm', 'Impresoras pequeñas / portátiles']] as const).map(([v, n, x]) => (
               <button key={v} type="button" role="radio" aria-checked={a.tv_ticket_ancho === v} className={a.tv_ticket_ancho === v ? 'is-on' : ''} onClick={() => t.poner('tv_ticket_ancho', v)}><b>{n}</b><small>{x}</small></button>))}
           </div></div>
         <div className="cfg-tk-que">{que.map(([k, l]) => <label key={k}><input type="checkbox" checked={a[k]} onChange={(e) => t.poner(k, e.target.checked)} /> {l}</label>)}</div>
-        <label className="ck-field"><span className="ck-lbl">Mensaje</span><input className="ck-input" maxLength={160} value={a.tv_ticket_mensaje} onChange={(e) => t.poner('tv_ticket_mensaje', e.target.value)} /></label>
-        <label className="ck-field"><span className="ck-lbl">Pie del ticket</span><input className="ck-input" maxLength={80} value={a.tv_ticket_pie} onChange={(e) => t.poner('tv_ticket_pie', e.target.value)} /></label>
+        <Campo etiqueta="Mensaje" maxLength={160} value={a.tv_ticket_mensaje} onChange={(e) => t.poner('tv_ticket_mensaje', e.target.value)} />
+        <Campo etiqueta="Pie del ticket" maxLength={80} value={a.tv_ticket_pie} onChange={(e) => t.poner('tv_ticket_pie', e.target.value)} />
         <details className="cfg-hp-exacto"><summary>Cómo dejar lista la impresora térmica</summary>
           <ol className="cfg-tk-ayuda">
             <li>Instala la impresora en la PC de recepción con su driver y, en sus preferencias, elige el papel de <b>80 mm</b> (o 58 mm) y márgenes en 0.</li>
@@ -56,7 +57,7 @@ export function Conexion({ d, onToken }: { d: DatosTurnos; onToken: (t: string) 
   const copiar = async () => { try { await navigator.clipboard.writeText(url); toast('ok', '¡Copiado!'); } catch { toast('error', 'No se pudo copiar: selecciónalo y cópialo a mano.'); } };
   return (
     <div className="cfg-tv-panel">
-      <div className="ck-field"><span className="ck-lbl">Enlace para conectar el TV o la tablet</span>
+      <div className="ck-field"><Rotulo>Enlace para conectar el TV o la tablet</Rotulo>
         {url ? <><input className="ck-input cfg-mono" readOnly value={url} onFocus={(e) => e.target.select()} />
           <div className="cfg-tv-acc"><Boton variante="ghost" icono="copy" onClick={() => void copiar()}>Copiar</Boton>
             <BotonEnlace variante="ghost" icono="external-link" href={url} target="_blank" rel="noopener">Abrir pantalla</BotonEnlace>
@@ -68,7 +69,7 @@ export function Conexion({ d, onToken }: { d: DatosTurnos; onToken: (t: string) 
         <div><b>Chromecast · Google TV · Fire TV</b><span>Abre el enlace en su navegador (Chrome si lo tiene) o, desde Chrome en tu equipo, menú ⋮ → Transmitir.</span></div>
         <div><b>Tablet o mini PC por HDMI</b><span>Abre el enlace y haz doble toque para pantalla completa. La opción más confiable para la voz.</span></div>
       </div>
-      <p className="cfg-hint">El enlace abre la pantalla <b>sin iniciar sesión</b> (así el TV no queda con tu usuario abierto). Quien lo tenga puede verla: si se filtra, cámbialo.</p>
+      <p className={AYUDA}>El enlace abre la pantalla <b>sin iniciar sesión</b> (así el TV no queda con tu usuario abierto). Quien lo tenga puede verla: si se filtra, cámbialo.</p>
     </div>
   );
 }

@@ -1,10 +1,11 @@
 import { useEffect, useState } from 'react';
-import { Alternar, Boton, Icono, Interruptor, ListaBarras, confirmar, nf, toast } from '@/kit';
+import { Alternar, Boton, Icono, Interruptor, ListaBarras, Rotulo, confirmar, nf, toast } from '@/kit';
 import { api } from '@/lib/api';
 import { Fila, Tarjeta } from '../empresa/piezas';
 import { anios } from './Pacs';
 import type { Seccion } from './useSeccion';
 import { EnlaceCorreos } from '@/modulos/plantillas/correos/EnlaceCorreos';
+import { AYUDA } from '../clases';
 
 /** Correo al paciente y Retención de la pestaña PACS (cfg-px del CRM, RONDA 34). */
 /** doc-5c (C6): el asunto y el mensaje se editan en Plantillas › Correos; aquí queda qué imágenes van (pacs-e1). */
@@ -49,23 +50,23 @@ export function PacsRetencion({ s }: { s: Seccion }) {
       extra={<span title={puede ? 'Activar la retención automática' : 'Necesitas el permiso de eliminar estudios PACS'}><Interruptor checked={on} disabled={!puede && !on} onChange={(e) => s.poner('pacs_purga_activa', e.target.checked)} aria-label="Retención automática" /></span>}>
       <div className="cfg-split">
         <div className="ck-apilado">
-          <span className="ck-lbl">Enviar a la papelera los estudios con más de</span>
+          <Rotulo>Enviar a la papelera los estudios con más de</Rotulo>
           <div className="flex flex-col gap-2">
             <input type="range" className="accent-primary" min={12} max={240} step={12} value={meses - (meses % 12) || 12} onChange={(e) => s.poner('pacs_purga_meses', Number(e.target.value))} aria-label="Antigüedad" />
             <div className="flex justify-between text-2xs text-muted-foreground" aria-hidden="true"><span>1 año</span><span>5 años</span><span>10 años</span><span>20</span></div>
             <div className="flex items-center justify-between gap-2"><b className="text-lg text-primary">{anios(meses)}</b><span className="inline-flex items-center gap-2 text-sm"><input type="number" className="ck-input w-20" min={12} max={240} value={meses} aria-label="Meses"
               onChange={(e) => s.poner('pacs_purga_meses', Math.max(12, Math.min(240, Math.round(Number(e.target.value)) || 12)))} /> meses</span></div>
           </div>
-          <span className="ck-lbl">Contar desde</span>
+          <Rotulo>Contar desde</Rotulo>
           <Alternar etiqueta="Desde qué fecha se cuenta" valor={s.b<string>('pacs_purga_base')} onCambiar={(v) => s.poner('pacs_purga_base', v)} opciones={[{ valor: 'firma', etiqueta: 'La firma del informe' }, { valor: 'estudio', etiqueta: 'La fecha del estudio' }]} />
           <div className="grid gap-2">
             {chk('pacs_purga_cancelados', 'Incluir estudios cancelados', 'con la misma antigüedad')}
             {chk('pacs_purga_sin_informe', 'Incluir estudios que nunca se informaron', 'solicitados o completados y olvidados')}
             {chk('pacs_purga_proteger_ultimo', 'Conservar siempre el estudio más reciente de cada paciente', 'su historia nunca queda vacía')}
           </div>
-          <label className="ck-field"><span className="ck-lbl">Máximo por día</span><select className="ck-select max-w-48" value={s.b<number>('pacs_purga_lote')} onChange={(e) => s.poner('pacs_purga_lote', Number(e.target.value))}>
+          <label className="ck-field"><Rotulo>Máximo por día</Rotulo><select className="ck-select max-w-48" value={s.b<number>('pacs_purga_lote')} onChange={(e) => s.poner('pacs_purga_lote', Number(e.target.value))}>
             {[10, 25, 50, 100].map((n) => <option key={n} value={n}>{n} estudios</option>)}</select></label>
-          <small className="cfg-hint">Corre sola una vez al día, cuando alguien abre la lista de PACS. De a poco para no frenar el servidor.</small>
+          <small className={AYUDA}>Corre sola una vez al día, cuando alguien abre la lista de PACS. De a poco para no frenar el servidor.</small>
         </div>
         <aside className="sticky top-20 flex flex-col gap-2 rounded-md border border-dashed border-border bg-muted p-4 max-lg:static" aria-live="polite">
           <span className="inline-flex items-center gap-2 text-xs font-bold text-muted-foreground"><Icono n="scan-eye" /> Con estas reglas, hoy entrarían</span>

@@ -1,8 +1,9 @@
-import { Icono, Interruptor } from '@/kit';
+import { Icono, Interruptor, Rotulo } from '@/kit';
 import { cn } from '@/lib/utils';
 import { Fila, Tarjeta } from '../empresa/piezas';
 import { Rango } from './Legales';
 import type { Seccion } from './useSeccion';
+import { AYUDA } from '../clases';
 
 /**
  * Configuración › PACS › Firma y sello del informe PDF, con la hoja de muestra (pasó a Tailwind en pacs-d1, Carlos
@@ -20,12 +21,12 @@ export function FirmaSello({ s }: { s: Seccion }) {
       <div className="cfg-split">
         <div className="ck-apilado">
           <Fila titulo="Mostrar la firma del médico" desc="La imagen de la firma cargada en su ficha de Médicos"><Interruptor checked={firma} onChange={(e) => s.poner('pacs_pdf_firma', e.target.checked)} aria-label="Firma del médico" /></Fila>
-          <span className="ck-lbl">Sello</span>
+          <Rotulo>Sello</Rotulo>
           <select className="ck-select flex-none self-start" value={t} aria-label="Sello a mostrar" onChange={(e) => s.poner('pacs_pdf_sello_tipo', e.target.value)}>
             {[['medico', 'Médico'], ['clinico', 'Clínico'], ['ambos', 'Ambos'], ['ninguno', 'Ninguno']].map(([v, l]) => <option key={v} value={v}>{l}</option>)}</select>
-          <span className="ck-lbl"><Icono n="ruler" /> Tamaño del sello</span>
+          <Rotulo><Icono n="ruler" /> Tamaño del sello</Rotulo>
           <Rango s={s} k="pacs_pdf_sello_mm" min={15} max={60} paso={1} unidad="mm" etiqueta="Tamaño del sello" />
-          <small className="cfg-hint">Recomendado: 40 mm. Con «Ambos» cada sello se limita a 32 mm para que quepan juntos.</small>
+          <small className={AYUDA}>Recomendado: 40 mm. Con «Ambos» cada sello se limita a 32 mm para que quepan juntos.</small>
           <Fila titulo="Firma y sello en «Verificar PACS»" desc="La página que abre el QR los muestra cuando el informe está firmado y vigente. Quien tenga el enlace los verá.">
             <Interruptor checked={s.b<boolean>('pacs_verificar_firma_sello')} onChange={(e) => s.poner('pacs_verificar_firma_sello', e.target.checked)} aria-label="Firma y sello en Verificar PACS" /></Fila>
         </div>

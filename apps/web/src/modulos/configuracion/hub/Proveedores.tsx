@@ -5,6 +5,7 @@ import type { Seccion } from '../secciones/useSeccion';
 import * as api from '../api';
 import { ProvRanura } from './ProvRanura';
 import './hub3.css';
+import { AYUDA } from '../clases';
 
 /**
  * Proveedores de un canal (hub-3, pedido de Carlos): hasta 3 (el principal y dos más), el orden en que se usan, el
@@ -32,7 +33,7 @@ export function Proveedores({ s, canal }: { s: Seccion; canal: CanalProv }) {
         {lista.map((slot, i) => <ProvRanura key={slot} s={s} canal={canal} slot={slot} pos={i} total={lista.length} e={e?.proveedores.find((p) => p.slot === slot)}
           mover={(d) => mover(i, d)} recargar={recargar} />)}
       </ol>
-      {s.cambios.some((c) => c.startsWith(P(canal))) && <p className="cfg-hint"><Icono n="info" /> Guarda para que el nuevo orden y los proveedores se usen.</p>}
+      {s.cambios.some((c) => c.startsWith(P(canal))) && <p className={AYUDA}><Icono n="info" /> Guarda para que el nuevo orden y los proveedores se usen.</p>}
     </div>
   );
 }

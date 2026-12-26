@@ -4,6 +4,7 @@ import { Boton, Icono, Interruptor } from '@/kit';
 import { Fila, Tarjeta } from '../empresa/piezas';
 import { MarcoSeccion, useSeccion, type Seccion } from './useSeccion';
 import './secciones.css';
+import { AYUDA } from '../clases';
 
 /**
  * Documentos clínicos › Nota de Evolución = pestaña «notaevolucion» del CRM (RONDA 12): frases rápidas SOAP por sección
@@ -31,7 +32,7 @@ function Soap({ s }: { s: Seccion }) {
   };
   return (
     <Tarjeta icono="message-square-quote" tinte="violet" titulo="Frases rápidas SOAP" desc="Botones que insertan texto con un clic en cada sección de la nota">
-      <p className="cfg-hint">Una frase por línea con el formato <code>Etiqueta | texto que se inserta</code>. Use <code>___</code> para los espacios a completar.
+      <p className={AYUDA}>Una frase por línea con el formato <code>Etiqueta | texto que se inserta</code>. Use <code>___</code> para los espacios a completar.
         Máximo 20 por sección; una sección vacía vuelve a las sugeridas.</p>
       <div className="cfg-soap">{SECS.map(([k, titulo, ico]) => {
         const f = frasesDeTexto(txt[k] ?? '');

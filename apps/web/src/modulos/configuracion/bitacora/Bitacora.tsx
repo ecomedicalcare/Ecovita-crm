@@ -46,7 +46,7 @@ export function Bitacora() {
           <button key={c} type="button" className={`cfg-bt-catb${f.cat === c ? ' is-on' : ''}`} style={{ ['--k' as string]: col }} aria-pressed={f.cat === c} onClick={() => poner({ cat: f.cat === c ? '' : c })}><Icono n={ic} /> {l}</button>); })}
           <span className="cfg-bt-vivo"><Interruptor checked={vivo} onChange={(e) => setVivo(e.target.checked)} aria-label="En vivo" etiqueta={<small><i className={vivo ? 'is-on' : ''} /> En vivo (30 s)</small>} /></span></div>
       </section>
-      {error && !d ? <p className="ck-muted">{String(error)}</p> : !d ? <div className="eco-esqueleto" aria-busy="true"><i /><i /><i /></div> : <>
+      {error && !d ? <p className="text-muted-foreground">{String(error)}</p> : !d ? <div className="eco-esqueleto" aria-busy="true"><i /><i /><i /></div> : <>
         <section className="cfg-bt-kpis" aria-label="Resumen">{K.map(([k, l, ic, c]) => { const x = d.kpis[k]; return (
           <div key={k} className="cfg-seg-kpi" style={{ ['--k' as string]: c }}><Icono n={ic} /><div><b>{nf(x.v)}</b><span>{l}</span>
             <small>{x.delta === null ? `del ${d.rango.desde.split('-').reverse().join('/')}` : x.delta === 0 ? 'igual que el período anterior' : `${x.delta > 0 ? '▲' : '▼'} ${Math.abs(x.delta)} % vs. período anterior`}</small></div></div>); })}</section>
@@ -56,10 +56,10 @@ export function Bitacora() {
               <span key={x.d} title={`${x.d.split('-').reverse().join('/')}: ${t} evento(s)`}><span className="cfg-bt-serie__b" style={{ height: `${(t / max) * 100}%` }}>{CATS.map((c) => x[c] ? <i key={c} style={{ flex: x[c], background: CAT_INFO[c][1] }} /> : null)}</span>
                 {d.serie.length <= 31 && <small>{x.d.slice(8)}</small>}</span>); })}</div></section>
           <section className="ck-card cfg-bt-box"><h4><Icono n="layout-grid" /> Módulos</h4>
-            <ul className="cfg-bt-mods">{d.modulos.length ? d.modulos.map((m) => <li key={m.k}><button type="button" onClick={() => poner({ modulo: m.k })}><span>{m.k}</span><span className="ck-bar"><i style={{ width: `${(m.n / maxM) * 100}%` }} /></span><b>{nf(m.n)}</b></button></li>) : <li className="ck-muted">Sin actividad</li>}</ul></section>
+            <ul className="cfg-bt-mods">{d.modulos.length ? d.modulos.map((m) => <li key={m.k}><button type="button" onClick={() => poner({ modulo: m.k })}><span>{m.k}</span><span className="ck-bar"><i style={{ width: `${(m.n / maxM) * 100}%` }} /></span><b>{nf(m.n)}</b></button></li>) : <li className="text-muted-foreground">Sin actividad</li>}</ul></section>
           <section className="ck-card cfg-bt-box"><h4><Icono n="users-round" /> Personas más activas</h4>
             <ul className="cfg-bt-top">{d.top.length ? d.top.map((u) => <li key={u.id}><button type="button" onClick={() => poner({ usuario: String(u.id) })}><span className="cfg-bt-av">{u.nombre.slice(0, 2).toUpperCase()}</span>
-              <span><b>{u.nombre}</b><small>{nf(u.n)} evento(s){u.crit ? ` · ${u.crit} crítico(s)` : ''}</small></span></button></li>) : <li className="ck-muted">Sin actividad</li>}</ul></section>
+              <span><b>{u.nombre}</b><small>{nf(u.n)} evento(s){u.crit ? ` · ${u.crit} crítico(s)` : ''}</small></span></button></li>) : <li className="text-muted-foreground">Sin actividad</li>}</ul></section>
         </div>
         <div className="ck-card ck-lista cfg-bt-lista">
           <div className="ck-lista__tools"><span className="ck-count"><b>{nf(d.total)}</b> evento(s) · del {d.rango.desde.split('-').reverse().join('/')} al {d.rango.hasta.split('-').reverse().join('/')}</span>

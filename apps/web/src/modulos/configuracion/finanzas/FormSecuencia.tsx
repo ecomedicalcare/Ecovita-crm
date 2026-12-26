@@ -1,7 +1,8 @@
 import { useEffect, useState } from 'react';
 import { formatoNcf, maxNcf, type NcfSecuencia, type NcfTipo } from '@ecovita/shared';
-import { Boton, Modal, nf, toast } from '@/kit';
+import { Boton, Campo, CampoNumero, Codigo, Modal, Seleccion, nf, toast } from '@/kit';
 import * as api from '../api';
+import { ANCHO, CAMPOS, RES_INFO, RES_MAL } from '../clases';
 
 /**
  * Nueva / editar secuencia (= formulario «Nueva secuencia» del CRM): tipo, rango autorizado, vencimiento (obligatorio en
@@ -30,22 +31,19 @@ export function FormSecuencia({ inicial, tipos, onCerrar, onGuardado }: { inicia
     <Modal abierto onCerrar={onCerrar} titulo={f.id ? `Editar secuencia ${serie}` : 'Nueva secuencia autorizada'} icono="receipt-text" tamano="lg"
       subtitulo="Copia los datos tal como vienen en la autorización de la DGII."
       pie={<><Boton onClick={onCerrar}>Cancelar</Boton><Boton variante="primary" icono="save" ocupado={ocupado} disabled={!ok} onClick={() => void guardar()}>Guardar</Boton></>}>
-      <div className="cfg-hub-grid">
-        <label className="ck-field"><span className="ck-lbl">Tipo de comprobante *</span>
-          <select className="ck-select" value={f.ncf_tipo_id} disabled={!!f.id} onChange={(e) => poner('ncf_tipo_id', Number(e.target.value))}>
-            <optgroup label="En papel (serie B)">{tipos.filter((t) => !t.electronico).map((t) => <option key={t.id} value={t.id}>{t.codigo} · {t.nombre}</option>)}</optgroup>
-            <optgroup label="Electrónicos (e-NCF, serie E)">{tipos.filter((t) => t.electronico).map((t) => <option key={t.id} value={t.id}>{t.codigo} · {t.nombre}</option>)}</optgroup>
-          </select><small className="cfg-hint">{tipo?.descripcion}</small></label>
-        <label className="ck-field"><span className="ck-lbl">N.º de autorización DGII</span><input className="ck-input" maxLength={40} value={f.autorizacion} onChange={(e) => poner('autorizacion', e.target.value)} /></label>
-        <label className="ck-field"><span className="ck-lbl">Desde *</span><input className="ck-input" type="number" min={1} value={f.desde} onChange={(e) => poner('desde', e.target.value)} /></label>
-        <label className="ck-field"><span className="ck-lbl">Hasta *</span><input className="ck-input" type="number" min={1} value={f.hasta} onChange={(e) => poner('hasta', e.target.value)} /></label>
-        <label className="ck-field"><span className="ck-lbl">Vence{serie.startsWith('E') ? ' *' : ''}</span><input className="ck-input" type="date" value={f.vence_el} onChange={(e) => poner('vence_el', e.target.value)} />
-          <small className="cfg-hint">{serie.startsWith('E') ? 'Los e-NCF siempre tienen vencimiento.' : 'Los NCF de papel vencen el 31 de diciembre del año siguiente a su autorización.'}</small></label>
-        <label className="ck-field"><span className="ck-lbl">Avisar cuando queden</span><span className="cfg-sufijo"><input className="ck-input" type="number" min={1} value={f.alerta_agot} onChange={(e) => poner('alerta_agot', e.target.value)} /><em>números</em></span></label>
-        <label className="ck-field cfg-full"><span className="ck-lbl">Nota</span><input className="ck-input" maxLength={200} value={f.nota} placeholder="Para qué caja o sucursal" onChange={(e) => poner('nota', e.target.value)} /></label>
+      <div className={CAMPOS}>
+        <Seleccion etiqueta="Tipo de comprobante" obligatorio ayuda={tipo?.descripcion} valor={String(f.ncf_tipo_id)} deshabilitada={!!f.id} onCambiar={(v) => poner('ncf_tipo_id', Number(v))}
+          opciones={[...tipos.filter((t) => !t.electronico), ...tipos.filter((t) => t.electronico)].map((t) => ({ valor: String(t.id), etiqueta: `${t.codigo} · ${t.nombre}`,
+            grupo: t.electronico ? 'Electrónicos (e-NCF, serie E)' : 'En papel (serie B)' }))} />
+        <Campo etiqueta="N.º de autorización DGII" maxLength={40} value={f.autorizacion} onChange={(e) => poner('autorizacion', e.target.value)} />
+        <Campo etiqueta="Desde *" type="number" min={1} value={f.desde} onChange={(e) => poner('desde', e.target.value)} />
+        <Campo etiqueta="Hasta *" type="number" min={1} value={f.hasta} onChange={(e) => poner('hasta', e.target.value)} />
+        <Campo etiqueta={<>Vence{serie.startsWith('E') ? ' *' : ''}</>} ayuda={<>{serie.startsWith('E') ? 'Los e-NCF siempre tienen vencimiento.' : 'Los NCF de papel vencen el 31 de diciembre del año siguiente a su autorización.'}</>} type="date" value={f.vence_el} onChange={(e) => poner('vence_el', e.target.value)} />
+        <CampoNumero etiqueta="Avisar cuando queden" unidad="números" min={1} valor={f.alerta_agot} onCambiar={(v) => poner('alerta_agot', v)} />
+        <Campo etiqueta="Nota" className={ANCHO} maxLength={200} value={f.nota} placeholder="Para qué caja o sucursal" onChange={(e) => poner('nota', e.target.value)} />
       </div>
-      {serie && <p className={`cfg-hub-res${ok ? ' is-ok' : ' is-mal'}`} role="status">
-        <span>{ok ? <>Del <b className="ck-code">{formatoNcf(serie, d)}</b> al <b className="ck-code">{formatoNcf(serie, h)}</b>: {nf(h - d + 1)} comprobantes.</>
+      {serie && <p className={ok ? RES_INFO : RES_MAL} role="status">
+        <span>{ok ? <>Del <Codigo>{formatoNcf(serie, d)}</Codigo> al <Codigo>{formatoNcf(serie, h)}</Codigo>: {nf(h - d + 1)} comprobantes.</>
           : h > maxNcf(serie) ? `La serie ${serie} admite hasta ${nf(maxNcf(serie))}.` : 'Revisa el rango: «hasta» debe ser mayor o igual que «desde».'}</span></p>}
     </Modal>
   );
