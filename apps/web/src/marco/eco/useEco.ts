@@ -1,5 +1,5 @@
 import { useCallback, useRef, useState } from 'react';
-import type { ElegirEco, HacerEco, HechoEco, PreguntarEco, PreguntarIaEco, RespuestaEco, TemaEco } from '@ecovita/shared';
+import { ECO_IA_HILO, type ElegirEco, type HacerEco, type HechoEco, type PreguntarEco, type PreguntarIaEco, type RespuestaEco, type TemaEco, type TurnoHiloEco } from '@ecovita/shared';
 import { toast } from '@/kit';
 import * as api from './api';
 
@@ -19,6 +19,20 @@ export interface Turno {
   falla?: string;
   /** eco-7 · Ya se le preguntó a la IA de pago. */
   aIa?: boolean;
+  /** eco-7b · La imagen que creó la IA, o por qué no se pudo. Solo en memoria. */
+  imagen?: string;
+  fallaImagen?: string;
+}
+
+/** Lo hablado con la IA, para que recuerde. Lo que contestó Ecognia no va: puede traer cifras o pacientes. */
+function hiloDe(turnos: readonly Turno[]): TurnoHiloEco[] {
+  return turnos.flatMap((t): TurnoHiloEco[] => {
+    const r = t.respuesta;
+    if (!('ia' in t.pedido) || !r) return [];
+    const dijo = r.ia !== 'texto' ? '(Esto lo contestó Ecognia con sus propios datos.)'
+      : [r.texto, r.documento && `<documento titulo="${r.documento.titulo}">\n${r.documento.contenido}\n</documento>`, r.imagen && `<imagen forma="${r.imagen.forma}">${r.imagen.descripcion}</imagen>`].filter(Boolean).join('\n\n');
+    return [{ rol: 'user', texto: t.pedido.ia.texto }, { rol: 'assistant', texto: dijo.slice(0, 20_000) }];
+  }).slice(-ECO_IA_HILO.turnos);
 }
 
 /** «Sí, hazlo» y «no» también se pueden escribir, pero solo contestan a una propuesta que está esperando. */
@@ -28,18 +42,28 @@ const NADA: HechoEco = { texto: 'Está bien, no hice nada.', accion: null, desha
 /** La conversación con Eco. Solo en memoria: nunca en el navegador, por los datos de pacientes. */
 export function useEco(pagina: string) {
   const [turnos, setTurnos] = useState<Turno[]>([]);
+  /** eco-7b · A quién se le escribe: a Eco (sin costo) o a la IA de pago. */
+  const [modo, setModo] = useState<'eco' | 'ia'>('eco');
   const sig = useRef(0);
   const poner = useCallback((id: number, c: Partial<Turno>) => setTurnos((x) => x.map((t) => (t.id === id ? { ...t, ...c } : t))), []);
+
+  const pintar = useCallback(async (id: number, i: NonNullable<RespuestaEco['imagen']>) => {
+    poner(id, { fallaImagen: undefined });
+    try { poner(id, { imagen: await api.imagen(i) }); }
+    catch (e) { poner(id, { fallaImagen: (e as Error).message || 'No se pudo crear la imagen.' }); }
+  }, [poner]);
 
   const pedir = useCallback(
     async (id: number, pedido: Turno['pedido']) => {
       try {
-        poner(id, { respuesta: await ('ia' in pedido ? api.preguntarIa(pedido.ia) : api.preguntar(pedido)) });
+        const respuesta = await ('ia' in pedido ? api.preguntarIa(pedido.ia) : api.preguntar(pedido));
+        poner(id, { respuesta });
+        if (respuesta.imagen) void pintar(id, respuesta.imagen);
       } catch (e) {
         poner(id, { error: (e as Error).message || 'No se pudo preguntar.' });
       }
     },
-    [poner],
+    [poner, pintar],
   );
   const agregar = (pregunta: string, escrita: string, pedido: Turno['pedido']) => {
     const id = ++sig.current;
@@ -58,17 +82,19 @@ export function useEco(pagina: string) {
   const escribir = (texto: string) => {
     const u = turnos.at(-1), n = texto.normalize('NFD').replace(/\p{Diacritic}/gu, '').toLowerCase().trim();
     if (u?.respuesta?.propuesta && !u.hecho) { if (SI.test(n)) return hazlo(u); if (NO.test(n)) return dejalo(u); }
+    if (modo === 'ia') return agregar(texto, '', { ia: { texto, pagina, hilo: hiloDe(turnos) } });
     agregar(texto, texto, { texto, pagina });
   };
 
   return {
-    turnos,
+    turnos, modo, setModo,
     pensando: turnos.some((t) => !t.respuesta && !t.error),
     escribir, hazlo, dejalo,
     deshacer: (t: Turno) => { if (t.hecho?.deshacer) void correr(t, { deshacer: t.hecho.deshacer }); },
     elegir: (e: ElegirEco) => agregar(e.txt, '', { pedido: e.pedido, pagina }),
     /** eco-7 · Lo que Eco no supo, a la IA de pago. */
-    aLaIa: (t: Turno) => { poner(t.id, { aIa: true }); agregar(t.escrita, '', { ia: { texto: t.escrita, pagina, turno: t.respuesta?.turno ?? null } }); },
+    aLaIa: (t: Turno) => { poner(t.id, { aIa: true }); setModo('ia'); agregar(t.escrita, '', { ia: { texto: t.escrita, pagina, turno: t.respuesta?.turno ?? null, hilo: hiloDe(turnos) } }); },
+    crearImagen: (t: Turno) => { if (t.respuesta?.imagen) void pintar(t.id, t.respuesta.imagen); },
     /** Tocar un tema. `de` = el turno que lo ofreció al dudar: así se sabe qué quería decir esa pregunta. */
     tocar: (tema: TemaEco, de?: Turno) => {
       const eligio = de?.respuesta && de.respuesta.resultado === 'opciones' ? de : undefined;

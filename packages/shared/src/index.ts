@@ -167,3 +167,4 @@ export * from './resumen-clinico.js';
 export * from './eco.js';
 export * from './eco-acciones.js';
 export * from './eco-ia.js';
+export * from './eco-documento.js';

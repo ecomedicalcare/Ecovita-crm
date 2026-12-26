@@ -1,5 +1,6 @@
 import { z } from 'zod';
 import { pedidoEcoSchema, type ElegirEco, type PropuestaEco } from './eco-acciones.js';
+import type { DocumentoEco, FormaImagen, FuenteEco, PuedeIaEco } from './eco-ia.js';
 
 /**
  * eco-1 (Carlos, 25-dic-2026): Eco gratis. Contesta preguntas sobre Ecognia con su propia guía y un buscador propio, sin
@@ -51,12 +52,16 @@ export interface RespuestaEco {
   propuesta?: PropuestaEco;
   /** eco-6 · Hay varias (tareas o citas) y pregunta cuál. */
   elegir?: ElegirEco[];
-  /** eco-7 · La contestó, o la entendió, la IA de pago. */
-  ia?: boolean;
+  /** eco-7 · `texto` = la contestó la IA de pago; `ecognia` = la IA la entendió y contestó Ecognia con sus datos (eso nunca vuelve a la IA). */
+  ia?: 'texto' | 'ecognia';
+  /** eco-7b · Lo que escribió, pidió o consultó la IA. */
+  documento?: DocumentoEco;
+  imagen?: { descripcion: string; forma: FormaImagen };
+  fuentes?: FuenteEco[];
 }
 
-/** `ia` = esta persona puede preguntarle a la IA de pago (eco-7). */
-export interface InicioEco { sugerencias: TemaEco[]; modulo: string | null; ia?: boolean }
+/** `ia` = lo que esta persona puede pedirle a la IA de pago (eco-7); null si no puede. */
+export interface InicioEco { sugerencias: TemaEco[]; modulo: string | null; ia?: PuedeIaEco | null }
 
 /** eco-1b · El resultado de un módulo alrededor de la esfera, y lo que se abre al tocarlo. */
 export interface TarjetaEco {
