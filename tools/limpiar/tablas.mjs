@@ -18,7 +18,7 @@ export const QUEDA = {
   pacs: ['plantillas_categorias', 'plantillas_informe', 'tipo_categoria', 'equipos', 'frases', 'ia_memoria', 'plantillas_versiones', 'puentes'],
   seguridad: ['aceptaciones_legales', 'cambios_password', 'dispositivos_confianza', 'llaves_acceso', 'rol_permisos', 'sesion_nombres', 'sesiones',
     'panel_perfil', 'usuario_panel', 'usuario_permisos', 'usuario_preferencias', 'usuarios'],
-  sistema: ['configuracion', 'dias_festivos', 'eco_avisos', 'eco_frases', 'feriados', 'horarios_atencion', 'migraciones', 'respaldo_claves', 'respaldos'],
+  sistema: ['configuracion', 'dias_festivos', 'eco_avisos', 'eco_frases', 'eco_ia_uso', 'feriados', 'horarios_atencion', 'migraciones', 'respaldo_claves', 'respaldos'],
   ventas: ['numeracion', 'pos_bloques', 'pos_equipos'],
 };
 
@@ -79,5 +79,6 @@ export const DUDOSAS = {
   'pacs.equipos': 'Se quedan los equipos, el puente y sus ajustes; se borra lo que llegó de ellos (bandeja, eventos, medidas).',
   'pacs.ia_memoria': 'Se queda «Lo que recuerdo» del asistente (estilo, unidades, frases), que no guarda pacientes.',
   'sistema.eco_frases': 'Se queda lo que se le enseñó a Eco (frases, sin datos de pacientes); se borran las preguntas anotadas.',
+  'sistema.eco_ia_uso': 'Se queda lo gastado en la IA de pago de Eco (sin el texto ni pacientes), para que el tope del mes siga contando.',
   'documentos.plantillas': 'Se quedan los diseños de hoja y las paletas; se borran las visitas del portal y los registros de validación del QR.',
 };
