@@ -7,6 +7,7 @@ import { Card } from '@/components/ui/card';
 import { Skeleton } from '@/components/ui/skeleton';
 import { useConsulta } from '@/lib/consulta';
 import * as api from './api';
+import { Canales } from './Canales';
 import { hacer, usePaginas } from './comun';
 import { ModalRespuesta, type RespuestaEnEdicion } from './ModalRespuesta';
 
@@ -89,6 +90,7 @@ export function Recepcionista() {
         { icono: 'message-circle', etiqueta: 'Preguntas de pacientes', valor: r.preguntas }, { icono: 'calendar-check', etiqueta: 'Citas reservadas', valor: r.reservas },
         { icono: 'phone', etiqueta: 'Pidieron una llamada', valor: r.mensajes }, { icono: 'siren', etiqueta: 'Avisos de emergencia', valor: r.emergencias }]} />
       <Formulario d={d} />
+      <Canales />
       <div className="flex flex-wrap items-center justify-between gap-2">
         <Alternar etiqueta="Qué ver" valor={ver} onCambiar={setVer} opciones={[{ valor: 'pendientes', etiqueta: 'Sin respuesta' }, { valor: 'respuestas', etiqueta: 'Tus respuestas' }]} />
         <Boton className="max-sm:w-full pointer-coarse:min-h-12" onClick={() => setEdita({ id: 0, clave: '', pregunta: '', respuesta: '' })}>Nueva respuesta</Boton>

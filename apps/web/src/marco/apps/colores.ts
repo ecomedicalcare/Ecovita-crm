@@ -5,6 +5,7 @@
 const CLASES: Record<string, string> = {
   agenda: 'app-agenda',
   tareas: 'app-tareas',
+  conversaciones: 'app-conversaciones',
   pacientes: 'app-pacientes',
   medicos: 'app-medicos',
   historia_clinica: 'app-historia-clinica',
