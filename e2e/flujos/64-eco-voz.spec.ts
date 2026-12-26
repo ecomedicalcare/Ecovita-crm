@@ -9,7 +9,8 @@ import { expect, test, type Page } from '@playwright/test';
 import { PASOS_RECORRIDO, VOZ_DE_FABRICA, huellaDicho, introRecorrido, paraDecir } from '@ecovita/shared';
 import { entrar, sesion } from './api';
 
-const VOZ = 'EXAVITQu4vr4xnSDxMaL', AUDIO = readFileSync(new URL(`../../apps/web/public/dichos/ef_dora/${huellaDicho(paraDecir(introRecorrido('agenda')))}.mp3`, `file://${__filename}`));
+// Una voz distinta en cada corrida: lo ya leído queda guardado y no se vuelve a pedir
+const VOZ = `e2evoz${Date.now()}`, AUDIO = readFileSync(new URL(`../../apps/web/public/dichos/ef_dora/${huellaDicho(paraDecir(introRecorrido('agenda')))}.mp3`, `file://${__filename}`));
 const leido: { ruta: string; clave: string; texto: string }[] = [];
 let falso: Server, cae = false;
 test.beforeAll(async () => {
