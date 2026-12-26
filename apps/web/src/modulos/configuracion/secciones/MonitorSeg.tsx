@@ -49,7 +49,7 @@ export function MonitorSeg() {
   return (
     <Tarjeta id="cfgSegMonitor" icono="radar" tinte="rose" titulo="Monitor de seguridad" desc={<>Se actualiza solo cada 30 segundos · {d ? `actualizado ${new Date(d.ahora).toLocaleTimeString('es-DO')}` : error ? 'no se pudo cargar' : 'cargando…'}</>}
       extra={<BotonIcono icono="refresh-cw" etiqueta="Actualizar ahora" onClick={() => recargar()} />}>
-      {!d ? <Cargando /> : <div className="flex min-w-0 flex-col gap-4">
+      {!d ? <div className="min-h-200" aria-busy="true"><Cargando n={3} /></div> : <div className="flex min-w-0 flex-col gap-4">
         <TarjetasCifra cifras={cifras} etiqueta="Seguridad de un vistazo" />
         {(d.sin2faExigido.length > 0 || d.kpi.pendientes > 0) && <p className="m-0 flex items-start gap-2 rounded-xl border border-aviso/35 bg-aviso/12 px-3 py-3 text-sm [&>svg]:mt-0.5 [&>svg]:flex-none [&>svg]:text-aviso-texto"><Icono n="triangle-alert" /><span>
           {d.sin2faExigido.length > 0 && <>Deben activar la verificación en 2 pasos y aún no la tienen: <b>{d.sin2faExigido.join(', ')}</b>. </>}
