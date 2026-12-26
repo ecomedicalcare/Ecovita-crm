@@ -210,6 +210,11 @@ tokens releídos) gasta mucho más que el trabajo nuevo. Reglas:
 
 ## 6. Dónde quedamos (26-dic-2026)
 
+> **Parte B · Evaluaciones, Reporte de salud y Empresas (módulo 10) M0–M7 (26-dic).** Cero CSS viejo: se borró
+> `reporte-salud.css` y Empresas (lista, ficha y 11 modales) quedó sin clases `ck-*`. Reporte de salud fuera del CSS
+> inicial: listo en 4,3 s y 738 KB (antes 14,6 s y 2,3 MB). Detalle en `docs/modulos/reporte_salud.md` y `empresas.md`
+> §«Parte B». Sigue el módulo 11 del plan (PACS), que Carlos trabaja desde su otra cuenta: coordinar en «En curso».
+
 > **Parte B · Documentos clínicos (módulo 9) M0–M7 (26-dic).** Cero CSS viejo en las seis partes: Recetas y Órdenes,
 > Vademécum, Plantillas, Notas, Certificados y Médico-legales (bandeja, plantillas, ver y firmar, modo paciente y sello).
 > CSS viejo 9 128 → 5 833. Tokens por parte (`estilos/tokens-docmed.css`, `-plantillas`, `-certificados`, `-medicolegal*`);
@@ -1169,6 +1174,9 @@ Para retomar, decirle a la IA: «lee `docs/traspaso.md`, revisa `git log` de `ma
 abiertos, y continúa donde quedó». Con eso basta: la rama y el PR guardan el código; este archivo, el contexto.
 
 ### En curso
+- **Parte B · Evaluaciones, Reporte de salud y Empresas (26-dic, hilo «Pasar Evaluaciones, Reporte de salud y
+  Empresas por las 8 fases»):** rama `claude/project-thread-llufzj`. M0 a M7 hechas; PR con fusión automática. Solo web
+  (sin API ni migraciones). El PR #357 (portal de la empresa) toca `modulos/empresas`: al retomarlo, rebasar sobre esto.
 - **Parte B · Contabilidad, Tesorería, Compras y Gasto Express (25-dic, hilo «Pasar Contabilidad y Compras por las 8
   fases»):** rama `claude/project-thread-uk9yv4`. M0 a M7 terminados; PR con fusión automática. Solo toca la API en una
   línea (GET mayor y catalogo de Contabilidad, que estaban comentados).

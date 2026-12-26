@@ -136,3 +136,17 @@
 - La búsqueda por RNC ignora guiones y espacios; la búsqueda por nombre ignora tildes.
 - El motivo de la papelera se guarda en la empresa (`motivo_borrado`), no solo en la bitácora.
 - Desactivar pide confirmación (el CRM lo hacía con un solo clic).
+
+## Parte B · M0 a M7 (26-dic-2026, hilo «Pasar Evaluaciones, Reporte de salud y Empresas por las 8 fases»)
+- **M1:** lista, ficha y sus 11 modales con piezas del kit: cero clases `ck-*` y `eco-esqueleto` en `modulos/empresas`.
+  `Insignia` con el mapa `TONO` (`clases.ts`) en lugar de `ck-tag`; `Campo`, `Seleccion` (Radix), `CampoNumero`,
+  `Fecha` y `Hora` en los formularios; `Lista`/`Fila`/`CeldaPrincipal` en Empleados, Evaluaciones, Correos, Facturas y
+  Jornadas. Se quitó el selector muerto `.emp-kpi` del kit. La carpeta sigue en el CSS inicial porque Nómina, Documentos
+  y Evaluaciones usan sus clases.
+- **M3:** «Nueva/Editar empresa» valida cada campo al salir con `empresaSchema` y lleva el foco al primer error.
+- **M4:** formulario, plantillas, papelera, envío del reporte y reportes emitidos se bajan al abrirlos.
+- **M6:** capturas 390 y 1440 en claro y oscuro sin desborde ni errores. Espaciado (`guardian-espaciado`): escala
+  8/16/24, un solo botón principal por vista (la cabecera de la ficha deja «Enviar evaluaciones» como botón normal y los
+  vacíos usan botones fantasma) y casillas e interruptores de 48 px en táctil.
+- `medir.cjs` no mide `/empresas` ni `/empresas/1` (su clic de entrada se queda esperando, igual que en M0): queda como
+  arreglo de la herramienta.
