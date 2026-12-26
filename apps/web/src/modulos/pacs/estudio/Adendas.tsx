@@ -13,7 +13,7 @@ import { abrirEnvio } from '../envio/host';
 /**
  * pacs-m2 · F5 (Carlos, 22-dic-2026: «Adenda firmada aparte»): con el informe firmado, «Agregar adenda» suma una nota
  * que el médico firma aparte. El informe no cambia (ni su versión ni su QR); la adenda sale debajo en el PDF. Al firmarla
- * se ofrece reenviar el informe al paciente. Para un error del informe sigue «Re-editar informe firmado».
+ * se ofrece reenviar el informe al paciente. Para un error del informe sigue «Corregir informe firmado».
  */
 export function Adendas({ e, op, cambio }: { e: EstudioPacs; op: OpcionesPacs; cambio: () => void }) {
   const [abierto, setAbierto] = useState(false), lista = e.adendas ?? [];
@@ -34,8 +34,8 @@ export function Adendas({ e, op, cambio }: { e: EstudioPacs; op: OpcionesPacs; c
 function ModalAdenda({ e, op, onCerrar, alFirmar }: { e: EstudioPacs; op: OpcionesPacs; onCerrar: () => void; alFirmar: () => void }) {
   const [texto, setTexto] = useState(''), [mid, setMid] = useState(e.interpreta ? String(e.interpreta.id) : ''), [ocupado, setOcupado] = useState(false), [falla, setFalla] = useState('');
   const firmar = async () => {
-    if (texto.trim().length < 3) { setFalla('Escriba el texto de la adenda.'); return; }
-    if (!mid) { setFalla('Elija el médico que firma la adenda.'); return; }
+    if (texto.trim().length < 3) { setFalla('Escribe el texto de la adenda.'); return; }
+    if (!mid) { setFalla('Elige el médico que firma la adenda.'); return; }
     setOcupado(true); setFalla('');
     try {
       const r = await api.firmarAdenda({ estudio_id: e.id, texto: texto.trim(), medico_id: Number(mid) });
@@ -53,7 +53,7 @@ function ModalAdenda({ e, op, onCerrar, alFirmar }: { e: EstudioPacs; op: Opcion
       <Aviso tono="info" icono="lock">El informe firmado no cambia. La adenda sale debajo, con su fecha y la firma del médico. Una adenda firmada no se puede editar.</Aviso>
       <CampoArea etiqueta="Texto de la adenda" obligatorio value={texto} maxLength={4000} rows={6} onChange={(x) => setTexto(x.target.value)}
         placeholder="Ej.: Se revisaron las imágenes con el estudio previo del 10/11: el nódulo descrito no ha cambiado de tamaño." />
-      <Seleccion etiqueta="Médico que firma la adenda" valor={mid} onCambiar={setMid} placeholder="Elija el médico"
+      <Seleccion etiqueta="Médico que firma la adenda" valor={mid} onCambiar={setMid} placeholder="Elige el médico"
         opciones={op.medicos.map((m) => ({ valor: String(m.id), etiqueta: nombreMedico(m) }))} />
       {falla && <p role="alert" className="m-0 text-sm font-semibold text-destructive-texto">{falla}</p>}
       </div>

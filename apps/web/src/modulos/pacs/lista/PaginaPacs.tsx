@@ -73,7 +73,7 @@ export default function PaginaPacs() {
   const d = lista.datos, p = op.perm, hayFiltro = CLAVES.some((c) => c !== 'tab' && c !== 'vista' && !!f[c]);
   const cambio = () => { void lista.recargar(); api.refrescar(); };
   const verHistoria = (e: FilaPacs) => { setRapida(null); setHist({ pid: e.paciente_id, estudioId: e.id, nombre: nombrePac(e.paciente) }); };
-  const csv = (ids: number[] = []) => void descargar(api.urlCsv(f, ids), `PACS_listado_${new Date().toISOString().slice(0, 10)}.csv`).then((ok) => ok && toast('ok', ids.length ? `CSV con ${nf(ids.length)} estudio(s) exportado` : 'CSV del listado exportado'));
+  const csv = (ids: number[] = []) => void descargar(api.urlCsv(f, ids), `PACS_listado_${new Date().toISOString().slice(0, 10)}.csv`).then((ok) => ok && toast('ok', ids.length ? `CSV con ${plural(ids.length, 'estudio')} exportado` : 'CSV del listado exportado'));
   /** ZIP con los PDF de los informes firmados de la selección (los demás se omiten). */
   const zip = (ids: number[]) => {
     const fin = (d?.items ?? []).filter((e) => ids.includes(e.id) && e.informe?.estado === 'final').map((e) => e.id);
@@ -110,10 +110,10 @@ export default function PaginaPacs() {
         <Lista etiqueta="Estudios">
           <BarraHerramientas clase="justify-between">
             <div>{sel.length > 0 ? <div className="flex flex-wrap items-center gap-2" role="group" aria-label="Acciones con la selección">
-              <ConteoElegidos n={sel.length} texto={sel.length === 1 ? 'seleccionado' : 'seleccionados'} />
-              {sel.length === 1 && <Boton variante="soft" tamano="sm" icono="download" onClick={() => pdf.descargarPdf(sel[0]!)}>PDF</Boton>}
-              {sel.length > 1 && <Boton variante="soft" tamano="sm" icono="archive" onClick={() => zip(sel)}>ZIP</Boton>}
-              {p.informar && <Boton variante="soft" tamano="sm" icono="send" onClick={() => setLote(sel)}>Enviar</Boton>}
+              <ConteoElegidos n={sel.length} texto={sel.length === 1 ? 'elegido' : 'elegidos'} />
+              {sel.length === 1 && <Boton variante="soft" tamano="sm" icono="download" onClick={() => pdf.descargarPdf(sel[0]!)}>Descargar PDF</Boton>}
+              {sel.length > 1 && <Boton variante="soft" tamano="sm" icono="archive" onClick={() => zip(sel)}>Descargar ZIP</Boton>}
+              {p.informar && <Boton variante="soft" tamano="sm" icono="send" onClick={() => setLote(sel)}>Enviar informes</Boton>}
               <Boton variante="ghost" tamano="sm" icono="sheet" onClick={() => csv(sel)}>Exportar CSV</Boton>
               {p.eliminar && <Boton variante="danger-ghost" tamano="sm" icono="trash-2" onClick={() => void eliminarEstudios(sel).then((ok) => ok && setSel([]))}>Eliminar</Boton>}
               <Boton variante="ghost" tamano="sm" onClick={() => setSel([])}>Quitar selección</Boton>

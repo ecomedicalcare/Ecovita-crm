@@ -32,7 +32,7 @@ export function BarraLibre({ c, L }: { c: Collage; L: Libre }) {
     <label className="inline-flex items-center gap-1"><span>{l}</span><Input key={`${una?.id}-${campo}-${v.toFixed(2)}`} className="h-8 w-18 px-1.5 py-0.5 text-right text-xs tabular-nums" inputMode="decimal" defaultValue={v.toFixed(1)} aria-label={`${l} en mm`}
       onBlur={(e) => ponerMm(campo, e.target.value)} onKeyDown={(e) => { if (e.key === 'Enter') ponerMm(campo, (e.target as HTMLInputElement).value); }} /></label>;
   return (
-    <div className={BARRA} role="toolbar" aria-label="Layout libre">
+    <div className={BARRA} role="toolbar" aria-label="Diseño libre">
       <B ico="undo-2" t="Deshacer (Ctrl+Z)" fn={L.deshacer} off={!L.puedeDeshacer} /><B ico="redo-2" t="Rehacer (Ctrl+Mayús+Z)" fn={L.rehacer} off={!L.puedeRehacer} />
       <B ico="grid-3x3" t="Cuadrícula (G)" on={L.cuadricula} fn={() => L.setCuadricula(!L.cuadricula)} />
       <span className={SEP} />

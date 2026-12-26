@@ -1,8 +1,10 @@
 import { useEffect, useState } from 'react';
+import { flushSync } from 'react-dom';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import { MODALIDAD_PACS } from '@ecovita/shared';
 import { Boton, BotonEnlace, Pagina, toast, Vacio } from '@/kit';
 import { Skeleton } from '@/components/ui/skeleton';
+import { useSalirSinGuardar } from '@/components/ecognia/Formulario';
 import { BarraAcciones } from '../comun/BarraAcciones';
 import { CabeceraEstudio, Migas } from '../comun/Bloques';
 import { sigla } from '../comun/piezas';
@@ -24,16 +26,21 @@ export default function PaginaNuevo() {
   const { datos: op } = useConsulta(api.CLAVE_OPC, api.opciones);
   const [f, setF] = useState<FormNuevo>(FORM0), [ocupado, setOcupado] = useState(false);
   const poner: Poner = (c) => setF((x) => ({ ...x, ...c }));
+  // Salir con datos escritos pregunta antes (el paciente que llega por la URL no cuenta como cambio)
+  const [hecho, setHecho] = useState(false), pre = !!sp.get('paciente_id');
+  const sucio = !hecho && (JSON.stringify({ ...f, paciente: null }) !== JSON.stringify({ ...FORM0, paciente: null }) || (!!f.paciente && !pre));
+  useSalirSinGuardar(sucio);
   useEffect(() => { const pid = Number(sp.get('paciente_id')); if (pid) void api.pacientePorId(pid).then((p) => p && poner({ paciente: p })); }, [sp]);
 
   const crear = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!f.paciente) { toast('warn', 'Selecciona el paciente.'); document.getElementById('pxBuscaPac')?.focus(); return; }
+    if (!f.paciente) { toast('warn', 'Elige el paciente.'); document.getElementById('pxBuscaPac')?.focus(); return; }
     if (!f.tipo || (f.tipo === OTRO && !f.manual.trim())) { toast('warn', 'Indica el tipo de estudio.'); document.querySelector<HTMLElement>('#pxTipo button')?.focus(); return; }
     setOcupado(true);
     try {
       const r = await api.enviar<{ id: number; numero: string; msg: string }>('crear', aEnvio(f) as unknown as Record<string, unknown>);
       toast('ok', r.msg);
+      flushSync(() => setHecho(true));
       ir(api.rutas.ver(r.id), { replace: true });
     } catch (x) { toast('error', (x as Error).message); setOcupado(false); }
   };

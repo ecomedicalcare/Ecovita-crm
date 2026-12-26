@@ -50,7 +50,7 @@ export function Clasificar({ d, modalidad: m, tipos: catalogo, onCerrar, cambio 
   const color = async (c: CategoriaPacs, col: string) => { try { await api.enviar('guardar_categoria', { id: c.id, nombre: c.nombre, color: col }); cambio(); } catch (e) { error(e); } };
   const eliminar = async (c: CategoriaPacs) => {
     const n = tipos.filter((t) => catTipo(t) === c.id).length;
-    if (!(await confirmar({ title: '¿Eliminar la categoría?', text: `«${c.nombre}»: ${n ? `${n === 1 ? 'su estudio pasa' : `sus ${n} estudios pasan`} a «Sin categoría».` : 'no tiene estudios.'} Las plantillas no se tocan.`, confirmButtonText: 'Eliminar', confirmButtonColor: 'danger' })).isConfirmed) return;
+    if (!(await confirmar({ title: '¿Eliminar la categoría?', text: `«${c.nombre}»: ${n ? `${n === 1 ? 'su estudio pasa' : `sus ${n} estudios pasan`} a «Sin categoría».` : 'no tiene estudios.'} Las plantillas no se tocan.`, confirmButtonText: 'Eliminar categoría', confirmButtonColor: 'danger' })).isConfirmed) return;
     try { const x = await api.enviar('eliminar_categoria', { id: c.id }); toast('ok', x.msg ?? 'Categoría eliminada.'); cambio(); } catch (e) { error(e); }
   };
   const menuCat = (b: HTMLElement, c: CategoriaPacs) => abrirMenu(b, [{ ico: 'pencil', txt: 'Renombrar', fn: () => void renombrar(c) },

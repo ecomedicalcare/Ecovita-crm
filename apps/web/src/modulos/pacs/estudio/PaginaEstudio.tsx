@@ -39,7 +39,7 @@ export default function PaginaEstudio() {
   useEffect(() => { setRef(null); }, [id]);
   const cambio = () => { api.refrescar(); void recargar(); };
   if (error) return <Pagina><Vacio error icono="circle-x" titulo="No se pudo abrir el estudio" detalle={String(error)}
-    extra={<BotonEnlace variante="ghost" icono="arrow-left" href={api.rutas.lista}>Ir a la bandeja de PACS</BotonEnlace>} /></Pagina>;
+    extra={<BotonEnlace variante="ghost" icono="arrow-left" href={api.rutas.lista}>Volver a PACS</BotonEnlace>} /></Pagina>;
   if (!op || !e) return <Pagina><div className="contents" aria-busy="true"><Skeleton className="h-8 w-48" /><Skeleton className="h-32" /><Skeleton className="h-96" /></div></Pagina>;
   const p = op.perm, cerrado = ['cancelado', 'entregado'].includes(e.estado), sol = ref?.sol ?? e.solicitante, ind = ref?.ind ?? e.indicacion;
   // pacs-m1 · PAC-2: con el informe firmado, imágenes, collages y lado quedan fijos hasta corregir el informe

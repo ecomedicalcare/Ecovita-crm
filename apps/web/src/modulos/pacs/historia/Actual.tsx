@@ -1,5 +1,5 @@
 import type { EstudioLineaPacs, ModalidadPacs, OpcionesPacs } from '@ecovita/shared';
-import { Boton, BotonEnlace, Codigo, fecha, hace, Icono } from '@/kit';
+import { Boton, BotonEnlace, Codigo, fecha, hace, Icono, plural } from '@/kit';
 import { Insignia } from '@/components/ecognia/Insignias';
 import { cn } from '@/lib/utils';
 import * as api from '../api';
@@ -23,8 +23,8 @@ export function Actual({ e, reciente, volver, meses }: { e: EstudioLineaPacs; re
         <span className="inline-flex items-center gap-2"><Icono n="calendar" /> {fecha(e.solicitado)} · {hace(e.solicitado)}</span>
         <TagEstado e={e.estado} />{e.urgente && <Insignia tono="peligro" icono="siren">Urgente</Insignia>}</div>
       {e.thumb ? <div className="grid max-h-56 overflow-hidden rounded-lg bg-visor [&_img]:max-h-56 [&_img]:w-full [&_img]:object-contain">
-        <ImagenPrivada id={e.thumb} respaldo={<span className={SIN_VISTA}><Icono n="image" /> {e.imagenes} imagen(es) sin vista previa</span>} /></div>
-        : <p className="m-0 flex items-center gap-2 rounded-md bg-muted p-4 text-sm text-muted-foreground [&>svg]:size-4"><Icono n={e.imagenes ? 'images' : 'image-off'} /> {e.imagenes ? `${e.imagenes} imagen(es): se ven en el visor` : 'Sin imágenes'}</p>}
+        <ImagenPrivada id={e.thumb} respaldo={<span className={SIN_VISTA}><Icono n="image" /> {plural(e.imagenes, 'imagen', 'imágenes')} sin vista previa</span>} /></div>
+        : <p className="m-0 flex items-center gap-2 rounded-md bg-muted p-4 text-sm text-muted-foreground [&>svg]:size-4"><Icono n={e.imagenes ? 'images' : 'image-off'} /> {e.imagenes ? `${plural(e.imagenes, 'imagen', 'imágenes')}: se ven en el visor` : 'Sin imágenes'}</p>}
       <div className="grid gap-4 sm:grid-cols-3">
         <div className={doc}><span className="text-xs text-muted-foreground">Realizado por</span><b className="truncate text-sm">{e.interpreta ? nombreMed(e.interpreta, e.interpreta_sexo) : <span className="text-muted-foreground">Sin asignar</span>}</b>{e.interpreta_esp && <small className="text-xs text-muted-foreground">{e.interpreta_esp}</small>}</div>
         {firmo && <div className={doc}><span className="text-xs text-muted-foreground">Firmó el informe</span><b className="truncate text-sm">{nombreMed(e.informe!.firmante, e.informe!.firmante_sexo)}</b></div>}
@@ -43,8 +43,8 @@ export function PieActual({ e, reciente, L, op }: { e: EstudioLineaPacs; recient
   return <>
     <BotonEnlace variante="primary" icono="monitor" href={api.rutas.ver(e.id)}>Abrir visor</BotonEnlace>
     {op.perm.informar && e.estado !== 'cancelado' && <BotonEnlace variante="ghost" icono={e.informe ? 'file-text' : 'signature'} href={api.rutas.informe(e.id)}>{e.informe ? 'Informe' : 'Crear informe'}</BotonEnlace>}
-    {e.informe && <Boton variante="ghost" icono="file-text" onClick={() => pdf.verPdf(e.id)}>PDF</Boton>}
-    {e.informe?.estado === 'final' && op.perm.informar && <Boton variante="ghost" icono="send" onClick={() => abrirEnvio(e.id)}>Enviar</Boton>}
+    {e.informe && <Boton variante="ghost" icono="file-text" onClick={() => pdf.verPdf(e.id)}>Ver PDF</Boton>}
+    {e.informe?.estado === 'final' && op.perm.informar && <Boton variante="ghost" icono="send" onClick={() => abrirEnvio(e.id)}>Enviar informe</Boton>}
     {cmp && <BotonEnlace variante="ghost" icono="columns-2" href={cmp} title={esRec ? 'Comparar con el anterior de la misma modalidad' : 'Comparar con el más reciente'}>Comparar</BotonEnlace>}
   </>;
 }

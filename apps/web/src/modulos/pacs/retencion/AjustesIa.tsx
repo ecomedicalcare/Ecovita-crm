@@ -18,7 +18,7 @@ export function AjustesIa({ v, set }: { v: Record<string, string>; set: (k: stri
       <Interruptor checked={v.pacs_ia_activa !== '0'} onChange={(e) => set('pacs_ia_activa', e.target.checked ? '1' : '0')}
         etiqueta={<>Asistente de IA en el informe <small className="text-muted-foreground">· «Sugerir con IA» y «Chat con IA»</small></>} />
       <CampoNumero etiqueta="Consultas por médico al día" className="max-w-xs" unidad="al día" min={1} max={1000} valor={v.pacs_ia_limite_diario ?? ''}
-        onCambiar={(x) => set('pacs_ia_limite_diario', x)} ayuda="Sugerencias y mensajes; se reinicia a las 00:00." />
+        onCambiar={(x) => set('pacs_ia_limite_diario', x)} ayuda="Sugerencias y mensajes; se reinicia a medianoche." />
       <p className="m-0 flex items-start gap-2 text-xs text-muted-foreground [&>svg]:mt-0.5 [&>svg]:size-3.5 [&>svg]:flex-none"><Icono n="shield-check" /> La IA recibe el tipo de estudio, la indicación, la edad, el sexo y lo que el médico escribió. Nunca el nombre, la cédula ni las imágenes.</p>
       <div className="flex flex-wrap items-center justify-between gap-2">
         <small className="text-muted-foreground">{est ? <>Proveedor: <b>{proveedorIa(est.proveedor).t}</b> · modelo <b>{est.modelo}</b> · {est.configurada ? 'clave configurada' : 'sin clave'} (Configuraciones › Inteligencia › IA y APIs)</> : '…'}</small>

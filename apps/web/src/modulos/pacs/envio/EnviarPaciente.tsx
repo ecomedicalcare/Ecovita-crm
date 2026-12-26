@@ -1,6 +1,6 @@
 import { Checkbox } from '@/components/ui/checkbox';
 import { useEffect, useRef, useState } from 'react';
-import type { CanalEnvioPacs, DatosEnvioPacs, RespEnvioPacs } from '@ecovita/shared';
+import { validarEmail, type CanalEnvioPacs, type DatosEnvioPacs, type RespEnvioPacs } from '@ecovita/shared';
 import { Alternar, Boton, Campo, CampoArea, Codigo, confirmar, Icono, Modal, toast, Vacio } from '@/kit';
 import { Insignia } from '@/components/ecognia/Insignias';
 import { Skeleton } from '@/components/ui/skeleton';
@@ -42,7 +42,7 @@ export function EnviarPaciente({ id, onCerrar, cambio }: P) {
   async function enviarUna() {
     if (!d) return;
     if (conCorreo && img.bloquea) { toast('warn', 'Las imágenes pasan del tope del correo: quita algunas o mándalas por el enlace seguro.'); return; }
-    if (canal !== 'whatsapp' && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim())) { toast('warn', 'Escribe un correo válido.'); return; }
+    if (canal !== 'whatsapp' && !validarEmail(email.trim())) { toast('warn', 'Escribe un correo válido.'); return; }
     if (ya.length && !(await confirmar({ icon: 'question', title: 'Ya se entregó antes', text: `${ya.map((e) => e.numero).join(', ')} ya se envió. ¿Enviar de nuevo?`, confirmButtonText: 'Enviar de nuevo' })).isConfirmed) return;
     try {
       const adjuntos: { b64: string; nombre: string }[] = [];

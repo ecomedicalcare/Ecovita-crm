@@ -34,7 +34,7 @@ export function PasoEstudio({ f, poner, op }: { f: FormNuevo; poner: Poner; op: 
             opciones={[...tipos.map((t) => ({ valor: t, etiqueta: t })), { valor: OTRO, etiqueta: 'Otro (escribir)' }]} />
           {f.tipo === OTRO && <Campo aria-label="Tipo de estudio (escrito)" autoFocus maxLength={140} placeholder="Escribe el tipo de estudio…" value={f.manual} onChange={(e) => poner({ manual: e.target.value })} />}
         </div>
-        <Campo etiqueta="Región anatómica" maxLength={140} placeholder="Ej: Abdomen superior" value={f.region} onChange={(e) => poner({ region: e.target.value })} />
+        <Campo etiqueta="Región anatómica" maxLength={140} placeholder="Ej.: abdomen superior" value={f.region} onChange={(e) => poner({ region: e.target.value })} />
         <Seleccion etiqueta="Lado" valor={f.lado ?? SIN_LADO} onCambiar={(v) => poner({ lado: esLadoPacs(v) ? v : null })}
           opciones={[{ valor: SIN_LADO, etiqueta: 'No aplica' }, ...LADOS_PACS.map((l) => ({ valor: l, etiqueta: LADO_PACS[l].l }))]} />
         <Campo etiqueta="Médico solicitante" maxLength={150} placeholder="Médico que refiere (externo)" value={f.solicitante} onChange={(e) => poner({ solicitante: e.target.value })} />

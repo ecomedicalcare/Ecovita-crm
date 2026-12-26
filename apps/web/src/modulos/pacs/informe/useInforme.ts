@@ -82,13 +82,13 @@ export function useInforme(e: EstudioPacs, d: DatosInformePacs, nombreFirmante: 
       confirmButtonText: 'Firmar de todos modos', cancelButtonText: 'Ir al campo' })).isConfirmed) { editores.current[a0.seccion]?.foco(); return; }
     // pacs-m1 · PAC-7: si el texto nombra solo el otro lado, se avisa antes de firmar (informe del lado equivocado)
     const dis = ladoDiscrepa(e.lado, Object.values(t).join(' '));
-    if (dis && !(await confirmar({ icon: 'warning', title: 'Revise el lado del estudio', html: `${esc(dis)}<br><small>Revise el texto antes de firmar; el lado se cambia en «Datos del estudio».</small>`,
+    if (dis && !(await confirmar({ icon: 'warning', title: 'Revisa el lado del estudio', html: `${esc(dis)}<br><small>Revisa el texto antes de firmar; el lado se cambia en «Datos del estudio».</small>`,
       confirmButtonText: 'Firmar de todos modos', cancelButtonText: 'Revisar el informe' })).isConfirmed) return;
     ladoOk.current = !!dis; // la API lo exige y deja en la bitácora que el médico lo confirmó
     const corr = estado === 'corregido';
     const r = await confirmar({ icon: 'question', title: corr ? '¿Firmar la corrección?' : '¿Firmar y finalizar el informe?',
       html: `Firmará <b>${esc(nombreFirmante(firmante!))}</b>. El informe quedará como definitivo, con su QR de verificación.${critico
-        ? `<br><b class="text-destructive-texto">Hallazgo crítico: ${esc(criticoTxt.trim())}.</b> Al firmar, avise al médico y registre el aviso.` : ''}<br><small>${corr
+        ? `<br><b class="text-destructive-texto">Hallazgo crítico: ${esc(criticoTxt.trim())}.</b> Al firmar, avisa al médico y registra el aviso.` : ''}<br><small>${corr
         ? 'Se guardará como una versión nueva; la anterior queda en el historial.' : 'Para cambiarlo después habrá que reabrirlo (se crea una nueva versión).'}</small>`,
       ...(corr ? { input: 'text' as const, inputLabel: 'Motivo de la corrección (opcional)', inputPlaceholder: 'Ej.: corrección de medidas en hallazgos', inputAttributes: { maxlength: '255' } } : {}),
       confirmButtonText: corr ? 'Firmar corrección' : 'Firmar y finalizar', confirmButtonColor: 'ok' });
@@ -96,8 +96,8 @@ export function useInforme(e: EstudioPacs, d: DatosInformePacs, nombreFirmante: 
     try { await guardar(true, false, corr ? String(r.value ?? '').trim() : ''); api.refrescar(); alFirmar(critico); } catch { /* aviso ya mostrado */ }
   }
   async function reabrir() {
-    const r = await confirmar({ title: '¿Re-editar el informe firmado?', html: 'Pasará a <b>«En corrección»</b> y se desbloquea para editar. Al volver a firmarlo se crea una nueva versión; las anteriores quedan en el historial.',
-      confirmButtonText: 'Sí, re-editar' });
+    const r = await confirmar({ title: '¿Corregir el informe firmado?', html: 'Pasará a <b>«En corrección»</b> y se desbloquea para editar. Al volver a firmarlo se crea una nueva versión; las anteriores quedan en el historial.',
+      confirmButtonText: 'Corregir informe' });
     if (!r.isConfirmed) return false;
     try { const x = await api.enviar('reabrir_informe', { estudio_id: e.id }); toast('ok', x.msg ?? 'Informe reabierto'); return true; } catch (er) { toast('error', er instanceof Error ? er.message : String(er)); return false; }
   }

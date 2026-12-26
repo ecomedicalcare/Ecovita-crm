@@ -44,12 +44,12 @@ export default function PaginaPlantillas() {
       const r = await confirmar(p.activa ? { title: '¿Desactivar la plantilla?', text: `«${p.nombre}» dejará de aparecer al redactar informes. Podrás reactivarla cuando quieras.`, confirmButtonText: 'Desactivar' }
         : { icon: 'question', title: '¿Reactivar la plantilla?', text: `«${p.nombre}» volverá a aparecer en Plantillas rápidas.`, confirmButtonText: 'Reactivar' });
       if (!r.isConfirmed) return;
-      try { const x = await api.enviar('activar_plantilla', { plantilla_id: p.id, activa: !p.activa }); toast('ok', x.msg ?? 'Listo'); cambio(); } catch (e) { error(e); }
+      try { const x = await api.enviar('activar_plantilla', { plantilla_id: p.id, activa: !p.activa }); toast('ok', x.msg ?? (p.activa ? 'Plantilla desactivada' : 'Plantilla reactivada')); cambio(); } catch (e) { error(e); }
     },
     papelera: async (p) => {
       const r = await confirmar({ title: '¿Enviar a la papelera?', text: `«${p.nombre}». Los informes ya escritos con ella no cambian. Podrás restaurarla desde Papelera.`, confirmButtonText: 'Enviar a la papelera', confirmButtonColor: 'danger' });
       if (!r.isConfirmed) return;
-      try { const x = await api.enviar('papelera_plantilla', { plantilla_id: p.id }); toast('ok', x.msg ?? 'Listo'); cambio(); } catch (e) { error(e); }
+      try { const x = await api.enviar('papelera_plantilla', { plantilla_id: p.id }); toast('ok', x.msg ?? 'Plantilla enviada a la papelera'); cambio(); } catch (e) { error(e); }
     },
     mover: async (p, paso) => {
       if (!d) return; const ids = moverEnTipo(d, f.modalidad, p.id, paso); if (!ids) return;
@@ -60,7 +60,7 @@ export default function PaginaPlantillas() {
       const ids = todas.map((id) => (set.has(id) ? vis[k++]! : id));
       await api.enviar('reordenar_plantillas', { modalidad: f.modalidad, ids }); cambio();
     },
-    clasificar: async (tipo, cat) => { try { const x = await api.enviar('clasificar_estudio', { modalidad: f.modalidad, tipo_estudio: tipo, categoria_id: cat }); toast('ok', x.msg ?? 'Listo'); cambio(); } catch (e) { error(e); } },
+    clasificar: async (tipo, cat) => { try { const x = await api.enviar('clasificar_estudio', { modalidad: f.modalidad, tipo_estudio: tipo, categoria_id: cat }); toast('ok', x.msg ?? 'Estudio clasificado'); cambio(); } catch (e) { error(e); } },
   };
 
   const nueva = () => ir(api.rutas.plantilla('nueva', { modalidad: f.modalidad }));

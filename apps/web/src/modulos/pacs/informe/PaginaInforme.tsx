@@ -69,10 +69,10 @@ function Cuerpo({ e, d, op, recargar }: { e: EstudioPacs; d: DatosInformePacs; o
         datos={<><span className="inline-flex items-center gap-2 font-semibold text-foreground [&>svg]:size-4 [&>svg]:text-muted-foreground"><Icono n="user-round" />{nombrePac(e.paciente)}</span>
           <span>{e.paciente.edad != null ? `${e.paciente.edad} años` : 'Edad —'} · {e.paciente.sexo === 'F' ? 'Femenino' : e.paciente.sexo === 'M' ? 'Masculino' : '—'}</span><span>{fechaHora(e.realizado ?? e.solicitado)}</span></>}
         etiquetas={<>{estadoInf}<TagEstado e={e.estado} /></>}
-        acciones={<><BotonEnlace variante="ghost" icono="scan-eye" href={api.rutas.ver(e.id)}>Visor</BotonEnlace>
+        acciones={<><BotonEnlace variante="ghost" icono="scan-eye" href={api.rutas.ver(e.id)}>Abrir visor</BotonEnlace>
           <BotonIcono icono="ellipsis-vertical" etiqueta="Más acciones" onClick={(ev) => mas(ev.currentTarget)} /></>} />
       {s.cancelado ? <Aviso tono="peligro" icono="ban">El estudio está cancelado: el informe es de solo lectura. Reábrelo desde el visor para editarlo.</Aviso>
-        : firmado ? <Aviso tono="info" icono="lock">Informe <b>firmado</b>{inf?.firmado ? ` el ${fechaHora(inf.firmado)}` : ''}: es de solo lectura. Para corregirlo usa <b>«Re-editar informe firmado»</b>.</Aviso>
+        : firmado ? <Aviso tono="info" icono="lock">Informe <b>firmado</b>{inf?.firmado ? ` el ${fechaHora(inf.firmado)}` : ''}: es de solo lectura. Para corregirlo usa <b>«Corregir informe firmado»</b>.</Aviso>
         : !p.informar && <Aviso tono="info" icono="eye">Solo lectura: no tienes permiso para informar estudios.</Aviso>}
       <div className="grid items-start gap-6 rejilla-estudio">
         <div className="grid min-w-0 gap-6">

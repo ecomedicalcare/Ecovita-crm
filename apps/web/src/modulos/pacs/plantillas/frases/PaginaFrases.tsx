@@ -22,7 +22,7 @@ export default function PaginaFrases() {
     try { const r = await api.guardarFrase({ ...f, frase_id: f.id, activa: !f.activa }); toast('ok', f.activa ? 'Frase desactivada.' : r.msg); } catch (e) { error(e); }
   };
   const borrar = async (f: FrasePacs) => {
-    if (!(await confirmar({ icon: 'warning', title: `¿Borrar la frase «/${f.atajo}»?`, text: 'Deja de ofrecerse en el informe. Lo ya escrito no cambia.', confirmButtonText: 'Borrar' })).isConfirmed) return;
+    if (!(await confirmar({ icon: 'warning', title: `¿Eliminar la frase «/${f.atajo}»?`, text: 'Deja de ofrecerse en el informe. Lo ya escrito no cambia.', confirmButtonText: 'Eliminar frase' })).isConfirmed) return;
     try { toast('ok', (await api.borrarFrase(f.id)).msg ?? 'Frase borrada.'); } catch (e) { error(e); }
   };
   if (err) return <Pagina><Vacio error icono="circle-x" titulo="No se pudieron cargar las frases" detalle={String(err)} /></Pagina>;
@@ -50,7 +50,7 @@ export default function PaginaFrases() {
                     <CeldaAcciones>
                       <BotonIcono icono="pencil" etiqueta={`Editar «/${f.atajo}»`} onClick={() => setPedido({ frase: f })} />
                       <BotonIcono icono={f.activa ? 'eye-off' : 'power'} etiqueta={f.activa ? `Desactivar «/${f.atajo}»` : `Activar «/${f.atajo}»`} onClick={() => void activar(f)} />
-                      <BotonIcono icono="trash-2" tono="danger" etiqueta={`Borrar «/${f.atajo}»`} onClick={() => void borrar(f)} />
+                      <BotonIcono icono="trash-2" tono="danger" etiqueta={`Eliminar «/${f.atajo}»`} onClick={() => void borrar(f)} />
                     </CeldaAcciones>
                   </Fila>
                 ))}

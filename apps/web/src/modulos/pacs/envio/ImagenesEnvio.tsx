@@ -33,7 +33,7 @@ export function ImagenesEnvio({ s, maxMb }: { s: Estado; maxMb: number }) {
             <Boton variante="ghost" tamano="sm" icono={todasOn ? 'square' : 'square-check'} onClick={() => s.todas(!todasOn)}>{todasOn ? 'Quitar todas' : 'Marcar todas'}</Boton>
           </div>
           {!plan.cabe && <Aviso tono="aviso" titulo={`Pasa del tope del correo (${maxMb} MB)`}>
-            Quite algunas o mándelas por el enlace seguro: el paciente las descarga a calidad original. Nada se recorta solo.</Aviso>}
+            Quita algunas o mándalas por el enlace seguro: el paciente las descarga a calidad original. Nada se recorta solo.</Aviso>}
           {marcadas.length > 0 && <Interruptor checked={s.porEnlace} onChange={(e) => s.setPorEnlace(e.target.checked)}
             etiqueta={<>Mandarlas por el enlace seguro <small className="text-muted-foreground">· no van adjuntas; el correo lleva el enlace</small></>} />}
           {plan.zip && !s.porEnlace && <Interruptor checked={s.zip} onChange={(e) => s.setZip(e.target.checked)}

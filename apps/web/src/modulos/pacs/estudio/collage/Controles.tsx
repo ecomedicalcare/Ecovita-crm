@@ -12,7 +12,7 @@ import { COLOR, CONTROLES, ESTILO, REJ_ESTILOS, RANGO } from './clases';
 const ESTILOS: [Estilo, string, string, string][] = [
   ['cuadricula', 'grid-3x3', 'Cuadrícula', 'Filas y columnas parejas'], ['mosaico', 'layout-dashboard', 'Mosaico', 'Una grande y el resto alrededor, estilo Picasa'],
   ['marco', 'frame', 'Marco de mosaico', 'Una al centro y el resto alrededor'], ['pila', 'gallery-horizontal-end', 'Pila de imágenes', 'Fotos sueltas con leve giro'],
-  ['contacto', 'book-image', 'Hoja de contacto', 'Miniaturas numeradas con su pie'], ['libre', 'move', 'Layout libre', 'Mueve, redimensiona y alinea cada imagen a mano'],
+  ['contacto', 'book-image', 'Hoja de contacto', 'Miniaturas numeradas con su pie'], ['libre', 'move', 'Diseño libre', 'Mueve, redimensiona y alinea cada imagen a mano'],
 ];
 const FONDOS: [Fondo, string][] = [['blanco', 'Blanco'], ['negro', 'Negro'], ['gris', 'Gris'], ['personalizado', 'Color'], ['transparente', 'Sin fondo']];
 /** Medida propia de la hoja: entre 50 y 600 mm (vacío o inválido = 50). */
@@ -27,7 +27,7 @@ export function Controles({ c }: { c: Collage }) {
       <section><h4>Estilo</h4><div className={REJ_ESTILOS} role="radiogroup" aria-label="Estilo del collage">
         {ESTILOS.map(([k, ic, l, d]) => <button key={k} type="button" role="radio" aria-checked={r.estilo === k} className={ESTILO} title={d} onClick={() => (k === 'libre' ? c.entrarLibre() : p({ estilo: k, libre: null }))}>
           <Icono n={ic} /><b>{l}</b></button>)}</div>
-        {r.estilo !== 'libre' ? <Boton variante="ghost" tamano="sm" icono="move" onClick={c.entrarLibre} title="Convierte esta disposición en un Layout libre para retocarla">Ajustar manualmente</Boton>
+        {r.estilo !== 'libre' ? <Boton variante="ghost" tamano="sm" icono="move" onClick={c.entrarLibre} title="Convierte esta disposición en un diseño libre para retocarla">Ajustar manualmente</Boton>
           : <small className="text-xs text-muted-foreground">Una sola hoja, hasta 16 imágenes. «Restablecer automático» vuelve al estilo de antes.</small>}</section>
       <section><h4>Hoja</h4>
         <Seleccion etiqueta="Formato" valor={r.formato} onCambiar={(v) => p({ formato: v as Formato })}

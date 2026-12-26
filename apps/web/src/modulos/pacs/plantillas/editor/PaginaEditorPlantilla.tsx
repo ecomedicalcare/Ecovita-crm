@@ -1,7 +1,9 @@
+import { flushSync } from 'react-dom';
 import { useEffect, useRef, useState } from 'react';
 import { useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import { MODALIDADES_PACS, MODALIDAD_PACS, SECCIONES_INFORME, type ModalidadPacs, type PlantillaAdminPacs, type TextosInforme } from '@ecovita/shared';
-import { Boton, BotonEnlace, confirmar, Pagina, Tarjeta, toast, Vacio } from '@/kit';
+import { Boton, BotonEnlace, Pagina, Tarjeta, toast, Vacio } from '@/kit';
+import { useSalirSinGuardar } from '@/components/ecognia/Formulario';
 import { Skeleton } from '@/components/ui/skeleton';
 import { BarraAcciones, Tecla } from '../../comun/BarraAcciones';
 import { CabeceraEstudio, Migas } from '../../comun/Bloques';
@@ -55,25 +57,26 @@ function Editor({ id, dup, meta0, textos0, tipos, todas, uso, salir, alRestaurar
   const hoja = useRef<HojaRef | null>(null), guardarRef = useRef<() => void>(() => undefined);
   const textos = (): TextosInforme => hoja.current?.textos() ?? textos0 ?? VACIO;
   const set = (o: Partial<MetaPl>) => { setM((x) => ({ ...x, ...o })); setSucio(true); if (o.nombre !== undefined) setError(''); };
+  const enCurso = useRef(false), preguntar = useSalirSinGuardar(sucio);
   async function guardar() {
+    if (enCurso.current) return; // Ctrl+S dos veces no crea dos plantillas (el botón ya se bloquea con «ocupado»)
     if (!m.nombre.trim()) { setError('El nombre de la plantilla es obligatorio.'); window.scrollTo({ top: 0, behavior: 'smooth' }); return; }
     const t = textos();
     if (SECCIONES_INFORME.every((s) => !t[s.k])) { toast('warn', 'La plantilla está vacía: escribe al menos una sección.'); return; }
-    setOcupado(true);
+    setOcupado(true); enCurso.current = true;
     try {
       const r = await api.enviar<{ ok: boolean; msg: string; id: number }>('guardar_plantilla', { plantilla_id: dup ? 0 : id, nombre: m.nombre.trim(), modalidad: m.modalidad, tipo_estudio: m.tipo.trim(),
         clasificacion: m.clasificacion, activa: m.activa, pareja_id: m.pareja, tecnica_base: t.tecnica, hallazgos_base: t.hallazgos, conclusion_base: t.conclusion, recomendaciones_base: t.recomendaciones });
-      toast('ok', r.msg); setSucio(false); salir(m.modalidad);
-    } catch (e) { toast('error', e instanceof Error ? e.message : String(e)); } finally { setOcupado(false); }
+      toast('ok', r.msg); flushSync(() => setSucio(false)); salir(m.modalidad);
+    } catch (e) { toast('error', e instanceof Error ? e.message : String(e)); } finally { setOcupado(false); enCurso.current = false; }
   }
   guardarRef.current = () => void guardar();
-  const cancelar = async () => { if (!sucio || (await confirmar({ title: '¿Salir sin guardar?', text: 'Los cambios de esta plantilla se perderán.', confirmButtonText: 'Salir sin guardar' })).isConfirmed) { setSucio(false); salir(m.modalidad); } };
+  const cancelar = async () => { if (await preguntar()) { flushSync(() => setSucio(false)); salir(m.modalidad); } };
   useEffect(() => {
     const k = (e: KeyboardEvent) => { if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 's') { e.preventDefault(); guardarRef.current(); } };
-    const fuera = (e: BeforeUnloadEvent) => { if (sucio) { e.preventDefault(); e.returnValue = ''; } };
-    document.addEventListener('keydown', k); window.addEventListener('beforeunload', fuera);
-    return () => { document.removeEventListener('keydown', k); window.removeEventListener('beforeunload', fuera); };
-  }, [sucio]);
+    document.addEventListener('keydown', k);
+    return () => document.removeEventListener('keydown', k);
+  }, []);
   const titulo = !id && !dup ? 'Nueva plantilla' : dup ? 'Duplicar plantilla' : 'Editar plantilla';
   const mod = MODALIDAD_PACS[m.modalidad];
   return (
