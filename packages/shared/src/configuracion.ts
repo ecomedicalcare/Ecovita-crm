@@ -89,7 +89,7 @@ export const AREAS_CFG: readonly AreaCfg[] = [
   ] },
   { clave: 'inteligencia', k: 'cfg_inteligencia', titulo: 'Inteligencia', icono: 'sparkles', color: '#7c3aed', desc: 'IA y APIs + Asistente Eco', secciones: [
     S('ia', 'ia', 'IA y APIs', 'sparkles', '#7c3aed', 'Proveedor de IA, claves y qué módulos la usan', { migrada: true }),
-    S('asistente', 'asistente', 'Asistente IA', 'radio', '#0ea5e9', 'Eco: lo que le preguntan, lo que no supo contestar y lo que le has enseñado', { migrada: true }),
+    S('asistente', 'asistente', 'Asistente IA', 'radio', '#0ea5e9', 'Su nombre, su voz, lo que le preguntan y lo que le has enseñado', { migrada: true }),
   ] },
 ];
 

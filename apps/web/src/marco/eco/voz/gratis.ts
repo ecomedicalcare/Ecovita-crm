@@ -41,9 +41,9 @@ export async function calentar(voz: VozGratis) {
   if (!r.error) listo = voz;
 }
 
-interface Opciones { voz: VozGratis; velocidad: number; vigente: () => boolean; /** No hay otra voz después: vale la pena esperar. */ unica: boolean }
+interface Opciones { voz: VozGratis; velocidad: number; vigente: () => boolean; /** No hay otra voz después: vale la pena esperar. */ unica: boolean; /** Está haciendo la voz y todavía no suena. */ preparando?: (si: boolean) => void }
 /** `texto` ya viene como se dice. Devuelve si lo leyó; `false` = que siga la próxima voz. */
-export async function leerGratis(texto: string, { voz, velocidad, vigente, unica }: Opciones): Promise<boolean> {
+export async function leerGratis(texto: string, { voz, velocidad, vigente, unica, preparando }: Opciones): Promise<boolean> {
   const g = await grabadas(), h = huellaDicho(texto);
   if (!vigente()) return true;
   if (g.voces.has(voz) && g.dichos.has(h) && (await sonar(`/dichos/${voz}/${h}.mp3`, velocidad))) return true;
@@ -53,9 +53,11 @@ export async function leerGratis(texto: string, { voz, velocidad, vigente, unica
 
   const frases = partirFrases(texto), hacer = (i: number) => (frases[i] ? encargar(voz, frases[i]) : null);
   const tope = new Promise<Entrega>((r) => setTimeout(() => r({ id: 0, error: 'tarda' }), unica ? SIN_OTRA_MS : PRIMERA_MS));
+  preparando?.(true);
   let va = hacer(0);
   for (let i = 0; va; i++) {
     const sigue: Promise<Entrega> | null = hacer(i + 1), e: Entrega = await (i ? va : Promise.race([va, tope]));
+    if (!i) preparando?.(false);
     if (!vigente()) return true;
     if (!e.wav) { olvidar(); return i > 0; }
     listo = voz;

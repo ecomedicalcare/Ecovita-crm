@@ -65,15 +65,18 @@ describe('lo que puede salir', () => {
     expect(await firmar('Hoy hay cuatro citas.')).toBeUndefined();
     con();
     const f = await firmar('Hoy hay cuatro citas.');
-    expect(firmaValida('Hoy hay cuatro citas.', f!)).toBe(true);
-    expect(firmaValida('Hoy hay cinco citas.', f!)).toBe(false);
+    expect(firmaValida('Hoy hay cuatro citas.', f!, false)).toBe(true);
+    expect(firmaValida('Hoy hay cinco citas.', f!, true)).toBe(false);
   });
   it('ni dinero (salvo que se permita) ni números largos', async () => {
     con();
     for (const t of ['Se cobraron RD$1,500.', 'Son 300 pesos.', 'Su cédula es 001-1234567-8.', 'Llama al 8095551234.']) expect(await firmar(t), t).toBeUndefined();
     expect(await firmar('Hay tres por cobrar.', true)).toBeUndefined();
     con({ montos: true });
-    expect(await firmar('Se cobraron RD$1,500.')).toBeTruthy();
+    const m = await firmar('Se cobraron RD$1,500.');
+    expect(firmaValida('Se cobraron RD$1,500.', m!, true)).toBe(true);
+    // Al apagar los montos, lo que ya estaba firmado en una pantalla abierta deja de salir
+    expect(firmaValida('Se cobraron RD$1,500.', m!, false)).toBe(false);
     expect(await firmar('Llama al 809-555-1234.')).toBeUndefined();
   });
   it('una respuesta sin tema, o de un tema de dinero, no se firma', async () => {
@@ -126,8 +129,8 @@ describe('leer con ElevenLabs', () => {
     expect(m.sql.at(-1)!.p).toMatchObject({ e: 'hecho' });
   });
   it('trae las voces y prueba una con la clave recién pegada, sin guardarla', async () => {
-    pedir.mockImplementation(async () => Response.json({ voices: [{ voice_id: VOZ, name: 'Bella', labels: { gender: 'female', accent: 'latino' } }, { name: 'sin id' }] }));
-    expect(await vocesEleven(q(), { clave: 'sk_nueva' })).toEqual([{ id: VOZ, nombre: 'Bella', genero: 'f', detalle: 'latino' }]);
+    pedir.mockImplementation(async () => Response.json({ voices: [{ voice_id: VOZ, name: 'Bella', labels: { gender: 'female', accent: 'latin', description: 'rareza en inglés' } }, { name: 'sin id' }] }));
+    expect(await vocesEleven(q(), { clave: 'sk_nueva' })).toEqual([{ id: VOZ, nombre: 'Bella', genero: 'f', detalle: 'latina' }]);
     pedir.mockImplementation(async () => new Response(new Uint8Array(MP3)));
     await probarVoz(q(), { clave: 'sk_nueva', voz: VOZ, modelo: 'eleven_multilingual_v2', nombre: 'Nova' });
     expect(dichoA(1).text).toContain('soy Nova'); expect(dichoA(1).language_code).toBeUndefined();

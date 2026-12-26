@@ -1,3 +1,4 @@
+import { createHash } from 'node:crypto';
 import { VOZ_DE_FABRICA, ajustesVozSchema, esSuperAdmin, guardarVozSchema, type AjustesVozEco, type IdentidadEco, type PanelVozEco } from '@ecovita/shared';
 import { cifrar, descifrar } from '@/lib/cifrado';
 import { HttpError } from '@/lib/http';
@@ -37,7 +38,8 @@ export async function elevenLista(): Promise<{ a: AjustesVozEco; clave: string; 
 
 export async function identidad(): Promise<IdentidadEco> {
   const a = await ajustesVoz();
-  return { nombre: a.nombre, motor: a.motor === 'elevenlabs' && !(await elevenLista()) ? 'gratis' : a.motor, gratis: a.gratis, velocidad: a.velocidad, pronunciacion: a.pronunciacion };
+  const serie = createHash('sha256').update(JSON.stringify([a.eleven[a.personaje]?.id, a.modelo, a.nombre, a.pronunciacion])).digest('base64url').slice(0, 12);
+  return { serie, nombre: a.nombre, motor: a.motor === 'elevenlabs' && !(await elevenLista()) ? 'gratis' : a.motor, gratis: a.gratis, velocidad: a.velocidad, pronunciacion: a.pronunciacion };
 }
 
 export async function leerVoz(): Promise<PanelVozEco> {

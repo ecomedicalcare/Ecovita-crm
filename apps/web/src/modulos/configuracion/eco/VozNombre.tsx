@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { ECO_VOZ, PERSONAJES, PERSONALIDADES, VOCES_GRATIS, ajustesVozSchema, fraseDePrueba, type AjustesVozEco, type MotorVoz, type PanelVozEco, type PersonajeEco } from '@ecovita/shared';
 import { Acordeon, Alternar, Boton, Campo, Deslizador, TarjetasCifra, toast } from '@/kit';
 import { GrupoOpciones, Opcion } from '@/components/ecognia/Chips';
@@ -22,7 +22,13 @@ const MOTIVOS: Record<MotorVoz, string> = {
 
 function Formulario({ d }: { d: PanelVozEco }) {
   const [a, setA] = useState<AjustesVozEco>(d.ajustes), [clave, setClave] = useState(''), [quitar, setQuitar] = useState(false);
-  const [ocupado, setOcupado] = useState(false), [sonando, setSonando] = useState(false), [error, setError] = useState('');
+  const [ocupado, setOcupado] = useState(false), [sonando, setSonando] = useState(false), [preparando, setPreparando] = useState(false), [error, setError] = useState('');
+  // Lo guardado llega de nuevo al guardar o si lo cambia otra persona: solo entra si aquí no hay nada a medias
+  const [base, setBase] = useState(d.ajustes), igual = (x: AjustesVozEco, y: AjustesVozEco) => JSON.stringify(x) === JSON.stringify(y);
+  if (!igual(d.ajustes, base)) { if (igual(a, base)) setA(d.ajustes); setBase(d.ajustes); }
+  /** Solo la última voz tocada apaga «Parar» o enseña su error. */
+  const turno = useRef(0);
+  const parar = () => { turno.current++; callar(); setSonando(false); setPreparando(false); };
   useEffect(() => callar, []);
   const poner = (x: Partial<AjustesVozEco>) => setA((y) => ({ ...y, ...x }));
   const elegir = (k: PersonajeEco) => { const p = PERSONALIDADES[k]; poner({ personaje: k, nombre: p.nombre || a.nombre, gratis: p.gratis, velocidad: p.velocidad }); };
@@ -31,27 +37,37 @@ function Formulario({ d }: { d: PanelVozEco }) {
 
   const escuchar = async (x: AjustesVozEco = a) => {
     if (x.motor === 'elevenlabs' && (!voz || !conClave)) return toast('error', conClave ? 'Elige una voz de ElevenLabs para oírla.' : 'Pega la clave de ElevenLabs para oírla.');
-    setSonando(true);
+    const mio = ++turno.current, vale = () => mio === turno.current;
+    setSonando(true); setPreparando(false);
     try {
-      if (!(await probar({ ...x, nombre }, () => api.probarVoz({ clave, voz: voz!.id, modelo: x.modelo, nombre }))))
+      if (!(await probar({ ...x, nombre }, () => api.probarVoz({ clave, voz: voz!.id, modelo: x.modelo, nombre }), (si) => { if (vale()) setPreparando(si); })) && vale())
         toast('error', x.motor === 'equipo' ? 'Este equipo no tiene una voz en español instalada.' : 'Este equipo no pudo hacer esa voz. Prueba con otra.');
-    } catch (e) { toast('error', (e as Error).message); } finally { setSonando(false); }
+    } catch (e) { if (vale()) toast('error', (e as Error).message); } finally { if (vale()) { setSonando(false); setPreparando(false); } }
   };
   const guardar = async () => {
     if (eNombre) return document.getElementById('eco-nombre')?.focus();
+    // Una fila vacía no cuenta; una a medias se dice cuál es y se lleva a ella
+    const pronunciacion = a.pronunciacion.filter((p) => p.escrito.trim() || p.dicho.trim()), coja = pronunciacion.findIndex((p) => !p.escrito.trim() || !p.dicho.trim());
+    if (coja >= 0) {
+      const p = pronunciacion[coja]!;
+      poner({ pronunciacion });
+      setError(p.escrito.trim() ? `En las siglas, falta cómo se dice «${p.escrito.trim()}».` : `En las siglas, falta cuál se dice «${p.dicho.trim()}».`);
+      return void setTimeout(() => { const c = document.getElementById(`sigla-${p.escrito.trim() ? 'dicho' : 'escrito'}-${coja}`), caja = c?.closest('details'); if (caja) caja.open = true; c?.focus(); });
+    }
+    const enviado = { ...a, nombre, pronunciacion };
     setOcupado(true); setError('');
-    try { toast('ok', await api.guardarVoz({ ...a, nombre, clave, quitar_clave: quitar })); setClave(''); setQuitar(false); } catch (e) { setError((e as Error).message); } finally { setOcupado(false); }
+    try { toast('ok', await api.guardarVoz({ ...enviado, clave, quitar_clave: quitar })); setA(enviado); setClave(''); setQuitar(false); } catch (e) { setError((e as Error).message); } finally { setOcupado(false); }
   };
 
   return (
     <form className="flex flex-col gap-6" noValidate onSubmit={(e) => { e.preventDefault(); void guardar(); }}>
       <Card className="flex-row flex-wrap items-center gap-4 p-6 max-sm:p-4">
         <span aria-hidden="true" className="eco-orbe block size-12 flex-none" />
-        <div className="min-w-0 flex-1 basis-48" aria-live="polite">
+        <div className="min-w-0 flex-1 basis-48">
           <p className="m-0 text-lg leading-tight font-semibold break-words">{nombre}</p>
-          <p className={APAGADO}>{fraseDePrueba(nombre)}</p>
+          <p className={APAGADO}>{preparando ? 'Preparando la voz. La primera vez tarda un poco más.' : fraseDePrueba(nombre)}</p>
         </div>
-        <Boton icono={sonando ? 'x' : 'volume-2'} className="max-sm:w-full pointer-coarse:min-h-12" onClick={() => { if (sonando) { callar(); setSonando(false); } else void escuchar(); }}>{sonando ? 'Parar' : 'Escuchar'}</Boton>
+        <Boton icono={sonando ? 'x' : 'volume-2'} className="max-sm:w-full pointer-coarse:min-h-12" onClick={() => { if (sonando) parar(); else void escuchar(); }}>{sonando ? 'Parar' : 'Escuchar'}</Boton>
       </Card>
 
       <Card className="gap-6 p-6 max-sm:p-4">
@@ -68,13 +84,13 @@ function Formulario({ d }: { d: PanelVozEco }) {
       <Card className="gap-6 p-6 max-sm:p-4">
         <div className="flex flex-col gap-2">
           <h3 className={SECCION}>Voz</h3>
-          <Alternar className="self-start" etiqueta="Con qué voz habla" valor={a.motor} onCambiar={(v) => { callar(); setSonando(false); poner({ motor: v as MotorVoz }); }}
+          <Alternar className="self-start" etiqueta="Con qué voz habla" valor={a.motor} onCambiar={(v) => { parar(); poner({ motor: v as MotorVoz }); }}
             opciones={[{ valor: 'elevenlabs', etiqueta: 'ElevenLabs' }, { valor: 'gratis', etiqueta: 'Gratuita' }, { valor: 'equipo', etiqueta: 'Del equipo' }]} />
           <p className={APAGADO}>{MOTIVOS[a.motor]}</p>
         </div>
-        {a.motor === 'elevenlabs' && <VozEleven a={a} poner={poner} clave={clave} setClave={(c) => { setClave(c); setQuitar(false); }} conClave={conClave} guardada={d.con_clave && !quitar} onQuitar={() => { setQuitar(true); setClave(''); }} />}
+        {a.motor === 'elevenlabs' && <VozEleven a={a} poner={poner} clave={clave} setClave={(c) => { setClave(c); setQuitar(false); }} conClave={conClave} guardada={d.con_clave && !quitar} quitada={d.con_clave && quitar} onQuitar={(si) => { setQuitar(si); setClave(''); }} />}
         {a.motor !== 'equipo' && (
-          <div className="flex flex-col gap-4">
+          <div className="flex flex-col gap-6">
             {([['kokoro', 'Kokoro'], ['supertonic', 'Supertonic 3']] as const).map(([m, titulo]) => (
               <div key={m} className="flex flex-col gap-2">
                 <h4 className="m-0 text-sm font-semibold">{a.motor === 'elevenlabs' ? `Voz de respaldo: ${titulo}` : titulo}</h4>
@@ -84,7 +100,7 @@ function Formulario({ d }: { d: PanelVozEco }) {
                 </GrupoOpciones>
               </div>
             ))}
-            <p className={APAGADO}>Toca una para elegirla y oírla. Los recorridos ya están grabados con las 13. Las respuestas y las cifras las hace cada computadora: la primera vez baja unos 90 MB con Kokoro o 145 MB con Supertonic 3. En el celular, o si el equipo es lento, eso lo lee la voz del equipo.</p>
+            <p className={APAGADO}>Toca una para elegirla y oírla. Los recorridos suenan con ella en todos los equipos. Las respuestas, solo en computadoras (la primera vez se descarga la voz); en el celular las lee la voz del equipo.</p>
           </div>
         )}
         <Deslizador etiqueta="Velocidad" valor={a.velocidad} min={ECO_VOZ.velocidad.min} max={ECO_VOZ.velocidad.max} paso={0.05} formato={(v) => (v === 1 ? 'Normal' : `${Math.round(v * 100)} %`)} onCambiar={(v) => poner({ velocidad: Math.round(v * 100) / 100 })} />
@@ -106,7 +122,7 @@ export function VozNombre() {
       {d.ajustes.motor === 'elevenlabs' && <TarjetasCifra etiqueta="ElevenLabs este mes" className="max-lg:grid max-lg:grid-cols-2 xxs:grid-cols-1" cifras={[
         { icono: 'type', etiqueta: 'Letras leídas este mes', valor: n(letras) }, { icono: 'gauge', etiqueta: 'Quedan del tope', valor: n(Math.max(0, d.ajustes.tope - letras)) },
         { icono: 'rotate-ccw', etiqueta: 'Lecturas repetidas sin gastar', valor: n(repetidas) }]} />}
-      <Formulario key={JSON.stringify(d.ajustes)} d={d} />
+      <Formulario d={d} />
     </div>
   );
 }

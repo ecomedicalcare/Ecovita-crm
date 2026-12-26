@@ -9,20 +9,19 @@ import { elevenLista, nombreEco } from './voz-ajustes';
  * se lee fuera. Así nadie manda un texto suyo (ni el nombre de un paciente) a un servicio externo desde la pantalla.
  */
 const llave = () => createHash('sha256').update(`eco-voz:${env().JWT_ACCESS_SECRET}`).digest();
-const sello = (texto: string) => createHmac('sha256', llave()).update(texto).digest('base64url');
-export function firmaValida(texto: string, firma: string): boolean {
-  const a = Buffer.from(sello(texto)), b = Buffer.from(firma);
-  return a.length === b.length && timingSafeEqual(a, b);
-}
+/** Lo que habla de dinero lleva otro sello: deja de valer en cuanto se apaga «Dejar que lea montos». */
+const sello = (texto: string, dinero: boolean) => createHmac('sha256', llave()).update(`${dinero ? 'dinero' : 'libre'}|${texto}`).digest('base64url');
+const igual = (x: string, y: string) => { const a = Buffer.from(x), b = Buffer.from(y); return a.length === b.length && timingSafeEqual(a, b); };
+export const firmaValida = (texto: string, firma: string, montos: boolean): boolean => igual(sello(texto, false), firma) || (montos && igual(sello(texto, true), firma));
 
 /** Dinero escrito o dicho, y números largos que podrían identificar a alguien. */
 const DINERO = /\$|\bpesos?\b|\bd[óo]lar(es)?\b/i, IDENTIFICA = /\d[\d-]{6,}\d/;
 
 /** La firma de un texto nuestro, o undefined si esa voz está apagada o el texto no debe salir. `dinero` = el tema es de cifras del negocio. */
 export async function firmar(texto: string, dinero = false): Promise<string | undefined> {
-  const e = await elevenLista();
-  if (!e || IDENTIFICA.test(texto) || (!e.a.montos && (dinero || DINERO.test(texto)))) return undefined;
-  return sello(texto);
+  const e = await elevenLista(), conDinero = dinero || DINERO.test(texto);
+  if (!e || IDENTIFICA.test(texto) || (!e.a.montos && conDinero)) return undefined;
+  return sello(texto, conDinero);
 }
 
 /** Último paso de una respuesta de la guía: el nombre elegido en los títulos y, si se puede, la firma. */

@@ -87,7 +87,7 @@ export async function leerEnVoz(q: Quien, cuerpo: unknown): Promise<Buffer> {
   if (!e) throw new HttpError(409, 'La voz de ElevenLabs está apagada.', 'voz_apagada');
   let crudo: string | null;
   if ('recorrido' in i) { const d = dichoRecorrido(i.recorrido, i.paso); crudo = d && conNombre(d, e.a.nombre); }
-  else crudo = firmaValida(i.texto, i.firma) ? i.texto : null;
+  else crudo = firmaValida(i.texto, i.firma, e.a.montos) ? i.texto : null;
   if (!crudo) throw new HttpError(403, 'Ese texto no se puede leer con ElevenLabs.', 'voz_texto');
   const texto = paraDecir(crudo, e.a.pronunciacion);
   if (texto.length > ECO_VOZ.texto) throw new HttpError(413, 'El texto es muy largo para leerlo.', 'voz_larga');
@@ -101,14 +101,29 @@ async function claveO(pegada: string): Promise<string> {
   return c;
 }
 
+interface VozDeEllos { voice_id?: string; name?: string; labels?: Record<string, string> | null }
+/** ElevenLabs describe sus voces en inglés. Lo que no está aquí no se enseña. */
+const EN_ESPANOL: Record<string, string> = {
+  latin: 'latina', 'latin american': 'latina', mexican: 'mexicana', colombian: 'colombiana', argentine: 'argentina', chilean: 'chilena', peruvian: 'peruana', venezuelan: 'venezolana', dominican: 'dominicana',
+  'puerto rican': 'puertorriqueña', cuban: 'cubana', peninsular: 'de España', castilian: 'de España', spanish: 'española', american: 'estadounidense', british: 'británica', australian: 'australiana', irish: 'irlandesa',
+  calm: 'serena', soothing: 'relajante', soft: 'suave', gentle: 'amable', warm: 'cálida', deep: 'grave', confident: 'segura', professional: 'profesional', casual: 'informal', upbeat: 'animada', energetic: 'enérgica',
+  mature: 'madura', formal: 'formal', classy: 'elegante', serious: 'seria', crisp: 'clara', pleasant: 'agradable', relaxed: 'relajada', wise: 'sabia', cheerful: 'alegre', natural: 'natural', friendly: 'cercana',
+};
 export async function vocesEleven(q: Quien, cuerpo: unknown): Promise<VozEleven[]> {
   soloSuper(q);
   const { clave } = verVocesSchema.parse(cuerpo);
-  const r = await llamar('/v2/voices?page_size=100&sort=name&sort_direction=asc', await claveO(clave));
-  const j = (await r.json().catch(() => ({}))) as { voices?: { voice_id?: string; name?: string; labels?: Record<string, string> | null }[] };
-  return (j.voices ?? []).flatMap((v) => {
+  const c = await claveO(clave), todas: VozDeEllos[] = [];
+  // De 100 en 100, hasta 500: más no caben en una lista que se pueda usar
+  for (let i = 0, sigue = ''; i < 5; i++) {
+    const r = await llamar(`/v2/voices?page_size=100&sort=name&sort_direction=asc${sigue && `&next_page_token=${encodeURIComponent(sigue)}`}`, c);
+    const j = (await r.json().catch(() => ({}))) as { voices?: VozDeEllos[]; has_more?: boolean; next_page_token?: string | null };
+    todas.push(...(j.voices ?? []));
+    sigue = (j.has_more && j.next_page_token) || '';
+    if (!sigue) break;
+  }
+  return todas.flatMap((v) => {
     if (!v.voice_id || !v.name) return [];
-    const g = v.labels?.gender, detalle = [v.labels?.accent, v.labels?.description ?? v.labels?.descriptive].filter(Boolean).join(', ');
+    const g = v.labels?.gender, detalle = [v.labels?.accent, v.labels?.description ?? v.labels?.descriptive].flatMap((x) => EN_ESPANOL[x?.toLowerCase().trim() ?? ''] ?? []).join(', ');
     return [{ id: v.voice_id, nombre: v.name.slice(0, 80), genero: g === 'female' ? 'f' as const : g === 'male' ? 'm' as const : null, detalle }];
   });
 }

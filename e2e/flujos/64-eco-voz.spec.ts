@@ -58,7 +58,18 @@ test('cambia de nombre y de voz en todas partes, con ElevenLabs y con respaldo',
     await expect(page.getByText('al menos 2 letras', { exact: false })).toBeVisible();
     await nombre.fill('Aura');
     await Promise.all([grabado('Hola, soy Aura. Estoy aquí para ayudarte con la agenda, los pacientes y lo que necesites.'), page.getByRole('button', { name: 'Escuchar' }).click()]);
-    await page.getByRole('button', { name: 'Guardar', exact: true }).click();
+    // Una sigla a medias: dice cuál es y lleva a ella aunque la lista esté cerrada; una fila vacía no estorba
+    const guardar = page.getByRole('button', { name: 'Guardar', exact: true });
+    await page.getByText('Cómo dice las siglas').click();
+    await page.getByRole('button', { name: 'Agregar sigla' }).click();
+    await page.getByRole('button', { name: 'Agregar sigla' }).click();
+    await page.getByRole('textbox', { name: 'Sigla 18', exact: true }).fill('EKG');
+    await page.getByText('Cómo dice las siglas').click();
+    await guardar.click();
+    await expect(page.getByText('falta cómo se dice «EKG»')).toBeVisible();
+    await expect(page.getByRole('textbox', { name: 'Cómo se dice EKG' })).toBeFocused();
+    await page.keyboard.type('e ka ge');
+    await guardar.click();
     await expect(page.getByText('Desde ahora se llama Aura')).toBeVisible();
     // Se llama Aura en la cabecera, en su pantalla y en lo que contesta
     await expect(page.getByRole('button', { name: 'Preguntarle a Aura' })).toBeVisible();

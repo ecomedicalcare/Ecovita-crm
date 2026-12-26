@@ -1,4 +1,4 @@
-import { IDENTIDAD_DE_FABRICA, fraseDePrueba, paraDecir, type ClaveRecorrido, type IdentidadEco, type MotorVoz, type PasoDicho, type PedirVozEco } from '@ecovita/shared';
+import { IDENTIDAD_DE_FABRICA, fraseDePrueba, introRecorrido, paraDecir, type ClaveRecorrido, type IdentidadEco, type MotorVoz, type PasoDicho, type PedirVozEco } from '@ecovita/shared';
 import { toast } from '@/kit';
 import { bajarAudio } from '../api';
 import { CLAVE_IDENTIDAD, pedirIdentidad } from '../identidad';
@@ -36,10 +36,11 @@ export function prepararVoz() {
 
 /** Lo ya leído por ElevenLabs se repite sin volver a pedirlo. Solo en memoria. */
 const oidos = new Map<string, Blob>();
+export const olvidarOidos = () => oidos.clear();
 async function leerEleven(d: Dicho, velocidad: number, vigente: () => boolean): Promise<boolean> {
   const p: PedirVozEco | null = d.recorrido ? { recorrido: d.recorrido.clave, paso: d.recorrido.paso } : d.firma ? { texto: d.texto, firma: d.firma } : null;
   if (!p) return false;
-  const k = JSON.stringify(p), b = oidos.get(k) ?? (await bajarAudio('voz', p));
+  const k = `${quien().serie}|${JSON.stringify(p)}`, b = oidos.get(k) ?? (await bajarAudio('voz', p));
   if (oidos.size > 40) oidos.clear();
   oidos.set(k, b);
   return !vigente() || sonar(b, velocidad);
@@ -61,10 +62,13 @@ export async function leer(d: Dicho, alAcabar: () => void) {
 }
 
 /** «Escuchar» en Configuraciones: la voz elegida, aunque no se haya guardado, y ninguna otra. Devuelve si sonó. */
-export async function probar(x: Pick<IdentidadEco, 'nombre' | 'motor' | 'gratis' | 'velocidad'>, eleven: () => Promise<Blob>): Promise<boolean> {
+export async function probar(x: Pick<IdentidadEco, 'nombre' | 'motor' | 'gratis' | 'velocidad'>, eleven: () => Promise<Blob>, preparando: (si: boolean) => void): Promise<boolean> {
   desbloquear();
   callar();
   const id = turno, vigente = () => id === turno, frase = paraDecir(fraseDePrueba(x.nombre));
   if (x.motor === 'elevenlabs') { const b = await eleven(); return !vigente() || sonar(b, x.velocidad); }
-  return x.motor === 'equipo' ? leerEquipo(frase, x.velocidad) : leerGratis(frase, { voz: x.gratis, velocidad: x.velocidad, vigente, unica: true });
+  if (x.motor === 'equipo') return leerEquipo(frase, x.velocidad);
+  const con = { voz: x.gratis, velocidad: x.velocidad, vigente, unica: true, preparando };
+  // Con un nombre propio la frase no está grabada, y un celular no puede hacerla: se oye la voz con algo que sí está
+  return (await leerGratis(frase, con)) || (!puedeEnVivo() && leerGratis(paraDecir(introRecorrido('agenda')), con));
 }
