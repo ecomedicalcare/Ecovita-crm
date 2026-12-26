@@ -210,6 +210,16 @@ tokens releídos) gasta mucho más que el trabajo nuevo. Reglas:
 
 ## 6. Dónde quedamos (26-dic-2026)
 
+> **Parte B · Los chicos (módulo 13) M0–M7 (26-dic).** Cero CSS viejo en Gestión de usuarios, Mi perfil (y el de otro
+> usuario), Contactos con su estado de cuenta, Seguros (ARS), Reportes, Ayuda, Centro legal, Certificación e-CF y la copia
+> de pacientes (8 hojas borradas; CSS viejo 4 753 → 4 030). Tokens en `estilos/tokens-finanzas.css` (`sg-*`, `rp-*`);
+> clases en `seguros/clases.ts`, `reportes/clases.ts` y `perfil/piezas.tsx`. Reportes con `TablaRep` (la tabla del kit) y
+> `TarjetaCifra`; Mi perfil con barras 2D·3D, historial paginado de 25 y Seguridad/Actividad como trozos perezosos.
+> Usuarios sin salto (CLS 0,164 → 0,011). Espaciado con una acción principal por pantalla. Arreglos: `cubreTarifa` con
+> `redondear2`, la búsqueda de Contactos por número solo si lo buscado es número, `aria-current` en la paginación.
+> Pendiente del kit (cambia todos los módulos, se le propone a Carlos): en táctil la paginación mide 36 px y el nombre de
+> las filas de `Tabla` 42 px. Con esto termina la Parte B salvo PACS (11), que Carlos trabaja desde su otra cuenta.
+
 > **Parte B · Configuración (módulo 12) M0–M7 (26-dic).** Cero CSS viejo en todo `modulos/configuracion`: se borraron sus
 > 16 hojas (finanzas, ecf, hub ×3, bitácora, secciones ×7, turnos). CSS viejo 5 670 → 4 753. Tokens en
 > `estilos/tokens-configuracion.css` (correo, ficha, certificado, `text-hoja`, rejillas `cfg-*`, `letra-escala`); clases
