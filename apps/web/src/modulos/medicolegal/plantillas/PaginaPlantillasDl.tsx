@@ -11,6 +11,7 @@ import '../firma/css/editor.css';
 import '../firma/css/sello.css';
 import './plantillas-1.css';
 import './plantillas-2.css';
+import '@/estilos/modulos-propios.css';
 
 /**
  * Plantillas de documentos legales: tarjetas que se ordenan arrastrando el asa (o con ↑ ↓),

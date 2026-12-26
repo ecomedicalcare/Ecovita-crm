@@ -84,3 +84,21 @@ representante, testigo, sello estampado) · **3** plantillas (editor, puntos, le
 - Eliminar una plantilla la marca como borrada (`deleted_at`) en vez de borrarla, y sigue bloqueado si tiene documentos.
 - El editor de plantillas usa Quill 2 con la barra completa (título, fuente, tamaño, formato, color, alineación, listas, sangría,
   cita y tablas); el resto de herramientas «tipo Word» del editor de PACS queda para cuando se migre PACS.
+
+## Parte B · Bandeja M0 a M7 (26-dic-2026)
+- **M0 · Inventario.** La bandeja traía 360 líneas propias (`medicolegal.css`, `medicolegal-2.css`); la firma, el kiosco, el
+  sello y las plantillas tienen las suyas y van en la ronda siguiente.
+- **M1 · Tokens.** `estilos/tokens-medicolegal.css`: el violeta de «revocado», la hoja en miniatura (papel blanco también en
+  oscuro), rejillas de filtros, línea de tiempo y asistente, y las animaciones del reloj de arena, la espera y el sello.
+  Clases en `medicolegal/clases.ts`; la pastilla del estado es `Estado.tsx` (Insignia del kit).
+- **M2 · Piezas del kit.** `Pagina`, `CabeceraPagina` con su menú, `FranjaResumen` (pestañas, cifras y el Resumen con
+  estados, tipos y estudios que filtran), filtros con `Buscador` («/»), `Seleccion` y `Fecha`, y la `Tabla` única.
+- **M3 · Funciones.** Las mismas: chips y atajos, rangos rápidos, orden y por página en la URL, selección con ZIP y papelera
+  (ahora en la barra de la lista en vez de una barra flotante), panel con hoja, huella, línea de tiempo y vista previa,
+  asistente de tres pasos, análisis, exportaciones y «en vivo».
+- **M4 · Responsive.** 1440 y 390 sin ensanchar la página; la tabla pasa a tarjetas.
+- **M5 · Claro y oscuro.** Colores por token; la hoja en miniatura sigue siendo papel.
+- **M6 · CSS viejo fuera.** Las dos hojas borradas y `@source not './modulos/medicolegal'`; firma, plantillas y validar
+  cargan `modulos-propios.css`. CSS del repo 8 199 → 7 838 líneas.
+- **M7 · Cierre.** Capturas revisadas (lista, filtros, panel y asistente, 1440 y 390). La semilla crea 2 plantillas y 5
+  documentos ficticios por firmar.

@@ -1,17 +1,17 @@
 {
   "fecha": "2026-12-26",
   "totales": {
-    "hojas": 100,
-    "lineas": 8199,
-    "hex": 1030,
-    "important": 158,
-    "medias": 312,
+    "hojas": 98,
+    "lineas": 7838,
+    "hex": 978,
+    "important": 154,
+    "medias": 290,
     "lineasPhp": 2443,
-    "hojasEnModulos": 33,
-    "variablesUnicas": 837,
-    "clasesPisadas": 120,
-    "estiloEnLinea": 300,
-    "hexEnTsxModulos": 221,
+    "hojasEnModulos": 31,
+    "variablesUnicas": 838,
+    "clasesPisadas": 116,
+    "estiloEnLinea": 291,
+    "hexEnTsxModulos": 217,
     "claseArbitraria": 0
   },
   "porCapa": {
@@ -58,23 +58,23 @@
       "medias": 6
     },
     "modulo": {
-      "hojas": 33,
-      "lineas": 3554,
-      "hex": 586,
-      "important": 68,
-      "medias": 128
+      "hojas": 31,
+      "lineas": 3192,
+      "hex": 534,
+      "important": 64,
+      "medias": 106
     },
     "otra": {
       "hojas": 2,
-      "lineas": 77,
+      "lineas": 78,
       "hex": 1,
       "important": 0,
       "medias": 1
     },
     "nuevo": {
-      "hojas": 55,
-      "lineas": 7117,
-      "hex": 393,
+      "hojas": 56,
+      "lineas": 7188,
+      "hex": 400,
       "important": 12,
       "medias": 90
     }
@@ -107,8 +107,6 @@
     "modulos/medicolegal/firma/css/firma-2.css",
     "modulos/medicolegal/firma/css/firma-3.css",
     "modulos/medicolegal/firma/css/sello.css",
-    "modulos/medicolegal/medicolegal-2.css",
-    "modulos/medicolegal/medicolegal.css",
     "modulos/medicolegal/plantillas/plantillas-1.css",
     "modulos/medicolegal/plantillas/plantillas-2.css",
     "modulos/reporte-salud/reporte-salud.css",
@@ -116,10 +114,10 @@
   ],
   "porModulo": {
     "medicolegal": {
-      "hojas": 12,
-      "lineasCss": 2367,
-      "hex": 325,
-      "important": 45
+      "hojas": 11,
+      "lineasCss": 2022,
+      "hex": 273,
+      "important": 41
     },
     "configuracion": {
       "hojas": 17,

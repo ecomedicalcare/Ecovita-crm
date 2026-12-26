@@ -214,3 +214,24 @@ if (!(await get('certificados/lista?page=1')).total) {
   }
 }
 console.log(`✓ ${certs} certificados ficticios`);
+
+// Médico-legales (Parte B de Documentos clínicos, 26-dic): documentos «por firmar» de varias plantillas para medir el
+// pulso, la lista y el panel. Solo si no hay ninguno.
+let dls = 0;
+if (!(await get('medico-legales/lista?per=10')).total) {
+  let opl = await get('medico-legales/opciones');
+  if (!opl.plantillas?.length) {
+    for (const [n, slug] of [['Consentimiento informado', 'consentimiento-demo'], ['Autorización de procedimiento', 'autorizacion-demo']])
+      await post('medico-legales/guardar_plantilla', { nombre: n, slug, descripcion: 'Plantilla ficticia de demostración.', palabras_clave: 'sonografia',
+        contenido_html: '<p>Yo, {{paciente_nombre}}, autorizo el procedimiento indicado después de recibir la explicación del médico.</p>' });
+    opl = await get('medico-legales/opciones');
+  }
+  const tpls = opl.plantillas ?? [], medL = opl.medicos?.[0]?.id ?? '';
+  for (const [k, p] of candidatos.slice(0, 5).entries()) {
+    const t = tpls[k % Math.max(1, tpls.length)];
+    if (!t) break;
+    const [s] = await post('medico-legales/crear_pendiente', { patient_id: p.id, template_id: t.id, procedimiento: k % 2 ? 'Sonografía abdominal' : '', medico_id: medL });
+    if (s === 200) dls++;
+  }
+}
+console.log(`✓ ${dls} documentos médico-legales ficticios`);

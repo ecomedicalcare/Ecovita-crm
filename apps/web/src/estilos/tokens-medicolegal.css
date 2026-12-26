@@ -1,0 +1,52 @@
+/*
+ * Médico-legales (Parte B, Documentos clínicos, 26-dic-2026): lo que no tiene una clase de Tailwind directa. Antes vivía
+ * en modulos/medicolegal/medicolegal.css y medicolegal-2.css.
+ */
+@theme {
+  /* «Revocado» es un estado semántico propio (el paciente retiró su consentimiento): violeta, igual en todas las paletas. */
+  --color-revocado: #6d28d9;
+  --color-revocado-oscuro: #c4b5fd;
+  /* La hoja en miniatura del panel es papel: blanca también en oscuro. */
+  --color-hoja-dl: #ffffff;
+  --color-hoja-dl-linea: #e2e8f0;
+  --color-hoja-dl-texto: #0f172a;
+  --color-hoja-dl-suave: #475569;
+  --color-hoja-dl-membrete: #0891b2;
+  --shadow-hoja-dl: 0 14px 28px -20px rgb(15 23 42 / 0.45);
+  /* Filtros que se acomodan solos; línea de tiempo (punto, texto y hora); vista previa del PDF en el panel. */
+  --grid-template-columns-filtros-dl: repeat(auto-fit, minmax(min(100%, 12rem), 1fr));
+  --grid-template-columns-linea-dl: 2rem minmax(0, 1fr) auto;
+  --height-previa-dl: 62vh;
+  /* Asistente: plantillas en rejilla que se acomoda y el modo de firma con su ícono a la izquierda. */
+  --grid-template-columns-tpls-dl: repeat(auto-fill, minmax(min(100%, 12.5rem), 1fr));
+  --grid-template-columns-modo-dl: 3rem minmax(0, 1fr);
+  /* El reloj de arena de «Por firmar» se voltea despacio; la etiqueta de «espera» late; el sello cae sobre la hoja. */
+  --animate-arena: arena 2.4s ease-in-out infinite;
+  --animate-latido: latido 2.4s ease-in-out infinite;
+  --animate-sello-dl: sello-dl 0.55s 0.15s cubic-bezier(0.34, 1.56, 0.64, 1) both;
+  @keyframes arena {
+    0%,
+    70% {
+      rotate: 0deg;
+    }
+    85%,
+    100% {
+      rotate: 180deg;
+    }
+  }
+  @keyframes latido {
+    0%,
+    100% {
+      opacity: 1;
+    }
+    50% {
+      opacity: 0.62;
+    }
+  }
+  @keyframes sello-dl {
+    from {
+      opacity: 0;
+      scale: 1.6;
+    }
+  }
+}
