@@ -10,11 +10,15 @@ type Leer = (archivo: string) => Promise<Uint8Array<ArrayBuffer>>;
 export type Entender = (muestras: Float32Array) => Promise<string>;
 
 export const HZ = 16_000;
-/** El modelo siempre escucha 30 segundos: ventanas de 25 ms cada 10 ms, en 80 bandas de tono. */
-const VENTANA = 400, SALTO = 160, FRECS = VENTANA / 2 + 1, BANDAS = 80, CUADROS = Number((globalThis as any).process?.env.CU ?? 3000), CAPAS = 6, CABEZAS = 8, ANCHO = 64;
+/** Ventanas de 25 ms cada 10 ms, en 80 bandas de tono. Cada dos cuadros son una posición de lo que oye. */
+const VENTANA = 400, SALTO = 160, FRECS = VENTANA / 2 + 1, BANDAS = 80, CAPAS = 6, CABEZAS = 8, ANCHO = 64, HONDO = 512;
+/** Cuánto oye según lo que duró: 10, 15, 20 o 30 segundos. Con menos de 10 se confunde. */
+const POSICIONES = [500, 750, 1000, 1500] as const;
+export const posicionesDe = (muestras: number) => POSICIONES.find((p) => p >= (muestras / HZ + 1) * 50) ?? 1500;
 const FIN = 50257, INICIO = 50258, ES = 50262, TRANSCRIBE = 50359, ANTES = 50361, SIN_TIEMPOS = 50363, TOPE = 96;
-/** «Eco, mueve la cita de Rosa Pérez para el jueves a las 3. ¿Cuántas citas quedan hoy? …»: cómo se habla aquí, para que elija esas palabras. */
-const EJEMPLO: number[] = (globalThis as any).process?.env.EJ ? [40263, 11, 3841, 12032, 27525, 296, 4814, 296, 13617, 282, 13775, 30, 376, 622, 303, 635, 269, 2786, 368, 18480, 12468, 6637, 526, 28018, 1690, 806, 27833, 977, 257, 2439, 805, 13, 2725, 34577, 1220, 2002, 1872, 19815, 2686, 257, 17064, 430, 526, 17693, 13, 3841, 48, 3077, 3516, 385, 27422, 27923, 30, 3841, 28342, 364, 13455, 2002, 1186, 2991, 30, 9647, 84, 4198, 67, 529, 16848, 289, 33573, 257, 2439, 1722, 13] : [];
+/** « Eco, ¿cuántas citas quedan hoy? Mueve la cita de Yokasta Jiménez para el jueves a las 3. Agéndale una sonografía a Juan Pérez…» (nombres
+ * inventados): cómo se habla aquí, para que escriba «cita» y «las 3» y no «sita» ni «las tres». */
+const EJEMPLO: number[] = [40263, 11, 3841, 12032, 27525, 296, 4814, 296, 13617, 282, 13775, 30, 376, 622, 303, 635, 269, 2786, 368, 18480, 12468, 6637, 526, 28018, 1690, 806, 27833, 977, 257, 2439, 805, 13, 2725, 34577, 1220, 2002, 1872, 19815, 2686, 257, 17064, 430, 526, 17693, 13, 3841, 48, 3077, 3516, 385, 27422, 27923, 30, 3841, 28342, 364, 13455, 2002, 1186, 2991, 30, 9647, 84, 4198, 67, 529, 16848, 289, 33573, 257, 2439, 1722, 13];
 
 /** De hercios a la escala de tono de Slaney, y al revés. */
 const aMel = (h: number) => (h < 1000 ? (h * 3) / 200 : 15 + Math.log(h / 1000) / (Math.log(6.4) / 27));
@@ -29,8 +33,8 @@ const filtros = (() => {
 })();
 const COS = Float32Array.from({ length: VENTANA }, (_, i) => Math.cos((2 * Math.PI * i) / VENTANA));
 
-/** El dibujo del sonido que lee el modelo. Lo que sobra de los 30 segundos es silencio y no se calcula. */
-export function espectro(x: Float32Array): Float32Array {
+/** El dibujo del sonido que lee el modelo. Lo que sobra es silencio y no se calcula. */
+export function espectro(x: Float32Array, CUADROS: number): Float32Array {
   const m = VENTANA / 2, y = new Float32Array(x.length + VENTANA), r = new Float32Array(BANDAS * CUADROS).fill(-10), pot = new Float32Array(FRECS), v = new Float32Array(VENTANA);
   y.set(x, m);
   for (let i = 0; i < m && x.length > m; i++) y[i] = x[m - i]!; // el borde, en espejo
@@ -56,18 +60,19 @@ const BYTES = (() => {
 })();
 
 export async function montarOido(o: Ort, leer: Leer): Promise<Entender> {
-  const cod = await o.InferenceSession.create(await leer('oido/codificador')), dec = await o.InferenceSession.create(await leer('oido/decodificador'));
-  const { letras, callar } = JSON.parse(new TextDecoder().decode(await leer('oido/letras'))) as { letras: string[]; callar: number[] };
+  const cod = await o.InferenceSession.create(await leer('codificador')), dec = await o.InferenceSession.create(await leer('decodificador'));
+  const { letras, callar } = JSON.parse(new TextDecoder().decode(await leer('letras'))) as { letras: string[]; callar: number[] };
+  const tabla = new Float32Array((await leer('posiciones')).buffer);
   const mudas = new Set(callar), f = (d: Float32Array, dims: number[]) => new o.Tensor('float32', d, dims);
   const capas = Array.from({ length: CAPAS }, (_, c) => ['decoder.key', 'decoder.value', 'encoder.key', 'encoder.value'].map((x) => `${c}.${x}`)).flat();
   const palabra = (l: number[]) => new TextDecoder().decode(Uint8Array.from(l.flatMap((i) => [...letras[i]!].map((c) => BYTES.get(c)!))));
 
   return async (muestras) => {
-    const t0 = Date.now(), encoder_hidden_states = (await cod.run({ input_features: f(espectro(muestras.subarray(0, 30 * HZ)), [1, BANDAS, CUADROS]) }))[cod.outputNames[0]!]!;
-    (globalThis as any).tcod = Date.now() - t0;
+    const n = posicionesDe(muestras.length), entrada = { input_features: f(espectro(muestras.subarray(0, 30 * HZ), 2 * n), [1, BANDAS, 2 * n]), 'embed_positions.weight': f(tabla.slice(0, n * HONDO), [n, HONDO]) };
+    const encoder_hidden_states = (await cod.run(entrada))[cod.outputNames[0]!]!;
     const memoria: Record<string, Tensor> = Object.fromEntries(capas.map((c) => [`past_key_values.${c}`, f(new Float32Array(0), [1, CABEZAS, 0, ANCHO])]));
     const dicho: number[] = [];
-    let entra = [...(EJEMPLO.length ? [ANTES, ...EJEMPLO] : []), INICIO, ES, TRANSCRIBE, SIN_TIEMPOS];
+    let entra = [ANTES, ...EJEMPLO, INICIO, ES, TRANSCRIBE, SIN_TIEMPOS];
     for (let paso = 0; paso < TOPE; paso++) {
       const r = await dec.run({ input_ids: new o.Tensor('int64', BigInt64Array.from(entra, BigInt), [1, entra.length]), encoder_hidden_states, ...memoria, use_cache_branch: new o.Tensor('bool', [paso > 0], [1]) });
       const { data, dims } = r['logits']!, largo = dims[2]!, notas = (data as Float32Array).subarray((dims[1]! - 1) * largo);

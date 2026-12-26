@@ -38,6 +38,8 @@ function hiloDe(turnos: readonly Turno[]): TurnoHiloEco[] {
 
 /** «Sí, hazlo» y «no» también se pueden escribir, pero solo contestan a una propuesta que está esperando. */
 const SI = /^(si|si,? hazlo|hazlo|dale|ok|confirmo|adelante)[.!]*$/, NO = /^(no|no,? dejalo|dejalo|cancela|no lo hagas)[.!]*$/;
+/** eco-13 · Por voz hace falta decir «hazlo»: un «sí» suelto o un «dale» puede ser para otra persona. */
+const HAZLO = /^(si )?hazlo( por favor)?$/;
 const NADA: HechoEco = { texto: 'Está bien, no hice nada.', accion: null, deshacer: null };
 
 /** La conversación con Eco. Solo en memoria: nunca en el navegador, por los datos de pacientes. */
@@ -80,9 +82,14 @@ export function useEco(pagina: string) {
   };
   const hazlo = (t: Turno) => { const p = t.respuesta?.propuesta; if (p && !t.hecho) void correr(t, { pedido: p.pedido }); };
   const dejalo = (t: Turno) => poner(t.id, { hecho: NADA, falla: '' });
-  const escribir = (texto: string) => {
+  /** `hablado`: lo dijo con el micrófono. */
+  const escribir = (texto: string, hablado = false) => {
     const u = turnos.at(-1), n = texto.normalize('NFD').replace(/\p{Diacritic}/gu, '').toLowerCase().trim();
-    if (u?.respuesta?.propuesta && !u.hecho) { if (SI.test(n)) return hazlo(u); if (NO.test(n)) return dejalo(u); }
+    if (u?.respuesta?.propuesta && !u.hecho) {
+      if (hablado ? HAZLO.test(n.replace(/[^a-z ]/g, '').replace(/ +/g, ' ').trim()) : SI.test(n)) return hazlo(u);
+      if (hablado && SI.test(n)) return void toast('info', 'Di «sí, hazlo» o toca el botón.');
+      if (NO.test(n)) return dejalo(u);
+    }
     if (modo === 'ia') return agregar(texto, '', { ia: { texto, pagina, hilo: hiloDe(turnos) } });
     agregar(texto, texto, { texto, pagina, contexto: contextoDe(turnos) });
   };

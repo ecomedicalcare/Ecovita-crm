@@ -26,7 +26,7 @@ import { useGuion } from './useGuion';
 import type { Dicho } from './voz';
 
 type Vista = 'esfera' | 'detalle' | 'chat' | 'recorridos';
-const ESTADO = { reposo: 'Listo', habla: 'Hablando', piensa: 'Buscando' } as const;
+const ESTADO = { reposo: 'Listo', habla: 'Hablando', piensa: 'Buscando', escucha: 'Escuchando' } as const;
 
 /**
  * Eco a pantalla completa (eco-1b, Carlos 25-dic-2026): la esfera nace del botón, dice cómo va el día y enseña el resultado
@@ -80,7 +80,7 @@ function Interior({ eco, pagina, onCerrar, onIrse, volver, abierto, voz, setVoz,
   const [vista, setVista] = useState<Vista>(vista0), [elegida, setElegida] = useState<string | null>(null), [salidas, setSalidas] = useState(0);
   const [raton] = useState(() => matchMedia('(pointer: fine)').matches);
   const guion = useGuion(useCallback((m) => { if (escena.current) escena.current.esfera.modo = m; }, []), voz, setVoz);
-  const { decir, pensar, reposar } = guion;
+  const { decir, pensar, reposar, escuchar } = guion;
   const { datos: res, error, recargar } = useConsulta(api.CLAVE_RESUMEN, api.resumen, { frescoMs: 20_000 });
   const clave = api.claveInicio(pagina), { datos: ini } = useConsulta(clave, () => api.inicio(clave));
   const tarjetas = res?.tarjetas ?? [], tarjeta = tarjetas.find((t) => t.clave === elegida) ?? null;
@@ -156,7 +156,7 @@ function Interior({ eco, pagina, onCerrar, onIrse, volver, abierto, voz, setVoz,
     requestAnimationFrame(() => raiz.current?.querySelector<HTMLElement>('[data-eco-foco]')?.focus({ preventScroll: true }));
   };
   const tocar = (t: TemaEco, de?: (typeof eco.turnos)[number]) => { setVista('chat'); eco.tocar(t, de); };
-  const mandar = (t: string) => { setVista('chat'); eco.escribir(t); };
+  const mandar = (t: string, hablado?: boolean) => { setVista('chat'); eco.escribir(t, hablado); };
   const ir = (a: AccionEco) => {
     if (a.tipo === 'recorrido') return a.clave ? onRecorrer(a.clave) : guiar();
     onIrse();
@@ -219,7 +219,8 @@ function Interior({ eco, pagina, onCerrar, onIrse, volver, abierto, voz, setVoz,
       <footer className={cn('relative mx-auto flex w-full max-w-3xl flex-col gap-2', vista === 'recorridos' && 'max-xs:hidden lg:max-w-none lg:pr-102 apaisado:hidden')}>
         {/* Con el celular acostado no hay alto para las sugerencias: quedan en el chat */}
         {(eco.modo === 'eco' || !ini?.ia) && vista !== 'detalle' && vista !== 'recorridos' && !(vista === 'chat' && eco.turnos.length) && !!ini?.sugerencias.length && <div className={cn(vista === 'esfera' && 'apaisado:hidden')}><Temas enLinea etiqueta="Preguntas para empezar" temas={ini.sugerencias.slice(0, 4)} onTocar={(t) => tocar(t)} /></div>}
-        <Redactar eco={eco} ia={ini?.ia ?? null} suave={vista === 'detalle' || vista === 'recorridos' || (vista === 'chat' && !!resp?.propuesta && !ultimo?.hecho)} onMandar={mandar} />
+        <Redactar eco={eco} ia={ini?.ia ?? null} suave={vista === 'detalle' || vista === 'recorridos' || (vista === 'chat' && !!resp?.propuesta && !ultimo?.hecho)} onMandar={mandar}
+          onOido={(f) => (f === 'escucha' ? escuchar() : f === 'entiende' ? pensar() : reposar())} onNivel={(n) => { if (escena.current) escena.current.esfera.nivel = n; }} />
       </footer>
     </div>
   );

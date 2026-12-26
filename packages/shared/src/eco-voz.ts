@@ -68,11 +68,13 @@ export const ajustesVozSchema = z.object({
   /** Dejar que ElevenLabs lea los montos en pesos. */
   montos: z.boolean(),
   pronunciacion: z.array(pronunciacion).max(40),
+  /** eco-13 · Se le puede hablar con el micrófono. */
+  oido: z.boolean(),
 });
 export type AjustesVozEco = z.infer<typeof ajustesVozSchema>;
 export const VOZ_DE_FABRICA: AjustesVozEco = {
   personaje: 'eco', nombre: 'Eco', motor: 'gratis', gratis: 'em_alex', velocidad: 1, eleven: {}, modelo: 'eleven_flash_v2_5', tope: ECO_VOZ.tope.def, montos: false,
-  pronunciacion: PRONUNCIACION.map((p) => ({ ...p })),
+  pronunciacion: PRONUNCIACION.map((p) => ({ ...p })), oido: true,
 };
 
 /** Lo que guarda la pantalla: `clave` vacía = no cambiarla; `quitar_clave` la borra. */
@@ -88,8 +90,8 @@ export interface PanelVozEco {
 }
 
 /** Lo que cada pantalla necesita saber de Eco. Nada secreto: lo recibe cualquiera con sesión. */
-export interface IdentidadEco { nombre: string; motor: MotorVoz; gratis: VozGratis; velocidad: number; pronunciacion: Pronunciacion[]; /** Cambia si ElevenLabs sonaría distinto: lo ya oído deja de servir. */ serie: string; /** eco-10 · Dónde vive su esfera en cada equipo. */ sitio: SitiosEco; /** eco-12 · Cómo se ve. */ esfera: EsferaEco; /** Esta persona la silenció. */ callada: boolean; /** La clínica deja que cada quien ajuste lo suyo. */ personal: boolean }
-export const IDENTIDAD_DE_FABRICA: IdentidadEco = { nombre: 'Eco', motor: 'gratis', gratis: 'em_alex', velocidad: 1, pronunciacion: VOZ_DE_FABRICA.pronunciacion, serie: '', sitio: SITIOS_DE_FABRICA, esfera: esferaDe(ASPECTO_DE_FABRICA.esfera, 'eco'), callada: false, personal: true };
+export interface IdentidadEco { nombre: string; motor: MotorVoz; gratis: VozGratis; velocidad: number; pronunciacion: Pronunciacion[]; /** Cambia si ElevenLabs sonaría distinto: lo ya oído deja de servir. */ serie: string; /** eco-10 · Dónde vive su esfera en cada equipo. */ sitio: SitiosEco; /** eco-12 · Cómo se ve. */ esfera: EsferaEco; /** Esta persona la silenció. */ callada: boolean; /** La clínica deja que cada quien ajuste lo suyo. */ personal: boolean; /** eco-13 · Se le puede hablar con el micrófono. */ oido: boolean }
+export const IDENTIDAD_DE_FABRICA: IdentidadEco = { nombre: 'Eco', motor: 'gratis', gratis: 'em_alex', velocidad: 1, pronunciacion: VOZ_DE_FABRICA.pronunciacion, serie: '', sitio: SITIOS_DE_FABRICA, esfera: esferaDe(ASPECTO_DE_FABRICA.esfera, 'eco'), callada: false, personal: true, oido: true };
 
 /**
  * Pone el nombre elegido donde los textos propios de Ecognia dicen «Eco». Solo para textos escritos por nosotros: en los datos
