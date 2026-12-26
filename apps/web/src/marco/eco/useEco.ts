@@ -2,6 +2,7 @@ import { useCallback, useRef, useState } from 'react';
 import { ECO_IA_HILO, type ElegirEco, type HacerEco, type HechoEco, type PreguntarEco, type PreguntarIaEco, type RespuestaEco, type TemaEco, type TurnoHiloEco } from '@ecovita/shared';
 import { toast } from '@/kit';
 import * as api from './api';
+import { contextoDe } from './contexto';
 
 /** Un turno de la conversación: lo que se preguntó y lo que contestó Eco (o el error, con su reintento). */
 export interface Turno {
@@ -83,7 +84,7 @@ export function useEco(pagina: string) {
     const u = turnos.at(-1), n = texto.normalize('NFD').replace(/\p{Diacritic}/gu, '').toLowerCase().trim();
     if (u?.respuesta?.propuesta && !u.hecho) { if (SI.test(n)) return hazlo(u); if (NO.test(n)) return dejalo(u); }
     if (modo === 'ia') return agregar(texto, '', { ia: { texto, pagina, hilo: hiloDe(turnos) } });
-    agregar(texto, texto, { texto, pagina });
+    agregar(texto, texto, { texto, pagina, contexto: contextoDe(turnos) });
   };
 
   return {

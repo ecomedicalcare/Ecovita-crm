@@ -19,9 +19,9 @@ export const SQL_DUR = `coalesce(nullif(c.duracion_manual, 0),
 
 export interface Choque { id: number; nombre: string; fecha: string; /** ag-1c: la sala o el equipo compartido, si chocan por eso. */ recurso?: string | null }
 /** Médicos de una cita en SQL: el de la cita y el de cada estudio (ag-1a / A2). Vacío = cita sin médico (ocupa a todos). */
-const SQL_MEDS = `array_remove(ARRAY[c.medico_id] || ARRAY(SELECT e.medico_id FROM agenda.cita_estudios e WHERE e.cita_id = c.id AND e.deleted_at IS NULL), NULL)`;
+export const SQL_MEDS = `array_remove(ARRAY[c.medico_id] || ARRAY(SELECT e.medico_id FROM agenda.cita_estudios e WHERE e.cita_id = c.id AND e.deleted_at IS NULL), NULL)`;
 /** Salas y equipos de una cita (ag-1c parte 2): los de sus estudios. */
-const SQL_RECS = `ARRAY(SELECT e.recurso_id FROM agenda.cita_estudios e WHERE e.cita_id = c.id AND e.deleted_at IS NULL AND e.recurso_id IS NOT NULL)`;
+export const SQL_RECS = `ARRAY(SELECT e.recurso_id FROM agenda.cita_estudios e WHERE e.cita_id = c.id AND e.deleted_at IS NULL AND e.recurso_id IS NOT NULL)`;
 const lista = (m: number | null | (number | null)[]) => [...new Set((Array.isArray(m) ? m : [m]).filter((x): x is number => !!x))];
 
 /**

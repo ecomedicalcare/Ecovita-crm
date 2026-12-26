@@ -49,7 +49,33 @@ describe('las demás', () => {
   ])('%s', (t, o) => { expect(lee(t)).toMatchObject(o); });
 });
 
+describe('eco-13 · citas y pacientes', () => {
+  const J = { fecha: '2026-12-24', hora: '15:00' };
+  it.each([
+    ['mueve la cita de Yokasta Jiménez para el jueves a las 3', { que: 'cita_mover', este: false, cual: { resto: 'de Yokasta Jiménez', fecha: null, hora: null }, a: J }],
+    ['Muévela para el jueves a las 3.', { que: 'cita_mover', este: true, a: J }],
+    ['muévela al jueves a las 3', { que: 'cita_mover', este: true, a: J }],
+    ['mejor pásala a las 4', { que: 'cita_mover', este: true, a: { fecha: null, hora: '16:00' } }],
+    ['muévela para las 3', { que: 'cita_mover', este: true, a: { fecha: null, hora: '15:00' } }],
+    ['cambia la cita de mañana a las 10 al viernes', { que: 'cita_mover', cual: { fecha: '2026-12-23', hora: '10:00' }, a: { fecha: '2026-12-25', hora: null } }],
+    ['pasa la cita de las 10 para las 11', { que: 'cita_mover', cual: { hora: '10:00' }, a: { hora: '11:00' } }],
+    ['pospón la cita de Rosa Pérez mañana a las 3', { que: 'cita_mover', cual: { resto: 'de Rosa Pérez', fecha: null }, a: { fecha: '2026-12-23', hora: '15:00' } }],
+    ['¿puedes mover la cita de Rosa?', { que: 'cita_mover', cual: { resto: 'de Rosa' }, a: { fecha: null, hora: null } }],
+    ['cancela la cita de las 10', { que: 'cita_cancelar', este: false, cual: { hora: '10:00', resto: '' } }],
+    ['cancela la cita de Juan Pérez del jueves', { que: 'cita_cancelar', cual: { fecha: '2026-12-24' } }],
+    ['cancélala', { que: 'cita_cancelar', este: true }],
+    ['confírmala', { que: 'cita_confirmar', este: true }],
+    ['agéndale una sonografía a Juan Pérez mañana a las 3', { que: 'cita_crear', este: true, resto: 'una sonografía a Juan Pérez', fecha: '2026-12-23', hora: '15:00' }],
+    ['crea una cita para Juan de la Cruz el jueves a las 3 con la doctora Marta de sonografía', { que: 'cita_crear', este: false, medico: 'Marta', ...J, resto: 'para Juan de la Cruz de sonografía' }],
+    ['agenda a Juan Pérez el jueves a las 3 de la tarde', { que: 'cita_crear', resto: 'a Juan Pérez', ...J }],
+    ['quiero agendar una cita para Juan', { que: 'cita_crear', resto: 'para Juan' }],
+    ['registra un paciente nuevo, Juan Pérez, teléfono 809-555-1234', { que: 'paciente_crear', nombre: 'Juan', apellido: 'Pérez', telefono: '809-555-1234', sexo: null }],
+    ['Registra una paciente nueva: ana maría de la cruz, teléfono 8.09, 5.5.5, 1.2.3.4.', { que: 'paciente_crear', nombre: 'Ana María', apellido: 'de la Cruz', telefono: '809-555-1234', sexo: 'F' }],
+    ['crea el paciente Rosa Pérez Díaz con cédula 00100000009 y teléfono 829 555 1234, mujer', { que: 'paciente_crear', nombre: 'Rosa', apellido: 'Pérez Díaz', cedula: '001-0000000-9', telefono: '829-555-1234', sexo: 'F' }],
+  ])('%s', (t, o) => { expect(lee(t)).toMatchObject(o); });
+});
+
 describe('no son órdenes', () => {
-  it.each(['cómo creo una tarea', 'crear una tarea', 'nueva tarea', 'crea una tarea', 'recuérdame cuántas citas hay mañana', 'recuérdame qué citas hay', 'recuérdame cómo se anula una factura', 'confirmar una cita', 'se puede confirmar una cita', 'cuantas citas hay hoy', 'anota al paciente en la lista de espera', 'cancela la cita de las 10', 'cobra la factura', 'cierra la caja', 'llegó un correo raro'])('%s', (t) => { expect(lee(t)).toBeNull(); });
+  it.each(['cómo creo una tarea', 'crear una tarea', 'nueva tarea', 'crea una tarea', 'recuérdame cuántas citas hay mañana', 'recuérdame qué citas hay', 'recuérdame cómo se anula una factura', 'confirmar una cita', 'se puede confirmar una cita', 'cuantas citas hay hoy', 'anota al paciente en la lista de espera', 'mover una cita', 'cancelar la cita', 'mueve la cita', 'agenda de hoy', 'agenda del doctor', 'crea un paciente', 'registrar un paciente nuevo', 'cambia la contraseña', 'cobra la factura', 'cierra la caja', 'llegó un correo raro'])('%s', (t) => { expect(lee(t)).toBeNull(); });
   it('ninguna frase de la guía se toma por una orden', () => { expect(TEMAS.flatMap((t) => t.frases).filter((f) => lee(f))).toEqual([]); });
 });

@@ -1,4 +1,5 @@
 import { separar, sacarCuando, type Cuando } from './cuando';
+import { cuandoCita, leerOrdenCita, type OrdenCita } from './ordenes-citas';
 import { VACIAS } from './palabras';
 import { normalizar } from './texto';
 
@@ -9,9 +10,11 @@ import { normalizar } from './texto';
 export type Orden =
   | ({ que: 'tarea_crear' } & Cuando)
   | ({ que: 'tarea_hecha' | 'tarea_mover' } & Cuando)
-  | ({ que: 'cita_confirmar' | 'cita_llegada'; proxima: boolean } & Cuando);
+  /** `este` = «confírmala»: la cita de la que se venía hablando. */
+  | ({ que: 'cita_confirmar' | 'cita_llegada'; proxima: boolean; este?: boolean } & Cuando)
+  | OrdenCita;
 
-const CORTESIA = /^(?:(?:hola|oye|eco|por favor|porfa|ahora|entonces|bueno|me puedes|puedes|podrias|quiero que|necesito que) )*/;
+const CORTESIA = /^(?:(?:hola|oye|eco|por favor|porfa|ahora|entonces|bueno|mejor|ok|okey|dale|pues|y|me puedes|puedes|podrias|quiero que|quiero|necesito que|necesito) )*/;
 const TAREA = '(?:tarea|recordatorio|pendiente)s?';
 const CREAR = new RegExp(`^(?:recuerdame|acuerdame|hazme acordar|hazme acuerdo|(?:apunta|anota)(?:me)?(?= que )|(?:crea|agrega|anade|pon|haz|genera|apunta|anota)(?:me)? (?:un |una |otra |otro )?(?:nuev[oa] )?${TAREA}|nueva tarea)\\b(?: nuev[oa]\\b)?`);
 const PIDE_RECORDAR = /^(?:.* )?(?:me puedes|puedes|podrias) recordarme\b/;
@@ -65,8 +68,9 @@ export function leerOrden(texto: string, ahora: string): Orden | null {
   for (const re of HECHA) { const h = re.exec(`${s} `); if (h) return { que: 'tarea_hecha', resto: s.slice(h[0].length), fecha: null, hora: null, sinTurno: false, vaga: false }; }
   const mueve = MOVER.exec(s);
   if (mueve) return { que: 'tarea_mover', ...sacarCuando(saltar(t, palabras(mueve[0])), ahora) };
+  if (/^(?:confirmala|confirmarla)$/.test(s)) return { que: 'cita_confirmar', proxima: false, este: true, resto: '', fecha: null, hora: null, sinTurno: false, vaga: false };
   const conf = CONFIRMAR.exec(s), lleg = conf ? null : LLEGADA.exec(s), cita = conf ?? lleg;
   // «Confirma la cita de las 10»: aquí «de las 10» es la hora
-  if (cita) return { que: conf ? 'cita_confirmar' : 'cita_llegada', proxima: !!conf?.[1], ...sacarCuando(saltar(t, palabras(cita[0])).replace(/\bde (las?|la) (?=\d|una\b)/gi, 'a $1 '), ahora) };
-  return null;
+  if (cita) return { que: conf ? 'cita_confirmar' : 'cita_llegada', proxima: !!conf?.[1], ...cuandoCita(saltar(t, palabras(cita[0])), ahora) };
+  return leerOrdenCita(s, t, /(?:puedes|podrias|quiero|necesito) $/.test(cortes), ahora);
 }
