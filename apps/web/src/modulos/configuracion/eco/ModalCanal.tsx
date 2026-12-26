@@ -44,21 +44,21 @@ export function ModalCanal({ canal, d, onCerrar }: { canal: CanalChat; d: PanelC
     catch (err) { const campo = err instanceof ErrorApi ? err.codigo : ''; setE({ [campo && ['numero', 'token', 'secreto', 'tope'].includes(campo) ? campo : 'general']: (err as Error).message }); }
     finally { setOcupado(false); }
   };
-  const guardada = (si: boolean) => (si ? 'Guardada. Escribe otra para cambiarla.' : undefined);
+  const guardada = (si: boolean, o: 'o' | 'a') => (si ? `Guardad${o}. Escribe otr${o} para cambiarl${o}.` : undefined);
   return (
     <Modal abierto onCerrar={onCerrar} titulo={wa ? 'Conectar WhatsApp' : 'Conectar Instagram'} icono="message-circle" onSubmit={(ev) => { ev.preventDefault(); void guardar(); }}
       pie={<><Boton onClick={onCerrar}>Cancelar</Boton><Boton variante="primary" ocupado={ocupado} onClick={() => void guardar()}>Guardar</Boton></>}>
       <div className="flex flex-col gap-6">
         <div className="pointer-coarse:*:min-h-12"><Interruptor checked={activo} onChange={(ev) => setActivo(ev.target.checked)} etiqueta={`La recepcionista contesta por ${wa ? 'WhatsApp' : 'Instagram'}`} /></div>
         <div className="flex flex-col gap-2">
-          <ol className="m-0 flex list-decimal flex-col gap-2 pl-5 text-sm">{PASOS[canal].map((p) => <li key={p}>{p}</li>)}</ol>
-          <a className="self-start text-sm text-primary underline underline-offset-4" href={GUIA[canal]} target="_blank" rel="noopener noreferrer">Abrir la guía de Meta</a>
+          <ol className="m-0 flex list-decimal flex-col gap-2 pl-6 text-sm">{PASOS[canal].map((p) => <li key={p}>{p}</li>)}</ol>
+          <a className="inline-flex items-center self-start text-sm pointer-coarse:min-h-12 text-primary underline dark:text-primary-claro underline-offset-4" href={GUIA[canal]} target="_blank" rel="noopener noreferrer">Abrir la guía de Meta</a>
         </div>
         <Copiable etiqueta="Dirección del webhook" valor={d.webhook} />
         <Copiable etiqueta="Clave de verificación" valor={d.verificar} />
         {wa && <Campo etiqueta="Identificador del número" inputMode="numeric" maxLength={20} autoComplete="off" value={numero} error={e.numero} ayuda="Lo da Meta. No es el número de teléfono." onChange={(ev) => setNumero(ev.target.value.trim())} />}
-        <Campo etiqueta="Token de acceso" type="password" autoComplete="new-password" spellCheck={false} maxLength={1000} value={token} error={e.token} placeholder={guardada(x.con_token)} ayuda={wa ? 'Se guarda cifrado y no vuelve a verse.' : 'Se guarda cifrado y se renueva solo cada mes.'} onChange={(ev) => setToken(ev.target.value)} />
-        <Campo etiqueta="Clave secreta de la app" type="password" autoComplete="new-password" spellCheck={false} maxLength={1000} value={secreto} error={e.secreto} placeholder={guardada(x.con_secreto)} ayuda="Con ella se comprueba que cada mensaje viene de Meta." onChange={(ev) => setSecreto(ev.target.value)} />
+        <Campo etiqueta="Token de acceso" type="password" autoComplete="new-password" spellCheck={false} maxLength={1000} value={token} error={e.token} placeholder={guardada(x.con_token, 'o')} ayuda={wa ? 'Se guarda cifrado y no vuelve a verse.' : 'Se guarda cifrado y se renueva solo cada mes.'} onChange={(ev) => setToken(ev.target.value)} />
+        <Campo etiqueta="Clave secreta de la app" type="password" autoComplete="new-password" spellCheck={false} maxLength={1000} value={secreto} error={e.secreto} placeholder={guardada(x.con_secreto, 'a')} ayuda="Con ella se comprueba que cada mensaje viene de Meta." onChange={(ev) => setSecreto(ev.target.value)} />
         {wa && <CampoNumero etiqueta="Mensajes al mes" valor={tope} onCambiar={setTope} min={0} max={100_000} error={e.tope} ayuda="Al llegar, la recepcionista se calla y los mensajes esperan en Conversaciones. Meta regala los primeros 1,000." />}
         {e.general && <p role="alert" className="m-0 text-sm text-destructive-texto">{e.general}</p>}
       </div>

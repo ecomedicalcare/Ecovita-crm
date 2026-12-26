@@ -17,9 +17,9 @@ export function Mensajes({ d }: { d: DetalleConversacion }) {
           <Fragment key={m.id}>
             {nuevo && <li className="text-center text-xs text-muted-foreground first-letter:uppercase">{diaDe(m.en)}</li>}
             <li className={cn('flex max-w-prose min-w-0 flex-col gap-1', suyo ? 'mr-8 items-start self-start' : 'ml-8 items-end self-end')}>
-              <p className={cn('m-0 max-w-full rounded-lg border px-4 py-2 text-sm break-words whitespace-pre-wrap text-foreground', suyo ? 'border-border bg-muted' : 'border-primary/25 bg-primary/10')}>{m.texto}</p>
+              <p className={cn('m-0 max-w-full rounded-md border px-4 py-2 text-sm break-words whitespace-pre-wrap text-foreground', suyo ? 'border-border bg-muted' : 'border-primary/25 bg-primary/10')}>{m.texto}</p>
               <span className="text-xs text-muted-foreground">{quien}, {hora(m.en)}{!suyo && ESTADO[m.estado] ? ` · ${ESTADO[m.estado]}` : ''}</span>
-              {m.estado === 'fallido' && <span role="note" className="flex items-start gap-1 text-xs text-destructive-texto"><Icono n="circle-alert" className="mt-px size-3.5 flex-none" /> No le llegó. {m.error}</span>}
+              {m.estado === 'fallido' && <span role="note" className="flex items-start gap-1 text-xs text-destructive-texto"><Icono n="circle-alert" className="size-4 flex-none" /> No le llegó. {m.error}</span>}
             </li>
           </Fragment>
         );

@@ -24,7 +24,7 @@ function Formulario({ d }: { d: PanelRecepcion }) {
       <form className="flex flex-col gap-6" noValidate onSubmit={(e) => { e.preventDefault(); void guardar(); }}>
         <div className="flex flex-col gap-2 pointer-coarse:*:first:min-h-12">
           <Interruptor checked={a.activa} onChange={(e) => setA({ ...a, activa: e.target.checked })} etiqueta="Recepcionista en la página de reservas" />
-          <p className="m-0 text-sm text-muted-foreground">Contesta a los pacientes con tus servicios, precios, horario y turnos libres, sin gastar nada. No da consejos médicos ni enseña datos de nadie. <a className="text-primary underline underline-offset-4" href="/reservar?ayuda=1" target="_blank" rel="noopener">Ver la página</a></p>
+          <p className="m-0 text-sm text-muted-foreground">Contesta a los pacientes con tus servicios, precios, horario y turnos libres, sin gastar nada. No da consejos médicos ni enseña datos de nadie. <a className="text-primary underline dark:text-primary-claro underline-offset-4" href="/reservar?ayuda=1" target="_blank" rel="noopener">Ver la página</a></p>
           {!d.reserva_disponible && <p className="m-0 text-sm">Faltan las claves del captcha: mientras tanto contesta preguntas, pero manda a llamar para reservar.</p>}
         </div>
         <CampoArea etiqueta="Saludo" rows={2} maxLength={300} value={a.saludo} onChange={(e) => setA({ ...a, saludo: e.target.value })} ayuda="Opcional. Si lo dejas vacío, usa el suyo." />

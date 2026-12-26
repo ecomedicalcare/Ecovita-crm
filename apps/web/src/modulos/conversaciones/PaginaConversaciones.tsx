@@ -29,7 +29,7 @@ export function PaginaConversaciones() {
       <div className="grid min-w-0 gap-6 lg:grid-cols-3">
         <Card className={cn('min-w-0 gap-0 self-start overflow-hidden p-0', abierta && 'max-lg:hidden')} role="region" aria-label="Lista de conversaciones">
           <BarraLista etiqueta="Buscar conversaciones" clase="gap-2 p-4">
-            <Alternar etiqueta="Qué conversaciones ver" valor={f.ver} onCambiar={(v) => setF({ ...f, ver: v as api.Filtros['ver'], pagina: 1 })}
+            <Alternar className="max-sm:w-fit! max-sm:basis-auto!" etiqueta="Qué conversaciones ver" valor={f.ver} onCambiar={(v) => setF({ ...f, ver: v as api.Filtros['ver'], pagina: 1 })}
               opciones={[{ valor: 'pendientes', etiqueta: `Por contestar${d?.pendientes ? ` ${d.pendientes}` : ''}` }, { valor: 'todas', etiqueta: 'Todas' }]} />
             <Buscador valor={f.q} onCambiar={(v) => setF({ ...f, q: v, pagina: 1 })} placeholder="Nombre o teléfono" etiqueta="Buscar por nombre o teléfono" clase="w-full basis-full" />
           </BarraLista>
