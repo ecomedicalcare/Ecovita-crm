@@ -23,7 +23,7 @@ permiso y con tope. Donde choque con `plan-asistente-ia.md` o `plan-eco-jarvis.m
 | eco-7b | La IA de pago como una IA completa (Carlos, 26-dic-2026: «como cualquier IA de pago, como Claude o ChatGPT»): conversa de cualquier tema con memoria del hilo, busca en internet, escribe documentos que se descargan en PDF con el membrete y crea imágenes con la clave de Gemini o de ChatGPT | Publicada (26-dic-2026), PR #603 |
 | eco-8 | Recepcionista en la página de reservas: contesta con reglas propias y sin gasto, busca turnos reales, manda al 911 si hay una alarma y ofrece «Que me llamen» (ficha en `modulos/eco.md`) | Construida (26-dic-2026), espera la aprobación de Carlos |
 | eco-8b | La misma recepcionista por WhatsApp (`plan-recepcionista-ia.md`): pide número y cuenta de WhatsApp Business | Pendiente de que Carlos la pida |
-| eco-9 | Voces y nombre (Carlos, 26-dic-2026): ElevenLabs, 13 voces gratuitas (Kokoro y Supertonic 3) o la del equipo, con respaldo automático; personalidades y nombre a gusto | Construida (26-dic-2026), espera la aprobación de Carlos |
+| eco-9 | Voces y nombre (Carlos, 26-dic-2026): ElevenLabs, 13 voces gratuitas (Kokoro y Supertonic 3) o la del equipo, con respaldo automático; personalidades y nombre a gusto | Aprobada por Carlos (26-dic-2026), PR #607 |
 | eco-10 | Globito que siempre enseña mensajes y dónde se ve Eco en cada equipo | Aprobada la propuesta, pendiente |
 | eco-11 | Recorridos: quién los terminó, obligatorios por rol y textos editables | Aprobada la propuesta, pendiente |
 | eco-12 | Esfera y saludo a gusto | Aprobada la propuesta, pendiente |
