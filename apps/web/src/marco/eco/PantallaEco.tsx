@@ -165,7 +165,7 @@ function Interior({ eco, pagina, onCerrar, onIrse, volver, abierto, voz, setVoz,
       </header>
 
       {/* En pantallas muy chicas todo se desliza junto: la esfera, los resultados y la frase */}
-      <main data-eco-ventana className="relative flex min-h-0 flex-1 flex-col gap-4 scroll-oculto max-xs:gap-2 max-xs:overflow-y-auto md:gap-6 apaisado:gap-2 apaisado:overflow-y-auto">
+      <main data-eco-ventana className="relative flex min-h-0 flex-1 flex-col gap-4 overflow-y-auto scroll-oculto max-xs:gap-2 md:gap-6 apaisado:gap-2">
         {vista === 'esfera' && (
           <>
             <Resultados tarjetas={tarjetas} salidas={salidas} onAbrir={abrir}>{hueco('absolute inset-0', 'Repetir el resumen')}</Resultados>

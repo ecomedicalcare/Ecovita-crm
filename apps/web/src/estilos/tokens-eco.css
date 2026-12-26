@@ -3,7 +3,8 @@
  * noche y los colores de Ecognia (docs/marca-ecognia.md §2 y §4.1), en claro, en oscuro y con cualquier paleta.
  */
 @theme {
-  --animate-eco-abre: eco-abre 0.9s cubic-bezier(0.4, 0, 0.2, 1) both;
+  /* Sin recorte al terminar: si quedara, al girar el equipo o achicar la ventana el círculo no cubriría la pantalla */
+  --animate-eco-abre: eco-abre 0.9s cubic-bezier(0.4, 0, 0.2, 1) backwards;
   --animate-eco-cierra: eco-cierra 0.45s cubic-bezier(0.5, 0, 0.15, 1) both;
   --animate-eco-orbe: spin 9s linear infinite;
   /* El fondo nace del botón que lo abrió: escena.ts le da el punto */
@@ -54,6 +55,11 @@
 /* Celular: la esfera toma el alto que sobra y los resultados van debajo en dos columnas */
 @utility grid-rows-eco {
   grid-template-rows: minmax(8rem, 1fr);
+}
+/* Desde tablet, la esfera en medio y las tarjetas a los lados: las filas se reparten el alto, pero nunca miden menos que su
+   tarjeta (en una ventana baja se desliza, no se montan una sobre otra) */
+@utility grid-rows-eco-* {
+  grid-template-rows: repeat(--value(integer), minmax(max-content, 1fr));
 }
 /* El hueco donde se dibuja la esfera, y la parte que se toca: un círculo de su mismo tamaño */
 @utility eco-hueco {

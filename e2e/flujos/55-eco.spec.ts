@@ -107,3 +107,20 @@ test('el chat: contesta, lleva a la pantalla, y aprende lo que no sabía', async
   await page.getByRole('button', { name: 'Quitar', exact: true }).last().click();
   await expect(page.getByRole('button', { name: `Quitar «${NUEVA}»` })).toHaveCount(0);
 });
+
+test('en una ventana baja las tarjetas no se montan: se desliza y se llega a todas', async ({ page }) => {
+  await entrar(page);
+  await pasarTerminos(page);
+  await page.goto('/agenda');
+  await abrir(page);
+  const t = page.locator('[data-clave]');
+  await expect(t.last()).toHaveCSS('opacity', '1', { timeout: 15_000 });
+  for (const [width, height] of [[390, 664], [768, 600], [1024, 560], [1440, 900]] as const) {
+    await page.setViewportSize({ width, height });
+    await page.waitForTimeout(300);
+    const cajas = await t.evaluateAll((e) => e.map((x) => { const r = x.getBoundingClientRect(); return { x: r.left, y: r.top, d: r.right, b: r.bottom }; }));
+    const cruces = cajas.flatMap((a, i) => cajas.slice(i + 1).filter((b) => a.x < b.d - 1 && b.x < a.d - 1 && a.y < b.b - 1 && b.y < a.b - 1));
+    expect(cruces, `${width}x${height}`).toEqual([]);
+    for (const k of [t.first(), t.last()]) { await k.evaluate((e) => e.scrollIntoView({ block: 'nearest' })); await expect(k, `${width}x${height}`).toBeInViewport({ ratio: 1 }); }
+  }
+});
