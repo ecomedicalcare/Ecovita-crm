@@ -5,7 +5,7 @@
  * cada usuario lo deciden sus permisos, nunca el rol.
  */
 import type { CitasRep, FinanzasRep, Hallazgo, KpiClave, KpiRep, RangoInfo } from './reportes.js';
-import type { PermisoPedido } from './permisos.js';
+import { PERMISOS_TOTALES, type PermisoPedido } from './permisos.js';
 import { TARJETAS_MEDICO, type MedicoDash, type TarjetaMedico } from './dashboard-medico.js';
 import { TARJETAS_RECEPCION, type RecepcionDash, type TarjetaRecepcion } from './dashboard-recepcion.js';
 import type { PanelesPorRol, TarjetaPanel } from './dashboard-tarjetas.js';
@@ -57,7 +57,7 @@ export const esPerfilDash = (v: unknown): v is PerfilDash => typeof v === 'strin
 export const PERMISOS_BLOQUE_DASH: Record<'agenda' | 'finanzas' | 'ecf' | ModuloDashId, PermisoPedido[]> = {
   agenda: ['puede_ver_citas'],
   ecf: ['puede_ver_facturas', 'puede_ver_contabilidad'],
-  finanzas: ['puede_ver_finanzas', 'puede_ver_contabilidad', 'puede_ver_reportes'],
+  finanzas: PERMISOS_TOTALES,
   pacientes: ['puede_ver_pacientes'], medicos: ['puede_ver_medicos'], empresas: ['puede_ver_empresas'],
   evaluacion: ['puede_ver_evaluaciones'], notas: ['puede_ver_evaluaciones', 'puede_ver_historia_clinica'],
   documentos: ['puede_ver_documentos_legales'], items: ['puede_ver_items'], certificados: ['puede_ver_certificados'],

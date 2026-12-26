@@ -1,6 +1,6 @@
 import { anotar } from '@/lib/http';
 import { envioDe } from '../fiscal/ecf/documento';
-import { type CeldaPulso, calcularTotales, documentoFiscal, type ClienteVenta, type DocVenta, type DocVentaFila, type PaginaVentas, type VistaVentas } from '@ecovita/shared';
+import { type CeldaPulso, calcularTotales, documentoFiscal, type ClienteVenta, type DocVenta, type DocVentaFila, type PaginaVentas, type VistaVentas, veTotales } from '@ecovita/shared';
 import { num, sel, uno } from '@/lib/pg';
 import { cfgTexto } from '../acceso/config';
 import { buscarPadronSin } from '../fiscal/padron';
@@ -29,19 +29,20 @@ export async function listarVentas(q: Quien, sp: URLSearchParams): Promise<Pagin
   const total = await num(`SELECT count(*) ${base} AND ${VISTA[v]} ${filtro} ${busca}`, { t });
   const items = await sel<DocVentaFila>(`SELECT ${FILA} ${base} AND ${VISTA[v]} ${filtro} ${busca} ORDER BY d.fecha DESC, d.id DESC LIMIT ${POR_PAG} OFFSET :o`, { t, o: (page - 1) * POR_PAG });
   const cuenta = await sel<{ k: VistaVentas; n: number }>((Object.entries(VISTA) as [VistaVentas, string][]).map(([k, w]) => `SELECT '${k}' AS k, count(*)::int AS n ${base} AND ${w}`).join(' UNION ALL '));
+  return { items, total, page, pages: Math.max(1, Math.ceil(total / POR_PAG)), vistas: Object.fromEntries(cuenta.map((x) => [x.k, x.n])) as Record<VistaVentas, number>,
+    celdas: veTotales(q.claims.permisos, q.claims.rol) ? await celdasVentas() : null };
+}
+
+/** Pulso de Ventas al estilo del CRM: cifra grande y sus datos (cuántas, hoy, vencidas, cotizaciones abiertas). */
+async function celdasVentas(): Promise<CeldaPulso[]> {
   const mes = `date_trunc('month', ${HOY})`;
-  const p = await uno<PaginaVentas['pulso']>(`SELECT
+  const p = (await uno<{ facturadoMes: number; cobradoMes: number; porCobrar: number; vencido: number; facturasMes: number }>(`SELECT
       coalesce(sum(total) FILTER (WHERE tipo = 'factura' AND estado NOT IN ('borrador', 'anulada') AND fecha >= ${mes}), 0)::float AS "facturadoMes",
       count(*) FILTER (WHERE tipo = 'factura' AND estado NOT IN ('borrador', 'anulada') AND fecha >= ${mes})::int AS "facturasMes",
       coalesce(sum(total - acreditado - pagado) FILTER (WHERE tipo = 'factura' AND estado IN ('emitida', 'parcial')), 0)::float AS "porCobrar",
       coalesce(sum(total - acreditado - pagado) FILTER (WHERE tipo = 'factura' AND estado IN ('emitida', 'parcial') AND vence < ${HOY}), 0)::float AS vencido,
       (SELECT coalesce(sum(c.monto), 0)::float FROM ventas.cobros c WHERE c.anulado_en IS NULL AND c.fecha >= ${mes}) AS "cobradoMes"
-    ${base}`);
-  return { items, total, page, pages: Math.max(1, Math.ceil(total / POR_PAG)), vistas: Object.fromEntries(cuenta.map((x) => [x.k, x.n])) as Record<VistaVentas, number>, pulso: p!, celdas: await celdasVentas(p!) };
-}
-
-/** Pulso de Ventas al estilo del CRM: cifra grande y sus datos (cuántas, hoy, vencidas, cotizaciones abiertas). */
-async function celdasVentas(p: PaginaVentas['pulso']): Promise<CeldaPulso[]> {
+    FROM ventas.documentos d WHERE d.deleted_at IS NULL`))!;
   const x = (await uno<{ hoy: number; recibos: number; pc_n: number; venc_n: number; cot_n: number; cot: number }>(`SELECT
       coalesce(sum(total) FILTER (WHERE tipo = 'factura' AND estado NOT IN ('borrador', 'anulada') AND fecha = ${HOY}), 0)::float AS hoy,
       (SELECT count(*)::int FROM ventas.cobros c WHERE c.anulado_en IS NULL AND c.fecha >= date_trunc('month', ${HOY})) AS recibos,

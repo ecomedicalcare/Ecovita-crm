@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
-import { estadoVenta, VISTAS_VENTAS, type VistaVentas } from '@ecovita/shared';
+import { estadoVenta, PERMISOS_TOTALES, VISTAS_VENTAS, type VistaVentas } from '@ecovita/shared';
 import { Chip } from '@/components/ecognia/Chips';
 import { AccionesCabecera, BarraLista, BotonEnlace, Buscador, CabeceraPagina, Cargando, Celda, CeldaAcciones, CeldaPrincipal, Codigo, Fila, Lista, Pagina, Paginacion, PestanasGoo, PulsoDinero, Tabla } from '@/kit';
 import { CajaIcono, Insignia } from '@/components/ecognia/Insignias';
@@ -13,7 +13,7 @@ import '@/estilos/modulos-propios.css';
 
 /**
  * Ventas y facturación (fin-4a, docs/plan-finanzas.md), hecho desde cero (Carlos, 24-nov-2026: la Facturación del CRM no
- * se migra). Pulso del mes (facturado, cobrado, por cobrar, vencido), buscador por cliente, número, NCF o RNC, vistas con su
+ * se migra). Pulso del mes (facturado, cobrado, por cobrar, vencido; solo para quien ve los totales), buscador por cliente, número, NCF o RNC, vistas con su
  * número y la lista del kit; cada fila abre el documento. URL: ?vista ?q ?p.
  */
 /** Columnas de la tabla en escritorio: documento, cliente, fecha, total, estado y acciones. */
@@ -53,7 +53,7 @@ export default function PaginaVentas() {
           <BotonEnlace href="/ventas/nueva?tipo=cotizacion" icono="file-pen-line">Cotización</BotonEnlace>
           <BotonEnlace href="/ventas/nueva" variante="primary" icono="plus">Nueva factura</BotonEnlace></AccionesCabecera>} />
       <PestanasGoo etiqueta="Vistas de ventas" activa={vista} onCambiar={(x) => urlSet({ vista: x, p: null })} pestanas={VISTAS_VENTAS.map(([v, t, ic]) => ({ valor: v, etiqueta: t, icono: ic, contador: d?.vistas[v] }))} />
-      <PulsoDinero celdas={d?.celdas} etiqueta="Ventas de este mes" error={error} />
+      {PERMISOS_TOTALES.some(puede) && <PulsoDinero celdas={d?.celdas ?? undefined} etiqueta="Ventas de este mes" error={error} />}
       <Lista etiqueta="Documentos de venta">
         <BarraLista><Buscador valor={q} onCambiar={setQ} placeholder="Buscar por cliente, número, NCF o RNC" etiqueta="Buscar documentos" />
           {filtro && <Chip onQuitar={() => urlSet({ filtro: null, p: null })}>{FILTROS[filtro]}</Chip>}</BarraLista>

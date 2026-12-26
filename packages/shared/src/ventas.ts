@@ -62,7 +62,7 @@ export function calcularTotales(lineas: LineaVenta[]): { lineas: LineaCalc[]; to
 export interface DocVentaFila { id: number; publicId?: string; tipo: TipoDocVenta; estado: EstadoDocVenta; numero: string; ncf: string; cliente_nombre: string; cliente_rnc: string;
   fecha: string; vence: string | null; total: number; pagado: number; saldo: number; moneda: string; items: number }
 export interface PaginaVentas { items: DocVentaFila[]; total: number; page: number; pages: number; vistas: Record<VistaVentas, number>;
-  pulso: { facturadoMes: number; cobradoMes: number; porCobrar: number; vencido: number; facturasMes: number }; celdas: import('./pulso-fin.js').CeldaPulso[] }
+  /** Los totales del mes: null para quien no los puede ver (`veTotales`). */ celdas: import('./pulso-fin.js').CeldaPulso[] | null }
 export interface CobroVenta { id: number; publicId?: string; numero: string; fecha: string; monto: number; metodo: MetodoCobro; referencia: string; por: string; anulado: boolean;
   /** flu-2 / H3: devolución de una nota de crédito (monto negativo; no se anula aparte). */ devolucion: boolean }
 /** flu-2 / H3: una nota de crédito de la factura (o, en la nota, su factura de origen). */
