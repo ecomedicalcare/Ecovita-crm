@@ -29,6 +29,7 @@ export function useReserva(cfg: ConfigReserva | undefined) {
   const [errores, setErrores] = useState<Errores>({});
   const [enviando, setEnviando] = useState(false);
   const [hecho, setHecho] = useState<RespuestaReserva | null>(null);
+  const [recepcion, setRecepcion] = useState(false);
   const captcha = useRef<CaptchaApi>(null);
 
   const servicio = cfg?.servicios.find((s) => s.id === item) ?? null;
@@ -95,6 +96,14 @@ export function useReserva(cfg: ConfigReserva | undefined) {
     setFecha(f);
     setHora(h);
   };
+  /** eco-8: el turno que encontró la recepcionista en línea; se sigue en «Sus datos» con el formulario de siempre. */
+  const elegirTurno = (id: number, f: string, h: string) => {
+    setItem(id);
+    elegirFecha(f, h);
+    setRecepcion(true);
+    setErrores({});
+    irA(2);
+  };
   const cambiar = <K extends CampoDatos>(k: K, v: Datos[K]) => {
     setDatos((d) => ({ ...d, [k]: v }));
     // Se limpia al corregir (el error vuelve, si sigue, al salir del campo)
@@ -108,7 +117,7 @@ export function useReserva(cfg: ConfigReserva | undefined) {
     setEnviando(true);
     setErrores({});
     try {
-      const r = await enviarReserva({ ...cuerpoV2(datos, eleccion()), captcha: token });
+      const r = await enviarReserva({ ...cuerpoV2(datos, eleccion()), captcha: token, ...(recepcion && { recepcion }) });
       setHecho(r);
     } catch (e) {
       setErrores({
@@ -130,6 +139,7 @@ export function useReserva(cfg: ConfigReserva | undefined) {
     setEstudio,
     fecha,
     elegirFecha,
+    elegirTurno,
     hora,
     setHora,
     datos,

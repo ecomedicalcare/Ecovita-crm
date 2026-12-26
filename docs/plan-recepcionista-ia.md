@@ -1,6 +1,6 @@
 # Plan · Recepcionista IA por WhatsApp (parte de Eco)
 
-> **Estado: anotado, no se construye todavía.** Pedido de Carlos (21-nov-2026): tomar como referencia el flujo
+> **Estado (26-dic-2026): la primera parte, en la página de reservas y sin gasto, está construida como eco-8 (`docs/modulos/eco.md`). Lo de WhatsApp sigue anotado.** Pedido de Carlos (21-nov-2026): tomar como referencia el flujo
 > «Recepcionista IA para clínicas dentales» (n8n, de alvarolazarus.com: WhatsApp + Claude + Google Calendar + Sheets) y
 > **adaptarlo al centro médico dentro de Eco**, conectado a la Agenda real y al resto de los procesos. Se sistematiza paso a
 > paso cuando toque Eco (`docs/plan-asistente-ia.md`, fase E3 · Canales) y el Communication Hub

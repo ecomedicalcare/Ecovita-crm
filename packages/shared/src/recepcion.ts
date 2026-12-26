@@ -1,0 +1,74 @@
+import { z } from 'zod';
+import type { ServicioWeb } from './reserva-web.js';
+
+/**
+ * eco-8 (Carlos, 26-dic-2026): la recepcionista de la página de reservas. Contesta con reglas propias, sin gasto. Los datos del
+ * paciente nunca se piden en la conversación: la reserva se termina en el formulario de siempre, con su consentimiento.
+ */
+const FECHA = z.string().regex(/^(\d{4}-\d{2}-\d{2})?$/).default('');
+export const contextoRecepcionSchema = z.object({
+  item: z.number().int().min(0).default(0),
+  fecha: FECHA,
+  turno: z.enum(['', 'manana', 'tarde']).default(''),
+});
+/** Lo que se lleva de una pregunta a la otra: el servicio, el día y la parte del día. Nada de la persona. */
+export type ContextoRecepcion = z.infer<typeof contextoRecepcionSchema>;
+
+export const preguntaRecepcionSchema = z.object({
+  texto: z.string().trim().min(1, 'Escriba su pregunta.').max(300, 'Escriba una pregunta más corta.'),
+  contexto: contextoRecepcionSchema.default({ item: 0, fecha: '', turno: '' }),
+  /** Tocó un servicio de la lista. */
+  elige: z.number().int().min(0).default(0),
+});
+
+/** Horas libres de un día, listas para tocar. */
+export interface TurnosRecepcion { fecha: string; horas: string[] }
+export interface RespuestaRecepcion {
+  texto: string;
+  /** Señal de alarma: se ve en rojo y con el botón de llamar al 911. */
+  urgente?: boolean;
+  /** Teléfono de ayuda además del 911. */
+  linea?: { nombre: string; numero: string };
+  servicios?: Pick<ServicioWeb, 'id' | 'nombre' | 'precio' | 'duracion'>[];
+  /** Con el servicio ya elegido (en `contexto.item`). */
+  turnos?: TurnosRecepcion[];
+  /** Enseña llamar, WhatsApp y cómo llegar. */
+  contacto?: boolean;
+  /** Ofrece «Que me llamen». */
+  llamada?: boolean;
+  /** Preguntas para tocar. */
+  opciones: string[];
+  contexto: ContextoRecepcion;
+}
+
+const texto = (max: number) => z.preprocess((v) => String(v ?? '').replace(/<[^>]*>/g, '').trim(), z.string().max(max, `Hasta ${max} caracteres.`));
+export const mensajeRecepcionSchema = z.object({
+  nombre: texto(120).pipe(z.string().min(3, 'Escriba su nombre y apellido.')),
+  telefono: z.preprocess((v) => String(v ?? '').replace(/\D/g, '').replace(/^1(?=\d{10}$)/, ''), z.string().regex(/^\d{10}$/, 'Escriba un teléfono de 10 dígitos. Ejemplo: (809) 555-0100.')),
+  mensaje: texto(500).pipe(z.string().min(3, 'Escriba en qué le ayudamos.')),
+  acepta: z.preprocess((v) => v === true, z.boolean().refine((v) => v, 'Para enviarlo debe aceptar el aviso de privacidad.')),
+});
+
+/** Configuraciones › Inteligencia › Asistente IA › Recepcionista. */
+export const ajustesRecepcionSchema = z.object({
+  activa: z.boolean(),
+  saludo: z.string().trim().max(300, 'Hasta 300 caracteres.'),
+  /** A quién le llega, como tarea, el «Que me llamen». 0 = no se ofrece. */
+  usuario_id: z.number().int().min(0),
+});
+export type AjustesRecepcion = z.infer<typeof ajustesRecepcionSchema>;
+export const respuestaClinicaSchema = z.object({
+  id: z.number().int().min(0).default(0),
+  /** Viene de una pregunta que no supo: esa pregunta queda atendida. */
+  clave: z.string().max(200).default(''),
+  pregunta: z.string().trim().min(3, 'Escriba la pregunta.').max(200, 'Hasta 200 caracteres.'),
+  respuesta: z.string().trim().min(3, 'Escriba la respuesta.').max(600, 'Hasta 600 caracteres.'),
+});
+export interface PanelRecepcion extends AjustesRecepcion {
+  /** Sin las claves del captcha la reserva en línea no recibe citas. */
+  reserva_disponible: boolean;
+  usuarios: { id: number; nombre: string }[];
+  resumen: { preguntas: number; reservas: number; mensajes: number; emergencias: number };
+  pendientes: { clave: string; pregunta: string; veces: number; ultima: string }[];
+  respuestas: { id: number; pregunta: string; respuesta: string }[];
+}

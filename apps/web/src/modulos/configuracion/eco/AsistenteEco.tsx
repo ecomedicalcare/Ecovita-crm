@@ -1,6 +1,6 @@
 import { useRef, useState } from 'react';
 import type { AdminEco, PendienteEco } from '@ecovita/shared';
-import { PestanasGoo, Boton, BotonIcono, Celda, Paginacion, abrirMenu, TarjetasCifra, Tabla, confirmar, toast } from '@/kit';
+import { PestanasGoo, Boton, BotonIcono, Celda, abrirMenu, TarjetasCifra, Tabla, confirmar } from '@/kit';
 import { CeldaAcciones, CeldaPrincipal, Fila, Lista } from '@/kit/Lista';
 import { Insignia } from '@/components/ecognia/Insignias';
 import { Vacio } from '@/components/ecognia/Vacio';
@@ -8,6 +8,8 @@ import { Skeleton } from '@/components/ui/skeleton';
 import { useConsulta } from '@/lib/consulta';
 import * as api from './api';
 import { IaPago } from './IaPago';
+import { Recepcionista } from './Recepcionista';
+import { hacer, usePaginas } from './comun';
 import { ModalEnsenar } from './ModalEnsenar';
 
 /**
@@ -20,17 +22,6 @@ const MOTIVO: Record<PendienteEco['motivo'], [string, 'peligro' | 'aviso' | 'neu
 };
 const fecha = (s: string) => new Date(s.replace(' ', 'T')).toLocaleDateString('es-DO', { day: '2-digit', month: 'short', year: 'numeric' });
 
-async function hacer(f: Promise<string>) {
-  try { toast('ok', await f); } catch (e) { toast('error', (e as Error).message); }
-}
-
-/** La API manda como mucho 100 pendientes y 200 frases: se paginan aquí. */
-const POR_PAGINA = 15;
-function usePaginas<T>(lista: T[]) {
-  const [p, setP] = useState(1), paginas = Math.max(1, Math.ceil(lista.length / POR_PAGINA)), pag = Math.min(p, paginas), ini = (pag - 1) * POR_PAGINA;
-  const filas = lista.slice(ini, ini + POR_PAGINA);
-  return { filas, pie: paginas > 1 && <Paginacion pagina={pag} paginas={paginas} total={lista.length} desde={ini + 1} hasta={ini + filas.length} onIr={setP} /> };
-}
 async function descartar(p: PendienteEco) {
   if ((await confirmar({ title: '¿Descartar esta pregunta?', text: `«${p.pregunta}» sale de la lista y Eco sigue sin contestarla.`, confirmButtonText: 'Descartar' })).isConfirmed) await hacer(api.descartar(p.clave));
 }
@@ -90,8 +81,8 @@ export function AsistenteEco() {
       <TarjetasCifra etiqueta="Últimos 30 días" className="max-lg:grid max-lg:grid-cols-2 xxs:grid-cols-1" cifras={[
         { icono: 'message-circle-question', etiqueta: 'Preguntas en 30 días', valor: r.preguntas }, { icono: 'circle-check', etiqueta: 'Contestadas', valor: pct(r.contestadas, r.preguntas) },
         { icono: 'smile', etiqueta: 'Dijeron que sirvió', valor: r.sirvio }, { icono: 'circle-x', etiqueta: 'Dijeron que no', valor: r.no_sirvio }]} />
-      <PestanasGoo etiqueta="Qué ver de Eco" controla="eco-admin" activa={ver} onCambiar={setVer} pestanas={[{ valor: 'pendientes', etiqueta: 'Pendientes' }, { valor: 'frases', etiqueta: 'Enseñadas' }, { valor: 'ia', etiqueta: 'IA de pago' }]} />
-      <div id="eco-admin" className="flex flex-col gap-6">{ver === 'ia' ? <IaPago /> : <><div ref={zona} tabIndex={-1} role="group" aria-label="Preguntas de Eco"><Lista etiqueta="Preguntas de Eco">
+      <PestanasGoo etiqueta="Qué ver de Eco" controla="eco-admin" activa={ver} onCambiar={setVer} pestanas={[{ valor: 'pendientes', etiqueta: 'Pendientes' }, { valor: 'frases', etiqueta: 'Enseñadas' }, { valor: 'ia', etiqueta: 'IA de pago' }, { valor: 'recepcion', etiqueta: 'Recepcionista' }]} />
+      <div id="eco-admin" className="flex flex-col gap-6">{ver === 'ia' ? <IaPago /> : ver === 'recepcion' ? <Recepcionista /> : <><div ref={zona} tabIndex={-1} role="group" aria-label="Preguntas de Eco"><Lista etiqueta="Preguntas de Eco">
         {ver === 'pendientes' ? <Pendientes d={d} onEnsenar={setP} /> : <Ensenadas d={d} />}
       </Lista></div>
       <p className="m-0 text-xs text-muted-foreground">Eco contesta con la guía de Ecognia, sin gastar nada. De lo que no supo contestar guarda la pregunta 90 días, sin nombres, cédulas ni teléfonos.</p></>}</div>
