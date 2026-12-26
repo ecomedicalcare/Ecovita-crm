@@ -22,7 +22,7 @@ function Bloque({ b, d }: { b: BloqueLegal; d: DatosLegales }) {
   const t = (x: string) => conNegrita(textoLegal(x, d));
   if (b.t === 'h') return <h3 className="mt-6 mb-2 text-base text-foreground">{t(b.x)}</h3>;
   if (b.t === 'p') return <p className={`my-2 ${PARTE}`}>{t(b.x)}</p>;
-  if (b.t === 'lista') return <ul className="my-2 pl-5">{b.items.map((x) => <li key={x} className={`my-2 ${PARTE}`}>{t(x)}</li>)}</ul>;
+  if (b.t === 'lista') return <ul className="my-2 list-disc pl-5">{b.items.map((x) => <li key={x} className={`my-2 ${PARTE}`}>{t(x)}</li>)}</ul>;
   if (b.t === 'derechos') return <div className="my-2 grid grid-cols-legal-derechos gap-2">{b.items.map(([ic, ti, de]) => <div key={ti} className="grid content-start gap-2 rounded-md bg-muted p-4"><Icono n={ic} className="size-5 text-primary" /><b>{ti}</b><small className="leading-snug text-muted-foreground">{de}</small></div>)}</div>;
   return (
     <Lista clase="my-2">

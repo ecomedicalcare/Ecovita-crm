@@ -1,6 +1,8 @@
 import { useCallback, useState } from 'react';
 import { ROLES_INFO } from '@ecovita/shared';
-import { Boton, Icono, PestanasGoo, Vacio, type PestanaGoo } from '@/kit';
+import { Boton, Buscador, Icono, PestanasGoo, Seleccion, Vacio, type PestanaGoo } from '@/kit';
+import { Insignia } from '@/components/ecognia/Insignias';
+import { cn } from '@/lib/utils';
 import { Area } from './Area';
 import { AREAS, TOTAL, clavesDe, diferencias, encendidos, ponerVarios, type Valores } from './catalogo';
 
@@ -21,9 +23,11 @@ interface Props {
   /** Plantillas de los roles: muestra «Aplicar plantilla» (solo en el de una persona). */
   plantillas?: Record<string, Valores> | null;
   rolInicial?: string;
+  /** Dentro de un modal: la barra de filtros queda fija arriba al desplazarse. */
+  fija?: boolean;
 }
 
-export function EditorPermisos({ v, ini, onCambiar, referencia, plantillas, rolInicial }: Props) {
+export function EditorPermisos({ v, ini, onCambiar, referencia, plantillas, rolInicial, fija }: Props) {
   const [q, setQ] = useState('');
   const [rol, setRol] = useState(rolInicial && plantillas?.[rolInicial] ? rolInicial : 'editor');
   const [area, setArea] = useState(AREAS[0]!.g);
@@ -41,39 +45,35 @@ export function EditorPermisos({ v, ini, onCambiar, referencia, plantillas, rolI
   });
 
   return (
-    <div className="eco-gu-perm">
-      <div className="eco-gu-perm__tools" role="search">
-        <div className="ck-search eco-gu-perm__search">
-          <Icono n="search" />
-          <input type="search" className="ck-input" placeholder="Buscar un permiso…" aria-label="Buscar permiso" value={q} onChange={(e) => setQ(e.target.value)} />
-        </div>
-        <span className="eco-gu-perm__count" aria-live="polite">
-          <b>{on}</b> de {TOTAL} activos
-          {dif > 0 && <span className="is-cambio">{dif} sin guardar</span>}
-          {referencia && !dif && <span>{difRef ? `${difRef} distinto(s) de su plantilla` : 'igual a su plantilla'}</span>}
+    <div className="grid min-w-0 grid-cols-1 gap-4 *:min-w-0">
+      <div role="search" aria-label="Buscar y elegir permisos" className={cn('flex flex-wrap items-center gap-x-4 gap-y-2',
+        fija && '-mx-6 -mt-6 sticky -top-6 z-10 bg-card/95 px-6 py-4 shadow-sm backdrop-blur-md max-md:-mx-4 max-md:-mt-4 max-md:-top-4 max-md:px-4 max-md:py-3')}>
+        <Buscador valor={q} onCambiar={setQ} placeholder="Buscar un permiso…" etiqueta="Buscar permiso" clase="basis-64" />
+        <span className="inline-flex flex-wrap items-center gap-2 text-xs text-muted-foreground" aria-live="polite">
+          <span><b className="text-base text-foreground tabular-nums">{on}</b> de {TOTAL} activos</span>
+          {dif > 0 && <Insignia tono="aviso">{dif} sin guardar</Insignia>}
+          {referencia && !dif && <Insignia>{difRef ? `${difRef} distinto(s) de su plantilla` : 'igual a su plantilla'}</Insignia>}
         </span>
         {plantillas && (
-          <div className="eco-gu-perm__tpl">
-            <select className="ck-select" aria-label="Plantilla" value={rol} onChange={(e) => setRol(e.target.value)}>
-              {Object.keys(plantillas).map((k) => <option key={k} value={k}>{ROLES_INFO[k]?.[0] ?? k}</option>)}
-            </select>
+          <div className="flex flex-wrap items-center gap-2">
+            <Seleccion aria-label="Plantilla" className="w-40" valor={rol} onCambiar={setRol} opciones={Object.keys(plantillas).map((k) => ({ valor: k, etiqueta: ROLES_INFO[k]?.[0] ?? k }))} />
             <Boton variante="soft" tamano="sm" icono="wand-sparkles" onClick={() => onCambiar({ ...(plantillas[rol] ?? {}) })}>Aplicar plantilla</Boton>
           </div>
         )}
-        <div className="eco-gu-perm__all">
+        <div className="flex items-center gap-2 max-md:ml-auto">
           <Boton tamano="sm" icono="check-check" onClick={() => poner(todas, true)}>Todo</Boton>
           <Boton tamano="sm" icono="x" onClick={() => poner(todas, false)}>Nada</Boton>
         </div>
       </div>
 
       {busca ? (
-        <div className="eco-gu-perm__res">
-          <p className="ck-hint"><Icono n="search" /> {visibles.length ? `Coincidencias en ${visibles.length} área(s)` : ''}</p>
+        <div className="grid gap-8">
+          {visibles.length > 0 && <p className="m-0 flex items-center gap-2 text-xs text-muted-foreground [&_svg]:size-4"><Icono n="search" /> Coincidencias en {visibles.length} área(s)</p>}
           {visibles.map((a) => <Area key={a.g} a={a} v={v} ini={ini} q={busca} onPoner={poner} titulo />)}
           {!visibles.length && <Vacio icono="search-x" titulo="Ningún permiso coincide con la búsqueda." />}
         </div>
       ) : (
-        <PestanasGoo pestanas={pestanas} activa={area} onCambiar={setArea} etiqueta="Áreas de permisos" className="eco-gu-perm__tabs"
+        <PestanasGoo pestanas={pestanas} activa={area} onCambiar={setArea} etiqueta="Áreas de permisos"
           paneles={Object.fromEntries(AREAS.map((a) => [a.g, <Area key={a.g} a={a} v={v} ini={ini} q="" onPoner={poner} />]))} />
       )}
     </div>

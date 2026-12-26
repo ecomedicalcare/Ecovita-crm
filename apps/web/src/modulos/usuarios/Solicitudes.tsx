@@ -1,7 +1,8 @@
 import { useState } from 'react';
 import type { FilaUsuario, ListaUsuarios } from '@ecovita/shared';
 import { ROLES_INFO } from '@ecovita/shared';
-import { Boton, Icono, Vacio, confirmar, hace, toast } from '@/kit';
+import { Aviso } from '@/components/ecognia/Bloques';
+import { Apilado, Boton, Cargando, Icono, Seleccion, Tarjeta as TarjetaKit, Vacio, confirmar, hace, toast } from '@/kit';
 import { invalidar, useConsulta } from '@/lib/consulta';
 import { Burbuja } from '@/marco/cuenta/Burbuja';
 import * as api from './api';
@@ -12,7 +13,7 @@ import * as api from './api';
  */
 const ROLES = ['visor', 'editor', 'admin'];
 
-function Tarjeta({ u, i }: { u: FilaUsuario; i: number }) {
+function Tarjeta({ u }: { u: FilaUsuario }) {
   const [rol, setRol] = useState('visor');
   const [ocupado, setOcupado] = useState(false);
   const correr = async (d: Parameters<typeof api.solicitud>[1]) => {
@@ -41,23 +42,20 @@ function Tarjeta({ u, i }: { u: FilaUsuario; i: number }) {
     if (r.isConfirmed) await correr({ accion: 'rechazar', avisar: !!r.value });
   };
   return (
-    <article className="ck-card eco-gu-sol" style={{ ['--i' as string]: i }}>
-      <span className="eco-gu-av"><Burbuja nombre={u.nombre || u.username} foto="" punto={false} /></span>
-      <div className="eco-gu-sol__t">
-        <b>{u.nombre}</b>
-        <small>@{u.username} · {u.email}</small>
-        <span className="eco-gu-sol__meta"><Icono n="mail-check" /> Correo confirmado · pidió acceso {hace(u.creado)}</span>
-        {u.nota && <p className="eco-gu-sol__nota"><Icono n="message-square-quote" /> {u.nota}</p>}
+    <TarjetaKit libre como="article" clase="flex min-w-0 flex-wrap items-start gap-4 p-4">
+      <span className="flex-none"><Burbuja nombre={u.nombre || u.username} foto="" punto={false} tamano="size-12 text-base" /></span>
+      <div className="grid min-w-0 flex-1 basis-64 gap-1">
+        <b className="text-base text-foreground wrap-anywhere">{u.nombre}</b>
+        <small className="text-xs text-muted-foreground wrap-anywhere">@{u.username} · {u.email}</small>
+        <span className="inline-flex items-center gap-1 text-xs font-bold text-ok-texto [&_svg]:size-3.5"><Icono n="mail-check" /> Correo confirmado · pidió acceso {hace(u.creado)}</span>
+        {u.nota && <p className="mt-1 mb-0 flex items-start gap-2 rounded-lg bg-aviso/8 p-2 text-sm text-foreground [&_svg]:mt-0.5 [&_svg]:size-4 [&_svg]:flex-none"><Icono n="message-square-quote" /> {u.nota}</p>}
       </div>
-      <div className="eco-gu-sol__acts">
-        <label className="ck-label" htmlFor={`sol-rol-${u.id}`}>Rol</label>
-        <select id={`sol-rol-${u.id}`} className="ck-select" value={rol} onChange={(e) => setRol(e.target.value)}>
-          {ROLES.map((k) => <option key={k} value={k}>{ROLES_INFO[k]?.[0]}</option>)}
-        </select>
-        <Boton variante="primary" tamano="sm" icono="check" ocupado={ocupado} onClick={() => void aprobar()}>Aprobar</Boton>
-        <Boton variante="danger-ghost" tamano="sm" icono="x" disabled={ocupado} onClick={() => void rechazar()}>Rechazar</Boton>
+      <div className="flex flex-wrap items-end gap-2">
+        <Seleccion etiqueta="Rol" className="w-40" valor={rol} onCambiar={setRol} opciones={ROLES.map((k) => ({ valor: k, etiqueta: ROLES_INFO[k]?.[0] ?? k }))} />
+        <Boton variante="primary" icono="check" ocupado={ocupado} onClick={() => void aprobar()}>Aprobar</Boton>
+        <Boton variante="danger-ghost" icono="x" disabled={ocupado} onClick={() => void rechazar()}>Rechazar</Boton>
       </div>
-    </article>
+    </TarjetaKit>
   );
 }
 
@@ -66,22 +64,19 @@ export function Solicitudes({ registroPublico }: { registroPublico: boolean }) {
   const lista = (d?.usuarios ?? []).filter((u) => u.verificado);
   const sinConfirmar = (d?.usuarios.length ?? 0) - lista.length;
   return (
-    <div className="eco-pf-pila">
-      <p className="eco-pf-aviso">
-        <Icono n="info" />
-        <span>
-          Personas que pidieron acceso desde «Solicitar acceso» en el login. Solo aparecen aquí cuando ya confirmaron su correo; su cuenta sigue <b>inactiva</b> hasta que la apruebes.
-          {!registroPublico && <> Ahora mismo esa opción está <b>apagada</b> (Configuraciones › Seguridad).</>}
-        </span>
-      </p>
+    <Apilado>
+      <Aviso tono="info">
+        Personas que pidieron acceso desde «Solicitar acceso» en el login. Solo aparecen aquí cuando ya confirmaron su correo; su cuenta sigue <b>inactiva</b> hasta que la apruebes.
+        {!registroPublico && <> Ahora mismo esa opción está <b>apagada</b> (Configuraciones › Seguridad).</>}
+      </Aviso>
       {error && !d ? <Vacio icono="circle-x" titulo="No se pudieron cargar las solicitudes" detalle={error} error />
-        : !d ? <div className="eco-esqueleto" aria-busy="true"><i /><i /></div>
+        : !d ? <Cargando n={2} />
           : !lista.length ? (
             <Vacio icono="inbox" titulo="No hay solicitudes pendientes"
               detalle={sinConfirmar ? `${sinConfirmar} persona(s) aún no confirman su correo.` : 'Cuando alguien pida acceso y confirme su correo, aparecerá aquí.'} />
           ) : (
-            <div className="eco-gu-sols">{lista.map((u, i) => <Tarjeta key={u.id} u={u} i={i} />)}</div>
+            <div className="grid gap-4">{lista.map((u) => <Tarjeta key={u.id} u={u} />)}</div>
           )}
-    </div>
+    </Apilado>
   );
 }

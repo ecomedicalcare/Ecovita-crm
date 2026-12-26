@@ -34,7 +34,7 @@ export function Detalle({ c, p, ir, recargar }: { c: Certificacion; p: PasoCert;
         {fin ? <div className="grid justify-items-center gap-4 px-2 py-6 text-center"><SelloValidado texto="CERTIFICADO" tono="ok" detalle="Emisor electrónico autorizado" /><p className="m-0 text-muted-foreground">La DGII autorizó la facturación electrónica. Ya emites e-CF en producción.</p></div> : <>
           {p.auto && <Aviso tono={p.auto.ok === true ? 'ok' : p.auto.ok === false ? 'peligro' : 'aviso'} icono={p.auto.ok === true ? 'circle-check' : p.auto.ok === false ? 'circle-alert' : 'info'}>{p.auto.detalle}</Aviso>}
           <h3 className={titulo}><Icono n="list-checks" /> Qué hacer</h3>
-          <ol className="m-0 grid gap-2 pl-5 text-sm leading-normal">{p.que_hacer.map((t) => <li key={t}>{t}</li>)}</ol>
+          <ol className="m-0 grid list-decimal gap-2 pl-5 text-sm leading-normal">{p.que_hacer.map((t) => <li key={t}>{t}</li>)}</ol>
           {(p.clave === 'pruebas_datos' || p.clave === 'simulacion' || p.clave === 'completada') && <div className="flex flex-wrap items-center gap-x-4 gap-y-2 text-sm">
             <span className="font-bold">Ambiente del e-CF</span>
             <div className="flex flex-wrap gap-2">{AMB.map(([k, t]) => <Boton key={k} variante={c.ambiente === k ? 'primary' : 'ghost'} tamano="sm" disabled={oc || c.ambiente === k || !c.puede}

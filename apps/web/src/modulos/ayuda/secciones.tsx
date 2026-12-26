@@ -76,7 +76,7 @@ export function Novedades() {
         <li key={v}><Tarjeta libre como="article" clase="flex gap-3 p-4">
           <span className={ICONO_ACENTO}><Icono n={ic} /></span>
           <div className="min-w-0"><h3 className="m-0 flex flex-wrap items-center gap-2 text-base">{v} {i === 0 && <Insignia tono="info">Lo último</Insignia>}</h3><small className="text-muted-foreground">{f}</small>
-            <ul className="mt-2 mb-0 pl-4 leading-normal text-foreground">{items.map((x) => <li key={x}>{x}</li>)}</ul></div>
+            <ul className="mt-2 mb-0 list-disc pl-4 leading-normal text-foreground">{items.map((x) => <li key={x}>{x}</li>)}</ul></div>
         </Tarjeta></li>
       ))}
     </ol>

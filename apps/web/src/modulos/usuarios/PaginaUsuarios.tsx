@@ -87,7 +87,7 @@ export function PaginaUsuarios() {
   ];
 
   return (
-    <Pagina clase="eco-gu min-h-0 p-0">
+    <Pagina clase="min-h-0 p-0">
       <CabeceraPagina icono="users-round" titulo="Gestión de usuarios" sub="Quién tiene acceso, con qué rol y qué tan protegida está cada cuenta. Solo el superadministrador ve esta pantalla."
         acciones={<AccionesCabecera celular={[{ ico: 'shield-half', txt: 'Reglas de seguridad', href: '/configuracion/seguridad?s=seguridad' }]}>
           <BotonEnlace icono="shield-half" href="/configuracion/seguridad?s=seguridad">Reglas de seguridad</BotonEnlace>

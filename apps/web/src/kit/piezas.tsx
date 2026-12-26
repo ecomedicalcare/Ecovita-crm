@@ -37,11 +37,11 @@ export function Contador({ valor, decimales }: { valor: number; decimales?: numb
   return <span ref={ref}>{nf(0)}</span>;
 }
 
-/** Interruptor .ck-switch (checkbox accesible con pista deslizante). */
-export function Interruptor({ etiqueta, ...input }: { etiqueta?: ReactNode } & InputHTMLAttributes<HTMLInputElement>) {
+/** Interruptor .ck-switch (checkbox accesible con pista deslizante). `medio`: «a medias» (parte de un grupo encendida). */
+export function Interruptor({ etiqueta, medio, ...input }: { etiqueta?: ReactNode; medio?: boolean } & InputHTMLAttributes<HTMLInputElement>) {
   return (
     <label className="ck-switch">
-      <input type="checkbox" {...input} />
+      <input type="checkbox" {...input} ref={medio === undefined ? undefined : (el) => void (el && (el.indeterminate = medio))} />
       <span className="ck-switch__track" />
       {etiqueta}
     </label>
