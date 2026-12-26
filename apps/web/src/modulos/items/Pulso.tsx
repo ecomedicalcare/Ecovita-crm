@@ -1,46 +1,55 @@
 import type { PulsoItems, VistaItem } from '@ecovita/shared';
-import { Contador, Icono, nf } from '@/kit';
+import { Cargando, CeldaResumen, Contador, Icono, Leyenda, ListaBarras, Resumen, nf, type Cifra } from '@/kit';
+import { Chip } from '@/components/ecognia/Chips';
+import { COLOR_TIPO, ENLACE, NOTA, SUB } from './clases';
 import { hace, rd } from './util';
 
-/** Pulso del catálogo (RONDA 12): totales, ítems por categoría, salud del stock y valor del inventario. Cada cifra filtra. */
+/** Pulso del catálogo: totales, ítems por categoría, salud del stock y valor del inventario. Cada cifra filtra. */
 interface Props { d: PulsoItems | undefined; vista: (v: VistaItem) => void; estado: (e: 'inactivo') => void; categoria: (id: number) => void }
+const SALUD = { agotados: '#dc2626', bajos: '#d97706', bien: '#059669' } as const;
 
 export function PulsoItemsCard({ d, vista, estado, categoria }: Props) {
-  if (!d) return <div className="ck-card ck-pulse it-pulse" aria-busy="true"><div className="eco-esqueleto"><i /><i /><i /></div></div>;
-  const k = d.n, maxC = Math.max(1, ...d.categorias.map((c) => c.n)), bien = Math.max(0, k.inv_total - k.stock_bajo), bajos = Math.max(0, k.stock_bajo - k.agotados);
-  const tot = Math.max(1, k.inv_total);
+  if (!d) return <Resumen ocupado><Cargando /></Resumen>;
+  const k = d.n, bien = Math.max(0, k.inv_total - k.stock_bajo), bajos = Math.max(0, k.stock_bajo - k.agotados), tot = Math.max(1, k.inv_total);
+  const partes = [[k.agotados, SALUD.agotados, 'Agotados'], [bajos, SALUD.bajos, 'Bajo mínimo'], [bien, SALUD.bien, 'Bien']] as const;
   return (
-    <div className="ck-card ck-pulse it-pulse">
-      <div className="ck-pulse__cell">
-        <span className="ck-lbl">Ítems en el catálogo</span>
-        <span className="ck-big"><Contador valor={k.total} /></span>
-        <div className="ck-facts">
-          <button type="button" className="ck-fact it-fact" style={{ ['--k' as string]: '#7c3aed' }} onClick={() => vista('servicio')}><Icono n="stethoscope" /> <b>{nf(k.servicios)}</b> servicio(s)</button>
-          <button type="button" className="ck-fact it-fact" style={{ ['--k' as string]: '#d97706' }} onClick={() => vista('producto')}><Icono n="package" /> <b>{nf(k.productos)}</b> producto(s)</button>
-          {k.inactivos > 0 && <button type="button" className="ck-fact it-fact" style={{ ['--k' as string]: '#64748b' }} onClick={() => estado('inactivo')}><Icono n="eye-off" /> <b>{nf(k.inactivos)}</b> inactivo(s)</button>}
+    <Resumen>
+      <CeldaResumen titulo="Ítems en el catálogo">
+        <span className="text-3xl font-extrabold tabular-nums"><Contador valor={k.total} /></span>
+        <div className="flex flex-wrap gap-2">
+          <Chip color={COLOR_TIPO.servicio} icono="stethoscope" onClick={() => vista('servicio')}><b>{nf(k.servicios)}</b> servicio(s)</Chip>
+          <Chip color={COLOR_TIPO.producto} icono="package" onClick={() => vista('producto')}><b>{nf(k.productos)}</b> producto(s)</Chip>
+          {k.inactivos > 0 && <Chip icono="eye-off" onClick={() => estado('inactivo')}><b>{nf(k.inactivos)}</b> inactivo(s)</Chip>}
         </div>
-        <div className="ck-note">{k.precio_prom > 0 ? <><Icono n="badge-dollar-sign" /> Precio promedio de un servicio: <b>{rd(k.precio_prom)}</b></> : <><Icono n="info" /> Aún no hay servicios con precio.</>}
-          {k.sin_precio > 0 && <> · <button type="button" className="it-link" onClick={() => vista('sin_precio')}>{nf(k.sin_precio)} sin precio</button></>}</div>
-      </div>
-      <div className="ck-pulse__cell">
-        <span className="ck-lbl">Ítems por categoría</span>
-        <ol className="it-cats">{d.categorias.length ? d.categorias.slice(0, 7).map((c, i) => (
-          <li key={c.id} style={{ ['--i' as string]: i }}><button type="button" className="it-cats__b" onClick={() => categoria(c.id)} title={`Ver ${c.nombre}`}>
-            <span className="it-cats__n">{c.nombre}</span><span className="ck-bar"><i style={{ width: `${Math.round((c.n / maxC) * 100)}%` }} /></span><b>{nf(c.n)}</b></button></li>))
-          : <li className="ck-muted">Todavía no hay ítems clasificados.</li>}
-          {d.sin_categoria > 0 && <li className="ck-muted it-cats__sin">{nf(d.sin_categoria)} sin categoría</li>}</ol>
-      </div>
-      <div className="ck-pulse__cell">
-        <span className="ck-lbl">Salud del stock <small className="it-lbl-sub">(productos con inventario)</small></span>
-        <div className="ck-meter" role="img" aria-label="Productos por estado del stock">
-          {[[k.agotados, '#dc2626', 'Agotados'], [bajos, '#d97706', 'Bajo mínimo'], [bien, '#059669', 'Bien']].map(([v, c, l]) => <i key={l as string} style={{ background: c as string, width: `${((v as number) / tot) * 100}%` }} title={`${l}: ${v}`} />)}</div>
-        <div className="ck-legend">
-          {k.stock_bajo > 0 ? <button type="button" className="it-legbtn" style={{ ['--k' as string]: '#dc2626' }} onClick={() => vista('stock_bajo')}>Agotados <b>{nf(k.agotados)}</b></button>
-            : <span style={{ ['--k' as string]: '#dc2626' }}>Agotados <b>0</b></span>}
-          <span style={{ ['--k' as string]: '#d97706' }}>Bajo mínimo <b>{nf(bajos)}</b></span><span style={{ ['--k' as string]: '#059669' }}>Bien <b>{nf(bien)}</b></span></div>
-        <div className="it-valor"><span className="ck-lbl">Valor del inventario</span><b>{rd(k.valor_inv)}</b></div>
-        {k.actualizado && <small className="ck-muted"><Icono n="history" /> Último cambio {hace(k.actualizado)}</small>}
-      </div>
-    </div>
+        <p className={NOTA}>{k.precio_prom > 0 ? <><Icono n="badge-dollar-sign" /><span>Precio promedio de un servicio: <b>{rd(k.precio_prom)}</b>
+          {k.sin_precio > 0 && <> · <button type="button" className={ENLACE} onClick={() => vista('sin_precio')}>{nf(k.sin_precio)} sin precio</button></>}</span></>
+          : <><Icono n="info" /><span>Aún no hay servicios con precio.{k.sin_precio > 0 && <> <button type="button" className={ENLACE} onClick={() => vista('sin_precio')}>{nf(k.sin_precio)} sin precio</button></>}</span></>}</p>
+      </CeldaResumen>
+      <CeldaResumen titulo="Ítems por categoría">
+        <ListaBarras etiqueta="Ítems por categoría" vacio="Todavía no hay ítems clasificados."
+          filas={d.categorias.slice(0, 7).map((c) => ({ clave: c.id, etiqueta: c.nombre, n: c.n, texto: nf(c.n), onClick: () => categoria(c.id), titulo: `Ver ${c.nombre}` }))} />
+        {d.sin_categoria > 0 && <small className={SUB}>{nf(d.sin_categoria)} sin categoría</small>}
+      </CeldaResumen>
+      <CeldaResumen titulo={<>Salud del stock <small className="font-semibold tracking-normal normal-case">(productos con inventario)</small></>}>
+        <div className="flex h-2.5 overflow-hidden rounded-full bg-muted" role="img" aria-label="Productos por estado del stock">
+          {partes.map(([v, c, l]) => <i key={l} className="block h-full" style={{ background: c, width: `${(v / tot) * 100}%` }} title={`${l}: ${v}`} />)}</div>
+        <Leyenda items={partes.map(([v, c, l]) => ({ etiqueta: l === 'Agotados' && k.stock_bajo > 0 ? <button type="button" className={ENLACE} onClick={() => vista('stock_bajo')}>{l}</button> : l, valor: nf(v), color: c }))} />
+        <div className="mt-2 flex items-baseline justify-between gap-2 border-t border-dashed border-border pt-2">
+          <span className="text-xs font-bold tracking-wider text-muted-foreground uppercase">Valor del inventario</span><b className="text-lg whitespace-nowrap tabular-nums">{rd(k.valor_inv)}</b></div>
+        {k.actualizado && <small className={`${SUB} inline-flex items-center gap-1 [&>svg]:size-3.5`}><Icono n="history" /> Último cambio {hace(k.actualizado)}</small>}
+      </CeldaResumen>
+    </Resumen>
   );
+}
+
+/** Cifras de la franja «Pulso del catálogo»: las que filtran la lista son botones. */
+export function cifrasItems(d: PulsoItems | undefined, vista: (v: VistaItem) => void): Cifra[] {
+  const k = d?.n, n = (x: number | undefined) => (x === undefined ? '—' : nf(x));
+  return [
+    { icono: 'layers', etiqueta: 'En el catálogo', valor: n(k?.total) },
+    { icono: 'stethoscope', etiqueta: 'Servicios', valor: n(k?.servicios), onClick: () => vista('servicio') },
+    { icono: 'package', etiqueta: 'Productos', valor: n(k?.productos), onClick: () => vista('producto') },
+    { icono: 'package-x', etiqueta: 'Stock bajo', valor: n(k?.stock_bajo), onClick: () => vista('stock_bajo') },
+    { icono: 'badge-alert', etiqueta: 'Sin precio', valor: n(k?.sin_precio), onClick: () => vista('sin_precio') },
+  ];
 }

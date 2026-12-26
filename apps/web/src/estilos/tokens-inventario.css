@@ -1,0 +1,110 @@
+/*
+ * Inventario e Ítems (Parte B · M1, 25-dic-2026): lo que no tiene clase de Tailwind directa. Reemplaza las hojas viejas
+ * modulos/inventario/inventario.css, inventario-2.css, compras/compras.css y modulos/items/items.css, clasif/clasif.css,
+ * masivos/masivos.css y arrastre/arrastre.css. Lo genera modulos-propios.css (los dos módulos están fuera del CSS inicial).
+ */
+
+@theme {
+  /* Datos sueltos del kardex y de la orden de compra: tantos como quepan, de 12 rem o más. */
+  --grid-template-columns-iv-datos: repeat(auto-fill, minmax(min(100%, 12rem), 1fr));
+  /* Cifras de la cabecera del kardex: de 7.5 rem o más. */
+  --grid-template-columns-iv-cifras: repeat(auto-fill, minmax(min(100%, 7.5rem), 1fr));
+  /* Tarjetas que se eligen (reportes, categorías del catálogo sugerido). */
+  --grid-template-columns-iv-tarjetas: repeat(auto-fill, minmax(min(100%, 15rem), 1fr));
+  /* Lotes por almacén: almacén, lote, vence, cantidad y la acción. */
+  --grid-template-columns-iv-lotes: minmax(0, 1.4fr) minmax(0, 1fr) minmax(0, 1.2fr) minmax(5rem, 0.8fr) 2.75rem;
+  /* Almacenes: nombre, área, artículos, valor y acciones. */
+  --grid-template-columns-iv-almacenes: minmax(0, 1.6fr) minmax(0, 1fr) 5rem 7rem 6rem;
+  /* Conteo físico: artículo, ubicación, sistema, contado y diferencia. */
+  --grid-template-columns-iv-conteo: minmax(0, 2fr) minmax(0, 1fr) 5rem 7rem 5rem;
+  --grid-template-columns-iv-conteo-movil: minmax(0, 1fr) 4rem 5.5rem;
+  /* Línea de un comprobante de salida: artículo, cantidad, lote, subtotal y quitar. */
+  --grid-template-columns-iv-linea: minmax(0, 1fr) 6.5rem minmax(9rem, 14rem) 7rem auto;
+  /* Línea de una entrada: artículo, cantidad, costo, lote, vence, subtotal y quitar. */
+  --grid-template-columns-iv-linea-ent: minmax(0, 1fr) 6.5rem 7.5rem 7rem 9rem 7rem auto;
+  /* Movimiento del kardex: ícono, texto, cantidad y acciones. */
+  --grid-template-columns-iv-kmov: 2rem minmax(0, 1fr) auto auto;
+  /* Consumo por área del pulso: nombre, barra y cifra. */
+  --grid-template-columns-iv-barra: minmax(0, 1.2fr) minmax(3rem, 1fr) auto;
+  /* Insumos por estudio: la lista de estudios a la izquierda y lo que consume el elegido. */
+  --grid-template-columns-iv-insumos: minmax(0, 18rem) minmax(0, 1fr);
+  /* Insumo de un estudio: artículo, cantidad, almacén y quitar. */
+  --grid-template-columns-iv-insumo-ed: minmax(0, 1fr) 8rem minmax(10rem, 14rem) auto;
+  /* Líneas de una orden de compra: artículo, pedido, costo, subtotal y quitar. */
+  --grid-template-columns-iv-oc: minmax(0, 1fr) 6.5rem 7.5rem 7rem auto;
+  /* Detalle de una orden: artículo, pedido, recibido, costo y subtotal. */
+  --grid-template-columns-iv-orden: minmax(0, 1.8fr) 0.8fr 1fr 0.9fr 0.9fr;
+  /* Recibir una orden: artículo, pedido, recibido, lote y vence. */
+  --grid-template-columns-iv-recibir: minmax(0, 1fr) 5rem 6.5rem 7rem 9rem;
+}
+
+/* Marco de la cámara al leer un código de barras: la franja clara al centro y lo demás oscurecido. */
+@utility iv-marco-camara {
+  position: absolute;
+  inset: 34% 12%;
+  border: 2px solid rgb(255 255 255 / 85%);
+  border-radius: var(--radius-lg);
+  box-shadow: 0 0 0 999px rgb(15 23 42 / 35%);
+}
+
+/* Lista del conteo físico: alta, pero sin pasar de la mitad de la pantalla (el pie del modal queda a la vista). */
+@utility max-h-conteo {
+  max-height: min(52vh, 32rem);
+}
+
+@theme {
+  /* Movimiento del kardex en el celular: ícono, texto y cantidad; las acciones bajan a su línea. */
+  --grid-template-columns-iv-kmov-movil: 2rem minmax(0, 1fr) auto;
+  /* Cabecera del kardex: la existencia grande a la izquierda y sus cifras al lado. */
+  --grid-template-columns-iv-hero: auto minmax(0, 1fr);
+}
+
+/* ── Ítems ── */
+@theme {
+  /* Mosaico del catálogo: tarjetas de 16.5 rem o más, tantas como quepan. */
+  --grid-template-columns-it-mosaico: repeat(auto-fill, minmax(min(100%, 16.5rem), 1fr));
+  /* Formulario del ítem: los campos y, a la derecha, la vista previa fija de 20 rem. */
+  --grid-template-columns-it-form: minmax(0, 1fr) 20rem;
+  /* Campos del formulario de tres o cuatro por fila, según quepan. */
+  --grid-template-columns-it-campos-3: repeat(auto-fit, minmax(min(100%, 12rem), 1fr));
+  --grid-template-columns-it-campos-4: repeat(auto-fit, minmax(min(100%, 10.5rem), 1fr));
+  /* Fila que se puede arrastrar, al pasar el mouse: la franja del acento a la izquierda. */
+  --shadow-arr: inset 3px 0 0 var(--ck-acc);
+  /* Fila de Cambios masivos con algo sin guardar: la franja ámbar a la izquierda. */
+  --shadow-sucia: inset 3px 0 0 var(--ck-warn);
+
+  /* Arrastre del catálogo: la etiqueta del destino y el código del clon aparecen con un rebote corto. */
+  --animate-it-etiqueta: it-etiqueta 0.25s var(--ck-spring, ease) both;
+  @keyframes it-etiqueta {
+    from {
+      opacity: 0;
+      transform: scale(0.8);
+    }
+  }
+  /* El código que cambió se ilumina con el acento y vuelve a su color. */
+  --animate-it-codigo: it-codigo 1.4s var(--ck-ease, ease);
+  @keyframes it-codigo {
+    0%,
+    30% {
+      background: var(--ck-acc);
+      color: #fff;
+    }
+  }
+  /* La categoría que recibe un ítem suelta una onda con su color (--k). */
+  --animate-it-recibe: it-recibe 0.45s var(--ck-spring, ease);
+  @keyframes it-recibe {
+    0% {
+      box-shadow: 0 0 0 0 color-mix(in srgb, var(--k) 55%, transparent);
+    }
+    100% {
+      box-shadow: 0 0 0 16px transparent;
+    }
+  }
+  /* Barra de existencia: crece desde la izquierda al aparecer. */
+  --animate-it-barra: it-barra 0.7s var(--ck-ease, ease) both;
+  @keyframes it-barra {
+    from {
+      transform: scaleX(0);
+    }
+  }
+}

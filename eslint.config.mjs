@@ -59,12 +59,13 @@ export default [
   {
     files: ['apps/web/src/modulos/inicio/**/*.{ts,tsx}', 'apps/web/src/modulos/usuarios/ModalPanel.tsx', 'apps/web/src/modulos/pacientes/**/*.{ts,tsx}',
       'apps/web/src/modulos/historia/**/*.{ts,tsx}', 'apps/web/src/modulos/medicos/**/*.{ts,tsx}', 'apps/web/src/modulos/ventas/**/*.{ts,tsx}',
-      'apps/web/src/modulos/pos/**/*.{ts,tsx}'],
+      'apps/web/src/modulos/pos/**/*.{ts,tsx}', 'apps/web/src/modulos/inventario/**/*.{ts,tsx}', 'apps/web/src/modulos/items/**/*.{ts,tsx}'],
     rules: { 'better-tailwindcss/no-unknown-classes': ['error', { ignore: ['^ck-', '^crm-', '^eco-', '^is-'] }] },
   },
   {
     files: ['apps/web/src/modulos/inicio/clases.ts', 'apps/web/src/modulos/pacientes/clases.ts', 'apps/web/src/modulos/historia/clases.ts',
-      'apps/web/src/modulos/medicos/clases.ts', 'apps/web/src/modulos/ventas/**/clases.ts', 'apps/web/src/modulos/pos/piezas.tsx'],
+      'apps/web/src/modulos/medicos/clases.ts', 'apps/web/src/modulos/ventas/**/clases.ts', 'apps/web/src/modulos/pos/piezas.tsx',
+      'apps/web/src/modulos/inventario/**/clases.ts', 'apps/web/src/modulos/items/**/clases.ts'],
     settings: {
       'better-tailwindcss': {
         ...ajustes['better-tailwindcss'],

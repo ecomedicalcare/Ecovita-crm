@@ -1,6 +1,9 @@
 import { useEffect, useState } from 'react';
 import type { OpcionesInv, OrdenCompraDet } from '@ecovita/shared';
-import { Boton, BotonAvance, Icono, Modal, toast } from '@/kit';
+import { Boton, BotonAvance, Campo, CampoArea, Codigo, Fecha, Modal, Seleccion, toast } from '@/kit';
+import { CajaIcono } from '@/components/ecognia/Insignias';
+import { cn } from '@/lib/utils';
+import { ACCIONES, FORM, PIE, REJILLA_2, SUB, TOTAL } from '../clases';
 import { enviar } from '../api';
 import { cant, err, rd } from '../util';
 
@@ -35,27 +38,25 @@ export function ModalRecibir({ orden, op, onCerrar, listo }: Props) {
   return (
     <Modal abierto={!!orden} onCerrar={onCerrar} tamano="xl" acento="#047857" icono="package-check" titulo={`Recibir ${orden?.numero ?? ''}`}
       subtitulo={orden ? `${orden.proveedor} · lo que llegue entra al inventario con su lote y vencimiento` : undefined}
-      pie={<><span className="iv-oc__tot">Entra por <b>{rd(total)}</b></span><span className="iv-oc__esp" /><Boton onClick={onCerrar}>Cancelar</Boton>
-        <BotonAvance icono="package-check" onClick={recibir} ocupadoTexto="Registrando…" listoTexto="Recibido">Registrar entrada</BotonAvance></>}>
-      <div className="ck-apilado iv-rec">
-        <div className="iv-oc__datos">
-          <div className="ck-field"><label className="ck-label" htmlFor="recAlm">Almacén que recibe</label>
-            <select id="recAlm" className="ck-select" value={alm || ''} onChange={(e) => setAlm(Number(e.target.value) || 0)}>{op.almacenes.map((a) => <option key={a.id} value={a.id}>{a.nombre}</option>)}</select></div>
-          <div className="ck-field iv-rec__todo"><span className="ck-label">Atajos</span><div style={{ display: 'flex', gap: '.4rem', flexWrap: 'wrap' }}>
-            <Boton tamano="sm" icono="check-check" onClick={() => setFilas((fs) => fs.map((f) => ({ ...f, cantidad: String(f.pendiente) })))}>Llegó todo</Boton>
-            <Boton tamano="sm" variante="ghost" icono="eraser" onClick={() => setFilas((fs) => fs.map((f) => ({ ...f, cantidad: '' })))}>Vaciar</Boton></div></div>
+      pie={<div className={PIE}><span className={TOTAL}><small>Entra por</small><b>{rd(total)}</b></span><span className={ACCIONES}><Boton variante="ghost" onClick={onCerrar}>Cancelar</Boton>
+        <BotonAvance icono="package-check" onClick={recibir} ocupadoTexto="Registrando…" listoTexto="Recibido">Registrar entrada</BotonAvance></span></div>}>
+      <div className={FORM}>
+        <div className={cn(REJILLA_2, 'items-end')}>
+          <Seleccion etiqueta="Almacén que recibe" valor={alm ? String(alm) : ''} onCambiar={(v) => setAlm(Number(v) || 0)} opciones={op.almacenes.map((a) => ({ valor: String(a.id), etiqueta: a.nombre }))} />
+          <div className="flex flex-wrap gap-2">
+            <Boton variante="ghost" tamano="sm" icono="check-check" onClick={() => setFilas((fs) => fs.map((f) => ({ ...f, cantidad: String(f.pendiente) })))}>Llegó todo</Boton>
+            <Boton variante="ghost" tamano="sm" icono="eraser" onClick={() => setFilas((fs) => fs.map((f) => ({ ...f, cantidad: '' })))}>Vaciar</Boton></div>
         </div>
-        <ol className="iv-lins is-ent iv-rec__l">{filas.map((f, i) => (
-          <li key={f.linea_id} className="iv-lin">
-            <span className="iv-lin__art"><span className="iv-ac__ico"><Icono n="package" /></span><span><b>{f.nombre}</b><small><span className="ck-code">{f.codigo}</span> · faltan {cant(f.pendiente)} {f.unidad}</small></span></span>
-            <label className="iv-lin__f"><span>Llegó</span><input className="ck-input" type="number" min="0" step="0.01" max={f.pendiente} inputMode="decimal" value={f.cantidad} onChange={(e) => poner(i, { cantidad: e.target.value })} aria-label={`Cantidad recibida de ${f.nombre}`} /></label>
-            <label className="iv-lin__f"><span>Costo RD$</span><input className="ck-input" type="number" min="0" step="0.01" inputMode="decimal" value={f.costo} onChange={(e) => poner(i, { costo: e.target.value })} /></label>
-            <label className="iv-lin__f"><span>Lote</span><input className="ck-input" value={f.lote} maxLength={60} placeholder="Opcional" onChange={(e) => poner(i, { lote: e.target.value })} /></label>
-            <label className="iv-lin__f"><span>Vence</span><input className="ck-input ck-date" type="date" value={f.vencimiento} onChange={(e) => poner(i, { vencimiento: e.target.value })} /></label>
-            <span className="iv-lin__sub"><small>Subtotal</small><b>{rd((Number(f.cantidad) || 0) * (Number(f.costo) || 0))}</b></span>
+        <ol className="m-0 flex list-none flex-col gap-2 p-0">{filas.map((f, i) => (
+          <li key={f.linea_id} className="grid grid-cols-2 items-end gap-2 rounded-lg border border-border bg-card p-4 lg:grid-cols-iv-recibir">
+            <span className="col-span-full flex min-w-0 items-center gap-2 self-center lg:col-span-1"><CajaIcono icono="package" /><span className="grid min-w-0"><b className="truncate text-sm">{f.nombre}</b><small className={SUB}><Codigo>{f.codigo}</Codigo> · faltan {cant(f.pendiente)} {f.unidad}</small></span></span>
+            <Campo etiqueta="Llegó" type="number" min="0" step="0.01" max={f.pendiente} inputMode="decimal" value={f.cantidad} onChange={(e) => poner(i, { cantidad: e.target.value })} aria-label={`Cantidad recibida de ${f.nombre}`} />
+            <Campo etiqueta="Costo RD$" type="number" min="0" step="0.01" inputMode="decimal" value={f.costo} onChange={(e) => poner(i, { costo: e.target.value })} aria-label={`Costo de ${f.nombre}`} />
+            <Campo etiqueta="Lote" value={f.lote} maxLength={60} placeholder="Opcional" onChange={(e) => poner(i, { lote: e.target.value })} aria-label={`Lote de ${f.nombre}`} />
+            <Fecha etiqueta="Vence" valor={f.vencimiento} onCambiar={(v) => poner(i, { vencimiento: v })} />
+            <span className="grid text-left tabular-nums lg:col-span-full lg:text-right"><small className={SUB}>Subtotal</small><b className="text-sm">{rd((Number(f.cantidad) || 0) * (Number(f.costo) || 0))}</b></span>
           </li>))}</ol>
-        <div className="ck-field"><label className="ck-label" htmlFor="recNotas">Notas <small className="ck-muted">(conduce, factura, quién entregó…)</small></label>
-          <textarea id="recNotas" className="ck-input" rows={2} maxLength={1000} value={notas} onChange={(e) => setNotas(e.target.value)} /></div>
+        <CampoArea etiqueta="Notas" ayuda="Conduce, factura, quién entregó…" rows={2} maxLength={1000} value={notas} onChange={(e) => setNotas(e.target.value)} />
       </div>
     </Modal>
   );

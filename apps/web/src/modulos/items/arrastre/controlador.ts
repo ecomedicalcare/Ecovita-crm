@@ -1,5 +1,6 @@
 import type { ItemCat } from '@ecovita/shared';
 import { REDUCIDO } from '@/kit';
+import { AGARRA, ALZADA, CLON, CODIGO, CUANTOS, DESTELLO, DESTINO, ETIQUETA, HUECO, LISTA, RECIBE, SOBRE, SOBRE_CHIP, SOBRE_SUB, pon, quita } from './clases';
 
 /**
  * Arrastre en tabla y mosaico (ItemArrastre de item.js, Ronda 33): el ítem se levanta (clon inclinado según la velocidad),
@@ -20,27 +21,27 @@ export function engancharArrastre(cont: HTMLElement, o: OpcArrastre): () => void
   let g: Agarre | null = null, sinClic = false;
   const marcar = (dest: HTMLElement | null) => {
     if (!g || g.destino === dest) return;
-    if (g.destino) { g.destino.classList.remove('it-destino'); g.destino.querySelector('.it-destino__tag')?.remove(); }
+    if (g.destino) { quita(g.destino, DESTINO); g.destino.querySelector('[data-etiqueta]')?.remove(); }
     g.destino = dest;
-    g.clon?.querySelector('.it-clon__cod')?.remove();
+    g.clon?.querySelector('[data-codigo-clon]')?.remove();
     if (!dest) return;
     const a = o.items().get(g.id), b = o.items().get(Number(dest.dataset.arr));
     if (!a || !b) return;
-    dest.classList.add('it-destino');
+    pon(dest, DESTINO);
     const tag = document.createElement('span');
-    tag.className = 'it-destino__tag';
+    tag.className = ETIQUETA; tag.dataset.etiqueta = '';
     tag.textContent = o.modo() === 'intercambiar' ? `⇄ pasa a ${a.codigo}` : `↕ se corre un lugar`;
-    (dest.querySelector('.ck-rec__t, .it-tile__t') ?? dest).appendChild(tag);
+    (dest.querySelector('.ck-rec__t, [data-tile-t]') ?? dest).appendChild(tag);
     const c = document.createElement('span');
-    c.className = 'it-clon__cod'; c.textContent = `# ${b.codigo}`;
+    c.className = CODIGO; c.dataset.codigoClon = ''; c.textContent = `# ${b.codigo}`;
     g.clon?.appendChild(c);
   };
   let zonaAct: HTMLElement | null = null;
   const zona = (z: HTMLElement | null) => {
     if (zonaAct === z) return;
-    if (zonaAct) { zonaAct.classList.remove('is-sobre'); zonaAct.closest('.it-dock__cat')?.classList.remove('is-sobre-sub'); }
+    if (zonaAct) { quita(zonaAct, zonaAct.dataset.dropSub ? SOBRE_CHIP : SOBRE); quita(zonaAct.closest('[data-dock-cat]'), SOBRE_SUB); }
     zonaAct = z;
-    if (z) { z.classList.add('is-sobre'); if (z.classList.contains('it-dock__sub')) z.closest('.it-dock__cat')?.classList.add('is-sobre-sub'); }
+    if (z) { pon(z, z.dataset.dropSub ? SOBRE_CHIP : SOBRE); if (z.dataset.dropSub) pon(z.closest('[data-dock-cat]'), SOBRE_SUB); }
   };
   const seguir = () => {
     if (!g?.clon) return;
@@ -54,10 +55,10 @@ export function engancharArrastre(cont: HTMLElement, o: OpcArrastre): () => void
   };
   const bucle = () => {
     if (!g?.vivo) return;
-    const dock = document.querySelector<HTMLElement>('.it-dock.is-abierta'), tope = dock ? dock.getBoundingClientRect().top : innerHeight, borde = 70;
+    const dock = document.querySelector<HTMLElement>('[data-dock="abierta"]'), tope = dock ? dock.getBoundingClientRect().top : innerHeight, borde = 70;
     const v = g.y < borde ? -Math.ceil((borde - g.y) / 5) : g.y > tope - borde && g.y < tope ? Math.ceil((g.y - (tope - borde)) / 5) : 0;
     if (v) { scrollBy(0, v); seguir(); }
-    const caja = dock?.querySelector<HTMLElement>('.it-dock__cats');
+    const caja = dock?.querySelector<HTMLElement>('[data-dock-cats]');
     if (caja) { const r = caja.getBoundingClientRect();
       if (g.y >= r.top && g.y <= r.bottom) { if (g.x < r.left + 60) caja.scrollLeft -= Math.ceil((r.left + 60 - g.x) / 4); else if (g.x > r.right - 60) caja.scrollLeft += Math.ceil((g.x - (r.right - 60)) / 4); } }
     if (performance.now() - g.lt > 60 && g.clon) { g.vx *= 0.8; g.clon.style.rotate = `${Math.max(-5, Math.min(5, g.vx * 6)).toFixed(2)}deg`; }
@@ -70,19 +71,20 @@ export function engancharArrastre(cont: HTMLElement, o: OpcArrastre): () => void
     g.offX = g.x - r.left; g.offY = g.y - r.top;
     g.ids = sel.includes(g.id) && sel.length > 1 ? sel : [g.id];
     const clon = g.el.cloneNode(true) as HTMLElement;
-    clon.classList.add('it-clon', g.el.classList.contains('it-tile') ? 'it-clon--tile' : 'it-clon--fila');
-    clon.classList.remove('is-listo', 'is-sel');
+    pon(clon, CLON); quita(clon, LISTA); clon.classList.remove('is-sel');
+    // las casillas no viajan con el clon (se ve el ítem, no el control)
+    clon.querySelectorAll('input[type="checkbox"]').forEach((x) => { (x.closest('label') ?? x as HTMLElement).style.visibility = 'hidden'; });
     clon.removeAttribute('data-arr'); clon.removeAttribute('data-flip'); clon.setAttribute('aria-hidden', 'true');
     clon.querySelectorAll('input, button').forEach((x) => x.setAttribute('tabindex', '-1'));
-    if (g.ids.length > 1) { const b = document.createElement('span'); b.className = 'it-clon__n'; b.textContent = String(g.ids.length); clon.appendChild(b); }
+    if (g.ids.length > 1) { const b = document.createElement('span'); b.className = CUANTOS; b.textContent = String(g.ids.length); clon.appendChild(b); }
     const cs = getComputedStyle(g.el);
     Object.assign(clon.style, { left: `${r.left}px`, top: `${r.top}px`, width: `${r.width}px`, height: `${r.height}px`, display: cs.display,
       gridTemplateColumns: cs.gridTemplateColumns, gap: cs.gap, padding: cs.padding, alignItems: cs.alignItems });
     document.body.appendChild(clon);
-    requestAnimationFrame(() => clon.classList.add('is-alzada'));
+    requestAnimationFrame(() => pon(clon, ALZADA));
     g.clon = clon;
-    g.el.classList.remove('is-listo'); g.el.classList.add('it-hueco');
-    document.documentElement.classList.add('it-agarra');
+    quita(g.el, LISTA); pon(g.el, HUECO);
+    pon(document.documentElement, AGARRA);
     o.abrirDock(g.ids, o.items().get(g.id) ?? null);
     bucle();
   };
@@ -91,7 +93,7 @@ export function engancharArrastre(cont: HTMLElement, o: OpcArrastre): () => void
     if (REDUCIDO || !el.isConnected) { fin(); return; }
     const a = clon.getBoundingClientRect(), b = el.getBoundingClientRect();
     Object.assign(clon.style, { left: `${b.left}px`, top: `${b.top}px` });
-    clon.classList.add('is-aterriza');
+    quita(clon, ALZADA); clon.style.rotate = '0deg';
     clon.animate([{ transform: `translate(${a.left - b.left}px, ${a.top - b.top}px)` }, { transform: 'none' }], { duration: 380, easing: 'cubic-bezier(.34,1.4,.64,1)' }).finished.then(fin, fin);
   });
   const encoger = (clon: HTMLElement, z: HTMLElement) => new Promise<void>((ok) => {
@@ -107,15 +109,15 @@ export function engancharArrastre(cont: HTMLElement, o: OpcArrastre): () => void
     quitar();
     if (x.raf) cancelAnimationFrame(x.raf);
     sinClic = true; setTimeout(() => { sinClic = false; }, 0);
-    document.documentElement.classList.remove('it-agarra');
+    quita(document.documentElement, AGARRA);
     const z = cancelado ? null : x.zona ?? null, dest = cancelado ? null : x.destino ?? null;
     marcar(null); zona(null);
-    if (z) z.classList.add('is-recibe');
+    pon(z, RECIBE);
     o.cerrarDock(z);
     g = null;
-    if (z && x.clon) { await encoger(x.clon, z); x.el.classList.remove('it-hueco'); o.soltarCategoria(x.ids ?? [x.id], Number(z.dataset.dropCat), Number(z.dataset.dropSub || 0)); return; }
+    if (z && x.clon) { await encoger(x.clon, z); quita(x.el, HUECO); o.soltarCategoria(x.ids ?? [x.id], Number(z.dataset.dropCat), Number(z.dataset.dropSub || 0)); return; }
     if (x.clon) await aterrizar(x.clon, x.el);
-    x.el.classList.remove('it-hueco');
+    quita(x.el, HUECO);
     if (dest) o.soltarCodigo(x.id, Number(dest.dataset.arr));
   };
   const mover = (e: PointerEvent) => {
@@ -132,19 +134,19 @@ export function engancharArrastre(cont: HTMLElement, o: OpcArrastre): () => void
     g.vx = g.vx * 0.7 + ((g.x - g.lx) / dt) * 0.3; g.lx = g.x; g.lt = ahora;
     seguir();
   };
-  const subir = (e: PointerEvent) => { if (!g) return; window.clearTimeout(g.t); if (!g.vivo) { g.el.classList.remove('is-listo'); quitar(); g = null; return; } void soltar(e.type === 'pointercancel'); };
+  const subir = (e: PointerEvent) => { if (!g) return; window.clearTimeout(g.t); if (!g.vivo) { quita(g.el, LISTA); quitar(); g = null; return; } void soltar(e.type === 'pointercancel'); };
   const quitar = () => { removeEventListener('pointermove', mover); removeEventListener('pointerup', subir); removeEventListener('pointercancel', subir); };
-  const cancelar = () => { if (!g) return; window.clearTimeout(g.t); g.el.classList.remove('is-listo'); quitar(); g = null; };
+  const cancelar = () => { if (!g) return; window.clearTimeout(g.t); quita(g.el, LISTA); quitar(); g = null; };
   const bajar = (e: PointerEvent) => {
     if (g || (e.pointerType === 'mouse' && e.button !== 0)) return;
     const t = e.target as HTMLElement, el = t.closest<HTMLElement>(SEL);
     if (!el || !cont.contains(el)) return;
-    const asa = !!t.closest('.it-asa');
+    const asa = !!t.closest('[data-asa]');
     if (!asa && t.closest('a, button, input, select, textarea, label, .ck-switch')) return;
     const tactil = e.pointerType !== 'mouse';
     const x = g = { el, id: Number(el.dataset.arr), x0: e.clientX, y0: e.clientY, x: e.clientX, y: e.clientY, vivo: false, tactil, asa, vx: 0, lx: e.clientX, lt: performance.now() } as Agarre;
     if (!tactil || asa) e.preventDefault(); // sin selección de texto al arrastrar con el mouse
-    else if (tactil) x.t = window.setTimeout(() => { if (g === x && !x.vivo) { el.classList.add('is-listo'); try { navigator.vibrate?.(8); } catch { /* nada */ } levantar(); } }, 350);
+    else if (tactil) x.t = window.setTimeout(() => { if (g === x && !x.vivo) { pon(el, LISTA); try { navigator.vibrate?.(8); } catch { /* nada */ } levantar(); } }, 350);
     addEventListener('pointermove', mover, { passive: false }); addEventListener('pointerup', subir); addEventListener('pointercancel', subir);
   };
   const clic = (e: MouseEvent) => {
@@ -161,7 +163,7 @@ export function engancharArrastre(cont: HTMLElement, o: OpcArrastre): () => void
 export function destello(el: Element | null) {
   if (REDUCIDO || !el?.isConnected) return;
   const r = el.getBoundingClientRect(), d = document.createElement('div');
-  d.className = 'it-destello';
+  d.className = DESTELLO;
   Object.assign(d.style, { left: `${r.left}px`, top: `${r.top}px`, width: `${r.width}px`, height: `${r.height}px` });
   document.body.appendChild(d);
   d.animate([{ opacity: 0.9, transform: 'scale(1)' }, { opacity: 0, transform: 'scale(1.04)' }], { duration: 650, easing: 'ease-out' }).finished.then(() => d.remove(), () => d.remove());

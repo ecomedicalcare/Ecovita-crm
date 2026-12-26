@@ -124,7 +124,7 @@ mayor a menor CSS viejo. Medido el 9-dic (usos de clases `ck-*` en el TSX · lí
 | 5 | Historia clínica | 459 | 509 | |
 | 6 | Ventas, POS y Caja | 396 / 69 | 149 / 169 | ✅ Completo M0–M7 (25-dic-2026, hilo «Pasar Ventas, POS y Caja por las 8 fases») |
 | 7 | Contabilidad, Tesorería, Compras y Gasto Express | 388 / 364 / 160 / 86 | 153 / 90 / 37 / 90 | ✅ Completo M0–M7 (25-dic-2026, hilo «Pasar Contabilidad y Compras por las 8 fases») |
-| 8 | Inventario e Ítems | 358 / 273 | 237 / 241 | |
+| 8 | Inventario e Ítems | 358 / 273 | 237 / 241 | ✅ Completo M0–M7 (25-dic-2026, hilo «Pasar Inventario e Ítems por las 8 fases») |
 | 9 | Documentos clínicos: Recetas y Órdenes, Certificados, Notas, Médico-legales, Plantillas, Vademécum | 46 … 227 | hasta 2355 | Médico-legales tiene la hoja más grande |
 | 10 | Evaluaciones, Reporte de salud y Empresas | 434 / 209 / 320 | 771 / 163 / 0 | |
 | 11 | PACS | 652 | 970 | |

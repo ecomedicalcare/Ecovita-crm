@@ -1,12 +1,13 @@
 import type { ItemCat } from '@ecovita/shared';
+import type { Tono } from '@/components/ecognia/tonos';
 
-/** Formatos y estados de Ítems (itMoney, itNum y el nivel de stock de item.js). */
+/** Formatos y estados de Ítems: dinero, números y nivel de stock. */
 export const rd = (n: number) => `RD$ ${n.toLocaleString('es-DO', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
 export const num = (n: number) => n.toLocaleString('es-DO', { maximumFractionDigits: 2 });
 export const err = (e: unknown, def = 'No se pudo completar.') => (e instanceof Error ? e.message : def);
 export type NivelStock = 'ok' | 'bajo' | 'agotado';
-export const NIVEL: Record<NivelStock, { l: string; c: string; tono: string }> = {
-  ok: { l: 'Bien', c: '#059669', tono: 'ok' }, bajo: { l: 'Bajo mínimo', c: '#d97706', tono: 'warn' }, agotado: { l: 'Agotado', c: '#dc2626', tono: 'danger' },
+export const NIVEL: Record<NivelStock, { l: string; c: string; tono: Tono }> = {
+  ok: { l: 'Bien', c: '#059669', tono: 'ok' }, bajo: { l: 'Bajo mínimo', c: '#d97706', tono: 'aviso' }, agotado: { l: 'Agotado', c: '#dc2626', tono: 'peligro' },
 };
 export const nivel = (it: Pick<ItemCat, 'stock_actual' | 'stock_minimo'>): NivelStock => (it.stock_actual <= 0 ? 'agotado' : it.stock_actual <= it.stock_minimo ? 'bajo' : 'ok');
 export const conStock = (it: Pick<ItemCat, 'tipo_item' | 'inventariable'>) => it.tipo_item === 'producto' && it.inventariable;
@@ -21,7 +22,7 @@ export const hace = (iso: string | null) => {
   const d = Math.round(h / 24);
   return d < 30 ? `hace ${d} día${d === 1 ? '' : 's'}` : new Date(iso).toLocaleDateString('es-DO');
 };
-/** Barra de nivel (it-stock de item.js): el mínimo queda a la mitad de la barra; sin mínimo, llena si hay existencia. */
+/** Barra de nivel: el mínimo queda a la mitad de la barra; sin mínimo, llena si hay existencia. */
 export const pctStock = (it: Pick<ItemCat, 'stock_actual' | 'stock_minimo'>) =>
   it.stock_minimo > 0 ? Math.max(0, Math.min(100, Math.round((it.stock_actual * 100) / (it.stock_minimo * 2)))) : it.stock_actual > 0 ? 100 : 0;
 /** Cuánto falta por agotar o por llegar al mínimo, en palabras. */

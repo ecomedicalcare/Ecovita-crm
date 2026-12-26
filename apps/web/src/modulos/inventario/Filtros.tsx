@@ -1,5 +1,5 @@
 import { ORDENES_INV, type FiltrosInv, type OpcionesInv, type ResumenInv } from '@ecovita/shared';
-import { BotonIcono, Icono, Segmentado, type OpcionSeg } from '@/kit';
+import { BotonIcono, Buscador, Fecha, Segmentado, Seleccion, Tarjeta, type OpcionSeg } from '@/kit';
 import { CategoriasInv } from './Categorias';
 
 /**
@@ -12,24 +12,24 @@ const TIPOS: OpcionSeg[] = [{ valor: '', titulo: 'Todos' }, { valor: 'entrada', 
 
 export function FiltrosInvBar({ f, op, r, q, setQ, poner, quitar }: Props) {
   const mov = f.vista === 'movimientos', hay = !!(f.q || f.categoria || f.area || f.almacen || f.tipo || f.desde || f.hasta || f.orden !== 'nombre');
+  const todas = (ops: string[], t: string) => [{ valor: '', etiqueta: t }, ...ops.map((o) => ({ valor: o, etiqueta: o }))];
   return (
-    <section className="ck-card iv-fil" role="search">
-      <div className="iv-barra">
-        <div className="ck-search"><Icono n="search" /><input id="ivBuscar" type="search" className="ck-input" value={q} onChange={(e) => setQ(e.target.value)} autoComplete="off" aria-label="Buscar"
-          placeholder={mov ? 'Artículo, comprobante, referencia o persona…' : 'Artículo, código, código de barras, marca, proveedor o ubicación…'} /><span className="ck-kbd">/</span></div>
-        <select className="ck-select" value={f.almacen || ''} onChange={(e) => poner({ almacen: Number(e.target.value) || 0 })} aria-label="Almacén">
-          <option value="">Todos los almacenes</option>{op.almacenes.map((a) => <option key={a.id} value={a.id}>{a.nombre}</option>)}</select>
-        <select className="ck-select" value={f.area} onChange={(e) => poner({ area: e.target.value })} aria-label="Área"><option value="">Todas las áreas</option>{op.areas.map((a) => <option key={a}>{a}</option>)}</select>
-        {!mov && <select className="ck-select" value={f.orden} onChange={(e) => poner({ orden: e.target.value as FiltrosInv['orden'] })} aria-label="Ordenar">
-          {ORDENES_INV.map(([v, l]) => <option key={v} value={v}>{l}</option>)}</select>}
+    <Tarjeta como="section" libre clase="flex flex-col gap-4 p-4" role="search" aria-label="Buscar y filtrar el inventario">
+      <div className="flex flex-wrap items-center justify-end gap-2 max-sm:*:basis-full">
+        <Buscador id="ivBuscar" valor={q} onCambiar={setQ} tecla="/" etiqueta="Buscar en el inventario" clase="basis-72"
+          placeholder={mov ? 'Artículo, comprobante, referencia o persona…' : 'Artículo, código, código de barras, marca, proveedor o ubicación…'} />
+        <Seleccion aria-label="Almacén" className="min-w-0 basis-48" valor={f.almacen ? String(f.almacen) : ''} onCambiar={(v) => poner({ almacen: Number(v) || 0 })}
+          opciones={[{ valor: '', etiqueta: 'Todos los almacenes' }, ...op.almacenes.map((a) => ({ valor: String(a.id), etiqueta: a.nombre }))]} />
+        <Seleccion aria-label="Área" className="min-w-0 basis-48" valor={f.area} onCambiar={(v) => poner({ area: v })} opciones={todas(op.areas, 'Todas las áreas')} />
+        {!mov && <Seleccion aria-label="Ordenar" className="min-w-0 basis-48" valor={f.orden} onCambiar={(v) => poner({ orden: v as FiltrosInv['orden'] })} opciones={ORDENES_INV.map(([v, l]) => ({ valor: v, etiqueta: l }))} />}
         {mov && <>
           <Segmentado opciones={TIPOS} valor={f.tipo} onCambiar={(v) => poner({ tipo: v as FiltrosInv['tipo'] })} />
-          <span className="iv-fechas"><label className="iv-fecha"><span>Desde</span><input type="date" className="ck-input ck-date" value={f.desde} max={f.hasta || undefined} onChange={(e) => poner({ desde: e.target.value })} /></label>
-          <label className="iv-fecha"><span>Hasta</span><input type="date" className="ck-input ck-date" value={f.hasta} min={f.desde || undefined} onChange={(e) => poner({ hasta: e.target.value })} /></label></span>
+          <span className="flex flex-wrap gap-2 max-sm:*:flex-1"><Fecha aria-label="Desde" placeholder="Desde" valor={f.desde} max={f.hasta || undefined} onCambiar={(v) => poner({ desde: v })} />
+            <Fecha aria-label="Hasta" placeholder="Hasta" valor={f.hasta} min={f.desde || undefined} onCambiar={(v) => poner({ hasta: v })} /></span>
         </>}
         <BotonIcono icono="filter-x" etiqueta="Quitar filtros" disabled={!hay} onClick={quitar} />
       </div>
       {!!r?.categorias.length && <CategoriasInv cats={r.categorias} activa={f.categoria} elegir={(c) => poner({ categoria: c })} />}
-    </section>
+    </Tarjeta>
   );
 }

@@ -1,17 +1,17 @@
 {
   "fecha": "2026-12-25",
   "totales": {
-    "hojas": 118,
-    "lineas": 9611,
-    "hex": 1240,
-    "important": 183,
-    "medias": 387,
+    "hojas": 111,
+    "lineas": 9128,
+    "hex": 1180,
+    "important": 167,
+    "medias": 360,
     "lineasPhp": 2443,
-    "hojasEnModulos": 51,
-    "variablesUnicas": 789,
-    "clasesPisadas": 146,
-    "estiloEnLinea": 383,
-    "hexEnTsxModulos": 263,
+    "hojasEnModulos": 44,
+    "variablesUnicas": 816,
+    "clasesPisadas": 141,
+    "estiloEnLinea": 358,
+    "hexEnTsxModulos": 256,
     "claseArbitraria": 0
   },
   "porCapa": {
@@ -58,23 +58,23 @@
       "medias": 6
     },
     "modulo": {
-      "hojas": 51,
-      "lineas": 4973,
-      "hex": 796,
-      "important": 93,
-      "medias": 206
+      "hojas": 44,
+      "lineas": 4488,
+      "hex": 736,
+      "important": 77,
+      "medias": 179
     },
     "otra": {
       "hojas": 2,
-      "lineas": 70,
+      "lineas": 72,
       "hex": 1,
       "important": 0,
       "medias": 1
     },
     "nuevo": {
-      "hojas": 50,
-      "lineas": 6770,
-      "hex": 351,
+      "hojas": 52,
+      "lineas": 6965,
+      "hex": 370,
       "important": 12,
       "medias": 87
     }
@@ -105,13 +105,6 @@
     "modulos/docmed/docmed.css",
     "modulos/docmed/envio/envio.css",
     "modulos/docmed/visor/visor.css",
-    "modulos/inventario/compras/compras.css",
-    "modulos/inventario/inventario-2.css",
-    "modulos/inventario/inventario.css",
-    "modulos/items/arrastre/arrastre.css",
-    "modulos/items/clasif/clasif.css",
-    "modulos/items/items.css",
-    "modulos/items/masivos/masivos.css",
     "modulos/medicolegal/firma/css/ci-1.css",
     "modulos/medicolegal/firma/css/ci-2.css",
     "modulos/medicolegal/firma/css/ci-3.css",
@@ -149,18 +142,6 @@
       "hojas": 3,
       "lineasCss": 373,
       "hex": 55,
-      "important": 1
-    },
-    "items": {
-      "hojas": 4,
-      "lineasCss": 245,
-      "hex": 31,
-      "important": 15
-    },
-    "inventario": {
-      "hojas": 3,
-      "lineasCss": 240,
-      "hex": 29,
       "important": 1
     },
     "docmed": {
@@ -260,6 +241,18 @@
       "important": 0
     },
     "historia": {
+      "hojas": 1,
+      "lineasCss": 17,
+      "hex": 0,
+      "important": 0
+    },
+    "inventario": {
+      "hojas": 1,
+      "lineasCss": 17,
+      "hex": 0,
+      "important": 0
+    },
+    "items": {
       "hojas": 1,
       "lineasCss": 17,
       "hex": 0,

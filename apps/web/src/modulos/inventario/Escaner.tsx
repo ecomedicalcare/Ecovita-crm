@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
-import { Boton, Icono, Modal } from '@/kit';
+import { Boton, Modal } from '@/kit';
+import { Vacio } from '@/components/ecognia/Vacio';
 
 /**
  * Escáner con la cámara (mejora M7): lee códigos de barras de productos (EAN, UPC, Code 128/39, ITF, QR, DataMatrix) del video
@@ -47,11 +48,10 @@ export function Escaner({ abierto, onCerrar, onCodigo }: { abierto: boolean; onC
   return (
     <Modal abierto={abierto} onCerrar={onCerrar} titulo="Escanear código de barras" subtitulo="Apunta la cámara al código del producto; se lee solo." icono="scan-barcode" tamano="sm"
       pie={<Boton variante="ghost" onClick={onCerrar}>Cancelar</Boton>}>
-      <div className="iv-cam">
-        {estado === 'error' ? <div className="ck-empty"><div className="ck-empty__ico"><Icono n="camera-off" /></div><div className="ck-empty__t">No se pudo abrir la cámara</div>
-          <div className="ck-empty__s">Revisa el permiso de la cámara en el navegador o usa el lector USB.</div></div>
-          : <><video ref={video} playsInline muted className="iv-cam__v" /><span className="iv-cam__marco" aria-hidden="true" />{estado === 'abriendo' && <span className="iv-cam__msg">Abriendo la cámara…</span>}</>}
-      </div>
+      {estado === 'error' ? <Vacio caso="error" icono="camera-off" titulo="No se pudo abrir la cámara" detalle="Revisa el permiso de la cámara en el navegador o usa el lector USB." />
+        : <div className="relative grid aspect-4/3 place-items-center overflow-hidden rounded-lg bg-black">
+          <video ref={video} playsInline muted className="size-full object-cover" /><span className="iv-marco-camara" aria-hidden="true" />
+          {estado === 'abriendo' && <span className="absolute bottom-4 text-sm text-white">Abriendo la cámara…</span>}</div>}
     </Modal>
   );
 }

@@ -8,7 +8,7 @@ import { nf } from './formato';
  * (mismo aspecto); `tw-fin` las pasa a Tailwind en un solo lugar.
  */
 
-type Contenedor = 'section' | 'article' | 'div' | 'aside' | 'main' | 'button';
+type Contenedor = 'section' | 'article' | 'div' | 'aside' | 'main' | 'button' | 'form';
 
 /**
  * Tarjeta del kit. Por defecto es una sección con su relleno (24 px; 16 en el celular) y sus grupos separados; `apilada`

@@ -55,8 +55,12 @@ export function CeldaTitulo({ clase, children }: { clase?: string; children: Rea
   return <div className={cn('ck-fila__main ck-fila__t', clase)} role="cell">{children}</div>;
 }
 
-export function Fila({ clase, marcada, color, onAbrir, children }: {
+export function Fila({ clase, marcada, color, onAbrir, titulo, datos, children }: {
   clase?: string;
+  /** Ayuda al pasar el mouse (p. ej. «arrastra para cambiar el código»). */
+  titulo?: string;
+  /** Atributos `data-*` que usa la página (arrastre, animación FLIP). */
+  datos?: Record<`data-${string}`, string | number | undefined>;
   /** Elegida en la selección múltiple. */
   marcada?: boolean;
   /** Color del estado: la franja fina del borde izquierdo. */
@@ -66,7 +70,7 @@ export function Fila({ clase, marcada, color, onAbrir, children }: {
   children: ReactNode;
 }) {
   return (
-    <div role="row" aria-selected={marcada} className={cn('ck-fila', onAbrir && 'is-click', marcada && 'is-sel', clase)}
+    <div role="row" aria-selected={marcada} title={titulo} {...datos} className={cn('ck-fila', onAbrir && 'is-click', marcada && 'is-sel', clase)}
       style={color ? ({ '--k': color } as CSSProperties) : undefined}
       onClick={onAbrir && ((e) => { if (!(e.target as HTMLElement).closest('a, button, input, label')) onAbrir(); })}>{children}</div>
   );
@@ -80,8 +84,9 @@ export function CeldaPrincipal({ inicio, nombre, onAbrir, href, detalle, junto }
   /** Datos cortos que van en la misma línea del nombre (código, socio…), en gris pequeño. */
   junto?: ReactNode;
 }) {
-  const n = href ? <Link className="ck-rec__name ck-link inline" to={href}>{nombre}</Link> : onAbrir
-    ? <button type="button" className="ck-rec__name ck-link inline text-left" onClick={onAbrir}>{nombre}</button>
+  const n = href ? <Link className="ck-rec__name ck-link inline pointer-coarse:py-3" to={href}>{nombre}</Link> : onAbrir
+    // en táctil el nombre gana alto de toque sin mover la fila (relleno en un elemento en línea; Carlos, 25-dic-2026)
+    ? <button type="button" className="ck-rec__name ck-link inline text-left pointer-coarse:py-3" onClick={onAbrir}>{nombre}</button>
     : <span className="ck-rec__name inline">{nombre}</span>;
   return (
     <div className="ck-fila__main ck-rec" role="cell">

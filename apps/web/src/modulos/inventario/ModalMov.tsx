@@ -1,6 +1,8 @@
 import { useEffect, useRef, useState } from 'react';
 import { SUBTIPOS_INV, type OpcionesInv } from '@ecovita/shared';
-import { Alternar, Boton, Icono, Modal, confirmar, toast } from '@/kit';
+import { Alternar, Boton, Campo, CampoArea, Modal, Seleccion, confirmar, toast } from '@/kit';
+import { Chip } from '@/components/ecognia/Chips';
+import { ACCIONES, CASILLA, FORM, PIE, REJILLA_3, TOTAL } from './clases';
 import { registrar, type PedidoMov, type TipoMovUi } from './api';
 import { Firmas, type FirmasRef } from './Firmas';
 import { Lineas, nuevaLinea, type LineaMov } from './Lineas';
@@ -53,35 +55,33 @@ export function ModalMov({ pedido, op, onCerrar, comprobante }: Props) {
     } catch (x) { toast('error', err(x, 'No se pudo registrar.')); } finally { setOcupado(false); }
   };
   const subs = trf ? [] : Object.entries(SUBTIPOS_INV[tipo]);
-  const selAlm = (v: number, set: (n: number) => void, l: string, excluir = 0, vacio = '') => (
-    <label className="ck-field"><span className="ck-label">{l}</span><select className="ck-select" value={v || ''} onChange={(e) => set(Number(e.target.value) || 0)}>
-      {vacio && <option value="">{vacio}</option>}{op.almacenes.filter((a) => a.id !== excluir).map((a) => <option key={a.id} value={a.id}>{a.nombre}</option>)}</select></label>);
+  const opAlm = (excluir = 0) => op.almacenes.filter((a) => a.id !== excluir).map((a) => ({ valor: String(a.id), etiqueta: a.nombre }));
   return (
     <Modal abierto={!!pedido} onCerrar={onCerrar} antesDeCerrar={antesDeCerrar} tamano="xl" acento={color} icono={ico} titulo={tit} subtitulo={subt}
-      pie={<div className="iv-pie"><span className="iv-pie__tot"><small>{lineas.length} línea(s) · {cant(piezas)} unidad(es)</small><b>{rd(total)}</b></span>
-        <span className="iv-pie__r"><Boton variante="ghost" onClick={onCerrar}>Cancelar</Boton>
+      pie={<div className={PIE}><span className={TOTAL}><small>{lineas.length} línea(s) · {cant(piezas)} unidad(es)</small><b>{rd(total)}</b></span>
+        <span className={ACCIONES}><Boton variante="ghost" onClick={onCerrar}>Cancelar</Boton>
           <Boton variante="primary" icono="check" ocupado={ocupado} disabled={!lineas.length} onClick={() => void guardar()}>{trf ? 'Transferir' : `Registrar ${ent ? 'entrada' : 'salida'}`}</Boton></span></div>}>
-      <div className="iv-form">
-        <div className="iv-mov-cab">
+      <div className={FORM}>
+        <div className="flex flex-col items-start gap-2">
           <Alternar opciones={[{ valor: 'entrada', etiqueta: 'Entrada', icono: 'package-plus' }, { valor: 'salida', etiqueta: 'Salida', icono: 'package-minus' },
             { valor: 'transferencia', etiqueta: 'Transferencia', icono: 'arrow-right-left' }]} valor={tipo} onCambiar={(v) => cambiarTipo(v as TipoMovUi)} etiqueta="Tipo de movimiento" />
-          {!trf && <div className="iv-motivos" role="radiogroup" aria-label="Motivo">{subs.map(([k, s]) => (
-            <button key={k} type="button" role="radio" aria-checked={sub === k} className={`iv-motivo${sub === k ? ' is-on' : ''}`} onClick={() => setSub(k)}><Icono n={s.ico} /> {s.l}</button>))}</div>}
+          {!trf && <div className="flex flex-wrap gap-2" role="radiogroup" aria-label="Motivo">{subs.map(([k, s]) => (
+            <Chip key={k} role="radio" aria-checked={sub === k} aria-pressed={undefined} seleccionado={sub === k} icono={s.ico} onClick={() => setSub(k)}>{s.l}</Chip>))}</div>}
         </div>
-        <div className="ck-grid ck-grid--3">
-          {selAlm(alm, cambiarAlm, ent ? 'Almacén que recibe' : 'Sale de')}
-          {trf && selAlm(dest, setDest, 'Almacén que recibe', alm, 'Elige el almacén…')}
-          {ent && <label className="ck-field"><span className="ck-label">Proveedor</span><input className="ck-input" value={d.proveedor} maxLength={150} list="ivProvM" placeholder="Opcional" onChange={(e) => poner('proveedor', e.target.value)} /></label>}
-          {tipo === 'salida' && <label className="ck-field"><span className="ck-label">Área que recibe{!SIN_AREA.includes(sub) && <span className="req"> *</span>}</span>
-            <select className="ck-select" value={d.area_destino} onChange={(e) => poner('area_destino', e.target.value)}><option value="">{SIN_AREA.includes(sub) ? 'No aplica' : 'Elige el área…'}</option>{op.areas.map((a) => <option key={a}>{a}</option>)}</select></label>}
-          <label className="ck-field"><span className="ck-label">{ent ? 'Quién entrega' : 'Quién recibe'}</span><input className="ck-input" value={d.receptor_nombre} maxLength={150} placeholder={ent ? 'Opcional' : 'Nombre de quien retira'} onChange={(e) => poner('receptor_nombre', e.target.value)} /></label>
-          <label className="ck-field"><span className="ck-label">Referencia</span><input className="ck-input" value={d.referencia} maxLength={100} placeholder={ent ? 'Factura, conduce u orden…' : 'Solicitud, estudio…'} onChange={(e) => poner('referencia', e.target.value)} /></label>
+        <div className={REJILLA_3}>
+          <Seleccion etiqueta={ent ? 'Almacén que recibe' : 'Sale de'} valor={String(alm || '')} onCambiar={(v) => cambiarAlm(Number(v) || 0)} opciones={opAlm()} />
+          {trf && <Seleccion etiqueta="Almacén que recibe" obligatorio valor={dest ? String(dest) : ''} onCambiar={(v) => setDest(Number(v) || 0)} placeholder="Elige el almacén…" opciones={opAlm(alm)} />}
+          {ent && <Campo etiqueta="Proveedor" value={d.proveedor} maxLength={150} list="ivProvM" placeholder="Opcional" onChange={(e) => poner('proveedor', e.target.value)} />}
+          {tipo === 'salida' && <Seleccion etiqueta="Área que recibe" obligatorio={!SIN_AREA.includes(sub)} valor={d.area_destino} onCambiar={(v) => poner('area_destino', v)}
+            placeholder={SIN_AREA.includes(sub) ? 'No aplica' : 'Elige el área…'} opciones={[...(SIN_AREA.includes(sub) ? [{ valor: '', etiqueta: 'No aplica' }] : []), ...op.areas.map((a) => ({ valor: a, etiqueta: a }))]} />}
+          <Campo etiqueta={ent ? 'Quién entrega' : 'Quién recibe'} value={d.receptor_nombre} maxLength={150} placeholder={ent ? 'Opcional' : 'Nombre de quien retira'} onChange={(e) => poner('receptor_nombre', e.target.value)} />
+          <Campo etiqueta="Referencia" value={d.referencia} maxLength={100} placeholder={ent ? 'Factura, conduce u orden…' : 'Solicitud, estudio…'} onChange={(e) => poner('referencia', e.target.value)} />
         </div>
         <datalist id="ivProvM">{op.proveedores.map((x) => <option key={x} value={x} />)}</datalist>
         <Lineas tipo={tipo} almacen={alm} lineas={lineas} setLineas={setLineas} />
-        <label className="ck-field"><span className="ck-label">Notas</span><textarea className="ck-textarea" rows={2} maxLength={2000} value={d.notas} placeholder="Opcional" onChange={(e) => poner('notas', e.target.value)} /></label>
-        <div className="iv-firmar">
-          <label className="iv-check"><input type="checkbox" checked={firmar} onChange={(e) => setFirmar(e.target.checked)} /> <span><b>Firmar en pantalla</b><small>Firmas de quien entrega y quien recibe en el comprobante</small></span></label>
+        <CampoArea etiqueta="Notas" rows={2} maxLength={2000} value={d.notas} placeholder="Opcional" onChange={(e) => poner('notas', e.target.value)} />
+        <div className="flex flex-col gap-4 border-t border-dashed border-border pt-4">
+          <label className={CASILLA}><input type="checkbox" checked={firmar} onChange={(e) => setFirmar(e.target.checked)} /> <span><b>Firmar en pantalla</b><small>Firmas de quien entrega y quien recibe en el comprobante</small></span></label>
           {firmar && <Firmas ref={firmas} activo={firmar} tipo={ent ? 'entrada' : 'salida'} responsable={op.usuario} receptor={d.receptor_nombre} />}
         </div>
       </div>

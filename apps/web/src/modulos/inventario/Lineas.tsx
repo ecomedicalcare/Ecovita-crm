@@ -1,6 +1,10 @@
 import { useEffect, useRef, useState } from 'react';
 import type { ArticuloInv, LoteInv } from '@ecovita/shared';
-import { BotonIcono, Icono, toast } from '@/kit';
+import { BotonIcono, CajaBusqueda, Campo, Codigo, Fecha, Icono, Seleccion, toast } from '@/kit';
+import { CajaIcono } from '@/components/ecognia/Insignias';
+import { Input } from '@/components/ui/input';
+import { cn } from '@/lib/utils';
+import { SUB } from './clases';
 import { buscar, lotes as pedirLotes, type TipoMovUi } from './api';
 import { Escaner, hayCamara } from './Escaner';
 import { cant, rd } from './util';
@@ -13,6 +17,9 @@ import { cant, rd } from './util';
 export interface LineaMov { a: ArticuloInv; cantidad: string; costo: string; lote: string; vencimiento: string; lote_id: string }
 interface Props { tipo: TipoMovUi; almacen: number; lineas: LineaMov[]; setLineas: (l: LineaMov[]) => void; /** Orden de compra: sin lote ni vencimiento (se ponen al recibir). */ compra?: boolean }
 export const nuevaLinea = (a: ArticuloInv, cantidad = 1, loteId = 0): LineaMov => ({ a, cantidad: cantidad > 0 ? String(cantidad) : '1', costo: a.costo_unitario ? String(Math.round(a.costo_unitario * 100) / 100) : '', lote: '', vencimiento: '', lote_id: loteId ? String(loteId) : '' });
+/** Lista de resultados de la búsqueda, debajo del campo. */
+const LISTA = 'absolute inset-x-0 top-full z-20 m-0 mt-1 grid max-h-72 list-none gap-0.5 overflow-y-auto rounded-lg border border-border bg-popover p-1 shadow-lg';
+const OPCION = 'flex cursor-pointer items-center gap-2 rounded-md px-2 py-2 hover:bg-muted';
 const fdo = (f: string | null) => (f ? f.split('-').reverse().join('/') : 'sin vencimiento');
 
 export function Lineas({ tipo, almacen, lineas, setLineas, compra }: Props) {
@@ -42,44 +49,46 @@ export function Lineas({ tipo, almacen, lineas, setLineas, compra }: Props) {
   };
   const poner = (i: number, c: Partial<LineaMov>) => setLineas(lineas.map((l, j) => (j === i ? { ...l, ...c } : l)));
   return (
-    <div className="iv-lineas">
-      <div className="iv-buscar">
-        <div className="ck-search"><Icono n="search" />
-          <input ref={inp} className="ck-input" type="search" value={q} placeholder="Busca o escanea un artículo (nombre, código o código de barras)…" aria-label="Agregar artículo" autoComplete="off"
-            role="combobox" aria-expanded={abierto && res.length > 0} aria-controls="ivBusRes" onChange={(e) => setQ(e.target.value)} onBlur={() => window.setTimeout(() => setAbierto(false), 150)}
+    <div className="flex flex-col gap-2">
+      <div className="flex items-start gap-2">
+        <CajaBusqueda clase="min-w-0 flex-1">
+          <Input ref={inp} className="pl-10" type="search" value={q} placeholder="Busca o escanea un artículo (nombre, código o código de barras)…" aria-label="Agregar artículo" autoComplete="off"
+            role="combobox" aria-expanded={abierto && res.length > 0} aria-controls="ivBusRes" aria-activedescendant={abierto && res[act] ? `ivBus${res[act]!.id}` : undefined}
+            onChange={(e) => setQ(e.target.value)} onBlur={() => window.setTimeout(() => setAbierto(false), 150)}
             onKeyDown={(e) => {
               if (e.key === 'ArrowDown') { e.preventDefault(); setAct((x) => Math.min(res.length - 1, x + 1)); }
               if (e.key === 'ArrowUp') { e.preventDefault(); setAct((x) => Math.max(0, x - 1)); }
               if (e.key === 'Enter') { e.preventDefault(); const t = q.trim(); if (!t) return; const x = res.find((a) => a.codigo.toUpperCase() === t.toUpperCase() || a.codigo_barras === t); if (x) agregar(x); else if (res[act] && abierto) agregar(res[act]!); else void exacto(t); }
               if (e.key === 'Escape') setAbierto(false);
             }} />
-          {abierto && res.length > 0 && <ul className="ck-ac iv-ac" id="ivBusRes" role="listbox">{res.map((a, i) => (
-            <li key={a.id} role="option" aria-selected={i === act} className={`ck-ac__item${i === act ? ' is-hl' : ''}`} onMouseDown={(e) => { e.preventDefault(); agregar(a); }}>
-              <span className="iv-ac__ico" style={{ ['--k' as string]: a.cat_color }}><Icono n={a.cat_ico} /></span>
-              <span className="ck-ac__t"><b>{a.nombre}</b><small><span className="ck-code">{a.codigo}</span> · Hay {cant(a.stock_actual)} {a.unidad}{a.ubicacion ? ` · ${a.ubicacion}` : ''}</small></span></li>))}</ul>}
-        </div>
+          {abierto && res.length > 0 && <ul className={LISTA} id="ivBusRes" role="listbox" aria-label="Artículos encontrados">{res.map((a, i) => (
+            <li key={a.id} id={`ivBus${a.id}`} role="option" aria-selected={i === act} className={cn(OPCION, i === act && 'bg-muted')} onMouseDown={(e) => { e.preventDefault(); agregar(a); }}>
+              <CajaIcono icono={a.cat_ico} color={a.cat_color} />
+              <span className="grid min-w-0"><b className="truncate text-sm">{a.nombre}</b><small className={SUB}><Codigo>{a.codigo}</Codigo> · Hay {cant(a.stock_actual)} {a.unidad}{a.ubicacion ? ` · ${a.ubicacion}` : ''}</small></span></li>))}</ul>}
+        </CajaBusqueda>
         {hayCamara() && <BotonIcono icono="scan-barcode" etiqueta="Escanear con la cámara" onClick={() => setCam(true)} />}
       </div>
-      {lineas.length ? <ol className={`iv-lins${ent ? ' is-ent' : ''}${compra ? ' is-oc' : ''}`}>{lineas.map((l, i) => {
+      {lineas.length ? <ol className="m-0 flex list-none flex-col gap-2 p-0">{lineas.map((l, i) => {
         const c = Number(l.cantidad) || 0, hay = ent ? l.a.stock_actual : hayEn(l), falta = !ent && hay != null && c > hay, costo = ent ? Number(l.costo) || l.a.costo_unitario : l.a.costo_unitario;
         const xs = lts[`${l.a.id}:${almacen}`] ?? [];
         return (
-          <li key={l.a.id} className={`iv-lin${falta ? ' is-falta' : ''}`} style={{ ['--k' as string]: l.a.cat_color }}>
-            <span className="iv-lin__art"><span className="iv-ac__ico"><Icono n={l.a.cat_ico} /></span><span><b>{l.a.nombre}</b>
-              <small><span className="ck-code">{l.a.codigo}</span> · {hay == null ? '…' : `Hay ${cant(hay)} ${l.a.unidad}${ent ? '' : ' aquí'}`}{compra && l.a.sugerido > 0 ? ` · sugerido ${cant(l.a.sugerido)}` : ''}{falta ? ' · no alcanza' : ''}</small></span></span>
-            <label className="iv-lin__f"><span>Cantidad</span><input className="ck-input" type="number" min="0.01" step="0.01" inputMode="decimal" value={l.cantidad} max={!ent ? l.a.stock_actual : undefined}
-              onChange={(e) => poner(i, { cantidad: e.target.value })} aria-label={`Cantidad de ${l.a.nombre}`} /></label>
-            {!ent && <label className="iv-lin__f iv-lin__lote"><span>Lote</span><select className="ck-select" value={l.lote_id} onChange={(e) => poner(i, { lote_id: e.target.value })} aria-label={`Lote de ${l.a.nombre}`}>
-              <option value="">El que vence primero</option>{xs.map((x) => <option key={x.id} value={x.id}>{x.lote || 'Sin lote'} · {fdo(x.vencimiento)} · {cant(x.cantidad)}</option>)}</select></label>}
+          <li key={l.a.id} className={cn('grid grid-cols-2 items-end gap-2 rounded-lg border p-4 lg:grid-cols-iv-linea', ent && !compra && 'lg:grid-cols-iv-linea-ent', ent && compra && 'lg:grid-cols-iv-oc',
+            falta ? 'border-destructive bg-destructive/5' : 'border-border bg-card')}>
+            <span className="col-span-full flex min-w-0 items-center gap-2 self-center lg:col-span-1"><CajaIcono icono={l.a.cat_ico} color={l.a.cat_color} /><span className="grid min-w-0"><b className="truncate text-sm">{l.a.nombre}</b>
+              <small className={falta ? 'text-xs font-bold text-destructive-texto' : SUB}><Codigo>{l.a.codigo}</Codigo> · {hay == null ? '…' : `Hay ${cant(hay)} ${l.a.unidad}${ent ? '' : ' aquí'}`}{compra && l.a.sugerido > 0 ? ` · sugerido ${cant(l.a.sugerido)}` : ''}{falta ? ' · no alcanza' : ''}</small></span></span>
+            <Campo etiqueta="Cantidad" type="number" min="0.01" step="0.01" inputMode="decimal" value={l.cantidad} max={!ent ? l.a.stock_actual : undefined}
+              onChange={(e) => poner(i, { cantidad: e.target.value })} aria-label={`Cantidad de ${l.a.nombre}`} />
+            {!ent && <Seleccion etiqueta="Lote" aria-label={`Lote de ${l.a.nombre}`} valor={l.lote_id} onCambiar={(v) => poner(i, { lote_id: v })}
+              opciones={[{ valor: '', etiqueta: 'El que vence primero' }, ...xs.map((x) => ({ valor: String(x.id), etiqueta: `${x.lote || 'Sin lote'} · ${fdo(x.vencimiento)} · ${cant(x.cantidad)}` }))]} />}
             {ent && <>
-              <label className="iv-lin__f"><span>Costo RD$</span><input className="ck-input" type="number" min="0" step="0.01" inputMode="decimal" value={l.costo} placeholder={String(l.a.costo_unitario)} onChange={(e) => poner(i, { costo: e.target.value })} /></label>
-              {!compra && <label className="iv-lin__f"><span>Lote</span><input className="ck-input" value={l.lote} maxLength={60} placeholder="Opcional" onChange={(e) => poner(i, { lote: e.target.value })} /></label>}
-              {!compra && <label className="iv-lin__f"><span>Vence</span><input className="ck-input ck-date" type="date" value={l.vencimiento} onChange={(e) => poner(i, { vencimiento: e.target.value })} /></label>}
+              <Campo etiqueta="Costo RD$" type="number" min="0" step="0.01" inputMode="decimal" value={l.costo} placeholder={String(l.a.costo_unitario)} onChange={(e) => poner(i, { costo: e.target.value })} aria-label={`Costo de ${l.a.nombre}`} />
+              {!compra && <Campo etiqueta="Lote" value={l.lote} maxLength={60} placeholder="Opcional" onChange={(e) => poner(i, { lote: e.target.value })} aria-label={`Lote de ${l.a.nombre}`} />}
+              {!compra && <Fecha etiqueta="Vence" valor={l.vencimiento} onCambiar={(v) => poner(i, { vencimiento: v })} />}
             </>}
-            <span className="iv-lin__sub"><small>Subtotal</small><b>{rd(c * costo)}</b></span>
-            <BotonIcono icono="x" etiqueta="Quitar línea" onClick={() => setLineas(lineas.filter((_, j) => j !== i))} />
+            <span className="grid text-left tabular-nums lg:text-right"><small className={SUB}>Subtotal</small><b className="text-sm">{rd(c * costo)}</b></span>
+            <BotonIcono icono="x" etiqueta={`Quitar ${l.a.nombre}`} onClick={() => setLineas(lineas.filter((_, j) => j !== i))} />
           </li>);
-      })}</ol> : <p className="iv-lins__vacio"><Icono n="scan-barcode" /> Agrega artículos buscándolos o escaneando su código. Puedes registrar varios en el mismo comprobante.</p>}
+      })}</ol> : <p className="m-0 flex items-center justify-center gap-2 rounded-lg border border-dashed border-border p-6 text-center text-sm text-muted-foreground [&>svg]:size-4 [&>svg]:flex-none"><Icono n="scan-barcode" /> Agrega artículos buscándolos o escaneando su código. Puedes registrar varios en el mismo comprobante.</p>}
       <Escaner abierto={cam} onCerrar={() => setCam(false)} onCodigo={(c) => { setCam(false); void exacto(c); }} />
     </div>
   );

@@ -91,12 +91,18 @@ export function Modal({
   if (!montado) return null;
 
   const estilo = acento ? ({ '--ck-acc': acento } as CSSProperties) : undefined;
+  // El pie va DENTRO del <form> (display: contents) para que su botón submit envíe y Enter funcione (BTN-001, 25-dic).
+  const pieDiv = pie && <div className="ck-modal__foot">{pie}</div>;
   const cuerpo = onSubmit ? (
-    <form className="ck-modal__body" autoComplete="off" noValidate onSubmit={onSubmit}>
-      {children}
+    <form className="contents" autoComplete="off" noValidate onSubmit={onSubmit}>
+      <div className="ck-modal__body">{children}</div>
+      {pieDiv}
     </form>
   ) : (
-    <div className="ck-modal__body">{children}</div>
+    <>
+      <div className="ck-modal__body">{children}</div>
+      {pieDiv}
+    </>
   );
 
   return (
@@ -174,7 +180,6 @@ export function Modal({
             </div>
             <ContenedorFlotante.Provider value={caja}>
               {cuerpo}
-              {pie && <div className="ck-modal__foot">{pie}</div>}
             </ContenedorFlotante.Provider>
           </D.Content>
         </D.Overlay>

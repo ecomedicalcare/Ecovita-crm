@@ -156,3 +156,19 @@ if (!(await get('compras/lista')).items?.length) {
   }
 }
 console.log(`✓ ${fin} gastos y compras ficticios nuevos`);
+
+// Inventario médico (Parte B, 25-dic): catálogo sugerido de tres categorías, entradas con lote y vencimiento, salidas y un
+// artículo agotado, para ver existencias, cobertura, vencimientos y movimientos. Cantidades inventadas.
+let inv = 0;
+if (!(await get('inventario/movimientos')).total) {
+  await post('inventario/cargar_catalogo', { categorias: ['Contraste', 'Material Gastable', 'Limpieza y desinfección'] });
+  const arts = (await get('inventario/listar?orden=nombre')).items ?? [];
+  const ent = arts.slice(0, 12).map((a, k) => ({ articulo_id: a.id, cantidad: k % 4 === 0 ? 2 : 15 + k * 3, costo_unitario: a.costo_unitario || 100,
+    lote: `L-${2600 + k}`, vencimiento: k % 3 === 0 ? dia(20 + k * 4) : dia(300 + k * 10) }));
+  const [se] = await post('inventario/registrar', { doc: { tipo: 'entrada', subtipo: 'compra', proveedor: 'Distribuidora Ficticia del Caribe 02', referencia: 'FAC-0001' }, lineas: ent });
+  if (se === 200) inv++;
+  const [ss] = await post('inventario/registrar', { doc: { tipo: 'salida', subtipo: 'consumo', area_destino: arts[1]?.area || 'Tomografía', receptor_nombre: 'Técnica de prueba' },
+    lineas: arts.slice(1, 6).map((a) => ({ articulo_id: a.id, cantidad: 1 })) });
+  if (ss === 200) inv++;
+}
+console.log(`✓ ${inv} comprobantes de inventario ficticios`);

@@ -85,21 +85,26 @@ export function CajaIcono({
   icono,
   tamano = 'md',
   tono = 'neutro',
+  color,
   className,
 }: {
   icono: string;
   tamano?: keyof typeof CAJA;
   tono?: Tono;
+  /** Color propio (categoría de inventario, tipo de ítem) en lugar de un tono: tinte suave y el ícono en ese color. */
+  color?: string;
   className?: string;
 }) {
   return (
     <span
       aria-hidden
+      style={conColor(color)}
       className={cn(
         'grid flex-none place-items-center border',
         CAJA[tamano],
-        SUAVE[tono],
-        tono === 'neutro' ? 'border-transparent text-muted-foreground' : TEXTO[tono],
+        color
+          ? 'border-k/25 bg-k/12 text-k'
+          : cn(SUAVE[tono], tono === 'neutro' ? 'border-transparent text-muted-foreground' : TEXTO[tono]),
         className,
       )}
     >
