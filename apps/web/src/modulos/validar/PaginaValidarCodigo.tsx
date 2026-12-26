@@ -5,7 +5,7 @@ import { ErrorValidacion, PaginaValidacion } from '@/components/ecognia/Validaci
 
 /**
  * Validación pública única (qr-1, Q1 de Carlos, 18-dic-2026): /validar/:codigo, con el tipo delante del token
- * (IN-, CE-, EV-, PA-, RS-, ML-). Cada tipo abre su página con el mismo diseño (components/ecognia/Validacion). Los QR
+ * (IN-, CE-, EV-, PA-, RS-, ML-, NE-). Cada tipo abre su página con el mismo diseño (components/ecognia/Validacion). Los QR
  * ya impresos con la dirección vieja (/validar/<tipo>?token=…) llegan aquí por RedirigirValidar.
  */
 const PAGINAS: Record<TipoValidacion, ComponentType<{ token: string }>> = {
@@ -15,6 +15,7 @@ const PAGINAS: Record<TipoValidacion, ComponentType<{ token: string }>> = {
   pacs: lazy(() => import('@/modulos/pacs/validar/PaginaValidarPacs')),
   'reporte-salud': lazy(() => import('@/modulos/reporte-salud/validar/PaginaValidarRs')),
   'medico-legal': lazy(() => import('@/modulos/medicolegal/validar/PaginaValidarDl')),
+  nota: lazy(() => import('@/modulos/notas/validar/PaginaValidarNota')),
 };
 
 export default function PaginaValidarCodigo() {

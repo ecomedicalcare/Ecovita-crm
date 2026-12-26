@@ -47,10 +47,21 @@ export interface DocNota {
   medico: { titulo: string; nombre: string; especialidad: string; exequatur: string; cmd: string; cedula: string; firma: string | null; sello: string | null; sello_forma: string } | null;
   /** fin-13d (D7): la entrega de la orden de su evaluación o consulta está retenida; el PDF sale sin firma ni sello. */
   retenido?: string | null;
+  /** fcu-6: token del QR de validación (/validar/NE-…); solo en la nota firmada y no retenida. */
+  qr?: string | null;
 }
 /** Lo común a todas las notas del pedido (centro y ajustes del PDF). */
 export interface PdfNotas {
   docs: DocNota[];
   centro: { nombre: string; comercial: string; slogan: string; direccion: string; telefono: string; whatsapp: string; rnc: string; email: string; web: string; logo: string | null; sello: string | null; sello_mm: number };
   cfg: { firma: boolean; sello: boolean; sello_pos: 'debajo' | 'lado'; firma_w: number; firma_h: number; sello_mm: number; sello_w: number; sello_h: number };
+}
+
+/** fcu-6: validación pública del QR de una nota (/validar/NE-…). Sin datos clínicos: estado, fechas, paciente enmascarado y médico. */
+export interface ValidarNota {
+  estado: 'firmada' | 'anulada' | 'sin_firmar';
+  codigo: string; fecha: string; firmado: string | null;
+  paciente: { nombre: string; doc_label: string; doc: string };
+  medico: { nombre: string; especialidad: string; exequatur: string };
+  centro: { nombre: string; logo: string; rnc: string; telefono: string; whatsapp: string; direccion: string };
 }

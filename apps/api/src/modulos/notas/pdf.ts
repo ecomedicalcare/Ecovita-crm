@@ -23,7 +23,7 @@ export async function pdfNotas(q: Quien, i: { ids?: unknown; todo?: unknown; fil
   if (!ids.length) throw err(i.zip ? 'No hay notas firmadas para descargar.' : 'Nota no encontrada.', 404, 'no_encontrado');
   if (ids.length > ZIP_MAX) throw err(`Serían ${ids.length} notas y el máximo por ZIP es ${ZIP_MAX}: acota por fecha, médico o estado y descarga en tandas.`, 413, 'demasiadas');
   const rows = await sel<Fila>(`SELECT n.id::int, n.codigo, n.estado, n.estado_evolucion, n.fecha_nota::text AS f, to_char(n.hora_nota, 'HH24:MI') AS h, n.proximo_control::text AS prox,
-      n.subjetivo, n.objetivo, n.analisis, n.plan, ${V}, n.medico_firma_id::int AS mf, n.origen, n.evaluacion_id::int AS eid, n.legacy_id::int AS lid,
+      n.subjetivo, n.objetivo, n.analisis, n.plan, ${V}, n.medico_firma_id::int AS mf, n.origen, n.evaluacion_id::int AS eid, n.legacy_id::int AS lid, n.qr_token AS qr,
       coalesce(e.orden_id, (SELECT hc.orden_id FROM clinico.hc_consultas hc WHERE hc.id = n.consulta_id))::int AS orden,
       to_char(n.firmado_en AT TIME ZONE 'America/Santo_Domingo', 'YYYY-MM-DD HH24:MI') AS firmado, coalesce(n.motivo_anulacion, '') AS motivo,
       coalesce(e.codigo, 'CONS-' || n.consulta_id, '') AS ocod, p.nombre AS pn, coalesce(p.apellido, '') AS pa, coalesce(p.sexo, '') AS ps,
@@ -65,6 +65,8 @@ export async function pdfNotas(q: Quien, i: { ids?: unknown; todo?: unknown; fil
       estudios: es.filter((x) => Number(x.nid) === id).map((x) => ({ categoria: s(x.categoria), nombre: s(x.nombre) })),
       medico: ((m) => (m && ret.has(id) ? { ...m, firma: null, sello: null } : m))(meds.get(Number(r.mf) || 0) ?? null),
       retenido: ret.has(id) ? 'Vista previa: la entrega está retenida hasta que se pague la factura.' : null,
+      // fcu-6: el QR de validación sale solo en la nota firmada y entregable
+      qr: s(r.estado) === 'finalizado' && !ret.has(id) ? s(r.qr) || null : null,
     };
   });
   await log(q, i.zip ? 'descargar_zip' : 'descargar_pdf', i.zip ? `ZIP de ${docs.length} ${docs.length === 1 ? 'nota' : 'notas'} de evolución` : `PDF de la nota ${docs[0]!.nota.codigo}`, p, i.zip ? undefined : docs[0]!.nota.id);
