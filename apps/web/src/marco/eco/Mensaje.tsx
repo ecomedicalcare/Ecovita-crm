@@ -1,6 +1,7 @@
 import type { AccionEco, TemaEco } from '@ecovita/shared';
 import { Boton } from '@/kit';
-import type { Turno } from './useEco';
+import { Elegir, Propuesta } from './Propuesta';
+import type { Turno, useEco } from './useEco';
 
 const BURBUJA = 'min-w-0 rounded-lg text-sm break-words';
 /** Botón de tema: puede ocupar varias líneas (nada se corta) y crece a 48 px en táctil. */
@@ -43,10 +44,10 @@ function Opinion({ t, onOpinar }: { t: Turno; onOpinar: (s: boolean) => void }) 
   );
 }
 
-interface P { t: Turno; onTocar: (x: TemaEco) => void; onAccion: (a: AccionEco) => void; onOpinar: (s: boolean) => void; onReintentar: () => void }
+interface P { t: Turno; eco: ReturnType<typeof useEco>; onTocar: (x: TemaEco) => void; onAccion: (a: AccionEco) => void; onOpinar: (s: boolean) => void; onReintentar: () => void }
 
 /** Un turno: la pregunta a la derecha y la respuesta a lo ancho, con sus pasos, a dónde ir y lo que se parece. */
-export function Mensaje({ t, onTocar, onAccion, onOpinar, onReintentar }: P) {
+export function Mensaje({ t, eco, onTocar, onAccion, onOpinar, onReintentar }: P) {
   const r = t.respuesta;
   return (
     <li className="flex min-w-0 scroll-mt-4 flex-col gap-4" data-turno={t.id}>
@@ -61,9 +62,11 @@ export function Mensaje({ t, onTocar, onAccion, onOpinar, onReintentar }: P) {
       {r && (
         <div className={`${BURBUJA} flex flex-col gap-6 border border-border bg-card p-4 text-foreground`}>
           <div className="flex flex-col gap-2">
-            <h3 className="m-0 text-base font-semibold">{r.titulo}</h3>
-            {r.texto && <p className="m-0 whitespace-pre-line"><Texto t={r.texto} /></p>}
+            <h3 className="m-0 text-base font-semibold">{t.hecho ? (t.hecho.deshacer ? 'Hecho' : 'Sin cambios') : r.titulo}</h3>
+            {r.texto && !t.hecho && <p className="m-0 whitespace-pre-line"><Texto t={r.texto} /></p>}
           </div>
+          {r.propuesta && <Propuesta t={t} p={r.propuesta} eco={eco} onAccion={onAccion} />}
+          {!!r.elegir?.length && <Elegir lista={r.elegir} onElegir={eco.elegir} />}
           {r.pasos.length > 0 && (
             <ol className="m-0 flex list-none flex-col gap-2 p-0">
               {r.pasos.map((p, i) => (

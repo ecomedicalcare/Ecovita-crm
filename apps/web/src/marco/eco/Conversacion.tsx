@@ -22,9 +22,9 @@ export function Conversacion({ eco, onAccion, onTocar }: { eco: ReturnType<typeo
   return (
     <div className="min-h-0 flex-1 overflow-y-auto scroll-oculto max-xs:flex-none max-xs:overflow-visible apaisado:flex-none apaisado:overflow-visible">
       <div className="mx-auto flex min-h-full w-full max-w-3xl flex-col justify-end gap-6 py-2">
-        {!eco.turnos.length && <p className="m-0 text-center text-base text-foreground">Pregúntame cómo se hace algo, dónde está o qué hay para hoy.</p>}
+        {!eco.turnos.length && <p className="m-0 text-center text-base text-foreground">Pregúntame cómo se hace algo, dónde está o qué hay para hoy. También anoto tareas y confirmo citas: «recuérdame llamar al laboratorio mañana a las 9».</p>}
         <ol ref={lista} role="log" aria-label="Conversación con Eco" className="m-0 flex list-none flex-col gap-6 p-0">
-          {eco.turnos.map((t) => <Mensaje key={t.id} t={t} onTocar={(x) => onTocar(x, t)} onAccion={onAccion} onOpinar={(s) => eco.opinar(t, s)} onReintentar={() => eco.reintentar(t)} />)}
+          {eco.turnos.map((t) => <Mensaje key={t.id} t={t} eco={eco} onTocar={(x) => onTocar(x, t)} onAccion={onAccion} onOpinar={(s) => eco.opinar(t, s)} onReintentar={() => eco.reintentar(t)} />)}
         </ol>
         {puedeLimpiar && <Boton variante="ghost" tamano="sm" icono="rotate-ccw" className="self-start pointer-coarse:min-h-12" onClick={eco.limpiar}>Empezar de nuevo</Boton>}
       </div>
