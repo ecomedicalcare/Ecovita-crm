@@ -6,6 +6,7 @@ import { comoDataUri } from '../docmed/archivo';
 import { exigirPuertaConOrden, sinPermisoEntrega } from '../clinico/barrera';
 import { VERSION, err, nOrNull, puede, s, type Quien } from './comun';
 import { motivoLeer, valoresLeer } from './valores';
+import { leerHistoria } from './hc/desde-historia';
 
 /**
  * Datos del formulario: ?id= (ver/editar) o ?paciente_id= (nueva). Solo lectura de verdad si
@@ -58,6 +59,12 @@ export async function leerForm(q: Quien, id: number, pacienteId: number, editar:
     if (s(e.pcargo)) valores.lab_puesto = s(e.pcargo);
     if (s(e.parea)) valores.lab_departamento = s(e.parea);
   } else if (!s(valores.firma_paciente)) valores.firma_paciente = nombre;
+  // Nueva (fcu-2 · N2): llega llena con lo que la Historia clínica ya sabe; el médico lo confirma antes de firmar
+  // (también la solicitada desde la Agenda, que nace vacía); solo donde el formulario no tiene dato
+  const hc = !id || estado === 'solicitada' ? await leerHistoria(Number(id ? e.paciente_id : e.id), s(e.sexo)) : null;
+  if (hc) for (const [k, x] of Object.entries(hc.valores)) if (valores[k] == null || valores[k] === '' || valores[k] === false) valores[k] = x;
+  const extra = id ? limpiarExtraEval({ ...e, talla_unidad: e.sv_talla_unidad }) : extraVacio();
+  if (hc && !extra.alergias.lista.length && !extra.alergias.ninguna) extra.alergias = { ninguna: hc.niegaAlergias, lista: hc.alergias };
 
   const medicos = (await sel<Fila>(`SELECT m.id::int, trim(coalesce(m.nombre, '') || ' ' || coalesce(m.apellido, '')) AS nombre, coalesce(m.sexo, 'M') AS sexo,
       coalesce(es.nombre, '') AS esp, coalesce(m.exequatur, '') AS exequatur FROM clinico.medicos m LEFT JOIN clinico.especialidades es ON es.id = m.especialidad_id
@@ -74,7 +81,7 @@ export async function leerForm(q: Quien, id: number, pacienteId: number, editar:
     paciente: { id: Number(id ? e.paciente_id : e.id), nombre: s(e.nombre), apellido: s(e.apellido), cedula: s(e.cedula), pasaporte: s(e.pasaporte),
       fecha_nacimiento: (e.fnac as string) ?? null, edad: nOrNull(e.edad), sexo: s(e.sexo), telefono: s(e.telefono), email: s(e.email), direccion: s(e.direccion),
       foto: (e.foto as string) || null, empresa_id: nOrNull(e.pemp) },
-    valores, extra: id ? limpiarExtraEval({ ...e, talla_unidad: e.sv_talla_unidad }) : extraVacio(), motivo: motivoLeer(e), peso_unidad: e.sv_peso_unidad === 'lbs' ? 'lbs' : 'kg',
+    valores, extra, motivo: motivoLeer(e), peso_unidad: e.sv_peso_unidad === 'lbs' ? 'lbs' : 'kg',
     medico_firma_id: nOrNull(e.medico_firma_id), empresa_id: id ? nOrNull(e.empresa_id) : nOrNull(e.pemp),
     dias_vigencia: id ? Number(e.dias_vigencia) || 0 : vigDefecto, fecha_vencimiento: (e.fv as string) ?? null,
     dias_restantes: estado === 'finalizado' ? nOrNull(e.dr) : null, medicos, empresas,
@@ -86,6 +93,7 @@ export async function leerForm(q: Quien, id: number, pacienteId: number, editar:
       legales: puede(q, 'puede_ver_documentos_legales'), crearLegal: puede(q, 'puede_crear_documentos_legales'), config: puede(q, 'puede_configurar_sistema'), entregar: !(await sinPermisoEntrega(q)) },
     cita: id && e.cita && typeof e.cita === 'object' ? (e.cita as FormEval['cita']) : null,
     firmado: id && e.firm_en ? { en: s(e.firm_en), por: s(e.firm_por) || '—' } : null,
+    desde_hc: hc && hc.campos ? { hc_id: hc.hc_id, numero: hc.numero, campos: hc.campos } : null,
     doc_id: nOrNull(e.doc_id), plantillaConsentimiento: tpl?.id ?? null, notas: Number(e.notas) || 0, version: id ? s(e.version) : undefined,
   };
 }

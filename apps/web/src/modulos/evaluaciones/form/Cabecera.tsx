@@ -75,6 +75,7 @@ export function AvisosEstado({ d, ro }: { d: FormEval; ro: boolean }) {
     {ro && d.id > 0 && <Aviso tono="aviso" icono="lock">{d.estado === 'anulado' ? 'Evaluación anulada: solo lectura.'
       : d.estado === 'finalizado' ? `Evaluación firmada${d.firmado ? ` el ${fechaHora(d.firmado.en)} por ${d.firmado.por}` : ''}: no se edita. Para corregirla, «Reabrir para corregir» (con su motivo).`
         : d.perm.crear ? 'Solo lectura. Usa «Editar evaluación» para corregirla.' : 'Solo lectura: no tienes permiso para editar evaluaciones.'}</Aviso>}
+    {!ro && d.desde_hc && <Aviso tono="info" icono="folder-heart">Llegó con {d.desde_hc.campos} dato{d.desde_hc.campos === 1 ? '' : 's'} de la historia clínica {d.desde_hc.numero} (antecedentes, alergias, medicación y vacunas). Revísalos con el paciente antes de firmar.</Aviso>}
     {d.estado === 'solicitada' && <Aviso tono="info" icono="calendar-plus">Solicitada desde la Agenda{d.cita ? ` (cita #${d.cita.id} del ${d.cita.fecha}${d.cita.estudio ? ` · ${d.cita.estudio}` : ''})` : ''}: llénala y, al terminar, «Completar y firmar».</Aviso>}
   </>;
 }

@@ -63,6 +63,12 @@ documentos salen de esa atención. Los demás módulos son vistas y listas de lo
 - **fcu-2b (25-dic-2026):** Médicos › «Mi día» es el resumen del día con «Abrir consultorio»; sus citas y borradores
   llevan a la consulta en el Consultorio. El panel «Evolución del paciente» de Médicos (una línea de tiempo más) se retira:
   cada paciente abre sus consultas en el expediente de Historia clínica. Sale también su ruta de la API.
+- **fcu-3a (25-dic-2026):** la evaluación nueva (o la solicitada desde la Agenda) llega con lo que la historia afirma:
+  antecedentes marcados, alergias (o «niega»), medicación activa, vacunas y lo gineco-obstétrico (`evaluaciones/hc/desde-historia.ts`).
+  Lo que la historia no marcó no se da por negado: el médico lo sigue preguntando. Un aviso dice cuántos datos llegaron.
+  El certificado de aptitud física y el de buena salud toman la aptitud de la evaluación vinculada: «No apto» sale «No apto»
+  (con su justificación) aunque el formulario mande apto. Con «Pendiente» o «Apto con restricciones» el certificado sale
+  apto, sin mencionarlo (Carlos, 25-dic-2026). El tipo «Evaluación ocupacional» dentro del Consultorio queda para fcu-3b.
 - La línea de tiempo del expediente de Historia (consulta a consulta, con cambios de signos) sigue siendo su propia vista;
   la de Evaluación y la «Evolución» de Médicos se resuelven con fcu-2 y fcu-3, cuando esas pantallas cambien.
 
