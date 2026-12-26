@@ -89,3 +89,33 @@ test('la API: registra, agenda, mueve y cancela; pregunta lo que falta y respeta
     await quitarEstudio(s, item);
   }
 });
+
+test('la pantalla: «mejor a las 11» corrige la propuesta y «muévela» sigue con la misma cita', async ({ page, request }) => {
+  const s = await sesion(request), x = letras(), dia = dentroDe(23), otro = dentroDe(30), item = await estudio(s, `Zafiro${x}`);
+  const hechas: { deshacer: unknown }[] = [];
+  page.on('response', async (r) => { if (r.url().endsWith('/api/eco/hacer') && r.ok()) hechas.push(await r.json()); });
+  try {
+    await entrar(page);
+    await page.goto('/tareas');
+    await page.getByRole('button', { name: 'Preguntarle a Eco' }).click();
+    const eco = page.getByRole('dialog', { name: 'Eco' }), campo = eco.getByRole('textbox', { name: 'Escribe tu pregunta' }), di = async (t: string) => { await campo.fill(t); await campo.press('Enter'); };
+    await di(`registra un paciente nuevo, Onix Ficticio${x}, teléfono 829-55${x.length}-${String(Date.now()).slice(-4)}, hombre`);
+    await eco.getByRole('button', { name: 'Sí, hazlo' }).last().click();
+    await expect.poll(() => hechas.length).toBe(1);
+    await di(`agéndale un zafiro${x} ${dia.dicho} a las 9`);
+    await expect(eco.getByText('¿Con quién?')).toBeVisible();
+    await di('sin médico');
+    await expect(eco.getByText('Agendar esta cita')).toBeVisible();
+    await di('mejor a las 11');
+    await expect(eco.getByText('11:00').last()).toBeVisible();
+    await di('sí, hazlo');
+    await expect.poll(() => hechas.length).toBe(2);
+    await di(`muévela para ${otro.dicho} a las 10`);
+    await expect(eco.getByText('10:00').last()).toBeVisible();
+    await eco.getByRole('button', { name: 'Sí, hazlo' }).last().click();
+    await expect.poll(() => hechas.length).toBe(3);
+  } finally {
+    for (const h of hechas.reverse()) if (h.deshacer) await s.enviar('eco/hacer', { deshacer: h.deshacer });
+    await quitarEstudio(s, item);
+  }
+});

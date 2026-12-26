@@ -19,6 +19,7 @@ export function Redactar({ eco, ia, suave, onMandar, onOido, onNivel }: { eco: R
   const [oye] = useState(puedeOir), conOido = useConOido() && oye, limite = conIa ? ECO_IA_LARGO : 300;
   // A la IA de pago no se le manda solo: la persona lee primero lo que va a salir
   const oido = useOido({ alOir: (t) => { if (conIa) setTxt((x) => `${x} ${t}`.trim().slice(0, limite)); else onMandar(t.slice(0, limite), true); }, alCambiar: onOido, alNivel: onNivel });
+  const dice = conOido ? DICE[oido.fase] ?? oido.aviso : '';
   const escucha = oido.fase === 'escucha', escribir = (t: string) => { if (escucha) oido.cancelar(); setTxt(t); };
   const enfocar = () => document.getElementById('eco-pregunta')?.focus();
   const mandar = () => { const t = txt.trim(); if (eco.pensando) return; if (!t) return enfocar(); oido.cancelar(); setTxt(''); onMandar(t); };
@@ -45,8 +46,9 @@ export function Redactar({ eco, ia, suave, onMandar, onOido, onNivel }: { eco: R
           <Boton type="submit" variante={suave ? 'soft' : 'primary'} icono="send" className="min-h-12 flex-1" disabled={eco.pensando}>Preguntar</Boton>
         </div>
       </form>
-      <p id="eco-nota" className="m-0 text-center text-xs text-muted-foreground">{conIa ? 'Ecognia tapa nombres, cédulas y teléfonos. No escribas otros datos de pacientes.' : 'Lo que escribes o dices no sale de Ecognia.'}</p>
-      {conOido && <p role="status" className="m-0 text-center text-sm text-menta empty:hidden">{DICE[oido.fase] ?? oido.aviso}</p>}
+      {/* Lo que pasa con el micrófono ocupa el lugar de la nota: nada se mueve */}
+      <p id="eco-nota" className={cn('m-0 text-center text-xs text-muted-foreground', dice && 'sr-only')}>{conIa ? 'Ecognia tapa nombres, cédulas y teléfonos. No escribas otros datos de pacientes.' : 'Lo que escribes o dices no sale de Ecognia.'}</p>
+      {conOido && <p role="status" className={cn('m-0 text-center text-xs font-medium text-menta', !dice && 'sr-only')}>{dice}</p>}
     </>
   );
 }

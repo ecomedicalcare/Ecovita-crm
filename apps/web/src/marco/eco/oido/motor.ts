@@ -16,9 +16,9 @@ const VENTANA = 400, SALTO = 160, FRECS = VENTANA / 2 + 1, BANDAS = 80, CAPAS = 
 const POSICIONES = [500, 750, 1000, 1500] as const;
 export const posicionesDe = (muestras: number) => POSICIONES.find((p) => p >= (muestras / HZ + 1) * 50) ?? 1500;
 const FIN = 50257, INICIO = 50258, ES = 50262, TRANSCRIBE = 50359, ANTES = 50361, SIN_TIEMPOS = 50363, TOPE = 96;
-/** « Eco, ¿cuántas citas quedan hoy? Mueve la cita de Yokasta Jiménez para el jueves a las 3. Agéndale una sonografía a Juan Pérez…» (nombres
- * inventados): cómo se habla aquí, para que escriba «cita» y «las 3» y no «sita» ni «las tres». */
-const EJEMPLO: number[] = [40263, 11, 3841, 12032, 27525, 296, 4814, 296, 13617, 282, 13775, 30, 376, 622, 303, 635, 269, 2786, 368, 18480, 12468, 6637, 526, 28018, 1690, 806, 27833, 977, 257, 2439, 805, 13, 2725, 34577, 1220, 2002, 1872, 19815, 2686, 257, 17064, 430, 526, 17693, 13, 3841, 48, 3077, 3516, 385, 27422, 27923, 30, 3841, 28342, 364, 13455, 2002, 1186, 2991, 30, 9647, 84, 4198, 67, 529, 16848, 289, 33573, 257, 2439, 1722, 13];
+/** « Eco, ¿cuántas citas quedan hoy? Mueve la cita de Yokasta Jiménez para el jueves a las 3. […] Sí, hazlo. No, déjalo.» (nombres inventados):
+ * cómo se habla aquí, para que escriba «cita» y no «sita». Sin «Sí, hazlo» en el ejemplo, dicho solo nunca lo entendía. */
+const EJEMPLO: number[] = [40263, 11, 3841, 12032, 27525, 296, 4814, 296, 13617, 282, 13775, 30, 376, 622, 303, 635, 269, 2786, 368, 18480, 12468, 6637, 526, 28018, 1690, 806, 27833, 977, 257, 2439, 805, 13, 2725, 34577, 1220, 2002, 1872, 19815, 2686, 257, 17064, 430, 526, 17693, 13, 3841, 48, 3077, 3516, 385, 27422, 27923, 30, 3841, 28342, 364, 13455, 2002, 1186, 2991, 30, 9647, 84, 4198, 67, 529, 16848, 289, 33573, 257, 2439, 1722, 13, 12375, 11, 11008, 752, 13, 883, 11, 2795, 73, 10334, 13];
 
 /** De hercios a la escala de tono de Slaney, y al revés. */
 const aMel = (h: number) => (h < 1000 ? (h * 3) / 200 : 15 + Math.log(h / 1000) / (Math.log(6.4) / 27));

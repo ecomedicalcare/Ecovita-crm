@@ -65,4 +65,6 @@ export async function preparar(): Promise<void> {
   try { await encargar(null); } finally { poner({ bajando: false, van: 0 }); }
 }
 export const calentarOido = () => void encargar(null).catch(() => undefined);
-export const entender = (muestras: Float32Array<ArrayBuffer>) => encargar(muestras, TARDA_MS);
+/** A veces separa lo que va junto: «recuerda me llamar», «agenda le una sonografía». */
+export const juntar = (t: string) => t.replace(/(?<!\p{L})(recuerda|recuérda|acuerda|agenda|agénda|crea|anota|apunta) (me|le)(?!\p{L})/giu, '$1$2');
+export const entender = async (muestras: Float32Array<ArrayBuffer>) => juntar(await encargar(muestras, TARDA_MS));
