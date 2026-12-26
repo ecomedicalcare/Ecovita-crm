@@ -14,16 +14,20 @@ export function SaludoEco({ s, nombre, onCambiar }: { s: AjustesSaludo; nombre: 
   return (
     <Card className="gap-6 p-6 max-sm:p-4">
       <h3 className="m-0 text-base font-semibold">Saludo</h3>
-      <div className="flex flex-col gap-4">
+      <div className="flex flex-col gap-6">
+        <div className="flex flex-col gap-2">
         <div className="pointer-coarse:*:min-h-12"><Interruptor checked={s.dia} onChange={(e) => onCambiar({ dia: e.target.checked })} etiqueta="Decir cómo va el día al entrar" /></div>
         {s.dia && (
-          <div className="grid grid-cols-2 gap-4 max-xs:grid-cols-1">
+          <div className="grid grid-cols-2 gap-4 max-xs:grid-cols-1 md:gap-x-6">
             <Seleccion etiqueta="Desde" valor={String(s.desde)} opciones={horas(0, 23)} onCambiar={(v) => onCambiar({ desde: Number(v) })} />
             <Seleccion etiqueta="Hasta" valor={String(s.hasta)} opciones={horas(1, 24)} error={alReves ? 'Termina antes de empezar.' : undefined} onCambiar={(v) => onCambiar({ hasta: Number(v) })} />
           </div>
         )}
+        </div>
+        <div className="flex flex-col gap-2">
         <div className="pointer-coarse:*:min-h-12"><Interruptor checked={s.cierre} onChange={(e) => onCambiar({ cierre: e.target.checked })} etiqueta="Avisar por la tarde si queda algo por atender" /></div>
-        {s.cierre && <div className="grid grid-cols-2 gap-4 max-xs:grid-cols-1"><Seleccion etiqueta="A partir de" valor={String(s.hora_cierre)} opciones={horas(12, 22)} onCambiar={(v) => onCambiar({ hora_cierre: Number(v) })} /></div>}
+        {s.cierre && <div className="grid grid-cols-2 gap-4 max-xs:grid-cols-1 md:gap-x-6"><Seleccion etiqueta="A partir de" valor={String(s.hora_cierre)} opciones={horas(12, 22)} onCambiar={(v) => onCambiar({ hora_cierre: Number(v) })} /></div>}
+        </div>
       </div>
       {(s.dia || s.cierre) && (
         <>

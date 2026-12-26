@@ -79,8 +79,9 @@ export async function novedades(q: Quien): Promise<NovedadesEco> {
     const s = await resumenSemana(q).catch((x: Error) => { console.error('[eco] semana', x.message); return null; });
     if (s) lista.push({ ...base, ...s, tipo: 'semana', tapada: true, accion: { tipo: 'modulo', clave: 'reportes', txt: 'Abrir Reportes' } });
   }
-  // El saludo del día ya cuenta todo lo pendiente: desde ahí se mide lo nuevo. Si otra pestaña lo cambió entretanto, manda ella
-  const vistos = alDia(saluda ? {} : e.vistos, r.tarjetas, !r.fallas.length);
+  // Lo que baja se anota ya; lo que el saludo cuenta es la medida solo cuando la persona lo cierra (marcarVisto). Si otra pestaña lo cambió entretanto, manda ella
+  const vistos = alDia(e.vistos, r.tarjetas, !r.fallas.length);
+  if (saluda) for (const k of Object.keys(vistos)) if (e.vistos[k] === undefined) delete vistos[k];
   if ([...AVISA_AL_SUBIR].some((k) => vistos[k] !== undefined && vistos[k] !== e.vistos[k]))
     await guardar(q.uid, 'vistos = vistos || :v::jsonb', { v: JSON.stringify(vistos), antes: JSON.stringify(e.vistos) }, 'AND vistos = :antes::jsonb');
   return { encendidos: true, novedades: lista };
@@ -98,7 +99,11 @@ export async function marcarVisto(q: Quien, cuerpo: unknown) {
   else if (i.tipo === 'bienvenida') await guardar(q.uid, 'bienvenida = now()', {});
   else if (i.tipo === 'semana') await guardar(q.uid, 'semana = :f::date', { f: lunesDe(hoy) });
   // Quien entra por primera vez ya de tarde acaba de oír sus pendientes: el cierre sobra
-  else if (i.tipo === 'dia') await guardar(q.uid, `dia = :f::date${horaRd() >= saludo.hora_cierre ? ', cierre = :f::date' : ''}`, { f: hoy });
+  else if (i.tipo === 'dia') {
+    // Acaba de leer todo lo pendiente: desde aquí se mide lo nuevo
+    const r = await resumenReciente(q);
+    await guardar(q.uid, `dia = :f::date, vistos = vistos || :v::jsonb${horaRd() >= saludo.hora_cierre ? ', cierre = :f::date' : ''}`, { f: hoy, v: JSON.stringify(alDia({}, r.tarjetas, !r.fallas.length)) });
+  }
   else await guardar(q.uid, 'cierre = :f::date', { f: hoy });
   return { ok: true };
 }

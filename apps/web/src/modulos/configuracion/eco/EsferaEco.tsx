@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { COLORES_ESFERA, ECO_ESFERA, NOMBRE_COLOR, esferaDe, type AjustesAspecto, type AjustesEsfera, type EsferaEco as Esfera, type EstiloEsfera, type PanelAspecto, type TamanoEsfera } from '@ecovita/shared';
+import { COLORES_ESFERA, ECO_ESFERA, NOMBRE_COLOR, ajustesAspectoSchema, esferaDe, type AjustesAspecto, type AjustesEsfera, type EsferaEco as Esfera, type EstiloEsfera, type PanelAspecto, type TamanoEsfera } from '@ecovita/shared';
 import { Alternar, Boton, Deslizador, Interruptor, toast } from '@/kit';
 import { GrupoOpciones, Opcion } from '@/components/ecognia/Chips';
 import { Vacio } from '@/components/ecognia/Vacio';
@@ -27,9 +27,9 @@ function Muestra({ e }: { e: Esfera }) {
   return (
     <div className="flex flex-col gap-4">
       <div ref={caja} aria-hidden="true" className="grid grid-cols-3 gap-4 max-sm:gap-2">
-        <div className="eco-muestra col-span-2 row-span-2 grid min-w-0 place-items-center overflow-hidden rounded-lg max-sm:col-span-3"><OrbeEco modo={modo} medida="muestra" traje={traje} /></div>
-        <div className="eco-muestra-clara grid min-h-24 place-items-center rounded-lg border border-border max-sm:col-span-3 max-sm:hidden">{boton}</div>
-        <div className="eco-muestra grid min-h-24 place-items-center rounded-lg max-sm:hidden">{boton}</div>
+        <div className="eco-muestra col-span-2 row-span-2 grid min-w-0 place-items-center overflow-hidden rounded-md max-sm:col-span-3"><OrbeEco modo={modo} medida="muestra" traje={traje} /></div>
+        <div className="eco-muestra-clara grid min-h-24 place-items-center rounded-md border border-border max-sm:col-span-3 max-sm:hidden">{boton}</div>
+        <div className="eco-muestra grid min-h-24 place-items-center rounded-md max-sm:hidden">{boton}</div>
       </div>
       <Alternar className="self-start" etiqueta="Cómo ver la muestra" valor={modo} onCambiar={(v) => setModo(v as ModoEsfera)}
         opciones={[{ valor: 'reposo', etiqueta: 'En reposo' }, { valor: 'habla', etiqueta: 'Hablando' }, { valor: 'piensa', etiqueta: 'Buscando' }]} />
@@ -48,6 +48,8 @@ function Formulario({ d }: { d: PanelAspecto }) {
   const texto = JSON.stringify(esferaDe(e, d.personaje)), [vista, setVista] = useState<Esfera>(() => esferaDe(e, d.personaje));
   useEffect(() => setVista(JSON.parse(texto) as Esfera), [texto]);
   const guardar = async () => {
+    const r = ajustesAspectoSchema.safeParse(a);
+    if (!r.success) return setError(r.error.issues[0]!.message);
     setOcupado(true); setError('');
     try { toast('ok', await api.guardarAspecto(a)); } catch (x) { setError((x as Error).message); } finally { setOcupado(false); }
   };
@@ -63,7 +65,7 @@ function Formulario({ d }: { d: PanelAspecto }) {
               const tono = esferaDe({ ...e, color: c }, d.personaje).color;
               return (
                 <Opcion key={c} seleccionado={e.color === c} detalle={c === 'personalidad' ? `Ahora, ${NOMBRE_COLOR[tono]}` : undefined} onClick={() => vestir({ color: c })}>
-                  <span className="flex items-center gap-2"><span aria-hidden="true" data-eco-color={tono} className="eco-orbe block size-5 flex-none" /><span className="min-w-0">{c === 'personalidad' ? 'El de su personalidad' : NOMBRE_COLOR[c]}</span></span>
+                  <span className="flex items-center gap-2"><span aria-hidden="true" data-eco-color={tono} className="eco-orbe block size-4 flex-none" /><span className="min-w-0">{c === 'personalidad' ? 'El de su personalidad' : NOMBRE_COLOR[c]}</span></span>
                 </Opcion>
               );
             })}
@@ -84,10 +86,12 @@ function Formulario({ d }: { d: PanelAspecto }) {
         <p className={APAGADO}>En la cabecera siempre es pequeña. En un equipo que pide menos movimiento, se queda quieta.</p>
       </Card>
       <SaludoEco s={a.saludo} nombre={nombre} onCambiar={(x) => setA((y) => ({ ...y, saludo: { ...y.saludo, ...x } }))} />
-      <Card className="gap-4 p-6 max-sm:p-4">
+      <Card className="gap-6 p-6 max-sm:p-4">
         <h3 className={SECCION}>Lo que cambia cada persona</h3>
+        <div className="flex flex-col gap-2">
         <div className="pointer-coarse:*:min-h-12"><Interruptor checked={a.personal} onChange={(x) => setA((y) => ({ ...y, personal: x.target.checked }))} etiqueta="Dejar que cada quien ajuste lo suyo" /></div>
         <p className={APAGADO}>{a.personal ? `Al abrir a ${nombre}, cada persona puede silenciar la voz, ocultar el globito y mover la esfera, solo para sí misma.` : 'Todos la ven como la pone la clínica. Lo que alguien ya había cambiado se guarda por si lo vuelves a permitir.'}</p>
+        </div>
       </Card>
       {error && <p role="alert" className="m-0 text-sm text-destructive">{error}</p>}
       {cambios > 0 && (

@@ -61,8 +61,17 @@ describe('el día', () => {
     expect(r).toHaveLength(1);
     expect(r[0]).toMatchObject({ tipo: 'dia', titulo: 'Así va tu día', frase: 'Frase agenda. Frase pacs. Frase pacientes.', filas: [{ txt: 'INVENTARIO', valor: '3 por atender' }] });
     expect(JSON.stringify(r)).not.toMatch(/9,?000|5,?000/);
-    // Lo que acaba de contar es la medida para lo nuevo
+    // Lo que cuenta es la medida para lo nuevo solo cuando la persona lo cierra
+    expect(m.ej).toEqual([]);
+    await marcarVisto(q, { tipo: 'dia' });
     expect(JSON.parse(m.ej.at(-1)!.p.v as string)).toEqual({ ecf: 0, pacs: 2, inventario: 3 });
+  });
+  it('el saludo que nadie cerró no se traga lo nuevo cuando pasa su horario', async () => {
+    m.saludo = { desde: 8, hasta: 12 }; m.tarjetas = [t('ecf', 3)]; m.fila = fila({ dia: null, vistos: { ecf: 0 } }); m.ahora = `${HOY} 11:50:00`;
+    expect(await tipos()).toEqual(['dia']);
+    expect(m.ej).toEqual([]);
+    m.ahora = `${HOY} 12:05:00`;
+    expect(await tipos()).toEqual(['nuevo']);
   });
   it('sin nada que pueda ver, no dice nada', async () => { m.fila = null; m.bienvenida = false; expect(await tipos()).toEqual([]); });
   it('apagados: ni cuenta ni consulta nada', async () => {
@@ -121,7 +130,7 @@ describe('la tarde y la semana', () => {
 describe('lo que se guarda', () => {
   it('cada quien marca solo lo suyo, y de tarde el saludo vale por el cierre', async () => {
     await marcarVisto(q, { tipo: 'dia' });
-    expect(m.ej.at(-1)!.p).toEqual({ f: HOY, uid: 7 });
+    expect(m.ej.at(-1)!.p).toMatchObject({ f: HOY, uid: 7 });
     expect(m.ej.at(-1)!.q).not.toContain('cierre');
     m.ahora = `${HOY} 18:00:00`;
     await marcarVisto(q, { tipo: 'dia' });

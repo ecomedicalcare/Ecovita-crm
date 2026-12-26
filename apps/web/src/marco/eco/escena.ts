@@ -58,7 +58,7 @@ export function montarEscena(cv: HTMLCanvasElement, raiz: HTMLElement): Escena |
   };
   const paso = (t: number) => {
     raf = requestAnimationFrame(paso);
-    const quieta = sinMovimiento();
+    const quieta = esfera.quieto();
     if (document.hidden || (quieta && !sucia)) return;
     sucia = false;
     ctx.clearRect(0, 0, W, H);

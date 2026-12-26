@@ -64,9 +64,34 @@
   --eco-lado: max(3rem, 48px);
   --eco-tam: 0.75;
 }
+[data-eco-tamano='mediana'] {
+  --eco-lado: max(3.5rem, 56px);
+  --eco-tam: 1;
+}
 [data-eco-tamano='grande'] {
   --eco-lado: max(4.5rem, 72px);
   --eco-tam: 1.2;
+}
+/* El reflejo de la chica según el estilo. Van como variables: en la muestra de Configuraciones manda lo elegido, no la página */
+[data-eco-estilo='red'] {
+  --eco-aro: 0 solid transparent;
+  --eco-reflejo: conic-gradient(transparent 0 55%, rgb(255 255 255 / 0.55) 78%, transparent 92%);
+  --eco-gira: none;
+}
+[data-eco-estilo='ondas'] {
+  --eco-aro: 0 solid transparent;
+  --eco-reflejo: repeating-radial-gradient(
+    circle at 36% 30%,
+    transparent 0 14%,
+    rgb(255 255 255 / 0.4) 17%,
+    transparent 20%
+  );
+  --eco-gira: none;
+}
+[data-eco-estilo='anillos'] {
+  --eco-aro: 2px solid rgb(255 255 255 / 0.7);
+  --eco-reflejo: none;
+  --eco-gira: rotate(-24deg) scaleY(0.36);
 }
 /* La de abajo a la derecha: el botón nunca baja de 48 px */
 @utility eco-lado {
@@ -93,25 +118,11 @@
     0 0 calc(12px * var(--eco-brillo, 1)) color-mix(in srgb, var(--eco-hondo2) 45%, transparent);
 }
 @utility eco-orbe-luz {
+  border: var(--eco-aro, 0 solid transparent);
   border-radius: 9999px;
-  background: conic-gradient(transparent 0 55%, rgb(255 255 255 / 0.55) 78%, transparent 92%);
-  [data-eco-estilo='ondas'] & {
-    background: repeating-radial-gradient(
-      circle at 36% 30%,
-      transparent 0 14%,
-      rgb(255 255 255 / 0.4) 17%,
-      transparent 20%
-    );
-  }
-  [data-eco-estilo='anillos'] & {
-    background: none;
-    border: 1px solid var(--eco-luz);
-    box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.35);
-    transform: rotate(-24deg) scaleY(0.36);
-  }
-  [data-eco-quieta] & {
-    animation: none;
-  }
+  background: var(--eco-reflejo, conic-gradient(transparent 0 55%, rgb(255 255 255 / 0.55) 78%, transparent 92%));
+  transform: var(--eco-gira, none);
+  animation-play-state: var(--eco-corre, running);
 }
 /* Muestras de Configuraciones: la noche donde vive Eco y la página en claro, con cualquier tema */
 @utility eco-muestra {

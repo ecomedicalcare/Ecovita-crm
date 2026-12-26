@@ -15,6 +15,9 @@ export function useGuion(alCambiar: (m: ModoEsfera) => void, voz: boolean, setVo
   const poner = useCallback((m: ModoEsfera) => { setModo(m); avisar.current(m); }, []);
   const parar = useCallback(() => { turno.current++; clearInterval(reloj.current); callar(); }, []);
   useEffect(() => parar, [parar]);
+  // Se apagó por otro lado (la persona silenció la voz): lo que suena o venía en camino se corta
+  const antes = useRef(voz);
+  useEffect(() => { if (antes.current && !voz) { callar(); poner('reposo'); } antes.current = voz; }, [voz, poner]);
 
   const decir = useCallback((que: string | Dicho, conVoz: boolean, enPantalla = true) => {
     parar();

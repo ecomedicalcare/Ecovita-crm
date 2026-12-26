@@ -24,7 +24,7 @@ export function OrbeEco({ modo, medida = 'chica', traje }: { modo: ModoEsfera; m
     const cuadro = (t: number) => {
       ctx.clearRect(0, 0, lado, lado);
       e.cuadro(t);
-      if (!sinMovimiento()) raf = requestAnimationFrame(cuadro);
+      if (!e.quieto()) raf = requestAnimationFrame(cuadro);
     };
     pintar.current = () => { cancelAnimationFrame(raf); raf = requestAnimationFrame(cuadro); };
     pintar.current();

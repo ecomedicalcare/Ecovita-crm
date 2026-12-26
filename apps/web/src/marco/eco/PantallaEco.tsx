@@ -38,6 +38,7 @@ export function PantallaEco({ abierto, onCerrar, pedido }: { abierto: boolean; o
   const pagina = useLocation().pathname.replace(/\/(?=[^/]*\d).*$/, '') || '/', eco = useEco(pagina);
   // La voz empieza apagada; si la enciende, sigue así al volver a abrir (hasta recargar)
   const [encendida, setVoz] = useState(false), muda = useMio().callada, voz = encendida && !muda;
+  useEffect(() => { if (muda) setVoz(false); }, [muda]);
   const [recorrido, setRecorrido] = useState<string | null>(null), [vista0, setVista0] = useState<Vista>('esfera');
   const volver = useRef<() => void>(() => undefined);
   // Primero la esfera regresa a su botón y luego se cierra el fondo

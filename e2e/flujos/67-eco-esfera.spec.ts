@@ -34,6 +34,12 @@ test('la esfera cambia de color, estilo y tamaño, con su muestra, y toda la pá
   await page.getByRole('button', { name: 'Guardar', exact: true }).click();
   await expect(page.getByText('Guardado. Los demás equipos lo ven en unos minutos.')).toBeVisible();
   await expect(page.locator('html')).toHaveAttribute('data-eco-color', 'coral');
+  // Con la página vestida, la muestra sigue mandando en lo suyo: mediana y red otra vez, sin heredar nada
+  await page.getByRole('radio', { name: /^Red/ }).click();
+  await page.getByRole('radio', { name: 'Mediana' }).click();
+  const muestra = page.locator('form [data-eco-estilo="red"][data-eco-tamano="mediana"]');
+  await expect(muestra).toBeVisible();
+  expect(await muestra.evaluate((n) => { const s = getComputedStyle(n); return [s.getPropertyValue('--eco-tam').trim(), s.getPropertyValue('--eco-gira').trim()]; })).toEqual(['1', 'none']);
   await page.goto('/pacientes');
   const boton = page.locator('.eco-flotante');
   await expect(boton).toBeVisible();
@@ -49,6 +55,8 @@ test('el saludo no se guarda al revés ni sin días', async ({ page, request }) 
   await page.getByRole('combobox', { name: 'Hasta' }).click();
   await page.getByRole('option', { name: '7:00 a. m.' }).click();
   await expect(page.getByText('Termina antes de empezar.')).toBeVisible();
+  await page.getByRole('button', { name: 'Guardar', exact: true }).click();
+  await expect(page.getByText('Datos inválidos')).toBeHidden();
   const s = await sesion(request), r = await s.enviar('eco/admin/aspecto', { ...ASPECTO_DE_FABRICA, saludo: { ...ASPECTO_DE_FABRICA.saludo, dias: [] } }).catch((e: Error) => e);
   expect(JSON.stringify(r instanceof Error ? r.message : r)).toContain('Marca al menos un día');
 });
@@ -59,7 +67,7 @@ test('cada quien silencia la voz y oculta su esfera, solo para sí, si la clíni
   await page.goto('/pacientes');
   await page.locator('.eco-flotante').click();
   const eco = page.getByRole('dialog', { name: 'Eco' });
-  await expect(eco.getByRole('button', { name: 'Leer en voz alta' })).toBeVisible();
+  await eco.getByRole('button', { name: 'Leer en voz alta' }).click();
   await eco.getByRole('button', { name: 'Ajustar a Eco a tu manera' }).click();
   const mio = page.getByRole('dialog', { name: 'Eco a tu manera' });
   await mio.getByText('Silenciar la voz').click();
@@ -68,7 +76,9 @@ test('cada quien silencia la voz y oculta su esfera, solo para sí, si la clíni
   await page.getByRole('option', { name: 'Oculta', exact: true }).click();
   await mio.getByRole('button', { name: 'Guardar' }).click();
   await expect(mio).toBeHidden();
-  await expect(eco.getByRole('button', { name: 'Leer en voz alta' })).toBeHidden();
+  // Sin botón de voz y callada: nada queda sonando sin manera de pararlo
+  await expect(eco.getByRole('button', { name: /en voz alta|Silenciar/ })).toBeHidden();
+  expect(await page.evaluate(() => speechSynthesis.speaking || [...document.querySelectorAll('audio')].some((a) => !a.paused))).toBe(false);
   await eco.getByRole('button', { name: 'Cerrar', exact: true }).click();
   await expect(eco).toBeHidden();
   await expect(page.locator('.eco-flotante')).toBeHidden();

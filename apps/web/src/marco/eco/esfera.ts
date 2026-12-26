@@ -1,4 +1,5 @@
-import type { Color, Traje } from './traje';
+import type { Color } from './color';
+import type { Traje } from './traje';
 
 /**
  * La esfera de Eco (eco-1b, la muestra que aprobó Carlos el 25-dic-2026): un núcleo que ondula, como en el Eco anterior,
@@ -43,7 +44,10 @@ export class Esfera {
   /** Segundos de esfera: corren según su movimiento, así cambiar el ritmo no la hace saltar. */
   private reloj = 0;
 
-  constructor(private ctx: Ctx, private quieto: () => boolean, private t: Traje) {}
+  constructor(private ctx: Ctx, private sinMovimiento: () => boolean, private t: Traje) {}
+
+  /** Porque el equipo lo pide o porque la clínica la eligió quieta: se dibuja solo cuando algo cambia. */
+  quieto() { return this.sinMovimiento() || this.t.mov === 0; }
 
   vestir(t: Traje) { this.t = t; }
   private tinta(c: Color, a: number) { return `rgba(${c.map(Math.round).join(',')},${Math.max(0, Math.min(1, a * this.t.brillo)).toFixed(3)})`; }
