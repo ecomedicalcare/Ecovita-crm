@@ -31,8 +31,8 @@ export function Bitacora() {
   useEffect(() => { if (!vivo) return; const t = window.setInterval(() => recargar(), 30_000); return () => window.clearInterval(t); }, [vivo, recargar]);
   const filtrado = !!(f.usuario || f.modulo || f.accion || f.cat || f.q);
   const exp = (b: HTMLElement) => abrirMenu(b, [
-    { ico: 'sheet', txt: 'Excel (.xlsx)', fn: () => void api.exportar(f, 'xlsx').then((n) => toast('ok', `${nf(n)} registro(s) exportados.`)).catch((e: Error) => toast('error', e.message)) },
-    { ico: 'file-text', txt: 'CSV', fn: () => void api.exportar(f, 'csv').then((n) => toast('ok', `${nf(n)} registro(s) exportados.`)).catch((e: Error) => toast('error', e.message)) }]);
+    { ico: 'sheet', txt: 'Excel (.xlsx)', fn: () => void api.exportar(f, 'xlsx').then((n) => toast('ok', `${nf(n)} ${n === 1 ? 'registro exportado' : 'registros exportados'}.`)).catch((e: Error) => toast('error', e.message)) },
+    { ico: 'file-text', txt: 'CSV', fn: () => void api.exportar(f, 'csv').then((n) => toast('ok', `${nf(n)} ${n === 1 ? 'registro exportado' : 'registros exportados'}.`)).catch((e: Error) => toast('error', e.message)) }]);
   const cifras: Cifra[] = d ? K.map(([k, l, ic, inv]) => { const x = d.kpis[k]; return { icono: ic, etiqueta: l, valor: nf(x.v), alerta: inv && x.v > 0,
     cambio: cambioCifra(x.delta, { sufijo: ' vs. anterior', inv }), nota: x.delta === null ? `desde el ${fd(d.rango.desde)}` : x.delta === 0 ? 'igual que el período anterior' : undefined }; }) : [];
   return (

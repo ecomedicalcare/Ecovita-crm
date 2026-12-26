@@ -19,7 +19,7 @@ export function FormImpuesto({ inicial, onCerrar, onGuardado }: { inicial: Parti
   };
   return (
     <Modal abierto={!!inicial} onCerrar={onCerrar} titulo={f.id ? `Editar ${f.nombre || 'impuesto'}` : 'Nuevo impuesto'} icono="percent"
-      pie={<><Boton onClick={onCerrar}>Cancelar</Boton><Boton variante="primary" icono="save" ocupado={ocupado} disabled={!f.codigo || !f.nombre || !(tasa >= 0 && tasa <= 100) || f.tasa === ''} onClick={() => void guardar()}>Guardar</Boton></>}>
+      pie={<><Boton onClick={onCerrar}>Cancelar</Boton><Boton variante="primary" icono="save" ocupado={ocupado} disabled={!f.codigo || !f.nombre || !(tasa >= 0 && tasa <= 100) || f.tasa === ''} onClick={() => void guardar()}>Guardar impuesto</Boton></>}>
       <div className={CAMPOS}>
         <Campo etiqueta="Código *" ayuda="Letras, números y guiones; no se repite." maxLength={20} value={f.codigo} placeholder="ITBIS18" onChange={(e) => poner('codigo', e.target.value.toUpperCase())} />
         <Campo etiqueta="Nombre *" maxLength={80} value={f.nombre} placeholder="ITBIS 18 %" onChange={(e) => poner('nombre', e.target.value)} />

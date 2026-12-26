@@ -27,7 +27,7 @@ function Lista({ s, k, id, icono, tinte, titulo, desc, hint }: { s: Seccion; k: 
 export function Inventario() {
   const s = useSeccion('inventario');
   return (
-    <MarcoSeccion s={s} titulo="Inventario">{() => {
+    <MarcoSeccion s={s} titulo="inventario">{() => {
       const e = s.d!.extra as { articulos: number; stock: [number, number][]; vence: number[] };
       const dv = s.b<number>('inv_dias_por_vencer'), f = Math.max(1.1, Math.min(5, Number(String(s.b<string>('inv_factor_por_reponer')).replace(',', '.')) || 1.5));
       const bajo = e.stock.filter(([a, m]) => a <= m).length, reponer = e.stock.filter(([a, m]) => a > m && a <= m * f).length, vencer = e.vence.filter((d) => d <= dv).length;

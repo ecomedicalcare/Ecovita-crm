@@ -36,9 +36,9 @@ export function Notificaciones() {
       const e = s.d!.extra as Info, tot = Object.values(e.mes).reduce((a, x) => a + x.n, 0);
       return <>
         <section className={VISTAZO} aria-label="De un vistazo">
-          <div className={cn(CELDA, 'gap-2')}><small>Canales · toca para prender o apagar</small><div className="flex flex-wrap gap-2">{CANALES.map(([k, c, ic, t]) => { const on = s.b<boolean>(k); return (
+          <div className={cn(CELDA, 'gap-2')}><small>Canales · toca para activar o desactivar</small><div className="flex flex-wrap gap-2">{CANALES.map(([k, c, ic, t]) => { const on = s.b<boolean>(k); return (
             <button key={k} type="button" className={cn('flex min-w-0 flex-1 basis-20 flex-col items-center gap-0.5 rounded-xl border px-1.5 py-2 transition-colors [&_b]:text-xs [&_em]:text-2xs [&_em]:not-italic [&_svg]:size-4', !on ? 'border-border bg-muted/60 text-muted-foreground' : e.listo[c] ? 'border-transparent bg-primary text-primary-foreground' : 'border-transparent bg-aviso text-white')} aria-pressed={on} onClick={() => s.poner(k, !on)}
-              title={!e.listo[c] ? 'Falta configurar sus credenciales' : ''}><Icono n={ic} /><b>{t}</b><em>{!on ? 'Apagado' : e.listo[c] ? 'Listo' : 'Sin configurar'}</em></button>); })}</div></div>
+              title={!e.listo[c] ? 'Falta configurar sus credenciales' : ''}><Icono n={ic} /><b>{t}</b><em>{!on ? 'Inactivo' : e.listo[c] ? 'Listo' : 'Sin configurar'}</em></button>); })}</div></div>
           <div className={CELDA}><small>Enviados este mes</small><b>{nf(tot)}</b><ListaBarras etiqueta="Enviados este mes por canal" vacio="Sin envíos este mes" filas={CANALES.map(([, c, , t]) => ({ clave: c, etiqueta: t, n: e.mes[c].n, texto: nf(e.mes[c].n),
             extra: e.mes[c].e ? <Insignia tono="peligro">{e.mes[c].e} con error</Insignia> : undefined }))} /></div>
           <div className={CELDA}><small>Viaje del paciente</small><b>{MOMENTOS.filter((m) => s.b<boolean>(m.k)).length} de {MOMENTOS.length}</b><span>momentos que avisan al paciente</span></div>

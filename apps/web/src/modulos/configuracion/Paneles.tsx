@@ -51,8 +51,8 @@ function Aviso({ color, icono, rotulo, titulo, children }: { color: string; icon
 
 export function EnEspera({ a }: { a: AreaCfg }) {
   return (
-    <Aviso color={a.color} icono="hourglass" rotulo={`${a.titulo} · en espera`} titulo="Esta área se define más adelante">
-      <p className={TEXTO}>{a.espera}</p><p className={AYUDA}>Se construye en Ecognia en una próxima ronda.</p>
+    <Aviso color={a.color} icono="hourglass" rotulo={`${a.titulo} · en espera`} titulo="Esta área todavía no está disponible">
+      <p className={TEXTO}>{a.espera}</p><p className={AYUDA}>Aparecerá aquí cuando esté lista.</p>
     </Aviso>
   );
 }
@@ -63,7 +63,7 @@ export function Pendiente({ s }: { s: SeccionCfg }) {
       <p className={TEXTO}>{s.desc}. Ya está en Ecognia: ábrela desde aquí.</p>
       <div><BotonEnlace variante="primary" tamano="sm" icono="arrow-right" href={s.enlace.ruta}>{s.enlace.texto}</BotonEnlace></div>
     </Aviso>
-    : <Aviso color={s.color} icono={s.icono} rotulo={s.titulo} titulo="Esta sección llega en una próxima ronda">
+    : <Aviso color={s.color} icono={s.icono} rotulo={s.titulo} titulo="Esta sección todavía no está disponible">
       <p className={TEXTO}>{s.desc}. Se construye en Ecognia; todavía no se puede configurar.</p>
     </Aviso>;
 }

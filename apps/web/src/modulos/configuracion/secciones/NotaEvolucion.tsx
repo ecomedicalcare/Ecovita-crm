@@ -31,7 +31,7 @@ function Soap({ s }: { s: Seccion }) {
   };
   return (
     <Tarjeta icono="message-square-quote" tinte="violet" titulo="Frases rápidas SOAP" desc="Botones que insertan texto con un clic en cada sección de la nota">
-      <p className={AYUDA}>Una frase por línea con el formato <code className={MONO}>Etiqueta | texto que se inserta</code>. Use <code className={MONO}>___</code> para los espacios a completar.
+      <p className={AYUDA}>Una frase por línea con el formato <code className={MONO}>Etiqueta | texto que se inserta</code>. Usa <code className={MONO}>___</code> para los espacios a completar.
         Máximo 20 por sección; una sección vacía vuelve a las sugeridas.</p>
       <div className="grid min-w-0 grid-cols-cfg-tipos gap-4">{SECS.map(([k, titulo, ico]) => {
         const f = frasesDeTexto(txt[k] ?? '');
@@ -50,7 +50,7 @@ function Soap({ s }: { s: Seccion }) {
 export function NotaEvolucion() {
   const s = useSeccion('notaevolucion');
   return (
-    <MarcoSeccion s={s} titulo="Nota de Evolución">{() => <>
+    <MarcoSeccion s={s} titulo="nota de evolución">{() => <>
       <Tarjeta icono="paperclip" tinte="violet" titulo="Adjuntos y edición" desc="Cómo funciona en Ecognia (flujo clínico aprobado por Carlos)">
         <p className={NOTA_ICONO}><Icono n="info" /> <span>Una nota firmada ya no se reabre: se corrige con una <b>adenda</b>. Los estudios de la nota vienen de su
           <b> Evaluación médica</b>. Por eso no hay «Reabrir solo el superadministrador» ni límites de adjuntos propios de la nota.</span></p>

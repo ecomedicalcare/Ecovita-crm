@@ -23,7 +23,7 @@ export function Sucursales() {
     try { toast('ok', (await api.accionSuc(que, id, a)).mensaje); recargar(); } catch (e) { toast('error', (e as Error).message); }
   };
   return (
-    <MarcoSeccion s={s} titulo="Sucursales y vendedores">{() => {
+    <MarcoSeccion s={s} titulo="sucursales y vendedores">{() => {
       if (!d) return <Cargando />;
       const act = d.sucursales.filter((x) => x.activo), vact = d.vendedores.filter((x) => x.activo);
       return <>

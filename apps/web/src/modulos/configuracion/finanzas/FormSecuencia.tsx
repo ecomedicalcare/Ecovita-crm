@@ -30,7 +30,7 @@ export function FormSecuencia({ inicial, tipos, onCerrar, onGuardado }: { inicia
   return (
     <Modal abierto onCerrar={onCerrar} titulo={f.id ? `Editar secuencia ${serie}` : 'Nueva secuencia autorizada'} icono="receipt-text" tamano="lg"
       subtitulo="Copia los datos tal como vienen en la autorización de la DGII."
-      pie={<><Boton onClick={onCerrar}>Cancelar</Boton><Boton variante="primary" icono="save" ocupado={ocupado} disabled={!ok} onClick={() => void guardar()}>Guardar</Boton></>}>
+      pie={<><Boton onClick={onCerrar}>Cancelar</Boton><Boton variante="primary" icono="save" ocupado={ocupado} disabled={!ok} onClick={() => void guardar()}>Guardar secuencia</Boton></>}>
       <div className={CAMPOS}>
         <Seleccion etiqueta="Tipo de comprobante" obligatorio ayuda={tipo?.descripcion} valor={String(f.ncf_tipo_id)} deshabilitada={!!f.id} onCambiar={(v) => poner('ncf_tipo_id', Number(v))}
           opciones={[...tipos.filter((t) => !t.electronico), ...tipos.filter((t) => t.electronico)].map((t) => ({ valor: String(t.id), etiqueta: `${t.codigo} · ${t.nombre}`,

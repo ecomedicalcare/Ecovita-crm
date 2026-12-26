@@ -19,7 +19,7 @@ const CAMPOS: [string, string, string, string, number, string][] = [
 export function Metas() {
   const s = useSeccion('metas');
   return (
-    <MarcoSeccion s={s} titulo="Metas del panel">{() => (
+    <MarcoSeccion s={s} titulo="metas del panel">{() => (
       <Tarjeta id="cfgMetas" icono="target" tinte="indigo" titulo="Metas de los indicadores" desc="0 = sin meta. Se ven en el panel principal de cada usuario según sus permisos"
         extra={<BotonEnlace variante="ghost" tamano="sm" icono="layout-dashboard" href="/">Abrir el panel</BotonEnlace>}>
         <div className={REJILLA}>

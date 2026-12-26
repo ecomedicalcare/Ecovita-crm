@@ -20,9 +20,9 @@ export function Viaje({ s, ver }: { s: Seccion; ver: (k: string) => void }) {
           <span className={cn('grid size-9 flex-none place-items-center rounded-xl [&_svg]:size-4.5', a ? 'bg-primary text-primary-foreground' : 'bg-muted text-muted-foreground')}><Icono n={m.ico} /></span>
           <div className="flex min-w-0 flex-1 flex-col gap-0.5 [&_small]:text-xs [&_small]:text-muted-foreground"><b className="inline-flex flex-wrap items-center gap-1.5 text-sm">{m.t} {m.nuevo && <Insignia tono="ok">Nuevo</Insignia>}</b><small>{m.d}</small>
             <button type="button" className={cn(ENLACE, 'self-start text-xs')} onClick={() => ver(m.k)}>Ver correo <Icono n="arrow-right" /></button></div>
-          <Interruptor checked={a} onChange={(e) => s.poner(m.k, e.target.checked)} aria-label={`${a ? 'Apagar' : 'Prender'}: ${m.t}`} />
+          <Interruptor checked={a} onChange={(e) => s.poner(m.k, e.target.checked)} aria-label={`${a ? 'Desactivar' : 'Activar'}: ${m.t}`} />
         </li>); })}</ol>
-      <small className={AYUDA}><Icono n="info" /> Los envíos automáticos de Ecognia se encienden el día del corte (30 de diciembre); desde entonces salen todos desde aquí.</small>
+      <small className={AYUDA}><Icono n="info" /> Los envíos automáticos de Ecognia se activan el día del corte (30 de diciembre); desde entonces salen todos desde aquí.</small>
     </Tarjeta>
   );
 }

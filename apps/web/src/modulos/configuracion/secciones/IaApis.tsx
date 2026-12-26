@@ -45,7 +45,7 @@ export function IaApis() {
     try { setPrueba(await api<{ ok: boolean; msg: string }>('/api/pacs/ia_verificar', { method: 'POST', body: '{}' })); } catch (e) { toast('error', (e as Error).message); } finally { setOcupado(false); }
   };
   return (
-    <MarcoSeccion s={s} titulo="IA y APIs">{() => {
+    <MarcoSeccion s={s} titulo="IA y API">{() => {
       const usos = (s.d!.extra as { usos?: Usos }).usos, elegido = proveedorIa(s.b<string>('ia_proveedor'));
       const orden = [elegido, ...PROVEEDORES_IA.filter((p) => p.k !== elegido.k)];
       return <>
@@ -68,7 +68,7 @@ export function IaApis() {
             {USOS.map((u) => (
               <li key={u.k} className="flex flex-wrap items-center gap-2 rounded-xl border border-border p-2 text-sm [&>svg]:size-4 [&>svg]:text-muted-foreground">
                 <Icono n={u.icono} /><span className="min-w-0 flex-1"><b>{u.t}</b><small className="block text-muted-foreground">{u.d}</small></span>
-                <Insignia tono={usos?.[u.k] ? 'ok' : 'neutro'}>{usos?.[u.k] ? 'Encendido' : 'Apagado'}</Insignia>
+                <Insignia tono={usos?.[u.k] ? 'ok' : 'neutro'}>{usos?.[u.k] ? 'Activo' : 'Inactivo'}</Insignia>
                 <BotonEnlace variante="ghost" tamano="sm" href={u.ruta}>Abrir</BotonEnlace>
               </li>))}
           </ul>

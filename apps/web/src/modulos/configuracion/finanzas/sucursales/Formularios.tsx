@@ -20,11 +20,11 @@ function useForm<T extends object>(inicial: Partial<T> | null, base: (x: Partial
   return { f, poner, guardar, ocupado };
 }
 
-function Marco({ titulo, icono, sub, ok, ocupado, onCerrar, onGuardar, children }:
-  { titulo: string; icono: string; sub: string; ok: boolean; ocupado: boolean; onCerrar: () => void; onGuardar: () => void; children: ReactNode }) {
+function Marco({ titulo, que, icono, sub, ok, ocupado, onCerrar, onGuardar, children }:
+  { titulo: string; que: string; icono: string; sub: string; ok: boolean; ocupado: boolean; onCerrar: () => void; onGuardar: () => void; children: ReactNode }) {
   return (
     <Modal abierto onCerrar={onCerrar} titulo={titulo} icono={icono} tamano="lg" subtitulo={sub}
-      pie={<><Boton onClick={onCerrar}>Cancelar</Boton><Boton variante="primary" icono="save" ocupado={ocupado} disabled={!ok} onClick={onGuardar}>Guardar</Boton></>}>
+      pie={<><Boton onClick={onCerrar}>Cancelar</Boton><Boton variante="primary" icono="save" ocupado={ocupado} disabled={!ok} onClick={onGuardar}>Guardar {que}</Boton></>}>
       <div className={CAMPOS}>{children}</div>
     </Modal>);
 }
@@ -40,7 +40,7 @@ export function FormSucursal({ inicial, d, onCerrar, onGuardado }: { inicial: Pa
     <Campo etiqueta={l} obligatorio={req} className={full ? ANCHO : undefined} maxLength={max} value={f[k]} onChange={(e) => poner(k, e.target.value)} />);
   return (
     <Marco titulo={f.id ? `Editar ${f.nombre}` : 'Nueva sucursal'} icono="building-2" sub="Sus datos salen en el impreso de la factura como «Tienda»." ok={!!f.nombre.trim()}
-      ocupado={ocupado} onCerrar={onCerrar} onGuardar={() => void guardar('sucursal', onGuardado)}>
+      ocupado={ocupado} onCerrar={onCerrar} que="sucursal" onGuardar={() => void guardar('sucursal', onGuardado)}>
       {txt('nombre', 'Nombre', 120, false, true)}{txt('codigo', 'Código', 20)}{txt('direccion', 'Dirección', 250, true)}{txt('telefono', 'Teléfono', 40)}{txt('correo', 'Correo', 150)}
       <Seleccion etiqueta="Almacén de donde salen sus productos" valor={String(f.almacen_id ?? 0)} onCambiar={(v) => poner('almacen_id', Number(v) || null)} opciones={ops('Almacén central', d.almacenes)} />
       <Seleccion etiqueta="Centro de costo" valor={String(f.centro_costo_id ?? 0)} onCambiar={(v) => poner('centro_costo_id', Number(v) || null)} opciones={ops('Ninguno', d.centros)} />
@@ -55,7 +55,7 @@ export function FormVendedor({ inicial, d, onCerrar, onGuardado }: { inicial: Pa
   const usados = new Set(d.vendedores.filter((v) => v.id !== f.id && v.usuario_id).map((v) => v.usuario_id));
   return (
     <Marco titulo={f.id ? `Editar ${f.nombre}` : 'Nuevo vendedor'} icono="user-check" sub="Elige el usuario, o escribe el nombre si no tiene acceso." ok={!!(f.usuario_id || f.nombre.trim())}
-      ocupado={ocupado} onCerrar={onCerrar} onGuardar={() => void guardar('vendedor', onGuardado)}>
+      ocupado={ocupado} onCerrar={onCerrar} que="vendedor" onGuardar={() => void guardar('vendedor', onGuardado)}>
       <Seleccion etiqueta="Usuario de acceso" valor={String(f.usuario_id ?? 0)} opciones={ops('Sin acceso', d.usuarios.filter((u) => !usados.has(u.id)))}
         onCambiar={(v) => { const id = Number(v) || null; poner('usuario_id', id); if (id) poner('nombre', d.usuarios.find((u) => u.id === id)?.nombre ?? f.nombre); }} />
       <Campo etiqueta="Nombre en la factura" obligatorio maxLength={120} value={f.nombre} onChange={(e) => poner('nombre', e.target.value)} />
@@ -69,7 +69,7 @@ export function FormTipo({ inicial, onCerrar, onGuardado }: { inicial: Partial<T
   if (!f) return null;
   return (
     <Marco titulo={f.id ? 'Renombrar tipo' : 'Nuevo tipo de vendedor'} icono="tags" sub="Ej.: Cajero, Recepción, Médico, Promotor, Vendedor externo." ok={!!f.nombre.trim()}
-      ocupado={ocupado} onCerrar={onCerrar} onGuardar={() => void guardar('tipo_vendedor', onGuardado)}>
+      ocupado={ocupado} onCerrar={onCerrar} que="tipo" onGuardar={() => void guardar('tipo_vendedor', onGuardado)}>
       <Campo etiqueta="Nombre" obligatorio className={ANCHO} maxLength={60} value={f.nombre} onChange={(e) => poner('nombre', e.target.value)} />
     </Marco>);
 }

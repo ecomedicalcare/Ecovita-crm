@@ -57,7 +57,7 @@ function Hoja({ s }: { s: Seccion }) {
 export function Certificados() {
   const s = useSeccion('certificados');
   return (
-    <MarcoSeccion s={s} titulo="configuración de Certificados">{() => {
+    <MarcoSeccion s={s} titulo="certificados">{() => {
       const x = numeroCert(s), e = s.d!.extra as Record<string, number>;
       const escudo = ['cert_pdf_sello', 'cert_pdf_firma_medico', 'cert_pdf_sello_medico', 'cert_pdf_qr_verificacion'].filter((k) => s.b<boolean>(k)).length;
       return <>

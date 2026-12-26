@@ -17,7 +17,7 @@ export function ComprasCfg() {
     onCambiar={(v) => s.poner(k, Number(v))} opciones={[{ valor: '0', etiqueta: vacio }, ...ops.map((o) => ({ valor: String(o.id), etiqueta: o.lbl }))]} />;
   const faltan = !s.b<number>('cmp_cuenta_cxp_id');
   return (
-    <MarcoSeccion s={s} titulo="Compras">{() => <>
+    <MarcoSeccion s={s} titulo="compras">{() => <>
       <Tarjeta id="cfgCmpCtas" icono="book-open" tinte="violet" titulo="Asiento de cada factura de proveedor" desc="Debe gasto (+ ITBIS adelantable) · Haber Proveedores por pagar + retenciones">
         <div className={CAMPOS}>
           {sel('cmp_cuenta_cxp_id', 'Proveedores por pagar', ex.cuentas, 'Elegir…', 'Pasivo: lo que se le debe al proveedor')}

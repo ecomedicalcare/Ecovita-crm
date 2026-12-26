@@ -18,7 +18,7 @@ export function ContabilidadCfg() {
     onCambiar={(v) => s.poner(k, Number(v))} opciones={[{ valor: '0', etiqueta: vacio }, ...ops.map((o) => ({ valor: String(o.id), etiqueta: o.lbl }))]} />;
   const vacio = s.d && !(ex.cuentas?.length);
   return (
-    <MarcoSeccion s={s} titulo="Contabilidad">{() => <>
+    <MarcoSeccion s={s} titulo="contabilidad">{() => <>
       {vacio && <p className={`${NOTA_ICONO} flex-wrap [&_a]:font-bold [&_a]:text-primary`}><Icono n="info" /> El plan de cuentas está vacío. <Link to="/contabilidad?tab=cuentas">Carga el catálogo base para clínicas</Link>: crea las cuentas, los diarios y elige estas opciones solo.</p>}
       <Tarjeta id="cfgCtbIng" icono="hand-coins" tinte="emerald" titulo="Ingresos (cobros de citas)" desc="Debe caja o banco · Haber la «Cuenta de venta» de cada ítem">
         <div className={CAMPOS}>

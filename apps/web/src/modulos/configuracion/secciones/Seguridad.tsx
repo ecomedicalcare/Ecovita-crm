@@ -24,7 +24,7 @@ const DOSFA: [string, string, string][] = [['ninguno', 'Nadie', 'Cada quien deci
 export function Seguridad() {
   const s = useSeccion('seguridad');
   return (
-    <MarcoSeccion s={s} titulo="reglas de seguridad">{() => {
+    <MarcoSeccion s={s} titulo="seguridad">{() => {
       const df = s.b<string>('seg_2fa_obligatorio');
       return <>
         <MonitorSeg />

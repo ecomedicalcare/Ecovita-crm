@@ -20,7 +20,7 @@ const PRESETS: [string, string, number, string][] = [['Brevo', 'smtp-relay.brevo
 export function Smtp() {
   const s = useSeccion('smtp');
   return (
-    <MarcoSeccion s={s} titulo="configuración SMTP">{() => {
+    <MarcoSeccion s={s} titulo="correo SMTP">{() => {
       const e = s.d!.extra as { listo: boolean; admin: string }, host = s.b<string>('smtp_host');
       return <>
         <section className={VISTAZO} aria-label="De un vistazo">

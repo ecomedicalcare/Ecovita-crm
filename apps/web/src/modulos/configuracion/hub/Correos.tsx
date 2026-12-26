@@ -32,7 +32,7 @@ export function Correos({ s, activo, setActivo, info }: { s: Seccion; activo: st
   return (
     <Tarjeta id="cfgNtCorreos" icono="mail-check" tinte="emerald" titulo="Estudio de correos" desc="Asunto y mensaje de cada momento. Vacío = el texto de siempre. A la derecha, cómo le llega al paciente.">
       <PestanasGoo etiqueta="Correo" activa={m.k} onCambiar={setActivo} pestanas={MOMENTOS.map((x) => ({ valor: x.k, etiqueta: x.t, icono: x.ico }))} />
-      {apagado && <p className={RES_MAL}><Icono n="bell-off" /><span>Este momento está apagado: el correo no se envía. <button type="button" className={ENLACE} onClick={() => s.poner(m.k, true)}>Prenderlo</button></span></p>}
+      {apagado && <p className={RES_MAL}><Icono n="bell-off" /><span>Este momento está inactivo: el correo no se envía. <button type="button" className={ENLACE} onClick={() => s.poner(m.k, true)}>Activarlo</button></span></p>}
       {EN_PLANTILLAS[m.k] ? (
         <EnlaceCorreos correo={EN_PLANTILLAS[m.k]!} texto="Este aviso, con su WhatsApp y su SMS, se edita en Plantillas › Correos › Agenda." />
       ) : (

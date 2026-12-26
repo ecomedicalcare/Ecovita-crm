@@ -54,7 +54,7 @@ export default function PaginaArea() {
   const permitidas = c?.permitidas ?? [];
   const pest: PestanaGoo[] = a.secciones.map((x) => ({ valor: x.clave, etiqueta: x.titulo, icono: c && !permitidas.includes(x.tab) ? 'lock' : x.icono, color: x.color }));
   const cambiar = async (v: string) => {
-    if (document.querySelector('[data-cfg-sucio]') && !(await confirmar({ title: 'Tienes cambios sin guardar', html: 'Si cambias de sección se pierden. ¿Cambiar igual?', confirmButtonText: 'Cambiar' })).isConfirmed) return;
+    if (document.querySelector('[data-cfg-sucio]') && !(await confirmar({ title: 'Tienes cambios sin guardar', html: 'Si sales de esta sección, los cambios se pierden.', confirmButtonText: 'Salir sin guardar' })).isConfirmed) return;
     setSp((q) => { q.set('s', v); return q; }, { replace: true });
   };
   const puede = !c || permitidas.includes(s.tab);

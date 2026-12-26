@@ -38,7 +38,7 @@ export function Impuestos() {
               detalle={<span className="flex flex-wrap items-center gap-1"><Codigo>{x.codigo}</Codigo>
                 {x.predeterminado_ventas && <Insignia tono="ok">Predeterminado en ventas</Insignia>}{x.predeterminado_compras && <Insignia tono="info">Predeterminado en compras</Insignia>}
                 {x.nota && <small className="text-xs text-muted-foreground">{x.nota}</small>}</span>} />
-            <Celda etiqueta="Tasa"><b className="text-base tabular-nums">{pct(x.tasa)}</b><small className="text-xs text-muted-foreground">RD$ 1,000 → {(x.tasa * 10).toLocaleString('es-DO', { minimumFractionDigits: 2 })}</small></Celda>
+            <Celda etiqueta="Tasa"><b className="text-base tabular-nums">{pct(x.tasa)}</b><small className="text-xs text-muted-foreground">RD$ 1,000 → RD$ {(x.tasa * 10).toLocaleString('es-DO', { minimumFractionDigits: 2 })}</small></Celda>
             <Celda etiqueta="Aplica a"><b>{APLICA[x.aplica_a]}</b></Celda>
             <Celda etiqueta="Activo"><Interruptor checked={x.activo} disabled={ocupado === x.id} aria-label={`Activo: ${x.nombre}`} onChange={(e) => void accion(x, 'activo', e.target.checked)} /></Celda>
             <CeldaAcciones>

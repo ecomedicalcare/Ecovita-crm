@@ -39,13 +39,13 @@ export function useSeccion(tab: string) {
     return () => window.removeEventListener('keydown', k);
   });
   const b = <T,>(k: string) => aj?.[k] as T;
-  return { d, error, aj, cambios, guardando, poner, descartar, guardar, b };
+  return { d, error, aj, cambios, guardando, poner, descartar, guardar, b, recargar };
 }
 export type Seccion = ReturnType<typeof useSeccion>;
 
 /** Carga, error y la barra fija de guardar alrededor de la vista de la sección. */
 export function MarcoSeccion({ s, titulo, children }: { s: Seccion; titulo: string; children: () => ReactNode }) {
-  if (s.error && !s.d) return <Vacio icono="triangle-alert" error titulo="No se pudo cargar" detalle={String(s.error)} />;
+  if (s.error && !s.d) return <Vacio icono="triangle-alert" error titulo="No se pudo cargar esta sección" detalle="Revisa la conexión y vuelve a intentarlo." extra={<Boton icono="refresh-cw" onClick={() => s.recargar()}>Reintentar</Boton>} />;
   if (!s.d || !s.aj) return <Cargando />;
   return (
     <>
@@ -54,7 +54,7 @@ export function MarcoSeccion({ s, titulo, children }: { s: Seccion; titulo: stri
       {s.cambios.length > 0 && (
         <BarraCambios texto={textoCambios(s.cambios.length)}>
           <Boton variante="ghost" tamano="sm" icono="undo-2" onClick={s.descartar} disabled={s.guardando}>Descartar</Boton>
-          <Boton variante="primary" tamano="sm" icono="save" ocupado={s.guardando} onClick={() => void s.guardar()}>Guardar {titulo}</Boton>
+          <Boton variante="primary" tamano="sm" icono="save" ocupado={s.guardando} onClick={() => void s.guardar()}>Guardar ajustes de {titulo}</Boton>
         </BarraCambios>)}
     </>
   );

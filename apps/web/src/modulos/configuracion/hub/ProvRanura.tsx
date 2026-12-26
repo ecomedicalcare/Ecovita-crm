@@ -74,7 +74,7 @@ export function ProvRanura({ s, canal, e, slot, pos, total, mover, recargar }: P
         <div className={PROBAR}><span className={PROBAR_TITULO}><Icono n="flask-conical" /> Probar este proveedor</span>
           <div className={PROBAR_FILA}><CampoKit type={canal === 'correo' ? 'email' : 'tel'} value={para} placeholder={canal === 'correo' ? 'correo@ejemplo.com' : '+1 809 000 0000'} aria-label="Enviar la prueba a" onChange={(x) => setPara(x.target.value)} />
             <Boton variante="soft" icono="send" ocupado={ocupado} disabled={!para.trim()} onClick={() => void probar()}>Enviar prueba</Boton></div>
-          <small className={AYUDA}>Usa lo GUARDADO y solo este proveedor (sin cambio automático).</small>
+          <small className={AYUDA}>Usa lo <b>guardado</b> y solo este proveedor (sin cambio automático).</small>
           {r && <p className={r.ok ? RES_OK : RES_MAL} role="status"><Icono n={r.ok ? 'circle-check' : 'circle-x'} /><span>{r.txt}</span></p>}
         </div>
       </div>}

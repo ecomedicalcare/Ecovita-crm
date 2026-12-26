@@ -18,7 +18,7 @@ export function Facturacion() {
     ? <CampoArea className={ANCHO} etiqueta={l} rows={filas} value={s.b<string>(k)} onChange={(e) => s.poner(k, e.target.value)} />
     : <Campo className={ANCHO} etiqueta={l} value={s.b<string>(k)} onChange={(e) => s.poner(k, e.target.value)} />;
   return (
-    <MarcoSeccion s={s} titulo="Facturación">{() => <>
+    <MarcoSeccion s={s} titulo="facturación">{() => <>
       <div className={CON_PREVIA}><Tarjeta id="cfgFactPdf" icono="file-text" tinte="blue" titulo="PDF de la factura" desc="Mismo estilo de la receta y la orden médica, para facturas y cotizaciones">
         <div className={CAMPOS}>
           <div className={`flex min-w-0 flex-col gap-2 ${ANCHO}`}><Rotulo>Papel</Rotulo><Papeles valor={s.b<string>('fact_pdf_formato')} onCambiar={(v) => s.poner('fact_pdf_formato', v)} /></div>
@@ -34,7 +34,7 @@ export function Facturacion() {
           <Interruptor etiqueta="Firma del vendedor, «Entregado por» y «Recibido por»" disabled={s.b<string>('fact_pdf_modelo_b') === 'moderno'} checked={s.b<boolean>('fact_pdf_firmas')} onChange={(e) => s.poner('fact_pdf_firmas', e.target.checked)} />
           {txt('fact_pdf_pie', 'Frase del pie')}
           {txt('fact_pdf_terminos', 'Términos y condiciones (debajo de las notas)', 3)}
-          <div className={`flex min-w-0 flex-col gap-2 ${ANCHO}`}><Rotulo>Ticket térmico (voucher) · botón «Ticket» de la factura y del POS</Rotulo>
+          <div className={`flex min-w-0 flex-col gap-2 ${ANCHO}`}><Rotulo>Ticket térmico · botón «Ticket» de la factura y del POS</Rotulo>
             <div className="flex min-w-0 flex-wrap items-center gap-x-6 gap-y-2"><Alternar etiqueta="Ancho del rollo" valor={String(s.b<number>('fact_ticket_ancho'))} onCambiar={(v) => s.poner('fact_ticket_ancho', Number(v))}
               opciones={[{ valor: '80', etiqueta: '80 mm' }, { valor: '58', etiqueta: '58 mm' }]} />
               <Interruptor etiqueta="Logo en el ticket" checked={s.b<boolean>('fact_ticket_logo')} onChange={(e) => s.poner('fact_ticket_logo', e.target.checked)} /></div></div>
@@ -57,7 +57,7 @@ export function Caja() {
   const num = (k: string, l: string, suf: string, max: number, ayuda?: string) => <CampoNumero etiqueta={l} unidad={suf} ayuda={ayuda} min={0} max={max} valor={s.b<number>(k)}
     onCambiar={(v) => s.poner(k, Math.max(0, Math.min(max, Number(v) || 0)))} />;
   return (
-    <MarcoSeccion s={s} titulo="Caja">{() => <>
+    <MarcoSeccion s={s} titulo="caja">{() => <>
       <Tarjeta id="cfgCaja" icono="banknote" tinte="amber" titulo="Turnos de caja" desc="Se abren y cierran en Ventas › Caja; los cobros del turno quedan enlazados">
         <div className={CAMPOS}>
           <Interruptor etiqueta="Obligatorio abrir caja para cobrar" checked={s.b<boolean>('caja_obligatoria')} onChange={(e) => s.poner('caja_obligatoria', e.target.checked)} />

@@ -41,7 +41,7 @@ export function HistoriaClinica() {
   const s = useSeccion('hc');
   const sangre = (s.b<string[]>('hc_tipos_sangre_custom') ?? []);
   return (
-    <MarcoSeccion s={s} titulo="Historia Clínica">{() => <>
+    <MarcoSeccion s={s} titulo="historia clínica">{() => <>
       <Expediente s={s} />
       <Tarjeta icono="stethoscope" tinte="rose" titulo="Consulta médica" desc="Comportamiento del formulario de consulta">
         <div className={CAMPOS}>

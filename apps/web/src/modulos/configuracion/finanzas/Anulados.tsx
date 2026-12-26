@@ -31,7 +31,7 @@ export function FormAnular({ sec, onCerrar, onGuardado }: { sec: NcfSecuencia | 
   };
   return (
     <Modal abierto onCerrar={onCerrar} titulo={`Anular comprobantes ${sec.serie}`} icono="ban" subtitulo="Uno solo o un rango. Saldrán en el formato 608 del mes."
-      pie={<><Boton onClick={onCerrar}>Cancelar</Boton><Boton variante="primary" icono="ban" ocupado={ocupado} disabled={!valido} onClick={() => void guardar()}>Anular {cant > 1 ? nf(cant) : ''}</Boton></>}>
+      pie={<><Boton onClick={onCerrar}>Cancelar</Boton><Boton variante="primary" icono="ban" ocupado={ocupado} disabled={!valido} onClick={() => void guardar()}>{cant > 1 ? `Anular ${nf(cant)} comprobantes` : 'Anular comprobante'}</Boton></>}>
       <div className={CAMPOS}>
         <Campo etiqueta="Desde (comprobante completo) *" claseEntrada="font-mono" value={d} onChange={(e) => setD(e.target.value.toUpperCase().trim())} />
         <Campo etiqueta="Hasta (vacío = solo uno)" claseEntrada="font-mono" value={h} placeholder={d} onChange={(e) => setH(e.target.value.toUpperCase().trim())} />

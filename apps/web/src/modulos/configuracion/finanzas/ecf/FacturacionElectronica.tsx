@@ -37,7 +37,7 @@ export function FacturacionElectronica() {
     try { toast('ok', (await api.activar(on)).mensaje); recargar(); } catch (x) { toast('error', (x as Error).message); }
   };
   return (
-    <MarcoSeccion s={s} titulo="Facturación electrónica">{() => {
+    <MarcoSeccion s={s} titulo="facturación electrónica">{() => {
       if (!e) return <Cargando />;
       const directo = s.b<string>('ecf_conector') === 'directo', req = s.b<boolean>('ecf_req_autorizacion') && s.b<boolean>('ecf_req_certificado');
       const cred = directo ? !!e.certificado && e.certificado.dias >= 0 : e.clave_api && !!e.proveedor.url, sec = e.secuencias.some((x) => x.codigo === 'E32' && x.disponibles > 0);

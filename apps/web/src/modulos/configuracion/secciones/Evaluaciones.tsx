@@ -74,7 +74,7 @@ function Hoja({ s }: { s: Seccion }) {
 export function Evaluaciones() {
   const s = useSeccion('evaluaciones');
   return (
-    <MarcoSeccion s={s} titulo="configuración de Evaluación Médica">{() => {
+    <MarcoSeccion s={s} titulo="evaluación médica">{() => {
       const e = s.d!.extra as Record<string, number>, v = s.b<number>('eval_vigencia_dias_default'), fin = new Date(); fin.setDate(fin.getDate() + v);
       return <>
         <section className={VISTAZO} aria-label="De un vistazo">
@@ -114,7 +114,7 @@ export function Evaluaciones() {
             </Tarjeta>
             <Tarjeta id="cfgEvTextos" icono="signature" tinte="violet" titulo="Declaración del paciente" desc="{paciente}, {clinica} y {empresa} se reemplazan solos. Vacío = el texto de siempre.">
               <Texto s={s} k="eval_texto_declaracion" titulo="Declaración (todas las evaluaciones)" filas={3} />
-              <Texto s={s} k="eval_texto_autorizacion" titulo="Autorización para entregar resultados (solo laboral y pre-empleo)" filas={4} hint="Va dentro de la declaración: el paciente firma una sola vez." />
+              <Texto s={s} k="eval_texto_autorizacion" titulo="Autorización para entregar resultados (solo laboral y preempleo)" filas={4} hint="Va dentro de la declaración: el paciente firma una sola vez." />
               <Texto s={s} k="eval_texto_confidencial" titulo="Nota de confidencialidad" filas={3} />
             </Tarjeta>
           </div>

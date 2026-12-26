@@ -39,7 +39,7 @@ export function Ticket({ t, d }: { t: BorradorTv; d: DatosTurnos }) {
         <Campo etiqueta="Pie del ticket" maxLength={80} value={a.tv_ticket_pie} onChange={(e) => t.poner('tv_ticket_pie', e.target.value)} />
         <details className="text-sm [&>summary]:cursor-pointer [&>summary]:py-1.5 [&>summary]:font-bold"><summary>Cómo dejar lista la impresora térmica</summary>
           <ol className="m-0 mt-2 flex flex-col gap-1 pl-5 leading-relaxed text-muted-foreground">
-            <li>Instala la impresora en la PC de recepción con su driver y, en sus preferencias, elige el papel de <b>80 mm</b> (o 58 mm) y márgenes en 0.</li>
+            <li>Instala la impresora en la PC de recepción con su controlador y, en sus preferencias, elige el papel de <b>80 mm</b> (o 58 mm) y márgenes en 0.</li>
             <li>Imprime un ticket desde la Agenda: en el diálogo de Chrome elige la térmica, <b>Márgenes: Ninguno</b> y quita «Encabezados y pies de página». Chrome lo recuerda.</li>
             <li>Para que salga <b>sin preguntar</b>: deja la térmica como predeterminada y abre Ecognia con un acceso directo de Chrome que termine en <code>--kiosk-printing</code>.</li>
           </ol></details>

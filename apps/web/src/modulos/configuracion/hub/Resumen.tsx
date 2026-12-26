@@ -51,7 +51,7 @@ export function Resumen({ s, telefono, admin }: { s: Seccion; telefono: string; 
       </div>
       <div className="mt-2 mb-4 flex flex-col items-start gap-2">
         <Boton variante="soft" icono="send" ocupado={ocupado} onClick={() => void probar()}>Enviar de prueba ahora</Boton>
-        <small className={AYUDA}>Con las citas confirmadas de hoy y lo GUARDADO. No cuenta como el envío del día.</small>
+        <small className={AYUDA}>Con las citas confirmadas de hoy y lo <b>guardado</b>. No cuenta como el envío del día.</small>
         {r && <p className={r.ok ? RES_OK : RES_MAL} role="status"><Icono n={r.ok ? 'circle-check' : 'circle-x'} /><span>{r.txt}</span></p>}
       </div>
     </Tarjeta>

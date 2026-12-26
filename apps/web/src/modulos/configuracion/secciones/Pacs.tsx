@@ -100,7 +100,7 @@ function Plantillas({ pl }: { pl: Record<string, number> }) {
 export function Pacs() {
   const s = useSeccion('pacs');
   return (
-    <MarcoSeccion s={s} titulo="configuración PACS">{() => {
+    <MarcoSeccion s={s} titulo="PACS">{() => {
       const e = s.d!.extra as Record<string, number> & { plantillas: Record<string, number>; ultimo: { fecha: string; movidos: number } | null }, vig = s.b<number>('pacs_vigencia_meses');
       const on = s.b<boolean>('pacs_purga_activa');
       return <>

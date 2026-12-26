@@ -24,7 +24,7 @@ export function Comprobantes() {
   const [form, setForm] = useState<Partial<NcfSecuencia> | null>(null), [anular, setAnular] = useState<NcfSecuencia | null>(null);
   const tipo = async (t: NcfTipo, on: boolean) => { try { toast('ok', (await api.tipoNcf(t.id, on)).mensaje); recargar(); } catch (e) { toast('error', (e as Error).message); } };
   return (
-    <MarcoSeccion s={s} titulo="Comprobantes">{() => {
+    <MarcoSeccion s={s} titulo="comprobantes">{() => {
       if (!d) return <Cargando />;
       const sec = d.secuencias, mal = sec.filter((x) => x.estado === 'agotada' || x.estado === 'vencida'), ojo = sec.filter((x) => x.estado === 'por_agotarse' || x.estado === 'por_vencer');
       const disp = sec.filter((x) => x.activo && x.estado !== 'vencida').reduce((a, x) => a + x.disponibles, 0), activos = d.tipos.filter((t) => t.activo);

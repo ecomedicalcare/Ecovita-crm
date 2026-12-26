@@ -22,7 +22,7 @@ const PREG: [keyof Perfil, string, string][] = [
 export function PerfilTributario() {
   const s = useSeccion('perfil_tributario');
   return (
-    <MarcoSeccion s={s} titulo="Perfil tributario">{() => {
+    <MarcoSeccion s={s} titulo="perfil tributario">{() => {
       const e = s.d!.extra as { rnc: string; razon: string }, p = s.aj as unknown as Perfil, obs = obligaciones(p), activas = obs.filter((o) => o.aplica);
       const tipo = TIPOS_CONTRIBUYENTE.find(([k]) => k === p.fis_tipo_contribuyente);
       return <>
@@ -46,7 +46,7 @@ export function PerfilTributario() {
           {PREG.map(([k, t, d]) => <Fila key={k} titulo={t} desc={d}><Interruptor checked={!!p[k]} onChange={(x) => s.poner(k, x.target.checked)} aria-label={t} /></Fila>)}
           <div className="mt-4 flex min-w-0 flex-col gap-2"><Rotulo>Régimen de ITBIS</Rotulo>
             <GrupoOpciones etiqueta="Régimen de ITBIS" className="grid-cols-1">{REGIMENES_ITBIS.map(([k, t]) => <Opcion key={k} seleccionado={p.fis_itbis_regimen === k} onClick={() => s.poner('fis_itbis_regimen', k)}>{t}</Opcion>)}</GrupoOpciones>
-            <small className={AYUDA}>Los servicios de salud están exentos de ITBIS; si además vende algo gravado (p. ej. productos), elija «Mixto».</small></div>
+            <small className={AYUDA}>Los servicios de salud están exentos de ITBIS; si además vendes algo gravado (p. ej. productos), elige «Mixto».</small></div>
         </Tarjeta>
         <Tarjeta id="cfgFisObl" icono="calendar-check" tinte="violet" titulo="Obligaciones que se derivan" desc="Las usará el calendario fiscal para avisar antes de cada vencimiento (ronda fin-10)">
           <ul className="m-0 mb-2 grid min-w-0 list-none gap-1.5 p-0">{obs.map((o) => (

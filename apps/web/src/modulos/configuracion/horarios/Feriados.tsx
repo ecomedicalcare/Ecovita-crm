@@ -35,10 +35,10 @@ export function Feriados({ b, d }: { b: BorradorHor; d: DatosHorarios }) {
     <>
       <div className="grid grid-cols-2 items-end gap-4 lg:grid-cols-cfg-feriado">
         <Campo etiqueta="Fecha" type="date" value={nuevo.fecha} onChange={(e) => setNuevo({ ...nuevo, fecha: e.target.value })} />
-        <Campo etiqueta="Descripción" className="max-lg:col-span-2" maxLength={120} placeholder="Ej: Año Nuevo" value={nuevo.nombre} onChange={(e) => setNuevo({ ...nuevo, nombre: e.target.value })} />
+        <Campo etiqueta="Descripción" className="max-lg:col-span-2" maxLength={120} placeholder="Ej.: Año Nuevo" value={nuevo.nombre} onChange={(e) => setNuevo({ ...nuevo, nombre: e.target.value })} />
         <Campo etiqueta="Medio día" type="time" step={900} title="Déjalo vacío si no se atiende en todo el día" value={nuevo.cierre} onChange={(e) => setNuevo({ ...nuevo, cierre: e.target.value })} />
         <Seleccion etiqueta="Tipo" valor={nuevo.tipo} onCambiar={(v) => setNuevo({ ...nuevo, tipo: v as 'nacional' })} opciones={[{ valor: 'nacional', etiqueta: 'Nacional' }, { valor: 'interno', etiqueta: 'Interno' }]} />
-        <Boton variante="primary" icono="plus" onClick={agregar}>Agregar</Boton>
+        <Boton variante="primary" icono="plus" onClick={agregar}>Agregar feriado</Boton>
       </div>
       <div className="flex flex-col gap-4">
         <div className="flex flex-wrap items-center gap-2">
@@ -73,12 +73,12 @@ export function Feriados({ b, d }: { b: BorradorHor; d: DatosHorarios }) {
       {b.fer.length === 0 ? <p className={AYUDA}>No hay feriados registrados.</p> : (
         <div className="flex flex-col gap-1.5">{b.fer.map((f) => (
           <div key={f.uid} className={cn('flex flex-wrap items-center gap-3 rounded-xl bg-muted/60 px-3 py-2 text-sm md:flex-nowrap', !f.activo && 'opacity-60', f.borrar && 'line-through opacity-50', f.id === 0 && 'border-l-3 border-l-ok')}>
-            <Interruptor checked={f.activo} disabled={f.borrar} onChange={(e) => b.ponerFer(f.uid, { activo: e.target.checked })} title="Encendido: se bloquea en la Agenda · Apagado: se conserva pero no bloquea" aria-label="Feriado activo" />
+            <Interruptor checked={f.activo} disabled={f.borrar} onChange={(e) => b.ponerFer(f.uid, { activo: e.target.checked })} title="Activo: se bloquea en la Agenda · Inactivo: se conserva pero no bloquea" aria-label="Feriado activo" />
             <span className="font-bold tabular-nums">{dmy(f.fecha)}</span>
             <span className="min-w-0 flex-1">{f.nombre}{f.cierre && <small className="text-aviso-texto"> medio día · hasta {f.cierre}</small>}</span>
-            {(f.id === 0 || f.borrar) && <span className="text-2xs font-bold text-aviso-texto">{f.borrar ? 'se borra al guardar' : 'nuevo · sin guardar'}</span>}
+            {(f.id === 0 || f.borrar) && <span className="text-2xs font-bold text-aviso-texto">{f.borrar ? 'se elimina al guardar' : 'nuevo · sin guardar'}</span>}
             <Insignia color={f.tipo === 'interno' ? COLOR_INTERNO : COLOR_NACIONAL}>{f.tipo === 'interno' ? 'Interno' : 'Nacional'}</Insignia>
-            <BotonIcono icono={f.borrar ? 'undo-2' : 'trash-2'} etiqueta={f.borrar ? 'No borrar' : 'Borrar este feriado'} onClick={() => b.ponerFer(f.uid, { borrar: !f.borrar })} />
+            <BotonIcono icono={f.borrar ? 'undo-2' : 'trash-2'} etiqueta={f.borrar ? 'No eliminar' : 'Eliminar feriado'} onClick={() => b.ponerFer(f.uid, { borrar: !f.borrar })} />
           </div>))}
         </div>)}
       <p className={AYUDA}><Icono n="info" /> Apagado, el feriado se conserva pero la Agenda no bloquea ese día.</p>

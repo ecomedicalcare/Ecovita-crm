@@ -23,7 +23,7 @@ export function Contactos() {
     <Fila titulo={t} desc={d}><Interruptor checked={s.b<boolean>(k)} onChange={(e) => s.poner(k, e.target.checked)} aria-label={t} /></Fila>
   );
   return (
-    <MarcoSeccion s={s} titulo="Contactos">{() => (
+    <MarcoSeccion s={s} titulo="contactos">{() => (
       <div className="flex min-w-0 flex-col gap-6">
         <Tarjeta id="cfgCtoNcf" icono="receipt-text" tinte="blue" titulo="Comprobante por defecto" desc="El NCF que se le emite a un cliente nuevo si no se elige otro en su ficha"
           extra={<BotonEnlace variante="ghost" tamano="sm" icono="contact" href="/contactos">Abrir Contactos</BotonEnlace>}>
@@ -48,7 +48,7 @@ export function Contactos() {
           <p className={AYUDA}>Nunca se repiten el nombre ni el RNC o la cédula de otro contacto.</p>
         </Tarjeta>
         <Tarjeta id="cfgCtoJce" icono="id-card" tinte="teal" titulo="Junta Central Electoral (JCE)" desc="Cargar los datos de un paciente con su cédula. La JCE no tiene una API pública: se conecta con el convenio que la clínica firme con ella">
-          {sw('jce_activo', 'Consultar cédulas en la JCE', 'Encendido, al registrar un paciente se podrán traer sus datos desde la JCE con su cédula. Cada consulta queda en la bitácora.')}
+          {sw('jce_activo', 'Consultar cédulas en la JCE', 'Activo: al registrar un paciente se podrán traer sus datos desde la JCE con su cédula. Cada consulta queda en la bitácora.')}
           <div className={CAMPOS}>
             <Campo s={s} k="jce_url" l="Dirección del servicio" ph="https://…" h="La que indique la JCE en el convenio." />
             <Campo s={s} k="jce_usuario" l="Usuario" ph="Usuario del convenio" />

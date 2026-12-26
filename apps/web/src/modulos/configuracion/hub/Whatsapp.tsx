@@ -34,7 +34,7 @@ export function Whatsapp({ s, telefono }: { s: Seccion; telefono: string; clinic
         <EnlaceCorreos correo="recordatorio" texto="El texto del WhatsApp de la confirmación, el recordatorio y el cambio de cita se edita con su aviso." />
       </div>
       <div className="mt-2 mb-4 flex flex-col items-start gap-2">
-        <Boton variante="soft" icono="search" ocupado={ocupado} onClick={() => void verificar()}>Verificar token</Boton>
+        <Boton variante="soft" icono="search" ocupado={ocupado} onClick={() => void verificar()}>Verificar conexión con Wati</Boton>
         {r && <p className={r.ok ? RES_OK : RES_MAL} role="status"><Icono n={r.ok ? 'circle-check' : 'circle-x'} /><span>{r.txt}</span></p>}
       </div>
       <Proveedores s={s} canal="whatsapp" />

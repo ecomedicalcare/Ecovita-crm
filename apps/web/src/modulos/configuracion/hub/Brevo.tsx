@@ -19,7 +19,7 @@ export function Brevo() {
   const guardar = async () => {
     if (!key.trim()) return;
     setOcupado(true);
-    try { await api.guardarSeccion('smtp', { brevo_api_key: key.trim() }); setKey(''); toast('ok', 'API Key de Brevo guardada.'); recargar(); setHora(new Date()); }
+    try { await api.guardarSeccion('smtp', { brevo_api_key: key.trim() }); setKey(''); toast('ok', 'Clave de API de Brevo guardada.'); recargar(); setHora(new Date()); }
     catch (x) { toast('error', (x as Error).message); } finally { setOcupado(false); }
   };
   const pct = e.total ? Math.max(0, Math.min(100, ((e.restantes ?? 0) / e.total) * 100)) : null;
@@ -30,7 +30,7 @@ export function Brevo() {
         {e.error && <p className={RES_MAL}><Icono n="circle-x" /><span>{e.error}</span></p>}
         <p className={AYUDA}>Pega la <b>API Key</b> de Brevo (Settings → SMTP y API → pestaña <b>API Keys</b>). Es distinta de la clave SMTP con la que se envía.</p>
         <div className={PROBAR_FILA}>
-          <Campo type="password" value={key} placeholder="xkeysib-…" autoComplete="new-password" spellCheck={false} aria-label="API Key de Brevo" onChange={(x) => setKey(x.target.value)} />
+          <Campo type="password" value={key} placeholder="xkeysib-…" autoComplete="new-password" spellCheck={false} aria-label="Clave de API de Brevo" onChange={(x) => setKey(x.target.value)} />
           <Boton variante="primary" icono="save" ocupado={ocupado} disabled={!key.trim()} onClick={() => void guardar()}>Guardar y verificar</Boton>
         </div>
       </>}

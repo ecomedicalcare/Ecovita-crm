@@ -57,7 +57,7 @@ function Clinica({ s }: { s: SeccionCfg }) {
       {b.cambios.length > 0 && (
         <BarraCambios texto={textoCambios(b.cambios.length)}>
           <Boton variante="ghost" tamano="sm" icono="undo-2" onClick={b.descartar} disabled={b.guardando}>Descartar</Boton>
-          <Boton variante="primary" tamano="sm" icono="save" ocupado={b.guardando} onClick={() => void b.guardar()}>Guardar datos de clínica</Boton>
+          <Boton variante="primary" tamano="sm" icono="save" ocupado={b.guardando} onClick={() => void b.guardar()}>Guardar datos de la clínica</Boton>
         </BarraCambios>)}
     </>
   );

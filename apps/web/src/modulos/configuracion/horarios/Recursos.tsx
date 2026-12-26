@@ -26,12 +26,12 @@ export function Recursos() {
       <div className="grid grid-cols-cfg-recurso items-end gap-4">
         <div className="flex flex-col gap-1.5"><Rotulo>Es</Rotulo><Alternar className="w-fit max-w-full" etiqueta="Sala o equipo" valor={ed.tipo} onCambiar={(v) => setEd({ ...ed, tipo: v as Edicion['tipo'] })}
           opciones={[{ valor: 'equipo', etiqueta: 'Equipo' }, { valor: 'sala', etiqueta: 'Sala' }]} /></div>
-        <Campo etiqueta="Nombre" maxLength={80} placeholder={ed.tipo === 'sala' ? 'Ej: Consultorio 2' : 'Ej: Sonógrafo 1'}
+        <Campo etiqueta="Nombre" maxLength={80} placeholder={ed.tipo === 'sala' ? 'Ej.: Consultorio 2' : 'Ej.: Sonógrafo 1'}
           value={ed.nombre} onChange={(e) => setEd({ ...ed, nombre: e.target.value })} />
         <Campo etiqueta="Nota" maxLength={300} placeholder="Opcional" value={ed.notas} onChange={(e) => setEd({ ...ed, notas: e.target.value })} />
         <div className="flex flex-wrap justify-end gap-2">
           {ed.id && <Boton onClick={() => setEd(VACIO)}>Cancelar</Boton>}
-          <Boton variante="primary" icono={ed.id ? 'save' : 'plus'} ocupado={ocupado} disabled={ed.nombre.trim().length < 2} onClick={() => void guardar({ ...ed, activo: true })}>{ed.id ? 'Guardar' : 'Agregar'}</Boton>
+          <Boton variante="primary" icono={ed.id ? 'save' : 'plus'} ocupado={ocupado} disabled={ed.nombre.trim().length < 2} onClick={() => void guardar({ ...ed, activo: true })}>{ed.id ? 'Guardar sala o equipo' : 'Agregar sala o equipo'}</Boton>
         </div>
       </div>
       {!datos?.length ? <p className={AYUDA}><Icono n="info" /> Todavía no hay salas ni equipos. Agrega uno y elígelo en el ítem que lo usa (Finanzas › Ítems).</p> : (
