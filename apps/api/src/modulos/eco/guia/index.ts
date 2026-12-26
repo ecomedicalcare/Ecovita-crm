@@ -5,6 +5,7 @@ import { AGENDA } from './agenda';
 import { CATALOGOS } from './catalogos';
 import { CONSULTA } from './consulta';
 import { CONTABLE } from './contable';
+import { CONVERSACIONES } from './conversaciones';
 import { DOCUMENTOS } from './documentos';
 import { FINANZAS } from './finanzas';
 import { GENERAL } from './general';
@@ -16,7 +17,7 @@ import { VENTAS } from './ventas';
 
 /** eco-1 · Toda la guía de Eco. Un módulo nuevo se enseña con su archivo aquí al lado y una línea en GUIA. */
 const GUIA: readonly Tema[] = [...GENERAL, ...AGENDA, ...PACIENTES, ...VENTAS, ...FINANZAS,
-  ...CONSULTA, ...DOCUMENTOS, ...IMAGENES, ...CATALOGOS, ...CONTABLE, ...PERSONAL, ...SISTEMA];
+  ...CONSULTA, ...DOCUMENTOS, ...IMAGENES, ...CATALOGOS, ...CONTABLE, ...PERSONAL, ...SISTEMA, ...CONVERSACIONES];
 /** Módulos con guía propia: de esos ya se explica cada cosa. */
 export const CON_GUIA: ReadonlySet<string> = new Set(GUIA.map((t) => t.modulo));
 
@@ -89,6 +90,7 @@ export const SUGERIDOS: Readonly<Record<string, readonly string[]>> = {
   configuracion: ['cfg.datos', 'cfg.logo', 'cfg.horario', 'cfg.correo', 'cfg.bitacora'],
   reportes: ['reportes.ver', 'reportes.estudios', 'finanzas.ganancia', 'ventas.cobrado', 'reportes.produccion'],
   certificacion_ecf: ['ecf.activar', 'ecf.estado', 'finanzas.secuencias'],
+  conversaciones: ['conversaciones.contestar', 'conversaciones.ventana', 'conversaciones.conectar'],
   general: ['agenda.dato_citas', 'agenda.crear', 'pacientes.crear', 'ventas.crear', 'ventas.cerrar_caja', 'general.eco'],
 };
 /** Módulo del menú que corresponde a una dirección («/ventas/caja» → facturacion). */

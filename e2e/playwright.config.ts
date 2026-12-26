@@ -21,7 +21,10 @@ for (const [k, v] of Object.entries(env)) process.env[k] ??= v;
 process.env.ANTHROPIC_BASE_URL = 'http://127.0.0.1:4600';
 // eco-9: ElevenLabs también es de mentira (flujo 64)
 process.env.ELEVENLABS_BASE_URL = 'http://127.0.0.1:4700';
-const deEnv = Object.fromEntries([...Object.keys(env), 'ANTHROPIC_BASE_URL', 'ELEVENLABS_BASE_URL'].map((k) => [k, process.env[k]!]));
+// eco-8b: WhatsApp e Instagram de mentira (flujo 65)
+process.env.META_GRAPH_URL = 'http://127.0.0.1:4800';
+process.env.META_INSTAGRAM_URL = 'http://127.0.0.1:4800';
+const deEnv = Object.fromEntries([...Object.keys(env), 'ANTHROPIC_BASE_URL', 'ELEVENLABS_BASE_URL', 'META_GRAPH_URL', 'META_INSTAGRAM_URL'].map((k) => [k, process.env[k]!]));
 
 export default defineConfig({
   testDir: './flujos',
