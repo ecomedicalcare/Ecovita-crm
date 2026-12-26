@@ -21,6 +21,8 @@ export function insigniaDe(clave: string, sb: ContadoresMenu | null): Insignia |
     case 'agenda-menu':
     case 'agenda':
       return si(sb.citas_pendientes_hoy, 'info', p(sb.citas_pendientes_hoy, 'cita pendiente hoy', 'citas pendientes hoy'));
+    case 'conversaciones':
+      return si(sb.conversaciones_pendientes, 'warn', p(sb.conversaciones_pendientes, 'conversación por contestar', 'conversaciones por contestar'));
     case 'pacientes':
       return si(sb.pacientes_nuevos, 'info', p(sb.pacientes_nuevos, 'paciente nuevo esta semana', 'pacientes nuevos esta semana'));
     case 'medicos':

@@ -1,0 +1,115 @@
+import { NOMBRE_CHAT, formatoTelefono, type ConfigReserva } from '@ecovita/shared';
+import { env } from '@/lib/env';
+import { resumenError } from '@/lib/http';
+import { ej, num } from '@/lib/pg';
+import { configReserva } from '../agenda/web/publico';
+import { olvidarContadores } from '../marco/contadores';
+import { LINEA_SALUD_MENTAL, TEXTO_CRISIS, TEXTO_EMERGENCIA, alarma } from '../recepcion/alarmas';
+import { quienRecibe } from '../recepcion/ajustes';
+import { decirDia, decirHora, textoHorario } from '../recepcion/frases';
+import { tareaRecepcion } from '../recepcion/mensaje';
+import { contestar } from '../recepcion/responder';
+import { anotarUso } from '../recepcion/uso';
+import { cuentaDe, enviadosMes, topeMes } from './ajustes';
+import { borrarTexto, anotarAviso, anotarEco, cargar, guardarEntrante, mandar, type Conversacion } from './datos';
+import { PERSONA, armar, leerAccion, type Accion, type Saliente } from './formato';
+import { nombreInstagram } from './meta';
+import type { Entrante, Lote } from './webhook';
+
+/**
+ * eco-8b · Atiende lo que escriben por WhatsApp e Instagram con la misma recepcionista de la página de reservas. Un mensaje por
+ * cada uno que llega. Las alarmas se contestan siempre, aunque la conversación la lleve una persona.
+ */
+const HORAS_PERSONA = 12, MAX_HORA = 30, VIEJO_MS = 10 * 60_000;
+const colas = new Map<number, Promise<void>>();
+
+/** Guarda todo antes de contestarle a Meta (si la base falla, Meta lo vuelve a mandar) y atiende después, en orden por persona. */
+export async function recibir(lote: Lote): Promise<void> {
+  for (const e of lote.entrantes) {
+    const g = await guardarEntrante(e);
+    if (!g) continue;
+    const antes = colas.get(g.id) ?? Promise.resolve();
+    const esta = antes.then(() => atender(g.id, e, g.nueva)).catch((x: unknown) => fallo(g.id, x));
+    colas.set(g.id, esta);
+    void esta.finally(() => { if (colas.get(g.id) === esta) colas.delete(g.id); });
+  }
+  for (const a of lote.avisos) await anotarAviso(a);
+  for (const e of lote.ecos) await anotarEco(e);
+  for (const x of lote.borrados) await borrarTexto(x);
+}
+async function fallo(id: number, x: unknown) {
+  console.error('[conversaciones]', resumenError(x));
+  await ej('UPDATE sistema.conversaciones SET pendiente = true WHERE id = :id', { id }).catch(() => 0);
+}
+
+const quien = (c: Conversacion) => c.nombre || (c.canal === 'whatsapp' ? telefonoDe(c.contacto) ?? 'Paciente' : 'Paciente');
+/** (809) 555-0100, o el número completo si es de otro país; null si la persona lo esconde. */
+export const telefonoDe = (contacto: string): string | null => (/^1\d{10}$/.test(contacto) ? formatoTelefono(contacto.slice(1)) : /^\d+$/.test(contacto) ? `+${contacto}` : null);
+
+/** Necesita a alguien de la clínica: sale en la bandeja y, si no estaba ya esperando, le llega la tarea a quien atiende. */
+async function avisarClinica(c: Conversacion, urgente = false, callar = false) {
+  await ej(`UPDATE sistema.conversaciones SET pendiente = true${callar ? `, estado = 'persona', persona_en = now()` : ''} WHERE id = :id`, { id: c.id });
+  olvidarContadores();
+  if (c.pendiente && !urgente) return;
+  const uid = await quienRecibe();
+  if (uid) await tareaRecepcion(uid, `${urgente ? 'URGENTE: contestar' : 'Contestar'} a ${quien(c)} por ${NOMBRE_CHAT[c.canal]}`,
+    `${urgente ? 'Escribió algo que puede ser una emergencia. La recepcionista ya le indicó llamar al 911.' : 'Pidió hablar con alguien de la clínica o necesita ayuda.'}\n\nLee y contesta en Conversaciones${env().APP_URL ? `: ${env().APP_URL.replace(/\/$/, '')}/conversaciones?ver=${c.id}` : '.'}`, urgente);
+}
+
+/** Lo que tocó, lo que escribió como número de la lista (Instagram) o su texto. */
+export function accionDe(e: Pick<Entrante, 'boton' | 'texto' | 'canal'>, menu: readonly string[] = []): Accion {
+  const n = e.canal === 'instagram' ? /^\s*(\d{1,2})\s*[.)]?\s*$/.exec(e.texto) : null;
+  const id = e.boton ?? (n ? menu[Number(n[1]) - 1] : undefined);
+  return (id ? leerAccion(id) : null) ?? { que: 'texto', texto: e.texto };
+}
+export function enlaceReserva(item: number, fecha: string, hora: string): string {
+  const base = env().APP_URL.replace(/\/$/, '');
+  return `${base}/reservar?${new URLSearchParams({ item: String(item), fecha, hora })}`;
+}
+
+async function pensar(cfg: ConfigReserva, c: Conversacion, e: Entrante): Promise<{ m: Saliente; contexto: object; persona?: boolean }> {
+  const ctx = { item: 0, fecha: '', turno: '' as const, ...c.contexto }, a = accionDe(e, c.contexto.menu);
+  const conPersona = (texto: string) => ({ m: { texto, opciones: [] }, contexto: {}, persona: true });
+  if (a.que === 'persona') return conPersona(textoPersona(cfg));
+  if (a.que === 'turno') {
+    const s = cfg.servicios.find((x) => x.id === a.item);
+    if (s) return { contexto: { item: a.item, fecha: a.fecha }, m: { opciones: [], enlace: { titulo: 'Reservar', url: enlaceReserva(a.item, a.fecha, a.hora) },
+      texto: `${s.nombre}, ${decirDia(a.fecha)} a las ${decirHora(a.hora)}. Complete sus datos en este enlace: el turno queda reservado cuando termine.` } };
+  }
+  if (a.que === 'texto' && e.adjunto) return { contexto: c.contexto, m: { texto: 'Por aquí solo puedo leer mensajes escritos. Escríbame qué necesita o, si prefiere, le paso con alguien de la clínica. Por favor, no envíe resultados ni fotos médicas.', opciones: [{ id: 't:Quiero una cita', titulo: 'Quiero una cita' }, PERSONA] } };
+  const { r, tema } = await contestar(cfg, { texto: a.que === 'texto' ? a.texto : e.texto, elige: a.que === 'servicio' ? a.id : 0, contexto: { item: ctx.item, fecha: ctx.fecha, turno: ctx.turno } }, true);
+  if (tema === 'persona') return conPersona(textoPersona(cfg));
+  const m = armar(r, cfg.clinica);
+  return { m, contexto: { ...r.contexto, menu: m.opciones.map((x) => x.id) } };
+}
+const textoPersona = (cfg: ConfigReserva) => `Le paso con alguien de la clínica, que le contesta por aquí en cuanto pueda. ${textoHorario(cfg.horario)}\n\nSi es una emergencia, llame al 911.`;
+const bienvenida = (cfg: ConfigReserva) => `Le atiende la recepcionista en línea${cfg.clinica.nombre ? ` de ${cfg.clinica.nombre}` : ''}, una asistente automática. No envíe por aquí datos médicos.${env().APP_URL ? ` Aviso de privacidad: ${env().APP_URL.replace(/\/$/, '')}/privacidad` : ''}`;
+
+export async function atender(id: number, e: Entrante, nueva = false): Promise<void> {
+  const cuenta = await cuentaDe(e.canal), c = await cargar(id);
+  if (!cuenta || !c) return;
+  if (nueva && e.canal === 'instagram') {
+    c.nombre = await nombreInstagram(cuenta.token, e.contacto);
+    if (c.nombre) await ej('UPDATE sistema.conversaciones SET nombre = :n WHERE id = :id', { n: c.nombre, id });
+  }
+  // Llegó tarde (el servidor estuvo apagado): una respuesta automática ya no viene al caso
+  if (Date.now() - e.en.getTime() > VIEJO_MS) return avisarClinica(c);
+  const recientes = Number(await num(`SELECT count(*) FROM sistema.conversacion_mensajes WHERE conversacion_id = :id AND autor = 'paciente' AND creado_en > now() - interval '1 hour'`, { id }));
+  const grave = e.boton ? null : alarma(e.texto);
+  if (grave && recientes <= MAX_HORA) {
+    await anotarUso('emergencia', grave);
+    await avisarClinica(c, true);
+    await mandar(cuenta, c, { opciones: [], texto: grave === 'crisis' ? `${TEXTO_CRISIS}\n\n${LINEA_SALUD_MENTAL.nombre}: ${LINEA_SALUD_MENTAL.numero}` : TEXTO_EMERGENCIA }, 'recepcionista');
+    return;
+  }
+  const conPersona = c.estado === 'persona' && Date.now() - (c.persona_en?.getTime() ?? 0) < HORAS_PERSONA * 3600_000;
+  // Dos robots contestándose, o el tope del mes: la recepcionista se calla y lo ve la clínica
+  if (conPersona || recientes > MAX_HORA || (e.canal === 'whatsapp' && Number(await enviadosMes()) >= (await topeMes()))) return avisarClinica(c, false, !conPersona);
+  if (c.estado === 'persona') await ej(`UPDATE sistema.conversaciones SET estado = 'auto', persona_en = NULL, atiende_id = NULL WHERE id = :id`, { id });
+
+  const cfg = await configReserva(), { m, contexto, persona } = await pensar(cfg, c, e);
+  if (!c.avisada) m.texto = `${bienvenida(cfg)}\n\n${m.texto}`;
+  await ej('UPDATE sistema.conversaciones SET contexto = :x::jsonb, avisada = true WHERE id = :id', { id, x: JSON.stringify(contexto) });
+  if (persona) await avisarClinica(c, false, true);
+  if (!(await mandar(cuenta, c, m, 'recepcionista')).ok && !persona) await avisarClinica(c);
+}

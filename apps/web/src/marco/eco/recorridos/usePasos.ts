@@ -1,8 +1,8 @@
 import { useEffect, useRef, useState } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
+import type { Paso } from '@ecovita/shared';
 import type { Recorrido } from '.';
 import { buscar } from './buscar';
-import type { Paso } from './tipos';
 
 const CADA = 200, TOPE = 9000;
 const cargando = () => !!document.querySelector('main [aria-busy="true"], main [data-slot="skeleton"], main .animate-pulse');

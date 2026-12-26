@@ -1,6 +1,7 @@
-import type { AdminEco, AjustesIaEco, PanelIaEco } from '@ecovita/shared';
-import { api } from '@/lib/api';
+import type { AdminEco, AjustesGlobo, AjustesIaEco, AjustesRecepcion, GuardarCanal, GuardarVozEco, MensajeGlobo, PanelCanales, PanelGlobo, PanelIaEco, PanelRecepcion, PanelVozEco, ProbarVozEco, VozEleven } from '@ecovita/shared';
+import { api, apiBlob } from '@/lib/api';
 import { invalidar } from '@/lib/consulta';
+import { olvidarOidos } from '@/marco/eco/voz';
 
 const B = '/api/eco/admin/';
 export const CLAVE_PANEL = `${B}panel`;
@@ -16,3 +17,31 @@ export const ensenar = (clave: string, tema: string) => enviar('ensenar', { clav
 export const descartar = (clave: string) => enviar('descartar', { clave });
 export const quitar = (id: number) => enviar('quitar', { id });
 export const guardarIa = (a: AjustesIaEco) => enviar('ia', a);
+
+/** eco-9 · Nombre y voz. La identidad la usan el botón, la pantalla de Eco y los recorridos: se refresca al guardar. */
+export const CLAVE_VOZ = `${B}voz`;
+export const panelVoz = () => api<PanelVozEco>(CLAVE_VOZ);
+export const guardarVoz = async (a: GuardarVozEco) => { const m = await enviar('voz', a); invalidar('/api/eco/'); olvidarOidos(); return m; };
+export const voces = (clave: string) => api<VozEleven[]>(`${B}voces`, { method: 'POST', body: JSON.stringify({ clave }) });
+export const probarVoz = (p: ProbarVozEco) => apiBlob(`${B}probar_voz`, true, p);
+
+/** eco-10 · El globito y dónde vive la esfera: se ve al instante en esta pantalla. */
+export const CLAVE_GLOBO = `${B}globo`;
+export const panelGlobo = () => api<PanelGlobo>(CLAVE_GLOBO);
+const enviarGlobo = async (accion: string, datos: unknown) => { const m = await enviar(accion, datos); invalidar('/api/eco/'); return m; };
+export const guardarGlobo = (a: AjustesGlobo) => enviarGlobo('globo', a);
+export const guardarMensaje = (m: MensajeGlobo) => enviarGlobo('globo_mensaje', m);
+export const quitarMensaje = (id: number) => enviarGlobo('globo_quitar', { id });
+
+/** eco-8: la recepcionista de la página de reservas. */
+export const CLAVE_RECEPCION = `${B}recepcion`;
+export const panelRecepcion = () => api<PanelRecepcion>(CLAVE_RECEPCION);
+export const guardarRecepcion = (a: AjustesRecepcion) => enviar('recepcion', a);
+export const guardarRespuesta = (r: { id: number; clave: string; pregunta: string; respuesta: string }) => enviar('recepcion_respuesta', r);
+export const quitarRespuesta = (id: number) => enviar('recepcion_quitar', { id });
+export const descartarRecepcion = (clave: string) => enviar('recepcion_descartar', { clave });
+
+/** eco-8b: la recepcionista por WhatsApp e Instagram. */
+export const CLAVE_CANALES = `${B}canales`;
+export const panelCanales = () => api<PanelCanales>(CLAVE_CANALES);
+export const guardarCanal = async (c: GuardarCanal) => { const m = await enviar('canal', c); invalidar('/api/conversaciones/'); return m; };

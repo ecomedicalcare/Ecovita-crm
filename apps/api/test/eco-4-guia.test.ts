@@ -8,6 +8,8 @@ import { MODULOS_MENU_ECOGNIA } from '@ecovita/shared';
 import { describe, expect, it, vi } from 'vitest';
 
 vi.mock('@/lib/pg', () => ({ uno: vi.fn(async () => ({ id: 1 })), sel: vi.fn(async () => []), ej: vi.fn(async () => 1), num: vi.fn(async () => 0), tx: vi.fn() }));
+vi.mock('@/lib/cifrado', () => ({ cifrar: (b: Buffer) => b, descifrar: (b: Buffer) => b }));
+vi.mock('@/lib/env', () => ({ env: () => ({ JWT_ACCESS_SECRET: 'x'.repeat(32) }) }));
 vi.mock('@/lib/http', () => ({ HttpError: class extends Error {} }));
 vi.mock('@/lib/auth/estado', () => ({ olvidarEstado: vi.fn() }));
 vi.mock('../src/modulos/acceso/config', () => ({ cfgNum: vi.fn(async (_k: string, d: number) => d), cfgTexto: vi.fn(async () => ''), cfg: vi.fn(async () => ''), cfgBool: vi.fn(async () => true) }));
@@ -73,9 +75,9 @@ describe('eco-4 · permisos', () => {
     }
   });
   it('cada quien cambia su perfil y poncha sin permiso especial', async () => { for (const tema of ['perfil.datos', 'perfil.sesiones', 'ponche.marcar']) expect((await preguntar(q([]), { tema })).resultado).toBe('respuesta'); });
-  it('en cada módulo con guía ofrece preguntas suyas', () => {
+  it('en cada módulo con guía ofrece preguntas suyas', async () => {
     expect(Object.keys(SUGERIDOS).filter((k) => k !== 'general' && !MODULOS_MENU_ECOGNIA.some((m) => m.k === k))).toEqual([]);
-    expect(inicio(q([], 'superadmin'), '/inventario').sugerencias.map((x) => x.id)).toEqual(SUGERIDOS.inventario);
+    expect((await inicio(q([], 'superadmin'), '/inventario')).sugerencias.map((x) => x.id)).toEqual(SUGERIDOS.inventario);
   });
 });
 
@@ -93,7 +95,7 @@ describe('eco-4 · las cifras del negocio (Carlos, 25-dic-2026)', () => {
       expect((await preguntar(q(MODULOS), { tema })).resultado, tema).toBe('sin_permiso');
       expect((await preguntar(q(['puede_eco_finanzas']), { tema })).resultado, tema).toBe('sin_permiso');
     }
-    const ofrecidas = ['/ventas', '/tesoreria', '/contabilidad', '/reportes', '/'].flatMap((p) => inicio(q(MODULOS), p).sugerencias.map((x) => x.id));
+    const ofrecidas = (await Promise.all(['/ventas', '/tesoreria', '/contabilidad', '/reportes', '/'].map((p) => inicio(q(MODULOS), p)))).flatMap((r) => r.sugerencias.map((x) => x.id));
     expect(ofrecidas.filter((x) => DINERO.includes(x))).toEqual([]);
   });
   it('toda cifra nueva de dinero queda protegida', () => {

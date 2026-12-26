@@ -1,0 +1,100 @@
+import { useEffect, useRef, useState } from 'react';
+import type { ConfigReserva } from '@ecovita/shared';
+import { Icono } from '@/kit';
+import { Button } from '@/components/ui/button';
+import { InputGroup, InputGroupInput } from '@/components/ui/input-group';
+import { Sheet, SheetClose, SheetContent, SheetDescription, SheetTitle } from '@/components/ui/sheet';
+import { QueMeLlamen } from './QueMeLlamen';
+import { Respuesta } from './Respuesta';
+import { useRecepcion } from './useRecepcion';
+
+interface Props {
+  cfg: ConfigReserva;
+  abierta: boolean;
+  cambiar: (v: boolean) => void;
+  elegirTurno: (item: number, fecha: string, hora: string) => void;
+}
+
+/**
+ * eco-8 (Carlos, 26-dic-2026) · La recepcionista en línea de /reservar: panel lateral en pantallas grandes y pantalla
+ * completa en el celular. Dice que es automática, no pide datos en la conversación y, al tocar una hora, deja la reserva
+ * lista en «Sus datos», con el formulario y el consentimiento de siempre.
+ */
+export default function Recepcion({ cfg, abierta, cambiar, elegirTurno }: Props) {
+  const c = useRecepcion(cfg);
+  const [texto, setTexto] = useState(''), [llamar, setLlamar] = useState(false);
+  const fin = useRef<HTMLDivElement>(null), caja = useRef<HTMLInputElement>(null), eligio = useRef(false);
+  // Cada respuesta se lee desde su principio: baja hasta la última pregunta, no hasta el final
+  useEffect(() => {
+    if (c.turnos.length > 1) fin.current?.scrollIntoView({ block: 'start' });
+  }, [c.turnos.length]);
+  const preguntar = (t: string, elige = 0) => {
+    setTexto('');
+    void c.preguntar(t, elige);
+    // El botón tocado desaparece: el foco va a la caja, sin abrir el teclado del celular
+    if (!matchMedia('(pointer: coarse)').matches) caja.current?.focus();
+  };
+  const tomar = (item: number, fecha: string, hora: string) => {
+    eligio.current = true;
+    elegirTurno(item, fecha, hora);
+    cambiar(false);
+  };
+  const ultimaPregunta = c.turnos.map((t) => t.mio).lastIndexOf(true);
+  return (
+    <Sheet open={abierta} onOpenChange={cambiar}>
+      <SheetContent
+        showCloseButton={false}
+        className="h-dvh w-full gap-0 border-border sm:max-w-md"
+        onOpenAutoFocus={(e) => {
+          e.preventDefault();
+          if (matchMedia('(pointer: coarse)').matches) (e.currentTarget as HTMLElement).focus();
+          else caja.current?.focus();
+        }}
+        onCloseAutoFocus={(e) => {
+          e.preventDefault();
+          document.querySelector<HTMLElement>(eligio.current ? 'h1[tabindex]' : '[data-recepcion]')?.focus();
+          eligio.current = false;
+        }}
+      >
+        <header className="flex items-center gap-2 border-b border-border p-4">
+          <span aria-hidden className="grid size-10 flex-none place-items-center rounded-full bg-primary/10 text-primary xxs:hidden dark:text-primary-claro"><Icono n="headset" className="size-5" /></span>
+          <div className="min-w-0 flex-1">
+            <SheetTitle className="text-base">Recepcionista en línea</SheetTitle>
+            <SheetDescription className="text-xs break-words">Asistente automática{cfg.clinica.nombre ? ` de ${cfg.clinica.nombre}` : ''}</SheetDescription>
+          </div>
+          <SheetClose asChild><Button variant="ghost" size="icon" className="size-12 min-h-12" aria-label="Cerrar"><Icono n="x" /></Button></SheetClose>
+        </header>
+        {llamar ? (
+          <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain p-4">
+            <QueMeLlamen cfg={cfg} volver={() => setLlamar(false)} listo={(t, urgente) => {
+              setLlamar(false);
+              c.agregar({ texto: t, urgente, opciones: urgente ? [] : ['Quiero una cita'], contexto: { item: 0, fecha: '', turno: '' } });
+            }} />
+          </div>
+        ) : (
+          <>
+            <div role="log" aria-label="Conversación" aria-busy={c.ocupada} className="flex min-h-0 flex-1 flex-col gap-6 overflow-y-auto overscroll-contain p-4">
+              {c.turnos.map((t, i) => t.mio ? (
+                <div key={t.id} ref={i === ultimaPregunta ? fin : undefined} className="max-w-5/6 scroll-mt-4 self-end rounded-xl bg-primary px-4 py-2 text-sm break-words text-primary-foreground">
+                  <span className="sr-only">Usted: </span>{t.texto}
+                </div>
+              ) : (
+                <Respuesta key={t.id} r={t.r} error={t.error} cfg={cfg} ultima={i === c.turnos.length - 1} preguntar={preguntar} elegirTurno={tomar} llamada={() => setLlamar(true)} />
+              ))}
+              {c.ocupada && <p className="m-0 text-sm text-muted-foreground animable:animate-pulse">Buscando…</p>}
+            </div>
+            <form className="grid gap-2 border-t border-border p-4 pb-4-zona-segura" onSubmit={(e) => { e.preventDefault(); preguntar(texto); }}>
+              <div className="flex gap-2">
+                <InputGroup className="h-12 min-w-0 flex-1">
+                  <InputGroupInput ref={caja} aria-label="Escriba su pregunta" placeholder="Su pregunta" value={texto} maxLength={300} enterKeyHint="send" autoComplete="off" onChange={(e) => setTexto(e.target.value)} />
+                </InputGroup>
+                <Button type="submit" size="icon" className="size-12 min-h-12 flex-none" aria-label="Enviar" disabled={c.ocupada || !texto.trim()}><Icono n="send" /></Button>
+              </div>
+              <p className="m-0 text-xs text-muted-foreground">No escriba aquí datos personales. En una emergencia, llame al 911.</p>
+            </form>
+          </>
+        )}
+      </SheetContent>
+    </Sheet>
+  );
+}

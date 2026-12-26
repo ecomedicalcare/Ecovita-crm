@@ -25,6 +25,8 @@ archivos-privados/
 
 # Motor OCR (pacientes-5): lo copia tools/copiar-ocr.mjs desde node_modules
 apps/web/public/ocr/
+# Voces gratuitas de Eco (eco-9): los modelos los arma tools/copiar-voz.mjs; las grabaciones (public/dichos) sí se suben
+apps/web/public/voz/
 # Instalador del puente PACS (pacs-d4): lo empaca tools/empacar-puente.mjs
 apps/web/public/descargas/
 

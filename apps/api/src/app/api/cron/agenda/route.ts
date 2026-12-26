@@ -7,6 +7,8 @@ import { escalarCriticos } from '@/modulos/pacs/informe/criticoEscalar';
 import { resumenDiario } from '@/modulos/agenda/avisos/resumenDiario';
 import { recordatorioPacs } from '@/modulos/pacs/retencion/recordatorio';
 import { purgar } from '@/modulos/eco/registro';
+import { renovarToken } from '@/modulos/conversaciones/ajustes';
+import { purgarConversaciones } from '@/modulos/conversaciones/datos';
 import { respaldoSiToca } from '@/modulos/respaldos/programado';
 
 export const runtime = 'nodejs';
@@ -30,6 +32,9 @@ export async function POST(req: Request) {
     void respaldoSiToca().catch((e: unknown) => console.error('[cron respaldos]', resumenError(e)));
     // eco-1: las preguntas a Eco se borran a los 90 días
     await purgar().catch((e: unknown) => console.error('[cron eco]', resumenError(e)));
+    // eco-8b: las conversaciones también; y el token de Instagram se renueva solo
+    await purgarConversaciones().catch((e: unknown) => console.error('[cron conversaciones]', resumenError(e)));
+    await renovarToken().catch((e: unknown) => console.error('[cron instagram]', resumenError(e)));
     return NextResponse.json({ ...recordatorios, resumen, pacs, criticos }, { headers: { 'Cache-Control': 'no-store' } });
   } catch (e) {
     console.error('[cron agenda]', resumenError(e));

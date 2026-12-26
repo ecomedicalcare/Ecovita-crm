@@ -14,9 +14,12 @@ Plan: `docs/plan-eco-gratis.md`. Sin IA de pago ni servicios externos.
 | Acciones | `ordenes.ts` (lee la orden), `cuando.ts` (día y hora), `acciones.ts` (propone, hace y deshace); en la web, `Propuesta.tsx`; tipos en `shared/eco-acciones.ts` |
 | Administración | `admin.ts`; pantalla Configuraciones › Inteligencia › Asistente IA (solo superadministrador) |
 | Esfera: resultados | `resumen.ts` (qué ve cada quien) y `tarjetas.ts` (la cuenta de cada módulo) |
-| Rutas | `/api/eco/{inicio,resumen,novedades,preguntar,hacer,opinar,visto,ajustar}` (cualquier sesión) y `/api/eco/admin/{panel,ensenar,descartar,quitar}` |
-| Pantalla | `apps/web/src/marco/eco/`; se baja al abrirla. `PantallaEco` (vistas), `escena.ts` (dónde va la esfera), `esfera.ts` (el dibujo), `useGuion.ts` y `voz.ts` (lo que dice). Colores en `estilos/tokens-eco.css` |
-| Pruebas | `apps/api/test/eco-1-motor.test.ts`, `eco-1b-resumen.test.ts`, `eco-2-finanzas.test.ts`, `eco-4-guia.test.ts`, `eco-5-novedades.test.ts`, `eco-6-ordenes.test.ts`, `eco-6-acciones.test.ts`, `e2e/flujos/55-eco.spec.ts`, `56-recorridos.spec.ts`, `61-eco-acciones.spec.ts` |
+| Voz y nombre | Tipos en `shared/eco-voz.ts`; cómo se dice cada cosa en `eco-habla.ts` y `eco-fonemas.ts`. API: `voz-ajustes.ts`, `voz-firma.ts`, `voz-uso.ts` y `voz.ts` (tabla `sistema.eco_voz_uso`, migración 162). Web: `marco/eco/voz/` e `identidad.ts`; panel en `configuracion/eco/{VozNombre,VozEleven,Pronunciacion}.tsx` |
+| Voces gratuitas | `tools/copiar-voz.mjs` (los modelos, de npm a `public/voz/`, no van al repo) y `tools/grabar-voz.mjs` (los recorridos, a `public/dichos/`); licencias en `tools/voz/LEEME.md` |
+| Rutas | `/api/eco/{identidad,voz}`, `/api/eco/admin/{voz,voces,probar_voz}`, `/api/eco/{inicio,resumen,novedades,preguntar,hacer,opinar,visto,ajustar}` (cualquier sesión) y `/api/eco/admin/{panel,ensenar,descartar,quitar}` |
+| Pantalla | `apps/web/src/marco/eco/`; se baja al abrirla. `PantallaEco` (vistas), `escena.ts` (dónde va la esfera), `esfera.ts` (el dibujo), `useGuion.ts` y `voz/` (lo que dice). Colores en `estilos/tokens-eco.css` |
+| Globito y ubicación | Tipos, turnos y ajustes en `shared/eco-globo.ts`. API: `globo.ts` (qué le dice a cada quien) y `globo-ajustes.ts` (`eco_globo` en configuración y tabla `sistema.eco_mensajes`, migración 163). Web: `marco/eco/{Flotante,Globo,useGlobo}`; panel en `configuracion/eco/{Globito,UbicacionEco,ModalMensaje}.tsx` |
+| Pruebas | `apps/api/test/eco-1-motor.test.ts`, `eco-1b-resumen.test.ts`, `eco-2-finanzas.test.ts`, `eco-4-guia.test.ts`, `eco-5-novedades.test.ts`, `eco-6-ordenes.test.ts`, `eco-6-acciones.test.ts`, `e2e/flujos/55-eco.spec.ts`, `56-recorridos.spec.ts`, `61-eco-acciones.spec.ts`, `eco-9-habla.test.ts`, `eco-9-voz.test.ts`, `64-eco-voz.spec.ts`, `eco-10-globo.test.ts`, `65-eco-globo.spec.ts` |
 
 ## Qué hace
 - **Dónde se abre:** botón de la cabecera, menú de la cuenta (en el celular, dentro de un módulo) y Ctrl+K.
@@ -49,6 +52,31 @@ Plan: `docs/plan-eco-gratis.md`. Sin IA de pago ni servicios externos.
   - Tema o dato de Ecognia: contesta Eco, con sus permisos, y esa respuesta no vuelve a la IA.
   - Internet: con Claude o Gemini, y enseña las páginas que consultó. Internet e imágenes se apagan por separado en el panel.
   Lo que se tapa y cómo vuelve está en `eco/tapar.ts`. No escribe recetas, certificados, órdenes ni facturas: van en su módulo.
+- **Globito y ubicación (eco-10, Carlos, 26-dic-2026):** en Configuraciones › Inteligencia › Asistente IA › «Globito».
+  - La esfera va abajo a la derecha (de fábrica), en la cabecera, en los dos lados u oculta, por separado en computadora (desde
+    1280 px), tablet y celular (también acostado). Abajo, la página deja sitio al final y los avisos suben (`--eco-piso`), así no tapa el último botón.
+  - El globito sale a ratos (cada 5 a 300 s), siempre o nunca. Turna los mensajes de la clínica, lo pendiente de cada quien (sin
+    dinero ni nombres) y preguntas y recorridos según sus permisos; al tocarlo, Eco contesta o empieza el recorrido.
+  - Se calla si alguien escribe, hay una ventana, un recorrido u otro aviso; la X lo calla 15 minutos y la campana de Eco, siempre.
+  - Los mensajes propios llevan fechas y para quién (el panel principal de cada persona en Usuarios). Cada cambio va a la bitácora.
+  - **Una invitación nueva** va en `INVITACIONES` (`globo.ts`); la prueba falla si Eco no entiende su pregunta como ese tema.
+- **Voces y nombre (eco-9, Carlos, 26-dic-2026):** en Configuraciones › Inteligencia › Asistente IA › «Voz y nombre». Se elige la
+  personalidad (Eco, Aura, Nova, Atlas, Vita o una propia) y el nombre, que cambia en todo Ecognia. La voz sale de ElevenLabs,
+  de una de las 13 gratuitas o del equipo; si una falla, sigue la próxima sola.
+  - Gratuitas: los recorridos van grabados y suenan al instante, también en el celular. Lo que cambia (cifras, respuestas) lo
+    hace la propia computadora con el modelo, que baja una vez; en el celular o si es lenta, lo lee la voz del equipo.
+  - ElevenLabs: la clave se guarda cifrada y no vuelve a la pantalla. Solo lee recorridos y textos con firma del servidor.
+    Cada audio se guarda y se reutiliza, con tope de letras al mes. El plan gratis de ElevenLabs no permite uso comercial.
+  - **Si cambia el texto de un recorrido:** correr `node tools/grabar-voz.mjs` y subir lo grabado (`--revisar` dice qué falta).
+    Lo que no esté grabado no se calla: lo lee la computadora o la voz del equipo.
+- **Recepcionista en línea (eco-8, Carlos, 26-dic-2026: «también trabajarás la eco recepcionista»):** chat en `/reservar` (y `/reservar?ayuda=1`),
+  apagado de fábrica. Contesta con reglas (`apps/api/src/modulos/recepcion/`), sin IA de pago: servicios, precio, preparación, horario, dirección,
+  seguros y turnos libres reales. Reglas: primero las señales de alarma (911; crisis, la línea Cuida tu Salud Mental); no da consejos médicos; no
+  enseña citas ni resultados; dice que es automática; nunca da turnos de un estudio que el paciente no nombró, pregunta cuál. No pide datos en la
+  conversación: al tocar una hora sigue en «Sus datos», con el formulario, el consentimiento y el captcha de siempre. «Que me llamen» crea una
+  tarea para la persona elegida (urgente si cuenta una alarma). Configuraciones › Asistente IA › Recepcionista: encender, saludo, quién llama,
+  cifras de 30 días, preguntas sin respuesta y respuestas propias. Tablas `sistema.recepcion_uso` (90 días, sin IP ni nombres) y
+  `sistema.recepcion_respuestas` (migración 161). Límite: 40 preguntas por IP cada 10 minutos.
 - **Dinero y e-CF (eco-2, 26-dic-2026):** contesta lo facturado (contra el período anterior), lo cobrado por método, por
   cobrar, por pagar, disponible, gastos, ganancia, ITBIS, comprobantes que quedan y estado de los e-CF. Cada cifra usa la
   cuenta de su pantalla (`eco/datos-finanzas.ts`), con su permiso; lo de meses anteriores en ventas pide «Ver reportes» o

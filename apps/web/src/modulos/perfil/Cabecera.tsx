@@ -8,7 +8,7 @@ import { fechaHora } from './formato';
 
 /**
  * Cabecera de Mi perfil (perfil.php › pf-hero): foto o iniciales, nombre, usuario, rol, estado, último acceso y la píldora
- * «Eco IA / Sin Eco IA» según puede_usar_eco.
+ * «Asistente IA / Sin asistente IA» según puede_usar_eco.
  */
 export function Cabecera({ d, children }: { d: DatosPerfil; children?: React.ReactNode }) {
   const { puede } = useAuth();
@@ -26,7 +26,7 @@ export function Cabecera({ d, children }: { d: DatosPerfil; children?: React.Rea
           <Insignia icono="shield">{etiquetaRol(u.rol)}</Insignia>
           <Insignia tono={u.activo ? 'ok' : 'peligro'} icono={u.activo ? 'circle-check' : 'circle-x'}>{u.activo ? 'Activo' : 'Inactivo'}</Insignia>
           <span title={u.ipUltimoAcceso ? `Desde la red ${u.ipUltimoAcceso}` : undefined}><Insignia icono="clock">Último acceso: {fechaHora(u.ultimoAcceso)}</Insignia></span>
-          <span title={eco ? 'Puede usar el asistente Eco' : 'No tiene acceso al asistente Eco'}><Insignia tono={eco ? 'ok' : 'neutro'} icono="radio">{eco ? 'Eco IA' : 'Sin Eco IA'}</Insignia></span>
+          <span title={eco ? 'Puede usar el asistente' : 'No tiene acceso al asistente'}><Insignia tono={eco ? 'ok' : 'neutro'} icono="radio">{eco ? 'Asistente IA' : 'Sin asistente IA'}</Insignia></span>
         </div>
       </div>
       {children}

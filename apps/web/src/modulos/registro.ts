@@ -31,6 +31,7 @@ export const MODULOS: Modulo[] = [
   ...[{ k: 'configuracion', ruta: '/configuracion', P: cargar(() => import('./configuracion/PaginaCentro'), 'default') }, ...[...AREAS_CFG, AREA_HUB].map((a) => ({ k: a.k, ruta: `/configuracion/${a.clave}`, P: cargar(() => import('./configuracion/PaginaArea'), 'default') }))].map(({ k, ruta, P }) => ({ clave: k, ruta, Pagina: P,
     // cfg-nom (C4/C5): a Configuraciones › Nómina y personal entra también quien ve Nómina (desde su botón «Configurar»)
     permiso: k === 'cfg_nomina' ? ['puede_ver_configuracion', 'puede_ver_nomina'] as const : 'puede_ver_configuracion' as const })),
+  { clave: 'conversaciones', ruta: '/conversaciones', permiso: 'puede_atender_conversaciones', datos: conApi(() => import('./conversaciones/api'), (c) => { const k = c.claveLista(estadoVista('conversaciones', c.INICIO)); precargar(k, () => c.listar(k)); }), Pagina: cargar(() => import('./conversaciones/PaginaConversaciones'), 'PaginaConversaciones') }, // eco-8b
   { clave: 'item', ruta: '/item', permiso: 'puede_ver_items', Pagina: cargar(() => import('./items/PaginaItems'), 'default') },
   { clave: 'item', ruta: '/item/masivos', permiso: 'puede_ver_items', Pagina: cargar(() => import('./items/masivos/PaginaMasivos'), 'default') },
   ...([['/item/nuevo', 'puede_crear_items'], ['/item/:id/editar', 'puede_editar_items']] as const).map(([ruta, permiso]) => ({ clave: 'item', ruta, permiso, Pagina: cargar(() => import('./items/form/PaginaFormItem'), 'default') })),

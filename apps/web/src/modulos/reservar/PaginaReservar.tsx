@@ -1,4 +1,5 @@
-import { useEffect, useRef, useState } from 'react';
+import { lazy, Suspense, useEffect, useRef, useState } from 'react';
+import { useSearchParams } from 'react-router-dom';
 import {
   CargandoValidacion,
   ErrorValidacion,
@@ -19,7 +20,10 @@ import { CabeceraReserva, ContactoMovil } from './CabeceraReserva';
 import { SinReserva } from './SinReserva';
 import { Listo } from './Listo';
 import { ResumenReserva } from './ResumenReserva';
+import { BotonRecepcion } from './recepcion/BotonRecepcion';
 import { PASOS, useReserva } from './useReserva';
+
+const Recepcion = lazy(() => import('./recepcion/Recepcion'));
 
 // res-5 (R11, Carlos 14-dic-2026): al paciente se le trata de usted (docs/marca-ecognia.md §8).
 const TITULOS = ['¿Qué servicio necesita?', '¿Qué día le queda mejor?', '¿Quién viene a la cita?'];
@@ -49,6 +53,11 @@ export default function PaginaReservar() {
         direccion: k.direccion,
       }
     : null;
+  // eco-8: la recepcionista en línea se carga al abrirla y conserva la conversación al cerrarla; /reservar?ayuda=1 la abre sola
+  const [sp] = useSearchParams();
+  const [ayuda, setAyuda] = useState(() => (sp.get('ayuda') === '1' ? 'abierta' : ''));
+  const conRecepcion = !!cfg?.recepcion && !c.error && !r.hecho;
+  const boton = conRecepcion && <BotonRecepcion onClick={() => setAyuda('abierta')} />;
   const titulo = useRef<HTMLHeadingElement>(null);
   // Dirección del deslizamiento: se calcula al pintar (estado del render anterior), no en un efecto, para que no cambie
   // a mitad de la animación si la página se vuelve a pintar.
@@ -99,7 +108,7 @@ export default function PaginaReservar() {
           )}
         >
           <CabeceraReserva clinica={cfg.clinica} />
-          {!cfg.disponible ? <SinReserva clinica={cfg.clinica} /> : <>
+          {!cfg.disponible ? <><SinReserva clinica={cfg.clinica} />{boton}</> : <>
           <BarraMovilReserva r={r} clinica={cfg.clinica} />
           <BarraTramos
             pasos={PASOS}
@@ -125,15 +134,22 @@ export default function PaginaReservar() {
                 <p className="m-0 text-sm text-muted-foreground">{SUBS[r.paso]}</p>
               </hgroup>
               {r.paso === 0 && <ContactoMovil clinica={cfg.clinica} />}
+              {r.paso === 0 && boton}
               {r.paso === 0 && <PasoServicio cfg={cfg} r={r} />}
               {r.paso === 1 && <PasoHorario cfg={cfg} r={r} />}
               {r.paso === 2 && <PasoDatos cfg={cfg} r={r} />}
               {r.paso === 2 && <EnvioReserva cfg={cfg} r={r} />}
+              {r.paso > 0 && boton}
             </div>
             <ResumenReserva cfg={cfg} r={r} className="lg:sticky lg:top-6" />
           </div>
           </>}
         </section>
+      )}
+      {conRecepcion && ayuda && (
+        <Suspense fallback={null}>
+          <Recepcion cfg={cfg} abierta={ayuda === 'abierta'} cambiar={(v) => setAyuda(v ? 'abierta' : 'cerrada')} elegirTurno={r.elegirTurno} />
+        </Suspense>
       )}
     </PaginaValidacion>
   );

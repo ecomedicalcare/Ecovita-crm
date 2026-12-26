@@ -10,6 +10,8 @@ vi.mock('@/lib/pg', () => ({
   sel: vi.fn(async (q: string) => { m.sel.push(q); return q.includes('eco_frases') ? m.frases : q.includes('GROUP BY estado') ? [{ estado: 'pendiente', n: 3 }, { estado: 'cancelada', n: 1 }] : []; }),
   ej: vi.fn(async () => 1), num: vi.fn(async () => 0), tx: vi.fn(),
 }));
+vi.mock('@/lib/cifrado', () => ({ cifrar: (b: Buffer) => b, descifrar: (b: Buffer) => b }));
+vi.mock('@/lib/env', () => ({ env: () => ({ JWT_ACCESS_SECRET: 'x'.repeat(32) }) }));
 vi.mock('@/lib/http', () => ({ HttpError: class extends Error {} }));
 vi.mock('../src/modulos/acceso/config', () => ({ cfgNum: vi.fn(async (_k: string, d: number) => d), cfgTexto: vi.fn(async () => ''), cfg: vi.fn(async () => ''), cfgBool: vi.fn(async () => true) }));
 vi.mock('../src/modulos/eco/semana', () => ({ semana: async () => 'dato' }));
@@ -119,7 +121,7 @@ describe('permisos', () => {
   it('no ofrece temas que la persona no puede ver', async () => {
     const r = await preguntar(q(['puede_ver_facturas', 'puede_crear_facturas']), { texto: 'como cobro' });
     expect([...r.opciones, ...r.relacionadas].map((x) => x.id).filter((x) => x.startsWith('agenda.'))).toEqual([]);
-    expect(inicio(q([]), '/').sugerencias.map((x) => x.id)).toEqual(['general.eco']);
+    expect((await inicio(q([]), '/')).sugerencias.map((x) => x.id)).toEqual(['general.eco']);
   });
   it('todo tema de un módulo tiene permiso', () => expect(TEMAS.filter((t) => !t.permiso && !t.soloSuper && !['ponche', 'perfil', 'general'].includes(t.id.split('.')[0]!) && !t.id.startsWith('modulo.') && !(t.id.startsWith('recorrido.') && !temaPorId.get(`modulo.${t.modulo}`)?.permiso)).map((t) => t.id)).toEqual([]));
 });

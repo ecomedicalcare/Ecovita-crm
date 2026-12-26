@@ -1,9 +1,11 @@
-import type { CentroDoc, HacerEco, HechoEco, ImagenEco, InicioEco, NovedadesEco, PedirImagenEco, PreguntarEco, PreguntarIaEco, RespuestaEco, ResumenEco, VistoEco } from '@ecovita/shared';
-import { api } from '@/lib/api';
+import type { CentroDoc, GloboEco, HacerEco, HechoEco, ImagenEco, InicioEco, NovedadesEco, PedirImagenEco, PreguntarEco, PreguntarIaEco, RespuestaEco, ResumenEco, VistoEco } from '@ecovita/shared';
+import { api, apiBlob } from '@/lib/api';
 import { invalidar } from '@/lib/consulta';
 
 const B = '/api/eco/';
 const enviar = <T>(accion: string, datos: unknown) => api<T>(`${B}${accion}`, { method: 'POST', body: JSON.stringify(datos) });
+/** eco-9 · El audio de ElevenLabs. */
+export const bajarAudio = (accion: string, datos: unknown) => apiBlob(`${B}${accion}`, true, datos);
 export const claveInicio = (pagina: string) => `${B}inicio?pagina=${encodeURIComponent(pagina)}`;
 export const inicio = (clave: string) => api<InicioEco>(clave);
 export const CLAVE_RESUMEN = `${B}resumen`;
@@ -25,5 +27,8 @@ export const hacer = async (h: HacerEco) => {
 /** eco-5 · Lo que Eco dice por su cuenta. */
 export const CLAVE_NOVEDADES = `${B}novedades`;
 export const novedades = () => api<NovedadesEco>(CLAVE_NOVEDADES);
+/** eco-10 · Los mensajes del globito, ya con sus permisos. */
+export const CLAVE_GLOBO = `${B}globo`;
+export const globo = () => api<GloboEco>(CLAVE_GLOBO);
 export const marcarVisto = (v: VistoEco) => enviar<{ ok: true }>('visto', v);
 export const ajustar = (encendidos: boolean) => enviar<{ encendidos: boolean }>('ajustar', { encendidos });

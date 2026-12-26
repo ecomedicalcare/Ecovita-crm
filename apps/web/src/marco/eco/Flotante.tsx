@@ -1,0 +1,29 @@
+import { useEffect } from 'react';
+import { abrirEco } from './abrir';
+import { Globo } from './Globo';
+import { useNombreEco, useViveEn } from './identidad';
+
+/**
+ * eco-10 (Carlos, 26-dic-2026) · La esfera abajo a la derecha, en los equipos que se eligieron en Configuraciones, y su
+ * globito. `data-eco-abajo` le dice a la página que está, para que deje sitio (tokens-eco.css).
+ */
+export function Flotante({ conGlobo }: { conGlobo: boolean }) {
+  const nombre = useNombreEco(), abajo = useViveEn('abajo');
+  useEffect(() => {
+    if (!abajo) return;
+    const h = document.documentElement;
+    h.dataset.ecoAbajo = '';
+    return () => { delete h.dataset.ecoAbajo; };
+  }, [abajo]);
+  return (
+    <>
+      {abajo && (
+        <button type="button" title={`Preguntarle a ${nombre}`} aria-label={`Preguntarle a ${nombre}`} aria-haspopup="dialog" onClick={abrirEco}
+          className="eco-boton eco-flotante fixed grid size-14 cursor-pointer place-items-center rounded-full bg-transparent p-0 outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring print:hidden">
+          <span aria-hidden="true" className="eco-orbe relative block size-12"><i className="eco-orbe-luz absolute inset-0 animable:animate-eco-orbe" /></span>
+        </button>
+      )}
+      {conGlobo && <Globo />}
+    </>
+  );
+}

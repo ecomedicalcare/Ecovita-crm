@@ -9,6 +9,7 @@ import { candadoDia, conflicto, revisarHorario } from '../disponibilidad';
 import type { ReservaWeb } from '@ecovita/shared';
 import type { Cliente } from '@/lib/pg';
 import type { ServicioWeb } from '@ecovita/shared';
+import { anotarUso } from '../../recepcion/uso';
 import { tokenCita } from './enlace';
 import { guardarV2, leerReserva } from './reservaV2';
 
@@ -95,7 +96,8 @@ export async function revisarTope(c: Cliente, fecha: string) {
 }
 
 export async function reservarDesdeWeb(i: Record<string, unknown>, ip: string, ua: string) {
-  const { r, v2 } = leerReserva(i);
+  const { r, v2 } = leerReserva(i),
+    recepcion = i.recepcion === true; // eco-8: el turno lo buscó la recepcionista en línea
   const it = r.item_id ? await servicio(r.item_id) : null;
   if (r.item_id && !it) throw err('El servicio elegido ya no está disponible. Elija otro.');
   if (it) r.estudio = it.nombre.slice(0, 150);
@@ -142,7 +144,7 @@ export async function reservarDesdeWeb(i: Record<string, unknown>, ip: string, u
     await ej(
       `INSERT INTO agenda.historial_citas (cita_id, usuario_id, accion, estado_nuevo, comentario, fecha_cambio)
         VALUES (:c, NULL, 'crear', :e, :t, now())`,
-      { c: nuevo, e: estado, t: `Reserva en línea · ${fecha} ${hora}`.slice(0, 255) },
+      { c: nuevo, e: estado, t: `Reserva en línea${recepcion ? ' con la recepcionista' : ''} · ${fecha} ${hora}`.slice(0, 255) },
       c,
     );
     if (it) {
@@ -163,6 +165,7 @@ export async function reservarDesdeWeb(i: Record<string, unknown>, ip: string, u
     { ip, ua },
     { referencia: id },
   );
+  if (recepcion) void anotarUso('reserva');
   void avisos(id, r, fecha!, hora, estado);
   // res-4: el código firmado de «Mi cita» va en la respuesta para el botón «Cambiar o cancelar» (es el mismo del correo;
   // no lleva datos del paciente).
