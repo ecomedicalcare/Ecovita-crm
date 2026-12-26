@@ -3,6 +3,8 @@ import { FILTROS_RS0, rellenarVars } from '@ecovita/shared';
 import { Apilado, Boton, Campo, CampoArea, Cargando, Interruptor, Modal, Seleccion, Vacio, toast } from '@/kit';
 import { contextoEnvio, enviar, type ContextoEnvioRs } from './api';
 import { bytesPdfRs } from './pdf/descargar';
+// Reporte de salud está fuera del CSS inicial (@source not): esta pieza también se abre desde la ficha de la empresa
+import '@/estilos/modulos-propios.css';
 
 /**
  * «Enviar a la empresa» (M10; empresa-correo.js del CRM con «Adjuntar el Reporte de salud»): el PDF del reporte emitido

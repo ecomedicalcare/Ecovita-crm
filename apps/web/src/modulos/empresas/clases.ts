@@ -42,6 +42,14 @@ export const LOGO_BOTON = 'cursor-pointer overflow-visible border-0 p-0 focus-vi
 export const LOGO_CAMARA = 'absolute -right-0.5 -bottom-0.5 grid size-7 place-items-center rounded-full border-2 border-solid border-card bg-marca text-white [&>svg]:size-3.5';
 /** Formulario de empresa: grupos sin marco, título en versalitas y campos en dos columnas (una en el celular). */
 export const GRUPO = 'm-0 min-w-0 border-0 p-0 [&>legend]:pb-2 [&>legend]:text-xs [&>legend]:font-extrabold [&>legend]:tracking-wider [&>legend]:text-muted-foreground [&>legend]:uppercase';
-export const CAMPOS = 'grid grid-cols-1 gap-x-3.5 gap-y-3 sm:grid-cols-2 [&_.ck-field]:m-0 [&_.ck-field]:min-w-0 [&_.ck-input]:w-full [&_.ck-textarea]:w-full';
+export const CAMPOS = 'grid grid-cols-1 gap-4 sm:grid-cols-2';
 /** Mensaje de error del formulario. */
 export const ERROR = 'm-0 font-semibold text-destructive-texto';
+/** Texto de apoyo con su ícono. */
+export const APOYO = 'm-0 flex items-start gap-2 text-sm text-muted-foreground [&>svg]:mt-0.5 [&>svg]:size-4 [&>svg]:flex-none';
+/** Tono de la insignia del kit para los tonos de siempre (`warn`, `danger`, `viol`…). */
+export const TONO: Record<string, 'neutro' | 'ok' | 'aviso' | 'peligro' | 'info'> = { '': 'neutro', neutro: 'neutro', ok: 'ok', warn: 'aviso', aviso: 'aviso', danger: 'peligro', peligro: 'peligro', info: 'info', viol: 'info' };
+/** Datos en pares (etiqueta arriba, valor abajo) en dos o tres columnas. */
+export const PARES = 'm-0 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3 [&_dt]:text-xs [&_dt]:font-semibold [&_dt]:text-muted-foreground [&_dd]:m-0 [&_dd]:font-semibold [&_dd]:wrap-anywhere';
+/** Barra de una lista sin búsqueda: filtro a la izquierda, conteo y acciones a la derecha. */
+export const BARRA = 'flex flex-wrap items-center gap-2 p-4 max-sm:[&>*]:w-full';

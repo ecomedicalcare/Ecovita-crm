@@ -1,5 +1,6 @@
 import { coberturaEmp, type FichaEmp } from '@ecovita/shared';
-import { Icono, TarjetasCifra, fecha, type Cifra } from '@/kit';
+import { Codigo, TarjetasCifra, fecha, type Cifra } from '@/kit';
+import { Insignia } from '@/components/ecognia/Insignias';
 import { LogoEditable } from './LogoEditable';
 
 /** Fecha corta para la tarjeta («22 nov»): la completa va en la nota, así no se sale en el celular. */
@@ -27,9 +28,9 @@ export function Cabecera({ d, ir }: { d: FichaEmp; ir: (tab: string) => void }) 
           <h1 className="m-0 text-2xl leading-tight font-extrabold wrap-anywhere text-foreground">{e.nombre}</h1>
           {e.nombre_comercial && <p className="m-0 text-sm text-muted-foreground">{e.nombre_comercial}</p>}
           <div className="flex flex-wrap items-center gap-1.5">
-            <span className={`ck-tag ${e.activo ? 'ck-tag--ok' : 'ck-tag--warn'}`}>{e.activo ? 'Activa' : 'Inactiva'}</span>
-            {e.sector && <span className="ck-tag"><Icono n="tag" /> {e.sector}</span>}
-            {e.rnc && <span className="ck-code">RNC {e.rnc}</span>}
+            <Insignia tono={e.activo ? 'ok' : 'aviso'}>{e.activo ? 'Activa' : 'Inactiva'}</Insignia>
+            {e.sector && <Insignia icono="tag">{e.sector}</Insignia>}
+            {e.rnc && <Codigo>RNC {e.rnc}</Codigo>}
           </div>
         </div>
       </section>

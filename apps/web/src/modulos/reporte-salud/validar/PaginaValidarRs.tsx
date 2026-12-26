@@ -4,6 +4,8 @@ import {
   NotaValidacion, PaginaValidacion, SeccionValidacion, TarjetaValidacion,
 } from '@/components/ecognia/Validacion';
 import { api } from '@/lib/api';
+// Reporte de salud está fuera del CSS inicial (@source not): esta pieza también se abre desde la ficha de la empresa
+import '@/estilos/modulos-propios.css';
 
 /**
  * Validación pública del QR del Reporte de salud (M6), sin sesión: confirma que el reporte es auténtico, si está vigente

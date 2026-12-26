@@ -1,6 +1,6 @@
 import { memo, useCallback } from 'react';
 import { colorEmp, inicialesEmp, type FiltrosEmp, type PulsoEmp } from '@ecovita/shared';
-import { Icono, Leyenda, ListaBarras, MiniMedidor, type Cifra, corta, nf, usePaleta } from '@/kit';
+import { CajaGrafica, Cargando, CeldaResumen, Icono, Leyenda, ListaBarras, MiniMedidor, Resumen, type Cifra, corta, nf, usePaleta } from '@/kit';
 import { GraficaBarras } from '@/kit/graficas';
 import { Grafica } from '@/kit/graficas/Grafica';
 
@@ -40,28 +40,24 @@ const Sectores = memo(function Sectores({ d, colores }: { d: PulsoEmp['porSector
 
 export function Pulso({ d, filtrar }: { d: PulsoEmp | undefined; filtrar: Filtrar }) {
   const pal = usePaleta();
-  if (!d) return <div className="ck-card ck-pulse" aria-busy="true"><div className="eco-esqueleto"><i /><i /><i /></div></div>;
+  if (!d) return <Resumen ocupado><Cargando /></Resumen>;
   const pendientes = Math.max(0, d.eval_90 - d.fin_90);
   return (
-    <div className="ck-card ck-pulse">
-      <div className="ck-pulse__cell ck-resumen__ancha">
-        <span className="ck-lbl">Evaluaciones por semana · 12 semanas · {nf(pendientes)} por terminar</span>
-        <div className={`ck-chartbox${d.semanas.some(Boolean) ? '' : ' is-empty'}`}><Semanas d={d} colores={pal.series} />
-          <div className="ck-chartbox__empty">Sin evaluaciones a empresas en estas semanas</div></div>
-      </div>
-      <div className="ck-pulse__cell">
-        <span className="ck-lbl">Más evaluadas · 90 días</span>
+    <Resumen>
+      <CeldaResumen ancha titulo={`Evaluaciones por semana · 12 semanas · ${nf(pendientes)} por terminar`}>
+        <CajaGrafica vacia={!d.semanas.some(Boolean)} textoVacio="Sin evaluaciones a empresas en estas semanas"><Semanas d={d} colores={pal.series} /></CajaGrafica>
+      </CeldaResumen>
+      <CeldaResumen titulo="Más evaluadas · 90 días">
         <ListaBarras etiqueta="Empresas más evaluadas" vacio="Sin evaluaciones a empresas en los últimos 90 días."
           filas={d.top.map((t) => ({ clave: t.id, n: t.n, texto: nf(t.n), a: `/empresas/${t.id}`, titulo: `${t.nombre}: ${nf(t.vinc)} empleados vinculados`,
             etiqueta: <span className="flex min-w-0 items-center gap-2"><LogoEmp id={t.id} nombre={t.nombre} />
               <span className="flex min-w-0 flex-col leading-tight"><span className="truncate">{t.nombre}</span>
                 <small className="text-2xs text-muted-foreground">{nf(t.vinc)} empleados</small></span></span> }))} />
-      </div>
-      <div className="ck-pulse__cell">
-        <span className="ck-lbl">Empresas activas por sector</span>
+      </CeldaResumen>
+      <CeldaResumen titulo="Empresas activas por sector">
         <Sectores d={d.porSector} colores={pal.series} />
-      </div>
-    </div>
+      </CeldaResumen>
+    </Resumen>
   );
 }
 

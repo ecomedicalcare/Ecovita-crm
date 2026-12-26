@@ -4,6 +4,8 @@ import { Conteo, Insignia } from '@/components/ecognia/Insignias';
 import { invalidar, useConsulta } from '@/lib/consulta';
 import { anular, claveEmitidos, emitidos } from './api';
 import { descargarPdfRs } from './pdf/descargar';
+// Reporte de salud está fuera del CSS inicial (@source not): esta pieza también se abre desde la ficha de la empresa
+import '@/estilos/modulos-propios.css';
 
 /**
  * «Reportes emitidos» (M6): los últimos 50 (de la empresa filtrada o de todas) con su código, modo, evaluados e índice;

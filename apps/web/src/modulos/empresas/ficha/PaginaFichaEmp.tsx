@@ -1,15 +1,12 @@
-import { useState, type ReactNode } from 'react';
-import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom';
-import { Boton, BotonIcono, Icono, PestanasGoo, Vacio, type PestanaGoo } from '@/kit';
+import { Suspense, lazy, useState, type ReactNode } from 'react';
+import { useNavigate, useParams, useSearchParams } from 'react-router-dom';
+import { Apilado, Boton, BotonEnlace, BotonIcono, Cargando, Pagina, PestanasGoo, Vacio, useYaAbierto, type PestanaGoo } from '@/kit';
 import { useAuth } from '@/auth/AuthContext';
 import { useConsulta } from '@/lib/consulta';
 import { EnviosEval } from '../../evaluaciones/envios/Envios';
 import { pedirEnvio } from '../../evaluaciones/envios/estado';
 import { menuEmpresa } from '../acciones';
 import * as api from '../api';
-import { FormEmpresa } from '../FormEmpresa';
-import { EmitidosRs } from '../../reporte-salud/Emitidos';
-import { ModalEnviarRs } from '../../reporte-salud/ModalEnviarRs';
 import { Cabecera } from './Cabecera';
 import { Correos } from './Correos';
 import { Datos } from './Datos';
@@ -19,6 +16,11 @@ import { Evaluaciones } from './Evaluaciones';
 import { Finanzas } from './Finanzas';
 import { Jornadas } from './Jornadas';
 import { Salud } from './Salud';
+
+// Los modales se bajan la primera vez que se abren (Parte B, M4: la ficha carga menos al entrar)
+const FormEmpresa = lazy(() => import('../FormEmpresa').then((m) => ({ default: m.FormEmpresa })));
+const EmitidosRs = lazy(() => import('../../reporte-salud/Emitidos').then((m) => ({ default: m.EmitidosRs })));
+const ModalEnviarRs = lazy(() => import('../../reporte-salud/ModalEnviarRs').then((m) => ({ default: m.ModalEnviarRs })));
 
 /**
  * Ficha de la empresa (plan de Empresas §3, Carlos 9-dic-2026): cabecera con logo y tarjetas de cifra, y las secciones en
@@ -33,8 +35,9 @@ export function PaginaFichaEmp() {
   const [editar, setEditar] = useState(false);
   const { puede } = useAuth();
   const [envioRs, setEnvioRs] = useState<{ id: number; codigo: string } | null>(null);
-  if (error) return <div className="ck-page"><Vacio error icono="building-2" titulo={String(error)} extra={<Link className="ck-btn ck-btn--ghost" to="/empresas">Volver a Empresas</Link>} /></div>;
-  if (!d) return <div className="ck-page"><div className="eco-esqueleto" aria-busy="true"><i /><i /><i /></div></div>;
+  const yaForm = useYaAbierto(editar), yaRs = useYaAbierto(!!envioRs);
+  if (error) return <Pagina><Vacio error icono="building-2" titulo={String(error)} extra={<BotonEnlace variante="ghost" icono="arrow-left" href="/empresas">Volver a Empresas</BotonEnlace>} /></Pagina>;
+  if (!d) return <Pagina><Cargando n={3} /></Pagina>;
   const e = d.empresa;
   const enviar = () => pedirEnvio({ tipo: 'empresas', origen: { todo: true, f: { empresa: String(id) } } });
   const pestanas = ([
@@ -48,14 +51,14 @@ export function PaginaFichaEmp() {
     d.perm.correo && { valor: 'correos', etiqueta: 'Correos', icono: 'send', contador: d.envios.length, aviso: d.envios.some((x) => !x.ok) ? 'danger' as const : undefined },
   ] as (PestanaGoo | false)[]).filter((p): p is PestanaGoo => !!p);
   const activa = pestanas.some((p) => p.valor === tab) ? tab : 'resumen';
-  const panel = (t: string, el: ReactNode) => <section role="tabpanel" aria-label={pestanas.find((p) => p.valor === t)?.etiqueta} className="ck-apilado">{el}</section>;
+  const panel = (t: string, el: ReactNode) => <Apilado como="section" role="tabpanel" aria-label={pestanas.find((p) => p.valor === t)?.etiqueta}>{el}</Apilado>;
   return (
-    <div className="ck-page ck-apilado">
+    <Pagina>
       <div className="flex flex-wrap items-center justify-between gap-2 print:hidden">
-        <Link to="/empresas" className="ck-btn ck-btn--ghost"><Icono n="arrow-left" /> Volver</Link>
-        <div className="ck-actions">
+        <BotonEnlace variante="ghost" icono="arrow-left" href="/empresas">Volver</BotonEnlace>
+        <div className="flex flex-wrap items-center gap-2">
           {d.perm.correo && <Boton variante="primary" icono="mail" onClick={enviar}>Enviar evaluaciones</Boton>}
-          {d.perm.reporte && <Link className="ck-btn ck-btn--ghost" to={api.reporteRuta(id)}><Icono n="chart-column" /> Reporte de salud</Link>}
+          {d.perm.reporte && <BotonEnlace variante="ghost" icono="chart-column" href={api.reporteRuta(id)}>Reporte de salud</BotonEnlace>}
           {d.perm.editar && <Boton icono="pencil" onClick={() => setEditar(true)}>Editar</Boton>}
           <BotonIcono icono="ellipsis-vertical" etiqueta="Más acciones" onClick={(x) => menuEmpresa(x.currentTarget, e, d.perm, { editar: () => setEditar(true), ir: nav, alCambiar: () => nav('/empresas') })} />
         </div>
@@ -70,12 +73,14 @@ export function PaginaFichaEmp() {
           jornadas: panel('jornadas', <Jornadas id={id} correo={d.perm.correo} irEmpleados={() => setTab('empleados')} />),
           evaluaciones: panel('evaluaciones', <Evaluaciones d={d} id={id} />),
           finanzas: panel('finanzas', <Finanzas id={id} />),
-          reporte: panel('reporte', <EmitidosRs empresa={id} titulo="Reportes de salud emitidos" puedeCorreo={d.perm.correo} enviar={(rid, codigo) => setEnvioRs({ id: rid, codigo })} />),
+          reporte: panel('reporte', <Suspense fallback={<Cargando n={2} />}><EmitidosRs empresa={id} titulo="Reportes de salud emitidos" puedeCorreo={d.perm.correo} enviar={(rid, codigo) => setEnvioRs({ id: rid, codigo })} /></Suspense>),
           correos: panel('correos', <Correos d={d} enviar={enviar} />),
         }} />
-      <ModalEnviarRs emitido={envioRs} onCerrar={() => setEnvioRs(null)} />
-      <FormEmpresa abierto={editar} id={id} sectores={e.sector ? [e.sector] : []} onCerrar={() => setEditar(false)} onGuardado={() => setEditar(false)} />
+      <Suspense fallback={null}>
+        {yaRs && <ModalEnviarRs emitido={envioRs} onCerrar={() => setEnvioRs(null)} />}
+        {yaForm && <FormEmpresa abierto={editar} id={id} sectores={e.sector ? [e.sector] : []} onCerrar={() => setEditar(false)} onGuardado={() => setEditar(false)} />}
+      </Suspense>
       <EnviosEval />
-    </div>
+    </Pagina>
   );
 }

@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { Boton, Modal, Vacio, toast } from '@/kit';
+import { Boton, Cargando, Modal, Vacio, toast } from '@/kit';
 import { api } from '@/lib/api';
 import { refrescar } from './api';
 import { Checkbox } from '@/components/ui/checkbox';
@@ -24,7 +24,7 @@ export function ModalPapelera({ abierto, onCerrar }: { abierto: boolean; onCerra
   return (
     <Modal abierto={abierto} onCerrar={onCerrar} titulo="Papelera de empresas" icono="trash-2" tamano="lg" subtitulo="Restaurar una empresa la devuelve al directorio con todos sus datos."
       pie={<><Boton onClick={onCerrar}>Cerrar</Boton><Boton variante="primary" icono="rotate-ccw" ocupado={ocupado} disabled={!sel.length} onClick={() => void restaurar()}>Restaurar {sel.length || ''}</Boton></>}>
-      {!l ? <div className="eco-esqueleto" aria-busy="true"><i /><i /></div> : !l.length ? <Vacio icono="trash-2" titulo="La papelera está vacía" /> : (
+      {!l ? <Cargando n={2} /> : !l.length ? <Vacio icono="trash-2" titulo="La papelera está vacía" /> : (
         <ul className="m-0 grid list-none gap-2 p-0">{l.map((x) => (
           <li key={x.id}><label className={`${CAJA} cursor-pointer items-start`}>
             <Checkbox className="mt-0.5" checked={sel.includes(x.id)} onCheckedChange={(v) => setSel((a) => (v === true ? [...a, x.id] : a.filter((y) => y !== x.id)))} aria-label={`Restaurar ${x.nombre}`} />

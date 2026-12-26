@@ -1,7 +1,8 @@
 import { useState } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
+import { useNavigate } from 'react-router-dom';
 import { APTITUD_EVAL, ESTADOS_EMPLEADO, type EmpleadoFila, type FichaEmp, type FiltrosEmpleados } from '@ecovita/shared';
-import { Boton, BotonIcono, Celda, Tabla, Icono, Marca, Paginacion, Vacio, abrirMenu, confirmar, fecha, nf, toast } from '@/kit';
+import { BarraLista, Boton, BotonIcono, Buscador, Cargando, Celda, CeldaAcciones, CeldaPrincipal, Codigo, ConteoElegidos, Fila, Icono, Lista, Marca, Paginacion, Seleccion, Tabla, Vacio, abrirMenu, confirmar, fecha, toast } from '@/kit';
+import { Insignia } from '@/components/ecognia/Insignias';
 import { Chip } from '@/components/ecognia/Chips';
 import { useConsulta, useVista } from '@/lib/consulta';
 import { bajaAlta, claveEmpleados, listarEmpleados } from './api-empleados';
@@ -9,10 +10,10 @@ import { ModalEmpleado } from './ModalEmpleado';
 import { ModalJornada } from './ModalJornada';
 import { ModalLotes } from './ModalLotes';
 import { ModalNomina } from './ModalNomina';
-import { INICIALES } from '../clases';
+import { INICIALES, TONO } from '../clases';
 
 const INICIAL: FiltrosEmpleados = { q: '', estado: '', area: '', cargo: '', riesgo: '', bajas: '', p: 1 };
-const TONO_EST: Record<string, string> = { neutro: '', info: 'info', aviso: 'warn', ok: 'ok', peligro: 'danger' };
+const TODOS = '_todos';
 const iniciales = (n: string) => n.split(/\s+/).map((w) => w[0]).slice(0, 2).join('').toUpperCase();
 const apt = (k: string | null) => APTITUD_EVAL.find(([c]) => c === k);
 const APT_CORTA: Record<string, string> = { apto: 'Apto', apto_restricciones: 'Con restricciones', pendiente: 'Pendiente', no_apto: 'No apto' };
@@ -44,34 +45,33 @@ export function Empleados({ d, id, crearEval, agendar, alAgendar }: { d: FichaEm
   };
   const hay = !!(f.q || f.estado || f.area || f.cargo || f.riesgo);
   return (
-    <section className="ck-card ck-lista">
-      <div className="ck-lista__tools">
-        <div className="ck-search min-w-0 flex-1 basis-56"><Icono n="search" />
-          <input type="search" className="ck-input" placeholder="Empleado, código, documento, cargo o área…" value={f.q} onChange={(x) => poner({ q: x.target.value })} aria-label="Buscar empleado" /></div>
-        <select className="ck-select min-w-0 max-xs:w-full" aria-label="Área" value={f.area} onChange={(x) => poner({ area: x.target.value })}>
-          <option value="">Todas las áreas</option>{l?.areas.map((a) => <option key={a}>{a}</option>)}</select>
-        <select className="ck-select min-w-0 max-xs:w-full" aria-label="Cargo" value={f.cargo} onChange={(x) => poner({ cargo: x.target.value })}>
-          <option value="">Todos los cargos</option>{l?.cargos.map((a) => <option key={a}>{a}</option>)}</select>
+    <Lista etiqueta="Empleados de la empresa">
+      <BarraLista>
+        <Buscador valor={f.q} onCambiar={(v) => poner({ q: v })} placeholder="Empleado, código, documento, cargo o área…" etiqueta="Buscar empleado" />
+        <Seleccion className="min-w-0 sm:w-48" aria-label="Área" valor={f.area || TODOS} onCambiar={(v) => poner({ area: v === TODOS ? '' : v })}
+          opciones={[{ valor: TODOS, etiqueta: 'Todas las áreas' }, ...(l?.areas ?? []).map((a) => ({ valor: a, etiqueta: a }))]} />
+        <Seleccion className="min-w-0 sm:w-48" aria-label="Cargo" valor={f.cargo || TODOS} onCambiar={(v) => poner({ cargo: v === TODOS ? '' : v })}
+          opciones={[{ valor: TODOS, etiqueta: 'Todos los cargos' }, ...(l?.cargos ?? []).map((a) => ({ valor: a, etiqueta: a }))]} />
         {puede && <Boton variante="primary" icono="file-spreadsheet" onClick={() => setModal('nomina')}>Importar nómina</Boton>}
         <BotonIcono icono="ellipsis-vertical" etiqueta="Más opciones" onClick={(x) => abrirMenu(x.currentTarget, [
           { ico: 'history', txt: 'Importaciones (deshacer)', fn: () => setModal('lotes') },
           { ico: f.bajas ? 'users-round' : 'user-x', txt: f.bajas ? 'Ver los activos' : 'Ver los que ya no laboran', fn: () => poner({ bajas: f.bajas ? '' : '1', estado: '' }) },
         ])} />
-      </div>
-      {!f.bajas && <div className="flex flex-wrap gap-1.5 px-1" role="group" aria-label="Estado de atención">
+      </BarraLista>
+      {!f.bajas && <div className="flex flex-wrap gap-2 px-4" role="group" aria-label="Estado de atención">
         <Chip seleccionado={!f.estado} contador={l?.kpi.registrados} onClick={() => poner({ estado: '' })}>Todos</Chip>
         {ESTADOS_EMPLEADO.map(([k, t]) => <Chip key={k} seleccionado={f.estado === k} contador={l?.kpi.por_estado[k]} onClick={() => poner({ estado: f.estado === k ? '' : k })}>{t}</Chip>)}
         <Chip seleccionado={f.riesgo === '1'} icono="triangle-alert" onClick={() => poner({ riesgo: f.riesgo ? '' : '1' })}>Puesto de riesgo</Chip>
       </div>}
-      {elegidos.length > 0 && <div className="ck-bulk px-1" role="group" aria-label="Empleados elegidos">
-        <span className="ck-bulk__count">{nf(elegidos.length)} {elegidos.length === 1 ? 'elegido' : 'elegidos'}</span>
+      {elegidos.length > 0 && <div className="flex flex-wrap items-center gap-2 px-4" role="group" aria-label="Empleados elegidos">
+        <ConteoElegidos n={elegidos.length} texto={elegidos.length === 1 ? 'elegido' : 'elegidos'} />
         <Boton variante="primary" tamano="sm" icono="calendar-plus" onClick={() => setJornada(true)}>Agendar jornada</Boton>
         <Boton variante="ghost" tamano="sm" onClick={() => setSel({})}>Quitar selección</Boton>
       </div>}
-      {f.bajas && <p className="m-0 flex items-center gap-2 px-1 text-sm text-muted-foreground"><Icono n="user-x" /> Empleados que ya no laboran en la empresa.
-        <button type="button" className="ck-link" onClick={() => poner({ bajas: '' })}>Ver los activos</button></p>}
+      {f.bajas && <p className="m-0 flex flex-wrap items-center gap-2 px-4 text-sm text-muted-foreground"><Icono n="user-x" /> Empleados que ya no laboran en la empresa.
+        <Boton variante="ghost" tamano="sm" onClick={() => poner({ bajas: '' })}>Ver los activos</Boton></p>}
       {error ? <Vacio error icono="circle-x" titulo="No se pudieron cargar los empleados" detalle={String(error)} />
-        : !l ? <div className="eco-esqueleto" aria-busy="true"><i /><i /><i /></div>
+        : !l ? <Cargando clase="px-4" />
         : !l.filas.length ? <Vacio icono={hay ? 'search-x' : 'hard-hat'} titulo={hay ? 'Nadie con ese filtro' : f.bajas ? 'Nadie ha dejado de laborar' : 'Sin empleados todavía'}
             detalle={hay ? 'Cambia la búsqueda o quita los filtros.' : 'Importa la nómina o vincula pacientes desde su ficha (paso Empresa).'}
             extra={!hay && puede && !f.bajas ? <Boton variante="primary" tamano="sm" icono="file-spreadsheet" onClick={() => setModal('nomina')}>Importar nómina</Boton> : undefined} />
@@ -80,16 +80,15 @@ export function Empleados({ d, id, crearEval, agendar, alAgendar }: { d: FichaEm
             cabeceras={['Empleado', 'Cargo y área', 'Estado', 'Aptitud', 'Vigencia']} seleccion={seleccion}>
             {l.filas.map((e) => { const est = ESTADOS_EMPLEADO.find(([k]) => k === e.estado)!, a = apt(e.aptitud);
               return (
-                <div key={e.id} role="row" className={`ck-fila${sel[e.paciente_id] ? ' is-sel' : ''}`}>
+                <Fila key={e.id} marcada={!!sel[e.paciente_id]}>
                   {seleccion && <Marca marcada={!!sel[e.paciente_id]} alternar={() => marcar(e)} etiqueta={`Elegir a ${e.nombre}`} />}
-                  <div className="ck-fila__main ck-rec" role="cell"><span className={INICIALES}>{iniciales(e.nombre)}</span>
-                    <div className="ck-rec__t"><Link className="ck-rec__name text-foreground no-underline hover:text-marca" to={`/pacientes/${e.paciente_id}`}>{e.nombre}</Link>
-                      <span className="ck-rec__sub"><span className="ck-code">{e.documento || e.codigo}</span>{e.puesto_riesgo && <span className="ck-tag ck-tag--warn" title="Puesto de riesgo"><Icono n="triangle-alert" /> Riesgo</span>}</span></div></div>
+                  <CeldaPrincipal inicio={<span className={INICIALES} aria-hidden="true">{iniciales(e.nombre)}</span>} nombre={e.nombre} href={`/pacientes/${e.paciente_id}`}
+                    detalle={<span className="flex flex-wrap items-center gap-1"><Codigo>{e.documento || e.codigo}</Codigo>{e.puesto_riesgo && <Insignia tono="aviso" icono="triangle-alert">Riesgo</Insignia>}</span>} />
                   <Celda etiqueta="Cargo y área"><b className="font-semibold">{e.cargo || '—'}</b>{e.area && <small>{e.area}</small>}</Celda>
-                  <Celda etiqueta="Estado"><span className={`ck-tag ck-tag--${TONO_EST[est[2]]}`}>{est[1]}</span>{e.ultima && <small>{fecha(e.ultima)}</small>}</Celda>
-                  <Celda etiqueta="Aptitud">{a ? <span className={`ck-tag ck-tag--${a[2]}`} title={e.restricciones || a[1]}>{APT_CORTA[a[0]]}</span> : '—'}</Celda>
+                  <Celda etiqueta="Estado"><Insignia tono={TONO[est[2]] ?? 'neutro'}>{est[1]}</Insignia>{e.ultima && <small>{fecha(e.ultima)}</small>}</Celda>
+                  <Celda etiqueta="Aptitud">{a ? <span title={e.restricciones || a[1]}><Insignia tono={TONO[a[2]] ?? 'neutro'}>{APT_CORTA[a[0]]}</Insignia></span> : '—'}</Celda>
                   <Celda etiqueta="Vigencia"><span className="tabular-nums">{e.vence ? fecha(e.vence) : '—'}</span></Celda>
-                  <div className="ck-fila__acts" role="cell">
+                  <CeldaAcciones>
                     {crearEval && e.activo && <BotonIcono icono="stethoscope" etiqueta={`Nueva evaluación de ${e.nombre}`} onClick={() => nav(`/evaluacion_medica/nueva?paciente_id=${e.paciente_id}`)} />}
                     {e.eval_id && <BotonIcono icono="eye" etiqueta="Ver su última evaluación" onClick={() => nav(`/evaluacion_medica/${e.eval_id}`)} />}
                     {puede && <BotonIcono icono="ellipsis-vertical" etiqueta="Más acciones" onClick={(x) => abrirMenu(x.currentTarget, [
@@ -97,8 +96,8 @@ export function Empleados({ d, id, crearEval, agendar, alAgendar }: { d: FichaEm
                       e.activo && { ico: 'pencil', txt: 'Cargo, área y examen', fn: () => setEditar(e) },
                       { ico: e.activo ? 'user-x' : 'user-check', txt: e.activo ? 'Ya no labora aquí' : 'Vuelve a laborar aquí', danger: e.activo, fn: () => void cambiar(e) },
                     ])} />}
-                  </div>
-                </div>); })}
+                  </CeldaAcciones>
+                </Fila>); })}
           </Tabla>
           {l.total > l.porPagina && <Paginacion pagina={f.p} paginas={Math.ceil(l.total / l.porPagina)} total={l.total} desde={(f.p - 1) * l.porPagina + 1}
             hasta={Math.min(f.p * l.porPagina, l.total)} onIr={(p) => setF((a) => ({ ...a, p }))} />}
@@ -108,6 +107,6 @@ export function Empleados({ d, id, crearEval, agendar, alAgendar }: { d: FichaEm
       {agendar && <ModalJornada empresa={id} direccion={d.empresa.direccion} pacientes={elegidos} tipos={l?.tipos ?? []} evaluar={crearEval}
         abierto={jornada} onCerrar={() => setJornada(false)} onCreada={() => { setJornada(false); setSel({}); alAgendar(); }} />}
       <ModalEmpleado empresa={id} e={editar} tipos={l?.tipos ?? []} onCerrar={() => setEditar(null)} />
-    </section>
+    </Lista>
   );
 }
