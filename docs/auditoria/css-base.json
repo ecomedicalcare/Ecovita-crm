@@ -1,16 +1,16 @@
 {
   "fecha": "2026-12-26",
   "totales": {
-    "hojas": 70,
-    "lineas": 4753,
-    "hex": 464,
+    "hojas": 65,
+    "lineas": 4639,
+    "hex": 455,
     "important": 116,
-    "medias": 206,
+    "medias": 204,
     "lineasPhp": 2443,
-    "hojasEnModulos": 3,
-    "variablesUnicas": 876,
+    "hojasEnModulos": 2,
+    "variablesUnicas": 881,
     "clasesPisadas": 91,
-    "estiloEnLinea": 238,
+    "estiloEnLinea": 237,
     "hexEnTsxModulos": 185,
     "claseArbitraria": 0
   },
@@ -44,25 +44,25 @@
       "medias": 42
     },
     "ecovita": {
-      "hojas": 15,
-      "lineas": 714,
-      "hex": 119,
+      "hojas": 13,
+      "lineas": 634,
+      "hex": 117,
       "important": 12,
-      "medias": 18
+      "medias": 17
     },
     "kit-modulos": {
-      "hojas": 3,
-      "lineas": 152,
+      "hojas": 1,
+      "lineas": 146,
       "hex": 28,
       "important": 1,
       "medias": 6
     },
     "modulo": {
-      "hojas": 3,
-      "lineas": 106,
-      "hex": 20,
+      "hojas": 2,
+      "lineas": 78,
+      "hex": 13,
       "important": 7,
-      "medias": 5
+      "medias": 4
     },
     "otra": {
       "hojas": 2,
@@ -72,15 +72,14 @@
       "medias": 1
     },
     "nuevo": {
-      "hojas": 73,
-      "lineas": 10888,
+      "hojas": 74,
+      "lineas": 10915,
       "hex": 601,
       "important": 31,
       "medias": 107
     }
   },
   "hojasModulos": [
-    "modulos/certificacion/certificacion.css",
     "modulos/contactos/contactos.css",
     "modulos/seguros/seguros.css"
   ],
@@ -126,12 +125,6 @@
       "lineasCss": 35,
       "hex": 13,
       "important": 7
-    },
-    "certificacion": {
-      "hojas": 1,
-      "lineasCss": 28,
-      "hex": 7,
-      "important": 0
     },
     "notas": {
       "hojas": 2,
@@ -241,31 +234,25 @@
       "hex": 0,
       "important": 0
     },
-    "migracion": {
-      "hojas": 2,
-      "lineasCss": 9,
-      "hex": 2,
-      "important": 0
-    },
-    "ayuda": {
-      "hojas": 1,
-      "lineasCss": 3,
-      "hex": 0,
-      "important": 0
-    },
-    "legal": {
-      "hojas": 1,
-      "lineasCss": 3,
-      "hex": 0,
-      "important": 0
-    },
     "apps": {
       "hojas": 0,
       "lineasCss": 0,
       "hex": 0,
       "important": 0
     },
+    "ayuda": {
+      "hojas": 0,
+      "lineasCss": 0,
+      "hex": 0,
+      "important": 0
+    },
     "basedatos": {
+      "hojas": 0,
+      "lineasCss": 0,
+      "hex": 0,
+      "important": 0
+    },
+    "certificacion": {
       "hojas": 0,
       "lineasCss": 0,
       "hex": 0,
@@ -307,7 +294,19 @@
       "hex": 0,
       "important": 0
     },
+    "legal": {
+      "hojas": 0,
+      "lineasCss": 0,
+      "hex": 0,
+      "important": 0
+    },
     "login": {
+      "hojas": 0,
+      "lineasCss": 0,
+      "hex": 0,
+      "important": 0
+    },
+    "migracion": {
       "hojas": 0,
       "lineasCss": 0,
       "hex": 0,

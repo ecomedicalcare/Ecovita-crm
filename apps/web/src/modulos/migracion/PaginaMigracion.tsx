@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { Aviso } from '@/components/ecognia/Bloques';
-import { Icono, Vacio, nf, toast } from '@/kit';
+import { CabeceraPagina, Cargando, Pagina, Vacio, nf, toast } from '@/kit';
 import { api } from '@/lib/api';
 import { useConsulta } from '@/lib/consulta';
 import { Conexion } from '../basedatos/Conexion';
@@ -33,18 +33,14 @@ export function PaginaMigracion() {
   };
 
   if (error && !d) return <Vacio error icono="database" titulo={error} />;
-  if (!d) return <div className="ck-page"><div className="eco-esqueleto" aria-busy="true"><i /><i /></div></div>;
+  if (!d) return <Pagina><Cargando n={2} /></Pagina>;
   return (
-    <div className="ck-page">
-      <header className="ck-header">
-        <div>
-          <h1 className="ck-title"><span className="ck-title__ico"><Icono n="users" /></span> Copia final de pacientes</h1>
-          <p className="ck-sub">Trae la ficha de cada paciente del sistema anterior, sin foto ni empresa. Se usa el día del corte; después esta pantalla desaparece.</p>
-        </div>
-      </header>
+    <Pagina>
+      <CabeceraPagina icono="users" titulo="Copia final de pacientes"
+        sub="Trae la ficha de cada paciente del sistema anterior, sin foto ni empresa. Se usa el día del corte; después esta pantalla desaparece." />
       <Conexion d={d} />
       {d.conexion.ok && pendientes > 0 && <Aviso tono="aviso">Hay {pendientes} migración(es) del esquema pendiente(s): aplícalas en Base de datos antes de copiar.</Aviso>}
       {d.conexion.ok && !pendientes && d.areas.map((a) => <Area key={a.clave} a={a} ocupado={ocupado} copiar={() => void copiar(a.clave)} />)}
-    </div>
+    </Pagina>
   );
 }
