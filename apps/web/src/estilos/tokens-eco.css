@@ -105,6 +105,30 @@ html:has(.eco-noche[role='dialog'], .eco-panel) {
 html:has(.eco-capa) .esquina-tareas {
   visibility: hidden;
 }
+/* Lo que Eco dice por su cuenta (eco-5): abajo a la derecha, donde no tapa el botón principal de la pantalla; en el celular,
+   sobre la barra de abajo. Nunca sobre una ventana ni un recorrido, y el aviso de tareas de la Agenda espera a que se cierre */
+@utility eco-aviso {
+  z-index: 901;
+  right: 1.5rem;
+  bottom: 1.5rem;
+  width: 22rem;
+  max-height: calc(100dvh - 7rem);
+  @media (width < 48rem) {
+    left: 1rem;
+    right: 1rem;
+    bottom: calc(6.5rem + env(safe-area-inset-bottom));
+    width: auto;
+    max-width: 26rem;
+    max-height: calc(100dvh - 12rem);
+    margin-left: auto;
+  }
+}
+html:has(.eco-aviso) .esquina-tareas {
+  visibility: hidden;
+}
+html:has(.eco-capa, .eco-panel) .eco-aviso {
+  visibility: hidden;
+}
 /* El panel de los recorridos (Carlos, 25-dic-2026): la pantalla se corre y le deja sitio, así nada queda debajo */
 @utility eco-panel {
   width: 26.25rem;

@@ -124,3 +124,42 @@ test('en una ventana baja las tarjetas no se montan: se desliza y se llega a tod
     for (const k of [t.first(), t.last()]) { await k.evaluate((e) => e.scrollIntoView({ block: 'nearest' })); await expect(k, `${width}x${height}`).toBeInViewport({ ratio: 1 }); }
   }
 });
+
+test('los avisos propios: los decide la API, cada quien los suyos, y se cierran o se apagan (eco-5)', async ({ page, request }) => {
+  const s = await sesion(request), medico = await sesion(request, 'e2e-medico');
+  try {
+    // Apagados (así los deja la semilla) no dicen nada; al encenderlos, el médico nunca recibe la semana del negocio
+    expect(await s.leer('eco/novedades')).toEqual({ encendidos: false, novedades: [] });
+    await medico.enviar('eco/ajustar', { encendidos: true });
+    const suyas = await medico.leer('eco/novedades');
+    expect(suyas.encendidos).toBe(true);
+    expect(suyas.novedades.map((n: { tipo: string }) => n.tipo)).not.toContain('semana');
+    await medico.enviar('eco/visto', { tipo: 'dia' });
+    expect((await medico.leer('eco/novedades')).novedades.map((n: { tipo: string }) => n.tipo)).not.toContain('dia');
+    await medico.enviar('eco/visto', { tipo: 'otra' }, 422);
+
+    // En pantalla, con una respuesta fija: la hora y los datos del día no cambian lo que se prueba
+    const base = { clave: null, valor: 0, filas: [], tapada: false, accion: null };
+    await page.route('**/api/eco/novedades', (r) => r.fulfill({ json: { encendidos: true, novedades: [
+      { ...base, tipo: 'dia', titulo: 'Así va tu día', frase: 'Hoy hay 4 citas.' },
+      { ...base, tipo: 'semana', titulo: 'Tu semana', frase: 'Se facturaron RD$ 1,000.00.', filas: [{ txt: 'Cobrado', valor: 'RD$ 900.00' }], tapada: true, accion: { tipo: 'modulo', clave: 'reportes', txt: 'Abrir Reportes' } }] } }));
+    await entrar(page);
+    await pasarTerminos(page);
+    await page.goto('/pacientes');
+    const aviso = page.getByRole('complementary', { name: 'Aviso de Eco' });
+    await expect(aviso.getByText('Hoy hay 4 citas.')).toBeVisible({ timeout: 15_000 });
+    await aviso.getByRole('button', { name: 'Cerrar el aviso' }).click();
+    // El dinero sale tapado hasta que la persona lo pide
+    await expect(aviso.getByText('Tu semana')).toBeVisible();
+    await expect(aviso.getByText('RD$', { exact: false })).toHaveCount(0);
+    await aviso.getByRole('button', { name: 'Ver el resumen' }).click();
+    await expect(aviso.getByText('RD$ 900.00')).toBeVisible();
+    await aviso.getByRole('button', { name: 'Apagar avisos' }).click();
+    await expect(aviso).toBeHidden();
+    const eco = await abrir(page);
+    await expect(eco.getByRole('button', { name: 'Avisos de Eco' })).toHaveAttribute('aria-pressed', 'false');
+  } finally {
+    await medico.enviar('eco/ajustar', { encendidos: false });
+    await s.enviar('eco/ajustar', { encendidos: false });
+  }
+});

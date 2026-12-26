@@ -9,6 +9,7 @@ import { rutaDeClave } from '../catalogo';
 import { abrirModalNuevaCita, hayModalNuevaCita } from '../nuevaCita';
 import { abrirEco } from './abrir';
 import * as api from './api';
+import { Campana } from './Campana';
 import { Conversacion } from './Conversacion';
 import { Detalle } from './Detalle';
 import { montarEscena, sinMovimiento, type Escena } from './escena';
@@ -160,6 +161,7 @@ function Interior({ eco, pagina, onCerrar, onIrse, volver, abierto, voz, setVoz,
           <p role="status" className="m-0 text-xs text-muted-foreground">{ESTADO[guion.modo]}</p>
         </div>
         <Alternar etiqueta="Cómo ver a Eco" valor={vista === 'detalle' ? 'esfera' : vista} opciones={[{ valor: 'esfera', etiqueta: 'Esfera' }, { valor: 'chat', etiqueta: 'Chat' }, { valor: 'recorridos', etiqueta: 'Recorridos' }]} onCambiar={(v) => (v === 'chat' ? chat() : v === 'recorridos' ? guiar() : esfera())} />
+        <Campana />
         <BotonIcono icono="volume-2" etiqueta="Leer en voz alta" aria-pressed={voz} className={cn('pointer-coarse:size-12', voz && 'border-menta text-menta')} onClick={conVoz} />
         <BotonIcono icono="x" etiqueta="Cerrar" data-eco-cerrar="" className="pointer-coarse:size-12" onClick={onCerrar} />
       </header>

@@ -73,6 +73,24 @@ export interface TarjetaEco {
 /** Solo trae los módulos que esta persona puede ver. `fallas` = los que no se pudieron leer ahora. */
 export interface ResumenEco { frase: string; tarjetas: TarjetaEco[]; fallas: string[] }
 
+/**
+ * eco-5 · Lo que Eco dice por su cuenta: `dia` (la primera vez del día), `cierre` (al final de la tarde, si queda algo),
+ * `semana` (una vez por semana, a quien puede ver el dinero) y `nuevo` (algo por atender que subió desde la última vez).
+ */
+export interface NovedadEco {
+  tipo: 'dia' | 'cierre' | 'semana' | 'nuevo';
+  /** Solo en `nuevo`: la tarjeta que subió y su cuenta, para no repetirla. */
+  clave: string | null;
+  valor: number;
+  titulo: string;
+  frase: string;
+  filas: { txt: string; valor: string }[];
+  /** Trae cifras del negocio: sale tapada hasta que la persona la pide, porque la pantalla la ve quien esté cerca. */
+  tapada: boolean;
+  accion: AccionEco | null;
+}
+export interface NovedadesEco { encendidos: boolean; novedades: NovedadEco[] }
+
 const pagina = z.string().max(200).default('');
 /** Una pregunta escrita, o un tema tocado (`turno` = la pregunta de la que salió esa opción). */
 export const preguntarEcoSchema = z.union([
@@ -83,6 +101,13 @@ export type PreguntarEco = z.input<typeof preguntarEcoSchema>;
 export const opinarEcoSchema = z.object({ turno: z.number().int().positive(), sirvio: z.boolean(),
   /** Lo que preguntó: solo se guarda (limpio) si no le sirvió. */
   pregunta: z.string().max(300).default('') });
+
+export const vistoEcoSchema = z.union([
+  z.object({ tipo: z.enum(['dia', 'cierre', 'semana']) }),
+  z.object({ tipo: z.literal('nuevo'), clave: z.string().min(1).max(40), valor: z.number().int().min(0).max(1_000_000) }),
+]);
+export type VistoEco = z.input<typeof vistoEcoSchema>;
+export const ajustarEcoSchema = z.object({ encendidos: z.boolean() });
 
 // ── Configuraciones › Inteligencia › Asistente IA (solo superadministrador) ──
 export interface PendienteEco {

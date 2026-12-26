@@ -17,7 +17,7 @@ permiso y con tope. Donde choque con `plan-asistente-ia.md` o `plan-eco-jarvis.m
 | eco-2 | Finanzas y e-CF: ventas, por cobrar, ITBIS, NCF, estado de los e-CF. Las cifras salen de la misma cuenta que su pantalla o reporte | Publicada (26-dic-2026), PR #587 |
 | eco-3 | Recorridos: se elige un módulo y Eco lo enseña en su propia pantalla, paso a paso. Carlos la pidió antes que eco-2 (25-dic-2026) | Construida; Carlos pidió el desglose del módulo en un panel lateral en pantallas grandes (hecho). Publicada, PR #586 |
 | eco-4 | Guía del resto de los módulos | Publicada (26-dic-2026), PR #589, con las cifras del negocio solo para quien tenga el permiso |
-| eco-5 | Autonomía: avisos y resúmenes por su cuenta | Pendiente |
+| eco-5 | Autonomía: el resumen del día, lo que queda por la tarde, la semana del negocio (con permiso) y lo nuevo, dentro de Ecognia | Construida (26-dic-2026), espera la aprobación de Carlos |
 | eco-6 | Acciones, siempre con confirmación «Sí, hazlo» | Pendiente |
 | eco-7 | IA de pago opcional, con permiso y tope | Pendiente |
 | eco-8 | Recepcionista (`plan-recepcionista-ia.md`) | Pendiente |

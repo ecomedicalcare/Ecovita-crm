@@ -12,6 +12,7 @@ vi.mock('@/lib/pg', () => ({
 }));
 vi.mock('@/lib/http', () => ({ HttpError: class extends Error {} }));
 vi.mock('../src/modulos/acceso/config', () => ({ cfgNum: vi.fn(async (_k: string, d: number) => d), cfgTexto: vi.fn(async () => ''), cfg: vi.fn(async () => ''), cfgBool: vi.fn(async () => true) }));
+vi.mock('../src/modulos/eco/semana', () => ({ semana: async () => 'dato' }));
 vi.mock('../src/modulos/eco/datos-finanzas', () => Object.fromEntries(['comprobantes', 'disponible', 'estadoEcf', 'ganancia', 'gastado', 'itbisDe', 'porPagar', 'cobrado', 'facturado', 'porCobrar']
   .map((k) => [k, vi.fn(async (_q: unknown, p: { dicho: string } | null) => `${k} ${p?.dicho ?? ''}. Debe Ana Ficticia`)])));
 vi.mock('../src/modulos/perfil/registro', () => ({ registrarLog: vi.fn() }));

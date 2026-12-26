@@ -10,14 +10,22 @@ Plan: `docs/plan-eco-gratis.md`. Sin IA de pago ni servicios externos.
 | Datos | `datos.ts`: citas por día, próxima cita, primer espacio libre, pacientes |
 | Respuesta y permisos | `responder.ts` |
 | Lo que se guarda | `registro.ts`, tablas `sistema.eco_preguntas` y `sistema.eco_frases` (migración 153) |
+| Lo que dice por su cuenta | `novedades.ts` (qué, cuándo y a quién), `semana.ts` y tabla `sistema.eco_avisos` (migración 155); en la web, `AvisosEco.tsx` y `Campana.tsx` |
 | Administración | `admin.ts`; pantalla Configuraciones › Inteligencia › Asistente IA (solo superadministrador) |
 | Esfera: resultados | `resumen.ts` (qué ve cada quien) y `tarjetas.ts` (la cuenta de cada módulo) |
-| Rutas | `/api/eco/{inicio,resumen,preguntar,opinar}` (cualquier sesión) y `/api/eco/admin/{panel,ensenar,descartar,quitar}` |
+| Rutas | `/api/eco/{inicio,resumen,novedades,preguntar,opinar,visto,ajustar}` (cualquier sesión) y `/api/eco/admin/{panel,ensenar,descartar,quitar}` |
 | Pantalla | `apps/web/src/marco/eco/`; se baja al abrirla. `PantallaEco` (vistas), `escena.ts` (dónde va la esfera), `esfera.ts` (el dibujo), `useGuion.ts` y `voz.ts` (lo que dice). Colores en `estilos/tokens-eco.css` |
-| Pruebas | `apps/api/test/eco-1-motor.test.ts`, `eco-1b-resumen.test.ts`, `eco-2-finanzas.test.ts`, `eco-4-guia.test.ts`, `e2e/flujos/55-eco.spec.ts`, `56-recorridos.spec.ts` |
+| Pruebas | `apps/api/test/eco-1-motor.test.ts`, `eco-1b-resumen.test.ts`, `eco-2-finanzas.test.ts`, `eco-4-guia.test.ts`, `eco-5-novedades.test.ts`, `e2e/flujos/55-eco.spec.ts`, `56-recorridos.spec.ts` |
 
 ## Qué hace
 - **Dónde se abre:** botón de la cabecera, menú de la cuenta (en el celular, dentro de un módulo) y Ctrl+K.
+- **Avisos y resúmenes por su cuenta (eco-5, 26-dic-2026):** una tarjeta abajo a la derecha (en el celular, sobre la barra), una a la
+  vez. Dice cómo va el día la primera vez que se entra; desde las 5:00 p. m., lo que queda por atender; y al momento, un e-CF por
+  atender, un informe de PACS por firmar o un artículo por reponer que no estaba (se revisa cada 10 minutos). Una vez por semana,
+  el resumen de la semana pasada contra la anterior, solo a quien tiene el permiso de cifras del negocio y el de reportes o
+  contabilidad; sale tapado hasta tocar «Ver el resumen». En los demás avisos nunca hay dinero. Lo cerrado no se repite. Cada
+  quien los apaga en la tarjeta o con la campana de Eco. Usa las cuentas y los permisos de la esfera y no manda nada fuera. Las
+  tareas y los cobros no avisan al subir: ya tienen su aviso o cambian con cada paso del trabajo.
 - **Dinero y e-CF (eco-2, 26-dic-2026):** contesta lo facturado (contra el período anterior), lo cobrado por método, por
   cobrar, por pagar, disponible, gastos, ganancia, ITBIS, comprobantes que quedan y estado de los e-CF. Cada cifra usa la
   cuenta de su pantalla (`eco/datos-finanzas.ts`), con su permiso; lo de meses anteriores en ventas pide «Ver reportes» o
