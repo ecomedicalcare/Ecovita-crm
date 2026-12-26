@@ -1,13 +1,14 @@
 import { Link, useSearchParams } from 'react-router-dom';
 import { VISTAS_PROD, type KpiRep, type ProduccionRep, type VistaProd } from '@ecovita/shared';
-import { Boton, Icono, nf, toast } from '@/kit';
+import { Boton, Icono, nf, toast, Cargando } from '@/kit';
 import { useAuth } from '@/auth/AuthContext';
 import { api } from '@/lib/api';
 import { useConsulta } from '@/lib/consulta';
 import { guardar } from '../docmed/pdf/bytes';
 import type { FiltroRep } from './api';
-import { Barras, Kpi, rd } from './piezas';
+import { Barras, Kpi, rd, Tarjeta, ErrorRep, BarraVistas } from './piezas';
 import { TablaProduccion, filasCsv } from './TablaProduccion';
+import { CIFRAS, DOS, NOTA, SIN_DATOS, RENGLONES, RENGLON } from './clases';
 
 /**
  * Pestaña Producción y caja (rep-4): por médico, margen por estudio, cierres de caja y cobros por método, con el mismo
@@ -33,25 +34,21 @@ export function PanelProduccion({ f }: { f: FiltroRep }) {
     toast('ok', 'CSV generado.');
   };
   return <>
-    <div className="rp-subbarra">
-      <div className="ck-chips" role="group" aria-label="Reporte de producción y caja">{vistas.map(([k, t, i]) => (
-        <button key={k} type="button" className={`ck-chip${v === k ? ' is-active' : ''}`} aria-pressed={v === k} onClick={() => poner(k)}><Icono n={i} /> {t}</button>))}</div>
-      <Boton variante="ghost" tamano="sm" icono="download" disabled={!d} onClick={csv}>CSV</Boton>
-    </div>
-    {error && <div className="ck-card rp-error" role="alert"><Icono n="triangle-alert" /><span>{error}</span></div>}
-    {!d ? <div className="eco-esqueleto" aria-busy="true"><i /><i /></div> : <>
-      <div className="rp-kpis rp-kpis--conc">{d.kpis.map((x) => <Kpi key={x.k} etiqueta={x.t} icono={x.icono} k={aKpi(x)} nota={x.nota} alerta={x.tono === 'mal'} />)}</div>
-      {v === 'medicos' && d.medicos.length > 1 && <article className="ck-card rp-card"><header className="rp-card__head"><h2><Icono n="chart-bar" /> Reparto por médico</h2><span className="rp-card__hint">{d.etiqueta}</span></header>
-        <Barras dinero filas={d.medicos.map((m) => ({ k: m.nombre, v: m.total, extra: `${nf(m.pct, 1)} % · ${nf(m.n)} cobros` }))} /></article>}
-      {v === 'metodos' && <div className="rp-dos">
-        <article className="ck-card rp-card"><header className="rp-card__head"><h2><Icono n="globe" /> Cobrado en otra moneda</h2></header>
-          {d.extranjero.length ? <ul className="rp-alms">{d.extranjero.map((x) => <li key={x.moneda}><span>{x.moneda}<small>{nf(x.n)} cobros · {x.moneda} {nf(x.total, 2)}</small></span><b>{rd(x.pesos)}</b></li>)}</ul>
-            : <p className="rp-vacio">Nada en otra moneda en este período.</p>}</article>
-        <article className="ck-card rp-card"><header className="rp-card__head"><h2><Icono n="undo-2" /> Devoluciones</h2><Link className="rp-card__hint" to="/ventas?vista=notas">Ver notas de crédito</Link></header>
-          <ul className="rp-alms"><li><span>Notas de crédito<small>{nf(d.devoluciones.n)} emitidas</small></span><b>{rd(d.devoluciones.total)}</b></li></ul></article>
+    <BarraVistas etiqueta="Reporte de producción y caja" vistas={vistas} activa={v} onCambiar={poner} csv={{ ok: !!d, fn: csv }} />
+    {error && <ErrorRep txt={error} />}
+    {!d ? <Cargando n={2} /> : <>
+      <div className={CIFRAS}>{d.kpis.map((x) => <Kpi key={x.k} etiqueta={x.t} icono={x.icono} k={aKpi(x)} nota={x.nota} alerta={x.tono === 'mal'} />)}</div>
+      {v === 'medicos' && d.medicos.length > 1 && <Tarjeta icono="chart-bar" titulo="Reparto por médico" hint={<>{d.etiqueta}</>}>
+        <Barras dinero filas={d.medicos.map((m) => ({ k: m.nombre, v: m.total, extra: `${nf(m.pct, 1)} % · ${nf(m.n)} cobros` }))} /></Tarjeta>}
+      {v === 'metodos' && <div className={DOS}>
+        <Tarjeta icono="globe" titulo="Cobrado en otra moneda">
+          {d.extranjero.length ? <ul className={RENGLONES}>{d.extranjero.map((x) => <li key={x.moneda} className={RENGLON}><span>{x.moneda}<small>{nf(x.n)} cobros · {x.moneda} {nf(x.total, 2)}</small></span><b>{rd(x.pesos)}</b></li>)}</ul>
+            : <p className={SIN_DATOS}>Nada en otra moneda en este período.</p>}</Tarjeta>
+        <Tarjeta icono="undo-2" titulo="Devoluciones" hint={<Link className="text-primary" to="/ventas?vista=notas">Ver notas de crédito</Link>}>
+          <ul className={RENGLONES}><li className={RENGLON}><span>Notas de crédito<small>{nf(d.devoluciones.n)} emitidas</small></span><b>{rd(d.devoluciones.total)}</b></li></ul></Tarjeta>
       </div>}
       <TablaProduccion d={d} />
-      <p className="rp-nota"><Icono n="info" /> {d.nota}{v === 'turnos' && !d.permisos.todos_los_cajeros ? ' Ves solo tus turnos (los de todos piden «Supervisar caja»).' : ''}</p>
+      <p className={NOTA}><Icono n="info" /> {d.nota}{v === 'turnos' && !d.permisos.todos_los_cajeros ? ' Ves solo tus turnos (los de todos piden «Supervisar caja»).' : ''}</p>
     </>}
   </>;
 }
