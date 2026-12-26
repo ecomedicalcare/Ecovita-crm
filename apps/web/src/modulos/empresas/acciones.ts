@@ -23,9 +23,9 @@ export async function aPapelera(ids: number[], nombre: string | null, alTerminar
   try { toast('ok', (await api.eliminar({ ids, motivo: String(r.value ?? '') })).mensaje); api.refrescar(); alTerminar?.(); } catch (x) { toast('error', (x as Error).message); }
 }
 
-export function menuEmpresa(btn: HTMLElement, e: EmpMin, perm: PermEmp, o: { editar: () => void; ir: (ruta: string) => void; alCambiar?: () => void }) {
+export function menuEmpresa(btn: HTMLElement, e: EmpMin, perm: PermEmp, o: { editar: () => void; ir: (ruta: string) => void; alCambiar?: () => void; enFicha?: boolean }) {
   const items: ItemMenu[] = [
-    { ico: 'eye', txt: 'Ver ficha', fn: () => o.ir(`/empresas/${e.id}`) },
+    !o.enFicha && { ico: 'eye', txt: 'Ver ficha', fn: () => o.ir(`/empresas/${e.id}`) },
     perm.evaluaciones && { ico: 'stethoscope', txt: 'Ver sus evaluaciones', fn: () => o.ir(`/evaluacion_medica?empresa=${e.id}`) },
     perm.reporte && { ico: 'chart-column', txt: 'Reporte de salud de la empresa', href: api.reporteRuta(e.id) },
     perm.correo && { ico: 'mail', txt: 'Enviar evaluaciones por correo', fn: () => pedirEnvio({ tipo: 'empresas', origen: { todo: true, f: { empresa: String(e.id) } } }) },

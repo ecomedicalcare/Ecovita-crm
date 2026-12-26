@@ -37,6 +37,8 @@ export function ModalJornada({ empresa, direccion, pacientes, tipos, evaluar, ab
   const guardar = async (forzar = false) => {
     setError('');
     if (!f.medico_id || !f.item_id) return setError('Elige el médico y el servicio.');
+    if (!(f.minutos >= 5 && f.minutos <= 120)) return setError('Cada turno dura de 5 a 120 minutos.');
+    if (!(f.simultaneos >= 1 && f.simultaneos <= 20)) return setError('Atiende de 1 a 20 empleados a la vez.');
     if (f.lugar === 'sitio' && !f.direccion.trim()) return setError('Escribe la dirección donde se hace la jornada.');
     setOcupado(true);
     try {

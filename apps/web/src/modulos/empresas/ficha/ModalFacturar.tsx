@@ -11,14 +11,14 @@ const nombreMes = (m: string) => MES.format(new Date(`${m}-15T12:00:00Z`)).repla
 
 /** Líneas que saldrán: una por servicio · tipo de examen, con el precio estimado del tarifario (el servidor lo recalcula). */
 function lineasDe(filas: PendienteFacturar[], d: FinanzasEmpresa) {
-  const m = new Map<string, { nombre: string; n: number; item: number | null; tipo: string }>();
+  const m = new Map<string, { nombre: string; n: number; item: number | null; tipo: string; catalogo: number | null }>();
   for (const f of filas) {
     const k = `${f.item_id}|${f.tipo_examen}`, g = m.get(k);
-    if (g) g.n += f.atendidos; else m.set(k, { nombre: `${f.servicio || 'Sin servicio'}${f.tipo_nombre ? ` · ${f.tipo_nombre}` : ''}`, n: f.atendidos, item: f.item_id, tipo: f.tipo_examen });
+    if (g) g.n += f.atendidos; else m.set(k, { nombre: `${f.servicio || 'Sin servicio'}${f.tipo_nombre ? ` · ${f.tipo_nombre}` : ''}`, n: f.atendidos, item: f.item_id, tipo: f.tipo_examen, catalogo: f.item_id ? f.precio_catalogo : null });
   }
   return [...m.values()].map((l) => {
     const del = d.tarifas.filter((t) => t.item_id === l.item);
-    const precio = precioPorVolumen(del.filter((t) => t.tipo_examen === l.tipo), l.n) ?? precioPorVolumen(del.filter((t) => !t.tipo_examen), l.n) ?? del[0]?.precio_catalogo ?? null;
+    const precio = precioPorVolumen(del.filter((t) => t.tipo_examen === l.tipo), l.n) ?? precioPorVolumen(del.filter((t) => !t.tipo_examen), l.n) ?? del[0]?.precio_catalogo ?? l.catalogo ?? null;
     return { ...l, precio };
   });
 }

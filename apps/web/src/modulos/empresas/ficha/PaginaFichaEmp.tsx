@@ -60,7 +60,7 @@ export function PaginaFichaEmp() {
           {d.perm.correo && <Boton icono="mail" onClick={enviar}>Enviar evaluaciones</Boton>}
           {d.perm.reporte && <BotonEnlace variante="ghost" icono="chart-column" href={api.reporteRuta(id)}>Reporte de salud</BotonEnlace>}
           {d.perm.editar && <Boton icono="pencil" onClick={() => setEditar(true)}>Editar</Boton>}
-          <BotonIcono icono="ellipsis-vertical" etiqueta="Más acciones" onClick={(x) => menuEmpresa(x.currentTarget, e, d.perm, { editar: () => setEditar(true), ir: nav, alCambiar: () => nav('/empresas') })} />
+          <BotonIcono icono="ellipsis-vertical" etiqueta="Más acciones" onClick={(x) => menuEmpresa(x.currentTarget, e, d.perm, { editar: () => setEditar(true), ir: nav, alCambiar: () => nav('/empresas'), enFicha: true })} />
         </div>
       </div>
       <Cabecera d={d} ir={setTab} />
@@ -73,7 +73,9 @@ export function PaginaFichaEmp() {
           jornadas: panel('jornadas', <Jornadas id={id} correo={d.perm.correo} irEmpleados={() => setTab('empleados')} />),
           evaluaciones: panel('evaluaciones', <Evaluaciones d={d} id={id} />),
           finanzas: panel('finanzas', <Finanzas id={id} />),
-          reporte: panel('reporte', <Suspense fallback={<Cargando n={2} />}><EmitidosRs empresa={id} titulo="Reportes de salud emitidos" puedeCorreo={d.perm.correo} enviar={(rid, codigo) => setEnvioRs({ id: rid, codigo })} /></Suspense>),
+          reporte: panel('reporte', <Suspense fallback={<Cargando n={2} />}><EmitidosRs empresa={id} titulo="Reportes de salud emitidos" puedeCorreo={d.perm.correo} enviar={(rid, codigo) => setEnvioRs({ id: rid, codigo })}
+            vacio={<Vacio icono="chart-column" titulo="Todavía no hay reportes de salud emitidos" detalle="Se emiten desde el Reporte de salud, con la firma y el QR."
+              extra={d.perm.reporte ? <BotonEnlace variante="ghost" icono="chart-column" href={api.reporteRuta(id)}>Abrir el Reporte de salud</BotonEnlace> : undefined} />} /></Suspense>),
           correos: panel('correos', <Correos d={d} enviar={enviar} />),
         }} />
       <Suspense fallback={null}>

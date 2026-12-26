@@ -25,6 +25,8 @@ export interface KpiDinero {
 export interface PendienteFacturar {
   jornada_id: number; nombre: string; fecha: string; servicio: string; item_id: number | null;
   tipo_examen: string; tipo_nombre: string; atendidos: number;
+  /** Precio del catálogo del servicio: el que se cobra cuando la empresa no tiene tarifa para él. */
+  precio_catalogo: number;
 }
 
 export const facturarSchema = z.object({

@@ -162,3 +162,6 @@ PDF de 6 hojas, sin scroll horizontal a 280 y 375 px, claro y oscuro; `auditar-k
 - **M4:** gráficas y los 4 modales se bajan al abrirlos; refresco cada 2 min con «Actualizado hace…». Medido de nuevo:
   **listo en 4 338 ms y 738 KB** (antes 14 552 ms y 2 289 KB), sin saltos.
 - **M6:** 390 y 1440 px en claro y oscuro sin desborde ni errores de consola; espaciado revisado por `guardian-espaciado`.
+- **Fallas de `probador-botones` (26-dic), corregidas:** «Umbrales» guardaba otro valor sin avisar si un campo quedaba
+  vacío o fuera de rango; ahora cada campo marca su rango y no se guarda hasta corregirlo. El correo de fábrica del
+  envío hablaba de evaluaciones: ahora habla del reporte.

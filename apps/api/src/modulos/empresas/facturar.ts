@@ -30,8 +30,9 @@ const BASE = `FROM ocupacional.jornada_empleados x
 /** Empleados atendidos y sin facturar, por jornada (lo que ofrece el modal «Facturar»). */
 export async function pendientesFacturar(empresa: number): Promise<PendienteFacturar[]> {
   return sel<PendienteFacturar>(`SELECT j.id::int AS jornada_id, j.nombre, to_char(j.fecha, 'YYYY-MM-DD') AS fecha, coalesce(i.nombre, '') AS servicio,
-      j.item_id::int AS item_id, coalesce(j.tipo_examen, '') AS tipo_examen, coalesce(t.nombre, '') AS tipo_nombre, count(*)::int AS atendidos
-    ${BASE} GROUP BY j.id, i.nombre, t.nombre ORDER BY j.fecha DESC, j.id DESC LIMIT 200`, { e: empresa });
+      j.item_id::int AS item_id, coalesce(j.tipo_examen, '') AS tipo_examen, coalesce(t.nombre, '') AS tipo_nombre, count(*)::int AS atendidos,
+      coalesce(i.precio, 0)::float AS precio_catalogo
+    ${BASE} GROUP BY j.id, i.nombre, i.precio, t.nombre ORDER BY j.fecha DESC, j.id DESC LIMIT 200`, { e: empresa });
 }
 
 export async function cuantosPorFacturar(empresa: number): Promise<number> {

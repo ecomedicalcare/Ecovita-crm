@@ -1,5 +1,6 @@
+import type { ReactNode } from 'react';
 import { FILTROS_RS0 } from '@ecovita/shared';
-import { BotonIcono, Celda, CeldaAcciones, CeldaPrincipal, Codigo, Fila, Lista, Seccion, Tabla, confirmar, nf, toast } from '@/kit';
+import { BotonIcono, Cargando, Celda, CeldaAcciones, CeldaPrincipal, Codigo, Fila, Lista, Seccion, Tabla, confirmar, nf, toast } from '@/kit';
 import { Conteo, Insignia } from '@/components/ecognia/Insignias';
 import { invalidar, useConsulta } from '@/lib/consulta';
 import { anular, claveEmitidos, emitidos } from './api';
@@ -13,10 +14,15 @@ import '@/estilos/modulos-propios.css';
  */
 const COLS = 'minmax(10rem, 1.2fr) minmax(8rem, 1.3fr) 5.5rem minmax(7rem, .9fr) minmax(8rem, 1fr) 8rem';
 
-export function EmitidosRs({ empresa, titulo, puedeCorreo, enviar }: { empresa: number; titulo: string; puedeCorreo: boolean; enviar: (id: number, codigo: string) => void }) {
+export function EmitidosRs({ empresa, titulo, puedeCorreo, enviar, vacio }: {
+  empresa: number; titulo: string; puedeCorreo: boolean; enviar: (id: number, codigo: string) => void;
+  /** Qué mostrar si no hay reportes (en la ficha de la empresa; en el Reporte de salud la sección no sale). */
+  vacio?: ReactNode;
+}) {
   const k = claveEmitidos(empresa);
   const { datos: l } = useConsulta(k, () => emitidos(k));
-  if (!l?.length) return null;
+  if (!l) return vacio ? <Cargando n={2} /> : null;
+  if (!l.length) return vacio ?? null;
   const anularlo = async (id: number, codigo: string) => {
     const r = await confirmar({ title: `¿Anular el reporte ${codigo}?`, icon: 'warning', input: 'text', inputPlaceholder: 'Motivo (queda en la bitácora)', confirmButtonText: 'Anular',
       text: 'Su QR mostrará que fue anulado. No se puede deshacer.', inputValidator: (v: string) => (v.trim().length < 5 ? 'Escribe el motivo (al menos 5 caracteres).' : null) });
