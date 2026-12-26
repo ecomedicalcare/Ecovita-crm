@@ -37,7 +37,7 @@ export function ModalTarifa({ empresa, tarifa, tipos, abierto, onCerrar }: {
     <Modal abierto={abierto} onCerrar={onCerrar} icono="tags" titulo={tarifa ? 'Cambiar precio' : 'Agregar precio'} subtitulo="Precio pactado con la empresa para un servicio del catálogo."
       pie={<><Boton onClick={onCerrar}>Cancelar</Boton><Boton variante="primary" icono="save" ocupado={ocupado} onClick={() => void guardar()}>Guardar</Boton></>}>
       <Apilado como="form" noValidate onSubmit={(x) => { x.preventDefault(); void guardar(); }}>
-        {f.item_id ? <div className="flex min-w-0 flex-wrap items-center justify-between gap-2 rounded-lg border border-solid border-border px-3 py-2.5">
+        {f.item_id ? <div className="flex min-w-0 flex-wrap items-center justify-between gap-2 rounded-lg border border-solid border-border p-4">
             <span className="min-w-0"><b className="block truncate">{f.servicio}</b><small className="text-muted-foreground">Catálogo: {money(f.precio_catalogo)}</small></span>
             {!tarifa && <Boton variante="ghost" tamano="sm" icono="repeat" onClick={() => setF({ ...f, item_id: 0, servicio: '' })}>Cambiar</Boton>}
           </div>

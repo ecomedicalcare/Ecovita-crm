@@ -39,7 +39,7 @@ export function PrioritariosRs({ lista: l0, verEval, ocultos = 0, perm }: { list
                   <small className="text-xs text-muted-foreground">{[p.edad != null ? `${p.edad} años` : '', p.sexo === 'M' ? 'Masculino' : p.sexo === 'F' ? 'Femenino' : '', p.empresa ?? ''].filter(Boolean).join(' · ')}</small></div>
                 <Insignia tono={tono} icono={ico}>{t}</Insignia>
               </div>
-              <div className="flex flex-wrap gap-1">{p.motivos.map((m) => <span key={m} className="rounded-md bg-muted px-2 py-0.5 text-xs wrap-break-word">{m}</span>)}</div>
+              <div className="flex flex-wrap gap-2">{p.motivos.map((m) => <span key={m} className="rounded-md bg-muted px-2 py-0.5 text-xs wrap-break-word">{m}</span>)}</div>
               <p className="m-0 flex gap-1 text-sm font-bold [&>svg]:mt-0.5 [&>svg]:size-4 [&>svg]:flex-none"><Icono n="arrow-right" /> {p.accion}</p>
               <EstadoPrio seg={p.seg} />
               {perm && <AccionesPrio p={p} perm={perm} />}

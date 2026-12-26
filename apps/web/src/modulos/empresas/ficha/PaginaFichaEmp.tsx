@@ -57,7 +57,7 @@ export function PaginaFichaEmp() {
       <div className="flex flex-wrap items-center justify-between gap-2 print:hidden">
         <BotonEnlace variante="ghost" icono="arrow-left" href="/empresas">Volver</BotonEnlace>
         <div className="flex flex-wrap items-center gap-2">
-          {d.perm.correo && <Boton variante="primary" icono="mail" onClick={enviar}>Enviar evaluaciones</Boton>}
+          {d.perm.correo && <Boton icono="mail" onClick={enviar}>Enviar evaluaciones</Boton>}
           {d.perm.reporte && <BotonEnlace variante="ghost" icono="chart-column" href={api.reporteRuta(id)}>Reporte de salud</BotonEnlace>}
           {d.perm.editar && <Boton icono="pencil" onClick={() => setEditar(true)}>Editar</Boton>}
           <BotonIcono icono="ellipsis-vertical" etiqueta="Más acciones" onClick={(x) => menuEmpresa(x.currentTarget, e, d.perm, { editar: () => setEditar(true), ir: nav, alCambiar: () => nav('/empresas') })} />

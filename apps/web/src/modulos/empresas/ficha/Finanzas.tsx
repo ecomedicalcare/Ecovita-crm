@@ -45,7 +45,7 @@ export function Finanzas({ id }: { id: number }) {
           {d.perm.cotizar && d.tarifas.length > 0 && <Boton variante="primary" icono="file-pen-line" onClick={() => setCotizar(true)}>Nueva cotización</Boton>}
         </div>
         {!d.tarifas.length ? <Vacio icono="tags" titulo="Sin precios pactados" detalle="Agrega los servicios que le haces a esta empresa con su precio; de aquí salen las cotizaciones."
-            extra={d.perm.tarifario ? <Boton variante="primary" tamano="sm" icono="plus" onClick={() => setTarifa('nueva')}>Agregar precio</Boton> : undefined} />
+            extra={d.perm.tarifario ? <Boton variante="ghost" tamano="sm" icono="plus" onClick={() => setTarifa('nueva')}>Agregar precio</Boton> : undefined} />
           : <Tabla etiqueta="Tarifario" acciones={d.perm.tarifario} cols={`minmax(14rem, 2fr) minmax(8rem, 1fr) minmax(7rem, .8fr) minmax(8rem, .9fr)${d.perm.tarifario ? ' 5.5rem' : ''}`}
               cabeceras={['Servicio', 'Tipo de examen', 'Desde', { texto: 'Precio', num: true }]}>
               {d.tarifas.map((t) => (

@@ -25,8 +25,8 @@ function LienzoCanvas({ g }: { g: GraficaRs }) {
   return <LienzoKit cfg={cfg} etiqueta={`${g.titulo}: ${g.filas.map(([k, v]) => `${k} ${v}`).join(', ') || 'sin datos'}`} />;
 }
 
-const TH = 'border-b border-border px-2 py-1.5 text-left';
-const TD = 'border-b border-border px-2 py-1.5 text-right tabular-nums';
+const TH = 'border-b border-border px-2 py-2 text-left';
+const TD = 'border-b border-border px-2 py-2 text-right tabular-nums';
 
 function TarjetaGrafica({ g, c }: { g: GraficaRs; c: ReturnType<typeof contador> }) {
   const [tabla, setTabla] = useState(false);

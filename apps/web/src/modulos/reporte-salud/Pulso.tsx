@@ -42,7 +42,7 @@ export function PulsoRs({ d, empresa, anterior, irPrioritarios, irPendientes }: 
   return (
     <Resumen>
       <CeldaResumen titulo="Índice de salud empresarial">
-        <div className="flex flex-col items-center gap-3">
+        <div className="flex flex-col items-center gap-4">
           <Medidor valor={ind?.valor ?? null} color={ind?.color ?? 'var(--ck-muted)'} nivel={ind?.nivel ?? 'Sin datos'} />
           <ol className="m-0 flex list-none flex-wrap justify-center gap-1 p-0" aria-label="Escala del índice"
             title="Combina la proporción de personal sano, tratado, referido y enfermo sin tratamiento en un indicador de 0 a 100 (los pesos se ajustan en «Umbrales»).">
@@ -57,7 +57,7 @@ export function PulsoRs({ d, empresa, anterior, irPrioritarios, irPendientes }: 
       </CeldaResumen>
       <CeldaResumen titulo="Personal evaluado">
         <span className="text-4xl leading-none font-extrabold tabular-nums">{nf(d.total)}</span>
-        <div className="my-3 flex h-2.5 overflow-hidden rounded-full bg-muted" role="img" aria-label="Distribución por clasificación">
+        <div className="my-4 flex h-2.5 overflow-hidden rounded-full bg-muted" role="img" aria-label="Distribución por clasificación">
           {ORDEN_CLASIF.map((x) => <i key={x} className="block h-full" style={{ width: `${pct(d.kpi[x])}%`, background: CLASIF_RS[x].color }} title={`${CLASIF_RS[x].plural}: ${c.txt(d.kpi[x])}`} />)}
         </div>
         <ul className="m-0 grid list-none grid-cols-2 gap-2 p-0 xxs:grid-cols-1">

@@ -46,7 +46,7 @@ export function Jornadas({ id, correo, irEmpleados }: { id: number; correo: bool
       {error ? <Vacio error icono="circle-x" titulo="No se pudieron cargar las jornadas" detalle={String(error)} />
         : !datos ? <Cargando />
         : !datos.filas.length ? <Vacio icono="calendar-range" titulo="Sin jornadas todavía" detalle="En Empleados, elige a quiénes evaluar y pulsa «Agendar jornada»."
-            extra={puede('puede_crear_citas') ? <Boton variante="primary" tamano="sm" icono="hard-hat" onClick={irEmpleados}>Elegir empleados</Boton> : undefined} />
+            extra={puede('puede_crear_citas') ? <Boton variante="ghost" tamano="sm" icono="hard-hat" onClick={irEmpleados}>Elegir empleados</Boton> : undefined} />
         : <Tabla etiqueta="Jornadas" cols="minmax(14rem, 2fr) minmax(9rem, 1.1fr) minmax(10rem, 1.2fr) minmax(9rem, 1fr) minmax(6rem, .7fr) 5.5rem"
             cabeceras={['Jornada', 'Lugar', 'Servicio y médico', 'Avance', 'Estado']}>
             {datos.filas.map((j) => { const t = TONO[j.estado] ?? ['', j.estado];

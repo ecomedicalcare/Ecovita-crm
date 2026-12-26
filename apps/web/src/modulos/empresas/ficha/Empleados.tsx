@@ -74,7 +74,7 @@ export function Empleados({ d, id, crearEval, agendar, alAgendar }: { d: FichaEm
         : !l ? <Cargando clase="px-4" />
         : !l.filas.length ? <Vacio icono={hay ? 'search-x' : 'hard-hat'} titulo={hay ? 'Nadie con ese filtro' : f.bajas ? 'Nadie ha dejado de laborar' : 'Sin empleados todavía'}
             detalle={hay ? 'Cambia la búsqueda o quita los filtros.' : 'Importa la nómina o vincula pacientes desde su ficha (paso Empresa).'}
-            extra={!hay && puede && !f.bajas ? <Boton variante="primary" tamano="sm" icono="file-spreadsheet" onClick={() => setModal('nomina')}>Importar nómina</Boton> : undefined} />
+            extra={!hay && puede && !f.bajas ? <Boton variante="ghost" tamano="sm" icono="file-spreadsheet" onClick={() => setModal('nomina')}>Importar nómina</Boton> : undefined} />
         : <>
           <Tabla etiqueta="Empleados" cols="minmax(14rem, 2fr) minmax(9rem, 1.1fr) minmax(7rem, .8fr) minmax(8rem, .9fr) minmax(7rem, .8fr) 7.5rem"
             cabeceras={['Empleado', 'Cargo y área', 'Estado', 'Aptitud', 'Vigencia']} seleccion={seleccion}>

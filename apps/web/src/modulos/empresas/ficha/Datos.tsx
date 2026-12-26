@@ -25,7 +25,7 @@ export function Datos({ d }: { d: FichaEmp }) {
         <div><dt>Registrada</dt><dd>{e.creado_en ? fecha(e.creado_en) : vacio}</dd></div>
         <div className="sm:col-span-2 lg:col-span-3"><dt>Dirección</dt><dd>{e.direccion || vacio}</dd></div>
       </dl>
-      {e.notas && <p className="m-0 flex items-start gap-2 rounded-lg bg-muted/60 p-3 text-sm whitespace-pre-line [&>svg]:mt-0.5 [&>svg]:flex-none [&>svg]:text-muted-foreground">
+      {e.notas && <p className="m-0 flex items-start gap-2 rounded-lg bg-muted/60 p-4 text-sm whitespace-pre-line [&>svg]:mt-0.5 [&>svg]:flex-none [&>svg]:text-muted-foreground">
         <Icono n="sticky-note" /> {e.notas}</p>}
     </section>
   );

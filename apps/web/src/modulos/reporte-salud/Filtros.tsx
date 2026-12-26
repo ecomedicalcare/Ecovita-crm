@@ -49,7 +49,7 @@ export function FiltrosRsBar({ f, op, poner, quitar }: { f: FiltrosRs; op: Opcio
       <div id="rsFilMas" className={cn('grid-cols-1 gap-4 border-t border-border p-4 sm:grid-cols-2 lg:grid-cols-3', abierto ? 'grid' : 'hidden')}>
         <Fecha etiqueta="Desde" valor={f.desde} max={f.hasta || undefined} onCambiar={(v) => poner({ desde: v })} />
         <Fecha etiqueta="Hasta" valor={f.hasta} min={f.desde || undefined} onCambiar={(v) => poner({ hasta: v })} />
-        <div className="flex min-w-0 flex-col items-start gap-1.5"><Rotulo>Sexo</Rotulo>
+        <div className="flex min-w-0 flex-col items-start gap-2"><Rotulo>Sexo</Rotulo>
           <Alternar etiqueta="Sexo" valor={f.sexo} onCambiar={(v) => poner({ sexo: v as FiltrosRs['sexo'] })} opciones={[{ valor: '', etiqueta: 'Todos' }, { valor: 'M', etiqueta: 'Masculino' }, { valor: 'F', etiqueta: 'Femenino' }]} /></div>
         <div className="grid grid-cols-2 gap-2">
           <CampoNumero etiqueta="Edad desde" min={0} max={120} valor={f.edad_desde || ''} onCambiar={(v) => poner({ edad_desde: Math.max(0, Math.trunc(Number(v) || 0)) })} />
@@ -57,7 +57,7 @@ export function FiltrosRsBar({ f, op, poner, quitar }: { f: FiltrosRs; op: Opcio
         </div>
         <Seleccion etiqueta="Evaluaciones" valor={f.estado} onCambiar={(v) => poner({ estado: v as FiltrosRs['estado'] })}
           opciones={Object.entries(ESTADO).map(([k, t]) => ({ valor: k, etiqueta: t }))} />
-        <div className="flex min-w-0 flex-col gap-1.5 sm:col-span-full">
+        <div className="flex min-w-0 flex-col gap-2 sm:col-span-full">
           <Interruptor etiqueta="Todas las evaluaciones del período (auditoría)" checked={f.todas} onChange={(e) => poner({ todas: e.target.checked })} />
           <small className="text-sm text-muted-foreground">Si no, cada persona cuenta una vez, con su última evaluación. Las anuladas nunca cuentan.</small></div>
       </div>

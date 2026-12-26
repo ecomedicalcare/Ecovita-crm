@@ -6,7 +6,7 @@
 
 /** Tarjeta de empresa en la cuadrícula de la lista. */
 export const TARJETA =
-  'relative flex min-w-0 flex-col gap-3.5 rounded-2xl border border-solid border-border/60 bg-card p-4 shadow-suave transition duration-200 ease-rebote animable:hover:-translate-y-0.5 hover:border-border';
+  'relative flex min-w-0 flex-col gap-4 rounded-2xl border border-solid border-border/60 bg-card p-4 shadow-suave transition duration-200 ease-rebote animable:hover:-translate-y-0.5 hover:border-border';
 /** Tarjeta elegida en la selección múltiple. */
 export const TARJETA_SEL = 'border-marca bg-marca/5';
 /** Cuadrícula de tarjetas: una columna en el celular y las que quepan desde 20 rem. */
@@ -14,7 +14,7 @@ export const CUADRICULA = 'grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-3 
 /** Logo de la empresa (imagen o iniciales con su color). */
 export const LOGO = 'grid size-13 flex-none place-items-center overflow-hidden rounded-2xl text-base font-extrabold text-white no-underline';
 /** Fila de tres cifras dentro de la tarjeta. */
-export const CIFRAS = 'grid grid-cols-3 gap-2 rounded-lg border border-dashed border-border bg-muted/50 px-2 py-2.5';
+export const CIFRAS = 'grid grid-cols-3 gap-2 rounded-lg border border-dashed border-border bg-muted/50 p-2';
 export const CIFRA = 'flex min-w-0 flex-col items-center justify-center gap-0.5 text-center [&>b]:text-xl [&>b]:leading-tight [&>b]:font-extrabold [&>b]:tabular-nums [&>span]:text-2xs [&>span]:font-bold [&>span]:tracking-wider [&>span]:text-muted-foreground [&>span]:uppercase';
 /** Línea de contacto (ícono + texto cortado con puntos suspensivos). */
 export const LINEA = 'flex min-w-0 items-center gap-2 truncate [&>svg]:flex-none [&>svg]:text-muted-foreground';
@@ -22,16 +22,16 @@ export const LINEA = 'flex min-w-0 items-center gap-2 truncate [&>svg]:flex-none
 export const PIE = 'mt-auto flex flex-wrap items-center justify-between gap-2 border-t border-dashed border-border pt-3 print:hidden';
 
 /** Tarjeta de la ficha (sección con título en versalitas). */
-export const SECCION = 'flex min-w-0 flex-col gap-3 rounded-2xl border border-solid border-border/60 bg-card p-4 shadow-suave';
+export const SECCION = 'flex min-w-0 flex-col gap-4 rounded-2xl border border-solid border-border/60 bg-card p-4 shadow-suave sm:p-6';
 export { TITULO_SECCION as SECCION_TITULO } from '@/kit';
 /** Texto para cuando una sección no tiene nada. */
-export const VACIO = 'm-0 px-1.5 py-5 text-center text-sm text-muted-foreground';
+export const VACIO = 'm-0 p-4 text-center text-sm text-muted-foreground';
 /** Fila de una lista corta (empleados, plantillas, papelera). */
-export const FILA = 'flex min-w-0 items-center gap-2.5 rounded-lg px-2.5 py-2 text-sm text-foreground no-underline transition-colors hover:bg-marca/8';
+export const FILA = 'flex min-w-0 items-center gap-2 rounded-lg p-2 text-sm text-foreground no-underline transition-colors hover:bg-marca/8';
 /** Iniciales redondas de una persona en las listas cortas. */
 export const INICIALES = 'grid size-7.5 flex-none place-items-center rounded-full bg-marca/12 text-2xs font-extrabold text-marca';
 /** Caja de una opción en lista (plantillas de correo, papelera). */
-export const CAJA = 'flex min-w-0 items-center gap-3 rounded-lg border border-solid border-border px-3 py-2.5';
+export const CAJA = 'flex min-w-0 items-center gap-4 rounded-lg border border-solid border-border p-4';
 /** Aviso «Sin correo». */
 export const AVISO = 'font-semibold text-aviso-texto';
 /** Logo grande de la cabecera de la ficha (imagen o iniciales con el color de la empresa). */

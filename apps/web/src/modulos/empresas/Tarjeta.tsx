@@ -18,19 +18,20 @@ export function Tarjeta({ e, perm, sel, alSel, editar }: { e: EmpresaFila; perm:
   const apagada = e.activo ? '' : 'opacity-55 grayscale';
   return (
     <article className={cn(TARJETA, sel && TARJETA_SEL)}>
-      <div className="flex items-start gap-3">
+      <div className="flex items-start gap-4">
         <Link className={cn(LOGO, apagada, e.logo && 'bg-white')} style={e.logo ? undefined : { background: colorEmp(e.id) }} to={ver} aria-label={`Ver ${e.nombre}`}>
           {e.logo ? <img src={srcLogo(e.logo)!} alt="" className="size-full object-contain" /> : <span>{inicialesEmp(e.nombre)}</span>}
         </Link>
-        <div className="flex min-w-0 flex-1 flex-col gap-1.5">
+        <div className="flex min-w-0 flex-1 flex-col gap-2">
           <Link className={cn('text-base leading-tight font-extrabold wrap-anywhere text-foreground no-underline hover:text-marca', apagada)} to={ver}>{e.nombre}</Link>
-          <div className="flex flex-wrap items-center gap-1.5">
+          <div className="flex flex-wrap items-center gap-2">
             {e.sector && <Insignia icono="tag">{e.sector}</Insignia>}
             {e.rnc && <span className="font-mono text-xs text-muted-foreground">RNC {e.rnc}</span>}
             {!e.activo && <Insignia tono="aviso">Inactiva</Insignia>}
           </div>
         </div>
-        {perm.eliminar && <Checkbox className="mt-1" checked={sel} onCheckedChange={(v) => alSel(v === true)} aria-label={`Seleccionar ${e.nombre}`} />}
+        {perm.eliminar && <label className="-m-2 grid flex-none cursor-pointer place-items-center p-2 pointer-coarse:size-12">
+          <Checkbox checked={sel} onCheckedChange={(v) => alSel(v === true)} aria-label={`Seleccionar ${e.nombre}`} /></label>}
       </div>
       <div className={cn(CIFRAS, apagada)}>
         <div className={CIFRA}><b>{e.vinculados}</b><span>Vinculados</span></div>
@@ -45,7 +46,7 @@ export function Tarjeta({ e, perm, sel, alSel, editar }: { e: EmpresaFila; perm:
         {e.ultima_eval && <span className={cn(LINEA, 'text-muted-foreground')}><Icono n="calendar-check" /> Última evaluación: {fecha(e.ultima_eval)}</span>}
       </div>
       <div className={PIE}>
-        {perm.editar ? <label className="flex cursor-pointer items-center gap-2 text-xs font-bold text-muted-foreground" title={e.activo ? 'Activa — toca para desactivar' : 'Inactiva — toca para activar'}>
+        {perm.editar ? <label className="flex cursor-pointer items-center gap-2 text-xs font-bold text-muted-foreground pointer-coarse:min-h-12" title={e.activo ? 'Activa — toca para desactivar' : 'Inactiva — toca para activar'}>
           <Switch checked={e.activo} onCheckedChange={() => void alternar(e)} aria-label={e.activo ? 'Desactivar empresa' : 'Activar empresa'} />
           <span className={e.activo ? 'text-ok-texto' : undefined}>{e.activo ? 'Activa' : 'Inactiva'}</span></label> : <span />}
         <div className="flex items-center gap-1">
