@@ -172,3 +172,26 @@ if (!(await get('inventario/movimientos')).total) {
   if (ss === 200) inv++;
 }
 console.log(`✓ ${inv} comprobantes de inventario ficticios`);
+
+// Recetas y Órdenes (Parte B de Documentos clínicos, 26-dic): recetas con medicamentos inventados, órdenes de imagen y
+// laboratorio y un referimiento, de varios días, para medir el pulso, la lista y el expediente. Solo si no hay ninguno.
+let docs = 0;
+if (!(await get('docmed/documentos?ambito=recetas')).total) {
+  const opd = await get('docmed/opciones'), medId = opd.medicos?.[0]?.id, pacs = candidatos.slice(0, 6);
+  const MEDS = [['Amoxicilina', '500 mg', 'cápsula', '1 cápsula', 'cada 8 horas', '7 días'], ['Losartán', '50 mg', 'tableta', '1 tableta', 'cada 24 horas', '30 días'],
+    ['Paracetamol', '500 mg', 'tableta', '1 tableta', 'cada 6 horas si hay dolor', '5 días']];
+  const ORD = [['imagen', 'Sonografía abdominal completa. Ayuno de 8 horas.'], ['laboratorio', 'Hemograma completo, glucosa en ayunas y perfil lipídico.'],
+    ['interconsulta', 'Referimiento a cardiología para evaluación de presión arterial.']];
+  for (const [k, p] of pacs.entries()) {
+    if (!medId) break;
+    const [m1, c1, f1, d1, fr1, du1] = MEDS[k % MEDS.length];
+    const [s1] = await post('docmed/emitir', { paciente_id: p.id, medico_id: medId, fecha_emision: dia(-3 * k), diagnostico: MOTIVOS[k % MOTIVOS.length][2],
+      medicamentos: [{ nombre_medicamento: m1, concentracion: c1, forma_farmaceutica: f1, dosis: d1, frecuencia: fr1, duracion: du1, cantidad_total: '1 caja' }],
+      docs: k % 2 ? [{ tipo: 'reposo', cuerpo: 'Reposo relativo por tres días.' }] : [] });
+    if (s1 === 200) docs++;
+    const [t, cuerpo] = ORD[k % ORD.length];
+    const [s2] = await post('docmed/emitir', { paciente_id: p.id, medico_id: medId, fecha_emision: dia(-5 * k - 1), docs: [{ tipo: t, cuerpo }] });
+    if (s2 === 200) docs++;
+  }
+}
+console.log(`✓ ${docs} recetas y órdenes ficticias`);

@@ -1,11 +1,13 @@
 import { useEffect, useState } from 'react';
 import type { CanalEnvio, DatosEnvio, PdfDoc, RespEnvio } from '@ecovita/shared';
-import { Alternar, Boton, Icono, Modal, confirmar, toast } from '@/kit';
+import { Alternar, Boton, Cargando, Icono, Modal, clasesBoton, confirmar, toast } from '@/kit';
+import { Insignia } from '@/components/ecognia/Insignias';
+import { cn } from '@/lib/utils';
+import { AVISO, SIMBOLO_LLENO, SUB, conK } from '../clases';
 import { api } from '@/lib/api';
 import { invalidar } from '@/lib/consulta';
 import { abrirTicket } from '../pdf/recibo';
 import { CANAL, hace } from './util';
-import './envio.css';
 import { copiarTexto } from '@/lib/portapapeles';
 
 /**
@@ -45,7 +47,7 @@ export function ModalEnvio({ id, onCerrar }: { id: number | null; onCerrar: () =
     let confirmarN = 1;
     if (d.receta && j.doble) { // Recetas: doble confirmación (Configuraciones › Indicación médica › Enviar al paciente)
       const p1 = await confirmar({ icon: 'warning', title: 'Vas a enviar una receta médica', confirmButtonText: 'Sí, continuar', confirmButtonColor: '#e11d48',
-        html: `<div class="dm-env-rx"><p>Por <b>${CANAL[canal].txt}</b> a <b>${esc(destino)}</b>.</p>${d.meds.length ? `<ul>${d.meds.map((m) => `<li>${esc(m)}</li>`).join('')}</ul>` : ''}${d.controlado ? '<p class="dm-env-bloq">⚠ Contiene medicamentos controlados.</p>' : ''}</div>` });
+        html: `<div class="text-left text-sm"><p>Por <b>${CANAL[canal].txt}</b> a <b>${esc(destino)}</b>.</p>${d.meds.length ? `<ul class="my-2 pl-5">${d.meds.map((m) => `<li>${esc(m)}</li>`).join('')}</ul>` : ''}${d.controlado ? '<p class="font-semibold text-destructive-texto">⚠ Contiene medicamentos controlados.</p>' : ''}</div>` });
       if (!p1.isConfirmed) return;
       const p2 = await confirmar({ icon: 'question', title: 'Confirma por segunda vez', confirmButtonText: 'Enviar receta', confirmButtonColor: '#e11d48', input: 'checkbox', inputValue: 0,
         inputPlaceholder: `Verifiqué que ${destino} es del paciente${p?.tutor ? ' o de su tutor' : ''}`, inputValidator: (v: unknown) => (v ? undefined : 'Marca la casilla para confirmar.') });
@@ -73,25 +75,25 @@ export function ModalEnvio({ id, onCerrar }: { id: number | null; onCerrar: () =
     <Modal abierto={!!id} onCerrar={onCerrar} titulo="Enviar al paciente" icono="send" tamano="lg" acento={d?.color}
       pie={<><Boton variante="ghost" onClick={onCerrar}>Cerrar</Boton>
         {!!canales.length && !bloq && <Boton variante="primary" icono="send" ocupado={!!ocupado} onClick={() => void mandar()}>{ocupado ?? 'Enviar'}</Boton>}</>}>
-      {!j || !d || !p ? <div className="eco-esqueleto" aria-busy="true"><i /><i /></div> : (
-        <div className="dm-env">
-          <div className="dm-env-doc" style={{ ['--k' as string]: d.color }}><span className="dm-env-doc__sym">{d.simbolo}</span>
-            <div><b>{d.titulo}</b><small><code>{d.numero}</code> · {p.nombre}</small></div>
-            {d.receta && <span className="dm-env-tag"><Icono n="pill" /> Receta{d.controlado ? ' · controlado' : ''}</span>}</div>
-          {p.menor && p.tutor && <p className="dm-env-tutor"><Icono n="shield-check" /> Menor de edad: se usa el teléfono de su tutor, <b>{p.tutor.nombre}</b>{p.tutor.parentesco ? ` (${p.tutor.parentesco.toLowerCase()})` : ''}.</p>}
-          {bloq && <p className="dm-env-bloq"><Icono n="ban" /> {bloq}</p>}
+      {!j || !d || !p ? <Cargando n={2} /> : (
+        <div className="grid min-w-0 gap-4">
+          <div className="flex items-center gap-4 rounded-lg border border-border bg-k/8 p-4 max-sm:flex-wrap" style={conK(d.color)}><span className={SIMBOLO_LLENO} aria-hidden="true">{d.simbolo}</span>
+            <div className="grid min-w-0 flex-1"><b>{d.titulo}</b><small className={cn(SUB, 'truncate')}><code className="font-mono font-bold text-foreground">{d.numero}</code> · {p.nombre}</small></div>
+            {d.receta && <Insignia tono={d.controlado ? 'peligro' : 'neutro'} icono="pill" className="flex-none">Receta{d.controlado ? ' · controlado' : ''}</Insignia>}</div>
+          {p.menor && p.tutor && <p className={cn(AVISO, 'bg-info/10')}><Icono n="shield-check" /> Menor de edad: se usa el teléfono de su tutor, <b>{p.tutor.nombre}</b>{p.tutor.parentesco ? ` (${p.tutor.parentesco.toLowerCase()})` : ''}.</p>}
+          {bloq && <p className={cn(AVISO, 'bg-destructive/10 font-semibold text-destructive-texto')}><Icono n="ban" /> {bloq}</p>}
           {canales.length ? <>
             <Alternar etiqueta="Canal" valor={canal} onCambiar={(v) => setCanal(v as CanalEnvio)} opciones={canales.map((k) => ({ valor: k, etiqueta: CANAL[k].txt, icono: CANAL[k].ico }))} />
             <Panel j={j} canal={canal} valor={dest[canal]} onValor={(v) => setDest((x) => ({ ...x, [canal]: v }))} />
-          </> : <p className="dm-env-nota is-warn"><Icono n="triangle-alert" /> Todos los canales están apagados en Configuraciones › Indicación médica.</p>}
-          <div className="dm-env-links">
-            <button type="button" onClick={() => void copiar()}><Icono n="copy" /> Copiar enlace</button>
-            <a href={j.validar} target="_blank" rel="noopener noreferrer"><Icono n="shield-check" /> Verificación (QR)</a>
-            <button type="button" onClick={() => void abrirTicket('indicacion', d.id)}><Icono n="qr-code" /> Ticket de acceso</button>
+          </> : <p className={cn(AVISO, 'p-0 text-aviso-texto')}><Icono n="triangle-alert" /> Todos los canales están apagados en Configuraciones › Indicación médica.</p>}
+          <div className="flex flex-wrap gap-2">
+            <Boton variante="ghost" tamano="sm" icono="copy" onClick={() => void copiar()}>Copiar enlace</Boton>
+            <a href={j.validar} target="_blank" rel="noopener noreferrer" className={clasesBoton('ghost', 'sm')}><Icono n="shield-check" /> Verificación (QR)</a>
+            <Boton variante="ghost" tamano="sm" icono="qr-code" onClick={() => void abrirTicket('indicacion', d.id)}>Ticket de acceso</Boton>
           </div>
-          {j.historial.length > 0 && <details className="dm-env-hist"><summary><Icono n="history" /> Envíos anteriores ({j.historial.length})</summary>
-            <ul>{j.historial.map((h, i) => <li key={i} className={h.estado === 'ok' ? '' : 'is-err'}><Icono n={CANAL[h.canal]?.ico ?? 'send'} /> <b>{h.destino}</b>
-              <small>{hace(h.creado_en)}{h.por ? ` · ${h.por}` : ''}{h.estado === 'ok' ? '' : ` · ${h.detalle ?? 'error'}`}</small></li>)}</ul></details>}
+          {j.historial.length > 0 && <details><summary className="flex min-h-12 cursor-pointer list-none items-center gap-2 text-sm font-semibold text-muted-foreground [&::-webkit-details-marker]:hidden [&>svg]:size-4"><Icono n="history" /> Envíos anteriores ({j.historial.length})</summary>
+            <ul className="mt-2 grid list-none gap-1 p-0">{j.historial.map((h, i) => <li key={i} className={cn('flex flex-wrap items-center gap-1 rounded-md bg-muted p-2 text-sm [&>svg]:size-3.5', h.estado === 'ok' ? '[&>svg]:text-primary' : 'text-destructive-texto')}><Icono n={CANAL[h.canal]?.ico ?? 'send'} /> <b>{h.destino}</b>
+              <small className={SUB}>{hace(h.creado_en)}{h.por ? ` · ${h.por}` : ''}{h.estado === 'ok' ? '' : ` · ${h.detalle ?? 'error'}`}</small></li>)}</ul></details>}
         </div>
       )}
     </Modal>
@@ -108,18 +110,18 @@ function Panel({ j, canal, valor, onValor }: { j: DatosEnvio; canal: CanalEnvio;
       : c.listo ? `Se envía por Twilio · ${n} caracteres${partes > 1 ? ` (${partes} SMS)` : ''}.` : 'Twilio no está configurado: se abre la app de mensajes del teléfono con el texto listo.';
   const hora = new Date().toLocaleTimeString('es-DO', { hour: '2-digit', minute: '2-digit' });
   return (
-    <section className="dm-env-pane" style={{ ['--c' as string]: C.col }}>
-      <label className="dm-env-dest"><Icono n={C.ico} /><input className="ck-input" type={canal === 'email' ? 'email' : 'tel'} value={valor} onChange={(e) => onValor(e.target.value)}
+    <section className="grid gap-2" style={conK(C.col)}>
+      <label className="flex items-center gap-2 rounded-md border border-border bg-muted pl-3 focus-within:border-k focus-within:ring-3 focus-within:ring-k/20 [&>svg]:size-4 [&>svg]:flex-none [&>svg]:text-k"><Icono n={C.ico} /><input className="min-h-11 min-w-0 flex-1 border-0 bg-transparent px-2 text-sm text-foreground outline-none" type={canal === 'email' ? 'email' : 'tel'} value={valor} onChange={(e) => onValor(e.target.value)}
         placeholder={canal === 'email' ? 'correo@ejemplo.com' : '809-000-0000'} autoComplete="off" aria-label={canal === 'email' ? 'Correo del paciente' : 'Teléfono del paciente'} /></label>
-      <p className={`dm-env-nota${listo ? '' : ' is-warn'}`}><Icono n={listo ? 'info' : 'triangle-alert'} /> {nota}</p>
+      <p className={cn(AVISO, 'p-0', listo ? 'text-muted-foreground' : 'text-aviso-texto')}><Icono n={listo ? 'info' : 'triangle-alert'} /> {nota}</p>
       {canal === 'email' ? (
-        <div className="dm-env-mail"><div className="dm-env-mail__as"><small>Asunto</small><b>{m.asunto}</b></div>
-          <div className="dm-env-mail__body" style={{ ['--k' as string]: j.doc.color }}>{m.email}</div>
-          {j.pdf_adjunto && <div className="dm-env-mail__adj"><Icono n="file-text" /> {j.doc.numero}.pdf</div>}</div>
+        <div className="overflow-hidden rounded-lg border border-border bg-card"><div className="grid border-b border-border bg-muted px-4 py-2"><small className="text-xs tracking-wider text-muted-foreground uppercase">Asunto</small><b>{m.asunto}</b></div>
+          <div className="scroll-oculto max-h-60 overflow-auto border-l-3 border-k p-4 text-sm leading-relaxed wrap-anywhere whitespace-pre-line" style={conK(j.doc.color)}>{m.email}</div>
+          {j.pdf_adjunto && <div className="mx-4 mb-4 flex w-fit items-center gap-2 rounded-md border border-dashed border-border px-2 py-1 text-xs font-semibold [&>svg]:size-4 [&>svg]:text-destructive"><Icono n="file-text" /> {j.doc.numero}.pdf</div>}</div>
       ) : (
-        <div className={`dm-env-chat is-${canal}`}><div className="dm-env-bub">
+        <div className={cn('rounded-lg p-4', canal === 'whatsapp' ? 'bg-chat-whatsapp dark:bg-chat-whatsapp-oscuro' : 'bg-muted')}><div className={cn('relative max-w-11/12 max-sm:max-w-full rounded-lg px-3 pt-2 pb-5 text-sm leading-snug wrap-anywhere whitespace-pre-line shadow-xs', canal === 'whatsapp' ? 'ml-auto rounded-br-xs bg-burbuja-whatsapp text-burbuja-texto dark:bg-burbuja-whatsapp-oscuro dark:text-burbuja-texto-oscuro' : 'rounded-bl-xs bg-card text-foreground')}>
           {canal === 'whatsapp' ? m.whatsapp.split(/(\*[^*]+\*)/g).map((t, i) => (/^\*[^*]+\*$/.test(t) ? <b key={i}>{t.slice(1, -1)}</b> : t)) : m.sms}
-          <small>{hora}{canal === 'whatsapp' ? ' ✓✓' : ''}</small></div></div>
+          <small className="absolute right-2 bottom-1 text-xs text-burbuja-hora">{hora}{canal === 'whatsapp' ? ' ✓✓' : ''}</small></div></div>
       )}
     </section>
   );

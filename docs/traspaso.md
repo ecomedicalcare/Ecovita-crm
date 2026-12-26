@@ -208,7 +208,12 @@ tokens releídos) gasta mucho más que el trabajo nuevo. Reglas:
    `apps/api/.env.local` a `deploy/sitio/.env.production` y `PORT=4100 node deploy/sitio/server.js`.
 6. Pruebas visuales con Playwright (`tools/qa-responsive.cjs`, capturas a 240/280/320/375/768/1024/1440 px).
 
-## 6. Dónde quedamos (25-dic-2026)
+## 6. Dónde quedamos (26-dic-2026)
+
+> **Parte B · Documentos clínicos (módulo 9), en curso (26-dic).** Va por secciones, un PR cada una con fusión automática:
+> Recetas y Órdenes (hecha: 3 hojas borradas, CSS viejo 9 128 → 8 923, `estilos/tokens-docmed.css`) → Vademécum, Plantillas y
+> Notas → Certificados → Médico-legales. Certificados y Notas no pulen lo que retiran las rondas fcu-3…fcu-6. Detalle en cada
+> ficha (`docs/modulos/recetas-ordenes.md` §«Parte B»).
 
 > **Parte B · Inventario e Ítems M0–M7 (25-dic).** Cero CSS viejo en los dos módulos (7 hojas borradas; CSS viejo
 > 9 611 → 9 128; `estilos/tokens-inventario.css` y un `clases.ts` por módulo), piezas del kit, espaciado revisado. Kit:

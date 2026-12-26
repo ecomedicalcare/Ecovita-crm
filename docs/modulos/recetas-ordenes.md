@@ -75,3 +75,23 @@ Fuentes: `includes/indicaciones_envio.php`, `indicaciones-recibo.php`, `indicaci
       la plantilla y emitir (e imprimir desde la consulta).
 - [x] Cada dato que falta se marca en su campo y el foco va al primero; tocar la caja del paciente ya no lo quita.
 - [x] Pruebas: `e2e/flujos/53-ventanas-receta-certificado.spec.ts` y `apps/web/test/twm-emitir-estado.test.ts`.
+
+## Parte B · Recetas y Órdenes M0 a M7 (26-dic-2026)
+Hilo «Pasar Documentos clínicos por las 8 fases» (primera sección del módulo 9), rama `claude/project-thread-e2c9c4`. Sin
+cambios en la API ni en los permisos.
+- **M0 · Línea base.** Capturas de antes en `/mnt/project-files/docmed-m0/`; `tools/auditoria/sembrar-demo.mjs` siembra
+  recetas, reposos, órdenes de imagen y laboratorio y referimientos ficticios.
+- **M1 · Estructura y piezas.** Borradas `docmed.css`, `envio/envio.css` y `visor/visor.css` (CSS viejo 9 128 → 8 923).
+  Cabecera, pestañas por tipo, cifras con su «Resumen», filtros y la `Tabla` del kit (Fila, Marca, CeldaPrincipal,
+  Celda, CeldaAcciones). Lo propio va en `estilos/tokens-docmed.css` (letra del símbolo Tx, colores de las burbujas de
+  WhatsApp, anillo de vigencia y alto del visor) y en `docmed/clases.ts`. El módulo sale del CSS inicial (`@source not`) y
+  carga `modulos-propios.css` (también la validación pública). El acento es el de Personalizar (antes fijo rosa o índigo).
+  Kit: `PestanasGoo` acepta `centro` (pestañas del modal de emitir centradas, como pidió Carlos).
+- **M2 · Gráficas.** Documentos por día y tipo (30 días) con `GraficaBarras` apilada, 2D · 3D y burbuja; vigencia y
+  medicamentos más recetados con `ListaBarras` (la vigencia filtra la lista).
+- **M3 · Formularios.** Filtros con `Seleccion` y `Fecha` del kit; la ventana de emitir ya estaba con el kit (twm-docmed-emitir).
+- **M4 · Rendimiento.** Carga con el esqueleto del kit; la lista mantiene los datos al paginar o filtrar.
+- **M5 · Textos.** «Vencen ≤ 5 días» pasa a «Vencen en 5 días o menos»; cada botón de fila dice de qué documento es; vacío
+  con filtros ofrece «Quitar filtros».
+- **M6 · Responsive y oscuro.** Sin desborde ni errores de consola en 1440 y 390 px, claro y oscuro; saltos ≤ 0,023.
+  Capturas en `/mnt/project-files/docmed-cierre/`.

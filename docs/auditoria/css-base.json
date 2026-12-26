@@ -1,17 +1,17 @@
 {
-  "fecha": "2026-12-25",
+  "fecha": "2026-12-26",
   "totales": {
-    "hojas": 111,
-    "lineas": 9128,
-    "hex": 1180,
-    "important": 167,
-    "medias": 360,
+    "hojas": 108,
+    "lineas": 8923,
+    "hex": 1132,
+    "important": 165,
+    "medias": 353,
     "lineasPhp": 2443,
-    "hojasEnModulos": 44,
-    "variablesUnicas": 816,
+    "hojasEnModulos": 41,
+    "variablesUnicas": 824,
     "clasesPisadas": 141,
-    "estiloEnLinea": 358,
-    "hexEnTsxModulos": 256,
+    "estiloEnLinea": 338,
+    "hexEnTsxModulos": 246,
     "claseArbitraria": 0
   },
   "porCapa": {
@@ -58,25 +58,25 @@
       "medias": 6
     },
     "modulo": {
-      "hojas": 44,
-      "lineas": 4488,
-      "hex": 736,
-      "important": 77,
-      "medias": 179
+      "hojas": 41,
+      "lineas": 4282,
+      "hex": 688,
+      "important": 75,
+      "medias": 169
     },
     "otra": {
       "hojas": 2,
-      "lineas": 72,
+      "lineas": 73,
       "hex": 1,
       "important": 0,
       "medias": 1
     },
     "nuevo": {
-      "hojas": 52,
-      "lineas": 6965,
-      "hex": 370,
+      "hojas": 53,
+      "lineas": 7057,
+      "hex": 383,
       "important": 12,
-      "medias": 87
+      "medias": 90
     }
   },
   "hojasModulos": [
@@ -102,9 +102,6 @@
     "modulos/configuracion/secciones/seguridad.css",
     "modulos/configuracion/turnos/turnos.css",
     "modulos/contactos/contactos.css",
-    "modulos/docmed/docmed.css",
-    "modulos/docmed/envio/envio.css",
-    "modulos/docmed/visor/visor.css",
     "modulos/medicolegal/firma/css/ci-1.css",
     "modulos/medicolegal/firma/css/ci-2.css",
     "modulos/medicolegal/firma/css/ci-3.css",
@@ -143,12 +140,6 @@
       "lineasCss": 373,
       "hex": 55,
       "important": 1
-    },
-    "docmed": {
-      "hojas": 3,
-      "lineasCss": 206,
-      "hex": 48,
-      "important": 2
     },
     "perfil": {
       "hojas": 3,
@@ -229,6 +220,12 @@
       "important": 0
     },
     "contabilidad": {
+      "hojas": 1,
+      "lineasCss": 17,
+      "hex": 0,
+      "important": 0
+    },
+    "docmed": {
       "hojas": 1,
       "lineasCss": 17,
       "hex": 0,

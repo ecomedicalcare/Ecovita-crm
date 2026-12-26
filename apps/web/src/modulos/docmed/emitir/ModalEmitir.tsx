@@ -119,7 +119,7 @@ export function ModalEmitir({ ambito, op, pedido, onCerrar, alPapelera, alEmitir
         <div className="flex min-w-0 flex-1 basis-64 flex-wrap items-center gap-2 text-sm">{edit ? <span>Editando <b>{edit.numero}</b></span> : sale.length ? <><span>Se emitirá{sale.length > 1 ? 'n' : ''} <b>{sale.length}</b> PDF:</span>
           {sale.map((k) => { const t = tipoDe(op.tipos, k); return <Insignia key={k} color={t.color} icono={t.ico}>{t.label}</Insignia>; })}</>
           : !cargando && <span className="flex items-center gap-2 text-muted-foreground"><Icono n="info" className="size-4 flex-none" /> Escribe una indicación o agrega un medicamento.</span>}</div>
-        <div className="ck-modal__foot-r max-md:w-full">
+        <div className="ml-auto flex flex-wrap gap-2 max-md:w-full">
           {edit && op.perm.eliminar && alPapelera && <Boton variante="danger-ghost" icono="trash-2" onClick={() => alPapelera(edit)}>Papelera</Boton>}
           <Boton variante="ghost" onClick={() => void antesDeCerrar().then((ok) => ok && onCerrar())}>Cancelar</Boton>
           <Boton variante={conImprimir ? undefined : 'primary'} icono="send" ocupado={ocupado} disabled={cargando} onClick={() => void guardar()}>{edit ? 'Guardar cambios' : sale.length > 1 ? `Emitir ${sale.length} documentos` : 'Emitir'}</Boton>
