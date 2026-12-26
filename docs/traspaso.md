@@ -1194,6 +1194,10 @@ Para retomar, decirle a la IA: «lee `docs/traspaso.md`, revisa `git log` de `ma
 abiertos, y continúa donde quedó». Con eso basta: la rama y el PR guardan el código; este archivo, el contexto.
 
 ### En curso
+- **Parte B · PACS (módulo 11, 26-dic, hilo «Pasar PACS por las 8 fases»):** rama `claude/project-thread-uakslu`.
+  M0–M7 en `modulos/pacs` **sin tocar el visor** (`modulos/pacs/estudio/visor/`), que Carlos trabaja desde su otra
+  cuenta; tampoco toca el plan del visor en la nube (pacs-d6). Solo web, sin migraciones. Si la otra cuenta cambia
+  archivos de `modulos/pacs` fuera del visor, avisar aquí.
 - **Parte B · Configuración (módulo 12, 26-dic, hilo «Pasar Configuración por las 8 fases»):** rama
   `claude/project-thread-ibfqji`, M0–M7 hechas; PR con fusión automática (incluye los dos arreglos de Ventas).
 - **Parte B · Evaluaciones, Reporte de salud y Empresas (26-dic, hilo «Pasar Evaluaciones, Reporte de salud y
