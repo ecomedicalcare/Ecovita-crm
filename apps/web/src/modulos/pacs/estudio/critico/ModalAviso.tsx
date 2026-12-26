@@ -32,7 +32,7 @@ export function ModalAviso({ estudioId, paciente, onCerrar, alAvisar }: P) {
     try { toast('ok', (await api.correoCritico(estudioId, med.id)).msg); setMedio('correo'); } catch (e) { toast('error', e instanceof Error ? e.message : String(e)); } finally { setOcupado(''); }
   };
   const registrar = async () => {
-    if (a.trim().length < 2) { setFalla('Escriba a quién se avisó.'); return; }
+    if (a.trim().length < 2) { setFalla('Escribe a quién se avisó.'); return; }
     setOcupado('aviso'); setFalla('');
     try {
       const r = await api.avisarCritico({ estudio_id: estudioId, avisado_a: a.trim(), medio, nota: nota.trim() || undefined, medico_id: med?.id ?? null });
@@ -53,10 +53,10 @@ export function ModalAviso({ estudioId, paciente, onCerrar, alAvisar }: P) {
           <Aviso tono="peligro" icono="triangle-alert" titulo="Hallazgo crítico">{crit.hallazgo}</Aviso>
           <section className="grid gap-4" aria-label="Contactar al médico">
             <h3 className="m-0 text-sm font-semibold">1. Contactar al médico</h3>
-            <Seleccion etiqueta="Médico del directorio" valor={mid} onCambiar={elegir} placeholder={c.medicos.length ? 'Elija el médico' : 'No hay médicos en el directorio'}
+            <Seleccion etiqueta="Médico del directorio" valor={mid} onCambiar={elegir} placeholder={c.medicos.length ? 'Elige el médico' : 'No hay médicos en el directorio'}
               deshabilitada={!c.medicos.length} ayuda={c.solicitante ? `En el estudio dice: «${c.solicitante}».` : 'El estudio no tiene médico solicitante escrito.'}
               opciones={c.medicos.map((m) => ({ valor: String(m.id), etiqueta: `${nombreMed(m.nombre, m.sexo)}${m.telefono ? ` · ${m.telefono}` : ''}` }))} />
-            {med && !med.telefono && !med.email && <Aviso tono="aviso">Este médico no tiene teléfono ni correo en el directorio (Médicos). Avísele por otro medio y regístrelo abajo.</Aviso>}
+            {med && !med.telefono && !med.email && <Aviso tono="aviso">Este médico no tiene teléfono ni correo en el directorio (Médicos). Avísale por otro medio y regístralo abajo.</Aviso>}
             {med && (med.telefono || med.email) && <div className="flex flex-wrap gap-2">
               {med.telefono && <BotonEnlace variante="soft" icono="phone" href={`tel:${med.telefono.replace(/[^\d+]/g, '')}`} onClick={() => setMedio('telefono')}>Llamar</BotonEnlace>}
               {med.telefono && <BotonEnlace variante="soft" icono="message-circle" href={enlaceWa(med.telefono, texto)} target="_blank" rel="noopener" onClick={() => setMedio('whatsapp')}>WhatsApp</BotonEnlace>}

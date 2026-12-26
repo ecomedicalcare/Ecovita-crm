@@ -210,6 +210,13 @@ tokens releídos) gasta mucho más que el trabajo nuevo. Reglas:
 
 ## 6. Dónde quedamos (26-dic-2026)
 
+> **Parte B · PACS (módulo 11) M0–M7 salvo el visor (26-dic).** Cero clases `ck-*` fuera de `estudio/visor/`; kit nuevo
+> `EnVivoFijo`, `Celda libre/principal`, `Tarjeta` con `ref`. Pulso compara el mismo tramo del mes pasado. Salir sin
+> guardar en el editor de plantilla y el nuevo estudio. Textos con tuteo y plurales reales. El probador de botones encontró
+> 4 fallos (editor de plantilla roto al entrar por el menú, descarga del instalador, doble guardado, 404 tras la
+> papelera), arreglados. Con esto la Parte B está completa salvo el visor de PACS: lo que le falta, en
+> `docs/modulos/pacs.md` §Parte B; Carlos decide cuándo.
+
 > **Parte B · Los chicos (módulo 13) M0–M7 (26-dic).** Cero CSS viejo en Gestión de usuarios, Mi perfil (y el de otro
 > usuario), Contactos con su estado de cuenta, Seguros (ARS), Reportes, Ayuda, Centro legal, Certificación e-CF y la copia
 > de pacientes (8 hojas borradas; CSS viejo 4 753 → 4 030). Tokens en `estilos/tokens-finanzas.css` (`sg-*`, `rp-*`);
@@ -1194,6 +1201,10 @@ Para retomar, decirle a la IA: «lee `docs/traspaso.md`, revisa `git log` de `ma
 abiertos, y continúa donde quedó». Con eso basta: la rama y el PR guardan el código; este archivo, el contexto.
 
 ### En curso
+- **Parte B · PACS (módulo 11, 26-dic, hilo «Pasar PACS por las 8 fases»):** ✅ hecho, PR abierto con fusión automática; rama `claude/project-thread-uakslu`.
+  M0–M7 en `modulos/pacs` **sin tocar el visor** (`modulos/pacs/estudio/visor/`), que Carlos trabaja desde su otra
+  cuenta; tampoco toca el plan del visor en la nube (pacs-d6). Solo web, sin migraciones. Si la otra cuenta cambia
+  archivos de `modulos/pacs` fuera del visor, avisar aquí.
 - **Parte B · Configuración (módulo 12, 26-dic, hilo «Pasar Configuración por las 8 fases»):** rama
   `claude/project-thread-ibfqji`, M0–M7 hechas; PR con fusión automática (incluye los dos arreglos de Ventas).
 - **Parte B · Evaluaciones, Reporte de salud y Empresas (26-dic, hilo «Pasar Evaluaciones, Reporte de salud y

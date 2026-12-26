@@ -34,10 +34,10 @@ export async function eliminarEstudios(ids: number[], titulo?: string) {
   const uno = ids.length === 1;
   const r = await confirmar({ title: uno ? '¿Eliminar este estudio?' : `¿Eliminar ${nf(ids.length)} estudios?`,
     html: `${titulo ? `<b>${esc(titulo)}</b><br>` : ''}Se ${uno ? 'enviará' : 'enviarán'} a la papelera con sus imágenes e informe. Podrás restaurar${uno ? 'lo' : 'los'} desde la Papelera.`,
-    icon: 'warning', confirmButtonText: 'Sí, eliminar', confirmButtonColor: ROJO });
+    icon: 'warning', confirmButtonText: 'Enviar a la papelera', confirmButtonColor: ROJO });
   if (!r.isConfirmed) return false;
   try {
-    const d = await enviar<{ msg: string }>('eliminar', { ids });
+    const d = await enviar<{ msg: string }>('eliminar', { ids }, uno ? ids[0] : undefined);
     toast('ok', d.msg);
     return true;
   } catch (x) { toast('error', (x as Error).message); return false; }
@@ -69,6 +69,6 @@ export function menuFila(btn: HTMLElement, e: FilaPacs, op: OpcionesPacs, a: Abr
     (p.eliminar || p.editar) && '-',
     p.eliminar && activo && { ico: 'ban', txt: 'Cancelar estudio', fn: () => void cancelarEstudio(e).then((ok) => ok && a.cambio()) },
     p.editar && e.estado === 'cancelado' && { ico: 'lock-open', txt: 'Reabrir estudio', fn: () => void reabrirEstudio(e.id).then((ok) => ok && a.cambio()) },
-    p.eliminar && { ico: 'trash-2', txt: 'Eliminar (papelera)', danger: true, fn: () => void eliminarEstudios([e.id], `${e.numero} · ${e.paciente.nombre} ${e.paciente.apellido}`).then((ok) => ok && a.cambio()) },
+    p.eliminar && { ico: 'trash-2', txt: 'Enviar a la papelera', danger: true, fn: () => void eliminarEstudios([e.id], `${e.numero} · ${e.paciente.nombre} ${e.paciente.apellido}`).then((ok) => ok && a.cambio()) },
   ]);
 }

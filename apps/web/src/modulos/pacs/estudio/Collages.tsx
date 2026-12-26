@@ -20,7 +20,7 @@ function Fila({ eid, a, editable, editar, cambio }: { eid: number; a: ArchivoPac
   const u = useImagen(a.id);
   const imprimir = async () => { try { const b = await apiBlob(api.urlArchivo(a.id, 'ver')), x = URL.createObjectURL(b); imprimirLamina(x, null, a.ancho ?? 0, a.alto ?? 0); window.setTimeout(() => URL.revokeObjectURL(x), 120_000); } catch (e) { toast('error', (e as Error).message); } };
   const borrar = async () => {
-    const r = await confirmar({ title: '¿Eliminar este collage?', text: 'Las imágenes del estudio no se tocan; el collage queda en la papelera.', confirmButtonText: 'Eliminar', confirmButtonColor: 'danger' });
+    const r = await confirmar({ title: '¿Eliminar este collage?', text: 'Las imágenes del estudio no se tocan; el collage queda en la papelera.', confirmButtonText: 'Eliminar collage', confirmButtonColor: 'danger' });
     if (!r.isConfirmed) return;
     try { await api.enviar('eliminar_imagen', { archivo_id: a.id }); toast('ok', 'Collage eliminado'); cambio(); } catch (e) { toast('error', (e as Error).message); }
   };

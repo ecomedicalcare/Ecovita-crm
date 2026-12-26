@@ -51,9 +51,9 @@ export const pacientePorId = (id: number) => api<{ resultados: PacienteBuscaPacs
 export const urlArchivo = (id: number, modo: 'mini' | 'ver' | 'descargar' | 'video' = 'ver') => `${B}archivo?id=${id}&modo=${modo}`;
 export const urlCsv = (f: FiltrosPacs, ids: number[] = []) => `${B}csv?${ids.length ? qs({ ids: ids.join(',') }) : qs({ ...fq(f), vista: '' })}`;
 
-export async function enviar<T = { ok: boolean; msg?: string }>(accion: string, datos: Record<string, unknown>): Promise<T> {
+export async function enviar<T = { ok: boolean; msg?: string }>(accion: string, datos: Record<string, unknown>, borrado?: number): Promise<T> {
   const r = await api<T>(`${B}${accion}`, { method: 'POST', body: JSON.stringify(datos) });
-  refrescar();
+  refrescar(borrado);
   return r;
 }
 // pacs-m2 · hallazgo crítico (F1) y adenda (F5). Avisar también refresca la campana (/api/marco).
@@ -71,7 +71,8 @@ export const estudiosParaAsignar = (q: string) => api<{ estudios: { id: number; 
 export const asignarImagenes = (clave: string, estudio_id: number) => enviar<{ ok: boolean; msg: string }>('sin_asignar_asignar', { clave, estudio_id });
 export const descartarImagenes = (clave: string, motivo: string) => enviar<{ ok: boolean; msg: string }>('sin_asignar_descartar', { clave, motivo });
 export const confirmarPaciente = (estudio_id: number) => enviar<{ ok: boolean; msg: string }>('confirmar_paciente', { estudio_id });
-export const refrescar = () => { for (const k of ['lista', 'pulso', 'historia', 'estudio', 'actividad', 'estadisticas', 'informe', 'plantillas', 'frases', 'critico_contacto', 'sin_asignar']) invalidar(`${B}${k}`); };
+/** `borrado`: el estudio que se acaba de mandar a la papelera no se vuelve a pedir (daba 404 en el detalle, BTN-004). */
+export const refrescar = (borrado?: number) => { for (const k of ['lista', 'pulso', 'historia', 'estudio', 'actividad', 'estadisticas', 'informe', 'plantillas', 'frases', 'critico_contacto', 'sin_asignar']) invalidar(`${B}${k}`, borrado ? `${B}${k}?id=${borrado}` : undefined); };
 
 /**
  * Rutas de Ecognia y lo que todavía vive en el CRM mientras se migran las rondas siguientes:

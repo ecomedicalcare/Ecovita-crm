@@ -31,7 +31,7 @@ export function Hero({ e, op, historia, cambio }: { e: EstudioPacs; op: Opciones
     fin && p.informar && { ico: 'send', txt: 'Enviar al paciente', fn: () => abrirEnvio(e.id, cambio) },
     (p.eliminar || p.editar) && '-',
     p.eliminar && activo && { ico: 'ban', txt: 'Cancelar estudio', fn: () => void cancelarEstudio(e).then((ok) => ok && cambio()) },
-    p.eliminar && { ico: 'trash-2', txt: 'Eliminar (papelera)', danger: true, fn: () => void eliminarEstudios([e.id], `${e.numero} · ${nombrePac(e.paciente)}`).then((ok) => ok && ir(api.rutas.lista)) },
+    p.eliminar && { ico: 'trash-2', txt: 'Enviar a la papelera', danger: true, fn: () => void eliminarEstudios([e.id], `${e.numero} · ${nombrePac(e.paciente)}`).then((ok) => ok && ir(api.rutas.lista)) },
   ]);
   const vig = inf && (fin
     ? <Insignia tono={dias !== null && dias < 0 ? 'peligro' : dias !== null && dias <= 30 ? 'aviso' : 'ok'} icono="file-check-2">
@@ -51,8 +51,8 @@ export function Hero({ e, op, historia, cambio }: { e: EstudioPacs; op: Opciones
           ? <Boton variante="primary" icono="lock-open" onClick={() => void reabrirEstudio(e.id).then((ok) => ok && cambio())}>Reabrir estudio</Boton>
           : p.informar && (activo || (inf && e.estado === 'entregado')) && <BotonEnlace variante="primary" icono={inf ? (fin ? 'file-text' : 'pencil') : 'signature'}
             href={api.rutas.informe(e.id)}>{inf ? (fin ? 'Ver informe' : 'Continuar informe') : 'Crear informe'}</BotonEnlace>}
-        {inf && <Boton variante="ghost" icono="file-text" onClick={() => pdf.verPdf(e.id)}>PDF</Boton>}
-        {fin && p.informar && <Boton variante="ghost" icono="send" onClick={() => abrirEnvio(e.id, cambio)}>Enviar</Boton>}
+        {inf && <Boton variante="ghost" icono="file-text" onClick={() => pdf.verPdf(e.id)}>Ver PDF</Boton>}
+        {fin && p.informar && <Boton variante="ghost" icono="send" onClick={() => abrirEnvio(e.id, cambio)}>Enviar informe</Boton>}
         <BotonIcono icono="ellipsis-vertical" etiqueta="Más acciones" onClick={(ev) => mas(ev.currentTarget)} />
       </>} />
   );

@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { Icono } from '@/kit';
+import { BotonIcono, Icono, Seleccion } from '@/kit';
 import { crearFuente } from './motor/calidad';
 import { dims, pintar } from './motor/lamina';
 import type { Disposicion } from './motor/tipos';
@@ -60,13 +60,13 @@ export function Vista({ c }: { c: Collage }) {
         <B ico="sun" t="Más brillo" fn={() => c.celda(sel, { bri: ce.bri + 10 })} /><B ico="moon" t="Menos brillo" fn={() => c.celda(sel, { bri: ce.bri - 10 })} />
         <B ico="droplet" t="Más contraste" fn={() => c.celda(sel, { con: ce.con + 10 })} /><B ico="contrast" t="Invertir" on={ce.inv} fn={() => c.celda(sel, { inv: !ce.inv })} />
         <B ico="star" t="Hacerla principal (primera)" fn={() => c.mover(sel, 0)} /><B ico="rotate-ccw" t="Restablecer los ajustes de esta imagen" fn={() => c.celda(sel, { ...CELDA0 })} />
-        {quedan.length > 0 && <select className="ck-select min-h-9 w-auto min-w-36" aria-label="Reemplazar por" value="" onChange={(ev) => { const n = Number(ev.target.value); if (n) { c.reemplazar(sel, n); setSel(n); } }}>
-          <option value="">Reemplazar…</option>{quedan.map((a) => <option key={a.id} value={a.id}>{a.nombre}</option>)}</select>}
+        {quedan.length > 0 && <Seleccion className="w-auto min-w-36" aria-label="Reemplazar por otra imagen" placeholder="Reemplazar…" valor=""
+          onCambiar={(v) => { const n = Number(v); if (n) { c.reemplazar(sel, n); setSel(n); } }} opciones={quedan.map((a) => ({ valor: String(a.id), etiqueta: a.nombre }))} />}
         <B ico="x" t="Quitar del collage" fn={() => { c.alternar(sel); setSel(null); }} />
         <small className={AYUDA}>Arrastra una imagen sobre otra para intercambiarlas · Alt + ← → la mueve. El archivo original no cambia.</small>
       </div>}
-      {c.pags.length > 1 && <div className="flex items-center justify-center gap-2 text-sm font-bold"><button type="button" className="ck-iconbtn" aria-label="Página anterior" disabled={c.pag === 0} onClick={() => c.setPag(c.pag - 1)}><Icono n="chevron-left" /></button>
-        <span>Página {c.pag + 1} de {c.pags.length}</span><button type="button" className="ck-iconbtn" aria-label="Página siguiente" disabled={c.pag >= c.pags.length - 1} onClick={() => c.setPag(c.pag + 1)}><Icono n="chevron-right" /></button></div>}
+      {c.pags.length > 1 && <div className="flex items-center justify-center gap-2 text-sm font-bold"><BotonIcono icono="chevron-left" etiqueta="Página anterior" disabled={c.pag === 0} onClick={() => c.setPag(c.pag - 1)} />
+        <span>Página {c.pag + 1} de {c.pags.length}</span><BotonIcono icono="chevron-right" etiqueta="Página siguiente" disabled={c.pag >= c.pags.length - 1} onClick={() => c.setPag(c.pag + 1)} /></div>}
     </div>
   );
 }

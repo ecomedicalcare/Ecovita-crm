@@ -1,5 +1,5 @@
 import type { CategoriaPacs } from '@ecovita/shared';
-import { Alternar, BotonIcono, Icono, nf } from '@/kit';
+import { Alternar, BotonIcono, Buscador, Icono, nf } from '@/kit';
 import { Seleccion } from '@/components/ecognia/Campos';
 import { cn } from '@/lib/utils';
 import { conVar } from '../comun/clases';
@@ -38,7 +38,7 @@ export function Filtros({ f, q, setQ, poner, limpiar, hay, n, tipos }: PF) {
     ...g.items.map(([t, c]) => ({ valor: t, etiqueta: `${t} (${nf(c)})` }))])];
   return (
     <div className="grid gap-4" role="search">
-      <div className="ck-search"><Icono n="search" /><input type="search" className="ck-input" value={q} onChange={(e) => setQ(e.target.value)} placeholder="Buscar por nombre, tipo o texto de la plantilla…" aria-label="Buscar plantillas" autoComplete="off" /></div>
+      <Buscador valor={q} onCambiar={setQ} placeholder="Buscar por nombre, tipo o texto de la plantilla…" etiqueta="Buscar plantillas" clase="basis-auto" />
       <div className="flex flex-wrap items-center gap-2">
         <Seleccion aria-label="Tipo de estudio" className="min-w-0 flex-1 basis-52" valor={f.tipo || TODOS} onCambiar={(v) => poner({ tipo: v === TODOS ? '' : v })} opciones={opTipos} />
         <Alternar etiqueta="Clasificación" valor={f.clas} onCambiar={(v) => poner({ clas: v as Clas })} opciones={CLAS.map((c) => ({ valor: c.v, etiqueta: `${c.t} · ${nf(n[c.v])}`, icono: c.ico }))} />

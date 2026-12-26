@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import type { PacienteBuscaPacs } from '@ecovita/shared';
-import { Autocompletar, Boton, BotonIcono, Icono, iniciales } from '@/kit';
+import { Autocompletar, Boton, BotonIcono, CajaBusqueda, iniciales, Tarjeta } from '@/kit';
 import { ModalNuevoPaciente } from '../../pacientes/form/ModalNuevoPaciente';
 import * as api from '../api';
 import { cedula, nombrePac } from '../comun/piezas';
@@ -18,15 +18,15 @@ export function PasoPaciente({ p, poner }: { p: PacienteBuscaPacs | null; poner:
   const [alta, setAlta] = useState(false);
   const elegirId = async (id: number) => { const x = await api.pacientePorId(id); if (x) poner(x); };
   return (
-    <section className={SECCION}>
+    <Tarjeta libre clase={SECCION}>
       <h2 className={SECCION_T}><Numero n={1} /> Paciente <span className="text-destructive-texto" aria-hidden="true">*</span></h2>
       {!p ? <div className="flex flex-wrap items-center gap-2">
-        <div className="ck-search min-w-0 flex-1 basis-72"><Icono n="user-round-search" />
+        <CajaBusqueda icono="user-round-search" clase="min-w-0 flex-1 basis-72">
           <Autocompletar<PacienteBuscaPacs> id="pxBuscaPac" type="search" placeholder="Nombre, apellido, cédula o pasaporte…" autoComplete="off" aria-label="Buscar paciente"
             buscar={api.buscarPacientes} elegir={poner} vacio={(q) => `Sin resultados para «${q}».`}
             pintar={(x) => <><span className={AVATAR}>{iniciales(nombrePac(x))}</span>
-              <div className="ck-ac__t"><b>{nombrePac(x)}</b><small>{datos(x)}</small></div></>} />
-        </div>
+              <span className="flex min-w-0 flex-1 flex-col"><b>{nombrePac(x)}</b><small className="text-xs text-muted-foreground">{datos(x)}</small></span></>} />
+        </CajaBusqueda>
         <Boton variante="ghost" tamano="sm" icono="user-plus" onClick={() => setAlta(true)}>Paciente nuevo</Boton>
       </div>
       : <div className="flex min-w-0 items-center gap-4 rounded-lg border border-border bg-muted p-2 pl-4">
@@ -36,6 +36,6 @@ export function PasoPaciente({ p, poner }: { p: PacienteBuscaPacs | null; poner:
       </div>}
       <ModalNuevoPaciente abierto={alta} onCerrar={() => setAlta(false)} titulo="Paciente nuevo" subtitulo="Regístralo (o lee su cédula o pasaporte): queda elegido para este estudio."
         onCreado={(r) => { setAlta(false); void elegirId(r.id); }} onElegir={(id) => { setAlta(false); void elegirId(id); }} />
-    </section>
+    </Tarjeta>
   );
 }

@@ -33,3 +33,8 @@ export function EnVivo({ desde }: { desde: number }) {
     </span>
   );
 }
+
+/** «En vivo» sin contador, para lo que se refresca solo en su propio ritmo (PACS cada minuto; Parte B, 26-dic-2026). */
+export function EnVivoFijo({ titulo }: { titulo: string }) {
+  return <span className="ck-live" title={titulo}><span className="ck-live__dot" aria-hidden="true" /><span>En vivo</span></span>;
+}

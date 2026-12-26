@@ -825,3 +825,41 @@ Con el ejemplo de otro sistema que Carlos mostró (bandeja por estudio, código 
   `/descargas/puente-pacs.zip`), estado del puente en vivo, menú DICOM del equipo (AE Title propio, Storage y Worklist,
   Verify), alta del equipo y prueba de punta a punta; al final «Si algo falla». Cada paso se marca «Listo» (se recuerda en
   el navegador) e «Imprimir» la guarda en PDF.
+
+## Parte B · interfaz por módulo M0–M7 (26-dic-2026, hilo «Pasar PACS por las 8 fases»)
+
+Aprobación permanente de Carlos (25-dic). **El visor (`estudio/visor/`) no se tocó**: lo lleva Carlos desde su otra
+cuenta; lo que le falta está al final. Sin migraciones.
+
+- **M0 (partida):** 9 rutas a 1440/390 en claro y oscuro, sin desbordes, sin errores de consola ni peticiones fallidas.
+  Peso y carga: `/pacs` 532 KB (listo 3,2 s), `/pacs/1` 963 KB (5,2 s, casi todo el visor), `/pacs/plantillas` 462 KB.
+- **M1 (kit):** cero clases `ck-*` fuera del visor. `Pagina`, `CabeceraPagina`, `EnVivoFijo` (nuevo en el kit), `Lista`,
+  `Tabla`/`Fila`/`Celda` (la `Celda` gana `libre` y `principal`), `Tarjeta` (acepta `ref`), `Buscador`, `CajaBusqueda`,
+  `Chip`, `Seleccion`, `CampoNumero`, `BotonIcono`, `Anillo` (cobertura de plantillas) y `BarraFija`. Las columnas de las
+  tablas van por variable (`--cols-pacs`, `--cols-pl`). CSS viejo: 4030 → 4022 líneas.
+- **M2 (cifras):** «frente al mes pasado» compara el mismo tramo del mes anterior (antes el mes entero); completado y
+  entregado con colores propios (no repiten el de otro estado); la tendencia muestra su vacío.
+- **M3 (formularios):** el editor de plantilla y el nuevo estudio preguntan «¿Descartar los cambios?» al salir con datos
+  escritos (pieza `useSalirSinGuardar`), sin doble guardado; el correo del envío se valida con la regla de shared.
+- **M4 (carga):** sin saltos medibles (> 0,0005) en lista, plantillas y mapa.
+- **M5 (textos):** tuteo; «Corregir informe firmado», «Enviar a la papelera», «Eliminar collage/categoría/frase»,
+  «Diseño libre», «Ver PDF», «Enviar informe», «Abrir visor», «Volver a PACS», «Descargar PDF/ZIP», plurales reales en vez
+  de «(s)» y avisos concretos en lugar de «Listo».
+- **M6 (pruebas):** 167 pruebas unitarias de PACS y 9 de punta a punta en verde; nueva `63-pacs-salir-sin-guardar`.
+  El probador de botones pulsó todo (≈ 270 controles, sin el visor) y encontró 4 fallos, ya arreglados: el editor de
+  plantilla se rompía al entrar desde el menú ⋯ o «Nueva plantilla» (TipTap daba un editor sin `storage` un instante);
+  «Descargar el instalador» navegaba al inicio (`BotonEnlace` con `download` ahora es un enlace normal); el doble clic en
+  «Guardar borrador» mandaba dos guardados; mandar a la papelera desde el detalle volvía a pedir el estudio borrado (404).
+- **M7 (cierre):** espaciado de las tarjetas de plantillas (relleno parejo 24/16, botones a 8 px), casilla «Listo» de la
+  guía a 48 px en táctil, filtros con relleno 24 en escritorio y clases fuera de la escala corregidas. Capturas de cierre
+  en `/mnt/project-files/pacs-cierre/`: sin desbordes, sin errores de consola ni peticiones fallidas. Peso igual que en M0
+  (`/pacs` 538 KB, `/pacs/1` 967 KB, `/pacs/plantillas` 468 KB). El salto que marca `capturas.cjs` en el mapa a 390 px
+  (0,07–0,22, variable) sale de la captura de página completa: medido sin ella da 0.
+
+**Quedan fuera (del kit, cambian todos los módulos):** el `Interruptor` mide 24 px de alto en táctil y la casilla de cada
+fila de `Tabla` (`Marca`) es angosta; en `/pacs/nuevo` a 390 px «Paciente nuevo» puede quedar bajo la barra inferior
+hasta desplazar.
+
+**Lo que le falta al visor (`estudio/visor/`, para cuando Carlos diga):** la pasada M0–M7 completa; `Visor.tsx:50` busca
+capas abiertas con `document.querySelector('.ck-modal, .ck-drawer, .ck-modal-ov')` y debe usar `hayCapaAbierta()` del
+kit; el texto de confirmar «Eliminar» → «Eliminar imagen»; y el peso de `/pacs/1` (967 KB), que es casi todo del visor.

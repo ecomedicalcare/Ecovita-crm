@@ -1,6 +1,6 @@
 import { useEffect, useState, type MutableRefObject } from 'react';
 import { MODOS_IA, proveedorIa, type EstadoIaPacs, type ModoIaPacs, type RevisionIaPacs, type SeccionInforme, type SugerenciaIaPacs, type TextosInforme, type UsoIaPacs } from '@ecovita/shared';
-import { Alternar, Boton, Icono, toast } from '@/kit';
+import { Alternar, Boton, Icono, Tarjeta, toast } from '@/kit';
 import { Textarea } from '@/components/ui/textarea';
 import { api } from '@/lib/api';
 import type { SeccionRef } from '../hoja/tipos';
@@ -30,7 +30,7 @@ export function AsistenteIa({ estudioId, editores, textos, alCambiar }: P) {
   const ponerUso = (u: UsoIaPacs) => setEst((e) => (e ? { ...e, ...u } : e));
   const listo = est.activa && est.configurada && est.restantes > 0;
   const motivo = !est.activa ? 'El asistente de IA está apagado (Retención, recordatorios e IA).' : !est.configurada ? 'Falta la clave del proveedor en Configuraciones › Inteligencia › IA y APIs.'
-    : est.restantes <= 0 ? `Se alcanzó el límite de hoy (${est.limite}). Se repone a las 00:00.` : '';
+    : est.restantes <= 0 ? `Se alcanzó el límite de hoy (${est.limite}). Se repone a medianoche.` : '';
   const m = MODOS_IA.find((x) => x.k === modo)!;
   const pedir = async () => {
     if (modo === 'hallazgo' && !pedido.trim()) { toast('warn', 'Describe el hallazgo: qué, dónde, medidas y lado.'); return; }
@@ -43,7 +43,7 @@ export function AsistenteIa({ estudioId, editores, textos, alCambiar }: P) {
   };
   const aplicar = (k: SeccionInforme, html: string) => { editores.current[k]?.cargar(html); alCambiar(); };
   return (
-    <section className="ck-card grid gap-4 p-4 sm:p-6" aria-label="Asistente de IA">
+    <Tarjeta libre clase="grid gap-4 p-4 sm:p-6" aria-label="Asistente de IA">
       <header className="flex flex-wrap items-center gap-4">
         <span className="grid size-10 flex-none place-items-center rounded-md bg-muted text-muted-foreground [&>svg]:size-5" aria-hidden="true"><Icono n="sparkles" /></span>
         <div className="grid min-w-48 flex-1 basis-56 gap-1">
@@ -69,6 +69,6 @@ export function AsistenteIa({ estudioId, editores, textos, alCambiar }: P) {
       {rev && <Revision r={rev} editores={editores.current} onCerrar={() => setRev(null)} alCambiar={alCambiar} />}
       <MemoriaIa abierto={mem} onCerrar={() => setMem(false)} estudioId={estudioId} textos={textos} ponerUso={ponerUso} listo={listo} />
       <ChatIa abierto={chat} onCerrar={() => setChat(false)} estudioId={estudioId} textos={textos} aplicar={aplicar} ponerUso={ponerUso} restantes={est.restantes} />
-    </section>
+    </Tarjeta>
   );
 }

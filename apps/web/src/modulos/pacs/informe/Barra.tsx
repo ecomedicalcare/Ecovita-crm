@@ -5,7 +5,7 @@ import * as pdf from '../pdf';
 
 /**
  * Barra fija del informe (la común de PACS): estado del guardado a la izquierda y, a la derecha, Vista previa / Guardar
- * borrador / Firmar y finalizar mientras se edita, o Re-editar / Imprimir / Descargar / Enviar con el informe firmado.
+ * borrador / Firmar y finalizar mientras se edita, o Corregir / Imprimir / Descargar / Enviar con el informe firmado.
  * En el celular queda la acción principal y lo demás va al «⋯». Ctrl+S guarda.
  */
 interface P { id: number; aviso: Aviso; firmado: boolean; cancelado: boolean; puedeReabrir: boolean; guardar: () => void; firmar: () => void; reabrir: () => void; previa: () => void; enviar: () => void; puedeEnviar: boolean; alFirmarEnviar: boolean; setAlFirmarEnviar: (v: boolean) => void }
@@ -16,8 +16,8 @@ export function Barra({ id, aviso, firmado, cancelado, puedeReabrir, guardar, fi
   const reeditar = puedeReabrir && !cancelado;
   if (firmado) return (
     <BarraAcciones etiqueta="Acciones del informe" estado={estado} celular={[
-      reeditar && { ico: 'pencil', txt: 'Re-editar informe firmado', fn: reabrir }, puedeEnviar && { ico: 'printer', txt: 'Imprimir', fn: imprimir }, { ico: 'download', txt: 'Descargar', fn: descargar }]}>
-      {reeditar && <Boton variante="warn" icono="pencil" onClick={reabrir}>Re-editar informe firmado</Boton>}
+      reeditar && { ico: 'pencil', txt: 'Corregir informe firmado', fn: reabrir }, puedeEnviar && { ico: 'printer', txt: 'Imprimir', fn: imprimir }, { ico: 'download', txt: 'Descargar', fn: descargar }]}>
+      {reeditar && <Boton variante="warn" icono="pencil" onClick={reabrir}>Corregir informe firmado</Boton>}
       <Boton variante="ghost" icono="printer" data-principal={puedeEnviar ? undefined : ''} onClick={imprimir}>Imprimir</Boton>
       <Boton variante="ghost" icono="download" onClick={descargar}>Descargar</Boton>
       {puedeEnviar && <Boton variante="primary" icono="send" onClick={enviar}>Enviar al paciente</Boton>}

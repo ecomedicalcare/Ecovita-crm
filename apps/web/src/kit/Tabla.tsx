@@ -54,7 +54,15 @@ export function Marca({ marcada, alternar, etiqueta }: { marcada: boolean; alter
   return <label className="ck-fila__chk" role="cell"><input type="checkbox" checked={marcada} onChange={alternar} aria-label={etiqueta} /></label>;
 }
 
-/** Celda con su etiqueta (visible solo cuando la fila es tarjeta, en el celular). Con `num`, cifra a la derecha. */
-export function Celda({ etiqueta, clase, num, children }: { etiqueta: string; clase?: string; num?: boolean; children: ReactNode }) {
-  return <div className={cn('ck-fila__t items-start', num && NUM, clase)} role="cell"><span className="ck-fila__lbl">{etiqueta}</span>{children}</div>;
+/**
+ * Celda con su etiqueta (visible solo cuando la fila es tarjeta, en el celular). Con `num`, cifra a la derecha. Con
+ * `libre`, la celda no toma el texto de una línea de la tabla y el módulo arma su interior con `clase` (PACS, 26-dic-2026).
+ */
+export function Celda({ etiqueta, clase, num, libre, principal, children }: {
+  etiqueta: string; clase?: string; num?: boolean; libre?: boolean;
+  /** La celda principal de la fila (la que encabeza la tarjeta en el celular); su etiqueta no se muestra. */
+  principal?: boolean; children: ReactNode;
+}) {
+  return <div className={cn(principal && 'ck-fila__main', libre || principal ? 'min-w-0' : 'ck-fila__t items-start', num && NUM, clase)} role="cell">
+    {!principal && <span className="ck-fila__lbl">{etiqueta}</span>}{children}</div>;
 }

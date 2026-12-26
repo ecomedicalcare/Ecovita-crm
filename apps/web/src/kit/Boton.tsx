@@ -86,7 +86,7 @@ export function BotonEnlace({
   ...resto
 }: AnchorHTMLAttributes<HTMLAnchorElement> & { variante?: VarianteBoton; tamano?: 'sm' | 'lg'; icono?: string }) {
   // Pantalla de la app (empieza con «/» y sin pestaña nueva): navega con el enrutador, sin recargar
-  if (resto.href?.startsWith('/') && !resto.target) {
+  if (resto.href?.startsWith('/') && !resto.target && resto.download === undefined) {
     const { href, ...otros } = resto;
     return (
       <Link to={href} data-slot="button" className={cn(clasesBoton(variante, tamano), className)} {...otros}>

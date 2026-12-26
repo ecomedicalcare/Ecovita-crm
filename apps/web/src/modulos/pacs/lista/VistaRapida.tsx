@@ -1,6 +1,6 @@
 import type { FilaPacs, OpcionesPacs } from '@ecovita/shared';
 import { LADO_PACS, MODALIDAD_PACS } from '@ecovita/shared';
-import { Boton, BotonEnlace, EstadoCarga, Icono, Panel, fecha, fechaHora, nf } from '@/kit';
+import { Boton, BotonEnlace, EstadoCarga, fecha, fechaHora, Icono, nf, Panel, plural } from '@/kit';
 import { Pares, SeccionPanel } from '@/components/ecognia/Bloques';
 import * as api from '../api';
 import { useConsulta } from '@/lib/consulta';
@@ -22,8 +22,8 @@ export function VistaRapida({ fila, op, onCerrar, historia }: { fila: FilaPacs |
   const pie = fila && <>
     <BotonEnlace variante="primary" icono="monitor" href={api.rutas.ver(fila.id)}>Abrir visor</BotonEnlace>
     {puedeInf && <BotonEnlace variante="ghost" icono={inf ? 'file-text' : 'signature'} href={api.rutas.informe(fila.id)}>{inf ? 'Informe' : 'Crear informe'}</BotonEnlace>}
-    {inf && <Boton variante="ghost" icono="file-text" onClick={() => pdf.verPdf(fila.id)}>PDF</Boton>}
-    {fin && op.perm.informar && <Boton variante="ghost" icono="send" onClick={() => abrirEnvio(fila.id)}>Enviar</Boton>}
+    {inf && <Boton variante="ghost" icono="file-text" onClick={() => pdf.verPdf(fila.id)}>Ver PDF</Boton>}
+    {fin && op.perm.informar && <Boton variante="ghost" icono="send" onClick={() => abrirEnvio(fila.id)}>Enviar informe</Boton>}
     <Boton variante="ghost" icono="history" onClick={() => historia(fila)}>Historial{fila.hist && fila.hist.total > 1 ? ` (${nf(fila.hist.total)})` : ''}</Boton>
   </>;
   const sexo = e?.paciente.sexo === 'F' || e?.paciente.sexo === 'M' ? e.paciente.sexo : '—';
@@ -39,7 +39,7 @@ export function VistaRapida({ fila, op, onCerrar, historia }: { fila: FilaPacs |
                 {imgs.slice(0, 8).map((a) => <span key={a.id} className="grid aspect-square place-items-center overflow-hidden rounded-md bg-visor [&_img]:size-full [&_img]:object-cover" title={a.nombre}><ImagenPrivada id={a.id} /></span>)}
                 {imgs.length > 8 && <span className="grid aspect-square place-items-center rounded-md bg-visor font-bold text-visor-texto">+{nf(imgs.length - 8)}</span>}
               </div>
-              : <p className="m-0 text-sm text-muted-foreground">{e.imagenes ? `${nf(e.imagenes)} imagen(es): se ven en el visor.` : 'Todavía no hay imágenes.'}</p>}
+              : <p className="m-0 text-sm text-muted-foreground">{e.imagenes ? `${plural(e.imagenes, 'imagen', 'imágenes')}: se ven en el visor.` : 'Todavía no hay imágenes.'}</p>}
           </SeccionPanel>
           <SeccionPanel titulo="Datos" icono="file-text">
             <Pares items={[
