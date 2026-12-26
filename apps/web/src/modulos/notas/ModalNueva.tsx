@@ -20,7 +20,7 @@ export function ModalNueva({ abierto, paciente = 0, onCerrar, elegir }: { abiert
     return () => { vivo = false; window.clearTimeout(t); };
   }, [q, abierto, paciente]);
   return (
-    <Modal abierto={abierto} onCerrar={onCerrar} titulo="Nueva nota de evolución" icono="notebook-pen" subtitulo="Elige la evaluación o la consulta a la que le das seguimiento.">
+    <Modal abierto={abierto} onCerrar={onCerrar} titulo="Nueva nota de evolución" icono="notebook-pen" subtitulo="La evaluación abre su nota; el paciente de una consulta, su control en el Consultorio.">
       <div className="flex min-h-40 min-w-0 flex-col gap-4">
         {!paciente && <Buscador valor={q} onCambiar={setQ} placeholder="Paciente, cédula o código…" etiqueta="Buscar evaluación o consulta" clase="flex-none" />}
         {error ? <Vacio icono="triangle-alert" error titulo="No se pudo buscar" detalle={error} />
@@ -31,7 +31,7 @@ export function ModalNueva({ abierto, paciente = 0, onCerrar, elegir }: { abiert
             <li key={`${o.origen}-${o.id}`}><button type="button" className={FILA_BOTON} onClick={() => elegir(o)}>
               <CajaIcono icono={o.origen === 'consulta' ? 'dna' : 'stethoscope'} />
               <span className="grid min-w-0 flex-1 gap-1"><b className="font-semibold break-words">{o.paciente}</b>
-                <span className="text-xs text-muted-foreground">{[o.origen === 'consulta' ? 'Consulta de Historia clínica' : `Evaluación ${o.codigo}`, fecha(o.fecha), o.documento].filter(Boolean).join(' · ')}</span>
+                <span className="text-xs text-muted-foreground">{[o.origen === 'consulta' ? 'Control en el Consultorio' : `Evaluación ${o.codigo}`, fecha(o.fecha), o.documento].filter(Boolean).join(' · ')}</span>
                 {o.detalle && <span className="line-clamp-2 text-xs">{o.detalle}</span>}</span>
               <Icono n="chevron-right" className="size-4 flex-none text-muted-foreground" /></button></li>))}</ul>}
       </div>

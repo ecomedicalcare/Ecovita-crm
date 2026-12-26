@@ -8,6 +8,7 @@ import { VERSION_CONSULTA, esAdmin, esAutor, exigir, log, medicoPorId, nombreUsu
 import { hcOError, quitarNoAplica, tocar } from './escribir';
 import { ahoraRd, bool, fecha, fechaHora, hoyRd, signosLimpiar, signosVacios, txt, viaNorm } from './util';
 import { devolver, MOTIVO_CAMBIO, reemplazar } from './reemplazo';
+import { notaControlABorrador, notaDeControl } from './nota-control';
 
 /** Consulta: guardar borrador o cerrar (con signos y medicación), descartar borrador, reabrir (superadmin) y adendas. */
 type In = Record<string, unknown>;
@@ -88,7 +89,8 @@ export async function consultaGuardar(q: Quien, i: In, p: Peticion) {
   const meds = medsDe(i.tratamientos);
   const avisos: string[] = [];
   const sv = signosLimpiar(sig, avisos);
-  const tipo = TIPOS_CONSULTA[String(i.tipo_consulta)] ? String(i.tipo_consulta) : 'consulta';
+  // fcu-4: «Seguimiento» y «Control» son lo mismo; lo nuevo se guarda como control (las viejas conservan su tipo)
+  const tipo = i.tipo_consulta === 'seguimiento' ? 'control' : TIPOS_CONSULTA[String(i.tipo_consulta)] ? String(i.tipo_consulta) : 'consulta';
 
   const v: Record<string, unknown> = {
     tipo_consulta: tipo, cita_id: citaId, motivo_consulta: motivo ?? '', enfermedad_actual: txt(i.enfermedad_actual, 10000), tiempo_evolucion: txt(i.tiempo_evolucion, 60),
@@ -96,6 +98,7 @@ export async function consultaGuardar(q: Quien, i: In, p: Peticion) {
     diagnostico_cie10: dxCod, diagnostico_nombre: dxNom, diagnosticos_otros: otros.length ? JSON.stringify(otros) : null,
     tipo_diagnostico: i.tipo_diagnostico === 'definitivo' ? 'definitivo' : 'presuntivo', plan_tratamiento: txt(i.plan_tratamiento, 10000),
     indicaciones: txt(i.indicaciones, 10000), proximo_control: prox, medico_id: medFirma, especialidad: esp, fecha_consulta: fechaC,
+    estado_evolucion: ['mejora', 'estable', 'empeora'].includes(String(i.estado_evolucion)) ? String(i.estado_evolucion) : null,
     notas_privadas: txt(i.notas_privadas, 5000), estado: cerrar ? 'cerrada' : 'borrador', tratamientos_borrador: !cerrar && meds.length ? JSON.stringify(meds) : null,
   };
   const cols = Object.keys(v);
@@ -135,6 +138,7 @@ export async function consultaGuardar(q: Quien, i: In, p: Peticion) {
       }
       await quitarNoAplica(hc, 'tratamientos', c);
     }
+    if (cerrar) await notaDeControl(c, cid!, q.uid); // fcu-4: el control es la nota de evolución
     await tocar(hid, q.uid, c);
     version = (await uno<{ v: string }>(`SELECT ${VERSION_CONSULTA} AS v FROM clinico.hc_consultas WHERE id = :cid`, { cid }, c))?.v ?? '';
     return cid;
@@ -175,6 +179,7 @@ export async function consultaReabrir(q: Quien, i: In, p: Peticion) {
     await ej(`UPDATE clinico.hc_tratamientos SET deleted_at = now(), deleted_by = :uid, motivo_borrado = 'Consulta reabierta' WHERE consulta_id = :id AND ${V}`, { id: c.id, uid: q.uid }, x);
     await ej(`UPDATE clinico.hc_consultas SET estado = 'borrador', cerrada_en = NULL, cerrada_por = NULL, tratamientos_borrador = :tb, actualizado_en = now() WHERE id = :id`,
       { tb: tr.length ? JSON.stringify(tr) : null, id: c.id }, x);
+    await notaControlABorrador(x, Number(c.id));
     await ej('INSERT INTO clinico.hc_adendas (consulta_id, texto, autor_id, autor_nombre) VALUES (:id, :t, :uid, :n)',
       { id: c.id, t: `Consulta reabierta para corrección. Motivo: ${motivo}`, uid: q.uid, n: autor }, x);
   });

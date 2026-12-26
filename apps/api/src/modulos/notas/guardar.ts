@@ -2,7 +2,7 @@ import { CLAVES_VITALES, revisarVitales, vitalEnRango, type GuardarNota, type Or
 import { tx, uno, type Cliente } from '@/lib/pg';
 import type { Peticion } from '../acceso/registro';
 import { sanear } from '../medicolegal/plantillas';
-import { HOY, VERSION, err, exigir, log, plano, puede, s, type Quien } from './comun';
+import { CONTROL, HOY, VERSION, err, exigir, log, plano, puede, s, type Quien } from './comun';
 import { origenAbierto, origenNota } from './origen';
 import { exigirNoAnulado } from '../clinico/anular';
 
@@ -48,8 +48,9 @@ export async function guardarNota(q: Quien, g: GuardarNota, p: Peticion): Promis
   if (id) {
     // Con la fila tomada: un autoguardado que llega junto con la firma ya no cambia la nota firmada
     const n = await tx(async (c) => {
-      const x = await uno<{ estado: string; codigo: string; version: string }>(`SELECT n.estado, n.codigo, ${VERSION} AS version FROM clinico.notas_evolucion n WHERE n.id = :id AND n.deleted_at IS NULL FOR UPDATE`, { id }, c);
+      const x = await uno<{ estado: string; codigo: string; version: string; de_control: boolean }>(`SELECT n.estado, n.codigo, n.de_control, ${VERSION} AS version FROM clinico.notas_evolucion n WHERE n.id = :id AND n.deleted_at IS NULL FOR UPDATE`, { id }, c);
       if (!x) throw err('La nota no existe o está en la papelera.', 404, 'no_encontrado');
+      if (x.de_control) throw err(CONTROL, 409, 'de_control');
       if (x.estado !== 'borrador') throw err(x.estado === 'anulado' ? 'La nota está anulada.' : 'La nota ya está firmada: corrígela con una adenda.', 409, 'firmada');
       // Dos personas con el mismo borrador abierto: el segundo guardado no borra en silencio lo del primero
       if (g.version !== undefined && g.version !== x.version) throw err('Otra persona guardó esta nota mientras la editabas.', 409, 'cambio_ajeno');
