@@ -78,7 +78,7 @@ export function CapaLibre({ c, L }: { c: Collage; L: Libre }) {
     if (f && L.sel.length) { e.preventDefault(); const p = e.shiftKey ? 0.05 : 0.01; L.aplicar((l) => l.map((x) => (L.sel.includes(x.id) ? { ...x, x: lim(x.x + f[0]! * p, -0.5, 1.2), y: lim(x.y + f[1]! * p, -0.5, 1.2) } : x))); }
   };
   return (
-    <div ref={ref} className={cn(CAPA, 'outline-none select-none', L.cuadricula && 'cuadricula-libre')} tabIndex={0} role="application" aria-label="Layout libre: elige una imagen para moverla o cambiar su tamaño"
+    <div ref={ref} className={cn(CAPA, 'outline-none select-none', L.cuadricula && 'cuadricula-libre')} tabIndex={0} role="application" aria-label="Diseño libre: elige una imagen para moverla o cambiar su tamaño"
       onPointerMove={mover} onPointerUp={subir} onPointerCancel={subir} onKeyDown={tecla} onPointerDown={(e) => { if (e.target === e.currentTarget) L.setSel([]); }}>
       {orden.map((x) => { const k = caja(x, L.hoja), s = L.sel.includes(x.id);
         return <div key={x.id} className={cn('absolute cursor-move touch-none rounded-xs border border-dashed border-primary/45 transition-colors hover:border-primary motion-reduce:transition-none', s && 'border-2 border-solid border-primary ring-3 ring-primary/25')} ref={conEstilo({ left: pct(k.x), top: pct(k.y), width: pct(k.w), height: pct(k.h) })} onPointerDown={(e) => bajar(e, x.id)}

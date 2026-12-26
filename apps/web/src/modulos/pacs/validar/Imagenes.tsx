@@ -30,7 +30,7 @@ export function Imagenes({ token, v, avisar }: { token: AccesoPacs; v: ValidarPa
   const a = i === null ? null : lista[i];
   return (
     <SeccionValidacion icono="images" titulo="Imágenes" extra={<EtiquetaValidacion suave>{lista.length}</EtiquetaValidacion>}>
-      {v.imagenes_expiran && <p className="m-0 mb-3 flex items-center gap-2 text-sm text-muted-foreground"><Icono n="alarm-clock" className="size-4 flex-none" /><span>Disponibles en línea hasta el <b className="text-foreground">{v.imagenes_expiran}</b>. Descárguelas antes de esa fecha.</span></p>}
+      {v.imagenes_expiran && <p className="m-0 mb-4 flex items-center gap-2 text-sm text-muted-foreground"><Icono n="alarm-clock" className="size-4 flex-none" /><span>Disponibles en línea hasta el <b className="text-foreground">{v.imagenes_expiran}</b>. Descárguelas antes de esa fecha.</span></p>}
       <div className="grid grid-cols-3 gap-2 sm:grid-cols-5">
         {lista.map((x, n) => <button key={x.id} type="button" onClick={() => setI(n)} aria-label={`Ampliar ${x.collage ? 'collage' : `imagen ${n + 1}`}`}
           className={cn('relative aspect-square overflow-hidden rounded-lg border bg-noche-2 p-0 outline-none focus-visible:ring-3 focus-visible:ring-ring/50', x.collage ? 'border-primary' : 'border-border')}>
@@ -38,7 +38,7 @@ export function Imagenes({ token, v, avisar }: { token: AccesoPacs; v: ValidarPa
           {x.collage && <span className="absolute bottom-1.5 left-1.5 rounded-full bg-black/70 px-2 py-0.5 text-xs font-semibold text-white">Collage</span>}
         </button>)}
       </div>
-      {lista.some((x) => !x.collage) && <Button variant="outline" size="lg" className="mt-3 max-sm:w-full" disabled={zip} onClick={() => void bajarZip()}><Icono n="archive" /> {zip ? 'Preparando el ZIP…' : 'Descargar todas (ZIP)'}</Button>}
+      {lista.some((x) => !x.collage) && <Button variant="outline" size="lg" className="mt-4 max-sm:w-full" disabled={zip} onClick={() => void bajarZip()}><Icono n="archive" /> {zip ? 'Preparando el ZIP…' : 'Descargar todas (ZIP)'}</Button>}
       {a && <div role="dialog" aria-modal="true" aria-label="Imagen ampliada" onClick={(e) => e.target === e.currentTarget && setI(null)}
         onTouchStart={(e) => { x0 = e.touches[0]?.clientX ?? 0; }} onTouchEnd={(e) => { const dx = (e.changedTouches[0]?.clientX ?? 0) - x0; if (Math.abs(dx) > 50) mover(dx < 0 ? 1 : -1); }}
         className="fixed inset-0 z-50 flex items-center justify-center bg-black/90 px-4 pt-16 pb-20 sm:px-18 sm:pb-6">

@@ -12,12 +12,15 @@ import { sigla } from '../comun/piezas';
  * Estadísticas: totales, por estado, por modalidad, tendencia de 6 meses (2D · 3D) y por radiólogo. Decisión 6 de
  * Carlos: secciones separadas por una línea, sin cajas dentro del modal.
  */
+/** Mismos colores de estado que el Resumen de la bandeja (Pulso.tsx). */
+const COLOR_ESTADO: Partial<Record<string, string>> = { completado: 'var(--graf-serie-6)', entregado: 'var(--ck-muted)' };
 const MES = ['ene', 'feb', 'mar', 'abr', 'may', 'jun', 'jul', 'ago', 'sep', 'oct', 'nov', 'dic'];
 
 function Tendencia({ t }: { t: EstadisticasPacs['tendencia'] }) {
   const pal = usePaleta();
   const cfg = useCallback(() => ({ type: 'bar', data: { labels: t.map((x) => `${MES[Number(x.mes.slice(5)) - 1]} ${x.mes.slice(2, 4)}`),
     datasets: [{ label: 'Estudios', data: t.map((x) => x.n), backgroundColor: pal.acc }] } }), [t, pal]);
+  if (t.every((x) => !x.n)) return <p className="m-0 text-sm text-muted-foreground">Sin estudios en los últimos 6 meses.</p>;
   return <GraficaBarras cfg={cfg} clave="px:tendencia" etiqueta="Estudios por mes, últimos 6 meses" />;
 }
 
@@ -47,7 +50,7 @@ export function Estadisticas({ abierto, onCerrar }: { abierto: boolean; onCerrar
           <div className="grid gap-6 md:grid-cols-2">
             <SeccionPanel titulo="Por estado" icono="git-commit-horizontal">
               <ListaBarras etiqueta="Estudios por estado" vacio="Sin datos."
-                filas={ESTADOS_PACS.filter((k) => d.por_estado[k]).map((k) => ({ clave: k, etiqueta: ESTADO_PACS[k].l, n: d.por_estado[k] ?? 0, texto: nf(d.por_estado[k] ?? 0), color: ESTADO_PACS[k].color }))} />
+                filas={ESTADOS_PACS.filter((k) => d.por_estado[k]).map((k) => ({ clave: k, etiqueta: ESTADO_PACS[k].l, n: d.por_estado[k] ?? 0, texto: nf(d.por_estado[k] ?? 0), color: COLOR_ESTADO[k] ?? `var(--ck-${ESTADO_PACS[k].tono})` }))} />
             </SeccionPanel>
             <SeccionPanel titulo="Por modalidad" icono="scan" className="md:border-t-0 md:pt-0">
               <ListaBarras etiqueta="Estudios por modalidad" vacio="Sin datos."

@@ -4,8 +4,7 @@
  */
 import { z } from 'zod';
 
-/** Minutos para registrar el aviso de un crítico antes de escalar al administrador («Acuse registrado, 60 min»). */
-export const MINUTOS_CRITICO = 60;
+export { MINUTOS_CRITICO } from './plazo.js';
 
 export const MEDIOS_CRITICO = { telefono: 'Teléfono', whatsapp: 'WhatsApp', correo: 'Correo', en_persona: 'En persona' } as const;
 export type MedioCritico = keyof typeof MEDIOS_CRITICO;

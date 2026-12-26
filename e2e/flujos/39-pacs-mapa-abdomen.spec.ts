@@ -56,7 +56,7 @@ test('map-5: mapa del abdomen con renal, porta y diámetros, al informe y a la h
   expect(inf.conclusion).not.toContain('Porta: sugiere hipertensión portal');
 
   await page.goto(`/pacs/${e.id}`);
-  const [w] = await Promise.all([page.waitForEvent('popup'), page.getByRole('button', { name: 'PDF', exact: true }).first().click()]);
+  const [w] = await Promise.all([page.waitForEvent('popup'), page.getByRole('button', { name: 'Ver PDF', exact: true }).first().click()]);
   const pieza = w.locator('table.px-mapa');
   await expect(pieza).toBeVisible({ timeout: 20000 });
   await expect(pieza.locator('svg[role="img"]')).toHaveAttribute('aria-label', /Abdomen/);

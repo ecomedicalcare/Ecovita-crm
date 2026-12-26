@@ -41,10 +41,10 @@ export const EditorHoja = forwardRef<HojaRef, P>(function EditorHoja({ inicial, 
     editable: !soloLectura,
     content: preparar(unirHoja(Object.fromEntries(SECCIONES_INFORME.map((s) => [s.k, deQuill(inicial[s.k] ?? '')]))), datos),
     editorProps: { attributes: { class: 'outline-none', 'aria-label': etiqueta, role: 'textbox', 'aria-multiline': 'true', spellcheck: soloLectura ? 'false' : 'true', lang: 'es' } },
-    onCreate: ({ editor: e }) => { e.storage.campo.modo = modo; e.storage.campo.datos = datos; },
+    onCreate: ({ editor: e }) => { const s = e.storage.campo; if (s) { s.modo = modo; s.datos = datos; } },
     onUpdate: ({ transaction }) => { if (transaction.docChanged && !transaction.getMeta('carga')) cb.current?.(); },
   });
-  useEffect(() => { if (editor) { editor.storage.campo.datos = datos; editor.storage.campo.modo = modo; editor.setEditable(!soloLectura); } }, [editor, datos, soloLectura, modo]);
+  useEffect(() => { const s = editor && !editor.isDestroyed ? editor.storage.campo : undefined; if (editor && s) { s.datos = datos; s.modo = modo; editor.setEditable(!soloLectura); } }, [editor, datos, soloLectura, modo]);
   useImperativeHandle(ref, () => ({
     textos: () => (editor ? separarHoja(editor.getHTML()) : (Object.fromEntries(SECCIONES_INFORME.map((s) => [s.k, inicial[s.k] ?? ''])) as TextosInforme)),
     editor: () => editor,

@@ -1,6 +1,6 @@
 import { regionMapa } from '@ecovita/shared';
 import { useParams } from 'react-router-dom';
-import { BotonEnlace, Vacio } from '@/kit';
+import { BotonEnlace, Pagina, Vacio } from '@/kit';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Insignia } from '@/components/ecognia/Insignias';
 import { useConsulta } from '@/lib/consulta';
@@ -22,13 +22,13 @@ export default function PaginaMapa() {
   const ke = api.claveEstudio(id), { datos: e, error: errE } = useConsulta(ke, () => api.estudio(ke), { mantener: true });
   const km = m.claveMapa(id), { datos: r, error: errM, recargar } = useConsulta(km, () => m.leerMapa(km), { mantener: true });
   const error = errE ?? errM;
-  if (error) return <div className="ck-page"><Vacio error icono="circle-x" titulo="No se pudo abrir el mapa" detalle={String(error)}
-    extra={<BotonEnlace variante="ghost" icono="arrow-left" href={api.rutas.ver(id)}>Volver al estudio</BotonEnlace>} /></div>;
-  if (!op || !e || !r) return <div className="ck-page ck-apilado" aria-busy="true"><Skeleton className="h-8 w-48" /><Skeleton className="h-24" /><Skeleton className="h-96" /></div>;
+  if (error) return <Pagina><Vacio error icono="circle-x" titulo="No se pudo abrir el mapa" detalle={String(error)}
+    extra={<BotonEnlace variante="ghost" icono="arrow-left" href={api.rutas.ver(id)}>Volver al estudio</BotonEnlace>} /></Pagina>;
+  if (!op || !e || !r) return <Pagina><div className="contents" aria-busy="true"><Skeleton className="h-8 w-48" /><Skeleton className="h-24" /><Skeleton className="h-96" /></div></Pagina>;
   const mapa = r.mapa, cerrado = ['cancelado', 'entregado'].includes(e.estado);
   const editable = !!mapa && op.perm.informar && !cerrado && !mapa.congelado;
   return (
-    <div className="ck-page ck-apilado">
+    <Pagina>
       <Migas tramos={[{ t: 'PACS', a: api.rutas.lista, icono: 'monitor' }, { t: e.numero, a: api.rutas.ver(id) }, { t: 'Mapa vascular' }]} />
       <header className="flex flex-wrap items-start gap-4">
         <div className="grid min-w-0 flex-1 gap-1">
@@ -47,6 +47,6 @@ export default function PaginaMapa() {
       </header>
       {mapa ? <Recorrido key={`${mapa.id}-${mapa.version}`} estudioId={id} mapa={mapa} editable={editable} r={r} puedeCorregir={op.perm.informar && !cerrado} recargar={() => void recargar()} />
         : <Empezar estudioId={id} r={r} puede={op.perm.informar && !cerrado} listo={() => void recargar()} />}
-    </div>
+    </Pagina>
   );
 }

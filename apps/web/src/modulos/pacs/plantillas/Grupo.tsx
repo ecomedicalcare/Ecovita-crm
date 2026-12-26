@@ -1,5 +1,5 @@
 import type { CategoriaPacs, PlantillaAdminPacs } from '@ecovita/shared';
-import { BotonEnlace, abrirMenu, type ItemMenu } from '@/kit';
+import { abrirMenu, BotonEnlace, Tarjeta, type ItemMenu } from '@/kit';
 import { Seleccion } from '@/components/ecognia/Campos';
 import { cn } from '@/lib/utils';
 import { conVar } from '../comun/clases';
@@ -33,7 +33,7 @@ export function Grupo({ g, cats, a, modalidad, filtrado }: { g: G; cats: Categor
   const sinTipo = g.tipo === SIN_TIPO;
   const bloque = (cl: 'normal' | 'patologica') => g.plantillas.filter((p) => p.clasificacion === cl);
   return (
-    <section className={cn('ck-card grid min-w-0 gap-4 p-4', g.cat && 'borde-categoria')} ref={g.cat ? conVar('--cc', g.cat.color) : undefined}>
+    <Tarjeta libre clase={cn('grid min-w-0 gap-4 p-4', g.cat && 'borde-categoria')} ref={g.cat ? conVar('--cc', g.cat.color) : undefined}>
       <header className="flex flex-wrap items-center gap-2">
         <div className="flex min-w-0 flex-1 basis-48 flex-wrap items-baseline gap-2"><h3 className="m-0 text-base font-bold break-words">{g.tipo}</h3>
           <span className="text-xs text-muted-foreground">{g.plantillas.length} {g.plantillas.length === 1 ? 'plantilla' : 'plantillas'}</span></div>
@@ -42,6 +42,6 @@ export function Grupo({ g, cats, a, modalidad, filtrado }: { g: G; cats: Categor
         {!sinTipo && <BotonEnlace variante="ghost" tamano="sm" icono="plus" href={api.rutas.plantilla('nueva', { modalidad, tipo: g.tipo })}>Nueva</BotonEnlace>}
       </header>
       <FilasPl filas={(['normal', 'patologica'] as const).flatMap((cl) => { const l = bloque(cl); return l.map((p, i) => ({ p, primera: filtrado || i === 0, ultima: filtrado || i === l.length - 1 })); })} a={a} modalidad={modalidad} />
-    </section>
+    </Tarjeta>
   );
 }

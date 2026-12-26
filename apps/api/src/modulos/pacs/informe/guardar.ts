@@ -52,7 +52,7 @@ export async function guardarInforme(q: Quien, i: Entrada, p: Peticion): Promise
     if (plantilla && !(await uno('SELECT 1 FROM pacs.plantillas_informe WHERE id = :id', { id: plantilla }, c))) throw err('La plantilla no existe.');
     const ex = await uno<F>(`SELECT id::int, coalesce(version, 1)::int AS v, estado_informe AS est, qr_token AS qr, to_char(coalesce(actualizado_en, creado_en), 'YYYY-MM-DD HH24:MI:SS.US') AS a
       FROM pacs.informes WHERE estudio_id = :e AND deleted_at IS NULL ORDER BY id DESC LIMIT 1`, { e: estudioId }, c);
-    if (ex?.est === 'final') throw err('Este informe ya está firmado. Para cambiarlo usa «Re-editar informe firmado».', 409, 'firmado');
+    if (ex?.est === 'final') throw err('Este informe ya está firmado. Para cambiarlo usa «Corregir informe firmado».', 409, 'firmado');
     if (ex && s(i.base) && s(i.base) !== s(ex.a))
       throw err('Otra persona u otra pestaña guardó este informe después de que lo abriste. Recarga para ver la última versión.', 409, 'conflicto');
     const corrige = ex?.est === 'corregido';

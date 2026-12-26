@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import type { ArchivoPacs } from '@ecovita/shared';
-import { Icono, clasesBoton } from '@/kit';
+import { BotonIcono, clasesBoton, Icono } from '@/kit';
 import { useImagen } from '../visor/imagenes';
 import type { Collage } from './useCollage';
 import { cn } from '@/lib/utils';
@@ -32,8 +32,8 @@ export function Seleccion({ c }: { c: Collage }) {
           <li key={id} draggable className={cn(ORDEN_FILA, arr === id && 'opacity-50')} onDragStart={() => setArr(id)} onDragEnd={() => setArr(null)}
             onDragOver={(e) => e.preventDefault()} onDrop={() => { if (arr != null && arr !== id) c.mover(arr, i); setArr(null); }}>
             <span className={cn(NUMERO, 'size-6')}>{i + 1}</span><span className="min-w-0 flex-1 truncate">{a?.nombre ?? `Imagen ${i + 1}`}</span>
-            <button type="button" className="ck-iconbtn" aria-label="Antes" disabled={i === 0} onClick={() => c.mover(id, i - 1)}><Icono n="chevron-left" /></button>
-            <button type="button" className="ck-iconbtn" aria-label="Después" disabled={i === c.r.imagenes.length - 1} onClick={() => c.mover(id, i + 1)}><Icono n="chevron-right" /></button>
+            <BotonIcono icono="chevron-left" etiqueta="Antes" className="size-7" disabled={i === 0} onClick={() => c.mover(id, i - 1)} />
+            <BotonIcono icono="chevron-right" etiqueta="Después" className="size-7" disabled={i === c.r.imagenes.length - 1} onClick={() => c.mover(id, i + 1)} />
           </li>); })}</ol></>}
     </div>
   );

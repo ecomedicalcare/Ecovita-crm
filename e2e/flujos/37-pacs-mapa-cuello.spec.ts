@@ -60,7 +60,7 @@ test('map-3: mapa del cuello con SRU, GIM y robo de la subclavia, al informe y a
 
   // La hoja impresa trae el dibujo del cuello y la tabla
   await page.goto(`/pacs/${e.id}`);
-  const [w] = await Promise.all([page.waitForEvent('popup'), page.getByRole('button', { name: 'PDF', exact: true }).first().click()]);
+  const [w] = await Promise.all([page.waitForEvent('popup'), page.getByRole('button', { name: 'Ver PDF', exact: true }).first().click()]);
   const pieza = w.locator('table.px-mapa');
   await expect(pieza).toBeVisible({ timeout: 20000 });
   await expect(pieza.locator('svg[role="img"]')).toHaveAttribute('aria-label', /Cuello/);

@@ -1,6 +1,6 @@
 import type { FilaPacs, OpcionesPacs, PaginaPacs } from '@ecovita/shared';
 import { LADO_PACS } from '@ecovita/shared';
-import { Boton, BotonIcono, Icono, fecha, hace, iniciales, nf, plural, Vacio } from '@/kit';
+import { Boton, BotonIcono, Celda, CeldaAcciones, Codigo, Fila as FilaKit, Icono, Marca, Tabla, fecha, hace, iniciales, nf, plural, Vacio } from '@/kit';
 import { Insignia } from '@/components/ecognia/Insignias';
 import { cn } from '@/lib/utils';
 import { menuFila } from '../acciones';
@@ -9,7 +9,7 @@ import { InformeVig, TagEstado, TagModal, cedula, mesAnio, nombreMed, nombrePac 
 import { ChipCobro } from '../../ventas/ChipCobro';
 
 /**
- * Tabla de estudios con la lista del kit (.ck-filas, la de Órdenes). Decisión 3 de Carlos: la franja roja y la
+ * Tabla de estudios con la Tabla del kit (la de Órdenes). Decisión 3 de Carlos: la franja roja y la
  * etiqueta solo en el urgente; en «Estado», el estado, la urgencia, el cobro y las imágenes como texto; el resto va
  * neutro. Cinta del historial del paciente (vista por paciente). Clic en la fila: historia (varios estudios) o vista
  * rápida. Acciones: vista rápida y ⋯ (el informe, el PDF y el envío están en el menú).
@@ -26,18 +26,12 @@ export function TablaPacs({ d, op, sel, setSel, filtrado, limpiar, a }: Props) {
       detalle={filtrado ? 'Prueba con otra pestaña o quita algún filtro.' : 'Registra el primero con «Nuevo estudio».'}
       extra={filtrado ? <Boton variante="ghost" tamano="sm" icono="filter-x" onClick={limpiar}>Quitar filtros</Boton> : undefined} />);
   return (
-    <div className="ck-filas-cont"><div className="ck-filas filas-pacs" role="table" aria-label="Estudios de imagen">
-      <div className="ck-fila is-cab" role="row">
-        <label className="ck-fila__chk"><input type="checkbox" aria-label="Seleccionar página" checked={todos}
-          ref={(el) => { if (el) el.indeterminate = !todos && ids.some((x) => sel.includes(x)); }}
-          onChange={() => setSel(todos ? sel.filter((x) => !ids.includes(x)) : [...new Set([...sel, ...ids])])} /></label>
-        <span className="ck-fila__cab-tarj">Seleccionar página</span>
-        {CAB.map((c) => <span key={c} role="columnheader">{c}</span>)}
-        <span role="columnheader" className="ck-fila__acts">Acciones</span>
-      </div>
+    <Tabla etiqueta="Estudios de imagen" clase="filas-pacs" cols="var(--cols-pacs)" cabeceras={CAB}
+      seleccion={{ todos, parcial: !todos && ids.some((x) => sel.includes(x)),
+        alternar: () => setSel(todos ? sel.filter((x) => !ids.includes(x)) : [...new Set([...sel, ...ids])]) }}>
       {d.items.map((e) => <Fila key={e.id} e={e} op={op} marcada={sel.includes(e.id)} a={a}
         alternar={() => setSel(sel.includes(e.id) ? sel.filter((x) => x !== e.id) : [...sel, e.id])} />)}
-    </div></div>
+    </Tabla>
   );
 }
 
@@ -65,43 +59,41 @@ function Fila({ e, op, marcada, alternar, a }: { e: FilaPacs; op: OpcionesPacs; 
   const sub = [e.region, e.lado && `Lado ${LADO_PACS[e.lado].l.toLowerCase()}`].filter(Boolean).join(' · ');
   const firmo = e.informe?.firmante && e.informe.firmante_id !== (e.interpreta?.id ?? null) && ['final', 'corregido'].includes(e.informe.estado);
   return (
-    <div role="row" className={cn('ck-fila is-click', urg && 'fila-urgente', marcada && 'is-sel')}
-      onClick={(ev) => { if (!(ev.target as HTMLElement).closest('a, button, input, label')) clic(); }}>
-      <label className="ck-fila__chk"><input type="checkbox" checked={marcada} onChange={alternar} aria-label={`Seleccionar ${e.numero}`} /></label>
-      <div className="ck-fila__main flex min-w-0 items-start gap-2">
+    <FilaKit marcada={marcada} color={urg ? 'var(--ck-danger)' : undefined} onAbrir={clic}>
+      <Marca marcada={marcada} alternar={alternar} etiqueta={`Seleccionar ${e.numero}`} />
+      <Celda principal etiqueta="Paciente" clase="flex items-start gap-2">
         <span className="grid size-9 flex-none place-items-center rounded-full bg-muted text-xs font-bold text-muted-foreground" aria-hidden="true">{iniciales(pac)}</span>
         <div className="grid min-w-0">
           <button type="button" className={cn(ENLACE, 'text-sm font-semibold', e.estado === 'cancelado' && 'line-through decoration-muted-foreground/50')} onClick={() => a.rapida(e)}>{pac}</button>
-          <span className={SUB}>{e.paciente.cedula ? `${cedula(e.paciente.cedula)} · ` : ''}<span className="ck-code">{e.numero}</span></span>
+          <span className={SUB}>{e.paciente.cedula ? `${cedula(e.paciente.cedula)} · ` : ''}<Codigo>{e.numero}</Codigo></span>
           {e.critico && <span><Insignia tono="peligro" icono="triangle-alert">Crítico sin avisar</Insignia></span>}
           {e.hist && e.hist.total > 1 && <Cinta e={e} ver={() => a.historia(e)} />}
         </div>
-      </div>
-      <div className="grid min-w-0 gap-2">
-        <span className="ck-fila__lbl">Estudio</span>
+      </Celda>
+      <Celda libre etiqueta="Estudio" clase="grid gap-2">
         <TagModal m={e.modalidad} />
         <b className="text-sm font-semibold break-words">{e.tipo}</b>
         {sub && <small className={SUB}>{sub}</small>}
         {e.anterior && <small className={cn(SUB, 'italic')} title="Estudio anterior de la misma modalidad">Anterior: {e.anterior.tipo} · {hace(e.anterior.fecha)}</small>}
-      </div>
-      <div className="ck-fila__t"><span className="ck-fila__lbl">Solicitado</span><b>{fecha(e.solicitado)}</b><small>{hace(e.solicitado)}</small></div>
-      <div className="grid min-w-0"><span className="ck-fila__lbl">Realizado por</span>
+      </Celda>
+      <Celda etiqueta="Solicitado"><b>{fecha(e.solicitado)}</b><small>{hace(e.solicitado)}</small></Celda>
+      <Celda libre etiqueta="Realizado por" clase="grid">
         {e.interpreta
           ? <><b className="text-sm font-semibold break-words">{nombreMed(e.interpreta.nombre, e.interpreta.sexo)}</b>{e.interpreta.esp && <small className={SUB}>{e.interpreta.esp}</small>}</>
           : <span className="text-sm text-muted-foreground">Sin asignar</span>}
         {firmo && <small className={cn(SUB, 'inline-flex items-center gap-2 [&>svg]:size-3.5')}><Icono n="signature" /> Firmó: {nombreMed(e.informe!.firmante, e.informe!.firmante_sexo)}</small>}
-      </div>
-      <div className="min-w-0"><span className="ck-fila__lbl">Informe</span><InformeVig e={e} meses={op.vigenciaMeses} /></div>
-      <div className="flex min-w-0 flex-wrap items-start gap-2">
+      </Celda>
+      <Celda libre etiqueta="Informe"><InformeVig e={e} meses={op.vigenciaMeses} /></Celda>
+      <Celda libre etiqueta="Estado" clase="flex flex-wrap items-start gap-2">
         <TagEstado e={e.estado} />
         {urg && <Insignia tono="peligro" icono="siren">Urgente</Insignia>}
         <ChipCobro c={e.cobro} />
         {(e.imagenes > 0 || e.entregado) && <small className="w-full text-xs text-muted-foreground tabular-nums">{[e.imagenes > 0 && plural(e.imagenes, 'imagen', 'imágenes'), e.entregado && `entregado ${fecha(e.entregado)}`].filter(Boolean).join(' · ')}</small>}
-      </div>
-      <div className="ck-fila__acts">
+      </Celda>
+      <CeldaAcciones>
         <BotonIcono icono="scan-eye" etiqueta="Vista rápida" onClick={() => a.rapida(e)} />
         <BotonIcono icono="ellipsis-vertical" etiqueta="Más acciones" onClick={(ev) => menuFila(ev.currentTarget, e, op, { rapida: () => a.rapida(e), historia: () => a.historia(e), cambio: a.cambio })} />
-      </div>
-    </div>
+      </CeldaAcciones>
+    </FilaKit>
   );
 }
