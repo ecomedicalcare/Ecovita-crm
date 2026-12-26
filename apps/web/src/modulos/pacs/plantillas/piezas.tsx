@@ -7,7 +7,7 @@ import { vacio } from './util';
 export const CORTAS: Record<string, string> = { tecnica: 'Técnica', hallazgos: 'Hallazgos', conclusion: 'Impresión', recomendaciones: 'Recom.' };
 
 /** Tarjeta de plantilla (franja y entrada en estilos/tokens-pacs-plantillas.css); se alza al pasar con el mouse. */
-export const TARJETA = 'tarjeta-plantilla ck-card flex min-w-0 flex-col overflow-hidden p-0 transition-transform hover:-translate-y-0.5 focus-visible:outline-2 focus-visible:outline-ring';
+export const TARJETA = 'tarjeta-plantilla flex min-w-0 flex-col overflow-hidden p-0 transition-transform hover:-translate-y-0.5 focus-visible:outline-2 focus-visible:outline-ring';
 /** Cuerpo tocable de la tarjeta: abre la vista previa. */
 export const CUERPO = 'grid flex-1 cursor-pointer content-start gap-2 border-0 bg-transparent px-4 pt-2 pb-1 text-left text-inherit outline-none focus-visible:ring-3 focus-visible:ring-ring/50';
 

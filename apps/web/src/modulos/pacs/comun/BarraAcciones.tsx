@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react';
-import { AccionesCabecera, type ItemMenu } from '@/kit';
+import { AccionesCabecera, BarraFija, type ItemMenu } from '@/kit';
 import { cn } from '@/lib/utils';
 
 /** Tono del punto de estado: guardado, por guardar, error o guardando. */
@@ -24,7 +24,7 @@ export function BarraAcciones({ etiqueta, estado, nota, extra, celular, children
   children: ReactNode;
 }) {
   return (
-    <div className="ck-barra-fija" role="region" aria-label={etiqueta}>
+    <BarraFija etiqueta={etiqueta}>
       {(estado || nota) && (
         <div className="inline-flex min-w-0 flex-wrap items-center gap-2 text-sm font-semibold text-muted-foreground" aria-live="polite">
           {estado && <span className={cn('size-2 flex-none rounded-full', PUNTO[estado.tono])} aria-hidden="true" />}
@@ -34,9 +34,9 @@ export function BarraAcciones({ etiqueta, estado, nota, extra, celular, children
       )}
       <div className="ml-auto flex min-w-0 flex-wrap items-center gap-2 max-md:w-full">
         {extra && <div className="max-md:hidden">{extra}</div>}
-        <AccionesCabecera celular={celular} className="ml-auto max-md:w-full max-md:[&>.ck-btn]:flex-1">{children}</AccionesCabecera>
+        <AccionesCabecera celular={celular} className="ml-auto max-md:w-full max-md:*:flex-1">{children}</AccionesCabecera>
       </div>
-    </div>
+    </BarraFija>
   );
 }
 

@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { MODALIDADES_PACS, MODALIDAD_PACS, type FiltrosPacs, type OpcionesPacs } from '@ecovita/shared';
-import { Boton, Fecha, Icono, Interruptor, Seleccion, fecha } from '@/kit';
+import { Boton, Buscador, Fecha, Interruptor, Seleccion, Tarjeta, fecha } from '@/kit';
 import { Chip } from '@/components/ecognia/Chips';
 import { cn } from '@/lib/utils';
 import { PUNTO_MOD } from '../comun/clases';
@@ -25,14 +25,10 @@ export function FiltrosPacsUI({ f, op, q, setQ, poner, quitar }: { f: FiltrosPac
   if (f.vigencia) fichas.push([VIG.find(([k]) => k === f.vigencia)?.[1] ?? f.vigencia, () => poner({ vigencia: '' })]);
   const masN = [f.medico, f.vigencia, f.desde || f.hasta].filter(Boolean).length;
   return (
-    <section className="ck-card grid gap-4 p-4" role="search" aria-label="Filtros de estudios">
+    <Tarjeta libre clase="grid gap-4 p-4" role="search" aria-label="Filtros de estudios">
       <div className="flex flex-wrap items-center gap-2">
-        <div className="ck-search min-w-0 flex-1 basis-60">
-          <Icono n="search" />
-          <input id="pxBuscar" type="search" className="ck-input" value={q} onChange={(e) => setQ(e.target.value)} placeholder="Buscar estudio…"
-            title="Paciente, cédula, número o tipo de estudio" autoComplete="off" aria-label="Buscar por paciente, cédula, número o tipo de estudio" />
-          <span className="ck-kbd">/</span>
-        </div>
+        <Buscador id="pxBuscar" clase="basis-60" valor={q} onCambiar={setQ} placeholder="Buscar estudio…" tecla="/"
+          titulo="Paciente, cédula, número o tipo de estudio" etiqueta="Buscar por paciente, cédula, número o tipo de estudio" />
         <div className="flex flex-wrap items-center gap-2" role="group" aria-label="Modalidad">
           {MODALIDADES_PACS.map((m) => {
             const on = f.modalidad === m;
@@ -66,6 +62,6 @@ export function FiltrosPacsUI({ f, op, q, setQ, poner, quitar }: { f: FiltrosPac
           <Boton variante="ghost" tamano="sm" onClick={quitar}>Limpiar todo</Boton>
         </div>
       )}
-    </section>
+    </Tarjeta>
   );
 }

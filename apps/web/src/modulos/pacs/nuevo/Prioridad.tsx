@@ -1,10 +1,11 @@
 import { PRIORIDADES_PACS, PRIORIDAD_PACS, VIGENCIAS_IMAGENES_PACS } from '@ecovita/shared';
-import { Alternar, Icono, Interruptor } from '@/kit';
+import { Alternar, Icono, Interruptor, Tarjeta } from '@/kit';
 import { CampoArea } from '@/components/ecognia/Campos';
 import { cn } from '@/lib/utils';
 import { SECCION, SECCION_T } from '../comun/clases';
 import { Numero } from '../informe/Numero';
 import type { FormNuevo, Poner } from './estado';
+import { Chip } from '@/components/ecognia/Chips';
 
 /**
  * 3 · Prioridad y notas: prioridad con Alternar (Urgente y STAT marcan «urgente»), notas del técnico y vigencia de las
@@ -12,7 +13,7 @@ import type { FormNuevo, Poner } from './estado';
  */
 export function PasoPrioridad({ f, poner }: { f: FormNuevo; poner: Poner }) {
   return (
-    <section className={SECCION}>
+    <Tarjeta libre clase={SECCION}>
       <h2 className={SECCION_T}><Numero n={3} /> Prioridad y notas</h2>
       <div className="grid gap-2">
         <span className="text-xs font-bold tracking-wide">Prioridad</span>
@@ -27,12 +28,12 @@ export function PasoPrioridad({ f, poner }: { f: FormNuevo; poner: Poner }) {
       <CampoArea etiqueta="Notas del técnico" rows={2} placeholder="Preparación del paciente, observaciones técnicas previas…" value={f.notas} onChange={(e) => poner({ notas: e.target.value })} />
       <div className="grid gap-2">
         <span className="text-xs font-bold tracking-wide">Vigencia de las imágenes</span>
-        <div className="ck-chips" role="radiogroup" aria-label="Vigencia de las imágenes">
-          {VIGENCIAS_IMAGENES_PACS.map((o) => <button key={o.l} type="button" role="radio" aria-checked={f.vigencia === o.v} className={cn('ck-chip', f.vigencia === o.v && 'is-active')}
-            onClick={() => poner({ vigencia: o.v })}>{o.l}</button>)}
+        <div className="flex flex-wrap gap-2" role="radiogroup" aria-label="Vigencia de las imágenes">
+          {VIGENCIAS_IMAGENES_PACS.map((o) => <Chip key={o.l} role="radio" aria-checked={f.vigencia === o.v} seleccionado={f.vigencia === o.v} className="pointer-coarse:h-12"
+            onClick={() => poner({ vigencia: o.v })}>{o.l}</Chip>)}
         </div>
         <span className="flex items-center gap-2 text-xs text-muted-foreground"><Icono n="info" className="size-3.5" /> Al vencer, las imágenes se eliminan automáticamente (el informe se conserva).</span>
       </div>
-    </section>
+    </Tarjeta>
   );
 }

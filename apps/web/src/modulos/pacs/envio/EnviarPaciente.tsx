@@ -1,7 +1,7 @@
 import { Checkbox } from '@/components/ui/checkbox';
 import { useEffect, useRef, useState } from 'react';
 import type { CanalEnvioPacs, DatosEnvioPacs, RespEnvioPacs } from '@ecovita/shared';
-import { Alternar, CampoArea, Boton, Campo, Icono, Modal, Vacio, confirmar, toast } from '@/kit';
+import { Alternar, Boton, Campo, CampoArea, Codigo, confirmar, Icono, Modal, toast, Vacio } from '@/kit';
 import { Insignia } from '@/components/ecognia/Insignias';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Spinner } from '@/components/ui/spinner';
@@ -83,7 +83,7 @@ export function EnviarPaciente({ id, onCerrar, cambio }: P) {
               <label key={e.id} className={cn('flex min-w-0 cursor-pointer items-center gap-2 rounded-lg border p-2 pointer-coarse:min-h-12', on ? 'border-primary/45 bg-primary/5' : 'border-border')}>
                 <Checkbox className="flex-none" checked={on} onCheckedChange={(v) => setSel((s) => v === true ? [...s, e.id] : s.filter((x) => x !== e.id))} />
                 <span className="grid min-w-0 flex-1"><b className="text-sm font-semibold">{e.tipo || e.modalidad}</b>
-                  <small className="text-xs text-muted-foreground"><span className="ck-code">{e.numero}</span> · {e.collages.length} collage{e.collages.length === 1 ? '' : 's'} · {e.imagenes.length} {e.imagenes.length === 1 ? 'imagen' : 'imágenes'}</small></span>
+                  <small className="text-xs text-muted-foreground"><Codigo>{e.numero}</Codigo> · {e.collages.length} collage{e.collages.length === 1 ? '' : 's'} · {e.imagenes.length} {e.imagenes.length === 1 ? 'imagen' : 'imágenes'}</small></span>
                 {e.entregado && <Insignia tono="ok" icono="check">Enviado</Insignia>}</label>); })}
           </fieldset>
           {conCorreo ? <ImagenesEnvio s={img} maxMb={d.maxMb} /> : <p className="m-0 flex items-start gap-2 text-sm text-muted-foreground [&>svg]:mt-0.5 [&>svg]:size-4 [&>svg]:flex-none"><Icono n="link" /> Por WhatsApp va solo el enlace seguro: el paciente ve el informe y descarga sus imágenes ahí.</p>}

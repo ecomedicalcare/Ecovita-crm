@@ -49,7 +49,7 @@ export function PanelPulso({ d, ir }: { d: PulsoPacs | undefined; ir: IrPulso })
   const hay = d.serie.some((x) => MODALIDADES_PACS.some((m) => x[m]));
   return (
     <>
-      <TarjetaGrafica clave="px:pulso" className="ck-resumen__ancha" icono="chart-column" titulo="Últimos 30 días por modalidad"
+      <TarjetaGrafica clave="px:pulso" className="@xl:col-span-full" icono="chart-column" titulo="Últimos 30 días por modalidad"
         sub={`Este mes: ${plural(k.mes, 'estudio')}${tend !== null ? ` (${tend >= 0 ? '+' : ''}${tend} % frente al mes pasado)` : ''} · solicitud → firma: ${prom}`}>
         {(vista, giro) => hay
           ? <BarrasSeries vista={vista} giro={giro} apilado etiqueta="Estudios por día y modalidad, últimos 30 días" etiquetas={d.serie.map((x) => corta(x.d))}

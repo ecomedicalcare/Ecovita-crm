@@ -81,7 +81,7 @@ html[data-shell="v2"]:not([data-theme="dark"]) .crm-bg-flow b + b { opacity: .7;
 /* ── 6 · Atenuación de cabecera (pedido de Carlos, 22-nov-2026) — SOLO EN MODO OSCURO ─────────────────────────── */
 /* Tarjetas con título (cada módulo tiene la suya): el desvanecido arranca arriba, a la altura del título, y se apaga
    a los ~70 px; el resto de la tarjeta queda limpio. */
-[data-theme="dark"] :is(.hc-box, .vc-card, .vc-sec, .pl-sec, .cx-box, .rs-box, .iv-kardex > section, .ck-vidrio, .px-sec, .nt-sec) {
+[data-theme="dark"] .ck-vidrio {
   background-image: linear-gradient(180deg, color-mix(in srgb, var(--ck-soft) 85%, transparent), transparent 70px);
 }
 

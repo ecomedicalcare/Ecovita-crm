@@ -1,5 +1,5 @@
 import { MINUTOS_CRITICO } from '@ecovita/shared';
-import { Interruptor } from '@/kit';
+import { Interruptor, Tarjeta } from '@/kit';
 import { Campo } from '@/components/ecognia/Campos';
 import { cn } from '@/lib/utils';
 import { SECCION, SECCION_T } from '../comun/clases';
@@ -13,7 +13,7 @@ interface P { activo: boolean; texto: string; onActivo: (v: boolean) => void; on
 
 export function Critico({ activo, texto, onActivo, onTexto, bloqueado }: P) {
   return (
-    <section className={cn(SECCION, activo && 'border-destructive/50')} aria-label="Hallazgo crítico">
+    <Tarjeta libre clase={cn(SECCION, activo && 'border-destructive/50')} aria-label="Hallazgo crítico">
       <h2 className={SECCION_T}>Hallazgo crítico</h2>
       <div className="grid max-w-xl gap-4">
         <Interruptor checked={activo} disabled={bloqueado} onChange={(e) => onActivo(e.target.checked)}
@@ -22,6 +22,6 @@ export function Critico({ activo, texto, onActivo, onTexto, bloqueado }: P) {
           placeholder="Ej.: neumotórax derecho a tensión" onChange={(e) => onTexto(e.target.value)}
           ayuda={`Al firmar, el estudio queda con el aviso pendiente. Avise al médico y registre el aviso antes de ${MINUTOS_CRITICO} minutos.`} />}
       </div>
-    </section>
+    </Tarjeta>
   );
 }

@@ -16,7 +16,7 @@ export const PUNTO_MOD: Record<ModalidadPacs, string> = {
 };
 
 /** Tarjeta de una sección del estudio: relleno igual en los 4 lados (reglas de espaciado). */
-export const SECCION = 'ck-card grid min-w-0 content-start gap-4 p-4 sm:p-6';
+export const SECCION = 'grid min-w-0 content-start gap-4 p-4 sm:p-6';
 /** Título de una sección (h2/h3): ícono gris, texto neutro, extra a la derecha. */
 export const SECCION_T = 'm-0 flex min-w-0 flex-wrap items-center gap-2 text-base font-semibold text-foreground [&>svg]:size-4 [&>svg]:flex-none [&>svg]:text-muted-foreground';
 /** Texto secundario de una línea. */

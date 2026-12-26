@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { MODALIDADES_PACS, MODALIDAD_PACS, type ModalidadPacs, type PlantillaAdminPacs } from '@ecovita/shared';
-import { AccionesCabecera, Alternar, Boton, BotonEnlace, Icono, PestanasGoo, Vacio, confirmar, nf, toast } from '@/kit';
+import { AccionesCabecera, Alternar, Boton, BotonEnlace, CabeceraPagina, confirmar, Icono, nf, Pagina, PestanasGoo, toast, Vacio } from '@/kit';
 import { Skeleton } from '@/components/ui/skeleton';
 import { cn } from '@/lib/utils';
 import { Migas } from '../comun/Bloques';
@@ -64,20 +64,17 @@ export default function PaginaPlantillas() {
   };
 
   const nueva = () => ir(api.rutas.plantilla('nueva', { modalidad: f.modalidad }));
-  if (err) return <div className="ck-page"><Vacio error icono="circle-x" titulo="No se pudieron cargar las plantillas" detalle={String(err)}
-    extra={<BotonEnlace variante="ghost" icono="arrow-left" href={api.rutas.lista}>Volver a PACS</BotonEnlace>} /></div>;
+  if (err) return <Pagina><Vacio error icono="circle-x" titulo="No se pudieron cargar las plantillas" detalle={String(err)}
+    extra={<BotonEnlace variante="ghost" icono="arrow-left" href={api.rutas.lista}>Volver a PACS</BotonEnlace>} /></Pagina>;
   const tabla = vista === 'tabla';
   return (
-    <div className="ck-page ck-apilado">
+    <Pagina>
       <Migas tramos={[{ t: 'PACS', a: api.rutas.lista, icono: 'monitor' }, { t: 'Plantillas de informe' }]} />
-      <header className="ck-header">
-        <div><h1 className="ck-title"><span className="ck-title__ico"><Icono n="layout-template" /></span> Plantillas de informe</h1>
-          <p className="ck-sub">Textos base por tipo de estudio. Salen en «Plantillas rápidas» al redactar el informe, separadas en Normal y Patológica.</p></div>
-        <AccionesCabecera celular={[]} mas={[d && { ico: 'folder-tree', txt: 'Clasificar estudios', fn: () => setCatsAbierto(true) }]}>
+      <CabeceraPagina icono="layout-template" titulo="Plantillas de informe" sub="Textos base por tipo de estudio. Salen en «Plantillas rápidas» al redactar el informe, separadas en Normal y Patológica."
+        acciones={<AccionesCabecera celular={[]} mas={[d && { ico: 'folder-tree', txt: 'Clasificar estudios', fn: () => setCatsAbierto(true) }]}>
           <BotonEnlace variante="ghost" icono="zap" href={api.rutas.frases}>Frases rápidas</BotonEnlace>
           <Boton variante="primary" icono="plus" onClick={nueva}>Nueva plantilla</Boton>
-        </AccionesCabecera>
-      </header>
+        </AccionesCabecera>} />
       <PestanasGoo etiqueta="Modalidad" activa={f.modalidad} onCambiar={(v) => poner({ modalidad: v as ModalidadPacs, cat: '' })}
         pestanas={MODALIDADES_PACS.map((m) => ({ valor: m, etiqueta: m, icono: MODALIDAD_PACS[m].ico, contador: conteo[m] ? nf(conteo[m]!) : undefined }))} />
       {d && <BarraCategorias cats={cats} n={l.nCat} base={l.baseCat} valor={f.cat} onCambiar={(v) => poner({ cat: v })} />}
@@ -104,6 +101,6 @@ export default function PaginaPlantillas() {
         obtener={() => import('../pdf/ejemplo').then((m) => m.docPlantilla(ver, ver.modalidad, ver.tipo))} onCerrar={() => setVer(null)}
         acciones={<BotonEnlace variante="soft" icono="pencil" href={api.rutas.plantilla(ver.id)}>Editar</BotonEnlace>} />}
       {catsAbierto && d && <Clasificar d={d} modalidad={f.modalidad} tipos={tiposCat} onCerrar={() => setCatsAbierto(false)} cambio={cambio} />}
-    </div>
+    </Pagina>
   );
 }

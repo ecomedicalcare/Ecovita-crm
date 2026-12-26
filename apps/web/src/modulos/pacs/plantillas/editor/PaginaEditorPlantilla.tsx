@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import { MODALIDADES_PACS, MODALIDAD_PACS, SECCIONES_INFORME, type ModalidadPacs, type PlantillaAdminPacs, type TextosInforme } from '@ecovita/shared';
-import { Boton, BotonEnlace, Vacio, confirmar, toast } from '@/kit';
+import { Boton, BotonEnlace, confirmar, Pagina, Tarjeta, toast, Vacio } from '@/kit';
 import { Skeleton } from '@/components/ui/skeleton';
 import { BarraAcciones, Tecla } from '../../comun/BarraAcciones';
 import { CabeceraEstudio, Migas } from '../../comun/Bloques';
@@ -29,10 +29,10 @@ export default function PaginaEditorPlantilla() {
   const { datos: d, error: err, recargar } = useConsulta(api.CLAVE_PLANTILLAS, api.plantillas, { mantener: true });
   const [vuelta, setVuelta] = useState(0);
   const id = Number(pid) || 0, dup = Number(sp.get('dup')) || 0, base = d?.plantillas.find((p) => p.id === (id || dup));
-  if (err) return <div className="ck-page"><Vacio error icono="circle-x" titulo="No se pudo abrir la plantilla" detalle={String(err)} /></div>;
-  if (!d || !op) return <div className="ck-page ck-apilado" aria-busy="true"><Skeleton className="h-8 w-48" /><Skeleton className="h-32" /><Skeleton className="h-96" /></div>;
-  if (id && !base) return <div className="ck-page"><Vacio icono="layout-template" titulo="La plantilla ya no existe"
-    extra={<BotonEnlace variante="ghost" icono="arrow-left" href={api.rutas.plantillas}>Volver a Plantillas</BotonEnlace>} /></div>;
+  if (err) return <Pagina><Vacio error icono="circle-x" titulo="No se pudo abrir la plantilla" detalle={String(err)} /></Pagina>;
+  if (!d || !op) return <Pagina><div className="contents" aria-busy="true"><Skeleton className="h-8 w-48" /><Skeleton className="h-32" /><Skeleton className="h-96" /></div></Pagina>;
+  if (id && !base) return <Pagina><Vacio icono="layout-template" titulo="La plantilla ya no existe"
+    extra={<BotonEnlace variante="ghost" icono="arrow-left" href={api.rutas.plantillas}>Volver a Plantillas</BotonEnlace>} /></Pagina>;
   const m0 = (sp.get('modalidad') ?? '').toUpperCase();
   const meta: MetaPl = base ? { nombre: dup ? `${base.nombre} (copia)`.slice(0, 120) : base.nombre, modalidad: base.modalidad as ModalidadPacs, tipo: base.tipo, manual: false,
     clasificacion: base.clasificacion, activa: dup ? true : base.activa, pareja: dup ? 0 : base.pareja ?? 0 }
@@ -77,16 +77,16 @@ function Editor({ id, dup, meta0, textos0, tipos, todas, uso, salir, alRestaurar
   const titulo = !id && !dup ? 'Nueva plantilla' : dup ? 'Duplicar plantilla' : 'Editar plantilla';
   const mod = MODALIDAD_PACS[m.modalidad];
   return (
-    <div className="ck-page ck-apilado">
+    <Pagina>
       <Migas tramos={[{ t: 'PACS', a: api.rutas.lista, icono: 'monitor' }, { t: 'Plantillas de informe', a: api.rutas.plantillasDe(m.modalidad) }, { t: titulo }]} />
       <CabeceraEstudio icono={mod.ico} sigla={sigla(m.modalidad)} numero={id && !dup ? `Plantilla ${id}` : 'Plantilla nueva'} titulo={titulo}
         datos={<span>{uso && <><b>{textoUso(uso)}</b> · </>}{dup ? 'Se crea una plantilla nueva a partir de la elegida; la original no cambia.' : id ? 'Los cambios se aplican a los informes que se redacten desde ahora; los ya escritos no cambian.' : 'Texto base para redactar informes más rápido.'}</span>} />
       <Meta m={m} set={set} tipos={tipos[m.modalidad] ?? []} error={error} candidatas={candidatas(todas, m, dup ? 0 : id)} />
-      <section className={SECCION} aria-label="Texto de la plantilla">
+      <Tarjeta libre clase={SECCION} aria-label="Texto de la plantilla">
         <p className="m-0 text-sm text-muted-foreground">Escribe el texto base y agrega campos con <b>＋ Campo</b>: al elegir uno se arma (tipo, opciones, unidades, rango). Al redactar el informe se llenan con Tab.</p>
         <EditorHoja ref={hoja} modo="plantilla" etiqueta="Texto de la plantilla" inicial={textos0 ?? VACIO} datos={SIN_DATOS} alCambiar={() => setSucio(true)}
           frases={frases ?? []} modalidad={m.modalidad} />
-      </section>
+      </Tarjeta>
       <BarraAcciones etiqueta="Acciones de la plantilla" estado={{ tono: sucio ? 'warn' : 'muted', txt: sucio ? 'Cambios sin guardar' : 'Sin cambios' }} nota={<><Tecla>Ctrl</Tecla>+<Tecla>S</Tecla> guarda</>}
         celular={[...(id > 0 && !dup ? [{ ico: 'history', txt: 'Versiones', fn: () => setVers(true) }] : []), { ico: 'file-search', txt: 'Vista previa', fn: () => setPrev(true) }, { ico: 'x', txt: 'Cancelar', fn: () => void cancelar() }]}>
         {id > 0 && !dup && <Boton variante="ghost" icono="history" onClick={() => setVers(true)}>Versiones</Boton>}
@@ -97,6 +97,6 @@ function Editor({ id, dup, meta0, textos0, tipos, todas, uso, salir, alRestaurar
       {vers && <Versiones id={id} modalidad={m.modalidad} tipo={m.tipo} sucio={sucio} onCerrar={() => setVers(false)} alRestaurar={() => { setSucio(false); setVers(false); alRestaurar(); }} />}
       {prev && <VistaPrevia titulo={m.nombre || 'Plantilla sin nombre'} subtitulo={[m.modalidad, m.tipo || 'Sin tipo de estudio', 'sin guardar'].join(' · ')}
         obtener={() => import('../../pdf/ejemplo').then((x) => x.docPlantilla(textos(), m.modalidad, m.tipo))} onCerrar={() => setPrev(false)} />}
-    </div>
+    </Pagina>
   );
 }

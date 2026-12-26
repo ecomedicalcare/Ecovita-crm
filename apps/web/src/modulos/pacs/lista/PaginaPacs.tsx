@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import { FILTROS_PACS0, MODALIDADES_PACS, PESTANAS_PACS, type FilaPacs, type FiltrosPacs, type ModalidadPacs, type PestanaPacs } from '@ecovita/shared';
-import { Alternar, Boton, BotonIcono, FranjaResumen, Icono, Paginacion, PestanasGoo, abrirMenu, nf, plural, toast, type ItemMenu } from '@/kit';
+import { Alternar, Apilado, BarraHerramientas, Boton, BotonIcono, CabeceraPagina, ConteoElegidos, EnVivoFijo, FranjaResumen, Lista, Pagina, Paginacion, PestanasGoo, abrirMenu, hayCapaAbierta, nf, plural, toast, type ItemMenu } from '@/kit';
 import { Skeleton } from '@/components/ui/skeleton';
 import { useConsulta } from '@/lib/consulta';
 import * as api from '../api';
@@ -64,12 +64,12 @@ export default function PaginaPacs() {
     const k = (e: KeyboardEvent) => {
       const ae = document.activeElement as HTMLInputElement | null;
       const escribiendo = ae?.isContentEditable || /TEXTAREA|SELECT/.test(ae?.tagName ?? '') || (ae?.tagName === 'INPUT' && !/checkbox|radio|button|submit/.test(ae.type));
-      if (e.key === '/' && !escribiendo && !document.querySelector('.ck-modal-ov, .ck-modal, .ck-drawer')) { e.preventDefault(); document.getElementById('pxBuscar')?.focus(); }
+      if (e.key === '/' && !escribiendo && !hayCapaAbierta()) { e.preventDefault(); document.getElementById('pxBuscar')?.focus(); }
     };
     document.addEventListener('keydown', k); return () => document.removeEventListener('keydown', k);
   }, []);
 
-  if (!op) return <div className="ck-page ck-apilado" aria-busy="true"><Skeleton className="h-16" /><Skeleton className="h-12" /><Skeleton className="h-96" /></div>;
+  if (!op) return <Pagina><div className="contents" aria-busy="true"><Skeleton className="h-16" /><Skeleton className="h-12" /><Skeleton className="h-96" /></div></Pagina>;
   const d = lista.datos, p = op.perm, hayFiltro = CLAVES.some((c) => c !== 'tab' && c !== 'vista' && !!f[c]);
   const cambio = () => { void lista.recargar(); api.refrescar(); };
   const verHistoria = (e: FilaPacs) => { setRapida(null); setHist({ pid: e.paciente_id, estudioId: e.id, nombre: nombrePac(e.paciente) }); };
@@ -92,53 +92,48 @@ export default function PaginaPacs() {
     { ico: 'rotate-ccw', txt: 'Actualizar ahora', fn: cambio },
   ];
   return (
-    <div className="ck-page ck-apilado">
-      <header className="ck-header">
-        <div><h1 className="ck-title"><span className="ck-title__ico"><Icono n="monitor" /></span> PACS · Imágenes médicas</h1>
-          <p className="ck-sub">Estudios de imagen: solicitud, imágenes, informe médico con su vigencia y entrega al paciente.</p></div>
-        <div className="ck-actions">
-          {p.crear && <Boton variante="primary" icono="plus" onClick={() => ir(api.rutas.nuevo())}>Nuevo estudio</Boton>}
-          <BotonIcono icono="ellipsis-vertical" etiqueta="Más opciones" onClick={(e) => abrirMenu(e.currentTarget, masivas)} />
-        </div>
-      </header>
+    <Pagina>
+      <CabeceraPagina icono="monitor" titulo="PACS · Imágenes médicas" sub="Estudios de imagen: solicitud, imágenes, informe médico con su vigencia y entrega al paciente."
+        acciones={<>{p.crear && <Boton variante="primary" icono="plus" onClick={() => ir(api.rutas.nuevo())}>Nuevo estudio</Boton>}
+          <BotonIcono icono="ellipsis-vertical" etiqueta="Más opciones" onClick={(e) => abrirMenu(e.currentTarget, masivas)} /></>} />
       <AvisoPuente activa={p.editar || p.config} />
       <FranjaResumen titulo="Pulso del servicio" cifras={cifrasPacs(pul, irPulso)}
-        meta={<span className="ck-live" title="Se actualiza solo cada minuto"><span className="ck-live__dot" /><span>En vivo</span></span>}
+        meta={<EnVivoFijo titulo="Se actualiza solo cada minuto" />}
         pestanas={<PestanasGoo className="print:hidden" controla="pxLista" etiqueta="Estado del estudio" activa={f.tab || 'todos'} onCambiar={(v) => poner({ tab: v })}
           pestanas={PESTANAS.map((t) => ({ ...t, contador: pul?.tabs[t.valor as PestanaPacs] ? nf(pul.tabs[t.valor as PestanaPacs]) : undefined,
             aviso: t.valor === 'completado' && pul?.kpi.por_informar ? 'warn' as const : undefined }))} />}>
         {(cerrar) => <PanelPulso d={pul} ir={{ irTab: (t) => { cerrar(); irPulso.irTab(t); }, urgentes: () => { cerrar(); irPulso.urgentes(); },
           vigencia: (v) => { cerrar(); irPulso.vigencia(v); }, medico: (id) => { cerrar(); irPulso.medico(id); } }} />}
       </FranjaResumen>
-      <section className="ck-apilado" id="pxLista">
+      <Apilado como="section" id="pxLista">
         <FiltrosPacsUI f={f} op={op} q={q} setQ={setQ} poner={poner} quitar={quitar} />
-        <div className="ck-card ck-lista">
-          <div className="ck-lista__tools">
-            <div>{sel.length > 0 ? <div className="ck-bulk">
-              <span className="ck-bulk__count">{sel.length === 1 ? '1 seleccionado' : `${nf(sel.length)} seleccionados`}</span>
+        <Lista etiqueta="Estudios">
+          <BarraHerramientas clase="justify-between">
+            <div>{sel.length > 0 ? <div className="flex flex-wrap items-center gap-2" role="group" aria-label="Acciones con la selección">
+              <ConteoElegidos n={sel.length} texto={sel.length === 1 ? 'seleccionado' : 'seleccionados'} />
               {sel.length === 1 && <Boton variante="soft" tamano="sm" icono="download" onClick={() => pdf.descargarPdf(sel[0]!)}>PDF</Boton>}
               {sel.length > 1 && <Boton variante="soft" tamano="sm" icono="archive" onClick={() => zip(sel)}>ZIP</Boton>}
               {p.informar && <Boton variante="soft" tamano="sm" icono="send" onClick={() => setLote(sel)}>Enviar</Boton>}
               <Boton variante="ghost" tamano="sm" icono="sheet" onClick={() => csv(sel)}>Exportar CSV</Boton>
               {p.eliminar && <Boton variante="danger-ghost" tamano="sm" icono="trash-2" onClick={() => void eliminarEstudios(sel).then((ok) => ok && setSel([]))}>Eliminar</Boton>}
               <Boton variante="ghost" tamano="sm" onClick={() => setSel([])}>Quitar selección</Boton>
-            </div> : <span className="ck-count text-muted-foreground">Marca estudios para exportarlos o eliminarlos juntos</span>}</div>
-            <div className="ck-lista__der">
+            </div> : <span className="text-sm text-muted-foreground">Marca estudios para exportarlos o eliminarlos juntos</span>}</div>
+            <div className="flex flex-wrap items-center gap-2">
               <Alternar etiqueta="Agrupar la lista" valor={f.vista} onCambiar={ponerVista}
                 opciones={[{ valor: 'paciente', etiqueta: 'Por paciente', icono: 'users' }, { valor: 'estudio', etiqueta: 'Por estudio', icono: 'list' }]} />
-              <span className="ck-count">{d ? (d.vista === 'paciente' ? <><b>{nf(d.total)}</b> {d.total === 1 ? 'paciente' : 'pacientes'} · {plural(d.total_estudios, 'estudio')}</> : <><b>{nf(d.total)}</b> {d.total === 1 ? 'estudio' : 'estudios'}</>) : ''}</span>
+              <span className="text-sm text-muted-foreground tabular-nums [&_b]:text-foreground">{d ? (d.vista === 'paciente' ? <><b>{nf(d.total)}</b> {d.total === 1 ? 'paciente' : 'pacientes'} · {plural(d.total_estudios, 'estudio')}</> : <><b>{nf(d.total)}</b> {d.total === 1 ? 'estudio' : 'estudios'}</>) : ''}</span>
               <Boton variante="ghost" tamano="sm" icono="sheet" onClick={() => csv()} title="Exportar a CSV el listado con los filtros actuales">Exportar CSV</Boton>
             </div>
-          </div>
+          </BarraHerramientas>
           {!d ? <div className="grid gap-2" aria-busy="true"><Skeleton className="h-14" /><Skeleton className="h-14" /><Skeleton className="h-14" /></div>
             : <TablaPacs d={d} op={op} sel={sel} setSel={setSel} filtrado={hayFiltro || !!f.tab} limpiar={quitar} a={{ rapida: setRapida, historia: verHistoria, cambio }} />}
           {d && d.total > 0 && <Paginacion pagina={d.page} paginas={d.pages} total={d.total} desde={d.desde_n} hasta={d.hasta_n} onIr={(n) => { poner({ p: n > 1 ? n : '' }); irLista(); }} />}
-        </div>
-      </section>
+        </Lista>
+      </Apilado>
       <VistaRapida fila={rapida} op={op} onCerrar={() => setRapida(null)} historia={verHistoria} />
       <PanelHistoria pedido={hist} op={op} onCerrar={() => setHist(null)} sel={sel} setSel={setSel} />
       <Estadisticas abierto={stats} onCerrar={() => setStats(false)} />
       <EnvioHost />{lote && <EnviarLote ids={lote} onCerrar={() => setLote(null)} cambio={cambio} />}
-    </div>
+    </Pagina>
   );
 }

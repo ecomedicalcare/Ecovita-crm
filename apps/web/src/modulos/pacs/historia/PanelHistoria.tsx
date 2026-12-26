@@ -9,6 +9,7 @@ import * as api from '../api';
 import { cedula, mesAnio, nombrePac } from '../comun/piezas';
 import { Actual, PieActual } from './Actual';
 import { Linea } from './Linea';
+import { Chip } from '@/components/ecognia/Chips';
 
 /**
  * Panel «Historia de imágenes» (Historia de pacs.js · RONDA 34): el estudio elegido arriba (al abrir, el más reciente),
@@ -27,11 +28,11 @@ export function PanelHistoria({ pedido, op, onCerrar, sel, setSel }: Props) {
   const actual = L.find((e) => e.id === elegido) ?? L.find((e) => e.estado !== 'cancelado') ?? L[0] ?? null;
   const reciente = L.find((e) => e.estado !== 'cancelado') ?? L[0] ?? null;
   const p = d?.paciente;
-  const elegir = (id: number) => { setElegido(id); document.querySelector('[data-historia]')?.closest('.ck-drawer__body')?.scrollTo({ top: 0, behavior: 'smooth' }); };
+  const elegir = (id: number) => { setElegido(id); document.querySelector('[data-historia]')?.scrollIntoView({ block: 'start', behavior: 'smooth' }); };
   const meta = p && <>{p.cedula && <span><Icono n="id-card" /> {cedula(p.cedula)}</span>}
     <span><Icono n="user-round" /> {p.edad != null ? `${p.edad} años` : 'Edad —'} · {p.sexo === 'F' || p.sexo === 'M' ? p.sexo : '—'}</span></>;
   return (
-    <Panel abierto={!!pedido} onCerrar={onCerrar} antetitulo="Historia de imágenes" iconoAntetitulo="history" ancho className="[&_.ck-drawer__body]:scroll-smooth"
+    <Panel abierto={!!pedido} onCerrar={onCerrar} antetitulo="Historia de imágenes" iconoAntetitulo="history" ancho
       nombre={p ? nombrePac(p) : pedido?.nombre ?? 'Paciente'} meta={meta} acento={actual ? MODALIDAD_PACS[actual.modalidad]?.color : undefined}
       pie={actual && <PieActual e={actual} reciente={reciente} L={L} op={op} />}>
       {error ? <Vacio error icono="circle-x" titulo="No se pudo cargar el historial" detalle={String(error)} extra={<Boton variante="ghost" tamano="sm" icono="rotate-ccw" onClick={recargar}>Reintentar</Boton>} />
@@ -84,10 +85,10 @@ function Fichas({ L, filtro, setFiltro }: { L: EstudioLineaPacs[]; filtro: strin
   const mods = [...new Set(L.map((e) => e.modalidad))];
   if (mods.length < 2) return null;
   return (
-    <div className="ck-chips" role="toolbar" aria-label="Filtrar por modalidad">
-      <button type="button" className={cn('ck-chip', !filtro && 'is-active')} aria-pressed={!filtro} onClick={() => setFiltro('')}>Todos <b>{nf(L.length)}</b></button>
-      {mods.map((m) => <button key={m} type="button" className={cn('ck-chip', filtro === m && 'is-active')} aria-pressed={filtro === m}
-        onClick={() => setFiltro(filtro === m ? '' : m)}><i className={cn('size-2 rounded-full', PUNTO_MOD[m])} aria-hidden="true" />{m} <b>{nf(L.filter((e) => e.modalidad === m).length)}</b></button>)}
+    <div className="flex flex-wrap gap-2" role="toolbar" aria-label="Filtrar por modalidad">
+      <Chip seleccionado={!filtro} aria-pressed={!filtro} contador={L.length} className="pointer-coarse:h-12" onClick={() => setFiltro('')}>Todos</Chip>
+      {mods.map((m) => <Chip key={m} seleccionado={filtro === m} aria-pressed={filtro === m} contador={L.filter((e) => e.modalidad === m).length} className="pointer-coarse:h-12"
+        onClick={() => setFiltro(filtro === m ? '' : m)}><span className="inline-flex items-center gap-2"><i className={cn('size-2 rounded-full', PUNTO_MOD[m])} aria-hidden="true" />{m}</span></Chip>)}
     </div>
   );
 }

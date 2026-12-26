@@ -1,4 +1,4 @@
-import type { CSSProperties, HTMLAttributes, ReactNode } from 'react';
+import type { CSSProperties, HTMLAttributes, ReactNode, Ref } from 'react';
 import { cn } from '@/lib/utils';
 import { nf } from './formato';
 
@@ -16,6 +16,8 @@ type Contenedor = 'section' | 'article' | 'div' | 'aside' | 'main' | 'button' | 
  */
 export function Tarjeta({ clase, apilada, libre, como = 'section', children, ...resto }: {
   clase?: string; apilada?: boolean; libre?: boolean; como?: Contenedor; type?: 'button'; children: ReactNode;
+  /** Para que el módulo ponga una variable de color en la tarjeta (borde de la categoría en PACS). */
+  ref?: Ref<HTMLElement>;
 } & Omit<HTMLAttributes<HTMLElement>, 'className' | 'children'>) {
   const Etiqueta = como as 'section';
   const forma = libre ? '' : cn('p-6 max-sm:p-4', apilada ? 'ck-apilado' : 'flex min-w-0 flex-col gap-6');

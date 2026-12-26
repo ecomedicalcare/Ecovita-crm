@@ -1,5 +1,5 @@
 import type { EstudioLineaPacs, ModalidadPacs, OpcionesPacs } from '@ecovita/shared';
-import { Boton, BotonEnlace, Icono, fecha, hace } from '@/kit';
+import { Boton, BotonEnlace, Codigo, fecha, hace, Icono } from '@/kit';
 import { Insignia } from '@/components/ecognia/Insignias';
 import { cn } from '@/lib/utils';
 import * as api from '../api';
@@ -19,7 +19,7 @@ export function Actual({ e, reciente, volver, meses }: { e: EstudioLineaPacs; re
         {!esRec && <Boton variante="ghost" tamano="sm" icono="undo-2" onClick={volver}>Volver al más reciente</Boton>}
       </div>
       <h3 className="m-0 flex flex-wrap items-center gap-2 text-base font-bold"><TagModal m={e.modalidad} /> {e.tipo}{e.region && <small className="font-normal text-muted-foreground"> · {e.region}</small>}</h3>
-      <div className="flex flex-wrap items-center gap-x-4 gap-y-2 text-xs text-muted-foreground [&_svg]:size-3.5"><span className="ck-code">{e.numero}</span>
+      <div className="flex flex-wrap items-center gap-x-4 gap-y-2 text-xs text-muted-foreground [&_svg]:size-3.5"><Codigo>{e.numero}</Codigo>
         <span className="inline-flex items-center gap-2"><Icono n="calendar" /> {fecha(e.solicitado)} · {hace(e.solicitado)}</span>
         <TagEstado e={e.estado} />{e.urgente && <Insignia tono="peligro" icono="siren">Urgente</Insignia>}</div>
       {e.thumb ? <div className="grid max-h-56 overflow-hidden rounded-lg bg-visor [&_img]:max-h-56 [&_img]:w-full [&_img]:object-contain">

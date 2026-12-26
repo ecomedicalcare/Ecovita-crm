@@ -1,5 +1,5 @@
 import { LADOS_PACS, LADO_PACS, MODALIDADES_PACS, MODALIDAD_PACS, TIPOS_RESPALDO_PACS, esLadoPacs, type OpcionesPacs } from '@ecovita/shared';
-import { Icono } from '@/kit';
+import { Icono, Tarjeta } from '@/kit';
 import { Campo, CampoArea, Seleccion } from '@/components/ecognia/Campos';
 import { cn } from '@/lib/utils';
 import { nombreMed, sigla } from '../comun/piezas';
@@ -16,7 +16,7 @@ const SIN_LADO = 'no';
 export function PasoEstudio({ f, poner, op }: { f: FormNuevo; poner: Poner; op: OpcionesPacs }) {
   const tipos = op.tipos[f.modalidad]?.length ? op.tipos[f.modalidad]! : TIPOS_RESPALDO_PACS[f.modalidad];
   return (
-    <section className={SECCION}>
+    <Tarjeta libre clase={SECCION}>
       <h2 className={SECCION_T}><Numero n={2} /> Estudio</h2>
       <div className="grid gap-2">
         <span className="text-xs font-bold tracking-wide">Modalidad <span className="text-destructive-texto">*</span></span>
@@ -43,6 +43,6 @@ export function PasoEstudio({ f, poner, op }: { f: FormNuevo; poner: Poner; op: 
         <Campo etiqueta="Equipo utilizado" className="sm:col-span-2" maxLength={120} placeholder="Marca / modelo" value={f.equipo} onChange={(e) => poner({ equipo: e.target.value })} />
         <CampoArea etiqueta="Indicación clínica" className="sm:col-span-2" rows={3} placeholder="Motivo de la solicitud, diagnóstico presuntivo…" value={f.indicacion} onChange={(e) => poner({ indicacion: e.target.value })} />
       </div>
-    </section>
+    </Tarjeta>
   );
 }

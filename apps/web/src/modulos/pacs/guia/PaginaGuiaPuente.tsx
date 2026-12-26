@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import type { DatosPuentes } from '@ecovita/shared';
-import { Alternar, Boton, BotonEnlace, Icono } from '@/kit';
+import { Alternar, Boton, BotonEnlace, CabeceraPagina, Icono, Pagina, Tarjeta } from '@/kit';
 import { Progress } from '@/components/ui/progress';
 import { api } from '@/lib/api';
 import { useConsulta } from '@/lib/consulta';
@@ -48,18 +48,12 @@ export default function PaginaGuiaPuente() {
   const siguiente = PASOS.find((p) => !hechos.includes(p.id));
 
   return (
-    <div className="ck-page ck-apilado">
+    <Pagina>
       <Migas tramos={[{ t: 'PACS', a: rutas.lista, icono: 'monitor' }, { t: 'Guía del puente' }]} />
-      <header className="ck-header">
-        <div><h1 className="ck-title"><span className="ck-title__ico"><Icono n="book-open" /></span> Guía del puente con los equipos</h1>
-          <p className="ck-sub">Paso a paso para que las imágenes del ecógrafo lleguen solas al estudio del paciente. Ábrela en el celular y ve
-            marcando cada paso mientras trabajas en la computadora.</p></div>
-        <div className="flex flex-wrap gap-2 print:hidden">
-          <Boton variante="ghost" icono="printer" onClick={() => window.print()}>Imprimir o guardar en PDF</Boton>
-          <BotonEnlace variante="soft" icono="download" href={ZIP} download>Descargar el instalador</BotonEnlace>
-        </div>
-      </header>
-      <section className="ck-card grid gap-4 p-4 sm:p-6 print:hidden" aria-label="Computadora y avance">
+      <CabeceraPagina icono="book-open" titulo="Guía del puente con los equipos" sub="Paso a paso para que las imágenes del ecógrafo lleguen solas al estudio del paciente. Ábrela en el celular y ve marcando cada paso mientras trabajas en la computadora." claseAcciones="print:hidden"
+        acciones={<><Boton variante="ghost" icono="printer" onClick={() => window.print()}>Imprimir o guardar en PDF</Boton>
+          <BotonEnlace variante="soft" icono="download" href={ZIP} download>Descargar el instalador</BotonEnlace></>} />
+      <Tarjeta libre clase="grid gap-4 p-4 sm:p-6 print:hidden" aria-label="Computadora y avance">
         <div className="flex flex-wrap items-center justify-between gap-4">
           <Alternar etiqueta="Computadora donde va el puente" valor={so} onCambiar={(v) => setSo(v as So)}
             opciones={[{ valor: 'windows', etiqueta: 'Windows', icono: 'monitor' }, { valor: 'mac', etiqueta: 'Mac', icono: 'apple' }]} />
@@ -67,18 +61,18 @@ export default function PaginaGuiaPuente() {
             {siguiente ? <> · sigue: <a className="text-primary underline-offset-4 hover:underline" href={`#paso-${siguiente.id}`}>{siguiente.titulo}</a></> : ' · ¡todo listo!'}</p>
         </div>
         <Progress value={Math.round((listos / PASOS.length) * 100)} aria-label="Avance de la guía" />
-      </section>
+      </Tarjeta>
       <p className="m-0 hidden text-sm print:block">Guía para {so === 'windows' ? 'Windows' : 'Mac'} · Ecognia {ctx.origen}</p>
       {PASOS.map((p, i) => (
         <Paso key={`${so}-${p.id}`} n={i + 1} id={p.id} titulo={p.titulo} icono={p.icono} listo={hechos.includes(p.id)} onListo={(v) => marcar(p.id, v)}>
           {p.cuerpo(ctx)}
         </Paso>
       ))}
-      <article id={`paso-${AYUDA.id}`} aria-labelledby="paso-ayuda-t" className="ck-card grid min-w-0 gap-4 p-4 sm:p-6">
+      <Tarjeta libre como="article" id={`paso-${AYUDA.id}`} aria-labelledby="paso-ayuda-t" clase="grid min-w-0 gap-4 p-4 sm:p-6">
         <h2 id="paso-ayuda-t" className="m-0 flex items-center gap-2 text-base font-semibold"><span className="grid size-8 flex-none place-items-center rounded-full bg-muted text-muted-foreground" aria-hidden><Icono n={AYUDA.icono} /></span> {AYUDA.titulo}</h2>
         {AYUDA.cuerpo(ctx)}
-      </article>
+      </Tarjeta>
       <ModalCodigo abierto={codigo} onCerrar={() => setCodigo(false)} />
-    </div>
+    </Pagina>
   );
 }

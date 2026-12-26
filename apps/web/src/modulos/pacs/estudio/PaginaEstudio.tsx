@@ -1,7 +1,7 @@
 import { cn } from '@/lib/utils';
 import { useEffect, useState } from 'react';
 import { useParams, useSearchParams } from 'react-router-dom';
-import { BotonEnlace, Vacio } from '@/kit';
+import { BotonEnlace, Pagina, Vacio } from '@/kit';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Aviso } from '@/components/ecognia/Bloques';
 import { useConsulta } from '@/lib/consulta';
@@ -38,14 +38,14 @@ export default function PaginaEstudio() {
   useEffect(() => () => soltarImagenes(), [id]);
   useEffect(() => { setRef(null); }, [id]);
   const cambio = () => { api.refrescar(); void recargar(); };
-  if (error) return <div className="ck-page"><Vacio error icono="circle-x" titulo="No se pudo abrir el estudio" detalle={String(error)}
-    extra={<BotonEnlace variante="ghost" icono="arrow-left" href={api.rutas.lista}>Ir a la bandeja de PACS</BotonEnlace>} /></div>;
-  if (!op || !e) return <div className="ck-page ck-apilado" aria-busy="true"><Skeleton className="h-8 w-48" /><Skeleton className="h-32" /><Skeleton className="h-96" /></div>;
+  if (error) return <Pagina><Vacio error icono="circle-x" titulo="No se pudo abrir el estudio" detalle={String(error)}
+    extra={<BotonEnlace variante="ghost" icono="arrow-left" href={api.rutas.lista}>Ir a la bandeja de PACS</BotonEnlace>} /></Pagina>;
+  if (!op || !e) return <Pagina><div className="contents" aria-busy="true"><Skeleton className="h-8 w-48" /><Skeleton className="h-32" /><Skeleton className="h-96" /></div></Pagina>;
   const p = op.perm, cerrado = ['cancelado', 'entregado'].includes(e.estado), sol = ref?.sol ?? e.solicitante, ind = ref?.ind ?? e.indicacion;
   // pacs-m1 · PAC-2: con el informe firmado, imágenes, collages y lado quedan fijos hasta corregir el informe
   const firmado = e.informe?.estado === 'final', editable = p.editar && !cerrado && !firmado;
   return (
-    <div className="ck-page ck-apilado">
+    <Pagina>
       <Migas tramos={[{ t: 'PACS', a: api.rutas.lista, icono: 'monitor' }, { t: e.numero }]} />
       <Hero e={e} op={op} historia={() => setHist({ pid: e.paciente_id, estudioId: e.id, nombre: nombrePac(e.paciente) })} cambio={cambio} />
       <CriticoEstudio e={e} puede={p.editar || p.informar} cambio={cambio} />
@@ -69,6 +69,6 @@ export default function PaginaEstudio() {
       </div>
       <EnvioHost />
       <PanelHistoria pedido={hist} op={op} onCerrar={() => setHist(null)} sel={sel} setSel={setSel} />
-    </div>
+    </Pagina>
   );
 }

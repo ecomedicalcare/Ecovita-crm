@@ -7,6 +7,7 @@ import { conVar } from '../comun/clases';
 import { aterrizar, clonar, inclinar, sinTocarPagina } from './arrastre';
 import { catDe } from './usePlantillas';
 import { COLORES, sinTildes } from './util';
+import { Input } from '@/components/ui/input';
 
 /**
  * Clasificar estudios (Clasif de pacs-plantillas.js): «Sin categoría» y una columna por categoría de la modalidad. Los
@@ -118,7 +119,7 @@ export function Clasificar({ d, modalidad: m, tipos: catalogo, onCerrar, cambio 
       <p className="m-0 mb-4 flex gap-2 text-sm leading-relaxed text-muted-foreground [&_b]:text-foreground [&>svg]:mt-1 [&>svg]:size-4 [&>svg]:flex-none">{cats.length ? <><Icono n="hand" /> Arrastra cada estudio a su categoría, o tócalo y elige <b>Mover a…</b>. Se guarda al momento y sus plantillas, las de hoy y las nuevas, quedan en esa categoría.</>
         : <><Icono n="info" /> Esta modalidad todavía no tiene categorías. Crea la primera (por ejemplo «Sonografías de rutina» o «Doppler») y arrastra los estudios a ella.</>}</p>
       <form className="mb-4 flex gap-2 max-sm:flex-col" onSubmit={(e) => { e.preventDefault(); void crear(); }}>
-        <input className="ck-input min-w-0 flex-1" value={nuevo} maxLength={100} onChange={(e) => setNuevo(e.target.value)} placeholder="Nueva categoría (ej.: Doppler)" aria-label="Nombre de la nueva categoría" />
+        <Input className="min-w-0 flex-1" value={nuevo} maxLength={100} onChange={(e) => setNuevo(e.target.value)} placeholder="Nueva categoría (ej.: Doppler)" aria-label="Nombre de la nueva categoría" />
         <Boton type="submit" variante="soft" icono="folder-plus" disabled={nuevo.trim().length < 2}>Nueva categoría</Boton>
       </form>
       <div className="flex items-start gap-4 overflow-x-auto pb-2" ref={kan} onPointerDown={bajar}>{columna(null)}{cats.map(columna)}</div>

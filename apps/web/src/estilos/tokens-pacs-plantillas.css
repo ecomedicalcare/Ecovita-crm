@@ -122,14 +122,12 @@
   mask-image: linear-gradient(90deg, #000 calc(100% - 28px), transparent);
 }
 
-/* Vista Tabla de plantillas (lista .ck-filas del kit): sus columnas, más angostas si no caben. */
+/* Vista Tabla de plantillas (Tabla del kit): sus columnas, más angostas si no caben. La Tabla las lee de --cols-pl. */
 @utility filas-plantillas {
-  & .ck-fila {
-    --cols: minmax(14rem, 2fr) 8rem 17rem 5.5rem 4.6rem 8.6rem;
-  }
+  --cols-pl: minmax(14rem, 2fr) 8rem 17rem 5.5rem 4.6rem 8.6rem;
   @container ckfilas (max-width: 62rem) {
+    --cols-pl: minmax(11rem, 2fr) 7.6rem 17rem 5rem 4.6rem 8.4rem;
     & .ck-fila {
-      --cols: minmax(11rem, 2fr) 7.6rem 17rem 5rem 4.6rem 8.4rem;
       gap: 0.5rem;
     }
   }

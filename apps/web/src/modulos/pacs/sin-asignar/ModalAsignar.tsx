@@ -24,8 +24,8 @@ export function ModalAsignar({ g, onCerrar }: { g: GrupoSinAsignar | null; onCer
       <div className="grid gap-4">
         <p className="m-0 text-sm text-muted-foreground">El equipo las mandó como <b className="text-foreground">{g?.paciente_nombre || 'sin nombre'}</b>
           {g?.paciente_id_equipo ? <> con el ID <span className="font-mono">{g.paciente_id_equipo}</span></> : null}. Busca el estudio por número, paciente o cédula.</p>
-        <Autocompletar<Est> className="ck-input" placeholder="Número, paciente o cédula…" aria-label="Buscar estudio" buscar={api.estudiosParaAsignar}
-          pintar={(e) => <div className="ck-ac__t"><b>{e.numero} · {e.paciente}</b><small>{[e.tipo, e.fecha].filter(Boolean).join(' · ')}</small></div>}
+        <Autocompletar<Est> placeholder="Número, paciente o cédula…" aria-label="Buscar estudio" buscar={api.estudiosParaAsignar}
+          pintar={(e) => <span className="flex min-w-0 flex-1 flex-col"><b>{e.numero} · {e.paciente}</b><small className="text-xs text-muted-foreground">{[e.tipo, e.fecha].filter(Boolean).join(' · ')}</small></span>}
           elegir={(e) => setEst(e)} vacio={() => 'Ningún estudio abierto coincide.'} />
         {est && <div className="rounded-md border border-border bg-muted p-4 text-sm"><b>{est.numero}</b> · {est.paciente}
           <span className="block text-muted-foreground">Confirma que es el paciente correcto antes de asignar.</span></div>}
