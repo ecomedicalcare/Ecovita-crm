@@ -28,10 +28,25 @@ test('la API: datos con permiso, administración solo del superadmin', async ({ 
   await s.enviar('eco/preguntar', { texto: '' }, 422);
 });
 
+test('el dinero y los e-CF: cada cifra sale de su pantalla y pide su permiso (eco-2)', async ({ request }) => {
+  const s = await sesion(request), medico = await sesion(request, 'e2e-medico');
+  for (const [t, titulo] of [['cuanto facture este mes', 'Cuánto se facturó'], ['cuanto se cobro este trimestre', 'Cuánto se cobró'], ['quien me debe', 'Ver quién debe'], ['cuanto debo', 'Cuánto se debe'], ['cuanto dinero hay en el banco', 'Cuánto dinero hay'],
+    ['cuanto gastamos en los ultimos 30 dias', 'Cuánto se gastó'], ['cuanto ganamos este año', 'Cuánto se ganó'], ['itbis del mes pasado', 'ITBIS por pagar'], ['cuantos comprobantes me quedan', 'Comprobantes que quedan'], ['como van las facturas electronicas', 'Cómo van las facturas electrónicas']] as const) {
+    const r = await s.enviar('eco/preguntar', { texto: t });
+    expect(r, t).toMatchObject({ resultado: 'respuesta', titulo });
+    expect(r.texto, t).not.toContain('No pude leer');
+    expect(r.texto, t).not.toMatch(/NaN|undefined|null/);
+    expect((await medico.enviar('eco/preguntar', { texto: t })).resultado, t).toBe('sin_permiso');
+  }
+  const cxc = await s.leer('tesoreria/cxc'), r = await s.enviar('eco/preguntar', { texto: 'quien me debe' });
+  if (cxc.total) expect(r.texto).toContain(cxc.total.toLocaleString('en-US', { minimumFractionDigits: 2 }));
+});
+
 test('la esfera: enseña cada módulo, lo abre de cerca, pasa al chat y devuelve el foco', async ({ page, request }) => {
   const s = await sesion(request), r = await s.leer('eco/resumen');
   expect(r.fallas).toEqual([]);
-  expect(r.tarjetas.map((t: { clave: string }) => t.clave)).toEqual(['agenda', 'ventas', 'pacs', 'pacientes', 'tareas', 'inventario']);
+  // «ecf» solo sale si hay una factura electrónica que atender
+  expect(r.tarjetas.map((t: { clave: string }) => t.clave).filter((k: string) => k !== 'ecf')).toEqual(['agenda', 'ventas', 'por_cobrar', 'pacs', 'pacientes', 'tareas', 'inventario']);
   const medico = await (await sesion(request, 'e2e-medico')).leer('eco/resumen');
   expect(medico.tarjetas.map((t: { clave: string }) => t.clave)).not.toContain('ventas');
   await entrar(page);
@@ -91,4 +106,21 @@ test('el chat: contesta, lleva a la pantalla, y aprende lo que no sabía', async
   await page.getByRole('button', { name: `Quitar «${NUEVA}»` }).click();
   await page.getByRole('button', { name: 'Quitar', exact: true }).last().click();
   await expect(page.getByRole('button', { name: `Quitar «${NUEVA}»` })).toHaveCount(0);
+});
+
+test('en una ventana baja las tarjetas no se montan: se desliza y se llega a todas', async ({ page }) => {
+  await entrar(page);
+  await pasarTerminos(page);
+  await page.goto('/agenda');
+  await abrir(page);
+  const t = page.locator('[data-clave]');
+  await expect(t.last()).toHaveCSS('opacity', '1', { timeout: 15_000 });
+  for (const [width, height] of [[390, 664], [768, 600], [1024, 560], [1440, 900]] as const) {
+    await page.setViewportSize({ width, height });
+    await page.waitForTimeout(300);
+    const cajas = await t.evaluateAll((e) => e.map((x) => { const r = x.getBoundingClientRect(); return { x: r.left, y: r.top, d: r.right, b: r.bottom }; }));
+    const cruces = cajas.flatMap((a, i) => cajas.slice(i + 1).filter((b) => a.x < b.d - 1 && b.x < a.d - 1 && a.y < b.b - 1 && b.y < a.b - 1));
+    expect(cruces, `${width}x${height}`).toEqual([]);
+    for (const k of [t.first(), t.last()]) { await k.evaluate((e) => e.scrollIntoView({ block: 'nearest' })); await expect(k, `${width}x${height}`).toBeInViewport({ ratio: 1 }); }
+  }
 });

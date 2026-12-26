@@ -12,6 +12,8 @@ vi.mock('@/lib/pg', () => ({
 }));
 vi.mock('@/lib/http', () => ({ HttpError: class extends Error {} }));
 vi.mock('../src/modulos/acceso/config', () => ({ cfgNum: vi.fn(async (_k: string, d: number) => d), cfgTexto: vi.fn(async () => ''), cfg: vi.fn(async () => ''), cfgBool: vi.fn(async () => true) }));
+vi.mock('../src/modulos/eco/datos-finanzas', () => Object.fromEntries(['comprobantes', 'disponible', 'estadoEcf', 'ganancia', 'gastado', 'itbisDe', 'porPagar', 'cobrado', 'facturado', 'porCobrar']
+  .map((k) => [k, vi.fn(async (_q: unknown, p: { dicho: string } | null) => `${k} ${p?.dicho ?? ''}. Debe Ana Ficticia`)])));
 vi.mock('../src/modulos/perfil/registro', () => ({ registrarLog: vi.fn() }));
 
 const { preguntar, inicio } = await import('../src/modulos/eco/responder');
@@ -42,6 +44,11 @@ describe('entiende lo que la gente escribe', () => {
     ['mandar factura por wasap', 'ventas.enviar'], ['cambiar contraseña', 'general.clave'], ['se me olvido la clave', 'general.olvide'], ['modo oscuro', 'general.tema'], ['que sabes hacer', 'general.eco'],
     ['donde está inventario', 'modulo.inventario'], ['nomina', 'modulo.nomina'], ['llévame a recetas', 'modulo.recetas'], ['registrar un gasto', 'modulo.gasto_express'],
     ['quiero un recorrido', 'general.recorrido'], ['soy nueva, como empiezo', 'general.recorrido'], ['recorrido de pacientes', 'recorrido.pacientes'], ['hazme un tour de inventario', 'recorrido.inventario'], ['enséñame el módulo de nómina', 'recorrido.nomina'],
+    // eco-2 · dinero y facturación electrónica
+    ['¿cuánto vendimos ayer?', 'ventas.cifras'], ['cuanto se facturo el mes pasado', 'ventas.cifras'], ['cuanto hemos cobrado hoy', 'ventas.cobrado'], ['cuanto dinero entro ayer', 'ventas.cobrado'],
+    ['cuanto me deben los clientes', 'ventas.por_cobrar'], ['cuanto le debemos a los suplidores', 'finanzas.por_pagar'], ['cuanto gastamos el mes pasado', 'finanzas.gastos'], ['cuanto ganamos este año', 'finanzas.ganancia'],
+    ['cual fue la utilidad del trimestre pasado', 'finanzas.ganancia'], ['cuanto dinero tengo en el banco', 'finanzas.disponible'], ['cuanto itbis me toca pagar este mes', 'finanzas.itbis'], ['cuantos ncf me quedan', 'finanzas.secuencias'],
+    ['hay facturas electronicas rechazadas', 'ecf.estado'], ['la dgii me rechazo una factura que hago', 'ecf.rechazada'], ['como saco el 606', 'finanzas.606'], ['como anulo una factura electronica', 'ventas.anular'],
   ])('«%s»', (t, id) => expect(responde(t)).toBe(id));
 
   it('cada tema se encuentra con todas sus frases', () => {
@@ -65,7 +72,8 @@ describe('no adivina', () => {
 describe('fechas', () => {
   it.each([['citas de hoy', '2026-12-25', '2026-12-25'], ['citas de mañana', '2026-12-26', '2026-12-26'], ['pasado mañana', '2026-12-27', '2026-12-27'], ['el lunes', '2026-12-28', '2026-12-28'],
     ['el viernes', '2027-01-01', '2027-01-01'], ['el lunes pasado', '2026-12-21', '2026-12-21'], ['esta semana', '2026-12-21', '2026-12-27'], ['este mes', '2026-12-01', '2026-12-31'],
-    ['el mes pasado', '2026-11-01', '2026-11-30'], ['el 3/1/2027', '2027-01-03', '2027-01-03']])('«%s»', (t, d, h) => expect(sacarFecha(normalizar(t), HOY).periodo).toMatchObject({ desde: d, hasta: h }));
+    ['el mes pasado', '2026-11-01', '2026-11-30'], ['el 3/1/2027', '2027-01-03', '2027-01-03'],
+    ['este trimestre', '2026-10-01', '2026-12-31'], ['el trimestre pasado', '2026-07-01', '2026-09-30'], ['los últimos 30 días', '2026-11-26', '2026-12-25']])('«%s»', (t, d, h) => expect(sacarFecha(normalizar(t), HOY).periodo).toMatchObject({ desde: d, hasta: h }));
   it('«por la mañana» no es mañana, y 31/02 no es una fecha', () => { expect(sacarFecha('por la manana', HOY).periodo).toBeNull(); expect(sacarFecha(normalizar('31/02'), HOY).periodo).toBeNull(); });
 });
 
@@ -76,9 +84,9 @@ describe('fechas dichas de otra forma', () => {
     ['el próximo mes', '2027-01-01', '2027-01-31'], ['este año', '2026-01-01', '2026-12-31'], ['el año pasado', '2025-01-01', '2025-12-31'], ['el fin de semana', '2026-12-26', '2026-12-27'],
     ['del 1 al 5 de enero', '2027-01-01', '2027-01-05'], ['del 28 al 30', '2026-12-28', '2026-12-30'], ['primero de enero', '2027-01-01', '2027-01-01']])('«%s»', (t, d, h) => expect(f(t)).toMatchObject({ dudosa: false, periodo: { desde: d, hasta: h } }));
   it.each(['a las 8:10', 'a las 3 pm', 'hoy a las 8:10'])('la hora no es una fecha: «%s»', (t) => { const r = f(t); expect(r.dudosa).toBe(false); expect(r.periodo?.desde ?? HOY).toBe(HOY); });
-  it.each(['este trimestre', 'la quincena', '31/02', 'el 31 de febrero', 'en 2024'])('si no la entiende lo dice: «%s»', (t) => expect(f(t)).toMatchObject({ periodo: null, dudosa: true }));
+  it.each(['este semestre', 'la quincena', '31/02', 'el 31 de febrero', 'en 2024'])('si no la entiende lo dice: «%s»', (t) => expect(f(t)).toMatchObject({ periodo: null, dudosa: true }));
   it('nunca contesta con hoy si no entendió el día', async () => {
-    const r = await preguntar(q(['puede_ver_citas']), { texto: 'cuantas citas hay este trimestre' });
+    const r = await preguntar(q(['puede_ver_citas']), { texto: 'cuantas citas hay este semestre' });
     expect(r.texto).toContain('No entendí de qué fecha'); expect(m.sel.some((x) => x.includes('agenda.citas'))).toBe(false);
   });
 });

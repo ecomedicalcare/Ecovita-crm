@@ -2,12 +2,13 @@ import { DESCRIPCION_MODULO, MODULOS_MENU_ECOGNIA, tieneRecorrido, type AccionEc
 import type { Tema } from '../motor';
 import { normalizar, palabrasDe } from '../texto';
 import { AGENDA } from './agenda';
+import { FINANZAS } from './finanzas';
 import { GENERAL } from './general';
 import { PACIENTES } from './pacientes';
 import { VENTAS } from './ventas';
 
 /** eco-1 · Toda la guía de Eco. Un módulo nuevo se enseña con su archivo aquí al lado y una línea en GUIA. */
-const GUIA: readonly Tema[] = [...GENERAL, ...AGENDA, ...PACIENTES, ...VENTAS];
+const GUIA: readonly Tema[] = [...GENERAL, ...AGENDA, ...PACIENTES, ...VENTAS, ...FINANZAS];
 /** Módulos con guía propia: de esos ya se explica cada cosa. */
 export const CON_GUIA: ReadonlySet<string> = new Set(GUIA.map((t) => t.modulo));
 
@@ -49,7 +50,12 @@ export const temaPorId: ReadonlyMap<string, Tema> = new Map(TEMAS.map((t) => [t.
 export const SUGERIDOS: Readonly<Record<string, readonly string[]>> = {
   agenda: ['agenda.dato_citas', 'agenda.crear', 'agenda.mover', 'agenda.cobrar', 'agenda.falto'],
   pacientes: ['pacientes.crear', 'pacientes.buscar', 'pacientes.duplicado', 'pacientes.editar', 'pacientes.dato_nuevos'],
-  facturacion: ['ventas.crear', 'ventas.cobrar', 'ventas.cerrar_caja', 'ventas.anular', 'ventas.por_cobrar'],
+  facturacion: ['ventas.crear', 'ventas.cobrar', 'ventas.cerrar_caja', 'ventas.anular', 'ventas.cifras'],
+  contabilidad: ['finanzas.ganancia', 'finanzas.itbis', 'finanzas.gastos', 'finanzas.disponible', 'finanzas.606'],
+  tesoreria: ['finanzas.disponible', 'ventas.por_cobrar', 'finanzas.por_pagar', 'finanzas.gastos'],
+  compras: ['finanzas.606', 'finanzas.por_pagar', 'finanzas.gastos'],
+  reportes: ['ventas.cifras', 'ventas.cobrado', 'finanzas.ganancia', 'ventas.por_cobrar', 'finanzas.gastos'],
+  certificacion_ecf: ['ecf.activar', 'ecf.estado', 'finanzas.secuencias'],
   general: ['agenda.dato_citas', 'agenda.crear', 'pacientes.crear', 'ventas.crear', 'ventas.cerrar_caja', 'general.eco'],
 };
 /** Módulo del menú que corresponde a una dirección («/ventas/caja» → facturacion). */

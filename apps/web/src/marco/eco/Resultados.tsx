@@ -24,15 +24,15 @@ function Cifra({ t, visible }: { t: TarjetaEco; visible: boolean }) {
   return <span ref={ref} className={cn('block text-3xl leading-tight font-bold whitespace-nowrap tabular-nums max-md:text-2xl max-xs:text-xl', t.aviso ? 'eco-cifra-aviso' : 'eco-cifra')}>{escribir(t, t.valor)}</span>;
 }
 
-/** Los resultados alrededor de la esfera: a los lados en escritorio y tablet, en dos columnas debajo en el celular. */
+/** Los resultados alrededor de la esfera: a los lados en escritorio y tablet, en dos columnas debajo en el celular. Si no caben, se desliza todo junto. */
 export function Resultados({ tarjetas, salidas, onAbrir, children }: { tarjetas: TarjetaEco[]; salidas: number; onAbrir: (t: TarjetaEco) => void; children: React.ReactNode }) {
   // Con pocos módulos (médico, recepción) las filas se reparten para que queden a la altura de la esfera
-  const filas = Math.min(3, Math.max(1, Math.ceil(tarjetas.length / 2))), alto = ['', 'md:grid-rows-1', 'md:grid-rows-2', 'md:grid-rows-3'][filas], cubre = ['', 'md:row-span-1', 'md:row-span-2', 'md:row-span-3'][filas];
+  const filas = Math.min(4, Math.max(1, Math.ceil(tarjetas.length / 2))), alto = ['', 'md:grid-rows-eco-1', 'md:grid-rows-eco-2', 'md:grid-rows-eco-3', 'md:grid-rows-eco-4'][filas], cubre = ['', 'md:row-span-1', 'md:row-span-2', 'md:row-span-3', 'md:row-span-4'][filas];
   return (
-    <div className={cn('grid min-h-0 flex-1 grid-cols-2 gap-x-2 gap-y-2 overflow-y-auto scroll-oculto max-xs:flex-none max-xs:overflow-visible apaisado:flex-none apaisado:overflow-visible grid-rows-eco md:grid-cols-3 xxs:grid-cols-1', alto)}>
+    <div className={cn('grid flex-1 auto-rows-max grid-cols-2 gap-x-2 gap-y-2 max-xs:flex-none apaisado:flex-none grid-rows-eco md:grid-cols-3 xxs:grid-cols-1', alto)}>
       <div className={cn('relative col-span-2 min-h-32 md:col-span-1 md:col-start-2 md:row-start-1 xxs:col-span-1', cubre)}>{children}</div>
       {tarjetas.map((t, i) => {
-        const izq = i % 2 === 0, medio = filas === 3 && (i === 2 || i === 3), visible = i < salidas;
+        const izq = i % 2 === 0, medio = filas >= 3 && i > 1 && i < filas * 2 - 2, visible = i < salidas;
         return (
           <button key={t.clave} type="button" data-clave={t.clave} data-eco-hilo={visible ? (izq ? 'izq' : 'der') : undefined} tabIndex={visible ? 0 : -1}
             aria-label={`${t.titulo}: ${escribir(t, t.valor)} ${t.texto}. ${t.detalle}`} onClick={() => onAbrir(t)}
