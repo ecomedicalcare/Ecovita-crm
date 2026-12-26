@@ -40,7 +40,7 @@ export const olvidarOidos = () => oidos.clear();
 async function leerEleven(d: Dicho, velocidad: number, vigente: () => boolean): Promise<boolean> {
   const p: PedirVozEco | null = d.recorrido ? { recorrido: d.recorrido.clave, paso: d.recorrido.paso } : d.firma ? { texto: d.texto, firma: d.firma } : null;
   if (!p) return false;
-  const k = `${quien().serie}|${JSON.stringify(p)}`, b = oidos.get(k) ?? (await bajarAudio('voz', p));
+  const k = `${quien().serie}|${JSON.stringify(p)}|${d.texto}`, b = oidos.get(k) ?? (await bajarAudio('voz', p));
   if (oidos.size > 40) oidos.clear();
   oidos.set(k, b);
   return !vigente() || sonar(b, velocidad);

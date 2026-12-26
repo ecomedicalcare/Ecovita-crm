@@ -39,4 +39,4 @@ SELECT u.id, x.permiso FROM seguridad.usuarios u CROSS JOIN (VALUES ('puede_ver_
 INSERT INTO seguridad.usuario_permisos (usuario_id, permiso) SELECT u.id, p FROM seguridad.usuarios u, unnest(ARRAY['puede_ver_dashboard', 'puede_ver_evaluaciones']) p WHERE u.usuario = 'e2e-medico' ON CONFLICT DO NOTHING;
 INSERT INTO seguridad.usuario_panel (usuario_id, vista) SELECT id, 'medico' FROM seguridad.usuarios WHERE usuario = 'e2e-medico' ON CONFLICT (usuario_id) DO NOTHING;
 -- eco-5: los usuarios de prueba empiezan con los avisos de Eco apagados, para que no tapen lo que prueba cada flujo (55-eco los enciende)
-INSERT INTO sistema.eco_avisos (usuario_id, encendidos) SELECT id, false FROM seguridad.usuarios WHERE usuario IN ('e2e', 'e2e-medico') ON CONFLICT (usuario_id) DO UPDATE SET encendidos = false;
+INSERT INTO sistema.eco_avisos (usuario_id, encendidos, bienvenida) SELECT id, false, now() FROM seguridad.usuarios WHERE usuario IN ('e2e', 'e2e-medico') ON CONFLICT (usuario_id) DO UPDATE SET encendidos = false, bienvenida = now();

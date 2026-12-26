@@ -6,6 +6,7 @@ import { useConsulta } from '@/lib/consulta';
 import { cn } from '@/lib/utils';
 import * as api from './api';
 import { Temas } from './Mensaje';
+import { OpinionRecorrido } from './OpinionRecorrido';
 import { OrbeEco } from './OrbeEco';
 import { Recorridos } from './Recorridos';
 import type { VistaRecorrido } from './Recorrido';
@@ -18,7 +19,7 @@ const CON_GUIA = ['agenda', 'pacientes', 'facturacion'];
  * a la derecha y la pantalla se corre para dejarle sitio. Lista todas las partes con su explicación; tocar una la ilumina.
  */
 export function PanelRecorrido({ v, lista, quieto, onLista, onElegir, onPreguntar }: { v: VistaRecorrido; lista: boolean; quieto: boolean; onLista: (x: boolean) => void; onElegir: (clave: string) => void; onPreguntar: (t: TemaEco) => void }) {
-  const { r, pasos, n, total, fin, dice } = v, activa = useRef<HTMLLIElement>(null), cuerpo = useRef<HTMLDivElement>(null);
+  const { r, pasos, n, total, fin, falta, dice } = v, activa = useRef<HTMLLIElement>(null), cuerpo = useRef<HTMLDivElement>(null);
   const url = api.claveInicio(r.ruta ?? '/'), guia = CON_GUIA.includes(r.clave), { datos: ini } = useConsulta(url, () => api.inicio(url), { activa: guia });
   useEffect(() => {
     if (n === 0 || fin) cuerpo.current?.scrollTo({ top: 0 });
@@ -54,6 +55,7 @@ export function PanelRecorrido({ v, lista, quieto, onLista, onElegir, onPregunta
               </div>
               <p id="eco-paso" className="m-0 text-sm text-foreground">{pasos && total ? r.intro : dice.texto}</p>
               {fin && <p role="status" className="m-0 rounded-lg border border-menta/40 bg-card p-2 text-sm"><b className="block">{dice.titulo}</b>{dice.texto}</p>}
+              {v.opinar && <OpinionRecorrido valor={v.opinion} onOpinar={v.opinar} />}
             </div>
             <p className="sr-only" aria-live="polite">{n > 0 && !fin ? `Paso ${n} de ${total}. ${dice.titulo}. ${dice.texto}` : ''}</p>
             {!!total && (
@@ -81,7 +83,7 @@ export function PanelRecorrido({ v, lista, quieto, onLista, onElegir, onPregunta
           </div>
           {pasos && (
             <div className="flex justify-end gap-2 border-t border-border p-4">
-              {fin || !total ? <><Boton className={ALTO} onClick={v.salir}>Terminar</Boton><Boton variante="primary" icono="compass" className={ALTO} onClick={() => onLista(true)}>Otro recorrido</Boton></>
+              {fin || !total ? <><Boton className={ALTO} onClick={v.salir}>{falta ? 'Salir' : 'Terminar'}</Boton>{falta ? <Boton variante="primary" className={ALTO} onClick={() => v.irA(falta)}>Ver lo que falta</Boton> : <Boton variante="primary" icono="compass" className={ALTO} onClick={() => onLista(true)}>Otro recorrido</Boton>}</>
                 : <>{n > 0 && <Boton className={ALTO} onClick={() => v.irA(n - 1)}>Atrás</Boton>}<Boton variante="primary" className={ALTO} onClick={() => v.irA(n + 1)}>{n === 0 ? 'Empezar' : n === total ? 'Listo' : 'Siguiente'}</Boton></>}
             </div>
           )}

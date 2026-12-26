@@ -1,9 +1,10 @@
-import { conNombre, estadoMensaje, type AccionGlobo, type DichoGlobo, type GloboEco, type MensajeGlobo, type PanelGlobo, type PublicoGlobo, type ClaveRecorrido } from '@ecovita/shared';
+import { CLAVES_RECORRIDO, conNombre, estadoMensaje, leToca, type AccionGlobo, type AjustesRecorridos, type ClaveRecorrido, type DichoGlobo, type GloboEco, type MensajeGlobo, type PanelGlobo } from '@ecovita/shared';
 import { hoyRd, type Quien } from '../agenda/comun';
-import { panelDe } from '../tablero/panel';
 import { ajustesGlobo, mensajesGlobo } from './globo-ajustes';
 import { TEMAS, temaPorId } from './guia';
 import { avisosEncendidos, resumenReciente } from './novedades';
+import { hechosDe, publicosDe, tituloRecorrido, veRecorrido } from './recorridos';
+import { ajustesRecorridos } from './recorridos-ajustes';
 import { puedeTema } from './responder';
 import { nombreEco } from './voz-ajustes';
 
@@ -35,19 +36,10 @@ export const INVITACIONES: readonly (readonly [string, string, string])[] = [
 ];
 const RECORRIDOS = TEMAS.filter((t) => t.id.startsWith('recorrido.'));
 
-async function publicosDe(q: Quien): Promise<Set<PublicoGlobo>> {
-  const { propio } = await panelDe(q.uid, q.claims.rol), r = new Set<PublicoGlobo>();
-  if (propio !== 'general') r.add(propio);
-  // Un administrador con el panel de recepción sigue siendo administración
-  if (['superadmin', 'admin'].includes(String(q.claims.rol ?? '').toLowerCase())) r.add('administracion');
-  return r;
-}
-
-const veRecorrido = (q: Quien, k: string) => k === 'general' || k === 'perfil' || !!temaPorId.get(`recorrido.${k}`) && puedeTema(q, temaPorId.get(`recorrido.${k}`)!);
-const accionDe = (q: Quien, m: MensajeGlobo): AccionGlobo => {
+const accionDe = (q: Quien, m: MensajeGlobo, rec: AjustesRecorridos): AccionGlobo => {
   if (m.toque === 'pregunta') return { tipo: 'pregunta', texto: m.valor };
-  // Sin permiso para ese módulo, el mensaje se lee pero no ofrece un recorrido que no abriría
-  if (m.toque === 'recorrido') return veRecorrido(q, m.valor) ? { tipo: 'recorrido', clave: m.valor as ClaveRecorrido } : { tipo: 'nada' };
+  // Sin permiso para ese módulo o con el recorrido apagado, el mensaje se lee pero no ofrece un recorrido que no abriría
+  if (m.toque === 'recorrido') return veRecorrido(q, m.valor) && !rec.apagados.includes(m.valor as ClaveRecorrido) ? { tipo: 'recorrido', clave: m.valor as ClaveRecorrido } : { tipo: 'nada' };
   return { tipo: m.toque };
 };
 
@@ -55,21 +47,25 @@ export async function globo(q: Quien): Promise<GloboEco> {
   const a = await ajustesGlobo();
   // Quien apagó los avisos de Eco tampoco ve el globito
   if (a.modo === 'apagado' || !(await avisosEncendidos(q.uid))) return { modo: 'apagado', cada: a.cada, dichos: [] };
-  const [mensajes, suyos, nombre, r] = await Promise.all([mensajesGlobo(), publicosDe(q), nombreEco(), a.pendientes ? resumenReciente(q).catch(() => null) : null]);
+  const [mensajes, suyos, nombre, rec, hechos, r] = await Promise.all([mensajesGlobo(), publicosDe(q.uid, q.claims.rol), nombreEco(), ajustesRecorridos(), hechosDe(q.uid), a.pendientes ? resumenReciente(q).catch(() => null) : null]);
   const hoy = hoyRd(), dichos: DichoGlobo[] = [];
   for (const m of mensajes)
     if (estadoMensaje(m, hoy) === 'sale' && (!m.publico.length || m.publico.some((x) => suyos.has(x))))
-      dichos.push({ id: `clinica.${m.id}`, de: 'clinica', texto: m.texto, modulo: null, accion: accionDe(q, m) });
+      dichos.push({ id: `clinica.${m.id}`, de: 'clinica', texto: m.texto, modulo: null, accion: accionDe(q, m, rec) });
+  // eco-11 · Los obligatorios se recuerdan aunque no se sugieran los demás; el que ya terminó no se vuelve a ofrecer
+  const ofrece = (k: ClaveRecorrido) => !rec.apagados.includes(k) && !hechos.has(k) && veRecorrido(q, k), obliga = (k: ClaveRecorrido) => leToca(rec.obligatorios[k], suyos);
+  for (const k of CLAVES_RECORRIDO)
+    if (obliga(k) && ofrece(k)) dichos.push({ id: `obligatorio.${k}`, de: 'pendiente', texto: `Te falta un recorrido: ${tituloRecorrido(k)}. ¿Lo hacemos ahora?`, modulo: k === 'general' ? null : k, accion: { tipo: 'recorrido', clave: k } });
   for (const t of r?.tarjetas ?? [])
     if (t.aviso && !t.dinero) dichos.push({ id: `pendiente.${t.clave}`, de: 'pendiente', texto: t.frase, modulo: t.clave, accion: { tipo: 'eco' } });
   if (a.guia) {
-    dichos.push({ id: 'recorrido.general', de: 'guia', texto: '¿Te enseño Ecognia en medio minuto?', modulo: null, accion: { tipo: 'recorrido', clave: 'general' } });
+    if (rec.sugerir && ofrece('general') && !obliga('general')) dichos.push({ id: 'recorrido.general', de: 'guia', texto: '¿Te enseño Ecognia en medio minuto?', modulo: null, accion: { tipo: 'recorrido', clave: 'general' } });
     for (const [tema, texto, pregunta] of INVITACIONES) {
       const t = temaPorId.get(tema);
       if (t && puedeTema(q, t)) dichos.push({ id: `guia.${tema}`, de: 'guia', texto: conNombre(texto, nombre), modulo: t.modulo, accion: { tipo: 'pregunta', texto: pregunta } });
     }
-    for (const t of RECORRIDOS)
-      if (puedeTema(q, t)) dichos.push({ id: t.id, de: 'guia', texto: `¿Te enseño el módulo ${t.titulo.replace('Recorrido de ', '')}? Es paso a paso y no cambia nada.`, modulo: t.modulo, accion: { tipo: 'recorrido', clave: t.modulo as ClaveRecorrido } });
+    for (const t of rec.sugerir ? RECORRIDOS : [])
+      if (ofrece(t.modulo as ClaveRecorrido) && !obliga(t.modulo as ClaveRecorrido)) dichos.push({ id: t.id, de: 'guia', texto: `¿Te enseño el módulo ${t.titulo.replace('Recorrido de ', '')}? Es paso a paso y no cambia nada.`, modulo: t.modulo, accion: { tipo: 'recorrido', clave: t.modulo as ClaveRecorrido } });
   }
   return { modo: a.modo, cada: a.cada, dichos };
 }

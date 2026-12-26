@@ -5,7 +5,6 @@ import { hayCapaAbierta } from '@/kit';
 import { useConsulta } from '@/lib/consulta';
 import { moduloDeRuta } from '../catalogo';
 import * as api from './api';
-import { hechos } from './recorridos';
 
 /** Cuándo habla el globito (eco-10). Los tiempos son los del CRM anterior: el primero a los 3 s y la X lo calla 15 minutos. */
 const PRIMERO_MS = 3000, REINTENTO_MS = 2500, ESCRIBIENDO_MS = 6000, CALLADO_MS = 15 * 60_000, REFRESCO_MS = 5 * 60_000;
@@ -32,10 +31,9 @@ export function useGlobo() {
   const [dicho, setDicho] = useState<{ d: DichoGlobo; ancla: AnclaGlobo } | null>(null);
   const escribio = useRef(0), despertar = useRef<() => void>(() => undefined), vez = useRef(0);
   const modo = datos?.modo ?? 'apagado', pausa = (datos?.cada ?? 12) * 1000;
-  // Un recorrido que ya terminó no se vuelve a ofrecer; lo que escribió la clínica sale siempre
   // Por su contenido: si el refresco trae lo mismo, no se corta el mensaje que está en pantalla
   const dichos = JSON.stringify(datos?.dichos ?? []);
-  const cola = useMemo(() => { const ya = hechos(); return (JSON.parse(dichos) as DichoGlobo[]).filter((d) => d.de !== 'guia' || d.accion.tipo !== 'recorrido' || !ya.has(d.accion.clave)); }, [dichos]);
+  const cola = useMemo(() => JSON.parse(dichos) as DichoGlobo[], [dichos]);
 
   useEffect(() => {
     if (modo === 'apagado' || !cola.length) return setDicho(null);

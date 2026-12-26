@@ -37,7 +37,8 @@ const recorrer = async (page: Page, nombre: string) => {
   const eco = page.getByRole('dialog', { name: nombre });
   await eco.getByRole('radio', { name: 'Recorridos' }).click();
   await eco.getByRole('searchbox', { name: 'Buscar un recorrido' }).fill('agen');
-  await eco.getByRole('button', { name: 'Agenda', exact: true }).click();
+  // Por su clave: si ya se hizo, el botón también dice «Ya lo viste»
+  await eco.locator('[data-recorrido="agenda"]').click();
   const panel = page.locator('[data-eco-recorrido="agenda"] [data-eco-panel]');
   await expect(panel.getByRole('button', { name: 'Empezar', exact: true })).toBeVisible();
   return panel;

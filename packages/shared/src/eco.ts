@@ -91,10 +91,10 @@ export interface ResumenEco { frase: string; /** Como en `RespuestaEco`. */ firm
 
 /**
  * eco-5 · Lo que Eco dice por su cuenta: `dia` (la primera vez del día), `cierre` (al final de la tarde, si queda algo),
- * `semana` (una vez por semana, a quien puede ver el dinero) y `nuevo` (algo por atender que subió desde la última vez).
+ * `bienvenida` (una vez por persona, eco-11), `semana` (una vez por semana, a quien puede ver el dinero) y `nuevo` (algo por atender que subió desde la última vez).
  */
 export interface NovedadEco {
-  tipo: 'dia' | 'cierre' | 'semana' | 'nuevo';
+  tipo: 'bienvenida' | 'dia' | 'cierre' | 'semana' | 'nuevo';
   /** Solo en `nuevo`: la tarjeta que subió y su cuenta, para no repetirla. */
   clave: string | null;
   valor: number;
@@ -120,7 +120,7 @@ export const opinarEcoSchema = z.object({ turno: z.number().int().positive(), si
   pregunta: z.string().max(300).default('') });
 
 export const vistoEcoSchema = z.union([
-  z.object({ tipo: z.enum(['dia', 'cierre', 'semana']) }),
+  z.object({ tipo: z.enum(['bienvenida', 'dia', 'cierre', 'semana']) }),
   z.object({ tipo: z.literal('nuevo'), clave: z.string().min(1).max(40), valor: z.number().int().min(0).max(1_000_000) }),
 ]);
 export type VistoEco = z.input<typeof vistoEcoSchema>;

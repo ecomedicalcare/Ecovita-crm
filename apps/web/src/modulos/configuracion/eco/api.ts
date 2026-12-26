@@ -1,4 +1,4 @@
-import type { AdminEco, AjustesGlobo, AjustesIaEco, AjustesRecepcion, GuardarCanal, GuardarVozEco, MensajeGlobo, PanelCanales, PanelGlobo, PanelIaEco, PanelRecepcion, PanelVozEco, ProbarVozEco, VozEleven } from '@ecovita/shared';
+import type { AdminEco, AjustarRecorrido, AjustesGlobo, AjustesIaEco, AjustesRecepcion, GeneralRecorridos, GuardarCanal, GuardarVozEco, MensajeGlobo, PanelCanales, PanelGlobo, PanelIaEco, PanelRecepcion, PanelRecorridos, PanelVozEco, ProbarVozEco, VozEleven } from '@ecovita/shared';
 import { api, apiBlob } from '@/lib/api';
 import { invalidar } from '@/lib/consulta';
 import { olvidarOidos } from '@/marco/eco/voz';
@@ -32,6 +32,13 @@ const enviarGlobo = async (accion: string, datos: unknown) => { const m = await 
 export const guardarGlobo = (a: AjustesGlobo) => enviarGlobo('globo', a);
 export const guardarMensaje = (m: MensajeGlobo) => enviarGlobo('globo_mensaje', m);
 export const quitarMensaje = (id: number) => enviarGlobo('globo_quitar', { id });
+
+/** eco-11 · Quién hizo cada recorrido, los obligatorios y sus textos. */
+export const CLAVE_RECORRIDOS = `${B}recorridos`;
+export const panelRecorridos = () => api<PanelRecorridos>(CLAVE_RECORRIDOS);
+export const guardarGeneral = (a: GeneralRecorridos) => enviarGlobo('recorridos', a);
+export const guardarRecorrido = (a: AjustarRecorrido) => enviarGlobo('recorrido', a);
+export const exportarRecorridos = () => api<PanelRecorridos>(`${B}recorridos_exportar`, { method: 'POST', body: '{}' });
 
 /** eco-8: la recepcionista de la página de reservas. */
 export const CLAVE_RECEPCION = `${B}recepcion`;

@@ -1,13 +1,15 @@
 import { useEffect, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import type { AccionEco, NovedadEco, NovedadesEco } from '@ecovita/shared';
+import { useAuth } from '@/auth/AuthContext';
 import { Boton, BotonIcono } from '@/kit';
 import { ponerConsulta, useConsulta } from '@/lib/consulta';
 import { rutaDeClave } from '../catalogo';
-import { abrirEco } from './abrir';
+import { abrirEco, pedirEco } from './abrir';
 import * as api from './api';
 import { encender } from './Campana';
 import { useNombreEco } from './identidad';
+import { sumarDeEquipo } from './recorridos/mios';
 
 const CADA_MS = 10 * 60_000;
 const TACTIL = 'pointer-coarse:min-h-12';
@@ -17,7 +19,7 @@ const TACTIL = 'pointer-coarse:min-h-12';
  * a la vez, abajo en una esquina, sin tapar la pantalla ni mover el foco; el que se cierra no vuelve. Lo decide la API.
  */
 export function AvisosEco() {
-  const navegar = useNavigate(), nombre = useNombreEco();
+  const navegar = useNavigate(), nombre = useNombreEco(), uid = useAuth().usuario?.id;
   const { datos } = useConsulta(api.CLAVE_NOVEDADES, api.novedades, { cadaMs: CADA_MS });
   const [destapada, setDestapada] = useState(false);
   const n = datos?.novedades[0], actual = useRef(n);
@@ -31,9 +33,10 @@ export function AvisosEco() {
   };
   const alVer = useRef(visto);
   alVer.current = visto;
+  useEffect(() => { if (uid) void sumarDeEquipo(uid); }, [uid]);
   // Al abrir a Eco se oye el resumen: el del aviso ya no hace falta
   useEffect(() => {
-    const al = () => { const x = actual.current; if (x?.tipo === 'dia' || x?.tipo === 'cierre') alVer.current(x); };
+    const al = () => { const x = actual.current; if (x && ['bienvenida', 'dia', 'cierre'].includes(x.tipo)) alVer.current(x); };
     window.addEventListener('eco:asistente', al);
     return () => window.removeEventListener('eco:asistente', al);
   }, []);
@@ -42,6 +45,7 @@ export function AvisosEco() {
     visto(x);
     if (a.tipo === 'modulo') navegar(rutaDeClave(a.clave));
     else if (a.tipo === 'ir') navegar(a.ruta);
+    else if (a.tipo === 'recorrido' && a.clave) pedirEco({ recorrido: a.clave });
   };
   const tapada = !!n?.tapada && !destapada;
   return (
