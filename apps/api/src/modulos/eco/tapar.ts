@@ -1,0 +1,101 @@
+import { sel, uno } from '@/lib/pg';
+import { NOMBRES_COMUNES } from './nombres';
+import { normalizar } from './texto';
+
+/**
+ * eco-7b · Lo que se le tapa a la IA de pago en una conversación libre: nombres de personas, correos, cédulas, teléfonos y
+ * expedientes. Cada uno sale como [nombre 1], [número 1]… y, cuando la IA contesta, Ecognia lo vuelve a poner: así una carta
+ * para un paciente sale completa y su nombre nunca se fue. Los montos, fechas y porcentajes sí salen: sin ellos no hay cuentas.
+ *
+ * Es nombre lo que coincide con un paciente, un nombre común, y lo que va con mayúscula después de «paciente», «señora»…
+ * Un personaje público («¿quién fue Juan Pablo Duarte?») pasa, salvo que un paciente se llame así.
+ */
+/** Nombres de personas que también son lugares o palabras de todos los días: solos, no se tapan. */
+const TAMBIEN_PALABRA = new Set(('santiago santo santos domingo francia cruz rosa luz sol mar leon flores blanco blanca negro castillo reyes paz rios mercedes dolores consuelo victoria milagros abril israel colon luna nova mota '
+  + 'torres rojas marte feliz familia frias guerrero moreno gloria angel jesus amparo soledad esperanza carmen monte montero mora valle campo campos marina america asia africa roma paris florencia belen romana vega '
+  + 'puerto plata samana azua bani moca bonao higuey barahona dominicana republica caribe mexico colombia venezuela espana cuba chile peru panama rico estados unidos para con sin por una uno los las del que como mas '
+  + 'ley salud clinica medico medica doctor doctora paciente pacientes caro clara claro franco franca bueno buena rey justo justa delgado delgada calvo rubio pena pina olivo ramos rosario trinidad encarnacion asuncion concepcion mateo san santa').split(' '));
+const TRATO = new Set(['paciente', 'pacientes', 'senor', 'senora', 'senorita', 'sr', 'sra', 'srta', 'don', 'dona', 'dr', 'dra', 'doctor', 'doctora', 'lic', 'licda', 'ing', 'llama', 'llamado', 'llamada', 'nombre', 'cliente', 'estimado', 'estimada', 'querido', 'querida']);
+const UNEN = new Set(['de', 'del', 'la', 'las', 'los', 'y']);
+/** Lo que se pregunta de alguien conocido. */
+const PUBLICO = /\b(quien|quienes) (es|son|fue|fueron|era|eran|invento|descubrio|escribio|pinto|gano)\b|\b(biografia|historia|vida|obra|obras|poema|poemas|libro|libros|cancion|canciones|pelicula|peliculas|frase|frases|teoria|gobierno|presidente|hospital|calle|avenida|universidad|ley) (de|del)\b/;
+const MESES = /^(enero|febrero|marzo|abril|mayo|junio|julio|agosto|septiembre|octubre|noviembre|diciembre|lunes|martes|miercoles|jueves|viernes|sabado|domingo)$/;
+
+const NUMEROS: [RegExp, string][] = [
+  [/[\w.+-]+@[\w-]+\.[\w.]*\w/gu, 'correo'],
+  [/(?<=\b(?:expediente|cédula|cedula|pasaporte|carnet|nss|afiliado)\s*(?:n[oº°]?\.?|número|numero|#|:)?\s*#?)[\p{L}]{0,6}-?\d[\d-]{2,}/giu, 'número'],
+  [/(?<!\d)\d{3}[-\s]?\d{7}[-\s]?\d(?!\d)/g, 'número'],
+  [/(?<!\d)(?:\+?1[-.\s]?)?\(?\d{3}\)?[-.\s]\d{3}[-.\s]\d{4}(?!\d)/g, 'número'],
+  [/(?<!\d)\+?\d{9,}(?!\d)/g, 'número'],
+  [/(?<![\d-])\d{3}-\d{4}(?![\d-])/g, 'número'],
+];
+
+interface Palabra { w: string; n: string; mayus: boolean; desde: number; hasta: number; corte: boolean }
+
+const palabras = (t: string): Palabra[] => {
+  let previa = 0;
+  return [...t.matchAll(/[\p{L}\p{M}'’]+(?:-\p{L}+)*/gu)].map((m) => {
+    const p = { w: m[0], n: normalizar(m[0]).replaceAll(' ', ''), mayus: /^\p{Lu}/u.test(m[0]), desde: m.index, hasta: m.index + m[0].length, corte: /[^\s]/.test(t.slice(previa, m.index)) && !/^\.?\s*$/.test(t.slice(previa, m.index)) };
+    previa = p.hasta;
+    return p;
+  });
+};
+
+/** Las palabras de estos textos que son parte del nombre de algún paciente. Si la base no contesta, falla: no sale nada. */
+async function dePacientes(textos: readonly string[]): Promise<ReadonlySet<string>> {
+  const p = [...new Set(textos.flatMap((t) => palabras(t).map((x) => x.n)))].filter((n) => n.length > 2 && !UNEN.has(n)).slice(0, 3000);
+  if (!p.length) return new Set();
+  const f = await sel<{ p: string }>(`SELECT DISTINCT w AS p FROM clinico.pacientes x,
+      unnest(string_to_array(sistema.sin_tildes(x.nombre || ' ' || coalesce(x.apellido, '')), ' ')) AS w WHERE w = ANY (:p::text[])`, { p });
+  return new Set(f.map((x) => x.p));
+}
+const hayPaciente = async (todas: string[]) => !!(await uno(`SELECT 1 AS si FROM clinico.pacientes x
+  WHERE string_to_array(sistema.sin_tildes(x.nombre || ' ' || coalesce(x.apellido, '')), ' ') @> :n::text[] LIMIT 1`, { n: todas }));
+
+/** Los nombres de un texto, tal como están escritos. */
+async function nombresDe(t: string, pac: ReadonlySet<string>): Promise<string[]> {
+  const ps = palabras(t), out: string[] = [], todoMayus = t === t.toUpperCase();
+  const conocido = (x: Palabra) => pac.has(x.n) || NOMBRES_COMUNES.has(x.n);
+  for (let i = 0; i < ps.length; i++) {
+    const trato = i > 0 && TRATO.has(ps[i - 1]!.n) && !ps[i]!.corte, a = ps[i]!;
+    const empieza = conocido(a) ? !(MESES.test(a.n) && !a.mayus) : trato && a.mayus && !todoMayus && !TRATO.has(a.n) && !UNEN.has(a.n);
+    if (!empieza) continue;
+    let j = i;
+    // «María de la Cruz Zorrilla»: sigue mientras haya nombres, o mayúsculas, unidos por «de la»
+    for (let k = i + 1; k < ps.length && !ps[k]!.corte && k - j <= 3; k++) {
+      const s = ps[k]!;
+      if (UNEN.has(s.n)) continue;
+      if (conocido(s) || (s.mayus && !todoMayus)) j = k; else break;
+    }
+    const grupo = ps.slice(i, j + 1), solo = grupo.length === 1;
+    if (solo && !trato && (TAMBIEN_PALABRA.has(a.n) || (!a.mayus && a.n.length < 4))) continue;
+    // «Santo Domingo», «Puerto Plata», «San Francisco de Macorís»: lugares
+    if (!trato && grupo.every((x) => TAMBIEN_PALABRA.has(x.n) || UNEN.has(x.n))) { i = j; continue; }
+    const con = grupo.filter((x) => !UNEN.has(x.n)).map((x) => x.n);
+    if (!solo && PUBLICO.test(normalizar(t.slice(Math.max(0, a.desde - 60), a.desde))) && !(await hayPaciente(con))) { i = j; continue; }
+    out.push(t.slice(a.desde, ps[j]!.hasta));
+    i = j;
+  }
+  return out;
+}
+
+const escapar = (s: string) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+
+/** Tapa lo mismo con la misma marca en toda la conversación. `propios` = lo que escribió la persona; `ajenos`, lo que contestó la IA. */
+export async function tapar(propios: readonly string[], ajenos: readonly string[] = []): Promise<{ propios: string[]; ajenos: string[]; devolver: (t: string) => string }> {
+  const marca = new Map<string, string>(), real = new Map<string, string>(), cuenta: Record<string, number> = {};
+  const poner = (que: string, tipo: string) => {
+    const k = `${tipo}:${normalizar(que) || que}`;
+    if (!marca.has(k)) { const m = `[${tipo} ${(cuenta[tipo] = (cuenta[tipo] ?? 0) + 1)}]`; marca.set(k, m); real.set(m, que); }
+    return marca.get(k)!;
+  };
+  const numeros = (t: string) => NUMEROS.reduce((s, [re, tipo]) => s.replace(re, (x) => poner(x, tipo)), t);
+  const sinNum = propios.map((t) => numeros(t.replace(/\[(nombre|número|correo) \d+\]/g, '[$1]')));
+  const pac = await dePacientes(sinNum), nombres: string[] = [];
+  for (const t of sinNum) nombres.push(...(await nombresDe(t, pac)));
+  // Los más largos primero: «Ana Pérez» antes que «Ana»
+  const unicos = [...new Set(nombres)].sort((a, b) => b.length - a.length);
+  for (const n of unicos) poner(n, 'nombre');
+  const quitar = (t: string) => unicos.reduce((s, n) => s.replace(new RegExp(`(?<![\\p{L}\\p{M}])${escapar(n)}(?![\\p{L}\\p{M}])`, 'gu'), () => poner(n, 'nombre')), t);
+  return { propios: sinNum.map(quitar), ajenos: ajenos.map((t) => quitar(numeros(t))), devolver: (t) => t.replace(/\[(?:nombre|número|correo) \d+\]/g, (m) => real.get(m) ?? m) };
+}

@@ -1,6 +1,7 @@
 import type { AccionEco, TemaEco } from '@ecovita/shared';
 import { Boton } from '@/kit';
 import { Elegir, Propuesta } from './Propuesta';
+import { RespuestaIa } from './RespuestaIa';
 import type { Turno, useEco } from './useEco';
 
 const BURBUJA = 'min-w-0 rounded-lg text-sm break-words';
@@ -51,7 +52,7 @@ export function Mensaje({ t, eco, ia, onTocar, onAccion, onOpinar, onReintentar 
   const r = t.respuesta, ofrecerIa = ia && !!r && !r.ia && !t.aIa && !!t.escrita && !r.propuesta && !r.elegir?.length && (r.resultado === 'no_entendida' || r.resultado === 'opciones' || t.opinion === false);
   return (
     <li className="flex min-w-0 scroll-mt-4 flex-col gap-4" data-turno={t.id}>
-      <p className={`${BURBUJA} m-0 max-w-11/12 self-end bg-primary px-4 py-2 text-primary-foreground`}><span className="sr-only">Preguntaste: </span>{t.pregunta}</p>
+      <p className={`${BURBUJA} m-0 max-w-11/12 self-end bg-primary px-4 py-2 whitespace-pre-line text-primary-foreground`}><span className="sr-only">Preguntaste: </span>{t.pregunta}</p>
       {!r && !t.error && <Pensando />}
       {t.error && (
         <div role="alert" className={`${BURBUJA} flex flex-col items-start gap-4 border border-border bg-card p-4`}>
@@ -61,10 +62,11 @@ export function Mensaje({ t, eco, ia, onTocar, onAccion, onOpinar, onReintentar 
       )}
       {r && (
         <div className={`${BURBUJA} flex flex-col gap-6 border border-border bg-card p-4 text-foreground`}>
-          <div className="flex flex-col gap-2">
+          <div className={r.ia === 'texto' ? 'sr-only' : 'flex flex-col gap-2'}>
             <h3 className="m-0 text-base font-semibold">{t.hecho ? (t.hecho.deshacer ? 'Hecho' : 'Sin cambios') : r.titulo}</h3>
-            {r.texto && !t.hecho && <p className="m-0 whitespace-pre-line"><Texto t={r.texto} /></p>}
+            {r.texto && !t.hecho && r.ia !== 'texto' && <p className="m-0 whitespace-pre-line"><Texto t={r.texto} /></p>}
           </div>
+          {r.ia === 'texto' && <RespuestaIa t={t} r={r} eco={eco} />}
           {r.propuesta && <Propuesta t={t} p={r.propuesta} eco={eco} onAccion={onAccion} />}
           {!!r.elegir?.length && <Elegir lista={r.elegir} onElegir={eco.elegir} />}
           {r.pasos.length > 0 && (
@@ -92,10 +94,10 @@ export function Mensaje({ t, eco, ia, onTocar, onAccion, onOpinar, onReintentar 
           {ofrecerIa && (
             <div className="flex flex-col items-start gap-2">
               <Boton variante="soft" tamano="sm" icono="sparkles" className="pointer-coarse:min-h-12" disabled={eco.pensando} onClick={() => eco.aLaIa(t)}>Preguntarle a la IA</Boton>
-              <p className="m-0 text-xs text-muted-foreground">Sale de Ecognia solo tu pregunta, sin nombres ni cédulas.</p>
+              <p className="m-0 text-xs text-muted-foreground">Sale de Ecognia solo lo que escribiste, sin nombres ni cédulas.</p>
             </div>
           )}
-          {r.ia && <p className="m-0 text-xs text-muted-foreground">{r.pasos.length || r.acciones.length ? 'La IA encontró el tema; la respuesta es de Ecognia.' : 'Lo contestó la IA. Puede equivocarse: revísalo antes de usarlo.'}</p>}
+          {r.ia === 'ecognia' && <p className="m-0 text-xs text-muted-foreground">La IA entendió tu pregunta; la respuesta es de Ecognia y no salió de aquí.</p>}
           {r.resultado === 'respuesta' && r.turno && <Opinion t={t} onOpinar={onOpinar} />}
         </div>
       )}
