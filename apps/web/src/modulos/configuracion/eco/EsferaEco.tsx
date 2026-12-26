@@ -27,7 +27,7 @@ function Muestra({ e }: { e: Esfera }) {
   return (
     <div className="flex flex-col gap-4">
       <div ref={caja} aria-hidden="true" className="grid grid-cols-3 gap-4 max-sm:gap-2">
-        <div className="eco-muestra col-span-2 row-span-2 grid min-w-0 place-items-center overflow-hidden rounded-md max-sm:col-span-3"><OrbeEco modo={modo} medida="muestra" traje={traje} /></div>
+        <div className="eco-muestra col-span-2 row-span-2 grid min-w-0 grid-cols-1 place-items-center overflow-hidden rounded-md max-sm:col-span-3"><OrbeEco modo={modo} medida="muestra" traje={traje} /></div>
         <div className="eco-muestra-clara grid min-h-24 place-items-center rounded-md border border-border max-sm:col-span-3 max-sm:hidden">{boton}</div>
         <div className="eco-muestra grid min-h-24 place-items-center rounded-md max-sm:hidden">{boton}</div>
       </div>

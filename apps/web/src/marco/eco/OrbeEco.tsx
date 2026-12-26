@@ -4,8 +4,8 @@ import { sinMovimiento } from './escena';
 import { Esfera, type ModoEsfera } from './esfera';
 import { leerTraje } from './traje';
 
-/** Lado del lienzo y radio de la esfera, en px. */
-const MEDIDAS = { chica: [40, 13, 'size-10 rounded-full'], muestra: [256, 72, 'size-64'] } as const;
+/** Lado del lienzo y radio de la esfera, en px. El de la muestra sobra por arriba y por abajo: así las ondas de la voz no se cortan a los lados. */
+const MEDIDAS = { chica: [40, 13, 'size-10 rounded-full'], muestra: [384, 72, '-my-16 size-96'] } as const;
 /**
  * La esfera fuera de la pantalla de Eco: la que acompaña un recorrido y la muestra de Configuraciones. Se mueve mientras habla.
  * `traje` cambia cuando cambia lo elegido, para volver a vestirla.
