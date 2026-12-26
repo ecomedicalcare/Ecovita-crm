@@ -1,17 +1,17 @@
 {
   "fecha": "2026-12-26",
   "totales": {
-    "hojas": 108,
-    "lineas": 8923,
-    "hex": 1132,
-    "important": 165,
-    "medias": 353,
+    "hojas": 106,
+    "lineas": 8757,
+    "hex": 1115,
+    "important": 162,
+    "medias": 345,
     "lineasPhp": 2443,
-    "hojasEnModulos": 41,
-    "variablesUnicas": 824,
-    "clasesPisadas": 141,
-    "estiloEnLinea": 338,
-    "hexEnTsxModulos": 246,
+    "hojasEnModulos": 39,
+    "variablesUnicas": 823,
+    "clasesPisadas": 137,
+    "estiloEnLinea": 318,
+    "hexEnTsxModulos": 231,
     "claseArbitraria": 0
   },
   "porCapa": {
@@ -58,15 +58,15 @@
       "medias": 6
     },
     "modulo": {
-      "hojas": 41,
-      "lineas": 4282,
-      "hex": 688,
-      "important": 75,
-      "medias": 169
+      "hojas": 39,
+      "lineas": 4115,
+      "hex": 671,
+      "important": 72,
+      "medias": 161
     },
     "otra": {
       "hojas": 2,
-      "lineas": 73,
+      "lineas": 74,
       "hex": 1,
       "important": 0,
       "medias": 1
@@ -118,9 +118,7 @@
     "modulos/plantillas/plantillas-3.css",
     "modulos/plantillas/plantillas.css",
     "modulos/reporte-salud/reporte-salud.css",
-    "modulos/seguros/seguros.css",
-    "modulos/vademecum/vademecum-2.css",
-    "modulos/vademecum/vademecum.css"
+    "modulos/seguros/seguros.css"
   ],
   "porModulo": {
     "medicolegal": {
@@ -158,12 +156,6 @@
       "lineasCss": 173,
       "hex": 23,
       "important": 0
-    },
-    "vademecum": {
-      "hojas": 2,
-      "lineasCss": 167,
-      "hex": 17,
-      "important": 3
     },
     "reporte-salud": {
       "hojas": 1,
@@ -274,6 +266,12 @@
       "important": 0
     },
     "tesoreria": {
+      "hojas": 1,
+      "lineasCss": 17,
+      "hex": 0,
+      "important": 0
+    },
+    "vademecum": {
       "hojas": 1,
       "lineasCss": 17,
       "hex": 0,
