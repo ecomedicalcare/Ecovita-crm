@@ -35,9 +35,9 @@ export function Area({ a, ocupado, copiar }: { a: EstadoMigracion['areas'][numbe
                 <Celda etiqueta="Copiadas" num>{r ? nf(r.enDestino) : '—'}</Celda>
                 <Celda etiqueta="Revisión">
                   <span className="flex flex-wrap gap-1">
-                    {t.enMysql === null ? <span className={APAGADO}>No existe en el sistema anterior · se omite</span>
+                    {r?.error ? <span title={r.error}><Insignia tono="peligro" icono="circle-x">{r.error.slice(0, 80)}</Insignia></span>
+                      : t.enMysql === null ? <span className={APAGADO}>No existe en el sistema anterior · se omite</span>
                       : !r ? <span className={APAGADO}>Sin copiar</span>
-                      : r.error ? <span title={r.error}><Insignia tono="peligro" icono="circle-x">{r.error.slice(0, 80)}</Insignia></span>
                         : <Insignia tono={cuadra ? 'ok' : 'aviso'} icono={cuadra ? 'check' : 'triangle-alert'}>{cuadra ? 'Cuadra' : `${nf(r.leidos - r.enDestino)} sin copiar`}</Insignia>}
                     {r?.huerfanos.map((h) => <span key={h.columna} title={`Ejemplos (id en MySQL): ${h.ejemplos.join(', ')}`}><Insignia tono="aviso" icono="link">{nf(h.n)} sin {h.columna}</Insignia></span>)}
                   </span>

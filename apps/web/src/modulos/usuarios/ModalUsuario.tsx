@@ -70,7 +70,11 @@ export function ModalUsuario({ abierto, editando, requisitos, onCerrar, onListo 
 
   const guardar = async (ev?: React.FormEvent) => {
     ev?.preventDefault();
-    if (!f.nombre.trim() || !f.email.trim() || (!e && !/^[a-zA-Z0-9._]{3,40}$/.test(f.username))) return toast('warn', 'Revisa nombre, usuario y correo.');
+    if (!f.nombre.trim() || !f.email.trim() || (!e && !/^[a-zA-Z0-9._]{3,40}$/.test(f.username))) {
+      // El foco va al primer campo obligatorio que falta (BTN-3, 26-dic-2026)
+      document.querySelector<HTMLInputElement>('[role="dialog"] input:required:invalid, [role="dialog"] input[aria-invalid="true"]')?.focus();
+      return toast('warn', 'Revisa nombre, usuario y correo.');
+    }
     setOcupado(true);
     try {
       if (e) {

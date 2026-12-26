@@ -65,7 +65,9 @@ function Resultados({ q, mods, atajos }: { q: string; mods: ReturnType<typeof MO
   return (
     <Apilado aria-live="polite">
       <h2 className={SUBTITULO}>Resultados para «{q}»</h2>
-      {m}{f}{a}
+      <div className="peer grid gap-6 empty:hidden">{m}{f}{a}</div>
+      {/* Sin coincidencias en ninguna sección: el contenedor queda vacío y aparece el aviso (BTN-7, 26-dic-2026) */}
+      <p className="m-0 hidden text-sm font-semibold text-foreground peer-empty:block">Sin resultados para «{q}».</p>
       <p className="m-0 flex flex-wrap items-center gap-2 text-sm text-muted-foreground [&_svg]:size-4"><Icono n="info" /> ¿No encuentras lo que buscas? Escríbenos desde <a className={ENLACE} href="#contacto">Contacto</a>.</p>
     </Apilado>
   );

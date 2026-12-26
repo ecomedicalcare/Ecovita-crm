@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { Aviso } from '@/components/ecognia/Bloques';
-import { CabeceraPagina, Cargando, Pagina, Vacio, nf, toast } from '@/kit';
+import { CabeceraPagina, Cargando, Pagina, Vacio, confirmar, nf, toast } from '@/kit';
 import { api } from '@/lib/api';
 import { useConsulta } from '@/lib/consulta';
 import { Conexion } from '../basedatos/Conexion';
@@ -20,10 +20,14 @@ export function PaginaMigracion() {
   const pendientes = d?.esquema.filter((m) => !m.aplicada).length ?? 0;
 
   const copiar = async (area: string) => {
+    // La copia escribe en la ficha de pacientes: se confirma antes (probador-botones BTN-1, 26-dic-2026)
+    const titulo = d?.areas.find((a) => a.clave === area)?.titulo ?? area;
+    if (!(await confirmar({ title: `¿Copiar ${titulo}?`, text: 'Trae las fichas del sistema anterior a Ecognia. Las que ya están se actualizan.', confirmButtonText: 'Copiar' })).isConfirmed) return;
     setOcupado(area);
     try {
       const r = await api<{ ok: boolean; informe: ResultadoMapa[] }>('/api/migracion/copiar', { method: 'POST', body: JSON.stringify({ area }) });
-      toast(r.ok ? 'ok' : 'warn', `${r.ok ? 'Copia completa' : 'Copia con errores'}: ${nf(r.informe.reduce((t, x) => t + x.escritos, 0))} filas.`);
+      const fallo = r.informe.find((x) => x.error)?.error;
+      toast(r.ok ? 'ok' : 'warn', `${r.ok ? 'Copia completa' : 'Copia con errores'}: ${nf(r.informe.reduce((t, x) => t + x.escritos, 0))} filas.${fallo ? ` ${fallo}` : ''}`);
     } catch (e) {
       toast('error', (e as Error).message);
     } finally {
