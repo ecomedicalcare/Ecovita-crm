@@ -16,7 +16,7 @@ export function TarjetaRecorrido({ v, caja, onOtro }: { v: VistaRecorrido; caja:
       <div className="flex flex-none items-center gap-2">
         <span className="flex-none max-xs:hidden"><OrbeEco modo={v.modo} /></span>
         <p className="m-0 mr-auto min-w-0 text-xs break-words text-muted-foreground">{paso ? <><span className="max-xs:sr-only">{r.titulo}</span> <span className="block">Paso {n} de {total}</span></> : 'Recorrido'}</p>
-        <BotonIcono icono="volume-2" etiqueta="Leer en voz alta" aria-pressed={v.voz} className={cn('pointer-coarse:size-12', v.voz && 'border-menta text-menta')} onClick={v.alternarVoz} />
+        {v.alternarVoz && <BotonIcono icono="volume-2" etiqueta="Leer en voz alta" aria-pressed={v.voz} className={cn('pointer-coarse:size-12', v.voz && 'border-menta text-menta')} onClick={v.alternarVoz} />}
         <BotonIcono icono="x" etiqueta="Salir del recorrido" className="pointer-coarse:size-12" onClick={v.salir} />
       </div>
       <div className="flex flex-none flex-col gap-2" aria-live="polite">

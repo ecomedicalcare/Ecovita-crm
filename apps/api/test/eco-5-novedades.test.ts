@@ -2,7 +2,7 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 type Fila = { encendidos: boolean; dia: string | null; cierre: string | null; semana: string | null; vistos: Record<string, number> };
-const m = vi.hoisted(() => ({ ahora: '2026-12-22 09:00:00', fila: null as unknown, puedeSemana: false, tarjetas: [] as unknown[], fallas: [] as string[], bienvenida: true, hizo: 0, apagados: [] as string[], total: 1000, ej: [] as { q: string; p: Record<string, unknown> }[] }));
+const m = vi.hoisted(() => ({ ahora: '2026-12-22 09:00:00', fila: null as unknown, puedeSemana: false, tarjetas: [] as unknown[], fallas: [] as string[], bienvenida: true, hizo: 0, apagados: [] as string[], saludo: {} as object, total: 1000, ej: [] as { q: string; p: Record<string, unknown> }[] }));
 vi.mock('@/lib/pg', () => ({
   uno: vi.fn(async (q: string) => (q.includes('eco_avisos') ? m.fila : { atendidas: 12, nuevos: 3 })),
   ej: vi.fn(async (q: string, p: Record<string, unknown>) => { m.ej.push({ q, p }); return 1; }), num: vi.fn(async () => m.hizo), sel: vi.fn(async () => []),
@@ -17,6 +17,8 @@ vi.mock('../src/modulos/agenda/dinero', () => ({ movimientos: async () => [{ mon
 vi.mock('../src/modulos/reportes/comercial', () => ({ totales: async (d: string) => ({ total: d === '2026-12-14' ? m.total : m.total && 800 }) }));
 vi.mock('../src/modulos/tesoreria/comun', () => ({ dinero: (v: number) => `RD$ ${v.toFixed(2)}` }));
 vi.mock('../src/modulos/eco/recorridos-ajustes', () => ({ ajustesRecorridos: async () => ({ bienvenida: m.bienvenida, apagados: m.apagados }) }));
+vi.mock('../src/modulos/eco/recorridos', () => ({ publicosDe: async () => new Set(['recepcion']) }));
+vi.mock('../src/modulos/eco/aspecto-ajustes', async () => { const { sanearAspecto } = await import('@ecovita/shared'); return { ajustesAspecto: async () => sanearAspecto({ saludo: m.saludo }) }; });
 vi.mock('../src/modulos/eco/voz-ajustes', () => ({ nombreEco: async () => 'Luna' }));
 vi.mock('../src/modulos/eco/resumen', () => ({ veSemana: async () => m.puedeSemana, resumenEco: async () => ({ frase: '', tarjetas: m.tarjetas, fallas: m.fallas }) }));
 
@@ -27,7 +29,7 @@ const t = (clave: string, valor: number, aviso = true, dinero = false) => ({ cla
 const HOY = '2026-12-22', LUNES = '2026-12-21';
 const fila = (x: Partial<Fila> = {}): Fila => ({ encendidos: true, dia: HOY, cierre: null, semana: LUNES, vistos: {}, ...x });
 const tipos = async () => (await novedades(q)).novedades.map((x) => x.tipo);
-beforeEach(() => { Object.assign(m, { ahora: `${HOY} 09:00:00`, fila: fila(), puedeSemana: false, tarjetas: [], fallas: [], bienvenida: true, hizo: 0, apagados: [], total: 1000, ej: [] }); });
+beforeEach(() => { Object.assign(m, { ahora: `${HOY} 09:00:00`, fila: fila(), puedeSemana: false, tarjetas: [], fallas: [], bienvenida: true, hizo: 0, apagados: [], saludo: {}, total: 1000, ej: [] }); });
 
 describe('la bienvenida (eco-11)', () => {
   it('sale una sola vez, antes que lo demás y con el nombre de la clínica; al cerrarla queda anotada', async () => {
@@ -59,8 +61,17 @@ describe('el día', () => {
     expect(r).toHaveLength(1);
     expect(r[0]).toMatchObject({ tipo: 'dia', titulo: 'Así va tu día', frase: 'Frase agenda. Frase pacs. Frase pacientes.', filas: [{ txt: 'INVENTARIO', valor: '3 por atender' }] });
     expect(JSON.stringify(r)).not.toMatch(/9,?000|5,?000/);
-    // Lo que acaba de contar es la medida para lo nuevo
+    // Lo que cuenta es la medida para lo nuevo solo cuando la persona lo cierra
+    expect(m.ej).toEqual([]);
+    await marcarVisto(q, { tipo: 'dia' });
     expect(JSON.parse(m.ej.at(-1)!.p.v as string)).toEqual({ ecf: 0, pacs: 2, inventario: 3 });
+  });
+  it('el saludo que nadie cerró no se traga lo nuevo cuando pasa su horario', async () => {
+    m.saludo = { desde: 8, hasta: 12 }; m.tarjetas = [t('ecf', 3)]; m.fila = fila({ dia: null, vistos: { ecf: 0 } }); m.ahora = `${HOY} 11:50:00`;
+    expect(await tipos()).toEqual(['dia']);
+    expect(m.ej).toEqual([]);
+    m.ahora = `${HOY} 12:05:00`;
+    expect(await tipos()).toEqual(['nuevo']);
   });
   it('sin nada que pueda ver, no dice nada', async () => { m.fila = null; m.bienvenida = false; expect(await tipos()).toEqual([]); });
   it('apagados: ni cuenta ni consulta nada', async () => {
@@ -119,7 +130,7 @@ describe('la tarde y la semana', () => {
 describe('lo que se guarda', () => {
   it('cada quien marca solo lo suyo, y de tarde el saludo vale por el cierre', async () => {
     await marcarVisto(q, { tipo: 'dia' });
-    expect(m.ej.at(-1)!.p).toEqual({ f: HOY, uid: 7 });
+    expect(m.ej.at(-1)!.p).toMatchObject({ f: HOY, uid: 7 });
     expect(m.ej.at(-1)!.q).not.toContain('cierre');
     m.ahora = `${HOY} 18:00:00`;
     await marcarVisto(q, { tipo: 'dia' });
@@ -134,5 +145,36 @@ describe('lo que se guarda', () => {
     expect(m.ej).toEqual([]);
     await expect(marcarVisto(q, { tipo: 'nuevo', clave: 'pacs', valor: -1 })).rejects.toThrow();
     await expect(ajustar(q, {})).rejects.toThrow();
+  });
+});
+
+describe('cuándo saluda (eco-12)', () => {
+  beforeEach(() => { m.fila = fila({ dia: null }); m.tarjetas = [t('pacs', 2)]; });
+  it('solo entre sus horas, en sus días y a quien le toca', async () => {
+    m.saludo = { desde: 8, hasta: 10 };
+    expect(await tipos()).toEqual(['dia']);
+    m.saludo = { desde: 10, hasta: 12 };
+    expect(await tipos()).toEqual([]);
+    m.saludo = { dias: [0, 6] }; // el 22 es martes
+    expect(await tipos()).toEqual([]);
+    m.saludo = { dias: [2], publico: ['medico'] };
+    expect(await tipos()).toEqual([]);
+    m.saludo = { dias: [2], publico: ['recepcion'] };
+    expect(await tipos()).toEqual(['dia']);
+  });
+  it('sin saludo, lo que ya estaba no es nuevo; lo que sube después sí', async () => {
+    m.saludo = { dia: false };
+    expect(await tipos()).toEqual([]);
+    expect(JSON.parse(m.ej.at(-1)!.p.v as string)).toEqual({ ecf: 0, pacs: 2, inventario: 0 });
+    m.fila = fila({ dia: null, vistos: { ecf: 0, pacs: 2, inventario: 0 } }); m.tarjetas = [t('pacs', 5)];
+    expect(await tipos()).toEqual(['nuevo']);
+  });
+  it('la tarde sale a su hora, o no sale', async () => {
+    m.fila = fila({ vistos: { pacs: 2 } }); m.ahora = `${HOY} 15:30:00`;
+    expect(await tipos()).toEqual([]);
+    m.saludo = { hora_cierre: 15 };
+    expect(await tipos()).toEqual(['cierre']);
+    m.saludo = { hora_cierre: 15, cierre: false };
+    expect(await tipos()).toEqual([]);
   });
 });

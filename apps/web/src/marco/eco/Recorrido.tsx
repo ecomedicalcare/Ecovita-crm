@@ -12,13 +12,14 @@ import { usePasos } from './recorridos/usePasos';
 import { TarjetaRecorrido } from './TarjetaRecorrido';
 import { useGuion } from './useGuion';
 import { useSenal } from './useSenal';
+import { useMio } from './traje';
 import { prepararVoz } from './voz';
 
 interface P { clave: string; voz: boolean; setVoz: (v: boolean) => void; onSalir: () => void; onOtro: () => void; onElegir: (clave: string) => void; onPreguntar: (t: TemaEco) => void; alCerrar: (e: Event) => void }
 /** Lo que pintan el panel (pantallas grandes) y la tarjeta (celular y tablet). */
 export interface VistaRecorrido {
   r: Datos; pasos: readonly Paso[] | null; n: number; total: number; fin: boolean; /** Al final, la primera parte sin ver (0 = las vio todas). */ falta: number; dice: { titulo: string; texto: string }; modo: ModoEsfera;
-  voz: boolean; alternarVoz: () => void; irA: (n: number) => void; salir: () => void; opinion: boolean | null; opinar: ((si: boolean) => void) | null; titulo: RefObject<HTMLHeadingElement | null>;
+  voz: boolean; alternarVoz: (() => void) | null; irA: (n: number) => void; salir: () => void; opinion: boolean | null; opinar: ((si: boolean) => void) | null; titulo: RefObject<HTMLHeadingElement | null>;
 }
 
 /** Quien la calla no la vuelve a oír sola, aunque la clínica la encienda en cada recorrido. Hasta recargar. */
@@ -54,6 +55,7 @@ function Andar({ r, voz, setVoz, onSalir, onOtro, onElegir, onPreguntar, alCerra
   const grande = useMedia('(width >= 64rem) and (height > 31.25rem)'), enLista = grande && lista;
   const hallado = usePasos(r, onSalir), pasos = hallado?.pasos ?? null, aMedias = !!hallado?.aMedias, [n, setN] = useState(0), [modo, setModo] = useState<ModoEsfera>('piensa');
   const foco = useRef<HTMLDivElement>(null), tarjeta = useRef<HTMLDivElement>(null), titulo = useRef<HTMLHeadingElement>(null);
+  const muda = useMio().callada;
   const guion = useGuion(setModo, voz, setVoz), { decir, reposar: callar } = guion;
   // 0 = presentación, 1…N = los pasos, N + 1 = el final
   const total = pasos?.length ?? 0, paso = n > 0 && n <= total ? pasos![n - 1]! : null, fin = !!pasos && n > total;
@@ -100,7 +102,7 @@ function Andar({ r, voz, setVoz, onSalir, onOtro, onElegir, onPreguntar, alCerra
   // Dentro del toque: Safari solo deja sonar lo que empezó con uno
   const irA = (x: number) => { if (voz) prepararVoz(); setN(Math.max(0, Math.min(total + 1, x))); };
   const v: VistaRecorrido = { r, pasos, n, total, fin, falta, dice, modo, voz, irA, salir: onSalir, titulo, opinion, opinar: completo ? decirOpinion : null,
-    alternarVoz: () => { callada = !guion.alternarVoz(); if (!callada) decir(enLista ? 'Elige un módulo para ver sus partes.' : dicho, true, false); } };
+    alternarVoz: muda ? null : () => { callada = !guion.alternarVoz(); if (!callada) decir(enLista ? 'Elige un módulo para ver sus partes.' : dicho, true, false); } };
   return (
     <D.Root open onOpenChange={(o) => !o && onSalir()}>
       <D.Portal>

@@ -4,6 +4,7 @@ import { ej, sel } from '@/lib/pg';
 import type { Quien } from '../agenda/comun';
 import { panelDe } from '../tablero/panel';
 import { temaPorId } from './guia';
+import { personalDe } from './aspecto-ajustes';
 import { ajustesRecorridos } from './recorridos-ajustes';
 import { puedeTema } from './responder';
 
@@ -28,9 +29,9 @@ export const hechosDe = async (uid: number): Promise<Set<ClaveRecorrido>> =>
   new Set((await sel<{ clave: ClaveRecorrido }>('SELECT clave FROM sistema.eco_recorridos WHERE usuario_id = :uid AND terminado_en IS NOT NULL', { uid })).map((f) => f.clave));
 
 export async function misRecorridos(q: Quien): Promise<MisRecorridos> {
-  const [a, hechos, suyos] = await Promise.all([ajustesRecorridos(), hechosDe(q.uid), publicosDe(q.uid, q.claims.rol)]);
+  const [a, hechos, suyos, mio] = await Promise.all([ajustesRecorridos(), hechosDe(q.uid), publicosDe(q.uid, q.claims.rol), personalDe(q.uid)]);
   const pendientes = CLAVES_RECORRIDO.filter((k) => leToca(a.obligatorios[k], suyos) && !a.apagados.includes(k) && !hechos.has(k) && veRecorrido(q, k));
-  return { hechos: [...hechos], pendientes, apagados: a.apagados, narrar: a.narrar, textos: a.textos };
+  return { hechos: [...hechos], pendientes, apagados: a.apagados, narrar: a.narrar && !mio.sin_voz, textos: a.textos };
 }
 
 /** Solo sobre lo suyo. */

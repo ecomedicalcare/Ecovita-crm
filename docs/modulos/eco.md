@@ -19,7 +19,8 @@ Plan: `docs/plan-eco-gratis.md`. Sin IA de pago ni servicios externos.
 | Rutas | `/api/eco/{identidad,voz}`, `/api/eco/admin/{voz,voces,probar_voz}`, `/api/eco/{inicio,resumen,novedades,preguntar,hacer,opinar,visto,ajustar}` (cualquier sesión) y `/api/eco/admin/{panel,ensenar,descartar,quitar}` |
 | Pantalla | `apps/web/src/marco/eco/`; se baja al abrirla. `PantallaEco` (vistas), `escena.ts` (dónde va la esfera), `esfera.ts` (el dibujo), `useGuion.ts` y `voz/` (lo que dice). Colores en `estilos/tokens-eco.css` |
 | Globito y ubicación | Tipos, turnos y ajustes en `shared/eco-globo.ts`. API: `globo.ts` (qué le dice a cada quien) y `globo-ajustes.ts` (`eco_globo` en configuración y tabla `sistema.eco_mensajes`, migración 163). Web: `marco/eco/{Flotante,Globo,useGlobo}`; panel en `configuracion/eco/{Globito,UbicacionEco,ModalMensaje}.tsx` |
-| Pruebas | `apps/api/test/eco-1-motor.test.ts`, `eco-1b-resumen.test.ts`, `eco-2-finanzas.test.ts`, `eco-4-guia.test.ts`, `eco-5-novedades.test.ts`, `eco-6-ordenes.test.ts`, `eco-6-acciones.test.ts`, `eco-11-recorridos.test.ts`, `e2e/flujos/66-eco-recorridos.spec.ts`, `e2e/flujos/55-eco.spec.ts`, `56-recorridos.spec.ts`, `61-eco-acciones.spec.ts`, `eco-9-habla.test.ts`, `eco-9-voz.test.ts`, `64-eco-voz.spec.ts`, `eco-10-globo.test.ts`, `65-eco-globo.spec.ts` |
+| Esfera, saludo y lo de cada quien | `shared/eco-esfera.ts` (opciones, horario del saludo). API: `aspecto-ajustes.ts` (`eco_aspecto` en configuración; lo personal, en `sistema.eco_avisos`, migración 166); rutas `/api/eco/mio` y `/api/eco/admin/aspecto`. Web: `marco/eco/traje.ts` (viste la página y el lienzo), `ModalMio.tsx`, tonos en `estilos/tokens-eco-esfera.css`; panel en `configuracion/eco/{EsferaEco,SaludoEco}.tsx` |
+| Pruebas | `apps/api/test/eco-12-aspecto.test.ts`, `apps/web/test/eco-esfera.test.ts`, `67-eco-esfera.spec.ts`, `eco-1-motor.test.ts`, `eco-1b-resumen.test.ts`, `eco-2-finanzas.test.ts`, `eco-4-guia.test.ts`, `eco-5-novedades.test.ts`, `eco-6-ordenes.test.ts`, `eco-6-acciones.test.ts`, `eco-11-recorridos.test.ts`, `e2e/flujos/66-eco-recorridos.spec.ts`, `e2e/flujos/55-eco.spec.ts`, `56-recorridos.spec.ts`, `61-eco-acciones.spec.ts`, `eco-9-habla.test.ts`, `eco-9-voz.test.ts`, `64-eco-voz.spec.ts`, `eco-10-globo.test.ts`, `65-eco-globo.spec.ts` |
 
 ## Qué hace
 - **Dónde se abre:** botón de la cabecera, menú de la cuenta (en el celular, dentro de un módulo) y Ctrl+K.
@@ -52,6 +53,15 @@ Plan: `docs/plan-eco-gratis.md`. Sin IA de pago ni servicios externos.
   - Tema o dato de Ecognia: contesta Eco, con sus permisos, y esa respuesta no vuelve a la IA.
   - Internet: con Claude o Gemini, y enseña las páginas que consultó. Internet e imágenes se apagan por separado en el panel.
   Lo que se tapa y cómo vuelve está en `eco/tapar.ts`. No escribe recetas, certificados, órdenes ni facturas: van en su módulo.
+- **Esfera y saludo (eco-12, Carlos, 26-dic-2026: «personalizar la esfera»):** en Configuraciones › Inteligencia › Asistente IA ›
+  «Esfera y saludo», solo superadministrador, con vista previa en vivo.
+  - Color (el de su personalidad o uno de ocho), estilo (red, ondas o anillos), tamaño, brillo y movimiento. **Un color nuevo** va en
+    `COLORES_ESFERA` y en `tokens-eco-esfera.css`; la prueba falla si no contrasta 3 a 1 en claro y en oscuro. El equipo que pide
+    menos movimiento manda siempre.
+  - Saludo: si dice cómo va el día y entre qué horas, si avisa por la tarde y desde qué hora, qué días y a qué paneles. Lo nuevo y el
+    resumen de la semana avisan siempre. Sin saludo, lo que Eco encuentra la primera vez es la medida, no algo nuevo.
+  - Cada persona, si la clínica lo permite (de fábrica, sí), silencia la voz, oculta el globito y mueve la esfera para sí misma con el
+    botón de ajustes de la pantalla de Eco. Si se deja de permitir, manda la clínica y lo suyo queda guardado.
 - **Quién terminó cada recorrido (eco-11, Carlos, 26-dic-2026: «que usuario culmino su recorrido»):** en Configuraciones ›
   Inteligencia › Asistente IA › «Recorridos», solo superadministrador. Por persona: cuántos lleva de los que puede abrir con sus
   permisos, los obligatorios que le faltan, la última vez y, en «Ver», cada uno con su paso y si le sirvió. Se filtra y se exporta

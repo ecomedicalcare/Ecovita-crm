@@ -1,0 +1,135 @@
+/*
+ * eco-12 (Carlos, 26-dic-2026) · Los colores, el tamaño y el brillo de la esfera de Eco (Configuraciones › Asistente IA › Esfera y
+ * saludo). traje.ts pone los atributos y el lienzo lee de aquí sus tonos. `luz` va sobre la noche y `hondo` sobre el blanco: los dos
+ * contrastan 3 a 1 o más (lo comprueba apps/web/test/eco-esfera.test.ts).
+ */
+:root,
+[data-eco-color='ecognia'] {
+  --eco-luz: #5eead4;
+  --eco-luz2: #818cf8;
+  --eco-hondo: #0d9488;
+  --eco-hondo2: #4f46e5;
+  --eco-pulso: #7dd3fc;
+}
+[data-eco-color='cielo'] {
+  --eco-luz: #7dd3fc;
+  --eco-luz2: #60a5fa;
+  --eco-hondo: #0284c7;
+  --eco-hondo2: #1d4ed8;
+  --eco-pulso: #a5f3fc;
+}
+[data-eco-color='esmeralda'] {
+  --eco-luz: #6ee7b7;
+  --eco-luz2: #2dd4bf;
+  --eco-hondo: #059669;
+  --eco-hondo2: #115e59;
+  --eco-pulso: #bef264;
+}
+[data-eco-color='ambar'] {
+  --eco-luz: #fcd34d;
+  --eco-luz2: #fb923c;
+  --eco-hondo: #b45309;
+  --eco-hondo2: #9a3412;
+  --eco-pulso: #fef08a;
+}
+[data-eco-color='coral'] {
+  --eco-luz: #fdba9a;
+  --eco-luz2: #fb7185;
+  --eco-hondo: #e0533d;
+  --eco-hondo2: #9f1239;
+  --eco-pulso: #fde68a;
+}
+[data-eco-color='rosa'] {
+  --eco-luz: #f9a8d4;
+  --eco-luz2: #c084fc;
+  --eco-hondo: #db2777;
+  --eco-hondo2: #7e22ce;
+  --eco-pulso: #fbcfe8;
+}
+[data-eco-color='violeta'] {
+  --eco-luz: #c4b5fd;
+  --eco-luz2: #a78bfa;
+  --eco-hondo: #7c3aed;
+  --eco-hondo2: #3730a3;
+  --eco-pulso: #f0abfc;
+}
+[data-eco-color='plata'] {
+  --eco-luz: #e2e8f0;
+  --eco-luz2: #94a3b8;
+  --eco-hondo: #64748b;
+  --eco-hondo2: #334155;
+  --eco-pulso: #ffffff;
+}
+[data-eco-tamano='chica'] {
+  --eco-lado: max(3rem, 48px);
+  --eco-tam: 0.75;
+}
+[data-eco-tamano='mediana'] {
+  --eco-lado: max(3.5rem, 56px);
+  --eco-tam: 1;
+}
+[data-eco-tamano='grande'] {
+  --eco-lado: max(4.5rem, 72px);
+  --eco-tam: 1.2;
+}
+/* El reflejo de la chica según el estilo. Van como variables: en la muestra de Configuraciones manda lo elegido, no la página */
+[data-eco-estilo='red'] {
+  --eco-aro: 0 solid transparent;
+  --eco-reflejo: conic-gradient(transparent 0 55%, rgb(255 255 255 / 0.55) 78%, transparent 92%);
+  --eco-gira: none;
+}
+[data-eco-estilo='ondas'] {
+  --eco-aro: 0 solid transparent;
+  --eco-reflejo: repeating-radial-gradient(
+    circle at 36% 30%,
+    transparent 0 14%,
+    rgb(255 255 255 / 0.4) 17%,
+    transparent 20%
+  );
+  --eco-gira: none;
+}
+[data-eco-estilo='anillos'] {
+  --eco-aro: 2px solid rgb(255 255 255 / 0.7);
+  --eco-reflejo: none;
+  --eco-gira: rotate(-24deg) scaleY(0.36);
+}
+/* La de abajo a la derecha: el botón nunca baja de 48 px */
+@utility eco-lado {
+  width: var(--eco-lado, max(3.5rem, 56px));
+  height: var(--eco-lado, max(3.5rem, 56px));
+}
+@utility eco-lado-orbe {
+  width: calc(var(--eco-lado, max(3.5rem, 56px)) - 0.5rem);
+  height: calc(var(--eco-lado, max(3.5rem, 56px)) - 0.5rem);
+}
+/* Esfera chica (cabecera, abajo a la derecha, avisos): el núcleo con la luz arriba y un reflejo que gira */
+@utility eco-orbe {
+  border-radius: 9999px;
+  background: radial-gradient(
+    circle at 36% 30%,
+    #fff 0 6%,
+    var(--eco-luz) 24%,
+    var(--eco-hondo) 52%,
+    var(--eco-hondo2) 100%
+  );
+  filter: brightness(calc(0.7 + 0.3 * var(--eco-brillo, 1)));
+  box-shadow:
+    0 0 0 3px color-mix(in srgb, var(--eco-hondo) 16%, transparent),
+    0 0 calc(12px * var(--eco-brillo, 1)) color-mix(in srgb, var(--eco-hondo2) 45%, transparent);
+}
+@utility eco-orbe-luz {
+  border: var(--eco-aro, 0 solid transparent);
+  border-radius: 9999px;
+  background: var(--eco-reflejo, conic-gradient(transparent 0 55%, rgb(255 255 255 / 0.55) 78%, transparent 92%));
+  transform: var(--eco-gira, none);
+  animation-play-state: var(--eco-corre, running);
+}
+/* Muestras de Configuraciones: la noche donde vive Eco y la página en claro, con cualquier tema */
+@utility eco-muestra {
+  background:
+    radial-gradient(circle at 15% 0, rgb(13 148 136 / 0.26), transparent 46%),
+    radial-gradient(circle at 90% 105%, rgb(79 70 229 / 0.3), transparent 50%), var(--color-noche-2);
+}
+@utility eco-muestra-clara {
+  background: #fff;
+}

@@ -19,6 +19,8 @@ import { Recorrido } from './Recorrido';
 import { Redactar } from './Redactar';
 import { Recorridos } from './Recorridos';
 import { Resultados } from './Resultados';
+import { useMio } from './traje';
+import { ModalMio } from './ModalMio';
 import { useEco } from './useEco';
 import { useGuion } from './useGuion';
 import type { Dicho } from './voz';
@@ -35,7 +37,8 @@ export function PantallaEco({ abierto, onCerrar, pedido }: { abierto: boolean; o
   // Solo la pantalla, nunca el número del registro abierto
   const pagina = useLocation().pathname.replace(/\/(?=[^/]*\d).*$/, '') || '/', eco = useEco(pagina);
   // La voz empieza apagada; si la enciende, sigue así al volver a abrir (hasta recargar)
-  const [voz, setVoz] = useState(false);
+  const [encendida, setVoz] = useState(false), muda = useMio().callada, voz = encendida && !muda;
+  useEffect(() => { if (muda) setVoz(false); }, [muda]);
   const [recorrido, setRecorrido] = useState<string | null>(null), [vista0, setVista0] = useState<Vista>('esfera');
   const volver = useRef<() => void>(() => undefined);
   // Primero la esfera regresa a su botón y luego se cierra el fondo
@@ -73,7 +76,7 @@ function alCerrar(e: Event) {
 interface P { eco: ReturnType<typeof useEco>; pagina: string; onCerrar: () => void; onIrse: () => void; volver: { current: () => void }; abierto: boolean; voz: boolean; setVoz: (v: boolean) => void; vista0: Vista; onRecorrer: (clave: string) => void }
 
 function Interior({ eco, pagina, onCerrar, onIrse, volver, abierto, voz, setVoz, vista0, onRecorrer }: P) {
-  const nombre = useNombreEco(), navegar = useNavigate(), raiz = useRef<HTMLDivElement>(null), lienzo = useRef<HTMLCanvasElement>(null), escena = useRef<Escena | null>(null);
+  const nombre = useNombreEco(), { callada, ajusta, esfera: traje } = useMio(), [ajustes, setAjustes] = useState(false), navegar = useNavigate(), raiz = useRef<HTMLDivElement>(null), lienzo = useRef<HTMLCanvasElement>(null), escena = useRef<Escena | null>(null);
   const [vista, setVista] = useState<Vista>(vista0), [elegida, setElegida] = useState<string | null>(null), [salidas, setSalidas] = useState(0);
   const [raton] = useState(() => matchMedia('(pointer: fine)').matches);
   const guion = useGuion(useCallback((m) => { if (escena.current) escena.current.esfera.modo = m; }, []), voz, setVoz);
@@ -92,6 +95,8 @@ function Interior({ eco, pagina, onCerrar, onIrse, volver, abierto, voz, setVoz,
     return () => { clearTimeout(id); e?.fin(); escena.current = null; };
   }, []); // eslint-disable-line react-hooks/exhaustive-deps
 
+  // Lo elegido en Configuraciones viste la página; el lienzo lo lee un instante después
+  useEffect(() => { const id = setTimeout(() => escena.current?.vestir(), 60); return () => clearTimeout(id); }, [traje]);
   // Si se vuelve a abrir mientras se estaba cerrando, la esfera regresa a su sitio
   useEffect(() => { if (abierto) escena.current?.quedarse(); }, [abierto]);
 
@@ -179,9 +184,11 @@ function Interior({ eco, pagina, onCerrar, onIrse, volver, abierto, voz, setVoz,
           <Alternar etiqueta={`Cómo ver a ${nombre}`} valor={vista === 'detalle' ? 'esfera' : vista} opciones={[{ valor: 'esfera', etiqueta: 'Esfera' }, { valor: 'chat', etiqueta: 'Chat' }, { valor: 'recorridos', etiqueta: 'Recorridos' }]} onCambiar={(v) => (v === 'chat' ? chat() : v === 'recorridos' ? guiar() : esfera())} />
         </div>
         <Campana />
-        <BotonIcono icono="volume-2" etiqueta="Leer en voz alta" aria-pressed={voz} className={cn('pointer-coarse:size-12', voz && 'border-menta text-menta')} onClick={conVoz} />
+        {ajusta && <BotonIcono icono="sliders-horizontal" etiqueta={`Ajustar a ${nombre} a tu manera`} className="pointer-coarse:size-12" onClick={() => setAjustes(true)} />}
+        {!callada && <BotonIcono icono="volume-2" etiqueta="Leer en voz alta" aria-pressed={voz} className={cn('pointer-coarse:size-12', voz && 'border-menta text-menta')} onClick={conVoz} />}
         <BotonIcono icono="x" etiqueta="Cerrar" data-eco-cerrar="" className="pointer-coarse:size-12" onClick={onCerrar} />
       </header>
+      {ajustes && <ModalMio onCerrar={() => setAjustes(false)} />}
 
       {/* En pantallas muy chicas todo se desliza junto: la esfera, los resultados y la frase */}
       <main data-eco-ventana className="relative flex min-h-0 flex-1 flex-col gap-4 overflow-y-auto scroll-oculto max-xs:gap-2 md:gap-6 apaisado:gap-2">

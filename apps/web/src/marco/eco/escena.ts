@@ -1,4 +1,5 @@
 import { Esfera, type Hilo, type Lugar } from './esfera';
+import { leerTraje, type Traje } from './traje';
 
 /**
  * La escena de Eco (eco-1b): pone la esfera en el hueco que le deja la pantalla ([data-eco-hueco]) y la une con un hilo a
@@ -21,13 +22,13 @@ export function origenEco(): Lugar {
   return r ? { x: r.left + r.width / 2, y: r.top + r.height / 2, r: CHICA } : { x: innerWidth / 2, y: innerHeight / 2, r: CHICA };
 }
 
-export interface Escena { esfera: Esfera; colocar: () => void; volver: () => void; quedarse: () => void; fin: () => void }
+export interface Escena { esfera: Esfera; vestir: () => void; colocar: () => void; volver: () => void; quedarse: () => void; fin: () => void }
 
 export function montarEscena(cv: HTMLCanvasElement, raiz: HTMLElement): Escena | null {
   const ctx = cv.getContext('2d');
   if (!ctx) return null;
-  const esfera = new Esfera(ctx, sinMovimiento), origen = origenEco();
-  let raf = 0, sucia = true, yendose = false;
+  const esfera = new Esfera(ctx, sinMovimiento, leerTraje(cv)), origen = origenEco();
+  let traje: Traje = leerTraje(cv), raf = 0, sucia = true, yendose = false;
   const fondo = raiz.parentElement ?? raiz;
   fondo.style.setProperty('--eco-x', `${origen.x}px`);
   fondo.style.setProperty('--eco-y', `${origen.y}px`);
@@ -45,7 +46,7 @@ export function montarEscena(cv: HTMLCanvasElement, raiz: HTMLElement): Escena |
     sucia = true;
     if (yendose) return;
     const h = raiz.querySelector('[data-eco-hueco]')?.getBoundingClientRect();
-    if (h) esfera.ir({ x: h.left + h.width / 2, y: h.top + h.height / 2, r: Math.min(190, Math.min(h.width, h.height) / 2.5) });
+    if (h) esfera.ir({ x: h.left + h.width / 2, y: h.top + h.height / 2, r: Math.min(190, Math.min(h.width, h.height) / 2.5) * traje.tam });
     const hilos = new Map<string, Hilo>(), ancha = matchMedia('(min-width: 48rem)').matches, caja = raiz.querySelector('[data-eco-ventana]')?.getBoundingClientRect();
     raiz.querySelectorAll<HTMLElement>('[data-eco-hilo]').forEach((el) => {
       const r = el.getBoundingClientRect(), izq = el.dataset.ecoHilo === 'izq', y = r.top + 28;
@@ -57,7 +58,7 @@ export function montarEscena(cv: HTMLCanvasElement, raiz: HTMLElement): Escena |
   };
   const paso = (t: number) => {
     raf = requestAnimationFrame(paso);
-    const quieta = sinMovimiento();
+    const quieta = esfera.quieto();
     if (document.hidden || (quieta && !sucia)) return;
     sucia = false;
     ctx.clearRect(0, 0, W, H);
@@ -79,6 +80,7 @@ export function montarEscena(cv: HTMLCanvasElement, raiz: HTMLElement): Escena |
   raf = requestAnimationFrame(paso);
   return {
     esfera, colocar,
+    vestir: () => { traje = leerTraje(cv); esfera.vestir(traje); colocar(); },
     volver: () => { yendose = true; esfera.unir(new Map()); esfera.modo = 'reposo'; esfera.ir(origenEco()); sucia = true; },
     quedarse: () => { if (yendose) { yendose = false; colocar(); } },
     fin: () => { cancelAnimationFrame(raf); ro.disconnect(); window.removeEventListener('pointermove', mirar); raiz.removeEventListener('scroll', colocar, { capture: true }); },
