@@ -31,7 +31,7 @@ export function Recursos() {
         <Campo etiqueta="Nota" maxLength={300} placeholder="Opcional" value={ed.notas} onChange={(e) => setEd({ ...ed, notas: e.target.value })} />
         <div className="flex flex-wrap justify-end gap-2">
           {ed.id && <Boton onClick={() => setEd(VACIO)}>Cancelar</Boton>}
-          <Boton variante="primary" icono={ed.id ? 'save' : 'plus'} ocupado={ocupado} disabled={ed.nombre.trim().length < 2} onClick={() => void guardar({ ...ed, activo: true })}>{ed.id ? 'Guardar sala o equipo' : 'Agregar sala o equipo'}</Boton>
+          <Boton variante="soft" icono={ed.id ? 'save' : 'plus'} ocupado={ocupado} disabled={ed.nombre.trim().length < 2} onClick={() => void guardar({ ...ed, activo: true })}>{ed.id ? 'Guardar sala o equipo' : 'Agregar sala o equipo'}</Boton>
         </div>
       </div>
       {!datos?.length ? <p className={AYUDA}><Icono n="info" /> Todavía no hay salas ni equipos. Agrega uno y elígelo en el ítem que lo usa (Finanzas › Ítems).</p> : (

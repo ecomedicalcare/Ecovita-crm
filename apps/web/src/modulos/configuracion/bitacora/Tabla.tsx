@@ -15,7 +15,7 @@ function Fila({ x, ver, persona }: { x: FilaBitacora; ver: (id: number) => void;
       <CeldaPrincipal inicio={<span className="grid size-9 flex-none place-items-center rounded-xl bg-k/12 text-k [&_svg]:size-4.5" style={{ ['--k' as string]: c }} title={l}><Icono n={ic} /></span>}
         nombre={<span className="line-clamp-2 wrap-anywhere">{x.descripcion || x.accion}</span>}
         detalle={<span className="flex flex-wrap items-center gap-1"><Codigo>{x.accion}</Codigo>{x.cambios && <span className="ml-1 inline-flex items-center gap-1 text-2xs text-primary [&_svg]:size-3"><Icono n="git-compare" /> antes / después</span>}</span>} />
-      <Celda etiqueta="Persona">{x.uid ? <button type="button" className="border-0 bg-transparent p-0 text-left font-bold text-foreground underline decoration-dotted underline-offset-3" onClick={() => persona(x.uid!)} title="Filtrar por esta persona">{x.usuario}</button> : <b>{x.usuario}</b>}<small className={PEQUENO}>{x.rol}</small></Celda>
+      <Celda etiqueta="Persona">{x.uid ? <button type="button" className="border-0 bg-transparent p-0 text-left pointer-coarse:min-h-12 font-bold text-foreground underline decoration-dotted underline-offset-3" onClick={() => persona(x.uid!)} title="Filtrar por esta persona">{x.usuario}</button> : <b>{x.usuario}</b>}<small className={PEQUENO}>{x.rol}</small></Celda>
       <Celda etiqueta="Módulo"><Insignia>{x.modulo || '—'}</Insignia></Celda>
       <Celda etiqueta="Cuándo"><b>{fh(x.fecha)}</b><small className={PEQUENO}>{x.ip || 'sin IP'}</small></Celda>
       <CeldaAcciones><BotonIcono icono="eye" etiqueta="Ver el detalle" onClick={() => ver(x.id)} /></CeldaAcciones>

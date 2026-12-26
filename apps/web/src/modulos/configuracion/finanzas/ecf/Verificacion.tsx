@@ -22,7 +22,7 @@ export function Verificacion({ e, pendientes, recargar }: { e: EstadoEcf; pendie
   };
   return <>
     <div className="flex min-w-0 flex-wrap items-center gap-3 [&_small]:text-xs [&_small]:text-muted-foreground">
-      <Boton variante="primary" icono="send" ocupado={oc} disabled={oc || pendientes > 0} onClick={() => void correr()}>{r ? 'Probar de nuevo' : 'Probar conexión con la DGII'}</Boton>
+      <Boton variante="soft" icono="send" ocupado={oc} disabled={oc || pendientes > 0} onClick={() => void correr()}>{r ? 'Probar de nuevo' : 'Probar conexión con la DGII'}</Boton>
       {pendientes > 0 ? <span className="text-xs text-destructive-texto">Guarda los cambios antes de verificar.</span>
         : r && <small>{`Última: ${fh(r.fecha)}${r.por ? ` · ${r.por}` : ''} · ${r.conector === 'directo' ? 'directo DGII' : 'proveedor'} · ${r.ambiente}`}{!e.vigente && r.ok ? ' · cambió la configuración: verifica de nuevo' : ''}</small>}
     </div>

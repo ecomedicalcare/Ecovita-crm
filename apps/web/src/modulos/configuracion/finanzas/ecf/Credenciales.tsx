@@ -32,7 +32,7 @@ export function Certificado({ e, recargar }: { e: EstadoEcf; recargar: () => voi
         <input ref={ref} type="file" accept=".p12,.pfx" hidden onChange={(x) => setArchivo(x.target.files?.[0] ?? null)} /></div>
       <Campo etiqueta="Clave del certificado" type="password" autoComplete="new-password" value={clave} onChange={(x) => setClave(x.target.value)} placeholder="La que te dio la entidad certificadora" />
     </div>
-    <Boton variante="primary" icono="shield-check" ocupado={oc} disabled={!archivo || oc} onClick={() => void subir()}>Comprobar y guardar el certificado</Boton>
+    <Boton variante="soft" icono="shield-check" ocupado={oc} disabled={!archivo || oc} onClick={() => void subir()}>Comprobar y guardar el certificado</Boton>
     <p className={AYUDA}>Se abre en el servidor para comprobar la clave y la vigencia; se guarda cifrado y nunca se descarga ni se muestra.</p>
   </>;
 }
@@ -54,7 +54,7 @@ export function Proveedor({ s, e, recargar }: { s: Seccion; e: EstadoEcf; recarg
     </div>
     <h4 className={cn(SUBTITULO, 'flex items-center gap-2 [&_svg]:size-4')}><Icono n="key-round" /> Clave de la API {e.clave_api && <Insignia tono="ok">Guardada</Insignia>}</h4>
     <div className="flex w-full min-w-0 flex-wrap items-end gap-2"><Campo className="min-w-0 flex-1 basis-64" type="password" autoComplete="new-password" value={clave} onChange={(x) => setClave(x.target.value)} placeholder={e.clave_api ? 'Escribe una nueva para reemplazarla' : 'Pega la clave que te dio el proveedor'} aria-label="Clave de la API" />
-      <Boton variante="primary" icono="save" ocupado={oc} disabled={clave.trim().length < 8 || oc} onClick={() => void guardar()}>Guardar clave</Boton></div>
+      <Boton variante="soft" icono="save" ocupado={oc} disabled={clave.trim().length < 8 || oc} onClick={() => void guardar()}>Guardar clave</Boton></div>
     <p className={AYUDA}>Las rutas y la forma de autenticar las da la documentación de tu proveedor. La clave se guarda cifrada y no se vuelve a mostrar.</p>
   </>;
 }

@@ -59,17 +59,17 @@ export const MUESTRA = 'flex min-w-0 flex-col gap-2 rounded-2xl border border-bo
 /** Medidas en fila (ancho, alto…) con su nota al lado (era .cfg-dims). */
 export const MEDIDAS = 'flex min-w-0 flex-wrap items-end gap-4 [&>small]:flex-1 [&>small]:basis-56';
 /** Nota de una línea con su ícono y fondo suave (era .cfg-hp-nota). */
-export const NOTA_ICONO = 'm-0 flex min-w-0 items-center gap-2 rounded-lg bg-muted/60 px-3 py-2 text-sm [&>svg]:flex-none';
+export const NOTA_ICONO = 'm-0 flex min-w-0 items-center gap-2 rounded-md bg-muted/60 p-2 text-sm [&>svg]:flex-none';
 /** Ícono al inicio de una fila de lista (sucursal, secuencia, impuesto…). */
-export const ICONO_FILA = 'grid size-9 flex-none place-items-center rounded-xl bg-primary/12 text-primary [&_svg]:size-4.5';
+export const ICONO_FILA = 'grid size-8 flex-none place-items-center rounded-md bg-primary/12 text-primary [&_svg]:size-4';
 /** Fila de una lista corta (tipos, avisos): fondo suave, el texto crece y las acciones al final. */
-export const ITEM = 'flex min-w-0 flex-wrap items-center gap-x-3 gap-y-2 rounded-xl bg-muted/60 px-3 py-2';
+export const ITEM = 'flex min-w-0 flex-wrap items-center gap-2 rounded-md bg-muted/60 p-2';
 /** Texto de un ITEM: título y detalle apilados. */
 export const ITEM_TEXTO = 'flex min-w-0 flex-1 basis-32 flex-col text-sm [&_b]:wrap-anywhere [&_small]:text-xs [&_small]:text-muted-foreground';
 /** Tono de la insignia del kit para los tonos de siempre de shared (`ok`, `warn`, `danger`, `info`). */
 export const TONO: Record<string, 'neutro' | 'ok' | 'aviso' | 'peligro' | 'info'> = { '': 'neutro', ok: 'ok', warn: 'aviso', danger: 'peligro', info: 'info', viol: 'info' };
 /** Resultado de una prueba o aviso corto con su ícono (era .cfg-hub-res): bien, mal o dato. */
-const RES = 'm-0 flex min-w-0 items-start gap-2 rounded-xl px-3 py-2 text-xs [&>svg]:mt-px [&>svg]:flex-none';
+const RES = 'm-0 flex min-w-0 items-start gap-2 rounded-md p-2 text-xs [&>svg]:mt-px [&>svg]:flex-none';
 export const RES_OK = `${RES} bg-ok/12 [&>svg]:text-ok-texto`;
 export const RES_MAL = `${RES} bg-aviso/12 [&>svg]:text-aviso-texto`;
 export const RES_INFO = `${RES} bg-info/12 [&>svg]:text-info-texto`;
@@ -80,4 +80,4 @@ export const tonoUso = (pct: number) => (pct >= 90 ? 'bg-destructive' : pct >= 7
 export const SERIE = 'inline-grid h-9 min-w-11 flex-none place-items-center rounded-xl bg-primary px-1.5 text-xs font-extrabold text-primary-foreground';
 /** Índice de una sección larga (Horarios, Notificaciones, PACS…): fila pegada arriba con un enlace por tarjeta. */
 export const NAV_SECCIONES =
-  'sticky top-18 z-20 flex gap-1 overflow-x-auto rounded-2xl border border-border bg-card/88 p-1 backdrop-blur-md [&>a]:inline-flex [&>a]:flex-none [&>a]:items-center [&>a]:gap-1.5 [&>a]:rounded-lg [&>a]:px-3 [&>a]:py-2 [&>a]:text-sm [&>a]:font-bold [&>a]:text-muted-foreground [&>a]:no-underline [&>a:hover]:bg-primary/10 [&>a:hover]:text-foreground [&>a:focus-visible]:bg-primary/10';
+  'sticky top-18 z-20 flex gap-2 overflow-x-auto rounded-lg border border-border bg-card/88 p-2 backdrop-blur-md [&>a]:inline-flex [&>a]:flex-none [&>a]:items-center [&>a]:gap-2 [&>a]:rounded-md [&>a]:p-2 [&>a]:text-sm [&>a]:font-bold [&>a]:text-muted-foreground [&>a]:no-underline [&>a:hover]:bg-primary/10 [&>a:hover]:text-foreground [&>a:focus-visible]:bg-primary/10';

@@ -25,13 +25,13 @@ export function Permisos() {
     const mods = MODS.map((m) => ({ ...m, on: todos ? m.p.length : m.p.filter((p) => v[p.k]).length })).filter((m) => m.on > 0);
     const on = todos ? TOTAL : mods.reduce((t, m) => t + m.on, 0), pct = Math.round((on / Math.max(1, TOTAL)) * 100);
     return (
-      <Caja key={rol} libre clase="flex min-w-0 flex-col gap-3 p-4" style={{ ['--k' as string]: c }}>
+      <Caja key={rol} clase="gap-2" style={{ ['--k' as string]: c }}>
         <header className="flex min-w-0 items-center gap-3"><span className={ICONO_TONO}><Icono n={ic} /></span>
           <div className="min-w-0 flex-1"><h3 className="m-0 text-base font-bold">{n}</h3><p className="m-0 text-xs text-muted-foreground">{desc}</p></div>
           <span className={ANILLO} style={{ ['--p' as string]: pct }} role="img" aria-label={`${on} de ${TOTAL} permisos`}><i className={`${ANILLO_CENTRO} text-xs`}>{on}/{TOTAL}</i></span></header>
         <small className="inline-flex items-center gap-1.5 text-xs text-muted-foreground [&_svg]:size-3.5"><Icono n="users-round" /> {nf(por[rol] ?? 0)} cuenta{por[rol] === 1 ? '' : 's'} con este rol</small>
         {mods.length ? <ul className="m-0 grid max-h-60 list-none grid-cols-1 gap-1.5 overflow-auto p-0 sm:grid-cols-2">{mods.map((m) => (
-          <li key={m.m} className="flex min-w-0 items-center gap-2 rounded-lg bg-k/10 px-2 py-1.5 text-xs [&_svg]:size-3.5 [&_svg]:flex-none [&_svg]:text-k" style={{ ['--k' as string]: m.c }}>
+          <li key={m.m} className="flex min-w-0 items-center gap-2 rounded-md bg-k/10 p-2 text-xs [&_svg]:size-3.5 [&_svg]:flex-none [&_svg]:text-k" style={{ ['--k' as string]: m.c }}>
             <Icono n={m.ico} /><span className="min-w-0 flex-1 truncate">{m.l}</span><b className="tabular-nums text-muted-foreground">{m.on}/{m.p.length}</b></li>))}</ul>
           : <p className={AYUDA}>Sin permisos: solo podrá entrar a su perfil.</p>}
       </Caja>);

@@ -66,7 +66,7 @@ export function Conexion({ d, onToken }: { d: DatosTurnos; onToken: (t: string) 
           <div className={BOTONES}><Boton variante="ghost" icono="copy" onClick={() => void copiar()}>Copiar</Boton>
             <BotonEnlace variante="ghost" icono="external-link" href={url} target="_blank" rel="noopener">Abrir pantalla</BotonEnlace>
             <Boton variante="danger" icono="refresh-cw" ocupado={ocupado} onClick={() => void generar()}>Cambiar enlace</Boton></div></>
-          : <div className="flex flex-col items-start gap-2"><h3 className={SUBTITULO}>Enlace para conectar el TV o la tablet</h3><Boton variante="primary" icono="link" ocupado={ocupado} onClick={() => void generar()}>Generar enlace de la pantalla</Boton></div>}
+          : <div className="flex flex-col items-start gap-2"><h3 className={SUBTITULO}>Enlace para conectar el TV o la tablet</h3><Boton variante="soft" icono="link" ocupado={ocupado} onClick={() => void generar()}>Generar enlace de la pantalla</Boton></div>}
       </div>
       <div className="grid grid-cols-1 gap-2 md:grid-cols-3 [&>div]:flex [&>div]:flex-col [&>div]:gap-1 [&>div]:rounded-xl [&>div]:bg-muted/60 [&>div]:px-3 [&>div]:py-3 [&>div]:text-sm [&_span]:text-muted-foreground">
         <div><b>Smart TV</b><span>Abre el enlace en el navegador del TV. Doble toque o «OK» → pantalla completa.</span></div>

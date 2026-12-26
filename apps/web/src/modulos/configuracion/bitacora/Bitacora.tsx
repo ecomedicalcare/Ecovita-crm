@@ -21,7 +21,7 @@ const K: [keyof DatosBitacora['kpis'], string, string, boolean][] = [['total', '
   ['criticas', 'Críticos', 'triangle-alert', true], ['logins', 'Inicios de sesión', 'log-in', false], ['fallidos', 'Accesos fallidos', 'shield-alert', true], ['ips', 'Redes (IP)', 'globe', false]];
 const fd = (f: string) => f.split('-').reverse().join('/');
 /** Caja de una gráfica o lista de la bitácora (título pequeño arriba). */
-const CAJA = 'min-w-0 gap-3 p-4';
+const CAJA = 'min-w-0 gap-2';
 
 export function Bitacora() {
   const [f, setF] = useState<FiltrosBitacora>(api.F0), [q, setQ] = useState(''), [vivo, setVivo] = useState(false), [ver, setVer] = useState<number | null>(null);
@@ -37,7 +37,7 @@ export function Bitacora() {
     cambio: cambioCifra(x.delta, { sufijo: ' vs. anterior', inv }), nota: x.delta === null ? `desde el ${fd(d.rango.desde)}` : x.delta === 0 ? 'igual que el período anterior' : undefined }; }) : [];
   return (
     <div className="flex min-w-0 flex-col gap-6">
-      <Tarjeta clase="gap-4 p-4" aria-label="Rango y filtros">
+      <Tarjeta aria-label="Rango y filtros">
         <div className={CHIPS} role="radiogroup" aria-label="Rango">{(Object.entries(RANGOS_BITACORA) as [RangoBitacora, string][]).map(([k, l]) => (
           <Chip key={k} role="radio" aria-checked={f.rango === k} seleccionado={f.rango === k} onClick={() => poner({ rango: k })}>{l}</Chip>))}</div>
         {f.rango === 'custom' && <div className="flex flex-wrap items-center gap-2"><Campo type="date" className="w-44" value={f.desde} aria-label="Desde" onChange={(e) => poner({ desde: e.target.value })} /><span>a</span>
@@ -63,7 +63,7 @@ export function Bitacora() {
           <Tarjeta clase={CAJA}><h4 className={cn(SUBTITULO, 'flex items-center gap-1.5 [&_svg]:size-4')}><Icono n="layout-grid" /> Módulos</h4>
             <ListaBarras etiqueta="Módulos más activos" vacio="Sin actividad" filas={d.modulos.map((m) => ({ clave: m.k, etiqueta: m.k, n: m.n, texto: nf(m.n), onClick: () => poner({ modulo: m.k }), titulo: 'Filtrar por este módulo' }))} /></Tarjeta>
           <Tarjeta clase={CAJA}><h4 className={cn(SUBTITULO, 'flex items-center gap-1.5 [&_svg]:size-4')}><Icono n="users-round" /> Personas más activas</h4>
-            {d.top.length ? <ul className="m-0 grid list-none gap-1 p-0">{d.top.map((u) => <li key={u.id}><button type="button" className="flex w-full min-w-0 items-center gap-2 rounded-md border-0 bg-transparent px-1.5 py-1 text-left text-foreground hover:bg-muted focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:outline-none" onClick={() => poner({ usuario: String(u.id) })}>
+            {d.top.length ? <ul className="m-0 grid list-none gap-2 p-0">{d.top.map((u) => <li key={u.id}><button type="button" className="flex w-full min-w-0 items-center gap-2 rounded-md border-0 bg-transparent p-2 text-left text-foreground pointer-coarse:min-h-12 hover:bg-muted focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:outline-none" onClick={() => poner({ usuario: String(u.id) })}>
               <span className="grid size-8 flex-none place-items-center rounded-full bg-primary text-2xs font-extrabold text-primary-foreground">{u.nombre.slice(0, 2).toUpperCase()}</span>
               <span className="flex min-w-0 flex-col"><b className="truncate text-sm">{u.nombre}</b><small className="text-xs text-muted-foreground">{nf(u.n)} evento(s){u.crit ? ` · ${u.crit} crítico(s)` : ''}</small></span></button></li>)}</ul>
               : <p className="m-0 text-sm text-muted-foreground">Sin actividad</p>}</Tarjeta>

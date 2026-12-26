@@ -34,11 +34,11 @@ export function Sucursales() {
           <div className={CELDA}><small>Comprobantes</small><b>Una secuencia NCF</b><span>para toda la empresa</span></div>
         </section>
         <Tarjeta id="cfgSuc" icono="building-2" tinte="teal" titulo="Sucursales" desc="Dónde se emite cada factura; sale como «Tienda» en el impreso B01/B02 y filtra los reportes"
-          extra={<Boton variante="primary" icono="plus" onClick={() => setSuc({})}>Nueva sucursal</Boton>}>
+          extra={<Boton variante="soft" icono="plus" onClick={() => setSuc({})}>Nueva sucursal</Boton>}>
           <ListaSucursales lista={d.sucursales} editar={setSuc} accion={(id, a) => void accion('sucursal', id, a)} />
         </Tarjeta>
         <Tarjeta id="cfgVen" icono="user-check" tinte="blue" titulo="Vendedores" desc="Quién vende: un usuario con acceso o una persona sin acceso (promotor, vendedor externo). Quien factura sin estar aquí se registra solo como «Cajero»"
-          extra={<Boton variante="primary" icono="plus" onClick={() => setVen({})}>Nuevo vendedor</Boton>}>
+          extra={<Boton variante="soft" icono="plus" onClick={() => setVen({})}>Nuevo vendedor</Boton>}>
           <ListaVendedores lista={d.vendedores} editar={setVen} accion={(id, a) => void accion('vendedor', id, a)} />
         </Tarjeta>
         <Tarjeta id="cfgTipoVen" icono="tags" tinte="violet" titulo="Tipos de vendedor" desc="Catálogo editable: se elige en cada vendedor y sale junto a su nombre"

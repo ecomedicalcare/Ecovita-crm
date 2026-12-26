@@ -38,7 +38,7 @@ export function Feriados({ b, d }: { b: BorradorHor; d: DatosHorarios }) {
         <Campo etiqueta="Descripción" className="max-lg:col-span-2" maxLength={120} placeholder="Ej.: Año Nuevo" value={nuevo.nombre} onChange={(e) => setNuevo({ ...nuevo, nombre: e.target.value })} />
         <Campo etiqueta="Medio día" type="time" step={900} title="Déjalo vacío si no se atiende en todo el día" value={nuevo.cierre} onChange={(e) => setNuevo({ ...nuevo, cierre: e.target.value })} />
         <Seleccion etiqueta="Tipo" valor={nuevo.tipo} onCambiar={(v) => setNuevo({ ...nuevo, tipo: v as 'nacional' })} opciones={[{ valor: 'nacional', etiqueta: 'Nacional' }, { valor: 'interno', etiqueta: 'Interno' }]} />
-        <Boton variante="primary" icono="plus" onClick={agregar}>Agregar feriado</Boton>
+        <Boton variante="soft" icono="plus" onClick={agregar}>Agregar feriado</Boton>
       </div>
       <div className="flex flex-col gap-4">
         <div className="flex flex-wrap items-center gap-2">

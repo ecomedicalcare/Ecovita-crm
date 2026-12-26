@@ -9,7 +9,7 @@ export const PROBAR = 'flex min-w-0 flex-col gap-2 rounded-2xl bg-muted/60 p-4';
 export const PROBAR_TITULO = 'inline-flex items-center gap-1.5 text-xs font-extrabold [&_svg]:size-4 [&_em]:font-semibold [&_em]:text-muted-foreground [&_em]:not-italic';
 export const PROBAR_FILA = 'flex min-w-0 flex-wrap items-end gap-2 [&>*:first-child]:min-w-0 [&>*:first-child]:flex-1 [&>*:first-child]:basis-48';
 /** Enlace en forma de botón dentro de un texto («Reactivar ya», «Usar la plantilla»…). */
-export const ENLACE = 'inline-flex items-center gap-1 border-0 bg-transparent p-0 font-bold text-primary [&_svg]:size-3.5 disabled:opacity-50';
+export const ENLACE = 'inline-flex items-center gap-1 border-0 bg-transparent p-0 font-bold text-primary pointer-coarse:min-h-12 pointer-coarse:px-2 [&_svg]:size-3.5 disabled:opacity-50';
 /** Plantilla de un mensaje con sus variables y el contador de letras al pie. */
 export const PLANTILLA = 'flex min-w-0 flex-col gap-2';
 export const PLANTILLA_PIE = 'flex min-w-0 flex-wrap items-start justify-between gap-2';
