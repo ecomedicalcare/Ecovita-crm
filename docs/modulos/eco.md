@@ -6,7 +6,7 @@ Plan: `docs/plan-eco-gratis.md`. Sin IA de pago ni servicios externos.
 |---|---|
 | Tipos y esquemas | `packages/shared/src/eco.ts` |
 | Entender la pregunta | `apps/api/src/modulos/eco/motor.ts`, `texto.ts`, `palabras.ts` (sinónimos), `fechas.ts` |
-| Guía | `apps/api/src/modulos/eco/guia/` (`general`, `agenda`, `pacientes`, `ventas`); los temas «abrir un módulo» salen solos del menú |
+| Guía | `apps/api/src/modulos/eco/guia/` (`general`, `agenda`, `pacientes`, `ventas`, `finanzas`, `consulta`, `documentos`, `imagenes`, `catalogos`, `contable`, `personal`, `sistema`); los temas «abrir un módulo» salen solos del menú |
 | Datos | `datos.ts`: citas por día, próxima cita, primer espacio libre, pacientes |
 | Respuesta y permisos | `responder.ts` |
 | Lo que se guarda | `registro.ts`, tablas `sistema.eco_preguntas` y `sistema.eco_frases` (migración 153) |
@@ -14,7 +14,7 @@ Plan: `docs/plan-eco-gratis.md`. Sin IA de pago ni servicios externos.
 | Esfera: resultados | `resumen.ts` (qué ve cada quien) y `tarjetas.ts` (la cuenta de cada módulo) |
 | Rutas | `/api/eco/{inicio,resumen,preguntar,opinar}` (cualquier sesión) y `/api/eco/admin/{panel,ensenar,descartar,quitar}` |
 | Pantalla | `apps/web/src/marco/eco/`; se baja al abrirla. `PantallaEco` (vistas), `escena.ts` (dónde va la esfera), `esfera.ts` (el dibujo), `useGuion.ts` y `voz.ts` (lo que dice). Colores en `estilos/tokens-eco.css` |
-| Pruebas | `apps/api/test/eco-1-motor.test.ts`, `eco-1b-resumen.test.ts`, `e2e/flujos/55-eco.spec.ts`, `56-recorridos.spec.ts` |
+| Pruebas | `apps/api/test/eco-1-motor.test.ts`, `eco-1b-resumen.test.ts`, `eco-2-finanzas.test.ts`, `eco-4-guia.test.ts`, `e2e/flujos/55-eco.spec.ts`, `56-recorridos.spec.ts` |
 
 ## Qué hace
 - **Dónde se abre:** botón de la cabecera, menú de la cuenta (en el celular, dentro de un módulo) y Ctrl+K.
@@ -23,6 +23,10 @@ Plan: `docs/plan-eco-gratis.md`. Sin IA de pago ni servicios externos.
   cuenta de su pantalla (`eco/datos-finanzas.ts`), con su permiso; lo de meses anteriores en ventas pide «Ver reportes» o
   «Ver contabilidad». Quién debe y a quién se debe no se lee en voz alta. En la esfera salen «Por cobrar» y, solo si hay
   algo que atender, «e-CF». El 607 y el archivo del 608 todavía no existen, y Eco lo dice.
+- **Guía de todos los módulos (eco-4, 26-dic-2026):** explica paso a paso la consulta, los documentos, las imágenes, la salud
+  ocupacional, los catálogos, la contabilidad, la tesorería, las compras, la nómina, las tareas, los usuarios, el perfil y la
+  configuración. Cada tema pide el permiso de su pantalla; lo que ahí solo hace el superadministrador (usuarios, médicos nuevos,
+  empresas nuevas, seguridad) lleva `soloSuper: true`. Todo texto en **negrita** es el de la pantalla: `eco-4-guia` lo comprueba.
 - **Recorridos (eco-3, Carlos 25-dic-2026):** en la pestaña «Recorridos» se elige un módulo; Eco lo abre, atenúa la pantalla e
   ilumina cada parte con su explicación. Solo enseña: lo de atrás no se puede tocar. Salen solo los módulos y las partes que la
   persona puede ver. También se pide en el chat («recorrido de inventario»). Los pasos están en
@@ -36,6 +40,12 @@ Plan: `docs/plan-eco-gratis.md`. Sin IA de pago ni servicios externos.
 - **Esfera (eco-1b, Carlos 25-dic-2026):** pantalla completa que nace del botón. Dice cómo va el día y enseña el resultado de
   cada módulo; tocar uno lo abre de cerca, con su botón. «Esfera · Chat» cambia de modo. Siempre en la noche de Ecognia.
 - **Qué ve cada quien:** su permiso y las tarjetas que le otorgaron en el panel. El médico, lo suyo; Recepción, su mostrador.
+- **Cifras solo con permiso (Carlos, 25-dic-2026: «algunos usuarios no deben saber, solo si se le da el permiso»):** cada dato del
+  centro pide dos permisos: el de su módulo y el de Eco (Usuarios › Permisos › Asistente IA). El dinero pide `puede_eco_finanzas`
+  («Le dice las cifras del negocio»); la agenda, tareas, PACS e inventario, el suyo. Va en `cifra` del tema y en `DICE_ECO` de
+  `resumen.ts`; la prueba `eco-4-guia` falla si un tema nuevo da un dato sin declararlo. De fábrica lo tienen el superadministrador
+  y el administrador; el personal y los visores, no. La guía y los recorridos son de todos. Evaluaciones y Certificados tienen su
+  interruptor, pero Eco todavía no da esos datos.
 - **Voz:** apagada al abrir. Usa solo voces instaladas en el equipo, sin costo y sin mandar nada fuera, y nunca dice nombres:
   un tema cuya respuesta nombra a un paciente lleva `reservado: true`.
 - **Contesta** con pasos, un botón que lleva a la pantalla y preguntas parecidas. Entiende faltas, sinónimos y fechas.
@@ -43,6 +53,6 @@ Plan: `docs/plan-eco-gratis.md`. Sin IA de pago ni servicios externos.
 - **Aprende:** el superadministrador une una pregunta pendiente con su respuesta y Eco la contesta para todos.
 
 ## Agregar un tema
-Añade un objeto en el archivo de `guia/` de su módulo: `id`, `titulo`, `permiso`, 6 o más `frases` como las diría la gente,
+Añade un objeto en el archivo de `guia/` de su módulo: `id`, `titulo`, `permiso` (o `soloSuper`), `cifra` si da un dato del centro, 6 o más `frases` como las diría la gente,
 `texto`, `pasos` con el nombre exacto de los botones, `acciones` y `relacionadas`. La prueba comprueba que cada frase
 encuentre su tema y no choque con otro.

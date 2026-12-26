@@ -1,4 +1,4 @@
-import { PERMISOS_BLOQUE_DASH, esSuperAdmin, otorgadasDe, type ModuloDashId, type PerfilDash, type ResumenEco, type TarjetaEco, type TarjetaPanel } from '@ecovita/shared';
+import { PERMISOS_BLOQUE_DASH, esSuperAdmin, otorgadasDe, type ModuloDashId, type PerfilDash, type PermisoPedido, type ResumenEco, type TarjetaEco, type TarjetaPanel } from '@ecovita/shared';
 import { ahoraRd, puede, type Quien } from '../agenda/comun';
 import { medicoDeUsuario } from '../medicos/vinculo';
 import { bloque } from '../tablero/cache';
@@ -12,6 +12,7 @@ import * as f from './tarjetas-finanzas';
  * panel principal: el permiso de cada quien y las tarjetas que le otorgaron. El médico ve lo suyo y Recepción lo de su
  * mostrador, sin cifras del centro (con-5 a con-7). Un módulo que falla no tumba a los demás.
  */
+const DICE_ECO: Record<string, PermisoPedido | undefined> = { agenda: 'puede_eco_agenda', ventas: 'puede_eco_finanzas', pacs: 'puede_eco_pacs', inventario: 'puede_eco_inventario', tareas: 'puede_eco_tareas' };
 type Pedida = [nombre: string, hacer: () => Promise<t.SinPregunta | null>, pregunta: string | null];
 
 const saludo = () => { const h = Number(ahoraRd().slice(11, 13)); return h < 12 ? 'Buenos días.' : h < 19 ? 'Buenas tardes.' : 'Buenas noches.'; };
@@ -21,7 +22,9 @@ async function pedidas(q: Quien): Promise<Pedida[]> {
   const superadmin = esSuperAdmin(q.claims.rol), { propio, otorgadas: suyas } = await panelDe(q.uid, q.claims.rol);
   const perfil: PerfilDash = superadmin ? 'general' : propio;
   const otorgadas = otorgadasDe(perfil, superadmin ? null : suyas, superadmin ? null : await panelDelPerfil(perfil));
-  const tiene = (b: keyof typeof PERMISOS_BLOQUE_DASH) => PERMISOS_BLOQUE_DASH[b].some((p) => puede(q, p));
+  // Además del permiso del módulo, lo que en Usuarios › Permisos › Asistente IA se le deja decir a Eco (Carlos, 25-dic-2026)
+  const eco = (b: string) => !DICE_ECO[b] || puede(q, DICE_ECO[b]);
+  const tiene = (b: keyof typeof PERMISOS_BLOQUE_DASH) => eco(b) && PERMISOS_BLOQUE_DASH[b].some((p) => puede(q, p));
   const dada = (x: TarjetaPanel) => otorgadas.includes(x), centro = (m: ModuloDashId) => dada(m) && tiene(m);
   const r: (Pedida | false)[] = [];
   if (perfil === 'medico') {
@@ -32,7 +35,7 @@ async function pedidas(q: Quien): Promise<Pedida[]> {
   } else if (perfil === 'recepcion') {
     r.push(tiene('agenda') && ['Agenda', () => t.agenda(null), 'agenda.dato_proxima'],
       dada('rec_cobrar') && ['Cobros', () => t.cobrar(q), 'agenda.cobrar'],
-      dada('rec_confirmar') && ['Citas de mañana', () => t.confirmar(q), 'agenda.confirmar']);
+      dada('rec_confirmar') && eco('agenda') && ['Citas de mañana', () => t.confirmar(q), 'agenda.confirmar']);
   } else {
     r.push(tiene('agenda') && ['Agenda', () => t.agenda(null), 'agenda.dato_proxima'],
       centro('ventas') && ['Ventas', t.ventas, 'ventas.cobrado'],

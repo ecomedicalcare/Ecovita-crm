@@ -32,7 +32,8 @@ vi.mock('../src/modulos/tablero/recepcion', () => ({ panelRecepcion: async (_q: 
   confirmar: k.includes('rec_confirmar') ? { ok: true, d: { dia: '2026-12-26', citas: 5, total: 2, nota: null, filas: [] } } : null }) }));
 
 const { resumenEco } = await import('../src/modulos/eco/resumen');
-const TODOS = ['puede_ver_citas', 'puede_ver_facturas', 'puede_ver_pacs', 'puede_ver_pacientes', 'puede_ver_tareas', 'puede_ver_inventario'];
+const TODOS = ['puede_ver_citas', 'puede_ver_facturas', 'puede_ver_pacs', 'puede_ver_pacientes', 'puede_ver_tareas', 'puede_ver_inventario',
+  'puede_eco_agenda', 'puede_eco_finanzas', 'puede_eco_pacs', 'puede_eco_tareas', 'puede_eco_inventario'];
 const q = (permisos: string[], rol = 'usuario') => ({ uid: 7, claims: { rol, permisos } }) as never;
 const claves = async (permisos: string[], rol?: string) => (await resumenEco(q(permisos, rol))).tarjetas.map((t) => t.clave);
 beforeEach(() => { Object.assign(m, { propio: 'general', otorgadas: null, med: null, falla: false, deuda: 0, ecf: [], sql: [] }); });
@@ -46,6 +47,10 @@ describe('qué ve cada quien', () => {
     expect(r.tarjetas).toEqual([]);
     expect(r.frase).toContain('¿En qué te ayudo?');
     expect(m.sql).toEqual([]);
+  });
+  it('cada tarjeta pide también su permiso de Eco: sin «cifras del negocio» no sale el dinero', async () => {
+    expect(await claves(TODOS.filter((p) => p !== 'puede_eco_finanzas'))).toEqual(['agenda', 'pacs', 'pacientes', 'tareas', 'inventario']);
+    expect(await claves(TODOS.filter((p) => !p.startsWith('puede_eco')))).toEqual(['pacientes']);
   });
   it('lo por cobrar se dice en cuentas, sin nombres; los e-CF solo salen si hay algo que atender', async () => {
     m.deuda = 2500;

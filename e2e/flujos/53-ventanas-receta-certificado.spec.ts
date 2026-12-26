@@ -133,6 +133,8 @@ test('certificado laboral: las fechas y el diagnóstico del reposo pasan solos a
   // Elegir al paciente no pregunta por reemplazar un texto que nadie escribió
   await v.getByRole('combobox', { name: /Paciente/ }).pressSequentially(apellido, { delay: 20 });
   await v.getByRole('option', { name: new RegExp(apellido) }).click();
+  // Sus datos llegan un momento después y redibujan el cuerpo: si se corrige a la vez, el texto queda doble
+  await expect(v.getByRole('combobox', { name: /Paciente/ })).toHaveValue(`Prueba ${apellido}`);
   await expect(cuerpo).toHaveValue(/Lumbalgia ficticia/);
 
   // Corregido a mano y distinto del campo: avisa antes de firmar

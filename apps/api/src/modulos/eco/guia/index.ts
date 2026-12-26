@@ -2,13 +2,21 @@ import { DESCRIPCION_MODULO, MODULOS_MENU_ECOGNIA, tieneRecorrido, type AccionEc
 import type { Tema } from '../motor';
 import { normalizar, palabrasDe } from '../texto';
 import { AGENDA } from './agenda';
+import { CATALOGOS } from './catalogos';
+import { CONSULTA } from './consulta';
+import { CONTABLE } from './contable';
+import { DOCUMENTOS } from './documentos';
 import { FINANZAS } from './finanzas';
 import { GENERAL } from './general';
+import { IMAGENES } from './imagenes';
 import { PACIENTES } from './pacientes';
+import { PERSONAL } from './personal';
+import { SISTEMA } from './sistema';
 import { VENTAS } from './ventas';
 
 /** eco-1 · Toda la guía de Eco. Un módulo nuevo se enseña con su archivo aquí al lado y una línea en GUIA. */
-const GUIA: readonly Tema[] = [...GENERAL, ...AGENDA, ...PACIENTES, ...VENTAS, ...FINANZAS];
+const GUIA: readonly Tema[] = [...GENERAL, ...AGENDA, ...PACIENTES, ...VENTAS, ...FINANZAS,
+  ...CONSULTA, ...DOCUMENTOS, ...IMAGENES, ...CATALOGOS, ...CONTABLE, ...PERSONAL, ...SISTEMA];
 /** Módulos con guía propia: de esos ya se explica cada cosa. */
 export const CON_GUIA: ReadonlySet<string> = new Set(GUIA.map((t) => t.modulo));
 
@@ -51,10 +59,35 @@ export const SUGERIDOS: Readonly<Record<string, readonly string[]>> = {
   agenda: ['agenda.dato_citas', 'agenda.crear', 'agenda.mover', 'agenda.cobrar', 'agenda.falto'],
   pacientes: ['pacientes.crear', 'pacientes.buscar', 'pacientes.duplicado', 'pacientes.editar', 'pacientes.dato_nuevos'],
   facturacion: ['ventas.crear', 'ventas.cobrar', 'ventas.cerrar_caja', 'ventas.anular', 'ventas.cifras'],
-  contabilidad: ['finanzas.ganancia', 'finanzas.itbis', 'finanzas.gastos', 'finanzas.disponible', 'finanzas.606'],
-  tesoreria: ['finanzas.disponible', 'ventas.por_cobrar', 'finanzas.por_pagar', 'finanzas.gastos'],
-  compras: ['finanzas.606', 'finanzas.por_pagar', 'finanzas.gastos'],
-  reportes: ['ventas.cifras', 'ventas.cobrado', 'finanzas.ganancia', 'ventas.por_cobrar', 'finanzas.gastos'],
+  consultorio: ['consultorio.atender', 'consultorio.documentos', 'consultorio.borrador', 'consultorio.seguimiento'],
+  historia_clinica: ['historia.buscar', 'historia.consulta', 'historia.alergia', 'historia.adenda', 'historia.pdf'],
+  notas_evolucion: ['notas.crear', 'notas.corregir'],
+  recetas: ['recetas.crear', 'recetas.enviar', 'recetas.repetir', 'recetas.anular', 'recetas.indicacion'],
+  ordenes: ['ordenes.crear', 'ordenes.referir', 'recetas.enviar'],
+  certificados: ['certificados.crear', 'certificados.enviar', 'certificados.renovar', 'certificados.idioma', 'general.qr'],
+  documentos_legales: ['legales.crear', 'legales.pendientes', 'legales.revocar'],
+  plantillas: ['plantillas.editar', 'plantillas.hoja', 'plantillas.correos'],
+  vademecum: ['vademecum.crear', 'vademecum.importar'],
+  pacs: ['pacs.crear', 'pacs.informe', 'pacs.pendientes', 'pacs.enviar', 'pacs.collage'],
+  evaluacion_medica: ['evaluacion.crear', 'evaluacion.solicitadas', 'evaluacion.aptitud', 'evaluacion.vencer', 'evaluacion.corregir'],
+  empresas: ['empresas.jornada', 'empresas.empleados', 'empresas.facturar', 'empresas.enviar', 'empresas.tarifario'],
+  reporte_salud: ['reporte_salud.emitir', 'empresas.enviar'],
+  item: ['items.crear', 'items.precio', 'items.masivos', 'items.quitar', 'items.categorias'],
+  inventario: ['inventario.reponer', 'inventario.entrada', 'inventario.salida', 'inventario.conteo', 'inventario.orden'],
+  ars: ['ars.tarifario', 'ars.reclamar', 'ars.pago', 'ars.deuda', 'ars.crear'],
+  contactos: ['contactos.crear', 'contactos.estado', 'contactos.credito'],
+  gasto_express: ['gasto.registrar', 'finanzas.gastos', 'gasto.reglas'],
+  contabilidad: ['finanzas.ganancia', 'finanzas.itbis', 'contab.asiento', 'contab.reportes', 'contab.periodo'],
+  tesoreria: ['finanzas.disponible', 'finanzas.por_pagar', 'tesoreria.transferir', 'tesoreria.conciliar', 'finanzas.gastos'],
+  compras: ['compras.registrar', 'compras.pagar', 'finanzas.606', 'finanzas.por_pagar'],
+  nomina: ['nomina.calcular', 'nomina.empleado', 'nomina.novedad', 'nomina.ausencia', 'nomina.asistencia'],
+  mis_honorarios: ['mis_honorarios.ver', 'mis_honorarios.objetar'],
+  medicos: ['medicos.horario', 'medicos.firma', 'medicos.crear', 'medicos.usuario'],
+  tareas: ['tareas.ver', 'tareas.crear', 'tareas.hecha'],
+  usuarios: ['usuarios.crear', 'usuarios.permisos', 'usuarios.cifras', 'usuarios.clave', 'usuarios.baja', 'usuarios.panel'],
+  perfil: ['general.clave', 'general.2fa', 'perfil.datos', 'perfil.sesiones', 'perfil.llave'],
+  configuracion: ['cfg.datos', 'cfg.logo', 'cfg.horario', 'cfg.correo', 'cfg.bitacora'],
+  reportes: ['reportes.ver', 'reportes.estudios', 'finanzas.ganancia', 'ventas.cobrado', 'reportes.produccion'],
   certificacion_ecf: ['ecf.activar', 'ecf.estado', 'finanzas.secuencias'],
   general: ['agenda.dato_citas', 'agenda.crear', 'pacientes.crear', 'ventas.crear', 'ventas.cerrar_caja', 'general.eco'],
 };

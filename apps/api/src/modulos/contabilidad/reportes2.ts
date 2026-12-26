@@ -46,11 +46,18 @@ export async function flujo(q: Quien, sp: URLSearchParams): Promise<Flujo & { de
 }
 
 const NCF_OK = `(ncf ~ '^(B[0-9]{10}|E[0-9]{12})$')`;
+/**
+ * Las notas de crédito restan, en el mes de la nota. A más de 30 días de su factura ya no rebajan el ITBIS (Código Tributario,
+ * art. 338; Reglamento 293-11, arts. 8 y 28): la misma regla de su asiento (ventas/contabNota.ts) y del e-CF.
+ */
+const SIGNO = `(CASE WHEN d.tipo = 'nota_credito' THEN -1 ELSE 1 END)`, TASA = `coalesce(nullif(d.tasa_cambio, 0), 1)`;
 export async function itbis(q: Quien, sp: URLSearchParams): Promise<Itbis & { desde: string; hasta: string }> {
   exigir(q, 'puede_ver_contabilidad', 'No tienes permiso.');
   const [d, h] = rango(sp);
-  const rows = await sel<MesItbis>(`WITH v AS (SELECT to_char(fecha, 'YYYY-MM') AS mes, sum(impuestos) AS facturado, sum(subtotal - descuento) AS ventas FROM ventas.documentos
-        WHERE deleted_at IS NULL AND tipo = 'factura' AND estado NOT IN ('borrador', 'anulada') AND fecha BETWEEN :d AND :h GROUP BY 1),
+  const rows = await sel<MesItbis>(`WITH v AS (SELECT to_char(d.fecha, 'YYYY-MM') AS mes, sum(${SIGNO} * d.impuestos * ${TASA}) AS facturado, sum(${SIGNO} * (d.subtotal - d.descuento) * ${TASA}) AS ventas
+        FROM ventas.documentos d LEFT JOIN ventas.documentos o ON o.id = d.documento_origen_id
+        WHERE d.deleted_at IS NULL AND d.estado NOT IN ('borrador', 'anulada') AND d.fecha BETWEEN :d AND :h
+          AND (d.tipo = 'factura' OR (d.tipo = 'nota_credito' AND d.fecha - o.fecha <= 30)) GROUP BY 1),
       c AS (SELECT to_char(fecha, 'YYYY-MM') AS mes, sum(CASE WHEN coalesce(itbis_costo, false) THEN 0 ELSE itbis END) AS adel, sum(servicios + bienes) AS base, sum(coalesce(itbis_retenido, 0)) AS ret FROM compras.facturas
         WHERE deleted_at IS NULL AND estado <> 'anulada' AND fecha BETWEEN :d AND :h GROUP BY 1),
       g AS (SELECT to_char(fecha, 'YYYY-MM') AS mes, sum(itbis_monto) FILTER (WHERE ${NCF_OK}) AS adel, sum(monto) FILTER (WHERE ${NCF_OK}) AS base,
