@@ -9,7 +9,7 @@ export const MODOS_GLOBO = ['emergente', 'siempre', 'apagado'] as const;
 export type ModoGlobo = (typeof MODOS_GLOBO)[number];
 export const SITIOS_ECO = ['abajo', 'cabecera', 'ambos', 'oculto'] as const;
 export type SitioEco = (typeof SITIOS_ECO)[number];
-/** Por ancho, como el resto de Ecognia: celular (menos de 768 px), tablet (hasta 1279) y computadora. */
+/** Por ancho, como el resto de Ecognia: celular (menos de 768 px, o acostado), tablet (hasta 1279) y computadora. */
 export const EQUIPOS_ECO = ['computadora', 'tablet', 'celular'] as const;
 export type EquipoEco = (typeof EQUIPOS_ECO)[number];
 export type SitiosEco = Record<EquipoEco, SitioEco>;
@@ -64,26 +64,27 @@ export const estadoMensaje = (m: Pick<MensajeGlobo, 'activo' | 'desde' | 'hasta'
 /** Lo que baja a cada pantalla. `modulo` = el del menú al que pertenece: el de la pantalla abierta sale primero. */
 export interface DichoGlobo { id: string; de: 'clinica' | 'pendiente' | 'guia'; texto: string; modulo: string | null; accion: AccionGlobo }
 export interface GloboEco { modo: ModoGlobo; cada: number; dichos: DichoGlobo[] }
-export interface PanelGlobo { ajustes: AjustesGlobo; mensajes: MensajeGlobo[] }
+/** `misAvisos`: si quien configura tiene encendidos los suyos; apagados, tampoco ve el globito. */
+export interface PanelGlobo { ajustes: AjustesGlobo; mensajes: MensajeGlobo[]; misAvisos: boolean }
 
-/** Los turna para que ninguno acapare: uno de la clínica, uno pendiente y dos de la guía, y otra vez. Lo del módulo abierto va delante. */
-export function turnar(dichos: readonly DichoGlobo[], modulo: string | null): DichoGlobo[] {
-  const cola = (de: DichoGlobo['de']) => { const l = dichos.filter((d) => d.de === de); return [...l.filter((d) => modulo && d.modulo === modulo), ...l.filter((d) => !modulo || d.modulo !== modulo)]; };
-  const c = cola('clinica'), p = cola('pendiente'), g = cola('guia'), r: DichoGlobo[] = [];
-  const vueltas = Math.max(c.length, p.length, Math.ceil(g.length / 2));
-  for (let i = 0; i < vueltas; i++) {
-    // Lo de la clínica y lo pendiente vuelven a salir mientras quede guía por decir
-    if (c.length) r.push(c[i % c.length]!);
-    if (i < p.length) r.push(p[i]!);
-    r.push(...g.slice(i * 2, i * 2 + 2));
+/** Los turnos: uno de la clínica, uno pendiente y dos de la guía, y otra vez, para que ninguno acapare. */
+const TURNOS: readonly DichoGlobo['de'][] = ['clinica', 'pendiente', 'guia', 'guia'];
+/** Cuántos mensajes atrás se considera «recién dicho» lo del módulo abierto. */
+const RECIEN = 8;
+
+/**
+ * El que toca ahora. En cada grupo sale el que hace más que no se dice (`ultima`: en qué vuelta se dijo cada uno), así todos
+ * salen aunque la persona cambie mucho de pantalla. Lo del módulo abierto va delante si no se acaba de decir.
+ */
+export function proximoDicho(dichos: readonly DichoGlobo[], modulo: string | null, vuelta: number, ultima: ReadonlyMap<string, number>): DichoGlobo | null {
+  const de = (d: DichoGlobo) => ultima.get(d.id) ?? -Infinity;
+  const viejo = (l: readonly DichoGlobo[]) => l.reduce<DichoGlobo | null>((m, d) => (!m || de(d) < de(m) ? d : m), null);
+  let repetido: DichoGlobo | null = null;
+  for (let k = 0; k < TURNOS.length; k++) {
+    const l = dichos.filter((d) => d.de === TURNOS[(vuelta + k) % TURNOS.length]);
+    const d = viejo(l.filter((x) => modulo && x.modulo === modulo && vuelta - de(x) > RECIEN)) ?? viejo(l);
+    if (d && de(d) !== vuelta - 1) return d;
+    repetido ??= d;
   }
-  return r;
-}
-
-/** El que toca ahora: el primero de la cola, desde `i`, que no se acaba de decir. Devuelve su lugar, o -1 si no hay ninguno. */
-export function proximoDicho(cola: readonly DichoGlobo[], i: number, recientes: readonly string[]): number {
-  if (!cola.length) return -1;
-  const cuantos = Math.min(3, new Set(cola.map((d) => d.id)).size - 1), frescos = cuantos ? recientes.slice(-cuantos) : [];
-  for (let k = 0; k < cola.length; k++) { const j = (i + k) % cola.length; if (!frescos.includes(cola[j]!.id)) return j; }
-  return i % cola.length;
+  return repetido;
 }

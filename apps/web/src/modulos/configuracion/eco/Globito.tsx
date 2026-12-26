@@ -2,12 +2,15 @@ import { useState } from 'react';
 import { ECO_GLOBO, NOMBRE_PUBLICO, estadoMensaje, type AjustesGlobo, type EstadoMensaje, type MensajeGlobo, type ModoGlobo, type PanelGlobo } from '@ecovita/shared';
 import { Alternar, Boton, BotonIcono, Celda, Deslizador, Interruptor, Tabla, abrirMenu, confirmar, toast } from '@/kit';
 import { CeldaAcciones, CeldaPrincipal, Fila, Lista } from '@/kit/Lista';
+import { Aviso } from '@/components/ecognia/Bloques';
 import { Insignia } from '@/components/ecognia/Insignias';
 import { Vacio } from '@/components/ecognia/Vacio';
 import { Card } from '@/components/ui/card';
 import { Skeleton } from '@/components/ui/skeleton';
-import { useConsulta } from '@/lib/consulta';
+import { invalidar, useConsulta } from '@/lib/consulta';
+import { ajustar } from '@/marco/eco/api';
 import { useNombreEco } from '@/marco/eco/identidad';
+import { BarraCambios, textoCambios } from '../BarraCambios';
 import * as api from './api';
 import { hacer, usePaginas } from './comun';
 import { MENSAJE_NUEVO, ModalMensaje } from './ModalMensaje';
@@ -31,16 +34,20 @@ function Formulario({ d, nombre }: { d: PanelGlobo; nombre: string }) {
   const [base, setBase] = useState(d.ajustes), igual = (x: AjustesGlobo, y: AjustesGlobo) => JSON.stringify(x) === JSON.stringify(y);
   if (!igual(d.ajustes, base)) { if (igual(a, base)) setA(d.ajustes); setBase(d.ajustes); }
   const poner = (x: Partial<AjustesGlobo>) => setA((y) => ({ ...y, ...x }));
+  const cambios = (Object.keys(a) as (keyof AjustesGlobo)[]).filter((k) => JSON.stringify(a[k]) !== JSON.stringify(base[k])).length;
   const guardar = async () => {
     setOcupado(true); setError('');
     try { toast('ok', await api.guardarGlobo(a)); } catch (e) { setError((e as Error).message); } finally { setOcupado(false); }
+  };
+  const encender = async () => {
+    try { await ajustar(true); invalidar('/api/eco/'); toast('ok', `Encendiste los avisos de ${nombre}.`); } catch (e) { toast('error', (e as Error).message); }
   };
   return (
     <form className="flex flex-col gap-6" noValidate onSubmit={(e) => { e.preventDefault(); void guardar(); }}>
       <Card className="gap-6 p-6 max-sm:p-4">
         <div className="flex flex-col gap-2">
           <h3 className={SECCION}>Dónde se ve</h3>
-          <p className={APAGADO}>El globito sale junto a la esfera. Donde no se vea, {nombre} sigue en el menú de tu cuenta y en Ctrl+K. En el celular, la cabecera solo tiene sitio en Inicio, Agenda, Pacientes y Apps.</p>
+          <p className={APAGADO}>El globito sale junto a la esfera. Donde no se vea, {nombre} sigue en el menú de tu cuenta y en Ctrl+K. En el celular, la cabecera solo tiene sitio en Inicio, Agenda, Pacientes y Apps; acostado, sigue lo de Celular.</p>
         </div>
         <UbicacionEco a={a} onCambiar={(sitio) => poner({ sitio })} />
       </Card>
@@ -58,12 +65,20 @@ function Formulario({ d, nombre }: { d: PanelGlobo; nombre: string }) {
               <Interruptor checked={a.guia} onChange={(e) => poner({ guia: e.target.checked })} etiqueta="Preguntas que sabe contestar y recorridos" />
               <Interruptor checked={a.pendientes} onChange={(e) => poner({ pendientes: e.target.checked })} etiqueta="Lo que a cada quien le queda por atender" />
             </div>
-            <p className={APAGADO}>Cada persona ve solo lo de sus permisos, sin dinero ni nombres de pacientes. Se calla mientras alguien escribe o tiene una ventana abierta, y la X lo calla 15 minutos.</p>
+            <p className={APAGADO}>Cada persona ve solo lo de sus permisos, sin dinero ni nombres de pacientes. Se calla mientras alguien escribe o tiene una ventana abierta, y la X lo calla 15 minutos. Quien apagó los avisos de {nombre} no ve el globito ni los mensajes de la clínica.</p>
+            {!d.misAvisos && (
+              <Aviso icono="bell-off" accion={<Boton tamano="sm" className="pointer-coarse:min-h-12" onClick={() => void encender()}>Encender mis avisos</Boton>}>Tienes apagados los avisos de {nombre}, así que tú no verás el globito.</Aviso>
+            )}
           </>
         )}
       </Card>
       {error && <p role="alert" className="m-0 text-sm text-destructive">{error}</p>}
-      <Boton type="submit" variante="primary" className="self-start max-sm:w-full pointer-coarse:min-h-12" ocupado={ocupado}>Guardar</Boton>
+      {cambios > 0 && (
+        <BarraCambios texto={textoCambios(cambios)}>
+          <Boton variante="ghost" tamano="sm" icono="undo-2" onClick={() => setA(base)} disabled={ocupado}>Descartar</Boton>
+          <Boton type="submit" variante="primary" tamano="sm" icono="save" ocupado={ocupado}>Guardar</Boton>
+        </BarraCambios>
+      )}
     </form>
   );
 }
@@ -103,11 +118,13 @@ export function Globito() {
   return (
     <div className="flex flex-col gap-6">
       <Formulario d={d} nombre={nombre} />
-      <div className="flex flex-wrap items-center justify-between gap-2">
-        <h3 className={SECCION}>Mensajes de la clínica</h3>
-        <Boton icono="plus" className="max-sm:w-full pointer-coarse:min-h-12" onClick={() => setEdita(MENSAJE_NUEVO)}>Nuevo mensaje</Boton>
+      <div className="flex flex-col gap-2">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <h3 className={SECCION}>Mensajes de la clínica</h3>
+          <Boton icono="plus" className="max-sm:w-full pointer-coarse:min-h-12" onClick={() => setEdita(MENSAJE_NUEVO)}>Nuevo mensaje</Boton>
+        </div>
+        <Lista etiqueta="Mensajes de la clínica"><Mensajes l={d.mensajes} editar={setEdita} /></Lista>
       </div>
-      <Lista etiqueta="Mensajes de la clínica"><Mensajes l={d.mensajes} editar={setEdita} /></Lista>
       {edita && <ModalMensaje m={edita} nombre={nombre} onCerrar={() => setEdita(null)} />}
     </div>
   );

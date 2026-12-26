@@ -1,13 +1,12 @@
 import { useEffect, useMemo, useState } from 'react';
 import { trasPintar } from '@/lib/trasPintar';
 import { useLocation, useNavigate } from 'react-router-dom';
-import type { EquipoEco } from '@ecovita/shared';
 import { useAuth } from '@/auth/AuthContext';
 import { alternarTemaGota, Boton, Icono, IconoLucide, useTema } from '@/kit';
 import { moduloDeRuta, tituloDeRuta, MODULOS_MENU, puedeVer } from '../catalogo';
 import { useBarra } from '../estado';
 import { abrirEco } from '../eco/abrir';
-import { useNombreEco, useSitioEco, viveEn } from '../eco/identidad';
+import { useNombreEco, useViveEn } from '../eco/identidad';
 import { abrirCrear, accionesCrear, ejecutarCrear } from '../crear';
 import { useMarco } from '../useDatosMarco';
 import { avisoHeader } from './avisoHeader';
@@ -41,7 +40,7 @@ export function Encabezado() {
   const acceso = useMemo(() => ({ permisos: usuario?.permisos ?? [], rol: usuario?.rol }), [usuario]);
   const modulos = useMemo(() => MODULOS_MENU.filter((m) => puedeVer(m, acceso)), [acceso]);
   const actual = moduloDeRuta(pathname);
-  const sitio = useSitioEco(), enCab = (e: EquipoEco) => viveEn(sitio, 'cabecera', e);
+  const ecoArriba = useViveEn('cabecera');
   const fijo = fijado && !movil;
   const crea = useMemo(() => accionesCrear(acceso).length > 0, [acceso]);
 
@@ -211,7 +210,7 @@ export function Encabezado() {
           <Icono n="search" />
         </button>
         {/* En el celular, dentro de un módulo (y en pantallas de menos de 360 px) no cabe junto al título: ahí Eco está en el menú de la cuenta */}
-        <button className={cn(BOTON_CAB, 'eco-boton max-xs:hidden', (!enCab('celular') || !PRINCIPALES.has(pathname.replace(/(.)\/+$/, '$1'))) && 'max-md:hidden', !enCab('tablet') && 'md:max-xl:hidden', !enCab('computadora') && 'xl:hidden')} type="button" title={`Preguntarle a ${nombreEco}`} aria-label={`Preguntarle a ${nombreEco}`} aria-haspopup="dialog" onClick={abrirEco}>
+        <button className={cn(BOTON_CAB, 'eco-boton max-xs:hidden', !ecoArriba && 'hidden', !PRINCIPALES.has(pathname.replace(/(.)\/+$/, '$1')) && 'max-md:hidden')} type="button" title={`Preguntarle a ${nombreEco}`} aria-label={`Preguntarle a ${nombreEco}`} aria-haspopup="dialog" onClick={abrirEco}>
           <span aria-hidden="true" className="eco-orbe relative block size-6.5"><i className="eco-orbe-luz absolute inset-0 animable:animate-eco-orbe" /></span>
         </button>
         <Notificaciones

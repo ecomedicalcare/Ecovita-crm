@@ -40,7 +40,7 @@ export function ModalMensaje({ m, nombre, onCerrar }: { m: MensajeGlobo; nombre:
           <Fecha etiqueta="Desde" valor={d.desde} max={d.hasta || undefined} error={e.desde} placeholder="Ya" onCambiar={(v) => poner({ desde: v })} />
           <Fecha etiqueta="Hasta" valor={d.hasta} min={d.desde || undefined} error={e.hasta} placeholder="Sin final" onCambiar={(v) => poner({ hasta: v })} />
         </div>
-        <Interruptor checked={d.activo} onChange={(x) => poner({ activo: x.target.checked })} etiqueta="Encendido" />
+        <div className="pointer-coarse:*:min-h-12"><Interruptor checked={d.activo} onChange={(x) => poner({ activo: x.target.checked })} etiqueta="Encendido" /></div>
       </div>
     </Modal>
   );

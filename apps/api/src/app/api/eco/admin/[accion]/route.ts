@@ -2,7 +2,8 @@ import { conAuth } from '@/lib/auth/guard';
 import { HttpError, json } from '@/lib/http';
 import { peticionDe } from '@/modulos/acceso/peticion';
 import { descartar, ensenar, leerAdmin, quitarFrase } from '@/modulos/eco/admin';
-import { guardarGlobo, guardarMensaje, leerGlobo, quitarMensaje } from '@/modulos/eco/globo-ajustes';
+import { guardarGlobo, guardarMensaje, quitarMensaje } from '@/modulos/eco/globo-ajustes';
+import { leerGlobo } from '@/modulos/eco/globo';
 import { guardarIa, leerIa } from '@/modulos/eco/ia-ajustes';
 import { permitir } from '@/lib/limites';
 import { probarVoz, responderAudio, vocesEleven } from '@/modulos/eco/voz';
@@ -15,10 +16,10 @@ const SIN_CACHE = { headers: { 'Cache-Control': 'no-store, private' } };
 type P = { accion: string };
 
 /** GET /api/eco/admin/panel — lo que Eco no supo contestar y lo que ya aprendió (solo superadministrador). GET /api/eco/admin/ia — la IA de pago: ajustes y lo gastado en el mes. GET /api/eco/admin/voz — nombre y voz. GET /api/eco/admin/globo — el globito, dónde vive Eco y los mensajes de la clínica. GET /api/eco/admin/recepcion — la recepcionista en línea: ajustes, lo que atendió y sus respuestas. */
-export const GET = conAuth<P>('puede_gestionar_usuarios', async (_req, _ctx, { accion }) => {
+export const GET = conAuth<P>('puede_gestionar_usuarios', async (_req, ctx, { accion }) => {
   if (accion === 'ia') return json(await leerIa(), SIN_CACHE);
   if (accion === 'voz') return json(await leerVoz(), SIN_CACHE);
-  if (accion === 'globo') return json(await leerGlobo(), SIN_CACHE);
+  if (accion === 'globo') return json(await leerGlobo(ctx.usuarioId), SIN_CACHE);
   if (accion === 'recepcion') return json(await leerPanel(reservaDisponible()), SIN_CACHE);
   if (accion !== 'panel') throw new HttpError(404, 'Acción no reconocida.', 'accion');
   return json(await leerAdmin(), SIN_CACHE);

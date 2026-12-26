@@ -15,7 +15,7 @@ function Mini({ e, sitio, globo }: { e: EquipoEco; sitio: SitioEco; globo: boole
     <div aria-hidden="true" className="grid place-items-center md:h-36">
       <div className={cn('relative w-full overflow-hidden rounded-lg border border-border bg-muted', EQUIPOS[e].caja)}>
         <span className="absolute inset-x-0 top-0 h-6 border-b border-border bg-card" />
-        <span className="absolute top-9 left-2 h-2 w-1/2 rounded-full bg-border" /><span className="absolute top-13 left-2 h-2 w-1/3 rounded-full bg-border" />
+        <span className={cn('absolute left-2 h-2 w-1/2 rounded-full bg-border', cel ? 'top-12' : 'top-8')} /><span className={cn('absolute left-2 h-2 w-1/3 rounded-full bg-border', cel ? 'top-16' : 'top-12')} />
         {cel && <span className="absolute inset-x-1 bottom-1 h-4 rounded-md bg-card" />}
         {arriba && <><span className={cn(ESFERA, 'top-1 right-2')} />{globo && <span className={cn(NUBE, 'top-7 right-2')} />}</>}
         {abajo && <><span className={cn(ESFERA, 'right-2', cel ? 'bottom-7' : 'bottom-2')} />{globo && <span className={cn(NUBE, 'right-2', cel ? 'bottom-12' : 'bottom-7')} />}</>}

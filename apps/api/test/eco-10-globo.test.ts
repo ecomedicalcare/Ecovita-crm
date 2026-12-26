@@ -20,7 +20,7 @@ vi.mock('../src/modulos/eco/resumen', () => ({ veSemana: async () => false, resu
 vi.mock('../src/modulos/eco/semana', () => ({ semana: async () => 'dato', lunesDe: () => '', resumenSemana: async () => null }));
 vi.mock('../src/modulos/eco/datos-finanzas', () => Object.fromEntries(['comprobantes', 'disponible', 'estadoEcf', 'ganancia', 'gastado', 'itbisDe', 'porPagar', 'cobrado', 'facturado', 'porCobrar'].map((k) => [k, vi.fn(async () => k)])));
 
-const { GLOBO_DE_FABRICA, estadoMensaje, turnar } = await import('@ecovita/shared');
+const { GLOBO_DE_FABRICA, estadoMensaje, proximoDicho } = await import('@ecovita/shared');
 const { INVITACIONES, globo } = await import('../src/modulos/eco/globo');
 const { ajustesGlobo, guardarGlobo, guardarMensaje, quitarMensaje } = await import('../src/modulos/eco/globo-ajustes');
 const { identidad } = await import('../src/modulos/eco/voz-ajustes');
@@ -107,11 +107,25 @@ describe('ajustes', () => {
   });
 });
 
-describe('turnar', () => {
+describe('a quién le toca', () => {
   const d = (id: string, de: DichoGlobo['de'], modulo: string | null = null): DichoGlobo => ({ id, de, texto: id, modulo, accion: { tipo: 'nada' } });
+  const decir = (l: DichoGlobo[], modulo: (n: number) => string | null, cuantos: number) => {
+    const ultima = new Map<string, number>(), r: string[] = [];
+    for (let n = 0; n < cuantos; n++) { const x = proximoDicho(l, modulo(n), n, ultima); if (!x) break; ultima.set(x.id, n); r.push(x.id); }
+    return r;
+  };
   it('reparte y pone delante lo del módulo abierto', () => {
     const l = [d('c1', 'clinica'), d('p1', 'pendiente'), d('g1', 'guia'), d('g2', 'guia'), d('g3', 'guia', 'agenda'), d('g4', 'guia')];
-    expect(turnar(l, 'agenda').map((x) => x.id)).toEqual(['c1', 'p1', 'g3', 'g1', 'c1', 'g2', 'g4']);
-    expect(turnar([], null)).toEqual([]);
+    expect(decir(l, () => 'agenda', 8)).toEqual(['c1', 'p1', 'g3', 'g1', 'c1', 'p1', 'g2', 'g4']);
+    expect(decir([], () => null, 3)).toEqual([]);
+  });
+  it('con varios mensajes de la clínica salen todos, aunque se cambie de pantalla a cada rato', () => {
+    const l = [d('c1', 'clinica'), d('c2', 'clinica'), d('c3', 'clinica'), d('g1', 'guia', 'agenda'), d('g2', 'guia', 'pos')];
+    expect(decir(l, (n) => (n % 2 ? 'agenda' : 'pos'), 20)).toEqual(expect.arrayContaining(['c1', 'c2', 'c3', 'g1', 'g2']));
+  });
+  it('no dice lo mismo dos veces seguidas si hay otra cosa', () => {
+    const r = decir([d('c1', 'clinica'), d('g1', 'guia', 'agenda')], () => 'agenda', 12);
+    expect(r.every((x, i) => x !== r[i - 1])).toBe(true);
+    expect(decir([d('c1', 'clinica')], () => null, 3)).toEqual(['c1', 'c1', 'c1']);
   });
 });

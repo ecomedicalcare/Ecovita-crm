@@ -1,5 +1,6 @@
-import type { EquipoEco, IdentidadEco, SitiosEco } from '@ecovita/shared';
+import type { IdentidadEco, SitiosEco } from '@ecovita/shared';
 import { api } from '@/lib/api';
+import { useMedia } from '@/kit/useMedia';
 import { leerConsulta, useConsulta } from '@/lib/consulta';
 
 /**
@@ -25,12 +26,16 @@ export function useNombreEco(): string {
 }
 
 /** eco-10 · Dónde vive la esfera en cada equipo. Se recuerda como el nombre, para que no salte de lugar al cargar. */
-export function useSitioEco(): SitiosEco | null {
-  const s = useConsulta(CLAVE_IDENTIDAD, pedirIdentidad, { frescoMs: 5 * 60_000 }).datos?.sitio;
+function useSitioEco(): SitiosEco | null {
+  const s = useConsulta(CLAVE_IDENTIDAD, pedirIdentidad, { frescoMs: 5 * 60_000, cadaMs: 5 * 60_000 }).datos?.sitio;
   try {
     if (s) localStorage.setItem(LLAVE_SITIO, JSON.stringify(s));
     return s ?? (JSON.parse(localStorage.getItem(LLAVE_SITIO) ?? 'null') as SitiosEco | null);
   } catch { return s ?? null; }
 }
-/** ¿Se ve ahí en ese equipo? Mientras no se sepa, abajo a la derecha (lo de fábrica). */
-export const viveEn = (s: SitiosEco | null, lugar: 'abajo' | 'cabecera', e: EquipoEco) => { const x = s?.[e] ?? 'abajo'; return x === lugar || x === 'ambos'; };
+/** ¿Se ve ahí en este equipo? Un celular acostado sigue siendo celular. Mientras no se sepa, abajo a la derecha (lo de fábrica). */
+export function useViveEn(lugar: 'abajo' | 'cabecera'): boolean {
+  const s = useSitioEco(), celular = useMedia('(width < 48rem), (max-height: 500px) and (orientation: landscape)'), ancho = useMedia('(width >= 80rem)');
+  const x = s?.[celular ? 'celular' : ancho ? 'computadora' : 'tablet'] ?? 'abajo';
+  return x === lugar || x === 'ambos';
+}

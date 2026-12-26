@@ -1,4 +1,4 @@
-import { conNombre, estadoMensaje, type AccionGlobo, type DichoGlobo, type GloboEco, type MensajeGlobo, type PublicoGlobo, type ClaveRecorrido } from '@ecovita/shared';
+import { conNombre, estadoMensaje, type AccionGlobo, type DichoGlobo, type GloboEco, type MensajeGlobo, type PanelGlobo, type PublicoGlobo, type ClaveRecorrido } from '@ecovita/shared';
 import { hoyRd, type Quien } from '../agenda/comun';
 import { panelDe } from '../tablero/panel';
 import { ajustesGlobo, mensajesGlobo } from './globo-ajustes';
@@ -72,4 +72,10 @@ export async function globo(q: Quien): Promise<GloboEco> {
       if (puedeTema(q, t)) dichos.push({ id: t.id, de: 'guia', texto: `¿Te enseño el módulo ${t.titulo.replace('Recorrido de ', '')}? Es paso a paso y no cambia nada.`, modulo: t.modulo, accion: { tipo: 'recorrido', clave: t.modulo as ClaveRecorrido } });
   }
   return { modo: a.modo, cada: a.cada, dichos };
+}
+
+/** Lo que ve quien lo configura. */
+export async function leerGlobo(uid: number): Promise<PanelGlobo> {
+  const [ajustes, mensajes, misAvisos] = await Promise.all([ajustesGlobo(), mensajesGlobo(), avisosEncendidos(uid)]);
+  return { ajustes, mensajes, misAvisos };
 }

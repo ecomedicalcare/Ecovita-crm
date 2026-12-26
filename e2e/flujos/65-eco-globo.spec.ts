@@ -79,6 +79,10 @@ test('la esfera vive donde se eligió en cada equipo, y nadie más puede cambiar
       await expect.poll(esferas, { message: `a ${ancho} px` }).toBe(cuantas);
       if (flota) await expect(abajo).toBeVisible(); else await expect(abajo).toBeHidden();
     }
+    // Un celular acostado sigue siendo celular, aunque pase de 768 px
+    await page.setViewportSize({ width: 844, height: 390 });
+    await expect.poll(esferas, { message: 'celular acostado' }).toBe(0);
+    await page.setViewportSize({ width: 390, height: 800 });
     await s.enviar('eco/admin/globo', GLOBO_DE_FABRICA);
     await page.reload();
     // De fábrica: abajo a la derecha, encima de la barra del celular
@@ -86,5 +90,35 @@ test('la esfera vive donde se eligió en cada equipo, y nadie más puede cambiar
     const o = (await abajo.boundingBox())!, barra = (await page.getByRole('navigation', { name: 'Navegación inferior' }).boundingBox())!;
     expect(o.y + o.height).toBeLessThanOrEqual(barra.y);
     expect(o.x).toBeGreaterThan(300);
+  } finally { await s.enviar('eco/admin/globo', GLOBO_DE_FABRICA); }
+});
+
+
+test('el globito nunca se sale de la pantalla y se va aunque el mouse haya estado encima', async ({ page, request }) => {
+  test.setTimeout(75_000);
+  const s = await sesion(request);
+  const dicho = { id: 'x1', de: 'clinica', texto: '¿Sabes cuántos pacientes nuevos hay este mes y cuántos volvieron? Pregúntamelo cuando quieras.', modulo: null, accion: { tipo: 'nada' } };
+  await page.route('**/api/eco/globo', (r) => r.fulfill({ json: { modo: 'emergente', cada: 60, dichos: [dicho] } }));
+  try {
+    await s.enviar('eco/admin/globo', { ...GLOBO_DE_FABRICA, sitio: { computadora: 'abajo', tablet: 'abajo', celular: 'cabecera' } });
+    await preparar(page);
+    for (const [width, height] of [[360, 740], [667, 375], [1366, 800]] as const) {
+      await page.setViewportSize({ width, height });
+      await page.goto('/pacientes');
+      await expect(globito(page)).toBeVisible({ timeout: 20_000 });
+      const c = (await globito(page).boundingBox())!;
+      expect(c.x, `a ${width}`).toBeGreaterThanOrEqual(0);
+      expect(c.y, `a ${width}`).toBeGreaterThanOrEqual(0);
+      expect(c.x + c.width, `a ${width}`).toBeLessThanOrEqual(width);
+    }
+    // Con el mouse encima se queda; al cambiar de pantalla no se queda pegado
+    await globito(page).hover();
+    await page.waitForTimeout(9500);
+    await expect(globito(page)).toBeVisible();
+    await page.evaluate(() => { history.pushState(null, '', '/agenda'); dispatchEvent(new PopStateEvent('popstate')); });
+    await expect(globito(page)).toBeHidden();
+    await page.mouse.move(400, 300);
+    await expect(globito(page)).toBeVisible({ timeout: 20_000 });
+    await expect(globito(page)).toBeHidden({ timeout: 15_000 });
   } finally { await s.enviar('eco/admin/globo', GLOBO_DE_FABRICA); }
 });

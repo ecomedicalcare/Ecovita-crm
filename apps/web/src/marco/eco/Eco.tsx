@@ -31,10 +31,11 @@ export function Eco() {
     return () => window.removeEventListener('eco:asistente', al);
   }, []);
   return (
-    <Suspense fallback={null}>
-      {usado && <PantallaEco abierto={abierto} onCerrar={() => setAbierto(false)} pedido={pedido} />}
-      <Flotante conGlobo={listo && !abierto} />
-      {listo && !abierto && <AvisosEco />}
-    </Suspense>
+    <>
+      {/* Cada parte espera por su cuenta: si bajan juntas, la esfera se borra y suelta el foco mientras llega otra */}
+      <Suspense fallback={null}>{usado && <PantallaEco abierto={abierto} onCerrar={() => setAbierto(false)} pedido={pedido} />}</Suspense>
+      <Suspense fallback={null}><Flotante conGlobo={listo && !abierto} /></Suspense>
+      <Suspense fallback={null}>{listo && !abierto && <AvisosEco />}</Suspense>
+    </>
   );
 }

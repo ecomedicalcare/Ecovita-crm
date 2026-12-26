@@ -1,4 +1,4 @@
-import { ECO_GLOBO, GLOBO_DE_FABRICA, ajustesGloboSchema, esSuperAdmin, mensajeGloboSchema, type AjustesGlobo, type MensajeGlobo, type PanelGlobo } from '@ecovita/shared';
+import { ECO_GLOBO, GLOBO_DE_FABRICA, ajustesGloboSchema, esSuperAdmin, mensajeGloboSchema, type AjustesGlobo, type MensajeGlobo } from '@ecovita/shared';
 import { HttpError } from '@/lib/http';
 import { ej, num, sel, uno } from '@/lib/pg';
 import { cfgTexto, recargarConfig } from '../acceso/config';
@@ -19,11 +19,6 @@ export async function ajustesGlobo(): Promise<AjustesGlobo> {
 export const mensajesGlobo = (): Promise<MensajeGlobo[]> =>
   sel<MensajeGlobo>(`SELECT id::int, texto, toque, valor, publico, coalesce(desde::text, '') AS desde, coalesce(hasta::text, '') AS hasta, activo
     FROM sistema.eco_mensajes WHERE deleted_at IS NULL ORDER BY id DESC LIMIT ${ECO_GLOBO.mensajes}`);
-
-export async function leerGlobo(): Promise<PanelGlobo> {
-  const [ajustes, mensajes] = await Promise.all([ajustesGlobo(), mensajesGlobo()]);
-  return { ajustes, mensajes };
-}
 
 const soloSuper = (q: Quien) => { if (!esSuperAdmin(q.claims.rol)) throw new HttpError(403, 'Solo el superadministrador puede cambiar esto.', 'sin_permiso'); };
 

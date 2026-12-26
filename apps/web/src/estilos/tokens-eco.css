@@ -147,23 +147,16 @@ html:has(.eco-capa, .eco-panel) .eco-aviso {
     bottom: calc(6rem + env(safe-area-inset-bottom));
   }
 }
-@media (width >= 80rem) {
-  html[data-eco-abajo~='computadora'] {
-    --eco-piso: 4rem;
-  }
-}
-@media (48rem <= width < 80rem) {
-  html[data-eco-abajo~='tablet'] {
-    --eco-piso: 4rem;
-  }
+html[data-eco-abajo] {
+  --eco-piso: 4rem;
 }
 @media (width < 48rem) {
-  html[data-eco-abajo~='celular'] {
-    --eco-piso: 4rem;
-  }
-  /* La barra de guardar puede ir en 2 filas: la esfera queda encima (kit/estilos/16-barra-fija.css) */
+  /* La barra de guardar puede ir en 2 filas: la esfera queda encima (kit/estilos/16-barra-fija.css). Acostado va en una */
   html:has(.ck-barra-fija) .eco-flotante {
     bottom: 16rem;
+    @media (max-height: 500px) and (orientation: landscape) {
+      bottom: 11.5rem;
+    }
   }
 }
 html[data-eco-abajo] main[data-marco] {
@@ -204,6 +197,9 @@ html[data-eco-abajo] .esquina-tareas {
       bottom: -7px;
     }
   }
+  &[data-lado]::after {
+    display: none;
+  }
   &[data-ancla='cabecera'] {
     --eco-sale: -8px;
     top: var(--eco-alto, 4rem);
@@ -214,7 +210,16 @@ html[data-eco-abajo] .esquina-tareas {
   }
 }
 /* Nunca sobre una ventana, un recorrido ni otro aviso */
-html:has(.eco-noche[role='dialog'], .eco-capa, .eco-panel, .eco-aviso, .ck-modal-ov, .ck-drawer.is-open) .eco-globo {
+html:has(
+    .eco-noche[role='dialog'],
+    .eco-capa,
+    .eco-panel,
+    .eco-aviso,
+    .ck-modal-ov,
+    .ck-drawer.is-open,
+    #crmHeader [aria-expanded='true']
+  )
+  .eco-globo {
   visibility: hidden;
 }
 /* El panel de los recorridos (Carlos, 25-dic-2026): la pantalla se corre y le deja sitio, así nada queda debajo */
