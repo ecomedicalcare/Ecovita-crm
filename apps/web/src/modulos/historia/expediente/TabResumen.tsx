@@ -23,17 +23,20 @@ export function TabResumen({ d, hoy, nueva, a }: Props) {
   const cons = d.consultas;
   const act = d.tratamientos.filter((t) => t.activo);
   const prob = [...d.problemas].sort((x, y) => y.veces - x.veces || String(y.ultima).localeCompare(String(x.ultima)));
-  const conSv = cons.filter((c) => c.signos && c.estado === 'cerrada').reverse();
+  // fcu-5: todas las tomas firmadas (consultas, notas, evaluaciones y certificados); sin la serie, las consultas cerradas
+  const conSv: { fecha: string; ps: number | null; pd: number | null; peso: number | null }[] = d.serie_signos
+    ? d.serie_signos.map((s) => ({ fecha: s.fecha, ps: s.sistolica, pd: s.diastolica, peso: s.peso }))
+    : cons.filter((c) => c.signos && c.estado === 'cerrada').reverse().map((c) => ({ fecha: c.fecha_consulta, ps: c.signos!.presion_sistolica, pd: c.signos!.presion_diastolica, peso: c.signos!.peso }));
   const prox = (d.documentos.citas ?? []).filter((c) => String(c.fecha) >= hoy && !['cancelada', 'no_show'].includes(String(c.estado)))
     .sort((x, y) => String(x.fecha).localeCompare(String(y.fecha)));
   const cfg = useCallback((tc: string) => ({
     type: 'line' as const,
     data: {
-      labels: conSv.map((c) => corta(c.fecha_consulta)),
+      labels: conSv.map((c) => corta(c.fecha)),
       datasets: [
-        { label: 'Sistólica', data: conSv.map((c) => c.signos!.presion_sistolica), borderColor: ROJO, backgroundColor: ROJO, tension: 0.35, pointRadius: 3, yAxisID: 'y' },
-        { label: 'Diastólica', data: conSv.map((c) => c.signos!.presion_diastolica), borderColor: NARANJA_CLARO, backgroundColor: NARANJA_CLARO, tension: 0.35, pointRadius: 3, yAxisID: 'y' },
-        { label: 'Peso (kg)', data: conSv.map((c) => c.signos!.peso), borderColor: TURQUESA, backgroundColor: TURQUESA, borderDash: [5, 4], tension: 0.35, pointRadius: 3, yAxisID: 'y2' },
+        { label: 'Sistólica', data: conSv.map((c) => c.ps), borderColor: ROJO, backgroundColor: ROJO, tension: 0.35, pointRadius: 3, yAxisID: 'y' },
+        { label: 'Diastólica', data: conSv.map((c) => c.pd), borderColor: NARANJA_CLARO, backgroundColor: NARANJA_CLARO, tension: 0.35, pointRadius: 3, yAxisID: 'y' },
+        { label: 'Peso (kg)', data: conSv.map((c) => c.peso), borderColor: TURQUESA, backgroundColor: TURQUESA, borderDash: [5, 4], tension: 0.35, pointRadius: 3, yAxisID: 'y2' },
       ],
     },
     options: {
@@ -82,7 +85,7 @@ export function TabResumen({ d, hoy, nueva, a }: Props) {
         </section>
         <section className={CAJA}>
           <h4 className={TITULO_CAJA}><Icono n="chart-line" /> Tendencia · presión y peso</h4>
-          {conSv.length >= 2 ? <div className="relative h-48"><GraficaLinea cfg={cfg} etiqueta="Presión arterial y peso por consulta" /></div>
+          {conSv.length >= 2 ? <div className="relative h-48"><GraficaLinea cfg={cfg} etiqueta="Presión arterial y peso en cada toma" /></div>
             : <p className={VACIO_CAJA}>{conSv.length ? 'Con la próxima toma de signos verás la tendencia.' : 'Sin signos vitales registrados.'}</p>}
         </section>
         {prox.length > 0 && (

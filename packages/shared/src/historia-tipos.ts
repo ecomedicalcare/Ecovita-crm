@@ -30,6 +30,8 @@ export interface TratamientoHc extends MedConsulta {
   id: number; consulta_id: number | null; activo: boolean; fecha_inicio: string | null; fecha_fin: string | null; motivo_fin: string | null;
   c_fecha: string | null; c_dx: string | null;
 }
+/** Una toma de signos vitales, venga de donde venga (fcu-5). */
+export interface SerieSigno { fecha: string; origen: 'consulta' | 'nota' | 'evaluacion' | 'certificado'; sistolica: number | null; diastolica: number | null; peso: number | null }
 export interface ExpedienteHc {
   hc: {
     id: number; paciente_id: number; numero_expediente: string; tipo_sangre: string | null; estado_civil: string | null; ocupacion: string | null;
@@ -45,6 +47,8 @@ export interface ExpedienteHc {
   antecedentes: (Record<string, unknown> & { updated_at?: string | null }) | null;
   familiares: (Record<string, unknown> & { parentescos?: Record<string, string> }) | null;
   alergias: AlergiaHc[]; vacunas: VacunaHc[]; tratamientos: TratamientoHc[]; consultas: ConsultaHistoria[];
+  /** fcu-5: presión y peso de todas las tomas firmadas del paciente (vista clinico.v_signos_vitales), de la más vieja a la última. */
+  serie_signos?: SerieSigno[];
   problemas: { cie10: string | null; nombre: string; veces: number; primera: string; ultima: string; tipo: string | null }[];
   cronicas: string[];
   documentos: Record<string, Record<string, unknown>[]>;

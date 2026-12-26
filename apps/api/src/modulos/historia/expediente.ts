@@ -1,4 +1,4 @@
-import type { AlergiaHc, ExpedienteHc, TratamientoHc, VacunaHc } from '@ecovita/shared';
+import type { AlergiaHc, ExpedienteHc, SerieSigno, TratamientoHc, VacunaHc } from '@ecovita/shared';
 import { HttpError } from '@/lib/http';
 import { sel, uno } from '@/lib/pg';
 import { esAdmin, medicoPorId, puede, puedeConsultar, type Quien } from './comun';
@@ -37,7 +37,7 @@ export async function expediente(q: Quien, id: number, pid: number): Promise<Exp
   }
   const hid = Number(hc.id);
   const pac = (await pacientePorId(Number(hc.paciente_id))) ?? { id: Number(hc.paciente_id), nombre: 'Paciente', apellido: 'no disponible' };
-  const [ap, af, alergias, vacunas, tratos, cons, docs, medRef] = await Promise.all([
+  const [ap, af, alergias, vacunas, tratos, cons, docs, medRef, serie] = await Promise.all([
     uno<Record<string, unknown>>(`SELECT *, ${fechaSql('actualizado_en')} AS updated_at FROM clinico.hc_antecedentes_personales WHERE historia_clinica_id = :hid AND ${V} ORDER BY id LIMIT 1`, { hid }),
     uno<Record<string, unknown>>(`SELECT * FROM clinico.hc_antecedentes_familiares WHERE historia_clinica_id = :hid AND ${V} ORDER BY id LIMIT 1`, { hid }),
     sel<AlergiaHc>(`SELECT id, tipo, agente, reaccion, severidad, confirmada, fecha_deteccion, notas FROM clinico.hc_alergias WHERE historia_clinica_id = :hid AND ${V}
@@ -51,6 +51,9 @@ export async function expediente(q: Quien, id: number, pid: number): Promise<Exp
     sel<Record<string, unknown>>(`${SQL_CONS} WHERE c.historia_clinica_id = :hid AND c.${V} ORDER BY c.fecha_consulta DESC, c.id DESC`, { hid }),
     documentosPaciente(Number(hc.paciente_id)),
     medicoPorId(Number(hc.medico_ref_id ?? 0)),
+    // fcu-5: la tendencia junta todas las tomas firmadas (consultas, notas, evaluaciones y certificados), las 40 últimas
+    sel<Record<string, unknown>>(`SELECT origen, to_char(fecha, 'YYYY-MM-DD HH24:MI') AS f, presion_sistolica AS ps, presion_diastolica AS pd, peso FROM clinico.v_signos_vitales
+      WHERE paciente_id = :pid AND firmado AND coalesce(presion_sistolica, presion_diastolica, peso) IS NOT NULL ORDER BY fecha DESC LIMIT 40`, { pid: Number(hc.paciente_id) }),
   ]);
   const consultas = cons.map((c) => consultaDe(c, q));
   const prob = new Map<string, ExpedienteHc['problemas'][number]>();
@@ -85,6 +88,8 @@ export async function expediente(q: Quien, id: number, pid: number): Promise<Exp
     alergias: alergias.map((a) => ({ ...a, id: Number(a.id) })), vacunas: vacunas.map((v) => ({ ...v, id: Number(v.id) })),
     tratamientos: tratos.map((t) => ({ ...t, id: Number(t.id), consulta_id: t.consulta_id ? Number(t.consulta_id) : null,
       medicamento_id: t.medicamento_id ? Number(t.medicamento_id) : null }) as unknown as TratamientoHc),
+    serie_signos: serie.reverse().map((r) => ({ fecha: String(r.f), origen: String(r.origen) as SerieSigno['origen'], sistolica: r.ps == null ? null : Number(r.ps),
+      diastolica: r.pd == null ? null : Number(r.pd), peso: r.peso == null ? null : Number(r.peso) })),
     consultas, problemas: [...prob.values()], cronicas: cronicas(ap), documentos: docs,
     medico_ref: medRef ? { id: Number(medRef.id), nombre: medRef.nombre, apellido: medRef.apellido, especialidad: medRef.especialidad } : null,
     puede: { editar: puede(q, 'puede_editar_historia_clinica'), consultar: puedeConsultar(q), admin: esAdmin(q) },
