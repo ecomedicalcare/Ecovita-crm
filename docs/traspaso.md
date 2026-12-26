@@ -210,6 +210,11 @@ tokens releídos) gasta mucho más que el trabajo nuevo. Reglas:
 
 ## 6. Dónde quedamos (25-dic-2026)
 
+> **Parte B · Inventario e Ítems M0–M7 (25-dic).** Cero CSS viejo en los dos módulos (7 hojas borradas; CSS viejo
+> 9 611 → 9 128; `estilos/tokens-inventario.css` y un `clases.ts` por módulo), piezas del kit, espaciado revisado. Kit:
+> el pie del `Modal` queda dentro del `<form>` (los «Guardar» del pie no enviaban), chips de 48 px en táctil y
+> `PestanasGoo` alineada. Detalle en `docs/modulos/inventario.md` §«Parte B». Sigue el módulo 9 del plan (Documentos clínicos).
+
 > **Eco gratis · eco-1 (25-dic, aprobada por Carlos para construir).** Asistente propio sin IA de pago: chat en el marco,
 > buscador y guía de Agenda, Pacientes y Ventas, y panel en Configuraciones › Inteligencia › Asistente IA. Migración **153**.
 > No se fusiona hasta que Carlos vea las capturas. Plan `docs/plan-eco-gratis.md`, ficha `docs/modulos/eco.md`.
@@ -1157,9 +1162,6 @@ Para retomar, decirle a la IA: «lee `docs/traspaso.md`, revisa `git log` de `ma
 abiertos, y continúa donde quedó». Con eso basta: la rama y el PR guardan el código; este archivo, el contexto.
 
 ### En curso
-- **Parte B · Inventario e Ítems (25-dic, hilo «Pasar Inventario e Ítems por las 8 fases»):** rama
-  `claude/project-thread-psyyb9`. M0 a M7 de `modulos/inventario` (con órdenes de compra e insumos) y `modulos/items`. No toca
-  la lógica ni la API; coordina en `index.css` y `eslint.config.mjs`.
 - **Parte B · Contabilidad, Tesorería, Compras y Gasto Express (25-dic, hilo «Pasar Contabilidad y Compras por las 8
   fases»):** rama `claude/project-thread-uk9yv4`. M0 a M7 terminados; PR con fusión automática. Solo toca la API en una
   línea (GET mayor y catalogo de Contabilidad, que estaban comentados).

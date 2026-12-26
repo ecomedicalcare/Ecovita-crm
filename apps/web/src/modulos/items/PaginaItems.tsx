@@ -106,7 +106,7 @@ export default function PaginaItems() {
               <Boton variante="soft" tamano="sm" icono="download" onClick={() => zip(sel)}>Fichas PDF</Boton>
               {p?.editar && <><Boton variante="ghost" tamano="sm" icono="eye" onClick={() => void masivo('activo')}>Activar</Boton>
                 <Boton variante="ghost" tamano="sm" icono="eye-off" onClick={() => void masivo('inactivo')}>Desactivar</Boton>
-                <Boton variante="danger-ghost" tamano="sm" icono="trash-2" onClick={() => void eliminar(sel)}>Eliminar</Boton></>}
+                <Boton variante="danger-ghost" tamano="sm" icono="trash-2" onClick={() => void eliminar(sel, d?.items.find((x) => x.id === sel[0])?.nombre)}>Eliminar</Boton></>}
               <Boton variante="ghost" tamano="sm" onClick={() => setSel([])}>Quitar selección</Boton></>
               : <span className="text-sm">{d ? <><b>{nf(d.total)}</b> ítem(s)</> : 'Cargando…'}{arr.activo && d?.items.length ? <span className="ml-2 inline-flex items-center gap-1 text-xs text-muted-foreground [&>svg]:size-3.5"><Icono n="grip-vertical" />
                 {f.orden === 'codigo' ? `Arrastra para ${op?.prefs.modo === 'correr' ? 'mover' : 'intercambiar'} el código o clasificar` : 'Arrastra para clasificar · ordena por Código para cambiar la numeración'}</span> : null}</span>}</div>

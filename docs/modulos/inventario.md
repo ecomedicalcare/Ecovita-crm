@@ -184,3 +184,27 @@ flowchart LR
   productos (a futuro) lo que el centro venda —insumos, aparatos médicos…—, conectados con Inventario médico (M10).
 - **I5.** ¿Prohibir **stock negativo** y eliminar artículos con existencias (E5)? *(recomendado: sí)*
 - **I6.** ¿El orden de rondas 1 → 4 está bien? *(recomendado: sí)*
+
+## Parte B · Inventario e Ítems M0 a M7 (25-dic-2026)
+
+Hilo «Pasar Inventario e Ítems por las 8 fases», rama `claude/project-thread-psyyb9`. Sin cambios en la API ni en los
+permisos.
+
+- **M0 · Línea base.** Capturas de antes en `/mnt/project-files/inventario-m0/`; `tools/auditoria/sembrar-demo.mjs`
+  siembra artículos, movimientos, proveedores e ítems ficticios.
+- **M1 · Estructura y piezas.** Borradas `inventario.css`, `inventario-2.css`, `compras/compras.css`, `items.css`,
+  `clasif/clasif.css`, `masivos/masivos.css` y `arrastre/arrastre.css` (CSS viejo 9 611 → 9 128). Lo propio va en
+  `estilos/tokens-inventario.css` (rejillas `iv-*` e `it-*`, sombras del arrastre y de la fila sin guardar, animaciones) y
+  en `inventario/clases.ts`, `items/clases.ts` e `items/arrastre/clases.ts`. El arrastre de códigos usa atributos
+  `data-*` en vez de clases. Los dos módulos salen del CSS inicial (`@source not`) y cargan `modulos-propios.css`.
+- **M2 · Cifras.** Pulso del catálogo e Inventario con `FranjaResumen`, `Resumen` y `ListaBarras` del kit.
+- **M3 · Formularios.** Campos del kit con etiqueta, error en el campo y foco al primer error (artículo, ítem, cambio de
+  código, categoría, subcategoría y unidad, que ya no mandan una petición vacía).
+- **M4 · Rendimiento.** JS inicial 299 KB y CSS inicial 85 KB (topes 300 y 90).
+- **M5 · Textos.** «Item Unidad» pasa a «Unidad» (pantalla y ficha PDF); los botones de cada fila dicen de qué fila son.
+- **M6 · Responsive y oscuro.** Sin desborde, errores de consola ni saltos (≤ 0,017) en 1440 y 390 px, claro y oscuro;
+  axe limpio. Capturas en `/mnt/project-files/inventario-cierre/`.
+- **M7 · Cierre.** `guardian-espaciado`: relleno parejo, radios interiores, 8 px entre botones táctiles y asa de 48 px.
+  `probador-botones`: «Guardar» de artículo y «Cambiar» código no enviaban porque el pie del `Modal` del kit quedaba fuera
+  del `<form>` (arreglado en el kit para todos los módulos). Kit: chips de 48 px en táctil, nombre de la fila tocable y
+  `PestanasGoo` alineada con el título.

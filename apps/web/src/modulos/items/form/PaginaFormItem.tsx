@@ -47,7 +47,7 @@ export default function PaginaFormItem() {
     try {
       const r = await enviar<{ id: number; msg: string }>('guardar', { ...f, imagen: undefined });
       toast('ok', r.msg); setSucio(false);
-      if (otro) { setF({ ...nuevoForm(op), tipo_item: f.tipo_item, categoria_id: f.categoria_id, unidad_id: f.unidad_id }); setNumero((n) => n + 1); window.scrollTo({ top: 0 }); }
+      if (otro) { setF({ ...nuevoForm(op), tipo_item: f.tipo_item, categoria_id: f.categoria_id, unidad_id: f.unidad_id }); setNumero((n) => n + 1); window.scrollTo({ top: 0 }); requestAnimationFrame(() => document.getElementById('itNombre')?.focus()); }
       else nav(`/item?id=${r.id}`);
     } catch (x) { toast('error', err(x, 'No se pudo guardar.')); } finally { setOcupado(false); }
   };
