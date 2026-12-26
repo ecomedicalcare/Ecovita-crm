@@ -1,6 +1,6 @@
 import { useState } from 'react';
-import { Link } from 'react-router-dom';
-import { Boton, Icono, confirmar, toast } from '@/kit';
+import { Boton, BotonEnlace, confirmar, toast } from '@/kit';
+import { Insignia } from '@/components/ecognia/Insignias';
 import { invalidar } from '@/lib/consulta';
 import * as api from './api';
 
@@ -15,10 +15,10 @@ const fecha = (f: string) => f.slice(0, 10).split('-').reverse().slice(0, 2).joi
 export function EstadoPrio({ seg }: { seg?: api.SeguimientoRs | null }) {
   if (!seg) return null;
   return (
-    <div className="rs-prio__estado">
-      {seg.atendido_en && <span className="ck-tag ck-tag--ok" title={seg.nota || undefined}><Icono n="check-check" /> Atendido {fecha(seg.atendido_en)}{seg.atendido_por ? ` · ${seg.atendido_por}` : ''}</span>}
-      {seg.tarea_id && <span className={`ck-tag ck-tag--${seg.tarea_hecha ? 'ok' : 'info'}`}><Icono n="list-checks" /> {seg.tarea_hecha ? 'Tarea hecha' : 'Tarea creada'}</span>}
-      {seg.atendido_en && seg.nota && <small className="rs-prio__nota">«{seg.nota}»</small>}
+    <div className="flex flex-wrap items-center gap-1">
+      {seg.atendido_en && <Insignia tono="ok" icono="check-check">Atendido {fecha(seg.atendido_en)}{seg.atendido_por ? ` · ${seg.atendido_por}` : ''}</Insignia>}
+      {seg.tarea_id && <Insignia tono={seg.tarea_hecha ? 'ok' : 'info'} icono="list-checks">{seg.tarea_hecha ? 'Tarea hecha' : 'Tarea creada'}</Insignia>}
+      {seg.atendido_en && seg.nota && <small className="text-xs wrap-break-word text-muted-foreground">«{seg.nota}»</small>}
     </div>
   );
 }
@@ -40,9 +40,9 @@ export function AccionesPrio({ p, perm }: { p: api.PrioSegRs; perm: PermPrio }) 
   const seg = p.seg, atendido = !!seg?.atendido_en;
   if (!perm.tareas && !perm.citas && !perm.atender) return null;
   return (
-    <div className="rs-prio__acts">
+    <div className="flex flex-wrap gap-2 border-t border-dashed border-border pt-2 xxs:[&>*]:flex-1">
       {perm.tareas && !seg?.tarea_id && <Boton tamano="sm" variante="ghost" icono="list-checks" ocupado={ocupado === 'tarea'} onClick={() => void hacer('tarea')}>Crear tarea</Boton>}
-      {perm.citas && <Link className="ck-btn ck-btn--ghost ck-btn--sm" to={api.rutaAgendar(p.paciente_id)}><Icono n="calendar-plus" /> Agendar cita</Link>}
+      {perm.citas && <BotonEnlace variante="ghost" tamano="sm" icono="calendar-plus" href={api.rutaAgendar(p.paciente_id)}>Agendar cita</BotonEnlace>}
       {perm.atender && (atendido
         ? <Boton tamano="sm" variante="ghost" icono="undo-2" ocupado={ocupado === 'reabrir'} onClick={() => void hacer('reabrir')}>Deshacer atendido</Boton>
         : <Boton tamano="sm" variante="ghost" icono="check-check" ocupado={ocupado === 'atender'} onClick={() => void atender()}>Marcar atendido</Boton>)}

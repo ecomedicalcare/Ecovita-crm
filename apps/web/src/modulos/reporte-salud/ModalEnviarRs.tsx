@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { FILTROS_RS0, rellenarVars } from '@ecovita/shared';
-import { Boton, Icono, Interruptor, Modal, Vacio, toast } from '@/kit';
+import { Apilado, Boton, Campo, CampoArea, Cargando, Interruptor, Modal, Seleccion, Vacio, toast } from '@/kit';
 import { contextoEnvio, enviar, type ContextoEnvioRs } from './api';
 import { bytesPdfRs } from './pdf/descargar';
 
@@ -44,20 +44,22 @@ export function ModalEnviarRs({ emitido, onCerrar }: { emitido: { id: number; co
     <Modal abierto={!!emitido} onCerrar={() => !ocupado && onCerrar()} titulo={`Enviar ${emitido?.codigo ?? ''} a la empresa`} icono="send" tamano="lg"
       subtitulo="El PDF firmado del reporte «Para la empresa» va adjunto."
       pie={<><Boton onClick={onCerrar} disabled={ocupado}>Cancelar</Boton><Boton variante="primary" icono="send" ocupado={ocupado} disabled={!c || !para.trim()} onClick={() => void mandar()}>Enviar</Boton></>}>
-      {error ? <Vacio icono="triangle-alert" error titulo="No se puede enviar" detalle={error} /> : !c ? <div className="eco-esqueleto" aria-busy="true"><i /><i /></div> : (
-        <div className="rs-enviar ck-apilado">
-          <label className="ck-field"><span className="ck-label">Para ({c.empresa})</span>
-            <input className="ck-input" value={para} onChange={(e) => setPara(e.target.value)} placeholder="correo@empresa.com (varios separados por coma)" inputMode="email" />
-            {c.email_rrhh && !para.includes(c.email_rrhh) && <button type="button" className="ev-emp__rrhh" onClick={() => setPara([para, c.email_rrhh].filter(Boolean).join(', '))}>
-              <Icono n="plus" /> Agregar Recursos Humanos ({c.email_rrhh})</button>}</label>
-          <label className="ck-field"><span className="ck-label">Plantilla</span>
-            <select className="ck-select" value={pl} onChange={(e) => elegir(Number(e.target.value))}>{c.plantillas.map((x) => <option key={x.id} value={x.id}>{x.nombre}{x.reporte ? ' · con reporte' : ''}</option>)}</select></label>
-          <label className="ck-field"><span className="ck-label">Asunto</span><input className="ck-input" maxLength={200} value={asunto} onChange={(e) => setAsunto(e.target.value)} /></label>
-          <label className="ck-field"><span className="ck-label">Mensaje</span><textarea className="ck-textarea" rows={7} maxLength={8000} value={cuerpo} onChange={(e) => setCuerpo(e.target.value)} /></label>
-          <div className="ev-emp__prev"><b>{rellenarVars(asunto, c.vars)}</b><p>{rellenarVars(cuerpo, c.vars)}</p><small className="ck-hint">Así lo recibe la empresa (las {'{variables}'} ya reemplazadas).</small></div>
+      {error ? <Vacio icono="triangle-alert" error titulo="No se puede enviar" detalle={error} /> : !c ? <Cargando n={2} /> : (
+        <Apilado>
+          <div className="flex min-w-0 flex-col gap-2">
+            <Campo etiqueta={`Para (${c.empresa})`} value={para} onChange={(e) => setPara(e.target.value)} placeholder="correo@empresa.com (varios separados por coma)" inputMode="email" autoComplete="email" />
+            {c.email_rrhh && !para.includes(c.email_rrhh) && <Boton variante="ghost" tamano="sm" icono="plus" className="h-auto min-h-8 max-w-full self-start break-all whitespace-normal"
+              onClick={() => setPara([para, c.email_rrhh].filter(Boolean).join(', '))}>Agregar Recursos Humanos ({c.email_rrhh})</Boton>}
+          </div>
+          <Seleccion etiqueta="Plantilla" valor={String(pl)} onCambiar={(v) => elegir(Number(v))} opciones={c.plantillas.map((x) => ({ valor: String(x.id), etiqueta: `${x.nombre}${x.reporte ? ' · con reporte' : ''}` }))} />
+          <Campo etiqueta="Asunto" maxLength={200} value={asunto} onChange={(e) => setAsunto(e.target.value)} />
+          <CampoArea etiqueta="Mensaje" rows={7} maxLength={8000} contador="cerca" value={cuerpo} onChange={(e) => setCuerpo(e.target.value)} />
+          <div className="flex min-w-0 flex-col gap-2 rounded-lg border border-dashed border-border bg-muted p-4 text-sm">
+            <b className="wrap-break-word">{rellenarVars(asunto, c.vars)}</b><p className="m-0 whitespace-pre-line wrap-break-word">{rellenarVars(cuerpo, c.vars)}</p>
+            <small className="text-xs text-muted-foreground">Así lo recibe la empresa (las {'{variables}'} ya reemplazadas).</small></div>
           <Interruptor etiqueta={`Copia a la clínica${c.admin_email ? ` (${c.admin_email})` : ''}`} checked={copia} disabled={!c.admin_email} onChange={(e) => setCopia(e.target.checked)} />
           {!c.email && <Interruptor etiqueta="Guardar este correo en la empresa" checked={guardarEmail} onChange={(e) => setGuardarEmail(e.target.checked)} />}
-        </div>)}
+        </Apilado>)}
     </Modal>
   );
 }

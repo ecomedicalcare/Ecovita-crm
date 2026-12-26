@@ -1,11 +1,12 @@
 import { useMemo, useState, useCallback } from 'react';
 import type { DatosRs } from '@ecovita/shared';
-import { Icono, REDUCIDO, chartTxt, usePaleta } from '@/kit';
+import { Boton, Icono, REDUCIDO, Tarjeta, chartTxt, usePaleta } from '@/kit';
+import { cn } from '@/lib/utils';
+import { CAJA_T, REJILLA, SIN_DATOS } from './clases';
 import { GraficaBarras } from '@/kit/graficas';
 import { Lienzo as LienzoKit } from '@/kit/graficas/Lienzo';
 import { graficasRs, type GraficaRs } from './graficas';
 import { contador } from './cuenta';
-
 
 /** «Análisis gráfico»: las 8 tarjetas con su gráfica y «Ver datos» (tabla accesible, M12). Se redibujan al cambiar el tema. */
 /** dash-7 (§1i): las barras van con 2D · 3D y burbuja; las demás siguen en Chart.js. */
@@ -24,23 +25,27 @@ function LienzoCanvas({ g }: { g: GraficaRs }) {
   return <LienzoKit cfg={cfg} etiqueta={`${g.titulo}: ${g.filas.map(([k, v]) => `${k} ${v}`).join(', ') || 'sin datos'}`} />;
 }
 
-function Tarjeta({ g, i, c }: { g: GraficaRs; i: number; c: ReturnType<typeof contador> }) {
+const TH = 'border-b border-border px-2 py-1.5 text-left';
+const TD = 'border-b border-border px-2 py-1.5 text-right tabular-nums';
+
+function TarjetaGrafica({ g, c }: { g: GraficaRs; c: ReturnType<typeof contador> }) {
   const [tabla, setTabla] = useState(false);
   const total = g.filas.reduce((s, [, v]) => s + v, 0);
   return (
-    <figure className={`ck-card rs-chart${g.ancha ? ' rs-chart--ancha' : ''}`} style={{ ['--i' as string]: i }}>
-      <figcaption className="rs-chart__t"><Icono n={g.ico} /> {g.titulo}
-        {g.filas.length > 0 && <button type="button" className="rs-chart__ver" aria-pressed={tabla} onClick={() => setTabla(!tabla)}><Icono n={tabla ? 'chart-column' : 'table'} /> {tabla ? 'Ver gráfica' : 'Ver datos'}</button>}
+    <Tarjeta como="figure" clase={cn('m-0 gap-2 p-4 max-sm:p-4', g.ancha && 'sm:col-span-2')}>
+      <figcaption className="flex min-w-0 flex-wrap items-center gap-2">
+        <span className={cn(CAJA_T, 'min-w-0 flex-1')}><Icono n={g.ico} /> {g.titulo}</span>
+        {g.filas.length > 0 && <Boton variante="ghost" tamano="sm" icono={tabla ? 'chart-column' : 'table'} presionado={tabla} onClick={() => setTabla(!tabla)}>{tabla ? 'Ver gráfica' : 'Ver datos'}</Boton>}
       </figcaption>
-      {!g.filas.length ? <div className="rs-chart__vacio">Sin datos suficientes para esta gráfica</div>
-        : tabla ? <table className="rs-chart__tabla"><thead><tr><th scope="col">Dato</th><th scope="col">Personas</th><th scope="col">%</th></tr></thead>
-          <tbody>{g.filas.map(([k, v]) => <tr key={k}><th scope="row">{k}</th><td>{c.txt(v)}</td><td>{c.oculto(v) ? '—' : `${total ? Math.round((v * 1000) / total) / 10 : 0}%`}</td></tr>)}</tbody></table>
-          : <div className="rs-chart__box"><Lienzo g={g} /></div>}
-    </figure>
+      {!g.filas.length ? <p className={SIN_DATOS}>Sin datos suficientes para esta gráfica</p>
+        : tabla ? <table className="w-full border-collapse text-sm"><thead className="text-2xs text-muted-foreground uppercase"><tr><th scope="col" className={TH}>Dato</th><th scope="col" className={TD}>Personas</th><th scope="col" className={TD}>%</th></tr></thead>
+          <tbody>{g.filas.map(([k, v]) => <tr key={k}><th scope="row" className={cn(TH, 'font-normal')}>{k}</th><td className={TD}>{c.txt(v)}</td><td className={TD}>{c.oculto(v) ? '—' : `${total ? Math.round((v * 1000) / total) / 10 : 0}%`}</td></tr>)}</tbody></table>
+          : <div className="relative h-60 min-w-0"><Lienzo g={g} /></div>}
+    </Tarjeta>
   );
 }
 
 export function GraficasRs({ d }: { d: DatosRs }) {
   const gs = useMemo(() => graficasRs(d), [d]), c = contador(d);
-  return <div className="rs-charts">{gs.map((g, i) => <Tarjeta key={g.id + d.total} g={g} i={i} c={c} />)}</div>;
+  return <div className={REJILLA}>{gs.map((g) => <TarjetaGrafica key={g.id + d.total} g={g} c={c} />)}</div>;
 }

@@ -1,25 +1,30 @@
-import { useMemo, useState } from 'react';
-import { Link, useSearchParams } from 'react-router-dom';
+import { Suspense, lazy, useMemo, useState } from 'react';
+import { useSearchParams } from 'react-router-dom';
 import { FILTROS_RS0, type FiltrosRs } from '@ecovita/shared';
-import { abrirMenu, AccionesCabecera, Alternar, Boton, BotonIcono, Icono, nf, toast, Vacio } from '@/kit';
-import { EmitidosRs } from './Emitidos';
-import { excelRs } from './excel';
-import { ModalEmitir } from './ModalEmitir';
-import { ModalEnviarRs } from './ModalEnviarRs';
-import { ModalUmbrales } from './ModalUmbrales';
+import { AccionesCabecera, Alternar, Boton, BotonEnlace, CabeceraPagina, Cargando, EstadoCarga, Icono, Pagina, Seccion, Tarjeta, Vacio, nf, toast, useYaAbierto } from '@/kit';
+import { Actualizado } from '@/components/ecognia/Actualizado';
+import { Conteo } from '@/components/ecognia/Insignias';
 import { useConsulta } from '@/lib/consulta';
 import * as api from './api';
+import { APOYO } from './clases';
+import { EmitidosRs } from './Emitidos';
+import { excelRs } from './excel';
 import { FiltrosRsBar } from './Filtros';
-import { GraficasRs } from './Graficas';
 import { HabitosDetRs } from './HabitosDet';
-import { ModalComparar } from './ModalComparar';
 import { TendenciaRs } from './Tendencia';
 import { ListadoRs } from './Listado';
 import { PrioritariosRs } from './Prioritarios';
 import { PulsoRs } from './Pulso';
 import { ResumenRs } from './Resumen';
 import { descargarPdfRs } from './pdf/descargar';
-import './reporte-salud.css';
+import '@/estilos/modulos-propios.css';
+
+// M4: las gráficas (Chart.js) y los modales se bajan aparte: la página pinta sus cifras sin esperarlos
+const GraficasRs = lazy(() => import('./Graficas').then((m) => ({ default: m.GraficasRs })));
+const ModalEmitir = lazy(() => import('./ModalEmitir').then((m) => ({ default: m.ModalEmitir })));
+const ModalEnviarRs = lazy(() => import('./ModalEnviarRs').then((m) => ({ default: m.ModalEnviarRs })));
+const ModalUmbrales = lazy(() => import('./ModalUmbrales').then((m) => ({ default: m.ModalUmbrales })));
+const ModalComparar = lazy(() => import('./ModalComparar').then((m) => ({ default: m.ModalComparar })));
 
 /**
  * Reporte de salud · salud ocupacional (reporte-salud-1): filtros en la URL, estado de salud del
@@ -45,9 +50,9 @@ export default function PaginaReporteSalud() {
   const [emitir, setEmitir] = useState(false);
   const [envio, setEnvio] = useState<{ id: number; codigo: string } | null>(null);
   const [comparar, setComparar] = useState(false);
-  const { datos: op } = useConsulta(api.CLAVE_OPC, api.opciones);
+  const { datos: op, error: opErr, recargar: opRe } = useConsulta(api.CLAVE_OPC, api.opciones);
   const kd = api.claveDatos(f);
-  const { datos: r, error, actualizando } = useConsulta(kd, () => api.datos(kd), { mantener: true });
+  const datosQ = useConsulta(kd, () => api.datos(kd), { mantener: true, cadaMs: 120_000 }), r = datosQ.datos;
   const kt = api.claveTendencia(f);
   const { datos: tend } = useConsulta(kt, () => api.tendencia(kt), { mantener: true });
   const poner = (c: Partial<FiltrosRs>) => {
@@ -63,75 +68,68 @@ export default function PaginaReporteSalud() {
   };
 
   const excel = () => excelRs(f).then(() => toast('ok', 'Excel descargado.'), (e: Error) => toast('error', e.message));
+  const yaEmitir = useYaAbierto(emitir), yaEnvio = useYaAbierto(!!envio), yaComparar = useYaAbierto(comparar), yaUmbrales = useYaAbierto(umbrales);
 
-  if (!op) return <div className="ck-page"><div className="eco-esqueleto" aria-busy="true"><i /><i /><i /></div></div>;
+  if (!op && opErr) return <Pagina><EstadoCarga q={{ cargando: false, error: opErr, recargar: opRe }} titulo="No se pudo abrir el Reporte de salud" /></Pagina>;
+  if (!op) return <Pagina><Cargando /></Pagina>;
   const d = r?.datos, emp = r?.empresa ?? null, hayFiltro = CLAVES.some((k) => sp.has(k));
   const puedeSalir = !!d?.total && (f.modo !== 'empresa' || d.total >= op.umbrales.minimo);
   return (
-    <div className="ck-page ck-apilado rs-page">
-      <header className="ck-header">
-        <div><h1 className="ck-title"><span className="ck-title__ico"><Icono n="chart-column" /></span> Reporte de salud</h1>
-          <p className="ck-sub">Estadísticas de las evaluaciones médicas ya firmadas{emp ? <> — <b>{emp.nombre}</b></> : ''}. Cada persona cuenta una vez, con su última evaluación.</p></div>
-        <AccionesCabecera celular={[
+    <Pagina>
+      <CabeceraPagina icono="chart-column" titulo="Reporte de salud"
+        sub={<>Estadísticas de las evaluaciones médicas ya firmadas{emp ? <> de <b>{emp.nombre}</b></> : ''}. Cada persona cuenta una vez, con su última evaluación.</>}
+        acciones={<AccionesCabecera celular={[
           op.perm.empresas && { ico: 'building-2', txt: emp ? 'Ficha de la empresa' : 'Empresas', href: emp ? api.rutas.empresa(emp.id) : api.rutas.empresas },
           op.perm.pdf && puedeSalir && { ico: 'download', txt: 'Descargar PDF', fn: () => void pdf() }]} mas={[
           op.perm.pdf && { ico: 'file-spreadsheet', txt: 'Exportar el listado a Excel', fn: () => void excel() },
           op.perm.comparar && f.modo === 'interno' && { ico: 'git-compare-arrows', txt: 'Comparar empresas', fn: () => setComparar(true) },
-          op.perm.umbrales && { ico: 'sliders-horizontal', txt: 'Umbrales y pesos del reporte', fn: () => setUmbrales(true) }]}>
-          {op.perm.empresas && <Link className="ck-btn ck-btn--ghost" to={emp ? api.rutas.empresa(emp.id) : api.rutas.empresas}><Icono n="building-2" /> {emp ? 'Ficha de la empresa' : 'Empresas'}</Link>}
+          op.perm.umbrales && { ico: 'sliders-horizontal', txt: 'Umbrales y pesos del reporte', fn: () => setUmbrales(true) }]} etiquetaMas="Más opciones">
+          {op.perm.empresas && <BotonEnlace variante="ghost" icono="building-2" href={emp ? api.rutas.empresa(emp.id) : api.rutas.empresas}>{emp ? 'Ficha de la empresa' : 'Empresas'}</BotonEnlace>}
           {op.perm.pdf && <Boton icono="download" ocupado={bajando} disabled={!puedeSalir} title="El PDF de trabajo, sin firma ni código" onClick={() => void pdf()}>Descargar PDF</Boton>}
           {op.perm.pdf && <Boton variante="primary" icono="file-badge" disabled={!puedeSalir} onClick={() => setEmitir(true)}>Emitir reporte</Boton>}
-        </AccionesCabecera>
-      </header>
+        </AccionesCabecera>} />
       <FiltrosRsBar f={f} op={op} poner={poner} quitar={quitar} />
-      <div className="rs-modo">
+      <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
         <Alternar etiqueta="Modo del reporte" valor={f.modo} onCambiar={(v) => poner({ modo: v as FiltrosRs['modo'] })}
           opciones={[{ valor: 'interno', etiqueta: 'Interno', icono: 'lock' }, { valor: 'empresa', etiqueta: 'Para la empresa', icono: 'building-2' }]} />
-        <p className="ck-hint">{f.modo === 'empresa'
+        <p className={`${APOYO} min-w-0 flex-1 basis-72`}>{f.modo === 'empresa'
           ? <><Icono n="shield-check" /> Lo que se puede compartir con la empresa: quien no autorizó sale como «Empleado N» y los grupos de menos de {op.umbrales.minimo} personas se muestran «&lt; {op.umbrales.minimo}».</>
           : <><Icono n="lock" /> Vista interna del centro: nombres y diagnósticos de todos. No se comparte con la empresa.</>}</p>
+        <Actualizado en={datosQ.en} actualizando={datosQ.actualizando} onRefrescar={() => void datosQ.recargar()} />
       </div>
-      {error ? <Vacio icono="triangle-alert" error titulo="No se pudo calcular el reporte" detalle={error} />
-        : !d ? <div className="eco-esqueleto" aria-busy="true"><i /><i /><i /></div>
-        : f.modo === 'empresa' && d.total > 0 && d.total < op.umbrales.minimo ? <div className="ck-card"><Vacio icono="shield-alert" titulo={`Se necesitan al menos ${op.umbrales.minimo} evaluados para el reporte a la empresa`}
-            detalle={`Con ${d.total} se podría identificar a cada persona. Amplía el período o usa la vista interna.`} /></div>
-        : !d.total ? <div className="ck-card"><Vacio icono="folder-open" titulo="Sin evaluaciones para este filtro"
+      {datosQ.error && !d ? <EstadoCarga q={datosQ} titulo="No se pudo calcular el reporte" />
+        : !d ? <Cargando />
+        : f.modo === 'empresa' && d.total > 0 && d.total < op.umbrales.minimo ? <Tarjeta><Vacio icono="shield-alert" titulo={`Se necesitan al menos ${op.umbrales.minimo} evaluados para el reporte a la empresa`}
+            detalle={`Con ${d.total} se podría identificar a cada persona. Amplía el período o usa la vista interna.`} /></Tarjeta>
+        : !d.total ? <Tarjeta><Vacio icono="folder-open" titulo="Sin evaluaciones para este filtro"
             detalle="Ajusta los filtros o verifica que existan evaluaciones médicas firmadas en este rango."
-            extra={hayFiltro ? <Boton variante="ghost" tamano="sm" icono="filter-x" onClick={quitar}>Quitar filtros</Boton> : undefined} /></div>
+            extra={hayFiltro ? <Boton variante="ghost" tamano="sm" icono="filter-x" onClick={quitar}>Quitar filtros</Boton> : undefined} /></Tarjeta>
         : <>
-          <section className="ck-sec" aria-labelledby="rsPulsoT">
-            <div className="ck-sec__head"><span className="ck-sec__ico"><Icono n="heart-pulse" /></span><h2 id="rsPulsoT">Estado de salud del personal</h2>
-              {actualizando && <span className="em-vivo" aria-label="Actualizando" />}</div>
+          <Seccion ico="heart-pulse" titulo="Estado de salud del personal">
             <PulsoRs d={d} empresa={emp} anterior={tend?.anterior} irPrioritarios={() => ir('rsPrioritarios')} irPendientes={() => { setClas('pendientes'); ir('rsListado'); }} />
-          </section>
-          {tend && <section className="ck-sec" aria-labelledby="rsTendT">
-            <div className="ck-sec__head"><span className="ck-sec__ico"><Icono n="trending-up" /></span><h2 id="rsTendT">Tendencia del índice por trimestre</h2></div>
-            <TendenciaRs puntos={tend.puntos} />
-          </section>}
-          <section className="ck-sec" aria-labelledby="rsGrafT">
-            <div className="ck-sec__head"><span className="ck-sec__ico"><Icono n="chart-pie" /></span><h2 id="rsGrafT">Análisis gráfico</h2></div>
-            <GraficasRs d={d} />
-          </section>
-          <section className="ck-sec" aria-labelledby="rsHabT">
-            <div className="ck-sec__head"><span className="ck-sec__ico"><Icono n="cigarette" /></span><h2 id="rsHabT">Hábitos y actividad física</h2></div>
-            <HabitosDetRs d={d} />
-          </section>
-          {(d.prioritarios.length > 0 || !!d.ocultos) && <section className="ck-sec" id="rsPrioritarios" aria-labelledby="rsPrioT">
-            <div className="ck-sec__head"><span className="ck-sec__ico rs-ico-alerta"><Icono n="siren" /></span><h2 id="rsPrioT">Pacientes prioritarios</h2><span className="rs-count">{nf(d.prioritarios.length)}</span></div>
-            <PrioritariosRs lista={d.prioritarios} verEval={op.perm.evaluaciones} ocultos={d.ocultos} perm={f.modo === 'interno' ? op.perm : undefined} />
-          </section>}
+          </Seccion>
+          {tend && <Seccion ico="trending-up" titulo="Tendencia del índice por trimestre"><TendenciaRs puntos={tend.puntos} /></Seccion>}
+          <Seccion ico="chart-pie" titulo="Análisis gráfico">
+            <Suspense fallback={<Cargando n={2} />}><GraficasRs d={d} /></Suspense>
+          </Seccion>
+          <Seccion ico="cigarette" titulo="Hábitos y actividad física"><HabitosDetRs d={d} /></Seccion>
+          {(d.prioritarios.length > 0 || !!d.ocultos) && <div id="rsPrioritarios" className="scroll-mt-20">
+            <Seccion ico="siren" titulo="Pacientes prioritarios" extra={<Conteo tono={d.urgentes ? 'peligro' : 'neutro'}>{nf(d.prioritarios.length)}</Conteo>}>
+              <PrioritariosRs lista={d.prioritarios} verEval={op.perm.evaluaciones} ocultos={d.ocultos} perm={f.modo === 'interno' ? op.perm : undefined} />
+            </Seccion></div>}
           <ResumenRs d={d} editar={op.perm.pdf ? () => setEmitir(true) : undefined} />
-          <section className="ck-sec" id="rsListado" aria-labelledby="rsListT">
-            <div className="ck-sec__head"><span className="ck-sec__ico"><Icono n="clipboard-list" /></span><h2 id="rsListT">Listado de pacientes evaluados</h2></div>
-            <ListadoRs f={f} d={d} clas={clas} setClas={setClas} verEval={op.perm.evaluaciones} />
-          </section>
+          <div id="rsListado" className="scroll-mt-20">
+            <Seccion ico="clipboard-list" titulo="Listado de pacientes evaluados">
+              <ListadoRs f={f} d={d} clas={clas} setClas={setClas} verEval={op.perm.evaluaciones} />
+            </Seccion></div>
         </>}
       {op.perm.pdf && <EmitidosRs empresa={f.empresa} titulo={`Reportes emitidos${emp ? ` · ${emp.nombre}` : ''}`} puedeCorreo={op.perm.correo} enviar={(id, codigo) => setEnvio({ id, codigo })} />}
-      {d && op.perm.pdf && <ModalEmitir abierto={emitir} f={f} d={d} op={op} onCerrar={() => setEmitir(false)}
-        onEmitido={() => setEmitir(false)} />}
-      <ModalEnviarRs emitido={envio} onCerrar={() => setEnvio(null)} />
-      {op.perm.comparar && <ModalComparar abierto={comparar} f={f} onCerrar={() => setComparar(false)} elegir={(id) => { setComparar(false); poner({ empresa: id }); }} />}
-      {op.perm.umbrales && <ModalUmbrales abierto={umbrales} actual={op.umbrales} onCerrar={() => setUmbrales(false)} />}
-    </div>
+      <Suspense fallback={null}>
+        {d && op.perm.pdf && yaEmitir && <ModalEmitir abierto={emitir} f={f} d={d} op={op} onCerrar={() => setEmitir(false)} onEmitido={() => setEmitir(false)} />}
+        {yaEnvio && <ModalEnviarRs emitido={envio} onCerrar={() => setEnvio(null)} />}
+        {op.perm.comparar && yaComparar && <ModalComparar abierto={comparar} f={f} onCerrar={() => setComparar(false)} elegir={(id) => { setComparar(false); poner({ empresa: id }); }} />}
+        {op.perm.umbrales && yaUmbrales && <ModalUmbrales abierto={umbrales} actual={op.umbrales} onCerrar={() => setUmbrales(false)} />}
+      </Suspense>
+    </Pagina>
   );
 }
