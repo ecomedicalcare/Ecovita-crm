@@ -1,5 +1,5 @@
 import { useCallback, useRef, useState } from 'react';
-import type { PreguntarEco, RespuestaEco, TemaEco } from '@ecovita/shared';
+import type { ElegirEco, HacerEco, HechoEco, PreguntarEco, RespuestaEco, TemaEco } from '@ecovita/shared';
 import { toast } from '@/kit';
 import * as api from './api';
 
@@ -13,7 +13,15 @@ export interface Turno {
   respuesta: RespuestaEco | null;
   error: string | null;
   opinion: boolean | null;
+  /** eco-6 · Lo que pasó con lo que Eco propuso. */
+  haciendo?: boolean;
+  hecho?: HechoEco | null;
+  falla?: string;
 }
+
+/** «Sí, hazlo» y «no» también se pueden escribir, pero solo contestan a una propuesta que está esperando. */
+const SI = /^(si|si,? hazlo|hazlo|dale|ok|confirmo|adelante)[.!]*$/, NO = /^(no|no,? dejalo|dejalo|cancela|no lo hagas)[.!]*$/;
+const NADA: HechoEco = { texto: 'Está bien, no hice nada.', accion: null, deshacer: null };
 
 /** La conversación con Eco. Solo en memoria: nunca en el navegador, por los datos de pacientes. */
 export function useEco(pagina: string) {
@@ -37,10 +45,26 @@ export function useEco(pagina: string) {
     void pedir(id, pedido);
   };
 
+  const correr = async (t: Turno, que: HacerEco) => {
+    if (t.haciendo) return;
+    poner(t.id, { haciendo: true, falla: '' });
+    try { poner(t.id, { hecho: await api.hacer(que), haciendo: false }); }
+    catch (e) { poner(t.id, { haciendo: false, falla: (e as Error).message || 'No se pudo hacer. Inténtalo otra vez.' }); }
+  };
+  const hazlo = (t: Turno) => { const p = t.respuesta?.propuesta; if (p && !t.hecho) void correr(t, { pedido: p.pedido }); };
+  const dejalo = (t: Turno) => poner(t.id, { hecho: NADA, falla: '' });
+  const escribir = (texto: string) => {
+    const u = turnos.at(-1), n = texto.normalize('NFD').replace(/\p{Diacritic}/gu, '').toLowerCase().trim();
+    if (u?.respuesta?.propuesta && !u.hecho) { if (SI.test(n)) return hazlo(u); if (NO.test(n)) return dejalo(u); }
+    agregar(texto, texto, { texto, pagina });
+  };
+
   return {
     turnos,
     pensando: turnos.some((t) => !t.respuesta && !t.error),
-    escribir: (texto: string) => agregar(texto, texto, { texto, pagina }),
+    escribir, hazlo, dejalo,
+    deshacer: (t: Turno) => { if (t.hecho?.deshacer) void correr(t, { deshacer: t.hecho.deshacer }); },
+    elegir: (e: ElegirEco) => agregar(e.txt, '', { pedido: e.pedido, pagina }),
     /** Tocar un tema. `de` = el turno que lo ofreció al dudar: así se sabe qué quería decir esa pregunta. */
     tocar: (tema: TemaEco, de?: Turno) => {
       const eligio = de?.respuesta && de.respuesta.resultado === 'opciones' ? de : undefined;

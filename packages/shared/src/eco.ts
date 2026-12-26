@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { pedidoEcoSchema, type ElegirEco, type PropuestaEco } from './eco-acciones.js';
 
 /**
  * eco-1 (Carlos, 25-dic-2026): Eco gratis. Contesta preguntas sobre Ecognia con su propia guía y un buscador propio, sin
@@ -46,6 +47,10 @@ export interface RespuestaEco {
   acciones: AccionEco[];
   opciones: TemaEco[];
   relacionadas: TemaEco[];
+  /** eco-6 · Lo que Eco puede hacer si la persona dice «Sí, hazlo». */
+  propuesta?: PropuestaEco;
+  /** eco-6 · Hay varias (tareas o citas) y pregunta cuál. */
+  elegir?: ElegirEco[];
 }
 
 export interface InicioEco { sugerencias: TemaEco[]; modulo: string | null }
@@ -92,9 +97,10 @@ export interface NovedadEco {
 export interface NovedadesEco { encendidos: boolean; novedades: NovedadEco[] }
 
 const pagina = z.string().max(200).default('');
-/** Una pregunta escrita, o un tema tocado (`turno` = la pregunta de la que salió esa opción). */
+/** Una pregunta escrita, un tema tocado (`turno` = la pregunta de la que salió esa opción) o la tarea o cita elegida para una acción. */
 export const preguntarEcoSchema = z.union([
   z.object({ tema: z.string().min(1).max(80), turno: z.number().int().positive().nullish(), pagina }),
+  z.object({ pedido: pedidoEcoSchema, pagina }),
   z.object({ texto: z.string().trim().min(1, 'Escribe tu pregunta.').max(300, 'Escribe la pregunta en menos de 300 letras.'), pagina }),
 ]);
 export type PreguntarEco = z.input<typeof preguntarEcoSchema>;

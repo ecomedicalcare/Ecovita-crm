@@ -94,7 +94,7 @@ export const PERSONAL: Tema[] = [
 
   { ...tar, id: 'tareas.crear', titulo: 'Crear una tarea',
     frases: ['crear una tarea', 'nueva tarea', 'anotar un pendiente', 'recordarme llamar a alguien', 'asignar una tarea a alguien', 'poner una tarea a otra persona', 'ponerle una tarea a un compañero', 'tarea que se repite'],
-    texto: 'Sirve para ti o para dejársela a otra persona.',
+    texto: 'Sirve para ti o para dejársela a otra persona. Para una tuya, dímelo y la anoto: «recuérdame llamar al laboratorio mañana a las 9».',
     pasos: ['En Tareas pulsa **Nueva tarea** y escribe qué hay que hacer y para cuándo.', 'En **Asignar a** elige a la persona, o marca que es para todo el equipo.', 'Si se repite, elige cada cuánto. Guarda y a esa persona le sale en su lista.'],
     acciones: [TAR], relacionadas: ['tareas.hecha', 'tareas.ver'] },
   { ...tar, id: 'tareas.hecha', titulo: 'Marcar una tarea como hecha',

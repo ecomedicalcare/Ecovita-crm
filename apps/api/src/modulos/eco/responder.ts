@@ -1,9 +1,10 @@
 import { preguntarEcoSchema, opinarEcoSchema, esSuperAdmin, tieneAlgunPermiso, type InicioEco, type PermisoPedido, type RespuestaEco, type TemaEco } from '@ecovita/shared';
 import { HttpError } from '@/lib/http';
-import { hoyRd, puede, type Quien } from '../agenda/comun';
+import { ahoraRd, hoyRd, puede, type Quien } from '../agenda/comun';
 import type { Periodo } from './fechas';
 import { SUGERIDOS, TEMAS, moduloDePagina, temaPorId } from './guia';
 import { decidir, indexar, leer, puntuar, type Indice, type Lectura, type Tema } from './motor';
+import { leerOrden, type Orden } from './ordenes';
 import { anotar, anotarElegido, anotarOpinion, claveDe, frasesEnsenadas } from './registro';
 import { normalizar } from './texto';
 
@@ -31,7 +32,7 @@ const CORTESIAS = new Set(['general.saludo', 'general.gracias']);
 
 type Cuerpo = Omit<RespuestaEco, 'turno' | 'voz'>;
 /** Lo que se lee en voz alta: el título y el texto, o solo un aviso si la respuesta nombra a un paciente. */
-const hablado = (c: Cuerpo, tema: string | null) => (c.resultado === 'respuesta' && tema && temaPorId.get(tema)?.reservado ? 'La respuesta está en la pantalla.' : `${c.titulo}. ${c.texto.replaceAll('**', '')}${c.pasos.length ? ' Los pasos están en la pantalla.' : ''}`);
+const hablado = (c: Cuerpo, tema: string | null) => (c.propuesta ? 'Lo tengo listo. Revísalo en la pantalla y dime si lo hago.' : c.elegir ? 'Hay varias. Elige una en la pantalla.' : c.resultado === 'respuesta' && tema && temaPorId.get(tema)?.reservado ? 'La respuesta está en la pantalla.' : `${c.titulo}. ${c.texto.replaceAll('**', '')}${c.pasos.length ? ' Los pasos están en la pantalla.' : ''}`);
 const vacia: Omit<Cuerpo, 'resultado' | 'titulo' | 'texto'> = { pasos: [], acciones: [], opciones: [], relacionadas: [] };
 
 async function contestar(q: Quien, t: Tema, l: Pick<Lectura, 'periodo' | 'dudosa' | 'mias'> = { periodo: null, dudosa: false, mias: false }): Promise<Cuerpo> {
@@ -88,6 +89,15 @@ export async function preguntar(q: Quien, cuerpo: unknown): Promise<RespuestaEco
     // Un botón de una versión anterior de la guía
     return { ...vacia, turno: null, voz: 'Ese tema cambió.', resultado: 'no_entendida', titulo: 'Ese tema cambió', texto: 'Escríbeme la pregunta y te lo busco.' };
   }
+  // eco-6: una orden («recuérdame…») o la tarea o cita elegida: Eco propone y espera el «Sí, hazlo»
+  const orden = 'pedido' in i ? i.pedido : leerOrden(i.texto, ahoraRd());
+  if (orden) {
+    const { elegida, ordenar } = await import('./acciones');
+    const { cuerpo: c, tema } = 'pedido' in i ? await elegida(q, i.pedido) : await ordenar(q, orden as Orden);
+    await anotar(q, { resultado: c.resultado, tema, modulo, texto: null });
+    return { ...c, voz: hablado(c, null), turno: null };
+  }
+  if ('pedido' in i) throw new HttpError(400, 'Escribe tu pregunta.', 'texto');
   const { cuerpo: c, tema } = await entender(q, i.texto, modulo);
   if (tema && CORTESIAS.has(tema)) return { ...c, voz: hablado(c, tema), turno: null };
   return { ...c, voz: hablado(c, tema), turno: await anotar(q, { resultado: c.resultado, tema, modulo, texto: i.texto }) };

@@ -126,6 +126,13 @@ function Interior({ eco, pagina, onCerrar, onIrse, volver, abierto, voz, setVoz,
     decir(resp.voz, voz, false);
   }, [ultimo?.id, resp, ultimo?.error]); // eslint-disable-line react-hooks/exhaustive-deps
 
+  // Lo que Eco acaba de hacer, o deshacer
+  useEffect(() => {
+    if (!ultimo?.hecho || vista !== 'chat') return;
+    escena.current?.esfera.destello();
+    decir(ultimo.hecho.texto, voz, false);
+  }, [ultimo?.hecho]); // eslint-disable-line react-hooks/exhaustive-deps
+
   const esfera = () => { setElegida(null); setVista('esfera'); setVuelta((v) => v + 1); };
   const chat = () => { if (eco.pensando) pensar(); else reposar(); setVista('chat'); };
   const guiar = () => {
@@ -155,12 +162,15 @@ function Interior({ eco, pagina, onCerrar, onIrse, volver, abierto, voz, setVoz,
   return (
     <div ref={raiz} className="absolute inset-0 flex flex-col gap-4 p-4 max-xs:gap-2 max-xs:p-2 md:gap-6 md:p-6 apaisado:gap-2 apaisado:p-2">
       <canvas ref={lienzo} aria-hidden="true" className="pointer-events-none absolute inset-0 size-full" />
-      <header className="relative flex items-center gap-2 max-xs:flex-wrap max-xs:justify-end">
+      <header className="relative flex items-center gap-2 max-sm:flex-wrap max-sm:justify-end">
         <div className="mr-auto min-w-0 xxs:sr-only">
           <D.Title className="m-0 text-lg leading-tight font-semibold">Eco</D.Title>
           <p role="status" className="m-0 text-xs text-muted-foreground">{ESTADO[guion.modo]}</p>
         </div>
-        <Alternar etiqueta="Cómo ver a Eco" valor={vista === 'detalle' ? 'esfera' : vista} opciones={[{ valor: 'esfera', etiqueta: 'Esfera' }, { valor: 'chat', etiqueta: 'Chat' }, { valor: 'recorridos', etiqueta: 'Recorridos' }]} onCambiar={(v) => (v === 'chat' ? chat() : v === 'recorridos' ? guiar() : esfera())} />
+        {/* En el celular no cabe junto a los botones: baja a su propia fila */}
+        <div className="max-sm:order-last max-sm:flex max-sm:w-full max-sm:justify-center apaisado:order-none apaisado:w-auto">
+          <Alternar etiqueta="Cómo ver a Eco" valor={vista === 'detalle' ? 'esfera' : vista} opciones={[{ valor: 'esfera', etiqueta: 'Esfera' }, { valor: 'chat', etiqueta: 'Chat' }, { valor: 'recorridos', etiqueta: 'Recorridos' }]} onCambiar={(v) => (v === 'chat' ? chat() : v === 'recorridos' ? guiar() : esfera())} />
+        </div>
         <Campana />
         <BotonIcono icono="volume-2" etiqueta="Leer en voz alta" aria-pressed={voz} className={cn('pointer-coarse:size-12', voz && 'border-menta text-menta')} onClick={conVoz} />
         <BotonIcono icono="x" etiqueta="Cerrar" data-eco-cerrar="" className="pointer-coarse:size-12" onClick={onCerrar} />
@@ -198,7 +208,7 @@ function Interior({ eco, pagina, onCerrar, onIrse, volver, abierto, voz, setVoz,
         <form className="flex w-full items-end gap-2 max-xs:flex-col max-xs:items-stretch" onSubmit={(e) => { e.preventDefault(); mandar(); }}>
           <Campo className="flex-1" aria-label="Escribe tu pregunta" placeholder="Pregúntale a Eco" maxLength={300} autoComplete="off" enterKeyHint="send" value={txt}
             claseEntrada="min-h-12" aria-describedby="eco-nota" onChange={(e) => setTxt(e.target.value)} />
-          <Boton type="submit" variante={vista === 'detalle' || vista === 'recorridos' ? 'soft' : 'primary'} icono="send" className="min-h-12 max-xs:w-full" disabled={eco.pensando}>Preguntar</Boton>
+          <Boton type="submit" variante={vista === 'detalle' || vista === 'recorridos' || (vista === 'chat' && resp?.propuesta && !ultimo?.hecho) ? 'soft' : 'primary'} icono="send" className="min-h-12 max-xs:w-full" disabled={eco.pensando}>Preguntar</Boton>
         </form>
         <p id="eco-nota" className="m-0 text-center text-xs text-muted-foreground">No escribas nombres ni datos de pacientes.</p>
       </footer>
