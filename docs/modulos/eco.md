@@ -54,7 +54,7 @@ Plan: `docs/plan-eco-gratis.md`. Sin IA de pago ni servicios externos.
   Lo que se tapa y cómo vuelve está en `eco/tapar.ts`. No escribe recetas, certificados, órdenes ni facturas: van en su módulo.
 - **Globito y ubicación (eco-10, Carlos, 26-dic-2026):** en Configuraciones › Inteligencia › Asistente IA › «Globito».
   - La esfera va abajo a la derecha (de fábrica), en la cabecera, en los dos lados u oculta, por separado en computadora (desde
-    1280 px), tablet y celular. Abajo, la página deja sitio al final y los avisos suben (`--eco-piso`), así no tapa el último botón.
+    1280 px), tablet y celular (también acostado). Abajo, la página deja sitio al final y los avisos suben (`--eco-piso`), así no tapa el último botón.
   - El globito sale a ratos (cada 5 a 300 s), siempre o nunca. Turna los mensajes de la clínica, lo pendiente de cada quien (sin
     dinero ni nombres) y preguntas y recorridos según sus permisos; al tocarlo, Eco contesta o empieza el recorrido.
   - Se calla si alguien escribe, hay una ventana, un recorrido u otro aviso; la X lo calla 15 minutos y la campana de Eco, siempre.
