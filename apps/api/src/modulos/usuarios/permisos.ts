@@ -26,7 +26,9 @@ const NO_ADMIN = ['puede_eliminar_perm_pacientes', 'puede_eliminar_perm_medicos'
   // con-2: el consultorio se da al vincular el usuario en la ficha del médico; sin médico vinculado no muestra nada
   'puede_ver_consultorio', 'puede_atender_consultorio',
   // eco-7: gasta dinero en cada pregunta; se da persona por persona
-  'puede_eco_ia'];
+  'puede_eco_ia',
+  // eco-8b: lee lo que escriben los pacientes; se da persona por persona
+  'puede_atender_conversaciones'];
 const ECO = ['puede_usar_eco', 'puede_eco_agenda', 'puede_eco_pacs', 'puede_eco_evaluaciones', 'puede_eco_inventario', 'puede_eco_tareas', 'puede_eco_certificados'];
 const VISOR = ['puede_ver_citas', 'puede_ver_tareas', 'puede_ver_pacientes', 'puede_ver_historia_clinica', 'puede_ver_evaluaciones', 'puede_ver_medicos', 'puede_ver_indicaciones',
   'puede_ver_vademecum', 'puede_ver_certificados', 'puede_ver_pacs', 'puede_ver_items', 'puede_ver_inventario', 'puede_ver_dashboard', 'puede_ver_estadisticas', 'puede_ver_graficos', ...ECO];

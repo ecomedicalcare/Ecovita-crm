@@ -1,4 +1,4 @@
-import type { AdminEco, AjustarRecorrido, AjustesGlobo, AjustesIaEco, AjustesRecepcion, GeneralRecorridos, GuardarVozEco, MensajeGlobo, PanelGlobo, PanelIaEco, PanelRecepcion, PanelRecorridos, PanelVozEco, ProbarVozEco, VozEleven } from '@ecovita/shared';
+import type { AdminEco, AjustarRecorrido, AjustesGlobo, AjustesIaEco, AjustesRecepcion, GeneralRecorridos, GuardarCanal, GuardarVozEco, MensajeGlobo, PanelCanales, PanelGlobo, PanelIaEco, PanelRecepcion, PanelRecorridos, PanelVozEco, ProbarVozEco, VozEleven } from '@ecovita/shared';
 import { api, apiBlob } from '@/lib/api';
 import { invalidar } from '@/lib/consulta';
 import { olvidarOidos } from '@/marco/eco/voz';
@@ -47,3 +47,8 @@ export const guardarRecepcion = (a: AjustesRecepcion) => enviar('recepcion', a);
 export const guardarRespuesta = (r: { id: number; clave: string; pregunta: string; respuesta: string }) => enviar('recepcion_respuesta', r);
 export const quitarRespuesta = (id: number) => enviar('recepcion_quitar', { id });
 export const descartarRecepcion = (clave: string) => enviar('recepcion_descartar', { clave });
+
+/** eco-8b: la recepcionista por WhatsApp e Instagram. */
+export const CLAVE_CANALES = `${B}canales`;
+export const panelCanales = () => api<PanelCanales>(CLAVE_CANALES);
+export const guardarCanal = async (c: GuardarCanal) => { const m = await enviar('canal', c); invalidar('/api/conversaciones/'); return m; };

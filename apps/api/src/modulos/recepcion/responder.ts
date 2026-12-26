@@ -22,14 +22,19 @@ const enTurno = (h: string, t: ContextoRecepcion['turno']) => !t || (t === 'mana
 export async function responder(cuerpo: unknown): Promise<RespuestaRecepcion> {
   const p = preguntaRecepcionSchema.safeParse(cuerpo);
   if (!p.success) throw new HttpError(422, p.error.issues[0]?.message ?? 'Escriba su pregunta.', 'texto');
-  const { texto, contexto, elige } = p.data, cfg = await configReserva();
+  const cfg = await configReserva();
   if (!cfg.recepcion) throw new HttpError(409, 'La recepcionista en línea está apagada. Llame a la clínica.', 'apagada');
-  const fin = (r: R): RespuestaRecepcion => ({ ...r, llamada: !!r.llamada && cfg.recepcion!.llamada, opciones: r.opciones ?? [], contexto: { ...contexto, ...r.contexto } });
+  return (await contestar(cfg, p.data, cfg.recepcion.llamada)).r;
+}
+
+/** La misma cabeza para la página, WhatsApp e Instagram (eco-8b). `llamada`: ese canal puede pasar con una persona. */
+export async function contestar(cfg: ConfigReserva, { texto, contexto, elige }: { texto: string; contexto: ContextoRecepcion; elige: number }, llamada: boolean): Promise<{ r: RespuestaRecepcion; tema: string | null }> {
+  const fin = (r: R, tema: string | null = null) => ({ tema, r: { ...r, llamada: !!r.llamada && llamada, opciones: r.opciones ?? [], contexto: { ...contexto, ...r.contexto } } });
 
   const a = elige ? null : alarma(texto);
   if (a) {
     await anotarUso('emergencia', a);
-    return fin({ texto: a === 'crisis' ? TEXTO_CRISIS : TEXTO_EMERGENCIA, urgente: true, linea: a === 'crisis' ? LINEA_SALUD_MENTAL : undefined, contacto: a === 'emergencia' });
+    return fin({ texto: a === 'crisis' ? TEXTO_CRISIS : TEXTO_EMERGENCIA, urgente: true, linea: a === 'crisis' ? LINEA_SALUD_MENTAL : undefined, contacto: a === 'emergencia' }, 'alarma');
   }
   if (texto === OTRO[0]) return fin({ ...catalogo(cfg), contexto: { item: 0 } });
   const elegido = elige ? cfg.servicios.find((s) => s.id === elige) : undefined;
@@ -42,7 +47,7 @@ export async function responder(cuerpo: unknown): Promise<RespuestaRecepcion> {
   if (!e.servicios.length && (!e.tema || e.tema === 'reservar') && arsDe(cfg, texto)) e.tema = 'seguro';
   const r = await porTema(cfg, e, texto, contexto);
   await anotarUso(!e.tema || e.tema === 'otro_servicio' ? 'no_entendida' : 'respuesta', e.tema, texto);
-  return fin(r);
+  return fin(r, e.tema);
 }
 
 async function porTema(cfg: ConfigReserva, e: Entendido, texto: string, ctx: ContextoRecepcion): Promise<R> {

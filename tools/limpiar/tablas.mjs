@@ -41,7 +41,7 @@ export const BORRA = {
   ocupacional: ['correos_enviados', 'empleados', 'empresas', 'importaciones', 'jornada_empleados', 'jornadas', 'reportes_salud', 'rs_seguimiento', 'tarifario'],
   pacs: ['antiguo_categorias', 'antiguo_estudios', 'antiguo_tipos_estudio', 'archivos', 'entregas', 'estudios', 'ia_mensajes', 'informes', 'informes_versiones', 'adendas', 'criticos', 'ia_mediciones', 'mapas', 'medidas_equipo', 'puente_codigos', 'puente_eventos', 'sin_asignar'],
   seguridad: ['idempotencia', 'intentos_acceso', 'limites', 'tokens', 'tokens_gastados', 'validaciones'],
-  sistema: ['archivos_copiados', 'auditoria', 'eco_eventos', 'eco_preguntas', 'eco_saludos', 'migracion_corridas', 'notificaciones_log', 'notificaciones_usuarios',
+  sistema: ['archivos_copiados', 'auditoria', 'conversacion_mensajes', 'conversaciones', 'eco_eventos', 'eco_preguntas', 'eco_saludos', 'migracion_corridas', 'notificaciones_log', 'notificaciones_usuarios',
     'proveedores_agotados', 'proveedores_uso', 'recepcion_uso'],
   ventas: ['caja_sesiones', 'cobros', 'documentos', 'envios', 'lineas', 'pos_rechazos'],
 };
