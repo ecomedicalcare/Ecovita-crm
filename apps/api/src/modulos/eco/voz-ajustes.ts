@@ -44,7 +44,7 @@ export async function elevenLista(): Promise<{ a: AjustesVozEco; clave: string; 
 export async function identidad(uid?: number): Promise<IdentidadEco> {
   const [a, { esfera, personal }, { sitio }, mio] = await Promise.all([ajustesVoz(), ajustesAspecto(), ajustesGlobo(), uid ? personalDe(uid) : null]);
   const serie = createHash('sha256').update(JSON.stringify([a.eleven[a.personaje]?.id, a.modelo, a.nombre, a.pronunciacion])).digest('base64url').slice(0, 12);
-  return { serie, nombre: a.nombre, motor: a.motor === 'elevenlabs' && !(await elevenLista()) ? 'gratis' : a.motor, gratis: a.gratis, velocidad: a.velocidad, pronunciacion: a.pronunciacion, sitio: { ...sitio, ...mio?.sitio }, esfera: esferaDe(esfera, a.personaje), callada: !!mio?.sin_voz, personal };
+  return { serie, nombre: a.nombre, motor: a.motor === 'elevenlabs' && !(await elevenLista()) ? 'gratis' : a.motor, gratis: a.gratis, velocidad: a.velocidad, pronunciacion: a.pronunciacion, sitio: { ...sitio, ...mio?.sitio }, esfera: esferaDe(esfera, a.personaje), callada: !!mio?.sin_voz, personal, oido: a.oido };
 }
 
 export async function leerVoz(): Promise<PanelVozEco> {

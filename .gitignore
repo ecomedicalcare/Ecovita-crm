@@ -27,6 +27,8 @@ archivos-privados/
 apps/web/public/ocr/
 # Voces gratuitas de Eco (eco-9): los modelos los arma tools/copiar-voz.mjs; las grabaciones (public/dichos) sí se suben
 apps/web/public/voz/
+# Hablarle a Eco (eco-13): el modelo que lo entiende lo arma tools/copiar-oido.mjs
+apps/web/public/oido/
 # Instalador del puente PACS (pacs-d4): lo empaca tools/empacar-puente.mjs
 apps/web/public/descargas/
 

@@ -24,7 +24,7 @@ export function Conversacion({ eco, ia, onAccion, onTocar }: { eco: ReturnType<t
   return (
     <div className="relative min-h-0 flex-1 overflow-y-auto scroll-oculto max-xs:flex-none max-xs:overflow-visible apaisado:flex-none apaisado:overflow-visible">
       <div className="mx-auto flex min-h-full w-full max-w-3xl flex-col justify-end gap-6 py-2">
-        {!eco.turnos.length && <p className="m-0 text-center text-base text-foreground">{ia && eco.modo === 'ia' ? `Pregúntame de cualquier tema. También escribo documentos que descargas en PDF${ia.imagenes ? ', creo imágenes' : ''}${ia.internet ? ' y busco en internet' : ''}.` : 'Pregúntame cómo se hace algo, dónde está o qué hay para hoy. También anoto tareas y confirmo citas: «recuérdame llamar al laboratorio mañana a las 9».'}</p>}
+        {!eco.turnos.length && <p className="m-0 text-center text-base text-foreground">{ia && eco.modo === 'ia' ? `Pregúntame de cualquier tema. También escribo documentos que descargas en PDF${ia.imagenes ? ', creo imágenes' : ''}${ia.internet ? ' y busco en internet' : ''}.` : 'Pregúntame cómo se hace algo, dónde está o qué hay para hoy. También creo, muevo y cancelo citas, registro pacientes y anoto tareas: «mueve la cita de Rosa Pérez para el jueves a las 3».'}</p>}
         <ol ref={lista} role="log" aria-label={`Conversación con ${useNombreEco()}`} className="m-0 flex list-none flex-col gap-6 p-0">
           {eco.turnos.map((t) => <Mensaje key={t.id} t={t} eco={eco} ia={!!ia} onTocar={(x) => onTocar(x, t)} onAccion={onAccion} onOpinar={(s) => eco.opinar(t, s)} onReintentar={() => eco.reintentar(t)} />)}
         </ol>

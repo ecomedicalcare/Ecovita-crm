@@ -1,4 +1,4 @@
-import { conNombre, preguntarEcoSchema, opinarEcoSchema, esSuperAdmin, tieneAlgunPermiso, type InicioEco, type PermisoPedido, type RespuestaEco, type TemaEco } from '@ecovita/shared';
+import { conNombre, preguntarEcoSchema, opinarEcoSchema, esSuperAdmin, tieneAlgunPermiso, type InicioEco, type PedidoEco, type PermisoPedido, type RespuestaEco, type TemaEco } from '@ecovita/shared';
 import { HttpError } from '@/lib/http';
 import { ahoraRd, hoyRd, puede, type Quien } from '../agenda/comun';
 import type { Periodo } from './fechas';
@@ -34,8 +34,11 @@ const GRACIAS = /^(muchas |mil )?(gracias|ok|okey|listo|perfecto|entendido|excel
 const CORTESIAS = new Set(['general.saludo', 'general.gracias']);
 
 export type Cuerpo = Omit<RespuestaEco, 'turno' | 'voz'>;
+/** Lo que Eco pregunta en voz alta, sin decir de quién se habla: en la recepción se oye. */
+const VOZ_FALTA = (p: PedidoEco) => (p.que === 'paciente_crear' ? (!p.nombre ? '¿Cómo se llama?' : !p.apellido ? '¿Cuál es el apellido?' : !p.telefono ? '¿Cuál es el teléfono?' : '¿Es mujer u hombre?')
+  : p.que === 'cita_crear' ? (!p.paciente ? '¿Para quién es la cita?' : !p.estudio ? '¿Qué se va a hacer?' : p.medico === null ? '¿Con quién?' : '¿Para cuándo?') : p.que === 'cita_mover' ? '¿Para cuándo la muevo?' : 'Me falta un dato.');
 /** Lo que se lee en voz alta: el título y el texto, o solo un aviso si la respuesta nombra a un paciente. */
-export const hablado = (c: Cuerpo, tema: string | null) => (c.propuesta ? 'Lo tengo listo. Revísalo en la pantalla y dime si lo hago.' : c.elegir ? 'Hay varias. Elige una en la pantalla.' : c.resultado === 'respuesta' && tema && temaPorId.get(tema)?.reservado ? 'La respuesta está en la pantalla.' : `${c.titulo}. ${c.texto.replaceAll('**', '')}${c.pasos.length ? ' Los pasos están en la pantalla.' : ''}`);
+export const hablado = (c: Cuerpo, tema: string | null) => (c.propuesta ? 'Lo tengo listo. Revísalo en la pantalla y dime si lo hago.' : c.pendiente ? (/\?$/.test(c.titulo) ? VOZ_FALTA(c.pendiente) : `${c.titulo}. Mira la pantalla.`) : c.elegir ? 'Hay varias. Elige una en la pantalla.' : c.resultado === 'respuesta' && tema && temaPorId.get(tema)?.reservado ? 'La respuesta está en la pantalla.' : `${c.titulo}. ${c.texto.replaceAll('**', '')}${c.pasos.length ? ' Los pasos están en la pantalla.' : ''}`);
 export const vacia: Omit<Cuerpo, 'resultado' | 'titulo' | 'texto'> = { pasos: [], acciones: [], opciones: [], relacionadas: [] };
 
 export async function contestar(q: Quien, t: Tema, l: Pick<Lectura, 'periodo' | 'dudosa' | 'mias'> = { periodo: null, dudosa: false, mias: false }): Promise<Cuerpo> {
@@ -102,17 +105,26 @@ export async function preguntar(q: Quien, cuerpo: unknown): Promise<RespuestaEco
     return { ...vacia, turno: null, voz: 'Ese tema cambió.', resultado: 'no_entendida', titulo: 'Ese tema cambió', texto: 'Escríbeme la pregunta y te lo busco.' };
   }
   // eco-6: una orden («recuérdame…») o la tarea o cita elegida: Eco propone y espera el «Sí, hazlo»
-  const orden = 'pedido' in i ? i.pedido : leerOrden(i.texto, ahoraRd());
-  if (orden) {
-    const { elegida, ordenar } = await import('./acciones');
-    const { cuerpo: c, tema } = 'pedido' in i ? await elegida(q, i.pedido) : await ordenar(q, orden as Orden);
-    await anotar(q, { resultado: c.resultado, tema, modulo, texto: null });
-    return { ...c, voz: hablado(c, null), turno: null };
+  const orden = 'pedido' in i ? i.pedido : leerOrden(sinNombre(i.texto, await nombreEco()), ahoraRd()), ctx = 'texto' in i ? i.contexto : undefined;
+  if (orden || ctx?.pedido) {
+    const { elegida, ordenar, seguir } = await import('./acciones');
+    // eco-13: «el jueves a las 3» contesta lo que Eco preguntó, salvo que sea claramente otra pregunta
+    const r = 'pedido' in i ? await elegida(q, i.pedido) : orden ? await ordenar(q, orden as Orden, ctx) : await seguir(q, ctx!, i.texto, async () => {
+      const norm = normalizar(i.texto), ix = await indiceActual();
+      return SALUDO.test(norm) || GRACIAS.test(norm) || decidir(puntuar(leer(i.texto, ix, hoyRd()), ix, modulo)).tipo === 'respuesta';
+    });
+    if (r) {
+      await anotar(q, { resultado: r.cuerpo.resultado, tema: r.tema, modulo, texto: null });
+      const solo = !r.cuerpo.propuesta && !r.cuerpo.pendiente && !r.cuerpo.elegir;
+      // El texto de una orden puede nombrar a alguien; el título, no
+      return { ...r.cuerpo, voz: solo ? `${r.cuerpo.titulo}. Mira la pantalla.` : hablado(r.cuerpo, null), turno: null };
+    }
   }
   if ('pedido' in i) throw new HttpError(400, 'Escribe tu pregunta.', 'texto');
   const { cuerpo: c, tema } = await entender(q, i.texto, modulo);
+  // Lo que se contesta a medio registro puede ser un nombre que todavía no está en Pacientes: no se guarda
   if (tema && CORTESIAS.has(tema)) return vestir({ ...c, voz: hablado(c, tema), turno: null }, tema);
-  return vestir({ ...c, voz: hablado(c, tema), turno: await anotar(q, { resultado: c.resultado, tema, modulo, texto: i.texto }) }, tema);
+  return vestir({ ...c, voz: hablado(c, tema), turno: ctx?.pedido && !tema ? null : await anotar(q, { resultado: c.resultado, tema, modulo, texto: i.texto }) }, tema);
 }
 
 export async function opinar(q: Quien, cuerpo: unknown) {

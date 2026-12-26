@@ -42,7 +42,8 @@ test('la API: propone sin tocar nada, hace, deshace y respeta los permisos', asy
     await s.enviar('eco/hacer', { deshacer: lleg.deshacer });
     expect(await estado()).toBe('pendiente');
   } finally { await s.enviar('agenda/estado', { id, estado: 'cancelada' }); }
-  await s.enviar('eco/hacer', { pedido: { que: 'cita_cancelar', id } }, 422);
+  // Lo que Eco no hace no existe como pedido: cobrar sigue siendo de la persona
+  await s.enviar('eco/hacer', { pedido: { que: 'cita_cobrar', id } }, 422);
 });
 
 test('la pantalla: «No» no hace nada, «Sí, hazlo» se toca o se escribe, y se deshace', async ({ page, request }) => {

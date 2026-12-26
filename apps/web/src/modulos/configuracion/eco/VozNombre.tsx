@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { ECO_VOZ, PERSONAJES, PERSONALIDADES, VOCES_GRATIS, ajustesVozSchema, fraseDePrueba, type AjustesVozEco, type MotorVoz, type PanelVozEco, type PersonajeEco } from '@ecovita/shared';
-import { Acordeon, Alternar, Boton, Campo, Deslizador, TarjetasCifra, toast } from '@/kit';
+import { Acordeon, Alternar, Boton, Campo, Deslizador, Interruptor, TarjetasCifra, toast } from '@/kit';
 import { GrupoOpciones, Opcion } from '@/components/ecognia/Chips';
 import { Vacio } from '@/components/ecognia/Vacio';
 import { Card } from '@/components/ui/card';
@@ -104,6 +104,12 @@ function Formulario({ d }: { d: PanelVozEco }) {
           </div>
         )}
         <Deslizador etiqueta="Velocidad" valor={a.velocidad} min={ECO_VOZ.velocidad.min} max={ECO_VOZ.velocidad.max} paso={0.05} formato={(v) => (v === 1 ? 'Normal' : `${Math.round(v * 100)} %`)} onCambiar={(v) => poner({ velocidad: Math.round(v * 100) / 100 })} />
+      </Card>
+
+      <Card className="gap-2 p-6 max-sm:p-4">
+        <h3 className={SECCION}>Hablarle por voz</h3>
+        <div className="pointer-coarse:*:min-h-12"><Interruptor checked={a.oido} onChange={(e) => poner({ oido: e.target.checked })} etiqueta="Mostrar el micrófono" /></div>
+        <p className={APAGADO}>Sin costo. Cada equipo entiende la voz por sí mismo: lo que se dice no se graba ni sale de él. La primera vez descarga 77 MB.</p>
       </Card>
 
       <Acordeon secciones={[{ id: 'siglas', icono: 'volume-2', titulo: 'Cómo dice las siglas', contenido: <Pronunciacion lista={a.pronunciacion} onCambiar={(pronunciacion) => poner({ pronunciacion })} /> }]} />

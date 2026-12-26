@@ -8,7 +8,7 @@ const base = { modulo: 'pacientes', permiso: 'puede_ver_pacientes' } as const;
 export const PACIENTES: Tema[] = [
   { ...base, id: 'pacientes.crear', titulo: 'Registrar un paciente', permiso: 'puede_crear_pacientes',
     frases: ['registrar un paciente', 'nuevo paciente', 'crear un paciente', 'agregar un paciente', 'meter un paciente nuevo', 'abrir expediente a un paciente nuevo', 'inscribir un paciente', 'hacer un expediente'],
-    texto: 'Primero búscalo, por si ya está. Si no aparece:',
+    texto: 'Primero búscalo, por si ya está. Si no aparece, pídemelo («registra un paciente nuevo, Juan Pérez, teléfono 809-555-1234») o hazlo así:',
     pasos: ['En Pacientes pulsa **Nuevo paciente** y elige **Crear nuevo**.', 'Pon su documento: puedes escribirlo o leerlo con la cámara o una foto.', 'Completa los datos y guarda.', 'Si necesitas más campos, usa **Registrar con formulario completo**.'],
     acciones: [{ tipo: 'ir', ruta: '/pacientes/nuevo', txt: 'Formulario completo' }, IR], relacionadas: ['pacientes.escanear', 'pacientes.duplicado', 'agenda.crear'] },
   { ...base, id: 'pacientes.escanear', titulo: 'Leer la cédula con la cámara', permiso: 'puede_crear_pacientes',

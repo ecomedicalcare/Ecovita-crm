@@ -11,8 +11,9 @@ Plan: `docs/plan-eco-gratis.md`. Sin IA de pago ni servicios externos.
 | Respuesta y permisos | `responder.ts` |
 | Lo que se guarda | `registro.ts`, tablas `sistema.eco_preguntas` y `sistema.eco_frases` (migración 153) |
 | Lo que dice por su cuenta | `novedades.ts` (qué, cuándo y a quién), `semana.ts` y tabla `sistema.eco_avisos` (migración 158); en la web, `AvisosEco.tsx` y `Campana.tsx` |
-| Acciones | `ordenes.ts` (lee la orden), `cuando.ts` (día y hora), `acciones.ts` (propone, hace y deshace); en la web, `Propuesta.tsx`; tipos en `shared/eco-acciones.ts` |
+| Acciones | `ordenes.ts` (lee la orden), `cuando.ts` (día y hora), `acciones.ts` (propone, hace y deshace); citas y pacientes en `ordenes-citas.ts`, `acciones-{comun,citas,crear,pacientes}.ts` y `completar.ts` (lo que contestan a lo que Eco preguntó); en la web, `Propuesta.tsx`; tipos en `shared/eco-acciones.ts` |
 | Administración | `admin.ts`; pantalla Configuraciones › Inteligencia › Asistente IA (solo superadministrador) |
+| Hablarle por voz | Web: `marco/eco/oido/` (`microfono.ts` graba hasta que la persona se calla, `motor.ts` lo convierte en texto con Whisper base, `trabajador.ts`, `useOido.ts`) y `BarraOido.tsx`. El modelo lo arma `tools/copiar-oido.mjs` en `public/oido/` (de npm, no va al repo). Se apaga en «Voz y nombre» (`oido` en `eco_voz`) |
 | Esfera: resultados | `resumen.ts` (qué ve cada quien) y `tarjetas.ts` (la cuenta de cada módulo) |
 | Voz y nombre | Tipos en `shared/eco-voz.ts`; cómo se dice cada cosa en `eco-habla.ts` y `eco-fonemas.ts`. API: `voz-ajustes.ts`, `voz-firma.ts`, `voz-uso.ts` y `voz.ts` (tabla `sistema.eco_voz_uso`, migración 162). Web: `marco/eco/voz/` e `identidad.ts`; panel en `configuracion/eco/{VozNombre,VozEleven,Pronunciacion}.tsx` |
 | Voces gratuitas | `tools/copiar-voz.mjs` (los modelos, de npm a `public/voz/`, no van al repo) y `tools/grabar-voz.mjs` (los recorridos, a `public/dichos/`); licencias en `tools/voz/LEEME.md` |
@@ -20,7 +21,7 @@ Plan: `docs/plan-eco-gratis.md`. Sin IA de pago ni servicios externos.
 | Pantalla | `apps/web/src/marco/eco/`; se baja al abrirla. `PantallaEco` (vistas), `escena.ts` (dónde va la esfera), `esfera.ts` (el dibujo), `useGuion.ts` y `voz/` (lo que dice). Colores en `estilos/tokens-eco.css` |
 | Globito y ubicación | Tipos, turnos y ajustes en `shared/eco-globo.ts`. API: `globo.ts` (qué le dice a cada quien) y `globo-ajustes.ts` (`eco_globo` en configuración y tabla `sistema.eco_mensajes`, migración 163). Web: `marco/eco/{Flotante,Globo,useGlobo}`; panel en `configuracion/eco/{Globito,UbicacionEco,ModalMensaje}.tsx` |
 | Esfera, saludo y lo de cada quien | `shared/eco-esfera.ts` (opciones, horario del saludo). API: `aspecto-ajustes.ts` (`eco_aspecto` en configuración; lo personal, en `sistema.eco_avisos`, migración 166); rutas `/api/eco/mio` y `/api/eco/admin/aspecto`. Web: `marco/eco/traje.ts` (viste la página y el lienzo), `ModalMio.tsx`, tonos en `estilos/tokens-eco-esfera.css`; panel en `configuracion/eco/{EsferaEco,SaludoEco}.tsx` |
-| Pruebas | `apps/api/test/eco-12-aspecto.test.ts`, `apps/web/test/eco-esfera.test.ts`, `67-eco-esfera.spec.ts`, `eco-1-motor.test.ts`, `eco-1b-resumen.test.ts`, `eco-2-finanzas.test.ts`, `eco-4-guia.test.ts`, `eco-5-novedades.test.ts`, `eco-6-ordenes.test.ts`, `eco-6-acciones.test.ts`, `eco-11-recorridos.test.ts`, `e2e/flujos/66-eco-recorridos.spec.ts`, `e2e/flujos/55-eco.spec.ts`, `56-recorridos.spec.ts`, `61-eco-acciones.spec.ts`, `eco-9-habla.test.ts`, `eco-9-voz.test.ts`, `64-eco-voz.spec.ts`, `eco-10-globo.test.ts`, `65-eco-globo.spec.ts` |
+| Pruebas | `eco-13-citas.test.ts`, `apps/web/test/eco-13-oido.test.ts`, `68-eco-citas.spec.ts`, `69-eco-microfono.spec.ts` (con grabaciones de `e2e/audios/`), `apps/api/test/eco-12-aspecto.test.ts`, `apps/web/test/eco-esfera.test.ts`, `67-eco-esfera.spec.ts`, `eco-1-motor.test.ts`, `eco-1b-resumen.test.ts`, `eco-2-finanzas.test.ts`, `eco-4-guia.test.ts`, `eco-5-novedades.test.ts`, `eco-6-ordenes.test.ts`, `eco-6-acciones.test.ts`, `eco-11-recorridos.test.ts`, `e2e/flujos/66-eco-recorridos.spec.ts`, `e2e/flujos/55-eco.spec.ts`, `56-recorridos.spec.ts`, `61-eco-acciones.spec.ts`, `eco-9-habla.test.ts`, `eco-9-voz.test.ts`, `64-eco-voz.spec.ts`, `eco-10-globo.test.ts`, `65-eco-globo.spec.ts` |
 
 ## Qué hace
 - **Dónde se abre:** botón de la cabecera, menú de la cuenta (en el celular, dentro de un módulo) y Ctrl+K.
@@ -53,6 +54,16 @@ Plan: `docs/plan-eco-gratis.md`. Sin IA de pago ni servicios externos.
   - Tema o dato de Ecognia: contesta Eco, con sus permisos, y esa respuesta no vuelve a la IA.
   - Internet: con Claude o Gemini, y enseña las páginas que consultó. Internet e imágenes se apagan por separado en el panel.
   Lo que se tapa y cómo vuelve está en `eco/tapar.ts`. No escribe recetas, certificados, órdenes ni facturas: van en su módulo.
+- **Hablarle por voz (eco-13, Carlos, 26-dic-2026):** el botón del micrófono, junto a «Preguntar». Graba hasta 1.4 s de silencio (o un
+  toque, o 25 s) y lo entiende el propio equipo: **el audio nunca sale de él ni se guarda**. No se usa el dictado del navegador porque
+  manda la voz a Google o a Apple.
+  - La primera vez pregunta antes de descargar 77 MB; quedan en la caché del navegador y se sueltan de memoria a los 3 minutos sin uso.
+  - A Eco se le manda solo; a la IA de pago solo se escribe en el campo, para leerlo antes de que salga.
+  - De viva voz hay que decir «sí, hazlo» o «hazlo»: un «sí» o un «dale» solo no hace nada, porque puede ser para otra persona.
+  - `EJEMPLO` en `motor.ts` le enseña al modelo cómo se habla aquí; si se quita «Sí, hazlo» de ahí, deja de entenderlo dicho solo.
+- **Citas y pacientes (eco-13):** «agéndale una sonografía a Juan Pérez el jueves a las 3», «mueve la cita de Rosa Pérez para el viernes»,
+  «cancela la cita de las 4», «registra un paciente nuevo…». Lo que falta se pregunta de uno en uno, nunca agenda encima de otra cita y
+  enseña si al paciente le llega un aviso. Todo se puede deshacer, con los mismos permisos y validaciones de Agenda y Pacientes.
 - **Esfera y saludo (eco-12, Carlos, 26-dic-2026: «personalizar la esfera»):** en Configuraciones › Inteligencia › Asistente IA ›
   «Esfera y saludo», solo superadministrador, con vista previa en vivo.
   - Color (el de su personalidad o uno de ocho), estilo (red, ondas o anillos), tamaño, brillo y movimiento. **Un color nuevo** va en

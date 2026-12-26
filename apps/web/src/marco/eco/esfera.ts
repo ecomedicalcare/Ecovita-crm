@@ -7,7 +7,7 @@ import type { Traje } from './traje';
  * eco-12: el color, el estilo (la red, ondas o anillos), el brillo y el ritmo los pone su traje.
  */
 type Ctx = CanvasRenderingContext2D;
-export type ModoEsfera = 'reposo' | 'habla' | 'piensa';
+export type ModoEsfera = 'reposo' | 'habla' | 'piensa' | 'escucha';
 export interface Lugar { x: number; y: number; r: number }
 /** Hilo de luz de la esfera a un resultado. `borde`: en el celular baja por el lado para no cruzar el texto. */
 export interface Hilo { x: number; y: number; borde: boolean }
@@ -33,6 +33,8 @@ export class Esfera {
   /** Hacia dónde mira: de −1 a 1, según el cursor. */
   mx = 0; my = 0;
   modo: ModoEsfera = 'reposo';
+  /** eco-13 · Mientras escucha, qué tan fuerte se oye a la persona (0 a 1): la esfera se mueve con su voz. */
+  nivel = 0;
   private meta: Lugar = { x: 0, y: 0, r: 0 };
   private v: Lugar = { x: 0, y: 0, r: 0 };
   private amp = 0; private giro = 0; private antes = 0; private ultOnda = 0;
@@ -76,7 +78,7 @@ export class Esfera {
     if (quieto) Object.assign(this, this.meta);
     else for (const k of ['x', 'y', 'r'] as const) { this.v[k] += ((this.meta[k] - this[k]) * 46 - this.v[k] * 11.5) * dt; this[k] += this.v[k] * dt; }
     if (this.r < 1) return;
-    const meta = quieto || this.modo === 'reposo' ? 0 : this.modo === 'piensa' ? 0.3 : 0.45 + 0.45 * Math.abs(Math.sin(seg * 9.3) * Math.sin(seg * 3.1 + 1));
+    const meta = quieto || this.modo === 'reposo' ? 0 : this.modo === 'piensa' ? 0.3 : this.modo === 'escucha' ? 0.1 + 0.9 * this.nivel : 0.45 + 0.45 * Math.abs(Math.sin(seg * 9.3) * Math.sin(seg * 3.1 + 1));
     this.amp += (meta - this.amp) * 0.15;
     if (!quieto) this.giro += dt * this.t.mov * (this.modo === 'piensa' ? 2.4 : 0.28 + this.amp * 0.5);
     this.pintarHilos(dt, quieto);

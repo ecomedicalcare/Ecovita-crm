@@ -21,7 +21,7 @@ export const opinar = (turno: number, sirvio: boolean, pregunta: string) => envi
 /** eco-6 · Hace lo que la persona aprobó (o lo deshace) y refresca lo que lo enseña. */
 export const hacer = async (h: HacerEco) => {
   const r = await enviar<HechoEco>('hacer', h);
-  for (const p of ['/api/tareas/', '/api/agenda/', '/api/dashboard', CLAVE_RESUMEN]) invalidar(p);
+  for (const p of ['/api/tareas/', '/api/agenda/', '/api/pacientes/', '/api/dashboard', CLAVE_RESUMEN]) invalidar(p);
   return r;
 };
 /** eco-5 · Lo que Eco dice por su cuenta. */

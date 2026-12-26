@@ -2,6 +2,7 @@ import { useCallback, useRef, useState } from 'react';
 import { ECO_IA_HILO, type ElegirEco, type HacerEco, type HechoEco, type PreguntarEco, type PreguntarIaEco, type RespuestaEco, type TemaEco, type TurnoHiloEco } from '@ecovita/shared';
 import { toast } from '@/kit';
 import * as api from './api';
+import { contesta, contextoDe } from './contexto';
 
 /** Un turno de la conversación: lo que se preguntó y lo que contestó Eco (o el error, con su reintento). */
 export interface Turno {
@@ -35,8 +36,6 @@ function hiloDe(turnos: readonly Turno[]): TurnoHiloEco[] {
   }).slice(-ECO_IA_HILO.turnos);
 }
 
-/** «Sí, hazlo» y «no» también se pueden escribir, pero solo contestan a una propuesta que está esperando. */
-const SI = /^(si|si,? hazlo|hazlo|dale|ok|confirmo|adelante)[.!]*$/, NO = /^(no|no,? dejalo|dejalo|cancela|no lo hagas)[.!]*$/;
 const NADA: HechoEco = { texto: 'Está bien, no hice nada.', accion: null, deshacer: null };
 
 /** La conversación con Eco. Solo en memoria: nunca en el navegador, por los datos de pacientes. */
@@ -79,11 +78,17 @@ export function useEco(pagina: string) {
   };
   const hazlo = (t: Turno) => { const p = t.respuesta?.propuesta; if (p && !t.hecho) void correr(t, { pedido: p.pedido }); };
   const dejalo = (t: Turno) => poner(t.id, { hecho: NADA, falla: '' });
-  const escribir = (texto: string) => {
-    const u = turnos.at(-1), n = texto.normalize('NFD').replace(/\p{Diacritic}/gu, '').toLowerCase().trim();
-    if (u?.respuesta?.propuesta && !u.hecho) { if (SI.test(n)) return hazlo(u); if (NO.test(n)) return dejalo(u); }
+  /** `hablado`: lo dijo con el micrófono. */
+  const escribir = (texto: string, hablado = false) => {
+    const u = turnos.at(-1);
+    if (u?.haciendo) return void toast('info', 'Un momento, lo estoy haciendo.');
+    if (u?.respuesta?.propuesta && !u.hecho) {
+      const c = contesta(texto, hablado);
+      if (c === 'casi') return void toast('info', 'Di «sí, hazlo» o toca el botón.');
+      if (c) return c === 'si' ? hazlo(u) : dejalo(u);
+    }
     if (modo === 'ia') return agregar(texto, '', { ia: { texto, pagina, hilo: hiloDe(turnos) } });
-    agregar(texto, texto, { texto, pagina });
+    agregar(texto, texto, { texto, pagina, contexto: contextoDe(turnos) });
   };
 
   return {

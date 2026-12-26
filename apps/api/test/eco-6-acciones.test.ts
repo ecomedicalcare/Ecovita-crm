@@ -12,6 +12,8 @@ vi.mock('@/lib/pg', () => ({
 }));
 vi.mock('../src/modulos/perfil/registro', () => ({ registrarLog: vi.fn() }));
 vi.mock('../src/modulos/agenda/escribir', () => ({ cambiarEstado: anota('estado'), flujo: anota('flujo', { turno: 'T-03' }) }));
+vi.mock('../src/modulos/agenda/guardar', () => ({ guardarCita: vi.fn(), moverCita: vi.fn(), eliminarCita: vi.fn() }));
+vi.mock('../src/modulos/pacientes/guardar', () => ({ crearPaciente: vi.fn() }));
 vi.mock('../src/modulos/tareas/escribir', () => ({ guardar: anota('guardar', { tarea: { id: 90 } }), completar: anota('completar', { siguiente: null }), mover: anota('mover'), eliminar: anota('eliminar') }));
 
 vi.useFakeTimers({ now: new Date('2026-12-22T18:00:00Z') }); // martes 22, 2:00 p. m. en la clínica
@@ -64,7 +66,10 @@ describe('permisos', () => {
     expect((await elegida(q(['puede_ver_tareas']), { que: 'cita_confirmar', id: 10 })).cuerpo.resultado).toBe('sin_permiso');
     m.tareas = [tarea(5, 'Ajena', { creado_por: 99 })];
     await expect(hacer(q(), { pedido: { que: 'tarea_hecha', id: 5 } }, P)).rejects.toThrow('no es tuya');
-    await expect(hacer(q(), { pedido: { que: 'cita_cancelar', id: 10 } }, P)).rejects.toThrow();
+    await expect(hacer(q(), { pedido: { que: 'cita_cobrar', id: 10 } }, P)).rejects.toThrow();
+    // eco-13: cancelar pide lo mismo que la Agenda
+    await expect(hacer(q(['puede_ver_citas', 'puede_eco_agenda']), { pedido: { que: 'cita_cancelar', id: 10 } }, P)).rejects.toThrow('no tiene permiso');
+    await expect(hacer(q(), { pedido: { que: 'paciente_crear', nombre: 'A', apellido: 'B', telefono: '809-555-0000', cedula: '', sexo: 'F' } }, P)).rejects.toThrow('no tiene permiso');
     expect(m.hechas).toEqual([]);
   });
 });

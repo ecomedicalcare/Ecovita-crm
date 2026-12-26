@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import { pedidoEcoSchema, type ElegirEco, type PropuestaEco } from './eco-acciones.js';
+import { contextoEcoSchema, pedidoEcoSchema, type ElegirEco, type PedidoEco, type PropuestaEco } from './eco-acciones.js';
 import type { DocumentoEco, FormaImagen, FuenteEco, PuedeIaEco } from './eco-ia.js';
 
 /**
@@ -54,6 +54,8 @@ export interface RespuestaEco {
   propuesta?: PropuestaEco;
   /** eco-6 · Hay varias (tareas o citas) y pregunta cuál. */
   elegir?: ElegirEco[];
+  /** eco-13 · A la orden le falta un dato y Eco lo está preguntando: lo próximo que diga la persona lo completa. */
+  pendiente?: PedidoEco;
   /** eco-7 · `texto` = la contestó la IA de pago; `ecognia` = la IA la entendió y contestó Ecognia con sus datos (eso nunca vuelve a la IA). */
   ia?: 'texto' | 'ecognia';
   /** eco-7b · Lo que escribió, pidió o consultó la IA. */
@@ -112,7 +114,7 @@ const pagina = z.string().max(200).default('');
 export const preguntarEcoSchema = z.union([
   z.object({ tema: z.string().min(1).max(80), turno: z.number().int().positive().nullish(), pagina }),
   z.object({ pedido: pedidoEcoSchema, pagina }),
-  z.object({ texto: z.string().trim().min(1, 'Escribe tu pregunta.').max(300, 'Escribe la pregunta en menos de 300 letras.'), pagina }),
+  z.object({ texto: z.string().trim().min(1, 'Escribe tu pregunta.').max(300, 'Escribe la pregunta en menos de 300 letras.'), pagina, contexto: contextoEcoSchema.optional() }),
 ]);
 export type PreguntarEco = z.input<typeof preguntarEcoSchema>;
 export const opinarEcoSchema = z.object({ turno: z.number().int().positive(), sirvio: z.boolean(),
