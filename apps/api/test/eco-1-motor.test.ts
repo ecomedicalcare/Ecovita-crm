@@ -86,7 +86,7 @@ describe('fechas dichas de otra forma', () => {
   it.each(['a las 8:10', 'a las 3 pm', 'hoy a las 8:10'])('la hora no es una fecha: «%s»', (t) => { const r = f(t); expect(r.dudosa).toBe(false); expect(r.periodo?.desde ?? HOY).toBe(HOY); });
   it.each(['este semestre', 'la quincena', '31/02', 'el 31 de febrero', 'en 2024'])('si no la entiende lo dice: «%s»', (t) => expect(f(t)).toMatchObject({ periodo: null, dudosa: true }));
   it('nunca contesta con hoy si no entendió el día', async () => {
-    const r = await preguntar(q(['puede_ver_citas']), { texto: 'cuantas citas hay este semestre' });
+    const r = await preguntar(q(['puede_ver_citas', 'puede_eco_agenda']), { texto: 'cuantas citas hay este semestre' });
     expect(r.texto).toContain('No entendí de qué fecha'); expect(m.sel.some((x) => x.includes('agenda.citas'))).toBe(false);
   });
 });
@@ -100,7 +100,7 @@ describe('permisos', () => {
   });
   it('no pone un botón a un módulo que la persona no ve', async () => {
     const t = temaPorId.get('ventas.cifras')!;
-    const permisos = [t.permiso].flat() as string[], botones = async (p: string[]) => (await preguntar(q(p), { tema: t.id })).acciones.filter((a) => a.tipo === 'modulo');
+    const permisos = [t.permiso, t.cifra].flat() as string[], botones = async (p: string[]) => (await preguntar(q(p), { tema: t.id })).acciones.filter((a) => a.tipo === 'modulo');
     expect(await botones(permisos)).toEqual([]);
     expect(await botones([...permisos, ...([temaPorId.get('modulo.reportes')!.permiso].flat() as string[])])).toHaveLength(1);
   });
@@ -111,7 +111,7 @@ describe('permisos', () => {
     expect((await preguntar(q(['puede_ver_facturas']), { tema: 'ventas.anular' })).resultado).toBe('sin_permiso');
   });
   it('con permiso contesta la cifra y abre ese día', async () => {
-    const r = await preguntar(q(['puede_ver_citas']), { texto: 'cuantas citas hay el 28/12/2026' });
+    const r = await preguntar(q(['puede_ver_citas', 'puede_eco_agenda']), { texto: 'cuantas citas hay el 28/12/2026' });
     expect(r.texto).toContain('**4** citas (3 pendientes, 1 cancelada)');
     expect(r.acciones).toEqual([{ tipo: 'ir', ruta: '/agenda?dia=2026-12-28', txt: 'Abrir la Agenda' }]);
   });
@@ -152,8 +152,8 @@ describe('la guía está completa', () => {
 
 describe('lo que se lee en voz alta (eco-1b)', () => {
   it('la próxima cita nombra a un paciente: se ve, pero no se dice', async () => {
-    expect((await preguntar(q(['puede_ver_citas']), { texto: 'quien sigue' })).voz).toBe('La respuesta está en la pantalla.');
-    const r = await preguntar(q(['puede_ver_citas']), { texto: 'cuantas citas hay hoy' });
+    expect((await preguntar(q(['puede_ver_citas', 'puede_eco_agenda']), { texto: 'quien sigue' })).voz).toBe('La respuesta está en la pantalla.');
+    const r = await preguntar(q(['puede_ver_citas', 'puede_eco_agenda']), { texto: 'cuantas citas hay hoy' });
     expect(r.voz).toContain('4');
     expect(r.voz).not.toContain('**');
   });

@@ -20,6 +20,8 @@ export interface Tema {
   permiso?: PermisoPedido | readonly PermisoPedido[];
   /** Lo que en su pantalla solo hace el superadministrador (usuarios, registrar empresas…). */
   soloSuper?: boolean;
+  /** Da una cifra o un dato del centro: además del permiso del módulo pide este, de «Asistente IA» en Usuarios (Carlos, 25-dic-2026). */
+  cifra?: PermisoCifra;
   frases: readonly string[];
   texto: string;
   pasos?: readonly string[];
@@ -36,6 +38,7 @@ export interface Tema {
   /** Palabras sueltas que llevan a él (las del menú). */
   sueltas?: readonly string[];
 }
+export type PermisoCifra = 'puede_eco_finanzas' | 'puede_eco_agenda';
 export interface Punto { tema: Tema; puntos: number }
 export interface Indice { temas: readonly Tema[]; frases: { tema: Tema; palabras: string[]; literal: string[]; peso: number }[]; pesoDe: (p: string) => number; vocabulario: Set<string> }
 

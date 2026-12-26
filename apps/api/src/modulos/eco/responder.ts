@@ -1,6 +1,6 @@
 import { preguntarEcoSchema, opinarEcoSchema, esSuperAdmin, tieneAlgunPermiso, type InicioEco, type PermisoPedido, type RespuestaEco, type TemaEco } from '@ecovita/shared';
 import { HttpError } from '@/lib/http';
-import { hoyRd, type Quien } from '../agenda/comun';
+import { hoyRd, puede, type Quien } from '../agenda/comun';
 import type { Periodo } from './fechas';
 import { SUGERIDOS, TEMAS, moduloDePagina, temaPorId } from './guia';
 import { decidir, indexar, leer, puntuar, type Indice, type Lectura, type Tema } from './motor';
@@ -8,8 +8,12 @@ import { anotar, anotarElegido, anotarOpinion, claveDe, frasesEnsenadas } from '
 import { normalizar } from './texto';
 
 /** eco-1 · De la pregunta a la respuesta: entender → revisar el permiso → contestar (o preguntar cuál, o decir que no sabe). */
-export const puedeTema = (q: Quien, t: Tema) =>
+const suModulo = (q: Quien, t: Tema) =>
   t.soloSuper ? esSuperAdmin(q.claims.rol) : !t.permiso || tieneAlgunPermiso(q.claims.permisos, q.claims.rol, (Array.isArray(t.permiso) ? t.permiso : [t.permiso]) as PermisoPedido[]) || !!t.roles?.includes(q.claims.rol ?? '');
+export const puedeTema = (q: Quien, t: Tema) => suModulo(q, t) && (!t.cifra || puede(q, t.cifra));
+/** Lo que falta se dice sin adelantar nada de la respuesta. */
+const SIN_PERMISO = 'Tu usuario no tiene permiso para esto. Si lo necesitas, pídelo a quien administra los usuarios.';
+const SIN_CIFRAS = 'Esa información solo se la doy a quien tiene el permiso. Si la necesitas, pídela a quien administra los usuarios.';
 const boton = (t: Tema): TemaEco => ({ id: t.id, titulo: t.titulo });
 export const visibles = (q: Quien, ids: readonly string[] = []) => ids.flatMap((id) => { const t = temaPorId.get(id); return t && puedeTema(q, t) ? [boton(t)] : []; });
 
@@ -32,7 +36,7 @@ const vacia: Omit<Cuerpo, 'resultado' | 'titulo' | 'texto'> = { pasos: [], accio
 
 async function contestar(q: Quien, t: Tema, l: Pick<Lectura, 'periodo' | 'dudosa' | 'mias'> = { periodo: null, dudosa: false, mias: false }): Promise<Cuerpo> {
   if (!puedeTema(q, t)) {
-    return { ...vacia, resultado: 'sin_permiso', titulo: t.titulo, texto: 'Tu usuario no tiene permiso para esto. Si lo necesitas, pídelo a quien administra los usuarios.' };
+    return { ...vacia, resultado: 'sin_permiso', titulo: t.titulo, texto: t.cifra ? SIN_CIFRAS : SIN_PERMISO };
   }
   const periodo: Periodo | null = l.periodo;
   // Un botón a un módulo que la persona no ve sería un «no tienes permiso»

@@ -57,7 +57,7 @@ export function VistaItbis({ x }: { x: Itbis }) {
       tot={['Total', t.ventas, t.facturado, t.compras, t.adelantado, t.retenido, t.a_pagar]} />
     {t.sin_ncf > 0 && <Cuadre ok={false}>{dinero(t.sin_ncf)} de ITBIS en gastos sin NCF válido: no se puede adelantar. Corrige el NCF en Gastos si lo tienes.</Cuadre>}
     {x.en_cuenta !== null && <p className={NOTA}><Icono n="info" /> En la cuenta {x.cuenta} hay {dinero(x.en_cuenta)} del período (lo contabilizado).</p>}
-    <p className={cn(NOTA, 'print:hidden')}><Icono n="info" /> Estimado orientativo: facturado − adelantado + retenido. Lo confirma el contador al llenar el IT-1 de la DGII.</p>
+    <p className={cn(NOTA, 'print:hidden')}><Icono n="info" /> Estimado orientativo: facturado − adelantado + retenido. Lo facturado ya resta las notas de crédito de hasta 30 días después de su factura. Lo confirma el contador al llenar el IT-1 de la DGII.</p>
   </Apilado>);
 }
 

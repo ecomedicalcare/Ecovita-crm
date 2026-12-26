@@ -9,6 +9,7 @@ import { describe, expect, it, vi } from 'vitest';
 
 vi.mock('@/lib/pg', () => ({ uno: vi.fn(async () => ({ id: 1 })), sel: vi.fn(async () => []), ej: vi.fn(async () => 1), num: vi.fn(async () => 0), tx: vi.fn() }));
 vi.mock('@/lib/http', () => ({ HttpError: class extends Error {} }));
+vi.mock('@/lib/auth/estado', () => ({ olvidarEstado: vi.fn() }));
 vi.mock('../src/modulos/acceso/config', () => ({ cfgNum: vi.fn(async (_k: string, d: number) => d), cfgTexto: vi.fn(async () => ''), cfg: vi.fn(async () => ''), cfgBool: vi.fn(async () => true) }));
 vi.mock('../src/modulos/eco/datos-finanzas', () => Object.fromEntries(['comprobantes', 'disponible', 'estadoEcf', 'ganancia', 'gastado', 'itbisDe', 'porPagar', 'cobrado', 'facturado', 'porCobrar'].map((k) => [k, vi.fn(async () => k)])));
 vi.mock('../src/modulos/perfil/registro', () => ({ registrarLog: vi.fn() }));
@@ -51,7 +52,7 @@ describe('eco-4 · entiende las preguntas de cada módulo', () => {
     ['entrar con huella', 'perfil.llave'], ['como cambio el logo de la clinica', 'cfg.logo'], ['agregar un dia feriado', 'cfg.horario'], ['quien borro una factura', 'cfg.bitacora'], ['que los pacientes reserven en linea', 'cfg.reserva'],
     // Dichas de otra manera
     ['el doctor no va a venir manana', 'medicos.horario'], ['donde veo las sonografias de hoy', 'pacs.pendientes'], ['la aseguradora rechazo un reclamo', 'ars.pago'], ['poner servicios en excel', 'items.masivos'],
-    ['un empleado falto hoy', 'nomina.asistencia'], ['quien puede ver las finanzas', 'usuarios.permisos'], ['marcar mi salida', 'ponche.marcar'], ['cambiar el rnc de la clinica', 'cfg.datos'], ['en cuanto esta el dolar', 'tesoreria.tasa'],
+    ['un empleado falto hoy', 'nomina.asistencia'], ['quien puede ver las finanzas', 'usuarios.cifras'], ['marcar mi salida', 'ponche.marcar'], ['cambiar el rnc de la clinica', 'cfg.datos'], ['en cuanto esta el dolar', 'tesoreria.tasa'],
   ])('«%s»', (t, id) => expect(responde(t)).toBe(id));
 
   it.each(['traduce hola al ingles', 'quien es messi', 'como esta el clima', 'cuentame un chiste', 'cual es la capital de francia'])('«%s» no recibe una respuesta inventada', (t) => expect(responde(t)).not.toBeTypeOf('string'));
@@ -73,6 +74,34 @@ describe('eco-4 · permisos', () => {
   it('en cada módulo con guía ofrece preguntas suyas', () => {
     expect(Object.keys(SUGERIDOS).filter((k) => k !== 'general' && !MODULOS_MENU_ECOGNIA.some((m) => m.k === k))).toEqual([]);
     expect(inicio(q([], 'superadmin'), '/inventario').sugerencias.map((x) => x.id)).toEqual(SUGERIDOS.inventario);
+  });
+});
+
+describe('eco-4 · las cifras del negocio (Carlos, 25-dic-2026)', () => {
+  const DINERO = ['ventas.cifras', 'ventas.cobrado', 'ventas.por_cobrar', 'finanzas.ganancia', 'finanzas.gastos', 'finanzas.por_pagar', 'finanzas.disponible', 'finanzas.itbis'];
+  const MODULOS = ['puede_ver_facturas', 'puede_crear_facturas', 'puede_ver_contabilidad', 'puede_ver_reportes', 'puede_ver_citas'];
+  it.each(['quien me debe', 'cuanto facture este mes', 'cuanto se cobro hoy', 'cuanto dinero hay en el banco', 'cuanto gane este mes'])('«%s»: con el módulo pero sin el permiso de Eco, no', async (texto) => {
+    const r = await preguntar(q(MODULOS), { texto });
+    expect(r).toMatchObject({ resultado: 'sin_permiso', pasos: [], acciones: [], opciones: [], relacionadas: [] });
+    expect(`${r.texto} ${r.voz}`).not.toMatch(/\d|RD\$/);
+    expect((await preguntar(q([...MODULOS, 'puede_eco_finanzas']), { texto })).resultado).toBe('respuesta');
+  });
+  it('ninguna se da con un solo permiso, ni se ofrece', async () => {
+    for (const tema of DINERO) {
+      expect((await preguntar(q(MODULOS), { tema })).resultado, tema).toBe('sin_permiso');
+      expect((await preguntar(q(['puede_eco_finanzas']), { tema })).resultado, tema).toBe('sin_permiso');
+    }
+    const ofrecidas = ['/ventas', '/tesoreria', '/contabilidad', '/reportes', '/'].flatMap((p) => inicio(q(MODULOS), p).sugerencias.map((x) => x.id));
+    expect(ofrecidas.filter((x) => DINERO.includes(x))).toEqual([]);
+  });
+  it('toda cifra nueva de dinero queda protegida', () => {
+    const libres = TEMAS.filter((t) => t.dato && !t.cifra).map((t) => t.id).sort();
+    // Conteos de trabajo, sin dinero: con el permiso de su módulo basta
+    expect(libres).toEqual(['ecf.estado', 'finanzas.secuencias', 'pacientes.dato_nuevos', 'pacientes.dato_total']);
+  });
+  it('Recepción no las trae de fábrica; el administrador sí', async () => {
+    const { plantillaBase } = await import('../src/modulos/usuarios/permisos');
+    expect([plantillaBase('usuario').puede_eco_finanzas, plantillaBase('visor').puede_eco_finanzas, plantillaBase('admin').puede_eco_finanzas]).toEqual([0, 0, 1]);
   });
 });
 

@@ -84,7 +84,7 @@ export const SUGERIDOS: Readonly<Record<string, readonly string[]>> = {
   mis_honorarios: ['mis_honorarios.ver', 'mis_honorarios.objetar'],
   medicos: ['medicos.horario', 'medicos.firma', 'medicos.crear', 'medicos.usuario'],
   tareas: ['tareas.ver', 'tareas.crear', 'tareas.hecha'],
-  usuarios: ['usuarios.crear', 'usuarios.permisos', 'usuarios.clave', 'usuarios.baja', 'usuarios.panel'],
+  usuarios: ['usuarios.crear', 'usuarios.permisos', 'usuarios.cifras', 'usuarios.clave', 'usuarios.baja', 'usuarios.panel'],
   perfil: ['general.clave', 'general.2fa', 'perfil.datos', 'perfil.sesiones', 'perfil.llave'],
   configuracion: ['cfg.datos', 'cfg.logo', 'cfg.horario', 'cfg.correo', 'cfg.bitacora'],
   reportes: ['reportes.ver', 'reportes.estudios', 'finanzas.ganancia', 'ventas.cobrado', 'reportes.produccion'],

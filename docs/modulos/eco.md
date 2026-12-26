@@ -40,6 +40,12 @@ Plan: `docs/plan-eco-gratis.md`. Sin IA de pago ni servicios externos.
 - **Esfera (eco-1b, Carlos 25-dic-2026):** pantalla completa que nace del botón. Dice cómo va el día y enseña el resultado de
   cada módulo; tocar uno lo abre de cerca, con su botón. «Esfera · Chat» cambia de modo. Siempre en la noche de Ecognia.
 - **Qué ve cada quien:** su permiso y las tarjetas que le otorgaron en el panel. El médico, lo suyo; Recepción, su mostrador.
+- **Cifras solo con permiso (Carlos, 25-dic-2026: «algunos usuarios no deben saber, solo si se le da el permiso»):** cada dato del
+  centro pide dos permisos: el de su módulo y el de Eco (Usuarios › Permisos › Asistente IA). El dinero pide `puede_eco_finanzas`
+  («Le dice las cifras del negocio»); la agenda, tareas, PACS e inventario, el suyo. Va en `cifra` del tema y en `DICE_ECO` de
+  `resumen.ts`; la prueba `eco-4-guia` falla si un tema nuevo da un dato sin declararlo. De fábrica lo tienen el superadministrador
+  y el administrador; el personal y los visores, no. La guía y los recorridos son de todos. Evaluaciones y Certificados tienen su
+  interruptor, pero Eco todavía no da esos datos.
 - **Voz:** apagada al abrir. Usa solo voces instaladas en el equipo, sin costo y sin mandar nada fuera, y nunca dice nombres:
   un tema cuya respuesta nombra a un paciente lleva `reservado: true`.
 - **Contesta** con pasos, un botón que lleva a la pantalla y preguntas parecidas. Entiende faltas, sinónimos y fechas.
@@ -47,6 +53,6 @@ Plan: `docs/plan-eco-gratis.md`. Sin IA de pago ni servicios externos.
 - **Aprende:** el superadministrador une una pregunta pendiente con su respuesta y Eco la contesta para todos.
 
 ## Agregar un tema
-Añade un objeto en el archivo de `guia/` de su módulo: `id`, `titulo`, `permiso` (o `soloSuper`), 6 o más `frases` como las diría la gente,
+Añade un objeto en el archivo de `guia/` de su módulo: `id`, `titulo`, `permiso` (o `soloSuper`), `cifra` si da un dato del centro, 6 o más `frases` como las diría la gente,
 `texto`, `pasos` con el nombre exacto de los botones, `acciones` y `relacionadas`. La prueba comprueba que cada frase
 encuentre su tema y no choque con otro.
