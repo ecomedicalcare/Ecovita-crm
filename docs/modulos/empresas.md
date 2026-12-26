@@ -150,3 +150,7 @@
   vacíos usan botones fantasma) y casillas e interruptores de 48 px en táctil.
 - `medir.cjs` no mide `/empresas` ni `/empresas/1` (su clic de entrada se queda esperando, igual que en M0): queda como
   arreglo de la herramienta.
+- **Fallas de `probador-botones` (26-dic), corregidas:** «Facturar» mostraba subtotal 0 cuando el servicio no tenía tarifa
+  (la API ahora manda `precio_catalogo` en lo pendiente); «Agendar jornada» con minutos o empleados a la vez fuera de rango
+  ya avisa antes de enviar; la pestaña «Reporte de salud» sin reportes muestra su vacío con enlace; «Quitar el logo» pide
+  confirmación; el menú ⋮ de la ficha ya no ofrece «Ver ficha».

@@ -1,4 +1,4 @@
-import { FILTROS_RS0, PLANTILLA_EMPRESA_DEFECTO, rellenarVars, tienePermiso, type FiltrosRs } from '@ecovita/shared';
+import { FILTROS_RS0, rellenarVars, tienePermiso, type FiltrosRs } from '@ecovita/shared';
 import { HttpError } from '@/lib/http';
 import { ej, sel, uno } from '@/lib/pg';
 import { cfgTexto } from '../acceso/config';
@@ -43,6 +43,12 @@ async function variables(r: Fila) {
     total_evaluaciones: String(r.total), total_evaluados: String(r.total), codigo: s(r.codigo) };
 }
 
+/** Correo de fábrica del reporte (si la clínica no tiene plantillas): habla del reporte, no de las evaluaciones sueltas. */
+const PLANTILLA_RS_DEFECTO = {
+  asunto: 'Reporte de salud ocupacional {codigo} — {empresa}',
+  cuerpo: 'Buen día, {contacto}:\n\nReciba un cordial saludo de parte de {clinica}.\n\nAdjuntamos el reporte de salud ocupacional {codigo} de su personal ({periodo}), con {total_evaluados} evaluados.\n\nEl reporte resume información de salud confidencial. Le pedimos limitar su uso a los fines de salud ocupacional y resguardarlo con la debida reserva.\n\nAtentamente,\n{clinica}\n{telefono_clinica}',
+};
+
 /** Lo que el modal necesita: correos de la empresa, plantillas (las que adjuntan el reporte primero) y las variables. */
 export async function contextoEnvioRs(q: Quien, id: number) {
   exigir(q);
@@ -52,7 +58,7 @@ export async function contextoEnvioRs(q: Quien, id: number) {
     .map((x) => ({ id: Number(x.id), nombre: s(x.nombre), asunto: s(x.asunto), cuerpo: s(x.cuerpo), reporte: !!x.rep, predeterminada: !!x.pre }));
   return {
     codigo: s(r.codigo), empresa: s(r.nombre_comercial) || s(r.nombre), email: s(r.email), email_rrhh: s(r.rrhh), vars: await variables(r),
-    plantillas: plantillas.length ? plantillas : [{ id: 0, nombre: 'Reporte de salud', ...PLANTILLA_EMPRESA_DEFECTO, reporte: true, predeterminada: true }],
+    plantillas: plantillas.length ? plantillas : [{ id: 0, nombre: 'Reporte de salud', ...PLANTILLA_RS_DEFECTO, reporte: true, predeterminada: true }],
     admin_email: await cfgTexto('clinic_email', ''),
   };
 }

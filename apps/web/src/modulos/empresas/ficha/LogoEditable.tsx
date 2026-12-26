@@ -1,6 +1,6 @@
 import { useRef, useState } from 'react';
 import { colorEmp, inicialesEmp } from '@ecovita/shared';
-import { Icono, abrirMenu, toast } from '@/kit';
+import { Icono, abrirMenu, confirmar, toast } from '@/kit';
 import { invalidar } from '@/lib/consulta';
 import { cn } from '@/lib/utils';
 import { quitarLogo, srcLogo, subirLogo } from '../logo';
@@ -26,7 +26,8 @@ export function LogoEditable({ id, nombre, logo, editar }: { id: number; nombre:
       <button type="button" className={cn(LOGO_FICHA, LOGO_BOTON, ocupado && 'pointer-events-none opacity-60')} style={fondo} aria-label={`Cambiar el logo de ${nombre}`}
         aria-busy={ocupado} onClick={(e) => (logo ? abrirMenu(e.currentTarget, [
           { ico: 'image-up', txt: 'Cambiar el logo', fn: () => input.current?.click() },
-          { ico: 'trash-2', txt: 'Quitar el logo', danger: true, fn: () => void quitarLogo(id).then((r) => { toast('ok', r.mensaje); refrescar(); }, (x: Error) => toast('error', x.message)) },
+          { ico: 'trash-2', txt: 'Quitar el logo', danger: true, fn: () => void confirmar({ title: '¿Quitar el logo?', text: 'La empresa vuelve a mostrar sus iniciales. Puedes subir otro cuando quieras.', icon: 'warning', confirmButtonText: 'Quitar' })
+            .then((c) => { if (c.isConfirmed) void quitarLogo(id).then((r) => { toast('ok', r.mensaje); refrescar(); }, (x: Error) => toast('error', x.message)); }) },
         ]) : input.current?.click())}>
         {cara}<span className={LOGO_CAMARA} aria-hidden="true"><Icono n="camera" /></span>
       </button>
