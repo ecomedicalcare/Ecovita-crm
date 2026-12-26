@@ -40,7 +40,7 @@ export function TarjetaPassword({ d, accion }: { d: DatosPerfil; accion: ReturnT
         <CampoPassword etiqueta="Nueva contraseña" valor={nueva} onCambiar={setNueva} autoComplete="new-password" requisitos={d.requisitos} ctx={ctx} />
         <CampoPassword etiqueta="Confirmar nueva contraseña" valor={conf} onCambiar={setConf} autoComplete="new-password" error={conf.length > 0 && conf !== nueva && conf.length >= nueva.length} />
       </div>
-      <Boton variante="primary" icono="lock" ocupado={ocupado} disabled={!listo} onClick={() => void enviar()} className="w-full">
+      <Boton variante="soft" icono="lock" ocupado={ocupado} disabled={!listo} onClick={() => void enviar()} className="w-full">
         Cambiar contraseña
       </Boton>
       <p className={AYUDA}>Al cambiarla se cierran tus sesiones en otros dispositivos. ¿La olvidaste? Cierra sesión y usa «¿Olvidaste tu contraseña?».</p>

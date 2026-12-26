@@ -22,7 +22,7 @@ export function ListaContactos({ items, editable, abrir, accion, paginacion }: P
         return (
           <Fila key={c.id} clase={cn(!c.activo && 'opacity-60')} onAbrir={() => abrir(c)}>
             <CeldaPrincipal onAbrir={() => abrir(c)} nombre={c.nombre}
-              inicio={<span aria-hidden="true" className="grid size-9 flex-none place-items-center rounded-xl bg-linear-to-br from-primary to-primary/70 text-xs font-extrabold text-primary-foreground">{ini(c.nombre)}</span>}
+              inicio={<span aria-hidden="true" className="grid size-9 flex-none place-items-center rounded-md bg-linear-to-br from-primary to-primary/70 text-xs font-extrabold text-primary-foreground">{ini(c.nombre)}</span>}
               detalle={<span className="flex flex-wrap items-center gap-1"><Insignia tono={tono}>{tt}</Insignia>{c.nombre_comercial && <small className={PEQUENO}>{c.nombre_comercial}</small>}
                 {c.vinculo && <span className="inline-flex items-center gap-1 text-xs text-primary [&_svg]:size-3"><Icono n="link" /> {c.vinculo}</span>}</span>} />
             <Celda etiqueta="RNC / cédula">{c.rnc ? <Codigo>{c.rnc}</Codigo> : <small className={PEQUENO}>Sin documento</small>}

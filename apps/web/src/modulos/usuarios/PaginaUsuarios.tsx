@@ -91,7 +91,7 @@ export function PaginaUsuarios() {
       <CabeceraPagina icono="users-round" titulo="Gestión de usuarios" sub="Quién tiene acceso, con qué rol y qué tan protegida está cada cuenta. Solo el superadministrador ve esta pantalla."
         acciones={<AccionesCabecera celular={[{ ico: 'shield-half', txt: 'Reglas de seguridad', href: '/configuracion/seguridad?s=seguridad' }]}>
           <BotonEnlace icono="shield-half" href="/configuracion/seguridad?s=seguridad">Reglas de seguridad</BotonEnlace>
-          <Boton variante="primary" icono="user-plus" onClick={() => setModal({ abierto: true, editando: null })}>Nuevo usuario</Boton>
+          <Boton variante={tab === 'usuarios' ? 'primary' : 'ghost'} icono="user-plus" onClick={() => setModal({ abierto: true, editando: null })}>Nuevo usuario</Boton>
         </AccionesCabecera>} />
       <PestanasGoo
         pestanas={pestanas}

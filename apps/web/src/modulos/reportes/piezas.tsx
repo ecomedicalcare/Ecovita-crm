@@ -14,7 +14,7 @@ import { SIN_DATOS } from './clases';
 export const C = { comp: '#22c55e', conf: '#3b82f6', pend: '#f59e0b', canc: '#ef4444', ing: '#14b8a6', gas: '#f43f5e', neto: '#6366f1' };
 export const DIAS = ['Lun', 'Mar', 'Mié', 'Jue', 'Vie', 'Sáb', 'Dom'];
 export const rd = (n: number) => `RD$ ${n.toLocaleString('es-DO', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
-export const corto = (n: number) => (Math.abs(n) >= 1e6 ? `${nf(n / 1e6, 1)} M` : Math.abs(n) >= 1e3 ? `${nf(Math.round(n / 1e3))} mil` : nf(Math.round(n)));
+export const corto = (n: number) => (Math.abs(n) >= 1e6 ? `${nf(n / 1e6, 1)} M` : Math.abs(n) >= 1e3 ? `${nf(Math.sign(n) * Math.round(Math.abs(n) / 1e3))} mil` : nf(Math.sign(n) * Math.round(Math.abs(n))));
 export const valorKpi = (k: KpiRep) => (k.fmt === 'money' ? rd(k.v) : k.fmt === 'pct' ? `${nf(k.v, 1)} %` : nf(k.v));
 const MES = ['ene', 'feb', 'mar', 'abr', 'may', 'jun', 'jul', 'ago', 'sep', 'oct', 'nov', 'dic'];
 export const etqFecha = (k: string, agr: 'dia' | 'semana' | 'mes') => (agr === 'mes' ? `${MES[+k.slice(5, 7) - 1]} ${k.slice(2, 4)}` : `${+k.slice(8, 10)} ${MES[+k.slice(5, 7) - 1]}`);
@@ -120,11 +120,11 @@ export function BarraVistas<K extends string>({ etiqueta, vistas, activa, onCamb
 /** Enlace a otro reporte que vive en su módulo (Inventario, Contabilidad, Compras…); sin `to`, llega más adelante. */
 export function Enlace({ to, icono, titulo, sub, pronto }: { to?: string | null; icono: string; titulo: string; sub: string; pronto?: string }) {
   const cuerpo = <>
-    <span className="grid size-9 flex-none place-items-center rounded-lg bg-primary/12 text-primary [&_svg]:size-4"><Icono n={icono} /></span>
+    <span className="grid size-9 flex-none place-items-center rounded-md bg-primary/12 text-primary [&_svg]:size-4"><Icono n={icono} /></span>
     <span className="flex min-w-0 flex-1 flex-col"><b className="text-sm">{titulo}</b><small className="text-xs text-muted-foreground">{sub}</small></span>
     {to ? <Icono n="chevron-right" className="size-4 flex-none text-muted-foreground" /> : pronto && <Insignia>{pronto}</Insignia>}
   </>;
-  const base = 'flex min-w-0 items-center gap-3 rounded-xl border border-transparent bg-muted/60 p-3 text-foreground no-underline';
+  const base = 'flex min-w-0 items-center gap-2 rounded-md border border-transparent bg-muted/60 p-2 text-foreground no-underline';
   return to ? <Link className={cn(base, 'transition hover:border-primary/35 hover:bg-primary/6 focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:outline-none')} to={to}>{cuerpo}</Link>
     : <div className={cn(base, 'opacity-60')} aria-disabled="true">{cuerpo}</div>;
 }

@@ -49,10 +49,13 @@ export async function listarContactos(q: Quien, sp: URLSearchParams): Promise<Pa
   const v = (Object.keys(DE_VISTA) as VistaContactos[]).includes(sp.get('vista') as VistaContactos) ? sp.get('vista') as VistaContactos : 'todos';
   const t = (sp.get('q') ?? '').trim().slice(0, 80), page = Math.max(1, Number(sp.get('p')) || 1);
   const busca = t ? `AND (sistema.sin_tildes(c.nombre || ' ' || coalesce(c.nombre_comercial, '') || ' ' || coalesce(c.correo, '') || ' ' || coalesce(c.persona_contacto, '')) ILIKE '%' || sistema.sin_tildes(:t) || '%'
-    OR regexp_replace(coalesce(c.rnc, '') || ' ' || coalesce(c.telefono, ''), '\\D', '', 'g') LIKE '%' || nullif(regexp_replace(:t, '\\D', '', 'g'), '') || '%')` : '';
+    OR regexp_replace(coalesce(c.rnc, '') || ' ' || coalesce(c.telefono, ''), '\\D', '', 'g') LIKE '%' || nullif(:td, '') || '%')` : '';
+  // El RNC y el teléfono se comparan por dígitos solo si lo buscado es un número (≥ 3 cifras): «Farmacia 24 horas» no trae
+  // a todo el que tenga «24» en el teléfono (prueba e2e 61, 26-dic-2026).
+  const td = /^[\d\s()+.-]+$/.test(t) && t.replace(/\D/g, '').length >= 3 ? t.replace(/\D/g, '') : '';
   const base = `FROM finanzas.contactos c WHERE c.deleted_at IS NULL`;
-  const total = await num(`SELECT count(*) ${base} AND ${DE_VISTA[v]} ${busca}`, { t });
-  const items = await sel<Contacto>(`SELECT ${FILA} ${base} AND ${DE_VISTA[v]} ${busca} ORDER BY lower(sistema.sin_tildes(c.nombre)) LIMIT ${POR_PAG} OFFSET :o`, { t, o: (page - 1) * POR_PAG });
+  const total = await num(`SELECT count(*) ${base} AND ${DE_VISTA[v]} ${busca}`, { t, td });
+  const items = await sel<Contacto>(`SELECT ${FILA} ${base} AND ${DE_VISTA[v]} ${busca} ORDER BY lower(sistema.sin_tildes(c.nombre)) LIMIT ${POR_PAG} OFFSET :o`, { t, td, o: (page - 1) * POR_PAG });
   const cuenta = await sel<{ k: VistaContactos; n: number }>((Object.entries(DE_VISTA) as [VistaContactos, string][])
     .map(([k, w]) => `SELECT '${k}' AS k, count(*)::int AS n ${base} AND ${w}`).join(' UNION ALL '));
   const vistas = Object.fromEntries(cuenta.map((x) => [x.k, x.n])) as Record<VistaContactos, number>;

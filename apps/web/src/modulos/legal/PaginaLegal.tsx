@@ -46,8 +46,8 @@ export default function PaginaLegal() {
   const logo = urlLogoPublico(c.logo);
   const cambiar = (v: string) => { setSec(v); history.replaceState(null, '', `#${v}`); };
   return (
-    <div className="min-h-screen bg-background px-3 pt-3 pb-10 text-foreground sm:px-6 sm:pt-6 lg:px-8 lg:pt-8">
-      <header data-legal-cabeza className="mx-auto mb-4 flex max-w-5xl flex-wrap items-center gap-4">
+    <div className="min-h-screen bg-background px-4 pt-4 pb-10 text-foreground sm:px-6 sm:pt-6 lg:px-8 lg:pt-8">
+      <header data-legal-cabeza className="mx-auto mb-6 flex max-w-5xl flex-wrap items-center gap-4">
         {logo && <img src={logo} alt="" className="max-h-13 max-w-36 object-contain" onError={(e) => { e.currentTarget.hidden = true; }} />}
         <div className="min-w-0 flex-1 basis-56"><h1 className="m-0 text-2xl wrap-anywhere max-sm:text-xl">Privacidad, datos y términos</h1>
           <p className="mt-2 mb-0 text-muted-foreground">Cómo {c.clinica || 'la clínica'} cuida la información de pacientes y usuarios. Versión {LEGAL_VERSION}, vigente desde el {fecha(LEGAL_VIGENTE)}.</p></div>

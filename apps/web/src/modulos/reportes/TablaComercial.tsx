@@ -46,7 +46,7 @@ export function TablaAntiguedad({ titulo, x, cuenta }: { titulo: string; x: { fi
     antes={<div className="grid gap-2 p-4">
       <div className="flex flex-wrap items-center gap-2 font-bold text-foreground [&>svg]:size-4 [&>svg]:text-primary"><Icono n="hourglass" /> {titulo} <Insignia>{rd(x.total.total)}</Insignia></div>
       <div className="grid grid-cols-2 gap-2 md:grid-cols-5">{TR.slice(0, 5).map(([k, t], i) => (
-        <div key={k} className="relative min-w-0 overflow-hidden rounded-lg bg-muted/60 px-3 pt-2 pb-3">
+        <div key={k} className="relative min-w-0 overflow-hidden rounded-md bg-muted/60 p-4">
           <span className="block text-xs text-muted-foreground">{t}</span><b className="text-sm whitespace-nowrap tabular-nums">{rd(x.total[k])}</b>
           <i className={cn('absolute bottom-0 left-0 h-1 rounded-r', TONO_TRAMO[i])} style={{ width: `${x.total.total ? (x.total[k] / x.total.total) * 100 : 0}%` }} /></div>))}</div>
     </div>} />;

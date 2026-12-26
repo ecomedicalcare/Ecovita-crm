@@ -58,7 +58,7 @@ export function PanelMedicos({ d }: { d: DatosRep }) {
   return <div className={REJILLA}>
     <Tarjeta titulo="Ranking de médicos" icono="trophy" hint="el anillo es la asistencia" span={6}>
       <ol className="m-0 flex list-none flex-col gap-2 p-0">{m.lista.map((x, i) => (
-        <li key={x.nombre} className="grid grid-cols-rp-ranking items-center gap-2 rounded-xl bg-k/6 px-2 py-2" style={{ ['--k' as string]: pal[i % pal.length] }}>
+        <li key={x.nombre} className="grid grid-cols-rp-ranking items-center gap-2 rounded-md bg-k/6 p-2" style={{ ['--k' as string]: pal[i % pal.length] }}>
           <span className={cn('w-6 text-center font-extrabold', i < 3 ? 'text-k' : 'text-muted-foreground')}>{i + 1}</span><span className="grid size-9 place-items-center rounded-full bg-k text-xs font-bold text-white" aria-hidden="true">{iniciales(x.nombre.replace(/^Dra?\.\s*/, ''))}</span>
           <span className="flex min-w-0 flex-col"><b className="wrap-anywhere">{x.nombre}</b><small className="text-xs text-muted-foreground wrap-anywhere"><b>{nf(x.citas)}</b> citas · <b>{nf(x.completadas)}</b> atendidas · <b>{nf(x.pacientes)}</b> pacientes{F && x.ingresos !== null ? <> · <b>{rd(x.ingresos)}</b> cobrado</> : null}</small></span>
           <Anillo p={x.asistencia} />

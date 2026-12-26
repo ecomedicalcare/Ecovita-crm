@@ -32,7 +32,7 @@ export function Antiguedad({ abierto, onCerrar, onLotes }: { abierto: boolean; o
                     <b className={cn(MONTO, 'text-base text-foreground')}>RD$ {nf(x.total, 2)}</b>
                     <BotonIcono icono="files" etiqueta="Ver las reclamaciones" onClick={onLotes} /></div>
                   <dl className="m-0 grid grid-cols-sg-tramos gap-2">{TRAMOS.map(([k, t]) => (
-                    <div key={k} className="rounded-lg bg-primary/6 px-3 py-2"><dt className="text-xs text-muted-foreground">{t}</dt>
+                    <div key={k} className="grid gap-2 rounded-md bg-primary/6 p-4"><dt className="text-xs text-muted-foreground">{t}</dt>
                       <dd className={cn('m-0 font-bold wrap-anywhere', MONTO, k === 't90' && x[k] ? 'text-destructive-texto' : 'text-foreground')}>{rd(x[k])}</dd></div>))}</dl>
                 </Tarjeta></li>))}</ul>
             </Apilado>}

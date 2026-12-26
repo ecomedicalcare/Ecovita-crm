@@ -80,7 +80,7 @@ export function TarjetaLlaves({ accion }: { accion: ReturnType<typeof useAccion>
       )}
       {soporta && (
         <div className={PIE}>
-          <Boton variante={llaves.length ? undefined : 'primary'} icono="plus" onClick={() => setPedir(true)}>
+          <Boton variante={llaves.length ? undefined : 'soft'} icono="plus" onClick={() => setPedir(true)}>
             Agregar llave de acceso
           </Boton>
         </div>

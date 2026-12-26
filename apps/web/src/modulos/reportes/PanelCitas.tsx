@@ -31,7 +31,7 @@ export function PanelResumen({ d }: { d: DatosRep }) {
   if (!Object.keys(K).length) return <Vacio txt="Tu usuario puede abrir Reportes, pero no tiene permiso para ver citas, pacientes, médicos ni contabilidad. Pide al administrador el permiso que necesites." />;
   return <>
     <div className={KPIS}>{kpis}</div>
-    {!!d.insights.length && <div className="grid grid-cols-rp-hallazgos gap-2">{d.insights.map((h) => <div key={h.txt} className={cn('flex items-start gap-2 rounded-xl px-4 py-3 text-sm leading-snug text-foreground [&_svg]:mt-0.5 [&_svg]:size-4 [&_svg]:flex-none', TONO_HALLAZGO[h.tono] ?? 'bg-primary/9 [&_svg]:text-primary')}><Icono n={h.icono} /><span>{h.txt}</span></div>)}</div>}
+    {!!d.insights.length && <div className="grid grid-cols-rp-hallazgos gap-2">{d.insights.map((h) => <div key={h.txt} className={cn('flex items-start gap-2 rounded-md px-4 py-3 text-sm leading-snug text-foreground [&_svg]:mt-0.5 [&_svg]:size-4 [&_svg]:flex-none', TONO_HALLAZGO[h.tono] ?? 'bg-primary/9 [&_svg]:text-primary')}><Icono n={h.icono} /><span>{h.txt}</span></div>)}</div>}
     {c && <div className={REJILLA}>
       <Tarjeta titulo="Tendencia de citas" icono="trending-up" hint={d.rango.etiqueta} span={8}>
         <Grafica cfg={tend} alto={280} etiqueta="Tendencia de citas por estado" /><Leyenda items={ESTADOS.map(([col, t]) => [C[col], t])} /></Tarjeta>

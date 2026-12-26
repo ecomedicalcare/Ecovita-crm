@@ -20,7 +20,7 @@ const RANGOS: [string, string, () => string][] = [['anio', 'Este año', () => `$
 
 const COLS = '9rem minmax(14rem, 2fr) 9rem 9rem 9rem';
 /** Cajita de una cifra del resumen; la del saldo al corte lleva el acento y la de lo vencido, rojo si hay. */
-const CAJA = 'grid min-w-0 gap-0.5 rounded-lg border border-border px-3 py-2 [&>small]:text-xs [&>small]:text-muted-foreground [&>b]:truncate [&>b]:tabular-nums';
+const CAJA = 'grid min-w-0 gap-1 rounded-md border border-border p-4 [&>small]:text-xs [&>small]:text-muted-foreground [&>b]:truncate [&>b]:tabular-nums';
 
 function Lado({ titulo, icono, r, movs }: { titulo: string; icono: string; r: LadoEstado; movs: MovCuenta[] }) {
   const ir = useNavigate();

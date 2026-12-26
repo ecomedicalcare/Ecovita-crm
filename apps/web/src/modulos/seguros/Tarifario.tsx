@@ -50,7 +50,7 @@ export function Tarifario({ ars, editable, onCerrar }: { ars: Ars | null; editab
         {!filas ? <Cargando n={3} /> : !ver.length ? <Vacio icono="search-x" titulo="Ningún estudio coincide" /> : (
           <ul className="m-0 grid list-none gap-2 p-0">
             {ver.map((f) => (
-              <li key={f.item_id} className={cn('flex flex-wrap items-center gap-x-4 gap-y-2 rounded-xl px-3 py-2', f.tipo && (f.valor ?? 0) > 0 ? 'bg-primary/8' : 'bg-muted/60')}>
+              <li key={f.item_id} className={cn('flex flex-wrap items-center gap-x-4 gap-y-2 rounded-md p-2', f.tipo && (f.valor ?? 0) > 0 ? 'bg-primary/8' : 'bg-muted/60')}>
                 <span className="grid min-w-0 flex-1 basis-48"><b className="text-sm text-foreground wrap-anywhere">{f.nombre}</b>
                   <small className="text-xs text-muted-foreground">Precio RD$ {nf(f.precio, 2)}{f.tipo && (f.valor ?? 0) > 0 ? ` · cubre RD$ ${nf(cubreTarifa(f.precio, f), 2)}` : f.general ? ` · usa la general: RD$ ${nf(cubreTarifa(f.precio, f.general), 2)}` : ' · no la cubre'}</small></span>
                 <span className="flex flex-none gap-2">

@@ -28,6 +28,7 @@ export function Paginacion({ pagina, paginas, total, desde, hasta, onIr, saltar 
       className={`ck-pg ${clase}`}
       data-p={destino}
       disabled={deshabilitado}
+      aria-current={clase === 'is-active' ? 'page' : undefined}
       aria-label={etiqueta}
       onClick={() => onIr(destino)}
     >

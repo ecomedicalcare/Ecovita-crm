@@ -86,7 +86,7 @@ export function ListaUsuarios({ d, error, f, setF, recargar, hacer, editar, temp
                   {lista.map((u) => <FilaUsuario key={u.id} u={u} yo={d.yo} hacer={hacer} editar={editar} temporal={temporal} permisos={permisos} panel={panel} papelera={papelera} />)}
                 </Tabla>
               )}
-        <div className="flex flex-wrap items-center justify-between gap-2 border-t border-border px-4 py-3 text-sm text-muted-foreground">
+        <div className="flex flex-wrap items-center justify-between gap-2 border-t border-border p-4 text-sm text-muted-foreground">
           <span><b className="text-foreground tabular-nums">{lista.length}</b> usuario(s) · {lista.filter((u) => u.activo).length} activo(s)</span>
           <Insignia tono="ok" punto><span title="La lista se actualiza sola cada 30 segundos">En vivo · {hace}</span></Insignia>
         </div>

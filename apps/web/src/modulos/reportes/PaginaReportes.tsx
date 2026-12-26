@@ -88,7 +88,7 @@ export default function PaginaReportes() {
         {custom && <div className="flex flex-wrap items-end gap-2">
           <Fecha aria-label="Desde" className="w-44" valor={cd} onCambiar={setCd} /><span aria-hidden="true" className="pb-2">—</span>
           <Fecha aria-label="Hasta" className="w-44" valor={ch} onCambiar={setCh} />
-          <Boton variante="primary" onClick={() => { if (!cd || !ch) { toast('warn', 'Elige las dos fechas del período personalizado.'); return; } poner({ rango: 'custom', desde: cd, hasta: ch }); }}>Aplicar</Boton>
+          <Boton variante="soft" onClick={() => { if (!cd || !ch) { toast('warn', 'Elige las dos fechas del período personalizado.'); return; } poner({ rango: 'custom', desde: cd, hasta: ch }); }}>Aplicar</Boton>
         </div>}
         {d && <span className="inline-flex items-center gap-1 text-xs text-muted-foreground [&_svg]:size-3.5"><Icono n="clock" /> Actualizado {new Date(d.generado).toLocaleTimeString('es-DO', { hour: '2-digit', minute: '2-digit' })}</span>}
       </div>}

@@ -15,7 +15,7 @@ export const AYUDA = 'm-0 text-xs leading-relaxed text-muted-foreground';
 /** Fila de botones al pie de una tarjeta, a la derecha (era .eco-pf-pie). */
 export const PIE = 'flex flex-wrap justify-end gap-2';
 /** Lista con una línea punteada entre filas (sesiones, dispositivos, intentos, historial; era .eco-pf-lista). */
-export const LISTA = 'm-0 grid list-none gap-0.5 p-0 *:flex *:min-w-0 *:items-center *:gap-3 *:border-b *:border-dashed *:border-border *:px-1 *:py-2 *:last:border-b-0';
+export const LISTA = 'm-0 grid list-none gap-0 p-0 *:flex *:min-w-0 *:items-center *:gap-2 *:border-b *:border-dashed *:border-border *:py-2 *:last:border-b-0';
 /** Texto de una fila de lista: nombre arriba y detalle abajo, sin salirse (era .eco-pf-lista__txt). */
 export const FILA_TXT = 'grid min-w-0 flex-1 gap-0.5 [&>b]:text-sm [&>b]:text-foreground [&>b]:wrap-anywhere [&>small]:text-xs [&>small]:text-muted-foreground [&>small]:wrap-anywhere';
 
@@ -48,7 +48,7 @@ export function Caja({ titulo, icono, color, ayuda, extra, onSubmit, clase, dato
 }
 
 /** Caja del ícono de una fila de lista, con el tinte del acento (era .eco-pf-lista__ico). */
-export const ICONO_FILA = 'grid size-9 flex-none place-items-center rounded-xl bg-primary/11 text-primary [&_svg]:size-4';
+export const ICONO_FILA = 'grid size-9 flex-none place-items-center rounded-md bg-primary/11 text-primary [&_svg]:size-4';
 /** Botones de una fila de lista, a la derecha (era .eco-pf-lista__acc). */
 export const ACCIONES_FILA = 'flex flex-none gap-1';
 /** Detalle apagado junto al nombre (era .eco-pf-tenue). */

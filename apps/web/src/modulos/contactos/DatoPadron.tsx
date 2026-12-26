@@ -31,7 +31,7 @@ export function DatoPadron({ rnc, onUsar }: { rnc: string; onUsar?: (f: FilaPadr
   if (!f) return null;
   const activo = !f.estado || f.estado === 'ACTIVO';
   return (
-    <div className={cn('flex flex-wrap items-center gap-2 rounded-lg border px-3 py-2 text-xs text-foreground [&>svg]:size-4 [&>svg]:flex-none',
+    <div className={cn('flex flex-wrap items-center gap-2 rounded-md border p-2 text-xs text-foreground [&>svg]:size-4 [&>svg]:flex-none',
       activo ? 'border-ok/25 bg-ok/8 [&>svg]:text-ok-texto' : 'border-aviso/30 bg-aviso/9 [&>svg]:text-aviso-texto')} role="status">
       <Icono n={activo ? 'badge-check' : 'triangle-alert'} />
       <span className="grid min-w-0 flex-1 basis-48"><b className="wrap-anywhere">{f.nombre}</b>

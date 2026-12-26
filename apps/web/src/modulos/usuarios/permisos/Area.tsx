@@ -28,8 +28,8 @@ function Modulo({ m, v, ini, q, area, onPoner }: { m: ModuloPerm; v: Valores; in
   if (!vis.length) return null;
   const n = encendidos(v, m.p.map((p) => p.k));
   return (
-    <section className={cn('mb-4 break-inside-avoid overflow-hidden rounded-2xl border border-border bg-card', !n && 'border-dashed')}>
-      <header className={cn('flex items-center gap-3 border-b border-border px-4 py-3', n && 'bg-muted/60')}>
+    <section className={cn('mb-4 break-inside-avoid overflow-hidden rounded-lg border border-border bg-card', !n && 'border-dashed')}>
+      <header className={cn('flex items-center gap-2 border-b border-border p-4', n && 'bg-muted/60')}>
         <CajaIcono icono={m.ico} color={n ? m.c : undefined} />
         <div className="min-w-0 flex-1">
           <b className="block text-sm text-foreground">{m.l}</b>
@@ -37,13 +37,13 @@ function Modulo({ m, v, ini, q, area, onPoner }: { m: ModuloPerm; v: Valores; in
         </div>
         <Sw on={n === m.p.length} medio={n > 0 && n < m.p.length} etiqueta={`Todo ${m.l}`} onCambiar={(si) => onPoner(m.p.map((p) => p.k), si)} />
       </header>
-      <ul className="m-0 list-none py-1">
+      <ul className="m-0 list-none py-2">
         {vis.map((p) => {
           const cambio = !!v[p.k] !== !!ini[p.k];
           return (
             <li key={p.k} className="relative">
               {cambio && <i aria-hidden className="absolute top-1/2 left-1.5 size-1.5 -translate-y-1/2 rounded-full bg-aviso" />}
-              <label className="flex min-h-12 cursor-pointer items-center gap-3 py-2 pr-4 pl-4 transition-colors hover:bg-muted/60">
+              <label className="flex min-h-12 cursor-pointer items-center gap-2 px-4 py-2 transition-colors hover:bg-muted/60">
                 <span className="min-w-0 flex-1">
                   <b className={cn('block text-sm', v[p.k] ? 'font-bold text-foreground' : 'font-semibold text-muted-foreground')}>{p.l}{cambio && <span className="sr-only"> (sin guardar)</span>}</b>
                   {p.d && <small className="block text-xs leading-snug text-muted-foreground">{p.d}</small>}
@@ -72,7 +72,7 @@ export const Area = memo(function Area({ a, v, ini, q, onPoner }: Omit<Props, 'i
   if (!hay) return null;
   return (
     <section className="grid min-w-0 gap-4 pt-1" aria-label={a.l}>
-      <header className="flex flex-wrap items-center gap-3 border-b border-border px-1 pb-4">
+      <header className="flex flex-wrap items-center gap-2 border-b border-border pb-4">
         <span className={cn('flex-none', n === 0 && 'opacity-70 grayscale')}><CajaIcono icono={a.ico} color={a.c} tamano="lg" /></span>
         <div className="min-w-0 flex-1 basis-56">
           <b className="block text-base text-foreground">{a.l}</b>

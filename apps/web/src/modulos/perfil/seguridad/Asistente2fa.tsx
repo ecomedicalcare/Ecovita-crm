@@ -84,7 +84,7 @@ export function Asistente2fa({ usuario, accion, onCancelar, onListo }: { usuario
                 <Icono n="keyboard" /> No puedo escanear
               </summary>
               <p className={AYUDA}>Escribe esta clave en la app (tipo «basada en tiempo»):</p>
-              <code className="mt-2 block rounded-xl bg-muted px-3 py-2 font-mono text-sm font-semibold tracking-wider wrap-anywhere">{ini.secreto.replace(/(.{4})/g, '$1 ').trim()}</code>
+              <code className="mt-2 block rounded-md bg-muted p-2 font-mono text-sm font-semibold tracking-wider wrap-anywhere">{ini.secreto.replace(/(.{4})/g, '$1 ').trim()}</code>
             </details>
           )}
           <div className={PIE}>

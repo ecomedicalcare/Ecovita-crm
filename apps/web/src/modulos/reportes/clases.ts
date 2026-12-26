@@ -16,11 +16,11 @@ export const NOTA = 'm-0 flex items-start gap-2 text-xs text-muted-foreground [&
 export const SIN_DATOS = 'm-0 p-4 text-center text-sm text-muted-foreground';
 /** Cifras chicas en cajitas con el tinte del acento. */
 export const STATS = 'grid grid-cols-rp-stats gap-2';
-export const STAT = 'grid min-w-0 gap-0.5 rounded-lg bg-primary/7 px-3 py-2 [&>b]:text-base [&>b]:wrap-anywhere [&>b]:tabular-nums [&>span]:text-xs [&>span]:text-muted-foreground';
+export const STAT = 'grid min-w-0 gap-1 rounded-md bg-primary/7 p-2 [&>b]:text-base [&>b]:wrap-anywhere [&>b]:tabular-nums [&>span]:text-xs [&>span]:text-muted-foreground';
 export const STAT_ALERTA = 'bg-destructive/9 [&>b]:text-destructive-texto';
 /** Renglones con su monto a la derecha (almacenes, balance…). */
 export const RENGLONES = 'm-0 grid list-none grid-cols-rp-renglones gap-2 p-0';
-export const RENGLON = 'flex min-w-0 items-center justify-between gap-2 rounded-lg bg-muted/60 px-3 py-2 [&>span]:flex [&>span]:min-w-0 [&>span]:flex-col [&>span]:text-sm [&>span]:font-semibold [&>span]:wrap-anywhere [&_small]:text-xs [&_small]:font-normal [&_small]:text-muted-foreground [&>b]:tabular-nums [&>b]:whitespace-nowrap';
+export const RENGLON = 'flex min-w-0 items-center justify-between gap-2 rounded-md bg-muted/60 p-2 [&>span]:flex [&>span]:min-w-0 [&>span]:flex-col [&>span]:text-sm [&>span]:font-semibold [&>span]:wrap-anywhere [&_small]:text-xs [&_small]:font-normal [&_small]:text-muted-foreground [&>b]:tabular-nums [&>b]:whitespace-nowrap';
 /** Número negativo o fuera de tolerancia. */
 export const NEG = 'text-destructive-texto';
 /** Detalle pequeño debajo del valor de una celda. */
@@ -30,7 +30,7 @@ export const CONC = 'flex min-w-0 items-center gap-4 rounded-2xl border border-b
 export const CONC_OK = 'border-ok/40 [&>svg]:text-ok-texto [&_b]:text-ok-texto';
 export const CONC_MAL = 'border-aviso/45 [&>svg]:text-aviso-texto [&_b]:text-aviso-texto';
 /** Cuenta que se concilia: botón que se marca y se desmarca. */
-export const CTA = 'flex min-w-0 cursor-pointer flex-wrap items-center gap-x-3 gap-y-1 rounded-xl border border-border bg-muted/60 px-3 py-2 text-left text-foreground transition [&>svg]:size-4 [&>svg]:flex-none [&>svg]:text-muted-foreground [&>span]:flex [&>span]:min-w-0 [&>span]:flex-1 [&>span]:basis-36 [&>span]:flex-col [&>span]:gap-0.5 [&_b]:text-sm [&_b]:wrap-anywhere [&>em]:ml-auto [&>em]:font-bold [&>em]:whitespace-nowrap [&>em]:tabular-nums [&>em]:not-italic focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:outline-none';
+export const CTA = 'flex min-w-0 cursor-pointer flex-wrap items-center gap-x-4 gap-y-1 rounded-md border border-border bg-muted/60 p-2 text-left text-foreground transition [&>svg]:size-4 [&>svg]:flex-none [&>svg]:text-muted-foreground [&>span]:flex [&>span]:min-w-0 [&>span]:flex-1 [&>span]:basis-36 [&>span]:flex-col [&>span]:gap-0.5 [&_b]:text-sm [&_b]:wrap-anywhere [&>em]:ml-auto [&>em]:font-bold [&>em]:whitespace-nowrap [&>em]:tabular-nums [&>em]:not-italic focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:outline-none';
 export const CTA_ON = 'border-primary/45 bg-primary/8 [&>svg]:text-primary';
 /** Aviso de un renglón (sin costo, negativos, movimientos posteriores). */
-export const AVISO = 'flex items-start gap-2 rounded-xl bg-muted/60 px-3 py-2 text-sm text-foreground [&>svg]:mt-0.5 [&>svg]:size-4 [&>svg]:flex-none [&>svg]:text-primary';
+export const AVISO = 'flex items-start gap-2 rounded-md bg-muted/60 p-2 text-sm text-foreground [&>svg]:mt-0.5 [&>svg]:size-4 [&>svg]:flex-none [&>svg]:text-primary';
