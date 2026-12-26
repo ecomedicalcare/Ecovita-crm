@@ -40,13 +40,14 @@ export interface ConsultaConsultorio {
   puede: { atender: boolean; editar: boolean };
 }
 /** con-4: un documento emitido desde la consulta. */
-export interface DocConsulta { clase: 'indicacion' | 'certificado'; tipo: string; id: number; numero: string; titulo: string; icono: string; fecha: string; estado: string; editar: boolean; imprimir: boolean }
+export interface DocConsulta { clase: 'indicacion' | 'certificado' | 'evaluacion'; tipo: string; id: number; numero: string; titulo: string; icono: string; fecha: string; estado: string; editar: boolean; imprimir: boolean }
 export interface DocumentosConsulta {
   items: DocConsulta[];
   /** Lo que ya trae puesto un documento nuevo. `llegada` sale de la Agenda. */
   medico: MedicoCert | null; paciente: PacienteCert; fecha: string; llegada: string | null;
-  puede: { indicaciones: boolean; certificados: boolean };
+  puede: { indicaciones: boolean; certificados: boolean; /** Abrir la evaluación ocupacional de la consulta (fcu-3b). */ evaluaciones: boolean };
 }
+export interface RespuestaEvalConsulta { ok: true; id: number; nueva: boolean; msg: string }
 export interface RespuestaAtender { ok: true; id: number; nueva: boolean; msg: string }
 export interface RespuestaFinalizar {
   ok: true; id: number; avisos: string[]; msg: string;

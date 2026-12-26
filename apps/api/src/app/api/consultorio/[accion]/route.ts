@@ -4,6 +4,7 @@ import { peticionDe } from '@/modulos/acceso/peticion';
 import { abrir, atender, descartar, finalizar, guardar } from '@/modulos/consultorio/atender';
 import { bandeja } from '@/modulos/consultorio/bandeja';
 import { documentosConsulta } from '@/modulos/consultorio/documentos';
+import { evaluacionConsulta } from '@/modulos/consultorio/evaluacion';
 import { quien } from '@/modulos/historia/comun';
 
 export const runtime = 'nodejs';
@@ -33,6 +34,7 @@ export const POST = conAuth<P>('puede_ver_consultorio', async (req, ctx, { accio
     guardar: () => guardar(q, i, p),
     finalizar: () => finalizar(q, i, p),
     descartar: () => descartar(q, i, p),
+    evaluacion: () => evaluacionConsulta(q, i, p),
   };
   if (!w[accion]) throw new HttpError(404, 'Acción no reconocida.', 'accion');
   return json(await w[accion](), SIN_CACHE);

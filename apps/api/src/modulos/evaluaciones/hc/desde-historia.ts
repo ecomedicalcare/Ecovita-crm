@@ -66,3 +66,15 @@ export async function leerHistoria(pid: number, sexo: string): Promise<(DesdeHis
   });
   return { ...r, hc_id: hc.id, numero: hc.numero_expediente };
 }
+
+/** Signo de la consulta → campo de la evaluación (fcu-3b). Mismas unidades: kg y cm. */
+const SV_DE_CONSULTA: [string, string][] = [['presion_sistolica', 'sv_presion_sistolica'], ['presion_diastolica', 'sv_presion_diastolica'], ['frecuencia_cardiaca', 'sv_fc'],
+  ['frecuencia_resp', 'sv_fr'], ['temperatura', 'sv_temperatura'], ['saturacion_o2', 'sv_spo2'], ['peso', 'sv_peso'], ['talla', 'sv_talla'], ['imc', 'sv_imc']];
+
+/** Los signos que se tomaron en la consulta de donde salió la evaluación (la abierta desde el Consultorio). */
+export async function signosDeConsulta(consultaId: number): Promise<Record<string, number>> {
+  const sv = await uno<Fila>(`SELECT * FROM clinico.hc_signos_vitales WHERE consulta_id = :c AND ${V} ORDER BY id DESC LIMIT 1`, { c: consultaId });
+  const v: Record<string, number> = {};
+  for (const [de, a] of SV_DE_CONSULTA) if (sv?.[de] != null && Number.isFinite(Number(sv[de])) && Number(sv[de]) > 0) v[a] = Number(sv[de]);
+  return v;
+}

@@ -1,4 +1,5 @@
 import { Suspense, lazy, useState } from 'react';
+import { useNavigate } from 'react-router-dom';
 import type { DocConsulta, MedConsulta } from '@ecovita/shared';
 import { Boton, BotonIcono, Cargando, FalloLinea, Icono, Tarjeta, corta, toast } from '@/kit';
 import { SeccionPanel } from '@/components/ecognia/Bloques';
@@ -9,7 +10,7 @@ import { abrirPdf, prellenar } from '../../docmed/api';
 import { desdeVademecum } from '../../docmed/enlaces';
 import type { PedidoEmitir } from '../../docmed/emitir/ModalEmitir';
 import { errorDe } from '../../historia/util';
-import { claveDocumentos, documentos } from '../api';
+import { claveDocumentos, documentos, evaluacionDeConsulta } from '../api';
 import type { Abierta, NuevoDoc } from './Ventanas';
 
 const Ventanas = lazy(() => import('./Ventanas'));
@@ -40,7 +41,19 @@ export function Documentos({ id, dx, cie, meds, alDia }: Props) {
   const { datos, error, recargar } = useConsulta(claveDocumentos(id), () => documentos(claveDocumentos(id)));
   const [abierta, setAbierta] = useState<Abierta | null>(null);
   const [abriendo, setAbriendo] = useState('');
-  if (datos && !datos.items.length && !datos.puede.indicaciones && !datos.puede.certificados) return null;
+  const navigate = useNavigate();
+  if (datos && !datos.items.length && !datos.puede.indicaciones && !datos.puede.certificados && !datos.puede.evaluaciones) return null;
+
+  /** fcu-3b: la evaluación ocupacional se llena en su formulario, ya con la historia y los signos de esta consulta. */
+  const evaluacion = async () => {
+    setAbriendo('evaluacion');
+    try {
+      if (alDia && !(await alDia())) return toast('warn', 'Primero guarda la consulta: hay cambios que no se pudieron guardar.');
+      const r = await evaluacionDeConsulta(id);
+      navigate(`/evaluacion_medica/${r.id}/editar`);
+    } catch (e) { toast('error', errorDe(e)); } finally { setAbriendo(''); }
+  };
+  const abrirEval = (x: DocConsulta) => navigate(`/evaluacion_medica/${x.id}${x.editar ? '/editar' : ''}`);
 
   const nuevo = async (que: NuevoDoc) => {
     setAbriendo(que);
@@ -59,6 +72,7 @@ export function Documentos({ id, dx, cie, meds, alDia }: Props) {
         {error && !datos ? <FalloLinea mensaje="No se pudieron cargar los documentos" onReintentar={recargar} /> : !datos ? <Cargando n={2} /> : <>
           <div className="flex flex-wrap gap-2 max-sm:*:flex-auto pointer-coarse:*:min-h-12">
             {NUEVOS.filter(([, , , p]) => datos.puede[p]).map(([k, t, ico]) => <Boton key={k} icono={ico} ocupado={abriendo === k} disabled={!!abriendo} onClick={() => void nuevo(k)}>{t}</Boton>)}
+            {datos.puede.evaluaciones && !datos.items.some((x) => x.clase === 'evaluacion') && <Boton icono="clipboard-check" ocupado={abriendo === 'evaluacion'} disabled={!!abriendo} onClick={() => void evaluacion()}>Evaluación ocupacional</Boton>}
           </div>
           {datos.items.length > 0 && (
             <ul className="m-0 grid list-none divide-y divide-border p-0" aria-label="Documentos emitidos">
@@ -70,8 +84,9 @@ export function Documentos({ id, dx, cie, meds, alDia }: Props) {
                     <span className="grid min-w-0 flex-1 basis-40 text-sm"><b className="font-semibold break-words">{x.titulo}</b><small className="text-xs text-muted-foreground tabular-nums">{[x.numero || 'Sin número', corta(x.fecha)].join(' · ')}</small></span>
                     <Insignia tono={anulado ? 'peligro' : borrador ? 'aviso' : 'ok'}>{anulado ? 'Anulado' : borrador ? 'Borrador' : 'Emitido'}</Insignia>
                     <span className="ml-auto flex gap-2">
+                      {x.clase === 'evaluacion' && <BotonIcono icono={x.editar ? 'pencil' : 'eye'} etiqueta={`${x.editar ? 'Seguir llenando' : 'Ver'} ${x.titulo} ${x.numero}`} onClick={() => abrirEval(x)} />}
                       {x.imprimir && <BotonIcono icono="printer" etiqueta={`Imprimir ${x.titulo} ${x.numero}`} onClick={() => imprimir(x)} />}
-                      {x.editar && <BotonIcono icono="pencil" etiqueta={`Editar ${x.titulo} ${x.numero}`} onClick={() => setAbierta({ editar: x, datos })} />}
+                      {x.editar && x.clase !== 'evaluacion' && <BotonIcono icono="pencil" etiqueta={`Editar ${x.titulo} ${x.numero}`} onClick={() => setAbierta({ editar: x, datos })} />}
                     </span>
                   </li>
                 );

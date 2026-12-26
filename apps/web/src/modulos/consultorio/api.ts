@@ -1,4 +1,4 @@
-import type { BandejaConsultorio, ConsultaConsultorio, DocumentosConsulta, RespuestaAtender, RespuestaFinalizar } from '@ecovita/shared';
+import type { BandejaConsultorio, ConsultaConsultorio, DocumentosConsulta, RespuestaAtender, RespuestaEvalConsulta, RespuestaFinalizar } from '@ecovita/shared';
 import { api } from '@/lib/api';
 import { invalidar } from '@/lib/consulta';
 
@@ -23,3 +23,5 @@ export const abrirConsulta = (d: { cita_id?: number; hc_id?: number; paciente_id
 export const guardar = (datos: Record<string, unknown>) => enviar<{ ok: true; id: number; version: string; avisos: string[]; msg: string }>('guardar', datos);
 export const finalizar = (datos: Record<string, unknown>) => enviar<RespuestaFinalizar>('finalizar', datos);
 export const descartar = (id: number) => enviar<{ ok: true; msg: string }>('descartar', { id });
+/** fcu-3b: la evaluación ocupacional de la consulta (la retoma, liga la de la cita o la crea). */
+export const evaluacionDeConsulta = (consulta: number) => enviar<RespuestaEvalConsulta>('evaluacion', { consulta });

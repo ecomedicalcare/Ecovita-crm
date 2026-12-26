@@ -12,14 +12,16 @@ const ICONO: Record<string, string> = { licencia: 'bed', asistencia: 'calendar-c
 
 export async function documentosConsulta(q: Quien, id: number): Promise<DocumentosConsulta> {
   const c = await consultaMia(q, id);
-  const ind = puede(q, 'puede_ver_indicaciones'), cer = puede(q, 'puede_ver_certificados');
-  const [base, rec, certs, tipos, med] = await Promise.all([
+  const ind = puede(q, 'puede_ver_indicaciones'), cer = puede(q, 'puede_ver_certificados'), eva = puede(q, 'puede_ver_evaluaciones');
+  const [base, rec, certs, evals, tipos, med] = await Promise.all([
     uno<{ paciente: number; fecha: string; llegada: string | null }>(
       `SELECT h.paciente_id::int AS paciente, to_char(c.fecha_consulta, 'YYYY-MM-DD') AS fecha, to_char(ci.hora_llegada, 'HH24:MI') AS llegada FROM clinico.hc_consultas c
          JOIN clinico.historias_clinicas h ON h.id = c.historia_clinica_id LEFT JOIN agenda.citas ci ON ci.id = c.cita_id AND ci.deleted_at IS NULL WHERE c.id = :id`, { id }),
     ind ? sel<Record<string, unknown>>(`SELECT id::int, numero_indicacion AS numero, coalesce(tipo, 'general') AS tipo, ${fechaSql('creado_en')} AS fecha, estado FROM documentos.indicaciones
         WHERE consulta_id = :id AND deleted_at IS NULL ORDER BY creado_en, id`, { id }) : [],
     cer ? sel<Record<string, unknown>>(`SELECT id::int, numero_certificado AS numero, tipo_certificado AS tipo, ${fechaSql('creado_en')} AS fecha, estado FROM documentos.certificados
+        WHERE consulta_id = :id AND deleted_at IS NULL ORDER BY creado_en, id`, { id }) : [],
+    eva ? sel<Record<string, unknown>>(`SELECT id::int, codigo AS numero, ${fechaSql('creado_en')} AS fecha, estado FROM clinico.evaluaciones
         WHERE consulta_id = :id AND deleted_at IS NULL ORDER BY creado_en, id`, { id }) : [],
     tiposDoc(),
     c.medico_id ? uno<Record<string, unknown>>(`SELECT ${SQL_MEDICO} ${DESDE_MED} WHERE m.id = :m`, { m: c.medico_id }) : null,
@@ -36,7 +38,11 @@ export async function documentosConsulta(q: Quien, id: number): Promise<Document
       return { ...fila(r), clase: 'certificado' as const, tipo: t, titulo: ICONO[t] ? TIPO[t]! : `Certificado · ${TIPO[t] ?? t}`, icono: ICONO[t] ?? 'file-badge',
         editar: puede(q, 'puede_editar_certificados') && ['activo', 'borrador'].includes(String(r.estado)), imprimir: true };
     }),
+    // fcu-3b: la evaluación ocupacional se abre en su formulario; la que aún no se firma cuenta como borrador
+    ...evals.map((r) => ({ ...fila(r), estado: r.estado === 'finalizado' ? 'emitido' : 'borrador', clase: 'evaluacion' as const, tipo: 'evaluacion', titulo: 'Evaluación ocupacional',
+      icono: 'clipboard-check', editar: puede(q, 'puede_crear_evaluaciones') && r.estado !== 'finalizado', imprimir: false })),
   ].sort((a, b) => a.fecha.localeCompare(b.fecha));
   return { items, paciente, medico: (med as DocumentosConsulta['medico']) ?? null, fecha: base!.fecha, llegada: base!.llegada,
-    puede: { indicaciones: ind && puede(q, 'puede_crear_indicaciones'), certificados: cer && puede(q, 'puede_crear_certificados') } };
+    puede: { indicaciones: ind && puede(q, 'puede_crear_indicaciones'), certificados: cer && puede(q, 'puede_crear_certificados'),
+      evaluaciones: eva && puede(q, 'puede_crear_evaluaciones') && puede(q, 'puede_atender_consultorio') } };
 }
