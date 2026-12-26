@@ -1,4 +1,5 @@
-import { CLAVES_VITALES, VITALES, evaluarVital, peorTa, type DocNota, type PdfNotas } from '@ecovita/shared';
+import qrcode from 'qrcode-generator';
+import { CLAVES_VITALES, VITALES, evaluarVital, peorTa, rutaValidar, type DocNota, type PdfNotas } from '@ecovita/shared';
 import { C, h } from '../../evaluaciones/pdf/piezas';
 import { envolver } from '../../evaluaciones/pdf/hoja';
 import { membreteLogo } from '@/lib/logoDoc';
@@ -77,6 +78,12 @@ ${linea([['C&eacute;dula / Pasaporte:', p.documento, 22], ['Fecha de nacimiento:
 ${dir ? linea([['Direcci&oacute;n:', dir, 86]]) : ''}</div><div class="ev-raya">&nbsp;</div>`;
 }
 
+/** fcu-6: QR de validación (/validar/NE-…), el mismo motor que recetas, certificados y evaluaciones; solo en la nota firmada. */
+function qrNota(token: string) {
+  const q = qrcode(0, 'M'); q.addData(`${location.origin}${rutaValidar('nota', token)}`); q.make();
+  return `${q.createSvgTag({ cellSize: 4, margin: 0, scalable: true }).replace('<svg ', '<svg style="width:22mm;height:22mm;display:inline-block" ')}<div style="font-size:6.5pt;color:#64748b">Escanee para validar</div>`;
+}
+
 /** La firma del médico tratante, igual al bloque del médico evaluador de Evaluación médica (sello debajo o al lado). */
 function bloqueMedico(d: DocNota, p: PdfNotas) {
   const m = d.medico, c = p.cfg, centro = p.centro, n = d.nota;
@@ -92,5 +99,6 @@ ${m?.especialidad ? `<span style="font-size:8pt;color:#334155">${h(m.especialida
 <span style="font-size:8pt;color:#334155">${m?.exequatur ? `Exequ&aacute;tur No.: ${h(m.exequatur)}` : ''}${m?.exequatur && m.cmd ? ' &nbsp;|&nbsp; ' : ''}${m?.cmd ? `CMD: ${h(m.cmd)}` : ''}</span><br>
 <span style="font-size:8pt;color:#334155">Fecha de la nota: ${fdo(n.fecha)}${n.hora ? ` ${h(n.hora)}` : ''}${n.firmado_en ? ` &middot; Firmada el ${fdo(n.firmado_en)} a las ${h(n.firmado_en.slice(11))}` : ''}</span>${sello && !lado ? `<br><span style="display:inline-block;margin-top:2mm">${sello}</span>` : ''}</td>
 ${lado ? `<td style="width:22%;vertical-align:bottom;text-align:center;padding:4px">${sello}</td>` : ''}
-<td style="width:${lado ? 28 : 32}%;vertical-align:bottom;text-align:center;padding:4px">${centro.sello ? `<img src="${centro.sello}" style="width:${centro.sello_mm}mm;height:${centro.sello_mm}mm;object-fit:contain" alt="">` : ''}</td></tr></table>`;
+<td style="width:${lado ? 28 : 32}%;vertical-align:bottom;text-align:center;padding:4px">${centro.sello ? `<img src="${centro.sello}" style="width:${centro.sello_mm}mm;height:${centro.sello_mm}mm;object-fit:contain" alt="">` : ''}</td>
+${d.qr ? `<td style="width:28mm;vertical-align:bottom;text-align:center;padding:4px">${qrNota(d.qr)}</td>` : ''}</tr></table>`;
 }

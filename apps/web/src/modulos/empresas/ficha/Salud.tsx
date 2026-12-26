@@ -1,5 +1,5 @@
 import type { FiltrosEmpleados, KpiEmpleados } from '@ecovita/shared';
-import { Icono, ListaBarras, MiniMedidor } from '@/kit';
+import { Cargando, Icono, ListaBarras, MiniMedidor } from '@/kit';
 import { useConsulta } from '@/lib/consulta';
 import { claveEmpleados, listarEmpleados } from './api-empleados';
 import { SECCION, SECCION_TITULO } from '../clases';
@@ -19,13 +19,13 @@ export function Dato({ n, t, tono }: { n: number | string; t: string; tono?: str
 export function Salud({ id, ir }: { id: number; ir: () => void }) {
   const { datos } = useConsulta(claveEmpleados(id, INICIAL), () => listarEmpleados(id, INICIAL));
   const k: KpiEmpleados | undefined = datos?.kpi;
-  if (!k) return <div className="eco-esqueleto" aria-busy="true"><i /><i /></div>;
+  if (!k) return <Cargando n={2} />;
   if (!k.registrados) return null;
   return (
-    <div className="grid grid-cols-1 gap-3 lg:grid-cols-3">
+    <div className="grid grid-cols-1 gap-4 lg:grid-cols-3">
       <section className={SECCION}>
         <h2 className={SECCION_TITULO}><Icono n="users-round" /> Atención</h2>
-        <div className="grid grid-cols-2 gap-3">
+        <div className="grid grid-cols-2 gap-4">
           <Dato n={k.registrados} t="Empleados activos" />
           <Dato n={k.atendidos_12m} t="Atendidos en 12 meses" />
           <Dato n={k.sin_atender} t="Sin evaluación vigente" tono={k.sin_atender ? 'text-aviso-texto' : undefined} />

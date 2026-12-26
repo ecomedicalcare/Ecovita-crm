@@ -66,7 +66,7 @@ const router = createBrowserRouter(
     <Route path="/panel-tv" element={<Suspense fallback={null}><PaginaPanelTv /></Suspense>} />
     <Route path="/pos" element={<Suspense fallback={null}><PaginaPos /></Suspense>} />
     {/* qr-1: una sola validación /validar/:codigo; las direcciones viejas (QR ya impresos) llevan a la nueva */}
-    {(['indicacion', 'certificado', 'evaluacion', 'pacs', 'reporte-salud', 'medico-legal'] as const).map((t) =>
+    {(['indicacion', 'certificado', 'evaluacion', 'pacs', 'reporte-salud', 'medico-legal', 'nota'] as const).map((t) =>
       <Route key={t} path={`/validar/${t}`} element={<Suspense fallback={null}><RedirigirValidar tipo={t} /></Suspense>} />)}
     <Route path="/validar/:codigo" element={<Suspense fallback={null}><PaginaValidarCodigo /></Suspense>} />
     <Route path="/validar/factura" element={<Suspense fallback={null}><PaginaValidarFactura /></Suspense>} />

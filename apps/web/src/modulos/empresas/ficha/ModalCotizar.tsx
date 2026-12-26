@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { precioPorVolumen, type TarifaFila } from '@ecovita/shared';
-import { Boton, Modal, money, toast } from '@/kit';
+import { Apilado, Boton, CampoArea, CampoNumero, Modal, money, toast } from '@/kit';
 import { Casilla } from '@/components/ecognia/Chips';
 import { cotizar } from './api-finanzas';
 import { ERROR } from '../clases';
@@ -50,25 +50,23 @@ export function ModalCotizar({ empresa, tarifas, empleados, abierto, onCerrar }:
   return (
     <Modal abierto={abierto} onCerrar={onCerrar} icono="file-pen-line" titulo="Nueva cotización" tamano="lg" subtitulo="Con los precios pactados en el tarifario de la empresa."
       pie={<><Boton onClick={onCerrar}>Cancelar</Boton><Boton variante="primary" icono="file-plus" ocupado={ocupado} disabled={!elegidas.length} onClick={() => void crear()}>Crear cotización</Boton></>}>
-      <form className="ck-apilado" noValidate onSubmit={(x) => { x.preventDefault(); void crear(); }}>
+      <Apilado como="form" noValidate onSubmit={(x) => { x.preventDefault(); void crear(); }}>
         <ul className="m-0 grid list-none gap-1.5 p-0" aria-label="Servicios del tarifario">
           {opciones.map((o) => { const n = sel[o.clave] ?? 0;
             return (
-              <li key={o.clave} className="flex min-w-0 flex-wrap items-center gap-3 rounded-lg border border-solid border-border px-3 py-2.5">
+              <li key={o.clave} className="flex min-w-0 flex-wrap items-center gap-3 rounded-lg border border-solid border-border p-4">
                 <Casilla className="min-w-0 flex-1 basis-52" checked={!!n} onCheckedChange={(v) => setSel({ ...sel, [o.clave]: v === true ? Math.max(1, empleados) : 0 })}
                   etiqueta={o.nombre} ayuda={o.filas.length > 1 ? `Precio por volumen: ${o.filas.map((f) => `desde ${f.desde}, ${money(f.precio)}`).join(' · ')}` : undefined} />
-                {n > 0 && <label className="flex items-center gap-2 text-sm"><span className="text-muted-foreground">Empleados</span>
-                  <input type="number" inputMode="numeric" min={1} className="ck-input w-24" aria-label={`Empleados para ${o.nombre}`} value={n}
-                    onChange={(x) => setSel({ ...sel, [o.clave]: Math.max(1, Number(x.target.value) || 1) })} /></label>}
+                {n > 0 && <CampoNumero className="w-28" aria-label={`Empleados para ${o.nombre}`} unidad="emp." min={1} valor={n}
+                  onCambiar={(v) => setSel({ ...sel, [o.clave]: Math.max(1, Number(v) || 1) })} />}
                 {n > 0 && <span className="ml-auto text-right text-sm tabular-nums"><b>{money(precio(o, n) * n)}</b><small className="block text-muted-foreground">{money(precio(o, n))} c/u</small></span>}
               </li>); })}
         </ul>
-        <label className="ck-field m-0"><span className="ck-label">Notas para el cliente</span>
-          <textarea className="ck-textarea w-full" rows={2} maxLength={1000} value={notas} onChange={(x) => setNotas(x.target.value)} placeholder="Condiciones, forma de pago, lugar de la jornada…" /></label>
+        <CampoArea etiqueta="Notas para el cliente" rows={2} maxLength={1000} contador="cerca" value={notas} onChange={(x) => setNotas(x.target.value)} placeholder="Condiciones, forma de pago, lugar de la jornada…" />
         <p className="m-0 flex flex-wrap items-baseline justify-between gap-2 text-sm text-muted-foreground"><span>Antes de impuestos. La validez sale de Configuraciones.</span>
           <span>Subtotal <b className="text-lg text-foreground tabular-nums">{money(total)}</b></span></p>
         {error && <p className={ERROR} role="alert">{error}</p>}
-      </form>
+      </Apilado>
     </Modal>
   );
 }

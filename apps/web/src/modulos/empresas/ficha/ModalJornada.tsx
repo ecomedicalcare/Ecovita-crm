@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import type { CrearJornada, ResultadoJornada } from '@ecovita/shared';
-import { Alternar, Boton, Modal, plural, toast } from '@/kit';
+import { Alternar, Apilado, Boton, Campo, CampoNumero, Fecha, Hora, Modal, Seleccion, plural, toast } from '@/kit';
 import { Aviso } from '@/components/ecognia/Bloques';
 import { Casilla } from '@/components/ecognia/Chips';
 import { useConsulta } from '@/lib/consulta';
@@ -53,30 +53,24 @@ export function ModalJornada({ empresa, direccion, pacientes, tipos, evaluar, ab
       pie={<><Boton onClick={onCerrar}>Cancelar</Boton>
         {choques && op?.perm.sobrecupo && <Boton variante="danger-ghost" icono="calendar-plus" ocupado={ocupado} onClick={() => void guardar(true)}>Agendar de todos modos</Boton>}
         <Boton variante="primary" icono="calendar-check" ocupado={ocupado} disabled={!hasta || !pacientes.length} onClick={() => void guardar()}>Agendar {plural(pacientes.length, 'cita')}</Boton></>}>
-      <form className="ck-apilado" noValidate onSubmit={(x) => { x.preventDefault(); void guardar(); }}>
+      <Apilado como="form" noValidate onSubmit={(x) => { x.preventDefault(); void guardar(); }}>
         <Alternar etiqueta="Dónde se hace" valor={f.lugar} onCambiar={(v) => poner({ lugar: v as 'clinica' | 'sitio' })}
           opciones={[{ valor: 'clinica', etiqueta: 'En la clínica', icono: 'hospital' }, { valor: 'sitio', etiqueta: 'En la empresa', icono: 'building-2' }]} />
         <div className={CAMPOS}>
-          <label className="ck-field sm:col-span-2"><span className="ck-label">Nombre (opcional)</span>
-            <input className="ck-input" maxLength={120} placeholder="Periódico 2027, Pre-empleo planta norte…" value={f.nombre} onChange={(x) => poner({ nombre: x.target.value })} /></label>
-          {f.lugar === 'sitio' && <label className="ck-field sm:col-span-2"><span className="ck-label">Dirección de la jornada</span>
-            <input className="ck-input" maxLength={255} required value={f.direccion} onChange={(x) => poner({ direccion: x.target.value })} /></label>}
-          <label className="ck-field"><span className="ck-label">Fecha</span><input type="date" className="ck-input" required value={f.fecha} onChange={(x) => poner({ fecha: x.target.value })} /></label>
-          <label className="ck-field"><span className="ck-label">Hora de inicio</span><input type="time" className="ck-input" required value={f.hora} onChange={(x) => poner({ hora: x.target.value })} /></label>
-          <label className="ck-field"><span className="ck-label">Minutos por turno</span>
-            <input type="number" inputMode="numeric" min={5} max={120} step={5} className="ck-input" value={f.minutos} onChange={(x) => poner({ minutos: Number(x.target.value) })} /></label>
-          <label className="ck-field"><span className="ck-label">Empleados a la vez</span>
-            <input type="number" inputMode="numeric" min={1} max={20} className="ck-input" value={f.simultaneos} onChange={(x) => poner({ simultaneos: Number(x.target.value) })} /></label>
-          <label className="ck-field"><span className="ck-label">Médico</span>
-            <select className="ck-select w-full" required value={f.medico_id} onChange={(x) => poner({ medico_id: Number(x.target.value) })}>
-              <option value={0}>Elige…</option>{op?.medicos.map((m) => <option key={m.id} value={m.id}>{`${m.titulo} ${m.nombre} ${m.apellido}`.trim()}</option>)}</select></label>
-          <label className="ck-field"><span className="ck-label">Servicio</span>
-            <select className="ck-select w-full" required value={f.item_id} onChange={(x) => poner({ item_id: Number(x.target.value) })}>
-              <option value={0}>Elige…</option>{op?.estudios.map((s) => <option key={s.id} value={s.id}>{s.nombre}</option>)}</select></label>
-          <label className="ck-field"><span className="ck-label">Tipo de examen</span>
-            <select className="ck-select w-full" value={f.tipo_examen} onChange={(x) => poner({ tipo_examen: x.target.value })}>
-              <option value="">Sin indicar</option>{tipos.map((t) => <option key={t.clave} value={t.clave}>{t.nombre}</option>)}</select></label>
-          <label className="ck-field"><span className="ck-label">Notas</span><input className="ck-input" maxLength={1000} value={f.notas} onChange={(x) => poner({ notas: x.target.value })} /></label>
+          <Campo etiqueta="Nombre (opcional)" className="sm:col-span-2" maxLength={120} placeholder="Periódico 2027, Pre-empleo planta norte…" value={f.nombre} onChange={(x) => poner({ nombre: x.target.value })} />
+          {f.lugar === 'sitio' && <Campo etiqueta="Dirección de la jornada" className="sm:col-span-2" maxLength={255} obligatorio autoComplete="street-address"
+            value={f.direccion} onChange={(x) => poner({ direccion: x.target.value })} />}
+          <Fecha etiqueta="Fecha" obligatorio valor={f.fecha} onCambiar={(v) => poner({ fecha: v })} />
+          <Hora etiqueta="Hora de inicio" obligatorio valor={f.hora} onCambiar={(v) => poner({ hora: v })} />
+          <CampoNumero etiqueta="Minutos por turno" unidad="min" min={5} max={120} valor={f.minutos} onCambiar={(v) => poner({ minutos: Number(v) })} />
+          <CampoNumero etiqueta="Empleados a la vez" min={1} max={20} valor={f.simultaneos} onCambiar={(v) => poner({ simultaneos: Number(v) })} />
+          <Seleccion etiqueta="Médico" obligatorio placeholder="Elige el médico" valor={f.medico_id ? String(f.medico_id) : ''} onCambiar={(v) => poner({ medico_id: Number(v) })}
+            opciones={(op?.medicos ?? []).map((m) => ({ valor: String(m.id), etiqueta: `${m.titulo} ${m.nombre} ${m.apellido}`.trim() }))} />
+          <Seleccion etiqueta="Servicio" obligatorio placeholder="Elige el servicio" valor={f.item_id ? String(f.item_id) : ''} onCambiar={(v) => poner({ item_id: Number(v) })}
+            opciones={(op?.estudios ?? []).map((x) => ({ valor: String(x.id), etiqueta: x.nombre }))} />
+          <Seleccion etiqueta="Tipo de examen" valor={f.tipo_examen} onCambiar={(v) => poner({ tipo_examen: v })}
+            opciones={[{ valor: '', etiqueta: 'Sin indicar' }, ...tipos.map((t) => ({ valor: t.clave, etiqueta: t.nombre }))]} />
+          <Campo etiqueta="Notas" maxLength={1000} value={f.notas} onChange={(x) => poner({ notas: x.target.value })} />
         </div>
         {evaluar && <Casilla checked={f.evaluaciones} onCheckedChange={(v) => poner({ evaluaciones: v === true })} etiqueta="Crear la evaluación de cada empleado"
           ayuda="Queda «solicitada», con el motivo y los datos laborales llenos, lista para que el médico la complete." />}
@@ -87,7 +81,7 @@ export function ModalJornada({ empresa, direccion, pacientes, tipos, evaluar, ab
           {!op?.perm.sobrecupo && <p className="m-0">Cambia la hora o el médico (agendar encima pide «Agendar sobrecupo»).</p>}
         </Aviso>}
         {error && <p className={ERROR} role="alert">{error}</p>}
-      </form>
+      </Apilado>
     </Modal>
   );
 }

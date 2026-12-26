@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import type { TarifaFila } from '@ecovita/shared';
-import { Boton, Modal, money, toast } from '@/kit';
+import { Apilado, Boton, Campo, CampoNumero, Modal, Seleccion, money, toast } from '@/kit';
 import { useConsulta } from '@/lib/consulta';
 import { catalogo } from '../../ventas/api';
 import { guardarTarifa } from './api-finanzas';
@@ -36,33 +36,29 @@ export function ModalTarifa({ empresa, tarifa, tipos, abierto, onCerrar }: {
   return (
     <Modal abierto={abierto} onCerrar={onCerrar} icono="tags" titulo={tarifa ? 'Cambiar precio' : 'Agregar precio'} subtitulo="Precio pactado con la empresa para un servicio del catálogo."
       pie={<><Boton onClick={onCerrar}>Cancelar</Boton><Boton variante="primary" icono="save" ocupado={ocupado} onClick={() => void guardar()}>Guardar</Boton></>}>
-      <form className="ck-apilado" noValidate onSubmit={(x) => { x.preventDefault(); void guardar(); }}>
-        {f.item_id ? <div className="flex min-w-0 flex-wrap items-center justify-between gap-2 rounded-lg border border-solid border-border px-3 py-2.5">
+      <Apilado como="form" noValidate onSubmit={(x) => { x.preventDefault(); void guardar(); }}>
+        {f.item_id ? <div className="flex min-w-0 flex-wrap items-center justify-between gap-2 rounded-lg border border-solid border-border p-4">
             <span className="min-w-0"><b className="block truncate">{f.servicio}</b><small className="text-muted-foreground">Catálogo: {money(f.precio_catalogo)}</small></span>
             {!tarifa && <Boton variante="ghost" tamano="sm" icono="repeat" onClick={() => setF({ ...f, item_id: 0, servicio: '' })}>Cambiar</Boton>}
           </div>
-          : <div className="ck-apilado">
-            <label className="ck-field m-0"><span className="ck-label">Servicio del catálogo</span>
-              <input type="search" className="ck-input w-full" placeholder="Busca por nombre o código…" value={buscar} onChange={(x) => setBuscar(x.target.value)} /></label>
+          : <Apilado>
+            <Campo etiqueta="Servicio del catálogo" type="search" placeholder="Busca por nombre o código…" value={buscar} onChange={(x) => setBuscar(x.target.value)} />
             <ul className="m-0 grid max-h-56 list-none gap-0.5 overflow-auto p-0" aria-label="Servicios">
               {cat?.items.map((it) => <li key={it.id}><button type="button" className="flex w-full min-w-0 items-center justify-between gap-2 rounded-md border-0 bg-transparent px-2.5 py-2 text-left text-sm text-foreground hover:bg-marca/8"
                 onClick={() => setF({ ...f, item_id: it.id, servicio: it.nombre, precio_catalogo: it.precio, precio: f.precio || it.precio })}>
                 <span className="min-w-0 truncate">{it.nombre}</span><span className="flex-none tabular-nums text-muted-foreground">{money(it.precio)}</span></button></li>)}
             </ul>
-          </div>}
+          </Apilado>}
         <div className={CAMPOS}>
-          <label className="ck-field"><span className="ck-label">Tipo de examen</span>
-            <select className="ck-select w-full" value={f.tipo_examen} onChange={(x) => setF({ ...f, tipo_examen: x.target.value })}>
-              <option value="">Todos</option>{tipos.map((t) => <option key={t.clave} value={t.clave}>{t.nombre}</option>)}</select></label>
-          <label className="ck-field"><span className="ck-label">Desde (empleados)</span>
-            <input type="number" inputMode="numeric" min={1} className="ck-input" value={f.desde} onChange={(x) => setF({ ...f, desde: Number(x.target.value) })} /></label>
-          <label className="ck-field"><span className="ck-label">Precio pactado (RD$)</span>
-            <input type="number" inputMode="decimal" min={0} step="0.01" className="ck-input" value={f.precio} onChange={(x) => setF({ ...f, precio: Number(x.target.value) })} /></label>
-          <label className="ck-field"><span className="ck-label">Notas</span><input className="ck-input" maxLength={300} value={f.notas} onChange={(x) => setF({ ...f, notas: x.target.value })} /></label>
+          <Seleccion etiqueta="Tipo de examen" valor={f.tipo_examen} onCambiar={(v) => setF({ ...f, tipo_examen: v })}
+            opciones={[{ valor: '', etiqueta: 'Todos' }, ...tipos.map((t) => ({ valor: t.clave, etiqueta: t.nombre }))]} />
+          <CampoNumero etiqueta="Desde (empleados)" min={1} valor={f.desde} onCambiar={(v) => setF({ ...f, desde: Number(v) })} />
+          <CampoNumero etiqueta="Precio pactado" unidad="RD$" decimales min={0} valor={f.precio} onCambiar={(v) => setF({ ...f, precio: Number(v) })} />
+          <Campo etiqueta="Notas" maxLength={300} value={f.notas} onChange={(x) => setF({ ...f, notas: x.target.value })} />
         </div>
         <p className="m-0 text-sm text-muted-foreground">{f.desde > 1 ? `Aplica cuando se cotizan ${f.desde} empleados o más.` : 'Aplica desde el primer empleado.'}{descuento ? ` ${descuento} % menos que el catálogo.` : ''}</p>
         {error && <p className={ERROR} role="alert">{error}</p>}
-      </form>
+      </Apilado>
     </Modal>
   );
 }
