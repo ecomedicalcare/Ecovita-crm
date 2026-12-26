@@ -25,7 +25,8 @@ export function Paginacion({ pagina, paginas, total, desde, hasta, onIr, saltar 
     <button
       key={`${etiqueta}`}
       type="button"
-      className={`ck-pg ${clase}`}
+      // En táctil cada botón mide 48 px (reglas de espaciado E5, 26-dic-2026)
+      className={`ck-pg pointer-coarse:size-12 pointer-coarse:text-sm ${clase}`}
       data-p={destino}
       disabled={deshabilitado}
       aria-current={clase === 'is-active' ? 'page' : undefined}
@@ -45,7 +46,9 @@ export function Paginacion({ pagina, paginas, total, desde, hasta, onIr, saltar 
           …
         </span>,
       );
-    items.push(boton(x, x, x === p ? 'is-active' : '', false, `Página ${x}`));
+    // En el celular la actual ±1 se queda solo con la actual (las flechas llevan a las vecinas): caben a 48 px
+    const vecina = x !== p && x !== 1 && x !== n && Math.abs(x - p) === 1;
+    items.push(boton(x, x, x === p ? 'is-active' : vecina ? 'max-sm:hidden' : '', false, `Página ${x}`));
     previo = x;
   }
 
@@ -64,7 +67,7 @@ export function Paginacion({ pagina, paginas, total, desde, hasta, onIr, saltar 
           'Sin registros'
         )}
       </div>
-      <nav className="ck-pager__nav" aria-label="Paginación">
+      <nav className="ck-pager__nav max-w-full flex-wrap pointer-coarse:gap-2" aria-label="Paginación">
         {n > 1 && (
           <>
             {boton(<Icono n="chevron-left" />, p - 1, 'ck-pg--nav', p <= 1, 'Página anterior')}

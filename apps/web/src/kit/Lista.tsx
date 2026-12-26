@@ -84,9 +84,9 @@ export function CeldaPrincipal({ inicio, nombre, onAbrir, href, detalle, junto }
   /** Datos cortos que van en la misma línea del nombre (código, socio…), en gris pequeño. */
   junto?: ReactNode;
 }) {
-  const n = href ? <Link className="ck-rec__name ck-link inline pointer-coarse:py-3" to={href}>{nombre}</Link> : onAbrir
-    // en táctil el nombre gana alto de toque sin mover la fila (relleno en un elemento en línea; Carlos, 25-dic-2026)
-    ? <button type="button" className="ck-rec__name ck-link inline text-left pointer-coarse:py-3" onClick={onAbrir}>{nombre}</button>
+  const n = href ? <Link className="ck-rec__name ck-link relative inline pointer-coarse:before:absolute pointer-coarse:before:inset-x-0 pointer-coarse:before:-inset-y-4" to={href}>{nombre}</Link> : onAbrir
+    // en táctil el nombre gana 48 px de toque sin mover la fila: una capa invisible 16 px arriba y abajo (Carlos, 25 y 26-dic-2026)
+    ? <button type="button" className="ck-rec__name ck-link relative inline text-left pointer-coarse:before:absolute pointer-coarse:before:inset-x-0 pointer-coarse:before:-inset-y-4" onClick={onAbrir}>{nombre}</button>
     : <span className="ck-rec__name inline">{nombre}</span>;
   return (
     <div className="ck-fila__main ck-rec" role="cell">
