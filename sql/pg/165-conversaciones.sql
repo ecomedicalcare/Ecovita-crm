@@ -1,4 +1,4 @@
--- 163 · eco-8b (Carlos, 26-dic-2026): la recepcionista contesta por WhatsApp y por Instagram. `conversaciones` es un hilo por persona
+-- 165 · eco-8b (Carlos, 26-dic-2026): la recepcionista contesta por WhatsApp y por Instagram. `conversaciones` es un hilo por persona
 -- y canal; `conversacion_mensajes`, lo que se dijo. Solo texto: los audios, fotos y archivos no se descargan. Todo se borra a los
 -- 90 días (modulos/conversaciones/datos.ts › purgarConversaciones). Idempotente.
 CREATE TABLE IF NOT EXISTS sistema.conversaciones (

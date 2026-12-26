@@ -26,7 +26,7 @@ WhatsApp: 1,000 mensajes gratis al mes por número y después US$0.0113 cada uno
 
 ## Piezas
 `apps/api/src/modulos/conversaciones/`, `api/publico/meta`, `api/conversaciones/[accion]`, tablas `sistema.conversaciones` y
-`sistema.conversacion_mensajes` (migración 163), web `modulos/conversaciones/` y `configuracion/eco/Canales.tsx`. Pruebas:
+`sistema.conversacion_mensajes` (migración 165), web `modulos/conversaciones/` y `configuracion/eco/Canales.tsx`. Pruebas:
 `eco-8b-conversaciones.test.ts` y flujo 65 (Meta de mentira en 127.0.0.1:4800).
 
 ## Falta
