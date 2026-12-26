@@ -19,9 +19,9 @@ function Soap({ s }: { s: Seccion }) {
   const [txt, setTxt] = useState<Record<string, string>>({});
   useEffect(() => {
     setTxt(Object.fromEntries(SECS.map(([k]) => [k, frasesATexto(guardadas[k] && Object.keys(guardadas[k]!).length ? guardadas[k]! : sug[k])])));
-  // Solo al cargar (o volver a cargar) lo guardado
+  // Solo al cargar (o volver a cargar) lo guardado, y al descartar los cambios
   // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [s.d]);
+  }, [s.d, s.vuelta]);
   const cambiar = (k: SeccionSoap, t: string) => {
     setTxt((x) => ({ ...x, [k]: t }));
     const f = frasesDeTexto(t), nuevo: Frases = { ...guardadas };

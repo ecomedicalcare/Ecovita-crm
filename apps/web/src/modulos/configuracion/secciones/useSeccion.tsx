@@ -25,7 +25,9 @@ export function useSeccion(tab: string) {
     return () => window.removeEventListener('beforeunload', aviso);
   }, [cambios.length]);
   const poner = (k: string, v: unknown) => setAj((a) => (a ? { ...a, [k]: v } : a));
-  const descartar = () => { if (base.current) setAj(base.current.ajustes); };
+  // `vuelta` sube al descartar: las vistas con estado propio (frases de la nota) se rehacen desde lo guardado
+  const [vuelta, setVuelta] = useState(0);
+  const descartar = () => { if (base.current) { setAj(base.current.ajustes); setVuelta((n) => n + 1); } };
   const guardar = async () => {
     if (!aj || !cambios.length || guardando) return;
     setGuardando(true);
@@ -39,7 +41,7 @@ export function useSeccion(tab: string) {
     return () => window.removeEventListener('keydown', k);
   });
   const b = <T,>(k: string) => aj?.[k] as T;
-  return { d, error, aj, cambios, guardando, poner, descartar, guardar, b, recargar };
+  return { d, error, aj, cambios, guardando, poner, descartar, guardar, b, recargar, vuelta };
 }
 export type Seccion = ReturnType<typeof useSeccion>;
 

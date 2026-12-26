@@ -14,9 +14,12 @@ export function useCambios(valor: unknown, abierto: boolean, reinicio?: unknown,
   const ahora = useRef(actual);
   ahora.current = actual;
   useEffect(() => {
-    // Se toma después de que el modal reinicia su formulario al abrir
-    if (abierto) requestAnimationFrame(() => { foto.current = ahora.current; });
-    else foto.current = null;
+    // Se toma después de que el modal reinicia su formulario al abrir. El reinicio (un setState en el efecto del modal)
+    // puede pintarse después del próximo cuadro, así que se espera un cuadro y una tarea más (BTN-02, 26-dic-2026).
+    if (!abierto) { foto.current = null; return; }
+    let t: ReturnType<typeof setTimeout> | undefined;
+    const c = requestAnimationFrame(() => { t = setTimeout(() => { foto.current = ahora.current; }, 0); });
+    return () => { cancelAnimationFrame(c); clearTimeout(t); };
   }, [abierto, reinicio]);
   const sucio = abierto && foto.current !== null && foto.current !== actual;
   useEffect(() => {

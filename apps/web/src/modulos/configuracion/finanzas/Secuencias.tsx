@@ -10,6 +10,8 @@ const fd = (f: string | null) => (f ? new Date(`${f}T12:00`).toLocaleDateString(
 
 export function Secuencias({ lista, editar, anular, recargar }: { lista: NcfSecuencia[]; editar: (x: NcfSecuencia) => void; anular: (x: NcfSecuencia) => void; recargar: () => void }) {
   const accion = async (x: NcfSecuencia, a: 'alternar' | 'eliminar') => {
+    // Pausar se pide confirmar: guarda al instante y la serie deja de emitir (BTN-03)
+    if (a === 'alternar' && x.activo && !(await confirmar({ title: `¿Pausar la secuencia ${x.serie}?`, text: 'No se emiten comprobantes de esta serie hasta que la actives otra vez.', icon: 'warning', confirmButtonText: 'Pausar' })).isConfirmed) return;
     if (a === 'eliminar' && !(await confirmar({ title: `¿Eliminar la secuencia ${x.serie}?`, text: 'Solo se puede porque nunca se usó.', icon: 'warning', confirmButtonText: 'Eliminar' })).isConfirmed) return;
     try { toast('ok', (await api.accionNcf(x.id, a)).mensaje); recargar(); } catch (e) { toast('error', (e as Error).message); }
   };

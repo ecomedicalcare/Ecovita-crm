@@ -21,6 +21,8 @@ export function Impuestos() {
   const { datos: d, error, recargar } = useConsulta(api.CLAVE_IMPUESTOS, api.impuestos, { mantener: true });
   const [form, setForm] = useState<Partial<Impuesto> | null>(null), [ocupado, setOcupado] = useState(0);
   const accion = async (x: Impuesto, a: string, valor?: boolean) => {
+    // Apagar se pide confirmar: guarda al instante y deja de ofrecerse (BTN-03)
+    if (a === 'activo' && valor === false && !(await confirmar({ title: `¿Desactivar «${x.nombre}»?`, text: 'Deja de ofrecerse en ventas y compras hasta que lo actives otra vez.', icon: 'warning', confirmButtonText: 'Desactivar' })).isConfirmed) return;
     if (a === 'eliminar' && !(await confirmar({ title: `¿Eliminar «${x.nombre}»?`, text: 'Deja de ofrecerse en ventas y compras.', icon: 'warning', confirmButtonText: 'Eliminar' })).isConfirmed) return;
     setOcupado(x.id);
     try { toast('ok', (await api.accionImpuesto(x.id, a, valor)).mensaje); recargar(); } catch (e) { toast('error', (e as Error).message); } finally { setOcupado(0); }

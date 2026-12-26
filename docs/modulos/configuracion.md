@@ -203,5 +203,5 @@
   plurales, error de carga con «Reintentar», sin «API Key», «token», «driver» ni «próxima ronda».
 - **M6:** sin desbordes a 390, 768 y 1440 px (claro y oscuro). A 240 px todo el CRM se desborda 4 px desde el marco
   (no es del módulo). Capturas «después» en `/mnt/project-files/configuracion-cierre/`.
-- **M7:** probador de botones y guardián de espaciado; ver el PR.
+- **M7:** guardián de espaciado aplicado (una acción principal, radios y rellenos de la escala, toques de 48 px). Probador de botones: 642 controles en escritorio y 488 en celular, sin errores de consola ni 5xx. Arreglado: «Descartar» no limpiaba las frases de la nota de evolución; los modales con `useCambios` (Nómina) pedían descartar sin cambios; desactivar un impuesto y pausar una secuencia ahora piden confirmar. Quedan guardando al instante, sin confirmar, los interruptores «Usar» de cada tipo de NCF y el sello en documentos legales (se encienden y apagan sin pérdida).
 
