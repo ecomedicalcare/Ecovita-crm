@@ -14,8 +14,9 @@ const preparar = async (page: Page) => {
 /** La tabla tiene filas además de la cabecera, o en su lugar se ve el vacío de la pantalla. */
 async function filasOVacio(page: Page, tabla: Locator, vacio: RegExp) {
   await expect(tabla.or(page.getByText(vacio)).first()).toBeVisible({ timeout: 20_000 });
+  // Filas o vacío, lo que quede al asentarse (sin contar las filas de la vista anterior)
+  await expect(tabla.getByRole('row').nth(1).or(page.getByText(vacio)).first()).toBeVisible({ timeout: 20_000 });
   if (await tabla.isVisible()) {
-    await expect(tabla.getByRole('row').nth(1)).toBeVisible();
     return (await tabla.getByRole('row').count()) - 1;
   }
   return 0;
@@ -44,7 +45,10 @@ test('Contactos: título, vistas, la lista paginada y el estado de cuenta del pr
       .or(page.getByText('Sin movimientos que puedas ver'))).toBeVisible({ timeout: 20_000 });
   }
   await page.goto('/contactos');
+  // Lo ya visto se mantiene hasta que llega la vista nueva: se espera su respuesta antes de contar filas
+  const llega = page.waitForResponse((r) => r.url().includes('/api/contactos/lista') && r.url().includes('vista=inactivos'));
   await page.getByRole('tab', { name: /^Inactivos/ }).click();
+  await llega;
   await filasOVacio(page, tabla, /Todavía no hay contactos aquí/);
 });
 
