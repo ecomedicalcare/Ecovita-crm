@@ -28,10 +28,25 @@ test('la API: datos con permiso, administración solo del superadmin', async ({ 
   await s.enviar('eco/preguntar', { texto: '' }, 422);
 });
 
+test('el dinero y los e-CF: cada cifra sale de su pantalla y pide su permiso (eco-2)', async ({ request }) => {
+  const s = await sesion(request), medico = await sesion(request, 'e2e-medico');
+  for (const [t, titulo] of [['cuanto facture este mes', 'Cuánto se facturó'], ['cuanto se cobro este trimestre', 'Cuánto se cobró'], ['quien me debe', 'Ver quién debe'], ['cuanto debo', 'Cuánto se debe'], ['cuanto dinero hay en el banco', 'Cuánto dinero hay'],
+    ['cuanto gastamos en los ultimos 30 dias', 'Cuánto se gastó'], ['cuanto ganamos este año', 'Cuánto se ganó'], ['itbis del mes pasado', 'ITBIS por pagar'], ['cuantos comprobantes me quedan', 'Comprobantes que quedan'], ['como van las facturas electronicas', 'Cómo van las facturas electrónicas']] as const) {
+    const r = await s.enviar('eco/preguntar', { texto: t });
+    expect(r, t).toMatchObject({ resultado: 'respuesta', titulo });
+    expect(r.texto, t).not.toContain('No pude leer');
+    expect(r.texto, t).not.toMatch(/NaN|undefined|null/);
+    expect((await medico.enviar('eco/preguntar', { texto: t })).resultado, t).toBe('sin_permiso');
+  }
+  const cxc = await s.leer('tesoreria/cxc'), r = await s.enviar('eco/preguntar', { texto: 'quien me debe' });
+  if (cxc.total) expect(r.texto).toContain(cxc.total.toLocaleString('en-US', { minimumFractionDigits: 2 }));
+});
+
 test('la esfera: enseña cada módulo, lo abre de cerca, pasa al chat y devuelve el foco', async ({ page, request }) => {
   const s = await sesion(request), r = await s.leer('eco/resumen');
   expect(r.fallas).toEqual([]);
-  expect(r.tarjetas.map((t: { clave: string }) => t.clave)).toEqual(['agenda', 'ventas', 'pacs', 'pacientes', 'tareas', 'inventario']);
+  // «ecf» solo sale si hay una factura electrónica que atender
+  expect(r.tarjetas.map((t: { clave: string }) => t.clave).filter((k: string) => k !== 'ecf')).toEqual(['agenda', 'ventas', 'por_cobrar', 'pacs', 'pacientes', 'tareas', 'inventario']);
   const medico = await (await sesion(request, 'e2e-medico')).leer('eco/resumen');
   expect(medico.tarjetas.map((t: { clave: string }) => t.clave)).not.toContain('ventas');
   await entrar(page);

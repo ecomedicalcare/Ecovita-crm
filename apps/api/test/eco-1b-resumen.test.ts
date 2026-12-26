@@ -1,7 +1,7 @@
 /** eco-1b · El resumen de la esfera: qué tarjetas ve cada quien, qué se dice en voz alta y qué pasa si un módulo falla. */
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
-const m = vi.hoisted(() => ({ propio: 'general', otorgadas: null as unknown, med: null as { id: number } | null, falla: false, sql: [] as { q: string; p: Record<string, unknown> }[] }));
+const m = vi.hoisted(() => ({ propio: 'general', otorgadas: null as unknown, med: null as { id: number } | null, falla: false, deuda: 0, ecf: [] as string[], sql: [] as { q: string; p: Record<string, unknown> }[] }));
 vi.mock('@/lib/pg', () => ({
   uno: vi.fn(async (q: string, p: Record<string, unknown>) => {
     m.sql.push({ q, p });
@@ -19,6 +19,9 @@ vi.mock('../src/modulos/tablero/panel', () => ({ panelDe: async () => ({ propio:
 vi.mock('../src/modulos/medicos/vinculo', () => ({ medicoDeUsuario: async () => m.med }));
 vi.mock('../src/modulos/tablero/cache', async (o) => ({ ...(await o<object>()), enCache: (_c: string, _t: number, f: () => unknown) => f() }));
 vi.mock('../src/modulos/agenda/dinero', () => ({ movimientos: async () => [{ monto: 1500.4, metodo: 'efectivo', nombre: 'Ana Ficticia' }, { monto: 500, metodo: 'tarjeta', nombre: 'Ana Ficticia' }, { monto: -500, metodo: 'tarjeta', nombre: 'Ana Ficticia' }] }));
+vi.mock('../src/modulos/tesoreria/antiguedad', () => ({ cuentasPorCobrar: async () => ({ total: m.deuda, tramos: { por_vencer: 0, d0_30: m.deuda, d31_60: 0, d61_90: 0, d90: 0 }, proveedores: m.deuda ? [{ proveedor: 'Ana Ficticia', n: 2, total: m.deuda }] : [] }) }));
+vi.mock('../src/modulos/fiscal/ecf/estado', () => ({ ajustesEcf: async () => ({ modo: 'electronico', ambiente: 'produccion' }) }));
+vi.mock('../src/modulos/eco/datos-finanzas', async () => { const f = async () => ''; return { comprobantes: f, disponible: f, estadoEcf: f, ganancia: f, gastado: f, itbisDe: f, porPagar: f, cobrado: f, facturado: f, porCobrar: f, ecfPorRevisar: async () => ({ rechazados: m.ecf, atascados: [] }) }; });
 vi.mock('../src/modulos/inventario/leer', () => ({ resumenInv: async () => ({ kpi: { reponer: 2, agotados: 1, por_vencer: 0 }, alertas: [{ nombre: 'Gel', tipo: 'critico', stock_actual: 1, stock_minimo: 4 }] }) }));
 vi.mock('../src/modulos/tareas/bandeja', () => ({ aviso: async () => ({ hoy: 1, vencidas: 1, total: 2, tareas: [{ titulo: 'Llamar a Ana Ficticia', fecha: '2020-01-01', hora: null }] }) }));
 vi.mock('../src/modulos/tablero/medico', () => ({ panelMedico: async (_q: unknown, _t: boolean, k: string[]) => ({
@@ -32,11 +35,11 @@ const { resumenEco } = await import('../src/modulos/eco/resumen');
 const TODOS = ['puede_ver_citas', 'puede_ver_facturas', 'puede_ver_pacs', 'puede_ver_pacientes', 'puede_ver_tareas', 'puede_ver_inventario'];
 const q = (permisos: string[], rol = 'usuario') => ({ uid: 7, claims: { rol, permisos } }) as never;
 const claves = async (permisos: string[], rol?: string) => (await resumenEco(q(permisos, rol))).tarjetas.map((t) => t.clave);
-beforeEach(() => { Object.assign(m, { propio: 'general', otorgadas: null, med: null, falla: false, sql: [] }); });
+beforeEach(() => { Object.assign(m, { propio: 'general', otorgadas: null, med: null, falla: false, deuda: 0, ecf: [], sql: [] }); });
 
 describe('qué ve cada quien', () => {
-  it('el centro ve los seis módulos con su permiso, y sin permisos ninguno (ni se consulta)', async () => {
-    expect(await claves(TODOS)).toEqual(['agenda', 'ventas', 'pacs', 'pacientes', 'tareas', 'inventario']);
+  it('el centro ve sus módulos con su permiso, y sin permisos ninguno (ni se consulta)', async () => {
+    expect(await claves(TODOS)).toEqual(['agenda', 'ventas', 'por_cobrar', 'pacs', 'pacientes', 'tareas', 'inventario']);
     expect(await claves(['puede_ver_pacientes'])).toEqual(['pacientes']);
     m.sql = [];
     const r = await resumenEco(q([]));
@@ -44,10 +47,18 @@ describe('qué ve cada quien', () => {
     expect(r.frase).toContain('¿En qué te ayudo?');
     expect(m.sql).toEqual([]);
   });
+  it('lo por cobrar se dice en cuentas, sin nombres; los e-CF solo salen si hay algo que atender', async () => {
+    m.deuda = 2500;
+    const r = await resumenEco(q(TODOS)), c = r.tarjetas.find((x) => x.clave === 'por_cobrar')!;
+    expect(c).toMatchObject({ valor: 2500, aviso: true, frase: 'Te deben 2,500 pesos en 2 facturas.' });
+    expect(JSON.stringify(c)).not.toContain('Ana');
+    m.ecf = ['E310000000003'];
+    expect((await resumenEco(q([], 'superadmin'))).tarjetas.find((x) => x.clave === 'ecf')).toMatchObject({ valor: 1, aviso: true });
+  });
   it('lo que el superadmin no le otorgó en su panel tampoco lo dice Eco', async () => {
     m.otorgadas = ['pacs'];
     expect(await claves(TODOS)).toEqual(['agenda', 'pacs', 'tareas']);
-    expect(await claves([], 'superadmin')).toHaveLength(6);
+    expect(await claves([], 'superadmin')).toHaveLength(7);
   });
   it('el médico ve lo suyo, sin dinero ni cifras del centro; sin ficha, solo sus tareas', async () => {
     Object.assign(m, { propio: 'medico', med: { id: 9 } });
@@ -79,6 +90,6 @@ describe('qué dice', () => {
     m.falla = true;
     const r = await resumenEco(q(TODOS));
     expect(r.fallas).toEqual(['Pacientes']);
-    expect(r.tarjetas).toHaveLength(5);
+    expect(r.tarjetas).toHaveLength(6);
   });
 });

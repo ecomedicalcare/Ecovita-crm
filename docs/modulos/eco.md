@@ -18,6 +18,11 @@ Plan: `docs/plan-eco-gratis.md`. Sin IA de pago ni servicios externos.
 
 ## Qué hace
 - **Dónde se abre:** botón de la cabecera, menú de la cuenta (en el celular, dentro de un módulo) y Ctrl+K.
+- **Dinero y e-CF (eco-2, 26-dic-2026):** contesta lo facturado (contra el período anterior), lo cobrado por método, por
+  cobrar, por pagar, disponible, gastos, ganancia, ITBIS, comprobantes que quedan y estado de los e-CF. Cada cifra usa la
+  cuenta de su pantalla (`eco/datos-finanzas.ts`), con su permiso; lo de meses anteriores en ventas pide «Ver reportes» o
+  «Ver contabilidad». Quién debe y a quién se debe no se lee en voz alta. En la esfera salen «Por cobrar» y, solo si hay
+  algo que atender, «e-CF». El 607 y el archivo del 608 todavía no existen, y Eco lo dice.
 - **Recorridos (eco-3, Carlos 25-dic-2026):** en la pestaña «Recorridos» se elige un módulo; Eco lo abre, atenúa la pantalla e
   ilumina cada parte con su explicación. Solo enseña: lo de atrás no se puede tocar. Salen solo los módulos y las partes que la
   persona puede ver. También se pide en el chat («recorrido de inventario»). Los pasos están en

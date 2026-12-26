@@ -1,10 +1,11 @@
 import type { Tema } from '../motor';
+import { cobrado, facturado, porCobrar } from '../datos-finanzas';
 
 const IR = { tipo: 'ir', ruta: '/ventas', txt: 'Abrir Ventas' } as const;
 const CAJA = { tipo: 'ir', ruta: '/ventas/caja', txt: 'Abrir Caja' } as const;
 const base = { modulo: 'facturacion', permiso: 'puede_ver_facturas' } as const;
 
-/** eco-1 · Guía de Ventas y Caja. Las cifras de dinero llegan con eco-2 (finanzas y e-CF). */
+/** eco-1 · Guía de Ventas y Caja. Las cifras son de datos-finanzas.ts (eco-2). */
 export const VENTAS: Tema[] = [
   { ...base, id: 'ventas.crear', titulo: 'Hacer una factura', permiso: 'puede_crear_facturas',
     frases: ['hacer una factura', 'crear una factura', 'nueva factura', 'facturar a un cliente', 'facturar a un paciente', 'emitir una factura', 'registrar una venta', 'facturar a una empresa con rnc'],
@@ -17,9 +18,9 @@ export const VENTAS: Tema[] = [
     pasos: ['Abre la factura y pulsa **Cobrar**.', 'Pon el monto (**Todo el saldo**, **La mitad** o la cantidad que quieras).', 'Elige el método de pago y confirma.', 'Si pide abrir caja, abre tu turno en **Caja**.'],
     acciones: [{ tipo: 'ir', ruta: '/ventas?vista=por_cobrar', txt: 'Ver por cobrar' }], relacionadas: ['ventas.por_cobrar', 'ventas.abrir_caja'] },
   { ...base, id: 'ventas.por_cobrar', titulo: 'Ver quién debe',
-    frases: ['quien me debe', 'facturas por cobrar', 'facturas pendientes de pago', 'pacientes que deben', 'clientes con deuda', 'cuentas por cobrar', 'facturas sin pagar'],
-    texto: 'En Ventas entra a la pestaña **Por cobrar**: salen las facturas con saldo pendiente. Abre una para cobrarla.',
-    acciones: [{ tipo: 'ir', ruta: '/ventas?vista=por_cobrar', txt: 'Ver por cobrar' }], relacionadas: ['ventas.cobrar'] },
+    frases: ['quien me debe', 'facturas por cobrar', 'facturas pendientes de pago', 'pacientes que deben', 'clientes con deuda', 'cuentas por cobrar', 'facturas sin pagar', 'cuanto me deben', 'total por cobrar', 'cuanto dinero me deben'],
+    texto: '', dato: porCobrar, reservado: true,
+    acciones: [{ tipo: 'ir', ruta: '/ventas?vista=por_cobrar', txt: 'Ver por cobrar' }], relacionadas: ['ventas.cobrar', 'ventas.cobrado'] },
   { ...base, id: 'ventas.anular', titulo: 'Anular una factura', permiso: 'puede_anular_facturas',
     frases: ['anular una factura', 'cancelar una factura', 'eliminar una factura', 'borrar una factura', 'hice mal una factura', 'corregir una factura emitida', 'me equivoque en una factura'],
     texto: 'Una factura emitida no se borra ni se edita: se anula o se corrige con una nota de crédito.',
@@ -69,8 +70,12 @@ export const VENTAS: Tema[] = [
     frases: ['que es el ncf', 'numero de comprobante fiscal', 'factura con comprobante fiscal', 'que es el e-ncf', 'credito fiscal o consumidor final', 'tipo de comprobante de una factura'],
     texto: 'Es el número de comprobante fiscal que pide la DGII en cada factura. Los electrónicos empiezan con **E**. Aquí se asigna solo al pulsar **Emitir factura**, según el cliente: con RNC sale de crédito fiscal y sin RNC, de consumo. En la factura puedes elegir otro tipo.',
     acciones: [IR], relacionadas: ['ventas.crear', 'ventas.anular'] },
-  { ...base, id: 'ventas.cifras', titulo: 'Cuánto se vendió o se cobró',
-    frases: ['cuanto vendi hoy', 'cuanto se cobro hoy', 'cuanto dinero entro este mes', 'cuanto se ha vendido este mes', 'cuanto facture esta semana', 'total de ventas', 'ingresos del mes', 'pagos de hoy'],
-    texto: 'Todavía no te digo cifras de dinero; lo aprenderé en la próxima ronda. Mientras tanto: lo de tu turno está en Ventas › **Caja**, lo cobrado por día en la Agenda › **Cierre de caja**, y lo demás en **Reportes**.',
-    acciones: [CAJA, { tipo: 'modulo', clave: 'reportes', txt: 'Abrir Reportes' }], relacionadas: ['ventas.cerrar_caja', 'agenda.cierre', 'ventas.por_cobrar'] },
+  { ...base, id: 'ventas.cifras', titulo: 'Cuánto se facturó',
+    frases: ['cuanto vendi hoy', 'cuanto se ha vendido este mes', 'cuanto facture esta semana', 'total de ventas', 'total facturado', 'ventas del mes', 'cuanto se facturo', 'como van las ventas'],
+    texto: '', dato: facturado,
+    acciones: [IR, { tipo: 'modulo', clave: 'reportes', txt: 'Abrir Reportes' }], relacionadas: ['ventas.cobrado', 'ventas.por_cobrar', 'finanzas.ganancia'] },
+  { ...base, id: 'ventas.cobrado', titulo: 'Cuánto se cobró',
+    frases: ['cuanto se cobro hoy', 'cuanto dinero entro este mes', 'cuanto dinero entro hoy', 'ingresos del mes', 'pagos de hoy', 'total cobrado', 'cuanto cobramos esta semana', 'cuanto se cobro en efectivo'],
+    texto: '', dato: cobrado,
+    acciones: [CAJA, { tipo: 'modulo', clave: 'reportes', txt: 'Abrir Reportes' }], relacionadas: ['ventas.cifras', 'ventas.cerrar_caja', 'agenda.cierre'] },
 ];
