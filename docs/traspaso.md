@@ -210,6 +210,16 @@ tokens releídos) gasta mucho más que el trabajo nuevo. Reglas:
 
 ## 6. Dónde quedamos (26-dic-2026)
 
+> **Parte B · Configuración (módulo 12) M0–M7 (26-dic).** Cero CSS viejo en todo `modulos/configuracion`: se borraron sus
+> 16 hojas (finanzas, ecf, hub ×3, bitácora, secciones ×7, turnos). CSS viejo 5 670 → 4 753. Tokens en
+> `estilos/tokens-configuracion.css` (correo, ficha, certificado, `text-hoja`, rejillas `cfg-*`, `letra-escala`); clases
+> en `configuracion/clases.ts`, `hub/clases.ts` y `finanzas/ecf/clases.ts`. Monitor de seguridad con `TarjetasCifra` y
+> `BarrasSeries` 2D·3D; `Rango` propio (Slider + CampoNumero) que también usa PACS. Cada sección es perezosa en
+> `PaginaArea.tsx` y se precarga al pasar o tocar su pestaña. Textos: «Guardar ajustes de …», Activar/Desactivar.
+> En el mismo PR: Ventas sin el 404 tras «Descartar borrador» y datos de la factura en una columna a 390 px.
+> Fuera del módulo, sin arreglar: a 240 px TODO el CRM se desborda 4 px (viene del marco, también en /contactos y /nomina).
+> Sigue el módulo 13 del plan; PACS (11) sigue con Carlos en su otra cuenta.
+
 > **Parte B · Evaluaciones, Reporte de salud y Empresas (módulo 10) M0–M7 (26-dic).** Cero CSS viejo: se borró
 > `reporte-salud.css` y Empresas (lista, ficha y 11 modales) quedó sin clases `ck-*`. Reporte de salud fuera del CSS
 > inicial: listo en 4,3 s y 738 KB (antes 14,6 s y 2,3 MB). Detalle en `docs/modulos/reporte_salud.md` y `empresas.md`
@@ -1175,8 +1185,7 @@ abiertos, y continúa donde quedó». Con eso basta: la rama y el PR guardan el 
 
 ### En curso
 - **Parte B · Configuración (módulo 12, 26-dic, hilo «Pasar Configuración por las 8 fases»):** rama
-  `claude/project-thread-ibfqji`. M0–M7 de `modulos/configuracion` (centro, áreas y todas sus secciones; las de PACS
-  solo en su aspecto, sin tocar la lógica que Carlos trabaja en la otra cuenta). Los dos detalles de Ventas van en un PR aparte.
+  `claude/project-thread-ibfqji`, M0–M7 hechas; PR con fusión automática (incluye los dos arreglos de Ventas).
 - **Parte B · Evaluaciones, Reporte de salud y Empresas (26-dic, hilo «Pasar Evaluaciones, Reporte de salud y
   Empresas por las 8 fases»):** rama `claude/project-thread-llufzj`. M0 a M7 hechas; PR con fusión automática. Solo web
   (sin API ni migraciones). El PR #357 (portal de la empresa) toca `modulos/empresas`: al retomarlo, rebasar sobre esto.

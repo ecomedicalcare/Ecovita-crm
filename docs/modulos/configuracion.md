@@ -186,3 +186,22 @@
 - El correo se limpia y el enlace del mapa se valida también en el servidor.
 - Un feriado borrado queda con `deleted_at` (el CRM lo borraba); los oficiales se calculan en el navegador y el servidor
   (mismo algoritmo de Pascua) y el lunes de traslado sigue la Ley 139-97.
+
+## Parte B · Interfaz M0–M7 (26-dic-2026)
+- **M0:** 64 capturas «antes» en `/mnt/project-files/configuracion-m0/`; `medir.cjs` de `/configuracion`: título 1 994 ms,
+  listo 2 290 ms, cambio 176 ms.
+- **M1:** sin hojas CSS propias (16 borradas) ni clases `ck-*`/`cfg-*`; piezas del kit (Campo, Seleccion, CampoNumero,
+  CampoArea, Chip, GrupoOpciones/Opcion, Insignia, Tabla, TarjetasCifra, ListaBarras, BotonEnlace, Slider). Tokens en
+  `estilos/tokens-configuracion.css`; clases repetidas en `clases.ts`, `hub/clases.ts`, `finanzas/ecf/clases.ts`. El ECG de
+  Evaluación salió (marca Ecognia: sin ECG). PACS (`secciones/Pacs*`) solo cambió de aspecto.
+- **M2:** monitor de seguridad con cifras del kit y `BarrasSeries` 2D·3D (14 días); Bitácora con `AreaApilada` y
+  `ListaBarras`; envíos y canales con `TarjetasCifra` y `ListaBarras`.
+- **M3:** ningún `<input>`, `<select>` ni `<textarea>` a mano (salvo los de archivo y color, ocultos tras su botón).
+- **M4:** cada sección es un trozo perezoso (`PaginaArea.tsx`, `CARGAS`) y se precarga al pasar, enfocar o tocar su
+  pestaña. Después: título 1 914 ms, listo 2 267 ms, cambio 155 ms; Seguridad sin salto (CLS 0,16 → 0,001).
+- **M5:** textos del auditor: «Guardar ajustes de …» en minúscula, Activar/Desactivar, Eliminar, verbo + objeto,
+  plurales, error de carga con «Reintentar», sin «API Key», «token», «driver» ni «próxima ronda».
+- **M6:** sin desbordes a 390, 768 y 1440 px (claro y oscuro). A 240 px todo el CRM se desborda 4 px desde el marco
+  (no es del módulo). Capturas «después» en `/mnt/project-files/configuracion-cierre/`.
+- **M7:** probador de botones y guardián de espaciado; ver el PR.
+

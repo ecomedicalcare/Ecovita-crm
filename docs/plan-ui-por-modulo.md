@@ -128,7 +128,7 @@ mayor a menor CSS viejo. Medido el 9-dic (usos de clases `ck-*` en el TSX · lí
 | 9 | Documentos clínicos: Recetas y Órdenes, Certificados, Notas, Médico-legales, Plantillas, Vademécum | 46 … 227 | hasta 2355 | Médico-legales tiene la hoja más grande |
 | 10 | Evaluaciones, Reporte de salud y Empresas | 434 / 209 / 320 | 771 / 163 / 0 | ✅ Completo M0–M7 (26-dic-2026, hilo «Pasar Evaluaciones, Reporte de salud y Empresas por las 8 fases»; Evaluación médica el 25-dic) |
 | 11 | PACS | 652 | 970 | |
-| 12 | Configuración | 700 | 970 | Por sección |
+| 12 | Configuración | 700 | 970 | ✅ Completo M0–M7 (26-dic-2026, hilo «Pasar Configuración por las 8 fases»; PACS solo en su aspecto) |
 | 13 | Médicos, Usuarios, Perfil, Contactos, Seguros, Reportes, Ayuda, Certificación y Migración | ≤ 176 | ≤ 199 | Los chicos al final |
 
 Al terminar todos: `tw-fin` de `plan-css-propio.md` (se borra el CSS viejo que quede, el diccionario de íconos y
