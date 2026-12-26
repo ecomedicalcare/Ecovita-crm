@@ -1174,6 +1174,9 @@ Para retomar, decirle a la IA: «lee `docs/traspaso.md`, revisa `git log` de `ma
 abiertos, y continúa donde quedó». Con eso basta: la rama y el PR guardan el código; este archivo, el contexto.
 
 ### En curso
+- **Parte B · Configuración (módulo 12, 26-dic, hilo «Pasar Configuración por las 8 fases»):** rama
+  `claude/project-thread-ibfqji`. M0–M7 de `modulos/configuracion` (centro, áreas y todas sus secciones; las de PACS
+  solo en su aspecto, sin tocar la lógica que Carlos trabaja en la otra cuenta). Los dos detalles de Ventas van en un PR aparte.
 - **Parte B · Evaluaciones, Reporte de salud y Empresas (26-dic, hilo «Pasar Evaluaciones, Reporte de salud y
   Empresas por las 8 fases»):** rama `claude/project-thread-llufzj`. M0 a M7 hechas; PR con fusión automática. Solo web
   (sin API ni migraciones). El PR #357 (portal de la empresa) toca `modulos/empresas`: al retomarlo, rebasar sobre esto.
