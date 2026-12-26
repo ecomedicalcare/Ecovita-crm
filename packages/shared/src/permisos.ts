@@ -57,3 +57,10 @@ export function tienePermiso(permisos: readonly string[], rol: string | null | u
 /** ¿Tiene alguno? = tieneAlgunPermiso del CRM. */
 export const tieneAlgunPermiso = (permisos: readonly string[], rol: string | null | undefined, pedidos: readonly PermisoPedido[]) =>
   pedidos.some((p) => tienePermiso(permisos, rol, p));
+
+/**
+ * Los totales de dinero del centro (facturado, cobrado, por cobrar…) son de quien tiene uno de estos (Carlos, 25-dic-2026:
+ * «algunos usuarios no deben saber»). «Ver facturas» deja trabajar con cada factura, no ver cuánto suma todo.
+ */
+export const PERMISOS_TOTALES: PermisoPedido[] = ['puede_ver_finanzas', 'puede_ver_contabilidad', 'puede_ver_reportes'];
+export const veTotales = (permisos: readonly string[], rol: string | null | undefined) => tieneAlgunPermiso(permisos, rol, PERMISOS_TOTALES);

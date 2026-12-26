@@ -103,6 +103,15 @@ describe('la API solo da lo otorgado', () => {
     m.vista = 'medico'; m.usuario = ['med_cifras'];
     expect(await pide({ permisos, url: 'vista=general' })).toMatchObject({ perfil: { id: 'medico' }, agenda: null, otorgadas: ['med_cifras'] });
   });
+  it('los montos de un módulo solo viajan a quien ve los totales del centro, aunque compartan caché', async () => {
+    const kpis = [{ k: 'facturado', v: 987654, fmt: 'money' }, { k: 'vencidas', v: 2, fmt: 'num' }];
+    b.modulos.mockResolvedValue([{ id: 'pacs', kpis }] as never);
+    m.usuario = ['pacs'];
+    const claves = async (...p: string[]) => { const d = await pide({ permisos: ['puede_ver_dashboard', 'puede_ver_pacs', ...p] }); return d.modulos?.ok ? d.modulos.d[0]!.kpis.map((x) => (x as { k: string }).k) : null; };
+    expect(await claves('puede_ver_finanzas')).toEqual(['facturado', 'vencidas']);
+    expect(await claves()).toEqual(['vencidas']);
+    b.modulos.mockImplementation(async (_r: unknown, ids: string[]) => ids.map((id) => ({ id, kpis: [] })));
+  });
   it('si no se puede leer lo otorgado, falla: nunca lo da todo', async () => {
     m.falla = true;
     await expect(pide()).rejects.toThrow('base caída');

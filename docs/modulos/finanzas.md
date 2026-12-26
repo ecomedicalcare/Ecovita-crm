@@ -64,6 +64,9 @@ Hecho **desde cero** (Carlos, 24-nov-2026: la Facturación del CRM es obsoleta y
 - [x] Página **Ventas y facturación** (`/ventas`, menú Finanzas): pulso del mes (facturado, cobrado, por cobrar,
       vencido), buscador por cliente, número, NCF o RNC, pestañas Facturas / Por cobrar / Cotizaciones / Borradores /
       Anuladas con su número, lista del kit y paginación; URL `?vista ?q ?p`.
+- [x] **Totales solo con permiso (Carlos, 25-dic-2026):** el pulso de Ventas, las cifras de dinero de la vista de aplicaciones y los
+      montos de los módulos del Dashboard salen solo a quien tiene «Ver el panel financiero», «Ver contabilidad» o «Ver
+      reportes» (`veTotales` de `shared/permisos.ts`). Con solo «Ver facturas» se trabaja con cada factura; la API no manda los totales.
 - [x] **Editor** (`/ventas/nueva`, `?tipo=cotizacion`): cliente (contacto, paciente o consumidor final con RNC opcional),
       fecha, vencimiento, comprobante (automático según el cliente o elegido), moneda, líneas del catálogo de Ítems o a
       mano (cantidad, precio, descuento %, impuesto) y resumen en vivo con el ITBIS por tasa. Un solo cálculo en

@@ -1,4 +1,4 @@
-import { KPIS_APPS, tienePermiso, type AccessClaims, type ClaveKpiApps, type KpiApps } from '@ecovita/shared';
+import { KPIS_APPS, tienePermiso, veTotales, type AccessClaims, type ClaveKpiApps, type KpiApps } from '@ecovita/shared';
 import { uno } from '@/lib/pg';
 
 /**
@@ -53,7 +53,7 @@ const CALCULOS: Record<ClaveKpiApps, Calculo> = {
 };
 
 export async function kpisApps(uid: number, claims: AccessClaims): Promise<KpiApps[]> {
-  const mias = KPIS_APPS.filter((k) => tienePermiso(claims.permisos, claims.rol, k.permiso));
+  const mias = KPIS_APPS.filter((k) => tienePermiso(claims.permisos, claims.rol, k.permiso) && (!k.dinero || veTotales(claims.permisos, claims.rol)));
   const filas = await Promise.all(
     mias.map((k) =>
       CALCULOS[k.clave](uid).catch((e) => {

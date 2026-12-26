@@ -86,7 +86,8 @@ export async function datosDash(q: Quien, g: URLSearchParams, solo?: readonly Ta
         comp.length ? sinFallas(`conectados:${base}:${comp.join(',')}`, (f) => conectadosDash(R, q, comp, f)) : [],
         suyos.length ? conectadosDash(R, q, suyos, fallas) : [],
       ]);
-      const todos = [...a, ...b, ...c];
+      // Lo guardado es de todos: los montos se quitan aquí a quien no ve los totales del centro
+      const todos = [...a, ...b, ...c].map((m) => (tiene(PERMISOS_BLOQUE_DASH.finanzas) ? m : { ...m, kpis: m.kpis.filter((x) => x.fmt !== 'money') }));
       return P.modulos.map((id) => todos.find((m) => m.id === id)!).filter(Boolean);
     }) : null,
     P.ecf ? bloque(() => enCache(`ecf:${base}`, 60_000, () => bloqueEcf(R))) : null,
