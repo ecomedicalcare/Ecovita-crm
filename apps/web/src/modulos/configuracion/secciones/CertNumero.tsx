@@ -1,9 +1,11 @@
-import { Campo, Rotulo } from '@/kit';
+import { Campo, CampoNumero } from '@/kit';
+import { Chip } from '@/components/ecognia/Chips';
 import { useRef } from 'react';
 import { CERT_FMT, formatoCertValido, partesCert, prefijoCert } from '@ecovita/shared';
 import { Tarjeta } from '../empresa/piezas';
+import { Rango } from './Rango';
 import type { Seccion } from './useSeccion';
-import { AYUDA, CAMPOS } from '../clases';
+import { AYUDA, CAMPOS, CHIPS } from '../clases';
 
 /**
  * Certificados › Numeración y Vigencia (RONDA 45, configuracion-certificados.js): fichas para armar el número, ± dígito,
@@ -39,24 +41,24 @@ export function Numeracion({ s }: { s: Seccion }) {
   };
   return (
     <Tarjeta id="cfgCtNum" icono="hash" titulo="Numeración" desc="Arma el número con fichas. El correlativo nunca repite un número que ya existe.">
-      <div className="cfg-ct-numvivo" aria-live="polite"><span className="font-mono">{x.num(x.n)}</span><small>Se reinicia {x.reinicio}</small></div>
+      <div className="flex flex-wrap items-baseline justify-between gap-2 rounded-xl border border-dashed border-primary/50 bg-primary/8 px-4 py-3" aria-live="polite">
+        <span className="font-mono text-xl font-bold text-primary">{x.num(x.n)}</span><small className="text-muted-foreground">Se reinicia {x.reinicio}</small></div>
       <div className={CAMPOS}>
-        <Campo etiqueta="Prefijo" ayuda="Letras, números y guiones (máx. 10)" claseEntrada="font-mono" style={{ textTransform: 'uppercase' }} maxLength={10} placeholder="CERT" value={s.b<string>('cert_prefijo')} onChange={(e) => s.poner('cert_prefijo', e.target.value)} />
-        <Campo etiqueta="Empezar desde" ayuda="Solo cuenta si es mayor que el último emitido" type="number" min={1} value={s.b<number>('cert_numero_inicio')} onChange={(e) => s.poner('cert_numero_inicio', Number(e.target.value) || 1)} />
-        <label className="ck-field cfg-full"><Rotulo>Formato</Rotulo>
-          <input ref={ref} className={`ck-input cfg-mono${x.valido ? '' : ' cfg-mal'}`} maxLength={60} spellCheck={false} value={fmt} onChange={(e) => poner(e.target.value)} />
-          <div className="cfg-ct-fichas" role="group" aria-label="Insertar en el formato">
-            {FICHAS.map(([v, l, ej]) => <button key={v} type="button" onClick={() => insertar(v)}>{l}{ej && <em>{ej}</em>}</button>)}
-            <span className="cfg-ct-fichas__sep" />
-            <button type="button" onClick={() => digitos(-1)} title="Un dígito menos">− dígito</button>
-            <button type="button" onClick={() => digitos(1)} title="Un dígito más">+ dígito</button>
-            <button type="button" className="is-alt" onClick={() => poner(CERT_FMT)} title="Volver al de siempre">El de siempre</button>
+        <Campo etiqueta="Prefijo" ayuda="Letras, números y guiones (máx. 10)" claseEntrada="font-mono uppercase" maxLength={10} placeholder="CERT" value={s.b<string>('cert_prefijo')} onChange={(e) => s.poner('cert_prefijo', e.target.value)} />
+        <CampoNumero etiqueta="Empezar desde" ayuda="Solo cuenta si es mayor que el último emitido" min={1} valor={s.b<number>('cert_numero_inicio')} onCambiar={(v) => s.poner('cert_numero_inicio', Number(v) || 1)} />
+        <div className="flex min-w-0 flex-col gap-2 sm:col-span-2">
+          <Campo ref={ref} etiqueta="Formato" claseEntrada="font-mono" maxLength={60} spellCheck={false} value={fmt} onChange={(e) => poner(e.target.value)}
+            error={x.valido ? null : 'Ese formato no sirve: lleva un solo correlativo {NNN…} y solo {PREFIJO}, {YYYY}, {YY} o {MM}. Si lo guardas así se usará el de siempre.'} />
+          <div className={CHIPS} role="group" aria-label="Insertar en el formato">
+            {FICHAS.map(([v, l, ej]) => <Chip key={v} onClick={() => insertar(v)}>{l}{ej && <em className="font-normal text-muted-foreground not-italic">{ej}</em>}</Chip>)}
+            <span className="mx-1 h-5 w-px bg-border" aria-hidden="true" />
+            <Chip onClick={() => digitos(-1)} title="Un dígito menos">− dígito</Chip>
+            <Chip onClick={() => digitos(1)} title="Un dígito más">+ dígito</Chip>
+            <Chip onClick={() => poner(CERT_FMT)} title="Volver al de siempre">El de siempre</Chip>
           </div>
-          <small className={AYUDA}>{x.valido
-            ? <>Los próximos: <span className="font-mono">{[x.num(x.n), x.num(x.n + 1), x.num(x.n + 2)].join(' · ')}</span>{x.guardar && <> (se guardará como {x.guardar})</>}
-              {!x.mismo && <> · Con el formato nuevo la cuenta empieza en {x.n}</>}</>
-            : <><b className="cfg-ct-mal">Ese formato no sirve</b>: lleva un solo correlativo {'{NNN…}'} y solo {'{PREFIJO}'}, {'{YYYY}'}, {'{YY}'} o {'{MM}'}. Si lo guardas así se usará el de siempre.</>}</small>
-        </label>
+          {x.valido && <small className={AYUDA}>Los próximos: <span className="font-mono">{[x.num(x.n), x.num(x.n + 1), x.num(x.n + 2)].join(' · ')}</span>{x.guardar && <> (se guardará como {x.guardar})</>}
+            {!x.mismo && <> · Con el formato nuevo la cuenta empieza en {x.n}</>}</small>}
+        </div>
       </div>
     </Tarjeta>
   );
@@ -67,13 +69,9 @@ export function Vigencia({ s }: { s: Seccion }) {
   const d = new Date(); d.setDate(d.getDate() + v);
   return (
     <Tarjeta id="cfgCtVig" icono="timer" tinte="emerald" titulo="Vigencia por defecto" desc="Con cuántos días abre el formulario de emisión. Se puede cambiar en cada certificado.">
-      <div className="cfg-ct-vig__top">
-        <input type="number" className="ck-input cfg-ct-vig__n" min={1} max={365} value={v} onChange={(e) => poner(Number(e.target.value))} aria-label="Días de vigencia" /> <span>días</span>
-        <div className="cfg-ct-chips" role="group" aria-label="Días frecuentes">{[15, 30, 60, 90, 180, 365].map((k) => <button key={k} type="button" className={k === v ? 'is-on' : ''} onClick={() => poner(k)}>{k}</button>)}</div>
-      </div>
-      <input type="range" min={1} max={365} value={v} onChange={(e) => poner(Number(e.target.value))} aria-label="Días de vigencia" />
-      <div className="cfg-ct-vig__linea"><span>Emitido hoy</span><span className="cfg-ct-vig__barra"><i style={{ width: `${Math.min(100, Math.round((v / 365) * 100))}%` }} /></span>
-        <span>Vence el <b>{d.toLocaleDateString('es-DO', { day: '2-digit', month: '2-digit', year: 'numeric' })}</b></span></div>
+      <Rango s={s} k="cert_vigencia_default_dias" min={1} max={365} paso={1} unidad="días" etiqueta="Días de vigencia" />
+      <div className={CHIPS} role="group" aria-label="Días frecuentes">{[15, 30, 60, 90, 180, 365].map((k) => <Chip key={k} seleccionado={k === v} onClick={() => poner(k)}>{k} días</Chip>)}</div>
+      <p className="m-0 text-sm text-muted-foreground">Emitido hoy, vence el <b className="text-foreground">{d.toLocaleDateString('es-DO', { day: '2-digit', month: '2-digit', year: 'numeric' })}</b></p>
     </Tarjeta>
   );
 }

@@ -13,7 +13,6 @@ import { Resumen } from './Resumen';
 import { Sms } from './Sms';
 import { Viaje } from './Viaje';
 import { Whatsapp } from './Whatsapp';
-import '../secciones/pacs.css';
 import { CELDA, NAV_SECCIONES, VISTAZO } from '../clases';
 
 /**

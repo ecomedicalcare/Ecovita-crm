@@ -1,10 +1,9 @@
 import { useEffect, useState } from 'react';
 import { frasesATexto, frasesDeTexto, type FrasesNota, type SeccionSoap } from '@ecovita/shared';
-import { Boton, Icono, Interruptor } from '@/kit';
+import { Boton, CampoArea, Icono, Interruptor } from '@/kit';
 import { Fila, Tarjeta } from '../empresa/piezas';
 import { MarcoSeccion, useSeccion, type Seccion } from './useSeccion';
-import './secciones.css';
-import { AYUDA } from '../clases';
+import { AYUDA, MONO, NOTA_ICONO } from '../clases';
 
 /**
  * Documentos clínicos › Nota de Evolución = pestaña «notaevolucion» del CRM (RONDA 12): frases rápidas SOAP por sección
@@ -32,16 +31,16 @@ function Soap({ s }: { s: Seccion }) {
   };
   return (
     <Tarjeta icono="message-square-quote" tinte="violet" titulo="Frases rápidas SOAP" desc="Botones que insertan texto con un clic en cada sección de la nota">
-      <p className={AYUDA}>Una frase por línea con el formato <code>Etiqueta | texto que se inserta</code>. Use <code>___</code> para los espacios a completar.
+      <p className={AYUDA}>Una frase por línea con el formato <code className={MONO}>Etiqueta | texto que se inserta</code>. Use <code className={MONO}>___</code> para los espacios a completar.
         Máximo 20 por sección; una sección vacía vuelve a las sugeridas.</p>
-      <div className="cfg-soap">{SECS.map(([k, titulo, ico]) => {
+      <div className="grid min-w-0 grid-cols-cfg-tipos gap-4">{SECS.map(([k, titulo, ico]) => {
         const f = frasesDeTexto(txt[k] ?? '');
         return (
-          <div key={k} className="cfg-soap__col" style={{ ['--tc' as string]: COLOR[k] }}>
-            <div className="cfg-soap__head"><span className="cfg-soap__tag"><Icono n={ico} /> {titulo}</span>
+          <div key={k} className="flex min-w-0 flex-col gap-2 rounded-2xl border border-k/30 bg-k/5 p-3" style={{ ['--k' as string]: COLOR[k] }}>
+            <div className="flex items-center justify-between gap-2"><span className="inline-flex items-center gap-1.5 text-sm font-extrabold text-k [&_svg]:size-4"><Icono n={ico} /> {titulo}</span>
               <Boton variante="ghost" tamano="sm" icono="rotate-ccw" onClick={() => cambiar(k, frasesATexto(sug[k]))} title="Volver a las frases sugeridas">Sugeridas</Boton></div>
-            <textarea className="ck-textarea cfg-soap__ta" rows={7} maxLength={9000} value={txt[k] ?? ''} onChange={(e) => cambiar(k, e.target.value)} aria-label={`Frases de ${titulo}`} />
-            <div className="cfg-soap__prev">{Object.keys(f).map((e) => <span key={e} title={f[e]}>{e}</span>)}<small>{Object.keys(f).length}/20</small></div>
+            <CampoArea claseEntrada="min-h-40 text-sm leading-normal" rows={7} maxLength={9000} value={txt[k] ?? ''} onChange={(e) => cambiar(k, e.target.value)} aria-label={`Frases de ${titulo}`} />
+            <div className="flex flex-wrap items-center gap-1">{Object.keys(f).map((e) => <span key={e} title={f[e]} className="rounded-full bg-k/12 px-2 py-0.5 text-2xs font-bold text-k">{e}</span>)}<small className="ml-auto text-2xs text-muted-foreground">{Object.keys(f).length}/20</small></div>
           </div>);
       })}</div>
     </Tarjeta>
@@ -53,7 +52,7 @@ export function NotaEvolucion() {
   return (
     <MarcoSeccion s={s} titulo="Nota de Evolución">{() => <>
       <Tarjeta icono="paperclip" tinte="violet" titulo="Adjuntos y edición" desc="Cómo funciona en Ecognia (flujo clínico aprobado por Carlos)">
-        <p className="cfg-hp-nota"><Icono n="info" /> <span>Una nota firmada ya no se reabre: se corrige con una <b>adenda</b>. Los estudios de la nota vienen de su
+        <p className={NOTA_ICONO}><Icono n="info" /> <span>Una nota firmada ya no se reabre: se corrige con una <b>adenda</b>. Los estudios de la nota vienen de su
           <b> Evaluación médica</b>. Por eso no hay «Reabrir solo el superadministrador» ni límites de adjuntos propios de la nota.</span></p>
       </Tarjeta>
       <Soap s={s} />

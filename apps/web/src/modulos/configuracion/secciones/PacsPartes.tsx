@@ -1,18 +1,18 @@
 import { useEffect, useState } from 'react';
-import { Alternar, Boton, Icono, Interruptor, ListaBarras, Rotulo, confirmar, nf, toast } from '@/kit';
+import { Alternar, Boton, CampoNumero, Codigo, Icono, Interruptor, ListaBarras, Rotulo, Seleccion, confirmar, nf, toast } from '@/kit';
 import { api } from '@/lib/api';
 import { Fila, Tarjeta } from '../empresa/piezas';
 import { anios } from './Pacs';
 import type { Seccion } from './useSeccion';
 import { EnlaceCorreos } from '@/modulos/plantillas/correos/EnlaceCorreos';
-import { AYUDA } from '../clases';
+import { AYUDA, CON_PREVIA } from '../clases';
 
 /** Correo al paciente y Retención de la pestaña PACS (cfg-px del CRM, RONDA 34). */
 /** doc-5c (C6): el asunto y el mensaje se editan en Plantillas › Correos; aquí queda qué imágenes van (pacs-e1). */
 export function PacsCorreo({ s }: { s: Seccion }) {
   return (
     <Tarjeta id="cfgPxCorreo" icono="mail" tinte="teal" titulo="Correo al paciente" desc="Lo que recibe el paciente al enviarle su informe">
-      <div className="ck-apilado">
+      <div className="flex min-w-0 flex-col gap-4">
         <EnlaceCorreos correo="pacs_informe" texto="El asunto, el mensaje y el WhatsApp se editan en Plantillas › Correos › PACS, para uno o varios estudios." />
         {/* pacs-e1: lo que el modal «Enviar» marca de entrada; ahí se puede cambiar en cada envío */}
         <Fila titulo={<><Icono n="paperclip" /> Imágenes que acompañan el informe</>} desc="Lo que se marca al abrir «Enviar». En cada envío se puede cambiar y quitar archivos uno por uno.">
@@ -48,14 +48,14 @@ export function PacsRetencion({ s }: { s: Seccion }) {
     <Tarjeta id="cfgPxRet" icono="archive" tinte="amber" titulo="Retención de estudios e informes"
       desc="Envía a la Papelera PACS, solos, los estudios con informe viejo. Se pueden restaurar"
       extra={<span title={puede ? 'Activar la retención automática' : 'Necesitas el permiso de eliminar estudios PACS'}><Interruptor checked={on} disabled={!puede && !on} onChange={(e) => s.poner('pacs_purga_activa', e.target.checked)} aria-label="Retención automática" /></span>}>
-      <div className="cfg-split">
-        <div className="ck-apilado">
+      <div className={CON_PREVIA}>
+        <div className="flex min-w-0 flex-col gap-4">
           <Rotulo>Enviar a la papelera los estudios con más de</Rotulo>
           <div className="flex flex-col gap-2">
             <input type="range" className="accent-primary" min={12} max={240} step={12} value={meses - (meses % 12) || 12} onChange={(e) => s.poner('pacs_purga_meses', Number(e.target.value))} aria-label="Antigüedad" />
             <div className="flex justify-between text-2xs text-muted-foreground" aria-hidden="true"><span>1 año</span><span>5 años</span><span>10 años</span><span>20</span></div>
-            <div className="flex items-center justify-between gap-2"><b className="text-lg text-primary">{anios(meses)}</b><span className="inline-flex items-center gap-2 text-sm"><input type="number" className="ck-input w-20" min={12} max={240} value={meses} aria-label="Meses"
-              onChange={(e) => s.poner('pacs_purga_meses', Math.max(12, Math.min(240, Math.round(Number(e.target.value)) || 12)))} /> meses</span></div>
+            <div className="flex items-center justify-between gap-2"><b className="text-lg text-primary">{anios(meses)}</b><span className="inline-flex items-center gap-2 text-sm"><CampoNumero className="w-28" unidad="meses" min={12} max={240} valor={meses} aria-label="Meses"
+              onCambiar={(v) => s.poner('pacs_purga_meses', Math.max(12, Math.min(240, Math.round(Number(v)) || 12)))} /></span></div>
           </div>
           <Rotulo>Contar desde</Rotulo>
           <Alternar etiqueta="Desde qué fecha se cuenta" valor={s.b<string>('pacs_purga_base')} onCambiar={(v) => s.poner('pacs_purga_base', v)} opciones={[{ valor: 'firma', etiqueta: 'La firma del informe' }, { valor: 'estudio', etiqueta: 'La fecha del estudio' }]} />
@@ -64,8 +64,8 @@ export function PacsRetencion({ s }: { s: Seccion }) {
             {chk('pacs_purga_sin_informe', 'Incluir estudios que nunca se informaron', 'solicitados o completados y olvidados')}
             {chk('pacs_purga_proteger_ultimo', 'Conservar siempre el estudio más reciente de cada paciente', 'su historia nunca queda vacía')}
           </div>
-          <label className="ck-field"><Rotulo>Máximo por día</Rotulo><select className="ck-select max-w-48" value={s.b<number>('pacs_purga_lote')} onChange={(e) => s.poner('pacs_purga_lote', Number(e.target.value))}>
-            {[10, 25, 50, 100].map((n) => <option key={n} value={n}>{n} estudios</option>)}</select></label>
+          <Seleccion etiqueta="Máximo por día" className="max-w-48" valor={String(s.b<number>('pacs_purga_lote'))} onCambiar={(v) => s.poner('pacs_purga_lote', Number(v))}
+            opciones={[10, 25, 50, 100].map((n) => ({ valor: String(n), etiqueta: `${n} estudios` }))} />
           <small className={AYUDA}>Corre sola una vez al día, cuando alguien abre la lista de PACS. De a poco para no frenar el servidor.</small>
         </div>
         <aside className="sticky top-20 flex flex-col gap-2 rounded-md border border-dashed border-border bg-muted p-4 max-lg:static" aria-live="polite">
@@ -74,7 +74,7 @@ export function PacsRetencion({ s }: { s: Seccion }) {
           {prev && <small className="text-xs text-muted-foreground">Anteriores al {dmy(prev.corte)}{prev.total ? ` · del ${dmy(prev.desde)} al ${dmy(prev.hasta)}` : ''}</small>}
           {prev && prev.anios.length > 0 && <ListaBarras etiqueta="Estudios por año" vacio="" filas={prev.anios.map((a) => ({ clave: a.anio, etiqueta: String(a.anio), n: a.n, texto: nf(a.n) }))} />}
           {prev && prev.filas.length > 0 && <ol className="m-0 grid list-none gap-2 p-0">{prev.filas.slice(0, 6).map((f) => (
-            <li key={f.id} className="grid min-w-0 grid-cols-2 gap-x-2 text-xs"><span className="ck-code">{f.numero}</span><span className="truncate">{f.paciente}</span><small className="col-start-2 text-muted-foreground">{f.modalidad} · {dmy(f.ref ?? null)}</small></li>))}</ol>}
+            <li key={f.id} className="grid min-w-0 grid-cols-2 gap-x-2 text-xs"><Codigo>{f.numero}</Codigo><span className="truncate">{f.paciente}</span><small className="col-start-2 text-muted-foreground">{f.modalidad} · {dmy(f.ref ?? null)}</small></li>))}</ol>}
           <div>
             <Boton variante="soft" tamano="sm" icono="play" ocupado={ocupado} disabled={!puede || sucio || !prev?.total} title={!puede ? 'Necesitas el permiso de eliminar estudios PACS' : sucio ? 'Guarda primero los cambios' : ''} onClick={() => void correr()}>Ejecutar ahora</Boton>
           </div>

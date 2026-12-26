@@ -1,11 +1,11 @@
 import { useRef, useState } from 'react';
 import { TEXTOS_EVAL } from '@ecovita/shared';
-import { Alternar, CampoArea, Deslizable, Icono, Interruptor, Rotulo, nf } from '@/kit';
+import { Alternar, Campo, CampoArea, CampoNumero, Deslizable, Icono, Interruptor, nf } from '@/kit';
+import { Chip, GrupoOpciones, Opcion } from '@/components/ecognia/Chips';
+import { cn } from '@/lib/utils';
 import { Tarjeta } from '../empresa/piezas';
 import { MarcoSeccion, useSeccion, type Seccion } from './useSeccion';
-import './certificados.css';
-import './evaluaciones.css';
-import { AYUDA, CELDA, NAV_SECCIONES, VISTAZO } from '../clases';
+import { AYUDA, CELDA, CELDA_PRINCIPAL, CHIPS, CON_PREVIA, FICHA, LOGO_CELDA, NAV_SECCIONES, PREVIA, SUBTITULO, VISTAZO } from '../clases';
 
 /**
  * Documentos clínicos › Evaluación Médica = pestaña «evaluaciones» del CRM (RONDA 48, la vista que le gusta a Carlos):
@@ -13,9 +13,15 @@ import { AYUDA, CELDA, NAV_SECCIONES, VISTAZO } from '../clases';
  * Declaración del paciente con la hoja en vivo (motivo general o laboral). Lo leen el formulario y el PDF de Evaluación médica.
  */
 type K = keyof typeof TEXTOS_EVAL;
-const REGLA = ({ s, k, ico, t, d }: { s: Seccion; k: string; ico: string; t: string; d: string }) => (
-  <label className={`cfg-ct-auth__item${s.b<boolean>(k) ? ' is-on' : ''}`}><span className="cfg-ct-auth__ico"><Icono n={ico} /></span>
-    <span className="cfg-ct-auth__t"><b>{t}</b><small>{d}</small></span><Interruptor checked={s.b<boolean>(k)} onChange={(e) => s.poner(k, e.target.checked)} aria-label={t} /></label>);
+const REGLA = ({ s, k, ico, t, d }: { s: Seccion; k: string; ico: string; t: string; d: string }) => {
+  const si = s.b<boolean>(k);
+  return (
+    <label className={cn('flex min-w-0 cursor-pointer items-center gap-3 rounded-xl border px-3 py-3', si ? 'border-ok/55 bg-ok/8' : 'border-border')}>
+      <span className={cn('grid size-8 flex-none place-items-center rounded-lg bg-muted [&_svg]:size-4', si ? 'text-ok-texto' : 'text-muted-foreground')}><Icono n={ico} /></span>
+      <span className="flex min-w-0 flex-1 flex-col"><b className="text-sm">{t}</b><small className="text-xs text-muted-foreground">{d}</small></span>
+      <Interruptor checked={si} onChange={(e) => s.poner(k, e.target.checked)} aria-label={t} /></label>);
+};
+const REGLAS = 'grid grid-cols-1 gap-2 sm:grid-cols-2';
 
 function Texto({ s, k, titulo, filas, hint }: { s: Seccion; k: K; titulo: string; filas: number; hint?: string }) {
   const ref = useRef<HTMLTextAreaElement>(null), v = s.b<string>(k);
@@ -25,14 +31,17 @@ function Texto({ s, k, titulo, filas, hint }: { s: Seccion; k: K; titulo: string
     requestAnimationFrame(() => { el?.focus(); el?.setSelectionRange(i + x.length, i + x.length); });
   };
   return (
-    <div className="ck-field">
-      <div className="cfg-ev-lbl"><Rotulo>{titulo}</Rotulo><button type="button" className="cfg-ev-rest" onClick={() => s.poner(k, TEXTOS_EVAL[k])}><Icono n="rotate-ccw" /> El de siempre</button></div>
-      <textarea ref={ref} className="ck-textarea" rows={filas} maxLength={2000} value={v} onChange={(e) => s.poner(k, e.target.value)} aria-label={titulo} />
-      <div className="cfg-tv-vars"><small className={AYUDA}>Insertar:</small>{['{paciente}', '{clinica}', '{empresa}'].map((x) => <button key={x} type="button" onClick={() => insertar(x)}>{x}</button>)}</div>
-      {hint && <small className={AYUDA}>{hint}</small>}
+    <div className="flex min-w-0 flex-col gap-2">
+      <CampoArea ref={ref} etiqueta={titulo} ayuda={hint} rows={filas} maxLength={2000} value={v} onChange={(e) => s.poner(k, e.target.value)} />
+      <div className={cn(CHIPS, 'items-center')}><small className={AYUDA}>Insertar:</small>{['{paciente}', '{clinica}', '{empresa}'].map((x) => <Chip key={x} className="font-mono" onClick={() => insertar(x)}>{x}</Chip>)}
+        <Chip icono="rotate-ccw" className="ml-auto" onClick={() => s.poner(k, TEXTOS_EVAL[k])}>El de siempre</Chip></div>
     </div>
   );
 }
+
+/** Fila de la hoja de ejemplo: el rótulo a la izquierda y el texto a la derecha. */
+const FILA_HOJA = 'grid grid-cols-cfg-hoja gap-2 [&>span]:text-ficha-sm [&>span]:font-bold [&>span]:text-ficha-sello [&>span]:uppercase [&_p]:m-0';
+const apagado = (on: boolean) => cn('transition-[opacity,filter] duration-200', !on && 'opacity-15 grayscale');
 
 function Hoja({ s }: { s: Seccion }) {
   const [motivo, setMotivo] = useState('general'), lab = motivo === 'laboral', e = s.d!.extra as Record<string, string>;
@@ -40,22 +49,23 @@ function Hoja({ s }: { s: Seccion }) {
   const v = s.b<number>('eval_vigencia_dias_default'), fin = new Date(); fin.setDate(fin.getDate() + v);
   const lado = s.b<string>('eval_pdf_sello_posicion') === 'lado', on = (k: string) => s.b<boolean>(k);
   return (
-    <aside className="cfg-ct-hoja-wrap" aria-label="Vista previa del cierre de la evaluación">
-      <div className="cfg-ev-hoja-tit"><span className="cfg-prev__t"><Icono n="eye" /> Así se ve</span>
+    <aside className={PREVIA} aria-label="Vista previa del cierre de la evaluación">
+      <div className="flex flex-wrap items-center justify-between gap-2"><h3 className={cn(SUBTITULO, 'flex items-center gap-1.5 [&_svg]:size-4')}><Icono n="eye" /> Así se ve</h3>
         <Alternar etiqueta="Motivo de ejemplo" valor={motivo} onCambiar={setMotivo} opciones={[{ valor: 'general', etiqueta: 'General' }, { valor: 'laboral', etiqueta: 'Laboral' }]} /></div>
-      <div className="cfg-ev-hoja">
-        <header><b>EVALUACIÓN MÉDICA</b><span>Juan Ejemplo Rosario · <em>{lab ? 'Laboral y pre-empleo' : 'Chequeo general'}</em></span></header>
-        <div className="cfg-ev-hoja__fila"><span>Observaciones</span><p>{s.b<string>('eval_obs_default') || <i>(en blanco)</i>}</p></div>
-        {(lab || on('eval_aptitud_siempre')) && <div className="cfg-ev-hoja__fila"><span>Aptitud laboral</span><p><b className="cfg-ev-apto">APTO</b> para el puesto solicitado</p></div>}
-        <div className="cfg-ev-hoja__fila"><span>Antidopaje</span><p>{['THC', 'COC', 'AMP', 'OPI', 'PCP'].map((x) => `${x}: ${s.b<string>('eval_tox_normal_texto') || 'Negativo'}`).join(' · ')}</p></div>
-        <div className="cfg-ev-hoja__vig">{v ? `Vigente hasta el ${fin.toLocaleDateString('es-DO', { day: '2-digit', month: '2-digit', year: 'numeric' })}` : 'Sin vigencia'}</div>
-        <div className={`cfg-ev-hoja__med${lado ? ' is-lado' : ''}`}>
-          <div className={`cfg-ev-hoja__firma${on('eval_pdf_firma') ? '' : ' is-off'}`}><svg viewBox="0 0 120 30" aria-hidden="true"><path d="M4 22c10-14 16-16 18-8s-4 12 2 6 10-14 14-10-2 12 6 6 8-8 12-4 4 6 12 2 10-6 16-4 12 2 18 0" fill="none" stroke="#1e3a8a" strokeWidth="1.6" /></svg><span>Dra. Ana Pérez · Médico evaluador</span></div>
-          <div className={`cfg-ev-hoja__sello${on('eval_pdf_sello_medico') ? '' : ' is-off'}`}><span>DRA. ANA PÉREZ<br />EXEQ. 000-00</span></div>
+      <div className="flex flex-col gap-2 rounded-md border-t-4 border-ficha-sello bg-papel p-4 text-ficha leading-normal text-papel-texto shadow-hoja">
+        <header className="flex flex-col border-b border-papel-linea pb-1.5"><b className="text-xs tracking-widest text-ficha-sello">EVALUACIÓN MÉDICA</b><span>Juan Ejemplo Rosario · <em className="text-papel-tenue">{lab ? 'Laboral y pre-empleo' : 'Chequeo general'}</em></span></header>
+        <div className={FILA_HOJA}><span>Observaciones</span><p>{s.b<string>('eval_obs_default') || <i>(en blanco)</i>}</p></div>
+        {(lab || on('eval_aptitud_siempre')) && <div className={FILA_HOJA}><span>Aptitud laboral</span><p><b className="text-cert-tinta">APTO</b> para el puesto solicitado</p></div>}
+        <div className={FILA_HOJA}><span>Antidopaje</span><p>{['THC', 'COC', 'AMP', 'OPI', 'PCP'].map((x) => `${x}: ${s.b<string>('eval_tox_normal_texto') || 'Negativo'}`).join(' · ')}</p></div>
+        <div className="font-bold text-ficha-sello">{v ? `Vigente hasta el ${fin.toLocaleDateString('es-DO', { day: '2-digit', month: '2-digit', year: 'numeric' })}` : 'Sin vigencia'}</div>
+        <div className={cn('my-1 flex items-center', lado ? 'flex-row justify-center gap-4' : 'flex-col gap-1')}>
+          <div className={cn('flex flex-col items-center', apagado(on('eval_pdf_firma')))}><svg viewBox="0 0 120 30" className="h-6 w-24 text-ficha-tinta" aria-hidden="true"><path d="M4 22c10-14 16-16 18-8s-4 12 2 6 10-14 14-10-2 12 6 6 8-8 12-4 4 6 12 2 10-6 16-4 12 2 18 0" fill="none" stroke="currentColor" strokeWidth="1.6" /></svg>
+            <span className="border-t border-papel-linea pt-0.5 text-ficha-sm">Dra. Ana Pérez · Médico evaluador</span></div>
+          <div className={cn('grid size-12 -rotate-12 place-items-center rounded-full border-2 border-cert-sello text-center text-ficha-xs font-extrabold text-cert-sello', apagado(on('eval_pdf_sello_medico')))}><span>DRA. ANA PÉREZ<br />EXEQ. 000-00</span></div>
         </div>
-        <div className="cfg-ev-hoja__decl"><b>Declaración del paciente</b><p>{r(s.b<string>('eval_texto_declaracion'))}</p>{lab && <p>{r(s.b<string>('eval_texto_autorizacion'))}</p>}
-          <div className="cfg-ev-hoja__fpac"><span />Firma del paciente</div></div>
-        {on('eval_pdf_confidencial') && <p className="cfg-ev-hoja__conf">{r(s.b<string>('eval_texto_confidencial'))}</p>}
+        <div className="rounded-md bg-papel-linea/30 p-2 [&_p]:my-1"><b>Declaración del paciente</b><p>{r(s.b<string>('eval_texto_declaracion'))}</p>{lab && <p>{r(s.b<string>('eval_texto_autorizacion'))}</p>}
+          <div className="mt-4 flex flex-col items-center text-ficha-sm"><span className="mb-0.5 w-32 border-t border-papel-linea" />Firma del paciente</div></div>
+        {on('eval_pdf_confidencial') && <p className="m-0 text-ficha-sm text-papel-tenue italic">{r(s.b<string>('eval_texto_confidencial'))}</p>}
       </div>
     </aside>
   );
@@ -68,41 +78,38 @@ export function Evaluaciones() {
       const e = s.d!.extra as Record<string, number>, v = s.b<number>('eval_vigencia_dias_default'), fin = new Date(); fin.setDate(fin.getDate() + v);
       return <>
         <section className={VISTAZO} aria-label="De un vistazo">
-          <div className="cfg-hero__main cfg-ev-pulso"><svg className="cfg-ev-ecg" viewBox="0 0 160 40" aria-hidden="true"><path d="M0 22h34l6-10 6 22 7-30 6 18h20l5-6 5 6h71" /></svg>
-            <div className={CELDA}><small>Este mes</small><b>{nf(e.mes ?? 0)}</b><span>{nf(e.hoy ?? 0)} hoy · {nf(e.borradores ?? 0)} sin firmar</span></div></div>
+          <div className={CELDA_PRINCIPAL}><span className={LOGO_CELDA}><Icono n="stethoscope" /></span>
+            <div><small>Este mes</small><b>{nf(e.mes ?? 0)}</b><span>{nf(e.hoy ?? 0)} hoy · {nf(e.borradores ?? 0)} sin firmar</span></div></div>
           <div className={CELDA}><small>Vigencia por defecto</small><b>{v ? `${v} días` : 'Sin vigencia'}</b><span>se cambia en cada evaluación</span></div>
           <div className={CELDA}><small>Aptitud laboral</small><b>{s.b<boolean>('eval_aptitud_siempre') ? 'Siempre' : 'Solo laboral'}</b><span>cuándo aparece en el formulario</span></div>
         </section>
         <Deslizable como="nav" className={NAV_SECCIONES} aria-label="Secciones de Evaluación médica">
           <a href="#cfgEvForm1"><Icono n="clipboard-list" /> Formulario</a><a href="#cfgEvPdf"><Icono n="pen-line" /> Firma y PDF</a><a href="#cfgEvTextos"><Icono n="signature" /> Declaración</a>
         </Deslizable>
-        <div className="cfg-ct-lay">
-          <div className="ck-apilado">
+        <div className={CON_PREVIA}>
+          <div className="flex min-w-0 flex-col gap-6">
             <Tarjeta id="cfgEvForm1" icono="clipboard-list" tinte="teal" titulo="Formulario de evaluación" desc="Con qué empieza una evaluación nueva">
-              <div className="cfg-ct-vig__top"><Rotulo>Vigencia</Rotulo>
-                <input type="number" className="ck-input cfg-ct-vig__n" min={0} max={3650} value={v} onChange={(ev) => s.poner('eval_vigencia_dias_default', Math.max(0, Math.min(3650, Math.round(Number(ev.target.value)) || 0)))} aria-label="Días de vigencia" /> <span>días</span>
-                <div className="cfg-ct-chips">{([[0, 'Sin vigencia'], [30, '30'], [90, '90'], [180, '180'], [365, '1 año']] as const).map(([d, t]) => <button key={d} type="button" className={d === v ? 'is-on' : ''} onClick={() => s.poner('eval_vigencia_dias_default', d)}>{t}</button>)}</div></div>
-              <small className={AYUDA}>{v ? `Una evaluación de hoy vencería el ${fin.toLocaleDateString('es-DO', { day: '2-digit', month: '2-digit', year: 'numeric' })}.` : 'Las evaluaciones no vencen (0 días).'}</small>
-              <label className="ck-field"><Rotulo>Antidopaje sin hallazgos</Rotulo>
-                <input className="ck-input" maxLength={60} value={s.b<string>('eval_tox_normal_texto')} onChange={(ev) => s.poner('eval_tox_normal_texto', ev.target.value)} />
-                <div className="cfg-ev-tox" aria-hidden="true">{['THC', 'COC', 'AMP', 'OPI', 'PCP'].map((x) => <span key={x}><b>{x}</b><em>{s.b<string>('eval_tox_normal_texto') || 'Negativo'}</em></span>)}</div>
-                <small className={AYUDA}>Lo que pone el botón «Negativo» del antidopaje.</small></label>
+              <div className="flex flex-wrap items-start gap-4">
+                <CampoNumero className="w-40" etiqueta="Vigencia" unidad="días" min={0} max={3650} valor={v} onCambiar={(x) => s.poner('eval_vigencia_dias_default', Math.max(0, Math.min(3650, Math.round(Number(x)) || 0)))}
+                  ayuda={v ? `Vencería el ${fin.toLocaleDateString('es-DO', { day: '2-digit', month: '2-digit', year: 'numeric' })}` : 'No vencen (0 días)'} />
+                <div className={cn(CHIPS, 'sm:mt-6')} role="group" aria-label="Vigencias frecuentes">{([[0, 'Sin vigencia'], [30, '30 días'], [90, '90 días'], [180, '180 días'], [365, '1 año']] as const).map(([d, t]) => <Chip key={d} seleccionado={d === v} onClick={() => s.poner('eval_vigencia_dias_default', d)}>{t}</Chip>)}</div></div>
+              <div className="flex min-w-0 flex-col gap-2">
+                <Campo etiqueta="Antidopaje sin hallazgos" ayuda="Lo que pone el botón «Negativo» del antidopaje." maxLength={60} value={s.b<string>('eval_tox_normal_texto')} onChange={(ev) => s.poner('eval_tox_normal_texto', ev.target.value)} />
+                <div className={CHIPS} aria-hidden="true">{['THC', 'COC', 'AMP', 'OPI', 'PCP'].map((x) => <span key={x} className={FICHA}><b>{x}</b><em className="font-bold text-ok-texto not-italic">{s.b<string>('eval_tox_normal_texto') || 'Negativo'}</em></span>)}</div></div>
               <CampoArea etiqueta="Observaciones médicas por defecto" ayuda="Vacío: el campo empieza en blanco." rows={2} maxLength={2000} value={s.b<string>('eval_obs_default')} onChange={(ev) => s.poner('eval_obs_default', ev.target.value)} />
-              <div className="cfg-ct-auth">
+              <div className={REGLAS}>
                 <REGLA s={s} k="eval_examen_normal_nuevo" ico="heart-pulse" t="Examen físico normal al empezar" d="Cada sistema arranca con su texto normal; el médico cambia solo lo que encuentre" />
                 <REGLA s={s} k="eval_aptitud_siempre" ico="briefcase-medical" t="Aptitud laboral en todas" d="Apagado: solo aparece cuando el motivo es «Laboral y pre-empleo»" />
               </div>
             </Tarjeta>
             <Tarjeta id="cfgEvPdf" icono="pen-line" titulo="Firma y PDF" desc="Cómo cierra el documento impreso">
-              <div className="cfg-ct-auth">
+              <div className={REGLAS}>
                 <REGLA s={s} k="eval_pdf_firma" ico="pen-line" t="Firma del médico" d="La imagen de la firma, si el médico la cargó" />
                 <REGLA s={s} k="eval_pdf_sello_medico" ico="badge-check" t="Sello del médico" d="El sello personal (también el de la carpeta de sellos)" />
                 <REGLA s={s} k="eval_pdf_confidencial" ico="lock" t="Nota de confidencialidad" d="Letra pequeña al final, después de la firma del paciente" />
               </div>
-              <Rotulo>Sello del médico</Rotulo>
-              <div className="cfg-ev-pos" role="radiogroup" aria-label="Posición del sello del médico">{([['debajo', 'Debajo de la firma'], ['lado', 'Al lado de la firma']] as const).map(([val, t]) => (
-                <button key={val} type="button" role="radio" aria-checked={s.b<string>('eval_pdf_sello_posicion') === val} className={`cfg-ev-pos__op${s.b<string>('eval_pdf_sello_posicion') === val ? ' is-on' : ''}`}
-                  onClick={() => s.poner('eval_pdf_sello_posicion', val)}><span className={`cfg-ev-pos__dib is-${val}`}><i className="f" /><i className="s" /></span><b>{t}</b></button>))}</div>
+              <GrupoOpciones etiqueta="Sello del médico" columnas={2}>{([['debajo', 'Debajo de la firma', 'El sello va bajo la línea de la firma'], ['lado', 'Al lado de la firma', 'Firma y sello en la misma fila']] as const).map(([val, t, d]) => (
+                <Opcion key={val} icono={val === 'lado' ? 'columns-2' : 'rows-3'} seleccionado={s.b<string>('eval_pdf_sello_posicion') === val} detalle={d} onClick={() => s.poner('eval_pdf_sello_posicion', val)}>{t}</Opcion>))}</GrupoOpciones>
               <small className={AYUDA}>Los tamaños de firma y sello están en Médicos y especialidades.</small>
             </Tarjeta>
             <Tarjeta id="cfgEvTextos" icono="signature" tinte="violet" titulo="Declaración del paciente" desc="{paciente}, {clinica} y {empresa} se reemplazan solos. Vacío = el texto de siempre.">

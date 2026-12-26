@@ -1,5 +1,5 @@
-import { Link } from 'react-router-dom';
-import { Boton, Deslizable, Icono, Interruptor, MiniMedidor, Rotulo, nf, toast } from '@/kit';
+import { Boton, BotonEnlace, CampoNumero, Deslizable, Icono, Interruptor, MiniMedidor, Rotulo, nf, toast } from '@/kit';
+import { Chip } from '@/components/ecognia/Chips';
 import { api } from '@/lib/api';
 import { cn } from '@/lib/utils';
 import { AjustesIa } from '../../pacs/retencion/AjustesIa';
@@ -10,7 +10,6 @@ import { PacsCorreo, PacsRetencion } from './PacsPartes';
 import { PacsEquipos } from './PacsEquipos';
 import { PacsPuente } from './PacsPuente';
 import { MarcoSeccion, useSeccion, type Seccion } from './useSeccion';
-import './legales.css';
 import { AYUDA, CELDA, CELDA_PRINCIPAL, LOGO_CELDA, NAV_SECCIONES, VISTAZO } from '../clases';
 
 /**
@@ -66,9 +65,9 @@ function Vigencia({ s }: { s: Seccion }) {
   return (
     <Tarjeta id="cfgPxVig" icono="calendar-clock" tinte="emerald" titulo="Vigencia del informe firmado" desc="Hasta cuándo el informe se considera válido en la lista, en el PDF y en la página «Verificar PACS» del QR">
       <div className="flex flex-wrap items-center gap-2" role="radiogroup" aria-label="Meses de vigencia">
-        {[3, 6, 12, 24].map((x) => <button key={x} type="button" role="radio" aria-checked={m === x} className={cn('ck-chip', m === x && 'is-active')} onClick={() => s.poner('pacs_vigencia_meses', x)}>{x} meses</button>)}
-        <button type="button" role="radio" aria-checked={otra} className={cn('ck-chip', otra && 'is-active')} onClick={() => !otra && s.poner('pacs_vigencia_meses', 9)}>Otra</button>
-        {otra && <input type="number" className="ck-input w-20" min={1} max={24} value={m} aria-label="Meses (1 a 24)" onChange={(e) => s.poner('pacs_vigencia_meses', Math.max(1, Math.min(24, Math.round(Number(e.target.value)) || 1)))} />}
+        {[3, 6, 12, 24].map((x) => <Chip key={x} role="radio" aria-checked={m === x} seleccionado={m === x} onClick={() => s.poner('pacs_vigencia_meses', x)}>{x} meses</Chip>)}
+        <Chip role="radio" aria-checked={otra} seleccionado={otra} onClick={() => !otra && s.poner('pacs_vigencia_meses', 9)}>Otra</Chip>
+        {otra && <CampoNumero className="w-24" min={1} max={24} valor={m} aria-label="Meses (1 a 24)" onCambiar={(v) => s.poner('pacs_vigencia_meses', Math.max(1, Math.min(24, Math.round(Number(v)) || 1)))} />}
       </div>
       <div className="flex flex-wrap items-center gap-4 rounded-md bg-muted p-4" aria-live="polite">
         {punto('signature', 'Se firma', 'hoy')}
@@ -92,7 +91,7 @@ function Plantillas({ pl }: { pl: Record<string, number> }) {
         <div className="flex flex-1 flex-wrap gap-2">{MOD.filter(([k]) => k !== 'OTR' || pl[k]).map(([k, l, c]) => (
           <span key={k} className={cn('grid grid-cols-2 items-baseline gap-x-2 rounded-md p-2 font-extrabold', c, !pl[k] && 'opacity-50')}>
             <b>{k}</b>{pl[k] ?? 0}<small className="col-span-2 text-2xs font-semibold text-muted-foreground">{l}</small></span>))}</div>
-        <Link className="ck-btn ck-btn--soft" to="/pacs/plantillas"><Icono n="layout-template" /> Abrir Plantillas de informe</Link>
+        <BotonEnlace variante="soft" icono="layout-template" href="/pacs/plantillas">Abrir Plantillas de informe</BotonEnlace>
       </div>
     </Tarjeta>
   );

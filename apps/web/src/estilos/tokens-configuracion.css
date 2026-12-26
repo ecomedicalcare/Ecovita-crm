@@ -15,6 +15,24 @@
   --color-correo-fin: #005cc5;
   --color-correo-hoja: #f8f9fa;
   --color-correo-texto: #555;
+  /* Miniatura de la ficha médica en PDF: los colores de la ficha impresa (no cambian con el tema). */
+  --color-ficha: #0a7afa;
+  --color-ficha-fondo: #f0f7ff;
+  --color-ficha-borde: #bfdbfe;
+  --color-ficha-tinta: #2563eb;
+  --color-ficha-sello: #0f766e;
+  /* Miniatura del certificado médico: el verde del certificado impreso, la tinta del sello del médico y el logo. */
+  --color-cert: #16a34a;
+  --color-cert-borde: #bbf7d0;
+  --color-cert-tinta: #15803d;
+  --color-cert-sello: #1d4ed8;
+  --color-cert-logo: #e0f2fe;
+  --color-cert-logo-tinta: #0e7490;
+  --aspect-a4: 210 / 297;
+  /* Letra de la miniatura (a escala de la hoja). */
+  --text-ficha: 0.56rem;
+  --text-ficha-sm: 0.5rem;
+  --text-ficha-xs: 0.42rem;
   /* Áreas del centro: tantas como quepan, de 15.5 rem o más. */
   --grid-template-columns-cfg-areas: repeat(auto-fill, minmax(min(100%, 15.5rem), 1fr));
   /* «De un vistazo»: la celda principal un poco más ancha (3 o 4 celdas). */
@@ -125,4 +143,11 @@
   --grid-template-columns-cfg-obligacion-movil: 3.6rem minmax(0, 1fr);
   /* Ícono y texto, con el detalle debajo del texto (cabecera de los proveedores). */
   --grid-template-columns-cfg-icono: auto minmax(0, 1fr);
+  /* Fila de la hoja de ejemplo de la evaluación: rótulo fijo y texto. */
+  --grid-template-columns-cfg-hoja: 5.25rem minmax(0, 1fr);
+}
+
+/* Vista previa del modo paciente: la letra crece con el tamaño elegido (--f = 1, 1.15 o 1.3). */
+@utility letra-escala {
+  font-size: calc(0.75rem * var(--f, 1));
 }

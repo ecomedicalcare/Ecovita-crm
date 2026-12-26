@@ -1,9 +1,9 @@
-import { Icono, Interruptor, Rotulo } from '@/kit';
+import { Icono, Interruptor, Rotulo, Seleccion } from '@/kit';
 import { cn } from '@/lib/utils';
 import { Fila, Tarjeta } from '../empresa/piezas';
 import { Rango } from './Legales';
 import type { Seccion } from './useSeccion';
-import { AYUDA } from '../clases';
+import { AYUDA, CON_PREVIA } from '../clases';
 
 /**
  * Configuración › PACS › Firma y sello del informe PDF, con la hoja de muestra (pasó a Tailwind en pacs-d1, Carlos
@@ -18,12 +18,12 @@ export function FirmaSello({ s }: { s: Seccion }) {
   const tam = tamSello(t === 'ambos' ? Math.min(32, mm) : mm);
   return (
     <Tarjeta id="cfgPxPdf" icono="stamp" tinte="violet" titulo="Firma y sello en el informe PDF" desc="Qué se imprime al pie del informe firmado y qué muestra la página del QR">
-      <div className="cfg-split">
-        <div className="ck-apilado">
+      <div className={CON_PREVIA}>
+        <div className="flex min-w-0 flex-col gap-4">
           <Fila titulo="Mostrar la firma del médico" desc="La imagen de la firma cargada en su ficha de Médicos"><Interruptor checked={firma} onChange={(e) => s.poner('pacs_pdf_firma', e.target.checked)} aria-label="Firma del médico" /></Fila>
           <Rotulo>Sello</Rotulo>
-          <select className="ck-select flex-none self-start" value={t} aria-label="Sello a mostrar" onChange={(e) => s.poner('pacs_pdf_sello_tipo', e.target.value)}>
-            {[['medico', 'Médico'], ['clinico', 'Clínico'], ['ambos', 'Ambos'], ['ninguno', 'Ninguno']].map(([v, l]) => <option key={v} value={v}>{l}</option>)}</select>
+          <Seleccion className="w-48 max-w-full self-start" valor={t} aria-label="Sello a mostrar" onCambiar={(v) => s.poner('pacs_pdf_sello_tipo', v)}
+            opciones={[['medico', 'Médico'], ['clinico', 'Clínico'], ['ambos', 'Ambos'], ['ninguno', 'Ninguno']].map(([v, l]) => ({ valor: v!, etiqueta: l! }))} />
           <Rotulo><Icono n="ruler" /> Tamaño del sello</Rotulo>
           <Rango s={s} k="pacs_pdf_sello_mm" min={15} max={60} paso={1} unidad="mm" etiqueta="Tamaño del sello" />
           <small className={AYUDA}>Recomendado: 40 mm. Con «Ambos» cada sello se limita a 32 mm para que quepan juntos.</small>

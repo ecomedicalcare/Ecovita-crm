@@ -1,10 +1,9 @@
 import { useEffect, useState } from 'react';
-import { Link } from 'react-router-dom';
-import { Icono, Rotulo, nf } from '@/kit';
+import { BotonEnlace, CampoArea, CampoNumero, Icono, nf } from '@/kit';
+import { cn } from '@/lib/utils';
 import { Tarjeta } from '../empresa/piezas';
 import { MarcoSeccion, useSeccion, type Seccion } from './useSeccion';
-import './pacs.css';
-import { AYUDA, CELDA, CELDA_PRINCIPAL, LOGO_CELDA, VISTAZO } from '../clases';
+import { AYUDA, CAMPOS, CELDA, FICHA, CELDA_PRINCIPAL, LOGO_CELDA, VISTAZO } from '../clases';
 
 /**
  * Servicios y operación › Inventario = pestaña «inventario» del CRM (RONDA 12): alertas de existencia (vencimientos y
@@ -17,9 +16,9 @@ function Lista({ s, k, id, icono, tinte, titulo, desc, hint }: { s: Seccion; k: 
   useEffect(() => { if (JSON.stringify(partir(txt)) !== JSON.stringify(l)) setTxt(l.join('\n')); }, [JSON.stringify(l)]); // eslint-disable-line react-hooks/exhaustive-deps
   return (
     <Tarjeta id={id} icono={icono} tinte={tinte} titulo={titulo} desc={desc}>
-      <textarea className="ck-textarea" rows={9} maxLength={3000} value={txt} aria-label={`${titulo}, una por línea`}
+      <CampoArea rows={9} maxLength={3000} value={txt} aria-label={`${titulo}, una por línea`}
         onChange={(e) => { setTxt(e.target.value); s.poner(k, partir(e.target.value)); }} />
-      <div className="cfg-inv-fichas" aria-hidden="true">{l.slice(0, 60).map((x, i) => <span key={`${x}${i}`} className="ck-chip">{x}</span>)}</div>
+      <div className="mt-2 flex max-h-28 flex-wrap gap-1 overflow-auto" aria-hidden="true">{l.slice(0, 60).map((x, i) => <span key={`${x}${i}`} className={FICHA}>{x}</span>)}</div>
       <small className={AYUDA}>{hint} {nf(l.length)} de 60.</small>
     </Tarjeta>
   );
@@ -36,22 +35,21 @@ export function Inventario() {
         <section className={VISTAZO} aria-label="De un vistazo">
           <div className={CELDA_PRINCIPAL}><span className={LOGO_CELDA}><Icono n="warehouse" /></span>
             <div className={CELDA}><small>Inventario</small><b>{nf(e.articulos)} artículos activos</b><span>{nf(s.b<string[]>('inv_areas').length)} áreas · {nf(s.b<string[]>('inv_unidades').length)} unidades</span></div></div>
-          <div className={CELDA}><small>Con estas reglas, hoy</small><b className="cfg-inv-n"><span className="is-warn">{nf(reponer)}</span> por reponer · <span className="is-danger">{nf(bajo)}</span> bajo mínimo</b><span>de {nf(e.stock.length)} con mínimo definido</span></div>
-          <div className={CELDA}><small>Por vencer</small><b className="cfg-inv-n"><span className="is-warn">{nf(vencer)}</span> en {dv} días</b><span>artículos con existencia y fecha de vencimiento</span></div>
+          <div className={CELDA}><small>Con estas reglas, hoy</small><b><em className="text-aviso-texto not-italic">{nf(reponer)}</em> por reponer · <em className="text-destructive-texto not-italic">{nf(bajo)}</em> bajo mínimo</b><span>de {nf(e.stock.length)} con mínimo definido</span></div>
+          <div className={CELDA}><small>Por vencer</small><b><em className="text-aviso-texto not-italic">{nf(vencer)}</em> en {dv} días</b><span>artículos con existencia y fecha de vencimiento</span></div>
         </section>
         <Tarjeta id="cfgInvAlertas" icono="bell-ring" tinte="teal" titulo="Alertas de existencia" desc="Cuándo un artículo pasa a «Por reponer» o «Por vencer» en el Pulso del inventario"
-          extra={<Link className="ck-btn ck-btn--ghost ck-btn--sm" to="/inventario"><Icono n="warehouse" /> Abrir inventario</Link>}>
-          <div className="cfg-inv-grid">
-            <label className="ck-field"><Rotulo>Avisar vencimientos con anticipación de</Rotulo>
-              <span className="cfg-sufijo"><input type="number" className="ck-input" min={7} max={365} value={dv} onChange={(x) => s.poner('inv_dias_por_vencer', Math.max(7, Math.min(365, Math.round(Number(x.target.value)) || 7)))} /><em>días</em></span>
-              <small className={AYUDA}>Solo artículos con existencia y fecha de vencimiento.</small></label>
-            <label className="ck-field"><Rotulo>«Por reponer» cuando la existencia baja de</Rotulo>
-              <span className="cfg-sufijo"><input type="number" className="ck-input" min={1.1} max={5} step={0.05} value={s.b<string>('inv_factor_por_reponer')} onChange={(x) => s.poner('inv_factor_por_reponer', x.target.value)} /><em>× el mínimo</em></span>
-              <small className={AYUDA}>Ej.: con mínimo 10 → «Por reponer» desde {Math.round(10 * f * 10) / 10} unidades; «Bajo mínimo» desde 10.</small></label>
+          extra={<BotonEnlace variante="ghost" tamano="sm" icono="warehouse" href="/inventario">Abrir inventario</BotonEnlace>}>
+          <div className={CAMPOS}>
+            <CampoNumero etiqueta="Avisar vencimientos con anticipación de" unidad="días" min={7} max={365} valor={dv} ayuda="Solo artículos con existencia y fecha de vencimiento."
+              onCambiar={(v) => s.poner('inv_dias_por_vencer', Math.max(7, Math.min(365, Math.round(Number(v)) || 7)))} />
+            <CampoNumero etiqueta="«Por reponer» cuando la existencia baja de" unidad="× el mínimo" decimales min={1.1} max={5} valor={s.b<string>('inv_factor_por_reponer')} onCambiar={(v) => s.poner('inv_factor_por_reponer', v)}
+              ayuda={`Ej.: con mínimo 10 → «Por reponer» desde ${Math.round(10 * f * 10) / 10} unidades; «Bajo mínimo» desde 10.`} />
           </div>
-          <div className="cfg-inv-escala" aria-hidden="true"><span className="is-danger">Bajo mínimo<small>≤ mínimo</small></span><span className="is-warn">Por reponer<small>≤ {f.toFixed(2).replace(/\.?0+$/, '')} × mínimo</small></span><span className="is-ok">Bien<small>por encima</small></span></div>
+          <div className="mt-4 grid grid-cols-3 gap-0.5 overflow-hidden rounded-xl" aria-hidden="true">{([['bg-destructive/12 text-destructive-texto', 'Bajo mínimo', '≤ mínimo'], ['bg-aviso/12 text-aviso-texto', 'Por reponer', `≤ ${f.toFixed(2).replace(/\.?0+$/, '')} × mínimo`], ['bg-ok/12 text-ok-texto', 'Bien', 'por encima']] as const).map(([c, t, d]) =>
+            <span key={t} className={cn('flex flex-col px-2.5 py-2 text-xs font-extrabold', c)}>{t}<small className="text-2xs font-semibold text-muted-foreground">{d}</small></span>)}</div>
         </Tarjeta>
-        <div className="cfg-inv-dos">
+        <div className="grid min-w-0 grid-cols-1 gap-4 md:grid-cols-2">
           <Lista s={s} k="inv_areas" id="cfgInvAreas" icono="map-pin" tinte="indigo" titulo="Áreas del centro" desc="Destinos de las salidas y consumo por área" hint="Una por línea. Las áreas ya usadas en movimientos anteriores se conservan en el historial." />
           <Lista s={s} k="inv_unidades" id="cfgInvUnidades" icono="ruler" tinte="amber" titulo="Unidades de medida" desc="Sugerencias al crear un artículo" hint="Una por línea. Las unidades que ya tienen los artículos siguen apareciendo." />
         </div>
