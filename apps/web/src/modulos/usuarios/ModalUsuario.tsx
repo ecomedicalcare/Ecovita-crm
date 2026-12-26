@@ -1,7 +1,11 @@
 import { useEffect, useState } from 'react';
 import type { FilaUsuario, NuevoUsuario } from '@ecovita/shared';
 import { ROLES_INFO } from '@ecovita/shared';
+import { GrupoOpciones, Opcion } from '@/components/ecognia/Chips';
+import { SeccionFormulario } from '@/components/ecognia/Formulario';
+import { NotaCampo } from '@/components/ecognia/Bloques';
 import { Boton, BotonIcono, Campo, Icono, Modal, toast } from '@/kit';
+import { cn } from '@/lib/utils';
 import { CampoPassword } from '../perfil/seguridad/CampoPassword';
 import * as api from './api';
 
@@ -66,7 +70,11 @@ export function ModalUsuario({ abierto, editando, requisitos, onCerrar, onListo 
 
   const guardar = async (ev?: React.FormEvent) => {
     ev?.preventDefault();
-    if (!f.nombre.trim() || !f.email.trim() || (!e && !/^[a-zA-Z0-9._]{3,40}$/.test(f.username))) return toast('warn', 'Revisa nombre, usuario y correo.');
+    if (!f.nombre.trim() || !f.email.trim() || (!e && !/^[a-zA-Z0-9._]{3,40}$/.test(f.username))) {
+      // El foco va al primer campo obligatorio que falta (BTN-3, 26-dic-2026)
+      document.querySelector<HTMLInputElement>('[role="dialog"] input:required:invalid, [role="dialog"] input[aria-invalid="true"]')?.focus();
+      return toast('warn', 'Revisa nombre, usuario y correo.');
+    }
     setOcupado(true);
     try {
       if (e) {
@@ -85,10 +93,13 @@ export function ModalUsuario({ abierto, editando, requisitos, onCerrar, onListo 
     }
   };
 
-  const hint = (campo: 'username' | 'email', base: string) =>
-    disp[campo] === 'ok' ? <span className="ck-hint is-ok">Disponible</span>
-      : disp[campo] === 'err' ? <span className="ck-hint is-err">{campo === 'username' ? 'Ya existe o no es válido' : 'Ya está registrado o no es válido'}</span>
-        : <span className="ck-hint">{base}</span>;
+  /** Ayuda del campo o, tras revisarlo en el servidor, «Disponible» / el error (con el borde en verde o en rojo). */
+  const revision = (campo: 'username' | 'email', base: string) => ({
+    ayuda: disp[campo] === 'ok' ? 'Disponible' : base,
+    error: disp[campo] === 'err' ? (campo === 'username' ? 'Ya existe o no es válido' : 'Ya está registrado o no es válido') : undefined,
+    claseEntrada: cn(disp[campo] === 'ok' && 'border-ok/60'),
+  });
+  const leyenda = (icono: string, t: string) => <span className="flex items-center gap-2 [&_svg]:size-4 [&_svg]:text-muted-foreground"><Icono n={icono} /> {t}</span>;
   const temporal = !e && f.modo === 'temporal';
 
   return (
@@ -109,71 +120,50 @@ export function ModalUsuario({ abierto, editando, requisitos, onCerrar, onListo 
         </>
       }
     >
-      <fieldset className="ck-fieldset">
-        <legend><Icono n="id-card" /> Datos</legend>
-        <div className="ck-grid ck-grid--2">
-          <label className="ck-field ck-span-2">
-            <span className="ck-label">Nombre completo <span className="req">*</span></span>
-            <Campo id="guUNombre" value={f.nombre} maxLength={120} placeholder="Ej.: Dra. Ana María Pérez" onChange={(x) => setF({ ...f, nombre: x.target.value })}
-              onBlur={() => { if (!e && !f.username) { const s = sugerir(f.nombre); if (s) { setF((x) => ({ ...x, username: s })); void revisar('username', s); } } }} />
-          </label>
-          <label className="ck-field">
-            <span className="ck-label">Usuario <span className="req">*</span></span>
-            <Campo value={f.username} maxLength={40} readOnly={!!e} placeholder="aperez" autoCapitalize="none" spellCheck={false} claseEntrada={`ck-input${disp.username ? ` is-${disp.username}` : ''}`}
-              onChange={(x) => setF({ ...f, username: x.target.value })} onBlur={() => !e && void revisar('username', f.username)} />
-            {hint('username', 'Letras, números, punto o guion bajo. Mínimo 3.')}
-          </label>
-          <label className="ck-field">
-            <span className="ck-label">Correo <span className="req">*</span></span>
-            <Campo type="email" value={f.email} maxLength={190} placeholder="nombre@ejemplo.com" autoCapitalize="none" spellCheck={false} claseEntrada={`ck-input${disp.email ? ` is-${disp.email}` : ''}`}
-              onChange={(x) => setF({ ...f, email: x.target.value })} onBlur={() => void revisar('email', f.email)} />
-            {hint('email', 'Ahí llegan la invitación y los avisos de seguridad.')}
-          </label>
-          <label className="ck-field">
-            <span className="ck-label">Teléfono</span>
-            <Campo type="tel" value={f.telefono} maxLength={20} placeholder="Opcional" onChange={(x) => setF({ ...f, telefono: x.target.value })} />
-          </label>
-        </div>
-      </fieldset>
+      <div className="grid gap-6">
+      <SeccionFormulario titulo={leyenda('id-card', 'Datos')} columnas={2}>
+        <Campo id="guUNombre" className="sm:col-span-2" etiqueta="Nombre completo" obligatorio value={f.nombre} maxLength={120} placeholder="Ej.: Dra. Ana María Pérez" onChange={(x) => setF({ ...f, nombre: x.target.value })}
+          onBlur={() => { if (!e && !f.username) { const s = sugerir(f.nombre); if (s) { setF((x) => ({ ...x, username: s })); void revisar('username', s); } } }} />
+        <Campo etiqueta="Usuario" obligatorio value={f.username} maxLength={40} readOnly={!!e} placeholder="aperez" autoCapitalize="none" spellCheck={false}
+          {...revision('username', 'Letras, números, punto o guion bajo. Mínimo 3.')}
+          onChange={(x) => setF({ ...f, username: x.target.value })} onBlur={() => !e && void revisar('username', f.username)} />
+        <Campo etiqueta="Correo" obligatorio type="email" value={f.email} maxLength={190} placeholder="nombre@ejemplo.com" autoCapitalize="none" spellCheck={false}
+          {...revision('email', 'Ahí llegan la invitación y los avisos de seguridad.')}
+          onChange={(x) => setF({ ...f, email: x.target.value })} onBlur={() => void revisar('email', f.email)} />
+        <Campo etiqueta="Teléfono" type="tel" value={f.telefono} maxLength={20} placeholder="Opcional" onChange={(x) => setF({ ...f, telefono: x.target.value })} />
+      </SeccionFormulario>
 
-      <fieldset className="ck-fieldset">
-        <legend><Icono n="shield" /> Rol</legend>
-        <div className="eco-gu-opciones">
-          {Object.entries(ROLES_INFO).map(([k, [n, i, c, d]]) => (
-            <label key={k} className="eco-gu-op" style={{ ['--rc' as string]: c }}>
-              <input type="radio" name="rol" value={k} checked={f.rol === k} onChange={() => setF({ ...f, rol: k })} />
-              <span><Icono n={i} /><b>{n}</b><small>{d}</small></span>
-            </label>
+      <SeccionFormulario titulo={leyenda('shield', 'Rol')}>
+        <GrupoOpciones etiqueta="Rol" className="grid-cols-1 sm:grid-cols-2 lg:grid-cols-3">
+          {Object.entries(ROLES_INFO).map(([k, [n, i, , d]]) => (
+            <Opcion key={k} seleccionado={f.rol === k} icono={i} detalle={d} onClick={() => setF({ ...f, rol: k })}>{n}</Opcion>
           ))}
-        </div>
-        <p className={`ck-hint${f.rol === 'superadmin' ? ' is-warn' : ''}`}>
+        </GrupoOpciones>
+        <NotaCampo tono={f.rol === 'superadmin' ? 'aviso' : 'neutro'}>
           {f.rol === 'superadmin' ? 'Tendrá control total, incluida la gestión de usuarios y las reglas de seguridad. Úsalo con mucho cuidado.' : 'Recibirá los permisos por defecto de su rol; puedes ajustarlos después con «Permisos».'}
-        </p>
-      </fieldset>
+        </NotaCampo>
+      </SeccionFormulario>
 
       {!e && (
-        <fieldset className="ck-fieldset">
-          <legend><Icono n="key-round" /> ¿Cómo entrará la primera vez?</legend>
-          <div className="eco-gu-opciones eco-gu-opciones--2">
+        <SeccionFormulario titulo={leyenda('key-round', '¿Cómo entrará la primera vez?')}>
+          <GrupoOpciones etiqueta="Cómo entrará la primera vez" columnas={2} className="grid-cols-1 sm:grid-cols-2">
             {([['invitacion', 'mail-plus', 'Invitación por correo', 'Recomendado. Recibe un enlace (72 h, un solo uso) para elegir su contraseña.'],
               ['temporal', 'key-square', 'Contraseña temporal', 'Se la dices en persona; al entrar el sistema le pide cambiarla.']] as const).map(([v, i, t, d]) => (
-              <label key={v} className="eco-gu-op" style={{ ['--rc' as string]: 'var(--ck-acc)' }}>
-                <input type="radio" name="modo" value={v} checked={f.modo === v} onChange={() => elegirModo(v)} />
-                <span><Icono n={i} /><b>{t}</b><small>{d}</small></span>
-              </label>
+              <Opcion key={v} seleccionado={f.modo === v} icono={i} detalle={d} onClick={() => elegirModo(v)}>{t}</Opcion>
             ))}
-          </div>
+          </GrupoOpciones>
           {temporal && (
-            <div className="eco-gu-temp">
-              <CampoPassword etiqueta="Contraseña temporal" valor={f.password} onCambiar={(v) => setF({ ...f, password: v })} autoComplete="new-password" requisitos={requisitos} ctx={[f.username, f.email, f.nombre]} />
-              <div className="eco-gu-temp__btns">
+            <div className="flex items-start gap-2">
+              <div className="min-w-0 flex-1"><CampoPassword etiqueta="Contraseña temporal" valor={f.password} onCambiar={(v) => setF({ ...f, password: v })} autoComplete="new-password" requisitos={requisitos} ctx={[f.username, f.email, f.nombre]} /></div>
+              <div className="flex gap-1 pt-6">
                 <BotonIcono icono="wand-sparkles" etiqueta="Generar una segura" onClick={() => void generar()} />
                 <BotonIcono icono="copy" etiqueta="Copiar contraseña" onClick={() => f.password && navigator.clipboard?.writeText(f.password).then(() => toast('ok', 'Copiada.'))} />
               </div>
             </div>
           )}
-        </fieldset>
+        </SeccionFormulario>
       )}
+      </div>
     </Modal>
   );
 }

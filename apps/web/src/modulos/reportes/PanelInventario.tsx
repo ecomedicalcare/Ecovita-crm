@@ -1,11 +1,14 @@
 import { Link, useSearchParams } from 'react-router-dom';
 import type { ConciliacionInv, KpiRep, TipoRepInv } from '@ecovita/shared';
-import { Boton, Icono, nf, toast } from '@/kit';
+import { Boton, Icono, nf, toast, Cargando, Codigo, Fecha } from '@/kit';
 import { useAuth } from '@/auth/AuthContext';
 import { api } from '@/lib/api';
 import { useConsulta } from '@/lib/consulta';
 import { guardar } from '../docmed/pdf/bytes';
-import { Kpi, rd } from './piezas';
+import { Kpi, rd, Tarjeta, Vacio, ErrorRep, Enlace, ENLACES } from './piezas';
+import { CIFRAS, NOTA, SIN_DATOS, RENGLONES, RENGLON, NEG, DETALLE, CONC, CONC_OK, CONC_MAL, CTA, CTA_ON, AVISO } from './clases';
+import { Abrir, TablaRep } from './TablaRep';
+import { cn } from '@/lib/utils';
 
 /**
  * Pestaña Inventario (rep-3, como «Conciliación de inventario» de Kontab): el valor del almacén al corte (kardex, costo
@@ -40,61 +43,48 @@ export function PanelInventario() {
     toast('ok', 'CSV generado.');
   };
 
-  if (!puede('puede_ver_inventario')) return <div className="ck-card rp-sinpermiso"><Icono n="lock" /><p>Los reportes del inventario piden «Ver inventario».</p></div>;
+  if (!puede('puede_ver_inventario')) return <Vacio txt="Los reportes del inventario piden «Ver inventario»." />;
   const dif = d?.diferencia ?? null, cuadra = dif !== null && Math.abs(dif) < 1;
   return <>
-    <div className="rp-subbarra">
-      <label className="rp-corte"><span className="ck-lbl">Corte al</span><input type="date" className="ck-input" max={hoy()} value={corte} onChange={(e) => poner('corte', e.target.value)} /></label>
+    <div className="flex flex-wrap items-center justify-between gap-2 print:hidden">
+      <Fecha etiqueta="Corte al" className="w-full sm:w-56" max={hoy()} valor={corte} onCambiar={(v) => poner('corte', v)} />
       <Boton variante="ghost" tamano="sm" icono="download" disabled={!d} onClick={csv}>CSV</Boton>
     </div>
-    {error && <div className="ck-card rp-error" role="alert"><Icono n="triangle-alert" /><span>{error}</span></div>}
-    {!d ? <div className="eco-esqueleto" aria-busy="true"><i /><i /></div> : <>
-      <div className="rp-kpis rp-kpis--conc">
+    {error && <ErrorRep txt={error} />}
+    {!d ? <Cargando n={2} /> : <>
+      <div className={CIFRAS}>
         <Kpi etiqueta="Valor del almacén" icono="warehouse" k={money(d.valor_almacen)} nota={`${nf(d.filas.length)} artículos con existencia`} />
         {d.saldo_contable !== null && <Kpi etiqueta="Saldo contable" icono="calculator" k={money(d.saldo_contable)} nota={`${d.cuentas.filter((c) => c.elegida).length} cuenta(s) de inventario`} />}
-        {dif !== null && <div className={`ck-card rp-conc${cuadra ? ' is-ok' : ' is-mal'}`} role="status"><Icono n={cuadra ? 'circle-check-big' : 'scale'} />
+        {dif !== null && <div className={cn(CONC, cuadra ? CONC_OK : CONC_MAL)} role="status"><Icono n={cuadra ? 'circle-check-big' : 'scale'} />
           <span><small>{cuadra ? 'Cuadra' : dif > 0 ? 'El almacén vale más' : 'La contabilidad dice más'}</small><b>{rd(dif)}</b><em>Diferencia al {corte.split('-').reverse().join('/')}</em></span></div>}
-        {d.saldo_contable === null && <div className="ck-card rp-conc"><Icono n="lock" /><span><small>Contabilidad</small><em>El saldo contable pide «Ver contabilidad».</em></span></div>}
+        {d.saldo_contable === null && <div className={CONC}><Icono n="lock" /><span><small>Contabilidad</small><em>El saldo contable pide «Ver contabilidad».</em></span></div>}
       </div>
-      {d.saldo_contable !== null && <article className="ck-card rp-card"><header className="rp-card__head"><h2><Icono n="list-checks" /> Cuentas de inventario</h2>
-        <span className="rp-card__hint">Elige las que se concilian (por defecto, las que se llaman «inventario»)</span></header>
-        {d.cuentas.length ? <div className="rp-ctas" role="group" aria-label="Cuentas que se concilian">{d.cuentas.map((c) => (
-          <button key={c.id} type="button" className={`rp-cta${c.elegida ? ' is-on' : ''}`} aria-pressed={c.elegida} onClick={() => alternar(c.id)}>
-            <Icono n={c.elegida ? 'square-check' : 'square'} /><span><b>{c.nombre}</b>{c.codigo && <small className="ck-code">{c.codigo}</small>}</span><em>{rd(c.saldo)}</em></button>))}</div>
-          : <p className="rp-vacio">No hay cuentas de activo de inventario en el catálogo. Créala en Contabilidad › Catálogo de cuentas.</p>}
-      </article>}
-      {(d.sin_costo > 0 || d.negativos > 0 || d.movs_despues > 0) && <ul className="rp-avisos">
-        {d.sin_costo > 0 && <li className="is-warn"><Icono n="triangle-alert" /> {nf(d.sin_costo)} artículo(s) con existencia y sin costo: valen RD$ 0 en el almacén.</li>}
-        {d.negativos > 0 && <li className="is-warn"><Icono n="triangle-alert" /> {nf(d.negativos)} artículo(s) quedan en negativo al corte: revisa su kardex.</li>}
-        {d.movs_despues > 0 && <li><Icono n="info" /> {nf(d.movs_despues)} movimiento(s) posteriores al corte se descontaron para llegar al valor de esa fecha.</li>}
+      {d.saldo_contable !== null && <Tarjeta icono="list-checks" titulo="Cuentas de inventario" hint="Elige las que se concilian (por defecto, las que se llaman «inventario»)">
+        {d.cuentas.length ? <div className="grid grid-cols-rp-cuentas gap-2" role="group" aria-label="Cuentas que se concilian">{d.cuentas.map((c) => (
+          <button key={c.id} type="button" className={cn(CTA, c.elegida && CTA_ON)} aria-pressed={c.elegida} onClick={() => alternar(c.id)}>
+            <Icono n={c.elegida ? 'square-check' : 'square'} /><span><b>{c.nombre}</b>{c.codigo && <Codigo clase="self-start">{c.codigo}</Codigo>}</span><em>{rd(c.saldo)}</em></button>))}</div>
+          : <p className={SIN_DATOS}>No hay cuentas de activo de inventario en el catálogo. Créala en Contabilidad › Catálogo de cuentas.</p>}
+      </Tarjeta>}
+      {(d.sin_costo > 0 || d.negativos > 0 || d.movs_despues > 0) && <ul className="m-0 grid list-none gap-2 p-0">
+        {d.sin_costo > 0 && <li className={cn(AVISO, '[&>svg]:text-aviso-texto')}><Icono n="triangle-alert" /> {nf(d.sin_costo)} artículo(s) con existencia y sin costo: valen RD$ 0 en el almacén.</li>}
+        {d.negativos > 0 && <li className={cn(AVISO, '[&>svg]:text-aviso-texto')}><Icono n="triangle-alert" /> {nf(d.negativos)} artículo(s) quedan en negativo al corte: revisa su kardex.</li>}
+        {d.movs_despues > 0 && <li className={AVISO}><Icono n="info" /> {nf(d.movs_despues)} movimiento(s) posteriores al corte se descontaron para llegar al valor de esa fecha.</li>}
       </ul>}
-      {d.almacenes.length > 1 && <article className="ck-card rp-card"><header className="rp-card__head"><h2><Icono n="building-2" /> Por almacén</h2></header>
-        <ul className="rp-alms">{d.almacenes.map((a) => <li key={a.id}><span>{a.nombre}<small>{nf(a.articulos)} artículos</small></span><b>{rd(a.valor)}</b></li>)}</ul></article>}
+      {d.almacenes.length > 1 && <Tarjeta icono="building-2" titulo="Por almacén">
+        <ul className={RENGLONES}>{d.almacenes.map((a) => <li key={a.id} className={RENGLON}><span>{a.nombre}<small>{nf(a.articulos)} artículos</small></span><b>{rd(a.valor)}</b></li>)}</ul></Tarjeta>}
       <TablaConc d={d} />
-      <article className="ck-card rp-card"><header className="rp-card__head"><h2><Icono n="file-chart-column" /> Más reportes del inventario</h2><span className="rp-card__hint">Se abren en Inventario, con sus filtros y su PDF</span></header>
-        <div className="rp-otros">{OTROS.map(([t, n, s, i]) => <Link key={t} className="rp-otro" to={`/inventario?reporte=${t}`}><span className="rp-otro__ico"><Icono n={i} /></span><span><b>{n}</b><small>{s}</small></span><Icono n="chevron-right" /></Link>)}</div>
-      </article>
-      <p className="rp-nota"><Icono n="info" /> Valor del almacén = existencia al corte × costo promedio (el de hoy menos lo que entró o salió después). Saldo contable = saldo de apertura + asientos confirmados hasta el corte. Una diferencia suele ser una compra o un consumo que se registró en un lado y no en el otro.</p>
+      <Tarjeta icono="file-chart-column" titulo="Más reportes del inventario" hint={<>Se abren en Inventario, con sus filtros y su PDF</>}>
+        <div className={ENLACES}>{OTROS.map(([t, n, s, i]) => <Enlace key={t} to={`/inventario?reporte=${t}`} icono={i} titulo={n} sub={s} />)}</div>
+      </Tarjeta>
+      <p className={NOTA}><Icono n="info" /> Valor del almacén = existencia al corte × costo promedio (el de hoy menos lo que entró o salió después). Saldo contable = saldo de apertura + asientos confirmados hasta el corte. Una diferencia suele ser una compra o un consumo que se registró en un lado y no en el otro.</p>
     </>}
   </>;
 }
 
 function TablaConc({ d }: { d: ConciliacionInv }) {
-  if (!d.filas.length) return <section className="ck-card ck-lista"><div className="ck-empty"><div className="ck-empty__t">Sin existencias al corte</div></div></section>;
-  const cols: [string, boolean][] = [['Artículo', false], ['Cantidad', true], ['Costo promedio', true], ['Valor', true]];
-  return (
-    <section className="ck-card ck-lista" aria-label="Detalle por artículo">
-      <div className="ck-filas-cont"><div className="ck-filas is-sinchk rp-filas" role="table" style={{ ['--n' as string]: cols.length }}>
-        <div className="ck-fila is-cab" role="row">{cols.map(([t, n]) => <span key={t} role="columnheader" className={n ? 'rp-num' : ''}>{t}</span>)}<span role="columnheader" className="ck-fila__acts">Acciones</span></div>
-        {d.filas.map((f) => (
-          <div key={f.id} className="ck-fila" role="row">
-            <div className="ck-fila__t" role="cell"><span className="ck-fila__lbl">Artículo</span><span>{f.nombre}<small>{[f.codigo, f.categoria].filter(Boolean).join(' · ')}</small></span></div>
-            <div className="ck-fila__t rp-num" role="cell"><span className="ck-fila__lbl">Cantidad</span><span className={f.cantidad < 0 ? 'rp-neg' : ''}>{nf(f.cantidad, 2)} {f.unidad}</span></div>
-            <div className="ck-fila__t rp-num" role="cell"><span className="ck-fila__lbl">Costo promedio</span><span>{f.costo ? rd(f.costo) : '—'}</span></div>
-            <div className="ck-fila__t rp-num" role="cell"><span className="ck-fila__lbl">Valor</span><span><b>{rd(f.valor)}</b></span></div>
-            <div className="ck-fila__acts" role="cell"><Link className="ck-btn ck-btn--ghost ck-btn--sm" to={`/inventario?id=${f.id}`}><Icono n="history" /> Kardex</Link></div>
-          </div>))}
-      </div></div>
-    </section>
-  );
+  return <TablaRep titulo="Detalle por artículo" filas={d.filas} llave={(f) => f.id} vacio="Sin existencias al corte" cols={[
+    ['Artículo', (f) => <>{f.nombre}<small className={DETALLE}>{[f.codigo, f.categoria].filter(Boolean).join(' · ')}</small></>],
+    ['Cantidad', (f) => <span className={f.cantidad < 0 ? NEG : undefined}>{nf(f.cantidad, 2)} {f.unidad}</span>, true],
+    ['Costo promedio', (f) => (f.costo ? rd(f.costo) : '—'), true], ['Valor', (f) => <b>{rd(f.valor)}</b>, true]]}
+    accion={(f) => <Abrir to={`/inventario?id=${f.id}`} icono="history">Kardex</Abrir>} />;
 }

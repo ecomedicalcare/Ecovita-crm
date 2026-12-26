@@ -37,7 +37,7 @@ async function pagar(id: number): Promise<M[]> {
       0::float AS cargo, p.monto::float AS abono, '/compras?ver=' || f.id AS ruta, NULL AS vence, 0::float AS abierto
     FROM compras.pagos p JOIN compras.facturas f ON f.id = p.factura_id WHERE f.proveedor_id = :id AND NOT p.anulado AND f.estado <> 'anulada'`, { id });
   const g = await sel<M & { pagado: boolean }>(`SELECT g.fecha::text AS fecha, 'gasto' AS tipo, 'pagar' AS lado, coalesce(nullif(g.ncf, ''), nullif(g.numero, ''), 'G-' || g.id) AS documento,
-      coalesce(nullif(g.descripcion, ''), 'Gasto') AS detalle, g.total::float AS cargo, 0::float AS abono, '/tesoreria?tab=gastos&vg=todos&qg=' || coalesce(nullif(g.numero, ''), g.proveedor) AS ruta,
+      coalesce(nullif(g.descripcion, ''), 'Gasto') AS detalle, g.total::float AS cargo, 0::float AS abono, '/tesoreria?tab=gastos&vg=todos&qg=' || replace(replace(replace(coalesce(nullif(g.numero, ''), nullif(g.ncf, ''), g.proveedor), '%', '%25'), '&', '%26'), '#', '%23') AS ruta,
       g.fecha_vencimiento::text AS vence, CASE WHEN g.estado = 'pendiente' THEN g.total::float ELSE 0 END AS abierto, g.estado = 'pagado' AS pagado
     FROM contabilidad.gastos g WHERE g.deleted_at IS NULL AND coalesce(g.estatus, 'activo') = 'activo' AND g.estado IN ('pendiente', 'pagado') AND ${CONTACTO_GASTO('g')} = :id`, { id });
   return [...f, ...p, ...g.flatMap(({ pagado, ...x }) => (pagado ? [x, { ...x, tipo: 'pago_gasto' as const, cargo: 0, abono: x.cargo, vence: null, abierto: 0, detalle: 'Pagado al registrarlo' }] : [x]))];

@@ -1,6 +1,9 @@
 import { Link, useNavigate } from 'react-router-dom';
 import type { AccionUsuario, FilaUsuario as Fila } from '@ecovita/shared';
-import { BotonIcono, Icono, abrirMenu, confirmar, hace } from '@/kit';
+import { BotonIcono, Celda, CeldaAcciones, CeldaPrincipal, Fila as FilaKit, Icono, abrirMenu, confirmar, hace } from '@/kit';
+import { CajaIcono, Insignia } from '@/components/ecognia/Insignias';
+import type { Tono } from '@/components/ecognia/tonos';
+import { cn } from '@/lib/utils';
 import { Burbuja } from '@/marco/cuenta/Burbuja';
 import { conectado, rolInfo } from './formato';
 
@@ -11,7 +14,6 @@ import { conectado, rolInfo } from './formato';
  */
 interface Props {
   u: Fila;
-  i: number;
   yo: number;
   hacer: (u: Fila, a: AccionUsuario) => void;
   editar: (u: Fila) => void;
@@ -22,11 +24,13 @@ interface Props {
   papelera: (u: Fila) => Promise<void>;
 }
 
-const Sg = ({ c, ico, t }: { c: string; ico: string; t: string }) => (
-  <span className={`eco-gu-sg is-${c}`} title={t} aria-label={t}><Icono n={ico} /></span>
+/** Señal de seguridad: un ícono con su tono y la explicación al pasar el mouse o con el lector de pantalla. */
+const Sg = ({ c, ico, t }: { c: Tono; ico: string; t: string }) => (
+  <span title={t} role="img" aria-label={t} className={cn(c === 'neutro' && 'opacity-55')}><CajaIcono icono={ico} tono={c} tamano="sm" /></span>
 );
+const PEQUENO = 'flex items-center gap-1 text-xs text-muted-foreground [&_svg]:size-3.5';
 
-export function FilaUsuario({ u, i, yo, hacer, editar, temporal, permisos, panel, papelera }: Props) {
+export function FilaUsuario({ u, yo, hacer, editar, temporal, permisos, panel, papelera }: Props) {
   const navegar = useNavigate();
   const r = rolInfo(u.rol);
   const esYo = u.id === yo;
@@ -56,48 +60,39 @@ export function FilaUsuario({ u, i, yo, hacer, editar, temporal, permisos, panel
   const disp = u.sesiones || lim ? (lim ? `${u.sesiones} de ${lim} dispositivo${lim > 1 ? 's' : ''}` : `${u.sesiones} sesión(es) · sin límite`) : '';
 
   return (
-    <div role="row" className={`ck-fila${u.activo ? '' : ' is-inactivo'}`} style={{ ['--i' as string]: i, ['--k' as string]: u.activo ? r[2] : '#94a3b8' }}>
-      <div className="ck-fila__main">
-        <div className="eco-gu-u">
-          <span className={`eco-gu-av${on ? ' is-on' : ''}`}><Burbuja nombre={u.nombre || u.username} foto={u.foto} punto={on} /></span>
-          <span className="eco-gu-u__t">
-            <b>
-              {u.nombre || u.username}
-              {esYo && <em className="eco-gu-tag is-yo">Tú</em>}
-              {u.medico && <Link className="eco-gu-tag cursor-pointer no-underline" to={`/medicos/${u.medico}`} title="Abrir su consultorio en Médicos" onClick={(e) => e.stopPropagation()}><Icono n="stethoscope" /> Médico</Link>}
-            </b>
-            <small>@{u.username} · {u.email}</small>
-          </span>
-        </div>
-      </div>
-      <div><span className="ck-fila__lbl">Rol</span>
-        <span className="eco-gu-rol" style={{ ['--rc' as string]: r[2] }}><Icono n={r[1]} /> {r[0]}</span>
-      </div>
-      <div><span className="ck-fila__lbl">Seguridad</span>
-        <div className="eco-gu-sgs">
+    <FilaKit color={u.activo ? r[2] : 'var(--color-muted-foreground)'}>
+      <CeldaPrincipal
+        inicio={<span className={cn('flex-none', !u.activo && 'opacity-60')}><Burbuja nombre={u.nombre || u.username} foto={u.foto} punto={on} /></span>}
+        nombre={<span className={cn(!u.activo && 'opacity-60')}>{u.nombre || u.username}</span>}
+        junto={<>
+          {esYo && <Insignia tono="info">Tú</Insignia>}
+          {u.medico && <Link className="no-underline" to={`/medicos/${u.medico}`} title="Abrir su consultorio en Médicos" onClick={(e) => e.stopPropagation()}><Insignia icono="stethoscope">Médico</Insignia></Link>}
+        </>}
+        detalle={<span className="wrap-anywhere">@{u.username} · {u.email}</span>} />
+      <Celda etiqueta="Rol"><span className={cn(!u.activo && 'opacity-60')}><Insignia color={r[2]} icono={r[1]}>{r[0]}</Insignia></span></Celda>
+      <Celda etiqueta="Seguridad">
+        <span className="flex flex-wrap gap-1">
           {u.dosfa ? <Sg c="ok" ico="smartphone" t="Verificación en dos pasos activa" />
-            : <Sg c={u.dosfaExigida ? 'err' : 'off'} ico="smartphone" t={u.dosfaExigida ? 'Su rol exige verificación en dos pasos: la configurará al entrar' : 'Sin verificación en dos pasos'} />}
+            : <Sg c={u.dosfaExigida ? 'peligro' : 'neutro'} ico="smartphone" t={u.dosfaExigida ? 'Su rol exige verificación en dos pasos: la configurará al entrar' : 'Sin verificación en dos pasos'} />}
           {u.google && <Sg c="info" ico="globe" t="Puede entrar con Google" />}
-          {u.bloqueado && <Sg c="err" ico="lock-keyhole" t="Bloqueada por intentos fallidos" />}
-          {u.cambioPendiente && <Sg c="warn" ico="key-round" t="Debe cambiar su contraseña al entrar" />}
-          {u.invitacionPendiente && <Sg c="warn" ico="mail" t="Aún no aceptó la invitación" />}
-        </div>
-      </div>
-      <div><span className="ck-fila__lbl">Actividad</span>
-        {on ? <span className="eco-gu-on"><i /> Conectado ahora</span>
-          : <span className="eco-gu-act">{u.ultimoAcceso ? `Entró ${hace(u.ultimoAcceso)}` : u.invitacionPendiente ? 'Invitación enviada' : 'Nunca ha entrado'}</span>}
+          {u.bloqueado && <Sg c="peligro" ico="lock-keyhole" t="Bloqueada por intentos fallidos" />}
+          {u.cambioPendiente && <Sg c="aviso" ico="key-round" t="Debe cambiar su contraseña al entrar" />}
+          {u.invitacionPendiente && <Sg c="aviso" ico="mail" t="Aún no aceptó la invitación" />}
+        </span>
+      </Celda>
+      <Celda etiqueta="Actividad">
+        {on ? <Insignia tono="ok" punto>Conectado ahora</Insignia>
+          : <span className="text-sm text-muted-foreground">{u.ultimoAcceso ? `Entró ${hace(u.ultimoAcceso)}` : u.invitacionPendiente ? 'Invitación enviada' : 'Nunca ha entrado'}</span>}
         {disp && (u.rol === 'superadmin' || esYo ? (
-          <small className="eco-gu-lim" title="El superadministrador no tiene límite"><Icono n="monitor-smartphone" /> {disp}</small>
+          <small className={PEQUENO} title="El superadministrador no tiene límite"><Icono n="monitor-smartphone" /> {disp}</small>
         ) : (
-          <Link className="eco-gu-lim" to={`/perfil/${u.id}?tab=seguridad`} title={lim ? `Puede tener ${lim} dispositivo(s) a la vez. Clic para cambiarlo.` : 'Sin límite de dispositivos. Clic para cambiarlo.'}>
+          <Link className={cn(PEQUENO, 'no-underline hover:text-primary hover:underline focus-visible:text-primary pointer-coarse:min-h-12')} to={`/perfil/${u.id}?tab=seguridad`} title={lim ? `Puede tener ${lim} dispositivo(s) a la vez. Toca para cambiarlo.` : 'Sin límite de dispositivos. Toca para cambiarlo.'}>
             <Icono n="monitor-smartphone" /> {disp}
           </Link>
         ))}
-      </div>
-      <div><span className="ck-fila__lbl">Estado</span>
-        <span className={`ck-tag${u.activo ? ' ck-tag--ok' : ''}`}>{u.activo ? 'Activa' : 'Inactiva'}</span>
-      </div>
-      <div className="ck-fila__acts">
+      </Celda>
+      <Celda etiqueta="Estado"><Insignia tono={u.activo ? 'ok' : 'neutro'}>{u.activo ? 'Activa' : 'Inactiva'}</Insignia></Celda>
+      <CeldaAcciones>
           <BotonIcono icono="user-round" etiqueta={`Ver perfil de ${u.nombre || u.username}`} onClick={() => navegar(esYo ? '/perfil' : `/perfil/${u.id}`)} />
           {!esYo && (
             <>
@@ -111,7 +106,7 @@ export function FilaUsuario({ u, i, yo, hacer, editar, temporal, permisos, panel
               <BotonIcono icono="ellipsis-vertical" etiqueta="Más acciones" onClick={(e) => menu(e.currentTarget)} />
             </>
           )}
-      </div>
-    </div>
+      </CeldaAcciones>
+    </FilaKit>
   );
 }

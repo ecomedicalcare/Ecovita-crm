@@ -1,7 +1,9 @@
-import { useEffect, useRef, useState, type ReactElement } from 'react';
+import { useEffect, useState, type ReactElement } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { RANGOS_REP, TABS_REP, type DatosRep, type RangoRep, type TabRep } from '@ecovita/shared';
-import { AccionesCabecera, type ItemMenu, Boton, BotonIcono, Contador, Icono, PestanasGoo, toast, Deslizable } from '@/kit';
+import { Chip } from '@/components/ecognia/Chips';
+import { AccionesCabecera, type ItemMenu, Boton, BotonIcono, CabeceraPagina, Cargando, Fecha, Icono, Pagina, PestanasGoo, TarjetaCifra, cambioCifra, nf, toast, Deslizable } from '@/kit';
+import { cn } from '@/lib/utils';
 import { useAuth } from '@/auth/AuthContext';
 import { useConsulta } from '@/lib/consulta';
 import * as api from './api';
@@ -13,8 +15,7 @@ import { PanelInventario } from './PanelInventario';
 import { PanelProduccion } from './PanelProduccion';
 import { PanelContables } from './PanelContables';
 import { PanelRrhh } from './PanelRrhh';
-import { rd } from './piezas';
-import '@/kit/estilos/modulos/reportes.css';
+import { ErrorRep, rd } from './piezas';
 
 /**
  * Finanzas › Reportes (R16 del CRM), migrado en rep-1 (`docs/plan-reportes.md`): encabezado con Excel, PDF y ⋯;
@@ -35,7 +36,6 @@ export default function PaginaReportes() {
   // rep-2: «Comerciales» con «Ver facturas» o «Ver contabilidad»; el resto, con el permiso de su bloque
   const tabs = TABS_REP.filter(([k]) => k === 'resumen' || (k === 'comercial' ? verCom : k === 'inventario' ? puede('puede_ver_inventario') : k === 'produccion' ? puede('puede_ver_facturas') || puede('puede_supervisar_caja') : k === 'contables' ? puede('puede_ver_contabilidad') : k === 'rrhh' ? puede('puede_ver_nomina') || puede('puede_ver_honorarios') : !P || P[k as keyof typeof P]));
   const tab = (tabs.some(([k]) => k === sp.get('tab')) ? sp.get('tab') : 'resumen') as TabRep;
-  const pulsoRef = useRef<HTMLElement>(null);
 
   // PDF (como el CRM): se pintan todas las pestañas juntas y se abre «Imprimir / Guardar como PDF»
   useEffect(() => {
@@ -54,46 +54,49 @@ export default function PaginaReportes() {
     P?.finanzas ? ['ingresos', 'hand-coins', 'Ingresos cobrados', 'finanzas', K?.ingresos?.v, true] : ['asistencia', 'activity', 'Asistencia', 'citas', K?.asistencia?.v, false],
     ['nuevos', 'user-plus', 'Pacientes nuevos', 'pacientes', K?.nuevos?.v, false]];
 
+  const panel = (k: TabRep) => (k === 'comercial' ? <PanelComercial f={f} /> : k === 'inventario' ? <PanelInventario /> : k === 'produccion' ? <PanelProduccion f={f} />
+    : k === 'contables' ? <PanelContables f={f} /> : k === 'rrhh' ? <PanelRrhh /> : (() => { const Pn = PANEL[k]; return <Pn d={d!} />; })());
+  const PANEL_CLASE = cn('flex min-w-0 flex-col gap-4', cargando && 'opacity-60 transition-opacity');
+
   return (
-    <div className={`ck-page rp-page ck-apilado${imprimir ? ' rp-imprimiendo' : ''}${cargando ? ' is-cargando' : ''}`}>
-      <header className="ck-header">
-        <div><h1 className="ck-title"><span className="ck-title__ico"><Icono n="chart-no-axes-combined" /></span> Reportes</h1>
-          <p className="ck-sub">{d ? <>{d.rango.etiqueta} · comparado con {dmy(d.rango.prev_desde)} – {dmy(d.rango.prev_hasta)}</> : 'Cargando período…'}</p></div>
-        <AccionesCabecera celular={[]} mas={menu}>
+    <Pagina>
+      <CabeceraPagina icono="chart-no-axes-combined" titulo="Reportes"
+        sub={d ? <>{d.rango.etiqueta} · comparado con {dmy(d.rango.prev_desde)} – {dmy(d.rango.prev_hasta)}</> : 'Cargando período…'}
+        acciones={<AccionesCabecera className="print:hidden" celular={[]} mas={menu}>
           <BotonIcono icono="refresh-cw" etiqueta="Actualizar datos" onClick={recargar} />
-          {P?.excel && <Boton variante={P.pdf ? 'ghost' : 'primary'} icono="file-spreadsheet" className="rp-ocultar-sm" onClick={() => void excel()}>Excel</Boton>}
+          {P?.excel && <Boton variante={P.pdf ? 'ghost' : 'primary'} icono="file-spreadsheet" className="max-md:hidden" onClick={() => void excel()}>Excel</Boton>}
           {P?.pdf && <Boton variante="primary" icono="file-down" onClick={pdf}>Exportar PDF</Boton>}
-        </AccionesCabecera>
-      </header>
-      <PestanasGoo etiqueta="Secciones del reporte" pestanas={tabs.map(([v, e, i]) => ({ valor: v, etiqueta: e, icono: i }))} activa={tab} onCambiar={(v) => poner({ tab: v })} />
+        </AccionesCabecera>} />
+      <div className="print:hidden"><PestanasGoo etiqueta="Secciones del reporte" pestanas={tabs.map(([v, e, i]) => ({ valor: v, etiqueta: e, icono: i }))} activa={tab} onCambiar={(v) => poner({ tab: v })} /></div>
 
       {/* RR. HH. tiene su propio rango de meses: el pulso del período no aplica (nom-9) */}
-      {tab !== 'rrhh' && <section ref={pulsoRef} className="ck-card ck-pulse rp-pulso" aria-label="Pulso del período" aria-live="polite">
-        {pulso.map(([k, ic, l, t, v, din]) => (
-          <button key={k} type="button" className="ck-pulse__cell rp-pulso__c" onClick={() => poner({ tab: tabs.some(([x]) => x === t) ? t : 'resumen' })}>
-            <span className="ck-lbl"><Icono n={ic} /> {l}</span>
-            <span className={`ck-big${din ? ' is-dinero' : ''}`}>{v === undefined ? '—' : din ? rd(v) : k === 'asistencia' ? `${v} %` : <Contador valor={v} />}</span>
-            {K?.[k as keyof typeof K]?.delta != null && <span className="ck-facts"><span className="ck-fact">{(K[k as keyof typeof K]!.delta ?? 0) > 0 ? '+' : ''}{K[k as keyof typeof K]!.delta}% vs. período anterior</span></span>}
-          </button>))}
+      {tab !== 'rrhh' && <section className="grid grid-cols-2 gap-2 xl:grid-cols-4" aria-label="Pulso del período" aria-live="polite">
+        {pulso.map(([k, ic, l, t, v, din]) => {
+          const delta = K?.[k as keyof typeof K]?.delta;
+          return <TarjetaCifra key={k} c={{ icono: ic, etiqueta: l, valor: v === undefined ? '—' : din ? rd(v) : k === 'asistencia' ? `${v} %` : nf(v),
+            titulo: `Ver ${l.toLowerCase()}`, onClick: () => poner({ tab: tabs.some(([x]) => x === t) ? t : 'resumen' }),
+            cambio: delta != null ? cambioCifra(delta, { sufijo: ' vs. período anterior' }) : undefined }} />;
+        })}
       </section>}
 
-      {tab !== 'rrhh' && <div className="rp-barra" role="toolbar" aria-label="Período del reporte">
-        <Deslizable className="ck-chips rp-rangos">{RANGOS_REP.map(([k, l]) => (
-          <button key={k} type="button" className={`ck-chip${(k === 'custom' ? custom : f.rango === k && !custom) ? ' is-active' : ''}`} aria-pressed={k === 'custom' ? custom : f.rango === k}
-            onClick={() => { if (k === 'custom') { setCustom(true); return; } setCustom(false); poner({ rango: k, desde: '', hasta: '' }); }}>
-            {k === 'custom' && <Icono n="calendar-range" />} {l}</button>))}</Deslizable>
-        {custom && <div className="rp-custom">
-          <input type="date" className="ck-input" aria-label="Desde" value={cd} onChange={(e) => setCd(e.target.value)} /><span aria-hidden="true">—</span>
-          <input type="date" className="ck-input" aria-label="Hasta" value={ch} onChange={(e) => setCh(e.target.value)} />
-          <Boton variante="primary" tamano="sm" onClick={() => { if (!cd || !ch) { toast('warn', 'Elige las dos fechas del período personalizado.'); return; } poner({ rango: 'custom', desde: cd, hasta: ch }); }}>Aplicar</Boton>
+      {tab !== 'rrhh' && <div className="flex flex-wrap items-center gap-x-4 gap-y-2 print:hidden" role="toolbar" aria-label="Período del reporte">
+        <Deslizable className="flex min-w-0 flex-1 gap-2 overflow-x-auto *:flex-none">{RANGOS_REP.map(([k, l]) => {
+          const activo = k === 'custom' ? custom : f.rango === k && !custom;
+          return <Chip key={k} seleccionado={activo} aria-pressed={activo} icono={k === 'custom' ? 'calendar-range' : undefined}
+            onClick={() => { if (k === 'custom') { setCustom(true); return; } setCustom(false); poner({ rango: k, desde: '', hasta: '' }); }}>{l}</Chip>;
+        })}</Deslizable>
+        {custom && <div className="flex flex-wrap items-end gap-2">
+          <Fecha aria-label="Desde" className="w-44" valor={cd} onCambiar={setCd} /><span aria-hidden="true" className="pb-2">—</span>
+          <Fecha aria-label="Hasta" className="w-44" valor={ch} onCambiar={setCh} />
+          <Boton variante="soft" onClick={() => { if (!cd || !ch) { toast('warn', 'Elige las dos fechas del período personalizado.'); return; } poner({ rango: 'custom', desde: cd, hasta: ch }); }}>Aplicar</Boton>
         </div>}
-        {d && <span className="rp-generado"><Icono n="clock" /> Actualizado {new Date(d.generado).toLocaleTimeString('es-DO', { hour: '2-digit', minute: '2-digit' })}</span>}
+        {d && <span className="inline-flex items-center gap-1 text-xs text-muted-foreground [&_svg]:size-3.5"><Icono n="clock" /> Actualizado {new Date(d.generado).toLocaleTimeString('es-DO', { hour: '2-digit', minute: '2-digit' })}</span>}
       </div>}
 
-      {error && <div className="ck-card rp-error" role="alert"><Icono n="triangle-alert" /><span>{error}</span><Boton variante="ghost" tamano="sm" icono="rotate-ccw" onClick={recargar}>Reintentar</Boton></div>}
-      {!d ? <div className="eco-esqueleto" aria-busy="true"><i /><i /><i /></div>
-        : imprimir ? tabs.map(([k, e]) => <section key={k} className="rp-panel rp-panel--imp"><h2 className="rp-imp-t">{e}</h2>{k === 'comercial' ? <PanelComercial f={f} /> : k === 'inventario' ? <PanelInventario /> : k === 'produccion' ? <PanelProduccion f={f} /> : k === 'contables' ? <PanelContables f={f} /> : k === 'rrhh' ? <PanelRrhh /> : (() => { const Pn = PANEL[k]; return <Pn d={d} />; })()}</section>)
-          : <section className="rp-panel" role="tabpanel" aria-label={tabs.find(([k]) => k === tab)?.[1]}>{tab === 'comercial' ? <PanelComercial f={f} /> : tab === 'inventario' ? <PanelInventario /> : tab === 'produccion' ? <PanelProduccion f={f} /> : tab === 'contables' ? <PanelContables f={f} /> : tab === 'rrhh' ? <PanelRrhh /> : (() => { const Pn = PANEL[tab]; return <Pn d={d} />; })()}</section>}
-    </div>
+      {error && <div className="print:hidden"><ErrorRep txt={error} reintentar={recargar} /></div>}
+      {!d ? <Cargando n={3} />
+        : imprimir ? tabs.map(([k, e]) => <section key={k} className={cn(PANEL_CLASE, 'print:break-before-page print:first-of-type:break-before-auto')}><h2 className="m-0 hidden text-lg print:block">{e}</h2>{panel(k)}</section>)
+          : <section className={PANEL_CLASE} role="tabpanel" aria-label={tabs.find(([k]) => k === tab)?.[1]}>{panel(tab)}</section>}
+    </Pagina>
   );
 }

@@ -1,8 +1,8 @@
 import { useCallback, useState } from 'react';
-import { Link, Navigate, useParams, useSearchParams } from 'react-router-dom';
+import { Navigate, useParams, useSearchParams } from 'react-router-dom';
 import type { DatosPerfil } from '@ecovita/shared';
 import { useAuth } from '@/auth/AuthContext';
-import { Icono, PestanasGoo, Vacio, clasesBoton, type PestanaGoo } from '@/kit';
+import { BotonEnlace, Cargando, Pagina, PestanasGoo, Vacio, type PestanaGoo } from '@/kit';
 import { invalidar, useConsulta } from '@/lib/consulta';
 import { Cabecera } from '../Cabecera';
 import { Resumen } from '../Resumen';
@@ -15,7 +15,7 @@ import { SeguridadUsuario } from './SeguridadUsuario';
 import { baseUsuario, leerUsuario } from './api';
 
 /**
- * Perfil de otra persona = perfil.php?id=X (solo superadministrador): Resumen · Datos (con el rol) · Seguridad (con
+ * Perfil de otra persona (solo superadministrador): Resumen · Datos (con el rol) · Seguridad (con
  * «Administrar cuenta») · Permisos (solo aquí) · Actividad. Tu propia cuenta se abre en Mi perfil. Ficha: docs/modulos/perfil.md.
  */
 const ACENTO = 'var(--ck-acc)';
@@ -43,15 +43,13 @@ export function PaginaUsuario() {
   if (propia) return <Navigate to="/perfil" replace />;
   if (!Number.isInteger(id) || id <= 0) return <Vacio icono="user-x" titulo="Usuario no encontrado" error />;
   if (error && !d) return <Vacio icono="user-x" titulo="No se pudo cargar el perfil" detalle={error} error />;
-  if (!d) return <div className="eco-esqueleto" aria-busy="true"><i /><i /><i /></div>;
+  if (!d) return <Pagina clase="min-h-0 p-0"><Cargando /></Pagina>;
 
   return (
     <BasePerfil.Provider value={baseUsuario(id)}>
-      <div className="ck-page eco-pf" style={{ padding: 0, minHeight: 0 }}>
+      <Pagina clase="min-h-0 p-0">
         <Cabecera d={d}>
-          <Link to="/perfil" className={`${clasesBoton('soft', 'sm')} eco-pf-hero__volver`}>
-            <Icono n="arrow-left" /> Mi perfil
-          </Link>
+          <BotonEnlace variante="soft" tamano="sm" icono="arrow-left" href="/perfil">Mi perfil</BotonEnlace>
         </Cabecera>
         <PestanasGoo
           pestanas={PESTANAS}
@@ -67,7 +65,7 @@ export function PaginaUsuario() {
             actividad: <Actividad />,
           }}
         />
-      </div>
+      </Pagina>
     </BasePerfil.Provider>
   );
 }

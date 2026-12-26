@@ -1,7 +1,7 @@
 import { useCallback } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { VISTAS_COM, type ComercialRep, type VistaCom } from '@ecovita/shared';
-import { Boton, Icono, toast, usePaleta } from '@/kit';
+import { Boton, Icono, toast, usePaleta, Cargando } from '@/kit';
 import { useAuth } from '@/auth/AuthContext';
 import { api } from '@/lib/api';
 import { useConsulta } from '@/lib/consulta';
@@ -9,9 +9,10 @@ import { guardar } from '../docmed/pdf/bytes';
 import { Grafica } from './Grafica';
 import { GraficaBarras } from '@/kit/graficas';
 const rdLocal = (v: number) => `RD$ ${v.toLocaleString('es-DO', { maximumFractionDigits: 0 })}`;
-import { Kpi, Leyenda, corto, etqFecha, rd } from './piezas';
+import { Kpi, Leyenda, corto, etqFecha, rd, Tarjeta, Vacio, ErrorRep, BarraVistas } from './piezas';
 import { TablaAntiguedad, TablaComercial, columnas } from './TablaComercial';
 import type { FiltroRep } from './api';
+import { NOTA, KPIS as FILA_KPIS } from './clases';
 
 /**
  * Pestaña Comerciales (rep-2, como Reportes comerciales de Kontab): Ventas, Compras, Por cliente, Por proveedor,
@@ -52,25 +53,20 @@ export function PanelComercial({ f }: { f: FiltroRep }) {
     toast('ok', 'CSV generado.');
   };
 
-  if (!vistas.length) return <div className="ck-card rp-sinpermiso"><Icono n="lock" /><p>Los reportes comerciales piden «Ver facturas» o «Ver contabilidad».</p></div>;
+  if (!vistas.length) return <Vacio txt="Los reportes comerciales piden «Ver facturas» o «Ver contabilidad»." />;
   return <>
-    <div className="rp-subbarra">
-      <div className="ck-chips" role="group" aria-label="Reporte comercial">{vistas.map(([k, t, i]) => (
-        <button key={k} type="button" className={`ck-chip${v === k ? ' is-active' : ''}`} aria-pressed={v === k} onClick={() => poner(k)}><Icono n={i} /> {t}</button>))}</div>
-      <Boton variante="ghost" tamano="sm" icono="download" disabled={!d} onClick={csv}>CSV</Boton>
-    </div>
-    {error && <div className="ck-card rp-error" role="alert"><Icono n="triangle-alert" /><span>{error}</span></div>}
-    {!d ? <div className="eco-esqueleto" aria-busy="true"><i /><i /></div> : <>
-      {KPIS[v] && <div className="rp-kpis">{KPIS[v]!.map(([k, t, i]) => <Kpi key={k} etiqueta={t} icono={i} k={d.kpis[k]} />)}</div>}
-      {d.serie && d.serie.length > 0 && <article className="ck-card rp-card"><header className="rp-card__head"><h2><Icono n="chart-column" /> {v === 'ventas' ? 'Facturado y notas de crédito' : 'Comprado y pagado'}</h2>
-        <span className="rp-card__hint">{d.rango.etiqueta}</span></header>
+    <BarraVistas etiqueta="Reporte comercial" vistas={vistas} activa={v} onCambiar={poner} csv={{ ok: !!d, fn: csv }} />
+    {error && <ErrorRep txt={error} />}
+    {!d ? <Cargando n={2} /> : <>
+      {KPIS[v] && <div className={FILA_KPIS}>{KPIS[v]!.map(([k, t, i]) => <Kpi key={k} etiqueta={t} icono={i} k={d.kpis[k]} />)}</div>}
+      {d.serie && d.serie.length > 0 && <Tarjeta icono="chart-column" titulo={v === 'ventas' ? 'Facturado y notas de crédito' : 'Comprado y pagado'} hint={d.rango.etiqueta}>
         <GraficaBarras cfg={graf} clave="rep:comercial" etiqueta={v === 'ventas' ? 'Facturado y notas de crédito por fecha' : 'Comprado y pagado por fecha'} formato={rdLocal} />
-        <Leyenda items={[[pal[0]!, v === 'ventas' ? 'Facturado' : 'Comprado'], [pal[3] ?? pal[1]!, v === 'ventas' ? 'Notas de crédito' : 'Pagado']]} /></article>}
+        <Leyenda items={[[pal[0]!, v === 'ventas' ? 'Facturado' : 'Comprado'], [pal[3] ?? pal[1]!, v === 'ventas' ? 'Notas de crédito' : 'Pagado']]} /></Tarjeta>}
       {d.antiguedad ? <>
         {d.antiguedad.cxc && <TablaAntiguedad titulo="Cuentas por cobrar" cuenta="Cliente" x={d.antiguedad.cxc} />}
         {d.antiguedad.cxp && <TablaAntiguedad titulo="Cuentas por pagar" cuenta="Proveedor" x={d.antiguedad.cxp} />}
       </> : <TablaComercial d={d} />}
-      <p className="rp-nota"><Icono n="info" /> {d.nota}{v === 'ventas' && d.kpis.total ? ` Total del período: ${rd(d.kpis.total.v)}.` : ''}</p>
+      <p className={NOTA}><Icono n="info" /> {d.nota}{v === 'ventas' && d.kpis.total ? ` Total del período: ${rd(d.kpis.total.v)}.` : ''}</p>
     </>}
   </>;
 }

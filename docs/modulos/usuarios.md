@@ -112,3 +112,14 @@ Propio del módulo (acento `#4338ca`): tarjetas del pulso, etiqueta del rol, se�
   una persona se eligen en su fila › «Panel principal».
 - Una cuenta sin `origen` anotado ya sale en la lista.
 - «Permisos por defecto», la cabecera y «Panel principal» pasaron a Tailwind; el resto de la pantalla sigue en su ronda.
+
+## Parte B · Interfaz M0–M7 (26-dic-2026)
+Módulo 13 de `docs/plan-ui-por-modulo.md` (los chicos), junto con Usuarios, Perfil, Contactos, Seguros, Reportes, Ayuda,
+Certificación y la copia de pacientes.
+- **M1:** sin hoja CSS propia ni clases `ck-*`; piezas del kit (Pagina, CabeceraPagina, Tabla, TarjetaCifra, Campo,
+  Seleccion, Fecha, Insignia, Aviso, Chip, Vacio, Paginacion). Tokens en `estilos/tokens-finanzas.css`.
+- **M2:** barras y mapas de calor con `GraficaBarras`/`MapaCalor` (2D·3D); rankings con `ListaBarras`.
+- **M4:** usuarios sin salto (CLS 0,164 → 0,011); Mi perfil carga Seguridad y Actividad aparte; Certificación precarga.
+- **M7:** guardian-espaciado aplicado (una acción principal, relleno igual, radios internos menores); pruebas
+  `packages/shared/test/contactos-seguros.test.ts`, `seguros-redondeo.test.ts`, `apps/web/test/m13-reportes-perfil.test.ts`
+  y `e2e/flujos/61-modulo13-pantallas.spec.ts`.

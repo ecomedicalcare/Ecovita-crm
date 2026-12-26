@@ -1,0 +1,30 @@
+/*
+ * Centro de ayuda y Centro legal (Parte B · M1, 26-dic-2026): lo que no tiene clase de Tailwind directa. Reemplaza
+ * kit/estilos/ecovita/soporte.css (prefijo sp-).
+ */
+
+@theme {
+  /* Tarjetas de módulos: tantas columnas como quepan, de 15rem como mínimo (una sola en el celular). */
+  --grid-template-columns-ayuda-mods: repeat(auto-fill, minmax(min(100%, 15rem), 1fr));
+  /* Atajos: columnas de 19rem; contacto: tarjetas de 20rem; derechos del Centro legal: de 12rem. */
+  --grid-template-columns-ayuda-atajos: repeat(auto-fill, minmax(min(100%, 19rem), 1fr));
+  --grid-template-columns-ayuda-contacto: repeat(auto-fit, minmax(min(100%, 20rem), 1fr));
+  --grid-template-columns-legal-derechos: repeat(auto-fit, minmax(min(100%, 12rem), 1fr));
+}
+
+@theme {
+  /* Certificación e-CF: los pasos a la izquierda (15–18rem) y el paso abierto a la derecha, desde escritorio. */
+  --grid-template-columns-cert-dos: minmax(15rem, 18rem) minmax(0, 1fr);
+}
+
+@theme {
+  /* Mi perfil: puntos del chequeo de seguridad, en columnas de 220px como mínimo. */
+  --grid-template-columns-perfil-checks: repeat(auto-fill, minmax(min(100%, 13.75rem), 1fr));
+  /* Mi perfil: permisos por módulo de otra persona, en tarjetas de 15rem como mínimo. */
+  --grid-template-columns-perfil-permisos: repeat(auto-fill, minmax(min(100%, 15rem), 1fr));
+}
+
+@theme {
+  /* Código de 6 dígitos de la verificación en dos pasos: cifras separadas para leerlas de un vistazo. */
+  --tracking-otp: 0.4em;
+}

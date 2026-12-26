@@ -38,7 +38,7 @@ export function ReportesNomina({ detalle, abrirFicha }: { detalle: boolean; abri
         {conRango && <CampoControl etiqueta="Agrupar por">
           <Seleccion valor={v.por} onCambiar={(v) => poner({ por: v as AgruparCosto })} opciones={[...grupos.map((g) => ({ valor: String(g), etiqueta: NOMBRE_AGRUPAR[g] }))]} />
         </CampoControl>}
-        <Boton icono="file-spreadsheet" onClick={() => void exportarReporteNom(v).catch(fallo)}>Exportar a Excel</Boton>
+        <Boton icono="file-spreadsheet" onClick={() => void exportarReporteNom(v).catch(fallo)}>Exportar CSV</Boton>
         <Boton icono="printer" onClick={() => void imprimirReporteNom(v).catch(fallo)}>Imprimir</Boton>
       </BarraHerramientas>
       {error && !r ? <Vacio error icono="wifi-off" titulo="No se pudo cargar el reporte" detalle={String(error)} />

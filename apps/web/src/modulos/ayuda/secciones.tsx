@@ -1,7 +1,9 @@
 import { Fragment, useState, type ReactNode } from 'react';
 import { Link } from 'react-router-dom';
 import { DESCRIPCION_MODULO, NOVEDADES_AYUDA, PREGUNTAS_AYUDA } from '@ecovita/shared';
-import { Boton, BotonEnlace, Icono, toast } from '@/kit';
+import { Boton, BotonEnlace, CampoArea, Icono, Tarjeta, toast } from '@/kit';
+import { Insignia } from '@/components/ecognia/Insignias';
+import { ENLACE, ICONO_ACENTO, PARTE, REJILLA, TECLA } from './clases';
 import { rutaDe, type Atajo, type ModuloCrm } from '@/marco/catalogo';
 
 /** Piezas del Centro de ayuda: módulos, preguntas, atajos, novedades y contacto. */
@@ -15,12 +17,14 @@ export function Modulos({ mods, q }: { mods: ModuloCrm[]; q: string }) {
   const vis = mods.filter((m) => !q || coincide(q, m.l, DESCRIPCION_MODULO[m.k] ?? '', m.kw ?? ''));
   if (!vis.length) return null;
   return (
-    <ul className="sp-mods">
+    <ul className={REJILLA}>
       {vis.map((m) => (
-        <li key={m.k}><Link className="ck-card sp-mod" to={rutaDe(m)}>
-          <span className="sp-mod__ico"><Icono n={m.i} /></span>
-          <span><b>{m.l}</b><small>{DESCRIPCION_MODULO[m.k] ?? m.g}</small></span>
-        </Link></li>
+        <li key={m.k}><Tarjeta libre como="div" clase="h-full transition duration-200 hover:-translate-y-0.5 hover:shadow-md has-focus-visible:-translate-y-0.5 motion-reduce:transition-none">
+          <Link className="flex h-full min-h-12 items-start gap-2 p-4 text-foreground no-underline" to={rutaDe(m)}>
+            <span className={ICONO_ACENTO}><Icono n={m.i} /></span>
+            <span className={PARTE}><b className="block">{m.l}</b><small className="block leading-snug text-muted-foreground">{DESCRIPCION_MODULO[m.k] ?? m.g}</small></span>
+          </Link>
+        </Tarjeta></li>
       ))}
     </ul>
   );
@@ -30,14 +34,17 @@ export function Preguntas({ q }: { q: string }) {
   const vis = PREGUNTAS_AYUDA.filter(([p, r]) => !q || coincide(q, p, r));
   if (!vis.length) return null;
   return (
-    <div className="ck-card sp-faq">
+    <Tarjeta libre clase="divide-y divide-border py-1">
       {vis.map(([p, r, ic], i) => (
-        <details key={p} className="sp-faq__it" open={!!q || i === 0}>
-          <summary><span className="sp-faq__ico"><Icono n={ic} /></span><span>{p}</span><Icono n="chevron-down" /></summary>
-          <p className="sp-faq__a">{conNegrita(r)}</p>
+        <details key={p} className="group" open={!!q || i === 0}>
+          <summary className="flex min-h-12 cursor-pointer list-none items-center gap-2 p-4 font-semibold text-foreground [&::-webkit-details-marker]:hidden">
+            <span className="inline-grid flex-none text-primary [&_svg]:size-4"><Icono n={ic} /></span><span className={`flex-1 ${PARTE}`}>{p}</span>
+            <Icono n="chevron-down" className="size-4 flex-none text-muted-foreground transition-transform duration-200 group-open:rotate-180 motion-reduce:transition-none" />
+          </summary>
+          <p className={`m-0 pr-4 pb-4 pl-11 leading-relaxed text-muted-foreground ${PARTE}`}>{conNegrita(r)}</p>
         </details>
       ))}
-    </div>
+    </Tarjeta>
   );
 }
 
@@ -53,21 +60,24 @@ export function Atajos({ atajos, q }: { atajos: Atajo[]; q: string }) {
   const filas = [...fijos, ...atajos.map((a): [string[], string] => [['G', a.k], `Abrir ${a.l}`])].filter(([t, x]) => !q || coincide(q, t.join(' '), x, 'atajo tecla'));
   if (!filas.length) return null;
   return (
-    <dl className="ck-card sp-keys">
-      {filas.map(([t, x]) => <div key={t.join('+') + x} className="sp-key"><dt>{t.map((k) => <kbd key={k}>{k}</kbd>)}</dt><dd>{x}</dd></div>)}
-    </dl>
+    <Tarjeta libre clase="px-4 py-2">
+      <dl className="m-0 grid grid-cols-ayuda-atajos gap-x-6">
+        {filas.map(([t, x]) => <div key={t.join('+') + x} className="flex min-w-0 items-center gap-3 border-b border-border py-2">
+          <dt className="flex flex-none flex-wrap gap-1">{t.map((k) => <kbd key={k} className={TECLA}>{k}</kbd>)}</dt><dd className={`m-0 text-foreground ${PARTE}`}>{x}</dd></div>)}
+      </dl>
+    </Tarjeta>
   );
 }
 
 export function Novedades() {
   return (
-    <ol className="sp-nov">
+    <ol className="m-0 grid list-none gap-2 p-0">
       {NOVEDADES_AYUDA.map(([v, f, ic, items], i) => (
-        <li key={v} className="ck-card sp-nov__it">
-          <span className="sp-nov__ico"><Icono n={ic} /></span>
-          <div><h3>{v} {i === 0 && <span className="ck-tag">Lo último</span>}</h3><small>{f}</small>
-            <ul>{items.map((x) => <li key={x}>{x}</li>)}</ul></div>
-        </li>
+        <li key={v}><Tarjeta libre como="article" clase="flex gap-3 p-4">
+          <span className={ICONO_ACENTO}><Icono n={ic} /></span>
+          <div className="min-w-0"><h3 className="m-0 flex flex-wrap items-center gap-2 text-base">{v} {i === 0 && <Insignia tono="info">Lo último</Insignia>}</h3><small className="text-muted-foreground">{f}</small>
+            <ul className="mt-2 mb-0 list-disc pl-4 leading-normal text-foreground">{items.map((x) => <li key={x}>{x}</li>)}</ul></div>
+        </Tarjeta></li>
       ))}
     </ol>
   );
@@ -80,29 +90,30 @@ export function Contacto({ c, admin }: { c: Clinica | undefined; admin: boolean 
   const reporte = () => `${txt.trim()}${tecnico()}`;
   const copiar = async () => { try { await navigator.clipboard.writeText(reporte()); toast('ok', 'Reporte copiado.'); } catch { toast('error', 'No se pudo copiar.'); } };
   const tel = (c?.telefono ?? '').replace(/[^0-9+]/g, ''), wa = (c?.whatsapp ?? '').replace(/\D/g, '');
+  const fila = 'flex min-w-0 items-start gap-2 [&>:last-child]:min-w-0 [&>:last-child]:wrap-anywhere [&>svg]:mt-0.5 [&>svg]:size-4 [&>svg]:flex-none';
+  const titulo = 'm-0 flex items-center gap-2 text-base wrap-anywhere [&_svg]:size-4';
   return (
-    <div className="sp-contact">
-      <div className="ck-card sp-contact__card">
-        <h3><Icono n="building-2" /> {c?.clinica ?? 'La clínica'}</h3>
-        <ul className="sp-contact__list">
-          {c?.telefono && <li><Icono n="phone" /><a href={`tel:${tel}`}>{c.telefono}</a></li>}
-          {wa && <li><Icono n="message-circle" /><a href={`https://wa.me/${wa}`} target="_blank" rel="noopener">{c?.whatsapp}</a></li>}
-          {c?.correo && <li><Icono n="mail" /><a href={`mailto:${c.correo}`}>{c.correo}</a></li>}
-          {c?.direccion && <li><Icono n="map-pin" /><span>{c.direccion}</span></li>}
-          {c && !c.telefono && !c.correo && !wa && <li className="ck-muted"><Icono n="info" /><span>Los datos de contacto se completan en {admin ? <Link to="/configuracion">Configuraciones</Link> : 'Configuraciones'} › Mi empresa.</span></li>}
+    <div className="grid grid-cols-ayuda-contacto gap-4">
+      <Tarjeta>
+        <h3 className={titulo}><Icono n="building-2" /> {c?.clinica ?? 'La clínica'}</h3>
+        <ul className="m-0 grid list-none gap-2 p-0">
+          {c?.telefono && <li className={fila}><Icono n="phone" /><a className={ENLACE} href={`tel:${tel}`}>{c.telefono}</a></li>}
+          {wa && <li className={fila}><Icono n="message-circle" /><a className={ENLACE} href={`https://wa.me/${wa}`} target="_blank" rel="noopener">{c?.whatsapp}</a></li>}
+          {c?.correo && <li className={fila}><Icono n="mail" /><a className={ENLACE} href={`mailto:${c.correo}`}>{c.correo}</a></li>}
+          {c?.direccion && <li className={fila}><Icono n="map-pin" /><span>{c.direccion}</span></li>}
+          {c && !c.telefono && !c.correo && !wa && <li className={`${fila} text-muted-foreground`}><Icono n="info" /><span>Los datos de contacto se completan en {admin ? <Link className={ENLACE} to="/configuracion">Configuraciones</Link> : 'Configuraciones'} › Mi empresa.</span></li>}
         </ul>
-        <p className="sp-contact__hint">Para accesos, permisos o cuentas bloqueadas, habla con un administrador del sistema.</p>
-      </div>
-      <div className="ck-card sp-contact__card">
-        <h3><Icono n="bug" /> Reportar un problema</h3>
-        <p>Describe qué pasó. Se agregan solos los datos técnicos (pantalla, navegador y fecha). <b>No incluyas datos de pacientes.</b></p>
-        <textarea className="ck-input" rows={4} maxLength={1500} value={txt} onChange={(e) => setTxt(e.target.value)} aria-label="Qué pasó"
-          placeholder="Ej.: al guardar una cita en la Agenda sale «Error de conexión»…" />
-        <div className="sp-contact__acts">
+        <p className="m-0 text-sm text-muted-foreground">Para accesos, permisos o cuentas bloqueadas, habla con un administrador del sistema.</p>
+      </Tarjeta>
+      <Tarjeta>
+        <h3 className={titulo}><Icono n="bug" /> Reportar un problema</h3>
+        <CampoArea etiqueta="Qué pasó" ayuda="Se agregan solos los datos técnicos (pantalla, navegador y fecha). No incluyas datos de pacientes." rows={4} maxLength={1500}
+          value={txt} onChange={(e) => setTxt(e.target.value)} placeholder="Ej.: al guardar una cita en la Agenda sale «Error de conexión»…" contador="cerca" />
+        <div className="flex flex-wrap justify-end gap-2">
           <Boton variante="ghost" tamano="sm" icono="copy" disabled={!txt.trim()} onClick={() => void copiar()}>Copiar reporte</Boton>
           {c?.correo && <BotonEnlace variante="primary" tamano="sm" icono="send" href={txt.trim() ? `mailto:${c.correo}?subject=${encodeURIComponent('Reporte de un problema en Ecognia')}&body=${encodeURIComponent(reporte())}` : undefined}>Enviar por correo</BotonEnlace>}
         </div>
-      </div>
+      </Tarjeta>
     </div>
   );
 }

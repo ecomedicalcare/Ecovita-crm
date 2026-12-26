@@ -1,13 +1,13 @@
 import { useEffect, useMemo, useState } from 'react';
 import { useLocation } from 'react-router-dom';
 import { esSuperAdmin, tienePermiso } from '@ecovita/shared';
-import { Icono, PestanasGoo } from '@/kit';
+import { Apilado, Buscador, CabeceraPagina, Icono, Pagina, PestanasGoo, Tarjeta } from '@/kit';
 import { api } from '@/lib/api';
 import { useConsulta } from '@/lib/consulta';
 import { useAuth } from '@/auth/AuthContext';
 import { MODULOS_MENU, atajosDe, puedeVer } from '@/marco/catalogo';
 import { Atajos, Contacto, Modulos, Novedades, Preguntas, type Clinica } from './secciones';
-import '@/kit/estilos/modulos/soporte.css';
+import { ENLACE, SUBTITULO } from './clases';
 
 /**
  * Centro de ayuda (ayuda.php del CRM, sl-1 de docs/plan-soporte-legal.md). Ya no abre el CRM viejo.
@@ -40,41 +40,36 @@ export function PaginaAyuda() {
   const cambiar = (v: string) => { setTab(v); history.replaceState(null, '', `#${v}`); };
 
   return (
-    <div className="ck-page sp-page ck-apilado">
+    <Pagina>
       {/* S8 (HOM-004): encabezado del kit (como Pacientes) y el buscador como barra de filtros */}
-      <header className="ck-header">
-        <div>
-          <h1 className="ck-title"><span className="ck-title__ico"><Icono n="life-buoy" /></span> Ayuda</h1>
-          <p className="ck-sub">Hola, {nombre}. Busca un módulo, una respuesta o un atajo; si no aparece, escríbenos desde Contacto.</p>
-        </div>
-      </header>
+      <CabeceraPagina icono="life-buoy" titulo="Ayuda" sub={`Hola, ${nombre}. Busca un módulo, una respuesta o un atajo; si no aparece, escríbenos desde Contacto.`} />
       {/* Secciones siempre visibles bajo el encabezado y antes del buscador; al escribir solo cambia el contenido (app-7 P1) */}
-      <PestanasGoo className="sp-tabs" etiqueta="Secciones de la ayuda" activa={tab} onCambiar={cambiar} pestanas={PESTANAS} />
-      <div className="ck-card p-2.5">
-        <div className="ck-search"><Icono n="search" />
-          <input id="spBuscar" type="search" className="ck-input" value={q} onChange={(e) => setQ(e.target.value)} placeholder="Ej.: contraseña, papelera, QR, atajos…" aria-label="Buscar en la ayuda" autoComplete="off" />
-          <span className="ck-kbd">/</span></div>
-      </div>
+      <PestanasGoo etiqueta="Secciones de la ayuda" activa={tab} onCambiar={cambiar} pestanas={PESTANAS} />
+      <Tarjeta libre clase="p-2">
+        <Buscador id="spBuscar" valor={q} onCambiar={setQ} placeholder="Ej.: contraseña, papelera, QR, atajos…" etiqueta="Buscar en la ayuda" tecla="/" />
+      </Tarjeta>
 
       {q.trim() ? <Resultados q={q.trim()} mods={mods} atajos={atajos} /> : <>
-        {tab === 'inicio' && <section aria-label="Tus módulos"><h2 className="sp-h2">Tus módulos</h2><Modulos mods={mods} q="" /></section>}
+        {tab === 'inicio' && <section aria-label="Tus módulos" className="grid gap-2"><h2 className={SUBTITULO}>Tus módulos</h2><Modulos mods={mods} q="" /></section>}
         {tab === 'faq' && <Preguntas q="" />}
         {tab === 'atajos' && <Atajos atajos={atajos} q="" />}
         {tab === 'novedades' && <Novedades />}
         {tab === 'contacto' && <Contacto c={clinica} admin={admin} />}
       </>}
-    </div>
+    </Pagina>
   );
 }
 
 function Resultados({ q, mods, atajos }: { q: string; mods: ReturnType<typeof MODULOS_MENU.filter>; atajos: ReturnType<typeof atajosDe> }) {
   const m = <Modulos mods={mods} q={q} />, f = <Preguntas q={q} />, a = <Atajos atajos={atajos} q={q} />;
   return (
-    <div className="ck-apilado" aria-live="polite">
-      <h2 className="sp-h2">Resultados para «{q}»</h2>
-      {m}{f}{a}
-      <p className="sp-vacio ck-muted"><Icono n="info" /> ¿No encuentras lo que buscas? Escríbenos desde <a href="#contacto">Contacto</a>.</p>
-    </div>
+    <Apilado aria-live="polite">
+      <h2 className={SUBTITULO}>Resultados para «{q}»</h2>
+      <div className="peer grid gap-6 empty:hidden">{m}{f}{a}</div>
+      {/* Sin coincidencias en ninguna sección: el contenedor queda vacío y aparece el aviso (BTN-7, 26-dic-2026) */}
+      <p className="m-0 hidden text-sm font-semibold text-foreground peer-empty:block">Sin resultados para «{q}».</p>
+      <p className="m-0 flex flex-wrap items-center gap-2 text-sm text-muted-foreground [&_svg]:size-4"><Icono n="info" /> ¿No encuentras lo que buscas? Escríbenos desde <a className={ENLACE} href="#contacto">Contacto</a>.</p>
+    </Apilado>
   );
 }
 

@@ -1,6 +1,8 @@
 import { useEffect, useMemo, useState } from 'react';
 import { cubreTarifa, type Ars, type TarifaArs } from '@ecovita/shared';
-import { Boton, Icono, Interruptor, Modal, nf, toast } from '@/kit';
+import { Input } from '@/components/ui/input';
+import { Boton, Buscador, Campo, Cargando, Interruptor, Modal, Seleccion, Vacio, nf, toast } from '@/kit';
+import { cn } from '@/lib/utils';
 import * as api from './api';
 
 /**
@@ -33,31 +35,34 @@ export function Tarifario({ ars, editable, onCerrar }: { ars: Ars | null; editab
       subtitulo={filas ? `${plan ? `Plan ${plan}: ` : ''}${con} de ${filas.length} estudios con cobertura${plan ? ' propia' : ''}. La cita la llena sola con esto.` : 'Cargando…'}
       pie={<><Boton onClick={onCerrar}>{editable ? 'Cancelar' : 'Cerrar'}</Boton>
         {editable && <Boton variante="primary" icono="save" ocupado={ocupado} disabled={!cambios.length} onClick={() => void guardar()}>Guardar{cambios.length ? ` (${cambios.length})` : ''}</Boton>}</>}>
-      <div className="sg-tar__plan">
-        <label className="ck-field"><span className="ck-label">Plan</span>
-          <select className="ck-select" value={nuevo !== null ? '+' : plan} disabled={cambios.length > 0} onChange={(e) => { if (e.target.value === '+') setNuevo(''); else { setNuevo(null); setPlan(e.target.value); } }}>
-            <option value="">General (todos los planes)</option>{[...new Set([...planes, ...(plan ? [plan] : [])])].map((p) => <option key={p} value={p}>{p}</option>)}
-            {editable && <option value="+">Otro plan…</option>}</select></label>
-        {nuevo !== null && <form className="sg-tar__nuevo" onSubmit={(e) => { e.preventDefault(); const p = nuevo.trim(); if (p) { setPlan(p); setNuevo(null); } }}>
-          <label className="ck-field"><span className="ck-label">Nombre del plan</span><input className="ck-input" autoFocus maxLength={60} value={nuevo} placeholder="Platino" onChange={(e) => setNuevo(e.target.value)} /></label>
-          <Boton type="submit" tamano="sm" disabled={!nuevo.trim()}>Usar</Boton></form>}
-        {cambios.length > 0 && <small className="ck-hint">Guarda o cancela los cambios para cambiar de plan.</small>}
+      <div className="grid gap-4">
+        <div className="flex flex-wrap items-end gap-x-4 gap-y-2">
+          <Seleccion etiqueta="Plan" className="min-w-0 flex-initial basis-64" valor={nuevo !== null ? '+' : plan} deshabilitada={cambios.length > 0}
+            onCambiar={(v) => { if (v === '+') setNuevo(''); else { setNuevo(null); setPlan(v); } }}
+            opciones={[{ valor: '', etiqueta: 'General (todos los planes)' }, ...[...new Set([...planes, ...(plan ? [plan] : [])])].map((p) => ({ valor: p, etiqueta: p })),
+              ...(editable ? [{ valor: '+', etiqueta: 'Otro plan…' }] : [])]} />
+          {nuevo !== null && <form className="flex min-w-0 flex-1 basis-56 flex-wrap items-end gap-2" onSubmit={(e) => { e.preventDefault(); const p = nuevo.trim(); if (p) { setPlan(p); setNuevo(null); } }}>
+            <Campo etiqueta="Nombre del plan" className="min-w-0 flex-1 basis-40" autoFocus maxLength={60} value={nuevo} placeholder="Platino" onChange={(e) => setNuevo(e.target.value)} />
+            <Boton type="submit" disabled={!nuevo.trim()}>Usar</Boton></form>}
+          {cambios.length > 0 && <small className="text-xs text-muted-foreground">Guarda o cancela los cambios para cambiar de plan.</small>}
+        </div>
+        <Buscador id="sgTarBuscar" valor={q} onCambiar={setQ} placeholder="Buscar estudio" etiqueta="Buscar estudio" />
+        {!filas ? <Cargando n={3} /> : !ver.length ? <Vacio icono="search-x" titulo="Ningún estudio coincide" /> : (
+          <ul className="m-0 grid list-none gap-2 p-0">
+            {ver.map((f) => (
+              <li key={f.item_id} className={cn('flex flex-wrap items-center gap-x-4 gap-y-2 rounded-md p-2', f.tipo && (f.valor ?? 0) > 0 ? 'bg-primary/8' : 'bg-muted/60')}>
+                <span className="grid min-w-0 flex-1 basis-48"><b className="text-sm text-foreground wrap-anywhere">{f.nombre}</b>
+                  <small className="text-xs text-muted-foreground">Precio RD$ {nf(f.precio, 2)}{f.tipo && (f.valor ?? 0) > 0 ? ` · cubre RD$ ${nf(cubreTarifa(f.precio, f), 2)}` : f.general ? ` · usa la general: RD$ ${nf(cubreTarifa(f.precio, f.general), 2)}` : ' · no la cubre'}</small></span>
+                <span className="flex flex-none gap-2">
+                  <Seleccion aria-label={`Cómo cubre ${f.nombre}`} className="w-24" deshabilitada={!editable} valor={f.tipo ?? 'porcentaje'} onCambiar={(v) => set(f.item_id, { tipo: v as 'porcentaje' })}
+                    opciones={[{ valor: 'porcentaje', etiqueta: '%' }, { valor: 'monto', etiqueta: 'RD$' }]} />
+                  <Input className="w-28 tabular-nums" inputMode="decimal" placeholder="0" aria-label={`Cobertura de ${f.nombre}`} disabled={!editable} value={f.valor ?? ''}
+                    onChange={(e) => set(f.item_id, { valor: e.target.value === '' ? null : Number(e.target.value.replace(/[^\d.]/g, '')) || 0 })} />
+                </span>
+                <Interruptor etiqueta="Pide autorización" checked={f.requiere_autorizacion} disabled={!editable} onChange={(e) => set(f.item_id, { requiere_autorizacion: e.target.checked })} />
+              </li>))}
+          </ul>)}
       </div>
-      <div className="ck-search sg-tar__busca"><Icono n="search" /><input className="ck-input" value={q} placeholder="Buscar estudio" aria-label="Buscar estudio" onChange={(e) => setQ(e.target.value)} /></div>
-      {!filas ? <div className="eco-esqueleto" aria-busy="true"><i /><i /><i /></div> : !ver.length ? <p className="ck-hint"><Icono n="info" /> Ningún estudio coincide.</p> : (
-        <ul className="sg-tar">
-          {ver.map((f) => (
-            <li key={f.item_id} className={f.tipo && (f.valor ?? 0) > 0 ? 'is-on' : ''}>
-              <span className="sg-tar__t"><b>{f.nombre}</b><small>Precio RD$ {nf(f.precio, 2)}{f.tipo && (f.valor ?? 0) > 0 ? ` · cubre RD$ ${nf(cubreTarifa(f.precio, f), 2)}` : f.general ? ` · usa la general: RD$ ${nf(cubreTarifa(f.precio, f.general), 2)}` : ' · no la cubre'}</small></span>
-              <span className="sg-tar__v">
-                <select className="ck-select" aria-label={`Cómo cubre ${f.nombre}`} disabled={!editable} value={f.tipo ?? 'porcentaje'} onChange={(e) => set(f.item_id, { tipo: e.target.value as 'porcentaje' })}>
-                  <option value="porcentaje">%</option><option value="monto">RD$</option></select>
-                <input className="ck-input" inputMode="decimal" placeholder="0" aria-label={`Cobertura de ${f.nombre}`} disabled={!editable} value={f.valor ?? ''}
-                  onChange={(e) => set(f.item_id, { valor: e.target.value === '' ? null : Number(e.target.value.replace(/[^\d.]/g, '')) || 0 })} />
-              </span>
-              <Interruptor etiqueta="Pide autorización" checked={f.requiere_autorizacion} disabled={!editable} onChange={(e) => set(f.item_id, { requiere_autorizacion: e.target.checked })} />
-            </li>))}
-        </ul>)}
     </Modal>
   );
 }

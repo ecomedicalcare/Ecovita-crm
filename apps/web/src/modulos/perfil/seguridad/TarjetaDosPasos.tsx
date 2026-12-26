@@ -1,6 +1,9 @@
 import { useCallback, useState } from 'react';
 import type { DatosPerfil } from '@ecovita/shared';
-import { Boton, Icono } from '@/kit';
+import { Aviso } from '@/components/ecognia/Bloques';
+import { Insignia } from '@/components/ecognia/Insignias';
+import { Boton } from '@/kit';
+import { AYUDA, Caja, PIE } from '../piezas';
 import { desactivar2fa, regenerarCodigos } from '../api';
 import { PedirPassword } from '../PedirPassword';
 import type { useAccion } from '../useAccion';
@@ -19,20 +22,9 @@ export function TarjetaDosPasos({ d, accion, recargar }: { d: DatosPerfil; accio
   const cancelar = useCallback(() => setAsistente(false), []);
 
   return (
-    <section className="ck-card eco-pf-caja" id="pf2fa">
-      <div className="eco-pf-caja__head">
-        <span className="eco-pf-caja__ico" style={{ ['--k' as string]: '#7c3aed' }}>
-          <Icono n="smartphone" />
-        </span>
-        <div>
-          <h3>Verificación en dos pasos</h3>
-          <p className="ck-hint">
-            {s.dosPasos ? `Activa · ${s.respaldo} código(s) de respaldo` : 'Inactiva'}
-            {s.exigido ? ' · obligatoria para tu rol' : ''}
-          </p>
-        </div>
-        <span className={`ck-fact ${s.dosPasos ? 'ck-fact--ok' : 'ck-fact--warn'} eco-pf-estado`}>{s.dosPasos ? 'Activa' : 'Inactiva'}</span>
-      </div>
+    <Caja datos={{ 'data-seccion': 'pf2fa' }} icono="smartphone" color="#7c3aed" titulo="Verificación en dos pasos"
+      ayuda={<>{s.dosPasos ? `Activa · ${s.respaldo} código(s) de respaldo` : 'Inactiva'}{s.exigido ? ' · obligatoria para tu rol' : ''}</>}
+      extra={<Insignia tono={s.dosPasos ? 'ok' : 'aviso'}>{s.dosPasos ? 'Activa' : 'Inactiva'}</Insignia>}>
 
       {codigos ? (
         <Codigos codigos={codigos} usuario={d.usuario.username} onListo={() => setCodigos(null)} />
@@ -40,10 +32,8 @@ export function TarjetaDosPasos({ d, accion, recargar }: { d: DatosPerfil; accio
         <Asistente2fa usuario={d.usuario.username} accion={accion} onCancelar={cancelar} onListo={() => { setAsistente(false); recargar(); }} />
       ) : s.dosPasos ? (
         <>
-          <p className="eco-pf-aviso is-ok">
-            <Icono n="circle-check" /> Tu cuenta pide un código de tu teléfono al entrar.
-          </p>
-          <div className="eco-pf-pie">
+          <Aviso tono="ok">Tu cuenta pide un código de tu teléfono al entrar.</Aviso>
+          <div className={PIE}>
             <Boton icono="refresh-cw" onClick={() => setPedir('codigos')}>Generar códigos nuevos</Boton>
             {!s.exigido && (
               <Boton variante="danger-ghost" icono="lock-open" onClick={() => setPedir('desactivar')}>
@@ -54,8 +44,8 @@ export function TarjetaDosPasos({ d, accion, recargar }: { d: DatosPerfil; accio
         </>
       ) : (
         <>
-          <p className="ck-hint">Además de tu contraseña, al entrar se te pedirá un código de 6 dígitos de una app en tu teléfono. Es la mejor protección contra contraseñas robadas.</p>
-          <Boton variante="primary" icono="shield-plus" className="eco-pf-ancho" onClick={() => setAsistente(true)}>
+          <p className={AYUDA}>Además de tu contraseña, al entrar se te pedirá un código de 6 dígitos de una app en tu teléfono. Es la mejor protección contra contraseñas robadas.</p>
+          <Boton variante="primary" icono="shield-plus" className="w-full" onClick={() => setAsistente(true)}>
             Activar verificación en dos pasos
           </Boton>
         </>
@@ -86,6 +76,6 @@ export function TarjetaDosPasos({ d, accion, recargar }: { d: DatosPerfil; accio
           if (await accion(() => desactivar2fa(pwd))) setPedir(null);
         }}
       />
-    </section>
+    </Caja>
   );
 }

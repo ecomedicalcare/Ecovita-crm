@@ -1,5 +1,0 @@
-/* ══ Migración a PostgreSQL (solo superadmin) ══ */
-.mg-ult { display: flex; align-items: center; gap: .4rem; margin: 0 0 .6rem; font-size: .86rem; color: var(--ck-muted); }
-.mg-ult.is-ok svg { color: #059669; } .mg-ult.is-error svg { color: #dc2626; }
-.mg-tabla code { font-size: .78rem; }
-.mg-tabla td .ck-tag { margin: .1rem .25rem .1rem 0; }

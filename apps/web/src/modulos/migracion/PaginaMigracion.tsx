@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { Aviso } from '@/components/ecognia/Bloques';
-import { Icono, Vacio, nf, toast } from '@/kit';
+import { CabeceraPagina, Cargando, Pagina, Vacio, confirmar, nf, toast } from '@/kit';
 import { api } from '@/lib/api';
 import { useConsulta } from '@/lib/consulta';
 import { Conexion } from '../basedatos/Conexion';
@@ -20,10 +20,14 @@ export function PaginaMigracion() {
   const pendientes = d?.esquema.filter((m) => !m.aplicada).length ?? 0;
 
   const copiar = async (area: string) => {
+    // La copia escribe en la ficha de pacientes: se confirma antes (probador-botones BTN-1, 26-dic-2026)
+    const titulo = d?.areas.find((a) => a.clave === area)?.titulo ?? area;
+    if (!(await confirmar({ title: `¿Copiar ${titulo}?`, text: 'Trae las fichas del sistema anterior a Ecognia. Las que ya están se actualizan.', confirmButtonText: 'Copiar' })).isConfirmed) return;
     setOcupado(area);
     try {
       const r = await api<{ ok: boolean; informe: ResultadoMapa[] }>('/api/migracion/copiar', { method: 'POST', body: JSON.stringify({ area }) });
-      toast(r.ok ? 'ok' : 'warn', `${r.ok ? 'Copia completa' : 'Copia con errores'}: ${nf(r.informe.reduce((t, x) => t + x.escritos, 0))} filas.`);
+      const fallo = r.informe.find((x) => x.error)?.error;
+      toast(r.ok ? 'ok' : 'warn', `${r.ok ? 'Copia completa' : 'Copia con errores'}: ${nf(r.informe.reduce((t, x) => t + x.escritos, 0))} filas.${fallo ? ` ${fallo}` : ''}`);
     } catch (e) {
       toast('error', (e as Error).message);
     } finally {
@@ -33,18 +37,14 @@ export function PaginaMigracion() {
   };
 
   if (error && !d) return <Vacio error icono="database" titulo={error} />;
-  if (!d) return <div className="ck-page"><div className="eco-esqueleto" aria-busy="true"><i /><i /></div></div>;
+  if (!d) return <Pagina><Cargando n={2} /></Pagina>;
   return (
-    <div className="ck-page">
-      <header className="ck-header">
-        <div>
-          <h1 className="ck-title"><span className="ck-title__ico"><Icono n="users" /></span> Copia final de pacientes</h1>
-          <p className="ck-sub">Trae la ficha de cada paciente del sistema anterior, sin foto ni empresa. Se usa el día del corte; después esta pantalla desaparece.</p>
-        </div>
-      </header>
+    <Pagina>
+      <CabeceraPagina icono="users" titulo="Copia final de pacientes"
+        sub="Trae la ficha de cada paciente del sistema anterior, sin foto ni empresa. Se usa el día del corte; después esta pantalla desaparece." />
       <Conexion d={d} />
       {d.conexion.ok && pendientes > 0 && <Aviso tono="aviso">Hay {pendientes} migración(es) del esquema pendiente(s): aplícalas en Base de datos antes de copiar.</Aviso>}
       {d.conexion.ok && !pendientes && d.areas.map((a) => <Area key={a.clave} a={a} ocupado={ocupado} copiar={() => void copiar(a.clave)} />)}
-    </div>
+    </Pagina>
   );
 }

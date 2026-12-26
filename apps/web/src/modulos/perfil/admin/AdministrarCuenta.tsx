@@ -1,6 +1,8 @@
 import { useState } from 'react';
 import type { AccionUsuario, DatosPerfil } from '@ecovita/shared';
 import { Boton, Icono, confirmar } from '@/kit';
+import { cn } from '@/lib/utils';
+import { Caja, FILA_TXT, ICONO_FILA, LISTA } from '../piezas';
 import type { useAccion } from '../useAccion';
 import { accionUsuario } from './api';
 import { PasswordTemporal } from './PasswordTemporal';
@@ -43,29 +45,20 @@ export function AdministrarCuenta({ d, accion }: { d: DatosPerfil; accion: Accio
   ];
 
   return (
-    <section className="ck-card eco-pf-caja">
-      <div className="eco-pf-caja__head">
-        <span className="eco-pf-caja__ico" style={{ ['--k' as string]: '#dc2626' }}>
-          <Icono n="user-cog" />
-        </span>
-        <div>
-          <h3>Administrar cuenta</h3>
-          <p className="ck-hint">Acciones del superadministrador; quedan en el registro de actividad.</p>
-        </div>
-      </div>
-      <ul className="eco-pf-lista eco-pf-admin">
+    <Caja icono="user-cog" color="#dc2626" titulo="Administrar cuenta" ayuda="Acciones del superadministrador; quedan en el registro de actividad.">
+      <ul className={LISTA}>
         {filas.map((f) => (
-          <li key={f.titulo}>
-            <span className="eco-pf-lista__ico"><Icono n={f.ico} /></span>
-            <span className="eco-pf-lista__txt">
+          <li key={f.titulo} className="flex-wrap">
+            <span className={ICONO_FILA}><Icono n={f.ico} /></span>
+            <span className={cn(FILA_TXT, 'basis-40')}>
               <b>{f.titulo}</b>
               <small>{f.detalle}</small>
             </span>
-            <Boton variante={f.peligro ? 'danger-ghost' : 'soft'} onClick={f.correr}>{f.boton}</Boton>
+            <Boton className="ml-auto" variante={f.peligro ? 'danger-ghost' : 'soft'} onClick={f.correr}>{f.boton}</Boton>
           </li>
         ))}
       </ul>
       <PasswordTemporal d={d} abierto={temporal} onCerrar={() => setTemporal(false)} accion={accion} />
-    </section>
+    </Caja>
   );
 }

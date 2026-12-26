@@ -25,7 +25,6 @@ html[data-shell="v2"][data-theme="dark"][data-pal="clinica"] {
 
 /* 3 · Vidrio en los contenedores de los módulos (además de ck-card, ck-tabs y ck-goo) */
 html[data-shell="v2"][data-glass="on"] :is(.ck-vidrio, .ck-tablecard, .ck-pager,
-    .eco-gu-pmod, .eco-gu-kpi,
     .md-box, .md-day, .md-ci, .md-tl__c, .pl-hero > div, .pl-it, .pl-regla, .pl-canal, .pl-papel, .pl-form) {
     background: color-mix(in srgb, var(--ck-card, #ffffff) var(--ck-vidrio-op, 78%), transparent);
     -webkit-backdrop-filter: blur(12px) saturate(140%);
@@ -39,9 +38,6 @@ html { --ck-dens: 1; }
 html[data-shell="v2"][data-density="compacta"] { --ck-dens: .78; }
 html[data-shell="v2"][data-density="amplia"] { --ck-dens: 1.2; }
 html[data-shell="v2"]:is([data-density="compacta"], [data-density="amplia"]) .ck-sec { margin-bottom: calc(1.4rem * var(--ck-dens)); }
-html[data-shell="v2"]:is([data-density="compacta"], [data-density="amplia"]) .eco-gu-pmod {
-    padding: calc(1.25rem * var(--ck-dens)) calc(1.35rem * var(--ck-dens));
-}
 html[data-shell="v2"]:is([data-density="compacta"], [data-density="amplia"]) .ck-table :is(th, td) {
     padding-top: calc(.8rem * var(--ck-dens)); padding-bottom: calc(.8rem * var(--ck-dens));
 }

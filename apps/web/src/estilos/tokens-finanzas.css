@@ -115,3 +115,35 @@
     background: #fff;
   }
 }
+
+/* Seguros (ARS) · Parte B M1 (26-dic-2026): rejillas que reemplazan seguros.css. */
+@theme {
+  /* Filtros del lote nuevo (ARS, desde, hasta): de 144px como mínimo, uno debajo del otro si no caben. */
+  --grid-template-columns-sg-lote: repeat(auto-fit, minmax(min(100%, 9rem), 1fr));
+  /* Cifras de la antigüedad (total y cada tramo): de 136px como mínimo. */
+  --grid-template-columns-sg-cifras: repeat(auto-fit, minmax(min(100%, 8.5rem), 1fr));
+  /* Tramos de una ARS dentro de la antigüedad: de 112px como mínimo. */
+  --grid-template-columns-sg-tramos: repeat(auto-fit, minmax(min(100%, 7rem), 1fr));
+}
+
+/* Reportes · Parte B M1 (26-dic-2026): rejillas que reemplazan kit/estilos/modulos/reportes.css (prefijo rp-). */
+@theme {
+  /* Hallazgos del período: tarjetas de 260px como mínimo. */
+  --grid-template-columns-rp-hallazgos: repeat(auto-fit, minmax(min(100%, 16.25rem), 1fr));
+  /* Cifras chicas (anticipación, salud del período): de 110px como mínimo. */
+  --grid-template-columns-rp-stats: repeat(auto-fit, minmax(min(100%, 6.875rem), 1fr));
+  /* Cifras de conciliación, producción y contables: de 224px como mínimo. */
+  --grid-template-columns-rp-cifras: repeat(auto-fit, minmax(min(100%, 14rem), 1fr));
+  /* Renglones con su monto (almacenes, balance, otra moneda): de 240px como mínimo. */
+  --grid-template-columns-rp-renglones: repeat(auto-fill, minmax(min(100%, 15rem), 1fr));
+  /* Enlaces a los demás reportes: de 256px como mínimo. */
+  --grid-template-columns-rp-enlaces: repeat(auto-fill, minmax(min(100%, 16rem), 1fr));
+  /* Cuentas que se concilian: de 320px como mínimo. */
+  --grid-template-columns-rp-cuentas: repeat(auto-fill, minmax(min(100%, 20rem), 1fr));
+  /* Dos tarjetas lado a lado si caben (de 320px como mínimo). */
+  --grid-template-columns-rp-dos: repeat(auto-fit, minmax(min(100%, 20rem), 1fr));
+  /* Embudo de la cita: etapa, barra y porcentaje. */
+  --grid-template-columns-rp-embudo: minmax(4.5rem, auto) minmax(0, 1fr) auto;
+  /* Ranking de médicos: puesto, iniciales, nombre y anillo de asistencia. */
+  --grid-template-columns-rp-ranking: auto auto minmax(0, 1fr) auto;
+}

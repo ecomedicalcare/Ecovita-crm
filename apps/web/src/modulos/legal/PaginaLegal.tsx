@@ -1,12 +1,12 @@
 import { useEffect, useState } from 'react';
 import { useLocation } from 'react-router-dom';
 import { LEGAL_VERSION, LEGAL_VIGENTE, SECCIONES_LEGAL, textoLegal, type BloqueLegal, type DatosLegales } from '@ecovita/shared';
-import { Celda, Tabla, Icono, PestanasGoo } from '@/kit';
+import { Apilado, Celda, Fila, Lista, Tabla, Icono, PestanasGoo, Tarjeta } from '@/kit';
 import { api } from '@/lib/api';
 import { urlLogoPublico } from '@/lib/archivos';
 import { telonAbrir } from '@/lib/telon';
 import { conNegrita } from '../ayuda/secciones';
-import '@/kit/estilos/modulos/soporte.css';
+import { ENLACE, ICONO_ACENTO, PARTE } from '../ayuda/clases';
 
 /**
  * Centro legal público (privacidad.php del CRM, sl-3 de docs/plan-soporte-legal.md): aviso de privacidad, protección de
@@ -20,20 +20,20 @@ const fecha = (iso: string) => new Date(`${iso}T12:00:00`).toLocaleDateString('e
 
 function Bloque({ b, d }: { b: BloqueLegal; d: DatosLegales }) {
   const t = (x: string) => conNegrita(textoLegal(x, d));
-  if (b.t === 'h') return <h3>{t(b.x)}</h3>;
-  if (b.t === 'p') return <p>{t(b.x)}</p>;
-  if (b.t === 'lista') return <ul className="sp-doc__lista">{b.items.map((x) => <li key={x}>{t(x)}</li>)}</ul>;
-  if (b.t === 'derechos') return <div className="sp-derechos my-2 grid gap-2">{b.items.map(([ic, ti, de]) => <div key={ti} className="grid content-start gap-2 rounded-md bg-muted p-4"><Icono n={ic} /><b>{ti}</b><small>{de}</small></div>)}</div>;
+  if (b.t === 'h') return <h3 className="mt-6 mb-2 text-base text-foreground">{t(b.x)}</h3>;
+  if (b.t === 'p') return <p className={`my-2 ${PARTE}`}>{t(b.x)}</p>;
+  if (b.t === 'lista') return <ul className="my-2 list-disc pl-5">{b.items.map((x) => <li key={x} className={`my-2 ${PARTE}`}>{t(x)}</li>)}</ul>;
+  if (b.t === 'derechos') return <div className="my-2 grid grid-cols-legal-derechos gap-2">{b.items.map(([ic, ti, de]) => <div key={ti} className="grid content-start gap-2 rounded-md bg-muted p-4"><Icono n={ic} className="size-5 text-primary" /><b>{ti}</b><small className="leading-snug text-muted-foreground">{de}</small></div>)}</div>;
   return (
-    <div className="ck-lista my-2">
+    <Lista clase="my-2">
       <Tabla etiqueta={b.cabeza.join(', ')} cols={`repeat(${b.cabeza.length}, minmax(0, 1fr))`} cabeceras={b.cabeza} acciones={false}>
         {b.filas.map((f) => (
-          <div key={f[0]} role="row" className="ck-fila">
+          <Fila key={f[0]}>
             {f.map((c, i) => <Celda key={i} etiqueta={b.cabeza[i] ?? ''}>{t(c)}</Celda>)}
-          </div>
+          </Fila>
         ))}
       </Tabla>
-    </div>
+    </Lista>
   );
 }
 
@@ -41,26 +41,26 @@ export default function PaginaLegal() {
   const { hash } = useLocation();
   const [sec, setSec] = useState(() => deHash(hash)), [c, setC] = useState<Clinica>(VACIA);
   useEffect(() => setSec(deHash(hash)), [hash]);
-  useEffect(() => { document.title = 'Privacidad y términos'; void telonAbrir('.sp-legal__head'); api<Clinica>('/api/publico/clinica').then(setC).catch(() => undefined); }, []);
+  useEffect(() => { document.title = 'Privacidad y términos'; void telonAbrir('[data-legal-cabeza]'); api<Clinica>('/api/publico/clinica').then(setC).catch(() => undefined); }, []);
   const s = SECCIONES_LEGAL.find((x) => x.id === sec) ?? SECCIONES_LEGAL[0]!;
   const logo = urlLogoPublico(c.logo);
   const cambiar = (v: string) => { setSec(v); history.replaceState(null, '', `#${v}`); };
   return (
-    <div className="sp-legal">
-      <header className="sp-legal__head">
-        {logo && <img src={logo} alt="" className="sp-legal__logo" onError={(e) => { e.currentTarget.hidden = true; }} />}
-        <div><h1>Privacidad, datos y términos</h1>
-          <p>Cómo {c.clinica || 'la clínica'} cuida la información de pacientes y usuarios. Versión {LEGAL_VERSION}, vigente desde el {fecha(LEGAL_VIGENTE)}.</p></div>
+    <div className="min-h-screen bg-background px-4 pt-4 pb-10 text-foreground sm:px-6 sm:pt-6 lg:px-8 lg:pt-8">
+      <header data-legal-cabeza className="mx-auto mb-6 flex max-w-5xl flex-wrap items-center gap-4">
+        {logo && <img src={logo} alt="" className="max-h-13 max-w-36 object-contain" onError={(e) => { e.currentTarget.hidden = true; }} />}
+        <div className="min-w-0 flex-1 basis-56"><h1 className="m-0 text-2xl wrap-anywhere max-sm:text-xl">Privacidad, datos y términos</h1>
+          <p className="mt-2 mb-0 text-muted-foreground">Cómo {c.clinica || 'la clínica'} cuida la información de pacientes y usuarios. Versión {LEGAL_VERSION}, vigente desde el {fecha(LEGAL_VIGENTE)}.</p></div>
       </header>
-      <main className="ck-apilado sp-legal__main">
-        <PestanasGoo className="sp-tabs" etiqueta="Documentos legales" activa={s.id} onCambiar={cambiar} pestanas={SECCIONES_LEGAL.map((x) => ({ valor: x.id, etiqueta: x.titulo, icono: x.icono }))} />
-        <article className="ck-card sp-doc p-6 max-sm:p-4" aria-labelledby="spDocT">
-          <h2 id="spDocT"><Icono n={s.icono} /> {s.titulo}</h2>
-          <p className="sp-doc__para"><Icono n="users" /> Para: {s.para}</p>
+      <Apilado como="section" clase="mx-auto max-w-5xl">
+        <PestanasGoo etiqueta="Documentos legales" activa={s.id} onCambiar={cambiar} pestanas={SECCIONES_LEGAL.map((x) => ({ valor: x.id, etiqueta: x.titulo, icono: x.icono }))} />
+        <Tarjeta como="article" clase="min-w-0 gap-2 leading-relaxed" aria-labelledby="spDocT">
+          <h2 id="spDocT" className="m-0 flex items-center gap-2 text-xl text-foreground max-sm:text-lg"><span className={ICONO_ACENTO}><Icono n={s.icono} /></span> {s.titulo}</h2>
+          <p className="m-0 flex items-center gap-2 text-sm text-muted-foreground [&_svg]:size-4"><Icono n="users" /> Para: {s.para}</p>
           {s.bloques.map((b, i) => <Bloque key={i} b={b} d={c} />)}
-        </article>
-        <p className="sp-legal__pie ck-muted">¿Dudas sobre tus datos? Escribe a {c.correo ? <a href={`mailto:${c.correo}`}>{c.correo}</a> : 'la clínica'}.</p>
-      </main>
+        </Tarjeta>
+        <p className="m-0 text-center text-muted-foreground wrap-anywhere">¿Dudas sobre tus datos? Escribe a {c.correo ? <a className={ENLACE} href={`mailto:${c.correo}`}>{c.correo}</a> : 'la clínica'}.</p>
+      </Apilado>
     </div>
   );
 }

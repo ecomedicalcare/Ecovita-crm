@@ -1,7 +1,10 @@
 import { useEffect, useRef, useState } from 'react';
 import type { AccionUsuario, FilaUsuario as Fila, ListaUsuarios as Datos } from '@ecovita/shared';
 import { ROLES_INFO } from '@ecovita/shared';
-import { Boton, Icono, Vacio } from '@/kit';
+import { Chip } from '@/components/ecognia/Chips';
+import { Insignia } from '@/components/ecognia/Insignias';
+import { hayCapaAbierta } from '@/kit';
+import { Boton, BarraLista, Buscador, Cargando, Lista, Seleccion, Tabla, Vacio } from '@/kit';
 import type { FiltrosLista } from './api';
 import { FilaUsuario } from './FilaUsuario';
 
@@ -23,10 +26,9 @@ interface Props {
   panel: (u: Fila) => void;
   papelera: (u: Fila) => Promise<void>;
 }
-const ESTADOS: [string, string, string, string][] = [
-  ['', 'Todos', '', 'var(--ck-acc)'], ['1', 'Activos', 'circle-check', '#059669'], ['0', 'Inactivos', 'circle-pause', '#64748b'], ['bloqueado', 'Bloqueados', 'lock-keyhole', '#dc2626'],
-];
-const hayCapas = () => !!document.querySelector('.ck-modal-ov.is-open, .ck-menu:not([hidden]), .ck-modal-ov');
+const ESTADOS: [string, string, string][] = [['', 'Todos', ''], ['1', 'Activos', 'circle-check'], ['0', 'Inactivos', 'circle-pause'], ['bloqueado', 'Bloqueados', 'lock-keyhole']];
+/** Columnas de la tabla en escritorio: usuario, rol, seguridad, actividad, estado y acciones. */
+const COLS = 'minmax(15rem, 1.8fr) minmax(7rem, .8fr) minmax(7rem, .8fr) minmax(0, 1fr) 6rem 9.6rem';
 
 export function ListaUsuarios({ d, error, f, setF, recargar, hacer, editar, temporal, permisos, panel, papelera }: Props) {
   const [q, setQ] = useState(f.q);
@@ -44,7 +46,7 @@ export function ListaUsuarios({ d, error, f, setF, recargar, hacer, editar, temp
   useEffect(() => {
     const id = window.setInterval(() => {
       setReloj((x) => x + 1);
-      if (!document.hidden && !hayCapas() && Date.now() - ultima.current > 29_000) {
+      if (!document.hidden && !hayCapaAbierta() && Date.now() - ultima.current > 29_000) {
         ultima.current = Date.now();
         void recargar();
       }
@@ -67,47 +69,27 @@ export function ListaUsuarios({ d, error, f, setF, recargar, hacer, editar, temp
   const lista = d?.usuarios ?? [];
 
   return (
-    <div className="eco-pf-pila">
-      <div className="ck-card ck-filters">
-        <div className="ck-search">
-          <Icono n="search" />
-          <input ref={buscador} type="search" className="ck-input" placeholder="Nombre, usuario o correo…" autoComplete="off" aria-label="Buscar usuarios" value={q} onChange={(e) => setQ(e.target.value)} />
-          <span className="ck-kbd">/</span>
-        </div>
-        <div className="ck-filters__more">
-          <select className="ck-select" aria-label="Rol" value={f.rol} onChange={(e) => setF({ ...f, rol: e.target.value })}>
-            <option value="">Todos los roles</option>
-            {Object.entries(ROLES_INFO).map(([k, r]) => <option key={k} value={k}>{r[0]}</option>)}
-          </select>
-          <div className="ck-chips" role="group" aria-label="Estado">
-            {ESTADOS.map(([v, t, i, c]) => (
-              <button key={v} type="button" className={`ck-chip${f.estado === v ? ' is-active' : ''}`} style={{ ['--k' as string]: c }} aria-pressed={f.estado === v} onClick={() => setF({ ...f, estado: v })}>
-                {i && <Icono n={i} />} {t}
-              </button>
-            ))}
+    <Lista etiqueta="Usuarios">
+        <BarraLista etiqueta="Buscar y filtrar usuarios">
+          <Buscador refEntrada={buscador} valor={q} onCambiar={setQ} placeholder="Nombre, usuario o correo…" etiqueta="Buscar usuarios" tecla="/" />
+          <Seleccion aria-label="Rol" className="sm:w-48" valor={f.rol} onCambiar={(v) => setF({ ...f, rol: v })} placeholder="Todos los roles"
+            opciones={[{ valor: '', etiqueta: 'Todos los roles' }, ...Object.entries(ROLES_INFO).map(([k, r]) => ({ valor: k, etiqueta: r[0] }))]} />
+          <div className="flex min-w-0 flex-wrap gap-2" role="group" aria-label="Estado">
+            {ESTADOS.map(([v, t, i]) => <Chip key={v} seleccionado={f.estado === v} icono={i || undefined} aria-pressed={f.estado === v} onClick={() => setF({ ...f, estado: v })}>{t}</Chip>)}
           </div>
-        </div>
-      </div>
-
-      <div className="ck-card ck-lista">
+        </BarraLista>
         {error && !d ? <Vacio error icono="wifi-off" titulo="No se pudo cargar la lista" detalle={error} extra={<Boton tamano="sm" variante="soft" icono="refresh-cw" onClick={() => void recargar()}>Reintentar</Boton>} />
-          : !d ? <div className="eco-esqueleto" aria-busy="true"><i /><i /><i /></div>
+          : !d ? <Cargando clase="p-4" />
             : lista.length === 0 ? <Vacio icono="users-round" titulo="Ningún usuario coincide" detalle="Prueba con otro nombre o quita los filtros." />
               : (
-                <div className="ck-filas-cont"><div className="ck-filas is-sinchk eco-gu-filas" role="table" aria-label="Usuarios">
-                  <div className="ck-fila is-cab" role="row">
-                    <span role="columnheader">Usuario</span><span role="columnheader">Rol</span><span role="columnheader">Seguridad</span>
-                    <span role="columnheader">Actividad</span><span role="columnheader">Estado</span><span role="columnheader" className="ck-fila__acts">Acciones</span>
-                  </div>
-                  {lista.map((u, i) => <FilaUsuario key={u.id} u={u} i={i} yo={d.yo} hacer={hacer} editar={editar} temporal={temporal} permisos={permisos} panel={panel} papelera={papelera} />)}
-                </div></div>
+                <Tabla etiqueta="Usuarios" cols={COLS} cabeceras={['Usuario', 'Rol', 'Seguridad', 'Actividad', 'Estado']}>
+                  {lista.map((u) => <FilaUsuario key={u.id} u={u} yo={d.yo} hacer={hacer} editar={editar} temporal={temporal} permisos={permisos} panel={panel} papelera={papelera} />)}
+                </Tabla>
               )}
-        <div className="ck-pager">
-          <div className="ck-pager__info"><b>{lista.length}</b> usuario(s) · {lista.filter((u) => u.activo).length} activo(s)</div>
-          <span />
-          <span className="ck-live" title="La lista se actualiza sola cada 30 segundos"><span className="ck-live__dot" /><span>En vivo · {hace}</span></span>
+        <div className="flex flex-wrap items-center justify-between gap-2 border-t border-border p-4 text-sm text-muted-foreground">
+          <span><b className="text-foreground tabular-nums">{lista.length}</b> usuario(s) · {lista.filter((u) => u.activo).length} activo(s)</span>
+          <Insignia tono="ok" punto><span title="La lista se actualiza sola cada 30 segundos">En vivo · {hace}</span></Insignia>
         </div>
-      </div>
-    </div>
+    </Lista>
   );
 }

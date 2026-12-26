@@ -1,6 +1,9 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import qrcode from 'qrcode-generator';
+import { Input } from '@/components/ui/input';
 import { Boton, Icono, toast } from '@/kit';
+import { cn } from '@/lib/utils';
+import { AYUDA, PIE } from '../piezas';
 import { ErrorApi } from '@/lib/api';
 import { confirmar2fa, iniciar2fa } from '../api';
 import type { useAccion } from '../useAccion';
@@ -56,29 +59,35 @@ export function Asistente2fa({ usuario, accion, onCancelar, onListo }: { usuario
   };
 
   return (
-    <div className="eco-pf-asistente">
-      <ol className="eco-pf-pasos" aria-label="Pasos">
-        {['Escanear', 'Confirmar', 'Guardar códigos'].map((t, i) => (
-          <li key={t} className={paso === i + 1 ? 'is-actual' : paso > i + 1 ? 'is-hecho' : undefined}>
-            <span>{paso > i + 1 ? <Icono n="check" /> : i + 1}</span> {t}
-          </li>
-        ))}
+    <div className="grid gap-4">
+      <ol className="m-0 flex list-none flex-wrap gap-2 p-0" aria-label="Pasos">
+        {['Escanear', 'Confirmar', 'Guardar códigos'].map((t, i) => {
+          const actual = paso === i + 1, hecho = paso > i + 1;
+          return (
+            <li key={t} aria-current={actual ? 'step' : undefined} className={cn('inline-flex items-center gap-2 rounded-full border py-1 pr-3 pl-1 text-xs font-bold',
+              actual ? 'border-primary/45 text-foreground' : 'border-border text-muted-foreground')}>
+              <span className={cn('grid size-5.5 place-items-center rounded-full text-2xs [&_svg]:size-3', hecho ? 'bg-ok text-white' : actual ? 'bg-primary text-primary-foreground' : 'bg-muted')}>
+                {hecho ? <Icono n="check" /> : i + 1}</span> {t}
+            </li>
+          );
+        })}
       </ol>
 
       {paso === 1 && (
-        <div className="eco-pf-paso">
-          <p className="ck-hint">Abre Google Authenticator, Microsoft Authenticator o Authy y escanea este código.</p>
-          <div className="eco-pf-qr" role="img" aria-label="Código QR para tu app autenticadora" dangerouslySetInnerHTML={{ __html: svg }} aria-busy={!ini} />
+        <div className="grid gap-4">
+          <p className={AYUDA}>Abre Google Authenticator, Microsoft Authenticator o Authy y escanea este código.</p>
+          <div className={cn('mx-auto aspect-square w-50 max-w-full rounded-2xl border border-border bg-white p-2 [&_svg]:block [&_svg]:size-full', !ini && 'animable:animate-pulse')}
+            role="img" aria-label="Código QR para tu app autenticadora" dangerouslySetInnerHTML={{ __html: svg }} aria-busy={!ini} />
           {ini && (
-            <details className="eco-pf-mas">
-              <summary>
+            <details className="group">
+              <summary className="inline-flex min-h-12 cursor-pointer list-none items-center gap-1.5 text-sm font-bold text-primary [&::-webkit-details-marker]:hidden [&_svg]:size-4">
                 <Icono n="keyboard" /> No puedo escanear
               </summary>
-              <p className="ck-hint">Escribe esta clave en la app (tipo «basada en tiempo»):</p>
-              <code className="eco-pf-secreto">{ini.secreto.replace(/(.{4})/g, '$1 ').trim()}</code>
+              <p className={AYUDA}>Escribe esta clave en la app (tipo «basada en tiempo»):</p>
+              <code className="mt-2 block rounded-md bg-muted p-2 font-mono text-sm font-semibold tracking-wider wrap-anywhere">{ini.secreto.replace(/(.{4})/g, '$1 ').trim()}</code>
             </details>
           )}
-          <div className="eco-pf-pie">
+          <div className={PIE}>
             <Boton onClick={onCancelar}>Cancelar</Boton>
             <Boton variante="primary" icono="arrow-right" disabled={!ini} onClick={() => setPaso(2)}>
               Ya lo escaneé
@@ -88,11 +97,11 @@ export function Asistente2fa({ usuario, accion, onCancelar, onListo }: { usuario
       )}
 
       {paso === 2 && (
-        <form className="eco-pf-paso" onSubmit={confirmar}>
-          <p className="ck-hint">Escribe el código de 6 dígitos que muestra la app.</p>
-          <input
+        <form className="grid gap-4" onSubmit={confirmar}>
+          <p className={AYUDA}>Escribe el código de 6 dígitos que muestra la app.</p>
+          <Input
             ref={campo}
-            className="ck-input eco-pf-otp"
+            className="mx-auto h-14 w-full max-w-56 pl-6 text-center font-mono text-2xl font-bold tracking-otp"
             placeholder="000000"
             inputMode="numeric"
             autoComplete="one-time-code"
@@ -101,7 +110,7 @@ export function Asistente2fa({ usuario, accion, onCancelar, onListo }: { usuario
             value={codigo}
             onChange={(e) => setCodigo(e.target.value.replace(/\D/g, '').slice(0, 6))}
           />
-          <div className="eco-pf-pie">
+          <div className={PIE}>
             <Boton icono="arrow-left" onClick={() => setPaso(1)}>Volver</Boton>
             <Boton variante="primary" icono="shield-check" ocupado={ocupado} disabled={codigo.length !== 6} onClick={() => void confirmar()}>
               Confirmar y activar

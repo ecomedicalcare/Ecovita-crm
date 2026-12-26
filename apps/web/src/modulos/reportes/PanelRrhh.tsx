@@ -1,6 +1,7 @@
 import { Suspense, lazy } from 'react';
 import { tienePermiso } from '@ecovita/shared';
 import { useAuth } from '@/auth/AuthContext';
+import { Apilado, Cargando } from '@/kit';
 
 /**
  * nom-9 (D1): la sección RR. HH. y nómina del módulo Reportes es la misma pieza de la pestaña Reportes de Nómina. Se
@@ -14,11 +15,11 @@ export function PanelRrhh() {
   const { usuario } = useAuth();
   const p = (x: Parameters<typeof tienePermiso>[2]) => tienePermiso(usuario?.permisos ?? [], usuario?.rol, x);
   return (
-    <Suspense fallback={<div className="eco-esqueleto" aria-busy="true"><i /><i /><i /></div>}>
-      <div className="ck-apilado">
+    <Suspense fallback={<Cargando n={3} />}>
+      <Apilado>
         {p('puede_ver_nomina') && <ReportesNomina detalle={p('puede_calcular_nomina') || p('puede_aprobar_nomina')} />}
         {p('puede_ver_honorarios') && <ReportesHonorarios />}
-      </div>
+      </Apilado>
     </Suspense>
   );
 }

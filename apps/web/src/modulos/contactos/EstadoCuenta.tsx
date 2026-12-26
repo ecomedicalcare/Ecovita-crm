@@ -1,10 +1,11 @@
 import { useState } from 'react';
-import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom';
+import { useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import { TIPO_MOV_CUENTA, type LadoEstado, type MovCuenta } from '@ecovita/shared';
-import { AccionesCabecera, Alternar, Boton, Icono, toast } from '@/kit';
+import { CajaIcono } from '@/components/ecognia/Insignias';
+import { AccionesCabecera, Alternar, Boton, BotonEnlace, CabeceraPagina, Cargando, Celda, CeldaPrincipal, Codigo, Fecha, Fila, Icono, Lista, Pagina, Tabla, Tarjeta, Vacio, toast } from '@/kit';
+import { cn } from '@/lib/utils';
 import { useConsulta } from '@/lib/consulta';
 import * as api from './api';
-import './contactos.css';
 
 /**
  * Estado de cuenta de un contacto (fin-7c2, /contactos/:id/estado): por cobrar (facturas y cobros) y por pagar (compras,
@@ -17,29 +18,38 @@ const fd = (f: string) => new Date(`${f}T12:00`).toLocaleDateString('es-DO', { d
 const TRAMOS = [['por_vencer', 'Por vencer'], ['d0_30', '0–30'], ['d31_60', '31–60'], ['d61_90', '61–90'], ['d90', '+90']] as const;
 const RANGOS: [string, string, () => string][] = [['anio', 'Este año', () => `${hoy().slice(0, 4)}-01-01`], ['90', '90 días', () => new Date(Date.now() - 94 * 86400_000).toISOString().slice(0, 10)], ['todo', 'Todo', () => '2000-01-01']];
 
+const COLS = '9rem minmax(14rem, 2fr) 9rem 9rem 9rem';
+/** Cajita de una cifra del resumen; la del saldo al corte lleva el acento y la de lo vencido, rojo si hay. */
+const CAJA = 'grid min-w-0 gap-1 rounded-md border border-border p-4 [&>small]:text-xs [&>small]:text-muted-foreground [&>b]:truncate [&>b]:tabular-nums';
+
 function Lado({ titulo, icono, r, movs }: { titulo: string; icono: string; r: LadoEstado; movs: MovCuenta[] }) {
   const ir = useNavigate();
   return (
-    <section className="ck-card ec-lado" aria-label={titulo}>
-      <h2 className="ec-h2"><Icono n={icono} /> {titulo}</h2>
-      <div className="ec-res">
+    <Tarjeta como="section" clase="gap-4 print:break-inside-avoid print:shadow-none" aria-label={titulo}>
+      <h2 className="m-0 flex items-center gap-2 text-base font-bold text-foreground [&_svg]:size-5 [&_svg]:text-primary"><Icono n={icono} /> {titulo}</h2>
+      <div className="grid grid-cols-2 gap-2 md:grid-cols-5">
         {([['Saldo inicial', r.inicial], ['Cargos', r.cargos], ['Abonos', r.abonos], ['Saldo al corte', r.final], ['Vencido', r.vencido]] as const).map(([t, v], i) => (
-          <span key={t} className={i === 3 ? 'is-acc' : i === 4 && v ? 'is-mal' : ''}><small>{t}</small><b>{din(v)}</b></span>))}
+          <span key={t} className={cn(CAJA, i === 3 && 'border-primary bg-primary/7 [&>b]:text-primary', i === 4 && v > 0 && '[&>b]:text-destructive-texto')}><small>{t}</small><b>{din(v)}</b></span>))}
       </div>
-      {r.final > 0.004 && <div className="ec-tramos" aria-label="Antigüedad de lo abierto">{TRAMOS.map(([k, l]) => <span key={k} className={(k === 'd61_90' || k === 'd90') && r.tramos[k] ? 'is-mal' : ''}><small>{l}</small><b>{din(r.tramos[k])}</b></span>)}</div>}
-      {!movs.length ? <p className="ck-hint">Sin movimientos en estas fechas.</p> : <div className="ck-filas-cont"><div className="ck-filas is-sinchk ec-filas" role="table" aria-label={`Movimientos ${titulo}`}>
-        <div className="ck-fila is-cab" role="row"><span>Fecha</span><span>Documento</span><span>Cargo</span><span>Abono</span><span>Saldo</span></div>
-        {movs.map((m, i) => { const [t, ic] = TIPO_MOV_CUENTA[m.tipo]; return (
-          <div key={`${m.tipo}${m.documento}${i}`} role="row" className={`ck-fila${m.ruta ? ' is-click' : ''}`} onClick={() => m.ruta && ir(m.ruta)}>
-            <div className="ck-fila__t"><span className="ck-fila__lbl">Fecha</span><b>{fd(m.fecha)}</b>{m.vence && m.abierto > 0 && <small className={m.vence < hoy() ? 'vt-mal' : ''}>Vence {fd(m.vence)}</small>}</div>
-            <div className="ck-fila__main ck-rec"><span className="ck-rec__ico"><Icono n={ic} /></span><div className="ck-rec__t"><b className="ck-rec__name">{t} <span className="ck-code">{m.documento}</span></b>
-              <span className="ck-rec__sub"><small>{m.detalle}{m.abierto > 0.004 ? ` · abierto ${din(m.abierto)}` : ''}</small></span></div></div>
-            <div className="ck-fila__t"><span className="ck-fila__lbl">Cargo</span><span className="vt-num">{m.cargo ? din(m.cargo) : '—'}</span></div>
-            <div className="ck-fila__t"><span className="ck-fila__lbl">Abono</span><span className="vt-num ts-entra">{m.abono ? din(m.abono) : '—'}</span></div>
-            <div className="ck-fila__t"><span className="ck-fila__lbl">Saldo</span><b className="vt-num">{din(m.saldo)}</b></div>
-          </div>); })}
-      </div></div>}
-    </section>
+      {r.final > 0.004 && <div className="grid grid-cols-2 gap-2 md:grid-cols-5" aria-label="Antigüedad de lo abierto">
+        {TRAMOS.map(([k, l]) => <span key={k} className={cn(CAJA, 'border-dashed', (k === 'd61_90' || k === 'd90') && r.tramos[k] > 0 && '[&>b]:text-destructive-texto')}><small>{l} días</small><b>{din(r.tramos[k])}</b></span>)}
+      </div>}
+      {!movs.length ? <p className="m-0 text-sm text-muted-foreground">Sin movimientos en estas fechas.</p> : (
+        <Lista etiqueta={`Movimientos ${titulo}`}>
+          <Tabla etiqueta={`Movimientos ${titulo}`} cols={COLS} acciones={false} cabeceras={['Fecha', 'Documento', { texto: 'Cargo', num: true }, { texto: 'Abono', num: true }, { texto: 'Saldo', num: true }]}>
+            {movs.map((m, i) => { const [t, ic] = TIPO_MOV_CUENTA[m.tipo]; return (
+              <Fila key={`${m.tipo}${m.documento}${i}`} onAbrir={m.ruta ? () => ir(m.ruta!) : undefined}>
+                <Celda etiqueta="Fecha"><b>{fd(m.fecha)}</b>{m.vence && m.abierto > 0 && <small className={cn('text-xs', m.vence < hoy() ? 'font-semibold text-destructive-texto' : 'text-muted-foreground')}>Vence {fd(m.vence)}</small>}</Celda>
+                <CeldaPrincipal inicio={<CajaIcono icono={ic} />} nombre={<>{t} <Codigo>{m.documento}</Codigo></>}
+                  onAbrir={m.ruta ? () => ir(m.ruta!) : undefined} detalle={<small>{m.detalle}{m.abierto > 0.004 ? ` · abierto ${din(m.abierto)}` : ''}</small>} />
+                <Celda etiqueta="Cargo" num>{m.cargo ? din(m.cargo) : '—'}</Celda>
+                <Celda etiqueta="Abono" num><span className={m.abono ? 'text-ok-texto' : undefined}>{m.abono ? din(m.abono) : '—'}</span></Celda>
+                <Celda etiqueta="Saldo" num><b>{din(m.saldo)}</b></Celda>
+              </Fila>); })}
+          </Tabla>
+        </Lista>
+      )}
+    </Tarjeta>
   );
 }
 
@@ -51,24 +61,25 @@ export default function EstadoCuenta() {
   const rango = RANGOS.find(([, , f]) => f() === desde && hasta === hoy())?.[0] ?? '';
   const csv = async () => { setOc(true); try { await api.bajarEstadoCsv(id, desde, hasta); } catch (x) { toast('error', (x as Error).message); } finally { setOc(false); } };
   return (
-    <div className="ck-page ck-apilado ec-page">
-      <header className="ck-header"><div><h1 className="ck-title"><span className="ck-title__ico"><Icono n="file-text" /></span> Estado de cuenta</h1>
-        <p className="ck-sub">{e ? <><b>{e.contacto.nombre}</b>{e.contacto.rnc && ` · RNC ${e.contacto.rnc}`} · del {fd(desde)} al {fd(hasta)}</> : 'Cargando…'}</p></div>
-        <AccionesCabecera className="ec-noimp" celular={[{ ico: 'arrow-left', txt: 'Contactos', href: '/contactos' }, e && { ico: 'download', txt: 'CSV', fn: () => void csv() }]}><Link className="ck-btn ck-btn--ghost" to="/contactos"><Icono n="arrow-left" /> Contactos</Link>
+    <Pagina clase="ctb-hoja">
+      <CabeceraPagina icono="file-text" titulo="Estado de cuenta"
+        sub={e ? <><b>{e.contacto.nombre}</b>{e.contacto.rnc && ` · RNC ${e.contacto.rnc}`} · del {fd(desde)} al {fd(hasta)}</> : 'Cargando…'}
+        acciones={<AccionesCabecera className="print:hidden" celular={[{ ico: 'arrow-left', txt: 'Contactos', href: '/contactos' }, e && { ico: 'download', txt: 'CSV', fn: () => void csv() }]}>
+          <BotonEnlace variante="ghost" icono="arrow-left" href="/contactos">Contactos</BotonEnlace>
           <Boton variante="ghost" icono="printer" data-principal="" disabled={!e} onClick={() => window.print()}>Imprimir</Boton>
-          <Boton variante="ghost" icono="download" ocupado={oc} disabled={!e} onClick={() => void csv()}>CSV</Boton></AccionesCabecera>
-      </header>
-      <section className="ck-sec ec-filtros ec-noimp" aria-label="Fechas">
+          <Boton variante="ghost" icono="download" ocupado={oc} disabled={!e} onClick={() => void csv()}>CSV</Boton>
+        </AccionesCabecera>} />
+      <section className="flex flex-wrap items-end gap-4 print:hidden" aria-label="Fechas">
         <Alternar etiqueta="Rango" valor={rango} onCambiar={(v) => { const r = RANGOS.find(([x]) => x === v); if (r) poner(r[2](), hoy()); }} opciones={RANGOS.map(([v, t]) => ({ valor: v, etiqueta: t }))} />
-        <label className="ck-field"><span className="ck-lbl">Desde</span><input className="ck-input" type="date" max={hasta} value={desde} onChange={(x) => x.target.value && poner(x.target.value, hasta)} /></label>
-        <label className="ck-field"><span className="ck-lbl">Hasta</span><input className="ck-input" type="date" min={desde} max={hoy()} value={hasta} onChange={(x) => x.target.value && poner(desde, x.target.value)} /></label>
+        <Fecha etiqueta="Desde" className="w-full sm:w-56" max={hasta} valor={desde} onCambiar={(v) => v && poner(v, hasta)} />
+        <Fecha etiqueta="Hasta" className="w-full sm:w-56" min={desde} max={hoy()} valor={hasta} onCambiar={(v) => v && poner(desde, v)} />
       </section>
-      {error && !e ? <div className="ck-card ck-empty ck-empty--err"><div className="ck-empty__t">No se pudo cargar</div><div className="ck-empty__s">{String(error)}</div></div>
-        : !e ? <div className="eco-esqueleto" aria-busy="true"><i /><i /><i /></div> : <>
+      {error && !e ? <Vacio error icono="circle-x" titulo="No se pudo cargar" detalle={String(error)} />
+        : !e ? <Cargando n={3} /> : <>
           {e.cobrar && <Lado titulo="Por cobrar (nos debe)" icono="hand-coins" r={e.cobrar} movs={e.movimientos.filter((m) => m.lado === 'cobrar')} />}
           {e.pagar && <Lado titulo="Por pagar (le debemos)" icono="hourglass" r={e.pagar} movs={e.movimientos.filter((m) => m.lado === 'pagar')} />}
-          {!e.cobrar && !e.pagar && <div className="ck-card ck-empty"><div className="ck-empty__t">Sin movimientos que puedas ver</div></div>}
+          {!e.cobrar && !e.pagar && <Vacio icono="file-text" titulo="Sin movimientos que puedas ver" />}
         </>}
-    </div>
+    </Pagina>
   );
 }

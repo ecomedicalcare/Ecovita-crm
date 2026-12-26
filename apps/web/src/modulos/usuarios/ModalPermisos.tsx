@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import type { PermisosResumen, PlantillasRoles } from '@ecovita/shared';
-import { Boton, Modal, Vacio, confirmar, toast } from '@/kit';
+import { Boton, Cargando, Modal, Vacio, confirmar, toast } from '@/kit';
 import { invalidar, useConsulta } from '@/lib/consulta';
 import * as api from './api';
 import { rolInfo } from './formato';
@@ -64,15 +64,15 @@ export function ModalPermisos({ u, onCerrar }: Props) {
       tamano="lg"
       pie={
         <>
-          <span className="ck-mini-note">{cambios ? `${cambios} cambio(s) sin guardar` : ''}</span>
+          <span className="text-xs font-semibold text-aviso-texto" aria-live="polite">{cambios ? `${cambios} cambio(s) sin guardar` : ''}</span>
           <Boton onClick={onCerrar}>Cancelar</Boton>
           <Boton variante="primary" icono="save" ocupado={ocupado} disabled={!d || !cambios} onClick={() => void guardar()}>Guardar permisos</Boton>
         </>
       }
     >
       {p.error ? <Vacio icono="shield-alert" titulo="No se pudieron cargar sus permisos" detalle={p.error} error />
-        : !d ? <div className="eco-esqueleto" aria-busy="true"><i /><i /><i /></div>
-          : <EditorPermisos v={v} ini={ini} onCambiar={setV} referencia={d.plantilla} plantillas={pl.datos?.plantillas ?? null} rolInicial={d.rol} />}
+        : !d ? <Cargando />
+          : <EditorPermisos v={v} ini={ini} onCambiar={setV} referencia={d.plantilla} plantillas={pl.datos?.plantillas ?? null} rolInicial={d.rol} fija />}
     </Modal>
   );
 }

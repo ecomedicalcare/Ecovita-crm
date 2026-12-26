@@ -1,4 +1,7 @@
-import { BotonIcono, Icono, Panel, nf } from '@/kit';
+import { CajaIcono } from '@/components/ecognia/Insignias';
+import { Apilado, Boton, BotonIcono, Cargando, Panel, Tarjeta, Vacio, nf } from '@/kit';
+import { cn } from '@/lib/utils';
+import { MONTO, TEXTO } from './clases';
 import { useConsulta } from '@/lib/consulta';
 import * as api from './api';
 
@@ -15,22 +18,24 @@ export function Antiguedad({ abierto, onCerrar, onLotes }: { abierto: boolean; o
   return (
     <Panel abierto={abierto} onCerrar={onCerrar} antetitulo="Seguros (ARS)" iconoAntetitulo="shield-plus" nombre="Antigüedad por ARS" ancho
       meta={<small>Lo que debe cada ARS según los días que lleva pendiente.</small>}>
-      {error && !d ? <div className="ck-empty ck-empty--err"><div className="ck-empty__ico"><Icono n="circle-x" /></div><div className="ck-empty__t">No se pudo cargar</div>
-        <div className="ck-empty__s">{String(error)}</div><BotonIcono icono="rotate-ccw" etiqueta="Reintentar" onClick={recargar} /></div>
-        : !d ? <div className="eco-esqueleto" aria-busy="true"><i /><i /><i /></div>
-          : !d.length ? <div className="ck-empty"><div className="ck-empty__ico"><Icono n="circle-check" /></div><div className="ck-empty__t">Ninguna ARS debe nada</div>
-            <div className="ck-empty__s">Aquí aparece lo cubierto en las citas completadas hasta que la ARS lo pague.</div></div>
-            : <div className="ck-apilado">
-              <div className="sg-ant__tot">{TRAMOS.map(([k, t]) => <div key={k} className={`ck-card sg-ant__k${k === 't90' && suma(k) ? ' is-alerta' : ''}`}><small>{t}</small><b className="sg-monto">{rd(suma(k))}</b></div>)}</div>
-              <ul className="sg-ant" aria-label="Antigüedad por ARS">{d.map((x) => (
-                <li key={x.ars_id} className="ck-card">
-                  <div className="sg-ant__cab"><span className="ck-rec__ico"><Icono n="shield-plus" /></span>
-                    <span className="sg-ant__n"><b>{x.ars}</b><small>{x.por_reclamar ? `Sin reclamar RD$ ${nf(x.por_reclamar, 2)}` : 'Todo reclamado'}{x.reclamado ? ` · en lotes RD$ ${nf(x.reclamado, 2)}` : ''}</small></span>
-                    <b className="sg-monto sg-ant__tot1">RD$ {nf(x.total, 2)}</b>
+      {error && !d ? <Vacio error icono="circle-x" titulo="No se pudo cargar" detalle={String(error)} extra={<Boton tamano="sm" variante="soft" icono="rotate-ccw" onClick={recargar}>Reintentar</Boton>} />
+        : !d ? <Cargando n={3} />
+          : !d.length ? <Vacio icono="circle-check" titulo="Ninguna ARS debe nada" detalle="Aquí aparece lo cubierto en las citas completadas hasta que la ARS lo pague." />
+            : <Apilado>
+              <dl className="m-0 grid grid-cols-sg-cifras gap-2">{TRAMOS.map(([k, t]) => (
+                <Tarjeta key={k} clase="gap-1 p-4"><dt className="text-xs text-muted-foreground">{t}</dt>
+                  <dd className={cn('m-0 text-base font-bold wrap-anywhere', MONTO, k === 't90' && suma(k) > 0 && 'text-destructive-texto')}>{rd(suma(k))}</dd></Tarjeta>))}</dl>
+              <ul className="m-0 grid list-none gap-2 p-0" aria-label="Antigüedad por ARS">{d.map((x) => (
+                <li key={x.ars_id}><Tarjeta clase="gap-4 p-4">
+                  <div className="flex flex-wrap items-center gap-x-3 gap-y-2"><CajaIcono icono="shield-plus" />
+                    <span className={cn(TEXTO, 'basis-40')}><b>{x.ars}</b><small>{x.por_reclamar ? `Sin reclamar RD$ ${nf(x.por_reclamar, 2)}` : 'Todo reclamado'}{x.reclamado ? ` · en lotes RD$ ${nf(x.reclamado, 2)}` : ''}</small></span>
+                    <b className={cn(MONTO, 'text-base text-foreground')}>RD$ {nf(x.total, 2)}</b>
                     <BotonIcono icono="files" etiqueta="Ver las reclamaciones" onClick={onLotes} /></div>
-                  <dl className="sg-ant__tramos">{TRAMOS.map(([k, t]) => <div key={k} className={k === 't90' && x[k] ? 'sg-ant__alerta' : ''}><dt>{t}</dt><dd className="sg-monto">{rd(x[k])}</dd></div>)}</dl>
-                </li>))}</ul>
-            </div>}
+                  <dl className="m-0 grid grid-cols-sg-tramos gap-2">{TRAMOS.map(([k, t]) => (
+                    <div key={k} className="grid gap-2 rounded-md bg-primary/6 p-4"><dt className="text-xs text-muted-foreground">{t}</dt>
+                      <dd className={cn('m-0 font-bold wrap-anywhere', MONTO, k === 't90' && x[k] ? 'text-destructive-texto' : 'text-foreground')}>{rd(x[k])}</dd></div>))}</dl>
+                </Tarjeta></li>))}</ul>
+            </Apilado>}
     </Panel>
   );
 }

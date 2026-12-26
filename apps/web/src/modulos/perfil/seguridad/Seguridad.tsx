@@ -1,5 +1,7 @@
 import type { DatosPerfil, SeguridadExtra } from '@ecovita/shared';
-import { Icono } from '@/kit';
+import { Aviso } from '@/components/ecognia/Bloques';
+import { Apilado } from '@/kit';
+import { DOS } from '../piezas';
 import { useConsulta } from '@/lib/consulta';
 import { leerSeguridad } from '../api';
 import type { useAccion } from '../useAccion';
@@ -24,33 +26,30 @@ export function Seguridad({ d, accion, recargar, forzar2fa }: Props) {
   const x = useConsulta<SeguridadExtra>('/api/perfil/seguridad', () => leerSeguridad()).datos;
 
   return (
-    <div className="eco-pf-pila">
+    <Apilado>
       {forzar2fa && !d.seguridad.dosPasos && (
-        <p className="eco-pf-aviso is-warn">
-          <Icono n="shield-alert" />
-          <span>
-            <b>Configura la verificación en dos pasos para continuar.</b> La política de seguridad de la organización la exige para tu rol; hasta activarla no podrás usar el resto del sistema.
-          </span>
-        </p>
+        <Aviso tono="aviso" icono="shield-alert" titulo="Configura la verificación en dos pasos para continuar.">
+          La política de seguridad de la organización la exige para tu rol; hasta activarla no podrás usar el resto del sistema.
+        </Aviso>
       )}
       <Chequeo d={d} />
-      <div className="eco-pf-dos">
+      <div className={DOS}>
         <TarjetaPassword d={d} accion={accion} />
         <TarjetaDosPasos d={d} accion={accion} recargar={recargar} />
       </div>
       <TarjetaLlaves accion={accion} />
       {x && (
         <>
-          <div className="eco-pf-dos">
+          <div className={DOS}>
             <TarjetaSesiones x={x} accion={accion} />
             <TarjetaDispositivos x={x} dosPasos={d.seguridad.dosPasos} accion={accion} />
           </div>
-          <div className="eco-pf-dos">
+          <div className={DOS}>
             <TarjetaIntentos x={x} fallos7d={d.seguridad.fallos7d} />
             <TarjetaReglas x={x} />
           </div>
         </>
       )}
-    </div>
+    </Apilado>
   );
 }

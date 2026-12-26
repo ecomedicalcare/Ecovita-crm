@@ -56,12 +56,12 @@ export function ModalTemporal({ u, requisitos, onCerrar, onListo }: Props) {
         </>
       }
     >
-      <p className="ck-hint" style={{ marginTop: 0 }}>
+      <p className="m-0 text-sm text-muted-foreground">
         Para <b>{u?.nombre || u?.username}</b>. Díselo en persona —nunca por chat o correo—. Al entrar deberá cambiarla y se cerrarán sus sesiones actuales.
       </p>
-      <div className="eco-gu-temp">
-        <CampoPassword etiqueta="Contraseña temporal" valor={pwd} onCambiar={setPwd} autoComplete="new-password" requisitos={requisitos} ctx={u ? [u.username, u.email, u.nombre] : []} />
-        <div className="eco-gu-temp__btns">
+      <div className="flex items-start gap-2">
+        <div className="min-w-0 flex-1"><CampoPassword etiqueta="Contraseña temporal" valor={pwd} onCambiar={setPwd} autoComplete="new-password" requisitos={requisitos} ctx={u ? [u.username, u.email, u.nombre] : []} /></div>
+        <div className="flex gap-1 pt-6">
           <BotonIcono icono="wand-sparkles" etiqueta="Generar otra" onClick={generar} />
         </div>
       </div>

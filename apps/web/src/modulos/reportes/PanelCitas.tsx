@@ -1,13 +1,18 @@
 import { useCallback } from 'react';
 import type { DatosRep } from '@ecovita/shared';
 import { Icono, conAlfa, nf, usePaleta } from '@/kit';
+import { cn } from '@/lib/utils';
 import { Grafica } from './Grafica';
 import { GraficaBarras } from '@/kit/graficas';
 import { Barras, C, Calor, DIAS, Embudo, Kpi, Leyenda, Tarjeta, Vacio, etqFecha } from './piezas';
+import { KPIS, REJILLA, NOTA, SIN_DATOS, STATS, STAT } from './clases';
 
 /** Pestañas Resumen y Citas (reportes.js › PINTAR.resumen / PINTAR.citas y sus gráficas, mismo contenido). */
 const ORIGEN: Record<string, string> = { admin: 'Agendada por el personal', agenda: 'Agenda', web: 'Página web', whatsapp: 'WhatsApp', telefono: 'Teléfono', pos: 'POS', ventas: 'Factura en Ventas' };
 export const origenTxt = (k: string) => ORIGEN[k] ?? k.charAt(0).toUpperCase() + k.slice(1);
+/** Tono de cada hallazgo según lo que dice (azul informa, rojo alerta, verde va bien, ámbar avisa; el resto, el acento). */
+const TONO_HALLAZGO: Record<string, string> = { blue: 'bg-info/9 [&_svg]:text-info-texto', red: 'bg-destructive/9 [&_svg]:text-destructive-texto', rose: 'bg-destructive/9 [&_svg]:text-destructive-texto',
+  green: 'bg-ok/9 [&_svg]:text-ok-texto', amber: 'bg-aviso/9 [&_svg]:text-aviso-texto' };
 const ESTADOS: [keyof typeof C, string, 'completada' | 'confirmada' | 'pendiente' | 'cancelada'][] = [['comp', 'Atendidas', 'completada'], ['conf', 'Confirmadas', 'confirmada'],
   ['pend', 'Pendientes', 'pendiente'], ['canc', 'Canceladas', 'cancelada']];
 
@@ -25,13 +30,13 @@ export function PanelResumen({ d }: { d: DatosRep }) {
     <Kpi key="g" etiqueta="Ingresos cobrados" icono="banknote" k={K.ingresos} />, <Kpi key="h" etiqueta="Utilidad" icono="piggy-bank" k={K.utilidad} />];
   if (!Object.keys(K).length) return <Vacio txt="Tu usuario puede abrir Reportes, pero no tiene permiso para ver citas, pacientes, médicos ni contabilidad. Pide al administrador el permiso que necesites." />;
   return <>
-    <div className="rp-kpis">{kpis}</div>
-    {!!d.insights.length && <div className="rp-hallazgos">{d.insights.map((h) => <div key={h.txt} className={`rp-hallazgo is-${h.tono}`}><Icono n={h.icono} /><span>{h.txt}</span></div>)}</div>}
-    {c && <div className="rp-grid">
+    <div className={KPIS}>{kpis}</div>
+    {!!d.insights.length && <div className="grid grid-cols-rp-hallazgos gap-2">{d.insights.map((h) => <div key={h.txt} className={cn('flex items-start gap-2 rounded-md px-4 py-3 text-sm leading-snug text-foreground [&_svg]:mt-0.5 [&_svg]:size-4 [&_svg]:flex-none', TONO_HALLAZGO[h.tono] ?? 'bg-primary/9 [&_svg]:text-primary')}><Icono n={h.icono} /><span>{h.txt}</span></div>)}</div>}
+    {c && <div className={REJILLA}>
       <Tarjeta titulo="Tendencia de citas" icono="trending-up" hint={d.rango.etiqueta} span={8}>
         <Grafica cfg={tend} alto={280} etiqueta="Tendencia de citas por estado" /><Leyenda items={ESTADOS.map(([col, t]) => [C[col], t])} /></Tarjeta>
       <Tarjeta titulo="Estados" icono="pie-chart" span={4}>
-        <div className="rp-dona"><Grafica cfg={dona} alto={200} etiqueta="Citas por estado" /><div className="rp-dona__c"><b>{nf(c.estados.total)}</b><span>citas</span></div></div>
+        <div className="relative"><Grafica cfg={dona} alto={200} etiqueta="Citas por estado" /><div className="pointer-events-none absolute inset-0 grid place-content-center text-center"><b className="block text-2xl">{nf(c.estados.total)}</b><span className="text-xs text-muted-foreground">citas</span></div></div>
         <Leyenda items={ESTADOS.map(([col, t, e]) => [C[col], t, c.estados[e]])} /></Tarjeta>
       <Tarjeta titulo="Embudo de la cita" icono="filter" hint="de agendada a atendida" span={5}><Embudo filas={c.embudo} /></Tarjeta>
       <Tarjeta titulo="Mapa de calor: día y hora" icono="flame" hint="sin canceladas" span={7}><Calor h={c.heat} /></Tarjeta>
@@ -51,9 +56,9 @@ export function PanelCitas({ d }: { d: DatosRep }) {
     backgroundColor: pal, borderWidth: 0, borderRadius: 6, spacing: 3 }] }, options: { cutout: '68%', plugins: { legend: { display: false } } } }), [d, pal]); // eslint-disable-line react-hooks/exhaustive-deps
   if (!c) return <Vacio txt="No tienes permiso para ver citas." />;
   return <>
-    <div className="rp-kpis"><Kpi etiqueta="Citas agendadas" icono="calendar-days" k={K.citas} /><Kpi etiqueta="Atendidas" icono="circle-check-big" k={K.completadas} />
+    <div className={KPIS}><Kpi etiqueta="Citas agendadas" icono="calendar-days" k={K.citas} /><Kpi etiqueta="Atendidas" icono="circle-check-big" k={K.completadas} />
       <Kpi etiqueta="Asistencia" icono="activity" k={K.asistencia} /><Kpi etiqueta="Cancelación" icono="calendar-x" k={K.cancelacion} /></div>
-    <div className="rp-grid">
+    <div className={REJILLA}>
       <Tarjeta titulo="Citas por estado" icono="chart-column-stacked" hint={d.rango.etiqueta} span={8}><GraficaBarras cfg={apil} clave="rep:citas-estado" etiqueta="Citas por estado en el período" formato={(v) => `${nf(v)} citas`} /><Leyenda items={ESTADOS.map(([col, t]) => [C[col], t])} /></Tarjeta>
       <Tarjeta titulo="Por día de la semana" icono="calendar-range" span={4}><Grafica cfg={dia} alto={240} etiqueta="Citas por día de la semana" />
         <Leyenda items={DIAS.map((t, i) => [pal[i]!, t, c.dia_semana[i] ?? 0])} /></Tarjeta>
@@ -61,10 +66,10 @@ export function PanelCitas({ d }: { d: DatosRep }) {
         <Barras filas={c.estudios.map((r) => ({ k: r.k, v: r.n, sub: r.completadas, extra: r.canceladas ? `${r.canceladas} canceladas` : undefined }))} />
         <Leyenda items={[['#14b8a6', 'Citas'], [C.comp, 'Atendidas']]} /></Tarjeta>
       <Tarjeta titulo="Cómo llegan las citas" icono="route" span={6}>
-        {c.origen.length ? <><div className="rp-dona"><Grafica cfg={ori} alto={180} etiqueta="Origen de las citas" /></div>
-          <Leyenda items={c.origen.map((o, i) => [pal[i % pal.length]!, origenTxt(o.k), o.n])} /></> : <p className="rp-vacio">Sin datos de origen.</p>}
-        {c.anticipacion && <><div className="rp-stats">{Object.entries(c.anticipacion.buckets).map(([k, v]) => <div key={k} className="rp-stat"><b>{nf(v)}</b><span>{k}</span></div>)}</div>
-          <p className="rp-nota">Se agendan en promedio con <b>{nf(c.anticipacion.promedio, 1)} días</b> de anticipación.</p></>}
+        {c.origen.length ? <><div className="relative"><Grafica cfg={ori} alto={180} etiqueta="Origen de las citas" /></div>
+          <Leyenda items={c.origen.map((o, i) => [pal[i % pal.length]!, origenTxt(o.k), o.n])} /></> : <p className={SIN_DATOS}>Sin datos de origen.</p>}
+        {c.anticipacion && <><div className={STATS}>{Object.entries(c.anticipacion.buckets).map(([k, v]) => <div key={k} className={STAT}><b>{nf(v)}</b><span>{k}</span></div>)}</div>
+          <p className={NOTA}>Se agendan en promedio con <b>{nf(c.anticipacion.promedio, 1)} días</b> de anticipación.</p></>}
       </Tarjeta>
       <Tarjeta titulo="Mapa de calor: día y hora" icono="flame" hint={`${nf(c.proximas_7d)} citas en los próximos 7 días`} span={12}><Calor h={c.heat} /></Tarjeta>
     </div>

@@ -1,9 +1,11 @@
 import { useEffect, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import type { DatosPerfil } from '@ecovita/shared';
-import { Boton, Icono, toast } from '@/kit';
+import { Insignia } from '@/components/ecognia/Insignias';
+import { Boton, toast } from '@/kit';
 import { desvincularExterno, vincularExterno, type ProveedorExterno } from './api';
 import { PedirPassword } from './PedirPassword';
+import { AYUDA, Caja, PIE } from './piezas';
 import type { useAccion } from './useAccion';
 
 /**
@@ -51,19 +53,14 @@ export function CuentasExternas({ d, accion }: { d: DatosPerfil; accion: ReturnT
   return (
     <>
       {lista.map((p) => (
-        <section key={p} className="ck-card eco-pf-caja" data-externo={p}>
-          <div className="eco-pf-caja__head">
-            <h3>
-              <Icono n="link" /> Cuenta de {NOMBRE[p]}
-            </h3>
-            <span className={`ck-fact ${u[p] ? 'ck-fact--ok' : ''}`}>{u[p] ? 'Vinculada' : 'No vinculada'}</span>
-          </div>
-          <p className="ck-hint">
+        <Caja key={p} datos={{ 'data-externo': p }} icono="link" titulo={`Cuenta de ${NOMBRE[p]}`}
+          extra={<Insignia tono={u[p] ? 'ok' : 'neutro'}>{u[p] ? 'Vinculada' : 'No vinculada'}</Insignia>}>
+          <p className={AYUDA}>
             {u[p]
               ? `Puedes entrar con «Continuar con ${NOMBRE[p]}». Si la desvinculas, entrarás con tu contraseña o tu llave de acceso.`
               : `Vincúlala para entrar con «Continuar con ${NOMBRE[p]}» sin escribir tu contraseña.`}
           </p>
-          <div className="eco-pf-pie">
+          <div className={PIE}>
             {u[p] ? (
               <Boton variante="danger-ghost" icono="unlink" onClick={() => setPedir({ p, vincular: false })}>
                 Desvincular {NOMBRE[p]}
@@ -74,7 +71,7 @@ export function CuentasExternas({ d, accion }: { d: DatosPerfil; accion: ReturnT
               </Boton>
             )}
           </div>
-        </section>
+        </Caja>
       ))}
       <PedirPassword
         abierto={!!pedir}
