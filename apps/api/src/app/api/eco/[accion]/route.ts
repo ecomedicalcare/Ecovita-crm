@@ -5,6 +5,7 @@ import { peticionDe } from '@/modulos/acceso/peticion';
 import { hacer } from '@/modulos/eco/acciones';
 import { disponible, preguntarIa } from '@/modulos/eco/ia';
 import { crearImagen } from '@/modulos/eco/ia-imagen';
+import { globo } from '@/modulos/eco/globo';
 import { ajustar, marcarVisto, novedades } from '@/modulos/eco/novedades';
 import { resumenEco } from '@/modulos/eco/resumen';
 import { inicio, opinar, preguntar } from '@/modulos/eco/responder';
@@ -16,11 +17,12 @@ export const runtime = 'nodejs';
 const SIN_CACHE = { headers: { 'Cache-Control': 'no-store, private' } };
 type P = { accion: string };
 
-/** GET /api/eco/inicio?pagina=… — lo que Eco ofrece al abrir; GET /api/eco/resumen — el resultado de cada módulo que puede ver; GET /api/eco/novedades — lo que Eco dice por su cuenta; GET /api/eco/membrete — el logo y los datos de la clínica para el PDF que escribe la IA; GET /api/eco/identidad — el nombre y la voz elegidos. Cualquier usuario con sesión; cada tema revisa su permiso. */
+/** GET /api/eco/inicio?pagina=… — lo que Eco ofrece al abrir; GET /api/eco/resumen — el resultado de cada módulo que puede ver; GET /api/eco/novedades — lo que Eco dice por su cuenta; GET /api/eco/membrete — el logo y los datos de la clínica para el PDF que escribe la IA; GET /api/eco/identidad — el nombre, la voz y el lugar elegidos; GET /api/eco/globo — los mensajes de su globito. Cualquier usuario con sesión; cada tema revisa su permiso. */
 export const GET = conAuth<P>(null, async (req, ctx, { accion }) => {
   if (accion === 'resumen') return json(await resumenEco({ uid: ctx.usuarioId, claims: ctx.claims }), SIN_CACHE);
   if (accion === 'novedades') return json(await novedades({ uid: ctx.usuarioId, claims: ctx.claims }), SIN_CACHE);
   if (accion === 'identidad') return json(await identidad(), SIN_CACHE);
+  if (accion === 'globo') return json(await globo({ uid: ctx.usuarioId, claims: ctx.claims }), SIN_CACHE);
   if (accion === 'membrete') return json(await centroDoc(), SIN_CACHE);
   if (accion !== 'inicio') throw new HttpError(404, 'Acción no reconocida.', 'accion');
   const q = { uid: ctx.usuarioId, claims: ctx.claims };

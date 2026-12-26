@@ -7,12 +7,12 @@ import { useConsulta } from '@/lib/consulta';
 import { cn } from '@/lib/utils';
 import { rutaDeClave } from '../catalogo';
 import { abrirModalNuevaCita, hayModalNuevaCita } from '../nuevaCita';
-import { abrirEco } from './abrir';
+import { abrirEco, type PedidoEco } from './abrir';
 import * as api from './api';
 import { Campana } from './Campana';
 import { Conversacion } from './Conversacion';
 import { Detalle } from './Detalle';
-import { montarEscena, sinMovimiento, type Escena } from './escena';
+import { botonEco, montarEscena, sinMovimiento, type Escena } from './escena';
 import { Temas } from './Mensaje';
 import { useNombreEco } from './identidad';
 import { Recorrido } from './Recorrido';
@@ -31,7 +31,7 @@ const ESTADO = { reposo: 'Listo', habla: 'Hablando', piensa: 'Buscando' } as con
  * de cada módulo que la persona puede ver; tocar uno lo abre de cerca, y el modo chat sigue ahí. Todo sale de Ecognia.
  * Queda montada mientras se usa la aplicación: así la conversación sigue al volver a abrir.
  */
-export function PantallaEco({ abierto, onCerrar }: { abierto: boolean; onCerrar: () => void }) {
+export function PantallaEco({ abierto, onCerrar, pedido }: { abierto: boolean; onCerrar: () => void; pedido: PedidoEco | null }) {
   // Solo la pantalla, nunca el número del registro abierto
   const pagina = useLocation().pathname.replace(/\/(?=[^/]*\d).*$/, '') || '/', eco = useEco(pagina);
   // La voz empieza apagada; si la enciende, sigue así al volver a abrir (hasta recargar)
@@ -46,24 +46,28 @@ export function PantallaEco({ abierto, onCerrar }: { abierto: boolean; onCerrar:
   // Si vuelve a abrir a Eco antes de que empiece, manda lo último; y durante el recorrido Eco queda cerrado
   useEffect(() => { if (abierto) clearTimeout(espera.current); }, [abierto]);
   useEffect(() => { if (recorrido && abierto) onCerrar(); }, [recorrido, abierto, onCerrar]);
+  // Lo que se tocó en el globito (eco-10): una pregunta que Eco contesta en el chat, o un recorrido
+  useEffect(() => {
+    if (pedido?.recorrido) setRecorrido(pedido.recorrido);
+    else if (pedido?.pregunta) { setRecorrido(null); eco.consultar(pedido.pregunta); }
+  }, [pedido]); // eslint-disable-line react-hooks/exhaustive-deps
   if (recorrido) return <Recorrido clave={recorrido} voz={voz} setVoz={setVoz} alCerrar={alCerrar} onSalir={() => setRecorrido(null)} onElegir={setRecorrido} onPreguntar={(t) => { setRecorrido(null); setVista0('chat'); eco.tocar(t); setTimeout(abrirEco, 60); }} onOtro={() => { setRecorrido(null); setVista0('recorridos'); setTimeout(abrirEco, 60); }} />;
   return (
     <D.Root open={abierto} onOpenChange={(o) => !o && cerrar()}>
       <D.Portal>
         <D.Content data-theme="dark" aria-describedby={undefined} onOpenAutoFocus={(e) => e.preventDefault()} onCloseAutoFocus={alCerrar}
           className="eco-noche fixed inset-0 text-foreground outline-none animable:data-[state=closed]:animate-eco-cierra animable:data-[state=open]:animate-eco-abre">
-          <Interior eco={eco} pagina={pagina} onCerrar={cerrar} onIrse={onCerrar} volver={volver} abierto={abierto} voz={voz} setVoz={setVoz} vista0={vista0} onRecorrer={recorrer} />
+          <Interior eco={eco} pagina={pagina} onCerrar={cerrar} onIrse={onCerrar} volver={volver} abierto={abierto} voz={voz} setVoz={setVoz} vista0={pedido?.pregunta ? 'chat' : vista0} onRecorrer={recorrer} />
         </D.Content>
       </D.Portal>
     </D.Root>
   );
 }
 
-/** Al cerrar, el foco vuelve al botón de Eco; si no se ve (celular), al de la cuenta, que es desde donde se abrió. */
+/** Al cerrar, el foco vuelve al botón de Eco; si no se ve, al de la cuenta. */
 function alCerrar(e: Event) {
   e.preventDefault();
-  const b = [...document.querySelectorAll<HTMLElement>('.eco-boton, .eco-cuenta-btn')].find((x) => x.offsetWidth > 0);
-  b?.focus({ preventScroll: true });
+  botonEco()?.focus({ preventScroll: true });
 }
 
 interface P { eco: ReturnType<typeof useEco>; pagina: string; onCerrar: () => void; onIrse: () => void; volver: { current: () => void }; abierto: boolean; voz: boolean; setVoz: (v: boolean) => void; vista0: Vista; onRecorrer: (clave: string) => void }

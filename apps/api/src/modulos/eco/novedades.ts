@@ -21,6 +21,9 @@ const NUEVO: Estado = { encendidos: true, dia: null, cierre: null, semana: null,
 const estadoDe = async (uid: number): Promise<Estado> =>
   (await uno<Estado>(`SELECT encendidos, dia::text AS dia, cierre::text AS cierre, semana::text AS semana, vistos FROM sistema.eco_avisos WHERE usuario_id = :uid`, { uid })) ?? NUEVO;
 
+/** eco-10 · Quien los apagó tampoco ve el globito. */
+export const avisosEncendidos = async (uid: number) => (await estadoDe(uid)).encendidos;
+
 const numero = (v: number) => v.toLocaleString('en-US');
 const fila = (t: TarjetaEco) => ({ txt: t.titulo, valor: `${numero(t.valor)} ${t.texto}` });
 const base: Pick<NovedadEco, 'clave' | 'valor' | 'filas' | 'tapada' | 'accion'> = { clave: null, valor: 0, filas: [], tapada: false, accion: null };
@@ -38,12 +41,12 @@ function alDia(vistos: Record<string, number>, tarjetas: TarjetaEco[], completo:
 }
 
 /** Se pide cada vez que la persona vuelve a la pestaña: un minuto de memoria evita contar lo mismo otra vez. Con otros permisos, otra cuenta. */
-const resumen = (q: Quien) => enCache(`eco:novedades:${q.uid}:${q.claims.rol}:${q.claims.permisos.join()}`, 60_000, () => resumenEco(q), (r) => !r.fallas.length);
+export const resumenReciente = (q: Quien) => enCache(`eco:novedades:${q.uid}:${q.claims.rol}:${q.claims.permisos.join()}`, 60_000, () => resumenEco(q), (r) => !r.fallas.length);
 
 export async function novedades(q: Quien): Promise<NovedadesEco> {
   const e = await estadoDe(q.uid);
   if (!e.encendidos) return { encendidos: false, novedades: [] };
-  const hoy = hoyRd(), lunes = lunesDe(hoy), r = await resumen(q), lista: NovedadEco[] = [];
+  const hoy = hoyRd(), lunes = lunesDe(hoy), r = await resumenReciente(q), lista: NovedadEco[] = [];
   const pendientes = r.tarjetas.filter((t) => t.aviso && !t.dinero);
   if (e.dia !== hoy) {
     // El dinero no se enseña sin pedirlo: está en la esfera

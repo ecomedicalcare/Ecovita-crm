@@ -1,4 +1,4 @@
-import type { AdminEco, AjustesIaEco, AjustesRecepcion, GuardarVozEco, PanelIaEco, PanelRecepcion, PanelVozEco, ProbarVozEco, VozEleven } from '@ecovita/shared';
+import type { AdminEco, AjustesGlobo, AjustesIaEco, AjustesRecepcion, GuardarVozEco, MensajeGlobo, PanelGlobo, PanelIaEco, PanelRecepcion, PanelVozEco, ProbarVozEco, VozEleven } from '@ecovita/shared';
 import { api, apiBlob } from '@/lib/api';
 import { invalidar } from '@/lib/consulta';
 import { olvidarOidos } from '@/marco/eco/voz';
@@ -24,6 +24,14 @@ export const panelVoz = () => api<PanelVozEco>(CLAVE_VOZ);
 export const guardarVoz = async (a: GuardarVozEco) => { const m = await enviar('voz', a); invalidar('/api/eco/'); olvidarOidos(); return m; };
 export const voces = (clave: string) => api<VozEleven[]>(`${B}voces`, { method: 'POST', body: JSON.stringify({ clave }) });
 export const probarVoz = (p: ProbarVozEco) => apiBlob(`${B}probar_voz`, true, p);
+
+/** eco-10 · El globito y dónde vive la esfera: se ve al instante en esta pantalla. */
+export const CLAVE_GLOBO = `${B}globo`;
+export const panelGlobo = () => api<PanelGlobo>(CLAVE_GLOBO);
+const enviarGlobo = async (accion: string, datos: unknown) => { const m = await enviar(accion, datos); invalidar('/api/eco/'); return m; };
+export const guardarGlobo = (a: AjustesGlobo) => enviarGlobo('globo', a);
+export const guardarMensaje = (m: MensajeGlobo) => enviarGlobo('globo_mensaje', m);
+export const quitarMensaje = (id: number) => enviarGlobo('globo_quitar', { id });
 
 /** eco-8: la recepcionista de la página de reservas. */
 export const CLAVE_RECEPCION = `${B}recepcion`;

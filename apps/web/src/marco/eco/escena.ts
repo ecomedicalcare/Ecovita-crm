@@ -9,13 +9,16 @@ export const sinMovimiento = () => matchMedia('(prefers-reduced-motion: reduce)'
 /** Radio de la esfera chica de la cabecera, de donde nace y a donde vuelve. */
 const CHICA = 14;
 
-/** Desde dónde nace Eco: su botón de la cabecera o, si no se ve (celular), el de la cuenta. */
+/** El botón de Eco: el que se acaba de tocar, el que se vea (abajo o en la cabecera) o, si no hay ninguno, el de la cuenta. */
+export function botonEco(): HTMLElement | undefined {
+  const a = document.activeElement, se = (x: HTMLElement) => x.offsetWidth > 0;
+  if (a instanceof HTMLElement && a.matches('.eco-boton') && se(a)) return a;
+  return ['.eco-flotante', '.eco-boton', '.eco-cuenta-btn'].flatMap((s) => [...document.querySelectorAll<HTMLElement>(s)]).find(se);
+}
+/** Desde dónde nace Eco. */
 export function origenEco(): Lugar {
-  for (const s of ['.eco-boton', '.eco-cuenta-btn']) {
-    const r = document.querySelector(s)?.getBoundingClientRect();
-    if (r?.width) return { x: r.left + r.width / 2, y: r.top + r.height / 2, r: CHICA };
-  }
-  return { x: innerWidth / 2, y: innerHeight / 2, r: CHICA };
+  const r = botonEco()?.getBoundingClientRect();
+  return r ? { x: r.left + r.width / 2, y: r.top + r.height / 2, r: CHICA } : { x: innerWidth / 2, y: innerHeight / 2, r: CHICA };
 }
 
 export interface Escena { esfera: Esfera; colocar: () => void; volver: () => void; quedarse: () => void; fin: () => void }
