@@ -1,4 +1,4 @@
-import type { Paso } from './tipos';
+import type { Paso } from './tipos.js';
 
 /** Lo de todos los días: el sistema, el panel, la Agenda y las Tareas. */
 export const DIARIO = {

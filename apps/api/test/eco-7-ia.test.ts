@@ -8,6 +8,8 @@ vi.mock('@/lib/pg', () => ({
   sel: vi.fn(async (q: string, p: { p?: string[] }) => { if (q.includes('clinico.pacientes')) { if (m.caeBase) throw new Error('sin base'); return (p.p ?? []).filter((x) => m.pacientes.includes(x)).map((x) => ({ p: x })); } return []; }),
   ej: vi.fn(async (q: string, p: Record<string, unknown>) => { anotarSql(q, p); return 1; }), num: vi.fn(async () => 0), tx: vi.fn(async (f: (c: unknown) => unknown) => f({})),
 }));
+vi.mock('@/lib/cifrado', () => ({ cifrar: (b: Buffer) => b, descifrar: (b: Buffer) => b }));
+vi.mock('@/lib/env', () => ({ env: () => ({ JWT_ACCESS_SECRET: 'x'.repeat(32) }) }));
 vi.mock('@/lib/http', () => ({ HttpError: class extends Error { constructor(public status: number, t: string, public codigo?: string) { super(t); } } }));
 vi.mock('../src/modulos/acceso/config', () => ({ cfgNum: vi.fn(async (k: string, d: number) => Number(m.cfg[k] ?? d)), cfgTexto: vi.fn(async (k: string, d: string) => m.cfg[k] ?? d), cfg: vi.fn(async () => ''),
   cfgBool: vi.fn(async (k: string, d: boolean) => (k in m.cfg ? m.cfg[k] === '1' : d)), recargarConfig: vi.fn() }));

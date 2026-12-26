@@ -1,4 +1,4 @@
-import type { Paso } from './tipos';
+import type { Paso } from './tipos.js';
 
 /** Módulos clínicos y salud ocupacional. */
 export const CLINICO = {

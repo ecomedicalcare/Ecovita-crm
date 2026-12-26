@@ -154,12 +154,12 @@ export async function descargarArchivo(ruta: string, nombrePorDefecto: string, r
   window.setTimeout(() => URL.revokeObjectURL(a.href), 1000);
 }
 
-/** Un archivo de la API como Blob (imágenes que se dibujan en un PDF), con la misma sesión que `api()`. */
-export async function apiBlob(ruta: string, reintento = true): Promise<Blob> {
-  const headers = new Headers();
+/** Un archivo de la API como Blob (imágenes que se dibujan en un PDF, el audio de Eco), con la misma sesión que `api()`. Con `datos` va por POST. */
+export async function apiBlob(ruta: string, reintento = true, datos?: unknown): Promise<Blob> {
+  const headers = new Headers(datos === undefined ? undefined : { 'Content-Type': 'application/json' });
   if (accessToken) headers.set('Authorization', `Bearer ${accessToken}`);
-  const res = await pedir(`${BASE}${ruta}`, { headers, credentials: 'include' }, TOPE_LARGO);
-  if (res.status === 401 && reintento && (await refrescar())) return apiBlob(ruta, false);
+  const res = await pedir(`${BASE}${ruta}`, { headers, credentials: 'include', ...(datos === undefined ? {} : { method: 'POST', body: JSON.stringify(datos) }) }, TOPE_LARGO);
+  if (res.status === 401 && reintento && (await refrescar())) return apiBlob(ruta, false, datos);
   if (!res.ok) throw await leerError(res);
   return res.blob();
 }

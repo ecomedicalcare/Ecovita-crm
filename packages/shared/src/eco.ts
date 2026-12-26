@@ -15,7 +15,7 @@ export type AccionEco =
   | { tipo: 'cita'; txt: string }
   | { tipo: 'recorrido'; clave: ClaveRecorrido | null; txt: string };
 
-/** eco-3 · Los módulos con recorrido; los pasos viven en la web (marco/eco/recorridos), donde está lo que señalan. */
+/** eco-3 · Los módulos con recorrido; los pasos están en `recorridos/` (desde eco-9 los usa también la API, para leerlos en voz alta). */
 export const CLAVES_RECORRIDO = [
   'general', 'dashboard', 'agenda', 'tareas', 'apps',
   'consultorio', 'pacientes', 'medicos', 'mis_honorarios', 'historia_clinica', 'evaluacion_medica', 'notas_evolucion', 'pacs', 'empresas', 'reporte_salud',
@@ -44,6 +44,8 @@ export interface RespuestaEco {
   texto: string;
   /** Lo que Eco puede leer en voz alta: nunca lleva nombres de pacientes, porque lo oye quien esté cerca. */
   voz: string;
+  /** eco-9 · Permiso para que ElevenLabs lea `voz` tal cual; falta si no puede salir de Ecognia o si esa voz está apagada. */
+  firma?: string;
   pasos: string[];
   acciones: AccionEco[];
   opciones: TemaEco[];
@@ -79,12 +81,13 @@ export interface TarjetaEco {
   aviso: boolean;
   /** Lo que Eco dice en voz alta: nunca lleva nombres de pacientes ni títulos escritos por personas. */
   frase: string;
+  firma?: string;
   filas: { txt: string; valor: string }[];
   pregunta: TemaEco | null;
   accion: AccionEco;
 }
 /** Solo trae los módulos que esta persona puede ver. `fallas` = los que no se pudieron leer ahora. */
-export interface ResumenEco { frase: string; tarjetas: TarjetaEco[]; fallas: string[] }
+export interface ResumenEco { frase: string; /** Como en `RespuestaEco`. */ firma?: string; tarjetas: TarjetaEco[]; fallas: string[] }
 
 /**
  * eco-5 · Lo que Eco dice por su cuenta: `dia` (la primera vez del día), `cierre` (al final de la tarde, si queda algo),

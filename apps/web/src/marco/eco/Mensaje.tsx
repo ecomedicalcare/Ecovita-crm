@@ -1,5 +1,6 @@
 import type { AccionEco, TemaEco } from '@ecovita/shared';
 import { Boton } from '@/kit';
+import { nombreEco } from './identidad';
 import { Elegir, Propuesta } from './Propuesta';
 import { RespuestaIa } from './RespuestaIa';
 import type { Turno, useEco } from './useEco';
@@ -28,7 +29,7 @@ export function Temas({ temas, etiqueta, enLinea, onTocar }: { temas: TemaEco[];
 
 export function Pensando() {
   return (
-    <div role="status" aria-label="Eco está buscando" className="flex gap-2 self-start rounded-lg bg-muted p-4">
+    <div role="status" aria-label={`${nombreEco()} está buscando`} className="flex gap-2 self-start rounded-lg bg-muted p-4">
       {[0, 1, 2].map((i) => <i key={i} className="size-2 animate-pulse rounded-full bg-muted-foreground motion-reduce:animate-none" />)}
     </div>
   );

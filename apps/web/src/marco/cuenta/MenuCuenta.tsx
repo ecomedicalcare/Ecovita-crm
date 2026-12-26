@@ -8,6 +8,7 @@ import { etiquetaRol, rutaDeClave } from '../catalogo';
 import { useMarco } from '../useDatosMarco';
 import { Burbuja } from './Burbuja';
 import { abrirEco } from '../eco/abrir';
+import { useNombreEco } from '../eco/identidad';
 import { abrirAtajos } from '../barra/Atajos';
 import { abrirAvisoPrivacidad } from '../legal/AvisoPrivacidad';
 import { abrirPersonalizar } from '../encabezado/Personalizar';
@@ -124,7 +125,7 @@ export function MenuCuenta({ ancla, lado, cerrar }: Props) {
       <hr />
       <button type="button" className={ITEM_CUENTA} role="menuitem" onClick={() => { cerrar(false); abrirEco(); }}>
         <Icono n="message-circle-question" />
-        <span>Preguntarle a Eco</span>
+        <span>Preguntarle a {useNombreEco()}</span>
       </button>
       {item('/ayuda', 'life-buoy', 'Centro de ayuda')}
       {item('/privacidad', 'shield-check', 'Privacidad y legal')}

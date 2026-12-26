@@ -1,4 +1,4 @@
-import { preguntarEcoSchema, opinarEcoSchema, esSuperAdmin, tieneAlgunPermiso, type InicioEco, type PermisoPedido, type RespuestaEco, type TemaEco } from '@ecovita/shared';
+import { conNombre, preguntarEcoSchema, opinarEcoSchema, esSuperAdmin, tieneAlgunPermiso, type InicioEco, type PermisoPedido, type RespuestaEco, type TemaEco } from '@ecovita/shared';
 import { HttpError } from '@/lib/http';
 import { ahoraRd, hoyRd, puede, type Quien } from '../agenda/comun';
 import type { Periodo } from './fechas';
@@ -7,6 +7,8 @@ import { decidir, indexar, leer, puntuar, type Indice, type Lectura, type Tema }
 import { leerOrden, type Orden } from './ordenes';
 import { anotar, anotarElegido, anotarOpinion, claveDe, frasesEnsenadas } from './registro';
 import { normalizar } from './texto';
+import { nombreEco } from './voz-ajustes';
+import { vestir } from './voz-firma';
 
 /** eco-1 · De la pregunta a la respuesta: entender → revisar el permiso → contestar (o preguntar cuál, o decir que no sabe). */
 const suModulo = (q: Quien, t: Tema) =>
@@ -41,7 +43,8 @@ export async function contestar(q: Quien, t: Tema, l: Pick<Lectura, 'periodo' | 
   }
   const periodo: Periodo | null = l.periodo;
   // Un botón a un módulo que la persona no ve sería un «no tienes permiso»
-  let texto = t.texto, acciones = (t.acciones ?? []).filter((a) => { const m = (a.tipo === 'modulo' || (a.tipo === 'recorrido' && a.clave)) && temaPorId.get(`modulo.${a.clave}`); return !m || puedeTema(q, m); });
+  const nombre = await nombreEco();
+  let texto = conNombre(t.texto, nombre), acciones = (t.acciones ?? []).filter((a) => { const m = (a.tipo === 'modulo' || (a.tipo === 'recorrido' && a.clave)) && temaPorId.get(`modulo.${a.clave}`); return !m || puedeTema(q, m); });
   // Nunca la cifra de hoy si preguntaron por otro día
   if (t.dato && l.dudosa) return { ...vacia, resultado: 'respuesta', titulo: t.titulo, texto: 'No entendí de qué fecha hablas. Dímela así: «mañana», «el viernes», «28 de diciembre», «este mes» o «del 1 al 5 de enero».' };
   if (t.dato) {
@@ -54,11 +57,18 @@ export async function contestar(q: Quien, t: Tema, l: Pick<Lectura, 'periodo' | 
       texto = 'No pude leer ese dato ahora mismo. Inténtalo de nuevo en un momento.';
     }
   }
-  return { resultado: 'respuesta', titulo: t.titulo, texto, pasos: [...(t.pasos ?? [])], acciones, opciones: [], relacionadas: visibles(q, t.relacionadas) };
+  return { resultado: 'respuesta', titulo: t.titulo, texto, pasos: (t.pasos ?? []).map((p) => conNombre(p, nombre)), acciones, opciones: [], relacionadas: visibles(q, t.relacionadas) };
 }
 
-async function entender(q: Quien, texto: string, modulo: string | null): Promise<{ cuerpo: Cuerpo; tema: string | null }> {
-  const norm = normalizar(texto);
+/** «Oye Aura, ¿cuántas citas hay?» y «gracias, Aura»: el nombre elegido se lee como «Eco». Sin saludo ni coma puede ser un paciente. */
+export function sinNombre(texto: string, nombre: string): string {
+  if (nombre === 'Eco') return texto;
+  const n = nombre.replace(/[^\p{L} ]/gu, '.');
+  return texto.replace(new RegExp(`^((?:hola|oye|hey|buen[oa]s(?: d[ií]as| tardes| noches)?|gracias)[ ,]+)${n}(?!\\p{L})`, 'iu'), '$1Eco').replace(new RegExp(`^${n}(?=\\s*,)`, 'iu'), 'Eco');
+}
+
+async function entender(q: Quien, pregunta: string, modulo: string | null): Promise<{ cuerpo: Cuerpo; tema: string | null }> {
+  const texto = sinNombre(pregunta, await nombreEco()), norm = normalizar(texto);
   const cortesia = SALUDO.test(norm) ? 'general.saludo' : GRACIAS.test(norm) ? 'general.gracias' : null;
   if (cortesia) return { cuerpo: await contestar(q, temaPorId.get(cortesia)!), tema: cortesia };
   const ix = await indiceActual(), clave = claveDe(texto);
@@ -84,7 +94,7 @@ export async function preguntar(q: Quien, cuerpo: unknown): Promise<RespuestaEco
     if (t) {
       if (i.turno) await anotarElegido(q, i.turno, t.id);
       const c = await contestar(q, t);
-      return { ...c, voz: hablado(c, t.id), turno: await anotar(q, { resultado: c.resultado, tema: t.id, modulo, texto: null }) };
+      return vestir({ ...c, voz: hablado(c, t.id), turno: await anotar(q, { resultado: c.resultado, tema: t.id, modulo, texto: null }) }, t.id);
     }
     // Un botón de una versión anterior de la guía
     return { ...vacia, turno: null, voz: 'Ese tema cambió.', resultado: 'no_entendida', titulo: 'Ese tema cambió', texto: 'Escríbeme la pregunta y te lo busco.' };
@@ -99,8 +109,8 @@ export async function preguntar(q: Quien, cuerpo: unknown): Promise<RespuestaEco
   }
   if ('pedido' in i) throw new HttpError(400, 'Escribe tu pregunta.', 'texto');
   const { cuerpo: c, tema } = await entender(q, i.texto, modulo);
-  if (tema && CORTESIAS.has(tema)) return { ...c, voz: hablado(c, tema), turno: null };
-  return { ...c, voz: hablado(c, tema), turno: await anotar(q, { resultado: c.resultado, tema, modulo, texto: i.texto }) };
+  if (tema && CORTESIAS.has(tema)) return vestir({ ...c, voz: hablado(c, tema), turno: null }, tema);
+  return vestir({ ...c, voz: hablado(c, tema), turno: await anotar(q, { resultado: c.resultado, tema, modulo, texto: i.texto }) }, tema);
 }
 
 export async function opinar(q: Quien, cuerpo: unknown) {
@@ -109,8 +119,8 @@ export async function opinar(q: Quien, cuerpo: unknown) {
   return { ok: true };
 }
 
-export function inicio(q: Quien, pagina: string): InicioEco {
-  const modulo = moduloDePagina(pagina);
+export async function inicio(q: Quien, pagina: string): Promise<InicioEco> {
+  const modulo = moduloDePagina(pagina), nombre = await nombreEco();
   const propias = visibles(q, SUGERIDOS[modulo ?? '']), lista = propias.length ? propias : visibles(q, SUGERIDOS.general);
-  return { modulo, sugerencias: lista.slice(0, 5) };
+  return { modulo, sugerencias: lista.slice(0, 5).map((t) => ({ ...t, titulo: conNombre(t.titulo, nombre) })) };
 }

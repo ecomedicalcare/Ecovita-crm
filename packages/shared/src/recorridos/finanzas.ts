@@ -1,4 +1,4 @@
-import type { Paso } from './tipos';
+import type { Paso } from './tipos.js';
 
 /** Finanzas y maestros. */
 export const FINANZAS = {
