@@ -25,7 +25,7 @@ test('en pantalla grande: el panel con el desglose, tocar una parte y pasar a ot
   const eco = await elegir(page);
   page.on('request', (r) => { if (r.method() !== 'GET' && !/\/auth\/|\/eco\/recorrido$/.test(r.url())) escrituras.push(r.url()); });
   await eco.getByRole('searchbox', { name: 'Buscar un recorrido' }).fill('agen');
-  await eco.getByRole('button', { name: 'Agenda', exact: true }).click();
+  await eco.locator('[data-recorrido="agenda"]').click();
   const panel = page.locator('[data-eco-recorrido="agenda"] [data-eco-panel]'), partes = panel.getByRole('list', { name: 'Partes de Agenda' });
   await expect(partes.getByRole('listitem')).toHaveCount(8);
   await expect(page).toHaveURL(/\/agenda/);
