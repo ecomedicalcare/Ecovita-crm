@@ -1,4 +1,5 @@
 import { comprobantes, disponible, estadoEcf, ganancia, gastado, itbisDe, porPagar } from '../datos-finanzas';
+import { semana } from '../semana';
 import type { Tema } from '../motor';
 
 const CTB = { modulo: 'contabilidad', permiso: 'puede_ver_contabilidad' } as const;
@@ -10,6 +11,9 @@ const SEC = { tipo: 'ir', ruta: '/configuracion/finanzas?s=comprobantes', txt: '
 
 /** eco-2 (Carlos, 25-dic-2026) · Finanzas y facturación electrónica: las cifras al momento y qué hacer con cada cosa. */
 export const FINANZAS: Tema[] = [
+  { modulo: 'reportes', permiso: ['puede_ver_reportes', 'puede_ver_contabilidad'], id: 'finanzas.semana', titulo: 'Resumen de la semana pasada',
+    frases: ['resumen de la semana', 'resumen semanal', 'resumen de la semana pasada', 'como nos fue la semana pasada', 'como estuvo la semana', 'resumen del negocio', 'como va el negocio'],
+    exige: /resum|negoc|nos fue|estuv/, texto: '', dato: semana, cifra: 'puede_eco_finanzas', acciones: [{ tipo: 'modulo', clave: 'reportes', txt: 'Abrir Reportes' }], relacionadas: ['ventas.cifras', 'finanzas.ganancia'] },
   { ...CTB, id: 'finanzas.ganancia', titulo: 'Cuánto se ganó',
     frases: ['cuanto gane este mes', 'cual es la ganancia', 'cuanta ganancia hubo', 'utilidad del mes', 'estado de resultados', 'hubo perdidas este mes', 'ganancia o perdida'],
     texto: '', dato: ganancia, cifra: 'puede_eco_finanzas', acciones: [{ tipo: 'ir', ruta: '/contabilidad?tab=reportes', txt: 'Ver los resultados' }], relacionadas: ['ventas.cifras', 'finanzas.gastos'] },

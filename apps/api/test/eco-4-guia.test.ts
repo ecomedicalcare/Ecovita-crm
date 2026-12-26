@@ -11,6 +11,7 @@ vi.mock('@/lib/pg', () => ({ uno: vi.fn(async () => ({ id: 1 })), sel: vi.fn(asy
 vi.mock('@/lib/http', () => ({ HttpError: class extends Error {} }));
 vi.mock('@/lib/auth/estado', () => ({ olvidarEstado: vi.fn() }));
 vi.mock('../src/modulos/acceso/config', () => ({ cfgNum: vi.fn(async (_k: string, d: number) => d), cfgTexto: vi.fn(async () => ''), cfg: vi.fn(async () => ''), cfgBool: vi.fn(async () => true) }));
+vi.mock('../src/modulos/eco/semana', () => ({ semana: async () => 'dato' }));
 vi.mock('../src/modulos/eco/datos-finanzas', () => Object.fromEntries(['comprobantes', 'disponible', 'estadoEcf', 'ganancia', 'gastado', 'itbisDe', 'porPagar', 'cobrado', 'facturado', 'porCobrar'].map((k) => [k, vi.fn(async () => k)])));
 vi.mock('../src/modulos/perfil/registro', () => ({ registrarLog: vi.fn() }));
 
@@ -50,6 +51,7 @@ describe('eco-4 · entiende las preguntas de cada módulo', () => {
     // Sistema
     ['crear usuario para la recepcionista', 'usuarios.crear'], ['quitarle un permiso a un usuario', 'usuarios.permisos'], ['a un usuario se le olvido la clave', 'usuarios.clave'], ['un empleado se fue quitarle el acceso', 'usuarios.baja'], ['cambiar mi foto de perfil', 'perfil.datos'],
     ['entrar con huella', 'perfil.llave'], ['como cambio el logo de la clinica', 'cfg.logo'], ['agregar un dia feriado', 'cfg.horario'], ['quien borro una factura', 'cfg.bitacora'], ['que los pacientes reserven en linea', 'cfg.reserva'],
+    ['como nos fue en la semana', 'finanzas.semana'], ['no quiero que eco me avise mas', 'general.avisos_eco'], ['cuanto facture esta semana', 'ventas.cifras'],
     // Dichas de otra manera
     ['el doctor no va a venir manana', 'medicos.horario'], ['donde veo las sonografias de hoy', 'pacs.pendientes'], ['la aseguradora rechazo un reclamo', 'ars.pago'], ['poner servicios en excel', 'items.masivos'],
     ['un empleado falto hoy', 'nomina.asistencia'], ['quien puede ver las finanzas', 'usuarios.cifras'], ['marcar mi salida', 'ponche.marcar'], ['cambiar el rnc de la clinica', 'cfg.datos'], ['en cuanto esta el dolar', 'tesoreria.tasa'],

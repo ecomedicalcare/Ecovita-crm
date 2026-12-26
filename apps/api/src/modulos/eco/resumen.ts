@@ -50,6 +50,12 @@ async function pedidas(q: Quien): Promise<Pedida[]> {
   return r.filter((x) => x !== false);
 }
 
+/** eco-5 · El resumen de la semana es del negocio: permiso de Eco y de Ventas, el de ver otras fechas (como el chat) y la tarjeta de Ventas otorgada. */
+export async function veSemana(q: Quien): Promise<boolean> {
+  if (!puede(q, 'puede_eco_finanzas') || !(puede(q, 'puede_ver_reportes') || puede(q, 'puede_ver_contabilidad'))) return false;
+  return (await pedidas(q)).some(([nombre]) => nombre === 'Ventas');
+}
+
 export async function resumenEco(q: Quien): Promise<ResumenEco> {
   const lista = await pedidas(q), fallas: string[] = [];
   const hechas = await Promise.all(lista.map(async ([nombre, hacer, pregunta]): Promise<TarjetaEco[]> => {
