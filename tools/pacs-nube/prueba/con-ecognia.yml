@@ -1,0 +1,8 @@
+# Para probar contra una Ecognia de verdad corriendo en esta misma máquina (npm run dev de la API, puerto 4000):
+#   docker compose --env-file prueba/.env.prueba -f docker-compose.yml -f prueba/con-ecognia.yml --profile prueba up -d
+# con CLAVE_SERVICIO igual a VISOR_CLAVE_SERVICIO del .env.local de la API.
+services:
+  orthanc:
+    extra_hosts: ["host.docker.internal:host-gateway"]
+    environment:
+      ECOGNIA_URL: http://host.docker.internal:4000

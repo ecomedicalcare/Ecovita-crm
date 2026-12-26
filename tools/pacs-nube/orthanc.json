@@ -1,0 +1,80 @@
+{
+  "Name": "Visor Ecognia",
+  "DicomServerEnabled": false,
+  "HttpPort": 8042,
+  "RemoteAccessAllowed": true,
+  "AuthenticationEnabled": false,
+  "HttpDescribeErrors": false,
+  "StableAge": 60,
+  "StorageCompression": false,
+  "SaveJobs": false,
+  "OverwriteInstances": false,
+  "MaximumStorageCacheSize": 4096,
+  "Plugins": [
+    "/usr/share/orthanc/plugins",
+    "/usr/local/share/orthanc/plugins"
+  ],
+  "PostgreSQL": {
+    "EnableIndex": true,
+    "EnableStorage": false,
+    "Host": "postgres",
+    "Port": 5432,
+    "Database": "orthanc",
+    "Username": "orthanc",
+    "Password": "${PG_CLAVE}",
+    "Lock": false
+  },
+  "AwsS3Storage": {
+    "BucketName": "${R2_CUBETA}",
+    "Region": "auto",
+    "Endpoint": "${R2_ENDPOINT}",
+    "AccessKey": "${R2_ACCESO}",
+    "SecretKey": "${R2_SECRETO}",
+    "VirtualAddressing": false,
+    "StorageStructure": "flat",
+    "RootPath": "dicom",
+    "StorageEncryption": {
+      "Enable": true,
+      "MasterKey": [
+        1,
+        "/run/llaves/maestra.key"
+      ],
+      "VerifyMagicNumber": true
+    }
+  },
+  "Authorization": {
+    "WebServiceTokenValidationUrl": "${ECOGNIA_URL}/api/pacs/visor/validar",
+    "WebServiceUsername": "visor",
+    "WebServicePassword": "${CLAVE_SERVICIO}",
+    "WebServiceIdentifier": "visor-ecognia",
+    "TokenHttpHeaders": [
+      "Authorization"
+    ],
+    "TokenGetArguments": [
+      "token"
+    ],
+    "StandardConfigurations": [
+      "ohif"
+    ],
+    "UncheckedLevels": [
+      "patient",
+      "series",
+      "instance"
+    ]
+  },
+  "DicomWeb": {
+    "Enable": true,
+    "Root": "/dicom-web/",
+    "EnableWado": true,
+    "Ssl": false,
+    "StudiesMetadata": "MainDicomTags",
+    "SeriesMetadata": "Full"
+  },
+  "OHIF": {
+    "DataSource": "dicom-web",
+    "RouterBasename": "/ohif/"
+  },
+  "OrthancExplorer2": {
+    "Enable": false
+  }
+}

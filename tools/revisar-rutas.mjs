@@ -20,6 +20,8 @@ const PUBLICAS = new Set([
   'reloj/eventos', 'reloj/eventos/[llave]',
   // pacs-d1: el puente PACS de la clínica entra con su clave (vence y se revoca en Configuración › PACS)
   'pacs/puente/[accion]',
+  // pacs-d6: el servidor del visor en la nube pregunta si una clave vale, con la clave de servicio (VISOR_CLAVE_SERVICIO)
+  'pacs/visor/[accion]',
   'cron/agenda', 'cron/padron', 'health', 'tv', 'dashboard/tv',
 ]);
 const GUARDAS = /\b(conAuth|rutaPerfil|rutaAdmin|soloSuperadmin)\s*[(<]/;

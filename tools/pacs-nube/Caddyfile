@@ -1,0 +1,73 @@
+# pacs-d6a · la única puerta del servidor. Todo lo que no esté aquí recibe 404: la API REST de Orthanc, su explorador
+# y cualquier escritura quedan fuera de internet. Lo que pasa, además, lo revisa el plugin de autorización de Orthanc
+# preguntándole a Ecognia (clave del visor de 30 minutos y un solo estudio, o la clave del puente para subir).
+{
+	admin off
+	servers {
+		trusted_proxies static private_ranges
+	}
+}
+
+:80 {
+	header {
+		Strict-Transport-Security "max-age=31536000; includeSubDomains"
+		X-Content-Type-Options nosniff
+		X-Frame-Options DENY
+		Referrer-Policy no-referrer
+		Permissions-Policy "camera=(), microphone=(), geolocation=()"
+		-Server
+	}
+
+	# El latido que Ecognia y el monitor externo revisan cada 5 minutos (d6d). No dice nada del contenido.
+	handle /salud {
+		respond "ok" 200
+	}
+
+	# El puente sube cada original (d6b). Orthanc pregunta a Ecognia si la clave del puente vale.
+	@subir {
+		method POST
+		path /instances
+	}
+	handle @subir {
+		request_body {
+			max_size 2GB
+		}
+		reverse_proxy orthanc:8042
+	}
+
+	# La búsqueda de estudios (QIDO /dicom-web/studies) el plugin de Orthanc la deja pasar SIN revisar la clave (para
+	# que OHIF no muestre errores al buscar estudios previos), y sin filtro devuelve TODOS los estudios. Probado el
+	# 26-dic-2026 con Orthanc 26.11.1. Por eso aquí solo se acepta buscar UN estudio por su UID, la búsqueda se rehace
+	# con ese único UID (nada de comodines ni filtros extra) y antes se le pregunta a Orthanc si la clave abre ese estudio.
+	@buscar {
+		method GET HEAD
+		path /dicom-web/studies
+		expression {query.StudyInstanceUID}.matches("^[0-9.]{3,64}$")
+	}
+	handle @buscar {
+		forward_auth orthanc:8042 {
+			uri /dicom-web/studies/{query.StudyInstanceUID}/series
+		}
+		rewrite * /dicom-web/studies?StudyInstanceUID={query.StudyInstanceUID}&includefield=all
+		reverse_proxy orthanc:8042
+	}
+	handle /dicom-web/studies {
+		respond "Busca un solo estudio por su UID." 403
+	}
+
+	# El visor OHIF y DICOMweb, solo para mirar.
+	@leer {
+		method GET HEAD
+		path /ohif /ohif/* /dicom-web/*
+	}
+	handle @leer {
+		reverse_proxy orthanc:8042 {
+			# DICOMweb arma con esto las direcciones de las imágenes (https detrás de Cloudflare)
+			header_up Forwarded "host={host};proto={header.X-Forwarded-Proto}"
+		}
+	}
+
+	handle {
+		respond "No encontrado" 404
+	}
+}
