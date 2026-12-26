@@ -106,6 +106,7 @@ export * from './dashboard-medico.js';
 export * from './dashboard-recepcion.js';
 export * from './dashboard-tarjetas.js';
 export * from './legal.js';
+export * from './legal-version.js';
 export * from './ayuda.js';
 export * from './nomina.js';
 export * from './nomina-empleados.js';
