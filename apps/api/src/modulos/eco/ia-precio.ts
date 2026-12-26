@@ -14,5 +14,9 @@ export function costoUsd(modelo: string, entrada: number, salida: number): numbe
   const [e, s] = conocePrecio(modelo) ? PRECIOS[modelo]! : MAS_ALTO;
   return Math.ceil(entrada * e + salida * s) / 1_000_000;
 }
-/** Una pregunta corriente: la lista de temas, los más parecidos y una respuesta corta. */
-export const costoTipico = (modelo: string) => (conocePrecio(modelo) ? costoUsd(modelo, 7000, 400) : null);
+/** Una pregunta corriente de una conversación: las reglas, lo hablado y una respuesta de media página. */
+export const costoTipico = (modelo: string) => (conocePrecio(modelo) ? costoUsd(modelo, 7000, 900) : null);
+
+/** eco-7b · Los que saben buscar en internet, y lo que cobran por cada búsqueda (listas de dic-2026; en Gemini, la más alta). */
+export const BUSCAN: ReadonlySet<string> = new Set(['claude', 'gemini']);
+export const costoBusqueda = (proveedor: string) => (proveedor === 'gemini' ? 0.035 : 0.01);

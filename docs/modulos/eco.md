@@ -33,13 +33,22 @@ Plan: `docs/plan-eco-gratis.md`. Sin IA de pago ni servicios externos.
   Usa las funciones de Tareas y Agenda, con sus permisos, sus reglas y su bitácora, y los interruptores de «Asistente IA».
   No cobra, no factura, no borra y no toca lo clínico.
 - **IA de pago (eco-7, 26-dic-2026):** opcional y apagada de fábrica. La enciende el superadministrador en Configuraciones ›
-  Inteligencia › Asistente IA › «IA de pago», con tope al mes entre todos (US$10 de fábrica), preguntas por persona al día (20) y
+  Inteligencia › Asistente IA › «IA de pago», con tope al mes entre todos (US$10 de fábrica), preguntas por persona al día (50) y
   modelo. Usa el proveedor y la clave de «IA y APIs». Pide el permiso `puede_eco_ia`, que no viene en ninguna plantilla. El botón
   «Preguntarle a la IA» solo sale cuando Eco no supo, dudó o la persona dijo que no le sirvió. Si la IA halla el tema, contesta
   Eco con su guía y sus permisos, y la pregunta queda sugerida para enseñársela gratis; si no, contesta la IA con su aviso.
   Antes de preguntar se aparta el costo máximo (`sistema.eco_ia_uso`, sin el texto), para que varias a la vez no pasen del tope.
   Los precios están en `eco/ia-precio.ts`: un modelo que no esté ahí se cuenta como el más caro. En las pruebas el proveedor es
   de mentira (`127.0.0.1:4600`).
+- **IA completa (eco-7b, Carlos, 26-dic-2026: «como cualquier IA de pago»):** en el chat, quien tiene el permiso elige «Eco, sin
+  costo» o «IA de pago». Con la IA conversa de cualquier tema y recuerda lo hablado hasta «Empezar de nuevo» (solo en memoria:
+  nada queda guardado). La IA contesta con marcas que lee `eco/ia-marcas.ts`, iguales con cualquier proveedor:
+  - Documento: se ve en el chat y se descarga en PDF carta con el membrete de la clínica (`marco/eco/documentoPdf.ts`). La
+    pantalla y el PDF salen de los mismos bloques (`shared/eco-documento.ts`), nunca de HTML.
+  - Imagen: la crean Gemini o ChatGPT con su clave (`eco/ia-imagen.ts`); Claude no puede. Cada una cuenta en el tope del mes.
+  - Tema o dato de Ecognia: contesta Eco, con sus permisos, y esa respuesta no vuelve a la IA.
+  - Internet: con Claude o Gemini, y enseña las páginas que consultó. Internet e imágenes se apagan por separado en el panel.
+  Lo que se tapa y cómo vuelve está en `eco/tapar.ts`. No escribe recetas, certificados, órdenes ni facturas: van en su módulo.
 - **Dinero y e-CF (eco-2, 26-dic-2026):** contesta lo facturado (contra el período anterior), lo cobrado por método, por
   cobrar, por pagar, disponible, gastos, ganancia, ITBIS, comprobantes que quedan y estado de los e-CF. Cada cifra usa la
   cuenta de su pantalla (`eco/datos-finanzas.ts`), con su permiso; lo de meses anteriores en ventas pide «Ver reportes» o
