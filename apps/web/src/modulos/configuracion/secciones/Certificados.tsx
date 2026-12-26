@@ -20,7 +20,7 @@ const AUTH: [string, string, string, string][] = [
 ];
 
 /** Sello redondo de la hoja (el del médico en azul, el de la clínica en verde). */
-const SELLO = 'grid size-12 -rotate-12 place-items-center rounded-full border-2 text-center text-ficha-xs font-extrabold';
+const SELLO = 'grid size-14 flex-none -rotate-12 place-items-center rounded-full border-2 p-1 text-center text-ficha-xs leading-tight font-extrabold';
 /** Lo que el certificado no lleva hoy se ve casi borrado, para que se note qué cambia al apagarlo. */
 const apagado = (on: boolean) => cn('transition duration-200', !on && 'opacity-15 grayscale');
 
@@ -31,7 +31,7 @@ function Hoja({ s }: { s: Seccion }) {
   return (
     <aside className={PREVIA} aria-label="Vista previa del certificado">
       <h3 className={cn(SUBTITULO, 'flex items-center gap-1.5 [&_svg]:size-4')}><Icono n="eye" /> Así se ve <small className="font-medium tracking-normal normal-case">· datos de ejemplo</small></h3>
-      <div className="relative flex flex-col gap-2 rounded-md border-4 border-double border-cert-borde bg-papel p-5 text-ficha leading-relaxed text-papel-texto shadow-hoja">
+      <div className="relative flex flex-col gap-2 rounded-md border-4 border-double border-cert-borde bg-papel p-5 text-hoja leading-relaxed text-papel-texto shadow-hoja">
         <header className="flex items-center gap-2 border-b-2 border-cert pb-2"><span className="grid size-10 flex-none place-items-center overflow-hidden rounded-lg bg-cert-logo text-cert-logo-tinta [&_img]:max-h-full [&_img]:max-w-full [&_img]:object-contain">{e.logo ? <img src={srcImg(e.logo)!} alt="" /> : <Icono n="plus" />}</span>
           <span className="min-w-0"><b className="block text-xs text-papel-texto">{e.clinica}</b><small className="block text-papel-tenue">RNC {e.rnc} · Tel. {e.telefono}</small></span></header>
         <div className="text-right font-mono text-cert-tinta">{x.num(x.n)}</div>
@@ -39,7 +39,7 @@ function Hoja({ s }: { s: Seccion }) {
         <p className="m-0">Quien suscribe, <b>Dra. Ana Pérez</b>, certifica que <b>Juan Ejemplo Rosario</b>, de 34 años, portador de la cédula <b>001-0000000-0</b>, fue evaluado médicamente
           en esta consulta y se encuentra en buen estado de salud.</p>
         {legal && <p className="m-0 text-ficha-sm text-papel-tenue italic">{legal}</p>}
-        <div className="mt-2 flex items-end justify-between gap-2">
+        <div className="mt-2 flex flex-wrap items-end justify-between gap-2">
           <div className={cn('flex w-24 flex-col items-center', apagado(on('cert_pdf_firma_medico')))}><svg viewBox="0 0 120 30" className="h-7 w-full text-ficha-tinta" aria-hidden="true"><path d="M4 22c10-14 16-16 18-8s-4 12 2 6 10-14 14-10-2 12 6 6 8-8 12-4 4 6 12 2 10-6 16-4 12 2 18 0" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" /></svg>
             <small className="w-full border-t border-papel-linea text-center text-ficha-sm">Dra. Ana Pérez</small></div>
           <div className={cn(SELLO, 'border-cert-sello text-cert-sello', apagado(on('cert_pdf_sello_medico')))}><span>DRA. ANA PÉREZ<br />EXEQ. 000-00</span></div>

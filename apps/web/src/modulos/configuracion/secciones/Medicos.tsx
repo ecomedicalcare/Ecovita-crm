@@ -32,7 +32,7 @@ function Mm({ s, k, l, min, max }: { s: Seccion; k: string; l: string; min: numb
 function Hoja({ s }: { s: Seccion }) {
   const on = (k: string) => s.b<boolean>(k), a4 = s.b<string>('ficha_medica_formato_papel') === 'A4';
   return (
-    <figure className={cn('m-0 flex w-full max-w-80 flex-col gap-2 rounded-md bg-papel p-4 text-ficha text-papel-texto shadow-hoja transition-all duration-300 xl:sticky xl:top-20 xl:max-w-none', a4 ? 'aspect-a4' : 'aspect-carta')} aria-label="Vista previa de la ficha">
+    <figure className={cn('m-0 flex w-full max-w-80 flex-col gap-2 rounded-md bg-papel p-4 text-hoja text-papel-texto shadow-hoja transition-all duration-300 xl:sticky xl:top-20 xl:max-w-none', a4 ? 'aspect-a4' : 'aspect-carta')} aria-label="Vista previa de la ficha">
       <div className="flex items-center gap-2 border-b-2 border-ficha pb-1.5"><i className="size-6 rounded-sm bg-ficha-borde" /><span className="flex flex-1 flex-col gap-0.5"><b className={RAYA} /><u className={cn(RAYA, 'w-3/5')} /></span><em className="font-extrabold text-cfg-oscuro not-italic">Ficha médica oficial</em></div>
       <div className="flex items-center gap-2 rounded-sm border border-ficha-borde bg-ficha-fondo p-1.5"><span className="grid size-6.5 place-items-center rounded-full bg-ficha font-extrabold text-white">DR</span><div className="flex flex-col"><b className="text-cfg-oscuro">Dr. Médico Ejemplo</b><small className="text-ficha-sm text-ficha">Radiología · Exeq. 000-00</small></div></div>
       <div className="flex flex-col gap-0.75"><u className={RAYA} /><u className={RAYA} /><u className={cn(RAYA, 'w-11/20')} /></div>

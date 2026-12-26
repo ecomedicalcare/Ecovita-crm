@@ -38,7 +38,7 @@ export function LegalesPdf({ s }: { s: Seccion }) {
           <CampoArea etiqueta="Nota legal al pie" ayuda="Vacía = sin nota. Te sugiero que tu asesor legal revise este texto." rows={3} maxLength={600} value={s.b<string>('dl_pdf_pie')} onChange={(e) => s.poner('dl_pdf_pie', e.target.value)} />
         </div>
         <figure className={cn(PREVIA, 'm-0')} style={{ ['--k' as string]: c }} aria-label="Vista previa del PDF">
-          <div className="flex flex-col gap-2 overflow-hidden rounded-sm bg-papel p-4 text-ficha text-papel-texto shadow-hoja" style={{ aspectRatio: `1 / ${PAPEL[papel]?.[2] ?? 1.294}` }}>
+          <div className="flex flex-col gap-2 overflow-hidden rounded-sm bg-papel p-4 text-hoja text-papel-texto shadow-hoja" style={{ aspectRatio: `1 / ${PAPEL[papel]?.[2] ?? 1.294}` }}>
             <div className="flex items-center gap-2 border-b-2 border-k pb-1.5"><i className="size-5 rounded-sm bg-k/20" /><span className="flex flex-1 flex-col gap-0.5"><b className={RAYA} /><u className={cn(RAYA, 'w-3/5')} /></span><em className="font-bold text-k not-italic">DL-2026-000123</em></div>
             <b className="text-center tracking-widest text-k">CONSENTIMIENTO INFORMADO</b>
             <div className="grid grid-cols-2 gap-1 text-ficha-sm font-bold"><span className="rounded-xs bg-k/10 p-1 text-k">DATOS DEL PACIENTE</span><span className="rounded-xs bg-k p-1 text-white">DATOS DEL DOCUMENTO</span></div>

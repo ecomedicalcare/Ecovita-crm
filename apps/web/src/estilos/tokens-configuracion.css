@@ -30,7 +30,7 @@
   --color-cert-logo-tinta: #0e7490;
   --aspect-a4: 210 / 297;
   /* Letra de la miniatura (a escala de la hoja). */
-  --text-ficha: 0.56rem;
+  --text-hoja: 0.56rem;
   --text-ficha-sm: 0.5rem;
   --text-ficha-xs: 0.42rem;
   /* Áreas del centro: tantas como quepan, de 15.5 rem o más. */

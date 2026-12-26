@@ -40,11 +40,11 @@ function Firmantes({ s }: { s: Seccion }) {
         <figure className={cn(PREVIA, 'm-0 gap-2 rounded-lg bg-papel p-4 text-xs text-papel-texto shadow-hoja [&_small]:text-papel-tenue')} aria-label="Vista previa de las firmas">
           <figcaption className="text-sm font-extrabold">Así quedan las firmas</figcaption>
           <small className="flex items-center gap-1 font-bold [&_svg]:size-3.5"><Icono n="user-round-check" /> Quien otorga el consentimiento</small>
-          <div className="grid grid-cols-2 gap-2"><span className={firma(false)}><em className={RAYA_FIRMA} /><b>El paciente</b><small className="text-ficha">{on('dl_rep_menor') ? `o su representante si es menor de ${edad}` : 'siempre el paciente'}</small></span>
-            {tes !== 'oculto' && <span className={firma(tes === 'opcional')}><em className={RAYA_FIRMA} /><b>Testigo</b><small className="text-ficha">{tes}</small></span>}</div>
+          <div className="grid grid-cols-2 gap-2"><span className={firma(false)}><em className={RAYA_FIRMA} /><b>El paciente</b><small className="text-hoja">{on('dl_rep_menor') ? `o su representante si es menor de ${edad}` : 'siempre el paciente'}</small></span>
+            {tes !== 'oculto' && <span className={firma(tes === 'opcional')}><em className={RAYA_FIRMA} /><b>Testigo</b><small className="text-hoja">{tes}</small></span>}</div>
           <small className="flex items-center gap-1 font-bold [&_svg]:size-3.5"><Icono n="landmark" /> Por la institución</small>
-          <div className="grid grid-cols-2 gap-2"><span className={firma(!on('dl_medico_req'))}><em className={RAYA_FIRMA} /><b>Médico que realiza</b><small className="text-ficha">{on('dl_medico_req') ? 'obligatorio' : 'si se elige'}</small></span>
-            <span className={firma(false)}><em className={RAYA_FIRMA} /><b>Director médico</b><small className="text-ficha">con el sello</small></span></div>
+          <div className="grid grid-cols-2 gap-2"><span className={firma(!on('dl_medico_req'))}><em className={RAYA_FIRMA} /><b>Médico que realiza</b><small className="text-hoja">{on('dl_medico_req') ? 'obligatorio' : 'si se elige'}</small></span>
+            <span className={firma(false)}><em className={RAYA_FIRMA} /><b>Director médico</b><small className="text-hoja">con el sello</small></span></div>
         </figure>
       </div>
     </Tarjeta>

@@ -52,7 +52,7 @@ function Hoja({ s }: { s: Seccion }) {
     <aside className={PREVIA} aria-label="Vista previa del cierre de la evaluación">
       <div className="flex flex-wrap items-center justify-between gap-2"><h3 className={cn(SUBTITULO, 'flex items-center gap-1.5 [&_svg]:size-4')}><Icono n="eye" /> Así se ve</h3>
         <Alternar etiqueta="Motivo de ejemplo" valor={motivo} onCambiar={setMotivo} opciones={[{ valor: 'general', etiqueta: 'General' }, { valor: 'laboral', etiqueta: 'Laboral' }]} /></div>
-      <div className="flex flex-col gap-2 rounded-md border-t-4 border-ficha-sello bg-papel p-4 text-ficha leading-normal text-papel-texto shadow-hoja">
+      <div className="flex flex-col gap-2 rounded-md border-t-4 border-ficha-sello bg-papel p-4 text-hoja leading-normal text-papel-texto shadow-hoja">
         <header className="flex flex-col border-b border-papel-linea pb-1.5"><b className="text-xs tracking-widest text-ficha-sello">EVALUACIÓN MÉDICA</b><span>Juan Ejemplo Rosario · <em className="text-papel-tenue">{lab ? 'Laboral y pre-empleo' : 'Chequeo general'}</em></span></header>
         <div className={FILA_HOJA}><span>Observaciones</span><p>{s.b<string>('eval_obs_default') || <i>(en blanco)</i>}</p></div>
         {(lab || on('eval_aptitud_siempre')) && <div className={FILA_HOJA}><span>Aptitud laboral</span><p><b className="text-cert-tinta">APTO</b> para el puesto solicitado</p></div>}
@@ -61,7 +61,7 @@ function Hoja({ s }: { s: Seccion }) {
         <div className={cn('my-1 flex items-center', lado ? 'flex-row justify-center gap-4' : 'flex-col gap-1')}>
           <div className={cn('flex flex-col items-center', apagado(on('eval_pdf_firma')))}><svg viewBox="0 0 120 30" className="h-6 w-24 text-ficha-tinta" aria-hidden="true"><path d="M4 22c10-14 16-16 18-8s-4 12 2 6 10-14 14-10-2 12 6 6 8-8 12-4 4 6 12 2 10-6 16-4 12 2 18 0" fill="none" stroke="currentColor" strokeWidth="1.6" /></svg>
             <span className="border-t border-papel-linea pt-0.5 text-ficha-sm">Dra. Ana Pérez · Médico evaluador</span></div>
-          <div className={cn('grid size-12 -rotate-12 place-items-center rounded-full border-2 border-cert-sello text-center text-ficha-xs font-extrabold text-cert-sello', apagado(on('eval_pdf_sello_medico')))}><span>DRA. ANA PÉREZ<br />EXEQ. 000-00</span></div>
+          <div className={cn('grid size-14 flex-none -rotate-12 place-items-center rounded-full border-2 border-cert-sello p-1 text-center text-ficha-xs leading-tight font-extrabold text-cert-sello', apagado(on('eval_pdf_sello_medico')))}><span>DRA. ANA PÉREZ<br />EXEQ. 000-00</span></div>
         </div>
         <div className="rounded-md bg-papel-linea/30 p-2 [&_p]:my-1"><b>Declaración del paciente</b><p>{r(s.b<string>('eval_texto_declaracion'))}</p>{lab && <p>{r(s.b<string>('eval_texto_autorizacion'))}</p>}
           <div className="mt-4 flex flex-col items-center text-ficha-sm"><span className="mb-0.5 w-32 border-t border-papel-linea" />Firma del paciente</div></div>
