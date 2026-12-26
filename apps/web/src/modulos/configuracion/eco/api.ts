@@ -1,4 +1,4 @@
-import type { AdminEco, AjustesIaEco, GuardarVozEco, PanelIaEco, PanelVozEco, ProbarVozEco, VozEleven } from '@ecovita/shared';
+import type { AdminEco, AjustesIaEco, AjustesRecepcion, GuardarVozEco, PanelIaEco, PanelRecepcion, PanelVozEco, ProbarVozEco, VozEleven } from '@ecovita/shared';
 import { api, apiBlob } from '@/lib/api';
 import { invalidar } from '@/lib/consulta';
 import { olvidarOidos } from '@/marco/eco/voz';
@@ -24,3 +24,11 @@ export const panelVoz = () => api<PanelVozEco>(CLAVE_VOZ);
 export const guardarVoz = async (a: GuardarVozEco) => { const m = await enviar('voz', a); invalidar('/api/eco/'); olvidarOidos(); return m; };
 export const voces = (clave: string) => api<VozEleven[]>(`${B}voces`, { method: 'POST', body: JSON.stringify({ clave }) });
 export const probarVoz = (p: ProbarVozEco) => apiBlob(`${B}probar_voz`, true, p);
+
+/** eco-8: la recepcionista de la página de reservas. */
+export const CLAVE_RECEPCION = `${B}recepcion`;
+export const panelRecepcion = () => api<PanelRecepcion>(CLAVE_RECEPCION);
+export const guardarRecepcion = (a: AjustesRecepcion) => enviar('recepcion', a);
+export const guardarRespuesta = (r: { id: number; clave: string; pregunta: string; respuesta: string }) => enviar('recepcion_respuesta', r);
+export const quitarRespuesta = (id: number) => enviar('recepcion_quitar', { id });
+export const descartarRecepcion = (clave: string) => enviar('recepcion_descartar', { clave });

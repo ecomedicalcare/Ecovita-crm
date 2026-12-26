@@ -172,3 +172,4 @@ export * from './eco-habla.js';
 export * from './eco-fonemas.js';
 export * from './recorridos/index.js';
 export * from './eco-voz.js';
+export * from './recepcion.js';

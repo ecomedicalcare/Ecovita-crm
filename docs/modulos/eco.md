@@ -60,6 +60,14 @@ Plan: `docs/plan-eco-gratis.md`. Sin IA de pago ni servicios externos.
     Cada audio se guarda y se reutiliza, con tope de letras al mes. El plan gratis de ElevenLabs no permite uso comercial.
   - **Si cambia el texto de un recorrido:** correr `node tools/grabar-voz.mjs` y subir lo grabado (`--revisar` dice qué falta).
     Lo que no esté grabado no se calla: lo lee la computadora o la voz del equipo.
+- **Recepcionista en línea (eco-8, Carlos, 26-dic-2026: «también trabajarás la eco recepcionista»):** chat en `/reservar` (y `/reservar?ayuda=1`),
+  apagado de fábrica. Contesta con reglas (`apps/api/src/modulos/recepcion/`), sin IA de pago: servicios, precio, preparación, horario, dirección,
+  seguros y turnos libres reales. Reglas: primero las señales de alarma (911; crisis, la línea Cuida tu Salud Mental); no da consejos médicos; no
+  enseña citas ni resultados; dice que es automática; nunca da turnos de un estudio que el paciente no nombró, pregunta cuál. No pide datos en la
+  conversación: al tocar una hora sigue en «Sus datos», con el formulario, el consentimiento y el captcha de siempre. «Que me llamen» crea una
+  tarea para la persona elegida (urgente si cuenta una alarma). Configuraciones › Asistente IA › Recepcionista: encender, saludo, quién llama,
+  cifras de 30 días, preguntas sin respuesta y respuestas propias. Tablas `sistema.recepcion_uso` (90 días, sin IP ni nombres) y
+  `sistema.recepcion_respuestas` (migración 161). Límite: 40 preguntas por IP cada 10 minutos.
 - **Dinero y e-CF (eco-2, 26-dic-2026):** contesta lo facturado (contra el período anterior), lo cobrado por método, por
   cobrar, por pagar, disponible, gastos, ganancia, ITBIS, comprobantes que quedan y estado de los e-CF. Cada cifra usa la
   cuenta de su pantalla (`eco/datos-finanzas.ts`), con su permiso; lo de meses anteriores en ventas pide «Ver reportes» o

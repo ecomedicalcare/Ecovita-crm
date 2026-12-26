@@ -1,0 +1,101 @@
+import { useState } from 'react';
+import type { AjustesRecepcion, PanelRecepcion } from '@ecovita/shared';
+import { Alternar, Boton, BotonIcono, CampoArea, Celda, Interruptor, Seleccion, Tabla, TarjetasCifra, abrirMenu, confirmar, toast } from '@/kit';
+import { CeldaAcciones, CeldaPrincipal, Fila, Lista } from '@/kit/Lista';
+import { Vacio } from '@/components/ecognia/Vacio';
+import { Card } from '@/components/ui/card';
+import { Skeleton } from '@/components/ui/skeleton';
+import { useConsulta } from '@/lib/consulta';
+import * as api from './api';
+import { hacer, usePaginas } from './comun';
+import { ModalRespuesta, type RespuestaEnEdicion } from './ModalRespuesta';
+
+/** eco-8 · Configuraciones › Asistente IA › Recepcionista: encenderla, quién llama a los pacientes y lo que contesta. */
+function Formulario({ d }: { d: PanelRecepcion }) {
+  const [a, setA] = useState<AjustesRecepcion>({ activa: d.activa, saludo: d.saludo, usuario_id: d.usuario_id });
+  const [ocupado, setOcupado] = useState(false), [error, setError] = useState('');
+  const guardar = async () => {
+    setOcupado(true); setError('');
+    try { toast('ok', await api.guardarRecepcion(a)); } catch (e) { setError((e as Error).message); } finally { setOcupado(false); }
+  };
+  return (
+    <Card className="gap-6 p-6 max-sm:p-4">
+      <form className="flex flex-col gap-6" noValidate onSubmit={(e) => { e.preventDefault(); void guardar(); }}>
+        <div className="flex flex-col gap-2 pointer-coarse:*:first:min-h-12">
+          <Interruptor checked={a.activa} onChange={(e) => setA({ ...a, activa: e.target.checked })} etiqueta="Recepcionista en la página de reservas" />
+          <p className="m-0 text-sm text-muted-foreground">Contesta a los pacientes con tus servicios, precios, horario y turnos libres, sin gastar nada. No da consejos médicos ni enseña datos de nadie. <a className="text-primary underline underline-offset-4" href="/reservar?ayuda=1" target="_blank" rel="noopener">Ver la página</a></p>
+          {!d.reserva_disponible && <p className="m-0 text-sm">Faltan las claves del captcha: mientras tanto contesta preguntas, pero manda a llamar para reservar.</p>}
+        </div>
+        <CampoArea etiqueta="Saludo" rows={2} maxLength={300} value={a.saludo} onChange={(e) => setA({ ...a, saludo: e.target.value })} ayuda="Opcional. Si lo dejas vacío, usa el suyo." />
+        <Seleccion etiqueta="Quién llama a los pacientes" valor={String(a.usuario_id)} onCambiar={(v) => setA({ ...a, usuario_id: Number(v) })}
+          ayuda="Cuando un paciente pide que lo llamen, a esta persona le llega una tarea."
+          opciones={[{ valor: '0', etiqueta: 'Nadie: que el paciente llame' }, ...d.usuarios.map((u) => ({ valor: String(u.id), etiqueta: u.nombre }))]} />
+        {error && <p role="alert" className="m-0 text-sm text-destructive">{error}</p>}
+        <Boton type="submit" variante="primary" className="self-start max-sm:w-full pointer-coarse:min-h-12" ocupado={ocupado}>Guardar</Boton>
+      </form>
+    </Card>
+  );
+}
+
+function SinRespuesta({ d, contestar }: { d: PanelRecepcion; contestar: (r: RespuestaEnEdicion) => void }) {
+  const { filas, pie } = usePaginas(d.pendientes);
+  if (!d.pendientes.length) return <Vacio icono="circle-check" titulo="No hay preguntas sin respuesta" detalle="Cuando un paciente pregunte algo que no sabe, aparece aquí." />;
+  return (
+    <Tabla etiqueta="Preguntas sin respuesta" cols="minmax(12rem,2fr) 6rem 11rem" cabeceras={['Pregunta', 'Veces']} paginacion={pie}>
+      {filas.map((p) => (
+        <Fila key={p.clave}>
+          <CeldaPrincipal nombre={p.pregunta} />
+          <Celda etiqueta="Veces" num>{p.veces}</Celda>
+          <CeldaAcciones>
+            <Boton tamano="sm" variante="soft" aria-label={`Contestar «${p.pregunta}»`} onClick={() => contestar({ id: 0, clave: p.clave, pregunta: p.pregunta, respuesta: '' })}>Contestar</Boton>
+            <BotonIcono icono="ellipsis-vertical" etiqueta={`Más acciones de «${p.pregunta}»`} onClick={(e) => abrirMenu(e.currentTarget, [{ ico: 'circle-x', txt: 'Descartar', fn: () => void hacer(api.descartarRecepcion(p.clave)) }])} />
+          </CeldaAcciones>
+        </Fila>
+      ))}
+    </Tabla>
+  );
+}
+
+function Respuestas({ d, editar }: { d: PanelRecepcion; editar: (r: RespuestaEnEdicion) => void }) {
+  const { filas, pie } = usePaginas(d.respuestas);
+  const quitar = async (id: number, p: string) => {
+    if ((await confirmar({ title: '¿Quitar esta respuesta?', text: `La recepcionista deja de contestar «${p}» con tus palabras.`, confirmButtonText: 'Quitar' })).isConfirmed) await hacer(api.quitarRespuesta(id));
+  };
+  if (!d.respuestas.length) return <Vacio icono="message-circle" titulo="Todavía no has escrito respuestas" detalle="Úsalas para lo que tus pacientes preguntan siempre: parqueo, formas de pago, a qué piso subir." />;
+  return (
+    <Tabla etiqueta="Tus respuestas" cols="minmax(10rem,1fr) minmax(12rem,2fr) 9rem" cabeceras={['Pregunta', 'Respuesta']} paginacion={pie}>
+      {filas.map((r) => (
+        <Fila key={r.id}>
+          <CeldaPrincipal nombre={r.pregunta} />
+          <Celda etiqueta="Respuesta">{r.respuesta}</Celda>
+          <CeldaAcciones>
+            <Boton tamano="sm" aria-label={`Editar «${r.pregunta}»`} onClick={() => editar({ ...r, clave: '' })}>Editar</Boton>
+            <BotonIcono icono="ellipsis-vertical" etiqueta={`Más acciones de «${r.pregunta}»`} onClick={(e) => abrirMenu(e.currentTarget, [{ ico: 'trash-2', txt: 'Quitar', fn: () => void quitar(r.id, r.pregunta) }])} />
+          </CeldaAcciones>
+        </Fila>
+      ))}
+    </Tabla>
+  );
+}
+
+export function Recepcionista() {
+  const { datos: d, error, recargar } = useConsulta(api.CLAVE_RECEPCION, api.panelRecepcion);
+  const [ver, setVer] = useState('pendientes'), [edita, setEdita] = useState<RespuestaEnEdicion | null>(null);
+  if (!d) return error ? <Vacio caso="error" titulo="No se pudo cargar la recepcionista" detalle={error} onReintentar={recargar} /> : <div className="flex flex-col gap-6" aria-busy="true"><Skeleton className="h-24" /><Skeleton className="h-64" /></div>;
+  const r = d.resumen;
+  return (
+    <div className="flex flex-col gap-6">
+      <TarjetasCifra etiqueta="La recepcionista en 30 días" className="max-lg:grid max-lg:grid-cols-2 xxs:grid-cols-1" cifras={[
+        { icono: 'message-circle', etiqueta: 'Preguntas de pacientes', valor: r.preguntas }, { icono: 'calendar-check', etiqueta: 'Citas reservadas', valor: r.reservas },
+        { icono: 'phone', etiqueta: 'Pidieron una llamada', valor: r.mensajes }, { icono: 'siren', etiqueta: 'Avisos de emergencia', valor: r.emergencias }]} />
+      <Formulario d={d} />
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <Alternar etiqueta="Qué ver" valor={ver} onCambiar={setVer} opciones={[{ valor: 'pendientes', etiqueta: 'Sin respuesta' }, { valor: 'respuestas', etiqueta: 'Tus respuestas' }]} />
+        <Boton className="max-sm:w-full pointer-coarse:min-h-12" onClick={() => setEdita({ id: 0, clave: '', pregunta: '', respuesta: '' })}>Nueva respuesta</Boton>
+      </div>
+      <Lista etiqueta="Lo que contesta la recepcionista">{ver === 'pendientes' ? <SinRespuesta d={d} contestar={setEdita} /> : <Respuestas d={d} editar={setEdita} />}</Lista>
+      <p className="m-0 text-xs text-muted-foreground">De lo que no supo contestar guarda la pregunta 90 días, sin nombres, cédulas ni teléfonos.</p>
+      {edita && <ModalRespuesta r={edita} onCerrar={() => setEdita(null)} />}
+    </div>
+  );
+}
