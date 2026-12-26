@@ -67,7 +67,7 @@ export interface MisRecorridos {
   textos: AjustesRecorridos['textos'];
 }
 const lugar = z.number().int().min(0).max(60);
-/** Por dónde va (o que terminó), si le sirvió, o lo que ya había terminado en este equipo antes de contarse aquí. */
+/** Cuántas partes lleva vistas (o que terminó), si le sirvió, o lo que ya había terminado en este equipo antes de contarse aquí. */
 export const anotarRecorridoSchema = z.union([
   z.object({ clave, paso: lugar, total: lugar.min(1), fin: z.boolean() }),
   z.object({ clave, sirvio: z.boolean() }),
@@ -81,6 +81,7 @@ export interface RecorridoDePersona {
   estado: 'terminado' | 'a_medias' | 'sin_ver';
   obligatorio: boolean;
   fecha: string | null;
+  /** Cuántas partes vio, de cuántas. */
   paso: number;
   total: number;
   sirvio: boolean | null;
@@ -88,7 +89,7 @@ export interface RecorridoDePersona {
   de_equipo: boolean;
 }
 export interface PersonaRecorridos { id: number; nombre: string; publico: PublicoGlobo | null; ultima: string | null; recorridos: RecorridoDePersona[] }
-export interface PanelRecorridos { ajustes: AjustesRecorridos; personas: PersonaRecorridos[] }
+export interface PanelRecorridos { ajustes: AjustesRecorridos; /** El globito está en «Nunca»: ahí no se recuerdan los obligatorios. */ sinGlobo: boolean; personas: PersonaRecorridos[] }
 
 export function cuentaDe(p: Pick<PersonaRecorridos, 'recorridos'>) {
   const l = p.recorridos, hechos = l.filter((r) => r.estado === 'terminado').length, ob = l.filter((r) => r.obligatorio);

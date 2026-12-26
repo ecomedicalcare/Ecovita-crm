@@ -1,11 +1,11 @@
 /** eco-11 · Recorridos: cada quien con los suyos según sus permisos, los obligatorios de su rol, y solo el superadministrador los cambia. */
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
-const m = vi.hoisted(() => ({ cfg: {} as Record<string, string>, panel: 'general', gente: [] as object[], hechos: [] as object[], sql: [] as { q: string; p: Record<string, unknown> }[] }));
+const m = vi.hoisted(() => ({ cfg: {} as Record<string, string>, panel: 'general', filas: 1, gente: [] as object[], hechos: [] as object[], sql: [] as { q: string; p: Record<string, unknown> }[] }));
 vi.mock('@/lib/pg', () => ({
-  uno: vi.fn(async (q: string) => (q.includes('eco_avisos') ? { encendidos: true, bienvenida: true, dia: null, cierre: null, semana: null, vistos: {} } : null)), num: vi.fn(async () => 0), tx: vi.fn(),
+  uno: vi.fn(async (q: string) => (q.includes('eco_avisos') ? { encendidos: true, bienvenida: true, dia: null, cierre: null, semana: null, vistos: {} } : q.includes('sistema.configuracion') ? { valor: m.cfg.eco_recorridos ?? '{}' } : null)), num: vi.fn(async () => 0), tx: vi.fn(async (f: (c: object) => unknown) => f({})),
   sel: vi.fn(async (q: string) => (q.includes('seguridad.usuarios') ? m.gente : q.includes('eco_recorridos') ? m.hechos : [])),
-  ej: vi.fn(async (q: string, p: Record<string, unknown>) => { m.sql.push({ q, p }); if (q.includes('sistema.configuracion')) m.cfg[p.k as string] = p.x as string; return 1; }),
+  ej: vi.fn(async (q: string, p: Record<string, unknown>) => { m.sql.push({ q, p }); if (q.includes('UPDATE sistema.configuracion SET')) m.cfg[p.k as string] = p.x as string; return m.filas; }),
 }));
 vi.mock('@/lib/http', () => ({ HttpError: class extends Error { constructor(public status: number, t: string, public codigo?: string) { super(t); } } }));
 vi.mock('@/lib/cifrado', () => ({ cifrar: (b: Buffer) => b, descifrar: (b: Buffer) => b }));
@@ -30,7 +30,7 @@ const { registrarLog } = await import('../src/modulos/perfil/registro');
 const q = (permisos: string[] = [], rol = 'editor') => ({ uid: 7, claims: { sub: '7', rol, permisos } }) as never;
 const SUPER = q([], 'superadmin'), P = {} as never;
 const poner = (x: object) => { m.cfg.eco_recorridos = JSON.stringify({ ...RECORRIDOS_DE_FABRICA, ...x }); };
-beforeEach(() => { Object.assign(m, { cfg: {}, panel: 'general', gente: [], hechos: [], sql: [] }); vi.mocked(registrarLog).mockClear(); });
+beforeEach(() => { Object.assign(m, { cfg: {}, panel: 'general', gente: [], filas: 1, hechos: [], sql: [] }); vi.mocked(registrarLog).mockClear(); });
 
 describe('lo de cada persona', () => {
   it('el superadministrador puede con todos; sin permisos quedan el general y el perfil', () => {
@@ -53,6 +53,10 @@ describe('lo de cada persona', () => {
     await expect(anotarRecorrido(q(), { clave: 'nomina', paso: 1, total: 5, fin: false })).rejects.toMatchObject({ status: 403 });
     await expect(anotarRecorrido(q(), { clave: 'nomina', sirvio: true })).rejects.toMatchObject({ status: 403 });
     await expect(anotarRecorrido(q(), { clave: 'otro', paso: 1, total: 5, fin: false })).rejects.toThrow();
+  });
+  it('si le sirvió se guarda solo cuando el final quedó anotado', async () => {
+    m.filas = 0;
+    await expect(anotarRecorrido(q(), { clave: 'general', sirvio: true })).rejects.toMatchObject({ status: 409 });
   });
   it('lo que había terminado en su equipo se suma sin lo que no puede ni lo que no existe', async () => {
     await anotarRecorrido(q(), { de_equipo: ['general', 'nomina', 'inventado'] });

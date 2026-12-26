@@ -1,5 +1,5 @@
 import { ajustarEcoSchema, vistoEcoSchema, type NovedadEco, type NovedadesEco, type TarjetaEco } from '@ecovita/shared';
-import { ej, uno } from '@/lib/pg';
+import { ej, num, uno } from '@/lib/pg';
 import { ajustesRecorridos } from './recorridos-ajustes';
 import { nombreEco } from './voz-ajustes';
 import { ahoraRd, hoyRd, type Quien } from '../agenda/comun';
@@ -21,7 +21,7 @@ const FUERA_DEL_CIERRE = new Set(['por_cobrar']);
 interface Estado { encendidos: boolean; bienvenida: boolean; dia: string | null; cierre: string | null; semana: string | null; vistos: Record<string, number> }
 const NUEVO: Estado = { encendidos: true, bienvenida: false, dia: null, cierre: null, semana: null, vistos: {} };
 const estadoDe = async (uid: number): Promise<Estado> =>
-  (await uno<Estado>(`SELECT encendidos, (bienvenida IS NOT NULL OR EXISTS (SELECT 1 FROM sistema.eco_recorridos r WHERE r.usuario_id = eco_avisos.usuario_id AND r.clave = 'general' AND r.terminado_en IS NOT NULL)) AS bienvenida, dia::text AS dia, cierre::text AS cierre, semana::text AS semana, vistos FROM sistema.eco_avisos WHERE usuario_id = :uid`, { uid })) ?? NUEVO;
+  (await uno<Estado>(`SELECT encendidos, bienvenida IS NOT NULL AS bienvenida, dia::text AS dia, cierre::text AS cierre, semana::text AS semana, vistos FROM sistema.eco_avisos WHERE usuario_id = :uid`, { uid })) ?? NUEVO;
 
 /** eco-10 · Quien los apagó tampoco ve el globito. */
 export const avisosEncendidos = async (uid: number) => (await estadoDe(uid)).encendidos;
@@ -50,8 +50,8 @@ export async function novedades(q: Quien): Promise<NovedadesEco> {
   if (!e.encendidos) return { encendidos: false, novedades: [] };
   const hoy = hoyRd(), lunes = lunesDe(hoy), r = await resumenReciente(q), lista: NovedadEco[] = [];
   const pendientes = r.tarjetas.filter((t) => t.aviso && !t.dinero);
-  // eco-11 · Se presenta una sola vez, antes que nada
-  if (e.bienvenida === false) {
+  // eco-11 · Se presenta una sola vez, antes que nada, y no a quien ya hizo ese recorrido
+  if (e.bienvenida === false && !(await num("SELECT count(*) FROM sistema.eco_recorridos WHERE usuario_id = :uid AND clave = 'general' AND terminado_en IS NOT NULL", { uid: q.uid }))) {
     const a = await ajustesRecorridos();
     if (a.bienvenida && !a.apagados.includes('general'))
       lista.push({ ...base, tipo: 'bienvenida', titulo: `Hola, soy ${await nombreEco()}`, frase: 'Contesto tus preguntas sobre Ecognia y te enseño cada módulo. ¿Empezamos por dónde está cada cosa? Toma un minuto.', accion: { tipo: 'recorrido', clave: 'general', txt: 'Enséñame' } });

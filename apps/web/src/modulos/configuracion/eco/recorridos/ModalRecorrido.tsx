@@ -35,11 +35,11 @@ export function ModalRecorrido({ clave, ajustes, onCerrar }: { clave: ClaveRecor
           </div>
           <p className="m-0 text-xs text-muted-foreground">{nombre} se lo recuerda hasta que lo termine, solo a quien tenga permiso para abrir el módulo.</p>
         </fieldset>
-        <fieldset className="m-0 flex min-w-0 flex-col gap-4 border-0 p-0">
+        <fieldset className="m-0 flex min-w-0 flex-col gap-6 border-0 p-0">
           <legend className="mb-2 p-0 text-sm font-medium">Lo que explica</legend>
           {lugares.map((l) => (
             <div key={l.k} className="flex flex-col items-start gap-2">
-              <CampoArea className="w-full" claseEntrada="min-h-16" contador="cerca" rows={2} etiqueta={l.titulo} maxLength={TEXTO_RECORRIDO} value={textos[l.k]} onChange={(e) => setTextos((x) => ({ ...x, [l.k]: e.target.value }))} />
+              <CampoArea className="w-full" claseEntrada="min-h-16" contador="cerca" rows={2} etiqueta={l.titulo} ayuda={textos[l.k]!.trim() ? undefined : 'Vacía, se usa la original.'} maxLength={TEXTO_RECORRIDO} value={textos[l.k]} onChange={(e) => setTextos((x) => ({ ...x, [l.k]: e.target.value }))} />
               {textos[l.k]!.trim() !== l.de && <Boton variante="ghost" tamano="sm" icono="undo-2" className="pointer-coarse:min-h-12" aria-label={`Volver al original en «${l.titulo}»`} onClick={() => setTextos((x) => ({ ...x, [l.k]: l.de }))}>Volver al original</Boton>}
             </div>
           ))}

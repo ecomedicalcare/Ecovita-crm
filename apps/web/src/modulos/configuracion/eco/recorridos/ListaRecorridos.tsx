@@ -19,9 +19,11 @@ export function ListaRecorridos({ d, onEditar }: { d: PanelRecorridos; onEditar:
   }, [d.personas]);
   const { filas, pie } = usePaginas<ClaveRecorrido>([...CLAVES_RECORRIDO]);
   return (
-    <section aria-labelledby="rec-lista" className="flex flex-col gap-2">
-      <h3 id="rec-lista" className="m-0 text-base font-semibold">Los recorridos</h3>
-      <p className="m-0 text-sm text-muted-foreground">Decide cuáles son obligatorios y para quién, cambia lo que explican o apágalos.</p>
+    <section aria-labelledby="rec-lista" className="flex flex-col gap-4">
+      <div className="flex flex-col gap-2">
+        <h3 id="rec-lista" className="m-0 text-base font-semibold">Los recorridos</h3>
+        <p className="m-0 text-sm text-muted-foreground">Decide cuáles son obligatorios y para quién, cambia lo que explican o apágalos.</p>
+      </div>
       <Lista etiqueta="Los recorridos">
         <Tabla etiqueta="Los recorridos" cols="minmax(10rem,1.6fr) minmax(8rem,1.2fr) minmax(7rem,.8fr) minmax(7rem,.8fr) 7rem 6rem" cabeceras={['Recorrido', 'Obligatorio para', 'Lo terminaron', '¿Les sirvió?', 'Estado']} paginacion={pie}>
           {filas.map((k) => {

@@ -3,6 +3,7 @@ import { sel } from '@/lib/pg';
 import type { Peticion } from '../acceso/registro';
 import type { Quien } from '../agenda/comun';
 import { registrarLog } from '../perfil/registro';
+import { ajustesGlobo } from './globo-ajustes';
 import { publicosDelPanel, veRecorrido } from './recorridos';
 import { ajustesRecorridos, soloSuper } from './recorridos-ajustes';
 
@@ -15,8 +16,8 @@ interface Hecho { usuario_id: number; clave: ClaveRecorrido; paso: number; total
 const RD = (c: string) => `to_char(${c} AT TIME ZONE 'America/Santo_Domingo', 'YYYY-MM-DD HH24:MI')`;
 
 export async function leerRecorridos(): Promise<PanelRecorridos> {
-  const [ajustes, gente, hechos] = await Promise.all([
-    ajustesRecorridos(),
+  const [ajustes, globo, gente, hechos] = await Promise.all([
+    ajustesRecorridos(), ajustesGlobo(),
     sel<Persona>(`SELECT u.id::int, coalesce(nullif(u.nombre, ''), u.usuario) AS nombre, u.rol, p.vista,
         EXISTS (SELECT 1 FROM clinico.medicos m WHERE m.usuario_id = u.id AND m.activo AND m.deleted_at IS NULL) AS medico,
         ARRAY(SELECT x.permiso FROM seguridad.usuario_permisos x WHERE x.usuario_id = u.id) AS permisos
@@ -35,7 +36,7 @@ export async function leerRecorridos(): Promise<PanelRecorridos> {
     const fechas = recorridos.flatMap((r) => (r.fecha ? [r.fecha] : [])).sort();
     return { id: u.id, nombre: u.nombre, publico: propio === 'general' ? ([...suyos][0] ?? null) : propio, ultima: fechas.at(-1) ?? null, recorridos };
   });
-  return { ajustes, personas };
+  return { ajustes, sinGlobo: globo.modo === 'apagado', personas };
 }
 
 /** El archivo se arma en el navegador con lo mismo que se ve; aquí queda anotado quién lo sacó. */

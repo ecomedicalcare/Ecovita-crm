@@ -33,6 +33,7 @@ test('en pantalla grande: el panel con el desglose, tocar una parte y pasar a ot
   await expect(panel.locator('[aria-current="step"]')).toContainText('Nueva cita');
   await page.keyboard.press('ArrowRight');
   await expect(panel.locator('[aria-current="step"]')).toContainText('Las vistas');
+  await page.keyboard.press('ArrowRight');
   // Tocar cualquier parte la ilumina, y la pantalla se corrió: la luz nunca queda debajo del panel
   await partes.getByRole('button', { name: /Filtros/ }).click();
   await expect(panel.getByText('Paso 4 de 8', { exact: true })).toBeVisible();
@@ -106,7 +107,9 @@ test('en el celular: la tarjeta con las partes, paso a paso', async ({ page }) =
   await expect(paso.getByRole('heading', { name: 'Recordatorios' })).toBeFocused();
   await paso.getByRole('button', { name: 'Atrás' }).click();
   await expect(paso.getByRole('heading', { name: 'Lista de espera' })).toBeVisible();
-  for (let i = 6; i <= 8; i++) await paso.getByRole('button', { name: /^(Siguiente|Listo)$/ }).click();
+  // Terminado es verlas todas: desde la primera
+  for (let i = 6; i > 1; i--) await paso.getByRole('button', { name: 'Atrás' }).click();
+  for (let i = 1; i <= 8; i++) await paso.getByRole('button', { name: /^(Siguiente|Listo)$/ }).click();
   await expect(paso.getByRole('heading', { name: 'Eso es todo' })).toBeVisible();
   await paso.getByRole('button', { name: 'Otro recorrido' }).click();
   await expect(eco.getByRole('button', { name: /^Agenda.*Ya lo viste/ })).toBeVisible();

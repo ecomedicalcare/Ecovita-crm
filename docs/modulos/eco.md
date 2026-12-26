@@ -19,7 +19,7 @@ Plan: `docs/plan-eco-gratis.md`. Sin IA de pago ni servicios externos.
 | Rutas | `/api/eco/{identidad,voz}`, `/api/eco/admin/{voz,voces,probar_voz}`, `/api/eco/{inicio,resumen,novedades,preguntar,hacer,opinar,visto,ajustar}` (cualquier sesión) y `/api/eco/admin/{panel,ensenar,descartar,quitar}` |
 | Pantalla | `apps/web/src/marco/eco/`; se baja al abrirla. `PantallaEco` (vistas), `escena.ts` (dónde va la esfera), `esfera.ts` (el dibujo), `useGuion.ts` y `voz/` (lo que dice). Colores en `estilos/tokens-eco.css` |
 | Globito y ubicación | Tipos, turnos y ajustes en `shared/eco-globo.ts`. API: `globo.ts` (qué le dice a cada quien) y `globo-ajustes.ts` (`eco_globo` en configuración y tabla `sistema.eco_mensajes`, migración 163). Web: `marco/eco/{Flotante,Globo,useGlobo}`; panel en `configuracion/eco/{Globito,UbicacionEco,ModalMensaje}.tsx` |
-| Pruebas | `apps/api/test/eco-1-motor.test.ts`, `eco-1b-resumen.test.ts`, `eco-2-finanzas.test.ts`, `eco-4-guia.test.ts`, `eco-5-novedades.test.ts`, `eco-6-ordenes.test.ts`, `eco-6-acciones.test.ts`, `e2e/flujos/55-eco.spec.ts`, `56-recorridos.spec.ts`, `61-eco-acciones.spec.ts`, `eco-9-habla.test.ts`, `eco-9-voz.test.ts`, `64-eco-voz.spec.ts`, `eco-10-globo.test.ts`, `65-eco-globo.spec.ts` |
+| Pruebas | `apps/api/test/eco-1-motor.test.ts`, `eco-1b-resumen.test.ts`, `eco-2-finanzas.test.ts`, `eco-4-guia.test.ts`, `eco-5-novedades.test.ts`, `eco-6-ordenes.test.ts`, `eco-6-acciones.test.ts`, `eco-11-recorridos.test.ts`, `e2e/flujos/66-eco-recorridos.spec.ts`, `e2e/flujos/55-eco.spec.ts`, `56-recorridos.spec.ts`, `61-eco-acciones.spec.ts`, `eco-9-habla.test.ts`, `eco-9-voz.test.ts`, `64-eco-voz.spec.ts`, `eco-10-globo.test.ts`, `65-eco-globo.spec.ts` |
 
 ## Qué hace
 - **Dónde se abre:** botón de la cabecera, menú de la cuenta (en el celular, dentro de un módulo) y Ctrl+K.
@@ -52,6 +52,14 @@ Plan: `docs/plan-eco-gratis.md`. Sin IA de pago ni servicios externos.
   - Tema o dato de Ecognia: contesta Eco, con sus permisos, y esa respuesta no vuelve a la IA.
   - Internet: con Claude o Gemini, y enseña las páginas que consultó. Internet e imágenes se apagan por separado en el panel.
   Lo que se tapa y cómo vuelve está en `eco/tapar.ts`. No escribe recetas, certificados, órdenes ni facturas: van en su módulo.
+- **Quién terminó cada recorrido (eco-11, Carlos, 26-dic-2026: «que usuario culmino su recorrido»):** en Configuraciones ›
+  Inteligencia › Asistente IA › «Recorridos», solo superadministrador. Por persona: cuántos lleva de los que puede abrir con sus
+  permisos, los obligatorios que le faltan, la última vez y, en «Ver», cada uno con su paso y si le sirvió. Se filtra y se exporta
+  a CSV (queda en la bitácora). Por recorrido: obligatorio para todos o por panel, apagado, y el texto de cada paso, que se guarda
+  por su título (**si se cambia el título de un paso en el código, su texto propio se pierde**). Tres interruptores: bienvenida (una
+  vez por persona, `eco_avisos.bienvenida`), sugerirlos en el globito y leerlos en voz alta. Los obligatorios pendientes salen en el
+  globito y arriba de la lista. Tabla `sistema.eco_recorridos` (migración 164), ajustes en `sistema.configuracion`
+  (`eco_recorridos`). Lo que estaba guardado en el equipo se suma a la cuenta de quien entre primero en él, marcado `de_equipo`.
 - **Globito y ubicación (eco-10, Carlos, 26-dic-2026):** en Configuraciones › Inteligencia › Asistente IA › «Globito».
   - La esfera va abajo a la derecha (de fábrica), en la cabecera, en los dos lados u oculta, por separado en computadora (desde
     1280 px), tablet y celular (también acostado). Abajo, la página deja sitio al final y los avisos suben (`--eco-piso`), así no tapa el último botón.
@@ -91,7 +99,7 @@ Plan: `docs/plan-eco-gratis.md`. Sin IA de pago ni servicios externos.
   persona puede ver. También se pide en el chat («recorrido de inventario»). Los pasos están en
   `marco/eco/recorridos/*.ts` y se buscan por el nombre accesible del botón o la zona: **si un módulo cambia ese nombre, se
   actualiza el paso** (el flujo 56 falla solo si se queda con menos de dos pasos; con uno perdido, el paso se salta). Un módulo nuevo agrega su clave en
-  `CLAVES_RECORRIDO` (`packages/shared/src/eco.ts`) y sus pasos. Lo ya visto se guarda en el equipo (solo claves de módulo).
+  `CLAVES_RECORRIDO` (`packages/shared/src/eco.ts`) y sus pasos. Lo ya visto se guarda en su cuenta (eco-11).
 - **Panel lateral (Carlos, 25-dic-2026: «parecido al CRM anterior… con desglose de cada cosa del módulo seleccionado»):** desde
   1024 px de ancho (y más de 500 de alto) el recorrido abre un panel a la derecha (`PanelRecorrido.tsx`) con todas las partes del
   módulo y su explicación; tocar una la ilumina, la pantalla se corre para que nada quede debajo y «Todos los recorridos» cambia de

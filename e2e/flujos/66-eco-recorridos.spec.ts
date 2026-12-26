@@ -109,3 +109,24 @@ test('la bienvenida ofrece el primer recorrido, leído en voz alta si la clínic
     await s.enviar('eco/admin/recorridos', { bienvenida, narrar, sugerir });
   }
 });
+
+test('saltar a la última parte no lo da por terminado: dice cuántas faltan y lleva a la primera', async ({ page }) => {
+  const mandado: { paso?: number; total?: number; fin?: boolean }[] = [];
+  await page.route('**/api/eco/recorridos', (r) => r.fulfill({ json: { hechos: [], pendientes: [], apagados: [], narrar: false, textos: {} } }));
+  await page.route('**/api/eco/recorrido', (r) => { mandado.push(r.request().postDataJSON()); return r.fulfill({ json: { ok: true } }); });
+  await preparar(page);
+  await page.getByRole('button', { name: 'Preguntarle a Eco' }).click();
+  const eco = page.getByRole('dialog', { name: 'Eco' });
+  await eco.getByRole('radio', { name: 'Recorridos' }).click();
+  await eco.locator('[data-recorrido="agenda"]').click();
+  const panel = page.locator('[data-eco-recorrido="agenda"]'), partes = panel.getByRole('list', { name: 'Partes de Agenda' }).getByRole('listitem'), total = PASOS_RECORRIDO.agenda.length;
+  await partes.last().getByRole('button').click();
+  await panel.getByRole('button', { name: 'Listo' }).click();
+  await expect(panel.getByText(`Te faltan ${total - 1} partes`)).toBeVisible();
+  await expect(panel.getByRole('group', { name: '¿Te sirvió este recorrido?' })).toHaveCount(0);
+  await panel.getByRole('button', { name: 'Ver lo que falta' }).click();
+  await expect(partes.first().getByRole('button')).toHaveAttribute('aria-current', 'step');
+  for (let i = 1; i <= total; i++) await panel.getByRole('button', { name: /^(Siguiente|Listo)$/ }).click();
+  await expect(panel.getByText('Eso es todo')).toBeVisible();
+  await expect.poll(() => mandado.filter((x) => x.fin)).toEqual([{ clave: 'agenda', paso: total, total, fin: true }]);
+});

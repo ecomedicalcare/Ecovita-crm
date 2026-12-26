@@ -43,10 +43,18 @@ export async function anotarRecorrido(q: Quien, cuerpo: unknown) {
     return { ok: true };
   }
   if (!veRecorrido(q, i.clave)) throw new HttpError(403, 'Tu usuario no puede hacer ese recorrido.', 'sin_permiso');
-  if ('sirvio' in i) await ej('UPDATE sistema.eco_recorridos SET sirvio = :s, actualizado_en = now() WHERE usuario_id = :uid AND clave = :k AND terminado_en IS NOT NULL', { uid: q.uid, k: i.clave, s: i.sirvio });
-  else await ej(`INSERT INTO sistema.eco_recorridos AS r (usuario_id, clave, paso, total, veces, terminado_en) VALUES (:uid, :k, :paso, :total, (:fin::boolean)::int, CASE WHEN :fin::boolean THEN now() END)
-    ON CONFLICT (usuario_id, clave) DO UPDATE SET paso = greatest(r.paso, excluded.paso), total = excluded.total, veces = r.veces + excluded.veces,
-      de_equipo = r.de_equipo AND excluded.terminado_en IS NULL, terminado_en = coalesce(excluded.terminado_en, r.terminado_en), actualizado_en = now()`,
+  if ('sirvio' in i) {
+    if (!(await ej('UPDATE sistema.eco_recorridos SET sirvio = :s, actualizado_en = now() WHERE usuario_id = :uid AND clave = :k AND terminado_en IS NOT NULL', { uid: q.uid, k: i.clave, s: i.sirvio })))
+      throw new HttpError(409, 'Todavía no queda anotado que lo terminaste. Intenta de nuevo.', 'sin_terminar');
+    return { ok: true };
+  }
+  // Las partes cambian según el equipo (en el celular se ven menos): lo visto y el total son de la misma vuelta, la que más avanzó.
+  // La fecha es la de la primera vez que lo terminó, salvo la que vino del equipo, que no era la verdadera
+  const avanza = 'excluded.paso * greatest(r.total, 1) >= r.paso * excluded.total';
+  await ej(`INSERT INTO sistema.eco_recorridos AS r (usuario_id, clave, paso, total, veces, terminado_en) VALUES (:uid, :k, :paso, :total, (:fin::boolean)::int, CASE WHEN :fin::boolean THEN now() END)
+    ON CONFLICT (usuario_id, clave) DO UPDATE SET paso = CASE WHEN ${avanza} THEN excluded.paso ELSE r.paso END, total = CASE WHEN ${avanza} THEN excluded.total ELSE r.total END,
+      veces = r.veces + excluded.veces, de_equipo = r.de_equipo AND excluded.terminado_en IS NULL,
+      terminado_en = CASE WHEN r.de_equipo THEN coalesce(excluded.terminado_en, r.terminado_en) ELSE coalesce(r.terminado_en, excluded.terminado_en) END, actualizado_en = now()`,
   { uid: q.uid, k: i.clave, paso: Math.min(i.paso, i.total), total: i.total, fin: i.fin });
   return { ok: true };
 }

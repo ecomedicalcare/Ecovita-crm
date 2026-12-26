@@ -5,6 +5,7 @@ import { CeldaAcciones, CeldaPrincipal, Fila, Lista } from '@/kit/Lista';
 import { Insignia } from '@/components/ecognia/Insignias';
 import { Vacio } from '@/components/ecognia/Vacio';
 import { Progress } from '@/components/ui/progress';
+import { useVista } from '@/lib/consulta';
 import * as api from '../api';
 import { usePaginas } from '../comun';
 import { cuando, llano, rolDe } from './comun';
@@ -14,7 +15,8 @@ const FALTA = [{ valor: '', etiqueta: 'Con y sin pendientes' }, { valor: 'faltan
 
 /** Cada persona con lo que lleva de los recorridos que le tocan, y si le falta alguno obligatorio. */
 export function Personas({ d, onVer }: { d: PanelRecorridos; onVer: (id: number) => void }) {
-  const [q, setQ] = useState(''), [panel, setPanel] = useState(''), [falta, setFalta] = useState(''), [ocupado, setOcupado] = useState(false);
+  const [f, setF] = useVista('eco-recorridos', { q: '', panel: '', falta: '' }), [ocupado, setOcupado] = useState(false);
+  const { q, panel, falta } = f, poner = (x: Partial<typeof f>) => setF((y) => ({ ...y, ...x }));
   const todas = d.personas.map((p) => ({ p, c: cuentaDe(p) }));
   const lista = todas.filter(({ p, c }) => llano(p.nombre).includes(llano(q.trim())) && (!panel || (p.publico ?? 'general') === panel)
     && (!falta || (falta === 'faltan' ? c.faltan > 0 : falta === 'nada' ? !p.recorridos.some((r) => r.estado !== 'sin_ver') : c.tocan > 0 && c.hechos === c.tocan)));
@@ -31,9 +33,9 @@ export function Personas({ d, onVer }: { d: PanelRecorridos; onVer: (id: number)
         <Boton icono="download" ocupado={ocupado} disabled={!lista.length} className="max-sm:w-full pointer-coarse:min-h-12" onClick={() => void exportar()}>Exportar</Boton>
       </div>
       <div className="flex min-w-0 flex-wrap items-center gap-2 max-sm:flex-col max-sm:items-stretch">
-        <Buscador clase="min-w-0 grow-2 basis-64 max-sm:basis-auto" valor={q} onCambiar={setQ} placeholder="Buscar una persona" etiqueta="Buscar una persona" />
-        <Seleccion className="min-w-0 flex-1 basis-40 max-sm:basis-auto" valor={panel} aria-label="Panel" onCambiar={setPanel} opciones={[{ valor: '', etiqueta: 'Todos los paneles' }, ...PUBLICOS_GLOBO.map((p) => ({ valor: p, etiqueta: NOMBRE_PUBLICO[p] })), { valor: 'general', etiqueta: 'General' }]} />
-        <Seleccion className="min-w-0 flex-1 basis-40 max-sm:basis-auto" valor={falta} aria-label="Avance" onCambiar={setFalta} opciones={FALTA} />
+        <Buscador clase="min-w-0 grow-2 basis-full max-sm:basis-auto lg:basis-64" valor={q} onCambiar={(v) => poner({ q: v })} placeholder="Buscar una persona" etiqueta="Buscar una persona" />
+        <Seleccion className="min-w-0 flex-1 basis-40 max-sm:basis-auto" valor={panel} aria-label="Panel" onCambiar={(v) => poner({ panel: v })} opciones={[{ valor: '', etiqueta: 'Todos los paneles' }, ...PUBLICOS_GLOBO.map((p) => ({ valor: p, etiqueta: NOMBRE_PUBLICO[p] })), { valor: 'general', etiqueta: 'General' }]} />
+        <Seleccion className="min-w-0 flex-1 basis-40 max-sm:basis-auto" valor={falta} aria-label="Avance" onCambiar={(v) => poner({ falta: v })} opciones={FALTA} />
       </div>
       <Lista etiqueta="Avance de cada persona">
         {!lista.length ? <Vacio icono="users-round" titulo="Nadie con esos filtros" detalle="Prueba con otro nombre o quita los filtros." /> : (

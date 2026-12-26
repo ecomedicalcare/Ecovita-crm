@@ -2,10 +2,10 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 type Fila = { encendidos: boolean; dia: string | null; cierre: string | null; semana: string | null; vistos: Record<string, number> };
-const m = vi.hoisted(() => ({ ahora: '2026-12-22 09:00:00', fila: null as unknown, puedeSemana: false, tarjetas: [] as unknown[], fallas: [] as string[], bienvenida: true, apagados: [] as string[], total: 1000, ej: [] as { q: string; p: Record<string, unknown> }[] }));
+const m = vi.hoisted(() => ({ ahora: '2026-12-22 09:00:00', fila: null as unknown, puedeSemana: false, tarjetas: [] as unknown[], fallas: [] as string[], bienvenida: true, hizo: 0, apagados: [] as string[], total: 1000, ej: [] as { q: string; p: Record<string, unknown> }[] }));
 vi.mock('@/lib/pg', () => ({
   uno: vi.fn(async (q: string) => (q.includes('eco_avisos') ? m.fila : { atendidas: 12, nuevos: 3 })),
-  ej: vi.fn(async (q: string, p: Record<string, unknown>) => { m.ej.push({ q, p }); return 1; }), sel: vi.fn(async () => []),
+  ej: vi.fn(async (q: string, p: Record<string, unknown>) => { m.ej.push({ q, p }); return 1; }), num: vi.fn(async () => m.hizo), sel: vi.fn(async () => []),
 }));
 vi.mock('@/lib/http', () => ({ HttpError: class extends Error {} }));
 vi.mock('../src/modulos/agenda/comun', async () => ({
@@ -27,7 +27,7 @@ const t = (clave: string, valor: number, aviso = true, dinero = false) => ({ cla
 const HOY = '2026-12-22', LUNES = '2026-12-21';
 const fila = (x: Partial<Fila> = {}): Fila => ({ encendidos: true, dia: HOY, cierre: null, semana: LUNES, vistos: {}, ...x });
 const tipos = async () => (await novedades(q)).novedades.map((x) => x.tipo);
-beforeEach(() => { Object.assign(m, { ahora: `${HOY} 09:00:00`, fila: fila(), puedeSemana: false, tarjetas: [], fallas: [], bienvenida: true, apagados: [], total: 1000, ej: [] }); });
+beforeEach(() => { Object.assign(m, { ahora: `${HOY} 09:00:00`, fila: fila(), puedeSemana: false, tarjetas: [], fallas: [], bienvenida: true, hizo: 0, apagados: [], total: 1000, ej: [] }); });
 
 describe('la bienvenida (eco-11)', () => {
   it('sale una sola vez, antes que lo demás y con el nombre de la clínica; al cerrarla queda anotada', async () => {
@@ -37,6 +37,10 @@ describe('la bienvenida (eco-11)', () => {
     await marcarVisto(q, { tipo: 'bienvenida' });
     expect(m.ej.at(-1)!.q).toContain('bienvenida = now()');
     m.fila = { ...fila(), bienvenida: true };
+    expect(await tipos()).toEqual([]);
+  });
+  it('no sale a quien ya hizo el recorrido, aunque nunca haya visto un aviso', async () => {
+    m.fila = null; m.hizo = 1;
     expect(await tipos()).toEqual([]);
   });
   it('apagada, o con ese recorrido apagado, no sale', async () => {

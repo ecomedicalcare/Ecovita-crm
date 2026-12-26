@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import type { ClaveRecorrido, GeneralRecorridos } from '@ecovita/shared';
-import { Interruptor } from '@/kit';
+import { Boton, Interruptor } from '@/kit';
+import { Aviso } from '@/components/ecognia/Bloques';
 import { Vacio } from '@/components/ecognia/Vacio';
 import { Card } from '@/components/ui/card';
 import { Skeleton } from '@/components/ui/skeleton';
@@ -14,7 +15,7 @@ import { ModalRecorrido } from './ModalRecorrido';
 import { Personas } from './Personas';
 
 /** eco-11 (Carlos, 26-dic-2026: «que usuario culmino su recorrido») · Configuraciones › Asistente IA › Recorridos. */
-export function TableroRecorridos() {
+export function TableroRecorridos({ onGlobito }: { onGlobito: () => void }) {
   const nombre = useNombreEco(), { datos: d, error, recargar } = useConsulta(api.CLAVE_RECORRIDOS, api.panelRecorridos);
   const [persona, setPersona] = useState<number | null>(null), [edita, setEdita] = useState<ClaveRecorrido | null>(null), [ocupado, setOcupado] = useState(false);
   if (!d) return error ? <Vacio caso="error" titulo="No se pudieron cargar los recorridos" detalle={error} onReintentar={recargar} /> : <div className="flex flex-col gap-6" aria-busy="true"><Skeleton className="h-64" /><Skeleton className="h-64" /></div>;
@@ -31,6 +32,9 @@ export function TableroRecorridos() {
           <Interruptor checked={sugerir} disabled={ocupado} onChange={(e) => void poner({ sugerir: e.target.checked })} etiqueta="Sugerir en el globito los que cada quien no ha visto" />
           <Interruptor checked={narrar} disabled={ocupado} onChange={(e) => void poner({ narrar: e.target.checked })} etiqueta="Leer los recorridos en voz alta" />
         </div>
+        {d.sinGlobo && Object.keys(d.ajustes.obligatorios).length > 0 && (
+          <Aviso icono="bell-off" accion={<Boton tamano="sm" className="pointer-coarse:min-h-12" onClick={onGlobito}>Ir a Globito</Boton>}>El globito está en «Nunca», así que los obligatorios solo se ven al abrir la lista de recorridos.</Aviso>
+        )}
         <p className="m-0 text-sm text-muted-foreground">Los obligatorios se recuerdan en el globito hasta que la persona los termina, aunque apagues las sugerencias. Quien apagó los avisos de {nombre} no ve la bienvenida ni los recordatorios.</p>
       </Card>
       {quien && <ModalPersona p={quien} onCerrar={() => setPersona(null)} />}
