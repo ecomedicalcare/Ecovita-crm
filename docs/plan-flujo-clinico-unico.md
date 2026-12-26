@@ -87,7 +87,14 @@ documentos salen de esa atención. Los demás módulos son vistas y listas de lo
   con los nombres de la tabla única, el peso en kg y la talla en cm, sin repetir lo que ya está en otra (la nota que es un
   control, la evaluación que pasó a la historia o salió de una consulta, el certificado emitido desde una consulta). No
   mueve datos. La tendencia de presión y peso del expediente la usa: suma notas, evaluaciones y certificados firmados.
-  Falta fcu-5b, la tabla única para escribir: pide copiar los datos existentes, y eso lo confirma Carlos antes.
+  fcu-5b (tabla única para escribir) no se hace por ahora: pide copiar los datos existentes y basta con la vista (26-dic);
+  se retoma si Carlos lo pide.
+- **fcu-6 (26-dic-2026):** la validación por QR ya era una sola (`/validar/:codigo`, qr-1) y los correos ya salen por
+  `correos-motor`; el único documento clínico fuera del motor era la nota de evolución. Ahora cada nota tiene su token
+  (migración 157) y la nota firmada imprime el QR junto a la firma; `/validar/NE-…` usa la misma página pública que los
+  demás (firmada, anulada o sin firmar, paciente enmascarado y médico, sin SOAP ni signos), con el mismo límite y
+  bitácora. Con la entrega retenida (fin-13d) no sale el QR ni se confirma. El envío por correo de la nota no se agrega:
+  es un documento interno del expediente; se suma si Carlos lo pide. El diseño de cada hoja no cambia.
 - La línea de tiempo del expediente de Historia (consulta a consulta, con cambios de signos) sigue siendo su propia vista;
   la de Evaluación y la «Evolución» de Médicos se resuelven con fcu-2 y fcu-3, cuando esas pantallas cambien.
 
