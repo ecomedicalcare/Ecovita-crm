@@ -56,10 +56,12 @@ Plan: `docs/plan-eco-gratis.md`. Sin IA de pago ni servicios externos.
   Inteligencia › Asistente IA › «Recorridos», solo superadministrador. Por persona: cuántos lleva de los que puede abrir con sus
   permisos, los obligatorios que le faltan, la última vez y, en «Ver», cada uno con su paso y si le sirvió. Se filtra y se exporta
   a CSV (queda en la bitácora). Por recorrido: obligatorio para todos o por panel, apagado, y el texto de cada paso, que se guarda
-  por su título (**si se cambia el título de un paso en el código, su texto propio se pierde**). Tres interruptores: bienvenida (una
+  por su título (**si se cambia el título de un paso en el código, su texto propio se pierde**). Terminado es haber
+  visto todas las partes: si salta al final, Eco dice cuántas faltan y lleva a la primera. Tres interruptores: bienvenida (una
   vez por persona, `eco_avisos.bienvenida`), sugerirlos en el globito y leerlos en voz alta. Los obligatorios pendientes salen en el
   globito y arriba de la lista. Tabla `sistema.eco_recorridos` (migración 164), ajustes en `sistema.configuracion`
-  (`eco_recorridos`). Lo que estaba guardado en el equipo se suma a la cuenta de quien entre primero en él, marcado `de_equipo`.
+  (`eco_recorridos`). Lo que no se pudo anotar queda en el equipo con el
+  número del usuario. Lo de antes de esta ronda, que no decía de quién era, se suma a la cuenta de quien entre primero en él, marcado `de_equipo`.
 - **Globito y ubicación (eco-10, Carlos, 26-dic-2026):** en Configuraciones › Inteligencia › Asistente IA › «Globito».
   - La esfera va abajo a la derecha (de fábrica), en la cabecera, en los dos lados u oculta, por separado en computadora (desde
     1280 px), tablet y celular (también acostado). Abajo, la página deja sitio al final y los avisos suben (`--eco-piso`), así no tapa el último botón.
