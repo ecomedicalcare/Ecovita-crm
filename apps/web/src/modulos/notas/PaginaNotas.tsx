@@ -10,6 +10,7 @@ import { FiltrosNotasBar, periodosNotas, type PonerNotas } from './Filtros';
 import { ResumenNotas, cifrasNotas, type FiltrarKpi } from './Resumen';
 import { TablaNotas } from './Tabla';
 import { PESTANAS } from './util';
+import '@/estilos/modulos-propios.css';
 
 // M4: el panel y el modal se bajan la primera vez que se abren
 const VistaRapida = lazy(() => import('./VistaRapida').then((m) => ({ default: m.VistaRapida })));

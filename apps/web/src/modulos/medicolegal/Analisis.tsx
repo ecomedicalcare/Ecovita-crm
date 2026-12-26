@@ -1,7 +1,7 @@
 import { useMemo, useState } from 'react';
 import type { ChartConfiguration } from 'chart.js';
 import type { StatsDl } from '@ecovita/shared';
-import { Alternar, Icono, REDUCIDO, chartTxt, FalloLinea, usePaleta } from '@/kit';
+import { Alternar, Cargando, Icono, REDUCIDO, chartTxt, FalloLinea, usePaleta } from '@/kit';
 import { GraficaBarras } from '@/kit/graficas';
 import { Lienzo } from '@/kit/graficas/Lienzo';
 import { useConsulta } from '@/lib/consulta';
@@ -9,6 +9,7 @@ import { claveStats, stats } from './api';
 
 
 /** DocStats.graficas (documentos_legales.js): plegable; por período (barras apiladas por estado), por tipo, procedimientos y médicos. */
+const FIG = 'm-0 min-w-0 rounded-lg border border-border bg-muted p-4', CAP = 'mb-2 text-sm font-bold text-muted-foreground';
 const PAL = ['#6366f1', '#0d9488', '#f59e0b', '#ec4899', '#0ea5e9', '#84cc16', '#a855f7', '#f97316'];
 /** dash-7 (§1i): las barras van con 2D · 3D y burbuja; líneas y donas siguen en Chart.js. */
 function Grafica({ cfg, etiqueta }: { cfg: () => ChartConfiguration; etiqueta: string }) {
@@ -43,15 +44,15 @@ export function Analisis() {
   const pal = usePaleta();
   const c = useMemo(() => (s ? configs(s) : null), [s, pal]);
   return (
-    <details className="ck-card dlg-analisis" onToggle={(e) => setAbierto((e.currentTarget as HTMLDetailsElement).open)}>
-      <summary><span className="ck-sec__ico"><Icono n="chart-column" /></span> Análisis <small>firmas por período, tipos, estudios y médicos</small><Icono n="chevron-down" className="dlg-analisis__flecha" /></summary>
-      {abierto && <div className="dlg-analisis__body">
-        <div className="dlg-periodo"><Alternar etiqueta="Período" valor={periodo} onCambiar={setPeriodo} opciones={[{ valor: '30d', etiqueta: '30 días' }, { valor: '6m', etiqueta: '6 meses' }, { valor: '12m', etiqueta: '12 meses' }]} /></div>
-        {!c && error ? <FalloLinea mensaje="No se pudo cargar el análisis" onReintentar={recargar} /> : !c ? <div className="eco-esqueleto" aria-busy="true"><i /><i /><i /></div> : <div className="dlg-charts">
-          <figure className="dlg-chart dlg-chart--wide"><figcaption>Documentos por período</figcaption><div className="dlg-chart__box"><Grafica cfg={c.serie} etiqueta="Documentos por período" /></div></figure>
-          <figure className="dlg-chart"><figcaption>Por tipo de documento</figcaption><div className="dlg-chart__box"><Grafica cfg={c.tipo} etiqueta="Por tipo" /></div></figure>
-          <figure className="dlg-chart"><figcaption>Procedimientos más frecuentes</figcaption><div className="dlg-chart__box"><Grafica cfg={c.proc} etiqueta="Procedimientos" /></div></figure>
-          <figure className="dlg-chart"><figcaption>Por médico que realiza</figcaption><div className="dlg-chart__box"><Grafica cfg={c.medico} etiqueta="Por médico" /></div></figure>
+    <details className="group ck-card" onToggle={(e) => setAbierto((e.currentTarget as HTMLDetailsElement).open)}>
+      <summary className="flex min-h-12 cursor-pointer list-none items-center gap-2 p-4 font-bold [&::-webkit-details-marker]:hidden"><span className="ck-sec__ico"><Icono n="chart-column" /></span> Análisis <small className="text-sm font-medium text-muted-foreground max-sm:hidden">firmas por período, tipos, estudios y médicos</small><Icono n="chevron-down" className="ml-auto text-muted-foreground transition-transform group-open:rotate-180" /></summary>
+      {abierto && <div className="flex flex-col gap-4 px-4 pb-4">
+        <div><Alternar etiqueta="Período" valor={periodo} onCambiar={setPeriodo} opciones={[{ valor: '30d', etiqueta: '30 días' }, { valor: '6m', etiqueta: '6 meses' }, { valor: '12m', etiqueta: '12 meses' }]} /></div>
+        {!c && error ? <FalloLinea mensaje="No se pudo cargar el análisis" onReintentar={recargar} /> : !c ? <Cargando n={3} /> : <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
+          <figure className={`${FIG} md:col-span-2 xl:col-span-3`}><figcaption className={CAP}>Documentos por período</figcaption><div className="relative h-56"><Grafica cfg={c.serie} etiqueta="Documentos por período" /></div></figure>
+          <figure className={FIG}><figcaption className={CAP}>Por tipo de documento</figcaption><div className="relative h-56"><Grafica cfg={c.tipo} etiqueta="Por tipo" /></div></figure>
+          <figure className={FIG}><figcaption className={CAP}>Procedimientos más frecuentes</figcaption><div className="relative h-56"><Grafica cfg={c.proc} etiqueta="Procedimientos" /></div></figure>
+          <figure className={FIG}><figcaption className={CAP}>Por médico que realiza</figcaption><div className="relative h-56"><Grafica cfg={c.medico} etiqueta="Por médico" /></div></figure>
         </div>}
       </div>}
     </details>

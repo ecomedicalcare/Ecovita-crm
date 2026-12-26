@@ -1,0 +1,288 @@
+/*
+ * Médico-legales (Parte B, 26-dic-2026): sigue de tokens-medicolegal-kiosco (parte 2). Va con una clase más para ganar a las anteriores.
+ */
+@utility kiosco-dl-2 {
+  & {
+    --kf-kiosco-dl-2:
+      var(--animate-dlfFlota), var(--animate-dlfPaso), var(--animate-dlfListoBtn), var(--animate-dlfGira);
+  }
+  &.kiosco-dl .dlf-k__pasos li.is-on {
+    color: var(--ck-acc);
+    border-color: color-mix(in srgb, var(--ck-acc) 40%, transparent);
+    background: var(--k-soft);
+  }
+  &.kiosco-dl .dlf-k__pasos li.is-on span {
+    background: var(--ck-acc);
+    color: #fff;
+  }
+  &.kiosco-dl .dlf-k__pasos li.is-done {
+    color: var(--dlf-ok);
+  }
+  &.kiosco-dl .dlf-k__pasos li.is-done span {
+    background: var(--dlf-ok);
+    color: #fff;
+  }
+  &.kiosco-dl .dlf-k__main {
+    flex: 1;
+    min-height: 0;
+    display: flex;
+    justify-content: center;
+    padding: 1rem 1.1rem 1.1rem;
+  }
+  &.kiosco-dl .dlf-k__paso {
+    width: min(880px, 100%);
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
+    animation: dlfPaso 0.4s var(--dlf-out) both;
+  }
+  &.kiosco-dl .dlf-k__paso[hidden] {
+    display: none;
+  }
+  &.kiosco-dl .dlf-k__h {
+    margin: 0.2rem 0 0.3rem;
+    text-align: center;
+    font-size: calc(1.5rem * var(--dlf-k-fs));
+    font-weight: 800;
+    letter-spacing: -0.01em;
+    outline: none;
+  }
+  &.kiosco-dl .dlf-k__p {
+    margin: 0 0 1rem;
+    text-align: center;
+    color: var(--k-muted);
+    font-size: calc(1rem * var(--dlf-k-fs));
+  }
+  &.kiosco-dl .dlf-k__hola,
+  &.kiosco-dl .dlf-k__listo {
+    justify-content: center;
+    align-items: center;
+    text-align: center;
+    gap: 0.3rem;
+  }
+  &.kiosco-dl .dlf-k__hola-ico {
+    width: 5.5rem;
+    height: 5.5rem;
+    display: grid;
+    place-items: center;
+    margin-bottom: 0.6rem;
+    border-radius: 28px;
+    color: #fff;
+    background: linear-gradient(135deg, var(--ck-acc2), var(--ck-acc));
+    box-shadow: 0 22px 40px -18px var(--ck-acc);
+    animation: dlfFlota 4s ease-in-out infinite;
+  }
+  &.kiosco-dl .dlf-k__hola-ico .crm-ico {
+    width: 40px;
+    height: 40px;
+  }
+  &.kiosco-dl .dlf-k__hola h2,
+  &.kiosco-dl .dlf-k__listo h2 {
+    margin: 0.2rem 0;
+    font-size: calc(2rem * var(--dlf-k-fs));
+    font-weight: 800;
+    letter-spacing: -0.02em;
+  }
+  &.kiosco-dl .dlf-k__hola p,
+  &.kiosco-dl .dlf-k__listo p {
+    max-width: 34rem;
+    margin: 0 auto 1.1rem;
+    color: var(--k-muted);
+    font-size: calc(1.08rem * var(--dlf-k-fs));
+    line-height: 1.55;
+  }
+  &.kiosco-dl .dlf-k__cta,
+  &.kiosco-dl .dlf-k__sec {
+    min-height: 56px;
+    padding: 0 1.5rem;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.55rem;
+    border-radius: 16px;
+    font: 800 calc(1.02rem * var(--dlf-k-fs))/1 inherit;
+    cursor: pointer;
+    transition:
+      transform 0.15s,
+      box-shadow 0.25s,
+      background 0.2s,
+      opacity 0.2s;
+  }
+  &.kiosco-dl .dlf-k__cta {
+    border: 0;
+    color: #fff;
+    background: linear-gradient(135deg, var(--ck-acc2), var(--ck-acc));
+    box-shadow: 0 14px 28px -14px var(--ck-acc);
+  }
+  &.kiosco-dl .dlf-k__cta:active:not(:disabled),
+  &.kiosco-dl .dlf-k__sec:active {
+    transform: scale(0.97);
+  }
+  &.kiosco-dl .dlf-k__cta:disabled {
+    opacity: 0.45;
+    cursor: not-allowed;
+    box-shadow: none;
+    filter: grayscale(0.3);
+  }
+  &.kiosco-dl .dlf-k__cta.is-listo {
+    animation: dlfListoBtn 0.6s var(--dlf-spring);
+  }
+  &.kiosco-dl .dlf-k__cta--ok {
+    background: linear-gradient(135deg, #34d399, #059669);
+    box-shadow: 0 14px 28px -14px #059669;
+  }
+  &.kiosco-dl .dlf-k__cta.is-cargando {
+    pointer-events: none;
+  }
+  &.kiosco-dl .dlf-k__cta.is-cargando .crm-ico {
+    animation: dlfGira 0.9s linear infinite;
+  }
+  &.kiosco-dl .dlf-k__sec {
+    border: 1px solid var(--k-line);
+    background: var(--k-card);
+    color: var(--k-text);
+  }
+  &.kiosco-dl .dlf-k__pie {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.8rem;
+    padding-top: 0.9rem;
+    flex-wrap: wrap;
+  }
+  &.kiosco-dl .dlf-k__pie > span {
+    font-size: 0.9rem;
+    font-weight: 600;
+    color: var(--k-muted);
+  }
+  &.kiosco-dl .dlf-k__pie .dlf-k__cta {
+    margin-left: auto;
+  }
+  &.kiosco-dl .dlf-k__doc {
+    flex: 1;
+    min-height: 0;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    padding: clamp(1.1rem, 3vw, 2.2rem);
+    border-radius: 20px;
+    background: var(--k-card);
+    border: 1px solid var(--k-line);
+    box-shadow: 0 20px 50px -30px rgba(15, 23, 42, 0.35);
+    font-family: Georgia, 'Times New Roman', serif;
+    font-size: calc(1.05rem * var(--dlf-k-fs));
+    line-height: 1.75;
+    color: var(--k-text);
+    -webkit-user-select: text;
+    user-select: text;
+    outline: none;
+    scroll-behavior: smooth;
+    -webkit-mask-image: linear-gradient(
+      to bottom,
+      transparent 0,
+      #000 var(--k-ft, 0px),
+      #000 calc(100% - var(--k-fb, 28px)),
+      transparent 100%
+    );
+    mask-image: linear-gradient(
+      to bottom,
+      transparent 0,
+      #000 var(--k-ft, 0px),
+      #000 calc(100% - var(--k-fb, 28px)),
+      transparent 100%
+    );
+    scrollbar-width: thin;
+    scrollbar-color: color-mix(in srgb, var(--ck-acc) 30%, transparent) transparent;
+  }
+  &.kiosco-dl .dlf-k__doc.is-arriba {
+    --k-ft: 28px;
+  }
+  &.kiosco-dl .dlf-k__doc.is-final {
+    --k-fb: 0px;
+  }
+  &.kiosco-dl .dlf-k__doc::-webkit-scrollbar {
+    width: 6px;
+  }
+  &.kiosco-dl .dlf-k__doc::-webkit-scrollbar-track {
+    background: transparent;
+  }
+  &.kiosco-dl .dlf-k__doc::-webkit-scrollbar-thumb {
+    background: color-mix(in srgb, var(--ck-acc) 30%, transparent);
+    border-radius: 99px;
+  }
+  @media (hover: hover) {
+    &.kiosco-dl .dlf-k__doc::-webkit-scrollbar-thumb:hover {
+      background: color-mix(in srgb, var(--ck-acc) 55%, transparent);
+    }
+  }
+  &.kiosco-dl .dlf-k__doc:focus-visible {
+    box-shadow: 0 0 0 3px color-mix(in srgb, var(--ck-acc) 35%, transparent);
+  }
+  &.kiosco-dl .dlf-k__doc h1,
+  &.kiosco-dl .dlf-k__doc h2,
+  &.kiosco-dl .dlf-k__doc h3,
+  &.kiosco-dl .dlf-k__doc h4 {
+    font-family: system-ui, sans-serif;
+    font-size: 1.05em;
+    margin: 1.2em 0 0.4em;
+    color: var(--k-text);
+  }
+  &.kiosco-dl .dlf-k__doc p,
+  &.kiosco-dl .dlf-k__doc li {
+    color: var(--k-text) !important;
+  }
+  &.kiosco-dl .dlf-k__doc p {
+    margin: 0 0 0.8em;
+  }
+  &.kiosco-dl .dlf-k__doc img {
+    max-width: 100%;
+    height: auto;
+  }
+  &.kiosco-dl .dlf-k__doc table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.9em;
+  }
+  &.kiosco-dl .dlf-k__doc td,
+  &.kiosco-dl .dlf-k__doc th {
+    border: 1px solid var(--k-line);
+    padding: 0.35em 0.5em;
+  }
+  &.kiosco-dl .dlf-k__doc .is-voz {
+    border-radius: 8px;
+    background: color-mix(in srgb, var(--ck-acc) 14%, transparent);
+    box-shadow: 0 0 0 6px color-mix(in srgb, var(--ck-acc) 14%, transparent);
+    transition:
+      background 0.3s,
+      box-shadow 0.3s;
+  }
+  &.kiosco-dl .dlf-k__puntos {
+    flex: 1;
+    min-height: 0;
+    overflow-y: auto;
+    display: flex;
+    flex-direction: column;
+    gap: 0.65rem;
+    padding: 2px;
+    scrollbar-width: thin;
+  }
+  &.kiosco-dl .dlf-k__punto {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    align-items: center;
+    gap: 0.9rem;
+    width: 100%;
+    padding: 1rem 1.1rem;
+    text-align: left;
+    border-radius: 18px;
+    border: 2px solid var(--k-line);
+    background: var(--k-card);
+    color: var(--k-text);
+    font: 600 calc(1.05rem * var(--dlf-k-fs))/1.45 inherit;
+    cursor: pointer;
+    transition:
+      border-color 0.2s,
+      background 0.2s,
+      transform 0.15s;
+    animation: dlfPaso 0.4s var(--dlf-out) both;
+  }
+}

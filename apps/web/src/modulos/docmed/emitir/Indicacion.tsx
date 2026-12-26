@@ -19,7 +19,7 @@ export function Indicacion({ tipos, actual, setActual, textos, setTexto, instr, 
   return (
     <div className="grid min-w-0 grid-cols-1 gap-6">
       {!soloUno && tipos.length > 1 && (
-        <PestanasGoo className="ck-goo--centro" etiqueta="Tipo de documento" activa={t.clave} onCambiar={setActual}
+        <PestanasGoo centro etiqueta="Tipo de documento" activa={t.clave} onCambiar={setActual}
           pestanas={tipos.map((x) => ({ valor: x.clave, etiqueta: x.label, icono: x.ico, color: x.color, contador: lineasTexto(textos[x.clave] ?? '').length || undefined }))} />
       )}
       <SeccionPanel titulo={t.titulo} icono={t.ico} extra={

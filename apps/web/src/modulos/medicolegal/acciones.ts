@@ -45,14 +45,14 @@ async function pedirMotivo(o: Record<string, unknown> & { obligatorio?: boolean 
 }
 export async function revocar(x: Doc) {
   const m = await pedirMotivo({ icon: 'question', title: 'Revocar consentimiento', obligatorio: true,
-    html: `<p class="dlg-swal-p">${esc(x.pac_completo)} retira su consentimiento de <b>${esc(x.tipo_doc)}</b>. El documento no se borra: queda «revocado» con la fecha y el motivo, y el PDF lleva la marca.</p>`,
+    html: `<p class="m-0 mb-2 text-left text-sm leading-normal">${esc(x.pac_completo)} retira su consentimiento de <b>${esc(x.tipo_doc)}</b>. El documento no se borra: queda «revocado» con la fecha y el motivo, y el PDF lleva la marca.</p>`,
     inputPlaceholder: 'Lo que dijo el paciente (p. ej.: «No desea realizarse el estudio»)', confirmButtonText: 'Revocar', confirmButtonColor: '#7c3aed' });
   if (m === null) return;
   try { toast('ok', (await enviar('revocar', { doc_id: x.id, motivo: m })).msg); } catch (e) { err(e); }
 }
 export async function anular(x: Doc) {
   const m = await pedirMotivo({ icon: 'warning', title: x.estado === 'pendiente' ? '¿Cancelar este documento por firmar?' : '¿Anular el documento?',
-    html: '<p class="dlg-swal-p">Anular es para errores (paciente o documento equivocado). Si el paciente cambió de opinión, usa <b>Revocar</b>.</p>',
+    html: '<p class="m-0 mb-2 text-left text-sm leading-normal">Anular es para errores (paciente o documento equivocado). Si el paciente cambió de opinión, usa <b>Revocar</b>.</p>',
     inputPlaceholder: 'Motivo (opcional)', confirmButtonText: 'Anular', confirmButtonColor: '#dc2626' });
   if (m === null) return;
   try { toast('ok', (await enviar('anular', { doc_id: x.id, motivo: m })).msg); } catch (e) { err(e); }

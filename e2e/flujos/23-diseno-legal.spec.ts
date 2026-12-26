@@ -42,7 +42,7 @@ test('doc-4b: el diseño de los médico-legales se publica y lo firmado después
   const nuevo = await firmar();
   expect(JSON.stringify(nuevo.diseno)).toContain('"pieza":"otorga"');
   await page.goto(`/medico-legales?doc=${nuevo.id}`);
-  const [hojas] = await Promise.all([context.waitForEvent('page'), page.locator('button.dlg-act.is-prim', { hasText: 'PDF' }).first().click()]);
+  const [hojas] = await Promise.all([context.waitForEvent('page'), page.getByRole('button', { name: 'PDF', exact: true }).first().click()]);
   await expect(hojas.locator('.hoja .pg').first()).toContainText('Página 1 de', { timeout: 20_000 });
   expect(await hojas.locator('.hoja').count()).toBeGreaterThan(1);
   // La lista se partió por punto y sigue numerada en la hoja siguiente

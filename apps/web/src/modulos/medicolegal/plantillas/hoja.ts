@@ -43,7 +43,7 @@ export function hojaHtml(c: CfgPl, o: { contenido: string; nombre: string; desc:
     <div class="tplg-papel__cli"><b>${esc(cl.nombre || 'Clínica')}</b>${o.grande && linea ? `<small>${linea}</small>` : ''}</div><span class="tplg-papel__folio">DL-2026-000123</span></header>
     <h4 class="tplg-papel__t">${esc((o.nombre || 'Nombre del documento').toUpperCase())}</h4>${o.desc ? `<p class="tplg-papel__d">${esc(o.desc)}</p>` : ''}
     <div class="tplg-papel__ficha"><span><small>Paciente</small><b>Pérez García, Juan Carlos</b></span><span><small>Procedimiento</small><b>Sonografía Abdominal</b></span></div>
-    <div class="doc-body tplg-papel__cuerpo">${ejemplo(marcarTitulos(o.contenido || ''), c)}</div>
+    <div class="doc-body cuerpo-dl tplg-papel__cuerpo">${ejemplo(marcarTitulos(o.contenido || ''), c)}</div>
     ${pts.length ? `<div class="tplg-papel__puntos"><small>El paciente confirmó, antes de firmar:</small>${pts.map((p) => `<span>${htmlIcono('square-check')} ${esc(p)}</span>`).join('')}</div>` : ''}
     <div class="tplg-papel__otorga"><small class="tplg-papel__g">Quien otorga el consentimiento</small>
       <div class="tplg-papel__firmas${conTes ? '' : ' is-solo'}">${firmaH(c, 'pac', 'El paciente', 'Pérez García, Juan Carlos', 'Cédula 001-0101990-1')}${conTes ? firmaH(c, 'tes', `Testigo${c.testigo === 'obligatorio' ? ' · obligatorio' : ''}`, 'Nombre del testigo', 'Presenció la lectura y la firma') : ''}</div>

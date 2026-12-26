@@ -1,0 +1,263 @@
+/*
+ * Médico-legales (Parte B, 26-dic-2026): sigue de tokens-medicolegal-papel-2 (parte 3). Va con una clase más para ganar a las anteriores.
+ */
+@utility papel-dl-3 {
+  & {
+    --kf-papel-dl-3: var(--animate-dlfAbre), var(--animate-dlfLate), var(--animate-dlfTinta);
+  }
+  &.papel-dl.papel-dl .dlp-firma.is-tes.is-vacio .dlp-firma__nom {
+    color: var(--p-muted);
+    font-weight: 600;
+    font-style: italic;
+  }
+  &.papel-dl.papel-dl .dlp-firma.is-preview {
+    animation: dlfAbre 0.35s var(--dlf-out) both;
+  }
+  &.papel-dl.papel-dl .dlp-firma.is-dir {
+    padding-right: calc(0.8rem + min(26%, 6.5rem));
+  }
+  &.papel-dl.papel-dl .dlp-sello {
+    position: absolute;
+    right: 0.6rem;
+    top: 50%;
+    translate: 0 -50%;
+    width: min(26%, 6.5rem);
+    aspect-ratio: 1;
+    display: grid;
+    place-items: center;
+    rotate: -9deg;
+    pointer-events: none;
+  }
+  &.papel-dl.papel-dl .dlp-sello img,
+  &.papel-dl.papel-dl .dlp-sello .dl-sello-img {
+    width: 100% !important;
+    height: auto !important;
+    max-height: 100%;
+    object-fit: contain;
+    opacity: 0.9;
+    mix-blend-mode: multiply;
+  }
+  &.papel-dl.papel-dl .dlp-sello .dl-sello-vacio {
+    width: 100% !important;
+    height: 100% !important;
+    display: grid;
+    place-items: center;
+    border-radius: 50%;
+    border: 1.5px dashed var(--p-line);
+    color: var(--p-muted);
+    font-size: 0.66rem;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+  }
+  [data-theme='dark'] &.papel-dl.papel-dl .dlp-sello img {
+    mix-blend-mode: normal;
+    background: #f8fafc;
+    border-radius: 50%;
+    padding: 3px;
+  }
+  &.papel-dl.papel-dl .dlp-firmas.is-sin-sello .dlp-firma.is-dir {
+    padding-right: 0.8rem;
+  }
+  &.papel-dl.papel-dl .dlf-firma-hueco {
+    position: relative;
+    width: 92%;
+    height: 64px;
+    margin: 0 auto;
+    border-radius: 10px;
+    border: 1.5px dashed color-mix(in srgb, var(--dlf-acc) 45%, transparent);
+    background: color-mix(in srgb, var(--dlf-acc) 5%, transparent);
+  }
+  &.papel-dl.papel-dl .dlf-firma-hueco::after {
+    content: 'Firma aquí';
+    position: absolute;
+    inset: 0;
+    display: grid;
+    place-items: center;
+    font:
+      600 0.7rem/1 system-ui,
+      sans-serif;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--dlf-acc);
+    opacity: 0.7;
+    animation: dlfLate 2.6s ease-in-out infinite;
+  }
+  &.papel-dl.papel-dl .dlf-firma-hueco.is-tes::after {
+    content: 'Firma del testigo';
+  }
+  &.papel-dl.papel-dl .dlf-firma-hueco.is-firmado {
+    border-color: transparent;
+    background: none;
+    height: auto;
+    display: grid;
+    place-items: end center;
+  }
+  &.papel-dl.papel-dl .dlf-firma-hueco.is-firmado::after {
+    content: none;
+  }
+  &.papel-dl.papel-dl .dlf-firma-hueco img {
+    max-height: 70px;
+    max-width: 100%;
+    animation: dlfTinta 0.6s var(--dlf-out) both;
+  }
+  &.papel-dl.papel-dl .dlp-firma:has(.dlf-firma-hueco:not(.is-firmado)) {
+    border-style: dashed;
+    border-color: color-mix(in srgb, var(--dlf-acc) 35%, var(--p-line));
+  }
+  &.papel-dl.papel-dl .dlp-verif {
+    display: flex;
+    align-items: center;
+    gap: 0.9rem;
+    margin-top: 1.4rem;
+    padding: 0.85rem 1rem;
+    border-radius: 14px;
+    border: 1px solid var(--p-line);
+    background: var(--p-soft);
+  }
+  &.papel-dl.papel-dl .dlp-verif__ico {
+    display: grid;
+    place-items: center;
+    width: 2.6rem;
+    height: 2.6rem;
+    flex: none;
+    border-radius: 12px;
+    color: #fff;
+    background: linear-gradient(135deg, color-mix(in srgb, var(--dlp) 70%, #fff), var(--dlp));
+  }
+  &.papel-dl.papel-dl .dlp-verif__ico .crm-ico {
+    width: 20px;
+    height: 20px;
+  }
+  &.papel-dl.papel-dl .dlp-verif > div:not(.dlp-verif__cod) {
+    flex: 1;
+    min-width: 0;
+  }
+  &.papel-dl.papel-dl .dlp-verif b {
+    display: block;
+    font-size: 0.86rem;
+    color: var(--p-strong);
+  }
+  &.papel-dl.papel-dl .dlp-verif > div span {
+    display: block;
+    font-size: 0.76rem;
+    line-height: 1.45;
+    color: var(--p-muted);
+  }
+  &.papel-dl.papel-dl .dlp-verif > div small {
+    display: block;
+    margin-top: 0.3rem;
+    font-size: 0.68rem;
+    line-height: 1.45;
+    color: var(--p-muted);
+    opacity: 0.85;
+  }
+  &.papel-dl.papel-dl .dlp-verif__cod {
+    flex: none;
+    text-align: center;
+    padding-left: 0.9rem;
+    border-left: 1px solid var(--p-line);
+  }
+  &.papel-dl.papel-dl .dlp-verif .dlp-verif__cod small {
+    margin: 0;
+    font-size: 0.58rem;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+  }
+  &.papel-dl.papel-dl .dlp-verif__cod b {
+    font:
+      800 1.05rem/1.2 ui-monospace,
+      SFMono-Regular,
+      Menlo,
+      Consolas,
+      monospace;
+    letter-spacing: 0.14em;
+    color: var(--dlp);
+  }
+  &.papel-dl.papel-dl .dlp-verif .dlp-verif__cod span {
+    font-size: 0.7rem;
+  }
+  @media (max-width: 720px) {
+    &.papel-dl.papel-dl .dlp-head {
+      flex-direction: column;
+      align-items: stretch;
+    }
+    &.papel-dl.papel-dl .dlp-folio {
+      flex-direction: row;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      text-align: left;
+      gap: 0.2rem 0.6rem;
+      padding: 0.5rem 0.7rem;
+      border-radius: 10px;
+      background: var(--p-soft);
+    }
+    &.papel-dl.papel-dl .dlp-folio small {
+      flex-basis: 100%;
+    }
+    &.papel-dl.papel-dl .dlp-ficha,
+    &.papel-dl.papel-dl .dlp-grid {
+      grid-template-columns: minmax(0, 1fr);
+    }
+    &.papel-dl.papel-dl .dlp-firma.is-dir {
+      padding-right: calc(0.8rem + 5.2rem);
+    }
+    &.papel-dl.papel-dl .dlp-sello {
+      width: 5rem;
+    }
+    &.papel-dl.papel-dl .dlp-verif {
+      flex-wrap: wrap;
+    }
+    &.papel-dl.papel-dl .dlp-verif__cod {
+      flex-basis: 100%;
+      padding: 0.6rem 0 0;
+      border-left: 0;
+      border-top: 1px solid var(--p-line);
+    }
+  }
+  @media (max-width: 520px) {
+    &.papel-dl.papel-dl .dlp-caja dl {
+      grid-template-columns: minmax(0, 1fr);
+    }
+    &.papel-dl.papel-dl .dlp-caja dl > div:not(.is-ancho) + div:not(.is-ancho) {
+      border-left: 0;
+    }
+    &.papel-dl.papel-dl .dlp-clinica {
+      align-items: flex-start;
+    }
+    &.papel-dl.papel-dl .dlp-logo {
+      width: 48px;
+    }
+  }
+  @media print {
+    &.papel-dl.papel-dl.dlf-paper {
+      box-shadow: none;
+      border: 0;
+      border-radius: 0;
+      padding: 0;
+      --p-bg: #fff;
+      --p-text: #1e293b;
+      --p-strong: #0f172a;
+      --p-muted: #64748b;
+      --p-line: #e2e8f0;
+      --p-soft: #f8fafc;
+      --p-head: #0f172a;
+      --p-slip: transparent;
+    }
+    &.papel-dl.papel-dl.dlf-paper::before {
+      display: none;
+    }
+    &.papel-dl.papel-dl .dlp-firma,
+    &.papel-dl.papel-dl .dlp-ficha,
+    &.papel-dl.papel-dl .dlp-verif {
+      break-inside: avoid;
+    }
+    &.papel-dl.papel-dl .dlf-firma-hueco {
+      border: 0;
+      background: none;
+    }
+    &.papel-dl.papel-dl .dlf-firma-hueco::after {
+      content: none;
+    }
+  }
+}

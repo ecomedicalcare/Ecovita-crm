@@ -1,0 +1,129 @@
+/*
+ * Médico-legales (Parte B, 26-dic-2026): sigue de tokens-medicolegal-kiosco-3 (parte 4). Va con una clase más para ganar a las anteriores.
+ */
+@utility kiosco-dl-4 {
+  & {
+    --kf-kiosco-dl-4: var(--animate-dlfLate);
+  }
+  &.kiosco-dl.kiosco-dl.kiosco-dl .dlf-k__codigo b {
+    font:
+      700 1.15rem/1.2 ui-monospace,
+      SFMono-Regular,
+      Menlo,
+      monospace;
+    letter-spacing: 0.08em;
+    color: var(--ck-acc);
+    outline: none;
+  }
+  &.kiosco-dl.kiosco-dl.kiosco-dl .dlf-k__devolver {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.7rem 1.1rem;
+    border-radius: 999px;
+    font-weight: 700;
+    color: var(--dlf-pend) !important;
+    background: var(--dlf-pend-bg);
+    animation: dlfLate 2.4s ease-in-out infinite;
+  }
+  &.kiosco-dl.kiosco-dl.kiosco-dl .dlf-k__aviso {
+    position: absolute;
+    left: 50%;
+    bottom: calc(1.2rem + env(safe-area-inset-bottom));
+    z-index: 3;
+    max-width: min(92vw, 560px);
+    padding: 0.85rem 1.1rem;
+    border-radius: 14px;
+    color: #fff;
+    background: var(--ck-text);
+    font-weight: 600;
+    font-size: 0.95rem;
+    box-shadow: 0 20px 40px -18px rgba(0, 0, 0, 0.5);
+    transform: translate(-50%, 160%);
+    transition: transform 0.35s var(--dlf-spring);
+    pointer-events: none;
+  }
+  &.kiosco-dl.kiosco-dl.kiosco-dl .dlf-k__aviso.is-on {
+    transform: translate(-50%, 0);
+  }
+  @media (max-width: 720px) {
+    &.kiosco-dl.kiosco-dl.kiosco-dl .dlf-k__top {
+      grid-template-columns: 1fr auto;
+      gap: 0.5rem;
+      padding: 0.55rem 0.7rem;
+    }
+    &.kiosco-dl.kiosco-dl.kiosco-dl .dlf-k__marca span {
+      display: none;
+    }
+    &.kiosco-dl.kiosco-dl.kiosco-dl .dlf-k__tit {
+      grid-column: 1 / -1;
+      grid-row: 2;
+      text-align: left;
+    }
+    &.kiosco-dl.kiosco-dl.kiosco-dl .dlf-k__marca {
+      grid-row: 1;
+    }
+    &.kiosco-dl.kiosco-dl.kiosco-dl .dlf-k__tool,
+    &.kiosco-dl.kiosco-dl.kiosco-dl .dlf-k__fs {
+      min-width: 40px;
+      height: 40px;
+      padding: 0 0.5rem;
+    }
+    &.kiosco-dl.kiosco-dl.kiosco-dl .dlf-k__fs {
+      font-size: 0;
+      gap: 0;
+    }
+    &.kiosco-dl.kiosco-dl.kiosco-dl .dlf-k__fs .crm-ico {
+      width: 18px;
+      height: 18px;
+    }
+    &.kiosco-dl.kiosco-dl.kiosco-dl .dlf-k__pasos li {
+      padding: 0.3rem 0.6rem 0.3rem 0.3rem;
+      font-size: 0.78rem;
+    }
+    &.kiosco-dl.kiosco-dl.kiosco-dl .dlf-k__main {
+      padding: 0.7rem 0.7rem 0.8rem;
+    }
+    &.kiosco-dl.kiosco-dl.kiosco-dl .dlf-k__rep {
+      grid-template-columns: 1fr;
+    }
+    &.kiosco-dl.kiosco-dl.kiosco-dl .dlf-k__pie .dlf-k__cta,
+    &.kiosco-dl.kiosco-dl.kiosco-dl .dlf-k__pie .dlf-k__sec {
+      flex: 1;
+      padding: 0 1rem;
+    }
+    &.kiosco-dl.kiosco-dl.kiosco-dl .dlf-k__pie > span {
+      width: 100%;
+      text-align: center;
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    &.kiosco-dl.kiosco-dl.kiosco-dl .dlf-k__paso,
+    &.kiosco-dl.kiosco-dl.kiosco-dl .dlf-k__punto,
+    &.kiosco-dl.kiosco-dl.kiosco-dl .dlf-k__hola-ico,
+    &.kiosco-dl.kiosco-dl.kiosco-dl .dlf-k__devolver {
+      animation: none !important;
+    }
+    &.kiosco-dl.kiosco-dl.kiosco-dl.dlf-k,
+    &.kiosco-dl.kiosco-dl.kiosco-dl .dlf-k__prog i,
+    &.kiosco-dl.kiosco-dl.kiosco-dl .dlf-k__check,
+    &.kiosco-dl.kiosco-dl.kiosco-dl .dlf-k__check .crm-ico {
+      transition: none !important;
+    }
+    &.kiosco-dl.kiosco-dl.kiosco-dl .dlf-k__stamp circle,
+    &.kiosco-dl.kiosco-dl.kiosco-dl .dlf-k__stamp path {
+      animation: none;
+      stroke-dashoffset: 0;
+    }
+    &.kiosco-dl.kiosco-dl.kiosco-dl .dlf-k__sellado {
+      animation: none;
+    }
+    &.kiosco-dl.kiosco-dl.kiosco-dl .dlf-k__firmitas b {
+      clip-path: none;
+      animation: none !important;
+    }
+    &.kiosco-dl.kiosco-dl.kiosco-dl .dlf-k__doc {
+      scroll-behavior: auto;
+    }
+  }
+}

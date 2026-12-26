@@ -208,7 +208,14 @@ tokens releídos) gasta mucho más que el trabajo nuevo. Reglas:
    `apps/api/.env.local` a `deploy/sitio/.env.production` y `PORT=4100 node deploy/sitio/server.js`.
 6. Pruebas visuales con Playwright (`tools/qa-responsive.cjs`, capturas a 240/280/320/375/768/1024/1440 px).
 
-## 6. Dónde quedamos (25-dic-2026)
+## 6. Dónde quedamos (26-dic-2026)
+
+> **Parte B · Documentos clínicos (módulo 9) M0–M7 (26-dic).** Cero CSS viejo en las seis partes: Recetas y Órdenes,
+> Vademécum, Plantillas, Notas, Certificados y Médico-legales (bandeja, plantillas, ver y firmar, modo paciente y sello).
+> CSS viejo 9 128 → 5 833. Tokens por parte (`estilos/tokens-docmed.css`, `-plantillas`, `-certificados`, `-medicolegal*`);
+> el papel, el modo paciente y el sello de Médico-legales van como utilidades (`papel-dl`, `kiosco-dl`, `sello-dl`,
+> `cuerpo-dl`, `editor-dl-quill`; clases en `medicolegal/firma/clases.ts`). Certificados y Notas no pulen lo que retiran
+> fcu-3…fcu-6. Detalle en cada ficha (`docs/modulos/recetas-ordenes.md`, `certificados.md`, `medico-legales.md` §«Parte B»).
 
 > **Parte B · Inventario e Ítems M0–M7 (25-dic).** Cero CSS viejo en los dos módulos (7 hojas borradas; CSS viejo
 > 9 611 → 9 128; `estilos/tokens-inventario.css` y un `clases.ts` por módulo), piezas del kit, espaciado revisado. Kit:

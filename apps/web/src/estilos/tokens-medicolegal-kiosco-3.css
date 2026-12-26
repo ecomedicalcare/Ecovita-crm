@@ -1,0 +1,289 @@
+/*
+ * Médico-legales (Parte B, 26-dic-2026): sigue de tokens-medicolegal-kiosco-2 (parte 3). Va con una clase más para ganar a las anteriores.
+ */
+@utility kiosco-dl-3 {
+  & {
+    --kf-kiosco-dl-3:
+      var(--animate-dlfSube), var(--animate-dlfAbre), var(--animate-dlfSello), var(--animate-dlfTrazo),
+      var(--animate-dlsDibuja);
+  }
+  &.kiosco-dl.kiosco-dl .dlf-k__punto:nth-child(2) {
+    animation-delay: 0.05s;
+  }
+  &.kiosco-dl.kiosco-dl .dlf-k__punto:nth-child(3) {
+    animation-delay: 0.1s;
+  }
+  &.kiosco-dl.kiosco-dl .dlf-k__punto:nth-child(4) {
+    animation-delay: 0.15s;
+  }
+  &.kiosco-dl.kiosco-dl .dlf-k__punto:nth-child(5) {
+    animation-delay: 0.2s;
+  }
+  &.kiosco-dl.kiosco-dl .dlf-k__punto:nth-child(n + 6) {
+    animation-delay: 0.25s;
+  }
+  &.kiosco-dl.kiosco-dl .dlf-k__punto:active {
+    transform: scale(0.985);
+  }
+  &.kiosco-dl.kiosco-dl .dlf-k__check {
+    display: grid;
+    place-items: center;
+    width: 2.2rem;
+    height: 2.2rem;
+    border-radius: 50%;
+    border: 2px solid var(--k-line);
+    transition: all 0.25s var(--dlf-spring);
+  }
+  &.kiosco-dl.kiosco-dl .dlf-k__check .crm-ico {
+    width: 20px;
+    height: 20px;
+    color: #fff;
+    transform: scale(0);
+    transition: transform 0.3s var(--dlf-spring);
+  }
+  &.kiosco-dl.kiosco-dl .dlf-k__punto.is-on {
+    border-color: color-mix(in srgb, var(--dlf-ok) 60%, transparent);
+    background: var(--dlf-ok-bg);
+  }
+  &.kiosco-dl.kiosco-dl .dlf-k__punto.is-on .dlf-k__check {
+    background: var(--dlf-ok);
+    border-color: var(--dlf-ok);
+    transform: scale(1.06);
+  }
+  &.kiosco-dl.kiosco-dl .dlf-k__punto.is-on .dlf-k__check .crm-ico {
+    transform: scale(1);
+  }
+  &.kiosco-dl.kiosco-dl .dlf-k__quien {
+    display: flex;
+    justify-content: center;
+    gap: 0.5rem;
+    margin: 0.4rem 0 0.8rem;
+    flex-wrap: wrap;
+  }
+  &.kiosco-dl.kiosco-dl .dlf-k__quien button {
+    min-height: 48px;
+    padding: 0 1.1rem;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45rem;
+    border-radius: 999px;
+    border: 2px solid var(--k-line);
+    background: var(--k-card);
+    color: var(--k-muted);
+    font: 700 calc(0.95rem * var(--dlf-k-fs))/1 inherit;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+  &.kiosco-dl.kiosco-dl .dlf-k__quien button.is-on {
+    color: var(--ck-acc);
+    border-color: var(--ck-acc);
+    background: var(--k-soft);
+  }
+  &.kiosco-dl.kiosco-dl .dlf-k__rep {
+    display: grid;
+    grid-template-columns: 2fr 1.4fr 1fr;
+    gap: 0.5rem;
+    margin-bottom: 0.8rem;
+    animation: dlfAbre 0.3s var(--dlf-out) both;
+  }
+  &.kiosco-dl.kiosco-dl .dlf-k__rep[hidden] {
+    display: none;
+  }
+  &.kiosco-dl.kiosco-dl .dlf-k__rep input {
+    min-height: 52px;
+    padding: 0 0.9rem;
+    border-radius: 14px;
+    border: 2px solid var(--k-line);
+    background: var(--k-card);
+    color: var(--k-text);
+    font: 600 calc(1rem * var(--dlf-k-fs))/1 inherit;
+    outline: none;
+    transition: border-color 0.2s;
+  }
+  &.kiosco-dl.kiosco-dl .dlf-k__rep input:focus {
+    border-color: var(--ck-acc);
+  }
+  &.kiosco-dl.kiosco-dl .dlf-k__pad {
+    position: relative;
+    flex: 1;
+    min-height: 200px;
+    max-height: 420px;
+    border-radius: 22px;
+    background: #fff;
+    border: 2px dashed color-mix(in srgb, var(--ck-acc) 45%, transparent);
+    box-shadow: inset 0 2px 10px rgba(15, 23, 42, 0.05);
+    overflow: hidden;
+    transition: border-color 0.25s;
+  }
+  &.kiosco-dl.kiosco-dl .dlf-k__pad.is-signed {
+    border-style: solid;
+    border-color: color-mix(in srgb, var(--dlf-ok) 55%, transparent);
+  }
+  &.kiosco-dl.kiosco-dl .dlf-k__pad canvas {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    touch-action: none;
+    cursor: crosshair;
+    z-index: 1;
+  }
+  &.kiosco-dl.kiosco-dl .dlf-k__linea {
+    position: absolute;
+    left: 8%;
+    right: 8%;
+    bottom: 28%;
+    border-top: 2px solid var(--ck-line);
+  }
+  &.kiosco-dl.kiosco-dl .dlf-k__x {
+    position: absolute;
+    left: 8%;
+    bottom: calc(28% + 6px);
+    font: 700 1.3rem/1 system-ui;
+    color: var(--ck-muted);
+  }
+  &.kiosco-dl.kiosco-dl .dlf-k__pad.is-signed .dlf-k__x {
+    opacity: 0;
+    transition: opacity 0.3s;
+  }
+  &.kiosco-dl.kiosco-dl .dlf-k__sellado {
+    position: relative;
+    width: min(280px, 72vw);
+    aspect-ratio: 1 / 0.8;
+    margin: 0 auto 0.9rem;
+    animation: dlfSube 0.45s var(--dlf-out) both;
+  }
+  &.kiosco-dl.kiosco-dl .dlf-k__hojita {
+    position: absolute;
+    inset: 0;
+    padding: 1.1rem 1.2rem;
+    border-radius: 14px;
+    background: #fff;
+    border: 1px solid var(--ck-line);
+    box-shadow: 0 18px 36px -20px rgba(15, 23, 42, 0.4);
+  }
+  &.kiosco-dl.kiosco-dl .dlf-k__hojita > i {
+    display: block;
+    height: 7px;
+    margin-bottom: 8px;
+    border-radius: 4px;
+    background: var(--ck-line);
+  }
+  &.kiosco-dl.kiosco-dl .dlf-k__hojita > i:first-child {
+    width: 55%;
+    height: 10px;
+    margin-bottom: 12px;
+    background: var(--ck-line);
+  }
+  &.kiosco-dl.kiosco-dl .dlf-k__hojita > i.is-c {
+    width: 70%;
+  }
+  &.kiosco-dl.kiosco-dl .dlf-k__firmitas {
+    position: absolute;
+    left: 1.1rem;
+    right: 1.1rem;
+    bottom: 1rem;
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 0.6rem;
+  }
+  &.kiosco-dl.kiosco-dl .dlf-k__firmitas b {
+    display: block;
+    height: 20px;
+    border-bottom: 1.5px solid var(--ck-text);
+    clip-path: inset(0 100% 0 0);
+    background: no-repeat center bottom 2px / 80% 14px
+      url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 80 14'%3E%3Cpath d='M2 10c6-9 9-9 11-2s4 6 8-2 6-6 8 1 5 5 9-3 6-5 9 1 6 4 10-2 6-3 9 2' fill='none' stroke='%231e293b' stroke-width='1.6' stroke-linecap='round'/%3E%3C/svg%3E");
+  }
+  &.kiosco-dl.kiosco-dl .dlf-k__sellado.is-firmas .dlf-k__firmitas b {
+    animation: dlsDibuja 0.5s var(--dlf-out) forwards;
+  }
+  &.kiosco-dl.kiosco-dl .dlf-k__sellado.is-firmas .dlf-k__firmitas b:nth-child(2) {
+    animation-delay: 0.15s;
+  }
+  &.kiosco-dl.kiosco-dl .dlf-k__sellado.is-firmas .dlf-k__firmitas b:nth-child(3) {
+    animation-delay: 0.3s;
+  }
+  &.kiosco-dl.kiosco-dl .dlf-k__sello {
+    position: absolute;
+    right: 6%;
+    top: 9%;
+    width: 42%;
+    aspect-ratio: 1;
+    display: grid;
+    place-items: center;
+  }
+  &.kiosco-dl.kiosco-dl .dlf-k__sello img {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+    mix-blend-mode: multiply;
+    rotate: -9deg;
+  }
+  &.kiosco-dl.kiosco-dl .dlf-k__sello .dls-sello__svg {
+    --dls-tinta: #1d4ed8;
+    rotate: -9deg;
+  }
+  &.kiosco-dl.kiosco-dl .dlf-k__timbre {
+    position: absolute;
+    left: 7%;
+    top: 38%;
+    --dls-card: #fff;
+    --dls-ok: #059669;
+  }
+  &.kiosco-dl.kiosco-dl .dlf-k__huella {
+    margin: 0 auto 1.2rem;
+  }
+  &.kiosco-dl.kiosco-dl .dlf-k__huella .dls-huella__g b {
+    font-size: calc(0.95rem * var(--dlf-k-fs));
+  }
+  &.kiosco-dl.kiosco-dl .dlf-k__stamp {
+    width: 140px;
+    height: 140px;
+    margin-bottom: 0.6rem;
+  }
+  &.kiosco-dl.kiosco-dl .dlf-k__stamp svg {
+    width: 100%;
+    height: 100%;
+  }
+  &.kiosco-dl.kiosco-dl .dlf-k__stamp circle {
+    fill: var(--dlf-ok-bg);
+    stroke: var(--dlf-ok);
+    stroke-width: 5;
+    stroke-dasharray: 327;
+    stroke-dashoffset: 327;
+    animation: dlfTrazo 0.7s var(--dlf-out) forwards;
+  }
+  &.kiosco-dl.kiosco-dl .dlf-k__stamp path {
+    fill: none;
+    stroke: var(--dlf-ok);
+    stroke-width: 8;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    stroke-dasharray: 80;
+    stroke-dashoffset: 80;
+    animation: dlfTrazo 0.45s 0.55s var(--dlf-out) forwards;
+  }
+  &.kiosco-dl.kiosco-dl.dlf-k.is-listo .dlf-k__stamp {
+    animation: dlfSello 0.7s var(--dlf-spring) both;
+  }
+  &.kiosco-dl.kiosco-dl .dlf-k__codigo {
+    display: grid;
+    grid-template-columns: auto auto;
+    gap: 0.35rem 1rem;
+    align-items: baseline;
+    margin: 0.3rem auto 0.8rem;
+    padding: 0.9rem 1.3rem;
+    border-radius: 16px;
+    background: var(--k-card);
+    border: 1px solid var(--k-line);
+    text-align: left;
+  }
+  &.kiosco-dl.kiosco-dl .dlf-k__codigo span {
+    font-size: 0.78rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--k-muted);
+  }
+}

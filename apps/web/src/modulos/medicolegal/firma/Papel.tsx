@@ -2,6 +2,7 @@ import { forwardRef } from 'react';
 import type { PrepFirmaDl } from '@ecovita/shared';
 import { Icono } from '@/kit';
 import { urlArchivo } from '@/lib/archivos';
+import { CUERPO, PAPEL, SELLO } from './clases';
 import type { EstadoFirma } from './estado';
 
 /** El papel (ronda 40b): membrete con folio, ficha en dos cajas, cuerpo numerado y firmas en orden notarial. */
@@ -22,7 +23,7 @@ export const Papel = forwardRef<HTMLElement, { d: PrepFirmaDl; e: EstadoFirma | 
   const lect = doc?.lectura_seg ? `${Math.floor(doc.lectura_seg / 60) ? `${Math.floor(doc.lectura_seg / 60)} min ` : ''}${doc.lectura_seg % 60} s` : '';
   const medSub = med ? [med.especialidad, med.cmd && `CMD ${med.cmd}`].filter(Boolean).join(' · ') : 'Elige el médico en el panel';
   return (
-    <article ref={ref} className={`dlf-paper dls-host is-${L[2]}`} id="docPaper" style={{ ['--dlp' as string]: d.opc.color }} aria-label={d.plantilla.nombre}>
+    <article ref={ref} className={`dlf-paper dls-host ${PAPEL} ${SELLO} is-${L[2]}`} id="docPaper" style={{ ['--dlp' as string]: d.opc.color }} aria-label={d.plantilla.nombre}>
       {(est === 'revocado' || est === 'anulado') && <div className="dlp-marca-agua" aria-hidden="true">{est === 'revocado' ? 'REVOCADO' : 'ANULADO'}</div>}
       <header className="dlp-head">
         <div className="dlp-clinica"><Img r={cl.logo} cls="dlp-logo" /><div>
@@ -48,7 +49,7 @@ export const Papel = forwardRef<HTMLElement, { d: PrepFirmaDl; e: EstadoFirma | 
           {ver && <div className="is-ancho"><dt>Modalidad</dt><dd>{doc!.modo_firma === 'paciente' ? `Leído y firmado en pantalla completa${lect ? ` · lectura de ${lect}` : ''}` : 'Firmado en el pad con asistencia del personal'}</dd></div>}
         </dl></section>
       </div>
-      <div className="doc-body dlp-cuerpo" id="docBody" dangerouslySetInnerHTML={{ __html: d.contenido }} />
+      <div className={`doc-body dlp-cuerpo ${CUERPO}`} id="docBody" dangerouslySetInnerHTML={{ __html: d.contenido }} />
       {ver && doc!.puntos_ok.length > 0 && <section className="dlp-sec"><h3 className="dlp-sec__t">Declaración expresa</h3>
         <p className="dlp-nota">{esRep ? 'El representante legal' : 'El paciente'} confirmó uno por uno, antes de firmar, que:</p>
         <ul className="dlp-puntos">{doc!.puntos_ok.map((p, i) => <li key={i}><Icono n="check" /> {p}</li>)}</ul></section>}

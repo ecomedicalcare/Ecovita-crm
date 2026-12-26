@@ -4,6 +4,7 @@ import type { PrepFirmaDl } from '@ecovita/shared';
 import { Icono, REDUCIDO, toast } from '@/kit';
 import { urlArchivo } from '@/lib/archivos';
 import { enviar } from '../api';
+import { KIOSCO, SELLO } from './clases';
 import type { EstadoFirma } from './estado';
 import { enviarFirma, type ResFirma } from './guardar';
 import { KPasos } from './KPasos';
@@ -25,12 +26,12 @@ export function Kiosco({ d, e, cerrar, alFirmar }: { d: PrepFirmaDl; e: EstadoFi
   const pantalla = () => { if (!document.fullscreenElement) void document.documentElement.requestFullscreen?.({ navigationUI: 'hide' }).catch(() => undefined); };
 
   useEffect(() => {
-    document.documentElement.classList.add('dlf-k-on'); pantalla();
+    document.documentElement.classList.add('dlf-k-on', 'overflow-hidden'); pantalla();
     if (d.modo === 'pendiente' && !entregado.current) { entregado.current = true; void enviar('evento', { doc_id: d.doc!.id, tipo: 'entregado' }).catch(() => undefined); }
     const esc = (ev: KeyboardEvent) => { if (ev.key === 'Escape') { ev.preventDefault(); ev.stopPropagation(); } };
     const fsc = () => setFsOn(!!document.fullscreenElement);
     document.addEventListener('keydown', esc, true); document.addEventListener('fullscreenchange', fsc);
-    return () => { document.documentElement.classList.remove('dlf-k-on'); document.removeEventListener('keydown', esc, true); document.removeEventListener('fullscreenchange', fsc);
+    return () => { document.documentElement.classList.remove('dlf-k-on', 'overflow-hidden'); document.removeEventListener('keydown', esc, true); document.removeEventListener('fullscreenchange', fsc);
       pararVoz(raiz.current); if (document.fullscreenElement) void document.exitFullscreen().catch(() => undefined); };
   }, []); // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => { // reloj de lectura (solo con la pestaña visible)
@@ -64,7 +65,7 @@ export function Kiosco({ d, e, cerrar, alFirmar }: { d: PrepFirmaDl; e: EstadoFi
   const idx = orden.indexOf(paso as never), barra = paso === 'leer' ? p : paso === 'hola' ? 0 : paso === 'listo' ? 1 : (idx + 1) / (orden.length + 0.0001);
   const nombres = { leer: 'Leer', confirmar: 'Confirmar', firmar: 'Firmar', testigo: 'Testigo' } as Record<string, string>;
   return createPortal(
-    <div ref={raiz} className={`dlf-k is-in${paso === 'listo' ? ' is-listo' : ''}`} role="dialog" aria-modal="true" aria-labelledby="dlfKTitulo" style={{ ['--dlf-k-fs' as string]: fs, ['--ck-acc' as string]: '#4f46e5' }}>
+    <div ref={raiz} className={`dlf-k ${KIOSCO} ${SELLO} is-in${paso === 'listo' ? ' is-listo' : ''}`} role="dialog" aria-modal="true" aria-labelledby="dlfKTitulo" style={{ ['--dlf-k-fs' as string]: fs }}>
       <header className="dlf-k__top">
         <div className="dlf-k__marca">{d.clinica.logo && <img src={urlArchivo(d.clinica.logo) ?? ''} alt="" />}<span>{d.clinica.nombre}</span></div>
         <div className="dlf-k__tit"><b id="dlfKTitulo">{d.plantilla.nombre}</b><small>{d.paciente.nombre}</small></div>
@@ -75,8 +76,7 @@ export function Kiosco({ d, e, cerrar, alFirmar }: { d: PrepFirmaDl; e: EstadoFi
           {d.opc.k_voz && hayVoz() && <button type="button" className={`dlf-k__tool${voz ? ' is-on' : ''}`} aria-label="Leer en voz alta" title="Leer en voz alta" aria-pressed={voz} onClick={alternarVoz}><Icono n="volume-2" /></button>}
           <button type="button" className={`dlf-k__salir${hold ? ' is-hold' : ''}`} aria-label="Salir (personal): mantener presionado" title={`Personal: mantén presionado ${SALIDA / 1000} segundo${SALIDA === 1000 ? '' : 's'} para salir`}
             onPointerDown={holdIni} onPointerUp={holdFin} onPointerLeave={holdFin} onPointerCancel={holdFin} onContextMenu={(ev) => ev.preventDefault()}
-            onKeyDown={(ev) => { if ((ev.key === 'Enter' || ev.key === ' ') && !ev.repeat) holdIni(ev); }} onKeyUp={(ev) => { if (ev.key === 'Enter' || ev.key === ' ') holdFin(); }}
-            style={{ ['--dlf-hold' as string]: `${SALIDA}ms` }}><svg viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="17" /></svg><Icono n="lock" /></button>
+            onKeyDown={(ev) => { if ((ev.key === 'Enter' || ev.key === ' ') && !ev.repeat) holdIni(ev); }} onKeyUp={(ev) => { if (ev.key === 'Enter' || ev.key === ' ') holdFin(); }}><svg viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="17" /></svg><Icono n="lock" /></button>
         </div>
         <div className="dlf-k__prog" aria-hidden="true"><i style={{ transform: `scaleX(${Math.max(0, Math.min(1, barra)).toFixed(3)})` }} /></div>
       </header>

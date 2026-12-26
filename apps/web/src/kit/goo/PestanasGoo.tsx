@@ -43,6 +43,8 @@ interface Props {
   url?: string;
   pegajosa?: boolean;
   etiqueta?: string;
+  /** Pestañas centradas en su barra (ventanas de emitir; Carlos): sin escribir la clase del kit en el módulo. */
+  centro?: boolean;
   className?: string;
 }
 
@@ -59,7 +61,7 @@ const Filtro = ({ id }: { id: string }) => (
   </svg>
 );
 
-export function PestanasGoo({ pestanas, activa, onCambiar, paneles, entre, controla, url, pegajosa, etiqueta, className = '' }: Props) {
+export function PestanasGoo({ pestanas, activa, onCambiar, paneles, entre, controla, url, pegajosa, etiqueta, centro, className = '' }: Props) {
   const filtroId = `goo${useId().replace(/[^a-zA-Z0-9]/g, '')}`;
   const bar = useRef<HTMLDivElement>(null);
   const nav = useRef<HTMLElement>(null);
@@ -195,7 +197,7 @@ export function PestanasGoo({ pestanas, activa, onCambiar, paneles, entre, contr
 
   return (
     <>
-      <div ref={bar} className={`ck-goo ${pegajosa ? 'ck-goo--sticky' : ''}${pestanas.length <= 3 ? ' is-pocas' : ''} ${secciones ? BARRA_SECCIONES : ''} ${className}`}>
+      <div ref={bar} className={`ck-goo ${pegajosa ? 'ck-goo--sticky' : ''}${pestanas.length <= 3 ? ' is-pocas' : ''} ${secciones ? BARRA_SECCIONES : ''}${centro ? ' ck-goo--centro' : ''} ${className}`}>
         <Filtro id={filtroId} />
         <nav
           ref={nav}

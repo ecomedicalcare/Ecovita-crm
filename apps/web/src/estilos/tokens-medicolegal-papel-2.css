@@ -1,0 +1,288 @@
+/*
+ * Médico-legales (Parte B, 26-dic-2026): sigue de tokens-medicolegal-papel (parte 2). Va con una clase más para ganar a las anteriores.
+ */
+@utility papel-dl-2 {
+  &.papel-dl .dlp-caja dl > div:first-child {
+    border-top: 0;
+  }
+  &.papel-dl .dlp-caja dl > div.is-ancho {
+    grid-column: 1 / -1;
+  }
+  &.papel-dl .dlp-caja dl > div:not(.is-ancho) + div:not(.is-ancho) {
+    border-left: 1px solid var(--p-line);
+  }
+  &.papel-dl .dlp-caja dt {
+    font-size: 0.62rem;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--p-muted);
+  }
+  &.papel-dl .dlp-caja dd {
+    margin: 0.05rem 0 0;
+    font-size: 0.86rem;
+    font-weight: 700;
+    color: var(--p-strong);
+    overflow-wrap: anywhere;
+  }
+  &.papel-dl .dlp-caja dd.is-grande {
+    font-size: 1rem;
+  }
+  &.papel-dl .dlp-caja dd small {
+    font-weight: 500;
+    color: var(--p-muted);
+  }
+  &.papel-dl .dlp-caja .is-nd {
+    font-weight: 500;
+    color: var(--p-muted);
+  }
+  &.papel-dl .dlp-cuerpo {
+    text-align: justify;
+    hyphens: auto;
+    color: var(--p-text);
+  }
+  &.papel-dl .dlp-cuerpo p {
+    margin: 0 0 0.65rem;
+  }
+  &.papel-dl .dlp-cuerpo ul,
+  &.papel-dl .dlp-cuerpo ol {
+    margin: 0 0 0.7rem 1.2rem;
+    padding: 0;
+  }
+  &.papel-dl .dlp-cuerpo li {
+    margin-bottom: 0.25rem;
+  }
+  &.papel-dl .dlp-cuerpo strong,
+  &.papel-dl .dlp-cuerpo b {
+    color: var(--p-strong);
+  }
+  &.papel-dl .dlp-cuerpo h1,
+  &.papel-dl .dlp-cuerpo h2,
+  &.papel-dl .dlp-cuerpo h3,
+  &.papel-dl .dlp-cuerpo h4 {
+    margin: 1.15rem 0 0.5rem;
+    color: var(--p-strong);
+    font-weight: 800;
+    line-height: 1.35;
+  }
+  &.papel-dl.dlf-paper .dlp-cuerpo h1.doc-num,
+  &.papel-dl.dlf-paper .dlp-cuerpo h2.doc-num,
+  &.papel-dl.dlf-paper .dlp-cuerpo h3.doc-num,
+  &.papel-dl.dlf-paper .dlp-cuerpo h4.doc-num,
+  &.papel-dl .dlp-sec__t {
+    margin: 1.3rem 0 0.6rem;
+    padding: 0.38rem 0.75rem;
+    border: 0;
+    border-left: 4px solid var(--dlp);
+    border-radius: 0 8px 8px 0;
+    background: color-mix(in srgb, var(--dlp) 7%, var(--p-soft));
+    color: var(--p-strong);
+    font-size: 0.76rem;
+    font-weight: 800;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+  }
+  &.papel-dl .dlp-cuerpo > :first-child {
+    margin-top: 0;
+  }
+  &.papel-dl .dlp-cuerpo table {
+    width: 100%;
+    border-collapse: collapse;
+    margin: 0.4rem 0 0.8rem;
+    font-size: 0.86rem;
+  }
+  &.papel-dl .dlp-cuerpo td,
+  &.papel-dl .dlp-cuerpo th {
+    border: 1px solid var(--p-line);
+    padding: 0.4rem 0.6rem;
+    text-align: left;
+  }
+  &.papel-dl .dlp-cuerpo th {
+    background: var(--p-soft);
+    color: var(--p-strong);
+  }
+  &.papel-dl .dlp-cuerpo blockquote {
+    margin: 0.4rem 0;
+    padding: 0.1rem 0 0.1rem 0.8rem;
+    border-left: 3px solid var(--p-line);
+    color: var(--p-muted);
+  }
+  &.papel-dl .dlp-cuerpo .ql-align-center {
+    text-align: center;
+  }
+  &.papel-dl .dlp-cuerpo .ql-align-right {
+    text-align: right;
+  }
+  &.papel-dl .dlp-cuerpo .ql-align-justify {
+    text-align: justify;
+  }
+  &.papel-dl .dlp-cuerpo .ql-indent-1 {
+    padding-left: 1.5rem;
+  }
+  &.papel-dl .dlp-cuerpo .ql-indent-2 {
+    padding-left: 3rem;
+  }
+  &.papel-dl .dlp-cuerpo .ql-indent-3 {
+    padding-left: 4.5rem;
+  }
+  &.papel-dl .dlp-sec {
+    margin-top: 1.4rem;
+  }
+  &.papel-dl .dlp-nota {
+    margin: 0 0 0.7rem;
+    font-size: 0.84rem;
+    color: var(--p-muted);
+    text-align: justify;
+  }
+  &.papel-dl .dlp-nota b {
+    color: var(--p-strong);
+  }
+  &.papel-dl .dlp-puntos {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    border: 1px solid color-mix(in srgb, var(--dlf-ok) 35%, transparent);
+    border-radius: 12px;
+    overflow: hidden;
+    background: var(--dlf-ok-bg);
+  }
+  &.papel-dl .dlp-puntos li {
+    display: flex;
+    gap: 0.55rem;
+    align-items: flex-start;
+    padding: 0.5rem 0.8rem;
+    font-size: 0.86rem;
+    color: var(--p-strong);
+  }
+  &.papel-dl .dlp-puntos li + li {
+    border-top: 1px solid color-mix(in srgb, var(--dlf-ok) 18%, transparent);
+  }
+  &.papel-dl .dlp-puntos .crm-ico {
+    width: 16px;
+    height: 16px;
+    flex: none;
+    margin-top: 3px;
+    color: var(--dlf-ok);
+  }
+  &.papel-dl .dlp-grupo + .dlp-grupo {
+    margin-top: 1rem;
+  }
+  &.papel-dl .dlp-grupo h4 {
+    display: flex;
+    align-items: center;
+    gap: 0.4rem;
+    margin: 0 0 0.5rem;
+    font-size: 0.66rem;
+    font-weight: 800;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--p-muted);
+  }
+  &.papel-dl .dlp-grupo h4 .crm-ico {
+    width: 14px;
+    height: 14px;
+    color: var(--dlp);
+  }
+  &.papel-dl .dlp-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.75rem;
+  }
+  &.papel-dl .dlp-grid.is-solo {
+    grid-template-columns: minmax(0, 1fr);
+    justify-items: center;
+  }
+  &.papel-dl .dlp-grid.is-solo > .dlp-firma {
+    width: min(100%, 24rem);
+  }
+  &.papel-dl .dlp-firma {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+    min-width: 0;
+    padding: 0.7rem 0.8rem 0.8rem;
+    border: 1px solid var(--p-line);
+    border-radius: 14px;
+    background: var(--p-bg);
+    transition:
+      border-color 0.25s,
+      box-shadow 0.25s;
+  }
+  &.papel-dl .dlp-firma[hidden] {
+    display: none;
+  }
+  &.papel-dl .dlp-firma__rol {
+    align-self: stretch;
+    font-size: 0.62rem;
+    font-weight: 800;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--dlp);
+  }
+  &.papel-dl .dlp-firma__rol em {
+    font-style: normal;
+    font-weight: 700;
+    margin-left: 0.25rem;
+    padding: 0.05rem 0.35rem;
+    border-radius: 5px;
+    color: var(--dlf-pend);
+    background: var(--dlf-pend-bg);
+    letter-spacing: 0.04em;
+  }
+  &.papel-dl .dlp-firma.is-tes .dlp-firma__rol {
+    color: var(--p-muted);
+  }
+  &.papel-dl .dlp-firma__trazo {
+    display: grid;
+    place-items: end center;
+    width: 100%;
+    height: 76px;
+    margin-top: 0.3rem;
+    border-radius: 10px;
+    background: var(--p-slip);
+  }
+  &.papel-dl .dlp-firma__trazo img {
+    max-height: 70px;
+    max-width: 92%;
+    object-fit: contain;
+  }
+  &.papel-dl .dlp-firma__trazo:empty {
+    place-items: center;
+    background: transparent;
+    border: 1px dashed var(--p-line);
+  }
+  &.papel-dl .dlp-firma__trazo:empty::after {
+    content: 'Firma no registrada';
+    font-size: 0.68rem;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--p-muted);
+    opacity: 0.7;
+  }
+  &.papel-dl .dlp-firma__linea {
+    width: 86%;
+    height: 0;
+    border-top: 1.5px solid var(--p-strong);
+    margin: 0.15rem 0 0.35rem;
+    opacity: 0.8;
+  }
+  &.papel-dl .dlp-firma__nom {
+    font-size: 0.9rem;
+    font-weight: 800;
+    color: var(--p-strong);
+    overflow-wrap: anywhere;
+  }
+  &.papel-dl .dlp-firma__sub,
+  &.papel-dl .dlp-firma__fecha {
+    font-size: 0.74rem;
+    line-height: 1.4;
+    color: var(--p-muted);
+    overflow-wrap: anywhere;
+  }
+  &.papel-dl .dlp-firma__fecha {
+    margin-top: 0.1rem;
+    font-variant-numeric: tabular-nums;
+  }
+}

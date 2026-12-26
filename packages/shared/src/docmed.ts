@@ -27,7 +27,7 @@ export interface PacienteDocsFila {
 }
 export interface PaginaDocs<T> { items: T[]; total: number; page: number; pages: number; desde_n: number; hasta_n: number }
 export interface ResumenDocs {
-  mes: number; mes_por_tipo: Record<string, number>; total: number; hoy: number; semana: number; pacientes_mes: number; controlados_mes: number;
+  mes: number; mes_por_tipo: Record<string, number>; total_por_tipo: Record<string, number>; total: number; hoy: number; semana: number; pacientes_mes: number; controlados_mes: number;
   vigencia: { vigentes: number; pronto: number; vencidas: number; anuladas: number };
   serie: { labels: string[]; series: Record<string, number[]> }; top_meds: { n: string; c: number }[];
 }

@@ -7,6 +7,7 @@ import * as api from './api';
 import { Cabecera } from './Cabecera';
 import { Formulario } from './Formulario';
 import { Lectura } from './Lectura';
+import '@/estilos/modulos-propios.css';
 
 /**
  * Una nota (/notas-evolucion/:id) o una nueva (/notas-evolucion/nueva?evaluacion= | ?consulta=): el borrador se abre en el
