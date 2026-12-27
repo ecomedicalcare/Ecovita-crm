@@ -1,6 +1,7 @@
-import { timingSafeEqual } from 'node:crypto';
+import { createHash, timingSafeEqual } from 'node:crypto';
 import { NextResponse } from 'next/server';
-import { resumenError } from '@/lib/http';
+import { leerTexto } from '@/lib/cuerpo';
+import { HttpError, resumenError } from '@/lib/http';
 import { claveVerificar, cuentaDe, secretos } from '@/modulos/conversaciones/ajustes';
 import { recibir } from '@/modulos/conversaciones/atender';
 import { firmaValida, leerLote } from '@/modulos/conversaciones/webhook';
@@ -9,7 +10,9 @@ export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
 
 const no = (status: number) => new NextResponse(null, { status });
-const igual = (a: string, b: string) => a.length === b.length && timingSafeEqual(Buffer.from(a), Buffer.from(b));
+/** Se comparan las huellas: siempre miden lo mismo, venga lo que venga. */
+const huella = (x: string) => createHash('sha256').update(x).digest();
+const igual = (a: string, b: string) => timingSafeEqual(huella(a), huella(b));
 const MAX = 1_000_000;
 
 /** GET /api/publico/meta — Meta comprueba la dirección con la clave de verificación del panel (eco-8b). */
@@ -24,8 +27,8 @@ export async function GET(req: Request) {
  * guarda y se contesta 200 enseguida; la recepcionista atiende después. Con un 500, Meta lo vuelve a mandar.
  */
 export async function POST(req: Request) {
-  const crudo = await req.text();
-  if (crudo.length > MAX) return no(413);
+  let crudo: string;
+  try { crudo = await leerTexto(req, MAX); } catch (e) { return no(e instanceof HttpError ? e.status : 400); }
   if (!firmaValida(crudo, req.headers.get('x-hub-signature-256'), await secretos())) return no(403);
   let cuerpo: unknown;
   try { cuerpo = JSON.parse(crudo); } catch { return no(400); }

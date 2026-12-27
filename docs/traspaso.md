@@ -208,7 +208,12 @@ tokens releídos) gasta mucho más que el trabajo nuevo. Reglas:
    `apps/api/.env.local` a `deploy/sitio/.env.production` y `PORT=4100 node deploy/sitio/server.js`.
 6. Pruebas visuales con Playwright (`tools/qa-responsive.cjs`, capturas a 240/280/320/375/768/1024/1440 px).
 
-## 6. Dónde quedamos (26-dic-2026)
+## 6. Dónde quedamos (27-dic-2026)
+
+> **`seg-eco` · Auditoría de seguridad de Eco y la recepcionista (27-dic).** La pidió Carlos. Sin inyección SQL ni datos a la vista sin permiso;
+> se corrigieron seis fallas de disponibilidad y de límites, con prueba en `apps/api/test/eco-seguridad.test.ts`. Qué cambió y las reglas para rutas
+> nuevas: `docs/seguridad.md`, al final. Sin migración ni cambios de pantalla. Pendiente de que Carlos decida: cifrar en la base las claves de la
+> IA de pago, que hoy se guardan legibles (nunca salen a la pantalla).
 
 > **Parte B · PACS (módulo 11) M0–M7 completo, visor incluido (26-dic).** Cero clases `ck-*` fuera de `estudio/visor/`; kit nuevo
 > `EnVivoFijo`, `Celda libre/principal`, `Tarjeta` con `ref`. Pulso compara el mismo tramo del mes pasado. Salir sin

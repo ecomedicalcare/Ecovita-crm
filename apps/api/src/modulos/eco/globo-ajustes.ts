@@ -1,4 +1,4 @@
-import { ECO_GLOBO, GLOBO_DE_FABRICA, ajustesGloboSchema, esSuperAdmin, mensajeGloboSchema, type AjustesGlobo, type MensajeGlobo } from '@ecovita/shared';
+import { idDe, ECO_GLOBO, GLOBO_DE_FABRICA, ajustesGloboSchema, esSuperAdmin, mensajeGloboSchema, type AjustesGlobo, type MensajeGlobo } from '@ecovita/shared';
 import { HttpError } from '@/lib/http';
 import { ej, num, sel, uno } from '@/lib/pg';
 import { cfgTexto, recargarConfig } from '../acceso/config';
@@ -49,7 +49,7 @@ export async function guardarMensaje(q: Quien, cuerpo: unknown, p: Peticion) {
 
 export async function quitarMensaje(q: Quien, cuerpo: unknown, p: Peticion) {
   soloSuper(q);
-  const id = Number((cuerpo as { id?: unknown } | null)?.id) || 0;
+  const id = idDe((cuerpo as { id?: unknown } | null)?.id);
   if (!(await ej('UPDATE sistema.eco_mensajes SET deleted_at = now() WHERE id = :id AND deleted_at IS NULL', { id }))) throw new HttpError(404, 'Ese mensaje ya no está.', 'id');
   await registrarLog(q.uid, 'eliminar', 'configuracion', `Eco: se quitó el mensaje del globito #${id}`, p, { referencia: id });
   return { ok: true, mensaje: 'Mensaje quitado.' };

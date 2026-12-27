@@ -1,10 +1,11 @@
 import { NOMBRE_CHAT, formatoTelefono, type ConfigReserva } from '@ecovita/shared';
 import { env } from '@/lib/env';
 import { resumenError } from '@/lib/http';
+import { permitir } from '@/lib/limites';
 import { ej, num } from '@/lib/pg';
 import { configReserva } from '../agenda/web/publico';
 import { olvidarContadores } from '../marco/contadores';
-import { LINEA_SALUD_MENTAL, TEXTO_CRISIS, TEXTO_EMERGENCIA, alarma } from '../recepcion/alarmas';
+import { LINEA_SALUD_MENTAL, TEXTO_CRISIS, TEXTO_EMERGENCIA, alarma, type Alarma } from '../recepcion/alarmas';
 import { quienRecibe } from '../recepcion/ajustes';
 import { decirDia, decirHora, textoHorario } from '../recepcion/frases';
 import { tareaRecepcion } from '../recepcion/mensaje';
@@ -47,13 +48,15 @@ const quien = (c: Conversacion) => c.nombre || (c.canal === 'whatsapp' ? telefon
 export const telefonoDe = (contacto: string): string | null => (/^1\d{10}$/.test(contacto) ? formatoTelefono(contacto.slice(1)) : /^\d+$/.test(contacto) ? `+${contacto}` : null);
 
 /** Necesita a alguien de la clínica: sale en la bandeja y, si no estaba ya esperando, le llega la tarea a quien atiende. */
-async function avisarClinica(c: Conversacion, urgente = false, callar = false) {
+async function avisarClinica(c: Conversacion, urgente: Alarma = null, callar = false) {
   await ej(`UPDATE sistema.conversaciones SET pendiente = true${callar ? `, estado = 'persona', persona_en = now()` : ''} WHERE id = :id`, { id: c.id });
   olvidarContadores();
-  if (c.pendiente && !urgente) return;
+  // Una emergencia siempre avisa; si sigue esperando y es más de lo mismo, una tarea cada 15 minutos y no una por mensaje
+  const primera = !!urgente && (await permitir(`chat-urgente:${c.id}:${urgente}`, 1, 900));
+  if (c.pendiente && !primera) return;
   const uid = await quienRecibe();
   if (uid) await tareaRecepcion(uid, `${urgente ? 'URGENTE: contestar' : 'Contestar'} a ${quien(c)} por ${NOMBRE_CHAT[c.canal]}`,
-    `${urgente ? 'Escribió algo que puede ser una emergencia. La recepcionista ya le indicó llamar al 911.' : 'Pidió hablar con alguien de la clínica o necesita ayuda.'}\n\nLee y contesta en Conversaciones${env().APP_URL ? `: ${env().APP_URL.replace(/\/$/, '')}/conversaciones?ver=${c.id}` : '.'}`, urgente);
+    `${urgente ? 'Escribió algo que puede ser una emergencia. La recepcionista ya le indicó llamar al 911.' : 'Pidió hablar con alguien de la clínica o necesita ayuda.'}\n\nLee y contesta en Conversaciones${env().APP_URL ? `: ${env().APP_URL.replace(/\/$/, '')}/conversaciones?ver=${c.id}` : '.'}`, !!urgente);
 }
 
 /** Lo que tocó, lo que escribió como número de la lista (Instagram) o su texto. */
@@ -98,18 +101,18 @@ export async function atender(id: number, e: Entrante, nueva = false): Promise<v
   const grave = e.boton ? null : alarma(e.texto);
   if (grave && recientes <= MAX_HORA) {
     await anotarUso('emergencia', grave);
-    await avisarClinica(c, true);
+    await avisarClinica(c, grave);
     await mandar(cuenta, c, { opciones: [], texto: grave === 'crisis' ? `${TEXTO_CRISIS}\n\n${LINEA_SALUD_MENTAL.nombre}: ${LINEA_SALUD_MENTAL.numero}` : TEXTO_EMERGENCIA }, 'recepcionista');
     return;
   }
   const conPersona = c.estado === 'persona' && Date.now() - (c.persona_en?.getTime() ?? 0) < HORAS_PERSONA * 3600_000;
   // Dos robots contestándose, o el tope del mes: la recepcionista se calla y lo ve la clínica
-  if (conPersona || recientes > MAX_HORA || (e.canal === 'whatsapp' && Number(await enviadosMes()) >= (await topeMes()))) return avisarClinica(c, false, !conPersona);
+  if (conPersona || recientes > MAX_HORA || (e.canal === 'whatsapp' && Number(await enviadosMes()) >= (await topeMes()))) return avisarClinica(c, null, !conPersona);
   if (c.estado === 'persona') await ej(`UPDATE sistema.conversaciones SET estado = 'auto', persona_en = NULL, atiende_id = NULL WHERE id = :id`, { id });
 
   const cfg = await configReserva(), { m, contexto, persona } = await pensar(cfg, c, e);
   if (!c.avisada) m.texto = `${bienvenida(cfg)}\n\n${m.texto}`;
   await ej('UPDATE sistema.conversaciones SET contexto = :x::jsonb, avisada = true WHERE id = :id', { id, x: JSON.stringify(contexto) });
-  if (persona) await avisarClinica(c, false, true);
+  if (persona) await avisarClinica(c, null, true);
   if (!(await mandar(cuenta, c, m, 'recepcionista')).ok && !persona) await avisarClinica(c);
 }

@@ -1,4 +1,4 @@
-import { ej, num } from './pg';
+import { ej, num, uno } from './pg';
 
 /**
  * Límites de intentos por ventana y tokens de un solo uso, compartidos por todos los procesos de la API en PostgreSQL
@@ -32,9 +32,12 @@ export async function permitir(clave: string, max: number, ventanaSeg: number): 
   try {
     const n = await num(`SELECT count(*) FROM seguridad.limites WHERE clave = :k AND creado_en > now() - make_interval(secs => :s)`, { k, s: ventanaSeg });
     if (n >= max) return false;
-    await ej('INSERT INTO seguridad.limites (clave) VALUES (:k)', { k });
+    // seg-eco · Se anota y se vuelve a contar: muchas peticiones a la vez pasaban juntas la primera cuenta. La que sobra se retira
+    const mio = (await uno<{ id: number }>('INSERT INTO seguridad.limites (clave) VALUES (:k) RETURNING id', { k }))?.id;
     void limpiar();
-    return true;
+    if ((await num(`SELECT count(*) FROM seguridad.limites WHERE clave = :k AND creado_en > now() - make_interval(secs => :s)`, { k, s: ventanaSeg })) <= max) return true;
+    await ej('DELETE FROM seguridad.limites WHERE id = :id', { id: mio });
+    return false;
   } catch {
     return enMemoria(k, max, ventanaSeg * 1000);
   }

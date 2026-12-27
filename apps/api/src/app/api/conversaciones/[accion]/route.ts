@@ -1,3 +1,4 @@
+import { idDe } from '@ecovita/shared';
 import { conAuth } from '@/lib/auth/guard';
 import { HttpError, json } from '@/lib/http';
 import { peticionDe } from '@/modulos/acceso/peticion';
@@ -11,7 +12,7 @@ type P = { accion: string };
 export const GET = conAuth<P>('puede_atender_conversaciones', async (req, _ctx, { accion }) => {
   const s = new URL(req.url).searchParams;
   if (accion === 'listar') return json(await listar(s), SIN_CACHE);
-  if (accion === 'abrir') return json(await abrir(Number(s.get('id')) || 0), SIN_CACHE);
+  if (accion === 'abrir') return json(await abrir(idDe(s.get('id'))), SIN_CACHE);
   throw new HttpError(404, 'Acción no reconocida.', 'accion');
 });
 

@@ -61,6 +61,8 @@ export async function tx<T>(fn: (c: PoolClient) => Promise<T>): Promise<T> {
  * reemplazan los nombres que vienen en `r`, así `::tipo` (conversión de PostgreSQL) no se toca.
  */
 export type Params = Record<string, unknown>;
+/** seg-eco · PostgreSQL no admite el carácter nulo en un texto: con él la consulta falla. No se ve ni significa nada, así que se quita. */
+const sinNulos = (v: unknown): unknown => (typeof v === 'string' ? (v.includes('\0') ? v.replaceAll('\0', '') : v) : Array.isArray(v) ? v.map(sinNulos) : v);
 export function nombrados(sql: string, r: Params = {}): [string, unknown[]] {
   const orden: string[] = [];
   // `IN (:lista)` con un arreglo → `= ANY(:lista)` (y NOT IN → `<> ALL`), como expandía Sequelize
@@ -72,7 +74,7 @@ export function nombrados(sql: string, r: Params = {}): [string, unknown[]] {
     if (i < 0) i = orden.push(n) - 1;
     return `$${i + 1}`;
   });
-  return [texto, orden.map((n) => r[n])];
+  return [texto, orden.map((n) => sinNulos(r[n]))];
 }
 export type Cliente = Pick<Pool, 'query'> | PoolClient;
 
