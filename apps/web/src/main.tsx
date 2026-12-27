@@ -5,6 +5,7 @@ import { AuthProvider, EsperaSesion } from '@/auth/AuthContext';
 import { RequireAuth } from '@/auth/RequireAuth';
 import { EsqueletoModulo } from '@/kit/EsqueletoModulo';
 import { FinDeNavegacion, Marco } from '@/marco/Marco';
+import { PantallaCaida } from '@/marco/Fallo';
 import { PaginaPendiente } from '@/marco/PaginaPendiente';
 import { RedirIndicaciones, RedirMedicoLegales } from '@/marco/Redirecciones';
 import { prepintarMarco } from '@/marco/prepintado';
@@ -62,7 +63,9 @@ adelantarArranque(); // la pantalla abierta y sus datos, en paralelo con la sesi
 // Router de datos (Carlos, 11-dic-2026): permite useBlocker, el aviso de cambios sin guardar al navegar dentro del CRM
 const router = createBrowserRouter(
   createRoutesFromElements(
-    <>
+    // Ruta sin camino que envuelve todo: si algo falla fuera de una pantalla (p. ej. no baja un archivo tras un
+    // despliegue), se ve un aviso en español con «Recargar» y no la página de error de React Router (SKE-001)
+    <Route errorElement={<PantallaCaida />}>
     <Route path="/login" element={<Suspense fallback={null}><PaginaLogin /></Suspense>} />
     <Route path="/tv" element={<Suspense fallback={null}><PaginaTv /></Suspense>} />
     <Route path="/panel-tv" element={<Suspense fallback={null}><PaginaPanelTv /></Suspense>} />
@@ -122,7 +125,7 @@ const router = createBrowserRouter(
       </Route>
     </Route>
     <Route path="*" element={<Navigate to="/" replace />} />
-    </>,
+    </Route>,
   ),
 );
 

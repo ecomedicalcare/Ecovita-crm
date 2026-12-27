@@ -56,7 +56,7 @@ export function ModalPersonalizar({ abierto, onCerrar, prefs, cambiar, restablec
         <BotonIcono icono="chevron-down" etiqueta="Elegir el criterio del tema" onClick={(e) => menuGenerar(e.currentTarget)} />
       </span>
       <div className="ck-modal__foot-r">
-        <Boton variante="ghost" icono="rotate-ccw" onClick={() => { antes.current = null; restablecer(); toast('ok', 'Apariencia restablecida.'); }}>Restablecer</Boton>
+        <Boton variante="ghost" icono="rotate-ccw" onClick={() => { antes.current = null; const previas = prefs; restablecer(); toast('ok', 'Apariencia restablecida.', { accion: { txt: 'Deshacer', fn: () => reemplazar(previas) }, ms: 8000 }); }}>Restablecer</Boton>
         <Boton variante="primary" onClick={onCerrar}>Listo</Boton>
       </div>
     </>

@@ -1,5 +1,5 @@
 import { useEffect, useLayoutEffect, useRef } from 'react';
-import { Outlet, useLocation, useNavigate } from 'react-router-dom';
+import { Outlet, useLocation } from 'react-router-dom';
 import { telonAbrir, telonActivo } from '@/lib/telon';
 import { entradaCrm } from './entrada';
 import { precargarModulos } from '@/modulos/cargarPantalla';
@@ -9,12 +9,12 @@ import { BarraInferior } from './BarraInferior';
 import { HojaCrear } from './apps/HojaCrear';
 import { Eco } from './eco/Eco';
 import { Encabezado } from './encabezado/Encabezado';
-import { RedPantalla } from './Fallo';
+import { Callado, RedPantalla } from './Fallo';
 import { ProveedorBarra } from './estado';
 import { SinConexion } from './SinConexion';
 import { escucharPrecarga } from './precarga';
 import { escucharNavegacion, terminarProgreso } from './progreso';
-import { avisarRuta, escucharTransiciones, ponerScroll, soltarAlturaSostenida, sostenerAltura } from './transicion';
+import { escucharScroll, ponerScroll, soltarAlturaSostenida, sostenerAltura } from './transicion';
 import { DatosMarcoCtx, useDatosMarco } from './useDatosMarco';
 import { AvisoPrivacidad } from './legal/AvisoPrivacidad';
 import { moduloDeRuta, rutaDe } from './catalogo';
@@ -32,9 +32,9 @@ export function Marco() {
   const datos = useDatosMarco();
   useEffect(() => escucharNavegacion(), []);
   useEffect(() => escucharPrecarga(), []);
-  // Navegación SPA con View Transitions y la altura de cada pantalla al volver (transicion.ts)
-  const navegar = useNavigate(), { pathname, search } = useLocation();
-  useEffect(() => escucharTransiciones(navegar), [navegar]);
+  // La altura de cada pantalla al volver (transicion.ts)
+  const { pathname, search } = useLocation();
+  useEffect(() => escucharScroll(), []);
   // La altura solo se pone al cambiar de pantalla; cambiar un filtro, una pestaña o una vista (?vista, ?tab…) no mueve la página
   // (pedido de Carlos, 21-nov-2026: «Por paciente | Por estudio», Urgentes, ECO/RX y las pestañas la subían).
   const previa = useRef(pathname), primera = useRef(true);
@@ -42,7 +42,6 @@ export function Marco() {
     // Al montar no hay altura que sostener: medirla ahí forzaba un recálculo de estilos antes del primer pintado
     if (primera.current) primera.current = false;
     else if (previa.current !== pathname) { previa.current = pathname; soltarAlturaSostenida(); ponerScroll(); } else sostenerAltura();
-    avisarRuta();
     // Personalizar: el panel (inicio) y las demás páginas pueden tener fondos distintos
     document.documentElement.setAttribute('data-pz-inicio', pathname === '/' || pathname === '/inicio' ? '1' : '0');
   }, [pathname, search]);
@@ -73,10 +72,10 @@ export function Marco() {
           </div>
         </div>
         <BarraInferior />
-        <HojaCrear />
-        <Eco />
+        <Callado nombre="crear"><HojaCrear /></Callado>
+        <Callado nombre="eco"><Eco /></Callado>
         <SinConexion />
-        <AvisoPrivacidad />
+        <Callado nombre="privacidad"><AvisoPrivacidad /></Callado>
       </ProveedorBarra>
     </DatosMarcoCtx.Provider>
   );

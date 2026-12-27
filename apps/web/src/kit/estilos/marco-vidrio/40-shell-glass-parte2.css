@@ -2,18 +2,6 @@
    scroll sutil del menú, de los atajos y de cualquier caja (useScrollSutil). Plan CSS propio, fase B4: el resto pasó
    a los componentes de marco/. */
 
-/* ════════════════════════════════════════
-   TRANSICIÓN ENTRE PÁGINAS (View Transitions entre documentos · Chrome/Edge 126+)
-   El sidebar y el header se quedan quietos; el resto se funde con un leve desenfoque.
-   ════════════════════════════════════════ */
-.crm-sidebar        { view-transition-name: crm-sidebar; }
-.crm-content-header { view-transition-name: crm-header; }
-::view-transition-group(crm-sidebar),
-::view-transition-group(crm-header) { animation-duration: 0s; }
-::view-transition-old(root) { animation: sgVtOut .16s ease-in both; }
-::view-transition-new(root) { animation: sgVtIn .26s cubic-bezier(.2, .8, .2, 1) both; }
-@keyframes sgVtOut { to { opacity: 0; filter: blur(3px); } }
-@keyframes sgVtIn  { from { opacity: 0; transform: translateY(8px); } }
 
 /* Mientras carga la página, sin transiciones de ancho (el sidebar ya viene en su estado guardado) */
 html.crm-sin-anim .crm-sidebar,

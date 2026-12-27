@@ -23,7 +23,7 @@ const fh = (f: string) => new Date(f).toLocaleString('es-DO', { dateStyle: 'medi
 const ModalCierre = lazy(() => import('./ModalCierre').then((x) => ({ default: x.ModalCierre })));
 
 export default function PaginaCaja() {
-  const { puede } = useAuth(), { datos: d, recargar } = useConsulta(api.claveCaja, api.caja, { mantener: true, cadaMs: 30_000 });
+  const { puede } = useAuth(), { datos: d, error: eD, recargar } = useConsulta(api.claveCaja, api.caja, { mantener: true, cadaMs: 30_000 });
   const [cajaF, setCajaF] = useState(0), [fondo, setFondo] = useState(''), [notas, setNotas] = useState(''), [oc, setOc] = useState(false), [cerrar, setCerrar] = useState(false);
   const [contar, setContar] = useState<{ id: number; numero: string; fondo: number } | null>(null);
   const abrir = async () => { setOc(true); try { toast('ok', (await api.abrirCaja(Number(fondo || d?.ajustes.fondo_sugerido || 0), notas, cajaF || (d?.cajas?.length === 1 ? d.cajas[0]!.id : null))).mensaje); setNotas(''); recargar(); } catch (e) { toast('error', (e as Error).message); } finally { setOc(false); } };
@@ -37,7 +37,7 @@ export default function PaginaCaja() {
       <CabeceraPagina icono="banknote" titulo="Caja" sub={c ? `Turno ${c.numero}${c.caja ? ` · ${c.caja}` : ''} abierto desde ${fh(c.abierta_en)}` : 'Abre tu turno para cobrar y ciérralo con el arqueo del efectivo.'}
         acciones={<AccionesCabecera celular={[{ ico: 'arrow-left', txt: 'Ventas', href: '/ventas' }]}><BotonEnlace href="/ventas" icono="arrow-left">Ventas</BotonEnlace>
           {c && opera && <Boton variante="primary" icono="lock" onClick={() => setCerrar(true)}>Cerrar turno</Boton>}</AccionesCabecera>} />
-      {!d ? <Cargando n={2} /> : <>
+      {!d ? (eD ? <Vacio caso="error" titulo="No se pudo abrir la caja" detalle={eD} onReintentar={() => void recargar()} /> : <Cargando n={2} />) : <>
         {!c ? <Tarjeta aria-label="Abrir turno">
           <h2 className={TITULO}><Icono n="lock-open" /> Abrir turno de caja</h2>
           {d.ajustes.obligatoria && <p className={SUB}>En esta clínica hay que abrir caja para poder cobrar.</p>}

@@ -4,13 +4,16 @@ import { useLocation } from 'react-router-dom';
 /**
  * Aparición sutil de cada pantalla (pedido de Carlos): al cambiar de módulo, sus contenedores emergen uno tras otro
  * (ver kit/estilos/ecovita/aparicion.css). Se marcan los bloques visibles en orden de lectura; los que llegan poco
- * después (cuando terminan de cargar los datos) también emergen, durante el primer segundo y medio.
+ * después (cuando terminan de cargar los datos) también emergen, durante el primer segundo y medio, sin espera.
  * Eso ocurre la PRIMERA vez que se abre cada pantalla en la sesión. Al volver a una ya vista (sus datos están en
  * memoria: lib/consulta.ts) entra completa con un fundido corto, sin volver a construirse a la vista del usuario.
  */
 const vistas = new Set<string>();
 const CONTENEDORES = '.ck-card, .ck-tabs, .ck-goo, .ck-table-wrap, .ck-empty, .dash-card, section, table';
-const MAX = 14;
+/** Tope del escalonado: los primeros 6 bloques entran uno tras otro; lo demás, junto con el último (PRE-003). */
+const MAX = 5;
+/** Lo que es carga (esqueletos) no emerge ni gasta turno: si no, el contenido real esperaba detrás de él (MOT-001). */
+const CARGA = '[aria-busy="true"], [data-esqueleto], .ck-skel, .eco-esqueleto';
 
 export function Aparicion({ children }: { children: ReactNode }) {
   const caja = useRef<HTMLDivElement>(null);
@@ -21,11 +24,13 @@ export function Aparicion({ children }: { children: ReactNode }) {
     if (!raiz) return;
     if (vistas.has(pathname)) {
       raiz.classList.add('eco-vuelve');
-      const fin = () => raiz.classList.remove('eco-vuelve');
-      raiz.addEventListener('animationend', fin, { once: true });
+      // Solo el fin de su propia animación: el de un hijo también sube hasta aquí y la cortaba antes (PRE-007)
+      const fin = (e: AnimationEvent) => { if (e.target === raiz) { raiz.classList.remove('eco-vuelve'); raiz.removeEventListener('animationend', fin); } };
+      raiz.addEventListener('animationend', fin);
       return () => raiz.removeEventListener('animationend', fin);
     }
     vistas.add(pathname);
+    let primera = true;
     let n = 0;
     const vistos = new WeakSet<Element>();
     /** Emergen los contenedores (tarjetas, tablas, pestañas…) que no están dentro de otro contenedor, y los bloques
@@ -41,19 +46,25 @@ export function Aparicion({ children }: { children: ReactNode }) {
       for (const el of candidatos) {
         // La página entera nunca emerge, solo sus bloques: si se animaba completa (pasaba cuando aún no tenía tarjetas),
         // Chrome lo contaba como un salto de toda la pantalla (0,079 en Órdenes; plan de rendimiento, 8-dic-2026)
-        if (vistos.has(el) || el.matches('.ck-page')) continue;
+        if (vistos.has(el) || el.matches('.ck-page') || el.matches(CARGA) || el.closest(CARGA)) continue;
         vistos.add(el);
-        el.style.setProperty('--eco-i', String(Math.min(n++, MAX)));
+        // Lo que llega después del primer cuadro (con los datos) entra sin espera: los datos ya están
+        el.style.setProperty('--eco-i', String(primera ? Math.min(n++, MAX) : 0));
         el.classList.add('eco-aparece');
-        el.addEventListener('animationend', () => el.classList.remove('eco-aparece'), { once: true });
+        const fin = (e: AnimationEvent) => { if (e.target === el) { el.classList.remove('eco-aparece'); el.removeEventListener('animationend', fin); } };
+        el.addEventListener('animationend', fin);
       }
+      primera = false;
     };
     marcar();
-    const obs = new MutationObserver(marcar);
+    // Los cambios se juntan en un cuadro: antes se recorría y ordenaba todo en cada mutación (PRE-009)
+    let cuadro = 0;
+    const obs = new MutationObserver(() => { if (!cuadro) cuadro = requestAnimationFrame(() => { cuadro = 0; marcar(); }); });
     obs.observe(raiz, { childList: true, subtree: true });
     const t = window.setTimeout(() => obs.disconnect(), 1500);
     return () => {
       obs.disconnect();
+      cancelAnimationFrame(cuadro);
       window.clearTimeout(t);
     };
   }, [pathname]);

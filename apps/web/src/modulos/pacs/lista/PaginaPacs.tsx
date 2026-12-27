@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { Vacio } from '@/components/ecognia/Vacio';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import { FILTROS_PACS0, MODALIDADES_PACS, PESTANAS_PACS, type FilaPacs, type FiltrosPacs, type ModalidadPacs, type PestanaPacs } from '@ecovita/shared';
 import { Alternar, Apilado, BarraHerramientas, Boton, BotonIcono, CabeceraPagina, ConteoElegidos, EnVivoFijo, FranjaResumen, Lista, Pagina, Paginacion, PestanasGoo, abrirMenu, hayCapaAbierta, nf, plural, toast, type ItemMenu } from '@/kit';
@@ -30,7 +31,7 @@ const leerVista = () => { try { return localStorage.getItem('pacs_vista') ?? '';
 
 export default function PaginaPacs() {
   const [sp, setSp] = useSearchParams(), ir = useNavigate();
-  const { datos: op } = useConsulta(api.CLAVE_OPC, api.opciones);
+  const { datos: op, error: eOp, recargar: rOp } = useConsulta(api.CLAVE_OPC, api.opciones);
   const tab0 = sp.get('tab') || sp.get('estado') || '', vista0 = sp.get('vista') || leerVista() || op?.vistaDefecto || 'paciente';
   const f: FiltrosPacs = { ...FILTROS_PACS0, q: sp.get('q') ?? '', tab: (PESTANAS_PACS as readonly string[]).includes(tab0) && tab0 !== 'todos' ? (tab0 as PestanaPacs) : '',
     modalidad: (MODALIDADES_PACS as readonly string[]).includes((sp.get('modalidad') ?? '').toUpperCase()) ? (sp.get('modalidad')!.toUpperCase() as ModalidadPacs) : '',
@@ -69,6 +70,7 @@ export default function PaginaPacs() {
     document.addEventListener('keydown', k); return () => document.removeEventListener('keydown', k);
   }, []);
 
+  if (!op && eOp) return <Pagina><Vacio caso="error" titulo="No se pudo abrir PACS" detalle={eOp} onReintentar={() => void rOp()} /></Pagina>;
   if (!op) return <Pagina><div className="contents" aria-busy="true"><Skeleton className="h-16" /><Skeleton className="h-12" /><Skeleton className="h-96" /></div></Pagina>;
   const d = lista.datos, p = op.perm, hayFiltro = CLAVES.some((c) => c !== 'tab' && c !== 'vista' && !!f[c]);
   const cambio = () => { void lista.recargar(); api.refrescar(); };

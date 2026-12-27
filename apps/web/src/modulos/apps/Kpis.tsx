@@ -1,4 +1,5 @@
 import { useNavigate } from 'react-router-dom';
+import { Vacio } from '@/components/ecognia/Vacio';
 import { KPIS_APPS, type KpiApps, type RespuestaKpisApps } from '@ecovita/shared';
 import { Skeleton } from '@/components/ui/skeleton';
 import { TarjetaCifra, moneyCorto, nf, plural } from '@/kit';
@@ -42,8 +43,9 @@ function nota(k: KpiApps): string | undefined {
 
 export function KpisApps({ className }: { className?: string }) {
   const navegar = useNavigate();
-  const { datos } = useConsulta(CLAVE, pedir, { frescoMs: 60_000 });
+  const { datos, error, recargar } = useConsulta(CLAVE, pedir, { frescoMs: 60_000 });
 
+  if (!datos && error) return <Vacio caso="error" titulo="No se pudieron cargar las cifras" detalle={error} onReintentar={() => void recargar()} />;
   if (!datos)
     return (
       <div className={cn(REJILLA, className)} aria-busy="true" aria-label="Cargando cifras" role="status">

@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { PREFERENCIAS_DEFECTO, sanearPreferencias, type Preferencias } from '@ecovita/shared';
-import { aplicarTema, toast, type Tema } from '@/kit';
+import { aplicarTema, temaAutomatico, toast, type Tema } from '@/kit';
 import { api } from '@/lib/api';
 import { aplicarPreferencias } from '../prepintado';
 
@@ -28,9 +28,7 @@ const guardarLocal = (p: Preferencias) => {
 };
 
 function temaEfectivo(t: Preferencias['tema']): Tema {
-  if (t === 'light' || t === 'dark') return t;
-  if (new Date().getHours() >= 18) return 'dark';
-  return window.matchMedia?.('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+  return t === 'light' || t === 'dark' ? t : temaAutomatico();
 }
 
 let aplicandoTema = false;
@@ -72,7 +70,7 @@ export function usePreferencias() {
         setPrefs(s);
         guardarLocal(s);
         aplicarPreferencias(s);
-        if (s.tema !== 'auto') aplicarTemaPref(s.tema);
+        aplicarTemaPref(s.tema); // también «auto»: corrige un oscuro manual viejo del equipo (MAR-003)
       })
       .catch(() => {
         /* sin servidor: valen las locales */
@@ -119,7 +117,6 @@ export function usePreferencias() {
     guardar(n);
     aplicarPreferencias(n);
     setPrefs(n);
-    toast('ok', 'Preferencias restablecidas');
   }, [guardar, prefs.paleta_defecto]);
 
   // Aplicar una apariencia completa (el tema de la clínica), conservando la paleta predeterminada de la persona

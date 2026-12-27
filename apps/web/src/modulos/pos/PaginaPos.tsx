@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { Vacio } from '@/components/ecognia/Vacio';
 import { Link } from 'react-router-dom';
 import { Boton, BotonEnlace, BotonIcono, Icono, SelloValidado, confirmar, toast } from '@/kit';
 import { cn } from '@/lib/utils';
@@ -150,7 +151,8 @@ export default function PaginaPos({ sinSesion }: { sinSesion?: { id: number; nom
         <BotonIcono icono="ellipsis" etiqueta={`Más opciones${menu.apartadas ? ` (${menu.apartadas} apartadas)` : ''}`} className={cn('relative', menu.apartadas > 0 && 'after:absolute after:top-1 after:right-1 after:size-2 after:rounded-full after:bg-aviso after:ring-2 after:ring-card')} onClick={(e) => menu.abrir(e.currentTarget)} />
       </header>
       <main className="grid min-h-0 flex-1 gap-4 p-4 max-md:pb-24 md:grid-cols-pos-cuerpo lg:gap-6 lg:p-6">
-        {!catDatos ? <div className={cn('grid content-start gap-4', recibo && 'max-md:hidden')} aria-busy="true" aria-label="Cargando el catálogo">
+        {!catDatos && cat.error ? <Vacio caso="error" titulo="No se pudo cargar el catálogo" detalle={cat.error} onReintentar={() => void cat.recargar()} />
+          : !catDatos ? <div className={cn('grid content-start gap-4', recibo && 'max-md:hidden')} aria-busy="true" aria-label="Cargando el catálogo">
           <i className="h-12 animate-pulse rounded-lg bg-muted" /><i className="h-12 w-64 max-w-full animate-pulse rounded-full bg-muted" />
           <span className={GRILLA}>{[0, 1, 2, 3, 4, 5].map((k) => <i key={k} className="aspect-4/5 animate-pulse xxs:aspect-square rounded-2xl bg-muted" />)}</span></div>
           : <Catalogo oculto={recibo} items={catDatos.items} categorias={catDatos.categorias} enRecibo={v.enRecibo} onAgregar={(it) => (hecha ? toast('info', 'Esta venta ya se emitió: toca «Nueva venta» para empezar otra.') : v.agregar(it))}

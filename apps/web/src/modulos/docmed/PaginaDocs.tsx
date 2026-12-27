@@ -27,7 +27,7 @@ const TIPO_A_PESTANA = Object.fromEntries(Object.entries(PESTANA_A_TIPO).map(([a
 
 function PantallaDocs({ ambito }: { ambito: api.Ambito }) {
   const [sp, setSp] = useSearchParams();
-  const { datos: op } = useConsulta(api.CLAVE_OPC, api.opciones, { mantener: true });
+  const { datos: op, error: eOp, recargar: rOp } = useConsulta(api.CLAVE_OPC, api.opciones, { mantener: true });
   const [vista, setVista] = useState<'documentos' | 'pacientes'>('documentos');
   const [f, setF] = useState<api.FiltrosDocs>(() => ({ ...api.FILTROS0, tipo: PESTANA_A_TIPO[sp.get('pestana') ?? ''] ?? (sp.get('pestana') ?? ''), q: sp.get('q') ?? '' }));
   const [page, setPage] = useState(1);
@@ -63,7 +63,7 @@ function PantallaDocs({ ambito }: { ambito: api.Ambito }) {
   const verVig = (v: string) => poner({ vig: v });
   const cambiarTipo = (t: string) => { poner({ tipo: t }); if (ambito === 'ordenes') { if (t) sp.set('pestana', TIPO_A_PESTANA[t] ?? t); else sp.delete('pestana'); setSp(sp, { replace: true }); } };
 
-  if (!op) return <Pagina><Cargando clase="p-4" /></Pagina>;
+  if (!op) return <Pagina>{eOp ? <Vacio caso="error" titulo="No se pudo abrir esta pantalla" detalle={eOp} onReintentar={() => void rOp()} /> : <Cargando clase="p-4" />}</Pagina>;
   const ord = ambito === 'ordenes';
   const d = lista.datos;
   const filtrado = !!(f.q || f.medico || f.vig || f.desde || f.hasta);

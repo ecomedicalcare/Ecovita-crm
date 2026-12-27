@@ -261,3 +261,9 @@
     display: none;
   }
 }
+
+/* En oscuro el acento y el rojo son claros: el número de hoy y la hora actual van con la tinta del fondo (OSC-006) */
+html[data-theme='dark'] .sm-dia.is-hoy .sm-dia-num,
+html[data-theme='dark'] .sm-ahora-hora {
+  color: var(--ck-bg);
+}
