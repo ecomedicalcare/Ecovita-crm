@@ -4,7 +4,7 @@ import { sinMovimiento } from '../formato';
 import { Bandera } from '../Bandera';
 import { Icono } from '../Icono';
 import { useScrollHint } from '../useScrollHint';
-import { crearMovimiento } from './movimiento';
+import { crearMovimiento, tactil } from './movimiento';
 import { BARRA_SECCIONES, ICONO_SECCIONES, NAV_SECCIONES, TAB_SECCIONES, esSecciones, marcarOrden, repartir } from './secciones';
 import { abrirMenu } from '../Menu';
 import { useMedia } from '../useMedia';
@@ -49,12 +49,13 @@ interface Props {
 }
 
 /** Filtro SVG «metaball» = CK.gooFiltro(id). */
-const Filtro = ({ id }: { id: string }) => (
+// En táctil, menos desenfoque (5 en vez de 7): la misma gota, con menos trabajo por cuadro
+const Filtro = ({ id, suave }: { id: string; suave: boolean }) => (
   <svg className="ck-goo__svg" width="0" height="0" aria-hidden="true" focusable="false">
     <defs>
       <filter id={id} x="-20%" y="-60%" width="140%" height="220%" colorInterpolationFilters="sRGB">
-        <feGaussianBlur in="SourceGraphic" stdDeviation="7" result="blur" />
-        <feColorMatrix in="blur" mode="matrix" values="1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  0 0 0 22 -9" result="goo" />
+        <feGaussianBlur in="SourceGraphic" stdDeviation={suave ? 5 : 7} result="blur" />
+        <feColorMatrix in="blur" mode="matrix" values={suave ? '1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  0 0 0 18 -7' : '1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  0 0 0 22 -9'} result="goo" />
         <feComposite in="SourceGraphic" in2="goo" operator="atop" />
       </filter>
     </defs>
@@ -95,10 +96,10 @@ export function PestanasGoo({ pestanas, activa, onCambiar, paneles, entre, contr
   useLayoutEffect(() => {
     const b = bar.current!;
     const drops = [...b.querySelectorAll<HTMLElement>('.ck-goo__drop')];
-    mov.current = crearMovimiento({ bar: b, nav: nav.current!, layer: layer.current!, pill: pill.current!, drops });
+    mov.current = crearMovimiento({ bar: b, nav: nav.current!, layer: layer.current!, pill: pill.current!, drops, filtro: `url(#${filtroId})` });
     // Sin efecto liquid (movimiento reducido o navegador sin filtros SVG): pastilla simple y sin filtro
     if (sinMovimiento() || !CSS.supports('filter', `url(#${filtroId})`)) b.classList.add('is-plain');
-    else layer.current!.style.filter = `url(#${filtroId})`;
+    else if (!tactil()) layer.current!.style.filter = `url(#${filtroId})`; // en táctil solo al moverse (movimiento.ts)
     const medir = () => mov.current?.posicionar(tabDe(previa.current));
     const ro = new ResizeObserver(medir);
     ro.observe(nav.current!);
@@ -198,7 +199,7 @@ export function PestanasGoo({ pestanas, activa, onCambiar, paneles, entre, contr
   return (
     <>
       <div ref={bar} className={`ck-goo ${pegajosa ? 'ck-goo--sticky' : ''}${pestanas.length <= 3 ? ' is-pocas' : ''} ${secciones ? BARRA_SECCIONES : ''}${centro ? ' ck-goo--centro' : ''} ${className}`}>
-        <Filtro id={filtroId} />
+        <Filtro id={filtroId} suave={tactil()} />
         <nav
           ref={nav}
           className={`ck-goo__tabs ${secciones ? NAV_SECCIONES : ''}`}

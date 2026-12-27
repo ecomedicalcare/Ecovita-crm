@@ -13,9 +13,19 @@ export interface Piezas {
   layer: HTMLElement;
   pill: HTMLElement;
   drops: HTMLElement[];
+  /** `url(#id)` del filtro: en táctil se pone solo mientras la pastilla se mueve. */
+  filtro?: string;
 }
 
-export function crearMovimiento({ bar, nav, layer, pill, drops }: Piezas) {
+/**
+ * Versión táctil (Carlos, 27-dic-2026: «mejorarlo, no quitarlo»): el mismo efecto líquido, más corto y más liviano.
+ * El filtro solo trabaja mientras la pastilla viaja (quieta se ve igual sin él), una sola gota y el panel entra con un
+ * fundido corto en vez del recorte circular. Antes el toque tardaba 272–776 ms en asentarse; ahora ~300–420 ms.
+ */
+export const tactil = () => typeof matchMedia === 'function' && matchMedia('(pointer: coarse)').matches;
+
+export function crearMovimiento({ bar, nav, layer, pill, drops, filtro }: Piezas) {
+  const toque = tactil();
   const hoverDrop = drops[2] ?? null;
   let animando = false;
   let anim: Animation[] | null = null;
@@ -84,12 +94,14 @@ export function crearMovimiento({ bar, nav, layer, pill, drops }: Piezas) {
       return;
     }
     animando = true;
-    anim?.forEach((x) => x.cancel());
+    // Sin sus avisos: el «cancel» llega después y apagaba el estado (y el filtro) de la animación nueva
+    anim?.forEach((x) => { x.onfinish = x.oncancel = null; x.cancel(); });
     const izq = Math.min(a.x, b.x);
     const der = Math.max(a.x + a.w, b.x + b.w);
     const dir = b.x > a.x ? 1 : -1;
     const yy = b.y;
-    const dur = Math.min(760, 480 + Math.abs(b.x - a.x) * 0.35);
+    const dur = toque ? Math.min(420, 300 + Math.abs(b.x - a.x) * 0.2) : Math.min(760, 480 + Math.abs(b.x - a.x) * 0.35);
+    if (toque && filtro) layer.style.filter = filtro;
     pill.style.width = `${b.w}px`;
     pill.style.height = `${b.h}px`;
     pill.style.transform = `translate(${b.x}px, ${yy}px)`;
@@ -105,7 +117,7 @@ export function crearMovimiento({ bar, nav, layer, pill, drops }: Piezas) {
     const d = Math.round(b.h * 0.5);
     const cA = a.x + a.w / 2 - d / 2;
     const cB = b.x + b.w / 2 - d / 2;
-    const gotas = drops.slice(0, 2).map((el, i) => {
+    const gotas = drops.slice(0, toque ? 1 : 2).map((el, i) => {
       const y0 = yy + (b.h - d) / 2;
       const bote = (i === 0 ? -1 : 1) * (b.h * (0.36 + i * 0.08));
       const mitad = cA + (cB - cA) * (i === 0 ? 0.55 : 0.72);
@@ -121,14 +133,16 @@ export function crearMovimiento({ bar, nav, layer, pill, drops }: Piezas) {
       );
     });
     anim = [cuerpo, ...gotas];
-    cuerpo.onfinish = () => {
+    const fin = () => {
       animando = false;
+      if (toque && filtro) layer.style.filter = '';
+    };
+    cuerpo.onfinish = () => {
+      fin();
       gotas.forEach((x) => x.cancel());
       alTerminar();
     };
-    cuerpo.oncancel = () => {
-      animando = false;
-    };
+    cuerpo.oncancel = fin;
   };
 
   /** Revelado circular del panel nuevo desde la pestaña elegida; el viejo se desvanece en 140 ms. */
@@ -144,6 +158,11 @@ export function crearMovimiento({ bar, nav, layer, pill, drops }: Piezas) {
       }
     };
     if (sinMovimiento() || !nuevo.animate) return quitar();
+    if (toque) {
+      quitar();
+      nuevo.animate([{ opacity: 0, transform: 'translateY(6px)' }, { opacity: 1, transform: 'none' }], { duration: 220, easing: 'cubic-bezier(.22,1,.36,1)' });
+      return;
+    }
     const cp = nuevo.getBoundingClientRect();
     const n = nav.getBoundingClientRect();
     const pct = Math.max(0, Math.min(100, ((n.left - nav.scrollLeft + cH.x + cH.w / 2 - cp.left) / Math.max(1, cp.width)) * 100));

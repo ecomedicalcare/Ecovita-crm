@@ -21,6 +21,8 @@ export const NOTA = 'm-0 rounded-lg border border-border bg-muted/60 p-4 text-sm
 export const SEP = 'h-px w-full bg-border';
 /** Caja de un ícono teñido con el color de la sección (--k). */
 export const ICONO_TONO = 'grid size-10 flex-none place-items-center rounded-lg bg-k/14 text-k [&_svg]:size-5';
+/** El mismo ícono con el acento de la paleta (tarjetas de área del centro). */
+export const ICONO_ACENTO = 'grid size-10 flex-none place-items-center rounded-lg bg-primary/14 text-primary dark:text-primary-claro [&_svg]:size-5';
 /** Campo con un cambio sin guardar (era .cfg-cambio): un anillo ámbar suave alrededor. */
 export const CAMBIO = 'ring-3 ring-aviso/30';
 /** Campo que pasa su revisión (era .cfg-bien) o que no (era .cfg-mal). */

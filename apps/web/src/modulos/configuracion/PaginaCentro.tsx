@@ -3,7 +3,7 @@ import { Link, Navigate, useNavigate, useSearchParams } from 'react-router-dom';
 import { AREAS_CFG, SECCIONES_HUB, rutaDeTabCrm } from '@ecovita/shared';
 import { Boton, CabeceraPagina, Buscador, Icono, Pagina, Tarjeta, Vacio, confirmar, toast, Reintentar } from '@/kit';
 import { cn } from '@/lib/utils';
-import { AYUDA, CHIPS, ICONO_TONO } from './clases';
+import { AYUDA, CHIPS, ICONO_ACENTO } from './clases';
 import { useConsulta } from '@/lib/consulta';
 import { tituloPestana } from '@/marco/marca';
 import * as api from './api';
@@ -41,8 +41,8 @@ export default function PaginaCentro() {
         acciones={<>
           <Buscador clase="w-full" valor={q} onCambiar={setQ} placeholder="Busca un ajuste: «sello», «logo», «horario»…" etiqueta="Buscar un ajuste" />
           {resultados.length > 0 && <ul className="absolute inset-x-0 top-full z-30 m-0 mt-1.5 flex list-none flex-col gap-0.5 rounded-2xl border border-border bg-card p-1.5 shadow-lg">{resultados.map(({ a, s }) => (
-            <li key={a.clave + s.clave}><Link to={`/configuracion/${a.clave}?s=${s.clave}`} style={tono(s.color)}
-              className="flex items-center gap-2.5 rounded-xl px-3 py-2 text-foreground no-underline hover:bg-k/10 focus-visible:bg-k/10 [&>svg]:flex-none [&>svg]:text-k">
+            <li key={a.clave + s.clave}><Link to={`/configuracion/${a.clave}?s=${s.clave}`}
+              className="flex items-center gap-2.5 rounded-xl px-3 py-2 text-foreground no-underline hover:bg-primary/10 focus-visible:bg-primary/10 [&>svg]:flex-none [&>svg]:text-primary dark:[&>svg]:text-primary-claro">
               <Icono n={s.icono} /><span className="min-w-0"><b>{s.titulo}</b><small className="block text-xs text-muted-foreground">{a.titulo} · {s.desc}</small></span></Link></li>))}</ul>}
         </>} />
       {error && !c && <Vacio icono="triangle-alert" error titulo="No se pudo cargar" detalle={String(error)} extra={<Reintentar fn={recargar} />} />}
@@ -58,9 +58,9 @@ export default function PaginaCentro() {
         </Tarjeta>)}
       <section className="grid grid-cols-cfg-areas gap-4" aria-label="Áreas">
         {AREAS_CFG.map((a) => (
-          <AreaTarjeta key={a.clave} color={a.color} icono={a.espera ? 'hourglass' : a.icono} titulo={a.titulo} desc={a.espera ? 'Próximamente' : a.desc} a={`/configuracion/${a.clave}`}
+          <AreaTarjeta key={a.clave} icono={a.espera ? 'hourglass' : a.icono} titulo={a.titulo} desc={a.espera ? 'Próximamente' : a.desc} a={`/configuracion/${a.clave}`}
             subs={a.secciones.map((s) => s.titulo)} espera={!!a.espera} />))}
-        <AreaTarjeta color="#7c3aed" icono="message-circle" titulo="Centro de comunicaciones" desc="Notificaciones al paciente, canales (correo, WhatsApp, SMS) y correo SMTP"
+        <AreaTarjeta icono="message-circle" titulo="Centro de comunicaciones" desc="Notificaciones al paciente, canales (correo, WhatsApp, SMS) y correo SMTP"
           a="/configuracion/hub" subs={SECCIONES_HUB.map((s) => s.titulo)} />
       </section>
       <Tarjeta clase="gap-2" aria-labelledby="cfg-cambios-t">
@@ -74,13 +74,12 @@ export default function PaginaCentro() {
   );
 }
 
-const tono = (color: string) => ({ ['--k' as string]: color });
 
-/** Tarjeta de un área: franja de su color arriba, ícono, explicación y sus secciones. */
-function AreaTarjeta({ color, icono, titulo, desc, a, subs, espera }: { color: string; icono: string; titulo: string; desc: string; a: string; subs: string[]; espera?: boolean }) {
+/** Tarjeta de un área: franja del acento arriba, ícono, explicación y sus secciones (todas con la paleta; Carlos, 27-dic-2026). */
+function AreaTarjeta({ icono, titulo, desc, a, subs, espera }: { icono: string; titulo: string; desc: string; a: string; subs: string[]; espera?: boolean }) {
   return (
-    <Link to={a} style={tono(color)} className={cn('flex min-w-0 flex-col gap-2 rounded-2xl border border-t-4 border-border border-t-k bg-card p-4 text-foreground no-underline shadow-card transition duration-200 ease-rebote animable:hover:-translate-y-0.5 hover:shadow-card-hover focus-visible:shadow-card-hover', espera && 'border-dashed')}>
-      <span className={ICONO_TONO}><Icono n={icono} /></span><h2 className="m-0 text-base font-bold">{titulo}</h2><small className={AYUDA}>{desc}</small>
+    <Link to={a} className={cn('flex min-w-0 flex-col gap-2 rounded-2xl border border-t-4 border-border border-t-primary bg-card p-4 text-foreground no-underline shadow-card transition duration-200 ease-rebote animable:hover:-translate-y-0.5 hover:shadow-card-hover focus-visible:shadow-card-hover', espera && 'border-dashed')}>
+      <span className={ICONO_ACENTO}><Icono n={icono} /></span><h2 className="m-0 text-base font-bold">{titulo}</h2><small className={AYUDA}>{desc}</small>
       <span className="mt-auto flex flex-wrap gap-1">{subs.map((t) => <span key={t} className={cn('rounded-md bg-muted px-2 py-0.5 text-xs font-bold', espera ? 'text-muted-foreground' : 'text-foreground')}>{t}</span>)}</span>
     </Link>
   );
